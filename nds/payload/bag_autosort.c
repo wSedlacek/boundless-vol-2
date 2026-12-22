@@ -23,15 +23,15 @@ typedef struct {
 
 typedef uint32_t (*fn_bag_get_pocket_ptr)(void*, uint32_t, BagSlotItem**, uint32_t*);
 
-#define B2_BagSave_GetPocketPtr       ((fn_bag_get_pocket_ptr)0x020080FDu)
-#define B2_BagSave_SortItemBlocks     ((fn_void_ptr)0x020086C1u)
-#define B2_PML_ItemArcHandleCreate    ((fn_ptr_u32)0x02026721u)
-#define B2_PML_ItemArcHandleReadFile  ((fn_ptr_ptr_2u32)0x0202672Du)
-#define B2_PML_ItemGetParam           ((fn_u32_ptr_u32)0x02026821u)
-#define B2_PML_ItemGetTMMoveID        ((fn_u32_u32)0x02026AE5u)
-#define B2_BB2_ItemGetTMBitMask       ((fn_u32_u32)0x0221356Fu)
-#define B2_GFL_ArcSystemReadHeapNew   ((fn_ptr_3u32)0x0204A935u)
-#define B2_GFL_ArcToolFree            ((fn_void_ptr)0x0204AB0Du)
+BW2_THUMB(B2_BagSave_GetPocketPtr, fn_bag_get_pocket_ptr);
+BW2_THUMB(B2_BagSave_SortItemBlocks, fn_void_ptr);
+BW2_THUMB(B2_PML_ItemArcHandleCreate, fn_ptr_u32);
+BW2_THUMB(B2_PML_ItemArcHandleReadFile, fn_ptr_ptr_2u32);
+BW2_THUMB(B2_PML_ItemGetParam, fn_u32_ptr_u32);
+BW2_THUMB(B2_PML_ItemGetTMMoveID, fn_u32_u32);
+BW2_THUMB(B2_BB2_ItemGetTMBitMask, fn_u32_u32);
+BW2_THUMB(B2_GFL_ArcSystemReadHeapNew, fn_ptr_3u32);
+BW2_THUMB(B2_GFL_ArcToolFree, fn_void_ptr);
 
 enum {
     BAG_SORT_TYPE   = 0u,

@@ -41,9 +41,9 @@ typedef uint32_t (*fn_get_move_type)(uint32_t, void*);
 
 #define B2_Col_GetFlags               B2_Collection_GetOptionFlags
 
-#define B2_AL4_BattleViewGauge_Main   ((fn_void_ptr)0x02221731u)
-#define B2_AL4_BattleViewGauge_Exit   ((fn_void_ptr)0x02221741u)
-#define B2_AL4_GetMoveType            ((fn_get_move_type)0x0221183Du)
+BW2_THUMB(B2_AL4_BattleViewGauge_Main, fn_void_ptr);
+BW2_THUMB(B2_AL4_BattleViewGauge_Exit, fn_void_ptr);
+BW2_THUMB(B2_AL4_GetMoveType, fn_get_move_type);
 
 extern void*    B2_OV167_ViewCore_GetMon_FN(void*, uint32_t);
 extern uint32_t B2_GetPokeType_FN(void*);
@@ -55,6 +55,7 @@ extern uint32_t B2_GetTypeEffectivenessMult_FN(uint32_t, uint32_t);
 extern uint32_t B2_PokeTypePair_GetType1_FN(uint32_t);
 extern uint32_t B2_PokeTypePair_GetType2_FN(uint32_t);
 extern uint32_t B2_PokeTypePair_IsMonotype_FN(uint32_t);
+extern uint32_t B2_PML_MoveGetFlag_FN(uint32_t, uint32_t);
 extern uint32_t B2_PML_MoveGetParam_FN(uint32_t, uint32_t);
 extern void     B2_GFL_BitmapFillArea_FN(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 extern void     B2_PaletteFade_WriteData_FN(void*, const void*, uint32_t, uint32_t, uint32_t);
@@ -81,12 +82,12 @@ extern void     B2_CLACT_FreeCellAnims_FN(uint32_t);
 #define B2_OV167_GetHeldItem          B2_GetBattleMonHeldItem_FN
 #define B2_OV167_IsFainted            B2_IsFainted_FN
 #define B2_OV167_GetTypeEff           B2_GetTypeEffectiveness_FN
-#define B2_OV167_GetTypePairEff       ((fn_u32_2u32)0x021BD1B1u)
+BW2_THUMB(B2_OV167_GetTypePairEff, fn_u32_2u32);
 #define B2_OV167_GetTypeEffMult       B2_GetTypeEffectivenessMult_FN
 #define B2_OV167_PokeType_Get1        B2_PokeTypePair_GetType1_FN
 #define B2_OV167_PokeType_Get2        B2_PokeTypePair_GetType2_FN
 #define B2_OV167_PokeType_IsMono      B2_PokeTypePair_IsMonotype_FN
-#define B2_OV167_StartTargetSelect    ((fn_void_3ptr)0x021CEF95u)
+BW2_THUMB(B2_OV167_StartTargetSelect, fn_void_3ptr);
 #define B2_PokePara_GetParam_BI       B2_PokePara_GetParam_BI_FN
 #define B2_PokePara_IsShiny_BI        B2_PokePara_IsShiny_BI_FN
 
@@ -94,21 +95,21 @@ extern void c_dex_register_mega_seen(uint32_t species, uint32_t form, uint32_t i
 
 #define B2_OV168_GetPaletteFade       B2_OV168_GetPaletteFade_FN
 #define B2_OV168_GetBattleType        B2_OV168_GetBattleType_FN
-#define B2_OV168_DrawMoveTiles        ((fn_void_2ptr_c)0x021ED81Du)
-#define B2_OV168_DrawTargetPanels     ((fn_void_3ptr)0x021EDC59u)
+BW2_THUMB(B2_OV168_DrawMoveTiles, fn_void_2ptr_c);
+BW2_THUMB(B2_OV168_DrawTargetPanels, fn_void_3ptr);
 
 #define B2_PML_MoveGetParam           B2_PML_MoveGetParam_FN
 #define B2_TextRendererDrawToBitmap   B2_TextRendererDrawToBitmap_FN
 #define B2_FontGetBlockWidth          B2_FontGetBlockWidth_FN
 #define B2_PaletteFade_WriteData      B2_PaletteFade_WriteData_FN
 #define B2_PaletteFade_LoadFromVRAM   B2_PaletteFade_LoadFromVRAM_FN
-#define B2_AppMenu_GetUINarcIdx       ((fn_u32_void)0x0202D7E1u)
-#define B2_AppMenu_GetTypePlttFile    ((fn_u32_void)0x0202D7E5u)
-#define B2_AppMenu_GetTypeCellFile    ((fn_u32_u32)0x0202D7F9u)
-#define B2_AppMenu_GetTypeAnimFile    ((fn_u32_u32)0x0202D7FDu)
+BW2_THUMB(B2_AppMenu_GetUINarcIdx, fn_u32_void);
+BW2_THUMB(B2_AppMenu_GetTypePlttFile, fn_u32_void);
+BW2_THUMB(B2_AppMenu_GetTypeCellFile, fn_u32_u32);
+BW2_THUMB(B2_AppMenu_GetTypeAnimFile, fn_u32_u32);
 #define B2_GFL_BitmapFillArea         B2_GFL_BitmapFillArea_FN
-#define B2_GFL_ArcCreateHandle        ((fn_ptr_2u32)0x0204AA31u)
-#define B2_GFL_ArcFreeHandle          ((fn_void_ptr)0x0204AB0Du)
+BW2_THUMB(B2_GFL_ArcCreateHandle, fn_ptr_2u32);
+BW2_THUMB(B2_GFL_ArcFreeHandle, fn_void_ptr);
 #define B2_CLACT_AllocChars           B2_CLACT_AllocChars_FN
 #define B2_CLACT_FreeChars            B2_CLACT_FreeChars_FN
 #define B2_CLACT_WriteCharData        B2_CLACT_WriteCharData_FN
@@ -118,15 +119,15 @@ extern void c_dex_register_mega_seen(uint32_t species, uint32_t form, uint32_t i
 #define B2_CLACT_GetPlttVramAddr      B2_CLACT_GetPlttVramAddr_FN
 #define B2_CLACT_LoadCellAnims        B2_CLACT_LoadCellAnims_FN
 #define B2_CLACT_FreeCellAnims        B2_CLACT_FreeCellAnims_FN
-#define B2_CLACT_UnitCreate           ((fn_ptr_3u32)0x0204BF1Du)
-#define B2_CLACT_UnitDelete           ((fn_void_ptr)0x0204BF99u)
-#define B2_CLACT_ActorCreate          ((fn_actor_create)0x0204C041u)
-#define B2_CLACT_ActorDelete          ((fn_void_ptr)0x0204C109u)
-#define B2_CLACT_SetVisible           ((fn_void_ptr_u32)0x0204C125u)
-#define B2_CLACT_IsVisible            ((fn_u32_ptr)0x0204C139u)
-#define B2_CLACT_SetPos               ((fn_void_ptr_ptr_u32)0x0204C141u)
-#define B2_CLACT_GetPos               ((fn_void_ptr_ptr_u32)0x0204C179u)
-#define B2_CLACT_SetPalette           ((fn_void_ptr_2u32)0x0204C379u)
+BW2_THUMB(B2_CLACT_UnitCreate, fn_ptr_3u32);
+BW2_THUMB(B2_CLACT_UnitDelete, fn_void_ptr);
+BW2_THUMB(B2_CLACT_ActorCreate, fn_actor_create);
+BW2_THUMB(B2_CLACT_ActorDelete, fn_void_ptr);
+BW2_THUMB(B2_CLACT_SetVisible, fn_void_ptr_u32);
+BW2_THUMB(B2_CLACT_IsVisible, fn_u32_ptr);
+BW2_THUMB(B2_CLACT_SetPos, fn_void_ptr_ptr_u32);
+BW2_THUMB(B2_CLACT_GetPos, fn_void_ptr_ptr_u32);
+BW2_THUMB(B2_CLACT_SetPalette, fn_void_ptr_2u32);
 
 typedef struct {
     uint32_t fmt;
@@ -698,7 +699,7 @@ static void eff_load_palette(void) {
 /* Display-only immunity checks, independent of enemy decision making. */
 static int hud_move_is_blocked(uint32_t move, uint32_t ability) {
     if (ability == 43u) /* Soundproof: native sound flag */
-        return ((uint32_t (*)(uint32_t, uint32_t))0x02021411u)(move, 8u) != 0;
+        return B2_PML_MoveGetFlag_FN(move, 8u) != 0;
     if (ability == 171u) { /* Bulletproof */
         switch (move) {
             case 121: case 140: case 188: case 190: case 247: case 301:
@@ -986,25 +987,25 @@ typedef uint32_t (*fn_u32_3u32)(uint32_t, uint32_t, uint32_t);
 typedef void*    (*fn_ptr_ptr)(void*);
 typedef void     (*fn_ov286_draw_qty)(void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
 
-#define B2_OV167_GetCompetitor        ((fn_u32_ptr)0x0219BED5u)
-#define B2_OV167_GetDexCaughtCount    ((fn_u32_ptr)0x0219BF89u)
-#define B2_OV167_EnumSideMons         ((fn_u32_ptr_u32_ptr)0x0219BFE5u)
-#define B2_OV167_GetMonById           ((fn_ptr_ptr_u32)0x0219D181u)
-#define B2_OV167_CheckMainFlag        ((fn_u32_ptr_u32)0x0219DAC5u)
-#define B2_OV167_GetDarkGrassRate     ((fn_u32_ptr)0x021AF871u)
-#define B2_OV167_CalcBallRate         ((fn_u32_3ptr_u32)0x021AF8C5u)
-#define B2_OV167_GetSpecies           ((fn_u32_ptr)0x021BAC45u)
-#define B2_OV167_GetStatus            ((fn_u32_ptr)0x021BBAA9u)
-#define B2_PML_PersonalGetParam       ((fn_u32_3u32)0x0201EF1Du)
-#define B2_PassPower_ApplyCapture     ((fn_u32_u32)0x02013839u)
-#define B2_FX_Div                     ((fn_u32_2u32)0x02073DF1u)
-#define B2_FX_Sqrt                    ((fn_u32_u32)0x02073E29u)
+BW2_THUMB(B2_OV167_GetCompetitor, fn_u32_ptr);
+BW2_THUMB(B2_OV167_GetDexCaughtCount, fn_u32_ptr);
+BW2_THUMB(B2_OV167_EnumSideMons, fn_u32_ptr_u32_ptr);
+BW2_THUMB(B2_OV167_GetMonById, fn_ptr_ptr_u32);
+BW2_THUMB(B2_OV167_CheckMainFlag, fn_u32_ptr_u32);
+BW2_THUMB(B2_OV167_GetDarkGrassRate, fn_u32_ptr);
+BW2_THUMB(B2_OV167_CalcBallRate, fn_u32_3ptr_u32);
+BW2_THUMB(B2_OV167_GetSpecies, fn_u32_ptr);
+BW2_THUMB(B2_OV167_GetStatus, fn_u32_ptr);
+BW2_THUMB(B2_PML_PersonalGetParam, fn_u32_3u32);
+BW2_THUMB(B2_PassPower_ApplyCapture, fn_u32_u32);
+BW2_THUMB(B2_FX_Div, fn_u32_2u32);
+BW2_THUMB(B2_FX_Sqrt, fn_u32_u32);
 #define B2_ARM_UDiv_BI                ((fn_u32_2u32)0x0208D868u)
-#define B2_BmpWindow_GetBitmap_BI     ((fn_ptr_ptr)0x020484F5u)
-#define B2_OV286_DrawItemQty_Orig     ((fn_ov286_draw_qty)0x021F470Du)
+BW2_THUMB(B2_BmpWindow_GetBitmap_BI, fn_ptr_ptr);
+BW2_THUMB(B2_OV286_DrawItemQty_Orig, fn_ov286_draw_qty);
 
 typedef uint64_t (*fn_col_lmul)(uint64_t, uint64_t);
-#define B2_COL_LMUL                   ((fn_col_lmul)0x022346E9u)
+BW2_THUMB(B2_COL_LMUL, fn_col_lmul);
 
 // Exact ((uint64_t)a * b + roundAdd) >> shift reusing Collection r29.1's __aeabi_lmul (zero libgcc!)
 __attribute__((noinline))
@@ -1227,31 +1228,31 @@ typedef const uint16_t* (*fn_qt_strbuf_ptr)(void*);
 
 #define QT_INFOWIN_GLOBAL_PTR         (*(uint8_t**)0x021417FCu)
 #define QT_BGSYS_GLOBAL_PTR           (*(uint8_t**)0x0214190Cu)
-#define QT_BagSave_GetPocketPtr       ((fn_qt_bag_pocket)0x020080FDu)
-#define QT_HID_GetPressedKeys         ((fn_u32_void)0x0203DEFDu)
-#define QT_TP_GetPointTrg             ((fn_qt_tp_trg)0x0203DAC9u)
-#define QT_Snd_PlaySE                 ((fn_void_u32)0x02006255u)
-#define QT_BG_LoadScreenReq           ((fn_void_u32)0x02044F91u)
-#define QT_BmpWindow_MakeTrans        ((fn_void_ptr)0x02048245u)
-#define QT_GFL_StrBufFree             ((fn_void_ptr)0x02048565u)
-#define QT_GFL_StrBufGetPtr           ((fn_qt_strbuf_ptr)0x020486F1u)
-#define QT_GFL_MsgDataCreate          ((fn_qt_msg_create)0x0204875Du)
-#define QT_GFL_MsgDataDelete          ((fn_void_ptr)0x020487D5u)
-#define QT_GFL_MsgDataLoadStrBuf      ((fn_qt_msg_load)0x0204898Du)
+BW2_THUMB(QT_BagSave_GetPocketPtr, fn_qt_bag_pocket);
+BW2_THUMB(QT_HID_GetPressedKeys, fn_u32_void);
+BW2_THUMB(QT_TP_GetPointTrg, fn_qt_tp_trg);
+BW2_THUMB(QT_Snd_PlaySE, fn_void_u32);
+BW2_THUMB(QT_BG_LoadScreenReq, fn_void_u32);
+BW2_THUMB(QT_BmpWindow_MakeTrans, fn_void_ptr);
+BW2_THUMB(QT_GFL_StrBufFree, fn_void_ptr);
+BW2_THUMB(QT_GFL_StrBufGetPtr, fn_qt_strbuf_ptr);
+BW2_THUMB(QT_GFL_MsgDataCreate, fn_qt_msg_create);
+BW2_THUMB(QT_GFL_MsgDataDelete, fn_void_ptr);
+BW2_THUMB(QT_GFL_MsgDataLoadStrBuf, fn_qt_msg_load);
 
-#define QT_OV167_GetBag               ((fn_ptr_ptr_u32)0x0219C955u)
-#define QT_OV167_GetFoeAliveCount     ((fn_u32_ptr_u32)0x0219D3F9u)
-#define QT_OV167_ItemGetParam         ((fn_u32_2u32)0x021BD885u)
-#define QT_OV167_ActionParam_SetItem  ((fn_qt_set_item)0x021BDB81u)
-#define QT_OV167_CanThrowBallBlocked  ((fn_u32_ptr)0x021B4205u)
-#define QT_OV167_ReserveItem          ((fn_void_ptr_2u32)0x021B4585u)
-#define QT_OV167_ClearReservedItem    ((fn_void_ptr_2u32)0x021B4639u)
-#define QT_OV167_ClientChangeState    ((fn_void_ptr_u32)0x021B2169u)
-#define QT_OV167_CloseRootMenu        ((fn_void_ptr)0x021CF029u)
-#define QT_OV167_CheckRootMenuResult  ((fn_u32_ptr)0x021CF031u)
-#define QT_OV167_CommitBagItem        ((fn_void_ptr)0x021CF915u)
-#define QT_Col_StartRootMenu          ((fn_qt_start_root)0x0223366Du)
-#define QT_Col_Nuzlocke_CatchBlocked  ((fn_u32_ptr_u32)0x02234275u)
+BW2_THUMB(QT_OV167_GetBag, fn_ptr_ptr_u32);
+BW2_THUMB(QT_OV167_GetFoeAliveCount, fn_u32_ptr_u32);
+BW2_THUMB(QT_OV167_ItemGetParam, fn_u32_2u32);
+BW2_THUMB(QT_OV167_ActionParam_SetItem, fn_qt_set_item);
+BW2_THUMB(QT_OV167_CanThrowBallBlocked, fn_u32_ptr);
+BW2_THUMB(QT_OV167_ReserveItem, fn_void_ptr_2u32);
+BW2_THUMB(QT_OV167_ClearReservedItem, fn_void_ptr_2u32);
+BW2_THUMB(QT_OV167_ClientChangeState, fn_void_ptr_u32);
+BW2_THUMB(QT_OV167_CloseRootMenu, fn_void_ptr);
+BW2_THUMB(QT_OV167_CheckRootMenuResult, fn_u32_ptr);
+BW2_THUMB(QT_OV167_CommitBagItem, fn_void_ptr);
+BW2_THUMB(QT_Col_StartRootMenu, fn_qt_start_root);
+BW2_THUMB(QT_Col_Nuzlocke_CatchBlocked, fn_u32_ptr_u32);
 
 // BB2_WORK_LAST_POKEBALL (0x5016u) defined in bw2_addrs.h
 #define QT_STRIP_X0                   9u   /* px 72..199 (16 tiles = 128px centered between clock & battery) */
@@ -1324,7 +1325,7 @@ static int qt_resolve_ball(void* client, uint16_t* outBallId, uint16_t* outQty) 
     if (QT_OV167_CanThrowBallBlocked(client) != 0u) return 0;
     if (QT_Col_Nuzlocke_CatchBlocked(mainMod, 0x10000u) != 0u) return 0;
 
-    void* bag = ((fn_ptr_ptr_u32)0x0219C955u)(mainMod, 0u);
+    void* bag = QT_OV167_GetBag(mainMod, 0u);
     if (bag == (void*)0) return 0;
 
     QtBagSlot* slots = (QtBagSlot*)0;

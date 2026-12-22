@@ -5,11 +5,11 @@
  * All native client lookup, slot rendering, and switch validation remain in BW2.
  */
 enum { INSPECT_FLAG_OFFSET = 0x3C, KEY_R = 0x100, KEY_L = 0x200 };
-#define NativePlayerClient ((fn_u32_u32)0x021B9175u)
-#define NativeMultiBattle ((fn_u32_u32)0x0219BEEDu)
-#define NativePartySlot ((fn_void_3ptr)0x021F9AE1u)
-#define NativeCanSwitch ((fn_u32_u32)0x021FA0E1u)
-#define NativeSwitchMessage ((fn_u32_u32)0x021FA159u)
+BW2_THUMB(NativePlayerClient, fn_u32_u32);
+BW2_THUMB(NativeMultiBattle, fn_u32_u32);
+BW2_THUMB(NativePartySlot, fn_void_3ptr);
+BW2_THUMB(NativeCanSwitch, fn_u32_u32);
+BW2_THUMB(NativeSwitchMessage, fn_u32_u32);
 
 static uint32_t *inspection_state(uint8_t *parameters) {
     return (uint32_t *)(parameters + INSPECT_FLAG_OFFSET);

@@ -1,8 +1,10 @@
 #include <stdint.h>
 #include "battle_ai_strategy.h"
 
-/* VM-only helpers share the lifetime of the OV170 script interpreter.
- * Switch and damage hooks can run without it and stay in permanent RAM. */
+/* This file lives in OV170, loaded with the battle view for every battle that can
+ * own an AI client. Only code that WiFi battles reach (Illusion setup) must opt
+ * back into permanent RAM with an explicit .text section. */
+#pragma clang section text=".ai_vm" rodata=".ai_vm_rodata"
 #define AI_VM __attribute__((section(".ai_vm"), noinline))
 
 /* Boundless enemy AI policy hooks.
@@ -743,7 +745,7 @@ static uint32_t get_move_power_scale(void* sf, void* atk, void* def, uint32_t mo
 // ============================================================================
 // HOOK 1 (OV 167 @ 0x021AB954): AICalcDamage
 // ============================================================================
-__attribute__((used, section(".text.ai_entry")))
+__attribute__((used, section(".ai_vm")))
 uint32_t Hook_AI_CalcDamage(void* sf, uint32_t atkID, uint32_t defID, uint32_t moveId,
                             uint32_t applyTypeEff, uint32_t useRandomRoll) {
     if (moveId == 0) return 0;
@@ -1240,7 +1242,7 @@ static void sort_candidates_desc(uint8_t* candidates, uint16_t* scores, uint32_t
     }
 }
 
-__attribute__((used, section(".text.ai_entry")))
+__attribute__((used, section(".ai_vm")))
 uint32_t Hook_AI_PickBestMonToSwitchInto(void* btlClient, uint8_t* candidates, uint32_t count, void* enemyMon) {
     if (count == 0) return 0;
     if (count > 6) count = 6;
@@ -1421,7 +1423,7 @@ static uint32_t should_switch_non_choiced(void* btlClient, void* selfMon, void* 
     return (B2_CheckIfMonToSwitchToWithSE(btlClient, enemyMon, 2) != 0) ? 1u : 0u;
 }
 
-__attribute__((used, section(".text.ai_entry")))
+__attribute__((used, section(".ai_vm")))
 uint32_t Hook_AI_ShouldSwitchIfChoiced(void* btlClient, void* selfMon, void* enemyMon) {
     uint32_t lockedMove = 0;
 

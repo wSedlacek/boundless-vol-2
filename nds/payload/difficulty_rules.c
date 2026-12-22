@@ -1,5 +1,8 @@
 #include "bw2_addrs.h"
 
+BW2_THUMB(B2_BattleClient_LoadAIItems, fn_void_ptr);
+BW2_THUMB(B2_BattleSetup_GetBattleType, fn_u32_ptr);
+
 // ============================================================================
 // Feature: Difficulty-Driven Rules, Vol. II Edge EXP Level Caps, TR3D Trainer Overrides
 //          & Collection Options Flags Override
@@ -18,8 +21,8 @@
 //                         dynamic nonlinear Act II Johto Gym scaling & Black Tower clamp.
 // ============================================================================
 
-#define B2_OV167_BattleMon_GetLevel     ((fn_u32_ptr_u32)0x021BB1B5u)
-#define B2_AL4_TrainerParty_Orig        ((fn_void_u32_ptr_u32)0x02216AB9u)
+BW2_THUMB(B2_OV167_BattleMon_GetLevel, fn_u32_ptr_u32);
+BW2_THUMB(B2_AL4_TrainerParty_Orig, fn_void_u32_ptr_u32);
 
 uint32_t bb2_get_difficulty_mode(void) {
     void* sd = B2_SAVEDATA_GLOBAL_PTR;
@@ -157,12 +160,12 @@ uint32_t c_hook_get_battle_style(void* config) {
 __attribute__((used))
 void c_hook_challenge_no_battle_items(void* client) {
     // Call original OV 167 helper (0x021B91B0) called from BattleClient_Create @ 0x021B17C6
-    ((fn_void_ptr)0x021B91B1u)(client);
+    B2_BattleClient_LoadAIItems(client);
     // Restrict strictly to human player clients (client->clientType @ +0x1AF == 0; AI clients == 1 stay untouched)
     if (bb2_get_difficulty_mode() != 0u && client != (void*)0 && *((uint8_t*)client + 0x1AFu) == 0u) {
         void* main_mod = *(void**)client;
         // BattleMain_GetCompetitor(main_mod): 0=Wild, 1=Trainer, 2=Subway, 3=Comm
-        if (main_mod != (void*)0 && ((fn_u32_ptr)0x0219BED5u)(main_mod) == 1u) {
+        if (main_mod != (void*)0 && B2_BattleSetup_GetBattleType(main_mod) == 1u) {
             *((uint8_t*)client + 0x1B2u) = 1u; // Native client->noItemFlag = 1
         }
     }
@@ -308,7 +311,7 @@ uint32_t c_hook_collection_get_option_flags(void) {
 }
 
 typedef void* (*fn_arc_load_data_3)(uint32_t arc_id, uint32_t file_id, uint32_t heap_id);
-#define B2_ArcTool_LoadData_3 ((fn_arc_load_data_3)0x0204A935u)
+BW2_THUMB(B2_ArcTool_LoadData_3, fn_arc_load_data_3);
 
 // Hooks Definitive Edition's OV 168 @ 0x021DEEE8 (a/1/5/1 table load in BattleViewEffect_Init):
 // selects a/1/5/1[3] when the unified 3D BACKDROPS option (bit 11 inverted) is ON,

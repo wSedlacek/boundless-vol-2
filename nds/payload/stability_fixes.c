@@ -1,5 +1,10 @@
 #include "bw2_addrs.h"
 
+BW2_THUMB(B2_InitSaveBlkCallbacks, fn_void_ptr);
+BW2_THUMB(B2_EraseSave, fn_void_ptr);
+BW2_THUMB(B2_G3DActor_SetAnimFrame, fn_void_ptr_u32_ptr);
+BW2_THUMB(B2_FieldScriptEnv_GetScriptWork, fn_ptr_ptr);
+
 // ============================================================================
 // Feature: Stability & Engine Bugfix Hooks (Backported from 3DS port -> DS)
 //   1. OV 287 Battle Party Summary pixel-measured word-wrapping (ability & move descs)
@@ -186,24 +191,24 @@ static void bb2_reset_ext_save_ram(void* sv, uint32_t markFresh) {
 __attribute__((used))
 void c_hook_save_init_new_game(void* sv) {
     bb2_reset_ext_save_ram(sv, 1u);
-    ((fn_void_ptr)0x0203AD95u)(sv); // initSaveBlkCallbacks
+    B2_InitSaveBlkCallbacks(sv); // initSaveBlkCallbacks
 }
 
 __attribute__((used))
 void c_hook_save_erase(void* saveCtrl) {
-    ((fn_void_ptr)0x022043F9u)(saveCtrl); // BB2 v1.1.0 flash erase + SaveData_Erase
+    B2_EraseSave(saveCtrl); // BB2 v1.1.0 flash erase + SaveData_Erase
     bb2_reset_ext_save_ram((void*)0, 0u);
 }
 
 __attribute__((used))
 void c_hook_g3d_set_anim_frame_zero(void* actor, uint32_t idx, void* framePtr) {
     int32_t zero = 0;
-    ((fn_void_ptr_u32_ptr)0x020499E5u)(actor, idx, framePtr ? framePtr : &zero);
+    B2_G3DActor_SetAnimFrame(actor, idx, framePtr ? framePtr : &zero);
 }
 
 __attribute__((used))
 void* c_hook_find_script_actor_self(void* env) {
-    void* work = ((fn_ptr_ptr)0x02155185u)(env); // FieldScriptEnv_GetScriptWork
+    void* work = B2_FieldScriptEnv_GetScriptWork(env); // FieldScriptEnv_GetScriptWork
     if (!work) {
         return (void*)0;
     }

@@ -15,9 +15,15 @@ typedef struct {
 
 typedef Keyboard *(*NewKeyboard)(unsigned, void *, unsigned, void *, unsigned);
 typedef void (*Launch)(void *, unsigned, void *, void *);
-#define LaunchApp ((Launch)0x02016a99)
-#define TouchPressed ((fn_u32_2ptr)0x0203dac9)
-#define PartyFromSave ((fn_ptr_ptr)0x0201735d)
+BW2_THUMB(LaunchApp, Launch);
+BW2_THUMB(TouchPressed, fn_u32_2ptr);
+BW2_THUMB(PartyFromSave, fn_ptr_ptr);
+BW2_THUMB(B2_Status_HandleTouch, fn_void_ptr);
+BW2_THUMB(B2_GetProcManagerState, fn_u32_ptr);
+BW2_THUMB(B2_NameEntryParam_Free, fn_void_ptr);
+BW2_THUMB(B2_Rename_GetSaveData, fn_ptr_ptr);
+BW2_THUMB(B2_GetTrainerGameInfo, fn_u32_ptr);
+BW2_THUMB(B2_SetupPokemonNameEntry, NewKeyboard);
 
 static Summary *summary;
 static unsigned rename_requested;
@@ -47,18 +53,18 @@ __attribute__((used)) void Hook_Rename_Touch(uint32_t *screen) {
         rename_requested = 1;
         screen[0x24 / 4] = 7;
     }
-    ((fn_void_ptr)0x021b41e1)(screen);
+    B2_Status_HandleTouch(screen);
 }
 
 // Keep OV12 waiting while the keyboard and the refreshed Summary run.
 // OV12 owns the parameter block until we return zero.
 __attribute__((used)) unsigned Hook_Rename_Wait(void *sys) {
-    unsigned busy = ((fn_u32_ptr)0x02016ad5)(sys);
+    unsigned busy = B2_GetProcManagerState(sys);
     if (busy || !summary) return busy;
     if (keyboard) {
         if (!keyboard->cancelled)
             B2_PokePara_SetParam(keyboard->pokemon, 0x73, (unsigned)keyboard->name);
-        ((fn_void_ptr)0x02165ae9)(keyboard);
+        B2_NameEntryParam_Free(keyboard);
         keyboard = 0;
         summary->result = 0;
         LaunchApp(sys, 207, (void *)0x021bb6a0, summary);
@@ -73,9 +79,9 @@ __attribute__((used)) unsigned Hook_Rename_Wait(void *sys) {
             LaunchApp(sys, 207, (void *)0x021bb6a0, summary);
             return 1;
         }
-        void *options = ((fn_ptr_ptr)0x02017935)(summary->game_data);
-        unsigned style = ((fn_u32_ptr)0x0200c839)(options);
-        keyboard = ((NewKeyboard)0x02165a4d)(4, pokemon, 10, 0, style);
+        void *options = B2_Rename_GetSaveData(summary->game_data);
+        unsigned style = B2_GetTrainerGameInfo(options);
+        keyboard = B2_SetupPokemonNameEntry(4, pokemon, 10, 0, style);
         LaunchApp(sys, 280, (void *)0x021dd940, keyboard);
         return 1;
     }

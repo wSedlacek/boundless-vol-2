@@ -1,3 +1,4 @@
+INCLUDE nds/include/bw2_thumb.ld
 ENTRY(Hook_OV140_AllocWork)
 SECTIONS {
     . = 0x0219F314;

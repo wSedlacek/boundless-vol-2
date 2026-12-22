@@ -7,9 +7,9 @@
 // indices 1271..1400, self-gated on a/0/0/2[442] str_cnt >= 1401 (Layer 2).
 // ============================================================================
 
-#define B2_AL4_FormDescMsgId_Orig  ((fn_u32_3u32)0x021FE1CDu)
-#define B2_AL4_RegDexForm_Orig     ((fn_void_2ptr)0x021FD275u)
-#define B2_AL4_SetExtFormSeen      ((fn_u32_4u32)0x02204009u)
+BW2_THUMB(B2_AL4_FormDescMsgId_Orig, fn_u32_3u32);
+BW2_THUMB(B2_AL4_RegDexForm_Orig, fn_void_2ptr);
+BW2_THUMB(B2_AL4_SetExtFormSeen, fn_u32_4u32);
 #define B2_AL4_FORM_COUNT_TBL      ((const uint16_t*)0x02205348u)
 
 static uint8_t g_mega_dex_bank_state = 0u; // 0=unprobed, 1=base(1271), 2=mega(>=1401)

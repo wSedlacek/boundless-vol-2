@@ -90,13 +90,20 @@ Installed as the Vol. I `battle_ai` feature (`tools/nds/patch_features.py`).
 
 ### Memory and lifetime
 
-The linker places VM handlers in `.ai_vm`. The patcher appends them at
+The linker places the enemy AI in `.ai_vm`. The patcher appends it at
 `0x02181EE0`, after the original 32 bytes of zero-initialized overlay data.
 The extension must end by overlay 29 at `0x021922C0`. The ROM verifier
 compares the entire extension and checks the original trainer getters.
 `NOCROSSREFS_TO` prevents permanent code and data from referencing this
-temporary section. The switch hooks, shared damage code and battle memory
-stay resident. ArenaLo and Heap 1 keep their addresses. Vol. II ability handlers
+temporary section.
+
+OV 170 loads and unloads with the battle view, in every battle except WiFi
+ones. Creating an AI client already calls into OV 170, so the switch hooks
+(reached only from AI client command handlers) and the damage forecast (reached
+only from OV 170 opcodes) can live there. `Hook_AI_InitIllusionDisguise` cannot:
+the battle server calls it in WiFi battles too. It stays resident with the battle
+memory that `battle_info.c` resets. Put new AI code in `.ai_vm`; it does not
+count against the `AL[7]` payload slot. ArenaLo and Heap 1 keep their addresses. Vol. II ability handlers
 occupy the final 1,024 bytes of the payload slot starting at `0x0223F580`.
 
 ## Damage forecasting (`Hook_AI_CalcDamage`)
