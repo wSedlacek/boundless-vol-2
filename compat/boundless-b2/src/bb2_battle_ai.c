@@ -1567,6 +1567,8 @@ static int strategy_score(BattleServerFlow *sf, BattleMon *atk, BattleMon *def, 
         if (GetBattleMonStat(atk, 13) < GetBattleMonStat(atk, 14)) return recovery(sf, atk, move);
         return 0; /* Full HP: still valuable as a physical Attack drop */
     }
+    if (bai_lowers_accuracy_only(move))
+        return bai_accuracy_drop_score(GetBattleMonStat(def, 6));
     unsigned mask = bai_setup_mask(move);
     if (mask) return setup_score(sf, atk, def, move, mask, initial);
     if (((move == 229 || move == 866) && CalculationMoveEffectiveness(sf, GetMonID(atk), GetMonID(def), move)) ||

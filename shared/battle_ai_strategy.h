@@ -2,6 +2,17 @@
 #define BOUNDLESS_BATTLE_AI_STRATEGY_H
 #include "battle_ai_policy.h"
 
+static inline int bai_lowers_accuracy_only(unsigned move) {
+    return move == 28 || move == 108 || move == 134 || move == 148; /* Sand Attack, Smokescreen, Kinesis, Flash */
+}
+
+/* Native stall bonuses can still offset a second drop. Stages are centred on 6. */
+static inline int bai_accuracy_drop_score(unsigned stage) {
+    if (stage >= 6) return 0;
+    if (stage == 5) return -2;
+    return stage ? -5 : -20;
+}
+
 /* Bit positions match native stage IDs (Atk, Def, SpA, SpD, Spe). */
 static inline unsigned bai_setup_mask(unsigned move) {
     switch (move) {
