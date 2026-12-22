@@ -315,7 +315,7 @@ describe('modal-scroll boundary & overscroll guard', () => {
 
     // Desktop gutters keep the same black backing through boot and scrolling.
     expect(bootHead).toContain("style.backgroundColor = theme === 'dark' ? '#000' : '#eae6dc'");
-    expect(baseCss).toContain('[--page-bg:#000]');
+    expect(darkCss).toContain('[--page-bg:#050507]');
     expect(mobileCss).toContain('[--page-bg:#09090b]');
     // Dark canvas == theme-color (#09090b) so a solid Safari bar cannot drift off-canvas.
     expect(darkCss).toContain('[--paper:#09090b]');

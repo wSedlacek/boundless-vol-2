@@ -22,10 +22,7 @@ export default [
     'html[data-theme="dark"] .gr-badge',
     '[background:var(--success-bg)] [border-color:var(--success-border)] [color:var(--success-fg)]',
   ],
-  [
-    'html[data-theme="dark"] .pf-pill.is-ok',
-    '[background:var(--success-bg)] [border-color:var(--success-border)] [color:var(--success-fg)]',
-  ],
+  ['html[data-theme="dark"] .pf-pill.is-ok', '[background:var(--success-bg)]'],
   [
     'html[data-theme="dark"] .sh-caught-btn',
     '[background:var(--success-bg)] [border-color:var(--success-border)] [color:var(--success-fg)]',
@@ -74,7 +71,6 @@ export default [
   ['html[data-theme="light"] :is(#to-top, .btt-btn)', '[background-color:#ffffff] text-slate-900'],
   ['html[data-theme="dark"] :is(#to-top, .btt-btn)', 'bg-[var(--card)] text-zinc-50'],
 
-  ['.gm-loc-arrow', 'text-slate-600!'],
   ['html[data-theme="dark"] .gm-loc-arrow', 'text-zinc-400!'],
   ['.gm-price-old', 'opacity-100! text-slate-600!'],
   ['html[data-theme="dark"] .gm-price-old', 'opacity-100! text-zinc-300!'],
@@ -95,7 +91,7 @@ export default [
   ['html[data-theme="dark"] :is(.ft-colophon, .ft-bottom-right a)', 'text-zinc-400!'],
   ['html[data-theme="light"] .wm-kpi > span', 'text-slate-600!'],
   ['.toc-pin-dot .ui-ic, html[data-theme="light"] .toc-pin-dot .ui-ic', 'text-white!'],
-  ['html[data-theme="light"] :is(.rt-id, .fac-rt-sub, .bp-stat-tbl .tot-row td)', 'text-slate-600!'],
+  ['html[data-theme="light"] :is(.rt-id, .bp-stat-tbl .tot-row td)', 'text-slate-600!'],
   ['html[data-theme="dark"] .dex-mv-tab > span', 'text-zinc-400!'],
   ['html[data-theme="dark"] .dex-mv-tab.active > span', 'text-amber-300!'],
   [

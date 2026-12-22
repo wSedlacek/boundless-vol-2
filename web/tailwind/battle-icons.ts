@@ -71,10 +71,6 @@ export default [
   [`${selector}::before`, "content-[''] shrink-0"],
 
   // Canonical pill variants shared with text-only badge classes
-  [
-    '.tp-badge',
-    'inline-flex items-center justify-center gap-[3px] h-[18px] px-[4.5px] rounded-[3px] [font-family:var(--font-mono)] text-[8px] font-extrabold tracking-[0.05em] uppercase leading-none whitespace-nowrap text-white ring-1 ring-inset ring-white/18 select-none',
-  ],
 
   // Full canonical pill with icon + condensed mono short code
   ['.t-img, .cat-img', 'h-[18px] px-[4.5px] gap-[3px]'],

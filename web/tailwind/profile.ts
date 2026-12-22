@@ -3,7 +3,7 @@ import type { CssRuleList } from './types.ts';
 export default [
   // Profile Root & Editorial Masthead (eager global CSS: exact 0.000 CLS across SSR, ToolHeader, Skeleton & ProfileView)
   ['#view-profile', 'w-full max-w-full min-w-0'],
-  ['.pf-page-hdr', 'border-b border-border pb-3.5! mb-3.5!'],
+
   [
     '.pf-page-hdr .sec-eyebrow',
     '[font-family:var(--font-mono)] text-[10.5px]! font-bold! tracking-[0.14em]! uppercase text-milestone-fg! mb-1!',
@@ -12,19 +12,7 @@ export default [
     '.pf-page-hdr h2',
     '[font-family:var(--font-display)] [font-variation-settings:"opsz"_72,_"wght"_750,_"SOFT"_0,_"WONK"_0] text-[clamp(1.5rem,2.5vw,1.98rem)]! font-bold! leading-[1.08]! tracking-[-0.028em]! text-foreground! m-0!',
   ],
-  ['.pf-page-hdr .pf-top-sub', 'text-[var(--muted-foreground)]! text-[13.5px]! leading-[1.5]! mt-[5px]! max-w-[72ch]'],
-  ['.pf-profile-tabs', 'rounded-[6px]! border-border! bg-[var(--surface-elevated)]!'],
-  [
-    '.pf-subtabs',
-    'flex gap-[3px] flex-nowrap overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] p-1 w-full max-w-full min-w-0 box-border [background:var(--card,_#ffffff)] [border:1px_solid_var(--border,_#e2e8f0)] rounded-[8px] mb-3',
-  ],
-  ['.pf-subtabs::-webkit-scrollbar', 'hidden'],
-  [
-    '.pf-tab-btn',
-    'flex-[1_0_auto] justify-center whitespace-nowrap py-1.5 px-2.5 rounded-[6px] [border:1px_solid_transparent] bg-transparent [color:var(--muted,_#475569)] [font:inherit] text-[12px] font-extrabold cursor-pointer inline-flex items-center gap-[5px] [transition:background_.13s,_color_.13s,_border-color_.13s]',
-  ],
-  ['.pf-tab-btn:hover', '[background:rgba(148,163,184,.12)] [color:var(--ink,_#0f172a)]'],
-  ['.pf-tab-btn.active', 'bg-slate-900 text-white border-slate-900 shadow-none'],
+
   ['.pf-pane', 'hidden min-w-0 max-w-full'],
   // Route panes: .active shows the current tool, but [hidden] must win so a stale
   // .active class can never flash Sync (or any other page) over the URL route.
@@ -35,34 +23,27 @@ export default [
 
   // Cards & Grids
   ['.pf-grid-2', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[11px] mb-[11px] min-w-0 items-stretch'],
-  ['.pf-grid-2.pf-sync-grid', 'items-stretch'],
+
   ['.pf-grid-4', 'grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-[9px] mb-[11px] min-w-0'],
-  [
-    '.pf-card',
-    'flex flex-col bg-card border border-border rounded-[8px] py-3 px-3.5 mb-[11px] min-w-0 max-w-full box-border overflow-clip shadow-none',
-  ],
+  ['.pf-card', 'flex flex-col py-3 px-3.5 mb-[11px] min-w-0 max-w-full box-border overflow-clip'],
   ['.pf-card:has(.pf-combo), .pf-card.pf-calc-card, .pf-card.pf-box-card', 'overflow-visible'],
   ['.pf-grid-2 > .pf-card', 'mb-0'],
   [
     '.pf-card-hdr',
-    'flex items-center justify-between gap-2.5 flex-wrap min-h-12 box-border [margin:-12px_-14px_10px] py-2 px-3.5 bg-card border-b border-border rounded-[7px_7px_0_0] static',
+    'flex items-center justify-between gap-2.5 flex-wrap min-h-12 box-border [margin:-12px_-14px_10px] py-2 px-3.5 static',
   ],
-  ['.pf-card-actions-foot', 'mt-auto pt-2'],
-  ['.pf-card-hdr.pf-hdr-inline', 'flex-nowrap'],
+
   [
     '.pf-card-hdr h3',
     'm-0 [font-family:var(--font-display)] [font-variation-settings:"opsz"_48,_"wght"_750,_"SOFT"_0,_"WONK"_0] text-[14px] font-bold tracking-[-0.02em] leading-[1.25] text-foreground block min-w-0 max-w-full whitespace-nowrap overflow-hidden text-ellipsis',
   ],
   ['.pf-card-hdr h3 .ui-ic', 'mr-1'],
   ['.pf-card-hdr h3 .pf-pill', 'ml-1 align-middle'],
-  [
-    '.pf-pill',
-    'inline-flex items-center justify-center gap-[5px] box-border min-h-5 py-0 px-[7px] rounded-[5px] whitespace-nowrap shrink-0 [font-family:var(--font-mono)] text-[10.5px] font-bold leading-[1] tabular-nums bg-[var(--surface-elevated)] text-foreground border border-border',
-  ],
-  ['.pf-select-sm', 'py-1 px-2 text-[11.5px] font-bold min-h-7 w-auto shrink-0'],
-  ['.pf-pill.is-ok', '[background:rgba(16,185,129,.13)] [border-color:rgba(16,185,129,.30)] text-emerald-800'],
-  ['.pf-pill.is-warn', '[background:rgba(245,158,11,.13)] [border-color:rgba(245,158,11,.30)] text-amber-800'],
-  ['.pf-pill.is-err', '[background:rgba(239,68,68,.13)] [border-color:rgba(239,68,68,.30)] text-[#dc2626]'],
+  ['.pf-pill', 'inline-flex items-center justify-center gap-[5px] box-border whitespace-nowrap shrink-0'],
+  ['.pf-select-sm', 'font-bold w-auto shrink-0 box-border'],
+  ['.pf-pill.is-ok', '[background:rgba(16,185,129,.13)]'],
+  ['.pf-pill.is-warn', '[background:rgba(245,158,11,.13)]'],
+  ['.pf-pill.is-err', '[background:rgba(239,68,68,.13)]'],
   // Dynamically rendered controller buttons (.pf-btn) aligned 1:1 with standard buttonVariants
   [
     '.pf-btn',
@@ -78,48 +59,39 @@ export default [
   ['.pf-btn[hidden], .pf-pill[hidden], .pf-row[hidden], .pf-card[hidden]', 'hidden!'],
   [
     '.pf-input, .pf-select',
-    'py-1.5 px-[9px] rounded-[8px] [border:1px_solid_var(--border,_#cbd5e1)] [background:var(--bg-soft,_#f8fafc)] [color:var(--ink,_#0f172a)] [font:inherit] text-[12px] min-w-0',
+    '[border:1px_solid_var(--border,_#cbd5e1)] [background:var(--bg-soft,_#f8fafc)] [font:inherit] min-w-0',
   ],
   ['.pf-row', 'flex items-center gap-[7px] flex-wrap'],
   ['.pf-muted', 'text-[11.5px] [color:var(--muted,_#64748b)]'],
 
   // Trainer Card Hero (Cohesive Light & OLED Obsidian Surfaces)
-  ['.pf-tc', 'bg-card text-foreground rounded-[8px] py-3.5 px-4 border border-border mb-3 shadow-none'],
+
   [
     '.pf-tc.pf-tc-open',
     'block w-full text-left cursor-pointer [transition:border-color_0.14s_ease,_background_0.14s_ease]',
   ],
-  ['.pf-tc.pf-tc-open:hover', 'border-slate-400 bg-[var(--surface-elevated)] shadow-none'],
+  ['.pf-tc.pf-tc-open:hover', 'shadow-none'],
   ['.pf-tc.pf-tc-open:focus-visible', '[outline:2px_solid_#f59e0b] [outline-offset:2px]'],
-  ['html[data-theme="dark"] .pf-tc', 'bg-[var(--card)] text-zinc-100 border-[var(--border)] [box-shadow:none]'],
-  ['html[data-theme="dark"] .pf-tc.pf-tc-open:hover', 'border-zinc-600 bg-[var(--surface-elevated)] [box-shadow:none]'],
+
   ['html[data-theme="dark"] .pf-tc-go', 'text-emerald-300'],
 
   // Profile hub sub-tabs (Overview / Team / Boxes / Completion)
-  [
-    '.pf-profile-tab',
-    'appearance-none inline-flex flex-[1_1_0] items-center justify-center min-w-0 [border:0] bg-transparent text-slate-600 text-[12.5px] font-extrabold leading-[1.2] py-[7px] px-3 rounded-[6px] whitespace-nowrap cursor-pointer [transition:background_0.12s_ease,_color_0.12s_ease]',
-  ],
-  ['.pf-profile-tab:hover', 'text-slate-900 [background:rgba(148,_163,_184,_0.18)]'],
-  ['.pf-profile-tab.active', 'bg-white text-slate-900 shadow-none'],
-  ['html[data-theme="dark"] .pf-profile-tabs', 'bg-[var(--background)] border-[var(--border)]'],
-  ['html[data-theme="dark"] .pf-profile-tab', 'text-[var(--muted-foreground)]'],
-  ['html[data-theme="dark"] .pf-profile-tab:hover', 'text-zinc-100 [background:rgba(255,_255,_255,_0.04)]'],
-  ['html[data-theme="dark"] .pf-profile-tab.active', 'bg-[var(--secondary)] text-zinc-50 [box-shadow:none]'],
+  ['.pf-profile-tab', 'appearance-none min-w-0 [border:0] whitespace-nowrap cursor-pointer'],
+  ['.pf-profile-tab:hover', '[background:rgba(148,_163,_184,_0.18)]'],
+
+  ['html[data-theme="dark"] .pf-profile-tab:hover', '[background:rgba(255,_255,_255,_0.04)]'],
+
   // Without a save or LiveSync, the card is just a link to Trainer Profile.
   ['html:not([data-has-trainer]) .pf-tc :is(.pf-tc-meta, .pf-tc-sub, .pf-tc-stars, .pf-tc-actions)', 'hidden!'],
   ['html:not([data-has-trainer]) .pf-tc .pf-tc-top', 'mb-0!'],
   ['html:not([data-has-trainer]) .pf-tc .pf-tc-id', 'flex-1 min-w-0'],
   ['html[data-has-trainer] .pf-tc .pf-tc-empty-chev', 'hidden!'],
   ['.pf-tc-id', 'flex items-center gap-[11px]'],
-  [
-    '.pf-tc-ava',
-    'w-10.5 h-10.5 shrink-0 rounded-[6px] bg-slate-50 [border:1px_solid_#e2e8f0] grid place-items-center text-[19px]',
-  ],
-  ['html[data-theme="dark"] .pf-tc-ava', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
+  ['.pf-tc-ava', 'shrink-0 [border:1px_solid_#e2e8f0] grid place-items-center text-[19px]'],
+
   ['.pf-tc-id > div:last-child', 'min-w-0 flex-1'],
-  ['.pf-tc-name', 'text-[16.5px] font-black flex items-center gap-[7px] flex-wrap tracking-[-.015em] text-slate-900'],
-  ['html[data-theme="dark"] .pf-tc-name', 'text-zinc-50'],
+  ['.pf-tc-name', 'flex items-center gap-[7px] flex-wrap tracking-[-.015em]'],
+
   ['.pf-tc-sub', 'text-[11.5px] text-slate-500 mt-px'],
   ['html[data-theme="dark"] .pf-tc-sub', 'text-zinc-400'],
   [
@@ -132,20 +104,14 @@ export default [
     'html[data-theme="dark"] .pf-star.on',
     '[background:rgba(250,204,21,.16)] text-[#fde047] [border-color:rgba(250,204,21,.42)]',
   ],
-  ['.pf-tc-kv', 'bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[6px] py-[7px] px-2.5'],
-  ['.pf-tc-kv span', 'block text-[9px] font-extrabold tracking-[.06em] uppercase text-slate-600'],
-  ['.pf-tc-kv b', '[font-family:var(--font-mono)] text-[13px] font-bold text-slate-900 tabular-nums'],
-  ['html[data-theme="dark"] .pf-tc-kv', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
-  ['html[data-theme="dark"] .pf-tc-kv span', 'text-zinc-400'],
-  ['html[data-theme="dark"] .pf-tc-kv b', 'text-zinc-100'],
+  ['.pf-tc-kv', '[border:1px_solid_#e2e8f0]'],
+  ['.pf-tc-kv span', 'block uppercase'],
+  ['.pf-tc-kv b', '[font-family:var(--font-mono)] text-[13px] font-bold tabular-nums'],
+  ['html[data-theme="dark"] .pf-tc-kv', 'border-[var(--border)]'],
 
   // Stat KPI Tiles & Progress Bars
   ['.pf-kpi-lbl', 'text-[9.5px] font-extrabold uppercase tracking-[.05em] [color:var(--muted,_#64748b)]'],
   ['.pf-kpi-sub', 'text-[10.5px] [color:var(--muted,_#64748b)]'],
-  ['.pf-bar-fill', 'h-full rounded-full [background:linear-gradient(90deg,_#2563eb,_#38bdf8)] [transition:width_.25s]'],
-  ['.pf-bar-fill.is-gold', '[background:linear-gradient(90deg,_#d97706,_#fbbf24)]'],
-  ['.pf-bar-fill.is-green', '[background:linear-gradient(90deg,_#059669,_#34d399)]'],
-  ['.pf-bar-fill.is-purple', '[background:linear-gradient(90deg,_#7c3aed,_#c084fc)]'],
 
   // 16 Gym Badges Grid
 
@@ -228,43 +194,40 @@ export default [
   ['.pf-cov-grid', 'grid grid-cols-[repeat(9,_minmax(0,_1fr))] gap-1.5'],
   [
     '.pf-cov-cell',
-    '[border:1px_solid_var(--border,_#e2e8f0)] rounded-[8px] py-1.5 px-[7px] [background:var(--bg-soft,_#f8fafc)] text-[10.5px]',
+    '[border:1px_solid_var(--border,_#e2e8f0)] rounded-[8px] py-1.5 px-[7px] [background:var(--bg-soft,_#f8fafc)] text-left [font:inherit] cursor-pointer w-full [transition:border-color_.12s,_transform_.1s,_box-shadow_.12s]',
   ],
   ['.pf-cov-cell.is-danger', '[border-color:rgba(239,68,68,.5)] [background:rgba(239,68,68,.08)]'],
   ['.pf-cov-cell.is-safe', '[border-color:rgba(16,185,129,.42)] [background:rgba(16,185,129,.07)]'],
 
   // 40-Box PC Grid (Fits full 30-slot box cleanly without scrolling!)
-  ['.pf-box-grid', 'grid grid-cols-[repeat(6,_minmax(0,_1fr))] gap-1.5'],
-  [
-    '.pf-box-slot',
-    '[border:1px_solid_var(--border,_#e2e8f0)] rounded-[6px] py-[5px] px-[5px] [background:var(--bg-soft,_#f8fafc)] text-center cursor-pointer [transition:border-color_.12s]',
-  ],
+  ['.pf-box-grid', 'grid grid-cols-[repeat(6,_minmax(0,_1fr))] gap-[5px]'],
+
   ['.pf-box-slot:hover', 'border-blue-500'],
   [
     '.pf-box-slot.is-empty',
-    'opacity-35 cursor-default pointer-events-none min-h-15.5 grid place-items-center text-[10.5px]',
+    'opacity-35 cursor-default pointer-events-none grid place-items-center min-h-17 text-[10px]',
   ],
   ['.pf-box-slot.is-shiny', '[border-color:rgba(250,204,21,.6)] [background:rgba(250,204,21,.08)]'],
   ['.pf-box-slot img', 'w-9.5 h-9.5 [image-rendering:pixelated] object-contain block [margin:0_auto_1px]'],
   ['.pf-box-sub', 'text-[9.5px] [color:var(--muted,_#64748b)]'],
 
   // Shiny Hunt Tracker  -  Structured 2-Tier Collector Card (Footer-Docked Actions)
-  ['.pf-sh-controls .pf-select, .pf-sh-controls .pf-btn', 'h-9'],
+
   ['html[data-theme="dark"] .sh-stage', 'bg-[var(--card)] border-[var(--border)]'],
   ['.sh-stage-id', 'flex items-center gap-3.5 min-w-0 flex-[1_1_240px]'],
   [
     '.sh-spr',
-    'w-18 h-18 [image-rendering:pixelated] object-contain shrink-0 bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[6px] p-1 box-border',
+    '[image-rendering:pixelated] object-contain shrink-0 bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[6px] p-1 box-border',
   ],
   ['.sh-target-nm', 'text-[14.5px] font-extrabold text-slate-900 tracking-[-.01em] mb-0.5'],
   ['html[data-theme="dark"] .sh-target-nm', 'text-zinc-100'],
-  ['.sh-counter', 'text-[38px] font-black leading-[1.02] tracking-[-.03em] tabular-nums text-slate-900'],
+
   ['html[data-theme="dark"] .sh-counter-lbl', 'text-zinc-400!'],
   ['.sh-edit-hint', 'opacity-100! text-slate-600!'],
   ['html[data-theme="dark"] .sh-edit-hint', 'opacity-100! text-zinc-400!'],
   ['.sh-kpi', 'bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[6px] py-2 px-3 flex flex-col gap-0.5'],
   ['.sh-kpi span', 'text-[9.5px] font-extrabold uppercase tracking-[.05em] text-slate-600'],
-  ['.sh-kpi b', 'text-[15px] font-black text-slate-900 tabular-nums'],
+  ['.sh-kpi b', 'font-black text-slate-900'],
   ['html[data-theme="dark"] .sh-kpi', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
   ['html[data-theme="dark"] .sh-kpi span', 'text-zinc-400'],
   ['html[data-theme="dark"] .sh-kpi b', 'text-zinc-100'],
@@ -376,7 +339,7 @@ export default [
 
   // Dark Theme Overrides (Cohesive OLED Obsidian + Warm Gold Accent)
   [
-    'html[data-theme="dark"] .pf-subtabs, html[data-theme="dark"] .pf-card, html[data-theme="dark"] .ref-parity-card',
+    'html[data-theme="dark"] .pf-card, html[data-theme="dark"] .ref-parity-card',
     'bg-[var(--card)] border-[var(--border)] text-zinc-100',
   ],
   ['html[data-theme="dark"] .pf-card-hdr, html[data-theme="dark"] .rp-hdr', 'bg-[var(--card)] border-[var(--border)]'],
@@ -388,18 +351,11 @@ export default [
     'html[data-theme="dark"] .pf-input, html[data-theme="dark"] .pf-select, html[data-theme="dark"] .rp-search',
     'bg-[var(--surface-elevated)] border-[var(--input)] text-zinc-100',
   ],
-  ['html[data-theme="dark"] .pf-tab-btn', 'text-zinc-400'],
-  ['html[data-theme="dark"] .pf-tab-btn:hover', 'text-zinc-50 [background:rgba(255,255,255,.05)]'],
-  [
-    'html[data-theme="dark"] .pf-tab-btn.active',
-    'bg-[var(--secondary)] text-zinc-50 [border-color:rgba(251,191,36,.44)] [box-shadow:inset_0_1px_0_rgba(255,255,255,.06)]',
-  ],
+
   ['html[data-theme="dark"] .sh-spr', 'bg-[var(--background)] border-[var(--border)]'],
-  ['html[data-theme="dark"] .wh-pct', 'text-emerald-300'],
+
   ['html[data-theme="dark"] .wh-zlink', 'text-blue-400'],
-  ['html[data-theme="dark"] .pf-pill.is-ok', 'text-emerald-300'],
-  ['html[data-theme="dark"] .pf-pill.is-warn', 'text-amber-300'],
-  ['html[data-theme="dark"] .pf-pill.is-err', 'text-[#fca5a5]'],
+
   [
     'html[data-theme="dark"] .nat-tbl th.nat-corner',
     'bg-[var(--surface-elevated)] text-zinc-400 [border-bottom-color:var(--border)]',
@@ -456,16 +412,6 @@ export default [
       ['.pf-top-sub', 'hidden!'],
 
       // Single-row horizontally scrollable iOS-style tab strip
-      [
-        '.pf-subtabs',
-        'flex-nowrap overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] gap-1 p-1 mb-[11px] rounded-[8px] [scroll-snap-type:x_proximity]',
-      ],
-      ['.pf-subtabs::-webkit-scrollbar', 'hidden'],
-      [
-        '.pf-tab-btn',
-        'flex-[0_0_auto] whitespace-nowrap [scroll-snap-align:center] py-[7px] px-2.5 min-h-8.5 text-[12px] gap-1',
-      ],
-      ['.pf-profile-tab', 'py-[7px] px-1.5 text-[12px]'],
 
       // Overview: put LiveSync + Save Import FIRST on mobile so Connect is immediately above the fold
       ['.pf-pane[data-pfpane="sync"].active:not([hidden]), .sync-loading-body', 'flex flex-col gap-[11px]'],
@@ -473,33 +419,30 @@ export default [
       ['.pf-sync-grid', 'order-[-1] gap-2.5'],
 
       // Cards, inputs & touch targets (16px prevents Safari iOS auto-zoom on focus)
-      ['.pf-card', 'p-3 rounded-[8px] mb-[11px]'],
+      ['.pf-card', 'p-3 mb-[11px]'],
       ['.pf-card-hdr', 'gap-2 [margin:-12px_-12px_10px] [padding:10px_12px_8px]'],
       ['.pf-card-hdr h3', 'text-[14px]'],
       ['.pf-btn', 'min-h-9 py-[7px] px-[11px] text-[12px]'],
       ['.pf-btn-sm', 'min-h-7.5 py-1 px-2.5 text-[11.5px]'],
       ['.pf-input, .rp-search', 'text-[16px] min-h-10 py-2 px-2.5'],
-      ['select.pf-select', 'text-[16px] h-11 min-h-11 py-0 leading-[1.25] [overflow:visible]'],
-      ['.pf-select-sm', 'text-[16px] min-h-9 py-1 px-2 max-w-[160px]'],
+
+      ['.pf-select-sm', 'max-w-[160px]'],
       ['.rp-search', 'min-w-0 w-full'],
       ['.pf-trdex-filters .pf-select', 'flex-1 min-w-[9.5rem] max-w-none'],
-      ['.pf-zrec-row', 'min-h-12 py-2'],
+      ['.pf-zrec-row', 'min-h-12'],
 
       // LiveSync & Save Import mobile refinements
-      ['.pf-sync-card, .pf-sav-card', 'p-3.5'],
-      ['.pf-qr-hero', 'py-3 px-[13px]'],
+
       ['.pf-conn-bar', 'p-1'],
-      ['.pf-ls-live-tools', 'grid-cols-[repeat(3,_minmax(0,_1fr))]'],
 
       // Compact Trainer Card Hero
-      ['.pf-tc', 'py-3 px-[13px] rounded-[8px]'],
+
       ['.pf-tc-top', 'gap-2 mb-2.5'],
       ['.pf-tc-id', 'gap-2.5 w-full items-center'],
-      ['.pf-tc-ava', 'w-11 h-11 text-[20px] rounded-[6px]'],
-      ['.pf-tc-name', 'text-[16.5px] gap-1.5'],
+      ['.pf-tc-ava', 'text-[20px]'],
+      ['.pf-tc-name', 'gap-1.5'],
       ['.pf-tc-meta', 'gap-1.5'],
-      ['.pf-tc-kv', 'py-1.5 px-2'],
-      ['.pf-tc-kv span', 'text-[9px]'],
+
       ['.pf-tc-kv b', 'text-[12.5px]'],
 
       // KPI & Badge Grids
@@ -508,33 +451,26 @@ export default [
       ['.pf-kpi-val', 'text-[17px]'],
 
       // Team, PC Boxes, Damage Calc, Shiny Hunt & Companion Tools
-      ['.pf-team-tools', 'w-full grid grid-cols-[1fr] gap-2'],
+      ['.pf-team-tools', 'w-full grid'],
       ['.pf-team-tools .pf-select', '[grid-column:1_/_-1] max-w-none! w-full'],
-      ['.pf-team-tools .pf-btn', 'w-full text-[12px] min-h-11'],
+      ['.pf-team-tools .pf-btn', 'w-full text-[12px]'],
       ['.pf-cov-grid', 'gap-[5px]'],
-      ['.pf-cov-cell', 'p-1.5 text-[10.5px]'],
-      ['.pf-box-grid', 'gap-1.5'],
-      ['.pf-box-slot', 'py-1.5 px-1'],
+      ['.pf-cov-cell', 'p-1.5'],
+
       ['.pf-box-slot img', 'w-10 h-10'],
-      ['.pf-box-slot.is-empty', 'min-h-16.5'],
-      ['.pf-sh-controls', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-1.5'],
-      ['.pf-sh-controls .pf-select', '[grid-column:1_/_-1] w-full min-w-[0]!'],
-      ['.pf-sh-controls .pf-btn', 'w-full text-[11.5px]'],
-      ['.sh-stage-main', 'flex-col items-stretch gap-3 p-3.5'],
+
+      ['.sh-stage-main', 'flex-col items-stretch p-3.5'],
       ['.sh-stage-id', 'flex-none'],
-      ['.sh-spr', 'w-16 h-16'],
-      ['.sh-counter', 'text-[36px]'],
-      ['.sh-kpis', 'grid-cols-[repeat(3,_minmax(0,_1fr))] gap-1.5'],
+
       ['.sh-kpi', 'py-[7px] px-2'],
-      ['.sh-kpi b', 'text-[13px]'],
-      ['.sh-stage-foot', 'py-2.5 px-3.5'],
+
       ['.sh-actions', 'w-full ml-0 grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-2'],
       ['.sh-stepper', '[grid-column:1_/_-1] w-full'],
       ['.sh-big-btn', 'flex-1'],
       ['.sh-act-sep', 'hidden'],
       ['.sh-caught-btn, .sh-reset-btn', 'w-full'],
       ['.sh-kbd-hint', 'hidden'],
-      ['.pf-cmp-sels', 'flex flex-col gap-1.5'],
+      ['.pf-cmp-sels', 'flex flex-col gap-1.5 grid-cols-[1fr]'],
       ['.pf-cmp-sels .pf-select', 'w-full'],
 
       // Floating LiveSync Bar docked cleanly below topbar on mobile (avoids Safari bottom bar solid-backing trigger)
@@ -543,30 +479,19 @@ export default [
         'left-2 right-2 max-w-none top-[calc(var(--topbar-h,_128px)_+_8px)] bottom-auto py-[7px] px-[9px] gap-y-[5px] gap-x-1.5 rounded-[8px] text-[11px]',
       ],
       ['.ls-live-btn', 'min-h-7.5 py-1 px-2 text-[11px]'],
-      ['.qr-modal-card', 'rounded-[8px] p-0'],
-      ['.qr-modal-hdr', '[padding:12px_14px_9px]'],
-      ['.qr-modal-body', '[padding:10px_14px_14px]'],
+
       ['.qr-photo-actions', 'grid-cols-[1fr]'],
     ],
   ],
 
   // Streamlined 3DS LiveSync & Save Import Connect Cards (Clean Cohesive Surfaces, Zero Shift)
-  [
-    '.pf-sync-card, .pf-sav-card',
-    'relative overflow-hidden flex flex-col gap-3 py-4 px-[17px] rounded-[8px] bg-card border border-border shadow-none',
-  ],
+  ['.pf-sync-card, .pf-sav-card', 'relative overflow-hidden flex flex-col border-border'],
   ['.pf-sync-card.is-live', '[border-color:rgba(16,185,129,.55)] shadow-none'],
-  [
-    'html[data-theme="dark"] .pf-sync-card, html[data-theme="dark"] .pf-sav-card',
-    'bg-[var(--card)] border-[var(--border)] [box-shadow:none]',
-  ],
-  ['html[data-theme="dark"] .pf-sync-card.is-live', '[border-color:rgba(52,211,153,.52)] [box-shadow:none]'],
+  ['html[data-theme="dark"] .pf-sync-card, html[data-theme="dark"] .pf-sav-card', 'border-[var(--border)]'],
+  ['html[data-theme="dark"] .pf-sync-card.is-live', '[border-color:rgba(52,211,153,.52)]'],
   ['.pf-sc-id', 'flex items-center gap-2.5 min-w-0'],
-  [
-    '.pf-sc-orb',
-    'w-9 h-9 rounded-[6px] shrink-0 inline-flex items-center justify-center bg-[var(--surface-elevated)] text-emerald-600 border border-border',
-  ],
-  ['.pf-sc-orb.is-sav', 'bg-[var(--surface-elevated)] text-amber-600 border-border'],
+  ['.pf-sc-orb', 'shrink-0 inline-flex items-center justify-center'],
+
   [
     '.pf-sync-card.is-live .pf-sc-orb',
     'bg-[var(--surface-elevated)] text-emerald-500 [border-color:rgba(16,185,129,.55)] shadow-none',
@@ -575,8 +500,7 @@ export default [
     '.pf-sync-card.is-connecting .pf-sc-orb',
     'bg-[var(--surface-elevated)] text-amber-600 [border-color:rgba(245,158,11,.45)]',
   ],
-  ['html[data-theme="dark"] .pf-sc-orb', 'bg-[var(--surface-elevated)] text-emerald-400 border-[var(--border)]'],
-  ['html[data-theme="dark"] .pf-sc-orb.is-sav', 'bg-[var(--surface-elevated)] text-amber-400 border-[var(--border)]'],
+
   [
     '.pf-sc-titles h3',
     'm-0 [font-family:var(--font-display)] [font-variation-settings:"opsz"_48,_"wght"_750,_"SOFT"_0,_"WONK"_0] text-[15px] font-bold leading-[1.2] tracking-[-0.02em] text-foreground whitespace-nowrap overflow-hidden text-ellipsis',
@@ -584,20 +508,12 @@ export default [
   ['html[data-theme="dark"] .pf-sc-sub', 'text-[var(--muted-foreground)]'],
 
   // Primary QR Hero Button (Obsidian v2 matte surface + crisp emerald left stripe, zero saturated teal slab)
-  [
-    '.pf-qr-hero',
-    'w-full flex items-center gap-3 text-left py-2.5 px-3.5 rounded-[6px] border border-border border-l-[3px] border-l-emerald-500 bg-[var(--surface-elevated)] [background-image:none] text-foreground cursor-pointer [font:inherit] shadow-none [transition:background-color_.13s_ease,_border-color_.13s_ease]',
-  ],
-  [
-    '.pf-qr-hero:hover',
-    'bg-[var(--secondary)] [border-color:color-mix(in_oklch,_var(--foreground)_22%,_var(--border))] border-l-emerald-500 shadow-none',
-  ],
+  ['.pf-qr-hero', 'cursor-pointer [font:inherit]'],
+  ['.pf-qr-hero:hover', 'shadow-none'],
 
   ['.pf-qr-copy', 'flex-1 min-w-0'],
-  ['.pf-qr-copy b', 'block text-[13px] font-bold leading-[1.2] text-foreground'],
-  ['.pf-qr-copy span', 'block text-[11.5px] font-medium text-muted-foreground mt-0.5'],
-  ['.pf-qr-arr', 'text-muted-foreground [transition:color_.13s_ease]'],
-  ['.pf-qr-hero:hover .pf-qr-arr', 'text-foreground'],
+  ['.pf-qr-copy b', 'block leading-[1.2]'],
+  ['.pf-qr-copy span', 'block'],
 
   // Hairline Divider
   [
@@ -609,9 +525,9 @@ export default [
   ['html[data-theme="dark"] .pf-or-div::before, html[data-theme="dark"] .pf-or-div::after', 'bg-[var(--border)]'],
 
   // Unified Segmented Host + Connect Pill Bar
-  ['.pf-conn-bar:focus-within', 'border-emerald-500 shadow-none'],
-  ['html[data-theme="dark"] .pf-conn-bar', 'bg-[var(--background)] border-[var(--input)]'],
-  ['html[data-theme="dark"] .pf-conn-bar:focus-within', 'border-emerald-400 shadow-none'],
+  ['.pf-conn-bar:focus-within', 'shadow-none'],
+
+  ['html[data-theme="dark"] .pf-conn-bar:focus-within', 'shadow-none'],
   [
     '.pf-conn-bar .pf-input',
     'flex-1 min-w-0 [border:0]! [background:transparent]! [box-shadow:none]! [padding:4px_10px]! min-h-8 [outline:none] [font-family:ui-monospace,_SFMono-Regular,_Menlo,_monospace] font-bold',
@@ -635,9 +551,9 @@ export default [
   // Fixed-Height LiveSync Status Strip (0.0px layout shift on connect / retry / error)
   [
     '.pf-ls-foot',
-    'mt-auto flex items-center gap-2 h-11 min-h-11 max-h-11 box-border py-0 px-[11px] rounded-[6px] bg-slate-50 [border:1px_solid_#e2e8f0]',
+    'mt-auto flex items-center gap-2 h-11 min-h-11 max-h-11 box-border py-0 px-[11px] [border:1px_solid_#e2e8f0]',
   ],
-  ['html[data-theme="dark"] .pf-ls-foot', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
+
   ['.pf-sync-card[data-ls-state="live"] .pf-ls-dot', 'bg-emerald-500 [box-shadow:0_0_0_3px_rgba(16,185,129,.22)]'],
   ['.pf-sync-card[data-ls-state="connecting"] .pf-ls-dot', 'bg-amber-500 [box-shadow:0_0_0_3px_rgba(245,158,11,.22)]'],
   ['.pf-sync-card[data-ls-state="error"] .pf-ls-dot', 'bg-[#ef4444] [box-shadow:0_0_0_3px_rgba(239,68,68,.20)]'],
@@ -650,16 +566,12 @@ export default [
   // Companion Workspace Quick-Launch Grid on Overview Tab
 
   // Streamlined Save File Card
-  ['.pf-sav-drop:hover', 'border-amber-600 bg-amber-50 [box-shadow:inset_0_0_0_1px_rgba(217,119,6,.12)]'],
+
   [
     '.pf-sav-drop.drag, .uc-cs-upload.drag, .pf-card.drag',
     'border-amber-500 [background:rgba(245,158,11,.10)] [box-shadow:0_0_0_3px_rgba(245,158,11,.18)]',
   ],
-  ['html[data-theme="dark"] .pf-sav-drop', 'bg-[var(--background)] border-[var(--input)]'],
-  [
-    'html[data-theme="dark"] .pf-sav-drop:hover',
-    '[border-color:rgba(251,191,36,.58)] bg-[#14120c] [box-shadow:inset_0_0_0_1px_rgba(251,191,36,.12)]',
-  ],
+
   [
     'html[data-theme="dark"] .pf-sav-drop.drag, html[data-theme="dark"] .uc-cs-upload.drag, html[data-theme="dark"] .pf-card.drag',
     'border-amber-400 [background:rgba(251,191,36,.09)] [box-shadow:0_0_0_3px_rgba(251,191,36,.18)]',
@@ -669,20 +581,18 @@ export default [
     'html[data-theme="dark"] .pf-sav-drop-ico',
     'bg-[var(--surface-elevated)] border-[var(--input)] text-amber-400 [box-shadow:0_2px_8px_rgba(0,0,0,.35)]',
   ],
-  ['.pf-sav-drop-copy b', 'text-[13.5px] font-extrabold text-slate-900 leading-[1.2]'],
-  ['.pf-sav-drop-copy span', 'text-[11.5px] text-slate-600 inline-flex items-center gap-1 flex-wrap justify-center'],
+  ['.pf-sav-drop-copy b', 'leading-[1.2]'],
+  ['.pf-sav-drop-copy span', 'inline-flex items-center gap-1 flex-wrap justify-center'],
   [
     '.pf-sav-drop-copy code',
     'text-[10.5px] font-bold py-px px-[5px] rounded-[4px] bg-slate-200 text-slate-700 [font-family:ui-monospace,_SFMono-Regular,_Menlo,_monospace]',
   ],
-  ['html[data-theme="dark"] .pf-sav-drop-copy b', 'text-zinc-100'],
-  ['html[data-theme="dark"] .pf-sav-drop-copy span', 'text-zinc-400'],
+
   [
     'html[data-theme="dark"] .pf-sav-drop-copy code',
     'bg-[var(--surface-elevated)] text-zinc-200 [border:1px_solid_var(--input)]',
   ],
-  ['.pf-sav-drop:hover .pf-sav-browse-pill', 'border-primary bg-secondary text-foreground'],
-  ['html[data-theme="dark"] .pf-sav-foot', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
+
   ['.pf-sav-privacy .ui-ic', 'w-[15px] h-[15px] shrink-0'],
   ['.pf-sav-priv-txt b', 'block text-[12px] font-extrabold [color:var(--ink,_#0f172a)] leading-[1.25]'],
   [
@@ -910,12 +820,10 @@ export default [
 
   // Uniform compact header & tab bar across all 7 Profile tabs (0.00px shift on tab switch)
   ['.pf-shell', 'mt-[9px]'],
-  ['.pf-subtabs', 'mb-2.5 p-[3px]'],
-  ['.pf-tab-btn', 'py-1.5 px-2.5 text-[12px]'],
 
   // Unified Precision Control Scale (28px toolbars, crisp hairline chrome)
   ['.pf-card-hdr.pf-tool-hdr', 'min-h-10 py-1.5 px-[13px] [margin:-12px_-14px_9px] gap-y-2 gap-x-3'],
-  ['.pf-select-sm', 'h-7 min-h-7 py-0 px-2 text-[11px] rounded-[7px] box-border'],
+
   [
     '.pf-seg-ctrl',
     'inline-flex items-center gap-0.5 p-0.5 h-7 box-border rounded-[7px] bg-slate-100 [border:1px_solid_#e2e8f0]',
@@ -972,7 +880,6 @@ export default [
     '.pf-search-ic',
     'absolute left-2 top-[50%] [transform:translateY(-50%)] w-[13px] h-[13px] text-slate-400 pointer-events-none',
   ],
-  ['.pf-tool-subsearch', 'mb-2 flex-none'],
 
   // Keep filter chips from kissing the bordered list rows beneath them
   ['.pf-chip-toggles + .pf-zrec-list', 'mt-2'],
@@ -999,17 +906,17 @@ export default [
   ['.pf-combo[hidden]', 'hidden!'],
   [
     '.pf-combo-ctrl',
-    'flex items-center gap-[5px] h-7 min-h-7 py-0 px-[7px] rounded-[7px] [border:1px_solid_#cbd5e1] bg-white box-border [transition:border-color_.14s,_box-shadow_.14s]',
+    'flex items-center gap-[5px] py-0 px-[7px] [border:1px_solid_#cbd5e1] box-border [transition:border-color_.14s,_box-shadow_.14s]',
   ],
-  ['.pf-combo-ctrl:focus-within', 'border-blue-600 [box-shadow:0_0_0_2px_rgba(37,99,235,.14)]'],
+
   ['.pf-combo-lead', 'inline-flex items-center justify-center shrink-0 w-5 min-w-5 h-5 text-slate-600!'],
   ['.pf-combo-lead[hidden]', 'hidden!'],
   ['.pf-combo-lead .ui-ic', 'w-3 h-3'],
   ['.pf-combo-spr', 'w-5 min-w-5 h-5 shrink-0 object-contain [image-rendering:pixelated] block'],
-  ['.pf-combo-chev', 'text-[9px] text-slate-600! shrink-0 pointer-events-none'],
+  ['.pf-combo-chev', 'text-[9px] shrink-0 pointer-events-none'],
   [
     '.pf-combo-inp',
-    'flex-auto min-w-0 w-full [border:0] bg-transparent text-slate-900 [font:inherit] text-[11.5px] font-bold p-0 [outline:none]',
+    'flex-auto min-w-0 w-full [border:0] bg-transparent [font:inherit] text-[11.5px] p-0 [outline:none]',
   ],
   ['.pf-combo-inp::placeholder', 'text-slate-400 font-semibold'],
   [
@@ -1031,14 +938,9 @@ export default [
   ['.pf-combo-num', 'text-[10px] font-extrabold text-slate-400 tabular-nums shrink-0'],
   ['.pf-combo-nm b', 'font-extrabold'],
   ['.pf-combo-nm small', 'text-[9.5px] font-semibold text-slate-500'],
-  ['html[data-theme="dark"] .pf-combo-ctrl', 'bg-[var(--background)] border-[var(--input)]'],
+
   ['html[data-theme="dark"] .pf-combo-lead', 'text-zinc-400!'],
-  ['html[data-theme="dark"] .pf-combo-chev', 'text-zinc-400!'],
-  [
-    'html[data-theme="dark"] .pf-combo-ctrl:focus-within',
-    'border-amber-400 [box-shadow:0_0_0_2px_rgba(251,191,36,.16)]',
-  ],
-  ['html[data-theme="dark"] .pf-combo-inp', 'text-zinc-100'],
+
   ['html[data-theme="dark"] .pf-combo-inp::placeholder', 'text-zinc-500'],
   [
     'html[data-theme="dark"] .pf-combo-pop',
@@ -1097,10 +999,7 @@ export default [
   ['html[data-theme="dark"] .pf-cov-strip-lbl.is-warn', 'text-[#fca5a5]'],
   ['html[data-theme="dark"] .pf-cov-chip', 'bg-[var(--surface-elevated)] border-[var(--input)] text-zinc-100'],
   ['html[data-theme="dark"] .pf-cov-chip:hover', 'border-amber-400'],
-  [
-    '.pf-cov-cell',
-    'text-left [font:inherit] cursor-pointer w-full [transition:border-color_.12s,_transform_.1s,_box-shadow_.12s]',
-  ],
+
   ['.pf-cov-cell:hover', 'border-blue-500'],
   ['.pf-cov-cell.is-selected', 'border-blue-600! [box-shadow:0_0_0_2px_rgba(37,99,235,.28)]'],
   ['html[data-theme="dark"] .pf-cov-cell.is-selected', 'border-amber-400! [box-shadow:0_0_0_2px_rgba(251,191,36,.24)]'],
@@ -1136,12 +1035,12 @@ export default [
   ['html[data-theme="dark"] .pf-bmap-bar', 'bg-[var(--border)]'],
   ['html[data-theme="dark"] .pf-box-toolbar', 'bg-[var(--card)] border-[var(--border)]'],
   ['.pf-box-stage', 'min-w-0 flex flex-col gap-[7px]'],
-  ['.pf-box-grid', 'gap-[5px]'],
+
   [
     '.pf-box-slot',
-    'relative w-full [font:inherit] [color:inherit] [padding:5px_4px_4px] rounded-[8px] flex flex-col items-center min-h-17 box-border',
+    '[border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)] text-center cursor-pointer [transition:border-color_.12s] relative w-full [font:inherit] [color:inherit] [padding:5px_4px_4px] rounded-[8px] flex flex-col items-center min-h-17 box-border',
   ],
-  ['.pf-box-slot.is-empty', 'min-h-17 text-[10px]'],
+
   ['.pf-box-slot.is-selected', 'border-blue-600! bg-blue-50 [box-shadow:0_0_0_1.5px_rgba(37,99,235,.26)]'],
   [
     'html[data-theme="dark"] .pf-box-slot.is-selected',
@@ -1280,10 +1179,7 @@ export default [
 
   // Flush Fight Log Band (anchored at bottom to avoid shifting the workbench)
   ['.calc-log-band', 'm-0 px-4 py-2 border-t border-border bg-background rounded-b-[5px]'],
-  [
-    '.calc-fight-log',
-    'flex flex-col max-h-[140px] overflow-y-auto [font-family:var(--font-mono)] text-[11px] tabular-nums',
-  ],
+  ['.calc-fight-log', 'flex flex-col max-h-[140px] overflow-y-auto text-[11px]'],
   ['.calc-log-line', 'py-1 px-0 text-[var(--body-ink)] border-b border-border/60 leading-[1.35]'],
   ['.calc-log-line:last-child', 'border-b-0 pb-0'],
   ['.calc-log-empty', 'py-0.5 text-[11px] text-muted-foreground'],
@@ -1414,7 +1310,7 @@ export default [
   ],
 
   // Flush Hairline Stat / EV / IV / Stage Table (Collapsible on Mobile)
-  ['.calc-stats-box', 'border-t border-border pt-2 mt-0.5 p-0 bg-transparent rounded-none flex flex-col gap-1.5'],
+  ['.calc-stats-box', 'border-t border-border mt-0.5 p-0 bg-transparent rounded-none flex flex-col gap-1.5'],
   [
     '.calc-stats-summary',
     'list-none cursor-pointer flex flex-col gap-1.5 select-none [&::-webkit-details-marker]:hidden',
@@ -1528,10 +1424,7 @@ export default [
   ['.calc-ai-badge.is-ko', 'opacity-70'],
 
   // Shiny Hunt Tracker  -  Refined, Restrained Pro Surfaces
-  ['.pf-sh-controls .pf-select', 'h-7.5 min-h-7.5 py-0 px-2 text-[11.5px] rounded-[7px]'],
-  ['.pf-sh-controls .pf-combo', 'min-h-7.5'],
-  ['.pf-sh-controls .pf-combo-ctrl', 'h-7.5 min-h-7.5'],
-  ['.pf-sh-controls .pf-chip-toggle', 'h-7.5'],
+
   ['.sh-stage-main', 'py-3 px-[15px] gap-3.5'],
   ['.sh-spr', 'w-15.5 h-15.5'],
   [
@@ -1609,7 +1502,7 @@ export default [
       ['.pf-box-workspace', 'grid-cols-[1fr]'],
       ['.pf-box-inspector', 'static'],
       ['.pf-box-map', 'grid-cols-[repeat(5,_minmax(0,_1fr))]'],
-      ['.pf-sh-controls', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
+
       ['.sh-kpis', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
     ],
   ],
@@ -1617,7 +1510,7 @@ export default [
   [
     '@media (max-width: 720px)',
     [
-      ['#pf-manual-add-combo', 'w-full [grid-column:1_/_-1]'],
+      ['#pf-manual-add-combo', 'w-full [grid-column:1_/_-1] min-h-11'],
       ['.pf-box-map', 'grid-cols-[repeat(4,_minmax(0,_1fr))]'],
       ['.pf-box-card .pf-card-hdr, .pf-card:has(#pf-team-mode-bar) .pf-card-hdr', 'items-stretch'],
       ['.pf-box-card .pf-tool-hdr-l, .pf-card:has(#pf-team-mode-bar) .pf-tool-hdr-l', 'w-full'],
@@ -1646,17 +1539,16 @@ export default [
       ['#pf-team-mode-bar', 'w-full h-11'],
       ['#pf-team-mode-bar .pf-seg-btn', 'flex-1 justify-center h-9 text-[12.5px]'],
       ['.pf-team-tools', 'grid-cols-[minmax(0,_1fr)] gap-2 min-w-0'],
-      ['#pf-manual-add-combo', 'min-h-11'],
+
       ['#pf-manual-add-combo .pf-combo-ctrl', 'h-11 min-h-11 px-2.5'],
       ['.pf-team-tools .pf-btn', 'min-h-11'],
       ['.pf-obs-ctl', 'grid grid-cols-[minmax(0,_1fr)] gap-2 w-full min-w-0 max-w-full'],
       ['.pf-obs-ctl label', 'grid grid-cols-[minmax(0,_1fr)] items-stretch gap-1 w-full min-w-0 text-[12px]'],
       ['.pf-obs-ctl .pf-select', 'w-full max-w-none min-w-0 min-h-11 h-11 text-[16px]'],
       ['.pf-obs-ctl .pf-btn', 'w-full min-h-11'],
-      ['.pf-cmp-sels', 'grid-cols-[1fr]'],
-      ['.pf-sh-controls', 'grid-cols-[1fr]'],
+
       ['.calc-rail-toggles', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
-      ['.calc-st-cols, .calc-st-row', 'grid-cols-[32px_34px_1fr_1fr_48px] gap-1'],
+
       ['.calc-res-main', 'text-[15.5px]'],
       ['.pf-combo-inp', 'text-[16px]'],
     ],
@@ -1664,7 +1556,7 @@ export default [
 
   // Zone Explorer / Trainer Dex / Calc fight log
   ['.pf-zrec-row.is-complete .pf-zrec-bar > i', 'bg-emerald-600'],
-  ['.pf-gd-cell', 'opacity-100! text-slate-600!'],
+
   ['html[data-theme="dark"] .pf-gd-cell', 'text-zinc-400!'],
   ['.pf-gd-cell:not(.is-got):not(.is-sh):not(.is-prov) img', 'opacity-45 [filter:grayscale(0.75)]'],
   ['html[data-theme="light"] .pf-story-arc', 'text-sky-700!'],
@@ -1711,10 +1603,10 @@ export default [
       ['.pf-search-wrap .pf-input', 'text-[16px] h-11 min-h-11 [padding:0_10px_0_32px]'],
       ['.pf-search-ic', 'w-4 h-4 left-2.5'],
       [
-        'select.pf-select, .calc-rail-sel-grp select.pf-select, .pf-sh-controls select.pf-select',
+        'select.pf-select, .calc-rail-sel-grp select.pf-select',
         'h-11 min-h-11 text-[16px] leading-[1.25] py-0 [overflow:visible]',
       ],
-      ['.pf-select-sm', 'text-[16px] h-9 min-h-9 py-1 px-2'],
+
       ['.pf-calc-card .pf-calc-hdr', 'px-3 py-2'],
       ['.calc-res-banner', 'px-3 py-2.5'],
       ['.calc-log-band', 'px-3 py-2'],
@@ -1734,7 +1626,7 @@ export default [
       ['.pf-calc-card .calc-mega-pill', 'min-h-7 h-7 px-2 text-[10.5px]'],
       ['.calc-quickload', 'flex-row items-center flex-1 min-w-0 w-auto justify-end'],
       ['.calc-ql-sel', 'h-8 min-h-8 max-w-24 text-[12px]'],
-      ['.calc-boss-combo', 'flex-1 min-w-0 max-w-none w-auto'],
+      ['.calc-boss-combo', 'flex-1 min-w-0 w-auto'],
       ['.calc-mv-hdr', 'flex-row items-center gap-1.5'],
       ['.calc-mv-add', 'max-w-none flex-1 w-auto'],
       ['.calc-mv-btns', 'grid-cols-[repeat(2,_minmax(0,_1fr))] gap-1'],
@@ -1849,7 +1741,7 @@ export default [
   ['.pf-nat-mod, .calc-nat-mod', 'ml-[1px] [font-family:var(--font-mono)] text-[9px] font-black leading-none'],
 
   // 2. Trainer Profile Overview Swiss Hairline Workbench
-  ['#pf-dashboard-root', 'block! mt-0!'],
+
   ['.pf-wb-hdr', 'flex items-center justify-between gap-2.5 flex-wrap px-4 py-2.5 border-b border-border bg-card'],
   [
     '.pf-wb-hdr h3',
@@ -1857,13 +1749,7 @@ export default [
   ],
   ['.pf-wb-hdr h3 .ui-ic', 'w-3.5 h-3.5 shrink-0'],
   ['.pf-wb-body', 'p-4 bg-card'],
-  [
-    '.pf-wb-details > summary',
-    'list-none! cursor-pointer inline-flex items-center gap-1.5 text-[12px] font-semibold text-muted-foreground hover:text-foreground select-none [transition:color_.12s_ease]',
-  ],
-  ['.pf-wb-details > summary::-webkit-details-marker', 'hidden!'],
-  ['.pf-disclose-ic', 'text-muted-foreground [transition:transform_.14s_ease]'],
-  ['.pf-wb-details[open] > summary .pf-disclose-ic', '[transform:rotate(90deg)] text-foreground'],
+
   ['.pf-adv-list', 'mt-3! pt-3! border-t! border-border!'],
   ['.pf-adv-rows', 'mt-2.5! gap-0! border! border-border! rounded-[6px]! overflow-hidden! divide-y! divide-border!'],
   [
@@ -1877,11 +1763,7 @@ export default [
   ['.pf-adv-row.is-current .pf-adv-mark', 'text-milestone-fg!'],
   ['.pf-story-copy b', 'text-[14px]! font-bold! text-foreground!'],
   ['.pf-story-copy p', 'text-[12.5px]! text-muted-foreground!'],
-  ['.pf-story-up', 'mt-3! pt-2.5! border-t! border-border!'],
-  [
-    '.pf-story-chip:hover, html[data-theme="dark"] .pf-story-chip:hover',
-    'bg-[var(--secondary)]! border-primary! text-foreground!',
-  ],
+
   ['.pf-cap-tbl', 'mt-2.5! border! border-border!'],
   [
     '.pf-cap-tbl th, .pf-cap-tbl td, html[data-theme="dark"] .pf-cap-tbl th, html[data-theme="dark"] .pf-cap-tbl td',
@@ -1892,7 +1774,7 @@ export default [
     '[font-family:var(--font-mono)]! text-[9.5px]! tracking-[0.1em]! bg-[var(--surface-elevated)]! text-muted-foreground!',
   ],
   ['.pf-cap-tbl tr.is-now td', '[background:color-mix(in_oklch,_var(--primary)_12%,_transparent)]!'],
-  ['.pf-sf-grid', 'gap-px! bg-[var(--border)]!'],
+
   ['.pf-sf-tile, html[data-theme="dark"] .pf-sf-tile', 'rounded-none! border-0! bg-card! p-3.5! shadow-none!'],
   [
     '.pf-sf-tile.is-done, html[data-theme="dark"] .pf-sf-tile.is-done',
@@ -1930,7 +1812,7 @@ export default [
   ['.pf-tc-kv b, html[data-theme="dark"] .pf-tc-kv b', 'text-foreground!'],
   [
     '.pf-grid-2.pf-sync-grid',
-    'grid! grid-cols-1! lg:grid-cols-2! gap-px! bg-[var(--border)]! border! border-border! rounded-[8px]! overflow-hidden! mb-3!',
+    'items-stretch grid! grid-cols-1! lg:grid-cols-2! gap-px! bg-[var(--border)]! border! border-border! rounded-[8px]! overflow-hidden! mb-3!',
   ],
   [
     '.pf-sync-card, .pf-sav-card, html[data-theme="dark"] .pf-sync-card, html[data-theme="dark"] .pf-sav-card',
@@ -2077,10 +1959,7 @@ export default [
   ['.pf-trdex-role.is-boss', '[color:var(--warning-fg)] border-amber-500/35'],
   ['.pf-trdex-role.is-miniboss, .pf-trdex-role.is-tough', 'text-foreground border-border'],
   ['.pf-trdex-role.is-specialist', '[color:var(--info-fg)] border-sky-500/35'],
-  [
-    '.pf-boss-badge',
-    'inline-flex items-center px-1.5 py-0.5 rounded-[4px] border border-amber-500/35 bg-[var(--surface-elevated)] [font-family:var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.04em] [color:var(--warning-fg)] leading-none shrink-0',
-  ],
+
   [
     '.pf-trdex-more',
     'w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 border-0 border-t border-border bg-[var(--surface-elevated)] hover:bg-[var(--secondary)] text-muted-foreground hover:text-foreground [font-family:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.08em] cursor-pointer transition-colors',

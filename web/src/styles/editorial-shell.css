@@ -113,8 +113,13 @@ html[data-theme='dark'] #site-header .wm-vol-btn.is-vol3.active {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
   height: 26px;
-  padding: 0 9px;
   border-radius: 6px;
   border: 1px solid var(--border);
   background: var(--surface-elevated);
@@ -122,16 +127,7 @@ html[data-theme='dark'] #site-header .wm-vol-btn.is-vol3.active {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
-}
-#site-header .zone-index-pill:hover {
-  border-color: color-mix(in oklch, var(--primary) 60%, var(--border));
-  background: var(--card);
+  padding: 0 8px;
 }
 #site-header .zone-index-kbd {
   font-family: var(--font-mono, ui-monospace, monospace);
@@ -209,22 +205,12 @@ html[data-theme='dark'] #site-header .wm-vol-btn.is-vol3.active {
     border-radius: 6px !important;
     border: 1px solid var(--border) !important;
     background: var(--card) !important;
-    color: var(--foreground) !important;
     font-family: var(--font-mono, ui-monospace, monospace) !important;
     font-size: 11px !important;
     font-weight: 600 !important;
-    font-variant-numeric: tabular-nums;
-    box-shadow: none !important;
   }
   #site-header .topbar-util #tracker-btn:hover {
-    border-color: color-mix(in oklch, var(--foreground) 24%, var(--border)) !important;
     background: var(--surface-elevated) !important;
-    color: var(--foreground) !important;
-  }
-  #site-header .topbar-util #tracker-btn .ui-ic {
-    width: 12px;
-    height: 12px;
-    color: #10b981 !important;
   }
   #site-header .topbar-util #tb-menu-btn {
     width: 32px !important;
@@ -549,17 +535,6 @@ html[data-theme='dark'] #site-header .qx-nav > .tb-dd > .tb-link.active .tb-ico-
 #site-header .qx-nav > .qx-tab:first-child {
   padding-left: 2px;
 }
-#site-header .zone-index-pill {
-  height: 26px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface-elevated);
-  color: var(--foreground);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 0 8px;
-}
 #site-header .zone-index-pill:hover {
   border-color: color-mix(in oklch, var(--primary) 60%, var(--border));
   background: var(--card);
@@ -719,64 +694,23 @@ html[data-edition='vol3'] #site-header .j-step {
     display: none;
   }
   #site-header #journey-sc {
-    max-width: 1472px;
     padding: 0 12px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-  }
-  #site-header #journey-bar {
-    margin-right: 144px;
-    width: auto !important;
-    height: auto !important;
-    pointer-events: auto;
   }
   #site-header #journey-inner {
-    width: auto !important;
-    height: 28px !important;
     padding: 0 2px !important;
-  }
-  #site-header .j-step {
-    display: flex !important;
-    flex: 0 0 10px;
-    width: 10px;
-    min-width: 10px;
   }
   html[data-edition='vol3'] #site-header .j-step {
     flex: 0 0 8px;
     width: 8px;
     min-width: 8px;
   }
-  #site-header .journey-track {
-    left: 7px !important;
-    right: 7px !important;
-    width: auto !important;
-    top: 50% !important;
-    bottom: auto !important;
-    transform: translateY(-50%) !important;
-    height: 2px !important;
-    border-radius: 9999px !important;
-  }
 }
 
 @media (max-width: 900px) and (min-width: 761px) {
-  #site-header #journey-bar {
-    margin-right: 114px;
-  }
-  #site-header .j-step {
-    flex: 0 0 9px;
-    width: 9px;
-    min-width: 9px;
-  }
   html[data-edition='vol3'] #site-header .j-step {
     flex: 0 0 7px;
     width: 7px;
     min-width: 7px;
-  }
-  #site-header .journey-track {
-    left: 6.5px !important;
-    right: 6.5px !important;
   }
 }
 
@@ -920,10 +854,8 @@ html[data-edition='vol3'] #site-header .j-step {
 #view-guide > header.cover .cover-inner {
   position: relative;
   z-index: 2;
-  max-width: 1472px;
   width: 100%;
   margin: 0 auto;
-  display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(320px, 444px);
   gap: 24px 36px;
   align-items: center;
@@ -2010,14 +1942,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
      ========================================================================== */
 
 /* A. Starter Triptych & Gift / Static / Trade Specimen Plates (.gift-page) */
-:is(#view-guide, #view-ref) .gift-page {
-  border: 1px solid var(--border);
-  border-left: 3px solid #0d9488;
-  border-radius: var(--radius-plate, 8px);
-  background: var(--card);
-  box-shadow: none;
-  overflow: hidden;
-}
 :is(#view-guide, #view-ref) .gift-page.is-static {
   border-left-color: #d97706;
 }
@@ -2164,22 +2088,9 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 :is(#view-guide, #view-ref) .gift-page > .gp-banner .gp-claim-v a,
 :is(#view-guide, #view-ref) .gift-page > .gp-banner .gp-claim-v.where-map-link,
 :is(#view-guide, #view-ref) .gift-page > .gp-banner .gp-claim-v .where-map-link {
-  color: var(--foreground) !important;
-  text-decoration: underline !important;
-  text-decoration-style: solid !important;
-  text-decoration-thickness: 1px !important;
-  text-decoration-color: color-mix(in oklch, var(--primary) 60%, transparent) !important;
-  text-underline-offset: 3px !important;
   transition:
     color 140ms ease,
     text-decoration-color 140ms ease !important;
-}
-
-:is(#view-guide, #view-ref) .gift-page > .gp-banner .gp-claim-v a:hover,
-:is(#view-guide, #view-ref) .gift-page > .gp-banner .gp-claim-v.where-map-link:hover,
-:is(#view-guide, #view-ref) .gift-page > .gp-banner .gp-claim-v .where-map-link:hover {
-  color: var(--milestone-fg) !important;
-  text-decoration-color: var(--milestone-fg) !important;
 }
 
 :is(#view-guide, #view-ref) .gift-page > .gp-banner .gp-claim-v a:focus-visible,
@@ -2584,27 +2495,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   letter-spacing: 0.08em;
 }
 
-#view-guide .ev-beat-card .ev-beat-rew,
-#view-guide .ed-story-reward {
-  align-self: flex-start;
-  width: fit-content;
-  max-width: 100%;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  border-left: 2px solid var(--primary);
-  background: var(--surface-elevated);
-  color: var(--foreground);
-  padding: 4px 10px;
-  font-family: var(--font-sans);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.35;
-  box-shadow: none;
-}
-
 /* ==========================================================================
    4. Wave 7D Swiss Hairline Specimen, Cosplay, Legendary & Key-Item Overrides
       Placed inside @layer base AFTER @plugin "../../tailwind/guide.ts" so
@@ -2799,9 +2689,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   :is(#view-guide, #view-ref) .gift-page .gp-ls-frame,
   :is(#view-guide, #view-ref) .gift-page .gp-ls-wrap,
   :is(#view-guide, #view-ref) .gift-page .gp-tips,
-  :is(#view-guide, #view-ref) .gift-page .gp-tips-box,
-  :is(#view-guide, #view-ref) .gift-page .gp-evo-box,
-  :is(#view-guide, #view-ref) .gift-page .gp-cosplay-box {
+  :is(#view-guide, #view-ref) .gift-page .gp-evo-box {
     border: 0 !important;
     border-radius: 0 !important;
     background: var(--card) !important;
@@ -3058,9 +2946,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 
   /* Switchable Cosplay Costumes & Evolution Panes (Edge-to-Edge Flush Tabs & Zero-Shift Stacking) */
   #view-guide .gift-page .gp-evo-box,
-  #view-guide .gift-page .gp-cosplay-box,
-  #view-guide .gift-page .gp-evo-box.v2-gp-subpanel,
-  #view-guide .gift-page .gp-cosplay-box.v2-gp-subpanel {
+  #view-guide .gift-page .gp-evo-box.v2-gp-subpanel {
     border-radius: 0 !important;
     background: var(--card) !important;
     background-image: none !important;
@@ -3069,14 +2955,12 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     padding: 0 !important;
   }
 
-  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs),
-  #view-guide .gift-page .gp-cosplay-box:has(> .gp-cosplay-tabs) {
+  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs) {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
-  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs) > .gp-subhdr,
-  #view-guide .gift-page .gp-cosplay-box:has(> .gp-cosplay-tabs) > .gp-subhdr {
+  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs) > .gp-subhdr {
     grid-row: 1 !important;
     grid-column: 1 !important;
   }
@@ -3086,8 +2970,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     grid-column: 1 !important;
   }
 
-  #view-guide .gift-page .gp-evo-box > .gp-subhdr,
-  #view-guide .gift-page .gp-cosplay-box > .gp-subhdr {
+  #view-guide .gift-page .gp-evo-box > .gp-subhdr {
     margin: 0 !important;
     padding: 9px 14px !important;
     background: var(--surface-elevated) !important;
@@ -3258,8 +3141,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   /* Full-Width Strategy & Build Tips Footer Band */
-  #view-guide .gift-page .gp-tips,
-  #view-guide .gift-page .gp-tips-box {
+  #view-guide .gift-page .gp-tips {
     grid-column: 1 / -1 !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -3271,9 +3153,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   /* 4. Postgame Key Items & Field Callouts (.ki-tip-card / .ki-banner / .ki-callout) */
-  #view-guide .ki-tip-card,
-  #view-guide .ki-banner,
-  #view-guide .ki-callout {
+  #view-guide .ki-tip-card {
     border: 1px solid var(--border) !important;
     border-left: 3px solid var(--primary) !important;
     border-radius: 4px !important;
@@ -3428,14 +3308,8 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     background: var(--success-border);
   }
 
-  .v2-stop-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
-  }
-
   .v2-stop-prog {
+    @apply leading-[11px] h-[11px] whitespace-nowrap shrink-0;
     font-size: 8px;
     font-weight: 700;
     color: var(--muted-foreground);
@@ -3506,16 +3380,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
      ========================================================================== */
 
   /* Size sm (28px, 6px radius, Instrument Sans 12px semibold): ALL folio, bar & modal header/footer buttons */
-  :is(
-    .v2-btn-sm,
-    .v2-dossier-btn,
-    .v2-rf-btn,
-    .ev-map-jump,
-    .map-back-btn,
-    .gm-walk-btn:not(.is-sm),
-    .trk-action-pill,
-    .bo-claim-btn
-  ) {
+  :is(.v2-btn-sm, .v2-dossier-btn, .ev-map-jump, .gm-walk-btn:not(.is-sm), .trk-action-pill, .bo-claim-btn) {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -3541,15 +3406,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
       color 140ms ease !important;
   }
 
-  :is(
-    .v2-btn-sm,
-    .v2-dossier-btn,
-    .v2-rf-btn,
-    .ev-map-jump,
-    .map-back-btn,
-    .gm-walk-btn:not(.is-sm),
-    .bo-claim-btn
-  ):hover {
+  :is(.v2-btn-sm, .v2-dossier-btn, .ev-map-jump, .gm-walk-btn:not(.is-sm), .bo-claim-btn):hover {
     border-color: var(--primary) !important;
     background: var(--secondary) !important;
     color: var(--foreground) !important;
@@ -3739,15 +3596,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   /* Size xs (24px, 4px radius, Instrument Sans 11px semibold): inline roster & table actions */
-  :is(
-    .v2-calc-btn:not(.v2-dossier-btn),
-    .trm-calc-btn,
-    .ed-calc-btn,
-    .gm-walk-btn.is-sm,
-    .ak-gate-btn,
-    .ak-interior-btn,
-    .enc-defer-link
-  ) {
+  :is(.v2-calc-btn:not(.v2-dossier-btn), .trm-calc-btn, .gm-walk-btn.is-sm, .ak-gate-btn, .enc-defer-link) {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -3769,15 +3618,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     box-shadow: none !important;
   }
 
-  :is(
-    .v2-calc-btn:not(.v2-dossier-btn),
-    .trm-calc-btn,
-    .ed-calc-btn,
-    .gm-walk-btn.is-sm,
-    .ak-gate-btn,
-    .ak-interior-btn,
-    .enc-defer-link
-  ):hover {
+  :is(.v2-calc-btn:not(.v2-dossier-btn), .trm-calc-btn, .gm-walk-btn.is-sm, .ak-gate-btn, .enc-defer-link):hover {
     border-color: var(--primary) !important;
     background: var(--secondary) !important;
     color: var(--foreground) !important;
@@ -3862,10 +3703,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     gap: 0 !important;
   }
 
-  #view-guide
-    .gift-page
-    .gp-col-left
-    > :is(.gp-hero, .encounter-moves, .gp-sbox, .gp-evo-box, .gp-cosplay-box, .gp-mega-banner) {
+  #view-guide .gift-page .gp-col-left > :is(.gp-hero, .encounter-moves, .gp-sbox, .gp-evo-box, .gp-mega-banner) {
     margin: 0 !important;
     border-radius: 0 !important;
     border-style: solid !important;
@@ -4192,7 +4030,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   /* Unified 26px/4px Matte Obsidian Cartographic Layer Control */
-  :is(#view-guide, #atlas-modal) :is(.atlas-layer-btn, .atlas-filter-btn, .atlas-pin-toggle) {
+  :is(#view-guide, #atlas-modal) :is(.atlas-layer-btn) {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -4207,7 +4045,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     backdrop-filter: none !important;
   }
 
-  :is(#view-guide, #atlas-modal) :is(.atlas-layer-btn, .atlas-filter-btn, .atlas-pin-toggle):is(:hover, .is-on) {
+  :is(#view-guide, #atlas-modal) :is(.atlas-layer-btn):is(:hover, .is-on) {
     border-color: var(--primary) !important;
     background: #18181b !important;
     color: #fafafa !important;
@@ -4495,29 +4333,20 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 :is(
   .rt-card,
   .area-card,
-  .enc-card,
-  .v2-enc-card,
   .wt-stage,
   .cp-box,
   .route-spread .v2-plate,
-  .tr-card,
   .trc-card,
   .grotto-card,
-  .gr-card,
   .dex-card,
   .leg-dex-card,
-  .tm-card,
   .bt-card,
   .bt-rod-card,
   .mart-box,
   .mart-dir-card,
   .st-card,
-  .static-card,
   .sd-card,
-  .leg-card,
-  .ref-card,
-  .pf-card,
-  .ja-card
+  .pf-card
 ):is(.guide-jump-hi, .warp-jump-hi, .tr-jump-hi, .ls-battle-hi) {
   animation: guideJumpOutlineInset 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
@@ -4541,7 +4370,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     .ja-tip-box,
     .wt-sec-card,
     .v2-tr-entry,
-    .v2-cat-cell,
     .tbc-slot,
     .trk-cat-card,
     .wm-static,
@@ -4571,7 +4399,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     .ja-tip-box,
     .wt-sec-card,
     .v2-tr-entry,
-    .v2-cat-cell,
     .tbc-slot,
     .trk-cat-card,
     .wm-static,
@@ -4597,29 +4424,20 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   :is(
     .rt-card,
     .area-card,
-    .enc-card,
-    .v2-enc-card,
     .wt-stage,
     .cp-box,
     .route-spread .v2-plate,
-    .tr-card,
     .trc-card,
     .grotto-card,
-    .gr-card,
     .dex-card,
     .leg-dex-card,
-    .tm-card,
     .bt-card,
     .bt-rod-card,
     .mart-box,
     .mart-dir-card,
     .st-card,
-    .static-card,
     .sd-card,
-    .leg-card,
-    .ref-card,
-    .pf-card,
-    .ja-card
+    .pf-card
   ):is(.guide-jump-hi, .warp-jump-hi, .tr-jump-hi, .ls-battle-hi) {
     outline-offset: -2px !important;
   }
@@ -4640,7 +4458,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
       .ja-tip-box,
       .wt-sec-card,
       .v2-tr-entry,
-      .v2-cat-cell,
       .tbc-slot,
       .trk-cat-card,
       .wm-static,
@@ -4667,7 +4484,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
       .ja-tip-box,
       .wt-sec-card,
       .v2-tr-entry,
-      .v2-cat-cell,
       .tbc-slot,
       .trk-cat-card,
       .wm-static,

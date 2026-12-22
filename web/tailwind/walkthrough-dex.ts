@@ -98,13 +98,13 @@ export default [
   ],
   [
     '.toc-pin-dot',
-    'w-5.5 h-5.5 rounded-[50%] shrink-0 inline-flex items-center justify-center [background:var(--pin-c,_#2563eb)] text-white font-black text-[10.5px] [box-shadow:0_1px_4px_rgba(15,23,42,.24)]',
+    'w-5.5 h-5.5 rounded-[50%] shrink-0 inline-flex items-center justify-center font-black text-[10.5px] [box-shadow:0_1px_4px_rgba(15,23,42,.24)]',
   ],
-  ['.toc-pin-dot.toc-sweep-dot', 'bg-sky-600 text-[11px]'],
+  ['.toc-pin-dot.toc-sweep-dot', 'text-[11px]'],
   ['.toc-ttl', 'font-bold flex-1 min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
   [
     '.toc-cap',
-    'inline-flex items-center shrink-0 text-[11px] font-extrabold leading-[1.25] py-0.5 px-2 rounded-[4px] bg-white [border:1px_solid_#cbd5e1] text-slate-700 whitespace-nowrap',
+    'inline-flex items-center shrink-0 text-[11px] font-extrabold leading-[1.25] py-0.5 px-2 rounded-[4px] bg-white [border:1px_solid_#cbd5e1] text-slate-700',
   ],
   [
     '.toc-ch-row:hover .toc-cap, .toc-ch-row.is-hi .toc-cap',
@@ -121,7 +121,7 @@ export default [
   ['.toc-mini-row:hover', 'border-blue-600 bg-blue-50'],
   [
     '.toc-mini-badge',
-    'inline-flex items-center justify-center shrink-0 py-0.5 px-2 rounded-[6px] text-[10.5px] font-black [background:var(--mb-c,_#334155)] text-white min-w-12.5',
+    'inline-flex items-center justify-center shrink-0 py-0.5 px-2 rounded-[6px] text-[10.5px] font-black min-w-12.5',
   ],
   ['.toc-mini-ttl', 'font-bold flex-[1_1_0] min-w-0 leading-[1.3]'],
   ['.toc-ref-shelf', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[9px]'],
@@ -171,7 +171,7 @@ export default [
   ['.map-pin', 'absolute [transform:translate(-50%,_-50%)] no-underline z-4'],
   [
     '.pin-dot',
-    'flex items-center justify-center w-[23px] h-[23px] rounded-[50%] [background:var(--pin-c)] text-white font-black text-[10.5px] [border:2px_solid_#fff] [box-shadow:0_2px_6px_rgba(0,0,0,.6)] [transition:transform_.15s,_box-shadow_.15s]',
+    'flex items-center justify-center w-[23px] h-[23px] rounded-[50%] font-black text-[10.5px] [border:2px_solid_#fff] [box-shadow:0_2px_6px_rgba(0,0,0,.6)] [transition:transform_.15s,_box-shadow_.15s]',
   ],
   ['.map-pin:hover, .map-pin.is-hi', 'z-15'],
   [
@@ -182,7 +182,7 @@ export default [
     '.pin-lbl',
     'hidden absolute left-[50%] bottom-7 [transform:translateX(calc(-50%_+_var(--pin-shift-x,_0px)))] [background:rgba(9,9,11,.96)] text-white [border:1px_solid_var(--gold)] rounded-[7px] py-[3px] px-[9px] text-[11px] whitespace-nowrap max-w-[calc(100vw_-_48px)] pointer-events-none [box-shadow:0_4px_14px_rgba(0,0,0,.65)]',
   ],
-  ['.pin-lbl.is-below', 'bottom-auto top-7'],
+
   ['.pin-lbl em', 'text-amber-400 [font-style:normal] ml-1'],
   ['.map-pin:hover .pin-lbl, .map-pin.is-hi .pin-lbl', 'block'],
 
@@ -232,7 +232,7 @@ export default [
     'w-9.5 h-9.5 rounded-[8px] shrink-0 inline-flex items-center justify-center text-[19px] [background:var(--dc-bg-soft)] [border:1.5px_solid_var(--dc-acc)] [color:var(--dc-acc)]',
   ],
   // Mode icons inherit the card accent (overrides hardcoded ui-ic-red/emerald/amber on the SVG use)
-  ['.dc-ico .ui-ic', 'text-current'],
+
   ['.dc-title-wrap', 'min-w-0 flex-auto'],
   ['.dc-title-row', 'flex items-center gap-[7px] flex-wrap'],
   ['.dc-title', 'text-[16.5px] font-black text-slate-900 leading-[1.15]'],
@@ -405,10 +405,7 @@ export default [
   ['.opt-badge-on', 'text-success'],
   ['.opt-badge-hot', 'text-warning'],
   ['.opt-desc', 'text-muted-foreground'],
-  [
-    '.ki-tip-card',
-    'bg-card [border:1px_solid_var(--border)] [border-left:3px_solid_var(--primary)] rounded-[4px] py-3.5 px-4 flex flex-col gap-2 shadow-none',
-  ],
+  ['.ki-tip-card', '[border:1px_solid_var(--border)] flex flex-col gap-2'],
   ['.ki-tip-hdr', 'flex items-center gap-2.5'],
   [
     '.ki-tip-ico',
@@ -417,7 +414,6 @@ export default [
   ['.ki-tip-spr', 'w-6.5 h-6.5 object-contain [image-rendering:pixelated]'],
   ['.ki-tip-emoji', 'inline-flex items-center justify-center w-5 h-5 leading-[1] text-milestone-fg'],
 
-  ['.ki-tip-head', 'min-w-0 flex-auto'],
   [
     '.ki-tip-meta',
     'flex items-center justify-between gap-2 flex-wrap min-w-0 pb-2 [border-bottom:1px_solid_var(--border)]',
@@ -491,13 +487,13 @@ export default [
   ],
   ['.ch-banner-body', 'flex items-center justify-between gap-y-3.5 gap-x-5 flex-wrap'],
   ['.ch-banner-main', 'flex-[1_1_320px] min-w-0'],
-  ['.ch-banner-main:has(.ed-hero-art), .lead-prose:has(.ed-hero-art)', 'flow-root'],
+
   ['.ch-bento', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3 mb-4.5 items-stretch'],
   ['.ch-bento > *', 'min-w-0'],
   ['.ch-bento .sidebar-box', 'mb-0 h-full flex flex-col'],
   ['.ch-bento-wide', '[grid-column:1_/_-1] h-[auto]!'],
   ['.chk-list-2col', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-y-0.5 gap-x-3.5'],
-  ['.mart-subs', 'flex flex-col gap-2.5'],
+
   [
     '.ch-bento-wide .mart-subs',
     'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_340px),_1fr))] gap-y-2.5 gap-x-4 [align-items:start]',
@@ -533,22 +529,14 @@ export default [
   ['.it-ic', 'w-4.5 h-4.5 [image-rendering:pixelated] align-middle shrink-0'],
   ['.it-zone', 'text-slate-600'],
   ['.it-kind', 'text-[10.5px] text-slate-500'],
-  ['.mart-sub', 'mb-0'],
-  ['.mart-sub-hdr', 'text-[11.5px] font-extrabold text-sky-700 mb-[5px]'],
+
   ['.mart-grid', 'flex flex-wrap gap-[5px]'],
-  [
-    '.mart-item',
-    'inline-flex items-center gap-1 text-[11px] bg-slate-50 [border:1px_solid_#cbd5e1] rounded-[6px] py-0.5 px-[7px]',
-  ],
-  ['.mart-item em', '[font-style:normal] text-[#15803d] font-extrabold'],
+  ['.mart-item', '[border:1px_solid_#cbd5e1]'],
 
   // Wild Encounters (with 4-Season Tabs & Real Sprites)
-  [
-    '.sec-subhdr',
-    '[margin:18px_0_10px] text-[15px] font-black uppercase tracking-[.04em] [color:var(--navy)] [border-left:5px_solid_var(--gold)] pl-2.5',
-  ],
+  ['.sec-subhdr', '[margin:18px_0_10px] pl-2.5'],
   ['.enc-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_460px),_1fr))] gap-3 mb-4'],
-  ['.area-card', 'bg-white [border:1px_solid_#cbd5e1] rounded-[8px] py-3 px-3.5 overflow-clip'],
+  ['.area-card', '[border:1px_solid_#cbd5e1]'],
   ['.area-seasonal', 'border-blue-300'],
   ['.area-deferred', 'bg-slate-50 [border-style:dashed]'],
   [
@@ -559,25 +547,18 @@ export default [
     '.area-title',
     'font-extrabold text-[14px] leading-snug [color:var(--navy)] min-w-0 whitespace-normal text-balance [overflow-wrap:anywhere]',
   ],
-  ['.area-id', 'text-[10.5px] text-slate-500 [font-family:var(--font-mono)] whitespace-nowrap shrink-0'],
-  [
-    '.tag-season',
-    'inline-block whitespace-nowrap max-w-full bg-blue-100 text-blue-700 font-extrabold py-px px-1.5 rounded-[4px] text-[9.5px] ml-1',
-  ],
-  ['.st-bar', 'flex gap-[5px] mb-[9px]'],
-  [
-    '.st-btn',
-    'flex-1 text-[11.5px] font-extrabold py-[7px] px-2.5 rounded-[8px] [border:1px_solid_#d4d4d8] bg-white text-slate-700 cursor-pointer [box-shadow:0_1px_2px_rgba(15,23,42,.04)] [transition:border-color_.14s,_background_.14s,_color_.14s]',
-  ],
-  ['.st-btn:hover', 'border-slate-400 text-slate-900 bg-slate-50'],
-  ['.st-btn.active', 'bg-blue-50 text-blue-700 border-blue-500 [box-shadow:0_1px_3px_rgba(37,99,235,.14)]'],
+  ['.area-id', 'text-[10.5px] text-slate-500 [font-family:var(--font-mono)] shrink-0'],
+  ['.tag-season', 'max-w-full ml-1'],
+
+  ['.st-btn', '[border:1px_solid_#d4d4d8] [transition:border-color_.14s,_background_.14s,_color_.14s]'],
+
   ['.st-panel', 'hidden'],
   ['.st-panel.active', 'block'],
   ['.enc-method', 'mb-0'],
   ['.enc-method:last-child', 'mb-0'],
   [
     '.enc-mhdr',
-    'flex items-center justify-between gap-2 py-2 px-3.5 rounded-none! border-0! [border-bottom:1px_solid_var(--border)]! mb-0 bg-none! [background:color-mix(in_oklch,_var(--surface-elevated)_65%,_var(--card))]! [box-shadow:inset_2px_0_0_color-mix(in_oklch,_var(--enc-acc,_var(--muted-foreground))_72%,_transparent)]',
+    'flex items-center justify-between gap-2 py-2 px-3.5 rounded-none! border-0! [border-bottom:1px_solid_var(--border)]! mb-0 [background:color-mix(in_oklch,_var(--surface-elevated)_65%,_var(--card))]! [box-shadow:inset_2px_0_0_color-mix(in_oklch,_var(--enc-acc,_var(--muted-foreground))_72%,_transparent)]',
   ],
   ['.enc-mhdr[style*="dcfce7"]', '[--enc-acc:#10b981]'],
   ['.enc-mhdr[style*="bbf7d0"]', '[--enc-acc:#059669]'],
@@ -589,7 +570,7 @@ export default [
   ['.enc-mhdr[style*="ede9fe"]', '[--enc-acc:#7c3aed]'],
   [
     '.enc-badge',
-    'inline-flex items-center whitespace-nowrap max-w-full [font-family:var(--font-mono)] text-[9.5px] font-bold py-0.5 px-1.5 rounded-[4px]! [border:1px_solid_var(--border)]! bg-card! text-foreground! tracking-[.08em] uppercase leading-tight',
+    'inline-flex items-center max-w-full [font-family:var(--font-mono)] text-[9.5px] font-bold py-0.5 px-1.5 rounded-[4px]! [border:1px_solid_var(--border)]! bg-card! text-foreground! tracking-[.08em] uppercase leading-tight',
   ],
   ['.enc-mcnt', '[font-family:var(--font-mono)] text-[10px] font-semibold text-muted-foreground tabular-nums'],
   ['.enc-chips', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_220px),_1fr))] gap-[7px]'],
@@ -613,14 +594,8 @@ export default [
   ['.enc-row2', 'flex items-center justify-between flex-wrap gap-y-0.5 gap-x-[5px] min-w-0'],
   ['.enc-types', 'inline-flex items-center gap-[3px] shrink-0'],
   ['.enc-lv', 'text-[11px] font-bold text-slate-600 whitespace-nowrap tabular-nums'],
-  [
-    '.enc-defer-bar',
-    'flex items-center justify-between gap-2 flex-wrap mt-2 py-1.5 px-2.5 rounded-[7px] bg-sky-50 [border:1px_dashed_#7dd3fc] text-[11.5px] text-sky-900',
-  ],
-  [
-    '.enc-defer-link',
-    'font-extrabold text-sky-600 no-underline whitespace-nowrap py-0.5 px-2 rounded-[4px] bg-sky-100 [border:1px_solid_#7dd3fc]',
-  ],
+  ['.enc-defer-bar', '[border:1px_dashed_#7dd3fc]'],
+  ['.enc-defer-link', '[border:1px_solid_#7dd3fc]'],
   ['.enc-defer-link:hover', 'bg-sky-600 text-white'],
 
   // Backtracking Sweep Section
@@ -633,11 +608,8 @@ export default [
     '.bt-ch-pill',
     'bg-sky-700 text-white text-[10px] font-black py-0.5 px-[7px] rounded-[4px] uppercase whitespace-nowrap',
   ],
-  [
-    '.bt-orig-link',
-    'text-[11px] font-extrabold text-sky-600 no-underline py-0.5 px-2 rounded-[4px] bg-sky-100 whitespace-nowrap',
-  ],
-  ['.bt-orig-link:hover', 'bg-sky-600 text-white'],
+  ['.bt-orig-link', 'whitespace-nowrap'],
+
   [
     '.bt-hm-tag',
     'inline-block text-[9.5px] font-extrabold py-0 px-[5px] rounded-[4px] bg-sky-100 text-sky-700 [border:1px_solid_#7dd3fc] ml-1 whitespace-nowrap',
@@ -651,23 +623,20 @@ export default [
   ['@media (max-width: 600px)', [['.enc-grid, .bt-rod-grid', 'grid-cols-[1fr]']]],
 
   // Route Trainers Collapsible Roster
-  ['.rt-details', 'bg-white [border:1px_solid_#cbd5e1] rounded-[8px] my-3 mx-0 overflow-hidden'],
-  [
-    '.rt-summary',
-    'cursor-pointer list-none py-2.5 px-3.5 bg-slate-100 font-extrabold text-[13px] [color:var(--navy)] flex justify-between items-center flex-wrap gap-2',
-  ],
+  ['.rt-details', '[border:1px_solid_#cbd5e1]'],
+
   ['.rt-summary:hover', 'bg-slate-200'],
-  ['.rt-sum-meta', 'text-[11px] text-slate-600 font-bold'],
-  ['.rt-controls', 'flex gap-2 py-2.5 px-3.5 [border-top:1px_solid_var(--line)] bg-slate-50 flex-wrap'],
-  ['.rt-search', 'flex-1 min-w-[200px] py-1.5 px-2.5 [border:1px_solid_#cbd5e1] rounded-[6px] text-[12px]'],
-  ['.rt-fmt-sel', 'py-1.5 px-2.5 [border:1px_solid_#cbd5e1] rounded-[6px] text-[12px] bg-white'],
+
+  ['.rt-controls', '[border-top:1px_solid_var(--line)]'],
+  ['.rt-search', 'flex-1 min-w-[200px] [border:1px_solid_#cbd5e1]'],
+  ['.rt-fmt-sel', '[border:1px_solid_#cbd5e1]'],
   [
     '.rt-grid',
     'grid grid-cols-[repeat(auto-fill,_minmax(min(100%,_330px),_1fr))] gap-2 py-3 px-3.5 max-h-[560px] overflow-y-auto [border-top:1px_solid_var(--line)]',
   ],
   [
     '.rt-card',
-    '[border:1px_solid_#e2e8f0] rounded-[7px] py-2 px-2.5 bg-[#fcfcfd] [scroll-margin-top:var(--hdr-offset,_112px)] [transition:box-shadow_.22s,_border-color_.22s,_background_.22s]',
+    '[border:1px_solid_#e2e8f0] [scroll-margin-top:var(--hdr-offset,_112px)] [transition:box-shadow_.22s,_border-color_.22s,_background_.22s]',
   ],
   ['.mb-card, .boss-spread, .route-spread, .area-card', '[scroll-margin-top:var(--hdr-offset,_112px)]'],
   [
@@ -695,7 +664,7 @@ export default [
   ],
   ['.tr-jump-hi', '[animation:trJumpPulse_1.85s_ease-out_forwards]'],
   ['.warp-jump-hi', '[animation:warpJumpPulse_1.85s_ease-out_forwards]'],
-  ['.rt-hdr', 'flex justify-between items-center gap-1.5 [border-bottom:1px_solid_#f1f5f9] pb-1 mb-[5px] flex-nowrap'],
+  ['.rt-hdr', 'justify-between gap-1.5 [border-bottom:1px_solid_#f1f5f9] pb-1'],
   [
     '.rt-name',
     'font-extrabold text-[12.5px] [color:var(--navy)] min-w-0 flex-1 whitespace-nowrap overflow-hidden text-ellipsis',
@@ -705,17 +674,14 @@ export default [
   ['.fmt-pill', 'text-[9px] font-black py-px px-1.5 rounded-[4px] tracking-[.04em]'],
 
   ['.rt-id', 'text-slate-500 [font-family:var(--font-mono)]'],
-  ['.rt-party', 'grid gap-[3px]'],
+
   ['.rt-card > .rt-mvs + .rt-party', 'mt-1.5'],
   ['.rt-party + .rt-mvs', 'mt-1.5'],
-  ['.rt-mon', 'text-[11px] bg-white [border:1px_solid_#f1f5f9] rounded-md py-[3px] px-1.5 flex items-center gap-1.5'],
-  ['.rt-spr', 'w-7 h-7 object-contain [image-rendering:pixelated] shrink-0 bg-slate-50 rounded-[4px]'],
+  ['.rt-mon', 'text-[11px] [border:1px_solid_#f1f5f9]'],
+
   ['.rt-mon-body', 'min-w-0 flex-1'],
-  [
-    '.rt-pin-code',
-    'inline-flex items-center justify-center bg-[#dc2626] text-white text-[9.5px] font-black py-px px-[5px] rounded-[4px] mr-[5px] align-middle',
-  ],
-  ['.rt-mon-top', 'flex flex-wrap gap-1 items-baseline'],
+  ['.rt-pin-code', 'text-white'],
+  ['.rt-mon-top', 'gap-1'],
   ['.rt-lv', 'text-sky-700 font-extrabold text-[10.5px]'],
   ['.rt-ab', 'text-slate-600 text-[10px]'],
   ['.rt-mvs', 'text-[10px] text-slate-500'],
@@ -736,19 +702,8 @@ export default [
   ],
   ['.rs-tr-hdr', 'text-[12px] font-black text-[#991b1b] uppercase tracking-[.04em] mb-2'],
   ['.rs-tr-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_310px),_1fr))] gap-2'],
-  [
-    '.sc-card',
-    '[background:linear-gradient(180deg,_#ffffff_0%,_#f8fafc_100%)] [border:1px_solid_#cbd5e1] rounded-[0_10px_10px_0] [padding:0_14px_12px] my-2.5 mx-0 [box-shadow:0_3px_10px_rgba(15,23,42,.06)] overflow-clip',
-  ],
-  [
-    '.sc-hdr',
-    'flex justify-between items-start gap-2.5 flex-nowrap [margin:0_-14px_6px] [padding:10px_14px_7px] bg-white [border-bottom:1px_solid_transparent] sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease,_border-bottom-color_.16s_ease]',
-  ],
-  ['.sc-hdr.is-stuck', '[border-bottom-color:#cbd5e1]'],
-  [
-    '.gym-lead-card',
-    'bg-[#fff7ed] [border:1px_solid_#fdba74] [border-left:5px_solid_#ea580c] rounded-[0_9px_9px_0] py-[11px] px-3.5 [margin:12px_0_8px] overflow-clip',
-  ],
+
+  ['.gym-lead-card', '[border:1px_solid_#fdba74] [border-left:5px_solid_#ea580c] [margin:12px_0_8px]'],
   [
     '.gym-lead-hdr',
     'text-[13px] font-black text-[#9a3412] mb-1.5 leading-snug whitespace-normal text-balance [overflow-wrap:anywhere]',
@@ -757,7 +712,7 @@ export default [
     '.gym-lead-note',
     'bg-amber-100 [border:1px_solid_#f59e0b] rounded-[6px] py-1.5 px-2.5 text-[12px] text-amber-900 mb-2 font-semibold',
   ],
-  ['.ch-tail-beats .sc-card, .ch-tail-beats .sd-card, .ch-tail-beats .gift-page', 'm-0'],
+  ['.ch-tail-beats .sd-card, .ch-tail-beats .gift-page', 'm-0'],
   [
     '.wt-code',
     'inline-block whitespace-nowrap max-w-full bg-slate-200 text-slate-900 py-px px-1 rounded-[4px] text-[11px] [font-family:var(--font-mono)]',
@@ -817,7 +772,7 @@ export default [
   ['.mb-port-q.is-click:hover .mb-port-q-img', '[transform:scale(1.08)]'],
   [
     '.mb-kind-pill',
-    'text-white text-[9.5px] font-black py-[3px] px-2 rounded-[4px] tracking-[.06em] uppercase whitespace-nowrap overflow-hidden text-ellipsis min-w-0 max-w-full',
+    'text-[9.5px] font-black py-[3px] px-2 rounded-[4px] tracking-[.06em] uppercase overflow-hidden text-ellipsis min-w-0 max-w-full',
   ],
   [
     '.mb-title',
@@ -830,7 +785,7 @@ export default [
     '[background:linear-gradient(135deg,_#09090b_0%,_#111114_100%)] [border-bottom-color:var(--border)]',
   ],
   ['html[data-theme="dark"] .mb-sub', 'text-amber-200'],
-  ['html[data-theme="dark"] .mb-loc', 'text-zinc-400'],
+
   ['.mb-desc', 'text-[12.4px] text-slate-700 leading-[1.5] pt-[9px] [border-top:1px_solid_rgba(148,163,184,.28)]'],
   ['.mb-body', '[padding:14px_16px_8px]'],
   [
@@ -869,7 +824,7 @@ export default [
 
   [
     '.mp-pill-reg',
-    'text-white text-[10px] font-black py-[3px] px-2 rounded-[4px] uppercase tracking-[.06em] whitespace-nowrap overflow-hidden text-ellipsis min-w-0 max-w-full',
+    'text-white text-[10px] font-black py-[3px] px-2 rounded-[4px] uppercase tracking-[.06em] overflow-hidden text-ellipsis min-w-0 max-w-full',
   ],
   [
     '.mp-title',
@@ -891,7 +846,7 @@ export default [
     'm-0 py-2 px-[13px] bg-slate-50 [border-left:3px_solid_#f59e0b] rounded-[0_8px_8px_0] text-[12.5px] italic text-slate-700 leading-[1.45]',
   ],
   ['.mp-body', '[padding:16px_20px_18px]'],
-  ['.boss-spread.milestone-page .ed-scouting-bar', 'mb-3'],
+
   [
     '.ed-boss-tabs',
     'flex items-center gap-1 flex-wrap p-1 mb-3 rounded-md bg-slate-100 [border:1px_solid_var(--border)]',
@@ -1031,7 +986,7 @@ export default [
     '.mon-spr',
     'w-13.5 h-13.5 object-contain [image-rendering:pixelated] shrink-0 rounded-md p-0.5 [contain:layout_size] [background:radial-gradient(circle_at_50%_45%,_color-mix(in_srgb,_var(--mon-tcol,_#64748b)_14%,_#ffffff)_0%,_#eef2f7_100%)] border border-border',
   ],
-  ['.mon-spr.is-ed-art', '[image-rendering:auto]'],
+
   [
     'html[data-theme="dark"] .mon-grid .mon-spr',
     '[background:radial-gradient(circle_at_50%_45%,_color-mix(in_srgb,_var(--mon-tcol,_#52525b)_22%,_#18181b)_0%,_#09090b_100%)] border-[var(--border)]',
@@ -1043,7 +998,7 @@ export default [
   ['.mon-name', 'font-black text-[13px] flex items-center gap-1 flex-wrap leading-[1.2]'],
   [
     '.mon-lv',
-    'inline-flex items-center shrink-0 text-[10px] font-black leading-[1.2] py-[1.5px] px-1.5 rounded-[5px] bg-slate-100 text-slate-700 [border:1px_solid_#cbd5e1] whitespace-nowrap tabular-nums',
+    'inline-flex items-center shrink-0 text-[10px] font-black leading-[1.2] py-[1.5px] px-1.5 rounded-[5px] bg-slate-100 text-slate-700 [border:1px_solid_#cbd5e1] tabular-nums',
   ],
   [
     'html[data-theme="dark"] .mon-grid .mon-lv, html[data-theme="dark"] .pf-pmon .mon-lv, html[data-theme="dark"] .uc-gift-card .mon-lv',
@@ -1052,7 +1007,7 @@ export default [
   ['.mon-types', 'flex gap-1 my-0.5 mx-0'],
   [
     '.tpill',
-    'inline-flex items-center justify-center text-white [font-family:var(--font-mono)] text-[8px] font-extrabold py-[2px] px-[4.5px] rounded-[3px] uppercase tracking-[.05em] leading-none whitespace-nowrap ring-1 ring-inset ring-white/18',
+    'items-center justify-center text-white [font-family:var(--font-mono)] text-[8px] font-extrabold py-[2px] px-[4.5px] rounded-[3px] uppercase tracking-[.05em] leading-none ring-1 ring-inset ring-white/18',
   ],
   [
     '.mon-meta',
@@ -1082,12 +1037,9 @@ export default [
     '.mv-row',
     'grid grid-cols-[max-content_minmax(0,_1fr)_max-content_24px] items-center gap-1.5 text-[11px] py-[3px] px-1.5 rounded-[6px] bg-transparent [border:1px_solid_transparent] [transition:background_.12s,_border-color_.12s]',
   ],
-  ['.mv-dot', 'w-2 h-2 rounded-[50%]'],
+
   ['.mv-nm', 'font-semibold text-slate-900 overflow-hidden text-ellipsis whitespace-nowrap'],
-  [
-    '.mv-cat',
-    'inline-flex items-center justify-center [font-family:var(--font-mono)] text-[8px] font-extrabold uppercase tracking-[.05em] leading-none py-[2px] px-1 rounded-[3px] text-right',
-  ],
+
   ['.mv-bp', 'text-[10.5px] font-bold text-slate-700 text-right tabular-nums'],
   [
     '.mon-card-big',
@@ -1229,8 +1181,8 @@ export default [
   ['.mcb-bval', 'text-[12.5px] font-black text-slate-900 text-right'],
   ['.mcb-bar-row.ms-plus .mcb-blbl, .mcb-bar-row.ms-plus .mcb-bval', 'text-[#b91c1c]'],
   ['.mcb-bar-row.ms-minus .mcb-blbl, .mcb-bar-row.ms-minus .mcb-bval', 'text-blue-700'],
-  ['.mcb-track', 'h-[9px] bg-slate-200 rounded-full overflow-hidden block'],
-  ['.mcb-fill', 'h-full rounded-full block'],
+  ['.mcb-track', 'block'],
+
   ['.mcb-bmeta', 'text-[9.5px] font-bold text-slate-500 text-right whitespace-nowrap'],
   ['.mcb-ev', 'text-emerald-600 font-black'],
   ['.mcb-sf-meta', 'text-[10px] font-bold text-slate-500 whitespace-nowrap tabular-nums'],
@@ -1378,7 +1330,7 @@ export default [
   // Global Pill Badges + Appendix Responsive Card Grids (Legendaries, Trades, Key Items, Evolutions)
   [
     '.pill',
-    'inline-flex items-center gap-1 py-[2px] px-2 rounded-[4px] [font-family:var(--font-mono)] text-[9.5px] font-bold tracking-[.06em] leading-[1.25] uppercase border border-border align-middle shrink-0',
+    'items-center gap-1 py-[2px] px-2 rounded-[4px] [font-family:var(--font-mono)] text-[9.5px] font-bold tracking-[.06em] leading-[1.25] uppercase border border-border',
   ],
   ['.leg-grid', 'grid grid-cols-[repeat(auto-fill,_minmax(min(100%,_330px),_1fr))] gap-3 items-stretch'],
   ['.leg-dex-card', 'relative overflow-clip bg-card border border-border rounded-[8px] shadow-none'],
@@ -1407,7 +1359,7 @@ export default [
     '.trc-give, .trc-recv',
     'min-w-0 flex items-center gap-2.5 py-1 px-1.5 rounded-[6px] [border:1px_solid_transparent] text-[12px] [transition:background_.14s,_border-color_.14s]',
   ],
-  ['.trc-give.trc-any, .tr-side.trc-any', 'cursor-default'],
+  ['.trc-give.trc-any', 'cursor-default'],
   ['.trc-mon-info', 'min-w-0 flex flex-col gap-px'],
   ['.trc-mon-info .nw', 'whitespace-normal flex items-center gap-1 flex-wrap'],
   ['.trc-spr', 'w-12 h-12 object-contain [image-rendering:pixelated] shrink-0'],
@@ -1432,7 +1384,7 @@ export default [
     '.ki-grid',
     'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border border border-border rounded-[8px] overflow-hidden items-stretch',
   ],
-  ['.ki-card', 'bg-card border-0 rounded-none p-4 flex flex-col gap-2 [transition:background_.14s] shadow-none'],
+  ['.ki-card', 'bg-card border-0 rounded-none p-4 flex flex-col gap-2 shadow-none'],
   ['.ki-top', 'flex items-center justify-between gap-2'],
   ['.ki-nm-wrap', 'flex items-center gap-1.5 min-w-0'],
   ['.ki-nm', 'text-[13px] font-bold text-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0'],
@@ -1545,7 +1497,7 @@ export default [
   ],
   [
     '.data-tbl th',
-    'bg-slate-100 text-slate-700 [border-bottom:1px_solid_#cbd5e1] text-left py-2 px-2.5 text-[11px] uppercase tracking-[.04em] whitespace-nowrap',
+    'bg-slate-100 text-slate-700 [border-bottom:1px_solid_#cbd5e1] text-left py-2 px-2.5 text-[11px] uppercase tracking-[.04em]',
   ],
   ['.data-tbl td', 'py-1.5 px-2.5 [border-bottom:1px_solid_#e2e8f0] align-middle'],
   [
@@ -1562,15 +1514,9 @@ export default [
   ['.data-tbl tr:nth-child(even)', 'bg-slate-50'],
   ['.pr-new', 'font-black text-[#15803d] whitespace-nowrap'],
   ['.tm-src', 'text-[11px] text-slate-600'],
-  [
-    '.filter-bar',
-    'flex gap-2 flex-wrap mb-3.5 items-center rounded-[8px] border border-border bg-card p-2.5 shadow-none',
-  ],
-  [
-    '.filter-bar input, .filter-bar select',
-    'h-8 box-border py-0 px-3 border border-border rounded-[6px] text-[12.5px] bg-background text-foreground placeholder:text-muted-foreground shadow-none [transition:border-color_.15s]',
-  ],
-  ['.filter-bar input:focus, .filter-bar select:focus', '[outline:none] border-primary shadow-none'],
+  ['.filter-bar', 'mb-3.5'],
+  ['.filter-bar input, .filter-bar select', 'box-border py-0 [transition:border-color_.15s]'],
+  ['.filter-bar input:focus, .filter-bar select:focus', '[outline:none]'],
   ['input[type="search"]::-webkit-search-cancel-button', 'cursor-pointer'],
   ['.filter-bar input', 'flex-1 min-w-[220px]'],
   ['.dex-filter-bar', 'flex-col items-stretch gap-2 min-w-0 max-w-full'],
@@ -1602,12 +1548,7 @@ export default [
   ['.dex-chip-rail', 'flex items-center gap-1.5 flex-wrap min-w-0 max-w-full'],
   [
     '.pill-toggle',
-    'inline-flex items-center justify-center gap-[5px] h-8 box-border py-0 px-3 border border-border rounded-[6px] bg-none bg-background text-muted-foreground text-[12px] font-medium cursor-pointer shadow-none [transition:border-color_.14s,_background_.14s,_color_.14s]',
-  ],
-  ['.pill-toggle:hover', 'border-border text-foreground bg-none bg-[var(--surface-elevated)]'],
-  [
-    '.pill-toggle.active',
-    'bg-none bg-[var(--surface-elevated)] text-foreground border-primary [box-shadow:inset_0_-2px_0_var(--primary)]',
+    'inline-flex items-center justify-center gap-[5px] box-border py-0 cursor-pointer [transition:border-color_.14s,_background_.14s,_color_.14s]',
   ],
 
   // Volume 2 National Pokédex  -  Clean Balanced Grid (Click Any Card -> Full Interactive Modal!)
@@ -1617,7 +1558,7 @@ export default [
   ],
   [
     '.dex-card',
-    'bg-white [border:1.5px_solid_#cbd5e1] rounded-lg py-[11px] px-[13px] cursor-pointer flex flex-col gap-[7px] h-full min-h-[184px] [content-visibility:auto] [contain-intrinsic-block-size:auto_160px] [contain:layout_style] [transition:border-color_.14s,_box-shadow_.14s,_transform_.12s]',
+    'bg-white [border:1.5px_solid_#cbd5e1] rounded-lg py-[11px] px-[13px] cursor-pointer flex flex-col gap-[7px] h-full min-h-[184px] [content-visibility:auto] [contain-intrinsic-block-size:auto_160px] [contain:layout_style]',
   ],
   ['.dex-card:hover', 'border-blue-600 [box-shadow:0_6px_18px_rgba(37,99,235,.13)]'],
   ['.dex-card-hdr', 'flex justify-between items-center gap-1.5 pb-[5px] [border-bottom:1px_solid_#f1f5f9] min-h-6.5'],
@@ -1668,7 +1609,7 @@ export default [
   ['.dex-spr-toggle:hover', 'border-slate-400 [box-shadow:0_4px_12px_rgba(15,23,42,.10)]'],
   ['.dex-spr-stage', 'w-24 h-24 flex items-center justify-center overflow-hidden shrink-0 [contain:layout_size]'],
   ['.dex-spr-box img, .dex-spr-cvs', 'w-22 h-22 max-w-22 max-h-22 object-contain [image-rendering:pixelated]'],
-  ['.dex-spr-box img.is-ed-art', '[image-rendering:auto]'],
+
   ['.dex-spr-cvs[hidden], .dex-spr-box img[hidden]', 'hidden!'],
   [
     '.dex-spr-box.shiny-box',
@@ -1687,7 +1628,7 @@ export default [
   [
     '@media (max-width: 720px)',
     [
-      ['.dex-entry-bar', 'grid-cols-[auto_minmax(0,_1fr)] gap-y-2.5 gap-x-[11px] items-center'],
+      ['.dex-entry-bar', 'grid-cols-[auto_minmax(0,_1fr)] items-center'],
       ['.dex-entry-main', 'contents'],
       ['.dex-entry-bar .dex-hero-chk', 'shrink-0'],
       ['.dex-hero-meta', 'pr-0 self-center'],
@@ -1697,7 +1638,7 @@ export default [
       ['.dex-flavor-block', '[grid-column:1_/_-1] pt-2 [border-top:1px_solid_#e2e8f0] gap-1'],
       ['html[data-theme="dark"] .dex-flavor-block', '[border-top-color:var(--border)]'],
       ['.dex-flavor-cat', 'pr-0'],
-      ['.dex-flavor-txt', 'block [-webkit-line-clamp:unset] overflow-visible text-[12px] leading-[1.42]'],
+      ['.dex-flavor-txt', 'block [-webkit-line-clamp:unset] overflow-visible leading-[1.42]'],
     ],
   ],
   [
@@ -1875,31 +1816,18 @@ export default [
     ],
   ],
   ['.dex-full', '[grid-column:1_/_-1] min-w-0'],
-  [
-    '.dex-form-bar',
-    'flex items-stretch gap-0 flex-nowrap min-w-0 mb-1.5 p-0 bg-slate-100 [border:1px_solid_#cbd5e1] rounded-[8px] overflow-hidden',
-  ],
+
   [
     '.dex-form-track',
     'flex items-center gap-[5px] flex-nowrap overflow-x-auto overflow-y-hidden py-[5px] px-2.5 [scrollbar-width:none] [-ms-overflow-style:none] overscroll-x-contain [touch-action:pan-x]',
   ],
   ['.dex-form-track::-webkit-scrollbar', 'hidden'],
-  [
-    '.dex-form-nav',
-    'hidden items-center justify-center shrink-0 w-6.5 p-0 [border:0] [border-left:1px_solid_#cbd5e1] bg-transparent text-slate-600 text-[14px] font-black cursor-pointer [transition:background_.12s,_color_.12s]',
-  ],
-  ['.dex-form-nav:hover', 'bg-slate-200 text-slate-900'],
-  ['.dex-form-nav:disabled', 'opacity-30 cursor-default bg-transparent'],
-  ['.dex-form-bar.is-overflow .dex-form-nav', 'inline-flex'],
-  ['html[data-theme="dark"] .dex-form-nav', '[border-left-color:#27272a] text-zinc-400'],
-  ['html[data-theme="dark"] .dex-form-nav:hover', 'bg-[var(--surface-elevated)] text-amber-400'],
 
   ['.gm-nav', 'hidden shrink-0 min-w-0 p-0 bg-transparent [border:0]'],
   ['.gm-nav.has-nav', 'flex items-center gap-2 flex-[0_0_auto]'],
-  ['.gm-nav .dex-form-bar', 'mb-0 min-w-0 w-full'],
+
   ['.gm-nav .dex-form-track', 'py-[3px] px-[7px] gap-[5px]'],
 
-  ['.gm-nav .dex-form-nav', 'w-5.5 text-[13px]'],
   [
     '@media (max-width: 640px)',
     [

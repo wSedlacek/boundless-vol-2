@@ -35,10 +35,6 @@ export default [
     ':root',
     '[--gym:#d97706] [--gym-ink:#92400e] [--gym-wash:color-mix(in_oklch,_var(--gym)_11%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_38%,_var(--border))] [--v2-diff-ch-bg:#fff1f2] [--v2-diff-ch-border:#f43f5e] [--v2-diff-ch-fg:#9f1239] [--v2-diff-nm-bg:#eff6ff] [--v2-diff-nm-border:#3b82f6] [--v2-diff-nm-fg:#1d4ed8] [--v2-diff-ez-bg:var(--success-bg)] [--v2-diff-ez-border:var(--success-border)] [--v2-diff-ez-fg:var(--success-fg)]',
   ],
-  [
-    'html[data-theme="dark"]',
-    '[--gym:var(--primary)] [--gym-ink:color-mix(in_oklch,_var(--gym)_86%,_var(--foreground))] [--gym-wash:color-mix(in_oklch,_var(--gym)_15%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_44%,_var(--border))] [--v2-diff-ch-bg:rgba(239,68,68,.15)] [--v2-diff-ch-border:rgba(248,113,113,.50)] [--v2-diff-ch-fg:#fecaca] [--v2-diff-nm-bg:rgba(59,130,246,.13)] [--v2-diff-nm-border:rgba(96,165,250,.42)] [--v2-diff-nm-fg:#bfdbfe] [--v2-diff-ez-bg:rgba(16,185,129,.13)] [--v2-diff-ez-border:rgba(52,211,153,.48)] [--v2-diff-ez-fg:#a7f3d0]',
-  ],
 
   // Shared V2 typography primitives, paper grain overlay, and 18 type tags
   [
@@ -74,10 +70,10 @@ export default [
   ['.v2-folio-id strong', '[color:var(--gym-ink,_var(--milestone-fg))]'],
   ['.v2-folio-rule', 'w-3.5 h-0.5 shrink-0 [background:var(--gym,_var(--primary))]'],
   ['.v2-ctrls', 'flex items-center gap-1.5 flex-wrap'],
-  ['.v2-seg', 'inline-flex bg-surface-elevated border border-border rounded-[4px]! p-0.5 gap-0.5'],
+
   [
     '.v2-seg button',
-    'appearance-none border-0 bg-transparent text-muted-foreground [font-family:var(--font-mono)] text-[9.5px] font-bold leading-none py-[5px] px-2 rounded-[3px]! cursor-pointer tracking-[0.03em] whitespace-nowrap',
+    'appearance-none bg-transparent text-muted-foreground font-bold leading-none cursor-pointer tracking-[0.03em] whitespace-nowrap',
   ],
   ['.v2-seg button:hover', 'text-foreground'],
   [
@@ -373,7 +369,7 @@ export default [
     '@container (max-width: 379px)',
     [
       ['.v2-rs-wk-row', 'grid-cols-[auto_minmax(0,_1fr)]! gap-x-2.5! gap-y-2! py-2!'],
-      ['.v2-rs-wk-row > :is(.v2-tp, .t-img)', '[grid-column:1] [grid-row:1]'],
+      ['.v2-rs-wk-row > :is( .t-img)', '[grid-column:1] [grid-row:1]'],
       ['.v2-rs-wk-row > .v2-rs-ratio-wrap', '[grid-column:2] [grid-row:1] justify-self-end'],
       ['.v2-rs-wk-row > .v2-rs-wk-mons', '[grid-column:1_/_-1]! [grid-row:2]'],
       ['.v2-rs-brief', 'grid-cols-1!'],
@@ -409,22 +405,19 @@ export default [
   ['.v2-mc-hdr', 'grid grid-cols-[44px_minmax(0,_1fr)] items-center gap-2 min-h-[44px]'],
 
   [
-    '.v2-mc-hdr.is-interactive:not(:has(.ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .v2-mc-media',
+    '.v2-mc-hdr.is-interactive:not(:has( [data-ed-calc]:hover, button:hover)):hover .v2-mc-media',
     'border-primary/60 bg-surface-elevated',
   ],
+  ['.v2-mc-hdr.is-interactive:not(:has( [data-ed-calc]:hover, button:hover)):hover .v2-mc-name', 'text-milestone-fg'],
   [
-    '.v2-mc-hdr.is-interactive:not(:has(.ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .v2-mc-name',
-    'text-milestone-fg',
-  ],
-  [
-    '.v2-mc-hdr.is-interactive:not(:has(.ed-calc-btn:active, [data-ed-calc]:active, button:active)):active .v2-mc-media, .v2-mc-hdr.is-interactive:not(:has(.ed-calc-btn:active, [data-ed-calc]:active, button:active)):active .v2-mc-name',
+    '.v2-mc-hdr.is-interactive:not(:has( [data-ed-calc]:active, button:active)):active .v2-mc-media, .v2-mc-hdr.is-interactive:not(:has( [data-ed-calc]:active, button:active)):active .v2-mc-name',
     'opacity-80',
   ],
   ['.v2-mc-media', 'w-11 h-11 rounded-[4px] border border-border bg-background grid place-items-center shrink-0'],
   ['.v2-mc-media img', 'w-[38px] h-[38px] object-contain'],
   ['.v2-mc-media img.px', '[image-rendering:pixelated]'],
   ['.v2-mc-name-row', 'flex items-center gap-1 min-w-0'],
-  ['.v2-mc-name', 'text-[13.5px] font-bold text-foreground whitespace-nowrap truncate leading-tight'],
+  ['.v2-mc-name', 'text-[13.5px] font-bold text-foreground truncate leading-tight'],
   ['.v2-mc-types', 'flex gap-[3px] mt-[3px] flex-wrap'],
 
   [
@@ -630,7 +623,7 @@ export default [
   ],
   [
     '.v2-counter-card :is(a, .clk-inline, [data-dex], [data-ab-link], [data-move-link], [data-item-link], [data-guide-jump])',
-    'no-underline! [border-bottom:0]! [text-decoration:none]! shadow-none!',
+    '[border-bottom:0]! [text-decoration:none]! shadow-none!',
   ],
   ['.v2-cc-top', 'flex items-center gap-2.5 min-w-0 w-full'],
   [
@@ -776,10 +769,10 @@ export default [
       ],
       [
         '.v2-transit-rail',
-        'flex! flex-nowrap! items-start! gap-0! overflow-x-auto! [-webkit-overflow-scrolling:touch] [scrollbar-width:none] pt-3 px-4 pb-2.5',
+        'flex! flex-nowrap! items-start! gap-0! overflow-x-auto! [-webkit-overflow-scrolling:touch] [scrollbar-width:none]',
       ],
       ['.v2-transit-rail::-webkit-scrollbar', 'hidden'],
-      ['.v2-stop', 'shrink-0 min-w-max'],
+      ['.v2-stop', 'shrink-0'],
       ['.v2-stop:not(:last-child)', 'grow'],
       ['.v2-stop:last-child', 'pr-0'],
     ],
@@ -826,14 +819,14 @@ export default [
   ['.v2-stop.is-boss .v2-stop-dot', 'bg-primary border-primary'],
   [
     '.v2-stop-meta',
-    'inline-flex items-center flex-nowrap whitespace-nowrap gap-1 h-[11px] leading-[11px] max-w-full overflow-hidden',
+    'flex-nowrap whitespace-nowrap h-[11px] leading-[11px] max-w-full overflow-hidden [display:inline-flex] [align-items:center] [gap:5px] [min-width:0]',
   ],
   [
     '.v2-stop-num',
     '[font-family:var(--font-mono)] text-[8px] leading-[11px] text-muted-foreground font-bold uppercase shrink-0',
   ],
-  ['.v2-stop-prog', 'text-[8px] leading-[11px] h-[11px] whitespace-nowrap shrink-0'],
-  ['.v2-stop-name', 'text-[10px] font-bold text-foreground whitespace-nowrap truncate max-w-full'],
+
+  ['.v2-stop-name', 'text-[10px] font-bold text-foreground truncate max-w-full'],
   ['.v2-stop.is-boss .v2-stop-name', 'text-milestone-fg'],
 
   // 2B. V2 Legendary Climax Spread (02-chapter-legendary-v2)
@@ -1024,7 +1017,7 @@ export default [
   ],
   [
     '.v2-route-folio :is(.atlas-viewport, [data-atlas-layout])',
-    'inline-block! relative! w-[min(100%,_var(--mw,_100%),_calc(580px_*_var(--mar,_1.3333)))]! max-w-full! mx-auto! rounded-none! border-0! bg-[#050507]! overflow-visible! m-0!',
+    'inline-block! relative! w-[min(100%,_var(--mw,_100%),_calc(580px_*_var(--mar,_1.3333)))]! max-w-full! rounded-none! border-0! bg-[#050507]! overflow-visible! m-0!',
   ],
   ['.v2-route-folio .atlas-img', 'block! w-full! h-auto! [image-rendering:pixelated]'],
   [
@@ -1079,7 +1072,7 @@ export default [
         'border-b-0! h-full! [box-shadow:inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]!',
       ],
       [
-        '.v2-route-folio .rs-body.v2-rf-top:not(.rs-body-pano):not(.v2-rf-stacked) > .atlas-key .ak-rows:has(> .ak-row:nth-child(4)) > .ak-row:is(.v2-gate-row, :has(> .ak-gate-btn), :has(> .ak-interior-btn), :has(> .v2-gate-in-btn))',
+        '.v2-route-folio .rs-body.v2-rf-top:not(.rs-body-pano):not(.v2-rf-stacked) > .atlas-key .ak-rows:has(> .ak-row:nth-child(4)) > .ak-row:is(.v2-gate-row, :has(> .ak-gate-btn), :has(> .v2-gate-in-btn))',
         'col-span-full! [box-shadow:inset_2px_0_0_var(--primary),inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]!',
       ],
       [
@@ -1114,20 +1107,13 @@ export default [
     '.v2-route-folio .ap-warp',
     'w-[var(--warp-w,_22px)]! h-[var(--warp-h,_22px)]! min-w-[22px]! min-h-[22px]! p-0! grid! place-items-center! rounded-[4px]! border-[#34d399]! text-[#a7f3d0]!',
   ],
-  [
-    '.v2-pin',
-    'absolute -translate-x-1/2 -translate-y-1/2 min-w-[22px] h-[22px] py-0 px-[5px] rounded-full bg-[#09090b] border-2 border-primary text-[#fbbf24] [font-family:var(--font-mono)] text-[9px] font-bold leading-none grid place-items-center [box-shadow:0_4px_12px_rgba(0,0,0,.7)] cursor-pointer [transition:transform_140ms]',
-  ],
-  ['.v2-pin.is-item', 'border-[#38bdf8] text-[#bae6fd]'],
-  ['.v2-pin.is-trainer', 'border-[#fb7185] text-[#fecaca]'],
-  ['.v2-pin.active, .v2-pin:hover', '[transform:translate(-50%,_-50%)_scale(1.18)] z-5'],
 
   [
-    '.v2-route-folio .atlas-layer-btn, .v2-route-folio .atlas-filter-btn, .v2-route-folio .atlas-pin-toggle',
+    '.v2-route-folio .atlas-layer-btn',
     'w-7! h-7! p-0! rounded-[4px]! [border:1px_solid_#27272a]! [background:rgba(9,_9,_11,_0.92)]! text-zinc-200! shadow-none! [backdrop-filter:none]! opacity-100!',
   ],
   [
-    '.v2-route-folio .atlas-layer-btn:hover, .v2-route-folio .atlas-layer-btn.is-on, .v2-route-folio .atlas-filter-btn:hover, .v2-route-folio .atlas-filter-btn.is-on, .v2-route-folio .atlas-pin-toggle:hover, .v2-route-folio .atlas-pin-toggle.is-on',
+    '.v2-route-folio .atlas-layer-btn:hover, .v2-route-folio .atlas-layer-btn.is-on',
     '[background:#18181b]! border-primary! text-primary!',
   ],
 
@@ -1154,15 +1140,12 @@ export default [
     '.v2-band-hdr',
     'py-[7px] px-3 border-b border-border bg-card [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.14em] uppercase text-muted-foreground flex items-center justify-start! gap-2! m-0! w-full! rounded-none! box-border',
   ],
-  [
-    '.v2-band-hdr > :is(.enc-mcnt, .v2-band-meta, .ak-cnt, .rs-tr-cnt, .enc-cnt)',
-    'ml-auto! shrink-0! whitespace-nowrap!',
-  ],
+  ['.v2-band-hdr > :is(.enc-mcnt, .rs-tr-cnt)', 'ml-auto! shrink-0! whitespace-nowrap!'],
   [
     '.v2-route-folio .ak-row',
     'w-full! max-w-full! box-border! border-0! border-b! border-border! rounded-none! m-0! min-h-0! last:border-b-0!',
   ],
-  ['html[data-theme] .v2-route-folio .atlas-key .ak-row:not(.v2-gate-row)', 'min-h-0!'],
+  ['html[data-theme] .v2-route-folio .atlas-key .ak-row:not(.v2-gate-row)', 'items-center! min-h-0!'],
   [
     '.v2-route-folio .cm-stage + .atlas-key .ak-sec, #zone-32 .atlas-key .ak-sec',
     'grid! grid-cols-1! sm:grid-cols-2! gap-px! bg-[var(--border)]! items-stretch! m-0! p-0! border-0!',
@@ -1177,19 +1160,19 @@ export default [
   ],
   ['html[data-theme="dark"] .v2-route-folio .ak-row:hover', 'bg-card! border-border!'],
   [
-    '.v2-route-folio .ak-row.v2-gate-row, .v2-route-folio .ak-row:has(> .ak-gate-btn), .v2-route-folio .ak-row:has(> .ak-interior-btn), .v2-route-folio .ak-row:has(> .v2-gate-in-btn)',
+    '.v2-route-folio .ak-row.v2-gate-row, .v2-route-folio .ak-row:has(> .ak-gate-btn), .v2-route-folio .ak-row:has(> .v2-gate-in-btn)',
     'py-2! px-3! min-h-0! m-0! h-full! [background:color-mix(in_oklch,_var(--primary)_4%,_var(--background))]! [box-shadow:inset_2px_0_0_var(--primary)]! flex! flex-nowrap! items-center! justify-between! gap-2!',
   ],
   [
-    '.v2-route-folio .ak-row.v2-gate-row > .ak-code, .v2-route-folio .ak-row:has(> .ak-gate-btn) > .ak-code, .v2-route-folio .ak-row:has(> .ak-interior-btn) > .ak-code, .v2-route-folio .ak-row:has(> .v2-gate-in-btn) > .ak-code',
+    '.v2-route-folio .ak-row.v2-gate-row > .ak-code, .v2-route-folio .ak-row:has(> .ak-gate-btn) > .ak-code, .v2-route-folio .ak-row:has(> .v2-gate-in-btn) > .ak-code',
     'shrink-0! self-center! mt-0!',
   ],
   [
-    '.v2-route-folio .ak-row.v2-gate-row > div, .v2-route-folio .ak-row:has(> .ak-gate-btn) > div, .v2-route-folio .ak-row:has(> .ak-interior-btn) > div, .v2-route-folio .ak-row:has(> .v2-gate-in-btn) > div',
+    '.v2-route-folio .ak-row.v2-gate-row > div, .v2-route-folio .ak-row:has(> .ak-gate-btn) > div, .v2-route-folio .ak-row:has(> .v2-gate-in-btn) > div',
     'flex-1! min-w-0! overflow-hidden! [overflow-wrap:break-word]! [word-break:normal]!',
   ],
   [
-    '.v2-route-folio .ak-row.v2-gate-row > :is(.ak-gate-btn, .ak-interior-btn, .v2-gate-in-btn), .v2-route-folio .ak-row:has(> .ak-gate-btn) > .ak-gate-btn, .v2-route-folio .ak-row:has(> .ak-interior-btn) > .ak-interior-btn',
+    '.v2-route-folio .ak-row.v2-gate-row > :is(.ak-gate-btn, .v2-gate-in-btn), .v2-route-folio .ak-row:has(> .ak-gate-btn) > .ak-gate-btn',
     'ml-1! mt-0! h-6! min-h-[24px]! py-0! px-2! shrink-0! self-center! whitespace-nowrap!',
   ],
   [
@@ -1231,7 +1214,7 @@ export default [
         'border-b-0! h-full! [box-shadow:inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]!',
       ],
       [
-        '.v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row.v2-gate-row, .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .ak-gate-btn), .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .ak-interior-btn), .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .v2-gate-in-btn)',
+        '.v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row.v2-gate-row, .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .ak-gate-btn), .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .v2-gate-in-btn)',
         '[box-shadow:inset_2px_0_0_var(--primary),inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]!',
       ],
       [
@@ -1253,7 +1236,7 @@ export default [
   ],
 
   [
-    '.v2-gl-inside, .v2-route-folio .ak-gate-btn, .v2-route-folio .ak-interior-btn',
+    '.v2-gl-inside, .v2-route-folio .ak-gate-btn',
     'appearance-none! w-auto! inline-flex! items-center! justify-center! gap-1.5! self-center! shrink-0! h-6! min-h-[24px]! py-0! px-2! rounded-[4px]! border! border-border! bg-surface-elevated! text-foreground! [font-family:var(--font-mono)]! text-[10px]! font-bold! leading-none! whitespace-nowrap! cursor-pointer! shadow-none! transition-colors! hover:border-primary! hover:text-milestone-fg!',
   ],
   [
@@ -1436,15 +1419,15 @@ export default [
   ],
   ['.st-bar', 'flex! items-stretch! gap-0! p-0! m-0! border-0! border-b! border-border! bg-card! rounded-none!'],
   [
-    '.st-btn, .s-tab, .season-tab, .enc-season-btn, html[data-theme="dark"] .st-btn',
+    '.st-btn, html[data-theme="dark"] .st-btn',
     'flex-1! h-[34px]! min-h-[34px]! py-0! px-2! rounded-none! border-0! border-r! border-border! last:border-r-0! border-b-2! border-b-transparent! bg-transparent! text-muted-foreground! [font-family:var(--font-mono)]! text-[10px]! font-bold! uppercase! tracking-[0.1em]! cursor-pointer! shadow-none! transition-colors',
   ],
   [
-    '.st-btn:hover, .s-tab:hover, .season-tab:hover, .enc-season-btn:hover, html[data-theme="dark"] .st-btn:hover',
+    '.st-btn:hover, html[data-theme="dark"] .st-btn:hover',
     'bg-[var(--surface-elevated)]! text-foreground! border-border!',
   ],
   [
-    '.st-btn.active, .st-btn[aria-selected="true"], html[data-theme="dark"] .st-btn.active, .s-tab.active, .s-tab[aria-selected="true"], .season-tab.active, .season-tab[aria-selected="true"], .enc-season-btn.active, .enc-season-btn[aria-selected="true"]',
+    '.st-btn.active, .st-btn[aria-selected="true"], html[data-theme="dark"] .st-btn.active',
     'bg-[var(--surface-elevated)]! text-foreground! border-border! border-b-2! [border-bottom-color:var(--primary)]! shadow-none!',
   ],
 
@@ -1536,7 +1519,7 @@ export default [
     'flex! flex-col! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
   ],
   [
-    '.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill',
+    '.tough-badge',
     'inline-flex! items-center! gap-1! py-0.5! px-1.5! rounded-[3px]! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! leading-[1.2]! uppercase! tracking-[0.06em]! bg-[var(--surface-elevated)]! border! border-border! [border-left:2px_solid_var(--primary)]! text-foreground! whitespace-nowrap',
   ],
   [
@@ -1926,7 +1909,7 @@ export default [
     '@container (max-width: 520px)',
     [
       ['.v2-mb-art', 'max-w-[75%]! max-h-[196px]! [margin:0_auto_10px]!'],
-      ['.v2-mb-sprite-pedestal', 'float-none mx-auto mb-2.5 flex w-fit'],
+      ['.v2-mb-sprite-pedestal', 'mx-auto w-fit'],
     ],
   ],
   ['.v2-mb-art.is-ace-art', 'w-[128px]! h-[128px]! [margin:0_12px_4px_0]!'],
@@ -1994,27 +1977,24 @@ export default [
   ],
   ['.v2-rt-lead-cb', 'mr-1.5 shrink-0'],
   [
-    '.gym-lead-card, .gym-tr-box, html[data-theme="dark"] .gym-lead-card, html[data-theme="dark"] .gym-tr-box',
+    '.gym-lead-card, html[data-theme="dark"] .gym-lead-card',
     'bg-background! text-foreground! border! border-border! [border-top:2px_solid_var(--gym,_var(--primary))]! rounded-[6px]! p-0! my-3! overflow-hidden! shadow-none!',
   ],
   [
-    '.gym-lead-card > .gym-lead-hdr, .gym-tr-box > .gym-lead-hdr, html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr',
+    '.gym-lead-card > .gym-lead-hdr, html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr',
     'relative! top-0! m-0! py-2.5! px-3.5! bg-card! border-b! border-border! [font-family:var(--font-mono)]! text-[10px]! font-bold! tracking-[0.12em]! uppercase! text-foreground! flex! items-center! gap-2! shadow-none!',
   ],
   [
-    '.gym-lead-card > .gym-lead-note, .gym-tr-box > .gym-lead-note',
+    '.gym-lead-card > .gym-lead-note',
     'm-0! rounded-none! border-0! border-b! border-border! bg-card/60! py-2! px-3.5! text-[11.5px]! text-muted-foreground!',
   ],
   [
-    '.gym-lead-card > .rs-tr-grid, .gym-tr-box > .rs-tr-grid',
+    '.gym-lead-card > .rs-tr-grid',
     'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
   ],
+  ['.gym-lead-card > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))', 'lg:[column-count:1]!'],
   [
-    '.gym-lead-card > .rs-tr-grid:not(:has(> .rt-card:nth-child(2))), .gym-tr-box > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))',
-    'lg:[column-count:1]!',
-  ],
-  [
-    '.gym-lead-card > .rs-tr-grid > .rt-card, .gym-tr-box > .rs-tr-grid > .rt-card',
+    '.gym-lead-card > .rs-tr-grid > .rt-card',
     'flex! flex-col! w-full! [margin:12px_0_0]! first:mt-0! [break-inside:avoid]! [-webkit-column-break-inside:avoid]! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
   ],
   [
@@ -2041,7 +2021,7 @@ export default [
     'bg-card! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! p-0! shadow-none! overflow-hidden flex! flex-col! gap-0!',
   ],
   [
-    '.v2-route-folio .rt-card, .gym-lead-card .rt-card, .gym-tr-box .rt-card, .rs-tr-wrap .rt-card, .rt-details .rt-card',
+    '.v2-route-folio .rt-card, .gym-lead-card .rt-card, .rs-tr-wrap .rt-card, .rt-details .rt-card',
     'flex! flex-col! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! p-0! shadow-none! bg-card! overflow-hidden!',
   ],
   [
@@ -2081,11 +2061,11 @@ export default [
     '[border-color:rgba(56,189,248,.36)]! [background:rgba(56,189,248,.1)]! text-sky-300!',
   ],
   [
-    '.rt-hdr :is(.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill).v2-tr-hdr-badge',
+    '.rt-hdr :is(.tough-badge).v2-tr-hdr-badge',
     '[border:1px_solid_rgba(180,83,9,.36)]! [background:rgba(180,83,9,.08)]! text-amber-800!',
   ],
   [
-    'html[data-theme="dark"] .rt-hdr :is(.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill).v2-tr-hdr-badge',
+    'html[data-theme="dark"] .rt-hdr :is(.tough-badge).v2-tr-hdr-badge',
     '[border-color:rgba(245,158,11,.36)]! [background:rgba(245,158,11,.1)]! text-amber-300!',
   ],
   ['.rt-hdr .tough-badge.v2-tr-hdr-badge::before', 'hidden! [content:none]!'],
@@ -2113,7 +2093,7 @@ export default [
       ['.v2-tr-note', 'py-[3px]! px-2.5! text-[10px]! leading-[1.28]!'],
     ],
   ],
-  ['.rt-party, .rt-mons, .rt-card.v2-tr-entry .rt-party', 'flex! flex-col! gap-0! p-0! m-0!'],
+  ['.rt-party, .rt-card.v2-tr-entry .rt-party', 'flex! flex-col! gap-0! p-0! m-0!'],
   [
     '.rt-mon, html[data-theme="dark"] .rt-mon',
     'rounded-none! border-0! border-b! [border-bottom-color:color-mix(in_oklch,_var(--border)_55%,_transparent)]! last:border-b-0! bg-transparent! py-2! px-3! m-0! shadow-none! flex! items-start! gap-2.5!',
@@ -2125,7 +2105,7 @@ export default [
   ['.v2-rt-mon-card', '[container-type:inline-size]'],
   ['.v2-rt-hdr .rt-mon-top > b', 'text-[14px]! font-bold! text-foreground! leading-tight! transition-colors'],
   [
-    '.v2-rt-mon-card:not(:has(.ed-calc-btn:hover, [data-ed-calc]:hover, button:hover, [data-ab-link]:hover, [data-item-link]:hover, [data-move-link]:hover)):hover .rt-mon-top > b',
+    '.v2-rt-mon-card:not(:has( [data-ed-calc]:hover, button:hover, [data-ab-link]:hover, [data-item-link]:hover, [data-move-link]:hover)):hover .rt-mon-top > b',
     'text-milestone-fg!',
   ],
   ['.v2-rt-meta', 'min-h-[24px]! py-1!'],
@@ -2295,11 +2275,6 @@ export default [
     'm-0! mt-1.5! pt-2! border-t! border-border! text-[10.5px]! text-muted-foreground! leading-snug!',
   ],
 
-  [
-    '.tm-bag, html[data-theme="dark"] .tm-bag',
-    'grid! grid-cols-[repeat(auto-fill,_minmax(min(100%,_180px),_1fr))]! gap-0! p-0! bg-card! border! border-border! rounded-none! overflow-x-hidden! max-h-[320px] overflow-y-auto [scrollbar-width:thin] overscroll-none',
-  ],
-
   ['.ed-specimen-plate .gp-sbox', 'bg-card! border-border! rounded-none!'],
   [
     '.ed-specimen-plate .gp-srow',
@@ -2322,7 +2297,7 @@ export default [
   ['.ed-specimen-plate .gp-strack', 'rounded-[1px]! h-1! bg-[var(--surface-elevated)]! [background-image:none]!'],
   ['.ed-specimen-plate .gp-sfill', 'rounded-[1px]! h-full!'],
   [
-    '.v2-gp-subpanel, .gp-evo-box, .gp-cosplay-box, .gp-tips-box, .gp-tips, html[data-theme="dark"] .gp-evo-box, html[data-theme="dark"] .gp-cosplay-box, html[data-theme="dark"] .gp-tips-box, html[data-theme="dark"] .gp-tips',
+    '.v2-gp-subpanel, .gp-evo-box, .gp-tips, html[data-theme="dark"] .gp-evo-box, html[data-theme="dark"] .gp-tips',
     'bg-background! bg-none! border-0! border-t! border-border! rounded-none! shadow-none! py-3! px-4! m-0!',
   ],
   [
@@ -2398,20 +2373,14 @@ export default [
     '.sidebar-box.mart-box > .sb-title, .v2-mart-shelf > .sb-title',
     'relative! top-0! m-0! py-2.5! px-3.5! bg-card! border-b! border-border! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.14em]! uppercase! text-foreground! shadow-none!',
   ],
+  ['.mart-subs', 'flex! flex-col! gap-0! p-0! m-0! divide-y divide-border'],
+  ['.mart-sub', 'w-full! p-0! m-0! bg-background! border-0! border-b! border-border! last:border-b-0!'],
   [
-    '.mart-subs, .v2-mart-shelf .mart-grid:has(> .mart-col), .mart-box .mart-grid:has(> .mart-col)',
-    'flex! flex-col! gap-0! p-0! m-0! divide-y divide-border',
-  ],
-  [
-    '.mart-sub, .v2-mart-shelf .mart-col, .mart-box .mart-col',
-    'w-full! p-0! m-0! bg-background! border-0! border-b! border-border! last:border-b-0!',
-  ],
-  [
-    '.mart-sub-hdr, .v2-mart-shelf .mart-col-hdr, .mart-box .mart-col-hdr',
+    '.mart-sub-hdr',
     'm-0! py-2! px-3.5! bg-card/70! border-b! border-border! [font-family:var(--font-mono)]! text-[9px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
   ],
   [
-    '.mart-sub > .mart-grid, .v2-mart-shelf .mart-items, .mart-box .mart-items',
+    '.mart-sub > .mart-grid',
     'grid! grid-cols-[repeat(auto-fill,_minmax(185px,_1fr))]! bg-[var(--border)]! gap-px! p-0! m-0! border-0!',
   ],
   [
@@ -2438,7 +2407,7 @@ export default [
   ],
   [
     '.cp-box, .cp-box.cp-clown, .cp-box.cp-gym, html[data-theme="dark"] .cp-box, html[data-theme="dark"] .cp-clown, html[data-theme="dark"] .cp-gym',
-    'bg-card! bg-none! [background-image:none]! border! border-border! rounded-[6px]! p-0! overflow-hidden! shadow-none! [color:var(--body-ink)]! flex! flex-col!',
+    'bg-card! [background-image:none]! border! border-border! rounded-[6px]! p-0! overflow-hidden! shadow-none! [color:var(--body-ink)]! flex! flex-col!',
   ],
   [
     '.cp-hdr, .cp-clown > .cp-hdr, .cp-gym > .cp-hdr, html[data-theme="dark"] .cp-hdr, html[data-theme="dark"] .cp-clown > .cp-hdr, html[data-theme="dark"] .cp-gym > .cp-hdr',
@@ -2473,7 +2442,10 @@ export default [
     '.wt-tag',
     '[font-family:var(--font-mono)]! text-[8.5px]! font-bold! tracking-[0.08em]! uppercase! bg-background! text-foreground! border! border-border! rounded-[3px]! py-0.5! px-2!',
   ],
-  ['.wt-stage h4', '[font-family:var(--font-display)]! text-[16px]! font-bold! text-foreground! tracking-[-0.015em]!'],
+  [
+    '.wt-stage h4',
+    '[margin:0_0_6px] [font-family:var(--font-display)]! text-[16px]! font-bold! text-foreground! tracking-[-0.015em]!',
+  ],
   ['#view-guide .wt-stage p, .wt-stage p', 'max-w-none! text-[12.5px]! leading-[1.58]! [color:var(--body-ink)]!'],
   [
     '.v2-stage-grid',
@@ -2526,7 +2498,6 @@ export default [
     'details.wii-box .wii-item, html[data-theme="dark"] details.wii-box .wii-item',
     'rounded-[6px]! border! border-border! bg-[var(--background)]! py-2! px-3! text-[11.5px]! text-muted-foreground!',
   ],
-  ['#view-guide > section:last-child', '[border-bottom:0]!'],
 
   // 7. V2 Zero-Layout-Shift Invariant System (05-invariant-system-v2)
 
@@ -2566,10 +2537,7 @@ export default [
 
   // Final-cascade WCAG AA contrast guarantees across Light and Dark themes
 
-  [
-    'html[data-theme="dark"] :is(.cred-meta, .cred-meta-lbl, .cred-roster-row dt, .feat-meta, .feat-meta-lbl, .feat-base-step-hint, .feat-roster-row dt)',
-    'text-zinc-400!',
-  ],
+  ['html[data-theme="dark"] :is( .cred-roster-row dt)', 'text-zinc-400!'],
   [
     '.atlas-pin.collected',
     'opacity-100! [filter:none]! [background:#18181b]! [border-color:#71717a]! [color:#d4d4d8]!',
@@ -2599,5 +2567,4 @@ export default [
   ['.toc-pin-dot.toc-sweep-dot', '[background:#075985]! text-white!'],
   ['.toc-pin-dot .ui-ic', 'text-white!'],
   ['.toc-mini-badge', '[background:color-mix(in_srgb,_var(--mb-c,_#334155)_58%,_#09090b)]! text-white!'],
-  ['.btt-btn.show', 'opacity-100! [transition:none]!'],
 ] satisfies CssRuleList;

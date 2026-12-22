@@ -4,10 +4,7 @@ export default [
   // Full In-Game 3D Route & Dungeon Atlas
   ['.atlas-box', '[margin:16px_0_22px] bg-transparent [border:0] rounded-none overflow-visible text-slate-900'],
   // Decorative atlas section banners removed  -  hide any leftover markup.
-  ['.atlas-hdr', 'hidden'],
-  ['.atlas-ttl', 'text-[14px] font-black tracking-[.01em] text-slate-900'],
-  ['.atlas-cnt', 'text-[11.5px] text-slate-600 font-semibold'],
-  ['.atlas-filters', 'flex flex-wrap gap-[5px] items-center'],
+
   [
     '.atlas-jumpbar',
     'flex flex-wrap items-center gap-1.5 py-2.5 px-3.5 bg-slate-50 [border:1px_solid_#cbd5e1] [border-top:0] rounded-[0_0_8px_8px] mb-3.5',
@@ -110,7 +107,7 @@ export default [
   ['.ak-link:hover', 'text-blue-800 underline'],
   [
     '.mt-c',
-    '[font-family:var(--font-mono)] text-[10px] font-bold h-5.5 py-0 px-1.5 rounded-[3px] inline-flex items-center gap-1 bg-[var(--surface-elevated)]! border! border-border! text-muted-foreground! tabular-nums [border-style:solid]!',
+    '[font-family:var(--font-mono)] text-[10px] font-bold h-5.5 py-0 px-1.5 rounded-[3px] items-center gap-1 bg-[var(--surface-elevated)]! border! border-border! text-muted-foreground! tabular-nums [border-style:solid]!',
   ],
   ['.mt-c .ui-ic', 'w-2.5 h-2.5 shrink-0 text-muted-foreground!'],
   ['.atlas-pin .ui-ic', 'w-[9px] h-[9px] shrink-0'],
@@ -124,9 +121,7 @@ export default [
     'bg-[var(--surface-elevated)]! border-border! text-muted-foreground! [border-style:solid]!',
   ],
   ['.atlas-stage-col', 'w-full flex flex-col items-center justify-center self-center'],
-  ['.atlas-map-meta', 'w-full flex justify-between items-baseline flex-wrap gap-1.5 mb-2'],
-  ['.atlas-map-name', 'text-[16px] font-black text-slate-900'],
-  ['.atlas-map-sub', 'text-[11.5px] text-slate-600'],
+
   // Keep pins and layer controls below the sticky route header as the map scrolls past.
   [
     '.atlas-viewport',
@@ -225,11 +220,8 @@ export default [
     '.cm-node[onclick]:hover, .cm-node:focus-visible, .cm-node.hi',
     '[filter:brightness(1.28)_drop-shadow(0_0_6px_#fde047)]',
   ],
-  [
-    '.castelia-puzzles',
-    'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_300px),_1fr))] gap-3 mt-0 p-3.5 bg-slate-50 [border-top:2px_solid_#cbd5e1]',
-  ],
-  ['.cp-box', 'rounded-[0_9px_9px_0] [padding:0_14px_11px] text-[12.5px] leading-[1.55] text-slate-800 overflow-clip'],
+  ['.castelia-puzzles', '[border-top:2px_solid_#cbd5e1]'],
+  ['.cp-box', 'text-[12.5px] leading-[1.55]'],
   [
     '.cp-clown',
     '[background:linear-gradient(180deg,_#faf5ff_0%,_#ffffff_100%)] [border:1px_solid_#d8b4fe] [border-left:5px_solid_#7c3aed]',
@@ -240,12 +232,9 @@ export default [
   ],
   [
     '.cp-hdr',
-    'text-[13px] font-black text-slate-900 [margin:0_-14px_6px] [padding:9px_14px_7px] bg-white [border-bottom:1px_solid_rgba(15,23,42,.08)] whitespace-nowrap overflow-hidden text-ellipsis sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease]',
+    '[padding:9px_14px_7px] [border-bottom:1px_solid_rgba(15,23,42,.08)] overflow-hidden text-ellipsis [transition:box-shadow_.16s_ease]',
   ],
-  ['.cp-clown > .cp-hdr', 'bg-[#faf5ff]'],
-  ['.cp-gym > .cp-hdr', 'bg-[#f0fdf4]'],
-  ['.cp-steps', 'm-0 pl-4.5 grid gap-1'],
-  ['.cp-steps code', 'bg-slate-200 text-slate-900 py-px px-1 rounded-[4px] text-[11px]'],
+
   ['#atlas-modal .al-grotto.grotto-target', 'block!'],
   // A direct jump reveals only its own entrance, preserving saved layer preferences.
   [
@@ -282,38 +271,23 @@ export default [
   ],
 
   // Full Official-Guide Story Walkthroughs
-  [
-    '.wt-stage',
-    'bg-white [border:1px_solid_#cbd5e1] [border-left:5px_solid_var(--navy)] rounded-[0_8px_8px_0] py-[13px] px-4 [box-shadow:0_2px_6px_rgba(15,23,42,.04)]',
-  ],
+  ['.wt-stage', '[border:1px_solid_#cbd5e1]'],
   ['.wt-stage-hdr', 'flex items-center gap-2 flex-nowrap min-w-0 mb-[5px]'],
-  [
-    '.wt-num',
-    'bg-blue-50 text-blue-700 [border:1px_solid_#bfdbfe] text-[10px] font-black py-0.5 px-[7px] rounded-[4px] tracking-[.06em] shrink-0 whitespace-nowrap',
-  ],
-  ['.wt-loc', 'text-[11.5px] font-extrabold text-sky-700 min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
-  [
-    '.wt-tag',
-    'ml-auto bg-amber-100 text-amber-800 [border:1px_solid_#f59e0b] text-[9.5px] font-black py-px px-[7px] rounded-full tracking-[.04em] shrink-0 whitespace-nowrap',
-  ],
-  ['.wt-stage h4', '[margin:0_0_6px] text-[15px] font-black text-slate-900'],
-  ['.wt-stage p', 'm-0 text-[13px] leading-[1.62] text-slate-800'],
-  [
-    '.wt-secrets',
-    '[background:linear-gradient(180deg,_#fffbeb_0%,_#ffffff_100%)] [border:1px_solid_#fcd34d] rounded-[8px] [padding:0_14px_12px] overflow-clip',
-  ],
+  ['.wt-num', '[border:1px_solid_#bfdbfe]'],
+  ['.wt-loc', 'min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
+  ['.wt-tag', 'ml-auto [border:1px_solid_#f59e0b]'],
+
+  ['.wt-stage p', 'm-0'],
+  ['.wt-secrets', '[background:linear-gradient(180deg,_#fffbeb_0%,_#ffffff_100%)] [border:1px_solid_#fcd34d]'],
   [
     '.wt-sec-hdr',
     'text-[12px] font-black uppercase tracking-[.05em] text-amber-800 [margin:0_-14px_8px] [padding:10px_14px_7px] bg-amber-50 [border-bottom:1px_solid_#fde68a] whitespace-nowrap overflow-hidden text-ellipsis sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease]',
   ],
-  ['.wt-sec-grid', 'flex flex-wrap gap-2.5 items-stretch'],
-  [
-    '.wt-sec-card',
-    'flex-[1_1_300px] min-w-0 bg-white [border:1px_solid_#fde68a] rounded-[6px] py-2.5 px-3 text-[12px] text-slate-700',
-  ],
+  ['.wt-sec-grid', 'items-stretch'],
+  ['.wt-sec-card', '[border:1px_solid_#fde68a]'],
   ['.wt-sec-grid:has(> .wt-sec-card:nth-child(4):last-child) > .wt-sec-card', '[flex-basis:calc(50%_-_10px)]'],
   ['.wt-sec-grid:has(> .wt-sec-card:nth-child(7):last-child) > .wt-sec-card', '[flex-basis:250px]'],
-  ['.wt-sec-card b', 'block text-amber-900 mb-0.5 text-[12px] whitespace-nowrap overflow-hidden text-ellipsis'],
+  ['.wt-sec-card b', 'block text-[12px] whitespace-nowrap overflow-hidden text-ellipsis'],
 
   // Full-Page Gift / Static / Trade Spotlight Spreads (collector-edition)
   [
@@ -341,8 +315,7 @@ export default [
   ],
   ['.gift-page.is-static .gp-kicker', 'text-amber-200'],
   ['.gift-page.is-trade .gp-kicker', 'text-violet-200'],
-  ['.gift-page.is-static .gp-lv-pill', 'bg-amber-700'],
-  ['.gift-page.is-trade .gp-lv-pill', 'bg-violet-700'],
+
   [
     '.gp-banner h3',
     '[margin:0_0_5px] [font-family:var(--font-display)] [font-variation-settings:"opsz"_48,_"wght"_800,_"SOFT"_0,_"WONK"_0] text-[20px] font-extrabold tracking-[-0.02em] text-white leading-[1.16] whitespace-normal text-balance [overflow-wrap:anywhere] border-0 bg-transparent p-0',
@@ -376,7 +349,7 @@ export default [
     '@media (max-width: 880px)',
     [
       ['.gp-grid', 'grid-cols-[1fr] [align-items:start]'],
-      ['.gp-choice-pane > .gp-grid', 'grid-rows-[auto] [align-content:start]'],
+      ['.gp-choice-pane > .gp-grid', '[align-content:start]'],
       ['.gp-ls-shell', 'static flex-none min-h-0'],
       ['.gp-ls-frame', 'static h-auto max-h-[320px]'],
       ['.gp-ls-sc', 'flex-initial min-h-0'],
@@ -392,15 +365,12 @@ export default [
     'w-22 h-22 object-contain [image-rendering:pixelated] shrink-0 bg-white [border:1px_solid_#cbd5e1] rounded-[8px] p-1',
   ],
   ['.gp-hero-nm', 'text-[17px] font-black text-slate-900 flex items-center gap-1.5 flex-wrap'],
-  [
-    '.gp-lv-pill',
-    'inline-block whitespace-nowrap shrink-0 bg-[#0f766e] text-white text-[10.5px] font-extrabold leading-[1.35] py-px px-2 rounded-full align-middle',
-  ],
+
   ['.gp-sbox', 'bg-white [border:1px_solid_#e2e8f0] rounded-[8px] py-2 px-2.5 mb-2.5'],
   ['.gp-srow', 'grid grid-cols-[34px_34px_minmax(0,1fr)] items-center gap-2.5 text-[11px] mb-1.5'],
   ['.gp-srow:last-child', 'mb-0'],
-  ['.gp-strack', 'h-1 bg-border/70 rounded-[1px] overflow-hidden'],
-  ['.gp-sfill', 'h-2 rounded-[4px]'],
+  ['.gp-strack', 'overflow-hidden'],
+
   [
     '.gp-subhdr',
     'flex items-center justify-between gap-2 flex-nowrap min-w-0 text-[11px] font-black uppercase tracking-[.04em] text-slate-900 [border-bottom:2px_solid_#e2e8f0] pb-[5px] mb-[7px]',
@@ -408,14 +378,14 @@ export default [
   ['.gp-subhdr-t', 'min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
   ['.gp-subhdr-meta', 'shrink-0 whitespace-nowrap text-[10px] font-extrabold text-slate-600 tracking-[.02em]'],
   ['html[data-theme="dark"] .gp-subhdr-meta', 'text-zinc-400'],
-  ['.gp-evo-box', 'bg-[#f0fdfa] [border:1px_solid_#99f6e4] rounded-[8px] py-2.5 px-3 mb-2.5'],
-  ['.gp-evo-tabs', 'flex gap-[5px] [margin:0_0_9px]'],
+  ['.gp-evo-box', '[border:1px_solid_#99f6e4]'],
+
   [
     '.gp-evo-tab',
-    'flex flex-[1_0_auto] items-center justify-center gap-1 [padding:3px_8px_3px_4px] rounded-full [border:1px_solid_#99f6e4] bg-white text-[#0f766e] text-[11px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_.12s,_border-color_.12s]',
+    '[padding:3px_8px_3px_4px] [border:1px_solid_#99f6e4] whitespace-nowrap [transition:background_.12s,_border-color_.12s]',
   ],
-  ['.gp-evo-tab:hover', 'bg-[#ccfbf1] border-[#14b8a6] text-[#115e59]'],
-  ['.gp-evo-tab.active', 'bg-[#0f766e] border-[#0f766e] text-white [box-shadow:0_2px_6px_rgba(15,118,110,.3)]'],
+  ['.gp-evo-tab:hover', 'border-[#14b8a6]'],
+  ['.gp-evo-tab.active', 'border-[#0f766e]'],
   ['.gp-evo-tab-spr', 'w-5.5 h-5.5 object-contain [image-rendering:pixelated] shrink-0'],
   ['.gp-evo-tab-lbl', 'min-w-0 overflow-hidden text-ellipsis whitespace-nowrap'],
 
@@ -482,17 +452,11 @@ export default [
   ['.gp-choice-pane > .gp-grid', 'flex-auto grid-rows-[1fr_auto]'],
   ['.gift-choice-card.trk-done', '[opacity:1]! border-emerald-500!'],
   ['.gp-evo-top', 'flex gap-2.5 items-center mb-2'],
-  [
-    '.gp-evo-spr',
-    'w-16 h-16 object-contain [image-rendering:pixelated] bg-white [border:1px_solid_#99f6e4] rounded-[8px] p-[3px] shrink-0',
-  ],
-  ['.gp-evo-nm', 'font-black text-[14px] text-slate-900 flex items-center gap-1.5 flex-wrap'],
-  [
-    '.gp-evo-meth',
-    'text-[10px] font-extrabold py-px px-[7px] rounded-full bg-[#ccfbf1] text-[#0f766e] [border:1px_solid_#5eead4] whitespace-nowrap',
-  ],
-  ['.gp-ab-line', 'text-[11.5px] text-slate-700'],
-  ['.gp-bst-line', 'text-[11.5px] text-slate-900 mt-0.5'],
+  ['.gp-evo-spr', 'w-16 h-16 object-contain [image-rendering:pixelated] [border:1px_solid_#99f6e4] p-[3px] shrink-0'],
+  ['.gp-evo-nm', 'font-black text-[14px] flex items-center gap-1.5 flex-wrap'],
+  ['.gp-evo-meth', 'py-px px-[7px] [border:1px_solid_#5eead4] whitespace-nowrap'],
+  ['.gp-ab-line', 'text-[11.5px]'],
+  ['.gp-bst-line', 'text-[11.5px] mt-0.5'],
   [
     '.gp-mega-banner',
     'flex gap-2.5 items-center [background:linear-gradient(90deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1.5px_solid_#f59e0b] rounded-[8px] py-2 px-2.5 mb-2.5',
@@ -512,59 +476,25 @@ export default [
   ['.gp-mega-row img, .gp-mega-row .t-img', 'shrink-0'],
   ['.gp-mega-ab', 'min-w-0 text-[11px] font-extrabold text-amber-900 whitespace-nowrap overflow-hidden text-ellipsis'],
   ['.gp-mega-bst', 'text-[11px] text-amber-950 whitespace-nowrap overflow-hidden text-ellipsis'],
-  [
-    '.gp-tips',
-    'bg-blue-50 [border:1px_solid_#bfdbfe] [border-left:4px_solid_#2563eb] rounded-[0_8px_8px_0] py-2.5 px-3.5',
-  ],
+  ['.gp-tips', '[border:1px_solid_#bfdbfe] [border-left:4px_solid_#2563eb]'],
   ['.gp-tips-wide', '[grid-column:1_/_-1]'],
-  ['.gp-tips-sum', '[margin:0_0_8px] text-[12px] text-slate-800 leading-[1.5]'],
+  ['.gp-tips-sum', '[margin:0_0_8px] text-[12px] leading-[1.5]'],
   [
     '.gp-tip-grid',
     'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-y-2.5 gap-x-3.5 pt-[9px] [border-top:1px_solid_#bfdbfe]',
   ],
   ['.gp-tip-col', 'min-w-0'],
   ['.gp-tip-col + .gp-tip-col', '[border-left:1px_solid_#bfdbfe] pl-3.5'],
-  ['.gp-tip-lbl', 'block text-[9.5px] font-black uppercase tracking-[.06em] text-blue-700 mb-[3px]'],
-  ['.gp-tip-col p', 'm-0 text-[11.8px] text-blue-900 leading-[1.48]'],
-  ['.gp-tip-ul', 'm-0 pl-4 text-[12px] text-blue-900 leading-[1.5]'],
+  ['.gp-tip-lbl', 'block mb-[3px]'],
+  ['.gp-tip-col p', 'm-0 text-[11.8px] leading-[1.48]'],
+  ['.gp-tip-ul', 'm-0 pl-4 text-[12px] leading-[1.5]'],
   ['.gp-tip-ul li', 'mb-[3px]'],
 
   // Chapter Rebalanced In-Game Trade Cards
-  ['.tr-section', '[margin:16px_0_20px]'],
+
   ['.tr-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_400px),_1fr))] gap-3'],
-  [
-    '.tr-card',
-    'bg-white [border:2px_solid_#2563eb] rounded-md overflow-clip [box-shadow:0_3px_10px_rgba(15,23,42,.06)] flex flex-col',
-  ],
-  [
-    '.tr-hdr',
-    '[background:linear-gradient(90deg,_#1e3a8a_0%,_#2563eb_100%)] text-white py-2 px-3 flex justify-between items-center gap-2 flex-nowrap text-[12px] font-extrabold sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease]',
-  ],
-  ['.tr-loc', 'min-w-0 overflow-hidden text-ellipsis whitespace-nowrap'],
-  [
-    '.tr-ms',
-    'inline-block bg-[#fef08a] text-slate-900 py-px px-[7px] rounded-full text-[10px] font-black whitespace-nowrap mr-1 align-middle',
-  ],
-  ['.tr-body', 'py-2.5 px-3 flex flex-col flex-1'],
-  [
-    '.tr-swap',
-    'grid grid-cols-[minmax(0,_1fr)_auto_minmax(0,_1.35fr)] items-center gap-2 bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[9px] py-1.5 px-2 mb-2 overflow-hidden',
-  ],
-  [
-    '.tr-side',
-    'min-w-0 flex items-center gap-2 text-[12.5px] py-1.5 px-2 rounded-[7px] [border:1px_solid_transparent] [transition:background_.14s,_border-color_.14s]',
-  ],
-  ['.tr-side > div', 'min-w-0'],
-  ['.tr-nm-row', 'flex items-center gap-1.5 flex-wrap'],
+
   ['.tr-side-lbl', 'text-[9px] font-black text-slate-500 tracking-[.08em]'],
-  ['.tr-arrow', 'text-[20px] font-black text-blue-600'],
-  ['.tr-w-spr', 'w-12.5 h-12.5 object-contain [image-rendering:pixelated] shrink-0'],
-  ['.tr-g-spr', 'w-12.5 h-12.5 object-contain [image-rendering:pixelated] shrink-0'],
-  ['.tr-specs', 'flex flex-wrap gap-y-1.5 gap-x-3 text-[11.5px] text-slate-800 mb-1.5 items-center'],
-  [
-    '.tr-note',
-    'text-[12px] text-blue-900 bg-blue-50 [border-left:3px_solid_#2563eb] py-1.5 px-[9px] rounded-[0_6px_6px_0] mt-1.5 flex-1 leading-[1.45]',
-  ],
 
   // Story Beats, Faction Dossiers & Iconic Character Battle Spreads
   [
@@ -648,11 +578,8 @@ export default [
     'text-[10px] font-black tracking-[.07em] uppercase text-amber-700 whitespace-nowrap overflow-hidden text-ellipsis min-w-0',
   ],
   ['.ev-beat-acts', 'ml-auto inline-flex items-center gap-[9px] shrink-0'],
-  [
-    '.ev-map-jump',
-    'inline-flex! items-center! gap-1! py-1! px-2! rounded-[4px]! border! border-border! bg-surface-elevated! text-muted-foreground! [font-family:var(--font-mono)]! text-[10px]! font-bold! leading-none! no-underline! whitespace-nowrap! cursor-pointer! [transition:background_.12s,_border-color_.12s,_color_.12s]',
-  ],
-  ['.ev-map-jump .ui-ic', 'w-3 h-3 text-current shrink-0'],
+  ['.ev-map-jump', '[transition:background_.12s,_border-color_.12s,_color_.12s]'],
+
   ['.ev-map-jump:hover', 'border-primary! text-foreground! bg-surface-elevated!'],
   [
     '.ev-beat-title',
@@ -691,7 +618,7 @@ export default [
   ['#atlas-modal .atlas-modal-hdr, .atlas-modal-hdr', 'py-2 px-3.5 min-h-[46px]'],
   ['#atlas-modal .atlas-modal-vars, .atlas-modal-vars', 'h-[30px]! min-h-[30px]! py-0!'],
   [
-    '#atlas-modal .az-seg-btn.active, .az-seg-btn.active, .atlas-zoom-seg .atlas-fit-btn.active, .atlas-fit-btn.active',
+    '#atlas-modal .az-seg-btn.active, .az-seg-btn.active',
     'bg-[var(--surface-elevated)]! text-foreground! border! border-border! [box-shadow:inset_0_-2px_0_var(--primary)]!',
   ],
   ['.atlas-modal-split', 'items-stretch gap-0'],
@@ -737,7 +664,7 @@ export default [
     '@media (max-width: 520px), (max-width: 860px) and (min-height: 601px)',
     [
       ['.atlas-modal-inner .atlas-modal-split', 'flex-col'],
-      ['.atlas-modal-inner.is-interior .atlas-modal-body', 'flex-[1_1_55%] min-h-0'],
+      ['.atlas-modal-inner.is-interior .atlas-modal-body', 'min-h-0'],
       [
         '.atlas-modal-key.atlas-key, .atlas-modal-split > .atlas-key, .atlas-modal-inner.is-interior .atlas-key',
         'flex-[0_1_auto] w-auto max-h-[42%]! m-0! rounded-none! border-0! border-t! border-border! p-0!',
@@ -767,13 +694,13 @@ export default [
     'block',
   ],
   [
-    '.atlas-layer-btn, .atlas-filter-btn, .atlas-pin-toggle',
+    '.atlas-layer-btn',
     'absolute top-2 right-2 z-40 grid place-items-center w-7! h-7! p-0! rounded-[4px]! [border:1px_solid_#27272a]! [background:rgba(9,_9,_11,_0.92)]! text-zinc-200! shadow-none! [backdrop-filter:none]! cursor-pointer opacity-100! [transition:background_0.12s,_border-color_0.12s,_color_0.12s] touch-manipulation',
   ],
-  ['.atlas-layer-btn .ui-ic, .atlas-filter-btn .ui-ic, .atlas-pin-toggle .ui-ic', 'w-3.5! h-3.5! text-current!'],
+  ['.atlas-layer-btn .ui-ic', 'w-3.5! h-3.5! text-current!'],
   ['.atlas-viewport:hover .atlas-layer-btn, .atlas-layer-btn:focus-visible', 'opacity-100!'],
   [
-    '.atlas-layer-btn:hover, .atlas-layer-btn.is-on, .atlas-filter-btn:hover, .atlas-filter-btn.is-on, .atlas-pin-toggle:hover, .atlas-pin-toggle.is-on',
+    '.atlas-layer-btn:hover, .atlas-layer-btn.is-on',
     'opacity-100! [background:#18181b]! border-primary! text-primary!',
   ],
 
@@ -820,15 +747,12 @@ export default [
   // Unified Obsidian v2 Atlas Key icon alignment, uniform row height & multi-item full-width span
   ['.v2-ir-head', 'inline-flex items-center gap-2 min-w-0 max-w-full align-middle'],
   ['.v2-ir-head > b, .v2-ir-head > .ak-link', 'min-w-0'],
+  ['.v2-ir-head > img.ak-ic', 'inline-block align-middle shrink-0 m-0!'],
   [
-    '.v2-ir-head > img.ak-ic, .v2-ir-head > img.ak-ico, .v2-ir-head > img.it-ico',
-    'inline-block align-middle shrink-0 m-0!',
-  ],
-  [
-    '.v2-ir-name > img.ak-ic, .v2-ir-name > img.ak-ico, .v2-ir-name > img.it-ico, .v2-ir-name > .ak-link > img.ak-ic',
+    '.v2-ir-name > img.ak-ic, .v2-ir-name > .ak-link > img.ak-ic',
     'inline-block align-middle shrink-0 mr-2! ml-0! my-0!',
   ],
-  ['html[data-theme] .v2-route-folio .atlas-key .ak-row:not(.v2-gate-row)', 'items-center! min-h-[42px]!'],
+
   [
     'html[data-theme] .v2-route-folio .atlas-key .ak-row:not(.v2-item-row):not(.v2-gate-row) > .ak-code',
     'mt-0! self-center!',
@@ -852,10 +776,7 @@ export default [
   ],
 
   // Route & Gym Trainer Card Tactical Data Enrichment (held item, weakness pills, STAB & cat/bp)
-  [
-    '.v2-rt-item',
-    'inline-flex items-center gap-1 ml-1 text-[10.5px] font-semibold text-milestone-fg whitespace-nowrap',
-  ],
+  ['.v2-rt-item', 'inline-flex items-center gap-1 ml-1 text-[10.5px]'],
   ['.rt-ab .v2-rt-item::before', "content-['·'] mr-1 text-muted-foreground/50"],
 
   // Route gate shortcuts: default jumps to next map; hold / modifier / inline Gate button opens interior.
@@ -866,11 +787,11 @@ export default [
   ],
   ['.cm-node.is-gate-holding', '[filter:brightness(1.35)_drop-shadow(0_0_8px_#67e8f9)]'],
   [
-    '.ak-gate-btn, .ak-interior-btn',
+    '.ak-gate-btn',
     'relative ml-auto w-auto! inline-flex! items-center! justify-center! gap-1.5! self-center! shrink-0! min-h-[26px]! py-1! px-2.5! rounded-[4px]! border! border-border! bg-surface-elevated! text-foreground! [font-family:var(--font-mono)]! text-[10.5px]! font-bold! leading-none! cursor-pointer whitespace-nowrap touch-manipulation shadow-none! [transition:background_.12s,_border-color_.12s,_color_.12s]',
   ],
-  ['.ak-gate-btn:hover, .ak-interior-btn:hover', 'border-primary! text-milestone-fg! bg-surface-elevated!'],
-  ['.ak-gate-btn:focus-visible, .ak-interior-btn:focus-visible', 'outline-2 outline-offset-1 outline-primary'],
+  ['.ak-gate-btn:hover', 'border-primary! text-milestone-fg! bg-surface-elevated!'],
+  ['.ak-gate-btn:focus-visible', 'outline-2 outline-offset-1 outline-primary'],
 
   // Interactive Gym Puzzle Connection Overlay (SVG tracks, docks, switches & inline legend)
   ['.gym-conn-svg', 'absolute inset-0 w-full h-full pointer-events-none z-2 select-none'],
@@ -923,7 +844,7 @@ export default [
   [
     '@media (max-width: 720px), (pointer: coarse)',
     [
-      ['.ak-gate-btn::after, .ak-interior-btn::after', '[content:""] absolute [inset:-8px_-4px]'],
+      ['.ak-gate-btn::after', '[content:""] absolute [inset:-8px_-4px]'],
       ['.atlas-layer-btn::before', '[content:""] absolute [inset:-6px]'],
     ],
   ],

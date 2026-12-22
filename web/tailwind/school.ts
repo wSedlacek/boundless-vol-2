@@ -203,7 +203,7 @@ export default [
     '.ak-row',
     'flex items-center gap-1.5 py-[3px] px-[5px] rounded-[5px] text-[11.5px] leading-[1.32] cursor-pointer [border:1px_solid_transparent]',
   ],
-  ['.ak-row > .trk-cb', 'order-[-1] ml-0 mr-0.5 self-center mt-0 shrink-0'],
+
   ['.ak-row:hover', 'bg-blue-50 border-blue-300'],
   ['.ak-sub', 'text-[10.5px] text-slate-600 block'],
   ['.ak-empty', 'text-[11.5px] text-slate-500 italic'],
@@ -235,7 +235,7 @@ export default [
     'inline-flex items-center justify-center h-6.5 min-w-7 py-0 px-[9px] [border:0] rounded-[6px] bg-transparent text-slate-700 text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_.14s,_color_.14s]',
   ],
   ['.az-seg-btn:hover', 'bg-slate-200 text-slate-900'],
-  ['.az-seg-btn.active', 'bg-white text-slate-900 shadow-none'],
+  ['.az-seg-btn.active', 'shadow-none'],
   ['.az-pct', 'min-w-10.5 text-center text-[11.5px] font-black text-amber-700 tabular-nums py-0 px-0.5 select-none'],
   [
     '.az-lbl-btn',
@@ -245,7 +245,7 @@ export default [
   ['.az-lbl-btn.active', 'bg-amber-100 border-amber-500 text-amber-800'],
   [
     '.atlas-modal-vars',
-    '[grid-column:1_/_-1] order-[4] flex items-center gap-1.5 flex-wrap [margin:10px_-16px_-11px] py-[7px] px-4 bg-slate-100 [border-top:1px_solid_#e2e8f0] [touch-action:pan-x] overscroll-none',
+    '[grid-column:1_/_-1] order-[4] flex items-center gap-1.5 flex-wrap [margin:10px_-16px_-11px] px-4 bg-slate-100 [border-top:1px_solid_#e2e8f0] [touch-action:pan-x] overscroll-none',
   ],
   ['.atlas-modal-vars[hidden]', 'hidden'],
   ['.atlas-modal-vars .atlas-var-lbl', 'inline-flex items-center gap-[5px] text-[10.5px] shrink-0'],
@@ -264,14 +264,14 @@ export default [
       ],
       [
         '.atlas-modal-vars',
-        'order-[0] m-0 py-[7px] px-3 flex-nowrap overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [scrollbar-width:none] bg-slate-50',
+        'order-[0] m-0 px-3 flex-nowrap overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [scrollbar-width:none] bg-slate-50',
       ],
       ['.atlas-modal-vars::-webkit-scrollbar', 'hidden'],
     ],
   ],
   [
     '.atlas-modal-body',
-    'flex-auto min-h-0 p-5 overflow-auto overscroll-none flex flex-col items-center gap-3 bg-slate-200 cursor-grab select-none',
+    'flex-auto min-h-0 p-5 overflow-auto overscroll-none flex flex-col items-center gap-3 cursor-grab select-none',
   ],
   ['.atlas-modal-body.dragging', 'cursor-grabbing'],
   ['.atlas-modal-body .atlas-stage-shell', 'm-auto flex-none self-start flex flex-col items-center gap-2.5'],
@@ -345,9 +345,9 @@ export default [
     '.pill, .gp-lv-pill, .fmt-pill, .tpill, .tag-season, .wt-tag, .wt-num, .mt-c, .mb-kind-pill, .mp-pill-reg',
     'inline-block whitespace-nowrap shrink-0 align-middle',
   ],
-  ['.tr-ms', 'inline-block max-w-full whitespace-normal leading-[1.3] align-middle'],
+
   [
-    '.rt-pin-code, .pill-toggle, .enc-badge, .enc-chip, .gm-mon-chip, .gr-it, .mart-it, .ak-code, .rt-lv, .mon-lv, .toc-cap, .area-id, .ch-cap, .nw, .rt-id, .ls-tbl td:first-child, .bp-stat-tbl th, .bp-stat-tbl td',
+    '.rt-pin-code, .pill-toggle, .enc-badge, .enc-chip, .gm-mon-chip, .gr-it, .ak-code, .rt-lv, .mon-lv, .toc-cap, .area-id, .nw, .rt-id, .ls-tbl td:first-child, .bp-stat-tbl th, .bp-stat-tbl td',
     'whitespace-nowrap',
   ],
   ['.t-pair', 'inline-flex items-center gap-1 whitespace-nowrap flex-nowrap'],

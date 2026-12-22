@@ -39,10 +39,7 @@ export default [
   ['.ed-pixel-sprite', '[image-rendering:pixelated]'],
 
   // Default Gym OKLCH ramp + per-Gym accent ramps
-  [
-    '.boss-spread.ed-dps',
-    '[--gym:#d97706] [--gym-ink:#92400e] [--gym-wash:color-mix(in_oklch,_var(--gym)_11%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_38%,_var(--border))]',
-  ],
+
   [
     'html[data-theme="dark"] .boss-spread.ed-dps',
     '[--gym:var(--primary)] [--gym-ink:color-mix(in_oklch,_var(--gym)_86%,_var(--foreground))] [--gym-wash:color-mix(in_oklch,_var(--gym)_15%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_44%,_var(--border))]',
@@ -171,11 +168,11 @@ export default [
   // Runtime-upgraded Walkthrough 2-Page Magazine Gym Spread (.boss-spread.ed-dps)
   [
     '.boss-spread.ed-dps',
-    '[container-type:inline-size] bg-card text-foreground border border-border [border-top:3px_solid_var(--gym,_var(--milestone-border))] rounded-[8px] overflow-clip',
+    '[--gym:#d97706] [--gym-ink:#92400e] [--gym-wash:color-mix(in_oklch,_var(--gym)_11%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_38%,_var(--border))] [container-type:inline-size] bg-card text-foreground border border-border [border-top:3px_solid_var(--gym,_var(--milestone-border))] rounded-[8px] overflow-clip',
   ],
   [
     '.boss-spread.ed-dps .mp-hero',
-    'bg-card text-foreground border-b border-border [background:radial-gradient(ellipse_30rem_14rem_at_92%_18%,_color-mix(in_oklch,_var(--gym)_14%,_transparent)_0%,_transparent_70%),_linear-gradient(135deg,_var(--card)_0%,_var(--surface-elevated)_100%)]',
+    'text-foreground border-b border-border [background:radial-gradient(ellipse_30rem_14rem_at_92%_18%,_color-mix(in_oklch,_var(--gym)_14%,_transparent)_0%,_transparent_70%),_linear-gradient(135deg,_var(--card)_0%,_var(--surface-elevated)_100%)]',
   ],
   [
     'html[data-theme="dark"] .boss-spread.ed-dps .mp-hero',
@@ -233,7 +230,7 @@ export default [
   ['.ed-playbook > .ed-playbook-pane > .mp-dossier-grid', 'm-0 p-3.5 grid-cols-1 gap-2.5'],
   ['.ed-playbook > .ed-playbook-pane > .brief-box', 'm-3.5 mt-0'],
   [
-    '.ed-playbook .sol-hdr, .ed-pb-head',
+    '.ed-playbook .sol-hdr',
     'm-0 border-b border-border bg-card px-3.5 py-2 [font-family:var(--font-mono)] text-[9.5px] font-bold tracking-[0.12em] uppercase [color:var(--gym-ink,_var(--milestone-fg))] flex items-center justify-between gap-2',
   ],
   ['.ed-pb-plan', 'border-b border-border bg-background last:border-b-0'],
@@ -242,10 +239,7 @@ export default [
     'list-none cursor-pointer px-3.5 py-2.5 flex items-center justify-between gap-2 text-[12px] font-bold text-foreground select-none hover:bg-card',
   ],
   ['.ed-pb-plan > summary::-webkit-details-marker', 'hidden'],
-  [
-    '.ed-pb-num',
-    '[font-family:var(--font-display)] [font-variation-settings:"opsz"_36,_"wght"_800,_"SOFT"_0,_"WONK"_0] text-[15px] [color:var(--gym-ink,_var(--milestone-fg))] mr-2',
-  ],
+
   ['.ed-pb-body', 'px-3.5 pb-3 text-[11.5px] leading-[1.52] [color:var(--body-ink)]'],
   ['.ed-playbook .sol-prep', 'm-0 mb-2 rounded-md border border-border bg-muted px-3 py-2 text-xs text-foreground'],
   ['.ed-playbook .sol-gimmick', 'm-0 mb-2 rounded-md border border-info-border bg-info-bg px-3 py-2 text-xs text-info'],
@@ -273,34 +267,6 @@ export default [
   // Legendary Climax Spread (.ed-legend-spread & .leg-dex-card)
 
   // Rival Showdown Confrontation Spread (.sd-card.ed-confrontation)
-  [
-    '.sd-card.ed-confrontation',
-    '[container-type:inline-size] [--starter:#fb923c] [--counter:#60a5fa] relative overflow-clip rounded-[8px] border border-border bg-background text-foreground',
-  ],
-  [
-    'html[data-starter="snivy"] .sd-card.ed-confrontation, .sd-card.ed-confrontation[data-starter="snivy"]',
-    '[--starter:#4ade80] [--counter:#fb923c]',
-  ],
-  [
-    'html[data-starter="tepig"] .sd-card.ed-confrontation, .sd-card.ed-confrontation[data-starter="tepig"]',
-    '[--starter:#fb923c] [--counter:#60a5fa]',
-  ],
-  [
-    'html[data-starter="oshawott"] .sd-card.ed-confrontation, .sd-card.ed-confrontation[data-starter="oshawott"]',
-    '[--starter:#60a5fa] [--counter:#4ade80]',
-  ],
-  [
-    'html[data-theme="light"] .sd-card.ed-confrontation[data-starter="snivy"], html[data-theme="light"][data-starter="snivy"] .sd-card.ed-confrontation',
-    '[--starter:#15803d] [--counter:#c2410c]',
-  ],
-  [
-    'html[data-theme="light"] .sd-card.ed-confrontation[data-starter="tepig"], html[data-theme="light"][data-starter="tepig"] .sd-card.ed-confrontation',
-    '[--starter:#c2410c] [--counter:#1d4ed8]',
-  ],
-  [
-    'html[data-theme="light"] .sd-card.ed-confrontation[data-starter="oshawott"], html[data-theme="light"][data-starter="oshawott"] .sd-card.ed-confrontation',
-    '[--starter:#1d4ed8] [--counter:#15803d]',
-  ],
 
   // Route Cartographic Folio (.route-spread.ed-route-folio)
 

@@ -28,14 +28,10 @@ export default [
   ['.qx-tab-short', 'hidden'],
   ['.qx-desk-only', 'inline-flex'],
   ['.qx-mob-sec.qx-mob-only-sec', 'hidden'],
-  ['.qx-lang', 'relative inline-flex items-center shrink-0'],
+
   [
     '@keyframes qxPulse',
     { '0%, 100%': { opacity: '0.45', transform: 'scale(0.85)' }, '50%': { opacity: '1', transform: 'scale(1.15)' } },
-  ],
-  [
-    '.qx-lang select',
-    'h-6 m-0 py-0 px-1.5 box-border rounded-[6px] [border:1px_solid_#cbd5e1] bg-white text-slate-900 text-[10.5px] font-extrabold cursor-pointer',
   ],
 
   // Mini-Team Quick-Peek Popover
@@ -151,7 +147,7 @@ export default [
     'relative z-1 w-[min(100cqw,_calc(100cqh_*_var(--wm-ar,_1.524)))] h-auto max-w-full max-h-[100%] shrink-0 [box-shadow:0_0_0_1px_rgba(0,_0,_0,_0.25)]',
   ],
   ['.wm-svg', 'w-full h-full block bg-transparent rounded-none [box-shadow:none]'],
-  ['.wm-map-bg', '[image-rendering:pixelated] [image-rendering:crisp-edges]'],
+  ['.wm-map-bg', '[image-rendering:crisp-edges]'],
   ['.wm-node.is-dim', 'opacity-18'],
   ['@keyframes wm-cursor-blink', { '0%, 49%': { opacity: '1' }, '50%, 100%': { opacity: '0.2' } }],
   ['.wm-cursor-blink', '[animation:wm-cursor-blink_0.55s_steps(1,_end)_infinite]'],
@@ -227,39 +223,35 @@ export default [
   ['.wm-tab-empty, .wm-empty', 'py-5.5 px-3.5 text-center text-[12px] text-slate-500'],
 
   // Profile Dashboard: Story Objective, KPIs, 16-Badge Shelf, Smart Forms, Per-Gen Dex
-  ['#pf-dashboard-root', 'flex flex-col gap-4 mt-0'],
-  ['.pf-card.pf-dash-card', 'mb-0 py-3.5 px-4'],
-  ['.pf-dash-card .pf-card-hdr.pf-tool-hdr', '[margin:-14px_-16px_12px] py-2.5 px-4'],
+  ['#pf-dashboard-root', 'flex-col gap-4 block! mt-0!'],
+
   ['.pf-story-copy', 'flex-1 min-w-[220px]'],
-  ['.pf-story-copy b', 'block text-[13.5px] font-black [margin:1px_0_3px] tracking-[-0.01em]'],
-  ['.pf-story-copy p', 'm-0 text-[12px] [color:var(--muted,_#64748b)] leading-[1.45]'],
+  ['.pf-story-copy b', 'block [margin:1px_0_3px] tracking-[-0.01em]'],
+  ['.pf-story-copy p', 'm-0 leading-[1.45]'],
   [
     '.pf-story-up',
-    'flex items-center gap-[5px] flex-wrap mt-[9px] pt-2 [border-top:1px_solid_var(--border,_#e2e8f0)] text-[11px] [color:var(--muted,_#64748b)]',
+    'flex items-center gap-[5px] flex-wrap [border-top:1px_solid_var(--border,_#e2e8f0)] text-[11px] [color:var(--muted,_#64748b)] mt-3! pt-2.5! border-t! border-border!',
   ],
-  ['.pf-story-chip:hover', 'border-slate-400 bg-white'],
+
   ['.pf-meter', 'h-[5px] rounded-full [background:rgba(148,_163,_184,_0.22)] mt-1.5 overflow-hidden'],
   ['.pf-meter i', 'block h-full rounded-full bg-sky-600'],
-  ['.pf-meter.is-em i', 'bg-emerald-500'],
-  ['.pf-sf-grid', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[7px]'],
-  [
-    '.pf-sf-tile',
-    'py-2 px-2.5 rounded-[6px] [border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)]',
-  ],
+
+  ['.pf-sf-grid', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-px! bg-[var(--border)]!'],
+  ['.pf-sf-tile', '[border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)]'],
   ['.pf-sf-tile.is-done', '[border-color:rgba(16,_185,_129,_0.5)] [background:rgba(16,_185,_129,_0.07)]'],
   ['.pf-sf-top span', 'text-[11px] font-extrabold tabular-nums [color:var(--muted,_#64748b)]'],
   ['.pf-gen-bar', 'flex gap-1 mb-[9px]'],
   [
     '.pf-gen-btn',
-    'flex flex-col items-center justify-center min-w-0 py-1 px-0.5 rounded-[7px] [border:1px_solid_var(--border,_#cbd5e1)] [background:var(--bg-soft,_#f8fafc)] [color:inherit] text-[11px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
+    'flex flex-col items-center justify-center min-w-0 py-1 px-0.5 [border:1px_solid_var(--border,_#cbd5e1)] [background:var(--bg-soft,_#f8fafc)] text-[11px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_0.12s,_border-color_0.12s,_color_0.12s]',
   ],
   ['.pf-gen-btn:hover', 'border-slate-400'],
   ['.pf-gen-btn small', 'text-[9.5px] text-muted-foreground tabular-nums'],
-  ['.pf-gen-btn.active', 'bg-slate-900 text-white border-slate-900'],
+
   ['.pf-gen-btn.active small', 'text-current'],
   [
     '.pf-gd-cell',
-    'relative flex flex-col items-center py-[3px] px-0.5 rounded-[7px] [border:1px_solid_var(--border,_#e2e8f0)] bg-transparent [color:inherit] text-[9.5px] font-bold tabular-nums opacity-42 cursor-pointer',
+    'relative flex flex-col items-center py-[3px] px-0.5 rounded-[7px] [border:1px_solid_var(--border,_#e2e8f0)] bg-transparent text-[9.5px] font-bold tabular-nums cursor-pointer opacity-100! text-slate-600!',
   ],
   ['.pf-gd-cell:hover', 'opacity-90 border-slate-400'],
   ['.pf-gd-cell img', '[image-rendering:pixelated]'],
@@ -330,8 +322,6 @@ export default [
   ],
 
   // Drag-and-Drop Profile Tabs
-  ['.pf-tab-btn.is-dragging', 'opacity-45'],
-  ['.pf-tab-btn.is-drop-over', '[outline:2px_dashed_#fbbf24] [outline-offset:2px]'],
 
   // Global Obsidian v2 Filter Bar & Pill Toggle Overrides (loads after dark.ts)
   [
@@ -431,7 +421,7 @@ export default [
     'html[data-theme="dark"] .qx-tab.active .ui-ic, html[data-theme="dark"] .qx-nav > .tb-link.active .ui-ic, html[data-theme="dark"] .qx-nav > .tb-link.active .tb-ico-svg, html[data-theme="dark"] .qx-nav > .tb-dd > .tb-link.active .ui-ic, html[data-theme="dark"] .qx-nav > .tb-dd > .tb-link.active .tb-ico-svg, html[data-theme="dark"] .qx-nav > .tb-dd.open > .tb-link .ui-ic, html[data-theme="dark"] .qx-nav > .tb-dd.open > .tb-link .tb-ico-svg',
     'text-current opacity-100',
   ],
-  ['html[data-theme="dark"] .qx-lang select', 'bg-[var(--surface-elevated)] text-zinc-300 border-[var(--border)]'],
+
   [
     'html[data-theme="dark"] .qx-team-pop',
     'bg-[var(--card)] border-[var(--border)] [box-shadow:0_20px_48px_rgba(0,_0,_0,_0.72),_0_0_0_1px_rgba(255,_255,_255,_0.03)_inset]',
@@ -520,8 +510,7 @@ export default [
 
   ['html[data-theme="dark"] .pf-story-arc', 'text-amber-400'],
   ['html[data-theme="dark"] .pf-story-up', '[border-top-color:var(--border)]'],
-  ['html[data-theme="dark"] .pf-story-chip', 'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-300'],
-  ['html[data-theme="dark"] .pf-story-chip:hover', '[border-color:rgba(251,_191,_36,_0.45)] text-amber-200'],
+
   [
     'html[data-theme="dark"] .pf-sf-tile, html[data-theme="dark"] .pf-ld-kpis > div, html[data-theme="dark"] .sh-binds-bar, html[data-theme="dark"] .pf-fav-tile, html[data-theme="dark"] .tutor-mon-chip',
     'bg-[var(--surface-elevated)] border-[var(--border)]',
@@ -531,12 +520,9 @@ export default [
     'html[data-theme="dark"] .pf-sf-tile.is-done',
     '[border-color:rgba(16,_185,_129,_0.48)] [background:rgba(16,_185,_129,_0.1)]',
   ],
-  ['html[data-theme="dark"] .pf-gen-btn', 'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-300'],
+
   ['html[data-theme="dark"] .pf-gen-btn:hover', 'border-zinc-600 text-zinc-50'],
-  [
-    'html[data-theme="dark"] .pf-gen-btn.active',
-    'bg-[var(--secondary)] text-amber-400 [border-color:rgba(251,_191,_36,_0.45)]',
-  ],
+
   ['html[data-theme="dark"] .pf-gd-cell', 'border-[var(--border)]'],
   ['html[data-theme="dark"] .pf-gd-cell.is-sh, html[data-theme="dark"] .pf-gd-cell.is-prov', 'border-amber-400'],
   ['html[data-theme="dark"] .pf-gd-star', 'text-amber-400'],
@@ -662,11 +648,7 @@ export default [
   ['html[data-theme="dark"] .us-thumb:not(.is-icon-only)', 'bg-background border-border'],
   ['html[data-theme="dark"] .us-thumb .ui-ic', 'text-muted-foreground'],
   ['html[data-theme="dark"] .us-row.is-active .us-thumb .ui-ic', 'text-foreground'],
-  [
-    'html[data-theme="dark"] .us-thumb.is-section',
-    '[background:rgba(129,_140,_248,_0.14)] [border-color:rgba(129,_140,_248,_0.32)]',
-  ],
-  ['html[data-theme="dark"] .us-thumb.is-section .ui-ic', 'text-[#a5b4fc]'],
+
   ['html[data-theme="dark"] .us-title, html[data-theme="dark"] .us-state-ttl', 'text-zinc-50'],
   ['html[data-theme="dark"] .us-sub, html[data-theme="dark"] .us-state-sub', 'text-zinc-400'],
   ['html[data-theme="dark"] .us-state-sub code', 'bg-[var(--surface-elevated)] text-amber-200'],
@@ -888,12 +870,18 @@ export default [
   ],
 
   // Match .pf-shell horizontal gutter so header + hub tabs align with cards
-  ['.pf-page-hdr', 'flex flex-nowrap items-start justify-between gap-y-2.5 gap-x-3.5 [padding:14px_0_10px]'],
-  ['.pf-page-hdr .sec-eyebrow', 'mb-0.5'],
+  [
+    '.pf-page-hdr',
+    'flex flex-nowrap items-start justify-between gap-y-2.5 gap-x-3.5 [padding:14px_0_10px] border-b border-border pb-3.5! mb-3.5!',
+  ],
+
   ['.pf-page-hdr > div:first-child', 'flex-auto min-w-0'],
   ['.pf-page-hdr .pf-export-btn', 'shrink-0 self-start mt-4.5'],
-  ['.pf-page-hdr h2', '[margin:0_0_6px] text-[22px] font-black leading-[1.16] text-slate-900'],
-  ['.pf-page-hdr .pf-top-sub', 'm-0 leading-[1.4]'],
+
+  [
+    '.pf-page-hdr .pf-top-sub',
+    'm-0 text-[var(--muted-foreground)]! text-[13.5px]! leading-[1.5]! mt-[5px]! max-w-[72ch]',
+  ],
   ['html[data-theme="dark"] .pf-page-hdr h2', 'text-zinc-50'],
 
   // Compact export control whenever the LiveSync title would force a wrap
@@ -921,9 +909,7 @@ export default [
     '@media (max-width: 720px)',
     [
       ['.pf-page-chrome', 'py-0 px-2.5'],
-      ['.pf-page-hdr', '[padding:12px_0_8px] gap-2'],
-      ['.pf-page-hdr .pf-top-sub', 'hidden'],
-      ['.pf-page-hdr h2', 'text-[19px]'],
+
       ['.pf-page-hdr .pf-export-btn', 'mt-3.5'],
       ['#tb-tools-pop', 'left-2 right-auto w-[min(416px,_calc(100vw_-_16px))]'],
     ],

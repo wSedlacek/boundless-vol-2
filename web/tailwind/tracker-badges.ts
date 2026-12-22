@@ -56,7 +56,6 @@ export default [
     '.badge-obtain-bar .bo-claim-btn',
     'appearance-none min-w-[100px] inline-flex items-center gap-1.5 justify-center border! border-border! bg-[var(--surface-elevated)]! text-foreground! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.06em]! uppercase! h-7! py-0! px-3! rounded-[5px]! cursor-pointer whitespace-nowrap transition-colors hover:border-primary!',
   ],
-  ['.badge-obtain-bar.is-earned .bo-claim-btn', 'bg-success-bg! border-success-border! text-success!'],
 
   ['.trk-badge-case', 'm-0 p-0 rounded-none border-0 bg-[var(--background)]'],
   [
@@ -248,7 +247,7 @@ export default [
     '.trk-sync-pill',
     'inline-flex items-center gap-1.5 h-6 px-2.5 py-0 rounded-[4px] bg-[var(--surface-elevated)] border border-border text-foreground [font-family:var(--font-sans)] text-[11px] font-semibold leading-none cursor-pointer whitespace-nowrap [box-shadow:none] [transition:background-color_120ms_ease-out,_border-color_120ms_ease-out,_color_120ms_ease-out]',
   ],
-  ['.trk-sync-pill .ui-ic', 'text-current'],
+
   ['.trk-sync-pill:hover', 'border-primary text-milestone-fg bg-[var(--secondary)]'],
   [
     '.trk-dex-break',

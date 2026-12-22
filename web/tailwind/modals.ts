@@ -23,7 +23,7 @@ export default [
   // Colored chips keep their own contrast-checked text color in every state; no text selection on long-press
   [
     '.clk-inline[style*="background"]',
-    '[-webkit-user-select:none] select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]',
+    'select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]',
   ],
 
   [
@@ -160,17 +160,10 @@ export default [
     '.guide-modal .trk-action-pill:focus, .guide-modal .trk-action-pill:focus-within:not(:has(> input.trk-cb:focus-visible)), .guide-modal .dex-hero-chk:focus, .guide-modal .trm-hero-cb:focus',
     'outline-none!',
   ],
-  [
-    'label.trk-action-pill:has(> input.trk-cb:focus-visible)',
-    '[outline:1.5px_solid_color-mix(in_srgb,_var(--accent)_75%,_transparent)]! [outline-offset:2px]!',
-  ],
-  [
-    'html[data-theme="dark"] label.trk-action-pill:has(> input.trk-cb:focus-visible)',
-    '[outline:1.5px_solid_color-mix(in_srgb,_var(--primary)_72%,_transparent)]! [outline-offset:2px]!',
-  ],
+
   [
     '.modal-x-btn',
-    'inline-flex items-center justify-center w-7! h-7! p-0 rounded-[6px]! shrink-0 cursor-pointer [box-shadow:none]! [transition:background_.15s,_border-color_.15s,_color_.15s]',
+    'inline-flex items-center justify-center p-0 shrink-0 cursor-pointer [transition:background_.15s,_border-color_.15s,_color_.15s]',
   ],
 
   ['.gm-effect-txt', 'text-[13px] text-muted-foreground leading-[1.55] m-0'],
@@ -196,7 +189,7 @@ export default [
   ['.gm-mon-tile[hidden], .gm-loc-chip[hidden], .gm-loc-row[hidden], .gm-empty-state[hidden]', 'hidden!'],
   ['.gm-mon-tile:hover', 'bg-[var(--surface-elevated)]!'],
   ['.gm-mon-tile-info', 'min-w-0 flex-1 flex flex-col gap-0.5'],
-  ['.gm-mon-tile-nm', 'text-[12.5px] font-semibold text-foreground whitespace-nowrap truncate leading-snug min-w-0'],
+  ['.gm-mon-tile-nm', 'text-[12.5px] font-semibold text-foreground truncate leading-snug min-w-0'],
   [
     '.gm-lv-tag',
     'shrink-0 ml-auto [font-family:var(--font-mono)]! text-[10px]! font-semibold! tabular-nums py-0.5 px-1.5 rounded-[4px]! whitespace-nowrap bg-[var(--background)]! text-muted-foreground! border! border-border! [box-shadow:none]!',
@@ -218,7 +211,7 @@ export default [
     '.gm-loc-badge',
     'inline-flex items-center justify-start! gap-1 w-[74px]! h-5! py-0 px-2! rounded-[3px]! shrink-0 [font-family:var(--font-mono)]! text-[9px]! font-bold! uppercase! tracking-[0.06em]! leading-none border! border-border! bg-[var(--surface-elevated)]! text-muted-foreground! [box-shadow:none]!',
   ],
-  ['.gm-loc-badge .ui-ic', 'w-[10.5px] h-[10.5px] text-current'],
+  ['.gm-loc-badge .ui-ic', 'w-[10.5px] h-[10.5px]'],
   [
     '.gm-loc-badge.is-mart',
     'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_#10b981]! text-muted-foreground!',
@@ -248,7 +241,7 @@ export default [
     'text-[12.5px] font-bold text-foreground leading-[1.3] whitespace-normal text-pretty [overflow-wrap:anywhere]',
   ],
   ['.gm-loc-right', 'inline-flex items-center gap-1.5 shrink-0'],
-  ['.gm-loc-arrow', 'text-muted-foreground opacity-55 shrink-0 [transition:color_.14s,_transform_.14s,_opacity_.14s]'],
+  ['.gm-loc-arrow', 'opacity-55 shrink-0 [transition:color_.14s,_transform_.14s,_opacity_.14s] text-slate-600!'],
   [
     '.gm-loc-row.is-link:hover .gm-loc-arrow, html[data-theme="dark"] .gm-loc-row.is-link:hover .gm-loc-arrow',
     'text-milestone-fg! opacity-100! translate-x-0.5',
@@ -323,10 +316,7 @@ export default [
   // Appendix G & H  -  Secrets, Ultra Warp Ride, Battle Venues & Wii Utilities
   ['.sec-grid', 'flex flex-wrap gap-2.5 mb-4.5 items-stretch'],
   ['.sec-grid > *', 'flex-[1_1_340px] min-w-0'],
-  [
-    '.sec-card',
-    'bg-slate-50 [border:1.5px_solid_#cbd5e1] rounded-[8px] py-2.5 px-3 cursor-pointer [transition:border-color_.14s,_transform_.12s]',
-  ],
+  ['.sec-card', 'bg-slate-50 [border:1.5px_solid_#cbd5e1] rounded-[8px] py-2.5 px-3 cursor-pointer'],
   ['.sec-card:hover', 'border-amber-500'],
   ['.sec-card-top', 'flex items-start gap-2.5'],
   [
@@ -443,10 +433,7 @@ export default [
     'flex flex-wrap content-start gap-1.5 max-h-[240px] overflow-y-auto overflow-x-hidden p-2 [scrollbar-width:thin] overscroll-none',
   ],
   ['.gm-list-shell .gm-chip-wrap', 'flex-auto min-h-0 max-h-[none]! overflow-y-auto p-2.5'],
-  [
-    '.dex-sheet .gm-chip-wrap.is-scroll-box, .dex-sheet .tm-bag.is-scroll-box',
-    'bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[8px] p-2 [scrollbar-width:thin] overscroll-none',
-  ],
+
   [
     '.gm-mon-chip',
     'inline-flex items-center gap-[5px] bg-white [border:1px_solid_#cbd5e1] rounded-[6px] [padding:3px_8px_3px_4px] text-[11.5px] font-bold cursor-pointer max-w-full box-border overflow-hidden',
@@ -464,27 +451,18 @@ export default [
   ['.mode-hdr.clk-tr-hdr:hover', 'text-blue-600'],
 
   // Trainer Dossier Modal (.trm-*)  -  Obsidian v2 Swiss Hairline Layout
-  [
-    '.trm-diff-seg',
-    'inline-flex items-stretch h-7 p-0.5 gap-0.5 rounded-[6px]! bg-[var(--background)]! border! border-border! box-border',
-  ],
+
   [
     '.trm-diff-btn',
-    'inline-flex items-center justify-center h-full min-h-0 py-0 px-3 [border:1px_solid_transparent] rounded-[4px]! bg-transparent text-muted-foreground [font-family:var(--font-mono)]! text-[11px]! font-semibold! uppercase! tracking-[0.06em]! leading-none cursor-pointer whitespace-nowrap [box-shadow:none]! [transition:background_.13s,_color_.13s,_border-color_.13s]',
+    'bg-transparent text-muted-foreground font-semibold! tracking-[0.06em]! leading-none cursor-pointer whitespace-nowrap [box-shadow:none]! [transition:background_.13s,_color_.13s,_border-color_.13s]',
   ],
   ['.trm-diff-btn:hover', 'text-foreground'],
   [
     '.trm-diff-btn.active, .trm-diff-btn.is-normal.active',
     'bg-[var(--surface-elevated)]! [color:var(--v2-diff-nm-fg)]! border-border! [box-shadow:inset_0_2px_0_var(--v2-diff-nm-border)]!',
   ],
-  [
-    '.trm-diff-btn.is-easy.active',
-    'bg-[var(--surface-elevated)]! [color:var(--v2-diff-ez-fg)]! border-border! [box-shadow:inset_0_2px_0_var(--v2-diff-ez-border)]!',
-  ],
-  [
-    '.trm-diff-btn.is-challenge.active',
-    'bg-[var(--surface-elevated)]! [color:var(--v2-diff-ch-fg)]! border-border! [box-shadow:inset_0_2px_0_var(--v2-diff-ch-border)]!',
-  ],
+  ['.trm-diff-btn.is-easy.active', 'bg-[var(--surface-elevated)]! border-border!'],
+  ['.trm-diff-btn.is-challenge.active', 'bg-[var(--surface-elevated)]! border-border!'],
   [
     '.trm-team-scroll',
     'flex-auto min-h-0 overflow-y-auto overflow-x-hidden [padding:12px_16px_16px] overscroll-none [scrollbar-width:thin]',
@@ -528,7 +506,7 @@ export default [
   // Space holder at ±0 (Normal): keeps the KPI row identical across difficulties
   ['.trm-delta-pill.is-zero', 'invisible [border:1px_solid_transparent]'],
   ['.trm-kpi .trm-delta-pill', 'ml-[3px] tabular-nums'],
-  ['.trm-hero-cb', 'ml-auto self-center shrink-0 m-0'],
+  ['.trm-hero-cb', 'self-center shrink-0 m-0'],
 
   // Unified Walkthrough / Guide Jump Button (Modals & Cards)
   [
@@ -603,10 +581,7 @@ export default [
     'relative overflow-hidden bg-none bg-[var(--card)] border border-border rounded-[6px] [padding:9px_11px_8px] flex flex-col gap-[6.5px] min-w-0 cursor-pointer [box-shadow:none] [contain:layout_style] [transition:background_.13s,_border-color_.13s]',
   ],
   ['.trm-card:hover', 'border-border [box-shadow:none]'],
-  [
-    '.trm-card:focus-visible',
-    'outline-none! [outline-offset:0]! border-primary [box-shadow:inset_2px_0_0_var(--primary)]',
-  ],
+  ['.trm-card:focus-visible', 'outline-none! [outline-offset:0]! border-primary'],
   [
     '.trm-card.trm-card-ace',
     'border-border [background:linear-gradient(180deg,_color-mix(in_srgb,_var(--primary)_7%,_var(--card))_0%,_var(--card)_56px)] [box-shadow:inset_0_2px_0_var(--primary)]',
@@ -785,11 +760,7 @@ export default [
     '[background:var(--primary)]!',
   ],
   // Blend interior & atlas modal map stage to theme surface (never a harsh pitch-black slab)
-  ['.atlas-modal-inner.is-interior .atlas-modal-body, .atlas-modal-body', 'bg-[var(--surface-elevated)]'],
-  [
-    'html[data-theme="dark"] .atlas-modal-inner.is-interior .atlas-modal-body, html[data-theme="dark"] .atlas-modal-body',
-    '[background:radial-gradient(ellipse_at_50%_40%,_var(--surface-elevated)_0%,_var(--background)_100%)]',
-  ],
+
   ['.ls-tbl', 'w-full border-collapse text-[11.5px] table-fixed'],
   [
     '.ls-tbl:not(.ls-tbl-mvs) th, .ls-tbl:not(.ls-tbl-mvs) td',
@@ -860,11 +831,7 @@ export default [
   ['.ls-tbl td.dex-mv-empty', 'whitespace-normal text-center py-6.5 px-3.5'],
   ['.ls-tbl tr:last-child td', '[border-bottom:0]'],
   ['.ls-new', 'bg-[#fefce8]'],
-  [
-    '.tm-bag',
-    'flex flex-wrap content-start gap-1.5 max-h-[320px] overflow-y-auto py-2 px-2.5 [border:1px_solid_var(--border)] rounded-[4px] bg-[var(--background)] [scrollbar-width:thin] overscroll-none',
-  ],
-  ['html[data-theme="dark"] .tm-bag', 'border-[var(--border)] bg-[var(--background)]'],
+
   // Sleek monotone obsidian hairline TM chips with 3px left type accent stripe (beats legacy inline bg overrides)
 
   // Pokédex Modal: Flush Swiss Hairline Obsidian Bands (Zero Nested Rounded Cards, Zero Left-Column Scroll)
@@ -1126,15 +1093,15 @@ export default [
   ['#guide-modal[data-mtype="tr"] .trm-mon-nm', 'min-h-[20px]'],
   ['#guide-modal[data-mtype="tr"] .trm-mon-sub', 'gap-y-1'],
   [
-    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, .ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover',
+    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover',
     '[background:color-mix(in_srgb,_var(--surface-elevated)_68%,_var(--card))]!',
   ],
   [
-    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, .ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .trm-mon-ped',
+    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .trm-mon-ped',
     '[border-color:color-mix(in_oklch,_var(--primary)_55%,_var(--border))]!',
   ],
   [
-    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, .ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .trm-mon-nm',
+    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .trm-mon-nm',
     'text-milestone-fg!',
   ],
   [

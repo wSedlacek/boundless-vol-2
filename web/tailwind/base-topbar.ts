@@ -15,11 +15,11 @@ const darkDialogGlass = glassSurfaces.map((selector) => `html[data-theme="dark"]
 export default [
   [
     ':root',
-    '[--page-bg:#f4f3ef] [--background:#fcfcfa] [--paper:#fcfcfa] [--card:#ffffff] [--popover:#ffffff] [--surface-elevated:#f4f4f5] [--bg-soft:#f4f4f5] [--secondary:#e4e4e7] [--secondary-foreground:#18181b] [--border:#e4e4e7] [--line:#e4e4e7] [--input:#e4e4e7] [--foreground:#09090b] [--ink:#09090b] [--body-ink:#27272a] [--muted:#52525b] [--muted-foreground:#52525b] [--primary:#fbbf24] [--primary-foreground:#09090b] [--primary-text:var(--milestone-fg)] [--accent:#0284c7] [--accent-foreground:#ffffff] [--destructive:#be123c] [--destructive-foreground:#ffffff] [--backdrop:rgb(9_9_11_/_62%)] [--gold:#d97706] [--crimson:#be123c] [--navy:#09090b] [--hdr-fade:#09090b] [--radius:10px] [--success-bg:#ecfdf5] [--success-border:#10b981] [--success-fg:#065f46] [--warning-bg:#fffbeb] [--warning-border:#d97706] [--warning-fg:#92400e] [--info-bg:#f0f9ff] [--info-border:#0284c7] [--info-fg:#075985] [--violet-bg:#f5f3ff] [--violet-border:#7c3aed] [--violet-fg:#5b21b6] [--teal-bg:#f0fdfa] [--teal-border:#0d9488] [--teal-fg:#115e59] [--milestone-bg:#fffbeb] [--milestone-border:#d97706] [--milestone-fg:#92400e] [--legendary-bg:#f5f3ff] [--legendary-border:#7c3aed] [--legendary-fg:#5b21b6]',
+    '[--page-bg:#f4f3ef] [--background:#fcfcfa] [--paper:#fcfcfa] [--card:#ffffff] [--popover:#ffffff] [--surface-elevated:#f4f4f5] [--bg-soft:#f4f4f5] [--secondary:#e4e4e7] [--secondary-foreground:#18181b] [--border:#e4e4e7] [--line:#e4e4e7] [--input:#e4e4e7] [--foreground:#09090b] [--ink:#09090b] [--body-ink:#27272a] [--muted:#52525b] [--muted-foreground:#52525b] [--primary:#fbbf24] [--primary-foreground:#09090b] [--primary-text:var(--milestone-fg)] [--accent:#0284c7] [--accent-foreground:#ffffff] [--destructive:#be123c] [--destructive-foreground:#ffffff] [--backdrop:rgb(9_9_11_/_62%)] [--gold:#d97706] [--crimson:#be123c] [--navy:#09090b] [--hdr-fade:#09090b] [--radius:10px] [--success-bg:#ecfdf5] [--success-border:#10b981] [--success-fg:#065f46] [--warning-bg:#fffbeb] [--warning-border:#d97706] [--warning-fg:#92400e] [--info-bg:#f0f9ff] [--info-border:#0284c7] [--info-fg:#075985] [--violet-bg:#f5f3ff] [--violet-border:#7c3aed] [--violet-fg:#5b21b6] [--teal-bg:#f0fdfa] [--teal-border:#0d9488] [--teal-fg:#115e59] [--milestone-bg:#fffbeb] [--milestone-border:#d97706] [--milestone-fg:#92400e] [--legendary-bg:#f5f3ff] [--legendary-border:#7c3aed] [--legendary-fg:#5b21b6] [--nav-h:48px] [--qx-h:40px] [--journey-h:0px] [--topbar-h:88px] [--hdr-offset:100px] [--scroll-bot-pad:52px]',
   ],
   ['html, html[data-theme="light"]', 'scheme-light'],
   // The root canvas shows through the gutters while Chromium repaints scrolling tiles.
-  ['html[data-theme="dark"]', '[--page-bg:#000] scheme-dark'],
+
   ['*', 'box-border'],
   // Nested links only know the exact fill after their chapter has been measured.
   ['html[data-pending-progress]:is([data-ssr-hash],[data-boot-hash]) #journey-fill', 'invisible'],
@@ -27,7 +27,7 @@ export default [
   ['html.no-trans, html.no-trans *', 'transition-none!'],
   [
     'html',
-    'h-full [background:var(--page-bg)] overscroll-y-none [scrollbar-gutter:stable] [interpolate-size:allow-keywords] [scrollbar-color:color-mix(in_srgb,_var(--gold)_55%,_transparent)_transparent]',
+    'h-full [background:var(--page-bg)] overscroll-y-none [scrollbar-gutter:stable] [interpolate-size:allow-keywords] [scrollbar-color:color-mix(in_srgb,_var(--gold)_55%,_transparent)_transparent] [scroll-padding-top:var(--hdr-offset,_100px)] [scroll-padding-bottom:var(--scroll-bot-pad,_52px)] [-webkit-tap-highlight-color:transparent]',
   ],
   // Body scroll lock while World Map / search / guide / atlas modals are open.
   ['html.modal-open', 'overflow-hidden overscroll-none'],
@@ -130,7 +130,7 @@ export default [
   ],
   [
     '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
-    'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_88px)_-_var(--guide-nav-space,_0px))] flex flex-col min-w-0',
+    'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_88px)_-_var(--guide-nav-space,_0px))] flex flex-col min-w-0 pb-10',
   ],
   ['#vol2-dex', 'flex-[1_0_auto] flex flex-col [border-bottom:0]'],
   ['#view-ref .appendix:last-child', '[border-bottom:0]'],
@@ -164,23 +164,16 @@ export default [
   ],
 
   // Sticky 2-Row Publication Masthead (48px Row 1 + 40px Row 2 = 88px Total Desktop Height)
-  [
-    ':root',
-    '[--nav-h:48px] [--qx-h:40px] [--journey-h:0px] [--topbar-h:88px] [--hdr-offset:100px] [--scroll-bot-pad:52px]',
-  ],
+
   ['html:not([data-view="guide"])', '[--journey-h:0px] [--topbar-h:88px] [--hdr-offset:100px]'],
-  ['html', '[scroll-padding-top:var(--hdr-offset,_100px)] [scroll-padding-bottom:var(--scroll-bot-pad,_52px)]'],
+
   [
-    '[id], .milestone-page, #vol-profile, #vol-patcher, #vol-credits, #vol-features, .atlas-card, .sd-card, .gift-page, .ref-parity-card, .pf-card',
+    '[id], .milestone-page, #vol-profile, #vol-patcher, #vol-credits, #vol-features, .sd-card, .gift-page, .ref-parity-card, .pf-card',
     '[scroll-margin-top:var(--hdr-offset,_100px)] [scroll-margin-bottom:var(--scroll-bot-pad,_52px)]',
   ],
   [
     '.chapter, .toc-section, .diff-sec, .ctl-sec, .handbook, .appendix, .ts-section, #trainers-school, #type-chart-sec, #vol-ref, #vol2-dex',
     '[scroll-margin-top:calc(var(--topbar-h,_88px)_-_14px)] [scroll-margin-bottom:var(--scroll-bot-pad,_52px)]',
-  ],
-  [
-    '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
-    'pb-10',
   ],
 
   // Reserve height independently of the viewport-only skeleton DOM. Switching
@@ -192,7 +185,7 @@ export default [
   // Keep image geometry without painting a second placeholder over the card or map preview.
   ['img.img-shimmer', 'bg-transparent text-transparent'],
   // Both the boot shell and the live header keep these nodes mounted for progress updates.
-  ['html:not([data-view="guide"]) :is(.tb-tracker-wrap, #journey-dock)', 'hidden!'],
+  ['html:not([data-view="guide"]) :is( #journey-dock)', 'hidden!'],
   [
     'html[data-view="guide"] #view-ref, html[data-view="guide"] #view-dex, html[data-view="guide"] #view-profile, html[data-view="guide"] #view-patcher, html[data-view="guide"] #view-credits, html[data-view="guide"] #view-features',
     'hidden!',
@@ -371,10 +364,7 @@ export default [
   ['.tb-ref-item .ui-ic', 'size-3.5 shrink-0 text-muted-foreground! transition-colors'],
   ['.tb-ref-item:hover', 'bg-[var(--surface-elevated)] text-foreground'],
   ['.tb-ref-item:hover .ui-ic, .tb-ref-item.is-cur .ui-ic', 'text-milestone-fg!'],
-  [
-    '.tb-ref-item.is-cur',
-    'bg-[var(--surface-elevated)] text-foreground font-semibold [box-shadow:inset_2px_0_0_var(--primary)]',
-  ],
+  ['.tb-ref-item.is-cur', 'font-semibold [box-shadow:inset_2px_0_0_var(--primary)]'],
   ['.tb-menu-list', 'flex flex-col gap-1.5'],
   [
     '.tb-opt',
@@ -506,7 +496,7 @@ export default [
       ['.tb-search-btn', '[padding:0_7px_0_8px] text-[11px] gap-[5px]'],
       ['.tb-ref-long', 'hidden'],
       ['.tb-ref-short', 'inline'],
-      ['.tracker-btn', 'py-0 px-2 text-[11px] min-w-[52px]'],
+
       ['.tb-live-battle', 'max-w-[120px] py-0 px-[7px] text-[10.5px] gap-1'],
       ['.topbar-row1:has(.tb-live-battle:not([hidden])) .topbar-brand > span', 'hidden'],
     ],
@@ -517,7 +507,6 @@ export default [
       ['.topbar-row1', 'grid-cols-[minmax(0,_1fr)_minmax(170px,_240px)_minmax(0,_1fr)] gap-1.5'],
       ['.tb-search-kbd', 'hidden'],
       ['.tb-live-battle', 'max-w-[104px]'],
-      ['.tracker-btn', 'py-0 px-[7px] text-[10.5px] min-w-12.5'],
     ],
   ],
   [
@@ -529,30 +518,24 @@ export default [
     ],
   ],
   ['.tb-prof-btn', 'relative w-7.5 min-w-7.5 h-7.5 p-0 gap-0'],
-  ['.theme-btn', 'min-w-18 justify-center'],
+  ['.theme-btn', 'min-w-18'],
   [
     '.tracker-btn',
-    'relative overflow-hidden inline-flex items-center justify-center gap-[5px] h-7.5 min-w-[56px] py-0 px-[9px] rounded-[6px] [background:color-mix(in_oklch,_#10b981_13%,_var(--surface-elevated))] [border:1px_solid_color-mix(in_oklch,_#10b981_44%,_var(--border))] text-[#064e3b] [font-family:var(--font-mono)] text-[10.5px] font-extrabold tabular-nums leading-none whitespace-nowrap cursor-pointer [box-shadow:none] [transition:background-color_.14s_ease,_border-color_.14s_ease,_color_.14s_ease]',
+    'relative overflow-hidden min-w-[56px] [background:color-mix(in_oklch,_#10b981_13%,_var(--surface-elevated))] [font-family:var(--font-mono)] tabular-nums [box-shadow:none]',
   ],
   [
     '.tracker-btn::after',
     "[content:''] absolute left-0 bottom-0 h-[2px] [width:var(--trk-pct,_0%)] max-w-full bg-[#10b981] pointer-events-none [transition:width_.22s_ease]",
   ],
-  ['.tracker-btn .ui-ic', 'w-[13px] h-[13px] shrink-0 text-[#059669]'],
+  ['.tracker-btn .ui-ic', 'w-[13px] h-[13px] shrink-0'],
   ['.tracker-btn .trk-pct-lbl', 'leading-none whitespace-nowrap'],
-  [
-    '.tracker-btn:hover',
-    '[background:color-mix(in_oklch,_#10b981_20%,_var(--card))] [border-color:color-mix(in_oklch,_#10b981_62%,_var(--border))] text-[#064e3b]',
-  ],
-  [
-    'html[data-theme="dark"] .tracker-btn',
-    '[background:color-mix(in_oklch,_#10b981_13%,_var(--surface-elevated))] [border-color:color-mix(in_oklch,_#10b981_44%,_var(--border))] text-[#ecfdf5]',
-  ],
+  ['.tracker-btn:hover', '[background:color-mix(in_oklch,_#10b981_20%,_var(--card))]'],
+
   ['html[data-theme="dark"] .tracker-btn::after', 'bg-[#34d399]'],
-  ['html[data-theme="dark"] .tracker-btn .ui-ic', 'text-[#34d399]'],
+
   [
     'html[data-theme="dark"] .tracker-btn:hover',
-    '[background:color-mix(in_oklch,_#10b981_22%,_var(--surface-elevated))] [border-color:color-mix(in_oklch,_#34d399_65%,_var(--border))] text-white',
+    '[background:color-mix(in_oklch,_#10b981_22%,_var(--surface-elevated))]',
   ],
   [
     '@media (max-width: 940px)',
@@ -692,36 +675,14 @@ export default [
 
   // Trainer Profile & LiveSync Skeleton Loader (exact layout geometry matching .pf-shell, zero shift)
   ['.pf-skel', 'w-full max-w-[1200px] box-border [margin:12px_auto_28px] py-0 px-4.5'],
-  [
-    '.pf-skel-tabs',
-    'flex gap-1.5 p-[5px] rounded-[8px] mb-3.5 bg-card [border:1px_solid_var(--border)] overflow-hidden',
-  ],
-  ['.pf-skel-hero', 'rounded-[8px] py-4 px-4.5 mb-3.5 bg-card [border:1px_solid_var(--border)]'],
-  ['.pf-skel-hero-txt', 'flex-1 flex flex-col gap-[7px]'],
-  ['.pf-skel-grid', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3.5'],
-  ['.pf-sk', 'rounded-[6px] bg-foreground/6'],
-  ['.pf-sk-tab', 'w-[122px] h-8 rounded-[6px] shrink-0'],
-  ['.pf-sk-av', 'w-11.5 h-11.5 rounded-[6px] shrink-0'],
-  ['.pf-sk-hs', 'w-[320px] max-w-[85%] h-3'],
-  ['.pf-sk-ct', 'w-[160px] h-4.5'],
-  ['.pf-sk-btn', 'h-12.5 rounded-[6px]'],
-  ['.pf-sk-row', 'h-10 rounded-[6px]'],
 
-  [
-    'html[data-theme="dark"] .pf-skel-tabs, html[data-theme="dark"] .pf-skel-card, html[data-theme="dark"] .pf-skel-hero',
-    'bg-[var(--card)] border-[var(--border)]',
-  ],
+  ['.pf-sk', 'rounded-[6px] bg-foreground/6'],
+
   [
     'html[data-theme="dark"] .pf-sk',
     '[background:linear-gradient(90deg,_rgba(255,255,255,.04)_25%,_rgba(255,255,255,.09)_50%,_rgba(255,255,255,.04)_75%)] [background-size:200%_100%]',
   ],
-  [
-    '@media (max-width: 820px)',
-    [
-      ['.pf-skel', '[padding:14px_12px_30px]'],
-      ['.pf-skel-grid', 'grid-cols-[1fr]'],
-    ],
-  ],
+  ['@media (max-width: 820px)', [['.pf-skel', '[padding:14px_12px_30px]']]],
   [
     '.sec-chunk-loading',
     'sticky top-[calc(var(--topbar-h,_96px)_+_28px)] w-[fit-content] my-7 mx-auto py-2.5 px-4.5 rounded-full [border:1px_solid_var(--border)] [background:var(--card)] [color:var(--muted-foreground)] text-[12.5px] font-extrabold tracking-[.02em] [box-shadow:0_6px_20px_rgba(9,9,11,.10)]',
@@ -767,10 +728,6 @@ export default [
 
   // Editorial Strategy Guide Layout Primitives
 
-  [
-    '.ed-scouting-bar',
-    'flex items-center justify-between gap-2.5 flex-wrap py-2 px-3 mb-3 rounded-[10px] [background:var(--surface-elevated)] [border:1px_solid_var(--border)] text-[11.5px] leading-[1.35]',
-  ],
   ['.ed-scout-group', 'inline-flex items-center gap-1.5 flex-wrap min-w-0'],
   [
     '.ed-scout-lbl',
