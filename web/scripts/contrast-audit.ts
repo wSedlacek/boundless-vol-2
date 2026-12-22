@@ -53,7 +53,7 @@ const routes: Array<Scenario> = [
 
 const modals: Array<Scenario> = [
   { name: 'modal:tracker', path: '/', open: 'openTrackerModal()', modal: '.guide-modal.is-open' },
-  { name: 'modal:dex', path: '/', open: 'openDexModal(DEX[0] && DEX[0].i)', modal: '.guide-modal.is-open' },
+  { name: 'modal:dex', path: '/', open: 'openDexModal(1)', modal: '.guide-modal.is-open' },
   { name: 'modal:item', path: '/', open: "openItemModal('leftovers')", modal: '.guide-modal.is-open' },
   { name: 'modal:move', path: '/', open: 'openMoveModal(85)', modal: '.guide-modal.is-open' },
   { name: 'modal:ability', path: '/', open: "openAbilityModal('intimidate')", modal: '.guide-modal.is-open' },

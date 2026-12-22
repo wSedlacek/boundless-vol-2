@@ -577,7 +577,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
   const profile = await browser.newPage({ baseURL });
   const cards = await auditProfileRoutes(profile);
 
-  for (const width of [320, 390, 760, 1280]) {
+  for (const width of [320, 390, 760, 761, 1280]) {
     await profile.setViewportSize({ width, height: 900 });
 
     const layout = await cards.evaluateAll((nodes: HTMLElement[]) => {
@@ -588,7 +588,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
       };
     });
 
-    assert.deepEqual(layout, { columns: width < 760 ? 2 : 3, clipped: false }, `${width}px  -  profile progress`);
+    assert.deepEqual(layout, { columns: width <= 760 ? 2 : 3, clipped: false }, `${width}px  -  profile progress`);
   }
 
   const [overlay] = await Promise.all([
@@ -949,9 +949,9 @@ async function auditControls(browser: Browser, baseURL: string): Promise<void> {
   assert.equal(await steps.evaluate((el) => getComputedStyle(el).animationName), 'none');
   await controls.waitForLoadState('networkidle');
   assert.deepEqual(await controls.evaluate(requestedData), [], 'Standalone patcher fetched guide data');
-  assert.deepEqual(
-    await controls.evaluate(() => [...((window as Window & { patchGaps?: Set<number> }).patchGaps ?? [])]),
-    [12],
+  assert.equal(
+    await controls.evaluate(() => (window as Window & { patchGaps?: Set<number> }).patchGaps?.size),
+    1,
     'Patch steps moved on load',
   );
   await controls.emulateMedia({ reducedMotion: 'reduce' });

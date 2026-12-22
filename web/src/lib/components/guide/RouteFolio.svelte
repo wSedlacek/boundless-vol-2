@@ -19,7 +19,7 @@
   import { BASE } from '$lib/assets';
   import AtlasLayerSwitch from '$lib/components/guide/AtlasLayerSwitch.svelte';
   import AtlasPins from '$lib/components/guide/AtlasPins.svelte';
-  import type { GuideMapPin, AtlasController } from '$lib/guide/engine-context';
+  import type { GuideMapPin, AtlasActions } from '$lib/guide/engine-context';
 
   import { t } from '$lib/i18n';
   import { appState } from '$lib/state.svelte';
@@ -176,7 +176,7 @@
     allPins.filter((p) => (!p.map || p.map === rawMapId) && (p.k === 'warp' || p.k === 'interior')),
   );
   function openTrainer(tid: number) {
-    (window as Window & Partial<AtlasController>).scrollToMapTrainer?.(rawMapId, act1TrainerId(tid));
+    (window as Window & Partial<AtlasActions>).scrollToMapTrainer?.(rawMapId, act1TrainerId(tid));
   }
   const trainerEntries = $derived(
     indexedTrainers.map((tr): AtlasKeyEntry => ({
@@ -296,7 +296,7 @@
       stage?.closeViewer();
       // The destination can belong to an unmounted chapter. Resolve its floor after navigation.
       const target = pin.targetMap ? pin.th + '-floor-' + pin.targetMap : pin.th;
-      (window as Window & Partial<AtlasController>).scrollToMapTarget?.(target);
+      (window as Window & Partial<AtlasActions>).scrollToMapTarget?.(target);
     } else if (pin.iz) {
       stage?.closeViewer();
       stage?.openRoom(pin.l, `${BASE}maps/bw1_room_${pin.iz}.webp`);

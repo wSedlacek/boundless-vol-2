@@ -89,7 +89,7 @@ export const rules = [
   ['html[data-theme="dark"] .wm-dr-prog', 'bg-[var(--secondary)]'],
   ['html[data-theme="dark"] .wm-kpi', 'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-100'],
   [
-    '@media (max-width: 900px)',
+    '@media (max-width: 820px)',
     [
       ['.wm-backdrop', 'p-0'],
       [
@@ -159,7 +159,7 @@ export const rules = [
   ],
   ['html[data-theme="dark"] .wm-static.is-leg:hover', 'border-amber-400'],
   [
-    '@media (max-width: 900px)',
+    '@media (max-width: 820px)',
     [
       // Top left is the only corner clear of city and route markers in every region.
       [

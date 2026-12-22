@@ -626,6 +626,38 @@ export interface AtlasController {
   boot: () => void;
 }
 
+/** Atlas actions on `window`, for generated markup and components. The engine must publish every one. */
+export type AtlasActions = Pick<
+  AtlasController,
+  | 'showAtlasTip'
+  | 'moveAtlasTip'
+  | 'hideAtlasTip'
+  | 'getActiveMapPins'
+  | 'setAtlasVariant'
+  | 'closeMapLayerMenu'
+  | 'setMapLayer'
+  | 'hiZonePin'
+  | 'hiCastelia'
+  | 'toggleCasteliaZoom'
+  | 'stepAtlasZoom'
+  | 'setAtlasZoomPct'
+  | 'fitAtlasZoom'
+  | 'toggleModalAtlasLabels'
+  | 'openAtlasZoomByZid'
+  | 'openAtlasScene'
+  | 'closeAtlasZoom'
+  | 'openInteriorMap'
+  | 'exitInteriorMap'
+  | 'hiModalPin'
+  | 'scrollToMapTrainer'
+  | 'jumpToAtlasPin'
+  | 'jumpToRouteGate'
+  | 'scrollToMapTarget'
+  | 'layoutAtlasViewport'
+  | 'openMapLayerMenu'
+  | 'unobserveViewport'
+>;
+
 export interface ModalShellController {
   cancelPendingModal: () => void;
   observePendingModal: (settled: () => void) => (() => void) | undefined;

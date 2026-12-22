@@ -479,7 +479,7 @@ export default [
 
   // Responsive Mobile Tweaks
   [
-    '@media (max-width: 900px)',
+    '@media (max-width: 820px)',
     [
       ['.wm-sheet-handle i', 'w-10 h-1 rounded-full bg-slate-300'],
 

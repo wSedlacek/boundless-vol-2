@@ -1493,7 +1493,7 @@
           >
             {#if appState.edition === 'vol3'}
               <Tabs.Trigger value="bw1" class={['wm-reg-btn', { active: bw1 }]}>
-                Act 1<span class="inline-block max-[900px]:hidden w-[5ch] text-center tabular-nums">
+                Act 1<span class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums">
                   ({town.nodes.length})
                 </span>
               </Tabs.Trigger>
@@ -1503,7 +1503,7 @@
                 <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
               {/if}
               {appState.edition === 'vol3' ? 'Act 2' : 'Unova'}<span
-                class="inline-block max-[900px]:hidden w-[5ch] text-center tabular-nums"
+                class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums"
               >
                 {#if dataset}({dataset.regions.unova.nodes.length}){/if}
               </span>
@@ -1512,7 +1512,7 @@
               {#if liveTarget?.region === 'johto'}
                 <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
               {/if}
-              Johto<span class="inline-block max-[900px]:hidden w-[5ch] text-center tabular-nums">
+              Johto<span class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums">
                 {#if dataset}({dataset.regions.johto.nodes.length}){/if}
               </span>
             </Tabs.Trigger>
@@ -1572,7 +1572,7 @@
         <!-- Hover nameplate: only shown when previewing a different node so the selected city heading never duplicates -->
         {#if !loading && regData && hoveredNode && hoveredNode.id !== activeNodeId}
           <div
-            class="wm-plate absolute top-2.5 left-2.5 max-[900px]:left-13 z-4 max-w-[calc(100%_-_20px)] max-[900px]:max-w-[calc(100%_-_62px)] inline-flex items-center gap-2 [padding:6px_11px_6px_8px] rounded-[9px] [background:rgba(9,_12,_20,_0.78)] [border:1px_solid_rgba(255,_255,_255,_0.12)] [box-shadow:0_4px_14px_rgba(0,_0,_0,_0.3)] [backdrop-filter:blur(8px)] [-webkit-backdrop-filter:blur(8px)] text-slate-50 pointer-events-none"
+            class="wm-plate absolute top-2.5 left-2.5 max-[820px]:left-13 z-4 max-w-[calc(100%_-_20px)] max-[820px]:max-w-[calc(100%_-_62px)] inline-flex items-center gap-2 [padding:6px_11px_6px_8px] rounded-[9px] [background:rgba(9,_12,_20,_0.78)] [border:1px_solid_rgba(255,_255,_255,_0.12)] [box-shadow:0_4px_14px_rgba(0,_0,_0,_0.3)] [backdrop-filter:blur(8px)] [-webkit-backdrop-filter:blur(8px)] text-slate-50 pointer-events-none"
             aria-live="polite"
           >
             <span class="wm-plate-kind">{hoveredNode.type}</span>
@@ -2854,7 +2854,7 @@
     border-bottom: 0 !important;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 820px) {
     :global(.wm-modal) {
       border-radius: 0 !important;
     }
@@ -3072,7 +3072,7 @@
     border-color: #34d399;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 820px) {
     .wm-live-pill {
       max-width: min(260px, calc(100% - 62px));
     }

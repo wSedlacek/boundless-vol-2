@@ -1,7 +1,7 @@
 import type { ProfileEngineDeps } from '../profile/dom-helpers';
 import type { GuideMap } from './act-map';
 import type {
-  AtlasController,
+  AtlasActions,
   GuideWindow,
   JourneyController,
   ModalCatalogController,
@@ -11,7 +11,7 @@ import type {
   TrackerController,
 } from './engine-context';
 
-type EngineActions = AtlasController &
+type EngineActions = AtlasActions &
   JourneyController &
   ModalCatalogController &
   ModalDexController &

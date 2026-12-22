@@ -13,7 +13,7 @@
   import { atlasStamp } from './atlas-frame';
   import type { AtlasFrame } from './atlas-frame';
   import AtlasLayerButton from './AtlasLayerButton.svelte';
-  import type { AtlasController } from '$lib/guide/engine-context';
+  import type { AtlasActions } from '$lib/guide/engine-context';
   let {
     map,
     pins,
@@ -39,7 +39,7 @@
   const uid = $props.id();
   const folio = $derived(map.folio);
   const showRoutes = $derived(hasGymOverlay(map.key));
-  const atlas = window as Window & Partial<AtlasController>;
+  const atlas = window as Window & Partial<AtlasActions>;
   let ownsViewer = false;
   let stageEl: HTMLElement | undefined;
   function mountStage(stage: HTMLElement) {

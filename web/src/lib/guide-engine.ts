@@ -32,7 +32,13 @@ import { resolveToolPageId } from './page-routes';
 import { handleEditorialPlaybookPlanClick, handleEditorialPlaybookTabClick } from './guide';
 import { handleEditorialBossTabClick } from './guide/editorial';
 import { createEngineContext, isHtmlImageElement } from './guide/engine-context';
-import type { GuideDomRoot, GuideWindow, StaticEncounterOpts, StubbedCalcFn } from './guide/engine-context';
+import type {
+  AtlasActions,
+  GuideDomRoot,
+  GuideWindow,
+  StaticEncounterOpts,
+  StubbedCalcFn,
+} from './guide/engine-context';
 import {
   _prewarmDexAssets,
   _prewarmDexPage1Sprites,
@@ -481,30 +487,10 @@ export function mountGuideEngine(): void {
   );
 
   // Expose interactive API on window for static chapter HTML onclick handlers & Svelte components
-  Object.assign(window, {
-    MAPS_META,
-    ITEM_ICONS,
-    PF_DATA,
-    TRK,
-    isTrk,
-    esc,
-    tpill,
-    catImg,
-    trkKeyForTid,
-    getShinyImg,
-    getTrainers,
-    getTrainerMons,
-    observeLazyImgs: virtualizer.observeLazyImgs,
-    hydrateImgsNow: virtualizer.hydrateImgsNow,
-    hydrateSection: scroll.hydrateSection,
-    ensureTargetHydrated: scroll.ensureTargetHydrated,
-    scrollToAnchor: scroll.scrollToAnchor,
-    syncScrollEdgeFades: modalShell.syncScrollEdgeFades,
+  const atlasActions: AtlasActions = {
     showAtlasTip: atlas.showAtlasTip,
     moveAtlasTip: atlas.moveAtlasTip,
     hideAtlasTip: atlas.hideAtlasTip,
-    pinTooltipHtml,
-    routeGateTooltipHtml,
     getActiveMapPins: atlas.getActiveMapPins,
     setAtlasVariant: atlas.setAtlasVariant,
     closeMapLayerMenu: atlas.closeMapLayerMenu,
@@ -525,8 +511,33 @@ export function mountGuideEngine(): void {
     scrollToMapTrainer: atlas.scrollToMapTrainer,
     jumpToAtlasPin: atlas.jumpToAtlasPin,
     jumpToRouteGate: atlas.jumpToRouteGate,
-    __bb2UpgradeRouteGates: atlas.upgradeRouteGates,
     scrollToMapTarget: atlas.scrollToMapTarget,
+    layoutAtlasViewport: atlas.layoutAtlasViewport,
+    openMapLayerMenu: atlas.openMapLayerMenu,
+    unobserveViewport: atlas.unobserveViewport,
+  };
+  Object.assign(window, atlasActions, {
+    MAPS_META,
+    ITEM_ICONS,
+    PF_DATA,
+    TRK,
+    isTrk,
+    esc,
+    tpill,
+    catImg,
+    trkKeyForTid,
+    getShinyImg,
+    getTrainers,
+    getTrainerMons,
+    observeLazyImgs: virtualizer.observeLazyImgs,
+    hydrateImgsNow: virtualizer.hydrateImgsNow,
+    hydrateSection: scroll.hydrateSection,
+    ensureTargetHydrated: scroll.ensureTargetHydrated,
+    scrollToAnchor: scroll.scrollToAnchor,
+    syncScrollEdgeFades: modalShell.syncScrollEdgeFades,
+    pinTooltipHtml,
+    routeGateTooltipHtml,
+    __bb2UpgradeRouteGates: atlas.upgradeRouteGates,
     switchSeason: preferences.switchSeason,
     applyGuideSeason: preferences.applyGuideSeason,
     switchLocalVar,

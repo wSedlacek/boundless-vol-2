@@ -8,8 +8,8 @@
   import { Button } from '$lib/components/ui/button';
   import type { Attachment } from 'svelte/attachments';
 
-  import type { AtlasController } from '$lib/guide/engine-context';
-  const w = () => window as Window & Partial<AtlasController> & { centerAtlasOnLivePlayer?: () => void };
+  import type { AtlasActions } from '$lib/guide/engine-context';
+  const w = () => window as Window & Partial<AtlasActions> & { centerAtlasOnLivePlayer?: () => void };
 
   const TRAIL_ARROW_RE = /\s*(?:\u2192|\u279C|->|\u2197)\s*$/;
   const CHEVRON_RIGHT_HTML =
