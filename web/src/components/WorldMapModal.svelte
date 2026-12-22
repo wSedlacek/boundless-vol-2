@@ -446,6 +446,8 @@
     unova: { width: 1000, height: 656 },
     johto: { width: 1000, height: 667 },
   } as const;
+  // Every region shares the tallest map's stage, so switching never moves the drawer.
+  const STAGE_AR = Math.min(...Object.values(REGION_FRAME).map(({ width, height }) => width / height));
 
   const artKey = $derived(bw1 ? 'bw1' : region);
   const firstAct = $derived(region === 'unova' && appState.edition === 'vol3' ? actOneMapLinks(bw1) : null);
@@ -1513,7 +1515,7 @@
     <div class="flex flex-col min-h-0 min-w-0 [@media(max-width:720px)]:contents">
       <div
         class="wm-stage relative isolate overflow-hidden flex flex-1 flex-col min-h-0 min-w-0 bg-[#050507]"
-        style="--wm-ar: {frameAr}"
+        style:--wm-ar={STAGE_AR}
       >
         <!-- Subtle ambient edge bleed on wide desktop stages; hidden on mobile where stage hugs map aspect ratio. -->
         {#if !loading && regData?.bg}
@@ -1525,7 +1527,7 @@
         <!-- Hover nameplate: only shown when previewing a different node so the selected city heading never duplicates -->
         {#if !loading && regData && hoveredNode && hoveredNode.id !== activeNodeId}
           <div
-            class="wm-plate absolute top-2.5 left-2.5 z-4 max-w-[calc(100%_-_20px)] inline-flex items-center gap-2 [padding:6px_11px_6px_8px] rounded-[9px] [background:rgba(9,_12,_20,_0.78)] [border:1px_solid_rgba(255,_255,_255,_0.12)] [box-shadow:0_4px_14px_rgba(0,_0,_0,_0.3)] [backdrop-filter:blur(8px)] [-webkit-backdrop-filter:blur(8px)] text-slate-50 pointer-events-none"
+            class="wm-plate absolute top-2.5 left-2.5 max-[820px]:left-13 z-4 max-w-[calc(100%_-_20px)] max-[820px]:max-w-[calc(100%_-_62px)] inline-flex items-center gap-2 [padding:6px_11px_6px_8px] rounded-[9px] [background:rgba(9,_12,_20,_0.78)] [border:1px_solid_rgba(255,_255,_255,_0.12)] [box-shadow:0_4px_14px_rgba(0,_0,_0,_0.3)] [backdrop-filter:blur(8px)] [-webkit-backdrop-filter:blur(8px)] text-slate-50 pointer-events-none"
             aria-live="polite"
           >
             <span class="wm-plate-kind">{hoveredNode.type}</span>
@@ -1551,11 +1553,7 @@
           </button>
         {/if}
         {#if !loading && regData}
-          <ButtonGroup
-            orientation="vertical"
-            class={['wm-zoom-ctl hidden', { 'left-2.5! right-auto!': bw1 }]}
-            aria-label="Map zoom"
-          >
+          <ButtonGroup orientation="vertical" class="wm-zoom-ctl hidden" aria-label="Map zoom">
             <Button
               variant="ghost"
               size="auto"
@@ -3105,6 +3103,12 @@
   .wm-live-pill:hover {
     background: rgba(24, 24, 27, 0.96);
     border-color: #34d399;
+  }
+
+  @media (max-width: 820px) {
+    .wm-live-pill {
+      max-width: min(260px, calc(100% - 62px));
+    }
   }
 
   .wm-live-pill-dot {

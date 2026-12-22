@@ -540,9 +540,13 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
     }
 
     const checkSecondRegion = async () => {
+      const layout = () =>
+        Promise.all(['.wm-stage', '.wm-zoom-ctl', '.wm-drawer'].map((part) => page.locator(part).boundingBox()));
+      const before = await layout();
       await page.locator('.wm-reg-btn').nth(1).click();
       await frame.locator('svg[aria-label^="Johto"]').waitFor();
       await assertRegionFits();
+      assert.deepEqual(await layout(), before, `${width}px  -  region switch shifts the map layout`);
     };
 
     await checkSecondRegion();
