@@ -5,8 +5,8 @@ SHELL := /bin/zsh
 PYTHON      ?= $(shell [ -x .venv/bin/python3 ] && echo .venv/bin/python3 || echo python3)
 XDELTA3     ?= xdelta3
 ARM_CC      ?= $(shell [ -x /usr/bin/clang ] && echo /usr/bin/clang || echo clang)
-LLVM_SEARCH := $(shell for d in "" "$(HOME)/.swiftly/bin/" "/opt/homebrew/opt/llvm/bin/" "/usr/local/opt/llvm/bin/"; do \
-	if command -v "$${d}ld.lld" >/dev/null 2>&1; then echo "$$d"; break; fi; done)
+LLVM_SEARCH := $(shell for d in "" "$(HOME)/.swiftly/bin/" "/opt/homebrew/opt/llvm/bin/" "/usr/local/opt/llvm/bin/" "$(HOME)/Library/Developer/Toolchains/swift-latest.xctoolchain/usr/bin/"; do \
+	if "$${d}ld.lld" --version >/dev/null 2>&1; then echo "$$d"; break; fi; done)
 ARM_LD      ?= $(LLVM_SEARCH)ld.lld
 ARM_OBJCOPY ?= $(LLVM_SEARCH)llvm-objcopy
 LLVM_NM     ?= $(LLVM_SEARCH)llvm-nm

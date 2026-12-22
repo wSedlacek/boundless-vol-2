@@ -422,6 +422,53 @@ class ReplayHarnessTests(unittest.TestCase):
         self.assertTrue(run_azahar_test.test_binary(sandbox_app))
         self.assertFalse(run_azahar_test.test_binary(Path('/tmp/not-our-binary.3dsx')))
 
+    def test_swift_interpreter_prefers_apple_system_toolchain_on_macos(self):
+        self.assertEqual(
+            run_azahar_test.swift_interpreter_cmd(
+                platform='darwin',
+                is_executable=lambda p: p in {'/usr/bin/xcrun', '/usr/bin/swift'},
+            ),
+            ['/usr/bin/xcrun', '--toolchain', 'default', 'swift'],
+        )
+        self.assertEqual(
+            run_azahar_test.swift_interpreter_cmd(
+                platform='darwin',
+                is_executable=lambda p: p == '/usr/bin/swift',
+            ),
+            ['/usr/bin/swift'],
+        )
+        self.assertEqual(
+            run_azahar_test.swift_interpreter_cmd(
+                platform='darwin',
+                is_executable=lambda _p: False,
+            ),
+            ['swift'],
+        )
+        self.assertEqual(
+            run_azahar_test.swift_interpreter_cmd(
+                platform='linux',
+                is_executable=lambda _p: True,
+            ),
+            ['swift'],
+        )
+        runner_src = (ROOT / 'tools/port/run_azahar_test.py').read_text()
+        self.assertNotIn("['swift', '-e'", runner_src)
+        if sys.platform == 'darwin' and os.access('/usr/bin/xcrun', os.X_OK):
+            # Verify the launch guard parses and runs under the resolved interpreter
+            # even when swiftly precedes /usr/bin on PATH and TOOLCHAINS is overridden.
+            env = os.environ.copy()
+            env['PATH'] = f"{Path.home() / '.swiftly/bin'}:{env.get('PATH', '')}"
+            env['TOOLCHAINS'] = 'org.swift.642202610261a'
+            proc = subprocess.run(
+                [*run_azahar_test.swift_interpreter_cmd(), '-e', run_azahar_test._SWIFT_LAUNCH_GUARD],
+                capture_output=True,
+                text=True,
+                env=env,
+                timeout=30,
+            )
+            self.assertEqual(proc.returncode, 2, msg=proc.stderr)
+            self.assertIn('usage: guard', proc.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()
