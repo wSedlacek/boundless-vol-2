@@ -711,9 +711,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       }
     }
     const skipAnchor = state.suppressAboveAnchor || opts?.skipAnchor;
-    const rectBefore = sec.getBoundingClientRect();
-    const anchorCutoff = getTopbarHeight();
-    const strictlyAbove = !skipAnchor && rectBefore.bottom <= anchorCutoff;
+    const rectBefore = opts?.viewport && skipAnchor ? null : sec.getBoundingClientRect();
+    const anchorCutoff = rectBefore ? getTopbarHeight() : 0;
+    const strictlyAbove = !skipAnchor && rectBefore && rectBefore.bottom <= anchorCutoff;
     let anchorEl: Element | null = null;
     let prevAnchorTop: number | null = null;
     if (strictlyAbove) {
@@ -818,7 +818,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     // One input event can cross multiple viewports. Prepare the first
     // incoming block in the same batch as its chapter shell.
     const lead =
-      state.isFastScrolling && rectBefore.top >= vh && !opts?.force
+      state.isFastScrolling && rectBefore && rectBefore.top >= vh && !opts?.force
         ? Math.min(7200, Math.max(0, state.lastScrollDelta))
         : 0;
     const vbToMount: HTMLElement[] = [];
@@ -1079,6 +1079,10 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       throw error;
     }
   }
+  function isHiddenChapter(section: Element): boolean {
+    return Boolean(state.guidePages && section.matches('.chapter:not([data-page-active])'));
+  }
+
   // Reserve the old chapter footprint while resolving a backward jump.
   // Its children can be measured offscreen without moving the outgoing page.
   const reservedChapters = new Map<HTMLElement, { height: string; overflow: string }>();
@@ -1086,7 +1090,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     sec: HTMLElement | null | undefined,
     reservations: Map<HTMLElement, { height: string; overflow: string }> = reservedChapters,
   ): void {
-    if (!sec || reservations.has(sec) || state.isBootHydrating || appState.view !== 'guide') {
+    if (!sec || reservations.has(sec) || state.isBootHydrating || appState.view !== 'guide' || isHiddenChapter(sec)) {
       return;
     }
     const rect = sec.getBoundingClientRect();
@@ -1133,7 +1137,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         reserveChapter(sec);
       }
       if (sec && sec.classList.contains('lazy-sec')) {
-        await hydrateSection(sec, { skipAnchor: true, force: true });
+        // A deep link mounts its own block below. Avoid rendering the opening
+        // of a hidden chapter and fetching its neighbors on the way there.
+        await hydrateSection(sec, { skipAnchor: true, force: true, viewport: vbStr !== null && isHiddenChapter(sec) });
       }
       if (sec && vbStr !== null) {
         const vb = sec.querySelector<HTMLElement>(`.vblock[data-vb="${vbStr}"]`);
@@ -1189,7 +1195,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       el.querySelector<HTMLButtonElement>(`[data-layer="${floor[2]}"]`)?.click();
     }
     if (el) {
-      if (el.classList?.contains('lazy-sec') && !(milestone && el.dataset['chunk'])) {
+      if (el.classList?.contains('lazy-sec') && !((milestone || isHiddenChapter(el)) && el.dataset['chunk'])) {
         hydrateSection(el).catch(() => {});
       }
       const det = el.closest<HTMLDetailsElement>('details.rt-details');
@@ -1398,7 +1404,11 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     // selection stops the queue without delaying a visible request.
     const chapter = document.querySelector<HTMLElement>('#view-guide > .chapter[data-page-active]');
     if (chapter) {
-      ensureActiveGuidePageHydrated(chapter);
+      if (!target?.closest('.vblock[data-vb-mounted]')) {
+        ensureActiveGuidePageHydrated(chapter);
+      } else {
+        ctx.virtualizer.scheduleFlushVisibleLazy();
+      }
       setTimeout(() => {
         void ctx.journey.warmPageText(chapter, next);
       }, 120);
@@ -1884,8 +1894,10 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       if (isHtmlElement(el) && el.classList?.contains('lazy-sec') && el.dataset['chunk']) {
         const lazyTarget = el;
         reserveChapter(lazyTarget);
+        const hidden = isHiddenChapter(lazyTarget);
         const hydrateOpts: HydrateOpts = {
-          skipAnchor: isBoot,
+          skipAnchor: isBoot || hidden,
+          viewport: hidden,
           force: true,
         };
         if (o.milestone !== undefined) {

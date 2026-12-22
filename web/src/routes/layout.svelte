@@ -42,7 +42,7 @@
   import EffectTask from '../components/EffectTask.svelte';
   import PatcherHeader from '../components/PatcherHeader.svelte';
   import ViewLoadError from '../components/ViewLoadError.svelte';
-  import { lazyModule, prefetch, resilientLazyModule } from '$lib/tasks';
+  import { lazyModule, prefetch, resilientLazyModule, whenIdle } from '$lib/tasks';
   import { isStaleReloadPending } from '$lib/lazy-recovery';
   import { observePwa } from '$lib/pwa';
   import { appState, queuePatcherDrop, showGuideToast } from '$lib/state.svelte';
@@ -218,7 +218,6 @@
   const loadFeaturesSuite = () => featuresModule.load();
 
   let UniversalSearchModal = $state.raw<Component<any> | null>(null);
-  let universalSearchLoaded = $state(false);
   let pendingSearchOpen: { query: string | undefined } | null = null;
   const universalSearchModule = resilientLazyModule(
     importUniversalSearch,
@@ -448,6 +447,20 @@
     }
   }
 
+  const prewarmSearch = () => {
+    if (!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) {
+      void universalSearchModule.preload();
+    }
+  };
+
+  $effect(() => {
+    if (appState.view !== 'guide' || !appState.dexIdxReady || UniversalSearchModal) {
+      return;
+    }
+
+    return whenIdle(prewarmSearch);
+  });
+
   const prewarmDex = () => {
     void pokedexModule.preload();
   };
@@ -567,7 +580,6 @@
 
   const openUniversalSearchStub = (initialQuery?: string) => {
     const w = window as any;
-    universalSearchLoaded = true;
     pendingSearchOpen = { query: initialQuery };
 
     void loadUniversalSearchSuite().then(async () => {
@@ -665,6 +677,8 @@
 
     const shortcuts = new AbortController();
     for (const [selector, load] of [
+      ['#tb-search-btn', prewarmSearch],
+      ['#mob-bnav-search', prewarmSearch],
       ['#tb-dex-link', prewarmDex],
       ['#tb-prof-btn', prewarm],
       ['#tb-patch-btn', prewarmPatch],
@@ -852,7 +866,7 @@
 {#if worldMapModalLoaded && WorldMapComp}
   <WorldMapComp />
 {/if}
-{#if universalSearchLoaded && UniversalSearchModal}
+{#if UniversalSearchModal}
   <UniversalSearchModal />
 {/if}
 <GuideModal />

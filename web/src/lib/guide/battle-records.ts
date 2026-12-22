@@ -32,6 +32,43 @@ interface BattleRecord extends GuideTrainerRec {
 type Encounter = { record: BattleRecord; party: readonly Vol3BossMon[] };
 let index: Map<number, Encounter> | undefined;
 
+const bossSprites: Readonly<Record<string, number>> = {
+  ...BW1_SPRITE_IDS,
+  chili: 10,
+  cilan: 11,
+  cress: 12,
+  burgh: 95,
+  clay: 99,
+  skyla: 96,
+  brycen: 53,
+  drayden: 100,
+  shauntal: 77,
+  marshal: 78,
+  grimsley: 79,
+  caitlin: 80,
+  alder: 88,
+  cynthia: 91,
+  'veteran-m': 69,
+};
+
+const guestSprites: Readonly<Record<string, number>> = { Tierno: 301, Valerie: 306, Clemont: 200, Korrina: 259 };
+const originalClasses = new Set(Object.values(BW1_SPRITE_IDS));
+
+function routeSprite(tr: Vol3WorldTrainer) {
+  if (tr.tid >= VOL3_WORLD_TRAINERS.guestBase) {
+    return guestSprites[tr.name];
+  }
+  if (tr.classId === 47) {
+    return BW1_SPRITE_IDS.n;
+  }
+  const original = 10_000 + tr.classId;
+  if (originalClasses.has(original)) {
+    return original;
+  }
+  // BW1 class 47 shares N's slot 40, so subsequent route classes are offset by one.
+  return tr.classId > 47 ? tr.classId - 1 : tr.classId;
+}
+
 function encounters() {
   const result = new Map<number, Encounter>();
   function add(id: number, party: readonly Vol3BossMon[], info: Omit<BattleRecord, 'k'>) {
@@ -55,10 +92,9 @@ function encounters() {
       f: tr.isDouble ? 'DOUBLE' : 'SINGLE',
       trackKey: `v3tr:${tr.tid}`,
     };
-    if (tr.classId === 39) {
-      info.s = BW1_SPRITE_IDS.plasmagrunt;
-    } else if (tr.classId === 77) {
-      info.s = BW1_SPRITE_IDS.plasmagruntf;
+    const sprite = routeSprite(tr);
+    if (sprite !== undefined) {
+      info.s = sprite;
     }
     add(tr.tid, tr.party, info);
   }
@@ -89,8 +125,9 @@ function encounters() {
           f: 'SINGLE',
           trackKey: `boss:${boss.id}`,
         };
-        if (Object.hasOwn(BW1_SPRITE_IDS, portrait)) {
-          info.s = BW1_SPRITE_IDS[portrait as keyof typeof BW1_SPRITE_IDS];
+        const sprite = bossSprites[portrait];
+        if (sprite !== undefined) {
+          info.s = sprite;
         }
         add(roster.tid, roster.mons, info);
       }
@@ -118,16 +155,7 @@ export function trainerDetails(id: string): BattleRecord | undefined {
     return getTrainers()[id];
   }
   const target = actOneTrainerDestinations().get(tid);
-  const { trainerClass, n } = entry.record;
-  const sprite =
-    entry.record.s ??
-    Object.values(getTrainers()).find(
-      (t) => t.s !== undefined && (trainerClass ? t.n.startsWith(trainerClass + ' ') : cleanVol3DisplayName(t.n) === n),
-    )?.s;
   const record = { ...entry.record };
-  if (sprite !== undefined) {
-    record.s = sprite;
-  }
   if (target) {
     record.a = target.anchor;
     if (target.map) {

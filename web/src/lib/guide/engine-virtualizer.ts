@@ -1239,8 +1239,8 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     }
     const skipAnchor = state.suppressAboveAnchor || opts?.skipAnchor;
     const rectBefore = skipAnchor ? null : el.getBoundingClientRect();
-    const anchorCutoff = getTopbarHeight();
-    const strictlyAbove = !skipAnchor && rectBefore && rectBefore.bottom <= anchorCutoff;
+    const anchorCutoff = rectBefore ? getTopbarHeight() : 0;
+    const strictlyAbove = rectBefore && rectBefore.bottom <= anchorCutoff;
     let anchorEl: Element | null = null;
     let prevAnchorTop: number | null = null;
     if (strictlyAbove) {

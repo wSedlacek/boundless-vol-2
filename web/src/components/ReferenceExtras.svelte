@@ -3,6 +3,12 @@
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import TeamMemberCard from '$lib/components/guide/TeamMemberCard.svelte';
   import { calcRawStat, findNatureId, getNatureMultipliers } from '$lib/damage-calc';
+  import * as Collapsible from '$lib/components/ui/collapsible';
+  import { trainerExplorer } from '$lib/profile-controls.svelte';
+  import { popcount } from '$lib/profile/campaign-badges';
+  import { getLang, t } from '$lib/i18n';
+  import { floors, towerKeys, towerNames } from '$lib/tower-areas';
+  import type { FacilityRow } from '$lib/tower-areas';
   import { STAT_LABELS } from '$lib/components/guide/stats';
 
   import type { Component } from 'svelte';
@@ -472,8 +478,13 @@
 
     {#if activeVenue}
       {#if FacilityRosterComp}
-        <FacilityRosterComp venues={facilitiesData.venues} venueId={activeVenue.id} query={facQuery}>
-          {#snippet children(filteredTrainers: typeof activeVenue.trainers)}
+        <FacilityRosterComp
+          venues={facilitiesData.venues}
+          towerPool={facilitiesData.towerPool}
+          venueId={activeVenue.id}
+          query={facQuery}
+        >
+          {#snippet children(filteredTrainers: FacilityRow[])}
             <div
               class="fac-banner flex justify-between items-center gap-3 flex-wrap py-3 px-4 rounded-[8px] border border-border bg-card mb-3.5 text-xs shadow-none"
             >
@@ -494,6 +505,31 @@
               </Badge>
             </div>
 
+            {#if activeVenue.id === 'tower' && trainerExplorer.tower}
+              {@const progress = trainerExplorer.tower}
+              {@const run = progress.run}
+              <div class="flex flex-wrap items-center gap-2 mb-3 text-xs font-semibold">
+                {#each towerKeys as key (key)}
+                  <span class="pf-pill">{towerNames[getLang()][key]} {progress[key]}/10</span>
+                {/each}
+                {#if run}
+                  {@const area = floors.find(({ start, size }) => run.floor >= start && run.floor < start + size)}
+                  {#if area}
+                    {#each run.flags.slice(0, area.size) as flags, i (i)}
+                      <span
+                        class={[
+                          'inline-flex items-center gap-1 font-mono',
+                          area.start + i === run.floor ? 'text-foreground font-bold' : 'text-muted-foreground',
+                        ]}
+                      >
+                        F{area.start + i + 1}
+                        <span aria-hidden="true" class="icon-[lucide--swords] size-3"></span>{popcount(flags)}
+                      </span>
+                    {/each}
+                  {/if}
+                {/if}
+              </div>
+            {/if}
             <div class="rs-tr-grid fac-tr-grid grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
               {#each filteredTrainers as tr (tr.id)}
                 {@const maxLv = tr.mons.reduce((acc, m) => Math.max(acc, m.lv || 0), 0)}
@@ -515,8 +551,38 @@
                   </div>
                   {#if tr.sub}
                     <div class="v2-tr-note fac-tr-note">
-                      <span>{tr.sub}</span>
+                      <span class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                        {#if tr.area}
+                          <b class="text-foreground">
+                            {towerNames[getLang()][tr.area.key]} #{tr.area.index + 1} · {tr.area.floor}
+                          </b>
+                        {/if}
+                        <span>{tr.sub}</span>
+                      </span>
                     </div>
+                  {/if}
+                  {#if tr.area?.trainers.length}
+                    <Collapsible.Root open={Boolean(tr.matchedPool)} class="border-b border-border">
+                      <Collapsible.Trigger
+                        class="group flex w-full cursor-pointer items-center gap-2 bg-transparent border-0 px-3 min-h-10 text-xs font-semibold text-muted-foreground hover:text-foreground"
+                      >
+                        <span
+                          aria-hidden="true"
+                          class="icon-[lucide--chevron-right] size-3.5 group-aria-expanded:rotate-90"
+                        ></span>
+                        {t('search.cat.trainer')} <span class="font-mono">{tr.area.trainers.length}</span>
+                      </Collapsible.Trigger>
+                      <Collapsible.Content class="divide-y divide-border px-3">
+                        {#each tr.area.trainers as [tid, , , name, ids] (tid)}
+                          <div class="py-2 text-xs leading-relaxed">
+                            <b>{name}</b> <span class="text-muted-foreground font-mono">#{tid}</span>
+                            <div class="text-muted-foreground">
+                              {ids.map((id) => DEX_BY_I[id]?.n ?? '#' + id).join(', ')}
+                            </div>
+                          </div>
+                        {/each}
+                      </Collapsible.Content>
+                    </Collapsible.Root>
                   {/if}
                   <div class="rt-party fac-party-grid grid grid-cols-1 gap-px bg-[var(--border)]">
                     {#each tr.mons as m, mi (`${tr.id}-${mi}-${m.i}`)}

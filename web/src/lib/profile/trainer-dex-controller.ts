@@ -1,14 +1,12 @@
 import { isElement } from '../dom-guards';
 import type { catchDetails } from './catch-details';
 import { completionGroups } from './completion';
-import { ensureFacilitiesLoaded, getFacilitiesSync } from '../extras-data';
 import { t } from '../i18n';
 import { EVO_EDGES } from '../data';
 import { formatGenderChar } from './battle-wire';
 import { planOwnedEntries } from './dex-planner';
 import { dexPlanOptions } from '../profile-controls.svelte';
 import type { DexEntry } from '../types';
-import { popcount } from './dom-helpers';
 import type { ZonePlanMode } from './dom-helpers';
 import { comparisonState } from '../profile-controls.svelte';
 import { getEl } from './dom-helpers';
@@ -202,104 +200,6 @@ export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexCo
         : '');
   }
 
-  let towerLoading = false;
-  let towerArgs: [HTMLElement, string, boolean] | undefined;
-  function renderTower(root: HTMLElement, q: string, hide: boolean): void {
-    towerArgs = [root, q, hide];
-    const facilities = getFacilitiesSync();
-    if (!facilities && !towerLoading) {
-      towerLoading = true;
-      void ensureFacilitiesLoaded()
-        .then(() => {
-          if (towerArgs?.[0].isConnected) {
-            renderTower(...towerArgs);
-          }
-        })
-        .catch(() => {
-          root.textContent = '⚠ Black Tower / White Treehollow';
-        })
-        .finally(() => {
-          towerLoading = false;
-        });
-    }
-    const trainers = facilities?.venues.find((v) => v.id === 'tower')?.trainers ?? [];
-    const floors = [1, 1, 1, 1, 1, 2, 3, 2, 3, 4];
-    const progress = PF.tower;
-    const run = progress?.run;
-    const expanded = root.querySelector('details')?.open;
-    const venues = [
-      { name: 'Black Tower', count: progress?.black, start: 184 },
-      { name: 'White Treehollow', count: progress?.white, start: 183 },
-    ];
-    const body = venues
-      .map(({ name, count, start }) => {
-        let floor = 0;
-        const rows = floors
-          .map((size, index) => {
-            const first = floor;
-            floor += size;
-            const done = index < (count ?? 0);
-            if (done && hide) {
-              return '';
-            }
-            // Black 2 uses the alternate final trainer for the other city's dungeon.
-            const id = index === 9 && start === 183 ? 504 : start + 2 * index;
-            const tr = trainers.find((r) => r.id === 'tr-' + id);
-            if (!tr) {
-              return '';
-            }
-            const team = tr.mons.map((m) => ({ i: m.i, label: (DEX_BY_I[m.i]?.n ?? '#' + m.i) + ' Lv ' + m.lv }));
-            const pool = (facilities?.towerPool ?? []).flatMap(([tid, white, mask, trainer, ids]) => {
-              if (white !== Number(start === 183) || !(mask & (1 << index))) {
-                return [];
-              }
-              const label = trainer + ' #' + tid + ' · ' + ids.map((i) => DEX_BY_I[i]?.n ?? '#' + i).join(', ');
-              if (q && !name.toLowerCase().includes(q) && !label.toLowerCase().includes(q)) {
-                return [];
-              }
-              return ['<div class="py-1">' + esc(label) + '</div>'];
-            });
-            const rotation = pool.length
-              ? `<details ${q ? 'open' : ''}><summary class="cursor-pointer">${esc(t('search.cat.trainer'))} · ${pool.length}</summary>${pool.join('')}</details>`
-              : '';
-            if (
-              q &&
-              !rotation &&
-              ![name, tr.name, tr.sub, ...team.map((m) => m.label)].some((v) => v.toLowerCase().includes(q))
-            ) {
-              return '';
-            }
-            return `<div class="py-2">${done ? '✓ ' : ''}${index + 1} · F${first + 1}${size > 1 ? '–' + floor : ''} · ${esc(tr.name)}<div class="flex gap-1 flex-wrap">${team.map((m) => `<button type="button" class="pf-btn pf-btn-sm" data-dex="${m.i}">${esc(m.label)}</button>`).join('')}</div>${rotation}</div>`;
-          })
-          .join('');
-        return rows ? '<h4>' + name + ' · ' + (count ?? '?') + '/10</h4>' + rows : '';
-      })
-      .join('');
-    let active = '';
-    if (run) {
-      let start = 0;
-      for (const size of floors) {
-        if (run.floor < start + size) {
-          active = run.flags
-            .slice(0, size)
-            .map(
-              (bits, i) =>
-                'F' + (start + i + 1) + (start + i === run.floor ? ' ●' : '') + ' · ' + popcount(bits) + ' ⚔',
-            )
-            .join(' / ');
-          break;
-        }
-        start += size;
-      }
-    }
-    // Progress is already in the save. Render the disclosure before its trainer data arrives.
-    const pending = !facilities && (!hide || venues.some(({ count }) => (count ?? 0) < floors.length));
-    root.innerHTML =
-      body || pending
-        ? `<details class="py-2" ${expanded || q ? 'open' : ''}><summary class="font-semibold cursor-pointer">Black Tower · ${progress?.black ?? '?'}/10 / White Treehollow · ${progress?.white ?? '?'}/10 ${active}</summary>${body}</details>`
-        : '';
-  }
-
   const _cmpPicks: Array<number> = [DEX[0]?.i || 1, DEX[3]?.i || 4, DEX[6]?.i || 7];
   const _cmpCombos: Array<ComboHandle | null> = [null, null, null];
 
@@ -344,6 +244,5 @@ export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexCo
     mountCompareCombos,
     renderCompare,
     renderZonePlan,
-    renderTower,
   };
 }
