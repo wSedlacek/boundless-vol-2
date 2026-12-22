@@ -1,7 +1,23 @@
 import { describe, expect, it } from 'bun:test';
-import { LEVEL_CAP_ROWS, activeCapIndex, capFor } from '../src/lib/level-caps-data';
+import { LEVEL_CAP_ROWS, activeCapIndex, campaignCaps, capFor } from '../src/lib/level-caps-data';
+
+function current({ rows, index }: ReturnType<typeof campaignCaps>) {
+  return rows[index]?.normal;
+}
 
 describe('level-caps-data', () => {
+  it('follows the active campaign through the Elite Four, castle, postgame and timeskip', () => {
+    const actOne = { era: 'bw1', bw1Completed: false, bw1E4Cleared: false } as const;
+    expect(current(campaignCaps('vol3', null, 0, 0))).toBe(15);
+    expect(current(campaignCaps('vol3', actOne, 8, 0))).toBe(55);
+    expect(current(campaignCaps('vol3', { ...actOne, bw1E4Cleared: true }, 8, 0))).toBe(58);
+    expect(current(campaignCaps('vol3', { ...actOne, bw1Completed: true }, 8, 0))).toBe(13);
+    expect(current(campaignCaps('vol3', { ...actOne, bw1Completed: true, irisCleared: true }, 8, 0))).toBe(66);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', irisCleared: true }, 8, 10))).toBe(15);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 0))).toBe(13);
+    expect(current(campaignCaps('vol3', null, 8, -1))).toBeUndefined();
+    expect(campaignCaps('vol2', actOne, 8, 0).rows).toBe(LEVEL_CAP_ROWS);
+  });
   it('has Unova → Johto → Postgame rows with shared player cap and active Boss Ace bonuses', () => {
     expect(LEVEL_CAP_ROWS.length).toBeGreaterThanOrEqual(20);
     expect(LEVEL_CAP_ROWS[0]?.region).toBe('Unova');

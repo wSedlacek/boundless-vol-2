@@ -1,4 +1,8 @@
-import { BLANK_GIF, MON_IMG, TR_SPR_IMG, TYPES, TYPE_EFF, esc } from '../assets';
+import { aspertia, usesAspertia } from './aspertia';
+import { upgradeTrackerActionPill } from '../components/guide/action-pill';
+import { formatMovePower } from '../components/guide/battle-moves';
+import { battleHeader, dossierButton, starterSwitch, syncStarterSwitch } from '../components/guide/battle-header';
+import { BLANK_GIF, MON_IMG, TR_SPR_IMG, TYPES, TYPE_EFF, esc, typeIconHtml } from '../assets';
 import { isElement, isHtmlElement } from '../dom-guards';
 import {
   DEX_EDITORIAL_ART,
@@ -12,12 +16,12 @@ import type { EditorialArtEntry, EditorialArtSlug } from '../editorial-art';
 import {
   computeV2WeaknessHeat,
   extractPlaybookPlans,
-  formatMovePower,
+  rosterPlaybook,
   parseMonCardsFromDom,
-  renderV2LedgerGridHtml,
+  mountRoster,
+  releaseRosters,
   renderV2StandalonePlaybookHtml,
   resolveRosterFromContext,
-  upgradeTrackerActionPill,
 } from './editorial-bosses';
 import type { EditorialHydrationContext, V2RosterMon } from './editorial-bosses';
 import type { Difficulty } from '../types';
@@ -30,6 +34,8 @@ interface StarterPalette {
   readonly youType: string;
   readonly youName: string;
   readonly youArtSlug: EditorialArtSlug;
+  readonly youMidName: string;
+  readonly youMidArtSlug: EditorialArtSlug;
   readonly youEvolvedName: string;
   readonly youEvolvedArtSlug: EditorialArtSlug;
   readonly counterName: string;
@@ -60,6 +66,7 @@ interface ExtractedRivalCard {
   readonly storyHtml: string;
   readonly bulletTexts: ReadonlyArray<string>;
   readonly tipText: string;
+  readonly winCondition?: string | undefined;
   readonly trainerSlugs: ReadonlyArray<string>;
   readonly allyTrainerSlug: string | null;
   readonly isTagBattle: boolean;
@@ -70,6 +77,7 @@ interface ExtractedRivalCard {
   readonly fallbackPortraitSrc: string;
   readonly fallbackPortraits: ReadonlyArray<{ readonly src: string; readonly alt: string }>;
   readonly allyFallbackPortraitSrc: string;
+  readonly starterGroup?: string;
   readonly hasStarterBranch: boolean;
   readonly isRivalMilestone: boolean;
   readonly defaultTid: string;
@@ -90,6 +98,8 @@ const STARTER_PALETTES: Readonly<Record<RivalStarterChoice, StarterPalette>> = {
     youType: 'GRASS',
     youName: 'Snivy',
     youArtSlug: 'snivy',
+    youMidName: 'Servine',
+    youMidArtSlug: 'servine',
     youEvolvedName: 'Serperior',
     youEvolvedArtSlug: 'serperior',
     counterName: 'Tepig',
@@ -103,6 +113,8 @@ const STARTER_PALETTES: Readonly<Record<RivalStarterChoice, StarterPalette>> = {
     youType: 'FIRE',
     youName: 'Tepig',
     youArtSlug: 'tepig',
+    youMidName: 'Pignite',
+    youMidArtSlug: 'pignite',
     youEvolvedName: 'Emboar',
     youEvolvedArtSlug: 'emboar',
     counterName: 'Oshawott',
@@ -116,6 +128,8 @@ const STARTER_PALETTES: Readonly<Record<RivalStarterChoice, StarterPalette>> = {
     youType: 'WATER',
     youName: 'Oshawott',
     youArtSlug: 'oshawott',
+    youMidName: 'Dewott',
+    youMidArtSlug: 'dewott',
     youEvolvedName: 'Samurott',
     youEvolvedArtSlug: 'samurott',
     counterName: 'Snivy',
@@ -143,6 +157,9 @@ function cleanText(raw: string | null | undefined): string {
 }
 
 function resolveChosenStarter(ctx?: EditorialHydrationContext): RivalStarterChoice | null {
+  if (ctx?.activeStarter === 'none') {
+    return null;
+  }
   if (isStarterChoice(ctx?.activeStarter)) {
     return ctx.activeStarter;
   }
@@ -168,13 +185,14 @@ function buildStarterPickerGateHtml(data: ExtractedRivalCard): string {
     { key: 'oshawott', name: 'Oshawott', typeLabel: 'WATER', typeSlug: 'water', oppName: 'Snivy' },
   ];
   const cardsHtml = choices
+    .map((c) => (usesAspertia(data.starterGroup) ? { ...c, name: aspertia[c.key].label } : c))
     .map(
       (c) =>
         `<button type="button" class="v2-sg-opt appearance-none border-0 bg-card hover:bg-[var(--surface-elevated)] p-3.5 flex flex-col items-center gap-2 text-center cursor-pointer transition-colors" data-st="${c.key}" data-v2-pick-starter="${c.key}">` +
-        `<img class="w-20 h-20 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]" src="${esc(getEditorialArtUrl(c.key))}" alt="${esc(c.name)}" width="80" height="80" loading="lazy" decoding="async">` +
+        `<img class="w-20 h-20 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]" src="${esc(getEditorialArtUrl(c.name.toLowerCase()))}" alt="${esc(c.name)}" width="80" height="80" loading="lazy" decoding="async">` +
         `<span class="font-bold text-[13.5px] text-foreground leading-tight">${esc(c.name)}</span>` +
-        `<i class="t-img t-bg-${c.typeSlug}" role="img" aria-label="${esc(c.typeLabel)}" title="${esc(c.typeLabel)}"></i>` +
-        `<span class="font-mono text-[9.5px] font-bold uppercase tracking-[0.06em] text-muted-foreground">vs. ${esc(c.oppName)}</span>` +
+        typeIconHtml(c.typeLabel, c.typeSlug) +
+        `<span class="font-mono text-[9.5px] font-bold uppercase tracking-[0.06em] text-muted-foreground">vs. ${esc(data.branches[c.key].mons.find((mon) => mon.isAce)?.name ?? c.oppName)}</span>` +
         '</button>',
     )
     .join('');
@@ -183,8 +201,8 @@ function buildStarterPickerGateHtml(data: ExtractedRivalCard): string {
     '<div class="v2-starter-gate [grid-area:stack] z-20 bg-background flex flex-col items-center justify-center p-5 sm:p-6 gap-4 text-center" data-v2-starter-gate="1">' +
     '<div class="flex flex-col items-center gap-1.5 max-w-[46ch]">' +
     `<span class="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-milestone-fg">SELECT YOUR STARTER · ${esc(data.displayTitle.toUpperCase())}</span>` +
-    '<h3 class="m-0 [font-family:var(--font-display)] text-[22px] sm:text-[26px] font-extrabold tracking-[-0.025em] leading-[1.1] text-foreground">Which Unova starter did you pick?</h3>' +
-    '<p class="m-0 text-[12px] leading-[1.5] text-muted-foreground">Pick your starter once to reveal the exact opposing team and counterplay across every rival battle in the guide.</p>' +
+    '<h3 class="m-0 [font-family:var(--font-display)] text-[22px] sm:text-[26px] font-extrabold tracking-[-0.025em] leading-[1.1] text-foreground">Which starter did you pick?</h3>' +
+    '<p class="m-0 text-[12px] leading-[1.5] text-muted-foreground">Pick your starter to see the opposing teams and battle advice for this campaign.</p>' +
     '</div>' +
     `<div class="grid grid-cols-3 gap-px bg-[var(--border)] border border-border rounded-[6px] overflow-hidden w-full max-w-[540px]">${cardsHtml}</div>` +
     '</div>'
@@ -208,12 +226,9 @@ function setStarterGateLocked(card: HTMLElement, locked: boolean): void {
       body.removeAttribute('aria-hidden');
     }
   }
-  card.querySelectorAll<HTMLElement>('.v2-st-seg [data-st]').forEach((btn) => {
-    if (locked) {
-      btn.setAttribute('aria-pressed', 'false');
-      btn.classList.remove('active');
-    }
-  });
+  if (locked) {
+    syncStarterSwitch(card, '');
+  }
 }
 
 function resolveActiveDiff(ctx?: EditorialHydrationContext): Difficulty {
@@ -737,6 +752,23 @@ function getTidForStarter(data: ExtractedRivalCard, starter: RivalStarterChoice)
   return data.defaultTid;
 }
 
+function playerPalette(data: ExtractedRivalCard, starter: RivalStarterChoice) {
+  const palette = STARTER_PALETTES[starter];
+  if (!usesAspertia(data.starterGroup)) {
+    return palette;
+  }
+  const { label, evolved, mid } = aspertia[starter];
+  return {
+    ...palette,
+    youName: label,
+    youArtSlug: aspertia[starter].slug,
+    youMidName: mid,
+    youMidArtSlug: aspertia[starter].midSlug,
+    youEvolvedName: evolved,
+    youEvolvedArtSlug: aspertia[starter].finalSlug,
+  };
+}
+
 function resolvePlayerStarterArt(
   palette: StarterPalette,
   mons: ReadonlyArray<V2RosterMon>,
@@ -747,9 +779,13 @@ function resolvePlayerStarterArt(
       maxLv = m.lv;
     }
   }
-  const useEvolved = maxLv >= 36;
-  const slug = useEvolved ? palette.youEvolvedArtSlug : palette.youArtSlug;
-  const displayName = useEvolved ? palette.youEvolvedName : palette.youName;
+  // Same stage cut as the rival's starter: final from Lv 36, middle from Lv 17.
+  const [slug, displayName] =
+    maxLv >= 36
+      ? [palette.youEvolvedArtSlug, palette.youEvolvedName]
+      : maxLv >= 17
+        ? [palette.youMidArtSlug, palette.youMidName]
+        : [palette.youArtSlug, palette.youName];
   return {
     src: getEditorialArtUrl(slug),
     alt: `Your starter ${displayName}`,
@@ -786,7 +822,7 @@ function resolveOpponentArt(
       monKey: '',
     };
   }
-  if (data.hasStarterBranch || data.isRivalMilestone) {
+  if (!ace?.monKey && (data.hasStarterBranch || data.isRivalMilestone)) {
     const palette = STARTER_PALETTES[starter];
     return {
       src: getEditorialArtUrl(palette.counterArtSlug),
@@ -811,9 +847,12 @@ function buildMatchPillHtml(
   mons: ReadonlyArray<V2RosterMon>,
   starter: RivalStarterChoice,
 ): string {
-  if (data.hasStarterBranch || data.isRivalMilestone) {
+  if (!data.starterGroup && (data.hasStarterBranch || data.isRivalMilestone)) {
     const palette = STARTER_PALETTES[starter];
     return `COUNTER: <strong>${esc(palette.counterType)} 2×</strong>`;
+  }
+  if (data.winCondition) {
+    return esc(data.winCondition);
   }
   const topWeak = computeV2WeaknessHeat(mons, TYPES, TYPE_EFF)[0];
   if (topWeak) {
@@ -958,10 +997,12 @@ function buildDuelLedgerHtml(
   });
   const movesVal = moveStrs.join(' · ') || 'Standard Moveset';
   const teamNames = mons.map((m) => m.name).join(' · ');
-  const movesSub = mons.length > 1 ? `Team: ${teamNames}` : ace?.item ? `Held: ${ace.item}` : '1v1 Mirror Test';
+  const movesSub = mons.length > 1 ? `Team: ${teamNames}` : ace?.item ? `Held: ${ace.item}` : 'Single Pokémon';
 
   let winVal: string;
-  if (topWeak) {
+  if (data.winCondition) {
+    winVal = data.winCondition;
+  } else if (topWeak) {
     winVal = `Target ${topWeak.typeName} (${topWeak.count}/${topWeak.total} weak)`;
   } else if (ace) {
     winVal = `Prepare an answer for ${ace.name} (Lv ${ace.lv})`;
@@ -1015,6 +1056,13 @@ function setRivalRosterExpanded(wrap: HTMLElement, isOpen: boolean): void {
   }
 }
 
+function populateRivalRosters(root: HTMLElement, data: ExtractedRivalCard, mons: readonly V2RosterMon[]) {
+  const groups = !data.hasStarterBranch && data.staticGroups.length > 1 ? data.staticGroups : [{ mons }];
+  root
+    .querySelectorAll<HTMLElement>('[data-rival-team]')
+    .forEach((target, i) => mountRoster(target, groups[i]?.mons ?? []));
+}
+
 function buildExpandableRosterHtml(data: ExtractedRivalCard, mons: ReadonlyArray<V2RosterMon>, isOpen = false): string {
   let summaryLabel: string;
   let bodyHtml: string;
@@ -1024,21 +1072,19 @@ function buildExpandableRosterHtml(data: ExtractedRivalCard, mons: ReadonlyArray
     summaryLabel = `FULL TACTICAL ROSTERS · ${data.staticGroups.length} BATTLES · ${totalMons} POKÉMON`;
     bodyHtml = data.staticGroups
       .map((g) => {
-        const dossier = g.tid
-          ? `<button type="button" class="v2-calc-btn v2-dossier-btn v2-btn-sm" data-trainer-link="${esc(g.tid)}" title="Open full trainer scouting dossier">Dossier</button>`
-          : '';
+        const dossier = g.tid ? dossierButton(g.tid) : '';
         return (
           '<div class="v2-roster-bar">' +
           `<span>${esc(g.label.toUpperCase())}</span>` +
           (dossier ? `<span class="v2-roster-acts">${dossier}</span>` : '') +
           '</div>' +
-          renderV2LedgerGridHtml(g.mons)
+          '<div class="contents" data-rival-team></div>'
         );
       })
       .join('');
   } else if (mons.length > 1) {
     summaryLabel = `FULL TACTICAL ROSTER · ${mons.length} POKÉMON`;
-    bodyHtml = renderV2LedgerGridHtml(mons);
+    bodyHtml = '<div class="contents" data-rival-team></div>';
   } else {
     return '';
   }
@@ -1233,10 +1279,7 @@ function buildStoryDossierPlateHtml(data: ExtractedRivalCard): string {
   const featureBorderCls = ledgerHtml ? 'border-b border-border ' : '';
 
   return (
-    '<header class="v2-rv-hdr">' +
-    `<div class="v2-rv-kicker"><strong>${esc(headerKicker)}</strong><span>${esc(headerSub)}</span></div>` +
-    '<div class="v2-rv-ctrls"></div>' +
-    '</header>' +
+    battleHeader(data.displayTitle, headerKicker, headerSub, '', 'rival') +
     `<section class="v2-faction-feature grid grid-cols-1 md:grid-cols-[minmax(0,1.45fr)_minmax(240px,0.65fr)] ${featureBorderCls}bg-card">` +
     '<div class="p-5 flex flex-col gap-3 min-w-0">' +
     `<span class="font-mono text-[9.5px] font-bold tracking-[0.14em] uppercase text-milestone-fg">${esc(headerKicker)}</span>` +
@@ -1255,16 +1298,18 @@ function buildStoryDossierPlateHtml(data: ExtractedRivalCard): string {
   );
 }
 
-export function syncRivalStarterV2(card: HTMLElement, starter: RivalStarterChoice | 'none'): void {
+export function syncRivalStarterV2(card: HTMLElement, starter: RivalStarterChoice | 'none', group?: string): void {
   if (card.dataset['v2Dossier'] === '1') {
     return;
   }
   const data = rivalCardStore.get(card);
-  if (!data) {
+  if (!data || data.starterGroup !== group) {
     return;
   }
   const hasStarterSwitch = data.hasStarterBranch || data.isRivalMilestone;
   if (starter === 'none') {
+    card.dataset['starter'] = starter;
+    card.dataset['v2Starter'] = starter;
     if (hasStarterSwitch) {
       setStarterGateLocked(card, true);
     }
@@ -1277,7 +1322,7 @@ export function syncRivalStarterV2(card: HTMLElement, starter: RivalStarterChoic
   }
   syncTagAllyLeadDom(card, data, starter);
 
-  const palette = STARTER_PALETTES[starter];
+  const palette = playerPalette(data, starter);
   const mons = getMonsForStarter(data, starter);
   const allMons = getAllOpponentMons(data, starter);
   const tid = getTidForStarter(data, starter);
@@ -1287,11 +1332,7 @@ export function syncRivalStarterV2(card: HTMLElement, starter: RivalStarterChoic
   card.dataset['starter'] = starter;
   card.dataset['v2Starter'] = starter;
 
-  card.querySelectorAll<HTMLElement>('.v2-st-seg [data-st]').forEach((btn) => {
-    const isOn = btn.dataset['st'] === starter;
-    btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-    btn.classList.toggle('active', isOn);
-  });
+  syncStarterSwitch(card, starter);
 
   const dossierBtn = card.querySelector<HTMLElement>('.v2-dossier-btn[data-trainer-link]');
   if (dossierBtn && tid) {
@@ -1349,16 +1390,65 @@ export function syncRivalStarterV2(card: HTMLElement, starter: RivalStarterChoic
     }
   }
 
+  updateRivalRoster(card, data, starter);
+}
+
+export function refreshRivalSpreadV2(card: HTMLElement, ctx: EditorialHydrationContext): void {
+  const data = rivalCardStore.get(card);
+  if (!data || data.starterGroup || card.dataset['v2Dossier'] === '1' || !ctx.dataReady) {
+    return;
+  }
+
+  const hydrate = (branch: RivalBranchData) => ({
+    tid: branch.tid,
+    mons: resolveRosterFromContext(branch.tid, ctx.activeDiff, ctx, branch.mons),
+  });
+  const staticGroups = data.staticGroups.map((group) => ({ ...group, ...hydrate(group) }));
+  const updated = {
+    ...data,
+    staticGroups,
+    staticMons:
+      staticGroups[0]?.mons ??
+      (data.hasStarterBranch
+        ? data.staticMons
+        : resolveRosterFromContext(data.defaultTid, ctx.activeDiff, ctx, data.staticMons)),
+    branches: data.hasStarterBranch
+      ? {
+          snivy: hydrate(data.branches.snivy),
+          tepig: hydrate(data.branches.tepig),
+          oshawott: hydrate(data.branches.oshawott),
+        }
+      : data.branches,
+  };
+  rivalCardStore.set(card, updated);
+  const starter = card.dataset['v2Starter'];
+  if (isStarterChoice(starter)) {
+    syncRivalStarterV2(card, starter);
+  } else {
+    updateRivalRoster(card, updated, 'tepig');
+  }
+}
+
+function updateRivalRoster(card: HTMLElement, data: ExtractedRivalCard, starter: RivalStarterChoice): void {
+  const mons = getMonsForStarter(data, starter);
   const ledger = card.querySelector<HTMLElement>('.v2-duel-ledger');
   if (ledger) {
     ledger.innerHTML = buildDuelLedgerHtml(data, mons, starter);
   }
 
+  const advice = card.querySelector<HTMLElement>('[data-roster-advice]');
+  if (advice) {
+    advice.innerHTML = usesAspertia()
+      ? rosterPlaybook(getAllOpponentMons(data, starter), data.cardId)
+      : data.playbookHtml;
+  }
   const rosterSlot = card.querySelector<HTMLElement>('[data-v2-rival-roster-slot]');
   if (rosterSlot) {
     const existingWrap = rosterSlot.querySelector<HTMLElement>('[data-v2-rival-roster]');
     const wasOpen = existingWrap?.dataset['open'] === 'true';
+    releaseRosters(rosterSlot);
     rosterSlot.innerHTML = buildExpandableRosterHtml(data, mons, wasOpen);
+    populateRivalRosters(rosterSlot, data, mons);
   }
 }
 
@@ -1370,11 +1460,19 @@ export function upgradeRivalSpreadV2(card: HTMLElement, ctx?: EditorialHydration
   }
 
   const data = extractRivalCardData(card, ctx);
+  renderRivalSpreadV2(card, data, ctx);
+}
+
+export function renderRivalSpreadV2(
+  card: HTMLElement,
+  data: ExtractedRivalCard,
+  ctx?: EditorialHydrationContext,
+): void {
   rivalCardStore.set(card, data);
 
   const chosenStarter = resolveChosenStarter(ctx);
   const starter = chosenStarter ?? 'tepig';
-  const palette = STARTER_PALETTES[starter];
+  const palette = playerPalette(data, starter);
   const mons = getMonsForStarter(data, starter);
   const allMons = getAllOpponentMons(data, starter);
   const tid = getTidForStarter(data, starter);
@@ -1388,7 +1486,7 @@ export function upgradeRivalSpreadV2(card: HTMLElement, ctx?: EditorialHydration
 
   if (isStoryDossier) {
     if (trackerLabel) {
-      upgradeTrackerActionPill(trackerLabel, 'Done', 'Done');
+      upgradeTrackerActionPill(trackerLabel, 'Done');
     }
     const doc = card.ownerDocument;
     const wrapper = doc.createElement('div');
@@ -1412,7 +1510,7 @@ export function upgradeRivalSpreadV2(card: HTMLElement, ctx?: EditorialHydration
   }
 
   if (trackerLabel) {
-    upgradeTrackerActionPill(trackerLabel, 'Defeated', 'Defeated');
+    upgradeTrackerActionPill(trackerLabel, 'Defeated');
   }
   let trainerArtHtml = '';
   let isDuoTrainer = false;
@@ -1448,17 +1546,9 @@ export function upgradeRivalSpreadV2(card: HTMLElement, ctx?: EditorialHydration
       ? `${data.isTagBattle ? 'OPPONENT CORNER' : 'RIVAL CORNER'} · ${allMons.length} POKÉMON`
       : 'FACTION DOSSIER · STORY CLASH';
 
-  const starterSegHtml = hasStarterSwitch
-    ? '<div class="v2-seg v2-st-seg rounded-[4px]" role="group" aria-label="Your starter">' +
-      `<button type="button" class="rounded-[3px]" data-st="snivy" aria-pressed="${starter === 'snivy'}">SNIVY</button>` +
-      `<button type="button" class="rounded-[3px]" data-st="tepig" aria-pressed="${starter === 'tepig'}">TEPIG</button>` +
-      `<button type="button" class="rounded-[3px]" data-st="oshawott" aria-pressed="${starter === 'oshawott'}">OSHAWOTT</button>` +
-      '</div>'
-    : '';
+  const starterSegHtml = hasStarterSwitch ? starterSwitch(starter, false, data.starterGroup) : '';
 
-  const dossierBtnHtml = tid
-    ? `<button type="button" class="v2-calc-btn v2-dossier-btn v2-btn-sm rounded-[6px]" data-trainer-link="${esc(tid)}" title="Open full trainer scouting dossier">Dossier</button>`
-    : '';
+  const dossierBtnHtml = tid ? dossierButton(tid) : '';
 
   const tagAllyLead = !hasStarterSwitch ? resolveTagAllyLead(data, chosenStarter) : null;
   let staticLeftArtHtml = '';
@@ -1525,10 +1615,7 @@ export function upgradeRivalSpreadV2(card: HTMLElement, ctx?: EditorialHydration
   const wrapper = doc.createElement('div');
   wrapper.className = 'v2-rival-shell';
   wrapper.innerHTML =
-    '<header class="v2-rv-hdr">' +
-    `<div class="v2-rv-kicker"><strong>${esc(data.kickerLead)}</strong><span>${esc(data.kickerSub)}</span></div>` +
-    `<div class="v2-rv-ctrls">${starterSegHtml}${dossierBtnHtml}</div>` +
-    '</header>' +
+    battleHeader(data.displayTitle, data.kickerLead, data.kickerSub, starterSegHtml + dossierBtnHtml, 'rival') +
     '<div class="v2-rival-stack grid [grid-template-areas:\'stack\'] relative">' +
     `<div class="${stageBodyCls}" data-v2-rival-stage-body="1"${stageBodyAria}>` +
     '<section class="v2-arena">' +
@@ -1556,7 +1643,9 @@ export function upgradeRivalSpreadV2(card: HTMLElement, ctx?: EditorialHydration
     '</section>' +
     `<footer class="v2-duel-ledger">${buildDuelLedgerHtml(data, mons, starter)}</footer>` +
     `<div data-v2-rival-roster-slot="1">${buildExpandableRosterHtml(data, mons)}</div>` +
-    data.playbookHtml +
+    (data.playbookHtml && !data.starterGroup
+      ? `<div data-roster-advice>${usesAspertia() ? rosterPlaybook(allMons, data.cardId) : data.playbookHtml}</div>`
+      : data.playbookHtml) +
     '</div>' +
     starterGateHtml +
     '</div>';
@@ -1568,6 +1657,8 @@ export function upgradeRivalSpreadV2(card: HTMLElement, ctx?: EditorialHydration
     }
   }
 
+  releaseRosters(card);
+  populateRivalRosters(wrapper, data, mons);
   card.replaceChildren();
   while (wrapper.firstChild) {
     card.append(wrapper.firstChild);
@@ -1606,7 +1697,7 @@ export function upgradeRivalSpreadV2(card: HTMLElement, ctx?: EditorialHydration
       return;
     }
     ev.stopPropagation();
-    syncRivalStarterV2(card, nextStarter);
+    syncRivalStarterV2(card, nextStarter, data.starterGroup);
     if (ctx?.setStarter) {
       ctx.setStarter(nextStarter, card);
     } else if (typeof window !== 'undefined' && isWindowWithStarterSync(window)) {

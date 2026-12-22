@@ -611,7 +611,7 @@ def make_banner(
         scene = boundless_scene(ident["variant_id"])
         if title_art is not None:
             cmd += ["--title-art", str(title_art)]
-        elif ident["variant_id"].startswith("boundless-b2"):
+        elif ident["variant_id"].startswith("boundless-"):
             cmd += ["--emblem", "boundless"]
             if scene is not None:
                 cmd += ["--y-scene", str(scene)]

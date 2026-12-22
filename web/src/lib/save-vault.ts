@@ -1,3 +1,4 @@
+import { VOL3_SAVE_SIZE } from './profile/save-format';
 import { Clock, Context, Data, Effect } from 'effect';
 
 export interface Snapshot {
@@ -9,6 +10,7 @@ export interface Snapshot {
   readonly caught?: number | undefined;
   readonly pinned?: boolean | undefined;
   readonly badges: number;
+  readonly badgeTotal?: number;
   readonly label: string;
   readonly data: Uint8Array;
 }
@@ -117,8 +119,19 @@ export const listSnapshots = transaction('readonly', (store) => {
     if (!entry) {
       return;
     }
-    const { id, ts, label, trainer, badges, tid, owner, caught, pinned } = entry.value as Snapshot;
-    rows.push({ id, ts, label, trainer, badges, tid, owner, caught, pinned });
+    const { id, ts, label, trainer, badges, badgeTotal, tid, owner, caught, pinned, data } = entry.value as Snapshot;
+    rows.push({
+      id,
+      ts,
+      label,
+      trainer,
+      badges,
+      badgeTotal: badgeTotal ?? (data.byteLength === VOL3_SAVE_SIZE ? 24 : 16),
+      tid,
+      owner,
+      caught,
+      pinned,
+    });
     entry.continue();
   };
   return () => rows;

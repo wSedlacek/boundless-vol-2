@@ -1,13 +1,30 @@
 <script lang="ts">
+  import type { RouteProps } from 'sv-router';
+  import { chapterPath, parseChapter } from '$lib/chapter-path';
+  import GuideContents from '$lib/components/guide/GuideContents.svelte';
+  import ChoiceGroup from '$lib/components/guide/ChoiceGroup.svelte';
+  import { readIntro } from '$lib/components/guide/intro';
+  import type { PreferencesController } from '$lib/guide/engine-context';
+  import GuideSection from '$lib/components/guide/GuideSection.svelte';
+  import { guideSections } from '$lib/guide/sections';
   import WalkthroughCover from './WalkthroughCover.svelte';
+  import WalkthroughEditionSelector from './WalkthroughEditionSelector.svelte';
+  import { GUIDE_TO_REF_SET } from '$lib/page-routes';
   import { META, observeGuideIcons, replaceUiEmojis } from '../lib/assets';
   import { prepareBootIntroHtml } from '../lib/boot-sync';
   import { getLang, t } from '../lib/i18n';
   import { lookupInstantTranslation } from '../lib/i18n-content';
   import { guidePager } from '../lib/guide-pages';
-  import { onIntroChunkMounted } from '../lib/guide-engine';
-  import { GUIDE_TO_REF_SET } from '../lib/page-routes';
+  import { onMount } from 'svelte';
+  import { onIntroChunkMounted, restoreWalkthrough } from '../lib/guide-engine';
   import { appState } from '../lib/state.svelte';
+
+  let { route }: RouteProps = $props();
+  const chapter = $derived(parseChapter(route.params['volume'], route.params['chapter']));
+  const edition = $derived(chapter?.edition ?? appState.edition);
+  const pager = $derived(guidePager(edition, chapter?.anchor ?? 'view-guide'));
+
+  onMount(restoreWalkthrough);
 
   function pagerLabel(label: 'Previous' | 'Next') {
     const lang = getLang();
@@ -16,34 +33,44 @@
 
   const { bootIntroHtml } = prepareBootIntroHtml(META.introHtml);
 
-  const walkthroughSections = META.guideSections.flatMap((sec) =>
-    GUIDE_TO_REF_SET.has(sec.id)
-      ? []
-      : [
-          {
-            ...sec,
-            headerHtml: replaceUiEmojis(sec.headerHtml || ''),
-          },
-        ],
-  );
+  const intro = readIntro(bootIntroHtml);
+  const sections = META.guideSections
+    .filter((sec) => !GUIDE_TO_REF_SET.has(sec.id))
+    .map((sec) => ({ ...sec, headerHtml: replaceUiEmojis(sec.headerHtml || '') }));
+
+  const walkthroughSections = $derived(guideSections(appState.edition, sections));
 </script>
 
 <div id="view-guide" {@attach observeGuideIcons} hidden={appState.view !== 'guide'}>
   <WalkthroughCover />
+  <WalkthroughEditionSelector />
   <div class="guide-intro" {@attach onIntroChunkMounted}>
-    {@html bootIntroHtml}
+    {#if intro.difficulty}
+      <ChoiceGroup
+        kind="difficulty"
+        {...intro.difficulty}
+        activeLabel="Active Difficulty"
+        value={appState.diff}
+        onSelect={(mode) =>
+          (window as Window & Partial<Pick<PreferencesController, 'setDifficulty'>>).setDifficulty?.(mode)}
+      />
+    {/if}
+    {@html intro.html}
   </div>
 
-  {#each walkthroughSections as sec (sec.id)}
-    <section id={sec.id} class={sec.className} style={sec.style || undefined} data-chunk={sec.chunkUrl}>
-      {@html sec.headerHtml}
-      <div class="sec-skel" aria-busy="true" aria-label="Loading section"></div>
-    </section>
+  <GuideContents basics={intro.basics ?? ''} references={intro.references ?? ''} />
+  {#each walkthroughSections as section (section.id)}
+    <GuideSection {section} />
   {/each}
 
-  {#snippet chapterLink(stop: { id: string; title: string }, direction: 'Previous' | 'Next')}
+  {#snippet chapterLink(stop: { id: string; title: string }, direction: 'Previous' | 'Next', caption?: string)}
     {@const next = direction === 'Next'}
-    <a class={['chapter-link', { next }]} href="#{stop.id}" rel={next ? 'next' : 'prev'}>
+    <a
+      class={['chapter-link', { next }]}
+      href={chapterPath(stop.id, edition)}
+      data-guide-page={stop.id}
+      rel={next ? 'next' : 'prev'}
+    >
       <span class="pager-arrow" aria-hidden="true">
         <svg
           width="18"
@@ -60,22 +87,48 @@
         </svg>
       </span>
       <span class="min-w-0">
-        <span class="pager-direction">{pagerLabel(direction)}</span>
+        <span class="pager-direction">{caption ?? pagerLabel(direction)}</span>
         <span class="pager-title">{stop.title}</span>
       </span>
     </a>
   {/snippet}
 
-  {#if $guidePager}
+  {#if pager}
+    {@const page = edition === 'vol3' ? pager.current.id : undefined}
+    {@const actEnd = page === 'v3-ch-8' || page === 'boss-shauntal'}
     <nav
       aria-label={t('nav.walkthrough')}
       class="guide-pager grid gap-2 px-4 py-4 sm:grid-cols-2 sm:gap-3 sm:px-8 sm:py-6"
+      class:branches={actEnd || page === 'toc'}
     >
-      {#if $guidePager.previous}
-        {@render chapterLink($guidePager.previous, 'Previous')}
+      {#if actEnd || page === 'boss-red'}
+        <p class="col-span-full text-sm text-muted-foreground">
+          {t(page === 'boss-red' ? 'vol3.postgameContinue' : 'vol3.actContinue')}
+        </p>
       {/if}
-      {#if $guidePager.next}
-        {@render chapterLink($guidePager.next, 'Next')}
+      {#if pager.previous}
+        {@render chapterLink(pager.previous, 'Previous')}
+      {/if}
+      {#if actEnd || page === 'toc'}
+        {#if page !== 'v3-ch-8'}
+          {@render chapterLink(
+            { id: 'v3-ch-1', title: t('vol3.startWalkthrough') },
+            'Next',
+            actEnd ? t('vol3.memories') : undefined,
+          )}
+        {/if}
+        {#if page !== 'boss-shauntal'}
+          {@render chapterLink(
+            { id: 'ch-1', title: t('vol3.startRosa') },
+            'Next',
+            actEnd ? t('vol3.later') : undefined,
+          )}
+        {/if}
+        {#if actEnd}
+          {@render chapterLink({ id: 'ch-11', title: t('vol3.johto') }, 'Next', t('vol3.both'))}
+        {/if}
+      {:else if pager.next}
+        {@render chapterLink(pager.next, 'Next')}
       {/if}
     </nav>
   {/if}
@@ -83,6 +136,12 @@
 </div>
 
 <style>
+  @media (min-width: 640px) {
+    .guide-pager.branches {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   /* Cover, difficulty cards, TOC, specimen plates, mini-boss plates, checklists & story beats live in
      src/styles/editorial-shell.css (imported by theme.css) so SSR first paint matches 1:1 (0 CLS). */
 

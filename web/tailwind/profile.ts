@@ -351,11 +351,6 @@ export default [
   ['.pf-cmp-grid', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2.5'],
   ['.pf-zrec-list', 'flex flex-col gap-[5px]'],
   [
-    '.pf-zrec-row',
-    'flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-[8px] [background:var(--bg-soft,_#f8fafc)] [border:1px_solid_var(--border,_#e2e8f0)] cursor-pointer [transition:border-color_.14s,_background_.14s]',
-  ],
-  ['.pf-zrec-row:hover', 'border-blue-600 [background:rgba(37,99,235,.04)]'],
-  [
     '.pf-zrec-rank',
     'w-5.5 h-5.5 rounded-[7px] shrink-0 inline-flex items-center justify-center text-[11px] font-black tabular-nums [background:rgba(148,163,184,.16)] [color:var(--muted,_#64748b)]',
   ],
@@ -365,11 +360,6 @@ export default [
   ['.pf-zrec-name', 'text-[13px] font-extrabold leading-[1.25] whitespace-nowrap overflow-hidden text-ellipsis'],
   ['.pf-zrec-right', 'inline-flex items-center gap-1.5 shrink-0 self-center'],
   ['.pf-zrec-right .pf-pill', 'min-h-5 py-0 px-[7px] leading-[1]'],
-  [
-    '.pf-zrec-more',
-    'w-full mt-0.5 py-[7px] px-3 rounded-[6px] [border:1px_dashed_var(--border,_#cbd5e1)] bg-transparent [color:var(--muted,_#64748b)] [font:inherit] text-[12px] font-extrabold cursor-pointer [transition:background-color_.14s,_border-color_.14s,_color_.14s]',
-  ],
-  ['.pf-zrec-more:hover', 'border-blue-600 text-blue-600 [background:rgba(37,99,235,.06)]'],
   [
     'html[data-theme="dark"] .pf-zrec-row:nth-child(1) .pf-zrec-rank',
     '[background:rgba(251,191,36,.16)] text-amber-300',
@@ -383,8 +373,6 @@ export default [
     '[background:rgba(251,146,60,.16)] text-[#fdba74]',
   ],
   ['html[data-theme="dark"] .pf-empty', 'border-[var(--input)] [background:rgba(255,255,255,.02)] text-zinc-400'],
-  ['html[data-theme="dark"] .pf-zrec-more', 'border-zinc-700 text-zinc-400'],
-  ['html[data-theme="dark"] .pf-zrec-more:hover', 'border-blue-400 text-blue-300 [background:rgba(59,130,246,.1)]'],
 
   // Dark Theme Overrides (Cohesive OLED Obsidian + Warm Gold Accent)
   [
@@ -393,7 +381,7 @@ export default [
   ],
   ['html[data-theme="dark"] .pf-card-hdr, html[data-theme="dark"] .rp-hdr', 'bg-[var(--card)] border-[var(--border)]'],
   [
-    'html[data-theme="dark"] .pf-kpi, html[data-theme="dark"] .pf-dropzone, html[data-theme="dark"] .pf-cov-cell, html[data-theme="dark"] .pf-box-slot, html[data-theme="dark"] .wh-mon-chip, html[data-theme="dark"] .nat-readout, html[data-theme="dark"] .pf-journal-item, html[data-theme="dark"] .pf-zrec-row',
+    'html[data-theme="dark"] .pf-kpi, html[data-theme="dark"] .pf-dropzone, html[data-theme="dark"] .pf-cov-cell, html[data-theme="dark"] .pf-box-slot, html[data-theme="dark"] .wh-mon-chip, html[data-theme="dark"] .nat-readout, html[data-theme="dark"] .pf-journal-item',
     'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-200',
   ],
   [
@@ -494,12 +482,8 @@ export default [
       ['select.pf-select', 'text-[16px] h-11 min-h-11 py-0 leading-[1.25] [overflow:visible]'],
       ['.pf-select-sm', 'text-[16px] min-h-9 py-1 px-2 max-w-[160px]'],
       ['.rp-search', 'min-w-0 w-full'],
-      ['.pf-zx-stats', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))]'],
-      ['.pf-zx-stat', 'min-w-0 py-2 px-2'],
-      ['.pf-zx-stat b', 'text-[1rem] leading-[1.15] tabular-nums'],
-      ['.pf-zx-stat span', 'whitespace-nowrap overflow-hidden text-ellipsis'],
       ['.pf-trdex-filters .pf-select', 'flex-1 min-w-[9.5rem] max-w-none'],
-      ['.pf-trdex-row', 'min-h-12 py-2'],
+      ['.pf-zrec-row', 'min-h-12 py-2'],
 
       // LiveSync & Save Import mobile refinements
       ['.pf-sync-card, .pf-sav-card', 'p-3.5'],
@@ -616,6 +600,11 @@ export default [
   ['.pf-qr-hero:hover .pf-qr-arr', 'text-foreground'],
 
   // Hairline Divider
+  [
+    '.pf-or-div',
+    'flex items-center gap-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground -my-0.5',
+  ],
+  ['.pf-ls-peers', 'min-h-[75px]'],
   ['.pf-or-div::before, .pf-or-div::after', '[content:""] flex-1 h-px [background:var(--border,_#e2e8f0)]'],
   ['html[data-theme="dark"] .pf-or-div::before, html[data-theme="dark"] .pf-or-div::after', 'bg-[var(--border)]'],
 
@@ -1030,17 +1019,17 @@ export default [
   ['.pf-combo-clr:hover', 'text-[#ef4444]'],
   [
     '.pf-combo-pop',
-    'absolute left-0 right-0 top-[calc(100%_+_4px)] z-90 min-w-[220px] max-h-[250px] overflow-y-auto p-1 rounded-[6px] [border:1px_solid_#cbd5e1] bg-white [box-shadow:var(--shadow-popover)] flex flex-col gap-0.5',
+    'absolute top-[calc(100%_+_4px)] z-90 max-h-[250px] overflow-y-auto p-1 rounded-[6px] [border:1px_solid_#cbd5e1] bg-white [box-shadow:var(--shadow-popover)] flex flex-col gap-0.5',
   ],
   ['.pf-combo-pop[hidden]', 'hidden!'],
   [
     '.pf-combo-opt',
-    'flex items-center gap-[7px] w-full text-left py-1 px-[7px] rounded-[6px] [border:0] bg-transparent text-slate-900 [font:inherit] text-[11.5px] font-bold cursor-pointer',
+    'flex shrink-0 items-center gap-[7px] w-full text-left py-1 px-[7px] rounded-[6px] [border:0] bg-transparent text-slate-900 [font:inherit] text-[11.5px] font-bold cursor-pointer',
   ],
   ['.pf-combo-opt:hover, .pf-combo-opt.is-hi', 'bg-blue-50 text-blue-700'],
   ['.pf-combo-opt.is-sel', '[background:rgba(217,119,6,.10)]'],
   ['.pf-combo-num', 'text-[10px] font-extrabold text-slate-400 tabular-nums shrink-0'],
-  ['.pf-combo-nm b', 'font-extrabold overflow-hidden text-ellipsis'],
+  ['.pf-combo-nm b', 'font-extrabold'],
   ['.pf-combo-nm small', 'text-[9.5px] font-semibold text-slate-500'],
   ['html[data-theme="dark"] .pf-combo-ctrl', 'bg-[var(--background)] border-[var(--input)]'],
   ['html[data-theme="dark"] .pf-combo-lead', 'text-zinc-400!'],
@@ -1527,7 +1516,7 @@ export default [
   ],
   [
     '.pf-calc-card .calc-ai-sub',
-    '[font-family:var(--font-mono)] text-[10px] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis mt-0.5 tabular-nums',
+    '[font-family:var(--font-mono)] text-[10px] text-muted-foreground whitespace-normal [overflow-wrap:anywhere] mt-0.5 tabular-nums',
   ],
   ['.pf-calc-card .calc-ai-sub b', 'text-foreground'],
   [
@@ -1588,9 +1577,7 @@ export default [
     'bg-[var(--secondary)] [border-color:rgba(251,191,36,.48)] text-amber-400',
   ],
   ['.pf-cmp-bst', 'text-[11px] font-bold text-slate-600 mt-1'],
-  ['.pf-cmp-bst.is-win b', 'text-emerald-700'],
   ['html[data-theme="dark"] .pf-cmp-bst', 'text-zinc-400'],
-  ['html[data-theme="dark"] .pf-cmp-bst.is-win b', 'text-emerald-400'],
   ['html[data-theme="dark"] :is(.pf-cmp-slbl, .pf-cmp-wlbl)', 'text-zinc-400!'],
   ['.pf-cmp-srow', 'grid grid-cols-[30px_28px_1fr] gap-1.5 items-center text-[11px]'],
   ['.pf-cmp-sval', '[font-family:var(--font-mono)] font-bold text-right tabular-nums text-foreground'],
@@ -1676,26 +1663,7 @@ export default [
   ],
 
   // Zone Explorer / Trainer Dex / Calc fight log
-  ['.pf-zx-stat', 'flex-[1_1_90px] py-2 px-2.5 rounded-[6px] [background:rgba(148,163,184,.12)] flex flex-col gap-0.5'],
-  ['.pf-zx-stat b', 'text-[1.1rem] leading-[1.15] tabular-nums'],
-  ['.pf-zx-stat b small', 'ml-0.5 text-[.72rem] font-extrabold opacity-70'],
-  ['.pf-zx-stat span', 'text-[.72rem] opacity-70'],
-  ['.pf-zrec-row.is-complete', 'opacity-100 [box-shadow:inset_2px_0_0_var(--success-border)]'],
   ['.pf-zrec-row.is-complete .pf-zrec-bar > i', 'bg-emerald-600'],
-  ['.pf-bg-tile', 'opacity-100! [filter:none]!'],
-  ['.pf-bg-tile:not(.is-on) .pf-bg-gem', 'text-slate-600!'],
-  ['html[data-theme="dark"] .pf-bg-tile:not(.is-on) .pf-bg-gem', 'text-zinc-400!'],
-  [
-    'html[data-theme="light"] .pf-bg-tile.is-on .pf-bg-gem',
-    '[color:color-mix(in_srgb,_var(--bg-col,_#0284c7)_55%,_#0f172a)]!',
-  ],
-  [
-    'html[data-theme="dark"] .pf-bg-tile.is-on .pf-bg-gem',
-    '[color:color-mix(in_srgb,_var(--bg-col,_#38bdf8)_78%,_#f8fafc)]!',
-  ],
-  ['.pf-bg-tile .pf-bg-nm', 'text-foreground!'],
-  ['.pf-bg-tile .pf-bg-ldr', 'text-slate-600!'],
-  ['html[data-theme="dark"] .pf-bg-tile .pf-bg-ldr', 'text-zinc-400!'],
   ['.pf-gd-cell', 'opacity-100! text-slate-600!'],
   ['html[data-theme="dark"] .pf-gd-cell', 'text-zinc-400!'],
   ['.pf-gd-cell:not(.is-got):not(.is-sh):not(.is-prov) img', 'opacity-45 [filter:grayscale(0.75)]'],
@@ -1924,11 +1892,6 @@ export default [
     '[font-family:var(--font-mono)]! text-[9.5px]! tracking-[0.1em]! bg-[var(--surface-elevated)]! text-muted-foreground!',
   ],
   ['.pf-cap-tbl tr.is-now td', '[background:color-mix(in_oklch,_var(--primary)_12%,_transparent)]!'],
-  ['.pf-bg-tile, html[data-theme="dark"] .pf-bg-tile', 'rounded-none! border-0! bg-card! py-2.5! px-1.5! shadow-none!'],
-  [
-    '.pf-bg-tile.is-on, html[data-theme="dark"] .pf-bg-tile.is-on',
-    'bg-[var(--surface-elevated)]! [box-shadow:inset_0_2px_0_var(--bg-col,_var(--primary))]!',
-  ],
   ['.pf-sf-grid', 'gap-px! bg-[var(--border)]!'],
   ['.pf-sf-tile, html[data-theme="dark"] .pf-sf-tile', 'rounded-none! border-0! bg-card! p-3.5! shadow-none!'],
   [
@@ -2103,10 +2066,10 @@ export default [
   ['.pf-trdex-kpi b small', 'ml-0.5 text-[12px] font-semibold text-muted-foreground'],
   ['.pf-trdex-ledger', 'divide-y divide-border'],
   [
-    '.pf-trdex-row',
-    'flex flex-col gap-1 px-4 py-2.5 rounded-none border-0 bg-card hover:bg-[var(--surface-elevated)] cursor-pointer transition-colors min-w-0',
+    '.pf-zrec-row',
+    'flex px-4 py-2.5 rounded-none border-0 bg-card hover:bg-[var(--surface-elevated)] cursor-pointer transition-colors min-w-0',
   ],
-  ['.pf-trdex-row.is-complete', '[box-shadow:inset_2px_0_0_var(--success-border)]'],
+  ['.pf-zrec-row.is-complete', '[box-shadow:inset_2px_0_0_var(--success-border)]'],
   [
     '.pf-trdex-role',
     'inline-flex items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] px-1.5 py-0.5 [font-family:var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.04em] leading-none whitespace-nowrap shrink-0 text-muted-foreground',
@@ -2114,12 +2077,6 @@ export default [
   ['.pf-trdex-role.is-boss', '[color:var(--warning-fg)] border-amber-500/35'],
   ['.pf-trdex-role.is-miniboss, .pf-trdex-role.is-tough', 'text-foreground border-border'],
   ['.pf-trdex-role.is-specialist', '[color:var(--info-fg)] border-sky-500/35'],
-  [
-    '.pf-trdex-status',
-    'inline-flex items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] px-1.5 py-0.5 [font-family:var(--font-mono)] text-[10px] font-semibold leading-none whitespace-nowrap shrink-0',
-  ],
-  ['.pf-trdex-status.is-done', '[color:var(--success-fg)] border-emerald-500/35'],
-  ['.pf-trdex-status.is-pending', 'text-muted-foreground'],
   [
     '.pf-boss-badge',
     'inline-flex items-center px-1.5 py-0.5 rounded-[4px] border border-amber-500/35 bg-[var(--surface-elevated)] [font-family:var(--font-mono)] text-[10px] font-semibold uppercase tracking-[0.04em] [color:var(--warning-fg)] leading-none shrink-0',
@@ -2208,7 +2165,6 @@ export default [
     'rounded-none! border-0! bg-card! hover:bg-[var(--surface-elevated)]! px-4! py-2.5! text-[12px]!',
   ],
   ['.pf-flush-empty', 'py-8 px-4 text-center text-[12px] leading-relaxed text-muted-foreground bg-card'],
-  ['.pf-zrec-more', 'inline-flex items-center justify-center gap-1.5'],
 
   // Damage Calculator: preserve compact Swiss control heights & 4px radius after global dark-theme input rules
   [
@@ -2258,7 +2214,7 @@ export default [
       ['.pf-sync-card, .pf-sav-card', 'p-3.5!'],
       ['.pf-trdex-kpi', 'px-2.5 py-2.5'],
       ['.pf-trdex-kpi b', 'text-[16px]'],
-      ['.pf-trdex-row', 'px-3 py-2.5'],
+      ['.pf-zrec-row', 'px-3 py-2.5'],
       ['.pf-trdex-toolbar', 'px-3 py-2.5'],
       ['.pf-trdex-workbench .pf-search-wrap .pf-input', 'h-10! min-h-10! text-[16px]! pl-9!'],
       ['.pf-trdex-workbench .pf-trdex-filters .pf-chip-toggle', 'h-10! min-h-10! px-3! text-[12px]!'],

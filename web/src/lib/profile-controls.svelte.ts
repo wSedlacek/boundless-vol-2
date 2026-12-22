@@ -16,6 +16,46 @@ export function setCompletionFilter(key: CompletionFilter, checked: boolean): vo
     // Keep the filter usable when browser storage is blocked.
   }
 }
+import type { SwitchInRankEntry } from './damage-calc';
+
+class SwitchEstimateState {
+  open = $state(false);
+  label = $state('');
+  rows = $state.raw<readonly (SwitchInRankEntry & { sprite: string })[]>([]);
+  remaining = $derived(this.rows.filter((row) => !row.fainted).length + '/' + this.rows.length);
+  target!: (slot: number) => void;
+  toggleKo!: (slot: number) => void;
+  reset!: () => void;
+}
+export const switchEstimate = new SwitchEstimateState();
+
+import type { StorySnapshot } from './campaign-milestones';
+import type { PlannerSnapshot } from './campaign-planner';
+class PlannerState {
+  story = $state.raw<StorySnapshot | null>(null);
+  snapshot = $state.raw<PlannerSnapshot | null>(null);
+}
+export const planner = new PlannerState();
+import type { ZoneSnapshot } from './zone-progress';
+import type { DexEntry } from './types';
+class ComparisonState {
+  picks = $state.raw<readonly DexEntry[]>([]);
+}
+export const comparisonState = new ComparisonState();
+import type { TrainerSource } from './profile/trainer-directory';
+import type { TrainerDexController } from './profile/dom-helpers';
+class TrainerExplorerState {
+  source = $state.raw<TrainerSource | null>(null);
+  tower = $state.raw<TrainerDexController['renderTower'] | null>(null);
+}
+export const trainerExplorer = new TrainerExplorerState();
+
+class ZoneExplorerState {
+  season = $state('-1');
+  snapshot = $state.raw<ZoneSnapshot | null>(null);
+  plan = $state.raw<TrainerDexController['renderZonePlan'] | null>(null);
+}
+export const zoneExplorer = new ZoneExplorerState();
 
 // The calculator, box filters and LiveSync can also update these controls programmatically.
 export const profileChecks = $state({
@@ -54,12 +94,10 @@ export const dexPlanOptions = $state({
 });
 
 export const profileTabs = $state({
-  trainers: 'all',
   connect: 'lb',
   gifts: 'all',
   journal: 'all',
   party: 'synced',
-  zones: 'missing',
 });
 
 interface Confirmation {
@@ -79,7 +117,7 @@ export interface ProfileActions {
   calcFollow(on: boolean): void;
   calcRun(): void;
   calcSwapSides(): void;
-  calcToggleAiDrawer(): void;
+
   calcToggleRolls(): void;
   lsCloseQrScanner(): void;
   lsDownload3dsSave(): void;
@@ -102,14 +140,11 @@ export interface ProfileActions {
   pfOnBoxSelectChange(): void;
   pfOpenObsOverlay(): void;
   pfRenderBoxes(force: boolean): void;
-  pfRenderTrainerDex(): void;
-  pfRenderZoneRecs(): void;
   pfResetBoxFilters(): void;
   pfSelectCovType(value: number): void;
   pfSendCompareToCalc(): void;
   pfSetJournalFilter(value: string): void;
   pfSetTeamMode(value: string): void;
-  pfSetZoneMode(value: string): void;
   pfStepBox(value: number): void;
   pfToggleBoxMap(): void;
   pfToggleFileAutoSync(): void;

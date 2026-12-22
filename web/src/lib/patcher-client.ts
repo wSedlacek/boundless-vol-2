@@ -1,3 +1,4 @@
+import { downloadUrl } from './download';
 import { patcherErrors } from './patcher-errors';
 import { t } from './i18n';
 import { Context, Data, Effect, Schema } from 'effect';
@@ -232,13 +233,7 @@ export async function triggerResultDownload(result: PatchDoneResult): Promise<vo
     throw new Error(t('error.download'));
   }
 
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = result.outputFilename;
-  a.style.display = 'none';
-  document.body.append(a);
-  a.click();
-  a.remove();
+  downloadUrl(url, result.outputFilename);
 
   // Keep ObjectURL + OPFS file alive long enough for the browser download manager to finish reading
   setTimeout(() => {

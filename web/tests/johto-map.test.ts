@@ -7,7 +7,7 @@ function extra(name: string) {
 }
 
 const {
-  regions: { johto },
+  regions: { johto, unova },
 } = extra('world_map') as WorldMapDataset;
 const grid = extra('johto_town_map_hit') as {
   w: number;
@@ -49,5 +49,17 @@ test('Johto landmark pixels and the roads beside them select distinct guide entr
     const part = grid.parts[(pixels[y * grid.w + x] ?? 0) - 1];
     const id = grid.ids[part?.n ?? -1];
     expect(johto.nodes.find((node) => node.id === id)).toMatchObject({ name, anchor, encIds: [...encIds] });
+  }
+});
+
+test('Unova map pins use guide zones and cannot collect similarly numbered Johto routes', () => {
+  const johtoTables = new Set(johto.nodes.flatMap((node) => node.encIds));
+  const nodes = new Map(unova.nodes.map((node) => [node.id, node]));
+  expect(nodes.get('r4')).toMatchObject({ anchor: 'zone-32601', encIds: [104, 105], mapKeys: ['32601', '326'] });
+  expect(nodes.get('r5')?.mapKeys).toEqual(['329']);
+  expect(nodes.get('castelia')?.anchor).toBe('zone-500');
+  expect(nodes.get('nimbasa')?.anchor).toBe('zone-62');
+  for (const node of unova.nodes) {
+    expect(node.encIds.filter((id) => johtoTables.has(id))).toEqual([]);
   }
 });

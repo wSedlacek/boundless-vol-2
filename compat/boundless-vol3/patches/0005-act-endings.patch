@@ -1,0 +1,238 @@
+diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
+index c250fe7..3f61580 100644
+--- a/src/demo/title/title_game_start.c
++++ b/src/demo/title/title_game_start.c
+@@ -9,6 +9,7 @@
+ #include "demo/title/title_background_save.h"
+ #include "demo/title/title_game_start.h"
+ #include "vol3_campaign.h"
++#include "demo/title/title.h"
+ #include "constants/pokemon.h"
+ #include "gfl/save/save_backup_system.h"
+ #include "system/save_data/save_data_pokedex.h"
+@@ -240,7 +241,11 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     if (vol3_save_is_bw2_intro_pending()) {
+         initConfig((const Config *)getTrainerDataBlkAddress(save), work->newConfig);
+         const u8 scene = vol3_save_get_state()->bw2_intro_pending;
+-        if (scene == VOL3_SCENE_MEMORIES || scene == VOL3_SCENE_RETURN) {
++        if (scene == VOL3_SCENE_TWO_YEARS_LATER) {
++            PokemonDexSave dex = *getPokedexSaveAddress(save);
++            initSaveBlkCallbacks(save->sv);
++            *getPokedexSaveAddress(save) = dex;
++        } else if (scene == VOL3_SCENE_MEMORIES || scene == VOL3_SCENE_RETURN) {
+             u32 size;
+             void *blocks = SaveData_GetData(save->sv, &size);
+             PokemonDexSave dex = *getPokedexSaveAddress(save);
+@@ -480,7 +485,13 @@ static BOOL Continue_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+ 
+     gameInfoValues[0] = TrainerGameInfo_GetStartMenuFlags(work->gameInfo);
+     gameInfoValues[1] = TrainerGameInfo_GetKeyNotice(work->gameInfo);
+-    SaveControl_Reload(save);
++    u32 loaded = SaveControl_Reload(save);
++    if ((loaded != SAVE_LOAD_RESULT_OK && loaded != SAVE_LOAD_RESULT_OK_PARTIAL) ||
++        !vol3_campaign_prepare_continue(save)) {
++        GFL_ProcReleaseSubsystem(proc);
++        GCTX_ProcManagerReplaceProc(OVERLAY_ID(162), &TITLE_PROC_FUNCTIONS, NULL);
++        return TRUE;
++    }
+     if (vol3_save_is_bw2_intro_pending()) {
+         GFL_ProcReleaseSubsystem(proc);
+         GameStart_NewGame();
+diff --git a/src/field/encounter/encounter_pokemon_set.c b/src/field/encounter/encounter_pokemon_set.c
+index 908349f..7dc41ab 100644
+--- a/src/field/encounter/encounter_pokemon_set.c
++++ b/src/field/encounter/encounter_pokemon_set.c
+@@ -2,6 +2,7 @@
+ // the roaming Pokémon and N's Pokémon. The name is descriptive; the ROM has no string for this file.
+ // Function names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ #include "types.h"
++#include "vol3_save_timeskip.h"
+ #include "constants/abilities.h"
+ #include "constants/flags.h"
+ #include "constants/items.h"
+@@ -183,7 +184,7 @@ void CreateEncounterManager(EncounterManager *manager, GameData *gameData, int e
+             manager->compoundEyes = TRUE;
+         }
+     }
+-    manager->swarmsEnabled = EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED);
++    manager->swarmsEnabled = EventWork_FlagGet(GameData_GetEventWork(gameData), VOL3_RED_DEFEATED);
+     if (bb2_is_infinite_repel_active() || !EncounterSave_IsRepelDepleted(SaveControl_GetEncounterSave(save))) {
+         manager->repelActive = TRUE;
+     }
+@@ -485,7 +486,7 @@ const SwarmData *getSwarmDataPtr(GameData *gameData) {
+     SaveControl *save = GameData_GetSaveControl(gameData);
+     u8 location;
+ 
+-    if (!EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED)) {
++    if (!EventWork_FlagGet(GameData_GetEventWork(gameData), VOL3_RED_DEFEATED)) {
+         return NULL;
+     }
+     location = EncounterSave_GetSwarmLocation(SaveControl_GetEncounterSave(save));
+diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
+index 0ba4fbd..edcf9f2 100644
+--- a/src/field/event/event_game_clear.c
++++ b/src/field/event/event_game_clear.c
+@@ -98,15 +98,11 @@ GameEventReturnCode EventGameClear_Callback(GameEvent *event, u32 *state, void *
+         break;
+     case GAME_CLEAR_STATE_POST_HOF_SETUP:
+         if (vol3_is_bw1_era()) {
+-            /* Opt-In Timeskip: mark BW1 complete & open BW1 Postgame; Nuvema Bedroom bed triggers 2 Years Later. */
+             vol3_campaign_on_bw1_hof_clear(gameData);
++        } else {
+             FieldScript_CallPlayerPostHOFSetup(gsys, 4);
+-            EventGameClear_NextState(work, state);
+-            break;
++            vol3_save_after_iris();
+         }
+-        /* Act II Champion Iris beaten: unlock Hilbert/Hilda's vaulted BW1 PC + Mega Stones for Johto! */
+-        vol3_campaign_unlock_vault_after_iris(gameData);
+-        FieldScript_CallPlayerPostHOFSetup(gsys, 4);
+         EventGameClear_NextState(work, state);
+         break;
+     case GAME_CLEAR_STATE_UNOVA_LINK:
+@@ -271,8 +267,8 @@ void SetGameClearStaffRollParam(GameClearWork *work) {
+ void SetGameClearStatusSequence(GameClearWork *work) {
+     unsigned int index = 0;
+ 
+-    if (vol3_is_bw1_era()) {
+-        static const u8 kBw1TimeskipStates[16] = {
++    if (vol3_is_bw1_era() || !(vol3_save_get_state()->header_flags & VOL3_HDR_FLAG_IRIS_CLEARED)) {
++        static const u8 endingStates[] = {
+             GAME_CLEAR_STATE_START,
+             GAME_CLEAR_STATE_END_COMM,
+             GAME_CLEAR_STATE_WAIT_COMM,
+@@ -282,16 +278,10 @@ void SetGameClearStatusSequence(GameClearWork *work) {
+             GAME_CLEAR_STATE_POST_HOF_SETUP,
+             GAME_CLEAR_STATE_SAVE,
+             GAME_CLEAR_STATE_WAIT,
+-            GAME_CLEAR_STATE_STOP_BGM,
+-            GAME_CLEAR_STATE_STAFF_ROLL,
+-            GAME_CLEAR_STATE_WAIT_STAFF_ROLL,
+-            GAME_CLEAR_STATE_FADE_OUT_BGM,
+-            GAME_CLEAR_STATE_WAIT_BGM,
+-            GAME_CLEAR_STATE_THE_END,
+             GAME_CLEAR_STATE_END,
+         };
+-        for (index = 0; index < 16; index++) {
+-            work->states[index] = kBw1TimeskipStates[index];
++        for (index = 0; index < NELEMS(endingStates); index++) {
++            work->states[index] = endingStates[index];
+         }
+         work->current = work->states[0];
+         return;
+diff --git a/src/field/script/script_command_vm.c b/src/field/script/script_command_vm.c
+index a844182..6ef7bc2 100644
+--- a/src/field/script/script_command_vm.c
++++ b/src/field/script/script_command_vm.c
+@@ -6,6 +6,9 @@
+ // can't be script_plugin.c's, which starts with 2-byte tables, and EVCMD_MAX counts EVCMD_TABLE
+ 
+ #include "types.h"
++#include "constants/flags.h"
++#include "field/script/script_supervisor.h"
++#include "vol3_save_timeskip.h"
+ #include "constants/field_script.h"
+ #include "entralink/entralink_entree_scripts.h"
+ #include "entralink/entralink_pdw_postman.h"
+@@ -1137,11 +1140,21 @@ BOOL ScriptCommand_Vm_VMStackDiv(VM *vm, FieldScriptEnv *env) {
+     return FALSE;
+ }
+ 
++static BOOL StoryFlag(FieldScriptEnv *env, EventWork *eventWork, u16 flag) {
++    if (flag == EVENT_FLAG_GAME_CLEARED && !vol3_is_bw1_era() &&
++        !EventWork_FlagGet(eventWork, VOL3_RED_DEFEATED)) {
++        /* The Castelia piers and Johto need Champion status for the ferry and badge quest. */
++        u16 zone = FieldScript_GetZoneIDFromGSystem(FieldScriptEnv_GetGameSystem(env));
++        if (zone < 1024 && (zone < 36 || zone > 40)) return FALSE;
++    }
++    return EventWork_FlagGet(eventWork, flag);
++}
++
+ BOOL ScriptCommand_Vm_VMStackPushFlag(VM *vm, FieldScriptEnv *env) {
+     EventWork *eventWork = GameData_GetEventWork(FieldScriptEnv_GetGameData(env));
+     u16 flag = ScriptReadAny(vm, env);
+ 
+-    VM_StackPush(vm, EventWork_FlagGet(eventWork, flag));
++    VM_StackPush(vm, StoryFlag(env, eventWork, flag));
+     return FALSE;
+ }
+ 
+@@ -1309,7 +1322,7 @@ BOOL ScriptCommand_Vm_FlagGet(VM *vm, FieldScriptEnv *env) {
+     u16 flag = ScriptReadAny(vm, env);
+     u16 *value = ScriptReadVar(vm, env);
+ 
+-    *value = EventWork_FlagGet(eventWork, flag);
++    *value = StoryFlag(env, eventWork, flag);
+     return FALSE;
+ }
+ 
+diff --git a/src/gfl/save/save_backup_system.c b/src/gfl/save/save_backup_system.c
+index b2b77ee..7db3e87 100644
+--- a/src/gfl/save/save_backup_system.c
++++ b/src/gfl/save/save_backup_system.c
+@@ -812,7 +812,6 @@ static void SaveData_BeginSave(SaveData *sv, BOOL blockSleep) {
+     NitroPort_CardBeginBatch();
+ #endif
+     vol3_save_set_flash_io(bb2_host_flash_read, bb2_host_flash_write);
+-    (void)vol3_save_write_to_flash(bb2_host_flash_write);
+ }
+ 
+ static void SaveData_CompareWithCard(SaveData *sv, u32 *changed, u32 *total) {
+@@ -933,6 +932,11 @@ static u32 SaveData_SaveStepSingle(SaveData *sv, BOOL *passEnded) {
+     u32 res;
+     bb2_make_save_ctx(sv, &bctx);
+     res = bb2_on_save_step_single(&bctx, &pe);
++    /* Only the completed main save can publish a pending chapter on Continue. */
++    if (res == SAVE_RESULT_OK && sv->mainOffset != sv->backupOffset &&
++        !vol3_save_write_to_flash(bb2_host_flash_write)) {
++        res = SAVE_RESULT_NG;
++    }
+     *passEnded = pe ? TRUE : FALSE;
+     return res;
+ }
+diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
+index 02b72a7..2d0c663 100644
+--- a/src/system/game/game_event_work.c
++++ b/src/system/game/game_event_work.c
+@@ -5,6 +5,7 @@
+ #include "system/game/game_event_work.h"
+ #include "bb2_ext_save.h"
+ #include "vol3_save_timeskip.h"
++#include "vol3_campaign.h"
+ 
+ // The event work save block: the work values and the flags of the scripts. The temporary flags, from
+ // EVENT_FLAG_TEMP_0, are not saved.
+@@ -43,6 +44,7 @@ void EventWork_FlagSet(EventWork *eventWork, u16 flag) {
+         u8 mask = (u8)(1u << (flag % 8));
+         if (!(*byte & mask)) {
+             *byte |= mask;
++            if (flag == VOL3_RED_DEFEATED) vol3_campaign_red_defeated();
+ #if defined(SDK_PORT_3DS)
+             {
+                 extern void LiveSyncGame_OnFlagChanged(u16 flagId, BOOL value);
+diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
+index 52080cf..1697d77 100644
+--- a/src/system/game/game_system.c
++++ b/src/system/game/game_system.c
+@@ -29,7 +29,8 @@
+ #include "system/system_aeabi.h"
+ #include "system/system_link_festival.h"
+ #include "system/zone/zone_data.h"
+-#include "vol3_save_timeskip.h"
++#include "vol3_campaign.h"
++#include "demo/title/title.h"
+ 
+ // The game system: the process that runs the game from the title screen's choice on, and the accessors of what it
+ // owns. The file's name is a guess, from the GameSystem and GSYS names: the ROM has no string for it. The functions'
+@@ -213,9 +214,9 @@ static BOOL GameSystem_End(GameProc *proc, u32 *state, void *param, void *work)
+         NitroPort_SpeedHold(128u, 1);
+     }
+ #endif
+-    if (vol3_save_is_bw2_intro_pending()) {
++    if (vol3_campaign_return_to_title()) {
+         GFL_SoundBGMStopImmediate();
+-        GameStart_NewGame();
++        GCTX_ProcManagerReplaceProc(OVERLAY_ID(162), &TITLE_PROC_FUNCTIONS, NULL);
+         return TRUE;
+     }
+     OS_ResetSystem(0);

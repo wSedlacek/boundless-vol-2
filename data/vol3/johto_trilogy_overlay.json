@@ -1,0 +1,2312 @@
+{
+  "schema": 1,
+  "description": "Boundless Vol. 3 Act III (Johto & Mt. Silver) 24-Route Trilogy Retabling (incl. Perrserker & Cursola for 100% 1,025-species coverage) + 24 Vault Reunion Boss Escalations.",
+  "routes": [
+    {
+      "enc_id": 148,
+      "name": "Route 29 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 162,
+          "name": "Furret",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 1,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 2,
+          "species": 189,
+          "name": "Jumpluff",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 3,
+          "species": 985,
+          "name": "Grookey",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 4,
+          "species": 206,
+          "name": "Dunsparce",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 5,
+          "species": 806,
+          "name": "Maushold",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 6,
+          "species": 18,
+          "name": "Pidgeot",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 7,
+          "species": 763,
+          "name": "Spidops",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 8,
+          "species": 18,
+          "name": "Pidgeot",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 9,
+          "species": 763,
+          "name": "Spidops",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 10,
+          "species": 206,
+          "name": "Dunsparce",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 11,
+          "species": 806,
+          "name": "Maushold",
+          "min_lv": 57,
+          "max_lv": 60
+        }
+      ]
+    },
+    {
+      "enc_id": 149,
+      "name": "Route 30 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 889,
+          "name": "Orbeetle",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 1,
+          "species": 718,
+          "name": "Florges",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 2,
+          "species": 430,
+          "name": "Honchkrow",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 3,
+          "species": 521,
+          "name": "Unfezant",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 4,
+          "species": 186,
+          "name": "Politoed",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 5,
+          "species": 168,
+          "name": "Ariados",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 6,
+          "species": 166,
+          "name": "Ledian",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 7,
+          "species": 729,
+          "name": "Lokix",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 8,
+          "species": 166,
+          "name": "Ledian",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 9,
+          "species": 729,
+          "name": "Lokix",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 10,
+          "species": 186,
+          "name": "Politoed",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 11,
+          "species": 168,
+          "name": "Ariados",
+          "min_lv": 57,
+          "max_lv": 60
+        }
+      ]
+    },
+    {
+      "enc_id": 150,
+      "name": "Route 31 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 428,
+          "name": "Lopunny",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 1,
+          "species": 430,
+          "name": "Honchkrow",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 2,
+          "species": 71,
+          "name": "Victreebel",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 3,
+          "species": 988,
+          "name": "Sobble",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 4,
+          "species": 166,
+          "name": "Ledian",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 5,
+          "species": 733,
+          "name": "Smoliv",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 6,
+          "species": 735,
+          "name": "Arboliva",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 7,
+          "species": 817,
+          "name": "Klawf",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 8,
+          "species": 735,
+          "name": "Arboliva",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 9,
+          "species": 817,
+          "name": "Klawf",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 10,
+          "species": 166,
+          "name": "Ledian",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 11,
+          "species": 733,
+          "name": "Smoliv",
+          "min_lv": 57,
+          "max_lv": 60
+        }
+      ]
+    },
+    {
+      "enc_id": 152,
+      "name": "Route 32 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 24,
+          "name": "Arbok",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 1,
+          "species": 103,
+          "name": "Exeggutor",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 2,
+          "species": 390,
+          "name": "Chimchar",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 3,
+          "species": 181,
+          "name": "Ampharos",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 4,
+          "species": 736,
+          "name": "Clodsire",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 5,
+          "species": 195,
+          "name": "Quagsire",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 6,
+          "species": 748,
+          "name": "Bellibolt",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 7,
+          "species": 71,
+          "name": "Victreebel",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 8,
+          "species": 748,
+          "name": "Bellibolt",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 9,
+          "species": 71,
+          "name": "Victreebel",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 10,
+          "species": 736,
+          "name": "Clodsire",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 11,
+          "species": 195,
+          "name": "Quagsire",
+          "min_lv": 58,
+          "max_lv": 61
+        }
+      ]
+    },
+    {
+      "enc_id": 153,
+      "name": "Route 33 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 722,
+          "name": "Ribombee",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 1,
+          "species": 994,
+          "name": "Fuecoco",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 2,
+          "species": 214,
+          "name": "Heracross",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 3,
+          "species": 143,
+          "name": "Snorlax",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 4,
+          "species": 205,
+          "name": "Forretress",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 5,
+          "species": 190,
+          "name": "Aipom",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 6,
+          "species": 424,
+          "name": "Ambipom",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 7,
+          "species": 921,
+          "name": "Scovillain",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 8,
+          "species": 424,
+          "name": "Ambipom",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 9,
+          "species": 921,
+          "name": "Scovillain",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 10,
+          "species": 205,
+          "name": "Forretress",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 11,
+          "species": 190,
+          "name": "Aipom",
+          "min_lv": 58,
+          "max_lv": 61
+        }
+      ]
+    },
+    {
+      "enc_id": 154,
+      "name": "Route 34 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 65,
+          "name": "Alakazam",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 1,
+          "species": 787,
+          "name": "Dedenne",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 2,
+          "species": 301,
+          "name": "Delcatty",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 3,
+          "species": 132,
+          "name": "Ditto",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 4,
+          "species": 210,
+          "name": "Granbull",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 5,
+          "species": 97,
+          "name": "Hypno",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 6,
+          "species": 923,
+          "name": "Sylveon",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 7,
+          "species": 836,
+          "name": "Tinkaton",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 8,
+          "species": 923,
+          "name": "Sylveon",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 9,
+          "species": 836,
+          "name": "Tinkaton",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 10,
+          "species": 210,
+          "name": "Granbull",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 11,
+          "species": 97,
+          "name": "Hypno",
+          "min_lv": 59,
+          "max_lv": 62
+        }
+      ]
+    },
+    {
+      "enc_id": 155,
+      "name": "Route 35 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 808,
+          "name": "Bewear",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 1,
+          "species": 256,
+          "name": "Combusken",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 2,
+          "species": 718,
+          "name": "Florges",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 3,
+          "species": 34,
+          "name": "Nidoking",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 4,
+          "species": 31,
+          "name": "Nidoqueen",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 5,
+          "species": 469,
+          "name": "Yanmega",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 6,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 7,
+          "species": 925,
+          "name": "Flamigo",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 8,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 9,
+          "species": 925,
+          "name": "Flamigo",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 10,
+          "species": 31,
+          "name": "Nidoqueen",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 11,
+          "species": 469,
+          "name": "Yanmega",
+          "min_lv": 59,
+          "max_lv": 62
+        }
+      ]
+    },
+    {
+      "enc_id": 156,
+      "name": "Route 36 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 59,
+          "name": "Arcanine",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 1,
+          "species": 718,
+          "name": "Florges",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 2,
+          "species": 388,
+          "name": "Grotle",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 3,
+          "species": 778,
+          "name": "Gumshoos",
+          "min_lv": 58,
+          "max_lv": 62
+        },
+        {
+          "slot": 4,
+          "species": 185,
+          "name": "Sudowoodo",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 5,
+          "species": 38,
+          "name": "Ninetales",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 6,
+          "species": 234,
+          "name": "Stantler",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 7,
+          "species": 1009,
+          "name": "Wyrdeer",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 8,
+          "species": 234,
+          "name": "Stantler",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 9,
+          "species": 1009,
+          "name": "Wyrdeer",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 10,
+          "species": 185,
+          "name": "Sudowoodo",
+          "min_lv": 59,
+          "max_lv": 62
+        },
+        {
+          "slot": 11,
+          "species": 38,
+          "name": "Ninetales",
+          "min_lv": 59,
+          "max_lv": 62
+        }
+      ]
+    },
+    {
+      "enc_id": 157,
+      "name": "Route 37 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 59,
+          "name": "Arcanine",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 1,
+          "species": 168,
+          "name": "Ariados",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 2,
+          "species": 421,
+          "name": "Cherrim",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 3,
+          "species": 166,
+          "name": "Ledian",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 4,
+          "species": 1009,
+          "name": "Wyrdeer",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 5,
+          "species": 38,
+          "name": "Ninetales",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 6,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 7,
+          "species": 839,
+          "name": "Lurantis",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 8,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 9,
+          "species": 839,
+          "name": "Lurantis",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 10,
+          "species": 1009,
+          "name": "Wyrdeer",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 11,
+          "species": 38,
+          "name": "Ninetales",
+          "min_lv": 60,
+          "max_lv": 63
+        }
+      ]
+    },
+    {
+      "enc_id": 159,
+      "name": "Route 38 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 181,
+          "name": "Ampharos",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 1,
+          "species": 809,
+          "name": "Chespin",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 2,
+          "species": 772,
+          "name": "Dubwool",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 3,
+          "species": 924,
+          "name": "Farigiraf",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 4,
+          "species": 128,
+          "name": "Tauros",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 5,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 6,
+          "species": 78,
+          "name": "Rapidash",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 7,
+          "species": 754,
+          "name": "Mudsdale",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 8,
+          "species": 78,
+          "name": "Rapidash",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 9,
+          "species": 754,
+          "name": "Mudsdale",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 10,
+          "species": 128,
+          "name": "Tauros",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 11,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 60,
+          "max_lv": 63
+        }
+      ]
+    },
+    {
+      "enc_id": 160,
+      "name": "Route 39 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 531,
+          "name": "Audino",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 1,
+          "species": 242,
+          "name": "Blissey",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 2,
+          "species": 85,
+          "name": "Dodrio",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 3,
+          "species": 812,
+          "name": "Fennekin",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 4,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 5,
+          "species": 128,
+          "name": "Tauros",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 6,
+          "species": 924,
+          "name": "Farigiraf",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 7,
+          "species": 774,
+          "name": "Boltund",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 8,
+          "species": 924,
+          "name": "Farigiraf",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 9,
+          "species": 774,
+          "name": "Boltund",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 10,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 11,
+          "species": 128,
+          "name": "Tauros",
+          "min_lv": 60,
+          "max_lv": 63
+        }
+      ]
+    },
+    {
+      "enc_id": 163,
+      "name": "Route 42 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 181,
+          "name": "Ampharos",
+          "min_lv": 60,
+          "max_lv": 64
+        },
+        {
+          "slot": 1,
+          "species": 1010,
+          "name": "Annihilape",
+          "min_lv": 60,
+          "max_lv": 64
+        },
+        {
+          "slot": 2,
+          "species": 628,
+          "name": "Braviary",
+          "min_lv": 60,
+          "max_lv": 64
+        },
+        {
+          "slot": 3,
+          "species": 22,
+          "name": "Fearow",
+          "min_lv": 60,
+          "max_lv": 64
+        },
+        {
+          "slot": 4,
+          "species": 57,
+          "name": "Primeape",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 5,
+          "species": 55,
+          "name": "Golduck",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 6,
+          "species": 767,
+          "name": "Kilwattrel",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 7,
+          "species": 746,
+          "name": "Barrskewda",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 8,
+          "species": 767,
+          "name": "Kilwattrel",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 9,
+          "species": 746,
+          "name": "Barrskewda",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 10,
+          "species": 57,
+          "name": "Primeape",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 11,
+          "species": 55,
+          "name": "Golduck",
+          "min_lv": 61,
+          "max_lv": 64
+        }
+      ]
+    },
+    {
+      "enc_id": 164,
+      "name": "Route 43 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 424,
+          "name": "Ambipom",
+          "min_lv": 60,
+          "max_lv": 64
+        },
+        {
+          "slot": 1,
+          "species": 774,
+          "name": "Boltund",
+          "min_lv": 60,
+          "max_lv": 64
+        },
+        {
+          "slot": 2,
+          "species": 924,
+          "name": "Farigiraf",
+          "min_lv": 60,
+          "max_lv": 64
+        },
+        {
+          "slot": 3,
+          "species": 804,
+          "name": "Heliolisk",
+          "min_lv": 60,
+          "max_lv": 64
+        },
+        {
+          "slot": 4,
+          "species": 49,
+          "name": "Venomoth",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 5,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 6,
+          "species": 180,
+          "name": "Flaaffy",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 7,
+          "species": 793,
+          "name": "Vikavolt",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 8,
+          "species": 180,
+          "name": "Flaaffy",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 9,
+          "species": 793,
+          "name": "Vikavolt",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 10,
+          "species": 49,
+          "name": "Venomoth",
+          "min_lv": 61,
+          "max_lv": 64
+        },
+        {
+          "slot": 11,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 61,
+          "max_lv": 64
+        }
+      ]
+    },
+    {
+      "enc_id": 166,
+      "name": "Route 44 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 359,
+          "name": "Absol",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 1,
+          "species": 334,
+          "name": "Altaria",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 2,
+          "species": 225,
+          "name": "Delibird",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 3,
+          "species": 924,
+          "name": "Farigiraf",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 4,
+          "species": 465,
+          "name": "Tangrowth",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 5,
+          "species": 463,
+          "name": "Lickilicky",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 6,
+          "species": 461,
+          "name": "Weavile",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 7,
+          "species": 955,
+          "name": "Cetitan",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 8,
+          "species": 461,
+          "name": "Weavile",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 9,
+          "species": 955,
+          "name": "Cetitan",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 10,
+          "species": 465,
+          "name": "Tangrowth",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 11,
+          "species": 463,
+          "name": "Lickilicky",
+          "min_lv": 62,
+          "max_lv": 65
+        }
+      ]
+    },
+    {
+      "enc_id": 182,
+      "name": "Route 45 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 625,
+          "name": "Bisharp",
+          "min_lv": 62,
+          "max_lv": 66
+        },
+        {
+          "slot": 1,
+          "species": 534,
+          "name": "Conkeldurr",
+          "min_lv": 62,
+          "max_lv": 66
+        },
+        {
+          "slot": 2,
+          "species": 232,
+          "name": "Donphan",
+          "min_lv": 62,
+          "max_lv": 66
+        },
+        {
+          "slot": 3,
+          "species": 530,
+          "name": "Excadrill",
+          "min_lv": 62,
+          "max_lv": 66
+        },
+        {
+          "slot": 4,
+          "species": 472,
+          "name": "Gliscor",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 5,
+          "species": 227,
+          "name": "Skarmory",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 6,
+          "species": 1020,
+          "name": "Archaludon",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 7,
+          "species": 1055,
+          "name": "Great Tusk",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 8,
+          "species": 1020,
+          "name": "Archaludon",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 9,
+          "species": 1055,
+          "name": "Great Tusk",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 10,
+          "species": 472,
+          "name": "Gliscor",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 11,
+          "species": 227,
+          "name": "Skarmory",
+          "min_lv": 63,
+          "max_lv": 66
+        }
+      ]
+    },
+    {
+      "enc_id": 161,
+      "name": "Route 46 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 232,
+          "name": "Donphan",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 1,
+          "species": 472,
+          "name": "Gliscor",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 2,
+          "species": 105,
+          "name": "Marowak",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 3,
+          "species": 754,
+          "name": "Mudsdale",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 4,
+          "species": 76,
+          "name": "Golem",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 5,
+          "species": 22,
+          "name": "Fearow",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 6,
+          "species": 724,
+          "name": "Lycanroc",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 7,
+          "species": 800,
+          "name": "Garganacl",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 8,
+          "species": 724,
+          "name": "Lycanroc",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 9,
+          "species": 800,
+          "name": "Garganacl",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 10,
+          "species": 76,
+          "name": "Golem",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 11,
+          "species": 22,
+          "name": "Fearow",
+          "min_lv": 62,
+          "max_lv": 65
+        }
+      ]
+    },
+    {
+      "enc_id": 183,
+      "name": "Route 47 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 85,
+          "name": "Dodrio",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 1,
+          "species": 326,
+          "name": "Grumpig",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 2,
+          "species": 929,
+          "name": "Oricorio",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 3,
+          "species": 976,
+          "name": "Palossand",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 4,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 5,
+          "species": 132,
+          "name": "Ditto",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 6,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 7,
+          "species": 925,
+          "name": "Flamigo",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 8,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 9,
+          "species": 925,
+          "name": "Flamigo",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 10,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 11,
+          "species": 132,
+          "name": "Ditto",
+          "min_lv": 62,
+          "max_lv": 65
+        }
+      ]
+    },
+    {
+      "enc_id": 184,
+      "name": "Route 48 (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 59,
+          "name": "Arcanine",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 1,
+          "species": 626,
+          "name": "Bouffalant",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 2,
+          "species": 1031,
+          "name": "Dudnsparce",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 3,
+          "species": 450,
+          "name": "Hippowdon",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 4,
+          "species": 128,
+          "name": "Tauros",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 5,
+          "species": 924,
+          "name": "Farigiraf",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 6,
+          "species": 770,
+          "name": "Diggersby",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 7,
+          "species": 754,
+          "name": "Mudsdale",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 8,
+          "species": 770,
+          "name": "Diggersby",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 9,
+          "species": 754,
+          "name": "Mudsdale",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 10,
+          "species": 128,
+          "name": "Tauros",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 11,
+          "species": 924,
+          "name": "Farigiraf",
+          "min_lv": 62,
+          "max_lv": 65
+        }
+      ]
+    },
+    {
+      "enc_id": 173,
+      "name": "Sprout Tower 2F (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 71,
+          "name": "Victreebel",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 1,
+          "species": 358,
+          "name": "Chimecho",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 2,
+          "species": 94,
+          "name": "Gengar",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 3,
+          "species": 429,
+          "name": "Mismagius",
+          "min_lv": 56,
+          "max_lv": 60
+        },
+        {
+          "slot": 4,
+          "species": 1035,
+          "name": "Sinistcha",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 5,
+          "species": 1049,
+          "name": "Bramblghst",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 6,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 7,
+          "species": 437,
+          "name": "Bronzong",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 8,
+          "species": 164,
+          "name": "Noctowl",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 9,
+          "species": 437,
+          "name": "Bronzong",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 10,
+          "species": 1035,
+          "name": "Sinistcha",
+          "min_lv": 57,
+          "max_lv": 60
+        },
+        {
+          "slot": 11,
+          "species": 1049,
+          "name": "Bramblghst",
+          "min_lv": 57,
+          "max_lv": 60
+        }
+      ]
+    },
+    {
+      "enc_id": 175,
+      "name": "Union Cave 1F (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 530,
+          "name": "Excadrill",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 1,
+          "species": 632,
+          "name": "Durant",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 2,
+          "species": 76,
+          "name": "Golem",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 3,
+          "species": 800,
+          "name": "Garganacl",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 4,
+          "species": 824,
+          "name": "Perrserker",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 5,
+          "species": 208,
+          "name": "Steelix",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 6,
+          "species": 195,
+          "name": "Quagsire",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 7,
+          "species": 306,
+          "name": "Aggron",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 8,
+          "species": 195,
+          "name": "Quagsire",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 9,
+          "species": 306,
+          "name": "Aggron",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 10,
+          "species": 824,
+          "name": "Perrserker",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 11,
+          "species": 208,
+          "name": "Steelix",
+          "min_lv": 58,
+          "max_lv": 61
+        }
+      ]
+    },
+    {
+      "enc_id": 178,
+      "name": "Ilex Forest (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 872,
+          "name": "Shiinotic",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 1,
+          "species": 1019,
+          "name": "Sirfetch'd",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 2,
+          "species": 402,
+          "name": "Kricketune",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 3,
+          "species": 919,
+          "name": "Trevenant",
+          "min_lv": 57,
+          "max_lv": 61
+        },
+        {
+          "slot": 4,
+          "species": 12,
+          "name": "Butterfree",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 5,
+          "species": 15,
+          "name": "Beedrill",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 6,
+          "species": 889,
+          "name": "Orbeetle",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 7,
+          "species": 993,
+          "name": "Meowscrada",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 8,
+          "species": 889,
+          "name": "Orbeetle",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 9,
+          "species": 993,
+          "name": "Meowscrada",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 10,
+          "species": 12,
+          "name": "Butterfree",
+          "min_lv": 58,
+          "max_lv": 61
+        },
+        {
+          "slot": 11,
+          "species": 15,
+          "name": "Beedrill",
+          "min_lv": 58,
+          "max_lv": 61
+        }
+      ]
+    },
+    {
+      "enc_id": 171,
+      "name": "Burned Tower 1F (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 833,
+          "name": "Ceruledge",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 1,
+          "species": 609,
+          "name": "Chandelure",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 2,
+          "species": 477,
+          "name": "Dusknoir",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 3,
+          "species": 1023,
+          "name": "Cursola",
+          "min_lv": 59,
+          "max_lv": 63
+        },
+        {
+          "slot": 4,
+          "species": 157,
+          "name": "Typhlosion",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 5,
+          "species": 467,
+          "name": "Magmortar",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 6,
+          "species": 110,
+          "name": "Weezing",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 7,
+          "species": 229,
+          "name": "Houndoom",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 8,
+          "species": 110,
+          "name": "Weezing",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 9,
+          "species": 229,
+          "name": "Houndoom",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 10,
+          "species": 157,
+          "name": "Typhlosion",
+          "min_lv": 60,
+          "max_lv": 63
+        },
+        {
+          "slot": 11,
+          "species": 467,
+          "name": "Magmortar",
+          "min_lv": 60,
+          "max_lv": 63
+        }
+      ]
+    },
+    {
+      "enc_id": 208,
+      "name": "Ice Path 1F (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 1005,
+          "name": "Baxcalibur",
+          "min_lv": 62,
+          "max_lv": 66
+        },
+        {
+          "slot": 1,
+          "species": 955,
+          "name": "Cetitan",
+          "min_lv": 62,
+          "max_lv": 66
+        },
+        {
+          "slot": 2,
+          "species": 615,
+          "name": "Cryogonal",
+          "min_lv": 62,
+          "max_lv": 66
+        },
+        {
+          "slot": 3,
+          "species": 473,
+          "name": "Mamoswine",
+          "min_lv": 62,
+          "max_lv": 66
+        },
+        {
+          "slot": 4,
+          "species": 797,
+          "name": "Frosmoth",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 5,
+          "species": 461,
+          "name": "Weavile",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 6,
+          "species": 951,
+          "name": "Avalugg",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 7,
+          "species": 1026,
+          "name": "Arctozolt",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 8,
+          "species": 951,
+          "name": "Avalugg",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 9,
+          "species": 1026,
+          "name": "Arctozolt",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 10,
+          "species": 797,
+          "name": "Frosmoth",
+          "min_lv": 63,
+          "max_lv": 66
+        },
+        {
+          "slot": 11,
+          "species": 461,
+          "name": "Weavile",
+          "min_lv": 63,
+          "max_lv": 66
+        }
+      ]
+    },
+    {
+      "enc_id": 214,
+      "name": "Whirl Islands 1F (Johto \u2014 Act III)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 526,
+          "name": "Gigalith",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 1,
+          "species": 76,
+          "name": "Golem",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 2,
+          "species": 437,
+          "name": "Bronzong",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 3,
+          "species": 423,
+          "name": "Gastrodon",
+          "min_lv": 61,
+          "max_lv": 65
+        },
+        {
+          "slot": 4,
+          "species": 1023,
+          "name": "Cursola",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 5,
+          "species": 297,
+          "name": "Hariyama",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 6,
+          "species": 359,
+          "name": "Absol",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 7,
+          "species": 358,
+          "name": "Chimecho",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 8,
+          "species": 359,
+          "name": "Absol",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 9,
+          "species": 358,
+          "name": "Chimecho",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 10,
+          "species": 1023,
+          "name": "Cursola",
+          "min_lv": 62,
+          "max_lv": 65
+        },
+        {
+          "slot": 11,
+          "species": 297,
+          "name": "Hariyama",
+          "min_lv": 62,
+          "max_lv": 65
+        }
+      ]
+    }
+  ],
+  "boss_escalations": [
+    {
+      "tid": 1086,
+      "name": "Falkner",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1108,
+      "name": "Bugsy",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1141,
+      "name": "Whitney",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1070,
+      "name": "Morty",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1059,
+      "name": "Chuck",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1061,
+      "name": "Jasmine",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1153,
+      "name": "Pryce",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1213,
+      "name": "Clair",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1083,
+      "name": "Silver #1",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1244,
+      "name": "Silver #2",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1260,
+      "name": "Silver #3",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1235,
+      "name": "Lysandre #1",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1236,
+      "name": "Lysandre #2",
+      "level_delta": 0,
+      "ev_tier": "reunion_boss"
+    },
+    {
+      "tid": 1237,
+      "name": "Will",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 1238,
+      "name": "Koga",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 1239,
+      "name": "Bruno",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 1242,
+      "name": "Karen",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 1243,
+      "name": "Champion Lance",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 834,
+      "name": "Red (Mt. Silver)",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 1254,
+      "name": "Hilda (Mt. Silver)",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 1255,
+      "name": "Hilbert (Mt. Silver)",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 582,
+      "name": "Alder",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 456,
+      "name": "Cynthia (Undella)",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    },
+    {
+      "tid": 1261,
+      "name": "Cynthia (Johto)",
+      "level_delta": 0,
+      "ev_tier": "pinnacle"
+    }
+  ]
+}

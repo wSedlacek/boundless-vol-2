@@ -1,4 +1,7 @@
-import { BLANK_GIF, TR_SPR_IMG, TYPES, TYPE_EFF, esc } from '../assets';
+import { upgradeTrackerActionPill } from '../components/guide/action-pill';
+import { battleHeader, dossierButton, starterSwitch, syncStarterSwitch } from '../components/guide/battle-header';
+import { STAT_LABELS as TRADE_BASE_STAT_LABELS } from '../components/guide/stats';
+import { BLANK_GIF, TR_SPR_IMG, TYPES, TYPE_EFF, esc, typeIconHtml } from '../assets';
 import { DEX_BY_I, DEX_IDX, ensureDexIndexLoaded, onDexIdxReady } from '../data';
 import { isElement, isHtmlElement } from '../dom-guards';
 import {
@@ -18,10 +21,10 @@ import {
   computeV2WeaknessHeat,
   extractPlaybookPlans,
   parseMonCardsFromDom,
-  renderV2LedgerGridHtml,
+  mountRoster,
+  releaseRosters,
   renderV2StandalonePlaybookHtml,
   resolveRosterFromContext,
-  upgradeTrackerActionPill,
 } from './editorial-bosses';
 import type { EditorialHydrationContext, V2RosterMon } from './editorial-bosses';
 import { upgradeEncounterContainerV2, upgradeRouteTrainerCardV2 } from './editorial-routes';
@@ -137,37 +140,6 @@ function lookupMonEditorialArt(mon: V2RosterMon | undefined): EditorialArtEntry 
   return lookupCatalogByText(mon.name);
 }
 
-function ensureUnifiedActionPill(lbl: HTMLLabelElement, idle: string, done: string): void {
-  if (lbl.classList.contains('trk-action-pill')) {
-    return;
-  }
-  const cb = lbl.querySelector<HTMLInputElement>('input.trk-cb[data-trk]');
-  if (!cb) {
-    return;
-  }
-  lbl.classList.remove('trk-cb-only', 'trk-pill-sm');
-  lbl.classList.add('trk-action-pill');
-  lbl.dataset['trkVerbIdle'] = idle;
-  lbl.dataset['trkVerbDone'] = done;
-
-  const isDone = cb.checked;
-  lbl.classList.toggle('trk-done', isDone);
-  const existingTxt = lbl.querySelector<HTMLElement>('.trk-pill-txt');
-  if (existingTxt) {
-    existingTxt.dataset['trkIdle'] = idle;
-    existingTxt.dataset['trkDone'] = done;
-    existingTxt.textContent = isDone ? done : idle;
-  } else {
-    const span = lbl.ownerDocument.createElement('span');
-    span.className = 'trk-pill-txt';
-    span.dataset['trkIdle'] = idle;
-    span.dataset['trkDone'] = done;
-    span.textContent = isDone ? done : idle;
-    lbl.append(span);
-  }
-  lbl.setAttribute('aria-label', isDone ? `${done}: click to unmark` : idle);
-}
-
 function lookupCatalogByText(raw: string): EditorialArtEntry | undefined {
   const lower = raw.trim().toLowerCase();
   if (!lower) {
@@ -184,13 +156,7 @@ function lookupCatalogByText(raw: string): EditorialArtEntry | undefined {
 }
 
 function resolveChoiceOptionArt(opt: HTMLElement): EditorialArtEntry | undefined {
-  const pidxRaw = opt.dataset['choicePidx'];
-  if (pidxRaw) {
-    const pidx = Number(pidxRaw);
-    if (Number.isFinite(pidx) && DEX_EDITORIAL_ART[pidx]) {
-      return DEX_EDITORIAL_ART[pidx];
-    }
-  }
+  // choicePidx is a ROM slot, which can differ from the National Dex number.
   const valRaw = (opt.dataset['choiceVal'] || '').trim().toLowerCase();
   if (valRaw && Object.hasOwn(EDITORIAL_ART_CATALOG, valRaw)) {
     return EDITORIAL_ART_CATALOG[valRaw as keyof typeof EDITORIAL_ART_CATALOG];
@@ -363,34 +329,6 @@ function normalizeLearnsetBpCells(root: ParentNode): void {
         bpCell.textContent = 'Var';
       }
     });
-}
-
-function upgradeTmChipsV2(root: ParentNode): void {
-  collectNodes<HTMLElement>(root, '.tm-chip').forEach((chip) => {
-    const inlineBg = chip.style.backgroundColor || chip.style.background;
-    if (inlineBg) {
-      if (!chip.style.getPropertyValue('--tm-type-col')) {
-        chip.style.setProperty('--tm-type-col', inlineBg);
-      }
-      chip.style.removeProperty('background');
-      chip.style.removeProperty('background-color');
-      chip.style.removeProperty('color');
-    }
-    if (!chip.querySelector('.tm-code')) {
-      const raw = cleanText(chip.textContent);
-      const match = /^((?:TM|HM)\d+)\s+(.+)$/i.exec(raw);
-      if (match?.[1] && match[2]) {
-        const doc = chip.ownerDocument;
-        const codeSpan = doc.createElement('span');
-        codeSpan.className = 'tm-code';
-        codeSpan.textContent = match[1].toUpperCase();
-        const mvSpan = doc.createElement('span');
-        mvSpan.className = 'tm-mv';
-        mvSpan.textContent = match[2];
-        chip.replaceChildren(codeSpan, doc.createTextNode(' '), mvSpan);
-      }
-    }
-  });
 }
 
 const TRADE_SWAP_SVG =
@@ -643,8 +581,6 @@ function upgradeTradePlate(card: HTMLElement): void {
   }
 }
 
-const TRADE_BASE_STAT_LABELS = ['HP', 'ATK', 'DEF', 'SPA', 'SPD', 'SPE'] as const;
-
 function lookupTradeDexEntry(dexId: number): DexEntry | undefined {
   if (!Number.isFinite(dexId) || dexId <= 0) {
     return undefined;
@@ -759,7 +695,7 @@ export function upgradeAppendixTradeCards(root: ParentNode): void {
     kicker.innerHTML = `${TRADE_SWAP_SVG}<span class="truncate">${esc(kickerParts.join(' · '))}</span>`;
     topbar.append(kicker);
     if (trkLbl) {
-      ensureUnifiedActionPill(trkLbl, 'Obtained', 'Obtained');
+      upgradeTrackerActionPill(trkLbl, 'Obtained');
       topbar.append(trkLbl);
     }
 
@@ -983,7 +919,8 @@ export function upgradeAppendixTradeCards(root: ParentNode): void {
 }
 
 function upgradeGiftAndStaticPlates(root: ParentNode): void {
-  upgradeTmChipsV2(root);
+  // Cached chapters predate the move to modal-only compatibility lists.
+  collectNodes(root, '.gift-page .gp-tm-block').forEach((block) => block.remove());
   normalizeLearnsetBpCells(root);
 
   collectNodes<HTMLElement>(root, '.gift-page').forEach((card) => {
@@ -997,10 +934,6 @@ function upgradeGiftAndStaticPlates(root: ParentNode): void {
       .forEach((panel) => {
         panel.classList.add('v2-gp-subpanel');
       });
-
-    card.querySelectorAll<HTMLElement>('.gp-tm-block').forEach((el) => {
-      el.remove();
-    });
 
     const banner = card.querySelector<HTMLElement>(':scope > .gp-banner');
     if (banner) {
@@ -1047,7 +980,7 @@ function upgradeGiftAndStaticPlates(root: ParentNode): void {
       }
       const actionLbl = card.querySelector<HTMLLabelElement>(':scope > .gp-topbar > label.trk-pill-lbl');
       if (actionLbl) {
-        ensureUnifiedActionPill(actionLbl, 'Obtained', 'Obtained');
+        upgradeTrackerActionPill(actionLbl, 'Obtained');
       }
     }
 
@@ -1382,6 +1315,23 @@ function resolveMiniBossTrainerSlugs(card: HTMLElement): Array<string> {
   );
 }
 
+function populateMiniRosters(
+  root: HTMLElement,
+  groups: Parameters<typeof renderMiniBossRostersHtml>[0],
+  ctx?: EditorialHydrationContext,
+) {
+  root.querySelectorAll<HTMLElement>('[data-mini-team]').forEach((target, i) => {
+    const entry = groups[i];
+    if (entry) {
+      mountRoster(target, entry.mons, undefined, {
+        ctx,
+        formatLabel: entry.group.format || undefined,
+        hasLeftScout: true,
+      });
+    }
+  });
+}
+
 function renderMiniBossRostersHtml(
   resolvedGroups: ReadonlyArray<{ readonly group: MiniBossRosterGroup; readonly mons: ReadonlyArray<V2RosterMon> }>,
   ctx?: EditorialHydrationContext,
@@ -1408,7 +1358,7 @@ function renderMiniBossRostersHtml(
         scoutTags.push(
           '<span class="v2-mb-scout-tag">' +
             '<span>WEAK</span>' +
-            `<i class="t-img t-bg-${esc(topWeak.typeSlug)}" role="img" aria-label="${esc(topWeak.typeName)}" title="${esc(topWeak.typeName)}"></i>` +
+            typeIconHtml(topWeak.typeName, topWeak.typeSlug) +
             `<span class="v2-mb-scout-ratio">${topWeak.count}/${topWeak.total}</span>` +
             '</span>',
         );
@@ -1419,16 +1369,14 @@ function renderMiniBossRostersHtml(
       const scoutInlineHtml =
         scoutTags.length > 0 ? `<span class="v2-mb-scout-inline max-[640px]:hidden">${scoutTags.join('')}</span>` : '';
 
-      const dossierBtn = group.tid
-        ? `<button type="button" class="v2-calc-btn v2-dossier-btn v2-btn-sm" data-trainer-link="${esc(group.tid)}" title="Open full trainer scouting dossier">Dossier</button>`
-        : '';
+      const dossierBtn = group.tid ? dossierButton(group.tid) : '';
       return (
         '<div class="v2-mb-roster-group">' +
         '<div class="v2-roster-bar">' +
         `<span class="v2-mb-roster-title">${esc(barTitle)}${fmtBadge}${scoutInlineHtml}</span>` +
         `<span class="v2-roster-acts">${dossierBtn}</span>` +
         '</div>' +
-        renderV2LedgerGridHtml(mons, undefined, { ctx, formatLabel: group.format || undefined, hasLeftScout: true }) +
+        '<div class="contents" data-mini-team></div>' +
         '</div>'
       );
     })
@@ -1458,16 +1406,14 @@ function syncSingleMiniBossCard(
   if (data.hasStarterBranch) {
     card.dataset['v2MbStarter'] = starter;
     card.dataset['starter'] = starter;
-    card.querySelectorAll<HTMLElement>('[data-v2-mb-starter]').forEach((btn) => {
-      const isOn = btn.dataset['v2MbStarter'] === starter;
-      btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-      btn.classList.toggle('active', isOn);
-    });
+    syncStarterSwitch(card, starter);
   }
 
   const slot = card.querySelector<HTMLElement>('[data-v2-mb-rosters]');
   if (slot) {
+    releaseRosters(slot);
     slot.innerHTML = renderMiniBossRostersHtml(resolved, ctx);
+    populateMiniRosters(slot, resolved, ctx);
   }
 
   const scoutBand = card.querySelector<HTMLElement>('[data-v2-mb-scout]');
@@ -1729,13 +1675,7 @@ function mountMiniBossCardSpec(
   const regNumText = formatMiniBossCountBadge(resolved.length, allMons.length, extracted.subtitle);
   const deckBodyHtml = buildMiniBossDeckBodyHtml(spec.descHtml);
 
-  const starterSwitcherHtml = extracted.hasStarterBranch
-    ? '<div class="v2-seg v2-st-seg rounded-[4px]" role="group" aria-label="Your starter">' +
-      `<button type="button" class="rounded-[3px]" data-v2-mb-starter="snivy" data-st="snivy" aria-pressed="${shared.initialStarter === 'snivy'}">SNIVY</button>` +
-      `<button type="button" class="rounded-[3px]" data-v2-mb-starter="tepig" data-st="tepig" aria-pressed="${shared.initialStarter === 'tepig'}">TEPIG</button>` +
-      `<button type="button" class="rounded-[3px]" data-v2-mb-starter="oshawott" data-st="oshawott" aria-pressed="${shared.initialStarter === 'oshawott'}">OSHAWOTT</button>` +
-      '</div>'
-    : '';
+  const starterSwitcherHtml = extracted.hasStarterBranch ? starterSwitch(shared.initialStarter, true) : '';
 
   const scoutHtml = buildScoutingInnerHtml(allMons, shared.diff, maxLv || extracted.aceCapBase, shared.ctx, 'ACE LV');
 
@@ -1751,10 +1691,7 @@ function mountMiniBossCardSpec(
   const wrapper = doc.createElement('div');
   wrapper.className = `v2-mb-shell${layoutSuffix}`;
   wrapper.innerHTML =
-    '<header class="v2-folio-bar">' +
-    `<div class="v2-folio-id"><span class="v2-folio-rule"></span><strong>${esc(shared.kickerLead)}</strong><span>${esc(kickerSub)}</span></div>` +
-    `<div class="v2-ctrls">${starterSwitcherHtml}</div>` +
-    '</header>' +
+    battleHeader(displayTitle, shared.kickerLead, kickerSub, starterSwitcherHtml) +
     `<div class="v2-boss-spread${layoutSuffix}">` +
     `<aside class="v2-spine" aria-hidden="true"><span>${esc(spineTop)}</span><strong>${esc(spineBottom)}</strong></aside>` +
     '<section class="v2-boss-left">' +
@@ -1785,13 +1722,15 @@ function mountMiniBossCardSpec(
     spec.playbookHtml;
 
   if (spec.trackerLabel) {
-    upgradeTrackerActionPill(spec.trackerLabel, 'Defeated', 'Defeated');
+    upgradeTrackerActionPill(spec.trackerLabel, 'Defeated');
     const ctrls = wrapper.querySelector('.v2-ctrls');
     if (ctrls) {
       ctrls.append(spec.trackerLabel);
     }
   }
 
+  releaseRosters(targetCard);
+  populateMiniRosters(wrapper, resolved, shared.ctx);
   targetCard.replaceChildren();
   while (wrapper.firstChild) {
     targetCard.append(wrapper.firstChild);
@@ -2370,7 +2309,7 @@ export function syncChecklistProgressV2(root: ParentNode): void {
   });
 }
 
-function upgradeChapterChecklistsAndStoryBeats(root: ParentNode): void {
+export function upgradeChapterChecklistsAndStoryBeats(root: ParentNode): void {
   collectNodes<HTMLElement>(root, CHECKLIST_BOX_SELECTOR).forEach((box) => {
     box.classList.add('ed-field-checklist');
     const isObj = box.classList.contains('obj-box') || box.classList.contains('ch-obj-box');
@@ -2439,7 +2378,7 @@ function upgradeChapterChecklistsAndStoryBeats(root: ParentNode): void {
 
     const actionLbl = card.querySelector<HTMLLabelElement>(':scope > .ev-beat-top .ev-beat-acts > label.trk-pill-lbl');
     if (actionLbl) {
-      ensureUnifiedActionPill(actionLbl, 'Done', 'Done');
+      upgradeTrackerActionPill(actionLbl, 'Done');
     }
 
     card.dataset['edExtrasV2'] = '1';
@@ -2600,7 +2539,7 @@ function splitStageHtmlSentences(html: string): Array<string> {
   return sentences;
 }
 
-function upgradeWalkthroughStagesV2(root: ParentNode): void {
+export function upgradeWalkthroughStagesV2(root: ParentNode): void {
   collectNodes<HTMLElement>(root, '.wt-stage').forEach((stage) => {
     if (stage.dataset['v2Stage'] === '1') {
       return;

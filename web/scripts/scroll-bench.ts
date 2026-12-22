@@ -246,7 +246,7 @@ try {
             const page = await browser.newPage({ viewport: { width, height }, serviceWorkers: 'block' });
             const errors: string[] = [];
             page.on('pageerror', (e) => errors.push(e.message));
-            await page.goto(baseURL + (kind === 'distant' ? '#ch-3' : ''));
+            await page.goto(baseURL + (kind === 'distant' ? 'guide/vol2/ch-3' : ''));
             if (kind === 'distant') {
               await page.waitForFunction(() => scrollY > 0 && !document.documentElement.dataset['bootHash']);
             }
@@ -259,11 +259,11 @@ try {
             await page.waitForTimeout(500);
             if (kind === 'wheel' && (await page.locator('#view-guide[data-milestone]').count())) {
               await page.locator('.j-step[data-sec="ch-2"]').click();
-              await page.waitForFunction(() => location.hash === '#ch-2' && scrollY > 0);
+              await page.waitForFunction(() => location.pathname === '/guide/vol2/ch-2' && scrollY > 0);
             }
             if (kind === 'backward') {
               await page.locator('.j-step[data-sec="ch-8"]').click();
-              await page.waitForFunction(() => location.hash === '#ch-8' && scrollY > 0);
+              await page.waitForFunction(() => location.pathname === '/guide/vol2/ch-8' && scrollY > 0);
               await page.waitForTimeout(700);
             }
             if (['distant', 'forward', 'backward'].includes(kind)) {

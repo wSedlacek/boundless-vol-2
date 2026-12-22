@@ -1,0 +1,855 @@
+#!/usr/bin/env python3
+"""Export compact Boundless Vol. 3 Trilogy dataset for the Strategy Guide PWA (web/src/lib/vol3-data.json).
+
+Uses campaign specs, shared preparation windows and exported web data (100% ROM-free)
+so the web companion stays bit-for-bit aligned with the compiled Vol. 3 Trilogy specs
+and renders with full Vol. II sprite, type, stat, move, item, map, and pickup fidelity.
+"""
+from __future__ import annotations
+
+import glob
+import json
+import sys
+import unicodedata
+from pathlib import Path
+from urllib.parse import quote
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.guide.atlas_frame import atlas_frame  # noqa: E402
+from tools.vol2.planner_windows import WINDOWS  # noqa: E402
+from tools.vol3.cameos import GUESTS
+from tools.vol3.vol3_layout import VOL3_BW1_TRAINER_BASE  # noqa: E402
+from tools.vol3.trainer_profiles import build_tr3d_trainer_block, fair_tr3d_block  # noqa: E402
+
+VOL3_DATA = ROOT / "data" / "vol3"
+OUT_PATH = ROOT / "web" / "src" / "lib" / "vol3-data.json"
+TRAINERS_OUT_PATH = ROOT / "web" / "src" / "lib" / "vol3-trainers.json"
+
+GRASS_WEIGHTS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
+WATER_WEIGHTS = [60, 30, 5, 4, 1]
+
+METHOD_SPECS = (
+    ("grass_slots", "Grass", GRASS_WEIGHTS),
+    ("dark_grass_slots", "Dark Grass", GRASS_WEIGHTS),
+    ("rustling_slots", "Rustling / Dust", GRASS_WEIGHTS),
+    ("surf_slots", "Surf", WATER_WEIGHTS),
+    ("rippling_surf_slots", "Rippling Surf", WATER_WEIGHTS),
+    ("super_rod_slots", "Super Rod", WATER_WEIGHTS),
+    ("rippling_rod_slots", "Rippling Rod", WATER_WEIGHTS),
+)
+
+
+def _league_hub(bosses: list[dict]) -> dict:
+    # Map 137 has no exported warp records. Mark the four staircases, central lift and exit on the 386×423 atlas.
+    names = {boss['id']: boss['name'] for boss in bosses}
+    pins = []
+
+    def exit_pin(arrow: str, label: str, x: int, y: int, target: str) -> None:
+        px, py = round(100 * x / 386, 2), round(100 * y / 423, 2)
+        pins.append(dict(k='warp', c=arrow, l=f'{arrow} {label}', x=px, ax=px, y=py, ay=py, th=target))
+
+    for name, x, y in [('Shauntal', 44, 263), ('Grimsley', 82, 88), ('Caitlin', 305, 88), ('Marshal', 341, 263)]:
+        boss = names['bw1_e4_' + name.lower()]
+        exit_pin('↑', name, x, y, 'vol3-boss-' + quote(boss, safe="!~*'()"))
+    exit_pin('↓', "N's Castle", 193, 284, 'v3-lm-ns-castle')
+    exit_pin('↓', 'Victory Road', 193, 386, 'vol3-route-' + quote('BW1 Victory Road Summit'))
+    return dict(items=[], hidden=[], trainers=[], pins=pins, layers=['137'], mapW=386, mapH=423)
+
+
+def _map_frames(worlds: list[dict]) -> dict:
+    keys = {str(key) for world in worlds for key in (world.get('layers') or [world.get('mapZid')]) if key}
+    frames = {}
+    for key in sorted(keys | {'137'}):
+        asset = f'bw1_map_{key}' if key.isdigit() else key
+        with Image.open(ROOT / 'web/public/maps' / f'{asset}.webp') as image:
+            width, height = image.size
+        classes, _ = atlas_frame(width, height)
+        frames[key] = dict(width=width, height=height, classes=classes, asset=asset)
+    return frames
+
+
+def _norm(text: str) -> str:
+    ascii_s = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    return "".join(ch for ch in ascii_s.lower() if ch.isalnum())
+
+
+def _clean_copy(text: str) -> str:
+    return text.replace("\u2014", " - ").replace("\u2192", "->")
+
+
+def _load_dex_lookup() -> tuple[dict[str, tuple[int, dict]], list[str]]:
+    dex_path = sorted(glob.glob(str(ROOT / "web/public/data/dex.*.json")))[0]
+    dex = json.loads(Path(dex_path).read_text(encoding="utf-8"))
+    meta = json.loads((ROOT / "web/src/generated/meta.json").read_text(encoding="utf-8"))
+    types = list(meta["types"])
+    by_name: dict[str, tuple[int, dict]] = {}
+    for idx, entry in enumerate(dex):
+        for nm in (entry.get("n", ""), entry.get("rx", "")):
+            if nm:
+                k = _norm(nm)
+                if k not in by_name:
+                    by_name[k] = (idx, entry)
+    return by_name, types
+
+
+def _load_core_lookups() -> tuple[dict[str, tuple[str, list]], dict[str, str]]:
+    core_path = sorted(glob.glob(str(ROOT / "web/public/data/core.*.json")))[0]
+    core = json.loads(Path(core_path).read_text(encoding="utf-8"))
+    moves_by_name: dict[str, tuple[str, list]] = {}
+    for mid, row in core["MOVES"].items():
+        if row and row[0]:
+            k = _norm(str(row[0]))
+            if k not in moves_by_name:
+                moves_by_name[k] = (str(mid), row)
+    items_by_key: dict[str, str] = {}
+    for ikey, row in core["ITEMS_DB"].items():
+        if row and row[0]:
+            items_by_key[ikey] = str(row[0])
+            items_by_key[_norm(str(row[0]))] = ikey
+    return moves_by_name, items_by_key
+
+
+def _collapse_slots(slots: list[dict], weights: list[int], dex_by_name: dict[str, tuple[int, dict]]) -> list[dict]:
+    agg: dict[str, dict] = {}
+    for s in slots:
+        raw_nm = s["name"]
+        hit = dex_by_name.get(_norm(raw_nm))
+        nm = hit[1]["n"] if hit else raw_nm
+        w = weights[int(s["slot"])]
+        mn = int(s["min_lv"])
+        mx = int(s["max_lv"])
+        if nm not in agg:
+            agg[nm] = {"species": nm, "rate": w, "minLv": mn, "maxLv": mx}
+        else:
+            agg[nm]["rate"] += w
+            agg[nm]["minLv"] = min(agg[nm]["minLv"], mn)
+            agg[nm]["maxLv"] = max(agg[nm]["maxLv"], mx)
+    return sorted(agg.values(), key=lambda x: (-x["rate"], x["species"]))
+
+
+def export_guide_data() -> dict:
+    lc = json.loads((VOL3_DATA / "level_curve.json").read_text(encoding="utf-8"))
+    cur = json.loads((VOL3_DATA / "curriculum.json").read_text(encoding="utf-8"))
+    ms = json.loads((VOL3_DATA / "mega_stones.json").read_text(encoding="utf-8"))
+    st = json.loads((VOL3_DATA / "statics.json").read_text(encoding="utf-8"))
+    enc = json.loads((VOL3_DATA / "bw1_encounters.json").read_text(encoding="utf-8"))
+    ov = json.loads((VOL3_DATA / "bw2_trilogy_overlay.json").read_text(encoding="utf-8"))
+    jh = json.loads((VOL3_DATA / "johto_trilogy_overlay.json").read_text(encoding="utf-8"))
+    tr = json.loads((VOL3_DATA / "bw1_trainers.json").read_text(encoding="utf-8"))
+    dex_manifest = json.loads((VOL3_DATA / "trilogy_dex_manifest.json").read_text(encoding="utf-8"))
+    pickups_path = VOL3_DATA / "bw1_world_pickups.json"
+    pickups_raw = json.loads(pickups_path.read_text(encoding="utf-8")) if pickups_path.is_file() else {}
+    pickups_map = pickups_raw.get("areas", {})
+    landmarks_raw = pickups_raw.get("landmarks", {})
+
+    dex_by_name, type_names = _load_dex_lookup()
+    moves_by_name, items_by_key = _load_core_lookups()
+
+    # Collect compact species/move/item metadata tables for every referenced entity.
+    species_meta: dict[str, dict] = {}
+    move_meta: dict[str, dict] = {}
+
+    def _register_species(raw_name: str) -> str:
+        hit = dex_by_name.get(_norm(raw_name))
+        if not hit:
+            return raw_name
+        pidx, entry = hit
+        canon = entry["n"]
+        if canon not in species_meta:
+            t_list = [type_names[int(ti)] for ti in entry.get("t", []) if int(ti) < len(type_names)]
+            species_meta[canon] = {
+                "i": int(entry["i"]),
+                "d": int(entry["d"]),
+                "pidx": pidx,
+                "abilities": list(dict.fromkeys(a for a in entry.get("ab", []) if a)),
+                "s": str(entry["s"]),
+                "t": t_list,
+                "st": list(entry.get("st", [50, 50, 50, 50, 50, 50])[:6]),
+            }
+        return canon
+
+    campaign = json.loads((ROOT / "research/snapshots/campaign_snapshot.json").read_text(encoding="utf-8"))
+    planner_aliases = {}
+    for gym in campaign["gyms"]:
+        for answer in gym["answers"]:
+            for name in (answer["species"], answer["recruit"]):
+                base, _, form = name.partition(":")
+                if form:
+                    national = dex_by_name[_norm(base)][1]["d"]
+                    entry = next(row for _, row in dex_by_name.values()
+                                 if row["d"] == national and row.get("f") == int(form))
+                    base = entry["n"]
+                canonical = _register_species(base)
+                if canonical not in species_meta:
+                    raise ValueError(f"Missing planner species: {name}")
+                if name != canonical:
+                    planner_aliases[name] = canonical
+
+    def _register_move(raw_move: str) -> str:
+        hit = moves_by_name.get(_norm(raw_move))
+        if not hit:
+            return raw_move
+        mid, row = hit
+        canon = str(row[0])
+        if canon not in move_meta:
+            t_idx = int(row[1])
+            cat_idx = int(row[2])
+            cat_lbl = "STA" if cat_idx == 0 else ("PHY" if cat_idx == 1 else "SPC")
+            move_meta[canon] = {
+                "id": mid,
+                "t": type_names[t_idx] if t_idx < len(type_names) else "Normal",
+                "c": cat_lbl,
+                "bp": int(row[3]) if str(row[3]).isdigit() else 0,
+                **({"priority": int(row[9])} if row[9] else {}),
+            }
+        return canon
+
+    def _item_key(raw_item: str) -> str:
+        if not raw_item or raw_item == "None":
+            return ""
+        k = _norm(raw_item)
+        if k in items_by_key:
+            val = items_by_key[k]
+            return val if val in items_by_key else k
+        return k
+
+    def _pickup(it: dict) -> dict:
+        return {
+            "name": it["name"],
+            "label": it["label"],
+            "qty": int(it["qty"]),
+            "isTm": bool(it["isTm"]),
+            "itemKey": _item_key(it["name"]),
+            **({"npcGift": True} if it.get("npcGift") else {}),
+        }
+
+    # Group BW1 routes by area name and merge ALL methods across multi-table areas
+    grouped: dict[str, dict] = {}
+    for r in enc["routes"]:
+        nm = _clean_copy(r["name"])
+        if nm not in grouped:
+            world = pickups_map.get(r["name"]) or pickups_map.get(nm) or {}
+            grouped[nm] = {
+                "name": nm,
+                "split": int(r["split"]),
+                "tableCount": 0,
+                "mapZid": world.get("mapZid"),
+                "trainerCount": int(world.get("trainerCount", 0)),
+                "healers": [
+                    {
+                        "tid": int(h["tid"]),
+                        "className": h["className"],
+                        "name": h["name"],
+                        "mons": int(h["mons"]),
+                        "minLv": int(h["minLv"]),
+                        "maxLv": int(h["maxLv"]),
+                        "isDouble": bool(h["isDouble"]),
+                        "isHealer": True,
+                    }
+                    for h in world.get("healers", [])
+                ],
+                "notableTrainers": [
+                    {
+                        "tid": int(t["tid"]),
+                        "className": t["className"],
+                        "name": t["name"],
+                        "mons": int(t["mons"]),
+                        "minLv": int(t["minLv"]),
+                        "maxLv": int(t["maxLv"]),
+                        "isDouble": bool(t["isDouble"]),
+                        "isHealer": bool(t["isHealer"]),
+                    }
+                    for t in world.get("trainers", [])[:6]
+                ],
+                "items": [_pickup(it) for it in world.get("items", [])],
+                "hidden": [
+                    {
+                        "name": h["name"],
+                        "qty": int(h["qty"]),
+                        "itemKey": _item_key(h["name"]),
+                    }
+                    for h in world.get("hidden", [])
+                ],
+                "methods": {},
+            }
+        grouped[nm]["tableCount"] += 1
+        methods = grouped[nm]["methods"]
+        for key, label, weights in METHOD_SPECS:
+            if r.get(key) and label not in methods:
+                collapsed = _collapse_slots(r[key], weights, dex_by_name)
+                for row in collapsed:
+                    row["species"] = _register_species(row["species"])
+                methods[label] = collapsed
+    bw1_routes = sorted(grouped.values(), key=lambda x: (x["split"], x["name"]))
+
+    def overlay_entries(route: dict, key: str) -> list[dict]:
+        rows = _collapse_slots(route[key], GRASS_WEIGHTS, dex_by_name)
+        for row in rows:
+            row["species"] = _register_species(row["species"])
+        return rows
+
+    # Writing slots does not enable a disabled encounter method (e.g. Route 4 dark grass).
+    base_tables = json.loads((ROOT / "data/vol2/encounters.json").read_text(encoding="utf-8"))
+    active_methods = {int(row["enc_id"]): row["methods"] for row in base_tables["locations"]}
+    bw2_routes = [
+        {
+            "name": route["name"].split(" (")[0],
+            "encId": int(route["bw2_encounter_id"]),
+            "methods": {
+                label: overlay_entries(route, key)
+                for key, label in (("grass_slots", "Grass"), ("dark_grass_slots", "Dark Grass"))
+                if route.get(key) and key.removesuffix("_slots") in active_methods[route["bw2_encounter_id"]]
+            },
+        }
+        for route in ov["routes"]
+    ]
+    johto_routes = [
+        {
+            "name": _clean_copy(route["name"]),
+            "encId": int(route["enc_id"]),
+            "entries": overlay_entries(route, "grass_slots"),
+        }
+        for route in jh["routes"]
+    ]
+
+    # Profile progress uses National Dex IDs across all active methods in each season.
+    locations = {row["enc_id"]: row for row in base_tables["locations"]}
+    zone_seasons = {}
+
+    def national_id(name: str) -> int:
+        return int(dex_by_name[_norm(name)][1]["d"])
+
+    for route in bw2_routes + johto_routes:
+        eid = route["encId"]
+        loc = locations[eid]
+        methods = route["methods"] if "methods" in route else {"Grass": route["entries"]}
+        replaced = {label.lower().replace(" ", "_") for label in methods}
+        species = {national_id(row["species"]) for rows in methods.values() for row in rows}
+        seasons = []
+        for season in range(4):
+            active = loc["methods"] | loc.get("season_methods", {}).get(str(season), {})
+            retained = {
+                national_id(slot["species"]) for method, slots in active.items()
+                if method not in replaced for slot in slots
+            }
+            seasons.append(sorted(species | retained))
+        zone_seasons[eid] = seasons
+
+    def trainer_profiles(members: list[tuple[int, int, list[int]]], *, johto: bool, is_boss: bool = True, fair: bool = False) -> list[dict]:
+        # TR3D uses cartridge stat order and one shared IV for all six stats.
+        stats = {}
+        party = []
+        for sid, level, bases in members:
+            hp, atk, defense, spa, spd, speed = bases[:6]
+            stats[sid] = (hp, atk, defense, speed, spa, spd)
+            party.append((sid, level))
+        if fair:
+            block = fair_tr3d_block(len(party))
+        else:
+            block = build_tr3d_trainer_block(stats, party, is_boss=is_boss, is_johto_boss=johto)
+        result = []
+        for slot in range(len(party)):
+            profiles = {}
+            for diff, key in enumerate(("easy", "normal", "challenge")):
+                start = diff * 96 + slot * 16
+                row = block[start:start + 16]
+                profiles[key] = [row[1], row[2], *(row[i] for i in (8, 9, 10, 12, 13, 11))]
+            result.append(profiles)
+        return result
+
+    trainers_path = ROOT / "web/src/lib/vol3-parties.json"
+    trainers = json.loads(trainers_path.read_text(encoding="utf-8"))
+    dex_by_index = {entry["i"]: entry for _, entry in dex_by_name.values()}
+    base_forms = {entry["d"]: entry for entry in dex_by_index.values() if not entry["f"]}
+
+    def reunion_profiles(tid: int) -> dict:
+        team = [trainers[f"{tid}:{slot}"] for slot in range(6) if f"{tid}:{slot}" in trainers]
+        members = []
+        for mon in team:
+            # The pack chooses EVs before Mega Evolution. Displayed stats use the battle form.
+            base = base_forms[dex_by_index[mon["i"]]["d"]]
+            members.append((base["i"], mon["lv"], base["st"]))
+        profiles = trainer_profiles(members, johto=True)
+        indexed = {str(mon["i"]): profile for mon, profile in zip(team, profiles, strict=True)}
+        if not team or len(indexed) != len(team):
+            raise ValueError(f"Missing or ambiguous reunion trainer slots for {tid}")
+        return indexed
+
+    johto_bosses = [
+        {
+            "tid": int(b["tid"]),
+            "name": _clean_copy(b["name"]),
+            "levelDelta": int(b["level_delta"]),
+            "evTier": str(b["ev_tier"]),
+            "training": reunion_profiles(int(b["tid"])),
+        }
+        for b in jh["boss_escalations"]
+    ]
+
+    tr_by_id = {int(b["bw1_trainer_id"]): b for b in tr["boss_overrides"]}
+    stone_by_milestone = {r["milestone"]: r["item_name"] for r in ms["bw1_boss_mega_rewards"]}
+
+    mega_pairs = {(r["species"], r["item_id"]) for r in ms["bw1_boss_mega_rewards"]}
+
+    def _serialize_roster(b: dict) -> dict:
+        mons_out = []
+        for p in b["roster"]:
+            base = _register_species(p["species_name"])
+            mega = (base, p["item"]) in mega_pairs
+            sp = _register_species("Mega " + base) if mega else base
+            moves = [_register_move(mv) for mv in p["move_names"]]
+            it_name = p["item_name"]
+            entry = dex_by_name.get(_norm(sp))
+            abilities = entry[1].get("ab", []) if entry else []
+            slot = 0 if mega else int(p.get("ability_slot", 1)) - 1
+            ability = abilities[slot] if 0 <= slot < len(abilities) else ""
+            mons_out.append(
+                {
+                    "species": sp,
+                    "level": int(p["level"]),
+                    "item": it_name,
+                    "itemKey": _item_key(it_name),
+                    "ability": ability if mega else p.get("ability_name") or ability or "",
+                    "moves": moves,
+                }
+            )
+        members = [
+            (int(source["species"]), member["level"], species_meta[_register_species(source["species_name"])]["st"])
+            for member, source in zip(mons_out, b["roster"], strict=True)
+        ]
+        for member, profile in zip(mons_out, trainer_profiles(members, johto=False), strict=True):
+            member["training"] = profile
+        return {
+            "tid": int(b["bw1_trainer_id"]),
+            "trainerName": _clean_copy(b["name"]),
+            "mons": mons_out,
+        }
+
+    bosses = []
+    for m in cur["milestones"]:
+        rosters = []
+        for tid in m["bw1_trainer_ids"]:
+            b = tr_by_id.get(int(tid))
+            if not b or not b.get("roster"):
+                continue
+            rosters.append(_serialize_roster(b))
+        bosses.append(
+            {
+                "id": m["id"],
+                "name": _clean_copy(m["boss"]),
+                "split": int(m["split"]),
+                "cap": int(m["cap"]),
+                "bw1Lesson": _clean_copy(m["lesson"]),
+                "bw2Contrast": _clean_copy(m["bw2_contrast"]),
+                "megaAce": m.get("mega_ace"),
+                "megaStone": stone_by_milestone.get(m["id"]),
+                "rosters": rosters,
+            }
+        )
+
+    fair_rivals = set(json.loads((ROOT / "data/vol3/bw1_trainers.json").read_text(encoding="utf-8"))
+                      ["global_bw1_trainer_policy"]["fair_opening_rival_tids"])
+
+    def _serialize_world_trainer(t: dict) -> dict:
+        party_out = []
+        for pm in t.get("party", []):
+            sp = _register_species(pm["species"])
+            mvs = [_register_move(mv) for mv in pm.get("moves", [])]
+            it_name = pm.get("item", "None")
+            party_out.append(
+                {
+                    "species": sp,
+                    "level": int(pm["level"]),
+                    "item": it_name if it_name != "None" else "",
+                    "itemKey": _item_key(it_name) if it_name != "None" else "",
+                    "ability": pm.get("ability", ""),
+                    "moves": mvs,
+                }
+            )
+        members = [
+            (species_meta[m["species"]]["i"], m["level"], species_meta[m["species"]]["st"])
+            for m in party_out
+        ]
+        profiles = trainer_profiles(members, johto=False, is_boss=False, fair=int(t["tid"]) in fair_rivals)
+        for member, profile in zip(party_out, profiles, strict=True):
+            member["training"] = profile
+        return {
+            "tid": int(t["tid"]),
+            "className": t["className"],
+            "classId": t["classId"],
+            "name": t["name"],
+            "minLv": int(t["minLv"]),
+            "maxLv": int(t["maxLv"]),
+            "isDouble": bool(t.get("isDouble", False)),
+            "isHealer": bool(t.get("isHealer", False)),
+            "party": party_out,
+        }
+
+    extra_encounters_spec = [
+        ("bw1_bianca_nuvema", "Bianca (Nuvema Town)", 0, 15, [59, 60, 61], "Bianca challenges you as soon as you open the gift box. You have only your starter for this fight."),
+        ("bw1_cheren_nuvema", "Cheren (Nuvema Town)", 0, 15, [53, 54, 55], "Cheren heals your team after Bianca’s battle and challenges you before you go downstairs."),
+        ("bw1_bianca_r2", "Bianca (Route 2)", 0, 15, [498, 499, 500], "Bianca catches up to you just before Striaton City. She leads with Lillipup and sends out her starter second."),
+        ("bw1_cheren_school", "Cheren (Trainers’ School)", 0, 15, [287, 288, 289], "Find Cheren inside the Trainers’ School in Striaton. His starter now has an elemental attack and an Oran Berry."),
+        ("bw1_cheren_r3", "Cheren (Route 3)", 1, 21, [56, 57, 58], "Heal after the Gym before heading west. Cheren stops you on Route 3 before the chase into Wellspring Cave."),
+        ("bw1_n_accumula", "N (Accumula Town)", 0, 15, [64], "First ideological clash in Accumula Town plaza right after Ghetsis's Team Plasma speech."),
+        ("bw1_n_nacrene", "N (Nacrene Museum Plaza)", 1, 21, [65], "Ambushes you outside Nacrene Museum before Lenora's Gym with an early Unova trio."),
+        ("bw1_bianca_r4", "Bianca (Route 4)", 2, 25, [507, 508, 509], "Tests your post-Castelia team at the Route 4 gate before entering Desert Resort."),
+        ("bw1_cheren_r4", "Cheren (Route 4)", 2, 25, [403, 404, 405], "Pushes your post-Burgh squad with a four-Pokemon team along Route 4's construction road."),
+        ("bw1_n_nimbasa", "N (Nimbasa Ferris Wheel)", 3, 30, [89], "Reveals his crown as Team Plasma's King on the Ferris Wheel before Elesa's Gym."),
+        ("bw1_cheren_r5", "Cheren (Route 5)", 4, 35, [90, 91, 92], "Challenges you west of Nimbasa before Elesa lowers Driftveil Drawbridge."),
+        ("bw1_bianca_driftveil", "Bianca (Driftveil Gate)", 4, 35, [491, 492, 493], "Greets you on Route 6 outside Driftveil before the climb to Chargestone Cave."),
+        ("bw1_n_chargestone", "N (Chargestone Cave)", 5, 40, [218], "Tests your team's resolve inside Chargestone Cave B2F with Steel and Electric pressure."),
+        ("bw1_cheren_twist", "Cheren (Twist Mountain)", 6, 44, [539, 540, 541], "Meets you at Twist Mountain's entrance as your roster hits fully evolved power spikes."),
+        ("bw1_bianca_r8", "Bianca (Route 8)", 7, 48, [494, 495, 496], "Challenges you in the Route 8 wetlands on the approach to Tubeline Bridge."),
+        ("bw1_cheren_r10", "Cheren (Route 10)", 8, 55, [588, 589, 590], "Final rival duel along Route 10's Badge Gate road right before BW1 Victory Road."),
+        ("bw1_post_bianca", "Bianca (Nuvema Lab Postgame)", 9, 75, [594, 595, 596], "Full six-Pokemon Cap 75 postgame rematch inside Professor Juniper's Nuvema Lab."),
+        ("bw1_post_cheren", "Cheren (Victory Road Postgame)", 9, 75, [591, 592, 593], "Full six-Pokemon Cap 75 postgame rematch deep inside BW1 Victory Road."),
+        ("bw1_post_e4_rematch", "BW1 Elite Four Rematches", 9, 75, [563, 564, 565, 566], "Upgraded six-Pokemon Lv 74 Elite Four rematches guarding Champion Alder's chamber."),
+        ("bw1_post_alder", "Champion Alder (BW1 Postgame)", 9, 75, [407], "True BW1 Champion showdown at Cap 75 led by Volcarona, Escavalier, and Bouffalant."),
+        ("bw1_post_cynthia", "Champion Cynthia (Undella Villa)", 9, 75, [567], "Undella Town villa superboss anchored by Spiritomb, Milotic, Lucario, and Garchomp."),
+        ("bw1_post_morimoto", "Game Freak Morimoto (Castelia)", 9, 75, [542], "Daily Castelia Game Freak HQ superboss rematch tuned to Cap 75."),
+    ]
+    extra_bosses = []
+    for eid, ename, esplit, ecap, tids, note in extra_encounters_spec:
+        rosters = []
+        for tid in tids:
+            b = tr_by_id.get(int(tid))
+            if b and b.get("roster"):
+                rosters.append(_serialize_roster(b))
+            else:
+                trainer = _serialize_world_trainer(pickups_raw["openingRivals"][str(tid)])
+                party = trainer["party"]
+                ace = next(i for i, mon in enumerate(party) if mon["species"] in {"Snivy", "Tepig", "Oshawott"})
+                rosters.append({"tid": tid, "trainerName": trainer["name"], "mons": party, "aceSlot": ace})
+        if rosters:
+            extra_bosses.append(
+                {
+                    "id": eid,
+                    "name": ename,
+                    "split": esplit,
+                    "cap": ecap,
+                    "note": note,
+                    "rosters": rosters,
+                }
+            )
+
+    succession = []
+    for row in dex_manifest["shared_route_succession"]:
+        anchors = [
+            " -> ".join(_register_species(name) for name in _clean_copy(a).split(" -> "))
+            for a in row["familiar_anchors"]
+        ]
+        migrated = [_register_species(s) for s in row["migrated_out"]]
+        newcomers = [_register_species(s) for s in row["newcomers"]]
+        succession.append(
+            {
+                "location": _clean_copy(row["location"]),
+                "anchors": anchors,
+                "migratedOut": migrated,
+                "newcomers": newcomers,
+                "note": _clean_copy(row["succession_note"]),
+                "hasOverlay": bool(row["has_vol3_overlay"]),
+            }
+        )
+
+    linked_statics = []
+    for s in st["linked_statics"]:
+        sp = _register_species(s["species"])
+        linked_statics.append(
+            {
+                "species": sp,
+                "speciesId": s["species_id"],
+                "primaryEra": s["primary_era"],
+                "stage": s["stage"],
+                "location": _clean_copy(s["bw1_location"]),
+                "level": int(s["bw1_level"]),
+                "minBadges": int(s["min_badges"]),
+                "requiresBw1Clear": bool(s["requires_bw1_clear"]),
+                "note": _clean_copy(s["note"]),
+            }
+        )
+
+    # Also pre-register common Act I counterpick species & moves used in editorial playbooks
+    editorial_extra_species = [
+        "Pansage", "Pansear", "Panpour", "Lillipup", "Herdier", "Stoutland", "Roggenrola", "Boldore", "Gigalith",
+        "Timburr", "Gurdurr", "Conkeldurr", "Riolu", "Lucario", "Throh", "Sawk", "Tinkatink", "Tinkatuff", "Tinkaton",
+        "Pidove", "Tranquill", "Unfezant", "Darumaka", "Darmanitan", "Sandile", "Krokorok", "Krookodile",
+        "Drilbur", "Excadrill", "Zebstrika", "Blitzle", "Magnemite", "Magneton", "Magnezone", "Palpitoad", "Seismitoad",
+        "Quagsire", "Clodsire", "Gastrodon", "Swadloon", "Leavanny", "Whirlipede", "Scolipede", "Lilligant", "Whimsicott",
+        "Joltik", "Galvantula", "Ferroseed", "Ferrothorn", "Litwick", "Lampent", "Chandelure", "Mienfoo", "Mienshao",
+        "Scraggy", "Scrafty", "Bisharp", "Pawniard", "Sneasel", "Weavile", "Mamoswine", "Piloswine", "Swinub",
+        "Vanilluxe", "Cryogonal", "Beartic", "Haxorus", "Fraxure", "Axew", "Hydreigon", "Zweilous", "Garchomp", "Gabite",
+        "Volcarona", "Larvesta", "Jellicent", "Frillish", "Cofagrigus", "Sigilyph", "Reuniclus", "Gothitelle",
+        "Musharna", "Espeon", "Umbreon", "Sylveon", "Clefable", "Azumarill", "Gyarados", "Starmie", "Lapras",
+        "Corviknight", "Skarmory", "Aegislash", "Doublade", "Mimikyu", "Hatterene", "Grimmsnarl", "Kingambit",
+        "Archeops", "Carracosta", "Zoroark", "Eelektross", "Flygon", "Swampert", "Blaziken", "Venusaur", "Charizard", "Blastoise",
+        "Croagunk", "Toxicroak", "Shroomish", "Breloom", "Growlithe", "Arcanine", "Houndoom", "Rotom", "Gligar", "Gliscor",
+    ]
+    for sp in editorial_extra_species:
+        _register_species(sp)
+
+    editorial_extra_moves = [
+        "Low Kick", "Rock Smash", "Brick Break", "Close Combat", "Drain Punch", "Mach Punch", "High Jump Kick",
+        "Bite", "Crunch", "Knock Off", "Sucker Punch", "Dark Pulse", "Night Slash", "Foul Play",
+        "Flame Charge", "Fire Fang", "Flamethrower", "Flare Blitz", "Will-O-Wisp", "Incinerate",
+        "Surf", "Scald", "Waterfall", "Aqua Jet", "Water Pulse", "Ice Beam", "Ice Punch", "Ice Shard", "Avalanche", "Freeze-Dry",
+        "Thunderbolt", "Volt Switch", "Discharge", "Wild Charge", "Thunder Wave",
+        "Earthquake", "Bulldoze", "Dig", "Earth Power", "Rock Slide", "Rock Tomb", "Stone Edge", "Stealth Rock",
+        "Giga Drain", "Leaf Blade", "Energy Ball", "Leech Seed", "Spore", "Seed Bomb", "Razor Leaf",
+        "Shadow Ball", "Shadow Claw", "Shadow Sneak", "Hex", "Moonblast", "Dazzling Gleam", "Play Rough", "Draining Kiss",
+        "Dragon Claw", "Outrage", "Dragon Dance", "Flash Cannon", "Iron Head", "Bullet Punch",
+        "Aerial Ace", "Acrobatics", "Air Slash", "Brave Bird", "Roost", "U-turn", "Bug Buzz", "X-Scissor",
+        "Psychic", "Psyshock", "Calm Mind", "Swords Dance", "Bulk Up", "Quiver Dance", "Protect", "Taunt", "Encore", "Fake Out",
+    ]
+    for mv in editorial_extra_moves:
+        _register_move(mv)
+
+    # Serialize complete BW1 route & gym trainer parties into separate compact vol3-trainers.json
+    def _serialize_pins(raw_pins: list[dict]) -> list[dict]:
+        out: list[dict] = []
+        for p in raw_pins:
+            rec = {
+                "k": p["k"],
+                "c": p["c"],
+                "x": float(p["x"]),
+                "y": float(p["y"]),
+                "ax": float(p.get("ax", p["x"])),
+                "ay": float(p.get("ay", p["y"])),
+                "l": p["l"],
+            }
+            for field in ("map", "targetMap", "iz"):
+                if field in p:
+                    rec[field] = p[field]
+            if p.get("itemName"):
+                rec["itemKey"] = _item_key(p["itemName"])
+            if p.get("tid"):
+                rec["tid"] = int(p["tid"])
+            if p.get("th"):
+                rec["th"] = str(p["th"])
+            if p.get("w"):
+                rec["w"] = float(p["w"])
+            if p.get("h"):
+                rec["h"] = float(p["h"])
+            out.append(rec)
+        return out
+
+    route_trainers_by_area: dict[str, list[dict]] = {}
+    area_pins_by_area: dict[str, dict] = {}
+    for aname, world in pickups_map.items():
+        clean_nm = _clean_copy(aname)
+        trs = [_serialize_world_trainer(t) for t in world.get("trainers", [])]
+        if trs:
+            route_trainers_by_area[clean_nm] = trs
+        pins_out = _serialize_pins(world.get("pins", []))
+        if pins_out:
+            area_pins_by_area[clean_nm] = {
+                "w": int(world.get("mapW", 0)),
+                "h": int(world.get("mapH", 0)),
+                "pins": pins_out,
+                "layers": world.get("layers", []),
+            }
+
+    landmark_world: dict[str, dict] = {}
+    for lm_id, world in landmarks_raw.items():
+        items_out = [_pickup(it) for it in world.get("items", [])]
+        hidden_out = [
+            {"name": h["name"], "qty": int(h["qty"]), "itemKey": _item_key(h["name"])}
+            for h in world.get("hidden", [])
+        ]
+        trs_out = [_serialize_world_trainer(t) for t in world.get("trainers", [])]
+        pins_out = _serialize_pins(world.get("pins", []))
+        if items_out or hidden_out or trs_out or pins_out:
+            landmark_world[lm_id] = {
+                "items": items_out,
+                "hidden": hidden_out,
+                "trainers": trs_out,
+                "pins": pins_out,
+                "layers": world.get("layers", []),
+                "mapW": int(world.get("mapW", 0)),
+                "mapH": int(world.get("mapH", 0)),
+            }
+
+    # Pre-register gift/trade Pokemon species too
+    for sp in ("Snivy", "Tepig", "Oshawott", "Cottonee", "Petilil", "Tirtouga", "Archen", "Minccino", "Basculin", "Emolga", "Magikarp", "Ditto", "Rotom", "Cinccino", "Munchlax"):
+        _register_species(sp)
+
+    landmark_world['v3-lm-league'] = _league_hub(bosses)
+    trainers_payload = {
+        "frames": _map_frames([*pickups_map.values(), *landmarks_raw.values()]),
+        "trainerBase": VOL3_BW1_TRAINER_BASE,
+        "guestBase": min(GUESTS),
+        "areas": route_trainers_by_area,
+        "areaPins": area_pins_by_area,
+        "landmarks": landmark_world,
+    }
+    TRAINERS_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tr_text = json.dumps(trainers_payload, separators=(",", ":"), ensure_ascii=False)
+    TRAINERS_OUT_PATH.write_text(tr_text + "\n", encoding="utf-8")
+    print(
+        f"Wrote {TRAINERS_OUT_PATH} ({len(tr_text) / 1024:.1f} KiB) - "
+        f"{sum(len(v) for v in route_trainers_by_area.values())} route trainers, "
+        f"{sum(len(v['pins']) for v in area_pins_by_area.values())} route map pins, "
+        f"{sum(len(v['trainers']) for v in landmark_world.values())} gym/city trainers, "
+        f"{sum(len(v['pins']) for v in landmark_world.values())} landmark pins"
+    )
+
+    act1_lc = lc["acts"]["act1_bw1_unova"]
+    act2_lc = lc["acts"]["act2_bw2_unova"]
+    act3_lc = lc["acts"]["act3_johto"]
+
+    act1_caps = list(act1_lc["bw1_badge_caps"]) + [int(act1_lc["bw1_climax_cap"]), int(act1_lc["bw1_postgame_cap"])]
+    act2_caps = [int(w["cap"]) for w in act2_lc["windows"]]
+    act3_caps = [int(c) for c in act3_lc["stage_caps"]]
+
+    g15 = dex_manifest["gen1_to_5_summary"]
+    g69 = dex_manifest["gen6_to_9_summary"]
+    tot = dex_manifest["trilogy_total_summary"]
+
+    story_milestones = [
+        {
+            "id": "ancient_key_stone",
+            "act": "Act I",
+            "title": "Ancient Key Stone & Scolipite",
+            "when": "After Badge 3 (Burgh)",
+            "detail": "Enter BW1 Desert Resort with 3 Badges to uncover the Ancient Key Stone near Relic Castle and unlock Mega Evolution for the rest of Act I.",
+        },
+        {
+            "id": "liberty_pass",
+            "act": "Act I",
+            "title": "Liberty Pass (Victini)",
+            "when": "After Badge 3 (Burgh)",
+            "detail": "Visit Castelia Liberty Pier after Burgh to claim the Liberty Pass and sail to Liberty Garden for Victini.",
+        },
+        {
+            "id": "bw1_e4_climax",
+            "act": "Act I",
+            "title": "Unova League & N's Castle",
+            "when": "Cap 55 -> Cap 58",
+            "detail": "Clear all four BW1 Elite Four chambers (Golurkite, Sharpedonite, Galladite, Audinite) to unlock Cap 58 for King N and Ghetsis (Tyranitarite).",
+        },
+        {
+            "id": "bw1_postgame",
+            "act": "Act I",
+            "title": "Playable BW1 Postgame & Opt-In Timeskip",
+            "when": "Cap 75",
+            "detail": "Explore East Unova, Challenger's Cave, and Giant Chasm at Cap 75. Rest in your Nuvema Town bedroom bed whenever ready to begin the 2-Year Timeskip.",
+        },
+        {
+            "id": "act2_timeskip",
+            "act": "Act II",
+            "title": "2-Year Timeskip & Memory Link",
+            "when": "Act II Start",
+            "detail": "Your 40 BW1 PC Boxes, party, Day Care, and Mega Stones lock safely into V3PC. Start fresh as Nate or Rosa with Memory Link active.",
+        },
+        {
+            "id": "act3_reunion",
+            "act": "Act III",
+            "title": "Full PC Vault Reunion & Johto Escalation",
+            "when": "After Champion Iris",
+            "detail": "Defeat Champion Iris to unlock V3PC and merge your BW1 roster and Mega Stones into your PC for 24 retabled Johto routes, 24 escalated bosses, and Red on Mt. Silver.",
+        },
+    ]
+
+    return {
+        "summary": {
+            "bw1Tables": int(enc["total_tables"]),
+            "bw1Areas": len(bw1_routes),
+            "sharedRoutes": len(succession),
+            "overlayRoutes": len(ov["routes"]),
+            "johtoRoutes": len(johto_routes),
+            "johtoBosses": len(johto_bosses),
+            "bw1BossMilestones": len(bosses),
+            "handcraftedRosters": len(tr["boss_overrides"]),
+            "tr3dTrainers": int(tr["global_bw1_trainer_policy"]["tr3d_total_trainers"]),
+            "bw1Starters": list(enc["bw1_starters"]),
+            "gen1To5Obtainable": int(g15["total_obtainable"]),
+            "gen1To5Total": int(g15["total_species"]),
+            "gen6To9Obtainable": int(g69["total_obtainable"]),
+            "gen6To9Total": int(g69["total_species"]),
+            "bw1Gen6To9Wild": int(g69["bw1_direct_wild_count"]),
+            "trilogyObtainable": int(tot["total_obtainable"]),
+            "trilogyTotal": int(tot["total_species"]),
+            "wildAndEvoObtainable": int(g15["wild_and_evo_obtainable"]) + int(g69["wild_and_evo_obtainable"]),
+            "legendaryStatics": int(g15["legendary_and_mythical_statics"]) + int(g69["legendary_paradox_statics"]),
+            "saveFormat": "2 MiB Native Flash (V3BW + V3PC Full PC Vault, up to 1,206 BoxPkm)",
+        },
+        "speciesMeta": species_meta,
+        "moveMeta": move_meta,
+        "acts": [
+            {
+                "id": "act1",
+                "title": "Act I - BW1 Unova (2 Years Earlier)",
+                "protagonist": "Hilbert / Hilda",
+                "levelRange": "Lv 5 -> 58 (Postgame 75)",
+                "caps": act1_caps,
+                "highlight": "Full BW1 story, all 8 rebuilt BW1 Gyms, Ancient Key Stone at Desert Resort, Liberty Pass at Castelia Pier, 112 Law 9a/10a tables, 56 handcrafted bosses/rivals, and Opt-In Postgame Timeskip.",
+            },
+            {
+                "id": "act2",
+                "title": "Act II - BW2 Unova (2 Years Later)",
+                "protagonist": "Nate / Rosa",
+                "levelRange": "Lv 5 -> 62",
+                "caps": act2_caps,
+                "highlight": "Opt-In Timeskip seals all 40 BW1 PC Boxes, Day Care, and Mega Stones into V3PC and activates Memory Link; 24 shared Unova routes shift through 2-year ecological succession.",
+            },
+            {
+                "id": "act3",
+                "title": "Act III - Johto & Mt. Silver (Vault Reunion)",
+                "protagonist": "Nate / Rosa + Legacy Vault",
+                "levelRange": "Lv 66 -> 95",
+                "caps": act3_caps,
+                "highlight": "Defeating Champion Iris unlocks V3PC zero-loss Vault Reunion for 24 retabled Johto routes (completing 1,025/1,025 Gen 1-9), 24 escalated bosses (+2/+3, 508 EV TR3D), and Red atop Mt. Silver.",
+            },
+        ],
+        "milestones": story_milestones,
+        "megaOrigin": {
+            "location": "BW1 Desert Resort / Relic Castle (after Badge 3 Burgh)",
+            "rewards": ["Key Stone", "Scolipite"],
+            "bossStones": [
+                {"boss": r["milestone"], "stone": r["item_name"], "species": r["species"]}
+                for r in ms["bw1_boss_mega_rewards"]
+            ],
+        },
+        "bw1Routes": bw1_routes,
+        "bw2Routes": bw2_routes,
+        "zoneSeasons": zone_seasons,
+        "plannerAliases": planner_aliases,
+        "plannerAreas": [
+            {"encId": eid, "name": locations[eid]["name"].split(" (")[0], "gym": tid}
+            for tid, sources in WINDOWS for eid in sources if eid in zone_seasons
+        ],
+        "johtoRoutes": johto_routes,
+        "johtoBosses": johto_bosses,
+        "successionRoutes": succession,
+        "bosses": bosses,
+        "extraBosses": extra_bosses,
+        "statics": {
+            "linked": linked_statics,
+            "bw1Exclusives": [x["species"] for x in st["era_exclusive_statics"]["bw1_exclusive"]],
+            "bw2Exclusives": [x["species"] for x in st["era_exclusive_statics"]["bw2_exclusive"]],
+            "johtoExclusives": [x["species"] for x in st["era_exclusive_statics"]["johto_exclusive"]],
+        },
+    }
+
+
+def main() -> int:
+    data = export_guide_data()
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+    OUT_PATH.write_text(text + "\n", encoding="utf-8")
+    print(
+        f"Wrote {OUT_PATH} ({len(text) / 1024:.1f} KiB) - "
+        f"{len(data['speciesMeta'])} speciesMeta, {len(data['moveMeta'])} moveMeta, "
+        f"{data['summary']['bw1Areas']} BW1 areas, {len(data['bosses'])} main bosses, "
+        f"{len(data['extraBosses'])} extra bosses"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

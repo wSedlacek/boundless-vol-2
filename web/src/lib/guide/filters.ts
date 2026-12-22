@@ -69,3 +69,8 @@ export function createDebouncedFilter(delayMs = 120): DebouncedFilterScheduler {
     pendingCount: () => timers.size,
   };
 }
+
+export function revealTrainer(target: Element | null) {
+  const grid = target?.closest('[data-filtered-trainer]')?.parentElement;
+  grid?.dispatchEvent(new Event('reveal-trainer'));
+}

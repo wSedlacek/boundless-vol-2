@@ -1,7 +1,8 @@
 <script lang="ts">
+  import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
+  import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import { Button } from '$lib/components/ui/button';
-  import { CAT_LBL, ITEM_ICONS, MON_IMG, TR_SPR_IMG, TYPES } from '$lib/assets';
-  import { getTrainers } from '$lib/data';
+  import { ITEM_ICONS, MON_IMG, TYPES } from '$lib/assets';
   import { useMethodologyAssets } from '$lib/methodology-assets';
 
   let {
@@ -10,7 +11,7 @@
     size = 28,
     link = true,
   }: {
-    kind: 'pokemon' | 'type' | 'move' | 'ability' | 'item' | 'trainer';
+    kind: 'pokemon' | 'type' | 'move' | 'ability' | 'item';
     name: string;
     size?: number;
     link?: boolean;
@@ -31,15 +32,12 @@
     if (item) {
       return ITEM_ICONS[item];
     }
-    if (kind === 'trainer') {
-      return TR_SPR_IMG[String(getTrainers()[name]?.s)];
-    }
     return '';
   });
 </script>
 
 {#snippet label()}
-  {#if kind === 'pokemon' || kind === 'trainer' || kind === 'item'}
+  {#if kind === 'pokemon' || kind === 'item'}
     <span class="inline-flex shrink-0" style:width={size + 'px'} style:height={size + 'px'}>
       {#if image}<img
           src={image}
@@ -50,22 +48,12 @@
         />{/if}
     </span>
   {:else if kind === 'type'}
-    <i class="t-img t-bg-{name.toLowerCase()}" aria-hidden="true"></i>
+    <TypeIcon {name} decorative />
   {:else if kind === 'move'}
     <span class="inline-flex shrink-0 items-center gap-1">
       {#if move}
-        <i
-          class="t-img-sm t-bg-{TYPES[move.type]?.toLowerCase()}"
-          role="img"
-          title={TYPES[move.type]}
-          aria-label={TYPES[move.type]}
-        ></i>
-        <i
-          class="cat-img-sm cat-bg-{move.category}"
-          role="img"
-          title={CAT_LBL[move.category]}
-          aria-label={CAT_LBL[move.category]}
-        ></i>
+        <TypeIcon name={TYPES[move.type]} size="small" />
+        <CategoryIcon category={move.category} small />
       {/if}
     </span>
   {:else}
@@ -73,7 +61,7 @@
       <use href="#ic-dna" />
     </svg>
   {/if}
-  {#if kind !== 'trainer'}{name}{/if}
+  {name}
 {/snippet}
 
 {#if link && (mon || move || item || ability)}

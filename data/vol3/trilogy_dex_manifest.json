@@ -1,0 +1,3126 @@
+{
+  "schema": 2,
+  "description": "Boundless Vol. 3 Trilogy 100% Gen 1-9 (1,025/1,025) Obtainability Manifest & 24-Route 2-Year Ecological Succession Matrix.",
+  "gen1_to_5_summary": {
+    "total_species": 649,
+    "wild_and_evo_obtainable": 601,
+    "legendary_and_mythical_statics": 48,
+    "total_obtainable": 649,
+    "bw1_direct_wild_count": 310,
+    "bw2_johto_direct_wild_count": 508,
+    "trilogy_union_wild_count": 525
+  },
+  "gen6_to_9_summary": {
+    "total_species": 376,
+    "wild_and_evo_obtainable": 314,
+    "legendary_paradox_statics": 62,
+    "total_obtainable": 376,
+    "bw1_direct_wild_count": 126
+  },
+  "trilogy_total_summary": {
+    "total_species": 1025,
+    "total_obtainable": 1025
+  },
+  "legendary_and_mythical_acts": {
+    "Articuno": "Act I",
+    "Zapdos": "Act I",
+    "Moltres": "Act II",
+    "Mewtwo": "Act II",
+    "Mew": "Act III",
+    "Raikou": "Act III",
+    "Entei": "Act III",
+    "Suicune": "Act III",
+    "Lugia": "Act III",
+    "Ho-Oh": "Act III",
+    "Celebi": "Act I",
+    "Regirock": "Act II",
+    "Regice": "Act II",
+    "Registeel": "Act II",
+    "Latias": "Act II",
+    "Latios": "Act II",
+    "Kyogre": "Act II",
+    "Groudon": "Act II",
+    "Rayquaza": "Act III",
+    "Jirachi": "Act I",
+    "Deoxys": "Act III",
+    "Uxie": "Act II",
+    "Mesprit": "Act II",
+    "Azelf": "Act II",
+    "Dialga": "Act II",
+    "Palkia": "Act II",
+    "Giratina": "Act II",
+    "Heatran": "Act II",
+    "Regigigas": "Act II",
+    "Cresselia": "Act II",
+    "Phione": "Act II",
+    "Manaphy": "Act II",
+    "Darkrai": "Act II",
+    "Shaymin": "Act II",
+    "Arceus": "Act III",
+    "Victini": "Act I",
+    "Cobalion": "Act I",
+    "Terrakion": "Act I",
+    "Virizion": "Act I",
+    "Tornadus": "Act I",
+    "Thundurus": "Act I",
+    "Landorus": "Act I",
+    "Reshiram": "Act I",
+    "Zekrom": "Act II",
+    "Kyurem": "Act I",
+    "Keldeo": "Act I",
+    "Meloetta": "Act I",
+    "Genesect": "Act I"
+  },
+  "gen6_to_9_legendary_shrines": [
+    "Blacphalon",
+    "Buzzwole",
+    "Calyrex",
+    "Celesteela",
+    "Chi-Yu",
+    "Chien-Pao",
+    "Cosmoem",
+    "Cosmog",
+    "Diancie",
+    "Enamorus",
+    "Eternatus",
+    "Fezandipti",
+    "Glastrier",
+    "GougngFire",
+    "Guzzlord",
+    "Hoopa",
+    "Iron Crown",
+    "Iron Moth",
+    "IronBouldr",
+    "IronLeaves",
+    "Kartana",
+    "Koraidon",
+    "Kubfu",
+    "Lunala",
+    "Magearna",
+    "Marshadow",
+    "Miraidon",
+    "Munkidori",
+    "Naganadel",
+    "Necrozma",
+    "Nihilego",
+    "Ogerpon",
+    "Okidogi",
+    "Pecharunt",
+    "Pheromosa",
+    "Poipole",
+    "RagingBolt",
+    "Regidrago",
+    "Regieleki",
+    "SandShocks",
+    "ScreamTail",
+    "Solgaleo",
+    "Spectrier",
+    "Stakataka",
+    "Tapu Bulu",
+    "Tapu Fini",
+    "Tapu Koko",
+    "Tapu Lele",
+    "Terapagos",
+    "Ting-Lu",
+    "Urshifu",
+    "Volcanion",
+    "WalkngWake",
+    "Wo-Chien",
+    "Xerneas",
+    "Xurkitree",
+    "Yveltal",
+    "Zacian",
+    "Zamazenta",
+    "Zarude",
+    "Zeraora",
+    "Zygarde"
+  ],
+  "non_legendary_families": [
+    [
+      "Bulbasaur",
+      "Ivysaur",
+      "Venusaur"
+    ],
+    [
+      "Charmander",
+      "Charmeleon",
+      "Charizard"
+    ],
+    [
+      "Squirtle",
+      "Wartortle",
+      "Blastoise"
+    ],
+    [
+      "Caterpie",
+      "Metapod",
+      "Butterfree"
+    ],
+    [
+      "Weedle",
+      "Kakuna",
+      "Beedrill"
+    ],
+    [
+      "Pidgey",
+      "Pidgeotto",
+      "Pidgeot"
+    ],
+    [
+      "Rattata",
+      "Raticate"
+    ],
+    [
+      "Spearow",
+      "Fearow"
+    ],
+    [
+      "Ekans",
+      "Arbok"
+    ],
+    [
+      "Pikachu",
+      "Raichu",
+      "Pichu"
+    ],
+    [
+      "Sandshrew",
+      "Sandslash"
+    ],
+    [
+      "Nidoran⑮",
+      "Nidorina",
+      "Nidoqueen"
+    ],
+    [
+      "Nidoran⑭",
+      "Nidorino",
+      "Nidoking"
+    ],
+    [
+      "Clefairy",
+      "Clefable",
+      "Cleffa"
+    ],
+    [
+      "Vulpix",
+      "Ninetales"
+    ],
+    [
+      "Jigglypuff",
+      "Wigglytuff",
+      "Igglybuff"
+    ],
+    [
+      "Zubat",
+      "Golbat",
+      "Crobat"
+    ],
+    [
+      "Oddish",
+      "Gloom",
+      "Vileplume",
+      "Bellossom"
+    ],
+    [
+      "Paras",
+      "Parasect"
+    ],
+    [
+      "Venonat",
+      "Venomoth"
+    ],
+    [
+      "Diglett",
+      "Dugtrio"
+    ],
+    [
+      "Meowth",
+      "Persian"
+    ],
+    [
+      "Psyduck",
+      "Golduck"
+    ],
+    [
+      "Mankey",
+      "Primeape"
+    ],
+    [
+      "Growlithe",
+      "Arcanine"
+    ],
+    [
+      "Poliwag",
+      "Poliwhirl",
+      "Poliwrath",
+      "Politoed"
+    ],
+    [
+      "Abra",
+      "Kadabra",
+      "Alakazam"
+    ],
+    [
+      "Machop",
+      "Machoke",
+      "Machamp"
+    ],
+    [
+      "Bellsprout",
+      "Weepinbell",
+      "Victreebel"
+    ],
+    [
+      "Tentacool",
+      "Tentacruel"
+    ],
+    [
+      "Geodude",
+      "Graveler",
+      "Golem"
+    ],
+    [
+      "Ponyta",
+      "Rapidash"
+    ],
+    [
+      "Slowpoke",
+      "Slowbro",
+      "Slowking"
+    ],
+    [
+      "Magnemite",
+      "Magneton",
+      "Magnezone"
+    ],
+    [
+      "Farfetch'd"
+    ],
+    [
+      "Doduo",
+      "Dodrio"
+    ],
+    [
+      "Seel",
+      "Dewgong"
+    ],
+    [
+      "Grimer",
+      "Muk"
+    ],
+    [
+      "Shellder",
+      "Cloyster"
+    ],
+    [
+      "Gastly",
+      "Haunter",
+      "Gengar"
+    ],
+    [
+      "Onix",
+      "Steelix"
+    ],
+    [
+      "Drowzee",
+      "Hypno"
+    ],
+    [
+      "Krabby",
+      "Kingler"
+    ],
+    [
+      "Voltorb",
+      "Electrode"
+    ],
+    [
+      "Exeggcute",
+      "Exeggutor"
+    ],
+    [
+      "Cubone",
+      "Marowak"
+    ],
+    [
+      "Hitmonlee",
+      "Hitmonchan",
+      "Tyrogue",
+      "Hitmontop"
+    ],
+    [
+      "Lickitung",
+      "Lickilicky"
+    ],
+    [
+      "Koffing",
+      "Weezing"
+    ],
+    [
+      "Rhyhorn",
+      "Rhydon",
+      "Rhyperior"
+    ],
+    [
+      "Chansey",
+      "Blissey",
+      "Happiny"
+    ],
+    [
+      "Tangela",
+      "Tangrowth"
+    ],
+    [
+      "Kangaskhan"
+    ],
+    [
+      "Horsea",
+      "Seadra",
+      "Kingdra"
+    ],
+    [
+      "Goldeen",
+      "Seaking"
+    ],
+    [
+      "Staryu",
+      "Starmie"
+    ],
+    [
+      "Mr. Mime",
+      "Mime Jr."
+    ],
+    [
+      "Scyther",
+      "Scizor"
+    ],
+    [
+      "Jynx",
+      "Smoochum"
+    ],
+    [
+      "Electabuzz",
+      "Elekid",
+      "Electivire"
+    ],
+    [
+      "Magmar",
+      "Magby",
+      "Magmortar"
+    ],
+    [
+      "Pinsir"
+    ],
+    [
+      "Tauros"
+    ],
+    [
+      "Magikarp",
+      "Gyarados"
+    ],
+    [
+      "Lapras"
+    ],
+    [
+      "Ditto"
+    ],
+    [
+      "Eevee",
+      "Jolteon",
+      "Flareon",
+      "Espeon",
+      "Umbreon",
+      "Leafeon",
+      "Glaceon"
+    ],
+    [
+      "Vaporeon"
+    ],
+    [
+      "Porygon",
+      "Porygon2",
+      "Porygon-Z"
+    ],
+    [
+      "Omanyte",
+      "Omastar"
+    ],
+    [
+      "Kabuto",
+      "Kabutops"
+    ],
+    [
+      "Aerodactyl"
+    ],
+    [
+      "Snorlax",
+      "Munchlax"
+    ],
+    [
+      "Dratini",
+      "Dragonair",
+      "Dragonite"
+    ],
+    [
+      "Chikorita",
+      "Bayleef",
+      "Meganium"
+    ],
+    [
+      "Cyndaquil",
+      "Quilava",
+      "Typhlosion"
+    ],
+    [
+      "Totodile",
+      "Croconaw",
+      "Feraligatr"
+    ],
+    [
+      "Sentret",
+      "Furret"
+    ],
+    [
+      "Hoothoot",
+      "Noctowl"
+    ],
+    [
+      "Ledyba",
+      "Ledian"
+    ],
+    [
+      "Spinarak",
+      "Ariados"
+    ],
+    [
+      "Chinchou",
+      "Lanturn"
+    ],
+    [
+      "Togepi",
+      "Togetic",
+      "Togekiss"
+    ],
+    [
+      "Natu",
+      "Xatu"
+    ],
+    [
+      "Mareep",
+      "Flaaffy",
+      "Ampharos"
+    ],
+    [
+      "Marill",
+      "Azumarill",
+      "Azurill"
+    ],
+    [
+      "Sudowoodo",
+      "Bonsly"
+    ],
+    [
+      "Hoppip",
+      "Skiploom",
+      "Jumpluff"
+    ],
+    [
+      "Aipom",
+      "Ambipom"
+    ],
+    [
+      "Sunkern",
+      "Sunflora"
+    ],
+    [
+      "Yanma",
+      "Yanmega"
+    ],
+    [
+      "Wooper",
+      "Quagsire"
+    ],
+    [
+      "Murkrow",
+      "Honchkrow"
+    ],
+    [
+      "Misdreavus",
+      "Mismagius"
+    ],
+    [
+      "Unown"
+    ],
+    [
+      "Wobbuffet",
+      "Wynaut"
+    ],
+    [
+      "Girafarig"
+    ],
+    [
+      "Pineco",
+      "Forretress"
+    ],
+    [
+      "Dunsparce"
+    ],
+    [
+      "Gligar",
+      "Gliscor"
+    ],
+    [
+      "Snubbull",
+      "Granbull"
+    ],
+    [
+      "Qwilfish"
+    ],
+    [
+      "Shuckle"
+    ],
+    [
+      "Heracross"
+    ],
+    [
+      "Sneasel",
+      "Weavile"
+    ],
+    [
+      "Teddiursa",
+      "Ursaring"
+    ],
+    [
+      "Slugma",
+      "Magcargo"
+    ],
+    [
+      "Swinub",
+      "Piloswine",
+      "Mamoswine"
+    ],
+    [
+      "Corsola"
+    ],
+    [
+      "Remoraid",
+      "Octillery"
+    ],
+    [
+      "Delibird"
+    ],
+    [
+      "Mantine",
+      "Mantyke"
+    ],
+    [
+      "Skarmory"
+    ],
+    [
+      "Houndour",
+      "Houndoom"
+    ],
+    [
+      "Phanpy",
+      "Donphan"
+    ],
+    [
+      "Stantler"
+    ],
+    [
+      "Smeargle"
+    ],
+    [
+      "Miltank"
+    ],
+    [
+      "Larvitar",
+      "Pupitar",
+      "Tyranitar"
+    ],
+    [
+      "Treecko",
+      "Grovyle",
+      "Sceptile"
+    ],
+    [
+      "Torchic",
+      "Combusken",
+      "Blaziken"
+    ],
+    [
+      "Mudkip",
+      "Marshtomp",
+      "Swampert"
+    ],
+    [
+      "Poochyena",
+      "Mightyena"
+    ],
+    [
+      "Zigzagoon",
+      "Linoone"
+    ],
+    [
+      "Wurmple",
+      "Silcoon",
+      "Beautifly",
+      "Cascoon",
+      "Dustox"
+    ],
+    [
+      "Lotad",
+      "Lombre",
+      "Ludicolo"
+    ],
+    [
+      "Seedot",
+      "Nuzleaf",
+      "Shiftry"
+    ],
+    [
+      "Taillow",
+      "Swellow"
+    ],
+    [
+      "Wingull",
+      "Pelipper"
+    ],
+    [
+      "Ralts",
+      "Kirlia",
+      "Gardevoir",
+      "Gallade"
+    ],
+    [
+      "Surskit",
+      "Masquerain"
+    ],
+    [
+      "Shroomish",
+      "Breloom"
+    ],
+    [
+      "Slakoth",
+      "Vigoroth",
+      "Slaking"
+    ],
+    [
+      "Nincada",
+      "Ninjask",
+      "Shedinja"
+    ],
+    [
+      "Whismur",
+      "Loudred",
+      "Exploud"
+    ],
+    [
+      "Makuhita",
+      "Hariyama"
+    ],
+    [
+      "Nosepass",
+      "Probopass"
+    ],
+    [
+      "Skitty",
+      "Delcatty"
+    ],
+    [
+      "Sableye"
+    ],
+    [
+      "Mawile"
+    ],
+    [
+      "Aron",
+      "Lairon",
+      "Aggron"
+    ],
+    [
+      "Meditite",
+      "Medicham"
+    ],
+    [
+      "Electrike",
+      "Manectric"
+    ],
+    [
+      "Plusle"
+    ],
+    [
+      "Minun"
+    ],
+    [
+      "Volbeat"
+    ],
+    [
+      "Illumise"
+    ],
+    [
+      "Roselia",
+      "Budew",
+      "Roserade"
+    ],
+    [
+      "Gulpin",
+      "Swalot"
+    ],
+    [
+      "Carvanha",
+      "Sharpedo"
+    ],
+    [
+      "Wailmer",
+      "Wailord"
+    ],
+    [
+      "Numel",
+      "Camerupt"
+    ],
+    [
+      "Torkoal"
+    ],
+    [
+      "Spoink",
+      "Grumpig"
+    ],
+    [
+      "Spinda"
+    ],
+    [
+      "Trapinch",
+      "Vibrava",
+      "Flygon"
+    ],
+    [
+      "Cacnea",
+      "Cacturne"
+    ],
+    [
+      "Swablu",
+      "Altaria"
+    ],
+    [
+      "Zangoose"
+    ],
+    [
+      "Seviper"
+    ],
+    [
+      "Lunatone"
+    ],
+    [
+      "Solrock"
+    ],
+    [
+      "Barboach",
+      "Whiscash"
+    ],
+    [
+      "Corphish",
+      "Crawdaunt"
+    ],
+    [
+      "Baltoy",
+      "Claydol"
+    ],
+    [
+      "Lileep",
+      "Cradily"
+    ],
+    [
+      "Anorith",
+      "Armaldo"
+    ],
+    [
+      "Feebas",
+      "Milotic"
+    ],
+    [
+      "Castform"
+    ],
+    [
+      "Kecleon"
+    ],
+    [
+      "Shuppet",
+      "Banette"
+    ],
+    [
+      "Duskull",
+      "Dusclops",
+      "Dusknoir"
+    ],
+    [
+      "Tropius"
+    ],
+    [
+      "Chimecho",
+      "Chingling"
+    ],
+    [
+      "Absol"
+    ],
+    [
+      "Snorunt",
+      "Glalie",
+      "Froslass"
+    ],
+    [
+      "Spheal",
+      "Sealeo",
+      "Walrein"
+    ],
+    [
+      "Clamperl",
+      "Huntail",
+      "Gorebyss"
+    ],
+    [
+      "Relicanth"
+    ],
+    [
+      "Luvdisc"
+    ],
+    [
+      "Bagon",
+      "Shelgon",
+      "Salamence"
+    ],
+    [
+      "Beldum",
+      "Metang",
+      "Metagross"
+    ],
+    [
+      "Turtwig",
+      "Grotle",
+      "Torterra"
+    ],
+    [
+      "Chimchar",
+      "Monferno",
+      "Infernape"
+    ],
+    [
+      "Piplup",
+      "Prinplup",
+      "Empoleon"
+    ],
+    [
+      "Starly",
+      "Staravia",
+      "Staraptor"
+    ],
+    [
+      "Bidoof",
+      "Bibarel"
+    ],
+    [
+      "Kricketot",
+      "Kricketune"
+    ],
+    [
+      "Shinx",
+      "Luxio",
+      "Luxray"
+    ],
+    [
+      "Cranidos",
+      "Rampardos"
+    ],
+    [
+      "Shieldon",
+      "Bastiodon"
+    ],
+    [
+      "Burmy",
+      "Wormadam",
+      "Mothim"
+    ],
+    [
+      "Combee",
+      "Vespiquen"
+    ],
+    [
+      "Pachirisu"
+    ],
+    [
+      "Buizel",
+      "Floatzel"
+    ],
+    [
+      "Cherubi",
+      "Cherrim"
+    ],
+    [
+      "Shellos",
+      "Gastrodon"
+    ],
+    [
+      "Drifloon",
+      "Drifblim"
+    ],
+    [
+      "Buneary",
+      "Lopunny"
+    ],
+    [
+      "Glameow",
+      "Purugly"
+    ],
+    [
+      "Stunky",
+      "Skuntank"
+    ],
+    [
+      "Bronzor",
+      "Bronzong"
+    ],
+    [
+      "Chatot"
+    ],
+    [
+      "Spiritomb"
+    ],
+    [
+      "Gible",
+      "Gabite",
+      "Garchomp"
+    ],
+    [
+      "Riolu",
+      "Lucario"
+    ],
+    [
+      "Hippopotas",
+      "Hippowdon"
+    ],
+    [
+      "Skorupi",
+      "Drapion"
+    ],
+    [
+      "Croagunk",
+      "Toxicroak"
+    ],
+    [
+      "Carnivine"
+    ],
+    [
+      "Finneon",
+      "Lumineon"
+    ],
+    [
+      "Snover",
+      "Abomasnow"
+    ],
+    [
+      "Rotom"
+    ],
+    [
+      "Snivy",
+      "Servine",
+      "Serperior"
+    ],
+    [
+      "Tepig",
+      "Pignite",
+      "Emboar"
+    ],
+    [
+      "Oshawott",
+      "Dewott",
+      "Samurott"
+    ],
+    [
+      "Patrat",
+      "Watchog"
+    ],
+    [
+      "Lillipup",
+      "Herdier",
+      "Stoutland"
+    ],
+    [
+      "Purrloin",
+      "Liepard"
+    ],
+    [
+      "Pansage",
+      "Simisage"
+    ],
+    [
+      "Pansear",
+      "Simisear"
+    ],
+    [
+      "Panpour",
+      "Simipour"
+    ],
+    [
+      "Munna",
+      "Musharna"
+    ],
+    [
+      "Pidove",
+      "Tranquill",
+      "Unfezant"
+    ],
+    [
+      "Blitzle",
+      "Zebstrika"
+    ],
+    [
+      "Roggenrola",
+      "Boldore",
+      "Gigalith"
+    ],
+    [
+      "Woobat",
+      "Swoobat"
+    ],
+    [
+      "Drilbur",
+      "Excadrill"
+    ],
+    [
+      "Audino"
+    ],
+    [
+      "Timburr",
+      "Gurdurr",
+      "Conkeldurr"
+    ],
+    [
+      "Tympole",
+      "Palpitoad",
+      "Seismitoad"
+    ],
+    [
+      "Throh"
+    ],
+    [
+      "Sawk"
+    ],
+    [
+      "Sewaddle",
+      "Swadloon",
+      "Leavanny"
+    ],
+    [
+      "Venipede",
+      "Whirlipede",
+      "Scolipede"
+    ],
+    [
+      "Cottonee",
+      "Whimsicott"
+    ],
+    [
+      "Petilil",
+      "Lilligant"
+    ],
+    [
+      "Basculin"
+    ],
+    [
+      "Sandile",
+      "Krokorok",
+      "Krookodile"
+    ],
+    [
+      "Darumaka",
+      "Darmanitan"
+    ],
+    [
+      "Maractus"
+    ],
+    [
+      "Dwebble",
+      "Crustle"
+    ],
+    [
+      "Scraggy",
+      "Scrafty"
+    ],
+    [
+      "Sigilyph"
+    ],
+    [
+      "Yamask",
+      "Cofagrigus"
+    ],
+    [
+      "Tirtouga",
+      "Carracosta"
+    ],
+    [
+      "Archen",
+      "Archeops"
+    ],
+    [
+      "Trubbish",
+      "Garbodor"
+    ],
+    [
+      "Zorua",
+      "Zoroark"
+    ],
+    [
+      "Minccino",
+      "Cinccino"
+    ],
+    [
+      "Gothita",
+      "Gothorita",
+      "Gothitelle"
+    ],
+    [
+      "Solosis",
+      "Duosion",
+      "Reuniclus"
+    ],
+    [
+      "Ducklett",
+      "Swanna"
+    ],
+    [
+      "Vanillite",
+      "Vanillish",
+      "Vanilluxe"
+    ],
+    [
+      "Deerling",
+      "Sawsbuck"
+    ],
+    [
+      "Emolga"
+    ],
+    [
+      "Karrablast",
+      "Escavalier"
+    ],
+    [
+      "Foongus",
+      "Amoonguss"
+    ],
+    [
+      "Frillish",
+      "Jellicent"
+    ],
+    [
+      "Alomomola"
+    ],
+    [
+      "Joltik",
+      "Galvantula"
+    ],
+    [
+      "Ferroseed",
+      "Ferrothorn"
+    ],
+    [
+      "Klink",
+      "Klang",
+      "Klinklang"
+    ],
+    [
+      "Tynamo",
+      "Eelektrik",
+      "Eelektross"
+    ],
+    [
+      "Elgyem",
+      "Beheeyem"
+    ],
+    [
+      "Litwick",
+      "Lampent",
+      "Chandelure"
+    ],
+    [
+      "Axew",
+      "Fraxure",
+      "Haxorus"
+    ],
+    [
+      "Cubchoo",
+      "Beartic"
+    ],
+    [
+      "Cryogonal"
+    ],
+    [
+      "Shelmet",
+      "Accelgor"
+    ],
+    [
+      "Stunfisk"
+    ],
+    [
+      "Mienfoo",
+      "Mienshao"
+    ],
+    [
+      "Druddigon"
+    ],
+    [
+      "Golett",
+      "Golurk"
+    ],
+    [
+      "Pawniard",
+      "Bisharp"
+    ],
+    [
+      "Bouffalant"
+    ],
+    [
+      "Rufflet",
+      "Braviary"
+    ],
+    [
+      "Vullaby",
+      "Mandibuzz"
+    ],
+    [
+      "Heatmor"
+    ],
+    [
+      "Durant"
+    ],
+    [
+      "Deino",
+      "Zweilous",
+      "Hydreigon"
+    ],
+    [
+      "Larvesta",
+      "Volcarona"
+    ]
+  ],
+  "gen6_to_9_non_legendary_families": [
+    [
+      "Froakie",
+      "Frogadier",
+      "Greninja"
+    ],
+    [
+      "Fletchling",
+      "Fletchindr",
+      "Talonflame"
+    ],
+    [
+      "Flabébé",
+      "Floette",
+      "Florges"
+    ],
+    [
+      "Pancham",
+      "Pangoro"
+    ],
+    [
+      "Cutiefly",
+      "Ribombee"
+    ],
+    [
+      "Rockruff",
+      "Lycanroc"
+    ],
+    [
+      "Skwovet",
+      "Greedent"
+    ],
+    [
+      "Obstagoon"
+    ],
+    [
+      "Nymble",
+      "Lokix"
+    ],
+    [
+      "Pawmi",
+      "Pawmo",
+      "Pawmot"
+    ],
+    [
+      "Smoliv",
+      "Dolliv",
+      "Arboliva"
+    ],
+    [
+      "Clodsire"
+    ],
+    [
+      "Skrelp",
+      "Dragalge"
+    ],
+    [
+      "Dewpider",
+      "Araquanid"
+    ],
+    [
+      "Wimpod",
+      "Golisopod"
+    ],
+    [
+      "Chewtle",
+      "Drednaw"
+    ],
+    [
+      "Arrokuda",
+      "Barrskewda"
+    ],
+    [
+      "Tadbulb",
+      "Bellibolt"
+    ],
+    [
+      "Wiglett",
+      "Wugtrio"
+    ],
+    [
+      "Skiddo",
+      "Gogoat"
+    ],
+    [
+      "Mudbray",
+      "Mudsdale"
+    ],
+    [
+      "Rookidee",
+      "Corvsquire",
+      "Corvknight"
+    ],
+    [
+      "Nickit",
+      "Thievul"
+    ],
+    [
+      "Lechonk",
+      "Oinkologne"
+    ],
+    [
+      "Tarountula",
+      "Spidops"
+    ],
+    [
+      "Fidough",
+      "Dachsbun"
+    ],
+    [
+      "Wattrel",
+      "Kilwattrel"
+    ],
+    [
+      "Dhelmise"
+    ],
+    [
+      "Bunnelby",
+      "Diggersby"
+    ],
+    [
+      "Wooloo",
+      "Dubwool"
+    ],
+    [
+      "Yamper",
+      "Boltund"
+    ],
+    [
+      "Spritzee",
+      "Aromatisse"
+    ],
+    [
+      "Yungoos",
+      "Gumshoos"
+    ],
+    [
+      "Pyukumuku"
+    ],
+    [
+      "Varoom",
+      "Revavroom"
+    ],
+    [
+      "Swirlix",
+      "Slurpuff"
+    ],
+    [
+      "Rolycoly",
+      "Carkol",
+      "Coalossal"
+    ],
+    [
+      "Dedenne"
+    ],
+    [
+      "Pikipek",
+      "Trumbeak",
+      "Toucannon"
+    ],
+    [
+      "Grubbin",
+      "Charjabug",
+      "Vikavolt"
+    ],
+    [
+      "Silicobra",
+      "Sandaconda"
+    ],
+    [
+      "Snom",
+      "Frosmoth"
+    ],
+    [
+      "Nacli",
+      "Naclstack",
+      "Garganacl"
+    ],
+    [
+      "Litleo",
+      "Pyroar"
+    ],
+    [
+      "Helioptile",
+      "Heliolisk"
+    ],
+    [
+      "Tandemaus",
+      "Maushold"
+    ],
+    [
+      "Stufful",
+      "Bewear"
+    ],
+    [
+      "Chespin",
+      "Quilladin",
+      "Chesnaught"
+    ],
+    [
+      "Fennekin",
+      "Braixen",
+      "Delphox"
+    ],
+    [
+      "Inkay",
+      "Malamar"
+    ],
+    [
+      "Klawf"
+    ],
+    [
+      "Comfey"
+    ],
+    [
+      "Salandit",
+      "Salazzle"
+    ],
+    [
+      "Mareanie",
+      "Toxapex"
+    ],
+    [
+      "Bruxish"
+    ],
+    [
+      "Perrserker"
+    ],
+    [
+      "Clobbopus",
+      "Grapploct"
+    ],
+    [
+      "Cufant",
+      "Copperajah"
+    ],
+    [
+      "Toxel",
+      "Toxtricity"
+    ],
+    [
+      "Charcadet",
+      "Armarouge",
+      "Ceruledge"
+    ],
+    [
+      "Tinkatink",
+      "Tinkatuff",
+      "Tinkaton"
+    ],
+    [
+      "Overqwil"
+    ],
+    [
+      "Fomantis",
+      "Lurantis"
+    ],
+    [
+      "Hatenna",
+      "Hattrem",
+      "Hatterene"
+    ],
+    [
+      "Noibat",
+      "Noivern"
+    ],
+    [
+      "Sizzlipede",
+      "Centskorch"
+    ],
+    [
+      "Klefki"
+    ],
+    [
+      "Togedemaru"
+    ],
+    [
+      "Shroodle",
+      "Grafaiai"
+    ],
+    [
+      "Glimmet",
+      "Glimmora"
+    ],
+    [
+      "Sneasler"
+    ],
+    [
+      "Impidimp",
+      "Morgrem",
+      "Grimmsnarl"
+    ],
+    [
+      "Bombirdier"
+    ],
+    [
+      "Toedscool",
+      "Toedscruel"
+    ],
+    [
+      "Clauncher",
+      "Clawitzer"
+    ],
+    [
+      "Gossifleur",
+      "Eldegoss"
+    ],
+    [
+      "Falinks"
+    ],
+    [
+      "Cramorant"
+    ],
+    [
+      "Pincurchin"
+    ],
+    [
+      "Espurr",
+      "Meowstic"
+    ],
+    [
+      "Maschiff",
+      "Mabosstiff"
+    ],
+    [
+      "Morelull",
+      "Shiinotic"
+    ],
+    [
+      "Mimikyu"
+    ],
+    [
+      "Goomy",
+      "Sliggoo",
+      "Goodra"
+    ],
+    [
+      "Indeedee"
+    ],
+    [
+      "Orthworm"
+    ],
+    [
+      "Carbink"
+    ],
+    [
+      "Sandygast",
+      "Palossand"
+    ],
+    [
+      "Bramblin",
+      "Bramblghst"
+    ],
+    [
+      "Applin",
+      "Flapple",
+      "Appletun",
+      "Dipplin",
+      "Hydrapple"
+    ],
+    [
+      "Scatterbug",
+      "Spewpa",
+      "Vivillon"
+    ],
+    [
+      "Rellor",
+      "Rabsca"
+    ],
+    [
+      "Blipbug",
+      "Dottler",
+      "Orbeetle"
+    ],
+    [
+      "Morpeko"
+    ],
+    [
+      "Flittle",
+      "Espathra"
+    ],
+    [
+      "Cyclizar"
+    ],
+    [
+      "Tyrunt",
+      "Tyrantrum"
+    ],
+    [
+      "Sinistea",
+      "Poltegeist"
+    ],
+    [
+      "Bounsweet",
+      "Steenee",
+      "Tsareena"
+    ],
+    [
+      "Honedge",
+      "Doublade",
+      "Aegislash"
+    ],
+    [
+      "Gimmighoul",
+      "Gholdengo"
+    ],
+    [
+      "Crabrawler",
+      "Crabmnable"
+    ],
+    [
+      "Passimian"
+    ],
+    [
+      "Scorbunny",
+      "Raboot",
+      "Cinderace"
+    ],
+    [
+      "Milcery",
+      "Alcremie"
+    ],
+    [
+      "Furfrou"
+    ],
+    [
+      "Pumpkaboo",
+      "Gourgeist"
+    ],
+    [
+      "Phantump",
+      "Trevenant"
+    ],
+    [
+      "Capsakid",
+      "Scovillain"
+    ],
+    [
+      "Hawlucha"
+    ],
+    [
+      "Sylveon"
+    ],
+    [
+      "Farigiraf"
+    ],
+    [
+      "Flamigo"
+    ],
+    [
+      "Greavard",
+      "Houndstone"
+    ],
+    [
+      "Minior"
+    ],
+    [
+      "Oricorio"
+    ],
+    [
+      "Squawkbily"
+    ],
+    [
+      "Turtonator"
+    ],
+    [
+      "Duraludon",
+      "Archaludon"
+    ],
+    [
+      "Komala"
+    ],
+    [
+      "Dreepy",
+      "Drakloak",
+      "Dragapult"
+    ],
+    [
+      "Finizen",
+      "Palafin"
+    ],
+    [
+      "Wishiwashi"
+    ],
+    [
+      "Dondozo"
+    ],
+    [
+      "Tatsugiri"
+    ],
+    [
+      "Jangmo-o",
+      "Hakamo-o",
+      "Kommo-o"
+    ],
+    [
+      "Eiscue"
+    ],
+    [
+      "Drampa"
+    ],
+    [
+      "Binacle",
+      "Barbaracle"
+    ],
+    [
+      "Veluza"
+    ],
+    [
+      "Bergmite",
+      "Avalugg"
+    ],
+    [
+      "Kingambit"
+    ],
+    [
+      "Cetitan",
+      "Cetoddle"
+    ],
+    [
+      "Arctovish"
+    ],
+    [
+      "Dracovish"
+    ],
+    [
+      "Basculgion"
+    ],
+    [
+      "Amaura",
+      "Aurorus"
+    ],
+    [
+      "Silvally",
+      "Type: Null"
+    ],
+    [
+      "Kleavor"
+    ],
+    [
+      "Decidueye",
+      "Rowlet",
+      "Dartrix"
+    ],
+    [
+      "Litten",
+      "Torracat",
+      "Incineroar"
+    ],
+    [
+      "Popplio",
+      "Brionne",
+      "Primarina"
+    ],
+    [
+      "Grookey",
+      "Thwackey",
+      "Rillaboom"
+    ],
+    [
+      "Sobble",
+      "Drizzile",
+      "Inteleon"
+    ],
+    [
+      "Sprigatito",
+      "Floragato",
+      "Meowscrada"
+    ],
+    [
+      "Fuecoco",
+      "Crocalor",
+      "Skeledirge"
+    ],
+    [
+      "Quaxly",
+      "Quaxwell",
+      "Quaquaval"
+    ],
+    [
+      "Baxcalibur",
+      "Frigibax",
+      "Arctibax"
+    ],
+    [
+      "Wyrdeer"
+    ],
+    [
+      "Annihilape"
+    ],
+    [
+      "Ursaluna"
+    ],
+    [
+      "Sirfetch'd"
+    ],
+    [
+      "Oranguru"
+    ],
+    [
+      "Cursola"
+    ],
+    [
+      "Mr. Rime"
+    ],
+    [
+      "Dracozolt"
+    ],
+    [
+      "Arctozolt"
+    ],
+    [
+      "Dudnsparce"
+    ],
+    [
+      "Sinistcha",
+      "Poltchgist"
+    ],
+    [
+      "Meltan",
+      "Melmetal"
+    ],
+    [
+      "Great Tusk"
+    ],
+    [
+      "BruteBonnt"
+    ],
+    [
+      "FluttrMane"
+    ],
+    [
+      "SlithrWing"
+    ],
+    [
+      "RoarngMoon"
+    ],
+    [
+      "Runerigus"
+    ],
+    [
+      "Stonjorner"
+    ],
+    [
+      "IronTreads"
+    ],
+    [
+      "IronBundle"
+    ],
+    [
+      "Iron Hands"
+    ],
+    [
+      "IronJuglis"
+    ],
+    [
+      "IronThorns"
+    ],
+    [
+      "IronValint"
+    ]
+  ],
+  "shared_route_succession": [
+    {
+      "location": "Route 1",
+      "bw1_encounter_id": 77,
+      "bw2_encounter_id": 99,
+      "bw1_species": [
+        "Fidough",
+        "Lillipup",
+        "Maschiff",
+        "Patrat",
+        "Pidove",
+        "Purrloin",
+        "Sewaddle",
+        "Wooloo",
+        "Yamper"
+      ],
+      "bw2_species": [
+        "Boltund",
+        "Dachsbun",
+        "Furfrou",
+        "Granbull",
+        "Lycanroc",
+        "Mabosstiff",
+        "Mightyena",
+        "Stoutland",
+        "Wigglytuff"
+      ],
+      "familiar_anchors": [
+        "Yamper -> Boltund",
+        "Fidough -> Dachsbun",
+        "Maschiff -> Mabosstiff",
+        "Lillipup -> Stoutland"
+      ],
+      "migrated_out": [
+        "Patrat",
+        "Pidove",
+        "Purrloin",
+        "Sewaddle",
+        "Wooloo"
+      ],
+      "newcomers": [
+        "Furfrou",
+        "Granbull",
+        "Lycanroc",
+        "Mightyena",
+        "Wigglytuff"
+      ],
+      "succession_note": "BW1 early pups & birds (Lillipup, Fidough, Maschiff, Yamper) matured into Stoutland, Dachsbun, Mabosstiff & Boltund two years later.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Route 2",
+      "bw1_encounter_id": 78,
+      "bw2_encounter_id": 100,
+      "bw1_species": [
+        "Blitzle",
+        "Fletchling",
+        "Lechonk",
+        "Lillipup",
+        "Mareep",
+        "Pidove",
+        "Purrloin",
+        "Ralts",
+        "Venipede"
+      ],
+      "bw2_species": [
+        "Ambipom",
+        "Cinccino",
+        "Dudunsparce",
+        "Furfrou",
+        "Pidgeot",
+        "Snivy",
+        "Stoutland",
+        "Watchog"
+      ],
+      "familiar_anchors": [
+        "Lillipup -> Stoutland"
+      ],
+      "migrated_out": [
+        "Blitzle",
+        "Fletchling",
+        "Lechonk",
+        "Mareep",
+        "Pidove",
+        "Purrloin",
+        "Ralts",
+        "Venipede"
+      ],
+      "newcomers": [
+        "Ambipom",
+        "Cinccino",
+        "Dudunsparce",
+        "Furfrou",
+        "Pidgeot",
+        "Snivy",
+        "Watchog"
+      ],
+      "succession_note": "BW1 Route 2's Lillipup & Pidove grew into Stoutland & Pidgeot/Watchog alongside Snivy, Furfrou & Dudunsparce.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Route 3",
+      "bw1_encounter_id": 79,
+      "bw2_encounter_id": 101,
+      "bw1_species": [
+        "Blitzle",
+        "Cottonee",
+        "Lillipup",
+        "Magnemite",
+        "Nymble",
+        "Petilil",
+        "Pidove",
+        "Shinx",
+        "Tympole"
+      ],
+      "bw2_species": [
+        "Ampharos",
+        "Stoutland",
+        "Unfezant",
+        "Watchog",
+        "Zebstrika"
+      ],
+      "familiar_anchors": [
+        "Lillipup -> Stoutland",
+        "Pidove -> Unfezant",
+        "Blitzle -> Zebstrika"
+      ],
+      "migrated_out": [
+        "Cottonee",
+        "Magnemite",
+        "Nymble",
+        "Petilil",
+        "Shinx",
+        "Tympole"
+      ],
+      "newcomers": [
+        "Ampharos",
+        "Watchog"
+      ],
+      "succession_note": "BW1's Blitzle, Lillipup & Pidove evolved into Zebstrika, Stoutland & Unfezant patrolling the Day Care road.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Wellspring Cave",
+      "bw1_encounter_id": 80,
+      "bw2_encounter_id": 102,
+      "bw1_species": [
+        "Aron",
+        "Drilbur",
+        "Geodude",
+        "Nacli",
+        "Onix",
+        "Roggenrola",
+        "Rolycoly",
+        "Woobat",
+        "Zubat"
+      ],
+      "bw2_species": [
+        "Carbink",
+        "Excadrill",
+        "Gigalith",
+        "Golem",
+        "Probopass",
+        "Quagsire",
+        "Sableye"
+      ],
+      "familiar_anchors": [
+        "Drilbur -> Excadrill",
+        "Roggenrola -> Gigalith",
+        "Geodude -> Golem"
+      ],
+      "migrated_out": [
+        "Aron",
+        "Nacli",
+        "Onix",
+        "Rolycoly",
+        "Woobat",
+        "Zubat"
+      ],
+      "newcomers": [
+        "Carbink",
+        "Probopass",
+        "Quagsire",
+        "Sableye"
+      ],
+      "succession_note": "Drilbur & Roggenrola deepened into Excadrill & Gigalith alongside Carbink, Probopass & Sableye.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Dreamyard",
+      "bw1_encounter_id": 4,
+      "bw2_encounter_id": 6,
+      "bw1_species": [
+        "Abra",
+        "Blipbug",
+        "Espurr",
+        "Flabebe",
+        "Gossifleur",
+        "Hatenna",
+        "Munna",
+        "Natu"
+      ],
+      "bw2_species": [
+        "Audino",
+        "Espeon",
+        "Gardevoir",
+        "Hatterene",
+        "Indeedee",
+        "Litten",
+        "Musharna",
+        "Orbeetle",
+        "Sigilyph"
+      ],
+      "familiar_anchors": [
+        "Hatenna -> Hatterene",
+        "Munna -> Musharna",
+        "Blipbug -> Orbeetle"
+      ],
+      "migrated_out": [
+        "Abra",
+        "Espurr",
+        "Flabebe",
+        "Gossifleur",
+        "Natu"
+      ],
+      "newcomers": [
+        "Audino",
+        "Espeon",
+        "Gardevoir",
+        "Indeedee",
+        "Litten",
+        "Sigilyph"
+      ],
+      "succession_note": "Munna matured into Musharna while Espeon, Gardevoir, Hatterene & Indeedee settled the ruins.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Pinwheel Forest",
+      "bw1_encounter_id": 6,
+      "bw2_encounter_id": 8,
+      "bw1_species": [
+        "Applin",
+        "Budew",
+        "Bulbasaur",
+        "Cottonee",
+        "Morelull",
+        "Petilil",
+        "Sewaddle",
+        "Tarountula",
+        "Venipede"
+      ],
+      "bw2_species": [
+        "Breloom",
+        "BruteBonnt",
+        "Leavanny",
+        "Lilligant",
+        "Pawmot",
+        "Rillaboom",
+        "Rowlet",
+        "Scolipede",
+        "Zoroark"
+      ],
+      "familiar_anchors": [
+        "Sewaddle -> Leavanny",
+        "Petilil -> Lilligant",
+        "Venipede -> Scolipede"
+      ],
+      "migrated_out": [
+        "Applin",
+        "Budew",
+        "Bulbasaur",
+        "Cottonee",
+        "Morelull",
+        "Tarountula"
+      ],
+      "newcomers": [
+        "Breloom",
+        "BruteBonnt",
+        "Pawmot",
+        "Rillaboom",
+        "Rowlet",
+        "Zoroark"
+      ],
+      "succession_note": "BW1's Sewaddle, Venipede & Petilil evolved into Leavanny, Scolipede & Lilligant alongside Breloom, Rowlet & Zoroark.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Route 4",
+      "bw1_encounter_id": 82,
+      "bw2_encounter_id": 104,
+      "bw1_species": [
+        "Darumaka",
+        "Dwebble",
+        "Litleo",
+        "Sandile",
+        "Sandshrew",
+        "Scraggy",
+        "Silicobra",
+        "Timburr",
+        "Trapinch"
+      ],
+      "bw2_species": [
+        "Bramblin",
+        "Cacnea",
+        "Darumaka",
+        "Fennekin",
+        "Litleo",
+        "Sandile",
+        "Scraggy",
+        "Silicobra",
+        "Trapinch"
+      ],
+      "familiar_anchors": [
+        "Darumaka",
+        "Litleo",
+        "Sandile",
+        "Scraggy",
+        "Silicobra",
+        "Trapinch"
+      ],
+      "migrated_out": [
+        "Dwebble",
+        "Sandshrew",
+        "Timburr"
+      ],
+      "newcomers": [
+        "Bramblin",
+        "Cacnea",
+        "Fennekin"
+      ],
+      "succession_note": "Sandile & Darumaka dip from BW1 construction highs as BW1 pioneer Silicobra blooms to 20% alongside Litleo, Bramblin & Cacnea.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Desert Resort",
+      "bw1_encounter_id": 7,
+      "bw2_encounter_id": 10,
+      "bw1_species": [
+        "Bramblin",
+        "Capsakid",
+        "Darumaka",
+        "Dwebble",
+        "Hippopotas",
+        "Maractus",
+        "Phanpy",
+        "Rellor",
+        "Sandile"
+      ],
+      "bw2_species": [
+        "Darumaka",
+        "Diglett",
+        "Dwebble",
+        "Flittle",
+        "Gligar",
+        "Hippopotas",
+        "Klawf",
+        "Orthworm",
+        "Sandslash"
+      ],
+      "familiar_anchors": [
+        "Darumaka",
+        "Dwebble",
+        "Hippopotas"
+      ],
+      "migrated_out": [
+        "Bramblin",
+        "Capsakid",
+        "Maractus",
+        "Phanpy",
+        "Rellor",
+        "Sandile"
+      ],
+      "newcomers": [
+        "Diglett",
+        "Flittle",
+        "Gligar",
+        "Klawf",
+        "Orthworm",
+        "Sandslash"
+      ],
+      "succession_note": "Darumaka, Dwebble & Hippopotas hold as desert anchors while Klawf, Flittle, Gligar & Orthworm colonize the dunes.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Relic Castle",
+      "bw1_encounter_id": 9,
+      "bw2_encounter_id": 12,
+      "bw1_species": [
+        "Baltoy",
+        "Golett",
+        "Honedge",
+        "Natu",
+        "Sandile",
+        "Sandygast",
+        "Trapinch",
+        "Yamask"
+      ],
+      "bw2_species": [
+        "Baltoy",
+        "Bronzor",
+        "Cubone",
+        "Helioptile",
+        "Honedge",
+        "Larvesta",
+        "Sandile",
+        "Trapinch",
+        "Yamask"
+      ],
+      "familiar_anchors": [
+        "Baltoy",
+        "Honedge",
+        "Sandile",
+        "Trapinch",
+        "Yamask"
+      ],
+      "migrated_out": [
+        "Golett",
+        "Natu",
+        "Sandygast"
+      ],
+      "newcomers": [
+        "Bronzor",
+        "Cubone",
+        "Helioptile",
+        "Larvesta"
+      ],
+      "succession_note": "Yamask, Baltoy, Honedge & Sandile endure inside the buried ruins while Helioptile, Cubone & Bronzor move in.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Route 5",
+      "bw1_encounter_id": 83,
+      "bw2_encounter_id": 106,
+      "bw1_species": [
+        "Bunnelby",
+        "Eevee",
+        "Emolga",
+        "Gothita",
+        "Liepard",
+        "Minccino",
+        "Solosis",
+        "Tandemaus",
+        "Trubbish"
+      ],
+      "bw2_species": [
+        "Bulbasaur",
+        "Bunnelby",
+        "Chatot",
+        "Cyclizar",
+        "Minccino",
+        "Poliwag",
+        "Solosis",
+        "Squawkbily",
+        "Treecko"
+      ],
+      "familiar_anchors": [
+        "Bunnelby",
+        "Minccino",
+        "Solosis"
+      ],
+      "migrated_out": [
+        "Eevee",
+        "Emolga",
+        "Gothita",
+        "Liepard",
+        "Tandemaus",
+        "Trubbish"
+      ],
+      "newcomers": [
+        "Bulbasaur",
+        "Chatot",
+        "Cyclizar",
+        "Poliwag",
+        "Squawkbily",
+        "Treecko"
+      ],
+      "succession_note": "Minccino & Solosis anchor the promenade while Bunnelby, Squawkabilly, Cyclizar & Bulbasaur colonize Nimbasa's west avenue.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Route 16",
+      "bw1_encounter_id": 107,
+      "bw2_encounter_id": 125,
+      "bw1_species": [
+        "Electrike",
+        "Emolga",
+        "Gothita",
+        "Joltik",
+        "Liepard",
+        "Solosis",
+        "Tadbulb",
+        "Trubbish",
+        "Wattrel"
+      ],
+      "bw2_species": [
+        "Capsakid",
+        "Cottonee",
+        "Electrike",
+        "Emolga",
+        "Mienfoo",
+        "Petilil",
+        "Ponyta",
+        "Tadbulb",
+        "Venipede"
+      ],
+      "familiar_anchors": [
+        "Electrike",
+        "Emolga",
+        "Tadbulb"
+      ],
+      "migrated_out": [
+        "Gothita",
+        "Joltik",
+        "Liepard",
+        "Solosis",
+        "Trubbish",
+        "Wattrel"
+      ],
+      "newcomers": [
+        "Capsakid",
+        "Cottonee",
+        "Mienfoo",
+        "Petilil",
+        "Ponyta",
+        "Venipede"
+      ],
+      "succession_note": "Emolga, Electrike & Tadbulb endure from BW1 while Capsakid, Ponyta, Mienfoo & Cottonee/Petilil settle the roadside.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Lostlorn Forest",
+      "bw1_encounter_id": 108,
+      "bw2_encounter_id": 126,
+      "bw1_species": [
+        "Cottonee",
+        "Karrablast",
+        "Petilil",
+        "Phantump",
+        "Roselia",
+        "Shelmet",
+        "Swadloon",
+        "Whirlipede",
+        "Zorua"
+      ],
+      "bw2_species": [
+        "Caterpie",
+        "Combee",
+        "Foongus",
+        "Impidimp",
+        "Karrablast",
+        "Roselia",
+        "Shelmet",
+        "Venonat",
+        "Weedle"
+      ],
+      "familiar_anchors": [
+        "Karrablast",
+        "Roselia",
+        "Shelmet"
+      ],
+      "migrated_out": [
+        "Cottonee",
+        "Petilil",
+        "Phantump",
+        "Swadloon",
+        "Whirlipede",
+        "Zorua"
+      ],
+      "newcomers": [
+        "Caterpie",
+        "Combee",
+        "Foongus",
+        "Impidimp",
+        "Venonat",
+        "Weedle"
+      ],
+      "succession_note": "Roselia, Karrablast & Shelmet remain deep in the grove while Combee, Impidimp, Venonat & Foongus expand.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Route 6",
+      "bw1_encounter_id": 84,
+      "bw2_encounter_id": 107,
+      "bw1_species": [
+        "Croagunk",
+        "Deerling",
+        "Foongus",
+        "Karrablast",
+        "Shelmet",
+        "Shroodle",
+        "Swadloon",
+        "Treecko",
+        "Yanma"
+      ],
+      "bw2_species": [
+        "Bellsprout",
+        "Deerling",
+        "Fomantis",
+        "Kangaskhan",
+        "Shellos",
+        "Steenee",
+        "Toedscool",
+        "Totodile",
+        "Yanma"
+      ],
+      "familiar_anchors": [
+        "Deerling",
+        "Yanma"
+      ],
+      "migrated_out": [
+        "Croagunk",
+        "Foongus",
+        "Karrablast",
+        "Shelmet",
+        "Shroodle",
+        "Swadloon",
+        "Treecko"
+      ],
+      "newcomers": [
+        "Bellsprout",
+        "Fomantis",
+        "Kangaskhan",
+        "Shellos",
+        "Steenee",
+        "Toedscool",
+        "Totodile"
+      ],
+      "succession_note": "Yanma & Deerling endure by the Weather Institute while Toedscool, Steenee, Shellos, Fomantis & Kangaskhan flourish.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Chargestone Cave 1F",
+      "bw1_encounter_id": 41,
+      "bw2_encounter_id": 20,
+      "bw1_species": [
+        "Boldore",
+        "Ferroseed",
+        "Grubbin",
+        "Joltik",
+        "Klink",
+        "Magnemite",
+        "Nosepass",
+        "Tynamo"
+      ],
+      "bw2_species": [
+        "Axew",
+        "Graveler",
+        "Klang",
+        "Mawile",
+        "Nosepass",
+        "Rotom",
+        "Tinkatink",
+        "Togedemaru",
+        "Tynamo"
+      ],
+      "familiar_anchors": [
+        "Klink -> Klang",
+        "Nosepass",
+        "Tynamo"
+      ],
+      "migrated_out": [
+        "Boldore",
+        "Ferroseed",
+        "Grubbin",
+        "Joltik",
+        "Magnemite"
+      ],
+      "newcomers": [
+        "Axew",
+        "Graveler",
+        "Mawile",
+        "Rotom",
+        "Tinkatink",
+        "Togedemaru"
+      ],
+      "succession_note": "Klink matured into Klang under 2 years of Colress flux; Tinkatink, Togedemaru, Graveler & Rotom arrived.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Chargestone Cave B1F",
+      "bw1_encounter_id": 42,
+      "bw2_encounter_id": 21,
+      "bw1_species": [
+        "Aron",
+        "Charjabug",
+        "Electrike",
+        "Ferroseed",
+        "Joltik",
+        "Klink",
+        "Mawile",
+        "Tynamo"
+      ],
+      "bw2_species": [
+        "Axew",
+        "Charjabug",
+        "Cufant",
+        "Galvantula",
+        "Klang",
+        "Mudkip",
+        "Piloswine",
+        "Sneasel",
+        "Tinkatink"
+      ],
+      "familiar_anchors": [
+        "Charjabug",
+        "Joltik -> Galvantula",
+        "Klink -> Klang"
+      ],
+      "migrated_out": [
+        "Aron",
+        "Electrike",
+        "Ferroseed",
+        "Mawile",
+        "Tynamo"
+      ],
+      "newcomers": [
+        "Axew",
+        "Cufant",
+        "Mudkip",
+        "Piloswine",
+        "Sneasel",
+        "Tinkatink"
+      ],
+      "succession_note": "BW1's Charjabug & Joltik matured alongside Galvantula, Tinkatink, Cufant, Sneasel & Mudkip.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Mistralton Cave",
+      "bw1_encounter_id": 85,
+      "bw2_encounter_id": 108,
+      "bw1_species": [
+        "Aron",
+        "Axew",
+        "Bagon",
+        "Boldore",
+        "Gurdurr",
+        "Noibat",
+        "Sableye",
+        "Woobat"
+      ],
+      "bw2_species": [
+        "Aron",
+        "Axew",
+        "Boldore",
+        "Galvantula",
+        "Naclstack",
+        "Nincada",
+        "Noibat",
+        "Sableye",
+        "Woobat"
+      ],
+      "familiar_anchors": [
+        "Aron",
+        "Axew",
+        "Boldore",
+        "Noibat",
+        "Sableye",
+        "Woobat"
+      ],
+      "migrated_out": [
+        "Bagon",
+        "Gurdurr"
+      ],
+      "newcomers": [
+        "Galvantula",
+        "Naclstack",
+        "Nincada"
+      ],
+      "succession_note": "Boldore, Woobat, Aron, Axew & Noibat remain core cave dwellers while Galvantula, Nincada & Naclstack settled in.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Route 7",
+      "bw1_encounter_id": 88,
+      "bw2_encounter_id": 111,
+      "bw1_species": [
+        "Deerling",
+        "Fletchindr",
+        "Foongus",
+        "Rufflet",
+        "Skarmory",
+        "Swablu",
+        "Torchic",
+        "Tranquill",
+        "Zebstrika"
+      ],
+      "bw2_species": [
+        "Corvsquire",
+        "Deerling",
+        "Fletchindr",
+        "Foongus",
+        "Girafarig",
+        "Kirlia",
+        "Sawsbuck",
+        "Swablu",
+        "Vigoroth"
+      ],
+      "familiar_anchors": [
+        "Deerling",
+        "Fletchindr",
+        "Foongus",
+        "Deerling -> Sawsbuck",
+        "Swablu"
+      ],
+      "migrated_out": [
+        "Rufflet",
+        "Skarmory",
+        "Torchic",
+        "Tranquill",
+        "Zebstrika"
+      ],
+      "newcomers": [
+        "Corvsquire",
+        "Girafarig",
+        "Kirlia",
+        "Vigoroth"
+      ],
+      "succession_note": "Deerling/Sawsbuck, Foongus, Swablu & Fletchinder anchor the misty highlands while Girafarig, Kirlia & Corvisquire moved in.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Celestial Tower",
+      "bw1_encounter_id": 89,
+      "bw2_encounter_id": 112,
+      "bw1_species": [
+        "Drifloon",
+        "Duskull",
+        "Elgyem",
+        "Gastly",
+        "Litwick",
+        "Misdreavus",
+        "Shuppet",
+        "Sinistea"
+      ],
+      "bw2_species": [
+        "Abra",
+        "Duskull",
+        "Gimmighoul",
+        "Litwick",
+        "Magneton",
+        "Poltchageist",
+        "Rhydon",
+        "Sinistea",
+        "Yamask"
+      ],
+      "familiar_anchors": [
+        "Duskull",
+        "Litwick",
+        "Sinistea"
+      ],
+      "migrated_out": [
+        "Drifloon",
+        "Elgyem",
+        "Gastly",
+        "Misdreavus",
+        "Shuppet"
+      ],
+      "newcomers": [
+        "Abra",
+        "Gimmighoul",
+        "Magneton",
+        "Poltchageist",
+        "Rhydon",
+        "Yamask"
+      ],
+      "succession_note": "Litwick, Duskull & Sinistea remain the tower's spirits while Gimmighoul & Poltchageist slipped inside alongside Abra & Magneton.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Twist Mountain",
+      "bw1_encounter_id": 44,
+      "bw2_encounter_id": 23,
+      "bw1_species": [
+        "Boldore",
+        "Cetoddle",
+        "Cryogonal",
+        "Cubchoo",
+        "Gurdurr",
+        "Mudkip",
+        "Piloswine",
+        "Sneasel",
+        "Snover"
+      ],
+      "bw2_species": [
+        "Arctozolt",
+        "Avalugg",
+        "Beartic",
+        "Cetitan",
+        "Cryogonal",
+        "Frosmoth",
+        "Gigalith",
+        "Klawf",
+        "Mamoswine",
+        "Popplio"
+      ],
+      "familiar_anchors": [
+        "Cubchoo -> Beartic",
+        "Cetoddle -> Cetitan",
+        "Cryogonal",
+        "Boldore -> Gigalith",
+        "Piloswine -> Mamoswine"
+      ],
+      "migrated_out": [
+        "Gurdurr",
+        "Mudkip",
+        "Sneasel",
+        "Snover"
+      ],
+      "newcomers": [
+        "Arctozolt",
+        "Avalugg",
+        "Frosmoth",
+        "Klawf",
+        "Popplio"
+      ],
+      "succession_note": "Boldore, Cubchoo, Cetoddle & Piloswine matured into Gigalith, Beartic, Cetitan & Mamoswine alongside Cryogonal & Arctozolt.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Moor of Icirrus",
+      "bw1_encounter_id": 94,
+      "bw2_encounter_id": 117,
+      "bw1_species": [
+        "Croagunk",
+        "Goomy",
+        "Karrablast",
+        "Oshawott",
+        "Palpitoad",
+        "Quagsire",
+        "Shelmet",
+        "Stunfisk"
+      ],
+      "bw2_species": [
+        "Accelgor",
+        "Escavalier",
+        "Goodra",
+        "Kecleon",
+        "Muk",
+        "Seismitoad",
+        "Skuntank",
+        "Sliggoo",
+        "Swalot",
+        "Toxicroak"
+      ],
+      "familiar_anchors": [
+        "Shelmet -> Accelgor",
+        "Karrablast -> Escavalier",
+        "Goomy -> Goodra",
+        "Palpitoad -> Seismitoad",
+        "Goomy -> Sliggoo",
+        "Croagunk -> Toxicroak"
+      ],
+      "migrated_out": [
+        "Oshawott",
+        "Quagsire",
+        "Stunfisk"
+      ],
+      "newcomers": [
+        "Kecleon",
+        "Muk",
+        "Skuntank",
+        "Swalot"
+      ],
+      "succession_note": "Palpitoad, Shelmet, Karrablast, Croagunk & Goomy evolved into Seismitoad, Accelgor, Escavalier, Toxicroak & Goodra.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Dragonspiral Tower",
+      "bw1_encounter_id": 48,
+      "bw2_encounter_id": 27,
+      "bw1_species": [
+        "Axew",
+        "Dratini",
+        "Druddigon",
+        "Golett",
+        "Mienfoo",
+        "Sawsbuck",
+        "Swablu",
+        "Vibrava"
+      ],
+      "bw2_species": [
+        "Altaria",
+        "Drampa",
+        "Druddigon",
+        "Flygon",
+        "Froakie",
+        "Golurk",
+        "Haxorus",
+        "Mr. Mime",
+        "Noivern"
+      ],
+      "familiar_anchors": [
+        "Swablu -> Altaria",
+        "Druddigon",
+        "Vibrava -> Flygon",
+        "Golett -> Golurk",
+        "Axew -> Haxorus"
+      ],
+      "migrated_out": [
+        "Dratini",
+        "Mienfoo",
+        "Sawsbuck"
+      ],
+      "newcomers": [
+        "Drampa",
+        "Froakie",
+        "Mr. Mime",
+        "Noivern"
+      ],
+      "succession_note": "Axew, Golett, Swablu & Vibrava grew into Haxorus, Golurk, Altaria & Flygon alongside Druddigon, Drampa & Noivern.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Route 9",
+      "bw1_encounter_id": 95,
+      "bw2_encounter_id": 118,
+      "bw1_species": [
+        "Cinccino",
+        "Duosion",
+        "Garbodor",
+        "Gothorita",
+        "Houndoom",
+        "Liepard",
+        "Pawniard",
+        "Tepig",
+        "Toxicroak"
+      ],
+      "bw2_species": [
+        "Bisharp",
+        "Electrode",
+        "Falinks",
+        "Garbodor",
+        "Liepard",
+        "Meowstic",
+        "Morpeko",
+        "Porygon2",
+        "Scrafty"
+      ],
+      "familiar_anchors": [
+        "Pawniard -> Bisharp",
+        "Garbodor",
+        "Liepard"
+      ],
+      "migrated_out": [
+        "Cinccino",
+        "Duosion",
+        "Gothorita",
+        "Houndoom",
+        "Tepig",
+        "Toxicroak"
+      ],
+      "newcomers": [
+        "Electrode",
+        "Falinks",
+        "Meowstic",
+        "Morpeko",
+        "Porygon2",
+        "Scrafty"
+      ],
+      "succession_note": "BW1's Pawniard packs matured into Bisharp alongside Garbodor & Liepard while Falinks, Morpeko & Porygon2 arrived.",
+      "has_vol3_overlay": true
+    },
+    {
+      "location": "Village Bridge",
+      "bw1_encounter_id": 75,
+      "bw2_encounter_id": 97,
+      "bw1_species": [
+        "Ambipom",
+        "Bewear",
+        "Gardevoir",
+        "Luxray",
+        "Maushold",
+        "Seviper",
+        "Staraptor",
+        "Zangoose"
+      ],
+      "bw2_species": [
+        "Ambipom",
+        "Bewear",
+        "Gumshoos",
+        "Kricketune",
+        "Luxray",
+        "Maushold",
+        "Mightyena",
+        "Purugly",
+        "Staraptor"
+      ],
+      "familiar_anchors": [
+        "Ambipom",
+        "Bewear",
+        "Luxray",
+        "Maushold",
+        "Staraptor"
+      ],
+      "migrated_out": [
+        "Gardevoir",
+        "Seviper",
+        "Zangoose"
+      ],
+      "newcomers": [
+        "Gumshoos",
+        "Kricketune",
+        "Mightyena",
+        "Purugly"
+      ],
+      "succession_note": "Staraptor, Luxray, Bewear, Maushold & Ambipom anchor the riverside bridge while Gumshoos, Kricketune & Purugly arrived.",
+      "has_vol3_overlay": false
+    },
+    {
+      "location": "Giant Chasm",
+      "bw1_encounter_id": 68,
+      "bw2_encounter_id": 33,
+      "bw1_species": [
+        "Cetitan",
+        "Clefairy",
+        "Ditto",
+        "Golbat",
+        "Metang",
+        "Piloswine",
+        "Sneasel",
+        "Tangela"
+      ],
+      "bw2_species": [
+        "Beheeyem",
+        "Bronzong",
+        "Carbink",
+        "Cryogonal",
+        "Froslass",
+        "Glalie",
+        "Minior",
+        "Sandslash",
+        "Weavile"
+      ],
+      "familiar_anchors": [
+        "Sneasel -> Weavile"
+      ],
+      "migrated_out": [
+        "Cetitan",
+        "Clefairy",
+        "Ditto",
+        "Golbat",
+        "Metang",
+        "Piloswine",
+        "Tangela"
+      ],
+      "newcomers": [
+        "Beheeyem",
+        "Bronzong",
+        "Carbink",
+        "Cryogonal",
+        "Froslass",
+        "Glalie",
+        "Minior",
+        "Sandslash"
+      ],
+      "succession_note": "Sneasel packs matured into Weavile around Kyurem's frozen crater while Cryogonal, Minior, Carbink & Beheeyem converged.",
+      "has_vol3_overlay": false
+    }
+  ]
+}

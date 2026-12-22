@@ -79,6 +79,7 @@ BLK_BAG = 25          # 0x18400 (0x9EC)
 BLK_PARTY = 26        # 0x18E00 (0x534)
 BLK_TRAINER = 27      # 0x19400 (0x0B0) — Config at +0x00 (4 bytes)
 BLK_PLAYER = 28       # 0x19500 (0x0A8) — location at +0x80
+BLK_FIELD_ACTORS = 41 # 0x1E200 (0x1400) — saved overworld NPCs (64 x 80B)
 BLK_EVENT_WORK = 45   # 0x1FF00 (0x4E0) — vars @ +0x00, flags @ +0x35E
 BLK_GIMMICK = 48      # 0x20800 (0x094)
 BLK_MISC_MONEY = 52   # 0x21100 (0x0F0) — u32 money @ +0x00, u8 badges @ +0x04
@@ -677,9 +678,10 @@ def merge_conditions(conditions: dict) -> dict:
 def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
     """Return `(patched_save_bytes, summary_report)` without mutating inputs."""
     size = len(raw_save)
-    if size not in (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS):
-        raise ValueError(f"Unsupported save size {size} (expected 512 KiB or 1 MiB)")
-    is_boundless = size == SAVE_SIZE_BOUNDLESS
+    save_size_vol3 = 2048 * 1024
+    if size not in (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS, save_size_vol3):
+        raise ValueError(f"Unsupported save size {size} (expected 512 KiB, 1 MiB, or 2 MiB)")
+    is_boundless = size in (SAVE_SIZE_BOUNDLESS, save_size_vol3)
     cond = merge_conditions(conditions)
 
     buf = bytearray(raw_save)
@@ -729,12 +731,17 @@ def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
     for b_idx, base in enumerate(valid_banks):
         record_notes = b_idx == 0
 
-        # 1. Location & Gimmick (Blocks 28 + 48)
+        # 1. Location, Saved Field Actors & Gimmick (Blocks 28 + 41 + 48)
         if zone_gimmick is not None or tile_xz is not None:
             loc_off = base + blocks[BLK_PLAYER][0] + 0x80
             if zone_gimmick is not None:
                 z_id, g_id = zone_gimmick
+                prev_zone = struct.unpack_from("<H", buf, loc_off)[0]
                 struct.pack_into("<H", buf, loc_off, z_id)
+                if prev_zone != z_id:
+                    act_off, act_sz = blocks[BLK_FIELD_ACTORS]
+                    buf[base + act_off : base + act_off + act_sz] = bytes(act_sz)
+                    modified_blocks.add(BLK_FIELD_ACTORS)
                 gim_off = base + blocks[BLK_GIMMICK][0]
                 struct.pack_into("<i", buf, gim_off, g_id)
                 buf[gim_off + 4 : gim_off + 0x84] = bytes(0x80)

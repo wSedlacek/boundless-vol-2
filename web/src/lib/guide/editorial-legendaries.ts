@@ -1,3 +1,5 @@
+import { upgradeTrackerActionPill } from '../components/guide/action-pill';
+import { isLegendaryDex } from '../map-statics';
 import { TCOL, TYPE_EFF, TYPES, esc } from '../assets';
 import { isElement } from '../dom-guards';
 import {
@@ -517,33 +519,6 @@ function classifyLegendStatColor(val: number): string {
   return 'var(--primary, #fbbf24)';
 }
 
-function upgradeLegendActionPill(lbl: HTMLLabelElement): void {
-  const cb = lbl.querySelector<HTMLInputElement>('input.trk-cb[data-trk]');
-  if (!cb) {
-    return;
-  }
-  lbl.classList.remove('trk-cb-only', 'trk-pill-sm');
-  lbl.classList.add('trk-action-pill');
-  lbl.dataset['trkVerbIdle'] = 'Obtained';
-  lbl.dataset['trkVerbDone'] = 'Obtained';
-  const isDone = cb.checked;
-  lbl.classList.toggle('trk-done', isDone);
-  const existingTxt = lbl.querySelector<HTMLElement>('.trk-pill-txt');
-  if (existingTxt) {
-    existingTxt.dataset['trkIdle'] = 'Obtained';
-    existingTxt.dataset['trkDone'] = 'Obtained';
-    existingTxt.textContent = 'Obtained';
-  } else {
-    const span = lbl.ownerDocument.createElement('span');
-    span.className = 'trk-pill-txt';
-    span.dataset['trkIdle'] = 'Obtained';
-    span.dataset['trkDone'] = 'Obtained';
-    span.textContent = 'Obtained';
-    lbl.append(span);
-  }
-  lbl.setAttribute('aria-label', isDone ? 'Obtained: click to unmark' : 'Obtained');
-}
-
 function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
   if (card.dataset['edV2Legend'] === '1') {
     return;
@@ -607,6 +582,7 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
     'LEGEND';
 
   const storyText =
+    card.dataset['staticStory'] ??
     dossier?.story ??
     (staticKind === 'gift'
       ? `Special gift Pokémon obtained at ${staticZone}. ${unlockRaw || 'Claimable once per save file.'}`
@@ -644,7 +620,7 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
   ctaEl.innerHTML = `<span>${esc(ctaLabel)}</span><span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span>`;
   topActions.append(ctaEl);
   if (trkLbl) {
-    upgradeLegendActionPill(trkLbl);
+    upgradeTrackerActionPill(trkLbl, 'Obtained');
     topActions.append(trkLbl);
   }
   topbar.append(topActions);
@@ -658,7 +634,9 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
   const artHtml = art
     ? `<img class="v2-leg-art is-staged" src="${esc(getEditorialArtUrl(art.slug))}" alt="${esc(art.alt)}" width="212" height="212" loading="lazy" decoding="async" onerror="this.hidden=true">`
     : '';
-  const pillLabel = dossier?.pill ?? `${staticCat.toUpperCase()}${dexNumDisplay ? ` · ${dexNumDisplay}` : ''}`;
+  const pillLabel =
+    (card.dataset['staticStory'] ? undefined : dossier?.pill) ??
+    `${staticCat.toUpperCase()}${dexNumDisplay ? ` · ${dexNumDisplay}` : ''}`;
 
   const statsCardHtml =
     statPairs.length > 0
@@ -770,7 +748,7 @@ function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
     '';
 
   const art = resolveLegendaryArt(dexNum, spriteKey, titleText);
-  if (!art) {
+  if (!art || (!isLegendaryDex(art.dexId) && !LEGENDARY_DOSSIERS[art.slug])) {
     return;
   }
 

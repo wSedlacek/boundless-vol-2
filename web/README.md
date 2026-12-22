@@ -48,7 +48,9 @@ The adapter uses SER's top-level `yield*`. The Vite plugin compiles it, and the 
 
 ## Guide UI
 
-Use literal Iconify classes such as `icon-[lucide--search] size-4` for controls. Tailwind embeds the local Lucide masks at build time. Keep decorative icons hidden from assistive technology and label the button itself. The generated guide and game-specific artwork retain their sprite references.
+Open `/library.html` on the development server to browse live pages at phone, tablet and desktop widths, try interactive examples, and search component and renderer sources. The library is excluded from the production PWA. Run `python3 tools/guide/component_inventory.py` from the repository root to refresh `build/components.md`. Review the reported matches before extracting a component. Shared styling and intentional reuse also appear in the report.
+
+Start with `src/lib/components/layout` for page controls and `src/lib/components/guide` for game content. For decorative control icons, pass literal Iconify classes to `UiIcon`, for example `icon-[lucide--search] size-4`. Tailwind embeds the local Lucide masks at build time. Keep decorative icons hidden from assistive technology and label the button itself. The generated guide and game-specific artwork retain their sprite references.
 
 The development entry retires old guide service workers before loading the application. Test offline behavior against a production preview, where the service worker is enabled.
 
@@ -57,3 +59,7 @@ Use the local shadcn-svelte Nova components in `src/lib/components/ui` for new c
 Profile tools share reactive controls with the save and calculator engines through `profile-controls.svelte.ts`. Use NativeSelect when the engine populates options by ID and Select when Svelte owns the options. Generated walkthrough fragments, the atlas canvas and dynamically assembled detail views keep their own DOM lifecycles. The Tailwind plugin applies shared button and badge variants to their standard controls.
 
 After a production build, run `bun scripts/layout-audit.ts <preview-url>` against a local preview to check navigation, maps, search, touch controls and profile flows.
+
+### Act I gifts and trades
+
+After changing `data/vol3/bw1_gifts.json` or the shared gift and trade renderers, run `PYTHONPATH=. .venv/bin/python tools/guide/build_full_guide.py --bw1-gifts` from the repository root. This reads the local Black ROM and built Vol. I and II ROMs and regenerates `web/src/lib/vol3-gifts.json`. Regular web builds use the checked-in cards. The Nuvema starter selection uses the Aspertia chapter card directly, with separate progress and matchup advice.

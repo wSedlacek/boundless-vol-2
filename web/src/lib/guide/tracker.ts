@@ -1,3 +1,4 @@
+import type { GuideEdition } from '../state.svelte';
 export const FORBIDDEN_TRACKER_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
 export type TrackerCategoryKey = 'mp' | 'ki' | 'tm' | 'gr' | 'gift' | 'trade' | 'leg' | 'boss' | 'obj' | 'tr';
@@ -32,7 +33,20 @@ export interface TrackerGroupState {
   readonly total: number;
 }
 
+export function trackerBackup(
+  edition: GuideEdition,
+  items: Readonly<Record<string, 1>>,
+  giftChoices: Readonly<Record<string, string>>,
+  starter: string,
+) {
+  return {
+    filename: `bb2-${edition}-guide-progress.json`,
+    txt: JSON.stringify({ v: 2, edition, savedAt: new Date().toISOString(), items, giftChoices, starter }, null, 2),
+  };
+}
+
 export interface ParsedTrackerImport {
+  readonly edition: GuideEdition | null;
   readonly items: Record<string, 1>;
   readonly giftChoices: Record<string, string>;
   readonly starter: string | null;
@@ -58,7 +72,16 @@ export function parseTrackerImportJson(
   if (!isPlainRecord(parsed)) {
     throw new Error(formatErrorMsg);
   }
-  const rawItems = 'items' in parsed && isPlainRecord(parsed['items']) ? parsed['items'] : parsed;
+  const edition = parsed['edition'];
+  const structured = 'items' in parsed || 'v' in parsed || 'edition' in parsed;
+  if (
+    (structured && !isPlainRecord(parsed['items'])) ||
+    ('giftChoices' in parsed && !isPlainRecord(parsed['giftChoices'])) ||
+    (edition !== undefined && edition !== 'vol2' && edition !== 'vol3')
+  ) {
+    throw new Error(formatErrorMsg);
+  }
+  const rawItems = isPlainRecord(parsed['items']) ? parsed['items'] : parsed;
   const items: Record<string, 1> = {};
   for (const [key, val] of Object.entries(rawItems)) {
     if (
@@ -66,6 +89,7 @@ export function parseTrackerImportJson(
       isSafeTrackerKey(key) &&
       key !== 'v' &&
       key !== 'savedAt' &&
+      key !== 'edition' &&
       key !== 'giftChoices' &&
       key !== 'starter'
     ) {
@@ -82,13 +106,14 @@ export function parseTrackerImportJson(
     }
   }
   const starter = typeof parsed['starter'] === 'string' ? parsed['starter'] : null;
-  return { items, giftChoices, starter };
+  return { edition: edition ?? null, items, giftChoices, starter };
 }
 
 export function computeTrackerStats(
   trk: Readonly<Record<string, 1 | number | boolean | undefined>>,
   totals: Readonly<TrackerTotals>,
   trackedSpecies: ReadonlyMap<number, number>,
+  campaign?: { keys: ReadonlyMap<string, TrackerCategoryKey>; active: boolean },
 ): TrackerStats {
   const done: Record<TrackerCategoryKey, number> = {
     mp: 0,
@@ -107,6 +132,13 @@ export function computeTrackerStats(
 
   for (const key of Object.keys(trk)) {
     if (!trk[key]) {
+      continue;
+    }
+    const category = campaign?.keys.get(key);
+    if (category) {
+      if (campaign?.active) {
+        done[category]++;
+      }
       continue;
     }
     const colon = key.indexOf(':');
@@ -253,6 +285,7 @@ export function countTrackerCompletion(
   root: ParentNode | TrackerCompletionScope,
   opts?: {
     readonly syncRowClasses?: boolean;
+    readonly additionalKeys?: readonly string[];
     readonly isTracked?: (key: string) => boolean;
   },
 ): { done: number; total: number } {
@@ -298,6 +331,11 @@ export function countTrackerCompletion(
     });
   });
 
+  for (const key of opts?.additionalKeys ?? []) {
+    if (!seen.has(key)) {
+      seen.set(key, checkTracked(key));
+    }
+  }
   let done = 0;
   for (const checked of seen.values()) {
     if (checked) {

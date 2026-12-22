@@ -40,7 +40,7 @@ make 3ds-elf                   # incremental resident ELF only
 make 3ds-debug                 # debug resident ELF
 make boundless-status          # check NDS <-> staged 3DS CIA sync status
 
-# Release build pinning cryptographic .xdelta patch stages (always native 2D backgrounds)
+# Release build pinning cryptographic .xdelta patch stages (always Definitive Edition 3D backgrounds)
 python3 tools/port/boundless_bridge.py sync --rebuild-elf --xdelta
 ```
 

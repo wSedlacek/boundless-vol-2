@@ -1,9 +1,33 @@
 import { toast } from 'svelte-sonner';
 import type { Difficulty, Starter, ThemeMode } from './types';
-import { parseLocation, routeFromLegacyHash } from './router';
+import { isVol3WalkthroughAnchor, currentRoute } from './router';
 import type { GuideRoute } from './router';
 
 const TRK_KEY = 'bb2_vol2_tracker_v1';
+const EDITION_KEY = 'bb2_guide_edition_v1';
+
+export type GuideEdition = 'vol2' | 'vol3';
+export function trackerPctKey(edition: GuideEdition) {
+  return edition === 'vol3' ? 'bb2_trk_pct_vol3_v1' : 'bb2_trk_pct_v1';
+}
+
+function loadEdition(route: GuideRoute): GuideEdition {
+  if (route.view === 'guide' && route.edition) {
+    return route.edition;
+  }
+  if (route.view === 'vol3' || (route.view === 'guide' && route.anchor && isVol3WalkthroughAnchor(route.anchor))) {
+    return 'vol3';
+  }
+  try {
+    const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(EDITION_KEY);
+    if (saved === 'vol3' || saved === 'vol2') {
+      return saved;
+    }
+  } catch {
+    /* ignore storage error */
+  }
+  return 'vol2';
+}
 
 function loadTrk(): Record<string, 1> {
   try {
@@ -37,6 +61,7 @@ export const TRK: Record<string, 1> = loadTrk();
 export function saveTrk(): void {
   try {
     localStorage.setItem(TRK_KEY, JSON.stringify(TRK));
+    localStorage.removeItem(trackerPctKey(appState.edition === 'vol3' ? 'vol2' : 'vol3'));
   } catch {
     /* ignore storage error */
   }
@@ -49,24 +74,16 @@ export function isTrk(key: string): boolean {
 }
 
 /** Route from the URL at boot so nav highlights the real page before the engine hydrates (no Guide fallback) */
-function bootRoute(): GuideRoute {
-  if (typeof location === 'undefined') {
-    return { view: 'guide' };
-  }
-
-  try {
-    const r = parseLocation(location);
-
-    return r.view === 'guide' && r.anchor ? routeFromLegacyHash(r.anchor) || r : r;
-  } catch {
-    return { view: 'guide' };
-  }
+const _boot = currentRoute();
+const _docDataset = typeof document !== 'undefined' ? document.documentElement.dataset : undefined;
+const _initialEdition = loadEdition(_boot);
+if (_docDataset) {
+  _docDataset['edition'] = _initialEdition;
 }
 
-const _boot = bootRoute();
-const _docDataset = typeof document !== 'undefined' ? document.documentElement.dataset : undefined;
-
+const initialGifts: Record<string, string> = {};
 export const appState = $state({
+  edition: _initialEdition,
   view: _boot.view,
   activeRefPage: _boot.view === 'ref' ? _boot.page || '' : '',
   activeToolPage: _boot.view === 'profile' ? _boot.tool || 'profile' : 'all',
@@ -75,6 +92,7 @@ export const appState = $state({
   diff: (_docDataset?.['diff'] as Difficulty) || 'normal',
   starter: (_docDataset?.['starter'] as Starter) || 'none',
   season: 0,
+  giftChoices: initialGifts,
   trkVersion: 0,
   dexIdxReady: false,
   dexReady: false,
@@ -89,6 +107,7 @@ export const appState = $state({
   mobMoreOpen: false,
   /** Region the /map page should show (set by openWorldMapModal on mobile) */
   mapRegion: 'unova',
+  mapPoint: null as { region: string; x: number; y: number } | null,
   /** Desktop World Map modal is open (highlights its menu item like a current page) */
   mapOpen: false,
   refOpen: false,
@@ -97,7 +116,7 @@ export const appState = $state({
   partyCount: 0,
   trackerPct: (() => {
     try {
-      const v = typeof localStorage === 'undefined' ? null : localStorage.getItem('bb2_trk_pct_v1');
+      const v = typeof localStorage === 'undefined' ? null : localStorage.getItem(trackerPctKey(_initialEdition));
 
       if (v && /^\d+(?:\.\d+)?$/.test(v)) {
         return v;
@@ -110,6 +129,24 @@ export const appState = $state({
   })(),
   translating: false,
 });
+
+export function setGuideEdition(next: GuideEdition): void {
+  if (appState.edition === next) {
+    return;
+  }
+  appState.edition = next;
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset['edition'] = next;
+  }
+  savePref(EDITION_KEY, next);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('bb2:edition-change', { detail: { edition: next } }));
+    requestAnimationFrame(() => {
+      const win = window as Window & { _refreshJourneyBar?: (force?: boolean, instant?: boolean) => void };
+      win._refreshJourneyBar?.(true, true);
+    });
+  }
+}
 
 // Keep dropped File instances outside Svelte's deep $state Proxy so worker.postMessage() can clone them cleanly.
 let _pendingPatcherRom: File | null = null;

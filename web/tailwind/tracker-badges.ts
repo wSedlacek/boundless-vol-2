@@ -1,7 +1,6 @@
 import type { CssRuleList } from './types.ts';
 
 export default [
-  // Official 16 Gym Badge Artwork System (Boss Medallion, Badge Obtained Strip, Banners, TOC & 16-Badge Case)
   [
     '.gb-art',
     'inline-block shrink-0 align-middle bg-contain bg-no-repeat bg-center [filter:drop-shadow(0_1px_2px_rgba(0,0,0,.35))]',
@@ -9,7 +8,7 @@ export default [
   ['.gb-art-kicker', 'w-4.5 h-4.5'],
   ['.gb-art-toc', 'w-[19px] h-[19px]'],
   ['.gb-art-hero', 'w-10.5 h-10.5 [filter:drop-shadow(0_2px_6px_rgba(0,0,0,.48))]'],
-  ['.gb-art-card', 'w-11.5 h-11.5 [filter:drop-shadow(0_2px_6px_rgba(0,0,0,.42))]'],
+  ['.gb-art-card', 'size-7 [filter:drop-shadow(0_2px_6px_rgba(0,0,0,.42))]'],
   ['.gb-art-case', 'w-5 h-5'],
   ['.ch-kicker', 'inline-flex items-center gap-[7px] flex-wrap'],
   ['.ch-kicker-badges', 'inline-flex items-center gap-1 align-middle'],
@@ -27,34 +26,38 @@ export default [
   ['.mp-badge-kicker', 'text-[9px] font-black tracking-[.08em] text-amber-700 uppercase whitespace-nowrap'],
   ['.mp-badge-nm', 'text-[13.5px] font-black text-foreground whitespace-nowrap'],
   [
-    '.badge-obtain-bar',
-    'grid grid-cols-[auto_minmax(0,_1fr)_auto] items-center gap-3.5 mt-3.5 py-[13px] px-4 rounded-[10px] [background:linear-gradient(135deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1.5px_solid_#f59e0b] [border-left:5px_solid_var(--gb-accent,_#f59e0b)] [transition:border-color_.16s,_background_.16s]',
+    '.v2-plate > .badge-obtain-bar, .badge-obtain-bar',
+    'm-0! rounded-none! border-0! border-t! border-border! bg-card! bg-none! shadow-none! py-2.5! px-3.5! grid! grid-cols-[36px_minmax(0,_1fr)_auto]! items-center! gap-3! [contain:layout_style] [box-shadow:inset_3px_0_0_var(--gym,_var(--gb-accent,_var(--primary)))]!',
   ],
   [
-    '.badge-obtain-bar.is-earned',
-    '[background:linear-gradient(135deg,_#ecfdf5_0%,_#d1fae5_100%)] border-emerald-500 [border-left-color:#059669]',
+    'html[data-theme="dark"] .v2-plate > .badge-obtain-bar, html[data-theme="dark"] .badge-obtain-bar',
+    'bg-card! bg-none! border-border!',
   ],
   [
-    '.bo-art-slot',
-    'w-13.5 h-13.5 flex items-center justify-center shrink-0 [background:radial-gradient(circle_at_50%_48%,_rgba(245,158,11,.22)_0%,_transparent_72%)]',
+    '.v2-plate > .badge-obtain-bar.is-earned, .badge-obtain-bar.is-earned',
+    '[background:color-mix(in_oklch,_var(--success-border)_8%,_var(--card))]! [box-shadow:inset_3px_0_0_var(--success-border)]!',
+  ],
+  [
+    '.badge-obtain-bar .bo-art-slot',
+    'size-9 rounded-[5px]! border! border-border! bg-background! grid place-items-center shrink-0',
   ],
   ['.bo-info', 'min-w-0 flex flex-col gap-0.5'],
-  ['.bo-kicker', 'text-[9.5px] font-black tracking-[.08em] text-amber-800 uppercase'],
-  ['.badge-obtain-bar.is-earned .bo-kicker', 'text-emerald-800'],
   [
-    '.bo-title',
-    '[font-family:var(--font-display)] [font-variation-settings:"opsz"_48,_"wght"_800,_"SOFT"_0,_"WONK"_0] text-[17px] font-extrabold text-foreground leading-[1.15]',
+    '.badge-obtain-bar .bo-kicker',
+    '[font-family:var(--font-mono)]! text-[8.5px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
   ],
-  ['.bo-sub', 'text-[12px] text-zinc-700 leading-[1.42]'],
+  ['.badge-obtain-bar.is-earned .bo-kicker', 'text-success!'],
   [
-    '.bo-claim-btn',
-    'py-[7px] px-3.5 rounded-[8px] [border:1.5px_solid_#d97706] bg-card text-amber-800 text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap [transition:background_.14s,_color_.14s,_border-color_.14s]',
+    '.badge-obtain-bar .bo-title',
+    '[font-family:var(--font-display)]! text-[14px]! font-bold! text-foreground! leading-tight! my-0.5!',
   ],
-  ['.bo-claim-btn:hover', 'bg-amber-100 border-amber-700'],
-  ['.badge-obtain-bar.is-earned .bo-claim-btn', 'bg-emerald-600 border-emerald-600 text-white'],
-  ['.badge-obtain-bar.is-earned .bo-claim-btn:hover', 'bg-emerald-700'],
+  ['.badge-obtain-bar .bo-sub', 'text-[10.5px]! text-muted-foreground! leading-snug!'],
+  [
+    '.badge-obtain-bar .bo-claim-btn',
+    'appearance-none min-w-[100px] inline-flex items-center gap-1.5 justify-center border! border-border! bg-[var(--surface-elevated)]! text-foreground! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.06em]! uppercase! h-7! py-0! px-3! rounded-[5px]! cursor-pointer whitespace-nowrap transition-colors hover:border-primary!',
+  ],
+  ['.badge-obtain-bar.is-earned .bo-claim-btn', 'bg-success-bg! border-success-border! text-success!'],
 
-  // Progress Tracker 16-Badge Case (Flush Obsidian v2 Swiss Hairline Grid)
   ['.trk-badge-case', 'm-0 p-0 rounded-none border-0 bg-[var(--background)]'],
   [
     '.tbc-hdr',
@@ -78,7 +81,7 @@ export default [
   ],
   [
     '.tbc-slot',
-    'flex flex-col items-center justify-center gap-0.5 text-center py-2 px-1.5 rounded-none border-0 cursor-pointer bg-[var(--card)] text-muted-foreground [box-shadow:none] [transition:background-color_120ms_ease-out,_color_120ms_ease-out]',
+    'flex flex-col items-center justify-start gap-0.5 text-center py-2 px-1.5 rounded-none border-0 cursor-pointer bg-[var(--card)] text-muted-foreground [box-shadow:none] [transition:background-color_120ms_ease-out,_color_120ms_ease-out]',
   ],
   ['.tbc-slot:hover', 'bg-[var(--surface-elevated)] text-foreground'],
   [
@@ -98,7 +101,7 @@ export default [
   ['.tbc-slot.earned .tbc-nm, .tbc-slot:hover .tbc-nm', 'text-foreground font-extrabold'],
   [
     '.tbc-ldr',
-    'text-[9px] font-medium text-muted-foreground leading-[1.15] whitespace-nowrap overflow-hidden text-ellipsis max-w-full',
+    'text-[9px] font-medium text-muted-foreground leading-[1.15] whitespace-normal text-balance [overflow-wrap:anywhere] max-w-full',
   ],
 
   // Join Avenue Guide Section (Flush Swiss Hairline Ledger)
@@ -162,27 +165,6 @@ export default [
 
   // Dark Mode for Badges & Join Avenue (Pure Obsidian Monotone)
   ['html[data-theme="dark"] .mp-badge-medal', 'bg-[var(--background)] [border-color:rgba(251,191,36,.32)]'],
-  [
-    'html[data-theme="dark"] .badge-obtain-bar',
-    '[background:linear-gradient(135deg,_#17140d_0%,_#1a1407_100%)] [border-color:rgba(251,191,36,.36)] [border-left-color:var(--gb-accent,_#fbbf24)]',
-  ],
-  [
-    'html[data-theme="dark"] .badge-obtain-bar.is-earned',
-    '[background:linear-gradient(135deg,_#052e16_0%,_#091c12_100%)] [border-color:rgba(16,185,129,.48)] [border-left-color:#10b981]',
-  ],
-  ['html[data-theme="dark"] .bo-kicker', 'text-amber-400'],
-  ['html[data-theme="dark"] .badge-obtain-bar.is-earned .bo-kicker', 'text-emerald-300'],
-  ['html[data-theme="dark"] .bo-title', 'text-zinc-50'],
-  ['html[data-theme="dark"] .bo-sub', 'text-zinc-300'],
-  [
-    'html[data-theme="dark"] .bo-claim-btn',
-    'bg-[var(--surface-elevated)] [border-color:rgba(251,191,36,.45)] text-amber-200',
-  ],
-  ['html[data-theme="dark"] .bo-claim-btn:hover', 'bg-[#262216] border-amber-400'],
-  [
-    'html[data-theme="dark"] .badge-obtain-bar.is-earned .bo-claim-btn',
-    'bg-emerald-500 border-emerald-500 text-[#052e16]',
-  ],
   ['html[data-theme="dark"] .trk-badge-case', 'bg-[var(--background)] border-0'],
   ['html[data-theme="dark"] .tbc-hdr', 'bg-[var(--surface-elevated)] [border-bottom-color:var(--border)]'],
   ['html[data-theme="dark"] .tbc-hdr b', 'text-foreground'],
@@ -206,9 +188,7 @@ export default [
       ['.mp-badge-medal', '[grid-column:1_/_-1] justify-start py-[7px] px-2.5'],
       ['.mp-badge-art-wrap', 'w-9.5 h-9.5'],
       ['.gb-art-hero', 'w-8.5 h-8.5'],
-      ['.badge-obtain-bar', 'grid-cols-[auto_minmax(0,_1fr)] gap-2.5 py-[11px] px-3'],
-      ['.bo-art-slot', 'w-10.5 h-10.5'],
-      ['.gb-art-card', 'w-9.5 h-9.5'],
+      ['.v2-plate > .badge-obtain-bar, .badge-obtain-bar', 'grid-cols-[36px_minmax(0,_1fr)]!'],
       ['.bo-claim-btn', '[grid-column:1_/_-1] w-full text-center'],
       [
         '.ja-grid, .ja-side-col .ja-grid, .ja-shops, .v2-route-folio > .ja-body .ja-grid, .v2-route-folio > .ja-body .ja-shops, .ja-rs-body > .ja-body .ja-grid, .ja-rs-body > .ja-body .ja-shops, .ja-tips',
@@ -222,12 +202,12 @@ export default [
   // Progress Dashboard: Flush Obsidian v2 Swiss Hairline Ledger
   [
     '.trk-cat-grid',
-    'grid grid-cols-1 sm:grid-cols-6 gap-px bg-[var(--border)] border-b border-border rounded-none m-0 p-0',
+    'grid grid-cols-1 sm:grid-cols-6 gap-px bg-[var(--border)] border-y border-border rounded-none m-0 p-0',
   ],
   ['.trk-cat-grid > .trk-cat-card', 'col-span-1 sm:col-span-2'],
-  ['.trk-cat-grid > .trk-cat-card:nth-child(10):last-child', 'col-span-full'],
+  ['.trk-cat-grid > .trk-cat-card:nth-child(3n+1):last-child', 'col-span-full'],
   [
-    '.trk-cat-grid > .trk-cat-card:nth-child(13):nth-last-child(2), .trk-cat-grid > .trk-cat-card:nth-child(14):last-child',
+    '.trk-cat-grid > .trk-cat-card:nth-child(3n+1):nth-last-child(2), .trk-cat-grid > .trk-cat-card:nth-child(3n+2):last-child',
     'col-span-1 sm:col-span-3',
   ],
   [
@@ -235,21 +215,11 @@ export default [
     'flex flex-col min-w-0 rounded-none border-0 py-2.5 px-3.5 bg-none bg-[var(--card)] cursor-pointer [box-shadow:none] [transition:background-color_120ms_ease-out]',
   ],
   ['.trk-cat-card:hover', 'bg-[var(--surface-elevated)] [box-shadow:inset_2px_0_0_var(--primary)]'],
-  ['.trk-cat-top', 'flex justify-between items-baseline gap-2 text-[12px] font-bold text-foreground'],
-  ['.trk-cat-top > span:first-child', 'min-w-0 whitespace-normal text-pretty leading-snug [overflow-wrap:anywhere]'],
-  [
-    '.trk-cat-cnt',
-    '[font-family:var(--font-mono)] text-[10.5px] font-bold text-muted-foreground whitespace-nowrap shrink-0 tabular-nums',
-  ],
   ['.trk-cat-bar', 'h-[4px] bg-[var(--border)] rounded-[1px] overflow-hidden mt-2'],
   ['.trk-cat-fill', 'h-full bg-[#10b981] [background-image:none] rounded-[1px] [transition:width_.25s_ease]'],
   ['.trk-cat-fill.is-gold', 'bg-[#f59e0b] [background-image:none]'],
   ['.trk-cat-fill.is-purple', 'bg-[#a855f7] [background-image:none]'],
   ['.trk-cat-fill.is-blue', 'bg-[#38bdf8] [background-image:none]'],
-  [
-    '.trk-cat-sub',
-    'text-[10.5px] text-muted-foreground mt-1 leading-[1.35] whitespace-nowrap overflow-hidden text-ellipsis',
-  ],
   ['.trk-tab-pane', 'hidden'],
   ['.trk-tab-pane.active', 'block'],
   ['.trk-dash-meta', 'flex items-center gap-2 flex-wrap'],
@@ -372,10 +342,7 @@ export default [
     'html[data-theme="dark"] .trk-cat-card:hover',
     'bg-[var(--surface-elevated)] [box-shadow:inset_2px_0_0_var(--primary)]',
   ],
-  ['html[data-theme="dark"] .trk-cat-top', 'text-foreground'],
-  ['html[data-theme="dark"] .trk-cat-cnt', 'text-muted-foreground'],
   ['html[data-theme="dark"] .trk-cat-bar', 'bg-[var(--border)]'],
-  ['html[data-theme="dark"] .trk-cat-sub', 'text-muted-foreground'],
   ['html[data-theme="dark"] .trk-bk-card', 'bg-none bg-[var(--card)] border-0 [box-shadow:none]'],
   ['html[data-theme="dark"] .trk-bk-hdr', '[border-bottom-color:var(--border)]'],
   ['html[data-theme="dark"] .trk-bk-hdr b', 'text-foreground'],

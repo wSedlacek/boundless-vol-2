@@ -8,6 +8,7 @@ Handles linked git worktrees sharing read-only caches (`build/upstream`,
 from __future__ import annotations
 
 import os
+import struct
 import subprocess
 from pathlib import Path
 
@@ -244,3 +245,32 @@ def find_libretro_core() -> Path | None:
         if cand.is_file():
             return cand.resolve()
     return None
+
+
+def vol2_rom(*, local_3d_bgs: bool) -> Path:
+    """Vol. II ROM built on the Vol. I ROM that carries the same 3D battle backgrounds."""
+    rel = "build/nds/bb2_vol2_3d.nds" if local_3d_bgs else "build/nds/bb2_vol2.nds"
+    for root in search_roots(ROOT):
+        if (root / rel).is_file():
+            return root / rel
+    make = "make vol2 LOCAL_3D_BGS=1" if local_3d_bgs else "make vol2"
+    raise FileNotFoundError(f"Missing {rel}. Run `{make}` first.")
+
+
+def battle_bg_mode(table_narc: bytes) -> str:
+    """Classify a/1/5/1 as 'definitive' (Definitive Edition) or 'local' (local HQ set).
+
+    Every Boundless ROM carries one of the two; anything else is a broken build.
+    """
+    if table_narc[:4] != b"NARC" or table_narc[0x10:0x14] != b"BTAF":
+        raise ValueError("a/1/5/1 is not a NARC")
+    count = struct.unpack_from("<H", table_narc, 0x18)[0]
+    start, end = struct.unpack_from("<II", table_narc, 0x1C) if count else (0, 0)
+    if count == 5 and end - start == 22 * 44:
+        return "definitive"
+    if end - start == 84 * 44:
+        return "local"
+    raise ValueError(
+        f"a/1/5/1 has {count} files with a {end - start}-byte table; "
+        "expected Definitive Edition (5 files, 968 B) or local HQ (3696 B) 3D battle backgrounds"
+    )

@@ -65,6 +65,9 @@ import ndspy.rom
 from research.scripts.ingest_nds_roms import TYPES
 from tools.vol2.vol2_matchups import TYPE_EFFECTIVENESS as _TYPE_EFF_MAP
 from tools.nds.build_patch import extract_autoloads
+from tools.guide.atlas_frame import atlas_frame
+from tools.guide.reference_filters import reference_filters
+from tools.guide.progress_controls import battle_checkbox, progress_checkbox, tracker_input
 from tools.guide.mart_directory import ROM_MART_DIRECTORY
 from tools.vol2.vol2_lib import (
     BASE_VOL1_ROM,
@@ -929,12 +932,17 @@ def decomp_ds(data: bytes) -> bytes:
     return data
 
 
-def decode_unova_map_b64(rom: ndspy.rom.NintendoDSRom) -> str:
+def decode_unova_map_b64(rom: ndspy.rom.NintendoDSRom, archive: str = 'a/0/8/4') -> str:
     """Decode genuine in-game 8bpp 256-color Unova Town Map from a/0/8/4 (NCGR 7 + NCLR 0 + NSCR 16), cropped 256x168."""
-    n084 = ndspy.narc.NARC(rom.getFileByName('a/0/8/4'))
-    ncgr = decomp_ds(bytes(n084.files[7]))
+    return 'data:image/png;base64,' + base64.b64encode(decode_town_layer(rom, archive)).decode('ascii')
+
+
+def decode_town_layer(rom: ndspy.rom.NintendoDSRom, archive: str, *, trails: bool = False) -> bytes:
+    """Decode the Town Map terrain or transparent roads and markers from the same DS palette."""
+    n084 = ndspy.narc.NARC(rom.getFileByName(archive))
+    ncgr = decomp_ds(bytes(n084.files[5 if trails else 7]))
     nclr = decomp_ds(bytes(n084.files[0]))
-    nscr = decomp_ds(bytes(n084.files[16]))
+    nscr = decomp_ds(bytes(n084.files[17 if trails else 16]))
     pos = ncgr.find(b'RAHC')
     pix = ncgr[pos + 0x20:]
     ppos = nclr.find(b'TTLP')
@@ -946,6 +954,10 @@ def decode_unova_map_b64(rom: ndspy.rom.NintendoDSRom) -> str:
         p = []
         for ci in range(256):
             c = struct.unpack_from('<H', pal_raw, pi * 512 + ci * 2)[0]
+            if trails:
+                rgb = [((v << 3) | (v >> 2)) for v in ((c >> shift) & 31 for shift in (0, 5, 10))]
+                p.append((*rgb, 255 if ci else 0))
+                continue
             p.append(((c & 31) * 255 // 31, ((c >> 5) & 31) * 255 // 31, ((c >> 10) & 31) * 255 // 31, 255))
         pals.append(p)
     spos = nscr.find(b'NRCS')
@@ -968,7 +980,7 @@ def decode_unova_map_b64(rom: ndspy.rom.NintendoDSRom) -> str:
                     ci = pix[b0 + sy * 8 + sx] if b0 + sy * 8 + sx < len(pix) else 0
                     ox, oy = tx * 8 + px, ty * 8 + py
                     rgba[(oy * w + ox) * 4:(oy * w + ox) * 4 + 4] = bytes(pal[ci])
-    return 'data:image/png;base64,' + base64.b64encode(png_bytes(w, h, bytes(rgba))).decode('ascii')
+    return png_bytes(w, h, bytes(rgba))
 
 
 def decode_item_icon_b64(arm9: bytes, n025: ndspy.narc.NARC, iid: int) -> str | None:
@@ -1511,10 +1523,15 @@ def aggregate_pool(method_name: str, slots: list[dict]) -> list[tuple[str, int, 
     return rows
 
 
-def main() -> None:
+def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     print('[1/6] Loading compiled ROMs & archives...')
-    rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(REPO / 'build' / 'nds' / 'bb2_vol2.nds'))
-    rom_base = ndspy.rom.NintendoDSRom.fromFile(str(REPO / BASE_VOL1_ROM))
+    rom_root = REPO
+    if bw1_gifts or trilogy_teams:
+        from tools.workspace import main_repo_root
+        if not (REPO / 'build/nds/bb2_vol2.nds').is_file():
+            rom_root = main_repo_root() or REPO
+    rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(rom_root / 'build/nds/bb2_vol2.nds'))
+    rom_base = ndspy.rom.NintendoDSRom.fromFile(str(rom_root / BASE_VOL1_ROM))
     lut = BB2Lookup(rom_rx)
     sid_to_nat, _ = build_sid_nat_dex_maps(lut, REPO)
 
@@ -2045,6 +2062,9 @@ def main() -> None:
     # AND compiled a/0/6/5[1017] Mega Stone -> Mega Form table for exact in-battle stat spreads!
     n092_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/9/2'))
     n091_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/9/1'))
+    if trilogy_teams:
+        from tools.vol3.teams import compile_teams
+        n091_rx, n092_rx = compile_teams(rom_rx)
     n071_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/7/1'))
     n065_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/6/5'))
 
@@ -2334,6 +2354,11 @@ def main() -> None:
             'is_mega': is_mega_form, 'is_shiny': is_shiny_b, 'bst': sum(bases),
             'tr3': tr3_packs,
         }
+    if trilogy_teams:
+        from tools.vol3.export_teams import export_teams
+        export_teams(lut, n016_rx, mega_form_by_sp_item, mega_ability_by_sp_item,
+                     _compute_boss_stat_spread, _compute_trainer_slot_gender)
+        return
     from tools.vol2.vol2_preparation import battles, ceilings
     curr_by_tid = {}
     for m in curr_cfg:
@@ -2952,7 +2977,7 @@ def main() -> None:
         614: 'ch-1',
     }
 
-    if MAPS_MANIFEST.exists():
+    if not bw1_gifts and MAPS_MANIFEST.exists():
         raw_manifest = json.loads(MAPS_MANIFEST.read_text(encoding='utf-8'))
         expanded_manifest: list[dict] = []
         extra_inserts: list[tuple[str, int, dict]] = []  # (target_ch, position_idx_hint, mm_dict)
@@ -4262,14 +4287,6 @@ def main() -> None:
                 else:
                     _p_ex['s'] = 'Return to overworld map'
 
-    # Check physical door order as well as count. Shared place names can hide wrong targets.
-    for gate_id, expected in ((51, [32601, 32]), (159, [158, 157])):
-        gate = next(m for m in interior_manifest if m['zid'] == gate_id)
-        exits = sorted((p for p in gate['pins'] if p['k'] == 'warp'), key=lambda p: p['ay'])
-        targets = [p.get('tz') for p in exits]
-        if targets != expected:
-            raise ValueError(f'Gate {gate_id} exits north to south: {targets}, expected {expected}. Re-render guide maps.')
-
     # Multi-pool routes & dungeons paired directly onto their primary 3D map spread
     MAP_EXTRA_ENCS: dict[int, list[int]] = {
         326: [105],                                     # Route 4 -> East / Waters
@@ -4341,18 +4358,22 @@ def main() -> None:
             if mode == 'interior'
             else f"openAtlasZoomByZid({int(zid)},'')"
         )
+        action = '' if mode == 'chapter' else f'onclick="event.stopPropagation();{onclick}" '
         return (
             f'<button type="button" class="gp-claim-v where-map-link" data-where-map="{attr}" '
-            f'onclick="event.stopPropagation();{onclick}" title="{tip}">{text}</button>'
+            f'{action}title="{tip}">{text}</button>'
         )
 
-    def _gift_where_link(label: str, parent_zid: int = 0) -> str:
+    def _gift_where_link(gift: dict, chapter: str = "") -> str:
         """Gift/static Where row — prefer parent zone atlas when known."""
-        if parent_zid:
-            return _where_map_link(label, 'atlas', parent_zid)
-        return _where_map_link(label)
+        if 'chapter_zone' in gift:
+            return _where_map_link(gift['giver'], 'chapter', gift['chapter_zone'])
+        zid = gift.get('zid') or _gift_target_zid(chapter, gift)
+        return _where_map_link(gift['giver'], 'atlas', int(zid or 0))
 
     def _trade_map_target(tr: dict) -> tuple[str, int] | None:
+        if 'chapter_zone' in tr:
+            return ('chapter', tr['chapter_zone'])
         tidx = int(tr.get('index', -1))
         if tidx in TRADE_WHERE_MAP:
             return TRADE_WHERE_MAP[tidx]
@@ -4443,7 +4464,7 @@ def main() -> None:
     # A warp is not proof of access. Insert these complete spreads (including
     # encounters) between the ordered events of the stage that opens the path.
     _MAP_UNLOCKS = {
-        614: ('1.4', 30),   # After the pupils and Habitat List, before returning to Route 19.
+        614: ('1.4', 30),   # After the pupils and Bianca's Amulet Coin, before returning to Route 19.
         566: ('2.4', 6),    # Studios open after Roxie, before Partner Pikachu & Dawn.
         505: ('5.5', 20), 504: ('5.5', 21),  # Driftveil side of Relic Passage after the harbor raid.
         616: ('10.3', 6),   # Oak's Letter at Aspertia Lookout.
@@ -4519,32 +4540,8 @@ def main() -> None:
             return ''
         t_objs.sort(key=lambda t: (max(p['level'] for p in t['pokemon']), int(t['id'])))
         if len(t_objs) > 12:
-            # Keep big multi-floor venues collapsible right inside their parent city/dungeon spread
-            fmt_counts = defaultdict(int)
-            for t in t_objs:
-                fmt_counts[format_badge(t.get('battle_format', 0))[0]] += 1
-            fmt_summary = ' · '.join(f'{k}: {v}' for k, v in fmt_counts.items())
-            cards = ''.join(render_trainer_row(t, loc_hint=loc_s, prio=1) for t in t_objs)
-            return (
-                f'<div class="rs-tr-wrap">'
-                f'<details class="rt-details" id="rt-int-{parent_zid}">'
-                f'<summary class="rt-summary">'
-                f'<span>{html.escape(title_s)} ({len(t_objs)} Trainers)</span>'
-                f'<span class="rt-sum-meta">{fmt_summary} — Click to Expand</span>'
-                f'</summary>'
-                f'<template class="rt-tpl">'
-                f'<div class="rt-controls">'
-                f'<input class="rt-search" type="search" placeholder="Filter trainers or Pokémon here..." oninput="filterRT(this)">'
-                f'<select class="rt-fmt-sel" onchange="filterRT(this)">'
-                f'<option value="">All Formats</option>'
-                f'<option value="single">Single</option>'
-                f'<option value="double">Double</option>'
-                f'<option value="triple">Triple</option>'
-                f'<option value="rotation">Rotation</option>'
-                f'</select></div>'
-                f'<div class="rt-grid">{cards}</div>'
-                f'</template></details></div>'
-            )
+            panel = render_trainer_panel(f'int-{parent_zid}', title_s, t_objs, loc_s, interior=True)
+            return f'<div class="rs-tr-wrap">{panel}</div>'
         cards = ''.join(render_trainer_row(t, loc_hint=loc_s, prio=1) for t in t_objs)
         return (
             f'<div class="rs-tr-wrap">'
@@ -4928,11 +4925,7 @@ def main() -> None:
                 code_c = p.get('c', '')
                 ic = ''
                 item_attr = ''
-                grp_attr = f' data-trk-group="{html.escape(trk_group)}"' if trk_group else ''
-                cb_html = (
-                    f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(trk_key)}"{grp_attr} '
-                    f'data-mp="{zid}:{idx}" title="Mark as obtained / completed" onclick="event.stopPropagation()">'
-                ) if trk_key else ''
+                cb_html = tracker_input(trk_key, group=trk_group, pin=f'{zid}:{idx}', title='Mark as obtained / completed') if trk_key else ''
                 badge = f'<span class="ak-code" style="background:{bg_col};color:{fg_col}">{html.escape(code_c)}</span>' if code_c else ''
                 if p.get('its') and len(p['its']) > 1:
                     # Bundled multi-item NPC spot: render each item with its own clickable modal link & icon!
@@ -5273,17 +5266,7 @@ def main() -> None:
             elif mm.get('split_note'):
                 zone_note_html = f'<div class="atlas-note-bar">{mm["split_note"]}</div>'
             map_ar = mm['w'] / max(1, mm['h'])
-            rs_body_style = ''
-            if map_ar >= 3.2:
-                rs_body_cls = 'rs-body rs-body-wide rs-body-pano'
-            elif map_ar >= 1.70:
-                rs_body_cls = 'rs-body rs-body-wide'
-            elif map_ar >= 1.15:
-                rs_body_cls = 'rs-body rs-body-land'
-            else:
-                rs_body_cls = 'rs-body rs-body-port'
-                _port_w = max(230, min(680, int(round(min(mm['w'], 720 * map_ar))) + 4))
-                rs_body_style = f' style="--port-w:{_port_w}px"'
+            rs_body_cls, rs_body_style = atlas_frame(mm['w'], mm['h'])
             pano_hint = ''
             spread_cls = 'route-spread ja-spread' if is_join_avenue else 'route-spread'
             main_sec_attr = ' id="join-avenue"' if is_join_avenue else ''
@@ -5854,22 +5837,9 @@ def main() -> None:
             sd_tr_keys = [_trainer_trk_key(d_tids[0])]
         sd_is_group = (not rival_slug) and len(sd_tr_keys) > 1
         if rival_slug:
-            rival_trk = (
-                f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark rival battle defeated" aria-label="Mark rival battle defeated">'
-                f'<input type="checkbox" class="trk-cb" data-trk="boss:{rival_slug}"></label>'
-            )
-        elif len(sd_tr_keys) == 1:
-            rival_trk = (
-                f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark battle defeated" aria-label="Mark battle defeated">'
-                f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(sd_tr_keys[0])}"></label>'
-            )
-        elif len(sd_tr_keys) > 1:
-            rival_trk = (
-                f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark all {len(sd_tr_keys)} battles defeated" aria-label="Mark all battles defeated">'
-                f'<input type="checkbox" class="trk-cb" data-trk="sd:{d_tids[0]}" data-trk-group="{html.escape(",".join(sd_tr_keys))}"></label>'
-            )
+            rival_trk = progress_checkbox(f'boss:{rival_slug}', 'Mark rival battle defeated')
         else:
-            rival_trk = ''
+            rival_trk = battle_checkbox(sd_tr_keys, 'sd', d_tids[0], 'battles') if sd_tr_keys else ''
         kicker_txt = ('RIVAL BATTLE' if rival_slug and 'RIVAL' not in d['kind'].upper() else re.sub(r'^⚔\s*', '', str(d['kind'] or '')).strip())
         uniq_sprs = {get_trainer_sprite_idx(t) for t in d_tids if t not in rendered_trainer_ids}
         teams_packed = _render_variant_or_teams(d_tids, acc, use_portraits=(len(uniq_sprs) > 1), show_tr_cb=sd_is_group)
@@ -6240,39 +6210,8 @@ def main() -> None:
                             f'<td>{bp_s}</td><td>{acc_s}</td></tr>'
                         )
 
-            # Live compiled TM recommendations verified against a/0/1/6 + TML1!
-            tm_pidx = get_personal_entry_idx(n016_rx, esid, efm)
-            raw_tp = bytes(n016_rx.files[tm_pidx])
-            compat_tms = set()
-            if len(raw_tp) >= 0x38:
-                for b_i, (tlbl, mnm_t, ti_t) in bit_to_tm_std.items():
-                    if raw_tp[0x28 + (b_i // 8)] & (1 << (b_i % 8)):
-                        compat_tms.add((f'{tlbl} {mnm_t}', ti_t, lut.move_id(mnm_t)))
-            for ext_mid in read_tml1_compat(tml1_raw, tm_pidx, ext_tm_bit_map):
-                eb = ext_tm_bit_map.get(ext_mid)
-                if eb in bit_to_tm_ext:
-                    tlbl, mnm_t, ti_t = bit_to_tm_ext[eb]
-                    compat_tms.add((f'{tlbl} {mnm_t}', ti_t, ext_mid))
-            compat_by_str = {s: (ti, mm) for s, ti, mm in compat_tms}
-            tm_chips_html = []
-            for req in g.get('key_tms', []):
-                if req in compat_by_str:
-                    ti_t, mm_t = compat_by_str[req]
-                    _tc = TYPE_COLORS[TYPES[ti_t]]
-                    tm_chips_html.append(f'<span class="tm-chip clk-inline" data-move-link="{mm_t}" style="background:{_tc};color:{_contrast_fg(_tc)}">{html.escape(req)}</span>')
-            # Add extra high-impact compatible TMs if fewer than 6 matched
-            if len(tm_chips_html) < 6:
-                for s_t, ti_t, mm_t in sorted(compat_tms):
-                    if any(w in s_t for w in ('Protect', 'Substitut', 'Surf', 'Thunderbolt', 'Ice Beam', 'Flamethrower', 'Earthquake', 'Psychic', 'Shadow Ball', 'Energy Ball', 'Dazzling Gleam', 'Scald', 'U-turn', 'Volt Switch', 'Swords Dance', 'Calm Mind', 'Bulk Up', 'Rock Slide', 'Brick Break', 'Drain Punch', 'Sludge Bomb', 'Dragon Pulse', 'Dark Pulse', 'Flash Cannon')):
-                        _tc = TYPE_COLORS[TYPES[ti_t]]
-                        chip = f'<span class="tm-chip clk-inline" data-move-link="{mm_t}" style="background:{_tc};color:{_contrast_fg(_tc)}">{html.escape(s_t)}</span>'
-                        if chip not in tm_chips_html:
-                            tm_chips_html.append(chip)
-                        if len(tm_chips_html) >= 10:
-                            break
-
             lv_badge = 'Egg · Lv 1' if g['level'] == 1 and sid == 490 else f'Lv {g["level"]}'
-            g_trk = f'gift:{sid}_{fm}_{norm_key(g["badge"])}'
+            g_trk = g.get('track') or f'gift:{sid}_{fm}_{norm_key(g["badge"])}'
             also_keys = [f'mon:{pidx}']
             if sid == 443 and 'Dratini' in g.get('headline', ''):
                 also_keys.append(f'mon:{get_personal_entry_idx(n016_rx, 147, 0)}')
@@ -6337,12 +6276,6 @@ def main() -> None:
                 f'<div class="ls-head-bar"><table class="ls-tbl ls-head-tbl"><thead><tr><th>Lv</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th></tr></thead></table></div>'
                 f'<div class="sc-shell sc-shell-flush gp-ls-sc"><div class="gp-ls-wrap sc-mask-y"><table class="ls-tbl">'
                 f'<tbody>{"".join(ls_rows)}</tbody></table></div></div></div></div>'
-                f'<div class="gp-tm-block">'
-                f'<div class="gp-subhdr" title="Recommended Compatible TMs ({len(compat_tms)} Total in ROM)">'
-                f'<span class="gp-subhdr-t">💿 Compatible TMs</span>'
-                f'<span class="gp-subhdr-meta">{len(compat_tms)} in ROM</span></div>'
-                f'<div class="tm-bag">{"".join(tm_chips_html)}</div>'
-                f'</div>'
                 f'</div>'
                 f'{tips_footer}'
                 f'</div>'
@@ -6386,8 +6319,8 @@ def main() -> None:
             if _gb_ext else f'{emoji} {html.escape(_gb_pri)} · {d["lv_badge"]}'
         )
         claim_title = (
-            'Mark static caught &amp; add to Pokédex' if kind == 'static'
-            else 'Mark gift claimed &amp; add to Pokédex'
+            'Mark static caught & add to Pokédex' if kind == 'static'
+            else 'Mark gift claimed & add to Pokédex'
         )
         return (
             f'<article class="gift-page{kind_cls}" id="{gid_anc}">'
@@ -6396,14 +6329,13 @@ def main() -> None:
             f'<span class="stk-kicker"><div class="gp-kicker" title="{html.escape(_gp_k_full)}">{_gp_k_html}</div></span>'
             f'<span class="stk-ttl stk-ttl-light"><span class="stk-ttl-txt">{html.escape(g["headline"])}</span></span>'
             f'</div>'
-            f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="{claim_title}" aria-label="Mark special claimed">'
-            f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(d["g_trk"])}" data-trk-also="{html.escape(d["also_str"])}"></label>'
+            f'{progress_checkbox(d["g_trk"], claim_title, label="Mark special claimed", also=d["also_str"])}'
             f'</div>'
             f'<div class="gp-banner">'
             f'<h3 title="{html.escape(g["headline"])}">{html.escape(g["headline"])}</h3>'
             f'<div class="gp-claim">'
             f'<div class="gp-claim-row"><span class="gp-claim-k">📍 Where</span>'
-            f'{_gift_where_link(g["giver"], int(g.get("zid") or _gift_target_zid(g.get("chid") or "", g) or 0))}</div>'
+            f'{_gift_where_link(g, g.get("chid") or "")}</div>'
             f'<div class="gp-claim-row"><span class="gp-claim-k">🕒 When</span><span class="gp-claim-v">{html.escape(g["when"])}</span></div>'
             f'</div>'
             f'</div>'
@@ -6418,15 +6350,18 @@ def main() -> None:
             return 'unova-starter'
         return ''
 
-    def render_gift_choice_card(group_id: str, gifts: list[dict]) -> str:
+    def render_gift_choice_card(group_id: str, gifts: list[dict], *, starter_location: str = '',
+                                title: str = '', hint: str = '', anchor: str = '') -> str:
         parts = [_build_gift_parts(g) for g in gifts]
-        is_starter = (group_id == 'unova-starter')
+        sync_hugh = group_id == 'unova-starter'
+        if sync_hugh:
+            starter_location = 'ASPERTIA LOOKOUT'
         first_g = gifts[0]
         lv_badge = parts[0]['lv_badge']
         names_list = ', '.join(d['disp'] for d in parts[:-1]) + f', or {parts[-1]["disp"]}'
-        if is_starter:
-            kicker = f'🎁 STARTER CHOICE · ASPERTIA LOOKOUT · {lv_badge}'
-            kicker_html = f'🎁 STARTER CHOICE<span class="k-extra"> · ASPERTIA LOOKOUT</span> · {lv_badge}'
+        if starter_location:
+            kicker = f'🎁 STARTER CHOICE · {starter_location} · {lv_badge}'
+            kicker_html = f'🎁 STARTER CHOICE<span class="k-extra"> · {html.escape(starter_location)}</span> · {lv_badge}'
             headline = f'Choose Your Unova Starter — {names_list}'
             headline_html = f'Choose Your Unova Starter<span class="k-extra"> — {html.escape(names_list)}</span>'
         else:
@@ -6434,6 +6369,12 @@ def main() -> None:
             kicker_html = f'🎁 GIFT CHOICE · {lv_badge}'
             headline = f'Choose One Gift Pokémon — {names_list}'
             headline_html = f'Choose One Gift Pokémon<span class="k-extra"> — {html.escape(names_list)}</span>'
+        if title:
+            headline, headline_html = title, html.escape(title)
+        if not hint:
+            hint = 'Click any card to compare full stats, evolutions, moveset & TMs below · Claiming marks your pick caught in Pokédex'
+            if sync_hugh:
+                hint += ' & updates Rival/Pupil battles'
         trk_key = f'gift:choice:{group_id}'
         opt_cards: list[str] = []
         panes_html: list[str] = []
@@ -6464,13 +6405,13 @@ def main() -> None:
                 f'{d["grid_html"]}'
                 f'</div>'
             )
-        choice_anc = f'gift-choice-{group_id}'
+        choice_anc = anchor or f'gift-choice-{group_id}'
         for d in parts:
             gift_anchor_by_sp.setdefault((norm_key(d['nm']), d['fm']), choice_anc)
         return (
             f'<article class="gift-page gift-choice-card" id="{html.escape(choice_anc)}" data-choice-group="{html.escape(group_id)}" '
-            f'data-starter-sync="{"1" if is_starter else "0"}">'
-            f'<input type="checkbox" class="trk-cb gp-choice-trk" data-trk="{html.escape(trk_key)}" style="display:none" aria-hidden="true">'
+            f'data-starter-sync="{"1" if sync_hugh else "0"}">'
+            f'{tracker_input(trk_key, choice=True)}'
             f'<div class="gp-topbar card-stk-hdr">'
             f'<div class="stk-swap">'
             f'<span class="stk-kicker"><div class="gp-kicker" title="{html.escape(kicker)}">{kicker_html}</div></span>'
@@ -6482,12 +6423,12 @@ def main() -> None:
             f'<h3 title="{html.escape(headline)}">{headline_html}</h3>'
             f'<div class="gp-claim">'
             f'<div class="gp-claim-row"><span class="gp-claim-k">📍 Where</span>'
-            f'{_gift_where_link(first_g["giver"], int(first_g.get("zid") or _gift_target_zid("", first_g) or 0))}</div>'
+            f'{_gift_where_link(first_g)}</div>'
             f'<div class="gp-claim-row"><span class="gp-claim-k">🕒 When</span><span class="gp-claim-v">{html.escape(first_g["when"])}</span></div>'
             f'</div>'
             f'</div>'
             f'<div class="gp-choice-bar-wrap">'
-            f'<div class="gp-choice-hint">Click any card to compare full stats, evolutions, moveset &amp; TMs below · Claiming marks your pick caught in Pokédex{" &amp; updates Rival/Pupil battles" if is_starter else ""}</div>'
+            f'<div class="gp-choice-hint">{html.escape(hint)}</div>'
             f'<div class="gp-choice-bar" style="--gp-ch-n:{len(parts)}">{"".join(opt_cards)}</div>'
             f'</div>'
             f'<div class="gp-choice-panes">{"".join(panes_html)}</div>'
@@ -6530,11 +6471,8 @@ def main() -> None:
     }
     compiled_trades: list[dict] = []
     trades_by_ch: dict[str, list[dict]] = defaultdict(list)
-    for tmeta in tg_data.get('trades', []):
-        tidx = int(tmeta['index'])
-        if tidx >= len(n163_rx.files):
-            continue
-        u = struct.unpack('<27I', bytes(n163_rx.files[tidx]))
+    def decode_trade(record, tidx: int, tmeta: dict) -> dict:
+        u = struct.unpack('<27I', bytes(record))
         sp_id, fm, lv = u[1], u[2], u[3]
         ivs_rom = list(u[4:10])  # Raw ROM order: HP, Atk, Def, Spe, SpA, SpD (expected by guide-engine tradeIvsToDisplay)
         ivs = [u[4], u[5], u[6], u[8], u[9], u[7]]  # Standard display order: HP, Atk, Def, SpA, SpD, Spe
@@ -6550,13 +6488,19 @@ def main() -> None:
             get_item_icon(item_nm)
         want_nm = tmeta.get('wanted_species') or (lut.species_names[wsp_i] if 0 < wsp_i < len(lut.species_names) else 'Any')
         disp_t = _form_disp_name(sp_id, sp_nm, fm)
-        trec = {
+        return {
             'index': tidx, 'category': tmeta.get('category', 'overworld'),
             'location': tmeta.get('location', ''), 'milestone': tmeta.get('milestone', ''),
             'want': want_nm, 'species': sp_nm, 'disp': disp_t, 'species_id': sp_id, 'form': fm,
             'level': lv, 'ability': ab_nm, 'nature': nat_nm, 'ivs': ivs, 'ivs_rom': ivs_rom,
             'item': item_nm, 'note': tmeta.get('note', ''), 'pr': pr_t,
         }
+
+    for tmeta in tg_data.get('trades', []):
+        tidx = int(tmeta['index'])
+        if tidx >= len(n163_rx.files):
+            continue
+        trec = decode_trade(n163_rx.files[tidx], tidx, tmeta)
         compiled_trades.append(trec)
         if tidx in _TRADE_CH_MAP:
             trades_by_ch[_TRADE_CH_MAP[tidx]].append(trec)
@@ -6602,7 +6546,7 @@ def main() -> None:
             f'<div class="tr-card">'
             f'<div class="tr-hdr">'
             f'{_trade_loc_label(tr, "tr-loc")}'
-            f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only" onclick="event.stopPropagation()" title="Mark trade completed" aria-label="Mark trade completed"><input type="checkbox" class="trk-cb" data-trk="trade:{tr["index"]}" data-trk-also="mon:{tr_rcv_pidx}"></label>'
+            f'{progress_checkbox("trade:" + str(tr["index"]), "Mark trade completed", small=True, also=f"mon:{tr_rcv_pidx}")}'
             f'</div>'
             f'<div class="tr-body">'
             f'<div class="tr-swap">'
@@ -6628,7 +6572,8 @@ def main() -> None:
     def render_trade_page(tp: dict) -> str:
         """Full-page trade spotlight (same collector-edition layout as gift/static spreads)."""
         tr = tp['trade']
-        anc = str(tp.get('anchor') or f'trade-{tr["index"]}')
+        anc = str(tp.get('anchor') or f'gift-trade-{tr["index"]}')
+        track = tr.get('track') or f'trade:{tr["index"]}'
         _used_gift_ids.add(anc)
         pr_t = tr['pr']
         t_html = type_badge_img(TYPES[pr_t['type1']]) + (
@@ -6675,8 +6620,7 @@ def main() -> None:
             f'<span class="stk-ttl stk-ttl-light"><span class="stk-ttl-txt">'
             f'{html.escape(tr["disp"])} ⇄ {html.escape(tr["want"])}</span></span>'
             f'</div>'
-            f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark trade completed" aria-label="Mark trade completed">'
-            f'<input type="checkbox" class="trk-cb" data-trk="trade:{tr["index"]}" data-trk-also="mon:{tr_rcv_pidx}"></label>'
+            f'{progress_checkbox(track, "Mark trade completed", also=f"mon:{tr_rcv_pidx}")}'
             f'</div>'
             f'<div class="gp-banner">'
             f'<h3 title="{html.escape(tr["disp"])}">Trade for {html.escape(tr["disp"])}</h3>'
@@ -6713,6 +6657,20 @@ def main() -> None:
             f'<p class="gp-tips-sum">Nature, Ability and IVs are fixed.</p>'
             f'</div></div></article>'
         )
+
+    if bw1_gifts:
+        from tools.vol3.export_gift_cards import export_cards
+        starters = [g for g in CHAPTER_GIFT_PAGES['ch-1'] if _gift_choice_group(g) == 'unova-starter']
+        export_cards(lut, decode_trade, render_trade_page, render_gift_page_card, render_gift_choice_card, starters)
+        return
+
+    # Check physical door order as well as count. Shared place names can hide wrong targets.
+    for gate_id, expected in ((51, [32601, 32]), (159, [158, 157])):
+        gate = next(m for m in interior_manifest if m['zid'] == gate_id)
+        exits = sorted((p for p in gate['pins'] if p['k'] == 'warp'), key=lambda p: p['ay'])
+        targets = [p.get('tz') for p in exits]
+        if targets != expected:
+            raise ValueError(f'Gate {gate_id} exits north to south: {targets}, expected {expected}. Re-render guide maps.')
 
     # ------------------------------------------------------------------
     # Encounter Card Renderer (Spacious 40px Tiles + Progression Filtering!)
@@ -6769,7 +6727,7 @@ def main() -> None:
                     et1 = TYPES[pr_e['type1']]
                     et2 = TYPES[pr_e['type2']] if pr_e['type2'] != pr_e['type1'] else None
                     tb_enc = type_badge_img(et1, 't-img-sm') + (type_badge_img(et2, 't-img-sm') if et2 else '')
-                cb_mon = f'<input type="checkbox" class="trk-cb trk-enc-cb" data-trk="mon:{epidx}" title="Mark {html.escape(disp_sp)} as caught" onclick="event.stopPropagation()">' if epidx > 0 else ''
+                cb_mon = tracker_input(f'mon:{epidx}', title=f'Mark {disp_sp} as caught', encounter=True, stop_click=True) if epidx > 0 else ''
                 rare_cls = ' enc-rate-ultra' if pct <= 4 else (' enc-rate-rare' if pct <= 5 else '')
                 rate_txt = f'★ {pct}%' if pct <= 4 else f'{pct}%'
                 chips.append(
@@ -7053,8 +7011,7 @@ def main() -> None:
             f'<span class="rt-meta">'
             f'<span class="fmt-pill" style="color:{ffg};background:{fbg}">{flbl}</span>'
             f'<span class="rt-id" data-lv-b="{max_lv}" data-lv-tid="{tid}" data-lv-d="{dd_rt}" data-lv-p="Lv ">Lv {max_lv}</span>'
-            f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only rt-hdr-cb" onclick="event.stopPropagation()" title="Mark trainer defeated" aria-label="Mark trainer defeated">'
-            f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(rt_trk_key)}"></label>'
+            f'{progress_checkbox(rt_trk_key, "Mark trainer defeated", small=True, header="rt-hdr-cb")}'
             f'</span></div>'
             f'{warning}<div class="rt-party">{"".join(mon_chips)}</div>{tactics}'
             f'</div>'
@@ -7111,18 +7068,7 @@ def main() -> None:
         if not mb_tr_keys and avail_tids:
             mb_tr_keys = [_trainer_trk_key(avail_tids[0])]
         mb_is_group = len(mb_tr_keys) > 1
-        if len(mb_tr_keys) == 1:
-            mb_trk_html = (
-                f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark battle defeated" aria-label="Mark battle defeated">'
-                f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(mb_tr_keys[0])}"></label>'
-            )
-        elif len(mb_tr_keys) > 1:
-            mb_trk_html = (
-                f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark all {len(mb_tr_keys)} trainers defeated" aria-label="Mark all trainers defeated">'
-                f'<input type="checkbox" class="trk-cb" data-trk="mb:{avail_tids[0]}" data-trk-group="{html.escape(",".join(mb_tr_keys))}"></label>'
-            )
-        else:
-            mb_trk_html = ''
+        mb_trk_html = battle_checkbox(mb_tr_keys, 'mb', avail_tids[0], 'trainers') if mb_tr_keys else ''
         multi_char = len(port_entries) > 1
         teams_packed = _render_variant_or_teams(avail_tids, accent, use_portraits=multi_char, show_tr_cb=mb_is_group)
 
@@ -7337,8 +7283,7 @@ def main() -> None:
             f'<span class="ev-beat-code">{html.escape(ev_code)}</span>'
             f'<span class="ev-beat-badge">⚡ {html.escape(badge_s)}</span>'
             f'<div class="ev-beat-acts">{map_jump}'
-            f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark story event completed" aria-label="Mark story event completed">'
-            f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(trk_k)}"></label></div>'
+            f'{progress_checkbox(trk_k, "Mark story event completed")}</div>'
             f'</div>'
             f'<h5 class="ev-beat-title">{html.escape(title_s)}</h5>'
             f'<p class="ev-beat-body">{body_s}</p>'
@@ -7453,28 +7398,23 @@ def main() -> None:
         if not trainers:
             return ''
         trainers_sorted = sorted(trainers, key=lambda t: (max(p['level'] for p in t['pokemon']), int(t['id'])))
+        _panel_loc = f'{_cur_ch_ctx["lbl"]} · Sub-Area / Interior' if _cur_ch_ctx.get('lbl') else title
+        return render_trainer_panel(chapter_id, title, trainers_sorted, _panel_loc)
+
+    def render_trainer_panel(chapter_id: str, title: str, trainers: list[dict], location: str, *, interior=False) -> str:
+        prefix = '' if interior else '📋 '
         fmt_counts = defaultdict(int)
-        for t in trainers_sorted:
+        for t in trainers:
             fmt_counts[format_badge(t.get('battle_format', 0))[0]] += 1
         fmt_summary = ' · '.join(f'{k}: {v}' for k, v in fmt_counts.items())
-        _panel_loc = f'{_cur_ch_ctx["lbl"]} · Sub-Area / Interior' if _cur_ch_ctx.get('lbl') else title
-        cards = ''.join(render_trainer_row(t, loc_hint=_panel_loc) for t in trainers_sorted)
+        cards = ''.join(render_trainer_row(t, loc_hint=location, prio=int(interior)) for t in trainers)
         return (
             f'<details class="rt-details" id="rt-{chapter_id}">'
             f'<summary class="rt-summary">'
-            f'<span>📋 {html.escape(title)} ({len(trainers_sorted)} Trainers)</span>'
+            f'<span>{prefix}{html.escape(title)} ({len(trainers)} Trainers)</span>'
             f'<span class="rt-sum-meta">{fmt_summary} — Click to Expand</span>'
             f'</summary>'
             f'<template class="rt-tpl">'
-            f'<div class="rt-controls">'
-            f'<input class="rt-search" type="search" placeholder="Filter trainers or Pokémon in this chapter..." oninput="filterRT(this)">'
-            f'<select class="rt-fmt-sel" onchange="filterRT(this)">'
-            f'<option value="">All Formats</option>'
-            f'<option value="single">Single</option>'
-            f'<option value="double">Double</option>'
-            f'<option value="triple">Triple</option>'
-            f'<option value="rotation">Rotation</option>'
-            f'</select></div>'
             f'<div class="rt-grid">{cards}</div>'
             f'</template>'
             f'</details>'
@@ -7527,7 +7467,7 @@ def main() -> None:
             referenced_items_norm.add(ik)
             rows.append(
                 f'<li class="clk-row" data-item-link="{html.escape(ik)}">'
-                f'<input type="checkbox" class="trk-cb" data-trk="ki:{sp_i}:{idx_i}:{ik}:{zk}" title="Mark pickup as obtained" onclick="event.stopPropagation()">'
+                f'{tracker_input(f"ki:{sp_i}:{idx_i}:{ik}:{zk}", title="Mark pickup as obtained", stop_click=True)}'
                 f'{ic}<span><b>{html.escape(it["new_item"])}{qty}</b> '
                 f'— <span class="it-zone">{html.escape(it.get("zone", ""))}</span> '
                 f'<span class="it-kind">({kind})</span></span></li>'
@@ -7940,8 +7880,7 @@ def main() -> None:
         n_c = len(cards)
         lbl_span = label_html if label_html is not None else f'<span>{_tag_lv_html(html.escape(label), dd_tr)}</span>'
         tr_cb_html = (
-            f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only mode-hdr-cb" onclick="event.stopPropagation()" title="Mark trainer defeated" aria-label="Mark trainer defeated">'
-            f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(_trainer_trk_key(tid_int))}"></label>'
+            f'{progress_checkbox(_trainer_trk_key(tid_int), "Mark trainer defeated", small=True, header="mode-hdr-cb")}'
         ) if show_tr_cb else ''
         return (
             f'<div class="mode-block">'
@@ -9059,7 +8998,7 @@ def main() -> None:
             f'<span class="stk-kicker"><span class="mp-pill-reg" title="{html.escape(region_txt)}" style="background:{theme};color:{_contrast_fg(theme)}">{html.escape(region_txt)}</span></span>'
             f'<span class="stk-ttl"><span class="stk-dot" style="background:{theme}"></span><span class="stk-ttl-txt">{html.escape(boss_disp_name)}</span></span>'
             f'</div>'
-            f'<label class="trk-pill-lbl trk-cb-only" onclick="event.stopPropagation()" title="Mark boss defeated" aria-label="Mark boss defeated"><input type="checkbox" class="trk-cb" data-trk="boss:{html.escape(slug)}"></label>'
+            f'{progress_checkbox(f"boss:{slug}", "Mark boss defeated")}'
             f'</div>'
             f'<div class="mp-hero">'
             f'<div class="mp-id-row{" mp-id-has-badge" if _gb_info else ""}">'
@@ -9167,7 +9106,7 @@ def main() -> None:
             if _ch_gbs else ''
         )
         toc_unova_rows.append(
-            f'<li><a class="toc-ch-row" href="#{ch["id"]}" data-pin="{ch["ch"]}" style="--pin-c:{_pin_col}" '
+            f'<li><a class="toc-ch-row" href="/guide/vol2/{ch["id"]}" data-pin="{ch["ch"]}" style="--pin-c:{_pin_col}" '
             f'data-spot-num="{ch["ch"]}" data-spot-ttl="Ch. {ch["ch"]:02d} · {html.escape(ch["title"])}" '
             f'data-spot-sub="{html.escape(ch["badge"])} · {html.escape(_pin_lbl)}" data-spot-cap="Cap Lv {ch["cap"]}">'
             f'<span class="toc-pin-dot">{ch["ch"]}</span>'
@@ -9202,7 +9141,7 @@ def main() -> None:
             f'<div class="enc-grid">{enc_cards}</div>'
         ) if enc_cards else ''
         obj_lis = ''.join(
-            f'<li><label class="trk-obj-lbl"><span>{html.escape(o)}</span> <input type="checkbox" class="trk-cb" data-trk="obj:{ch["id"]}:{oi}"></label></li>'
+            f'<li><label class="trk-obj-lbl"><span>{html.escape(o)}</span> {tracker_input("obj:{}:{}".format(ch["id"], oi))}</label></li>'
             for oi, o in enumerate(ch['objectives'])
         )
         pre_gym_html = ''.join(
@@ -9225,36 +9164,6 @@ def main() -> None:
         # inside their landmark/event spreads (no catch-all "Additional Trainers" dumps!).
         story_tr_html = ''
         route_tr_html = ''
-
-        # Build compact clickable Boss Target Preview chips for the Chapter Banner right side
-        def _build_ch_boss_chips(slugs: list[str]) -> str:
-            chips_b = []
-            for sl in slugs[:4]:
-                sp_b = boss_spec_by_slug.get(sl)
-                if not sp_b:
-                    continue
-                port_b = boss_trainer_b64.get(sl)
-                if port_b:
-                    p_img = f'<img class="ch-boss-spr img-shimmer" src="{port_b}"{_dims_attr(port_b, (80, 80))} alt="{html.escape(sp_b["title"])}" loading="lazy" onload="this.classList.remove(\'img-shimmer\')">'
-                else:
-                    si_b = get_trainer_sprite_idx(sp_b['normal_tid'])
-                    p_img = f'<img class="ch-boss-spr img-shimmer" data-trspr="{si_b}" src="{BLANK_GIF}" width="80" height="80" decoding="async" alt="{html.escape(sp_b["title"])}">' if si_b is not None else ''
-                dos_b = MILESTONE_DOSSIERS.get(sl, {})
-                stypes = dos_b.get('specialty', [])
-                t_html = ''.join(type_badge_img(t, 't-img-xs') for t in stypes[:2])
-                _rhs_b = sp_b['title'].split('—')[-1].strip() if '—' in sp_b['title'] else sp_b['title']
-                _mp_b = re.search(r'\(([^)]+)\)\s*$', _rhs_b)
-                short_nm = _mp_b.group(1).strip() if _mp_b else _rhs_b
-                short_nm = re.sub(r'^(?:Team Plasma Boss|Scientist|Living Legend|Gym Leader|Champion)\s+', '', short_nm).strip()
-                chips_b.append(
-                    f'<a class="ch-boss-chip" href="#boss-{sl}" title="Jump to {html.escape(sp_b["title"])}">'
-                    f'{p_img}<span class="ch-boss-meta"><b>{html.escape(short_nm)}</b>'
-                    f'<span class="ch-boss-sub">{t_html}<span>Lv&nbsp;{sp_b["cap"]}</span></span></span>'
-                    f'<span class="ch-boss-arr" aria-hidden="true">→</span></a>'
-                )
-            if len(slugs) > 4:
-                chips_b.append(f'<a class="ch-boss-chip ch-boss-more" href="#boss-{slugs[4]}">+{len(slugs) - 4} more ↓</a>')
-            return f'<div class="ch-banner-bosses" data-bcnt="{len(chips_b)}">{"".join(chips_b)}</div>' if chips_b else ''
 
         _has_marts = any((m.get('add_items') or m.get('replace_items')) for m in ch_marts)
         _mart_item_cnt = sum(len(m.get('add_items') or m.get('replace_items') or []) for m in ch_marts)
@@ -9305,7 +9214,6 @@ def main() -> None:
             f'<h2>{html.escape(ch["title"])}</h2>'
             f'<div class="ch-sub">{html.escape(ch["subtitle"])}</div>'
             f'</div>'
-            f'{_build_ch_boss_chips(ch["boss_slugs"])}'
             f'</div></div>'
             f'{f"<template class=sec-tpl>{_ch_body_inner}</template>" if _is_lazy_ch else _ch_body_inner}'
             f'</section>'
@@ -9439,7 +9347,8 @@ def main() -> None:
             bt_item_rows = []
             for p, pi in later_pins:
                 pc = html.escape(p['c'])
-                pl = html.escape(_clean_pin_txt(p['l']))
+                pin_label = _clean_pin_txt(p['l'])
+                pl = html.escape(pin_label)
                 hm_req = html.escape(p.get('hm', 'Surf'))
                 it_nm = p.get('it') or ''
                 ic_h = item_img_tag(it_nm) if it_nm else ''
@@ -9449,7 +9358,7 @@ def main() -> None:
                     f'onmouseenter="hiZonePin({orig_zid},{pi},true)" onmouseleave="hiZonePin({orig_zid},{pi},false)">'
                     f'<span class="ak-code" style="background:#0f766e;color:#f0fdfa">{pc}</span>'
                     f'<span class="ak-txt{" clk-inline" if it_nm else ""}"{ik_h}>{ic_h}<b>{pl}</b> <span class="bt-hm-tag">{hm_req}</span></span>'
-                    f'<input type="checkbox" class="trk-cb" data-trk="mp:{orig_zid}:{pi}" data-mp="{orig_zid}:{pi}" title="Mark {pl} as collected" onclick="event.stopPropagation()">'
+                    f'{tracker_input(f"mp:{orig_zid}:{pi}", pin=f"{orig_zid}:{pi}", title=f"Mark {pin_label} as collected")}'
                     f'</div>'
                 )
             items_col = (
@@ -9459,17 +9368,7 @@ def main() -> None:
                 '<div class="ak-empty">All on-foot items were already obtainable on your first visit. Surf and fish the waters below.</div></div>'
             )
             _bt_ar = mm['w'] / max(1, mm['h'])
-            _bt_body_style = ''
-            if _bt_ar >= 3.2:
-                _bt_body_cls = 'rs-body rs-body-wide rs-body-pano'
-            elif _bt_ar >= 1.70:
-                _bt_body_cls = 'rs-body rs-body-wide'
-            elif _bt_ar >= 1.15:
-                _bt_body_cls = 'rs-body rs-body-land'
-            else:
-                _bt_body_cls = 'rs-body rs-body-port'
-                _port_w = max(280, min(680, int(round(min(mm['w'], 580 * _bt_ar))) + 4))
-                _bt_body_style = f' style="--port-w:{_port_w}px"'
+            _bt_body_cls, _bt_body_style = atlas_frame(mm['w'], mm['h'], min_width=280, max_height=580)
             _bt_pano_hint = ''
             _bt_vp = (
                 f'<div class="atlas-viewport" style="--mw:{mm["w"]}px;--mh:{mm["h"]}px;--mar:{mm["w"]/max(1,mm["h"]):.6f}" title="Click map to open zoomed full-screen viewer" onclick="if(!event.target.closest(\'.atlas-pin\')){{atlasActiveVar[\'{orig_zid}\']=\'{_bt_map_key}\';openAtlasZoomByZid({orig_zid},\'{mch}\',event);}}">'
@@ -9534,7 +9433,7 @@ def main() -> None:
             _bt_sweep2_cards.append(card_h)
 
     toc_unova_rows.append(
-        f'<li><a class="toc-ch-row toc-sweep-row" href="#unova-backtracking">'
+        f'<li><a class="toc-ch-row toc-sweep-row" href="/guide/vol2/unova-backtracking">'
         f'<span class="toc-pin-dot toc-sweep-dot">🧭</span>'
         f'<span class="toc-ttl">Unova Backtracking &amp; HM / Super Rod Sweep</span>'
         f'<span class="toc-cap">Fly + HMs</span></a></li>'
@@ -9583,7 +9482,7 @@ def main() -> None:
         if ch['ch'] == 10:
             _pin_col10 = next((c for n, _, _, _, _, c, _ in UNOVA_MAP_PINS if n == 10), ch['color'])
             toc_unova_rows.append(
-                f'<li><a class="toc-ch-row" href="#{ch["id"]}" data-pin="10" style="--pin-c:{_pin_col10}" '
+                f'<li><a class="toc-ch-row" href="/guide/vol2/{ch["id"]}" data-pin="10" style="--pin-c:{_pin_col10}" '
                 f'data-spot-num="10" data-spot-ttl="Ch. 10 · {html.escape(ch["title"])}" '
                 f'data-spot-sub="East Unova Postgame · League R2 &amp; Legendaries" data-spot-cap="Lv {ch["cap"]}">'
                 f'<span class="toc-pin-dot">10</span>'
@@ -9716,11 +9615,7 @@ def main() -> None:
                             ev_t = f'<a class="ak-link" href="#{html.escape(ev_ea)}"><b>{html.escape(lbl_c)}</b></a>' if ev_ea else f'<b>{html.escape(lbl_c)}</b>'
                             sub_s = html.escape(_clean_pin_txt(p.get('s', '')))
                             ev_tk, ev_tg = _event_anchor_trk(ev_ea)
-                            ev_grp = f' data-trk-group="{html.escape(ev_tg)}"' if ev_tg else ''
-                            ev_cb = (
-                                f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(ev_tk)}"{ev_grp} '
-                                f'data-mp="{_pzid}:{_pi}" title="Mark as obtained / completed" onclick="event.stopPropagation()">'
-                            ) if ev_tk else ''
+                            ev_cb = tracker_input(ev_tk, group=ev_tg, pin=f'{_pzid}:{_pi}', title='Mark as obtained / completed') if ev_tk else ''
                             _k_rows.append(
                                 f'<div class="{ev_cls}" onmouseenter="hiZonePin({_pzid},{_pi},true)" onmouseleave="hiZonePin({_pzid},{_pi},false)"{ev_oc}>'
                                 f'<span class="ak-code" style="background:{bbg};color:{bfg}">{html.escape(code_c)}</span>'
@@ -9739,7 +9634,7 @@ def main() -> None:
                                 f'<div class="ak-row" onmouseenter="hiZonePin({_pzid},{_pi},true)" onmouseleave="hiZonePin({_pzid},{_pi},false)"{ik_attr}>'
                                 f'<span class="ak-code" style="background:{bbg};color:{bfg}">{html.escape(code_c)}</span>'
                                 f'{ic_h}<div><b>{html.escape(lbl_c)}</b><span class="ak-sub">{sub_s}</span></div>'
-                                f'<input type="checkbox" class="trk-cb" data-trk="mp:{_pzid}:{_pi}" data-mp="{_pzid}:{_pi}" title="Mark completed" onclick="event.stopPropagation()">'
+                                f'{tracker_input(f"mp:{_pzid}:{_pi}", pin=f"{_pzid}:{_pi}", title="Mark completed")}'
                                 f'</div>'
                             )
                     ax_p = float(p.get('ax', px_s))
@@ -9760,18 +9655,7 @@ def main() -> None:
                         f'onmousemove="moveAtlasTip(event)" onmouseleave="hideAtlasTip()"{pin_click}>{inner}</div>'
                     )
                 _p_lds_html = f'<svg class="atlas-leaders" viewBox="0 0 100 100" preserveAspectRatio="none">{"".join(_p_lds)}</svg>' if _p_lds else ''
-                _par = _pmm['w'] / max(1, _pmm['h'])
-                _pb_style = ''
-                if _par >= 3.2:
-                    _pb_cls = 'rs-body rs-body-wide rs-body-pano'
-                elif _par >= 1.70:
-                    _pb_cls = 'rs-body rs-body-wide'
-                elif _par >= 1.15:
-                    _pb_cls = 'rs-body rs-body-land'
-                else:
-                    _pb_cls = 'rs-body rs-body-port'
-                    _pw = max(230, min(680, int(round(min(_pmm['w'], 620 * _par))) + 4))
-                    _pb_style = f' style="--port-w:{_pw}px"'
+                _pb_cls, _pb_style = atlas_frame(_pmm['w'], _pmm['h'], max_height=620)
                 _key_box = (
                     f'<div class="ak-sec"><div class="ak-hdr">✨ Newly Unlocked in Postgame ({len(_k_rows)})</div>'
                     f'<div class="ak-rows">{"".join(_k_rows)}</div></div>'
@@ -9819,7 +9703,6 @@ def main() -> None:
             f'<h2>{html.escape(ch["title"])}</h2>'
             f'<div class="ch-sub">{html.escape(ch["subtitle"])}</div>'
             f'</div>'
-            f'{_build_ch_boss_chips(ch["boss_slugs"])}'
             f'</div></div>'
             f'<template class="sec-tpl">'
             f'<p class="lead-prose" style="border-left-color:{ch["color"]}">{html.escape(ch["prose"])}</p>'
@@ -9877,7 +9760,7 @@ def main() -> None:
         referenced_items_norm.add(tm_ik)
         tm_rows_html.append(
             f'<tr data-q="{html.escape((t["item"] + " " + t["move"] + " " + t["type"] + " " + t["src"]).lower())}">'
-            f'<td style="text-align:center;width:30px"><input type="checkbox" class="trk-cb" data-trk="tm:{t["num"]}" title="Mark TM{t["num"]:02d} as obtained"></td>'
+            f'<td style="text-align:center;width:30px">{tracker_input("tm:" + str(t["num"]), title="Mark TM{:02d} as obtained".format(t["num"]))}</td>'
             f'<td class="clk-inline nw" data-item-link="{html.escape(tm_ik)}">{ic}<b>TM{t["num"]:02d}</b></td>'
             f'<td class="clk-inline nw" data-move-link="{t["mid"]}"><b>{html.escape(t["move"])}</b></td>'
             f'<td class="nw">{type_badge_img(t["type"])}</td>'
@@ -9953,7 +9836,7 @@ def main() -> None:
             f'</div>'
             f'<div class="gr-hdr-r">'
             f'<span class="gr-lv">Lv {min(lvs)}–{max(lvs)}</span>'
-            f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only" onclick="event.stopPropagation()" title="Mark Hidden Grotto found" aria-label="Mark Hidden Grotto found"><input type="checkbox" class="trk-cb" data-trk="gr:{gid}"></label>'
+            f'{progress_checkbox(f"gr:{gid}", "Mark Hidden Grotto found", small=True)}'
             f'</div>'
             f'</div>'
             f'<div class="gr-body">'
@@ -10424,8 +10307,7 @@ def main() -> None:
             f'<div class="dex-card-hdr">'
             f'<div class="dex-nm"><span class="dex-num">#{sid_to_nat.get(le["sid"], le["sid"]):03d}</span> {html.escape(canonical_species_name(le["disp"]))} <span class="gp-lv-pill">{lv_s}</span>{_leg_var_pill}</div>'
             f'<div class="dex-card-hdr-r"><div class="dex-card-types">{t_html}</div>'
-            f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only" onclick="event.stopPropagation()" title="Mark as caught / claimed" aria-label="Mark as caught">'
-            f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(leg_trk)}" data-trk-also="mon:{pidx_l}"></label></div>'
+            f'{progress_checkbox(leg_trk, "Mark as caught / claimed", label="Mark as caught", small=True, also=f"mon:{pidx_l}")}</div>'
             f'</div>'
             f'<div class="dex-card-body">'
             f'{mon_img_tag(le["nm"], le["fm"], "", "dex-spr", le["disp"], shiny=le.get("shiny", False))}'
@@ -10491,8 +10373,7 @@ def main() -> None:
             f'<div class="trc-hdr">'
             f'<div class="trc-hdr-l"><span class="pill" style="background:{cat_bg};color:{cat_fg}">{cat_lbl}</span>'
             f'{_trade_loc_label(tr, "trc-loc", prefix="")}</div>'
-            f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only" onclick="event.stopPropagation()" title="Mark trade as completed" aria-label="Mark trade completed">'
-            f'<input type="checkbox" class="trk-cb" data-trk="trade:{tr["index"]}" data-trk-also="mon:{tr_pidx}"></label>'
+            f'{progress_checkbox("trade:" + str(tr["index"]), "Mark trade as completed", label="Mark trade completed", small=True, also=f"mon:{tr_pidx}")}'
             f'</div>'
             f'<div class="trc-swap">'
             f'{trc_give_html}'
@@ -11053,8 +10934,7 @@ def main() -> None:
                 f'<article class="ki-card clk-card"{_ki_id_attr} data-item-link="{html.escape(_ik)}" data-kcat="{_ckey}" data-q="{html.escape(_q)}">'
                 f'<div class="ki-top">'
                 f'<div class="ki-nm-wrap">{_ic}<b class="ki-nm">{html.escape(_inm)}</b></div>'
-                f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only" onclick="event.stopPropagation()" title="Mark item as obtained" aria-label="Mark item obtained">'
-                f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(_trk_id)}"></label>'
+                f'{progress_checkbox(_trk_id, "Mark item as obtained", label="Mark item obtained", small=True)}'
                 f'</div>'
                 f'<div class="ki-tags">'
                 f'<span class="pill" style="background:{_cbg};color:{_ccol}">{_clbl}</span>'
@@ -11221,8 +11101,7 @@ def main() -> None:
             f'<div class="sec-where">📍 {html.escape(_sc["where"])}</div>'
             f'{_trig_h}'
             f'</div>'
-            f'<label class="trk-pill-lbl trk-pill-sm trk-cb-only" onclick="event.stopPropagation()" title="Mark secret discovered" aria-label="Mark secret discovered">'
-            f'<input type="checkbox" class="trk-cb" data-trk="{html.escape(_sec_trk)}" data-trk-also="mon:{_sp_pidx}"></label>'
+            f'{progress_checkbox(_sec_trk, "Mark secret discovered", small=True, also=f"mon:{_sp_pidx}")}'
             f'</div></article>'
         )
 
@@ -11674,7 +11553,7 @@ def main() -> None:
     map_pins_html = []
     for num, cid, label, xpct, ypct, col, cap in UNOVA_MAP_PINS:
         map_pins_html.append(
-            f'<a class="map-pin" href="#{cid}" data-pin="{num}" style="left:{xpct}%;top:{ypct}%;--pin-c:{col}" '
+            f'<a class="map-pin" href="/guide/vol2/{cid}" data-pin="{num}" style="left:{xpct}%;top:{ypct}%;--pin-c:{col}" '
             f'title="Chapter {num}: {html.escape(label)} ({cap})">'
             f'<span class="pin-dot">{num}</span>'
             f'<span class="pin-lbl"><b>Ch.{num}</b> {html.escape(label)} <em>{cap}</em></span>'
@@ -11685,7 +11564,7 @@ def main() -> None:
     topbar_html = f'''<nav class="topbar" id="guide-topbar">
   <div class="topbar-row1">
     <div class="topbar-left">
-      <a href="#view-guide" class="topbar-brand" title="Back to Top of Strategy Guide">📘 <span>BB2 Vol. II</span><span class="topbar-brand-full"> · Strategy Guide</span></a>
+      <a href="/" class="topbar-brand" title="Back to Top of Strategy Guide">📘 <span>BB2 Vol. II</span><span class="topbar-brand-full"> · Strategy Guide</span></a>
       <span class="topbar-now" id="hdr-now" title="Current Section in Guide">
         <span class="topbar-now-dot" id="hdr-now-dot"></span>
         <span class="topbar-now-txt" id="hdr-now-txt">Map &amp; Contents</span>
@@ -11711,30 +11590,30 @@ def main() -> None:
             <a class="tb-ref-item" href="#difficulty-select" onclick="closeRefMenu()">🎚 Difficulty Modes</a>
             <button type="button" class="tb-ref-item" data-ref="world-map" onclick="closeRefMenu(); window.openWorldMapModal && window.openWorldMapModal()">🗺 Map</button>
             <a class="tb-ref-item" href="#join-avenue" onclick="closeRefMenu()">🏬 Join Avenue</a>
-            <a class="tb-ref-item" href="#unova-backtracking" onclick="closeRefMenu()">🧭 Backtracking Sweep</a>
+            <a class="tb-ref-item" href="/guide/vol2/unova-backtracking" onclick="closeRefMenu()">🧭 Backtracking Sweep</a>
           </div>
           <div class="tb-ref-hdr-row tb-ref-hdr-sep">
             <div class="tb-ref-hdr">Reference Compendium · Appendices</div>
           </div>
           <div class="tb-ref-grid">
-            <a class="tb-ref-item" href="#controls-options" onclick="closeRefMenu()">🎮 Controls &amp; Options</a>
-            <a class="tb-ref-item" href="#type-chart-sec" onclick="closeRefMenu()">⚔ 18×18 Type Chart</a>
-            <a class="tb-ref-item" href="#trainers-school" onclick="closeRefMenu()">🎓 Trainer’s School</a>
-            <a class="tb-ref-item" href="#app-tms" onclick="closeRefMenu()">💿 TM01–TM199</a>
-            <a class="tb-ref-item" href="#app-grottos" onclick="closeRefMenu()">🌳 Hidden Grottos</a>
-            <a class="tb-ref-item" href="#app-econ" onclick="closeRefMenu()">🛒 PokéMarts &amp; Shops</a>
-            <a class="tb-ref-item" href="#app-moves" onclick="closeRefMenu()">⚡ Moves Directory</a>
-            <a class="tb-ref-item" href="#app-legends" onclick="closeRefMenu()">✨ Legendaries</a>
-            <a class="tb-ref-item" href="#app-trades" onclick="closeRefMenu()">🔄 Trades (35)</a>
-            <a class="tb-ref-item" href="#app-megastones" onclick="closeRefMenu()">💎 Mega &amp; Key Items</a>
-            <a class="tb-ref-item" href="#app-secrets" onclick="closeRefMenu()">🌌 Secrets &amp; Warp Ride</a>
-            <a class="tb-ref-item" href="#app-wild-held" onclick="closeRefMenu()">🎒 Wild Held Items</a>
-            <a class="tb-ref-item" href="#app-shiny-rates" onclick="closeRefMenu()">✨ Shiny Odds &amp; DexNav</a>
-            <a class="tb-ref-item" href="#app-natures" onclick="closeRefMenu()">🧭 25-Nature Matrix</a>
+            <a class="tb-ref-item" href="/ref/controls-options" onclick="closeRefMenu()">🎮 Controls &amp; Options</a>
+            <a class="tb-ref-item" href="/ref/type-chart-sec" onclick="closeRefMenu()">⚔ 18×18 Type Chart</a>
+            <a class="tb-ref-item" href="/ref/trainers-school" onclick="closeRefMenu()">🎓 Trainer’s School</a>
+            <a class="tb-ref-item" href="/ref/app-tms" onclick="closeRefMenu()">💿 TM01–TM199</a>
+            <a class="tb-ref-item" href="/ref/app-grottos" onclick="closeRefMenu()">🌳 Hidden Grottos</a>
+            <a class="tb-ref-item" href="/ref/app-econ" onclick="closeRefMenu()">🛒 PokéMarts &amp; Shops</a>
+            <a class="tb-ref-item" href="/ref/app-moves" onclick="closeRefMenu()">⚡ Moves Directory</a>
+            <a class="tb-ref-item" href="/ref/app-legends" onclick="closeRefMenu()">✨ Legendaries</a>
+            <a class="tb-ref-item" href="/ref/app-trades" onclick="closeRefMenu()">🔄 Trades (35)</a>
+            <a class="tb-ref-item" href="/ref/app-megastones" onclick="closeRefMenu()">💎 Mega &amp; Key Items</a>
+            <a class="tb-ref-item" href="/ref/app-secrets" onclick="closeRefMenu()">🌌 Secrets &amp; Warp Ride</a>
+            <a class="tb-ref-item" href="/ref/app-wild-held" onclick="closeRefMenu()">🎒 Wild Held Items</a>
+            <a class="tb-ref-item" href="/ref/app-shiny-rates" onclick="closeRefMenu()">✨ Shiny Odds &amp; DexNav</a>
+            <a class="tb-ref-item" href="/ref/app-natures" onclick="closeRefMenu()">🧭 25-Nature Matrix</a>
           </div>
         </div>
       </div>
-      <a href="#type-chart-sec" class="tb-link tb-link-hide-sm" id="tb-types-link" title="Jump to Interactive 18×18 Type Chart">
+      <a href="/ref/type-chart-sec" class="tb-link tb-link-hide-sm" id="tb-types-link" title="Jump to Interactive 18×18 Type Chart">
         <svg class="tb-ico-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
         <span>Types</span>
       </a>
@@ -11780,23 +11659,23 @@ def main() -> None:
   <div class="journey-bar" id="journey-bar" aria-label="Walkthrough Milestone Progress">
     <div class="journey-inner" id="journey-inner">
       <div class="journey-track"><div class="journey-fill" id="journey-fill"></div></div>
-      <a class="j-step" href="#view-guide" data-sec="view-guide" data-title="Map &amp; Contents" data-color="#f59e0b"><span class="j-dot"></span><span class="j-lbl">Intro</span><span class="j-tip"><b>Intro</b> · Cover, Difficulty Mode, Controls &amp; School</span></a>
-      <a class="j-step" href="#ch-1" data-sec="ch-1" data-boss="hugh-1" data-title="Ch. 1 · Aspertia &amp; Cheren (Cap 13)" data-color="#2563eb"><span class="j-dot"></span><span class="j-lbl">Start</span><span class="j-tip"><b>Ch. 1 (0 Badges)</b> · Aspertia, Starter &amp; Cheren · Cap Lv 13</span></a>
-      <a class="j-step" href="#ch-2" data-sec="ch-2" data-boss="cheren" data-title="Ch. 2 · Virbank &amp; Roxie (Cap 18)" data-color="#7c3aed"><span class="j-dot"></span><span class="j-lbl">1</span><span class="j-tip"><b>1 Badge · Ch. 2</b> · After Cheren → Virbank &amp; Roxie · Cap Lv 18</span></a>
-      <a class="j-step" href="#ch-3" data-sec="ch-3" data-boss="roxie" data-title="Ch. 3 · Castelia &amp; Burgh (Cap 24)" data-color="#16a34a"><span class="j-dot"></span><span class="j-lbl">2</span><span class="j-tip"><b>2 Badges · Ch. 3</b> · After Roxie → Castelia &amp; Burgh · Cap Lv 24</span></a>
-      <a class="j-step" href="#ch-4" data-sec="ch-4" data-boss="burgh" data-title="Ch. 4 · Nimbasa &amp; Elesa (Cap 30)" data-color="#ca8a04"><span class="j-dot"></span><span class="j-lbl">3</span><span class="j-tip"><b>3 Badges · Ch. 4</b> · After Burgh → Nimbasa &amp; Elesa · Cap Lv 30</span></a>
-      <a class="j-step" href="#ch-5" data-sec="ch-5" data-boss="elesa" data-title="Ch. 5 · Driftveil &amp; Clay (Cap 35)" data-color="#b45309"><span class="j-dot"></span><span class="j-lbl">4</span><span class="j-tip"><b>4 Badges · Ch. 5</b> · After Elesa → Driftveil &amp; Clay · Cap Lv 35</span></a>
-      <a class="j-step" href="#ch-6" data-sec="ch-6" data-boss="clay" data-title="Ch. 6 · Mistralton &amp; Skyla (Cap 41)" data-color="#0284c7"><span class="j-dot"></span><span class="j-lbl">5</span><span class="j-tip"><b>5 Badges · Ch. 6</b> · After Clay → Mistralton &amp; Skyla · Cap Lv 41</span></a>
-      <a class="j-step" href="#ch-7" data-sec="ch-7" data-boss="skyla" data-title="Ch. 7 · Opelucid &amp; Drayden (Cap 47)" data-color="#4338ca"><span class="j-dot"></span><span class="j-lbl">6</span><span class="j-tip"><b>6 Badges · Ch. 7</b> · After Skyla → Opelucid &amp; Drayden · Cap Lv 47</span></a>
-      <a class="j-step" href="#ch-8" data-sec="ch-8" data-boss="drayden" data-title="Ch. 8 · Humilau &amp; Marlon (Cap 52)" data-color="#0891b2"><span class="j-dot"></span><span class="j-lbl">7</span><span class="j-tip"><b>7 Badges · Ch. 8</b> · After Drayden → Humilau &amp; Marlon · Cap Lv 52</span></a>
-      <a class="j-step" href="#ch-9" data-sec="ch-9" data-boss="marlon" data-title="Ch. 9 · Victory Road &amp; League (Cap 62)" data-color="#9333ea"><span class="j-dot"></span><span class="j-lbl">8</span><span class="j-tip"><b>8 Badges · Ch. 9</b> · After Marlon → Giant Chasm &amp; Victory Road</span></a>
-      <a class="j-step" href="#boss-shauntal" data-sec="boss-shauntal" data-fallback-sec="ch-9" data-boss="iris" data-title="Unova Elite Four &amp; Champion Iris (Cap 62)" data-color="#a855f7"><span class="j-dot"></span><span class="j-lbl">E4</span><span class="j-tip"><b>Unova League</b> · Elite Four &amp; Champion Iris · Cap Lv 62</span></a>
-      <a class="j-step" href="#unova-backtracking" data-sec="unova-backtracking" data-title="Unova Backtracking &amp; HM / Rod Sweep" data-color="#0284c7"><span class="j-dot"></span><span class="j-lbl">HM</span><span class="j-tip"><b>HM Sweep</b> · Fly Back for Surf, Waterfall &amp; Super Rod!</span></a>
-      <a class="j-step j-reg-split" href="#ch-10" data-sec="ch-10" data-title="Ch. 10 · Unova Postgame (Lv 62–76)" data-color="#0f766e"><span class="j-dot"></span><span class="j-lbl">PG</span><span class="j-tip"><b>Ch. 10</b> · Unova Postgame, N &amp; Multiverse</span></a>
-      <a class="j-step" href="#ch-11" data-sec="ch-11" data-boss="morty" data-title="Ch. 11 · West Johto (Lv 66–70)" data-color="#ea580c"><span class="j-dot"></span><span class="j-lbl">J1</span><span class="j-tip"><b>Ch. 11</b> · West Johto · Chuck, Jasmine, Morty</span></a>
-      <a class="j-step" href="#ch-12" data-sec="ch-12" data-boss="clair" data-title="Ch. 12 · East Johto (Lv 72–78)" data-color="#be123c"><span class="j-dot"></span><span class="j-lbl">J2</span><span class="j-tip"><b>Ch. 12</b> · East Johto · Falkner → Clair</span></a>
-      <a class="j-step" href="#ch-13" data-sec="ch-13" data-boss="lance" data-title="Ch. 13 · Indigo Plateau &amp; Lance" data-color="#9f1239"><span class="j-dot"></span><span class="j-lbl">J3</span><span class="j-tip"><b>Ch. 13</b> · Johto Elite Four &amp; Champion Lance</span></a>
-      <a class="j-step" href="#boss-red" data-sec="boss-red" data-fallback-sec="ch-13" data-boss="red" data-title="Mt. Silver · Trainer Red (Lv 95)" data-color="#dc2626"><span class="j-dot"></span><span class="j-lbl">RED</span><span class="j-tip"><b>Finale</b> · Trainer Red on Mt. Silver (Lv 95)</span></a>
+      <a class="j-step" href="/" data-sec="view-guide" data-title="Map &amp; Contents" data-color="#f59e0b"><span class="j-dot"></span><span class="j-lbl">Intro</span><span class="j-tip"><b>Intro</b> · Cover, Difficulty Mode, Controls &amp; School</span></a>
+      <a class="j-step" href="/guide/vol2/ch-1" data-sec="ch-1" data-boss="hugh-1" data-title="Ch. 1 · Aspertia &amp; Cheren (Cap 13)" data-color="#2563eb"><span class="j-dot"></span><span class="j-lbl">Start</span><span class="j-tip"><b>Ch. 1 (0 Badges)</b> · Aspertia, Starter &amp; Cheren · Cap Lv 13</span></a>
+      <a class="j-step" href="/guide/vol2/ch-2" data-sec="ch-2" data-boss="cheren" data-title="Ch. 2 · Virbank &amp; Roxie (Cap 18)" data-color="#7c3aed"><span class="j-dot"></span><span class="j-lbl">1</span><span class="j-tip"><b>1 Badge · Ch. 2</b> · After Cheren → Virbank &amp; Roxie · Cap Lv 18</span></a>
+      <a class="j-step" href="/guide/vol2/ch-3" data-sec="ch-3" data-boss="roxie" data-title="Ch. 3 · Castelia &amp; Burgh (Cap 24)" data-color="#16a34a"><span class="j-dot"></span><span class="j-lbl">2</span><span class="j-tip"><b>2 Badges · Ch. 3</b> · After Roxie → Castelia &amp; Burgh · Cap Lv 24</span></a>
+      <a class="j-step" href="/guide/vol2/ch-4" data-sec="ch-4" data-boss="burgh" data-title="Ch. 4 · Nimbasa &amp; Elesa (Cap 30)" data-color="#ca8a04"><span class="j-dot"></span><span class="j-lbl">3</span><span class="j-tip"><b>3 Badges · Ch. 4</b> · After Burgh → Nimbasa &amp; Elesa · Cap Lv 30</span></a>
+      <a class="j-step" href="/guide/vol2/ch-5" data-sec="ch-5" data-boss="elesa" data-title="Ch. 5 · Driftveil &amp; Clay (Cap 35)" data-color="#b45309"><span class="j-dot"></span><span class="j-lbl">4</span><span class="j-tip"><b>4 Badges · Ch. 5</b> · After Elesa → Driftveil &amp; Clay · Cap Lv 35</span></a>
+      <a class="j-step" href="/guide/vol2/ch-6" data-sec="ch-6" data-boss="clay" data-title="Ch. 6 · Mistralton &amp; Skyla (Cap 41)" data-color="#0284c7"><span class="j-dot"></span><span class="j-lbl">5</span><span class="j-tip"><b>5 Badges · Ch. 6</b> · After Clay → Mistralton &amp; Skyla · Cap Lv 41</span></a>
+      <a class="j-step" href="/guide/vol2/ch-7" data-sec="ch-7" data-boss="skyla" data-title="Ch. 7 · Opelucid &amp; Drayden (Cap 47)" data-color="#4338ca"><span class="j-dot"></span><span class="j-lbl">6</span><span class="j-tip"><b>6 Badges · Ch. 7</b> · After Skyla → Opelucid &amp; Drayden · Cap Lv 47</span></a>
+      <a class="j-step" href="/guide/vol2/ch-8" data-sec="ch-8" data-boss="drayden" data-title="Ch. 8 · Humilau &amp; Marlon (Cap 52)" data-color="#0891b2"><span class="j-dot"></span><span class="j-lbl">7</span><span class="j-tip"><b>7 Badges · Ch. 8</b> · After Drayden → Humilau &amp; Marlon · Cap Lv 52</span></a>
+      <a class="j-step" href="/guide/vol2/ch-9" data-sec="ch-9" data-boss="marlon" data-title="Ch. 9 · Victory Road &amp; League (Cap 62)" data-color="#9333ea"><span class="j-dot"></span><span class="j-lbl">8</span><span class="j-tip"><b>8 Badges · Ch. 9</b> · After Marlon → Giant Chasm &amp; Victory Road</span></a>
+      <a class="j-step" href="/guide/vol2/boss-shauntal" data-sec="boss-shauntal" data-fallback-sec="ch-9" data-boss="iris" data-title="Unova Elite Four &amp; Champion Iris (Cap 62)" data-color="#a855f7"><span class="j-dot"></span><span class="j-lbl">E4</span><span class="j-tip"><b>Unova League</b> · Elite Four &amp; Champion Iris · Cap Lv 62</span></a>
+      <a class="j-step" href="/guide/vol2/unova-backtracking" data-sec="unova-backtracking" data-title="Unova Backtracking &amp; HM / Rod Sweep" data-color="#0284c7"><span class="j-dot"></span><span class="j-lbl">HM</span><span class="j-tip"><b>HM Sweep</b> · Fly Back for Surf, Waterfall &amp; Super Rod!</span></a>
+      <a class="j-step j-reg-split" href="/guide/vol2/ch-10" data-sec="ch-10" data-title="Ch. 10 · Unova Postgame (Lv 62–76)" data-color="#0f766e"><span class="j-dot"></span><span class="j-lbl">PG</span><span class="j-tip"><b>Ch. 10</b> · Unova Postgame, N &amp; Multiverse</span></a>
+      <a class="j-step" href="/guide/vol2/ch-11" data-sec="ch-11" data-boss="morty" data-title="Ch. 11 · West Johto (Lv 66–70)" data-color="#ea580c"><span class="j-dot"></span><span class="j-lbl">J1</span><span class="j-tip"><b>Ch. 11</b> · West Johto · Chuck, Jasmine, Morty</span></a>
+      <a class="j-step" href="/guide/vol2/ch-12" data-sec="ch-12" data-boss="clair" data-title="Ch. 12 · East Johto (Lv 72–78)" data-color="#be123c"><span class="j-dot"></span><span class="j-lbl">J2</span><span class="j-tip"><b>Ch. 12</b> · East Johto · Falkner → Clair</span></a>
+      <a class="j-step" href="/guide/vol2/ch-13" data-sec="ch-13" data-boss="lance" data-title="Ch. 13 · Indigo Plateau &amp; Lance" data-color="#9f1239"><span class="j-dot"></span><span class="j-lbl">J3</span><span class="j-tip"><b>Ch. 13</b> · Johto Elite Four &amp; Champion Lance</span></a>
+      <a class="j-step" href="/guide/vol2/boss-red" data-sec="boss-red" data-fallback-sec="ch-13" data-boss="red" data-title="Mt. Silver · Trainer Red (Lv 95)" data-color="#dc2626"><span class="j-dot"></span><span class="j-lbl">RED</span><span class="j-tip"><b>Finale</b> · Trainer Red on Mt. Silver (Lv 95)</span></a>
     </div>
   </div>
   </div>
@@ -11916,29 +11795,29 @@ def main() -> None:
         <div class="toc-panel-hdr">Getting Started <span>Vol. 1 Essentials</span></div>
         <div class="toc-mini-list">
           <a class="toc-mini-row" href="#difficulty-select"><span class="toc-mini-badge" style="--mb-c:#2563eb">Mode</span><span class="toc-mini-ttl">Choose Your Difficulty</span><span class="toc-cap">3 Modes</span></a>
-          <a class="toc-mini-row" href="#controls-options"><span class="toc-mini-badge" style="--mb-c:#7c3aed">Setup</span><span class="toc-mini-ttl">Controls, Menus, Bag &amp; Options</span><span class="toc-cap">Quick Start</span></a>
-          <a class="toc-mini-row" href="#trainers-school"><span class="toc-mini-badge" style="--mb-c:#d97706">School</span><span class="toc-mini-ttl">Pokémon Fundamentals</span><span class="toc-cap">8 Lessons</span></a>
-          <a class="toc-mini-row" href="#type-chart-sec"><span class="toc-mini-badge" style="--mb-c:#0891b2">Chart</span><span class="toc-mini-ttl">18×18 Type Effectiveness Matrix</span><span class="toc-cap">18 Types</span></a>
+          <a class="toc-mini-row" href="/ref/controls-options"><span class="toc-mini-badge" style="--mb-c:#7c3aed">Setup</span><span class="toc-mini-ttl">Controls, Menus, Bag &amp; Options</span><span class="toc-cap">Quick Start</span></a>
+          <a class="toc-mini-row" href="/ref/trainers-school"><span class="toc-mini-badge" style="--mb-c:#d97706">School</span><span class="toc-mini-ttl">Pokémon Fundamentals</span><span class="toc-cap">8 Lessons</span></a>
+          <a class="toc-mini-row" href="/ref/type-chart-sec"><span class="toc-mini-badge" style="--mb-c:#0891b2">Chart</span><span class="toc-mini-ttl">18×18 Type Effectiveness Matrix</span><span class="toc-cap">18 Types</span></a>
         </div>
       </div>
       <div class="toc-panel">
         <div class="toc-panel-hdr">Johto Postgame <span>Ch. 11–13 · Lv 66–95</span></div>
         <div class="toc-mini-list">
           {"".join(toc_johto_rows)}
-          <a class="toc-mini-row" href="#boss-red"><span class="toc-mini-badge" style="--mb-c:#dc2626">Red</span><span class="toc-mini-ttl">Trainer Red at Mt. Silver</span><span class="toc-cap">Lv 95</span></a>
+          <a class="toc-mini-row" href="/guide/vol2/boss-red"><span class="toc-mini-badge" style="--mb-c:#dc2626">Red</span><span class="toc-mini-ttl">Trainer Red at Mt. Silver</span><span class="toc-cap">Lv 95</span></a>
         </div>
       </div>
     </div>
     <div class="toc-ref-shelf">
-      <a class="toc-ref-tile" href="#app-tms"><span class="toc-ref-ico">💿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix A</span><span class="toc-ref-t">TM01–TM199 Directory</span></div><span class="toc-cap">199 TMs</span></a>
-      <a class="toc-ref-tile" href="#app-grottos"><span class="toc-ref-ico">🌿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix B</span><span class="toc-ref-t">Hidden Grottos (All 20)</span></div><span class="toc-cap">HA Spawns</span></a>
-      <a class="toc-ref-tile" href="#app-econ"><span class="toc-ref-ico">🛒</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix C</span><span class="toc-ref-t">PokéMarts &amp; Shops Directory</span></div><span class="toc-cap">{len(mart_cards)} Marts</span></a>
-      <a class="toc-ref-tile" href="#app-moves"><span class="toc-ref-ico">⚡</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix D</span><span class="toc-ref-t">Complete Moves Directory</span></div><span class="toc-cap">{len(move_rows)} Moves</span></a>
-      <a class="toc-ref-tile" href="#app-legends"><span class="toc-ref-ico">⭐</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix E</span><span class="toc-ref-t">Legendaries &amp; Gifts</span></div><span class="toc-cap">{len(legend_rows)} Entries</span></a>
-      <a class="toc-ref-tile" href="#app-trades"><span class="toc-ref-ico">🤝</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix F</span><span class="toc-ref-t">In-Game Trades Compendium</span></div><span class="toc-cap">{len(trade_rows)} Trades</span></a>
-      <a class="toc-ref-tile" href="#app-megastones"><span class="toc-ref-ico">💎</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix G</span><span class="toc-ref-t">Mega Stones, Tools &amp; Vendors</span></div><span class="toc-cap">{len(key_item_rows)} Items</span></a>
-      <a class="toc-ref-tile" href="#app-secrets"><span class="toc-ref-ico">🌌</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix H</span><span class="toc-ref-t">Secrets, Warp Ride &amp; Venues</span></div><span class="toc-cap">6 + 120 + 7</span></a>
-      <a class="toc-ref-tile toc-dex-tile" href="#vol2-dex"><span class="toc-ref-ico">🧬</span><div class="toc-ref-meta"><span class="toc-ref-k">Volume 2 · Pokédex</span><span class="toc-ref-t">National Pokédex</span></div><span class="toc-cap">{len(dex_json_records):,} Forms</span></a>
+      <a class="toc-ref-tile" href="/ref/app-tms"><span class="toc-ref-ico">💿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix A</span><span class="toc-ref-t">TM01–TM199 Directory</span></div><span class="toc-cap">199 TMs</span></a>
+      <a class="toc-ref-tile" href="/ref/app-grottos"><span class="toc-ref-ico">🌿</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix B</span><span class="toc-ref-t">Hidden Grottos (All 20)</span></div><span class="toc-cap">HA Spawns</span></a>
+      <a class="toc-ref-tile" href="/ref/app-econ"><span class="toc-ref-ico">🛒</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix C</span><span class="toc-ref-t">PokéMarts &amp; Shops Directory</span></div><span class="toc-cap">{len(mart_cards)} Marts</span></a>
+      <a class="toc-ref-tile" href="/ref/app-moves"><span class="toc-ref-ico">⚡</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix D</span><span class="toc-ref-t">Complete Moves Directory</span></div><span class="toc-cap">{len(move_rows)} Moves</span></a>
+      <a class="toc-ref-tile" href="/ref/app-legends"><span class="toc-ref-ico">⭐</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix E</span><span class="toc-ref-t">Legendaries &amp; Gifts</span></div><span class="toc-cap">{len(legend_rows)} Entries</span></a>
+      <a class="toc-ref-tile" href="/ref/app-trades"><span class="toc-ref-ico">🤝</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix F</span><span class="toc-ref-t">In-Game Trades Compendium</span></div><span class="toc-cap">{len(trade_rows)} Trades</span></a>
+      <a class="toc-ref-tile" href="/ref/app-megastones"><span class="toc-ref-ico">💎</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix G</span><span class="toc-ref-t">Mega Stones, Tools &amp; Vendors</span></div><span class="toc-cap">{len(key_item_rows)} Items</span></a>
+      <a class="toc-ref-tile" href="/ref/app-secrets"><span class="toc-ref-ico">🌌</span><div class="toc-ref-meta"><span class="toc-ref-k">Appendix H</span><span class="toc-ref-t">Secrets, Warp Ride &amp; Venues</span></div><span class="toc-cap">6 + 120 + 7</span></a>
+      <a class="toc-ref-tile toc-dex-tile" href="/dex"><span class="toc-ref-ico">🧬</span><div class="toc-ref-meta"><span class="toc-ref-k">Volume 2 · Pokédex</span><span class="toc-ref-t">National Pokédex</span></div><span class="toc-cap">{len(dex_json_records):,} Forms</span></a>
     </div>
   </div>
 </section>
@@ -12052,17 +11931,17 @@ def main() -> None:
     Every Technical Machine, Hidden Grotto, PokéMart and shop inventory, move, static Legendary and gift, in-game trade, Mega Stone, key item, secret, battle venue, wild held item, shiny rate, and Nature in Boundless Black 2 Vol. II, extracted directly from the ROM.
   </p>
   <nav class="ref-jump-bar" id="ref-jump-bar" aria-label="Jump to Appendix">
-    <a class="ref-jump-pill" href="#app-tms" data-ref-sec="app-tms">💿 TM01–TM199</a>
-    <a class="ref-jump-pill" href="#app-grottos" data-ref-sec="app-grottos">🌳 Hidden Grottos</a>
-    <a class="ref-jump-pill" href="#app-econ" data-ref-sec="app-econ">🛒 PokéMarts ({len(mart_cards)})</a>
-    <a class="ref-jump-pill" href="#app-moves" data-ref-sec="app-moves">⚡ Moves ({len(move_rows)})</a>
-    <a class="ref-jump-pill" href="#app-legends" data-ref-sec="app-legends">✨ Legendaries ({len(legend_rows)})</a>
-    <a class="ref-jump-pill" href="#app-trades" data-ref-sec="app-trades">🔄 Trades ({len(trade_rows)})</a>
-    <a class="ref-jump-pill" href="#app-megastones" data-ref-sec="app-megastones">💎 Mega Stones &amp; Items</a>
-    <a class="ref-jump-pill" href="#app-secrets" data-ref-sec="app-secrets">🌌 Secrets &amp; Venues</a>
-    <a class="ref-jump-pill" href="#app-wild-held" data-ref-sec="app-wild-held">🎒 Wild Held Items</a>
-    <a class="ref-jump-pill" href="#app-shiny-rates" data-ref-sec="app-shiny-rates">✨ Shiny Odds</a>
-    <a class="ref-jump-pill" href="#app-natures" data-ref-sec="app-natures">🧭 25 Natures</a>
+    <a class="ref-jump-pill" href="/ref/app-tms" data-ref-sec="app-tms">💿 TM01–TM199</a>
+    <a class="ref-jump-pill" href="/ref/app-grottos" data-ref-sec="app-grottos">🌳 Hidden Grottos</a>
+    <a class="ref-jump-pill" href="/ref/app-econ" data-ref-sec="app-econ">🛒 PokéMarts ({len(mart_cards)})</a>
+    <a class="ref-jump-pill" href="/ref/app-moves" data-ref-sec="app-moves">⚡ Moves ({len(move_rows)})</a>
+    <a class="ref-jump-pill" href="/ref/app-legends" data-ref-sec="app-legends">✨ Legendaries ({len(legend_rows)})</a>
+    <a class="ref-jump-pill" href="/ref/app-trades" data-ref-sec="app-trades">🔄 Trades ({len(trade_rows)})</a>
+    <a class="ref-jump-pill" href="/ref/app-megastones" data-ref-sec="app-megastones">💎 Mega Stones &amp; Items</a>
+    <a class="ref-jump-pill" href="/ref/app-secrets" data-ref-sec="app-secrets">🌌 Secrets &amp; Venues</a>
+    <a class="ref-jump-pill" href="/ref/app-wild-held" data-ref-sec="app-wild-held">🎒 Wild Held Items</a>
+    <a class="ref-jump-pill" href="/ref/app-shiny-rates" data-ref-sec="app-shiny-rates">✨ Shiny Odds</a>
+    <a class="ref-jump-pill" href="/ref/app-natures" data-ref-sec="app-natures">🧭 25 Natures</a>
   </nav>
 </section>
 
@@ -12073,9 +11952,7 @@ def main() -> None:
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
     Every reusable Technical Machine available across Unova and Johto, with full battle stats, PokéMart prices, and where to find each one.
   </p>
-  <div class="filter-bar">
-    <input type="search" placeholder="Search TM number, move name, type, or location..." oninput="filterTable(this,'tm-tbl')">
-  </div>
+  {reference_filters("tms", "Search TM number, move name, type, or location...")}
   <div class="tbl-scroll">
     <table class="data-tbl" id="tm-tbl">
       <thead><tr><th style="width:30px;text-align:center" title="Obtained">✓</th><th>TM</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th><th>Price</th><th>Availability / Source</th></tr></thead>
@@ -12103,14 +11980,13 @@ def main() -> None:
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
     Every item and price sold at every PokéMart, specialty clerk, market counter, and department store across Unova and Johto, extracted directly from the ROM. Search by town, shop, item, TM, or move name, and click any item for details.
   </p>
-  <div class="filter-bar">
-    <input id="mart-q" type="search" placeholder="Search town, mart, item, TM, or move (e.g. Fire Stone, Leftovers, Goldenrod, PWT, Protect)..." oninput="filterMarts()">
-    <button type="button" class="pill-toggle active" data-mcat="all" onclick="setMartCat(this,'all')">All ({len(mart_cards)})</button>
-    <button type="button" class="pill-toggle" data-mcat="tiers" onclick="setMartCat(this,'tiers')">Badge Tiers ({mart_cat_counts['tiers']})</button>
-    <button type="button" class="pill-toggle" data-mcat="unova_towns" onclick="setMartCat(this,'unova_towns')">Unova Towns ({mart_cat_counts['unova_towns']})</button>
-    <button type="button" class="pill-toggle" data-mcat="unova_hubs" onclick="setMartCat(this,'unova_hubs')">Unova Hubs ({mart_cat_counts['unova_hubs']})</button>
-    <button type="button" class="pill-toggle" data-mcat="johto" onclick="setMartCat(this,'johto')">Johto &amp; Dept. Store ({mart_cat_counts['johto']})</button>
-  </div>
+  {reference_filters("marts", "Search town, mart, item, TM, or move (e.g. Fire Stone, Leftovers, Goldenrod, PWT, Protect)...", {
+      "all": f"All ({len(mart_cards)})",
+      "tiers": f"Badge Tiers ({mart_cat_counts['tiers']})",
+      "unova_towns": f"Unova Towns ({mart_cat_counts['unova_towns']})",
+      "unova_hubs": f"Unova Hubs ({mart_cat_counts['unova_hubs']})",
+      "johto": f"Johto & Dept. Store ({mart_cat_counts['johto']})",
+  })}
   <div class="mart-dir-grid" id="mart-grid">{"".join(mart_cards)}</div>
   </template>
 </section>
@@ -12122,13 +11998,12 @@ def main() -> None:
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
     Every playable move in Boundless Black 2 Vol. II with its type, category, power, accuracy, PP, and in-game description. Click any row to inspect which Pokémon learn the move.
   </p>
-  <div class="filter-bar">
-    <input id="mv-q" type="search" placeholder="Filter moves by name, type, category, or effect (e.g. Rock Slide, Fairy, Drain)..." oninput="filterMoves()">
-    <button type="button" class="pill-toggle active" data-mvcat="all" onclick="setMoveCat(this,'all')">All ({len(move_rows)})</button>
-    <button type="button" class="pill-toggle" data-mvcat="phys" onclick="setMoveCat(this,'phys')">Physical ({mv_cat_counts['phys']})</button>
-    <button type="button" class="pill-toggle" data-mvcat="spec" onclick="setMoveCat(this,'spec')">Special ({mv_cat_counts['spec']})</button>
-    <button type="button" class="pill-toggle" data-mvcat="stat" onclick="setMoveCat(this,'stat')">Status ({mv_cat_counts['stat']})</button>
-  </div>
+  {reference_filters("moves", "Filter moves by name, type, category, or effect (e.g. Rock Slide, Fairy, Drain)...", {
+      "all": f"All ({len(move_rows)})",
+      "phys": f"Physical ({mv_cat_counts['phys']})",
+      "spec": f"Special ({mv_cat_counts['spec']})",
+      "stat": f"Status ({mv_cat_counts['stat']})",
+  })}
   <div class="tbl-scroll">
     <table class="data-tbl" id="mv-tbl">
       <thead><tr><th>Move</th><th>Type</th><th>Cat</th><th>Power</th><th>Acc</th><th>PP</th><th>Description</th></tr></thead>
@@ -12145,15 +12020,14 @@ def main() -> None:
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
     Every static encounter, Ultra Wormhole legendary, special gift Pokémon, and gift Egg across Unova, Ultra Space, Johto, and Mt. Silver.
   </p>
-  <div class="filter-bar">
-    <input id="leg-q" type="search" placeholder="Search Legendary, location, type, or unlock hint (e.g. Arceus, Giant Chasm, Ultra Wormhole, Gift)..." oninput="filterLegends()">
-    <button type="button" class="pill-toggle active" data-lcat="all" onclick="setLegendCat(this,'all')">All ({len(legend_rows)})</button>
-    <button type="button" class="pill-toggle" data-lcat="unova" onclick="setLegendCat(this,'unova')">Unova Static</button>
-    <button type="button" class="pill-toggle" data-lcat="ultra" onclick="setLegendCat(this,'ultra')">Ultra Space</button>
-    <button type="button" class="pill-toggle" data-lcat="johto" onclick="setLegendCat(this,'johto')">Johto &amp; Mt. Silver</button>
-    <button type="button" class="pill-toggle" data-lcat="gift" onclick="setLegendCat(this,'gift')">Gifts &amp; Eggs</button>
-    <button type="button" class="pill-toggle" data-lcat="other" onclick="setLegendCat(this,'other')">Wild / Evo / Breed</button>
-  </div>
+  {reference_filters("legends", "Search Legendary, location, type, or unlock hint (e.g. Arceus, Giant Chasm, Ultra Wormhole, Gift)...", {
+      "all": f"All ({len(legend_rows)})",
+      "unova": "Unova Static",
+      "ultra": "Ultra Space",
+      "johto": "Johto & Mt. Silver",
+      "gift": "Gifts & Eggs",
+      "other": "Wild / Evo / Breed",
+  })}
   <div class="dex-grid" id="leg-grid">{"".join(legend_rows)}</div>
   </template>
 </section>
@@ -12165,12 +12039,11 @@ def main() -> None:
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
     All <b>11 Overworld NPC Trades</b> across Unova and Johto and <b>24 Curtis/Yancy Xtransceiver Trades</b>. Each traded Pokémon comes with a helpful nature, strong IVs (<code>&ge;2&times;31</code>), a useful ability, and a held item (Sun Stones, Hard Stone, Rocky Helmet, Flame Orb, Life Orb, Metal Coat, or Choice Band).
   </p>
-  <div class="filter-bar">
-    <input id="tr-q" type="search" placeholder="Search trade Pokémon, wanted Pokémon, location, milestone, or held item..." oninput="filterTrades()">
-    <button type="button" class="pill-toggle active" data-tcat="all" onclick="setTradeCat(this,'all')">All ({len(trade_rows)})</button>
-    <button type="button" class="pill-toggle" data-tcat="overworld" onclick="setTradeCat(this,'overworld')">Overworld Trades (11)</button>
-    <button type="button" class="pill-toggle" data-tcat="xtransceiver" onclick="setTradeCat(this,'xtransceiver')">Xtransceiver Trades (24)</button>
-  </div>
+  {reference_filters("trades", "Search trade Pokémon, wanted Pokémon, location, milestone, or held item...", {
+      "all": f"All ({len(trade_rows)})",
+      "overworld": "Overworld Trades (11)",
+      "xtransceiver": "Xtransceiver Trades (24)",
+  })}
   <div class="trc-grid" id="tr-grid">{"".join(trade_rows)}</div>
   </template>
 </section>
@@ -12182,16 +12055,15 @@ def main() -> None:
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
     Complete directory of all <b>{ki_counts['mega']} Mega Stones</b>, <b>{ki_counts['form']} Form Items</b> (Orbs, Plates, Memories, Ogerpon Masks, Splicers), <b>{ki_counts['tool']} Key Tools &amp; Cosplay Pikachu Costumes</b>, <b>{ki_counts['evo']} Evolution Items</b>, <b>{ki_counts['battle']} Competitive Battle Items</b> (PWT Veteran &amp; Goldenrod Dept. Store 3F), and <b>{ki_counts['stat']} Stat &amp; Training Items</b>. Click any row for full item details.
   </p>
-  <div class="filter-bar">
-    <input id="ki-q" type="search" placeholder="Search Mega Stone, Form Item, Tool, NPC, or location (e.g. Lucarionite, Mask, Coin Case, Boots)..." oninput="filterKeyItems()">
-    <button type="button" class="pill-toggle active" data-kcat="all" onclick="setKeyItemCat(this,'all')">All ({len(key_item_rows)})</button>
-    <button type="button" class="pill-toggle" data-kcat="mega" onclick="setKeyItemCat(this,'mega')">💎 Mega Stones ({ki_counts['mega']})</button>
-    <button type="button" class="pill-toggle" data-kcat="form" onclick="setKeyItemCat(this,'form')">🔮 Form Items ({ki_counts['form']})</button>
-    <button type="button" class="pill-toggle" data-kcat="tool" onclick="setKeyItemCat(this,'tool')">🗝 Tools &amp; Costumes ({ki_counts['tool']})</button>
-    <button type="button" class="pill-toggle" data-kcat="evo" onclick="setKeyItemCat(this,'evo')">🧬 Evo Items ({ki_counts['evo']})</button>
-    <button type="button" class="pill-toggle" data-kcat="battle" onclick="setKeyItemCat(this,'battle')">⚔ Battle Items ({ki_counts['battle']})</button>
-    <button type="button" class="pill-toggle" data-kcat="stat" onclick="setKeyItemCat(this,'stat')">💊 Stat Items ({ki_counts['stat']})</button>
-  </div>
+  {reference_filters("items", "Search Mega Stone, Form Item, Tool, NPC, or location (e.g. Lucarionite, Mask, Coin Case, Boots)...", {
+      "all": f"All ({len(key_item_rows)})",
+      "mega": f"💎 Mega Stones ({ki_counts['mega']})",
+      "form": f"🔮 Form Items ({ki_counts['form']})",
+      "tool": f"🗝 Tools & Costumes ({ki_counts['tool']})",
+      "evo": f"🧬 Evo Items ({ki_counts['evo']})",
+      "battle": f"⚔ Battle Items ({ki_counts['battle']})",
+      "stat": f"💊 Stat Items ({ki_counts['stat']})",
+  })}
   <div class="ki-grid" id="ki-grid">{"".join(key_item_rows)}</div>
   </template>
 </section>
@@ -12864,4 +12736,8 @@ def main() -> None:
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--bw1-gifts', action='store_true', help='Generate only the Act I gift and trade cards')
+    parser.add_argument('--trilogy-teams', action='store_true', help='Export the trilogy trainer loadouts')
+    main(**vars(parser.parse_args()))

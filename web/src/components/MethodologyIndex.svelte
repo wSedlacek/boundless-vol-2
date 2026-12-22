@@ -1,4 +1,5 @@
 <script lang="ts">
+  import * as NativeSelect from '$lib/components/ui/native-select';
   import { required } from '../lib/required';
 
   const chapters = [
@@ -55,7 +56,9 @@
   </div>
   <div class="compact">
     <span aria-hidden="true" class="icon-[lucide--list] size-4 shrink-0 text-muted-foreground"></span>
-    <select
+    <NativeSelect.Root
+      inline
+      class="flex-1 min-w-0 bg-background text-foreground text-sm font-bold px-0 border-none"
       aria-label="Jump to section"
       value={current}
       onchange={(e) =>
@@ -67,7 +70,7 @@
       {#each chapters as [key, label], i (key)}
         <option value={i}>{String(i + 1).padStart(2, '0')} · {label}</option>
       {/each}
-    </select>
+    </NativeSelect.Root>
     <a
       href={current > 0 ? href(current - 1) : '/methodology'}
       aria-label={current ? 'Previous section' : 'Back to top'}
@@ -173,17 +176,6 @@
       align-items: center;
       height: 46px;
       gap: 8px;
-    }
-    select {
-      border: none;
-      min-width: 0;
-      flex: 1;
-      background: var(--background);
-      color: var(--foreground);
-      padding: 7px 0;
-      font: inherit;
-      font-weight: 700;
-      font-size: 0.875rem;
     }
     a {
       background: var(--card);

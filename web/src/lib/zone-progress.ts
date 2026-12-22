@@ -1,0 +1,212 @@
+import type { GuideEdition } from './state.svelte';
+import type { PfData } from './types';
+import { routeAnchorId, backtrackAnchor } from './vol3-lookup';
+import type { Vol3EncounterEntry } from './vol3-walkthrough';
+import {
+  routeVisit,
+  vol3MethodUnlockPhase,
+  vol3ChapterCap,
+  buildVol3BacktrackingData,
+  VOL3_ACT1_CHAPTERS,
+  cleanVol3DisplayName,
+  getVol3SpeciesMeta,
+  VOL3_ZONE_SEASONS,
+} from './vol3-walkthrough';
+
+type Zones = NonNullable<PfData['zoneDex']>;
+
+export function activeZones(zones: Zones | undefined, edition: GuideEdition): Zones {
+  if (!zones) {
+    return [];
+  }
+  if (edition !== 'vol3') {
+    return zones;
+  }
+  return zones.map((row) => {
+    const seasons = VOL3_ZONE_SEASONS[row[0]];
+    return seasons ? [row[0], row[1], row[2], seasons] : row;
+  });
+}
+
+type Zone = readonly [number | string, string, string, readonly (readonly number[])[]];
+
+export function actOneSpecies(entries: readonly Vol3EncounterEntry[]) {
+  return [
+    ...new Set(
+      entries.flatMap((entry) => {
+        const id = getVol3SpeciesMeta(entry.species)?.d;
+        return id ? [id] : [];
+      }),
+    ),
+  ];
+}
+function bw1Zone(anchor: string, name: string, entries: readonly Vol3EncounterEntry[]): Zone {
+  const species = actOneSpecies(entries);
+  // BW1's encounter tables do not vary by season.
+  return [anchor, 'Act 1 · ' + name, anchor, [species, species, species, species]];
+}
+
+const firstAct = VOL3_ACT1_CHAPTERS.flatMap((ch, index) =>
+  ch.routes.map((route) =>
+    bw1Zone(
+      routeAnchorId(route.name),
+      cleanVol3DisplayName(route.name),
+      Object.entries(route.methods).flatMap(([method, entries]) =>
+        vol3MethodUnlockPhase(method, index) === 'rod' ? [] : entries,
+      ),
+    ),
+  ),
+);
+
+function mapVisits() {
+  const initial = VOL3_ACT1_CHAPTERS.flatMap((ch, index) =>
+    ch.routes.map((route) => routeVisit(route, index, vol3ChapterCap(ch), 'now')),
+  );
+  return [...initial, ...buildVol3BacktrackingData('surf')].map(({ route, phase, activity, methods }) => {
+    const anchor = phase === 'now' ? routeAnchorId(route.name) : backtrackAnchor(phase, route.name);
+    const name = cleanVol3DisplayName(route.name) + (phase === 'now' ? '' : ' · ' + activity);
+    return bw1Zone(
+      anchor,
+      name,
+      methods.flatMap(([, entries]) => entries),
+    );
+  });
+}
+let visits: Zone[] | undefined;
+
+export function campaignZones(zones: Zones | undefined, edition: GuideEdition): readonly Zone[] {
+  const later = activeZones(zones, edition);
+  return edition === 'vol3' ? [...firstAct, ...later] : later;
+}
+
+function zonePool(seasons: Zone[3], season: number) {
+  return new Set(season < 0 ? seasons.flat() : (seasons[season] ?? []));
+}
+
+export function completedZones(zones: readonly Zone[], caught: ReadonlySet<number>): number {
+  return zones.filter(([, , , seasons]) => {
+    const species = zonePool(seasons, -1);
+    return species.size > 0 && [...species].every((id) => caught.has(id));
+  }).length;
+}
+
+export interface ZoneSnapshot {
+  zones: readonly Zone[];
+  caught: ReadonlySet<number>;
+  names: ReadonlyMap<number, { n: string }>;
+  /** Anchors of Vol. II zones the save has entered. Act I routes carry no visit data. */
+  visited?: ReadonlySet<string>;
+  /** Encounter method and odds for one species in one Vol. II zone. */
+  describe?: (zoneId: number, season: number, dexId: number) => string;
+}
+
+export function zoneReport({ zones, caught, names, visited, describe }: ZoneSnapshot, season: number) {
+  const species = new Set<number>();
+  const rows = zones.flatMap(([id, name, anchor, seasons]) => {
+    const pool = zonePool(seasons, season);
+    if (!pool.size) {
+      return [];
+    }
+    const missing: string[] = [];
+    const missingIds: number[] = [];
+    for (const dexId of pool) {
+      species.add(dexId);
+      if (!caught.has(dexId)) {
+        const label = names.get(dexId)?.n ?? '#' + dexId;
+        const detail = typeof id === 'number' ? describe?.(id, season, dexId) : '';
+        missing.push(detail ? label + ' · ' + detail : label);
+        missingIds.push(dexId);
+      }
+    }
+    const count = pool.size - missing.length;
+    const seen = typeof id === 'number' ? visited?.has(anchor) : undefined;
+    return [
+      {
+        id,
+        name,
+        anchor,
+        missing,
+        missingIds,
+        seen,
+        count,
+        total: pool.size,
+        percent: Math.round((count * 100) / pool.size),
+      },
+    ];
+  });
+  const collected = [...species].filter((id) => caught.has(id)).length;
+  return {
+    rows,
+    completed: rows.filter((row) => !row.missing.length).length,
+    species: species.size,
+    collected,
+    percent: species.size ? Math.round((collected * 100) / species.size) : 0,
+  };
+}
+
+export type ZoneRow = ReturnType<typeof zoneReport>['rows'][number];
+export function actOneZoneProgress(caught: ReadonlySet<number>, names: ZoneSnapshot['names']) {
+  visits ??= mapVisits();
+  const { rows } = zoneReport({ zones: visits, caught, names }, -1);
+  return new Map(rows.map((row) => [row.anchor, row]));
+}
+// Greedy route: each stop covers the most species the earlier stops left uncaught.
+function planCatchRoute<T extends { missing: Array<number> }>(zones: ReadonlyArray<T>): Array<T> {
+  const stops: Array<T> = [];
+  const covered = new Set<number>();
+  let remaining = [...zones];
+  while (remaining.length) {
+    const next = remaining.reduce((best, row) => (row.missing.length > best.missing.length ? row : best));
+    if (!next.missing.length) {
+      break;
+    }
+    stops.push(next);
+    for (const id of next.missing) {
+      covered.add(id);
+    }
+    remaining = remaining
+      .filter((row) => row !== next)
+      .map((row) => ({ ...row, missing: row.missing.filter((id) => !covered.has(id)) }))
+      .filter((row) => row.missing.length);
+  }
+  return stops;
+}
+
+export type ZoneMode = 'missing' | 'one' | 'all';
+
+export function filterZones(
+  rows: ZoneRow[],
+  query: string,
+  mode: ZoneMode,
+  { hideDone = false, visitedOnly = false } = {},
+) {
+  const q = query.trim().toLowerCase();
+  const matches = rows.filter(
+    (row) =>
+      (mode === 'one' ? row.missing.length === 1 : mode === 'missing' || hideDone ? row.missing.length > 0 : true) &&
+      (!visitedOnly || row.seen !== false) &&
+      (!q || row.name.toLowerCase().includes(q) || row.missing.some((n) => n.toLowerCase().includes(q))),
+  );
+  if (mode === 'missing' && !q) {
+    // Visit the zones that cover the most uncaught species first.
+    const byPlan = planCatchRoute(matches.map((row) => ({ row, missing: row.missingIds })));
+    return byPlan.map(({ row }) => row);
+  }
+  return matches.sort((a, b) => b.missing.length - a.missing.length || a.name.localeCompare(b.name));
+}
+
+export function mapWildSpecies(
+  ids: readonly number[],
+  fallback: number[],
+  zones: Zones | undefined,
+  edition: GuideEdition,
+): number[] {
+  if (edition !== 'vol3' || !zones || !ids.some((id) => VOL3_ZONE_SEASONS[id])) {
+    return fallback;
+  }
+  const related = zones.filter((row) => ids.includes(row[0]));
+  if (related.length !== ids.length) {
+    return fallback;
+  }
+  return [...new Set(activeZones(related, edition).flatMap((row) => row[3].flat()))];
+}

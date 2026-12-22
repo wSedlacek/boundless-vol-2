@@ -1,3 +1,8 @@
+import { chapterName } from './chapter-names';
+import { chapterBadges } from '../components/guide/badge-art';
+import type { GymBadgeMeta } from '../types';
+import { gymBadges } from '../../generated/meta.json';
+import { esc as escHtml } from '../text-utils';
 import { isElement, isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import { getArtWrapPolygon } from '../editorial-art-contours';
 import { countTrackerCompletion, isTrackerKeyDone, isTrackerStoreEmpty } from './tracker';
@@ -207,44 +212,6 @@ const CHAPTER_EDITORIAL_META: Readonly<Record<string, ChapterEditorialMeta>> = {
   },
 };
 
-const CHEVRON_RIGHT_SVG =
-  '<svg class="size-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg>';
-const CHEVRON_DOWN_SVG =
-  '<svg class="size-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>';
-
-const VALID_TYPE_SLUGS: ReadonlySet<string> = new Set([
-  'normal',
-  'fire',
-  'water',
-  'electric',
-  'grass',
-  'ice',
-  'fighting',
-  'poison',
-  'ground',
-  'flying',
-  'psychic',
-  'bug',
-  'rock',
-  'ghost',
-  'dragon',
-  'dark',
-  'steel',
-  'fairy',
-]);
-
-function escHtml(raw: string): string {
-  if (!/[&<>"']/.test(raw)) {
-    return raw;
-  }
-  return raw
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
 function decodeHtmlText(raw: string): string {
   return raw
     .replaceAll(/<[^>]+>/g, '')
@@ -257,22 +224,6 @@ function decodeHtmlText(raw: string): string {
     .replaceAll('&#x27;', "'")
     .replaceAll(/\s+/g, ' ')
     .trim();
-}
-
-function extractAttr(tag: string, name: string): string {
-  const doubleRe = new RegExp(`\\b${name}="([^"]*)"`, 'i');
-  const doubleHit = doubleRe.exec(tag);
-  if (doubleHit?.[1] !== undefined) {
-    return decodeHtmlText(doubleHit[1]);
-  }
-  const singleRe = new RegExp(`\\b${name}='([^']*)'`, 'i');
-  const singleHit = singleRe.exec(tag);
-  return singleHit?.[1] !== undefined ? decodeHtmlText(singleHit[1]) : '';
-}
-
-function normalizeChapterTypeSlug(raw: string): string {
-  const slug = raw.toLowerCase().replaceAll(/[^a-z]/g, '');
-  return VALID_TYPE_SLUGS.has(slug) ? slug : 'normal';
 }
 
 function formatItalicHeadlineHtml(rawText: string): string {
@@ -326,130 +277,6 @@ function normalizeKickerText(rawKicker: string, chNum: string, regionLabel: stri
   return deduped.length > 0 ? deduped.join(' · ') : `CHAPTER ${chNum} · ${regionLabel}`;
 }
 
-interface ParsedBossChip {
-  readonly href: string;
-  readonly targetId: string;
-  readonly title: string;
-  readonly isMore: boolean;
-  readonly moreLabel: string;
-  readonly sprSrc: string;
-  readonly sprAlt: string;
-  readonly bossName: string;
-  readonly typeSlugs: ReadonlyArray<string>;
-  readonly levelText: string;
-}
-
-function parseBossChipsFromBannerHtml(bannerHtml: string): ReadonlyArray<ParsedBossChip> {
-  const chips: Array<ParsedBossChip> = [];
-  const chipRe = /<a\b([^>]*\bch-boss-chip\b[^>]*)>([\s\S]*?)<\/a>/gi;
-  for (const match of bannerHtml.matchAll(chipRe)) {
-    const attrs = match[1] ?? '';
-    const inner = match[2] ?? '';
-    const href = extractAttr(attrs, 'href');
-    const title = extractAttr(attrs, 'title');
-    const isMore = /\bch-boss-more\b/i.test(attrs);
-    const bossName = decodeHtmlText(/<b>([\s\S]*?)<\/b>/i.exec(inner)?.[1] ?? '');
-
-    let targetId = href.replace(/^#/, '').trim();
-    if (!targetId && bossName) {
-      const slug = bossName
-        .toLowerCase()
-        .replaceAll(/[^a-z0-9]+/g, '-')
-        .replaceAll(/^-|-$/g, '');
-      if (slug) {
-        targetId = `boss-${slug}`;
-      }
-    }
-
-    if (isMore) {
-      const moreLabel = decodeHtmlText(inner)
-        .replaceAll(/[\u2190-\u2199\u21c4\u21d0-\u21d4\u2794\u279c-\u27a4]/gu, '')
-        .trim();
-      chips.push({
-        href: href || (targetId ? `#${targetId}` : ''),
-        targetId,
-        title,
-        isMore: true,
-        moreLabel: moreLabel || 'More',
-        sprSrc: '',
-        sprAlt: '',
-        bossName: '',
-        typeSlugs: [],
-        levelText: '',
-      });
-      continue;
-    }
-
-    const imgTag = /<img\b[^>]*>/i.exec(inner)?.[0] ?? '';
-    const sprSrc = extractAttr(imgTag, 'src');
-    const sprAlt = extractAttr(imgTag, 'alt') || bossName;
-
-    const subInner = /<span\b[^>]*\bch-boss-sub\b[^>]*>([\s\S]*?)<\/span>(?=\s*<\/span>)/i.exec(inner)?.[1] ?? inner;
-    const typeSlugs: Array<string> = [];
-    for (const iconMatch of subInner.matchAll(/\bt-bg-([a-z]+)\b/gi)) {
-      if (iconMatch[1]) {
-        typeSlugs.push(normalizeChapterTypeSlug(iconMatch[1]));
-      }
-    }
-    if (typeSlugs.length === 0) {
-      for (const pillMatch of subInner.matchAll(/\bv2-tp\s+tp-([a-z]+)\b/gi)) {
-        if (pillMatch[1]) {
-          typeSlugs.push(normalizeChapterTypeSlug(pillMatch[1]));
-        }
-      }
-    }
-    const levelMatch = /<span>([^<]*Lv[^<]*)<\/span>/i.exec(subInner);
-    const levelText = decodeHtmlText(levelMatch?.[1] ?? '');
-
-    chips.push({
-      href: href || (targetId ? `#${targetId}` : ''),
-      targetId,
-      title,
-      isMore: false,
-      moreLabel: '',
-      sprSrc,
-      sprAlt,
-      bossName,
-      typeSlugs,
-      levelText,
-    });
-  }
-  return chips;
-}
-
-function renderBossChipHtml(chip: ParsedBossChip, eagerArt: boolean): string {
-  const hrefAttr = chip.href ? ` href="${escHtml(chip.href)}"` : '';
-  const jumpAttr = chip.targetId ? ` data-v2-boss-jump="${escHtml(chip.targetId)}"` : '';
-  const titleAttr = chip.title ? ` title="${escHtml(chip.title)}"` : '';
-
-  if (chip.isMore) {
-    return (
-      `<a class="ch-boss-chip ch-boss-more v2-ch-boss-chip"${hrefAttr}${jumpAttr} data-ed-v2-boss-chip="1"${titleAttr}>` +
-      `<span>${escHtml(chip.moreLabel)}</span>${CHEVRON_DOWN_SVG}</a>`
-    );
-  }
-
-  const loadingAttr = eagerArt ? 'eager' : 'lazy';
-  const imgHtml = chip.sprSrc
-    ? `<img class="ch-boss-spr ed-pixel-sprite" src="${escHtml(chip.sprSrc)}" width="80" height="80" alt="${escHtml(chip.sprAlt)}" loading="${loadingAttr}" decoding="async">`
-    : '';
-  const typePillsHtml = chip.typeSlugs
-    .map((slug) => {
-      const label = slug.charAt(0).toUpperCase() + slug.slice(1);
-      return `<i class="t-img t-bg-${slug}" role="img" aria-label="${escHtml(label)}" title="${escHtml(label)}"></i>`;
-    })
-    .join('');
-  const levelHtml = chip.levelText ? `<span>${escHtml(chip.levelText)}</span>` : '';
-
-  return (
-    `<a class="ch-boss-chip v2-ch-boss-chip"${hrefAttr}${jumpAttr} data-ed-v2-boss-chip="1"${titleAttr}>` +
-    imgHtml +
-    `<span class="ch-boss-meta"><b>${escHtml(chip.bossName)}</b><span class="ch-boss-sub">${typePillsHtml}${levelHtml}</span></span>` +
-    `<span class="ch-boss-arr" aria-hidden="true">${CHEVRON_RIGHT_SVG}</span>` +
-    '</a>'
-  );
-}
-
 /**
  * Pure SSR + client HTML builder for the unified Obsidian V2 Chapter Card
  * (`<header class="ch-banner v2-ch-plate ed-grain">`). Used in both Vite SSR
@@ -470,14 +297,9 @@ export function buildUnifiedChapterCardHtml(
   const regionLabel = meta?.kickerRegion ?? (chInt >= 11 ? 'JOHTO' : 'UNOVA');
   const eagerArt = opts?.eagerArt ?? true;
 
-  const badgesHtml = /<span\b[^>]*\bch-kicker-badges\b[^>]*>[\s\S]*?<\/span>/i.exec(bannerHtml)?.[0] ?? '';
-  const rawKickerOuter =
-    /<(?:span|div)\b[^>]*\bch-kicker\b[^>]*>([\s\S]*?)<\/(?:span|div)>/i.exec(bannerHtml)?.[1] ?? '';
-  const kickerText = normalizeKickerText(
-    decodeHtmlText(rawKickerOuter.replace(/<span\b[^>]*\bch-kicker-badges\b[^>]*>[\s\S]*?<\/span>/i, '')),
-    chNum,
-    regionLabel,
-  );
+  const textBanner = bannerHtml.replace(/<span\b[^>]*\bch-kicker-badges\b[^>]*>[\s\S]*?<\/span>/i, '');
+  const rawKicker = /<(?:span|div)\b[^>]*\bch-kicker\b[^>]*>([\s\S]*?)<\/(?:span|div)>/i.exec(textBanner)?.[1] ?? '';
+  const kickerText = normalizeKickerText(decodeHtmlText(rawKicker), chNum, regionLabel);
 
   const capRaw = decodeHtmlText(/<span\b[^>]*\bch-cap-pill\b[^>]*>([\s\S]*?)<\/span>/i.exec(bannerHtml)?.[1] ?? '')
     .replaceAll(/[\u2192\u279c]/gu, '\u2013')
@@ -489,20 +311,61 @@ export function buildUnifiedChapterCardHtml(
     .replaceAll(/\s+/g, ' ')
     .trim();
 
-  const titleText = rawTitle || rawSub || `Chapter ${chNum} Briefing`;
+  const titleText = chapterName(secId) || rawTitle || rawSub || `Chapter ${chNum} Briefing`;
   const subText = rawSub && rawSub !== titleText ? rawSub : '';
 
-  const bossChips = parseBossChipsFromBannerHtml(bannerHtml);
-  const multiBossStripHtml =
-    bossChips.length >= 2
-      ? `<div class="v2-ch-boss-strip" data-bcnt="${bossChips.length}">${bossChips.map((chip) => renderBossChipHtml(chip, eagerArt)).join('')}</div>`
-      : '';
+  return renderChapterPlate({
+    secId,
+    chNum,
+    volumeLabel,
+    eagerArt,
+    badges: gymBadges.filter((b) => b.ch === secId),
+    kickerText,
+    capRaw,
+    titleText,
+    subText,
+    leadHtml,
+    artSlug: meta?.artSlug ?? '',
+    artAlt: meta?.artAlt ?? '',
+    stops: meta?.stops ?? opts?.fallbackStops ?? [],
+  });
+}
 
+interface ChapterPlate {
+  secId: string;
+  chNum: string;
+  volumeLabel: string;
+  eagerArt: boolean;
+  badges: readonly GymBadgeMeta[];
+  kickerText: string;
+  capRaw: string;
+  titleText: string;
+  subText?: string;
+  leadHtml: string;
+  artSlug: string;
+  artAlt: string;
+  stops: readonly ChapterTransitStop[];
+}
+
+export function renderChapterPlate({
+  secId,
+  chNum,
+  volumeLabel,
+  eagerArt,
+  badges,
+  kickerText,
+  capRaw,
+  titleText,
+  subText = '',
+  leadHtml,
+  artSlug,
+  artAlt,
+  stops,
+}: ChapterPlate): string {
+  const chInt = Number(chNum);
   const capTagHtml = capRaw ? `<span class="v2-ch-cap-tag v2-mono">${escHtml(capRaw)}</span>` : '';
   const metaRightHtml = capTagHtml ? `<div class="v2-ch-meta-right">${capTagHtml}</div>` : '';
 
-  const artSlug = meta?.artSlug ?? '';
-  const artAlt = meta?.artAlt ?? '';
   const wrapPolygon = artSlug ? getArtWrapPolygon(`/art/${artSlug}.webp`, 'right') : null;
   const artStyleAttr = wrapPolygon ? ` style="shape-outside:${wrapPolygon};shape-margin:12px"` : '';
   const artHtml = artSlug
@@ -512,11 +375,9 @@ export function buildUnifiedChapterCardHtml(
   const leadInner = (/^<p\b[^>]*>([\s\S]*?)<\/p>\s*$/i.exec(leadHtml.trim())?.[1] ?? leadHtml).trim();
   const leadParagraphHtml = leadInner ? `<p class="lead-prose v2-deck" data-ed-v2-plate-lead="1">${leadInner}</p>` : '';
 
-  const stops = meta?.stops ?? opts?.fallbackStops ?? [];
   const railHtml =
     stops.length > 0
-      ? `<nav class="v2-transit-rail" data-v2-transit-rail="${escHtml(secId)}" aria-label="${escHtml(`Chapter ${chInt} route progression`)}">` +
-        '<div class="v2-transit-track" aria-hidden="true"><div class="v2-transit-fill" style="transform:scaleX(0)"></div></div>' +
+      ? `<nav class="v2-transit-rail${stops.length > 8 ? ' is-long' : ''}" data-v2-transit-rail="${escHtml(secId)}" aria-label="${escHtml(`Chapter ${chInt} route progression`)}">` +
         stops
           .map(
             (stop) =>
@@ -538,13 +399,12 @@ export function buildUnifiedChapterCardHtml(
     '<div class="v2-ch-main">' +
     '<div class="v2-ch-halftone" aria-hidden="true"></div>' +
     '<div class="v2-ch-meta-bar">' +
-    `<div class="v2-ch-kicker-group">${badgesHtml}<span class="v2-ch-kicker v2-mono">${escHtml(kickerText)}</span></div>` +
+    `<div class="v2-ch-kicker-group">${chapterBadges(badges)}<span class="v2-ch-kicker v2-mono">${escHtml(kickerText)}</span></div>` +
     metaRightHtml +
     '</div>' +
     `<h2 class="v2-ch-title" data-i18n-headline="${escHtml(titleText)}">${formatItalicHeadlineHtml(titleText)}</h2>` +
     (subText ? `<p class="v2-ch-subtitle">${escHtml(subText)}</p>` : '') +
     `<div class="v2-ch-wrap">${artHtml}${leadParagraphHtml}</div>` +
-    multiBossStripHtml +
     '</div>' +
     '</div>' +
     railHtml +
@@ -715,43 +575,10 @@ export function upgradeChapterPlateV2(chapterEl: HTMLElement): void {
   });
 
   const doc = section.ownerDocument;
-  const tpl = doc.createElement('template');
-  tpl.innerHTML = unifiedHtml;
-  const firstEl = tpl.content.firstElementChild;
-  if (!isHtmlElement(firstEl)) {
+  const plate = createChapterPlate(doc, unifiedHtml);
+  if (!plate) {
     return;
   }
-  const plate = firstEl;
-
-  plate.querySelectorAll<HTMLElement>('.ch-boss-chip').forEach((chip) => {
-    chip.dataset['v2BossJumpBound'] = '1';
-  });
-
-  plate.addEventListener('click', (ev) => {
-    if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) {
-      return;
-    }
-    if (!isElement(ev.target)) {
-      return;
-    }
-    const jumpLink = ev.target.closest<HTMLAnchorElement>(
-      'a[data-v2-boss-jump], a.ch-boss-chip, a.v2-stop[data-v2-stop-target]',
-    );
-    if (!jumpLink) {
-      return;
-    }
-    const targetId =
-      jumpLink.dataset['v2BossJump'] ||
-      jumpLink.dataset['v2StopTarget'] ||
-      (jumpLink.getAttribute('href') || '').replace(/^#/, '').trim();
-    if (!targetId) {
-      return;
-    }
-    ev.preventDefault();
-    ev.stopPropagation();
-    jumpToChapterBossAnchor(targetId, jumpLink);
-  });
-
   if (banner) {
     banner.replaceWith(plate);
     leadProse?.remove();
@@ -760,7 +587,39 @@ export function upgradeChapterPlateV2(chapterEl: HTMLElement): void {
   }
 
   syncChapterTransitRailsV2(section);
+}
+
+export function createChapterPlate(doc: Document, unifiedHtml: string): HTMLElement | null {
+  const tpl = doc.createElement('template');
+  tpl.innerHTML = unifiedHtml;
+  const firstEl = tpl.content.firstElementChild;
+  if (!isHtmlElement(firstEl)) {
+    return null;
+  }
+  const plate = firstEl;
+
+  plate.addEventListener('click', (ev) => {
+    if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) {
+      return;
+    }
+    if (!isElement(ev.target)) {
+      return;
+    }
+    const jumpLink = ev.target.closest<HTMLAnchorElement>('a.v2-stop[data-v2-stop-target]');
+    if (!jumpLink) {
+      return;
+    }
+    const targetId = jumpLink.dataset['v2StopTarget'] || (jumpLink.getAttribute('href') || '').replace(/^#/, '').trim();
+    if (!targetId) {
+      return;
+    }
+    ev.preventDefault();
+    ev.stopPropagation();
+    jumpToChapterBossAnchor(targetId, jumpLink);
+  });
+
   ensureLiveTransitTrackListeners(doc);
+  return plate;
 }
 
 let transitListenersBound = false;
@@ -813,7 +672,6 @@ export function syncChapterTransitRailsV2(root: ParentNode = document): void {
       continue;
     }
     let furthestProgressIdx = -1;
-    let partialFraction = 0;
 
     stops.forEach((stopEl, idx) => {
       const targetId = stopEl.dataset['v2StopTarget'] || '';
@@ -842,10 +700,8 @@ export function syncChapterTransitRailsV2(root: ParentNode = document): void {
         stopEl.classList.toggle('is-active', isPartial);
         if (isDone) {
           furthestProgressIdx = idx;
-          partialFraction = 0;
         } else if (isPartial && idx >= furthestProgressIdx) {
           furthestProgressIdx = idx;
-          partialFraction = done / total;
         }
 
         if (progEl && total > 0) {
@@ -864,19 +720,13 @@ export function syncChapterTransitRailsV2(root: ParentNode = document): void {
         }
       } else if (stopEl.classList.contains('is-done')) {
         furthestProgressIdx = idx;
-        partialFraction = 0;
       } else if (stopEl.classList.contains('is-active') && idx >= furthestProgressIdx) {
         furthestProgressIdx = idx;
-        const match = /^(\d+)\/(\d+)$/.exec((progEl?.textContent || '').trim());
-        partialFraction = match && Number(match[2]) > 0 ? Number(match[1]) / Number(match[2]) : 0.5;
       }
     });
 
-    const fill = rail.querySelector<HTMLElement>('.v2-transit-fill');
-    if (fill) {
-      const maxSpan = Math.max(1, stops.length - 1);
-      const ratio = furthestProgressIdx < 0 ? 0 : Math.min(1, (furthestProgressIdx + partialFraction * 0.5) / maxSpan);
-      fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    }
+    stops.forEach((stop, index) => {
+      stop.classList.toggle('is-passed', index < furthestProgressIdx);
+    });
   }
 }

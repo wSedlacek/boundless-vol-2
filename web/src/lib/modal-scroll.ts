@@ -8,13 +8,22 @@ let _cleanupViewportSync: (() => void) | null = null;
 const needsFixedBody = (): boolean =>
   typeof CSS !== 'undefined' && CSS.supports('-webkit-touch-callout', 'none') && navigator.maxTouchPoints > 0;
 
+// Setting an inherited property on <html> invalidates every mounted guide card.
+const setDialogHeight = (value: string): void => {
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>(
+    'dialog.guide-modal, dialog.atlas-modal, dialog.qr-modal',
+  )) {
+    dialog.style.setProperty('--modal-vh', value);
+  }
+};
+
 const syncModalViewportHeight = (): void => {
   if (typeof document === 'undefined' || typeof window === 'undefined') {
     return;
   }
   const vh = Math.round(window.visualViewport?.height || window.innerHeight || 0);
   if (vh > 0) {
-    document.documentElement.style.setProperty('--modal-vh', `${vh}px`);
+    setDialogHeight(`${vh}px`);
   }
 };
 
@@ -84,7 +93,7 @@ export const unlockBodyScroll = (restoreScroll = true): void => {
     _cleanupViewportSync?.();
     _cleanupViewportSync = null;
     root.classList.remove('modal-open');
-    root.style.removeProperty('--modal-vh');
+    setDialogHeight('');
 
     if (body && needsFixedBody()) {
       body.style.overflow = '';

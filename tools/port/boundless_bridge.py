@@ -145,7 +145,7 @@ def build_recipe_from_handoff(
             "size_bytes": compat["save_size_bytes"],
         },
         "presentation": {
-            "title_short": "Boundless Black 2",
+            "title_short": variant_spec["title_long"],
             "title_long": variant_spec["title_long"],
             "publisher": "boundless-vol-2",
             "banner_mode": banner_mode,
@@ -283,7 +283,7 @@ def _build_local_3d_handoff_and_variant(repo: Path, vanilla_rom: Path, volume: s
     variant_spec = {
         "key": f"{volume}-3d",
         "content_version": f"{BB2_PATCH_VERSION}-{volume}",
-        "title_long": "Pokémon Boundless Black 2 Vol. I" if volume == "vol1" else "Pokémon Boundless Black 2 Vol. II",
+        "title_long": "Boundless Black Vol. I" if volume == "vol1" else "Boundless Black Vol. II",
         "rom_path": str(rom_path),
         "rom_sha256": rom_sha256,
         "rom_sha1": rom_sha1,

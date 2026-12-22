@@ -1,0 +1,60 @@
+diff --git a/port/game/src/bb2_collection.c b/port/game/src/bb2_collection.c
+--- a/port/game/src/bb2_collection.c
++++ b/port/game/src/bb2_collection.c
+@@ -28,6 +28,7 @@
+ #include "system/save_data/save_data_trainer_data.h"
+ #include "system/sound/sound_system.h"
+ #include "nitro_port_options.h"
++#include "vol3_campaign.h"
+ 
+ #include <string.h>
+ 
+@@ -705,6 +706,7 @@
+     u8 fieldId = *ioFieldId;
+     u8 fieldSeason = *ioFieldSeason;
+     u8 stageId = *ioStageId;
++    zoneId = vol3_bb2_battle_bg_zone(zoneId);
+ 
+     /* Definitive special-zone defaults (OV 168 @ 0x021DF03E..0x021DF066) */
+     s32 z = (s32)zoneId - 0xFF;
+diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
+--- a/port/game/src/bb2_pml.c
++++ b/port/game/src/bb2_pml.c
+@@ -1,6 +1,7 @@
+ #include "bb2_pml.h"
+ #include "bb2_compat.h"
+ #include "bb2_ext_save.h"
++#include "vol3_campaign.h"
+ 
+ #include <stddef.h>
+ 
+@@ -591,6 +592,7 @@
+ 
+ uint16_t bb2_beacon_remap_zone(uint16_t zone_id)
+ {
++    zone_id = (uint16_t)vol3_bb2_equivalent_zone(zone_id);
+     if (zone_id <= 614u) {
+         return zone_id;
+     }
+diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
+--- a/src/field/encounter/encounter.c
++++ b/src/field/encounter/encounter.c
+@@ -34,6 +34,7 @@
+ #include "bb2_ow_encounters.h"
+ #include "bb2_collection.h"
+ #include "bb2_dexnav.h"
++#include "vol3_campaign.h"
+ 
+ static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode);
+ static const EncounterRateConfig *EncounterSystem_GetEncounterRateConfig(EncounterSystem *system, int encounterType);
+@@ -303,7 +304,9 @@
+     status->minute = time.minute;
+     status->weather = ConvFieldWeatherToBattle(field);
+     status->season = GameData_GetSeason(gameData);
+-    bb2_battle_apply_3d_bg(status, gameData, zoneId);
++    u16 bgZoneId = vol3_bb2_battle_bg_zone(zoneId);
++    /* Act I borrows the Black 2 zone's backdrop but not its position-based variants. */
++    bb2_battle_apply_3d_bg(status, bgZoneId == zoneId ? gameData : NULL, bgZoneId);
+ }
+ 
+ static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode) {

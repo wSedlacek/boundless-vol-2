@@ -1,4 +1,7 @@
-import { profileChecks } from './profile-controls.svelte';
+import { optionHtml } from './components/ui/native-select/control';
+import { profileChecks, zoneExplorer, trainerExplorer } from './profile-controls.svelte';
+import { campaignZones } from './zone-progress';
+import type { catchDetails as CatchDetails } from './profile/catch-details';
 // Trainer Profile, 3DS C-Gear LiveSync, Save Reader, Team Coverage, 40-Box PC,
 // Gen 5 Damage Calculator, Shiny Hunt Tracker & Companion Suite coordinator.
 // Loaded lazily when Trainer Profile / LiveSync is opened; domain logic lives under ./profile/.
@@ -249,6 +252,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
   let _lastRawSaveName = '';
   let _activeBattle: LiveBattleState | null = null;
   let pendingCalcFrame: number | null = null;
+  let catchDetails: typeof CatchDetails | undefined;
   let _lsSessionSynced = 0;
   let _lsAutoFollow = (() => {
     try {
@@ -480,13 +484,37 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
         break;
       }
       case 'zones': {
-        window.pfRenderZoneRecs?.();
+        // Catch details lengthen every missing row, so wait for them before the first paint.
+        if (!catchDetails) {
+          void import('./profile/catch-details').then(({ catchDetails: load }) => {
+            catchDetails = load;
+            pfMarkDirty('zones');
+            pfFlushDirtyPanels();
+          });
+          break;
+        }
+        const describe = catchDetails;
+        const visited = new Set((PF.visitedZones ?? []).flatMap((id) => PF_DATA.zones?.[String(id)]?.[1] ?? []));
+        zoneExplorer.plan = ctx.trainerDex.renderZonePlan;
+        zoneExplorer.snapshot = {
+          zones: campaignZones(PF_DATA.zoneDex, appState.edition),
+          caught: ctx.team.pfGetMergedCaughtSet(),
+          names: DEX_BASE_BY_ID,
+          visited,
+          describe: (zoneId: number, season: number, dexId: number) => {
+            const entry = DEX_BASE_BY_ID.get(dexId);
+            return entry ? describe(zoneId, season, entry) : '';
+          },
+        };
         break;
       }
       case 'trainers': {
-        if (typeof window.pfRenderTrainerDex === 'function') {
-          window.pfRenderTrainerDex();
-        }
+        trainerExplorer.tower = ctx.trainerDex.renderTower;
+        trainerExplorer.source = {
+          trainers: ctx.deps.getTrainers(),
+          wins: PF.trainerWins ?? [],
+          compare: (a, b) => compareTrainerGuideRanks(a.tid, b.tid, TRAINER_GUIDE_RANKS),
+        };
         break;
       }
       case 'journal': {
@@ -659,7 +687,6 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     pfMountCombo,
     openDialog: openNativeDialog,
     closeDialog: closeNativeDialog,
-    compareTrainerDexRows: (a, b) => compareTrainerGuideRanks(a.tid, b.tid, TRAINER_GUIDE_RANKS),
     get sync() {
       return requireController(syncCtrl, 'save-sync');
     },
@@ -689,6 +716,10 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
   trainerDexCtrl = createTrainerDexController(ctx);
 
   // Lifecycle listeners
+  window.addEventListener('bb2:edition-change', () => {
+    pfMarkDirty('dashboard', 'header', 'zones', 'trainers', 'kpis');
+    pfFlushDirtyPanels();
+  });
   window.addEventListener('pagehide', () => {
     ctx.liveSync.lsFlushBurst();
     flushPfState();
@@ -742,7 +773,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
         _enh.renderShinyPro();
       }
     } else if (page === 'compare') {
-      window.pfRenderCompare?.();
+      ctx.trainerDex.renderCompare();
     } else if (page === 'vault') {
       void ctx.shinyVault.pfRenderBackups();
       ctx.shinyVault.pfSyncMemoryLinkUi();
@@ -766,9 +797,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     // Populate Box Type filter
     const boxTypeSel = getSelectEl('pf-box-type');
     if (boxTypeSel) {
-      boxTypeSel.innerHTML = `<option value="-1">All Types</option>${TYPES.map(
-        (typeName, ti) => `<option value="${ti}">${esc(typeName)}</option>`,
-      ).join('')}`;
+      boxTypeSel.innerHTML = optionHtml(-1, 'All Types') + TYPES.map((name, i) => optionHtml(i, name)).join('');
     }
 
     // Mount Searchable Comboboxes (Team Planner, Shiny Target, Comparator ×3)
@@ -786,11 +815,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     wireSaveDrop(getEl('pf-dropzone'), async (f) => {
       await ctx.team.pfImportSaveBytes(new Uint8Array(await f.arrayBuffer()), f.name);
     });
-    wireSaveDrop(document.querySelector('.uc-cs-upload'), async (f) => {
-      const bytes = new Uint8Array(await f.arrayBuffer());
-      await ctx.team.pfImportSaveBytes(bytes, f.name);
-      await ctx.liveSync.unova.ucUploadSaveBytes(bytes, f.name.replace(/\.(sav|dsv|srm)$/i, ''));
-    });
+    wireSaveDrop(document.querySelector('.uc-cs-upload'), ctx.liveSync.unova.uploadSaveFile);
     const mlFileIn = getEl('ml-file-in');
     const mlCard = mlFileIn ? mlFileIn.closest('.pf-card') : null;
     wireSaveDrop(mlCard, async (f) => {
@@ -906,7 +931,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
           _enh.renderShinyPro();
         }
       } else if (curPage === 'compare') {
-        window.pfRenderCompare?.();
+        ctx.trainerDex.renderCompare();
       } else if (curPage === 'vault') {
         void ctx.shinyVault.pfRenderBackups();
         ctx.shinyVault.pfSyncMemoryLinkUi();

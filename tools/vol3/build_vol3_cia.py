@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+"""Stage and package the 3DS-exclusive Boundless Vol. 3 standalone CIA.
+
+Reuses the Vol. 3 dual-ROM `.pak` (`build/vol3/black2-nitrofs-1.pak`), the
+compiled Vol. 3 resident ELF (`build/project/black2-boundless-vol3/resident/`),
+and the Boundless autoload tables (`boundless_al{4,6,8}.bin`, `boundless_ost_wild.bin`)
+of the Vol. 2 ROM the pak was built from, to emit `build/cia-variants/boundless-vol3/boundless-vol3.cia`
+with its own Title ID (`000400000F930000`) and save folder (`boundless-vol3`)
+so Vol. 3 installs cleanly side-by-side with Vol. 2 on a New 3DS HOME Menu.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.vol3.vol3_layout import (  # noqa: E402
+    VOL3_CIA_PRODUCT_CODE,
+    VOL3_CIA_TITLE_ID,
+    VOL3_COMPAT_ID,
+    VOL3_COMPAT_VERSION,
+    VOL3_PAK_BUILD_ID,
+)
+from tools.port import build_cia, build_texcache, remaster_intro_video  # noqa: E402
+from tools.workspace import common_repo_root  # noqa: E402
+
+# Matches SAVE_BYTES in compat/boundless-vol3/patches/0001-vol3-core-hooks.patch.
+VOL3_SAVE_BYTES = 2 * 1024 * 1024
+
+
+def _digest(path: Path, algo: str = "sha256") -> str:
+    h = hashlib.new(algo)
+    with path.open("rb") as fp:
+        while chunk := fp.read(4 * 1024 * 1024):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _load_compat_stage_hook():
+    hook = ROOT / "compat" / "boundless-b2" / "tools" / "stage_romfs.py"
+    spec = importlib.util.spec_from_file_location("boundless_b2_stage_romfs", hook)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def stage_vol3_romfs(pak_path: Path, vol2_rom: Path, vol3_cia_dir: Path) -> Path:
+    romfs_dir = vol3_cia_dir / "romfs"
+    if romfs_dir.exists():
+        shutil.rmtree(romfs_dir)
+    romfs_dir.mkdir(parents=True)
+    manifest = pak_path.parent / "manifest.json"
+
+    # 1. Link or copy Vol. 3 dual-era .pak
+    dest_pak = romfs_dir / f"{VOL3_PAK_BUILD_ID}.pak"
+    try:
+        os.link(pak_path, dest_pak)
+    except OSError:
+        shutil.copy2(pak_path, dest_pak)
+
+    # 2. Boundless autoload tables from the same Vol. 2 ROM the pak was built on
+    _load_compat_stage_hook().stage_extra_romfs(vol2_rom.read_bytes(), romfs_dir)
+
+    # 3. 60 FPS HD intro FMVs and the pre-xBRZ texture cache, both from the Vol. 3 pak
+    for movie_key, spec in remaster_intro_video.MOVIES.items():
+        narc_bytes = remaster_intro_video.read_narc_from_pak(pak_path, manifest, spec["narc_path"])
+        remaster_intro_video.remaster_movie(movie_key, narc_bytes, romfs_dir / "fmv" / spec["out_name"])
+    build_texcache.build_or_stage_texcache(pak_path, manifest, romfs_dir / "texcache.bin")
+
+    # 4. Copy Vol. 3's exact matching manifest.json, rom_sha1.txt, BW1 terrain heights & hidden items
+    for name in ("manifest.json", "rom_sha1.txt", "vol3_bw1_heights.bin", "vol3_bw1_hidden_items.bin"):
+        src_meta = pak_path.parent / name
+        if not src_meta.is_file():
+            raise FileNotFoundError(f"Missing Vol. 3 pack asset {src_meta} (re-run `make 3ds-vol3-pak`)")
+        shutil.copy2(src_meta, romfs_dir / name)
+
+    # 5. Stamp Vol. 3 compat version & isolated save directory
+    (romfs_dir / "compat_version.txt").write_text(
+        f"{VOL3_COMPAT_ID} {VOL3_COMPAT_VERSION}\n", encoding="utf-8"
+    )
+    (romfs_dir / "save_dir.txt").write_text(
+        f"sdmc:/3ds/pokebw-3ds/{VOL3_COMPAT_ID}\n", encoding="utf-8"
+    )
+    return romfs_dir
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pak", type=Path, default=ROOT / "build" / "vol3" / f"{VOL3_PAK_BUILD_ID}.pak")
+    parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--local-3d-bgs", action="store_true")
+    parser.add_argument("--stage-only", action="store_true", help="Stage RomFS + recipe without invoking makerom")
+    args = parser.parse_args()
+
+    if not args.pak.is_file():
+        raise FileNotFoundError(f"Missing Vol. 3 .pak: {args.pak} (run `make 3ds-vol3-pak` first)")
+
+    stage_dir = "resident-debug" if args.debug else "resident"
+    elf_path = ROOT / "build" / "project" / f"black2-{VOL3_COMPAT_ID}" / stage_dir / "black2-resident.elf"
+    if not elf_path.is_file():
+        raise FileNotFoundError(f"Missing Vol. 3 ELF: {elf_path} (run `make 3ds-vol3-elf` first)")
+
+    # Vol. I owns the 3D battle backgrounds; the pak (via Vol. 2) and the ELF must agree on which set.
+    want_mode = "local" if args.local_3d_bgs else "definitive"
+    pak_meta = json.loads((args.pak.parent / "vol3_pak_manifest.json").read_text(encoding="utf-8"))
+    elf_report = json.loads((elf_path.parent / "report.json").read_text(encoding="utf-8"))
+    if pak_meta.get("battle_bg_mode") != want_mode or bool(elf_report.get("local_3d_bgs")) != args.local_3d_bgs:
+        raise RuntimeError(
+            f"3D battle background mismatch: want {want_mode}, pak has {pak_meta.get('battle_bg_mode')!r}, "
+            f"ELF local_3d_bgs={elf_report.get('local_3d_bgs')!r}. Rebuild with one LOCAL_3D_BGS setting."
+        )
+    vol2_rom = Path(pak_meta["vol2_rom"])
+    if _digest(vol2_rom, "sha1") != pak_meta["vol2_sha1"]:
+        raise RuntimeError(f"{vol2_rom} changed since the Vol. 3 pak was built; run `make 3ds-vol3-pak` again")
+
+    cia_dir = ROOT / "build" / "cia-variants" / VOL3_COMPAT_ID
+    cia_dir.mkdir(parents=True, exist_ok=True)
+    romfs_dir = stage_vol3_romfs(args.pak.resolve(), vol2_rom, cia_dir)
+
+    meta = {
+        "schema": 1,
+        "compat": VOL3_COMPAT_ID,
+        "content_version": VOL3_COMPAT_VERSION,
+        "title_id": VOL3_CIA_TITLE_ID,
+        "product_code": VOL3_CIA_PRODUCT_CODE,
+        "save_dir": VOL3_COMPAT_ID,
+        "elf": str(elf_path),
+        "elf_sha256": _digest(elf_path),
+        "pak": str(args.pak.resolve()),
+        "pak_size_bytes": args.pak.stat().st_size,
+        "romfs_dir": str(romfs_dir),
+    }
+    (cia_dir / "vol3_stage.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    print(f"[vol3-cia] Staged Vol. 3 RomFS at {romfs_dir} (ELF={elf_path.name})")
+
+    # Build the HOME Menu identity fresh every time from tracked inputs; never copy a staged Vol. 2 build,
+    # whose banner/icon may predate the current title art.
+    build_cia.OUT = cia_dir
+    build_cia.HOME_ART = cia_dir / "home-menu-art"
+    identity = {
+        "game_id": "black2",
+        "variant_id": VOL3_COMPAT_ID,
+        "kyurem": "black",
+        "cia_filename": f"{VOL3_COMPAT_ID}.cia",
+        "rsf_title": "Boundless Black Vol. III",
+        "product_code": VOL3_CIA_PRODUCT_CODE,
+        "unique_id": "0xF9300",
+        "save_size_bytes": VOL3_SAVE_BYTES,
+        "title_short": "Boundless Black Vol. III",
+        "title_long": "Boundless Black Vol. III",
+        "publisher": "Boundless Team",
+    }
+    rom = vol2_rom
+    build_cia.write_working_rsf(romfs_dir, identity)
+    build_cia.make_home_art(rom, identity)
+    smdh = build_cia.make_smdh(build_cia.HOME_ART / "icon.png", identity)
+    shutil.copy2(smdh, romfs_dir / "icon.smdh")
+    _, banner = build_cia.make_banner(rom, "3d", None, identity=identity)
+    if banner.get("title_source") != "emblem-boundless":
+        raise RuntimeError(f"Vol. 3 banner used {banner.get('title_source')!r}, not the Boundless emblem")
+
+    if args.stage_only:
+        return 0
+
+    # Package standalone .cia via makerom if present
+    makerom_cands = [ROOT / "build/cia-tools/bin/makerom"]
+    common = common_repo_root()
+    if common is not None:
+        makerom_cands.append(common / "build/cia-tools/bin/makerom")
+    makerom = next((p for p in makerom_cands if p.is_file()), None)
+    if makerom is not None and (cia_dir / f"{VOL3_COMPAT_ID}.rsf").is_file():
+        cia_out = cia_dir / f"{VOL3_COMPAT_ID}.cia"
+        subprocess.run(
+            [
+                str(makerom), "-f", "cia", "-o", str(cia_out.resolve()),
+                "-target", "t", "-exefslogo",
+                "-rsf", str((cia_dir / f"{VOL3_COMPAT_ID}.rsf").resolve()),
+                "-elf", str(elf_path.resolve()),
+                "-icon", str((cia_dir / f"{VOL3_COMPAT_ID}.smdh").resolve()),
+                "-banner", str((cia_dir / f"{VOL3_COMPAT_ID}.bnr").resolve()),
+            ],
+            cwd=cia_dir,
+            check=True,
+        )
+        print(f"[vol3-cia] Built standalone CIA: {cia_out} ({cia_out.stat().st_size / 1024 / 1024:.1f} MiB)")
+    else:
+        print(
+            f"[vol3-cia] Staged ready (makerom not found); ELF={elf_path} RomFS={romfs_dir}"
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,9 +1,14 @@
+import { aspertia, aspertiaSlot } from './aspertia';
+import { syncMachineDirectory } from '../components/guide/machine-directory';
+import { zoneExplorer } from '../profile-controls.svelte';
 import { canonicalTrainerId, trainerLevel } from '../level-caps-data';
 import { upgradeWhereMapLinks } from '../where-map';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import type { Difficulty, Starter, ThemeMode } from '../types';
 import { MON_IMG, replaceUiEmojisInNode, esc } from '../assets';
-import { trMonsReady, ensureTrMonsLoaded, getTrainerMons } from '../data';
+import { renderBattleStats } from '../components/guide/stats';
+import { battleMon } from './battle-records';
+import { trMonsReady, ensureTrMonsLoaded, ensureCoreLoaded, ensureDexIndexLoaded } from '../data';
 import { TRK, saveTrk, savePref, appState } from '../state.svelte';
 import { createDebouncedFilter, matchesCategoryAndQuery, matchesQuery, normalizeSearchQuery } from './index';
 import { syncStarterConfrontationBanners } from './editorial';
@@ -12,7 +17,7 @@ import { writeGuidePrefSync } from './services';
 import { GIFT_CHOICE_KEY, isDifficulty, isHtmlImageElement, isStarter, trainerProgress } from './engine-context';
 import type { GuideDomRoot, GuideEngineContext, PreferencesController } from './engine-context';
 import {
-  _applyFilterRT,
+  _bossScoutingCache,
   _ensureDcCta,
   _refreshBossScoutingBars,
   _trkUiIc,
@@ -144,7 +149,7 @@ export function syncThemeBtn(): void {
   btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
 }
 
-export function renderGiftChoiceState(card: HTMLElement, chosenVal: string): void {
+function renderGiftChoiceState(card: HTMLElement, chosenVal: string): void {
   const opts = [...card.querySelectorAll('.gp-choice-opt')].filter(isHtmlElement);
   const statusEl = card.querySelector('[data-choice-status]');
   let chosenOpt: HTMLElement | null = null;
@@ -218,6 +223,18 @@ export function renderGiftChoiceState(card: HTMLElement, chosenVal: string): voi
   }
 }
 
+function saveGiftChoices(): void {
+  try {
+    if (Object.keys(appState.giftChoices).length) {
+      localStorage.setItem(GIFT_CHOICE_KEY, JSON.stringify(appState.giftChoices));
+    } else {
+      localStorage.removeItem(GIFT_CHOICE_KEY);
+    }
+  } catch {
+    // Ignore storage write errors.
+  }
+}
+
 export function createPreferencesController(ctx: GuideEngineContext): PreferencesController {
   const pstate = ctx.prefsState;
   function switchSeason(btn: HTMLElement | null | undefined, panelId: string): void {
@@ -278,12 +295,8 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     appState.season = s;
     document.documentElement.dataset['season'] = String(s);
     applyGuideSeason(document);
-    const zSel = document.querySelector<HTMLSelectElement>('#zrec-season');
-    if (zSel && zSel.value !== String(s)) {
-      zSel.value = String(s);
-      if (typeof ctx.win.pfRenderZoneRecs === 'function') {
-        ctx.win.pfRenderZoneRecs();
-      }
+    if (changed) {
+      zoneExplorer.season = String(s);
     }
     return changed;
   };
@@ -291,16 +304,6 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
   const _filterScheduler = createDebouncedFilter(120);
   function _scheduleFilter(key: string | Element, fn: () => void, immediate = false): void {
     _filterScheduler.schedule(key, fn, immediate);
-  }
-
-  // Route Trainers Filter
-  function filterRT(el: Element | null | undefined): void {
-    const box = el?.closest?.('.rt-details');
-    if (!box || !el) {
-      return;
-    }
-    const isText = el.tagName === 'INPUT';
-    _scheduleFilter(box, () => _applyFilterRT(box), !isText);
   }
 
   // Generic Table Search Filter
@@ -463,8 +466,10 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
   function applyDiffScaling(root?: GuideDomRoot): void {
     const scope = root || document;
     const mult = getDiffMult();
-    // Fast path: static HTML already ships with exact Normal-mode levels & stats!
+    const reunion = appState.edition === 'vol3' && !!scope.querySelector('[data-st-tmk], .sd-card[data-ed-v2-rival]');
+    // The static snapshot only contains Vol. II normal stats.
     if (
+      !reunion &&
       !trainerProgress.size &&
       mult === 0 &&
       scope !== document &&
@@ -501,7 +506,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
       el.classList.toggle('lv-boost', mult > 0 && eff > b);
       el.classList.toggle('lv-drop', mult < 0 && eff < b);
     });
-    if (mult === 0 && !trMonsReady) {
+    if (!reunion && mult === 0 && !trMonsReady) {
       return;
     }
     if (!trMonsReady) {
@@ -512,17 +517,26 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
         .catch(() => {});
       return;
     }
-    const allMons = getTrainerMons();
     scope.querySelectorAll('[data-st-tmk]').forEach((box) => {
       if (!isHtmlElement(box)) {
         return;
       }
       const stTmk = box.dataset['stTmk'];
-      const raw = stTmk ? allMons[stTmk] : undefined;
+      if (box.classList.contains('v2-mc-stats') && !box.classList.contains('v2-rt-stats')) {
+        return;
+      }
+      const raw = stTmk ? battleMon(stTmk) : undefined;
       if (!raw) {
         return;
       }
       const sm = getScaledMon(raw);
+      if (box.classList.contains('v2-rt-stats')) {
+        if (sm.st?.length >= 6) {
+          renderBattleStats(box, sm.st, sm.pi, sm.mi);
+          box.dataset['v2Computed'] = '1';
+        }
+        return;
+      }
       const vals = box.querySelectorAll('.ms-val, .mcb-bval');
       const lbls = box.querySelectorAll('.ms-lbl, .mcb-blbl');
       const cells = box.querySelectorAll('.ms-cell, .mcb-bar-row');
@@ -708,7 +722,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     const spr = document.querySelector('#tb-st-btn-spr');
     const lbl = document.querySelector('#tb-st-lbl');
     const rst = document.querySelector('#tb-st-reset');
-    const meta = s === 'none' ? undefined : _STARTER_META[s];
+    const meta = s === 'none' ? undefined : (appState.edition === 'vol3' ? aspertia : _STARTER_META)[s];
     if (meta && isHtmlImageElement(spr) && isHtmlElement(ico) && lbl) {
       const u = MON_IMG[meta.spr];
       if (u) {
@@ -767,17 +781,20 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     const anchor = anchorEl || _findViewportAnchor('.gift-choice-card, .stvar-wrap, .sd-card, .mb-card, .chapter');
     _withZeroScrollShift(anchor, () => {
       document.documentElement.dataset['starter'] = s;
-      savePref('bb2_guide_starter', s === 'none' ? '' : s);
-      writeGuidePrefSync('bb2_guide_starter', s === 'none' ? '' : s);
+      if (appState.edition === 'vol2') {
+        saveVol2Starter(s);
+      }
       syncStarterBtns();
       syncStarterConfrontationBanners(document, s);
       syncMiniBossStarterV2(document, s);
       if (!_fromGiftChoice) {
-        document.querySelectorAll('.gift-choice-card[data-starter-sync="1"]').forEach((card) => {
-          if (isHtmlElement(card)) {
-            applyGiftChoice(card, s === 'none' ? '' : s, true);
-          }
-        });
+        if (appState.edition === 'vol3') {
+          const opts = Object.fromEntries(Object.values(aspertia).map((m) => [m.slug, m.spr.split('_')[0] ?? '']));
+          selectGift('v3-aspertia', s === 'none' ? '' : aspertia[s].slug, opts, undefined, true);
+        } else {
+          const card = document.querySelector<HTMLElement>('.gift-choice-card[data-choice-group="unova-starter"]');
+          applyGiftChoice(card, s === 'none' ? '' : s, true);
+        }
       }
       if (ctx.win._refreshJourneyBar) {
         ctx.win._refreshJourneyBar();
@@ -785,65 +802,84 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     });
   }
 
-  function saveGiftChoices(): void {
-    try {
-      localStorage.setItem(GIFT_CHOICE_KEY, JSON.stringify(pstate.giftChoices));
-    } catch {
-      // Ignore storage write errors.
-    }
-  }
-  function applyGiftChoice(card: HTMLElement | null, nextVal: string, fromStarterSync?: boolean): void {
-    if (!card) {
-      return;
-    }
-    const grp = card.dataset['choiceGroup'] || '';
-    if (!grp) {
-      return;
-    }
-    const prevVal = pstate.giftChoices[grp] || '';
-    const opts = [...card.querySelectorAll('.gp-choice-opt')].filter(isHtmlElement);
-    const prevOpt = opts.find((o) => o.dataset['choiceVal'] === prevVal);
-    const nextOpt = opts.find((o) => o.dataset['choiceVal'] === nextVal);
-    const trkKey = `gift:choice:${grp}`;
-
-    if (prevOpt && prevOpt !== nextOpt) {
-      const prevPidx = prevOpt.dataset['choicePidx'];
-      if (prevPidx && TRK[`mon:${prevPidx}`]) {
+  function selectGift(
+    group: string,
+    value: string,
+    options: Readonly<Record<string, string>>,
+    card = document.querySelector<HTMLElement>(`.gift-choice-card[data-choice-group="${CSS.escape(group)}"]`),
+    fromStarterSync = false,
+  ): void {
+    const prevVal = appState.giftChoices[group] || '';
+    const nextVal = Object.hasOwn(options, value) ? value : '';
+    const trkKey = `gift:choice:${group}`;
+    const prevPidx = options[prevVal];
+    if (prevPidx && prevVal !== nextVal && TRK[`mon:${prevPidx}`]) {
+      const claimedElsewhere = Object.entries(appState.giftChoices).some(
+        ([key, choice]) => key !== group && choice === prevVal,
+      );
+      if (!claimedElsewhere) {
         delete TRK[`mon:${prevPidx}`];
         syncTrkKey(`mon:${prevPidx}`);
       }
     }
-    if (nextOpt) {
-      pstate.giftChoices[grp] = nextVal;
+    if (nextVal) {
+      appState.giftChoices[group] = nextVal;
       TRK[trkKey] = 1;
-      const nextPidx = nextOpt.dataset['choicePidx'];
+      const nextPidx = options[nextVal];
       if (nextPidx) {
         TRK[`mon:${nextPidx}`] = 1;
         syncTrkKey(`mon:${nextPidx}`);
       }
     } else {
-      delete pstate.giftChoices[grp];
+      delete appState.giftChoices[group];
       delete TRK[trkKey];
     }
     saveGiftChoices();
     saveTrk();
     syncTrkKey(trkKey);
-    renderGiftChoiceState(card, nextOpt ? nextVal : '');
-    ctx.tracker.updateTrackerBtn(!fromStarterSync && Boolean(nextOpt) ? { userCheck: true } : undefined);
-    appState.trkVersion++;
-    if (!fromStarterSync && card.dataset['starterSync'] === '1') {
-      setStarter(nextOpt ? nextVal : 'none', card, true);
+    if (card) {
+      renderGiftChoiceState(card, nextVal);
     }
+    ctx.tracker.updateTrackerBtn(!fromStarterSync && Boolean(nextVal) ? { userCheck: true } : undefined);
+    if (!fromStarterSync && card?.dataset['starterSync'] === '1') {
+      setStarter(group === 'v3-aspertia' ? aspertiaSlot(nextVal) : nextVal || 'none', card, true);
+    }
+  }
+
+  function applyGiftChoice(card: HTMLElement | null, nextVal: string, fromStarterSync?: boolean): void {
+    const group = card?.dataset['choiceGroup'];
+    if (!card || !group) {
+      return;
+    }
+    const options = Object.fromEntries(
+      [...card.querySelectorAll<HTMLElement>('.gp-choice-opt')].map((opt) => [
+        opt.dataset['choiceVal'] ?? '',
+        opt.dataset['choicePidx'] ?? '',
+      ]),
+    );
+    selectGift(group, nextVal, options, card, fromStarterSync);
   }
   function claimGiftChoice(card: HTMLElement | null, val: string): void {
     if (!card) {
       return;
     }
     const grp = card.dataset['choiceGroup'] || '';
-    const cur = pstate.giftChoices[grp] || '';
+    const cur = appState.giftChoices[grp] || '';
     applyGiftChoice(card, cur === val ? '' : val, false);
   }
   function hydrateGiftChoices(): void {
+    const partner = appState.giftChoices['v3-aspertia'];
+    if (partner && aspertiaSlot(partner) === 'none') {
+      // Retired partners stay caught without claiming a different starter.
+      delete appState.giftChoices['v3-aspertia'];
+      delete TRK['gift:choice:v3-aspertia'];
+      saveGiftChoices();
+      saveTrk();
+      syncTrkKey('gift:choice:v3-aspertia');
+      if (appState.edition === 'vol3') {
+        restoreStarter();
+      }
+    }
     const rawStarter = document.documentElement.dataset['starter'];
     const curStarter = isStarter(rawStarter) && rawStarter !== 'none' ? rawStarter : '';
     document.querySelectorAll('.gift-choice-card').forEach((card) => {
@@ -851,11 +887,14 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
         return;
       }
       const grp = card.dataset['choiceGroup'] || '';
-      let val = pstate.giftChoices[grp] || '';
-      if (card.dataset['starterSync'] === '1') {
+      if (grp === (appState.edition === 'vol3' ? 'unova-starter' : 'v3-aspertia')) {
+        return;
+      }
+      let val = appState.giftChoices[grp] || '';
+      if (card.dataset['starterSync'] === '1' && grp !== 'v3-aspertia') {
         if (curStarter && curStarter !== val) {
           val = curStarter;
-          pstate.giftChoices[grp] = val;
+          appState.giftChoices[grp] = val;
           saveGiftChoices();
         } else if (!curStarter && val) {
           document.documentElement.dataset['starter'] = val;
@@ -932,7 +971,61 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     _applyThemeMode(next);
   }
 
+  function restoreStarter() {
+    document.documentElement.dataset['starter'] =
+      appState.edition === 'vol3'
+        ? aspertiaSlot(appState.giftChoices['v3-aspertia'] ?? '')
+        : appState.giftChoices['unova-starter'] || vol2Starter;
+    syncStarterBtns();
+    syncStarterConfrontationBanners(document, appState.starter);
+    syncMiniBossStarterV2(document, appState.starter);
+  }
+
+  let vol2Starter = 'none';
+  function saveVol2Starter(starter: Starter): void {
+    vol2Starter = starter;
+    const value = starter === 'none' ? '' : starter;
+    savePref('bb2_guide_starter', value);
+    writeGuidePrefSync('bb2_guide_starter', value);
+  }
+
+  function resetGiftChoices(): void {
+    appState.giftChoices = {};
+    saveGiftChoices();
+    saveVol2Starter('none');
+    restoreStarter();
+    document.querySelectorAll<HTMLElement>('.gift-choice-card').forEach((card) => {
+      renderGiftChoiceState(card, '');
+      const first = card.querySelector<HTMLElement>('.gp-choice-opt');
+      if (first) {
+        previewGiftChoice(first, Number(first.dataset['choiceIdx']));
+      }
+    });
+    ctx.win._refreshJourneyBar?.();
+  }
+
   function boot(): void {
+    vol2Starter = document.documentElement.dataset['starter'] || 'none';
+    window.addEventListener('bb2:edition-change', () => {
+      restoreStarter();
+      for (const block of document.querySelectorAll<HTMLElement>(
+        '.vblock[data-encounter-edition][data-vb-mounted="1"]',
+      )) {
+        if (block.dataset['encounterEdition'] !== appState.edition) {
+          ctx.virtualizer.evictVBlock(block);
+          void ctx.virtualizer.mountVBlock(block, { force: true });
+        }
+      }
+      const directory = document.getElementById('app-tms');
+      if (directory) {
+        syncMachineDirectory(directory, appState.edition);
+        filterTable(directory.querySelector<HTMLInputElement>('.filter-bar input'), 'tm-tbl', true);
+      }
+      _bossScoutingCache.clear();
+      void Promise.all([ensureCoreLoaded(), ensureDexIndexLoaded(), ensureTrMonsLoaded()])
+        .then(() => applyDiffScaling(document))
+        .catch(() => {});
+    });
     syncDiffBtns();
     applyDiffScaling(document);
     if (window.matchMedia) {
@@ -946,12 +1039,13 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     }
 
     try {
-      pstate.giftChoices = (JSON.parse(localStorage.getItem(GIFT_CHOICE_KEY) || '{}') as Record<string, string>) || {};
+      appState.giftChoices =
+        (JSON.parse(localStorage.getItem(GIFT_CHOICE_KEY) || '{}') as Record<string, string>) || {};
     } catch {
-      pstate.giftChoices = {};
+      appState.giftChoices = {};
     }
 
-    syncStarterBtns();
+    restoreStarter();
     hydrateGiftChoices();
 
     if (_themeMql) {
@@ -973,7 +1067,6 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
   return {
     switchSeason,
     applyGuideSeason,
-    filterRT,
     filterTable,
     setMartCat,
     filterMarts,
@@ -992,7 +1085,8 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     syncStarterBtns,
     setStarter,
     saveGiftChoices,
-    renderGiftChoiceState,
+    resetGiftChoices,
+    selectGift,
     applyGiftChoice,
     claimGiftChoice,
     hydrateGiftChoices,

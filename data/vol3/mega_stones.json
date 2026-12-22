@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "description": "Boundless Vol. 3 Fixed Point 3: Distinct BW1 Ancient Key Stone Origin & Zero-Overlap 3-Act Mega Stone Boss Allocation.",
+  "mega_ring_origins": {
+    "bw1": {
+      "event_name": "Ancient Key Stone Discovery (Desert Resort / Relic Castle)",
+      "trigger_zones": [1437, 1438, 1440],
+      "required_bw1_badges": 3,
+      "key_stone_item_id": 1001,
+      "companion_mega_stone_item_id": 698,
+      "companion_mega_stone_name": "Scolipite",
+      "lore": "After earning the Beetle Badge from Burgh, Lenora and Professor Juniper uncover an Ancient Key Stone near Relic Castle tied to Unova's twin-dragon ruins—unlocking Mega Evolution in Act I without reusing BW2's modern Castelia/Route 4 beat."
+    },
+    "bw2": {
+      "event_name": "Modern Key Stone (Castelia / Route 4 after Burgh)",
+      "key_stone_item_id": 1001,
+      "companion_mega_stone_name": "Scizorite",
+      "reunion_note": "Defeating Champion Iris merges Hilbert/Hilda's vaulted BW1 Mega Stones into Nate/Rosa's bag for Act III Johto."
+    }
+  },
+  "bw1_boss_mega_rewards": [
+    { "milestone": "bw1_gym3_burgh",    "bw1_badge_idx": 2, "species": "Scolipede",  "item_id": 698, "item_name": "Scolipite" },
+    { "milestone": "bw1_gym4_elesa",    "bw1_badge_idx": 3, "species": "Manectric",  "item_id": 665, "item_name": "Manectite" },
+    { "milestone": "bw1_gym5_clay",     "bw1_badge_idx": 4, "species": "Camerupt",   "item_id": 682, "item_name": "Cameruptite" },
+    { "milestone": "bw1_gym6_skyla",    "bw1_badge_idx": 5, "species": "Aerodactyl", "item_id": 655, "item_name": "Aerodactylite" },
+    { "milestone": "bw1_gym7_brycen",   "bw1_badge_idx": 6, "species": "Froslass",   "item_id": 693, "item_name": "Froslassite" },
+    { "milestone": "bw1_gym8_drayden",  "bw1_badge_idx": 7, "species": "Ampharos",   "item_id": 641, "item_name": "Ampharosite" },
+    { "milestone": "bw1_e4_shauntal",   "bw1_badge_idx": 8, "species": "Golurk",     "item_id": 722, "item_name": "Golurkite" },
+    { "milestone": "bw1_e4_grimsley",   "bw1_badge_idx": 8, "species": "Sharpedo",   "item_id": 676, "item_name": "Sharpedonite" },
+    { "milestone": "bw1_e4_marshal",    "bw1_badge_idx": 8, "species": "Gallade",    "item_id": 673, "item_name": "Galladite" },
+    { "milestone": "bw1_e4_caitlin",    "bw1_badge_idx": 8, "species": "Audino",     "item_id": 674, "item_name": "Audinite" },
+    { "milestone": "bw1_climax_ghetsis","bw1_badge_idx": 8, "species": "Tyranitar",  "item_id": 652, "item_name": "Tyranitarite" }
+  ],
+  "bw2_boss_mega_stones_reserved": [
+    "Scizorite", "Eelektrossite", "Excadrite", "Altarianite", "Drampanite",
+    "Starminite", "Metagrossite", "Scraftinite", "Malamarite", "Chandelurite",
+    "Gengarite", "Absolite", "Lucarionite", "Gardevoirite", "Salamencite", "Banettite"
+  ],
+  "johto_boss_mega_stones_reserved": [
+    "Medichamite", "Steelixite", "Pidgeotite", "Heracronite", "Lopunnite",
+    "Abomasite", "Dragalgite", "Slowbronite", "Beedrillite", "Houndoominite",
+    "Gyaradosite", "Charizardite Y", "Alakazite", "Garchompite", "Pinsirite", "Emboarite"
+  ]
+}

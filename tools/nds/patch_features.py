@@ -423,6 +423,17 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         ),
     ),
     FeaturePatch(
+        id='always_unlocked_keys',
+        name='Every Unova Link Key Always Unlocked',
+        source='tools/nds/patch_features.py',
+        arm9_byte_patches=(
+            # KeyInfo_IsKeyUnlocked @ 0x020104C4: every key (difficulty, city, chamber) is always unlocked.
+            # 3DS parity: compat/boundless-b2/patches/0003-arm9-save-box-bag-dex-eventwork.patch (ui_key_info.c).
+            (0x020104C4, b'\x8a\x00\x81\x58', b'\x01\x20\x70\x47',
+             'KeyInfo_IsKeyUnlocked: always unlocked (movs r0,#1; bx lr)'),
+        ),
+    ),
+    FeaturePatch(
         id='ui_themes',
         name='Runtime UI Theme (Black 2 / White 2), Intro Skin Picker & 8-Color Accent Theme',
         source='nds/payload/ui_themes.c',

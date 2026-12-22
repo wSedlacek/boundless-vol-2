@@ -1,7 +1,10 @@
 <script lang="ts">
   import { story } from '$lib/campaign-story';
+  import DividedGrid from '$lib/components/layout/DividedGrid.svelte';
+  import SegmentedControl from '$lib/components/layout/SegmentedControl.svelte';
+  import { badgeArtClass } from '$lib/components/guide/badge-art';
   import { GYM_BADGES } from '$lib/assets';
-  import { Button } from '$lib/components/ui/button';
+  import TrainerTeamLink from '$lib/components/guide/TrainerTeamLink.svelte';
   import { cheren, guideCopy as copy, regions } from '$lib/methodology';
   import Asset from './MethodologyAsset.svelte';
   import TrainerTeamCards from './TrainerTeamCards.svelte';
@@ -544,13 +547,7 @@
         class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[var(--surface-elevated)] px-4 py-2.5"
       >
         <h3>Route 20 · Ordinary grass</h3>
-        <div class="v2-seg-group">
-          {#each seasons as label, i (label)}
-            <button type="button" class="v2-seg-btn" aria-pressed={season === i} onclick={() => (season = i)}>
-              {label}
-            </button>
-          {/each}
-        </div>
+        <SegmentedControl label="Season" options={seasons} bind:selected={season} />
       </div>
       <div class="grid p-4" aria-live="polite">
         {#each seasonal as pool, index (seasons[index])}
@@ -647,7 +644,7 @@
         {#each leaders as badge, i (badge.slug)}
           <div class="pair">
             <b class="flex items-center gap-1">
-              <i class="gb-art gb-art-case gb-bg-{badge.slug}" role="img" aria-label={badge.name} title={badge.name}
+              <i class={badgeArtClass(badge, 'case')} role="img" aria-label={badge.name} title={badge.name}
               ></i>{badge.leader}
             </b>
             <div class="sizes">
@@ -679,7 +676,7 @@
     </figure>
   </div>
 
-  <div class="grid gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border md:grid-cols-3">
+  <DividedGrid class="md:grid-cols-3">
     {#each [['Teach', 'Preceding Gym and route trainers are locked in code to preview key mechanics. Before Cheren, Litleo demonstrates Work Up and Buneary previews Fake Out while the stakes are low.'], ['Equip', 'At the Normal cap of 13, Rookidee already learns Taunt at level 11, Mareep brings Thunder Wave and Growl, Wooloo learns Double Kick at 13, Purrloin learns Snarl at 11 and Machop brings Karate Chop.'], ['Test', 'Do you stop Work Up, soften the hit or pressure immediately? On Challenge, Aipom’s Fake Out chips your lead and Lillipup’s Retaliate punishes finishing Stufful with the wrong teammate.']] as step, index (step[0])}
       <div class="bg-card p-4 text-[13.5px] leading-relaxed text-muted-foreground sm:p-5">
         <div class="pb-1.5 font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-milestone-fg tabular-nums">
@@ -689,7 +686,7 @@
         {step[1]}
       </div>
     {/each}
-  </div>
+  </DividedGrid>
 
   <h3 class="pt-1">{copy.roster}</h3>
   <p class="max-w-3xl">{copy.preview}</p>
@@ -699,25 +696,12 @@
         class="min-w-0 self-start overflow-hidden rounded-[8px] border border-solid border-border bg-card shadow-none"
       >
         <h4 class="rounded-t-[inherit] border-b border-border">
-          <Button
-            variant="ghost"
-            size="lg"
-            type="button"
-            data-trainer-link={fight.id}
-            data-card-mode={fight.mode.toLowerCase()}
-            aria-haspopup="dialog"
-            aria-label={'Open Cheren’s Vol. II ' + fight.mode + ' team'}
-            class="h-auto w-full justify-start gap-2 rounded-none bg-[var(--background)]/60 px-3 py-2 text-left font-bold focus-visible:outline-offset-[-3px]! focus-visible:shadow-none!"
-          >
-            <span
-              aria-hidden="true"
-              class={[
-                'size-4',
-                fight.mode === 'Normal' ? 'icon-[lucide--shield] text-info' : 'icon-[lucide--flame] text-warning',
-              ]}
-            ></span><Asset kind="trainer" name={String(fight.id)} size={42} />Vol. II · {fight.mode}
-            <span class="icon-[lucide--arrow-up-right] ml-auto size-4 text-muted-foreground" aria-hidden="true"></span>
-          </Button>
+          <TrainerTeamLink
+            trainerId={fight.id}
+            mode={fight.mode === 'Normal' ? 'normal' : 'challenge'}
+            title={`Vol. II · ${fight.mode}`}
+            label={'Open Cheren’s Vol. II ' + fight.mode + ' team'}
+          />
         </h4>
         <TrainerTeamCards trainerId={fight.id} mode={fight.mode === 'Normal' ? 'normal' : 'challenge'} />
         <p
@@ -729,7 +713,7 @@
     {/each}
   </div>
 
-  <div class="grid gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border sm:grid-cols-2">
+  <DividedGrid class="sm:grid-cols-2">
     {#each regions as region (region.name)}
       <div class="bg-card px-4 py-3 text-sm tabular-nums">
         <div class="flex items-baseline justify-between gap-2">
@@ -744,7 +728,7 @@
         </small>
       </div>
     {/each}
-  </div>
+  </DividedGrid>
 </section>
 
 <style>
@@ -815,40 +799,6 @@
     color: var(--foreground);
     font-weight: 700;
     box-shadow: inset 0 2px 0 var(--primary);
-  }
-  .v2-seg-group {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: 2px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--background);
-  }
-  .v2-seg-btn {
-    appearance: none;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    padding: 4px 10px;
-    background: transparent;
-    color: var(--muted-foreground);
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    transition:
-      background-color 120ms ease,
-      color 120ms ease,
-      border-color 120ms ease;
-  }
-  .v2-seg-btn:hover {
-    color: var(--foreground);
-  }
-  .v2-seg-btn[aria-pressed='true'] {
-    background: var(--surface-elevated);
-    color: var(--foreground);
-    border-color: color-mix(in oklch, var(--primary) 52%, var(--border));
   }
   .v2-stat-legend {
     display: inline-flex;

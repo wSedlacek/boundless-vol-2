@@ -1,9 +1,15 @@
 <script lang="ts">
+  import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
+  import PageHeader from '$lib/components/layout/PageHeader.svelte';
+  import SearchField from '$lib/components/layout/SearchField.svelte';
+  import SpeciesCard from '$lib/components/guide/SpeciesCard.svelte';
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
+  import { buildDexCardSkeleton } from '$lib/guide-skeletons';
+  const cardSkeleton = buildDexCardSkeleton();
   import { tick } from 'svelte';
   import { MediaQuery, SvelteSet } from 'svelte/reactivity';
   import * as Select from '$lib/components/ui/select';
   import { Toggle } from '$lib/components/ui/toggle';
-  import { Checkbox } from '$lib/components/ui/checkbox';
   import * as Empty from '$lib/components/ui/empty';
   import { Spinner } from '$lib/components/ui/spinner';
   import { loadTutors, loadWildHeld } from '../lib/extras-data';
@@ -18,10 +24,7 @@
     triggerStaleAssetReload,
   } from '$lib/lazy-recovery';
   import type { LazyErrorInput } from '$lib/lazy-recovery';
-  import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
-  import { Card } from '$lib/components/ui/card';
-  import { Input } from '$lib/components/ui/input';
 
   import {
     BLANK_GIF,
@@ -42,7 +45,6 @@
 
   const compact = new MediaQuery('(max-width: 720px)');
   const FIRST_PAINT_COUNT = 16;
-  const ST_LBLS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
 
   // WebKit updates every descendant when a native dialog makes the page inert.
   // Keep the actual button and measured grid row, releasing distant card details.
@@ -91,18 +93,6 @@
 
   let selectedType = $state(-1);
   const flags = new SvelteSet<DexFlag>();
-  const justChecked = new SvelteSet<number>();
-  const justCheckedTimers = new Map<number, ReturnType<typeof setTimeout>>();
-
-  $effect(() => {
-    return () => {
-      for (const timer of justCheckedTimers.values()) {
-        clearTimeout(timer);
-      }
-      justCheckedTimers.clear();
-    };
-  });
-
   let dexLoadError = $state<{ readonly stale: boolean } | null>(null);
   let dexRetrySeq = $state(0);
 
@@ -252,25 +242,10 @@
 
   function toggleCaught(p: DexEntry, checked: boolean) {
     const k = `mon:${p.i}`;
-    const existingTimer = justCheckedTimers.get(p.i);
-    if (existingTimer !== undefined) {
-      clearTimeout(existingTimer);
-      justCheckedTimers.delete(p.i);
-    }
-
     if (checked) {
       TRK[k] = 1;
-      justChecked.add(p.i);
-      justCheckedTimers.set(
-        p.i,
-        setTimeout(() => {
-          justChecked.delete(p.i);
-          justCheckedTimers.delete(p.i);
-        }, 300),
-      );
     } else {
       delete TRK[k];
-      justChecked.delete(p.i);
     }
 
     saveTrk();
@@ -282,14 +257,6 @@
 
     if (typeof w.updateTrackerBtn === 'function') {
       w.updateTrackerBtn();
-    }
-  }
-
-  function openCard(p: DexEntry) {
-    const w = window as any;
-
-    if (typeof w.openDexModal === 'function') {
-      w.openDexModal(p.i);
     }
   }
 
@@ -410,20 +377,6 @@
   function spriteFor(p: DexEntry): string {
     return (shinyView ? getShinyImg(p.s) || MON_IMG[p.s] : MON_IMG[p.s]) || BLANK_GIF;
   }
-
-  function statTierClass(v: number | undefined): string {
-    const n = v ?? 0;
-    if (n >= 120) {
-      return 'dex-st-god';
-    }
-    if (n >= 90) {
-      return 'dex-st-hi';
-    }
-    if (n >= 65) {
-      return 'dex-st-md';
-    }
-    return 'dex-st-lo';
-  }
 </script>
 
 <svelte:window ononline={onDexOnline} />
@@ -435,30 +388,25 @@
 {/if}
 
 <section class="appendix" id="vol2-dex">
-  <header class="dex-view-hdr dex-masthead border-b border-border pb-3.5 mb-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-      <div class="sec-eyebrow font-mono text-[10.5px] font-bold tracking-[0.14em] uppercase text-milestone-fg m-0">
-        Volume 2 · Complete National Pokédex Catalog
-      </div>
-      <span
-        class="dex-index-badge inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.1em] text-muted-foreground tabular-nums"
-      >
-        {META.dexCounts.total.toLocaleString()} FORMS
-      </span>
-    </div>
-    <h2 class="dex-masthead-title m-0 text-foreground">National Pokédex</h2>
-    <p
-      class="dex-masthead-sub text-[13px] font-normal text-muted-foreground leading-[1.55] m-0 mt-1.5 max-w-[74ch] max-[721px]:hidden"
-    >
-      Normal &amp; <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--sparkles]"></span> Shiny sprites and
-      Pokédex entries for every playable Pokémon. Select any entry to inspect animated sprites, official Sugimori
-      artwork,
+  <PageHeader
+    prefix="dex-masthead"
+    class="dex-view-hdr dex-masthead"
+    compact
+    eyebrow={appState.edition === 'vol3'
+      ? 'Volume 3 · Complete National Pokédex Catalog'
+      : 'Volume 2 · Complete National Pokédex Catalog'}
+    badge={`${META.dexCounts.total.toLocaleString()} FORMS`}
+  >
+    {#snippet title()}National Pokédex{/snippet}
+    {#snippet description()}
+      Normal &amp; <UiIcon icon="icon-[lucide--sparkles]" tone="ui-ic-gold" /> Shiny sprites and Pokédex entries for every
+      playable Pokémon. Select any entry to inspect animated sprites, official Sugimori artwork,
       <strong class="font-semibold text-foreground">level-up learnsets</strong>,
       <strong class="font-semibold text-foreground">TM01–TM199 compatibility</strong>,
       <strong class="font-semibold text-foreground">evolution chains</strong>, and
       <strong class="font-semibold text-foreground">4-season catch locations</strong>.
-    </p>
-  </header>
+    {/snippet}
+  </PageHeader>
 
   <div
     class="filter-bar dex-filter-bar dex-toolbar-shell rounded-[8px] border border-border bg-card p-0! gap-0! flex-col! flex-nowrap! items-stretch! overflow-hidden mb-4"
@@ -466,10 +414,10 @@
     <div
       class="dex-fb-top w-full flex gap-2 flex-wrap items-center min-w-0 max-w-full px-3 py-2.5 border-b border-border bg-[var(--background)]/40"
     >
-      <Input
+      <SearchField
+        class=""
         id="dex-q"
-        type="search"
-        aria-label="Search Pokémon, entry, ability, move, or route"
+        label="Search Pokémon, entry, ability, move, or route"
         placeholder={compact.current ? 'Search the Pokédex' : 'Search Pokémon, entry, ability, move, or route...'}
         bind:value={query}
         oninput={resetResults}
@@ -485,11 +433,7 @@
           <Select.Trigger class="dex-type-btn" id="dex-type-btn" aria-label="Filter by Type">
             <span class="dex-type-val" id="dex-type-val">
               {#if selectedType >= 0}
-                <i
-                  class="t-img-sm t-bg-{TYPES[selectedType]?.toLowerCase()}"
-                  role="img"
-                  aria-label={TYPES[selectedType]}
-                ></i>
+                <TypeIcon name={TYPES[selectedType]} size="small" decorative />
                 <span>{TYPES[selectedType]}</span>
               {:else}
                 {compact.current ? 'All types' : 'All 18 Types'}
@@ -509,7 +453,7 @@
                   value={String(i)}
                   label={name}
                 >
-                  <i class="t-img-sm t-bg-{name.toLowerCase()}" aria-hidden="true"></i>{name}
+                  <TypeIcon {name} size="small" decorative />{name}
                 </Select.Item>
               {/each}
             </div>
@@ -524,7 +468,7 @@
         id="btn-shiny"
         bind:pressed={shinyView}
       >
-        <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--sparkles]"></span>
+        <UiIcon icon="icon-[lucide--sparkles]" tone="ui-ic-gold" />
         {shinyView && !compact.current ? 'Shiny ON' : 'Shiny'}
       </Toggle>
       {#if compact.current}
@@ -606,7 +550,7 @@
             pressed={flags.has('caught')}
             onPressedChange={() => toggleFlag('caught')}
           >
-            <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--check]"></span>
+            <UiIcon icon="icon-[lucide--check]" tone="ui-ic-emerald" />
             Caught
           </Toggle>
         </div>
@@ -634,170 +578,22 @@
       </div>
     {:else if !appState.dexIdxReady && appState.view === 'dex'}
       {#each DEX_BOOT_SKEL_SLOTS as _idx (_idx)}
-        <div class="gs-card gs-dex-card" aria-hidden="true">
-          <div class="gs-dex-hdr flex items-center justify-between gap-2 pb-1.5 border-b border-border">
-            <div class="gs-sk gs-line gs-w-55"></div>
-            <div class="gs-dex-types">
-              <div class="gs-sk gs-type-pill"></div>
-              <div class="gs-sk gs-type-pill"></div>
-            </div>
-          </div>
-          <div class="gs-dex-body flex gap-3 items-start flex-1 min-w-0">
-            <div class="gs-sk gs-dex-spr"></div>
-            <div class="gs-dex-info flex-1 min-w-0 flex flex-col gap-1.5">
-              <div class="gs-sk gs-line-xs gs-w-45"></div>
-              <div class="gs-sk gs-line-xs gs-w-75"></div>
-              <div class="gs-dex-stats">
-                {#each ST_LBLS as lb (lb)}
-                  <div class="gs-sk gs-dex-ms"></div>
-                {/each}
-              </div>
-              <div class="gs-sk gs-line-xs gs-w-95"></div>
-              <div class="gs-sk gs-line-xs gs-w-70"></div>
-            </div>
-          </div>
-          <div class="gs-dex-foot flex justify-between items-center gap-2 pt-1.5 border-t border-border mt-auto">
-            <div class="gs-sk gs-line-xs gs-w-45"></div>
-            <div class="gs-sk gs-line-xs gs-w-xs"></div>
-          </div>
-        </div>
+        {@html cardSkeleton}
       {/each}
     {:else if appState.view === 'dex'}
       {#if filtered.length === 0}<Empty.Root class="col-span-full box-border">
           <Empty.Title>No matches found</Empty.Title>
         </Empty.Root>{/if}
       {#each visible as p (p.i)}
-        {@const bstDelta = p.ob !== undefined ? (p.st?.[6] ?? 0) - p.ob : 0}
-        {@const canCatch = !(p.m || p.nt)}
-        {@const caught = canCatch && appState.trkVersion >= 0 && isTrk('mon:' + p.i)}
-        {@const sprUrl = spriteVer >= 0 ? spriteFor(p) : BLANK_GIF}
         {@const card = new CardWindow()}
-        <Card
-          size="sm"
-          {@attach card.observe}
-          style={card.height ? `height:${card.height}px` : undefined}
-          class={['dex-card relative', { 'trk-done': caught, 'is-just-checked': justChecked.has(p.i) }]}
-        >
-          <Button
-            variant="ghost"
-            size="auto"
-            class="absolute inset-0 z-1 rounded-[inherit] border-0 bg-transparent! focus-visible:outline-offset-[-3px]! focus-visible:shadow-none!"
-            aria-label={'View details for ' + p.n}
-            aria-haspopup="dialog"
-            onfocus={() => (card.height = 0)}
-            onclick={() => openCard(p)}
-          ></Button>
-          {#if !card.height}
-            <div class="dex-card-hdr">
-              <div class="dex-nm">
-                <span class="dex-num font-mono text-[11px] font-bold text-muted-foreground tabular-nums">
-                  #{String(p.d).padStart(3, '0')}
-                </span>
-                <span class="truncate">{p.n}</span>
-                {#if p.m}
-                  <Badge variant="outline" class="retype-tag bg-primary! text-primary-foreground! font-mono text-[9px]">
-                    MEGA
-                  </Badge>
-                {/if}
-              </div>
-              <div class="dex-card-hdr-r">
-                <div class="dex-card-types">
-                  {#each p.t as ti (ti)}
-                    <i class="t-img t-bg-{TYPES[ti]?.toLowerCase()}" role="img" aria-label={TYPES[ti]} title={TYPES[ti]}
-                    ></i>
-                  {/each}
-                </div>
-                <div class="grid size-5 shrink-0 place-items-center">
-                  {#if canCatch}
-                    <Checkbox
-                      class={[
-                        'relative z-2 size-4.5 cursor-pointer rounded-full border-solid p-0 before:-inset-[11px]',
-                        { 'is-just-checked': justChecked.has(p.i) },
-                      ]}
-                      title={caught ? 'Caught: click to unmark' : 'Mark as caught'}
-                      aria-label={caught ? `Unmark ${p.n} as caught` : `Mark ${p.n} as caught`}
-                      checked={caught}
-                      onclick={(e) => e.stopPropagation()}
-                      onCheckedChange={(v) => toggleCaught(p, v)}
-                    />
-                  {:else if p.m}
-                    <span
-                      class="mega-keystone-glyph grid size-[16px] rotate-45 place-items-center border border-purple-500/60 bg-purple-500/15 font-mono text-[8px] font-extrabold leading-none text-purple-700 dark:text-purple-200 select-none"
-                      title="Mega Evolution"
-                      aria-label="Mega Evolution"
-                    >
-                      <span class="-rotate-45">M</span>
-                    </span>
-                  {/if}
-                </div>
-              </div>
-            </div>
-
-            <div class="dex-card-body">
-              <img
-                class={['dex-spr ed-pixel-sprite', { 'shiny-on': shinyView, 'img-shimmer': sprUrl === BLANK_GIF }]}
-                src={sprUrl}
-                alt="{p.n}{shinyView ? ' (Shiny)' : ''}"
-                width="68"
-                height="68"
-                decoding="async"
-                onerror={(e) => {
-                  (e.currentTarget as HTMLImageElement).style.opacity = '0.2';
-                }}
-              />
-              <div class="flex-1 min-w-0">
-                <div class="dex-cat">{p['ct'] || 'Pokémon'}</div>
-                <div class="dex-abs">
-                  {#if p.m}
-                    <b>{p.ab[0]}</b>{' '}<span class="text-amber-700 dark:text-amber-300 font-bold">
-                      · Hold {p['ms']}
-                    </span>
-                  {:else}
-                    <b>{p.ab[0]}</b>{#if p.ab[1] && p.ab[1] !== p.ab[0] && p.ab[1] !== '--'}{' / '}<b>
-                        {p.ab[1]}
-                      </b>{/if}{#if p.ab[2] && p.ab[2] !== '--'}{' · '}<span
-                        class="text-violet-600 dark:text-violet-300 whitespace-nowrap"
-                      >
-                        HA: {p.ab[2]}
-                      </span>{/if}
-                  {/if}
-                </div>
-                <div class="dex-mini-stats dex-stat-ledger">
-                  {#each ST_LBLS as lb, si (lb)}
-                    <div class="dex-ms">
-                      <span class="font-mono uppercase">{lb}</span>
-                      <b class={['font-mono tabular-nums', statTierClass(p.st?.[si])]}>{p.st?.[si]}</b>
-                    </div>
-                  {/each}
-                </div>
-                <div class="dex-desc-snip">
-                  {p['ds'] || 'View full entry for stats, learnset, evolution tree & locations.'}
-                </div>
-              </div>
-            </div>
-
-            <div class="dex-card-foot font-mono tabular-nums">
-              <span>
-                BST <b class="text-foreground">{p.st?.[6] ?? 0}</b>
-                {#if bstDelta !== 0}
-                  <span
-                    class={[
-                      'font-extrabold',
-                      bstDelta > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400',
-                    ]}
-                  >
-                    ({bstDelta > 0 ? '+' : ''}{bstDelta})
-                  </span>
-                {/if}
-                · {p['ml'] ?? (p.ls ? p.ls.length : 0)} Mvs
-              </span>
-              <span class="dex-card-cta inline-flex items-center gap-0.5 font-sans">
-                Details
-                <span aria-hidden="true" class="icon-[lucide--chevron-right] size-3.5 shrink-0 opacity-65"></span>
-              </span>
-            </div>
-          {/if}
-        </Card>
+        <SpeciesCard
+          {p}
+          viewport={card}
+          {shinyView}
+          sprUrl={spriteVer >= 0 ? spriteFor(p) : BLANK_GIF}
+          caught={!(p.m || p.nt) && appState.trkVersion >= 0 && isTrk('mon:' + p.i)}
+          onCatch={(checked) => toggleCaught(p, checked)}
+        />
       {/each}
     {/if}
   </div>
@@ -810,81 +606,9 @@
 </section>
 
 <style>
-  .dex-masthead {
-    display: block !important;
-  }
-
-  .dex-masthead-title {
-    font-family: var(--font-display);
-    font-variation-settings:
-      'opsz' 72,
-      'wght' 750,
-      'SOFT' 0,
-      'WONK' 0;
-    font-size: clamp(1.55rem, 2.6vw, 2.05rem);
-    font-weight: 750;
-    line-height: 1.08;
-    letter-spacing: -0.028em;
-  }
-
   .dex-toolbar-shell {
     background: var(--card);
     border-color: var(--border);
-  }
-
-  .dex-stat-ledger {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 1px;
-    background: var(--border);
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    overflow: hidden;
-    margin-top: 6px;
-  }
-
-  .dex-stat-ledger .dex-ms {
-    background: var(--surface-elevated);
-    border: 0;
-    border-radius: 0;
-    padding: 3px 1px;
-  }
-
-  .dex-stat-ledger .dex-ms span {
-    font-size: 7.5px;
-    letter-spacing: 0.04em;
-    color: var(--muted-foreground);
-  }
-
-  .dex-stat-ledger .dex-ms b {
-    font-size: 10.5px;
-    font-weight: 700;
-  }
-
-  .dex-st-lo {
-    color: #be123c !important;
-  }
-  .dex-st-md {
-    color: #b45309 !important;
-  }
-  .dex-st-hi {
-    color: #047857 !important;
-  }
-  .dex-st-god {
-    color: #0369a1 !important;
-  }
-
-  :global(html[data-theme='dark']) .dex-st-lo {
-    color: #fb7185 !important;
-  }
-  :global(html[data-theme='dark']) .dex-st-md {
-    color: #fbbf24 !important;
-  }
-  :global(html[data-theme='dark']) .dex-st-hi {
-    color: #34d399 !important;
-  }
-  :global(html[data-theme='dark']) .dex-st-god {
-    color: #38bdf8 !important;
   }
 
   :global(#vol2-dex .dex-card) {

@@ -59,39 +59,6 @@ function createThrowingStorage(): Storage {
   };
 }
 
-const SAMPLE_TOPBAR_HTML = `<nav class="topbar" id="guide-topbar">
-  <div class="topbar-row1">
-    <div class="topbar-left">
-      <a href="#toc" class="topbar-brand" title="Back to Table of Contents &amp; Region Map">📘 BB2 Vol. II</a>
-    </div>
-    <div class="topbar-tools">
-      <div class="tb-dd" id="tb-ref-wrap">
-        <div class="tb-pop" id="tb-ref-pop">
-          <a class="tb-ref-item" href="#app-natures">25-Nature Matrix</a>
-        </div>
-      </div>
-      <button type="button" id="tb-dex-link">Pokédex</button>
-      <div class="tb-dd" id="tb-st-wrap"></div>
-      <div class="tb-dd" id="tb-diff-wrap">
-        <div id="tb-diff-pop">
-          <button data-diff-opt="easy"><span class="tb-opt-main"><b>Easy Mode</b><small>Caps OFF · Switch · Items ON · Light IV/EV · −Lv</small></span></button>
-          <button data-diff-opt="normal"><span class="tb-opt-main"><b>Normal Mode</b><small>Caps ON · Set · No Items · Scaling IV/EV</small></span></button>
-          <button data-diff-opt="challenge"><span class="tb-opt-main"><b>Challenge Mode</b><small>Caps ON · Set · No Items · +Lv · Comp IV/EV</small></span></button>
-        </div>
-      </div>
-      <button type="button" id="tb-patch-btn" onclick="togglePatcherView()">Patcher</button>
-      <button type="button" id="tb-prof-btn" title="Profile > Sync ⚡">Profile</button>
-      <button type="button" id="tracker-btn">✓ 0%</button>
-    </div>
-  </div>
-  <div class="sc-shell sc-shell-flush journey-sc" id="journey-sc">
-    <div class="journey-bar" id="journey-bar">
-      <div class="journey-fill" id="journey-fill"></div>
-      <a class="j-step" data-sec="ch-1" href="#ch-1">⚔ Start</a>
-    </div>
-  </div>
-</nav>`;
-
 const SAMPLE_INTRO_HTML = `<header class="cover">
   <h1>Volume 1 Unova</h1>
   <div class="cover-stats">
@@ -100,7 +67,6 @@ const SAMPLE_INTRO_HTML = `<header class="cover">
   </div>
 </header>
 <section id="difficulty-select">
-  <button type="button" id="tb-patch-btn">Legacy Patcher</button>
   <p title="Challenge > Normal ⚡">⚔ Choose your difficulty</p>
 </section>`;
 
@@ -207,70 +173,6 @@ describe('boot-sync', () => {
     expect(() => saveTrkPct(88)).not.toThrow();
   });
 
-  test('prepareBootTopbarHtml strips legacy patcher button, normalizes brand and diff copy, and renders UI icons', () => {
-    const { prepareBootTopbarHtml } = getBootSync();
-
-    expect(prepareBootTopbarHtml('')).toBe('');
-
-    const prepared = prepareBootTopbarHtml(SAMPLE_TOPBAR_HTML);
-
-    expect(prepared).not.toContain('id="tb-patch-btn"');
-    expect(prepared).toContain('href="#view-guide"');
-    expect(prepared).not.toContain('href="#toc"');
-    expect(prepared).toContain('data-no-press');
-    expect(prepared).toContain('<small>Caps ON · Set · No Items · Standard</small>');
-    expect(prepared).toContain('<small>Caps ON · Set · No Items · +Lv · Comp</small>');
-    expect(prepared).toContain('<use href="#ic-brand"/>');
-    expect(prepared).toContain('<use href="#ic-check"/>');
-    expect(prepared).toContain('<use href="#ic-swords"/>');
-    expect(prepared).toContain('title="Profile > Sync ⚡"');
-  });
-
-  test('splitBootTopbarHtml splits journey track and row 1 sections cleanly', () => {
-    const { splitBootTopbarHtml } = getBootSync();
-
-    const split = splitBootTopbarHtml(SAMPLE_TOPBAR_HTML);
-
-    expect(split.navWrapped).toBe(true);
-    expect(split.hasSections).toBe(true);
-    expect(split.navHtml).not.toContain('id="journey-sc"');
-    expect(split.leftHtml).toContain('class="topbar-left"');
-    expect(split.leftHtml).toContain('href="#view-guide"');
-    expect(split.toolsHtml).toContain('class="topbar-tools"');
-    expect(split.toolsHtml).not.toContain('id="tb-patch-btn"');
-    expect(split.journeyHtml).toContain('id="journey-sc"');
-    expect(split.journeyHtml).toContain('<use href="#ic-swords"/>');
-
-    const empty = splitBootTopbarHtml('');
-    expect(empty).toEqual({
-      navHtml: '',
-      navWrapped: false,
-      row1InnerHtml: '',
-      hasSections: false,
-      leftHtml: '',
-      toolsHtml: '',
-      journeyHtml: '',
-    });
-  });
-
-  test('extractBootTopbarParts extracts prepared controls and enriches reference links', () => {
-    const { extractBootTopbarParts } = getBootSync();
-
-    const parts = extractBootTopbarParts(SAMPLE_TOPBAR_HTML);
-
-    expect(parts.ready).toBe(true);
-    expect(parts.leftHtml).toContain('href="#view-guide"');
-    expect(parts.refHtml).toContain('href="#app-tutors"');
-    expect(parts.refHtml).toContain('href="#app-facilities"');
-    expect(parts.dexHtml).toContain('id="tb-dex-link"');
-    expect(parts.starterHtml).toContain('id="tb-st-wrap"');
-    expect(parts.diffHtml).toContain('id="tb-diff-wrap"');
-    expect(parts.profHtml).toContain('id="tb-prof-btn"');
-    expect(parts.trackerHtml).toContain('id="tracker-btn"');
-    expect(parts.trackerHtml).toContain('<use href="#ic-check"/>');
-    expect(parts.journeyHtml).toContain('id="journey-sc"');
-  });
-
   test('prepareBootIntroHtml extracts cover stats, strips cover header, and converts UI emojis', () => {
     const { prepareBootIntroHtml } = getBootSync();
 
@@ -285,7 +187,6 @@ describe('boot-sync', () => {
 
     expect(bootIntroHtml).not.toContain('<header class="cover">');
     expect(bootIntroHtml).not.toContain('Volume 1 Unova');
-    expect(bootIntroHtml).not.toContain('id="tb-patch-btn"');
     expect(bootIntroHtml).toContain('id="difficulty-select"');
     expect(bootIntroHtml).toContain('title="Challenge > Normal ⚡"');
     expect(bootIntroHtml).toContain('<use href="#ic-swords"/>');

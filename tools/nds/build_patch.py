@@ -731,7 +731,7 @@ def _gen5_dialogue(text: str) -> list[int]:
 
 
 # Key System unlock messages (a/0/0/2[67]): explain what Easy / Challenge Mode actually do
-# instead of the vanilla Infrared key-trading blurb (Mom hands both keys over in Aspertia, a/0/5/6[856]).
+# instead of the vanilla Infrared key-trading blurb (every key is always unlocked: always_unlocked_keys).
 _EASY_MODE_EXPLAIN = (
     'Easy Mode turns off level caps\nand lets you use Bag items[SCROLL]\nin Trainer battles.[PAGE]\n'
     'You can also pick the Shift\nbattle style, and Trainers\'[SCROLL]\nPokémon will be lower level.[PAGE]'
@@ -1319,6 +1319,19 @@ def build_fast_pokecenter_script(orig_1231: bytes) -> bytes:
     jump(0x04A1, 0x04AB)   # -> StackPop(v5004); finish
     assert len(buf) == len(orig_1231)
     return bytes(buf)
+
+
+def remove_mom_key_gift(orig_856: bytes) -> bytes:
+    """Drop the Easy/Challenge Key gift and difficulty picker Mom adds before you leave home
+    (a/0/5/6[856] @ 0x0308..0x0363): every key is always unlocked (always_unlocked_keys) and
+    the difficulty is changed from Unova Link. A jump to the walk-out keeps every offset."""
+    assert len(orig_856) == 3784, f'Unexpected a/0/5/6[856] len {len(orig_856)}'
+    gift = bytes.fromhex('3c 00 00 04 37 00 00 00 01 00 00 00 3f 00 b0 02 00 00 b0 02 01 00')
+    assert orig_856[0x0308:0x031E] == gift, f'Unexpected a/0/5/6[856]@0x0308 key gift: {orig_856[0x0308:0x031E].hex()}'
+    assert orig_856[0x0363:0x0365] == b'\x4f\x02', f'Unexpected a/0/5/6[856]@0x0363 walk-out: {orig_856[0x0363:0x0365].hex()}'
+    out = bytearray(orig_856)
+    out[0x0308:0x030E] = struct.pack('<Hi', 0x001E, 0x0363 - 0x030E)  # VMJump
+    return bytes(out)
 
 
 def build_wii_cheat_menu_script(orig_856: bytes) -> bytes:
@@ -2475,10 +2488,6 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
                 ov140_ext = bytearray(of.read())
             if len(ov140_ext) % 4:
                 ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
-            if bg_mode == 'none':
-                flag_off = syms['OV140_HAS_3D_BACKDROPS'] - 0x0219F314
-                assert struct.unpack_from('<I', ov140_ext, flag_off)[0] == 1
-                struct.pack_into('<I', ov140_ext, flag_off, 0)
             assert ramAddr + len(data) == 0x0219F314, f'Unexpected OV 140 end: {ramAddr + len(data):#x}'
             data.extend(ov140_ext)
             struct.pack_into('<I', tbl, off + 8, len(data))
@@ -2776,14 +2785,14 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     fid_056_bb = rom_bb.filenames.idOf('a/0/5/6')
     n056_bb = ndspy.narc.NARC(rom_bb.files[fid_056_bb])
     n056_bb.files[1244] = build_select_quick_menu_script(bytes(n056_bb.files[1244]))
-    n056_bb.files[856] = build_wii_cheat_menu_script(bytes(n056_bb.files[856]))
+    n056_bb.files[856] = build_wii_cheat_menu_script(remove_mom_key_gift(bytes(n056_bb.files[856])))
     n056_bb.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_bb.files[FAST_POKECENTER_SCRIPT_IDX]))
     n056_bb.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX] = patch_goldenrod_radio_tower_script(
         bytes(n056_bb.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX])
     )
     rom_bb.files[fid_056_bb] = n056_bb.save()
     print(f'  Patched SELECT Quick Menu: a/0/5/6[1244] (+script 10091, {len(n056_bb.files[1244])} B) & a/0/0/3[479] (+{len(SELECT_MENU_TEXT_ENTRIES)} lines)')
-    print(f'  Patched Home Wii Menu: a/0/5/6[856] (+Infinite Repel toggle, {len(n056_bb.files[856])} B) & a/0/0/3[173] (+{len(WII_MENU_TEXT_ENTRIES)} lines)')
+    print(f'  Patched Home Wii Menu: a/0/5/6[856] (-Mom key gift, +Infinite Repel toggle, {len(n056_bb.files[856])} B) & a/0/0/3[173] (+{len(WII_MENU_TEXT_ENTRIES)} lines)')
     print(f'  Patched Fast Pokémon Center: a/0/5/6[{FAST_POKECENTER_SCRIPT_IDX}] Nurse heals instantly (no greeting / Yes-No / hand-off / bow)')
     print(f'  Patched Goldenrod Radio Tower 1F: a/0/5/6[{GOLDENROD_RADIO_TOWER_SCRIPT_IDX}] fixed 0x3FBC->0x35BC flag collision & a/0/0/3[170] Tierno typo')
 
@@ -2857,22 +2866,13 @@ def main():
     parser = argparse.ArgumentParser(description='Build Boundless Black 2 Vol. I Layer 1 ROM (with built-in opt-in Nuzlocke Challenge)')
     parser.add_argument('--out', default=None,
                         help='Output ROM path (default: build/nds/bb2_vol1.nds, or build/nds/bb2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
-    parser.add_argument('--no-3d-bgs', action='store_true',
-                        help='Build without 3D battle backgrounds (native BB2 a/0/1/1 & a/1/5/1)')
     args = parser.parse_args()
     from tools.nds.local_extensions import validate_payload_configuration
     from tools.workspace import find_boundless_black2
     validate_payload_configuration()
     has_local_ext = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
-    if has_local_ext and args.no_3d_bgs:
-        parser.error('Local extensions cannot be combined with --no-3d-bgs')
-    bg_mode = 'local' if has_local_ext else ('none' if args.no_3d_bgs else 'definitive')
-    default_out = (
-        'build/nds/bb2_vol1_3d.nds' if has_local_ext
-        else ('build/nds/bb2_vol1_no3d.nds' if args.no_3d_bgs
-              else 'build/nds/bb2_vol1.nds')
-    )
-    out_rom = args.out or default_out
+    bg_mode = 'local' if has_local_ext else 'definitive'
+    out_rom = args.out or ('build/nds/bb2_vol1_3d.nds' if has_local_ext else 'build/nds/bb2_vol1.nds')
     Path(out_rom).parent.mkdir(parents=True, exist_ok=True)
     bb2_path = find_boundless_black2()
     assert bb2_path is not None, 'Missing roms/boundless_black2.nds. Run `make base-roms` first.'

@@ -1,0 +1,1686 @@
+#!/usr/bin/env python3
+"""Build the 3DS-exclusive Boundless Vol. 3 dual-era `.pak` from Vol. 2 + BW1 ROMs.
+
+Reads:
+  1. Vol. 2 Boundless Black 2 Enhanced/Redux ROM (default: build/nds/bb2_enhanced_redux.nds
+     or roms/boundless_black2_enhanced.nds via tools/workspace.py)
+  2. Clean Pokemon Black (USA, Europe) ROM (roms/Pokémon Black (USA, Europe).nds,
+     SHA-1 verified against IRBO No-Intro)
+
+Relocates and appends all 427 BW1 zones, 282 areas, 255 matrices, 649 map chunks,
+282 texture sets, 116 prop bundles + textures, 764 OW models + actor configs,
+428 zone entity tables, 899 field scripts, 472 story text banks, 616 trainers,
+and 112 wild encounter tables into Vol. 2's NitroFS at deterministic base indices
+from `vol3_layout.py`, then emits `build/vol3/boundless-vol3-nitrofs-1.pak` plus
+`build/vol3/vol3_pak_manifest.json` (and optional BW1 global script table header).
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import hashlib
+import json
+import re
+import struct
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import ndspy.narc  # noqa: E402
+import ndspy.rom  # noqa: E402
+
+from builder.pack import write_pak  # noqa: E402
+from tools.vol3.field_events import audit_events, map_events  # noqa: E402
+from tools.vol3.cameos import GUESTS, place_guests  # noqa: E402
+from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, reunion_bosses  # noqa: E402
+from tools.vol3.bw1_badge_case import build_badge_case  # noqa: E402
+from tools.vol3.aspertia import lookout_dialogue, lookout_script  # noqa: E402
+from tools.vol3.trainer_profiles import build_tr3d_trainer_block, fair_tr3d_block, personal_stats, upgrade_route_party  # noqa: E402
+from tools.vol3.vol3_layout import (  # noqa: E402
+    BW1_BLACK_US_SHA1,
+    BW1_HIDDEN_ITEM_FLAG_START,
+    BW1_OV010_HIDDEN_ITEM_TABLE_ADDR,
+    BW1_OV021_OFFSET_TABLE_ADDR,
+    BW1_OV021_SLOPE_TABLE_ADDR,
+    VOL3_BW1_ACTOR_COUNT_MAX,
+    VOL3_BW1_ACTOR_TABLE_BASE,
+    VOL3_BW1_AREA_BASE,
+    VOL3_BW1_ENCOUNTER_BASE,
+    VOL3_BW1_ENTITY_BASE,
+    VOL3_BW1_EXT_PROP_BASE,
+    VOL3_BW1_FLAG_BASE,
+    VOL3_BW1_HABITAT_TABLE_FILE,
+    VOL3_BW1_HIDDEN_ITEM_COUNT,
+    VOL3_BW1_HIDDEN_ITEM_SCRIPT_START,
+    VOL3_BW1_INT_PROP_BASE,
+    VOL3_BW1_MAP_BASE,
+    VOL3_BW1_MATRIX_BASE,
+    VOL3_BW1_OBJ_CODE_BASE,
+    VOL3_BW1_OFFSET_TABLE_COUNT,
+    VOL3_BW1_OW_GFX_BASE,
+    VOL3_BW1_SCRIPT_FILE_BASE,
+    VOL3_BW1_SLOPE_TABLE_COUNT,
+    VOL3_BW1_TEX_BASE,
+    VOL3_BW1_AREA_FILE_BASE,
+    VOL3_BW1_BADGE_TEXT_BANK,
+    VOL3_BW1_TOWNMAP_DATA_FILE,
+    VOL3_BW1_TOWNMAP_GRA_BASE,
+    VOL3_BW1_TOWNMAP_GRA_COUNT,
+    VOL3_BW1_TOWNMAP_PLACE_COUNT,
+    VOL3_BW1_TOWNMAP_TEXT_BANK,
+    VOL3_BW1_TEXT_BANK_BASE,
+    VOL3_BW1_TRAINER_BASE,
+    VOL3_BW1_WORK_BASE,
+    VOL3_BW1_XTRANS_CALL_COUNT,
+    VOL3_BW1_XTRANS_GFX_BASE,
+    VOL3_BW1_XTRANS_PERSON_BASE,
+    VOL3_BW1_XTRANS_SCRIPT_BASE,
+    VOL3_BW1_XTRANS_TEXT_BASE,
+    VOL3_BW1_ZONE_BASE,
+    VOL3_BW1_ZONE_COUNT,
+    VOL3_PAK_BUILD_ID,
+)
+from tools.workspace import battle_bg_mode, search_roots, vol2_rom  # noqa: E402
+
+ZONE_STRUCT = struct.Struct("<BBHHHHH4HHHHHHHHHiii")
+AREA_STRUCT = struct.Struct("<HHBBBBBB")
+ACTOR_STRUCT = struct.Struct("<HBBBBBBBBBBBbbbHHHHHH")
+BG_STRUCT = struct.Struct("<HHHH12s")
+NPC_STRUCT = struct.Struct("<12HI8s")
+WARP_STRUCT = struct.Struct("<HHBBH12s")
+TRIGGER_STRUCT = struct.Struct("<5H10sH")
+
+assert ZONE_STRUCT.size == 48
+assert AREA_STRUCT.size == 10
+assert ACTOR_STRUCT.size == 28
+
+
+def sha1_file(path: Path) -> str:
+    h = hashlib.sha1()
+    with path.open("rb") as fp:
+        while chunk := fp.read(4 * 1024 * 1024):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def find_bw1_rom() -> Path:
+    names = [
+        "roms/Pokémon Black (USA, Europe).nds",
+        "roms/Pokemon Black (USA, Europe).nds",
+        "roms/black.nds",
+    ]
+    for root in search_roots(ROOT):
+        for rel in names:
+            p = root / rel
+            if p.is_file():
+                return p
+    raise FileNotFoundError(
+        "Could not locate clean Pokemon Black (USA, Europe) ROM in roms/."
+    )
+
+
+def _read_sdat_symb_list(sdat_bytes: bytes, list_idx: int) -> dict[int, str]:
+    symb_off, symb_sz = struct.unpack_from("<II", sdat_bytes, 0x10)
+    if symb_off == 0 or symb_sz == 0:
+        return {}
+    lst_off = struct.unpack_from("<I", sdat_bytes, symb_off + 8 + list_idx * 4)[0]
+    count = struct.unpack_from("<I", sdat_bytes, symb_off + lst_off)[0]
+    out: dict[int, str] = {}
+    for i in range(count):
+        str_off = struct.unpack_from("<I", sdat_bytes, symb_off + lst_off + 4 + i * 4)[0]
+        if str_off and str_off < symb_sz:
+            end = sdat_bytes.index(0, symb_off + str_off)
+            out[i] = sdat_bytes[symb_off + str_off : end].decode("ascii", errors="replace")
+    return out
+
+
+def merge_bw1_bgm_into_sdat(bw1_sdat: bytes, bw2_sdat: bytes) -> tuple[bytes, dict[int, int], list[tuple[int, int, str]]]:
+    """Append all 27 BW1-only BGM tracks (SSEQ + SBNK + SWAR) into BB2's B2CT SDAT.
+
+    Returns `(merged_sdat_bytes, bw1_to_vol3_seq_map, imported_tracks)` where each
+    entry in `imported_tracks` is `(bw1_seq_id, vol3_seq_id, symbol_name)`.
+    """
+    b1_seq_names = _read_sdat_symb_list(bw1_sdat, 0)
+    b1_bnk_names = _read_sdat_symb_list(bw1_sdat, 2)
+    b1_wa_names = _read_sdat_symb_list(bw1_sdat, 3)
+
+    b2_seq_by_name = {n: i for i, n in _read_sdat_symb_list(bw2_sdat, 0).items()}
+    b2_bnk_by_name = {n: i for i, n in _read_sdat_symb_list(bw2_sdat, 2).items()}
+    b2_wa_by_name = {n: i for i, n in _read_sdat_symb_list(bw2_sdat, 3).items()}
+
+    # Parse BW1 SDAT INFO + FAT (standard Nitro offset-table layout)
+    io1 = struct.unpack_from("<I", bw1_sdat, 0x18)[0]
+    fo1 = struct.unpack_from("<I", bw1_sdat, 0x20)[0]
+    fat1_cnt = struct.unpack_from("<I", bw1_sdat, fo1 + 8)[0]
+    fat1 = [struct.unpack_from("<II", bw1_sdat, fo1 + 12 + i * 16) for i in range(fat1_cnt)]
+    l1_seq = struct.unpack_from("<I", bw1_sdat, io1 + 8)[0]
+    l1_bnk = struct.unpack_from("<I", bw1_sdat, io1 + 16)[0]
+    l1_wa = struct.unpack_from("<I", bw1_sdat, io1 + 20)[0]
+
+    def b1_file(fid: int) -> bytes:
+        off, sz = fat1[fid]
+        return bw1_sdat[off : off + sz]
+
+    # Parse BB2 B2CT SDAT header & packed INFO tables
+    io2, isz2, fo2, fsz2, po2, psz2 = struct.unpack_from("<6I", bw2_sdat, 0x18)
+    assert bw2_sdat[:4] == b"SDAT" and struct.unpack_from("<I", bw2_sdat, 8)[0] == len(bw2_sdat)
+    assert bw2_sdat[io2 + 60 : io2 + 64] == b"B2CT", "Expected B2CT compacted BB2 SDAT"
+
+    tbl_rel = [struct.unpack_from("<I", bw2_sdat, io2 + 8 + 4 * k)[0] for k in range(8)]
+    old_seq_cnt = struct.unpack_from("<I", bw2_sdat, io2 + tbl_rel[0])[0]
+    old_bnk_cnt = struct.unpack_from("<I", bw2_sdat, io2 + tbl_rel[2])[0]
+    old_wa_cnt = struct.unpack_from("<I", bw2_sdat, io2 + tbl_rel[3])[0]
+    old_fat_cnt = struct.unpack_from("<I", bw2_sdat, fo2 + 8)[0]
+
+    # Collect BW1-only BGM tracks in deterministic ascending BW1 sequence ID order
+    missing = sorted(
+        (sid, name)
+        for sid, name in b1_seq_names.items()
+        if "BGM" in name and name not in b2_seq_by_name
+    )
+
+    new_blobs: list[bytes] = []
+    new_seq_recs = bytearray()
+    new_bnk_recs = bytearray()
+    new_wa_recs = bytearray()
+
+    added_bnk_map: dict[int, int] = {}
+    added_wa_map: dict[int, int] = {}
+    imported: list[tuple[int, int, str]] = []
+    id_map: dict[int, int] = {}
+
+    for bw1_sid, name in b1_seq_names.items():
+        if name in b2_seq_by_name:
+            id_map[bw1_sid] = b2_seq_by_name[name]
+
+    def alloc_file(blob: bytes) -> int:
+        fid = old_fat_cnt + len(new_blobs)
+        new_blobs.append(blob)
+        return fid
+
+    for k, (bw1_sid, name) in enumerate(missing):
+        vol3_sid = old_seq_cnt + k
+        seo = struct.unpack_from("<I", bw1_sdat, io1 + l1_seq + 4 + bw1_sid * 4)[0]
+        sfid, _sunk, b1_bank, vol, cpr, ppr, ply = struct.unpack_from("<HHHBBBB", bw1_sdat, io1 + seo)
+        new_sfid = alloc_file(b1_file(sfid))
+
+        bname = b1_bnk_names[b1_bank]
+        if bname in b2_bnk_by_name:
+            vol3_bank = b2_bnk_by_name[bname]
+        elif b1_bank in added_bnk_map:
+            vol3_bank = added_bnk_map[b1_bank]
+        else:
+            beo = struct.unpack_from("<I", bw1_sdat, io1 + l1_bnk + 4 + b1_bank * 4)[0]
+            bfid, _bunk, w0, w1, w2, w3 = struct.unpack_from("<HHHHHH", bw1_sdat, io1 + beo)
+            new_bfid = alloc_file(b1_file(bfid))
+            out_waves = []
+            for w in (w0, w1, w2, w3):
+                if w == 0xFFFF:
+                    out_waves.append(0xFFFF)
+                else:
+                    wname = b1_wa_names[w]
+                    if wname in b2_wa_by_name:
+                        out_waves.append(b2_wa_by_name[wname])
+                    elif w in added_wa_map:
+                        out_waves.append(added_wa_map[w])
+                    else:
+                        weo = struct.unpack_from("<I", bw1_sdat, io1 + l1_wa + 4 + w * 4)[0]
+                        wfid, _wunk = struct.unpack_from("<HH", bw1_sdat, io1 + weo)
+                        new_wfid = alloc_file(b1_file(wfid))
+                        vol3_wa = old_wa_cnt + len(added_wa_map)
+                        added_wa_map[w] = vol3_wa
+                        new_wa_recs.extend(struct.pack("<HH", new_wfid, 0))
+                        out_waves.append(vol3_wa)
+            vol3_bank = old_bnk_cnt + len(added_bnk_map)
+            added_bnk_map[b1_bank] = vol3_bank
+            new_bnk_recs.extend(struct.pack("<HHHHHH", new_bfid, 0, *out_waves))
+
+        new_seq_recs.extend(struct.pack("<HHH6B", new_sfid, 0, vol3_bank, vol, cpr, ppr, ply, 0, 0))
+        id_map[bw1_sid] = vol3_sid
+        imported.append((bw1_sid, vol3_sid, name))
+
+    # Rebuild INFO block cleanly: append to packed tables 0 (seq), 2 (bank), 3 (wave)
+    d0 = len(new_seq_recs)
+    d2 = len(new_bnk_recs)
+    d3 = len(new_wa_recs)
+    d_tail = d0 + d2 + d3
+    new_info_sz = isz2 + d_tail
+    if new_info_sz > 0x10400:
+        raise ValueError(f"Merged SDAT INFO size 0x{new_info_sz:x} exceeds static sBoundlessSndArcInfoBuf (0x10400)")
+
+    old_info = bw2_sdat[io2 : io2 + isz2]
+    t0, t1, t2, t3, t4 = tbl_rel[0], tbl_rel[1], tbl_rel[2], tbl_rel[3], tbl_rel[4]
+
+    seg_hdr_t0 = bytearray(old_info[:t1])
+    struct.pack_into("<I", seg_hdr_t0, t0, old_seq_cnt + len(imported))
+    seg_t1_t2 = bytearray(old_info[t1:t3])
+    struct.pack_into("<I", seg_t1_t2, t2 - t1, old_bnk_cnt + len(added_bnk_map))
+    seg_t3 = bytearray(old_info[t3:t4])
+    struct.pack_into("<I", seg_t3, 0, old_wa_cnt + len(added_wa_map))
+    seg_tail = bytearray(old_info[t4:])
+
+    # Relocate info-relative offsets inside INFO[4..7] offset tables
+    for k in range(4, 8):
+        rel_in_tail = tbl_rel[k] - t4
+        cnt = struct.unpack_from("<I", seg_tail, rel_in_tail)[0]
+        for i in range(cnt):
+            p = rel_in_tail + 4 + i * 4
+            o = struct.unpack_from("<I", seg_tail, p)[0]
+            if o != 0:
+                struct.pack_into("<I", seg_tail, p, o + d_tail)
+
+    new_info = bytearray()
+    new_info.extend(seg_hdr_t0)
+    new_info.extend(new_seq_recs)
+    new_info.extend(seg_t1_t2)
+    new_info.extend(new_bnk_recs)
+    new_info.extend(seg_t3)
+    new_info.extend(new_wa_recs)
+    new_info.extend(seg_tail)
+    assert len(new_info) == new_info_sz
+
+    # Patch INFO header block size and table offsets 1..7
+    struct.pack_into("<I", new_info, 4, new_info_sz)
+    new_tbl_rel = [
+        tbl_rel[0],
+        tbl_rel[1] + d0,
+        tbl_rel[2] + d0,
+        tbl_rel[3] + d0 + d2,
+        tbl_rel[4] + d_tail,
+        tbl_rel[5] + d_tail,
+        tbl_rel[6] + d_tail,
+        tbl_rel[7] + d_tail,
+    ]
+    for k, v in enumerate(new_tbl_rel):
+        struct.pack_into("<I", new_info, 8 + 4 * k, v)
+
+    # Rebuild FAT + FILE sections (preserving all existing BB2 file bytes verbatim)
+    new_fat_cnt = old_fat_cnt + len(new_blobs)
+    assert new_fat_cnt < 65535
+    new_fo = io2 + new_info_sz
+    new_po = (new_fo + 12 + new_fat_cnt * 16 + 31) & ~31
+    new_fat_sz = new_po - new_fo
+    file_shift = new_po - po2
+
+    new_fat = bytearray(new_fat_sz)
+    new_fat[0:4] = b"FAT "
+    struct.pack_into("<II", new_fat, 4, new_fat_sz, new_fat_cnt)
+    old_payload_start = po2 + 16
+    for i in range(old_fat_cnt):
+        a, sz = struct.unpack_from("<II", bw2_sdat, fo2 + 12 + i * 16)
+        if sz:
+            assert a >= old_payload_start and a + sz <= len(bw2_sdat)
+            struct.pack_into("<II", new_fat, 12 + i * 16, a + file_shift, sz)
+        else:
+            struct.pack_into("<II", new_fat, 12 + i * 16, a, 0)
+
+    # Assemble appended FILE blobs at 32-byte boundaries
+    appended_parts: list[bytes] = []
+    pos = len(bw2_sdat) + file_shift
+    for k, blob in enumerate(new_blobs):
+        dst = (pos + 31) & ~31
+        if dst > pos:
+            appended_parts.append(bytes(dst - pos))
+        struct.pack_into("<II", new_fat, 12 + (old_fat_cnt + k) * 16, dst, len(blob))
+        appended_parts.append(blob)
+        pos = dst + len(blob)
+    end = (pos + 31) & ~31
+    if end > pos:
+        appended_parts.append(bytes(end - pos))
+
+    new_hdr = bytearray(bw2_sdat[:io2])
+    struct.pack_into("<I", new_hdr, 0x08, end)
+    struct.pack_into("<I", new_hdr, 0x1C, new_info_sz)
+    struct.pack_into("<I", new_hdr, 0x20, new_fo)
+    struct.pack_into("<I", new_hdr, 0x24, new_fat_sz)
+    struct.pack_into("<I", new_hdr, 0x28, new_po)
+    struct.pack_into("<I", new_hdr, 0x2C, end - new_po)
+
+    new_file_hdr = struct.pack("<4sIII", b"FILE", end - new_po, new_fat_cnt, 0)
+    merged = b"".join([new_hdr, new_info, new_fat, new_file_hdr, bw2_sdat[old_payload_start:], *appended_parts])
+    assert len(merged) == end
+    return merged, id_map, imported
+
+
+def pad_and_extend_narc(base_files: list[bytes], base_index: int, add_files: list[bytes], pad_blob: bytes = b"") -> list[bytes]:
+    if len(base_files) > base_index:
+        raise ValueError(
+            f"Vol. 2 NARC has {len(base_files)} entries which exceeds deterministic base {base_index}"
+        )
+    out = list(base_files)
+    while len(out) < base_index:
+        out.append(pad_blob)
+    out.extend(add_files)
+    return out
+
+
+def relocate_matrix(data: bytes) -> bytes:
+    has_zones, unk, w, h = struct.unpack_from("<HHHH", data, 0)
+    count = w * h
+    maps = list(struct.unpack_from(f"<{count}I", data, 8))
+    rel_maps = [m if m == 0xFFFFFFFF else (m + VOL3_BW1_MAP_BASE) for m in maps]
+    buf = bytearray(struct.pack("<HHHH", has_zones, unk, w, h))
+    buf.extend(struct.pack(f"<{count}I", *rel_maps))
+    if has_zones:
+        zones = list(struct.unpack_from(f"<{count}I", data, 8 + count * 4))
+        rel_zones = [z if z == 0xFFFFFFFF else (z + VOL3_BW1_ZONE_BASE) for z in zones]
+        buf.extend(struct.pack(f"<{count}I", *rel_zones))
+    return bytes(buf)
+
+
+def bw1_prop_bundle(area_idx: int, exterior: int) -> int:
+    # In BW1, AreaData[0] is NOT the prop bundle index (BW2 added propBundleId there);
+    # BW1 indexes exterior prop bundles a/2/2/9[0..51] by (area_idx - 2) // 4 for seasonal
+    # exterior areas 2..209 and interior prop bundles a/2/3/0[0..63] by (area_idx - 210)
+    # for interior areas 210..273.
+    if exterior:
+        return (area_idx - 2) // 4 if 2 <= area_idx < 210 else 0
+    return area_idx - 210 if 210 <= area_idx < 274 else 0
+
+
+def relocate_area_record(area_idx: int, rec: bytes) -> bytes:
+    _bw1_f0, tex_set, srt_anim, pat_anim, exterior, lights, edge_tbl, actor_mat = AREA_STRUCT.unpack(rec)
+    base = VOL3_BW1_EXT_PROP_BASE if exterior else VOL3_BW1_INT_PROP_BASE
+    prop_bundle = base + bw1_prop_bundle(area_idx, exterior)
+    return AREA_STRUCT.pack(
+        prop_bundle,
+        tex_set + VOL3_BW1_TEX_BASE,
+        srt_anim,
+        pat_anim,
+        exterior,
+        lights,
+        edge_tbl,
+        actor_mat,
+    )
+
+
+def relocate_bw1_flag(flag: int) -> int:
+    # 0 = none; 0x0001..0x0063 = map-local flags (reset per zone); 0x4000+ = temp flags
+    if flag == 0 or flag <= 0x0063 or flag >= 0x4000:
+        return flag
+    return VOL3_BW1_FLAG_BASE + flag
+
+
+def relocate_bw1_work(var_id: int) -> int:
+    # 0x4000..0x401F = map-local work vars; 0x4020..0x41FF = saved BW1 work vars
+    if 0x4020 <= var_id <= 0x41FF:
+        return VOL3_BW1_WORK_BASE + (var_id - 0x4000)
+    return var_id
+
+
+def relocate_bw1_script_id(scr: int) -> int:
+    # Trainer scripts: 3000..4999 (normal) and 5000..6999 (pair second)
+    if 3000 <= scr < 5000:
+        tr = scr - 3000
+        if tr < 1000:
+            return 3000 + VOL3_BW1_TRAINER_BASE + tr
+    elif 5000 <= scr < 7000:
+        tr = scr - 5000
+        if tr < 1000:
+            return 5000 + VOL3_BW1_TRAINER_BASE + tr
+    return scr
+
+
+def relocate_zone_entities(data: bytes, bw1_code_to_new: dict[int, int]) -> bytes:
+    if len(data) <= 4:
+        return data
+    body_sz = struct.unpack_from("<I", data, 0)[0]
+    bg_cnt, ow_cnt, wp_cnt, tr_cnt = data[4], data[5], data[6], data[7]
+    out = bytearray(data[:8])
+    off = 8
+
+    # BG events (20B)
+    for _ in range(bg_cnt):
+        scr, kind, u2, u3, tail = BG_STRUCT.unpack_from(data, off)
+        out.extend(BG_STRUCT.pack(relocate_bw1_script_id(scr), kind, u2, u3, tail))
+        off += BG_STRUCT.size
+
+    # NPCs (36B)
+    for _ in range(ow_cnt):
+        vals = list(NPC_STRUCT.unpack_from(data, off))
+        # vals[0]=id, vals[1]=obj_code, vals[2]=move_code, vals[3]=event_type, vals[4]=flag, vals[5]=script
+        obj_code = vals[1]
+        if obj_code in bw1_code_to_new and obj_code != 0:
+            vals[1] = bw1_code_to_new[obj_code]
+        vals[4] = relocate_bw1_flag(vals[4])
+        vals[5] = relocate_bw1_script_id(vals[5])
+        out.extend(NPC_STRUCT.pack(*vals))
+        off += NPC_STRUCT.size
+
+    # Warps (20B)
+    for _ in range(wp_cnt):
+        dest_zone, dest_warp, direction, trans, rail, tail = WARP_STRUCT.unpack_from(data, off)
+        if dest_zone != 0xFFFF:
+            dest_zone += VOL3_BW1_ZONE_BASE
+        out.extend(WARP_STRUCT.pack(dest_zone, dest_warp, direction, trans, rail, tail))
+        off += WARP_STRUCT.size
+
+    # Triggers (22B)
+    for _ in range(tr_cnt):
+        scr, val, var_id, u3, u4, mid, tail_u16 = TRIGGER_STRUCT.unpack_from(data, off)
+        out.extend(
+            TRIGGER_STRUCT.pack(
+                relocate_bw1_script_id(scr),
+                val,
+                relocate_bw1_work(var_id),
+                u3,
+                u4,
+                mid,
+                tail_u16,
+            )
+        )
+        off += TRIGGER_STRUCT.size
+
+    # Init scripts trailer (relocate any saved var refs in conditional init scripts)
+    # Structure: u32 init_size followed by entries of type/script or (type, offset)
+    out.extend(data[off:])
+    assert len(out) == len(data), f"Entity size drift: {len(out)} != {len(data)}"
+    assert struct.unpack_from("<I", out, 0)[0] == body_sz
+    return bytes(out)
+
+
+def relocate_zone_header(rec: bytes, bgm_map: dict[int, int], cold_storage_place_id: int = 36) -> bytes:
+    vals = list(ZONE_STRUCT.unpack(rec))
+    # map_type(0), npc_cache(1), area(2), matrix(3), scripts(4), init_scripts(5), text(6),
+    # bgm[4](7..10), encounters(11), entities(12), parent(13), place(14), env(15), flags(16),
+    # cam_bound(17), icon(18), fly_x(19), fly_y(20), fly_z(21)
+    vals[1] = 24  # NPC_CACHE_NONE: always read relocated actors directly from a/0/4/7[0]
+    vals[2] += VOL3_BW1_AREA_BASE
+    vals[3] += VOL3_BW1_MATRIX_BASE
+    vals[4] += VOL3_BW1_SCRIPT_FILE_BASE
+    vals[5] += VOL3_BW1_SCRIPT_FILE_BASE
+    vals[6] += VOL3_BW1_TEXT_BANK_BASE
+    for i in range(7, 11):
+        vals[i] = bgm_map.get(vals[i], vals[i])
+    enc_raw = vals[11]
+    enc_tbl = enc_raw & 0x1FFF
+    if enc_tbl != 0x1FFF:
+        vals[11] = (enc_raw & ~0x1FFF) | (enc_tbl + VOL3_BW1_ENCOUNTER_BASE)
+    vals[12] += VOL3_BW1_ENTITY_BASE
+    vals[13] += VOL3_BW1_ZONE_BASE
+    # BW1 has no place-name icons (0 everywhere), and Black 2's file at icon 0 + 2 isn't a sprite:
+    # entering a map would crash the banner. Use Black 2's generic banner icon.
+    if vals[18] & 0x1FFF == 0:
+        vals[18] |= 15
+    if (vals[14] & 0x3FF) == 36 and cold_storage_place_id != 36:
+        vals[14] = (vals[14] & ~0x3FF) | (cold_storage_place_id & 0x3FF)
+    return ZONE_STRUCT.pack(*vals)
+
+
+# Habitat icon for BW1 places Black 2 has no habitat for.
+BW1_ONLY_HABITAT_ICONS = {
+    10: 6,  # Driftveil City (water)
+    23: 0,  # Route 10
+    36: 3,  # Cold Storage
+    40: 5,  # Victory Road
+    59: 3,  # Challenger's Cave
+    73: 3,  # Trial Chamber
+    74: 3,  # Guidance Chamber
+}
+# The save has 70 habitat slots and Black 2 uses 57; BW1-only areas take the rest.
+BW1_HABITAT_SPARE_SLOTS = range(57, 70)
+BW1_HABITAT_MAX_SPECIES = 30
+BW1_HABITAT_ENTRY = struct.Struct("<HBBB3x")  # zone, file, bw2 file (0xFF if none), save slot
+
+
+BW1_XTRANS_SCRIPT_FILE = 63     # BW1 a/1/3/1: faces + backgrounds are [0..62], call k's script is file 62+k
+BW1_XTRANS_TEXT_BANK = 192      # BW1 a/0/0/2: call k's text is bank 191+k
+BW1_TRAINER_CARD_TEXT_BANK = 187  # BW1 a/0/0/2: the badge case's leader and badge lines
+BW1_TOWNMAP_TEXT_BANK = 185       # BW1 a/0/0/2: the town map's descriptions and landmarks
+TOWNMAP_PLACE_SIZE = 54           # 27 u16 parameters (town_map_data.h)
+TOWNMAP_PLACE_SLOTS = 85          # Black 2's TOWNMAP_PLACE_COUNT: the Pokédex map loops over every slot
+
+
+def import_bw1_town_map(bw1_gra: list[bytes], bw1_data: bytes, v2_gra: list[bytes], v2_data: list[bytes]) -> dict:
+    """Act I's town map: BW1's art after Black 2's, and BW1's places padded to Black 2's slot count."""
+    if len(v2_gra) != VOL3_BW1_TOWNMAP_GRA_BASE or len(bw1_gra) != VOL3_BW1_TOWNMAP_GRA_COUNT:
+        raise ValueError(f"town map art: Black 2 has {len(v2_gra)} files, BW1 {len(bw1_gra)}")
+    if len(v2_data) != VOL3_BW1_TOWNMAP_DATA_FILE or len(bw1_data) != VOL3_BW1_TOWNMAP_PLACE_COUNT * TOWNMAP_PLACE_SIZE:
+        raise ValueError(f"town map data: Black 2 has {len(v2_data)} files, BW1 {len(bw1_data)} bytes")
+    # A slot no place uses: no zone, flags or text, and its touch capsule off the screen.
+    pad = struct.pack("<27H", 0xFFFF, 0, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 0, 1, 0, 0, 0,
+                      0xFFFF, 0xFFFF, 0xFFFF, *([0xFFFF] * 6), 0, 1023, 1023)
+    v2_gra += bw1_gra
+    v2_data.append(bw1_data + pad * (TOWNMAP_PLACE_SLOTS - VOL3_BW1_TOWNMAP_PLACE_COUNT))
+    return {"art_files": len(bw1_gra), "places": VOL3_BW1_TOWNMAP_PLACE_COUNT}
+
+
+def build_bw1_area_maps(n176: list[bytes], bw1_data: bytes, zd_b1: bytes, enc_out: list[bytes]) -> list[bytes]:
+    """Act I's Pokédex area maps from its own encounter tables, one per Black 2 area file, in BW1's place order."""
+    from tools.vol2.vol2_lib import build_area_files
+
+    if len(n176) != VOL3_BW1_AREA_FILE_BASE:
+        raise ValueError(f"a/1/7/6 has {len(n176)} files; Act I's area maps expect to start at {VOL3_BW1_AREA_FILE_BASE}")
+    place_encs: dict[int, list[int]] = {}
+    for i in range(len(zd_b1) // ZONE_STRUCT.size):
+        vals = ZONE_STRUCT.unpack_from(zd_b1, i * ZONE_STRUCT.size)
+        if vals[11] & 0x1FFF != 0x1FFF:
+            place_encs.setdefault(vals[14] & 0x3FF, []).append(VOL3_BW1_ENCOUNTER_BASE + (vals[11] & 0x1FFF))
+    slot_encs = []
+    for slot in range(VOL3_BW1_TOWNMAP_PLACE_COUNT):
+        zone = struct.unpack_from("<H", bw1_data, slot * TOWNMAP_PLACE_SIZE)[0]
+        pid = ZONE_STRUCT.unpack_from(zd_b1, zone * ZONE_STRUCT.size)[14] & 0x3FF
+        slot_encs.append(tuple(place_encs.get(pid, ())))
+    return build_area_files(slot_encs, enc_out, VOL3_BW1_AREA_FILE_BASE, TOWNMAP_PLACE_SLOTS)
+
+
+def convert_bw1_xtransceiver_script(blob: bytes) -> bytes:
+    """BW1 call header is persons u8[4] + backgrounds u8[4]; BW2's is persons u8[4] + zones u16[4].
+
+    Persons move to the BW1 person range and the zone slots carry BW1 background ids (0 forest,
+    1 desert), which the patched script mode reads for BW1 calls. Commands share BW2's format.
+    """
+    persons = [p if p == 0xFF else VOL3_BW1_XTRANS_PERSON_BASE + p for p in blob[:4]]
+    if any(p != 0xFF and p >= VOL3_BW1_XTRANS_PERSON_BASE + 6 for p in persons) or any(b > 1 for b in blob[4:8]):
+        raise ValueError(f"unexpected BW1 Xtransceiver call header {blob[:8].hex()}")
+    return bytes(persons) + struct.pack("<4H", *blob[4:8]) + blob[8:]
+
+
+def import_bw1_xtransceiver(
+    bw1_tvt: list[bytes], bw1_text: list[bytes],
+    v2_scripts: list[bytes], v2_gfx: list[bytes], v2_text: list[bytes],
+) -> dict:
+    """Act I's Xtransceiver calls: BW1's scripts, talk banks, faces and backgrounds, appended after BW2's."""
+    for name, have, want in (
+        ("a/2/3/4", len(v2_scripts), VOL3_BW1_XTRANS_SCRIPT_BASE),
+        ("a/1/3/2", len(v2_gfx), VOL3_BW1_XTRANS_GFX_BASE),
+        ("a/0/0/2", len(v2_text), VOL3_BW1_XTRANS_TEXT_BASE),
+    ):
+        if have != want:
+            raise ValueError(f"{name} has {have} files; BW1 Xtransceiver data expects to start at {want}")
+    calls = range(VOL3_BW1_XTRANS_CALL_COUNT)
+    v2_scripts += [convert_bw1_xtransceiver_script(bw1_tvt[BW1_XTRANS_SCRIPT_FILE + k]) for k in calls]
+    v2_text += [bw1_text[BW1_XTRANS_TEXT_BANK + k] for k in calls]
+    v2_gfx += bw1_tvt[:BW1_XTRANS_SCRIPT_FILE]
+    return {"calls": len(calls), "gfx_files": BW1_XTRANS_SCRIPT_FILE}
+
+
+def check_bw1_only_place_zones(zd_v2: bytes, zd_b1: bytes, places_v2: list[str], places_b1: list[str]) -> list[int]:
+    """BW1 zones with no Black 2 counterpart at the same number must match vol3_campaign.c.
+
+    A zone has none when its place differs, or when Black 2 leaves it without BW1's wild Pokemon.
+    """
+    def zone(zd: bytes, z: int, names: list[str]) -> tuple[str, bool]:
+        vals = ZONE_STRUCT.unpack_from(zd, z * ZONE_STRUCT.size)
+        pid = vals[14] & 0x3FF
+        return (names[pid] if pid < len(names) else f"#{pid}"), (vals[11] & 0x1FFF) != 0x1FFF
+
+    def bw1_only(z: int) -> bool:
+        if z >= len(zd_v2) // ZONE_STRUCT.size:
+            return True
+        (place_b1, wild_b1), (place_v2, wild_v2) = zone(zd_b1, z, places_b1), zone(zd_v2, z, places_v2)
+        return place_b1 != place_v2 or (wild_b1 and not wild_v2)
+
+    expected = [z for z in range(len(zd_b1) // ZONE_STRUCT.size) if bw1_only(z)]
+    source = (ROOT / "compat/boundless-vol3/src/vol3_campaign.c").read_text()
+    table = re.search(r"kBw1OnlyPlaceZones\[\] = \{([^}]*)\}", source)
+    native = [int(v) for v in re.findall(r"(\d+)u", table.group(1))] if table else None
+    if native != expected:
+        raise ValueError(f"vol3_campaign.c kBw1OnlyPlaceZones {native} != cartridges' BW1-only places {expected}")
+    return expected
+
+
+def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) -> dict:
+    """Append Act I's habitat table and files to a/2/9/6.
+
+    Each BW1 place with wild encounters gets a habitat file built from its imported encounter
+    tables; a place with more species than a habitat page holds is split by zone. The first area
+    of a place Black 2 also has shares that place's save slot (the runtime resolves it from the
+    Black 2 file id: the slot is the place's index in pokedex_common.c's table).
+    """
+    from tools.vol2.vol2_lib import HABITAT_ENC_MAP, build_habitat_file
+
+    if len(n296) != VOL3_BW1_HABITAT_TABLE_FILE:
+        raise ValueError(f"a/2/9/6 has {len(n296)} files; expected {VOL3_BW1_HABITAT_TABLE_FILE} before Act I habitats")
+    places: dict[int, list[tuple[int, int]]] = {}
+    for i in range(len(zd_b1) // ZONE_STRUCT.size):
+        vals = ZONE_STRUCT.unpack_from(zd_b1, i * ZONE_STRUCT.size)
+        enc = vals[11] & 0x1FFF
+        if enc != 0x1FFF:
+            places.setdefault(vals[14] & 0x3FF, []).append((VOL3_BW1_ZONE_BASE + i, VOL3_BW1_ENCOUNTER_BASE + enc))
+    bw2_by_place = {pid: hidx for hidx, (pid, _name, _eids) in HABITAT_ENC_MAP.items()}
+    encounters = SimpleNamespace(files=enc_out)
+    spare = iter(BW1_HABITAT_SPARE_SLOTS)
+
+    def habitat(zone_encs: list[tuple[int, int]], icon: int) -> tuple[bytes, int]:
+        blob = build_habitat_file(sorted({e for _z, e in zone_encs}), encounters, icon)
+        return blob, struct.unpack_from("<H", blob, 8)[0]
+
+    entries = bytearray()
+    zones = bytearray()
+    files = list(n296) + [b""]
+    for pid, zone_encs in sorted(places.items()):
+        bw2_file = bw2_by_place.get(pid)
+        if bw2_file is not None:
+            icon = struct.unpack_from("<H", n296[bw2_file], 6)[0]
+        elif pid in BW1_ONLY_HABITAT_ICONS:
+            icon = BW1_ONLY_HABITAT_ICONS[pid]
+        else:
+            raise ValueError(f"BW1 place {pid} has encounters but no habitat icon")
+        areas: list[list[tuple[int, int]]] = [[]]
+        for zone_enc in zone_encs:
+            if areas[-1] and habitat(areas[-1] + [zone_enc], icon)[1] > BW1_HABITAT_MAX_SPECIES:
+                areas.append([])
+            areas[-1].append(zone_enc)
+        for n, area in enumerate(areas):
+            blob, count = habitat(area, icon)
+            if count > BW1_HABITAT_MAX_SPECIES:
+                raise ValueError(f"BW1 zone {area[0][0]} alone has {count} habitat species (max {BW1_HABITAT_MAX_SPECIES})")
+            shared = bw2_file is not None and n == 0
+            slot = 0xFF if shared else next(spare, None)
+            if slot is None:
+                raise ValueError("Act I habitats need more save slots than the save's spare 13")
+            file_id = len(files)
+            if file_id > 0xFF:
+                raise ValueError("Act I habitat files exceed the u8 file id")
+            files.append(blob)
+            rep_zone = area[0][0]
+            entries.extend(BW1_HABITAT_ENTRY.pack(rep_zone, file_id, bw2_file if shared else 0xFF, slot))
+            for zone, _enc in area:
+                zones.extend(struct.pack("<HH", zone, rep_zone))
+    n_areas = len(entries) // BW1_HABITAT_ENTRY.size
+    files[VOL3_BW1_HABITAT_TABLE_FILE] = (
+        b"V3HB" + struct.pack("<HH", n_areas, len(zones) // 4) + bytes(entries) + bytes(zones)
+    )
+    return {"files": files, "areas": n_areas, "zones": len(zones) // 4, "table_file": VOL3_BW1_HABITAT_TABLE_FILE}
+
+
+# Exact BW1 -> BW2 FIELD_BILLBOARD_ANIM_SETS index permutation (derived from matching
+# FieldActorConfig records between Pokemon Black a/0/4/8 and Black 2 a/0/4/7).
+BW1_TO_BW2_SPRITE_CONTROLLER: dict[int, int] = {
+    1: 1,
+    4: 5,
+    5: 2,
+    6: 3,
+    7: 6,
+    8: 4,
+    9: 7,
+    10: 8,
+    11: 9,
+    12: 15,
+    13: 13,
+    14: 14,
+    15: 10,
+    16: 11,
+    17: 12,
+    18: 24,
+    19: 22,
+    21: 23,
+    22: 25,
+    23: 16,  # Cheren
+    24: 17,  # Bianca
+    25: 18,  # N
+    26: 19,
+    27: 20,
+    28: 21,
+    29: 26,
+}
+
+
+def _nsbmd_textures(model: bytes) -> tuple[int, int, int, dict[str, int], dict[str, int]]:
+    """TEX0 offset, texture/palette data offsets and the texture/palette dictionaries of an NSBMD."""
+    if model[:4] != b"BMD0":
+        raise ValueError("not an NSBMD")
+    sections = struct.unpack_from(f"<{struct.unpack_from('<H', model, 0xE)[0]}I", model, 0x10)
+    tex0 = next(o for o in sections if model[o : o + 4] == b"TEX0")
+
+    def entries(d: int) -> dict[str, int]:
+        count = model[d + 1]
+        entry = d + struct.unpack_from("<H", model, d + 6)[0]
+        unit, names = struct.unpack_from("<HH", model, entry)
+        return {
+            model[entry + names + 16 * i : entry + names + 16 * i + 16].rstrip(b"\0").decode("ascii"): entry + 4 + i * unit
+            for i in range(count)
+        }
+
+    textures = {k: (struct.unpack_from("<I", model, v)[0] & 0xFFFF) << 3 for k, v in entries(tex0 + struct.unpack_from("<H", model, tex0 + 0xE)[0]).items()}
+    palettes = {k: struct.unpack_from("<H", model, v)[0] << 3 for k, v in entries(tex0 + struct.unpack_from("<H", model, tex0 + 0x34)[0]).items()}
+    return tex0, struct.unpack_from("<I", model, tex0 + 0x14)[0], struct.unpack_from("<I", model, tex0 + 0x38)[0], textures, palettes
+
+
+def swap_intro_panels(model: bytes, style_model: bytes) -> bytes:
+    """Puts the style model's right-hand panel (Hilbert) in the gender model's boy panel (Nate).
+
+    Both are the intro's 128x256 8bpp character panels, two animation frames each.
+    """
+    out = bytearray(model)
+    tex0, tex_data, pal_data, textures, palettes = _nsbmd_textures(model)
+    s_tex0, s_tex_data, s_pal_data, s_textures, s_palettes = _nsbmd_textures(style_model)
+    for frame in ("1", "2"):
+        dst, src = f"int_swan_m.{frame}", f"int_swan_f.{frame}"
+        d, s = tex0 + tex_data + textures[dst], s_tex0 + s_tex_data + s_textures[src]
+        out[d : d + 128 * 256] = style_model[s : s + 128 * 256]
+        d, s = tex0 + pal_data + palettes[dst + "_pl"], s_tex0 + s_pal_data + s_palettes[src + "_pl"]
+        out[d : d + 512] = style_model[s : s + 512]
+    return bytes(out)
+
+
+def merge_actor_tables(bb2_tbl_bytes: bytes, bw1_tbl_bytes: bytes) -> tuple[bytes, dict[int, int]]:
+    """Preserve BB2's GetIndexOfObjID indices, pad to VOL3_BW1_ACTOR_TABLE_BASE,
+    and append BW1's FieldActorConfig records densely at `VOL3_BW1_OBJ_CODE_BASE + idx`."""
+    bb2_cnt = struct.unpack_from("<I", bb2_tbl_bytes, 0)[0]
+    bw1_cnt = struct.unpack_from("<I", bw1_tbl_bytes, 0)[0]
+    if bb2_cnt > VOL3_BW1_ACTOR_TABLE_BASE:
+        raise ValueError(f"BB2 actor table ({bb2_cnt}) exceeds VOL3_BW1_ACTOR_TABLE_BASE ({VOL3_BW1_ACTOR_TABLE_BASE})")
+    if bw1_cnt > VOL3_BW1_ACTOR_COUNT_MAX:
+        raise ValueError(f"BW1 actor table ({bw1_cnt}) exceeds VOL3_BW1_ACTOR_COUNT_MAX ({VOL3_BW1_ACTOR_COUNT_MAX})")
+
+    bb2_recs = [
+        ACTOR_STRUCT.unpack_from(bb2_tbl_bytes, 4 + i * ACTOR_STRUCT.size)
+        for i in range(bb2_cnt)
+    ]
+    bb2_by_uid = {r[0]: r for r in bb2_recs}
+    dummy_rec = (0,) * 21
+    while len(bb2_recs) < VOL3_BW1_ACTOR_TABLE_BASE:
+        bb2_recs.append(dummy_rec)
+
+    bw1_recs = []
+    bw1_code_to_new: dict[int, int] = {}
+    for i in range(bw1_cnt):
+        vals = list(ACTOR_STRUCT.unpack_from(bw1_tbl_bytes, 4 + i * ACTOR_STRUCT.size))
+        orig_code = vals[0]
+        new_code = VOL3_BW1_OBJ_CODE_BASE + i
+        if orig_code != 0xFFFF:
+            bw1_code_to_new[orig_code] = new_code
+        vals[0] = new_code
+        # Remap BW1 billboard animation controller index to BW2's FIELD_BILLBOARD_ANIM_SETS.
+        # Keep BW1's original spriteAtlasSize (vals[7]) because the texture comes from BW1 a/0/4/9.
+        if vals[1] == 1:
+            ref = bb2_by_uid.get(orig_code)
+            if ref is not None and ref[1] == 1 and ref[2] == vals[2]:
+                vals[8] = ref[8]
+            elif vals[8] in BW1_TO_BW2_SPRITE_CONTROLLER:
+                vals[8] = BW1_TO_BW2_SPRITE_CONTROLLER[vals[8]]
+        # Relocate rscIndices (resource1=vals[15], resource2=vals[16], animations=vals[17..19])
+        if vals[1] != 0 and vals[15] != 0xFFFF:
+            vals[15] += VOL3_BW1_OW_GFX_BASE
+        for slot in range(16, 20):
+            if vals[slot] != 0xFFFF and vals[slot] != 0:
+                vals[slot] += VOL3_BW1_OW_GFX_BASE
+        bw1_recs.append(tuple(vals))
+
+    all_recs = bb2_recs + bw1_recs
+    out = bytearray(struct.pack("<I", len(all_recs)))
+    for r in all_recs:
+        out.extend(ACTOR_STRUCT.pack(*r))
+    return bytes(out), bw1_code_to_new
+
+
+def extract_bw1_height_tables(bw1_rom: ndspy.rom.NintendoDSRom) -> bytes:
+    """Extract BW1 ov021 MAP_HEIGHT_SLOPE_TABLE (328x3 s16) and MAP_HEIGHT_OFFSET_TABLE (1314 s32)."""
+    ov21 = bw1_rom.loadArm9Overlays([21])[21]
+    slope_off = BW1_OV021_SLOPE_TABLE_ADDR - ov21.ramAddress
+    offset_off = BW1_OV021_OFFSET_TABLE_ADDR - ov21.ramAddress
+    slope_bytes = bytes(ov21.data[slope_off : slope_off + VOL3_BW1_SLOPE_TABLE_COUNT * 6])
+    offset_bytes = bytes(ov21.data[offset_off : offset_off + VOL3_BW1_OFFSET_TABLE_COUNT * 4])
+    s0 = struct.unpack_from("<hhh", slope_bytes, 0)
+    o0 = struct.unpack_from("<i", offset_bytes, 0)[0]
+    if s0 != (0, 0x0FFE, 0) or o0 != 0:
+        raise ValueError(f"Unexpected BW1 ov021 height tables: slope[0]={s0}, offset[0]={o0}")
+    return (
+        b"V3HT"
+        + struct.pack("<II", VOL3_BW1_SLOPE_TABLE_COUNT, VOL3_BW1_OFFSET_TABLE_COUNT)
+        + slope_bytes
+        + offset_bytes
+    )
+
+
+HIDDEN_ITEM_STRUCT = struct.Struct("<HBBHHH")  # HiddenItem in event_hidden_item.h
+BW2_HIDDEN_ITEM_FLAG_START = 0x0B04  # HIDDEN_ITEM_FLAG_START: the engine reads an item's flag as index + this
+BW1_HIDDEN_ITEM_SCRIPT_FILE = 865  # BW1 a/0/5/7: scripts 8000+k
+
+
+def extract_bw1_hidden_items(bw1_rom: ndspy.rom.NintendoDSRom, bw1_scripts: list[bytes]) -> bytes:
+    """BW1's hidden item table, relocated so Black 2's dowsing and pickup code read Act I's items.
+
+    Each record keeps BW1's position and outdoors/respawn bits, moves to its Vol. 3 zone, and turns
+    its index into the saved BW1 flag the item's own script sets (BW1 flag 0x384+k)."""
+    ov10 = bw1_rom.loadArm9Overlays([10])[10]
+    table = BW1_OV010_HIDDEN_ITEM_TABLE_ADDR - ov10.ramAddress
+    scripts = bw1_scripts[BW1_HIDDEN_ITEM_SCRIPT_FILE]
+    out = bytearray(b"V3HI" + struct.pack("<I", VOL3_BW1_HIDDEN_ITEM_COUNT))
+    for k in range(VOL3_BW1_HIDDEN_ITEM_COUNT):
+        index, outdoors, respawn, zone, x, z = HIDDEN_ITEM_STRUCT.unpack_from(ov10.data, table + k * HIDDEN_ITEM_STRUCT.size)
+        start = 4 + 4 * k + struct.unpack_from("<I", scripts, 4 * k)[0]
+        # ActorsPauseAll; WorkSet 0x8000 item; WorkSet 0x8001 count; WorkSet 0x8002 flag
+        sets_flag = scripts[start : start + 2] == b"\x2e\x00" and scripts[start + 14 : start + 18] == b"\x2a\x00\x02\x80"
+        flag = struct.unpack_from("<H", scripts, start + 18)[0] if sets_flag else None
+        if index != k or zone >= VOL3_BW1_ZONE_COUNT or flag != BW1_HIDDEN_ITEM_FLAG_START + k:
+            raise ValueError(f"Unexpected BW1 hidden item {k}: index={index} zone={zone} script {VOL3_BW1_HIDDEN_ITEM_SCRIPT_START + k} flag={flag}")
+        bw1_flag = VOL3_BW1_FLAG_BASE + BW1_HIDDEN_ITEM_FLAG_START + k
+        out += HIDDEN_ITEM_STRUCT.pack(bw1_flag - BW2_HIDDEN_ITEM_FLAG_START, outdoors, respawn, VOL3_BW1_ZONE_BASE + zone, x, z)
+    return bytes(out)
+
+
+def extract_bw1_global_script_table(bw1_rom: ndspy.rom.NintendoDSRom) -> list[dict]:
+    ov10 = bw1_rom.loadArm9Overlays([10])[10]
+    off = 0x021701A8 - ov10.ramAddress
+    rows = []
+    for i in range(128):
+        start, end, fid, arc, msg = struct.unpack_from("<5H", ov10.data, off + i * 10)
+        if start == 0 and end == 0:
+            break
+        if start < 1000 or end < start or fid >= 900:
+            break
+        rows.append(
+            {
+                "start": start,
+                "end": end,
+                "file_id": fid + VOL3_BW1_SCRIPT_FILE_BASE,
+                "message_arc_id": arc,
+                "message_file_number": (msg + VOL3_BW1_TEXT_BANK_BASE) if arc == 3 else msg,
+                "raw_file_id": fid,
+                "raw_message_file": msg,
+            }
+        )
+    return rows
+
+
+def build_vol3_pak(
+    vol2_rom_path: Path,
+    bw1_rom_path: Path,
+    out_dir: Path,
+    *,
+    local_3d_bgs: bool,
+) -> dict:
+    t0 = time.monotonic()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    bw1_sha1 = sha1_file(bw1_rom_path)
+    if bw1_sha1 != BW1_BLACK_US_SHA1:
+        raise ValueError(
+            f"BW1 ROM SHA-1 mismatch: got {bw1_sha1}, expected {BW1_BLACK_US_SHA1} (Pokemon Black US/EU IRBO)"
+        )
+    vol2_sha1 = sha1_file(vol2_rom_path)
+
+    print(f"[vol3-pak] Loading Vol. 2 ROM: {vol2_rom_path.name} ({vol2_sha1[:12]}...)")
+    vol2 = ndspy.rom.NintendoDSRom.fromFile(str(vol2_rom_path))
+    bg_mode = battle_bg_mode(bytes(vol2.getFileByName("a/1/5/1")))
+    if bg_mode != ("local" if local_3d_bgs else "definitive"):
+        raise ValueError(
+            f"{vol2_rom_path.name} carries {bg_mode} 3D battle backgrounds, but this build expects "
+            f"{'local' if local_3d_bgs else 'definitive'}; rebuild Vol. II with the same LOCAL_3D_BGS"
+        )
+    print(f"[vol3-pak] Loading BW1 ROM:    {bw1_rom_path.name} ({bw1_sha1[:12]}...)")
+    bw1 = ndspy.rom.NintendoDSRom.fromFile(str(bw1_rom_path))
+
+    # Build SDAT BGM remap table & append all 27 authentic BW1-only BGM tracks into swan_sound_data.sdat
+    bw1_sdat = bw1.files[bw1.filenames.idOf("wb_sound_data.sdat")]
+    sdat_fid = vol2.filenames.idOf("swan_sound_data.sdat")
+    bw2_sdat = vol2.files[sdat_fid]
+    merged_sdat, bgm_map, imported_bgms = merge_bw1_bgm_into_sdat(bw1_sdat, bw2_sdat)
+    vol2.files[sdat_fid] = merged_sdat
+    print(
+        f"[vol3-pak] SDAT BGM merged: {len(bgm_map)} sequences mapped, "
+        f"{len(imported_bgms)} authentic BW1-only BGM tracks appended (IDs {imported_bgms[0][1]}..{imported_bgms[-1][1]}, "
+        f"+{(len(merged_sdat) - len(bw2_sdat)) / (1024 * 1024):.2f} MiB)"
+    )
+
+    def load_narc(rom: ndspy.rom.NintendoDSRom, path: str) -> list[bytes]:
+        return list(ndspy.narc.NARC(rom.files[rom.filenames.idOf(path)]).files)
+
+    def save_narc(rom: ndspy.rom.NintendoDSRom, path: str, files: list[bytes]) -> int:
+        n = ndspy.narc.NARC()
+        n.files = files
+        blob = n.save()
+        fid = rom.filenames.idOf(path)
+        rom.files[fid] = blob
+        return len(blob)
+
+    stats: dict[str, dict] = {}
+
+    # 1. Map Chunks (a/0/0/8)
+    m_v2 = load_narc(vol2, "a/0/0/8")
+    m_b1 = load_narc(bw1, "a/0/0/8")
+    m_out = pad_and_extend_narc(m_v2, VOL3_BW1_MAP_BASE, m_b1)
+    stats["a/0/0/8"] = {"base": VOL3_BW1_MAP_BASE, "added": len(m_b1), "total": len(m_out), "bytes": save_narc(vol2, "a/0/0/8", m_out)}
+
+    # 2. Map Matrices (a/0/0/9)
+    mat_v2 = load_narc(vol2, "a/0/0/9")
+    mat_b1 = [relocate_matrix(x) for x in load_narc(bw1, "a/0/0/9")]
+    mat_out = pad_and_extend_narc(mat_v2, VOL3_BW1_MATRIX_BASE, mat_b1)
+    stats["a/0/0/9"] = {"base": VOL3_BW1_MATRIX_BASE, "added": len(mat_b1), "total": len(mat_out), "bytes": save_narc(vol2, "a/0/0/9", mat_out)}
+
+    # 2b. Dynamic Map Replacements (a/0/1/0: messy bedroom, N's Castle, seasonal snow, bridges)
+    mr_v2 = load_narc(vol2, "a/0/1/0")[0]
+    mr_b1 = load_narc(bw1, "a/0/1/0")[0]
+    mr_out = bytearray(mr_v2)
+    mr_added = 0
+    for off in range(0, len(mr_b1), 16):
+        entry_id, kind, cond, v0, v1, v2, v3, v4, pad = struct.unpack_from("<HBBHHHHHH", mr_b1, off)
+        vals = [v0, v1, v2, v3, v4]
+        active_n = 4 if cond == 0 else (5 if cond == 2 else 2)
+        val_base = VOL3_BW1_MAP_BASE if kind == 0 else VOL3_BW1_MATRIX_BASE
+        for k in range(active_n):
+            vals[k] = (vals[k] + val_base) & 0xFFFF
+        mr_out.extend(struct.pack("<HBBHHHHHH", (entry_id + VOL3_BW1_MATRIX_BASE) & 0xFFFF, kind, cond, *vals, pad))
+        mr_added += 1
+    stats["a/0/1/0"] = {"added": mr_added, "total": len(mr_out) // 16, "bytes": save_narc(vol2, "a/0/1/0", [bytes(mr_out)])}
+
+    # 3. Map Textures (a/0/1/4)
+    tex_v2 = load_narc(vol2, "a/0/1/4")
+    tex_b1 = load_narc(bw1, "a/0/1/4")
+    tex_out = pad_and_extend_narc(tex_v2, VOL3_BW1_TEX_BASE, tex_b1)
+    stats["a/0/1/4"] = {"base": VOL3_BW1_TEX_BASE, "added": len(tex_b1), "total": len(tex_out), "bytes": save_narc(vol2, "a/0/1/4", tex_out)}
+
+    # 4. Exterior & Interior Props + Prop Textures
+    for label, v2_p, b1_p, base in [
+        ("ext_prop_models", "a/2/2/5", "a/2/2/9", VOL3_BW1_EXT_PROP_BASE),
+        ("int_prop_models", "a/2/2/6", "a/2/3/0", VOL3_BW1_INT_PROP_BASE),
+        ("ext_prop_tex", "a/1/7/4", "a/1/7/6", VOL3_BW1_EXT_PROP_BASE),
+        ("int_prop_tex", "a/1/7/5", "a/1/7/7", VOL3_BW1_INT_PROP_BASE),
+    ]:
+        f_v2 = load_narc(vol2, v2_p)
+        f_b1 = load_narc(bw1, b1_p)
+        f_out = pad_and_extend_narc(f_v2, base, f_b1)
+        stats[v2_p] = {"label": label, "base": base, "added": len(f_b1), "total": len(f_out), "bytes": save_narc(vol2, v2_p, f_out)}
+
+    # 5. AreaData (a/0/1/3 raw 10-byte array)
+    ad_v2 = vol2.files[vol2.filenames.idOf("a/0/1/3")]
+    ad_b1 = bw1.files[bw1.filenames.idOf("a/0/1/3")]
+    v2_area_cnt = len(ad_v2) // AREA_STRUCT.size
+    b1_area_cnt = len(ad_b1) // AREA_STRUCT.size
+    if v2_area_cnt > VOL3_BW1_AREA_BASE:
+        raise ValueError(f"Vol. 2 areas ({v2_area_cnt}) > VOL3_BW1_AREA_BASE ({VOL3_BW1_AREA_BASE})")
+    ad_out = bytearray(ad_v2)
+    ad_out.extend(b"\0" * ((VOL3_BW1_AREA_BASE - v2_area_cnt) * AREA_STRUCT.size))
+    for i in range(b1_area_cnt):
+        ad_out.extend(relocate_area_record(i, ad_b1[i * AREA_STRUCT.size : (i + 1) * AREA_STRUCT.size]))
+    vol2.files[vol2.filenames.idOf("a/0/1/3")] = bytes(ad_out)
+    stats["a/0/1/3"] = {"base": VOL3_BW1_AREA_BASE, "added": b1_area_cnt, "total": len(ad_out) // AREA_STRUCT.size, "bytes": len(ad_out)}
+
+    # 6. OW Graphics (a/0/4/8 <- BW1 a/0/4/9) & Field Actor Table (a/0/4/7 <- BW1 a/0/4/8)
+    ow_v2 = load_narc(vol2, "a/0/4/8")
+    ow_b1 = load_narc(bw1, "a/0/4/9")
+    ow_out = pad_and_extend_narc(ow_v2, VOL3_BW1_OW_GFX_BASE, ow_b1)
+    stats["a/0/4/8"] = {"base": VOL3_BW1_OW_GFX_BASE, "added": len(ow_b1), "total": len(ow_out), "bytes": save_narc(vol2, "a/0/4/8", ow_out)}
+
+    tbl_v2 = load_narc(vol2, "a/0/4/7")[0]
+    tbl_b1 = load_narc(bw1, "a/0/4/8")[0]
+    merged_tbl, bw1_code_to_new = merge_actor_tables(tbl_v2, tbl_b1)
+    stats["a/0/4/7"] = {
+        "table_base": VOL3_BW1_ACTOR_TABLE_BASE,
+        "added_codes": len(bw1_code_to_new),
+        "bytes": save_narc(vol2, "a/0/4/7", [merged_tbl]),
+    }
+
+    # 7. Story Text (a/0/0/3)
+    txt_v2 = load_narc(vol2, "a/0/0/3")
+    txt_v2[169] = lookout_dialogue(txt_v2[169])
+    txt_b1 = load_narc(bw1, "a/0/0/3")
+    txt_out = pad_and_extend_narc(txt_v2, VOL3_BW1_TEXT_BANK_BASE, txt_b1)
+    stats["a/0/0/3"] = {"base": VOL3_BW1_TEXT_BANK_BASE, "added": len(txt_b1), "total": len(txt_out), "bytes": save_narc(vol2, "a/0/0/3", txt_out)}
+
+    # 8. Field Scripts (a/0/5/6 <- BW1 a/0/5/7)
+    scr_v2 = load_narc(vol2, "a/0/5/6")
+    scr_v2[854] = lookout_script(scr_v2[854])
+    scr_v2[426] = dragonspiral_script(scr_v2[426])
+    scr_b1 = load_narc(bw1, "a/0/5/7")
+    # N's Castle and the fallback tower battle must give the same partner
+    # regardless of which version the host engine reports to the old scripts.
+    for file_id in (426, 556):
+        script = scr_b1[file_id]
+        for species in (643, 644):
+            if script.count(struct.pack("<HHH", 0x178, species, 50)) != 1:
+                raise ValueError(f"Unexpected Act I dragon battle in script {file_id}")
+        scr_b1[file_id] = script.replace(struct.pack("<HHH", 0x178, 644, 50),
+                                         struct.pack("<HHH", 0x178, 643, 50))
+    scr_out = pad_and_extend_narc(scr_v2, VOL3_BW1_SCRIPT_FILE_BASE, scr_b1)
+    stats["a/0/5/6"] = {"base": VOL3_BW1_SCRIPT_FILE_BASE, "added": len(scr_b1), "total": len(scr_out), "bytes": save_narc(vol2, "a/0/5/6", scr_out)}
+
+    # 9. ZoneEntities (a/1/2/6 <- BW1 a/1/2/5) + Inject Act I (BW1) Spread Static Legendary OW Sprites
+    ent_v2 = load_narc(vol2, "a/1/2/6")
+    ent_b1 = [relocate_zone_entities(x, bw1_code_to_new) for x in load_narc(bw1, "a/1/2/5")]
+    zd_b1_pre = load_narc(bw1, "a/0/1/2")[0]
+    statics_spec_path = ROOT / "data" / "vol3" / "statics.json"
+    bw1_statics_injected = 0
+    if statics_spec_path.is_file():
+        statics_spec = json.loads(statics_spec_path.read_text(encoding="utf-8"))
+        shrines_by_ent: dict[int, list[dict]] = {}
+        for st in statics_spec.get("linked_statics", []):
+            if st.get("native_bw1_event", True):
+                continue
+            b1_zone = int(st["bw1_zone"]) - VOL3_BW1_ZONE_BASE
+            if 0 <= b1_zone < (len(zd_b1_pre) // ZONE_STRUCT.size):
+                ent_id = ZONE_STRUCT.unpack_from(zd_b1_pre, b1_zone * ZONE_STRUCT.size)[12]
+                if 0 <= ent_id < len(ent_b1):
+                    shrines_by_ent.setdefault(ent_id, []).append(st)
+        for ent_id, st_list in shrines_by_ent.items():
+            blob = ent_b1[ent_id]
+            if len(blob) < 8:
+                continue
+            body_sz, bg_cnt, ow_cnt, wp_cnt, tr_cnt = struct.unpack_from("<IBBBB", blob, 0)
+            npc_start = 8 + bg_cnt * BG_STRUCT.size
+            npc_end = npc_start + ow_cnt * NPC_STRUCT.size
+            used_uids = {
+                struct.unpack_from("<H", blob, npc_start + i * NPC_STRUCT.size)[0]
+                for i in range(ow_cnt)
+            }
+            next_uid = (max(used_uids) + 1) if used_uids else 0
+            extra = bytearray()
+            for st in st_list:
+                while next_uid in used_uids:
+                    next_uid += 1
+                used_uids.add(next_uid)
+                reloc_flag = VOL3_BW1_FLAG_BASE + int(st["bw1_flag"], 16)
+                extra.extend(
+                    struct.pack(
+                        "<12HIHHi",
+                        next_uid,
+                        int(st["bw1_model_id"]),
+                        0,          # MOVE_CODE_NONE (stationary shrine)
+                        0,          # ACTOR_EVENT_TYPE_NORMAL
+                        reloc_flag, # Routed through vol3_static_is_flag_suppressed()
+                        0,          # Native interaction via vol3_bw1_statics.c
+                        1,          # DIR_DOWN
+                        0, 0, 0,    # userParam0..2
+                        0, 0,       # areaW, areaH
+                        0,          # isRail = FALSE
+                        int(st["bw1_x"]),
+                        int(st["bw1_z"]),
+                        int(st.get("bw1_y_fx", int(st.get("bw1_y", 0)) << 16)),
+                    )
+                )
+                bw1_statics_injected += 1
+            new_hdr = struct.pack("<IBBBB", body_sz + len(extra), bg_cnt, ow_cnt + len(st_list), wp_cnt, tr_cnt)
+            ent_b1[ent_id] = new_hdr + blob[8:npc_end] + bytes(extra) + blob[npc_end:]
+    place_guests(ent_b1, zd_b1_pre, ZONE_STRUCT)
+    ent_out = pad_and_extend_narc(ent_v2, VOL3_BW1_ENTITY_BASE, ent_b1, pad_blob=b"\0\0\0\0")
+    stats["a/1/2/6"] = {
+        "base": VOL3_BW1_ENTITY_BASE,
+        "added": len(ent_b1),
+        "bw1_statics_injected": bw1_statics_injected,
+        "total": len(ent_out),
+        "bytes": save_narc(vol2, "a/1/2/6", ent_out),
+    }
+
+    # 10. Trainers (a/0/9/1 <- BW1 a/0/9/2, a/0/9/2 <- BW1 a/0/9/3)
+    # Remap BW1 trainer classes whose slots were reassigned in BW2 / Boundless Black 2.
+    BW1_TO_BB2_TRAINER_CLASS = {
+        20: 113,  # Leader Burgh -> TRAINER_CLASS_LEADER_BURGH
+        21: 112,  # Leader Elesa -> TRAINER_CLASS_LEADER_ELESA
+        22: 117,  # Leader Clay -> TRAINER_CLASS_LEADER_CLAY
+        23: 114,  # Leader Skyla -> TRAINER_CLASS_LEADER_SKYLA
+        37: 197,  # PKMN Trainer Cheren -> TRAINER_CLASS_PKMN_TRAINER_CHEREN
+        39: 187,  # Team Plasma Grunt M -> TRAINER_CLASS_TEAM_PLASMA_GRUNT_M
+        47: 40,   # Team Plasma N -> TRAINER_CLASS_PKMN_TRAINER_N
+        56: 118,  # Leader Drayden -> TRAINER_CLASS_LEADER_DRAYDEN
+        77: 188,  # Team Plasma Grunt F -> TRAINER_CLASS_TEAM_PLASMA_GRUNT_F
+        82: 189,  # Team Plasma Ghetsis -> TRAINER_CLASS_TEAM_PLASMA_GHETSIS
+        93: 41,   # The Riches Draco -> TRAINER_CLASS_RICH_BOY
+        94: 42,   # The Riches Trish -> TRAINER_CLASS_LADY
+        95: 75,   # The Riches Clairdonna -> TRAINER_CLASS_SOCIALITE
+        96: 76,   # The Riches Zillion -> TRAINER_CLASS_GENTLEMAN
+        98: 42,   # The Riches Susan -> TRAINER_CLASS_LADY
+        99: 41,   # The Riches Miles -> TRAINER_CLASS_RICH_BOY
+        101: 40,  # Team Plasma N (castle) -> TRAINER_CLASS_PKMN_TRAINER_N
+        103: 104, # Unused BW1 class -> TRAINER_CLASS_PKMN_TRAINER_M_104
+    }
+
+    # Load optional Vol. 3 Redux BW1 trainer, Johto boss escalation, and personal stat specs
+    vol3_redux_dir = ROOT / "data" / "vol3"
+    bw1_trainer_overrides: dict[int, dict] = {}
+    bw1_global_policy: dict = {}
+    tr_spec_path = vol3_redux_dir / "bw1_trainers.json"
+    if tr_spec_path.is_file():
+        tr_spec = json.loads(tr_spec_path.read_text(encoding="utf-8"))
+        bw1_global_policy = tr_spec.get("global_bw1_trainer_policy", {})
+        for ov in tr_spec.get("boss_overrides", []):
+            bw1_trainer_overrides[int(ov["bw1_trainer_id"])] = ov
+
+    sp_stats = personal_stats(load_narc(vol2, "a/0/1/6"))
+
+    # First pass: inspect BW1 route trainer max levels so trdata + trpoke stay 100% format-synced
+    trd_b1_raw = load_narc(bw1, "a/0/9/2")
+    trp_b1_raw = load_narc(bw1, "a/0/9/3")
+    bw1_upgraded_route_count = 0
+    route_levels, _ = act_one_teams()
+    fair_rivals = {int(t) for t in bw1_global_policy.get("fair_opening_rival_tids", [])}
+
+    def remap_and_upgrade_bw1_trainer(tid: int, trdata_blob: bytes, trpoke_blob: bytes) -> tuple[bytes, bytes, list[tuple[int, int]]]:
+        nonlocal bw1_upgraded_route_count
+        if len(trdata_blob) < 16:
+            return trdata_blob, trpoke_blob, []
+        out_d = bytearray(trdata_blob)
+        old_cls = out_d[1]
+        if old_cls in BW1_TO_BB2_TRAINER_CLASS:
+            out_d[1] = BW1_TO_BB2_TRAINER_CLASS[old_cls]
+        # Upgrade EVERY BW1 trainer to full Gen 5 smart AI (Basic + CheckBadMove + Expert = 0x07)
+        cur_ai = struct.unpack_from("<I", out_d, 12)[0]
+        struct.pack_into("<I", out_d, 12, cur_ai | int(bw1_global_policy.get("min_ai_flags", 7)))
+
+        ov = bw1_trainer_overrides.get(tid)
+        if ov and ov.get("roster"):
+            out_d[0] = 0x03  # Gen 5 Format 3: custom moves + held items
+            out_d[3] = len(ov["roster"])
+            if "ai_flags" in ov:
+                struct.pack_into("<I", out_d, 12, cur_ai | int(ov["ai_flags"]))
+            out_p = bytearray()
+            mons: list[tuple[int, int]] = []
+            for m in ov["roster"]:
+                iv = max(0, min(255, int(m.get("iv_byte", 200))))
+                ab = int(m.get("ability_slot", 1)) << 4
+                lv = max(1, min(100, int(m["level"])))
+                sp = int(m["species"])
+                fm = int(m.get("form", 0))
+                it = int(m.get("item", 0))
+                mv = list(m.get("moves", [0, 0, 0, 0]))
+                while len(mv) < 4:
+                    mv.append(0)
+                out_p.extend(struct.pack("<BBHHHHHHHH", iv, ab, lv, sp, fm, it, mv[0], mv[1], mv[2], mv[3]))
+                mons.append((sp, lv))
+            return bytes(out_d), bytes(out_p), mons
+
+        data, party, slots = upgrade_route_party(bytes(out_d), trpoke_blob, sp_stats, bw1_global_policy, ov, ace_level=route_levels.get(tid), fair=tid in fair_rivals)
+        if slots:
+            bw1_upgraded_route_count += 1
+        return data, party, slots
+
+    # TRDATA (a/0/9/1 <- BW1 a/0/9/2) + Act III Johto Vault Reunion boss escalation
+    headers, parties = compile_teams(vol2)
+    trd_v2 = list(headers.files)
+    trp_v2_body = list(parties.files[:-1])
+    tr3d_footer = parties.files[-1]
+
+    trd_b1: list[bytes] = []
+    trp_b1: list[bytes] = []
+    bw1_mons_by_tid: list[list[tuple[int, int]]] = []
+    for tid in range(len(trd_b1_raw)):
+        d_new, p_new, mons = remap_and_upgrade_bw1_trainer(tid, trd_b1_raw[tid], trp_b1_raw[tid])
+        trd_b1.append(d_new)
+        trp_b1.append(p_new)
+        bw1_mons_by_tid.append(mons)
+
+    trd_out = pad_and_extend_narc(trd_v2, VOL3_BW1_TRAINER_BASE, trd_b1, pad_blob=trd_v2[0])
+    if max(len(trd_v2), len(trp_v2_body)) > min(GUESTS) or max(GUESTS) >= VOL3_BW1_TRAINER_BASE:
+        raise ValueError("Act I guest slots overlap the trainer banks")
+    guest_records = encode_guests(vol2, GUESTS, trd_v2)
+    for tid, (header, _) in guest_records.items():
+        trd_out[tid] = header
+    stats["a/0/9/1"] = {
+        "base": VOL3_BW1_TRAINER_BASE,
+        "added": len(trd_b1),
+        "bw1_handcrafted_bosses": len(bw1_trainer_overrides),
+        "bw1_upgraded_route_trainers": bw1_upgraded_route_count,
+        "johto_escalated_bosses": len(reunion_bosses()),
+        "total": len(trd_out),
+        "bytes": save_narc(vol2, "a/0/9/1", trd_out),
+    }
+
+    # TRPOKE (a/0/9/2 <- BW1 a/0/9/3) + Full 1,960-trainer x 3-difficulty TR3D table
+    trp_out = pad_and_extend_narc(trp_v2_body, VOL3_BW1_TRAINER_BASE, trp_b1, pad_blob=trp_v2_body[0])
+    tr3d_total_trainers = VOL3_BW1_TRAINER_BASE + len(trp_b1)  # 1344 + 616 = 1960
+    tr3d_buf = bytearray(struct.pack("<4sHHII", b"TR3D", 1, tr3d_total_trainers, 288, 0))
+    tr3d_buf.extend(b"\0" * (tr3d_total_trainers * 288))
+
+    # The rebuilt bank includes all Challenge source IDs and their new slot spreads.
+    tr3d_buf[16:len(tr3d_footer)] = tr3d_footer[16:]
+
+    # Populate ALL 616 BW1 trainers (1344..1959) in TR3D across Easy/Normal/Challenge
+    for b1_tid, mons in enumerate(bw1_mons_by_tid):
+        abs_tid = VOL3_BW1_TRAINER_BASE + b1_tid
+        base_off = 16 + abs_tid * 288
+        if b1_tid in fair_rivals:
+            blk = fair_tr3d_block(len(mons))
+        else:
+            blk = build_tr3d_trainer_block(sp_stats, mons, is_boss=(b1_tid in bw1_trainer_overrides))
+        tr3d_buf[base_off : base_off + 288] = blk
+
+    for tid, (_, party) in guest_records.items():
+        trp_out[tid] = party
+        stride = (8, 16, 10, 18)[trd_out[tid][0]]
+        members = []
+        for slot in range(trd_out[tid][3]):
+            level, species = struct.unpack_from("<HH", party, slot * stride + 2)
+            members.append((species, level))
+        offset = 16 + tid * 288
+        tr3d_buf[offset:offset + 288] = build_tr3d_trainer_block(sp_stats, members, is_boss=False)
+    trp_out.append(bytes(tr3d_buf))
+    stats["a/0/9/2"] = {
+        "base": VOL3_BW1_TRAINER_BASE,
+        "added": len(trp_b1),
+        "tr3d_trainer_count": tr3d_total_trainers,
+        "tr3d_bytes": len(tr3d_buf),
+        "total": len(trp_out),
+        "bytes": save_narc(vol2, "a/0/9/2", trp_out),
+    }
+
+    # 10b. Merge BW1 Trainer Names (a/0/0/2[190] -> BB2[382]) and Trainer Battle Dialogue
+    # (a/0/0/2[189] -> BB2[381], TRTBL a/0/9/0 -> a/0/8/9, TRTBLOFS a/0/9/1 -> a/0/9/0).
+    def parse_gen5_text_entries(blob: bytes) -> list[tuple[list[int], int]]:
+        _num_sec, num_entries = struct.unpack_from("<HH", blob, 0)
+        sec_off = struct.unpack_from("<I", blob, 12)[0]
+        entries: list[tuple[list[int], int]] = []
+        for i in range(num_entries):
+            off, length, flag = struct.unpack_from("<IHH", blob, sec_off + 4 + i * 8)
+            words = list(struct.unpack_from(f"<{length}H", blob, sec_off + off))
+            entries.append((words, flag))
+        return entries
+
+    def rekey_gen5_words(words: list[int], old_id: int, new_id: int) -> list[int]:
+        if old_id == new_id:
+            return words
+        k_old = ((old_id + 3) * 0x2983) & 0xFFFF
+        k_new = ((new_id + 3) * 0x2983) & 0xFFFF
+        out_w: list[int] = []
+        for w in words:
+            out_w.append(w ^ k_old ^ k_new)
+            k_old = ((k_old >> 13) | ((k_old << 3) & 0xFFFF)) & 0xFFFF
+            k_new = ((k_new >> 13) | ((k_new << 3) & 0xFFFF)) & 0xFFFF
+        return out_w
+
+    def pack_gen5_text_bank(entries: list[tuple[list[int], int]]) -> bytes:
+        num = len(entries)
+        table_size = 4 + num * 8
+        cur_off = table_size
+        table_buf = bytearray()
+        data_buf = bytearray()
+        for words, flag in entries:
+            table_buf.extend(struct.pack("<IHH", cur_off, len(words), flag))
+            if words:
+                data_buf.extend(struct.pack(f"<{len(words)}H", *words))
+            cur_off += len(words) * 2
+        sec_size = table_size + len(data_buf)
+        header = struct.pack("<HHIII", 1, num, sec_size, 0, 16)
+        return header + struct.pack("<I", sec_size) + bytes(table_buf) + bytes(data_buf)
+
+    def make_empty_gen5_entry(msg_id: int) -> tuple[list[int], int]:
+        key = ((msg_id + 3) * 0x2983) & 0xFFFF
+        return ([0xFFFF ^ key], 0)
+
+    sys_txt_v2 = load_narc(vol2, "a/0/0/2")
+    sys_txt_b1 = load_narc(bw1, "a/0/0/2")
+
+    # Trainer names: BB2[382] + pad to VOL3_BW1_TRAINER_BASE + BW1[190]
+    v2_names = parse_gen5_text_entries(sys_txt_v2[382])
+    b1_names = parse_gen5_text_entries(sys_txt_b1[190])
+    while len(v2_names) < VOL3_BW1_TRAINER_BASE:
+        v2_names.append(make_empty_gen5_entry(len(v2_names)))
+    for old_idx, (words, flag) in enumerate(b1_names):
+        new_idx = VOL3_BW1_TRAINER_BASE + old_idx
+        v2_names.append((rekey_gen5_words(words, old_idx, new_idx), flag))
+    for tid, guest in GUESTS.items():
+        words, flag = v2_names[guest.source]
+        v2_names[tid] = (rekey_gen5_words(words, guest.source, tid), flag)
+    sys_txt_v2[382] = pack_gen5_text_bank(v2_names)
+
+    # Trainer messages: BB2[381] + BW1[189]
+    v2_trmsgs = parse_gen5_text_entries(sys_txt_v2[381])
+    b1_trmsgs = parse_gen5_text_entries(sys_txt_b1[189])
+    trmsg_base_idx = len(v2_trmsgs)
+    from tools.vol2.vol2_lib import patch_gen5_dialogue_table
+    guest_text = {}
+    guest_table = bytearray()
+    guest_offsets = {}
+    for tid, guest in GUESTS.items():
+        guest_offsets[tid] = 4 * trmsg_base_idx + len(guest_table)
+        for kind, line in enumerate(guest.lines):
+            guest_text[trmsg_base_idx + len(guest_table) // 4] = line
+            guest_table.extend(struct.pack("<HH", tid, kind))
+    v2_trmsgs.extend(make_empty_gen5_entry(i) for i in guest_text)
+    for old_idx, (words, flag) in enumerate(b1_trmsgs):
+        new_idx = len(v2_trmsgs)
+        v2_trmsgs.append((rekey_gen5_words(words, old_idx, new_idx), flag))
+    sys_txt_v2[381] = patch_gen5_dialogue_table(pack_gen5_text_bank(v2_trmsgs), guest_text)
+
+    def encode_gen5_ascii(text: str, msg_id: int) -> tuple[list[int], int]:
+        key = ((msg_id + 3) * 0x2983) & 0xFFFF
+        out_w: list[int] = []
+        for ch in text:
+            out_w.append(ord(ch) ^ key)
+            key = ((key >> 13) | ((key << 3) & 0xFFFF)) & 0xFFFF
+        out_w.append(0xFFFF ^ key)
+        return (out_w, 0)
+
+    # Fix BW1 Leader/Champion class titles in BB2[383] (Cilan/Chili/Cress, Lenora, Brycen, Alder)
+    v2_cls = parse_gen5_text_entries(sys_txt_v2[383])
+    for cid, title in ((10, "Leader"), (11, "Leader"), (12, "Leader"), (19, "Leader"), (54, "Leader"), (89, "Champion")):
+        if cid < len(v2_cls):
+            v2_cls[cid] = encode_gen5_ascii(title, cid)
+    sys_txt_v2[383] = pack_gen5_text_bank(v2_cls)
+
+    # Append "Cold Storage" to BW2 place-name bank BB2[109] so BW1 Cold Storage doesn't display "PWT"
+    v2_places = parse_gen5_text_entries(sys_txt_v2[109])
+    cold_storage_place_id = len(v2_places)
+    v2_places.append(encode_gen5_ascii("Cold Storage", cold_storage_place_id))
+    sys_txt_v2[109] = pack_gen5_text_bank(v2_places)
+
+    # Juniper's catching demo (BW1 bank 20) after Bianca's (BW2 bank 23): Act I reads lines 2 and 3.
+    demo_v2 = parse_gen5_text_entries(sys_txt_v2[23])
+    demo_b1 = parse_gen5_text_entries(sys_txt_b1[20])
+    if len(demo_v2) != 2 or len(demo_b1) != 2:
+        raise ValueError("unexpected capture demo text banks")
+    for old_id, (words, flag) in enumerate(demo_b1):
+        demo_v2.append((rekey_gen5_words(words, old_id, len(demo_v2)), flag))
+    sys_txt_v2[23] = pack_gen5_text_bank(demo_v2)
+
+    # Act I Xtransceiver calls (BW1 opcode 0x155 -> Vol3Bw1_CmdCallXTransceiver)
+    xtrans_scripts = load_narc(vol2, "a/2/3/4")
+    xtrans_gfx = load_narc(vol2, "a/1/3/2")
+    stats["xtransceiver"] = import_bw1_xtransceiver(
+        load_narc(bw1, "a/1/3/1"), sys_txt_b1, xtrans_scripts, xtrans_gfx, sys_txt_v2
+    )
+    save_narc(vol2, "a/2/3/4", xtrans_scripts)
+    save_narc(vol2, "a/1/3/2", xtrans_gfx)
+
+    # Act I's Gym Badge case: BW1's badges, leaders and trainer card text
+    if len(sys_txt_v2) != VOL3_BW1_BADGE_TEXT_BANK:
+        raise ValueError(f"a/0/0/2 has {len(sys_txt_v2)} banks; BW1's trainer card bank expects {VOL3_BW1_BADGE_TEXT_BANK}")
+    sys_txt_v2.append(sys_txt_b1[BW1_TRAINER_CARD_TEXT_BANK])
+    if len(sys_txt_v2) != VOL3_BW1_TOWNMAP_TEXT_BANK:
+        raise ValueError(f"a/0/0/2 has {len(sys_txt_v2)} banks; BW1's town map bank expects {VOL3_BW1_TOWNMAP_TEXT_BANK}")
+    sys_txt_v2.append(sys_txt_b1[BW1_TOWNMAP_TEXT_BANK])
+    townmap_gra, townmap_data = load_narc(vol2, "a/0/8/4"), load_narc(vol2, "a/0/8/5")
+    bw1_townmap = load_narc(bw1, "a/0/8/6")[0]
+    stats["town_map"] = import_bw1_town_map(load_narc(bw1, "a/0/8/5"), bw1_townmap, townmap_gra, townmap_data)
+    save_narc(vol2, "a/0/8/4", townmap_gra)
+    save_narc(vol2, "a/0/8/5", townmap_data)
+    card = load_narc(vol2, "a/0/3/9")
+    card_files = build_badge_case(card, load_narc(bw1, "a/0/4/0"), load_narc(bw1, "a/1/8/0"))
+    stats["badge_case"] = {"files": len(card_files), "bytes": save_narc(vol2, "a/0/3/9", card + card_files)}
+
+    stats["a/0/0/2"] = {
+        "trainer_names_total": len(v2_names),
+        "trainer_msgs_total": len(v2_trmsgs),
+        "cold_storage_place_id": cold_storage_place_id,
+        "bytes": save_narc(vol2, "a/0/0/2", sys_txt_v2),
+    }
+
+    # TRTBL (BB2 a/0/8/9 <- BW1 a/0/9/0) and TRTBLOFS (BB2 a/0/9/0 <- BW1 a/0/9/1)
+    trtbl_v2 = load_narc(vol2, "a/0/8/9")[0]
+    trtbl_b1 = load_narc(bw1, "a/0/9/0")[0]
+    trtbl_byte_base = len(trtbl_v2)
+    if trtbl_byte_base != trmsg_base_idx * 4:
+        raise ValueError(f"TRTBL size ({trtbl_byte_base}) != 4 * BB2 trainer messages ({trmsg_base_idx * 4})")
+    trtbl_out = bytearray(trtbl_v2) + guest_table
+    trtbl_byte_base = len(trtbl_out)
+    for off in range(0, len(trtbl_b1), 4):
+        tr_id, msg_type = struct.unpack_from("<HH", trtbl_b1, off)
+        trtbl_out.extend(struct.pack("<HH", tr_id + VOL3_BW1_TRAINER_BASE, msg_type))
+    if len(trtbl_out) > 0xFFFF:
+        raise ValueError(f"Merged TRTBL exceeds u16 offset range: {len(trtbl_out)} bytes")
+    stats["a/0/8/9"] = {"bytes": save_narc(vol2, "a/0/8/9", [bytes(trtbl_out)])}
+
+    trofs_v2 = load_narc(vol2, "a/0/9/0")[0]
+    trofs_b1 = load_narc(bw1, "a/0/9/1")[0]
+    trofs_out = bytearray(trofs_v2)
+    v2_trofs_cnt = len(trofs_v2) // 2
+    while v2_trofs_cnt < VOL3_BW1_TRAINER_BASE:
+        trofs_out.extend(struct.pack("<H", guest_offsets.get(v2_trofs_cnt, len(trtbl_v2))))
+        v2_trofs_cnt += 1
+    for off in range(0, len(trofs_b1), 2):
+        old_ofs = struct.unpack_from("<H", trofs_b1, off)[0]
+        new_ofs = min(old_ofs + trtbl_byte_base, len(trtbl_out))
+        trofs_out.extend(struct.pack("<H", new_ofs))
+    stats["a/0/9/0"] = {"bytes": save_narc(vol2, "a/0/9/0", [bytes(trofs_out)])}
+
+    # 11. Wild Encounters (a/1/2/7 <- BW1 a/1/2/6) + Vol. 3 Trilogy Ecological Rebalance
+    enc_v2 = list(load_narc(vol2, "a/1/2/7"))
+    enc_b1 = list(load_narc(bw1, "a/1/2/6"))
+
+    ENC_METHOD_LAYOUT = (
+        ("grass_slots",          8,   12),
+        ("dark_grass_slots",     56,  12),
+        ("rustling_slots",       104, 12),
+        ("surf_slots",           152, 5),
+        ("rippling_surf_slots",  172, 5),
+        ("super_rod_slots",      192, 5),
+        ("rippling_rod_slots",   212, 5),
+    )
+
+    def apply_enc_route(blob: bytes, route: dict) -> bytes:
+        if len(blob) not in (232, 928):
+            return blob
+        buf = bytearray(blob)
+        seasons = len(buf) // 232
+        for s_idx in range(seasons):
+            base = s_idx * 232
+            for key, m_off, max_slots in ENC_METHOD_LAYOUT:
+                for entry in route.get(key, []):
+                    slot = int(entry["slot"])
+                    if 0 <= slot < max_slots:
+                        sp_form = int(entry["species"]) | (int(entry.get("form", 0)) << 11)
+                        struct.pack_into("<HBB", buf, base + m_off + slot * 4, sp_form, int(entry["min_lv"]), int(entry["max_lv"]))
+        return bytes(buf)
+
+    enc_spec_path = vol3_redux_dir / "bw1_encounters.json"
+    enc_patched = 0
+    if enc_spec_path.is_file():
+        enc_spec = json.loads(enc_spec_path.read_text(encoding="utf-8"))
+        for route in enc_spec.get("routes", []):
+            eid = int(route["bw1_encounter_id"])
+            if 0 <= eid < len(enc_b1):
+                enc_b1[eid] = apply_enc_route(enc_b1[eid], route)
+                enc_patched += 1
+
+    bw2_ov_path = vol3_redux_dir / "bw2_trilogy_overlay.json"
+    bw2_ov_patched = 0
+    if bw2_ov_path.is_file():
+        bw2_ov = json.loads(bw2_ov_path.read_text(encoding="utf-8"))
+        for route in bw2_ov.get("routes", []):
+            eid = int(route["bw2_encounter_id"])
+            if 0 <= eid < len(enc_v2):
+                enc_v2[eid] = apply_enc_route(enc_v2[eid], route)
+                bw2_ov_patched += 1
+
+    johto_ov = json.loads((vol3_redux_dir / "johto_trilogy_overlay.json").read_text())
+    johto_ov_patched = 0
+    for route in johto_ov.get("routes", []):
+        eid = int(route["enc_id"])
+        if 0 <= eid < len(enc_v2):
+            enc_v2[eid] = apply_enc_route(enc_v2[eid], route)
+            johto_ov_patched += 1
+
+    enc_out = pad_and_extend_narc(enc_v2, VOL3_BW1_ENCOUNTER_BASE, enc_b1, pad_blob=enc_v2[0])
+    stats["a/1/2/7"] = {
+        "base": VOL3_BW1_ENCOUNTER_BASE,
+        "added": len(enc_b1),
+        "redux_reworked_bw1": enc_patched,
+        "redux_overlay_bw2": bw2_ov_patched,
+        "redux_overlay_johto": johto_ov_patched,
+        "total": len(enc_out),
+        "bytes": save_narc(vol2, "a/1/2/7", enc_out),
+    }
+
+    # 11b. BW1 Starter Gift Box 3D Assets (a/2/0/2[42..47] <- BW1 a/2/0/5[34..39])
+    psel_v2 = load_narc(vol2, "a/2/0/2")
+    psel_b1 = load_narc(bw1, "a/2/0/5")
+    psel_out = pad_and_extend_narc(psel_v2, 42, psel_b1[34:40])
+    stats["a/2/0/2"] = {"base": 42, "added": 6, "total": len(psel_out), "bytes": save_narc(vol2, "a/2/0/2", psel_out)}
+
+    # 11b'. Juniper's boy/girl question: Hilbert (left) picks Act I, Rosa (right) picks Act II.
+    intro = load_narc(vol2, "a/1/6/8")
+    for model in (22, 23):  # Black 2 and White 2 gender models
+        intro[model] = swap_intro_panels(intro[model], intro[35])
+    stats["a/1/6/8"] = {"hilbert_from": 35, "bytes": save_narc(vol2, "a/1/6/8", intro)}
+
+    # 11c. Merge BW1 Field Gimmick Table (BW1 a/1/0/1 -> BB2 a/1/0/2 ARCID_GIMMICK_TBL)
+    # Activates all 8 BW1 Gym gimmicks (Striaton..Opelucid), Skyarrow/Tubeline bridges,
+    # Route Gates, Chargestone Cave, League Statues/Lift, Battle Subway, and Nuvema.
+    BW1_TO_BW2_GIMMICK_ID = {
+        1: 1,   # Skyarrow Bridge
+        2: 48,  # BW1 Nimbasa Roller Coaster Gym -> BW2 RollerCoaster_Init at slot 48!
+        # 3 (Nacrene), 4 (Striaton), 5 (Mistralton), 6 (Castelia), 7 (Driftveil elevators),
+        # 10 (Opelucid twin dragons) were gutted/redesigned in BW2; handled natively by vol3_bw1_gyms.c.
+        8: 8,   # Driftveil Lift
+        9: 9,   # Icirrus Gym (BW1 ice switches — intact in BW2)
+        11: 11, # Tubeline Bridge
+        **{i: 12 for i in (12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 30, 41, 42, 43, 44)},  # Route Gates
+        25: 13, 26: 13, 27: 13,          # Chargestone Cave
+        28: 14,                          # League Statue
+        29: 15,                          # League Lift
+        32: 16, 33: 17, 34: 18, 35: 19, 36: 20, 37: 21, 38: 22, 39: 23, 40: 24, 51: 31,  # Subway
+        45: 25,                          # Passing Vehicles
+        46: 26, 53: 26,                  # Special Pokemon A
+        47: 27,                          # Special Pokemon C
+        48: 28,                          # Special Pokemon B
+        49: 29,                          # Funfest
+        54: 32,                          # Nuvema / Route 1 / Accumula
+    }
+    gim_v2 = bytearray(load_narc(vol2, "a/1/0/2")[0])
+    gim_b1 = load_narc(bw1, "a/1/0/1")[0]
+    gim_added = 0
+    for off in range(0, len(gim_b1), 8):
+        b1_zone, b1_gim = struct.unpack_from("<II", gim_b1, off)
+        mapped_gim = BW1_TO_BW2_GIMMICK_ID.get(b1_gim)
+        if mapped_gim is not None:
+            gim_v2.extend(struct.pack("<II", b1_zone + VOL3_BW1_ZONE_BASE, mapped_gim))
+            gim_added += 1
+    stats["a/1/0/2"] = {"added": gim_added, "bytes": save_narc(vol2, "a/1/0/2", [bytes(gim_v2)])}
+
+    # 12. ZoneData (a/0/1/2 single entry of 48-byte records)
+    zd_v2 = load_narc(vol2, "a/0/1/2")[0]
+    zd_b1 = load_narc(bw1, "a/0/1/2")[0]
+    v2_zone_cnt = len(zd_v2) // ZONE_STRUCT.size
+    b1_zone_cnt = len(zd_b1) // ZONE_STRUCT.size
+    if v2_zone_cnt > VOL3_BW1_ZONE_BASE:
+        raise ValueError(f"Vol. 2 zones ({v2_zone_cnt}) > VOL3_BW1_ZONE_BASE ({VOL3_BW1_ZONE_BASE})")
+    # Act I inherits Black 2's per-zone follower rules wherever both games share the zone
+    from tools.vol2.vol2_lib import decode_gen5_text
+    bw1_only_places = check_bw1_only_place_zones(
+        zd_v2, zd_b1, decode_gen5_text(bytes(sys_txt_v2[109])), decode_gen5_text(bytes(sys_txt_b1[89]))
+    )
+    zd_out = bytearray(zd_v2)
+    zd_out.extend(b"\0" * ((VOL3_BW1_ZONE_BASE - v2_zone_cnt) * ZONE_STRUCT.size))
+    for i in range(b1_zone_cnt):
+        zd_out.extend(relocate_zone_header(zd_b1[i * ZONE_STRUCT.size : (i + 1) * ZONE_STRUCT.size], bgm_map, cold_storage_place_id))
+    stats["a/0/1/2"] = {
+        "base": VOL3_BW1_ZONE_BASE,
+        "added": b1_zone_cnt,
+        "bw1_only_places": len(bw1_only_places),
+        "total": len(zd_out) // ZONE_STRUCT.size,
+        "bytes": save_narc(vol2, "a/0/1/2", [bytes(zd_out)]),
+    }
+
+    # 12b. Act I Pokédex Habitat List (a/2/9/6 [62] table + one file per BW1 place with encounters)
+    stats["a/2/9/6"] = build_bw1_habitats(load_narc(vol2, "a/2/9/6"), zd_b1, enc_out)
+    save_narc(vol2, "a/2/9/6", stats["a/2/9/6"].pop("files"))
+
+    # 12c. Act I Pokédex area maps (a/1/7/6), drawn on BW1's town map
+    area = load_narc(vol2, "a/1/7/6")
+    area_b1 = build_bw1_area_maps(area, load_narc(bw1, "a/0/8/6")[0], zd_b1, enc_out)
+    stats["a/1/7/6"] = {"base": VOL3_BW1_AREA_FILE_BASE, "added": len(area_b1), "bytes": save_narc(vol2, "a/1/7/6", area + area_b1)}
+
+    # Extract BW1 global script table and exact 3D terrain height/slope tables
+    global_scripts = extract_bw1_global_script_table(bw1)
+    dispatch = (ROOT / "compat/boundless-vol3/src/vol3_bw1_scrcmd.c").read_text()
+    fields = ("start", "end", "file_id", "message_arc_id", "message_file_number")
+    row = r"\{\s*" + r"u,\s*".join([r"(\d+)"] * len(fields)) + r"u\s*\}"
+    if [tuple(map(int, m)) for m in re.findall(row, dispatch)] != [
+        tuple(entry[key] for key in fields) for entry in global_scripts
+    ]:
+        raise ValueError("Native field script dispatch does not match the source cartridge")
+    entities_b1 = load_narc(bw1, "a/1/2/5")
+    event_counts = audit_events(
+        (scr_b1, txt_b1, entities_b1, zd_b1),
+        (load_narc(vol2, "a/0/5/6"), load_narc(vol2, "a/0/0/3"),
+         load_narc(vol2, "a/1/2/6"), load_narc(vol2, "a/0/1/2")[0]),
+        global_scripts, ZONE_STRUCT,
+    )
+    guide = json.loads((ROOT / "data/vol3/field_events.json").read_text())
+    expected = Counter(
+        (zone_id, event.script, event.x, event.z, event.actor)
+        for zone_id, zone in enumerate(ZONE_STRUCT.iter_unpack(zd_b1))
+        for event in map_events(entities_b1[zone[12]], scr_b1[zone[5]])
+    )
+    listed = Counter(
+        (area["zone"], e["script"], e["x"], e["z"], e["actor"])
+        for area in guide for e in area["entries"]
+    )
+    if expected != listed:
+        raise ValueError("Stale field event index. Run tools/vol3/export_field_events.py")
+    heights_blob = extract_bw1_height_tables(bw1)
+    (out_dir / "vol3_bw1_heights.bin").write_bytes(heights_blob)
+    (out_dir / "vol3_bw1_hidden_items.bin").write_bytes(extract_bw1_hidden_items(bw1, load_narc(bw1, "a/0/5/7")))
+
+    # Collect all NitroFS files in Vol. 2's file ID space and write the 3DS `.pak`
+    def collect_nitrofs(folder, prefix: str, out_triples: list[tuple[int, str, bytes]]):
+        for fn in folder.files:
+            fid = folder.idOf(fn)
+            out_triples.append((fid, prefix + fn, bytes(vol2.files[fid])))
+        for subname, sub in folder.folders:
+            collect_nitrofs(sub, prefix + subname + "/", out_triples)
+
+    pak_triples: list[tuple[int, str, bytes]] = []
+    collect_nitrofs(vol2.filenames, "", pak_triples)
+    pak_triples.sort(key=lambda t: t[0])
+    pak_files = [(fid, blob) for fid, _, blob in pak_triples]
+    pak_path = out_dir / f"{VOL3_PAK_BUILD_ID}.pak"
+    tmp_pak = out_dir / f".{VOL3_PAK_BUILD_ID}.pak.tmp"
+    with tmp_pak.open("wb") as fp:
+        pak_size = write_pak(fp, pak_files, build_id=VOL3_PAK_BUILD_ID, rom_sha1=vol2_sha1)
+    tmp_pak.replace(pak_path)
+
+    # Emit exact matching RomFS manifest.json and rom_sha1.txt for 3ds_port/pak validation
+    romfs_manifest = {
+        "rom_sha1": vol2_sha1,
+        "files": [
+            {"id": fid, "path": rel_path, "size": len(blob)}
+            for fid, rel_path, blob in pak_triples
+        ],
+    }
+    (out_dir / "manifest.json").write_text(json.dumps(romfs_manifest, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "rom_sha1.txt").write_text(f"{vol2_sha1}\n", encoding="utf-8")
+
+    manifest = {
+        "schema": 1,
+        "vol2_rom": str(vol2_rom_path),
+        "vol2_sha1": vol2_sha1,
+        "battle_bg_mode": bg_mode,
+        "bw1_rom": str(bw1_rom_path),
+        "bw1_sha1": bw1_sha1,
+        "pak_path": str(pak_path),
+        "pak_size_bytes": pak_size,
+        "pak_size_mib": round(pak_size / (1024 * 1024), 2),
+        "nitrofs_file_count": len(pak_files),
+        "narc_stats": stats,
+        "bw1_field_events": event_counts,
+        "bw1_global_scripts_count": len(global_scripts),
+        "bw1_global_scripts": global_scripts,
+        "imported_bw1_bgms_count": len(imported_bgms),
+        "elapsed_seconds": round(time.monotonic() - t0, 2),
+    }
+    (out_dir / "vol3_pak_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(
+        f"[vol3-pak] Wrote {pak_path} ({manifest['pak_size_mib']:.2f} MiB, "
+        f"{len(pak_files)} NitroFS files, {b1_zone_cnt} BW1 zones) in {manifest['elapsed_seconds']}s"
+    )
+    return manifest
+
+
+def dragonspiral_script(script: bytes) -> bytes:
+    """Keep N's Zekrom battle and retire the bonus Light Stone interaction."""
+    data = bytearray(script)
+    bonus = 16 + struct.unpack_from("<I", data, 12)[0]
+    if data[bonus:bonus + 14] != bytes.fromhex("0900 1b41 0800 0200 1100 0400 1000"):
+        raise ValueError("Unexpected Dragonspiral bonus script")
+    # Black 2's version branch and the bonus script both contain battle commands.
+    # Keep relative offsets intact and make even a stale save resolve to Zekrom.
+    struct.pack_into("<H", data, bonus, 2)
+    for cmd in (0x00AB, 0x0174):
+        old = struct.pack("<HH", cmd, 643)
+        if data.count(old) != 2:
+            raise ValueError("Unexpected Dragonspiral dragon commands")
+        data = data.replace(old, struct.pack("<HH", cmd, 644))
+    return bytes(data)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--local-3d-bgs", action="store_true", help="Build on the local HQ 3D background Vol. II ROM")
+    parser.add_argument("--bw1-rom", type=Path, default=None)
+    parser.add_argument("--out-dir", type=Path, default=ROOT / "build" / "vol3")
+    args = parser.parse_args()
+
+    bw1_rom = args.bw1_rom or find_bw1_rom()
+    build_vol3_pak(vol2_rom(local_3d_bgs=args.local_3d_bgs), bw1_rom, args.out_dir, local_3d_bgs=args.local_3d_bgs)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

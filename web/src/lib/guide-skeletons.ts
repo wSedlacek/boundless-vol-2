@@ -275,11 +275,11 @@ export function buildSecretsBoxSkeleton(height?: number): string {
 export function buildDexCardSkeleton(): string {
   return (
     `<div class="gs-card gs-dex-card" aria-hidden="true">` +
-    `<div class="gs-dex-hdr flex items-center justify-between gap-2 pb-1.5 [border-bottom:1px_solid_#f1f5f9]">` +
+    `<div class="gs-dex-hdr flex items-center justify-between gap-2 pb-1.5 border-b border-border">` +
     `<div class="gs-sk gs-line gs-w-55"></div>` +
     `<div class="gs-dex-types"><div class="gs-sk gs-type-pill"></div><div class="gs-sk gs-type-pill"></div></div>` +
     `</div>` +
-    `<div class="gs-dex-body flex gap-[11px] items-start flex-1 min-w-0">` +
+    `<div class="gs-dex-body flex gap-3 items-start flex-1 min-w-0">` +
     `<div class="gs-sk gs-dex-spr"></div>` +
     `<div class="gs-dex-info flex-1 min-w-0 flex flex-col gap-1.5">` +
     `<div class="gs-sk gs-line-xs gs-w-45"></div>` +
@@ -289,7 +289,7 @@ export function buildDexCardSkeleton(): string {
     `<div class="gs-sk gs-line-xs gs-w-70"></div>` +
     `</div>` +
     `</div>` +
-    `<div class="gs-dex-foot flex justify-between items-center gap-2 pt-1.5 [border-top:1px_solid_#f1f5f9] mt-auto">` +
+    `<div class="gs-dex-foot flex justify-between items-center gap-2 pt-1.5 border-t border-border mt-auto">` +
     `<div class="gs-sk gs-line-xs gs-w-45"></div>` +
     `<div class="gs-sk gs-line-xs gs-w-xs"></div>` +
     `</div>` +

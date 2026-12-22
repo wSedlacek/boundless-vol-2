@@ -45,9 +45,13 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
-      await article
-        .locator('img')
-        .evaluateAll(async (images: HTMLImageElement[]) => Promise.all(images.map(async (image) => image.decode())));
+      await article.locator('img').evaluateAll(async (images: HTMLImageElement[]) => {
+        // Offscreen lazy images can leave decode() pending until the page scrolls.
+        for (const image of images) {
+          image.loading = 'eager';
+        }
+        await Promise.all(images.map((image) => image.decode()));
+      });
       assert.equal(await article.locator('#methodology-pokemon .picker img').count(), snapshot.examples.length);
       const firstGym = snapshot.gyms[0];
       assert.ok(firstGym, 'Missing first gym in methodology snapshot');

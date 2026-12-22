@@ -192,11 +192,12 @@ export default [
   ['.ak-sec-pg', 'bg-[#eef2ff] [border:1px_dashed_#a5b4fc] rounded-[6px] py-1.5 px-2 mt-1.5'],
   ['.ak-hdr-pg', '[color:#4338ca]!'],
   ['.cm-stage', 'relative min-w-0 [container-type:inline-size]'],
+  ['.cm-stage > .v2-map-stamp', 'mb-5'],
   ['.cm-canvas', 'w-full aspect-[840/698] overflow-auto rounded-[8px] bg-slate-900 shadow-md [scrollbar-width:thin]'],
   ['.castelia-svg', 'block w-full max-w-none h-auto select-none'],
   [
     '.cm-zoom',
-    'absolute top-2 right-2 z-10 size-9 rounded-lg grid place-items-center bg-slate-950/85 text-white border border-white/40 shadow-md cursor-pointer hover:bg-slate-800',
+    'absolute top-3.5 right-3.5 z-10 size-9 rounded-lg grid place-items-center bg-slate-950/85 text-white border border-white/40 shadow-md cursor-pointer hover:bg-slate-800',
   ],
   ['.cm-zoom span', 'relative block size-4'],
   [
@@ -274,7 +275,7 @@ export default [
   ],
   [
     '.atlas-box.hide-event .ap-event, .atlas-modal.hide-event .ap-event, .atlas-box.hide-event .al-event, .atlas-modal.hide-event .al-event, .atlas-box.hide-special .ap-special, .atlas-modal.hide-special .ap-special, .atlas-box.hide-special .al-special, .atlas-modal.hide-special .al-special, .atlas-box.hide-trainer .ap-trainer, .atlas-modal.hide-trainer .ap-trainer, .atlas-box.hide-trainer .al-trainer, .atlas-modal.hide-trainer .al-trainer, .atlas-box.hide-item .ap-item, .atlas-modal.hide-item .ap-item, .atlas-box.hide-item .al-item, .atlas-modal.hide-item .al-item, .atlas-box.hide-hidden .ap-hidden, .atlas-modal.hide-hidden .ap-hidden, .atlas-box.hide-hidden .al-hidden, .atlas-modal.hide-hidden .al-hidden, .atlas-box.hide-later .ap-later, .atlas-modal.hide-later .ap-later, .atlas-box.hide-later .al-later, .atlas-modal.hide-later .al-later, .atlas-box.hide-later .ap-postgame, .atlas-modal.hide-later .ap-postgame, .atlas-box.hide-grotto .ap-grotto, .atlas-modal.hide-grotto .ap-grotto, .atlas-box.hide-grotto .al-grotto, .atlas-modal.hide-grotto .al-grotto, .atlas-box.hide-warp .ap-warp, .atlas-modal.hide-warp .ap-warp, .atlas-box.hide-warp .al-warp, .atlas-modal.hide-warp .al-warp',
-    'hidden',
+    'hidden!',
   ],
   [
     '.ak-code, .ak-pin, .ak-badge',
@@ -372,7 +373,6 @@ export default [
     '.gp-ls-wrap',
     'flex-[1_1_0] min-h-0 overflow-y-auto overflow-x-hidden [border:0] rounded-none overscroll-y-contain',
   ],
-  ['.gp-tm-block', 'mt-3 shrink-0'],
   [
     '@media (max-width: 880px)',
     [
@@ -761,7 +761,7 @@ export default [
   // ── Map layers: one site-wide setting (html.map-hide-* / html.map-show-labels) from each map's ⚙ menu ──
   [
     'html.map-hide-event :is(.ap-event, .al-event), html.map-hide-special :is(.ap-special, .al-special), html.map-hide-trainer :is(.ap-trainer, .al-trainer), html.map-hide-item :is(.ap-item, .al-item), html.map-hide-hidden :is(.ap-hidden, .al-hidden), html.map-hide-later :is(.ap-later, .ap-postgame, .al-later), html.map-hide-grotto :is(.ap-grotto, .al-grotto), html.map-hide-interior :is(.ap-interior, .al-interior), html.map-hide-warp :is(.ap-warp, .al-warp), html.map-hide-gymroute .gym-conn-svg, .gym-routes-hidden .gym-conn-svg',
-    'hidden',
+    'hidden!',
   ],
   [
     'html.map-show-labels :is(.ap-event, .ap-special, .ap-item, .ap-hidden, .ap-later, .ap-postgame, .ap-interior) .ap-tag',
@@ -857,23 +857,7 @@ export default [
     '.v2-rt-item',
     'inline-flex items-center gap-1 ml-1 text-[10.5px] font-semibold text-milestone-fg whitespace-nowrap',
   ],
-  ['.v2-rt-item::before', "content-['·'] mr-1 text-muted-foreground/50"],
-  ['.v2-rt-weak', 'flex items-center flex-wrap gap-1 mb-1.5 min-w-0'],
-  [
-    '.v2-rt-wk-lbl',
-    '[font-family:var(--font-mono)] text-[8px] font-bold tracking-[0.1em] uppercase text-muted-foreground mr-0.5 shrink-0',
-  ],
-  ['.v2-rt-wk-chip', 'inline-flex items-center gap-0.5 shrink-0'],
-  [
-    '.v2-rt-wk-chip.is-4x',
-    'rounded-[3px] pr-1 [background:color-mix(in_oklch,_#ef4444_16%,_var(--surface-elevated))] [box-shadow:inset_0_0_0_1px_color-mix(in_oklch,_#ef4444_45%,_transparent)]',
-  ],
-  ['.v2-rt-wk-4x', '[font-family:var(--font-mono)] text-[8px] font-extrabold text-rose-700 leading-none'],
-  ['html[data-theme="dark"] .v2-rt-wk-4x', 'text-rose-300'],
-  ['html[data-theme] .v2-tr-mv:has(> :nth-child(3))', 'grid-cols-[3px_minmax(0,1fr)_auto_24px]! items-center!'],
-  ['.v2-tr-mv .is-stab::after', 'content-["_★"] [color:var(--milestone-fg)] text-[9px] ml-[2px]'],
-  ['html[data-theme] .v2-tr-mv > .v2-mv-cat', 'ml-auto! shrink-0! overflow-visible! whitespace-nowrap!'],
-  ['html[data-theme] .v2-tr-mv > .v2-mv-pw', 'w-[24px]! shrink-0! overflow-visible! whitespace-nowrap! text-right!'],
+  ['.rt-ab .v2-rt-item::before', "content-['·'] mr-1 text-muted-foreground/50"],
 
   // Route gate shortcuts: default jumps to next map; hold / modifier / inline Gate button opens interior.
   ['.atlas-pin[data-gate-zid], .cm-node[data-gate-zid]', 'select-none [-webkit-touch-callout:none]'],
@@ -926,6 +910,7 @@ export default [
     '.gym-leg-row',
     'flex items-center gap-2 min-w-0 w-full py-1.5 px-3 rounded-none border-0 bg-card text-left cursor-pointer [transition:background_.12s,box-shadow_.12s]',
   ],
+  ['.gym-leg-row:has(.gym-leg-swatch.is-dashed):last-child', 'col-span-full'],
   ['.gym-leg-row:hover, .gym-leg-row.is-hi', 'bg-[var(--surface-elevated)] [box-shadow:inset_2px_0_0_var(--primary)]'],
   ['.gym-leg-swatch', 'w-4 h-[3px] rounded-full shrink-0 [background:var(--gl-col,#fbbf24)]'],
   ['.gym-leg-swatch.is-dashed', 'bg-transparent [border-top:2.5px_dashed_var(--gl-col,#38bdf8)] h-0'],
@@ -937,7 +922,7 @@ export default [
     '.gym-leg-lbl',
     '[font-family:var(--font-mono)] text-[10.5px] font-extrabold whitespace-nowrap shrink-0 text-foreground',
   ],
-  ['.gym-leg-det', 'text-[11px] text-muted-foreground truncate min-w-0 flex-auto'],
+  ['.gym-leg-det', 'text-[11px] text-muted-foreground whitespace-normal leading-normal min-w-0 flex-auto'],
   ['#atlas-modal-key .gym-legend', 'mt-0 mb-2.5'],
   [
     '@media (max-width: 720px), (pointer: coarse)',

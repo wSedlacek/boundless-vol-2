@@ -56,11 +56,12 @@ import settings_registry  # noqa: E402
 
 SAVE_SIZE_VANILLA = 512 * 1024
 SAVE_SIZE_BOUNDLESS = 1024 * 1024
-VALID_SAVE_SIZES = (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS)
+SAVE_SIZE_VOL3 = 2048 * 1024
+VALID_SAVE_SIZES = (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS, SAVE_SIZE_VOL3)
 SHOT_MAGIC = 0x53574250  # "PBWS"
 
 REPLAY_CONTROL_FILES = (
-    'save.sav', 'input-script.txt', 'shots.txt', 'capture.txt', 'clock.txt',
+    'save.sav', 'start_era.txt', 'input-script.txt', 'shots.txt', 'capture.txt', 'clock.txt',
     'remaster.txt', 'options.txt', 'settings.bin', 'telemetry.otel.jsonl',
     'telemetry_prev.otel.jsonl', 'capture.raw', 'capture.raw.trace.tsv',
     'testbed.txt', 'testbed_ready.json',
@@ -81,6 +82,17 @@ TARGETS = {
         'profile_rel': '3ds/pokebw-3ds/boundless-b2',
         'sd_dir': AZAHAR_SDMC / '3ds/pokebw-3ds/boundless-b2',
         'expected_save_size': SAVE_SIZE_BOUNDLESS,
+    },
+    'boundless-vol3-debug': {
+        'kind': 'debug-cxi',
+        'compat': 'boundless-vol3',
+        'cxi': BUILD / 'replays/apps/boundless-vol3-debug.cxi',
+        'elf': BUILD / 'project/black2-boundless-vol3/resident-debug/black2-resident.elf',
+        'cia_dir': BUILD / 'cia-variants/boundless-vol3',
+        'cia_stem': 'boundless-vol3',
+        'profile_rel': '3ds/pokebw-3ds/boundless-vol3',
+        'sd_dir': AZAHAR_SDMC / '3ds/pokebw-3ds/boundless-vol3',
+        'expected_save_size': SAVE_SIZE_VOL3,
     },
     'black2-debug': {
         'kind': '3dsx',
@@ -761,9 +773,15 @@ def run_script_scenario(
     target = TARGETS[target_name]
 
     expected_sz = target['expected_save_size']
-    if save_path.stat().st_size != expected_sz:
+    actual_sz = save_path.stat().st_size
+    if expected_sz == SAVE_SIZE_VOL3 and actual_sz == SAVE_SIZE_BOUNDLESS:
+        padded_path = Path(temp_conditioned_dir.name) / 'save_vol3_2m.sav'
+        padded_path.write_bytes(save_path.read_bytes() + b'\xff' * (SAVE_SIZE_VOL3 - SAVE_SIZE_BOUNDLESS))
+        save_path = padded_path
+        actual_sz = SAVE_SIZE_VOL3
+    if actual_sz != expected_sz:
         raise ValueError(
-            f'save {save_ref!r} is {save_path.stat().st_size} bytes, but target {target_name!r} expects {expected_sz}'
+            f'save {save_ref!r} is {actual_sz} bytes, but target {target_name!r} expects {expected_sz}'
         )
 
     if binary_override is not None:
@@ -824,6 +842,8 @@ def run_script_scenario(
         (replay_dir / 'options.txt').write_text(merged_options)
         if scenario.get('clock'):
             (replay_dir / 'clock.txt').write_text(scenario['clock'] + '\n')
+        if scenario.get('start_era'):
+            (replay_dir / 'start_era.txt').write_text(scenario['start_era'] + '\n')
 
         # Archive exact inputs into out_dir
         (out_dir / 'input-script.txt').write_text(script_text)
@@ -1224,6 +1244,8 @@ def cmd_adhoc(args: argparse.Namespace) -> int:
     if args.remaster:
         # (remaster.txt as given, e.g. 'filter xbrz\nwide on' for the console's default 2D filter)
         scenario['remaster_text'] = args.remaster.replace('\\n', '\n').rstrip('\n') + '\n'
+    if args.start_era:
+        scenario['start_era'] = args.start_era
     if cond:
         scenario['save_conditions'] = cond
     rep = run_script_scenario(
@@ -1344,6 +1366,8 @@ def build_parser() -> argparse.ArgumentParser:
                       help='keep the Azahar sandbox (its SD card: logs, dumps) after the run')
     p_ad.add_argument('--remaster', help='remaster.txt for the run (default "filter nearest\\nwide on"); '
                       'lines may be separated by a literal \\n')
+    p_ad.add_argument('--start-era', choices=['bw1', 'bw2'],
+                      help='Vol. 3: write start_era.txt into the isolated replay sandbox')
     p_ad.add_argument('--keys', help='in-emulator script macro e.g. "UP:40,A*10,shot:menu"')
     p_ad.add_argument('--crop', choices=['top', 'bottom', 'both'], default='both')
     p_ad.add_argument('--sheet', action='store_true', default=True)

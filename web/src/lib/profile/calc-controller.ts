@@ -1,6 +1,9 @@
 import setupMoves from './setup-moves.json';
 import spreadMoves from './spread-moves.json';
-import { profileChecks } from '../profile-controls.svelte';
+import { t } from '../i18n';
+import { selectHtml } from '../components/ui/native-select/control';
+import { battleMon, battleTrainer } from '../guide/battle-records';
+import { profileChecks, switchEstimate } from '../profile-controls.svelte';
 import {
   CALC_ITEMS,
   normKey,
@@ -19,11 +22,11 @@ import {
   rankGen5SwitchIn,
 } from '../damage-calc';
 import type { CalcDamageResult, CalcFieldState, CalcMonSpec, CalcMoveInfo, CalcSideState } from '../damage-calc';
-import type { DexEntry } from '../types';
+import type { DexEntry, TrainerMon } from '../types';
 import type { LiveBattleMon } from './battle-wire';
 import { formatGenderSuffix } from './battle-wire';
 import type { ParsedMon } from './save-parser';
-import { getButtonEl, getEl, getSelectEl, toStatTuple, toggleCalcRollsDrawer } from './dom-helpers';
+import { getEl, getSelectEl, toStatTuple, toggleCalcRollsDrawer } from './dom-helpers';
 import type { CalcController, CalcEnemySlot, ManualPartyMon, ProfileRuntimeCtx } from './dom-helpers';
 
 const setupMasks: Readonly<Record<number, number>> = setupMoves;
@@ -69,20 +72,8 @@ function _calcReadField(): CalcFieldState {
 }
 
 export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
-  const {
-    PF_DATA,
-    DEX,
-    DEX_BY_I,
-    DEX_BY_DEXNUM,
-    MON_IMG,
-    MOVES,
-    TYPES,
-    esc,
-    tpill,
-    getTrainerMons,
-    getScaledMon,
-    setGuideView,
-  } = ctx.deps;
+  const { PF_DATA, DEX, DEX_BY_I, DEX_BY_DEXNUM, MON_IMG, MOVES, TYPES, esc, tpill, getScaledMon, setGuideView } =
+    ctx.deps;
   const PF = ctx.pf;
   const DEX_BASE_BY_ID = ctx.dexBaseById;
   const dexLookup = ctx.dexLookup;
@@ -535,35 +526,11 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     if (!leadMon) {
       return false;
     }
-    const p = dexLookup(leadMon.species, leadMon.form);
-    if (!p) {
+    const side = partySide(leadMon, hasPlanner ? 'Planner Slot 1' : 'Party Slot 1');
+    if (!side) {
       return false;
     }
-    const itemsById = PF_DATA.itemsById || {};
-    const abilities = PF_DATA.abilities || [];
-    const itemInfo = leadMon.heldItem ? itemsById[String(leadMon.heldItem)] : null;
-    const abNm =
-      (leadMon.ability !== null && leadMon.ability !== undefined && abilities[leadMon.ability]) ||
-      (p.ab || []).find((a) => a && a !== '--') ||
-      '';
-    const mvs = (leadMon.moves || []).filter((mid) => Boolean(MOVES[mid] && MOVES[mid][3] > 0));
-    const curHp = leadMon.hp ?? 0;
-    const curMaxHp = leadMon.maxHp ?? 0;
-    CALC.a = {
-      pidx: p.i,
-      lv: leadMon.level || 50,
-      nat: leadMon.nature === null || leadMon.nature === undefined ? 0 : Number(leadMon.nature),
-      item: itemInfo ? mapItemNameToCalcKey(itemInfo[0]) : '',
-      ab: abNm,
-      status: '',
-      ivs: toStatTuple(leadMon.ivs, 31),
-      evs: toStatTuple(leadMon.evs, 0),
-      stages: [0, 0, 0, 0, 0, 0],
-      moves: mvs.length > 0 ? mvs.slice(0, 4) : _defaultMovesFor(p),
-      moveId: mvs[0] || _defaultMovesFor(p)[0] || 33,
-      hpPct: curMaxHp > 0 && curHp > 0 ? Math.max(1, Math.min(100, Math.round((curHp / curMaxHp) * 100))) : 100,
-      sourceLabel: hasPlanner ? 'Planner Slot 1' : 'Party Slot 1',
-    };
+    CALC.a = side;
     _calcDefaultApplied = true;
     return true;
   }
@@ -584,18 +551,59 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   let _calcEnemyTeam: Array<CalcEnemySlot> = [];
   let _calcActiveEnemyIdx = 0;
 
-  function calcRenderAiSwitchIn(): void {
-    const panel = getEl('calc-ai-panel');
-    const toggleBtn = getButtonEl('calc-ai-toggle');
-    if (toggleBtn) {
-      const alive = _calcEnemyTeam.filter((x) => !x.fainted).length;
-      toggleBtn.innerHTML = `<svg class="ui-ic text-muted-foreground" aria-hidden="true"><use href="#ic-target"/></svg> Switch estimate${_calcEnemyTeam.length > 0 ? ` (${alive}/${_calcEnemyTeam.length})` : ''}`;
-    }
-    if (!panel) {
+  function loadedSide(
+    p: DexEntry,
+    slot: Pick<CalcEnemySlot, 'lv' | 'nat' | 'item' | 'ability' | 'ivs' | 'evs' | 'moves'>,
+    sourceLabel: string,
+    hpPct = 100,
+  ): CalcSideState {
+    const attacks = slot.moves.filter((mid) => Boolean(MOVES[mid] && MOVES[mid][3] > 0)).slice(0, 4);
+    const moves = attacks.length ? attacks : _defaultMovesFor(p);
+    return {
+      pidx: p.i,
+      lv: slot.lv || 50,
+      nat: slot.nat || 0,
+      item: mapItemNameToCalcKey(slot.item),
+      ab: slot.ability || (p.ab || []).find((a) => a && a !== '--') || '',
+      status: '',
+      ivs: toStatTuple(slot.ivs, 31),
+      evs: toStatTuple(slot.evs, 0),
+      stages: [0, 0, 0, 0, 0, 0],
+      moves,
+      moveId: moves[0] || 33,
+      hpPct,
+      sourceLabel,
+    };
+  }
+
+  function partySide(m: ParsedMon | ManualPartyMon, label: string) {
+    const p = dexLookup(m.species, m.form);
+    if (!p) {
       return;
     }
-    if (_calcEnemyTeam.length === 0) {
-      panel.innerHTML = `<div class="calc-ai-empty">Load any Story Boss, Gym Leader, Elite Four, or Battle Facility trainer via <b>Load Boss…</b> (or Reference / Battle Facilities) to rank the <b>Gen 5 B2W2 Post-KO Switch estimate</b> order.</div>`;
+    const hp = m.hp ?? 0;
+    const max = m.maxHp ?? 0;
+    const hpPct = max > 0 && hp > 0 ? Math.max(1, Math.min(100, Math.round((hp / max) * 100))) : 100;
+    return loadedSide(
+      p,
+      {
+        lv: m.level,
+        nat: Number(m.nature ?? 0),
+        item: m.heldItem ? (PF_DATA.itemsById?.[String(m.heldItem)]?.[0] ?? '') : '',
+        ability: PF_DATA.abilities?.[m.ability ?? -1] ?? '',
+        ivs: toStatTuple(m.ivs, 31),
+        evs: toStatTuple(m.evs, 0),
+        moves: m.moves || [],
+      },
+      label,
+      hpPct,
+    );
+  }
+
+  function calcRenderAiSwitchIn(): void {
+    switchEstimate.label = _calcEnemyLabel;
+    if (!_calcEnemyTeam.length) {
+      switchEstimate.rows = [];
       return;
     }
     const field = _calcReadField();
@@ -611,20 +619,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
         const mvs = (s.moves || []).map(_calcMoveInfo).filter((mv): mv is CalcMoveInfo => mv !== null);
         return {
           mon: _calcSpec(sp),
-          side: {
-            pidx: s.pidx,
-            lv: s.lv || 50,
-            nat: s.nat || 0,
-            item: mapItemNameToCalcKey(s.item),
-            ab: s.ability || '',
-            status: '' as const,
-            ivs: toStatTuple(s.ivs, 31),
-            evs: toStatTuple(s.evs, 0),
-            stages: [0, 0, 0, 0, 0, 0] as [number, number, number, number, number, number],
-            moveId: s.moves?.[0] || 33,
-            moves: s.moves || [33],
-            hpPct: 100,
-          },
+          side: loadedSide(sp, s, _calcEnemyLabel),
           moves: mvs,
           pidx: s.pidx,
           fainted: Boolean(s.fainted),
@@ -633,130 +628,49 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       }),
       field,
     );
-    const nextPick = ranked.find((r) => !r.fainted && !r.active);
-    const rows = ranked
-      .map((r, ri) => {
-        const p = DEX_BY_I[r.pidx];
-        const spr = p ? MON_IMG[p.s] || '' : '';
-        const isNext = Boolean(nextPick && nextPick.slotIndex === r.slotIndex);
-        const badge = r.fainted
-          ? '<span class="calc-ai-badge is-ko">KO</span>'
-          : r.active
-            ? '<span class="calc-ai-badge is-active">Active</span>'
-            : isNext
-              ? '<span class="calc-ai-badge is-next">Next In</span>'
-              : `<span class="calc-ai-badge">#${ri + 1}</span>`;
-        const speTag = r.speedTie ? 'Tie' : r.enemyFaster ? `Faster (${r.enemySpe})` : `Slower (${r.enemySpe})`;
-        return (
-          `<div class="calc-ai-row${isNext ? ' is-next' : ''}${r.active ? ' is-active' : ''}${r.fainted ? ' is-fainted' : ''}">` +
-          `<img src="${spr}" alt="" width="34" height="34">` +
-          `<div class="calc-ai-info flex-1 min-w-0">` +
-          `<div class="calc-ai-nm"><b>${esc(r.name)}</b> <span class="calc-ai-lv">Lv ${r.level}</span> ${badge}</div>` +
-          `<div class="calc-ai-sub">AI <b>${r.rankScore}</b> · <b>${esc(r.bestMoveName)}</b> (${r.bestMoveEff}× · ${r.loPct}–${r.hiPct}% · ${esc(r.koVerdict)}) · ${speTag}</div>` +
-          `</div>` +
-          `<div class="pf-row shrink-0! gap-1!">` +
-          `<button type="button" class="pf-btn pf-btn-sm calc-ai-btn" onclick="calcSelectEnemySlot(${r.slotIndex})">Target</button>` +
-          `<button type="button" class="pf-btn pf-btn-sm calc-ai-btn${r.fainted ? '' : ' is-ko-btn'}" onclick="calcToggleEnemyKo(${r.slotIndex})">${r.fainted ? 'Revive' : 'KO'}</button>` +
-          `</div>` +
-          `</div>`
-        );
-      })
-      .join('');
-    panel.innerHTML =
-      `<div class="calc-ai-hdr">` +
-      `<span><b>${esc(_calcEnemyLabel)}</b> · ${_calcEnemyTeam.filter((x) => !x.fainted).length}/${_calcEnemyTeam.length} alive · Approximate switch ranking by power and typing</span>` +
-      `<button type="button" class="pf-btn pf-btn-sm calc-ai-btn" onclick="calcResetEnemyKos()">Reset KOs</button>` +
-      `</div>` +
-      `<div class="calc-ai-list">${rows}</div>`;
+    switchEstimate.rows = ranked.map((row) => {
+      const species = DEX_BY_I[row.pidx];
+      return { ...row, sprite: species ? MON_IMG[species.s] || '' : '' };
+    });
   }
 
-  function calcLoadEnemyTeam(label: string, slots: Array<CalcEnemySlot>, selectIdx?: number): void {
+  function selectEnemy(idx: number) {
+    const slot = _calcEnemyTeam[idx];
+    const p = slot && DEX_BY_I[slot.pidx];
+    if (!slot || !p) {
+      return;
+    }
+    _calcActiveEnemyIdx = idx;
+    CALC.b = loadedSide(p, slot, _calcEnemyLabel);
+  }
+
+  function clearEnemyTeam() {
+    _calcEnemyLabel = '';
+    _calcEnemyTeam = [];
+    _calcActiveEnemyIdx = 0;
+    switchEstimate.open = false;
+  }
+
+  function calcLoadEnemyTeam(label: string, slots: Array<CalcEnemySlot>, selectIdx = 0): void {
     pauseLive();
     _calcEnemyLabel = label || 'Enemy Roster';
-    _calcEnemyTeam = (slots || []).map((s) => Object.assign({ fainted: false }, s));
-    _calcActiveEnemyIdx = Math.max(0, Math.min(_calcEnemyTeam.length - 1, selectIdx || 0));
-    const s = _calcEnemyTeam[_calcActiveEnemyIdx];
-    if (s) {
-      const p = DEX_BY_I[s.pidx] || DEX[0];
-      if (p) {
-        const mvs = (s.moves || []).filter((mid) => Boolean(MOVES[mid] && MOVES[mid][3] > 0));
-        CALC.b = {
-          pidx: p.i,
-          lv: s.lv || 50,
-          nat: s.nat || 0,
-          item: mapItemNameToCalcKey(s.item),
-          ab: s.ability || (p.ab || []).find((a) => a && a !== '--') || '',
-          status: '',
-          ivs: toStatTuple(s.ivs, 31),
-          evs: toStatTuple(s.evs, 0),
-          stages: [0, 0, 0, 0, 0, 0],
-          moves: mvs.length > 0 ? mvs.slice(0, 4) : _defaultMovesFor(p),
-          moveId: mvs[0] || _defaultMovesFor(p)[0] || 33,
-          hpPct: 100,
-          sourceLabel: _calcEnemyLabel,
-        };
-      }
-    }
+    _calcEnemyTeam = slots.map((slot) => ({ ...slot }));
+    selectEnemy(Math.max(0, Math.min(slots.length - 1, selectIdx)));
     const pt = pfActiveParty();
     if (pt.length > 0 && !CALC.a.sourceLabel) {
       window.calcLoadPartyTo?.('a', 0);
     }
-    const drawer = getEl('calc-ai-drawer');
-    const toggleBtn = getButtonEl('calc-ai-toggle');
-    if (drawer && _calcEnemyTeam.length > 1) {
-      drawer.hidden = false;
-      if (toggleBtn) {
-        toggleBtn.setAttribute('aria-expanded', 'true');
-      }
-    }
+    switchEstimate.open = slots.length > 1;
     calcRenderBoth();
   }
 
-  window.calcToggleAiDrawer = function calcToggleAiDrawer(): void {
-    const drawer = getEl('calc-ai-drawer');
-    const btn = getButtonEl('calc-ai-toggle');
-    if (!drawer) {
-      return;
-    }
-    const open = drawer.hidden;
-    drawer.hidden = !open;
-    if (btn) {
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-    if (open) {
-      calcRenderAiSwitchIn();
-    }
-  };
-  window.calcSelectEnemySlot = function calcSelectEnemySlot(idx: number): void {
+  switchEstimate.target = function (idx: number): void {
     pauseLive();
-    const s = _calcEnemyTeam[idx];
-    if (!s) {
-      return;
-    }
-    _calcActiveEnemyIdx = idx;
-    const p = DEX_BY_I[s.pidx] || DEX[0];
-    if (!p) {
-      return;
-    }
-    const mvs = (s.moves || []).filter((mid) => Boolean(MOVES[mid] && MOVES[mid][3] > 0));
-    CALC.b = {
-      pidx: p.i,
-      lv: s.lv || 50,
-      nat: s.nat || 0,
-      item: mapItemNameToCalcKey(s.item),
-      ab: s.ability || (p.ab || []).find((a) => a && a !== '--') || '',
-      status: '',
-      ivs: toStatTuple(s.ivs, 31),
-      evs: toStatTuple(s.evs, 0),
-      stages: [0, 0, 0, 0, 0, 0],
-      moves: mvs.length > 0 ? mvs.slice(0, 4) : _defaultMovesFor(p),
-      moveId: mvs[0] || _defaultMovesFor(p)[0] || 33,
-      hpPct: 100,
-      sourceLabel: _calcEnemyLabel,
-    };
+    selectEnemy(idx);
     calcRenderBoth();
   };
-  window.calcToggleEnemyKo = function calcToggleEnemyKo(idx: number): void {
+
+  switchEstimate.toggleKo = function (idx: number): void {
     const slot = _calcEnemyTeam[idx];
     if (!slot) {
       return;
@@ -810,7 +724,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     _calcLogLast = '';
     calcRenderFightLog();
   };
-  window.calcResetEnemyKos = function calcResetEnemyKos(): void {
+  switchEstimate.reset = function (): void {
     _calcEnemyTeam.forEach((x) => {
       x.fainted = false;
     });
@@ -863,31 +777,58 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
 
     // Quick-load Party options
     const team = pfActiveParty();
-    const partyOpts = team
-      .map((m, i) => {
-        const mp = dexLookup(m.species, m.form);
-        const gTxt = m.egg ? '' : formatGenderSuffix(m.gender);
-        return `<option value="${i}">${esc(m.nickname || mp?.n || `#${m.species}`)}${esc(gTxt)} (Lv ${m.level || 50})</option>`;
-      })
-      .join('');
-
+    const partyOpts = team.map((m, i) => {
+      const mp = dexLookup(m.species, m.form);
+      const gTxt = m.egg ? '' : formatGenderSuffix(m.gender);
+      return [i, `${m.nickname || mp?.n || '#' + m.species}${gTxt} (Lv ${m.level || 50})`] as const;
+    });
     // Ability options: species abilities first, then common battle abilities
     const spAbs = (p.ab || []).filter((a, i, arr) => a && a !== '--' && arr.indexOf(a) === i);
     const extraAbs = CALC_COMMON_ABILITIES.filter((a) => !spAbs.includes(a));
     if (st.ab && !spAbs.includes(st.ab) && !extraAbs.includes(st.ab)) {
       spAbs.unshift(st.ab);
     }
-    const abOpts =
-      `<option value=""> -  None  - </option>` +
-      `<optgroup label="${esc(p.n)} Abilities">${spAbs.map((a) => `<option value="${esc(a)}"${a === st.ab ? ' selected' : ''}>${esc(a)}</option>`).join('')}</optgroup>` +
-      `<optgroup label="Other Battle Abilities">${extraAbs.map((a) => `<option value="${esc(a)}"${a === st.ab ? ' selected' : ''}>${esc(a)}</option>`).join('')}</optgroup>`;
-
+    const abOpts = [
+      ['', ' -  None  - '],
+      { group: p.n + ' Abilities', choices: spAbs.map((a) => [a, a] as const) },
+      { group: 'Other Battle Abilities', choices: extraAbs.map((a) => [a, a] as const) },
+    ] as const;
     const natOpts = NATURE_LIST.map((n, ni) => {
       const m = getNatureMultipliers(ni);
       const tag = m.plus >= 0 ? ` (${m.label})` : '';
-      return `<option value="${ni}"${ni === st.nat ? ' selected' : ''}>${n}${tag}</option>`;
-    }).join('');
-
+      return [ni, n + tag] as const;
+    });
+    const hasStd = CALC_ITEMS.some(([k]) => k === st.item);
+    const itemOpts = [...CALC_ITEMS];
+    if (st.item && !hasStd) {
+      let lbl = st.item;
+      if (st.item.startsWith('typeboost:')) {
+        const tn = TYPES[Number(st.item.slice('typeboost:'.length))] || 'Type';
+        lbl = `${tn} Boost (1.2×)`;
+      } else if (st.item.startsWith('gem:')) {
+        const tn = TYPES[Number(st.item.slice('gem:'.length))] || 'Type';
+        lbl = `${tn} Gem (1.3×)`;
+      } else if (st.item.startsWith('resistberry:')) {
+        const tn = TYPES[Number(st.item.slice('resistberry:'.length))] || 'Type';
+        lbl = `${tn} Resist Berry (0.5×)`;
+      }
+      itemOpts.unshift([st.item, lbl]);
+    }
+    function fieldSelect(
+      label: string,
+      property: 'nat' | 'ab' | 'item' | 'status',
+      width: string,
+      options: Parameters<typeof selectHtml>[1],
+    ) {
+      const id = 'calc-' + sideKey + '-' + property;
+      const control = selectHtml(label, options, {
+        id,
+        selected: st[property],
+        classes: 'pf-select w-full',
+        onchange: `CALC_SET('${sideKey}','${property}',${property === 'nat' ? 'Number(this.value)' : 'this.value'})`,
+      });
+      return `<div class="calc-field is-${width}"><label for="${id}">${label}</label>${control}</div>`;
+    }
     // Live 4-move matrix with 3px vertical type-color bar and tabular damage preview
     const mvBtnsHtml = st.moves
       .slice(0, 4)
@@ -938,7 +879,15 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
         const stageCell =
           si === 0
             ? `<span class="calc-st-dash">-</span>`
-            : `<select class="calc-st-sel" onchange="CALC_SET_ARR('${sideKey}','stages',${si},Number(this.value))" aria-label="${sn} stage">${[-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map((v) => `<option value="${v}"${v === (st.stages[si] || 0) ? ' selected' : ''}>${v > 0 ? `+${v}` : v}</option>`).join('')}</select>`;
+            : selectHtml(
+                sn + ' stage',
+                Array.from({ length: 13 }, (_, i) => [i - 6, i > 6 ? '+' + (i - 6) : String(i - 6)]),
+                {
+                  selected: st.stages[si] || 0,
+                  classes: 'calc-st-sel w-full px-0',
+                  onchange: `CALC_SET_ARR('${sideKey}','stages',${si},Number(this.value))`,
+                },
+              );
         return (
           `<div class="calc-st-row${natCls}">` +
           `<span class="calc-st-lbl">${sn}${natMark}</span>` +
@@ -976,10 +925,13 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       `<div class="calc-side-subrow flex items-center justify-between gap-1.5">` +
       `<div class="calc-side-types">${p.t.map(tpill).join('')}<span class="pf-muted">BST ${p.st?.[6] ?? 0}</span>${megaBtnHtml}</div>` +
       `<div class="calc-quickload flex items-center gap-1 flex-1 min-w-0 justify-end">${
-        partyOpts
-          ? `<select class="pf-select calc-ql-sel" onchange="if(this.value!=='')calcLoadPartyTo('${sideKey}',Number(this.value));this.value=''" aria-label="Load from Party"><option value="">Party…</option>${partyOpts}</select>`
+        partyOpts.length
+          ? selectHtml('Load from Party', [['', 'Party…'], ...partyOpts], {
+              classes: 'pf-select calc-ql-sel',
+              onchange: `if(this.value!=='')calcLoadPartyTo('${sideKey}',Number(this.value));this.value=''`,
+            })
           : ''
-      }<div class="calc-boss-combo flex-[1_1_110px] max-w-[175px]" id="calc-boss-combo-${sideKey}" data-placeholder="Load Boss…"></div>` +
+      }<div class="calc-boss-combo flex-[1_1_110px] max-w-[175px]" id="calc-boss-combo-${sideKey}"></div>` +
       `</div>` +
       `</div>` +
       `</div>` +
@@ -994,31 +946,18 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       `<div class="calc-build-grid">` +
       `<div class="calc-field is-sm"><label>Lv</label><input type="number" class="pf-input" min="1" max="100" value="${st.lv}" onchange="CALC_SET('${sideKey}','lv',Math.max(1,Math.min(100,Number(this.value)||50)))"></div>` +
       `<div class="calc-field is-sm"><label>HP%</label><input type="number" class="pf-input" min="1" max="100" value="${Math.ceil(st.hpPct ?? 100)}" onchange="CALC_SET('${sideKey}','hpPct',Math.max(1,Math.min(100,Number(this.value)||100)))"></div>` +
-      `<div class="calc-field is-wide"><label>Nature</label><select class="pf-select" onchange="CALC_SET('${sideKey}','nat',Number(this.value))">${natOpts}</select></div>` +
-      `<div class="calc-field is-med"><label>Ability</label><select class="pf-select" onchange="CALC_SET('${sideKey}','ab',this.value)">${abOpts}</select></div>` +
-      `<div class="calc-field is-med"><label>Held Item</label><select class="pf-select" onchange="CALC_SET('${sideKey}','item',this.value)">${(() => {
-        const hasStd = CALC_ITEMS.some(([k]) => k === st.item);
-        let extra = '';
-        if (st.item && !hasStd) {
-          let lbl = st.item;
-          if (st.item.startsWith('typeboost:')) {
-            const tn = TYPES[Number(st.item.slice('typeboost:'.length))] || 'Type';
-            lbl = `${tn} Boost (1.2×)`;
-          } else if (st.item.startsWith('gem:')) {
-            const tn = TYPES[Number(st.item.slice('gem:'.length))] || 'Type';
-            lbl = `${tn} Gem (1.3×)`;
-          } else if (st.item.startsWith('resistberry:')) {
-            const tn = TYPES[Number(st.item.slice('resistberry:'.length))] || 'Type';
-            lbl = `${tn} Resist Berry (0.5×)`;
-          }
-          extra = `<option value="${esc(st.item)}" selected>${esc(lbl)}</option>`;
-        }
-        return (
-          extra +
-          CALC_ITEMS.map(([k, l]) => `<option value="${k}"${k === st.item ? ' selected' : ''}>${l}</option>`).join('')
-        );
-      })()}</select></div>` +
-      `<div class="calc-field is-st"><label>Status</label><select class="pf-select" onchange="CALC_SET('${sideKey}','status',this.value)"><option value=""${st.status === '' ? ' selected' : ''}>OK</option><option value="brn"${st.status === 'brn' ? ' selected' : ''}>BRN</option><option value="par"${st.status === 'par' ? ' selected' : ''}>PAR</option><option value="psn"${st.status === 'psn' ? ' selected' : ''}>PSN</option>${['slp', 'frz', 'tox'].map((v) => `<option value="${v}"${st.status === v ? ' selected' : ''}>${v.toUpperCase()}</option>`).join('')}</select></div>` +
+      fieldSelect('Nature', 'nat', 'wide', natOpts) +
+      fieldSelect('Ability', 'ab', 'med', abOpts) +
+      fieldSelect('Held Item', 'item', 'med', itemOpts) +
+      fieldSelect('Status', 'status', 'st', [
+        ['', 'OK'],
+        ['brn', 'BRN'],
+        ['par', 'PAR'],
+        ['psn', 'PSN'],
+        ['slp', 'SLP'],
+        ['frz', 'FRZ'],
+        ['tox', 'TOX'],
+      ]) +
       `</div>` +
       `<details class="calc-stats-box"${statsOpen ? ' open' : ''}>` +
       `<summary class="calc-stats-summary">` +
@@ -1063,7 +1002,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     pfMountCombo(getEl(`calc-boss-combo-${sideKey}`), {
       mode: 'boss',
       clearOnSelect: true,
-      placeholder: 'Load Boss…',
+      placeholder: t('calc.loadBoss'),
       onSelect: (trKey) => {
         if (trKey) {
           calcLoadTrainerMonToSide(trKey, sideKey);
@@ -1190,6 +1129,9 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     if (!p) {
       return;
     }
+    if (side === 'b') {
+      clearEnemyTeam();
+    }
     CALC[side].pidx = p.i;
     CALC[side].moves = _defaultMovesFor(p);
     CALC[side].moveId = CALC[side].moves[0] || 33;
@@ -1204,47 +1146,23 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     const tb = structuredClone(CALC.b);
     CALC.a = tb;
     CALC.b = ta;
+    clearEnemyTeam();
     CALC.activeSide = CALC.activeSide === 'a' ? 'b' : 'a';
     calcRenderBoth();
   };
 
   function calcLoadMonObjTo(side: 'a' | 'b', m: ParsedMon | ManualPartyMon, srcLabel?: string): void {
     pauseLive();
+    const loaded = partySide(m, srcLabel ?? '');
+    if (!loaded) {
+      return;
+    }
     if (side === 'a') {
       _calcDefaultApplied = true;
+    } else {
+      clearEnemyTeam();
     }
-    if (!m) {
-      return;
-    }
-    const p = dexLookup(m.species, m.form);
-    if (!p) {
-      return;
-    }
-    const itemsById = PF_DATA.itemsById || {};
-    const abilities = PF_DATA.abilities || [];
-    const itemInfo = m.heldItem ? itemsById[String(m.heldItem)] : null;
-    const abNm =
-      (m.ability !== null && m.ability !== undefined && abilities[m.ability]) ||
-      (p.ab || []).find((a) => a && a !== '--') ||
-      '';
-    const mvs = (m.moves || []).filter((mid) => Boolean(MOVES[mid] && MOVES[mid][3] > 0));
-    const curHp = m.hp ?? 0;
-    const curMaxHp = m.maxHp ?? 0;
-    CALC[side] = {
-      pidx: p.i,
-      lv: m.level || 50,
-      nat: m.nature === null || m.nature === undefined ? 0 : Number(m.nature),
-      item: itemInfo ? mapItemNameToCalcKey(itemInfo[0]) : '',
-      ab: abNm,
-      status: '',
-      ivs: toStatTuple(m.ivs, 31),
-      evs: toStatTuple(m.evs, 0),
-      stages: [0, 0, 0, 0, 0, 0],
-      moves: mvs.length > 0 ? mvs.slice(0, 4) : _defaultMovesFor(p),
-      moveId: mvs[0] || _defaultMovesFor(p)[0] || 33,
-      hpPct: curMaxHp > 0 && curHp > 0 ? Math.max(1, Math.min(100, Math.round((curHp / curMaxHp) * 100))) : 100,
-      sourceLabel: srcLabel || '',
-    };
+    CALC[side] = loaded;
     calcRenderBoth();
   }
 
@@ -1273,73 +1191,69 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     window.calcLoadPartyTo?.('a', slotIdx);
   };
 
-  function calcLoadTrainerMonToSide(trMonKey: string, sideKey: 'a' | 'b'): void {
-    pauseLive();
-    const [key = '', stage] = trMonKey.split('@');
-    const raw = getTrainerMons()[key];
-    if (!raw) {
-      return;
-    }
-    // When loading into Defender (side b) and trainer has a full roster, also populate Switch estimate!
-    if (sideKey === 'b' && raw.tid !== null && raw.tid !== undefined) {
-      const allMons = getTrainerMons();
-      const roster = Object.values(allMons).filter((m) => m && Number(m.tid) === Number(raw.tid));
-      if (roster.length > 1) {
-        const fallbackMon = DEX[0];
-        if (!fallbackMon) {
-          return;
-        }
-        const slots: Array<CalcEnemySlot> = roster.map((r) => {
-          const tm = typeof getScaledMon === 'function' ? getScaledMon(r, undefined, stage) : r;
-          const p = DEX_BY_I[tm.i] || fallbackMon;
-          return {
-            pidx: p.i,
-            name: p.n,
-            lv: tm.lv || 50,
-            nat: findNatureId(tm.nat),
-            ability: tm.ab || (p.ab || []).find((a) => a && a !== '--') || '',
-            item: tm.it || '',
-            ivs: Array.isArray(tm.iv) && tm.iv.length === 6 ? tm.iv.slice(0, 6) : [31, 31, 31, 31, 31, 31],
-            evs: Array.isArray(tm.ev) && tm.ev.length === 6 ? tm.ev.slice(0, 6) : [0, 0, 0, 0, 0, 0],
-            moves: (tm.mvs || []).filter((mid) => Boolean(MOVES[mid] && MOVES[mid][3] > 0)),
-            fainted: false,
-          };
-        });
-        const selIdx = Math.max(
-          0,
-          roster.findIndex((r) => r.i === raw.i),
-        );
-        calcLoadEnemyTeam(raw.tr || 'Trainer', slots, selIdx);
-        return;
-      }
-    }
-    const tm = typeof getScaledMon === 'function' ? getScaledMon(raw, undefined, stage) : raw;
+  function trainerSlot(raw: TrainerMon, stage?: string): CalcEnemySlot | undefined {
+    const tm = getScaledMon(raw, undefined, stage);
     const p = DEX_BY_I[tm.i];
     if (!p) {
       return;
     }
-    const mvs = (tm.mvs || []).filter((mid) => Boolean(MOVES[mid] && MOVES[mid][3] > 0));
-    CALC[sideKey] = {
-      pidx: tm.i,
-      lv: tm.lv || 50,
+    return {
+      pidx: p.i,
+      name: p.n,
+      lv: tm.lv,
       nat: findNatureId(tm.nat),
-      item: mapItemNameToCalcKey(tm.it),
-      ab: tm.ab || (p.ab || []).find((a) => a && a !== '--') || '',
-      status: '',
-      ivs: toStatTuple(tm.iv, 31),
-      evs: toStatTuple(tm.ev, 0),
-      stages: [0, 0, 0, 0, 0, 0],
-      moves: mvs.length > 0 ? mvs.slice(0, 4) : _defaultMovesFor(p),
-      moveId: mvs[0] || _defaultMovesFor(p)[0] || 33,
-      hpPct: 100,
-      sourceLabel: tm.tr || 'Trainer',
+      ability: tm.ab,
+      item: tm.it,
+      ivs: tm.iv,
+      evs: tm.ev,
+      moves: tm.mvs.filter((mid) => Boolean(MOVES[mid] && MOVES[mid][3] > 0)),
+      fainted: false,
     };
-    calcRenderBoth();
+  }
+
+  function calcLoadTrainerMonToSide(trMonKey: string, sideKey: 'a' | 'b'): boolean {
+    pauseLive();
+    const [key = '', stage] = trMonKey.split('@');
+    const raw = battleMon(key);
+    if (!raw) {
+      return false;
+    }
+    const label = raw.tr || 'Trainer';
+    if (sideKey === 'a') {
+      const slot = trainerSlot(raw, stage);
+      const p = slot && DEX_BY_I[slot.pidx];
+      if (!slot || !p) {
+        return false;
+      }
+      CALC.a = loadedSide(p, slot, label);
+      calcRenderBoth();
+      return true;
+    }
+    const keys = battleTrainer(String(raw.tid))?.k;
+    const slots: CalcEnemySlot[] = [];
+    let selected = -1;
+    for (const rosterKey of keys?.includes(key) ? keys : [key]) {
+      const mon = rosterKey === key ? raw : battleMon(rosterKey);
+      const slot = mon && trainerSlot(mon, stage);
+      if (slot) {
+        if (rosterKey === key) {
+          selected = slots.length;
+        }
+        slots.push(slot);
+      }
+    }
+    if (selected < 0) {
+      return false;
+    }
+    calcLoadEnemyTeam(label, slots, selected);
+    return true;
   }
 
   window.calcLoadTrainerMon = function calcLoadTrainerMon(trMonKey: string, side?: 'a' | 'b'): void {
     const targetSide: 'a' | 'b' = side === 'a' ? 'a' : 'b';
-    calcLoadTrainerMonToSide(trMonKey, targetSide);
+    if (!calcLoadTrainerMonToSide(trMonKey, targetSide)) {
+      return;
+    }
     const pt = pfActiveParty();
     if (targetSide === 'b' && pt.length > 0) {
       window.calcLoadPartyTo?.('a', 0);

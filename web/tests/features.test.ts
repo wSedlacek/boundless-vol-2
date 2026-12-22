@@ -1,3 +1,4 @@
+import { pathForRoute, parseLocation } from '../src/lib/router';
 import { utilityList } from './tailwind';
 import baseRules from '../tailwind/base-topbar.ts';
 import mobRules from '../tailwind/mobile.ts';
@@ -214,24 +215,21 @@ describe('Features page completeness', () => {
     expect(featuresHeader).toContain('FEATURES_BASE_NOTE.headerLead');
     expect(footerSvelte).toContain("goView('features')");
     expect(footerSvelte).toContain("t('nav.features')");
-    expect(guideEngine).toContain("id === 'vol-features'");
+    expect(guideEngine).toContain("id.startsWith('features-')");
     expect(guideEngine).toContain("next === 'features'");
-    expect(guideEngine).toContain('migrateLegacyHashIfNeeded');
+    expect(guideEngine).toContain('currentRoute()');
     expect(guideEngine).not.toContain('__bb2EnsureFeatures');
 
     const topbarExtras = fs.readFileSync(path.join(WEB_ROOT, 'src/components/TopbarExtras.svelte'), 'utf8');
-    const topbarPatcher = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/topbar-patcher-btn.ts'), 'utf8');
 
     expect(topbarExtras).not.toContain('id="tb-features-btn"');
-    expect(topbarPatcher).not.toContain('href="#vol-features"');
     expect(guideEngine).not.toContain('tb-features-btn');
-    expect(indexHtml).toContain("h === 'vol-features'");
+    expect(indexHtml).not.toContain("h === 'vol-features'");
     expect(indexHtml).toContain("pathHead === 'features'");
-    expect(mainTs).toContain('migrateLegacyHashIfNeeded');
+    expect(mainTs).toContain('currentRoute()');
+    expect(pathForRoute({ view: 'features' })).toBe('/features');
+    expect(parseLocation({ pathname: '/features', hash: '', search: '' }).view).toBe('features');
 
-    const routerTs = fs.readFileSync(path.join(WEB_ROOT, 'src/lib/router.ts'), 'utf8');
-    expect(routerTs).toContain("case 'features'");
-    expect(routerTs).toContain("'/features'");
     expect(baseCss).toContain('html[data-view="features"]');
     expect(baseCss).toContain('#view-features');
     expect(mobCss).toContain('html:not([data-view="guide"])');

@@ -53,8 +53,6 @@ extern u64 svcGetSystemTick(void);
 #define BB2_OW_ENC_FLAG_LONG_LIFE    0x8000u
 #define BB2_OW_ENC_ALLOWED_FLAGS     (BATTLE_SETUP_FLAG_MET_AMANITA | BATTLE_SETUP_FLAG_DARK_GRASS | BATTLE_SETUP_FLAG_BOXES_FULL)
 
-#define OW_AGGRO_COOLDOWN            180u
-
 typedef struct {
     FieldActor *actor;
     fx32 worldY;
@@ -1260,7 +1258,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
                 }
                 ev = EventWildBattleCall_CreateCore(gsys, field, setup, 0, ENCOUNTER_MODE_NORMAL, N_POKEMON_NONE);
                 if (ev != NULL) {
-                    sOwWander.pounceAfter = curRealTick + OW_AGGRO_COOLDOWN;
+                    sOwWander.pounceAfter = curRealTick + OW_POUNCE_COOLDOWN_TICKS;
                     sOwWander.realClockInit = 0u;
                     sOwWander.aBuf = 0u;
                     sOwWander.holdSlot = 0u;

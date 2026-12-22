@@ -1,3 +1,5 @@
+import { aspertiaText } from './aspertia';
+import { updateLegendaryReferences } from '../legendary-encounters';
 import { isElement, isHtmlElement } from '../dom-guards';
 import {
   MON_IMG,
@@ -37,7 +39,12 @@ import {
 } from '../guide-skeletons';
 import type { VBlockCardSpec } from '../guide-skeletons';
 import { isBodyScrollLocked } from '../modal-scroll';
-import { isHtmlImageElement, trainerProgress } from './engine-context';
+import {
+  BLOCK_MARGIN as blockMargin,
+  READING_MARGIN as readingMargin,
+  isHtmlImageElement,
+  trainerProgress,
+} from './engine-context';
 import type {
   GuideDomRoot,
   GuideEngineContext,
@@ -183,11 +190,46 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       _preloadMapsInHtml(list[idx - 1]);
     }
   }
-  function _prehydrateFragment(frag: DocumentFragment | null | undefined): void {
+  function _prehydrateFragment(frag: DocumentFragment | null | undefined, chapter?: string): void {
     if (!frag) {
       return;
     }
+    if (appState.edition === 'vol3') {
+      updateLegendaryReferences(frag);
+      const lookout = chapter === 'ch-1' && frag.querySelector('#zone-427');
+      if (lookout) {
+        const walker = document.createTreeWalker(lookout, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (node.nodeValue?.includes('Snivy')) {
+            node.nodeValue = aspertiaText(node.nodeValue);
+          }
+        }
+      }
+      if (chapter === 'ch-9') {
+        for (const el of frag.querySelectorAll('p, .mp-stat-val, .brief-box')) {
+          for (const node of el.childNodes) {
+            if (node.nodeType === Node.TEXT_NODE && node.textContent) {
+              node.textContent = node.textContent
+                .replace(
+                  'Entering the Hall of Fame opens eastern Unova, Ultra Space, the Distortion World and the ferry to Johto.',
+                  'After Iris, choose Continue from the title screen. Finish both journeys to reach Johto.',
+                )
+                .replace(
+                  'Hall of Fame · Johto Ferry (Olivine City) Unlocked!',
+                  'Hall of Fame · Continue from the title screen',
+                )
+                .replace(/,\s+and note post-Champ Unova rematches[^!]+!/u, '. Return for rematches after beating Red!');
+            }
+          }
+        }
+      }
+    }
     ctx.atlas.insertGymLayouts(frag);
+    if (chapter) {
+      for (const spread of frag.querySelectorAll<HTMLElement>('.route-spread')) {
+        spread.dataset['folioChapter'] = chapter;
+      }
+    }
     if (typeof ctx.atlas.upgradeAtlasChrome === 'function') {
       ctx.atlas.upgradeAtlasChrome(frag);
     }
@@ -306,8 +348,6 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
 
   // Keep one smaller window while reading. The outer observer still warms
   // text and images, and the 2,000px observer promotes cards before arrival.
-  const readingMargin = 3400;
-  const blockMargin = 5600;
   const sectionMargin = 6400;
   const _vbMountQueue = new Set<HTMLElement>();
   const _secHydQueue = new Set<HTMLElement>();
@@ -1014,7 +1054,11 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
             continue;
           }
           if (rect.bottom < -retentionMargin || rect.top > innerHeight + retentionMargin) {
-            _evictVBlock(target, rect.height);
+            // An observer entry queued before a chapter jump can arrive after the landing.
+            const current = target.getBoundingClientRect();
+            if (current.height && (current.bottom < -retentionMargin || current.top > innerHeight + retentionMargin)) {
+              _evictVBlock(target, current.height);
+            }
           }
         }
       },
@@ -1210,7 +1254,10 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     preparedCards.delete(el);
     prepareQueue.delete(el);
     const fragment = prepared?.html === htmlStr ? prepared.fragment : parseCard(htmlStr);
-    _prehydrateFragment(fragment);
+    if (htmlStr.includes('static-') || htmlStr.includes('leg-dex-card') || htmlStr.includes('Dragonspiral')) {
+      el.dataset['encounterEdition'] = appState.edition;
+    }
+    _prehydrateFragment(fragment, el.dataset['vbSec']);
     ctx.tracker.syncTrkRoot(fragment);
     const arriving =
       rectBefore &&
@@ -1269,7 +1316,12 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     }
     observeLazyImgs(el);
     upgradeWhereMapLinks(el).catch(() => {});
-    if (typeof ctx.preferences.applyDiffScaling === 'function' && (getDiffMult() !== 0 || trainerProgress.size)) {
+    if (
+      typeof ctx.preferences.applyDiffScaling === 'function' &&
+      (getDiffMult() !== 0 ||
+        trainerProgress.size ||
+        (appState.edition === 'vol3' && el.querySelector('[data-st-tmk], .sd-card[data-ed-v2-rival]')))
+    ) {
       if (trMonsReady) {
         ctx.preferences.applyDiffScaling(el);
       } else {

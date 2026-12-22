@@ -1,4 +1,5 @@
 <script lang="ts">
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { get } from 'svelte/store';
   import { Button } from '$lib/components/ui/button';
   import { observeGuideIcons } from '../lib/assets';
@@ -281,7 +282,7 @@
       title="Show your exact location on map (M)"
       onclick={() => w().pfOpenLiveMap?.()}
     >
-      <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--map-pin]"></span>
+      <UiIcon icon="icon-[lucide--map-pin]" tone="ui-ic-emerald" />
       <span class="desktop ls-idle-only">Map</span>
     </Button>
 
@@ -335,7 +336,7 @@
       onclick={() => w().lsToggleAutoFollow?.()}
       title="Auto-scroll walkthrough to battles and zones"
     >
-      <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--compass]"></span>
+      <UiIcon icon="icon-[lucide--compass]" tone="ui-ic-gold" />
       <span class="follow-label">Auto-Follow: ON</span>
       <span class="follow-mobile follow-mobile-on">Follow</span>
       <span class="follow-mobile follow-mobile-off">Follow off</span>

@@ -1,0 +1,24 @@
+import type { GuideEdition } from './state.svelte';
+
+export function isChapter(id: string) {
+  return /^(?:toc|ch-(?:[1-9]|1[0-3])|v3-ch-[1-8]|unova-backtracking|boss-shauntal|boss-red)$/u.test(id);
+}
+
+export function chapterPath(id: string, edition: GuideEdition) {
+  if (id === 'view-guide') {
+    return '/';
+  }
+  const page = id.replace(/^v3-ch-/u, 'bw1-');
+  return '/guide/' + (id.startsWith('v3-') ? 'vol3' : edition) + '/' + page;
+}
+
+export function parseChapter(volume?: string, slug?: string): { edition: GuideEdition; anchor: string } | undefined {
+  if ((volume !== 'vol2' && volume !== 'vol3') || !slug) {
+    return;
+  }
+  const id = volume === 'vol3' ? slug.replace(/^bw1-/u, 'v3-ch-') : slug;
+  if (isChapter(id) && (volume === 'vol3' || !id.startsWith('v3-'))) {
+    return { edition: volume, anchor: id };
+  }
+  return undefined;
+}

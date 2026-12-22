@@ -5,6 +5,7 @@ import { withPage, withPreviewBrowser } from './lib/preview-browser.ts';
 
 interface MetaFile {
   readonly data: {
+    readonly idMap: string;
     readonly core: string;
     readonly trMons: string;
     readonly dexIdx: string;
@@ -96,6 +97,9 @@ const TRAINER_ID = 165;
 const trainer = core.trainers[String(TRAINER_ID)];
 assert.ok(trainer, `Missing trainer ${TRAINER_ID} in core data`);
 const trainerZone = trainer.z;
+const locations = readJson<Record<string, string>>(`../public/${meta.data.idMap}`);
+const chapter = locations['zone-' + trainerZone]?.split(':')[0];
+assert.ok(chapter, 'Missing trainer chapter');
 const trainerParty = trainer.k.map((key) => {
   const mon = trMons[key];
   assert.ok(mon, `Missing trainer slot ${key} in tr_mons`);
@@ -123,7 +127,7 @@ await withPreviewBrowser(
     for (const message of messages) {
       await withPage(browser, async (page) => {
         page.setDefaultTimeout(10_000);
-        await page.goto(`${baseURL}#zone-${trainerZone}`);
+        await page.goto(`${baseURL}guide/vol2/${chapter}#zone-${trainerZone}`);
         await page.waitForFunction(() =>
           Boolean((window as Window & { __bb2EnsureProfile?: () => Promise<void> }).__bb2EnsureProfile),
         );

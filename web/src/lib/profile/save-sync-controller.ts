@@ -1,18 +1,12 @@
+import { campaignBadgeCounts, badgeBreakdown } from './campaign-badges';
+import { badgeProgress, campaignBadgeMasks } from '../components/guide/badges';
+import { trainerProgressEntry, trainerDetails } from '../guide/battle-records';
 import { scrollBehavior } from '../guide-motion';
 import { profileChecks } from '../profile-controls.svelte';
 import { advanceShadowTracker, evaluateSpecialRules } from '../save-flags';
 import { updateLiveZone } from '../live-location';
 import type { LiveBattleState } from './save-parser';
-import {
-  ALL_PANELS,
-  JOHTO_BADGES,
-  LS_AF_KEY,
-  UNOVA_BADGES,
-  getEl,
-  popcount,
-  trainerKey,
-  recordJournal,
-} from './dom-helpers';
+import { ALL_PANELS, LS_AF_KEY, getEl, popcount, trainerKey, recordJournal } from './dom-helpers';
 import type { ProfileRuntimeCtx, SaveSyncController, SyncedProfileInput } from './dom-helpers';
 
 export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncController {
@@ -22,11 +16,11 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     saveTrk,
     updateTrackerBtn,
     syncTrkRoot,
-    getTrainers,
     openTrainerModal,
     scrollToAnchor,
     setDifficulty,
     setStarter,
+    getTrainers,
   } = ctx.deps;
   const PF = ctx.pf;
   const DEX_BY_SF = ctx.dexBySf;
@@ -129,6 +123,9 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
   }
 
   function pfSyncChapterObjectives(newlyAdded: Array<string>, newlyLabels?: Array<string>): void {
+    if (PF.vol3?.era === 'bw1') {
+      return;
+    }
     const uMask = PF.unovaBadgeMask || 0;
     const uCnt = popcount(uMask);
     const curZone = PF.zoneId === null || PF.zoneId === undefined ? null : Number(PF.zoneId);
@@ -178,6 +175,9 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
   function pfSyncStoryEventsFromProgress(newlyAdded: Array<string>, newlyLabels?: Array<string>): void {
     const sync = PF_DATA.sync || {};
     const evMeta = sync.evMeta || [];
+    if (PF.vol3?.era === 'bw1') {
+      return;
+    }
     const uMask = PF.unovaBadgeMask || 0;
     const jMask = PF.johtoBadgeMask || 0;
     for (const row of evMeta) {
@@ -291,7 +291,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     if (battleMsg.kind === 'trainer' && Array.isArray(battleMsg.trainers) && battleMsg.trainers[0]) {
       const tid = Number(battleMsg.trainers[0]);
       const bossInfo = (sync.tidToBoss || {})[String(tid)];
-      const tr = getTrainers()[String(tid)];
+      const tr = trainerDetails(String(tid));
       const name = bossInfo?.[1] || tr?.n || `Trainer #${tid}`;
       const zoneAnchor =
         battleMsg.zoneId === null || battleMsg.zoneId === undefined ? '' : zones[String(battleMsg.zoneId)]?.[1] || '';
@@ -353,7 +353,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     const prevItems = new Set(PF.ownedItemIds);
     const prevCaught = new Set(switching ? [] : PF.caughtIds || []);
     const prevShiny = new Set(switching ? [] : PF.shinySpeciesIds || []);
-    const prevBadges = switching ? 0 : (PF.unovaBadgeMask || 0) | ((PF.johtoBadgeMask || 0) << 8);
+    const prevBadges = switching ? null : campaignBadgeCounts(PF);
     const visSet = new Set(switching ? [] : PF.visitedZones || []);
     if (next.zoneId !== null && next.zoneId !== undefined) {
       visSet.add(Number(next.zoneId));
@@ -408,6 +408,8 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
         next.schoolComplete === null || next.schoolComplete === undefined
           ? Boolean(PF.schoolComplete)
           : Boolean(next.schoolComplete),
+      memoryLink: next.memoryLink === null || next.memoryLink === undefined ? PF.memoryLink : Boolean(next.memoryLink),
+      vol3: next.vol3 === undefined ? PF.vol3 : next.vol3,
     });
     ctx.pfRebuildIndexSets();
     if (PF.zoneId !== null && PF.zoneId !== undefined) {
@@ -458,7 +460,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     // Session Diff Journal
     const newCatches = (PF.caughtIds || []).filter((id) => !prevCaught.has(id));
     const newShinies = (PF.shinySpeciesIds || []).filter((id) => !prevShiny.has(id));
-    const curBadges = (PF.unovaBadgeMask || 0) | ((PF.johtoBadgeMask || 0) << 8);
+    const curBadges = campaignBadgeCounts(PF);
     if (!switching && newCatches.length > 0) {
       const names = newCatches
         .slice(0, 5)
@@ -476,11 +478,8 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       const names = newShinies.map((id) => DEX_BASE_BY_ID.get(id)?.n || `#${id}`).join(', ');
       ctx.addJournal('✨', `New Shiny registered: ${names}!`);
     }
-    if (!switching && prevBadges !== curBadges) {
-      ctx.addJournal(
-        '🏅',
-        `Gym Badges updated (${popcount(PF.unovaBadgeMask)} Unova · ${popcount(PF.johtoBadgeMask)} Johto)`,
-      );
+    if (prevBadges && badgeBreakdown(prevBadges) !== badgeBreakdown(curBadges)) {
+      ctx.addJournal('🏅', `Gym Badges updated (${badgeBreakdown(curBadges)})`);
     }
 
     // Non-destructively sync ALL ROM-exact checklists: Dex, Shinies, Flags, Work Vars, Items/TMs, Grottos, Trades, Gifts, Secrets, Bosses, Events & Objectives!
@@ -508,17 +507,15 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     }
 
     // 2. Badges & League Champion clears -> Gym Leaders & Champions
-    (PF_DATA.unovaBadgeSlugs || []).forEach((slug, i) => {
-      if (PF.unovaBadgeMask & (1 << i)) {
-        pfMarkTrk('boss:' + slug, UNOVA_BADGES[i]?.[1] || slug, newlyAdded, newlyLabels);
+    const badges = badgeProgress(PF.vol3 ? 'vol3' : 'vol2', {}, campaignBadgeMasks(PF), PF_DATA);
+    for (const league of badges.leagues) {
+      for (const badge of league.slots) {
+        if (badge.earned) {
+          pfMarkTrk('boss:' + badge.boss, badge.leader, newlyAdded, newlyLabels);
+        }
       }
-    });
-    (PF_DATA.johtoBadgeSlugs || []).forEach((slug, i) => {
-      if (PF.johtoBadgeMask & (1 << i)) {
-        pfMarkTrk('boss:' + slug, JOHTO_BADGES[i]?.[1] || slug, newlyAdded, newlyLabels);
-      }
-    });
-    if (PF.firstLeague) {
+    }
+    if (PF.vol3?.era !== 'bw1' && PF.firstLeague) {
       pfMarkTrk('boss:iris', 'Champion Iris', newlyAdded, newlyLabels);
     }
     if (PF.johtoLeague) {
@@ -531,9 +528,8 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       if (bInfo) {
         pfMarkTrk(`boss:${bInfo[0]}`, bInfo[1], newlyAdded, newlyLabels);
       } else {
-        const tk = (typeof window.trkKeyForTid === 'function' ? window.trkKeyForTid(tid) : null) || `tr:${tid}`;
-        const trRec = typeof getTrainers === 'function' ? getTrainers()[String(tid)] : null;
-        pfMarkTrk(tk, trRec?.n || `Trainer #${tid}`, newlyAdded, newlyLabels);
+        const { key, label } = trainerProgressEntry(tid);
+        pfMarkTrk(key, label, newlyAdded, newlyLabels);
       }
       pfMarkPairList((sync.tidToEv || {})[String(tid)], newlyAdded, newlyLabels);
     }
@@ -593,7 +589,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     }
 
     // 9. Unova Starter Gift Card & Aspertia Map Pin
-    if (PF.starter) {
+    if (PF.vol3?.era !== 'bw1' && PF.starter) {
       pfMarkStarterChosen(PF.starter, newlyAdded, newlyLabels);
     }
 
@@ -619,7 +615,12 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     ) {
       setDifficulty(PF.difficulty);
     }
-    if (PF.starter && typeof setStarter === 'function' && document.documentElement.dataset['starter'] !== PF.starter) {
+    if (
+      PF.vol3?.era !== 'bw1' &&
+      PF.starter &&
+      typeof setStarter === 'function' &&
+      document.documentElement.dataset['starter'] !== PF.starter
+    ) {
       setStarter(PF.starter);
     }
     if (

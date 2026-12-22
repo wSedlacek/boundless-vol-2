@@ -302,7 +302,7 @@ describe('fast-scroll compositor safety', () => {
 
     // Single viewport-fixed header shell outside .page-shell
     expect(layoutSvelte).toContain('<Topbar />');
-    expect(topbarSvelte).toContain('<TopbarExtras {parts} />');
+    expect(topbarSvelte).toContain('<TopbarExtras />');
     expect(layoutSvelte.indexOf('<Topbar />')).toBeLessThan(
       layoutSvelte.indexOf('<main id="main-content" class="page-shell"'),
     );
@@ -375,7 +375,7 @@ describe('fast-scroll compositor safety', () => {
     const topbarSvelte = readFileSync(new URL('../src/components/Topbar.svelte', import.meta.url), 'utf8');
     const mainTs = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
     const engineJs = readGuideEngineSource();
-    const bootSyncTs = readFileSync(new URL('../src/lib/boot-sync.ts', import.meta.url), 'utf8');
+    const bootHeader = readFileSync(new URL('../src/components/Topbar.svelte', import.meta.url), 'utf8');
     const topbarExtras = readFileSync(new URL('../src/components/TopbarExtras.svelte', import.meta.url), 'utf8');
 
     // SSR boot shell renders real Svelte components for guaranteed 1:1 parity and zero layout shift
@@ -393,7 +393,8 @@ describe('fast-scroll compositor safety', () => {
 
     // SSR & Frame-0 boot-sync must pre-highlight hash-targeted Journey Bar steps
     expect(viteCfg).toContain('jSteps[k].dataset.sec===h');
-    expect(bootSyncTs).toContain("ds['sec'] === bootHash");
+    expect(bootHeader).toContain('step.sec === bootSection');
+    expect(indexHtml).toContain('dataset.bootSection = chapterRoute');
 
     // Deep-link boot must keep views hidden across SSR -> Svelte mount until target chunk hydrates & scrolls
     expect(utilityList(baseRules)).toContain('html[data-boot-hash="1"] #view-guide');
@@ -465,8 +466,10 @@ describe('fast-scroll compositor safety', () => {
     expect(layoutSvelte).toContain('<PatcherSkeleton />');
 
     // Both choices stay in the layout while the manifest is in flight.
-    expect(patcherSvelte).toContain('disabled={!manifestLoaded || patching || !hasNdsOption}');
-    expect(patcherSvelte).toContain('disabled={!manifestLoaded || patching || !hasCiaOption}');
+    const selector = readFileSync(new URL('../src/components/PlatformSelector.svelte', import.meta.url), 'utf8');
+    expect(patcherSvelte).toContain('<PlatformSelector');
+    expect(selector).toContain('disabled={!manifestLoaded || patching || !hasNdsOption}');
+    expect(selector).toContain('disabled={!manifestLoaded || patching || !hasCiaOption}');
     expect(patcherSvelte).not.toContain('{#if !manifestLoaded}');
   });
 });

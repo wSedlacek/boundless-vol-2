@@ -1572,12 +1572,12 @@
     {
       "move": "SpringtideStorm",
       "accuracy": 90,
-      "note": "Law 8u signature reliability floor (100 BP, 80% -> 90% acc)"
+      "note": "Law 7a signature reliability floor (100 BP, 80% -> 90% acc)"
     },
     {
       "move": "Bleakwind Storm",
       "accuracy": 90,
-      "note": "Law 8u signature reliability floor (100 BP, 80% -> 90% acc)"
+      "note": "Law 7a signature reliability floor (100 BP, 80% -> 90% acc)"
     },
     {
       "move": "BurningJealousy",
@@ -1602,22 +1602,22 @@
     {
       "move": "Bolt Strike",
       "accuracy": 90,
-      "note": "Law 8u signature reliability floor (130 BP, 85% -> 90% acc)"
+      "note": "Law 7a signature reliability floor (130 BP, 85% -> 90% acc)"
     },
     {
       "move": "Blue Flare",
       "accuracy": 90,
-      "note": "Law 8u signature reliability floor (130 BP, 85% -> 90% acc)"
+      "note": "Law 7a signature reliability floor (130 BP, 85% -> 90% acc)"
     },
     {
       "move": "Origin Pulse",
       "accuracy": 90,
-      "note": "Law 8u signature reliability floor (110 BP, 85% -> 90% acc)"
+      "note": "Law 7a signature reliability floor (110 BP, 85% -> 90% acc)"
     },
     {
       "move": "PrecipiceBlades",
       "accuracy": 90,
-      "note": "Law 8u signature reliability floor (120 BP, 85% -> 90% acc)"
+      "note": "Law 7a signature reliability floor (120 BP, 85% -> 90% acc)"
     },
     {
       "move": "Draco Meteor",

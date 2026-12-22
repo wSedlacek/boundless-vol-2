@@ -1,0 +1,385 @@
+{
+  "bg": "extras/bw1_town_map.png?v=9279df25",
+  "overlay": "extras/bw1_town_map_overlay.png?v=794446e1",
+  "hit": "extras/bw1_town_map_hit.json?v=2ba5a4c3",
+  "nodes": [
+    {
+      "name": "Nuvema Town",
+      "keys": ["v3-lm-nuvema"],
+      "mark": "city",
+      "x": 232,
+      "y": 158
+    },
+    {
+      "name": "Route 1",
+      "keys": ["317"],
+      "mark": "route",
+      "x": 232,
+      "y": 148
+    },
+    {
+      "name": "Accumula Town",
+      "keys": ["v3-lm-accumula"],
+      "mark": "city",
+      "x": 232,
+      "y": 138
+    },
+    {
+      "name": "Route 2",
+      "keys": ["319"],
+      "mark": "route",
+      "x": 230,
+      "y": 128
+    },
+    {
+      "name": "Striaton City",
+      "keys": ["6", "v3-lm-striaton-gym"],
+      "mark": "city",
+      "x": 228,
+      "y": 118
+    },
+    {
+      "name": "Dreamyard",
+      "keys": ["152"],
+      "mark": "square",
+      "x": 239,
+      "y": 118
+    },
+    {
+      "name": "Route 3",
+      "keys": ["321"],
+      "mark": "route",
+      "x": 216,
+      "y": 118
+    },
+    {
+      "name": "Wellspring Cave",
+      "keys": ["324", "325"],
+      "mark": "square",
+      "x": 215,
+      "y": 110
+    },
+    {
+      "name": "Nacrene City",
+      "keys": ["v3-lm-nacrene", "v3-lm-nacrene-gym"],
+      "mark": "city",
+      "x": 203,
+      "y": 118
+    },
+    {
+      "name": "Pinwheel Forest",
+      "keys": ["154", "155"],
+      "mark": "square",
+      "x": 194,
+      "y": 125
+    },
+    {
+      "name": "Skyarrow Bridge",
+      "keys": ["v3-lm-skyarrow"],
+      "mark": "route",
+      "x": 169,
+      "y": 121
+    },
+    {
+      "name": "Castelia City",
+      "keys": ["v3-lm-castelia-park", "v3-lm-castelia-gym", "v3-lm-liberty-garden"],
+      "mark": "city",
+      "x": 132,
+      "y": 130
+    },
+    {
+      "name": "Route 4",
+      "keys": ["326"],
+      "mark": "route",
+      "x": 132,
+      "y": 110
+    },
+    {
+      "name": "Desert Resort",
+      "keys": ["157", "158", "160", "bw1_zone_190", "bw1_zone_162", "bw1_zone_184", "bw1_zone_166", "bw1_zone_175"],
+      "mark": "square",
+      "x": 115,
+      "y": 104
+    },
+    {
+      "name": "Nimbasa City",
+      "keys": ["v3-lm-nimbasa", "v3-lm-nimbasa-park", "v3-lm-nimbasa-gym"],
+      "mark": "city",
+      "x": 132,
+      "y": 91
+    },
+    {
+      "name": "Route 16",
+      "keys": ["383"],
+      "mark": "route",
+      "x": 141,
+      "y": 91
+    },
+    {
+      "name": "Lostlorn Forest",
+      "keys": ["385"],
+      "mark": "square",
+      "x": 146,
+      "y": 84
+    },
+    {
+      "name": "Route 5",
+      "keys": ["329"],
+      "mark": "route",
+      "x": 84,
+      "y": 91
+    },
+    {
+      "name": "Driftveil Drawbridge",
+      "keys": ["v3-lm-driftveil-bridge"],
+      "mark": "route",
+      "x": 114,
+      "y": 91
+    },
+    {
+      "name": "Driftveil City",
+      "keys": ["96", "v3-lm-driftveil-gym"],
+      "mark": "city",
+      "x": 74,
+      "y": 91
+    },
+    {
+      "name": "Cold Storage",
+      "keys": ["bw1_cold_storage", "v3-lm-cold-freezer"],
+      "mark": "square",
+      "x": 74,
+      "y": 103
+    },
+    {
+      "name": "Route 6",
+      "keys": ["331"],
+      "mark": "route",
+      "x": 57,
+      "y": 79
+    },
+    {
+      "name": "Chargestone Cave",
+      "keys": ["195", "196", "197"],
+      "mark": "square",
+      "x": 42,
+      "y": 80
+    },
+    {
+      "name": "Mistralton City",
+      "keys": ["v3-lm-mistralton", "v3-lm-mistralton-gym"],
+      "mark": "city",
+      "x": 40,
+      "y": 67
+    },
+    {
+      "name": "Route 7",
+      "keys": ["337"],
+      "mark": "route",
+      "x": 61,
+      "y": 52
+    },
+    {
+      "name": "Celestial Tower",
+      "keys": ["338", "bw1_zone_341"],
+      "mark": "square",
+      "x": 54,
+      "y": 50
+    },
+    {
+      "name": "Mistralton Cave",
+      "keys": ["333"],
+      "mark": "square",
+      "x": 69,
+      "y": 74
+    },
+    {
+      "name": "Twist Mountain",
+      "keys": ["bw1_zone_202", "bw1_zone_199"],
+      "mark": "square",
+      "x": 72,
+      "y": 55
+    },
+    {
+      "name": "Icirrus City",
+      "keys": ["113", "v3-lm-icirrus-gym"],
+      "mark": "city",
+      "x": 74,
+      "y": 43
+    },
+    {
+      "name": "Dragonspiral Tower",
+      "keys": ["bw1_zone_205", "207"],
+      "mark": "square",
+      "x": 66,
+      "y": 31
+    },
+    {
+      "name": "Moor of Icirrus",
+      "keys": ["346"],
+      "mark": "square",
+      "x": 88,
+      "y": 36
+    },
+    {
+      "name": "Route 8",
+      "keys": ["345"],
+      "mark": "route",
+      "x": 84,
+      "y": 43
+    },
+    {
+      "name": "Tubeline Bridge",
+      "keys": ["v3-lm-tubeline"],
+      "mark": "route",
+      "x": 104,
+      "y": 41
+    },
+    {
+      "name": "Route 9",
+      "keys": ["348"],
+      "mark": "route",
+      "x": 122,
+      "y": 42
+    },
+    {
+      "name": "Opelucid City",
+      "keys": ["v3-lm-opelucid", "v3-lm-opelucid-gym"],
+      "mark": "city",
+      "x": 132,
+      "y": 43
+    },
+    {
+      "name": "Route 10",
+      "keys": ["bw1_zone_355"],
+      "mark": "route",
+      "x": 148,
+      "y": 31
+    },
+    {
+      "name": "Victory Road",
+      "keys": ["bw1_victory_road", "bw1_zone_218", "bw1_zone_222", "bw1_zone_226"],
+      "mark": "small",
+      "x": 163,
+      "y": 24
+    },
+    {
+      "name": "Pokémon League",
+      "keys": ["v3-lm-league", "v3-lm-ns-castle"],
+      "mark": "city",
+      "x": 170,
+      "y": 15
+    },
+    {
+      "name": "Route 11",
+      "keys": ["365"],
+      "mark": "route",
+      "x": 141,
+      "y": 43
+    },
+    {
+      "name": "Village Bridge",
+      "keys": ["255"],
+      "mark": "route",
+      "x": 159,
+      "y": 41
+    },
+    {
+      "name": "Route 12",
+      "keys": ["368"],
+      "mark": "route",
+      "x": 179,
+      "y": 43
+    },
+    {
+      "name": "Lacunosa Town",
+      "keys": ["v3-lm-lacunosa"],
+      "mark": "city",
+      "x": 190,
+      "y": 43
+    },
+    {
+      "name": "Route 13",
+      "keys": ["370"],
+      "mark": "route",
+      "x": 207,
+      "y": 55
+    },
+    {
+      "name": "Undella Town",
+      "keys": ["412"],
+      "mark": "city",
+      "x": 224,
+      "y": 67
+    },
+    {
+      "name": "Undella Bay",
+      "keys": ["v3-lm-undella-bay"],
+      "mark": "square",
+      "x": 248,
+      "y": 68
+    },
+    {
+      "name": "Route 14",
+      "keys": ["374"],
+      "mark": "route",
+      "x": 207,
+      "y": 79
+    },
+    {
+      "name": "Abundant Shrine",
+      "keys": ["376"],
+      "mark": "square",
+      "x": 197,
+      "y": 77
+    },
+    {
+      "name": "Black City",
+      "keys": ["v3-lm-black-city"],
+      "mark": "city",
+      "x": 190,
+      "y": 91
+    },
+    {
+      "name": "Route 15",
+      "keys": ["378"],
+      "mark": "route",
+      "x": 179,
+      "y": 91
+    },
+    {
+      "name": "Marvelous Bridge",
+      "keys": ["v3-lm-marvelous-bridge"],
+      "mark": "route",
+      "x": 159,
+      "y": 91
+    },
+    {
+      "name": "Challenger's Cave",
+      "keys": ["bw1_zone_352"],
+      "mark": "square",
+      "x": 117,
+      "y": 49
+    },
+    {
+      "name": "Giant Chasm",
+      "keys": ["bw1_zone_230", "232", "v3-lm-kyurem-cave"],
+      "mark": "square",
+      "x": 198,
+      "y": 31
+    },
+    {
+      "name": "Route 17",
+      "keys": ["423"],
+      "mark": "route",
+      "x": 220,
+      "y": 158
+    },
+    {
+      "name": "Route 18",
+      "keys": ["387"],
+      "mark": "route",
+      "x": 208,
+      "y": 158
+    }
+  ]
+}

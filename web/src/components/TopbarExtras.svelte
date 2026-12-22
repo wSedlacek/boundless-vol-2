@@ -1,4 +1,8 @@
 <script lang="ts">
+  import TopbarShortcut from '$lib/components/layout/TopbarShortcut.svelte';
+  import CloseButton from '$lib/components/ui/button/close-button.svelte';
+  import EditionSwitch from '$lib/components/layout/EditionSwitch.svelte';
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import * as Empty from '$lib/components/ui/empty';
@@ -7,12 +11,11 @@
   import { Separator } from '$lib/components/ui/separator';
   import { Link } from '$lib/components/ui-extras/link/index.js';
   import { onMount } from 'svelte';
-  import type { TopbarParts } from '$lib/topbar-patcher-btn';
   import { initLang, getLang, setLang, preloadLangPacks, SUPPORTED_LANGS, t, onTranslateBusyChange } from '../lib/i18n';
   import type { GuideLang } from '../lib/i18n';
   import { REF_PAGE_BY_ID, TOOL_PAGE_BY_ID } from '../lib/page-routes';
   import type { ToolPageId } from '../lib/page-routes';
-  import { appState } from '../lib/state.svelte';
+  import { appState, setGuideEdition } from '../lib/state.svelte';
   import { formatGenderSuffix } from '../lib/profile/battle-wire';
   import * as Popover from '$lib/components/ui/popover';
 
@@ -166,10 +169,6 @@
     },
   ];
 
-  let { parts }: { parts: TopbarParts } = $props();
-  const topbarReady = $derived(
-    Boolean(parts.ready || (parts.leftHtml && parts.refHtml && parts.dexHtml && parts.diffHtml)),
-  );
   const lang = $derived(getLang());
 
   const isMobileScreen = new MediaQuery('(max-width: 760px)');
@@ -238,6 +237,13 @@
       tone: 'bg-amber-500/15 text-amber-800 dark:text-amber-400',
     },
     {
+      view: 'vol3',
+      key: 'nav.vol3',
+      label: 'Vol. 3 Trilogy',
+      icon: 'icon-[lucide--layers]',
+      tone: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-400',
+    },
+    {
       view: 'methodology',
       key: 'nav.methodology',
       label: 'Methodology',
@@ -256,9 +262,21 @@
   function openInfoPage(view: (typeof aboutPages)[number]['view']) {
     closePopovers();
     w().closeAllTopMenus?.();
+    if (view === 'vol3') {
+      setGuideEdition('vol3');
+    }
 
     if (typeof w().setGuideView === 'function') {
       w().setGuideView(view);
+    }
+  }
+
+  function selectEdition(ed: 'vol2' | 'vol3') {
+    closePopovers();
+    w().closeAllTopMenus?.();
+    setGuideEdition(ed);
+    if (appState.view === 'vol3' && typeof w().setGuideView === 'function') {
+      w().setGuideView('guide', ed === 'vol3' ? 'v3-ch-1' : 'top');
     }
   }
 
@@ -322,7 +340,7 @@
 {#snippet teamPopoverInner()}
   <div class="qx-tp-hdr flex justify-between items-center gap-2 py-2 px-3 bg-muted border-b border-border text-xs">
     <div class="qx-tp-ttl">
-      <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--zap]"></span>
+      <UiIcon icon="icon-[lucide--zap]" tone="ui-ic-gold" />
       <b>Active Party</b>
       <span
         class="qx-tp-cnt py-px px-1.5 rounded-[4px] text-2xs font-extrabold tabular-nums bg-secondary text-muted-foreground"
@@ -440,92 +458,89 @@
         aria-current={appState.view === 'guide' ? 'page' : undefined}
         id="tb-guide-tab"
         onclick={openWalkthrough}
-        title="Volume 1 Unova &amp; Johto Walkthrough"
+        title={appState.edition === 'vol3'
+          ? t('nav.vol3Title', 'Vol. 3 Trilogy (Act 1 + Act 2 + Johto, New 3DS Exclusive)')
+          : t('nav.vol2Title', 'Vol. 2 Unova & Johto Walkthrough')}
       >
-        <span aria-hidden="true" class="ui-ic icon-[lucide--compass]"></span>
+        <UiIcon icon="icon-[lucide--compass]" />
         <span class="qx-tab-long">{t('nav.walkthrough')}</span>
         <span class="qx-tab-short">{t('search.cat.section', 'Guide')}</span>
       </Button>
 
-      {#if topbarReady}
-        {@html parts.dexHtml}
-        <Button
-          variant="ghost"
-          size="auto"
-          type="button"
-          class={['qx-tab qx-desk-only', { active: appState.view === 'map' || appState.mapOpen }]}
-          aria-current={appState.view === 'map' || appState.mapOpen ? 'page' : undefined}
-          id="tb-world-map-tab"
-          onclick={openWorldMap}
-          title="Interactive Unova &amp; Johto World Map"
-        >
-          <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--map]"></span>
-          <span class="qx-tab-long">World Map</span>
-          <span class="qx-tab-short">{t('map.short', 'Map')}</span>
-        </Button>
-        <div class="tb-dd" id="tb-ref-wrap">
-          <Popover.Root bind:open={appState.refOpen}>
-            <Popover.Trigger>
-              {#snippet child({ props })}
-                <Button
-                  {...props}
-                  variant="ghost"
-                  size="auto"
-                  class={['tb-link', { active: appState.view === 'ref' }]}
-                  id="tb-ref-btn"
-                  aria-label={t('nav.reference')}
-                >
-                  <span aria-hidden="true" class="tb-ico-svg icon-[lucide--book-open]"></span>
-                  <span class="tb-ref-long">{t('nav.reference')}</span><span class="tb-ref-short">Ref</span>
-                  <span aria-hidden="true" class="tb-chev icon-[lucide--chevron-down]"></span>
-                </Button>
-              {/snippet}
-            </Popover.Trigger>
-            <Popover.Content
-              header
-              align="start"
-              collisionPadding={8}
-              sideOffset={10}
-              onOpenAutoFocus={(e) => e.preventDefault()}
-              class="tb-pop tb-ref-pop"
-              id="tb-ref-pop"
-              aria-label="Reference guides"
-            >
-              {#each refMenuGroups as grp, idx (grp.id)}
-                <div class={['tb-ref-hdr-row', { 'tb-ref-hdr-sep': idx > 0 }]}>
-                  <div class="tb-ref-hdr">{grp.title}</div>
-                </div>
-                <div class="tb-ref-grid">
-                  {#each grp.pages as page (page.id)}
-                    <a
-                      class={[
-                        'tb-ref-item',
-                        { 'is-cur': appState.view === 'ref' && appState.activeRefPage === page.id },
-                      ]}
-                      aria-current={appState.view === 'ref' && appState.activeRefPage === page.id ? 'page' : undefined}
-                      href={`/ref/${page.id}`}
-                      data-view-transition
-                      onclick={(e) => {
-                        e.preventDefault();
-                        openRefPage(page.id);
-                      }}
-                    >
-                      {#if page.icon === 'gem'}
-                        <span aria-hidden="true" class={['ui-ic', page.iconTone || '', 'icon-[lucide--gem]']}></span>
-                      {:else}
-                        <svg class="ui-ic {page.iconTone || ''}" aria-hidden="true">
-                          <use href="#ic-{page.icon}" />
-                        </svg>
-                      {/if}
-                      {page.shortTitle}
-                    </a>
-                  {/each}
-                </div>
-              {/each}
-            </Popover.Content>
-          </Popover.Root>
-        </div>
-      {/if}
+      <TopbarShortcut target="dex" onclick={() => w().toggleDexView?.()} />
+      <Button
+        variant="ghost"
+        size="auto"
+        type="button"
+        class={['qx-tab qx-desk-only', { active: appState.view === 'map' || appState.mapOpen }]}
+        aria-current={appState.view === 'map' || appState.mapOpen ? 'page' : undefined}
+        id="tb-world-map-tab"
+        onclick={openWorldMap}
+        title="Interactive Unova &amp; Johto World Map"
+      >
+        <UiIcon icon="icon-[lucide--map]" tone="ui-ic-gold" />
+        <span class="qx-tab-long">World Map</span>
+        <span class="qx-tab-short">{t('map.short', 'Map')}</span>
+      </Button>
+      <div class="tb-dd" id="tb-ref-wrap">
+        <Popover.Root bind:open={appState.refOpen}>
+          <Popover.Trigger>
+            {#snippet child({ props })}
+              <Button
+                {...props}
+                variant="ghost"
+                size="auto"
+                class={['tb-link', { active: appState.view === 'ref' }]}
+                id="tb-ref-btn"
+                aria-label={t('nav.reference')}
+              >
+                <span aria-hidden="true" class="tb-ico-svg icon-[lucide--book-open]"></span>
+                <span class="tb-ref-long">{t('nav.reference')}</span><span class="tb-ref-short">Ref</span>
+                <span aria-hidden="true" class="tb-chev icon-[lucide--chevron-down]"></span>
+              </Button>
+            {/snippet}
+          </Popover.Trigger>
+          <Popover.Content
+            header
+            align="start"
+            collisionPadding={8}
+            sideOffset={10}
+            onOpenAutoFocus={(e) => e.preventDefault()}
+            class="tb-pop tb-ref-pop"
+            id="tb-ref-pop"
+            aria-label="Reference guides"
+          >
+            {#each refMenuGroups as grp, idx (grp.id)}
+              <div class={['tb-ref-hdr-row', { 'tb-ref-hdr-sep': idx > 0 }]}>
+                <div class="tb-ref-hdr">{grp.title}</div>
+              </div>
+              <div class="tb-ref-grid">
+                {#each grp.pages as page (page.id)}
+                  <a
+                    class={['tb-ref-item', { 'is-cur': appState.view === 'ref' && appState.activeRefPage === page.id }]}
+                    aria-current={appState.view === 'ref' && appState.activeRefPage === page.id ? 'page' : undefined}
+                    href={`/ref/${page.id}`}
+                    data-view-transition
+                    onclick={(e) => {
+                      e.preventDefault();
+                      openRefPage(page.id);
+                    }}
+                  >
+                    {#if page.icon === 'gem'}
+                      <span aria-hidden="true" class={['ui-ic', page.iconTone || '', 'icon-[lucide--gem]']}></span>
+                    {:else}
+                      <svg class="ui-ic {page.iconTone || ''}" aria-hidden="true">
+                        <use href="#ic-{page.icon}" />
+                      </svg>
+                    {/if}
+                    {page.shortTitle}
+                  </a>
+                {/each}
+              </div>
+            {/each}
+          </Popover.Content>
+        </Popover.Root>
+      </div>
 
       <div class="tb-dd" id="tb-tools-wrap">
         <Popover.Root bind:open={appState.toolsOpen}>
@@ -647,6 +662,15 @@
 </Popover.Root>
 
 {#snippet moreMenuInner()}
+  <!-- Mobile Sheet: Guide Edition Switcher (Vol. 2 / Vol. 3) -->
+  <div class="qx-mob-sec qx-mob-only-sec">
+    <div
+      class="qx-mob-hdr flex items-center justify-between text-2xs font-black tracking-wider uppercase text-muted-foreground py-0 px-0.5"
+    >
+      {t('nav.edition', 'Guide Edition')}
+    </div>
+    <EditionSwitch mobile onSelect={selectEdition} />
+  </div>
   <!-- Mobile Sheet: Quick Tools (LiveSync, Damage Calc, Active Party, 3DS Patcher, All Tools) -->
   <div class="qx-mob-sec qx-mob-only-sec">
     <div
@@ -666,7 +690,7 @@
         aria-current={appState.view === 'profile' && appState.activeToolPage === 'sync' ? 'page' : undefined}
         onclick={() => openProfile('sync')}
       >
-        <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--radio]"></span>
+        <UiIcon icon="icon-[lucide--radio]" tone="ui-ic-emerald" />
         <span>LiveSync</span>
       </Button>
       <Button
@@ -694,7 +718,7 @@
         aria-current={appState.view === 'profile' && appState.activeToolPage === 'team' ? 'page' : undefined}
         onclick={() => openProfile('team')}
       >
-        <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--zap]"></span>
+        <UiIcon icon="icon-[lucide--zap]" tone="ui-ic-gold" />
         <span>{t('nav.team')}{summary.party.length > 0 ? ` (${summary.party.length})` : ''}</span>
       </Button>
       <Button
@@ -705,7 +729,7 @@
         aria-current={appState.view === 'patcher' ? 'page' : undefined}
         onclick={openPatcher}
       >
-        <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--download]"></span>
+        <UiIcon icon="icon-[lucide--download]" tone="ui-ic-gold" />
         <span>{t('nav.patcher')}</span>
       </Button>
       <Button
@@ -718,7 +742,7 @@
         ]}
         onclick={() => openProfile('all')}
       >
-        <span aria-hidden="true" class="ui-ic ui-ic-sky icon-[lucide--settings]"></span>
+        <UiIcon icon="icon-[lucide--settings]" tone="ui-ic-sky" />
         <span>All Tools</span>
         <span class="qx-mob-all-arr icon-[lucide--chevron-right] size-3.5 shrink-0 opacity-65" aria-hidden="true"
         ></span>
@@ -939,16 +963,7 @@
             </span>
           </div>
         </div>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          type="button"
-          class="shrink-0"
-          aria-label="Close menu"
-          onclick={() => (appState.mobMoreOpen = false)}
-        >
-          <span aria-hidden="true" class="icon-[lucide--x] size-4"></span>
-        </Button>
+        <CloseButton aria-label="Close menu" onclick={() => (appState.mobMoreOpen = false)} />
       </div>
       <div class="qx-fs-body">
         {@render moreMenuInner()}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Table } from '$lib/components/ui/table';
   import data from '../../../research/snapshots/methodology_snapshot.json';
   import { Button } from '$lib/components/ui/button';
   import Asset from './MethodologyAsset.svelte';
@@ -330,35 +331,33 @@
     with Sturdy.
   </p>
 
-  <div
-    class="min-w-0 overflow-x-auto rounded-[8px] border border-solid border-border bg-card shadow-none"
-    role="region"
-    aria-label="Battle AI capabilities by difficulty mode"
+  <Table
+    framed
+    regionLabel="Battle AI capabilities by difficulty mode"
+    caption="Battle AI decision rules across Easy, Normal and Challenge modes"
+    class="ai-matrix w-full border-collapse text-left text-sm"
   >
-    <table class="ai-matrix w-full border-collapse text-left text-sm">
-      <caption class="sr-only">Battle AI decision rules across Easy, Normal and Challenge modes</caption>
-      <thead>
-        <tr
-          class="border-b border-border bg-[var(--background)]/60 font-mono text-[11px] font-bold tracking-[0.06em] uppercase text-muted-foreground"
-        >
-          <th scope="col" class="px-4 py-3">AI capability</th>
-          <th scope="col" class="px-4 py-3">Easy</th>
-          <th scope="col" class="px-4 py-3">Normal</th>
-          <th scope="col" class="px-4 py-3">Challenge</th>
+    <thead>
+      <tr
+        class="border-b border-border bg-[var(--background)]/60 font-mono text-[11px] font-bold tracking-[0.06em] uppercase text-muted-foreground"
+      >
+        <th scope="col" class="px-4 py-3">AI capability</th>
+        <th scope="col" class="px-4 py-3">Easy</th>
+        <th scope="col" class="px-4 py-3">Normal</th>
+        <th scope="col" class="px-4 py-3">Challenge</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-border">
+      {#each aiMatrix as row (row.capability)}
+        <tr class={row.capability.startsWith('Input reading') ? 'bg-[var(--surface-elevated)]/50 font-semibold' : ''}>
+          <th scope="row" class="px-4 py-3 font-bold text-foreground">{row.capability}</th>
+          <td class="px-4 py-3 text-muted-foreground">{row.easy}</td>
+          <td class="px-4 py-3 text-muted-foreground">{row.normal}</td>
+          <td class="px-4 py-3 text-muted-foreground">{row.challenge}</td>
         </tr>
-      </thead>
-      <tbody class="divide-y divide-border">
-        {#each aiMatrix as row (row.capability)}
-          <tr class={row.capability.startsWith('Input reading') ? 'bg-[var(--surface-elevated)]/50 font-semibold' : ''}>
-            <th scope="row" class="px-4 py-3 font-bold text-foreground">{row.capability}</th>
-            <td class="px-4 py-3 text-muted-foreground">{row.easy}</td>
-            <td class="px-4 py-3 text-muted-foreground">{row.normal}</td>
-            <td class="px-4 py-3 text-muted-foreground">{row.challenge}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+      {/each}
+    </tbody>
+  </Table>
 
   <div class="grid gap-4 lg:grid-cols-2">
     <div class="rounded-[8px] border border-solid border-border bg-card p-4 text-[13.5px] leading-relaxed sm:p-5">

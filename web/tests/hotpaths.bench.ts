@@ -11,7 +11,7 @@ import { filterAndSortBoxMons } from '../src/lib/box-utils';
 import { lookupInstantTranslation, registerStaticLangPack } from '../src/lib/i18n-content';
 import { catImg, tpill, esc, replaceUiEmojis } from '../src/lib/assets';
 import { MemorySource, decodeVcdiffStream } from '../src/lib/vcdiff';
-import { routeFromLegacyHash } from '../src/lib/router';
+import { routeFromViewTarget } from '../src/lib/router';
 
 const json = (path: string) => JSON.parse(readFileSync(new URL('../' + path, import.meta.url), 'utf8'));
 const meta = json('src/generated/meta.json');
@@ -154,7 +154,7 @@ test('guide hot paths', { timeout: 90_000 }, async ({ bench }) => {
   });
   await run('routing / 100 anchors', () => {
     for (let i = 0; i < 100; i++) {
-      routeFromLegacyHash('#zone-' + i);
+      routeFromViewTarget('guide', 'zone-' + i);
     }
   });
   await run('calculator / nature lookup', () => {

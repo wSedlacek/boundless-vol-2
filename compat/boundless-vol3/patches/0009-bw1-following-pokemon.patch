@@ -1,0 +1,66 @@
+diff --git a/port/game/src/bb2_follower.c b/port/game/src/bb2_follower.c
+--- a/port/game/src/bb2_follower.c
++++ b/port/game/src/bb2_follower.c
+@@ -16,6 +16,7 @@
+ #include "bb2_compat.h"
+ #include "bb2_ext_save.h"
+ #include "bb2_overworld.h"
++#include "vol3_campaign.h"
+ 
+ #include "types.h"
+ #include "constants/directions.h"
+@@ -357,6 +358,10 @@
+  * ============================================================================ */
+ 
+ static BOOL follower_is_zone_allowed(u32 zoneId) {
++    zoneId = vol3_bb2_equivalent_zone(zoneId);
++    if (zoneId == VOL3_NO_BB2_ZONE) {
++        return TRUE; /* Act I towns, routes and caves Black 2 doesn't have */
++    }
+     if (zoneId > 0x04F3u) {
+         return FALSE;
+     }
+@@ -2278,8 +2283,11 @@
+             dir = GetActorFaceDirection(actor);
+             ctx.facingCat = (dir <= 3u) ? bb2_al4_u8(BB2_AL4_FACE_CATS + dir) : 0u;
+ 
+-            if (sFollower.lastZoneId <= 0x04E5u) {
+-                follower_read_field_fx_range(field, 191u, sFollower.lastZoneId * 4u, 4u, zoneMeta);
++            {
++                u32 metaZone = vol3_bb2_equivalent_zone(sFollower.lastZoneId);
++                if (metaZone <= 0x04E5u) {
++                    follower_read_field_fx_range(field, 191u, metaZone * 4u, 4u, zoneMeta);
++                }
+             }
+             ctx.zoneRuleGroup = zoneMeta[0];
+             ctx.zoneTag = zoneMeta[1];
+diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
+--- a/src/field/script/script_system.c
++++ b/src/field/script/script_system.c
+@@ -569,7 +569,7 @@
+     param.stackSize = 0x100;
+     workSize = 0x40;
+     param.workSize = workSize;
+-    if (VOL3_IS_BW1_ZONE(zoneId) || vol3_is_bw1_era()) {
++    if (vol3_bw1_runs_script(zoneId, scriptId)) {
+         param.commands = vol3_bw1_get_command_table();
+         param.commandCount = VOL3_BW1_EVCMD_MAX;
+     } else {
+@@ -590,7 +590,7 @@
+     VM_LoadScript(vm, (void *)vm->scriptData);
+     vm->pc += scriptOffset * 4;
+     vm->pc += VM_Read32(vm);
+-    if (!VOL3_IS_BW1_ZONE(zoneId) && !vol3_is_bw1_era()) {
++    if (!vol3_bw1_runs_script(zoneId, scriptId)) {
+         FieldScript_AttachOpcodeGuard(vm);
+     }
+     return vm;
+@@ -606,7 +606,7 @@
+ }
+ 
+ u32 FieldScript_ResolveSCRID(u32 zoneId, u16 scriptId, u16 *fileId, u16 *messageArcId, u16 *messageFileNumber) {
+-    if ((VOL3_IS_BW1_ZONE(zoneId) || vol3_is_bw1_era()) && scriptId != 10091u) { /* Boundless SELECT Quick Menu */
++    if (vol3_bw1_runs_script(zoneId, scriptId)) {
+         return vol3_bw1_resolve_scrid(zoneId, scriptId, fileId, messageArcId, messageFileNumber);
+     }
+     u32 i;

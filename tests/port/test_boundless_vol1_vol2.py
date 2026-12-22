@@ -588,7 +588,7 @@ int main(void) {
         ai_c = (ROOT / "compat/boundless-b2/src/bb2_battle_ai.c").read_text()
         self.assertIn("bai_reveal_observe(ai_reveal_state()", ai_c)
 
-    def test_no3d_mega_gen69_moves_and_minigames(self):
+    def test_3d_backdrops_mega_gen69_moves_and_minigames(self):
         manifest = json.loads((ROOT / "compat/boundless-b2/manifest.json").read_text())
         file_srcs = {entry["src"] for entry in manifest["files"]}
         for f in (
@@ -601,11 +601,8 @@ int main(void) {
         ):
             self.assertIn(f, file_srcs)
 
-        # Definitive 3D battle backdrop runtime detection + Options dynamic row hide + OFF default
-        bext_c = (ROOT / "compat/boundless-b2/src/bb2_battle_ext.c").read_text()
+        # Every build ships 3D battle backdrops, so the Options row is never hidden; Definitive defaults OFF.
         col_c = (ROOT / "compat/boundless-b2/src/bb2_collection.c").read_text()
-        self.assertIn("bb2_battle_has_3d_backdrops", bext_c)
-        self.assertIn("GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA)", bext_c)
         self.assertIn("bb2_battle_bg_table_id", col_c)
         self.assertIn("bb2_battle_resolve_def_3d_bg", col_c)
         self.assertIn("bb2_col_default_options", col_c)
@@ -614,7 +611,7 @@ int main(void) {
         self.assertIn("BB2_COL_OPT_3D_BACKDROPS_OFF", col_h)
         p0009 = (ROOT / "compat/boundless-b2/patches/0009-ui-bag-menus-intro-and-facilities.patch").read_text()
         self.assertIn("ConfigPanel_IsOptionHidden", p0009)
-        self.assertIn("bb2_battle_has_3d_backdrops()", p0009)
+        self.assertNotIn("OPTION_COL_3D_BACKDROPS && !", p0009)
 
         # Native Mega / Primal / Ultra Burst / Crowned Form engine
         mega_c = (ROOT / "compat/boundless-b2/src/bb2_mega.c").read_text()

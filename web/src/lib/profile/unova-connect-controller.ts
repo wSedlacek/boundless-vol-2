@@ -1,3 +1,11 @@
+import { downloadBytes } from '../download';
+import { campaignBadgeCounts, badgeScore, badgeBreakdown } from './campaign-badges';
+import { nuvemaStarter } from '../vol3-starters';
+import { VOL3_SAVE_SIZE } from './save-parser';
+import type { ParsedSave } from './save-parser';
+import { profileButton } from '../components/ui/button/profile-button';
+import { appState } from '../state.svelte';
+import { campaignZones, completedZones } from '../zone-progress';
 import { Effect } from 'effect';
 import { TCOL } from '../assets';
 import { scrollBehavior } from '../guide-motion';
@@ -18,7 +26,6 @@ import {
   getErrMessage,
   getInputEl,
   getSelectEl,
-  popcount,
   ucSetGiftFilter,
 } from './dom-helpers';
 import type { ProfileRuntimeCtx, UnovaConnectController } from './dom-helpers';
@@ -353,11 +360,14 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
     }
   };
 
+  function profileMetric(label: string, value: string | number, detail: string) {
+    return `<div class="pf-kpi rounded-[10px] border border-border bg-card px-[11px] py-[9px]"><div class="pf-kpi-lbl">${esc(label)}</div><div class="pf-kpi-val text-[18px] font-black [margin:1px_0_2px] tabular-nums">${esc(value)}</div><div class="pf-kpi-sub">${esc(detail)}</div></div>`;
+  }
+
   // 1. Leaderboards & Profiles
   function ucBuildLocalProfilePayload() {
     const caught = pfGetMergedCaughtSet();
-    const uB = popcount(PF.unovaBadgeMask || 0);
-    const jB = popcount(PF.johtoBadgeMask || 0);
+    const counts = campaignBadgeCounts(PF);
     const shinies = new Set<number>(PF.shinySpeciesIds || []);
     for (const m of PF.party || []) {
       if (m.shiny) {
@@ -373,10 +383,8 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
     }
     const altOwned = new Set(PF.ownedForms || []);
     const legCnt = (PF_DATA.special?.['legend'] || []).filter((id) => caught.has(id)).length;
-    const zonesDone = (PF_DATA.zoneDex || []).filter((z) => {
-      const all = z[3].flat();
-      return all.length > 0 && all.every((id) => caught.has(id));
-    }).length;
+    const zoneDex = campaignZones(PF_DATA.zoneDex, appState.edition);
+    const zonesDone = completedZones(zoneDex, caught);
     const team = pfActiveParty()
       .slice(0, 6)
       .map((m) => ({
@@ -388,7 +396,8 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
       }));
     const diff = PF.difficulty || document.documentElement.dataset['diff'] || 'normal';
     const diffCap = diff.charAt(0).toUpperCase() + diff.slice(1);
-    const starter = PF.starter || (typeof localStorage !== 'undefined' && localStorage.getItem('bb2_starter')) || '';
+    const choice = PF.vol3?.era === 'bw1' ? nuvemaStarter(appState.giftChoices) : PF.starter || appState.starter;
+    const starter = choice === 'none' ? '' : choice;
     const starterCap = starter ? starter.charAt(0).toUpperCase() + starter.slice(1) : '';
     const defId = UC.profileId || (PF.tid === null || PF.tid === undefined ? '' : `tid-${PF.tid}-${PF.sid || 0}`);
     return {
@@ -398,9 +407,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
       profile: {
         trainerName: PF.trainer || 'Boundless Trainer',
         trainerId: PF.tid || 0,
-        badges: uB + jB,
-        unovaBadges: uB,
-        johtoBadges: jB,
+        ...counts,
         dexCaught: caught.size,
         dexSeen: Math.max(caught.size, (PF.seenIds || []).length),
         shinies: shinies.size,
@@ -442,7 +449,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
       const sortMeta: Record<string, (e: any) => [string | number, string]> = {
         dexCaught: defaultLeaderboardMetric,
         shinies: (e) => [e.shinies || 0, 'Shinies'],
-        badges: (e) => [`${e.badges || 0}/16`, 'Badges'],
+        badges: (e) => [badgeScore(e), 'Badges'],
         altForms: (e) => [e.altForms || 0, 'Alt Forms'],
         legendaries: (e) => [e.legendaries || 0, 'Legends'],
         trainers: (e) => [e.trainersDefeated || 0, 'Trainers'],
@@ -466,7 +473,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
               const spr = ucMonSpr(m.species, m.form || 0, m.shiny);
               const gTxt = formatGenderSuffix(m.gender);
               return spr
-                ? `<img src="${spr}" alt="${esc(sp?.n || '')}" title="${esc(`${(m.shiny ? '✨ ' : '') + (sp?.n || '') + gTxt} Lv ${m.level || '?'}`)}">`
+                ? `<img src="${spr}" alt="${esc(sp?.n || '')}" title="${esc(`${(m.shiny ? '✨ ' : '') + (sp?.n || '') + gTxt} Lv ${esc(m.level || '?')}`)}">`
                 : '';
             })
             .join('');
@@ -475,7 +482,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
             `<div class="uc-rank ${rkCls}">${rkTxt}</div>` +
             `<div class="uc-lb-main flex-1 min-w-0">` +
             `<div class="uc-lb-nm">${esc(e.trainerName || 'Trainer')}${isMe ? ' <span class="pf-pill is-ok">You</span>' : ''}${e.difficulty ? ` <span class="pf-pill">${esc(e.difficulty)}</span>` : ''}${e.starter ? ` <span class="pf-pill">${esc(e.starter)}</span>` : ''}</div>` +
-            `<div class="uc-lb-meta text-[11.5px] [color:var(--muted,_#64748b)] mt-0.5">🏅 ${e.badges || 0}/16 · 📖 ${e.dexCaught || 0} Dex · ✨ ${e.shinies || 0} Shiny · ⏱ ${ucFmtPlayTime(e.playTimeSeconds)}${e.updatedMs ? ' · ' + ucTimeAgo(e.updatedMs) : ''}</div>` +
+            `<div class="uc-lb-meta text-[11.5px] [color:var(--muted,_#64748b)] mt-0.5">🏅 ${badgeScore(e)} · 📖 ${e.dexCaught || 0} Dex · ✨ ${e.shinies || 0} Shiny · ⏱ ${ucFmtPlayTime(e.playTimeSeconds)}${e.updatedMs ? ' · ' + ucTimeAgo(e.updatedMs) : ''}</div>` +
             `</div>${
               teamHtml ? `<div class="uc-lb-team flex items-center gap-0.5 shrink-0">${teamHtml}</div>` : ''
             }<div class="uc-lb-score text-right shrink-0"><b>${esc(String(val))}</b><span>${esc(lbl)}</span></div>` +
@@ -542,7 +549,8 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
     openNativeDialog(modal);
     try {
       const d = await ucFetch(`/api/v1/profile/${encodeURIComponent(id)}`);
-      const pr = d.profile || {};
+      const profile = d.profile || {};
+      const pr = { ...profile, ...profile.stats };
       if (ttl) {
         ttl.textContent = '👤 ' + (pr.trainerName || d.id);
       }
@@ -559,7 +567,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
             `<div class="uc-gts-side cursor-pointer!" role="button" tabindex="0" data-keyboard-action data-dex="${p.i}" onclick="ucCloseProfileModal()">` +
             `<img src="${spr}" alt="${esc(p.n)}">` +
             `<div class="min-w-0"><div class="font-black text-[12.5px]">${m.shiny ? '✨ ' : ''}${esc(p.n)}${gBadge}</div>` +
-            `<div class="pf-muted text-[11px]!">Lv ${m.level || '?'}</div></div></div>`
+            `<div class="pf-muted text-[11px]!">Lv ${esc(m.level || '?')}</div></div></div>`
           );
         })
         .join('');
@@ -568,13 +576,17 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
         `<span class="pf-pill is-ok">${esc(d.game || 'boundless-b2')}</span>${
           pr.difficulty ? `<span class="pf-pill">${esc(pr.difficulty)}</span>` : ''
         }${pr.starter ? `<span class="pf-pill">Starter: ${esc(pr.starter)}</span>` : ''}${
-          pr.trainerId ? `<span class="pf-pill">TID ${String(pr.trainerId).padStart(5, '0')}</span>` : ''
+          pr.trainerId ? `<span class="pf-pill">TID ${esc(String(pr.trainerId).padStart(5, '0'))}</span>` : ''
         }</div>` +
         `<div class="pf-grid-4 grid-cols-2! gap-2! mb-2.5!">` +
-        `<div class="pf-kpi [background:var(--bg-soft,_#f8fafc)] [border:1px_solid_var(--border,_#e2e8f0)] rounded-[10px] py-[9px] px-[11px]"><div class="pf-kpi-lbl">Pokédex Caught</div><div class="pf-kpi-val text-[18px] font-black [margin:1px_0_2px] tabular-nums">${pr.dexCaught || 0}</div><div class="pf-kpi-sub">${pr.dexSeen || 0} seen · ${pr.altForms || 0} alt forms</div></div>` +
-        `<div class="pf-kpi [background:var(--bg-soft,_#f8fafc)] [border:1px_solid_var(--border,_#e2e8f0)] rounded-[10px] py-[9px] px-[11px]"><div class="pf-kpi-lbl">Gym Badges</div><div class="pf-kpi-val text-[18px] font-black [margin:1px_0_2px] tabular-nums">${pr.badges || 0} / 16</div><div class="pf-kpi-sub">${pr.unovaBadges || 0} Unova · ${pr.johtoBadges || 0} Johto</div></div>` +
-        `<div class="pf-kpi [background:var(--bg-soft,_#f8fafc)] [border:1px_solid_var(--border,_#e2e8f0)] rounded-[10px] py-[9px] px-[11px]"><div class="pf-kpi-lbl">Shinies &amp; Legends</div><div class="pf-kpi-val text-[18px] font-black [margin:1px_0_2px] tabular-nums">✨ ${pr.shinies || 0}</div><div class="pf-kpi-sub">${pr.legendaries || 0} legendaries</div></div>` +
-        `<div class="pf-kpi [background:var(--bg-soft,_#f8fafc)] [border:1px_solid_var(--border,_#e2e8f0)] rounded-[10px] py-[9px] px-[11px]"><div class="pf-kpi-lbl">Progress</div><div class="pf-kpi-val text-[18px] font-black [margin:1px_0_2px] tabular-nums">${ucFmtPlayTime(pr.playTimeSeconds)}</div><div class="pf-kpi-sub">${pr.trainersDefeated || 0} trainers · ${pr.zonesCompleted || 0} zones</div></div>` +
+        profileMetric('Pokédex Caught', pr.dexCaught || 0, `${pr.dexSeen || 0} seen · ${pr.altForms || 0} alt forms`) +
+        profileMetric('Gym Badges', badgeScore(pr), badgeBreakdown(pr)) +
+        profileMetric('Shinies & Legends', `✨ ${pr.shinies || 0}`, `${pr.legendaries || 0} legendaries`) +
+        profileMetric(
+          'Progress',
+          ucFmtPlayTime(pr.playTimeSeconds),
+          `${pr.trainersDefeated || 0} trainers · ${pr.zonesCompleted || 0} zones`,
+        ) +
         `</div>${
           teamHtml
             ? `<div class="text-[11px] font-extrabold uppercase text-muted-foreground mb-1.5">Team (${team.length})</div><div class="grid grid-cols-2 gap-[7px]">${teamHtml}</div>`
@@ -586,7 +598,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
   };
   window.ucCloseProfileModal = closeUcProfileDialog;
 
-  // 2. Cloud Saves (1 MiB .sav)
+  // 2. Cloud Saves
   window.ucLoadCloudSaves = async function ucLoadCloudSaves(): Promise<void> {
     ucSyncCfgUi();
     const listEl = getEl('uc-cs-list');
@@ -621,14 +633,18 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
             `<div class="font-bold text-[13px] text-foreground">${esc(b.label || b.id)}</div>` +
             `<div class="pf-muted text-[11.5px]! mt-0.5! font-mono tabular-nums">` +
             (m.trainerName ? `${esc(m.trainerName)} · ` : '') +
-            (m.badges === null || m.badges === undefined ? '' : `${m.badges}/16 Badges · `) +
+            (m.badges === null || m.badges === undefined ? '' : `${badgeScore(m)} Badges · `) +
             (m.dexCaught === null || m.dexCaught === undefined ? '' : `${m.dexCaught} Dex · `) +
             `${kb}${b.updatedMs ? ` · ${ucTimeAgo(b.updatedMs)}` : ''}` +
             `</div></div>` +
             `<div class="pf-row">` +
-            `<button type="button" class="pf-btn pf-btn-sm pf-emerald" onclick="ucLoadCloudSaveIntoGuide('${esc(b.id)}')"><span class="ui-ic icon-[lucide--zap]" aria-hidden="true"></span> Load in Guide</button>` +
-            `<button type="button" class="pf-btn pf-btn-sm" onclick="ucDownloadCloudSaveFile('${esc(b.id)}')"><span class="ui-ic icon-[lucide--download]" aria-hidden="true"></span> .sav</button>` +
-            `<button type="button" class="pf-btn pf-btn-sm pf-danger" onclick="ucDeleteCloudSave('${esc(b.id)}')" aria-label="Delete Cloud Save"><span class="ui-ic icon-[lucide--trash-2]" aria-hidden="true"></span></button>` +
+            profileButton('ucLoadCloudSaveIntoGuide', 'Load in Guide', [b.id], { tone: 'primary', icon: 'zap' }) +
+            profileButton('ucDownloadCloudSaveFile', '.sav', [b.id], { icon: 'download' }) +
+            profileButton('ucDeleteCloudSave', '', [b.id], {
+              tone: 'danger',
+              ariaLabel: 'Delete Cloud Save',
+              icon: 'trash-2',
+            }) +
             `</div></div>`
           );
         })
@@ -638,11 +654,11 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
     }
   };
 
-  async function ucUploadSaveBytes(bytes: Uint8Array, defaultLabel?: string): Promise<void> {
+  async function ucUploadSaveBytes(bytes: Uint8Array, defaultLabel?: string, imported?: ParsedSave): Promise<void> {
     const msgEl = getEl('uc-cs-msg');
-    if (bytes.length > 1_048_576) {
+    if (bytes.length > VOL3_SAVE_SIZE) {
       if (msgEl) {
-        msgEl.textContent = 'Save exceeds 1 MiB limit (' + bytes.length + ' bytes).';
+        msgEl.textContent = 'Save exceeds 2 MiB limit (' + bytes.length + ' bytes).';
       }
       return;
     }
@@ -656,17 +672,17 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
       if (UC.backupToken) {
         hdrs['X-Backup-Token'] = UC.backupToken;
       }
-      const caught = pfGetMergedCaughtSet();
+      const save = imported ?? ctx.parseBb2Save(bytes);
       const body = {
         game: 'boundless-b2',
         label,
         dataB64: ucBytesToB64(bytes),
         meta: {
-          trainerName: PF.trainer || '',
-          trainerId: PF.tid || 0,
-          badges: popcount(PF.unovaBadgeMask || 0) + popcount(PF.johtoBadgeMask || 0),
-          dexCaught: caught.size,
-          playTimeSeconds: PF.playSeconds || 0,
+          trainerName: save.trainer || '',
+          trainerId: save.tid || 0,
+          ...campaignBadgeCounts(save),
+          dexCaught: save.caughtIds.length,
+          playTimeSeconds: save.playSeconds,
         },
       };
       const d = await ucFetch('/api/v1/cloudsaves', { method: 'POST', headers: hdrs, body: JSON.stringify(body) });
@@ -712,10 +728,16 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
     if (!f) {
       return;
     }
-    const bytes = new Uint8Array(await f.arrayBuffer());
-    await pfImportSaveBytes(bytes, f.name);
-    await ucUploadSaveBytes(bytes, f.name.replace(/\.(sav|dsv|srm)$/i, ''));
+    await uploadSaveFile(f);
   };
+  async function uploadSaveFile(f: File) {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const imported = await pfImportSaveBytes(bytes, f.name);
+    if (!imported) {
+      return;
+    }
+    await ucUploadSaveBytes(bytes, f.name.replace(/\.(sav|dsv|srm)$/i, ''), imported);
+  }
   window.ucLoadCloudSaveIntoGuide = async function ucLoadCloudSaveIntoGuide(id: string): Promise<void> {
     if (!UC.backupToken) {
       return;
@@ -750,13 +772,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
         throw new Error(t('error.emptySave'));
       }
       const bytes = ucB64ToBytes(d.dataB64);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'application/octet-stream' }));
-      a.download = `${(d.label || id).replaceAll(/[^a-z0-9._-]+/gi, '_')}.sav`;
-      a.click();
-      setTimeout(() => {
-        URL.revokeObjectURL(a.href);
-      }, 5000);
+      downloadBytes(bytes, `${(d.label || id).replaceAll(/[^a-z0-9._-]+/gi, '_')}.sav`);
     } catch (error) {
       if (typeof showGuideToast === 'function') {
         showGuideToast('Download failed: ' + getErrMessage(error));
@@ -1192,7 +1208,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
     ucSyncCfgUi,
     ucDiscoverFromLiveSync,
     ucCheckHealth,
-    ucUploadSaveBytes,
+    uploadSaveFile,
     refreshUnovaTab,
   };
 }

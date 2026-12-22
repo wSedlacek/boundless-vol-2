@@ -1398,6 +1398,11 @@ export function translatePattern(raw: string, lang: NonEnGuideLang): string | nu
     return PATTERN_FMT.special[lang](m[1] ?? '');
   }
 
+  if ((m = /^(Unova|Johto)\s*·\s*#(\d+)$/i.exec(s))) {
+    const region = m[1]?.toLowerCase() === 'unova' ? PATTERN_FMT.unova[lang] : lang === 'ja' ? 'ジョウト' : 'Johto';
+    return s.replace(/^(Unova|Johto)/i, region);
+  }
+
   // "Unova (44)" / "Johto (28)"
   if ((m = /^(Unova|Johto)\s*\((\d+)\)$/i.exec(s))) {
     const reg = (m[1] ?? '').toLowerCase() === 'unova' ? PATTERN_FMT.unova[lang] : lang === 'ja' ? 'ジョウト' : 'Johto';

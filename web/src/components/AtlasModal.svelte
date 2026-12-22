@@ -1,4 +1,6 @@
 <script lang="ts">
+  import CloseButton from '$lib/components/ui/button/close-button.svelte';
+  import DialogShell from '$lib/components/layout/DialogShell.svelte';
   import { Toggle } from '$lib/components/ui/toggle';
   import { appState } from '$lib/state.svelte';
   import { liveLocation } from '$lib/live-location';
@@ -6,7 +8,8 @@
   import { Button } from '$lib/components/ui/button';
   import type { Attachment } from 'svelte/attachments';
 
-  const w = () => window as any;
+  import type { AtlasController } from '$lib/guide/engine-context';
+  const w = () => window as Window & Partial<AtlasController> & { centerAtlasOnLivePlayer?: () => void };
 
   const TRAIL_ARROW_RE = /\s*(?:\u2192|\u279C|->|\u2197)\s*$/;
   const CHEVRON_RIGHT_HTML =
@@ -25,199 +28,164 @@
     });
   }
 
-  /** Keep native <dialog>.showModal() from landing a yellow auto-focus ring on the Close button. */
   const atlasModalBehavior: Attachment<HTMLDialogElement> = (dialog) => {
-    let wasOpen = dialog.open;
     const keyEl = dialog.querySelector<HTMLElement>('#atlas-modal-key');
-
-    const syncOpenFocus = () => {
-      const isOpen = dialog.open;
-      if (isOpen && !wasOpen) {
-        if (keyEl) {
-          cleanAtlasKeyArrows(keyEl);
-        }
-        const active = document.activeElement;
-        if (active && active.closest('.atlas-modal-close')) {
-          const inner = dialog.querySelector<HTMLElement>('.atlas-modal-inner');
-          inner?.focus({ preventScroll: true });
-        }
-      }
-      wasOpen = isOpen;
-    };
-
-    const attrObs = new MutationObserver(syncOpenFocus);
-    attrObs.observe(dialog, { attributes: true, attributeFilter: ['open'] });
-
-    const keyObs = keyEl
-      ? new MutationObserver(() => {
-          cleanAtlasKeyArrows(keyEl);
-        })
-      : null;
-    if (keyEl && keyObs) {
-      keyObs.observe(keyEl, { childList: true, subtree: true });
+    if (!keyEl) {
+      return;
     }
-
-    return () => {
-      attrObs.disconnect();
-      keyObs?.disconnect();
-    };
+    cleanAtlasKeyArrows(keyEl);
+    const observer = new MutationObserver(() => cleanAtlasKeyArrows(keyEl));
+    observer.observe(keyEl, { childList: true, subtree: true });
+    return () => observer.disconnect();
   };
+  function dismiss() {
+    w().closeAtlasZoom?.();
+  }
 </script>
 
-<dialog id="atlas-modal" class="atlas-modal" aria-labelledby="atlas-modal-ttl" {@attach atlasModalBehavior}>
-  <div class="atlas-modal-inner" tabindex="-1">
+<DialogShell
+  onDismiss={dismiss}
+  id="atlas-modal"
+  titleId="atlas-modal-ttl"
+  panelClass="atlas-modal-inner"
+  focusActions=".atlas-modal-close"
+  behavior={atlasModalBehavior}
+>
+  <div
+    class="atlas-modal-hdr grid grid-cols-[minmax(0,_1fr)_auto_auto] items-center gap-3 py-2 px-3.5 bg-card border-b border-border text-foreground shrink-0 touch-none overscroll-none"
+  >
+    <div class="atlas-modal-top">
+      <div class="atlas-modal-ttl-wrap flex flex-row flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0 order-[1]">
+        <b id="atlas-modal-ttl">Map Zoom</b>
+        <span class="atlas-modal-sub" id="atlas-modal-sub"></span>
+      </div>
+      <CloseButton
+        class="atlas-modal-close modal-x-btn"
+        onclick={dismiss}
+        aria-label="Close map viewer"
+        title="Close (Esc)"
+      />
+    </div>
     <div
-      class="atlas-modal-hdr grid grid-cols-[minmax(0,_1fr)_auto_auto] items-center gap-3 py-2 px-3.5 bg-card border-b border-border text-foreground shrink-0 touch-none overscroll-none"
+      class="atlas-zoom-tools inline-flex items-center gap-2 flex-nowrap order-[2]"
+      role="toolbar"
+      aria-label="Map zoom controls"
     >
-      <div class="atlas-modal-top">
-        <div class="atlas-modal-ttl-wrap flex flex-row flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0 order-[1]">
-          <b id="atlas-modal-ttl">Map Zoom</b>
-          <span class="atlas-modal-sub" id="atlas-modal-sub"></span>
-        </div>
+      <ButtonGroup
+        aria-label="Adjust map zoom"
+        class="az-seg inline-flex items-center h-7 bg-[var(--surface-elevated)] border border-border rounded-[6px] p-0.5 gap-px"
+      >
+        <Button
+          variant="ghost"
+          size="auto"
+          class="az-seg-btn"
+          onclick={() => w().stepAtlasZoom?.(-0.25)}
+          aria-label="Zoom out"
+          title="Zoom Out (−)"
+        >
+          −
+        </Button>
+        <span class="az-pct" id="az-pct">100%</span>
+        <Button
+          variant="ghost"
+          size="auto"
+          class="az-seg-btn"
+          onclick={() => w().stepAtlasZoom?.(0.25)}
+          aria-label="Zoom in"
+          title="Zoom In (+)"
+        >
+          +
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup
+        aria-label="Map zoom presets"
+        class="az-seg inline-flex items-center h-7 bg-[var(--surface-elevated)] border border-border rounded-[6px] p-0.5 gap-px"
+      >
+        <Button
+          variant="ghost"
+          size="auto"
+          class="az-seg-btn"
+          id="az-fit-btn"
+          onclick={() => w().fitAtlasZoom?.()}
+          title="Fit Entire Map (100%)"
+        >
+          Fit
+        </Button>
+        <Button
+          variant="ghost"
+          size="auto"
+          class="az-seg-btn"
+          id="az-150-btn"
+          onclick={() => w().setAtlasZoomPct?.(1.5)}
+          title="150% Zoom"
+        >
+          1.5×
+        </Button>
+        <Button
+          variant="ghost"
+          size="auto"
+          class="az-seg-btn"
+          id="az-200-btn"
+          onclick={() => w().setAtlasZoomPct?.(2.0)}
+          title="200% Close-Up"
+        >
+          2×
+        </Button>
+      </ButtonGroup>
+      <Toggle
+        pressed={appState.atlasLabels}
+        variant="outline"
+        size="auto"
+        class={['az-lbl-btn', { active: appState.atlasLabels }]}
+        id="az-lbl-btn"
+        onPressedChange={() => w().toggleModalAtlasLabels?.()}
+        title="Toggle Pin Labels"
+      >
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M2 8.5V3a1 1 0 0 1 1-1h5.5l5.5 5.5-5.5 5.5L2 8.5Z" /><circle
+            cx="5.5"
+            cy="5.5"
+            r="1"
+            fill="currentColor"
+            stroke="none"
+          />
+        </svg>
+        <span>Labels</span>
+      </Toggle>
+      {#if $liveLocation.zoneId !== null}
         <Button
           variant="ghost"
           size="auto"
           type="button"
-          class="atlas-modal-close modal-x-btn"
-          onclick={() => w().closeAtlasZoom?.()}
-          aria-label="Close map viewer"
-          title="Close (Esc)"
+          class={['az-live-btn', { 'is-live': $liveLocation.connected }]}
+          onclick={() => w().centerAtlasOnLivePlayer?.()}
+          title={$liveLocation.zoneName
+            ? `Locate yourself: ${$liveLocation.zoneName}${$liveLocation.pos ? ` (${$liveLocation.pos.x >> 16}, ${$liveLocation.pos.z >> 16})` : ''}`
+            : 'Locate yourself on the map'}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
-          </svg>
+          <span class="az-live-dot" aria-hidden="true"></span>
+          <span>Locate</span>
         </Button>
-      </div>
-      <div
-        class="atlas-zoom-tools inline-flex items-center gap-2 flex-nowrap order-[2]"
-        role="toolbar"
-        aria-label="Map zoom controls"
-      >
-        <ButtonGroup
-          aria-label="Adjust map zoom"
-          class="az-seg inline-flex items-center h-7 bg-[var(--surface-elevated)] border border-border rounded-[6px] p-0.5 gap-px"
-        >
-          <Button
-            variant="ghost"
-            size="auto"
-            class="az-seg-btn"
-            onclick={() => w().stepAtlasZoom?.(-0.25)}
-            aria-label="Zoom out"
-            title="Zoom Out (−)"
-          >
-            −
-          </Button>
-          <span class="az-pct" id="az-pct">100%</span>
-          <Button
-            variant="ghost"
-            size="auto"
-            class="az-seg-btn"
-            onclick={() => w().stepAtlasZoom?.(0.25)}
-            aria-label="Zoom in"
-            title="Zoom In (+)"
-          >
-            +
-          </Button>
-        </ButtonGroup>
-        <ButtonGroup
-          aria-label="Map zoom presets"
-          class="az-seg inline-flex items-center h-7 bg-[var(--surface-elevated)] border border-border rounded-[6px] p-0.5 gap-px"
-        >
-          <Button
-            variant="ghost"
-            size="auto"
-            class="az-seg-btn"
-            id="az-fit-btn"
-            onclick={() => w().fitAtlasZoom?.()}
-            title="Fit Entire Map (100%)"
-          >
-            Fit
-          </Button>
-          <Button
-            variant="ghost"
-            size="auto"
-            class="az-seg-btn"
-            id="az-150-btn"
-            onclick={() => w().setAtlasZoomPct?.(1.5)}
-            title="150% Zoom"
-          >
-            1.5×
-          </Button>
-          <Button
-            variant="ghost"
-            size="auto"
-            class="az-seg-btn"
-            id="az-200-btn"
-            onclick={() => w().setAtlasZoomPct?.(2.0)}
-            title="200% Close-Up"
-          >
-            2×
-          </Button>
-        </ButtonGroup>
-        <Toggle
-          pressed={appState.atlasLabels}
-          variant="outline"
-          size="auto"
-          class={['az-lbl-btn', { active: appState.atlasLabels }]}
-          id="az-lbl-btn"
-          onPressedChange={() => w().toggleModalAtlasLabels?.()}
-          title="Toggle Pin Labels"
-        >
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M2 8.5V3a1 1 0 0 1 1-1h5.5l5.5 5.5-5.5 5.5L2 8.5Z" /><circle
-              cx="5.5"
-              cy="5.5"
-              r="1"
-              fill="currentColor"
-              stroke="none"
-            />
-          </svg>
-          <span>Labels</span>
-        </Toggle>
-        {#if $liveLocation.zoneId !== null}
-          <Button
-            variant="ghost"
-            size="auto"
-            type="button"
-            class={['az-live-btn', { 'is-live': $liveLocation.connected }]}
-            onclick={() => w().centerAtlasOnLivePlayer?.()}
-            title={$liveLocation.zoneName
-              ? `Locate yourself: ${$liveLocation.zoneName}${$liveLocation.pos ? ` (${$liveLocation.pos.x >> 16}, ${$liveLocation.pos.z >> 16})` : ''}`
-              : 'Locate yourself on the map'}
-          >
-            <span class="az-live-dot" aria-hidden="true"></span>
-            <span>Locate</span>
-          </Button>
-        {/if}
-      </div>
-      <div class="atlas-modal-vars" id="atlas-modal-vars" role="group" aria-label="Map variant" hidden></div>
+      {/if}
     </div>
-    <div class="atlas-modal-split flex-auto min-h-0 flex flex-row overflow-hidden">
-      <div class="atlas-modal-body" id="atlas-modal-body"></div>
-      <aside class="atlas-modal-key atlas-key" id="atlas-modal-key" aria-label="Interior map legend" hidden></aside>
-    </div>
-    <footer class="gm-modal-foot shrink-0 border-t border-border" id="atlas-modal-foot"></footer>
+    <div class="atlas-modal-vars" id="atlas-modal-vars" role="group" aria-label="Map variant" hidden></div>
   </div>
-</dialog>
+  <div class="atlas-modal-split flex-auto min-h-0 flex flex-row overflow-hidden">
+    <div class="atlas-modal-body" id="atlas-modal-body"></div>
+    <aside class="atlas-modal-key atlas-key" id="atlas-modal-key" aria-label="Interior map legend" hidden></aside>
+  </div>
+  <footer class="gm-modal-foot shrink-0 border-t border-border" id="atlas-modal-foot"></footer>
+</DialogShell>
 
 <style>
   :global(#atlas-modal .atlas-modal-inner) {

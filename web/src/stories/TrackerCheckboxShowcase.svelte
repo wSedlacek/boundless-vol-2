@@ -1,7 +1,7 @@
 <script lang="ts">
   import * as Card from '$lib/components/ui/card/index.js';
   import { Badge } from '$lib/components/ui/badge/index.js';
-  import { TrackerCheckbox } from '$lib/components/guide/index.js';
+  import TrackerCheckbox from '$lib/components/guide/TrackerCheckbox.svelte';
 
   interface ChecklistItem {
     readonly id: string;
@@ -102,7 +102,7 @@
     <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {#each tasks as task (task.id)}
         <div
-          class="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-elevated px-3 py-2"
+          class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-elevated px-3 py-2"
         >
           <TrackerCheckbox
             variant="completion"
@@ -113,7 +113,7 @@
               task.checked = next;
             }}
           />
-          <span class="shrink-0 text-2xs font-semibold text-muted-foreground">{task.note}</span>
+          <span class="min-w-0 text-2xs font-semibold text-muted-foreground">{task.note}</span>
         </div>
       {/each}
     </div>

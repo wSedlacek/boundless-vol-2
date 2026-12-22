@@ -223,7 +223,7 @@ index deccff0..f955508 100644
  #include <stdlib.h>
  #include <string.h>
  
-@@ -316,3 +317,637 @@ void NitroPortPlatform_Sleep(uint32_t microseconds)
+@@ -316,3 +317,640 @@ void NitroPortPlatform_Sleep(uint32_t microseconds)
      /* (svcSleepThread(0) would only let threads of the same priority run) */
      svcSleepThread((s64)(microseconds ? microseconds : 1) * 1000);
  }
@@ -242,6 +242,8 @@ index deccff0..f955508 100644
 +
 +static FS_Archive sSaveArchive;
 +static bool sSaveArchiveOpen;
++/* Card reads call init per access; a failed format must not be retried on each one. */
++static bool sSaveArchiveFailed;
 +static int32_t sSaveArchiveLock;
 +static const char kSaveArchiveFile[] = "/save.sav";
 +
@@ -434,9 +436,9 @@ index deccff0..f955508 100644
 +    int ok = 0;
 +
 +    NitroPortPlatform_Lock(&sSaveArchiveLock);
-+    if (sSaveArchiveOpen) {
++    if (sSaveArchiveOpen || sSaveArchiveFailed) {
 +        NitroPortPlatform_Unlock(&sSaveArchiveLock);
-+        return 1;
++        return sSaveArchiveOpen ? 1 : 0;
 +    }
 +    if (envIsHomebrew()) {
 +        NitroPortPlatform_Unlock(&sSaveArchiveLock);
@@ -463,6 +465,7 @@ index deccff0..f955508 100644
 +        NitroPort_Log("[save] Title ARCHIVE_SAVEDATA unavailable (0x%08lx), using SD save",
 +                      (unsigned long)rc);
 +    }
++    sSaveArchiveFailed = !ok;
 +    NitroPortPlatform_Unlock(&sSaveArchiveLock);
 +    return ok;
 +#endif

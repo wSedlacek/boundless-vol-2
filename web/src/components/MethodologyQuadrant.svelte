@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SegmentedControl from '$lib/components/layout/SegmentedControl.svelte';
   import { Button } from '$lib/components/ui/button';
   import { axis, games, labels, measures } from '$lib/methodology-comparison';
   let metric = $state(0);
@@ -30,13 +31,7 @@
       Moving right means more pressure on routes. Moving up means more at milestones. The dashed lines mark the middle
       of the comparison games on each axis. Pick a number or a name to inspect a game.
     </p>
-    <div class="options">
-      {#each measures as label, i (label)}
-        <button type="button" class="metric-btn" aria-pressed={metric === i} onclick={() => (metric = i)}>
-          {label}
-        </button>
-      {/each}
-    </div>
+    <SegmentedControl label="Battle pressure" options={measures} bind:selected={metric} />
     <div class="chart">
       <div class="min-w-0">
         <div class="axis flex items-center gap-1">
@@ -247,40 +242,6 @@
     align-items: center;
     gap: 10px;
     font-size: var(--method-label);
-  }
-  .options {
-    display: inline-flex;
-    gap: 2px;
-    flex-wrap: wrap;
-    margin: 14px 0;
-    padding: 2px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--background);
-  }
-  .metric-btn {
-    appearance: none;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    padding: 5px 10px;
-    background: transparent;
-    color: var(--muted-foreground);
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 0.71875rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color 120ms ease,
-      color 120ms ease,
-      border-color 120ms ease;
-  }
-  .metric-btn:hover {
-    color: var(--foreground);
-  }
-  .metric-btn[aria-pressed='true'] {
-    background: var(--surface-elevated);
-    color: var(--foreground);
-    border-color: color-mix(in oklch, var(--primary) 52%, var(--border));
   }
   .key :global(.key-btn[aria-pressed='true']),
   .key :global(.key-btn:hover),

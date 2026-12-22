@@ -1,4 +1,18 @@
 <script lang="ts">
+  import CloseButton from '$lib/components/ui/button/close-button.svelte';
+  import MapStaticList from '$lib/components/guide/MapStaticList.svelte';
+  import { staticUnlock } from '$lib/guide/static-unlock';
+  import { actOneMapEncounters } from '$lib/guide/act-one-encounters';
+  import MapAreaDetails from '$lib/components/guide/MapAreaDetails.svelte';
+  import { trainerProgressEntry } from '$lib/guide/battle-records';
+  import MapGuideLinks from '$lib/components/guide/MapGuideLinks.svelte';
+  import * as Collapsible from '$lib/components/ui/collapsible';
+  import town from '$lib/vol3-town-map.json';
+  import type { GuideMap } from '$lib/guide/act-map';
+  import { actOneMapLinks, actOneRegion, actOneAreas } from '$lib/guide/act-one-map';
+  import { actOneZoneProgress, mapWildSpecies } from '$lib/zone-progress';
+  import SearchField from '$lib/components/layout/SearchField.svelte';
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { scrollBehavior } from '$lib/guide-motion';
   import * as InputGroup from '$lib/components/ui/input-group';
   import { ButtonGroup } from '$lib/components/ui/button-group';
@@ -31,7 +45,7 @@
     resolveLiveWorldMapNode,
   } from '../lib/live-location';
   import type { LiveLocationState, LivePeerSession } from '../lib/live-location';
-  import { BASE, BLANK_GIF, MON_IMG, loadSpritePack, replaceUiEmojisInNode } from '../lib/assets';
+  import { BASE, loadSpritePack, replaceUiEmojisInNode } from '../lib/assets';
   import { staticsByNode } from '../lib/map-statics';
   import type { MapStatic } from '../lib/map-statics';
   import { appState, isTrk } from '../lib/state.svelte';
@@ -65,13 +79,16 @@
   let pfDataReady = $state(false);
   let liveLoc = $state.raw<LiveLocationState>(getLiveLocationSnapshot());
   let peersList = $state.raw<ReadonlyArray<LivePeerSession>>(getLivePeersSnapshot());
-  let modalRegion = $state<Region>('unova');
-  const region = $derived<Region>(isPage ? (appState.mapRegion === 'johto' ? 'johto' : 'unova') : modalRegion);
+  let modalRegion = $state<GuideMap>('unova');
+  const selectedMap = $derived(isPage ? appState.mapRegion : modalRegion);
+  const bw1 = $derived(selectedMap === 'bw1' && appState.edition === 'vol3');
+  const region = $derived<Region>(selectedMap === 'johto' ? 'johto' : 'unova');
   let selectedId = $state<string | null>(null);
   let hoveredId = $state<string | null>(null);
   let lastFollowedKey = '';
   let query = $state('');
   let activeTab = $state<DrawerTab>('wild');
+  let showStops = $state(false);
   let preferredTab: DrawerTab = 'wild';
   let drawerScrollEl: HTMLDivElement | null = null;
   let canvasWrapEl: HTMLDivElement | null = null;
@@ -150,7 +167,7 @@
 
   let viewportLocked = false;
 
-  function openMap(initialRegion?: 'unova' | 'johto') {
+  function openMap(initialRegion?: GuideMap) {
     if (!isPage && appState.view === 'map') {
       if (initialRegion) {
         appState.mapRegion = initialRegion;
@@ -175,7 +192,7 @@
       return;
     }
 
-    if (initialRegion && region !== initialRegion) {
+    if (initialRegion && selectedMap !== initialRegion) {
       switchRegion(initialRegion);
     } else if (!initialRegion && liveTarget) {
       focusLiveLocation();
@@ -216,7 +233,7 @@
     mapBounds = mb;
     pfDataReady = true;
     const live = resolveLiveWorldMapNode(liveLoc.zoneId, liveLoc.zoneName, wm, PF_DATA.zones, MAPS_META);
-    if (live && !selectedId) {
+    if (!bw1 && live && !selectedId) {
       if (isPage) {
         appState.mapRegion = live.region;
       } else {
@@ -225,7 +242,7 @@
       selectNode(live.node);
       lastFollowedKey = `${live.region}:${live.node.id}`;
     } else {
-      const first = wm.regions[region].nodes[0];
+      const first = regData?.nodes[0];
       if (!selectedId && first) {
         selectNode(first);
       }
@@ -272,10 +289,10 @@
     selectedId = nd.id;
     selPart = part;
     // A fallback for an empty tab only applies to this location.
-    const regNodes = dataset?.regions[nd.region]?.nodes;
-    const hasWild = nd.wildIds.length > 0 || Boolean(regNodes && staticsByNode(regNodes).get(nd.id)?.length);
-    const hasTr = nd.trIds.length > 0;
+    const hasWild = nd.wildIds.length > 0 || Boolean(statics.get(nd.id)?.length);
+    const hasTr = nd.trIds.length > 0 || Boolean(actOne?.bosses.get(nd.id)?.length);
     const hasItems = nd.tms.length > 0 || nd.itemKeys.length > 0;
+    showStops = bw1 && !hasWild && !hasTr && !hasItems;
     const available = { wild: hasWild, trainers: hasTr, items: hasItems };
     activeTab = available[preferredTab] ? preferredTab : hasWild ? 'wild' : hasTr ? 'trainers' : 'items';
 
@@ -284,7 +301,8 @@
     }
   }
 
-  function switchRegion(next: 'unova' | 'johto') {
+  function switchRegion(next: GuideMap) {
+    query = '';
     hoveredId = null;
     hovPart = null;
 
@@ -294,7 +312,7 @@
       modalRegion = next;
     }
 
-    const first = dataset?.regions[next].nodes[0];
+    const first = regData?.nodes[0];
 
     if (first) {
       selectNode(first);
@@ -315,7 +333,7 @@
 
     const unsubLive = liveLocation.subscribe((loc) => {
       liveLoc = loc;
-      if (!open || !loc.connected || !dataset) {
+      if (!open || bw1 || !loc.connected || !dataset) {
         return;
       }
       const nextTarget = resolveLiveWorldMapNode(loc.zoneId, loc.zoneName, dataset, PF_DATA.zones, MAPS_META);
@@ -376,15 +394,22 @@
 
   function nodeProgress(nd: WorldMapNode, caught: Set<number>) {
     void appState.trkVersion;
-    const wildTot = nd.wildIds.length;
-    const wildDone = nd.wildIds.filter((id) => caught.has(id)).length;
-    const trTot = nd.trIds.length;
+    const wild = mapWildSpecies(nd.encIds, nd.wildIds, PF_DATA.zoneDex, appState.edition);
+    const special = statics.get(nd.id) ?? [];
+    const battles = actOne?.bosses.get(nd.id) ?? [];
+    const wildTot = wild.length + special.length;
+    const wildDone = wild.filter((id) => caught.has(id)).length + special.filter(staticCaught).length;
+    const trTot = nd.trIds.length + battles.length;
 
-    const trDone = nd.trIds.filter((tid) => {
-      const tk = typeof w().trkKeyForTid === 'function' ? w().trkKeyForTid(Number(tid)) : `tr:${tid}`;
+    const trDone =
+      nd.trIds.filter((tid) => {
+        if (bw1) {
+          return isTrk(trainerProgressEntry(tid).key);
+        }
+        const tk = typeof w().trkKeyForTid === 'function' ? w().trkKeyForTid(Number(tid)) : `tr:${tid}`;
 
-      return isTrk(tk) || isTrk(`tr:${tid}`);
-    }).length;
+        return isTrk(tk) || isTrk(`tr:${tid}`);
+      }).length + battles.filter((entry) => isTrk(entry.track)).length;
 
     const itemTot = nd.itemKeys.length;
     const itemDone = nd.itemKeys.filter((k) => isTrk(k)).length;
@@ -422,12 +447,37 @@
     johto: { width: 1000, height: 667 },
   } as const;
 
-  let regData = $derived(dataset ? dataset.regions[region] : null);
+  const artKey = $derived(bw1 ? 'bw1' : region);
+  const firstAct = $derived(region === 'unova' && appState.edition === 'vol3' ? actOneMapLinks(bw1) : null);
+  const areas = $derived(bw1 ? actOneAreas() : null);
+  let regData = $derived(areas && firstAct ? actOneRegion(firstAct, areas) : (dataset?.regions[region] ?? null));
   let frameSize = $derived(regData ?? REGION_FRAME[region]);
   let frameAr = $derived(frameSize.width / frameSize.height);
 
   // Static & legendary encounters per location (from the Pokédex's "⭐ …  -  Static" entries)
-  let statics = $derived(regData ? staticsByNode(regData.nodes) : new Map<string, Array<MapStatic>>());
+  const actOne = $derived(bw1 ? actOneMapEncounters() : null);
+  const statics = $derived(
+    actOne?.statics ?? (regData ? staticsByNode(regData.nodes) : new Map<string, MapStatic[]>()),
+  );
+
+  function openStatic(st: MapStatic) {
+    const api = w();
+    const title = st.legendary ? 'Legendary Static' : 'Static Encounter';
+    if (typeof api.openStaticEncounterModal === 'function') {
+      api.openStaticEncounterModal(st.i, {
+        lv: st.lv,
+        zone: st.place,
+        place: st.place,
+        kind: 'static',
+        title,
+        cat: st.source ? staticUnlock(st.source) : title,
+        hint: st.source?.note,
+        anchor: st.anchor,
+      });
+    } else {
+      api.openDexModal?.(st.i);
+    }
+  }
 
   function staticCaught(st: MapStatic): boolean {
     void appState.trkVersion;
@@ -438,7 +488,7 @@
   let caughtSet = $derived.by(() => {
     void appState.trkVersion;
 
-    return open ? getCaughtSpeciesSet() : new Set<number>();
+    return open && pfDataReady ? getCaughtSpeciesSet() : new Set<number>();
   });
 
   let nodeById = $derived(new Map(regData ? regData.nodes.map((n) => [n.id, n] as const) : []));
@@ -458,7 +508,7 @@
   let liveAtlasMapKey = $derived(
     liveLoc.zoneId !== null ? pickPrimaryAtlasMapKey(liveLoc.zoneId, liveLoc.pos, mapBounds, MAPS_META) : null,
   );
-  let liveOnThisRegion = $derived(Boolean(liveTarget && liveTarget.region === region));
+  let liveOnThisRegion = $derived(Boolean(!bw1 && liveTarget && liveTarget.region === region));
   let selectedIsLiveNode = $derived(Boolean(liveTarget && selectedNode && liveTarget.node.id === selectedNode.id));
 
   let resolvedPeers = $derived.by(() => {
@@ -490,7 +540,7 @@
     return items;
   });
 
-  let regionPeers = $derived(resolvedPeers.filter((p) => p.region === region));
+  let regionPeers = $derived(bw1 ? [] : resolvedPeers.filter((p) => p.region === region));
   let selectedNodePeers = $derived(
     selectedNode ? resolvedPeers.filter((p) => p.region === region && p.node.id === selectedNode.id) : [],
   );
@@ -501,7 +551,7 @@
     }
     hoveredId = null;
     hovPart = null;
-    if (region !== liveTarget.region) {
+    if (bw1 || region !== liveTarget.region) {
       if (isPage) {
         appState.mapRegion = liveTarget.region;
       } else {
@@ -527,6 +577,36 @@
     }
   }
 
+  const speciesNames = $derived(
+    pfDataReady ? new Map(DEX_IDX.map((entry) => [entry.d, entry])) : new Map<number, { n: string }>(),
+  );
+  const actZones = $derived(firstAct && open ? actOneZoneProgress(caughtSet, speciesNames) : undefined);
+  const selectedAreas = $derived(
+    (selectedNode?.mapKeys ?? []).flatMap((key) => {
+      const area = areas?.get(key);
+      return area ? [{ key, area }] : [];
+    }),
+  );
+  const firstActLinks = $derived(firstAct?.get(activeNodeId ?? '') ?? []);
+  const searchingChapters = $derived(bw1 && Boolean(query.trim()));
+  const searchIndex = $derived.by(() => {
+    if (!actOne || !firstAct || !searchingChapters) {
+      return firstAct;
+    }
+    const links = new Map(firstAct);
+    for (const [id, stops] of firstAct) {
+      const encounters = (actOne.statics.get(id) ?? []).flatMap((st) =>
+        st.anchor ? [{ name: st.name, anchor: st.anchor, location: st.place }] : [],
+      );
+      links.set(id, [...stops, ...(actOne.bosses.get(id) ?? []), ...encounters]);
+    }
+    return links;
+  });
+  const firstActMatches = $derived(
+    searchIndex && query.trim()
+      ? [...searchIndex.values()].flat().filter((link) => link.name.toLowerCase().includes(query.trim().toLowerCase()))
+      : [],
+  );
   let matchedIds = $derived.by(() => {
     if (!regData) {
       return new Set<string>();
@@ -540,7 +620,11 @@
 
     const matched = new Set<string>();
     for (const n of regData.nodes) {
-      if (n.name.toLowerCase().includes(q) || n.tms.some((tm) => tm.toLowerCase().includes(q))) {
+      if (
+        searchIndex?.get(n.id)?.some((link) => firstActMatches.includes(link)) ||
+        (!bw1 && n.name.toLowerCase().includes(q)) ||
+        n.tms.some((tm) => tm.toLowerCase().includes(q))
+      ) {
         matched.add(n.id);
       }
     }
@@ -553,6 +637,10 @@
       return [] as Array<WorldMapNode>;
     }
 
+    // The art overlay paints selection separately. Moving a focused SVG node drops keyboard focus.
+    if (regData.overlay && hitGrid) {
+      return regData.nodes;
+    }
     const normal: Array<WorldMapNode> = [];
     const elevated: Array<WorldMapNode> = [];
 
@@ -575,13 +663,7 @@
     closeMap();
     releaseMapViewport();
 
-    if (typeof w().jumpToGuideAnchor === 'function') {
-      w().jumpToGuideAnchor(anchor);
-    } else if (typeof w().scrollToMapZone === 'function') {
-      w().scrollToMapZone(anchor);
-    } else {
-      location.hash = `#${anchor}`;
-    }
+    w().jumpToGuideAnchor?.(anchor);
   }
 
   // ── In-game Town Map hit grid + red selected state ─────────────────────────
@@ -593,6 +675,7 @@
 
   // Marker pixels: only the fill changes, the orange ring stays (as in the ROM sprites)
   const MARKER_RECOLOR: Record<string, [number, number, number]> = {
+    '90,90,90': SEL_RED, // Act 1 town fill
     '33,132,165': SEL_RED, // Town / small-ring teal fill
     '148,148,90': SEL_RED_LIGHT, // Town fill corner pixels
     '0,132,66': SEL_RED, // Landmark square fill
@@ -626,9 +709,9 @@
   }
 
   type RegionArt = { grid: TownMapHit | null; pixels: ImageData | null };
-  let regions = $state.raw<Partial<Record<Region, RegionArt>>>({});
-  const hitGrid = $derived(regions[region]?.grid);
-  const overlayPixels = $derived(regions[region]?.pixels);
+  let regions = $state.raw<Partial<Record<GuideMap, RegionArt>>>({});
+  const hitGrid = $derived(regions[artKey]?.grid);
+  const overlayPixels = $derived(regions[artKey]?.pixels);
 
   // Highlight group (exact marker / route leg) for the selection + hover; null = node's primary group
   let selPart = $state<number | null>(null);
@@ -695,8 +778,8 @@
   }
 
   // Keep the current region interactive while the other region warms in the background.
-  const prepareRegion = Effect.fn('WorldMap.prepareRegion')(function* (target: Region) {
-    const rd = dataset?.regions[target];
+  const prepareRegion = Effect.fn('WorldMap.prepareRegion')(function* (target: GuideMap) {
+    const rd = target === 'bw1' ? town : dataset?.regions[target];
     if (!rd?.hit || !rd.overlay || regions[target]) {
       return;
     }
@@ -704,7 +787,7 @@
     regions = { ...regions, [target]: { grid, pixels } };
   });
 
-  const regionTask = $derived(prepareRegion(region));
+  const regionTask = $derived(prepareRegion(artKey));
   const otherRegion = $derived(region === 'unova' ? 'johto' : 'unova');
   const warmRegion = $derived.by(() => {
     const target = otherRegion;
@@ -836,6 +919,21 @@
     return nodeById.get(h.ids[h.parts[k].n] ?? '') || null;
   }
 
+  const selectFromContents = Effect.sync(() => {
+    const point = appState.mapPoint;
+    const h = hitGrid;
+    if (!point || !h || point.region !== artKey) {
+      return;
+    }
+    appState.mapPoint = null;
+    const part = h.hit[Math.floor(point.y * h.h) * h.w + Math.floor(point.x * h.w)];
+    const node = part ? nodeOfPart(part - 1) : null;
+    if (node && part) {
+      query = '';
+      selectNode(node, part - 1);
+    }
+  });
+
   function onMapPointerMove(e: PointerEvent) {
     if (!hitGrid || e.pointerType === 'touch') {
       return;
@@ -856,6 +954,7 @@
     const nd = nodeOfPart(k);
 
     if (nd) {
+      query = '';
       selectNode(nd, k);
     } else {
       sheetExpanded = false;
@@ -1042,7 +1141,7 @@
   // Only retain the two landing locations, not every visited drawer.
   const landingDetails = new WeakMap<WorldMapNode, Details>();
   let details = $state.raw<Details>();
-  const zoneLoading = $derived(details?.node !== selectedNode);
+  const zoneLoading = $derived(!bw1 && details?.node !== selectedNode);
   const zoneParts = $derived((!zoneLoading && details?.parts) || []);
 
   function zoneIdsFor(nd: WorldMapNode): Array<string> {
@@ -1103,7 +1202,7 @@
     regData &&
       !loading &&
       (!selectedNode || !zoneLoading) &&
-      (!regData.hit || !regData.overlay || regions[region]) &&
+      (!regData.hit || !regData.overlay || regions[artKey]) &&
       mapFrameEl,
   );
   const revealMap = Effect.gen(function* revealMapProgram() {
@@ -1125,12 +1224,15 @@
     if (!selectedNode) {
       return [];
     }
+    if (actOne) {
+      return actOne.bosses.get(selectedNode.id) ?? [];
+    }
     const trainers = getTrainers();
     const seenAnchors = new Set<string>();
     const renderedIds = new Set<string>();
     for (const z of trBlocks) {
       z.trainers?.querySelectorAll<HTMLElement>('[data-tr-id], .rt-card[id]').forEach((el) => {
-        const tid = el.dataset['trId'] || el.id.replace(/^tr-id-/, '');
+        const tid = el.dataset['tid'] || el.dataset['trId'] || el.id.replace(/^(?:wm-)?tr-id-/, '');
         if (tid) {
           renderedIds.add(tid);
         }
@@ -1279,7 +1381,9 @@
 
 <!-- Share one lossless image between the map and its blurred backdrop. Keep the native pixel grid at every zoom. -->
 {#snippet townArt(classes: string, target: Region = region)}
-  {#if target === 'unova'}
+  {#if bw1 && target === 'unova'}
+    <img src={BASE + town.bg} class={classes} alt="" draggable="false" />
+  {:else if target === 'unova'}
     <enhanced:img
       src="../generated/maps/unova_town_map.png?w=256&format=webp;png&lossless=true"
       sizes="256px"
@@ -1306,11 +1410,14 @@
   {/if}
   {#if !dataset}<EffectTask task={prepareMap} />{/if}
   {#if regData?.hit && regData.overlay}<EffectTask task={regionTask} />{/if}
-  {#if !preparing && regions[region]}
+  {#if !preparing && regions[artKey]}
     <EffectTask task={warmRegion} />
     {@render townArt('hidden', otherRegion)}
   {/if}
-  {#if selectedNode}
+  {#if hitGrid && appState.mapPoint?.region === artKey && regData}
+    <EffectTask task={selectFromContents} />
+  {/if}
+  {#if selectedNode && !bw1}
     <EffectTask task={zoneTask} />
   {/if}
 {/if}
@@ -1331,17 +1438,26 @@
         ]}
         inert={preparing}
       >
-        <Tabs.Root class="contents" value={region} onValueChange={(v) => switchRegion(v as 'unova' | 'johto')}>
+        <Tabs.Root class="contents" value={bw1 ? 'bw1' : region} onValueChange={(v) => switchRegion(v as GuideMap)}>
           <Tabs.List
             variant="guide"
             class="wm-reg-tabs inline-flex items-stretch gap-0 bg-transparent border-0 p-0 rounded-none"
             aria-label="Region"
           >
-            <Tabs.Trigger value="unova" class={[`wm-reg-btn`, { active: region === 'unova' }]}>
+            {#if appState.edition === 'vol3'}
+              <Tabs.Trigger value="bw1" class={['wm-reg-btn', { active: bw1 }]}>
+                Act 1<span class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums">
+                  ({town.nodes.length})
+                </span>
+              </Tabs.Trigger>
+            {/if}
+            <Tabs.Trigger value="unova" class={[`wm-reg-btn`, { active: !bw1 && region === 'unova' }]}>
               {#if liveTarget?.region === 'unova'}
                 <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
               {/if}
-              Unova<span class="inline-block w-[5ch] text-center tabular-nums">
+              {appState.edition === 'vol3' ? 'Act 2' : 'Unova'}<span
+                class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums"
+              >
                 {#if dataset}({dataset.regions.unova.nodes.length}){/if}
               </span>
             </Tabs.Trigger>
@@ -1349,7 +1465,7 @@
               {#if liveTarget?.region === 'johto'}
                 <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
               {/if}
-              Johto<span class="inline-block w-[5ch] text-center tabular-nums">
+              Johto<span class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums">
                 {#if dataset}({dataset.regions.johto.nodes.length}){/if}
               </span>
             </Tabs.Trigger>
@@ -1365,11 +1481,11 @@
           { 'opacity-0': preparing, 'transition-opacity': !preparing },
         ]}
       >
-        <InputGroup.Input
-          type="search"
+        <SearchField
+          grouped
           class="wm-search"
-          placeholder={t('map.search', 'Filter zone or TM…')}
-          aria-label={t('map.search', 'Filter zone or TM…')}
+          placeholder={bw1 ? t('nav.search') : t('map.search', 'Filter zone or TM…')}
+          label={bw1 ? t('nav.search') : t('map.search', 'Filter zone or TM…')}
           disabled={preparing}
           bind:value={query}
         />
@@ -1377,32 +1493,12 @@
           <span
             class="wm-search-cnt absolute right-2 py-0 px-1.5 rounded-[3px] bg-secondary text-muted-foreground font-mono text-[10px] font-bold tabular-nums pointer-events-none"
           >
-            {matchedIds.size}
+            {searchingChapters ? firstActMatches.length : matchedIds.size}
           </span>
         {/if}
       </InputGroup.Root>
       {#if !isPage}
-        <Button
-          variant="ghost"
-          size="auto"
-          class="gm-close modal-x-btn shrink-0"
-          onclick={closeMap}
-          aria-label="Close World Map"
-          title="Close (Esc)"
-        >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
-          </svg>
-        </Button>
+        <CloseButton class="gm-close modal-x-btn" onclick={closeMap} aria-label="Close World Map" title="Close (Esc)" />
       {/if}
     </div>
   </div>
@@ -1455,7 +1551,11 @@
           </button>
         {/if}
         {#if !loading && regData}
-          <ButtonGroup orientation="vertical" class="wm-zoom-ctl hidden" aria-label="Map zoom">
+          <ButtonGroup
+            orientation="vertical"
+            class={['wm-zoom-ctl hidden', { 'left-2.5! right-auto!': bw1 }]}
+            aria-label="Map zoom"
+          >
             <Button
               variant="ghost"
               size="auto"
@@ -1640,6 +1740,7 @@
                     onkeydown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
+                        query = '';
                         selectNode(nd);
                       }
                     }}
@@ -1731,7 +1832,7 @@
                   </g>
                 {/each}
 
-                {#if liveTarget && liveTarget.region === region}
+                {#if !bw1 && liveTarget && liveTarget.region === region}
                   {@const lx = liveTarget.node.x}
                   {@const ly = liveTarget.node.y}
                   {@const tagBelow = ly < 58}
@@ -1863,12 +1964,13 @@
         <i aria-hidden="true"></i>
       </Button>
       {#if selectedNode}
+        {@const heading = searchingChapters ? query.trim() : selectedNode.name}
         {@const pr = nodeProgress(selectedNode, caughtSet)}
-        {@const resolvedTrTot = zoneLoading ? pr.trTot : trCount}
+        {@const resolvedTrTot = bw1 || zoneLoading ? pr.trTot : trCount}
         {@const resolvedTrDone = Math.min(pr.trDone, resolvedTrTot)}
-        {@const resolvedWildTot = selectedNode.wildIds.length + selStatics.length}
-        {@const resolvedWildDone = pr.wildDone + selStatics.filter((st) => staticCaught(st)).length}
-        {@const resolvedItemTot = zoneLoading ? pr.itemTot : itemCount}
+        {@const resolvedWildTot = pr.wildTot}
+        {@const resolvedWildDone = pr.wildDone}
+        {@const resolvedItemTot = bw1 || zoneLoading ? pr.itemTot : itemCount}
         {@const resolvedItemDone = Math.min(pr.itemDone, resolvedItemTot)}
 
         <!-- Pinned Zone Header & Tabs -->
@@ -1878,7 +1980,11 @@
               <div
                 class="wm-dr-eyebrow text-2xs font-extrabold tracking-wider text-warning flex items-center gap-1.5 flex-wrap"
               >
-                <span>{selectedNode.region.toUpperCase()} · {selectedNode.type.toUpperCase()}</span>
+                <span>
+                  {bw1
+                    ? t('map.firstWalkthrough')
+                    : selectedNode.region.toUpperCase() + ' · ' + selectedNode.type.toUpperCase()}
+                </span>
                 {#if selectedIsLiveNode}
                   <span class={['wm-here-badge', { 'is-live': liveIsConnected }]}>
                     <i aria-hidden="true"></i>
@@ -1901,7 +2007,7 @@
                   </button>
                 {/each}
               </div>
-              <h3 title={selectedNode.name}>{selectedNode.name}</h3>
+              <h3 class={{ 'chapter-heading': bw1 }} title={heading}>{heading}</h3>
               {#if selectedIsLiveNode && liveDisplayName && liveDisplayName.toLowerCase() !== selectedNode.name.toLowerCase()}
                 <div class="wm-here-sub">Current spot: {liveDisplayName}</div>
               {/if}
@@ -1915,21 +2021,22 @@
                   onclick={openLiveZoneAtlas}
                   title="Open zoomed route map with your exact tile pin"
                 >
-                  <span aria-hidden="true" class="ui-ic icon-[lucide--map-pin]"></span>
+                  <UiIcon icon="icon-[lucide--map-pin]" />
                   <span>Exact Map</span>
                 </Button>
               {/if}
-              {#if selectedNode.anchor}
+              {#if selectedNode.anchor && !searchingChapters}
                 <Button
                   variant="ghost"
                   size="auto"
                   class="gm-walk-btn is-sm wm-walk-btn"
+                  aria-label={t('map.jumpGuide')}
                   data-kbd="J"
                   onclick={() => jumpToZone(selectedNode.anchor)}
                   title={t('map.jumpGuide')}
                 >
-                  <span aria-hidden="true" class="ui-ic icon-[lucide--target]"></span>
-                  <span>{t('map.jumpGuideShort')}</span>
+                  <UiIcon icon="icon-[lucide--target]" />
+                  <span class={bw1 ? 'max-[480px]:hidden!' : ''}>{t('map.jumpGuideShort')}</span>
                   <span class="gm-walk-arr icon-[lucide--chevron-right] size-3 shrink-0 opacity-70" aria-hidden="true"
                   ></span>
                 </Button>
@@ -1937,206 +2044,168 @@
             </div>
           </div>
 
-          <div class="wm-dr-kpis grid grid-cols-4 gap-px bg-border border-b border-border rounded-none">
-            <div class="wm-kpi">
-              <span class="wm-kpi-long">{t('map.wild')}</span>
-              <span class="wm-kpi-short">{t('map.wildShort')}</span>
-              <b>{resolvedWildDone}/{resolvedWildTot}</b>
+          {#if !bw1 || (!searchingChapters && pr.total)}
+            <div class="wm-dr-kpis grid grid-cols-4 gap-px bg-border border-b border-border rounded-none">
+              <div class="wm-kpi">
+                <span class="wm-kpi-long">{t('map.wild')}</span>
+                <span class="wm-kpi-short">{t('map.wildShort')}</span>
+                <b>{resolvedWildDone}/{resolvedWildTot}</b>
+              </div>
+              <div class="wm-kpi">
+                <span class="wm-kpi-long">{t('map.trainers')}</span>
+                <span class="wm-kpi-short">{t('map.trainersShort')}</span>
+                <b>{resolvedTrDone}/{resolvedTrTot}</b>
+              </div>
+              <div class="wm-kpi">
+                <span class="wm-kpi-long">{t('map.items')}</span>
+                <span class="wm-kpi-short">{t('map.itemsShort')}</span>
+                <b>{resolvedItemDone}/{resolvedItemTot}</b>
+              </div>
+              <div class="wm-kpi is-pct">
+                <span>{t('map.done')}</span>
+                <b>{pr.pct >= 0 ? pr.pct + '%' : ' - '}</b>
+              </div>
             </div>
-            <div class="wm-kpi">
-              <span class="wm-kpi-long">{t('map.trainers')}</span>
-              <span class="wm-kpi-short">{t('map.trainersShort')}</span>
-              <b>{resolvedTrDone}/{resolvedTrTot}</b>
-            </div>
-            <div class="wm-kpi">
-              <span class="wm-kpi-long">{t('map.items')}</span>
-              <span class="wm-kpi-short">{t('map.itemsShort')}</span>
-              <b>{resolvedItemDone}/{resolvedItemTot}</b>
-            </div>
-            <div class="wm-kpi is-pct">
-              <span>{t('map.done')}</span>
-              <b>{pr.pct >= 0 ? pr.pct + '%' : ' - '}</b>
-            </div>
-          </div>
 
-          <!-- Always rendered (empty when nothing is trackable) so the tabs below never jump -->
-          <Progress
-            class="wm-dr-prog h-[3px] rounded-none bg-surface-elevated [&_[data-slot=progress-indicator]]:bg-(--zone-fill)"
-            style="--zone-fill:{fillForPct(pr.pct)}"
-            value={Math.max(pr.pct, 0)}
-            aria-label={t('map.done')}
-          />
+            <!-- Always rendered (empty when nothing is trackable) so the tabs below never jump -->
+            <Progress
+              class="wm-dr-prog h-[3px] rounded-none bg-surface-elevated [&_[data-slot=progress-indicator]]:bg-(--zone-fill)"
+              style="--zone-fill:{fillForPct(pr.pct)}"
+              value={Math.max(pr.pct, 0)}
+              aria-label={t('map.done')}
+            />
 
-          <Tabs.Root
-            class="contents"
-            value={activeTab}
-            onValueChange={(v) => {
-              preferredTab = v as DrawerTab;
-              activeTab = preferredTab;
-              if (drawerScrollEl) drawerScrollEl.scrollTop = 0;
-            }}
-          >
-            <Tabs.List
-              variant="guide"
-              class="wm-dr-tabs grid grid-cols-3 gap-0 p-0 rounded-none border-0 border-t border-border bg-background"
-              aria-label="Area Details"
+            <Tabs.Root
+              class="contents"
+              value={bw1 && showStops ? 'stops' : activeTab}
+              onValueChange={(v) => {
+                showStops = v === 'stops';
+                if (!showStops) {
+                  preferredTab = v as DrawerTab;
+                  activeTab = preferredTab;
+                }
+                if (drawerScrollEl) drawerScrollEl.scrollTop = 0;
+              }}
             >
-              <Tabs.Trigger value="wild" class={[`wm-dr-tab transition-none!`, { active: activeTab === 'wild' }]}>
-                <span class="wm-tab-long">{t('map.wild')}</span>
-                <span class="wm-tab-short">{t('map.wildShort')}</span>
-                <i class="wm-tab-cnt not-italic text-2xs font-bold tabular-nums">
-                  {selectedNode.wildIds.length + selStatics.length}
-                </i>
-              </Tabs.Trigger>
-              <Tabs.Trigger
-                value="trainers"
-                class={[`wm-dr-tab transition-none!`, { active: activeTab === 'trainers' }]}
+              <Tabs.List
+                variant="guide"
+                class={[
+                  'wm-dr-tabs grid gap-0 p-0 rounded-none border-0 border-t border-border bg-background',
+                  bw1 ? 'grid-cols-[2.6rem_1.25fr_1fr_1fr]' : 'grid-cols-3',
+                ]}
+                aria-label="Area Details"
               >
-                <span class="wm-tab-long">{t('map.trainers')}</span>
-                <span class="wm-tab-short">{t('map.trainersShort')}</span>
-                <i class="wm-tab-cnt not-italic text-2xs font-bold tabular-nums">
-                  {zoneLoading ? '…' : trCount}
-                </i>
-              </Tabs.Trigger>
-              <Tabs.Trigger value="items" class={[`wm-dr-tab transition-none!`, { active: activeTab === 'items' }]}>
-                <span class="wm-tab-long">{t('map.items')}</span>
-                <span class="wm-tab-short">{t('map.itemsShort')}</span>
-                <i class="wm-tab-cnt not-italic text-2xs font-bold tabular-nums">
-                  {zoneLoading ? '…' : itemCount}
-                </i>
-              </Tabs.Trigger>
-            </Tabs.List>
-          </Tabs.Root>
+                {#if bw1}
+                  <Tabs.Trigger
+                    value="stops"
+                    aria-label={t('map.firstWalkthrough')}
+                    title={t('map.firstWalkthrough')}
+                    class={['wm-dr-tab transition-none!', { active: showStops }]}
+                  >
+                    <UiIcon icon="icon-[lucide--list]" />
+                  </Tabs.Trigger>
+                {/if}
+                <Tabs.Trigger
+                  value="wild"
+                  disabled={bw1 && !resolvedWildTot}
+                  class={[`wm-dr-tab transition-none!`, { active: !showStops && activeTab === 'wild' }]}
+                >
+                  <span class="wm-tab-long">{t('map.wild')}</span>
+                  <span class="wm-tab-short">{t('map.wildShort')}</span>
+                  <i class="wm-tab-cnt not-italic text-2xs font-bold tabular-nums">
+                    {resolvedWildTot}
+                  </i>
+                </Tabs.Trigger>
+                <Tabs.Trigger
+                  value="trainers"
+                  disabled={bw1 && !resolvedTrTot}
+                  class={[`wm-dr-tab transition-none!`, { active: !showStops && activeTab === 'trainers' }]}
+                >
+                  <span class="wm-tab-long">{t('map.trainers')}</span>
+                  <span class="wm-tab-short">{t('map.trainersShort')}</span>
+                  <i class="wm-tab-cnt not-italic text-2xs font-bold tabular-nums">
+                    {zoneLoading ? '…' : resolvedTrTot}
+                  </i>
+                </Tabs.Trigger>
+                <Tabs.Trigger
+                  value="items"
+                  disabled={bw1 && !resolvedItemTot}
+                  class={[`wm-dr-tab transition-none!`, { active: !showStops && activeTab === 'items' }]}
+                >
+                  <span class="wm-tab-long">{t('map.items')}</span>
+                  <span class="wm-tab-short">{t('map.itemsShort')}</span>
+                  <i class="wm-tab-cnt not-italic text-2xs font-bold tabular-nums">
+                    {zoneLoading ? '…' : resolvedItemTot}
+                  </i>
+                </Tabs.Trigger>
+              </Tabs.List>
+            </Tabs.Root>
+          {/if}
         </div>
 
         <!-- Scrollable Tab Body -->
         <div class="wm-dr-scroll [scrollbar-gutter:stable]" aria-busy={zoneLoading} {@attach trackDrawerScroll}>
-          {#snippet zoneTitle(z: ZoneParts)}
-            {#if multiZone && z.title && z.title.trim().toLowerCase() !== (selectedNode?.name || '')
-                  .trim()
-                  .toLowerCase()}<h4
-                class="wm-zone-ttl mt-0 mb-2 text-xs font-black tracking-wider uppercase text-muted-foreground"
-              >
-                {z.title}
-              </h4>{/if}
-          {/snippet}
-          {#if zoneLoading}
-            <Empty.Root class="loading-preview wm-tab-empty box-border">
-              <Spinner class="inline-block align-middle" /> Loading area details…
-            </Empty.Root>
-          {:else if activeTab === 'wild'}
-            {#if selStatics.length}
-              <section class="wm-statics" aria-label="Legendary and static encounters">
-                <h4 class="wm-statics-ttl">
-                  {selStatics.some((st) => st.legendary) ? 'Legendary & Static' : 'Static Encounters'}
-                </h4>
-                <div
-                  class="wm-statics-list grid grid-cols-[repeat(auto-fill,_minmax(150px,_1fr))] gap-0 bg-card border-b border-border rounded-none -mr-px"
-                >
-                  {#each selStatics as st (`${st.i}-${st.place}-${st.lv}`)}
-                    {@const caught = staticCaught(st)}
-                    <Button
-                      variant="ghost"
-                      size="auto"
-                      type="button"
-                      class={[`wm-static`, { 'is-leg': st.legendary, 'is-caught': caught }]}
-                      onclick={() => {
-                        const api = w();
-                        if (typeof api.openStaticEncounterModal === 'function') {
-                          api.openStaticEncounterModal(st.i, {
-                            lv: st.lv,
-                            zone: st.place,
-                            place: st.place,
-                            kind: 'static',
-                            cat: st.legendary ? 'Legendary Static' : 'Static Encounter',
-                            title: st.legendary ? 'Legendary Static' : 'Static Encounter',
-                          });
-                        } else {
-                          api.openDexModal?.(st.i);
-                        }
-                      }}
-                      title="{st.name}{st.lv ? ` · Lv ${st.lv}` : ''}  -  {st.place}{caught
-                        ? ' (caught)'
-                        : ''} · Click for encounter moves"
-                    >
-                      <img src={MON_IMG[st.sprite] || BLANK_GIF} alt="" width="40" height="40" loading="lazy" />
-                      <span class="wm-static-txt flex flex-col min-w-0 leading-[1.25]">
-                        <b>{st.name}</b>
-                        <small>
-                          {st.lv ? `Lv ${st.lv}` : 'Static'}{st.place !== selectedNode.name ? ` · ${st.place}` : ''}
-                        </small>
-                      </span>
-                      {#if caught}<span
-                          class="wm-static-ok absolute top-1 right-1.5 text-xs font-black text-success"
-                          aria-label="Caught"
-                        >
-                          ✓
-                        </span>{/if}
-                    </Button>
-                  {/each}
-                </div>
-              </section>
+          {#if (!bw1 || (!showStops && !searchingChapters)) && !zoneLoading}
+            {#if activeTab === 'wild' && selStatics.length}
+              <MapStaticList entries={selStatics} {staticCaught} location={selectedNode.name} open={openStatic} />
+            {:else if activeTab === 'trainers' && bossLinks.length}
+              <MapGuideLinks links={bossLinks} jump={jumpToZone} />
             {/if}
-            {#if encBlocks.length}
-              {#each encBlocks as z (z.zid)}
-                <div class="wm-reuse">
-                  {@render zoneTitle(z)}
-                  <div {@attach reuse(z.encounters, selectedNode.name)}></div>
-                </div>
-              {/each}
-            {:else if !selStatics.length}
-              <Empty.Root class="wm-tab-empty box-border">No wild encounters recorded for this area.</Empty.Root>
-            {/if}
-          {:else if activeTab === 'trainers'}
-            {#if bossLinks.length}
-              <div class="wm-boss-links grid gap-px bg-border border-b border-border rounded-none">
-                {#each bossLinks as boss (boss.id)}
-                  <Button
-                    variant="ghost"
-                    size="auto"
-                    class="wm-boss-link flex w-full items-center justify-between gap-2 rounded-none border-0 bg-card px-3.5 py-2.5 text-left hover:bg-surface-elevated"
-                    onclick={() => jumpToZone(boss.anchor)}
-                  >
-                    <span class="flex min-w-0 flex-col items-start">
-                      <strong class="text-xs font-extrabold text-foreground">{boss.name}</strong><span
-                        class="text-[11px] font-normal text-muted-foreground"
-                      >
-                        {boss.location}
-                      </span>
-                    </span>
-                    <span
-                      class="icon-[lucide--chevron-right] size-3.5 shrink-0 text-muted-foreground"
-                      aria-hidden="true"
-                    ></span>
-                  </Button>
-                {/each}
-              </div>
-            {/if}
-            {#if trBlocks.length}
-              {#each trBlocks as z (z.zid)}
-                <div class="wm-reuse">
-                  {@render zoneTitle(z)}
-                  <div {@attach reuse(z.trainers, selectedNode.name)}></div>
-                </div>
-              {/each}
-            {:else if !bossLinks.length}
-              <Empty.Root class="wm-tab-empty box-border">No trainer battles recorded for this area.</Empty.Root>
+          {/if}
+          {#if bw1 && !showStops && !searchingChapters && pr.total}
+            <MapAreaDetails areas={selectedAreas} tab={activeTab} location={selectedNode.name} {reuse} />
+          {:else if bw1}
+            {@const results = query.trim() ? firstActMatches : firstActLinks}
+            {#if results.length}
+              <MapGuideLinks zones={actZones} links={results} jump={jumpToZone} />
+            {:else}
+              <Empty.Root class="wm-tab-empty">{t('search.noResults')}</Empty.Root>
             {/if}
           {:else}
-            {#if itemBlocks.length}
-              {#each itemBlocks as z (z.zid)}
-                <div class="wm-reuse">
-                  {@render zoneTitle(z)}
-                  {#if z.items.length}
-                    <div class="atlas-key wm-reuse-key" {@attach reuse(z.items, selectedNode.name)}></div>
-                  {/if}
-                  {#if z.links.length}
-                    <div class="atlas-key wm-reuse-key" {@attach reuse(z.links, selectedNode.name)}></div>
-                  {/if}
-                </div>
-              {/each}
+            {#if firstActMatches.length}
+              <h4 class="wm-zone-ttl p-3 text-xs font-bold text-muted-foreground">
+                {t('map.firstWalkthrough')} ({firstActMatches.length})
+              </h4>
+              <MapGuideLinks zones={actZones} links={firstActMatches} jump={jumpToZone} />
+            {:else if firstActLinks.length}
+              {#key activeNodeId}
+                <Collapsible.Root class="border-b border-border">
+                  <Collapsible.Trigger
+                    class="group flex w-full min-h-10 items-center gap-2 px-3.5 text-xs font-bold bg-card"
+                  >
+                    {t('map.firstWalkthrough')} ({firstActLinks.length})
+                    <span
+                      aria-hidden="true"
+                      class="icon-[lucide--chevron-down] ml-auto size-4 group-aria-expanded:rotate-180"
+                    ></span>
+                  </Collapsible.Trigger>
+                  <Collapsible.Content>
+                    <MapGuideLinks zones={actZones} links={firstActLinks} jump={jumpToZone} />
+                  </Collapsible.Content>
+                </Collapsible.Root>
+              {/key}
+            {/if}
+            {#if zoneLoading}
+              <Empty.Root class="loading-preview wm-tab-empty box-border">
+                <Spinner class="inline-block align-middle" /> Loading area details…
+              </Empty.Root>
             {:else}
-              <Empty.Root class="wm-tab-empty box-border">No items, TMs, or exits recorded for this area.</Empty.Root>
+              {@const blocks = activeTab === 'wild' ? encBlocks : activeTab === 'trainers' ? trBlocks : itemBlocks}
+              {#if blocks.length}
+                <MapAreaDetails
+                  areas={blocks}
+                  tab={activeTab}
+                  location={selectedNode.name}
+                  {reuse}
+                  multiple={multiZone}
+                />
+              {:else if activeTab === 'wild' && !selStatics.length}
+                <Empty.Root class="wm-tab-empty box-border">No wild encounters recorded for this area.</Empty.Root>
+              {:else if activeTab === 'trainers' && !bossLinks.length}
+                <Empty.Root class="wm-tab-empty box-border">No trainer battles recorded for this area.</Empty.Root>
+              {:else if activeTab === 'items'}
+                <Empty.Root class="wm-tab-empty box-border">No items, TMs, or exits recorded for this area.</Empty.Root>
+              {/if}
             {/if}
           {/if}
         </div>
@@ -2265,6 +2334,9 @@
   }
 
   :global(.wm-hdr-title),
+  .chapter-heading {
+    white-space: nowrap !important;
+  }
   :global(.wm-dr-hdr h3) {
     font-family: var(--font-display) !important;
     font-variation-settings:

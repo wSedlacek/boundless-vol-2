@@ -9,7 +9,13 @@ const dexTabBreakpoints: CssRuleList = [5, 6, 7, 8].flatMap((count): CssRuleList
   const strip = count === 5 ? '.dex-mv-tabs' : `.dex-mv-tabs:has(> :nth-child(${count}))`;
   return [
     [`@container moves (width < ${count * 82}px)`, [[`${strip} .dex-mv-tab > .ui-ic`, 'hidden!']]],
-    [`@container moves (width < ${count * 65}px)`, [[`${strip} .dex-mv-tab > span:not(.ui-ic)`, 'sr-only']]],
+    [
+      `@container moves (width < ${count * 65}px)`,
+      [
+        [`${strip} .dex-mv-tab > span:not(.ui-ic)`, 'sr-only'],
+        [`${strip} .dex-mv-tab`, 'px-1.5!'],
+      ],
+    ],
   ];
 });
 
@@ -533,26 +539,6 @@ export default [
   ['.ch-banner-body', 'flex items-center justify-between gap-y-3.5 gap-x-5 flex-wrap'],
   ['.ch-banner-main', 'flex-[1_1_320px] min-w-0'],
   ['.ch-banner-main:has(.ed-hero-art), .lead-prose:has(.ed-hero-art)', 'flow-root'],
-  ['.ch-banner-bosses', 'flex flex-wrap items-center justify-end gap-2 shrink-0'],
-  [
-    '.ch-boss-chip',
-    'inline-flex items-center gap-2.5 py-1.5 px-3 rounded-[6px] bg-[#141417] border border-white/14 text-white no-underline shadow-none [transition:background_.14s,_border-color_.14s]',
-  ],
-  ['.ch-boss-chip:hover', 'bg-[#1c1c20] border-amber-400/70 text-white'],
-  ['html[data-theme="dark"] .ch-boss-chip', 'bg-[var(--surface-elevated)] border-[var(--border)] shadow-none'],
-  ['html[data-theme="dark"] .ch-boss-chip:hover', 'bg-[var(--secondary)] border-primary/70 text-white'],
-  [
-    '.ch-boss-spr',
-    'w-8 h-8 object-contain [image-rendering:pixelated] shrink-0 bg-transparent rounded-none border-0 p-0',
-  ],
-  ['.ch-boss-meta', 'flex flex-col gap-0.5 leading-[1.15] min-w-0'],
-  ['.ch-boss-meta b', 'text-[12.5px] font-bold text-slate-50 whitespace-nowrap overflow-hidden text-ellipsis'],
-  [
-    '.ch-boss-sub',
-    'inline-flex items-center gap-1.5 [font-family:var(--font-mono)] text-[10px] font-bold text-zinc-300 tabular-nums whitespace-nowrap',
-  ],
-  ['.ch-boss-arr', 'ml-auto pl-1 inline-flex items-center justify-center text-zinc-400 shrink-0'],
-  ['.ch-boss-more', 'py-2 px-[11px] text-[11px] font-extrabold text-amber-200 justify-center'],
   ['.ch-bento', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3 mb-4.5 items-stretch'],
   ['.ch-bento > *', 'min-w-0'],
   ['.ch-bento .sidebar-box', 'mb-0 h-full flex flex-col'],

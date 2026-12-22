@@ -39,7 +39,7 @@ static uint16_t bb2_col_default_options(void)
 {
     /* Local 3D battle backgrounds (a/1/5/1[0] >= 84*44 B) default 3D BACKDROPS ON (0x1700);
      * public Definitive 3D backgrounds (a/1/5/1 count >= 5, [0] = 22*44 B) default OFF (0x1F00). */
-    static int8_t sLocal3dDefaultOn = 0; /* 0=unprobed, -1=off(Definitive/no3d), 1=on(local) */
+    static int8_t sLocal3dDefaultOn = 0; /* 0=unprobed, -1=off(Definitive), 1=on(local HQ) */
     if (sLocal3dDefaultOn == 0) {
         uint32_t len0 = GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, 0);
         if (len0 > 0u) {
@@ -674,7 +674,7 @@ static inline u16 def_bg_rd16(const u8 *p)
 
 static bool bb2_def_3d_bg_present(void)
 {
-    static int8_t sDef3dPresent = 0; /* 0=unprobed, -1=absent(local/no3d), 1=present(Definitive) */
+    static int8_t sDef3dPresent = 0; /* 0=unprobed, -1=absent(local HQ table), 1=present(Definitive) */
     if (sDef3dPresent == 0) {
         uint32_t count = GFL_ArcSystemGetDataMax(ARCID_BATTLE_BG_DATA);
         if (count > 0u) {

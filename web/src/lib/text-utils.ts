@@ -9,3 +9,16 @@ export function normalizeKey(s: string | null | undefined): string {
     .toLowerCase()
     .replaceAll(/[^a-z0-9]/g, '');
 }
+
+export function esc(s: string | number | boolean | null | undefined): string {
+  const text = String(s ?? '');
+  if (!/[&<>"']/.test(text)) {
+    return text;
+  }
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}

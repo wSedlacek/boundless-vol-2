@@ -69,7 +69,7 @@ describe('trainer guide order', () => {
     expect(order).toHaveLength(Object.keys(trainers).length);
     expect(new Set(order).size).toBe(order.length);
 
-    const ch1 = [161, 162, 163, 392, 164, 165, 181, 182, 180, 166, 167, 168, 169, 747, 749, 170, 748, 750];
+    const ch1 = [161, 162, 163, 392, 164, 165, 166, 167, 168, 181, 182, 180, 169, 747, 749, 170, 748, 750];
     expect(order.slice(0, ch1.length)).toEqual(ch1);
     expect(order.indexOf(171)).toBeGreaterThan(order.indexOf(821));
     expect(order.indexOf(156)).toBeGreaterThan(order.indexOf(172));

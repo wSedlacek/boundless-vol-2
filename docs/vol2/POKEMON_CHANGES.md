@@ -252,9 +252,9 @@
 | **Rhyhorn** | Rhydon | **Lv 36** | 42 -> 36 |
 | **Wailmer** | Wailord | **Lv 36** | 40 -> 36 |
 | **Trapinch** | Vibrava | **Lv 30** | 35 -> 30 (usable as Vibrava right at Elesa Lv 30 cap) |
-| **Venipede** | Whirlipede | **Lv 18** | Law 5 & Law 4e-v: aligns Venipede evolution with Roxie ace Lv 18 and Split 1 pacing |
-| **Cutiefly** | Ribombee | **Lv 22** | Law 5 & Law 4e-v: aligns early Bug/Fairy Ribombee with Castelia Gym Lv 22 |
-| **Palpitoad** | Seismitoad | **Lv 34** | Law 5 & Law 4e-v: brings Unova Water/Ground finisher online in Driftveil Split 4 |
+| **Venipede** | Whirlipede | **Lv 18** | Law 5 & Law 15c-v: aligns Venipede evolution with Roxie ace Lv 18 and Split 1 pacing |
+| **Cutiefly** | Ribombee | **Lv 22** | Law 5 & Law 15c-v: aligns early Bug/Fairy Ribombee with Castelia Gym Lv 22 |
+| **Palpitoad** | Seismitoad | **Lv 34** | Law 5 & Law 15c-v: brings Unova Water/Ground finisher online in Driftveil Split 4 |
 | **Vanillite** | Vanillish | **Lv 25** | Law 5: smooths notoriously late Lv 35 Stage-1 Ice evolution into mid-game |
 | **Lechonk** | Oinkologne | **Lv 24** | Gates 495-500 BST Ground/Normal Oinkologne out of Split 1 (Roxie cap 18) to Burgh/Route 4 cap 24. |
 | **Wooloo** | Dubwool | **Lv 28** | Gates Fluffy physical wall Dubwool out of Split 2 Burgh cap 24 into Split 3. |

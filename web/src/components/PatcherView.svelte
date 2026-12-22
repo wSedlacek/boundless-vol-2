@@ -1,17 +1,17 @@
 <script lang="ts">
-  import PatcherHeader from './PatcherHeader.svelte';
   import * as RadioGroup from '$lib/components/ui/radio-group';
-  import { Label } from '$lib/components/ui/label';
+  import UiIcon from '$lib/components/layout/UiIcon.svelte';
+  import PatcherHeader from './PatcherHeader.svelte';
+  import PlatformSelector from './PlatformSelector.svelte';
+  import FileDropzone from '$lib/components/layout/FileDropzone.svelte';
   import EffectTask from './EffectTask.svelte';
   import { Effect } from 'effect';
   import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { optional } from '$lib/tasks';
-  import { isNode } from '$lib/dom-guards';
   import { Progress } from '$lib/components/ui/progress';
   import { Alert } from '$lib/components/ui/alert';
-  import { Button, buttonVariants } from '$lib/components/ui/button';
-  import { Input } from '$lib/components/ui/input';
+  import { Button } from '$lib/components/ui/button';
   import { CopyButton } from '$lib/components/ui-extras/copy-button/index.js';
 
   import type {
@@ -82,9 +82,6 @@
   let patchResult = $state.raw<PatchDoneResult | null>(null);
   let patchError = $state('');
   let activeJob: ApplyPatchJob | null = null;
-
-  let dragRomOver = $state(false);
-  let dragCompanionOver = $state(false);
 
   const MANIFEST_TTL_MS = 5 * 60_000;
   let manifest = $state.raw<PatchManifest | null>(null);
@@ -498,55 +495,7 @@
     }
   }
 
-  function onRomInputChange(e: Event): void {
-    const input = e.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-
-    if (file) {
-      handleRomPicked(file);
-    }
-  }
-
-  function onCompanionInputChange(e: Event): void {
-    const input = e.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-
-    if (file) {
-      handleCompanionPicked(file);
-    }
-  }
-
-  function onRomDragEnter(e: DragEvent): void {
-    e.preventDefault();
-    dragRomOver = true;
-  }
-
-  function onRomDragOver(e: DragEvent): void {
-    e.preventDefault();
-
-    if (e.dataTransfer) {
-      e.dataTransfer.dropEffect = 'copy';
-    }
-
-    dragRomOver = true;
-  }
-
-  function onRomDragLeave(e: DragEvent): void {
-    const target = e.currentTarget as HTMLElement | null;
-
-    if (target && isNode(e.relatedTarget) && target.contains(e.relatedTarget)) {
-      return;
-    }
-
-    dragRomOver = false;
-  }
-
-  function onRomDrop(e: DragEvent): void {
-    e.preventDefault();
-    e.stopPropagation();
-    dragRomOver = false;
+  function handleFileDrop(e: DragEvent, target: 'rom' | 'companion') {
     const files = extractDroppedFiles(e.dataTransfer);
 
     if (files.length === 0) {
@@ -570,59 +519,11 @@
     if (droppedRom) {
       handleRomPicked(droppedRom);
     } else if (!patchFile && !saveFile && unknownFiles[0]) {
-      handleRomPicked(unknownFiles[0]);
-    }
-  }
-
-  function onCompanionDragEnter(e: DragEvent): void {
-    e.preventDefault();
-    dragCompanionOver = true;
-  }
-
-  function onCompanionDragOver(e: DragEvent): void {
-    e.preventDefault();
-
-    if (e.dataTransfer) {
-      e.dataTransfer.dropEffect = 'copy';
-    }
-
-    dragCompanionOver = true;
-  }
-
-  function onCompanionDragLeave(e: DragEvent): void {
-    const target = e.currentTarget as HTMLElement | null;
-
-    if (target && isNode(e.relatedTarget) && target.contains(e.relatedTarget)) {
-      return;
-    }
-
-    dragCompanionOver = false;
-  }
-
-  function onCompanionDrop(e: DragEvent): void {
-    e.preventDefault();
-    e.stopPropagation();
-    dragCompanionOver = false;
-    const files = extractDroppedFiles(e.dataTransfer);
-
-    if (files.length === 0) {
-      return;
-    }
-
-    const { saveFile, romFile: droppedRom, patchFile, unknownFiles } = classifyDroppedFiles(files);
-
-    if (saveFile && typeof (window as any).__bb2HandleDroppedFiles === 'function') {
-      (window as any).__bb2HandleDroppedFiles([saveFile]);
-    }
-
-    if (droppedRom) {
-      handleRomPicked(droppedRom);
-    }
-
-    if (patchFile) {
-      handleCompanionPicked(patchFile);
-    } else if (!droppedRom && !saveFile && unknownFiles[0]) {
-      handleCompanionPicked(unknownFiles[0]);
+      if (target === 'rom') {
+        handleRomPicked(unknownFiles[0]);
+      } else {
+        handleCompanionPicked(unknownFiles[0]);
+      }
     }
   }
 
@@ -849,53 +750,16 @@
           </span>
         </div>
 
-        <RadioGroup.Root
-          value={outputPlatform}
-          onValueChange={(v) => setOutputPlatform(v as OutputPlatform)}
-          class="pform-choices grid grid-cols-2 gap-px bg-border border-y border-border"
-          aria-labelledby="patch-output-label"
-          aria-busy={!manifestLoaded}
-        >
-          <RadioGroup.Item
-            value="nds-rom"
-            class={['pform-choice', { active: outputPlatform === 'nds-rom' }]}
-            disabled={!manifestLoaded || patching || !hasNdsOption}
-          >
-            <div class="flex items-center justify-between gap-1.5 min-w-0">
-              <span class="pform-ch-title">DS ROM</span>
-              <span class="pform-pill is-nds">.NDS</span>
-            </div>
-            <span class="pform-ch-desc">melonDS, Delta, RetroArch &amp; TWiLight Menu++</span>
-            <ul class="pform-ch-feats">
-              <li>Native DS resolution &amp; timing</li>
-              <li>Clean <code>Black 2.nds</code> + BB2 <code>.xdelta</code></li>
-              <li>{volume === 1 ? 'Chained BB2 + Vol. I patch' : 'Chained BB2 + Vol. II patch'}</li>
-            </ul>
-          </RadioGroup.Item>
-
-          <RadioGroup.Item
-            value="3ds-cia"
-            class={['pform-choice', { active: outputPlatform === '3ds-cia' }]}
-            disabled={!manifestLoaded || patching || !hasCiaOption}
-          >
-            <div class="flex items-center justify-between gap-1.5 min-w-0">
-              <span class="pform-ch-title">New 3DS</span>
-              <span class="pform-pill is-cia">.CIA</span>
-            </div>
-            <span class="pform-ch-desc">Widescreen, 3D depth, speed-up &amp; LiveSync</span>
-            <ul class="pform-ch-feats">
-              <li>Installable New 3DS CIA</li>
-              <li>Clean <code>Black 2.nds</code> + BB2 <code>.xdelta</code></li>
-              <li>
-                {#if manifestLoaded && !hasCiaOption}
-                  <span class="text-warning font-semibold">Coming soon</span>
-                {:else}
-                  {volume === 1 ? 'Chained BB2 + Vol. I patch' : 'Chained BB2 + Vol. II patch'}
-                {/if}
-              </li>
-            </ul>
-          </RadioGroup.Item>
-        </RadioGroup.Root>
+        <PlatformSelector
+          labelledBy="patch-output-label"
+          {outputPlatform}
+          {setOutputPlatform}
+          {manifestLoaded}
+          {patching}
+          {hasNdsOption}
+          {hasCiaOption}
+          {volume}
+        />
 
         {#if manifestPending || selectedRelease}
           <div class="pform-summary border-b border-border px-4 py-3 flex flex-col gap-2 bg-card">
@@ -930,7 +794,7 @@
                   {:else if selectedRelease.patchSize > 0}
                     <span>{formatBytes(selectedRelease.patchSize)}</span>
                     {#if selectedRelease.outputSize > 0}
-                      <span aria-hidden="true" class="ui-ic pl2-chev icon-[lucide--chevron-right]"></span>
+                      <UiIcon icon="icon-[lucide--chevron-right]" tone="pl2-chev" />
                       <span>{formatBytes(selectedRelease.outputSize)}</span>
                     {/if}
                   {:else}
@@ -946,7 +810,7 @@
 
             {#if selectedRelease && !hasHostedParts}
               <div class="pform-unhosted">
-                <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--triangle-alert]"></span>
+                <UiIcon icon="icon-[lucide--triangle-alert]" tone="ui-ic-gold" />
                 <span>
                   CDN chunks not published yet. Generate locally via
                   <code>make release-web-local</code>.
@@ -964,9 +828,9 @@
                 <span class="pl2-node">Black 2.nds</span>
                 <span class="pl2-sep" aria-hidden="true">+</span>
                 <span class="pl2-node">BB2 v1.1.0</span>
-                <span aria-hidden="true" class="ui-ic pl2-chev icon-[lucide--chevron-right]"></span>
+                <UiIcon icon="icon-[lucide--chevron-right]" tone="pl2-chev" />
                 <span class="pl2-node is-accent">{volume === 1 ? 'Vol. I Delta' : 'Vol. II Delta'}</span>
-                <span aria-hidden="true" class="ui-ic pl2-chev icon-[lucide--chevron-right]"></span>
+                <UiIcon icon="icon-[lucide--chevron-right]" tone="pl2-chev" />
                 <span class="pl2-node is-done">{outputExt}</span>
               {/if}
             </div>
@@ -981,7 +845,7 @@
             <ul class="patch-highlights">
               {#each selectedRelease.highlights as hl (hl)}
                 <li>
-                  <span aria-hidden="true" class="ui-ic ui-ic-gold icon-[lucide--check]"></span>
+                  <UiIcon icon="icon-[lucide--check]" tone="ui-ic-gold" />
                   <span>
                     {#each parseInlineCode(hl) as seg, segmentIndex (`${segmentIndex}-${seg.text}`)}
                       {#if seg.code}<code>{seg.text}</code>{:else}{seg.text}{/if}
@@ -995,7 +859,7 @@
 
         <!-- Flush Bottom Trust Footer -->
         <div class="patch-card-foot mt-auto">
-          <span aria-hidden="true" class="ui-ic ui-ic-emerald icon-[lucide--shield-check]"></span>
+          <UiIcon icon="icon-[lucide--shield-check]" tone="ui-ic-emerald" />
           <span>RFC 3284 VCDIFF runs locally in a Web Worker. Zero bytes uploaded.</span>
         </div>
       </div>
@@ -1045,52 +909,20 @@
             <span class="patch-code-stamp">{expectedInputGameCode}</span>
           </div>
 
-          <Label
-            class={[
-              'patch-dropzone relative has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-1',
-              {
-                'drag-over': dragRomOver,
-                'is-ok': romMatchState === 'exact' || romMatchState === 'trimmed-ok',
-                'is-warn': romMatchState === 'mismatch',
-              },
-            ]}
-            ondragenter={onRomDragEnter}
-            ondragover={onRomDragOver}
-            ondragleave={onRomDragLeave}
-            ondrop={onRomDrop}
-          >
-            <Input type="file" accept=".nds" class="sr-only" onchange={onRomInputChange} disabled={patching} />
-            <span
-              class={[
-                'dz-ico-box',
-                {
-                  'is-ok': romMatchState === 'exact' || romMatchState === 'trimmed-ok',
-                  'is-warn': romMatchState === 'mismatch',
-                },
-              ]}
-              aria-hidden="true"
-            >
-              {#if romMatchState === 'exact' || romMatchState === 'trimmed-ok'}
-                <span class="ui-ic icon-[lucide--check]"></span>
-              {:else if romMatchState === 'mismatch'}
-                <span class="ui-ic icon-[lucide--triangle-alert]"></span>
-              {:else}
-                <span class="ui-ic icon-[lucide--upload]"></span>
-              {/if}
-            </span>
-            <div class="dz-main">
-              {#if romFile}
-                <div class="dz-name">{romFile.name}</div>
-                <div class="dz-hint">{formatBytes(romFile.size)} · Drop another .nds or click to replace</div>
-              {:else}
-                <div class="dz-name">Drop <code>{expectedInputTitle}</code> here</div>
-                <div class="dz-hint">Trimmed dumps auto-padded to 512 MB · Processed locally</div>
-              {/if}
-            </div>
-            <span class={[buttonVariants({ variant: 'outline', size: 'sm' }), 'dz-browse-pill']}>
-              {romFile ? 'Replace' : 'Choose .nds'}
-            </span>
-          </Label>
+          <FileDropzone
+            accept=".nds"
+            disabled={patching}
+            valid={romMatchState === 'exact' || romMatchState === 'trimmed-ok'}
+            mismatch={romMatchState === 'mismatch'}
+            file={romFile}
+            expected={expectedInputTitle}
+            choose="Choose .nds"
+            onPick={handleRomPicked}
+            onDrop={(event) => handleFileDrop(event, 'rom')}
+            hint={romFile
+              ? `${formatBytes(romFile.size)} · Drop another .nds or click to replace`
+              : 'Trimmed dumps auto-padded to 512 MB · Processed locally'}
+          />
 
           <!-- Sleek single-line monospace SHA-256 verification status footer -->
           <div class="rom-verify-slot" aria-live="polite">
@@ -1108,7 +940,7 @@
               </div>
             {:else if romError}
               <div class="patch-inline-err" role="alert">
-                <span aria-hidden="true" class="ui-ic icon-[lucide--triangle-alert]"></span>
+                <UiIcon icon="icon-[lucide--triangle-alert]" />
                 <span>{romError}</span>
               </div>
             {:else if romInfo}
@@ -1133,13 +965,13 @@
                     ]}
                   >
                     {#if romMatchState === 'exact'}
-                      <span aria-hidden="true" class="ui-ic icon-[lucide--check]"></span>
+                      <UiIcon icon="icon-[lucide--check]" />
                       <span>Verified {expectedInputShortName}</span>
                     {:else if romMatchState === 'trimmed-ok'}
-                      <span aria-hidden="true" class="ui-ic icon-[lucide--check]"></span>
+                      <UiIcon icon="icon-[lucide--check]" />
                       <span>Verified (Trimmed Auto-Padded)</span>
                     {:else}
-                      <span aria-hidden="true" class="ui-ic icon-[lucide--triangle-alert]"></span>
+                      <UiIcon icon="icon-[lucide--triangle-alert]" />
                       <span>Checksum Mismatch</span>
                     {/if}
                   </span>
@@ -1195,62 +1027,25 @@
                   rel="noopener noreferrer"
                 >
                   <span>{companionSpec.downloadLabel || 'Boundless Black 2 Download'}</span>
-                  <span aria-hidden="true" class="ui-ic icon-[lucide--external-link]"></span>
+                  <UiIcon icon="icon-[lucide--external-link]" />
                 </Button>
               {/if}
             </div>
 
-            <Label
-              class={[
-                'patch-dropzone relative has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-1',
-                {
-                  'drag-over': dragCompanionOver,
-                  'is-ok': companionMatchState === 'exact',
-                  'is-warn': companionMatchState === 'mismatch',
-                },
-              ]}
-              ondragenter={onCompanionDragEnter}
-              ondragover={onCompanionDragOver}
-              ondragleave={onCompanionDragLeave}
-              ondrop={onCompanionDrop}
-            >
-              <Input
-                type="file"
-                accept=".xdelta,.vcdiff,.delta,.patch"
-                class="sr-only"
-                onchange={onCompanionInputChange}
-                disabled={patching}
-              />
-              <span
-                class={[
-                  'dz-ico-box',
-                  { 'is-ok': companionMatchState === 'exact', 'is-warn': companionMatchState === 'mismatch' },
-                ]}
-                aria-hidden="true"
-              >
-                {#if companionMatchState === 'exact'}
-                  <span class="ui-ic icon-[lucide--check]"></span>
-                {:else if companionMatchState === 'mismatch'}
-                  <span class="ui-ic icon-[lucide--triangle-alert]"></span>
-                {:else}
-                  <span class="ui-ic icon-[lucide--upload]"></span>
-                {/if}
-              </span>
-              <div class="dz-main">
-                {#if companionFile}
-                  <div class="dz-name">{companionFile.name}</div>
-                  <div class="dz-hint">{formatBytes(companionFile.size)} · Shared across all official builds</div>
-                {:else}
-                  <div class="dz-name">Drop <code>{companionSpec.filename}</code> here</div>
-                  <div class="dz-hint">
-                    Expected {formatBytes(companionSpec.size)} · Required for all official builds
-                  </div>
-                {/if}
-              </div>
-              <span class={[buttonVariants({ variant: 'outline', size: 'sm' }), 'dz-browse-pill']}>
-                {companionFile ? 'Replace' : 'Choose .xdelta'}
-              </span>
-            </Label>
+            <FileDropzone
+              accept=".xdelta,.vcdiff,.delta,.patch"
+              disabled={patching}
+              valid={companionMatchState === 'exact'}
+              mismatch={companionMatchState === 'mismatch'}
+              file={companionFile}
+              expected={companionSpec.filename}
+              choose="Choose .xdelta"
+              onPick={handleCompanionPicked}
+              onDrop={(event) => handleFileDrop(event, 'companion')}
+              hint={companionFile
+                ? `${formatBytes(companionFile.size)} · Shared across all official builds`
+                : `Expected ${formatBytes(companionSpec.size)} · Required for all official builds`}
+            />
 
             <!-- Sleek single-line monospace SHA-256 verification status footer -->
             <div class="rom-verify-slot" aria-live="polite">
@@ -1268,7 +1063,7 @@
                 </div>
               {:else if companionError}
                 <div class="patch-inline-err" role="alert">
-                  <span aria-hidden="true" class="ui-ic icon-[lucide--triangle-alert]"></span>
+                  <UiIcon icon="icon-[lucide--triangle-alert]" />
                   <span>{companionError}</span>
                 </div>
               {:else if companionInfo}
@@ -1286,10 +1081,10 @@
                       ]}
                     >
                       {#if companionMatchState === 'exact'}
-                        <span aria-hidden="true" class="ui-ic icon-[lucide--check]"></span>
+                        <UiIcon icon="icon-[lucide--check]" />
                         <span>Verified {companionSpec.title}</span>
                       {:else}
-                        <span aria-hidden="true" class="ui-ic icon-[lucide--triangle-alert]"></span>
+                        <UiIcon icon="icon-[lucide--triangle-alert]" />
                         <span>Patch Checksum Mismatch</span>
                       {/if}
                     </span>
@@ -1347,7 +1142,7 @@
               {/if}
             {:else if canStartPatch}
               <span class="inline-flex items-center gap-1.5 text-success font-medium">
-                <span aria-hidden="true" class="ui-ic icon-[lucide--check]"></span>
+                <UiIcon icon="icon-[lucide--check]" />
                 <span>
                   Ready to build. {canDirectSave
                     ? 'Streams directly to disk (~80 MB peak RAM).'
@@ -1369,7 +1164,7 @@
         <div class="patch-action-btns shrink-0">
           {#if patching}
             <Button variant="destructive" size="default" class="patch-action-cta" onclick={cancelPatch}>
-              <span aria-hidden="true" class="ui-ic icon-[lucide--square]"></span>
+              <UiIcon icon="icon-[lucide--square]" />
               <span>Cancel</span>
             </Button>
           {:else}
@@ -1382,7 +1177,7 @@
               title={disabledReason || undefined}
               onclick={startPatch}
             >
-              <span aria-hidden="true" class="ui-ic icon-[lucide--zap]"></span>
+              <UiIcon icon="icon-[lucide--zap]" />
               <span>Build &amp; Save <span class="font-mono">{outputExt}</span></span>
             </Button>
           {/if}
@@ -1412,7 +1207,7 @@
       {:else if patchError}
         <div class="patch-build-feedback" aria-live="polite">
           <div class="patch-inline-err" role="alert">
-            <span aria-hidden="true" class="ui-ic icon-[lucide--triangle-alert]"></span>
+            <UiIcon icon="icon-[lucide--triangle-alert]" />
             <span>{patchError}</span>
           </div>
         </div>
@@ -1421,7 +1216,7 @@
           <div class="patch-done-strip">
             <div class="flex items-center justify-between gap-2.5 flex-wrap">
               <span class="pd-ok">
-                <span aria-hidden="true" class="ui-ic icon-[lucide--check]"></span>
+                <UiIcon icon="icon-[lucide--check]" />
                 <span>{patchResult.outputFilename} ready</span>
               </span>
               <span class="font-mono text-[11px] text-muted-foreground tabular-nums">
@@ -1445,7 +1240,7 @@
               />
               {#if patchResult.delivery !== 'fs-handle'}
                 <Button variant="outline" size="sm" class="ml-auto shrink-0" onclick={redownloadResult}>
-                  <span aria-hidden="true" class="ui-ic icon-[lucide--download]"></span>
+                  <UiIcon icon="icon-[lucide--download]" />
                   <span>Download Again</span>
                 </Button>
               {/if}

@@ -1,16 +1,28 @@
+import { journeySteps } from './guide/journey-steps';
+import type { GuideEdition } from './state.svelte';
+import { actOneChapterForAnchor } from './vol3-timeline';
 import { writable } from 'svelte/store';
 
-type Stop = { id: string; title: string; chapter: string };
-export const guidePager = writable<{ previous: Stop | undefined; next: Stop | undefined } | null>(null);
+export const activeActChapter = writable('');
 
-// The ribbon is the source of truth for both the order and the labels.
-// Two stops begin inside a chapter, at its final group of battle cards.
-export function createGuidePages(root: HTMLElement, steps: HTMLElement[]) {
-  const stops = steps.map(({ dataset }) => ({
-    id: dataset['sec'] ?? '',
-    title: dataset['title'] ?? '',
-    chapter: dataset['fallbackSec'] ?? dataset['sec'] ?? '',
+function guideStops(edition: GuideEdition) {
+  return journeySteps(edition).map(({ sec, title, fallbackSec }) => ({
+    id: sec,
+    title: (title ?? '').replace(/\s*\((?:Cap|Lv)\s+[^()]+\)$/u, ''),
+    chapter: fallbackSec ?? sec,
   }));
+}
+
+export function guidePager(edition: GuideEdition, page: string) {
+  const stops = guideStops(edition);
+  const index = stops.findIndex((stop) => stop.id === page);
+  const current = stops[index];
+  return current ? { current, previous: stops[index - 1], next: stops[index + 1] } : null;
+}
+
+// Two stops begin inside a chapter, at its final group of battle cards.
+export function createGuidePages(root: HTMLElement, edition: GuideEdition, requested?: string) {
+  const stops = guideStops(edition);
   let index = -1;
 
   function divide(section: HTMLElement) {
@@ -31,7 +43,15 @@ export function createGuidePages(root: HTMLElement, steps: HTMLElement[]) {
   }
 
   function resolve(id: string, target?: Element | null) {
+    const owner = !target && actOneChapterForAnchor(id);
+    if (owner) {
+      return stops.findIndex((stop) => stop.id === owner);
+    }
     const chapter = target?.closest('.chapter');
+    const parent = target?.closest<HTMLElement>('[data-page-owner]')?.dataset['pageOwner'];
+    if (parent) {
+      return stops.findIndex((stop) => stop.id === parent);
+    }
     let next = stops.findIndex((stop) => stop.id === id);
     if (id === 'guide-end') {
       next = stops.length - 1;
@@ -52,21 +72,28 @@ export function createGuidePages(root: HTMLElement, steps: HTMLElement[]) {
       return;
     }
     index = next;
+    activeActChapter.set(page.chapter.startsWith('v3-ch-') ? page.chapter : '');
     root.dataset['milestone'] = page.id;
     for (const section of root.querySelectorAll(':scope > .chapter')) {
       section.toggleAttribute('data-page-active', section.id === page.chapter);
     }
+    for (const part of root.querySelectorAll<HTMLElement>(':scope > [data-page-owner]')) {
+      part.hidden = part.dataset['pageOwner'] !== page.id;
+    }
     root.toggleAttribute('data-page-battles', page.id !== page.chapter);
-    guidePager.set({ previous: stops[index - 1], next: stops[index + 1] });
   }
 
   for (const section of root.querySelectorAll<HTMLElement>(':scope > .chapter:not(.lazy-sec)')) {
     divide(section);
   }
-  select(Math.max(0, resolve(root.dataset['milestone'] || 'view-guide')));
+  const initial = requested ? resolve(requested) : -1;
+  select(initial >= 0 ? initial : Math.max(0, resolve(root.dataset['milestone'] || 'view-guide')));
   return {
     divide,
     resolve,
+    pageFor(id: string) {
+      return stops[resolve(id, document.getElementById(id))]?.id;
+    },
     select,
     get index() {
       return index;

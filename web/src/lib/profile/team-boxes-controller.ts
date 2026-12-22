@@ -1,4 +1,12 @@
 import { t } from '../i18n';
+import { campaignBadgeCounts, badgeScore } from './campaign-badges';
+import { profileButton } from '../components/ui/button/profile-button';
+import { optionHtml } from '../components/ui/native-select/control';
+import { campaignBadgeMasks } from '../components/guide/badges';
+import { trainerProgressSummary } from '../guide/campaign-progress';
+import { battleTrainer, battleMon } from '../guide/battle-records';
+import { appState } from '../state.svelte';
+import { campaignZones, completedZones } from '../zone-progress';
 import { Effect, Fiber } from 'effect';
 import { EMPTY_BATTLE_HUD, liveBattleHud, liveOpponents } from '../live-opponents';
 import type { LiveBattleHudState, LiveOpponent } from '../live-opponents';
@@ -15,6 +23,7 @@ import {
 } from './battle-wire';
 import type { BattleMonPayloadOpts, LiveBattleMon } from './battle-wire';
 import { confirmation, profileChecks, profileTabs } from '../profile-controls.svelte';
+import { setGuideEdition } from '../state.svelte';
 import { G5_NAT_DISP, NATURE_LIST, TYPE_CHART, getNatureMultipliers } from '../damage-calc';
 import { buildSingleBoxGrid, countPerfectIvs, filterAndSortBoxMons, flattenBoxes, sumIvs } from '../box-utils';
 import type { BoxMonLookup, BoxSortMode, StoredBoxMon } from '../box-utils';
@@ -123,8 +132,6 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     esc,
     tpill,
     catImg,
-    getTrainers,
-    getTrainerMons,
     getScaledMon,
     getShinyImg,
     openDexModal,
@@ -236,10 +243,10 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     if (!battle) {
       return EMPTY_BATTLE_HUD;
     }
-    const mons = getTrainerMons();
     const trainers = battle.trainers || [];
     const primaryTid = trainers[0] ? Number(trainers[0]) : undefined;
-    const keys = trainers.flatMap((tid) => getTrainers()[String(tid)]?.k || []);
+    const keys = trainers.flatMap((tid) => battleTrainer(String(tid))?.k || []);
+    const mons = new Map(keys.map((key) => [key, battleMon(key)]));
     const foesRaw: Array<LiveBattleMon | null> =
       battle.foe && battle.foe.length > 0
         ? battle.foe
@@ -255,7 +262,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
 
     if (battle.kind === 'trainer' && primaryTid) {
       const bInfo = (PF_DATA.sync?.tidToBoss || {})[String(primaryTid)];
-      const tr = getTrainers()[String(primaryTid)];
+      const tr = battleTrainer(String(primaryTid));
       trainerName = bInfo?.[1] || (tr ? tr.n : `Trainer #${primaryTid}`);
       battleLabel = trainerName;
       battleTitle = `Open battle modal: ${trainerName}`;
@@ -277,23 +284,23 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const available = new Set(keys);
     const foeChips: LiveOpponent[] = foesRaw.slice(0, 6).flatMap((opp, index) => {
       const key = keys[index];
-      const keyMon = key ? mons[key] : undefined;
+      const keyMon = key ? mons.get(key) : undefined;
       const mon = opp ? dexLookup(opp.species, opp.form || 0) : keyMon ? DEX_BY_I[keyMon.i] : null;
       if (!mon) {
         return [];
       }
-      const matches = (k: string | undefined): boolean => Boolean(k && available.has(k) && mons[k]?.i === mon.i);
+      const matches = (k: string | undefined): boolean => Boolean(k && available.has(k) && mons.get(k)?.i === mon.i);
       const slotKey = matches(key) ? key : keys.find(matches);
       if (slotKey) {
         available.delete(slotKey);
       }
-      const slotTm = slotKey ? mons[slotKey] : undefined;
+      const slotTm = slotKey ? mons.get(slotKey) : undefined;
       const slotScaled = slotTm ? getScaledMon(slotTm) : undefined;
       const slotTid = slotKey ? Number(slotKey.split(':')[0]) || primaryTid : primaryTid;
       const slotTrainerName =
         battle.kind === 'trainer' && slotTid
           ? (PF_DATA.sync?.tidToBoss || {})[String(slotTid)]?.[1] ||
-            getTrainers()[String(slotTid)]?.n ||
+            battleTrainer(String(slotTid))?.n ||
             trainerName ||
             `Trainer #${slotTid}`
           : trainerName;
@@ -498,7 +505,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     }
     if (activeBattle.kind === 'trainer' && activeBattle.trainers?.[0]) {
       const tid = Number(activeBattle.trainers[0]);
-      if (typeof openTrainerModal === 'function' && getTrainers()[String(tid)]) {
+      if (typeof openTrainerModal === 'function' && battleTrainer(String(tid))) {
         openTrainerModal(tid);
       } else {
         pfScrollToActiveBattle(activeBattle, true);
@@ -533,6 +540,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const pill = getEl('sav-status-pill');
     try {
       const parsed = parseBb2Save(bytes);
+      setGuideEdition(parsed.vol3 ? 'vol3' : 'vol2');
       ctx.setLastRawSaveBytes(bytes);
       ctx.setLastRawSaveName(fileName || 'bb2-save.sav');
       applySyncedProfile(parsed, `Imported ${fileName} (${parsed.trainer}, ${parsed.caughtIds.length} caught)`, {
@@ -544,7 +552,10 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       }
       if (msgEl) {
         const boxTotal = Object.values(parsed.boxes || {}).reduce((a, b) => a + b.mons.length, 0);
-        msgEl.textContent = `Loaded ${parsed.trainer} (ID ${parsed.tid}) · ${parsed.caughtIds.length} caught · ${popcount(parsed.unovaBadgeMask) + popcount(parsed.johtoBadgeMask)} badges · ${boxTotal} PC Pokémon.`;
+        const vol3Suffix = parsed.vol3
+          ? ` · Vol. 3 ${parsed.vol3.era === 'bw1' ? 'Act 1' : 'Acts 2–3'} (Vault ${parsed.vol3.vaultMonCount} mons)`
+          : '';
+        msgEl.textContent = `Loaded ${parsed.trainer} (ID ${parsed.tid}) · ${parsed.caughtIds.length} caught · ${badgeScore(campaignBadgeCounts(parsed))} badges · ${boxTotal} PC Pokémon${vol3Suffix}.`;
       }
       if (!(await pfSaveBackupBytes(bytes, fileName))) {
         pfToast(t('error.indexedDb'), 'warn');
@@ -716,6 +727,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     PF.playSeconds = 0;
     PF.difficulty = null;
     PF.starter = null;
+    PF.vol3 = null;
     PF.zoneId = null;
     PF.season = null;
     PF.caughtIds = [];
@@ -830,7 +842,11 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       pill.hidden = !PF.source;
       const src = PF.source || '';
       pill.className = `pf-pill ${PF_SOURCE_PILL_CLS[src] || ''}`;
-      pill.textContent = PF_SOURCE_PILL_TXT[src] || '';
+      if (PF.vol3) {
+        pill.textContent = PF.vol3.era === 'bw1' ? 'Vol. 3 · Act 1' : 'Vol. 3 · Acts 2–3';
+      } else {
+        pill.textContent = PF_SOURCE_PILL_TXT[src] || '';
+      }
     }
     const clr = getEl('pf-clear-sync-btn');
     if (clr) {
@@ -838,7 +854,15 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     }
     const sub = getEl('pf-tc-sub');
     if (sub) {
-      sub.textContent = PF_SOURCE_SUB_TXT[PF.source || ''] || '';
+      if (PF.vol3) {
+        const bw1Badges = popcount(PF.vol3.bw1BadgeMask);
+        const vaultTag = PF.vol3.vaultUnlocked
+          ? `Vault ${PF.vol3.vaultMonCount} mons (Reunited)`
+          : `Vault ${PF.vol3.vaultMonCount} mons`;
+        sub.textContent = `Vol. 3 Trilogy (2 MiB) · Act 1 ${bw1Badges}/8 Badges · ${vaultTag}`;
+      } else {
+        sub.textContent = PF_SOURCE_SUB_TXT[PF.source || ''] || '';
+      }
     }
   }
 
@@ -888,27 +912,14 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       tot: (ids || []).length,
       cls,
     }));
-    const zoneDex = PF_DATA.zoneDex || [];
-    const zonesDone = zoneDex.filter((z) => {
-      const allSp = new Set(z[3].flat());
-      return allSp.size > 0 && [...allSp].every((id) => caught.has(id));
-    }).length;
-    const defeatedTrKeys = new Set<string>();
-    const _tkFn =
-      typeof window.trkKeyForTid === 'function' ? window.trkKeyForTid : (tid: number): string => `tr:${tid}`;
-    for (const tid of PF.trainerWins || []) {
-      const tk = _tkFn(tid);
-      if (tk) {
-        defeatedTrKeys.add(tk);
-      }
-    }
-    if (typeof TRK === 'object' && TRK) {
-      Object.keys(TRK).forEach((k) => {
-        if (TRK[k] && (k.startsWith('tr:') || k.startsWith('boss:'))) {
-          defeatedTrKeys.add(k);
-        }
-      });
-    }
+    const zoneDex = campaignZones(PF_DATA.zoneDex, appState.edition);
+    const zonesDone = completedZones(zoneDex, caught);
+    const { trainersDone, trainersTotal } = trainerProgressSummary(
+      appState.edition,
+      PF_DATA.totalTrainers || 1139,
+      PF.trainerWins ?? [],
+      TRK,
+    );
     return {
       source: PF.source,
       trainer: PF.trainer || '',
@@ -918,10 +929,9 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       shinyTotal: 1025,
       altFormsCount,
       altFormsTotal,
-      unovaBadgeMask: PF.unovaBadgeMask || 0,
-      johtoBadgeMask: PF.johtoBadgeMask || 0,
-      trainersDone: defeatedTrKeys.size,
-      trainersTotal: PF_DATA.totalTrainers || 1139,
+      ...campaignBadgeMasks(PF),
+      trainersDone,
+      trainersTotal,
       uniqueItemsOwned: (PF.ownedItemIds || []).length,
       zonesDone,
       zonesTotal: zoneDex.length,
@@ -1244,18 +1254,11 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
           `<div class="pf-empty-ico w-9.5 h-9.5 rounded-[10px] inline-flex items-center justify-center bg-white [border:1px_solid_#e2e8f0] mb-0.5"><svg class="ui-ic ui-ic-gold" aria-hidden="true"><use href="#ic-bolt"/></svg></div>` +
           `<b>No Synced Party Loaded Yet</b>` +
           `<span>Connect 3DS LiveSync or import a save file, or switch to <b>Team Planner</b> to build a custom 6-slot squad.</span>` +
-          `<div class="pf-row"><button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','profile')">Go to Trainer Profile <span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span></button>` +
-          `<button type="button" class="pf-btn pf-btn-sm pf-primary" onclick="pfSetTeamMode('planner')">Open Team Planner</button></div>` +
+          `<div class="pf-row">${trainerProfileLink()}` +
+          `${profileButton('pfSetTeamMode', 'Open Team Planner', ['planner'], { tone: 'primary' })}</div>` +
           `</div>`;
       } else {
-        grid.innerHTML = Array.from(
-          { length: 6 },
-          (_, i) =>
-            `<button type="button" class="pf-pmon-empty" onclick="pfFocusPlannerAdder()">` +
-            `<span class="pf-pmon-empty-slot text-[10px] font-extrabold uppercase tracking-[.06em] opacity-75">Slot ${i + 1}</span>` +
-            `<span class="pf-pmon-empty-cta">+ Add Pokémon</span>` +
-            `</button>`,
-        ).join('');
+        grid.innerHTML = Array.from({ length: 6 }, (_, i) => emptyPartySlot(i)).join('');
       }
     } else {
       const cards = team.map((m, idx) => {
@@ -1422,12 +1425,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       });
       if (isPlanner && team.length < 6) {
         for (let i = team.length; i < 6; i++) {
-          cards.push(
-            `<button type="button" class="pf-pmon-empty" onclick="pfFocusPlannerAdder()">` +
-              `<span class="pf-pmon-empty-slot text-[10px] font-extrabold uppercase tracking-[.06em] opacity-75">Slot ${i + 1}</span>` +
-              `<span class="pf-pmon-empty-cta">+ Add Pokémon</span>` +
-              `</button>`,
-          );
+          cards.push(emptyPartySlot(i));
         }
       }
       grid.innerHTML = cards.join('');
@@ -1722,10 +1720,10 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       `<div class="pf-insp-stats grid grid-cols-[repeat(6,_minmax(0,_1fr))] gap-[3px]">${statRows}</div>` +
       `<div class="pf-insp-mvs flex flex-col gap-0.5">${mvHtml || '<div class="pf-muted text-[11px]!">No moves recorded.</div>'}</div>` +
       `<div class="pf-insp-acts grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[5px] pt-1.5 [border-top:1px_solid_#e2e8f0]">` +
-      `<button type="button" class="pf-btn pf-btn-sm pf-primary" onclick="pfSendBoxMonToCalc(${m._box},${m.slot},'a')"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg> Attacker</button>` +
-      `<button type="button" class="pf-btn pf-btn-sm" onclick="pfSendBoxMonToCalc(${m._box},${m.slot},'b')"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-shield"/></svg> Defender</button>` +
-      `<button type="button" class="pf-btn pf-btn-sm" onclick="pfAddBoxMonToPlanner(${m._box},${m.slot})">+ Planner</button>` +
-      `<button type="button" class="pf-btn pf-btn-sm" onclick="pfOpenStoredMonModal(${m._box},${m.slot})">Full Sheet <span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span></button>` +
+      profileButton('pfSendBoxMonToCalc', 'Attacker', [m._box, m.slot, 'a'], { tone: 'primary', icon: 'swords' }) +
+      profileButton('pfSendBoxMonToCalc', 'Defender', [m._box, m.slot, 'b'], { icon: 'shield' }) +
+      profileButton('pfAddBoxMonToPlanner', '+ Planner', [m._box, m.slot]) +
+      profileButton('pfOpenStoredMonModal', 'Full Sheet', [m._box, m.slot], { icon: 'chevron-right' }) +
       `</div>`;
   }
 
@@ -1886,12 +1884,12 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
 
     // Populate Box Selector cleanly preserving current selection
     const prevVal = sel.value || 'all';
-    const opts = [`<option value="all">All Boxes (${stats.totalStored})</option>`];
+    const opts = [optionHtml('all', `All Boxes (${stats.totalStored})`)];
     for (let bi = 0; bi < totalBoxes; bi++) {
       const b = PF.boxes[bi];
       const cnt = stats.perBoxCounts[bi] || 0;
       const bnm = b?.name || `Box ${bi + 1}`;
-      opts.push(`<option value="${bi}">${esc(bnm)} (${cnt}/30)</option>`);
+      opts.push(optionHtml(bi, `${bnm} (${cnt}/30)`));
     }
     sel.innerHTML = opts.join('');
     sel.value = [...sel.options].some((opt) => opt.value === prevVal) ? prevVal : 'all';
@@ -1953,7 +1951,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
         `<div class="pf-empty-ico w-9.5 h-9.5 rounded-[10px] inline-flex items-center justify-center bg-white [border:1px_solid_#e2e8f0] mb-0.5"><svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-box"/></svg></div>` +
         `<b>No PC Boxes Loaded Yet</b>` +
         `<span>Import a local <code>.sav</code> / <code>.dsv</code> / <code>.srm</code> file or tap <b>40 Boxes</b> while connected to 3DS LiveSync.</span>` +
-        `<button type="button" class="pf-btn pf-btn-sm" onclick="setGuideView('profile','profile')">Go to Trainer Profile <span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span></button>` +
+        trainerProfileLink() +
         `</div>`;
       _boxSelected = null;
       pfRenderBoxInspector();
@@ -2040,7 +2038,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       if (pagerEl) {
         pagerEl.hidden = true;
       }
-      grid.innerHTML = `<div class="pf-empty-pro col-span-full!"><b>No matching Pokémon</b><span>Try clearing one of your active filters or switching back to All Boxes.</span><button type="button" class="pf-btn pf-btn-sm" onclick="pfResetBoxFilters()">Reset Filters</button></div>`;
+      grid.innerHTML = `<div class="pf-empty-pro col-span-full!"><b>No matching Pokémon</b><span>Try clearing one of your active filters or switching back to All Boxes.</span>${profileButton('pfResetBoxFilters', 'Reset Filters')}</div>`;
       pfRenderBoxInspector();
       return;
     }
@@ -2059,9 +2057,9 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
         pagerEl.innerHTML =
           `<span class="pf-muted">Showing <b>${start + 1}–${Math.min(start + BOX_PAGE_SIZE, list.length)}</b> of <b>${list.length.toLocaleString()}</b> matches</span>` +
           `<div class="pf-row">` +
-          `<button type="button" class="pf-btn pf-btn-sm" ${_boxPage <= 0 ? 'disabled' : ''} onclick="pfSetBoxPage(${_boxPage - 1})">‹ Prev</button>` +
+          profileButton('pfSetBoxPage', '‹ Prev', [_boxPage - 1], { disabled: _boxPage <= 0 }) +
           `<span class="pf-pill">Page ${_boxPage + 1} / ${totalPages}</span>` +
-          `<button type="button" class="pf-btn pf-btn-sm" ${_boxPage >= totalPages - 1 ? 'disabled' : ''} onclick="pfSetBoxPage(${_boxPage + 1})">Next ›</button>` +
+          profileButton('pfSetBoxPage', 'Next ›', [_boxPage + 1], { disabled: _boxPage >= totalPages - 1 }) +
           `</div>`;
       } else {
         pagerEl.hidden = true;
@@ -2157,4 +2155,11 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     pfRenderJournal,
     mountPlannerCombo,
   };
+}
+
+function trainerProfileLink() {
+  return profileButton('setGuideView', 'Go to Trainer Profile', ['profile', 'profile'], { icon: 'chevron-right' });
+}
+function emptyPartySlot(index: number) {
+  return `<button type="button" class="pf-pmon-empty" onclick="pfFocusPlannerAdder()"><span class="pf-pmon-empty-slot text-[10px] font-extrabold uppercase tracking-[.06em] opacity-75">Slot ${index + 1}</span><span class="pf-pmon-empty-cta">+ Add Pokémon</span></button>`;
 }

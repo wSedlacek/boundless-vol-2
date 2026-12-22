@@ -69,6 +69,13 @@ def _pokepedia(path: str) -> str:
 
 # Official multi-region 2D Ken Sugimori / Game Freak character illustrations for the Strategy Guide.
 TRAINER_ART_MANIFEST: tuple[TrainerArtSpec, ...] = (
+    # Act I portraits
+    TrainerArtSpec("elesa-bw1", "Elesa", "Nimbasa City Gym Leader", "Unova", "#eab308", _bulba("e/e9/Black_White_Elesa.png")),
+    TrainerArtSpec("cheren-bw1", "Cheren", "Unova Rival", "Unova", "#64748b", _bulba("b/b8/Black_White_Cheren.png")),
+    TrainerArtSpec("bianca-bw1", "Bianca", "Unova Rival", "Unova", "#f59e0b", _bulba("1/15/Black_White_Bianca.png")),
+    TrainerArtSpec("ghetsis-bw1", "Ghetsis", "Team Plasma Leader", "Unova", "#15803d", _bulba("6/66/Black_White_Ghetsis.png")),
+    TrainerArtSpec("n-bw1", "N", "Team Plasma King", "Unova", "#10b981", _bulba("9/9e/Black_White_N.png")),
+    TrainerArtSpec("iris-bw1", "Iris", "Opelucid City Gym Leader", "Unova", "#d946ef", _bulba("e/eb/Black_White_Iris.png")),
     # Unova Gym Leaders (8)
     TrainerArtSpec("cheren", "Cheren", "Aspertia City Gym Leader", "Unova", "#64748b", _bulba("2/2b/Black_2_White_2_Cheren.png")),
     TrainerArtSpec("roxie", "Roxie", "Virbank City Gym Leader", "Unova", "#9333ea", _bulba("4/41/Black_2_White_2_Roxie.png")),

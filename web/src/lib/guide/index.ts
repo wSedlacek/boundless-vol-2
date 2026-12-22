@@ -45,7 +45,6 @@ export type {
 
 export {
   buildBossScoutingInnerHtml,
-  buildDexEditorialArtPanelHtml,
   buildDexEditorialArtToggleHtml,
   handleEditorialPlaybookPlanClick,
   handleEditorialPlaybookTabClick,

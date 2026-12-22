@@ -14,7 +14,7 @@ Run `bun run bench:dex` locally. Chromium at 1280 px and WebKit at 390 px scroll
 
 ## Local navigation benchmarks
 
-Run `bun run bench:navigation` from `web/` with the generated guide data and Playwright Chromium installed. It builds the production site and starts a temporary local preview. For a focused run against an existing build, use `WIDTHS=390,869 bun scripts/navigation-bench.ts /tools/profile /tools/sync /dex '/#ch-9' '/#zone-326'`. Keep the machine idle and repeat the same sequence when comparing changes. The benchmark refuses to run in CI. The separate navigation audit still checks correctness in CI.
+Run `bun run bench:navigation` from `web/` with the generated guide data and Playwright Chromium installed. It builds the production site and starts a temporary local preview. For a focused run against an existing build, use `WIDTHS=390,869 bun scripts/navigation-bench.ts /tools/profile /tools/sync /dex '/guide/vol2/ch-9' '/guide/vol2/ch-4#zone-326'`. Keep the machine idle and repeat the same sequence when comparing changes. The benchmark refuses to run in CI. The separate navigation audit still checks correctness in CI.
 
 The default run visits every static page plus chapter, zone and boss links at 390 and 1440 CSS pixels wide. Soft navigation uses the app’s route handler in one document, so the preceding page and its cache matter. Hard navigation starts a new document with the HTTP cache disabled. Both modes block service workers and use a 900-pixel viewport height. These are local Chromium viewport tests, not device or network simulations.
 

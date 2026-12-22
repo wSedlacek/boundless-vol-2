@@ -1,3 +1,13 @@
+import { aspertiaText } from './aspertia';
+import { firstJourneyEncounter } from '../legendary-encounters';
+import { prepareAtlasChange } from './atlas-options';
+import { showGuideDialog } from '../guide-dialog';
+import { mount, unmount } from 'svelte';
+import AtlasLayerButton from '../components/guide/AtlasLayerButton.svelte';
+import { battleTrainer, trainerProgressEntry } from './battle-records';
+import { atlasSections } from './atlas-key';
+import type { AtlasKeyEntry } from './atlas-key';
+import { atlasOptionHtml, syncAtlasOptions } from './atlas-options';
 import { casteliaGymRoute } from '../castelia-gym';
 import {
   GYM_ANCHOR_ZONE,
@@ -31,7 +41,6 @@ import {
   ensureCoreLoaded,
   ensureDexIndexLoaded,
   ensureTrMonsLoaded,
-  getTrainers,
 } from '../data';
 import { TRK, appState } from '../state.svelte';
 import { ensureMapBoundsLoaded, getMapBoundsSync } from '../extras-data';
@@ -59,7 +68,7 @@ import type {
   ProjectedTrailPoint,
 } from '../live-location';
 import { resolveGrottoAnchor } from '../specific-anchors';
-import { canModalScrollInDirection, lockBodyScroll, unlockBodyScroll } from '../modal-scroll';
+import { canModalScrollInDirection } from '../modal-scroll';
 import { dismissDialog, presentDialog } from '../native-dialog';
 import { upgradeEditorialSpreads } from './index';
 import { buildBossScoutingPanelHtml } from './editorial';
@@ -149,7 +158,7 @@ export function _writeAtlasViewport(job: AtlasViewportJob): void {
         svg.setAttribute('preserveAspectRatio', 'none');
         const imgEl = vp.querySelector('img.atlas-img');
         if (imgEl?.nextSibling) {
-          vp.insertBefore(svg, imgEl.nextSibling);
+          vp.insertBefore(svg, imgEl.parentElement === vp ? imgEl.nextSibling : vp.firstChild);
         } else {
           vp.append(svg);
         }
@@ -427,7 +436,7 @@ export function _interiorNavHtml(zid: number | string, skipInlineMaps?: boolean)
         return '';
       }
       const cnt = (fm.p || []).filter((p) => p.k === 'trainer' || p.k === 'item' || p.k === 'hidden').length;
-      return `<button type="button" class="atlas-var-btn${Number(f.z) === Number(zid) ? ' active' : ''}" onclick="openInteriorMap(${Number(f.z)})">${esc(f.l)}${cnt ? `<span class="aiv-cnt">${cnt}</span>` : ''}</button>`;
+      return atlasOptionHtml(f.l, Number(f.z) === Number(zid), { kind: 'floor', zone: Number(f.z), count: cnt });
     })
     .join('');
   return h;
@@ -1203,6 +1212,82 @@ function _readAutoFollow(): boolean {
   }
 }
 
+export const atlasPinRecords = new WeakMap<HTMLElement, GuideMapPin>();
+
+export function atlasPinPresentation(
+  zid: number | string,
+  p: GuideMapPin,
+  mapMeta?: MapMeta,
+  gate = false,
+  warning = false,
+) {
+  const warpSpan = resolveWarpSpanGeometry(zid, p, mapMeta, Boolean(gate));
+  let cls = 'atlas-pin ';
+  let inner: string;
+  const lbl = stripAtlasArrows(cleanPin(p.l));
+  const tag = p.k !== 'warp' && p.k !== 'trainer' ? `<span class="ap-tag">${esc(lbl)}</span>` : '';
+  if (p.k === 'event') {
+    cls += 'ap-event';
+    inner = esc(p.c || 'E') + tag;
+  } else if (p.k === 'static' || p.k === 'gift' || p.k === 'trade') {
+    cls += 'ap-special';
+    inner = esc(p.c || (p.k === 'trade' ? '🤝' : '★')) + tag;
+  } else if (p.k === 'trainer') {
+    cls += warning ? 'ap-trainer tough-pin' : 'ap-trainer';
+    inner = esc(p.c || 'T');
+  } else if (p.k === 'item') {
+    cls += 'ap-item';
+    inner = esc(p.c || '●') + tag;
+  } else if (p.k === 'hidden') {
+    cls += 'ap-hidden';
+    inner = esc(p.c || 'H') + tag;
+  } else if (p.k === 'later') {
+    cls += 'ap-later';
+    inner = esc(p.c || '🌊') + tag;
+  } else if (p.k === 'postgame') {
+    cls += 'ap-postgame';
+    inner = esc(p.c || '🔒') + tag;
+  } else if (p.k === 'grotto') {
+    cls += 'ap-grotto';
+    inner = esc(p.c || 'G');
+  } else if (p.k === 'interior') {
+    if (gate) {
+      cls += `ap-warp ap-gate${warpSpanClasses(warpSpan, mapMeta)}`;
+      inner = renderGateArrowHtml(
+        warpSpan ? warpSpan.ax : (p.ax ?? p.x),
+        warpSpan ? warpSpan.ay : (p.ay ?? p.y),
+        warpSpan,
+        mapMeta,
+      );
+    } else {
+      cls += 'ap-interior';
+      inner = esc(p.c || 'B') + tag;
+    }
+  } else {
+    cls += `ap-warp${warpSpanClasses(warpSpan, mapMeta)}`;
+    inner = renderWarpArrowHtml(
+      warpSpan ? warpSpan.ax : (p.ax ?? p.x),
+      warpSpan ? warpSpan.ay : (p.ay ?? p.y),
+      p.l,
+      warpSpan,
+      mapMeta,
+    );
+  }
+  let pxS = warpSpan ? warpSpan.ax : Number(p.x);
+  let pyS = warpSpan ? warpSpan.ay : Number(p.y);
+  if (p.k === 'warp' || gate) {
+    pxS = Math.round(Math.max(1.5, Math.min(98.5, pxS)) * 100) / 100;
+    pyS = Math.round(Math.max(2, Math.min(98, pyS)) * 100) / 100;
+  } else {
+    pxS = Math.round(Math.max(3, Math.min(97, pxS)) * 100) / 100;
+    pyS = Math.round(Math.max(3.5, Math.min(96.5, pyS)) * 100) / 100;
+  }
+  const ax = warpSpan ? warpSpan.ax : p.ax === undefined ? pxS : Number(p.ax);
+  const ay = warpSpan ? warpSpan.ay : p.ay === undefined ? pyS : Number(p.ay);
+  const warpSpanStyle = warpSpanStyleString(warpSpan);
+  return { cls, inner, lbl, warpSpan, warpSpanStyle, pxS, pyS, ax, ay };
+}
+
 export function createAtlasController(ctx: GuideEngineContext): AtlasController {
   let atlasTip: HTMLElement | null = null;
   let _atlasTipW = 0;
@@ -1335,7 +1420,25 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       return [];
     }
     const vk = atlasActiveVar[String(zid)] || String(zid);
-    return m.vp && m.vp[vk] ? m.vp[vk] : m.p || [];
+    const pins = m.vp && m.vp[vk] ? m.vp[vk] : m.p || [];
+    if (document.documentElement.dataset['edition'] !== 'vol3') {
+      return pins;
+    }
+    if (String(zid) === '427') {
+      return pins.map((pin) =>
+        pin.ea === 'gift-choice-unova-starter'
+          ? { ...pin, l: aspertiaText(pin.l ?? ''), s: 'Bianca · Aspertia Lookout' }
+          : pin,
+      );
+    }
+    if (String(zid) !== '213') {
+      return pins;
+    }
+    return pins.map((pin) =>
+      pin.ea === 'static-643-0'
+        ? { ...pin, ea: 'static-644-0', l: 'Static: Zekrom (Lv 66)', s: 'Dragonspiral Tower' }
+        : pin,
+    );
   }
 
   /** Index of this grotto among grotto pins in the zone (matches Appendix legend order). */
@@ -1486,60 +1589,22 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     const mapMeta = MAPS_META[String(zid)];
     const pinsHtml = (pinsList || [])
       .map((p, idx) => {
-        const warning = p.k === 'trainer' && getTrainers()[String(p.id)]?.tough;
-        const gate = resolveRouteGatePin(Number(zid), p, routeGateMaps);
-        const warpSpan = resolveWarpSpanGeometry(zid, p, mapMeta, Boolean(gate));
-        let cls = 'atlas-pin ';
-        let inner: string;
-        const lbl = stripAtlasArrows(cleanPin(p.l));
-        const tag = p.k !== 'warp' && p.k !== 'trainer' ? `<span class="ap-tag">${esc(lbl)}</span>` : '';
-        if (p.k === 'event') {
-          cls += 'ap-event';
-          inner = esc(p.c || 'E') + tag;
-        } else if (p.k === 'static' || p.k === 'gift' || p.k === 'trade') {
-          cls += 'ap-special';
-          inner = esc(p.c || (p.k === 'trade' ? '🤝' : '★')) + tag;
-        } else if (p.k === 'trainer') {
-          cls += warning ? 'ap-trainer tough-pin' : 'ap-trainer';
-          inner = esc(p.c || 'T');
-        } else if (p.k === 'item') {
-          cls += 'ap-item';
-          inner = esc(p.c || '●') + tag;
-        } else if (p.k === 'hidden') {
-          cls += 'ap-hidden';
-          inner = esc(p.c || 'H') + tag;
-        } else if (p.k === 'later') {
-          cls += 'ap-later';
-          inner = esc(p.c || '🌊') + tag;
-        } else if (p.k === 'postgame') {
-          cls += 'ap-postgame';
-          inner = esc(p.c || '🔒') + tag;
-        } else if (p.k === 'grotto') {
-          cls += 'ap-grotto';
-          inner = esc(p.c || 'G');
-        } else if (p.k === 'interior') {
-          if (gate) {
-            cls += `ap-warp ap-gate${warpSpanClasses(warpSpan, mapMeta)}`;
-            inner = renderGateArrowHtml(
-              warpSpan ? warpSpan.ax : (p.ax ?? p.x),
-              warpSpan ? warpSpan.ay : (p.ay ?? p.y),
-              warpSpan,
-              mapMeta,
-            );
-          } else {
-            cls += 'ap-interior';
-            inner = esc(p.c || 'B') + tag;
-          }
-        } else {
-          cls += `ap-warp${warpSpanClasses(warpSpan, mapMeta)}`;
-          inner = renderWarpArrowHtml(
-            warpSpan ? warpSpan.ax : (p.ax ?? p.x),
-            warpSpan ? warpSpan.ay : (p.ay ?? p.y),
-            p.l,
-            warpSpan,
-            mapMeta,
-          );
+        if (
+          p.k === 'static' &&
+          firstJourneyEncounter(p.ea ?? '') &&
+          document.documentElement.dataset['edition'] === 'vol3'
+        ) {
+          return '';
         }
+        const warning = p.k === 'trainer' && battleTrainer(String(p.id))?.tough;
+        const gate = resolveRouteGatePin(Number(zid), p, routeGateMaps);
+        const { cls, inner, lbl, warpSpan, warpSpanStyle, pxS, pyS, ax, ay } = atlasPinPresentation(
+          zid,
+          p,
+          mapMeta,
+          Boolean(gate),
+          Boolean(warning),
+        );
         let clickAttr = '';
         const gateAttr = gate ? ` data-gate-zid="${gate.gateZid}" data-gate-next="${esc(gate.nextAnchor)}"` : '';
         const ik = atlasPinItemKey(p);
@@ -1551,18 +1616,6 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
         }
         const pinBinding = resolveMapPinTracker(zid, idx, p);
         const colCls = isPinTrackerDone(pinBinding, TRK) ? ' collected' : '';
-        let pxS = warpSpan ? warpSpan.ax : Number(p.x);
-        let pyS = warpSpan ? warpSpan.ay : Number(p.y);
-        if (p.k === 'warp' || gate) {
-          pxS = Math.round(Math.max(1.5, Math.min(98.5, pxS)) * 100) / 100;
-          pyS = Math.round(Math.max(2, Math.min(98, pyS)) * 100) / 100;
-        } else {
-          pxS = Math.round(Math.max(3, Math.min(97, pxS)) * 100) / 100;
-          pyS = Math.round(Math.max(3.5, Math.min(96.5, pyS)) * 100) / 100;
-        }
-        const ax = warpSpan ? warpSpan.ax : p.ax === undefined ? pxS : Number(p.ax);
-        const ay = warpSpan ? warpSpan.ay : p.ay === undefined ? pyS : Number(p.ay);
-        const warpSpanStyle = warpSpanStyleString(warpSpan);
         const showLd = warpSpan ? false : p.ld === undefined ? Math.hypot(pxS - ax, pyS - ay) >= 1.1 : !!p.ld;
         const lk = p.k === 'static' || p.k === 'gift' ? 'special' : p.k === 'postgame' ? 'later' : p.k;
         let dotHtml = '';
@@ -1604,7 +1657,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       return null;
     }
     if (!vp.isConnected) {
-      atlasObserver.unobserve(vp);
+      releaseViewport(vp);
       return null;
     }
     const W = vp.clientWidth;
@@ -1721,7 +1774,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
         continue;
       }
       if (!target.isConnected) {
-        atlasObserver.unobserve(target);
+        releaseViewport(target);
         dirtyAtlasViewports.delete(target);
         continue;
       }
@@ -1764,24 +1817,37 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       return;
     }
     atlasActiveVar[String(zid)] = String(vKey);
+    // Swap only once the new floor is decoded, so the map never paints a blank frame.
+    const next = new Image();
+    next.src = uri;
+    void next
+      .decode()
+      .catch(() => {})
+      .then(() => {
+        if (atlasActiveVar[String(zid)] === String(vKey)) {
+          showAtlasVariant(zid, vKey, uri, btn);
+        }
+      });
+  }
+  function showAtlasVariant(zid: number | string, vKey: string, uri: string, btn?: HTMLElement | null): void {
     const m = MAPS_META[String(zid)];
     const hasVarPins = Boolean(m && m.vp);
     const card = document.getElementById(`zone-${zid}`);
     if (card) {
+      const finish = prepareAtlasChange(card);
       const vp = card.querySelector<HTMLElement>('.atlas-viewport');
       const img = vp?.querySelector<HTMLImageElement>('img.atlas-img');
       if (img) {
         img.src = uri;
       }
-      card
-        .querySelectorAll<HTMLElement>('.atlas-var-btn')
-        .forEach((b) => b.classList.toggle('active', b.dataset['vk'] === String(vKey)));
+      syncAtlasOptions(card, String(vKey));
       card
         .querySelectorAll<HTMLElement>('.ak-var-pane')
         .forEach((p) => p.classList.toggle('active', p.dataset['vk'] === String(vKey)));
       if (hasVarPins) {
         _refreshViewportPins(vp, zid);
       }
+      finish?.();
     }
     const mb = document.querySelector<HTMLElement>('#atlas-modal-body');
     if (mb && mb.dataset['zid'] === String(zid)) {
@@ -1792,9 +1858,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       }
       const amVars = document.querySelector('#atlas-modal-vars');
       if (amVars) {
-        amVars
-          .querySelectorAll<HTMLElement>('.atlas-var-btn')
-          .forEach((b) => b.classList.toggle('active', b.dataset['vk'] === String(vKey)));
+        syncAtlasOptions(amVars, String(vKey));
       }
       if (btn?.closest?.('.atlas-modal-vars') && typeof btn.scrollIntoView === 'function') {
         btn.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest', inline: 'nearest' });
@@ -1812,10 +1876,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     }
     const activeKey = atlasActiveVar[String(zid)] || String(zid);
     return `<span class="atlas-var-lbl"><svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-map"/></svg><span><span class="amv-lbl-long">Map </span>Variant:</span></span>${m.v
-      .map(
-        (v) =>
-          `<button type="button" class="atlas-var-btn${v.k === activeKey ? ' active' : ''}" data-vk="${esc(v.k)}" onclick="setAtlasVariant(${zid},'${esc(v.k)}',this)">${esc(v.l)}</button>`,
-      )
+      .map((v) => atlasOptionHtml(v.l, v.k === activeKey, { kind: 'variant', zone: Number(zid), key: v.k }))
       .join('')}`;
   }
 
@@ -1881,7 +1942,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     }
     _applyMapLayers(st);
     if (kind !== 'labels') {
-      _flushAtlasViewports(document.querySelectorAll<HTMLElement>('.atlas-viewport'), true);
+      _flushAtlasViewports(document.querySelectorAll<HTMLElement>('.atlas-viewport, [data-atlas-layout]'), true);
     }
   }
   function _mapLayerMenuHtml(): string {
@@ -1978,8 +2039,16 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     pop.style.top = `${Math.round(top)}px`;
     pop.focus({ preventScroll: true });
   }
-  const _MAP_LAYER_BTN =
-    '<button type="button" class="atlas-layer-btn" aria-label="Map layers" aria-haspopup="dialog" aria-expanded="false" title="Map layers" onclick="event.stopPropagation();openMapLayerMenu(this)"><span class="icon-[lucide--layers] size-3.5 shrink-0" aria-hidden="true"></span></button>';
+  const layerControls = new WeakMap<Element, ReturnType<typeof mount>>();
+  function releaseViewport(vp: Element) {
+    atlasObserver.unobserve(vp);
+    atlasSizes.delete(vp);
+    const button = layerControls.get(vp);
+    if (button) {
+      layerControls.delete(vp);
+      void unmount(button);
+    }
+  }
   const upgradeMapActions = (root: GuideDomRoot): void => {
     for (const action of root.querySelectorAll('.ak-row[onclick], .gp-choice-opt[onclick]')) {
       if (isHtmlElement(action) && !action.querySelector('a, button, input')) {
@@ -2155,7 +2224,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
   let _pendingRouteGateUpgrade = false;
 
   function _upgradeRouteGates(root: GuideDomRoot | null | undefined): void {
-    if (!root?.querySelectorAll) {
+    if (!root?.querySelector('.atlas-viewport, .cm-node[onclick], .ak-row[onclick]')) {
       return;
     }
     if (!coreReady) {
@@ -2325,7 +2394,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
   let _pendingGymOverlaySync = false;
 
   function _syncGymOverlaysInRoot(root: GuideDomRoot | null | undefined): void {
-    if (!root?.querySelectorAll) {
+    if (!root?.querySelector('.atlas-viewport')) {
       return;
     }
     if (!coreReady) {
@@ -2411,47 +2480,39 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
         });
         const card = vp.closest<HTMLElement>('.route-spread');
         const keyEl = card?.querySelector<HTMLElement>('.atlas-key');
-        if (isGym && card && keyEl && !keyEl.querySelector('[data-gym-synced-trainers]')) {
-          const trainerRows: string[] = [];
-          activePins.forEach((p, idx) => {
-            if (p.k !== 'trainer') {
+        const selector = isGym ? '[data-gym-synced-trainers]' : '.ak-row .ap-warp, [data-synced-warps]';
+        if (card && keyEl && !keyEl.querySelector(selector)) {
+          const tone = isGym ? 'trainer' : 'warp';
+          const entries: AtlasKeyEntry[] = [];
+          activePins.forEach((pin, index) => {
+            if (pin.k !== tone) {
               return;
             }
-            const sub = `${p.f || 'SINGLE'}${p.t ? ` · ${p.t}` : ''}`;
-            const oc = atlasPinIsClickable(zid, idx, p) ? `jumpToAtlasPin(${zid},${idx},event)` : '';
-            trainerRows.push(_akRowHtml(p, idx, 'trainer', sub, oc, zid));
+            entries.push({
+              tone,
+              ...(isGym && pin.id ? { track: trainerProgressEntry(pin.id).key, mapPin: `${zid}:${index}` } : null),
+              key: String(index),
+              code: pin.c ?? '',
+              label: stripAtlasArrows(cleanPin(pin.l || '')),
+              detail: isGym ? [pin.f || 'SINGLE', pin.t].filter(Boolean).join(' · ') : undefined,
+              highlight: (active) => hiZonePin(zid, index, active),
+              activate: atlasPinIsClickable(zid, index, pin) ? (event) => jumpToAtlasPin(zid, index, event) : undefined,
+            });
           });
-          if (trainerRows.length > 0) {
-            const secHtml = replaceUiEmojis(
-              `<div class="ak-sec v2-key-sec" data-gym-synced-trainers="1">` +
-                `<div class="ak-hdr v2-band-hdr v2-mono">Trainers (${trainerRows.length})</div>` +
-                `<div class="ak-rows">${trainerRows.join('')}</div>` +
-                `</div>`,
-            );
-            keyEl.insertAdjacentHTML('afterbegin', secHtml);
-            const chips = card.querySelector('.rs-chips');
-            if (chips && !chips.querySelector('.mt-tr')) {
-              chips.insertAdjacentHTML('afterbegin', `<span class="mt-c mt-tr">⚔${trainerRows.length}</span>`);
+          if (entries.length) {
+            const host = document.createElement('div');
+            host.style.display = 'contents';
+            host.setAttribute(isGym ? 'data-gym-synced-trainers' : 'data-synced-warps', '1');
+            atlasSections.set(host, { title: isGym ? 'Trainers' : 'Exits & Connections', entries });
+            if (isGym) {
+              keyEl.prepend(host);
+              const chips = card.querySelector('.rs-chips');
+              if (chips && !chips.querySelector('.mt-tr')) {
+                chips.insertAdjacentHTML('afterbegin', `<span class="mt-c mt-tr">⚔${entries.length}</span>`);
+              }
+            } else {
+              keyEl.append(host);
             }
-          }
-        }
-        if (!isGym && card && keyEl && !keyEl.querySelector('.ak-row .ap-warp, [data-synced-warps]')) {
-          const warpRows: string[] = [];
-          activePins.forEach((p, idx) => {
-            if (p.k !== 'warp') {
-              return;
-            }
-            const oc = atlasPinIsClickable(zid, idx, p) ? `jumpToAtlasPin(${zid},${idx},event)` : '';
-            warpRows.push(_akRowHtml(p, idx, 'warp', '', oc, zid));
-          });
-          if (warpRows.length > 0) {
-            const secHtml = replaceUiEmojis(
-              `<div class="ak-sec v2-key-sec" data-synced-warps="1">` +
-                `<div class="ak-hdr v2-band-hdr v2-mono">Exits &amp; Connections (${warpRows.length})</div>` +
-                `<div class="ak-rows">${warpRows.join('')}</div>` +
-                `</div>`,
-            );
-            keyEl.insertAdjacentHTML('beforeend', secHtml);
           }
         }
         layoutAtlasViewport(vp);
@@ -2571,7 +2632,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
         );
         enableKeyboardAction(pin);
       });
-      vp.insertAdjacentHTML('beforeend', _MAP_LAYER_BTN);
+      layerControls.set(vp, mount(AtlasLayerButton, { target: vp }));
       atlasObserver.observe(vp);
     });
     _syncGymOverlaysInRoot(root);
@@ -2945,7 +3006,10 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
   function fitAtlasZoom(): void {
     const body = document.querySelector<HTMLElement>('#atlas-modal-body');
     const viewport = body?.querySelector<HTMLElement>('.atlas-viewport');
-    const map = body?.dataset['zid'] ? MAPS_META[body.dataset['zid']] : undefined;
+    const image = viewport?.querySelector<HTMLImageElement>('img.atlas-img');
+    const map = body?.dataset['zid']
+      ? MAPS_META[body.dataset['zid']]
+      : { w: image?.naturalWidth, h: image?.naturalHeight };
     if (!body || !viewport || !map?.w || !map.h) {
       return;
     }
@@ -2962,7 +3026,53 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     setMapLayer('labels', !_readMapLayers().labels);
   }
 
-  let _atlasOpener: HTMLElement | null = null;
+  let dismissAtlas: (() => void) | undefined;
+  let releaseScene: (() => void) | undefined;
+  function clearScene() {
+    releaseScene?.();
+    releaseScene = undefined;
+  }
+  function presentAtlas(modal: HTMLElement, mb: HTMLElement, box?: HTMLElement | null, pin?: HTMLElement | null) {
+    modal.className = 'atlas-modal is-open';
+    if (isHtmlDialogElement(modal) && !modal.open) {
+      dismissAtlas = showGuideDialog(modal);
+    }
+    if (box) {
+      ['event', 'special', 'trainer', 'item', 'hidden', 'later', 'grotto', 'warp'].forEach((k) => {
+        if (box.classList.contains(`hide-${k}`)) {
+          modal.classList.add(`hide-${k}`);
+        }
+      });
+      if (box.classList.contains('show-labels')) {
+        modal.classList.add('show-labels');
+      }
+    }
+    appState.atlasLabels = modal.classList.contains('show-labels') || _readMapLayers().labels;
+    mb.scrollTop = 0;
+    mb.scrollLeft = 0;
+    fitAtlasZoom();
+    pin?.focus({ preventScroll: true });
+    presentDialog(modal);
+  }
+  const openAtlasScene: AtlasController['openAtlasScene'] = (title, subtitle, render) => {
+    const modal = document.getElementById('atlas-modal');
+    const mb = document.getElementById('atlas-modal-body');
+    const variants = document.getElementById('atlas-modal-vars');
+    if (!modal || !mb || !variants) {
+      return;
+    }
+    clearScene();
+    _setAtlasInteriorMode(false);
+    document.getElementById('atlas-modal-ttl')?.replaceChildren(title);
+    document.getElementById('atlas-modal-sub')?.replaceChildren(subtitle);
+    delete mb.dataset['zid'];
+    mb.replaceChildren();
+    variants.replaceChildren();
+    releaseScene = render(mb, variants);
+    variants.hidden = !variants.childElementCount;
+    variants.scrollLeft = 0;
+    presentAtlas(modal, mb);
+  };
   function openAtlasZoomByZid(zid: number | string, chId?: string, grottoId?: number): void {
     if (!coreReady) {
       ensureCoreLoaded()
@@ -2985,6 +3095,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     if (!modal || !mb) {
       return;
     }
+    clearScene();
     _setAtlasInteriorMode(false);
     const amTtl = document.getElementById('atlas-modal-ttl');
     if (amTtl) {
@@ -3013,33 +3124,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
         amSub.textContent = `${pin.getAttribute('aria-label')} · ${pin.textContent}`;
       }
     }
-    const atlasWasOpen = modal.classList.contains('is-open') || (isHtmlDialogElement(modal) && modal.open);
-    if (!atlasWasOpen) {
-      _atlasOpener = isHtmlElement(document.activeElement) ? document.activeElement : null;
-    }
-    if (!atlasWasOpen) {
-      lockBodyScroll();
-    }
-    modal.className = 'atlas-modal is-open';
-    if (isHtmlDialogElement(modal) && !modal.open) {
-      modal.showModal();
-    }
-    if (box) {
-      ['event', 'special', 'trainer', 'item', 'hidden', 'later', 'grotto', 'warp'].forEach((k) => {
-        if (box.classList.contains(`hide-${k}`)) {
-          modal.classList.add(`hide-${k}`);
-        }
-      });
-      if (box.classList.contains('show-labels')) {
-        modal.classList.add('show-labels');
-      }
-    }
-    appState.atlasLabels = modal.classList.contains('show-labels') || _readMapLayers().labels;
-    mb.scrollTop = 0;
-    mb.scrollLeft = 0;
-    fitAtlasZoom();
-    pin?.focus({ preventScroll: true });
-    presentDialog(modal);
+    presentAtlas(modal, mb, box, pin);
     const liveSnap = getLiveLocationSnapshot();
     const livePrimary = pickPrimaryAtlasMapKey(liveSnap.zoneId, liveSnap.pos, getMapBoundsSync(), MAPS_META);
     if (livePrimary && livePrimary === String(zid)) {
@@ -3136,17 +3221,14 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     const modal = document.querySelector<HTMLElement>('#atlas-modal');
     const atlasWasOpen = Boolean(modal?.classList?.contains('is-open') || (isHtmlDialogElement(modal) && modal.open));
     const finishClose = () => {
+      clearScene();
       // Hide CSS shell before leaving the top layer  -  Esc can clear [open]/::backdrop
       // while .is-open alone keeps the modal painted.
       if (modal) {
         modal.classList.remove('is-open');
       }
-      if (isHtmlDialogElement(modal)) {
-        modal.close();
-      }
-      if (atlasWasOpen) {
-        unlockBodyScroll();
-      }
+      dismissAtlas?.();
+      dismissAtlas = undefined;
       const amVars = document.querySelector<HTMLElement>('#atlas-modal-vars');
       if (amVars) {
         amVars.innerHTML = '';
@@ -3163,11 +3245,6 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       hideAtlasTip();
       if (atlasTip && atlasTip.parentNode !== document.body) {
         document.body.append(atlasTip);
-      }
-      const opener = _atlasOpener;
-      _atlasOpener = null;
-      if (atlasWasOpen && opener?.isConnected) {
-        opener.focus({ preventScroll: true });
       }
     };
     if (modal) {
@@ -3411,10 +3488,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       return;
     }
     hideAtlasTip();
-    const wasOpen = isModalOpen(modal);
-    if (!wasOpen) {
-      _atlasOpener = isHtmlElement(document.activeElement) ? document.activeElement : null;
-    }
+    clearScene();
     _setAtlasInteriorMode(true);
     const amTtl = document.getElementById('atlas-modal-ttl');
     if (amTtl) {
@@ -3446,18 +3520,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     mb.dataset['interior'] = '1';
     mb.innerHTML = `<div class="atlas-stage-shell">${buildAtlasViewportHtml(zid)}</div>`;
     bindGymOverlayInteractions(modal);
-    if (!wasOpen) {
-      modal.className = 'atlas-modal is-open';
-      lockBodyScroll();
-    }
-    if (isHtmlDialogElement(modal) && !modal.open) {
-      modal.showModal();
-    }
-    appState.atlasLabels = modal.classList.contains('show-labels') || _readMapLayers().labels;
-    mb.scrollTop = 0;
-    mb.scrollLeft = 0;
-    fitAtlasZoom();
-    presentDialog(modal);
+    presentAtlas(modal, mb);
     const liveSnap = getLiveLocationSnapshot();
     const livePrimary = pickPrimaryAtlasMapKey(liveSnap.zoneId, liveSnap.pos, getMapBoundsSync(), MAPS_META);
     if (livePrimary && livePrimary === String(zid)) {
@@ -3483,24 +3546,13 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
 
   function scrollToMapTrainer(zid: number | string, tid: number | string): void {
     const modal = document.querySelector('#atlas-modal');
-    const mbI = document.querySelector<HTMLElement>('#atlas-modal-body');
-    // Inside a building interior modal: stack the trainer dossier on top and keep the floor map open
-    if (
-      isModalOpen(modal) &&
-      mbI?.dataset['interior'] === '1' &&
-      tid &&
-      typeof ctx.modalCatalog.openTrainerModal === 'function' &&
-      getTrainers()[String(tid)]
-    ) {
-      hideAtlasTip();
-      ctx.modalCatalog.openTrainerModal(String(tid));
-      return;
-    }
-    if (isModalOpen(modal)) {
+    const interior = document.getElementById('atlas-modal-body')?.dataset['interior'] === '1';
+    const hasTeam = tid && battleTrainer(String(tid));
+    if (isModalOpen(modal) && !(interior && hasTeam)) {
       closeAtlasZoom({ animate: false });
     }
     hideAtlasTip();
-    if (tid && typeof ctx.modalCatalog.openTrainerModal === 'function' && getTrainers()[String(tid)]) {
+    if (hasTeam) {
       ctx.modalCatalog.openTrainerModal(String(tid));
       return;
     }
@@ -3611,11 +3663,13 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
   function scrollToMapZone(tzid: number | string): void {
     scrollToMapTarget(`zone-${tzid}`);
   }
-  // Native <dialog> handles Escape dismissal & top-layer focus trapping automatically!
 
   // 4-Season Tabs on Encounter Cards (hydrates inactive season <template> on demand!)
 
   function boot(): void {
+    for (const vp of document.querySelectorAll('[data-atlas-layout]')) {
+      atlasObserver.observe(vp);
+    }
     document.addEventListener('focusin', (event) => {
       const pin = event.target;
       if (!isHtmlElement(pin) || !pin.matches('.atlas-pin:focus-visible')) {
@@ -3624,8 +3678,8 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       const rect = pin.getBoundingClientRect();
       const zid = pin.closest<HTMLElement>('[data-zid]')?.dataset['zid'];
       const pi = pin.dataset['pi'];
-      let tipHtml = '';
-      if (zid && pi !== undefined && MAPS_META[zid]) {
+      let tipHtml = pinTooltipHtml(atlasPinRecords.get(pin));
+      if (!tipHtml && zid && pi !== undefined && MAPS_META[zid]) {
         const pins = getActiveMapPins(zid);
         const p = pins?.[Number(pi)];
         if (p) {
@@ -3796,6 +3850,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     fitAtlasZoom,
     toggleModalAtlasLabels,
     openAtlasZoomByZid,
+    openAtlasScene,
     closeAtlasZoom,
     openInteriorMap,
     exitInteriorMap,
@@ -3812,9 +3867,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     observeViewport(vp: Element) {
       atlasObserver.observe(vp);
     },
-    unobserveViewport(vp: Element) {
-      atlasObserver.unobserve(vp);
-    },
+    unobserveViewport: releaseViewport,
     deleteDirtyViewport(vp: HTMLElement) {
       dirtyAtlasViewports.delete(vp);
     },

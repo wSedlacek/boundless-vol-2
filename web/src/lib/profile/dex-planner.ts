@@ -325,24 +325,3 @@ export function planOwnedEntries(
   const breeding = planBreeding(located, registered, forms, byIndex, edges, items, locations, options, currentForms);
   return { suggestions, breeding };
 }
-
-export function planCatchRoute<T extends { missing: Array<number> }>(zones: ReadonlyArray<T>): Array<T> {
-  const stops: Array<T> = [];
-  const covered = new Set<number>();
-  let remaining = [...zones];
-  while (remaining.length) {
-    const next = remaining.reduce((best, row) => (row.missing.length > best.missing.length ? row : best));
-    if (!next.missing.length) {
-      break;
-    }
-    stops.push(next);
-    for (const id of next.missing) {
-      covered.add(id);
-    }
-    remaining = remaining
-      .filter((row) => row !== next)
-      .map((row) => ({ ...row, missing: row.missing.filter((id) => !covered.has(id)) }))
-      .filter((row) => row.missing.length);
-  }
-  return stops;
-}

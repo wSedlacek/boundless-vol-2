@@ -467,7 +467,7 @@ def build_special_spread_plan(
         mm = zid_to_mm.get(int(zid))
         if not tr or not mm:
             continue
-        anc = f'trade-{tidx}'
+        anc = f'gift-trade-{tidx}'
         used_anchors.add(anc)
         # Place near an existing interior pin when possible, else upper-center.
         ix, iy = 50.0, 18.0

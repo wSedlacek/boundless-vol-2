@@ -25,7 +25,7 @@ function chunkUrlFor(sectionId: string): string | null {
   return sec?.chunkUrl || null;
 }
 
-async function blockHtml(sectionId: string, idx: number): Promise<string | null> {
+async function blockHtml(sectionId: string, idx?: number): Promise<string | null> {
   const url = chunkUrlFor(sectionId);
 
   if (!url) {
@@ -34,6 +34,9 @@ async function blockHtml(sectionId: string, idx: number): Promise<string | null>
 
   const payload = await fetchSectionChunk(url);
 
+  if (idx === undefined) {
+    return payload.shell;
+  }
   if (idx < payload.blocks.length) {
     return payload.blocks[idx] ?? null;
   }
@@ -64,7 +67,7 @@ export async function loadZoneArticle(zid: string): Promise<HTMLElement | null> 
       }
 
       const [sectionId = '', idxStr] = String(loc).split(':');
-      const html = await blockHtml(sectionId, Number(idxStr) || 0);
+      const html = await blockHtml(sectionId, idxStr === undefined ? undefined : Number(idxStr));
 
       if (!html) {
         return null;
@@ -73,7 +76,16 @@ export async function loadZoneArticle(zid: string): Promise<HTMLElement | null> 
       const tpl = document.createElement('template');
       tpl.innerHTML = html;
 
-      return tpl.content.querySelector<HTMLElement>(`#zone-${CSS.escape(key)}`);
+      const zone = tpl.content.querySelector<HTMLElement>(`#zone-${CSS.escape(key)}`);
+      if (zone?.hasAttribute('data-gym-layout')) {
+        // Most gym teams follow the layout slot directly. Humilau starts a new block there.
+        const nextBlock = zone.nextElementSibling?.getAttribute('data-vb');
+        if (nextBlock) {
+          tpl.innerHTML = (await blockHtml(sectionId, Number(nextBlock))) ?? '';
+        }
+        return tpl.content.querySelector<HTMLElement>(`[data-gym-zone="${CSS.escape(key)}"]`) ?? zone;
+      }
+      return zone;
     })().catch(() => null);
     _articleCache.set(key, p);
   }
@@ -187,7 +199,7 @@ export async function loadEncounterCards(ids: readonly number[]): Promise<ZonePa
     [...groups].map(async ([location, group]) => {
       const [section = '', block] = location.split(':');
       const template = document.createElement('template');
-      template.innerHTML = (await blockHtml(section, Number(block))) ?? '';
+      template.innerHTML = (await blockHtml(section, block === undefined ? undefined : Number(block))) ?? '';
       for (const id of group) {
         const card = template.content.getElementById(`enc-card-${id}`);
         if (card) {
@@ -222,7 +234,7 @@ export async function loadZoneParts(zid: string, prefix = 'wm-', includeEncounte
 
   const title = art.querySelector('.rs-title')?.textContent?.trim() || '';
   const enc = includeEncounters ? art.querySelector('.rs-enc-wrap') : null;
-  const tr = art.querySelector('.rs-tr-wrap');
+  const tr = art.matches('[data-gym-zone]') ? art : art.querySelector('.rs-tr-wrap');
   const allSecs = [...art.querySelectorAll('.atlas-key .ak-sec')];
   const itemSecs = allSecs.filter((sec) => sec.querySelector('[data-item-link], .ak-ic[data-item]'));
 

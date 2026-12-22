@@ -1,4 +1,5 @@
 import johtoPickups from './profile/johto-pickups.json';
+import trilogyParties from './vol3-parties.json?url';
 import { asLoader, boundedResources, guideClient, guideKey, installDataset, resource } from './guide-query';
 import { Data, Effect, Schema } from 'effect';
 import { request } from './requests';
@@ -94,7 +95,7 @@ export function onDexReady(fn: () => void): void {
 
 export function fetchGuideJson<T>(relUrl: string): Effect.Effect<T, DataFetchError> {
   const operation = request(
-    BASE + relUrl,
+    relUrl === trilogyParties ? relUrl : BASE + relUrl,
     async (res) => {
       const isStaleAsset = isLikelyStaleChunkResponse(res.status, res.headers?.get?.('content-type'));
       if (!res.ok || isStaleAsset) {
@@ -334,17 +335,34 @@ export const loadDex = Effect.suspend(() => {
 });
 export const ensureDexLoaded = asLoader(loadDex);
 
+function teamPath() {
+  return typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3'
+    ? trilogyParties
+    : META.data.trMons;
+}
+
+const parties = new Map<string, Record<string, TrainerMon>>();
+let trilogyTrainers: Record<string, TrainerRec> | undefined;
+function selectParties() {
+  const active = parties.get(teamPath());
+  _trMonsCache = active ?? {};
+  trMonsReady = !!active;
+  _bossByPidxCache = null;
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('bb2:edition-change', selectParties);
+}
+
 export const loadTrMons = Effect.suspend(() => {
   if (trMonsReady) {
     return Effect.void;
   }
 
-  const path = META.data.trMons;
+  const path = teamPath();
 
   return installDataset(path, fetchGuideJson<Record<string, TrainerMon>>(path), (obj) => {
-    _trMonsCache = obj || {};
-    _bossByPidxCache = null;
-    trMonsReady = true;
+    parties.set(path, obj);
+    selectParties();
   });
 });
 export const ensureTrMonsLoaded = asLoader(loadTrMons);
@@ -403,7 +421,21 @@ export function getIdMapSync(): Record<string, string> | null {
 }
 
 export function getTrainers(): Record<string, TrainerRec> {
-  return _trainersCache;
+  if (teamPath() !== trilogyParties || !coreReady || !trMonsReady || !dexIdxReady) {
+    return _trainersCache;
+  }
+  if (!trilogyTrainers) {
+    const names = new Map(DEX_IDX.map((p) => [p.i, p.n]));
+    trilogyTrainers = {};
+    for (const [id, trainer] of Object.entries(_trainersCache)) {
+      const terms = trainer.k.flatMap((key) => {
+        const m = _trMonsCache[key];
+        return m ? [names.get(m.i), m.ab, m.it, ...m.mvs.map((mid) => MOVES[mid]?.[0])] : [];
+      });
+      trilogyTrainers[id] = { ...trainer, loadouts: terms.filter(Boolean).join(' ') };
+    }
+  }
+  return trilogyTrainers;
 }
 
 export function getTrainerMons(): Record<string, TrainerMon> {

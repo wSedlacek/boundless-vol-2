@@ -1,5 +1,8 @@
 <script lang="ts">
   import { REPOSITORY_URL } from '$lib/repository';
+  import DividedGrid from '$lib/components/layout/DividedGrid.svelte';
+  import DirectoryLink from '$lib/components/layout/DirectoryLink.svelte';
+  import SearchField from '$lib/components/layout/SearchField.svelte';
   import { Effect } from 'effect';
   import { parallel } from '$lib/tasks';
   import { loadCore, loadDexIndex } from '$lib/data';
@@ -122,10 +125,10 @@
           <div class="law-search">
             <label>
               <span class="icon-[lucide--search] size-4 shrink-0" aria-hidden="true"></span>
-              <input
-                type="search"
+              <SearchField
+                class="border-0 bg-transparent dark:bg-transparent p-0 shadow-none focus-visible:ring-0"
                 placeholder="Number or keyword"
-                aria-label="Search design rules"
+                label="Search design rules"
                 bind:value={lawQuery}
               />
             </label>
@@ -213,9 +216,7 @@
         <section id="methodology-testing" class="grid scroll-mt-[calc(var(--topbar-h)+16px)] gap-5">
           <h2>What we check in the finished game</h2>
           <p class="max-w-3xl">{doctrine.intro}</p>
-          <div
-            class="grid gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border sm:grid-cols-3"
-          >
+          <DividedGrid class="sm:grid-cols-3">
             {#each doctrine.outcomes as [title, body], i (title)}
               <div class="flex flex-col gap-2 bg-card p-4 sm:p-5">
                 <div class="flex items-center justify-between gap-2">
@@ -240,20 +241,20 @@
                 <p class="text-[13.5px] leading-relaxed text-muted-foreground">{body}</p>
               </div>
             {/each}
-          </div>
+          </DividedGrid>
 
           <div class="overflow-hidden rounded-[8px] border border-solid border-border bg-card">
             <div class="border-b border-border bg-[var(--background)]/60 px-4 py-3 sm:px-5">
               <h3 class="text-foreground">Can you follow the Guide with the team you have?</h3>
             </div>
-            <div class="grid gap-px bg-border md:grid-cols-3">
+            <DividedGrid framed={false} class="md:grid-cols-3">
               {#each guideHonestyChecks as [title, body] (title)}
                 <div class="bg-card p-4 sm:p-5">
                   <h4 class="pb-1.5 text-foreground">{title}</h4>
                   <p class="text-[13.5px] leading-relaxed text-muted-foreground">{body}</p>
                 </div>
               {/each}
-            </div>
+            </DividedGrid>
           </div>
 
           <figure class="grid gap-4 rounded-[8px] border border-border bg-card shadow-none lg:grid-cols-2 lg:gap-8">
@@ -408,7 +409,7 @@
             <div class="border-b border-border bg-[var(--background)]/60 px-4 py-3 sm:px-5">
               <h3 class="text-foreground">What changed after the review?</h3>
             </div>
-            <div class="grid gap-px bg-border md:grid-cols-3">
+            <DividedGrid framed={false} class="md:grid-cols-3">
               <p class="bg-card p-4 text-[13.5px] leading-relaxed text-muted-foreground sm:p-5">
                 <strong class="block pb-1.5 text-foreground">Making a catch easier</strong> We raised 99 catch rates to 60
                 and made rare encounters easier to find. We also added the Protector and Whipped Dream to Driftveil so you
@@ -424,7 +425,7 @@
                 areas where every encounter belongs to one family. At the Ruins of Alph, discovering the different forms of
                 Unown is part of the puzzle, so we left those encounters alone.
               </p>
-            </div>
+            </DividedGrid>
           </div>
 
           {@render notes(copy.review, reviewNotes)}
@@ -441,9 +442,7 @@
                   <h4>{group.title}</h4>
                 </div>
                 {#each group.links as source (source[1])}
-                  <Button
-                    variant="ghost"
-                    size="default"
+                  <DirectoryLink
                     class="h-auto min-h-10 w-full justify-between rounded-none border-0 border-b border-solid border-border px-4 py-2 text-xs text-muted-foreground no-underline last:border-b-0 hover:text-foreground"
                     href={repo + source[1]}
                     target="_blank"
@@ -462,11 +461,8 @@
                         ]}
                       ></span>
                       {source[0]}
-                    </span><span
-                      aria-hidden="true"
-                      class="icon-[lucide--arrow-up-right] size-4 shrink-0 text-muted-foreground"
-                    ></span>
-                  </Button>
+                    </span>
+                  </DirectoryLink>
                 {/each}
               </div>
             {/each}
@@ -618,7 +614,7 @@
   .law-search label:focus-within {
     outline: 2px solid var(--ring);
   }
-  .law-search input {
+  .law-search :global(input) {
     width: 100%;
     padding: 0;
     border: 0;

@@ -248,16 +248,6 @@ export default [
   ['.pf-meter', 'h-[5px] rounded-full [background:rgba(148,_163,_184,_0.22)] mt-1.5 overflow-hidden'],
   ['.pf-meter i', 'block h-full rounded-full bg-sky-600'],
   ['.pf-meter.is-em i', 'bg-emerald-500'],
-  ['.pf-bg-sec-lbl', 'text-[10.5px] font-extrabold uppercase tracking-[0.05em] [color:var(--muted,_#64748b)] mb-[5px]'],
-  [
-    '.pf-bg-tile',
-    'py-1.5 px-1 rounded-[8px] [border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)] text-center opacity-45 [filter:grayscale(0.8)] [transition:opacity_0.14s,_border-color_0.14s]',
-  ],
-  [
-    '.pf-bg-tile.is-on',
-    'opacity-100 [filter:none] [border-color:var(--bg-col,_#0284c7)] [background:color-mix(in_srgb,_var(--bg-col,_#0284c7)_10%,_var(--card,_#ffffff))]',
-  ],
-  ['.pf-bg-nm', 'text-[10.5px] font-extrabold mt-0.5'],
   ['.pf-sf-grid', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[7px]'],
   [
     '.pf-sf-tile',
@@ -557,8 +547,6 @@ export default [
   ['html[data-theme="dark"] .pf-story-up', '[border-top-color:var(--border)]'],
   ['html[data-theme="dark"] .pf-story-chip', 'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-300'],
   ['html[data-theme="dark"] .pf-story-chip:hover', '[border-color:rgba(251,_191,_36,_0.45)] text-amber-200'],
-  ['html[data-theme="dark"] .pf-bg-tile', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
-  ['html[data-theme="dark"] .pf-bg-tile.is-on', '[background:color-mix(in_srgb,_var(--bg-col,_#fbbf24)_13%,_#111114)]'],
   [
     'html[data-theme="dark"] .pf-sf-tile, html[data-theme="dark"] .pf-ld-kpis > div, html[data-theme="dark"] .sh-binds-bar, html[data-theme="dark"] .pf-fav-tile, html[data-theme="dark"] .tutor-mon-chip',
     'bg-[var(--surface-elevated)] border-[var(--border)]',
@@ -815,7 +803,6 @@ export default [
       ['.wm-tab-short', 'inline'],
       ['.wm-tab-cnt', 'text-[10px] py-px px-1.5'],
       ['.wm-dr-scroll', '[padding:10px_12px_16px] pb-[max(16px,_env(safe-area-inset-bottom))]'],
-      ['.pf-bg-grid', 'grid-cols-[repeat(4,_minmax(0,_1fr))]'],
       ['.pf-sf-grid', 'grid-cols-[1fr]'],
     ],
   ],

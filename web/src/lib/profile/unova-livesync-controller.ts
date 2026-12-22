@@ -1,3 +1,7 @@
+import { downloadBytes } from '../download';
+import { setNuvemaStarter } from '../vol3-starters';
+import { badgeAtBit } from '../components/guide/badges';
+import { trainerProgressEntry, battleTrainer } from '../guide/battle-records';
 import { Effect } from 'effect';
 import { isElement } from '../dom-guards';
 import { decodeImage, withObjectUrl } from '../image-effects';
@@ -51,12 +55,10 @@ import {
 import { trainerIdFromFlag } from './save-parser';
 import type { LiveBattleOpponent, LiveBattleState, ParsedMon, StoredBox } from './save-parser';
 import {
-  JOHTO_BADGES,
   LS_HOST_KEY,
   LS_PEERS_KEY,
   LS_RECENT_HOSTS_KEY,
   SEASON_LABELS,
-  UNOVA_BADGES,
   __loadJsQr,
   getButtonEl,
   getDialogEl,
@@ -170,7 +172,7 @@ function lsDefaultIdleMsg(): string {
 }
 
 export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLiveSyncController {
-  const { PF_DATA, TRK, getTrainers, setDifficulty, setStarter, showGuideToast } = ctx.deps;
+  const { PF_DATA, TRK, setDifficulty, setStarter, showGuideToast } = ctx.deps;
   const PF = ctx.pf;
   const DEX_BASE_BY_ID = ctx.dexBaseById;
   const dexLookup = ctx.dexLookup;
@@ -893,6 +895,14 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         break;
       }
       case 'starter_chosen': {
+        if (PF.vol3?.era === 'bw1') {
+          const choice = String(msg.starter).toLowerCase();
+          if (choice === 'snivy' || choice === 'tepig' || choice === 'oshawott') {
+            setNuvemaStarter(choice);
+            addJournal('🌱', `Starter chosen: ${choice}${formatGenderSuffix(msg.gender)}`);
+          }
+          break;
+        }
         PF.starter = msg.starter;
         if (typeof setStarter === 'function') {
           setStarter(msg.starter);
@@ -915,13 +925,17 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       case 'badge_earned': {
         if (msg.unovaMask !== null && msg.unovaMask !== undefined) {
           PF.unovaBadgeMask = msg.unovaMask;
+          if (PF.vol3?.era === 'bw1') {
+            PF.vol3 = { ...PF.vol3, bw1BadgeMask: msg.unovaMask };
+          }
         }
         if (msg.johtoMask !== null && msg.johtoMask !== undefined) {
           PF.johtoBadgeMask = msg.johtoMask;
         }
         const badgeIdx = Math.max(0, Number(msg.badge || 1) - 1);
-        const bList = String(msg.region || '').toLowerCase() === 'johto' ? JOHTO_BADGES : UNOVA_BADGES;
-        const bName = bList[badgeIdx]?.[0] || `#${msg.badge || ''}`;
+        const region =
+          String(msg.region || '').toLowerCase() === 'johto' ? 'johto' : PF.vol3?.era === 'bw1' ? 'bw1' : 'unova';
+        const bName = badgeAtBit(PF_DATA, region, badgeIdx)?.name.replace(' Badge', '') || `#${msg.badge || ''}`;
         applySyncedProfile(PF, `Earned ${bName} Badge!`, { silent: true });
         pfToast(`Earned ${bName} Badge  -  Gym & chapter milestones checked!`, 'ok');
         break;
@@ -945,9 +959,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
             if (bInfo) {
               pfMarkTrk(`boss:${bInfo[0]}`, bInfo[1], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
             } else {
-              const tk = (typeof window.trkKeyForTid === 'function' ? window.trkKeyForTid(tid) : null) || `tr:${tid}`;
-              const trRec = typeof getTrainers === 'function' ? getTrainers()[String(tid)] : null;
-              pfMarkTrk(tk, trRec?.n || `Trainer #${tid}`, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
+              const { key, label } = trainerProgressEntry(tid);
+              pfMarkTrk(key, label, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
             }
             pfMarkPairList((sync.tidToEv || {})[String(tid)], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
           }
@@ -1145,7 +1158,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         } else if (battle?.kind === 'trainer' && Array.isArray(battle.trainers) && battle.trainers[0]) {
           const tid = battle.trainers[0];
           const bInfo = (sync.tidToBoss || {})[String(tid)];
-          const tn = bInfo?.[1] || getTrainers()[String(tid)]?.n || 'Trainer #' + tid;
+          const tn = bInfo?.[1] || battleTrainer(String(tid))?.n || 'Trainer #' + tid;
           addJournal('⚔', `Battle started vs ${tn}`);
           pfScrollToActiveBattle(battle, false);
         }
@@ -1170,10 +1183,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
               if (bInfo) {
                 pfMarkTrk('boss:' + bInfo[0], bInfo[1], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
               } else {
-                const tk =
-                  (typeof window.trkKeyForTid === 'function' ? window.trkKeyForTid(trId) : null) || 'tr:' + trId;
-                const trRec = typeof getTrainers === 'function' ? getTrainers()[String(trId)] : null;
-                pfMarkTrk(tk, trRec?.n || 'Trainer #' + trId, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
+                const { key, label } = trainerProgressEntry(trId);
+                pfMarkTrk(key, label, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
               }
               pfMarkPairList((sync.tidToEv || {})[String(trId)], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
             }
@@ -1881,13 +1892,10 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       const buf = new Uint8Array(await Effect.runPromise(deviceSave(`${lsHttpBase()}/api/v1/save`)));
       ctx.setLastRawSaveBytes(buf);
       await pfSaveBackupBytes(buf, `${PF.trainer || '3DS'}_livesync.sav`);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
-      a.download = `boundless-b2-${(PF.trainer || 'trainer').replaceAll(/[^a-z0-9_-]/gi, '')}-${new Date().toISOString().slice(0, 10)}.sav`;
-      a.click();
-      setTimeout(() => {
-        URL.revokeObjectURL(a.href);
-      }, 5000);
+      downloadBytes(
+        buf,
+        `boundless-b2-${(PF.trainer || 'trainer').replaceAll(/[^a-z0-9_-]/gi, '')}-${new Date().toISOString().slice(0, 10)}.sav`,
+      );
       addJournal('💾', 'Downloaded wireless 3DS .sav backup & archived to Backup Vault');
     } catch (error) {
       lsSetUi('live', 'Save download failed: ' + getErrMessage(error));

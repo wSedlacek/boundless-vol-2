@@ -1,4 +1,13 @@
-import { BLANK_GIF, MON_IMG, TYPES, TYPE_EFF, esc } from '../assets';
+import { mount, unmount, untrack } from 'svelte';
+import BattleRoster from '../components/guide/BattleRoster.svelte';
+import { upgradeTrackerActionPill } from '../components/guide/action-pill';
+import { typeSlug as normalizeTypeSlug } from '../components/guide/type-slug';
+export { normalizeTypeSlug };
+import { badgeBar as renderBadgeBar } from '../components/guide/badges';
+import { battleHeader, battleTabs, difficultySwitch, dossierButton } from '../components/guide/battle-header';
+import { STAT_LABELS as STAT_SHORT_LABELS } from '../components/guide/stats';
+import { MOVE_CAT_INDEX, formatMovePower } from '../components/guide/battle-moves';
+import { BLANK_GIF, MON_IMG, TYPES, TYPE_EFF, esc, typeIconHtml } from '../assets';
 import { MOVES, getTrainerMons } from '../data';
 import { formatGenderBadgeHtml } from '../profile/battle-wire';
 import { isElement, isHtmlElement } from '../dom-guards';
@@ -36,6 +45,7 @@ export interface V2MoveEntry {
   readonly power: string;
   readonly stab: boolean;
   readonly cat?: V2MoveCategory | undefined;
+  readonly priority?: number;
 }
 
 export interface V2StatEntry {
@@ -97,6 +107,7 @@ interface V2PlaybookPlan {
 }
 
 interface ExtractedBossSpread {
+  readonly rosterAdvice?: boolean;
   readonly bossId: string;
   readonly bossSlug: string;
   readonly name: string;
@@ -125,34 +136,7 @@ interface ExtractedBossSpread {
   lastHydratedReady: boolean;
 }
 
-const STAT_SHORT_LABELS = ['HP', 'ATK', 'DEF', 'SPA', 'SPD', 'SPE'] as const;
-
 const bossSpreadStore = new WeakMap<HTMLElement, ExtractedBossSpread>();
-
-export function normalizeTypeSlug(raw: string): string {
-  const clean = raw
-    .trim()
-    .toLowerCase()
-    .replaceAll(/[^a-z]/g, '');
-  return clean || 'normal';
-}
-
-export function formatMovePower(raw: string | number | undefined): string {
-  if (raw === undefined || raw === null) {
-    return '-';
-  }
-  const str = String(raw).trim();
-  if (!str || str === '0') {
-    return '-';
-  }
-  if (str === '1' || str.toLowerCase() === 'var') {
-    return 'Var';
-  }
-  if (!/^\d+$/.test(str)) {
-    return '-';
-  }
-  return str;
-}
 
 function parseSlotIndex(trMonKey: string, fallbackIdx: number): number {
   const colonIdx = trMonKey.lastIndexOf(':');
@@ -448,10 +432,10 @@ function normalizeLinkKey(raw: string): string {
     .replaceAll(/[^a-z0-9]/g, '');
 }
 
-function buildRosterFromDossierMons(
+export function buildRosterFromDossierMons(
   mons: ReadonlyArray<DossierMonInput>,
-  ctx: EditorialHydrationContext,
-  fallbackMap: ReadonlyMap<string, V2RosterMon>,
+  ctx: Pick<EditorialHydrationContext, 'types' | 'movesDb'>,
+  fallbackMap: ReadonlyMap<string, V2RosterMon> = new Map(),
 ): Array<V2RosterMon> {
   const typesList = ctx.types.length > 0 ? ctx.types : TYPES;
   const out: Array<V2RosterMon> = [];
@@ -489,14 +473,14 @@ function buildRosterFromDossierMons(
     }
 
     let moves: ReadonlyArray<V2MoveEntry> = domFallback?.moves ?? [];
-    if (ctx.movesDb && Array.isArray(tm.mvs) && tm.mvs.length > 0) {
+    if (Array.isArray(tm.mvs) && tm.mvs.length > 0) {
       const hydratedMoves: Array<V2MoveEntry> = [];
       for (let mi = 0; mi < tm.mvs.length && hydratedMoves.length < 4; mi++) {
         const mvId = tm.mvs[mi];
         if (mvId === undefined || mvId <= 0) {
           continue;
         }
-        const row = lookupMoveRow(ctx.movesDb, mvId);
+        const row = lookupMoveRow(ctx.movesDb ?? MOVES, mvId);
         if (!row) {
           continue;
         }
@@ -522,8 +506,8 @@ function buildRosterFromDossierMons(
       }
     }
 
-    const ability = cleanInlineText(tm.ab) || domFallback?.ability || '';
-    const heldItem = cleanInlineText(tm.it) || domFallback?.item || '';
+    const ability = cleanInlineText(tm.ab ?? domFallback?.ability ?? '');
+    const heldItem = cleanInlineText(tm.it ?? domFallback?.item ?? '');
     const isAce = i === lastIdx && mons.length > 0;
     const monGender = tm.g ?? domFallback?.gender;
 
@@ -540,9 +524,9 @@ function buildRosterFromDossierMons(
       lvDelta: Number(tm.lvDelta ?? tm.dd ?? domFallback?.lvDelta ?? 0),
       types: resolvedTypes,
       ability,
-      abilityKey: domFallback?.abilityKey || normalizeLinkKey(ability),
+      abilityKey: ability === domFallback?.ability ? domFallback.abilityKey : normalizeLinkKey(ability),
       item: heldItem,
-      itemKey: domFallback?.itemKey || normalizeLinkKey(heldItem),
+      itemKey: heldItem === domFallback?.item ? domFallback.itemKey : normalizeLinkKey(heldItem),
       stats,
       moves,
       isLead: slotIdx === 0,
@@ -631,16 +615,7 @@ export function computeV2WeaknessHeat(
   const mutableTypes = [...types];
   const mutableEff = typeEff.map((row) => [...row]);
 
-  const monDefenses = mons.map((mon) => {
-    const indices: Array<number> = [];
-    for (const tp of mon.types) {
-      const idx = typeIndexMap.get(normalizeTypeSlug(tp));
-      if (idx !== undefined) {
-        indices.push(idx);
-      }
-    }
-    return computeMonDefense(indices, mon.ability, mutableTypes, mutableEff);
-  });
+  const monDefenses = mons.map((mon) => monDefense(mon, typeIndexMap, mutableTypes, mutableEff));
 
   const candidates: Array<{
     readonly row: ComputedWeaknessRow;
@@ -799,26 +774,6 @@ const DIFF_UPPER_LABEL: Readonly<Record<Difficulty, string>> = {
   challenge: 'CHALLENGE',
 };
 
-const MOVE_CAT_TITLE: Readonly<Record<V2MoveCategory, string>> = {
-  PHY: 'Physical',
-  SPC: 'Special',
-  STA: 'Status',
-  '': '',
-};
-
-const MOVE_CAT_INDEX: Readonly<Record<V2MoveCategory, number>> = {
-  PHY: 1,
-  SPC: 2,
-  STA: 0,
-  '': 0,
-};
-
-const STAT_MOD_CLASS: Readonly<Record<'up' | 'dn' | '', string>> = {
-  up: ' up',
-  dn: ' dn',
-  '': '',
-};
-
 const CAP_STAMP_CLASS: Readonly<Record<Difficulty, string>> = {
   easy: 'v2-cap-stamp is-easy',
   normal: 'v2-cap-stamp is-normal',
@@ -892,7 +847,7 @@ export function buildScoutingInnerHtml(
               .join('');
             return (
               '<div class="v2-heat-row">' +
-              `<i class="t-img t-bg-${esc(row.typeSlug)}" role="img" aria-label="${esc(row.typeName)}" title="${esc(row.typeName)}"></i>` +
+              typeIconHtml(row.typeName, row.typeSlug) +
               `<div class="v2-heat-segs" style="grid-template-columns:repeat(${Math.max(1, row.total)},minmax(0,1fr))">${segsHtml}</div>` +
               `<span class="v2-heat-val">${row.count}/${row.total}</span>` +
               '</div>'
@@ -995,7 +950,7 @@ function renderOffenseAndGearCellHtml(mons: ReadonlyArray<V2RosterMon>, opts?: V
       ? topCoverage
           .map(
             ([slug, info]) =>
-              `<span class="v2-rs-cov-chip"><i class="t-img t-bg-${esc(slug)}" role="img" aria-label="${esc(info.name)}" title="${esc(info.name)}"></i><span class="v2-rs-cov-cnt">×${info.count}</span></span>`,
+              `<span class="v2-rs-cov-chip">${typeIconHtml(info.name, slug)}<span class="v2-rs-cov-cnt">×${info.count}</span></span>`,
           )
           .join('')
       : '<span class="v2-rs-sub">Standard coverage</span>';
@@ -1094,7 +1049,7 @@ function renderRosterSummaryCellHtml(mons: ReadonlyArray<V2RosterMon>, opts?: V2
               .join('');
             return (
               '<div class="v2-rs-wk-row">' +
-              `<i class="t-img t-bg-${esc(row.typeSlug)}" role="img" aria-label="${esc(row.typeName)}" title="${esc(row.typeName)}"></i>` +
+              typeIconHtml(row.typeName, row.typeSlug) +
               `<div class="v2-rs-wk-mons">${monChips}</div>` +
               `<span class="v2-rs-ratio-wrap"><span class="v2-rs-bar" aria-hidden="true"><span class="v2-rs-bar-fill tp-${esc(row.typeSlug)}" style="width:${pct}%"></span></span><span class="v2-rs-ratio">${row.count}/${row.total}</span></span>` +
               '</div>'
@@ -1171,12 +1126,12 @@ function renderRosterSummaryCellHtml(mons: ReadonlyArray<V2RosterMon>, opts?: V2
   );
 }
 
-function renderMonWeaknessStripHtml(
+function monDefense(
   mon: V2RosterMon,
   typeIndexMap: ReadonlyMap<string, number>,
   mutableTypes: Array<string>,
   mutableEff: Array<Array<number>>,
-): string {
+) {
   const indices: Array<number> = [];
   for (const tp of mon.types) {
     const idx = typeIndexMap.get(normalizeTypeSlug(tp));
@@ -1184,237 +1139,107 @@ function renderMonWeaknessStripHtml(
       indices.push(idx);
     }
   }
-  if (indices.length === 0) {
-    return '';
-  }
-  const def = computeMonDefense(indices, mon.ability, mutableTypes, mutableEff);
-  const weakItems: Array<{ readonly ti: number; readonly mult: number }> = [];
-  for (const ti of def.quadWeak) {
-    weakItems.push({ ti, mult: 4 });
-  }
-  for (const ti of def.doubleWeak) {
-    weakItems.push({ ti, mult: 2 });
-  }
-  if (weakItems.length === 0) {
-    return '<div class="v2-mc-weak"><span class="v2-mc-wk-lbl">WEAK</span><span class="v2-mc-wk-none">None</span></div>';
-  }
-  const shown = weakItems.slice(0, 4);
-  const pillsHtml = shown
-    .map(({ ti, mult }) => {
-      const tName = mutableTypes[ti] || 'Normal';
-      const slug = normalizeTypeSlug(tName);
-      if (mult >= 3.5) {
-        return (
-          `<span class="v2-mc-wk-item is-quad" title="4x weak to ${esc(tName)}">` +
-          '<span class="v2-mc-wk-4x">4×</span>' +
-          `<i class="t-img t-bg-${esc(slug)}" role="img" aria-label="${esc(tName)}"></i>` +
-          '</span>'
-        );
-      }
-      return `<i class="t-img t-bg-${esc(slug)}" role="img" aria-label="${esc(tName)}" title="2x weak to ${esc(tName)}"></i>`;
-    })
-    .join('');
-  const extraCount = weakItems.length - shown.length;
-  const moreHtml = extraCount > 0 ? `<span class="v2-mc-wk-more">+${extraCount}</span>` : '';
-  return `<div class="v2-mc-weak"><span class="v2-mc-wk-lbl">WEAK</span><div class="v2-mc-wk-pills">${pillsHtml}${moreHtml}</div></div>`;
+  return computeMonDefense(indices, mon.ability, mutableTypes, mutableEff);
 }
 
-export function renderV2LedgerGridHtml(
-  mons: ReadonlyArray<V2RosterMon>,
+const mountedRosters = new WeakMap<HTMLElement, ReturnType<typeof mount>>();
+
+export function releaseRosters(root: HTMLElement) {
+  const children = root.querySelectorAll<HTMLElement>('[data-battle-roster]');
+  for (const node of mountedRosters.has(root) ? [root, ...children] : children) {
+    const component = mountedRosters.get(node);
+    if (component) {
+      void unmount(component);
+      mountedRosters.delete(node);
+    }
+  }
+}
+
+export function mountRoster(
+  target: HTMLElement,
+  mons: readonly V2RosterMon[],
   bossSlug?: string,
   summaryOpts?: V2LedgerSummaryOptions,
-): string {
-  if (mons.length === 0) {
-    return '<div class="v2-ledger-empty">Roster details unavailable.</div>';
+) {
+  const prev = mountedRosters.get(target);
+  if (prev) {
+    void unmount(prev);
   }
+  target.dataset['battleRoster'] = '';
+  const members = rosterMembers(mons, bossSlug, summaryOpts);
+  const summary = mons.length > 1 && mons.length % 2 === 1 ? renderRosterSummaryCellHtml(mons, summaryOpts) : '';
+  mountedRosters.set(
+    target,
+    untrack(() => mount(BattleRoster, { target, props: { members, summary } })),
+  );
+}
 
+export function rosterMembers(mons: readonly V2RosterMon[], bossSlug?: string, summaryOpts?: V2LedgerSummaryOptions) {
   const typesList = summaryOpts?.ctx?.types.length ? summaryOpts.ctx.types : TYPES;
   const typeEffList = summaryOpts?.ctx?.typeEff.length ? summaryOpts.ctx.typeEff : TYPE_EFF;
   const typeIndexMap = getEffectiveTypeIndexMap(typesList);
   const mutableTypes = [...typesList];
   const mutableEff = typeEffList.map((row) => [...row]);
 
-  const cells = mons
-    .map((mon) => {
-      const roleBadges: Array<string> = [];
-      if (mon.isLead) {
-        roleBadges.push('<span class="v2-role is-lead">LEAD</span>');
-      }
-      if (mon.isAce) {
-        roleBadges.push('<span class="v2-role is-ace">ACE</span>');
-      }
+  return mons.map((mon) => {
+    const resolvedGender = mon.gender ?? (mon.trMonKey ? getTrainerMons()[mon.trMonKey]?.g : undefined);
+    const genderBadgeHtml = formatGenderBadgeHtml(
+      resolvedGender,
+      'absolute bottom-[2px] right-[3px] text-[9px]! pointer-events-none',
+    );
 
-      const typeTags = mon.types
-        .map((tp) => {
-          const slug = normalizeTypeSlug(tp);
-          return `<i class="t-img t-bg-${esc(slug)}" role="img" aria-label="${esc(tp)}" title="${esc(tp)}"></i>`;
-        })
-        .join('');
+    const weaknesses = monDefense(mon, typeIndexMap, mutableTypes, mutableEff).weakAll;
 
-      const hasMonClick = Boolean(mon.trMonKey || mon.dexId > 0);
-      const hdrClickAttr = mon.trMonKey
-        ? ` data-trmon="${esc(mon.trMonKey)}"`
-        : mon.dexId > 0
-          ? ` data-dex="${mon.dexId}"`
-          : '';
-      const hdrCls = hasMonClick ? 'v2-mc-hdr is-interactive cursor-pointer' : 'v2-mc-hdr';
-      const mediaCls = hasMonClick ? 'v2-mc-media relative transition-colors' : 'v2-mc-media relative';
+    const moves = mon.moves.map((move) => {
+      const category = resolveMoveCategory(move, summaryOpts?.ctx);
+      const row = move.id ? (lookupMoveRow(summaryOpts?.ctx?.movesDb, Number(move.id)) ?? MOVES[move.id]) : undefined;
+      return {
+        ...move,
+        category: category ? MOVE_CAT_INDEX[category] : null,
+        priority: move.priority ?? Number(row?.[9] ?? 0),
+      };
+    });
 
-      const nameEl =
-        mon.dexId > 0
-          ? `<span role="button" tabindex="0" class="v2-mc-name cursor-pointer transition-colors" data-dex="${mon.dexId}" title="Open ${esc(mon.name)} Pokédex entry">${esc(mon.name)}</span>`
-          : hasMonClick
-            ? `<span class="v2-mc-name transition-colors">${esc(mon.name)}</span>`
-            : `<span class="v2-mc-name">${esc(mon.name)}</span>`;
-
-      const resolvedGender = mon.gender ?? (mon.trMonKey ? getTrainerMons()[mon.trMonKey]?.g : undefined);
-      const genderBadgeHtml = formatGenderBadgeHtml(
-        resolvedGender,
-        'absolute bottom-[2px] right-[3px] text-[9px]! pointer-events-none',
-      );
-
-      const lvAttrs =
-        mon.lvBase > 0 && mon.lvTid
-          ? ` data-lv-b="${mon.lvBase}" data-lv-tid="${esc(mon.lvTid)}" data-lv-d="${mon.lvDelta}" data-lv-p="Lv "`
-          : '';
-
-      const lvTagHtml = `<span class="v2-lv-tag shrink-0 font-mono text-[10px] font-semibold text-muted-foreground tabular-nums"${lvAttrs}>Lv ${mon.lv}</span>`;
-
-      const abValHtml = mon.ability
-        ? mon.abilityKey
-          ? `<span role="button" tabindex="0" class="clk-inline text-[11px] font-semibold [color:var(--body-ink)] truncate hover:text-milestone-fg hover:underline underline-offset-2 cursor-pointer transition-colors" data-ab-link="${esc(mon.abilityKey)}">${esc(mon.ability)}</span>`
-          : `<span class="text-[11px] font-semibold [color:var(--body-ink)] truncate">${esc(mon.ability)}</span>`
-        : '<span class="text-[11px] text-muted-foreground">-</span>';
-
-      const abGroupHtml =
-        '<div class="inline-flex items-center gap-1 min-w-0">' +
-        '<span class="font-mono text-[8.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground mr-0.5 shrink-0">ABILITY</span>' +
-        abValHtml +
-        '</div>';
-
-      const itemGroupHtml = mon.item
-        ? '<div class="inline-flex items-center gap-1 min-w-0 shrink-0 max-w-[52%]">' +
-          '<span class="font-mono text-[8.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground mr-0.5 shrink-0">ITEM</span>' +
-          (mon.itemKey
-            ? `<span role="button" tabindex="0" class="v2-mc-item clk-inline text-[11px] font-semibold truncate hover:text-milestone-fg hover:underline underline-offset-2 cursor-pointer transition-colors" data-item-link="${esc(mon.itemKey)}">${esc(mon.item)}</span>`
-            : `<span class="v2-mc-item text-[11px] font-semibold truncate">${esc(mon.item)}</span>`) +
-          '</div>'
-        : '';
-
-      let maxThreatStat = 0;
-      for (let si = 1; si < 6; si++) {
-        const sv = mon.stats[si]?.value ?? 0;
-        if (sv > maxThreatStat) {
-          maxThreatStat = sv;
-        }
-      }
-
-      const statsHtml = STAT_SHORT_LABELS.map((lbl, idx) => {
-        const entry = mon.stats[idx];
-        const val = entry ? entry.value : 0;
-        const mod = entry?.mod ?? '';
-        const modCls = STAT_MOD_CLASS[mod];
-        const isPeak = idx > 0 && maxThreatStat > 0 && val >= maxThreatStat;
-        const peakCls = isPeak
-          ? mod
-            ? ' border-t-2 border-t-primary/70'
-            : ' border-t-2 border-t-primary/70 bg-surface-elevated/60'
-          : ' border-t-2 border-t-transparent';
-        const statTitle = isPeak ? ` title="${lbl} ${val} (primary stat)"` : '';
-        return `<div class="v2-st${modCls}${peakCls}"${statTitle}><span>${lbl}</span><strong>${val > 0 ? val : '-'}</strong></div>`;
-      }).join('');
-
-      const weakHtml = renderMonWeaknessStripHtml(mon, typeIndexMap, mutableTypes, mutableEff);
-
-      const movesHtml = mon.moves
-        .map((mv) => {
-          const mvSlug = normalizeTypeSlug(mv.type);
-          const stabCls = mv.stab ? ' stab' : '';
-          const cat = resolveMoveCategory(mv, summaryOpts?.ctx);
-          const catHtml = cat
-            ? `<i class="cat-img cat-bg-${MOVE_CAT_INDEX[cat]}" role="img" aria-label="${MOVE_CAT_TITLE[cat]}" title="${MOVE_CAT_TITLE[cat]}"></i>`
-            : '<span class="v2-mv-cat"></span>';
-          const isStatusMove = cat === 'STA';
-          const weightColorCls = isStatusMove
-            ? 'font-medium text-muted-foreground'
-            : mv.stab
-              ? 'font-bold text-foreground'
-              : 'font-medium text-foreground/90';
-          const mvRowCls = mv.id
-            ? 'v2-mv group/mv hover:bg-surface-elevated active:bg-secondary cursor-pointer rounded-[3px] transition-colors'
-            : 'v2-mv';
-          const mvRowAttrs = mv.id
-            ? ` role="button" tabindex="0" data-move-link="${esc(mv.id)}" title="Open ${esc(mv.name)} move details (${esc(mv.type)})"`
-            : '';
-          const hoverTextCls = mv.id ? ' group-hover/mv:text-milestone-fg transition-colors' : '';
-          const nameMarkup = `<span class="v2-mv-nm${stabCls} ${weightColorCls}${hoverTextCls}">${esc(mv.name)}</span>`;
-          return (
-            `<div class="${mvRowCls}"${mvRowAttrs}>` +
-            `<span class="v2-mv-bar tp-${esc(mvSlug)}" title="${esc(mv.type)}"></span>` +
-            nameMarkup +
-            catHtml +
-            `<span class="v2-mv-pw">${esc(formatMovePower(mv.power))}</span>` +
-            '</div>'
-          );
-        })
-        .join('');
-
-      const trMonAttr = mon.trMonKey ? ` data-trmon="${esc(mon.trMonKey)}"` : '';
-      const stTmkAttr = mon.trMonKey ? ` data-st-tmk="${esc(mon.trMonKey)}"` : '';
-
-      return (
-        `<article class="v2-mon-cell${mon.isAce ? ' is-ace' : ''}"${trMonAttr}>` +
-        '<div class="v2-mc-grid">' +
-        '<div class="v2-mc-left">' +
-        `<div class="${hdrCls}"${hdrClickAttr}>` +
-        `<div class="${mediaCls}">${renderMonMediaHtml(mon, bossSlug)}${genderBadgeHtml}</div>` +
-        '<div class="v2-mc-id min-w-0">' +
-        `<div class="v2-mc-name-row flex items-center gap-1.5 min-w-0">${nameEl}${lvTagHtml}${roleBadges.join('')}</div>` +
-        `<div class="v2-mc-types">${typeTags}</div>` +
-        '</div>' +
-        '</div>' +
-        `<div class="v2-mc-meta">${abGroupHtml}${itemGroupHtml}</div>` +
-        `<div class="v2-mc-stats"${stTmkAttr}>${statsHtml}</div>` +
-        weakHtml +
-        '</div>' +
-        '<div class="v2-mc-right-pane">' +
-        '<div class="v2-mc-mv-hdr"><span>MOVESET</span><span>CAT · BP</span></div>' +
-        `<div class="v2-mc-moves">${movesHtml}</div>` +
-        '</div>' +
-        '</div>' +
-        '</article>'
-      );
-    })
-    .join('');
-
-  const summaryCellHtml =
-    mons.length > 1 && mons.length % 2 === 1 ? renderRosterSummaryCellHtml(mons, summaryOpts) : '';
-
-  return `<div class="v2-ledger-grid">${cells}${summaryCellHtml}</div>`;
+    return {
+      partyKey: mon.trMonKey || undefined,
+      level: mon.lv,
+      lead: mon.isLead,
+      ace: mon.isAce,
+      ability: mon.ability,
+      item: mon.item,
+      stats: mon.stats.map((stat) => stat.value),
+      up: mon.stats.findIndex((stat) => stat.mod === 'up'),
+      down: mon.stats.findIndex((stat) => stat.mod === 'dn'),
+      moves,
+      dossier: {
+        name: mon.name,
+        dexId: mon.dexId,
+        types: mon.types,
+        abilityKey: mon.abilityKey,
+        itemKey: mon.itemKey,
+        lvBase: mon.lvBase,
+        lvDelta: mon.lvDelta,
+        lvTid: mon.lvTid,
+        media: renderMonMediaHtml(mon, bossSlug) + genderBadgeHtml,
+        weaknesses,
+        typeNames: mutableTypes,
+      },
+    };
+  });
 }
 
-export function upgradeTrackerActionPill(lbl: HTMLLabelElement, idle: string, done: string): void {
-  const cb = lbl.querySelector<HTMLInputElement>('input.trk-cb[data-trk]');
-  if (!cb) {
-    return;
+function populateBossRosters(root: HTMLElement, data: ExtractedBossSpread, ctx?: EditorialHydrationContext) {
+  for (const mode of ['easy', 'normal', 'challenge'] as const) {
+    const pane = root.querySelector<HTMLElement>(`.v2-mode-pane[data-v2-mode="${mode}"]`);
+    if (pane) {
+      mountRoster(pane, data.hydratedRosters[mode], data.bossSlug, {
+        ctx,
+        capLv: getCapForDiff(data, mode),
+        diffLabel: DIFF_UPPER_LABEL[mode],
+        hasLeftScout: true,
+      });
+    }
   }
-  lbl.classList.remove('trk-cb-only', 'trk-pill-sm');
-  lbl.classList.add('trk-pill-lbl', 'trk-action-pill');
-  lbl.dataset['trkVerbIdle'] = idle;
-  lbl.dataset['trkVerbDone'] = done;
-
-  const isDone = cb.checked;
-  lbl.classList.toggle('trk-done', isDone);
-  let span = lbl.querySelector<HTMLElement>('.trk-pill-txt');
-  if (!span) {
-    span = lbl.ownerDocument.createElement('span');
-    span.className = 'trk-pill-txt';
-    lbl.append(span);
-  }
-  span.dataset['trkIdle'] = idle;
-  span.dataset['trkDone'] = done;
-  span.textContent = isDone ? done : idle;
-  lbl.setAttribute('aria-label', isDone ? `${done}: click to unmark` : idle);
 }
 
 const PLAYBOOK_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?/gu;
@@ -2186,6 +2011,40 @@ function renderPlaybookPlansListHtml(
     .join('');
 }
 
+function rosterPlans(mons: readonly V2RosterMon[]): V2PlaybookPlan[] {
+  const plans = mons.map((mon) => {
+    const types = computeV2WeaknessHeat([mon]).map((row) => row.typeName);
+    const speed = mon.stats[5]?.value;
+    const sections = [];
+    if (types.length) {
+      const physical = (mon.stats[2]?.value ?? 0) < (mon.stats[4]?.value ?? 0);
+      const category = mon.stats[2]?.value === mon.stats[4]?.value ? '' : physical ? 'physical ' : 'special ';
+      sections.push({
+        kicker: 'Counterplay',
+        html: esc(
+          `Use ${category}attacks that hit ${mon.name} for super effective damage. Good options include ${types.join(' or ')}.`,
+        ),
+      });
+    }
+    if (speed) {
+      const priority = mon.moves.filter((move) => (move.priority ?? 0) > 0).map((move) => move.name);
+      sections.push({
+        kicker: 'Speed',
+        html: esc(
+          `Aim for at least ${speed + 1} Speed to move first at equal priority before modifiers.` +
+            (priority.length ? ` Watch for priority moves like ${priority.join(' and ')}.` : ''),
+        ),
+      });
+    }
+    return { title: mon.name, tag: `Lv ${mon.lv}`, sections, counters: [] };
+  });
+  return plans.filter((plan) => plan.sections.length);
+}
+
+export function rosterPlaybook(mons: readonly V2RosterMon[], id: string): string {
+  return renderV2StandalonePlaybookHtml(rosterPlans(mons), id);
+}
+
 export function renderV2StandalonePlaybookHtml(
   plans: ReadonlyArray<V2PlaybookPlan>,
   groupId: string,
@@ -2203,6 +2062,11 @@ export function renderV2StandalonePlaybookHtml(
     renderPlaybookPlansListHtml(plans, groupId, openFirst, ctx) +
     '</div>'
   );
+}
+
+function campaignPlaybook(data: ExtractedBossSpread, mons: readonly V2RosterMon[], ctx?: EditorialHydrationContext) {
+  const trilogy = typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3';
+  return renderPlaybookHtml(trilogy ? { ...data, plans: rosterPlans(mons) } : data, ctx);
 }
 
 function renderPlaybookHtml(data: ExtractedBossSpread, ctx?: EditorialHydrationContext): string {
@@ -2279,6 +2143,10 @@ function syncBossSpreadDiffUi(
     dossierBtn.dataset['trainerLink'] = activeTid;
   }
 
+  const advice = spread.querySelector<HTMLElement>('[data-roster-advice]');
+  if (advice) {
+    advice.innerHTML = campaignPlaybook(data, activeMons, ctx);
+  }
   const scoutBand = spread.querySelector<HTMLElement>('.v2-scout-band');
   if (scoutBand) {
     scoutBand.innerHTML = buildScoutingInnerHtml(activeMons, diff, capLv, ctx);
@@ -2305,16 +2173,31 @@ export function upgradeBossSpreadV2(spread: HTMLElement, ctx?: EditorialHydratio
   }
 
   const data = extractBossSpreadData(spread);
+  renderBossSpreadV2(spread, { ...data, rosterAdvice: true }, ctx);
+}
+
+export function renderBossSpreadV2(
+  spread: HTMLElement,
+  data: ExtractedBossSpread,
+  ctx?: EditorialHydrationContext,
+): void {
   hydrateRostersIfReady(data, ctx);
   bossSpreadStore.set(spread, data);
 
   const doc = spread.ownerDocument;
   const activeDiff = resolveActiveDiff(ctx);
   const trackerLabel = spread.querySelector<HTMLLabelElement>('label.trk-pill-lbl');
-  const badgeBar = spread.querySelector<HTMLElement>('.badge-obtain-bar');
+  const badgeBar = renderBadgeBar(
+    doc,
+    data.bossSlug,
+    data.name,
+    data.rewardHtml,
+    spread.querySelector<HTMLElement>('.badge-obtain-bar'),
+    trackerLabel?.querySelector('input')?.checked ?? false,
+  );
 
   if (trackerLabel) {
-    upgradeTrackerActionPill(trackerLabel, 'Defeated', 'Defeated');
+    upgradeTrackerActionPill(trackerLabel, 'Defeated');
   }
 
   const kickerSegments = data.kicker
@@ -2377,8 +2260,7 @@ export function upgradeBossSpreadV2(spread: HTMLElement, ctx?: EditorialHydratio
   const modePanesHtml = modes
     .map((mode) => {
       const hiddenAttr = mode !== activeDiff ? ' hidden' : '';
-      const modeCap = getCapForDiff(data, mode);
-      return `<div class="v2-mode-pane" data-v2-mode="${mode}"${hiddenAttr}>${renderV2LedgerGridHtml(data.hydratedRosters[mode], data.bossSlug, { ctx, capLv: modeCap, diffLabel: DIFF_UPPER_LABEL[mode], hasLeftScout: true })}</div>`;
+      return `<div class="v2-mode-pane" data-v2-mode="${mode}"${hiddenAttr}></div>`;
     })
     .join('');
 
@@ -2394,21 +2276,8 @@ export function upgradeBossSpreadV2(spread: HTMLElement, ctx?: EditorialHydratio
   const wrapper = doc.createElement('div');
   wrapper.className = 'v2-boss-shell';
   wrapper.innerHTML =
-    '<header class="v2-folio-bar">' +
-    `<div class="v2-folio-id"><span class="v2-folio-rule"></span><strong>${esc(kickerLead)}</strong><span>${esc(folioSub)}</span></div>` +
-    '<div class="v2-ctrls">' +
-    '<div class="v2-seg rounded-[4px]" role="group" aria-label="Difficulty">' +
-    `<button type="button" class="rounded-[3px]" data-ed-diff="easy" aria-pressed="${activeDiff === 'easy'}">EASY</button>` +
-    `<button type="button" class="rounded-[3px]" data-ed-diff="normal" aria-pressed="${activeDiff === 'normal'}">NORMAL${normalCap > 0 ? ` ${normalCap}` : ''}</button>` +
-    `<button type="button" class="rounded-[3px]" data-ed-diff="challenge" aria-pressed="${activeDiff === 'challenge'}">CHALLENGE${chalCap > 0 ? ` ${chalCap}` : ''}</button>` +
-    '</div>' +
-    '</div>' +
-    '</header>' +
-    '<div class="ed-boss-tabs is-mobile-only" role="tablist" aria-label="Boss Spread Sections">' +
-    '<button type="button" class="ed-boss-tab active" role="tab" aria-selected="true" data-active="true" data-ed-boss-tab="team">Team</button>' +
-    '<button type="button" class="ed-boss-tab" role="tab" aria-selected="false" data-active="false" data-ed-boss-tab="playbook">Playbook</button>' +
-    '<button type="button" class="ed-boss-tab" role="tab" aria-selected="false" data-active="false" data-ed-boss-tab="scouting">Scouting</button>' +
-    '</div>' +
+    battleHeader(data.name, kickerLead, folioSub, difficultySwitch(activeDiff, 'boss', normalCap, chalCap)) +
+    battleTabs +
     '<div class="v2-boss-spread">' +
     `<aside class="v2-spine" aria-hidden="true"><span>${esc(spineTop)}</span><strong>${esc(spineBottom)}</strong></aside>` +
     '<section class="v2-boss-left">' +
@@ -2432,15 +2301,15 @@ export function upgradeBossSpreadV2(spread: HTMLElement, ctx?: EditorialHydratio
     '<div class="v2-roster-bar" data-ed-boss-panel="team" data-active="true">' +
     `<span data-v2-roster-count="1">TACTICAL ROSTER · ${activeMons.length} POKÉMON</span>` +
     '<span class="v2-roster-acts">' +
-    (activeTid
-      ? `<button type="button" class="v2-calc-btn v2-dossier-btn v2-btn-sm" data-trainer-link="${esc(activeTid)}" data-tr-chal="${esc(data.chalTid)}" title="Open full trainer scouting dossier">Dossier</button>`
-      : '') +
+    (activeTid ? dossierButton(activeTid, data.chalTid) : '') +
     '</span>' +
     '</div>' +
     `<div class="v2-mode-panes" data-ed-boss-panel="team" data-active="true">${modePanesHtml}</div>` +
     '</section>' +
     '</div>' +
-    renderPlaybookHtml(data, ctx);
+    (data.rosterAdvice
+      ? `<div data-roster-advice>${campaignPlaybook(data, activeMons, ctx)}</div>`
+      : renderPlaybookHtml(data, ctx));
 
   if (trackerLabel) {
     const ctrls = wrapper.querySelector('.v2-ctrls');
@@ -2449,6 +2318,8 @@ export function upgradeBossSpreadV2(spread: HTMLElement, ctx?: EditorialHydratio
     }
   }
 
+  releaseRosters(spread);
+  populateBossRosters(wrapper, data, ctx);
   spread.replaceChildren();
   while (wrapper.firstChild) {
     spread.append(wrapper.firstChild);
@@ -2519,20 +2390,7 @@ export function refreshBossSpreadV2(spread: HTMLElement, ctx: EditorialHydration
   const activeDiff = resolveActiveDiff(ctx);
   if (ctx.dataReady) {
     hydrateRostersIfReady(data, ctx);
-    const modes: ReadonlyArray<Difficulty> = ['easy', 'normal', 'challenge'];
-    for (const mode of modes) {
-      const pane = spread.querySelector<HTMLElement>(`.v2-mode-pane[data-v2-mode="${mode}"]`);
-      if (pane) {
-        const modeCap = getCapForDiff(data, mode);
-        pane.innerHTML = renderV2LedgerGridHtml(data.hydratedRosters[mode], data.bossSlug, {
-          ctx,
-          capLv: modeCap,
-          diffLabel: DIFF_UPPER_LABEL[mode],
-          hasLeftScout: true,
-        });
-      }
-    }
-
+    populateBossRosters(spread, data, ctx);
     const easyBtn = spread.querySelector<HTMLElement>('.v2-folio-bar [data-ed-diff="easy"]');
     const normBtn = spread.querySelector<HTMLElement>('.v2-folio-bar [data-ed-diff="normal"]');
     const chalBtn = spread.querySelector<HTMLElement>('.v2-folio-bar [data-ed-diff="challenge"]');
@@ -2566,7 +2424,7 @@ export function refreshBossSpreadV2(spread: HTMLElement, ctx: EditorialHydration
   const cb = spread.querySelector<HTMLInputElement>('.v2-folio-bar input.trk-cb[data-trk]');
   const trkLbl = cb?.closest<HTMLLabelElement>('label.trk-pill-lbl');
   if (trkLbl && isHtmlElement(trkLbl)) {
-    upgradeTrackerActionPill(trkLbl, 'Defeated', 'Defeated');
+    upgradeTrackerActionPill(trkLbl, 'Defeated');
   }
 
   syncBossSpreadDiffUi(spread, data, activeDiff, ctx);

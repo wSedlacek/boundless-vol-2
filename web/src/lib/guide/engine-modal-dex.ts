@@ -1,4 +1,11 @@
+import { loadoutCell, loadoutPanel } from '../components/guide/loadout-panel';
+import { trackerActionPill } from '../components/guide/action-pill';
+import { trainerJump } from '../components/guide/modal-controls';
+import { moveTables, moveTabs } from '../components/guide/move-tables';
+import { battleMon, trainerDetails } from './battle-records';
 import { normalizeKey } from '../text-utils';
+import { getVol3SpeciesSummary, staticAnchorId, keepBaseLocation } from '../vol3-lookup';
+import { appState } from '../state.svelte';
 import { encounterHint } from '../atlas-statics';
 import {
   encounterStatRange,
@@ -22,7 +29,7 @@ import {
   replaceUiEmojis,
   hasRomAnimation,
   loadRomAnimation,
-  resolveAnimatedSpriteUrl,
+  resolveAnimatedSprite,
   esc,
   tpill,
   catImg,
@@ -44,8 +51,6 @@ import {
   dexReady,
   trMonsReady,
   getIdMapSync,
-  getTrainers,
-  getTrainerMons,
   getBossByPidx,
 } from '../data';
 import { isTrk } from '../state.svelte';
@@ -89,6 +94,54 @@ import {
   scrapeTradeMonFields,
   tradeIvsToDisplay,
 } from './engine-renderers';
+
+function locationChip(content: string, anchor: string, tip: string, special: boolean) {
+  const classes = `gm-loc-chip${special ? ' gm-loc-special' : ''}${anchor ? ' gm-loc-link' : ''}`;
+  const title = esc(tip + (anchor ? ' · Click to jump to guide' : ''));
+  return anchor
+    ? `<button type="button" class="${classes}" data-guide-jump="${esc(anchor)}" title="${title}">${content}</button>`
+    : `<span class="${classes}" title="${title}">${content}</span>`;
+}
+
+function findSection(title: string, count: number, content: string) {
+  return `<div class="dex-find-sec flex flex-col gap-1.5"><div class="bp-sec-hdr text-[12px] font-black text-slate-900 [margin:12px_0_5px] flex items-center justify-between gap-1.5 flex-wrap"><span>📍 ${esc(title)}${count ? ` (${count})` : ''}</span></div>${content}</div>`;
+}
+
+function trilogyLocations(name: string): string[] {
+  const info = getVol3SpeciesSummary(name);
+  if (!info) {
+    return [];
+  }
+  const rows: string[] = [];
+  const add = (label: string, detail: string, anchor: string, special = false) => {
+    rows.push(
+      locationChip(
+        `<b>${esc(label)}</b> <span class="gm-loc-meta text-[10.5px] text-sky-700 font-bold min-w-0">${esc(detail)}</span>`,
+        anchor,
+        `${label} · ${detail}`,
+        special,
+      ),
+    );
+  };
+  for (const gift of info.gifts) {
+    add(gift.title, `${gift.location} · Lv ${gift.level}`, gift.id, true);
+  }
+  const shrine = info.staticShrine;
+  if (shrine) {
+    const gate = shrine.requiresBw1Clear ? 'Act 1 Postgame' : `Badge ${shrine.minBadges}+`;
+    add(shrine.location, `${gate} · Static Lv ${shrine.level}`, staticAnchorId(shrine.species), true);
+  }
+  for (const w of info.bw1Wild) {
+    add(w.area, `Act 1 · ${w.method} · ${w.rate}% Lv ${w.minLv}-${w.maxLv}`, w.anchor);
+  }
+  for (const w of info.bw2Wild) {
+    add(w.area, `Act 2 · ${w.method} · ${w.rate}% Lv ${w.minLv}-${w.maxLv}`, `enc-card-${w.encId}`);
+  }
+  for (const j of info.johtoWild) {
+    add(j.area, `Act 3 Johto · ${j.rate}% Lv ${j.minLv}-${j.maxLv}`, `enc-card-${j.encId}`);
+  }
+  return rows;
+}
 
 function renderDexFlavor(formRaw: DexEntry): string {
   const form = formRaw as GuideDexEntry;
@@ -359,19 +412,10 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       if (anc) {
         anc = resolveDexSpecialAnchor(anc, s, tip);
       }
-      const tipTxt = tip || s;
-      const tipAttr = tipTxt ? ` title="${esc(tipTxt)}${anc ? ' · Click to jump to guide' : ''}"` : '';
-      const jumpAttr = anc ? ` data-guide-jump="${esc(anc)}"` : '';
-      const linkCls = anc ? ' gm-loc-link' : '';
       const isSpec =
         /^[⭐🎁🤝🟣💎⚡✨🌿🥚🌌🧬👑☄🌺🪞⚔🎵🏺☀🌙🛡🎭🌟]/u.test(s) ||
         /^(?:Static|Gift|Trade|Grotto|Hidden Grotto|Starter|Boss)/i.test(s);
-      const chip = (content: string) => {
-        const classes = `gm-loc-chip${isSpec ? ' gm-loc-special' : ''}${linkCls}`;
-        return anc
-          ? `<button type="button" class="${classes}"${jumpAttr}${tipAttr}>${content}</button>`
-          : `<span class="${classes}"${tipAttr}>${content}</span>`;
-      };
+      const chip = (content: string) => locationChip(content, anc, tip || s, isSpec);
       const parts = s.split(/\s+[ - –]\s+/);
       if (parts.length >= 2) {
         return chip(
@@ -390,9 +434,20 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       }
       return chip(`${esc(s)}`);
     };
-    const lcList = p.lc || [];
-    if (lcList.length > 0) {
-      locHtml = `<div class="gm-chip-wrap">${lcList.map(fmtLocChip).join('')}</div>`;
+    const isTrilogy = appState.edition === 'vol3';
+    const trilogy = isTrilogy ? trilogyLocations(p.n) : [];
+    const baseLocations = p.lc ?? [];
+    const lcList = isTrilogy
+      ? baseLocations
+          .filter(keepBaseLocation)
+          .map((line) =>
+            line
+              .replace('Reshiram (Dragonspiral Tower)', 'Reshiram (N’s Castle)')
+              .replace('Kyurem (Giant Chasm, Lv 66)', 'Kyurem (Giant Chasm, Lv 75)'),
+          )
+      : baseLocations;
+    if (lcList.length > 0 || trilogy.length > 0) {
+      locHtml = `<div class="gm-chip-wrap">${trilogy.join('')}${lcList.map(fmtLocChip).join('')}</div>`;
     } else {
       const pars: DexEntry[] = [];
       for (const pi of EVO_PARENTS[p.i] || []) {
@@ -475,13 +530,20 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       const itDescHtml =
         !isGift && itRec?.[3] ? `<div class="dex-tm-desc" title="${esc(itRec[3])}">${esc(itRec[3])}</div>` : '';
       const abChip = tm.ab
-        ? `<div class="dex-tm-chip dex-tm-ab-cell"${abRec?.[1] ? ` title="${esc(abRec[1])}"` : ''}><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">${abLbl}</span><span class="clk-inline dex-tm-ab" role="button" tabindex="0" data-ab-link="${esc(abKey)}">${tm.isHa ? 'HA: ' : ''}${esc(tm.ab)}</span>${abDescHtml}</div>`
+        ? loadoutCell(
+            abLbl,
+            `<span class="clk-inline dex-tm-ab" role="button" tabindex="0" data-ab-link="${esc(abKey)}">${tm.isHa ? 'HA: ' : ''}${esc(tm.ab)}</span>${abDescHtml}`,
+            abRec?.[1],
+            true,
+          )
         : '';
-      const itChip = `<div class="dex-tm-chip"${itRec?.[3] ? ` title="${esc(itRec[3])}"` : ''}><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Held Item</span>${
+      const itChip = loadoutCell(
+        'Held Item',
         tm.it
           ? `<span class="clk-inline dex-tm-it" role="button" tabindex="0" data-item-link="${esc(itKey)}">${itIc}${esc(tm.it)}</span>${itDescHtml}`
-          : `<span class="text-muted-foreground font-bold">None</span>`
-      }</div>`;
+          : `<span class="text-muted-foreground font-bold">None</span>`,
+        itRec?.[3],
+      );
       if (isGift) {
         const ballKey = tm.ballKey || '';
         const ballIc =
@@ -512,58 +574,59 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
         ]
           .filter(Boolean)
           .join(' · ');
-        const distChip = `<div class="dex-tm-chip" title="${esc(distTip)}"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Distribution</span><div class="dex-tm-dist-row whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${ballPart}${giftExtraRaw ? `<span class="dex-tm-dist-meta"> · ${esc(giftExtraRaw)}</span>` : ''}</div></div>`;
+        const distChip = loadoutCell(
+          'Distribution',
+          `<div class="dex-tm-dist-row whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${ballPart}${giftExtraRaw ? `<span class="dex-tm-dist-meta"> · ${esc(giftExtraRaw)}</span>` : ''}</div>`,
+          distTip,
+        );
         const stCls = (tm.status && GIFT_STATUS_CLS[tm.status]) || ' is-upcoming';
         const stTxt = (tm.status && GIFT_STATUS_TXT[tm.status]) || 'Upcoming';
         const stPillHtml = `<span class="dex-tm-status${stCls}">${stTxt}${tm.dateTxt ? ` · ${esc(tm.dateTxt)}` : ''}</span>`;
         const noteHtml = tm.text
           ? `<div class="dex-tm-note bg-[var(--surface-elevated)] border-t border-border py-[3px] px-4.5 text-[10.5px] leading-[1.3] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis" title="${esc(tm.text)}">${esc(tm.text)}</div>`
           : '';
-        tmLoadoutHtml = `<div class="dex-tm-box is-gift"><div class="dex-tm-bar flex items-center justify-between gap-2 py-1.5 px-4.5 bg-[var(--surface-elevated)] border-b border-border min-w-0"><span class="dex-tm-bar-ttl font-mono text-[9.5px] font-bold uppercase tracking-[.09em] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(tm.title || 'Mystery Gift')}</span>${stPillHtml}</div><div class="dex-tm-loadout">${abChip}${itChip}${distChip}</div>${noteHtml}</div>`;
+        tmLoadoutHtml = loadoutPanel({
+          variant: 'gift',
+          title: tm.title || 'Mystery Gift',
+          actions: stPillHtml,
+          note: noteHtml,
+          cells: [abChip, itChip, distChip],
+        });
       } else if (isStatic) {
-        const whereChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Location</span><b>${esc(tm.md || tm.tr || 'Unknown')}</b><div class="dex-tm-desc">Lv&nbsp;${tm.lv || '?'} · Level-up moves at encounter</div></div>`;
+        const whereChip = loadoutCell(
+          'Location',
+          `<b>${esc(tm.md || tm.tr || 'Unknown')}</b><div class="dex-tm-desc">Lv&nbsp;${tm.lv || '?'} · Level-up moves at encounter</div>`,
+        );
         const noteHtml = tm.hint
           ? `<div class="dex-tm-note border-t border-border px-4.5 py-2 text-xs leading-5 whitespace-normal text-foreground"><strong>How to encounter</strong> · ${esc(tm.hint)}</div>`
           : '';
-        tmLoadoutHtml = `<div class="dex-tm-box is-static"><div class="dex-tm-bar flex items-center justify-between gap-2 py-1.5 px-4.5 bg-[var(--surface-elevated)] border-b border-border min-w-0"><span class="dex-tm-bar-ttl font-mono text-[9.5px] font-bold uppercase tracking-[.09em] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(tm.title || tm.cat || 'Static Encounter')}</span></div><div class="dex-tm-loadout">${abChip}${itChip}${whereChip}</div>${noteHtml}</div>`;
+        tmLoadoutHtml = loadoutPanel({
+          variant: 'static',
+          title: tm.title || tm.cat || 'Static Encounter',
+          note: noteHtml,
+          cells: [abChip, itChip, whereChip],
+        });
       } else if (tm.kind === 'trade') {
         const natHint = formatNatureHint(tm.nat, tm.pi, tm.mi);
         const natMod = natHint.boost && natHint.drop ? ` · +${natHint.boost} −${natHint.drop}` : '';
-        const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Nature &amp; IVs</span><b>${esc(tm.nat || 'Hardy')}</b><div class="dex-tm-desc">IVs ${esc((tm.iv || []).join('/'))}${natMod} · Lv&nbsp;${tm.lv || '?'}</div></div>`;
+        const natChip = loadoutCell(
+          'Nature & IVs',
+          `<b>${esc(tm.nat || 'Hardy')}</b><div class="dex-tm-desc">IVs ${esc((tm.iv || []).join('/'))}${natMod} · Lv&nbsp;${tm.lv || '?'}</div>`,
+        );
         const whereTarget = resolveWhereMapTarget(tm.tr || '');
         const whereLabel = esc(tm.tr || 'In-Game Trade');
         const whereBody = whereTarget
           ? `<button type="button" class="where-map-link font-bold text-left" data-where-map="${whereMapAttr(whereTarget)}" title="Open map for ${whereLabel}">${whereLabel}</button>`
           : `<b>${whereLabel}</b>`;
-        const whereChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Trade Location</span>${whereBody}<div class="dex-tm-desc">Fixed nature, ability, held item &amp; IV spread</div></div>`;
-        tmLoadoutHtml = `<div class="dex-tm-box is-trade"><div class="dex-tm-bar flex items-center justify-between gap-2 py-1.5 px-4.5 bg-[var(--surface-elevated)] border-b border-border min-w-0"><span class="dex-tm-bar-ttl font-mono text-[9.5px] font-bold uppercase tracking-[.09em] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(tm.title || 'In-Game Trade')} · Loadout</span></div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}${whereChip}</div></div>`;
-      } else if (tm.kind === 'party') {
-        const tmGender = tm.gender ?? tm.g;
-        const gText = tmGender === 2 ? 'Genderless · ' : '';
-        const stLabels: Readonly<Record<number, string>> = {
-          1: 'PAR',
-          2: 'SLP',
-          3: 'FRZ',
-          4: 'BRN',
-          5: 'PSN',
-          6: 'TOX',
-        };
-        const stBadge = tm.battleStatus ? stLabels[tm.battleStatus] || '' : '';
-        const hpTxt =
-          tm.maxHp && tm.maxHp > 0 ? `HP ${tm.hp ?? tm.maxHp}/${tm.maxHp}${stBadge ? ` · ${stBadge}` : ''}` : stBadge;
-        const stageNames = ['Atk', 'Def', 'SpA', 'SpD', 'Spe', 'Acc', 'Eva'];
-        const stageTxt = Array.isArray(tm.stages)
-          ? tm.stages
-              .map((v, idx) => (v ? `${v > 0 ? '+' : ''}${v} ${stageNames[idx]}` : ''))
-              .filter(Boolean)
-              .join(' ')
-          : '';
-        const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${gText}${tm.sh ? 'Shiny · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}${hpTxt ? ` · ${esc(hpTxt)}` : ''}${stageTxt ? ` · ${esc(stageTxt)}` : ''}</div></div>`;
-        const calcBtn =
-          tm.partyIdx === null || tm.partyIdx === undefined
-            ? ''
-            : `<span class="dex-tm-bar-acts"><button type="button" class="gm-walk-btn is-sm is-sec" onclick="event.stopPropagation();closeGuideModal();calcLoadPartySlot(${Number(tm.partyIdx)})" title="Load this Pokémon into the Damage Calculator"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg><span>Load in Calc</span></button></span>`;
-        tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar flex items-center justify-between gap-2 py-1.5 px-4.5 bg-[var(--surface-elevated)] border-b border-border min-w-0"><span class="dex-tm-bar-ttl font-mono text-[9.5px] font-bold uppercase tracking-[.09em] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(sanitizeTrainerLabel(tm.tr || 'Team Party'))} · Loadout</span>${calcBtn}</div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
+        const whereChip = loadoutCell(
+          'Trade Location',
+          `${whereBody}<div class="dex-tm-desc">Fixed nature, ability, held item &amp; IV spread</div>`,
+        );
+        tmLoadoutHtml = loadoutPanel({
+          variant: 'trade',
+          title: (tm.title || 'In-Game Trade') + ' · Loadout',
+          cells: [abChip, itChip, natChip, whereChip],
+        });
       } else {
         const tmGender = tm.gender ?? tm.g;
         const gText = tmGender === 2 ? 'Genderless · ' : '';
@@ -585,25 +648,41 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
               .filter(Boolean)
               .join(' ')
           : '';
-        const natChip = `<div class="dex-tm-chip"><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">Nature &amp; Training</span><b>${esc(tm.nat)}</b><div class="dex-tm-desc">${gText}${tm.sh ? 'Shiny · ' : ''}${tm.mg ? 'Mega Evolves · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}${hpTxt ? ` · ${esc(hpTxt)}` : ''}${stageTxt ? ` · ${esc(stageTxt)}` : ''}</div></div>`;
-        const trRec = tm.tid === null || tm.tid === undefined ? null : getTrainers()[String(tm.tid)];
-        const trWalkBtn =
-          trRec && trRec.a
-            ? `<button type="button" class="gm-walk-btn is-sm" onclick="event.stopPropagation();jumpToTrainerInGuide('${esc(trRec.a)}', ${trRec.a.startsWith('zone-') || trRec.a.startsWith('boss-') || trRec.a.startsWith('ch-') ? 'true' : 'false'})" title="Jump to this trainer in the Walkthrough"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Walkthrough</span></button>`
+        const natChip = loadoutCell(
+          'Nature & Training',
+          `<b>${esc(tm.nat)}</b><div class="dex-tm-desc">${gText}${tm.sh ? 'Shiny · ' : ''}${tm.kind !== 'party' && tm.mg ? 'Mega Evolves · ' : ''}${evTot}&nbsp;EVs · Lv&nbsp;${tm.lv}${hpTxt ? ` · ${esc(hpTxt)}` : ''}${stageTxt ? ` · ${esc(stageTxt)}` : ''}</div>`,
+        );
+        if (tm.kind === 'party') {
+          const calcBtn =
+            tm.partyIdx === null || tm.partyIdx === undefined
+              ? ''
+              : `<button type="button" class="gm-walk-btn is-sm is-sec" onclick="event.stopPropagation();closeGuideModal();calcLoadPartySlot(${Number(tm.partyIdx)})" title="Load this Pokémon into the Damage Calculator"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg><span>Load in Calc</span></button>`;
+          tmLoadoutHtml = loadoutPanel({
+            title: sanitizeTrainerLabel(tm.tr || 'Team Party') + ' · Loadout',
+            actions: calcBtn,
+            cells: [abChip, itChip, natChip],
+          });
+        } else {
+          const trRec = tm.tid === null || tm.tid === undefined ? null : trainerDetails(String(tm.tid));
+          const trWalkBtn = trRec?.a ? trainerJump(trRec.a, 'small') : '';
+          const tmk =
+            tm._tmk ||
+            (tm.tid !== null && tm.tid !== undefined && tm._slot !== '' && tm._slot !== undefined
+              ? `${tm.tid}:${tm._slot}`
+              : '');
+          const trCalcBtn = tmk
+            ? `<button type="button" class="gm-walk-btn is-sm is-sec" onclick="event.stopPropagation();closeGuideModal();calcLoadTrainerMon('${esc(tmk)}')" title="Load ${esc(tm.n || 'this Pokémon')} into the Damage Calculator"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg><span>Calc</span></button>`
             : '';
-        const tmk =
-          tm._tmk ||
-          (tm.tid !== null && tm.tid !== undefined && tm._slot !== '' && tm._slot !== undefined
-            ? `${tm.tid}:${tm._slot}`
-            : '');
-        const trCalcBtn = tmk
-          ? `<button type="button" class="gm-walk-btn is-sm is-sec" onclick="event.stopPropagation();closeGuideModal();calcLoadTrainerMon('${esc(tmk)}')" title="Load ${esc(tm.n || 'this Pokémon')} into the Damage Calculator"><svg class="ui-ic" aria-hidden="true"><use href="#ic-swords"/></svg><span>Calc</span></button>`
-          : '';
-        const fullTeamBtn =
-          tm.tid !== null && tm.tid !== undefined && trRec
-            ? `<button type="button" class="gm-walk-btn is-sm is-sec" data-trainer-link="${tm.tid}" data-card-mode="${esc(tm.cardMode)}" data-tr-hi="${esc(`${tm.tid}:${tm._slot ?? ''}`)}" title="Open trainer dossier &amp; full team"><svg class="ui-ic" aria-hidden="true"><use href="#ic-user"/></svg><span>Full Team</span></button>`
-            : '';
-        tmLoadoutHtml = `<div class="dex-tm-box"><div class="dex-tm-bar flex items-center justify-between gap-2 py-1.5 px-4.5 bg-[var(--surface-elevated)] border-b border-border min-w-0"><span class="dex-tm-bar-ttl font-mono text-[9.5px] font-bold uppercase tracking-[.09em] text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis min-w-0">${esc(sanitizeTrainerLabel(tm.tr))} · Loadout</span><span class="dex-tm-bar-acts">${trWalkBtn}${trCalcBtn}${fullTeamBtn}</span></div><div class="dex-tm-loadout">${abChip}${itChip}${natChip}</div></div>`;
+          const fullTeamBtn =
+            tm.tid !== null && tm.tid !== undefined && trRec
+              ? `<button type="button" class="gm-walk-btn is-sm is-sec" data-trainer-link="${tm.tid}" data-card-mode="${esc(tm.cardMode)}" data-tr-hi="${esc(`${tm.tid}:${tm._slot ?? ''}`)}" title="Open trainer dossier &amp; full team"><svg class="ui-ic" aria-hidden="true"><use href="#ic-user"/></svg><span>Full Team</span></button>`
+              : '';
+          tmLoadoutHtml = loadoutPanel({
+            title: sanitizeTrainerLabel(tm.tr) + ' · Loadout',
+            actions: trWalkBtn + trCalcBtn + fullTeamBtn,
+            cells: [abChip, itChip, natChip],
+          });
+        }
       }
 
       actMoveRows = (tm.mvs || [])
@@ -765,13 +844,10 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     const hasPreEvo = (EVO_PARENTS[p.i] || []).length > 0 && !p.m;
     const hasEvo = _hasEvoFamily(p.i);
     const hasForms = siblings.length > 1;
-    const findCount = lcList.length + trApps.length;
+    const findCount = lcList.length + trApps.length + trilogy.length;
 
-    const availTabs: string[] = [];
-    if (hasActMvs) {
-      availTabs.push('act');
-    }
-    availTabs.push('ls', 'tm', 'tutor', 'egg');
+    const tableTabs = moveTabs(hasActMvs);
+    const availTabs: string[] = [...tableTabs];
     if (hasEvo) {
       availTabs.push('evo');
     }
@@ -855,13 +931,8 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
         'Wild Locations, Gifts & Trainer Appearances',
       );
 
-    const actPaneHtml = hasActMvs
-      ? `<table class="ls-tbl ls-tbl-mvs dex-mv-pane${effTab === 'act' ? ' active' : ''}" data-mv-pane="act"><tbody>${actMoveRows}</tbody></table>`
-      : '';
-    const actHeadHtml = hasActMvs
-      ? `<table class="ls-tbl ls-tbl-mvs ls-head-tbl${effTab === 'act' ? ' active' : ''}" data-mv-head="act"><thead><tr><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>`
-      : '';
-    const isTblTab = effTab === 'act' || effTab === 'ls' || effTab === 'tm' || effTab === 'tutor' || effTab === 'egg';
+    const renderRows = { ls: lsRows, tm: tmRows, tutor: tutorRows, egg: eggRows };
+    const tables = moveTables(effTab, { ...renderRows, act: () => actMoveRows }, tableTabs);
     const evoPaneHtml = hasEvo
       ? `<div class="dex-mv-pane dex-evo-pane${effTab === 'evo' ? ' active' : ''}" data-mv-pane="evo">${renderEvoChain(p.i)}</div>`
       : '';
@@ -887,10 +958,15 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
           return `<div class="dex-mv-pane dex-forms-pane${effTab === 'forms' ? ' active' : ''}" data-mv-pane="forms" data-form-dex="${p.d}"><div class="dex-forms-grid grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[7px] [align-content:start]">${cards}</div></div>`;
         })()
       : '';
+    const locationCount = lcList.length + trilogy.length;
+    const orderedFindHtml = findSection(
+      isTrilogy ? 'Vol. 3 Trilogy (Act 1, Act 2 & Johto)' : 'Vol. 2 Where to Find (Wild, Grotto, Gift & Static)',
+      locationCount,
+      locHtml,
+    );
     const findPaneHtml =
       `<div class="dex-mv-pane dex-find-pane${effTab === 'find' ? ' active' : ''}" data-mv-pane="find">` +
-      `<div class="dex-find-sec flex flex-col gap-1.5"><div class="bp-sec-hdr text-[12px] font-black text-slate-900 [margin:12px_0_5px] flex items-center justify-between gap-1.5 flex-wrap"><span>📍 Where to Find (Wild, Grotto, Gift &amp; Static)${lcList.length > 0 ? ` (${lcList.length})` : ''}</span></div>${locHtml}</div>` +
-      `${wildHeldHtml}${trAppHtml}</div>`;
+      `${orderedFindHtml}${wildHeldHtml}${trAppHtml}</div>`;
 
     const dexEdArt = resolveDexEditorialArt(p);
     const dexEdArtBtnHtml = buildDexEditorialArtToggleHtml(dexEdArt);
@@ -935,20 +1011,12 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
             <div class="dex-mv-tabs sc-mask-x" role="tablist" aria-label="Pokémon Details Tabs">${tabsHtml}</div>
           </div>
           <div class="dex-r-frame flex-[1_1_0] min-h-0 flex flex-col overflow-hidden">
-            <div class="ls-head-bar" id="dex-ls-head"${isTblTab ? '' : ' hidden'}>
-              ${actHeadHtml}
-              <table class="ls-tbl ls-head-tbl${effTab === 'ls' ? ' active' : ''}" data-mv-head="ls"><thead><tr><th>Lv</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>
-              <table class="ls-tbl ls-head-tbl${effTab === 'tm' ? ' active' : ''}" data-mv-head="tm"><thead><tr><th>TM</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>
-              <table class="ls-tbl ls-head-tbl${effTab === 'tutor' ? ' active' : ''}" data-mv-head="tutor"><thead><tr><th>Tutor</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>
-              <table class="ls-tbl ls-head-tbl${effTab === 'egg' ? ' active' : ''}" data-mv-head="egg"><thead><tr><th>Src</th><th>Move</th><th>Type</th><th>Cat</th><th>BP</th><th>Acc</th><th>PP</th></tr></thead></table>
+            <div class="ls-head-bar" id="dex-ls-head"${tables.visible ? '' : ' hidden'}>
+              ${tables.headers}
             </div>
             <div class="sc-shell sc-shell-flush dex-ls-sc" data-sc-for="ls">
               <div class="ls-wrap dex-ls-wrap sc-mask-y">
-                ${actPaneHtml}
-                <table class="ls-tbl dex-mv-pane${effTab === 'ls' ? ' active' : ''}" data-mv-pane="ls"><tbody>${effTab === 'ls' ? lsRows() : ''}</tbody></table>
-                <table class="ls-tbl dex-mv-pane${effTab === 'tm' ? ' active' : ''}" data-mv-pane="tm"><tbody>${effTab === 'tm' ? tmRows() : ''}</tbody></table>
-                <table class="ls-tbl dex-mv-pane${effTab === 'tutor' ? ' active' : ''}" data-mv-pane="tutor"><tbody>${effTab === 'tutor' ? tutorRows() : ''}</tbody></table>
-                <table class="ls-tbl dex-mv-pane${effTab === 'egg' ? ' active' : ''}" data-mv-pane="egg"><tbody>${effTab === 'egg' ? eggRows() : ''}</tbody></table>
+                ${tables.panes}
                 ${evoPaneHtml}
                 ${formsPaneHtml}
                 ${findPaneHtml}
@@ -960,12 +1028,13 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       </div>
     </div>
   </div>`;
-    const anchor = tm?.kind === 'static' ? staticGuideAnchor(lcList, tm.lv, tm.md, getIdMapSync()) : '';
+    const anchor =
+      tm?.encounterAnchor || (tm?.kind === 'static' ? staticGuideAnchor(lcList, tm.lv, tm.md, getIdMapSync()) : '');
     const sheetResult: DexSheetResult = {
       body: bodyHtml,
       foot: infoboxHtml,
       activeTab: effTab,
-      renderRows: { ls: lsRows, tm: tmRows, tutor: tutorRows, egg: eggRows },
+      renderRows,
     };
     if (anchor) {
       sheetResult.encounterAnchor = anchor;
@@ -1207,6 +1276,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       cvs.hidden = true;
     }
     if (img) {
+      img.style.removeProperty('translate');
       img.hidden = false;
     }
 
@@ -1250,15 +1320,16 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       return;
     }
     // Priority 2: Authentic Gen 5 DS pixel-art `gen5ani` GIF for vanilla Gen 1-5 species
-    resolveAnimatedSpriteUrl(monName, isShiny)
+    resolveAnimatedSprite(monName, isShiny)
       .then((animUrl) => {
         if (tok !== _dexAnimToken || !img?.isConnected) {
           return;
         }
         if (animUrl) {
-          img.src = animUrl;
+          img.style.translate = animUrl.offset;
+          img.src = animUrl.url;
         }
-        resolveAnimatedSpriteUrl(monName, !isShiny).catch(() => {});
+        resolveAnimatedSprite(monName, !isShiny).catch(() => {});
       })
       .catch(() => {});
   }
@@ -1346,6 +1417,9 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       isEgg: o.kind === 'egg' || Boolean(o.isEgg),
       cat,
     };
+    if (o.anchor) {
+      payload.encounterAnchor = o.anchor;
+    }
     if (o.guideGift !== undefined) {
       payload.guideGift = o.guideGift;
     }
@@ -1491,6 +1565,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       cat,
       kind,
       hint,
+      ...(card.id.startsWith('vol3-static-') ? { anchor: card.id } : null),
       shiny: !!card.querySelector('[data-mon-shiny]'),
       title: cat || 'Static Encounter',
     });
@@ -1528,12 +1603,14 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     const st = calcTradeStats(bs, iv, ev, lv, pi, mi);
     const mvs = movesAtLevel(p.ls || [], lv);
     const where = loc || 'In-Game Trade';
+    const anchor = el.closest('.gift-page')?.id;
     openDexModal(
       p.i,
       '',
       restoreScroll,
       {
         kind: 'trade',
+        ...(anchor ? { encounterAnchor: anchor } : null),
         f: '',
         tid: 0,
         i: p.i,
@@ -1583,7 +1660,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       );
       return;
     }
-    const rawTm = trMonKey ? getTrainerMons()[trMonKey] : null;
+    const rawTm = trMonKey ? battleMon(trMonKey) : null;
     let tm: ScaledTrainerMon | null = customMon || null;
     if (rawTm) {
       tm = { ...getScaledMon(rawTm, cardMode) };
@@ -1652,10 +1729,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       dexHist.cardMode = cardMode;
     }
     const dexCaught = isTrk(`mon:${p.i}`);
-    const hdrCatchHtml =
-      p.m || p.nt
-        ? ''
-        : `<label class="trk-pill-lbl trk-action-pill dex-hero-chk max-[720px]:h-7 max-[720px]:px-2.5 max-[720px]:text-[11px]${dexCaught ? ' trk-done' : ''}" data-trk-verb-idle="Caught" data-trk-verb-done="Caught" onclick="event.stopPropagation();if(event.detail>0&&document.activeElement&&typeof document.activeElement.blur==='function')document.activeElement.blur()" title="${dexCaught ? 'Caught: click to unmark (D)' : 'Mark Caught (D)'}" aria-label="${dexCaught ? 'Caught: click to unmark' : 'Mark Caught'}"><input type="checkbox" class="trk-cb" data-trk="mon:${p.i}"${dexCaught ? ' checked' : ''}><span class="trk-pill-txt" data-trk-idle="Caught" data-trk-done="Caught">Caught</span><kbd class="trk-kbd max-[720px]:hidden" aria-hidden="true">D</kbd></label>`;
+    const hdrCatchHtml = p.m || p.nt ? '' : trackerActionPill('mon:' + p.i, dexCaught, 'Caught');
     const hdrEncounterHtml = sheet.encounterAnchor
       ? `<button type="button" class="gm-walk-btn is-sm" data-guide-jump="${esc(sheet.encounterAnchor)}" title="Jump to encounter (J)" aria-label="Jump to encounter"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Encounter</span><kbd class="trk-kbd max-[720px]:hidden" aria-hidden="true">J</kbd></button>`
       : '';
@@ -1770,6 +1844,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
         if (cvs) {
           cvs.hidden = true;
         }
+        img.style.removeProperty('translate');
         img.hidden = false;
         img.classList.remove('ed-pixel-sprite');
         img.classList.add('ed-sugimori-art', 'w-full', 'h-full', 'object-contain');

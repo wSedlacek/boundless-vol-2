@@ -166,6 +166,8 @@ static inline uint32_t ow_wander_interval(uint32_t speed, uint32_t seed) {
 }
 
 #define OW_SPAWN_GRACE_TICKS 4u
+/* After a battle, the next adjacent wild Pokémon waits this long before pouncing (~1.5 s). */
+#define OW_POUNCE_COOLDOWN_TICKS 45u
 
 static inline uint32_t ow_notice_ticks(uint32_t tier, int32_t react, uint32_t repel, uint32_t hash) {
     static const uint8_t base[7] = { 5, 8, 10, 14, 18, 13, 9 };

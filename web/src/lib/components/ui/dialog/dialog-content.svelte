@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Dialog as DialogPrimitive } from 'bits-ui';
-  import { Button } from '$lib/components/ui/button/index.js';
+  import CloseButton from '$lib/components/ui/button/close-button.svelte';
   import { cn, type WithoutChildrenOrChild } from '$lib/utils.js';
   import DialogOverlay from './dialog-overlay.svelte';
   import DialogPortal from './dialog-portal.svelte';
@@ -43,10 +43,7 @@
     {#if showCloseButton}
       <DialogPrimitive.Close data-slot="dialog-close">
         {#snippet child({ props })}
-          <Button variant="ghost" class="absolute top-2 right-2" size="icon-sm" {...props}>
-            <span aria-hidden="true" class="icon-[lucide--x] shrink-0 size-4"></span>
-            <span class="sr-only">Close</span>
-          </Button>
+          <CloseButton variant="ghost" class="absolute top-2 right-2" aria-label="Close" {...props} />
         {/snippet}
       </DialogPrimitive.Close>
     {/if}

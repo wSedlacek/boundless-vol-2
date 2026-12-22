@@ -1,3 +1,7 @@
+import { comboOption, positionComboList } from '../components/guide/profile-combobox';
+import { appState } from '../state.svelte';
+import { battleMon, campaignTrainers } from '../guide/battle-records';
+import { nuvemaStarter } from '../vol3-starters';
 import { trainerStages } from '../level-caps-data';
 import type { CapDifficulty } from '../level-caps-data';
 import { profileTabs } from '../profile-controls.svelte';
@@ -6,7 +10,14 @@ import { isElement, isHtmlElement, isHtmlInputElement, isNode } from '../dom-gua
 import { trainerGuideRankMap } from '../trainer-guide-order';
 import type { initProfileEnhancements } from '../profile-enhancements';
 import type { RematchStatus, ShadowTrackerState } from '../save-flags';
-import type { LiveBattleOpponent, LiveBattleState, ParsedMon, ParsedSave, StoredBox } from './save-parser';
+import type {
+  LiveBattleOpponent,
+  LiveBattleState,
+  ParsedMon,
+  ParsedSave,
+  StoredBox,
+  Vol3SaveSummary,
+} from './save-parser';
 import type { DexEntry, Difficulty, ItemRow, MoveRow, PfData, Starter, TrainerMon, TrainerRec } from '../types';
 
 declare const __TRAINER_GUIDE_ORDER__: ReadonlyArray<number> | undefined;
@@ -105,6 +116,7 @@ export interface ProfileState {
   schoolComplete?: boolean;
   specialMatchedIds?: Array<string>;
   memoryLink?: boolean;
+  vol3?: Vol3SaveSummary | null;
   caughtIds: Array<number>;
   seenIds: Array<number>;
   shinySpeciesIds: Array<number>;
@@ -269,6 +281,7 @@ export interface ProgressBreakdown {
   shinyTotal: number;
   altFormsCount: number;
   altFormsTotal: number;
+  bw1BadgeMask: number;
   unovaBadgeMask: number;
   johtoBadgeMask: number;
   trainersDone: number;
@@ -342,8 +355,13 @@ export interface CalcController {
   setActiveSide: (side: 'a' | 'b') => void;
 }
 
+export type ZonePlanMode = 'owned' | 'tracker' | 'last';
+
 export interface TrainerDexController {
+  renderCompare: () => void;
   mountCompareCombos: () => void;
+  renderZonePlan: (host: HTMLElement, mode: ZonePlanMode, query: string, season: number, hideDone: boolean) => void;
+  renderTower: (host: HTMLElement, query: string, hideDone: boolean) => void;
 }
 
 export interface ShinyVaultController {
@@ -367,7 +385,7 @@ export interface UnovaConnectController {
   ucSyncCfgUi: () => void;
   ucDiscoverFromLiveSync: () => Promise<void>;
   ucCheckHealth: () => Promise<any>;
-  ucUploadSaveBytes: (bytes: Uint8Array, defaultLabel?: string) => Promise<void>;
+  uploadSaveFile: (file: File) => Promise<void>;
   refreshUnovaTab: () => void;
 }
 
@@ -454,7 +472,6 @@ export interface ProfileRuntimeCtx {
   pfMountCombo: (host: HTMLElement | null, opts: ComboOptions) => ComboHandle | null;
   openDialog: (dialog: HTMLDialogElement | null) => void;
   closeDialog: (dialog: HTMLDialogElement | null) => void;
-  compareTrainerDexRows: (a: { tid: number }, b: { tid: number }) => number;
 
   readonly sync: SaveSyncController;
   readonly team: TeamBoxesController;
@@ -575,10 +592,6 @@ declare global {
     pfAddBoxMonToPlanner?: (bi: number, slot: number) => void;
     CALC_SET?: (side: 'a' | 'b', prop: string, val: string | number) => void;
     CALC_SET_ARR?: (side: 'a' | 'b', prop: 'ivs' | 'evs' | 'stages', idx: number, val: string | number) => void;
-    calcToggleAiDrawer?: () => void;
-    calcSelectEnemySlot?: (idx: number) => void;
-    calcToggleEnemyKo?: (idx: number) => void;
-    calcResetEnemyKos?: () => void;
     calcClearFightLog?: () => void;
     calcSetMon?: (side: 'a' | 'b', pidx: string | number) => void;
     calcSelectMove?: (side: 'a' | 'b', mid: number) => void;
@@ -603,16 +616,10 @@ declare global {
     shReset?: () => void;
     shDeleteHistory?: (idx: number) => void;
     shOpenFloating?: () => Promise<void>;
-    pfSetZoneMode?: (mode: string) => void;
-    pfToggleZoneRecsAll?: () => void;
-    pfRenderZoneRecs?: () => void;
-    pfToggleTrainerDexAll?: () => void;
-    pfRenderTrainerDex?: () => void;
-    pfOpenTrainerDexRow?: (tid: string | number) => void;
     pfRenderJournal?: () => void;
     pfSetJournalFilter?: (f: string) => void;
     pfClearJournal?: () => void;
-    pfRenderCompare?: () => void;
+
     pfSendCompareToCalc?: () => void;
     pfBackupCurrentSave?: () => Promise<void>;
     pfPinBackup?: (id: number) => Promise<void>;
@@ -633,28 +640,6 @@ export const LS_HOST_KEY = 'bb2_vol2_livesync_host';
 export const LS_PEERS_KEY = 'bb2_vol2_livesync_peers_v1';
 export const LS_RECENT_HOSTS_KEY = 'bb2_vol2_livesync_recent_hosts';
 export const LS_AF_KEY = 'bb2_vol2_ls_autofollow_v1';
-
-export const UNOVA_BADGES: ReadonlyArray<readonly [string, string, string]> = [
-  ['Basic', 'Cheren', 'boss-cheren'],
-  ['Toxic', 'Roxie', 'boss-roxie'],
-  ['Insect', 'Burgh', 'boss-burgh'],
-  ['Bolt', 'Elesa', 'boss-elesa'],
-  ['Quake', 'Clay', 'boss-clay'],
-  ['Jet', 'Skyla', 'boss-skyla'],
-  ['Legend', 'Drayden', 'boss-drayden'],
-  ['Wave', 'Marlon', 'boss-marlon'],
-];
-
-export const JOHTO_BADGES: ReadonlyArray<readonly [string, string, string]> = [
-  ['Zephyr', 'Falkner', 'boss-falkner'],
-  ['Hive', 'Bugsy', 'boss-bugsy'],
-  ['Plain', 'Whitney', 'boss-whitney'],
-  ['Fog', 'Morty', 'boss-morty'],
-  ['Storm', 'Chuck', 'boss-chuck'],
-  ['Mineral', 'Jasmine', 'boss-jasmine'],
-  ['Glacier', 'Pryce', 'boss-pryce'],
-  ['Rising', 'Clair', 'boss-clair'],
-];
 
 export const GEN_RANGES: ReadonlyArray<readonly [string, number, number]> = [
   ['Gen 1 · Kanto', 1, 151],
@@ -821,10 +806,6 @@ export function toggleCalcRollsDrawer(): void {
   }
 }
 
-export function trainerTrackKey(tid: number): string {
-  return (typeof window.trkKeyForTid === 'function' ? window.trkKeyForTid(tid) : null) || `tr:${tid}`;
-}
-
 export function wireSaveDrop(el: Element | null, onFile: (file: File) => Promise<void>): void {
   if (!el) {
     return;
@@ -909,15 +890,7 @@ export function __loadJsQr(): Promise<void> {
   return _jsQrPromise;
 }
 
-export function popcount(n: number): number {
-  let c = 0;
-  let x = n | 0;
-  while (x) {
-    x &= x - 1;
-    c++;
-  }
-  return c;
-}
+export { popcount } from './campaign-badges';
 
 export function parseHexBitmap(hex: string | null | undefined, startId: number, maxBits: number): Array<number> {
   const out: Array<number> = [];
@@ -991,16 +964,28 @@ export function createComboBoxFactory(
   }
 
   let _comboBossCache: Array<ComboItem> | null = null;
-  let bossDifficulty = '';
+  let bossFilter = '';
   function _getComboBosses(): Array<ComboItem> {
     const rawDiff = document.documentElement.dataset['diff'];
     const diff: CapDifficulty = rawDiff === 'easy' || rawDiff === 'challenge' ? rawDiff : 'normal';
-    if (_comboBossCache && bossDifficulty === diff) {
+    const starter = nuvemaStarter(appState.giftChoices);
+    const filter = `${diff}:${appState.edition}:${starter}`;
+    if (_comboBossCache && bossFilter === filter) {
       return _comboBossCache;
     }
     const rawMap = typeof getTrainerMons === 'function' ? getTrainerMons() || {} : {};
     const list: Array<ComboItem> = [];
-    for (const [k, raw] of Object.entries(rawMap)) {
+    const entries = Object.entries(rawMap);
+    const act1 = campaignTrainers({}, appState.edition, starter);
+    for (const tr of Object.values(act1)) {
+      for (const key of tr.k) {
+        const mon = battleMon(key);
+        if (mon) {
+          entries.push([key, mon]);
+        }
+      }
+    }
+    for (const [k, raw] of entries) {
       if (raw?.i === null || raw?.i === undefined) {
         continue;
       }
@@ -1009,20 +994,22 @@ export function createComboBoxFactory(
         continue;
       }
       const trNm = raw.tr || k.split(':')[0] || 'Trainer';
+      const location = act1[raw.tid]?.loc;
+      const suffix = location ? ` · Act 1 · ${location}` : '';
       const stages = trainerStages(Number(raw.tid), diff);
       for (const stage of stages.length ? stages : [null]) {
         const scaled = getScaledMon(raw, diff, stage?.id);
         list.push({
           val: stage ? k + '@' + stage.id : k,
-          label: `${trNm} - ${p.n}${stage ? ' · ' + stage.label : ''}`,
+          label: `${trNm} - ${p.n}${suffix}${stage ? ' · ' + stage.label : ''}`,
           sub: `Lv ${scaled.lv || '?'}${scaled.it ? ' · ' + scaled.it : ''}`,
           slug: p.s,
           types: p.t || [],
-          search: `${trNm} ${p.n} ${scaled.it || ''} ${raw.ab || ''} ${raw.md || ''}`.toLowerCase(),
+          search: `${trNm}${suffix} ${p.n} ${scaled.it || ''} ${raw.ab || ''} ${raw.md || ''}`.toLowerCase(),
         });
       }
     }
-    bossDifficulty = diff;
+    bossFilter = filter;
     _comboBossCache = list;
     return list;
   }
@@ -1130,11 +1117,13 @@ export function createComboBoxFactory(
       }
     };
 
+    const reposition = () => positionComboList(host, pop);
     const close = (): void => {
       if (!isOpen) {
         return;
       }
       isOpen = false;
+      window.removeEventListener('resize', reposition);
       pop.hidden = true;
       inp.setAttribute('aria-expanded', 'false');
       inp.removeAttribute('aria-activedescendant');
@@ -1171,40 +1160,19 @@ export function createComboBoxFactory(
         return;
       }
       pop.innerHTML = filtered
-        .map((it, idx) => {
-          const optId = `${comboUid}-opt-${idx}`;
-          const isSel = it.val === curVal;
-          const activeCls = (idx === hiIdx ? ' is-hi' : '') + (isSel ? ' is-sel' : '');
-          if (mode === 'move') {
-            return (
-              `<button type="button" id="${optId}" class="pf-combo-opt${activeCls}" data-cidx="${idx}" role="option" aria-selected="${isSel ? 'true' : 'false'}">` +
-              `${tpill(it.type ?? 0)}<span class="pf-combo-nm flex-auto min-w-0 overflow-hidden text-ellipsis whitespace-nowrap flex flex-col">${esc(it.label)}</span>` +
-              `<span class="pf-combo-meta inline-flex items-center gap-[5px] shrink-0 text-[10.5px] tabular-nums">${catImg(it.cat ?? 0)}<b>${it.bp ?? 0}</b></span>` +
-              `</button>`
-            );
-          }
-          const spr = comboSpriteFor(it);
-          if (mode === 'boss') {
-            return (
-              `<button type="button" id="${optId}" class="pf-combo-opt${activeCls}" data-cidx="${idx}" role="option" aria-selected="${isSel ? 'true' : 'false'}">${
-                spr
-                  ? `<img class="pf-combo-opt-spr w-6 h-6 object-contain [image-rendering:pixelated] shrink-0" src="${spr}" alt="" loading="lazy">`
-                  : ''
-              }<span class="pf-combo-nm flex-auto min-w-0 overflow-hidden text-ellipsis whitespace-nowrap flex flex-col"><b>${esc(it.label)}</b><small>${esc(it.sub)}</small></span>` +
-              `</button>`
-            );
-          }
-          return (
-            `<button type="button" id="${optId}" class="pf-combo-opt${activeCls}" data-cidx="${idx}" role="option" aria-selected="${isSel ? 'true' : 'false'}">${
-              spr
-                ? `<img class="pf-combo-opt-spr w-6 h-6 object-contain [image-rendering:pixelated] shrink-0" src="${spr}" alt="" loading="lazy">`
-                : ''
-            }<span class="pf-combo-num">${it.num || ''}</span>` +
-            `<span class="pf-combo-nm flex-auto min-w-0 overflow-hidden text-ellipsis whitespace-nowrap flex flex-col">${esc(it.label)}</span>` +
-            `<span class="pf-combo-types inline-flex gap-[3px] shrink-0">${(it.types || []).map(tpill).join('')}</span>` +
-            `</button>`
-          );
-        })
+        .map((item, index) =>
+          comboOption(
+            item,
+            mode,
+            `${comboUid}-opt-${index}`,
+            index,
+            item.val === curVal,
+            index === hiIdx,
+            comboSpriteFor(item),
+            tpill,
+            catImg,
+          ),
+        )
         .join('');
       inp.setAttribute('aria-activedescendant', `${comboUid}-opt-${hiIdx}`);
     };
@@ -1217,6 +1185,8 @@ export function createComboBoxFactory(
       _activeComboClose = close;
       renderList(initialQ ?? '');
       pop.hidden = false;
+      reposition();
+      window.addEventListener('resize', reposition);
       inp.setAttribute('aria-expanded', 'true');
     };
 
@@ -1229,6 +1199,7 @@ export function createComboBoxFactory(
       opts.onSelect?.(it.val, it);
     };
 
+    inp.addEventListener('blur', close);
     inp.addEventListener('focus', () => {
       if (!isOpen) {
         inp.value = '';

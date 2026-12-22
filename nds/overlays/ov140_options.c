@@ -242,14 +242,6 @@ static void copy_bytes(void* dst, const void* src, uint32_t n) {
     }
 }
 
-// Patched to 0 by tools/build_patch.py --no-3d-bgs so the Options menu omits the 3D BACKDROPS row.
-__attribute__((used, aligned(4)))
-const uint32_t OV140_HAS_3D_BACKDROPS = 1u;
-
-static inline uint32_t ov140_has_3d_backdrops(void) {
-    return *(const volatile uint32_t*)&OV140_HAS_3D_BACKDROPS != 0u;
-}
-
 static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     const uint8_t*      orig_pals = (const uint8_t*)0x0219EED8u;
     const Ov140RowMeta* orig_rows = (const Ov140RowMeta*)0x0219EEEAu;
@@ -268,9 +260,7 @@ static void ov140_configure_menu(Ov140ExtTables* t, uint32_t isChallenge) {
     src_rows[num_rows++] = 4u;    // BUTTON MODE
     src_rows[num_rows++] = 0xFEu; // INSTANT UI (bits 1..3: Instant Text + HP/EXP)
     src_rows[num_rows++] = 0xFDu; // FAST BATTLES (bit 5: 2X battle anims; bit 4 overworld stays off)
-    if (ov140_has_3d_backdrops()) {
-        src_rows[num_rows++] = 15u;   // 3D BACKDROPS (!bit 11)
-    }
+    src_rows[num_rows++] = 15u;   // 3D BACKDROPS (!bit 11)
     src_rows[num_rows++] = 16u;   // BATTLE INFO (bit 12)
     src_rows[num_rows++] = 0xFFu; // OVERWORLD ENC. (Config+0 !bit 15)
     src_rows[num_rows++] = 0xF7u; // BAG AUTO-SORT (Config+0 !bit 14)
@@ -652,9 +642,7 @@ void* c_hook_ov140_after_load(void* arg0, uint8_t* work) {
     uint32_t ei = 0u;
     ext[ei++] = instant_ui;
     ext[ei++] = fast_battles;
-    if (ov140_has_3d_backdrops()) {
-        ext[ei++] = bd3d;
-    }
+    ext[ei++] = bd3d;
     ext[ei++] = binfo;
     ext[ei++] = ow_enc;
     ext[ei++] = (uint8_t)get_cfg_bit(BB2_CFG0_BAG_AUTOSORT_OFF_BIT, 1u);
@@ -708,7 +696,6 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
     c_hook_ov140_commit_vanilla(s);
 
     uint8_t* ext = is_battle_style_locked() ? (s + 4) : (s + 5);
-    uint32_t prevFlags = B2_Collection_GetOptionFlags();
     uint32_t rawColor = s_ov140_color_defaulted ? 0u : (uint32_t)s_ov140_color_val;
     uint32_t flags = (1u << 10) | (((rawColor ^ 0xCu) & 0xFu) << 6);
     uint32_t ei = 0u;
@@ -717,11 +704,7 @@ void c_hook_ov140_save_options(uint32_t* procState, uint32_t unused, uint8_t* wo
     if (instant_ui) flags |= 0x0Eu;
     if (fast_battles) flags |= 0x20u; // bit 5: battle anims. Bit 4 (overworld) stays clear.
     if (instant_ui || fast_battles) flags |= 0x01u;
-    if (ov140_has_3d_backdrops()) {
-        if (ext[ei++] == 0u) flags |= (1u << 11);
-    } else {
-        flags |= (prevFlags & (1u << 11));
-    }
+    if (ext[ei++] == 0u) flags |= (1u << 11);
     if (ext[ei++]) flags |= (1u << 12);
 
     B2_Collection_SetOptionFlags(flags);

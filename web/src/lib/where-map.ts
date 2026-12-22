@@ -8,7 +8,7 @@ import { MAPS_META, ensureCoreLoaded } from './data';
 import { t } from './i18n';
 import { ZONE_TO_GROTTO_IDS } from './specific-anchors';
 
-export type WhereMapTarget = Readonly<{ mode: 'interior' | 'atlas'; zid: number }>;
+export type WhereMapTarget = Readonly<{ mode: 'interior' | 'atlas' | 'chapter'; zid: number }>;
 
 const norm = (s: string): string =>
   String(s || '')
@@ -243,7 +243,7 @@ export const resolveWhereMapTarget = (locText: string): WhereMapTarget | null =>
 
 export const parseWhereMapAttr = (attr: string | null | undefined): WhereMapTarget | null => {
   const raw = String(attr || '').trim();
-  const m = /^(interior|atlas):(\d+)$/u.exec(raw);
+  const m = /^(interior|atlas|chapter):(\d+)$/u.exec(raw);
 
   if (!m) {
     return null;
@@ -259,7 +259,23 @@ type Openers = Readonly<{
   openAtlasZoomByZid?: (zid: number, chId?: string) => void;
 }>;
 
+// Mounted chapter maps own the floor switch, overlay pins and zoomed view.
+const chapterMaps = new Map<number, () => void>();
+
+export function registerChapterMap(zone: number, open: () => void) {
+  chapterMaps.set(zone, open);
+  return () => {
+    if (chapterMaps.get(zone) === open) {
+      chapterMaps.delete(zone);
+    }
+  };
+}
+
 export const openWhereMapTarget = (target: WhereMapTarget, openers: Openers = globalThis as Openers): void => {
+  if (target.mode === 'chapter') {
+    chapterMaps.get(target.zid)?.();
+    return;
+  }
   if (target.mode === 'interior') {
     openers.openInteriorMap?.(target.zid);
 

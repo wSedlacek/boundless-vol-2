@@ -649,7 +649,7 @@ export default [
   ['.trm-mon-spr', 'w-12 h-12 object-contain [image-rendering:pixelated]'],
   [
     '.trm-mon-nm',
-    'flex items-center gap-[5px] flex-nowrap min-w-0 text-[14px] font-black tracking-[-.012em] text-foreground leading-[1.2]',
+    'flex items-center gap-[5px] flex-wrap min-w-0 text-[14px] font-black tracking-[-.012em] text-foreground leading-[1.2]',
   ],
   [
     '.trm-lv-pill',
@@ -707,7 +707,7 @@ export default [
     '.trm-slot.is-link:hover .trm-slot-chev, .trm-slot.is-link:focus-visible .trm-slot-chev',
     'text-milestone-fg [transform:translateX(1.5px)]',
   ],
-  ['.trm-slot.is-link:focus-visible', 'outline-none!'],
+  ['.trm-slot.is-link:focus-visible', 'outline-2! outline-ring! outline-offset-[-2px]!'],
   ['.trm-slot-val', 'flex items-center gap-[5px] min-w-0 text-[11.5px] font-bold text-foreground leading-[1.25]'],
   [
     '.trm-slot-chev',
@@ -726,7 +726,7 @@ export default [
   ['.trm-mv:last-child', '[border-bottom:0]'],
   ['.trm-mv:hover, .trm-mv:focus-visible', 'bg-[var(--surface-elevated)]! [border-bottom-color:var(--border)]!'],
   ['.trm-mv:focus-visible', 'rounded-none [border-bottom-color:transparent]!'],
-  ['.trm-mv-txt', 'whitespace-nowrap overflow-hidden text-ellipsis min-w-0'],
+  ['.trm-mv-txt', 'whitespace-normal [overflow-wrap:anywhere] min-w-0 leading-tight'],
   ['.trm-mv-bp', '[font-family:var(--font-mono)] font-bold text-[10.5px] text-foreground text-right tabular-nums'],
   ['.trm-mv-bp.is-var', 'text-muted-foreground text-[9.5px] uppercase tracking-[.03em]'],
   ['.trm-mv-bp.is-dash', 'text-muted-foreground font-semibold opacity-65'],
@@ -736,17 +736,6 @@ export default [
   ],
   ['.trm-mv-acc.is-risky', 'text-milestone-fg font-bold'],
   ['.trm-mv-acc.is-dash', 'text-muted-foreground opacity-55'],
-
-  // Per-Mon Weaknesses Micro-Footer
-  [
-    '.trm-wk-k',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold uppercase tracking-[.08em] text-destructive shrink-0',
-  ],
-  ['.trm-wk-chip', 'inline-flex items-center gap-0.5 text-[9px] font-black leading-[1]'],
-  [
-    '.trm-wk-chip.is-4x',
-    '[padding:1.5px_4px_1.5px_2px] rounded-[3px] bg-[var(--surface-elevated)] border border-border [border-left:2px_solid_var(--destructive)] text-destructive',
-  ],
 
   // Pinned Modal Footer Bar
   ['.trm-foot-hint .ui-ic', 'w-[13px] h-[13px] shrink-0'],
@@ -1271,24 +1260,6 @@ export default [
   [
     '#guide-modal[data-mtype="tracker"] .tbc-slot.earned',
     'bg-[color-mix(in_oklch,_var(--primary)_8%,_var(--card))]! text-foreground! [box-shadow:inset_0_2px_0_var(--primary)]!',
-  ],
-  [
-    '#guide-modal[data-mtype="tracker"] .trk-cat-grid',
-    'grid! grid-cols-1! sm:grid-cols-6! gap-px! bg-[var(--border)]! border-y! border-border! rounded-none! m-0! p-0!',
-  ],
-  ['#guide-modal[data-mtype="tracker"] .trk-cat-grid > .trk-cat-card', 'col-span-1 sm:col-span-2'],
-  ['#guide-modal[data-mtype="tracker"] .trk-cat-grid > .trk-cat-card:nth-child(10):last-child', 'col-span-full!'],
-  [
-    '#guide-modal[data-mtype="tracker"] .trk-cat-grid > .trk-cat-card:nth-child(13):nth-last-child(2), #guide-modal[data-mtype="tracker"] .trk-cat-grid > .trk-cat-card:nth-child(14):last-child',
-    'col-span-1 sm:col-span-3',
-  ],
-  [
-    '#guide-modal[data-mtype="tracker"] .trk-cat-card',
-    'rounded-none! border-0! bg-none! bg-[var(--card)]! py-2.5! px-3.5! [box-shadow:none]!',
-  ],
-  [
-    '#guide-modal[data-mtype="tracker"] .trk-cat-card:hover',
-    'bg-[var(--surface-elevated)]! [box-shadow:inset_2px_0_0_var(--primary)]!',
   ],
   ['#guide-modal[data-mtype="tracker"] .trk-actions', 'bg-[var(--background)]! py-2.5! px-4! border-t! border-border!'],
   [

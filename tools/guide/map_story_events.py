@@ -107,13 +107,13 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
         },
         {
             'match': ('Story Event', 'Bianca: Heeey'),
-            'label': 'Bianca Installs the Pokédex Habitat List',
-            'sub': 'After Floccesy Ranch & Alder’s House, Bianca upgrades your Pokédex with the Habitat List.',
+            'label': 'Bianca Brings an Amulet Coin',
+            'sub': 'After Floccesy Ranch & Alder’s House, Bianca gives you an Amulet Coin from Professor Juniper.',
             'beat': {
                 'ch': 'ch-1', 'placement': 'area', 'zid': 0, 'after_stage': '1.4', 'order': 25,
-                'badge': 'STORY EVENT · FLOCCESY TOWN', 'title': 'Bianca’s Pokédex Habitat List Upgrade',
-                'body': 'After finishing **Floccesy Ranch** and **Alder’s House** (right as you receive the **Medal Box** and prepare to return to Aspertia), **Bianca** catches up with you on the northeast road of Floccesy Town and installs the **Habitat List** into your Pokédex so you can inspect wild species per route.',
-                'reward': '🎁 Upgrade: Pokédex Habitat List',
+                'badge': 'STORY EVENT · FLOCCESY TOWN', 'title': 'Bianca’s Amulet Coin',
+                'body': 'After finishing **Floccesy Ranch** and **Alder’s House** (right as you receive the **Medal Box** and prepare to return to Aspertia), **Bianca** catches up with you on the northeast road of Floccesy Town with an **Amulet Coin** from Professor Juniper. Give it to a Pokémon that battles Trainers to double the prize money you win.',
+                'reward': '🎁 Item: Amulet Coin',
             },
         },
     ],

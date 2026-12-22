@@ -502,12 +502,3 @@ export function writeGuidePrefSync(key: string, value: string): void {
     }),
   );
 }
-
-export function syncGuideTrackerSet(key: string, checked: boolean): boolean {
-  return GuideAppRuntime.runSync(
-    Effect.gen(function* () {
-      const store = yield* GuideTrackerStore;
-      return yield* store.set(key, checked);
-    }),
-  );
-}

@@ -1,4 +1,10 @@
 <script lang="ts">
+  import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
+  import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
+  import TeamMemberCard from '$lib/components/guide/TeamMemberCard.svelte';
+  import { calcRawStat, findNatureId, getNatureMultipliers } from '$lib/damage-calc';
+  import { STAT_LABELS } from '$lib/components/guide/stats';
+
   import type { Component } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import TutorLearners from './tutor-learners.svelte';
@@ -15,12 +21,12 @@
   import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
   import { Card } from '$lib/components/ui/card';
-  import { Input } from '$lib/components/ui/input';
+  import FilterToolbar from '$lib/components/layout/FilterToolbar.svelte';
   import * as Table from '$lib/components/ui/table';
   import { loadFacilities, loadTutors } from '$lib/extras-data';
   import type { TutorMoveEntry } from '$lib/extras-data';
-  import { loadCore, loadDex, DEX_BY_I, MOVES } from '../lib/data';
-  import { MON_IMG, TYPES, TYPE_EFF, CAT_LBL, BLANK_GIF, loadSpritePack } from '../lib/assets';
+  import { loadCore, loadDex, DEX_BY_I } from '../lib/data';
+  import { TYPES, loadSpritePack } from '../lib/assets';
   import { appState } from '../lib/state.svelte';
   import { tick } from 'svelte';
 
@@ -242,97 +248,15 @@
     }
   }
 
-  function openItem(itemName: string): void {
-    if (itemName && typeof w().openItemModal === 'function') {
-      w().openItemModal(itemName);
-    }
-  }
-
-  const STAT_LABELS = ['HP', 'ATK', 'DEF', 'SPA', 'SPD', 'SPE'] as const;
-
-  const NATURE_STAT_MODS: Readonly<Record<string, readonly [number, number]>> = {
-    lonely: [1, 2],
-    brave: [1, 5],
-    adamant: [1, 3],
-    naughty: [1, 4],
-    bold: [2, 1],
-    relaxed: [2, 5],
-    impish: [2, 3],
-    lax: [2, 4],
-    timid: [5, 1],
-    hasty: [5, 2],
-    jolly: [5, 3],
-    naive: [5, 4],
-    modest: [3, 1],
-    mild: [3, 2],
-    quiet: [3, 5],
-    rash: [3, 4],
-    calm: [4, 1],
-    gentle: [4, 2],
-    sassy: [4, 5],
-    careful: [4, 3],
-  };
-
-  interface FacWeakEntry {
-    readonly slug: string;
-    readonly name: string;
-    readonly quad: boolean;
-  }
-
-  function facTypeSlug(ti: number): string {
-    return (TYPES[ti] || 'normal').toLowerCase();
-  }
-
-  function facMovePower(pw: number): string {
-    return pw === 1 ? 'VAR' : pw > 0 ? String(pw) : '-';
-  }
-
-  function facWeaknesses(typeIds: ReadonlyArray<number> | undefined): Array<FacWeakEntry> {
-    if (!typeIds?.length) {
-      return [];
-    }
-    const out: Array<FacWeakEntry> = [];
-    for (let atk = 0; atk < TYPES.length; atk++) {
-      let mult = 1;
-      for (const def of typeIds) {
-        mult *= TYPE_EFF[atk]?.[def] ?? 1;
-      }
-      if (mult > 1) {
-        const name = TYPES[atk] || '';
-        if (name) {
-          out.push({ slug: name.toLowerCase(), name, quad: mult >= 3.5 });
-        }
-      }
-    }
-    out.sort((a, b) => Number(b.quad) - Number(a.quad));
-    return out;
-  }
-
-  function facComputedStats(
-    base: ReadonlyArray<number> | undefined,
-    lv: number,
-    nature: string | undefined,
-  ): Array<{ readonly lbl: string; readonly val: number; readonly mod: 'up' | 'dn' | ''; readonly peak: boolean }> {
-    const level = lv > 0 ? lv : 50;
-    const natKey = (nature || '').trim().toLowerCase();
-    const natMod = NATURE_STAT_MODS[natKey];
-    const vals = STAT_LABELS.map((lbl, idx) => {
-      const b = base?.[idx] ?? 0;
-      let val = 0;
-      if (b > 0) {
-        if (idx === 0) {
-          val = Math.floor(((2 * b + 31) * level) / 100) + level + 10;
-        } else {
-          const raw = Math.floor(((2 * b + 31) * level) / 100) + 5;
-          const mult = natMod?.[0] === idx ? 1.1 : natMod?.[1] === idx ? 0.9 : 1;
-          val = Math.floor(raw * mult);
-        }
-      }
-      const mod: 'up' | 'dn' | '' = natMod?.[0] === idx ? 'up' : natMod?.[1] === idx ? 'dn' : '';
-      return { lbl, val, mod };
+  function facComputedStats(base: readonly number[] | undefined, lv: number, nature: string | undefined) {
+    const { plus, minus } = getNatureMultipliers(findNatureId(nature));
+    const values = STAT_LABELS.map((_, index) => {
+      const stat = base?.[index];
+      return stat
+        ? calcRawStat(stat, lv > 0 ? lv : 50, 31, 0, index === 0, plus === index ? 1.1 : minus === index ? 0.9 : 1)
+        : 0;
     });
-    const peakVal = vals.reduce((mx, s) => (s.val > mx ? s.val : mx), 0);
-    return vals.map((s) => ({ ...s, peak: peakVal > 0 && s.val === peakVal }));
+    return { values, up: plus, down: minus };
   }
 </script>
 
@@ -347,40 +271,24 @@
   <DirectoryHeader page="app-tutors" />
 
   {#if tutorsData && activePage === 'app-tutors'}
-    <div
-      class="ref-toolbar ed-ref-toolbar ed-ref-toolbar-compact rounded-[8px] border border-border bg-card p-2 mb-3.5 shadow-none lg:flex-row! lg:items-center! lg:gap-2!"
+    <FilterToolbar
+      bind:query={tutorQuery}
+      searchLabel="Search tutor moves, cities or Pokémon"
+      placeholder="Search tutor move, city, or compatible Pokémon..."
+      label="Move tutor"
+      value={tutorFilter}
+      onValueChange={(v) => (tutorFilter = v as typeof tutorFilter)}
+      count={`${filteredTutors.length}/${tutorsData.count}`}
     >
-      <div class="flex items-center gap-2 w-full lg:w-[250px] xl:w-[280px] shrink-0 min-w-0">
-        <Input
-          type="search"
-          class="rp-search ed-ref-search h-8 w-full! max-w-none! flex-1 min-w-0 rounded-[6px] border-border bg-background px-2.5 text-[12px] shadow-none"
-          aria-label="Search tutor moves, cities or Pokémon"
-          placeholder="Search tutor move, city, or compatible Pokémon..."
-          bind:value={tutorQuery}
-        />
-      </div>
-      <RadioGroup.Root
-        aria-label="Move tutor"
-        value={tutorFilter}
-        onValueChange={(v) => (tutorFilter = v as typeof tutorFilter)}
-        class="ref-pills flex flex-wrap items-center gap-1 flex-1 min-w-0"
-      >
-        {#each [['all', `All (${tutorsData.count})`, ''], ['red', 'Driftveil Red (15)', 'red'], ['blue', 'Lentimas Blue (17)', 'blue'], ['yellow', 'Humilau Yellow (13)', 'yellow'], ['green', 'Nacrene Green (15)', 'green'], ['special', 'Special (9)', 'special']] as [key, lbl, dot] (key)}
-          <RadioGroup.Item
-            class={['pill-toggle whitespace-nowrap', { active: tutorFilter === key }]}
-            value={key ?? 'all'}
-          >
-            {#if dot}<i class="ref-shard-dot is-{dot}" aria-hidden="true"></i>{/if}{lbl}
-          </RadioGroup.Item>
-        {/each}
-      </RadioGroup.Root>
-      <span
-        class="shrink-0 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground tabular-nums max-[520px]:hidden lg:ml-auto"
-        aria-live="polite"
-      >
-        {filteredTutors.length}/{tutorsData.count}
-      </span>
-    </div>
+      {#each [['all', `All (${tutorsData.count})`, ''], ['red', 'Driftveil Red (15)', 'red'], ['blue', 'Lentimas Blue (17)', 'blue'], ['yellow', 'Humilau Yellow (13)', 'yellow'], ['green', 'Nacrene Green (15)', 'green'], ['special', 'Special (9)', 'special']] as [key, lbl, dot] (key)}
+        <RadioGroup.Item
+          class={['pill-toggle whitespace-nowrap', { active: tutorFilter === key }]}
+          value={key ?? 'all'}
+        >
+          {#if dot}<i class="ref-shard-dot is-{dot}" aria-hidden="true"></i>{/if}{lbl}
+        </RadioGroup.Item>
+      {/each}
+    </FilterToolbar>
 
     <div
       class="ref-shard-box ed-shard-ledger rounded-[8px] border border-border bg-card overflow-hidden p-0 mb-4 shadow-none"
@@ -447,18 +355,8 @@
                       {m.name}
                     </Button>
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <i
-                        class={`t-img t-bg-${(TYPES[m.type] ?? 'Normal').toLowerCase()}`}
-                        role="img"
-                        aria-label={TYPES[m.type] ?? 'Normal'}
-                        title={TYPES[m.type] ?? 'Normal'}
-                      ></i>
-                      <i
-                        class={`cat-img cat-bg-${m.cat}`}
-                        role="img"
-                        aria-label={CAT_LBL[m.cat] ?? 'Status'}
-                        title={CAT_LBL[m.cat] ?? 'Status'}
-                      ></i>
+                      <TypeIcon name={TYPES[m.type] ?? 'Normal'} />
+                      <CategoryIcon category={m.cat} />
                     </div>
                   </div>
                   {#if m.note}<div class="mt-1 text-xs text-muted-foreground">{m.note}</div>{/if}
@@ -551,36 +449,26 @@
   <DirectoryHeader page="app-facilities" />
 
   {#if facilitiesData && activePage === 'app-facilities'}
-    <div
-      class="ref-toolbar ed-ref-toolbar ed-ref-toolbar-compact rounded-[8px] border border-border bg-card p-2 mb-3.5 shadow-none lg:flex-row! lg:items-center! lg:gap-2!"
+    <FilterToolbar
+      compact
+      bind:query={facQuery}
+      searchLabel="Filter trainers, Pokémon or held items"
+      placeholder="Filter trainer, Pokémon, move, or held item..."
+      label="Battle facility"
+      value={activeVenue?.id ?? ''}
+      onValueChange={(v) => (activeVenueId = v)}
     >
-      <div class="flex items-center gap-2 w-full lg:w-[220px] xl:w-[250px] shrink-0 min-w-0">
-        <Input
-          type="search"
-          class="rp-search ed-ref-search h-8 w-full! max-w-none! flex-1 min-w-0 rounded-[6px] border-border bg-background px-2.5 text-[12px] shadow-none"
-          aria-label="Filter trainers, Pokémon or held items"
-          placeholder="Filter trainer, Pokémon, move, or held item..."
-          bind:value={facQuery}
-        />
-      </div>
-      <RadioGroup.Root
-        aria-label="Battle facility"
-        value={activeVenue?.id ?? ''}
-        onValueChange={(v) => (activeVenueId = v)}
-        class="ref-pills ed-venue-pills flex flex-wrap items-center gap-1 flex-1 min-w-0"
-      >
-        {#each facilitiesData.venues as v (v.id)}
-          <RadioGroup.Item
-            class={['pill-toggle whitespace-nowrap', { active: activeVenue?.id === v.id }]}
-            value={v.id}
-            title={v.name}
-          >
-            <span>{shortVenueLabel(v.name)}</span>
-            <span class="font-mono text-[9.5px] text-muted-foreground tabular-nums">{v.trainers.length}</span>
-          </RadioGroup.Item>
-        {/each}
-      </RadioGroup.Root>
-    </div>
+      {#each facilitiesData.venues as v (v.id)}
+        <RadioGroup.Item
+          class={['pill-toggle whitespace-nowrap', { active: activeVenue?.id === v.id }]}
+          value={v.id}
+          title={v.name}
+        >
+          <span>{shortVenueLabel(v.name)}</span>
+          <span class="font-mono text-[9.5px] text-muted-foreground tabular-nums">{v.trainers.length}</span>
+        </RadioGroup.Item>
+      {/each}
+    </FilterToolbar>
 
     {#if activeVenue}
       {#if FacilityRosterComp}
@@ -633,212 +521,19 @@
                   <div class="rt-party fac-party-grid grid grid-cols-1 gap-px bg-[var(--border)]">
                     {#each tr.mons as m, mi (`${tr.id}-${mi}-${m.i}`)}
                       {@const p = DEX_BY_I[m.i]}
-                      {@const monTypes = p?.t ?? []}
                       {@const stats = facComputedStats(p?.st, m.lv, m.nat)}
-                      {@const weaks = facWeaknesses(monTypes)}
-                      {@const shownWeaks = weaks.slice(0, 4)}
-                      {@const extraWeakCount = Math.max(0, weaks.length - shownWeaks.length)}
-                      <div
-                        class="v2-rt-mon-card fac-mon-card relative bg-card flex flex-col min-w-0 py-3 px-3.5 hover:bg-[var(--surface-elevated)]/30 transition-colors"
-                      >
-                        <div
-                          class="v2-rt-cell-layout grid grid-cols-1 @[440px]:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] @[440px]:items-start gap-y-2 @[440px]:gap-x-4 min-w-0 w-full"
-                        >
-                          <div class="v2-rt-id-col flex flex-col gap-2 min-w-0 w-full">
-                            <div
-                              class="v2-rt-hdr grid grid-cols-[52px_minmax(0,1fr)] items-center gap-2.5 min-h-[52px] min-w-0"
-                            >
-                              {#if p}
-                                <button
-                                  type="button"
-                                  class="appearance-none border-0 bg-transparent p-0 cursor-pointer flex items-center justify-center w-[52px] h-[52px] shrink-0"
-                                  aria-label={`Inspect ${p.n} Lv ${m.lv}`}
-                                  onclick={() => openMon(p.i)}
-                                >
-                                  <img
-                                    class="fac-mon-spr ed-pixel-sprite w-[52px] h-[52px] object-contain shrink-0 drop-shadow-[0_3px_8px_rgba(0,0,0,0.42)]"
-                                    src={MON_IMG[p.s] || BLANK_GIF}
-                                    alt=""
-                                    width="52"
-                                    height="52"
-                                    loading="lazy"
-                                  />
-                                </button>
-                              {:else}
-                                <img
-                                  class="fac-mon-spr ed-pixel-sprite w-[52px] h-[52px] object-contain shrink-0"
-                                  src={BLANK_GIF}
-                                  alt=""
-                                  width="52"
-                                  height="52"
-                                  loading="lazy"
-                                />
-                              {/if}
-                              <div class="flex flex-col gap-1 min-w-0">
-                                <div class="flex items-baseline gap-1.5 min-w-0 flex-wrap">
-                                  {#if p}
-                                    <button
-                                      type="button"
-                                      class="appearance-none border-0 bg-transparent p-0 text-left text-[14px] font-bold text-foreground leading-tight truncate cursor-pointer hover:text-milestone-fg transition-colors"
-                                      onclick={() => openMon(p.i)}
-                                    >
-                                      {p.n}
-                                    </button>
-                                  {:else}
-                                    <b class="text-[14px] font-bold text-foreground leading-tight truncate">#{m.sp}</b>
-                                  {/if}
-                                  <span class="v2-lv-tag">Lv&nbsp;{m.lv}</span>
-                                </div>
-                                {#if monTypes.length > 0}
-                                  <div class="v2-mc-types">
-                                    {#each monTypes as ti (ti)}
-                                      {@const slug = facTypeSlug(ti)}
-                                      <i
-                                        class={`t-img t-bg-${slug}`}
-                                        role="img"
-                                        aria-label={TYPES[ti]}
-                                        title={TYPES[ti]}
-                                      ></i>
-                                    {/each}
-                                  </div>
-                                {/if}
-                              </div>
-                            </div>
-
-                            {#if m.nat || m.it}
-                              <div class="v2-mc-meta">
-                                <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
-                                  {#if m.nat}
-                                    <span
-                                      class="font-mono text-[8px] font-bold tracking-[0.1em] uppercase text-muted-foreground"
-                                    >
-                                      Nature
-                                    </span>
-                                    <span class="font-semibold text-[var(--body-ink)] truncate">{m.nat}</span>
-                                  {/if}
-                                </span>
-                                {#if m.it}
-                                  <span class="inline-flex items-center gap-1.5 min-w-0 shrink-0 max-w-[58%]">
-                                    <span
-                                      class="font-mono text-[8px] font-bold tracking-[0.1em] uppercase text-muted-foreground"
-                                    >
-                                      Item
-                                    </span>
-                                    <button
-                                      type="button"
-                                      class="v2-mc-item appearance-none border-0 bg-transparent p-0 font-semibold cursor-pointer hover:underline underline-offset-2 truncate"
-                                      onclick={() => openItem(m.it)}
-                                    >
-                                      {m.it}
-                                    </button>
-                                  </span>
-                                {/if}
-                              </div>
-                            {/if}
-
-                            <div class="v2-mc-stats" aria-label="Stats">
-                              {#each stats as st (st.lbl)}
-                                <div
-                                  class={[
-                                    'v2-st border-t-2',
-                                    st.mod,
-                                    st.peak ? 'border-t-primary/70 bg-surface-elevated/60' : 'border-t-transparent',
-                                  ]}
-                                >
-                                  <span>{st.lbl}</span>
-                                  <strong>{st.val > 0 ? st.val : '-'}</strong>
-                                </div>
-                              {/each}
-                            </div>
-
-                            <div class="v2-mc-weak">
-                              <span class="v2-mc-wk-lbl">Weak</span>
-                              <div class="v2-mc-wk-pills">
-                                {#if shownWeaks.length > 0}
-                                  {#each shownWeaks as wk (wk.slug)}
-                                    {#if wk.quad}
-                                      <span class="v2-mc-wk-item is-quad" title={`4× weak to ${wk.name}`}>
-                                        <i
-                                          class={`t-img t-bg-${wk.slug}`}
-                                          role="img"
-                                          aria-label={wk.name}
-                                          title={wk.name}
-                                        ></i>
-                                        <span class="v2-mc-wk-4x">4×</span>
-                                      </span>
-                                    {:else}
-                                      <i
-                                        class={`t-img t-bg-${wk.slug}`}
-                                        role="img"
-                                        aria-label={wk.name}
-                                        title={`2× weak to ${wk.name}`}
-                                      ></i>
-                                    {/if}
-                                  {/each}
-                                  {#if extraWeakCount > 0}
-                                    <span class="v2-mc-wk-more">+{extraWeakCount}</span>
-                                  {/if}
-                                {:else}
-                                  <span class="v2-mc-wk-none">None</span>
-                                {/if}
-                              </div>
-                            </div>
-                          </div>
-
-                          {#if m.mvs.length > 0}
-                            <div
-                              class="v2-rt-mvs-col flex flex-col min-w-0 w-full @[440px]:border-l @[440px]:border-border @[440px]:pl-3.5 @[440px]:self-stretch"
-                            >
-                              <div
-                                class="v2-mc-mv-hdr v2-rt-mv-hdr flex! items-center justify-between gap-2 pb-1 mb-0.5 border-b border-border"
-                              >
-                                <span>MOVESET</span>
-                                <span class="inline-flex items-center gap-1">
-                                  <span>Cat</span><span aria-hidden="true">·</span><span>BP</span>
-                                </span>
-                              </div>
-                              <div class="v2-mc-moves">
-                                {#each m.mvs as mid (mid)}
-                                  {@const mv = MOVES[mid]}
-                                  {#if mv}
-                                    {@const mvSlug = facTypeSlug(mv[1])}
-                                    {@const isStab = mv[2] !== 0 && monTypes.includes(mv[1])}
-                                    {@const catTitle = CAT_LBL[mv[2]] || 'Status'}
-                                    <button
-                                      type="button"
-                                      class="v2-mv group/mv appearance-none border-0 bg-transparent text-left w-full hover:bg-surface-elevated active:bg-secondary cursor-pointer rounded-[3px] transition-colors"
-                                      title={`${mv[0]} (${TYPES[mv[1]] ?? ''} · ${catTitle})`}
-                                      onclick={() => openMove(mid)}
-                                    >
-                                      <span class={`v2-mv-bar tp-${mvSlug}`} aria-hidden="true"></span>
-                                      <span
-                                        class={[
-                                          'v2-mv-nm group-hover/mv:text-milestone-fg transition-colors',
-                                          { stab: isStab },
-                                          mv[2] === 0
-                                            ? 'font-medium text-muted-foreground'
-                                            : isStab
-                                              ? 'font-bold text-foreground'
-                                              : 'font-medium text-foreground/90',
-                                        ]}
-                                      >
-                                        {mv[0]}
-                                      </span>
-                                      <i
-                                        class={`cat-img cat-bg-${mv[2]}`}
-                                        role="img"
-                                        aria-label={catTitle}
-                                        title={catTitle}
-                                      ></i>
-                                      <span class="v2-mv-pw">{facMovePower(mv[3])}</span>
-                                    </button>
-                                  {/if}
-                                {/each}
-                              </div>
-                            </div>
-                          {/if}
-                        </div>
-                      </div>
+                      <TeamMemberCard
+                        species={p}
+                        fallback={m.sp}
+                        level={m.lv}
+                        moves={m.mvs}
+                        nature={m.nat || null}
+                        item={m.it}
+                        stats={stats.values}
+                        up={stats.up}
+                        down={stats.down}
+                        inspect={openMon}
+                      />
                     {/each}
                   </div>
                 </Card>
@@ -865,85 +560,6 @@
 </section>
 
 <style>
-  .ed-ref-toolbar :global(.ed-ref-search) {
-    width: 100% !important;
-    max-width: none !important;
-    height: 32px !important;
-    min-height: 32px !important;
-    border-radius: 6px !important;
-    border-color: var(--border) !important;
-    background: var(--background) !important;
-    box-shadow: none !important;
-  }
-
-  .ed-ref-toolbar :global(.pill-toggle) {
-    height: 30px !important;
-    padding: 0 10px !important;
-    border-radius: 6px !important;
-    border: 1px solid var(--border) !important;
-    background: var(--background) !important;
-    color: var(--muted-foreground) !important;
-    font-size: 11.5px !important;
-    font-weight: 500 !important;
-    box-shadow: none !important;
-  }
-
-  .ed-ref-toolbar :global(.pill-toggle:hover) {
-    background: var(--surface-elevated) !important;
-    color: var(--foreground) !important;
-  }
-
-  .ed-ref-toolbar :global(.pill-toggle.active) {
-    background: var(--surface-elevated) !important;
-    color: var(--foreground) !important;
-    border-color: var(--primary) !important;
-    box-shadow: inset 0 -2px 0 var(--primary) !important;
-  }
-
-  .ed-venue-pills :global(.pill-toggle) {
-    gap: 5px;
-    padding-inline: 9px !important;
-  }
-
-  @media (max-width: 1024px) {
-    .ed-ref-toolbar {
-      padding: 8px;
-      gap: 8px;
-    }
-
-    .ed-ref-toolbar :global(.ref-pills) {
-      flex-wrap: nowrap !important;
-      overflow-x: auto !important;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      width: 100%;
-      gap: 6px !important;
-      padding-bottom: 1px;
-    }
-
-    .ed-ref-toolbar :global(.ref-pills::-webkit-scrollbar) {
-      display: none;
-    }
-
-    .ed-ref-toolbar :global(.pill-toggle) {
-      flex: 0 0 auto;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .ed-ref-toolbar :global(.ed-ref-search) {
-      height: 36px !important;
-      min-height: 36px !important;
-      font-size: 16px !important;
-    }
-
-    .ed-ref-toolbar :global(.pill-toggle) {
-      height: 32px !important;
-      padding: 0 11px !important;
-      font-size: 12px !important;
-    }
-  }
-
   .tutor-learners-aside :global(#tutor-learners [role='status']) {
     border-radius: 4px !important;
     border: 1px solid var(--border) !important;

@@ -157,9 +157,9 @@ def _seg_dist(px: float, py: float, ax: float, ay: float, bx: float, by: float) 
     return ((px - cx) ** 2 + (py - cy) ** 2) ** 0.5
 
 
-def _marker_pixels(px, mx: int, my: int, kind: str) -> set[tuple[int, int]]:
+def _marker_pixels(px, mx: int, my: int, kind: str, *, bw1: bool = False) -> set[tuple[int, int]]:
     """Exact pixels of one marker: flood its fill from the pin, then add the ring / square frame."""
-    fill_cols = FILL_COLORS[kind]
+    fill_cols = {(90, 90, 90)} if bw1 and kind != "square" else FILL_COLORS[kind]
     seed = None
     for r in range(0, 4):  # pins are hand-placed; find the nearest fill pixel
         for dy in range(-r, r + 1):
@@ -271,12 +271,13 @@ def layered_hit(feat: list[int], w: int, h: int, radius: int, zones: list[tuple[
     return hit
 
 
-def build(overlay: Path, node_ids: list[str]) -> dict:
+def build(overlay: Path, node_ids: list[str], *, markers=MARKERS, routes=ROUTES,
+          solo=SOLO_ROUTE_NODES, bw1: bool = False) -> dict:
     im = Image.open(overlay).convert("RGBA")
     assert im.size == (W, H), im.size
     px = im.load()
     idx = {nid: i for i, nid in enumerate(node_ids)}
-    for nid in list(MARKERS) + list(ROUTES):
+    for nid in list(markers) + list(routes):
         if nid not in idx:
             raise SystemExit(f"unknown node id in town-map tables: {nid}")
 
@@ -294,8 +295,8 @@ def build(overlay: Path, node_ids: list[str]) -> dict:
         return n_groups - 1
 
     for nid in node_ids:
-        marks = MARKERS.get(nid, [])
-        lines = ROUTES.get(nid, [])
+        marks = markers.get(nid, [])
+        lines = routes.get(nid, [])
         primary = None
         for mx, my, kind in marks:
             g = new_group()
@@ -303,15 +304,15 @@ def build(overlay: Path, node_ids: list[str]) -> dict:
             # its first town marker (or form their own group when the place is only routes + squares)
             if primary is None and (kind != "square" or not lines):
                 primary = g
-            pix = _marker_pixels(px, mx, my, kind)
+            pix = _marker_pixels(px, mx, my, kind, bw1=bw1)
             cx = round(sum(x for x, _ in pix) / len(pix))
             cy = round(sum(y for _, y in pix) / len(pix))
             parts.append({"n": idx[nid], "g": g, "x": cx, "y": cy})
             marker_px.append((len(parts) - 1, pix))
-            if kind in ("square", "small"):
+            if not bw1 and kind in ("square", "small"):
                 zones.append((len(parts) - 1, chebyshev_zone(pix, SQUARE_ZONE, W, H)))
         for line in lines:
-            if nid in SOLO_ROUTE_NODES or primary is None:
+            if nid in solo or primary is None:
                 g = new_group()
                 if primary is None:
                     primary = g
