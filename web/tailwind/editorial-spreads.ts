@@ -48,7 +48,7 @@ export default [
 
   // TrackerCheckbox and zero-CLS mobile touch zones (>=40x40px)
   ['.ed-trk-wrap', 'relative min-h-9 min-w-9 -m-2 p-2'],
-  ['@media (max-width: 720px), (pointer: coarse)', [['.ed-trk-wrap', 'min-h-10 min-w-10 -m-2.5 p-2.5']]],
+  ['@media (max-width: 760px), (pointer: coarse)', [['.ed-trk-wrap', 'min-h-10 min-w-10 -m-2.5 p-2.5']]],
   ['[data-slot="checkbox"][data-tracker]', 'size-4.5 rounded-full [border-width:1.75px]'],
 
   // Tier 1-3 Pokemon cards and zero-shift subgrid layouts
@@ -118,7 +118,7 @@ export default [
     'grid-cols-[minmax(0,_1fr)_auto]',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [[':is(.mp-hero, .sd-card, .mb-card) > .ed-trainer-art', 'h-38 max-w-[40%] opacity-32']],
   ],
 
@@ -182,12 +182,12 @@ export default [
     ],
   ],
   // Mobile (<=720px) 3-tab .ed-boss-tabs switcher (keeps mobile bosses to 1 clean screen)
-  ['@media (min-width: 721px)', [['.boss-spread.ed-dps .ed-boss-tabs.is-mobile-only', 'hidden!']]],
-  ['@media (max-width: 720px)', [['.boss-spread.ed-dps .ed-boss-tabs', 'grid grid-cols-3 gap-1']]],
-  ['@media (max-width: 720px)', [['.boss-spread.ed-dps .ed-boss-tab', 'min-h-10 px-2 text-[11px]']]],
+  ['@media (min-width: 761px)', [['.boss-spread.ed-dps .ed-boss-tabs.is-mobile-only', 'hidden!']]],
+  ['@media (max-width: 760px)', [['.boss-spread.ed-dps .ed-boss-tabs', 'grid grid-cols-3 gap-1']]],
+  ['@media (max-width: 760px)', [['.boss-spread.ed-dps .ed-boss-tab', 'min-h-10 px-2 text-[11px]']]],
   ['@media (max-width: 560px)', [['.boss-spread .mcb-name-row', 'flex-wrap gap-y-1']]],
 
-  ['@media (min-width: 721px)', [['.mp-hero.has-ed-trainer-art > .ed-trainer-art', 'right-[168px]']]],
+  ['@media (min-width: 761px)', [['.mp-hero.has-ed-trainer-art > .ed-trainer-art', 'right-[168px]']]],
 
   // Flush Hairline Strategy Playbook (.ed-playbook + accordions)
   [

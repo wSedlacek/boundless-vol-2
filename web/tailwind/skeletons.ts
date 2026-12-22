@@ -19,7 +19,7 @@ export default [
     'mt-0!',
   ],
   ['#view-guide .vblock:not([data-vb-mounted])', '[--vb-size:var(--vb-desktop)]'],
-  ['@media (max-width: 720px)', [['#view-guide .vblock:not([data-vb-mounted])', '[--vb-size:var(--vb-mobile)]']]],
+  ['@media (max-width: 760px)', [['#view-guide .vblock:not([data-vb-mounted])', '[--vb-size:var(--vb-mobile)]']]],
   // A single tile covers reserved space before the observers can populate it.
   ['#view-guide .vblock:not([data-vb-mounted]), #view-guide .sec-skel', previewPattern],
   // Paint opaque sections separately. A single opaque background on the
@@ -254,7 +254,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.gs-bento, .gs-ctl-grid, .gs-ts-body, .gs-chk-grid, .gs-sec-mini-grid, .gs-grotto-loot', 'grid-cols-[1fr]'],
       ['.gs-mp-topbar, .gs-mp-hero, .gs-mp-body', 'pl-3 pr-3'],

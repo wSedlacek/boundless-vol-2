@@ -157,7 +157,7 @@ export function renderTeamCards(
       const slotBadge =
         tm.kind === 'static'
           ? ''
-          : `<span class="trm-slot-num absolute top-0 left-0 z-1 py-0.5 px-[4.5px] [border-bottom-right-radius:3px] bg-[var(--card)] border-r border-b border-border font-mono text-[7.5px] font-bold tracking-[.06em] leading-[1] text-muted-foreground tabular-nums" title="${idx === 0 && mons.length > 1 ? 'Lead Pokémon' : isAce ? 'Ace Pokémon' : `Team Slot #${idx + 1}`}">${idx === 0 && mons.length > 1 ? 'LEAD' : `#${idx + 1}`}</span>`;
+          : `<span class="trm-slot-num absolute top-0 left-0 z-1 py-0.5 px-[4.5px] [border-bottom-right-radius:3px] bg-[var(--card)] border-r border-b border-border font-mono text-[9px] font-bold tracking-[.06em] leading-[1] text-muted-foreground tabular-nums" title="${idx === 0 && mons.length > 1 ? 'Lead Pokémon' : isAce ? 'Ace Pokémon' : `Team Slot #${idx + 1}`}">${idx === 0 && mons.length > 1 ? 'LEAD' : `#${idx + 1}`}</span>`;
 
       const gBadge = formatGenderBadgeHtml(
         tm.gender ?? tm.g,

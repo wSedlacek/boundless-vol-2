@@ -402,7 +402,7 @@ function _getMaxDecodedMaps(): number {
     }
   }
 
-  if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+  if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {
     return 6;
   }
 

@@ -353,7 +353,7 @@
   .species-k {
     display: none;
   }
-  @media (max-width: 639px) {
+  @media (max-width: 640px) {
     :global(.species-table) thead {
       position: absolute;
       width: 1px;

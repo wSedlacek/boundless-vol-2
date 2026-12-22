@@ -204,7 +204,7 @@
     max-width: 7em;
     text-align: right;
   }
-  @media (min-width: 980px) {
+  @media (min-width: 1081px) {
     .chapters {
       grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     }

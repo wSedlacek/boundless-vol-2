@@ -194,7 +194,7 @@
 {#if appState.profileLoaded}
   {#if isIndex}
     <nav
-      class="tools-index flex flex-col gap-6 w-full max-w-[1200px] box-border [margin:6px_auto_28px] max-[760px]:mb-4 py-0 px-4.5"
+      class="tools-index flex flex-col gap-6 w-full max-w-[1200px] box-border [margin:6px_auto_28px] max-tablet:mb-4 py-0 px-4.5"
       aria-label="All tools"
       {@attach observeGuideIcons}
     >

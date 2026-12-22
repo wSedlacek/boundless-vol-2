@@ -66,7 +66,7 @@
     box-shadow: none !important;
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     /* Keep mobile Trainer Dossier Calc button readable ("Calc"), never an unlabeled 36x36 icon */
     :global(#guide-modal .trm-calc-btn),
     :global(.trm-calc-btn) {

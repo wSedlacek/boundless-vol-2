@@ -304,7 +304,7 @@ describe('modal-scroll boundary & overscroll guard', () => {
     const bootHead = readFileSync(resolve(import.meta.dirname, '../src/boot/head.ts'), 'utf8');
 
     // Touch / unknown pointers: never dock FABs, toasts, or LiveSync to the bottom edge.
-    expect(mobileCss).toContain('@media (max-width: 720px), (hover: none) and (pointer: coarse)');
+    expect(mobileCss).toContain('@media (max-width: 760px), (hover: none) and (pointer: coarse)');
     expect(mobileCss).toContain('.btt-btn hidden!');
     expect(baseCss).toContain('top-[calc(var(--topbar-h,_128px)_+_8px)] bottom-auto');
     expect(toast).toContain('calc(var(--topbar-h, 128px) + var(--toast-gap, 10px))');

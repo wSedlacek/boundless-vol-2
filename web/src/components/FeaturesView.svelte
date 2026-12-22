@@ -589,7 +589,7 @@
                                 </div>
                               {/if}
                               <h4
-                                class="m-0 font-display text-[17.5px] font-extrabold text-foreground leading-snug tracking-tight text-balance"
+                                class="m-0 font-display text-[17px] font-extrabold text-foreground leading-snug tracking-tight text-balance"
                               >
                                 {entry.name}
                               </h4>
@@ -687,7 +687,7 @@
   .matrix-controls {
     display: none;
   }
-  @media (max-width: 880px) {
+  @media (max-width: 900px) {
     .matrix-controls {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));

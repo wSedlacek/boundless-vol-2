@@ -54,7 +54,7 @@
                   : (row.enemyFaster ? t('calc.faster') : t('calc.slower')) + ' (' + row.enemySpe + ')'}
               </div>
             </div>
-            <div class="flex shrink-0 gap-1 max-[540px]:flex-col">
+            <div class="flex shrink-0 gap-1 max-[560px]:flex-col">
               <Button
                 variant="outline"
                 size="sm"

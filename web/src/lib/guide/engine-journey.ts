@@ -58,7 +58,7 @@ function positionTopMenu(w: Element | null): void {
   if (!isHtmlElement(pop) || !btn) {
     return;
   }
-  if (window.innerWidth <= 720) {
+  if (window.innerWidth <= 760) {
     const tr = btn.getBoundingClientRect();
     const popW = pop.offsetWidth || pop.getBoundingClientRect().width || 278;
     const { top, left } = computeTopMenuPosition(tr, popW, window.innerWidth, 8, 12);
@@ -952,7 +952,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     if (sstate.guidePages?.index === index) {
       warmLinkedChapters();
     }
-    if (innerWidth <= 768 || !canWarmGuideText()) {
+    if (innerWidth <= 760 || !canWarmGuideText()) {
       return;
     }
     for (const pack of sstate.sectionPacks[chapter.id] ?? []) {
@@ -990,7 +990,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     // read. Finish those four requests before filling distant text packs.
     await Promise.allSettled([ensureDexLoaded(), ensureTutorsLoaded(), ensureWildHeldLoaded(), ensureTrMonsLoaded()]);
     // Phones can warm the detail dialogs without retaining the whole book.
-    if (sstate.guidePages || innerWidth <= 768) {
+    if (sstate.guidePages || innerWidth <= 760) {
       return;
     }
     const chapters = [...document.querySelectorAll('#view-guide > .chapter')].filter(

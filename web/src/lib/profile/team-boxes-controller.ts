@@ -1615,10 +1615,10 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
         }
         return (
           `<div class="pf-insp-stat${cls}">` +
-          `<span class="pf-insp-slbl text-[8px] font-extrabold text-slate-500">${lb}${si === sp.pi ? '<sup class="pf-nat-mod">+</sup>' : si === sp.mi ? '<sup class="pf-nat-mod">−</sup>' : ''}</span>` +
+          `<span class="pf-insp-slbl text-[9px] font-extrabold text-slate-500">${lb}${si === sp.pi ? '<sup class="pf-nat-mod">+</sup>' : si === sp.mi ? '<sup class="pf-nat-mod">−</sup>' : ''}</span>` +
           `<b class="pf-insp-sval text-[11.5px] font-black tabular-nums leading-[1.2]">${sp.stats[si] ?? 0}</b>` +
           `<span class="pf-insp-siv${ivCls}">IV ${ivVal}</span>` +
-          `<span class="pf-insp-sev text-[8px] font-extrabold text-blue-600">${evVal > 0 ? `+${evVal}` : '·'}</span>` +
+          `<span class="pf-insp-sev text-[9px] font-extrabold text-blue-600">${evVal > 0 ? `+${evVal}` : '·'}</span>` +
           `</div>`
         );
       })
@@ -1944,12 +1944,12 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       const perf = countPerfectIvs(m.ivs);
       const tileGender = m.egg
         ? ''
-        : formatGenderBadgeHtml(m.gender, 'absolute top-[3px] left-1 text-[8.5px]! pointer-events-none');
+        : formatGenderBadgeHtml(m.gender, 'absolute top-[3px] left-1 text-[9px]! pointer-events-none');
       const tileGenderTxt = m.egg ? '' : formatGenderSuffix(m.gender);
       return (
         `<button type="button" class="pf-box-slot${m.shiny ? ' is-shiny' : ''}${isSel ? ' is-selected' : ''}" data-box="${m._box}" data-slot="${m.slot}" onclick="pfSelectBoxMon(${m._box},${m.slot})" ondblclick="pfOpenStoredMonModal(${m._box},${m.slot})" title="${esc(p.n)}${esc(tileGenderTxt)} · ${esc(m._bname)} Slot ${(m.slot || 0) + 1}${itemInfo ? ` · @ ${itemInfo[0]}` : ''}">` +
         `${tileGender}` +
-        `<span class="pf-box-badges absolute top-[3px] right-1 inline-flex items-center gap-0.5">${m.shiny ? '<span class="pf-box-sh" aria-hidden="true">★</span>' : ''}${perf >= 5 ? `<span class="pf-box-ivb text-[8px] font-black py-0 px-[3px] rounded-[3px] [background:rgba(16,185,129,.16)] text-emerald-700">${perf}V</span>` : ''}${itBadge}</span>` +
+        `<span class="pf-box-badges absolute top-[3px] right-1 inline-flex items-center gap-0.5">${m.shiny ? '<span class="pf-box-sh" aria-hidden="true">★</span>' : ''}${perf >= 5 ? `<span class="pf-box-ivb text-[9px] font-black py-0 px-[3px] rounded-[3px] [background:rgba(16,185,129,.16)] text-emerald-700">${perf}V</span>` : ''}${itBadge}</span>` +
         `<img class="pf-box-spr" src="${spr}" alt="${esc(p.n)}" loading="lazy">` +
         `<div class="pf-box-nm text-[10.5px] font-extrabold whitespace-nowrap overflow-hidden text-ellipsis">${m.egg ? 'Egg' : esc(m.nickname || p.n)}</div>` +
         `<div class="pf-box-sub text-[9px]">${sel.value === 'all' ? `${esc(m._bname)} · ` : ''}Lv ${m.level || '?'}</div>` +

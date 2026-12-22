@@ -18,7 +18,7 @@ function selectEdition(root: ParentNode): void {
 
 function selectDifficulty(root: ParentNode): void {
   const difficulty = ds['diff'] === 'easy' || ds['diff'] === 'challenge' ? ds['diff'] : 'normal';
-  const compact = window.matchMedia('(max-width: 720px)').matches;
+  const compact = window.matchMedia('(max-width: 760px)').matches;
   let panes = '';
   for (const card of root.querySelectorAll<HTMLElement>('.diff-card[data-diff-card]')) {
     const mode = card.dataset['diffCard'] || 'normal';

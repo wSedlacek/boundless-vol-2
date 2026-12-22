@@ -158,7 +158,7 @@
                 class="border-0 border-b border-solid border-border last:border-b-0 data-open:bg-[var(--background)]/65 data-open:shadow-[inset_2px_0_0_var(--primary)]"
               >
                 <Accordion.Trigger
-                  class="min-h-12 cursor-pointer items-center gap-3 rounded-none bg-transparent px-3 py-3 text-[14.5px] leading-snug font-bold text-foreground hover:bg-[var(--surface-elevated)] hover:no-underline focus-visible:ring-inset sm:px-4"
+                  class="min-h-12 cursor-pointer items-center gap-3 rounded-none bg-transparent px-3 py-3 text-[14px] leading-snug font-bold text-foreground hover:bg-[var(--surface-elevated)] hover:no-underline focus-visible:ring-inset sm:px-4"
                 >
                   <span
                     class="grid h-6 min-w-7 shrink-0 place-items-center rounded-[4px] border border-border bg-[var(--surface-elevated)] font-mono text-[11px] font-bold text-muted-foreground tabular-nums group-aria-expanded/accordion-trigger:border-[color-mix(in_oklch,var(--primary)_50%,var(--border))] group-aria-expanded/accordion-trigger:bg-[color-mix(in_oklch,var(--primary)_14%,var(--surface-elevated))] group-aria-expanded/accordion-trigger:text-milestone-fg"
@@ -294,7 +294,7 @@
                   class="border-0 border-b border-solid border-border last:border-b-0 data-open:bg-[var(--background)]/65 data-open:shadow-[inset_2px_0_0_var(--primary)]"
                 >
                   <Accordion.Trigger
-                    class="min-h-12 cursor-pointer items-center gap-2 rounded-none bg-transparent px-4 py-3 text-[14.5px] leading-snug font-bold text-foreground hover:bg-[var(--surface-elevated)] hover:no-underline focus-visible:ring-inset"
+                    class="min-h-12 cursor-pointer items-center gap-2 rounded-none bg-transparent px-4 py-3 text-[14px] leading-snug font-bold text-foreground hover:bg-[var(--surface-elevated)] hover:no-underline focus-visible:ring-inset"
                   >
                     <span class="font-bold text-foreground">{group.title}</span>
                   </Accordion.Trigger>
@@ -639,7 +639,7 @@
       margin-top: -46px;
     }
   }
-  @media (max-width: 740px) {
+  @media (max-width: 760px) {
     .law-search {
       flex-wrap: wrap;
     }

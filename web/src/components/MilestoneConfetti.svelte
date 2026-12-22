@@ -36,7 +36,7 @@
 
 {#if activeBurst}
   <div
-    class="pointer-events-none fixed inset-0 z-[100000] overflow-clip [contain:strict] motion-reduce:hidden"
+    class="pointer-events-none fixed inset-0 z-confetti overflow-clip [contain:strict] motion-reduce:hidden"
     aria-hidden="true"
   >
     {#key activeBurst}

@@ -29,7 +29,7 @@ export default [
   [
     '.guide-modal',
     // Edge gutter lives on dialog.guide-modal (higher specificity) in base-topbar.
-    'fixed inset-0 z-2200 hidden items-center justify-center bg-transparent [contain:strict] overscroll-none',
+    'fixed inset-0 z-dialog hidden items-center justify-center bg-transparent [contain:strict] overscroll-none',
   ],
   ['.guide-modal.is-open, .guide-modal[open]', 'flex'],
   ['dialog.guide-modal[data-preparing]:not([open])', 'flex invisible pointer-events-none'],
@@ -127,7 +127,7 @@ export default [
   ['.gm-meta-pill.is-muted', 'text-muted-foreground!'],
   ['.gm-mega-nm', 'text-[15px] font-black [margin:1px_0_3px] text-foreground'],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       [
         '.guide-modal[data-mtype="move"] .gm-shell, .guide-modal[data-mtype="item"] .gm-shell, .guide-modal[data-mtype="ab"] .gm-shell',
@@ -280,7 +280,7 @@ export default [
   ],
   ['.dex-tm-status.is-ended', 'bg-[var(--card)]! text-muted-foreground! border-border!'],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.dex-tm-box', '[grid-column:1_/_-1] m-0! rounded-none!'],
       ['.dex-tm-bar', 'flex-wrap items-center gap-y-1 gap-x-1.5 py-1.5! px-3!'],
@@ -301,7 +301,7 @@ export default [
       ['.dex-tm-loadout', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
       ['.dex-tm-chip', 'py-1.5! px-3! gap-px text-[11px] leading-[1.25]'],
       ['.dex-tm-chip.dex-tm-ab-cell', '[grid-column:1_/_-1]'],
-      ['.dex-tm-lbl', 'text-[8px] mb-0 tracking-[.05em]'],
+      ['.dex-tm-lbl', 'text-[9px] mb-0 tracking-[.05em]'],
       ['.dex-tm-desc', 'text-[10px] leading-[1.3] mt-0 whitespace-normal overflow-visible text-clip'],
       ['.dex-tm-dist-row', 'whitespace-normal overflow-visible text-clip leading-[1.3]'],
       ['.dex-tm-note', 'py-1 px-3 text-[10.5px] leading-[1.35] whitespace-normal overflow-visible text-clip'],
@@ -393,7 +393,7 @@ export default [
   ],
   [
     '.gm-title',
-    'text-[16.5px] font-black text-foreground tracking-[-.015em] leading-[1.22] whitespace-nowrap overflow-hidden text-ellipsis',
+    'text-[16px] font-black text-foreground tracking-[-.015em] leading-[1.22] whitespace-nowrap overflow-hidden text-ellipsis',
   ],
   [
     '.gm-close',
@@ -412,7 +412,7 @@ export default [
   ['.gm-foot .trk-actions', 'py-2.5 px-4 min-h-0'],
   ['html[data-theme="dark"] .gm-foot', '[border-top-color:var(--border)] bg-[var(--background)]'],
   [
-    '@media (max-width: 840px)',
+    '@media (max-width: 900px)',
     [
       ['.guide-modal[data-mtype="dex"] .gm-shell', 'h-auto max-h-[100%] overflow-hidden'],
       ['.guide-modal[data-mtype="dex"] .gm-main', 'block overflow-y-auto overflow-x-hidden overscroll-none'],
@@ -553,7 +553,7 @@ export default [
   ],
 
   // Comfortable touch target for full-size jump buttons on phones (every modal)
-  ['@media (max-width: 720px)', [['.gm-walk-btn:not(.is-sm)', 'h-8 py-0 px-3 text-[12px]']]],
+  ['@media (max-width: 760px)', [['.gm-walk-btn:not(.is-sm)', 'h-8 py-0 px-3 text-[12px]']]],
 
   // Tactical Scouting Bar
   ['.trm-scout-l', 'flex items-center gap-2 flex-wrap min-w-0'],
@@ -565,7 +565,7 @@ export default [
   ['.trm-scout-chip.is-quad', 'bg-[var(--card)]! border-border! [border-left:2px_solid_var(--destructive)]!'],
   [
     '.trm-scout-4x',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold leading-[1] py-[1px] px-1 rounded-[2px] bg-[var(--surface-elevated)] text-destructive border border-border',
+    '[font-family:var(--font-mono)] text-[9px] font-bold leading-[1] py-[1px] px-1 rounded-[2px] bg-[var(--surface-elevated)] text-destructive border border-border',
   ],
   ['.trm-scout-r', 'flex items-center gap-1.5 flex-wrap'],
   [
@@ -632,7 +632,7 @@ export default [
   ],
   [
     '.trm-badge',
-    'inline-flex items-center gap-[3px] shrink-0 h-4.5 py-0 px-1.5 rounded-[4px]! [font-family:var(--font-mono)]! text-[8.5px]! font-semibold! tracking-[.06em]! uppercase whitespace-nowrap border! border-border! bg-[var(--surface-elevated)]! [box-shadow:none]!',
+    'inline-flex items-center gap-[3px] shrink-0 h-4.5 py-0 px-1.5 rounded-[4px]! [font-family:var(--font-mono)]! text-[9px]! font-semibold! tracking-[.06em]! uppercase whitespace-nowrap border! border-border! bg-[var(--surface-elevated)]! [box-shadow:none]!',
   ],
   ['.trm-badge .ui-ic', 'w-2.5 h-2.5'],
   ['.trm-badge-ace', 'bg-[var(--surface-elevated)]! [color:var(--milestone-fg)]! border-border!'],
@@ -662,7 +662,7 @@ export default [
   ['.trm-st-val', 'text-[11.5px] font-bold text-foreground'],
   ['.trm-st-cell.is-plus .trm-st-lbl, .trm-st-cell.is-plus .trm-st-val', 'text-destructive'],
   ['.trm-st-cell.is-minus .trm-st-lbl, .trm-st-cell.is-minus .trm-st-val', '[color:var(--info-fg)]'],
-  ['.trm-st-ev', 'text-[8px] font-bold [color:var(--success-fg)] leading-[1.1] min-h-[9px]'],
+  ['.trm-st-ev', 'text-[9px] font-bold [color:var(--success-fg)] leading-[1.1] min-h-[9px]'],
   ['.trm-st-ev.is-empty', 'invisible'],
 
   // Unified Hairline Loadout Bar
@@ -711,7 +711,7 @@ export default [
     'inline-flex items-center justify-center min-w-6 h-[19px] py-0 px-[5px] rounded-[5px] bg-white [border:1px_solid_#cbd5e1] text-slate-700 [font:inherit] text-[9.5px] font-extrabold [box-shadow:0_1px_0_#cbd5e1]',
   ],
   [
-    '@media (max-width: 780px), (max-height: 600px)',
+    '@media (max-width: 760px), (max-height: 600px)',
     [
       ['.guide-modal[data-mtype="tr"] .gm-body', 'overflow-y-auto block'],
       ['.trm-head', '[padding:11px_12px_10px] [border-bottom:0] bg-transparent'],
@@ -719,7 +719,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 780px)',
+    '@media (max-width: 760px)',
     [
       ['.trm-team', 'grid-cols-[minmax(0,_1fr)]'],
       ['.trm-card.trm-card-span', 'grid-cols-[minmax(0,_1fr)]! gap-px!'],
@@ -787,7 +787,7 @@ export default [
     'inline-block max-w-full box-border overflow-hidden text-ellipsis align-middle',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       [
         '#guide-modal .ls-tbl:not(.ls-tbl-mvs) th:nth-child(1), #guide-modal .ls-tbl:not(.ls-tbl-mvs) td:nth-child(1):not([colspan])',
@@ -996,7 +996,7 @@ export default [
     'text-[10px] font-medium text-muted-foreground!',
   ],
   [
-    '@media (max-height: 760px) and (min-width: 841px)',
+    '@media (max-height: 760px) and (min-width: 901px)',
     [
       ['dialog.guide-modal[data-mtype="dex"]', '[padding-block:10px]!'],
       ['#guide-modal[data-mtype="dex"] .gm-hdr', 'py-2!'],
@@ -1012,7 +1012,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 840px)',
+    '@media (max-width: 900px)',
     [
       ['#guide-modal .dex-cols', 'grid-cols-[minmax(0,_1fr)]! min-h-0!'],
       ['#guide-modal .dex-col-r-inner', 'static! inset-auto!'],
@@ -1155,7 +1155,7 @@ export default [
     'rounded-none! border-0! [border-bottom:1px_solid_var(--border)]! m-0! py-2 px-3.5 text-[11.5px] leading-[1.4]',
   ],
   [
-    '@media (max-width: 780px)',
+    '@media (max-width: 760px)',
     [
       ['#guide-modal[data-mtype="tr"] .trm-team-scroll', 'p-2.5!'],
       ['#guide-modal[data-mtype="tr"] .trm-team', 'gap-2.5!'],

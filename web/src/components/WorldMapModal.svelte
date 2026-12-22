@@ -67,7 +67,7 @@
   const isPage = $derived(mode === 'page');
 
   // Phones get the /map page instead of the modal
-  const MOBILE_MQ = '(max-width: 720px)';
+  const MOBILE_MQ = '(max-width: 760px)';
 
   let modalOpen = $state(false);
   const open = $derived(isPage ? appState.view === 'map' : modalOpen);
@@ -1473,10 +1473,10 @@
     class="wm-hdr flex flex-row items-center justify-between gap-4 shrink-0 h-[48px] min-h-[48px] px-4 border-b border-border bg-card"
   >
     <div class="wm-hdr-left flex items-center self-stretch gap-3 min-w-0">
-      <h2 class="wm-hdr-title shrink-0 m-0 max-[720px]:sr-only" id="wm-title">
+      <h2 class="wm-hdr-title shrink-0 m-0 max-tablet:sr-only" id="wm-title">
         {t('map.titleShort', 'World Map')}
       </h2>
-      <span class="wm-hdr-sep h-4 w-px bg-border shrink-0 max-[720px]:hidden" aria-hidden="true"></span>
+      <span class="wm-hdr-sep h-4 w-px bg-border shrink-0 max-tablet:hidden" aria-hidden="true"></span>
       <div
         class={[
           'wm-hdr-tabs-wrap flex items-stretch self-stretch',
@@ -1492,7 +1492,7 @@
           >
             {#if appState.edition === 'vol3'}
               <Tabs.Trigger value="bw1" class={['wm-reg-btn', { active: bw1 }]}>
-                Act 1<span class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums">
+                Act 1<span class="inline-block max-[900px]:hidden w-[5ch] text-center tabular-nums">
                   ({town.nodes.length})
                 </span>
               </Tabs.Trigger>
@@ -1502,7 +1502,7 @@
                 <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
               {/if}
               {appState.edition === 'vol3' ? 'Act 2' : 'Unova'}<span
-                class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums"
+                class="inline-block max-[900px]:hidden w-[5ch] text-center tabular-nums"
               >
                 {#if dataset}({dataset.regions.unova.nodes.length}){/if}
               </span>
@@ -1511,7 +1511,7 @@
               {#if liveTarget?.region === 'johto'}
                 <span class={['wm-reg-live-dot', { 'is-live': liveIsConnected }]} aria-hidden="true"></span>
               {/if}
-              Johto<span class="inline-block max-[820px]:hidden w-[5ch] text-center tabular-nums">
+              Johto<span class="inline-block max-[900px]:hidden w-[5ch] text-center tabular-nums">
                 {#if dataset}({dataset.regions.johto.nodes.length}){/if}
               </span>
             </Tabs.Trigger>
@@ -1556,7 +1556,7 @@
   {/if}
   <div class={['wm-body', { 'opacity-0': preparing, 'transition-opacity': !preparing }]} inert={preparing}>
     <!-- Left Atlas Stage -->
-    <div class="flex flex-col min-h-0 min-w-0 [@media(max-width:720px)]:contents">
+    <div class="flex flex-col min-h-0 min-w-0 max-tablet:contents">
       <div
         class="wm-stage relative isolate overflow-hidden flex flex-1 flex-col min-h-0 min-w-0 bg-[#050507]"
         style:--wm-ar={STAGE_AR}
@@ -1571,7 +1571,7 @@
         <!-- Hover nameplate: only shown when previewing a different node so the selected city heading never duplicates -->
         {#if !loading && regData && hoveredNode && hoveredNode.id !== activeNodeId}
           <div
-            class="wm-plate absolute top-2.5 left-2.5 max-[820px]:left-13 z-4 max-w-[calc(100%_-_20px)] max-[820px]:max-w-[calc(100%_-_62px)] inline-flex items-center gap-2 [padding:6px_11px_6px_8px] rounded-[9px] [background:rgba(9,_12,_20,_0.78)] [border:1px_solid_rgba(255,_255,_255,_0.12)] [box-shadow:0_4px_14px_rgba(0,_0,_0,_0.3)] [backdrop-filter:blur(8px)] [-webkit-backdrop-filter:blur(8px)] text-slate-50 pointer-events-none"
+            class="wm-plate absolute top-2.5 left-2.5 max-[900px]:left-13 z-4 max-w-[calc(100%_-_20px)] max-[900px]:max-w-[calc(100%_-_62px)] inline-flex items-center gap-2 [padding:6px_11px_6px_8px] rounded-[9px] [background:rgba(9,_12,_20,_0.78)] [border:1px_solid_rgba(255,_255,_255,_0.12)] [box-shadow:0_4px_14px_rgba(0,_0,_0,_0.3)] [backdrop-filter:blur(8px)] [-webkit-backdrop-filter:blur(8px)] text-slate-50 pointer-events-none"
             aria-live="polite"
           >
             <span class="wm-plate-kind">{hoveredNode.type}</span>
@@ -2853,7 +2853,7 @@
     border-bottom: 0 !important;
   }
 
-  @media (max-width: 820px) {
+  @media (max-width: 900px) {
     :global(.wm-modal) {
       border-radius: 0 !important;
     }
@@ -2969,7 +2969,7 @@
     }
 
     :global(.wm-dr-hdr h3) {
-      font-size: 15.5px !important;
+      font-size: 15px !important;
       line-height: 1.2 !important;
     }
 
@@ -2992,7 +2992,7 @@
     }
 
     :global(.wm-kpi span) {
-      font-size: 8.5px !important;
+      font-size: 9px !important;
       letter-spacing: 0.06em !important;
     }
 
@@ -3016,7 +3016,7 @@
     }
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     :global(.wm-modal .wm-walk-btn[data-kbd]::after) {
       display: none !important;
       content: none !important;
@@ -3071,7 +3071,7 @@
     border-color: #34d399;
   }
 
-  @media (max-width: 820px) {
+  @media (max-width: 900px) {
     .wm-live-pill {
       max-width: min(260px, calc(100% - 62px));
     }

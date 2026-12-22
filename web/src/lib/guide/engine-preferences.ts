@@ -634,7 +634,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
     });
     const diffCards = [...document.querySelectorAll('.diff-card[data-diff-card]')].filter(isHtmlElement);
-    const isMobDiff = Boolean(window.matchMedia && window.matchMedia('(max-width: 720px)').matches);
+    const isMobDiff = Boolean(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
     diffCards.forEach((card) => {
       const on = card.dataset['diffCard'] === d;
       const wasOn = card.classList.contains('active');
@@ -1027,7 +1027,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     syncDiffBtns();
     applyDiffScaling(document);
     if (window.matchMedia) {
-      const _mqDiff = window.matchMedia('(max-width: 720px)');
+      const _mqDiff = window.matchMedia('(max-width: 760px)');
       if (_mqDiff.addEventListener) {
         _mqDiff.addEventListener('change', () => {
           syncDiffBtns();

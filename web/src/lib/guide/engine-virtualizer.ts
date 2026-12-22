@@ -1139,7 +1139,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       return;
     }
     const vh = window.innerHeight || 900;
-    const isNarrow = window.innerWidth <= 768;
+    const isNarrow = window.innerWidth <= 760;
     const evictMargin = appState.view === 'guide' ? readingMargin + 200 : isNarrow ? blockMargin + 200 : 7800;
     // Phase 1: Pure layout reads (zero writes  -  avoids N forced reflows!)
     const toEvict: Array<[HTMLElement, number, VBlockCardSpec[] | null]> = [];

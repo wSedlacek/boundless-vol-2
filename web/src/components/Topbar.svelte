@@ -675,7 +675,7 @@
 
 {#if (appState.pwaCanInstall && !appState.pwaStandalone) || appState.pwaUpdateReady}
   <div
-    class="pwa-fab-stack fixed right-[max(16px,_env(safe-area-inset-right))] top-[calc(var(--topbar-h,_88px)_+_8px)] bottom-auto z-95 flex items-center gap-2 pointer-events-none"
+    class="pwa-fab-stack fixed right-[max(16px,_env(safe-area-inset-right))] top-[calc(var(--topbar-h,_88px)_+_8px)] bottom-auto z-app-prompt flex items-center gap-2 pointer-events-none"
   >
     {#if appState.pwaCanInstall && !appState.pwaStandalone}
       <Button
@@ -823,7 +823,7 @@
   :global(.zone-index-fullscreen) {
     position: fixed !important;
     inset: 0 !important;
-    z-index: 1250 !important;
+    z-index: var(--z-index-chapter-index) !important;
     width: 100vw !important;
     height: 100dvh !important;
     max-width: none !important;

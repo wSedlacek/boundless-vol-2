@@ -753,7 +753,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
       ...(p.tm || []).map((b) => TM_STD[b]).filter((v): v is NonNullable<typeof v> => Boolean(v)),
       ...(p.xt || []).map((b) => TM_EXT[Number(b)]).filter((v): v is NonNullable<typeof v> => Boolean(v)),
     ];
-    const mvCols = window.innerWidth <= 720 ? 6 : 7;
+    const mvCols = window.innerWidth <= 760 ? 6 : 7;
     const tmRows = () =>
       tmEntries.length > 0
         ? tmEntries
@@ -1113,7 +1113,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
           headBar && paneKey ? headBar.querySelector<HTMLTableElement>(`[data-mv-head="${paneKey}"]`) : null;
         const row = headTbl?.tHead?.rows[0] || tbl?.tHead?.rows[0];
         if (!row) {
-          return paneKey === 'act' ? (window.innerWidth <= 720 ? 5 : 6) : window.innerWidth <= 720 ? 6 : 7;
+          return paneKey === 'act' ? (window.innerWidth <= 760 ? 5 : 6) : window.innerWidth <= 760 ? 6 : 7;
         }
         const vis = [...row.cells].filter((c) => getComputedStyle(c).display !== 'none').length;
         return vis || row.cells.length || 7;
@@ -1735,7 +1735,7 @@ export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDex
     const dexCaught = isTrk(`mon:${p.i}`);
     const hdrCatchHtml = p.m || p.nt ? '' : trackerActionPill('mon:' + p.i, dexCaught, 'Caught');
     const hdrEncounterHtml = sheet.encounterAnchor
-      ? `<button type="button" class="gm-walk-btn is-sm" data-guide-jump="${esc(sheet.encounterAnchor)}" title="Jump to encounter (J)" aria-label="Jump to encounter"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Encounter</span><kbd class="trk-kbd max-[720px]:hidden" aria-hidden="true">J</kbd></button>`
+      ? `<button type="button" class="gm-walk-btn is-sm" data-guide-jump="${esc(sheet.encounterAnchor)}" title="Jump to encounter (J)" aria-label="Jump to encounter"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Encounter</span><kbd class="trk-kbd max-tablet:hidden" aria-hidden="true">J</kbd></button>`
       : '';
     const dexNavHtml = `${renderDexNavBars(p, tm)}${hdrEncounterHtml}${hdrCatchHtml}`;
     const prepared = ctx.modalShell.showGuideModal(

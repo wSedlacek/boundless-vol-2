@@ -273,7 +273,7 @@
   .reading a:hover {
     text-decoration: underline;
   }
-  @media (max-width: 740px) {
+  @media (max-width: 760px) {
     .gym-examples {
       grid-template-columns: 1fr;
     }

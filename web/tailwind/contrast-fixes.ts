@@ -99,7 +99,7 @@ export default [
     'bg-surface-elevated! text-milestone-fg! border! border-border! rounded-[3px]! [font-family:var(--font-mono)]! text-[10.5px]! font-bold! tracking-[0.04em]! py-0.5! px-1.5! leading-[1.2]!',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [['.trm-mv', 'grid-cols-[3px_minmax(0,_1fr)_36px_30px_34px]! gap-1.5 py-[5px] px-2.5 text-[11px]']],
   ],
 ] satisfies CssRuleList;

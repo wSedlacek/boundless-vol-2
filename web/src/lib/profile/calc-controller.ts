@@ -513,7 +513,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     if (cur !== null) {
       return cur;
     }
-    return typeof window === 'undefined' ? true : window.innerWidth > 720;
+    return typeof window === 'undefined' ? true : window.innerWidth > 760;
   }
 
   function _applySmartDefaultCalcAttacker(): boolean {

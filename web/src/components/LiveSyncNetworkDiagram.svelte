@@ -242,7 +242,7 @@
   }
   .ls-zone-lbl {
     font-family: var(--font-sans);
-    font-size: 9.8px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -269,13 +269,13 @@
   }
   .ls-code {
     font-family: var(--font-mono);
-    font-size: 9.8px;
+    font-size: 10px;
     font-weight: 600;
     fill: var(--foreground);
   }
   .ls-sub {
     font-family: var(--font-sans);
-    font-size: 9.8px;
+    font-size: 10px;
     fill: var(--muted-foreground);
   }
   .ls-edge {
@@ -304,13 +304,13 @@
   }
   .ls-lbl-lan {
     font-family: var(--font-mono);
-    font-size: 9.2px;
+    font-size: 9px;
     font-weight: 700;
     fill: var(--success-fg);
   }
   .ls-lbl-sub {
     font-family: var(--font-sans);
-    font-size: 8.5px;
+    font-size: 9px;
     fill: var(--muted-foreground);
   }
 </style>

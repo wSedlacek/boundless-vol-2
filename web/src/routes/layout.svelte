@@ -336,7 +336,7 @@
       return;
     }
 
-    if (window.matchMedia?.('(max-width: 720px)').matches) {
+    if (window.matchMedia?.('(max-width: 760px)').matches) {
       if (initialRegion) {
         appState.mapRegion = initialRegion;
       }
@@ -642,7 +642,7 @@
 
 {#if globalDragActive}
   <div
-    class="global-drop-overlay fixed inset-0 z-980 pointer-events-none flex items-end justify-center [padding:24px_16px_max(28px,_env(safe-area-inset-bottom))] [background:rgba(15,_23,_42,_.24)] [box-shadow:inset_0_0_0_3px_#0ea5e9] [backdrop-filter:blur(1.5px)]"
+    class="global-drop-overlay fixed inset-0 z-drop-zone pointer-events-none flex items-end justify-center [padding:24px_16px_max(28px,_env(safe-area-inset-bottom))] [background:rgba(15,_23,_42,_.24)] [box-shadow:inset_0_0_0_3px_#0ea5e9] [backdrop-filter:blur(1.5px)]"
     aria-hidden="true"
   >
     <div class="global-drop-card">

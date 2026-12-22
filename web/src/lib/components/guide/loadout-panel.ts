@@ -2,7 +2,7 @@ import { esc } from '../../text-utils';
 
 export function loadoutCell(label: string, body: string, tooltip?: string, ability = false) {
   const title = tooltip ? ` title="${esc(tooltip)}"` : '';
-  return `<div class="dex-tm-chip${ability ? ' dex-tm-ab-cell' : ''}"${title}><span class="dex-tm-lbl text-[8.5px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">${esc(label)}</span>${body}</div>`;
+  return `<div class="dex-tm-chip${ability ? ' dex-tm-ab-cell' : ''}"${title}><span class="dex-tm-lbl text-[9px] font-black uppercase tracking-[.05em] text-muted-foreground block mb-0 leading-[1.15]">${esc(label)}</span>${body}</div>`;
 }
 
 interface LoadoutPanel {

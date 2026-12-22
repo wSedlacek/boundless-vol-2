@@ -497,7 +497,7 @@
     color: var(--muted-foreground) !important;
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     :global(#atlas-modal .atlas-modal-hdr) {
       display: flex !important;
       flex-direction: column !important;
@@ -627,7 +627,7 @@
     }
   }
 
-  @media (max-width: 375px) {
+  @media (max-width: 380px) {
     :global(#atlas-modal .atlas-modal-top) {
       padding: 9px 10px !important;
     }
@@ -654,7 +654,7 @@
     }
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     :global(#atlas-modal .atlas-modal-inner) {
       border-radius: var(--radius-modal, 8px) !important;
     }

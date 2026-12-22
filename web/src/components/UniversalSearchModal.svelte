@@ -105,7 +105,7 @@
     }
   }
 
-  const mobile = new MediaQuery('(max-width: 720px)');
+  const mobile = new MediaQuery('(max-width: 760px)');
 
   function lockMobileViewport() {
     if (_bodyLocked) {
@@ -740,7 +740,7 @@
       class="us-head flex items-center gap-2 py-2.5 px-3.5 border-b border-border bg-card shrink-0"
     >
       <span
-        class="us-head-ic inline-flex shrink-0 items-center justify-center text-primary [&_.ui-ic]:size-[17px] [@media(max-width:720px)]:[&_.ui-ic]:size-[19px]"
+        class="us-head-ic inline-flex shrink-0 items-center justify-center text-primary [&_.ui-ic]:size-[17px] max-tablet:[&_.ui-ic]:size-[19px]"
         aria-hidden="true"
       >
         {#if openingDetail}
@@ -759,7 +759,7 @@
         aria-activedescendant={visibleList[activeIdx] ? `guide-result-${activeIdx}` : undefined}
         inputmode="search"
         enterkeyhint="search"
-        class="us-input h-7 min-w-0 flex-auto border-0 bg-transparent dark:bg-transparent [font-family:inherit] text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground outline-none! focus-visible:outline-none! focus-visible:ring-0 focus-visible:shadow-none [&::-webkit-search-cancel-button]:appearance-none [@media(max-width:720px)]:h-9 [@media(max-width:720px)]:text-base"
+        class="us-input h-7 min-w-0 flex-auto border-0 bg-transparent dark:bg-transparent [font-family:inherit] text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground outline-none! focus-visible:outline-none! focus-visible:ring-0 focus-visible:shadow-none [&::-webkit-search-cancel-button]:appearance-none max-tablet:h-9 max-tablet:text-base"
         value={query}
         oninput={(e) => {
           cancelDetail();
@@ -809,13 +809,13 @@
         variant="ghost"
         size="auto"
         type="button"
-        class="us-esc-btn h-7 shrink-0 cursor-pointer rounded-[6px] border border-solid border-border bg-surface-elevated px-2.5 py-0 font-mono text-[10px] font-bold leading-none text-muted-foreground hover:bg-secondary hover:border-primary hover:text-foreground [@media(max-width:720px)]:h-8 [@media(max-width:720px)]:rounded-[6px] [@media(max-width:720px)]:px-3 [@media(max-width:720px)]:font-sans [@media(max-width:720px)]:text-xs [@media(max-width:720px)]:font-semibold touch-manipulation"
+        class="us-esc-btn h-7 shrink-0 cursor-pointer rounded-[6px] border border-solid border-border bg-surface-elevated px-2.5 py-0 font-mono text-[10px] font-bold leading-none text-muted-foreground hover:bg-secondary hover:border-primary hover:text-foreground max-tablet:h-8 max-tablet:rounded-[6px] max-tablet:px-3 max-tablet:font-sans max-tablet:text-xs max-tablet:font-semibold touch-manipulation"
         onclick={() => closeSearch()}
         aria-label={t('search.cancel', 'Close')}
         title={`${t('search.cancel', 'Close')} (Esc)`}
       >
-        <span class="us-esc-desk [@media(max-width:720px)]:hidden">Esc</span>
-        <span class="us-esc-mob hidden [@media(max-width:720px)]:inline">
+        <span class="us-esc-desk max-tablet:hidden">Esc</span>
+        <span class="us-esc-mob hidden max-tablet:inline">
           {t('search.cancel', 'Cancel')}
         </span>
       </Button>
@@ -849,7 +849,7 @@
         {/each}
       </RadioGroup.Root>
     {:else}
-      <div class="us-cats h-[39px] [@media(max-width:720px)]:h-[51px] text-xs text-muted-foreground">
+      <div class="us-cats h-[39px] max-tablet:h-[51px] text-xs text-muted-foreground">
         {#each ['Eevee', 'TM26', 'Elesa', 'Route 4'] as example (example)}
           <Button variant="outline" size="auto" class="us-cat-pill" onclick={() => setExampleQuery(example)}>
             {example}
@@ -1109,7 +1109,7 @@
     box-shadow: none !important;
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     :global(.us-modal) {
       border-radius: 0 !important;
     }

@@ -585,7 +585,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       `<span class="inline-flex items-center gap-0.5 font-mono text-[11px] font-bold text-milestone-fg">Open tracker <span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span></span>` +
       `</span>` +
       `</button>` +
-      `<div class="grid grid-cols-2 min-[760px]:grid-cols-3 gap-px bg-[var(--border)] border-b border-border">` +
+      `<div class="grid grid-cols-2 tablet:grid-cols-3 gap-px bg-[var(--border)] border-b border-border">` +
       `${progressCard('pokeball', ctx.esc(t('pf.nationalDex')), caught.size, `${dexPct}% caught <span class="whitespace-nowrap">· ${seen.size.toLocaleString()} seen</span>`, 1025, 'boxes')}` +
       `${progressCard('box', ctx.esc(t('pf.livingDex')), living.size, `${livingPct}% · ${ctx.esc(t('pf.partyAndPC'))}`, 1025, 'boxes')}` +
       `${progressCard('sparkle', 'Shiny Dex', shinies.size, provShinies.size ? `${provShinies.size} pending save sync` : 'Verified in Party + PC', undefined, 'team')}` +

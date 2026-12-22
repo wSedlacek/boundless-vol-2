@@ -60,7 +60,7 @@ export default [
   ['.cover-sub', 'mt-0 mb-5 max-w-[56ch] text-[clamp(13.5px,1.4vw,14.5px)] leading-[1.55] text-muted-foreground'],
   ['.cover-stats', 'grid grid-cols-2 gap-px bg-[var(--border)]'],
   ['.cstat', 'rounded-none border-0 bg-card px-3.5 py-2.5'],
-  ['.cstat b', 'block text-[16.5px] leading-[1.15] text-foreground tabular-nums'],
+  ['.cstat b', 'block text-[16px] leading-[1.15] text-foreground tabular-nums'],
   [
     '.cstat span',
     'mt-0.5 block [font-family:var(--font-mono)] text-[9.5px] leading-[1.3] tracking-[.06em] uppercase text-muted-foreground',
@@ -74,7 +74,7 @@ export default [
     '[margin:0_0_18px] [font-family:var(--font-display)] [font-variation-settings:"opsz"_72,_"wght"_800,_"SOFT"_0,_"WONK"_0] text-[26px] font-extrabold tracking-[-0.025em] [border-bottom:3px_solid_var(--navy)] pb-1.5',
   ],
   ['.toc-grid', 'grid grid-cols-[minmax(0,_1fr)_minmax(0,_1.08fr)] gap-5 items-stretch'],
-  ['@media (max-width: 920px)', [['.toc-grid', 'grid-cols-[minmax(0,_1fr)]']]],
+  ['@media (max-width: 960px)', [['.toc-grid', 'grid-cols-[minmax(0,_1fr)]']]],
   [
     '.toc-panel',
     '[background:color-mix(in_srgb,_#f8fafc_92%,_transparent)] [border:1.5px_solid_color-mix(in_srgb,_#cbd5e1_85%,_transparent)] rounded-[8px] [padding:0_15px_14px] flex flex-col gap-2 min-w-0 max-w-full overflow-clip [box-shadow:0_10px_28px_rgba(15,23,42,.05),_inset_0_1px_0_rgba(255,255,255,.7)]',
@@ -112,7 +112,7 @@ export default [
   ],
   ['.toc-lower', 'flex flex-col gap-4 mt-4.5'],
   ['.toc-pair-grid', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4'],
-  ['@media (max-width: 820px)', [['.toc-pair-grid', 'grid-cols-[minmax(0,_1fr)]']]],
+  ['@media (max-width: 900px)', [['.toc-pair-grid', 'grid-cols-[minmax(0,_1fr)]']]],
   ['.toc-mini-list', 'flex flex-col gap-[5px] min-w-0'],
   [
     '.toc-mini-row',
@@ -235,12 +235,12 @@ export default [
 
   ['.dc-title-wrap', 'min-w-0 flex-auto'],
   ['.dc-title-row', 'flex items-center gap-[7px] flex-wrap'],
-  ['.dc-title', 'text-[16.5px] font-black text-slate-900 leading-[1.15]'],
+  ['.dc-title', 'text-[16px] font-black text-slate-900 leading-[1.15]'],
   [
     '.dc-tag',
     'text-[9px] font-black tracking-[.07em] uppercase py-0.5 px-1.5 rounded-[4px] [background:var(--dc-bg-soft)] [color:var(--dc-acc)] [border:1px_solid_var(--dc-acc)] whitespace-nowrap',
   ],
-  ['.dc-pitch', 'm-0 text-[12.4px] text-slate-700 leading-[1.46]'],
+  ['.dc-pitch', 'm-0 text-[12.5px] text-slate-700 leading-[1.46]'],
   [
     '.dc-specs',
     'flex flex-col gap-1.5 py-[9px] px-2.5 rounded-[6px] bg-slate-50 [border:1px_solid_#e2e8f0] [transition:background_.15s,_border-color_.15s]',
@@ -253,7 +253,7 @@ export default [
   ],
   // Share the heading, pitch, three rules, recommendation and action tracks.
   [
-    '@media (width > 720px)',
+    '@media (width > 760px)',
     [
       ['.diff-card', 'grid grid-rows-subgrid row-span-7 grid-cols-[minmax(0,1fr)]'],
       ['.diff-card .dc-specs', 'grid grid-rows-subgrid row-span-3 grid-cols-[minmax(0,1fr)]'],
@@ -264,7 +264,7 @@ export default [
     '.diff-card.active .dc-specs, .diff-mob-detail .dc-specs',
     'bg-white [border-color:color-mix(in_srgb,_var(--dc-acc)_20%,_#e2e8f0)]',
   ],
-  ['.dc-who', 'text-[11.8px] text-slate-600 leading-[1.45] pl-[9px] [border-left:2.5px_solid_var(--dc-acc)] mt-auto'],
+  ['.dc-who', 'text-[12px] text-slate-600 leading-[1.45] pl-[9px] [border-left:2.5px_solid_var(--dc-acc)] mt-auto'],
   ['.dc-who b', 'text-slate-900'],
   [
     '.dc-cta',
@@ -289,7 +289,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.diff-cards', 'grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[7px]'],
       ['.diff-card', '[padding:10px_6px_9px] gap-1.5 rounded-[8px] items-center text-center'],
@@ -298,7 +298,7 @@ export default [
       ['.diff-card .dc-title-wrap', 'w-full'],
       ['.diff-card .dc-title-row', 'flex-col flex-nowrap items-center justify-center gap-[3px]'],
       ['.diff-card .dc-title', 'text-[11.5px] leading-[1.15] text-center whitespace-nowrap'],
-      ['.diff-card .dc-tag', 'text-[8px] py-px px-[5px] tracking-[.04em]'],
+      ['.diff-card .dc-tag', 'text-[9px] py-px px-[5px] tracking-[.04em]'],
       ['.diff-card .dc-pitch, .diff-card .dc-specs, .diff-card .dc-who', 'hidden'],
       [
         '.diff-card .dc-cta',
@@ -317,7 +317,7 @@ export default [
       ['.diff-mob-detail .dc-pitch', 'text-[12px]'],
       ['.diff-mob-detail .dc-specs', 'py-2 px-2.5 gap-[5px]'],
       ['.diff-mob-detail .dc-spec-row', 'text-[11px] gap-2.5'],
-      ['.diff-mob-detail .dc-who', 'mt-auto text-[11.4px]'],
+      ['.diff-mob-detail .dc-who', 'mt-auto text-[11.5px]'],
     ],
   ],
   [
@@ -329,7 +329,7 @@ export default [
       ['.diff-card .dc-title-wrap', 'w-auto min-w-0 flex-1'],
       ['.diff-card .dc-title-row', 'flex-row flex-wrap items-center justify-start gap-1.5'],
       ['.diff-card .dc-title', 'text-[13.5px] text-left whitespace-nowrap'],
-      ['.diff-card .dc-tag', 'text-[8.5px] py-0.5 px-1.5'],
+      ['.diff-card .dc-tag', 'text-[9px] py-0.5 px-1.5'],
       ['.diff-card .dc-cta', 'w-auto shrink-0 mt-0 min-h-8 py-1.5 px-3 text-[11px]'],
     ],
   ],
@@ -353,7 +353,7 @@ export default [
     '.ctl-grid',
     'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-px bg-border border border-border rounded-[8px] overflow-hidden mb-4.5',
   ],
-  ['@media (max-width: 720px)', [['.ctl-grid', 'grid-cols-[1fr]']]],
+  ['@media (max-width: 760px)', [['.ctl-grid', 'grid-cols-[1fr]']]],
   ['.ctl-card', 'bg-card border-0 rounded-none p-0 flex flex-col gap-0 overflow-clip'],
   [
     '.ctl-card-hdr',
@@ -369,7 +369,7 @@ export default [
     '.ctl-kbd',
     'inline-flex items-center justify-center [font-family:var(--font-mono)] text-[10px] font-bold py-0.5 px-[7px] rounded-[4px] bg-background text-foreground border border-border tracking-[.04em] whitespace-nowrap shrink-0',
   ],
-  ['.ctl-list', 'm-0 py-3 pr-4 pl-7.5 flex flex-col gap-1.5 text-[12.2px] [color:var(--body-ink)] leading-[1.5]'],
+  ['.ctl-list', 'm-0 py-3 pr-4 pl-7.5 flex flex-col gap-1.5 text-[12px] [color:var(--body-ink)] leading-[1.5]'],
   ['.ctl-list b', 'text-foreground'],
   ['.opt-panel', 'bg-card border border-border rounded-[8px] overflow-clip shadow-none'],
   [
@@ -385,7 +385,7 @@ export default [
     '[font-family:var(--font-mono)] text-[10.5px] font-bold text-muted-foreground flex-initial min-w-0 whitespace-nowrap overflow-hidden text-ellipsis',
   ],
   ['.opt-cols', 'grid grid-cols-[1fr_1.25fr] gap-px bg-border'],
-  ['@media (max-width: 720px)', [['.opt-cols', 'grid-cols-[1fr]']]],
+  ['@media (max-width: 760px)', [['.opt-cols', 'grid-cols-[1fr]']]],
   ['.opt-col', 'bg-card py-3.5 px-4 flex flex-col gap-0'],
   [
     '.opt-col-ttl',
@@ -450,7 +450,7 @@ export default [
   ['.tc-tbl th:last-child, .tc-tbl td:last-child', '[border-right:0]'],
   [
     '.tc-corner',
-    'sticky left-0 z-4 bg-slate-100 text-amber-800 font-extrabold text-[8px] leading-[1.05]! text-center w-8.5! h-7! [padding:0]!',
+    'sticky left-0 z-4 bg-slate-100 text-amber-800 font-extrabold text-[9px] leading-[1.05]! text-center w-8.5! h-7! [padding:0]!',
   ],
   ['.tc-col, .tc-row', 'bg-white cursor-pointer select-none [padding:0]! leading-[0]! w-8.5! h-7!'],
   ['.tc-row', 'sticky left-0 z-3 [padding:0]! [box-shadow:2px_0_6px_rgba(15,23,42,.12)]'],
@@ -499,7 +499,7 @@ export default [
     'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_340px),_1fr))] gap-y-2.5 gap-x-4 [align-items:start]',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.ch-bento', 'grid-cols-[1fr]'],
       ['.chk-list-2col', 'grid-cols-[1fr]'],
@@ -620,7 +620,7 @@ export default [
   ['.bt-rod-top', 'flex items-center gap-2 mb-2 text-[13px] text-slate-900'],
   ['.bt-rod-top .bt-orig-link', 'ml-auto'],
   ['.bt-rod-card .area-card', '[border:none] p-0'],
-  ['@media (max-width: 600px)', [['.enc-grid, .bt-rod-grid', 'grid-cols-[1fr]']]],
+  ['@media (max-width: 640px)', [['.enc-grid, .bt-rod-grid', 'grid-cols-[1fr]']]],
 
   // Route Trainers Collapsible Roster
   ['.rt-details', '[border:1px_solid_#cbd5e1]'],
@@ -786,7 +786,7 @@ export default [
   ],
   ['html[data-theme="dark"] .mb-sub', 'text-amber-200'],
 
-  ['.mb-desc', 'text-[12.4px] text-slate-700 leading-[1.5] pt-[9px] [border-top:1px_solid_rgba(148,163,184,.28)]'],
+  ['.mb-desc', 'text-[12.5px] text-slate-700 leading-[1.5] pt-[9px] [border-top:1px_solid_rgba(148,163,184,.28)]'],
   ['.mb-body', '[padding:14px_16px_8px]'],
   [
     '.mode-tr-ico',
@@ -876,7 +876,7 @@ export default [
     'bg-slate-50 [border:1px_solid_#cbd5e1] [border-left:4px_solid_#334155] rounded-[0_8px_8px_0] py-3 px-3.5 flex flex-col gap-1.5',
   ],
   ['.mp-d-hdr', 'text-[11.5px] font-black uppercase tracking-[.05em] text-slate-900'],
-  ['.mp-d-text', 'm-0 text-[12.4px] text-slate-800 leading-[1.56]'],
+  ['.mp-d-text', 'm-0 text-[12.5px] text-slate-800 leading-[1.56]'],
   ['.mp-gimmick-line', 'text-[12px] text-slate-700 bg-white [border:1px_solid_#e2e8f0] rounded-[6px] py-1.5 px-[9px]'],
   [
     '.mp-mega-strip',
@@ -919,7 +919,7 @@ export default [
   ],
   ['@media (max-width: 960px)', [['.mon-grid-3, .mon-grid-5, .mon-grid-6', 'grid-cols-[repeat(2,_minmax(0,_1fr))]']]],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       [
         '.mon-grid-2, .mon-grid-3, .mon-grid-4, .mon-grid-5, .mon-grid-6, .team-row .mon-grid-2',
@@ -928,7 +928,7 @@ export default [
     ],
   ],
   [
-    '@media (min-width: 721px)',
+    '@media (min-width: 761px)',
     [
       [
         '.mon-grid:not(:has(.mon-card-big, .mon-card-ace2, .mon-card-ace2x2)) > .mon-card',
@@ -1007,7 +1007,7 @@ export default [
   ['.mon-types', 'flex gap-1 my-0.5 mx-0'],
   [
     '.tpill',
-    'items-center justify-center text-white [font-family:var(--font-mono)] text-[8px] font-extrabold py-[2px] px-[4.5px] rounded-[3px] uppercase tracking-[.05em] leading-none ring-1 ring-inset ring-white/18',
+    'items-center justify-center text-white [font-family:var(--font-mono)] text-[9px] font-extrabold py-[2px] px-[4.5px] rounded-[3px] uppercase tracking-[.05em] leading-none ring-1 ring-inset ring-white/18',
   ],
   [
     '.mon-meta',
@@ -1028,10 +1028,10 @@ export default [
   ['.ms-cell.ms-plus .ms-lbl, .ms-cell.ms-plus .ms-val', 'text-[#b91c1c]'],
   ['.ms-cell.ms-minus', 'bg-blue-50'],
   ['.ms-cell.ms-minus .ms-lbl, .ms-cell.ms-minus .ms-val', 'text-blue-700'],
-  ['.ms-lbl', 'block text-[8px] font-extrabold text-slate-500'],
+  ['.ms-lbl', 'block text-[9px] font-extrabold text-slate-500'],
   ['.ms-val', 'block text-[11px] font-black text-slate-900'],
-  ['.ms-ev', 'block text-[8px] font-extrabold text-emerald-600'],
-  ['.ms-bs', 'block text-[7.5px] text-slate-500'],
+  ['.ms-ev', 'block text-[9px] font-extrabold text-emerald-600'],
+  ['.ms-bs', 'block text-[9px] text-slate-500'],
   ['.mv-list', '[border-top:1px_solid_#e2e8f0] pt-[5px] grid gap-[3px] min-h-19 [align-content:start]'],
   [
     '.mv-row',
@@ -1074,7 +1074,7 @@ export default [
   ['.mon-card-ace2 .mcb-mv-pp', 'hidden'],
   [
     '.mon-card-ace2 .mcb-mv-desc, .mon-card-ace2 .mcb-tdesc',
-    'text-[9.8px] leading-[1.28] mt-0.5 [display:-webkit-box] [-webkit-line-clamp:1] [-webkit-box-orient:vertical] overflow-hidden',
+    'text-[10px] leading-[1.28] mt-0.5 [display:-webkit-box] [-webkit-line-clamp:1] [-webkit-box-orient:vertical] overflow-hidden',
   ],
   [
     '.mon-card-ace2x2',
@@ -1101,7 +1101,7 @@ export default [
   ],
   ['.mcb-ped-sm', 'w-13 h-13 rounded-[8px]'],
   ['.mcb-spr-sm', 'w-12 h-12 object-contain [image-rendering:pixelated]'],
-  ['.mcb-name-sm', 'text-[14.5px]'],
+  ['.mcb-name-sm', 'text-[14px]'],
   ['.mcb-traits-sm .mcb-trait', 'py-1 px-0'],
   ['.mcb-traits-sm .mcb-tdesc', 'text-[10px] leading-[1.3] mt-0.5'],
   ['.mcb-mu-sm', 'mt-0 pt-1.5 mb-[7px]'],
@@ -1115,7 +1115,7 @@ export default [
   ],
   ['@media (max-width: 960px)', [['.mon-card-ace2x2', '[grid-column:1_/_-1] [grid-row:auto]']]],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       [
         '.mon-card-big, .mon-card-ace2, .mon-card-ace2x2',
@@ -1200,7 +1200,7 @@ export default [
   ],
   [
     '.mcb-stab',
-    'text-[8.5px] font-black tracking-[.04em] text-amber-800 bg-amber-100 [border:1px_solid_#f59e0b] rounded-[4px] py-0 px-1 whitespace-nowrap shrink-0',
+    'text-[9px] font-black tracking-[.04em] text-amber-800 bg-amber-100 [border:1px_solid_#f59e0b] rounded-[4px] py-0 px-1 whitespace-nowrap shrink-0',
   ],
   ['.mcb-mv-specs', 'ml-auto inline-flex items-center gap-[7px] shrink-0 tabular-nums whitespace-nowrap'],
   ['.mcb-mv-bp', 'text-[11px] font-black text-slate-900 min-w-6 text-right'],
@@ -1208,7 +1208,7 @@ export default [
   ['.mcb-mv-pp', 'text-[10px] font-bold text-slate-500 min-w-8.5 text-right'],
   ['.mcb-mv-desc', 'text-[10.5px] text-slate-600 leading-[1.35] mt-0.5 [overflow-wrap:anywhere]'],
   [
-    '@media (max-width: 960px) and (min-width: 721px)',
+    '@media (max-width: 960px) and (min-width: 761px)',
     [
       ['.mon-card-big', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
       [
@@ -1225,13 +1225,13 @@ export default [
       ['.mcb-topbar', 'gap-[9px]'],
       ['.mcb-cat', 'hidden'],
       ['.mcb-role', 'shrink'],
-      ['.mcb-name', 'text-[14.5px] gap-[5px]'],
+      ['.mcb-name', 'text-[14px] gap-[5px]'],
       ['.mcb-mv', 'py-1.5 px-1'],
       ['.mcb-mv-top', 'gap-1'],
       ['.mcb-mv-nm', 'text-[11.5px]'],
       ['.mcb-mv-specs', 'gap-1'],
       ['.mcb-mv-bp', 'min-w-5 text-[10.5px]'],
-      ['.mcb-mv-acc', 'min-w-6 text-[9.8px]'],
+      ['.mcb-mv-acc', 'min-w-6 text-[10px]'],
       ['.mcb-mv-pp', 'hidden!'],
     ],
   ],
@@ -1243,7 +1243,7 @@ export default [
   ['.sol-hdr-hint', 'text-[10.5px] font-bold normal-case tracking-[0] text-[#15803d] opacity-82'],
   [
     '.sol-prep',
-    'text-[11.8px] text-sky-900 bg-sky-100 [border:1px_solid_#bae6fd] rounded-[6px] py-1.5 px-2.5 mb-2.5 leading-[1.45]',
+    'text-[12px] text-sky-900 bg-sky-100 [border:1px_solid_#bae6fd] rounded-[6px] py-1.5 px-2.5 mb-2.5 leading-[1.45]',
   ],
   ['.sol-subhdr', 'text-[10.5px] font-extrabold text-[#15803d] uppercase tracking-[.04em] [margin:0_0_6px]'],
   ['.sol-inline-mons', 'grid grid-cols-[minmax(0,_1fr)] gap-[7px] mt-2 items-stretch [grid-auto-rows:1fr] flex-1'],
@@ -1258,9 +1258,9 @@ export default [
   ['.sol-mon-top', 'flex items-baseline justify-between gap-1.5 mb-px'],
   ['.sol-dex-hint', 'text-[10px] font-extrabold text-emerald-600 whitespace-nowrap shrink-0'],
   ['.sol-spr', 'w-10.5 h-10.5 object-contain [image-rendering:pixelated] shrink-0'],
-  ['.sol-name', 'font-extrabold text-[12.2px] text-slate-900'],
-  ['.sol-ab', 'font-bold text-[10.8px] text-emerald-600'],
-  ['.sol-src, .sol-mvs, .sol-role', 'text-[10.8px] text-slate-700 leading-[1.38]'],
+  ['.sol-name', 'font-extrabold text-[12px] text-slate-900'],
+  ['.sol-ab', 'font-bold text-[11px] text-emerald-600'],
+  ['.sol-src, .sol-mvs, .sol-role', 'text-[11px] text-slate-700 leading-[1.38]'],
   ['.sol-role', 'mt-0.5 text-slate-600'],
   [
     '.sol-link',
@@ -1292,18 +1292,18 @@ export default [
   ['.sol-step-lbl', 'inline-block text-[9px] font-black uppercase tracking-[.06em] mb-px'],
   ['.sol-lbl-need', 'text-sky-700'],
   ['.sol-lbl-exec', 'text-[#15803d]'],
-  ['.sol-step-txt', 'text-[11.6px] text-slate-700 leading-[1.46]'],
+  ['.sol-step-txt', 'text-[11.5px] text-slate-700 leading-[1.46]'],
   [
     '.sol-gimmick',
-    'text-[11.8px] text-[#312e81] bg-[#eef2ff] [border:1px_solid_#c7d2fe] rounded-[6px] py-1.5 px-2.5 mb-2 leading-[1.45]',
+    'text-[12px] text-[#312e81] bg-[#eef2ff] [border:1px_solid_#c7d2fe] rounded-[6px] py-1.5 px-2.5 mb-2 leading-[1.45]',
   ],
   [
     '.sol-gameplan',
-    'text-[11.8px] text-[#14532d] bg-[#dcfce7] [border:1px_solid_#86efac] rounded-[6px] py-[7px] px-2.5 mb-2.5 leading-[1.48]',
+    'text-[12px] text-[#14532d] bg-[#dcfce7] [border:1px_solid_#86efac] rounded-[6px] py-[7px] px-2.5 mb-2.5 leading-[1.48]',
   ],
   ['.sol-curr-grid', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[9px] items-stretch [grid-auto-rows:1fr]'],
   [
-    '@media (max-width: 980px)',
+    '@media (max-width: 1080px)',
     [
       ['.sol-plans', 'grid-cols-[minmax(0,_1fr)] gap-2.5'],
       ['.sol-curr-grid', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
@@ -1312,7 +1312,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.sol-box', '[background:transparent]! [border:0]! [padding:4px_0_0]! rounded-none'],
       ['.sol-curr-grid', 'grid-cols-[minmax(0,_1fr)]'],
@@ -1501,7 +1501,7 @@ export default [
   ],
   ['.data-tbl td', 'py-1.5 px-2.5 [border-bottom:1px_solid_#e2e8f0] align-middle'],
   [
-    '@media (min-width: 721px)',
+    '@media (min-width: 761px)',
     [
       [
         '#mv-tbl :is(th,td):is(:nth-child(2),:nth-child(3)), #tm-tbl :is(th,td):is(:nth-child(4),:nth-child(5))',
@@ -1509,7 +1509,7 @@ export default [
       ],
     ],
   ],
-  ['@media (min-width: 721px) and (max-width: 900px)', [['#tm-tbl :is(th,td)', 'px-1.5']]],
+  ['@media (min-width: 761px) and (max-width: 900px)', [['#tm-tbl :is(th,td)', 'px-1.5']]],
   ['.data-tbl tr:last-child td', '[border-bottom:0]'],
   ['.data-tbl tr:nth-child(even)', 'bg-slate-50'],
   ['.pr-new', 'font-black text-[#15803d] whitespace-nowrap'],
@@ -1567,7 +1567,7 @@ export default [
   ['.dex-card-types', 'flex gap-1 shrink-0 items-center'],
   [
     '.mega-keystone-glyph',
-    'grid size-[16px] rotate-45 place-items-center [border:1px_solid_color-mix(in_oklch,_var(--legendary-border)_60%,_var(--border))] [background:color-mix(in_oklch,_var(--legendary-border)_15%,_var(--background))] [color:var(--legendary-fg)] [font-family:var(--font-mono)] text-[8px] font-extrabold leading-none select-none shrink-0',
+    'grid size-[16px] rotate-45 place-items-center [border:1px_solid_color-mix(in_oklch,_var(--legendary-border)_60%,_var(--border))] [background:color-mix(in_oklch,_var(--legendary-border)_15%,_var(--background))] [color:var(--legendary-fg)] [font-family:var(--font-mono)] text-[9px] font-extrabold leading-none select-none shrink-0',
   ],
   ['.mega-keystone-glyph > span', '-rotate-45 block'],
   ['.dex-card-body', 'flex gap-[11px] items-start flex-1 min-w-0'],
@@ -1586,7 +1586,7 @@ export default [
   ],
   ['.dex-mini-stats', 'grid grid-cols-[repeat(6,_1fr)] gap-0.5 mt-[5px] text-center'],
   ['.dex-ms', 'bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[4px] py-0.5 px-px text-[9.5px] leading-[1.15]'],
-  ['.dex-ms span', 'block text-[7.5px] text-slate-500 font-extrabold'],
+  ['.dex-ms span', 'block text-[9px] text-slate-500 font-extrabold'],
   ['.dex-ms b', 'text-slate-900 font-black'],
   [
     '.dex-card-foot',
@@ -1623,10 +1623,10 @@ export default [
   ['.dex-flavor-src', 'text-[9.5px] font-extrabold text-slate-500 tracking-[.04em] whitespace-nowrap'],
   [
     '.dex-flavor-txt',
-    'text-[12.2px] leading-[1.36] text-slate-900 italic m-0 [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden',
+    'text-[12px] leading-[1.36] text-slate-900 italic m-0 [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.dex-entry-bar', 'grid-cols-[auto_minmax(0,_1fr)] items-center'],
       ['.dex-entry-main', 'contents'],
@@ -1800,7 +1800,7 @@ export default [
   ['html[data-theme="dark"] .dex-tm-code', 'text-blue-400'],
   ['html[data-theme="dark"] .dex-egg-src', 'text-zinc-100'],
   [
-    '@media (max-width: 840px)',
+    '@media (max-width: 900px)',
     [
       ['.dex-sheet', 'flex-none'],
       ['.dex-cols', 'grid-cols-[minmax(0,_1fr)] flex-none'],
@@ -2003,7 +2003,7 @@ export default [
     '[background:rgba(236,72,153,.11)] [border-color:rgba(236,72,153,.32)] text-[#f9a8d4]',
   ],
   [
-    '@media (max-width: 540px)',
+    '@media (max-width: 560px)',
     [
       ['.bp-eff-grid', 'grid-cols-[1fr]'],
       ['.bp-eff-col + .bp-eff-col', '[border-left:0] [border-top:1px_solid_#e2e8f0]'],

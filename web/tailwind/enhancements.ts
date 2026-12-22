@@ -37,7 +37,7 @@ export default [
   // Mini-Team Quick-Peek Popover
   [
     '.qx-team-pop',
-    'absolute top-[calc(100%_+_12px)] right-0 z-1200 w-[min(332px,_calc(100vw_-_20px))] rounded-[6px] bg-white [border:1px_solid_#cbd5e1] [box-shadow:var(--shadow-popover)] overflow-hidden',
+    'absolute top-[calc(100%_+_12px)] right-0 z-menu w-[min(332px,_calc(100vw_-_20px))] rounded-[6px] bg-white [border:1px_solid_#cbd5e1] [box-shadow:var(--shadow-popover)] overflow-hidden',
   ],
   ['.qx-tp-ttl', 'inline-flex items-center gap-1.5 min-w-0'],
   ['.qx-tp-ttl .ui-ic', 'w-[13px] h-[13px] shrink-0'],
@@ -85,10 +85,10 @@ export default [
   // Mobile Overflow ("More") Popover & Anchored Mobile Team Popover
   ['.qx-mob-all-tools', '[grid-column:1_/_-1] justify-start'],
   ['.qx-mob-all-tools .qx-mob-all-arr', 'ml-auto opacity-60'],
-  ['.qx-mob-team-pop', 'fixed top-10 right-2 left-auto z-1200 w-[min(332px,_calc(100vw_-_16px))]'],
+  ['.qx-mob-team-pop', 'fixed top-10 right-2 left-auto z-menu w-[min(332px,_calc(100vw_-_16px))]'],
   [
     '.qx-mob-pop',
-    'fixed top-10 right-2 z-1200 w-[min(304px,_calc(100vw_-_16px))] max-h-[calc(100dvh_-_56px)] overflow-y-auto p-[11px] rounded-[6px] bg-white [border:1px_solid_#cbd5e1] [box-shadow:var(--shadow-popover)] flex flex-col gap-2.5 [touch-action:pan-y] overscroll-none',
+    'fixed top-10 right-2 z-menu w-[min(304px,_calc(100vw_-_16px))] max-h-[calc(100dvh_-_56px)] overflow-y-auto p-[11px] rounded-[6px] bg-white [border:1px_solid_#cbd5e1] [box-shadow:var(--shadow-popover)] flex flex-col gap-2.5 [touch-action:pan-y] overscroll-none',
   ],
   ['.qx-mob-sec', 'flex flex-col gap-1.5'],
   ['.qx-mob-busy', 'text-[9.5px] font-extrabold tracking-[0.02em] normal-case text-amber-600'],
@@ -116,10 +116,10 @@ export default [
   // Interactive World Map Modal (Fixed-Height Paper-Ink Light + OLED Obsidian Dark)
 
   // Backdrop + shell are portal siblings (bits-ui Overlay / Content)  -  Content self-centers.
-  ['.wm-backdrop', 'fixed inset-0 z-2200'],
+  ['.wm-backdrop', 'fixed inset-0 z-dialog'],
   [
     '.wm-modal',
-    'top-1/2 left-1/2 z-2201 w-[min(1160px,_96vw)] h-[min(670px,_88dvh)] -translate-x-1/2 -translate-y-1/2 flex flex-col rounded-[8px] bg-card text-foreground border border-border [box-shadow:var(--shadow-modal)] overflow-hidden',
+    'top-1/2 left-1/2 z-[calc(var(--z-index-dialog)_+_1)] w-[min(1160px,_96vw)] h-[min(670px,_88dvh)] -translate-x-1/2 -translate-y-1/2 flex flex-col rounded-[8px] bg-card text-foreground border border-border [box-shadow:var(--shadow-modal)] overflow-hidden',
   ],
 
   // Header = shared .gm-hdr row + a toolbar row (region tabs, search) like the Atlas variant bar
@@ -165,7 +165,7 @@ export default [
     'static! top-auto left-auto z-auto translate-none! w-[min(1200px,_calc(100%_-_32px))] h-[calc(100dvh_-_var(--topbar-h,_96px)_-_24px)] min-h-0 my-3 mx-auto [backdrop-filter:none]',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       // Between the condensed header and the bottom tab bar  -  no scrolling page behind it
       [
@@ -204,7 +204,7 @@ export default [
   ['.wm-dr-title-wrap', 'min-w-0'],
   [
     '.wm-dr-hdr h3',
-    '[margin:2px_0_0] whitespace-nowrap overflow-hidden text-ellipsis text-[15.5px] font-black leading-[1.2] tracking-[-0.015em] text-slate-900',
+    '[margin:2px_0_0] whitespace-nowrap overflow-hidden text-ellipsis text-[15px] font-black leading-[1.2] tracking-[-0.015em] text-slate-900',
   ],
   ['.wm-kpi', 'py-[5px] px-1.5 rounded-[8px] bg-white [border:1px_solid_#e2e8f0] text-center'],
   [
@@ -551,10 +551,10 @@ export default [
   ['html[data-theme="dark"] .wh-mini-chip', 'text-sky-300'],
 
   // Universal Guide Search Modal (Spotlight / Command Palette)
-  ['.us-backdrop', 'fixed inset-0 z-2350 overscroll-none'],
+  ['.us-backdrop', 'fixed inset-0 z-search overscroll-none'],
   [
     '.us-modal',
-    'top-[min(10dvh,_84px)] left-1/2 z-2351 w-[min(720px,_calc(100%_-_32px))] h-[min(640px,_calc(100dvh_-_110px))] -translate-x-1/2 flex flex-col rounded-[8px] bg-card text-foreground border border-border [box-shadow:var(--shadow-modal)] overflow-hidden',
+    'top-[min(10dvh,_84px)] left-1/2 z-[calc(var(--z-index-search)_+_1)] w-[min(720px,_calc(100%_-_32px))] h-[min(640px,_calc(100dvh_-_110px))] -translate-x-1/2 flex flex-col rounded-[8px] bg-card text-foreground border border-border [box-shadow:var(--shadow-modal)] overflow-hidden',
   ],
   // Autofocus on open must not inherit the global 3px amber outline - matte hairline focus only.
   ['.us-input:focus, .us-input:focus-visible', 'outline-none! [outline-offset:0]! [box-shadow:none]!'],
@@ -703,7 +703,7 @@ export default [
   ['@media (max-width: 960px)', [['.pf-sf-grid', 'grid-cols-[repeat(2,_minmax(0,_1fr))]']]],
   ['@media (max-width: 900px)', [['.calc-ai-list', 'grid-cols-[1fr]']]],
   [
-    '@media (max-width: 820px)',
+    '@media (max-width: 900px)',
     [
       ['.wm-backdrop', 'p-0'],
       [
@@ -764,7 +764,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 900px) and (min-width: 721px)',
+    '@media (max-width: 900px) and (min-width: 761px)',
     [
       ['.qx-ribbon', 'py-2.5 px-3'],
       ['.qx-tab-long', 'hidden'],
@@ -773,7 +773,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       [
         '.qx-ribbon',
@@ -840,7 +840,7 @@ export default [
       ['.us-list', 'gap-1'],
       ['.us-row', 'min-h-15 py-2.5 px-2.5 gap-[11px] rounded-[6px]'],
       ['.us-thumb', 'w-10.5 h-10.5 rounded-[6px]'],
-      ['.us-title', 'text-[14.5px]'],
+      ['.us-title', 'text-[14px]'],
       ['.us-sub', 'text-[12px]'],
       ['.us-sub-act', 'h-8.5 py-0 px-[11px] rounded-[8px] text-[11.5px] touch-manipulation'],
       ['.us-badge', 'h-6 py-0 px-2 text-[10.5px] rounded-[6px]'],
@@ -906,7 +906,7 @@ export default [
     'hidden',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.pf-page-chrome', 'py-0 px-2.5'],
 
@@ -962,7 +962,7 @@ export default [
 
   // ── World Map zoom controls (mobile only; desktop always shows the whole region) ──
   [
-    '@media (max-width: 820px)',
+    '@media (max-width: 900px)',
     [
       // Top left is the only corner clear of city and route markers in every region.
       [

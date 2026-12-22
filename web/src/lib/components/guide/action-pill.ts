@@ -41,7 +41,7 @@ export function upgradeTrackerActionPill(lbl: HTMLLabelElement, verb: string) {
 export function trackerActionPill(key: string, checked: boolean, verb: 'Caught' | 'Defeated' | 'Obtained') {
   const shortcut = verb !== 'Obtained';
   const style = {
-    Caught: ' dex-hero-chk max-[720px]:h-7 max-[720px]:px-2.5 max-[720px]:text-[11px]',
+    Caught: ' dex-hero-chk max-tablet:h-7 max-tablet:px-2.5 max-tablet:text-[11px]',
     Defeated: ' trm-hero-cb',
     Obtained: '',
   }[verb];
@@ -51,7 +51,7 @@ export function trackerActionPill(key: string, checked: boolean, verb: 'Caught' 
     `<input type="checkbox" class="trk-cb" data-trk="${esc(key)}"${checked ? ' checked' : ''}>` +
     `<span class="trk-pill-txt" data-trk-idle="${verb}" data-trk-done="${verb}">${state.text}</span>` +
     (shortcut
-      ? `<kbd class="trk-kbd${verb === 'Caught' ? ' max-[720px]:hidden' : ''}" aria-hidden="true">D</kbd>`
+      ? `<kbd class="trk-kbd${verb === 'Caught' ? ' max-tablet:hidden' : ''}" aria-hidden="true">D</kbd>`
       : '') +
     '</label>'
   );

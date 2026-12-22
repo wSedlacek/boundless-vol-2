@@ -1013,12 +1013,12 @@
   }
 
   :global(#site-header:has(.qx-mob-fullscreen)) {
-    z-index: 2000 !important;
+    z-index: var(--z-index-mobile-menu) !important;
   }
   :global(.qx-mob-fullscreen) {
     position: fixed !important;
     inset: 0 !important;
-    z-index: 2000 !important;
+    z-index: var(--z-index-mobile-menu) !important;
     width: 100vw !important;
     height: 100dvh !important;
     max-width: none !important;

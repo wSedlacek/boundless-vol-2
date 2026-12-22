@@ -85,7 +85,7 @@
   .toast-top-layer {
     position: fixed;
     inset: 0;
-    z-index: 999999999;
+    z-index: var(--z-index-toast);
     width: 100vw;
     height: 100vh;
     max-width: none;

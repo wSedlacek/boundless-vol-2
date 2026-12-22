@@ -28,7 +28,7 @@ export default [
 
   // Mobile adjustments
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.feat-card', 'p-3.5'],
       ['.feat-note-head', 'px-4 py-3'],

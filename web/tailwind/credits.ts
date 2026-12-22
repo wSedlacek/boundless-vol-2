@@ -51,7 +51,7 @@ export default [
 
   // Responsive Mobile Layout
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.cred-wrap', '[margin:10px_auto_16px] py-0 px-3 gap-3.5'],
 

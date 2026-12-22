@@ -61,7 +61,7 @@ export default [
   ],
   [
     '.skip-to-content:focus, .skip-to-content:focus-visible',
-    'fixed left-3 top-3 z-3000 w-auto h-auto m-0 py-2 px-3 overflow-visible [clip:auto] rounded-lg bg-primary text-primary-foreground text-sm font-bold no-underline',
+    'fixed left-3 top-3 z-alert w-auto h-auto m-0 py-2 px-3 overflow-visible [clip:auto] rounded-lg bg-primary text-primary-foreground text-sm font-bold no-underline',
   ],
   ['button, input, select', '[font-family:inherit]'],
   [
@@ -231,7 +231,7 @@ export default [
     'hidden!',
   ],
   ['.dex-view-hdr', 'flex items-start justify-between gap-3 flex-wrap mb-1.5'],
-  ['.site-header', 'fixed top-0 left-0 right-0 z-60 w-full flex flex-col overscroll-none'],
+  ['.site-header', 'fixed top-0 left-0 right-0 z-header w-full flex flex-col overscroll-none'],
   // One continuous surface. Filtering the header itself would trap fixed descendants.
   [
     '.site-header::before',
@@ -514,7 +514,7 @@ export default [
     [
       ['.topbar-brand-full', 'hidden'],
       ['.tb-link-hide-sm', 'hidden'],
-      ['.j-lbl', 'text-[8px]'],
+      ['.j-lbl', 'text-[9px]'],
     ],
   ],
   ['.tb-prof-btn', 'relative w-7.5 min-w-7.5 h-7.5 p-0 gap-0'],
@@ -558,7 +558,7 @@ export default [
   // Floating LiveSync Status Pill (visible only while 3DS LiveSync is connected). Default above the fold  -  bottom docking is fine-pointer only (see end of rule).
   [
     '.ls-live-bar',
-    'fixed top-[calc(var(--topbar-h,_128px)_+_8px)] bottom-auto left-4 z-860 flex items-center gap-2.5 flex-wrap max-w-[calc(100%_-_104px)] py-[7px] px-3 rounded-[8px] [background:rgba(255,255,255,.97)] text-foreground [border:1.5px_solid_#10b981] [box-shadow:0_10px_28px_rgba(9,9,11,.16)] text-[12px] font-bold',
+    'fixed top-[calc(var(--topbar-h,_128px)_+_8px)] bottom-auto left-4 z-sync-bar flex items-center gap-2.5 flex-wrap max-w-[calc(100%_-_104px)] py-[7px] px-3 rounded-[8px] [background:rgba(255,255,255,.97)] text-foreground [border:1.5px_solid_#10b981] [box-shadow:0_10px_28px_rgba(9,9,11,.16)] text-[12px] font-bold',
   ],
   ['.ls-live-bar[hidden]', 'hidden!'],
   ['body.ls-bar-open', '[--toast-gap:64px]'],

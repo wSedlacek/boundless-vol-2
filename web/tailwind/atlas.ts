@@ -72,7 +72,7 @@ export default [
   ['.ak-col', 'flex flex-col gap-2.5 min-w-0'],
   ['.ak-col .ak-sec', 'mb-0'],
 
-  ['@media (max-width: 820px)', [['.ak-cols', 'grid-cols-[1fr] gap-2.5']]],
+  ['@media (max-width: 900px)', [['.ak-cols', 'grid-cols-[1fr] gap-2.5']]],
   [
     '.rs-body-wide .bt-items-list',
     'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_220px),_1fr))] gap-y-1 gap-x-2.5',
@@ -171,15 +171,15 @@ export default [
   ],
   [
     '.ap-hidden',
-    'min-w-4.5 h-[17px] py-0 px-[3px] rounded-[4px] bg-sky-600 [border:1.5px_solid_#e0f2fe] text-white text-[8.5px] font-black flex items-center justify-center [box-shadow:0_2px_5px_rgba(0,0,0,.8)] leading-[1] whitespace-nowrap z-6',
+    'min-w-4.5 h-[17px] py-0 px-[3px] rounded-[4px] bg-sky-600 [border:1.5px_solid_#e0f2fe] text-white text-[9px] font-black flex items-center justify-center [box-shadow:0_2px_5px_rgba(0,0,0,.8)] leading-[1] whitespace-nowrap z-6',
   ],
   [
     '.ap-later',
-    'min-w-5.5 h-4.5 py-0 px-1 rounded-full [background:rgba(15,118,110,.94)] [border:1.5px_dashed_#99f6e4] text-[#f0fdfa] text-[8.5px] font-black flex items-center justify-center [box-shadow:0_2px_6px_rgba(0,0,0,.82)] leading-[1] whitespace-nowrap z-6',
+    'min-w-5.5 h-4.5 py-0 px-1 rounded-full [background:rgba(15,118,110,.94)] [border:1.5px_dashed_#99f6e4] text-[#f0fdfa] text-[9px] font-black flex items-center justify-center [box-shadow:0_2px_6px_rgba(0,0,0,.82)] leading-[1] whitespace-nowrap z-6',
   ],
   [
     '.ap-postgame',
-    'min-w-6 h-4.5 py-0 px-1 rounded-full [background:rgba(67,56,202,.94)] [border:1.5px_dashed_#c7d2fe] text-[#eef2ff] text-[8.5px] font-black flex items-center justify-center [box-shadow:0_2px_6px_rgba(0,0,0,.82)] leading-[1] whitespace-nowrap z-6',
+    'min-w-6 h-4.5 py-0 px-1 rounded-full [background:rgba(67,56,202,.94)] [border:1.5px_dashed_#c7d2fe] text-[#eef2ff] text-[9px] font-black flex items-center justify-center [box-shadow:0_2px_6px_rgba(0,0,0,.82)] leading-[1] whitespace-nowrap z-6',
   ],
   ['.ak-sec-later', 'bg-[#f0fdfa] [border:1px_dashed_#5eead4] rounded-[6px] py-1.5 px-2 mt-1.5'],
   ['.ak-hdr-later', '[color:#0f766e]!'],
@@ -255,7 +255,7 @@ export default [
   ],
   [
     '.ap-tag',
-    'hidden absolute left-[50%] top-[-4px] [transform:translate(-50%,_-100%)] [background:rgba(15,23,42,.92)] text-slate-50 [border:1px_solid_#64748b] rounded-[4px] py-px px-[5px] text-[8.5px] font-bold whitespace-nowrap pointer-events-none leading-[1.2] max-w-[130px] overflow-hidden text-ellipsis',
+    'hidden absolute left-[50%] top-[-4px] [transform:translate(-50%,_-100%)] [background:rgba(15,23,42,.92)] text-slate-50 [border:1px_solid_#64748b] rounded-[4px] py-px px-[5px] text-[9px] font-bold whitespace-nowrap pointer-events-none leading-[1.2] max-w-[130px] overflow-hidden text-ellipsis',
   ],
   [
     '.atlas-box.show-labels .ap-event .ap-tag, .atlas-box.show-labels .ap-special .ap-tag, .atlas-box.show-labels .ap-item .ap-tag, .atlas-box.show-labels .ap-hidden .ap-tag, .atlas-box.show-labels .ap-later .ap-tag, .atlas-box.show-labels .ap-postgame .ap-tag, .atlas-modal.show-labels .ap-event .ap-tag, .atlas-modal.show-labels .ap-special .ap-tag, .atlas-modal.show-labels .ap-item .ap-tag, .atlas-modal.show-labels .ap-hidden .ap-tag, .atlas-modal.show-labels .ap-later .ap-tag, .atlas-modal.show-labels .ap-postgame .ap-tag',
@@ -346,7 +346,7 @@ export default [
     'flex-[1_1_0] min-h-0 overflow-y-auto overflow-x-hidden [border:0] rounded-none overscroll-y-contain',
   ],
   [
-    '@media (max-width: 880px)',
+    '@media (max-width: 900px)',
     [
       ['.gp-grid', 'grid-cols-[1fr] [align-items:start]'],
       ['.gp-choice-pane > .gp-grid', '[align-content:start]'],
@@ -486,7 +486,7 @@ export default [
   ['.gp-tip-col', 'min-w-0'],
   ['.gp-tip-col + .gp-tip-col', '[border-left:1px_solid_#bfdbfe] pl-3.5'],
   ['.gp-tip-lbl', 'block mb-[3px]'],
-  ['.gp-tip-col p', 'm-0 text-[11.8px] leading-[1.48]'],
+  ['.gp-tip-col p', 'm-0 text-[12px] leading-[1.48]'],
   ['.gp-tip-ul', 'm-0 pl-4 text-[12px] leading-[1.5]'],
   ['.gp-tip-ul li', 'mb-[3px]'],
 
@@ -555,7 +555,7 @@ export default [
   ['.sd-sub', 'text-[12.5px] font-bold text-slate-200 leading-[1.32] text-balance'],
   ['.sd-body', 'py-3.5 px-4.5'],
   ['.sd-story', 'text-[13px] leading-[1.62] text-slate-800 [margin:0_0_10px]'],
-  ['.sd-bul', '[margin:0_0_12px] pl-4.5 text-[12.2px] leading-[1.55] text-slate-700'],
+  ['.sd-bul', '[margin:0_0_12px] pl-4.5 text-[12px] leading-[1.55] text-slate-700'],
   ['.sd-bul li', 'mb-1'],
 
   [
@@ -661,7 +661,7 @@ export default [
   ['html[data-theme="dark"] .mt-bd', '[background:rgba(34,211,238,.22)] text-[#a5f3fc]'],
   ['html[data-theme="dark"] .atlas-modal-vars .aiv-cnt', '[background:rgba(34,211,238,.2)] text-[#a5f3fc]'],
   [
-    '@media (max-width: 520px), (max-width: 860px) and (min-height: 601px)',
+    '@media (max-width: 560px), (max-width: 900px) and (min-height: 601px)',
     [
       ['.atlas-modal-inner .atlas-modal-split', 'flex-col'],
       ['.atlas-modal-inner.is-interior .atlas-modal-body', 'min-h-0'],
@@ -711,13 +711,13 @@ export default [
   ],
   [
     '.map-layer-pop, .atlas-layer-menu',
-    'fixed z-1300 w-[228px] max-w-[calc(100vw_-_16px)] p-2 rounded-[6px] bg-card border border-border text-foreground [box-shadow:var(--shadow-popover)] outline-none',
+    'fixed z-map-menu w-[228px] max-w-[calc(100vw_-_16px)] p-2 rounded-[6px] bg-card border border-border text-foreground [box-shadow:var(--shadow-popover)] outline-none',
   ],
   ['.map-layer-pop:focus, .atlas-layer-menu:focus', 'outline-none'],
   ['.map-layer-pop[hidden], .atlas-layer-menu[hidden]', 'hidden'],
   [
     '.mlp-hdr',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase text-muted-foreground mb-1.5 px-0.5 leading-none',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase text-muted-foreground mb-1.5 px-0.5 leading-none',
   ],
   ['.mlp-grid', 'grid grid-cols-2 gap-1'],
   ['.mlp-sep', 'h-px my-1.5 bg-[var(--border)]'],
@@ -842,7 +842,7 @@ export default [
   ['.gym-leg-det', 'text-[11px] text-muted-foreground whitespace-normal leading-normal min-w-0 flex-auto'],
   ['#atlas-modal-key .gym-legend', 'mt-0 mb-2.5'],
   [
-    '@media (max-width: 720px), (pointer: coarse)',
+    '@media (max-width: 760px), (pointer: coarse)',
     [
       ['.ak-gate-btn::after', '[content:""] absolute [inset:-8px_-4px]'],
       ['.atlas-layer-btn::before', '[content:""] absolute [inset:-6px]'],

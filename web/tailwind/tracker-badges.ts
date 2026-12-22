@@ -44,7 +44,7 @@ export default [
   ['.bo-info', 'min-w-0 flex flex-col gap-0.5'],
   [
     '.badge-obtain-bar .bo-kicker',
-    '[font-family:var(--font-mono)]! text-[8.5px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
+    '[font-family:var(--font-mono)]! text-[9px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
   ],
   ['.badge-obtain-bar.is-earned .bo-kicker', 'text-success!'],
   [
@@ -182,7 +182,7 @@ export default [
   ],
   ['html[data-theme="dark"] .tbc-ldr', 'text-muted-foreground'],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.mp-id-row.mp-id-has-badge', 'grid-cols-[auto_minmax(0,_1fr)]'],
       ['.mp-badge-medal', '[grid-column:1_/_-1] justify-start py-[7px] px-2.5'],
@@ -234,7 +234,7 @@ export default [
   ],
   [
     '.trk-dash-title',
-    '[font-family:var(--font-display)] [font-variation-settings:"opsz"_48,_"wght"_800,_"SOFT"_0,_"WONK"_0] text-[16.5px] font-extrabold mt-0.5 text-foreground',
+    '[font-family:var(--font-display)] [font-variation-settings:"opsz"_48,_"wght"_800,_"SOFT"_0,_"WONK"_0] text-[16px] font-extrabold mt-0.5 text-foreground',
   ],
   [
     '.trk-dash-pct',

@@ -382,7 +382,7 @@ export default [
 
   ['html[data-theme="dark"] .atlas-modal-hdr', 'bg-[var(--card)] [border-bottom-color:var(--border)] text-zinc-50'],
   ['html[data-theme="dark"] .atlas-zoom-tools', '[border-top-color:var(--border)]'],
-  ['@media (max-width: 860px)', [['html[data-theme="dark"] .atlas-zoom-tools', 'bg-[var(--background)]']]],
+  ['@media (max-width: 900px)', [['html[data-theme="dark"] .atlas-zoom-tools', 'bg-[var(--background)]']]],
   ['html[data-theme="dark"] .atlas-modal-vars', 'bg-[var(--background)] [border-top-color:var(--border)]'],
   ['html[data-theme="dark"] .atlas-modal-ttl-wrap b', 'text-zinc-50'],
   ['html[data-theme="dark"] .atlas-modal-sub', 'text-zinc-400'],
@@ -1542,7 +1542,7 @@ export default [
     ':is(.dex-card, .rt-card, .leg-dex-card, .trc-card, .ki-card, .sec-card, .grotto-card, .gift-page) .trk-cb::before, .dex-card [data-slot="checkbox"]::before',
     '[inset:-11px]',
   ],
-  ['@media (pointer: coarse), (max-width: 720px)', [[`${checkbox}::before`, '[inset:-11px]']]],
+  ['@media (pointer: coarse), (max-width: 760px)', [[`${checkbox}::before`, '[inset:-11px]']]],
   [
     `${checkbox}:where(:enabled):not(:checked):not([aria-checked="true"]):hover`,
     '[border-color:var(--success-border)] [background-color:color-mix(in_oklch,_var(--success-border)_14%,_transparent)] [box-shadow:0_0_0_3px_color-mix(in_oklch,_var(--success-border)_16%,_transparent)]',

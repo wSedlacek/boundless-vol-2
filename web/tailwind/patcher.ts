@@ -282,7 +282,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 520px)',
+    '@media (max-width: 560px)',
     [
       ['.patch-wrap', 'px-3'],
       ['.patch-spec-strip', 'grid grid-cols-3 w-full'],

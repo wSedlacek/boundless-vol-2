@@ -510,15 +510,15 @@ export function createModalCatalogController(
         : resolveTrainerArtSlug(displayName) || resolveTrainerArtSlug(String(tr.n || ''));
     const artEntry = artSlug ? TRAINER_PORTRAIT_ART[artSlug] : undefined;
     const trainerPortraitHtml = artEntry
-      ? `<div class="trm-portrait-stage pointer-events-none select-none absolute inset-y-0 right-0 max-[720px]:hidden z-0 w-[184px] pr-3 flex items-start justify-end overflow-hidden" aria-hidden="true">` +
+      ? `<div class="trm-portrait-stage pointer-events-none select-none absolute inset-y-0 right-0 max-tablet:hidden z-0 w-[184px] pr-3 flex items-start justify-end overflow-hidden" aria-hidden="true">` +
         `<div class="ed-halftone is-right absolute inset-0 opacity-24 text-[var(--trm-accent,_var(--primary))]"></div>` +
         `<img class="relative z-1 h-[132px] w-auto max-w-none object-contain object-top mt-1 opacity-90 [-webkit-mask-image:linear-gradient(to_bottom,_black_66%,_transparent_100%)] [mask-image:linear-gradient(to_bottom,_black_66%,_transparent_100%)] [filter:drop-shadow(0_6px_12px_rgba(9,9,11,.24))]" src="${esc(getTrainerArtUrl(artEntry.slug))}" alt="" width="${artEntry.width}" height="${artEntry.height}" decoding="async">` +
         `</div>`
       : '';
 
     const diffBarHtml = scouting.hasDiffScaling
-      ? `<div class="trm-diff-bar flex items-center justify-between gap-2 px-4 py-1.5 max-[720px]:px-3 bg-[var(--background)] border-b border-border">` +
-        `<span class="trm-diff-lbl font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground max-[720px]:hidden">Difficulty</span>` +
+      ? `<div class="trm-diff-bar flex items-center justify-between gap-2 px-4 py-1.5 max-tablet:px-3 bg-[var(--background)] border-b border-border">` +
+        `<span class="trm-diff-lbl font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground max-tablet:hidden">Difficulty</span>` +
         `${navHtml}</div>`
       : '';
 
@@ -530,7 +530,7 @@ export function createModalCatalogController(
       (sprUri
         ? `<div class="trm-ped relative z-10 w-15 h-15 rounded-[6px] shrink-0 bg-[var(--background)] border border-border flex items-center justify-center"><img class="trm-spr ed-pixel-sprite" src="${sprUri}" width="54" height="54" decoding="sync" alt="${esc(displayName)}"></div>`
         : '') +
-      `<div class="trm-info relative z-10 flex-[1_1_260px] min-w-0 flex flex-col gap-1.5${artEntry ? ' min-[721px]:pr-[140px]' : ''}">` +
+      `<div class="trm-info relative z-10 flex-[1_1_260px] min-w-0 flex flex-col gap-1.5${artEntry ? ' tablet:pr-[140px]' : ''}">` +
       `<div class="trm-hero-top">${badgeHtml}<span class="trm-tag trm-fmt-tag ${fmtMeta.cls}">${esc(fmtMeta.label)}</span>${locLine}</div>` +
       `<div class="trm-kpi-row flex items-center gap-[9px] flex-wrap min-h-4.5 font-mono text-[11px] text-muted-foreground font-semibold tabular-nums">${kpiItems}</div>${progressHtml}` +
       `</div></div>${scoutHtml}</div>` +

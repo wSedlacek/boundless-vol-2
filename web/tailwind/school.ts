@@ -6,11 +6,11 @@ export default [
   ['.ts-card', 'bg-card border border-border rounded-[8px] overflow-hidden mb-4 shadow-none'],
   [
     '.ts-hdr',
-    'bg-[var(--surface-elevated)] text-foreground py-3 px-4 [font-family:var(--font-display)] text-[15.5px] font-bold tracking-[-.015em] border-b border-border whitespace-nowrap overflow-hidden text-ellipsis',
+    'bg-[var(--surface-elevated)] text-foreground py-3 px-4 [font-family:var(--font-display)] text-[15px] font-bold tracking-[-.015em] border-b border-border whitespace-nowrap overflow-hidden text-ellipsis',
   ],
   ['.ts-card > div:not(.ts-hdr), .ts-card > p', 'py-3.5 px-4'],
   ['.ts-card > p.ts-p', '[padding:12px_16px_4px] m-0'],
-  ['.ts-p', 'text-[12.8px] [color:var(--body-ink)] leading-[1.58] [margin:0_0_8px]'],
+  ['.ts-p', 'text-[13px] [color:var(--body-ink)] leading-[1.58] [margin:0_0_8px]'],
   ['.ts-2col', 'grid grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)] gap-0 bg-card items-stretch p-0! -mr-px -mb-px'],
   ['.ts-3col', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-0 bg-card items-stretch p-0! -mr-px -mb-px'],
   [
@@ -23,7 +23,7 @@ export default [
     '[margin:0_0_8px] [font-family:var(--font-mono)] text-[11px] font-bold uppercase tracking-[.08em] text-foreground border-b border-border pb-1.5',
   ],
   ['.ts-card > h5.ts-sub', '[margin:14px_16px_0]'],
-  ['.ts-ul', 'm-0 pl-[17px] text-[12.2px] leading-[1.56] [color:var(--body-ink)]'],
+  ['.ts-ul', 'm-0 pl-[17px] text-[12px] leading-[1.56] [color:var(--body-ink)]'],
   ['.ts-ul li', 'mb-1'],
   ['.ts-stat-ul li', 'mb-[7px]'],
   ['.ts-subcard', 'bg-card border-0 rounded-none py-3.5 px-4 flex flex-col h-full'],
@@ -105,15 +105,15 @@ export default [
       ['.nat-matrix', 'grid-cols-[42px_repeat(5,_minmax(0,_1fr))]'],
       ['.nat-lbl-l', 'hidden'],
       ['.nat-lbl-s', 'inline'],
-      ['.nat-corner', 'py-[5px] px-0.5 text-[7.5px] items-center text-center'],
+      ['.nat-corner', 'py-[5px] px-0.5 text-[9px] items-center text-center'],
       ['.nat-col-h', 'py-[7px] px-px text-[clamp(9px,_2.5vw,_10.5px)] [border-top-width:2.5px]'],
       ['.nat-row-h', '[padding:6px_2px_6px_4px] text-[clamp(9px,_2.5vw,_10.5px)] [border-left-width:2.5px]'],
       ['.nat-cell', 'relative py-2 px-0.5 min-h-10'],
       ['.nat-nm, .nat-cell.is-neu .nat-nm', 'text-[clamp(8.5px,_2.55vw,_10.5px)] tracking-[-.015em] whitespace-nowrap'],
       ['.nat-cell.is-best, .nat-cell.is-tr', 'flex-col gap-0'],
       ['.nat-star, .nat-tr-dot', 'absolute top-0.5 right-[3px] text-[7px] leading-[1]'],
-      ['.nat-tag', 'text-[7px] tracking-[.02em]'],
-      ['.nat-legend', 'flex-col items-start gap-1.5 py-2 px-2.5 text-[10.8px]'],
+      ['.nat-tag', 'text-[9px] tracking-[.02em]'],
+      ['.nat-legend', 'flex-col items-start gap-1.5 py-2 px-2.5 text-[11px]'],
       ['.nat-leg-item', 'items-start'],
     ],
   ],
@@ -133,7 +133,7 @@ export default [
   ['.st-ico-img', 'block h-[10px] w-6 object-contain [image-rendering:pixelated] shrink-0'],
   ['.st-grid', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2.5 items-stretch mb-4'],
   ['@media (max-width: 960px)', [['.st-grid', 'grid-cols-[repeat(2,_minmax(0,_1fr))]']]],
-  ['@media (max-width: 620px)', [['.st-grid', 'grid-cols-[minmax(0,_1fr)] gap-[9px]']]],
+  ['@media (max-width: 640px)', [['.st-grid', 'grid-cols-[minmax(0,_1fr)] gap-[9px]']]],
   [
     '.st-card',
     '[--st-bg:#4a4a4a] [--st-hi:#838383] [--st-tint:#f8fafc] [--st-eff:#1e293b] flex flex-col min-w-0 bg-white [border:1px_solid_#e2e8f0] [border-top:3px_solid_var(--st-hi)] rounded-[8px] overflow-hidden',
@@ -157,7 +157,7 @@ export default [
     'inline-flex items-center justify-center shrink-0 py-1 px-[7px] rounded-[4px] [background:var(--st-bg)] [border:1px_solid_var(--st-hi)] shadow-none',
   ],
   ['.st-card-body', '[padding:9px_12px_10px] flex flex-col gap-1.5 flex-1'],
-  ['.st-effect', 'text-[11.8px] font-extrabold [color:var(--st-eff)] leading-[1.38]'],
+  ['.st-effect', 'text-[12px] font-extrabold [color:var(--st-eff)] leading-[1.38]'],
   ['.st-tip', 'm-0 text-[11.5px] text-slate-600 leading-[1.46]'],
   [
     '.st-imm',
@@ -184,7 +184,7 @@ export default [
   ['html[data-theme="dark"] .ts-stage-split', '[border-top-color:#27272a]'],
   [
     '.atlas-tip',
-    'fixed z-9999 pointer-events-none w-[max-content] max-w-[min(420px,_calc(100vw_-_24px))] bg-popover border border-border rounded-[6px] py-2 px-3 text-popover-foreground [font-family:var(--font-sans)] text-[11.5px] leading-[1.42] text-pretty [box-shadow:var(--shadow-popover)] hidden',
+    'fixed z-tooltip pointer-events-none w-[max-content] max-w-[min(420px,_calc(100vw_-_24px))] bg-popover border border-border rounded-[6px] py-2 px-3 text-popover-foreground [font-family:var(--font-sans)] text-[11.5px] leading-[1.42] text-pretty [box-shadow:var(--shadow-popover)] hidden',
   ],
   ['.atlas-tip b', 'text-foreground font-bold'],
   [
@@ -209,7 +209,7 @@ export default [
   ['.ak-empty', 'text-[11.5px] text-slate-500 italic'],
   [
     '.atlas-modal',
-    'fixed inset-0 z-2150 hidden items-center justify-center bg-transparent [contain:strict] overscroll-none',
+    'fixed inset-0 z-atlas hidden items-center justify-center bg-transparent [contain:strict] overscroll-none',
   ],
   ['.atlas-modal.is-open, .atlas-modal[open]', 'flex'],
   [
@@ -252,7 +252,7 @@ export default [
   ['.atlas-modal-vars .atlas-var-lbl .ui-ic', 'w-[13px] h-[13px]'],
   ['.atlas-modal-vars .atlas-var-btn', 'py-1 px-2.5 text-[11px] shrink-0'],
   [
-    '@media (max-width: 860px)',
+    '@media (max-width: 900px)',
     [
       ['.atlas-modal-hdr', 'flex flex-col items-stretch gap-0 p-0'],
       ['.atlas-modal-top', 'flex items-center justify-between gap-2.5 [padding:11px_12px_9px]'],
@@ -373,7 +373,7 @@ export default [
   ['.ft-chips', 'flex flex-wrap gap-1.5 mt-0.5'],
   [
     '.ft-disclaimer',
-    'flex items-start gap-2 py-2.5 px-3 rounded-[6px] [background:rgba(255,_255,_255,_0.72)] [border:1px_solid_rgba(148,_163,_184,_0.34)] text-[11.2px] leading-[1.48] text-slate-600',
+    'flex items-start gap-2 py-2.5 px-3 rounded-[6px] [background:rgba(255,_255,_255,_0.72)] [border:1px_solid_rgba(148,_163,_184,_0.34)] text-[11px] leading-[1.48] text-slate-600',
   ],
   ['.ft-disclaimer .ui-ic', 'w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-700'],
   ['.ft-disclaimer p', 'm-0'],

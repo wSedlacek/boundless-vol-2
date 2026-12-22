@@ -225,7 +225,7 @@ export default [
     '.sh-spr',
     '[image-rendering:pixelated] object-contain shrink-0 bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[6px] p-1 box-border',
   ],
-  ['.sh-target-nm', 'text-[14.5px] font-extrabold text-slate-900 tracking-[-.01em] mb-0.5'],
+  ['.sh-target-nm', 'text-[14px] font-extrabold text-slate-900 tracking-[-.01em] mb-0.5'],
   ['html[data-theme="dark"] .sh-target-nm', 'text-zinc-100'],
 
   ['html[data-theme="dark"] .sh-counter-lbl', 'text-zinc-400!'],
@@ -408,7 +408,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.pf-page-hdr', '[padding:12px_0_10px]! mb-2.5! gap-2'],
       ['.pf-page-hdr h2', 'text-[1.28rem]! leading-[1.12]!'],
@@ -609,12 +609,12 @@ export default [
   ['html[data-theme="dark"] .pf-sav-priv-txt b', 'text-zinc-100'],
   ['html[data-theme="dark"] .pf-sav-priv-txt span', 'text-zinc-400'],
   // Reserve the second privacy line whether this browser offers file watching or not.
-  ['@media (max-width: 359px)', [['.pf-sav-foot', 'min-h-15']]],
+  ['@media (max-width: 360px)', [['.pf-sav-foot', 'min-h-15']]],
   ['.pf-sav-watch-btn', 'shrink-0'],
   ['.pf-sav-watch-btn[hidden]', 'hidden!'],
 
   // 3DS LiveSync / Sync / Share native <dialog> modals
-  ['.qr-modal', 'fixed inset-0 z-1200 hidden items-center justify-center p-3.5 bg-transparent overscroll-none'],
+  ['.qr-modal', 'fixed inset-0 z-menu hidden items-center justify-center p-3.5 bg-transparent overscroll-none'],
   ['.qr-modal[open]', 'flex'],
   [
     '.qr-modal-card',
@@ -633,7 +633,7 @@ export default [
     '[background:color-mix(in_srgb,_#18181b_82%,_transparent)] border-[var(--border)]',
   ],
   ['.qr-modal-body', 'flex-auto min-h-0 overflow-y-auto overflow-x-hidden overscroll-none [padding:12px_16px_16px]'],
-  ['.qr-modal-hdr h3', 'm-0 text-[15.5px] font-black block min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
+  ['.qr-modal-hdr h3', 'm-0 text-[15px] font-black block min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
   ['.qr-modal-hdr h3 .ui-ic', 'mr-1'],
   ['.qr-video-wrap[hidden]', 'hidden!'],
   ['.qr-video-wrap video', 'w-full h-full object-cover block'],
@@ -807,7 +807,7 @@ export default [
   ['html[data-theme="dark"] .uc-gts-arr', 'text-amber-400'],
   ['@media (max-width: 900px)', [['.uc-gift-grid, .uc-gts-grid', 'grid-cols-[1fr]']]],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.uc-hero', 'p-[13px]'],
       ['.uc-subtabs', 'flex-nowrap overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none]'],
@@ -1087,7 +1087,7 @@ export default [
   ['html[data-theme="dark"] .pf-insp-name', 'text-zinc-50'],
   ['.pf-insp-types', 'flex gap-[3px] mt-0.5'],
   ['.pf-insp-kv', 'py-1 px-[7px] rounded-[7px] bg-slate-50 [border:1px_solid_#e2e8f0] flex flex-col gap-0 min-w-0'],
-  ['.pf-insp-kv span', 'text-[8.5px] font-extrabold uppercase tracking-[.05em] text-slate-500'],
+  ['.pf-insp-kv span', 'text-[9px] font-extrabold uppercase tracking-[.05em] text-slate-500'],
   ['.pf-insp-kv b', 'text-[11px] font-extrabold text-slate-900 overflow-hidden text-ellipsis whitespace-nowrap'],
   ['.pf-insp-kv small', 'text-[9px] text-slate-500'],
   ['html[data-theme="dark"] .pf-insp-kv', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
@@ -1097,7 +1097,7 @@ export default [
   ['.pf-insp-stat.is-minus', '[border-color:rgba(239,68,68,.38)] [background:rgba(239,68,68,.06)]'],
   ['.pf-insp-stat.is-plus .pf-insp-slbl', 'text-emerald-600'],
   ['.pf-insp-stat.is-minus .pf-insp-slbl', 'text-[#dc2626]'],
-  ['.pf-insp-siv', 'text-[8.5px] font-bold text-slate-500 tabular-nums'],
+  ['.pf-insp-siv', 'text-[9px] font-bold text-slate-500 tabular-nums'],
   ['.pf-insp-siv.is-31', 'text-emerald-600 font-black'],
   ['.pf-insp-siv.is-0', 'text-[#dc2626]'],
   ['html[data-theme="dark"] .pf-insp-stat', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
@@ -1198,7 +1198,7 @@ export default [
   ['.calc-rail-sel-grp', 'flex flex-col gap-1'],
   [
     '.calc-rail-sel-grp span',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold uppercase tracking-[0.1em] text-muted-foreground',
+    '[font-family:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground',
   ],
   [
     '.calc-rail-sel-grp .pf-select-sm',
@@ -1305,7 +1305,7 @@ export default [
   ['.calc-build-grid .calc-field:nth-child(6)', 'block [grid-column:span_2]'],
   [
     '.calc-field label',
-    'block [font-family:var(--font-mono)] text-[8.5px] font-bold uppercase tracking-[0.1em] text-muted-foreground leading-none mb-1',
+    'block [font-family:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground leading-none mb-1',
   ],
   [
     '.calc-build-grid .calc-field input, .calc-build-grid .calc-field select',
@@ -1339,7 +1339,7 @@ export default [
   ['.calc-st-mini', 'bg-[var(--surface-elevated)] py-1 px-0.5 flex flex-col items-center gap-0.5 min-w-0'],
   [
     '.calc-st-mini-k',
-    '[font-family:var(--font-mono)] text-[8px] font-bold uppercase tracking-[0.06em] text-muted-foreground leading-none',
+    '[font-family:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.06em] text-muted-foreground leading-none',
   ],
   [
     '.calc-st-mini-v',
@@ -1366,7 +1366,7 @@ export default [
   ['.calc-st-cols, .calc-st-row', 'grid grid-cols-[36px_38px_minmax(0,_1fr)_minmax(0,_1fr)_56px] gap-1.5 items-center'],
   [
     '.calc-st-cols',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold uppercase tracking-[0.1em] text-muted-foreground text-center pb-1 border-b border-border leading-none',
+    '[font-family:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground text-center pb-1 border-b border-border leading-none',
   ],
   ['.calc-st-cols span:first-child', 'text-left'],
   ['.calc-st-grid', 'flex flex-col'],
@@ -1491,7 +1491,7 @@ export default [
   ['.calc-rolls, .calc-fight-log', '[font-family:var(--font-mono)] tabular-nums'],
   ['.pf-cmp-wlbl', 'text-[9.5px] font-extrabold uppercase tracking-[.04em] text-slate-500 shrink-0'],
   [
-    '@media (max-width: 1040px)',
+    '@media (max-width: 1080px)',
     [
       ['.calc-workbench', 'grid-cols-[1fr]'],
       ['.calc-field-rail', 'order-[-1]'],
@@ -1515,7 +1515,7 @@ export default [
   ],
   ['@media (max-width: 900px)', [['.pf-calc-card .calc-ai-list', 'grid-cols-[1fr]']]],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['#pf-manual-add-combo', 'w-full [grid-column:1_/_-1] min-h-11'],
       ['.pf-box-map', 'grid-cols-[repeat(4,_minmax(0,_1fr))]'],
@@ -1556,7 +1556,7 @@ export default [
 
       ['.calc-rail-toggles', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
 
-      ['.calc-res-main', 'text-[15.5px]'],
+      ['.calc-res-main', 'text-[15px]'],
       ['.pf-combo-inp', 'text-[16px]'],
     ],
   ],
@@ -1593,7 +1593,7 @@ export default [
   ['html[data-theme="dark"] .tools-index-item:hover', 'bg-[var(--surface-elevated)] border-zinc-700'],
   ['html[data-theme="dark"] .tools-index-ic', '[background:rgba(255,_255,_255,_.06)]'],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.tools-index', 'py-0 px-2.5'],
 
@@ -1605,7 +1605,7 @@ export default [
 
   // Keep trainer search type at 16px after the compact desktop toolbar rule.
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.pf-search-wrap .pf-input', 'text-[16px] h-11 min-h-11 [padding:0_10px_0_32px]'],
       ['.pf-search-ic', 'w-4 h-4 left-2.5'],
@@ -1649,7 +1649,7 @@ export default [
       ['.calc-build-grid .calc-field:nth-child(4)', '[grid-column:span_3]'],
       ['.calc-build-grid .calc-field:nth-child(5)', '[grid-column:span_2]'],
       ['.calc-build-grid .calc-field:nth-child(6)', '[grid-column:span_1]'],
-      ['.calc-build-grid .calc-field label', 'text-[8.5px] mb-0.5'],
+      ['.calc-build-grid .calc-field label', 'text-[9px] mb-0.5'],
       [
         '.calc-build-grid .calc-field input, .calc-build-grid .calc-field select',
         'h-8 min-h-8 py-0 px-1.5 text-[12px]',
@@ -1810,7 +1810,7 @@ export default [
     '.pf-tc-ava, html[data-theme="dark"] .pf-tc-ava',
     'w-9! h-9! rounded-[6px]! bg-[var(--surface-elevated)]! border! border-border!',
   ],
-  ['.pf-tc-name, html[data-theme="dark"] .pf-tc-name', 'text-[14.5px]! font-bold! text-foreground!'],
+  ['.pf-tc-name, html[data-theme="dark"] .pf-tc-name', 'text-[14px]! font-bold! text-foreground!'],
   ['.pf-tc-kv, html[data-theme="dark"] .pf-tc-kv', 'rounded-none! border-0! bg-card! px-3.5! py-2.5!'],
   [
     '.pf-tc-kv span, html[data-theme="dark"] .pf-tc-kv span',
@@ -2081,7 +2081,7 @@ export default [
 
   // Mobile Responsive Parity for Obsidian v2 Workbenches
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.pf-calc-card .calc-side-role-row, .pf-calc-card .calc-mv-hdr, .pf-calc-card .calc-stats-hdr', 'h-auto'],
       [

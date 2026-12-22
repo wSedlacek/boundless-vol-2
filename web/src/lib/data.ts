@@ -513,7 +513,7 @@ function _getMaxCachedPacks(): number {
   let isMobile = false;
 
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    const mq = window.matchMedia('(max-width: 768px)');
+    const mq = window.matchMedia('(max-width: 760px)');
     isMobile = Boolean(mq.matches);
 
     if (!_mobilePackMqInit) {

@@ -77,7 +77,7 @@ export default [
   ['.t-img::before, .cat-img::before', 'size-[10px]'],
   [
     '.t-img::after, .cat-img::after',
-    'content-[var(--battle-code)] [font-family:var(--font-mono)] text-[8px] font-extrabold tracking-[0.05em] uppercase leading-none',
+    'content-[var(--battle-code)] [font-family:var(--font-mono)] text-[9px] font-extrabold tracking-[0.05em] uppercase leading-none',
   ],
 
   // Compact icon+code tuning for dense encounter chips, weakness grids, and editorial move rows
@@ -91,7 +91,7 @@ export default [
   ],
   [
     '.enc-types .t-img::after, .bp-eff-chips .t-img::after, .v2-mc-weak .t-img::after, .v2-rt-weak .t-img::after, .v2-rs-wk-row .t-img::after, .v2-mb-scout-tag .t-img::after, .v2-mv .cat-img::after, .v2-tr-mv .cat-img::after',
-    'text-[7.5px] tracking-[0.04em]',
+    'text-[9px] tracking-[0.04em]',
   ],
 
   // Single-class compact square icon-only badges (ordered so xs and tc cleanly override sm)
@@ -104,7 +104,7 @@ export default [
   ['.gp-choice-opt .t-pair .t-img-sm::before', 'size-[10px]'],
   [
     '.gp-choice-opt .t-pair .t-img-sm::after',
-    'inline! content-[var(--battle-code)] [font-family:var(--font-mono)] text-[8px] font-extrabold tracking-[0.05em] uppercase leading-none',
+    'inline! content-[var(--battle-code)] [font-family:var(--font-mono)] text-[9px] font-extrabold tracking-[0.05em] uppercase leading-none',
   ],
 
   ['.t-img-xs', 'size-4 p-0 gap-0'],
@@ -125,16 +125,16 @@ export default [
   [`:is(${unifiedMicroTypePills})::before`, 'inline-block size-[9px]'],
   [
     `:is(${unifiedMicroTypePills})::after`,
-    'inline! content-[var(--battle-code)] [font-family:var(--font-mono)] text-[7.5px] font-extrabold tracking-[0.04em] uppercase leading-none',
+    'inline! content-[var(--battle-code)] [font-family:var(--font-mono)] text-[9px] font-extrabold tracking-[0.04em] uppercase leading-none',
   ],
   [unifiedMicroCatPills, 'w-auto h-[16px] px-[4px] gap-[2px] justify-self-center'],
   [`:is(${unifiedMicroCatPills})::before`, 'inline-block size-[9px]'],
   [
     `:is(${unifiedMicroCatPills})::after`,
-    'inline! content-[var(--battle-code)] [font-family:var(--font-mono)] text-[7.5px] font-extrabold tracking-[0.04em] uppercase leading-none',
+    'inline! content-[var(--battle-code)] [font-family:var(--font-mono)] text-[9px] font-extrabold tracking-[0.04em] uppercase leading-none',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.gp-ls-wrap .ls-tbl .cat-img-sm, .ls-tbl .cat-img-sm, .ls-tbl .cat-img', 'h-[15px]! px-[3.5px]! gap-[1.5px]!'],
       [
@@ -143,7 +143,7 @@ export default [
       ],
       [
         '.gp-ls-wrap .ls-tbl .cat-img-sm::after, .ls-tbl .cat-img-sm::after, .ls-tbl .cat-img::after',
-        'text-[7px]! tracking-[0.02em]!',
+        'text-[9px]! tracking-[0.02em]!',
       ],
     ],
   ],

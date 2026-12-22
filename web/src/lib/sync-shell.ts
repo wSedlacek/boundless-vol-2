@@ -19,7 +19,7 @@ const cardHeading = (title: string, subtitle: string, status: string) => `
   </div>`;
 
 export const syncBody = `  <div class="pf-host" inert>
-    <div class="pf-shell w-full max-w-[1200px] min-w-0 box-border mx-auto mt-0! pt-0.5 mb-7 px-4.5 max-[720px]:mt-0! max-[720px]:px-2.5 max-[720px]:mb-4">
+    <div class="pf-shell w-full max-w-[1200px] min-w-0 box-border mx-auto mt-0! pt-0.5 mb-7 px-4.5 max-tablet:mt-0! max-tablet:px-2.5 max-tablet:mb-4">
       <div class="sync-loading-body loading-preview" aria-busy="true">
         <div class="pf-tc">
           <div class="pf-tc-top flex items-center justify-between gap-2.5 flex-wrap mb-[11px]">

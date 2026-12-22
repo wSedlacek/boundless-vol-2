@@ -299,10 +299,10 @@
         <span>Shard Farming Guide</span>
       </div>
       <!-- Trailing item spans 2 cols on 2-col and 3-col grids so 5 sources leave zero orphan hole. -->
-      <div class="ref-shard-grid grid grid-cols-1 gap-px bg-border min-[520px]:grid-cols-2 min-[900px]:grid-cols-3">
+      <div class="ref-shard-grid grid grid-cols-1 gap-px bg-border min-[561px]:grid-cols-2 min-[900px]:grid-cols-3">
         {#each tutorsData.shardSources as src, idx (src.method)}
           {@const isTrailing = idx === tutorsData.shardSources.length - 1 && tutorsData.shardSources.length % 3 === 2}
-          <div class={['ref-shard-item bg-card p-3', { 'min-[520px]:col-span-2 min-[900px]:col-span-2': isTrailing }]}>
+          <div class={['ref-shard-item bg-card p-3', { 'min-[561px]:col-span-2 min-[900px]:col-span-2': isTrailing }]}>
             <b class="text-foreground text-[12px] font-bold">{src.method}</b>
             <span class="text-muted-foreground text-[11.5px] leading-snug">{src.detail}</span>
           </div>

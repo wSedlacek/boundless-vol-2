@@ -41,7 +41,7 @@ function itemImage(key: string, mega?: boolean) {
 
 function loadoutSlot(kind: Attribute, name = '', mega = false) {
   const item = kind === 'item';
-  const label = `<span class="trm-slot-lbl font-mono text-[8px] font-bold uppercase tracking-[.08em] text-muted-foreground leading-[1]">${item ? 'Held Item' : 'Ability'}</span>`;
+  const label = `<span class="trm-slot-lbl font-mono text-[9px] font-bold uppercase tracking-[.08em] text-muted-foreground leading-[1]">${item ? 'Held Item' : 'Ability'}</span>`;
   if (!name) {
     return `<div class="trm-slot">${label}<span class="trm-slot-val is-none">${item ? 'None' : '–'}</span></div>`;
   }
@@ -69,7 +69,7 @@ function attribute(kind: Attribute, name: string, lookup?: string) {
 
 function field(label: 'Ability' | 'Nature' | 'Item', value: string) {
   const extra = label === 'Item' ? ' shrink-0 max-w-[52%]' : '';
-  return `<div class="inline-flex items-center gap-1 min-w-0 text-[11px] font-semibold${extra}"><span class="font-mono text-[8.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground mr-0.5 shrink-0">${label}</span>${value}</div>`;
+  return `<div class="inline-flex items-center gap-1 min-w-0 text-[11px] font-semibold${extra}"><span class="font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-muted-foreground mr-0.5 shrink-0">${label}</span>${value}</div>`;
 }
 
 interface Metadata {

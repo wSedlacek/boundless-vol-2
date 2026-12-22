@@ -91,6 +91,27 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-xl: calc(var(--radius) + 2px);
   --shadow-none: none;
+  /* Phone layouts stop at 760px, in `max-width: 760px` queries and in JS. */
+  --breakpoint-tablet: 761px;
+  /* Page-level layers, lowest first. Smaller z values stay local to a component. */
+  --z-index-to-top: 55;
+  --z-index-header: 60;
+  --z-index-app-prompt: 95;
+  --z-index-sync-bar: 860;
+  --z-index-tab-bar: 900;
+  --z-index-drop-zone: 980;
+  --z-index-menu: 1200;
+  --z-index-chapter-index: 1250;
+  --z-index-map-menu: 1300;
+  --z-index-mobile-menu: 2000;
+  --z-index-atlas: 2150;
+  --z-index-dialog: 2200;
+  --z-index-search: 2350;
+  --z-index-dialog-menu: 2400;
+  --z-index-alert: 3000;
+  --z-index-tooltip: 9999;
+  --z-index-confetti: 100000;
+  --z-index-toast: 1000000;
   --shadow-popover: var(--shadow-popover);
   --shadow-modal: var(--shadow-modal);
 }
@@ -222,6 +243,25 @@
   --radius: 6px;
   /* Matte Elevation Scale (Zero Colored Glows) */
   --shadow-none: none;
+  /* Page-level layers, lowest first. Smaller z values stay local to a component. */
+  --z-index-to-top: 55;
+  --z-index-header: 60;
+  --z-index-app-prompt: 95;
+  --z-index-sync-bar: 860;
+  --z-index-tab-bar: 900;
+  --z-index-drop-zone: 980;
+  --z-index-menu: 1200;
+  --z-index-chapter-index: 1250;
+  --z-index-map-menu: 1300;
+  --z-index-mobile-menu: 2000;
+  --z-index-atlas: 2150;
+  --z-index-dialog: 2200;
+  --z-index-search: 2350;
+  --z-index-dialog-menu: 2400;
+  --z-index-alert: 3000;
+  --z-index-tooltip: 9999;
+  --z-index-confetti: 100000;
+  --z-index-toast: 1000000;
   --shadow-popover: 0 12px 32px rgba(9, 9, 11, 0.16);
   --shadow-modal: 0 24px 64px rgba(9, 9, 11, 0.28);
   /* Unified Control Heights & Spacing Rhythm (4px base grid) */
@@ -392,7 +432,7 @@ html[data-theme='dark'] {
 }
 
 @layer base {
-  @media (max-width: 520px) {
+  @media (max-width: 560px) {
     .rs-main-sec .v2-rf-id > .v2-rf-title {
       flex-basis: 100% !important;
     }

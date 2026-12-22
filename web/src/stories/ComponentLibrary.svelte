@@ -227,7 +227,7 @@
     height: 100%;
     background: white;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     .library {
       grid-template-columns: 1fr;
       grid-template-rows: minmax(180px, 35vh) 1fr;

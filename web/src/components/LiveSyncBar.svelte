@@ -553,7 +553,7 @@
   }
 
   .ls-g-ic::before {
-    font-size: 7.5px;
+    font-size: 9px;
     font-weight: 800;
     line-height: 1;
   }
@@ -591,7 +591,7 @@
     display: inline-block;
     padding: 0 3px;
     border-radius: 3px;
-    font-size: 8.5px;
+    font-size: 9px;
     font-weight: 900;
     line-height: 1.35;
     letter-spacing: 0.02em;
@@ -854,7 +854,7 @@
     }
   }
 
-  @media (max-width: 370px) {
+  @media (max-width: 380px) {
     #ls-live-bar :global(button) {
       font-size: 11px;
     }

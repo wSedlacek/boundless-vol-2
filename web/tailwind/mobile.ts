@@ -19,7 +19,7 @@ export default [
   // Subtle Floating Back-to-Top Button  -  default OFF the bottom edge so iOS Safari keeps its Liquid Glass URL bar. Fine-pointer desktops re-enable bottom docking.
   [
     '.btt-btn',
-    'fixed right-[max(16px,_env(safe-area-inset-right))] top-[calc(var(--topbar-h,_128px)_+_10px)] bottom-auto z-55 hidden items-center justify-center gap-[5px] h-8.5 py-0 px-[13px] rounded-full leading-[1] [-webkit-appearance:none] appearance-none box-border [background:rgba(255,255,255,.95)] text-slate-900 [border:1.5px_solid_#cbd5e1] text-[12px] font-black cursor-pointer [backdrop-filter:blur(8px)] [box-shadow:0_6px_18px_rgba(15,23,42,.14)] opacity-0 invisible pointer-events-none [transform:translateY(-10px)] [transition:opacity_.2s_ease,_transform_.2s_ease,_visibility_.2s_ease,_background_.15s_ease,_color_.15s_ease]',
+    'fixed right-[max(16px,_env(safe-area-inset-right))] top-[calc(var(--topbar-h,_128px)_+_10px)] bottom-auto z-to-top hidden items-center justify-center gap-[5px] h-8.5 py-0 px-[13px] rounded-full leading-[1] [-webkit-appearance:none] appearance-none box-border [background:rgba(255,255,255,.95)] text-slate-900 [border:1.5px_solid_#cbd5e1] text-[12px] font-black cursor-pointer [backdrop-filter:blur(8px)] [box-shadow:0_6px_18px_rgba(15,23,42,.14)] opacity-0 invisible pointer-events-none [transform:translateY(-10px)] [transition:opacity_.2s_ease,_transform_.2s_ease,_visibility_.2s_ease,_background_.15s_ease,_color_.15s_ease]',
   ],
   ['.btt-btn svg', 'block shrink-0'],
   ['.btt-btn.show', 'visible pointer-events-auto [transform:translateY(0)] opacity-100! [transition:none]!'],
@@ -131,7 +131,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 350px)',
+    '@media (max-width: 360px)',
     [
       ['.topbar-brand', 'text-[11.5px]'],
       ['.cover h1', 'text-[clamp(16px,5.15vw,18px)]'],
@@ -143,11 +143,11 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.mb-kind-pill', 'whitespace-normal max-w-full leading-[1.3]'],
       ['.bp-stat-tbl', 'text-[10px]'],
-      ['.bp-stat-tbl th', 'py-1 px-1 text-[8.5px]'],
+      ['.bp-stat-tbl th', 'py-1 px-1 text-[9px]'],
       ['.bp-stat-tbl td', 'py-[3px] px-1'],
       ['.bp-stat-tbl td.st-act', 'text-[11px]'],
       ['.bp-stat-tbl tr.tot-row td', 'whitespace-normal'],
@@ -205,7 +205,7 @@ export default [
       ['.ft-main', 'grid-cols-[1fr] gap-4.5'],
       ['.ft-title', 'text-[14px]'],
       ['.ft-desc', 'text-[12px]'],
-      ['.ft-disclaimer', 'py-[9px] px-2.5 text-[10.8px]'],
+      ['.ft-disclaimer', 'py-[9px] px-2.5 text-[11px]'],
       ['.ft-bottom', 'flex-col items-start gap-1.5 pt-3'],
 
       // Table of Contents
@@ -343,7 +343,7 @@ export default [
       ['.mp-meta-line', 'text-[11px]'],
       ['.mp-stat-cell', 'py-1.5 px-2.5'],
       ['.mp-stat-cap', 'min-w-19.5'],
-      ['.mp-stat-lbl', 'text-[8.5px]'],
+      ['.mp-stat-lbl', 'text-[9px]'],
       ['.mp-stat-val', 'text-[11.5px]'],
       ['.mp-stat-cap .mp-stat-val', 'text-[13.5px]'],
       ['.mp-quote', 'text-[11.5px] py-1.5 px-2.5'],
@@ -356,7 +356,7 @@ export default [
       ['.gp-topbar', '[padding:7px_11px_7px]'],
       ['.stk-ttl-txt', 'text-[12.5px]'],
       ['.gp-kicker', 'text-[9.5px] leading-[1.28] whitespace-normal overflow-visible [text-overflow:clip]'],
-      ['.gp-banner h3', 'text-[15.5px] [margin:3px_0_2px]'],
+      ['.gp-banner h3', 'text-[15px] [margin:3px_0_2px]'],
       ['.gp-claim', 'text-[11px] leading-[1.32]'],
       ['.gp-choice-bar-wrap', '[padding:9px_10px_11px]'],
       ['.gp-choice-bar', 'grid-cols-[repeat(var(--gp-ch-n,_3),_minmax(0,_1fr))] gap-1.5'],
@@ -375,7 +375,7 @@ export default [
       ['.gp-grid', 'py-2.5 px-2.5 gap-3'],
       ['.gp-hero', 'py-[9px] px-2.5 gap-2.5 flex-wrap'],
       ['.gp-hero-spr', 'w-17.5 h-17.5'],
-      ['.gp-hero-nm', 'text-[15.5px]'],
+      ['.gp-hero-nm', 'text-[15px]'],
       ['.gp-srow', 'grid-cols-[28px_54px_1fr] gap-[5px] text-[10.5px]'],
 
       ['.gr-hdr', 'py-2 px-2.5 gap-1.5'],
@@ -437,7 +437,7 @@ export default [
       ['.ls-tbl td', 'py-1 px-[3px]'],
       ['.ls-tbl .t-img, .ls-tbl .t-img-sm', 'w-auto! max-w-full! h-[15px]! px-[3px]! gap-[1.5px]!'],
       ['.ls-tbl .t-img::before, .ls-tbl .t-img-sm::before', 'size-[8px]!'],
-      ['.ls-tbl .t-img::after, .ls-tbl .t-img-sm::after', 'text-[7px]! tracking-[0.02em]!'],
+      ['.ls-tbl .t-img::after, .ls-tbl .t-img-sm::after', 'text-[9px]! tracking-[0.02em]!'],
       ['.ls-tbl .cat-img, .ls-tbl .cat-img-sm', 'w-auto! max-w-full!'],
 
       [
@@ -527,7 +527,7 @@ export default [
       ['#mv-tbl td:first-child', 'min-w-0 text-[13px] [overflow-wrap:anywhere]'],
       ['#mv-tbl td:nth-child(n+4):nth-child(-n+6)', 'text-[11px] tabular-nums'],
       [
-        '@media (max-width: 379px)',
+        '@media (max-width: 380px)',
         [
           ['#mv-tbl tbody tr', 'grid-cols-[max-content_max-content_minmax(0,1fr)_auto_auto_auto]'],
           ['#mv-tbl td:first-child', 'col-span-full'],
@@ -580,7 +580,7 @@ export default [
 
       ['.gm-modal-foot', 'py-[7px] px-3 text-[10.5px]'],
       ['.gm-loc-row', 'gap-2.5 min-h-[40px] py-1.5 px-3'],
-      ['.gm-loc-badge', 'w-[66px]! px-1.5! text-[8.5px]!'],
+      ['.gm-loc-badge', 'w-[66px]! px-1.5! text-[9px]!'],
       ['.gm-loc-name', 'text-[12px] leading-[1.25] line-clamp-1'],
       ['.gm-loc-sub', 'text-[10.5px] leading-[1.25]'],
       ['.dex-entry-bar', 'p-2.5 gap-y-2.5 gap-x-[11px]'],
@@ -622,7 +622,7 @@ export default [
 
   // Mobile & Touch Viewports: keep floating chrome off the bottom edge (defaults already top-docked; this tightens insets and permanently hides the back-to-top pill on phones).
   [
-    '@media (max-width: 720px), (hover: none) and (pointer: coarse)',
+    '@media (max-width: 760px), (hover: none) and (pointer: coarse)',
     [
       ['.btt-btn', 'hidden!'],
       ['.pwa-fab-stack', 'right-[max(10px,_env(safe-area-inset-right))]'],
@@ -660,7 +660,7 @@ export default [
     [
       [
         '.mob-bnav',
-        'fixed left-0 right-0 bottom-0 z-900 grid grid-cols-[repeat(5,_minmax(0,_1fr))] items-center gap-x-1 [padding:4px_max(8px,_env(safe-area-inset-right))_calc(4px_+_env(safe-area-inset-bottom))_max(8px,_env(safe-area-inset-left))] [background:color-mix(in_srgb,_var(--card)_95%,_transparent)] [border-top:1px_solid_color-mix(in_srgb,_var(--border)_85%,_transparent)] [box-shadow:0_-6px_18px_rgba(15,_23,_42,_0.08),_inset_0_1px_0_rgba(255,255,255,.65)] [backdrop-filter:blur(16px)_saturate(1.2)]',
+        'fixed left-0 right-0 bottom-0 z-tab-bar grid grid-cols-[repeat(5,_minmax(0,_1fr))] items-center gap-x-1 [padding:4px_max(8px,_env(safe-area-inset-right))_calc(4px_+_env(safe-area-inset-bottom))_max(8px,_env(safe-area-inset-left))] [background:color-mix(in_srgb,_var(--card)_95%,_transparent)] [border-top:1px_solid_color-mix(in_srgb,_var(--border)_85%,_transparent)] [box-shadow:0_-6px_18px_rgba(15,_23,_42,_0.08),_inset_0_1px_0_rgba(255,255,255,.65)] [backdrop-filter:blur(16px)_saturate(1.2)]',
       ],
       [
         '.mob-bnav-btn',

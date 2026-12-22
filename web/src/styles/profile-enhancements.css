@@ -153,7 +153,7 @@ html[data-theme='dark'] .pf-cap-tbl td {
   border-color: #24242f;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 760px) {
   .pf-obs-ctl {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
