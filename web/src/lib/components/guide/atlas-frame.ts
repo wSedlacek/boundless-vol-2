@@ -4,6 +4,11 @@ export interface AtlasFrame {
   classes: string;
 }
 
+export interface AtlasLayerLayout {
+  frame: AtlasFrame | undefined;
+  rows: number;
+}
+
 export function atlasNumber(region: string, folio: string) {
   return `${region} · #${folio}`;
 }
@@ -17,6 +22,27 @@ export function stackAtlasKey(aspect: number | null, classes: string, rows: numb
     return rows >= 12;
   }
   return classes.includes('rs-body-wide') || classes.includes('rs-body-pano') || rows >= 7;
+}
+
+export function resolveFolioLayout(layers: readonly AtlasLayerLayout[]) {
+  const frames = layers.flatMap((layer) => (layer.frame ? [layer.frame] : []));
+  const hasAnyKey = layers.some((layer) => layer.rows > 0);
+  const hasAnyMap = frames.length > 0;
+  const classes =
+    frames.find((frame) => frame.classes.includes('rs-body-pano'))?.classes ??
+    frames.find((frame) => frame.classes.includes('rs-body-wide'))?.classes ??
+    frames.find((frame) => frame.classes.includes('rs-body-land'))?.classes ??
+    frames[0]?.classes ??
+    'rs-body';
+  const stacked =
+    !hasAnyKey ||
+    !hasAnyMap ||
+    layers.some(
+      (layer) =>
+        layer.frame !== undefined &&
+        stackAtlasKey(layer.frame.width / layer.frame.height, layer.frame.classes, layer.rows),
+    );
+  return { classes, stacked, hasAnyKey };
 }
 
 export function atlasStampLabel(folio: string) {

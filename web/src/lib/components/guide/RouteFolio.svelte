@@ -9,9 +9,9 @@
   import AtlasKeySection from '$lib/components/guide/AtlasKeySection.svelte';
   import type { AtlasKeyEntry } from '$lib/guide/atlas-key';
   import { tick } from 'svelte';
-  import { prepareAtlasChange } from '$lib/guide/atlas-options';
+  import { decodeAtlasImage, prefetchAtlasImage, prepareAtlasChange } from '$lib/guide/atlas-options';
   import LocationHeading from './LocationHeading.svelte';
-  import { stackAtlasKey, layoutRouteDetails } from '$lib/components/guide/atlas-frame';
+  import { resolveFolioLayout, layoutRouteDetails } from '$lib/components/guide/atlas-frame';
   import AtlasStage from '$lib/components/guide/AtlasStage.svelte';
   import AreaEncounters from '$lib/components/guide/AreaEncounters.svelte';
   import BacktrackingLink from '$lib/components/guide/BacktrackingLink.svelte';
@@ -91,6 +91,12 @@
   }
 
   let pendingFloor = '';
+  function prefetchFloor(layer: string) {
+    const next = VOL3_WORLD_TRAINERS.frames[layer];
+    if (next) {
+      prefetchAtlasImage(`${BASE}maps/${next.asset}.webp`);
+    }
+  }
   // The stage remounts its image per floor. Decode the next floor first so the swap never paints blank.
   async function selectFloor(layer: string) {
     if (layer === rawMapId) {
@@ -100,26 +106,26 @@
     hoveredCode = null;
     const next = VOL3_WORLD_TRAINERS.frames[layer];
     if (next) {
-      const image = new Image();
-      image.src = `${BASE}maps/${next.asset}.webp`;
-      await image.decode().catch(() => {});
+      await decodeAtlasImage(`${BASE}maps/${next.asset}.webp`);
     }
     if (pendingFloor !== layer) {
       return;
     }
     const finish = prepareAtlasChange(document.getElementById(anchorId));
     selectedMap = layer;
-    if (finish) {
-      void tick().then(finish);
-    }
+    void tick().then(() => {
+      stage?.layoutNow();
+      finish?.();
+    });
   }
-  function onFloor(code: string) {
+  function onLayer(code: string, layer: string) {
     const pins = allPins.filter(
       (pin) => pin.c === code && (pin.k === 'item' || pin.k === 'hidden' || pin.k === 'trainer'),
     );
-    return pins.length
-      ? pins.some((pin) => !pin.map || pin.map === rawMapId)
-      : rawMapId === layers[0] || layers.length === 0;
+    return pins.length ? pins.some((pin) => !pin.map || pin.map === layer) : layer === layers[0] || layers.length === 0;
+  }
+  function onFloor(code: string) {
+    return onLayer(code, rawMapId);
   }
   const allItems = $derived(rows.filter((entry) => entry.tone === 'item'));
   const allHidden = $derived(rows.filter((entry) => entry.tone === 'hidden'));
@@ -213,6 +219,7 @@
     })),
   );
   const buildings = $derived(warpEntries.filter((entry) => entry.tone === 'building'));
+  const totalBuildings = $derived(allPins.filter((pin) => pin.k === 'interior').length);
   function noteEntries(kinds: ReadonlyArray<Vol3MapPin['k']>): AtlasKeyEntry[] {
     return mapPins
       .filter((pin) => kinds.includes(pin.k))
@@ -250,12 +257,32 @@
   );
   const keyRowCount = $derived(sections.reduce((count, section) => count + section.entries.length, 0));
   const hasKeyColumn = $derived(keyRowCount > 0);
-
-  const shouldStackLegend = $derived(
-    !hasKeyColumn ||
-      !mapUrl ||
-      stackAtlasKey(frame ? frame.width / frame.height : null, frame?.classes ?? '', keyRowCount),
-  );
+  function layerKeyRowCount(layer: string) {
+    const noteCount =
+      (landmark?.notes?.length ?? 0) +
+      allPins.filter(
+        (pin) =>
+          (!pin.map || pin.map === layer) &&
+          (pin.k === 'warp' || pin.k === 'interior' || pin.k === 'static' || pin.k === 'gift' || pin.k === 'trade'),
+      ).length;
+    return (
+      noteCount +
+      allItems.filter((entry) => onLayer(entry.code, layer)).length +
+      allHidden.filter((entry) => onLayer(entry.code, layer)).length +
+      trainers.filter((tr) => onLayer(trainerCode(tr), layer)).length
+    );
+  }
+  // Keep one stable folio geometry across every floor so tab switches never reflow the map and key.
+  const folioLayout = $derived.by(() => {
+    const layoutLayers = layers.length ? layers : rawMapId ? [rawMapId] : [];
+    return resolveFolioLayout(
+      layoutLayers.map((layer) => ({
+        frame: VOL3_WORLD_TRAINERS.frames[layer],
+        rows: layerKeyRowCount(layer),
+      })),
+    );
+  });
+  const shouldStackLegend = $derived(!mapUrl || folioLayout.stacked);
 
   function pinHoverKey(pin: Vol3MapPin): string {
     return pin.k === 'warp' ? `w:${pin.ax}:${pin.ay}` : pin.c;
@@ -283,7 +310,14 @@
 </script>
 
 {#snippet layerTabs()}
-  <AtlasLayerSwitch label={displayName} {layers} active={rawMapId} format={floorLabel} onSelect={selectFloor} />
+  <AtlasLayerSwitch
+    label={displayName}
+    {layers}
+    active={rawMapId}
+    format={floorLabel}
+    onSelect={selectFloor}
+    onPrefetch={prefetchFloor}
+  />
 {/snippet}
 
 {#snippet pins()}
@@ -314,25 +348,27 @@
             >
               {t('vol3.firstVisit')}
             </a>{/if}
-          {#if buildings.length}
+          {#if totalBuildings > 0}
             <span class="mt-c mt-bd" title="Buildings with interior maps">
-              <svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-home" /></svg>{buildings.length}
+              <svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-home" /></svg>{totalBuildings}
             </span>
           {/if}
-          {#if items.length > 0}
-            <span class="mt-c mt-it" title="Ground items and TMs">{`●${items.length}`}</span>
+          {#if allItems.length > 0}
+            <span class="mt-c mt-it" title="Ground items and TMs">{`●${allItems.length}`}</span>
           {/if}
-          {#if hidden.length > 0}
-            <span class="mt-c mt-hi" title="Hidden Dowsing items">{`✦${hidden.length}`}</span>
+          {#if allHidden.length > 0}
+            <span class="mt-c mt-hi" title="Hidden Dowsing items">{`✦${allHidden.length}`}</span>
           {/if}
-          {#if indexedTrainers.length > 0}
-            <span class="mt-c mt-tr" title="Trainers in this area">{`⚔${indexedTrainers.length}`}</span>
+          {#if trainers.length > 0}
+            <span class="mt-c mt-tr" title="Trainers in this area">{`⚔${trainers.length}`}</span>
           {/if}
         </span>
       </LocationHeading>
     </div>
 
-    <div class={[frame?.classes ?? 'rs-body', 'v2-rf-top', { 'v2-rf-stacked': shouldStackLegend }]}>
+    {@render layerTabs()}
+
+    <div class={[folioLayout.classes, 'v2-rf-top', { 'v2-rf-stacked': shouldStackLegend }]}>
       {#if mapUrl}
         <AtlasStage
           bind:this={stage}
@@ -346,10 +382,11 @@
           {pins}
           {layerTabs}
           hasPins={mapPins.length > 0}
+          swapped={selectedMap !== ''}
         />
       {/if}
 
-      {#if hasKeyColumn}
+      {#if hasKeyColumn || (!shouldStackLegend && folioLayout.hasAnyKey)}
         <div class="atlas-key v2-key-col">
           {#each sections as section (section.title)}
             <AtlasKeySection {...section} bind:hovered={hoveredCode} />

@@ -7,12 +7,14 @@
     active,
     format,
     onSelect,
+    onPrefetch,
   }: {
     label: string;
     layers: readonly string[];
     active: string;
     format: (layer: string, index: number) => string;
     onSelect: (layer: string) => void;
+    onPrefetch?: (layer: string) => void;
   } = $props();
 
   function mountOptions(root: HTMLElement) {
@@ -24,6 +26,16 @@
           onSelect(layer);
         }
       };
+      if (onPrefetch) {
+        const warm = () => {
+          const layer = button.dataset['layer'];
+          if (layer) {
+            onPrefetch(layer);
+          }
+        };
+        button.onpointerenter = warm;
+        button.onfocus = warm;
+      }
     }
     $effect(() => syncAtlasOptions(root, active));
   }
