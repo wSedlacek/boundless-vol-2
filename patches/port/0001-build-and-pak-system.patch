@@ -1,5 +1,5 @@
 diff --git a/port/common.mk b/port/common.mk
-index 0cc41fd..f20eb29 100644
+index 0cc41fd517..ca5ff66ed6 100644
 --- a/port/common.mk
 +++ b/port/common.mk
 @@ -36,6 +36,20 @@ else
@@ -23,8 +23,34 @@ index 0cc41fd..f20eb29 100644
  # Matching how Metrowerks compiled the originals:
  #   gnu89 inline rules match how the SDK's .c files use `inline`.
  #   No strict aliasing: the SDK reinterprets memory through casts on purpose.
+@@ -47,15 +61,12 @@ endif
+ #   Overflow, out-of-range indexes and null pointers do what the DS's code
+ #   did: signed arithmetic wraps, and GCC doesn't drop loop iterations or
+ #   null checks on the grounds that the code can't rely on them.
+-#   incompatible-pointer-types: Metrowerks accepted the game's few mismatched
+-#   pointer arguments; GCC 14 and later make them an error, so keep them a
+-#   warning rather than change the game's C.
+ PORT_CFLAGS := -std=gnu99 -fgnu89-inline -fno-strict-aliasing -fno-short-enums \
+                -fshort-wchar -fsigned-char -fwrapv -fno-aggressive-loop-optimizations \
+                -fno-delete-null-pointer-checks -O2 -g \
+                -Wall -Wno-unused-function -Wno-unused-variable -Wno-missing-braces \
+                -Wno-unknown-pragmas -Wno-unused-but-set-variable -Wno-parentheses \
+-               -Wno-switch -Wno-multichar -Wno-error=incompatible-pointer-types \
++               -Wno-switch -Wno-multichar \
+                -fno-builtin -fno-tree-loop-distribute-patterns \
+                $(PORT_DEFINES)
+ # (the sources' paths in the program, as the asserts' and the log's file
+@@ -132,6 +143,8 @@ ifeq ($(TARGET),3ds)
+   # The 3DS's ARM11 MPCore, with its VFP floating-point unit.
+   PORT_CFLAGS += -march=armv6k -mtune=mpcore -mfpu=vfp -mfloat-abi=hard -mtp=soft \
+                  -mword-relocations -ffunction-sections -D__3DS__
++  # (one pinned compiler builds this target, so a new warning is a new defect)
++  PORT_CFLAGS += -Werror
+ else ifneq ($(filter host host32,$(TARGET)),)
+   IS_HOST := yes
+   CC     ?= cc
 diff --git a/port/game/Makefile b/port/game/Makefile
-index efdadb5..55ac1ba 100644
+index efdadb5621..2fc1d39d0e 100644
 --- a/port/game/Makefile
 +++ b/port/game/Makefile
 @@ -56,7 +56,7 @@ $(OUT)/obj/%.o: $(ROOT)/%.c | $(OVERLAY_MK)
@@ -36,53 +62,7 @@ index efdadb5..55ac1ba 100644
  	@mkdir -p $(dir $@)
  	@echo "  CC  main.c (as BW2Main)"
  	@$(CC) $(CFLAGS) -Dmain=BW2Main -MMD -MP -c $< -o $@
-@@ -87,7 +87,7 @@ LIBRARIES := $(LIBNITRO) $(LIBNNS) $(LIBTWL) $(LIBLIBS)
- 
- APP_OBJS := $(OUT)/app/main_3ds.o $(OUT)/app/start.o $(OUT)/app/port_compose.o \
-             $(OUT)/app/port_gx3d_pica.o $(OUT)/app/port_pica_abi.o $(OUT)/app/gx3d_passthrough_shbin.o \
--            $(OUT)/app/port_osd.o $(OUT)/app/port_lowermenu.o $(OUT)/app/port_rompick.o \
-+            $(OUT)/app/port_osd.o $(OUT)/app/port_rompick.o \
-             $(OUT)/app/port_sound_dsp.o
- PROGRAM_ELF := $(OUT)/Black-And-White-2-3DS.elf
- PROGRAM_3DSX := $(OUT)/Black-And-White-2-3DS.3dsx
-@@ -178,12 +178,6 @@ $(OUT)/app/port_osd.o: $(PORT)/game/app/port_osd.c $(PORT)/game/app/port_osd.h
- 	@echo "  CC  port_osd.c"
- 	@$(CC) $(PORT_CFLAGS) $(PORT_OWN_CFLAGS) -I$(PORT)/game/app -MMD -MP -c $< -o $@
- 
--# The lower screen as a menu: plain C.
--$(OUT)/app/port_lowermenu.o: $(PORT)/game/app/port_lowermenu.c $(PORT)/game/app/port_lowermenu.h $(PORT)/game/app/port_osd.h
--	@mkdir -p $(dir $@)
--	@echo "  CC  port_lowermenu.c"
--	@$(CC) $(PORT_CFLAGS) $(PORT_OWN_CFLAGS) -I$(PORT)/game/app -MMD -MP -c $< -o $@
--
- # The player's game file: the file browser and the ROM's checks (libctru).
- $(OUT)/app/port_rompick.o: $(PORT)/game/app/port_rompick.c $(PORT)/game/app/port_rompick.h $(PORT)/game/app/port_osd.h
- 	@mkdir -p $(dir $@)
-@@ -203,7 +197,7 @@ $(OUT)/app/port_gx3d_pica.o: $(PORT)/game/app/port_gx3d_pica.c $(PORT)/game/app/
- $(OUT)/app/port_pica_abi.o: $(PORT)/game/app/port_pica_abi.c $(PORT)/game/app/port_pica.h
- 	@mkdir -p $(dir $@)
- 	@echo "  CC  port_pica_abi.c"
--	@$(CC) $(PORT_CFLAGS) $(PORT_OWN_CFLAGS) -fshort-enums -I$(PORT)/nitro/include -I$(DEVKITPRO)/libctru/include -I$(PORT)/game/app -MMD -MP -c $< -o $@
-+	@$(CC) $(filter-out -fno-short-enums,$(PORT_CFLAGS)) -fshort-enums $(PORT_OWN_CFLAGS) -I$(PORT)/nitro/include -I$(DEVKITPRO)/libctru/include -I$(PORT)/game/app -MMD -MP -c $< -o $@
- 
- # The PICA200 vertex program, assembled into one blob and linked as data
- # (the generated symbol is gx3d_passthrough_shbin, consumed by
-@@ -227,12 +221,12 @@ $(OUT)/app/debug/%.o: $(PORT)/game/app/debug/%.c $(PORT)/game/app/debug/debug_in
- 
- $(PROGRAM_ELF): $(APP_OBJS) $(DEBUG_OBJS) $(LIB) $(LIBRARIES)
- 	@echo "  LD  $(notdir $@)"
--	@$(CC) $(PORT_CFLAGS) -Wl,--allow-multiple-definition $(APP_DEBUG_LDFLAGS) -specs=3dsx.specs -L$(DEVKITPRO)/libctru/lib \
-+	@$(CC) $(PORT_CFLAGS) -Wl,--allow-multiple-definition $(APP_DEBUG_LDFLAGS) -specs=3dsx.specs -L$(DEVKITPRO)/libctru/lib -L$(DEVKITPRO)/portlibs/3ds/lib \
- 		$(APP_OBJS) $(DEBUG_OBJS) \
- 		$(APP_DEBUG_FIRST_LIBS) -lctru \
- 		-Wl,--whole-archive $(LIB) -Wl,--no-whole-archive \
- 		-Wl,--start-group $(LIBRARIES) -Wl,--end-group \
--		-lcitro3d -lctru -lm -o $@
-+		-lmbedtls -lmbedx509 -lmbedcrypto -lcitro3d -lctru -lm -o $@
- 
- $(PROGRAM_SMDH): $(APP_ICON)
- 	@echo "  SMDH $(notdir $@)"
-@@ -251,3 +245,57 @@ endif
+@@ -251,3 +251,57 @@ endif
  
  clean:
  	rm -rf $(OUT)
@@ -124,7 +104,7 @@ index efdadb5..55ac1ba 100644
 +	@picasso -o $@ $(RESIDENT_SHADERS)
 +$(OUT)/resident/gx3d_passthrough_shbin.o: $(OUT)/resident/gx3d_passthrough.shbin
 +	@echo "  BIN2S resident/gx3d_passthrough"
-+	@cd $(OUT)/resident && bin2s gx3d_passthrough.shbin | $(DEVKITARM)/bin/arm-none-eabi-as -o gx3d_passthrough_shbin.o
++	@cd $(OUT)/resident && (bin2s gx3d_passthrough.shbin; echo) | $(DEVKITARM)/bin/arm-none-eabi-as -o gx3d_passthrough_shbin.o
 +RESIDENT_APP_OBJS := $(RESIDENT_OBJS) $(OUT)/app/start.o $(OUT)/app/port_rompick.o $(OUT)/app/port_osd.o $(OUT)/resident/gx3d_passthrough_shbin.o
 +RESIDENT_ELF := $(OUT)/Black-And-White-2-3DS-resident.elf
 +RESIDENT_3DSX := $(OUT)/Black-And-White-2-3DS-resident.3dsx
@@ -132,7 +112,7 @@ index efdadb5..55ac1ba 100644
 +resident-program: $(RESIDENT_3DSX)
 +$(RESIDENT_ELF): $(RESIDENT_APP_OBJS) $(LIB) $(LIBRARIES)
 +	@echo "  LD  $(notdir $@)"
-+	@$(CC) $(PORT_CFLAGS) -Wl,--allow-multiple-definition -Wl,--no-wchar-size-warning -Wl,--no-enum-size-warning -Wl,--no-warn-execstack -Wl,-Map,$(OUT)/resident.map -specs=3dsx.specs -L$(DEVKITPRO)/libctru/lib -L$(DEVKITPRO)/portlibs/3ds/lib \
++	@$(CC) $(PORT_CFLAGS) -Wl,--allow-multiple-definition -Wl,--no-wchar-size-warning -Wl,--no-enum-size-warning -Wl,--no-warn-execstack -Wl,--fatal-warnings -Wl,-Map,$(OUT)/resident.map -specs=3dsx.specs -L$(DEVKITPRO)/libctru/lib -L$(DEVKITPRO)/portlibs/3ds/lib \
 +		$(RESIDENT_APP_OBJS) -lctru \
 +		-Wl,--whole-archive $(LIB) -Wl,--no-whole-archive \
 +		-Wl,--start-group $(LIBRARIES) -Wl,--end-group \
@@ -141,7 +121,7 @@ index efdadb5..55ac1ba 100644
 +	@echo "  3DSX $(notdir $@)"
 +	@$(DEVKITPRO)/tools/bin/3dsxtool $< $@ --smdh=$(PROGRAM_SMDH)
 diff --git a/port/nitro/Makefile b/port/nitro/Makefile
-index 5baea8a..fac5cfa 100644
+index 5baea8a11f..65f18398cd 100644
 --- a/port/nitro/Makefile
 +++ b/port/nitro/Makefile
 @@ -17,6 +17,15 @@ include ../common.mk
@@ -244,8 +224,17 @@ index 5baea8a..fac5cfa 100644
  endif
  
  $(PAK_OBJ): $(PORT)/pak/src/pak.c $(PORT)/pak/include/pak.h
+@@ -144,7 +207,7 @@ $(OUT)/arm7_raw/%.o: $(PORT)/nitro/arm7/src/%.c
+ 	@mkdir -p $(dir $@)
+ 	@echo "  ARM7 CC $(notdir $<)"
+ 	@$(CC) $(PORT_CFLAGS) -I$(PORT)/nitro/arm7/include -USDK_ARM9 -DSDK_ARM7 \
+-		-include nitro/misc.h -include stdint.h -Wno-maybe-uninitialized -c $< -o $@
++		-include nitro/misc.h -include stdint.h -c $< -o $@
+ 
+ # One shared mapping from every ARM7 definition (not --prefix-symbols, which
+ # would rename the C library and OS calls too).
 diff --git a/port/pak/include/pak.h b/port/pak/include/pak.h
-index d1afe64..4a9e8d2 100644
+index d1afe64e4e..4a9e8d2e82 100644
 --- a/port/pak/include/pak.h
 +++ b/port/pak/include/pak.h
 @@ -35,6 +35,11 @@ typedef enum PakResult {
@@ -290,7 +279,7 @@ index d1afe64..4a9e8d2 100644
   * been, and their bytes. */
  void pak_stats(const Pak *pak, uint32_t *disk_reads, uint64_t *disk_bytes);
 diff --git a/port/pak/src/pak.c b/port/pak/src/pak.c
-index ba9b1ad..0f5f7a7 100644
+index ba9b1ad725..0f5f7a7283 100644
 --- a/port/pak/src/pak.c
 +++ b/port/pak/src/pak.c
 @@ -43,12 +43,15 @@ struct PakEntry {
@@ -761,8 +750,21 @@ index ba9b1ad..0f5f7a7 100644
      if (pak->file != NULL) fclose(pak->file);
      free(pak->scratch);
      free(pak->slot_of);
+diff --git a/port/pak/tests/test_pak.c b/port/pak/tests/test_pak.c
+index a6fca69702..8977d3792d 100644
+--- a/port/pak/tests/test_pak.c
++++ b/port/pak/tests/test_pak.c
+@@ -94,7 +94,7 @@ static int test_c_fixtures(void)
+     FILE *f;
+     const unsigned char bad = 1;
+     const struct { size_t at; uint32_t value; PakResult error; } corruptions[] = {
+-        {8, 2, PAK_ERR_VERSION}, {64, 4, PAK_ERR_FORMAT},
++        {8, 3, PAK_ERR_VERSION}, {64, 4, PAK_ERR_FORMAT},
+         {72, 0xfffffff0u, PAK_ERR_FORMAT}, {76, 0xffffffffu, PAK_ERR_FORMAT},
+         {80, 1, PAK_ERR_FORMAT}, {80, 2, PAK_ERR_FORMAT},
+         {84, 92, PAK_ERR_FORMAT}, {72, 93, PAK_ERR_FORMAT}
 diff --git a/port/tools/gen_headers.py b/port/tools/gen_headers.py
-index bc7413c..56f7ac8 100644
+index bc7413c47b..56f7ac8c74 100644
 --- a/port/tools/gen_headers.py
 +++ b/port/tools/gen_headers.py
 @@ -49,11 +49,16 @@ def main() -> int:
@@ -786,7 +788,7 @@ index bc7413c..56f7ac8 100644
      # The easy chat words, numbered across their categories' message files
      run("tools/text/pms_words.py", str(output / "constants" / "pms_words.h"))
 diff --git a/port/tools/render2d_replay/stubs.c b/port/tools/render2d_replay/stubs.c
-index 39ead08..294db11 100644
+index 39ead08caa..294db11a2d 100644
 --- a/port/tools/render2d_replay/stubs.c
 +++ b/port/tools/render2d_replay/stubs.c
 @@ -43,6 +43,7 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split) { (void)
@@ -798,7 +800,7 @@ index 39ead08..294db11 100644
  uint32_t NitroPort_WideArtSerial(void) { return 0; }
  const uint16_t *NitroPort_WideArtFindNear(uint64_t key, int curH, int curV, int periodH, int periodV, int maxH,
 diff --git a/port/tools/render2d_replay/stubs_host.c b/port/tools/render2d_replay/stubs_host.c
-index 882bc7f..da7a8ef 100644
+index 882bc7fa3e..da7a8ef47d 100644
 --- a/port/tools/render2d_replay/stubs_host.c
 +++ b/port/tools/render2d_replay/stubs_host.c
 @@ -45,6 +45,7 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split) { (void)

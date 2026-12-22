@@ -32,7 +32,6 @@ full-resolution comparisons, frozen renderer-state replays, complete battle test
 
 This directory also holds the declarative test suites shared across NDS and 3DS headless runners:
 
-- [scenarios.json](scenarios.json): Headless New 3DS Azahar replay scenarios (`tools/port/replay_harness.py`, `make test-3ds`).
-- [nds_scenarios.json](nds_scenarios.json): Headless Nintendo DS libretro melonDS DS scenarios (`tools/nds/nds_harness.py`, `make test-nds`).
+- [scenarios.json](scenarios.json): Headless NDS and New 3DS scenarios for `tools/testbed.py` (`make test-nds`, `make test-3ds`, `make test-parity`).
 - [battle_cases.json](battle_cases.json): Parallel NDS Battle Lab mechanics & AI regression cases (`tools/nds/battle_lab.py`, `make test-battles`).
 - [widescreen/](widescreen/README.md): Widescreen UI inspection scripts (`tools/port/run_resident_replay.py`).

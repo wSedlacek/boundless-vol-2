@@ -492,8 +492,8 @@ def render_markdown(payload: dict) -> str:
             [
                 f"### {i}. {m['name']}",
                 "",
-                f"| Field | Value |",
-                f"| --- | --- |",
+                "| Field | Value |",
+                "| --- | --- |",
                 f"| Region / split | {m.get('region')} / {m.get('split')} |",
                 f"| Category | `{m.get('category')}` |",
                 f"| Training target | **{cap}** |",

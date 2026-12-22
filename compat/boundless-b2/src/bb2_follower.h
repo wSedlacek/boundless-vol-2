@@ -13,7 +13,7 @@ FieldActor *bb2_follower_get_actor(void);
 BOOL bb2_follower_is_actor(const FieldActor *actor);
 
 /* LinkRoom shared-overworld follower sync helpers */
-BOOL bb2_follower_get_local_pose(s32 *outX, s32 *outY, s32 *outZ, u8 *outDir, u8 *outMoving, s32 *outJumpY);
+BOOL bb2_follower_get_local_pose(int32_t *outX, int32_t *outY, int32_t *outZ, u8 *outDir, u8 *outMoving, int32_t *outJumpY);
 void bb2_follower_sync_remote_actor(Field *field, FieldActor *actor, fx32 jumpY);
 
 /* Lifecycle hooks in src/field/actor/actor.c */

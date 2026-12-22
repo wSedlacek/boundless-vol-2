@@ -9434,10 +9434,10 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             _bt_sweep2_cards.append(card_h)
 
     toc_unova_rows.append(
-        f'<li><a class="toc-ch-row toc-sweep-row" href="/guide/vol2/unova-backtracking">'
-        f'<span class="toc-pin-dot toc-sweep-dot">🧭</span>'
-        f'<span class="toc-ttl">Unova Backtracking &amp; HM / Super Rod Sweep</span>'
-        f'<span class="toc-cap">Fly + HMs</span></a></li>'
+        '<li><a class="toc-ch-row toc-sweep-row" href="/guide/vol2/unova-backtracking">'
+        '<span class="toc-pin-dot toc-sweep-dot">🧭</span>'
+        '<span class="toc-ttl">Unova Backtracking &amp; HM / Super Rod Sweep</span>'
+        '<span class="toc-cap">Fly + HMs</span></a></li>'
     )
     chapters_html.append(
         f'<section class="chapter bt-section lazy-sec" id="unova-backtracking"{_lazy_sec_style("unova-backtracking")}>'

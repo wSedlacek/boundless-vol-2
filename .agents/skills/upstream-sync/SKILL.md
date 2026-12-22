@@ -63,7 +63,7 @@ This updates all three NDS submodules (`bb2-patch-collection`, `bb2-ost-patch`, 
 #### B. Complete OST Patch (`bb2-ost-patch` submodule)
 1. Inspect `index.html` diffs for changes to the embedded JSON payload (`const C=...`), compression (`deflate` / `sharedAudio()`), or post-patch steps (e.g. added trainer/legendary SSEQs or removed STRMs).
 2. Update `load_ost_patch_data()` and `build_ost_sdat()` (and any `AL[4]` / `OV 36` / PWT NARC merge logic) in `tools/nds/build_patch.py` if the `index.html` format changed.
-3. Verify `make dev` confirms zero-conflict merges onto Collection's `AL[4]` and `OV 36`, exact SDAT SHA-256, and packed NTR staying below `TWL_NEW_BASE` (`0x1F800000`).
+3. Verify `make nds` confirms zero-conflict merges onto Collection's `AL[4]` and `OV 36`, exact SDAT SHA-256, and packed NTR staying below `TWL_NEW_BASE` (`0x1F800000`).
 4. Update `version` in `patches/nds/manifest.json`.
 
 #### C. Definitive Edition — Moves Only (`bb2-definitive-edition` submodule)
@@ -86,10 +86,10 @@ This updates all three NDS submodules (`bb2-patch-collection`, `bb2-ost-patch`, 
 ```sh
 PYTHONPATH=. python3 tools/nds/update_patches.py --update-manifest
 make check-patches
-make dev             # builds & verifies Vol. I + Vol. II + emits build/handoff.json
+make nds             # builds & verifies Vol. I + Vol. II + emits build/handoff.json
 make ci-nds          # C syntax checks + NDS unit tests
 make test-nds        # headless melonDS verification (see headless-nds-testing skill)
-make boundless-sync  # syncs refreshed NDS ROM into 3DS CIA/RomFS (or make boundless-full)
+make 3ds-cia  # syncs refreshed NDS ROM into 3DS CIA/RomFS (or make 3ds)
 ```
 
 ---
@@ -141,21 +141,21 @@ make bootstrap   # runs tools/port/bootstrap.py
 ### 3.3 Pull `pokebw2` (Game Decomp)
 
 1. Update `sources.pokebw2.commit` in `upstream.lock` and run `make bootstrap`.
-2. Rebase `patches/pokebw2/0001..0015` (and audit `compat/boundless-b2/patches/` against any shifted game source files) using a 3-way git rebase in a scratch repo.
+2. Rebase `patches/pokebw2/0001..0018` (and audit `compat/boundless-b2/patches/` against any shifted game source files) using a 3-way git rebase of the `tools/port/patch_stack.py` stack (see the `patch-authoring` skill).
 
 ### 3.4 Rebase `patches/port/0001..0010` via 3-Way Git Rebase
 
 1. Create a temp git repo seeded with `git -C build/upstream/ezequiel archive <old_sha> port` plus `3ds_port/game/resident` -> `port/game/resident`.
 2. Create branch `upstream_new` populated with `git -C build/upstream/ezequiel archive <new_sha> port` plus the (old or updated) `3ds_port/game/resident`.
 3. On branch `patched`, apply `patches/port/0001..0010` (one commit per patch).
-4. Run `git rebase upstream_new`, resolve conflicts carefully (preserving all local optimizations and features alongside new upstream additions), and export updated `git diff` **only** for the patches that actually changed.
+4. Run `git rebase upstream_new`, resolve conflicts carefully (preserving all local optimizations and features alongside new upstream additions), and give each rebased commit its `Patch: <path>` trailer, and write the patches with `tools/port/patch_stack.py export --tree <repo>`, which rewrites **only** the patches that changed.
 
 ### 3.5 Audit Cross-Component Signature & Struct Compatibility
 
 Even when every patch applies cleanly, audit ABI/signature drift between `ezequiel`'s `port/nitro/` and our `platinum`-derived `3ds_port/game/resident/` or local patches:
 - Check every modified/added declaration in `3ds_port/nitro/include/*.h` against all callers in `3ds_port/game/resident/`, `patches/port/0007..0010`, `compat/`, and `tests/`.
 - Check every modified/added symbol for stub requirements in `port/tools/render2d_replay/stubs*.c` and host unit tests.
-- Note that changes in `ezequiel`'s `port/game/app/main_3ds.c` only affect the classic `app` stage (`0006`); if an upstream feature (e.g. `port_sound_dsp` or threading improvements) is wanted in our resident build, wire it into `patches/port/0007..0009` intentionally.
+- Note that changes in `ezequiel`'s `port/game/app/main_3ds.c` are not built; if an upstream feature (e.g. `port_sound_dsp` or threading improvements) is wanted in our resident build, wire it into `patches/port/0007..0009` intentionally.
 
 ---
 
@@ -167,6 +167,7 @@ Run all gates matching what you updated (run **all** of them when pulling both t
    ```sh
    make check-patches   # NDS manifest + submodule hashes (0 diffs)
    make import-check    # 3DS ezequiel provenance (0 diffs)
+   make check-port-patches  # 3DS patch stacks apply and are canonical
    ```
 2. **Host test suites (NDS + 3DS):**
    ```sh
@@ -174,16 +175,17 @@ Run all gates matching what you updated (run **all** of them when pulling both t
    ```
 3. **NDS ROM build & verification (if NDS touched):**
    ```sh
-   make dev             # Vol. I + Vol. II + verify-vol2 + handoff.json
+   make nds             # Vol. I + Vol. II + verify-vol2 + handoff.json
    ```
-4. **All three 3DS ELF targets (if 3DS touched, so resident `0007..0010` and classic `0006` are both compile-verified):**
+4. **3DS ELF targets (if 3DS touched):**
    ```sh
-   make boundless-debug
-   make boundless
-   make classic
+   make 3ds-debug
+   make 3ds-elf
+   make 3ds-vol3-elf
+   make resident
    ```
 5. **Emulator & parity verification:**
    - NDS-only changes: run `headless-nds-testing` (`make test-nds`).
    - 3DS-only changes: run hidden overworld & battle replays via `headless-replays` and inspect `sheet.png`.
-   - Combined or NDS-propagated changes: sync into 3DS (`make boundless-sync`) and run `cross-platform-testing` (`make test-parity`).
+   - Combined or NDS-propagated changes: sync into 3DS (`make 3ds-cia`) and run `cross-platform-testing` (`make test-parity`).
 6. **Package & commit:** Repackage the release CIA (`install-to-3ds` skill) if applicable, confirm `git status` contains no untracked ROMs/saves/build outputs, commit, and push.

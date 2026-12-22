@@ -19,7 +19,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import os
 import subprocess
@@ -36,30 +35,20 @@ if str(TOOLS_DIR) not in sys.path:
 from prepare_project import load_compat_manifest
 from tools.workspace import (  # noqa: E402
     BB2_PATCH_VERSION,
-    common_repo_root,
-    find_boundless_repo,
     find_vanilla_black2,
-    require_boundless_repo,
+    search_roots,
+    sha1_file,
+    sha256_file,
 )
 
 
-def _python_for_boundless(boundless_repo: Path) -> str:
-    venv_py = boundless_repo / ".venv" / "bin" / "python3"
-    return str(venv_py) if venv_py.is_file() else sys.executable
-
-
-def load_handoff(boundless_repo: Path, *, refresh: bool = False) -> dict:
-    handoff_path = boundless_repo / "build" / "handoff.json"
+def load_handoff(*, refresh: bool = False) -> dict:
+    handoff_path = ROOT / "build" / "handoff.json"
     if refresh or not handoff_path.is_file():
-        emit_script = boundless_repo / "tools" / "nds" / "emit_handoff.py"
-        if not emit_script.is_file():
-            raise FileNotFoundError(
-                f"Missing {emit_script}; run `make handoff` to emit build/handoff.json."
-            )
         subprocess.run(
-            [_python_for_boundless(boundless_repo), str(emit_script)],
-            cwd=boundless_repo,
-            env={**__import__("os").environ, "PYTHONPATH": str(boundless_repo)},
+            [sys.executable, str(ROOT / "tools" / "nds" / "emit_handoff.py")],
+            cwd=ROOT,
+            env={**os.environ, "PYTHONPATH": str(ROOT)},
             check=True,
         )
     data = json.loads(handoff_path.read_text(encoding="utf-8"))
@@ -92,46 +81,23 @@ def cia_filename_for_variant(variant_key: str) -> str:
 def build_recipe_from_handoff(
     handoff: dict,
     variant_spec: dict,
-    *,
-    banner_mode: str = "3d",
-    use_xdelta: bool = False,
 ) -> dict:
     compat = handoff["compat_package"]
     base_rom = handoff["base_rom"]
 
-    patches = []
-    if use_xdelta and variant_spec.get("patches_complete"):
-        for stage in variant_spec["patches"]:
-            patches.append({
-                "id": stage["id"],
-                "format": stage["format"],
-                "path": stage["path"],
-                "patch_sha256": stage["patch_sha256"],
-                "input_sha256": stage["input_sha256"],
-                "output_sha256": stage["output_sha256"],
-            })
-    else:
-        # Provide a valid stage entry even in direct-rom mode so recipe validation passes;
-        # `build_cia.py --patched-rom` verifies `expected_final_sha256` directly.
-        if variant_spec.get("patches"):
-            for stage in variant_spec["patches"]:
-                patches.append({
-                    "id": stage["id"],
-                    "format": stage["format"],
-                    "path": stage["path"],
-                    "patch_sha256": stage["patch_sha256"],
-                    "input_sha256": stage["input_sha256"],
-                    "output_sha256": stage["output_sha256"],
-                })
-        else:
-            patches.append({
-                "id": f"boundless-b2-{variant_spec['key']}-direct",
-                "format": "xdelta",
-                "path": variant_spec["rom_path"],
-                "patch_sha256": variant_spec["rom_sha256"],
-                "input_sha256": base_rom["sha256"],
-                "output_sha256": variant_spec["rom_sha256"],
-            })
+    stage_keys = ("id", "format", "path", "patch_sha256", "input_sha256", "output_sha256")
+    patches = [{key: stage[key] for key in stage_keys} for stage in variant_spec.get("patches", ())]
+    if not patches:
+        # Recipe validation requires a stage; `build_cia.py --patched-rom` checks
+        # `expected_final_sha256` directly instead of decoding this one.
+        patches = [{
+            "id": f"boundless-b2-{variant_spec['key']}-direct",
+            "format": "xdelta",
+            "path": variant_spec["rom_path"],
+            "patch_sha256": variant_spec["rom_sha256"],
+            "input_sha256": base_rom["sha256"],
+            "output_sha256": variant_spec["rom_sha256"],
+        }]
 
     return {
         "schema_version": 1,
@@ -148,7 +114,7 @@ def build_recipe_from_handoff(
             "title_short": variant_spec["title_long"],
             "title_long": variant_spec["title_long"],
             "publisher": "boundless-vol-2",
-            "banner_mode": banner_mode,
+            "banner_mode": "3d",
             "kyurem": "black",
         },
         "base_rom": {
@@ -181,11 +147,7 @@ def stage_directory(variant_id: str, key: str) -> str:
 
 def _find_staged_cia_report(variant_id: str = "boundless-b2") -> tuple[Path | None, dict | None]:
     rel = Path("build") / "cia-variants" / variant_id / "report.json"
-    candidates = [ROOT / rel]
-    common = common_repo_root()
-    if common is not None:
-        candidates.append(common / rel)
-    for cand in candidates:
+    for cand in (root / rel for root in search_roots()):
         if cand.is_file() and (cand.parent / "romfs").is_dir():
             try:
                 return cand, json.loads(cand.read_text(encoding="utf-8"))
@@ -207,12 +169,7 @@ def staged_rom_matches(report: dict | None, variant: dict) -> bool:
 
 
 def cmd_status(args: argparse.Namespace) -> int:
-    repo = find_boundless_repo(args.boundless_repo)
-    if repo is None:
-        print("boundless-vol-2 repo: NOT FOUND (pass --boundless-repo)")
-        return 1
-    print(f"boundless-vol-2 repo: {repo}")
-    handoff, v = _resolve_variant(repo, args)
+    handoff, v = _resolve_variant(args)
     git_info = handoff.get("git", {})
     print(
         f"Handoff contract:   {v['key']} ({v['content_version']}) | "
@@ -236,9 +193,8 @@ def cmd_status(args: argparse.Namespace) -> int:
 
 
 def cmd_recipe(args: argparse.Namespace) -> int:
-    repo = require_boundless_repo(args.boundless_repo)
-    handoff, v = _resolve_variant(repo, args)
-    recipe = build_recipe_from_handoff(handoff, v, banner_mode=args.banner, use_xdelta=args.xdelta)
+    handoff, v = _resolve_variant(args)
+    recipe = build_recipe_from_handoff(handoff, v)
     out = args.out or (ROOT / "build" / "boundless" / f"recipe-{v['key']}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(recipe, indent=2) + "\n", encoding="utf-8")
@@ -246,19 +202,15 @@ def cmd_recipe(args: argparse.Namespace) -> int:
     return 0
 
 
-def _build_local_3d_handoff_and_variant(repo: Path, vanilla_rom: Path, volume: str) -> tuple[dict, dict]:
+def _build_local_3d_handoff_and_variant(vanilla_rom: Path, volume: str) -> tuple[dict, dict]:
     """Construct an in-memory local-only handoff/variant spec for the selected volume."""
     from tools.nds.emit_handoff import CLEAN_B2_SHA1, CLEAN_B2_SHA256, diff_exec_hashes
 
-    rom_path = (repo / "build" / "nds" / f"bb2_{volume}_3d.nds").resolve()
+    rom_path = (ROOT / "build" / "nds" / f"bb2_{volume}_3d.nds").resolve()
     if not rom_path.is_file():
         raise FileNotFoundError(
             f"Missing local 3D-BG {volume} ROM: {rom_path}. Run `make nds LOCAL_3D_BGS=1` first."
         )
-    raw = rom_path.read_bytes()
-    rom_sha256 = hashlib.sha256(raw).hexdigest()
-    rom_sha1 = hashlib.sha1(raw).hexdigest()
-    del raw
     exec_hashes = diff_exec_hashes(vanilla_rom, rom_path, {})
     handoff = {
         "schema_version": 1,
@@ -285,8 +237,8 @@ def _build_local_3d_handoff_and_variant(repo: Path, vanilla_rom: Path, volume: s
         "content_version": f"{BB2_PATCH_VERSION}-{volume}",
         "title_long": "Boundless Black Vol. I" if volume == "vol1" else "Boundless Black Vol. II",
         "rom_path": str(rom_path),
-        "rom_sha256": rom_sha256,
-        "rom_sha1": rom_sha1,
+        "rom_sha256": sha256_file(rom_path),
+        "rom_sha1": sha1_file(rom_path),
         "executable_sha256": exec_hashes,
         "executable_count": len(exec_hashes),
         "patches": [],
@@ -295,28 +247,27 @@ def _build_local_3d_handoff_and_variant(repo: Path, vanilla_rom: Path, volume: s
     return handoff, variant_spec
 
 
-def _resolve_variant(repo: Path, args: argparse.Namespace) -> tuple[dict, dict]:
+def _resolve_variant(args: argparse.Namespace) -> tuple[dict, dict]:
     if args.local_3d_bgs:
         vanilla_rom = find_vanilla_black2(args.vanilla_rom)
         if vanilla_rom is None:
             raise FileNotFoundError("Missing clean Black 2 ROM. Pass --vanilla-rom or set BLACK2_ROM.")
-        return _build_local_3d_handoff_and_variant(repo, vanilla_rom, args.variant or "vol2")
-    handoff = load_handoff(repo, refresh=args.refresh)
+        return _build_local_3d_handoff_and_variant(vanilla_rom, args.variant or "vol2")
+    handoff = load_handoff(refresh=args.refresh)
     return handoff, select_variant(handoff, args.variant)
 
 
 def cmd_sync(args: argparse.Namespace) -> int:
-    repo = require_boundless_repo(args.boundless_repo)
     local_3d = bool(args.local_3d_bgs)
 
     if args.build_nds:
-        make_cmd = ["make", "-C", str(repo), "nds"]
+        make_cmd = ["make", "-C", str(ROOT), "nds"]
         if local_3d:
             make_cmd.append("LOCAL_3D_BGS=1")
         print(f"Running `{' '.join(make_cmd)}`...", flush=True)
         subprocess.run(make_cmd, check=True)
 
-    handoff, v = _resolve_variant(repo, args)
+    handoff, v = _resolve_variant(args)
     vanilla_rom = find_vanilla_black2(args.vanilla_rom or handoff["base_rom"].get("local_path"))
 
     # Step 1: Ensure resident ELF is built (fast incremental!)
@@ -372,7 +323,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
         )
 
     use_xdelta = bool(args.xdelta and v.get("patches_complete") and not local_3d)
-    recipe = build_recipe_from_handoff(handoff, v, banner_mode="3d", use_xdelta=use_xdelta)
+    recipe = build_recipe_from_handoff(handoff, v)
     recipe_path = ROOT / "build" / "boundless" / f"recipe-{v['key']}.json"
     recipe_path.parent.mkdir(parents=True, exist_ok=True)
     recipe_path.write_text(json.dumps(recipe, indent=2) + "\n", encoding="utf-8")
@@ -405,9 +356,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     def add_common(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--boundless-repo", default=None, help="Optional repo root override")
         p.add_argument("--variant", choices=("vol1", "vol2"), default=None, help="Variant key (vol2 or vol1; default: vol2)")
-
         p.add_argument("--vanilla-rom", default=None, help="Path to clean Pokémon Black 2 .nds")
         p.add_argument(
             "--local-3d-bgs",
@@ -437,14 +386,11 @@ def main() -> int:
     p_sync.set_defaults(refresh=True)
 
     args = parser.parse_args()
-    if args.cmd == "status":
-        return cmd_status(args)
-    if args.cmd == "recipe":
-        args.banner = "3d"
-        return cmd_recipe(args)
-    if args.cmd == "sync":
-        return cmd_sync(args)
-    return 2
+    commands = {"status": cmd_status, "recipe": cmd_recipe, "sync": cmd_sync}
+    try:
+        return commands[args.cmd](args)
+    except (FileNotFoundError, ValueError) as error:
+        parser.exit(1, f"ERROR: {error}\n")
 
 
 if __name__ == "__main__":

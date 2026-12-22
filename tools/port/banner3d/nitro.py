@@ -165,11 +165,11 @@ def read_material(b, o):
 
 def read_model(b, o):
     sbc, mats, pieces, invb = (b.u32(o + 4 + 4 * i) for i in range(4))
-    num_obj, num_mat, num_piece = b.u8(o + 23), b.u8(o + 24), b.u8(o + 25)
+    num_obj = b.u8(o + 23)
     up, down = fx32(b.u32(o + 28)), fx32(b.u32(o + 32))
     info = dict(num_verts=b.u16(o + 36), num_surfs=b.u16(o + 38), num_tris=b.u16(o + 40), num_quads=b.u16(o + 42))
     objs_o = o + 64
-    objects = [dict(read_object(b, off_pos := objs_o + b.u32(dp)), name=n) for dp, n in info_block(b, objs_o, 4)]
+    objects = [dict(read_object(b, objs_o + b.u32(dp)), name=n) for dp, n in info_block(b, objs_o, 4)]
     # materials
     mo = o + mats
     tex_pair, pal_pair = b.u16(mo), b.u16(mo + 2)

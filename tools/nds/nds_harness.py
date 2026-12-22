@@ -31,13 +31,12 @@ import headless_nds  # noqa: E402
 import replay_harness  # noqa: E402
 import save_factory  # noqa: E402
 import testbed  # noqa: E402
-from workspace import find_libretro_core, search_roots  # noqa: E402
+from workspace import find_libretro_core, search_roots, sha256_file  # noqa: E402
 
 SCENARIOS_PATH = testbed.SCENARIOS_PATH
 OUT_ROOT = ROOT / "build" / "replays" / "nds"
 STATE_CACHE_DIR = ROOT / "build" / "nds" / "state-cache"
 
-sha256_file = testbed.sha256_file
 parse_adhoc_keys = testbed.parse_adhoc_keys
 print_summary = testbed.print_report_summary
 

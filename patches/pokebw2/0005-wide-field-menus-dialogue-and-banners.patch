@@ -1,6 +1,6 @@
 diff --git a/include/field/script/script_wide_margin.h b/include/field/script/script_wide_margin.h
 new file mode 100644
-index 0000000..b2fa1ad
+index 0000000000..b2fa1ade3f
 --- /dev/null
 +++ b/include/field/script/script_wide_margin.h
 @@ -0,0 +1,587 @@
@@ -592,7 +592,7 @@ index 0000000..b2fa1ad
 +
 +#endif // POKEBW2_FIELD_SCRIPT_SCRIPT_WIDE_MARGIN_H
 diff --git a/src/field/beacon/beacon_detail_graphic.c b/src/field/beacon/beacon_detail_graphic.c
-index 86453da..31e6f9d 100644
+index 86453da4cb..31e6f9d965 100644
 --- a/src/field/beacon/beacon_detail_graphic.c
 +++ b/src/field/beacon/beacon_detail_graphic.c
 @@ -1,5 +1,17 @@
@@ -631,16 +631,22 @@ index 86453da..31e6f9d 100644
      BeaconDetailCellActor_Free(&graphic->cellActor);
      BeaconDetailBG_Free(&graphic->bg);
 diff --git a/src/field/effect/effect_go_out_effect.c b/src/field/effect/effect_go_out_effect.c
-index 6955b3f..8581dbe 100644
+index 6955b3f4bf..8581dbe26f 100644
 --- a/src/field/effect/effect_go_out_effect.c
 +++ b/src/field/effect/effect_go_out_effect.c
-@@ -13,2 +13,5 @@
+@@ -11,6 +11,9 @@
+ #include "gfl/gfl_random.h"
+ #include "gfl/heap/heap.h"
  #include "nitro/fx.h"
 +#if defined(SDK_PORT_3DS)
 +#include "nitro_port_wide.h"
 +#endif
  #include "system/game/game_data.h"
-@@ -203,2 +206,7 @@ void FieldLensFlare_CalculationPosition(FieldLensFlare *lensFlare, G3DCamera *ca
+ #include "system/game/game_rtc.h"
+ #include "system/zone/zone_data.h"
+@@ -201,6 +204,11 @@ void FieldLensFlare_CalculationPosition(FieldLensFlare *lensFlare, G3DCamera *ca
+     VEC_MultAdd(0x3c000, &offset, &position, &offset);
+     matrix = FieldExpObj_GetActorMatrixPtr(lensFlare->expObjSystem, LENS_FLARE_SCENE, 0);
      matrix->translation = offset;
 +#if defined(SDK_PORT_3DS)
 +    // All exit flares are camera-facing models authored for the DS viewport.
@@ -648,8 +654,10 @@ index 6955b3f..8581dbe 100644
 +    matrix->scale.y = NitroPort_PixelField() ? FX32_ONE * NITRO_PIXEL_FIELD_H / 192 : FX32_ONE;
 +#endif
  }
+ 
+ void FieldLensFlare_Load(FieldExpObjSystem *expObjSystem, FieldLensFlareData *data, u16 effectId) {
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index de834c9..cc224d3 100644
+index de834c91e8..cc224d32c3 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -491,6 +491,9 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
@@ -689,7 +697,7 @@ index de834c9..cc224d3 100644
              GameEvent_ChainNext(event, EventBGMFadeStop_Create(gsys, 30));
          } else {
 diff --git a/src/field/event/event_fishing.c b/src/field/event/event_fishing.c
-index 1ed54f4..a9086d0 100644
+index 1ed54f47bb..a9086d0970 100644
 --- a/src/field/event/event_fishing.c
 +++ b/src/field/event/event_fishing.c
 @@ -187,12 +187,25 @@ GameEventReturnCode EventFieldFishing_Callback(GameEvent *event, u32 *state, voi
@@ -745,7 +753,7 @@ index 1ed54f4..a9086d0 100644
          JoinAvenue_RecordActivity(13);
          battleMode = work->isPhenomenon == 1 ? ENCOUNTER_MODE_EFFECT : ENCOUNTER_MODE_FISHING;
 diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
-index 72a38a0..ade624e 100644
+index 72a38a082d..ade624e5ce 100644
 --- a/src/field/event/event_map_change.c
 +++ b/src/field/event/event_map_change.c
 @@ -168,7 +168,7 @@ GameEventReturnCode EventMapChangeBlackout_Callback(GameEvent *event, u32 *state
@@ -794,7 +802,7 @@ index 72a38a0..ade624e 100644
              BeginContinuePlaceNameDisplay(Field_GetPlaceName(field), work->zoneId);
          }
 diff --git a/src/field/event/event_menu.c b/src/field/event/event_menu.c
-index da6efdd..270a3fc 100644
+index da6efdd166..270a3fccc5 100644
 --- a/src/field/event/event_menu.c
 +++ b/src/field/event/event_menu.c
 @@ -43,6 +43,9 @@ GameEvent *EventFieldMenu_Create(GameSystem *gsys, Field *field, u16 param) {
@@ -808,7 +816,7 @@ index da6efdd..270a3fc 100644
      work->event = event;
      work->field = field;
 diff --git a/src/field/event/event_pokemon_status.c b/src/field/event/event_pokemon_status.c
-index db12c1c..6fe0ba9 100644
+index db12c1cad0..6fe0ba9816 100644
 --- a/src/field/event/event_pokemon_status.c
 +++ b/src/field/event/event_pokemon_status.c
 @@ -180,6 +180,9 @@ GameEvent *EventPokemonMoveReplace_Create(GameSystem *gsys, void *args) {
@@ -822,7 +830,7 @@ index db12c1c..6fe0ba9 100644
      work->gsys = gsys;
      work->field = GSYS_GetField(gsys);
 diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
-index b468409..f5fe138 100644
+index b46840948d..f5fe1386ae 100644
 --- a/src/field/event/event_proc_link.c
 +++ b/src/field/event/event_proc_link.c
 @@ -86,6 +86,10 @@ GameEvent *EventFieldAppCall_Create(FieldAppCallInput *input, u16 code) {
@@ -837,7 +845,7 @@ index b468409..f5fe138 100644
      work->code = code;
      work->input = input;
 diff --git a/src/field/event/event_season_banner.c b/src/field/event/event_season_banner.c
-index 3ad7fd6..9574194 100644
+index 3ad7fd6982..95741941f4 100644
 --- a/src/field/event/event_season_banner.c
 +++ b/src/field/event/event_season_banner.c
 @@ -1,4 +1,15 @@
@@ -877,7 +885,7 @@ index 3ad7fd6..9574194 100644
      case SEASON_BANNER_TYPE_FIELD:
          EventSeasonBanner_FreeRendererFieldOpen(work);
 diff --git a/src/field/event/event_shortcut_menu.c b/src/field/event/event_shortcut_menu.c
-index ec56363..9904730 100644
+index ec56363c87..990473055c 100644
 --- a/src/field/event/event_shortcut_menu.c
 +++ b/src/field/event/event_shortcut_menu.c
 @@ -81,6 +81,9 @@ GameEvent *CallYButtonShortcutMenu(GameSystem *gsys, Field *field, u16 code) {
@@ -891,10 +899,12 @@ index ec56363..9904730 100644
      work = GameEvent_GetData(event);
      MI_CpuFill8(work, 0, sizeof(ShortcutMenuWork));
 diff --git a/src/field/gimmick/gimmick_nuvema.c b/src/field/gimmick/gimmick_nuvema.c
-index bb3314d..3e6877f 100644
+index bb3314d13d..3e6877fa42 100644
 --- a/src/field/gimmick/gimmick_nuvema.c
 +++ b/src/field/gimmick/gimmick_nuvema.c
-@@ -41,2 +41,29 @@ static const G3DSceneResourceSetup sNightResources[] = { { ARCID_GIMMICK_NUVEMA,
+@@ -39,6 +39,33 @@ static const G3DSceneResourceSetup sNightResources[] = { { ARCID_GIMMICK_NUVEMA,
+                                                          { ARCID_GIMMICK_NUVEMA, 5, 0 } };
+ 
  static const G3DSceneSetup sNightSceneSetup = { sNightResources, NELEMS(sNightResources), sActors, NELEMS(sActors) };
 +#if defined(SDK_PORT_3DS)
 +#include <string.h>
@@ -923,8 +933,12 @@ index bb3314d..3e6877f 100644
 +    rs->flag |= NNS_G3D_RSFLAG_SKIP;
 +}
 +#endif
-
-@@ -71,2 +98,9 @@ void GimmickNuvema_Init(Field *field) {
+ 
+ void GimmickNuvema_Init(Field *field) {
+     u32 period;
+@@ -69,6 +96,13 @@ void GimmickNuvema_Init(Field *field) {
+ 
+         FieldExpObj_GetActorMatrixPtr(system, 0, 0)->translation = position;
      }
 +#if defined(SDK_PORT_3DS)
 +    G3DActor *actor = FieldExpObj_GetActor(system, 0, 0);
@@ -934,8 +948,10 @@ index bb3314d..3e6877f 100644
 +    model->cbTiming = NNS_G3D_SBC_CALLBACK_TIMING_A;
 +#endif
      FieldExpObj_SetActorCulling(system, 0, 0, 1);
+     FieldExpObj_SetActorHidden(system, 0, 0, *state ? FALSE : TRUE);
+     for (i = 0; i < 2; i++) {
 diff --git a/src/field/map/map_build_model.c b/src/field/map/map_build_model.c
-index 40a8a8f..97aae0e 100644
+index 40a8a8ff0b..97aae0e84a 100644
 --- a/src/field/map/map_build_model.c
 +++ b/src/field/map/map_build_model.c
 @@ -632,7 +632,8 @@ void FieldPropAnimController_Dynamic_Update(FieldPropSystem *system, FieldPropRe
@@ -949,7 +965,7 @@ index 40a8a8f..97aae0e 100644
                  GFL_G3DActorSetAnimFrame(instance->actor, i, &frame);
  #else
 diff --git a/src/field/map/map_g3d_map.c b/src/field/map/map_g3d_map.c
-index 17a585d..1419756 100644
+index 17a585d0b8..1419756a6b 100644
 --- a/src/field/map/map_g3d_map.c
 +++ b/src/field/map/map_g3d_map.c
 @@ -295,6 +295,106 @@ BOOL FieldChunk_UpdateStreamLoad(FieldChunk *chunk) {
@@ -1136,7 +1152,7 @@ index 17a585d..1419756 100644
              GFL_G3DSystemDispatchDraw(obj);
          }
 diff --git a/src/field/menu/menu.c b/src/field/menu/menu.c
-index 1ad3701..588722e 100644
+index 1ad3701327..588722ed87 100644
 --- a/src/field/menu/menu.c
 +++ b/src/field/menu/menu.c
 @@ -354,6 +354,58 @@ static void FieldMenu_EnableBGs(void) {
@@ -1248,7 +1264,7 @@ index 1ad3701..588722e 100644
          GFL_BGSystemMoveBGRequest(5, BG_MOVE_SET_Y, -menu->scrollY);
          GFL_BGSystemMoveBGRequest(6, BG_MOVE_SET_Y, -5 - menu->scrollY);
 diff --git a/src/field/menu/menu_message_bg.c b/src/field/menu/menu_message_bg.c
-index f3f1ca1..e74628c 100644
+index f3f1ca18ac..e74628cca2 100644
 --- a/src/field/menu/menu_message_bg.c
 +++ b/src/field/menu/menu_message_bg.c
 @@ -33,6 +33,13 @@
@@ -1524,7 +1540,7 @@ index f3f1ca1..e74628c 100644
                                 BmpWindow_GetSizeX(win) + 2, BmpWindow_GetSizeY(win) + 2, 0);
      GFL_BGSystemLoadScript(bg);
 diff --git a/src/field/menu/menu_place_name.c b/src/field/menu/menu_place_name.c
-index a411f5d..e498968 100644
+index a411f5d07f..e498968d55 100644
 --- a/src/field/menu/menu_place_name.c
 +++ b/src/field/menu/menu_place_name.c
 @@ -2,6 +2,9 @@
@@ -1626,7 +1642,7 @@ index a411f5d..e498968 100644
          GFL_BGSystemSetBGEnabled(3, 0);
          endColorBlending(work);
 diff --git a/src/field/menu/menu_place_name_letter.c b/src/field/menu/menu_place_name_letter.c
-index 89d8249..9ceeeb8 100644
+index 89d824960a..9ceeeb8498 100644
 --- a/src/field/menu/menu_place_name_letter.c
 +++ b/src/field/menu/menu_place_name_letter.c
 @@ -13,6 +13,31 @@
@@ -1778,7 +1794,7 @@ index 89d8249..9ceeeb8 100644
      actorPosition.y += pos->y;
      CellActor_SetSurfacePosition(work->actor, &actorPosition, letter->bgPriority);
 diff --git a/src/field/menu/menu_talk_message_window.c b/src/field/menu/menu_talk_message_window.c
-index 899c808..5ff5a0a 100644
+index 899c8085dd..5ff5a0a02d 100644
 --- a/src/field/menu/menu_talk_message_window.c
 +++ b/src/field/menu/menu_talk_message_window.c
 @@ -25,6 +25,29 @@
@@ -2094,7 +2110,7 @@ index 899c808..5ff5a0a 100644
      if (x == 0) {
          atLeft = 1;
 diff --git a/src/field/script/script_command_field_actor.c b/src/field/script/script_command_field_actor.c
-index 6e28899..4f3b791 100644
+index 6e288991c7..4f3b791278 100644
 --- a/src/field/script/script_command_field_actor.c
 +++ b/src/field/script/script_command_field_actor.c
 @@ -22,6 +22,14 @@
@@ -2577,7 +2593,7 @@ index 6e28899..4f3b791 100644
      return FALSE;
  }
 diff --git a/src/field/script/script_command_menu.c b/src/field/script/script_command_menu.c
-index 5581ae8..0685306 100644
+index 5581ae8376..068530658c 100644
 --- a/src/field/script/script_command_menu.c
 +++ b/src/field/script/script_command_menu.c
 @@ -76,6 +76,10 @@ static GameEvent *ScriptCommandMessageWindow_CreateYesNoEvent(GameSystem *gsys,
@@ -2603,7 +2619,7 @@ index 5581ae8..0685306 100644
      menu->ex = ex;
      return event;
 diff --git a/src/field/script/script_command_shop.c b/src/field/script/script_command_shop.c
-index 059f02c..d0a9416 100644
+index 059f02cb62..d0a9416fcc 100644
 --- a/src/field/script/script_command_shop.c
 +++ b/src/field/script/script_command_shop.c
 @@ -55,6 +55,54 @@
@@ -2827,7 +2843,7 @@ index 059f02c..d0a9416 100644
                                 sListRects[index].height, 0);
  }
 diff --git a/src/field/script/script_trainer_script.c b/src/field/script/script_trainer_script.c
-index 6b50630..a0bfe25 100644
+index 6b50630a8b..a0bfe258a8 100644
 --- a/src/field/script/script_trainer_script.c
 +++ b/src/field/script/script_trainer_script.c
 @@ -6,8 +6,9 @@
@@ -2843,7 +2859,7 @@ index 6b50630..a0bfe25 100644
  
  void SetupTrainerClashSlot(GameEvent *event, int index, const TrainerClashData *data) {
 diff --git a/src/field/weather/weather_3d_bg.c b/src/field/weather/weather_3d_bg.c
-index e0ad708..a95a6ab 100644
+index e0ad708397..a95a6ab6a5 100644
 --- a/src/field/weather/weather_3d_bg.c
 +++ b/src/field/weather/weather_3d_bg.c
 @@ -173,14 +173,26 @@ static u8 Field3DBG_IsTextureLoaded(Field3DBgTex *tex) {

@@ -18,9 +18,7 @@ from __future__ import annotations
 
 import csv
 import json
-import os
 import re
-import sqlite3
 import struct
 import unicodedata
 from collections import defaultdict

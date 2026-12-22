@@ -1,5 +1,5 @@
 diff --git a/src/communication/irc/irc_battle_match.c b/src/communication/irc/irc_battle_match.c
-index d0348fe..a04bccd 100644
+index d0348fe35d..a04bccd645 100644
 --- a/src/communication/irc/irc_battle_match.c
 +++ b/src/communication/irc/irc_battle_match.c
 @@ -41,6 +41,18 @@
@@ -42,7 +42,7 @@ index d0348fe..a04bccd 100644
      GFL_G2DIOLoadArcNCLRDefault(arc, 1, 4, 0, 0, work->heapId);
      work->menuBgChars = GFL_BGSystemLoadArcNCGRDynamic(arc, 4, 4, 0, FALSE, work->heapId);
 diff --git a/src/communication/irc/irc_battle_menu.c b/src/communication/irc/irc_battle_menu.c
-index 745cb15..5fa50ec 100644
+index 745cb153e4..5fa50ecf56 100644
 --- a/src/communication/irc/irc_battle_menu.c
 +++ b/src/communication/irc/irc_battle_menu.c
 @@ -49,6 +49,19 @@
@@ -86,7 +86,7 @@ index 745cb15..5fa50ec 100644
      GFL_ProcReleaseSubsystem(proc);
      GFL_HeapDelete(HEAPID_IRC_BATTLE_MENU);
 diff --git a/src/communication/irc/irc_compatibility_menu.c b/src/communication/irc/irc_compatibility_menu.c
-index fd06bfd..fa69ef2 100644
+index fd06bfd1ef..fa69ef2e4f 100644
 --- a/src/communication/irc/irc_compatibility_menu.c
 +++ b/src/communication/irc/irc_compatibility_menu.c
 @@ -39,6 +39,20 @@
@@ -131,7 +131,7 @@ index fd06bfd..fa69ef2 100644
          GFL_BGSystemReleaseBG(sIrcCompatibilityMenuBGs[i]);
      }
 diff --git a/src/communication/irc/irc_compatibility_result.c b/src/communication/irc/irc_compatibility_result.c
-index 94aa2d4..ceccec7 100644
+index 94aa2d49bf..ceccec76d6 100644
 --- a/src/communication/irc/irc_compatibility_result.c
 +++ b/src/communication/irc/irc_compatibility_result.c
 @@ -39,6 +39,20 @@
@@ -176,7 +176,7 @@ index 94aa2d4..ceccec7 100644
          GFL_BGSystemReleaseBG(sIrcCompatibilityBGs[i]);
      }
 diff --git a/src/communication/irc/irc_infrared_check.c b/src/communication/irc/irc_infrared_check.c
-index 348956c..ebf7961 100644
+index 348956cf42..ebf796178f 100644
 --- a/src/communication/irc/irc_infrared_check.c
 +++ b/src/communication/irc/irc_infrared_check.c
 @@ -99,6 +99,11 @@ static void InfraredCheck_RecvByte(IrTransfer *transfer) {
@@ -192,7 +192,7 @@ index 348956c..ebf7961 100644
      if (InfraredCheck_ReadId() == IR_ID) {
          return TRUE;
 diff --git a/src/communication/irc/irc_ranking.c b/src/communication/irc/irc_ranking.c
-index 782e2ea..fcdf878 100644
+index 782e2eab70..fcdf878301 100644
 --- a/src/communication/irc/irc_ranking.c
 +++ b/src/communication/irc/irc_ranking.c
 @@ -39,6 +39,20 @@
@@ -237,7 +237,7 @@ index 782e2ea..fcdf878 100644
          GFL_BGSystemReleaseBG(sIrcRankingBGInfos[i].bg);
      }
 diff --git a/src/communication/irc/irc_rhythm_check.c b/src/communication/irc/irc_rhythm_check.c
-index 672f32c..3022966 100644
+index 672f32c8e8..3022966b76 100644
 --- a/src/communication/irc/irc_rhythm_check.c
 +++ b/src/communication/irc/irc_rhythm_check.c
 @@ -45,6 +45,20 @@
@@ -282,7 +282,7 @@ index 672f32c..3022966 100644
          GFL_BGSystemReleaseBG(sIrcRhythmBGs[i]);
      }
 diff --git a/src/communication/irc/irc_sync_check.c b/src/communication/irc/irc_sync_check.c
-index 12a1d19..8bc0980 100644
+index 12a1d19b75..8bc098052a 100644
 --- a/src/communication/irc/irc_sync_check.c
 +++ b/src/communication/irc/irc_sync_check.c
 @@ -43,6 +43,20 @@
@@ -327,7 +327,7 @@ index 12a1d19..8bc0980 100644
          GFL_BGSystemReleaseBG(sIrcSyncCheckBGs[i]);
      }
 diff --git a/src/communication/pokemon_trade/pokemon_trade_3d.c b/src/communication/pokemon_trade/pokemon_trade_3d.c
-index 26b3806..7ff5331 100644
+index 26b3806563..7ff5331aa2 100644
 --- a/src/communication/pokemon_trade/pokemon_trade_3d.c
 +++ b/src/communication/pokemon_trade/pokemon_trade_3d.c
 @@ -691,11 +691,11 @@ static void PokemonTrade3D_EmitCubeVertex(int vertex) {
@@ -345,7 +345,7 @@ index 26b3806..7ff5331 100644
  
  // Paints a slot's 3 by 3 square of a box texture, the slots 5 pixels apart across and 6 down
 diff --git a/src/communication/pokemon_trade/pokemon_trade_proc.c b/src/communication/pokemon_trade/pokemon_trade_proc.c
-index 78b35db..0c42ea9 100644
+index 78b35db66a..0c42ea9523 100644
 --- a/src/communication/pokemon_trade/pokemon_trade_proc.c
 +++ b/src/communication/pokemon_trade/pokemon_trade_proc.c
 @@ -61,6 +61,19 @@
@@ -385,7 +385,7 @@ index 78b35db..0c42ea9 100644
      BmpWindow_FreeAllocator();
      GFL_BGSystemFree();
 diff --git a/src/communication/world_trade/world_trade_title.c b/src/communication/world_trade/world_trade_title.c
-index 2d7b4e9..ceff866 100644
+index 2d7b4e965e..ceff866e77 100644
 --- a/src/communication/world_trade/world_trade_title.c
 +++ b/src/communication/world_trade/world_trade_title.c
 @@ -22,6 +22,19 @@
@@ -427,7 +427,7 @@ index 2d7b4e9..ceff866 100644
          GFL_BGSystemReleaseBG(5);
          GFL_BGSystemReleaseBG(4);
 diff --git a/src/communication/xtransceiver/comm/comm_game_camera_graphic.c b/src/communication/xtransceiver/comm/comm_game_camera_graphic.c
-index 470f97c..fe20d8d 100644
+index 470f97c809..fe20d8d5fe 100644
 --- a/src/communication/xtransceiver/comm/comm_game_camera_graphic.c
 +++ b/src/communication/xtransceiver/comm/comm_game_camera_graphic.c
 @@ -10,6 +10,18 @@
@@ -469,7 +469,7 @@ index 470f97c..fe20d8d 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/communication/xtransceiver/local/local_graphic.c b/src/communication/xtransceiver/local/local_graphic.c
-index d32453a..2c8c10c 100644
+index d32453ae83..2c8c10c016 100644
 --- a/src/communication/xtransceiver/local/local_graphic.c
 +++ b/src/communication/xtransceiver/local/local_graphic.c
 @@ -1,6 +1,16 @@
@@ -507,7 +507,7 @@ index d32453a..2c8c10c 100644
      LocalXtransceiverGraphicCellActor_Free(&graphic->cellActor);
      LocalXtransceiverGraphicBG_Free(&graphic->bg);
 diff --git a/src/communication/xtransceiver/xtransceiver_microphone_test.c b/src/communication/xtransceiver/xtransceiver_microphone_test.c
-index 99c50ef..7de553b 100644
+index 99c50ef5f6..7de553bf17 100644
 --- a/src/communication/xtransceiver/xtransceiver_microphone_test.c
 +++ b/src/communication/xtransceiver/xtransceiver_microphone_test.c
 @@ -35,6 +35,26 @@
@@ -558,7 +558,7 @@ index 99c50ef..7de553b 100644
  
  static void MicrophoneTest_VBlankBG(MicrophoneTestBG *bg) {
 diff --git a/src/wifi/device/device_nhttp_wrapper_evil_check.c b/src/wifi/device/device_nhttp_wrapper_evil_check.c
-index 6105912..c630d86 100644
+index 6105912c33..c630d86f4b 100644
 --- a/src/wifi/device/device_nhttp_wrapper_evil_check.c
 +++ b/src/wifi/device/device_nhttp_wrapper_evil_check.c
 @@ -26,7 +26,22 @@ int NHttpRapEvilCheck_Sign(const void *data, u32 size, u32 count, void *signatur
@@ -585,7 +585,7 @@ index 6105912..c630d86 100644
      return result;
  }
 diff --git a/src/wifi/game_sync/game_sync_pdw_account_display.c b/src/wifi/game_sync/game_sync_pdw_account_display.c
-index 8c4f622..775374f 100644
+index 8c4f622bb0..775374f48b 100644
 --- a/src/wifi/game_sync/game_sync_pdw_account_display.c
 +++ b/src/wifi/game_sync/game_sync_pdw_account_display.c
 @@ -21,6 +21,20 @@
@@ -630,7 +630,7 @@ index 8c4f622..775374f 100644
      GFL_BGSystemReleaseBG(4);
      GFL_BGSystemSetBGEnabled(5, FALSE);
 diff --git a/src/wifi/login/login_display.c b/src/wifi/login/login_display.c
-index 3453514..6cdbe2c 100644
+index 3453514ca9..6cdbe2c8af 100644
 --- a/src/wifi/login/login_display.c
 +++ b/src/wifi/login/login_display.c
 @@ -21,6 +21,19 @@
@@ -674,7 +674,7 @@ index 3453514..6cdbe2c 100644
      GFL_BGSystemReleaseBG(4);
      GFL_BGSystemSetBGEnabled(5, FALSE);
 diff --git a/src/wifi/note/note.c b/src/wifi/note/note.c
-index 0d3da66..76916f4 100644
+index 0d3da668ce..76916f4c79 100644
 --- a/src/wifi/note/note.c
 +++ b/src/wifi/note/note.c
 @@ -54,6 +54,20 @@

@@ -16,7 +16,6 @@ Measures 6 hard mathematical levers of difficulty:
   6. Verbatim Run & Bun route & boss puzzle anatomy (zero-EV tactical chess)
 """
 import sqlite3
-from collections import Counter, defaultdict
 from research.scripts.init_db import DEFAULT_DB_PATH
 from research.scripts.synergy_and_story_study import fetch_team, fmt_mon, RESIST_BERRIES
 

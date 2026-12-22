@@ -1,5 +1,5 @@
 diff --git a/include/field/event/event_proc_link.h b/include/field/event/event_proc_link.h
-index e7f1321..55d9f14 100644
+index e7f1321b50..55d9f14e56 100644
 --- a/include/field/event/event_proc_link.h
 +++ b/include/field/event/event_proc_link.h
 @@ -62,6 +62,9 @@ enum {
@@ -13,7 +13,7 @@ index e7f1321..55d9f14 100644
  };
  
 diff --git a/include/field/menu/menu_subscreen.h b/include/field/menu/menu_subscreen.h
-index 5565969..5979e99 100644
+index 5565969799..5979e99bbd 100644
 --- a/include/field/menu/menu_subscreen.h
 +++ b/include/field/menu/menu_subscreen.h
 @@ -21,6 +21,7 @@ enum FieldSubscreenID {
@@ -25,7 +25,7 @@ index 5565969..5979e99 100644
  };
  
 diff --git a/src/field/actor/actor.c b/src/field/actor/actor.c
-index ae1d27c..bd81631 100644
+index 8ee11d0b62..c50898dadf 100644
 --- a/src/field/actor/actor.c
 +++ b/src/field/actor/actor.c
 @@ -3,6 +3,8 @@
@@ -164,7 +164,7 @@ index ae1d27c..bd81631 100644
      if (actor != NULL && IsActorLastPositionInSaveData(actor) == TRUE) {
          return TRUE;
 diff --git a/src/field/actor/actor_action_command.c b/src/field/actor/actor_action_command.c
-index 77d0c48..f1ca186 100644
+index 77d0c4891f..f1ca186607 100644
 --- a/src/field/actor/actor_action_command.c
 +++ b/src/field/actor/actor_action_command.c
 @@ -9,6 +9,7 @@
@@ -186,7 +186,7 @@ index 77d0c48..f1ca186 100644
      return FALSE;
  }
 diff --git a/src/field/actor/actor_billboard.c b/src/field/actor/actor_billboard.c
-index ee4a78e..3795588 100644
+index df8a3c9c70..f5dddbbbec 100644
 --- a/src/field/actor/actor_billboard.c
 +++ b/src/field/actor/actor_billboard.c
 @@ -116,9 +116,9 @@ static void FieldBillboardActor_LoadCachedMaterial(FieldBillboardActor *billboar
@@ -208,7 +208,7 @@ index ee4a78e..3795588 100644
  
 -static void FieldBillboardActor_UnloadCachedMaterial(FieldBillboardActor *billboardActor, u16 objCode) {
 +void FieldBillboardActor_UnloadCachedMaterial(FieldBillboardActor *billboardActor, u16 objCode) {
-     u16 info[2];
+     u16 info[2] = { 0 };
  
      FieldBillboardActor_FindCachedMat(&billboardActor->cache, objCode, &info[0], &info[1]);
 @@ -565,8 +565,8 @@ static void FieldBillboardActor_UnloadCachedMaterial(FieldBillboardActor *billbo
@@ -223,7 +223,7 @@ index ee4a78e..3795588 100644
  }
  
 diff --git a/src/field/actor/actor_tool.c b/src/field/actor/actor_tool.c
-index 7d26314..ac60d10 100644
+index bb502bd2a7..3dc038bc86 100644
 --- a/src/field/actor/actor_tool.c
 +++ b/src/field/actor/actor_tool.c
 @@ -1,5 +1,6 @@
@@ -244,7 +244,7 @@ index 7d26314..ac60d10 100644
          return TRUE;
      }
 diff --git a/src/field/effect/effect_emotion_bubble.c b/src/field/effect/effect_emotion_bubble.c
-index cc4463e..27980b6 100644
+index cc4463e2dc..27980b6acb 100644
 --- a/src/field/effect/effect_emotion_bubble.c
 +++ b/src/field/effect/effect_emotion_bubble.c
 @@ -20,6 +20,9 @@ enum {
@@ -448,7 +448,7 @@ index cc4463e..27980b6 100644
 +    }
  }
 diff --git a/src/field/effect/effect_encounter_effect.c b/src/field/effect/effect_encounter_effect.c
-index 6c42700..ddb918e 100644
+index 6c4270041d..ddb918ecc1 100644
 --- a/src/field/effect/effect_encounter_effect.c
 +++ b/src/field/effect/effect_encounter_effect.c
 @@ -27,6 +27,7 @@
@@ -490,7 +490,7 @@ index 6c42700..ddb918e 100644
                  break;
              }
 diff --git a/src/field/effect/effect_grass.c b/src/field/effect/effect_grass.c
-index 09fbb50..1846cc9 100644
+index 09fbb50bc2..1846cc927a 100644
 --- a/src/field/effect/effect_grass.c
 +++ b/src/field/effect/effect_grass.c
 @@ -129,7 +129,9 @@ static void Grass_LoadTextures(FieldEffectGrass *grass) {
@@ -505,7 +505,7 @@ index 09fbb50..1846cc9 100644
      request.format = 0;
      request.size = 36;
 diff --git a/src/field/effect/effect_phenomenon.c b/src/field/effect/effect_phenomenon.c
-index a348136..dd4fb8c 100644
+index a348136cd4..dd4fb8c58c 100644
 --- a/src/field/effect/effect_phenomenon.c
 +++ b/src/field/effect/effect_phenomenon.c
 @@ -26,6 +26,11 @@
@@ -632,7 +632,7 @@ index a348136..dd4fb8c 100644
      RareEncounterSpot *spot = &GameData_GetEncounterState(system->gameData)->rareSpot;
  
 diff --git a/src/field/effect/effect_phenomenon_model.c b/src/field/effect/effect_phenomenon_model.c
-index ba8187a..ce26f03 100644
+index ba8187a85c..ce26f03669 100644
 --- a/src/field/effect/effect_phenomenon_model.c
 +++ b/src/field/effect/effect_phenomenon_model.c
 @@ -199,7 +199,9 @@ static void EncounterEffectObj_Free(EncounterEffectObj *obj, FieldEffectEncounte
@@ -647,7 +647,7 @@ index ba8187a..ce26f03 100644
      effect->mdlResource[0] = GFL_G3DSystemReadArcToolResource(arc, spec->mdlId + season);
      GFL_G3DResourceUploadTexData(effect->mdlResource[0]);
 diff --git a/src/field/effect/effect_wipe_3d_obj.c b/src/field/effect/effect_wipe_3d_obj.c
-index e7bd11f..2f58e90 100644
+index e7bd11f6e7..2f58e90a91 100644
 --- a/src/field/effect/effect_wipe_3d_obj.c
 +++ b/src/field/effect/effect_wipe_3d_obj.c
 @@ -17,6 +17,8 @@
@@ -676,7 +676,7 @@ index e7bd11f..2f58e90 100644
      if (event != NULL) {
          ScriptWork_CallEvent(work, event);
 diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
-index 1599737..036dc7d 100644
+index 159973758d..036dc7d76c 100644
 --- a/src/field/encounter/encounter.c
 +++ b/src/field/encounter/encounter.c
 @@ -29,6 +29,11 @@
@@ -774,7 +774,7 @@ index 1599737..036dc7d 100644
      case BTL_STYLE_DOUBLE:
          if (partnerId) {
 diff --git a/src/field/encounter/encounter_field_3d_cutin.c b/src/field/encounter/encounter_field_3d_cutin.c
-index aa59f59..6ddcc47 100644
+index f2c6c8b9b6..726d9c7217 100644
 --- a/src/field/encounter/encounter_field_3d_cutin.c
 +++ b/src/field/encounter/encounter_field_3d_cutin.c
 @@ -54,6 +54,7 @@ extern void NitroPort_SetFieldEffectHold(int on);
@@ -825,7 +825,7 @@ index aa59f59..6ddcc47 100644
          (*state)++;
      case BITMAP_CONV_STATE_CONVERT:
 diff --git a/src/field/encounter/encounter_pokemon_set.c b/src/field/encounter/encounter_pokemon_set.c
-index 2d18759..908349f 100644
+index bcb35dfab4..3e85ce5358 100644
 --- a/src/field/encounter/encounter_pokemon_set.c
 +++ b/src/field/encounter/encounter_pokemon_set.c
 @@ -26,6 +26,8 @@
@@ -878,7 +878,7 @@ index 2d18759..908349f 100644
              PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, param->item);
          } else {
 diff --git a/src/field/encounter/encounter_respawn_zone.c b/src/field/encounter/encounter_respawn_zone.c
-index 9511c56..6595be0 100644
+index 9511c561af..6595be014b 100644
 --- a/src/field/encounter/encounter_respawn_zone.c
 +++ b/src/field/encounter/encounter_respawn_zone.c
 @@ -3,6 +3,7 @@
@@ -937,7 +937,7 @@ index 9511c56..6595be0 100644
  
  void CreateRespawnZoneChangeData(ZoneSpawnInfo *spawn, u16 zoneId, u32 unused, u16 x, u16 z) {
 diff --git a/src/field/event/event_3d_demo.c b/src/field/event/event_3d_demo.c
-index 583da42..7840c75 100644
+index 583da427bd..7840c75db6 100644
 --- a/src/field/event/event_3d_demo.c
 +++ b/src/field/event/event_3d_demo.c
 @@ -12,6 +12,9 @@
@@ -967,7 +967,7 @@ index 583da42..7840c75 100644
          break;
      case EVENT_3D_DEMO_STEP_WAIT_DEMO:
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index cc224d3..b011f07 100644
+index cc224d32c3..b011f07a73 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -56,6 +56,9 @@
@@ -1063,7 +1063,7 @@ index cc224d3..b011f07 100644
  }
  
 diff --git a/src/field/event/event_data_system.c b/src/field/event/event_data_system.c
-index 721ba64..63038e6 100644
+index 721ba64f41..63038e68e1 100644
 --- a/src/field/event/event_data_system.c
 +++ b/src/field/event/event_data_system.c
 @@ -12,6 +12,7 @@
@@ -1091,7 +1091,7 @@ index 721ba64..63038e6 100644
  }
  
 diff --git a/src/field/event/event_day_care.c b/src/field/event/event_day_care.c
-index 7b97bf5..d0bbd54 100644
+index 7b97bf55d6..d0bbd54771 100644
 --- a/src/field/event/event_day_care.c
 +++ b/src/field/event/event_day_care.c
 @@ -20,6 +20,10 @@
@@ -1284,7 +1284,7 @@ index 7b97bf5..d0bbd54 100644
  
  static u32 validateSpeciesAndGetOffspring(u32 species) {
 diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
-index 2eee82a..eeb0fc0 100644
+index 2eee82a1b5..eeb0fc06ce 100644
 --- a/src/field/event/event_game_clear.c
 +++ b/src/field/event/event_game_clear.c
 @@ -99,9 +99,7 @@ GameEventReturnCode EventGameClear_Callback(GameEvent *event, u32 *state, void *
@@ -1332,7 +1332,7 @@ index 2eee82a..eeb0fc0 100644
  }
  
 diff --git a/src/field/event/event_hidden_item.c b/src/field/event/event_hidden_item.c
-index 1d9697b..dcc20a7 100644
+index 1d9697b694..dcc20a706f 100644
 --- a/src/field/event/event_hidden_item.c
 +++ b/src/field/event/event_hidden_item.c
 @@ -2,6 +2,9 @@
@@ -1361,7 +1361,7 @@ index 1d9697b..dcc20a7 100644
  }
  
 diff --git a/src/field/event/event_item_use_event.c b/src/field/event/event_item_use_event.c
-index 38fabb8..be4ebd6 100644
+index 38fabb8ab3..be4ebd689a 100644
 --- a/src/field/event/event_item_use_event.c
 +++ b/src/field/event/event_item_use_event.c
 @@ -17,6 +17,7 @@
@@ -1383,7 +1383,7 @@ index 38fabb8..be4ebd6 100644
  }
  
 diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
-index ade624e..12f25fe 100644
+index 81ad0d492b..bf67b4890a 100644
 --- a/src/field/event/event_map_change.c
 +++ b/src/field/event/event_map_change.c
 @@ -15,6 +15,21 @@
@@ -1408,7 +1408,7 @@ index ade624e..12f25fe 100644
  #include "field/event/event_one_time_gifts.h"
  #include "field/event/event_season_banner.h"
  #include "field/event/event_shaymin_form.h"
-@@ -811,7 +826,11 @@ GameEventReturnCode EventMapChangeQuicksand_Callback(GameEvent *event, u32 *stat
+@@ -812,7 +827,11 @@ GameEventReturnCode EventMapChangeQuicksand_Callback(GameEvent *event, u32 *stat
          (*state)++;
          break;
      case QUICKSAND_DRAW_IN:
@@ -1421,7 +1421,7 @@ index ade624e..12f25fe 100644
          (*state)++;
          break;
      case QUICKSAND_SET_BGM:
-@@ -1424,7 +1443,8 @@ GameEvent *EventMapChangeWarp_CreateFromEntity(GameSystem *gsys, Field *field, Z
+@@ -1425,7 +1444,8 @@ GameEvent *EventMapChangeWarp_CreateFromEntity(GameSystem *gsys, Field *field, Z
  
      // Remember the exit when going from the overworld into a building or cave
      remember = GetOutboundWarpRememberSpawnInfo(gameData);
@@ -1431,7 +1431,7 @@ index ade624e..12f25fe 100644
          GameData_SetEscapeRopeZone(gameData, remember);
      }
      GameData_UpdateEscapeRopeZone(gameData, &work->spawn);
-@@ -1974,13 +1994,13 @@ void GameData_UpdatePartyForTimeOfDay(GameData *gameData) {
+@@ -1975,13 +1995,13 @@ void GameData_UpdatePartyForTimeOfDay(GameData *gameData) {
  
  // DS Protect tamper responses, which leak memory
  void *EventMapChange_DSProtTamper1(void *arg0, void *arg1) {
@@ -1449,7 +1449,7 @@ index ade624e..12f25fe 100644
  
  void *EventMapChange_DSProtNop(void *arg0, void *arg1) {
 diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
-index f5fe138..4781c9d 100644
+index f5fe1386ae..4781c9d192 100644
 --- a/src/field/event/event_proc_link.c
 +++ b/src/field/event/event_proc_link.c
 @@ -40,6 +40,110 @@
@@ -1656,7 +1656,7 @@ index f5fe138..4781c9d 100644
          switch (param->result) {
          case TOWNMAP_RESULT_RETURN:
 diff --git a/src/field/event/event_shortcut_menu.c b/src/field/event/event_shortcut_menu.c
-index 9904730..a53eb02 100644
+index 990473055c..a53eb02492 100644
 --- a/src/field/event/event_shortcut_menu.c
 +++ b/src/field/event/event_shortcut_menu.c
 @@ -498,6 +498,9 @@ u32 ShortcutMenu_SetKeyItemID(FieldAppCallInput *input, u32 item) {
@@ -1670,7 +1670,7 @@ index 9904730..a53eb02 100644
          input->appId = FIELD_APP_POKEDEX;
          return SHORTCUT_CALL_APP;
 diff --git a/src/field/gimmick/gimmick_dragonspiral_tower_9.c b/src/field/gimmick/gimmick_dragonspiral_tower_9.c
-index df0d274..683e5c9 100644
+index df0d274ff6..683e5c9c04 100644
 --- a/src/field/gimmick/gimmick_dragonspiral_tower_9.c
 +++ b/src/field/gimmick/gimmick_dragonspiral_tower_9.c
 @@ -1,4 +1,5 @@
@@ -1698,7 +1698,7 @@ index df0d274..683e5c9 100644
      work->fadeMode = FADE_ENGINE_A_WHITE;
      FieldExpObj_SetActorHidden(expObj, 0, MODEL_RELEASE, TRUE);
 diff --git a/src/field/gimmick/gimmick_infinity_dungeon.c b/src/field/gimmick/gimmick_infinity_dungeon.c
-index 8833536..2a23050 100644
+index 88335360eb..2a23050887 100644
 --- a/src/field/gimmick/gimmick_infinity_dungeon.c
 +++ b/src/field/gimmick/gimmick_infinity_dungeon.c
 @@ -406,7 +406,7 @@ GameEvent *InfinityDungeon_CreateBattleEvent(GameSystem *gsys, Field *field, u8
@@ -1720,7 +1720,7 @@ index 8833536..2a23050 100644
      GFL_HeapFree(battleParty);
      return EventInfinityDungeonBattleCall_Create(gsys, field, setup);
 diff --git a/src/field/gimmick/gimmick_infinity_dungeon_rooms.c b/src/field/gimmick/gimmick_infinity_dungeon_rooms.c
-index dc2e914..3707508 100644
+index dc2e914918..3707508d20 100644
 --- a/src/field/gimmick/gimmick_infinity_dungeon_rooms.c
 +++ b/src/field/gimmick/gimmick_infinity_dungeon_rooms.c
 @@ -9,6 +9,8 @@
@@ -1773,7 +1773,7 @@ index dc2e914..3707508 100644
  
  const u8 *InfinityDungeon_GetTrainerClassShares(u16 rank, u8 version) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index fca9f08..959cec1 100644
+index fca9f082f9..959cec1fac 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -91,6 +91,12 @@
@@ -1917,7 +1917,7 @@ index fca9f08..959cec1 100644
      if (field->unionEffect != NULL) {
          UnionEffect_Draw(field->unionEffect);
 diff --git a/src/field/map/map_control_grid.c b/src/field/map/map_control_grid.c
-index ed4869b..5296c5f 100644
+index ed4869b1a1..5296c5fefc 100644
 --- a/src/field/map/map_control_grid.c
 +++ b/src/field/map/map_control_grid.c
 @@ -8,6 +8,7 @@
@@ -1938,7 +1938,7 @@ index ed4869b..5296c5f 100644
  
          if (FieldPlayer_CheckRunningShoesFlag(player) == TRUE) {
 diff --git a/src/field/map/map_control_hybrid.c b/src/field/map/map_control_hybrid.c
-index e77230f..ca731ac 100644
+index e77230fc22..ca731ac592 100644
 --- a/src/field/map/map_control_hybrid.c
 +++ b/src/field/map/map_control_hybrid.c
 @@ -13,6 +13,7 @@
@@ -1968,7 +1968,7 @@ index e77230f..ca731ac 100644
      u16 dir;
      BOOL keyDirection;
 diff --git a/src/field/map/map_control_no_grid_work.c b/src/field/map/map_control_no_grid_work.c
-index 88884f6..9028554 100644
+index 88884f699f..9028554b86 100644
 --- a/src/field/map/map_control_no_grid_work.c
 +++ b/src/field/map/map_control_no_grid_work.c
 @@ -12,6 +12,7 @@
@@ -1989,7 +1989,7 @@ index 88884f6..9028554 100644
      FieldPlayer_UpdateRailMovement(controller->player, pressedKeys, heldKeys);
  }
 diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
-index ed6ecf6..a2242e3 100644
+index ed6ecf68c7..a2242e3e27 100644
 --- a/src/field/map/map_event.c
 +++ b/src/field/map/map_event.c
 @@ -13,7 +13,15 @@
@@ -2271,7 +2271,7 @@ index ed6ecf6..a2242e3 100644
  }
  
 diff --git a/src/field/map/map_ground_anim.c b/src/field/map/map_ground_anim.c
-index f34e902..85baa7a 100644
+index f34e90231f..85baa7a5f1 100644
 --- a/src/field/map/map_ground_anim.c
 +++ b/src/field/map/map_ground_anim.c
 @@ -17,7 +17,7 @@
@@ -2284,7 +2284,7 @@ index f34e902..85baa7a 100644
  // A texture pattern animation's value at a frame
  typedef struct {
 diff --git a/src/field/menu/menu_place_name.c b/src/field/menu/menu_place_name.c
-index 8c09795..e3fbd99 100644
+index 8566338132..9cfe04fbb7 100644
 --- a/src/field/menu/menu_place_name.c
 +++ b/src/field/menu/menu_place_name.c
 @@ -668,9 +668,6 @@ BOOL IsLocNameIdxChanged(PlaceName *work) {
@@ -2298,7 +2298,7 @@ index 8c09795..e3fbd99 100644
          PlaceName_Cancel(work);
          return;
 diff --git a/src/field/menu/menu_subscreen.c b/src/field/menu/menu_subscreen.c
-index 3937c06..1b72fd5 100644
+index 3937c06764..1b72fd56c0 100644
 --- a/src/field/menu/menu_subscreen.c
 +++ b/src/field/menu/menu_subscreen.c
 @@ -39,10 +39,11 @@
@@ -2401,7 +2401,7 @@ index 3937c06..1b72fd5 100644
 +    subscreen->work = NULL;
 +}
 diff --git a/src/field/player/player_grid_event.c b/src/field/player/player_grid_event.c
-index f2a055e..29752be 100644
+index f2a055ee30..29752bea43 100644
 --- a/src/field/player/player_grid_event.c
 +++ b/src/field/player/player_grid_event.c
 @@ -13,6 +13,52 @@
@@ -2476,7 +2476,7 @@ index f2a055e..29752be 100644
          waterfall->stepZ = (positionB.z - startPosition.z) / 16;
          waterfall->stepY = -0x6000;
 diff --git a/src/field/rail/rail_loader.c b/src/field/rail/rail_loader.c
-index 68c8276..ffbb834 100644
+index 68c8276624..ffbb834492 100644
 --- a/src/field/rail/rail_loader.c
 +++ b/src/field/rail/rail_loader.c
 @@ -13,6 +13,7 @@
@@ -2545,7 +2545,7 @@ index 68c8276..ffbb834 100644
      BOOL visible;
      u8 shown = FieldBillboardActor_GetEntryHookFlag(actor);
 diff --git a/src/field/script/script_command_encounter.c b/src/field/script/script_command_encounter.c
-index 395deac..fbe7b03 100644
+index 395deacfa6..fbe7b03809 100644
 --- a/src/field/script/script_command_encounter.c
 +++ b/src/field/script/script_command_encounter.c
 @@ -8,6 +8,7 @@
@@ -2662,7 +2662,7 @@ index 395deac..fbe7b03 100644
  }
  
 diff --git a/src/field/script/script_command_field_move.c b/src/field/script/script_command_field_move.c
-index ff56bfe..2ace60f 100644
+index ff56bfe9da..2ace60fa9a 100644
 --- a/src/field/script/script_command_field_move.c
 +++ b/src/field/script/script_command_field_move.c
 @@ -12,6 +12,13 @@
@@ -2696,7 +2696,7 @@ index ff56bfe..2ace60f 100644
      VM_SetNativeCallback(vm, ScriptNative_WaterfallTCBWait);
      return TRUE;
 diff --git a/src/field/script/script_command_hidden_hollow.c b/src/field/script/script_command_hidden_hollow.c
-index c798f32..bd55151 100644
+index c798f32006..bd55151b7a 100644
 --- a/src/field/script/script_command_hidden_hollow.c
 +++ b/src/field/script/script_command_hidden_hollow.c
 @@ -8,6 +8,7 @@
@@ -2721,7 +2721,7 @@ index c798f32..bd55151 100644
          u16 objCode = GetPokemonFieldOBJCODE(data, species, sex, form);
          FreeWalkingPokemonData(data);
 diff --git a/src/field/script/script_command_item.c b/src/field/script/script_command_item.c
-index 99d6eee..329eab8 100644
+index 99d6eee17c..329eab8df7 100644
 --- a/src/field/script/script_command_item.c
 +++ b/src/field/script/script_command_item.c
 @@ -101,7 +101,7 @@ BOOL ScriptCommand_Item_ItemGetTMCount(VM *vm, FieldScriptEnv *env) {
@@ -2734,7 +2734,7 @@ index 99d6eee..329eab8 100644
              count++;
          }
 diff --git a/src/field/script/script_command_key_system.c b/src/field/script/script_command_key_system.c
-index 9b1304c..94dc7fb 100644
+index 9b1304ce97..94dc7fb11f 100644
 --- a/src/field/script/script_command_key_system.c
 +++ b/src/field/script/script_command_key_system.c
 @@ -55,19 +55,7 @@ static void FreeUnovaLinkKeyParam(void *param) {
@@ -2761,7 +2761,7 @@ index 9b1304c..94dc7fb 100644
 +    return FALSE;
  }
 diff --git a/src/field/script/script_command_leaves.c b/src/field/script/script_command_leaves.c
-index 966bed2..6d3a5cd 100644
+index 966bed256f..6d3a5cd9f5 100644
 --- a/src/field/script/script_command_leaves.c
 +++ b/src/field/script/script_command_leaves.c
 @@ -7,6 +7,9 @@
@@ -2797,7 +2797,7 @@ index 966bed2..6d3a5cd 100644
              pkm->base.contentBuffer.chunks[0].rawData[0x17] = 0xff;
          }
 diff --git a/src/field/script/script_command_pokemon.c b/src/field/script/script_command_pokemon.c
-index c7710f9..7dae9fe 100644
+index c7710f9179..7dae9fe6fd 100644
 --- a/src/field/script/script_command_pokemon.c
 +++ b/src/field/script/script_command_pokemon.c
 @@ -2,6 +2,7 @@
@@ -2904,7 +2904,7 @@ index c7710f9..7dae9fe 100644
      }
      pkm = GameData_MakeBoxPkm(gameData, params);
 diff --git a/src/field/script/script_command_pokemon_field.c b/src/field/script/script_command_pokemon_field.c
-index 06b4589..ac56e41 100644
+index 06b4589355..ac56e419a4 100644
 --- a/src/field/script/script_command_pokemon_field.c
 +++ b/src/field/script/script_command_pokemon_field.c
 @@ -80,8 +80,8 @@ static BOOL ScriptCommandPokemonField_FindBoxedLegend(GameData *gameData, u16 sp
@@ -2919,7 +2919,7 @@ index 06b4589..ac56e41 100644
  
          for (slot = 0; slot < BOX_MAX_POSITION; slot++) {
 diff --git a/src/field/script/script_command_shop.c b/src/field/script/script_command_shop.c
-index d0a9416..9701163 100644
+index d0a9416fcc..9701163d01 100644
 --- a/src/field/script/script_command_shop.c
 +++ b/src/field/script/script_command_shop.c
 @@ -34,6 +34,7 @@
@@ -3007,7 +3007,7 @@ index d0a9416..9701163 100644
      WordSetNumber(work->wordSet, 2, price, 5, NUMBER_PAD_NONE, 1);
      ShopUI_PrintMessageInFrame(work, messageId);
 diff --git a/src/field/script/script_command_vm.c b/src/field/script/script_command_vm.c
-index b476cac..54fe0e7 100644
+index b476cacabe..54fe0e7724 100644
 --- a/src/field/script/script_command_vm.c
 +++ b/src/field/script/script_command_vm.c
 @@ -72,6 +72,102 @@
@@ -3148,7 +3148,7 @@ index b476cac..54fe0e7 100644
      NULL,                                                          // 0x18a
      NULL,                                                          // 0x18b
 diff --git a/src/field/script/script_command_word.c b/src/field/script/script_command_word.c
-index 11a0e51..523b300 100644
+index 11a0e511c7..523b300d51 100644
 --- a/src/field/script/script_command_word.c
 +++ b/src/field/script/script_command_word.c
 @@ -21,8 +21,8 @@
@@ -3163,7 +3163,7 @@ index 11a0e51..523b300 100644
  static BOOL loadAllItemText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
  static BOOL loadAllPkmNameText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
 diff --git a/src/field/script/script_command_work.c b/src/field/script/script_command_work.c
-index f045c0c..73d9dcc 100644
+index f045c0cb61..73d9dccc3f 100644
 --- a/src/field/script/script_command_work.c
 +++ b/src/field/script/script_command_work.c
 @@ -243,11 +243,37 @@ void InitListMenu(FieldScriptEnv *env, u16 x, u16 y, u16 cursor, u16 flags, u32
@@ -3268,7 +3268,7 @@ index f045c0c..73d9dcc 100644
      if (result != BMP_MENU_LIST_CANCEL) {
          *menu->result = result;
 diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
-index 8e6f63a..6680542 100644
+index 8e6f63a855..6680542589 100644
 --- a/src/field/script/script_system.c
 +++ b/src/field/script/script_system.c
 @@ -160,11 +160,11 @@ static const struct OpcodePermissions EVCMD_PERM_TABLE[] = {
@@ -3288,7 +3288,7 @@ index 8e6f63a..6680542 100644
      { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, // 0x198
      { 0, 0, 0 }, { 1, 0, 1 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, { 1, 0, 0 }, // 0x1a0
 diff --git a/src/field/script/script_trainer_script.c b/src/field/script/script_trainer_script.c
-index a0bfe25..9756fe1 100644
+index a0bfe258a8..9756fe1312 100644
 --- a/src/field/script/script_trainer_script.c
 +++ b/src/field/script/script_trainer_script.c
 @@ -4,6 +4,7 @@
@@ -3319,7 +3319,7 @@ index a0bfe25..9756fe1 100644
  
  void resetRebattleTrainers(EventWork *eventWork) {
 diff --git a/src/field/script_facility/script_facility_script_command_battle_subway.c b/src/field/script_facility/script_facility_script_command_battle_subway.c
-index f60a685..c81d900 100644
+index f60a6854dd..c81d9002b9 100644
 --- a/src/field/script_facility/script_facility_script_command_battle_subway.c
 +++ b/src/field/script_facility/script_facility_script_command_battle_subway.c
 @@ -1,4 +1,5 @@
@@ -3338,7 +3338,7 @@ index f60a685..c81d900 100644
          break;
      case BATTLE_SUBWAY_TOOL_HAS_BATTLE_BOX: {
 diff --git a/src/field/script_facility/script_facility_script_command_join_avenue_shop.c b/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
-index e0efe86..69f7154 100644
+index e0efe864fb..69f71546e9 100644
 --- a/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
 +++ b/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
 @@ -1,5 +1,6 @@
@@ -3358,7 +3358,7 @@ index e0efe86..69f7154 100644
                                      work->heapId);
          ncgr = GFL_G2DIOReadOBJNCGRArc(work->iconArc, GetItemGraphicsDataID(item, ITEM_FILE_ICON_CHAR), FALSE,
 diff --git a/src/field/script_facility/script_facility_script_command_pokemon_center.c b/src/field/script_facility/script_facility_script_command_pokemon_center.c
-index e75bc57..93c3ca4 100644
+index e75bc577a2..93c3ca4f29 100644
 --- a/src/field/script_facility/script_facility_script_command_pokemon_center.c
 +++ b/src/field/script_facility/script_facility_script_command_pokemon_center.c
 @@ -1,4 +1,5 @@

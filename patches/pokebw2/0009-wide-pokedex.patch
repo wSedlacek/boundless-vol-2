@@ -1,5 +1,5 @@
 diff --git a/src/app/pokedex/pokedex_area_list_view.c b/src/app/pokedex/pokedex_area_list_view.c
-index c8d8064..c244709 100644
+index c8d806422e..c244709271 100644
 --- a/src/app/pokedex/pokedex_area_list_view.c
 +++ b/src/app/pokedex/pokedex_area_list_view.c
 @@ -29,6 +29,21 @@
@@ -45,7 +45,7 @@ index c8d8064..c244709 100644
      PokedexAreaListView_ExitWindows(view);
      PokedexAreaListView_ExitBlink(view);
 diff --git a/src/app/pokedex/pokedex_detail_graphic.c b/src/app/pokedex/pokedex_detail_graphic.c
-index a63d0aa..40fd37a 100644
+index a63d0aaa6a..40fd37a96a 100644
 --- a/src/app/pokedex/pokedex_detail_graphic.c
 +++ b/src/app/pokedex/pokedex_detail_graphic.c
 @@ -12,6 +12,29 @@
@@ -101,7 +101,7 @@ index a63d0aa..40fd37a 100644
      PokedexDetailGraphic_Free3D(graphic);
      PokedexDetailCellActor_Free(&graphic->cellActor);
 diff --git a/src/app/pokedex/pokedex_habitat_graphic.c b/src/app/pokedex/pokedex_habitat_graphic.c
-index 9149db7..0895f5e 100644
+index 9149db72ca..0895f5e052 100644
 --- a/src/app/pokedex/pokedex_habitat_graphic.c
 +++ b/src/app/pokedex/pokedex_habitat_graphic.c
 @@ -34,6 +34,27 @@
@@ -155,7 +155,7 @@ index 9149db7..0895f5e 100644
      TownMapData_Free(graphic->townmap);
      GFL_ArcToolFree(graphic->iconArc);
 diff --git a/src/app/pokedex/pokedex_list_main.c b/src/app/pokedex/pokedex_list_main.c
-index 923bfb8..3709af6 100644
+index 923bfb8a45..3709af699e 100644
 --- a/src/app/pokedex/pokedex_list_main.c
 +++ b/src/app/pokedex/pokedex_list_main.c
 @@ -29,6 +29,32 @@
@@ -210,7 +210,7 @@ index 923bfb8..3709af6 100644
      GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2 | GX_PLANEMASK_BG3, FALSE);
      GFL_BGSystemReleaseBG(7);
 diff --git a/src/app/pokedex/pokedex_national_pokedex_award_graphic.c b/src/app/pokedex/pokedex_national_pokedex_award_graphic.c
-index 276182f..0c77ef5 100644
+index 276182f353..0c77ef5b7b 100644
 --- a/src/app/pokedex/pokedex_national_pokedex_award_graphic.c
 +++ b/src/app/pokedex/pokedex_national_pokedex_award_graphic.c
 @@ -1,5 +1,16 @@
@@ -248,7 +248,7 @@ index 276182f..0c77ef5 100644
      NationalPokedexAwardG3dSystem_Free(&graphic->g3d);
      NationalPokedexAwardCellActor_Free(&graphic->cellActor);
 diff --git a/src/app/pokedex/pokedex_open.c b/src/app/pokedex/pokedex_open.c
-index 5e2c4d2..8c43b78 100644
+index 5e2c4d29e8..8c43b78765 100644
 --- a/src/app/pokedex/pokedex_open.c
 +++ b/src/app/pokedex/pokedex_open.c
 @@ -1,4 +1,19 @@
@@ -292,7 +292,7 @@ index 5e2c4d2..8c43b78 100644
      GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG1 | GX_PLANEMASK_BG3, FALSE);
      GFL_BGSystemReleaseBG(BG_COVER_SUB);
 diff --git a/src/app/pokedex/pokedex_regional_pokedex_award_graphic.c b/src/app/pokedex/pokedex_regional_pokedex_award_graphic.c
-index 916741c..8c73bca 100644
+index 916741c1b0..8c73bca77c 100644
 --- a/src/app/pokedex/pokedex_regional_pokedex_award_graphic.c
 +++ b/src/app/pokedex/pokedex_regional_pokedex_award_graphic.c
 @@ -1,5 +1,16 @@
@@ -330,7 +330,7 @@ index 916741c..8c73bca 100644
      RegionalPokedexAwardG3dSystem_Free(&graphic->g3d);
      RegionalPokedexAwardCellActor_Free(&graphic->cellActor);
 diff --git a/src/app/pokedex/pokedex_registration_graphic.c b/src/app/pokedex/pokedex_registration_graphic.c
-index 3ac67f5..3243a37 100644
+index 3ac67f585d..3243a373a6 100644
 --- a/src/app/pokedex/pokedex_registration_graphic.c
 +++ b/src/app/pokedex/pokedex_registration_graphic.c
 @@ -11,6 +11,37 @@
@@ -391,7 +391,7 @@ index 3ac67f5..3243a37 100644
      PokedexRegistrationCellActor_Free(&graphic->cellActor);
      PokedexRegistrationBG_Free(&graphic->bg);
 diff --git a/src/app/pokedex/pokedex_search_main.c b/src/app/pokedex/pokedex_search_main.c
-index cd48325..98728d7 100644
+index cd483256de..98728d7bca 100644
 --- a/src/app/pokedex/pokedex_search_main.c
 +++ b/src/app/pokedex/pokedex_search_main.c
 @@ -31,6 +31,30 @@

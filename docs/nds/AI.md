@@ -34,7 +34,7 @@ These rules apply to the shared Vol. I and Vol. II hooks. They are separate
 from the Vol. II content laws. The [host scenarios](../../tests/native/battle_ai_strategy.c)
 exercise the same C decisions as the ROM with controlled engine responses.
 [Policy tests](../../tests/nds/test_battle_ai_policy.py) run under `make ci-nds`.
-`make dev` also verifies both compiled ROMs.
+`make nds` also verifies both compiled ROMs.
 
 | Law | Contract | Regression example or check |
 | --- | --- | --- |

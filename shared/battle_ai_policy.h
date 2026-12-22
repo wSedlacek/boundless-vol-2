@@ -145,7 +145,7 @@ int bai_move_kos_defender(int32_t forecast_dmg, int32_t def_hp);
 int bai_next_room(int active, uint32_t duration, uint32_t elapsed, uint32_t setup);
 int bai_moves_first(int priority, int32_t speed, int32_t other_speed, int room);
 int bai_priority_blocked(int priority, uint32_t ability);
-void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_setup,
+void bai_setup_hits(int hits[3], int damage, uint32_t move, int status_setup,
                     int first_next_turn, uint32_t pp);
 
 int bai_setup_speed_boost_kind(uint32_t move_id);

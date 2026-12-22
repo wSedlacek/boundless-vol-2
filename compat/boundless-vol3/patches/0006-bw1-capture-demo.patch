@@ -1,5 +1,5 @@
 diff --git a/src/battle/view/view_core.c b/src/battle/view/view_core.c
-index 93103e1..a04e342 100644
+index 93103e1f52..a04e342ecf 100644
 --- a/src/battle/view/view_core.c
 +++ b/src/battle/view/view_core.c
 @@ -39,6 +39,7 @@
@@ -33,7 +33,7 @@ index 93103e1..a04e342 100644
              BattleViewCore_StartMessageString(core, core->stringBuffer, 0, NULL);
              BattleViewLowerScreen_ResetScreen(core->lowerScreen);
 diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
-index cb2caab..8a52a6f 100644
+index c656904ff2..c132b20520 100644
 --- a/src/move_effect/move_effect_battle_view_effect.c
 +++ b/src/move_effect/move_effect_battle_view_effect.c
 @@ -34,6 +34,7 @@

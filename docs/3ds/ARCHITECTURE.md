@@ -1,6 +1,7 @@
 # Pokémon Black 2 / White 2 on New Nintendo 3DS — Architecture
 
-Technical architecture of record for the New Nintendo 3DS port of Pokémon Black 2 and White 2. Current implementation
+Technical architecture of record for the New Nintendo 3DS port of Pokémon Black 2 and White 2, which also runs Boundless
+Black 2 Vol. I, II and III. Current implementation
 status, defaults, and remaining hardware checks are tracked in [FEATURE_STATUS.md](FEATURE_STATUS.md).
 
 ---
@@ -211,7 +212,7 @@ sequenceDiagram
     participant G as Game (Core 0)
     participant S as Snapshot epochs
     participant D as 2D drawers (Core 2)
-    participant E as Geometry A/B (Cores 3/2)
+    participant E as Geometry (Core 3)
     participant P as GpuMain (Core 2)
     participant V as VBlankMain (Core 0)
     G->>G: tick N: game logic writes regs, VRAM, OAM, GX commands
@@ -293,7 +294,8 @@ NDSP with queued stereo buffers and post-VBlank/`WaitForReading` reply pumping t
   `3ds_port/pak` serves reads through a `16 MiB` LRU block cache (`64 KiB` blocks, `32 KiB` prefetch, `PakKeep` RAM
   pinning for streams/FMVs).
 - **Saves:** Written to `sdmc:/3ds/pokebw-3ds/<variant>/save.sav` (stock Black 2/White 2 use cartridge-exact 512 KiB
-  format; compat packages declare their own schema, e.g. 1 MiB SHA-256 for Boundless Black 2).
+  format; compat packages declare their own schema, e.g. 1 MiB SHA-256 for Boundless Black 2 Vol. I/II
+  and 2 MiB for Vol. III).
 - **Save ABI:** Under `SDK_PORT_3DS`, 64-bit fields are 4-byte aligned to match the DS compiler (`pokebw2/0001–0002`),
   verified by `_Static_assert`s and melonDS cartridge save round-trips.
 
@@ -309,6 +311,8 @@ native engine, embedded patched RomFS pack, unique title ID, icon/3D banner, and
    - **Code hacks** resolve to a versioned compatibility package under `compat/<hack>/` (such as
      `compat/boundless-b2/` for **Boundless Black 2 v1.1.0 Vol. I + Vol. II & Collection r30.1**); unrecognized
      executable edits fail closed with a JSON diff report.
+   - **Extending packages:** `compat/boundless-vol3/` extends `boundless-b2` for Vol. III. `tools/vol3/` builds its pak from
+     two games, the Vol. II ROM and Black, so it skips this recipe path and has its own packager.
 3. **Build & package:** Compiles the native ELF + compat package in a disposable directory under `build/` and packages a
    self-contained `.cia` with `makerom` and `bannertool`.
 
@@ -340,12 +344,12 @@ native engine, embedded patched RomFS pack, unique title ID, icon/3D banner, and
 
 ```
 upstream.lock            Pinned upstream commits and devkitPro toolchain versions
-Makefile                 make bootstrap | make game | make boundless | make game-cia | make boundless-cia | make test-3ds-host | make import-check | make clean
+Makefile                 make bootstrap | make resident | make 3ds-elf | make game-cia | make 3ds-cia | make test-3ds-host | make import-check | make clean
 3ds_port/
   common.mk              Shared devkitARM GCC and host compiler flags
   game/
     resident/            Default resident PICA200 pipeline (main_3ds.c, port_compose_pica.c, port_gx3d_pica.c, port_fmv.c)
-    app/                 Legacy classic app path (make classic)
+    app/                 Start-up, OSD and ROM picker; the rest is an unbuilt upstream import
     cia/                 Standalone CIA RSF templates, title metadata, icon/banner helpers
     forwarder/           Optional .3dsx HOME Menu forwarder
   nitro/                 Byte-checked DS hardware layer, N7_* ARM7 sound driver, DS-exact 2D drawer, 3D geometry engine
@@ -370,7 +374,7 @@ Build from a clean checkout:
 make bootstrap
 make import-check
 make test-3ds-host
-make game
+make resident
 ```
 
 ---
@@ -382,7 +386,7 @@ make game
 | Upstream import integrity | Byte-identical check of all 1,652 imported files under `3ds_port/` | `make import-check` |
 | Host unit & contract suite | Save ABI, capture contract, VRAM ownership, widescreen layout contracts, pack format, CIA recipes, release safety | `make test-3ds-host` (`298` tests + `tools/port/test_pack.py` + `tools/port/build_cia.py --validate-only`) |
 | Widescreen layout validator | All 109 production widescreen layout tables | `python3 tools/port/check_wide_layout.py build/workspaces/black2-boundless-b2/resident` |
-| Clean native builds | Black 2, White 2, and `boundless-b2` resident `.3dsx`/ELF/CIA with zero unresolved symbols | `make game`, `make boundless`, `tools/port/build_sdk.py`, `tools/port/build_cia.py` |
+| Clean native builds | Black 2, White 2, and `boundless-b2` resident `.3dsx`/ELF/CIA with zero unresolved symbols | `make resident`, `make 3ds-elf`, `tools/port/build_sdk.py`, `tools/port/build_cia.py` |
 | Reference emulator parity | Cartridge save round-trip & observed input-clock LCD epoch comparisons against `melonref` | `tools/port/run_resident_replay.py`, `tools/port/melonref/` |
 | Live emulator & hardware validation | Azahar route sweeps during development; physical New 3DS XL checks (stereo, 800×240, HOME resume, real frame pacing) tracked in [FEATURE_STATUS.md](FEATURE_STATUS.md) | Azahar (`make test-3ds`) + physical New 3DS XL |
 

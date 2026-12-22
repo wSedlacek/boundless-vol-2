@@ -1,8 +1,8 @@
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index 49e468e..bac2ab2 100644
+index e7e5d1446a..6f727c486e 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
-@@ -583,6 +583,8 @@ static void MkdirParents(const char *path)
+@@ -652,6 +652,8 @@ static void MkdirParents(const char *path)
      mkdir(buf, 0777);
  }
  
@@ -11,7 +11,7 @@ index 49e468e..bac2ab2 100644
  static void InitRuntimePaths(void)
  {
      extern void NitroPort_SetPakWarmPath(const char *path);
-@@ -644,6 +646,58 @@ static void InitRuntimePaths(void)
+@@ -711,6 +713,58 @@ static void InitRuntimePaths(void)
      MkdirParents(sRuntimeDir);
  #endif
      NitroPort_SetPakWarmPath(sWarmPath);
@@ -70,7 +70,7 @@ index 49e468e..bac2ab2 100644
  }
  
  const char *NitroPort_DataDir(void)
-@@ -5463,12 +5517,16 @@ int main(int argc, char **argv)
+@@ -5919,12 +5973,16 @@ int main(int argc, char **argv)
  
      /* Feature 13 / Architecture D7: try the embedded RomFS pack first, then
       * the SD development path. Saves always stay under DATA_DIR. */
@@ -91,7 +91,7 @@ index 49e468e..bac2ab2 100644
      } else {
          svcGetThreadPriority(&priority, CUR_THREAD_HANDLE);
 diff --git a/port/nitro/src/port_card.c b/port/nitro/src/port_card.c
-index 1419d6c..4c90685 100644
+index d8f325cf35..c7d5f2e662 100644
 --- a/port/nitro/src/port_card.c
 +++ b/port/nitro/src/port_card.c
 @@ -18,7 +18,9 @@
@@ -105,7 +105,16 @@ index 1419d6c..4c90685 100644
  #define ERASE_SECTOR_BYTES (64u * 1024u)
  #define ERASE_SUBSECTOR_BYTES 4096u
  #define ERASE_PAGE_BYTES 256u
-@@ -277,32 +279,7 @@ static BOOL open_save(void)
+@@ -125,8 +127,6 @@ static u32 sPendingLo = SAVE_BYTES, sPendingHi;   /* changed, not in the file ye
+ static int sBatchDepth;
+ static u32 sFileWrites;
+ 
+-static BOOL store(u32 offset, u32 length);
+-
+ /* ------------------------------------------------- the older ports' saves */
+ 
+ /* The port's builds before 2026-12-05 laid six of the save's blocks out with
+@@ -292,32 +292,7 @@ static BOOL open_save(void)
          (size = ftell(sSave)) != (long)SAVE_BYTES) goto invalid;
      if (fseek(sSave, 0, SEEK_SET) != 0 ||
          fread(sImage, 1, SAVE_BYTES, sSave) != SAVE_BYTES) goto invalid;
@@ -139,7 +148,21 @@ index 1419d6c..4c90685 100644
      return TRUE;
  invalid:
      close_save();
-@@ -616,12 +593,14 @@ static CARDResult execute_card_command(CARDRequest request)
+@@ -721,13 +696,6 @@ fail:
+     return FALSE;
+ }
+ 
+-static BOOL store(u32 offset, u32 length)
+-{
+-    uint32_t off = (uint32_t)offset;
+-    uint32_t len = (uint32_t)length;
+-    return store_ranges(&off, &len, 1u);
+-}
+-
+ static uint32_t collect_dirty_runs(u32 lo, u32 hi)
+ {
+     uint32_t count = 0;
+@@ -923,12 +891,14 @@ static CARDResult execute_card_command(CARDRequest request)
          return CARD_RESULT_FAILURE;
      }
      if (request == CARD_REQ_IDENTIFY) {

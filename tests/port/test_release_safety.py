@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools' / 'port')]
 import build_cia
-from build_artifact import sha256, verify_resident_build
+from build_artifact import sha256_file, verify_resident_build
 from builder.pack import write_pak
 from cia_inputs import inspect_pack, ROM_SHA1
 from deploy_resident import commit_install
@@ -30,12 +30,12 @@ class ReleaseSafetyTests(unittest.TestCase):
             (root / 'black2-resident.3dsx').write_bytes(b'3DSXfixture')
             report = {'game': 'black2', 'build': 'pass', 'exit_code': 0, 'debug': False,
                       'undefined_symbols': [], 'platform_overrides': {'NitroPort_HeapFree': 'T'},
-                      'lock_sha256': sha256(ROOT / 'upstream.lock'),
-                      'builder_sha256': sha256(ROOT / 'tools/port/build_sdk.py'),
-                      'patch_sha256': {p: sha256(ROOT / p) for p in PATCHES},
-                      'project_files_sha256': {p: sha256(ROOT / p) for p in PROJECT_FILES},
-                      'elf_sha256': sha256(root / 'black2-resident.elf'),
-                      '3dsx_sha256': sha256(root / 'black2-resident.3dsx')}
+                      'lock_sha256': sha256_file(ROOT / 'upstream.lock'),
+                      'builder_sha256': sha256_file(ROOT / 'tools/port/build_sdk.py'),
+                      'patch_sha256': {p: sha256_file(ROOT / p) for p in PATCHES},
+                      'project_files_sha256': {p: sha256_file(ROOT / p) for p in PROJECT_FILES},
+                      'elf_sha256': sha256_file(root / 'black2-resident.elf'),
+                      '3dsx_sha256': sha256_file(root / 'black2-resident.3dsx')}
             path = root / 'report.json'
             path.write_text(json.dumps(report))
             verify_resident_build(path)
@@ -51,7 +51,7 @@ class ReleaseSafetyTests(unittest.TestCase):
 
             tainted_elf = bytes(elf) + b'\0/ws/debug\0battle.trigger\0'
             (root / 'black2-resident.elf').write_bytes(tainted_elf)
-            path.write_text(json.dumps(dict(report, elf_sha256=sha256(root / 'black2-resident.elf'))))
+            path.write_text(json.dumps(dict(report, elf_sha256=sha256_file(root / 'black2-resident.elf'))))
             with self.assertRaisesRegex(ValueError, 'forbidden testbed strings'):
                 verify_resident_build(path)
 
@@ -133,7 +133,7 @@ class ReleaseSafetyTests(unittest.TestCase):
             save, backup = root / 'save.sav', root / 'backup'
             backup.mkdir()
             save.write_bytes(b'old save')
-            expected = {save: sha256(save)}
+            expected = {save: sha256_file(save)}
             save.write_bytes(b'new player progress')
             with self.assertRaisesRegex(ValueError, 'changed since'):
                 commit_install({save: b'converted old save'}, backup, expected=expected)
@@ -299,7 +299,7 @@ class ReleaseSafetyTests(unittest.TestCase):
                 'elf_sha256': 'abc123',
             }))
             (stage / 'report.json').write_text(json.dumps({
-                'build_report_sha256': sha256(clean_elf_rep),
+                'build_report_sha256': sha256_file(clean_elf_rep),
                 'elf_sha256': 'abc123',
                 'recipe': {'final_rom_sha256': 'nds-sha-ok'},
             }))

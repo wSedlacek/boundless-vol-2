@@ -414,12 +414,12 @@ def build_profile_datasets(
             )
         nat_rows.append(f'<tr><th class="nat-plus-hdr">▲ +10% {NATURE_STAT_HDRS[ri]}</th>{"".join(cells)}</tr>')
     natures_matrix_html = (
-        f'<div class="ref-parity-card" id="app-natures">'
-        f'<div class="rp-hdr"><div><h3>🧭 Complete 25-Nature Matrix</h3>'
-        f'<p>Rows raise a stat by <b class="nat-up">+10%</b>; columns lower a stat by <b class="nat-dn">−10%</b>. Click any Nature to inspect it.</p></div>'
-        f'<div class="nat-readout" id="nat-readout">Click any Nature to inspect its stat modifiers</div></div>'
-        f'<div class="tbl-scroll"><table class="data-tbl nat-tbl"><thead><tr>'
-        f'<th class="nat-corner">+Stat \\ −Stat</th>' + ''.join(f'<th class="nat-minus-hdr">▼ −10% {s}</th>' for s in NATURE_STAT_HDRS) +
+        '<div class="ref-parity-card" id="app-natures">'
+        '<div class="rp-hdr"><div><h3>🧭 Complete 25-Nature Matrix</h3>'
+        '<p>Rows raise a stat by <b class="nat-up">+10%</b>; columns lower a stat by <b class="nat-dn">−10%</b>. Click any Nature to inspect it.</p></div>'
+        '<div class="nat-readout" id="nat-readout">Click any Nature to inspect its stat modifiers</div></div>'
+        '<div class="tbl-scroll"><table class="data-tbl nat-tbl"><thead><tr>'
+        '<th class="nat-corner">+Stat \\ −Stat</th>' + ''.join(f'<th class="nat-minus-hdr">▼ −10% {s}</th>' for s in NATURE_STAT_HDRS) +
         f'</tr></thead><tbody>{"".join(nat_rows)}</tbody></table></div></div>'
     )
 

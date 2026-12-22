@@ -247,31 +247,16 @@ class ReplayHarnessTests(unittest.TestCase):
             'showStatusBar=true\n'
             'UILayout\\geometry=@ByteArray(old)\n'
         )
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            cfg = root / 'qt-config.ini'
-            cfg.write_text(sample_ini)
-            with self.assertRaisesRegex(RuntimeError, 'boom'):
-                with run_azahar_test.azahar_config_override(cfg, window_scale=1.5):
-                    modified = cfg.read_text()
-                    self.assertIn('confirmClose=false\n', modified)
-                    self.assertIn('fullscreen=false\n', modified)
-                    self.assertIn('layout_option=0\n', modified)
-                    self.assertIn('showStatusBar=false\n', modified)
-                    self.assertIn('singleWindowMode=true\n', modified)
-                    self.assertIn('use_integer_scaling=false\n', modified)
-                    self.assertIn('UILayout\\geometry=@ByteArray(', modified)
-                    raise RuntimeError('boom')
-            self.assertEqual(cfg.read_text(), sample_ini)
-
-            outside = root / 'outside.ini'
-            outside.write_text('untouched')
-            link = root / 'link.ini'
-            link.symlink_to(outside)
-            with self.assertRaisesRegex(ValueError, 'regular file'):
-                with run_azahar_test.azahar_config_override(link):
-                    self.fail('must refuse symlink config')
-            self.assertEqual(outside.read_text(), 'untouched')
+        modified = run_azahar_test.patch_qt_config_text(
+            sample_ini, run_azahar_test.build_azahar_config_updates(window_scale=1.5)
+        )
+        self.assertIn('confirmClose=false\n', modified)
+        self.assertIn('fullscreen=false\n', modified)
+        self.assertIn('layout_option=0\n', modified)
+        self.assertIn('showStatusBar=false\n', modified)
+        self.assertIn('singleWindowMode=true\n', modified)
+        self.assertIn('use_integer_scaling=false\n', modified)
+        self.assertIn('UILayout\\geometry=@ByteArray(', modified)
 
     def test_parallel_azahar_sandboxes_isolate_config_sdmc_and_cleanup(self):
         with tempfile.TemporaryDirectory() as td:

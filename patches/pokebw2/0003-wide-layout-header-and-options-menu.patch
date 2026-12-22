@@ -1,6 +1,6 @@
 diff --git a/include/port_wide_layout.h b/include/port_wide_layout.h
 new file mode 100644
-index 0000000..016acae
+index 0000000000..016acae96b
 --- /dev/null
 +++ b/include/port_wide_layout.h
 @@ -0,0 +1,55 @@
@@ -60,7 +60,7 @@ index 0000000..016acae
 +
 +#endif /* POKEBW2_PORT_WIDE_LAYOUT_H */
 diff --git a/src/app/config/config_panel.c b/src/app/config/config_panel.c
-index ce9e3d5..1575688 100644
+index ce9e3d56e7..15756887da 100644
 --- a/src/app/config/config_panel.c
 +++ b/src/app/config/config_panel.c
 @@ -43,6 +43,26 @@

@@ -9,7 +9,6 @@ import tempfile
 from bootstrap import ROOT
 from import_ezequiel import execute
 from prepare_project import PATCHES, apply_patch
-import sys as _sys; _root = str(Path(__file__).resolve().parents[2]); (_root in _sys.path or _sys.path.insert(0, _root))
 from tools.workspace import resolve_upstream_dir
 
 

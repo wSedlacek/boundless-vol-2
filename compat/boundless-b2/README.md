@@ -2,6 +2,8 @@
 
 Isolated native 3DS compatibility package for **Pokémon Boundless Black 2 v1.1.0 Vol. I + Vol. II** (Vol. I: Boundless AI & Battle Scan, Collection r30.1, OST V26 + In-Game Jukebox, SELECT Quick Menu + Season Override, Hidden Grotto 100% 256-Step Respawn, Quick Save, Bag Auto-Sort, Post-Capture Full-Party Swap, White 2 Intro Trainer Skin Picker, Hilbert & Hilda, Mega Pokédex, Base `v1.1.0` moves/TMs/compatibility & Base level caps without Edge EXP + 3-tier Set/No-Items + Optional Vol. II with Definitive Edition `v1.1.0.5` Moves/TM195–TM199, Vol. II ability rules, full-game Edge EXP level caps, `TR3D` 3-tier trainers, Act II Johto dynamic scaling, and Black Tower boss cap clamp).
 
+[Vol. III](../boundless-vol3/README.md) extends this package, so a change here reaches the trilogy as well. Its own title, save and campaign code live in `compat/boundless-vol3/`.
+
 The compatibility package keeps its native code and patches inside `compat/boundless-b2/` so stock Black 2 and White 2 builds stay unchanged. The game reads its data from the supplied patched ROM through NitroFS and the extracted runtime files `boundless_al4.bin`, `boundless_al6.bin`, `boundless_al8.bin`, and `boundless_ost_wild.bin`.
 
 ## Supported Features
@@ -32,7 +34,7 @@ Run the following from the project root to check the NDS files and compare them 
 
 ```sh
 python3 tools/port/check_boundless_animations.py \
-  roms/boundless_black2_vol1.nds \
+  build/nds/bb2_vol1.nds \
   build/nds/bb2_vol2.nds \
   build/cia-variants/boundless-b2/romfs/black2-nitrofs-1.pak
 ```
@@ -43,16 +45,13 @@ The 3DS packaging bridge (`tools/port/boundless_bridge.py`) consumes the NDS lay
 
 ```sh
 # Check sync status vs build/handoff.json
-make boundless-status
+make 3ds-status
 
-# Pull latest NDS ROM/handoff, compile incremental 3DS ELF, and build/repackage CIA
-make boundless-sync
+# Pull latest NDS ROM/handoff, compile incremental 3DS ELF, and build the CIA (a fast repackage when only 3DS code changed)
+make 3ds-cia
 
-# Full end-to-end: rebuild NDS Vol. I + Vol. II (`make dev`) + incremental 3DS ELF + CIA
-make boundless-full
-
-# Fast ELF/banner-only repackage when only 3DS C code changed
-make boundless-cia
+# Full end-to-end: rebuild NDS Vol. I + Vol. II (`make nds`) + incremental 3DS ELF + CIA
+make 3ds
 
 # Release provenance mode (decode full .xdelta chain instead of direct verified ROM)
 PYTHONPATH=.:tools/port python3 tools/port/boundless_bridge.py sync --rebuild-elf --xdelta
@@ -62,4 +61,4 @@ Manual recipe builds remain supported via `compat/boundless-b2/recipe.example.js
 
 ## Save Parity
 
-Saves use the exact 1 MiB Boundless Black 2 layout with SHA-256 footer (`boundless-1m`), stored at `sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav` for direct portability with DS/emulator `boundless_black2_enhanced.sav` files.
+Saves use the exact 1 MiB Boundless Black 2 layout with SHA-256 footer (`boundless-1m`), stored at `sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav` for direct portability with DS and emulator saves.

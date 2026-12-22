@@ -8,7 +8,6 @@ Ingest Pokemon X & Y Legacy from the official pokemonlegacy.com/data/xy-legacy/g
 """
 import json
 import os
-import sqlite3
 import urllib.request
 
 from research.scripts.init_db import init_db, DEFAULT_DB_PATH

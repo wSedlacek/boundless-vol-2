@@ -1,5 +1,5 @@
 diff --git a/include/pml/pml_multi_cell_sprite.h b/include/pml/pml_multi_cell_sprite.h
-index b7dedb7..6468579 100644
+index b7dedb7120..64685791d0 100644
 --- a/include/pml/pml_multi_cell_sprite.h
 +++ b/include/pml/pml_multi_cell_sprite.h
 @@ -162,6 +162,8 @@ void MultiCellSprite_DrawSpindaSpots(void *chars, u32 personality);
@@ -12,7 +12,7 @@ index b7dedb7..6468579 100644
  // SetupPokemonLoaderByBoxData for a party Pokémon
  void SetupPokemonLoaderByPartyPkm(PartyPkm *pkm, MultiCellSpriteLoadInfo *info, u32 dir);
 diff --git a/include/pml/pml_pokemon_personal.h b/include/pml/pml_pokemon_personal.h
-index bdc72a1..ccb365d 100644
+index bdc72a1021..ccb365d1bb 100644
 --- a/include/pml/pml_pokemon_personal.h
 +++ b/include/pml/pml_pokemon_personal.h
 @@ -152,6 +152,7 @@ u32 PML_UtilGetPkmLvExp(u16 species, u16 form, u16 level);
@@ -24,7 +24,7 @@ index bdc72a1..ccb365d 100644
  ArcTool *loadEvolutionFile(HeapID heapId);
  BOOL getEvolutionInfoParam(ArcTool *evoFile, u16 species, u16 form, u16 index);
 diff --git a/include/pml/pml_trainer_tool.h b/include/pml/pml_trainer_tool.h
-index 9f4a9ba..2de9e62 100644
+index 9f4a9ba4a4..2de9e62c0e 100644
 --- a/include/pml/pml_trainer_tool.h
 +++ b/include/pml/pml_trainer_tool.h
 @@ -91,7 +91,7 @@ void TrainerMessage_Load(int trainerId, u32 messageId, StringBuf *stringBuffer,
@@ -37,7 +37,7 @@ index 9f4a9ba..2de9e62 100644
  u16 GetTrainerClassEyeBGMID(u32 trainerClass);
  // The class's index among the classes with a battle BGM or pedestal of their own, or TRAINER_CLASS_SPECIAL_COUNT
 diff --git a/src/pml/pml_evolution_check.c b/src/pml/pml_evolution_check.c
-index f45444b..6c5bc85 100644
+index f45444bceb..6c5bc854f6 100644
 --- a/src/pml/pml_evolution_check.c
 +++ b/src/pml/pml_evolution_check.c
 @@ -8,9 +8,12 @@
@@ -268,7 +268,7 @@ index f45444b..6c5bc85 100644
      case EVO_CHECK_LEVEL_UP:
          level = PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
 diff --git a/src/pml/pml_hm_check.c b/src/pml/pml_hm_check.c
-index 6c439a6..81b45d8 100644
+index 6c439a6252..81b45d87eb 100644
 --- a/src/pml/pml_hm_check.c
 +++ b/src/pml/pml_hm_check.c
 @@ -7,7 +7,8 @@
@@ -282,7 +282,7 @@ index 6c439a6..81b45d8 100644
  
  BOOL doesPkmHaveTmMove(BoxPkm *pkm, u32 unused) {
 diff --git a/src/pml/pml_item.c b/src/pml/pml_item.c
-index fa1d279..ec31553 100644
+index fa1d279752..ec31553649 100644
 --- a/src/pml/pml_item.c
 +++ b/src/pml/pml_item.c
 @@ -10,6 +10,8 @@
@@ -468,7 +468,7 @@ index fa1d279..ec31553 100644
  
  BOOL PML_ItemIsB2W2Only(u16 item) {
 diff --git a/src/pml/pml_met_data.c b/src/pml/pml_met_data.c
-index 8b196c9..0aeeedc 100644
+index 8b196c9d27..0aeeedc2e5 100644
 --- a/src/pml/pml_met_data.c
 +++ b/src/pml/pml_met_data.c
 @@ -239,7 +239,7 @@ BOOL SpecialTransfers(BoxPkm *pkm, u32 kind, PlayerInfo *playerInfo) {
@@ -499,7 +499,7 @@ index 8b196c9..0aeeedc 100644
          }
          return PLACE_NAME_FALLBACK;
 diff --git a/src/pml/pml_multi_cell_sprite.c b/src/pml/pml_multi_cell_sprite.c
-index 20fb203..8e12845 100644
+index 20fb20335f..8e1284576a 100644
 --- a/src/pml/pml_multi_cell_sprite.c
 +++ b/src/pml/pml_multi_cell_sprite.c
 @@ -15,6 +15,8 @@
@@ -579,7 +579,7 @@ index 20fb203..8e12845 100644
 +    return sprite;
 +}
 diff --git a/src/pml/pml_pokemon_graphic.c b/src/pml/pml_pokemon_graphic.c
-index 9f2be40..4016294 100644
+index 9f2be40c7b..4016294a06 100644
 --- a/src/pml/pml_pokemon_graphic.c
 +++ b/src/pml/pml_pokemon_graphic.c
 @@ -13,6 +13,7 @@
@@ -604,7 +604,7 @@ index 9f2be40..4016294 100644
          charsFile = dir == POKEMON_GRAPHIC_DIRECTION_FRONT
                          ? POKEMON_GRAPHIC_FILE_SINGLE_CELL_CHARS
 diff --git a/src/pml/pml_pokemon_icon.c b/src/pml/pml_pokemon_icon.c
-index 0154353..48549ef 100644
+index 015435321b..48549efd6f 100644
 --- a/src/pml/pml_pokemon_icon.c
 +++ b/src/pml/pml_pokemon_icon.c
 @@ -7,6 +7,7 @@
@@ -651,7 +651,7 @@ index 0154353..48549ef 100644
          return species | ((form & 0x3f) << POKEMON_ICON_PACK_FORM_SHIFT);
      }
 diff --git a/src/pml/pml_pokemon_personal.c b/src/pml/pml_pokemon_personal.c
-index 519dc2d..8ee6d7f 100644
+index 519dc2d9ac..8ee6d7f7cf 100644
 --- a/src/pml/pml_pokemon_personal.c
 +++ b/src/pml/pml_pokemon_personal.c
 @@ -14,7 +14,7 @@
@@ -693,7 +693,7 @@ index 519dc2d..8ee6d7f 100644
  
      if (species == SPECIES_EGG || species == SPECIES_EGG + 1) {
 diff --git a/src/pml/pml_pokemon_recover.c b/src/pml/pml_pokemon_recover.c
-index 007a557..67fc4c8 100644
+index 7be74952f8..0a0ce77bb0 100644
 --- a/src/pml/pml_pokemon_recover.c
 +++ b/src/pml/pml_pokemon_recover.c
 @@ -1,4 +1,5 @@
@@ -714,7 +714,7 @@ index 007a557..67fc4c8 100644
      PokemonParty_SetParam(pkm, PKM_PARAM_STATUS, 0);
      for (i = 0; i < 4; i++) {
 diff --git a/src/pml/pml_pokemon_tool.c b/src/pml/pml_pokemon_tool.c
-index 2beaea4..78f9f38 100644
+index 90e0d94ea5..dec9d4e273 100644
 --- a/src/pml/pml_pokemon_tool.c
 +++ b/src/pml/pml_pokemon_tool.c
 @@ -1,5 +1,6 @@
@@ -890,7 +890,7 @@ index 2beaea4..78f9f38 100644
  }
  
  // Whether the species and form are Tornadus, Thundurus or Landorus in its Therian form
-@@ -1025,15 +1110,15 @@ BOOL PML_UtilCheckForeignOT(BoxPkm *pkm, PlayerInfo *playerInfo) {
+@@ -1039,15 +1124,15 @@ BOOL PML_UtilCheckForeignOT(BoxPkm *pkm, PlayerInfo *playerInfo) {
  // The level a Pokémon of the species has with the experience
  u32 CalculationLevelByExp(u16 species, u16 form, u32 exp) {
      u16 growthRate = PML_PersonalGetParam(PML_PersonalLoadBW2(species, form), PERSONAL_GROWTH_RATE);
@@ -911,7 +911,7 @@ index 2beaea4..78f9f38 100644
  }
  
  u32 getExpForPkm_Wrapper(PartyPkm *pkm) {
-@@ -1130,7 +1215,7 @@ u32 makeSpecialPID(u32 id, u16 species, u16 form, u8 sex, u8 ability, BOOL rare)
+@@ -1144,7 +1229,7 @@ u32 makeSpecialPID(u32 id, u16 species, u16 form, u8 sex, u8 ability, BOOL rare)
      return pid;
  }
  
@@ -920,7 +920,7 @@ index 2beaea4..78f9f38 100644
      u32 pid;
  
      if (sex == GENDER_UNKNOWN) {
-@@ -1167,6 +1252,19 @@ u32 PML_GenPID(u32 id, u16 species, u16 form, u32 sex, u32 ability, u32 rare) {
+@@ -1181,6 +1266,19 @@ u32 PML_GenPID(u32 id, u16 species, u16 form, u32 sex, u32 ability, u32 rare) {
      return pid;
  }
  
@@ -940,7 +940,7 @@ index 2beaea4..78f9f38 100644
  u8 getHiddenPowerType(PartyPkm *pkm) {
      u32 value = 0;
  
-@@ -1230,11 +1328,45 @@ static BOOL canPkmLearnTM(BoxPkm *pkm, u8 tm) {
+@@ -1244,11 +1342,45 @@ static BOOL canPkmLearnTM(BoxPkm *pkm, u8 tm) {
      return isTMValidForPkm(species, form, tm);
  }
  
@@ -988,7 +988,7 @@ index 2beaea4..78f9f38 100644
  }
  
  // Whether the Pokémon can learn the move at moveIndex of the list of the tutors that teach for free
-@@ -1414,7 +1546,11 @@ static void PokemonParty_RecalcStatsCore(PartyPkm *pkm) {
+@@ -1428,7 +1560,11 @@ static void PokemonParty_RecalcStatsCore(PartyPkm *pkm) {
          }
      }
      if (hp != 0) {
@@ -1001,7 +1001,7 @@ index 2beaea4..78f9f38 100644
      }
  }
  
-@@ -1550,7 +1686,7 @@ static u32 PML_PkmGetParamCore(BoxPkm *pkm, PkmField field, void *buffer) {
+@@ -1564,7 +1700,7 @@ static u32 PML_PkmGetParamCore(BoxPkm *pkm, PkmField field, void *buffer) {
          break;
      case PKM_PARAM_ITEM:
          result = blockA->item;
@@ -1010,7 +1010,7 @@ index 2beaea4..78f9f38 100644
              result = ITEM_NONE;
          }
          break;
-@@ -1563,9 +1699,14 @@ static u32 PML_PkmGetParamCore(BoxPkm *pkm, PkmField field, void *buffer) {
+@@ -1577,9 +1713,14 @@ static u32 PML_PkmGetParamCore(BoxPkm *pkm, PkmField field, void *buffer) {
      case PKM_PARAM_HAPPINESS:
          result = blockA->friendship;
          break;
@@ -1026,7 +1026,7 @@ index 2beaea4..78f9f38 100644
      case PKM_PARAM_MARKINGS:
          result = blockA->markings;
          break;
-@@ -1943,7 +2084,7 @@ static void PML_PkmSetParamCore(BoxPkm *pkm, PkmField field, u32 value) {
+@@ -1957,7 +2098,7 @@ static void PML_PkmSetParamCore(BoxPkm *pkm, PkmField field, u32 value) {
          blockA->species = value;
          break;
      case PKM_PARAM_ITEM:
@@ -1035,7 +1035,7 @@ index 2beaea4..78f9f38 100644
              blockA->item = value;
          }
          break;
-@@ -1956,9 +2097,24 @@ static void PML_PkmSetParamCore(BoxPkm *pkm, PkmField field, u32 value) {
+@@ -1970,9 +2111,24 @@ static void PML_PkmSetParamCore(BoxPkm *pkm, PkmField field, u32 value) {
      case PKM_PARAM_HAPPINESS:
          blockA->friendship = value;
          break;
@@ -1062,7 +1062,7 @@ index 2beaea4..78f9f38 100644
      case PKM_PARAM_MARKINGS:
          blockA->markings = value;
          break;
-@@ -2360,6 +2516,25 @@ static void PML_PkmAddParam(BoxPkm *pkm, int param, int value) {
+@@ -2374,6 +2530,25 @@ static void PML_PkmAddParam(BoxPkm *pkm, int param, int value) {
      switch (param) {
      case PKM_PARAM_EXP: {
          u32 maxExp = PML_UtilGetPkmLvExp(blockA->species, blockB->form, MAX_LEVEL);
@@ -1088,7 +1088,7 @@ index 2beaea4..78f9f38 100644
  
          if (blockA->exp + value > maxExp) {
              blockA->exp = maxExp;
-@@ -2499,46 +2674,11 @@ static void PML_GrowTableRead(u32 growthRate, u32 *dest) {
+@@ -2513,46 +2688,11 @@ static void PML_GrowTableRead(u32 growthRate, u32 *dest) {
  
  static u32 PML_GrowTableGetLvExp(u32 growthRate, u32 level) {
      PML_GrowTableRead(growthRate, g_PMLGrowTableCache);
@@ -1138,7 +1138,7 @@ index 2beaea4..78f9f38 100644
  
  void *PML_PkmGetParamBlockCore(BoxPkm *pkm, u32 pid, u32 block) {
 diff --git a/src/pml/pml_trainer_tool.c b/src/pml/pml_trainer_tool.c
-index 0fc29da..e35083c 100644
+index d1bde3ae16..33e9982185 100644
 --- a/src/pml/pml_trainer_tool.c
 +++ b/src/pml/pml_trainer_tool.c
 @@ -23,6 +23,12 @@

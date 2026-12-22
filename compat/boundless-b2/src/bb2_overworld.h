@@ -31,10 +31,10 @@ bool bb2_hidden_item_find_extra(uint16_t script_id, uint16_t zone_id, uint16_t *
 /* Wild & Trainer battle BGM / cutin effect overrides */
 void bb2_battle_override_wild_env(uint16_t zone_id, uint16_t *bgm, uint16_t *win_bgm);
 void bb2_battle_override_trainer_env(uint16_t trainer_id, uint16_t zone_id,
-                                     uint32_t *effect, uint16_t *bgm, uint16_t *win_bgm);
+                                     unsigned int *effect, uint16_t *bgm, uint16_t *win_bgm);
 bool bb2_battle_has_ost_wild_species_table(void);
 bool bb2_battle_decide_wild_species_ost(int32_t species, int32_t form,
-                                        uint32_t *encounter_effect, uint16_t *bgm);
+                                        unsigned int *encounter_effect, uint16_t *bgm);
 
 /* Custom Boss/Gym Battle Cutins (AL4 0x02216168 & 0x022161A8) */
 int32_t bb2_cutin_on_start_event(int32_t effect);
@@ -44,9 +44,9 @@ uint32_t bb2_cutin_remap_file(uint32_t arc_id, uint32_t file_id);
 /* Zone-specific rendering / map / rail / quicksand / shop / PWT tables */
 bool bb2_get_custom_proj_mtx_offset(uint16_t zone_id, uint16_t *out_val);
 bool bb2_quicksand_should_skip_draw_in(uint16_t zone_id);
-const void *bb2_get_rail_multipatt_table(uint32_t *out_count);
+const void *bb2_get_rail_multipatt_table(unsigned int *out_count);
 const void *bb2_get_pwt_tournament_info(int32_t tournament);
-const void *bb2_get_bp_shop_items_normal(uint32_t *out_count);
+const void *bb2_get_bp_shop_items_normal(unsigned int *out_count);
 uint32_t bb2_pwt_extra_win_count(void);
 uint32_t bb2_item_get_tm_display_num(uint16_t item_id);
 uint32_t bb2_shop_get_custom_mart_price(const uint16_t *items_buf, uint32_t file_id,

@@ -14,7 +14,6 @@ import json
 import os
 import re
 import sqlite3
-import struct
 import ndspy.narc
 import ndspy.rom
 
@@ -267,7 +266,7 @@ def ingest_bb2_and_cascade_tms(conn: sqlite3.Connection):
         for mv, cost in mv_list:
             om = 'npc_gift' if curr == 'free' else 'shard_tutor'
             tier = 5 if sp >= 9 else (2 if curr == 'free' else (3 if cost <= 6 else 4))
-            cw_rows.append((cw2_id, 'Tutor', f'Tutor:{city}', mv, 1, city, sp, breq, om, cost, curr, tier, f'Cascade W2 Tutor'))
+            cw_rows.append((cw2_id, 'Tutor', f'Tutor:{city}', mv, 1, city, sp, breq, om, cost, curr, tier, 'Cascade W2 Tutor'))
     conn.executemany(
         '''INSERT OR REPLACE INTO tm_availability
            (hack_id, machine_type, code, move_name, is_reusable, location, split_index,

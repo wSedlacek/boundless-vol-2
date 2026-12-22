@@ -28,7 +28,6 @@ from __future__ import annotations
 import argparse
 import ctypes
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -821,7 +820,6 @@ def drive_battle(
     seen_battle = False
     idle_cycles = 0
     last_player_hp = 0
-    last_foe_hp = 0
 
     for turn_idx in range(max_turns * 4):
         snap = battle_lab.snapshot_battle(nds)
@@ -850,7 +848,6 @@ def drive_battle(
         p_mon = active_p[0]
         f_mon = active_f[0]
         last_player_hp = p_mon["hp"]
-        last_foe_hp = f_mon["hp"]
         bench = [(idx, m) for idx, m in player_side if m is not p_mon and not m.get("fainted")]
 
         if custom_decider is not None:

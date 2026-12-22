@@ -124,7 +124,7 @@ class PresentationSpeedOptionsTests(unittest.TestCase):
 
             with mock.patch.object(riv, 'CACHE_DIR', wt_cache), \
                  mock.patch.object(riv, 'TOOLS_DIR', wt_tools), \
-                 mock.patch.object(riv, '_common_repo_root', return_value=main_root):
+                 mock.patch('tools.workspace.main_repo_root', return_value=main_root):
                 self.assertEqual(riv.find_tool('rife-ncnn-vulkan', 'rife'), main_tool)
                 result = riv.remaster_movie('opening', narc_bytes, out_m1v)
                 self.assertEqual(result, out_m1v)

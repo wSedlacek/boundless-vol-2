@@ -1,16 +1,17 @@
 # tools/port
 
 Native New 3DS port build, bootstrap, testing, replay, save-inspection, telemetry, deployment, and CIA packaging scripts.
-Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `parity_test.py`, `release_cia.py`) live in [`tools/`](../README.md).
+Vol. III's pak and CIA builders live in [`tools/vol3/`](../vol3/) and reuse these modules. Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `release_cia.py`) live in [`tools/`](../README.md).
 
 ## Bootstrap, Preparation & Build
 
 - `boundless_bridge.py {status,recipe,sync}`: Formal `build/handoff.json` consumer connecting the NDS build pipeline to
   the native 3DS CIA packager with zero manual hash editing (invoked via `make 3ds`, `make 3ds-cia`, and
-  `make boundless-status`; supports `--local-3d-bgs` / `LOCAL_3D_BGS=1` locally without modifying tracked files).
-- `bootstrap.py`: Fetch the exact commits pinned in `upstream.lock` into ignored `build/upstream/`. Refuses dirty
+  `make 3ds-status`; supports `--local-3d-bgs` / `LOCAL_3D_BGS=1` locally without modifying tracked files).
+- `bootstrap.py`: Fetch the exact commits pinned in `upstream.lock` into ignored `build/upstream/`. `--shallow` fetches
+  only the pinned commits. Refuses dirty
   checkouts or unexpected remotes.
-- `import_ezequiel.py --source build/upstream/ezequiel --component all --check`: Verify byte-for-byte provenance, file
+- `import_ezequiel.py --component all --check`: Verify byte-for-byte provenance, file
   modes, and excluded files across all imported upstream components (worktree-aware).
 - `prepare_project.py`: Export pinned `pokebw2` sources beneath ignored `build/`, reconstruct the `port/` tree from our
   verified imports, and apply ordered base + optional `--compat` patches (and optional `--local-3d-bgs` overlay inside
@@ -22,7 +23,10 @@ Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `pari
   `local_3d_bgs`) in `report.json`, verifies zero required undefined symbols, and requires a strong `NitroPort_HeapFree`
   override.
 - `build_artifact.py`: Validate local resident build provenance before packaging or deploying.
-- `build_baseline.py --game both`: Build untouched pinned reference exports under `build/baselines/` for comparison.
+- `toolchain.py`: The pinned devkitARM check and the undefined-symbol check shared by the ELF builders.
+- `install_toolchain.py`: Move CI's devkitPro container to the library versions pinned in `upstream.lock`.
+- `patch_stack.py {checkout,export,check}`: Edit the 3DS patch stacks as git commits and verify that they are canonical
+  (`make check-port-patches`).
 - `build_resident_test.py`: Build the resident PICA200 pixel-oracle test binary (`make resident-test`).
 
 ## Testing, Layout, Telemetry & Reference Verification
@@ -33,24 +37,24 @@ Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `pari
   verify canonical column preservation across visible and scrolling rows.
 - `check_boundless_animations.py`: Audit Boundless Vol. I/Vol. II move animation coverage directly from an NDS ROM or
   staged `.pak`.
-- `run_azahar_test.py BINARY --log LOG --until 'MARKER' [--xdg-root DIR | --sandbox-profile REL] [--window-mode hidden|background|visible] [--window-scale N] [--screenshot PATH] [--cleanup]`: Launch a single isolated
+- `run_azahar_test.py BINARY --log LOG --until 'MARKER' (--xdg-root DIR | --sandbox-profile REL) [--window-mode hidden|background|visible] [--window-scale N] [--screenshot PATH] [--cleanup]`: Launch a single isolated
   Azahar test session (default `hidden` with zero on-screen windows, prompt-free exit, and 3DS 5:6 dual-screen aspect ratio),
   capture native + sRGB window screenshots on macOS (even while hidden), and guarantee immediate PID-scoped process cleanup
-  on exit. Pass `--xdg-root` or `--sandbox-profile` (used automatically by `replay_harness.py` and `run_resident_replay.py`)
+  on exit. One of `--xdg-root` or `--sandbox-profile` is required (used automatically by `replay_harness.py` and `run_resident_replay.py`)
   to run inside a disposable per-run XDG Azahar sandbox with zero-copy APFS clones so multiple agents/worktrees can execute
   replays simultaneously without touching `~/Library/Application Support/Azahar/`.
 - `run_resident_replay.py --save SAVE --script SCRIPT --output build/NEW [--window-mode hidden|background|visible]`: Run a Black 2 debug replay in a disposable per-run Azahar sandbox with an isolated
   save and controlled clock (`--clock`), never mutating the user's host Azahar config or live saves. Supports
   `--screenshot`, `--canonical`, and `--capture-from N --capture-count M` (1–300 frames + `capture.raw.trace.tsv`).
 - `replay_harness.py {saves,scenarios,run,adhoc,report}`: Save-collection manager (`build/save-collection/catalog.json`,
-  supporting 512 KiB retail and 1 MiB Boundless saves, `saves pull-nsa` from 3DS, `saves bootstrap`, and `saves derive`)
+  supporting 512 KiB retail, 1 MiB Boundless and 2 MiB Vol. III saves, `saves pull-nsa` from 3DS, `saves bootstrap`, and `saves derive`)
   plus hidden, zero-keyboard, parallel-safe Azahar scenario runner (`tests/replays/scenarios.json`) driven entirely via
   in-emulator `replay/input-script.txt` (with ZL fast-forward) and native `replay/shots.txt` 400×240/320×240 framebuffer
   dumps inside per-run isolated XDG sandboxes (`make test-3ds`).
 - `replay_clock.h` / `replay_frames.h`: Shared C headers for controlled replay clock and frame-capture harnesses.
 - `make_replay_scene.py --save SAVE --zone ZONE_NAME --tile-x X --tile-z Z --output build/NAME.sav`: Generate an
   isolated synthetic flat-ground UI fixture with matching map/gimmick state and valid cartridge CRCs.
-- `save_factory.py`: Derive isolated, CRC- and SHA-256-verified BW2 test saves (512 KiB retail and 1 MiB Boundless)
+- `save_factory.py`: Derive isolated, CRC- and SHA-256-verified BW2 test saves (512 KiB retail, 1 MiB Boundless and 2 MiB Vol. III)
   with targeted gameplay conditions for NDS and 3DS test harnesses.
 - `settings_registry.py`: Data-driven registry for 3DS `settings.bin` (TLV + CRC32) and save-portable config options.
 - `otel_tool.py`: OpenTelemetry (`OTLP/JSON v1`) inspector, live 3DS LiveSync telemetry debugger, and collector forwarder.

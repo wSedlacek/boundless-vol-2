@@ -9,16 +9,16 @@ The Boundless main and backup banks span both halves of the image. Each committe
 When editing a bank, verify the original slot and its binding first. Recompute the bank CRCs, then the main digest, then the matching slot digest. Preserve unrelated generations. Follow [the native implementation](../../compat/boundless-b2/src/bb2_ext_save.c) and [the guide exporter](../../web/src/lib/living-dex.ts).
 
 Any save layout or offset change MUST stay bit-for-bit identical across:
-1. NDS (`nds/payload/ext_save.c`, `nds/payload/bag_*.c`)
+1. NDS (Boundless' own `AL[4]` save code, `nds/payload/stability_fixes.c`, `nds/payload/bag_autosort.c`)
 2. 3DS (`compat/boundless-b2/src/bb2_ext_save.*`, `tests/port/save_abi_layout.c`)
 3. Testbed save conditioning (`tools/port/save_factory.py`)
-4. Strategy Guide save parser (`web/`)
+4. Strategy Guide save parser and exporter (`web/src/lib/profile/save-parser.ts`, `web/src/lib/living-dex.ts`)
 
 Run `tests.port.test_save_abi_layout` and `tests.port.test_save_image` (`make ci-3ds`) on every save-related edit.
 
 ### Vol. III's 2 MiB save
 
-Vol. III uses a 2 MiB file. The trilogy's campaign slots fill the unused tail of the 1 MiB image, and the vault and Rosa's checkpoint take the second MiB. The layout is in [`vol3_save_timeskip.h`](../../compat/boundless-vol3/src/vol3_save_timeskip.h). Each campaign slot is bound to the active `B2DEXEXT` digest, so any tool that edits the Boundless banks and re-signs them must also re-sign the campaign slot, or the game rejects the save. Truncating to 1 MiB drops the vault and the checkpoint.
+Vol. III uses a 2 MiB file. The trilogy's campaign slots fill the unused tail of the 1 MiB image, and the vault and Rosa's checkpoint take the second MiB. The layout is in [`vol3_save_timeskip.h`](../../compat/boundless-vol3/src/vol3_save_timeskip.h). Each campaign slot is bound to the active `B2DEXEXT` digest, so any tool that edits the Boundless banks and re-signs them must also re-sign the campaign slot, or the game rejects the save. Truncating to 1 MiB drops the vault and the checkpoint. The guide checks the binding in [`vol3-binding.ts`](../../web/src/lib/profile/vol3-binding.ts).
 
 ## Clean-room public releases & website deltas
 
@@ -30,3 +30,5 @@ Public releases (`make release`, `make release-web`, `make release-web-local`, `
 2. **Fresh clean builds & isolated CIA staging:** Rebuilds standard 3D NDS ROM/xdeltas in `ROOT`, verifies/rebuilds the clean resident ELFs (`local_3d_bgs == false`, `debug == false`), and stages the public CIA under `build/release/cia-stage/` (isolated from local `build/cia-variants/boundless-b2/`).
 3. **Binary NARC & PAK provenance checks:** Before generating any `.vcdiff.gz`, verifies that each public NDS ROM and each staged CIA’s `romfs/black2-nitrofs-1.pak` contain standard 3D battle backgrounds (`a/0/1/1` = `2221` files, `a/1/5/1` = 5 files, `a/1/5/1[0]` = `968` bytes — rejecting local private 3D's `890` / `3696`).
 4. **Bit-for-bit round-trip decode:** Every `.vcdiff.gz` (`xdelta3 -9 -S none` + gzip) is decoded via `gunzip + xdelta3 -d` and SHA-256 verified before replacing `web/public/patcher/manifest.json` (and cleanly replacing `web/public/patcher/releases/<ver>/` when using `make release-web-local`).
+
+The public bundle holds Vol. I and Vol. II. `build_vol3_delta` builds and round-trips Vol. III's CIA delta under `build/release/vol3/`, and only its hash enters the Pages receipt. CI rejects Vol. III in the public bundle.

@@ -1,7 +1,5 @@
 """Host unit tests for widescreen cutscene actor-margin engine, PICA200 float24
 depth precision guard, and 3D texture cache / GX queue hardening."""
-import math
-import re
 import shutil
 import subprocess
 import tempfile

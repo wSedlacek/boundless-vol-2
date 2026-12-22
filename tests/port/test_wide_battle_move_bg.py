@@ -191,7 +191,6 @@ int main(void) {
         """Host-compile BattleViewEffectVM_PrepareMoveBgWide from patch 0007 and verify Aerial Ace & similar move BGs."""
         patch_text = (ROOT / 'patches/pokebw2/0007-wide-battle-hud-and-messages.patch').read_text()
         start_marker = '+#if defined(SDK_PORT_3DS)\n+static BOOL BattleViewEffectVM_IsMoveBgTiling(u32 fileId) {'
-        end_marker = '+static BOOL BattleViewEffectVM_CommandLoadBg'
         start = patch_text.index(start_marker)
         end = patch_text.index('+#endif\n', start)
         c_lines = [line[1:] for line in patch_text[start:end].splitlines() if line.startswith('+')]

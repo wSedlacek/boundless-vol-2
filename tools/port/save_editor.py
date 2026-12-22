@@ -34,7 +34,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import re
 import struct
 import sys
@@ -309,10 +308,12 @@ class GameDataIndex:
 
     def _enrich_from_rom(self, rom_path: Path) -> None:
         try:
-            from tools.vol2.vol2_lib import Narc, Rom, decode_gen5_text  # type: ignore
+            import ndspy.narc
+            import ndspy.rom
+            from tools.vol2.vol2_lib import decode_gen5_text
 
-            rom = Rom(rom_path)
-            n002 = Narc.from_bytes(rom.get_file("a/0/0/2"))
+            rom = ndspy.rom.NintendoDSRom.fromFile(rom_path)
+            n002 = ndspy.narc.NARC(rom.getFileByName("a/0/0/2"))
             item_names = decode_gen5_text(bytes(n002.files[64]))
             ability_names = decode_gen5_text(bytes(n002.files[374]))
             for iid, name in enumerate(item_names):

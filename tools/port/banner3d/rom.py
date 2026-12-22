@@ -10,6 +10,7 @@ GAMES = {b"IRE": "black2", b"IRD": "white2"}
 PAK_HEADER = struct.Struct("<8sI32s20sI")
 PAK_ENTRY = struct.Struct("<III")
 PAK_MAGIC = b"BW2PAK\0\0"
+PAK_VERSIONS = (1, 2)  # v2 only reorders the payloads; the header and index are the same
 
 
 def game(rom):
@@ -118,7 +119,7 @@ def narc_member(narc, index):
 
 
 def file_span_from_pak(pak_path, manifest_path, path):
-    """Return (detected_game, offset, size) of NitroFS `path` inside a BW2PAK v1 pack."""
+    """Return (detected_game, offset, size) of NitroFS `path` inside a BW2PAK pack."""
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     target_id = None
     target_size = None
@@ -134,7 +135,7 @@ def file_span_from_pak(pak_path, manifest_path, path):
         if len(raw_hdr) != PAK_HEADER.size:
             raise ValueError("truncated .pak header")
         magic, version, build_raw, _rom_sha1, count = PAK_HEADER.unpack(raw_hdr)
-        if magic != PAK_MAGIC or version != 1:
+        if magic != PAK_MAGIC or version not in PAK_VERSIONS:
             raise ValueError("unsupported .pak format/version")
         build_id = build_raw.rstrip(b"\0").decode("utf-8", errors="replace")
         detected_game = "white2" if build_id.startswith("white2-") else (
@@ -153,7 +154,7 @@ def file_span_from_pak(pak_path, manifest_path, path):
 
 
 def file_from_pak(pak_path, manifest_path, path):
-    """Read (game_id_or_None, file_bytes) for NitroFS `path` from a BW2PAK v1 pack."""
+    """Read (game_id_or_None, file_bytes) for NitroFS `path` from a BW2PAK pack."""
     detected_game, offset, size = file_span_from_pak(pak_path, manifest_path, path)
     with Path(pak_path).open("rb") as stream:
         stream.seek(offset)

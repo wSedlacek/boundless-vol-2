@@ -1,4 +1,4 @@
-# Vol. II doctrine & Strategy Guide (`web/`)
+# Campaign data (Vol. II & III) & Strategy Guide (`web/`)
 
 ## Vol. II progression & data specs (`data/vol2/`)
 
@@ -10,9 +10,18 @@ All Vol. II balance, species, learnsets, encounters, trainers, items, marts, and
 - **Keep docs synchronized.** Regenerate player-facing `docs/vol2/` tables via `tools/vol2/generate_vol2_docs.py` when specs change.
 - Deep doctrine reference: [`docs/vol2/VOL2_PHILOSOPHY.md`](../vol2/VOL2_PHILOSOPHY.md) and [`docs/guide/DESIGN_PRINCIPLES.md`](../guide/DESIGN_PRINCIPLES.md).
 
+## Vol. III trilogy specs (`data/vol3/`)
+
+Act I has its own encounters, trainers, items and level curve. Acts II and III overlay the finished Vol. II data, so a Vol. II balance change can break a Vol. III rule.
+
+- **Run `make validate-vol3` after editing either `data/vol2/` or `data/vol3/`.** It needs no ROM and also runs in `make ci-3ds`.
+- **Keep the C tables in step.** The level curve, statics and relocated ids are mirrored in `compat/boundless-vol3/src/`. The validator and `tests/port/test_vol3_compat.py` compare them.
+- **Refresh the guide.** `tools/vol3/export_vol3_guide_data.py` and `tools/vol3/export_teams.py` write the trilogy data bundled in `web/src/lib/`.
+- Overview and build steps: [`docs/vol3/README.md`](../vol3/README.md).
+
 ## Strategy Guide & Client-Side Patcher PWA (`web/`)
 
-`web/` is an offline-first Svelte 5 + Vite + Bun PWA (`https://boundless.pokebw.dev/`) serving the interactive Strategy Guide, National Pokédex, 3DS LiveSync companion, and 100% client-side VCDIFF patcher.
+`web/` is an offline-first Svelte 5 + Vite + Bun PWA (`https://boundless.pokebw.dev/`) serving the interactive Strategy Guide in Vol. II and Vol. III editions, National Pokédex, 3DS LiveSync companion, and 100% client-side VCDIFF patcher.
 
 - **Svelte 5 discipline:** Follow [`web/AGENTS.md`](../../web/AGENTS.md) and the `svelte-code-writer` / `svelte-core-bestpractices` skills. Always run `svelte-autofixer` on edited `.svelte` components and keep Effect services and strict TypeScript clean (no `any`).
 - **ROM snapshot decoupling:** CI and GitHub Pages build without any `.nds` ROM by unpacking `data/guide/guide_assets.zip` and `data/guide/rom_ani.bin` via `make guide-pages` (`tools/guide/export_web_data.py --unpack --web web`). Use `make guide` only when regenerating maps/sprites from a locally built Vol. II ROM.

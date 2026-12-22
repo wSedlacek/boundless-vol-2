@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools' / 'port')]
 from builder.pack import write_pak
+from banner3d.rom import file_from_pak
 from cia_inputs import ROM_SHA1, inspect_pack, write_pak_v2
 from prepare_project import apply_patch
 
@@ -18,7 +19,7 @@ class PackCacheBudgetTests(unittest.TestCase):
         import json, struct
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)
-            for relative in ('src/pak.c', 'include/pak.h'):
+            for relative in ('src/pak.c', 'include/pak.h', 'tests/test_pak.c'):
                 target = source / 'port/pak' / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / '3ds_port/pak' / relative, target)
@@ -56,6 +57,9 @@ class PackCacheBudgetTests(unittest.TestCase):
             self.assertLess(entries[99], entries[100])
             self.assertLess(entries[100], entries[2])
             self.assertLess(entries[2], entries[1])
+            # The banner builder has its own reader, which must accept what the writer emits.
+            for fid, blob in files:
+                self.assertEqual(file_from_pak(pack, manifest, path_by_id[fid]), ('black2', blob))
             # Verify C pak_open + pak_read reads v2 payloads bit-for-bit
             harness = source / 'v2_check.c'
             harness.write_text(
@@ -80,7 +84,7 @@ class PackCacheBudgetTests(unittest.TestCase):
     def test_read_correctness_budget_pressure_and_recovery(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory)
-            for relative in ('src/pak.c', 'include/pak.h'):
+            for relative in ('src/pak.c', 'include/pak.h', 'tests/test_pak.c'):
                 target = source / 'port/pak' / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / '3ds_port/pak' / relative, target)

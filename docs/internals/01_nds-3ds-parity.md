@@ -1,6 +1,6 @@
 # NDS ↔ 3DS parity
 
-Boundless Black 2 is one game on both Nintendo DS and New Nintendo 3DS. The most common defect in this repo is a gameplay rule, battle/AI fix, overworld behavior, level cap, or save change that lands on NDS (`nds/`) and is missing on native 3DS (`compat/boundless-b2/`) — or vice versa. This page defines the parity contract enforced by `AGENTS.md` and code review.
+Vol. I and Vol. II are one game on both Nintendo DS and New Nintendo 3DS. The most common defect in this repo is a gameplay rule, battle/AI fix, overworld behavior, level cap, or save change that lands on NDS (`nds/`) and is missing on native 3DS (`compat/boundless-b2/`) — or vice versa. This page defines the parity contract enforced by `AGENTS.md` and code review.
 
 ## Why NDS and 3DS diverge if you are not careful
 
@@ -21,9 +21,14 @@ Leaving a platform out requires an explicit reason in the PR's **Surfaces** sect
 
 - **NDS-only:** ARM5TE assembly trampolines, BLZ/overlay relocation, `tools/nds/build_patch.py` ROM injection mechanics, 35 KB Vol. I payload packing, or melonDS-specific testbed plumbing.
 - **3DS-only:** Widescreen (`400×240` / `320×240`) layout, stereoscopic 3D, pre-xBRZ `texcache.bin`, 60 FPS HD intro FMVs, CIA packaging / 3D Kyurem banner, 3DS `settings.bin` hardware options, LiveSync networking, or Azahar/Core-0 threading & GPU capture fixes.
+- **Vol. III content:** The trilogy campaign in `compat/boundless-vol3/` and `data/vol3/` exists only on New 3DS. The exemption covers its own story, Act I data and save slots. A rule Vol. III shares with Vol. I or II belongs in `compat/boundless-b2/` or `shared/` and needs the NDS side.
 - **Missing feature:** A bug fix to a feature that the other platform genuinely does not have (name the feature and entry point). A *new* gameplay or player-facing feature never uses this reason.
 
 A reason excuses only the platform-bound piece; the rest of the change still ships on both platforms.
+
+## Vol. III inherits both sides
+
+Vol. III packs the Vol. II ROM and compiles `compat/boundless-b2/`, so every change to either reaches it. Check that the change also holds in Act I, where [Black 2 ids mean something else](03_3ds-port-and-patches.md#non-negotiable-invariants), and that `make 3ds-vol3-elf` still builds.
 
 ## Shared logic goes in `shared/`
 
@@ -38,18 +43,21 @@ Use this map whenever editing either side to verify you touched its counterpart:
 
 | Subsystem | NDS (`nds/`) | Native 3DS (`compat/boundless-b2/`) | Shared (`shared/`) |
 | --- | --- | --- | --- |
-| Level caps, EXP & PML tables | `nds/payload/level_cap.c`, `nds/payload/pml_ext.c` | `src/bb2_pml.c`, `src/bb2_battle.c`, `patches/0004-*` | — |
-| Battle engine, moves & abilities | `nds/payload/battle_*.c`, `nds/overlays/vol2_abilities.c` | `src/bb2_battle.c`, `src/bb2_battle_moves.*`, `patches/0007-*` | — |
-| Battle AI scoring & opcodes | `nds/payload/battle_ai.c`, `nds/payload/battle_info.c` | `src/bb2_battle_ai.c`, `patches/0007-*` | `shared/battle_ai_strategy.h` |
+| Level caps, EXP & difficulty rules | `nds/payload/difficulty_rules.c` | `src/bb2_battle.c`, `src/bb2_pml.*`, `patches/0004-*` | — |
+| Battle engine, moves & abilities | `nds/payload/item_restore.c`, `nds/payload/capture_swap.c`, `nds/overlays/vol2_abilities*.c` | `src/bb2_battle*.c`, `src/bb2_capture_swap.*`, `patches/0007-*` | — |
+| Battle AI scoring & opcodes | `nds/payload/battle_ai.c` | `src/bb2_battle_ai.c`, `patches/0007-*` | `shared/battle_ai_policy.*`, `shared/battle_ai_strategy.h` |
+| Battle info & scan UI | `nds/payload/battle_info.c`, `nds/payload/battle_scan.c` | `src/bb2_battle_info.*`, `patches/0007-*` | — |
 | Overworld encounters & temperament | `nds/payload/overworld_qol.c`, `nds/include/ow_temperament.h` | `src/bb2_ow_encounters.*`, `src/ow_temperament.h`, `patches/0006-*` | `shared/ow_interact.h` |
-| Extended 1 MiB save & TM/HM pockets | `nds/payload/ext_save.c`, `nds/payload/bag_*.c` | `src/bb2_ext_save.*`, `tools/port/save_factory.py` | — |
-| Field menus, SELECT menu & UI | `nds/payload/select_menu.c`, `nds/payload/dexnav*.c`, `nds/overlays/pokedex_ext.c` | `src/bb2_*.c`, `patches/0006-*`, `patches/0008-*` | — |
+| Extended 1 MiB save | Boundless' own `AL[4]` code, reset in `nds/payload/stability_fixes.c` | `src/bb2_ext_save.*`, `patches/0003-*` | — |
+| SELECT menu, DexNav & Pokédex | `nds/payload/overworld_qol.c`, `nds/overlays/dexnav_*.c`, `nds/overlays/pokedex_strategy.c`, `nds/payload/mega_pokedex.c` | `src/bb2_overworld.*`, `src/bb2_dexnav*`, `src/bb2_pokedex_strategy.*`, `src/bb2_mega_pokedex.*`, `patches/0008-*` | — |
+| Options, themes & bag sorting | `nds/overlays/ov140_options.c`, `nds/payload/ui_themes.c`, `nds/payload/bag_autosort.c` | `src/bb2_ui.*`, `src/bb2_bag_autosort.*`, `patches/pokebw2/0013-*` | — |
+| Jukebox | `nds/jukebox/` | `src/bb2_jukebox.*` | `shared/jukebox_catalog.h` |
 | Local 3D battle backgrounds (untracked) | `patches/local/battle_bg_3d_ext.py` | `patches/local/bb2_battle_bg_3d.c` | Never in tracked files |
 
 ## Verifying parity
 
 1. Run ROM-free checks for both sides: `make ci-nds && make ci-3ds`.
-2. When editing `compat/boundless-b2/` or `patches/`, compile the 3DS ELF (`make 3ds-elf`) and run `make test-3ds-host`.
+2. When editing `compat/boundless-b2/` or `patches/`, compile the 3DS ELF (`make 3ds-elf 3ds-vol3-elf`) and run `make test-3ds-host`.
 3. For gameplay/UI changes, run the unified testbed across both platforms on the exact same save:
    ```sh
    python3 tools/testbed.py run <scenario> --platform both
@@ -63,9 +71,9 @@ Use this map whenever editing either side to verify you touched its counterpart:
 Every PR that touches gameplay, engine code, data, save layout, or UI fills in a **Surfaces** section in the PR description with one line each:
 
 - **NDS:** `done` (or why platform-bound exception applies)
-- **3DS:** `done` (or why platform-bound exception applies)
+- **3DS:** `done` (or why platform-bound exception applies), and whether Vol. III is affected
 - **Shared C (`shared/`):** what moved/changed, or why platform-specific adapters only
-- **Save ABI (`boundless-1m`):** `unchanged` or exact synchronized update across NDS, 3DS, and `web/`
+- **Save ABI (`boundless-1m`):** `unchanged` or exact synchronized update across NDS, 3DS, and `web/`, plus Vol. III's 2 MiB save if its slots change
 - **Web / Strategy Guide:** `done` / `unchanged` (with i18n/doc status)
 
 "N/A", "deferred", or "follow-up PR" is not a valid parity reason.

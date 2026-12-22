@@ -743,7 +743,6 @@ class TestVol2Gates(unittest.TestCase):
 
     def test_14_verify_rom_rejects_cleared_tml1_bit_and_wrong_boss_nature(self):
         self.assertTrue(VOL2_ROM.exists(), 'Build build/nds/bb2_vol2.nds first')
-        ext_tm_map = rl.build_ext_tm_bit_map(self.rom)
         boss_tbl = rl.read_boss_override_table(bytes(self.rom.arm9))
         burgh_chal_n092 = next(1272 + i for i, (tid, _) in enumerate(boss_tbl) if tid == 766)
         with tempfile.TemporaryDirectory() as td:
@@ -1822,7 +1821,7 @@ class TestVol2Gates(unittest.TestCase):
 
     def test_33a_curated_pinnacle_boss_shiny_aces(self):
         self.assertTrue(VOL2_ROM.exists(), 'Build build/nds/bb2_vol2.nds first')
-        from tools.vol2.vol2_lib import read_boss_override_table, sync_boss_trainer_overrides
+        from tools.vol2.vol2_lib import read_boss_override_table
         rx_rom = ndspy.rom.NintendoDSRom.fromFile(str(VOL2_ROM))
         n092 = ndspy.narc.NARC(rx_rom.files[rx_rom.filenames.idOf('a/0/9/2')])
         boss_tbl = read_boss_override_table(bytes(rx_rom.arm9))

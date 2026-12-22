@@ -14,11 +14,9 @@ from pathlib import Path
 import struct
 import subprocess
 
+from bootstrap import ROOT
 from save_image import BLOCKS, COPY_BYTES, CRC_OFFSET, CRC_BYTES, SAVE_BYTES, crc, inspect
-import sys as _sys; _root = str(Path(__file__).resolve().parents[2]); (_root in _sys.path or _sys.path.insert(0, _root))
 from tools.workspace import resolve_upstream_dir
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def zone_names(text):

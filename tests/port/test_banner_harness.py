@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import struct
 import sys
-import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "port" / "banner3d"))
@@ -29,7 +27,6 @@ class BannerHarnessTests(unittest.TestCase):
         mtob_at = 64
         # type, 'MTOB', rev, name_rel -> name at +12+name_rel
         name = b"bad\0"
-        name_rel = 36  # after 36-byte header start of name at mtob+48? easier: put name right after header
         # Header is 36 bytes (i4siiiiiii). Put name at offset 36 (name_rel=24 from field at +12).
         # name field is at m+12, so name_rel = (m+36) - (m+12) = 24
         struct.pack_into(

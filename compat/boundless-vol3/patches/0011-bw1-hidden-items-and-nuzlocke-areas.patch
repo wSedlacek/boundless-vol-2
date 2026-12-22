@@ -1,4 +1,5 @@
 diff --git a/port/game/src/bb2_nuzlocke.c b/port/game/src/bb2_nuzlocke.c
+index 623721718c..931a158924 100644
 --- a/port/game/src/bb2_nuzlocke.c
 +++ b/port/game/src/bb2_nuzlocke.c
 @@ -21,6 +21,7 @@
@@ -9,12 +10,10 @@ diff --git a/port/game/src/bb2_nuzlocke.c b/port/game/src/bb2_nuzlocke.c
  
  #include <stddef.h>
  #ifdef __3DS__
-@@ -212,6 +213,16 @@
-         }
-     }
+@@ -214,6 +215,16 @@ static int32_t find_area_flag_idx(uint16_t place_id)
      return -1;
-+}
-+
+ }
+ 
 +static bool find_area_flag(uint16_t zone, uint16_t *out_flag)
 +{
 +    if (vol3_bw1_nuzlocke_area_flag(zone, out_flag)) {
@@ -23,10 +22,12 @@ diff --git a/port/game/src/bb2_nuzlocke.c b/port/game/src/bb2_nuzlocke.c
 +    int32_t idx = find_area_flag_idx((uint16_t)ZoneData_GetPlaceNameID(zone));
 +    *out_flag = (uint16_t)(BB2_NUZ_AREA_FLAG_BASE + (uint32_t)idx);
 +    return idx >= 0;
- }
- 
++}
++
  static uint16_t dupes_family_root(uint16_t sp)
-@@ -253,9 +264,8 @@
+ {
+     if (sp > AL6_NUZ_DUPES_MAX_SP) {
+@@ -253,9 +264,8 @@ void bb2_nuzlocke_on_wild_battle_start(void *gsys_ptr, void *setup_ptr, bool is_
          return;
      }
  
@@ -38,7 +39,7 @@ diff --git a/port/game/src/bb2_nuzlocke.c b/port/game/src/bb2_nuzlocke.c
          return;
      }
  
-@@ -264,7 +274,6 @@
+@@ -264,7 +274,6 @@ void bb2_nuzlocke_on_wild_battle_start(void *gsys_ptr, void *setup_ptr, bool is_
      if (ew == NULL) {
          return;
      }
@@ -46,7 +47,7 @@ diff --git a/port/game/src/bb2_nuzlocke.c b/port/game/src/bb2_nuzlocke.c
  
      bool shiny_override = false;
      PokemonParty *foe_party = setup->party[1];
-@@ -328,10 +337,9 @@
+@@ -328,10 +337,9 @@ void bb2_nuzlocke_on_gift_pkm(void *game_data)
      if (ps == NULL || ew == NULL) {
          return;
      }
@@ -61,6 +62,7 @@ diff --git a/port/game/src/bb2_nuzlocke.c b/port/game/src/bb2_nuzlocke.c
  }
  
 diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
+index eaff442b4b..7277d2c7a1 100644
 --- a/src/app/dowsing/dowsing.c
 +++ b/src/app/dowsing/dowsing.c
 @@ -31,6 +31,8 @@
@@ -72,7 +74,7 @@ diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
  
  // The Dowsing MCHN's touch screen, named after the ROM's "dowsing.c". Every frame it looks for the closest hidden item
  // in the area around the player, picks a signal from the map of the archive (how near it is), and shows it with the
-@@ -287,6 +289,13 @@
+@@ -287,6 +289,13 @@ static BOOL DowsingSearch_Next(DowsingSearch *search, DowsingHit *hit, u32 mode,
      const HiddenItem *items = GetHiddenItems(&count);
      const HiddenItem *extraItems = (const HiddenItem *)bb2_al4_ptr(0x02217E9Cu, 144u * sizeof(HiddenItem));
      u32 totalCount = (extraItems != NULL) ? (213u + 144u) : (u32)count;
@@ -86,7 +88,7 @@ diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
  
      if (mode <= 1) {
          if (!GetZoneIsHiddenGroto(zoneId)) {
-@@ -447,7 +456,8 @@
+@@ -447,7 +456,8 @@ void Dowsing_Update(DowsingWork *work, BOOL active) {
      zoneIsMatrix0 = FALSE;
      if (RangeCheckChunkCoordinateWorld(matrix, pos->x, pos->z) == TRUE) {
          zoneId = GetZoneIDAtMatrixXZWorld(matrix, pos->x, pos->z);
@@ -97,6 +99,7 @@ diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
  
      minX = playerX - SEARCH_LEFT;
 diff --git a/src/field/event/event_hidden_item.c b/src/field/event/event_hidden_item.c
+index dcc20a706f..9e6c55f691 100644
 --- a/src/field/event/event_hidden_item.c
 +++ b/src/field/event/event_hidden_item.c
 @@ -5,6 +5,8 @@
@@ -108,7 +111,7 @@ diff --git a/src/field/event/event_hidden_item.c b/src/field/event/event_hidden_
  
  // The script IDs of the hidden items, and the event flags that hide them once they are found
  #define HIDDEN_ITEM_SCRIPT_START 8000
-@@ -238,9 +240,13 @@
+@@ -238,9 +240,13 @@ u16 GetHiddenItemNoBySCRID(u16 scriptId) {
  }
  
  u16 GetHiddenItemEventFlagNoBySCRID(u16 scriptId) {
@@ -123,7 +126,7 @@ diff --git a/src/field/event/event_hidden_item.c b/src/field/event/event_hidden_
          if (bb2_hidden_item_find_extra(scriptId, zoneId, &extraFlag)) {
              return extraFlag;
          }
-@@ -253,14 +259,23 @@
+@@ -253,14 +259,23 @@ u16 GetHiddenItemEventFlagNoBySCRID(u16 scriptId) {
  void TryClearRepeatableHiddenItemFlags(EventWork *eventWork) {
      u32 i;
      const HiddenItem *item;

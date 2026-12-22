@@ -1,5 +1,5 @@
 diff --git a/include/app/pokemon_status/pokemon_status_local.h b/include/app/pokemon_status/pokemon_status_local.h
-index 7a5e042..05d0046 100644
+index 7a5e042cbf..05d0046df9 100644
 --- a/include/app/pokemon_status/pokemon_status_local.h
 +++ b/include/app/pokemon_status/pokemon_status_local.h
 @@ -268,4 +268,16 @@ enum {
@@ -19,8 +19,21 @@ index 7a5e042..05d0046 100644
 +#endif
 +
  #endif // POKEBW2_APP_POKEMON_STATUS_POKEMON_STATUS_LOCAL_H
+diff --git a/include/field/script/script.h b/include/field/script/script.h
+index ae0efc5855..611335fa08 100644
+--- a/include/field/script/script.h
++++ b/include/field/script/script.h
+@@ -116,7 +116,7 @@ struct FieldScriptEnv {
+     MessageData *messageData;
+     u16 messageFileNumber;
+     u8 vmIndex;
+-    u8 pad1B;
++    u8 returningFromStarter; // Match the black exit fade in this script only.
+     void *ownedHeap;
+     ScriptSubwork *subwork;
+ };
 diff --git a/src/app/bag/bag_item_menu_display.c b/src/app/bag/bag_item_menu_display.c
-index dde8c5d..00af2c3 100644
+index dde8c5dfa8..00af2c3d99 100644
 --- a/src/app/bag/bag_item_menu_display.c
 +++ b/src/app/bag/bag_item_menu_display.c
 @@ -41,6 +41,41 @@
@@ -116,7 +129,7 @@ index dde8c5d..00af2c3 100644
      BmpWindow_Free(work->itemNameWindow.window);
      BmpWindow_Free(work->descWindow.window);
 diff --git a/src/app/box/box_main.c b/src/app/box/box_main.c
-index 20e2311..5a8c659 100644
+index 20e23112c7..5a8c659bd8 100644
 --- a/src/app/box/box_main.c
 +++ b/src/app/box/box_main.c
 @@ -38,6 +38,70 @@
@@ -209,7 +222,7 @@ index 20e2311..5a8c659 100644
      GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_BG2, FALSE);
      GFL_BGSystemReleaseBG(6);
 diff --git a/src/app/move_tutor/move_tutor_main.c b/src/app/move_tutor/move_tutor_main.c
-index 735e769..17a28e8 100644
+index 735e769a97..17a28e8f39 100644
 --- a/src/app/move_tutor/move_tutor_main.c
 +++ b/src/app/move_tutor/move_tutor_main.c
 @@ -41,6 +41,27 @@
@@ -261,7 +274,7 @@ index 735e769..17a28e8 100644
  }
  
 diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
-index b188310..39c9976 100644
+index b1883107eb..39c9976c1d 100644
 --- a/src/app/party_list/party_list_system.c
 +++ b/src/app/party_list/party_list_system.c
 @@ -48,6 +48,26 @@
@@ -312,8 +325,61 @@ index b188310..39c9976 100644
      GFL_TCBRemove(work->vblankTask);
      if (PokemonList_IsBattle(work) == TRUE) {
          PokemonListMenu_FreeButton(work->buttons[0]);
+diff --git a/src/app/pokemon_select/pokemon_select.c b/src/app/pokemon_select/pokemon_select.c
+index 182982113b..1933318dc4 100644
+--- a/src/app/pokemon_select/pokemon_select.c
++++ b/src/app/pokemon_select/pokemon_select.c
+@@ -104,7 +104,7 @@ enum {
+ #define POKEMON_SELECT_BG_REQUEST_MESSAGE_OFF 0x80
+ 
+ // The frames of the intro, the box opening: when the screen flashes white, when the balls appear, and its length
+-#define POKEMON_SELECT_INTRO_FLASH_FRAME 160
++#define POKEMON_SELECT_INTRO_REVEAL_FRAME 160
+ #define POKEMON_SELECT_INTRO_BALLS_FRAME 162
+ #define POKEMON_SELECT_INTRO_SE_FRAME 202
+ #define POKEMON_SELECT_INTRO_FRAMES 278
+@@ -504,7 +504,7 @@ static BOOL PokemonSelectProc_Init(GameProc *proc, u32 *state, void *param, void
+ static BOOL PokemonSelectProc_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+     PokemonSelectWork *work = data;
+ 
+-    GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 16, 16, 0);
++    GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 16, 0);
+     GCTX_HIDSetUsingTouch(work->touchMode);
+     GFL_FadeSetUpdateFreq(work->fadeFreq);
+     switch (work->choice) {
+@@ -1790,7 +1790,7 @@ static s32 PokemonSelectSequence_FadeIn(PokemonSelectWork *work, s32 *step) {
+     PokemonSelectPalette_Update(work);
+     switch (*step) {
+     case POKEMON_SELECT_FADE_IN_STEP_START:
+-        GFL_FadeSet(FADE_ENGINE_A_WHITE, 16, 0, 2);
++        GFL_FadeSet(FADE_ENGINE_A_BLACK, 16, 0, 2);
+         (*step)++;
+         break;
+     case POKEMON_SELECT_FADE_IN_STEP_WAIT:
+@@ -1835,10 +1835,10 @@ static s32 PokemonSelectSequence_Main(PokemonSelectWork *work, s32 *step) {
+     switch (*step) {
+     case POKEMON_SELECT_MAIN_STEP_INTRO:
+         PokemonSelect3D_UpdateIntro(work);
+-        if (work->introFrame == POKEMON_SELECT_INTRO_FLASH_FRAME) {
++        if (work->introFrame == POKEMON_SELECT_INTRO_REVEAL_FRAME) {
+             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_01);
+             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_02);
+-            GFL_FadeSet(FADE_ENGINE_B_WHITE, 16, 0, 2);
++            GFL_FadeSet(FADE_ENGINE_B_BLACK, 16, 0, 2);
+         } else if (work->introFrame == POKEMON_SELECT_INTRO_SE_FRAME) {
+             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_03);
+         }
+@@ -2081,7 +2081,7 @@ static s32 PokemonSelectSequence_FadeOut(PokemonSelectWork *work, s32 *step) {
+     PokemonSelectPalette_Update(work);
+     switch (*step) {
+     case POKEMON_SELECT_FADE_OUT_STEP_START:
+-        GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 0, 16, 2);
++        GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 2);
+         (*step)++;
+         break;
+     case POKEMON_SELECT_FADE_OUT_STEP_WAIT:
 diff --git a/src/app/pokemon_select/pokemon_select_graphic.c b/src/app/pokemon_select/pokemon_select_graphic.c
-index d363013..8e851ce 100644
+index d3630138b8..8e851ced03 100644
 --- a/src/app/pokemon_select/pokemon_select_graphic.c
 +++ b/src/app/pokemon_select/pokemon_select_graphic.c
 @@ -13,6 +13,29 @@
@@ -369,7 +435,7 @@ index d363013..8e851ce 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/app/pokemon_status/pokemon_status_info.c b/src/app/pokemon_status/pokemon_status_info.c
-index 38980b7..2a77bc2 100644
+index 38980b750d..2a77bc2849 100644
 --- a/src/app/pokemon_status/pokemon_status_info.c
 +++ b/src/app/pokemon_status/pokemon_status_info.c
 @@ -129,6 +129,9 @@ void PokemonStatusInfo_Load(PokemonStatusWork *work, PokemonStatusInfoWork *info
@@ -383,7 +449,7 @@ index 38980b7..2a77bc2 100644
      u8 i;
      BmpWindow *window;
 diff --git a/src/app/pokemon_status/pokemon_status_ribbon.c b/src/app/pokemon_status/pokemon_status_ribbon.c
-index b39683b..401999d 100644
+index b39683bff2..401999d808 100644
 --- a/src/app/pokemon_status/pokemon_status_ribbon.c
 +++ b/src/app/pokemon_status/pokemon_status_ribbon.c
 @@ -461,6 +461,9 @@ void PokemonStatusRibbon_Load(PokemonStatusWork *work, PokemonStatusRibbonWork *
@@ -417,7 +483,7 @@ index b39683b..401999d 100644
          GFL_BGSystemQueueScriptLoad(6);
      }
 diff --git a/src/app/pokemon_status/pokemon_status_skill.c b/src/app/pokemon_status/pokemon_status_skill.c
-index 34ff8b0..8dfbb4d 100644
+index 34ff8b04cc..8dfbb4db6c 100644
 --- a/src/app/pokemon_status/pokemon_status_skill.c
 +++ b/src/app/pokemon_status/pokemon_status_skill.c
 @@ -387,6 +387,9 @@ static void PokemonStatusSkill_PrintStats(PokemonStatusWork *work, PokemonStatus
@@ -441,7 +507,7 @@ index 34ff8b0..8dfbb4d 100644
      BmpWindow *window;
      BoxPkm *pkm;
 diff --git a/src/app/pokemon_status/pokemon_status_sub.c b/src/app/pokemon_status/pokemon_status_sub.c
-index 2b8b644..6bc695e 100644
+index 2b8b6440ce..6bc695ee9f 100644
 --- a/src/app/pokemon_status/pokemon_status_sub.c
 +++ b/src/app/pokemon_status/pokemon_status_sub.c
 @@ -103,6 +103,9 @@ struct PokemonStatusSubWork {
@@ -474,7 +540,7 @@ index 2b8b644..6bc695e 100644
      sub->multiCellSprite[0] =
          MultiCellSpriteSystem_AddPartyPkm(work->multiCellSpriteSystem, pkm, 0, FX32_CONST(216), FX32_CONST(72), 0);
 diff --git a/src/app/pokemon_status/pokemon_status_system.c b/src/app/pokemon_status/pokemon_status_system.c
-index a3d4d50..609f5c3 100644
+index a3d4d50ac6..609f5c3769 100644
 --- a/src/app/pokemon_status/pokemon_status_system.c
 +++ b/src/app/pokemon_status/pokemon_status_system.c
 @@ -24,6 +24,132 @@
@@ -632,74 +698,8 @@ index a3d4d50..609f5c3 100644
      GFL_TCBRemove(work->vblankTcb);
      work->param->partyIndex = work->partyIndex;
      PokemonStatus_FreeActors(work);
-diff --git a/include/field/script/script.h b/include/field/script/script.h
-index ae0efc5..611335f 100644
---- a/include/field/script/script.h
-+++ b/include/field/script/script.h
-@@ -116,7 +116,7 @@ struct FieldScriptEnv {
-     MessageData *messageData;
-     u16 messageFileNumber;
-     u8 vmIndex;
--    u8 pad1B;
-+    u8 returningFromStarter; // Match the black exit fade in this script only.
-     void *ownedHeap;
-     ScriptSubwork *subwork;
- };
-diff --git a/src/app/pokemon_select/pokemon_select.c b/src/app/pokemon_select/pokemon_select.c
-index 1829821..1933318 100644
---- a/src/app/pokemon_select/pokemon_select.c
-+++ b/src/app/pokemon_select/pokemon_select.c
-@@ -104,7 +104,7 @@ enum {
- #define POKEMON_SELECT_BG_REQUEST_MESSAGE_OFF 0x80
- 
- // The frames of the intro, the box opening: when the screen flashes white, when the balls appear, and its length
--#define POKEMON_SELECT_INTRO_FLASH_FRAME 160
-+#define POKEMON_SELECT_INTRO_REVEAL_FRAME 160
- #define POKEMON_SELECT_INTRO_BALLS_FRAME 162
- #define POKEMON_SELECT_INTRO_SE_FRAME 202
- #define POKEMON_SELECT_INTRO_FRAMES 278
-@@ -504,7 +504,7 @@ static BOOL PokemonSelectProc_Init(GameProc *proc, u32 *state, void *param, void
- static BOOL PokemonSelectProc_Exit(GameProc *proc, u32 *state, void *param, void *data) {
-     PokemonSelectWork *work = data;
- 
--    GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 16, 16, 0);
-+    GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 16, 0);
-     GCTX_HIDSetUsingTouch(work->touchMode);
-     GFL_FadeSetUpdateFreq(work->fadeFreq);
-     switch (work->choice) {
-@@ -1790,7 +1790,7 @@ static s32 PokemonSelectSequence_FadeIn(PokemonSelectWork *work, s32 *step) {
-     PokemonSelectPalette_Update(work);
-     switch (*step) {
-     case POKEMON_SELECT_FADE_IN_STEP_START:
--        GFL_FadeSet(FADE_ENGINE_A_WHITE, 16, 0, 2);
-+        GFL_FadeSet(FADE_ENGINE_A_BLACK, 16, 0, 2);
-         (*step)++;
-         break;
-     case POKEMON_SELECT_FADE_IN_STEP_WAIT:
-@@ -1835,10 +1835,10 @@ static s32 PokemonSelectSequence_Main(PokemonSelectWork *work, s32 *step) {
-     switch (*step) {
-     case POKEMON_SELECT_MAIN_STEP_INTRO:
-         PokemonSelect3D_UpdateIntro(work);
--        if (work->introFrame == POKEMON_SELECT_INTRO_FLASH_FRAME) {
-+        if (work->introFrame == POKEMON_SELECT_INTRO_REVEAL_FRAME) {
-             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_01);
-             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_02);
--            GFL_FadeSet(FADE_ENGINE_B_WHITE, 16, 0, 2);
-+            GFL_FadeSet(FADE_ENGINE_B_BLACK, 16, 0, 2);
-         } else if (work->introFrame == POKEMON_SELECT_INTRO_SE_FRAME) {
-             GFL_SoundSEPlay(SEQ_SE_SW_BELLBOX_03);
-         }
-@@ -2081,7 +2081,7 @@ static s32 PokemonSelectSequence_FadeOut(PokemonSelectWork *work, s32 *step) {
-     PokemonSelectPalette_Update(work);
-     switch (*step) {
-     case POKEMON_SELECT_FADE_OUT_STEP_START:
--        GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 0, 16, 2);
-+        GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 2);
-         (*step)++;
-         break;
-     case POKEMON_SELECT_FADE_OUT_STEP_WAIT:
 diff --git a/src/field/script/script_command_fade.c b/src/field/script/script_command_fade.c
-index 146a440..d3bf3fa 100644
+index 146a440d05..d3bf3fa9ea 100644
 --- a/src/field/script/script_command_fade.c
 +++ b/src/field/script/script_command_fade.c
 @@ -117,7 +117,10 @@ BOOL ScriptCommand_Fade_FadeInWhiteQ(VM *vm, FieldScriptEnv *env) {
@@ -715,7 +715,7 @@ index 146a440..d3bf3fa 100644
  }
  
 diff --git a/src/field/script/script_command_proc.c b/src/field/script/script_command_proc.c
-index 9521f5c..bd8c24e 100644
+index 9521f5c11c..bd8c24e6ba 100644
 --- a/src/field/script/script_command_proc.c
 +++ b/src/field/script/script_command_proc.c
 @@ -339,6 +339,7 @@ BOOL ScriptCommand_Proc_callPokemon3Select(VM *vm, FieldScriptEnv *env) {

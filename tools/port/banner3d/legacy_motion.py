@@ -1,6 +1,5 @@
 """Retarget private Legacy Y Black Kyurem battle poses to the DS title rig."""
 import json
-from pathlib import Path
 
 import linalg
 import private_inputs

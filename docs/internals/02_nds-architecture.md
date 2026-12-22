@@ -5,6 +5,8 @@
 1. **Vol. I (`make rom` → `build/nds/bb2_vol1.nds`):** Compiles ARM5TE Thumb C payloads (`nds/payload/*.c`, `nds/overlays/*.c`, `shared/*.c`) via Clang/LLD (`nds/Makefile`) and injects hooks/binaries with `tools/nds/build_patch.py` and `tools/nds/patch_features.py`. Includes the opt-in Nuzlocke Challenge directly in Vol. I.
 2. **Vol. II (`make vol2` → `build/nds/bb2_vol2.nds`):** Compiles `data/vol2/*.json` into 30 NitroFS NARCs + Vol. II-only ability code via `tools/vol2/build_vol2.py`.
 
+Vol. III has no NDS ROM. It uses the Vol. II ROM as input to its New 3DS pak, so rebuild `make nds` before `make 3ds-vol3-pak`.
+
 ## Hard constraints & traps
 
 - **4 MB DS mode only.** Never assume DSi/TWL extended RAM; every NDS test runs in 4 MB DS mode with FreeBIOS.

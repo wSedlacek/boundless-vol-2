@@ -1,3 +1,4 @@
 ndspy>=4.1.0
 capstone>=5.0.0
 pillow>=10.0.0
+ruff==0.17.7

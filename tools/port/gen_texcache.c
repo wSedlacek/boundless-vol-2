@@ -1,7 +1,7 @@
 /*
  * Build-time pre-xBRZ / pre-swizzled PICA200 RomFS texture cache generator.
  *
- * Scans a BW2PAK v1 pack (+ manifest.json) for NSBTX / NSBMD (TEX0 + MDL0)
+ * Scans a BW2PAK pack (+ manifest.json) for NSBTX / NSBMD (TEX0 + MDL0)
  * 3D textures, executes the exact port_gx3d_texture.c + port_xbrz.c pipeline
  * across multiple CPU threads, compresses each PICA-swizzled texture with
  * standard LZ4 block compression, deduplicates identical output blobs, and
@@ -871,7 +871,7 @@ static void *worker_main(void *arg)
     return NULL;
 }
 
-/* ------------------------------------------- Manifest + BW2PAK v1 Reader */
+/* ------------------------------------------- Manifest + BW2PAK Reader */
 typedef struct PakEntry { uint32_t id, off, sz; } PakEntry;
 typedef struct ManifestMap { uint32_t id; char path[64]; } ManifestMap;
 

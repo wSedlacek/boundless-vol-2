@@ -1,5 +1,5 @@
 diff --git a/include/app/name_input/name_input_setup.h b/include/app/name_input/name_input_setup.h
-index 7579d2b..0ebad10 100644
+index 7579d2b48c..0ebad10f7e 100644
 --- a/include/app/name_input/name_input_setup.h
 +++ b/include/app/name_input/name_input_setup.h
 @@ -89,6 +89,9 @@ BOOL NameEntryParam_CompareName(NameEntryParam *param, const StringBuf *str);
@@ -13,7 +13,7 @@ index 7579d2b..0ebad10 100644
  void TrainerGameInfo_SetKeyboardType(TrainerGameInfoSave *info, u32 index, u8 value);
  
 diff --git a/include/gfl/archive/archive_arc_tool.h b/include/gfl/archive/archive_arc_tool.h
-index 4099b71..237985a 100644
+index 4099b7180f..237985a48a 100644
 --- a/include/gfl/archive/archive_arc_tool.h
 +++ b/include/gfl/archive/archive_arc_tool.h
 @@ -35,5 +35,8 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId);
@@ -26,7 +26,7 @@ index 4099b71..237985a 100644
  
  #endif // POKEBW2_GFL_ARCHIVE_ARCHIVE_ARC_TOOL_H
 diff --git a/include/gfl/graphics/graphics_bmp_window.h b/include/gfl/graphics/graphics_bmp_window.h
-index b1564b8..aad7262 100644
+index b1564b878e..aad7262e05 100644
 --- a/include/gfl/graphics/graphics_bmp_window.h
 +++ b/include/gfl/graphics/graphics_bmp_window.h
 @@ -22,6 +22,14 @@ BmpWindow *BmpWindow_CreateDynamic(u8 bg, u8 x, u8 y, u8 width, u8 height, u8 pa
@@ -45,7 +45,7 @@ index b1564b8..aad7262 100644
  // Draws a frame around the window on the BG's screen buffer, from the 8 characters from frameChar: the top left
  // corner, top, top right corner, left, right, bottom left corner, bottom and bottom right corner
 diff --git a/include/gfl/task/task_gf_overlay.h b/include/gfl/task/task_gf_overlay.h
-index 005b373..f633965 100644
+index 005b373fe3..f6339653f0 100644
 --- a/include/gfl/task/task_gf_overlay.h
 +++ b/include/gfl/task/task_gf_overlay.h
 @@ -5,7 +5,12 @@
@@ -62,7 +62,7 @@ index 005b373..f633965 100644
  #define OVERLAY_NONE (-1)
  
 diff --git a/include/system/game/game_event.h b/include/system/game/game_event.h
-index bf6f333..3db8def 100644
+index bf6f333348..3db8defd36 100644
 --- a/include/system/game/game_event.h
 +++ b/include/system/game/game_event.h
 @@ -17,6 +17,11 @@ typedef GameEventReturnCode (*GameEventCallback)(GameEvent *event, u32 *state, v
@@ -78,7 +78,7 @@ index bf6f333..3db8def 100644
  // Loads an overlay and runs the event that provider, in it, creates with args
  GameEvent *GameEvent_CreateOverlayDelegate(GameSystem *gsys, u32 overlayId, GameEventProvider provider, void *args);
 diff --git a/include/system/save_data/save_data_adventure.h b/include/system/save_data/save_data_adventure.h
-index 32daa7b..8e651d2 100644
+index 32daa7bd17..8e651d2601 100644
 --- a/include/system/save_data/save_data_adventure.h
 +++ b/include/system/save_data/save_data_adventure.h
 @@ -37,6 +37,13 @@ struct AdventureSave {
@@ -96,7 +96,7 @@ index 32daa7b..8e651d2 100644
  void initAdventureDataBlk(AdventureSave *adventure);
  
 diff --git a/include/system/save_data/save_data_high_link.h b/include/system/save_data/save_data_high_link.h
-index 09d803b..9186e2e 100644
+index 09d803b493..9186e2e92f 100644
 --- a/include/system/save_data/save_data_high_link.h
 +++ b/include/system/save_data/save_data_high_link.h
 @@ -35,6 +35,13 @@ struct HighLinkSave {
@@ -114,7 +114,7 @@ index 09d803b..9186e2e 100644
  u32 getSizeofProbabilityTable(void);
  void probability(HighLinkSave *save);
 diff --git a/include/system/save_data/save_data_time_signature.h b/include/system/save_data/save_data_time_signature.h
-index 5d7cdb5..ba297c0 100644
+index 5d7cdb520f..ba297c05af 100644
 --- a/include/system/save_data/save_data_time_signature.h
 +++ b/include/system/save_data/save_data_time_signature.h
 @@ -39,6 +39,13 @@ struct TimeSigSave {
@@ -132,7 +132,7 @@ index 5d7cdb5..ba297c0 100644
  void TimeSigSave_Init(TimeSigSave *timeSig);
  TimeSigSave *getTimeSigBlkAddress(SaveControl *save);
 diff --git a/include/system/save_data/save_data_trainer_game_info.h b/include/system/save_data/save_data_trainer_game_info.h
-index 1262d11..a5bf437 100644
+index 1262d110be..a5bf437559 100644
 --- a/include/system/save_data/save_data_trainer_game_info.h
 +++ b/include/system/save_data/save_data_trainer_game_info.h
 @@ -55,6 +55,13 @@ struct TrainerGameInfoSave {
@@ -150,7 +150,7 @@ index 1262d11..a5bf437 100644
  u32 TrainerGameInfo_GetSize(void);
  void TrainerGameInfo_Init(TrainerGameInfoSave *info);
 diff --git a/include/system/ui/ui_print_system.h b/include/system/ui/ui_print_system.h
-index ac9b5bb..1a458b9 100644
+index ac9b5bb7d9..1a458b9e5d 100644
 --- a/include/system/ui/ui_print_system.h
 +++ b/include/system/ui/ui_print_system.h
 @@ -28,6 +28,10 @@ void GFL_TextRendererDrawToBitmap(GFLBitmap *bitmap, s16 x, s16 y, const StringB
@@ -165,7 +165,7 @@ index ac9b5bb..1a458b9 100644
  // A queue of 0x400 bytes, or of size bytes
  PrintQueue *PrintQueue_CreateDefault(HeapID heapId);
 diff --git a/src/app/name_input/name_input.c b/src/app/name_input/name_input.c
-index abe0f9e..267995b 100644
+index abe0f9e3b1..588a61a09c 100644
 --- a/src/app/name_input/name_input.c
 +++ b/src/app/name_input/name_input.c
 @@ -169,6 +169,10 @@ enum {
@@ -211,8 +211,37 @@ index abe0f9e..267995b 100644
  
      GFL_HeapCreateChild(HEAPID_USER, HEAPID_NAME_INPUT, 0x70000);
      work = GFL_ProcInitSubsystem(proc, sizeof(NameEntryWork), HEAPID_NAME_INPUT);
+@@ -798,8 +814,8 @@ static void KeyHighlight_Set(KeyHighlight *highlight, u32 mode, const KeyRect *r
+ 
+ static void KeyHighlight_Update(KeyHighlight *highlight, u32 type, const KeyRect *rect) {
+     CellActorPosition pos;
+-    u32 palette;
+-    u16 step;
++    u32 palette = 0;
++    u16 step = 0;
+     int i;
+ 
+     if (highlight->active) {
+@@ -1450,7 +1466,7 @@ static void KeyLayout_ConvertPosition(KeyPosition *pos, u32 from, u32 to) {
+ }
+ 
+ static BOOL AlphaLayout_GetRect(const KeyPosition *pos, KeyRect *rect) {
+-    KeyPosition cell;
++    KeyPosition cell = { 0 };
+ 
+     switch (AlphaLayout_GetKindDefault(pos, &cell)) {
+     case KEY_KIND_CHAR:
+@@ -3368,7 +3384,7 @@ static void NameEntryTask_Talk(NameEntryTask *task, u32 *state, NameEntryWork *w
+ }
+ 
+ static void NameEntryTask_Input(NameEntryTask *task, u32 *state, NameEntryWork *work) {
+-    u16 c;
++    u16 c = 0;
+     int result;
+     u32 page;
+     BOOL success;
 diff --git a/src/gfl/archive/archive_arc_tool.c b/src/gfl/archive/archive_arc_tool.c
-index c419b67..d137f1d 100644
+index c419b6762d..d137f1d940 100644
 --- a/src/gfl/archive/archive_arc_tool.c
 +++ b/src/gfl/archive/archive_arc_tool.c
 @@ -96,6 +96,37 @@ static void GFL_ArcSystemInitArcHandle(FSFile *file, u32 arcId) {
@@ -273,7 +302,7 @@ index c419b67..d137f1d 100644
 +}
 +#endif
 diff --git a/src/gfl/g3d/g3d_double_3d_display.c b/src/gfl/g3d/g3d_double_3d_display.c
-index 3eca5a6..97f34a3 100644
+index 3eca5a6a07..97f34a3679 100644
 --- a/src/gfl/g3d/g3d_double_3d_display.c
 +++ b/src/gfl/g3d/g3d_double_3d_display.c
 @@ -5,6 +5,11 @@
@@ -352,7 +381,7 @@ index 3eca5a6..97f34a3 100644
      GX_ResetBankForSubBG();
      GX_SetBankForSubOBJ(GX_VRAM_SUB_OBJ_128_D);
 diff --git a/src/gfl/graphics/graphics_bmp_window.c b/src/gfl/graphics/graphics_bmp_window.c
-index d7bd2c6..dae1a38 100644
+index d7bd2c6df9..dae1a3866c 100644
 --- a/src/gfl/graphics/graphics_bmp_window.c
 +++ b/src/gfl/graphics/graphics_bmp_window.c
 @@ -5,6 +5,10 @@
@@ -554,7 +583,7 @@ index d7bd2c6..dae1a38 100644
  
  void BmpWindow_SetPalette(BmpWindow *window, u8 palette) {
 diff --git a/src/gfl/graphics/graphics_dma_vblank.c b/src/gfl/graphics/graphics_dma_vblank.c
-index cd8f4ea..f030512 100644
+index cd8f4ea5d8..f0305120cc 100644
 --- a/src/gfl/graphics/graphics_dma_vblank.c
 +++ b/src/gfl/graphics/graphics_dma_vblank.c
 @@ -8,7 +8,11 @@
@@ -570,7 +599,7 @@ index cd8f4ea..f030512 100644
  typedef struct {
      u32 src;
 diff --git a/src/gfl/graphics/graphics_gx_layers.c b/src/gfl/graphics/graphics_gx_layers.c
-index 3ddf64c..d18dd13 100644
+index 3ddf64c1f5..d18dd13187 100644
 --- a/src/gfl/graphics/graphics_gx_layers.c
 +++ b/src/gfl/graphics/graphics_gx_layers.c
 @@ -14,6 +14,12 @@ static struct {
@@ -587,7 +616,7 @@ index 3ddf64c..d18dd13 100644
      MIi_CpuClearFast(0xc0, (void *)HW_OAM, HW_OAM_SIZE);
      MIi_CpuClearFast(0, (void *)HW_BG_PLTT, HW_PLTT_SIZE);
 diff --git a/src/gfl/heap/heap.c b/src/gfl/heap/heap.c
-index 783e5c7..b1e6a0b 100644
+index 783e5c7fef..b1e6a0b06f 100644
 --- a/src/gfl/heap/heap.c
 +++ b/src/gfl/heap/heap.c
 @@ -289,9 +289,16 @@ void GFL_HeapDumpOnFailure(HeapID heapId) {
@@ -608,7 +637,7 @@ index 783e5c7..b1e6a0b 100644
  
  void GFL_HeapDTCMInit(u32 size) {
 diff --git a/src/gfl/input/input_key.c b/src/gfl/input/input_key.c
-index 5ff7743..f90689d 100644
+index 5ff77432cc..f90689d39c 100644
 --- a/src/gfl/input/input_key.c
 +++ b/src/gfl/input/input_key.c
 @@ -71,9 +71,17 @@ KeypadManager *GFL_HIDCreateKeypadManager(HeapID heapId) {
@@ -643,7 +672,7 @@ index 5ff7743..f90689d 100644
          if (--keypad->repeatCounter == 0) {
              keypad->typedRaw = keys;
 diff --git a/src/gfl/input/input_ui.c b/src/gfl/input/input_ui.c
-index 28738cc..67a141d 100644
+index 28738cc6f1..67a141d974 100644
 --- a/src/gfl/input/input_ui.c
 +++ b/src/gfl/input/input_ui.c
 @@ -30,6 +30,10 @@ static void ApplyInputHook(SystemUI *ui);
@@ -717,7 +746,7 @@ index 28738cc..67a141d 100644
  
  BOOL GCTX_HIDIsLidClosed(void) {
 diff --git a/src/gfl/net/net_command.c b/src/gfl/net/net_command.c
-index 741d7f8..d9ca0c6 100644
+index 741d7f8b2a..d9ca0c6749 100644
 --- a/src/gfl/net/net_command.c
 +++ b/src/gfl/net/net_command.c
 @@ -10,6 +10,33 @@
@@ -830,7 +859,7 @@ index 741d7f8..d9ca0c6 100644
 +}
 +#endif
 diff --git a/src/gfl/net/net_state.c b/src/gfl/net/net_state.c
-index afa6d6a..265532f 100644
+index afa6d6a6ab..265532fc13 100644
 --- a/src/gfl/net/net_state.c
 +++ b/src/gfl/net/net_state.c
 @@ -588,7 +588,8 @@ static void NetState_EndDisconnect(NetState *state) {
@@ -844,7 +873,7 @@ index afa6d6a..265532f 100644
  #else
      if (_pNetState == NULL || !_pNetState->ending) {
 diff --git a/src/gfl/net/net_wm_icon.c b/src/gfl/net/net_wm_icon.c
-index 15f4412..829e2bd 100644
+index 15f4412398..829e2bdde3 100644
 --- a/src/gfl/net/net_wm_icon.c
 +++ b/src/gfl/net/net_wm_icon.c
 @@ -5,6 +5,9 @@
@@ -891,7 +920,7 @@ index 15f4412..829e2bd 100644
      if (oam != icon->oam) {
          HideOam(icon->oam);
 diff --git a/src/gfl/save/save_backup_system.c b/src/gfl/save/save_backup_system.c
-index ef535ff..493f53c 100644
+index ef535ffa1f..493f53c937 100644
 --- a/src/gfl/save/save_backup_system.c
 +++ b/src/gfl/save/save_backup_system.c
 @@ -216,11 +216,19 @@ void SaveData_GetChangedSize(SaveData *sv, u32 *changed, u32 *total) {
@@ -1008,7 +1037,7 @@ index ef535ff..493f53c 100644
  }
  
 diff --git a/src/pml/pml_multi_cell_sprite.c b/src/pml/pml_multi_cell_sprite.c
-index 774d17b..20fb203 100644
+index 774d17b114..20fb20335f 100644
 --- a/src/pml/pml_multi_cell_sprite.c
 +++ b/src/pml/pml_multi_cell_sprite.c
 @@ -1,5 +1,8 @@
@@ -1171,7 +1200,7 @@ index 774d17b..20fb203 100644
          load->pltt->szByte = multiCellSprite->plttSize;
          load->pltt->pRawData = GFL_HeapAllocate(HEAPID_TAIL((HeapID)multiCellSprite->heapId), multiCellSprite->plttSize,
 diff --git a/src/pml/pml_walking_pokemon_data.c b/src/pml/pml_walking_pokemon_data.c
-index af1d522..e09c55a 100644
+index af1d522f8f..e09c55a9ab 100644
 --- a/src/pml/pml_walking_pokemon_data.c
 +++ b/src/pml/pml_walking_pokemon_data.c
 @@ -84,7 +84,8 @@ static int GetFieldPokemonActorLUTIndex(WalkingPokemonData *data, u16 species, u
@@ -1185,7 +1214,7 @@ index af1d522..e09c55a 100644
  #else
      if (index < 0) {
 diff --git a/src/system/game/game_event.c b/src/system/game/game_event.c
-index f7cc911..1f2ea86 100644
+index f7cc911af6..1f2ea8672c 100644
 --- a/src/system/game/game_event.c
 +++ b/src/system/game/game_event.c
 @@ -1,4 +1,7 @@
@@ -1261,7 +1290,7 @@ index f7cc911..1f2ea86 100644
      event->callback = callback;
      if (event->data != NULL) {
 diff --git a/src/system/game/game_field_event.c b/src/system/game/game_field_event.c
-index b23018d..8c42af3 100644
+index b23018d82f..8c42af3ed8 100644
 --- a/src/system/game/game_field_event.c
 +++ b/src/system/game/game_field_event.c
 @@ -291,12 +291,24 @@ GameEvent *EventFieldSubprocessTransition_Create(GameSystem *gsys, Field *field,
@@ -1301,7 +1330,7 @@ index b23018d..8c42af3 100644
      work->field = field;
      work->param = param;
 diff --git a/src/system/game/game_machine_use.c b/src/system/game/game_machine_use.c
-index 9d9d7fa..87a6753 100644
+index 9d9d7fa7ee..87a6753e84 100644
 --- a/src/system/game/game_machine_use.c
 +++ b/src/system/game/game_machine_use.c
 @@ -27,7 +27,11 @@
@@ -1317,7 +1346,7 @@ index 9d9d7fa..87a6753 100644
  #define SCFG_EXT_VRAM 0x2000
  
 diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
-index ce49f4d..dffce5d 100644
+index ce49f4d870..dffce5d420 100644
 --- a/src/system/game/game_main.c
 +++ b/src/system/game/game_main.c
 @@ -37,6 +37,10 @@ static BOOL IsMainMemoryPriorityFree(void);
@@ -1364,7 +1393,7 @@ index ce49f4d..dffce5d 100644
      SaveControl_Create(7);
      Config_ApplyMessageLanguage(&getTrainerDataBlkAddress(SaveControl_GetInstance())->config);
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index 30b63fc..1b54ab2 100644
+index 30b63fc855..1b54ab2858 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -123,6 +123,9 @@ static BOOL GameSystem_Init(GameProc *proc, u32 *state, void *param, void *work)
@@ -1417,7 +1446,7 @@ index 30b63fc..1b54ab2 100644
      return TRUE;
  }
 diff --git a/src/system/save_data/save_data_trainer_game_info.c b/src/system/save_data/save_data_trainer_game_info.c
-index c73b70d..7c6e86e 100644
+index c73b70d36c..7c6e86ed64 100644
 --- a/src/system/save_data/save_data_trainer_game_info.c
 +++ b/src/system/save_data/save_data_trainer_game_info.c
 @@ -66,7 +66,11 @@ u8 TrainerGameInfo_GetKeyboardType(TrainerGameInfoSave *info, u32 index) {
@@ -1433,7 +1462,7 @@ index c73b70d..7c6e86e 100644
  
  void SetFavePokemonData(TrainerGameInfoSave *info, u32 species, u32 form, u32 isEgg, int sex) {
 diff --git a/src/system/ui/ui_app_key_cursor.c b/src/system/ui/ui_app_key_cursor.c
-index a4e1b74..1b4ba64 100644
+index a4e1b74777..1b4ba64b6b 100644
 --- a/src/system/ui/ui_app_key_cursor.c
 +++ b/src/system/ui/ui_app_key_cursor.c
 @@ -7,6 +7,9 @@
@@ -1488,7 +1517,7 @@ index a4e1b74..1b4ba64 100644
          KeyCursor_Erase(cursor, BmpWindow_GetBitmap(window), cursor->bgColor);
      } else {
 diff --git a/src/system/ui/ui_bmp_window_frame.c b/src/system/ui/ui_bmp_window_frame.c
-index 2a4e7f4..ab2f2f7 100644
+index 2a4e7f430a..ab2f2f7625 100644
 --- a/src/system/ui/ui_bmp_window_frame.c
 +++ b/src/system/ui/ui_bmp_window_frame.c
 @@ -4,6 +4,9 @@
@@ -1522,7 +1551,7 @@ index 2a4e7f4..ab2f2f7 100644
      GFL_BGSystemFillScriptArea(bg, 0, BmpWindow_GetPositionX(window) - 1, BmpWindow_GetPositionY(window) - 1,
                                 BmpWindow_GetWidth1(window) + 2, BmpWindow_GetHeight2(window) + 2, 0);
 diff --git a/src/system/ui/ui_info_window.c b/src/system/ui/ui_info_window.c
-index f677de3..79b5751 100644
+index f677de35f6..79b57512e9 100644
 --- a/src/system/ui/ui_info_window.c
 +++ b/src/system/ui/ui_info_window.c
 @@ -315,6 +315,9 @@ static void InfoWindow_VBlankTask(TCB *tcb, void *data) {
@@ -1544,7 +1573,7 @@ index f677de3..79b5751 100644
          battery[2] = battery[0] + 0x10;
          battery[1] = battery[0] + 0x400;
 diff --git a/src/system/ui/ui_print_system.c b/src/system/ui/ui_print_system.c
-index 4f9cad9..495d70d 100644
+index 4f9cad9114..495d70dda8 100644
 --- a/src/system/ui/ui_print_system.c
 +++ b/src/system/ui/ui_print_system.c
 @@ -80,6 +80,10 @@ struct TextRenderer {
@@ -1868,7 +1897,7 @@ index 4f9cad9..495d70d 100644
 +}
 +#endif
 diff --git a/src/system/ui/ui_wipe.c b/src/system/ui/ui_wipe.c
-index afe594a..6c53a16 100644
+index afe594a3dd..6c53a162e1 100644
 --- a/src/system/ui/ui_wipe.c
 +++ b/src/system/ui/ui_wipe.c
 @@ -151,8 +151,16 @@ void GFL_WipeForceEnd(void) {
@@ -1889,7 +1918,7 @@ index afe594a..6c53a16 100644
  
  void killBrightnessEitherEngine(int screen) {
 diff --git a/src/system/ui/ui_wipe_sub.c b/src/system/ui/ui_wipe_sub.c
-index 3f89555..203560b 100644
+index 3f89555473..203560b553 100644
 --- a/src/system/ui/ui_wipe_sub.c
 +++ b/src/system/ui/ui_wipe_sub.c
 @@ -8,6 +8,9 @@

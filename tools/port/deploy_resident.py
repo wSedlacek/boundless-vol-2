@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-from build_artifact import ROOT, sha256, verify_resident_build
+from build_artifact import ROOT, sha256_file, verify_resident_build
 from save_image import convert, inspect
 
 
@@ -25,7 +25,7 @@ def commit_install(files, backup, replace=os.replace, expected=None):
             if path.is_symlink() or (path.exists() and not path.is_file()):
                 raise ValueError(f'install destination must be a regular file: {path}')
             if expected is not None and path in expected and (
-                    (sha256(path) if path.exists() else None) != expected[path]):
+                    (sha256_file(path) if path.exists() else None) != expected[path]):
                 raise ValueError(f'install destination changed since it was read: {path}')
             path.parent.mkdir(parents=True, exist_ok=True)
             original = backup / f'original-{index}'
@@ -46,15 +46,15 @@ def commit_install(files, backup, replace=os.replace, expected=None):
         raise
     journal = {'state': 'prepared', 'files': [
         {'destination': str(path), 'backup': str(original) if original else None,
-         'before_sha256': sha256(original) if original else None,
-         'after_sha256': sha256(staged[path])} for path, original in originals.items()]}
+         'before_sha256': sha256_file(original) if original else None,
+         'after_sha256': sha256_file(staged[path])} for path, original in originals.items()]}
     (backup / 'journal.json').write_text(json.dumps(journal, indent=2) + '\n')
     installed = []
     try:
         for path, temporary in staged.items():
             original = originals[path]
             if (path.exists() != (original is not None) or
-                    (original and sha256(path) != sha256(original))):
+                    (original and sha256_file(path) != sha256_file(original))):
                 raise ValueError(f'install destination changed during preparation: {path}')
             replace(temporary, path)
             installed.append(path)
@@ -92,7 +92,7 @@ def main():
     binary = root / f'{args.game}.3dsx'
     save = root / f'{args.game}-dev/save.sav'
     source = args.source_save or save
-    expected = {path: sha256(path) if path.exists() else None for path in (binary, save)}
+    expected = {path: sha256_file(path) if path.exists() else None for path in (binary, save)}
     source_data = source.read_bytes() if source.exists() else None
     source_hash = hashlib.sha256(source_data).hexdigest() if source_data is not None else None
     if source.resolve() == save.resolve():
@@ -104,7 +104,7 @@ def main():
     backups.mkdir(parents=True, exist_ok=True)
     backup = Path(tempfile.mkdtemp(prefix='deploy-' + args.game + '.', dir=backups))
     deployment = {'game': args.game, 'binary': str(binary), 'save': str(save),
-                  'build_report_sha256': sha256(build / 'report.json'),
+                  'build_report_sha256': sha256_file(build / 'report.json'),
                   'binary_sha256': report['3dsx_sha256'],
                   'source_save_sha256': source_hash,
                   'save_copies': inspect(converted) if converted else None, 'backup': str(backup)}
@@ -112,7 +112,7 @@ def main():
     if converted is not None:
         files[save] = converted
     files[root / f'{args.game}-deployment.json'] = (json.dumps(deployment, indent=2) + '\n').encode()
-    if source_hash is not None and sha256(source) != source_hash:
+    if source_hash is not None and sha256_file(source) != source_hash:
         raise ValueError('source save changed during migration; no files installed')
     commit_install(files, backup, expected=expected)
     shutil.copy2(build / 'report.json', backup / 'build-report.json')

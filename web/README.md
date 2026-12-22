@@ -1,5 +1,7 @@
 # Strategy guide web project
 
+The guide covers Vol. I and II features and has full walkthrough editions for Vol. II and Vol. III. The patcher offers Vol. I and II and lists Vol. III as coming soon.
+
 Use [proto](https://moonrepo.dev/proto) to install the same Python, Node.js and Bun versions used by CI and Pages. Bun manages dependencies and runs the local Vite+ CLI.
 
 From the repository root, unpack the guide data before building or running tests.

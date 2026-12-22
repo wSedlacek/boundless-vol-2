@@ -1,3 +1,5 @@
+diff --git a/port/game/src/bb2_battle.c b/port/game/src/bb2_battle.c
+index 85e4b343b4..cc3c8d49e3 100644
 --- a/port/game/src/bb2_battle.c
 +++ b/port/game/src/bb2_battle.c
 @@ -4,6 +4,7 @@
@@ -8,7 +10,7 @@
  
  #include "battle/battle_action.h"
  #include "battle/battle_event.h"
-@@ -226,5 +227,8 @@
+@@ -253,6 +254,9 @@ BOOL bb2_battle_check_event_flag(u16 flagId) {
      if (ew == NULL) {
          return FALSE;
      }
@@ -17,7 +19,8 @@
 +        return (ew->flags[flagId / 8] >> (flagId % 8)) & 1;
      return EventWork_FlagGet(ew, flagId) ? TRUE : FALSE;
  }
-@@ -1626,7 +1630,7 @@
+ 
+@@ -1653,7 +1657,7 @@ u32 bb2_battle_get_level_cap(void) {
              }
          }
      }

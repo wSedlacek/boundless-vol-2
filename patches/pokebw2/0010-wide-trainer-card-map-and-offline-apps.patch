@@ -1,5 +1,5 @@
 diff --git a/src/app/battle_recorder/battle_recorder_graphic.c b/src/app/battle_recorder/battle_recorder_graphic.c
-index 3007254..68fa93b 100644
+index 3007254a8d..68fa93bb4e 100644
 --- a/src/app/battle_recorder/battle_recorder_graphic.c
 +++ b/src/app/battle_recorder/battle_recorder_graphic.c
 @@ -13,6 +13,22 @@
@@ -46,7 +46,7 @@ index 3007254..68fa93b 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/app/battle_recorder/battle_recorder_record_select_graphic.c b/src/app/battle_recorder/battle_recorder_record_select_graphic.c
-index df8223d..4a59383 100644
+index df8223d7d0..4a59383145 100644
 --- a/src/app/battle_recorder/battle_recorder_record_select_graphic.c
 +++ b/src/app/battle_recorder/battle_recorder_record_select_graphic.c
 @@ -13,6 +13,20 @@
@@ -91,7 +91,7 @@ index df8223d..4a59383 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/app/c_gear/c_gear.c b/src/app/c_gear/c_gear.c
-index a4a31c7..d85d9b4 100644
+index a4a31c7888..d85d9b4422 100644
 --- a/src/app/c_gear/c_gear.c
 +++ b/src/app/c_gear/c_gear.c
 @@ -1478,9 +1478,13 @@ static void CGearSw_AddActors(CGearSw *work) {
@@ -148,7 +148,7 @@ index a4a31c7..d85d9b4 100644
  
  static void CGearSw_UpdateMain(CGearSw *work) {
 diff --git a/src/app/c_gear/c_gear_help.c b/src/app/c_gear/c_gear_help.c
-index 7b7774d..9027e57 100644
+index 7b7774d990..9027e5781b 100644
 --- a/src/app/c_gear/c_gear_help.c
 +++ b/src/app/c_gear/c_gear_help.c
 @@ -417,7 +417,13 @@ static void CGearHelp_InitText(CGearHelp *help) {
@@ -166,7 +166,7 @@ index 7b7774d..9027e57 100644
  
  static void CGearHelp_FreeText(CGearHelp *help) {
 diff --git a/src/app/code_input/code_input.c b/src/app/code_input/code_input.c
-index 486c127..dd459f6 100644
+index 486c1276b7..dd459f6b67 100644
 --- a/src/app/code_input/code_input.c
 +++ b/src/app/code_input/code_input.c
 @@ -16,6 +16,17 @@
@@ -208,7 +208,7 @@ index 486c127..dd459f6 100644
      GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_OBJ, TRUE);
  }
 diff --git a/src/app/drawing/drawing.c b/src/app/drawing/drawing.c
-index 21f60fa..a03a15d 100644
+index 21f60fa780..a03a15d1f5 100644
 --- a/src/app/drawing/drawing.c
 +++ b/src/app/drawing/drawing.c
 @@ -42,6 +42,21 @@
@@ -254,7 +254,7 @@ index 21f60fa..a03a15d 100644
  
  static void Drawing_LoadActorResources(DrawingWork *work, ArcTool *arc) {
 diff --git a/src/app/dress_up_fitting/dress_up_fitting.c b/src/app/dress_up_fitting/dress_up_fitting.c
-index a0bab5c..54bfc91 100644
+index a0bab5c9f1..54bfc9189d 100644
 --- a/src/app/dress_up_fitting/dress_up_fitting.c
 +++ b/src/app/dress_up_fitting/dress_up_fitting.c
 @@ -45,6 +45,30 @@
@@ -309,7 +309,7 @@ index a0bab5c..54bfc91 100644
      G2x_SetBlendAlpha_(REG_DB_BLDCNT_ADDR, 0, 0xf, 4, 16);
      cellActorSetup = gCellActorSystemSetupSplitScreens;
 diff --git a/src/app/easy_chat/easy_chat_input_view.c b/src/app/easy_chat/easy_chat_input_view.c
-index f66eb6b..09dd53c 100644
+index f66eb6b031..09dd53c5cf 100644
 --- a/src/app/easy_chat/easy_chat_input_view.c
 +++ b/src/app/easy_chat/easy_chat_input_view.c
 @@ -21,6 +21,17 @@
@@ -351,7 +351,7 @@ index f66eb6b..09dd53c 100644
      GFL_BGSystemSetLCDConfig(&sEasyChatInputViewLCDConfig);
      GFL_BGSystemCreateBG(0, &sEasyChatInputViewBG0Setup, BGMODE_TEXT);
 diff --git a/src/app/easy_chat/easy_chat_select_graphic.c b/src/app/easy_chat/easy_chat_select_graphic.c
-index eb4d02e..9ded130 100644
+index eb4d02e017..9ded13073c 100644
 --- a/src/app/easy_chat/easy_chat_select_graphic.c
 +++ b/src/app/easy_chat/easy_chat_select_graphic.c
 @@ -9,6 +9,17 @@
@@ -393,7 +393,7 @@ index eb4d02e..9ded130 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/app/geonet/geonet.c b/src/app/geonet/geonet.c
-index 121131a..2db4de2 100644
+index 121131a256..2db4de268b 100644
 --- a/src/app/geonet/geonet.c
 +++ b/src/app/geonet/geonet.c
 @@ -44,6 +44,20 @@
@@ -438,7 +438,7 @@ index 121131a..2db4de2 100644
      GFL_BGSystemReleaseBG(6);
      GFL_BGSystemReleaseBG(3);
 diff --git a/src/app/hall_of_fame_pc/hall_of_fame_pc_main.c b/src/app/hall_of_fame_pc/hall_of_fame_pc_main.c
-index 938df83..514fce8 100644
+index 938df83b5c..514fce87e4 100644
 --- a/src/app/hall_of_fame_pc/hall_of_fame_pc_main.c
 +++ b/src/app/hall_of_fame_pc/hall_of_fame_pc_main.c
 @@ -12,6 +12,19 @@
@@ -478,7 +478,7 @@ index 938df83..514fce8 100644
      GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1, FALSE);
      GFL_BGSystemReleaseBG(5);
 diff --git a/src/app/mail/mail_mailbox_main.c b/src/app/mail/mail_mailbox_main.c
-index f35c2d5..caffb7b 100644
+index f35c2d510a..caffb7bf0e 100644
 --- a/src/app/mail/mail_mailbox_main.c
 +++ b/src/app/mail/mail_mailbox_main.c
 @@ -18,6 +18,25 @@
@@ -524,7 +524,7 @@ index f35c2d5..caffb7b 100644
      GFL_BGSystemReleaseBG(2);
      GFL_BGSystemReleaseBG(1);
 diff --git a/src/app/mail/mail_view.c b/src/app/mail/mail_view.c
-index b94ae4f..b239fb0 100644
+index b94ae4f866..b239fb03cc 100644
 --- a/src/app/mail/mail_view.c
 +++ b/src/app/mail/mail_view.c
 @@ -18,6 +18,16 @@
@@ -565,7 +565,7 @@ index b94ae4f..b239fb0 100644
      GFL_BGSystemReleaseBG(3);
      GFL_BGSystemReleaseBG(2);
 diff --git a/src/app/marine_tube/marine_tube_board_graphic.c b/src/app/marine_tube/marine_tube_board_graphic.c
-index a58ddc2..ff105ab 100644
+index a58ddc2d57..ff105ab7ed 100644
 --- a/src/app/marine_tube/marine_tube_board_graphic.c
 +++ b/src/app/marine_tube/marine_tube_board_graphic.c
 @@ -9,6 +9,19 @@
@@ -609,7 +609,7 @@ index a58ddc2..ff105ab 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/app/medal_box/medal_box.c b/src/app/medal_box/medal_box.c
-index 4ff133c..c8136b4 100644
+index 4ff133cbe9..c8136b4201 100644
 --- a/src/app/medal_box/medal_box.c
 +++ b/src/app/medal_box/medal_box.c
 @@ -44,6 +44,25 @@
@@ -658,7 +658,7 @@ index 4ff133c..c8136b4 100644
      GXS_SetVisibleWnd(GX_WNDMASK_NONE);
  }
 diff --git a/src/app/medal_box/medal_box_medal_info_viewer.c b/src/app/medal_box/medal_box_medal_info_viewer.c
-index e6f36ff..a5cceb5 100644
+index e6f36ffa13..a5cceb56fb 100644
 --- a/src/app/medal_box/medal_box_medal_info_viewer.c
 +++ b/src/app/medal_box/medal_box_medal_info_viewer.c
 @@ -32,6 +32,15 @@
@@ -698,7 +698,7 @@ index e6f36ff..a5cceb5 100644
  }
  
 diff --git a/src/app/monolith/monolith_main.c b/src/app/monolith/monolith_main.c
-index fb71e61..4d2b02a 100644
+index fb71e61c9b..4d2b02abd0 100644
 --- a/src/app/monolith/monolith_main.c
 +++ b/src/app/monolith/monolith_main.c
 @@ -44,6 +44,18 @@
@@ -737,7 +737,7 @@ index fb71e61..4d2b02a 100644
      GFL_BGSystemSetBGEnabled(MONOLITH_BG_SUB, FALSE);
      GFL_BGSystemReleaseBG(MONOLITH_BG_MAIN);
 diff --git a/src/app/multiboot_parent/multiboot_parent_system.c b/src/app/multiboot_parent/multiboot_parent_system.c
-index 716be4b..8eb6425 100644
+index 716be4b753..8eb64257d4 100644
 --- a/src/app/multiboot_parent/multiboot_parent_system.c
 +++ b/src/app/multiboot_parent/multiboot_parent_system.c
 @@ -57,6 +57,31 @@
@@ -803,7 +803,7 @@ index 716be4b..8eb6425 100644
      {
          CellActorSetup setup;
 diff --git a/src/app/mystery_gift/mystery_gift_mystery_album.c b/src/app/mystery_gift/mystery_gift_mystery_album.c
-index 96d74a9..489d19c 100644
+index 96d74a9d66..489d19c0aa 100644
 --- a/src/app/mystery_gift/mystery_gift_mystery_album.c
 +++ b/src/app/mystery_gift/mystery_gift_mystery_album.c
 @@ -2113,7 +2113,8 @@ static void MysteryAlbum_LoadIcon(MysteryAlbum *album, MysteryCardResource *res,
@@ -817,7 +817,7 @@ index 96d74a9..489d19c 100644
  #else
          CellActorSystem_ReplacePlttData(res->pokemonPalette, album->palette->pRawData, 1);
 diff --git a/src/app/mystery_gift/mystery_gift_mystery_graphic.c b/src/app/mystery_gift/mystery_gift_mystery_graphic.c
-index b5b9e21..021944d 100644
+index b5b9e21e3c..021944d7ec 100644
 --- a/src/app/mystery_gift/mystery_gift_mystery_graphic.c
 +++ b/src/app/mystery_gift/mystery_gift_mystery_graphic.c
 @@ -12,6 +12,31 @@
@@ -873,7 +873,7 @@ index b5b9e21..021944d 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/app/name_input/name_input_graphic.c b/src/app/name_input/name_input_graphic.c
-index 9dfbe16..796e700 100644
+index 9dfbe164e3..796e700d98 100644
 --- a/src/app/name_input/name_input_graphic.c
 +++ b/src/app/name_input/name_input_graphic.c
 @@ -10,6 +10,18 @@
@@ -916,7 +916,7 @@ index 9dfbe16..796e700 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/app/report/report_event.c b/src/app/report/report_event.c
-index 5755ac1..fe8fc5c 100644
+index 5755ac1f46..fe8fc5cb5e 100644
 --- a/src/app/report/report_event.c
 +++ b/src/app/report/report_event.c
 @@ -62,6 +62,12 @@ enum {
@@ -1026,7 +1026,7 @@ index 5755ac1..fe8fc5c 100644
  static void Report_EndPlayerSaveSequence(EventSaveWork *work) {
      FieldPlayer *player = Field_GetPlayer(work->field);
 diff --git a/src/app/spin_trade/spin_trade_main.c b/src/app/spin_trade/spin_trade_main.c
-index 7c26c63..1d5e2c3 100644
+index 7c26c631ab..1d5e2c36bc 100644
 --- a/src/app/spin_trade/spin_trade_main.c
 +++ b/src/app/spin_trade/spin_trade_main.c
 @@ -53,6 +53,19 @@
@@ -1070,7 +1070,7 @@ index 7c26c63..1d5e2c3 100644
      GFL_BGSystemReleaseBG(1);
      GFL_BGSystemReleaseBG(2);
 diff --git a/src/app/spin_trade/spin_trade_receipt.c b/src/app/spin_trade/spin_trade_receipt.c
-index 9d273a4..2202fc9 100644
+index 9d273a4189..2202fc98ed 100644
 --- a/src/app/spin_trade/spin_trade_receipt.c
 +++ b/src/app/spin_trade/spin_trade_receipt.c
 @@ -35,6 +35,18 @@
@@ -1113,7 +1113,7 @@ index 9d273a4..2202fc9 100644
  
  // The files of the trainers' cell actor by the player's gender: characters, palette, cells, and animations
 diff --git a/src/app/town_map/town_map_graphic.c b/src/app/town_map/town_map_graphic.c
-index dbcd7d8..451ceb4 100644
+index dbcd7d8c96..451ceb4555 100644
 --- a/src/app/town_map/town_map_graphic.c
 +++ b/src/app/town_map/town_map_graphic.c
 @@ -13,6 +13,20 @@
@@ -1158,7 +1158,7 @@ index dbcd7d8..451ceb4 100644
      GFL_HeapFree(graphic);
  }
 diff --git a/src/app/trainer_card/trainer_card.c b/src/app/trainer_card/trainer_card.c
-index a75840c..11b4675 100644
+index a75840c605..11b4675f3b 100644
 --- a/src/app/trainer_card/trainer_card.c
 +++ b/src/app/trainer_card/trainer_card.c
 @@ -38,6 +38,26 @@
@@ -1211,7 +1211,7 @@ index a75840c..11b4675 100644
          TrainerCard_PackSign(work->signPixels, work->data->signature);
          MI_CpuCopy8(work->data->signature, TimeSigSave_GetSignature(getTimeSigSaveBlock(work->param->gameData)),
 diff --git a/src/app/trial_house/trial_house_award_graphic.c b/src/app/trial_house/trial_house_award_graphic.c
-index 2185b3f..55d927a 100644
+index 2185b3ff02..55d927ac79 100644
 --- a/src/app/trial_house/trial_house_award_graphic.c
 +++ b/src/app/trial_house/trial_house_award_graphic.c
 @@ -10,6 +10,18 @@
@@ -1254,7 +1254,7 @@ index 2185b3f..55d927a 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/app/ui/ui_shortcut_menu.c b/src/app/ui/ui_shortcut_menu.c
-index 21afe78..e5a0f3b 100644
+index 21afe78400..e5a0f3b6a8 100644
 --- a/src/app/ui/ui_shortcut_menu.c
 +++ b/src/app/ui/ui_shortcut_menu.c
 @@ -153,6 +153,9 @@ static void ClampListPosition(u16 *listTop, u16 *cursorRow, u16 count);
@@ -1381,7 +1381,7 @@ index 21afe78..e5a0f3b 100644
  static void SetActorsY(ShortcutMenuList *menu, u32 y) {
      CellActorPosition pos;
 diff --git a/src/app/unity_tower/unity_tower_floor_select_graphic.c b/src/app/unity_tower/unity_tower_floor_select_graphic.c
-index 1915eef..00a90a8 100644
+index 1915eef6b4..00a90a81c9 100644
 --- a/src/app/unity_tower/unity_tower_floor_select_graphic.c
 +++ b/src/app/unity_tower/unity_tower_floor_select_graphic.c
 @@ -13,6 +13,19 @@
@@ -1425,7 +1425,7 @@ index 1915eef..00a90a8 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/app/unova_link/unova_link_key_system_graphic.c b/src/app/unova_link/unova_link_key_system_graphic.c
-index fdb8a6d..9e7821e 100644
+index fdb8a6d0fd..9e7821e05e 100644
 --- a/src/app/unova_link/unova_link_key_system_graphic.c
 +++ b/src/app/unova_link/unova_link_key_system_graphic.c
 @@ -12,6 +12,35 @@

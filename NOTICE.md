@@ -27,12 +27,12 @@ The hardware, program, pack, builder, and build-support imports come from Ezequi
 
 Emerald 3DS (CC BY-NC-SA 4.0) is studied for ideas only; none of its code is used.
 
-## NDS Vol. I + Vol. II & Strategy Guide (`nds/`, `shared/`, `data/`, `patches/nds/`, `web/`)
+## Vol. I, Vol. II, Vol. III & Strategy Guide (`nds/`, `shared/`, `data/`, `patches/nds/`, `web/`)
 
 The [NDS manifest](patches/nds/manifest.json) records versions, hashes and
 submodule pins. The [permissions register](PERMISSIONS.md) includes additional
 sources outside the manifest. This is an independent community project.
-magickappy has not endorsed it.
+magickappy has not endorsed it. Vol. III is built from the Vol. II ROM, so the same credits apply to it.
 
 - **magickappy and contributors** — Boundless Black 2
 - **mymicrowaveisdry-web** — Extra Patch Collection

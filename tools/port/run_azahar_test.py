@@ -4,10 +4,9 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import ctypes
 from dataclasses import dataclass
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -25,10 +24,8 @@ BUILD = ROOT / 'build'
 APP = Path('/Applications/Azahar.app')
 EXECUTABLE = APP / 'Contents/MacOS/azahar'
 AZAHAR_USER_DIR = Path.home() / 'Library/Application Support/Azahar'
-AZAHAR_CONFIG = AZAHAR_USER_DIR / 'config/qt-config.ini'
 AZAHAR_SDMC = AZAHAR_USER_DIR / 'sdmc'
 SANDBOX_ROOT = BUILD / 'replays' / '.sandboxes'
-GLOBAL_LEGACY_LOCK = Path(tempfile.gettempdir()) / f'pokebw-3ds-azahar-global-{os.getuid()}.lock'
 
 WINDOW_MODES = ('hidden', 'background', 'visible')
 DEFAULT_WINDOW_MODE = 'hidden'
@@ -40,7 +37,6 @@ MACOS_TITLEBAR_HEIGHT = 28
 
 _ACTIVE_GUARDS: list[subprocess.Popen] = []
 _GUARDS_BY_PID: dict[int, subprocess.Popen] = {}
-_CONFIG_OVERRIDE_DEPTH = 0
 _CLONEFILE_FN = None
 _CLONEFILE_CHECKED = False
 
@@ -466,41 +462,6 @@ def build_azahar_config_updates(
         })
 
     return updates
-
-
-@contextmanager
-def azahar_config_override(
-    config_path: Path = AZAHAR_CONFIG,
-    *,
-    disable_confirm_close: bool = True,
-    aspect_3ds: bool = True,
-    window_scale: float | None = None,
-):
-    """Temporarily configure Azahar for prompt-free exit and 3DS 5:6 aspect ratio, then restore."""
-    global _CONFIG_OVERRIDE_DEPTH
-    if _CONFIG_OVERRIDE_DEPTH > 0 or not config_path.exists():
-        yield
-        return
-    if config_path.is_symlink() or not config_path.is_file():
-        raise ValueError(f'Azahar config must be a regular file (refusing symlink): {config_path}')
-
-    original_bytes = config_path.read_bytes()
-    text = original_bytes.decode('utf-8', errors='surrogateescape')
-    updates = build_azahar_config_updates(
-        disable_confirm_close=disable_confirm_close,
-        aspect_3ds=aspect_3ds,
-        window_scale=window_scale,
-    )
-
-    _CONFIG_OVERRIDE_DEPTH += 1
-    try:
-        if updates:
-            patched = patch_qt_config_text(text, updates)
-            _atomic_write_bytes(config_path, patched.encode('utf-8', errors='surrogateescape'))
-        yield
-    finally:
-        _CONFIG_OVERRIDE_DEPTH -= 1
-        _atomic_write_bytes(config_path, original_bytes)
 
 
 def _get_clonefile_fn():
@@ -1056,35 +1017,6 @@ def wait_for_log_marker(
     raise RuntimeError(f'Azahar test timed out after {timeout} seconds')
 
 
-def wait_for_result(
-    binary,
-    log,
-    marker,
-    timeout,
-    gdb_port=None,
-    hidden=None,
-    *,
-    window_mode=None,
-    window_scale=None,
-    configure_azahar=True,
-    env: dict[str, str] | None = None,
-    pid_out: list[int] | None = None,
-):
-    mode = resolve_window_mode(window_mode=window_mode, hidden=hidden)
-    previous = log_version(log)
-    ctx = azahar_config_override(window_scale=window_scale) if configure_azahar else _noop_context()
-    with ctx:
-        pid = launch_azahar(binary, gdb_port=gdb_port, window_mode=mode, env=env)
-        if pid_out is not None:
-            pid_out.append(pid)
-        return wait_for_log_marker(pid, log, marker, timeout, previous=previous, binary=binary)
-
-
-@contextmanager
-def _noop_context():
-    yield
-
-
 def normalize_capture(source, destination):
     """Keep a portable sRGB preview alongside the untouched macOS capture.
 
@@ -1163,7 +1095,7 @@ def main():
     parser.add_argument(
         '--xdg-root',
         type=Path,
-        help='use a pre-prepared isolated Azahar sandbox root (parallel-safe, no global lock or host config writes)',
+        help='use a pre-prepared isolated Azahar sandbox root (parallel-safe, no host config writes)',
     )
     parser.add_argument(
         '--sandbox-profile',
@@ -1194,6 +1126,8 @@ def main():
             parser.error('a binary, --log, --until, and a positive timeout are required')
         if args.xdg_root and args.sandbox_profile:
             parser.error('--xdg-root and --sandbox-profile are mutually exclusive')
+        if not args.xdg_root and not args.sandbox_profile:
+            parser.error('--xdg-root or --sandbox-profile is required: tests never run in the live Azahar profile')
         if args.gdb_port is not None and not 1 <= args.gdb_port <= 65535:
             parser.error('--gdb-port must be between 1 and 65535')
         if args.window_scale is not None and args.window_scale <= 0:
@@ -1223,44 +1157,24 @@ def main():
             parser.exit(1, f'{error}\n')
         return
 
-    # Isolated sandbox modes: fully parallel across worktrees and threads, zero global lock.
-    if args.xdg_root or args.sandbox_profile:
-        try:
-            if args.sandbox_profile:
-                sb_ctx = azahar_sandbox(profile_rel=args.sandbox_profile, window_scale=args.window_scale)
-            else:
-                sb_ctx = _noop_context()
-            with sb_ctx as sb:
-                env = sb.env if sb is not None else sandbox_env_for_root(args.xdg_root)
-                target_log = args.log
-                if sb is not None and not target_log.is_absolute():
-                    target_log = sb.profile_dir(args.sandbox_profile) / target_log
-                previous = log_version(target_log)
-                with launched_azahar(args.binary, gdb_port=args.gdb_port, window_mode=window_mode, env=env) as pid:
-                    result = wait_for_log_marker(pid, target_log, args.until.encode(), args.timeout, previous=previous)
-                    if args.screenshot:
-                        capture_window(args.binary, args.screenshot, pid=pid)
-                print(result)
-        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
-            parser.exit(1, f'{error}\n')
-        return
-
-    # Legacy shared-profile mode: serialize across worktrees with a global lock and only close our own PID.
-    with GLOBAL_LEGACY_LOCK.open('a') as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            parser.exit(1, 'an Azahar shared-profile test runner is already active (use --xdg-root or replay_harness.py for parallel isolated runs)\n')
-        try:
-            with azahar_config_override(window_scale=args.window_scale):
-                previous = log_version(args.log)
-                with launched_azahar(args.binary, gdb_port=args.gdb_port, window_mode=window_mode) as pid:
-                    result = wait_for_log_marker(pid, args.log, args.until.encode(), args.timeout, previous=previous)
-                    if args.screenshot:
-                        capture_window(args.binary, args.screenshot, pid=pid)
+    try:
+        if args.sandbox_profile:
+            sb_ctx = azahar_sandbox(profile_rel=args.sandbox_profile, window_scale=args.window_scale)
+        else:
+            sb_ctx = nullcontext()
+        with sb_ctx as sb:
+            env = sb.env if sb is not None else sandbox_env_for_root(args.xdg_root)
+            target_log = args.log
+            if sb is not None and not target_log.is_absolute():
+                target_log = sb.profile_dir(args.sandbox_profile) / target_log
+            previous = log_version(target_log)
+            with launched_azahar(args.binary, gdb_port=args.gdb_port, window_mode=window_mode, env=env) as pid:
+                result = wait_for_log_marker(pid, target_log, args.until.encode(), args.timeout, previous=previous)
+                if args.screenshot:
+                    capture_window(args.binary, args.screenshot, pid=pid)
             print(result)
-        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
-            parser.exit(1, f'{error}\n')
+    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+        parser.exit(1, f'{error}\n')
 
 
 if __name__ == '__main__':
