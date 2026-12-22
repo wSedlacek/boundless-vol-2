@@ -1,20 +1,26 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { DEX_BY_I } from '$lib/data';
-  import type { FacilityTrainer, FacilityVenue } from '$lib/extras-data';
+  import { getLang } from '$lib/i18n';
+  import { towerAreas, towerNames } from '$lib/tower-areas';
+  import type { FacilityRow, TowerPool } from '$lib/tower-areas';
+  import type { FacilityVenue } from '$lib/extras-data';
 
   let {
     venues,
+    towerPool = [],
     venueId,
     query,
     children,
   }: {
     venues: Array<FacilityVenue>;
+    towerPool?: TowerPool | undefined;
     venueId: string;
     query: string;
-    children: Snippet<[Array<FacilityTrainer>]>;
+    children: Snippet<[Array<FacilityRow>]>;
   } = $props();
 
+  const areas = $derived(venueId === 'tower' ? towerAreas(towerPool) : null);
   const byVenue = $derived(
     new Map(
       venues.map((venue) => [
@@ -53,11 +59,33 @@
 
   const term = $derived(query.trim() ? debounced : '');
 
-  const roster = $derived.by(() => {
+  const roster = $derived.by((): FacilityRow[] => {
     const entry = byVenue.get(venueId);
 
     if (!entry) {
       return [];
+    }
+
+    if (areas) {
+      return entry.rows.flatMap(({ trainer, search }) => {
+        const area = areas?.get(trainer.id);
+        if (!area) {
+          return search.includes(term) ? [trainer] : [];
+        }
+        if (
+          !term ||
+          search.includes(term) ||
+          towerNames[getLang()][area.key].toLowerCase().includes(term) ||
+          towerNames.en[area.key].toLowerCase().includes(term) ||
+          area.floor.toLowerCase() === term
+        ) {
+          return [{ ...trainer, area }];
+        }
+        const trainers = area.trainers.filter(([tid, , , name, ids]) =>
+          [name, '#' + tid, ...ids.map((id) => DEX_BY_I[id]?.n ?? '#' + id)].join(' ').toLowerCase().includes(term),
+        );
+        return trainers.length ? [{ ...trainer, area: { ...area, trainers }, matchedPool: true }] : [];
+      });
     }
 
     if (!term) {

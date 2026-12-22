@@ -42,11 +42,12 @@ class ComparisonState {
   picks = $state.raw<readonly DexEntry[]>([]);
 }
 export const comparisonState = new ComparisonState();
+import type { TowerProgress } from './profile/save-parser';
 import type { TrainerSource } from './profile/trainer-directory';
 import type { TrainerDexController } from './profile/dom-helpers';
 class TrainerExplorerState {
   source = $state.raw<TrainerSource | null>(null);
-  tower = $state.raw<TrainerDexController['renderTower'] | null>(null);
+  tower = $state.raw<TowerProgress | null>(null);
 }
 export const trainerExplorer = new TrainerExplorerState();
 

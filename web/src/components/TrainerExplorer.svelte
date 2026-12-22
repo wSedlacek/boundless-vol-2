@@ -27,14 +27,6 @@
       : null;
   });
   const rows = $derived(filterTrainers(report?.rows ?? [], query, tier, hideDone));
-
-  // Tower progress comes from the save; its rosters load with the facility data.
-  function attachTower(host: HTMLElement) {
-    $effect(() => {
-      void report;
-      trainerExplorer.tower?.(host, query.trim().toLowerCase(), hideDone);
-    });
-  }
 </script>
 
 {#if report}
@@ -62,7 +54,7 @@
       </CheckChip>
       <NativeSelect.Root
         inline
-        class="pf-select pf-select-sm pf-trdex-tier min-w-0 flex-1 sm:flex-none max-w-none!"
+        class="pf-select pf-select-sm pf-trdex-tier min-w-0! flex-1 sm:flex-none max-w-none!"
         aria-label="Trainer tier"
         bind:value={tier}
         onchange={() => (expanded = false)}
@@ -76,7 +68,6 @@
         <NativeSelect.Option value="regular">Regular trainers only</NativeSelect.Option>
       </NativeSelect.Root>
     {/snippet}
-    <div id="pf-tower" class="mx-3 sm:mx-4" {@attach attachTower}></div>
     <ProgressList id="pf-trdex-list" {rows} bind:expanded limit={60} identify={(row) => row.key}>
       {#snippet children(row)}<ProgressRow {row} />{/snippet}
       {#snippet empty()}No trainers match.{/snippet}

@@ -329,14 +329,24 @@ const STATIC_ITEM_ICONS: Readonly<Record<string, string>> = {
 export const MON_IMG = makeSetProxy(META.monKeys, 'mon/', 'm', _CORE_SPR_VER);
 // Reserve a separate namespace so Act I never replaces a sequel trainer in the sprite pack.
 export const BW1_SPRITE_IDS = {
+  waiter: 10_008,
+  twins: 10_016,
+  lenora: 10_019,
   elesa: 10_021,
   cheren: 10_037,
   bianca: 10_038,
   plasmagrunt: 10_039,
   n: 10_040,
+  richboy: 10_041,
+  pilot: 10_043,
+  acetrainerf: 10_049,
   iris: 10_055,
+  backers: 10_069,
   plasmagruntf: 10_077,
   ghetsis: 10_082,
+  policeman: 10_086,
+  cyclist: 10_090,
+  cyclistf: 10_091,
 };
 const originalSprites: Record<string, string> = Object.fromEntries(
   Object.entries(BW1_SPRITE_IDS).map(([slug, id]) => [id, BASE + 'art/trainers/bw1/' + slug + '.png']),

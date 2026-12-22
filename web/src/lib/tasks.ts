@@ -21,6 +21,18 @@ export function prefetch(...sources: ReadonlyArray<PrefetchSource>): void {
   Effect.runFork(Effect.forEach(sources, optional, { concurrency: 4, discard: true }));
 }
 
+export function whenIdle(run: () => void): () => void {
+  if (window.requestIdleCallback) {
+    const id = window.requestIdleCallback(run);
+
+    return () => window.cancelIdleCallback(id);
+  }
+
+  const timer = window.setTimeout(run, 500);
+
+  return () => window.clearTimeout(timer);
+}
+
 export interface LazyModuleOptions {
   readonly onStart?: () => void;
   readonly onError?: (error: Cause.UnknownError) => void;

@@ -11,6 +11,7 @@
   import { Spinner } from '$lib/components/ui/spinner';
   import EffectTask from './EffectTask.svelte';
   import { Effect, Fiber } from 'effect';
+  import { whenIdle } from '$lib/tasks';
   import { searchUpdates, warmSearchDetail } from '$lib/search-tasks';
   import { Badge } from '$lib/components/ui/badge';
   import { Button } from '$lib/components/ui/button';
@@ -63,7 +64,6 @@
 
   let open = $state(false);
   let loading = $state(false);
-  let searchIntent = $state(false);
   let query = $state('');
   let activeCat = $state<SearchCategory>('all');
   let activeIdx = $derived.by(() => {
@@ -262,7 +262,6 @@
 
     lockMobileViewport();
     open = true;
-    searchIntent = false;
     activeIdx = 0;
     recent = loadRecentSearches();
     w().closeAllTopMenus?.();
@@ -607,28 +606,19 @@
     };
   };
 
-  const warmIndex = () => {
-    if (
-      coreReady &&
-      dexIdxReady &&
-      !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
-    ) {
-      searchIntent = true;
-    }
-  };
-
   onMount(() => {
-    const trigger = document.getElementById('tb-search-btn');
-    trigger?.addEventListener('pointerenter', warmIndex);
-    trigger?.addEventListener('focus', warmIndex);
+    const cancelWarmup = whenIdle(() => {
+      if (!open && !_builtIndex.length && coreReady && (dexIdxReady || dexReady)) {
+        rebuildIndex();
+      }
+    });
     w().openUniversalSearch = openSearch;
     w().closeUniversalSearch = closeSearch;
     w().toggleUniversalSearch = toggleSearch;
 
     return () => {
       cancelDetail();
-      trigger?.removeEventListener('pointerenter', warmIndex);
-      trigger?.removeEventListener('focus', warmIndex);
+      cancelWarmup();
       unlockMobileViewport(false);
     };
   });
@@ -636,7 +626,7 @@
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-{#if open || searchIntent}
+{#if open}
   <EffectTask task={prepareIndex} />
 {/if}
 

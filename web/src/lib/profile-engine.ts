@@ -275,6 +275,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
   let _shinySet = new Set<number>();
 
   function pfRebuildIndexSets(): void {
+    trainerExplorer.tower = PF.tower ?? null;
     _flagSet = new Set(PF.activeFlags || []);
     _trainerWinSet = new Set(PF.trainerWins || []);
     _ownedItemSet = new Set(PF.ownedItemIds || []);
@@ -509,7 +510,6 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
         break;
       }
       case 'trainers': {
-        trainerExplorer.tower = ctx.trainerDex.renderTower;
         trainerExplorer.source = {
           trainers: ctx.deps.getTrainers(),
           wins: PF.trainerWins ?? [],

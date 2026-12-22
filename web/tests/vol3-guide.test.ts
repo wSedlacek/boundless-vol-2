@@ -3,7 +3,7 @@ import zones from '../../data/vol3/field_events.json';
 import { guideData } from '../src/lib/vol3-guide-data';
 import { actOneMapEncounters } from '../src/lib/guide/act-one-encounters';
 import { actOnePortrait } from '../src/lib/editorial-art';
-import { BW1_SPRITE_IDS } from '../src/lib/assets';
+import { BW1_SPRITE_IDS, TR_SPR_IMG } from '../src/lib/assets';
 import { campaignItems } from '../src/lib/guide/item-records';
 import { badgeScore, campaignBadgeCounts, badgeBreakdown } from '../src/lib/profile/campaign-badges';
 import { trainerDirectory, filterTrainers } from '../src/lib/profile/trainer-directory';
@@ -645,6 +645,8 @@ test('Act I trainer art follows the encounter, including both Opelucid variants'
   for (const [tid, name] of [
     [23, 'elesa'],
     [53, 'cheren'],
+    [54, 'cheren'],
+    [55, 'cheren'],
     [59, 'bianca'],
     [132, 'iris'],
     [232, 'ghetsis'],
@@ -659,6 +661,20 @@ test('Act I trainer art follows the encounter, including both Opelucid variants'
   }
   expect(battleTrainer(String(act1TrainerId(133)))?.portrait).toBe('drayden');
   expect(actOnePortrait('drayden')).toBe('drayden');
+});
+
+test('Act I class variants and guests keep distinct battle sprites', () => {
+  for (const [tid, sprite] of [
+    [21, BW1_SPRITE_IDS.lenora],
+    [30, 4],
+    [31, 5],
+    [244, BW1_SPRITE_IDS.acetrainerf],
+    [246, 49],
+    [611, BW1_SPRITE_IDS.plasmagruntf],
+    [1343, 259],
+  ] as const) {
+    expect(battleTrainer(String(act1TrainerId(tid)))?.s).toBe(sprite);
+  }
 });
 
 describe('Act I starter choices', () => {
@@ -763,6 +779,7 @@ test('Act I party links retain each encounter, slot, tracker and difficulty prof
       throw new Error(key);
     }
     expect(trainerProgressEntry(id)).toEqual({ key, label: record.n });
+    expect(TR_SPR_IMG[String(record.s)], record.n).toBeTruthy();
     expect(record?.k).toHaveLength(party.length);
     party.forEach((member, i) => {
       const mon = battleMon(record?.k[i] ?? '');

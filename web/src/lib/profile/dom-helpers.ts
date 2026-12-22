@@ -361,7 +361,6 @@ export interface TrainerDexController {
   renderCompare: () => void;
   mountCompareCombos: () => void;
   renderZonePlan: (host: HTMLElement, mode: ZonePlanMode, query: string, season: number, hideDone: boolean) => void;
-  renderTower: (host: HTMLElement, query: string, hideDone: boolean) => void;
 }
 
 export interface ShinyVaultController {

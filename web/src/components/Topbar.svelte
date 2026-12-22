@@ -11,7 +11,10 @@
   import * as Popover from '$lib/components/ui/popover';
   import { onMount } from 'svelte';
   import TopbarExtras from './TopbarExtras.svelte';
-  import { MAPS_META, ensureCoreLoaded, ensureIdMapLoaded } from '../lib/data';
+  import { MAPS_META, ensureCoreLoaded, ensureIdMapLoaded, fetchSectionChunk, prefetchBlockPack } from '../lib/data';
+  import { META } from '$lib/assets';
+  import { getTrainerArtUrl, resolveTrainerArtSlug } from '$lib/editorial-art';
+  import type { GuideNavigator } from '$lib/guide/engine-context';
   import { preloadLangPacks, t } from '../lib/i18n';
   import { appState, setGuideEdition, TRK } from '../lib/state.svelte';
   import type { GuideEdition } from '../lib/state.svelte';
@@ -148,6 +151,43 @@
     activeChapterList.find((c) => c.id === selectedChapterId) ??
       activeChapterList[0] ?? { id: 'ch-1', label: 'Ch. 1', title: 'Chapter 1' },
   );
+
+  function warmDestination(item?: ZoneIndexItem) {
+    const connection = (navigator as GuideNavigator).connection;
+    if (connection?.saveData || /2g|3g/.test(connection?.effectiveType ?? '')) {
+      return;
+    }
+    const chapter = selectedChapterId;
+    const url = META.guideSections.find((section) => section.id === chapter)?.chunkUrl;
+    if (!url) {
+      return;
+    }
+    const slug = item?.kind === 'boss' && resolveTrainerArtSlug(item.id);
+    if (slug) {
+      const portrait = new Image();
+      portrait.src = getTrainerArtUrl(slug);
+    }
+    void fetchSectionChunk(url)
+      .then(({ packs }) => {
+        if (!item || !zoneIndexOpen || selectedChapterId !== chapter) {
+          return;
+        }
+        const pack = packs?.find(({ start, count }) => item.order >= start && item.order < start + count);
+        if (pack) {
+          prefetchBlockPack(pack.url);
+        }
+      })
+      .catch(() => {
+        // Navigation owns retry and error reporting.
+      });
+  }
+
+  // Bound speculative work to the first boss until a specific destination is pressed.
+  $effect(() => {
+    if (zoneIndexOpen && selectedChapterId !== activeChapterId && !actChapter) {
+      warmDestination(activeBossItems[0]);
+    }
+  });
 
   function detectActiveChapter(): string {
     const curDot = document.querySelector<HTMLElement>('#journey-bar .j-step.current');
@@ -343,7 +383,13 @@
       <div class="zi-sec-hdr">{boss ? 'Bosses' : 'Zones & Routes'} ({items.length})</div>
       <div class={[boss ? 'zi-boss-grid' : 'zi-zone-grid', full && 'zi-fs-grid']}>
         {#each items as item (item.id)}
-          <button type="button" class={['zi-item', boss && 'is-boss']} onclick={() => jumpToAnchor(item.id)}>
+          <button
+            type="button"
+            class={['zi-item', boss && 'is-boss']}
+            onpointerdown={() => warmDestination(item)}
+            onfocus={() => warmDestination(item)}
+            onclick={() => jumpToAnchor(item.id)}
+          >
             {#if boss}<span aria-hidden="true" class={['icon-[lucide--swords] shrink-0', full ? 'size-3.5' : 'size-3']}
               ></span>{/if}
             <span class={['truncate', full && 'flex-1']}>{item.label}</span>

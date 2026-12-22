@@ -2086,6 +2086,10 @@ export default [
     'w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 border-0 border-t border-border bg-[var(--surface-elevated)] hover:bg-[var(--secondary)] text-muted-foreground hover:text-foreground [font-family:var(--font-mono)] text-[11px] font-bold uppercase tracking-[0.08em] cursor-pointer transition-colors',
   ],
   ['.pf-trdex-workbench .pf-search-wrap .pf-input', 'h-8! min-h-8! rounded-[6px]! pl-9!'],
+  [
+    '.pf-trdex-workbench .pf-trdex-filters .pf-chip-toggle',
+    'h-8 px-2.5 rounded-[6px] border border-border text-xs whitespace-nowrap cursor-pointer',
+  ],
   ['.pf-trdex-workbench .pf-trdex-tier', 'h-8! min-h-8! rounded-[6px]!'],
 
   // 6. Unova Connect Single Unified Workbench
