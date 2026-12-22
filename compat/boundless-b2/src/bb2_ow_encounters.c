@@ -117,6 +117,7 @@ static struct {
     u8 realClockInit;
     u8 aBuf;
     u8 holdSlot;
+    u8 runTimer;
     OwEncSlotMotion motion[BB2_OW_ENC_MAX_SLOTS];
 } sOwWander;
 
@@ -264,6 +265,7 @@ void bb2_ow_enc_on_map_unload(EncounterSystem *encSys)
         }
         sOwWander.aBuf = 0;
         sOwWander.holdSlot = 0;
+        sOwWander.runTimer = 0;
         sOwRt.lastActor = NULL;
         sOwState.field = NULL;
         sOwWander.realClockInit = 0u;
@@ -750,14 +752,15 @@ static u8 ow_move_pace(u32 tier, u32 baseSpe, u32 h, u32 tick, BOOL chasing, u16
         {  58u, ACTION_COMMAND_WALK_4F, 7u },
         {  38u, ACTION_COMMAND_WALK_8F, 8u },
     };
-    static const u8 kFlee[3][3] = {
+    static const u8 kFlee[4][3] = {
+        { 125u, ACTION_COMMAND_WALK_4F, 4u },
         { 105u, ACTION_COMMAND_WALK_4F, 5u },
         {  75u, ACTION_COMMAND_WALK_4F, 6u },
         {  45u, ACTION_COMMAND_WALK_4F, 7u },
     };
     s32 eff = (s32)baseSpe + (s32)s_ow_tier_spe_bias[tier] + ((s32)((h >> 12) & 7u) - 3);
     const u8 (*tbl)[3] = chasing ? kChase : kFlee;
-    u32 n = chasing ? 6u : 3u;
+    u32 n = chasing ? 6u : 4u;
     u16 wk = ACTION_COMMAND_WALK_8F;
     u8 wait = 9u;
     for (u32 k = 0u; k < n; ++k) {
@@ -921,8 +924,24 @@ static u32 ow_real_tick_advance(void)
 #endif
 }
 
+static int ow_player_terrain(Field *field, FieldPlayer *player, const FieldActor *playerActor)
+{
+    int wTerrain = bb2_decide_encounter_type_by_terrain(FieldPlayer_GetTileTypeUnder(player), 0);
+    FieldG3DMapper *mapper = Field_GetG3DMapper(field);
+    if (mapper != NULL && playerActor != NULL &&
+        Field_GetResolvedControllerTypeID(field) == 0u) {
+        VecFx32 pos;
+        pos.x = ow_interact_tile_center_fx32(playerActor->gPos.x);
+        pos.y = playerActor->wPosition.y;
+        pos.z = ow_interact_tile_center_fx32(playerActor->gPos.z);
+        int gTerrain = bb2_decide_encounter_type_by_terrain(GetTileTypeAtPosition(mapper, &pos), 0);
+        return gTerrain == wTerrain ? gTerrain : -1;
+    }
+    return wTerrain;
+}
+
 static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 leadLevel, const OwCombatant *lead,
-                          int terrain, BOOL repelActive, u32 realAdv, u32 curRealTick)
+                          int terrain, BOOL repelActive, u32 running, u32 realAdv, u32 curRealTick)
 {
     OwEncSlot *s = &sOwState.slots[i];
     OwEncSlotMotion *m = &sOwWander.motion[i];
@@ -944,18 +963,23 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 leadLevel
     u32 h = ow_pid_hash(s);
     BOOL repelled = (repelActive && s->level < leadLevel);
     s32 react = ow_reaction(tier, h, ow_threat_gap(bb2_al4_ptr(BB2_AL4_TYPE_CHART, 18u * 18u), s->level, &m->self, lead),
-                            repelled);
-    s32 adx = iabs32(player->gPos.x - s->gridX);
-    s32 adz = iabs32(player->gPos.z - s->gridZ);
+                            repelled, running);
+    s32 dx = (s32)player->gPos.x - (s32)s->gridX;
+    s32 dz = (s32)player->gPos.z - (s32)s->gridZ;
+    s32 adx = iabs32(dx);
+    s32 adz = iabs32(dz);
+    u32 faceDir = (u32)(GetActorFaceDirection(s->actor) & 3u);
     u32 sameLayer = (player->gPos.y == s->gridY) ? 1u : 0u;
     u32 onTerrain = (terrain == (int)s->encType) ? 1u : 0u;
+    u32 aware = (m->aggroState != OW_AGGRO_IDLE && m->aggroState != OW_AGGRO_SEARCHING) ? 1u : 0u;
+    u32 sensed = (aware != 0u || ow_can_detect(dx, dz, faceDir, 4, running) != 0u) ? 1u : 0u;
     u32 pursued = ow_pursuit_step(&m->pursuit, player->gPos.x, player->gPos.z,
-                                  s->gridX, s->gridZ, sameLayer && onTerrain);
-    u32 noticeWait = ow_notice_ticks(tier, react, repelActive, h);
+                                  s->gridX, s->gridZ, sameLayer && sensed && (onTerrain || react < 0));
+    u32 noticeWait = ow_notice_ticks(tier, react, repelActive, h, running);
     u32 searchWait = s_ow_tier_search_min[tier] + (((h >> 9) & 7u) * 7u);
     u8 mark = OW_MARK_CLEAR;
     u32 act = ow_threat_step(pursued, tier, m->pursuit.nature,
-                             react, sameLayer, adx, adz, onTerrain,
+                             react, sameLayer, dx, dz, faceDir, running, onTerrain,
                              s_ow_tier_give_up[tier], noticeWait, searchWait,
                              &m->aggroState, &m->aggroWait, &mark);
 
@@ -995,7 +1019,8 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 leadLevel
         ow_init_map_ctx(&ctx, field, player);
         if (!ctx.g3dMapper || !ctx.encSys || !ctx.mapMatrix || !ctx.eventData) return FALSE;
         u16 walkCmd = ACTION_COMMAND_WALK_4F;
-        u8 stepWait = ow_move_pace(tier, m->baseSpe + pursued * OW_PURSUIT_SPEED_BONUS,
+        u8 stepWait = ow_move_pace(tier,
+                                   m->baseSpe + pursued * OW_PURSUIT_SPEED_BONUS + running * OW_RUN_SPEED_BONUS,
                                    h, tick, FALSE, &walkCmd);
         int dir = ow_flee_direction(&ctx, s, follower, h >> 12);
         if (dir >= 0) ow_step_actor(s, m, dir, walkCmd);
@@ -1025,7 +1050,8 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 leadLevel
     ow_init_map_ctx(&ctx, field, player);
     if (!ctx.g3dMapper || !ctx.encSys || !ctx.mapMatrix || !ctx.eventData) return FALSE;
     u16 walkCmd = ACTION_COMMAND_WALK_4F;
-    u8 stepWait = ow_move_pace(tier, m->baseSpe + pursued * OW_PURSUIT_SPEED_BONUS,
+    u8 stepWait = ow_move_pace(tier,
+                               m->baseSpe + pursued * OW_PURSUIT_SPEED_BONUS + running * OW_RUN_SPEED_BONUS,
                                h, tick, TRUE, &walkCmd);
     int dir = ow_chase_direction(&ctx, s, follower);
     if (dir >= 0) ow_step_actor(s, m, dir, walkCmd);
@@ -1116,6 +1142,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
         sOwWander.realClockInit = 0;
         sOwWander.aBuf = 0;
         sOwWander.holdSlot = 0;
+        sOwWander.runTimer = 0;
         sOwWander.tick = 1u;
         prevTick = 0;
         curTick = 1u;
@@ -1222,15 +1249,16 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
     /* Explicit interaction takes priority over a pounce. */
     BOOL pounce = FALSE;
     if (!interactSlot && lastValidSlot && curRealTick >= sOwWander.reactPauseUntil) {
-        int terrain = bb2_decide_encounter_type_by_terrain(FieldPlayer_GetTileTypeUnder(player), 0);
+        int terrain = ow_player_terrain(field, player, playerActor);
         OwCombatant lead;
         u32 leadLevel = ow_lead(gsys, &lead);
         BOOL repelActive = ow_is_repel_active(gsys);
+        u32 running = ow_run_noise_step(FieldActor_GetActionCommand(playerActor), &sOwWander.runTimer);
         for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
             OwEncSlot *s = &sOwState.slots[i];
             if (sOwWander.holdSlot == i + 1u) continue;
             if (s->objCode && s->actor &&
-                ow_react_tick(field, playerActor, i, leadLevel, &lead, terrain, repelActive, realAdv, curRealTick)) {
+                ow_react_tick(field, playerActor, i, leadLevel, &lead, terrain, repelActive, running, realAdv, curRealTick)) {
                 interactSlot = s;
                 interactIdx = i;
                 pounce = TRUE;
@@ -1265,6 +1293,7 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
                     sOwWander.realClockInit = 0u;
                     sOwWander.aBuf = 0u;
                     sOwWander.holdSlot = 0u;
+                    sOwWander.runTimer = 0u;
                     for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
                         sOwWander.motion[i].aggroState = OW_AGGRO_IDLE;
                         sOwWander.motion[i].aggroWait = 0u;
