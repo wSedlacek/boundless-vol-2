@@ -736,27 +736,6 @@ def patch_intro_text(raw: bytes, volume: str) -> bytes:
     })
 
 
-# Key System unlock messages (a/0/0/2[67]): explain what Easy / Challenge Mode actually do
-# instead of the vanilla Infrared key-trading blurb (every key is always unlocked: always_unlocked_keys).
-_EASY_MODE_EXPLAIN = (
-    'Easy Mode turns off level caps\nand lets you use Bag items[SCROLL]\nin Trainer battles.[PAGE]\n'
-    'You can also pick the Shift\nbattle style, and Trainers\'[SCROLL]\nPokémon will be lower level.[PAGE]'
-)
-_CHALLENGE_MODE_EXPLAIN = (
-    'Like Normal Mode, it has level\ncaps, the Set battle style, and[SCROLL]\nno Bag items in Trainer battles.[PAGE]\n'
-    'But Trainers\' Pokémon will be\nhigher level, and Gym Leaders[SCROLL]\nand bosses bring tougher teams.[PAGE]'
-)
-KEY_SYSTEM_UNLOCK_TEXT_UPDATES: dict[int, list[int]] = {
-    # Key received via Unova Link Key System
-    85: _gen5_dialogue('The Easy Key opened\nthe lock.[PAGE]\nEasy Mode can now\nbe selected.[PAGE]\n' + _EASY_MODE_EXPLAIN),
-    86: _gen5_dialogue('The Challenge Key opened\nthe lock.[PAGE]\nChallenge Mode can now\nbe selected.[PAGE]\n' + _CHALLENGE_MODE_EXPLAIN),
-    # Key obtained in the field
-    89: _gen5_dialogue('Obtained the Easy Key.[PAGE]\nEasy Mode can now\nbe selected.[PAGE]\n' + _EASY_MODE_EXPLAIN),
-    90: _gen5_dialogue('Obtained the Challenge Key.[PAGE]\nChallenge Mode can now\nbe selected.[PAGE]\n' + _CHALLENGE_MODE_EXPLAIN),
-    107: _gen5_dialogue('Obtained the Easy Key.[PAGE]\n' + _EASY_MODE_EXPLAIN),
-    108: _gen5_dialogue('Obtained the Challenge Key.[PAGE]\n' + _CHALLENGE_MODE_EXPLAIN),
-}
-
 # Start Menu New Game warning (a/0/0/2[371]): vanilla Gen V says you cannot save over an
 # existing file. With SaveControl_IsNewGameOverSave stubbed, saving overwrites — update the copy.
 START_MENU_TEXT_UPDATES: dict[int, str] = {
@@ -1329,8 +1308,8 @@ def build_fast_pokecenter_script(orig_1231: bytes) -> bytes:
 
 def remove_mom_key_gift(orig_856: bytes) -> bytes:
     """Drop the Easy/Challenge Key gift and difficulty picker Mom adds before you leave home
-    (a/0/5/6[856] @ 0x0308..0x0363): every key is always unlocked (always_unlocked_keys) and
-    the difficulty is changed from Unova Link. A jump to the walk-out keeps every offset."""
+    (a/0/5/6[856] @ 0x0308..0x0363): difficulty is chosen on New Game and locked to the save.
+    A jump to the walk-out keeps every offset."""
     assert len(orig_856) == 3784, f'Unexpected a/0/5/6[856] len {len(orig_856)}'
     gift = bytes.fromhex('3c 00 00 04 37 00 00 00 01 00 00 00 3f 00 b0 02 00 00 b0 02 01 00')
     assert orig_856[0x0308:0x031E] == gift, f'Unexpected a/0/5/6[856]@0x0308 key gift: {orig_856[0x0308:0x031E].hex()}'
@@ -2736,7 +2715,6 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n002_bb.files[442] = patch_gen5_text_table(bytes(n002_bb.files[442]), POKEDEX_TRUNCATED_ENTRY_FIXES)
     n002_bb.files[54] = patch_intro_text(bytes(n002_bb.files[54]), 'I')
     n002_bb.files[375] = patch_gen5_text_table(bytes(n002_bb.files[375]), ABILITY_DESC_UPDATES)
-    n002_bb.files[67] = patch_gen5_text_table(bytes(n002_bb.files[67]), KEY_SYSTEM_UNLOCK_TEXT_UPDATES)
     n002_bb.files[371] = patch_gen5_text_table(bytes(n002_bb.files[371]), START_MENU_TEXT_UPDATES)
     deluxe_polish = load_deluxe_dialogue_polish()
     for bank_id, repl in deluxe_polish['a/0/0/2'].items():
@@ -2747,7 +2725,6 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         f'  Merged a/0/0/2: Battle Scan [2] + Intro BW1 trainer prompts [54] + '
         f'{len(POKEDEX_TRUNCATED_ENTRY_FIXES)} truncated Pokédex fixes [442] + '
         f'{len(ABILITY_DESC_UPDATES)} ability descriptions [375] + '
-        f'{len(KEY_SYSTEM_UNLOCK_TEXT_UPDATES)} Key System unlock explanations [67] + '
         f'{len(START_MENU_TEXT_UPDATES)} New Game overwrite warning [371] + '
         f'{polish_002_cnt} Deluxe prose polish lines {sorted(deluxe_polish["a/0/0/2"])}'
     )

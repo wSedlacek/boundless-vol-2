@@ -87,25 +87,6 @@ void vol3_campaign_apply_era_protagonist(void)
     bb2_set_alt_style(vol3_playing_hilbert() ? 2u : 0u);
 }
 
-static uint8_t sVol3NewGameDifficulty = GAME_DIFFICULTY_NORMAL;
-
-void vol3_campaign_set_new_game_difficulty(uint8_t difficulty)
-{
-    if (difficulty <= GAME_DIFFICULTY_CHALLENGE) {
-        sVol3NewGameDifficulty = difficulty;
-    }
-}
-
-uint8_t vol3_campaign_get_new_game_difficulty(void)
-{
-    return sVol3NewGameDifficulty;
-}
-
-void vol3_campaign_apply_new_game_difficulty(SaveControl *save)
-{
-    SetGameDifficulty(getKeyInfoSaveBlk(save), sVol3NewGameDifficulty);
-}
-
 bool vol3_campaign_load_new_game_spawn(ZoneSpawnInfo *spawn)
 {
     if (!vol3_is_bw1_era()) {
@@ -741,7 +722,10 @@ u16 vol3_memory_link_get_var(u16 index)
 const u16 *vol3_memory_link_get_player_name(void)
 {
     const Vol3SaveState *st = vol3_save_get_state();
-    return (st != NULL) ? st->bw1_player_name : NULL;
+    if (st != NULL && st->bw1_player_name[0] != 0u && st->bw1_player_name[0] != 0xFFFFu) {
+        return st->bw1_player_name;
+    }
+    return bb2_default_memory_link_player_name();
 }
 
 u32 vol3_bw1_remap_arc_file(u32 arcId, u32 fileId)

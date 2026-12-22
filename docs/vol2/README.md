@@ -7,7 +7,7 @@
 > **Starting a New Save (Required for Vol. II):** Always start a **fresh save file** for Vol. II. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Vol. II save leaves older party Pokémon with outdated abilities and movesets.
 
 ## Difficulty Modes & Built-In QoL
-Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
+Choose your difficulty when starting a **New Game** (locked to that save; Memory Link is always active on all volumes):
 
 | Mode | Level Caps | Battle Rules | Enemy Scaling |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
 
 Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md)** · at-cap expectations: [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) · Battle AI FAQ: [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md).
 
-- **Mid-Run Switching:** Stepping up from Easy safely pauses EXP on over-capped Pokémon until your next badge; stepping down to Easy immediately lifts caps and unlocks Shift/Bag.
+- **Save-Tied Difficulty:** Difficulty is set on New Game and tied to the save file—changing difficulty requires starting a New Game, and starting a New Game without saving never alters an existing saved game's difficulty.
 - **Built-In QoL Controls:** Hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
 
 ## Progression, Level Caps & Field Unlocks

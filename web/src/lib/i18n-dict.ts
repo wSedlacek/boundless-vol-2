@@ -339,12 +339,6 @@ export const PHRASE_DICT: Record<string, LangRow> = {
     es: 'Comparador Pokémon',
     ja: 'ポケモン比較',
   },
-  'save vault & memory link': {
-    fr: 'Coffre & Chronoliens',
-    it: 'Archivio e Asse dei Ricordi',
-    es: 'Bóveda y Nexo Recuerdo',
-    ja: 'セーブ保管庫・思い出リンク',
-  },
 
   // Table Headers & Reference Appendices
   type: { fr: 'Type', it: 'Tipo', es: 'Tipo', ja: 'タイプ' },

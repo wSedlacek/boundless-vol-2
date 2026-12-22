@@ -11,6 +11,7 @@ B2_Config_SetBattleStyle             = 0x02008A71;
 B2_Config_SetButtonMode              = 0x02008AD1;
 B2_SaveData_GetEventWork             = 0x0200A5E5;
 B2_SaveData_GetKeySystem             = 0x020104A5;
+B2_KeySystem_SetDifficulty           = 0x02010515;
 B2_KeySystem_GetDifficulty           = 0x02010529;
 B2_GameSys_GetGameData               = 0x02016AD9;
 B2_GameData_GetPlayerState           = 0x020171F5;

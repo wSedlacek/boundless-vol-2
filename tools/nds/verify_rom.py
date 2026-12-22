@@ -20,7 +20,7 @@ from tools.nds.build_patch import (
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
     remap_def_move_addr, load_ost_patch_data, build_ost_pwt, build_ost_sdat, extract_autoloads,
     DEF_OV168_BG_START, DEF_OV168_BG_END, DEF_OV168_BG_LOAD_BL,
-    ABILITY_DESC_UPDATES, patch_intro_text, KEY_SYSTEM_UNLOCK_TEXT_UPDATES,
+    ABILITY_DESC_UPDATES, patch_intro_text,
     START_MENU_TEXT_UPDATES, MOVE_DESC_TYPO_UPDATES, POKEDEX_TRUNCATED_ENTRY_FIXES,
     DIALOGUE_TYPO_FIXES_003_170, GOLDENROD_RADIO_TOWER_SCRIPT_IDX,
     load_deluxe_dialogue_polish,
@@ -691,10 +691,6 @@ def main():
             expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESCRIPTIONS if with_vol2 else ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[375]), [1] + list(ABILITY_DESC_UPDATES.keys()), 'a/0/0/2[375]')
-        elif idx == 67:
-            expected_67 = patch_gen5_text_table(bytes(n002_col.files[67]), KEY_SYSTEM_UNLOCK_TEXT_UPDATES)
-            assert bytes(n002_enh.files[67]) == expected_67, 'a/0/0/2[67] Key System unlock text mismatch!'
-            _verify_gen5_forward_key(bytes(n002_enh.files[67]), [1] + list(KEY_SYSTEM_UNLOCK_TEXT_UPDATES.keys()), 'a/0/0/2[67]')
         elif idx == 371:
             expected_371 = patch_gen5_text_table(bytes(n002_col.files[371]), START_MENU_TEXT_UPDATES)
             assert bytes(n002_enh.files[371]) == expected_371, 'a/0/0/2[371] New Game overwrite warning mismatch!'

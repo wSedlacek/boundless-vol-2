@@ -1,7 +1,6 @@
 import { formatHours } from '../text-utils';
 import { readStored, writeStored } from '../storage';
 import { downloadBytes } from '../download';
-import { stripDesmumeFooter } from './save-parser';
 import { campaignBadgeCounts, badgeScore } from './campaign-badges';
 import { profileButton } from '../components/ui/button/profile-button';
 import { Effect, Option, Schema } from 'effect';
@@ -9,9 +8,8 @@ import { t } from '../i18n';
 import { confirmation, profileChecks } from '../profile-controls.svelte';
 import { mountShinyCounter } from '../profile-popups';
 import { deleteSnapshot, listSnapshots, readSnapshot, saveSnapshot, togglePin, vaultArchive } from '../save-vault';
-import { crc16 } from './save-parser';
 import type { LiveBattleOpponent } from './save-parser';
-import { SH_STORE_KEY, getButtonEl, getDocumentPiP, getEl, getSelectEl, trainerKey } from './dom-helpers';
+import { SH_STORE_KEY, getDocumentPiP, getEl, getSelectEl, trainerKey } from './dom-helpers';
 import type { ComboHandle, ProfileRuntimeCtx, ShinyHuntState, ShinyVaultController } from './dom-helpers';
 
 const SH_ODDS: ReadonlyArray<readonly [number, number]> = [
@@ -65,7 +63,7 @@ function fmtShTime(sec: number): string {
 }
 
 export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultController {
-  const { DEX, DEX_BY_I, MON_IMG, esc, getShinyImg, showGuideToast } = ctx.deps;
+  const { DEX, DEX_BY_I, MON_IMG, esc, getShinyImg } = ctx.deps;
   const PF = ctx.pf;
 
   const SH: ShinyHuntState = {
@@ -591,186 +589,6 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
     ctx.pfToast('Removed backup snapshot.');
   };
 
-  // Memory Link Activator (direct 1-click unlock without requiring a .sav, plus optional local .sav/.dsv patcher @ 0x7F000)
-  let _mlBytes: Uint8Array | null = null;
-  let _mlName = 'save.sav';
-
-  function pfSyncMemoryLinkUi(): void {
-    const pill = getEl('ml-status-pill');
-    const msg = getEl('ml-msg');
-    const uBtn = getButtonEl('ml-unlock-btn');
-    const dlBtn = getButtonEl('ml-apply-btn');
-    if (PF.memoryLink) {
-      if (pill) {
-        pill.className = 'pf-pill is-ok';
-        pill.textContent = 'Unlocked';
-      }
-      if (uBtn) {
-        uBtn.className = 'pf-btn pf-btn-sm pf-emerald';
-        uBtn.innerHTML = '<svg class="ui-ic" aria-hidden="true"><use href="#ic-check"/></svg> Memory Link Unlocked';
-      }
-      if (msg && !msg.textContent?.trim()) {
-        msg.textContent =
-          'Memory Link is unlocked for your profile (N’s Pokémon, flashback scenes & Cheren/Bianca extras enabled).';
-      }
-    } else {
-      if (pill) {
-        pill.className = 'pf-pill';
-        pill.textContent = 'Ready';
-      }
-      if (uBtn) {
-        uBtn.className = 'pf-btn pf-btn-sm pf-emerald';
-        uBtn.innerHTML = '<svg class="ui-ic" aria-hidden="true"><use href="#ic-link"/></svg> Unlock Memory Link';
-      }
-    }
-    if (dlBtn) {
-      dlBtn.hidden = !_mlBytes;
-    }
-  }
-
-  window.pfUnlockMemoryLinkDirect = function pfUnlockMemoryLinkDirect(): void {
-    const msg = getEl('ml-msg');
-    const pill = getEl('ml-status-pill');
-    const dlBtn = getButtonEl('ml-apply-btn');
-    const wasUnlocked = Boolean(PF.memoryLink);
-    PF.memoryLink = true;
-    ctx.savePfState({ immediate: true });
-    const sentWireless = ctx.liveSync.sendWsJson({ type: 'unlock_memory_link' });
-    let stagedSave = false;
-    const lastBytes = ctx.getLastRawSaveBytes();
-    if (!_mlBytes && lastBytes && stripDesmumeFooter(lastBytes)) {
-      const dv = new DataView(lastBytes.buffer, lastBytes.byteOffset, lastBytes.byteLength);
-      const alreadyOnSave =
-        lastBytes[0x7_f0_00] !== 0 &&
-        lastBytes[0x7_f0_00] !== 0xff &&
-        crc16(lastBytes, 0x7_f0_00, 0x1c) === dv.getUint16(0x7_f0_1e, true);
-      if (!alreadyOnSave) {
-        _mlBytes = new Uint8Array(lastBytes);
-        _mlName = `${(PF.trainer || 'boundless_b2').replaceAll(/[^a-z0-9_-]/gi, '') || 'save'}_memorylink.sav`;
-        stagedSave = true;
-      }
-    }
-    if (pill) {
-      pill.className = 'pf-pill is-ok';
-      pill.textContent = 'Unlocked';
-    }
-    if (msg) {
-      if (sentWireless) {
-        msg.textContent = 'Memory Link unlocked and sent to your connected 3DS via LiveSync!';
-      } else if (stagedSave) {
-        msg.textContent =
-          'Memory Link unlocked! Your loaded save is also ready  -  click Download Patched Copy if you want a patched .sav.';
-      } else {
-        msg.textContent =
-          'Memory Link unlocked  -  N’s Pokémon, flashback scenes & Cheren/Bianca extras are active. No save upload needed.';
-      }
-    }
-    if (dlBtn) {
-      dlBtn.hidden = !_mlBytes;
-      dlBtn.disabled = !_mlBytes;
-    }
-    pfSyncMemoryLinkUi();
-    if (!wasUnlocked || sentWireless) {
-      ctx.addJournal(
-        '<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-link"/></svg>',
-        sentWireless ? 'Unlocked Memory Link wirelessly on 3DS' : 'Unlocked Unova Memory Link',
-      );
-    }
-    if (typeof showGuideToast === 'function') {
-      showGuideToast(sentWireless ? 'Memory Link unlocked on 3DS!' : 'Memory Link unlocked!');
-    }
-  };
-
-  window.pfInspectMemoryLink = async function pfInspectMemoryLink(
-    inp: { files?: FileList | Array<File> | null; value: string } | null,
-  ): Promise<void> {
-    const f = inp?.files?.[0];
-    if (!f) {
-      return;
-    }
-    const msg = getEl('ml-msg');
-    const pill = getEl('ml-status-pill');
-    const btn = getButtonEl('ml-apply-btn');
-    const bytes = new Uint8Array(await f.arrayBuffer());
-    if (inp) {
-      inp.value = '';
-    }
-    if (!stripDesmumeFooter(bytes)) {
-      if (pill) {
-        pill.className = 'pf-pill is-err';
-        pill.textContent = 'Unsupported';
-      }
-      if (msg) {
-        msg.textContent = 'Use a 1 MiB (Vol. 2) or 2 MiB (Vol. 3) Boundless .sav or DeSmuME .dsv file.';
-      }
-      if (btn) {
-        btn.hidden = true;
-        btn.disabled = true;
-      }
-      return;
-    }
-    // Check Gen 5 Memory Link block at 0x7F000 (size 0x20, CRC at +0x1E)
-    const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const hasMl =
-      bytes[0x7_f0_00] !== 0 &&
-      bytes[0x7_f0_00] !== 0xff &&
-      crc16(bytes, 0x7_f0_00, 0x1c) === dv.getUint16(0x7_f0_1e, true);
-    if (hasMl) {
-      PF.memoryLink = true;
-      ctx.savePfState({ immediate: true });
-      _mlBytes = null;
-      if (pill) {
-        pill.className = 'pf-pill is-ok';
-        pill.textContent = 'Already Active';
-      }
-      if (msg) {
-        msg.textContent = 'Memory Link is already active on this save file  -  no modification needed!';
-      }
-      if (btn) {
-        btn.hidden = true;
-        btn.disabled = true;
-      }
-      pfSyncMemoryLinkUi();
-      return;
-    }
-    _mlBytes = bytes;
-    _mlName = f.name.replace(/(\.[^.]+)$/, '_memorylink$1');
-    if (pill) {
-      pill.className = 'pf-pill is-warn';
-      pill.textContent = 'Ready to Patch';
-    }
-    if (msg) {
-      msg.textContent =
-        'Save loaded. Click Download Patched Copy to export a Memory Link-enabled copy (original stays untouched).';
-    }
-    if (btn) {
-      btn.hidden = false;
-      btn.disabled = false;
-    }
-  };
-
-  window.pfDownloadMemoryLinkCopy = function pfDownloadMemoryLinkCopy(): void {
-    if (!_mlBytes) {
-      return;
-    }
-    const out = new Uint8Array(_mlBytes);
-    const dv = new DataView(out.buffer);
-    // Activate standard B2W2 Memory Link unlocked flags block at 0x7F000 + update CRC-16
-    out.fill(0, 0x7_f0_00, 0x7_f0_20);
-    out[0x7_f0_00] = 0x01;
-    out[0x7_f0_01] = 0xff;
-    out[0x7_f0_02] = 0xff;
-    dv.setUint16(0x7_f0_1e, crc16(out, 0x7_f0_00, 0x1c), true);
-    downloadBytes(out, _mlName);
-    PF.memoryLink = true;
-    ctx.savePfState({ immediate: true });
-    pfSyncMemoryLinkUi();
-    ctx.addJournal(
-      '<svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-link"/></svg>',
-      `Generated Memory Link patched save copy: ${_mlName}`,
-    );
-  };
-
   function mountShinyControls(): void {
     const shHost = getEl('sh-target-combo');
     if (shHost) {
@@ -815,6 +633,5 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
     shOnLiveShinyCaught,
     pfSaveBackupBytes,
     pfRenderBackups,
-    pfSyncMemoryLinkUi,
   };
 }

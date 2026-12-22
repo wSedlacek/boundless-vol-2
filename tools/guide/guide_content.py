@@ -476,10 +476,10 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                 'Fan Club Chairman a well-trained Pokémon for an Exp. Share, Cleanse Tag or King’s Rock. To wake Heatran (Lv '
                 '66) in Reversal Mountain, bring the Magma Stone from Route 18.'
             )),
-            ('✨ Musharna & White Key', (
-                'Visit the Dreamyard on a Friday after driving out Team Skull for a Shiny Lv 66 Musharna. Once you’ve cleared '
-                'all 10 Black Tower areas, ask the lobby researcher for the White Key. Activate it under Unova Link → Keys to '
-                'change Black City and Black Tower into White Forest and White Treehollow.'
+            # TODO: Explore how to handle Black City / White Forest switching without Key System.
+            ('✨ Musharna & Black Tower', (
+                'Visit the Dreamyard on a Friday after driving out Team Skull for a Shiny Lv 66 Musharna. Clear all 10 '
+                'Black Tower areas to battle Benga for a Shiny Gible at Floccesy Town.'
             )),
             ('Lillie’s Necrozma Fusers', (
                 'Catch Necrozma in a Grade 4 Ultra Wormhole. Have it follow you into Juniper’s Lab in Nuvema Town and talk to '

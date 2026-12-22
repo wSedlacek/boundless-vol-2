@@ -35,10 +35,6 @@ void vol3_toggle_time_map(void);
 void vol3_travel_to_era(GameSystem *gsys, u16 zone);
 bool vol3_prepare_partner(GameData *gd);
 void vol3_switch_trainer(GameSystem *gsys);
-/* The start menu's difficulty, applied after a New Game imports the Unova Link keys. */
-void vol3_campaign_set_new_game_difficulty(uint8_t difficulty);
-uint8_t vol3_campaign_get_new_game_difficulty(void);
-void vol3_campaign_apply_new_game_difficulty(SaveControl *save);
 bool vol3_campaign_load_new_game_spawn(ZoneSpawnInfo *spawn);
 
 /* Context-aware runtime ID relocation while active_era == VOL3_ERA_BW1. */

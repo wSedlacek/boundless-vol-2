@@ -108,6 +108,7 @@ BW2_THUMB(B2_Config_SetBattleStyle, fn_void_ptr_u32);
 BW2_THUMB(B2_Config_SetButtonMode, fn_void_ptr_u32);
 BW2_THUMB(B2_SaveData_GetEventWork, fn_ptr_ptr);
 BW2_THUMB(B2_SaveData_GetKeySystem, fn_ptr_ptr);
+BW2_THUMB(B2_KeySystem_SetDifficulty, fn_void_ptr_u32);
 BW2_THUMB(B2_KeySystem_GetDifficulty, fn_u32_ptr);
 
 BW2_THUMB(B2_GameSys_GetGameData, fn_ptr_ptr);
