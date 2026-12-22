@@ -7,11 +7,14 @@ Handles linked git worktrees sharing read-only caches (`build/upstream`,
 """
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import os
+import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +63,179 @@ def sha256_file(path: str | Path) -> str:
 def sha1_file(path: str | Path) -> str:
     with open(path, "rb") as stream:
         return hashlib.file_digest(stream, "sha1").hexdigest()
+
+
+_CLONEFILE_FN = None
+_CLONEFILE_CHECKED = False
+
+
+def global_store_root() -> Path:
+    """Return the cross-worktree content-addressed global cache root."""
+    override = os.environ.get("BW2_CACHE_DIR")
+    if override:
+        return Path(override).expanduser().resolve()
+    return (Path.home() / ".cache" / "boundless-vol-2").resolve()
+
+
+def global_store_dir(name: str, *, create: bool = True) -> Path:
+    """Return a named subdirectory inside the cross-worktree global store."""
+    rel = Path(name)
+    if rel.is_absolute() or ".." in rel.parts or not rel.parts:
+        raise ValueError(f"Invalid global store name: {name!r}")
+    target = global_store_root() / rel
+    if create:
+        target.mkdir(parents=True, exist_ok=True)
+    return target
+
+
+def prune_lru(
+    directory: Path,
+    *,
+    max_entries: int,
+    pattern: str = "*",
+    sidecar_suffixes: tuple[str, ...] = (),
+) -> int:
+    """Remove oldest entries in `directory` beyond `max_entries` (best-effort, concurrent-safe)."""
+    if max_entries < 1 or not directory.is_dir():
+        return 0
+    entries: list[tuple[int, Path]] = []
+    for entry in directory.glob(pattern):
+        name = entry.name
+        if name.startswith(".") or name.endswith((".tmp", ".lock")):
+            continue
+        if sidecar_suffixes and any(name.endswith(s) for s in sidecar_suffixes):
+            continue
+        try:
+            entries.append((entry.stat().st_mtime_ns, entry))
+        except OSError:
+            continue
+    if len(entries) <= max_entries:
+        return 0
+    entries.sort(key=lambda pair: pair[0], reverse=True)
+    removed = 0
+    for _, old in entries[max_entries:]:
+        try:
+            if old.is_dir() and not old.is_symlink():
+                shutil.rmtree(old, ignore_errors=True)
+            else:
+                old.unlink(missing_ok=True)
+            for sfx in sidecar_suffixes:
+                sidecar = old.with_suffix(old.suffix + sfx)
+                sidecar.unlink(missing_ok=True)
+            removed += 1
+        except OSError:
+            continue
+    return removed
+
+
+def _get_clonefile_fn():
+    global _CLONEFILE_FN, _CLONEFILE_CHECKED
+    if not _CLONEFILE_CHECKED:
+        _CLONEFILE_CHECKED = True
+        if sys.platform == "darwin":
+            try:
+                lib = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+                fn = lib.clonefile
+                fn.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint32]
+                fn.restype = ctypes.c_int
+                _CLONEFILE_FN = fn
+            except (OSError, AttributeError):
+                _CLONEFILE_FN = None
+    return _CLONEFILE_FN
+
+
+def try_apfs_clone(src: Path, dst: Path) -> bool:
+    """Attempt a zero-copy APFS clonefile(2) of a file or directory on macOS."""
+    fn = _get_clonefile_fn()
+    if fn is None or dst.exists() or dst.is_symlink():
+        return False
+    target = src.resolve() if src.is_symlink() else src
+    rc = fn(os.fsencode(target), os.fsencode(dst), 0)
+    return rc == 0
+
+
+def clone_or_copy(src: Path, dst: Path, *, allow_symlink: bool = False) -> str:
+    """Populate `dst` from `src` using APFS COW clone when possible, falling back to symlink or copy."""
+    if try_apfs_clone(src, dst):
+        return "clone"
+    target = src.resolve() if src.is_symlink() else src
+    if allow_symlink:
+        dst.symlink_to(target)
+        return "symlink"
+    if target.is_dir():
+        shutil.copytree(target, dst, symlinks=True)
+    else:
+        shutil.copy2(target, dst)
+    return "copy"
+
+
+def stage_file(src: Path, dst: Path) -> str:
+    """Atomically stage file `src` to `dst` using APFS zero-copy clone when available."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{dst.name}.", suffix=".tmp", dir=dst.parent)
+    os.close(fd)
+    tmp = Path(tmp_name)
+    tmp.unlink(missing_ok=True)
+    try:
+        mode = clone_or_copy(src, tmp, allow_symlink=False)
+        os.replace(tmp, dst)
+        return mode
+    except Exception:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
+def default_jobs(cap: int | None = None) -> int:
+    """Return parallel job count honoring BW2_MAX_JOBS while leaving headroom for concurrent worktrees."""
+    override = os.environ.get("BW2_MAX_JOBS", "").strip()
+    if override.isdigit() and int(override) >= 1:
+        jobs = int(override)
+    else:
+        cpus = os.cpu_count() or 4
+        if cpus >= 6:
+            jobs = cpus - 2
+        elif cpus >= 3:
+            jobs = cpus - 1
+        else:
+            jobs = 1
+    if cap is not None:
+        jobs = min(jobs, max(1, int(cap)))
+    return max(1, jobs)
+
+
+def ccache_env_for_build(
+    base_dir: Path,
+    *,
+    compilers: tuple[str, ...] = (),
+    env: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """Return build env wired to the global ccache store if `ccache` is installed."""
+    out = dict(os.environ if env is None else env)
+    if out.get("NO_CCACHE") == "1":
+        return out
+    ccache = shutil.which("ccache", path=out.get("PATH"))
+    if not ccache:
+        return out
+    out.setdefault("CCACHE_DIR", str(global_store_dir("ccache")))
+    out["CCACHE_BASEDIR"] = str(Path(base_dir).resolve())
+    out["CCACHE_NOHASHDIR"] = "1"
+    if compilers:
+        shim_dir = global_store_dir("ccache-bin")
+        ccache_path = Path(ccache).resolve()
+        for name in compilers:
+            link = shim_dir / name
+            try:
+                if link.is_symlink() and link.resolve() == ccache_path:
+                    continue
+                tmp = shim_dir / f".{name}.{os.getpid()}.tmp"
+                tmp.unlink(missing_ok=True)
+                tmp.symlink_to(ccache_path)
+                os.replace(tmp, link)
+            except OSError:
+                continue
+        path_parts = [p for p in out.get("PATH", "").split(os.pathsep) if p and p != str(shim_dir)]
+        out["PATH"] = os.pathsep.join([str(shim_dir), *path_parts])
+    return out
 
 
 def main_repo_root(repo: Path = ROOT) -> Path | None:

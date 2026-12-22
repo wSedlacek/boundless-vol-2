@@ -4,7 +4,9 @@ SHELL := /bin/zsh
 .DEFAULT_GOAL := help
 .NOTPARALLEL:
 
-PYTHON  ?= $(shell [ -x .venv/bin/python3 ] && echo .venv/bin/python3 || echo python3)
+MAIN_REPO := $(shell d=$$(git rev-parse --git-common-dir 2>/dev/null); if [ "$$d" = ".git" ]; then pwd; elif [ -n "$$d" ]; then dirname "$$d"; fi)
+export PYTHONPYCACHEPREFIX ?= $(or $(BW2_CACHE_DIR),$(HOME)/.cache/boundless-vol-2)/pycache
+PYTHON  ?= $(shell if [ -x .venv/bin/python3 ]; then echo .venv/bin/python3; elif [ -n "$(MAIN_REPO)" ] && [ -x "$(MAIN_REPO)/.venv/bin/python3" ]; then echo "$(MAIN_REPO)/.venv/bin/python3"; else echo python3; fi)
 XDELTA3 ?= xdelta3
 ARM_CC  ?= $(shell [ -x /usr/bin/clang ] && echo /usr/bin/clang || echo clang)
 LLVM_SEARCH := $(shell for d in "" "$(HOME)/.swiftly/bin/" "/opt/homebrew/opt/llvm/bin/" "/usr/local/opt/llvm/bin/" "$(HOME)/Library/Developer/Toolchains/swift-latest.xctoolchain/usr/bin/"; do \
@@ -64,8 +66,11 @@ doctor: ## Check the NDS, 3DS and web environment
 	$(PYTHON) tools/doctor.py
 
 setup: ## Create .venv with the Python dependencies
-	python3 -m venv .venv
-	.venv/bin/pip install --upgrade pip -r requirements.txt
+	@if command -v uv >/dev/null 2>&1; then \
+		uv venv .venv && uv pip install --python .venv/bin/python3 -r requirements.txt; \
+	else \
+		python3 -m venv .venv && .venv/bin/pip install --upgrade pip -r requirements.txt; \
+	fi
 
 bootstrap: ## Fetch the pinned 3DS upstreams
 	$(PYTHON) tools/port/bootstrap.py
@@ -313,7 +318,7 @@ $(WEB_DATA):
 	$(UNPACK_WEB)
 
 $(WEB_MODULES):
-	cd web && bun install
+	cd web && bun install --frozen-lockfile --prefer-offline
 
 $(MAP_RENDER): tools/guide/nds_map_render.c
 	@mkdir -p $(@D)

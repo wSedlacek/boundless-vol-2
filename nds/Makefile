@@ -2,6 +2,13 @@
 # Included from the root Makefile.
 
 NDS_BUILD  := build/nds
+NDS_CCACHE := $(if $(filter 1,$(NO_CCACHE)),,$(shell command -v ccache 2>/dev/null))
+ifneq ($(NDS_CCACHE),)
+NDS_CCACHE_ENV := CCACHE_DIR="$(or $(BW2_CACHE_DIR),$(HOME)/.cache/boundless-vol-2)/ccache" CCACHE_BASEDIR="$(CURDIR)" CCACHE_NOHASHDIR=1
+NDS_CC := $(NDS_CCACHE_ENV) $(NDS_CCACHE) $(ARM_CC)
+else
+NDS_CC := $(ARM_CC)
+endif
 NDS_ARCH   := -target armv5te-none-eabi -mthumb -march=armv5te
 NDS_CFLAGS := $(NDS_ARCH) -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -Werror -Inds/include -Ishared
 NDS_OPT    := -Os
@@ -23,7 +30,7 @@ $(PAYLOAD_OBJS) $(VOL2_ABILITY_OBJS): NDS_OPT := -Oz -flto
 
 $(NDS_BUILD)/%.o: %.c
 	@mkdir -p $(@D)
-	$(ARM_CC) $(NDS_CFLAGS) $(NDS_OPT) -MMD -MP -c $< -o $@
+	$(NDS_CC) $(NDS_CFLAGS) $(NDS_OPT) -MMD -MP -c $< -o $@
 
 $(NDS_BUILD)/%.o: %.s
 	@mkdir -p $(@D)

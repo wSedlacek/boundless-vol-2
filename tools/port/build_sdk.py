@@ -12,7 +12,7 @@ import time
 from bootstrap import ROOT
 from prepare_project import sync_prepared_tree, load_compat_manifest, resolve_local_3d_bgs, PATCHES, PROJECT_FILES
 from toolchain import toolchain, VERSIONS, undefined_symbols
-from tools.workspace import sha256_file
+from tools.workspace import ccache_env_for_build, default_jobs as _workspace_default_jobs, sha256_file, stage_file
 
 
 def resolve_build_games(game: str | None, compat: str | None) -> list[str]:
@@ -28,7 +28,7 @@ def resolve_build_games(game: str | None, compat: str | None) -> list[str]:
 
 
 def default_jobs() -> int:
-    return max(1, os.cpu_count() or 8)
+    return _workspace_default_jobs()
 
 
 def resolve_git_commit() -> str:
@@ -91,6 +91,11 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
     sync_info = sync_prepared_tree(workspace, compat=compat, clean=clean, local_3d_bgs=local_3d_bgs)
     sync_sec = round(time.monotonic() - sync_t0, 2)
     source = workspace
+    env = ccache_env_for_build(
+        source,
+        compilers=('arm-none-eabi-gcc', 'arm-none-eabi-g++'),
+        env=env,
+    )
     bg_tag = ', 3D BGs=local' if local_3d_src is not None else ''
     print(
         f'{game}: synced {stage_dir} ({sync_info["mode"]}, {sync_info["changed_files"]} file(s), {sync_sec}s{bg_tag}); '
@@ -146,8 +151,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         for archive in (source / 'port/build/3ds').rglob('*.a'):
             relative = archive.relative_to(source / 'port/build/3ds')
             target = output / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(archive.read_bytes())
+            stage_file(archive, target)
             report['archives'][str(relative)] = sha256_file(target)
         if stage == 'resident':
             program = 'Black-And-White-2-3DS-resident'
@@ -156,7 +160,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
                 if suffix == 'smdh':
                     binary = source / 'port/build/3ds/game/Black-And-White-2-3DS.smdh'
                 target = output / f'{game}-resident.{suffix}'
-                target.write_bytes(binary.read_bytes())
+                stage_file(binary, target)
                 report[suffix + '_sha256'] = sha256_file(target)
             nm = Path(env['DEVKITARM']) / 'bin/arm-none-eabi-nm'
             required, weak = undefined_symbols(subprocess.check_output(

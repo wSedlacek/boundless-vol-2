@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from tools.workspace import sha256_file, shared_dirs  # noqa: E402
+from tools.workspace import default_jobs, global_store_dir, prune_lru, sha256_file, shared_dirs, stage_file  # noqa: E402
 
 HOST_DIR = ROOT / "build" / "host"
 CACHE_DIR = ROOT / "build" / "texcache-cache"
@@ -29,6 +29,7 @@ PATCHES = (
     ROOT / "patches" / "port" / "0004-nitro-3d-geometry-engine.patch",
 )
 GEN_SRC = ROOT / "tools" / "port" / "gen_texcache.c"
+
 
 
 def _builder_key() -> str:
@@ -112,18 +113,22 @@ def build_or_stage_texcache(
 
     cache_name = f"texcache-{cache_key}.bin"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    for cache_dir in shared_dirs(CACHE_DIR, "build/texcache-cache"):
+    store_dir = global_store_dir("texcache")
+    for cache_dir in (store_dir, *shared_dirs(CACHE_DIR, "build/texcache-cache")):
         hit = cache_dir / cache_name
         if hit.is_file() and hit.stat().st_size > 40:
-            shutil.copy2(hit, dest)
+            try:
+                os.utime(hit, None)
+            except OSError:
+                pass
+            stage_file(hit, dest)
             print(f"[texcache] cache hit ({hit.stat().st_size // 1024} KB) -> {dest}")
             return dest
 
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cached = CACHE_DIR / cache_name
+    cached = store_dir / cache_name
 
-    n_threads = threads or min(max(os.cpu_count() or 4, 1), 16)
-    with tempfile.TemporaryDirectory(dir=CACHE_DIR) as tmp:
+    n_threads = threads or default_jobs(cap=16)
+    with tempfile.TemporaryDirectory(dir=store_dir) as tmp:
         tmp_cache = Path(tmp) / cache_name
         cmd = [
             str(gen_bin),
@@ -140,7 +145,8 @@ def build_or_stage_texcache(
             cmd.append("--verify")
         subprocess.run(cmd, check=True)
         os.replace(tmp_cache, cached)
-    shutil.copy2(cached, dest)
+    prune_lru(store_dir, max_entries=6, pattern="texcache-*.bin")
+    stage_file(cached, dest)
     return dest
 
 

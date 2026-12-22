@@ -127,6 +127,17 @@ class ReleaseSafetyTests(unittest.TestCase):
                     build_cia.publish_directory(staged, destination)
             self.assertEqual((destination / 'old.cia').read_bytes(), b'old package')
 
+            # Successful repeated publications prune older cia-backups beyond max_backups=1.
+            with mock.patch.object(build_cia, 'ROOT', root):
+                for idx in range(3):
+                    nxt = root / f'stage-{idx}'
+                    nxt.mkdir()
+                    (nxt / 'new.cia').write_bytes(f'pkg-{idx}'.encode())
+                    build_cia.publish_directory(nxt, destination)
+                backups = list((root / 'build/cia-backups').glob('cia.*'))
+                self.assertEqual(len(backups), 1)
+                self.assertEqual((destination / 'new.cia').read_bytes(), b'pkg-2')
+
     def test_install_refuses_a_save_changed_after_conversion(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

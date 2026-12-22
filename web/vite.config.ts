@@ -110,8 +110,9 @@ function inlineBootShellPlugin(): Plugin {
     const ssrServer = await createServer({
       configFile: false,
       root: __dirname,
-      // Builds can run alongside HMR. The shell's optimizer must never replace the live client chunks.
-      cacheDir: 'node_modules/.vite/boot-shell',
+      // Builds can run alongside HMR. Keep Vite's optimizer cache worktree-local
+      // so web/node_modules can be symlinked read-only from the global Bun store.
+      cacheDir: '.vite/boot-shell',
       resolve: {
         alias: {
           $lib: path.resolve(__dirname, 'src/lib'),
@@ -208,7 +209,7 @@ function spaFallbackPlugin(): Plugin {
 }
 
 export default defineConfig({
-  cacheDir: 'node_modules/.vite/guide',
+  cacheDir: '.vite/guide',
   base: '/',
   test: {
     // Keep the cold search-index budget independent of concurrent worker startup on CI.

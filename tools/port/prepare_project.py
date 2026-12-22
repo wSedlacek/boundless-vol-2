@@ -3,6 +3,7 @@
 
 The fetched game checkout, input ROMs and repository sources are never rewritten.
 """
+import fcntl
 import hashlib
 import json
 import os
@@ -14,7 +15,14 @@ import tempfile
 
 from bootstrap import ROOT
 from import_ezequiel import execute
-from tools.workspace import find_local_patch_file, resolve_upstream_dir, search_roots, sha256_file
+from tools.workspace import (
+    find_local_patch_file,
+    global_store_dir,
+    prune_lru,
+    resolve_upstream_dir,
+    search_roots,
+    sha256_file,
+)
 
 
 def resolve_local_3d_bgs(compat: str | None, *, local_3d_bgs: bool | None = None) -> Path | None:
@@ -228,6 +236,62 @@ def load_compat_manifest(compat_name, _seen=None):
     }
 
 
+def ensure_shared_pokebw2_res(commit: str) -> Path:
+    """Extract read-only `pokebw2/res/` once per commit into the global store."""
+    store_root = global_store_dir('pokebw2-res')
+    entry_dir = store_root / commit
+    res_dir = entry_dir / 'res'
+    ready_stamp = entry_dir / '.ready'
+    if ready_stamp.is_file() and res_dir.is_dir():
+        try:
+            os.utime(entry_dir, None)
+        except OSError:
+            pass
+        return res_dir
+
+    lock_file = store_root / f'.{commit}.lock'
+    with lock_file.open('a') as lock_fh:
+        fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+        if ready_stamp.is_file() and res_dir.is_dir():
+            return res_dir
+        staging = Path(tempfile.mkdtemp(prefix=f'.stage-{commit[:12]}-', dir=store_root))
+        try:
+            with tempfile.TemporaryFile() as archive:
+                subprocess.run(
+                    ['git', '-C', str(resolve_upstream_dir('pokebw2')), 'archive', commit, 'res'],
+                    stdout=archive,
+                    check=True,
+                )
+                archive.seek(0)
+                with tarfile.open(fileobj=archive, mode='r:') as tree:
+                    tree.extractall(staging, filter='data')
+            (staging / '.ready').write_text(f'{commit}\n', encoding='utf-8')
+            if entry_dir.exists():
+                shutil.rmtree(entry_dir, ignore_errors=True)
+            staging.rename(entry_dir)
+        except Exception:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise
+        prune_lru(store_root, max_entries=2)
+    return res_dir
+
+
+def _link_shared_res(workspace: Path, commit: str) -> None:
+    """Point `workspace/res` at the shared read-only `pokebw2/res/` store for `commit`."""
+    shared_res = ensure_shared_pokebw2_res(commit)
+    dst = workspace / 'res'
+    if dst.is_symlink():
+        try:
+            if dst.resolve() == shared_res.resolve():
+                return
+        except OSError:
+            pass
+        dst.unlink()
+    elif dst.exists():
+        shutil.rmtree(dst)
+    dst.symlink_to(shared_res, target_is_directory=True)
+
+
 def prepare_upstream(source, *, include_res=True):
     """Export the pinned game and import the pinned 3DS port into an empty tree beneath build/."""
     source = Path(source).resolve()
@@ -244,13 +308,14 @@ def prepare_upstream(source, *, include_res=True):
         execute(ROOT, reference, 'check', component)
     source.mkdir(parents=True, exist_ok=True)
     game = lock['sources']['pokebw2']
-    paths_to_export = SOURCE_PATHS if include_res else CODE_SOURCE_PATHS
     with tempfile.TemporaryFile() as archive:
         subprocess.run(['git', '-C', str(resolve_upstream_dir('pokebw2')),
-                        'archive', game['commit'], *paths_to_export], stdout=archive, check=True)
+                        'archive', game['commit'], *CODE_SOURCE_PATHS], stdout=archive, check=True)
         archive.seek(0)
         with tarfile.open(fileobj=archive, mode='r:') as tree:
             tree.extractall(source, filter='data')
+    if include_res:
+        _link_shared_res(source, game['commit'])
     for component in components:
         selected = spec if component is None else spec['components'][component]
         manifest = json.loads((ROOT / selected['manifest']).read_text())
@@ -456,19 +521,18 @@ def sync_prepared_tree(
         state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
         return {'mode': 'fresh', 'changed_files': len(tracked)}
 
-    # Incremental patch sync: stage fresh code+port tree (skipping 140k read-only res/ files
-    # unless pokebw2 commit changed!), overwrite ONLY changed bytes, keeping `port/build/` intact!
+    # Incremental patch sync: stage fresh code+port tree and link shared read-only res/
+    # (skipping 140k res/ files completely!), overwrite ONLY changed bytes, keeping `port/build/` intact!
     pokebw2_commit = json.loads((ROOT / 'upstream.lock').read_text())['sources']['pokebw2']['commit']
-    need_res = (prev_state.get('pokebw2_commit') != pokebw2_commit) or not (workspace / 'res').is_dir()
+    _link_shared_res(workspace, pokebw2_commit)
     stage_parent = workspace.parent
     stage_parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.stage-sync-', dir=stage_parent) as tmp:
         stage = Path(tmp)
-        prepare(stage, compat=compat, include_res=need_res, local_3d_bgs=local_3d_bgs)
+        prepare(stage, compat=compat, include_res=False, local_3d_bgs=local_3d_bgs)
         new_tracked: list[str] = []
         changed = 0
-        scan_dirs = (*SOURCE_PATHS, 'port') if need_res else (*CODE_SOURCE_PATHS, 'port')
-        for top in scan_dirs:
+        for top in (*CODE_SOURCE_PATHS, 'port'):
             sub = stage / top
             if not sub.is_dir():
                 continue
@@ -478,8 +542,7 @@ def sync_prepared_tree(
                 rel = src.relative_to(stage)
                 if rel.parts[:2] == ('port', 'build'):
                     continue
-                if rel.parts[0] != 'res':
-                    new_tracked.append(str(rel))
+                new_tracked.append(str(rel))
                 if _copy_if_changed(src, workspace / rel):
                     changed += 1
         old_tracked = set(prev_state.get('tracked_files', []))

@@ -11,8 +11,10 @@ from pathlib import Path
 # Keep the list explicit, even when a parent directory is entirely ignored.
 OUTPUTS = {
     "build": (
-        "nds", "cia-variants", "workspaces", "project", "host", "clip_roms",
-        "nds-state-cache", "handoff.json", ".handoff-cache.json",
+        "nds", "cia-variants", "cia-backups", "workspaces", "project", "host", "clip_roms",
+        "nds-state-cache", "texcache-cache", "vol3", "release", "preview",
+        "headless_tmp", "guide_assets", "parity", "replays/apps",
+        "handoff.json", ".handoff-cache.json",
     ),
     "web": ("dist", "dist-lib", "storybook-static", ".vite", "node_modules"),
     "relay": ("target", "build"),
