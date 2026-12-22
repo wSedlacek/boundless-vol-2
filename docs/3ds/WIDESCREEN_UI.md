@@ -48,9 +48,9 @@
      at the very top right on wide screens (`allowWide`), with the optional PICA200 FPS counter badge (`fps_counter`)
      positioned cleanly to its left.
 
-## Widescreen Layout Coverage (108 Validated Tables)
+## Widescreen Layout Coverage (109 Validated Tables)
 
-All **108 production layout tables** pass `python3 tools/port/check_wide_layout.py <prepared-source>` across visible and
+All **109 production layout tables** pass `python3 tools/port/check_wide_layout.py <prepared-source>` across visible and
 scrolling rows.
 
 | Family | Upper Presentation Behavior | Verification Status |
@@ -75,7 +75,7 @@ scrolling rows.
 ## Validation Commands
 
 ```sh
-# Validate all 108 production layout tables on a prepared source tree
+# Validate all 109 production layout tables on a prepared source tree
 PYTHONPATH=.:tools/port python3 -c "from pathlib import Path; import prepare_project as pp; pp.prepare(Path('build/tmp-layout'))"
 python3 tools/port/check_wide_layout.py build/tmp-layout
 rm -rf build/tmp-layout

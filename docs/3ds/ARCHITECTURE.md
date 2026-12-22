@@ -381,7 +381,7 @@ make game
 | --- | --- | --- |
 | Upstream import integrity | Byte-identical check of all 1,652 imported files under `3ds_port/` | `make import-check` |
 | Host unit & contract suite | Save ABI, capture contract, VRAM ownership, widescreen layout contracts, pack format, CIA recipes, release safety | `make test-3ds-host` (`298` tests + `tools/port/test_pack.py` + `tools/port/build_cia.py --validate-only`) |
-| Widescreen layout validator | All 108 production widescreen layout tables | `python3 tools/port/check_wide_layout.py build/workspaces/black2-boundless-b2/resident` |
+| Widescreen layout validator | All 109 production widescreen layout tables | `python3 tools/port/check_wide_layout.py build/workspaces/black2-boundless-b2/resident` |
 | Clean native builds | Black 2, White 2, and `boundless-b2` resident `.3dsx`/ELF/CIA with zero unresolved symbols | `make game`, `make boundless`, `tools/port/build_sdk.py`, `tools/port/build_cia.py` |
 | Reference emulator parity | Cartridge save round-trip & observed input-clock LCD epoch comparisons against `melonref` | `tools/port/run_resident_replay.py`, `tools/port/melonref/` |
 | Live emulator & hardware validation | Azahar route sweeps during development; physical New 3DS XL checks (stereo, 800×240, HOME resume, real frame pacing) tracked in [FEATURE_STATUS.md](FEATURE_STATUS.md) | Azahar (`make test-3ds`) + physical New 3DS XL |

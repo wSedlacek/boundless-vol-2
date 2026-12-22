@@ -149,3 +149,16 @@ diff --git a/src/field/map/map_zone_change.c b/src/field/map/map_zone_change.c
  #if defined(SDK_PORT_3DS)
      {
          extern void LiveSyncGame_OnZoneChanged(u16 zoneId);
+diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
+--- a/src/app/pokedex/pokedex.c
++++ b/src/app/pokedex/pokedex.c
+@@ -559,4 +559,9 @@
+     Pokedex_FreeHabitatList(data);
+     PokedexCommon_BuildHabitatSummary(habitat, summary);
++    // Before Route 1, the area cursor has no habitat marks to frame.
++    if (summary->count == 0) {
++        summary->result = AWARDS_RESULT_NATIONAL;
++        return STATE_AFTER_AWARDS;
++    }
+     QueueGameProc(data->procManager, OVERLAY_ID(304), &PokedexAreaList_ProcFunctions, summary);
+     return Pokedex_SetNextState(data, STATE_AFTER_AWARDS);
