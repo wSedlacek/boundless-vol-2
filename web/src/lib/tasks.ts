@@ -14,7 +14,7 @@ export function optional<A>(start: () => Promise<A>): Effect.Effect<A | null> {
 
 export const parallel = { concurrency: 'unbounded' } as const;
 
-export type PrefetchSource = () => Promise<void | Record<string, string>>;
+type PrefetchSource = () => Promise<void | Record<string, string>>;
 
 // Prefetches belong to the shared cache, independent of the active view.
 export function prefetch(...sources: ReadonlyArray<PrefetchSource>): void {
@@ -33,7 +33,7 @@ export function whenIdle(run: () => void): () => void {
   return () => window.clearTimeout(timer);
 }
 
-export interface LazyModuleOptions {
+interface LazyModuleOptions {
   readonly onStart?: () => void;
   readonly onError?: (error: Cause.UnknownError) => void;
 }
@@ -67,7 +67,7 @@ export function lazyModule<A>(
   };
 }
 
-export interface ResilientModuleOptions {
+interface ResilientModuleOptions {
   readonly isActive: () => boolean;
   readonly onStart?: () => void;
   readonly onError?: (stale: boolean) => void;
@@ -75,7 +75,7 @@ export interface ResilientModuleOptions {
   readonly reloadOnStale?: () => boolean;
 }
 
-export interface ResilientModuleHandle {
+interface ResilientModuleHandle {
   readonly load: () => Promise<void>;
   readonly preload: () => Promise<void>;
 }

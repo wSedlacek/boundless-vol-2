@@ -9,8 +9,10 @@ import { enhancedImages } from '@sveltejs/enhanced-img';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { router } from 'sv-router/vite-plugin';
 import { guideDefinesPlugin } from './guide-defines';
+import { stampBuiltServiceWorker } from './sw-stamp';
 import { buildUnifiedChapterCardHtml } from './src/lib/guide/editorial-chapters';
 import type { RenderedBootShell } from './src/lib/ssr-boot-shell';
+import { REF_PAGES, TOOL_PAGES, pathForRefPage } from './src/lib/page-routes';
 import { syncShell } from './src/lib/sync-shell';
 import lintDebt from './tools/oxlint/lint-debt.json' with { type: 'json' };
 
@@ -184,6 +186,23 @@ function spaFallbackPlugin(): Plugin {
       const fallbackPath = path.join(distDir, '404.html');
 
       fs.copyFileSync(indexPath, fallbackPath);
+      stampBuiltServiceWorker(distDir);
+      const meta = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'src/generated/meta.json'), 'utf8'));
+      const chapters = meta.guideSections
+        .filter(({ id }: { id: string }) => /^ch-\d+$/u.test(id))
+        .map(({ id }: { id: string }) => `/guide/vol2/${id}`);
+      const pages = ['/', '/dex', '/map', '/patcher', '/features', '/methodology', '/credits'];
+      const urls = [
+        ...pages,
+        ...TOOL_PAGES.map((p) => p.path),
+        ...REF_PAGES.map((p) => pathForRefPage(p.id)),
+        ...chapters,
+      ];
+      const entries = urls.map((url) => `  <url><loc>https://boundless.pokebw.dev${url}</loc></url>`).join('\n');
+      fs.writeFileSync(
+        path.join(distDir, 'sitemap.xml'),
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`,
+      );
     },
   };
 }
@@ -525,6 +544,7 @@ export default defineConfig({
                   return 'living-dex';
                 }
 
+                // Shared by the calculator and route planner. Inside the profile bundle it would pass the size limit.
                 if (id.endsWith('/damage-calc.ts')) {
                   return 'damage-calc';
                 }
@@ -537,7 +557,6 @@ export default defineConfig({
                   id.endsWith('/bw1_gifts.json') ||
                   id.endsWith('/vol3-editorial.ts') ||
                   id.endsWith('/vol3-guide-data.ts') ||
-                  id.endsWith('/guide/chapter-names.ts') ||
                   id.endsWith('/vol3-lookup.ts') ||
                   id.endsWith('/vol3-walkthrough.ts')
                 ) {
@@ -546,10 +565,6 @@ export default defineConfig({
 
                 if (id.endsWith('/editorial-art-contours.ts')) {
                   return 'guide-art-contours';
-                }
-
-                if (id.endsWith('/damage-calc.ts')) {
-                  return 'damage-calc';
                 }
 
                 if (id.includes('/src/lib/guide/editorial') || id.endsWith('/editorial-art.ts')) {

@@ -61,7 +61,7 @@ export function boxNameOffset(base: number, boxIdx: number): number {
   return base + (boxIdx < 24 ? 0x00_04 + boxIdx * 40 : 0x3_5f_00 + (boxIdx - 24) * 40);
 }
 
-export interface LivingDexSlotInfo {
+interface LivingDexSlotInfo {
   origBox: number;
   origSlot: number;
   species: number; // National Dex 1..1025
@@ -72,7 +72,7 @@ export interface LivingDexSlotInfo {
   raw136: Uint8Array;
 }
 
-export interface LivingDexBoxPreview {
+interface LivingDexBoxPreview {
   boxIndex: number;
   name: string;
   rangeLabel: string;
@@ -108,7 +108,7 @@ export interface LivingDexPlan {
   boxes: Array<LivingDexBoxPreview>;
 }
 
-export interface LivingDexTargetEntry {
+interface LivingDexTargetEntry {
   key: string; // `${natDex}-${form}`
   natDex: number;
   form: number;

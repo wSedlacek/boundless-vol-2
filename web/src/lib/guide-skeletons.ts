@@ -3,7 +3,7 @@
 // Uses dedicated `.gs-*` classes so guide-engine sticky-header/tracker/anchor queries
 // Never accidentally match skeleton placeholders.
 
-export type VBlockCardKind =
+type VBlockCardKind =
   | 'route'
   | 'bt-route'
   | 'area'
@@ -55,7 +55,7 @@ function heightAttr(h?: number): string {
 
 // Individual Box Skeleton Builders (Exact Match to Real Cards)
 
-export function buildRouteCardSkeleton(height?: number, compact = false): string {
+function buildRouteCardSkeleton(height?: number, compact = false): string {
   return (
     `<div class="gs-card gs-route-card${compact ? ' is-bt' : ''}" data-vb-skel="1"${heightAttr(height)}>` +
     `<div class="gs-rs-hdr flex flex-wrap justify-between items-center gap-2 py-2.5 px-3.5 [background:linear-gradient(90deg,_#f8fafc_0%,_#f1f5f9_100%)] [border-bottom:1px_solid_#cbd5e1]">` +
@@ -100,7 +100,7 @@ export function buildRouteCardSkeleton(height?: number, compact = false): string
   );
 }
 
-export function buildAreaCardSkeleton(height?: number, isRod = false): string {
+function buildAreaCardSkeleton(height?: number, isRod = false): string {
   return (
     `<div class="gs-card gs-area-card${isRod ? ' is-rod' : ''}" data-vb-skel="1"${heightAttr(height)}>` +
     `<div class="gs-area-hdr flex items-center justify-between gap-2 pb-2 [border-bottom:1px_solid_#e2e8f0]">` +
@@ -123,7 +123,7 @@ export function buildAreaCardSkeleton(height?: number, isRod = false): string {
   );
 }
 
-export function buildMilestoneBossSkeleton(height?: number): string {
+function buildMilestoneBossSkeleton(height?: number): string {
   return (
     `<div class="gs-card gs-boss-card" data-vb-skel="1"${heightAttr(height)}>` +
     `<div class="gs-mp-topbar flex items-center justify-between gap-2.5 [padding:10px_22px_9px] [border-bottom:1px_solid_#e2e8f0] [background:linear-gradient(135deg,_#ffffff_0%,_#f8fafc_100%)]">` +
@@ -176,7 +176,7 @@ function buildMonMiniCardSkeleton(): string {
   );
 }
 
-export function buildBossTeamPaneSkeleton(height?: number): string {
+function buildBossTeamPaneSkeleton(height?: number): string {
   return (
     `<div class="gs-boss-pane flex flex-col gap-3 py-1 px-0" data-vb-skel="1"${heightAttr(height)}>` +
     `<div class="gs-sk gs-subhdr"></div>` +
@@ -185,7 +185,7 @@ export function buildBossTeamPaneSkeleton(height?: number): string {
   );
 }
 
-export function buildBentoSkeleton(height?: number): string {
+function buildBentoSkeleton(height?: number): string {
   return `<div class="gs-bento grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3" data-vb-skel="1"${heightAttr(height)}>${repeatHtml(
     2,
     () =>
@@ -201,7 +201,7 @@ export function buildBentoSkeleton(height?: number): string {
   )}</div>`;
 }
 
-export function buildWtStageSkeleton(height?: number): string {
+function buildWtStageSkeleton(height?: number): string {
   return (
     `<div class="gs-card gs-wt-stage" data-vb-skel="1"${heightAttr(height)}>` +
     `<div class="gs-wt-hdr flex items-center gap-2.5"><div class="gs-sk gs-pill gs-w-xs"></div><div class="gs-sk gs-line gs-w-45"></div></div>` +
@@ -211,7 +211,7 @@ export function buildWtStageSkeleton(height?: number): string {
   );
 }
 
-export function buildMiniBossSkeleton(height?: number): string {
+function buildMiniBossSkeleton(height?: number): string {
   return (
     `<div class="gs-card gs-mb-card" data-vb-skel="1"${heightAttr(height)}>` +
     `<div class="gs-mp-topbar flex items-center justify-between gap-2.5 [padding:10px_22px_9px] [border-bottom:1px_solid_#e2e8f0] [background:linear-gradient(135deg,_#ffffff_0%,_#f8fafc_100%)]"><div class="gs-sk gs-pill gs-w-sm"></div><div class="gs-sk gs-chip"></div></div>` +
@@ -229,7 +229,7 @@ export function buildMiniBossSkeleton(height?: number): string {
   );
 }
 
-export function buildEvBeatSkeleton(height?: number): string {
+function buildEvBeatSkeleton(height?: number): string {
   return (
     `<div class="gs-card gs-ev-card" data-vb-skel="1"${heightAttr(height)}>` +
     `<div class="gs-wt-hdr flex items-center gap-2.5"><div class="gs-sk gs-pill gs-w-xs"></div><div class="gs-sk gs-line gs-w-55"></div></div>` +
@@ -255,7 +255,7 @@ export function buildGiftCardSkeleton(height?: number): string {
   );
 }
 
-export function buildSecretsBoxSkeleton(height?: number): string {
+function buildSecretsBoxSkeleton(height?: number): string {
   return (
     `<div class="gs-card gs-wt-secrets" data-vb-skel="1"${heightAttr(height)}>` +
     `<div class="gs-rs-hdr flex flex-wrap justify-between items-center gap-2 py-2.5 px-3.5 [background:linear-gradient(90deg,_#f8fafc_0%,_#f1f5f9_100%)] [border-bottom:1px_solid_#cbd5e1]"><div class="gs-sk gs-line gs-w-45"></div><div class="gs-sk gs-pill gs-w-xs"></div></div>` +
@@ -629,7 +629,7 @@ export function parseVBlockCardsAttr(attr: string | null | undefined): Array<VBl
 }
 
 const cardTemplates = new Map<VBlockCardSpec['kind'], string>();
-export function renderVBlockCard(spec: VBlockCardSpec): string {
+function renderVBlockCard(spec: VBlockCardSpec): string {
   if (spec.height !== undefined) {
     return renderCardTemplate(spec);
   }
@@ -707,17 +707,17 @@ export function buildVBlockSkeletonHtml(specs: Array<VBlockCardSpec>): string {
   return out;
 }
 
-export interface SkeletonClassListLike {
+interface SkeletonClassListLike {
   contains: (token: string) => boolean;
 }
 
-export interface SkeletonChildLike {
+interface SkeletonChildLike {
   readonly classList: SkeletonClassListLike;
   readonly dataset?: DOMStringMap | Record<string, string | undefined>;
   getBoundingClientRect: () => { readonly height: number };
 }
 
-export interface SkeletonSiblingLike {
+interface SkeletonSiblingLike {
   readonly tagName: string;
   readonly textContent: string | null;
   readonly classList: SkeletonClassListLike;
@@ -733,7 +733,7 @@ export interface SkeletonElementLike {
   readonly children: ArrayLike<SkeletonChildLike>;
 }
 
-export function classifyMountedChild(el: { readonly classList: SkeletonClassListLike }): VBlockCardKind {
+function classifyMountedChild(el: { readonly classList: SkeletonClassListLike }): VBlockCardKind {
   const cl = el.classList;
 
   if (cl.contains('boss-spread') && cl.contains('milestone-page')) {

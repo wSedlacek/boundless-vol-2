@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BrandEmblem from '$lib/components/layout/BrandEmblem.svelte';
   import { chapterPath } from '$lib/chapter-path';
   import TopbarShortcut from '$lib/components/layout/TopbarShortcut.svelte';
   import CloseButton from '$lib/components/ui/button/close-button.svelte';
@@ -19,10 +20,7 @@
   import { appState, setGuideEdition, TRK } from '../lib/state.svelte';
   import type { GuideEdition } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
-  import { VOL3_HILBERT_CHAPTERS } from '../lib/vol3-walkthrough';
-
-  import { buildChapterTimeline, chapterStops } from '../lib/vol3-timeline';
-  import { staticAnchorId } from '../lib/vol3-lookup';
+  import { ACT_ONE_CHAPTERS } from '../lib/act-one-index';
 
   import { journeySteps } from '../lib/guide/journey-steps';
   const activeMilestones = $derived(journeySteps(appState.edition));
@@ -104,25 +102,11 @@
     order: number;
   }
 
-  const actChapter = $derived(VOL3_HILBERT_CHAPTERS.find((c) => c.id === selectedChapterId));
+  const actChapter = $derived(ACT_ONE_CHAPTERS.find((c) => c.id === selectedChapterId));
   let activeChapterItems = $derived.by((): ZoneIndexItem[] => {
     const v3Ch = actChapter;
     if (v3Ch) {
-      const items = chapterStops(buildChapterTimeline(v3Ch)).map<ZoneIndexItem>(({ id, label, isBoss }, order) => ({
-        id,
-        label,
-        kind: isBoss ? 'boss' : 'zone',
-        order,
-      }));
-      for (const st of v3Ch.statics) {
-        items.push({
-          id: staticAnchorId(st.species),
-          kind: 'boss',
-          label: `★ ${st.species} · Lv ${st.level}`,
-          order: items.length,
-        });
-      }
-      return items;
+      return v3Ch.stops.map(({ id, label, isBoss }, order) => ({ id, label, kind: isBoss ? 'boss' : 'zone', order }));
     }
     if (!idMapData) {
       return [];
@@ -245,11 +229,14 @@
     w().jumpToGuideAnchor?.(anchorId);
   }
 
-  function selectEdition(next: GuideEdition) {
+  async function selectEdition(next: GuideEdition) {
     if (appState.edition === next) {
       return;
     }
-    setGuideEdition(next);
+    await setGuideEdition(next);
+    if (appState.edition !== next) {
+      return;
+    }
     if (next === 'vol3' && appState.view === 'guide') {
       activeChapterId = 'v3-ch-1';
       selectedChapterId = activeChapterId;
@@ -435,29 +422,7 @@
             : 'Boundless Black 2 Vol. II · Back to Top of Strategy Guide'}
           onclick={goGuideTop}
         >
-          <svg class="wm-emblem" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 1.75L22.25 12L12 22.25L1.75 12Z"
-              fill="var(--wm-accent)"
-              fill-opacity="0.1"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linejoin="miter"
-            />
-            <path
-              d="M12 4.6L19.4 12L12 19.4L4.6 12Z"
-              stroke="var(--wm-accent)"
-              stroke-opacity="0.45"
-              stroke-width="0.9"
-            />
-            <path d="M2.2 12H5.6M18.4 12H21.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" />
-            <path
-              d="M8.5 8.5H15.5M8.5 15.5H15.5M10.1 8.5V15.5M13.9 8.5V15.5"
-              stroke="var(--wm-accent)"
-              stroke-width="1.75"
-              stroke-linecap="square"
-            />
-          </svg>
+          <BrandEmblem class="wm-emblem" size={22} />
           <span class="wm-serif">Boundless</span>
         </a>
 

@@ -1,3 +1,4 @@
+import { readStored, writeStored } from './storage';
 import { ITEM_ICONS, replaceUiEmojis } from './assets';
 import { extractCoverStatsHtml, stripCoverHeader } from './cover-html';
 import { upgradeChapterChecklistsAndStoryBeats } from './guide/editorial-extras';
@@ -5,25 +6,17 @@ import { TRK, trackerPctKey, appState } from './state.svelte';
 export { COVER_BADGE, COVER_SUB, COVER_TITLE_HTML, extractCoverStatsHtml, stripCoverHeader } from './cover-html';
 
 export function getSavedTrkPct(): string {
-  try {
-    const v = localStorage.getItem(trackerPctKey(appState.edition));
+  const v = readStored(trackerPctKey(appState.edition));
 
-    if (v && /^\d+(?:\.\d+)?$/.test(v)) {
-      return v;
-    }
-  } catch {
-    /* ignore storage error */
+  if (v && /^\d+(?:\.\d+)?$/.test(v)) {
+    return v;
   }
 
   return '0';
 }
 
 export function saveTrkPct(pct: number): void {
-  try {
-    localStorage.setItem(trackerPctKey(appState.edition), String(pct));
-  } catch {
-    /* ignore storage error */
-  }
+  writeStored(trackerPctKey(appState.edition), String(pct));
 }
 
 /**

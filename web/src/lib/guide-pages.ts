@@ -1,6 +1,6 @@
 import { journeySteps } from './guide/journey-steps';
 import type { GuideEdition } from './state.svelte';
-import { actOneChapterForAnchor } from './vol3-timeline';
+import { actOneChapterForAnchor } from './act-one-index';
 import { writable } from 'svelte/store';
 
 export const activeActChapter = writable('');

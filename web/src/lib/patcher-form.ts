@@ -31,11 +31,11 @@ export function resolveCompanionSpec(selectedRelease: PatchReleaseEntry | null |
   return DEFAULT_BB2_COMPANION_SPEC;
 }
 
-export type BuildSource = 'hosted' | 'custom';
+type BuildSource = 'hosted' | 'custom';
 
 export type OutputPlatform = 'nds-rom' | '3ds-cia';
 
-export interface PatcherFormState {
+interface PatcherFormState {
   source: BuildSource;
   platform: OutputPlatform;
   volume: 1 | 2;

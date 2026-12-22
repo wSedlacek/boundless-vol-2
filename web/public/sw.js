@@ -1,8 +1,9 @@
-const CACHE_VERSION = 'v56';
-const CACHE_NAME = `bb2-vol2-guide-${CACHE_VERSION}`;
-const DATA_CACHE_NAME = `bb2-vol2-guide-data-${CACHE_VERSION}`;
-const ASSET_CACHE_NAME = `bb2-vol2-guide-assets-${CACHE_VERSION}`;
-const ART_CACHE_NAME = `bb2-vol2-guide-art-${CACHE_VERSION}`;
+const SHELL_VERSION = 'dev-shell';
+const CONTENT_VERSION = 'dev-content';
+const CACHE_NAME = `bb2-vol2-guide-${SHELL_VERSION}`;
+const DATA_CACHE_NAME = `bb2-vol2-guide-data-${CONTENT_VERSION}`;
+const ASSET_CACHE_NAME = `bb2-vol2-guide-assets-${CONTENT_VERSION}`;
+const ART_CACHE_NAME = `bb2-vol2-guide-art-${CONTENT_VERSION}`;
 const ACTIVE_CACHES = new Set([CACHE_NAME, DATA_CACHE_NAME, ASSET_CACHE_NAME, ART_CACHE_NAME]);
 const MAX_DATA_ENTRIES = 160;
 const MAX_ASSET_ENTRIES = 800;
@@ -21,6 +22,7 @@ const STATIC_PREFIXES = [
   '/tr/',
   '/items/',
   '/ui/',
+  '/media/',
   '/icons/',
 ];
 const APP_PATH_HEADS = new Set([
@@ -70,11 +72,17 @@ async function pruneCache(cache, maxEntries) {
     return;
   }
 }
+const PRUNE_INTERVAL = 25;
+const writes = new Map();
 async function putBounded(cacheName, maxEntries, req, res) {
   try {
     const cache = await caches.open(cacheName);
     await cache.put(req, res);
-    await pruneCache(cache, maxEntries);
+    const count = writes.get(cacheName) ?? 0;
+    writes.set(cacheName, count + 1);
+    if (count % PRUNE_INTERVAL === 0) {
+      await pruneCache(cache, maxEntries);
+    }
   } catch {
     return;
   }
@@ -88,8 +96,7 @@ self.addEventListener('install', (event) => {
           cache.addAll(['/index.html', '/manifest.webmanifest']).catch(() => {}),
           cache.addAll(['/licenses.txt']).catch(() => {}),
         ]),
-      )
-      .then(async () => self.skipWaiting()),
+      ),
   );
 });
 self.addEventListener('activate', (event) => {
@@ -205,7 +212,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   const isCacheable = STATIC_PREFIXES.some((p) => url.pathname.startsWith(p)) || url.pathname.endsWith('.webmanifest');
-  if (!isCacheable) {
+  if (!isCacheable || url.pathname.endsWith('.mp4')) {
     return;
   }
   const isDataBucket = DATA_PREFIXES.some((p) => url.pathname.startsWith(p));
@@ -231,7 +238,7 @@ self.addEventListener('fetch', (event) => {
       }
       const isUnhashedAsset =
         !url.search &&
-        ['/mon/', '/shiny/', '/tr/', '/items/', '/ani/', '/extras/'].some((p) => url.pathname.startsWith(p));
+        ['/mon/', '/shiny/', '/tr/', '/items/', '/ani/', '/media/', '/extras/'].some((p) => url.pathname.startsWith(p));
       return fetch(req, isUnhashedAsset ? { cache: 'no-cache' } : undefined).then((res) => {
         const contentType = (res.headers.get('content-type') ?? '').toLowerCase();
         const isHtml = contentType.includes('text/html') || contentType.includes('application/xhtml');

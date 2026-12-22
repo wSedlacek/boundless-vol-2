@@ -15,6 +15,7 @@ import {
 import type { Vol3Bw2Route } from './vol3-walkthrough';
 import type { Vol3GiftOrTrade } from './vol3-editorial';
 import { normalizeKey } from './text-utils';
+import { routeAnchorId, bossAnchorId, staticAnchorId, backtrackAnchor } from './vol3-anchors';
 
 const giftList = VOL3_HILBERT_CHAPTERS.flatMap((ch) => ch.editorial.gifts ?? []);
 const bosses = VOL3_HILBERT_CHAPTERS.flatMap((ch) => [...ch.mainBosses, ...ch.extraBosses]);
@@ -35,25 +36,7 @@ export function keepBaseLocation(raw: string): boolean {
   return !match || !trilogyMethods.get(Number(match[2]))?.[match[1] ?? ''];
 }
 
-export function stageAnchorId(code: string) {
-  return 'v3-stage-' + code.replace(/^STAGE /, '').replaceAll('.', '-');
-}
-
-export function trainerAnchorId(section: string, tid: number) {
-  return `${section}-tr-${tid}`;
-}
-
-export function routeAnchorId(name: string) {
-  return `vol3-route-${encodeURIComponent(name)}`;
-}
-export function bossAnchorId(name: string) {
-  return `vol3-boss-${encodeURIComponent(name)}`;
-}
-export function staticAnchorId(species: string) {
-  return `vol3-static-${encodeURIComponent(species)}`;
-}
-
-export interface Vol3WildOccurrence {
+interface Vol3WildOccurrence {
   readonly anchor: string;
   readonly area: string;
   readonly split: number;
@@ -64,7 +47,7 @@ export interface Vol3WildOccurrence {
   readonly maxLv: number;
 }
 
-export interface Vol3EncounterOccurrence {
+interface Vol3EncounterOccurrence {
   readonly area: string;
   readonly encId: number;
   readonly rate: number;
@@ -72,7 +55,7 @@ export interface Vol3EncounterOccurrence {
   readonly maxLv: number;
 }
 
-export interface Vol3StaticOccurrence {
+interface Vol3StaticOccurrence {
   readonly species: string;
   readonly location: string;
   readonly level: number;
@@ -81,7 +64,7 @@ export interface Vol3StaticOccurrence {
   readonly note: string;
 }
 
-export interface Vol3BossAppearance {
+interface Vol3BossAppearance {
   readonly milestoneId: string;
   readonly bossName: string;
   readonly trainerName: string;
@@ -89,7 +72,7 @@ export interface Vol3BossAppearance {
   readonly split: number;
 }
 
-export interface Vol3SpeciesSummary {
+interface Vol3SpeciesSummary {
   readonly gifts: ReadonlyArray<GiftLocation>;
   readonly bw1Wild: ReadonlyArray<Vol3WildOccurrence>;
   readonly bw2Wild: readonly (Vol3EncounterOccurrence & { method: string })[];
@@ -98,7 +81,7 @@ export interface Vol3SpeciesSummary {
   readonly bw1Bosses: ReadonlyArray<Vol3BossAppearance>;
 }
 
-export interface Vol3SearchRecord {
+interface Vol3SearchRecord {
   readonly uid: string;
   readonly title: string;
   readonly subtitle: string;
@@ -242,10 +225,6 @@ export function getVol3SpeciesSummary(speciesName: string): Vol3SpeciesSummary |
     return idx.get(normalizeKey(baseName)) ?? null;
   }
   return null;
-}
-
-export function backtrackAnchor(phase: string, route: string, method?: string): string {
-  return `vol3-bt-${phase}-${encodeURIComponent(route)}` + (method ? '-' + encodeURIComponent(method) : '');
 }
 
 export function buildVol3SearchRecords(): Array<Vol3SearchRecord> {

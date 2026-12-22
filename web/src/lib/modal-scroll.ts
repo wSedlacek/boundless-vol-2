@@ -1,4 +1,4 @@
-export const MODAL_SCROLL_SEL =
+const MODAL_SCROLL_SEL =
   '.gm-main, .gm-body, .trm-team-scroll, .dex-col-l, .dex-mv-tabs, .atlas-modal-body, .atlas-modal-vars, .atlas-modal-key, .ls-wrap, .gm-chip-wrap, .gm-loc-list, .dex-loc-list, .gm-tr-list, .tm-bag, .gm-list-scroll, .dex-form-track, .evo-scroll, .tbl-scroll, .wm-dr-scroll, .wm-map-wrap, .wm-canvas-wrap, .us-results, .us-body, .qr-modal-body';
 
 /** Ref-counted body scroll lock shared by World Map, search, guide, and atlas modals. */
@@ -136,7 +136,7 @@ export interface ModalScrollStyleLike {
   overflowX: string;
 }
 
-export interface TouchDelta {
+interface TouchDelta {
   dx: number;
   dy: number;
 }

@@ -73,7 +73,6 @@ export default [
       ['.cstat b', 'text-[18px]'],
       ['.cstat span', 'text-[9.5px]'],
       ['#theme-btn', 'hidden'],
-      ['.tb-desk-only', 'hidden'],
       [
         '.topbar',
         'pl-[max(10px,_env(safe-area-inset-left))] pr-[max(10px,_env(safe-area-inset-right))] [box-shadow:none] gap-0',
@@ -93,7 +92,6 @@ export default [
       // Single-row mobile header: hide Row 2 ribbon & 17-dot horizontal journey scrollbar (replaced by Chapter/Zone sheet)
       ['.qx-ribbon', 'hidden!'],
       ['#journey-dock', 'hidden!'],
-      ['.tb-ref-slot', 'hidden!'],
 
       // Generous >=40x40px mobile header touch targets (Run Mode, Progress, Menu)
       ['.tracker-btn', 'h-10 min-h-10 min-w-[54px] py-0 px-2.5 rounded-[6px] text-[12px] font-extrabold gap-1'],
@@ -169,9 +167,9 @@ export default [
       ['.toc-section, .diff-sec, .ctl-sec, .handbook, .ts-section, .chapter, .appendix', '[padding:18px_10px_22px]'],
       ['.toc-section h2, .diff-sec h2, .ctl-sec h2, .handbook h2, .appendix h2', 'text-[20px]!'],
       ['.diff-sec-hdr', 'flex-col! items-stretch! gap-2.5! w-full! max-w-none!'],
-      ['.diff-sec-hdr > div, .diff-sec-sub, .diff-hdr, .diff-hdr-copy, .diff-sub, .diff-sub p', 'w-full! max-w-none!'],
+      ['.diff-sec-hdr > div, .diff-sec-sub', 'w-full! max-w-none!'],
       [
-        '.diff-sync-note, .diff-sync-pill, .diff-meta',
+        '.diff-sync-note',
         'block! w-full! max-w-none! text-center whitespace-normal text-[10.5px] rounded-[6px] py-1.5 px-2.5 box-border',
       ],
       ['.ctl-card', '[padding:0_12px_11px]'],
@@ -305,7 +303,6 @@ export default [
       ],
       ['.k-extra, .ki-tip-giver', 'hidden'],
       ['.sd-id-row', 'grid-cols-[auto_minmax(0,_1fr)] gap-2.5 items-center'],
-      ['.sd-id-row.sd-no-ports', 'grid-cols-[1fr]'],
       ['.sd-id-text', 'block min-w-0'],
       ['.sd-port-box', 'w-14.5 h-14.5 rounded-[8px]'],
       ['.sd-port-single', 'p-[3px]'],
@@ -318,7 +315,7 @@ export default [
       ['.mb-hdr', '[padding:9px_12px_11px] gap-[9px]'],
       ['.mb-topbar', 'gap-1.5 [padding:7px_12px_7px]'],
       ['.mb-id-row', 'grid-cols-[auto_minmax(0,_1fr)] gap-2.5 items-center'],
-      ['.mb-id-row.mb-no-ports', 'grid-cols-[1fr]'],
+
       ['.mb-port-box', 'w-17 h-17 rounded-[6px]'],
       ['.mb-port-single', 'p-[5px]'],
       ['.mb-portrait', 'w-13.5 h-13.5'],
@@ -594,7 +591,7 @@ export default [
       ['.dex-spr-toggle', 'w-[98px] h-[106px] py-1 px-[5px] gap-0.5 [contain:layout_size]'],
       ['.dex-spr-stage', 'w-22 h-22 [contain:layout_size]'],
       ['.dex-spr-box img, .dex-spr-cvs', 'w-20 h-20 max-w-20 max-h-20'],
-      ['.dex-spr-lbl', 'text-[8.5px] h-3.5 leading-[14px]'],
+
       ['.dex-flavor-txt', 'text-[12px]'],
       ['.bp-infobox', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
       ['.bp-cell', 'py-2 px-2.5'],
@@ -699,7 +696,7 @@ export default [
     '@media print',
     [
       [
-        '.site-header, .mob-bnav, .btt-btn, .pwa-fab-stack, #ls-live-bar, .filter-bar, .guide-pager, .atlas-layer-btn, .qx-ribbon, #journey-dock, .tb-menu, .tb-pop, .qx-mob-pop, .qx-team-pop, .map-layer-pop',
+        '.site-header, .mob-bnav, .btt-btn, .pwa-fab-stack, #ls-live-bar, .filter-bar, .guide-pager, .atlas-layer-btn, .qx-ribbon, #journey-dock, .tb-pop, .qx-mob-pop, .qx-team-pop, .map-layer-pop',
         'hidden!',
       ],
       [

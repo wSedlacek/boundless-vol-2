@@ -24,7 +24,7 @@ export interface BoxEntry {
   mons?: Array<Omit<StoredBoxMon, '_box' | '_bname'>>;
 }
 
-export interface BoxSummaryStats {
+interface BoxSummaryStats {
   totalStored: number;
   occupiedBoxes: number;
   totalBoxes: number;
@@ -36,7 +36,7 @@ export interface BoxSummaryStats {
 
 export type BoxSortMode = 'box' | 'dex' | 'level' | 'name' | 'ivs' | 'shiny';
 
-export interface BoxFilterOptions {
+interface BoxFilterOptions {
   boxFilter: string; // 'all' or box index string '0'..'39'
   query: string;
   typeIdx: number; // -1 = all

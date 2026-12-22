@@ -554,7 +554,7 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
     expect(baseCss).toContain('.tb-search-btn');
     expect(mobileCss).toContain('.tb-search-btn');
     expect(mobileCss).toContain('.tb-search-wide, .tb-search-txt, .tb-search-short, .tb-search-kbd hidden');
-    expect(layoutSvelte).toContain('<UniversalSearchModal />');
+    expect(layoutSvelte).toContain('<search.component />');
   });
 });
 

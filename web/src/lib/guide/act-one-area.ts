@@ -1,5 +1,5 @@
-import { actOneChapterForAnchor } from '../vol3-timeline';
-import { pickupKey } from './campaign-progress';
+import { actOneChapterForAnchor } from '../act-one-index';
+import { pickupKey } from './act-one-progress';
 import type { AtlasKeyEntry } from './atlas-key';
 import type { Vol3LandmarkMap } from '../vol3-editorial';
 import type { Vol3Bw1Route, Vol3WorldTrainer } from '../vol3-walkthrough';

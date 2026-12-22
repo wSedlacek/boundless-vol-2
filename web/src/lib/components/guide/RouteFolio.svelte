@@ -2,10 +2,10 @@
   import { registerChapterMap } from '$lib/where-map';
   import { trainerProgressEntry } from '$lib/guide/battle-records';
   import { floorLabel } from '$lib/vol3-layers';
-  import { backtrackAnchor, routeAnchorId } from '$lib/vol3-lookup';
+  import { backtrackAnchor, routeAnchorId } from '$lib/vol3-anchors';
   import { routeProgress } from '$lib/components/guide/route-progress';
   import { actOneArea } from '$lib/guide/act-one-area';
-  import { actOnePinKey } from '$lib/guide/campaign-progress';
+  import { actOnePinKey } from '$lib/guide/act-one-progress';
   import AtlasKeySection from '$lib/components/guide/AtlasKeySection.svelte';
   import type { AtlasKeyEntry } from '$lib/guide/atlas-key';
   import { tick } from 'svelte';
@@ -24,13 +24,8 @@
   import { t } from '$lib/i18n';
   import { appState } from '$lib/state.svelte';
   import type { Vol3LandmarkMap } from '$lib/vol3-editorial';
-  import {
-    VOL3_WORLD_TRAINERS,
-    act1TrainerId,
-    vol3AdjustedLevel,
-    routeVisit,
-    buildVol3BacktrackingData,
-  } from '$lib/vol3-walkthrough';
+  import { VOL3_WORLD_TRAINERS, act1TrainerId, routeVisit, buildVol3BacktrackingData } from '$lib/vol3-walkthrough';
+  import { vol3AdjustedLevel } from '$lib/level-caps-data';
   import type { Vol3Bw1Route, Vol3MapPin } from '$lib/vol3-walkthrough';
 
   interface Props {

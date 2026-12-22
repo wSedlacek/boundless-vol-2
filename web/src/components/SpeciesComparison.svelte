@@ -1,7 +1,7 @@
 <script lang="ts">
   import { comparisonState } from '$lib/profile-controls.svelte';
   import { BLANK_GIF, MON_IMG, TYPES } from '$lib/assets';
-  import { TYPE_CHART } from '$lib/damage-calc';
+  import { TYPE_CHART } from '$lib/stat-math';
   import { STAT_LABELS } from '$lib/components/guide/stats';
   import SpeciesCard from '$lib/components/guide/SpeciesCard.svelte';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';

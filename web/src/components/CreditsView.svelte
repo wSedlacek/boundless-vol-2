@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { viewForGuideLink } from '$lib/router';
   import { REPOSITORY, REPOSITORY_URL } from '$lib/repository';
   import CreditsHeader from './CreditsHeader.svelte';
-  import { scrollBehavior } from '$lib/guide-motion';
+  import { followGuideLink, jumpToSection } from '$lib/page-jump';
   import { Button } from '$lib/components/ui/button';
   import { Link } from '$lib/components/ui-extras/link/index.js';
   import { onMount } from 'svelte';
@@ -12,8 +11,6 @@
   const lang = $derived(getLang());
   let activeAnchor = $state<string>('credits-legal');
   let query = $state('');
-
-  const w = () => window as any;
 
   const sectionIcons: Record<string, string> = {
     shield: 'icon-[lucide--shield-check]',
@@ -57,22 +54,10 @@
   const matchingCount = $derived(filteredGroups.reduce((sum, g) => sum + g.entries.length, 0));
 
   function jumpToGroup(anchor: string) {
-    activeAnchor = anchor;
-    const el = document.getElementById(anchor);
-    if (!el) {
-      return;
+    const el = jumpToSection(anchor);
+    if (el) {
+      activeAnchor = anchor;
     }
-    if (typeof w().scrollToAnchor === 'function') {
-      w().scrollToAnchor?.(anchor, { behavior: scrollBehavior(), centerIfSmall: false, updateHash: false });
-    } else {
-      el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-    }
-  }
-
-  function followGuideLink(href: string) {
-    const id = href.replace(/^#/, '');
-    const view = viewForGuideLink(id);
-    w().setGuideView?.(view, id.startsWith('vol-') ? '' : id);
   }
 
   onMount(() => {

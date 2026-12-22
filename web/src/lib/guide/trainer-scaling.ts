@@ -1,7 +1,9 @@
 import type { Difficulty, TrainerMon } from '../types';
 import type { ScaledTrainerMon } from './engine-context';
-import { calcRawStat } from '../damage-calc';
-import { VOL3_WORLD_TRAINERS, vol3AdjustedLevel, reunionTraining } from '../vol3-walkthrough';
+import { calcRawStat } from '../stat-math';
+import { actOne } from '../act-one';
+import { GUEST_TRAINER_BASE } from '../act-one-index';
+import { vol3AdjustedLevel } from '../level-caps-data';
 import { canonicalTrainerId, trainerLevel } from '../level-caps-data';
 export const DIFF_INDEX: Record<Difficulty, number> = { easy: 0, normal: 1, challenge: 2 };
 export const trainerProgress = new Map<number, string>();
@@ -29,12 +31,14 @@ export function getScaledMon(
   const dIdx = DIFF_INDEX[d];
   const dd = scaledTm.dd || 0;
   const effLv =
-    scaledTm.tid >= VOL3_WORLD_TRAINERS.guestBase
+    scaledTm.tid >= GUEST_TRAINER_BASE
       ? vol3AdjustedLevel(scaledTm.lv, d)
       : trainerLevel(Number(scaledTm.tid), scaledTm.lv || 1, dd, d, stage);
   const tr3 = scaledTm.tr3?.[dIdx];
   const reunion =
-    document.documentElement.dataset['edition'] === 'vol3' ? reunionTraining(scaledTm.tid, scaledTm.i, d) : undefined;
+    document.documentElement.dataset['edition'] === 'vol3'
+      ? actOne()?.reunionTraining(scaledTm.tid, scaledTm.i, d)
+      : undefined;
   if (!reunion && !tr3 && effLv === scaledTm.lv && !scaledTm.challenge) {
     return scaledTm;
   }

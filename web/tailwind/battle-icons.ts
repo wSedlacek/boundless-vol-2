@@ -72,12 +72,9 @@ export default [
 
   // Canonical pill variants shared with text-only badge classes
   [
-    '.tp-badge, .t-pill, .cat-phy, .cat-spc, .cat-sta',
+    '.tp-badge',
     'inline-flex items-center justify-center gap-[3px] h-[18px] px-[4.5px] rounded-[3px] [font-family:var(--font-mono)] text-[8px] font-extrabold tracking-[0.05em] uppercase leading-none whitespace-nowrap text-white ring-1 ring-inset ring-white/18 select-none',
   ],
-  ['.cat-phy', 'bg-[#c2410c]'],
-  ['.cat-spc', 'bg-[#2563eb]'],
-  ['.cat-sta', 'bg-[#475569]'],
 
   // Full canonical pill with icon + condensed mono short code
   ['.t-img, .cat-img', 'h-[18px] px-[4.5px] gap-[3px]'],
@@ -107,10 +104,10 @@ export default [
   ['.t-img-sm::after, .cat-img-sm::after', 'hidden content-none'],
 
   // Starter & choice mini-cards: show crisp icon + short code pills matching the detail card below
-  ['.gp-choice-opt .t-pair .t-img-sm, .gp-ch-types .t-img-sm', 'w-auto h-[18px] px-[4.5px] gap-[3px]'],
-  ['.gp-choice-opt .t-pair .t-img-sm::before, .gp-ch-types .t-img-sm::before', 'size-[10px]'],
+  ['.gp-choice-opt .t-pair .t-img-sm', 'w-auto h-[18px] px-[4.5px] gap-[3px]'],
+  ['.gp-choice-opt .t-pair .t-img-sm::before', 'size-[10px]'],
   [
-    '.gp-choice-opt .t-pair .t-img-sm::after, .gp-ch-types .t-img-sm::after',
+    '.gp-choice-opt .t-pair .t-img-sm::after',
     'inline! content-[var(--battle-code)] [font-family:var(--font-mono)] text-[8px] font-extrabold tracking-[0.05em] uppercase leading-none',
   ],
 

@@ -334,11 +334,11 @@ export function readCustomBoxNames(bytes: Uint8Array, sequence?: number): Array<
 }
 
 // 4. ROM-Verified Special Boss, Cameo & Story Trainer Flag/WorkVar Rules
-export interface SpecialProgressRule {
+interface SpecialProgressRule {
   id: string;
   label: string;
   category: 'boss' | 'cameo' | 'evil' | 'johto' | 'item' | 'tm';
-  /** Optional boss slug / TM num / item normKey to auto-check in TRK */
+  /** Optional boss slug / TM num / normalized item name to auto-check in TRK */
   trkKeys?: Array<string>;
   flag?: number;
   legacyFlag?: number;
@@ -348,7 +348,7 @@ export interface SpecialProgressRule {
   varMax?: number;
 }
 
-export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
+const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
   // V1.1.0 & Cameo Bosses
   { id: 'school-complete', label: "Trainers' School (Shauna / Tierno / Trevor)", category: 'cameo', flag: 0x30_90 },
   {
@@ -683,7 +683,7 @@ export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
 ];
 
 // 5. BB2-Extended Item Pickup Flags & Unique Reward WorkVars (77 rules)
-export const EXTENDED_ITEM_RULES: ReadonlyArray<SpecialProgressRule> = [
+const EXTENDED_ITEM_RULES: ReadonlyArray<SpecialProgressRule> = [
   // 5 Unique Reward WorkVars
   {
     id: 'item-keystone',
@@ -1161,11 +1161,7 @@ export const EXTENDED_ITEM_RULES: ReadonlyArray<SpecialProgressRule> = [
   { id: 'tm-184', label: 'TM184 (Iono Reward)', category: 'tm', flag: 12_468, trkKeys: ['tm:184'] },
 ];
 
-export function matchesRule(
-  rule: SpecialProgressRule,
-  activeFlags: Set<number>,
-  workVars: Record<number, number>,
-): boolean {
+function matchesRule(rule: SpecialProgressRule, activeFlags: Set<number>, workVars: Record<number, number>): boolean {
   if (rule.flag !== null && rule.flag !== undefined && activeFlags.has(rule.flag)) {
     return true;
   }

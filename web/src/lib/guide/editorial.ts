@@ -793,7 +793,7 @@ export function linkifyRewardItemsInDom(root: GuideDomScope | null | undefined):
   });
 }
 
-export function sanitizeRawArrowsInDom(root: GuideDomScope | null | undefined): void {
+function sanitizeRawArrowsInDom(root: GuideDomScope | null | undefined): void {
   if (!root || typeof NodeFilter === 'undefined') {
     return;
   }

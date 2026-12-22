@@ -313,3 +313,13 @@ export function trainerLevel(tid: number, level: number, delta: number, mode: Ca
       : Math.min(base, mode === 'challenge' ? Math.min(100, row.challenge + 4) : row.normal);
   return Math.max(1, Math.min(100, scaled));
 }
+
+export function vol3AdjustedLevel(baseLevel: number, diff: CapDifficulty): number {
+  if (diff === 'easy') {
+    return Math.max(5, baseLevel - 2);
+  }
+  if (diff === 'challenge') {
+    return Math.min(100, baseLevel + (baseLevel >= 48 ? 2 : 1));
+  }
+  return baseLevel;
+}

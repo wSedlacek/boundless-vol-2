@@ -2,7 +2,7 @@ import type { DexEntry, Difficulty, GymBadgeMeta, TrainerMon, TrainerRec } from 
 
 export const STAT_LABELS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
 
-export interface FormatMeta {
+interface FormatMeta {
   key: 'single' | 'double' | 'triple' | 'rotation';
   label: string;
   cls: string;
@@ -166,7 +166,7 @@ export function resolveDifficultyTid(
   return anchorFallback || tidStr;
 }
 
-export interface NatureHint {
+interface NatureHint {
   name: string;
   boost: string;
   drop: string;
@@ -284,7 +284,7 @@ export function computeMonDefense(
   return { mults, quadWeak, doubleWeak, weakAll, immunities };
 }
 
-export interface TeamWeaknessSummary {
+interface TeamWeaknessSummary {
   ti: number;
   count: number;
   quadCount: number;

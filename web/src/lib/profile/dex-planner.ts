@@ -1,4 +1,5 @@
-import { calcRawStat, getNatureMultipliers, normKey, TYPE_ID } from '../damage-calc';
+import { normalizeKey } from '../text-utils';
+import { calcRawStat, getNatureMultipliers, TYPE_ID } from '../stat-math';
 import { normalizeMonGender } from './battle-wire';
 import { planBreeding } from './day-care';
 import { t } from '../i18n';
@@ -35,7 +36,7 @@ function expThreshold(level: number, group: number): number {
   }
 }
 
-export function boxedLevel(exp: number, group: number): number {
+function boxedLevel(exp: number, group: number): number {
   let low = 1;
   let high = 100;
   while (low < high) {
@@ -209,8 +210,8 @@ export function planOwnedEntries(
         check(known.some((move) => move[1] === TYPE_ID.Fairy));
       }
       if (condition.includes('knowing ')) {
-        const name = normKey(condition.split('knowing ')[1]);
-        check(known.some((move) => normKey(move[0]) === name));
+        const name = normalizeKey(condition.split('knowing ')[1]);
+        check(known.some((move) => normalizeKey(move[0]) === name));
       }
       if (condition.includes('Companion')) {
         check(

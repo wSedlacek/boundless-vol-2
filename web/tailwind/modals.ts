@@ -15,10 +15,6 @@ export default [
     [
       ['.clk-inline:not(.tm-chip):not([style*="background"]):hover', 'text-blue-700! underline'],
       ['.clk-inline:not(.tm-chip)[style*="background"]:hover', '[filter:brightness(1.1)]'],
-      [
-        '.tm-chip.clk-inline:hover, .tm-bag .tm-chip.clk-inline:hover',
-        '[background:var(--surface-elevated)]! [border-color:color-mix(in_oklch,_var(--tm-type-col,_var(--primary))_65%,_var(--border))]! [border-left-color:var(--tm-type-col,_var(--primary))]! [filter:none]!',
-      ],
     ],
   ],
   ['.clk-inline:not(.tm-chip):not([style*="background"]):active', 'text-blue-700! underline'],
@@ -26,7 +22,7 @@ export default [
 
   // Colored chips keep their own contrast-checked text color in every state; no text selection on long-press
   [
-    '.tm-chip.clk-inline, .clk-inline[style*="background"]',
+    '.clk-inline[style*="background"]',
     '[-webkit-user-select:none] select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]',
   ],
 
@@ -272,10 +268,7 @@ export default [
   ],
   ['.dex-tm-dist-meta', 'text-slate-500 text-[10px] font-bold'],
   ['html[data-theme="dark"] .dex-tm-dist-meta', 'text-zinc-400'],
-  ['.dex-ab-name', 'font-extrabold text-slate-900'],
-  ['html[data-theme="dark"] .dex-ab-name', 'text-zinc-100'],
-  ['.dex-ab-name.is-ha', 'text-violet-700'],
-  ['html[data-theme="dark"] .dex-ab-name.is-ha', 'text-violet-300'],
+
   ['.dex-tm-desc', 'text-[10px] text-muted-foreground mt-0 whitespace-nowrap overflow-hidden text-ellipsis'],
   ['.dex-tm-ab', 'text-foreground font-extrabold'],
   ['.dex-tm-ab.clk-inline:hover', 'text-amber-700! underline'],
@@ -873,28 +866,6 @@ export default [
   ],
   ['html[data-theme="dark"] .tm-bag', 'border-[var(--border)] bg-[var(--background)]'],
   // Sleek monotone obsidian hairline TM chips with 3px left type accent stripe (beats legacy inline bg overrides)
-  [
-    '.tm-chip, .tm-bag .tm-chip.tm-chip, .tm-chip.tm-chip[style]',
-    'inline-flex items-center [background:var(--card)]! [color:var(--foreground)]! [border:1px_solid_var(--border)]! [border-left:3px_solid_var(--tm-type-col,_var(--primary))]! rounded-[3px]! py-1! px-2! [font-family:var(--font-sans)] text-[11px] font-semibold leading-[1.2] [box-shadow:none]! [transition:border-color_.14s_ease,_background-color_.14s_ease]',
-  ],
-  ['.tm-chip[style*="#9fa19f" i]', '[--tm-type-col:#52525b]'],
-  ['.tm-chip[style*="#ff8000" i]', '[--tm-type-col:#b91c1c]'],
-  ['.tm-chip[style*="#81b9ef" i]', '[--tm-type-col:#6366f1]'],
-  ['.tm-chip[style*="#9141cb" i]', '[--tm-type-col:#9333ea]'],
-  ['.tm-chip[style*="#915121" i]', '[--tm-type-col:#b45309]'],
-  ['.tm-chip[style*="#afa981" i]', '[--tm-type-col:#78716c]'],
-  ['.tm-chip[style*="#91a119" i]', '[--tm-type-col:#65a30d]'],
-  ['.tm-chip[style*="#704170" i]', '[--tm-type-col:#6d28d9]'],
-  ['.tm-chip[style*="#60a1b8" i]', '[--tm-type-col:#475569]'],
-  ['.tm-chip[style*="#e62829" i]', '[--tm-type-col:#dc2626]'],
-  ['.tm-chip[style*="#2980ef" i]', '[--tm-type-col:#2563eb]'],
-  ['.tm-chip[style*="#3fa129" i]', '[--tm-type-col:#16a34a]'],
-  ['.tm-chip[style*="#fac000" i]', '[--tm-type-col:#ca8a04]'],
-  ['.tm-chip[style*="#ef4179" i]', '[--tm-type-col:#db2777]'],
-  ['.tm-chip[style*="#3dcef3" i]', '[--tm-type-col:#0284c7]'],
-  ['.tm-chip[style*="#5060e1" i]', '[--tm-type-col:#4f46e5]'],
-  ['.tm-chip[style*="#624d4e" i]', '[--tm-type-col:#3f3f46]'],
-  ['.tm-chip[style*="#ef70ef" i]', '[--tm-type-col:#c026d3]'],
 
   // Pokédex Modal: Flush Swiss Hairline Obsidian Bands (Zero Nested Rounded Cards, Zero Left-Column Scroll)
   ['#guide-modal .dex-sheet', 'flex-none! gap-0! bg-[var(--background)]'],

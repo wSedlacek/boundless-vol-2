@@ -4,7 +4,7 @@
   import { upgradeRouteTrainerCardV2 } from '$lib/guide/editorial-routes';
   import { buildRosterFromDossierMons, rosterMembers } from '$lib/guide/editorial-bosses';
   import { getScaledMon } from '$lib/guide/trainer-scaling';
-  import { buildVol3RosterMons } from '$lib/vol3-walkthrough';
+  import { actOne } from '$lib/act-one';
   import type { Vol3WorldTrainer } from '$lib/vol3-walkthrough';
   import { DEX_IDX, DEX_BY_I, getTrainerMons } from '$lib/data';
   import BattleRoster from './BattleRoster.svelte';
@@ -13,7 +13,8 @@
   const members = $derived.by(() => {
     const diff = appState.diff;
     const mons = trainer
-      ? buildVol3RosterMons({ tid: trainer.tid, trainerName: trainer.name, mons: trainer.party }, diff)
+      ? (actOne()?.buildVol3RosterMons({ tid: trainer.tid, trainerName: trainer.name, mons: trainer.party }, diff) ??
+        [])
       : buildRosterFromDossierMons(
           (keys ?? []).map((k) => {
             const raw = getTrainerMons()[k];

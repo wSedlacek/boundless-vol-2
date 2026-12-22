@@ -22,3 +22,16 @@ export function esc(s: string | number | boolean | null | undefined): string {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 }
+
+/** Fold case, spacing and curly apostrophes. Keeps the punctuation that tells places apart. */
+export function normalizePlace(name: string | null | undefined): string {
+  return String(name ?? '')
+    .toLowerCase()
+    .replaceAll(/[’‘]/g, "'")
+    .replaceAll(/\s+/g, ' ')
+    .trim();
+}
+
+export function formatHours(seconds: number): string {
+  return `${Math.floor(seconds / 3600)}h ${String(Math.floor((seconds % 3600) / 60)).padStart(2, '0')}m`;
+}

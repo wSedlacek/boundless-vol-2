@@ -2,7 +2,7 @@ import type { StoryMilestone } from './save-flags';
 import { STORY_MILESTONES, hasDefeatedRed } from './save-flags';
 import type { GuideEdition } from './state.svelte';
 import type { Vol3SaveSummary } from './profile/save-parser';
-import { VOL3_ACT1_CHAPTERS } from './vol3-walkthrough';
+import { ACT_ONE_STORY_CHAPTERS } from './act-one-index';
 
 export function campaignStory(
   context: Parameters<StoryMilestone['isDone']>[0],
@@ -18,13 +18,13 @@ export function campaignStory(
   const rosaFirst = save?.era === 'bw2' && !save.bw1Completed;
   const iris = Boolean(save?.irisCleared || context.firstLeague || tracker['boss:iris']);
   const finale = Boolean(save?.bw1Completed || tracker['boss:bw1_climax_ghetsis']);
-  const earlier = VOL3_ACT1_CHAPTERS.map((ch, index) => ({
+  const earlier = ACT_ONE_STORY_CHAPTERS.map((ch, index) => ({
     id: ch.id,
     anchor: ch.id,
     region: 'Unova',
     arc: ch.code,
     title: ch.title,
-    guidance: ch.leadProse,
+    guidance: ch.guidance,
     done: finale || (!rosaFirst && index < 7 && Boolean(badges[index]?.earned)),
   }));
   const rosa = later

@@ -38,7 +38,7 @@ function requestFailureMessage(cause: unknown): string {
   }
 }
 
-export type RequestError = RequestTimeout | RequestFailure;
+type RequestError = RequestTimeout | RequestFailure;
 
 type Transport = (url: string, options: RequestInit) => Promise<Response>;
 

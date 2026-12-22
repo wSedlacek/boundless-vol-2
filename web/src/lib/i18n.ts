@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readStored, writeStored } from './storage';
 import { createSubscriber } from 'svelte/reactivity';
 /** UI messages shared by the guide and companion. */
 
@@ -12,7 +13,7 @@ export { onTranslateBusyChange, preloadLangPacks };
 
 export type GuideLang = 'en' | 'fr' | 'it' | 'es' | 'ja';
 
-const LANG_KEY = 'bb2_guide_lang_v1';
+const LANG_KEY = STORAGE_KEYS.lang;
 
 export const SUPPORTED_LANGS: ReadonlyArray<{
   code: GuideLang;
@@ -1070,27 +1071,6 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     es: 'Funciones Vol. I, Vol. II, Vol. III y New 3DS',
     ja: 'Vol. I・Vol. II・Vol. III・New 3DS の機能',
   },
-  'vol3.johtoRoutesHeading': {
-    en: 'Wild Pokémon in Johto',
-    fr: 'Pokémon sauvages de Johto',
-    it: 'Pokémon selvatici a Johto',
-    es: 'Pokémon salvajes de Johto',
-    ja: 'ジョウト地方の野生のポケモン',
-  },
-  'vol3.johtoBossesHeading': {
-    en: 'Trainer teams after the Vault Reunion',
-    fr: 'Équipes des Dresseurs après la récupération du contenu du coffre',
-    it: 'Squadre degli Allenatori dopo il recupero dei Pokémon dal deposito',
-    es: 'Equipos de Entrenadores tras recuperar los Pokémon de la cámara',
-    ja: '保管庫のポケモンとの再会後のトレーナーの手持ち',
-  },
-  'vol3.filterJohto': {
-    en: 'Search Johto area or Pokémon…',
-    fr: 'Chercher une zone de Johto ou un Pokémon…',
-    it: 'Cerca area di Johto o Pokémon…',
-    es: 'Buscar zona de Johto o Pokémon…',
-    ja: 'ジョウトのエリアやポケモン名で検索…',
-  },
   'vol3.bw1PostgameTag': {
     en: 'Act 1 Postgame (Cap 75)',
     fr: 'Post-jeu NB1 (Niv. 75)',
@@ -1432,7 +1412,7 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
 function readSavedLang(): GuideLang {
   try {
     if (typeof localStorage !== 'undefined') {
-      const saved = localStorage.getItem(LANG_KEY) as GuideLang | null;
+      const saved = readStored(LANG_KEY) as GuideLang | null;
 
       if (saved && SUPPORTED_LANGS.some((l) => l.code === saved)) {
         return saved;
@@ -1493,11 +1473,7 @@ export function setLang(lang: GuideLang): void {
 
   currentLang = lang;
 
-  try {
-    localStorage.setItem(LANG_KEY, lang);
-  } catch {
-    /* ignore storage error */
-  }
+  writeStored(LANG_KEY, lang);
 
   if (typeof document !== 'undefined') {
     document.documentElement.lang = lang;
@@ -1510,7 +1486,7 @@ export function setLang(lang: GuideLang): void {
   }
 }
 
-export function onLangChange(fn: (lang: GuideLang) => void): () => void {
+function onLangChange(fn: (lang: GuideLang) => void): () => void {
   listeners.add(fn);
 
   return () => listeners.delete(fn);

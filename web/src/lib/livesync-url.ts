@@ -1,11 +1,11 @@
 // Pure URL, RFC 1918 LAN TLS (*.lan.pokebw.dev), and QR payload
 // Helpers for 3DS C-Gear LiveSync.
 
-export const LS_DEFAULT_PORT = '8765';
-export const LS_LAN_TLS_DOMAIN = 'lan.pokebw.dev';
-export const LS_RECENT_HOSTS_MAX = 4;
+const LS_DEFAULT_PORT = '8765';
+const LS_LAN_TLS_DOMAIN = 'lan.pokebw.dev';
+const LS_RECENT_HOSTS_MAX = 4;
 
-export type LiveSyncMode = 'lan-tls' | 'lan';
+type LiveSyncMode = 'lan-tls' | 'lan';
 
 export interface LiveSyncResolveOptions {
   isHttps?: boolean;

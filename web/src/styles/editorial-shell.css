@@ -42,25 +42,6 @@ html[data-theme='dark'] #site-header .wm-emblem {
   color: var(--foreground);
   line-height: 1;
 }
-#site-header .wm-vol {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  padding: 2.5px 6px;
-  border-radius: 3px;
-  border: 1px solid color-mix(in oklch, var(--primary) 38%, transparent);
-  background: color-mix(in oklch, var(--primary) 11%, transparent);
-  color: var(--milestone-fg, #92400e);
-}
-html[data-theme='dark'] #site-header .wm-vol {
-  border-color: color-mix(in oklch, var(--primary) 35%, transparent);
-  background: color-mix(in oklch, var(--primary) 10%, transparent);
-  color: var(--primary, #fbbf24);
-}
 #site-header .wm-vol-switch {
   display: inline-flex;
   align-items: center;
@@ -189,11 +170,6 @@ html[data-theme='dark'] #site-header .wm-vol-btn.is-vol3.active {
     padding: 0;
     font-size: 11px;
   }
-  #site-header .wm-vol {
-    font-size: 8px;
-    letter-spacing: 0.1em;
-    padding: 2px 4.5px;
-  }
   #site-header .topbar-util {
     gap: 6px;
   }
@@ -283,9 +259,6 @@ html[data-theme='dark'] #site-header .wm-vol-btn.is-vol3.active {
   #site-header .wm-serif {
     font-size: 0.75rem;
     letter-spacing: 0.04em;
-  }
-  #site-header .wm-vol {
-    display: none;
   }
   #site-header .topbar-util {
     gap: 4px;
@@ -657,10 +630,6 @@ html[data-theme='dark'] .journey-ch-dot {
   background: var(--primary, #fbbf24);
   box-shadow: 0 0 6px rgba(251, 191, 36, 0.55);
 }
-.journey-ch-loc {
-  color: var(--muted-foreground);
-  font-weight: 600;
-}
 #site-header #journey-bar {
   margin-right: 148px;
   padding: 0;
@@ -735,9 +704,6 @@ html[data-edition='vol3'] #site-header .j-step {
 }
 
 @media (max-width: 1200px) and (min-width: 761px) {
-  .journey-ch-loc {
-    display: none;
-  }
   #site-header .j-step {
     width: 12px;
     min-width: 12px;
@@ -812,43 +778,6 @@ html[data-edition='vol3'] #site-header .j-step {
     left: 6.5px !important;
     right: 6.5px !important;
   }
-}
-
-.tb-run-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.tb-micro-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  flex-shrink: 0;
-  background: var(--muted-foreground);
-}
-.tb-micro-dot.is-diff-easy {
-  background: #10b981;
-}
-.tb-micro-dot.is-diff-normal {
-  background: #0284c7;
-}
-html[data-theme='dark'] .tb-micro-dot.is-diff-normal {
-  background: #38bdf8;
-}
-.tb-micro-dot.is-diff-challenge {
-  background: #e11d48;
-}
-html[data-theme='dark'] .tb-micro-dot.is-diff-challenge {
-  background: #fb7185;
-}
-
-.tb-pill-chev {
-  font-size: 9px;
-  opacity: 0.62;
-  line-height: 1;
-  flex-shrink: 0;
 }
 
 .tb-mob-ch-btn {
@@ -1093,48 +1022,6 @@ html[data-theme='dark'] #view-guide > header.cover .cover-title-em {
 }
 
 /* Right Column: Matte Obsidian Campaign Spec Plate */
-#view-guide > header.cover .cover-spec-plate {
-  min-width: 0;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control, 6px);
-  overflow: hidden;
-  box-shadow: none;
-}
-
-#view-guide > header.cover .cover-spec-hdr {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 14px;
-  background: var(--surface-elevated);
-  border-bottom: 1px solid var(--border);
-}
-
-#view-guide > header.cover .cover-spec-ttl {
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
-}
-
-#view-guide > header.cover .cover-spec-dial {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  color: var(--milestone-fg);
-}
-
-html[data-theme='dark'] #view-guide > header.cover .cover-spec-dial {
-  color: var(--primary);
-}
 
 #view-guide > header.cover .cover-compass {
   position: static !important;
@@ -1812,11 +1699,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   font-variant-numeric: tabular-nums;
 }
 
-#view-guide .map-card .map-spotlight,
-#view-guide .map-card .cap-ladder-wrap {
-  display: none !important;
-}
-
 #view-guide .toc-lower {
   gap: 16px;
   margin-top: 16px;
@@ -1928,8 +1810,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   #view-guide .diff-sec {
     padding: 20px 16px 22px;
   }
-  #view-guide .diff-sec-hdr,
-  .diff-hdr {
+  #view-guide .diff-sec-hdr {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
@@ -1939,16 +1820,11 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
   #view-guide .diff-sec-hdr > div,
   #view-guide .diff-sec-sub,
-  #view-guide .diff-sec-sub p,
-  .diff-hdr-copy,
-  .diff-sub,
-  .diff-sub p {
+  #view-guide .diff-sec-sub p {
     width: 100% !important;
     max-width: none !important;
   }
-  #view-guide .diff-sync-note,
-  .diff-sync-pill,
-  .diff-meta {
+  #view-guide .diff-sync-note {
     display: block !important;
     width: 100% !important;
     max-width: none !important;
@@ -2053,6 +1929,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
   #view-guide .diff-mob-detail {
     display: grid !important;
+    grid-template: repeat(5, auto) / minmax(0, 1fr) !important;
     margin-top: 8px !important;
     padding: 13px 14px !important;
     border: 1px solid var(--border) !important;
@@ -2061,21 +1938,23 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     background: var(--card) !important;
     box-shadow: none !important;
   }
+  /* Overlaid panes share row tracks, so switching difficulty never moves a row. */
   #view-guide .diff-mob-detail .diff-mob-pane {
-    grid-area: 1 / 1 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 9px !important;
+    grid-area: 1 / 1 / span 5 !important;
+    display: grid !important;
+    grid-template-rows: subgrid !important;
+    gap: 0 !important;
   }
   #view-guide .diff-mob-detail .dc-pitch {
-    margin: 0 !important;
+    margin: 0 0 9px !important;
     font-size: 12.5px !important;
     line-height: 1.5 !important;
     color: var(--body-ink) !important;
   }
   #view-guide .diff-mob-detail .dc-specs {
-    display: flex !important;
-    flex-direction: column !important;
+    display: grid !important;
+    grid-row: span 3 !important;
+    grid-template-rows: subgrid !important;
     gap: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -2113,7 +1992,8 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     line-height: 1.35 !important;
   }
   #view-guide .diff-mob-detail .dc-who {
-    margin: 0 !important;
+    align-self: start !important;
+    margin: 9px 0 0 !important;
     padding: 2px 0 2px 10px !important;
     border-left: 2px solid var(--dc-acc) !important;
     font-size: 11.5px !important;
@@ -2534,10 +2414,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   flex-wrap: wrap;
 }
 
-#view-guide .mb-card .mon-name .ed-calc-btn {
-  margin-left: auto;
-}
-
 /* C. Swiss Hairline Field Checklists (.sidebar-box.obj-box, .sidebar-box.item-box, .ed-field-checklist) */
 :is(#view-guide, #chapter-loading) .sidebar-box.obj-box,
 :is(#view-guide, #chapter-loading) .sidebar-box.item-box,
@@ -2661,8 +2537,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 }
 
 /* D. Story Milestone Plates & Key-Item Callouts (.ev-beat-card, .ki-tip-card, .ki-banner, .ki-callout, .story-beat) */
-#view-guide .ev-beat-card,
-#view-guide .story-beat {
+#view-guide .ev-beat-card {
   border: 1px solid var(--border) !important;
   border-left: 3px solid var(--primary, #d97706) !important;
   border-radius: 4px !important;
@@ -2710,8 +2585,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 }
 
 #view-guide .ev-beat-card .ev-beat-rew,
-#view-guide .ed-story-reward,
-#view-guide .ev-reward {
+#view-guide .ed-story-reward {
   align-self: flex-start;
   width: fit-content;
   max-width: 100%;
@@ -2758,7 +2632,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     border-bottom: 0 !important;
   }
 
-  :is(#view-guide, #view-ref) .v2-leg-stats > *,
   :is(#view-guide, #view-ref) .v2-tele-ledger,
   :is(#view-guide, #view-ref) .v2-tele-cell {
     border-radius: 0 !important;
@@ -2920,10 +2793,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 
   /* Flush 0px-Radius Hairline Bands Inside Left & Right Columns (Zero Touching Rounded Corners) */
   :is(#view-guide, #view-ref) .gift-page .gp-hero,
-  :is(#view-guide, #view-ref) .gift-page .gp-hero-shiny,
-  :is(#view-guide, #view-ref) .gift-page .gp-moves,
   :is(#view-guide, #view-ref) .gift-page .encounter-moves,
-  :is(#view-guide, #view-ref) .gift-page .gp-stats,
   :is(#view-guide, #view-ref) .gift-page .gp-sbox,
   :is(#view-guide, #view-ref) .gift-page .gp-ls-shell,
   :is(#view-guide, #view-ref) .gift-page .gp-ls-frame,
@@ -2931,9 +2801,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   :is(#view-guide, #view-ref) .gift-page .gp-tips,
   :is(#view-guide, #view-ref) .gift-page .gp-tips-box,
   :is(#view-guide, #view-ref) .gift-page .gp-evo-box,
-  :is(#view-guide, #view-ref) .gift-page .gp-cosplay-box,
-  :is(#view-guide, #view-ref) .gift-page .gp-stat-card,
-  :is(#view-guide, #view-ref) .gift-page .gp-enc-card {
+  :is(#view-guide, #view-ref) .gift-page .gp-cosplay-box {
     border: 0 !important;
     border-radius: 0 !important;
     background: var(--card) !important;
@@ -2959,8 +2827,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   /* Specimen Hero Band (Flush Hairline + Subtle Left Gold Rail for Guaranteed Shiny; 0px Hover Shift) */
-  :is(#view-guide, #view-ref) .gift-page .gp-hero,
-  :is(#view-guide, #view-ref) .gift-page .gp-hero-shiny {
+  :is(#view-guide, #view-ref) .gift-page .gp-hero {
     padding: 12px 14px !important;
     transition: background-color 140ms ease !important;
   }
@@ -2971,12 +2838,10 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     box-shadow: none !important;
   }
 
-  :is(#view-guide, #view-ref) .gift-page .gp-hero-shiny,
   :is(#view-guide, #view-ref) .gift-page .gp-hero:has([data-mon-shiny]) {
     box-shadow: inset 3px 0 0 var(--primary) !important;
   }
 
-  :is(#view-guide, #view-ref) .gift-page .gp-hero-shiny.clk-card:hover,
   :is(#view-guide, #view-ref) .gift-page .gp-hero:has([data-mon-shiny]).clk-card:hover {
     border-color: var(--border) !important;
     background: var(--surface-elevated) !important;
@@ -3025,10 +2890,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   /* Base Stats Band & Obsidian Ledger Stat Rows */
-  :is(#view-guide, #view-ref) .gift-page .gp-sbox,
-  :is(#view-guide, #view-ref) .gift-page .gp-stats,
-  :is(#view-guide, #view-ref) .gift-page .gp-stat-card,
-  :is(#view-guide, #view-ref) .gift-page .gp-enc-card {
+  :is(#view-guide, #view-ref) .gift-page .gp-sbox {
     padding: 11px 14px !important;
   }
 
@@ -3048,8 +2910,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     background: var(--surface-elevated) !important;
   }
 
-  #view-guide .gift-page .gp-evo-pane.clk-card:hover .gp-srow:hover,
-  #view-guide .gift-page .gp-cosplay-pane.clk-card:hover .gp-srow:hover {
+  #view-guide .gift-page .gp-evo-pane.clk-card:hover .gp-srow:hover {
     background: color-mix(in oklch, var(--foreground) 5%, var(--surface-elevated)) !important;
   }
 
@@ -3220,8 +3081,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     grid-column: 1 !important;
   }
 
-  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs) > .gp-evo-tabs,
-  #view-guide .gift-page .gp-cosplay-box:has(> .gp-cosplay-tabs) > .gp-cosplay-tabs {
+  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs) > .gp-evo-tabs {
     grid-row: 2 !important;
     grid-column: 1 !important;
   }
@@ -3239,8 +3099,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     color: var(--foreground) !important;
   }
 
-  #view-guide .gift-page .gp-evo-tabs,
-  #view-guide .gift-page .gp-cosplay-tabs {
+  #view-guide .gift-page .gp-evo-tabs {
     display: grid !important;
     grid-auto-flow: column !important;
     grid-auto-columns: minmax(0, 1fr) !important;
@@ -3256,8 +3115,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     overflow: hidden !important;
   }
 
-  #view-guide .gift-page .gp-evo-tabs:has(> :nth-child(5)),
-  #view-guide .gift-page .gp-cosplay-tabs:has(> :nth-child(5)) {
+  #view-guide .gift-page .gp-evo-tabs:has(> :nth-child(5)) {
     grid-auto-flow: row !important;
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 1px !important;
@@ -3265,8 +3123,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   @media (min-width: 561px) {
-    #view-guide .gift-page .gp-evo-tabs:has(> :nth-child(5)):not(:has(> :nth-child(6))),
-    #view-guide .gift-page .gp-cosplay-tabs:has(> :nth-child(5)):not(:has(> :nth-child(6))) {
+    #view-guide .gift-page .gp-evo-tabs:has(> :nth-child(5)):not(:has(> :nth-child(6))) {
       grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     }
   }
@@ -3276,20 +3133,16 @@ html[data-theme='dark'] #view-guide .map-hdr b {
       max-inline-size: 32em;
     }
 
-    #view-guide .gift-page .gp-evo-tabs:has(> :nth-child(5)),
-    #view-guide .gift-page .gp-cosplay-tabs:has(> :nth-child(5)) {
+    #view-guide .gift-page .gp-evo-tabs:has(> :nth-child(5)) {
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     }
-    #view-guide .gift-page .gp-evo-tabs:has(> :nth-child(5)):not(:has(> :nth-child(6))) > :last-child,
-    #view-guide .gift-page .gp-cosplay-tabs:has(> :nth-child(5)):not(:has(> :nth-child(6))) > :last-child {
+    #view-guide .gift-page .gp-evo-tabs:has(> :nth-child(5)):not(:has(> :nth-child(6))) > :last-child {
       grid-column: 1 / -1 !important;
     }
   }
 
   #view-guide .gift-page .gp-evo-tab,
-  #view-guide .gift-page .gp-cosplay-tab,
-  html[data-theme='dark'] #view-guide .gift-page .gp-evo-tab,
-  html[data-theme='dark'] #view-guide .gift-page .gp-cosplay-tab {
+  html[data-theme='dark'] #view-guide .gift-page .gp-evo-tab {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -3316,27 +3169,20 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   #view-guide .gift-page .gp-evo-tab:hover,
-  #view-guide .gift-page .gp-cosplay-tab:hover,
-  html[data-theme='dark'] #view-guide .gift-page .gp-evo-tab:hover,
-  html[data-theme='dark'] #view-guide .gift-page .gp-cosplay-tab:hover {
+  html[data-theme='dark'] #view-guide .gift-page .gp-evo-tab:hover {
     background: var(--surface-elevated) !important;
     color: var(--foreground) !important;
   }
 
   #view-guide .gift-page .gp-evo-tab.active,
-  #view-guide .gift-page .gp-cosplay-tab.active,
-  html[data-theme='dark'] #view-guide .gift-page .gp-evo-tab.active,
-  html[data-theme='dark'] #view-guide .gift-page .gp-cosplay-tab.active {
+  html[data-theme='dark'] #view-guide .gift-page .gp-evo-tab.active {
     background: var(--surface-elevated) !important;
     color: var(--foreground) !important;
     box-shadow: inset 0 -2px 0 var(--primary) !important;
   }
 
   #view-guide .gift-page .gp-evo-pane,
-  #view-guide .gift-page .gp-cosplay-pane,
-  #view-guide .gift-page .gp-cosplay-card,
-  #view-guide .gift-page .gp-evo-pane.clk-card,
-  #view-guide .gift-page .gp-cosplay-pane.clk-card {
+  #view-guide .gift-page .gp-evo-pane.clk-card {
     border-style: solid !important;
     border-width: 1px 0 0 0 !important;
     border-color: var(--border) !important;
@@ -3349,8 +3195,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     transition: background-color 140ms ease !important;
   }
 
-  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs) > .gp-evo-pane,
-  #view-guide .gift-page .gp-cosplay-box:has(> .gp-cosplay-tabs) > .gp-cosplay-pane {
+  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs) > .gp-evo-pane {
     grid-row: 3 !important;
     grid-column: 1 !important;
     display: block !important;
@@ -3360,8 +3205,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     z-index: 0 !important;
   }
 
-  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs) > .gp-evo-pane.active,
-  #view-guide .gift-page .gp-cosplay-box:has(> .gp-cosplay-tabs) > .gp-cosplay-pane.active {
+  #view-guide .gift-page .gp-evo-box:has(> .gp-evo-tabs) > .gp-evo-pane.active {
     visibility: visible !important;
     opacity: 1 !important;
     pointer-events: auto !important;
@@ -3369,10 +3213,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   #view-guide .gift-page .gp-evo-pane.clk-card:hover,
-  #view-guide .gift-page .gp-cosplay-pane.clk-card:hover,
-  #view-guide .gift-page .gp-cosplay-card.clk-card:hover,
-  #view-guide .gift-page .gp-evo-pane.clk-card:focus-visible,
-  #view-guide .gift-page .gp-cosplay-pane.clk-card:focus-visible {
+  #view-guide .gift-page .gp-evo-pane.clk-card:focus-visible {
     border-color: var(--border) !important;
     background: var(--surface-elevated) !important;
     background-image: none !important;
@@ -3472,10 +3313,8 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 
   #view-guide .ev-beat-card .ev-beat-rew,
   #view-guide .ed-story-reward,
-  #view-guide .ev-reward,
   html[data-theme='dark'] #view-guide .ev-beat-card .ev-beat-rew,
-  html[data-theme='dark'] #view-guide .ed-story-reward,
-  html[data-theme='dark'] #view-guide .ev-reward {
+  html[data-theme='dark'] #view-guide .ed-story-reward {
     align-self: flex-start !important;
     width: fit-content !important;
     max-width: 100% !important;
@@ -3496,8 +3335,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   #view-guide .ev-beat-card .ev-beat-rew .ui-ic,
-  #view-guide .ed-story-reward .ui-ic,
-  #view-guide .ev-reward .ui-ic {
+  #view-guide .ed-story-reward .ui-ic {
     width: 13px !important;
     height: 13px !important;
     flex-shrink: 0 !important;
@@ -3947,8 +3785,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 
   /* Cover Hero CTAs — unified 36px matte Obsidian Editorial button rail */
   #view-guide .cover-btn-sec,
-  #view-guide .cover-btn-pri,
-  #view-guide .cover-btn-ghost {
+  #view-guide .cover-btn-pri {
     height: 36px !important;
     border-radius: var(--radius-control, 6px) !important;
     font-family: var(--font-sans) !important;
@@ -4038,7 +3875,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     box-shadow: none !important;
   }
 
-  #view-guide .gift-page .gp-col-left > .gp-hero-shiny,
   #view-guide .gift-page .gp-col-left > .gp-hero:has([data-mon-shiny]) {
     box-shadow: inset 3px 0 0 var(--primary) !important;
   }

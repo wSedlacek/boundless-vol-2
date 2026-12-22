@@ -1,7 +1,7 @@
 import { normalizeBusWsUrl } from './livesync-bus';
 import type { LiveSyncBusLike, LiveSyncBusMessage, LiveSyncBusState } from './livesync-bus';
 
-export interface SharedSocketHandlers {
+interface SharedSocketHandlers {
   readonly onState: (state: LiveSyncBusState, msg: string, role: 'leader' | 'follower') => void;
   readonly onMessage: (raw: string) => void;
   readonly onOpen?: (role: 'leader' | 'follower') => void;
@@ -17,7 +17,7 @@ export interface SharedLiveSocket {
   close(): void;
 }
 
-export interface LiveSyncSocketLike {
+interface LiveSyncSocketLike {
   readonly readyState: number;
   onopen: ((ev: Event) => void) | null;
   onmessage: ((ev: MessageEvent) => void) | null;
@@ -27,7 +27,7 @@ export interface LiveSyncSocketLike {
   close(): void;
 }
 
-export interface SharedSocketOptions {
+interface SharedSocketOptions {
   readonly probeMs?: number;
   readonly heartbeatMs?: number;
   readonly staleMs?: number;

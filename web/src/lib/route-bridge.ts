@@ -1,6 +1,6 @@
 import type { GuideRoute } from './router';
 
-export type RouteHandler = (route: GuideRoute, meta: { fromPop: boolean }) => void;
+type RouteHandler = (route: GuideRoute, meta: { fromPop: boolean }) => void;
 
 let handler: RouteHandler | null = null;
 

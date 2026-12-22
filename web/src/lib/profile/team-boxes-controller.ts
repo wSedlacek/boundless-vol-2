@@ -1,3 +1,4 @@
+import { removeStored } from '../storage';
 import { t } from '../i18n';
 import { campaignBadgeCounts, badgeScore } from './campaign-badges';
 import { profileButton } from '../components/ui/button/profile-button';
@@ -10,9 +11,8 @@ import { campaignZones, completedZones } from '../zone-progress';
 import { Effect, Fiber } from 'effect';
 import { EMPTY_BATTLE_HUD, liveBattleHud, liveOpponents } from '../live-opponents';
 import type { LiveBattleHudState, LiveOpponent } from '../live-opponents';
-import { clearLiveLocation, getLiveLocationSnapshot, pickPrimaryAtlasMapKey } from '../live-location';
-import { MAPS_META, ensureCoreLoaded } from '../data';
-import { ensureMapBoundsLoaded, getMapBoundsSync } from '../extras-data';
+import { clearLiveLocation, getLiveLocationSnapshot } from '../live-location';
+import { openMapAt } from '../open-map-at';
 import {
   BATTLE_STATUS_LABELS,
   GENDER_GLYPHS,
@@ -24,7 +24,7 @@ import {
 import type { BattleMonPayloadOpts, LiveBattleMon } from './battle-wire';
 import { confirmation, profileChecks, profileTabs } from '../profile-controls.svelte';
 import { setGuideEdition } from '../state.svelte';
-import { G5_NAT_DISP, NATURE_LIST, TYPE_CHART, getNatureMultipliers } from '../damage-calc';
+import { G5_NAT_DISP, NATURE_LIST, TYPE_CHART, getNatureMultipliers } from '../stat-math';
 import { buildSingleBoxGrid, countPerfectIvs, filterAndSortBoxMons, flattenBoxes, sumIvs } from '../box-utils';
 import type { BoxMonLookup, BoxSortMode, StoredBoxMon } from '../box-utils';
 import type { DexEntry } from '../types';
@@ -116,6 +116,29 @@ function pfComputePartyStats(m: ParsedMon | ManualPartyMon, p: DexEntry) {
     return raw;
   });
   return { lv, natNm, pi, mi, ivs, evs, bs, stats };
+}
+
+interface PartyMonDetails {
+  kind: string;
+  tr: string;
+  nick: string;
+  lv: number;
+  ab: string;
+  it: string;
+  itKey: string;
+  mvs: Array<number>;
+  st: Array<number>;
+  bs: Array<number>;
+  nat: string;
+  pi: number;
+  mi: number;
+  iv: Array<number>;
+  ev: Array<number>;
+  sh: number;
+  gender?: number;
+  hp?: number;
+  maxHp?: number;
+  partyIdx?: number;
 }
 
 export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesController {
@@ -467,36 +490,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
   };
   window.pfOpenLiveMap = function pfOpenLiveMap(): void {
     const loc = getLiveLocationSnapshot();
-    const zid = loc.zoneId ?? PF.zoneId;
-    if (zid === null || zid === undefined) {
-      (window as any).openWorldMapModal?.();
-      return;
-    }
-    const openForZid = () => {
-      const bounds = getMapBoundsSync();
-      const mapKey = pickPrimaryAtlasMapKey(zid, loc.pos, bounds, MAPS_META);
-      const meta = mapKey ? MAPS_META[mapKey] : undefined;
-      if (mapKey && meta) {
-        if (meta.int && typeof (window as any).openInteriorMap === 'function') {
-          (window as any).openInteriorMap(Number(mapKey));
-          return;
-        }
-        if (typeof (window as any).openAtlasZoomByZid === 'function') {
-          (window as any).openAtlasZoomByZid(Number(mapKey), '');
-          return;
-        }
-      }
-      (window as any).openWorldMapModal?.();
-    };
-    if (!getMapBoundsSync() || !Object.keys(MAPS_META).length) {
-      void Promise.all([ensureCoreLoaded(), ensureMapBoundsLoaded()])
-        .then(openForZid)
-        .catch(() => {
-          (window as any).openWorldMapModal?.();
-        });
-      return;
-    }
-    openForZid();
+    openMapAt(loc.zoneId ?? PF.zoneId, loc.pos);
   };
   window.pfOpenLiveBattleModal = function pfOpenLiveBattleModal(): void {
     const activeBattle = ctx.getActiveBattle();
@@ -540,7 +534,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const pill = getEl('sav-status-pill');
     try {
       const parsed = parseBb2Save(bytes);
-      setGuideEdition(parsed.vol3 ? 'vol3' : 'vol2');
+      await setGuideEdition(parsed.vol3 ? 'vol3' : 'vol2');
       ctx.setLastRawSaveBytes(bytes);
       ctx.setLastRawSaveName(fileName || 'bb2-save.sav');
       applySyncedProfile(parsed, `Imported ${fileName} (${parsed.trainer}, ${parsed.caughtIds.length} caught)`, {
@@ -757,11 +751,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
       (!PF.manualParty || PF.manualParty.length === 0) &&
       (!PF.journal || PF.journal.length === 0)
     ) {
-      try {
-        localStorage.removeItem(PF_STORE_KEY);
-      } catch {
-        /* ignore storage error */
-      }
+      removeStored(PF_STORE_KEY);
     } else {
       savePfState({ immediate: true });
     }
@@ -1029,60 +1019,14 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     pfFlushDirtyPanels();
   };
 
-  function pfBuildCustomMonPayload(
-    m: ParsedMon | ManualPartyMon,
-    p: DexEntry,
-    label: string,
-  ): {
-    kind: string;
-    tr: string;
-    nick: string;
-    lv: number;
-    ab: string;
-    it: string;
-    itKey: string;
-    mvs: Array<number>;
-    st: Array<number>;
-    bs: Array<number>;
-    nat: string;
-    pi: number;
-    mi: number;
-    iv: Array<number>;
-    ev: Array<number>;
-    sh: number;
-    gender?: number;
-    hp?: number;
-    maxHp?: number;
-    partyIdx?: number;
-  } {
+  function pfBuildCustomMonPayload(m: ParsedMon | ManualPartyMon, p: DexEntry, label: string): PartyMonDetails {
     const itemsById = PF_DATA.itemsById || {};
     const abilities = PF_DATA.abilities || [];
     const itemInfo = m.heldItem ? itemsById[String(m.heldItem)] : null;
     const abNm = (m.ability !== null && m.ability !== undefined && abilities[m.ability]) || p.ab?.[0] || '';
     const mvIds = (m.moves || []).filter((mid) => mid > 0 && Boolean(MOVES[mid])).slice(0, 4);
     const sp = pfComputePartyStats(m, p);
-    const out: {
-      kind: string;
-      tr: string;
-      nick: string;
-      lv: number;
-      ab: string;
-      it: string;
-      itKey: string;
-      mvs: Array<number>;
-      st: Array<number>;
-      bs: Array<number>;
-      nat: string;
-      pi: number;
-      mi: number;
-      iv: Array<number>;
-      ev: Array<number>;
-      sh: number;
-      gender?: number;
-      hp?: number;
-      maxHp?: number;
-      partyIdx?: number;
-    } = {
+    const out: PartyMonDetails = {
       kind: 'party',
       tr: label,
       nick: m.nickname || '',

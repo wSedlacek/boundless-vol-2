@@ -1,3 +1,5 @@
+import { formatHours } from '../text-utils';
+import { readStored, writeStored } from '../storage';
 import { downloadBytes } from '../download';
 import { stripDesmumeFooter } from './save-parser';
 import { campaignBadgeCounts, badgeScore } from './campaign-badges';
@@ -59,10 +61,7 @@ const decodeShinyHuntState = Schema.decodeUnknownOption(Schema.fromJsonString(Sh
 
 function fmtShTime(sec: number): string {
   const s = Math.max(0, Math.floor(sec || 0));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const r = s % 60;
-  return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}:${String(r).padStart(2, '0')}`;
+  return s >= 3600 ? formatHours(s) : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultController {
@@ -79,7 +78,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
   };
 
   try {
-    const s = localStorage.getItem(SH_STORE_KEY);
+    const s = readStored(SH_STORE_KEY);
     if (s) {
       const parsed = decodeShinyHuntState(s);
       if (Option.isSome(parsed)) {
@@ -120,11 +119,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
   }
 
   function saveSh(): void {
-    try {
-      localStorage.setItem(SH_STORE_KEY, JSON.stringify(SH));
-    } catch {
-      /* ignore storage error */
-    }
+    writeStored(SH_STORE_KEY, JSON.stringify(SH));
   }
 
   function shRender(): void {

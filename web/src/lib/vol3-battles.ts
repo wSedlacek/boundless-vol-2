@@ -16,8 +16,8 @@ import {
   getVol3ExtraBossMeta,
   getVol3MoveMeta,
   getVol3SpeciesMeta,
-  vol3AdjustedLevel,
 } from './vol3-walkthrough';
+import { vol3AdjustedLevel } from './level-caps-data';
 import type { Vol3BossRoster, Vol3ExtraBoss, Vol3GymBoss } from './vol3-walkthrough';
 
 export function rosterLabel(name: string) {

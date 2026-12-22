@@ -3,7 +3,7 @@ import type { CssRuleList } from './types.ts';
 export default [
   // Beat html[data-theme=dark] .ui-ic-* (0,2,1)  -  keep tone classes from overriding fills
   [
-    '.tracker-btn .ui-ic, .trk-sync-pill .ui-ic, .gp-claim-btn .ui-ic, .gp-choice-status .ui-ic, .bo-claim-btn .ui-ic, .badge-obtain-bar.is-earned .bo-claim-btn .ui-ic, .ace-tag .ui-ic, .ace-tag-mega .ui-ic, .shiny-boss-tag .ui-ic, .lvar-btn.active .ui-ic, .gr-badge .ui-ic, .pf-pill .ui-ic, .sh-caught-btn .ui-ic, .gm-loc-badge .ui-ic, .gm-meta-pill .ui-ic, .gp-kicker .ui-ic, .dc-ico .ui-ic, .dc-cta .ui-ic, .dc-tag .ui-ic, .cred-sec-hdr .ui-ic, .feat-sec-hdr .ui-ic, .mt-c .ui-ic, .mb-kind-pill .ui-ic, .pill-toggle.active .ui-ic, .st-btn.active .ui-ic, html[data-theme="dark"] .tracker-btn .ui-ic, html[data-theme="dark"] .trk-sync-pill .ui-ic, html[data-theme="dark"] .gp-claim-btn .ui-ic, html[data-theme="dark"] .gp-choice-status .ui-ic, html[data-theme="dark"] .bo-claim-btn .ui-ic, html[data-theme="dark"] .ace-tag .ui-ic, html[data-theme="dark"] .ace-tag-mega .ui-ic, html[data-theme="dark"] .lvar-btn.active .ui-ic, html[data-theme="dark"] .gr-badge .ui-ic, html[data-theme="dark"] .pf-pill .ui-ic, html[data-theme="dark"] .sh-caught-btn .ui-ic, html[data-theme="dark"] .gm-loc-badge .ui-ic, html[data-theme="dark"] .gm-meta-pill .ui-ic, html[data-theme="dark"] .gp-kicker .ui-ic, html[data-theme="dark"] .dc-cta .ui-ic, html[data-theme="dark"] .pill-toggle.active .ui-ic, html[data-theme="dark"] .st-btn.active .ui-ic',
+    '.tracker-btn .ui-ic, .trk-sync-pill .ui-ic, .gp-claim-btn .ui-ic, .gp-choice-status .ui-ic, .bo-claim-btn .ui-ic, .badge-obtain-bar.is-earned .bo-claim-btn .ui-ic, .ace-tag .ui-ic, .ace-tag-mega .ui-ic, .shiny-boss-tag .ui-ic, .lvar-btn.active .ui-ic, .gr-badge .ui-ic, .pf-pill .ui-ic, .sh-caught-btn .ui-ic, .gm-loc-badge .ui-ic, .gm-meta-pill .ui-ic, .gp-kicker .ui-ic, .dc-ico .ui-ic, .dc-cta .ui-ic, .dc-tag .ui-ic, .mt-c .ui-ic, .mb-kind-pill .ui-ic, .pill-toggle.active .ui-ic, .st-btn.active .ui-ic, html[data-theme="dark"] .tracker-btn .ui-ic, html[data-theme="dark"] .trk-sync-pill .ui-ic, html[data-theme="dark"] .gp-claim-btn .ui-ic, html[data-theme="dark"] .gp-choice-status .ui-ic, html[data-theme="dark"] .bo-claim-btn .ui-ic, html[data-theme="dark"] .ace-tag .ui-ic, html[data-theme="dark"] .ace-tag-mega .ui-ic, html[data-theme="dark"] .lvar-btn.active .ui-ic, html[data-theme="dark"] .gr-badge .ui-ic, html[data-theme="dark"] .pf-pill .ui-ic, html[data-theme="dark"] .sh-caught-btn .ui-ic, html[data-theme="dark"] .gm-loc-badge .ui-ic, html[data-theme="dark"] .gm-meta-pill .ui-ic, html[data-theme="dark"] .gp-kicker .ui-ic, html[data-theme="dark"] .dc-cta .ui-ic, html[data-theme="dark"] .pill-toggle.active .ui-ic, html[data-theme="dark"] .st-btn.active .ui-ic',
     'text-current',
   ],
 
@@ -73,8 +73,7 @@ export default [
   ['html[data-theme="light"] [data-diff-card="challenge"] .dc-tag', 'bg-rose-50! border-[#be123c]! text-[#9f1239]!'],
   ['html[data-theme="light"] :is(#to-top, .btt-btn)', '[background-color:#ffffff] text-slate-900'],
   ['html[data-theme="dark"] :is(#to-top, .btt-btn)', 'bg-[var(--card)] text-zinc-50'],
-  ['html[data-theme="light"] .tb-starter-dot .tb-pill-chev', 'opacity-100! text-slate-600!'],
-  ['html[data-theme="dark"] .tb-starter-dot .tb-pill-chev', 'opacity-100! text-zinc-400!'],
+
   ['.gm-loc-arrow', 'text-slate-600!'],
   ['html[data-theme="dark"] .gm-loc-arrow', 'text-zinc-400!'],
   ['.gm-price-old', 'opacity-100! text-slate-600!'],

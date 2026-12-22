@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { stripVTControlCharacters } from 'node:util';
+import { overBudget } from './lib/bundle-budget';
 
 const target = process.argv[2];
 if (target !== 'build' && target !== 'pack') {
@@ -54,4 +55,11 @@ if (result.status !== 0) {
   process.exitCode = result.status ?? 1;
 } else if (WARNING_RE.test(stripVTControlCharacters(result.stdout + result.stderr))) {
   throw new Error('Build emitted warnings. Resolve the diagnostics above.');
+}
+
+if (target === 'build' && !process.exitCode) {
+  const over = overBudget('dist');
+  if (over.length > 0) {
+    throw new Error('First load is over budget.\n' + over.join('\n'));
+  }
 }

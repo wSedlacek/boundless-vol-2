@@ -59,9 +59,9 @@ export interface FacilitiesDataset {
   totalTrainers: number;
 }
 
-export interface WildHeldDataset {
+interface WildHeldDataset {
   schema: number;
-  byPidx: Record<string, Array<[number, string, string, number]>>; // [itemId, name, normKey, pct]
+  byPidx: Record<string, Array<[number, string, string, number]>>; // [itemId, name, key, pct]
   evoItems: Record<string, [string, string]>; // NormKey -> [displayName, sourceHint]
 }
 

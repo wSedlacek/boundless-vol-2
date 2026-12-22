@@ -1,21 +1,14 @@
 type CompletionFilter = 'zrec-hide-done' | 'trdex-hide-done';
 
 function readCompletionFilter(key: CompletionFilter): boolean {
-  try {
-    return localStorage.getItem(`bb2_${key}_v1`) === '1';
-  } catch {
-    return false;
-  }
+  return readStored(`bb2_${key}_v1`) === '1';
 }
 
 export function setCompletionFilter(key: CompletionFilter, checked: boolean): void {
   profileChecks[key] = checked;
-  try {
-    localStorage.setItem(`bb2_${key}_v1`, checked ? '1' : '0');
-  } catch {
-    // Keep the filter usable when browser storage is blocked.
-  }
+  writeStored(`bb2_${key}_v1`, checked ? '1' : '0');
 }
+import { readStored, writeStored } from './storage';
 import type { SwitchInRankEntry } from './damage-calc';
 
 class SwitchEstimateState {

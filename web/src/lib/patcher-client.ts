@@ -25,7 +25,7 @@ function getWorker(): Worker {
   return _worker;
 }
 
-export function resolvePartUrl(partUrl: string, baseUrl?: string): string {
+function resolvePartUrl(partUrl: string, baseUrl?: string): string {
   if (/^https?:\/\//i.test(partUrl) || partUrl.startsWith('/')) {
     return partUrl;
   }

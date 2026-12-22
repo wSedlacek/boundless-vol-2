@@ -3,7 +3,8 @@ import campaign from '../../../research/snapshots/campaign_snapshot.json';
 import type { GuideEdition } from './state.svelte';
 import type { Starter } from './types';
 import { LEVEL_CAP_ROWS, VOL3_BW1_LEVEL_CAP_ROWS } from './level-caps-data';
-import { trilogyMethods, bossAnchorId } from './vol3-lookup';
+import { trilogyMethods } from './vol3-lookup';
+import { bossAnchorId } from './vol3-anchors';
 import { dreamyardGift, DREAMYARD_GIFT } from './vol3-starters';
 import { buildChapterTimeline } from './vol3-timeline';
 import {
@@ -19,7 +20,7 @@ import type { Vol3Bw1Route, Vol3EncounterEntry } from './vol3-walkthrough';
 export const seasons = ['spring', 'summer', 'autumn', 'winter'];
 type BaseGym = (typeof campaign.gyms)[number];
 type Answer = BaseGym['answers'][number];
-export interface PlannerGym {
+interface PlannerGym {
   name: string;
   answers: Answer[];
   seasons: Record<string, number>[];

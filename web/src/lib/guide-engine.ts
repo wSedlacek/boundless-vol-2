@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readStored } from './storage';
 import { battleMon } from './guide/battle-records';
 import { Effect } from 'effect';
 import { parallel, prefetch } from './tasks';
@@ -770,19 +771,12 @@ export function mountGuideEngine(): void {
         })
         .catch(() => {});
     }
-    const hasSavedProfile = ((): boolean => {
-      try {
-        return Boolean(
-          localStorage.getItem('bb2_vol2_livesync_host') ||
-          localStorage.getItem('bb2_vol2_livesync_recent_hosts') ||
-          localStorage.getItem('bb2_ls_host_v1') ||
-          (appState.view !== 'patcher' &&
-            (localStorage.getItem('bb2_vol2_profile_v1') || localStorage.getItem('bb2_pf_v1'))),
-        );
-      } catch {
-        return false;
-      }
-    })();
+    const hasSavedProfile = Boolean(
+      readStored(STORAGE_KEYS.liveHost) ||
+      readStored(STORAGE_KEYS.liveRecentHosts) ||
+      readStored(STORAGE_KEYS.legacyLiveHost) ||
+      (appState.view !== 'patcher' && (readStored(STORAGE_KEYS.profile) || readStored(STORAGE_KEYS.legacyProfile))),
+    );
     const hasLiveParam =
       /(?:lanWssUrl|lanWss|wss|livesync|sync|host)=/i.test(location.search + location.hash) ||
       Boolean(win.POKEBW_LIVESYNC_WS);

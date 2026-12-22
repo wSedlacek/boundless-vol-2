@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { trainerAnchorId } from '$lib/vol3-lookup';
+  import { trainerAnchorId } from '$lib/vol3-anchors';
   import RouteParty from './RouteParty.svelte';
   import ProgressPill from '$lib/components/guide/ProgressPill.svelte';
   import { appState } from '$lib/state.svelte';
-  import { act1TrainerId, vol3AdjustedLevel } from '$lib/vol3-walkthrough';
+  import { act1TrainerId } from '$lib/vol3-walkthrough';
+  import { vol3AdjustedLevel } from '$lib/level-caps-data';
   import type { Vol3WorldTrainer } from '$lib/vol3-walkthrough';
   let { tr, code, anchorId }: { tr: Vol3WorldTrainer; code: string; anchorId: string } = $props();
   const tid = $derived(act1TrainerId(tr.tid));

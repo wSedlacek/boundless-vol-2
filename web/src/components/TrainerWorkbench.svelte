@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { STORAGE_KEYS, readStored, writeStored } from '../lib/storage';
   import { Input } from '$lib/components/ui/input';
   import { Label } from '$lib/components/ui/label';
   import * as NativeSelect from '$lib/components/ui/native-select';
@@ -226,16 +227,13 @@
     }
   }
   function save() {
-    try {
-      localStorage.setItem('vol2.trainer.draft', json);
-      status = 'Draft saved on this device.';
-    } catch {
-      status = 'Storage unavailable. Download the JSON to keep your work.';
-    }
+    status = writeStored(STORAGE_KEYS.trainerDraft, json)
+      ? 'Draft saved on this device.'
+      : 'Storage unavailable. Download the JSON to keep your work.';
   }
   function reopen() {
     try {
-      const saved = localStorage.getItem('vol2.trainer.draft');
+      const saved = readStored(STORAGE_KEYS.trainerDraft);
       if (saved) {
         restore(saved);
       } else {

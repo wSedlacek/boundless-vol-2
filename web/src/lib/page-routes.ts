@@ -1,6 +1,6 @@
-export type RefGroupId = 'basics' | 'items' | 'battles';
+type RefGroupId = 'basics' | 'items' | 'battles';
 
-export interface RefPageDef {
+interface RefPageDef {
   id: string;
   sectionId: string;
   parityCardId?: string;
@@ -293,9 +293,9 @@ export type ToolPageId =
   | 'compare'
   | 'vault';
 
-export type ToolGroupId = 'sync' | 'utilities';
+type ToolGroupId = 'sync' | 'utilities';
 
-export interface ToolPageDef {
+interface ToolPageDef {
   id: ToolPageId;
   /** Pathname for History API routing (`/tools/sync`, `/tools/calc`). */
   path: string;
@@ -325,7 +325,7 @@ export const PROFILE_TABS: ReadonlyArray<{
 ];
 
 /** Pages that render inside the Trainer Profile shell  -  the tabs plus the `/tools/completion` deep link. */
-export const PROFILE_TAB_IDS = new Set<ToolPageId>([...PROFILE_TABS.map((t) => t.id), 'completion']);
+const PROFILE_TAB_IDS = new Set<ToolPageId>([...PROFILE_TABS.map((t) => t.id), 'completion']);
 
 export function isProfileTabPage(pageId: string | null | undefined): boolean {
   return PROFILE_TAB_IDS.has((pageId || '') as ToolPageId);

@@ -1,81 +1,8 @@
+import { normalizeKey } from './text-utils';
 import { required } from './required';
+import { TYPE_ID, TYPE_CHART, getNatureMultipliers, calcRawStat } from './stat-math';
 // Pure Gen 5 Battle Damage Calculator & Speed Matchup Engine
 // Used by the Boundless Black 2 Vol. II Companion Suite (web/src/lib/profile-engine.js).
-
-export const NATURE_LIST = [
-  'Hardy',
-  'Lonely',
-  'Brave',
-  'Adamant',
-  'Naughty',
-  'Bold',
-  'Docile',
-  'Relaxed',
-  'Impish',
-  'Lax',
-  'Timid',
-  'Hasty',
-  'Serious',
-  'Jolly',
-  'Naive',
-  'Modest',
-  'Mild',
-  'Quiet',
-  'Bashful',
-  'Rash',
-  'Calm',
-  'Gentle',
-  'Sassy',
-  'Careful',
-  'Quirky',
-] as const;
-
-// Gen 5 nature_id -> [plusDispIdx, minusDispIdx] in [HP, Atk, Def, SpA, SpD, Spe]
-export const G5_NAT_DISP = [1, 2, 5, 3, 4] as const;
-
-// Gen 5 / Boundless Black 2 internal type indices (matches guide TYPES & TYPE_EFF)
-export const TYPE_ID = {
-  Normal: 0,
-  Fighting: 1,
-  Flying: 2,
-  Poison: 3,
-  Ground: 4,
-  Rock: 5,
-  Bug: 6,
-  Ghost: 7,
-  Steel: 8,
-  Fire: 9,
-  Water: 10,
-  Grass: 11,
-  Electric: 12,
-  Psychic: 13,
-  Ice: 14,
-  Dragon: 15,
-  Dark: 16,
-  Fairy: 17,
-} as const;
-
-export const TYPE_CHART: ReadonlyArray<readonly number[]> = [
-  // Nor,Fig,Fly,Poi,Gro,Roc,Bug,Gho,Ste,Fir,Wat,Gra,Ele,Psy,Ice,Dra,Dar,Fai
-  [1, 1, 1, 1, 1, 0.5, 1, 0, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1], // 0 Normal
-  [2, 1, 0.5, 0.5, 1, 2, 0.5, 0, 2, 1, 1, 1, 1, 0.5, 2, 1, 2, 0.5], // 1 Fighting
-  [1, 2, 1, 1, 1, 0.5, 2, 1, 0.5, 1, 1, 2, 0.5, 1, 1, 1, 1, 1], // 2 Flying
-  [1, 1, 1, 0.5, 0.5, 0.5, 1, 0.5, 0, 1, 1, 2, 1, 1, 1, 1, 1, 2], // 3 Poison
-  [1, 1, 0, 2, 1, 2, 0.5, 1, 2, 2, 1, 0.5, 2, 1, 1, 1, 1, 1], // 4 Ground
-  [1, 0.5, 2, 1, 0.5, 1, 2, 1, 0.5, 2, 1, 1, 1, 1, 2, 1, 1, 1], // 5 Rock
-  [1, 0.5, 0.5, 0.5, 1, 1, 1, 0.5, 0.5, 0.5, 1, 2, 1, 2, 1, 1, 2, 0.5], // 6 Bug
-  [0, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 0.5, 1], // 7 Ghost
-  [1, 1, 1, 1, 1, 2, 1, 1, 0.5, 0.5, 0.5, 1, 0.5, 1, 2, 1, 1, 2], // 8 Steel
-  [1, 1, 1, 1, 1, 0.5, 2, 1, 2, 0.5, 0.5, 2, 1, 1, 2, 0.5, 1, 1], // 9 Fire
-  [1, 1, 1, 1, 2, 2, 1, 1, 1, 2, 0.5, 0.5, 1, 1, 1, 0.5, 1, 1], // 10 Water
-  [1, 1, 0.5, 0.5, 2, 2, 0.5, 1, 0.5, 0.5, 2, 0.5, 1, 1, 1, 0.5, 1, 1], // 11 Grass
-  [1, 1, 2, 1, 0, 1, 1, 1, 1, 1, 2, 0.5, 0.5, 1, 1, 0.5, 1, 1], // 12 Electric
-  [1, 2, 1, 2, 1, 1, 1, 1, 0.5, 1, 1, 1, 1, 0.5, 1, 1, 0, 1], // 13 Psychic
-  [1, 1, 2, 1, 2, 1, 1, 1, 0.5, 0.5, 0.5, 2, 1, 1, 0.5, 2, 1, 1], // 14 Ice
-  [1, 1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 1, 1, 1, 2, 1, 0], // 15 Dragon
-  [1, 0.5, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1, 1, 0.5, 0.5], // 16 Dark
-  [1, 2, 1, 0.5, 1, 1, 1, 1, 0.5, 0.5, 1, 1, 1, 1, 1, 2, 2, 1], // 17 Fairy
-];
 
 export const CALC_ITEMS: ReadonlyArray<[string, string]> = [
   ['', 'No Item'],
@@ -227,53 +154,15 @@ export function projectedDamage({ lo, hi, curHp, survival }: CalcDamageResult) {
   return { lo: Math.min(lo, limit), hi: Math.min(hi, limit) };
 }
 
-export interface CalcSpeedComparison {
+interface CalcSpeedComparison {
   speA: number;
   speB: number;
   faster: 'a' | 'b' | 'tie';
   diff: number;
 }
 
-export const STAT_LABELS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
-
-export function normKey(s: string | null | undefined): string {
-  return String(s || '')
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]/g, '');
-}
-
-export function getNatureMultipliers(natId: number): { plus: number; minus: number; label: string } {
-  const safe = Number.isFinite(natId) ? Math.max(0, Math.min(24, Math.floor(natId))) : 0;
-  const p5 = Math.floor(safe / 5);
-  const m5 = safe % 5;
-
-  if (p5 === m5) {
-    return { plus: -1, minus: -1, label: 'Neutral' };
-  }
-
-  const plus = required(G5_NAT_DISP[p5]);
-  const minus = required(G5_NAT_DISP[m5]);
-
-  return { plus, minus, label: `+${STAT_LABELS[plus]} / −${STAT_LABELS[minus]}` };
-}
-
-const natureIds = new Map<string, number>();
-for (const [id, name] of NATURE_LIST.entries()) {
-  natureIds.set(name, id);
-  natureIds.set(normKey(name), id);
-}
-
-export function findNatureId(nameOrId: string | number | null | undefined): number {
-  if (typeof nameOrId === 'number' && Number.isFinite(nameOrId)) {
-    return Math.max(0, Math.min(24, Math.floor(nameOrId)));
-  }
-
-  const name = String(nameOrId || '');
-  return natureIds.get(name) ?? natureIds.get(normKey(name)) ?? 0;
-}
-
 export function mapItemNameToCalcKey(itemName: string | null | undefined): string {
-  const k = normKey(itemName);
+  const k = normalizeKey(itemName);
   if (!k || k === 'none') {
     return '';
   }
@@ -453,25 +342,7 @@ export function mapItemNameToCalcKey(itemName: string | null | undefined): strin
   return 'other';
 }
 
-export function calcRawStat(base: number, lv: number, iv: number, ev: number, isHp: boolean, natMult = 1): number {
-  const cLv = Math.max(1, Math.min(100, Math.floor(lv || 50)));
-  const cIv = Math.max(0, Math.min(31, Math.floor(iv ?? 31)));
-  const cEv = Math.max(0, Math.min(252, Math.floor(ev ?? 0)));
-
-  if (isHp) {
-    if (base === 1) {
-      return 1;
-    }
-
-    return Math.floor(((2 * base + cIv + Math.floor(cEv / 4)) * cLv) / 100) + cLv + 10;
-  }
-
-  const raw = Math.floor(((2 * base + cIv + Math.floor(cEv / 4)) * cLv) / 100) + 5;
-
-  return Math.max(1, Math.floor(raw * natMult));
-}
-
-export function applyStatStage(stat: number, stage: number): number {
+function applyStatStage(stat: number, stage: number): number {
   const s = Math.max(-6, Math.min(6, Math.floor(stage || 0)));
 
   if (s > 0) {
@@ -511,8 +382,8 @@ function paradoxBoostIdx(
   terrain: CalcFieldState['terrain'],
 ): number {
   const active =
-    (ab === 'protosynthesis' && (weather === 'sun' || normKey(item) === 'boosterenergy')) ||
-    (ab === 'quarkdrive' && (terrain === 'electric' || normKey(item) === 'boosterenergy'));
+    (ab === 'protosynthesis' && (weather === 'sun' || normalizeKey(item) === 'boosterenergy')) ||
+    (ab === 'quarkdrive' && (terrain === 'electric' || normalizeKey(item) === 'boosterenergy'));
   if (!active) {
     return 0;
   }
@@ -537,7 +408,7 @@ export function computeEffectiveSpeed(
 ): number {
   const rawAll = computeAllRawStats(mon, side);
   let spe = applyStatStage(rawAll[5], side.stages[5] || 0);
-  const ab = normKey(side.ab);
+  const ab = normalizeKey(side.ab);
 
   if (paradoxBoostIdx(rawAll, ab, side.item, weather, terrain) === 5) {
     spe = Math.floor(spe * 1.5);
@@ -608,7 +479,8 @@ export function compareSpeeds(
   sideB: CalcSideState,
   field: CalcFieldState,
 ): CalcSpeedComparison {
-  const weatherSuppressed = WEATHER_SUPPRESS_ABS.has(normKey(sideA.ab)) || WEATHER_SUPPRESS_ABS.has(normKey(sideB.ab));
+  const weatherSuppressed =
+    WEATHER_SUPPRESS_ABS.has(normalizeKey(sideA.ab)) || WEATHER_SUPPRESS_ABS.has(normalizeKey(sideB.ab));
   const effWeather: CalcFieldState['weather'] = weatherSuppressed ? '' : field.weather;
   const speA = computeEffectiveSpeed(monA, sideA, effWeather, field.tailwindA, field.terrain);
   const speB = computeEffectiveSpeed(monB, sideB, effWeather, field.tailwindB, field.terrain);
@@ -1215,7 +1087,7 @@ export function calculateDamage(
   const defStats = computeAllRawStats(defMon, defSide);
   const maxHp = defStats[0];
   let srChip = 0;
-  if (field.stealthRock && defSide.item !== 'heavydutyboots' && normKey(defSide.ab) !== 'magicguard') {
+  if (field.stealthRock && defSide.item !== 'heavydutyboots' && normalizeKey(defSide.ab) !== 'magicguard') {
     let rockEff = 1;
 
     for (const dt of defMon.types) {
@@ -1229,11 +1101,11 @@ export function calculateDamage(
     defSide.liveHp ?? Math.max(1, Math.round((maxHp * Math.max(1, Math.min(100, defSide.hpPct ?? 100))) / 100));
   const curHp = Math.max(1, baseCurHp - srChip);
 
-  const abA = normKey(atkSide.ab);
-  const abB = normKey(defSide.ab);
+  const abA = normalizeKey(atkSide.ab);
+  const abB = normalizeKey(defSide.ab);
   const ignoreDefAb = MOLD_BREAKER_ABS.has(abA);
   const activeDefAb = ignoreDefAb ? '' : abB;
-  const mvKey = normKey(move?.name);
+  const mvKey = normalizeKey(move?.name);
   const FIXED_DMG_MOVES = new Set([
     'seismictoss',
     'nightshade',
@@ -1864,7 +1736,7 @@ export function calculateDamage(
   }
 
   // Dynamic conditional move power
-  const defItemKey = normKey(defSide.item);
+  const defItemKey = normalizeKey(defSide.item);
   const defItemUnremovable =
     defItemKey === 'megastone' ||
     defItemKey.endsWith('ite') ||
@@ -2070,7 +1942,7 @@ export function calculateDamage(
     isMultiHit = true;
     modifiers.push('3-Hit');
   } else if (mvKey === 'populationbomb') {
-    const highAcc = normKey(atkSide.item) === 'widelens' || abA === 'compoundeyes' || abA === 'skilllink';
+    const highAcc = normalizeKey(atkSide.item) === 'widelens' || abA === 'compoundeyes' || abA === 'skilllink';
     power *= highAcc ? 9 : 6;
     isMultiHit = true;
     modifiers.push(highAcc ? 'Population Bomb (~9-Hit)' : 'Population Bomb (~6-Hit)');
@@ -2499,7 +2371,7 @@ export function calculateDamage(
 export function switchEntry(mon: CalcMonSpec, side: CalcSideState, field: CalcFieldState) {
   const maxHp = computeAllRawStats(mon, side)[0];
   const hp = side.liveHp ?? Math.max(1, Math.round((maxHp * side.hpPct) / 100));
-  const ability = normKey(side.ab);
+  const ability = normalizeKey(side.ab);
   const grounded =
     field.gravity ||
     side.item === 'ironball' ||
@@ -2593,15 +2465,15 @@ export function rankGen5SwitchIn(
       }
 
       const res = calculateDamage(slot.mon, candidate, playerMon, playerSide, mv, enemyField);
-      const abSlot = normKey(candidate.ab);
+      const abSlot = normalizeKey(candidate.ab);
       const effBp = res.effectiveBp ?? mv.bp;
       const effType = res.effMoveType ?? mv.type;
       const lensMult = res.eff < 1 && abSlot === 'tintedlens' ? 2 : 1;
       const armorBlocksCrit =
         !MOLD_BREAKER_ABS.has(abSlot) &&
-        (normKey(playerSide.ab) === 'battlearmor' || normKey(playerSide.ab) === 'shellarmor');
+        (normalizeKey(playerSide.ab) === 'battlearmor' || normalizeKey(playerSide.ab) === 'shellarmor');
       const critMult =
-        ALWAYS_CRIT_MOVES.has(normKey(mv.name)) && !armorBlocksCrit
+        ALWAYS_CRIT_MOVES.has(normalizeKey(mv.name)) && !armorBlocksCrit
           ? abSlot === 'sniper' || abSlot === 'deadeye'
             ? 2.25
             : 1.5
@@ -2626,7 +2498,7 @@ export function rankGen5SwitchIn(
     }
 
     const weatherSuppressed =
-      WEATHER_SUPPRESS_ABS.has(normKey(candidate.ab)) || WEATHER_SUPPRESS_ABS.has(normKey(playerSide.ab));
+      WEATHER_SUPPRESS_ABS.has(normalizeKey(candidate.ab)) || WEATHER_SUPPRESS_ABS.has(normalizeKey(playerSide.ab));
     const effSwitchWeather: CalcFieldState['weather'] = weatherSuppressed ? '' : field.weather;
     const enemySpe = computeEffectiveSpeed(slot.mon, candidate, effSwitchWeather, field.tailwindB, field.terrain);
     const playerSpe = computeEffectiveSpeed(playerMon, playerSide, effSwitchWeather, field.tailwindA, field.terrain);

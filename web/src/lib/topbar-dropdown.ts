@@ -1,10 +1,10 @@
-export interface RectLike {
+interface RectLike {
   left: number;
   right: number;
   bottom: number;
 }
 
-export interface FixedDropdownPos {
+interface FixedDropdownPos {
   top: number;
   left: number;
 }

@@ -83,12 +83,12 @@ function findJumpIn(modal: HTMLElement | null): HTMLElement | null {
 }
 
 /** The modal's subject checkbox: its one visible tracker checkbox (none / several → no target) */
-export function findDoneTarget(): HTMLInputElement | null {
+function findDoneTarget(): HTMLInputElement | null {
   return findDoneIn(topModal());
 }
 
 /** The modal's primary jump: first visible non-secondary jump button, else the first jump button */
-export function findJumpTarget(): HTMLElement | null {
+function findJumpTarget(): HTMLElement | null {
   return findJumpIn(topModal());
 }
 

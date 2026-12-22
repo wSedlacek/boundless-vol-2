@@ -1,4 +1,4 @@
-import { G5_NAT_DISP, NATURE_LIST } from '../damage-calc';
+import { G5_NAT_DISP, NATURE_LIST } from '../stat-math';
 import type { ScaledTrainerMon } from '../guide/engine-context';
 import type { DexEntry, MoveRow } from '../types';
 import type { ParsedMon } from './save-parser';
@@ -22,7 +22,7 @@ export const BATTLE_FIELD_FLAGS = {
   WAITING_CMD: 1 << 4,
 } as const;
 
-export type WireCapabilitiesInput = ReadonlyArray<WireScalar> | null | undefined;
+type WireCapabilitiesInput = ReadonlyArray<WireScalar> | null | undefined;
 
 export function normalizeLiveSyncCapabilities(raw: WireCapabilitiesInput): Set<string> {
   const out = new Set<string>();
@@ -176,9 +176,9 @@ export interface LiveBattleState {
   shiny?: boolean;
 }
 
-export type WireScalar = number | string | boolean | null | undefined;
+type WireScalar = number | string | boolean | null | undefined;
 
-export interface WireBattleDeltaEntry {
+interface WireBattleDeltaEntry {
   i?: number;
   slot?: number;
   p?: number;
@@ -562,7 +562,7 @@ export function applyLiveBattleUpdate(
   return next;
 }
 
-export interface BattleMonPayloadDeps {
+interface BattleMonPayloadDeps {
   itemsById?: Readonly<Record<string, ReadonlyArray<string>>>;
   abilities?: ReadonlyArray<string>;
   moves: Readonly<Record<number, MoveRow | undefined>>;

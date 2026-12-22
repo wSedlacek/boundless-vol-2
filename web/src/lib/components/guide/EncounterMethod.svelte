@@ -3,7 +3,8 @@
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import { MON_IMG, BLANK_GIF } from '$lib/assets';
   import { upgradeEncounterContainerV2 } from '$lib/guide/editorial-routes';
-  import { VOL3_STARTER_NAMES, getVol3SpeciesMeta } from '$lib/vol3-walkthrough';
+  import { actOne } from '$lib/act-one';
+  import { VOL3_STARTER_NAMES } from '$lib/act-one-index';
   import type { Vol3EncounterEntry } from '$lib/vol3-walkthrough';
   let {
     id,
@@ -33,7 +34,7 @@
   </div>
   <div class="enc-chips">
     {#each entries as entry (entry.form?.i ?? entry.species)}
-      {@const meta = entry.form ?? getVol3SpeciesMeta(entry.species)}
+      {@const meta = entry.form ?? actOne()?.getVol3SpeciesMeta(entry.species)}
       {@const sprUrl = meta?.s ? MON_IMG[meta.s] || BLANK_GIF : BLANK_GIF}
       {@const isStarter = VOL3_STARTER_NAMES.has(entry.species)}
       <div

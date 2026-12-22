@@ -1,14 +1,17 @@
+import { STORAGE_KEYS, readStored, removeStored, writeStored } from './storage';
 import { toast } from 'svelte-sonner';
+import { actOneChapter, loadActOne } from './act-one';
+import { t } from './i18n';
 import type { Difficulty, Starter, ThemeMode } from './types';
 import { isVol3WalkthroughAnchor, currentRoute } from './router';
 import type { GuideRoute } from './router';
 
-const TRK_KEY = 'bb2_vol2_tracker_v1';
-const EDITION_KEY = 'bb2_guide_edition_v1';
+const TRK_KEY = STORAGE_KEYS.tracker;
+const EDITION_KEY = STORAGE_KEYS.edition;
 
 export type GuideEdition = 'vol2' | 'vol3';
 export function trackerPctKey(edition: GuideEdition) {
-  return edition === 'vol3' ? 'bb2_trk_pct_vol3_v1' : 'bb2_trk_pct_v1';
+  return edition === 'vol3' ? STORAGE_KEYS.trackerPctVol3 : STORAGE_KEYS.trackerPctVol2;
 }
 
 function loadEdition(route: GuideRoute): GuideEdition {
@@ -18,20 +21,16 @@ function loadEdition(route: GuideRoute): GuideEdition {
   if (route.view === 'guide' && route.anchor && isVol3WalkthroughAnchor(route.anchor)) {
     return 'vol3';
   }
-  try {
-    const saved = typeof localStorage === 'undefined' ? null : localStorage.getItem(EDITION_KEY);
-    if (saved === 'vol3' || saved === 'vol2') {
-      return saved;
-    }
-  } catch {
-    /* ignore storage error */
+  const saved = readStored(EDITION_KEY);
+  if (saved === 'vol3' || saved === 'vol2') {
+    return saved;
   }
   return 'vol2';
 }
 
 function loadTrk(): Record<string, 1> {
   try {
-    const raw = localStorage.getItem(TRK_KEY);
+    const raw = readStored(TRK_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
 
     return parsed && typeof parsed === 'object' ? parsed : {};
@@ -41,11 +40,7 @@ function loadTrk(): Record<string, 1> {
 }
 
 export function savePref(k: string, v: string): void {
-  try {
-    localStorage.setItem(k, v);
-  } catch {
-    /* ignore storage error */
-  }
+  writeStored(k, v);
 
   try {
     const wn = window.name && window.name.trim().startsWith('{') ? JSON.parse(window.name) : {};
@@ -59,12 +54,8 @@ export function savePref(k: string, v: string): void {
 export const TRK: Record<string, 1> = loadTrk();
 
 export function saveTrk(): void {
-  try {
-    localStorage.setItem(TRK_KEY, JSON.stringify(TRK));
-    localStorage.removeItem(trackerPctKey(appState.edition === 'vol3' ? 'vol2' : 'vol3'));
-  } catch {
-    /* ignore storage error */
-  }
+  writeStored(TRK_KEY, JSON.stringify(TRK));
+  removeStored(trackerPctKey(appState.edition === 'vol3' ? 'vol2' : 'vol3'));
 
   appState.trkVersion++;
 }
@@ -116,7 +107,7 @@ export const appState = $state({
   partyCount: 0,
   trackerPct: (() => {
     try {
-      const v = typeof localStorage === 'undefined' ? null : localStorage.getItem(trackerPctKey(_initialEdition));
+      const v = readStored(trackerPctKey(_initialEdition));
 
       if (v && /^\d+(?:\.\d+)?$/.test(v)) {
         return v;
@@ -130,7 +121,26 @@ export const appState = $state({
   translating: false,
 });
 
-export function setGuideEdition(next: GuideEdition): void {
+let requestedEdition: GuideEdition | undefined;
+
+/** Vol. III needs its rosters and maps before any chapter can render, so a first switch waits for them. */
+export function setGuideEdition(next: GuideEdition): Promise<void> {
+  requestedEdition = next;
+  if (next === 'vol3' && !actOneChapter()) {
+    return loadActOne().then(
+      () => {
+        if (requestedEdition === next) {
+          applyEdition(next);
+        }
+      },
+      () => showGuideToast(t('view.loadFailedSub'), 'err'),
+    );
+  }
+  applyEdition(next);
+  return Promise.resolve();
+}
+
+function applyEdition(next: GuideEdition): void {
   if (appState.edition === next) {
     return;
   }

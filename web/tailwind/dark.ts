@@ -78,22 +78,7 @@ export default [
     'html[data-theme="dark"] .tb-team-btn.is-on, html[data-theme="dark"] .tb-menu-btn.is-on',
     '[background:rgba(251,191,36,.16)] text-amber-200 [border-color:rgba(251,191,36,.52)]',
   ],
-  [
-    'html[data-theme="dark"][data-starter="none"] .tb-st-btn',
-    '[border-color:rgba(251,191,36,.42)] text-amber-200 [background:rgba(251,191,36,.11)]',
-  ],
-  [
-    'html[data-theme="dark"][data-starter="snivy"] .tb-st-btn',
-    '[border-color:rgba(74,222,128,.48)] text-[#bbf7d0] [background:rgba(34,197,94,.14)]',
-  ],
-  [
-    'html[data-theme="dark"][data-starter="tepig"] .tb-st-btn',
-    '[border-color:rgba(251,146,60,.48)] text-[#fed7aa] [background:rgba(249,115,22,.14)]',
-  ],
-  [
-    'html[data-theme="dark"][data-starter="oshawott"] .tb-st-btn',
-    '[border-color:rgba(96,165,250,.48)] text-blue-200 [background:rgba(59,130,246,.14)]',
-  ],
+
   [
     'html[data-theme="dark"][data-diff="easy"] .tb-diff-btn',
     '[border-color:rgba(52,211,153,.48)] text-emerald-200 [background:rgba(16,185,129,.13)]',
@@ -143,7 +128,7 @@ export default [
     'html[data-theme="dark"] .tb-opt[data-diff-opt="challenge"].active',
     '[background:rgba(220,38,38,.28)] border-[#f87171]',
   ],
-  ['html[data-theme="dark"] .tb-opt-spr', 'bg-[var(--background)] border-[var(--border)]'],
+
   [
     'html[data-theme="dark"] .tb-opt-badge-easy',
     '[background:rgba(16,185,129,.22)] [border-color:rgba(52,211,153,.42)]',
@@ -159,11 +144,7 @@ export default [
   ['html[data-theme="dark"] .tb-opt-main b', 'text-zinc-50'],
   ['html[data-theme="dark"] .tb-opt-main small', 'text-zinc-400'],
   ['html[data-theme="dark"] .tb-opt-chk', 'text-amber-400'],
-  ['html[data-theme="dark"] .tb-opt-reset', 'border-zinc-700 text-zinc-400'],
-  [
-    'html[data-theme="dark"] .tb-opt-reset:hover',
-    'text-amber-200 [border-color:rgba(251,191,36,.5)] [background:rgba(251,191,36,.08)]',
-  ],
+
   ['html[data-theme="dark"] .journey-track', 'bg-zinc-800'],
   [
     'html[data-theme="dark"] .journey-fill',
@@ -506,26 +487,7 @@ export default [
     '[background:rgba(251,191,36,.14)] [border-color:rgba(251,191,36,.5)] text-amber-200',
   ],
   ['html[data-theme="dark"] .map-img', 'border-[var(--border)]'],
-  ['html[data-theme="dark"] .map-spotlight', 'bg-[var(--card)] border-[var(--border)]'],
-  ['html[data-theme="dark"] .map-spot-ttl', 'text-zinc-50'],
-  ['html[data-theme="dark"] .map-spot-sub', 'text-zinc-400'],
-  [
-    'html[data-theme="dark"] .map-spot-cap',
-    '[background:var(--milestone-bg)] [border-color:var(--milestone-border)] [color:var(--milestone-fg)]',
-  ],
-  ['html[data-theme="dark"] .cap-ladder-wrap', 'bg-[var(--card)] border-[var(--border)]'],
-  ['html[data-theme="dark"] .cap-ladder-hdr', 'text-zinc-400'],
-  ['html[data-theme="dark"] .cap-ladder-hdr span', 'text-amber-400'],
-  ['html[data-theme="dark"] .cap-stage', 'text-zinc-400'],
-  ['html[data-theme="dark"] .cap-val', 'text-zinc-50'],
-  [
-    'html[data-theme="dark"] .cap-node:hover, html[data-theme="dark"] .cap-node.is-hi',
-    '[background:rgba(251,191,36,.14)] [border-color:rgba(251,191,36,.65)]',
-  ],
-  [
-    'html[data-theme="dark"] .cap-node:hover .cap-val, html[data-theme="dark"] .cap-node.is-hi .cap-val',
-    'text-amber-200',
-  ],
+
   [
     'html[data-theme="dark"] .toc-section, html[data-theme="dark"] .diff-sec, html[data-theme="dark"] .ctl-sec, html[data-theme="dark"] .handbook, html[data-theme="dark"] .ts-section, html[data-theme="dark"] .chapter, html[data-theme="dark"] .appendix',
     'bg-zinc-950 [border-bottom-color:var(--border)] text-zinc-100',
@@ -681,10 +643,10 @@ export default [
     'text-[#4ade80]',
   ],
   ['html[data-theme="dark"] .tr-arrow, html[data-theme="dark"] .trc-arr', 'text-amber-400'],
-  ['html[data-theme="dark"] .dex-spr-box.shiny-box .dex-spr-lbl', 'text-amber-400'],
+
   ['html[data-theme="dark"] .enc-sp, html[data-theme="dark"] .bt-rod-top', 'text-zinc-50'],
   [
-    'html[data-theme="dark"] .enc-lv, html[data-theme="dark"] .ms-bst, html[data-theme="dark"] .ms-lbl, html[data-theme="dark"] .mode-cnt, html[data-theme="dark"] .area-id, html[data-theme="dark"] .ak-empty, html[data-theme="dark"] .leg-bst, html[data-theme="dark"] .wr-hdr span, html[data-theme="dark"] .dex-cat, html[data-theme="dark"] .dex-card-foot, html[data-theme="dark"] .tr-side-lbl, html[data-theme="dark"] .dex-ms span, html[data-theme="dark"] .evo-num, html[data-theme="dark"] .bp-lbl',
+    'html[data-theme="dark"] .enc-lv, html[data-theme="dark"] .ms-bst, html[data-theme="dark"] .ms-lbl, html[data-theme="dark"] .mode-cnt, html[data-theme="dark"] .area-id, html[data-theme="dark"] .ak-empty, html[data-theme="dark"] .wr-hdr span, html[data-theme="dark"] .dex-cat, html[data-theme="dark"] .dex-card-foot, html[data-theme="dark"] .tr-side-lbl, html[data-theme="dark"] .dex-ms span, html[data-theme="dark"] .evo-num, html[data-theme="dark"] .bp-lbl',
     'text-zinc-400',
   ],
   ['html[data-theme="dark"] .dex-card-foot b', 'text-zinc-100'],
@@ -731,7 +693,7 @@ export default [
 
   // Nested Inset Panels (Deep Obsidian Near-Black)
   [
-    'html[data-theme="dark"] .mon-card, html[data-theme="dark"] .rt-mon, html[data-theme="dark"] .mart-item, html[data-theme="dark"] .mart-dir-item, html[data-theme="dark"] .enc-chip, html[data-theme="dark"] .bt-rod-card, html[data-theme="dark"] .area-deferred, html[data-theme="dark"] .gr-it, html[data-theme="dark"] .sol-mon, html[data-theme="dark"] .mp-dossier-card, html[data-theme="dark"] .mp-gimmick-line, html[data-theme="dark"] .gp-hero, html[data-theme="dark"] .gp-sbox, html[data-theme="dark"] .tr-swap, html[data-theme="dark"] .trc-swap, html[data-theme="dark"] .trc-note, html[data-theme="dark"] .leg-spr-wrap, html[data-theme="dark"] .ki-req, html[data-theme="dark"] .ts-subcard, html[data-theme="dark"] .ts-pill-box, html[data-theme="dark"] .dex-entry-bar, html[data-theme="dark"] .dex-spr-box, html[data-theme="dark"] .dex-ms, html[data-theme="dark"] .dex-form-bar, html[data-theme="dark"] .dex-form-pill, html[data-theme="dark"] .bp-eff-box, html[data-theme="dark"] .evo-sec, html[data-theme="dark"] .evo-node, html[data-theme="dark"] .gm-mon-chip, html[data-theme="dark"] .gm-loc-chip',
+    'html[data-theme="dark"] .mon-card, html[data-theme="dark"] .rt-mon, html[data-theme="dark"] .mart-item, html[data-theme="dark"] .mart-dir-item, html[data-theme="dark"] .enc-chip, html[data-theme="dark"] .bt-rod-card, html[data-theme="dark"] .area-deferred, html[data-theme="dark"] .gr-it, html[data-theme="dark"] .sol-mon, html[data-theme="dark"] .mp-dossier-card, html[data-theme="dark"] .mp-gimmick-line, html[data-theme="dark"] .gp-hero, html[data-theme="dark"] .gp-sbox, html[data-theme="dark"] .tr-swap, html[data-theme="dark"] .trc-swap, html[data-theme="dark"] .trc-note, html[data-theme="dark"] .ki-req, html[data-theme="dark"] .ts-subcard, html[data-theme="dark"] .ts-pill-box, html[data-theme="dark"] .dex-entry-bar, html[data-theme="dark"] .dex-spr-box, html[data-theme="dark"] .dex-ms, html[data-theme="dark"] .dex-form-bar, html[data-theme="dark"] .bp-eff-box, html[data-theme="dark"] .evo-sec, html[data-theme="dark"] .evo-node, html[data-theme="dark"] .gm-mon-chip, html[data-theme="dark"] .gm-loc-chip',
     'bg-none bg-[var(--background)] border-[var(--border)] text-zinc-200',
   ],
   ['html[data-theme="dark"] .bp-infobox', 'bg-[var(--border)] border-[var(--border)]'],
@@ -806,11 +768,11 @@ export default [
   ['html[data-theme="dark"] .gm-loc-chip.gm-loc-special', 'bg-[#211604] border-amber-600 text-amber-100'],
   ['html[data-theme="dark"] .gm-loc-chip.gm-loc-special b', 'text-amber-200'],
   [
-    'html[data-theme="dark"] .leg-nm, html[data-theme="dark"] .leg-zone, html[data-theme="dark"] .trc-loc, html[data-theme="dark"] .ki-nm, html[data-theme="dark"] .mart-dir-ttl, html[data-theme="dark"] .mart-dir-nm',
+    'html[data-theme="dark"] .trc-loc, html[data-theme="dark"] .ki-nm, html[data-theme="dark"] .mart-dir-ttl, html[data-theme="dark"] .mart-dir-nm',
     'text-zinc-50',
   ],
   [
-    'html[data-theme="dark"] .leg-hint, html[data-theme="dark"] .trc-specs, html[data-theme="dark"] .trc-note, html[data-theme="dark"] .ki-where, html[data-theme="dark"] .mart-dir-sub, html[data-theme="dark"] .mart-dir-mv',
+    'html[data-theme="dark"] .trc-specs, html[data-theme="dark"] .trc-note, html[data-theme="dark"] .ki-where, html[data-theme="dark"] .mart-dir-sub, html[data-theme="dark"] .mart-dir-mv',
     'text-zinc-400',
   ],
   ['html[data-theme="dark"] .mart-dir-hdr', '[border-bottom-color:#27272a]'],
@@ -823,7 +785,7 @@ export default [
     'bg-[#3b2a06] border-amber-500 [box-shadow:0_0_0_2px_rgba(245,158,11,.25)]',
   ],
   ['html[data-theme="dark"] .trc-any-badge', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
-  ['html[data-theme="dark"] .leg-foot', '[border-top-color:var(--border)]'],
+
   ['html[data-theme="dark"] .pill', '[border-color:rgba(255,255,255,.16)]'],
   ['html[data-theme="dark"] .pill[style*="dbeafe"]', '[background:#172554]! text-blue-200!'],
   ['html[data-theme="dark"] .pill[style*="dcfce7"]', '[background:#14532d]! [color:#bbf7d0]!'],
@@ -898,7 +860,7 @@ export default [
   ],
   ['html[data-theme="dark"] .gen-bar', 'bg-zinc-800'],
   [
-    'html[data-theme="dark"] .rt-sum-meta, html[data-theme="dark"] .boss-gimmick, html[data-theme="dark"] .count-lbl, html[data-theme="dark"] .dex-spr-lbl',
+    'html[data-theme="dark"] .rt-sum-meta, html[data-theme="dark"] .boss-gimmick, html[data-theme="dark"] .count-lbl',
     'text-zinc-400',
   ],
   ['html[data-theme="dark"] .rt-summary', 'bg-[var(--surface-elevated)] text-zinc-50'],
@@ -969,7 +931,7 @@ export default [
   ],
   ['html[data-theme="dark"] .sol-lbl-need', 'text-amber-400'],
   ['html[data-theme="dark"] .sol-lbl-exec', 'text-[#4ade80]'],
-  ['html[data-theme="dark"] .sol-step-txt, html[data-theme="dark"] .sol-plan-txt', 'text-zinc-300'],
+  ['html[data-theme="dark"] .sol-step-txt', 'text-zinc-300'],
   ['html[data-theme="dark"] .sol-link', 'text-zinc-100 [text-decoration-color:rgba(251,191,36,.44)]'],
   ['html[data-theme="dark"] .sol-link:hover', 'text-amber-200! [text-decoration-color:#fbbf24]'],
   ['html[data-theme="dark"] .sol-link-loc', '[text-decoration-color:rgba(52,211,153,.5)]'],
@@ -1061,7 +1023,7 @@ export default [
     'bg-[var(--surface-elevated)] [border-top-color:var(--border)] text-zinc-300',
   ],
   ['html[data-theme="dark"] .dex-mv-desc', 'text-zinc-300'],
-  ['html[data-theme="dark"] .dex-spr-lbl', 'text-zinc-300'],
+
   ['html[data-theme="dark"] .bp-lbl, html[data-theme="dark"] .evo-num', 'text-zinc-300'],
   ['html[data-theme="dark"] .bp-sub', 'text-zinc-300'],
   ['html[data-theme="dark"] .bp-stat-tbl td.st-act', 'text-zinc-50'],
@@ -1198,8 +1160,6 @@ export default [
   ['html[data-theme="dark"] .gm-mon-tile-nm', 'text-zinc-50'],
   ['html[data-theme="dark"] .gm-mon-tile-sub', 'text-amber-400'],
   ['html[data-theme="dark"] .gm-ha-tag', 'bg-[var(--background)]! text-[var(--violet-fg)]! border-[var(--border)]!'],
-  ['html[data-theme="dark"] .dex-form-pill.cur', 'bg-primary text-primary-foreground border-amber-400'],
-  ['html[data-theme="dark"] .dex-form-pill:hover', 'bg-[var(--surface-elevated)] text-amber-200 border-amber-400'],
 
   // Tables, Charts & Form Controls (True Obsidian Monotone Surfaces)
   [
@@ -1516,10 +1476,7 @@ export default [
     'text-amber-400',
   ],
   ['html[data-theme="dark"] .trm-mv-nm', 'text-zinc-100'],
-  [
-    'html[data-theme="dark"] .trm-stab',
-    '[background:var(--warning-bg)] [border-color:var(--warning-border)] [color:var(--warning-fg)]',
-  ],
+
   ['html[data-theme="dark"] .trm-mv-bp', 'text-zinc-100'],
   ['html[data-theme="dark"] .trm-mv-bp.is-var', 'text-zinc-400'],
   ['html[data-theme="dark"] .trm-mv-bp.is-dash', 'text-zinc-600'],
@@ -1802,7 +1759,7 @@ export default [
     '.trk-pill-lbl.trk-action-pill .trk-pill-txt',
     'relative z-1 inline-flex items-center whitespace-nowrap leading-none',
   ],
-  ['.ak-hide-btn', 'min-w-[78px] justify-center text-center'],
+
   [
     'html[data-theme="dark"] .trk-pill-lbl.trk-action-pill:not(.trk-done)',
     'bg-[var(--surface-elevated)] [border-color:color-mix(in_srgb,_var(--muted-foreground)_34%,_var(--border))] text-zinc-100',
@@ -2109,16 +2066,9 @@ export default [
   ],
 
   // Dark Mode Editorial Strategy Guide Primitives (Obsidian Glow & Framing)
-  [
-    'html[data-theme="dark"] .ed-hero-art',
-    '[filter:drop-shadow(0_12px_28px_rgba(0,0,0,.78))_drop-shadow(0_0_18px_rgba(251,191,36,.16))]',
-  ],
+
   [
     'html[data-theme="dark"] .ed-scouting-bar',
     'bg-[var(--surface-elevated)] border-[var(--border)] [box-shadow:inset_0_1px_0_rgba(255,255,255,.04)]',
-  ],
-  [
-    'html[data-theme="dark"] .ed-legendary-crest',
-    '[box-shadow:0_8px_28px_rgba(0,0,0,.65),_0_0_0_1px_rgba(168,85,247,.18)_inset]',
   ],
 ] satisfies CssRuleList;

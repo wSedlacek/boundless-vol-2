@@ -1,8 +1,10 @@
+import { STORAGE_KEYS, readStored, removeStored } from '../storage';
 import { syncActionPillLabel } from '../components/guide/action-pill';
 import { downloadBlob } from '../download';
 import { modalTabs, trackerAction } from '../components/guide/modal-controls';
 import { badgeCaseHtml, badgeProgress, setBadgeEarned } from '../components/guide/badges';
-import { ACT_ONE_KEYS, addCampaignTotals } from './campaign-progress';
+import { addCampaignTotals } from './campaign-progress';
+import { ACT_ONE_KEYS } from '../act-one-index';
 import { t } from '../i18n';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import johtoPickups from '../profile/johto-pickups.json';
@@ -39,7 +41,7 @@ function pulseTrackerControl(cb: HTMLInputElement): void {
   pulseJustChecked(cb.closest<HTMLElement>('.dex-card'), 300);
 }
 
-export function applyTrkToEl(cb: HTMLInputElement, on: boolean): void {
+function applyTrkToEl(cb: HTMLInputElement, on: boolean): void {
   cb.checked = on;
   cb.indeterminate = false;
   const lbl = cb.closest('label.trk-pill-lbl');
@@ -111,7 +113,7 @@ export function cancelResetAllTrk(): void {
   }
 }
 
-export function syncAtlasPinsInRoot(root: GuideDomRoot | null | undefined): void {
+function syncAtlasPinsInRoot(root: GuideDomRoot | null | undefined): void {
   if (!root || typeof root.querySelectorAll !== 'function') {
     return;
   }
@@ -173,11 +175,11 @@ export function syncTrkKey(key: string): void {
   syncAtlasPinsInRoot(document);
 }
 
-export function _trackerBtnHtml(pct: number | string): string {
+function _trackerBtnHtml(pct: number | string): string {
   return `<span class="ui-ic icon-[lucide--check]" aria-hidden="true"></span><span class="trk-pct-lbl">${pct}%</span>`;
 }
 
-export function _trkHideBtnHtml(on: boolean): string {
+function _trkHideBtnHtml(on: boolean): string {
   return on ? 'Hiding Completed' : 'Hide Completed';
 }
 
@@ -259,8 +261,8 @@ function exportTrkJson(): void {
 }
 
 export function createTrackerController(ctx: GuideEngineContext): TrackerController {
-  const TRK_STORE_KEY = 'bb2_vol2_tracker_v1';
-  const TRK_HIDE_KEY = 'bb2_vol2_tracker_hide_v1';
+  const TRK_STORE_KEY = STORAGE_KEYS.tracker;
+  const TRK_HIDE_KEY = STORAGE_KEYS.trackerHideDone;
 
   // Cache total counts for each tracker category once on page init (precomputed across ALL lazy sections!)
   const TRK_TOTALS: TrackerTotals = {
@@ -654,7 +656,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
         return;
       }
       const fr = new FileReader();
-      fr.onload = () => {
+      fr.onload = async () => {
         try {
           const imported = parseTrackerImportJson(typeof fr.result === 'string' ? fr.result : '{}', t('error.format'));
           for (const k of Object.keys(TRK)) {
@@ -667,7 +669,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
           Object.assign(appState.giftChoices, imported.giftChoices);
           ctx.preferences.saveGiftChoices();
           if (imported.edition) {
-            setGuideEdition(imported.edition);
+            await setGuideEdition(imported.edition);
           }
           saveTrk();
           if (imported.starter !== null) {
@@ -696,11 +698,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     }
     ctx.preferences.resetGiftChoices();
     saveTrk();
-    try {
-      localStorage.removeItem(TRK_STORE_KEY);
-    } catch {
-      // Ignore storage access errors.
-    }
+    removeStored(TRK_STORE_KEY);
     if (window.BB2Profile && typeof window.BB2Profile.clearSyncedData === 'function') {
       window.BB2Profile.clearSyncedData({ silent: true, onlyIfSynced: true });
     }
@@ -800,12 +798,8 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
 
     // Initialize Tracker & Volume 2 Pokédex
     computeTrkTotals();
-    try {
-      if (localStorage.getItem(TRK_HIDE_KEY) === '1') {
-        document.documentElement.classList.add('trk-hide-done');
-      }
-    } catch {
-      // Ignore storage access errors.
+    if (readStored(TRK_HIDE_KEY) === '1') {
+      document.documentElement.classList.add('trk-hide-done');
     }
     hydrateAllTrk();
   }

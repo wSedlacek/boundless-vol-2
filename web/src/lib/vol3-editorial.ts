@@ -58,7 +58,7 @@ export interface Vol3ChapterEditorial {
   readonly gifts?: ReadonlyArray<Vol3GiftOrTrade>;
 }
 
-export interface Vol3CounterPick {
+interface Vol3CounterPick {
   readonly species: string;
   readonly ability: string;
   readonly location: string;
@@ -66,7 +66,7 @@ export interface Vol3CounterPick {
   readonly role: string;
 }
 
-export interface Vol3PlaybookPlan {
+interface Vol3PlaybookPlan {
   readonly title: string;
   readonly tag: string;
   readonly prep: string;

@@ -23,7 +23,7 @@ export function weaknessList(weaknesses: Readonly<MonDefenseProfile['weakAll']>,
 }
 
 type Attribute = 'ability' | 'item';
-export function attributeDetails(kind: Attribute, name: string, lookup?: string) {
+function attributeDetails(kind: Attribute, name: string, lookup?: string) {
   const key = lookup ?? normalizeKey(name);
   const description = kind === 'item' ? ITEMS_DB[key]?.[3] : ABILITIES_DB[key]?.[1];
   return { key, title: description ? name + ' - ' + description : name };

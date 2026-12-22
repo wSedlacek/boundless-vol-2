@@ -49,7 +49,7 @@ function warmChapterPage(id: string | undefined): void {
   }
 }
 
-export function positionTopMenu(w: Element | null): void {
+function positionTopMenu(w: Element | null): void {
   if (!w?.classList.contains('open')) {
     return;
   }
@@ -1438,9 +1438,6 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         } else if (targetId) {
           const isVol3WalkthroughTarget = isVol3WalkthroughAnchor(targetId);
           const needsEditionFlip = isVol3WalkthroughTarget && appState.edition !== 'vol3';
-          if (needsEditionFlip) {
-            setGuideEdition('vol3');
-          }
           const isBlock =
             targetId.startsWith('zone-') ||
             targetId.startsWith('ch-') ||
@@ -1458,7 +1455,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
             });
           };
           if (needsEditionFlip) {
-            requestAnimationFrame(() => requestAnimationFrame(doScroll));
+            void setGuideEdition('vol3').then(() => requestAnimationFrame(() => requestAnimationFrame(doScroll)));
           } else {
             doScroll();
           }
@@ -1507,12 +1504,13 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
   function _applyRoute(route: GuideRoute, { fromPop = false }: { fromPop?: boolean } = {}): void {
     if (route.view === 'guide' && route.edition && route.edition !== appState.edition) {
       const href = location.href;
-      setGuideEdition(route.edition);
-      requestAnimationFrame(() => {
-        if (location.href === href && appState.edition === route.edition) {
-          _applyRoute(route, { fromPop });
-        }
-      });
+      void setGuideEdition(route.edition).then(() =>
+        requestAnimationFrame(() => {
+          if (location.href === href && appState.edition === route.edition) {
+            _applyRoute(route, { fromPop });
+          }
+        }),
+      );
       return;
     }
     if (route.view === 'guide' && route.page && route.anchor && sstate.guidePages) {

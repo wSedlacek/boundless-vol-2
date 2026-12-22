@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { stampServiceWorker } from '../sw-stamp';
 
 const ORIGIN = 'https://boundless.pokebw.dev';
 const SW_SOURCE = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-const VERSION_MATCH = /const CACHE_VERSION = '([^']+)'/.exec(SW_SOURCE);
-const CACHE_VERSION = VERSION_MATCH?.[1] ?? '';
-
-const CACHE_NAME = `bb2-vol2-guide-${CACHE_VERSION}`;
-const DATA_CACHE_NAME = `bb2-vol2-guide-data-${CACHE_VERSION}`;
-const ASSET_CACHE_NAME = `bb2-vol2-guide-assets-${CACHE_VERSION}`;
+const CACHE_NAME = 'bb2-vol2-guide-dev-shell';
+const DATA_CACHE_NAME = 'bb2-vol2-guide-data-dev-content';
+const ASSET_CACHE_NAME = 'bb2-vol2-guide-assets-dev-content';
 
 interface SwRequest {
   url: string;
@@ -212,6 +210,7 @@ function createSwHarness(fetchHandler?: FetchHandler) {
     Response,
     Headers,
     Promise,
+    Map,
     Set,
     setTimeout: (callback: () => void, delay: number): number => {
       const entry: PendingTimer = { id: nextTimerId, delay, callback, cleared: false };
@@ -295,8 +294,11 @@ function createSwHarness(fetchHandler?: FetchHandler) {
 }
 
 describe('sw.js service worker caching and routing', () => {
-  test('reads a valid cache version and precaches core shell on install', async () => {
-    expect(CACHE_VERSION).toMatch(/^v\d+$/);
+  test('precaches the shell on install and waits for the reader to accept the update', async () => {
+    const stamped = stampServiceWorker(SW_SOURCE, 'abc', 'def');
+    expect(stamped).toContain("const SHELL_VERSION = 'abc'");
+    expect(stamped).toContain("const CONTENT_VERSION = 'def'");
+    expect(() => stampServiceWorker('', 'abc', 'def')).toThrow();
 
     const sw = createSwHarness();
     await sw.dispatchLifecycle('install');
@@ -307,7 +309,7 @@ describe('sw.js service worker caching and routing', () => {
     expect(keys).toEqual(['/index.html', '/manifest.webmanifest', '/licenses.txt']);
     const notices = await sw.dispatchFetch(`${ORIGIN}/licenses.txt`, 'GET', 'navigate');
     expect(await notices.response?.text()).toBe('precached:/licenses.txt');
-    expect(sw.getSkipWaitingCount()).toBe(1);
+    expect(sw.getSkipWaitingCount()).toBe(0);
   });
 
   test('activate prunes obsolete guide caches while keeping active and foreign caches', async () => {

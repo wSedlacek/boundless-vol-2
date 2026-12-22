@@ -20,7 +20,7 @@ export interface StickyStyleLike {
   paddingTop?: string;
 }
 
-export interface StickyStopRoots {
+interface StickyStopRoots {
   body?: StickyNodeLike | null;
   documentElement?: StickyNodeLike | null;
 }

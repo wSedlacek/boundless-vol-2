@@ -15,7 +15,8 @@ import {
 } from '../components/guide/modal-controls';
 import { selectHtml } from '../components/ui/native-select/control';
 import { badgeArt } from '../components/guide/badge-art';
-import { ACT_ONE_BADGES, machineProgressKey } from './campaign-progress';
+import { machineProgressKey } from './campaign-progress';
+import { ACT_ONE_BADGES } from '../act-one-index';
 import { trainerDetails } from './battle-records';
 import { normalizeKey } from '../text-utils';
 import { canonicalTrainerId, trainerStages } from '../level-caps-data';

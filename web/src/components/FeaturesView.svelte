@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { pathForGuideLink, viewForGuideLink } from '$lib/router';
+  import { pathForGuideLink } from '$lib/router';
   import { REPOSITORY_URL } from '$lib/repository';
   import WaterStoneExample from './WaterStoneExample.svelte';
   import * as Card from '$lib/components/ui/card';
@@ -7,7 +7,7 @@
   import FeaturesHeader from './FeaturesHeader.svelte';
   import FeaturesCharts from './FeaturesCharts.svelte';
   import FeatureMediaSlot from './FeatureMediaSlot.svelte';
-  import { scrollBehavior } from '$lib/guide-motion';
+  import { followGuideLink, jumpToSection } from '$lib/page-jump';
   import { Button } from '$lib/components/ui/button';
   import { Link } from '$lib/components/ui-extras/link/index.js';
   import { onMount } from 'svelte';
@@ -20,8 +20,6 @@
   const comparisonLayers = ['Base BB2', 'Vol. I', 'Vol. II', 'Vol. III', 'New 3DS'] as const;
   let comparisonLayer = $state('Vol. II');
   let vol1Filter = $state<string>('all');
-
-  const w = () => window as any;
 
   const NAV_SECTIONS = [
     {
@@ -85,22 +83,10 @@
   }
 
   function jumpToGroup(anchor: string) {
-    const el = document.getElementById(anchor);
-    if (!el) {
-      return;
+    const el = jumpToSection(anchor);
+    if (el) {
+      activeAnchor = el.closest('.feat-chapter')?.id ?? anchor;
     }
-    activeAnchor = el.closest('.feat-chapter')?.id ?? anchor;
-    if (typeof w().scrollToAnchor === 'function') {
-      w().scrollToAnchor?.(anchor, { behavior: scrollBehavior(), centerIfSmall: false, updateHash: false });
-    } else {
-      el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-    }
-  }
-
-  function followGuideLink(href: string) {
-    const id = href.replace(/^#/, '');
-    const view = viewForGuideLink(id);
-    w().setGuideView?.(view, id.startsWith('vol-') ? '' : id);
   }
 
   function openCredit(creditId: string) {

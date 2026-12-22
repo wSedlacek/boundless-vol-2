@@ -2,10 +2,10 @@ import { esc } from '../assets';
 import type { MapMeta, TrainerRec } from '../types';
 import type { GuideMapMeta, GuideMapPin } from './engine-context';
 
-export type GymRouteTone = 'gold' | 'cyan' | 'emerald' | 'rose' | 'violet';
-export type GymNodeKind = 'dock' | 'switch' | 'shelter' | 'warp' | 'block' | 'start' | 'goal';
+type GymRouteTone = 'gold' | 'cyan' | 'emerald' | 'rose' | 'violet';
+type GymNodeKind = 'dock' | 'switch' | 'shelter' | 'warp' | 'block' | 'start' | 'goal';
 
-export interface GymOverlayNode {
+interface GymOverlayNode {
   readonly id: string;
   readonly label: string;
   readonly x: number;
@@ -16,7 +16,7 @@ export interface GymOverlayNode {
   readonly title: string;
 }
 
-export interface GymOverlayEdge {
+interface GymOverlayEdge {
   readonly id: string;
   readonly group: string;
   readonly label: string;
@@ -29,7 +29,7 @@ export interface GymOverlayEdge {
   readonly optional?: boolean;
 }
 
-export interface GymOverlaySpec {
+interface GymOverlaySpec {
   readonly zid: number | string;
   readonly badge: string;
   readonly summary: string;
@@ -70,7 +70,7 @@ export const GYM_ANCHOR_ZONE: Readonly<Record<number, number>> = {
 
 const _TONE_LIST: readonly GymRouteTone[] = ['gold', 'cyan', 'emerald', 'rose', 'violet'];
 
-export const GYM_OVERLAYS: Readonly<Record<string, GymOverlaySpec>> = {
+const GYM_OVERLAYS: Readonly<Record<string, GymOverlaySpec>> = {
   bw1_nimbasa_gym: {
     zid: 'bw1_nimbasa_gym',
     badge: 'Coaster route',

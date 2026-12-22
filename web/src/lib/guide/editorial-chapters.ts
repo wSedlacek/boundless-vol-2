@@ -7,14 +7,14 @@ import { isElement, isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import { getArtWrapPolygon } from '../editorial-art-contours';
 import { countTrackerCompletion, isTrackerKeyDone, isTrackerStoreEmpty } from './tracker';
 
-export interface ChapterTransitStop {
+interface ChapterTransitStop {
   readonly href: string;
   readonly code: string;
   readonly label: string;
   readonly isBoss?: boolean;
 }
 
-export interface UnifiedChapterCardOptions {
+interface UnifiedChapterCardOptions {
   readonly eagerArt?: boolean | undefined;
   readonly fallbackStops?: ReadonlyArray<ChapterTransitStop> | undefined;
 }
@@ -499,7 +499,7 @@ function resolveLiveBossTarget(doc: Document, rawId: string, sourceEl?: Element 
  * live boss battle plate, mounting lazy chapters/vblocks via `scrollToAnchor`
  * when available and falling back to smooth `scrollIntoView` with top offset.
  */
-export function jumpToChapterBossAnchor(rawHrefOrId: string, sourceEl?: Element | null): boolean {
+function jumpToChapterBossAnchor(rawHrefOrId: string, sourceEl?: Element | null): boolean {
   const targetId = rawHrefOrId.replace(/^#/, '').trim();
   if (!targetId) {
     return false;

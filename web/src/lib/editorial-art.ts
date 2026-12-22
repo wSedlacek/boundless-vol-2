@@ -279,7 +279,7 @@ export function getTrainerArtWrapPolygon(slug: string, side: 'left' | 'right' = 
   return getArtWrapPolygon(`/art/trainers/${slug}.webp`, side);
 }
 
-export const BOSS_GYM_ACCENTS: Readonly<Record<string, string>> = {
+const BOSS_GYM_ACCENTS: Readonly<Record<string, string>> = {
   cheren: 'normal',
   roxie: 'poison',
   burgh: 'bug',
@@ -352,7 +352,7 @@ export function resolveBossGymAccent(bossSlugOrName: string): string | null {
   return slug && Object.hasOwn(BOSS_GYM_ACCENTS, slug) ? (BOSS_GYM_ACCENTS[slug] ?? null) : null;
 }
 
-export interface StarterMatchupPreview {
+interface StarterMatchupPreview {
   readonly playerSlug: EditorialArtSlug;
   readonly playerName: string;
   readonly rivalSlug: EditorialArtSlug;
@@ -946,7 +946,7 @@ export const DEX_EDITORIAL_ART: Readonly<Record<number, EditorialArtEntry>> = {
   10_171: EDITORIAL_ART_CATALOG['moltres-galar'],
 };
 
-export type TrainerArtSlug =
+type TrainerArtSlug =
   | 'iris-bw1'
   | 'n-bw1'
   | 'ghetsis-bw1'
@@ -1070,18 +1070,9 @@ export type TrainerArtSlug =
   | 'veteran-m'
   | 'clerk-m';
 
-export type TrainerArtRegion =
-  | 'Unova'
-  | 'Johto'
-  | 'Kanto'
-  | 'Hoenn'
-  | 'Sinnoh'
-  | 'Kalos'
-  | 'Alola'
-  | 'Galar'
-  | 'Paldea';
+type TrainerArtRegion = 'Unova' | 'Johto' | 'Kanto' | 'Hoenn' | 'Sinnoh' | 'Kalos' | 'Alola' | 'Galar' | 'Paldea';
 
-export interface TrainerArtEntry {
+interface TrainerArtEntry {
   readonly slug: TrainerArtSlug;
   readonly name: string;
   readonly title: string;

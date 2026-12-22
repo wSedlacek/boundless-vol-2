@@ -5,7 +5,7 @@ import {
   routeAnchorId,
   backtrackAnchor,
   trainerAnchorId,
-} from './vol3-lookup';
+} from './vol3-anchors';
 import {
   VOL3_HILBERT_CHAPTERS,
   act1TrainerId,
@@ -343,56 +343,34 @@ export function actOneTrainerRanks() {
   return new Map(Array.from(actOneTrainerDestinations().keys(), (id, rank) => [id, rank] as const));
 }
 
-interface ChapterTarget {
-  chapter: string;
-  block?: number;
-}
-
-let chapterIndex: ReadonlyMap<string, ChapterTarget> | undefined;
-
-// Deep links must resolve before the chapter containing the target has rendered.
-export function actOneTargetForAnchor(id: string) {
-  if (!/^(?:vol3-|v3-)/u.test(id)) {
-    return undefined;
-  }
-  if (!chapterIndex) {
-    const owners = new Map<string, ChapterTarget>();
-    for (const ch of VOL3_HILBERT_CHAPTERS) {
-      owners.set(ch.id, { chapter: ch.id });
-      const timeline = buildChapterTimeline(ch);
-      for (const [block, item] of timeline.entries()) {
-        const target = { chapter: ch.id, block };
-        for (const stop of chapterStops([item])) {
-          owners.set(stop.id, target);
-        }
-        if (item.kind === 'stage') {
-          owners.set(stageAnchorId(item.stage.code), target);
-        }
-        if (item.kind === 'gift') {
-          owners.set(item.gift.id, target);
-        }
-        if (item.kind === 'event') {
-          owners.set(item.ev.id, target);
-        }
-        if (item.kind === 'backtrack') {
-          owners.set('vol3-bt-' + item.phase, target);
-        }
-        if (item.kind === 'statics') {
-          for (const st of item.statics) {
-            owners.set(staticAnchorId(st.species), target);
-          }
+// The build turns this into the small index that resolves links before any chapter loads.
+export function chapterTargets() {
+  const owners = new Map<string, string>();
+  for (const [chapter, ch] of VOL3_HILBERT_CHAPTERS.entries()) {
+    owners.set(ch.id, String(chapter));
+    for (const [block, item] of buildChapterTimeline(ch).entries()) {
+      const target = chapter + ':' + block;
+      for (const stop of chapterStops([item])) {
+        owners.set(stop.id, target);
+      }
+      if (item.kind === 'stage') {
+        owners.set(stageAnchorId(item.stage.code), target);
+      }
+      if (item.kind === 'gift') {
+        owners.set(item.gift.id, target);
+      }
+      if (item.kind === 'event') {
+        owners.set(item.ev.id, target);
+      }
+      if (item.kind === 'backtrack') {
+        owners.set('vol3-bt-' + item.phase, target);
+      }
+      if (item.kind === 'statics') {
+        for (const st of item.statics) {
+          owners.set(staticAnchorId(st.species), target);
         }
       }
     }
-    chapterIndex = owners;
   }
-  const base = id.replace(/-(?:tr-\d+|floor-[a-z0-9_]+)$/iu, '');
-  return (
-    chapterIndex.get(base) ??
-    (base.startsWith('vol3-bt-') ? chapterIndex.get(base.split('-').slice(0, 3).join('-')) : undefined)
-  );
-}
-
-export function actOneChapterForAnchor(id: string) {
-  return actOneTargetForAnchor(id)?.chapter;
+  return owners;
 }

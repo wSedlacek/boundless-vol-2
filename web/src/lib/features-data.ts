@@ -7,13 +7,13 @@ import { story } from './campaign-story';
  * Rendered by FeaturesView.svelte and verified by web/tests/features.test.ts.
  */
 
-export type FeatureTone = 'amber' | 'sky' | 'emerald' | 'violet' | 'rose' | 'teal';
+type FeatureTone = 'amber' | 'sky' | 'emerald' | 'violet' | 'rose' | 'teal';
 
-export type FeatureLayer = 'base' | 'vol1' | 'vol2' | 'vol3' | '3ds';
+type FeatureLayer = 'base' | 'vol1' | 'vol2' | 'vol3' | '3ds';
 
 export type CreditKind = 'external' | 'extended' | 'inspired';
 
-export interface FeatureCredit {
+interface FeatureCredit {
   /** Short attribution chip label (e.g. "magickappy", "mymicrowaveisdry-web + Vol. I"). */
   label: string;
   /** Target CreditEntry.id on /credits so clicking jumps directly to full attribution. */
@@ -22,7 +22,7 @@ export interface FeatureCredit {
   kind: CreditKind;
 }
 
-export interface FeatureHighlight {
+interface FeatureHighlight {
   label: string;
   value: string;
 }
@@ -61,7 +61,7 @@ export interface FeatureEntry {
   guideLabel?: string;
 }
 
-export interface FeatureCategory {
+interface FeatureCategory {
   id: string;
   label: string;
   icon: string;
@@ -69,7 +69,7 @@ export interface FeatureCategory {
   entries: Array<FeatureEntry>;
 }
 
-export interface FeatureGroup {
+interface FeatureGroup {
   id: FeatureLayer;
   anchor: string;
   kicker: string;
@@ -85,7 +85,7 @@ export interface FeatureGroup {
   entries: Array<FeatureEntry>;
 }
 
-export interface LayerMatrixRow {
+interface LayerMatrixRow {
   area: string;
   base: string;
   vol1: string;
@@ -94,7 +94,7 @@ export interface LayerMatrixRow {
   n3ds: string;
 }
 
-export interface MoveExpansionStep {
+interface MoveExpansionStep {
   id: string;
   label: string;
   sublabel: string;
@@ -104,49 +104,6 @@ export interface MoveExpansionStep {
   deltaTms: string;
   tone: 'muted' | 'amber' | 'sky' | 'emerald';
 }
-
-export const FEATURES_BASE_NOTE = {
-  kicker: 'Foundation · Boundless Black 2 v1.1.0',
-  headline: 'Includes every Boundless Black 2 feature',
-  headerLead: 'Vol. II includes every Boundless Black 2 feature and all of Vol. I.',
-  summary:
-    'Vol. I, Vol. II, and the New 3DS port all start from magickappy’s Boundless Black 2 v1.1.0. Every build keeps all 1,025 Gens 1–9 Pokémon, Mega Evolution, the Johto second region, Following Pokémon, DexNav, and Global EXP Share, then stacks clean modular layers on top.',
-  href: 'https://magickappy.github.io/boundless-black-2/',
-  linkLabel: 'Original Boundless Black 2 site',
-  stackAria: 'How this project layers on Boundless Black 2',
-  stack: [
-    {
-      id: 'base',
-      name: 'Boundless Black 2',
-      hint: 'Original v1.1.0 hack (magickappy)',
-      anchor: 'features-base',
-    },
-    {
-      id: 'vol1',
-      name: 'Vol. I',
-      hint: 'Engine, UI, QoL, OST & opt-in Nuzlocke',
-      anchor: 'features-vol1',
-    },
-    {
-      id: 'vol2',
-      name: 'Vol. II',
-      hint: '16 badges, three modes and a new reason to revisit Johto',
-      anchor: 'features-vol2',
-    },
-    {
-      id: 'vol3',
-      name: 'Vol. III',
-      hint: '24 Badges · New 3DS Exclusive',
-      anchor: 'features-vol3',
-    },
-    {
-      id: '3ds',
-      name: 'New 3DS',
-      hint: 'Widescreen, 60 FPS, stereo 3D, Multiplayer & LiveSync',
-      anchor: 'features-3ds',
-    },
-  ],
-} as const;
 
 export const FEATURES_START_NOTE = {
   headline: 'Start a fresh save for Vol. II',

@@ -2,7 +2,9 @@
   import * as Card from '$lib/components/ui/card/index.js';
   import { Badge } from '$lib/components/ui/badge/index.js';
   import { Button } from '$lib/components/ui/button/index.js';
-  import { ConfirmDeleteDialog, CopyButton, Link, Meter } from '$lib/components/ui-extras/index.js';
+  import { ConfirmDeleteDialog } from '$lib/components/ui-extras/confirm-delete-dialog/index.js';
+  import { CopyButton } from '$lib/components/ui-extras/copy-button/index.js';
+  import { Link } from '$lib/components/ui-extras/link/index.js';
 
   let deleteOpen = $state(false);
 </script>
@@ -51,16 +53,6 @@
         <Link href="#route-19" tone="primary" underline="hover">Jump to Route 19</Link>
         <Link href="#cheren-gym" tone="default" underline="always">Aspertia Gym Spread</Link>
         <Link href="#pokedex" tone="muted" underline="hover">National Pokedex</Link>
-      </div>
-    </Card.Root>
-
-    <Card.Root size="sm" class="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-none">
-      <h2 class="m-0 text-xs font-extrabold tracking-wider uppercase text-muted-foreground">Meters</h2>
-      <div class="flex flex-col gap-2.5">
-        <Meter value={82} max={100} tone="primary" label="Unova Pokedex" valueText="246 / 300" />
-        <Meter value={100} max={100} tone="success" label="Unova Badges" valueText="8 / 8" />
-        <Meter value={64} max={100} tone="warning" label="Battle Subway Streak" valueText="32 / 50" />
-        <Meter value={147} max={200} tone="info" label="Top Base Speed" valueText="147 Spe" />
       </div>
     </Card.Root>
 

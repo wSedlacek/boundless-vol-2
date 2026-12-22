@@ -205,7 +205,7 @@ export function trainerParty(tr: TrainerRec, mode?: string): GuideTeamMember[] {
   return party;
 }
 
-export function tpillSm(ti: number): string {
+function tpillSm(ti: number): string {
   const name = TYPES[ti];
   return name ? typeIconHtml(name, name, name, true) : '';
 }
@@ -442,7 +442,7 @@ export function cleanPin(s: string | undefined | null): string {
   return String(s || '');
 }
 
-export function _routeGateTipHtml(
+function _routeGateTipHtml(
   gate: NonNullable<ReturnType<typeof resolveRouteGate>>,
   codeTag = '',
   heading = gate.gateTitle,
@@ -558,7 +558,7 @@ export function formatGenderHtml(gr: number): string {
   );
 }
 
-export function renderEvoNodeHtml(pidx: number, curI: number, edge: EvoEdge | null, showBase: boolean): string {
+function renderEvoNodeHtml(pidx: number, curI: number, edge: EvoEdge | null, showBase: boolean): string {
   const mon = DEX_BY_I[pidx];
   if (!mon) {
     return '';
@@ -606,7 +606,7 @@ export function renderEvoNodeHtml(pidx: number, curI: number, edge: EvoEdge | nu
   );
 }
 
-export function renderEvoConnHtml(edge: EvoEdge | undefined): string {
+function renderEvoConnHtml(edge: EvoEdge | undefined): string {
   const isMega = edge?.[3];
   return `<div class="evo-conn${isMega ? ' mega-conn' : ''}" aria-hidden="true"><span class="ui-ic icon-[lucide--arrow-right] size-3.5" aria-hidden="true"></span></div>`;
 }
@@ -1068,7 +1068,7 @@ export function pinTooltipHtml(p: GuideMapPin | null | undefined, zid?: number |
   }`;
 }
 
-export function renderEvoSubtree(pidx: number, curI: number, visited: Set<number>, inEdge: EvoEdge | null): string {
+function renderEvoSubtree(pidx: number, curI: number, visited: Set<number>, inEdge: EvoEdge | null): string {
   if (visited.has(pidx) || !DEX_BY_I[pidx]) {
     return '';
   }

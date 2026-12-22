@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { STORAGE_KEYS } from '../lib/storage';
   import type { StorySnapshot } from '$lib/campaign-milestones';
   import { Button } from '$lib/components/ui/button';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
@@ -12,7 +13,7 @@
   const rows = $derived(snapshot.milestones);
   const remaining = $derived(rows.filter((m) => !m.done));
   const current = $derived(remaining[0]);
-  const key = 'bb2_adv_pins_v1';
+  const key = STORAGE_KEYS.storyPins;
   let pins = $state(loadStoredList(key));
   const pinned = $derived(pins.flatMap((id) => rows.filter((m) => m.id === id)));
   function toggle(id: string) {

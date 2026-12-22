@@ -30,7 +30,7 @@ import type { EditorialHydrationContext, V2RosterMon } from './editorial-bosses'
 import { upgradeEncounterContainerV2, upgradeRouteTrainerCardV2 } from './editorial-routes';
 import { countTrackerCompletion } from './tracker';
 
-export type MiniBossStarterChoice = 'snivy' | 'tepig' | 'oshawott';
+type MiniBossStarterChoice = 'snivy' | 'tepig' | 'oshawott';
 
 interface StarterSyncWindow {
   readonly setStarter: (st: string, anchorEl?: Element | null) => void;
@@ -334,6 +334,30 @@ function normalizeLearnsetBpCells(root: ParentNode): void {
 const TRADE_SWAP_SVG =
   '<svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>';
 
+function createTradeExchange(doc: Document, give: HTMLElement, receive: HTMLElement) {
+  const side = (kind: 'give' | 'receive', hero: HTMLElement) => {
+    const node = doc.createElement('div');
+    node.className = `v2-trade-side is-${kind}`;
+    const kicker = doc.createElement('div');
+    kicker.className = 'v2-trade-kicker v2-mono';
+    kicker.textContent = kind === 'give' ? 'YOU GIVE' : 'YOU RECEIVE';
+    node.append(kicker, hero);
+    return node;
+  };
+  const swap = doc.createElement('div');
+  swap.className = 'v2-trade-swap-mid';
+  swap.setAttribute('aria-hidden', 'true');
+  const badge = doc.createElement('span');
+  badge.className = 'v2-trade-swap-badge';
+  badge.innerHTML = TRADE_SWAP_SVG;
+  swap.append(badge);
+  const exchange = doc.createElement('div');
+  exchange.className = 'v2-trade-exchange';
+  const receiveSide = side('receive', receive);
+  exchange.append(side('give', give), swap, receiveSide);
+  return { exchange, receiveSide };
+}
+
 const INLINE_CHEVRON_RIGHT_HTML =
   '<span class="ui-ic icon-[lucide--chevron-right] inline-block align-[-0.14em] opacity-65 mx-0.5 size-3" aria-hidden="true"></span>';
 
@@ -498,32 +522,7 @@ function upgradeTradePlate(card: HTMLElement): void {
     ivLine.remove();
   }
 
-  const exchange = doc.createElement('div');
-  exchange.className = 'v2-trade-exchange';
-
-  const giveSide = doc.createElement('div');
-  giveSide.className = 'v2-trade-side is-give';
-  const giveKicker = doc.createElement('div');
-  giveKicker.className = 'v2-trade-kicker v2-mono';
-  giveKicker.textContent = 'YOU GIVE';
-  giveSide.append(giveKicker, giveHero);
-
-  const swapMid = doc.createElement('div');
-  swapMid.className = 'v2-trade-swap-mid';
-  swapMid.setAttribute('aria-hidden', 'true');
-  const swapBadge = doc.createElement('span');
-  swapBadge.className = 'v2-trade-swap-badge';
-  swapBadge.innerHTML = TRADE_SWAP_SVG;
-  swapMid.append(swapBadge);
-
-  const receiveSide = doc.createElement('div');
-  receiveSide.className = 'v2-trade-side is-receive';
-  const receiveKicker = doc.createElement('div');
-  receiveKicker.className = 'v2-trade-kicker v2-mono';
-  receiveKicker.textContent = 'YOU RECEIVE';
-  receiveSide.append(receiveKicker, receiveHero);
-
-  exchange.append(giveSide, swapMid, receiveSide);
+  const { exchange, receiveSide } = createTradeExchange(doc, giveHero, receiveHero);
   gpGrid.before(exchange);
 
   const sbox = colRight.querySelector<HTMLElement>(':scope > .gp-sbox');
@@ -740,14 +739,6 @@ export function upgradeAppendixTradeCards(root: ParentNode): void {
     banner.append(claim);
 
     // 3. Symmetric Exchange Band (.v2-trade-exchange)
-    const exchange = doc.createElement('div');
-    exchange.className = 'v2-trade-exchange';
-
-    const giveSide = doc.createElement('div');
-    giveSide.className = 'v2-trade-side is-give';
-    const giveKicker = doc.createElement('div');
-    giveKicker.className = 'v2-trade-kicker v2-mono';
-    giveKicker.textContent = 'YOU GIVE';
     giveEl.classList.add('gp-hero');
     if (giveEl.dataset['dex']) {
       giveEl.classList.add('clk-card');
@@ -766,21 +757,7 @@ export function upgradeAppendixTradeCards(root: ParentNode): void {
       giveTypes.style.removeProperty('margin-top');
       giveTypes.classList.add('v2-trade-types', 'flex', 'items-center', 'flex-wrap', 'gap-1', 'mt-1');
     }
-    giveSide.append(giveKicker, giveEl);
 
-    const swapMid = doc.createElement('div');
-    swapMid.className = 'v2-trade-swap-mid';
-    swapMid.setAttribute('aria-hidden', 'true');
-    const swapBadge = doc.createElement('span');
-    swapBadge.className = 'v2-trade-swap-badge';
-    swapBadge.innerHTML = TRADE_SWAP_SVG;
-    swapMid.append(swapBadge);
-
-    const receiveSide = doc.createElement('div');
-    receiveSide.className = 'v2-trade-side is-receive';
-    const receiveKicker = doc.createElement('div');
-    receiveKicker.className = 'v2-trade-kicker v2-mono';
-    receiveKicker.textContent = 'YOU RECEIVE';
     recvEl.classList.add('gp-hero', 'clk-card');
     const recvSpr = recvEl.querySelector<HTMLElement>('.trc-spr');
     if (recvSpr) {
@@ -842,8 +819,7 @@ export function upgradeAppendixTradeCards(root: ParentNode): void {
       }
       recvInfo.append(metaLine);
     }
-    receiveSide.append(receiveKicker, recvEl);
-    exchange.append(giveSide, swapMid, receiveSide);
+    const { exchange, receiveSide } = createTradeExchange(doc, giveEl, recvEl);
 
     // 4. Two-Column Hairline Body (.gp-grid)
     const gpGrid = doc.createElement('div');
@@ -1993,8 +1969,7 @@ function upgradeMiniBossPlates(root: ParentNode, ctx?: EditorialHydrationContext
     const shouldSplitBranches = hasStarterBranch && staticGroups.length === 0 && maxBranchCount >= 2;
     const specs: Array<MiniBossCardBuildSpec> = [];
 
-    if (shouldSplitStatic) {
-      const totalCount = staticGroups.length;
+    const pushStaticSpecs = (totalCount: number): void => {
       staticGroups.forEach((grp, idx) => {
         const fallbackSprite = portSprites.all[idx];
         const grpSprites = grp.sprite ? [grp.sprite] : fallbackSprite ? [fallbackSprite] : [];
@@ -2040,53 +2015,13 @@ function upgradeMiniBossPlates(root: ParentNode, ctx?: EditorialHydrationContext
           suffixId: idx > 0 ? `t${idx + 1}` : '',
         });
       });
+    };
+
+    if (shouldSplitStatic) {
+      pushStaticSpecs(staticGroups.length);
     } else if (shouldSplitMixed) {
       const totalCount = staticGroups.length + maxBranchCount;
-      staticGroups.forEach((grp, idx) => {
-        const fallbackSprite = portSprites.all[idx];
-        const grpSprites = grp.sprite ? [grp.sprite] : fallbackSprite ? [fallbackSprite] : [];
-        const useSplitDesc = !(idx === 0 && descHtml.length >= 60);
-        const splitDescMeta: MiniBossSplitDescMeta | undefined = useSplitDesc
-          ? {
-              seriesTitle: title,
-              seriesSubtitle: subtitle,
-              location,
-              slotNum: idx + 1,
-              totalCount,
-              parentDescHtml: descHtml,
-              isStarterBranched: false,
-            }
-          : undefined;
-        const splitDesc = splitDescMeta
-          ? buildSplitMiniBossDescHtml({
-              group: grp,
-              ...splitDescMeta,
-              diff,
-              ctx,
-            })
-          : descHtml;
-        specs.push({
-          extracted: {
-            title: grp.label,
-            subtitle: subtitle || title,
-            hasStarterBranch: false,
-            staticGroups: [grp],
-            byStarter: { snivy: [], tepig: [], oshawott: [] },
-            aceCapBase: grp.aceCapBase || aceCapBase,
-            splitDescMeta,
-          },
-          displayTitle: grp.label,
-          kickerTailExtra: title,
-          descHtml: splitDesc,
-          aceLvValHtml: grp.aceLvHtml || aceLvValHtml,
-          rewardValHtml,
-          trackerLabel: grp.trackerLabel ?? (idx === 0 ? parentTrackerLabel : null),
-          trainerSlugCandidates: [grp.label, grp.sprite?.alt || ''],
-          sprites: grpSprites,
-          playbookHtml: '',
-          suffixId: idx > 0 ? `t${idx + 1}` : '',
-        });
-      });
+      pushStaticSpecs(totalCount);
       for (let bi = 0; bi < maxBranchCount; bi++) {
         const snivyGrp = byStarter.snivy[bi];
         const tepigGrp = byStarter.tepig[bi];
@@ -2252,7 +2187,7 @@ function upgradeMiniBossPlates(root: ParentNode, ctx?: EditorialHydrationContext
   });
 }
 
-export function upgradePokemartBoxesV2(root: ParentNode): void {
+function upgradePokemartBoxesV2(root: ParentNode): void {
   collectNodes<HTMLElement>(root, '.mart-box').forEach((box) => {
     box.classList.add('v2-mart-shelf');
     box.querySelectorAll<HTMLElement>('.mart-sub, .mart-col').forEach((vendor) => {

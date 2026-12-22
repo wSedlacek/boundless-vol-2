@@ -163,11 +163,6 @@ export default [
     '.patch-code-stamp',
     'inline-flex items-center h-[18px] px-1.5 rounded-[3px] border border-border bg-surface-elevated text-muted-foreground [font-family:var(--font-mono)] text-[10px] font-bold tracking-[0.06em] tabular-nums shrink-0',
   ],
-  [
-    '.patch-ext-link',
-    'inline-flex items-center gap-1 flex-none max-w-full [font-family:var(--font-mono)] text-[10.5px] font-bold normal-case tracking-normal text-info no-underline hover:underline whitespace-nowrap',
-  ],
-  ['.patch-ext-link .ui-ic', 'w-3 h-3 text-current shrink-0'],
 
   // Crisp Hairline Dropzones (matte, zero colored glow)
   [

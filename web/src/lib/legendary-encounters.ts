@@ -1,13 +1,8 @@
-import guideData from './vol3-data.json';
-
-const exclusive = new Set(guideData.statics.bw1Exclusives);
-export const firstJourney = new Map(
-  guideData.statics.linked.filter((entry) => exclusive.has(entry.species)).map((entry) => [entry.speciesId, entry]),
-);
+import { FIRST_JOURNEY } from './act-one-index';
 
 export function firstJourneyEncounter(anchor: string) {
   const id = /(?:static|leg)-(\d+)-0\b/u.exec(anchor)?.[1];
-  return id ? firstJourney.get(Number(id)) : undefined;
+  return id ? FIRST_JOURNEY.get(Number(id)) : undefined;
 }
 
 export function updateLegendaryReferences(fragment: DocumentFragment) {

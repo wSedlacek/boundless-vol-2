@@ -1,17 +1,15 @@
 import { describe, expect, it } from 'bun:test';
 import {
-  TYPE_ID,
   calculateDamage,
   projectedDamage,
   compareSpeeds,
   computeAllRawStats,
   computeEffectiveSpeed,
-  findNatureId,
-  getNatureMultipliers,
   mapItemNameToCalcKey,
   rankGen5SwitchIn,
   switchEntry,
 } from '../src/lib/damage-calc';
+import { TYPE_ID, findNatureId, getNatureMultipliers } from '../src/lib/stat-math';
 import type { CalcFieldState, CalcMonSpec, CalcSideState } from '../src/lib/damage-calc';
 
 const GARCHOMP: CalcMonSpec = {

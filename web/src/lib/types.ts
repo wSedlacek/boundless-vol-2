@@ -272,9 +272,9 @@ export type EvoEdge = [
   ...rest: Array<string | number>,
 ];
 
-export type SyncTrkPair = [key: string, label: string];
+type SyncTrkPair = [key: string, label: string];
 
-export interface PfSyncData {
+interface PfSyncData {
   flagToTrk?: Record<string, Array<SyncTrkPair>>;
   varToTrk?: Record<string, Array<[minVal: number, key: string, label: string]>>;
   itemToTrk?: Record<string, Array<SyncTrkPair>>;

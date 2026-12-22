@@ -4,7 +4,7 @@ export interface AtlasFrame {
   classes: string;
 }
 
-export interface AtlasLayerLayout {
+interface AtlasLayerLayout {
   frame: AtlasFrame | undefined;
   rows: number;
 }

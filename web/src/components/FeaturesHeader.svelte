@@ -2,7 +2,8 @@
   import { story } from '$lib/campaign-story';
   import { Button } from '$lib/components/ui/button';
   import { t } from '$lib/i18n';
-  import { FEATURE_GROUPS, FEATURES_BASE_NOTE } from '../lib/features-data';
+  import { FEATURE_GROUPS } from '../lib/features-data';
+  import { FEATURES_BASE_NOTE } from '../lib/features-note';
 
   let {
     onJump,

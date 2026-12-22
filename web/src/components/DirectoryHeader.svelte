@@ -4,7 +4,7 @@
   import type { Snippet } from 'svelte';
   import { META } from '$lib/assets';
   import { t } from '$lib/i18n';
-  import { FEATURES_BASE_NOTE } from '../lib/features-data';
+  import { FEATURES_BASE_NOTE } from '../lib/features-note';
   let { page, children }: { page: string; children?: Snippet } = $props();
 </script>
 

@@ -38,7 +38,7 @@ export interface EditorialHydrationContext extends EditorialScoutingContext {
 
 export type V2MoveCategory = 'PHY' | 'SPC' | 'STA' | '';
 
-export interface V2MoveEntry {
+interface V2MoveEntry {
   readonly id: string;
   readonly name: string;
   readonly type: string;
@@ -592,7 +592,7 @@ function getEffectiveTypeIndexMap(types: ReadonlyArray<string>): Map<string, num
   return map;
 }
 
-export interface ComputedWeaknessRow {
+interface ComputedWeaknessRow {
   readonly ti: number;
   readonly typeName: string;
   readonly typeSlug: string;
@@ -884,7 +884,7 @@ function renderMonMediaHtml(mon: V2RosterMon, bossSlug?: string): string {
   return `<img class="ed-pixel-sprite px" src="${esc(spriteUrl)}"${dataMonAttr} alt="${esc(mon.name)}" width="44" height="44" loading="lazy" decoding="async">`;
 }
 
-export interface V2LedgerSummaryOptions {
+interface V2LedgerSummaryOptions {
   readonly ctx?: EditorialHydrationContext | undefined;
   readonly capLv?: number | undefined;
   readonly diffLabel?: string | undefined;

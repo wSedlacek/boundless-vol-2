@@ -1381,6 +1381,49 @@
   }
 </script>
 
+{#snippet peerMarkers()}
+  {#each regionPeers as rp (rp.peer.id)}
+    {@const px = rp.node.x + rp.offsetX}
+    {@const py = rp.node.y + rp.offsetY}
+    {@const tagBelow = py < 58}
+    {@const tagY = tagBelow ? 22 : -28}
+    {@const shortName = (rp.peer.label || rp.peer.host).slice(0, 10)}
+    {@const tagW = Math.max(46, shortName.length * 7 + 16)}
+    <g
+      class={['wm-player-marker wm-peer-marker', { 'is-live': rp.peer.connected }]}
+      style:--pin-color={rp.peer.color}
+      transform="translate({px},{py})"
+      role="button"
+      tabindex="0"
+      aria-label="{rp.peer.label}: {rp.peer.zoneName || rp.node.name}"
+      onclick={(e) => {
+        e.stopPropagation();
+        if (selectedNode?.id === rp.node.id) {
+          w().lsFocusPeerOnMap?.(rp.peer.id);
+        } else {
+          selectNode(rp.node);
+        }
+      }}
+      onkeydown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          selectNode(rp.node);
+        }
+      }}
+    >
+      <circle class="wm-player-pulse" r="16" />
+      <circle class="wm-player-halo" r="11.5" />
+      <circle class="wm-player-core" r="6.5" />
+      <circle class="wm-player-pip" r="2.2" />
+      <g class="wm-player-tag" transform="translate(0,{tagY})" pointer-events="none">
+        <rect x={-tagW / 2} y="-10" width={tagW} height="18" rx="4" />
+        <text x="0" y="3" text-anchor="middle">{shortName}</text>
+      </g>
+    </g>
+  {/each}
+{/snippet}
+
 <!-- Share one lossless image between the map and its blurred backdrop. Keep the native pixel grid at every zoom. -->
 {#snippet townArt(classes: string, target: Region = region)}
   {#if bw1 && target === 'unova'}
@@ -1583,46 +1626,7 @@
             >
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
-                {#each regionPeers as rp (rp.peer.id)}
-                  {@const px = rp.node.x + rp.offsetX}
-                  {@const py = rp.node.y + rp.offsetY}
-                  {@const tagBelow = py < 58}
-                  {@const tagY = tagBelow ? 22 : -28}
-                  {@const shortName = (rp.peer.label || rp.peer.host).slice(0, 10)}
-                  {@const tagW = Math.max(46, shortName.length * 7 + 16)}
-                  <g
-                    class={['wm-player-marker wm-peer-marker', { 'is-live': rp.peer.connected }]}
-                    style:--pin-color={rp.peer.color}
-                    transform="translate({px},{py})"
-                    role="button"
-                    tabindex="0"
-                    aria-label="{rp.peer.label}: {rp.peer.zoneName || rp.node.name}"
-                    onclick={(e) => {
-                      e.stopPropagation();
-                      if (selectedNode?.id === rp.node.id) {
-                        w().lsFocusPeerOnMap?.(rp.peer.id);
-                      } else {
-                        selectNode(rp.node);
-                      }
-                    }}
-                    onkeydown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        selectNode(rp.node);
-                      }
-                    }}
-                  >
-                    <circle class="wm-player-pulse" r="16" />
-                    <circle class="wm-player-halo" r="11.5" />
-                    <circle class="wm-player-core" r="6.5" />
-                    <circle class="wm-player-pip" r="2.2" />
-                    <g class="wm-player-tag" transform="translate(0,{tagY})" pointer-events="none">
-                      <rect x={-tagW / 2} y="-10" width={tagW} height="18" rx="4" />
-                      <text x="0" y="3" text-anchor="middle">{shortName}</text>
-                    </g>
-                  </g>
-                {/each}
+                {@render peerMarkers()}
               </svg>
             </Button>
           </ButtonGroup>
@@ -1867,46 +1871,7 @@
                     </g>
                   </g>
                 {/if}
-                {#each regionPeers as rp (rp.peer.id)}
-                  {@const px = rp.node.x + rp.offsetX}
-                  {@const py = rp.node.y + rp.offsetY}
-                  {@const tagBelow = py < 58}
-                  {@const tagY = tagBelow ? 22 : -28}
-                  {@const shortName = (rp.peer.label || rp.peer.host).slice(0, 10)}
-                  {@const tagW = Math.max(46, shortName.length * 7 + 16)}
-                  <g
-                    class={['wm-player-marker wm-peer-marker', { 'is-live': rp.peer.connected }]}
-                    style:--pin-color={rp.peer.color}
-                    transform="translate({px},{py})"
-                    role="button"
-                    tabindex="0"
-                    aria-label="{rp.peer.label}: {rp.peer.zoneName || rp.node.name}"
-                    onclick={(e) => {
-                      e.stopPropagation();
-                      if (selectedNode?.id === rp.node.id) {
-                        w().lsFocusPeerOnMap?.(rp.peer.id);
-                      } else {
-                        selectNode(rp.node);
-                      }
-                    }}
-                    onkeydown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        selectNode(rp.node);
-                      }
-                    }}
-                  >
-                    <circle class="wm-player-pulse" r="16" />
-                    <circle class="wm-player-halo" r="11.5" />
-                    <circle class="wm-player-core" r="6.5" />
-                    <circle class="wm-player-pip" r="2.2" />
-                    <g class="wm-player-tag" transform="translate(0,{tagY})" pointer-events="none">
-                      <rect x={-tagW / 2} y="-10" width={tagW} height="18" rx="4" />
-                      <text x="0" y="3" text-anchor="middle">{shortName}</text>
-                    </g>
-                  </g>
-                {/each}
+                {@render peerMarkers()}
               </svg>
             {/if}
           </div>
