@@ -17,6 +17,30 @@ await withPreviewServer(async (baseURL) => {
     await withBrowser(
       async (browser) => {
         const mobile = engine === webkit;
+        const chapter = await browser.newPage({
+          baseURL,
+          viewport: { width: 390, height: 844 },
+          hasTouch: true,
+          serviceWorkers: 'block',
+        });
+        chapter.setDefaultTimeout(6000);
+        const startup = Promise.withResolvers<void>();
+        try {
+          await chapter.route('**/assets/index-*.js', async (route) => {
+            await startup.promise;
+            await route.continue();
+          });
+          await chapter.goto('/guide/vol3/bw1-1', { waitUntil: 'commit' });
+          await chapter.locator('#ssr-shell #tb-mob-ch-btn').tap();
+          startup.resolve();
+          await chapter.locator('.zi-item').filter({ hasText: 'Striaton Gym' }).tap();
+          await chapter.waitForURL('**/bw1-1#v3-lm-striaton-gym');
+          await chapter.locator('#v3-lm-striaton-gym').waitFor();
+        } finally {
+          startup.resolve();
+          await chapter.close();
+        }
+
         const features = await browser.newPage({
           baseURL,
           viewport: { width: mobile ? 390 : 1280, height: 900 },

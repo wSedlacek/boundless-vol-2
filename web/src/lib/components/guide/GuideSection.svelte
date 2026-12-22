@@ -22,6 +22,41 @@
   const chIdx = $derived(section.index);
   const currentChapter = fromStore(activeActChapter);
   const content = $derived(ch && currentChapter.current === section.id ? chapterContent(ch, chIdx) : undefined);
+  // Keep deep links synchronous. At the chapter top only the plate and objectives are initially visible.
+  const progressive = $derived(
+    content && !location.hash && document.documentElement.dataset['bootSection'] === section.id,
+  );
+  let limit = $derived(progressive ? 0 : Infinity);
+
+  function appendBlocks(node: HTMLElement) {
+    if (!progressive || !content) {
+      return;
+    }
+    const total = content.blocks.length;
+    let frame = requestAnimationFrame(append);
+    function finish() {
+      cancelAnimationFrame(frame);
+      node.removeEventListener('guide:materialize', finish);
+      limit = Infinity;
+      frame = requestAnimationFrame(() => _syncTrkRoot(node));
+    }
+    function append() {
+      if (document.documentElement.dataset['bootHash']) {
+        frame = requestAnimationFrame(append);
+      } else if (limit + 1 >= total) {
+        finish();
+      } else {
+        limit++;
+        frame = requestAnimationFrame(append);
+      }
+    }
+    node.addEventListener('guide:materialize', finish);
+    return () => {
+      cancelAnimationFrame(frame);
+      node.removeEventListener('guide:materialize', finish);
+    };
+  }
+
   function attachSection(node: HTMLElement) {
     if (!ch) {
       return attachGuideSections(node, section.trilogy);
@@ -59,6 +94,7 @@
   data-ed-v2-chapter={ch ? '1' : undefined}
   data-chunk={section.chunkUrl || undefined}
   {@attach attachSection}
+  {@attach appendBlocks}
 >
   {#if !ch}
     {@html section.headerHtml}
@@ -69,7 +105,7 @@
       <ChapterList title="Field Notes &amp; Milestones" entries={ch.highlights} />
     </div>
 
-    {#each content.blocks as item (item.key)}
+    {#each content.blocks.slice(0, limit) as item (item.key)}
       {#if item.kind === 'stage'}
         <WalkthroughStage stage={item.stage} id={item.id} />
       {:else if item.kind === 'backtrack'}

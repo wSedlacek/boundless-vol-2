@@ -101,8 +101,9 @@
     order: number;
   }
 
+  const actChapter = $derived(VOL3_ACT1_CHAPTERS.find((c) => c.id === selectedChapterId));
   let activeChapterItems = $derived.by((): ZoneIndexItem[] => {
-    const v3Ch = VOL3_ACT1_CHAPTERS.find((c) => c.id === selectedChapterId);
+    const v3Ch = actChapter;
     if (v3Ch) {
       const items = chapterStops(buildChapterTimeline(v3Ch)).map<ZoneIndexItem>(({ id, label, isBoss }, order) => ({
         id,
@@ -162,7 +163,7 @@
   }
 
   async function ensureZoneIndexData() {
-    if (idMapData && coreDataLoaded) {
+    if (actChapter || zoneIndexLoading || (idMapData && coreDataLoaded)) {
       return;
     }
     zoneIndexLoading = true;
@@ -327,6 +328,7 @@
         title={ch.title}
         onclick={() => {
           selectedChapterId = ch.id;
+          void ensureZoneIndexData();
         }}
       >
         {ch.label}
@@ -355,7 +357,7 @@
 {/snippet}
 
 {#snippet chapterDestinations(full: boolean)}
-  {#if zoneIndexLoading}
+  {#if zoneIndexLoading && !actChapter}
     <div class={['text-muted-foreground', full ? 'p-5 text-sm' : 'p-3 text-xs']}>
       Loading chapter zones &amp; bosses…
     </div>

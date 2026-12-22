@@ -1835,6 +1835,10 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const section = owner ? document.getElementById(owner) : null;
     const switchedActChapter = section ? selectGuidePage(section.id, section, nextOpts) : false;
     if (section) {
+      // An early jump must find even the last stop of a progressively mounted chapter.
+      if (id !== section.id) {
+        section.dispatchEvent(new Event('guide:materialize'));
+      }
       flushSync();
     }
     const token = ++state.anchorJumpToken;

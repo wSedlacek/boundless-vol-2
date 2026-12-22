@@ -1224,10 +1224,62 @@ html[data-theme='dark'] #view-guide > header.cover .cover-spec-dial {
 
 @media (max-width: 760px) {
   #view-guide > header.cover {
-    padding: 22px 16px 20px;
+    padding: 24px clamp(16px, 5vw, 24px) 20px;
   }
+
+  #view-guide > header.cover .cover-kicker {
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: clamp(9px, 2.5vw, 10px);
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-wrap: balance;
+    color: var(--milestone-fg);
+  }
+
   #view-guide > header.cover h1 {
-    font-size: clamp(24px, 6.4vw, 32px);
+    font-size: clamp(24px, 8.1vw, 40px);
+    letter-spacing: -0.022em;
+    line-height: 1.1;
+  }
+
+  #view-guide > header.cover .cover-sub {
+    max-width: 64ch;
+    font-size: 14px;
+    line-height: 1.5;
+    color: color-mix(in oklch, var(--foreground) 35%, var(--muted-foreground));
+  }
+
+  #view-guide > header.cover .cover-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  #view-guide > header.cover .cover-actions a {
+    grid-column: span 2;
+    min-width: 0;
+    min-height: 44px;
+    height: auto !important;
+    padding: 8px;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  #view-guide > header.cover .cover-actions .cover-btn-pri {
+    grid-column: 1 / -1;
+  }
+
+  #view-guide > header.cover .cover-actions:has(.cover-btn-pri + .cover-btn-pri) .cover-btn-pri {
+    grid-column: span 3;
+  }
+}
+
+@media (width < 560px) {
+  #view-guide > header.cover .cover-actions .cover-btn-sec {
+    grid-column: 1 / -1;
   }
 }
 
