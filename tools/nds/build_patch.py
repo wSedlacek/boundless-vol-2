@@ -2,7 +2,7 @@
 """
 Builds a Boundless Black 2 v1.1.0 ROM enhanced with Layer 1 Vol. I feature suites:
   1. Boundless Black 2 Extra Collection r30.1 (Speed 2x/3x/5x, Shiny Sparkle, DexNav touch/ORAS/cap/hunt,
-     Battle Info type icons & catch rate, Static Re-roll, C-Gear Counter, Fly to 15 Landmarks,
+     Battle Info type icons & catch rate, Static Re-roll, Fly to 15 Landmarks,
      Mom's Poké Ball Changer, Shiny Escape, built-in opt-in Nuzlocke Challenge)
   2. Boundless Black 2 Definitive Edition — Moves Only (63 extra unique moves / 64 filled slots over Base v1.1.0,
      bringing 758 -> 822 moves + battle handlers in OV 167/AL4/AL5/AL8, move animations, retained learnset &
@@ -14,7 +14,7 @@ Builds a Boundless Black 2 v1.1.0 ROM enhanced with Layer 1 Vol. I feature suite
   7. Overworld Encounters & Temperaments (ported & relocated cleanly from BB2 v1.0.9 Overworld Encounters BPS,
      chained cleanly with Boundless Collection r30.1's wild-battle/Nuzlocke hook @ 0x02234200)
 
-All 22 custom Layer 1 features are declared in `tools/nds/patch_features.py` with automatic
+All custom Layer 1 features are declared in `tools/nds/patch_features.py` with automatic
 cross-feature byte-range conflict detection.
 """
 import argparse
@@ -2751,6 +2751,10 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
         f'{len(START_MENU_TEXT_UPDATES)} New Game overwrite warning [371] + '
         f'{polish_002_cnt} Deluxe prose polish lines {sorted(deluxe_polish["a/0/0/2"])}'
     )
+
+    # Drop the Collection C-Gear counter's digit/button sprites (its only a/2/8/7 changes)
+    fid_287 = rom_bb.filenames.idOf('a/2/8/7')
+    rom_bb.files[fid_287] = rom_clean.files[fid_287]
 
     # Restore clean BB2 v1.1.0 trainer data/teams
     for fn in ('a/0/9/1', 'a/0/9/2'):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r29.1 (incl. built-in Nuzlocke, Static Re-roll & C-Gear Counter), Definitive v1.1.0.5 moves, and asset integrity verification."""
+"""Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r29.1 (incl. built-in Nuzlocke, Static Re-roll), Definitive v1.1.0.5 moves, and asset integrity verification."""
 import os
 import argparse
 import base64
@@ -530,7 +530,7 @@ def main():
         'a/0/0/2', 'a/0/0/3', 'a/0/1/1',
         'a/0/3/0', 'a/0/3/9', 'a/0/5/6', 'a/0/6/5', 'a/0/9/2', 'a/1/1/6', 'a/1/3/2',
         'a/1/5/1', 'a/1/5/7', 'a/1/6/8', 'a/2/4/7',
-        'a/2/9/6', 'swan_sound_data.sdat',
+        'a/2/8/7', 'a/2/9/6', 'swan_sound_data.sdat',
     ]
     if bg_mode == 'definitive':
         expected_changed = sorted(set(expected_changed) | {'a/0/1/4'})
@@ -548,6 +548,8 @@ def main():
         assert ndspy.narc.NARC(packed).files == ndspy.narc.NARC(original).files, f'{name} member mismatch'
     expected_changed = sorted(expected_changed + list(DEDUP_NARCS))
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
+
+    assert r_enh.files[f_enh['a/2/8/7']] == r_bb.files[f_bb['a/2/8/7']], 'a/2/8/7 still carries C-Gear counter sprites'
 
     # Verify Pokédex 5-Tab NavBar Sprites (a/1/5/7[13, 28, 45]) in all builds
     n157_enh = ndspy.narc.NARC(r_enh.files[f_enh['a/1/5/7']])

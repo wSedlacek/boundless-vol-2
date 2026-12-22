@@ -185,14 +185,6 @@
       "dst": "port/game/src/bb2_bag_autosort.c"
     },
     {
-      "src": "src/bb2_cgear_counter.h",
-      "dst": "include/bb2_cgear_counter.h"
-    },
-    {
-      "src": "src/bb2_cgear_counter.c",
-      "dst": "port/game/src/bb2_cgear_counter.c"
-    },
-    {
       "src": "src/bb2_capture_swap.h",
       "dst": "include/bb2_capture_swap.h"
     },

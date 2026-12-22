@@ -159,7 +159,6 @@ class BoundlessVol1Vol2Tests(unittest.TestCase):
         self.assertIn("BmpMenuList_Create(&header, 0, cursorRow, heapId);", p0009)
         self.assertNotIn("src/app/report/report_event.c", p0009)
         self.assertIn("bb2_bag_autosort_field_bag(work->bag, work->heapId);", p0009)
-        self.assertIn("bb2_cgear_counter_init();", p0009)
         self.assertIn("sMaleAppearanceResourcesWhite2", p0009)
         self.assertIn("sFemaleAppearanceResourcesWhite2", p0009)
         # Removed/consolidated rows must not reappear in Options menu

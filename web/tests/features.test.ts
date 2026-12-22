@@ -76,7 +76,6 @@ describe('Features page completeness', () => {
       'fly',
       'poké ball changer',
       'static re-roll',
-      'c-gear encounter counter',
       'easy',
       'normal',
       'challenge',

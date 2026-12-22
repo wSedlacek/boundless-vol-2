@@ -690,6 +690,15 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (294, 0x021A3064, 'Hook_Intro_ScriptTable', 0x022354A0),
         ),
     ),
+    FeaturePatch(
+        id='remove_cgear_counter',
+        name='Remove Collection C-Gear Encounter Counter',
+        source='tools/nds/build_patch.py',  # merge_narcs also restores the counter's a/2/8/7 sprites
+        ov_byte_patches=(
+            (79, 0x021EBC92, b'\x47\xf0\x1f\xf8', b'\x00\xf0\xc9\xfd', 'C-Gear actors: call original 0x021EC828'),
+            (79, 0x021EC940, b'\x46\xf0\x0c\xfa', b'\xfe\xf7\x88\xff', 'C-Gear touch: call original 0x021EB854'),
+        ),
+    ),
 )
 
 
