@@ -37,14 +37,16 @@
       {#if p}
         <TeamMemberCard
           species={p}
-          level={tm.lv}
-          ability={tm.ab}
-          item={tm.it}
-          moves={tm.mvs}
-          stats={tm.st}
-          up={tm.pi}
-          down={tm.mi}
-          shiny={Boolean(tm.sh)}
+          build={{
+            level: tm.lv,
+            ability: tm.ab,
+            item: tm.it,
+            moves: tm.mvs,
+            stats: tm.st,
+            up: tm.pi,
+            down: tm.mi,
+            shiny: Boolean(tm.sh),
+          }}
           partyKey={k}
           {mode}
           lead={idx === 0 && teamData.length > 1}

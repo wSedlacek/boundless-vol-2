@@ -368,12 +368,7 @@
         <AtlasStage
           bind:this={stage}
           registerViewer={registerGiftMaps}
-          {mapUrl}
-          mapKey={rawMapId}
-          {frame}
-          {displayName}
-          {subtitle}
-          {folioNum}
+          map={{ key: rawMapId, url: mapUrl, frame, name: displayName, subtitle, folio: folioNum }}
           {pins}
           {layerTabs}
           hasPins={mapPins.length > 0}

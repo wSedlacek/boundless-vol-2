@@ -1,7 +1,7 @@
 import { Effect, Fiber } from 'effect';
 import { isVol3WalkthroughAnchor } from '../router';
 import { scrollBehavior } from '../guide-motion';
-import { optional, parallel } from '../tasks';
+import { load, optional, parallel } from '../tasks';
 import { isElement, isHtmlInputElement } from '../dom-guards';
 import { loadSpritePack, replaceUiEmojis } from '../assets';
 import {
@@ -73,10 +73,14 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
       sprites = false,
       extras = false,
       anchors = false,
-    }: { indexOnly?: boolean; trainers?: boolean; sprites?: boolean; extras?: boolean; anchors?: boolean } = {},
+      sheets = false,
+    }: Parameters<ModalShellController['prepareModal']>[1] = {},
   ): void {
     cancelPendingModal();
     const jobs: Array<Effect.Effect<any, any, never>> = [loadCore, indexOnly ? loadDexIndex : loadDex];
+    if (sheets) {
+      jobs.push(load(ctx.modalDex.ready));
+    }
     if (anchors) {
       jobs.push(optional(ensureIdMapLoaded));
     }
@@ -153,7 +157,13 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
           return;
         }
         try {
-          await Promise.all([ensureCoreLoaded(), ensureDexLoaded(), ensureTutorsLoaded(), ensureWildHeldLoaded()]);
+          await Promise.all([
+            ensureCoreLoaded(),
+            ensureDexLoaded(),
+            ensureTutorsLoaded(),
+            ensureWildHeldLoaded(),
+            ctx.modalDex.ready(),
+          ]);
         } catch {
           return;
         }

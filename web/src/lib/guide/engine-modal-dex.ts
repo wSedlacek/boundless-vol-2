@@ -154,7 +154,7 @@ function renderDexFlavor(formRaw: DexEntry): string {
   return catLine + descLine;
 }
 
-export function createModalDexController(ctx: GuideEngineContext): ModalDexController {
+export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDexController, 'ready'> {
   const mstate = ctx.modalState;
   const EGG_GROUPS = [
     ' - ',

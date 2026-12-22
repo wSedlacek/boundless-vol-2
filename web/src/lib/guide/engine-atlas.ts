@@ -1,3 +1,4 @@
+import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { guideWindow } from './guide-window';
 import { STORAGE_KEYS, readStored, writeStored } from '../storage';
 import { aspertiaText } from './aspertia';
@@ -2531,7 +2532,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       return;
     }
     _upgradeEditorialSpreads(root);
-    ctx.modalCatalog.upgradeEncounterMoves(root);
+    upgradeEncounterMoves(root);
     upgradeStaticRoutes(root, renderStaticCard).catch(() => {
       /* Atlas key wiring is best-effort; map pins still jump via jumpToAtlasPin. */
     });

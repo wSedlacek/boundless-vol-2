@@ -584,13 +584,15 @@
                       <TeamMemberCard
                         species={p}
                         fallback={m.sp}
-                        level={m.lv}
-                        moves={m.mvs}
-                        nature={m.nat || null}
-                        item={m.it}
-                        stats={stats.values}
-                        up={stats.up}
-                        down={stats.down}
+                        build={{
+                          level: m.lv,
+                          moves: m.mvs,
+                          nature: m.nat || null,
+                          item: m.it,
+                          stats: stats.values,
+                          up: stats.up,
+                          down: stats.down,
+                        }}
                         inspect={openMon}
                       />
                     {/each}

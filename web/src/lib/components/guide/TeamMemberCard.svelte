@@ -27,16 +27,20 @@
       lvDelta: number;
     };
 
+    build: {
+      level: number;
+      moves: readonly (number | BattleMove)[];
+      ability?: string | undefined;
+      nature?: string | null | undefined;
+      item?: string | undefined;
+      stats?: readonly number[] | undefined;
+      /** Index of the stat the nature raises. */
+      up?: number | undefined;
+      /** Index of the stat the nature lowers. */
+      down?: number | undefined;
+      shiny?: boolean;
+    };
     fallback?: number;
-    level: number;
-    moves: readonly (number | BattleMove)[];
-    ability?: string;
-    nature?: string | null | undefined;
-    item?: string | undefined;
-    stats?: readonly number[] | undefined;
-    up?: number | undefined;
-    down?: number | undefined;
-    shiny?: boolean;
     lead?: boolean;
     ace?: boolean;
     partyKey?: string | undefined;
@@ -48,22 +52,15 @@
     wide = false,
     dossier,
     species,
+    build,
     fallback,
-    level,
-    moves,
-    ability,
-    nature,
-    item,
-    stats,
-    up,
-    down,
-    shiny,
     lead,
     ace,
     partyKey,
     mode,
     inspect,
   }: Props = $props();
+  const { level, moves, ability, nature, item, stats, up, down, shiny } = $derived(build);
   const types = $derived(species?.t ?? []);
   const defense = $derived(computeMonDefense(types, ability, TYPES, TYPE_EFF));
   const sprite = $derived(species && ((shiny && getShinyImg(species.s)) || MON_IMG[species.s]));

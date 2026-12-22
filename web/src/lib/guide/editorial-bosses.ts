@@ -1202,15 +1202,17 @@ export function rosterMembers(mons: readonly V2RosterMon[], bossSlug?: string, s
 
     return {
       partyKey: mon.trMonKey || undefined,
-      level: mon.lv,
       lead: mon.isLead,
       ace: mon.isAce,
-      ability: mon.ability,
-      item: mon.item,
-      stats: mon.stats.map((stat) => stat.value),
-      up: mon.stats.findIndex((stat) => stat.mod === 'up'),
-      down: mon.stats.findIndex((stat) => stat.mod === 'dn'),
-      moves,
+      build: {
+        level: mon.lv,
+        ability: mon.ability,
+        item: mon.item,
+        stats: mon.stats.map((stat) => stat.value),
+        up: mon.stats.findIndex((stat) => stat.mod === 'up'),
+        down: mon.stats.findIndex((stat) => stat.mod === 'dn'),
+        moves,
+      },
       dossier: {
         name: mon.name,
         dexId: mon.dexId,

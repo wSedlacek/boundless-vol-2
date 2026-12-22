@@ -47,8 +47,7 @@ import { createVirtualizerController } from './guide/engine-virtualizer';
 import { createScrollController } from './guide/engine-scroll';
 import { createAtlasController } from './guide/engine-atlas';
 import { createModalShellController } from './guide/engine-modal-shell';
-import { createModalDexController } from './guide/engine-modal-dex';
-import { createModalCatalogController } from './guide/engine-modal-catalog';
+import { createLazySheets } from './guide/engine-lazy-sheets';
 import {
   _gmSwitchTrkTab,
   askResetAllTrk,
@@ -131,8 +130,7 @@ export function mountGuideEngine(): void {
   const scroll = createScrollController(ctx);
   const atlas = createAtlasController(ctx);
   const modalShell = createModalShellController(ctx);
-  const modalDex = createModalDexController(ctx);
-  const modalCatalog = createModalCatalogController(ctx);
+  const { modalDex, modalCatalog } = createLazySheets(ctx);
   const tracker = createTrackerController(ctx);
   const preferences = createPreferencesController(ctx);
   const journey = createJourneyController(ctx);
@@ -711,6 +709,7 @@ export function mountGuideEngine(): void {
   }
 
   const warm = (): void => {
+    prefetch(modalDex.ready);
     if (
       journey.isGuideStarted() &&
       document.documentElement.dataset['diff'] &&

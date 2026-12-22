@@ -77,7 +77,7 @@
             <TrackerCheckbox
               class="relative z-2"
               title={caught ? 'Caught: click to unmark' : 'Mark as caught'}
-              ariaLabel={caught ? `Unmark ${p.n} as caught` : `Mark ${p.n} as caught`}
+              label={caught ? `Unmark ${p.n} as caught` : `Mark ${p.n} as caught`}
               checked={caught}
               stopPropagation
               onCheckedChange={onCatch}

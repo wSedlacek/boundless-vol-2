@@ -1,3 +1,4 @@
+import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { STORAGE_KEYS, readStored, removeStored, writeStored } from '../storage';
 import { aspertia, aspertiaSlot } from './aspertia';
 import { syncMachineDirectory } from '../components/guide/machine-directory';
@@ -250,7 +251,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
         replaceUiEmojisInNode(frag);
         target.append(frag);
         tpl.remove();
-        ctx.modalCatalog.upgradeEncounterMoves(target);
+        upgradeEncounterMoves(target);
         upgradeWhereMapLinks(target).catch(() => {});
         ctx.virtualizer.hydrateImgsNow(target);
         ctx.tracker.syncTrkRoot(target);

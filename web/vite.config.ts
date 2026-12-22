@@ -576,6 +576,10 @@ export default defineConfig({
                   return 'guide-editorial';
                 }
 
+                if (/\/src\/lib\/guide\/engine-(?:sheets|modal-dex|modal-catalog)\.ts$/u.test(id)) {
+                  return 'guide-sheets';
+                }
+
                 if (id.endsWith('/guide-engine.ts') || id.includes('/src/lib/guide/engine-')) {
                   return 'walkthrough';
                 }

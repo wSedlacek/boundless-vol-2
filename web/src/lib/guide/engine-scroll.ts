@@ -1,3 +1,4 @@
+import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { flushSync } from 'svelte';
 import { actOneTargetForAnchor } from '../act-one-index';
 import { revealTrainer } from './filters';
@@ -771,7 +772,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     state.guidePages?.divide(sec);
     sec.classList.remove('lazy-sec');
     ctx.atlas.upgradeEditorialSpreads(sec);
-    ctx.modalCatalog.upgradeEncounterMoves(sec);
+    upgradeEncounterMoves(sec);
     ctx.virtualizer.unobserveViewport(sec);
     if (_secObs) {
       _secObs.unobserve(sec);

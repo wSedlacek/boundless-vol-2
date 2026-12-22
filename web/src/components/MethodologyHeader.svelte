@@ -1,4 +1,6 @@
 <script lang="ts">
+  import CoverHeader from '$lib/components/layout/CoverHeader.svelte';
+  import CoverStat from '$lib/components/layout/CoverStat.svelte';
   import { story } from '$lib/campaign-story';
   import data from '../../../research/snapshots/methodology_snapshot.json';
   import { required } from '../lib/required';
@@ -20,27 +22,24 @@
   }
 </script>
 
-<header class="meth-cover">
-  <div class="meth-cover-inner">
-    <div class="meth-cover-main">
-      <div class="meth-cover-kicker">
-        <span class="meth-cover-kicker-rule" aria-hidden="true"></span>
-        <span>Boundless Black 2 · Vol. II &amp; Vol. III</span>
-      </div>
-      <h1>Vol. II &amp; III Methodology</h1>
-      <p class="meth-cover-sub">
-        {story('method')}
-      </p>
-      <div class="meth-cover-facts">
-        <a class="meth-cstat" href="/methodology#methodology-teams">
-          <b>62 / {data.vol3.milestones}</b><span>Vol. II / III milestones</span>
-        </a>
-        <a class="meth-cstat" href="/methodology#methodology-laws"><b>23</b><span>design rules</span></a>
-        <a class="meth-cstat" href="/methodology#methodology-compare"><b>21</b><span>ROM hacks studied</span></a>
-        <a class="meth-cstat" href="/methodology#methodology-odds"><b>30,000</b><span>runs simulated</span></a>
-      </div>
-    </div>
-
+<CoverHeader
+  glow={['color-mix(in oklch, var(--primary) 90%, transparent)', 'color-mix(in oklch, var(--accent) 76%, transparent)']}
+  columns="minmax(0, 1fr) auto"
+>
+  {#snippet kicker()}Boundless Black 2 · Vol. II &amp; Vol. III{/snippet}
+  {#snippet title()}Vol. II &amp; III Methodology{/snippet}
+  {#snippet lead()}
+    {story('method')}
+  {/snippet}
+  {#snippet facts()}
+    <CoverStat href="/methodology#methodology-teams" value="62 / {data.vol3.milestones}">
+      Vol. II / III milestones
+    </CoverStat>
+    <CoverStat href="/methodology#methodology-laws" value="23">design rules</CoverStat>
+    <CoverStat href="/methodology#methodology-compare" value="21">ROM hacks studied</CoverStat>
+    <CoverStat href="/methodology#methodology-odds" value="30,000">runs simulated</CoverStat>
+  {/snippet}
+  {#snippet aside()}
     <div class="diagram">
       <svg
         viewBox="0 0 264 220"
@@ -105,205 +104,23 @@
         <div><i class="is-vol2"></i>Vol. II</div>
       </div>
     </div>
-  </div>
-</header>
+  {/snippet}
+</CoverHeader>
 
 <style>
-  .meth-cover {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    width: 100%;
-    background: var(--background);
-    padding: 28px 24px;
-    border-bottom: 1px solid var(--border);
-    color: var(--foreground);
-  }
-  .meth-cover::before {
-    content: '';
-    position: absolute;
-    inset: -12%;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0.18;
-    will-change: transform, opacity;
-    background-image:
-      radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--foreground) 45%, transparent) 1px, transparent 0),
-      radial-gradient(
-        ellipse 52% 68% at 20% 28%,
-        color-mix(in oklch, var(--primary) 90%, transparent) 0%,
-        transparent 68%
-      ),
-      radial-gradient(
-        ellipse 48% 64% at 82% 72%,
-        color-mix(in oklch, var(--accent, #38bdf8) 76%, transparent) 0%,
-        transparent 70%
-      );
-    background-size:
-      28px 28px,
-      100% 100%,
-      100% 100%;
-    background-repeat: repeat, no-repeat, no-repeat;
-  }
-  .meth-cover::after {
-    content: '';
-    position: absolute;
-    inset: -15% -50%;
-    z-index: 1;
-    pointer-events: none;
-    opacity: 0.08;
-    will-change: transform, opacity;
-    background: linear-gradient(
-      112deg,
-      transparent 38%,
-      color-mix(in oklch, var(--primary) 55%, var(--foreground)) 47%,
-      color-mix(in oklch, var(--foreground) 72%, transparent) 50%,
-      color-mix(in oklch, var(--primary) 38%, transparent) 53%,
-      transparent 62%
-    );
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .meth-cover::before {
-      animation: cover-drift 22s ease-in-out alternate infinite;
-    }
-    .meth-cover::after {
-      animation: cover-sweep 18s linear infinite;
-    }
-  }
-  .meth-cover-inner {
-    position: relative;
-    z-index: 2;
-    max-width: 1232px;
-    width: 100%;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 24px 40px;
-    align-items: center;
-  }
-  .meth-cover-main {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .meth-cover-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    line-height: 1;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-  }
-  .meth-cover-kicker-rule {
-    display: inline-block;
-    width: 14px;
-    height: 2px;
-    background: var(--primary);
-    flex-shrink: 0;
-  }
-  h1 {
-    margin: 0 0 10px;
-    font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-    font-variation-settings:
-      'opsz' 144,
-      'wght' 820,
-      'SOFT' 0,
-      'WONK' 0;
-    font-size: clamp(28px, 3.6vw, 44px);
-    font-weight: 820;
-    line-height: 1.02;
-    letter-spacing: -0.032em;
-    color: var(--foreground);
-    text-wrap: balance;
-  }
-  .meth-cover-sub {
-    margin: 0 0 20px;
-    max-width: 58ch;
-    font-family: var(--font-sans);
-    font-size: clamp(13.5px, 1.35vw, 14.5px);
-    line-height: 1.54;
-    color: var(--muted-foreground);
-    text-wrap: pretty;
-  }
-  .meth-cover-facts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: stretch;
-    gap: 14px 0;
-    padding-top: 14px;
-    border-top: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
-    width: 100%;
-    max-width: 660px;
-  }
-  .meth-cstat {
-    background: transparent;
-    padding: 0 22px 0 0;
-    margin-right: 22px;
-    border-right: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-width: 0;
-    text-decoration: none !important;
-    transition: color 140ms ease;
-  }
-  .meth-cstat:last-child {
-    border-right: 0;
-    padding-right: 0;
-    margin-right: 0;
-  }
-  .meth-cstat b {
-    display: block;
-    font-family: var(--font-display, 'Fraunces Variable', Georgia, serif);
-    font-variation-settings:
-      'opsz' 48,
-      'wght' 760,
-      'SOFT' 0,
-      'WONK' 0;
-    font-size: 18px;
-    font-weight: 760;
-    line-height: 1.15;
-    letter-spacing: -0.022em;
-    color: var(--foreground);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    transition: color 140ms ease;
-  }
-  .meth-cstat:hover b {
-    color: var(--milestone-fg);
-  }
-  .meth-cstat span {
-    display: block;
-    margin-top: 3px;
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 9.5px;
-    font-weight: 700;
-    line-height: 1.3;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-    white-space: nowrap;
-  }
-  .meth-cstat:hover span {
-    color: var(--foreground);
-  }
   .diagram {
     display: flex;
     align-items: center;
     gap: 8px;
     padding-right: 8px;
   }
+
   svg {
     width: clamp(210px, 20vw, 256px);
     height: auto;
     flex-shrink: 0;
   }
+
   .legend {
     font-size: 0.8125rem;
     white-space: nowrap;
@@ -311,62 +128,41 @@
     gap: 4px;
     color: var(--muted-foreground);
   }
+
   .legend-sub {
     color: var(--muted-foreground);
     font-size: 0.75rem;
     margin-bottom: 6px;
   }
+
   .sprite {
     font-size: 1rem;
     font-weight: 700;
     color: var(--foreground);
   }
+
   .sprite :global(span:first-child) {
     flex-direction: column;
     align-items: start;
   }
+
   .legend i {
     display: inline-block;
     width: 18px;
     vertical-align: middle;
     margin-right: 8px;
   }
+
   .legend i.is-base {
     border-top: 2px dashed var(--info-fg);
   }
+
   .legend i.is-vol2 {
     border-top: 2px solid var(--primary);
   }
   @media (max-width: 900px) {
-    .meth-cover-inner {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
-    }
     .diagram {
       display: none;
-    }
-  }
-  @media (max-width: 760px) {
-    .meth-cover {
-      padding: 22px 16px 20px;
-    }
-    h1 {
-      font-size: clamp(24px, 6.4vw, 32px);
-    }
-  }
-  @media (max-width: 560px) {
-    .meth-cover-facts {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px 16px;
-    }
-    .meth-cstat {
-      padding: 0;
-      margin: 0;
-      border-right: 0;
-    }
-    .meth-cstat b {
-      font-size: 16px;
     }
   }
 </style>

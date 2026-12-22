@@ -631,7 +631,14 @@ export interface ModalShellController {
   observePendingModal: (settled: () => void) => (() => void) | undefined;
   prepareModal: (
     open: () => void,
-    opts?: { indexOnly?: boolean; trainers?: boolean; sprites?: boolean; extras?: boolean; anchors?: boolean },
+    opts?: {
+      indexOnly?: boolean;
+      trainers?: boolean;
+      sprites?: boolean;
+      extras?: boolean;
+      anchors?: boolean;
+      sheets?: boolean;
+    },
   ) => void;
   discardEncounter: () => void;
   prepareEncounter: (chip: HTMLElement) => void;
@@ -657,6 +664,8 @@ export interface ModalShellController {
 }
 
 export interface ModalDexController {
+  /** Resolves once the detail sheets can render. */
+  ready: () => Promise<void>;
   renderDexSheet: (
     rawP: DexEntry,
     tm: ScaledTrainerMon | null | undefined,
@@ -686,7 +695,6 @@ export interface ModalDexController {
 export interface ModalCatalogController {
   jumpToTrainerInGuide: (anchorId: string, isZone: boolean) => void;
   switchTrainerModalDiff: (mode: string) => void;
-  upgradeEncounterMoves: (root: GuideDomRoot) => void;
   openTrainerModal: (
     tid: string | number,
     highlightTmk?: string,

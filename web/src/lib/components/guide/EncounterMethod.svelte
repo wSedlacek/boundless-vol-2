@@ -47,7 +47,7 @@
           <TrackerCheckbox
             class="trk-enc-cb"
             track={`mon:${meta.i}`}
-            ariaLabel={`Mark ${entry.species} as caught`}
+            label={`Mark ${entry.species} as caught`}
             stopPropagation
           />
         {/if}
