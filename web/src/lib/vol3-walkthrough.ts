@@ -486,7 +486,7 @@ const CH9_ROUTE_NAMES = dataset.bw1Routes.flatMap((r) =>
   r.split === 8 && ![...DRAGONSPIRAL, ...CH8_ROUTE_NAMES].some((name) => name === r.name) ? [r.name] : [],
 );
 
-export const VOL3_HILBERT_ARCHIVE: ReadonlyArray<Vol3Act1ChapterSpec> = [
+export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
   {
     id: 'v3-ch-1',
     code: 'I-1',
@@ -767,26 +767,27 @@ export const VOL3_HILBERT_ARCHIVE: ReadonlyArray<Vol3Act1ChapterSpec> = [
   },
   {
     id: 'v3-ch-9',
-    code: 'I-9',
-    shortLabel: 'B-PG',
-    numberLabel: 'ACT I · POSTGAME',
-    regionKicker: 'EAST UNOVA & OPT-IN TIMESKIP',
+    code: 'PG',
+    shortLabel: 'Past',
+    numberLabel: 'POSTGAME',
+    regionKicker: 'EASTERN UNOVA, TWO YEARS EARLIER',
     title: chapterNames['v3-ch-9'],
     capLabel: 'Cap Lv 75',
     accent: '#a855f7',
     badgeBossKey: 'bw1_post_alder',
     leadProse:
-      'With Ghetsis defeated, follow Routes 11–15 through eastern Unova. Explore Village Bridge, Undella Bay, Challenger’s Cave, Giant Chasm, Abundant Shrine, Abyssal Ruins and P2 Laboratory. Cynthia waits in Undella Town. Challenge the Elite Four again to face Alder, then visit Morimoto, Cheren and Bianca before returning home to Nuvema Town.',
+      'After Hilbert and Rosa meet, Celebi can take you back to the days after Ghetsis fell. The road east of Opelucid City is open at last. Visit Looker for the Super Rod, travel Routes 11–15, then take on the League and Alder. You can go to Johto first and come back whenever you like.',
     objectives: [
-      'Claim Looker’s Super Rod in Nuvema Town and explore Eastern Unova (Routes 11-15, Village Bridge, Undella, Challenger’s Cave, Giant Chasm, P2 Lab).',
-      'Challenge Postgame Bianca (Nuvema Lab), Postgame Cheren (Victory Road), Game Freak Morimoto (Castelia), and Champion Cynthia (Undella Villa).',
-      'Face the Elite Four’s six-Pokémon teams at Lv 74, then challenge Champion Alder (Lv 74–76).',
-      'Visit the 18 postgame shrines before leaving. Each Pokémon can be caught only once across both journeys.',
-      'Press A beside the southeast bed in Nuvema Town to store your party, 40 boxes, Day Care Pokémon and Mega Stones before moving ahead two years.',
+      'Choose Time Travel from Celebi’s party menu and go to Nuvema Town. Looker is waiting in Hilbert’s house with the Super Rod.',
+      'Leave Opelucid City by the east gate and follow Routes 11–15 to Marvelous Bridge.',
+      'Explore Challenger’s Cave, Giant Chasm and P2 Laboratory, and find the six sages for their TMs.',
+      'Battle Cynthia in Undella Town, Cheren on Victory Road and Morimoto in Castelia City.',
+      'Beat the Elite Four again and challenge Alder, then visit Bianca in Nuvema Town.',
     ],
     highlights: [
-      'If you started with Hilbert, name Rosa and her rival after the time skip. If you started with Rosa, close the journal to return to her at the League.',
-      'After both journeys, check your Bag for Mega Stones and your PC for Hilbert’s Pokémon. If the boxes fill up, make space and reopen the PC.',
+      'Wild Pokémon here are Lv 45–66, so the eastern routes suit the same team as West Johto. Save Cynthia, Morimoto, the League and Alder for later. Their teams reach Lv 74–76.',
+      'Your level cap stays the same as in Rosa’s time, up to Lv 75.',
+      'The legendary Pokémon of eastern Unova appear in Rosa’s time, not here.',
     ],
     routes: pickRoutes(CH9_ROUTE_NAMES),
     extraBosses: pickExtras([
@@ -798,14 +799,16 @@ export const VOL3_HILBERT_ARCHIVE: ReadonlyArray<Vol3Act1ChapterSpec> = [
       'bw1_post_alder',
     ]),
     mainBosses: [],
-    statics: pickStatics(
-      (s) => s.requiresBw1Clear || s.species === 'Volcarona' || s.species === 'Kyurem' || s.species === 'Landorus',
-    ),
+    statics: [],
     editorial: requireChapterEditorial('v3-ch-9'),
   },
 ];
 
-export const VOL3_ACT1_CHAPTERS = VOL3_HILBERT_ARCHIVE.filter((chapter) => chapter.id !== 'v3-ch-9');
+// The last chapter opens only after the reunion. Its index still decides what the Super Rod unlocks.
+export const VOL3_ACT1_CHAPTERS = VOL3_HILBERT_CHAPTERS.slice(0, -1);
+export function hilbertStage(chapter: number) {
+  return chapter < VOL3_ACT1_CHAPTERS.length ? 'Act 1' : 'Postgame';
+}
 
 export const VOL3_SUCCESSION_ROUTES: ReadonlyArray<Vol3SuccessionRoute> = dataset.successionRoutes;
 export const VOL3_PLANNER_AREAS = rawData.plannerAreas;
@@ -823,7 +826,7 @@ export const VOL3_SUMMARY = dataset.summary;
 export const VOL3_MEGA_ORIGIN = dataset.megaOrigin;
 
 export function vol3ChapterForRoute(routeName: string): string | null {
-  for (const ch of VOL3_ACT1_CHAPTERS) {
+  for (const ch of VOL3_HILBERT_CHAPTERS) {
     if (ch.routes.some((r) => r.name === routeName)) {
       return ch.id;
     }
@@ -832,7 +835,7 @@ export function vol3ChapterForRoute(routeName: string): string | null {
 }
 
 export function vol3ChapterForBoss(bossName: string): string | null {
-  for (const ch of VOL3_ACT1_CHAPTERS) {
+  for (const ch of VOL3_HILBERT_CHAPTERS) {
     if (ch.mainBosses.some((b) => b.name === bossName) || ch.extraBosses.some((b) => b.name === bossName)) {
       return ch.id;
     }
@@ -841,7 +844,7 @@ export function vol3ChapterForBoss(bossName: string): string | null {
 }
 
 export const VOL3_SURF_UNLOCK_CHAPTER_IDX = 6; // Ch. 7: Alder gives HM03 Surf at Twist Mountain Gate
-export const VOL3_ROD_UNLOCK_CHAPTER_IDX = 8; // Ch. 9: Looker gives Super Rod in Nuvema Town Postgame
+export const VOL3_ROD_UNLOCK_CHAPTER_IDX = 8; // Ch. 9: Looker gives the Super Rod after the reunion
 
 export type Vol3UnlockPhase = 'now' | 'surf' | 'rod' | 'postgame';
 
@@ -924,7 +927,7 @@ export function routeVisit(route: Vol3Bw1Route, chapter: number, cap: number, ph
 }
 
 function returnVisits(phase: ReturnPhase) {
-  return VOL3_ACT1_CHAPTERS.flatMap((ch, chapter) =>
+  return VOL3_HILBERT_CHAPTERS.flatMap((ch, chapter) =>
     ch.routes.map((route) => routeVisit(route, chapter, vol3ChapterCap(ch), phase)),
   ).filter((visit) => visit.total > 0);
 }
@@ -935,7 +938,7 @@ export function buildVol3BacktrackingData(phase: ReturnPhase): ReadonlyArray<Ret
 }
 
 export function vol3ChapterForStatic(species: string): string | null {
-  for (const ch of VOL3_ACT1_CHAPTERS) {
+  for (const ch of VOL3_HILBERT_CHAPTERS) {
     if (ch.statics.some((s) => s.species === species)) {
       return ch.id;
     }

@@ -1001,19 +1001,14 @@ def main() -> int:
                                                 l=gift["title"], th=gift["id"], x=x, y=y, ax=x, ay=y))
 
     # Injected shrines carry their own tile; native events reuse the BW1 actor gated by the same flag.
-    # Landorus's flag actor is an off-map cutscene trigger, so pin the shrine it materializes at.
-    native_tiles = {"Landorus": (22, 14, 80.0)}
-    # BW1 hardcodes the Undella Bay dive spots outside zone entities, so Abyssal Ruins has no map tile.
-    unmapped = {"Tapu Fini"}
     statics = json.loads((ROOT / "data/vol3/statics.json").read_text(encoding="utf-8"))["linked_statics"]
     for st in statics:
         species = st["species"]
-        if species in unmapped:
+        # The past never opens these shrines: Rosa meets them two years later.
+        if st["requires_bw1_clear"]:
             continue
         zone = st["bw1_zone"] - build_vol3_pak.VOL3_BW1_ZONE_BASE
-        if species in native_tiles:
-            gx, gz, gy = native_tiles[species]
-        elif st["native_bw1_event"]:
+        if st["native_bw1_event"]:
             data = ents[ZONE_STRUCT.unpack_from(zd, zone * 48)[12]]
             actors = [NPC_STRUCT.unpack_from(data, 8 + 20 * data[4] + 36 * i) for i in range(data[5])]
             actor, = [a for a in actors if a[4] == int(st["bw1_flag"], 16) and not a[-2]]

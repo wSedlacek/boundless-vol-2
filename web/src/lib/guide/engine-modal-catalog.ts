@@ -562,7 +562,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
     const heroCbHtml = trackerActionPill(trTrkKey, trDone, 'Defeated');
     const artSlug = tr.portrait
       ? actOnePortrait(tr.portrait)
-      : tr.ch === 'Act 1'
+      : tr.ch === 'Act 1' || tr.ch === 'Postgame'
         ? null
         : resolveTrainerArtSlug(displayName) || resolveTrainerArtSlug(String(tr.n || ''));
     const artEntry = artSlug ? TRAINER_PORTRAIT_ART[artSlug] : undefined;

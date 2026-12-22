@@ -1,5 +1,5 @@
 import type { StoryMilestone } from './save-flags';
-import { STORY_MILESTONES } from './save-flags';
+import { STORY_MILESTONES, hasDefeatedRed } from './save-flags';
 import type { GuideEdition } from './state.svelte';
 import type { Vol3SaveSummary } from './profile/save-parser';
 import { VOL3_ACT1_CHAPTERS } from './vol3-walkthrough';
@@ -35,7 +35,7 @@ export function campaignStory(
       guidance: m.id === 'st-uleague' ? 'Defeat Iris, then choose Continue from the title screen.' : m.guidance,
     }));
   const johto = later.filter((m) => m.region === 'Johto');
-  const red = context.activeFlags.has(2810);
+  const red = hasDefeatedRed(context.activeFlags);
   const finaleSteps = later
     .filter((m) => m.region === 'Postgame')
     .map((m) =>

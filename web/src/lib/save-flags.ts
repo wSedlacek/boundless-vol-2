@@ -45,6 +45,14 @@ export function readHallOfFameCount(bytes: Uint8Array): number | null {
   return count <= 65_535 ? count : null;
 }
 
+// Trainer 834's defeat flag. 0x0AFA only hides Red until midnight, but it is all older builds record.
+export const RED_DEFEATED_FLAG = 0x32_11;
+const RED_HIDDEN_TODAY_FLAG = 0x0a_fa;
+
+export function hasDefeatedRed(activeFlags: Set<number>): boolean {
+  return activeFlags.has(RED_DEFEATED_FLAG) || activeFlags.has(RED_HIDDEN_TODAY_FLAG);
+}
+
 export function evaluateUnovaRematch(params: {
   firstLeague: boolean;
   johtoLeague: boolean;
@@ -333,6 +341,7 @@ export interface SpecialProgressRule {
   /** Optional boss slug / TM num / item normKey to auto-check in TRK */
   trkKeys?: Array<string>;
   flag?: number;
+  legacyFlag?: number;
   varId?: number;
   varEq?: number;
   varMin?: number;
@@ -424,7 +433,14 @@ export const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
     varMax: 3,
     trkKeys: ['boss:cynthia-sinjoh'],
   },
-  { id: 'boss-red', label: 'Pokémon Trainer Red (Mt. Silver)', category: 'boss', flag: 2810, trkKeys: ['boss:red'] },
+  {
+    id: 'boss-red',
+    label: 'Pokémon Trainer Red (Mt. Silver)',
+    category: 'boss',
+    flag: RED_DEFEATED_FLAG,
+    legacyFlag: RED_HIDDEN_TODAY_FLAG,
+    trkKeys: ['boss:red'],
+  },
   {
     id: 'boss-az',
     label: 'AZ (Ecruteak City)',
@@ -1154,6 +1170,10 @@ export function matchesRule(
     return true;
   }
 
+  if (rule.legacyFlag !== undefined && activeFlags.has(rule.legacyFlag)) {
+    return true;
+  }
+
   if (rule.varId !== null && rule.varId !== undefined) {
     const val = Number(workVars[rule.varId] ?? 0);
 
@@ -1406,7 +1426,7 @@ export const STORY_MILESTONES: ReadonlyArray<StoryMilestone> = [
     title: 'Conquer Unova League Rematch & Mt. Silver Red',
     guidance: 'Defeat the boosted Unova Elite Four + Iris Rematch and climb Mt. Silver Summit to challenge Red.',
     anchor: 'ch-13',
-    isDone: (c) => c.rematchComplete && c.activeFlags.has(2810),
+    isDone: (c) => c.rematchComplete && hasDefeatedRed(c.activeFlags),
   },
 ];
 

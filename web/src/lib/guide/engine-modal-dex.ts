@@ -128,11 +128,11 @@ function trilogyLocations(name: string): string[] {
   }
   const shrine = info.staticShrine;
   if (shrine) {
-    const gate = shrine.requiresBw1Clear ? 'Act 1 Postgame' : `Badge ${shrine.minBadges}+`;
+    const gate = shrine.requiresBw1Clear ? 'Postgame' : `Badge ${shrine.minBadges}+`;
     add(shrine.location, `${gate} · Static Lv ${shrine.level}`, staticAnchorId(shrine.species), true);
   }
   for (const w of info.bw1Wild) {
-    add(w.area, `Act 1 · ${w.method} · ${w.rate}% Lv ${w.minLv}-${w.maxLv}`, w.anchor);
+    add(w.area, `${w.stage} · ${w.method} · ${w.rate}% Lv ${w.minLv}-${w.maxLv}`, w.anchor);
   }
   for (const w of info.bw2Wild) {
     add(w.area, `Act 2 · ${w.method} · ${w.rate}% Lv ${w.minLv}-${w.maxLv}`, `enc-card-${w.encId}`);

@@ -174,31 +174,29 @@ def main() -> int:
     if args.stage_only:
         return 0
 
-    # Package standalone .cia via makerom if present
+    cia_out = cia_dir / f"{VOL3_COMPAT_ID}.cia"
+    # A failed or skipped package step must not leave an older CIA for install-3ds-vol3.
+    cia_out.unlink(missing_ok=True)
     makerom_cands = [ROOT / "build/cia-tools/bin/makerom"]
     common = common_repo_root()
     if common is not None:
         makerom_cands.append(common / "build/cia-tools/bin/makerom")
     makerom = next((p for p in makerom_cands if p.is_file()), None)
-    if makerom is not None and (cia_dir / f"{VOL3_COMPAT_ID}.rsf").is_file():
-        cia_out = cia_dir / f"{VOL3_COMPAT_ID}.cia"
-        subprocess.run(
-            [
-                str(makerom), "-f", "cia", "-o", str(cia_out.resolve()),
-                "-target", "t", "-exefslogo",
-                "-rsf", str((cia_dir / f"{VOL3_COMPAT_ID}.rsf").resolve()),
-                "-elf", str(elf_path.resolve()),
-                "-icon", str((cia_dir / f"{VOL3_COMPAT_ID}.smdh").resolve()),
-                "-banner", str((cia_dir / f"{VOL3_COMPAT_ID}.bnr").resolve()),
-            ],
-            cwd=cia_dir,
-            check=True,
-        )
-        print(f"[vol3-cia] Built standalone CIA: {cia_out} ({cia_out.stat().st_size / 1024 / 1024:.1f} MiB)")
-    else:
-        print(
-            f"[vol3-cia] Staged ready (makerom not found); ELF={elf_path} RomFS={romfs_dir}"
-        )
+    if makerom is None:
+        raise FileNotFoundError("makerom not found; run `make cia-tools`, or pass --stage-only")
+    subprocess.run(
+        [
+            str(makerom), "-f", "cia", "-o", str(cia_out.resolve()),
+            "-target", "t", "-exefslogo",
+            "-rsf", str((cia_dir / f"{VOL3_COMPAT_ID}.rsf").resolve()),
+            "-elf", str(elf_path.resolve()),
+            "-icon", str((cia_dir / f"{VOL3_COMPAT_ID}.smdh").resolve()),
+            "-banner", str((cia_dir / f"{VOL3_COMPAT_ID}.bnr").resolve()),
+        ],
+        cwd=cia_dir,
+        check=True,
+    )
+    print(f"[vol3-cia] Built standalone CIA: {cia_out} ({cia_out.stat().st_size / 1024 / 1024:.1f} MiB)")
     return 0
 
 

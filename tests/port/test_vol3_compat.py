@@ -415,6 +415,15 @@ int main(int argc, char **argv) {
     assert(!vol3_is_bw1_era() && events[0] == 22);
     vol3_cross_time(events, 68);
     assert(vol3_is_bw1_era() && events[0] == 33 && vol3_save_get_state()->return_cap == 68);
+    /* Midnight clears the parked trainer's daily flags and nothing either side of them. */
+    memset(events, 0xff, sizeof(events));
+    vol3_store_events(events);
+    vol3_save_reset_parked_daily(0x35e, 0x0aa0, 0x0b03, 1245);
+    const uint8_t *parked = vol3_save_get_state()->other_events + 0x35e;
+    for (unsigned flag = 0x0a90; flag <= 0x0b10; ++flag) {
+        bool set = parked[flag / 8] & (1u << (flag & 7));
+        assert(set == (flag < 0x0aa0 || flag > 0x0b03));
+    }
     return 0;
 }
 """

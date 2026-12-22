@@ -6775,7 +6775,7 @@
     "Yawn": { "id": "281", "t": "Normal", "c": "STA", "bp": 0 },
     "Take Down": { "id": "36", "t": "Normal", "c": "PHY", "bp": 90 },
     "Bite": { "id": "44", "t": "Dark", "c": "PHY", "bp": 60 },
-    "Helping Hand": { "id": "270", "t": "Normal", "c": "STA", "bp": 0, "priority": 5 },
+    "Leer": { "id": "43", "t": "Normal", "c": "STA", "bp": 0 },
     "Ember": { "id": "52", "t": "Fire", "c": "SPC", "bp": 45 },
     "Mud Shot": { "id": "341", "t": "Ground", "c": "SPC", "bp": 65 },
     "Tackle": { "id": "33", "t": "Normal", "c": "PHY", "bp": 40 },
@@ -6801,10 +6801,10 @@
     "Power-Up Punch": { "id": "612", "t": "Fighting", "c": "PHY", "bp": 50 },
     "Rock Tomb": { "id": "317", "t": "Rock", "c": "PHY", "bp": 65 },
     "Bulldoze": { "id": "523", "t": "Ground", "c": "PHY", "bp": 70 },
-    "Leer": { "id": "43", "t": "Normal", "c": "STA", "bp": 0 },
     "Secret Power": { "id": "290", "t": "Normal", "c": "PHY", "bp": 70 },
     "Disarming Voice": { "id": "574", "t": "Fairy", "c": "SPC", "bp": 55 },
     "Thunder Wave": { "id": "86", "t": "Electric", "c": "STA", "bp": 0 },
+    "Reflect": { "id": "115", "t": "Psychic", "c": "STA", "bp": 0 },
     "Double Kick": { "id": "24", "t": "Fighting", "c": "PHY", "bp": 30 },
     "Faint Attack": { "id": "185", "t": "Dark", "c": "PHY", "bp": 60 },
     "Retaliate": { "id": "514", "t": "Normal", "c": "PHY", "bp": 70 },
@@ -6847,7 +6847,6 @@
     "Sludge Wave": { "id": "482", "t": "Poison", "c": "SPC", "bp": 95 },
     "Trick Room": { "id": "433", "t": "Psychic", "c": "STA", "bp": 0, "priority": -7 },
     "Psyshock": { "id": "473", "t": "Psychic", "c": "SPC", "bp": 80 },
-    "Reflect": { "id": "115", "t": "Psychic", "c": "STA", "bp": 0 },
     "Drill Run": { "id": "529", "t": "Ground", "c": "PHY", "bp": 90 },
     "Iron Head": { "id": "442", "t": "Steel", "c": "PHY", "bp": 90 },
     "Rock Slide": { "id": "157", "t": "Rock", "c": "PHY", "bp": 75 },
@@ -7115,6 +7114,7 @@
     "Swift": { "id": "129", "t": "Normal", "c": "SPC", "bp": 70 },
     "Rest": { "id": "156", "t": "Psychic", "c": "STA", "bp": 0 },
     "Fell Stinger": { "id": "565", "t": "Bug", "c": "PHY", "bp": 50 },
+    "Helping Hand": { "id": "270", "t": "Normal", "c": "STA", "bp": 0, "priority": 5 },
     "Thrash": { "id": "37", "t": "Normal", "c": "PHY", "bp": 120 },
     "Belly Drum": { "id": "187", "t": "Normal", "c": "STA", "bp": 0 },
     "Frost Breath": { "id": "524", "t": "Ice", "c": "SPC", "bp": 60 },
@@ -7235,7 +7235,7 @@
     {
       "id": "act1",
       "title": "Act I - BW1 Unova (2 Years Earlier)",
-      "protagonist": "Hilbert / Hilda",
+      "protagonist": "Hilbert",
       "levelRange": "Lv 5 -> 58 (Postgame 75)",
       "caps": [15, 21, 25, 30, 35, 40, 44, 48, 55, 58, 75],
       "highlight": "Full BW1 story, all 8 rebuilt BW1 Gyms, Ancient Key Stone at Desert Resort, Liberty Pass at Castelia Pier, 112 Law 9a/10a tables, 56 handcrafted bosses/rivals, and Opt-In Postgame Timeskip."
@@ -7243,7 +7243,7 @@
     {
       "id": "act2",
       "title": "Act II - BW2 Unova (2 Years Later)",
-      "protagonist": "Nate / Rosa",
+      "protagonist": "Rosa",
       "levelRange": "Lv 5 -> 62",
       "caps": [13, 18, 24, 30, 35, 41, 47, 52, 57, 62],
       "highlight": "Opt-In Timeskip seals all 40 BW1 PC Boxes, Day Care, and Mega Stones into V3PC and activates Memory Link; 24 shared Unova routes shift through 2-year ecological succession."
@@ -7251,7 +7251,7 @@
     {
       "id": "act3",
       "title": "Act III - Johto & Mt. Silver (Vault Reunion)",
-      "protagonist": "Nate / Rosa + Legacy Vault",
+      "protagonist": "Rosa + Legacy Vault",
       "levelRange": "Lv 66 -> 95",
       "caps": [66, 68, 70, 72, 74, 76, 78, 80, 87, 90, 95],
       "highlight": "Defeating Champion Iris unlocks V3PC zero-loss Vault Reunion for 24 retabled Johto routes (completing 1,025/1,025 Gen 1-9), 24 escalated bosses (+2/+3, 508 EV TR3D), and Red atop Mt. Silver."

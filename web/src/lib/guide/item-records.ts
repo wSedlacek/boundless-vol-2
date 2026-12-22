@@ -4,7 +4,8 @@ import { floorLabel } from '../vol3-layers';
 import { backtrackAnchor, routeAnchorId, stageAnchorId } from '../vol3-lookup';
 import { buildChapterTimeline } from '../vol3-timeline';
 import {
-  VOL3_ACT1_CHAPTERS,
+  VOL3_HILBERT_CHAPTERS,
+  hilbertStage,
   buildVol3BacktrackingData,
   cleanVol3DisplayName,
   getVol3AreaPins,
@@ -33,6 +34,7 @@ function indexPickups() {
     anchor: string,
     list: ReturnType<typeof atlasPickups>,
     atlas: Partial<Vol3AreaMapPins> | undefined,
+    stage: string,
     requirement = '',
   ) {
     const layers = atlas?.layers ?? [];
@@ -40,7 +42,7 @@ function indexPickups() {
       const layer = atlas?.pins?.find((p) => p.k === (hidden ? 'hidden' : 'item') && p.c === code)?.map ?? layers[0];
       const split = layer && layers.length > 1 && layers.includes(layer);
       const floor = split ? floorLabel(layer, layers.indexOf(layer)) : '';
-      const detail = ['Act 1', requirement, npcGift ? 'NPC' : '', floor === area ? '' : floor, code]
+      const detail = [stage, requirement, npcGift ? 'NPC' : '', floor === area ? '' : floor, code]
         .filter(Boolean)
         .join(' · ');
       const sources = locations.get(item.itemKey) ?? [];
@@ -56,7 +58,7 @@ function indexPickups() {
       names.set(item.itemKey, item.name);
     }
   }
-  for (const [index, ch] of VOL3_ACT1_CHAPTERS.entries()) {
+  for (const [index, ch] of VOL3_HILBERT_CHAPTERS.entries()) {
     for (const entry of buildChapterTimeline(ch)) {
       if (entry.kind === 'stage' && entry.stage.machine) {
         const { key, area } = entry.stage.machine;
@@ -64,7 +66,7 @@ function indexPickups() {
           {
             area,
             anchor: stageAnchorId(entry.stage.code),
-            detail: 'Act 1 · ' + entry.stage.code,
+            detail: hilbertStage(index) + ' · ' + entry.stage.code,
             hidden: false,
             quantity: 1,
             reward: true,
@@ -74,12 +76,18 @@ function indexPickups() {
         const place = entry.landmark;
         const world = getVol3LandmarkWorld(place.id);
         if (world) {
-          add(place.name, place.id, atlasPickups(world), world);
+          add(place.name, place.id, atlasPickups(world), world, hilbertStage(index));
         }
       } else if (entry.kind === 'route') {
         const route = entry.route;
         const { pickups } = routeVisit(route, index, vol3ChapterCap(ch), 'now');
-        add(cleanVol3DisplayName(route.name), routeAnchorId(route.name), pickups, getVol3AreaPins(route.name));
+        add(
+          cleanVol3DisplayName(route.name),
+          routeAnchorId(route.name),
+          pickups,
+          getVol3AreaPins(route.name),
+          hilbertStage(index),
+        );
       } else if (entry.kind === 'backtrack') {
         for (const { route, pickups, activity } of buildVol3BacktrackingData(entry.phase)) {
           if (pickups.length) {
@@ -88,6 +96,7 @@ function indexPickups() {
               backtrackAnchor(entry.phase, route.name),
               pickups,
               getVol3AreaPins(route.name),
+              hilbertStage(index),
               activity,
             );
           }

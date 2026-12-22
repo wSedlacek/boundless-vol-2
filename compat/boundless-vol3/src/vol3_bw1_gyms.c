@@ -205,6 +205,11 @@ static void check_pad_table(FieldPlayer *player, FieldActor *actor, const GridPo
     }
 }
 
+static bool ensure_item(BagSave *bag, u16 item)
+{
+    return BagSave_GetExistingItemCount(bag, item) != 0u || BagSave_AddItem(bag, item, 1u, HEAPID_USER);
+}
+
 void vol3_bw1_gyms_tick(Field *field)
 {
     if (field == NULL) {
@@ -228,8 +233,8 @@ void vol3_bw1_gyms_tick(Field *field)
     if (zoneId == VOL3_BW1_ZONE_ROUTE_1 && gd != NULL && GSYS_CheckNowEvent(gsys) == FALSE) {
         u16 *demo = EventWork_GetWorkPtr(GameData_GetEventWork(gd), VOL3_BW1_WORK_ROUTE_1_DEMO);
         BagSave *bag = GameData_GetBag(gd);
-        if (demo != NULL && *demo >= 2u && bag != NULL && BagSave_GetExistingItemCount(bag, VOL3_ITEM_DEXNAV) == 0u) {
-            (void)BagSave_AddItem(bag, VOL3_ITEM_DEXNAV, 1u, HEAPID_USER);
+        if (demo != NULL && *demo >= 2u && bag != NULL && BagSave_GetExistingItemCount(bag, VOL3_ITEM_DEXNAV) == 0u &&
+            BagSave_AddItem(bag, VOL3_ITEM_DEXNAV, 1u, HEAPID_USER)) {
             vol3_ui_queue_announcement(
                 SEQ_ME_KEYITEM,
                 "Professor Juniper gave you\nthe DexNav!",
@@ -244,13 +249,8 @@ void vol3_bw1_gyms_tick(Field *field)
         vol3_bw1_badge_count() >= 3u &&
         !vol3_save_is_bw1_mega_ring_claimed()) {
         BagSave *bag = (gd != NULL) ? GameData_GetBag(gd) : NULL;
-        if (bag != NULL && GSYS_CheckNowEvent(gsys) == FALSE) {
-            if (BagSave_GetExistingItemCount(bag, VOL3_ITEM_KEY_STONE) == 0u) {
-                (void)BagSave_AddItem(bag, VOL3_ITEM_KEY_STONE, 1u, HEAPID_USER);
-            }
-            if (BagSave_GetExistingItemCount(bag, VOL3_ITEM_SCOLIPITE) == 0u) {
-                (void)BagSave_AddItem(bag, VOL3_ITEM_SCOLIPITE, 1u, HEAPID_USER);
-            }
+        if (bag != NULL && GSYS_CheckNowEvent(gsys) == FALSE &&
+            ensure_item(bag, VOL3_ITEM_KEY_STONE) && ensure_item(bag, VOL3_ITEM_SCOLIPITE)) {
             vol3_save_record_bw1_mega_stone(VOL3_ITEM_SCOLIPITE);
             vol3_save_mark_bw1_mega_ring_claimed();
             vol3_ui_queue_announcement(
@@ -266,10 +266,7 @@ void vol3_bw1_gyms_tick(Field *field)
         vol3_bw1_badge_count() >= 3u &&
         !vol3_save_is_bw1_liberty_pass_claimed()) {
         BagSave *bag = (gd != NULL) ? GameData_GetBag(gd) : NULL;
-        if (bag != NULL && GSYS_CheckNowEvent(gsys) == FALSE) {
-            if (BagSave_GetExistingItemCount(bag, VOL3_ITEM_LIBERTY_PASS) == 0u) {
-                (void)BagSave_AddItem(bag, VOL3_ITEM_LIBERTY_PASS, 1u, HEAPID_USER);
-            }
+        if (bag != NULL && GSYS_CheckNowEvent(gsys) == FALSE && ensure_item(bag, VOL3_ITEM_LIBERTY_PASS)) {
             vol3_save_mark_bw1_liberty_pass_claimed();
             vol3_ui_queue_announcement(
                 SEQ_ME_KEYITEM,
@@ -279,7 +276,7 @@ void vol3_bw1_gyms_tick(Field *field)
         }
     }
 
-    /* Check A-button interaction on all 24 Act I spread legendary static shrines. */
+    /* Check A-button interaction on the Act I spread legendary static shrines. */
     vol3_bw1_statics_tick(field);
 
     if (zoneId != VOL3_BW1_ZONE_STRIATON_GYM &&

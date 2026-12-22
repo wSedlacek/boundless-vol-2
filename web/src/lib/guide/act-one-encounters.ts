@@ -4,7 +4,7 @@ import type { MapStatic } from '../map-statics';
 import { bossAnchorId, staticAnchorId } from '../vol3-lookup';
 import { buildChapterTimeline } from '../vol3-timeline';
 import {
-  VOL3_ACT1_CHAPTERS,
+  VOL3_HILBERT_CHAPTERS,
   getVol3BossEditorial,
   getVol3ExtraBossMeta,
   getVol3SpeciesMeta,
@@ -60,7 +60,7 @@ export function actOneMapEncounters() {
   const bossNodes = new Map(
     Object.entries(battles).flatMap(([node, ids]) => ids.map((id) => ['bw1_' + id, node] as const)),
   );
-  for (const chapter of VOL3_ACT1_CHAPTERS) {
+  for (const chapter of VOL3_HILBERT_CHAPTERS) {
     for (const item of buildChapterTimeline(chapter)) {
       if (item.kind !== 'boss' && item.kind !== 'extra') {
         continue;

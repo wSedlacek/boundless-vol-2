@@ -19,7 +19,7 @@
   import { appState, setGuideEdition, TRK } from '../lib/state.svelte';
   import type { GuideEdition } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
-  import { VOL3_ACT1_CHAPTERS } from '../lib/vol3-walkthrough';
+  import { VOL3_HILBERT_CHAPTERS } from '../lib/vol3-walkthrough';
 
   import { buildChapterTimeline, chapterStops } from '../lib/vol3-timeline';
   import { staticAnchorId } from '../lib/vol3-lookup';
@@ -104,7 +104,7 @@
     order: number;
   }
 
-  const actChapter = $derived(VOL3_ACT1_CHAPTERS.find((c) => c.id === selectedChapterId));
+  const actChapter = $derived(VOL3_HILBERT_CHAPTERS.find((c) => c.id === selectedChapterId));
   let activeChapterItems = $derived.by((): ZoneIndexItem[] => {
     const v3Ch = actChapter;
     if (v3Ch) {

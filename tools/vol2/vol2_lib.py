@@ -2739,6 +2739,24 @@ def disable_infinite_repel_script(n056: ndspy.narc.NARC) -> None:
     n056.files[1286] = bytes(buf)
 
 
+RED_DEFEATED_FLAG = 0x3211  # trainer 834's own defeat flag in the extended EVNT bank
+
+
+def record_red_victory(n056: ndspy.narc.NARC) -> None:
+    """Make Mt. Silver Red's script (a/0/5/6[1293]) also set his permanent defeat flag.
+
+    Its original flag 0x0AFA hides Red for the day. Midnight clears 0x0AA0..0x0B03, so
+    the Lv 100 cap and Vol. III's postgame cannot depend on it. The new command replaces
+    a half-second pause so the script keeps its length.
+    """
+    buf = bytearray(n056.files[1293])
+    assert len(buf) == 121, f'Unexpected a/0/5/6[1293] length {len(buf)} != 121'
+    # FlagSet 0x0AFA, then a 30-frame wait on the black screen
+    assert buf[0x57:0x5F] == bytes.fromhex('23 00 FA 0A 03 00 1E 00'), 'Unexpected victory commands in Red script'
+    struct.pack_into('<HH', buf, 0x5B, 0x23, RED_DEFEATED_FLAG)
+    n056.files[1293] = bytes(buf)
+
+
 FLOCCESY_BIANCA_GIFT = 'Amulet Coin'
 FLOCCESY_BIANCA_LINES = {  # a/0/0/3[651], Floccesy Town's text bank
     24: "I'm sorry![PAGE]\nProfessor Juniper wanted you to\nhave this, and I almost forgot![PAGE]\nHere you go!",

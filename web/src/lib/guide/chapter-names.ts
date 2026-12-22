@@ -7,7 +7,7 @@ export const chapterNames = {
   'v3-ch-6': 'Mistralton & Skyla',
   'v3-ch-7': 'Icirrus & Brycen',
   'v3-ch-8': 'Opelucid & N’s Castle',
-  'v3-ch-9': 'Eastern Unova & the Shrines',
+  'v3-ch-9': 'Eastern Unova & Alder',
   'ch-1': 'Aspertia & Cheren',
   'ch-2': 'Virbank & Roxie',
   'ch-3': 'Castelia & Burgh',
@@ -31,10 +31,13 @@ export function chapterName(id: string) {
 }
 
 export function isPostgame(id: string) {
-  return id === 'ch-10' || id === 'unova-backtracking';
+  return id === 'ch-10' || id === 'unova-backtracking' || id === 'v3-ch-9';
 }
 
 export function chapterAct(id: string) {
+  if (id === 'v3-ch-9') {
+    return 'III';
+  }
   if (id.startsWith('v3-ch-')) {
     return 'I';
   }

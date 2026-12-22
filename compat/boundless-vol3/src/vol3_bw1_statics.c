@@ -32,35 +32,16 @@ typedef struct {
     u16 bw1Flag;
 } Vol3Bw1StaticShrine;
 
-/* Exact parity with data/redux/vol3/statics.json (bits 8..31) & build_vol3_pak.py injected OW NPCs.
+/* Exact parity with data/vol3/statics.json (bits 8..13) & build_vol3_pak.py injected OW NPCs.
+ * The other linked statics (stage bw2_postgame) belong to Rosa and have no Act I NPC.
  * Every (x, z, yFx32) is ROM-verified flat walkable ground with >=2 same-height walkable neighbors. */
 static const Vol3Bw1StaticShrine kBw1Shrines[] = {
-    /* Main-Story Act I Shrines (Badges 4..8) */
     { 1665u,  15,  32,       0,  961u, 35u, 0u, 0x0B08u }, /* Tapu Lele  (Lostlorn Forest) */
     { 1473u,   3,  14,       0,  144u, 40u, 0u, 0x0B09u }, /* Articuno   (Cold Storage Freezer) */
     { 1477u,   8,   7,       0,  145u, 44u, 0u, 0x0B0Au }, /* Zapdos     (Chargestone Cave B2F) */
     { 1618u,  15,  22,       0,  959u, 45u, 0u, 0x0B0Bu }, /* Spectrier  (Celestial Tower 1F) */
     { 1626u,  26,  40,   98304,  647u, 46u, 0u, 0x0B0Cu }, /* Keldeo     (Moor of Icirrus, +1.5) */
     { 1635u, 435, 118,       0, 1051u, 48u, 0u, 0x0B0Du }, /* Ogerpon    (Route 10) */
-    /* Postgame Act I Shrines (Cap 75, unlocked after BW1 HoF clear) */
-    { 1440u,  19,   8,       0, 1012u, 68u, 0u, 0x0B0Eu }, /* Tapu Koko  (Relic Castle 1F) */
-    { 1438u,  79,  77,       0, 1015u, 68u, 0u, 0x0B0Fu }, /* Ting-Lu    (Desert Resort Inner) */
-    { 1435u,  76,  43,       0,  251u, 68u, 0u, 0x0B10u }, /* Celebi     (Pinwheel Forest Inner) */
-    { 1605u,  18,   4,  131072, 1032u, 68u, 0u, 0x0B11u }, /* Zeraora    (Wellspring Cave B1F, +2.0) */
-    { 1476u,  39,  53,       0, 1070u, 68u, 0u, 0x0B12u }, /* Regieleki  (Chargestone Cave B1F) */
-    { 1483u,  18,  10,  -65536,  972u, 68u, 0u, 0x0B13u }, /* Glastrier  (Twist Mountain Lowest, -1.0) */
-    { 1626u,  30,  45,       0, 1014u, 68u, 0u, 0x0B14u }, /* Wo-Chien   (Moor of Icirrus) */
-    { 1488u,  14,  17,  196608, 1071u, 70u, 0u, 0x0B15u }, /* Regidrago  (Dragonspiral Tower 3F, +3.0) */
-    { 1622u,  16,  16,  458752,  385u, 70u, 0u, 0x0B16u }, /* Jirachi    (Celestial Tower Roof, +7.0) */
-    { 1535u,  79,  50,       0,  648u, 70u, 0u, 0x0B17u }, /* Meloetta   (Village Bridge) */
-    { 1632u,  12,  22,       0,  967u, 70u, 0u, 0x0B18u }, /* Diancie    (Challenger's Cave 1F) */
-    { 1633u,  11,  24,       0,  971u, 70u, 0u, 0x0B19u }, /* Marshadow  (Challenger's Cave B1F) */
-    { 1519u,   5,   5,       0,  649u, 70u, 0u, 0x0B1Au }, /* Genesect   (P2 Laboratory) */
-    { 1617u, 117, 250,       0,  641u, 70u, 0u, 0x0B1Bu }, /* Tornadus   (Route 7) */
-    { 1625u, 238, 178,       0,  642u, 70u, 0u, 0x0B1Cu }, /* Thundurus  (Route 8) */
-    { 1656u,  30,  17,  327680,  969u, 70u, 0u, 0x0B1Du }, /* Tapu Bulu  (Abundant Shrine, +5.0) */
-    { 1654u, 687, 364,       0, 1030u, 72u, 0u, 0x0B1Eu }, /* Enamorus   (Route 14) */
-    { 1525u,  80,  75,  196608,  966u, 70u, 0u, 0x0B1Fu }, /* Tapu Fini  (Abyssal Ruins 1F, +3.0) */
 };
 
 typedef struct {

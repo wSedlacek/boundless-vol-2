@@ -755,7 +755,7 @@ def main():
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
             get_personal_entry_idx, BB2Lookup, write_move, write_personal, read_personal,
-            patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, replace_bianca_habitat_upgrade, patch_early_journey,
+            patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
             law8z_kit_for_learnset, law8z_mega_battle_context,
             patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
             parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
@@ -877,6 +877,7 @@ def main():
         if tg_rx_cfg.get('static_patches'):
             patch_static_encounters(n056_exp, tg_rx_cfg['static_patches'], lut_rx)
         disable_infinite_repel_script(n056_exp)
+        record_red_victory(n056_exp)
         replace_bianca_habitat_upgrade(n056_exp, n003_exp, lut_rx)
         actors = ndspy.narc.NARC(r_col.getFileByName('a/1/2/6'))
         patch_early_journey(n056_exp, n003_exp, actors, lut_rx)

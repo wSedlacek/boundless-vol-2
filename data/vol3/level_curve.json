@@ -4,7 +4,7 @@
   "acts": {
     "act1_bw1_unova": {
       "era": "bw1",
-      "protagonist": "Hilbert / Hilda",
+      "protagonist": "Hilbert",
       "start_level": 5,
       "climax_cap": 58,
       "bw1_badge_caps": [15, 21, 25, 30, 35, 40, 44, 48, 55],
@@ -30,7 +30,7 @@
     },
     "act2_bw2_unova": {
       "era": "bw2",
-      "protagonist": "Nate / Rosa",
+      "protagonist": "Rosa",
       "start_level": 5,
       "climax_cap": 62,
       "windows": [

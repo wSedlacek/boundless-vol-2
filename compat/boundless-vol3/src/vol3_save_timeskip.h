@@ -52,7 +52,8 @@ extern "C" {
 #define VOL3_HDR_FLAG_E4_CAITLIN        (1u << 5)
 #define VOL3_HDR_FLAG_PARTNER (1u << 8)
 #define VOL3_HDR_FLAG_HILBERT (1u << 9)
-#define VOL3_RED_DEFEATED 0x0AFAu
+/* Trainer 834's defeat flag. 0x0AFA only hides Red until midnight. */
+#define VOL3_RED_DEFEATED 0x3211u
 #define VOL3_HDR_FLAG_IRIS_CLEARED (1u << 7)
 
 enum Vol3Scene {
@@ -152,7 +153,7 @@ bool vol3_is_bw1_era(void);
 bool vol3_save_is_bw2_intro_pending(void);
 void vol3_save_clear_bw2_intro_pending(void);
 
-/* Cross-era static & legendary deduplication (matches data/redux/vol3/statics.json). */
+/* Cross-era static & legendary deduplication (matches data/vol3/statics.json). */
 void vol3_static_on_flag_set(uint16_t flag, bool is_bw1_era);
 void vol3_static_on_species_captured(uint16_t species_id, uint8_t form, bool is_static_battle);
 bool vol3_static_is_flag_suppressed(uint16_t flag, bool is_bw1_era);
@@ -188,6 +189,7 @@ void vol3_set_partner(const void *info);
 void vol3_swap_partner(void *info);
 void vol3_store_events(const void *events);
 void vol3_cross_time(void *events, uint8_t cap);
+void vol3_save_reset_parked_daily(size_t flags, uint16_t first, uint16_t last, size_t respawn);
 bool vol3_map_is_past(void);
 bool vol3_time_map_open(void);
 

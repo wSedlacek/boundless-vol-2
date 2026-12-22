@@ -32,7 +32,7 @@ void vol3_close_time_map(void);
 bool vol3_map_can_toggle(void);
 void vol3_enable_map_toggle(void);
 void vol3_toggle_time_map(void);
-void vol3_travel_to_era(GameData *gd, u16 zone);
+void vol3_travel_to_era(GameSystem *gsys, u16 zone);
 bool vol3_prepare_partner(GameData *gd);
 void vol3_switch_trainer(GameSystem *gsys);
 /* The start menu's difficulty, applied after a New Game imports the Unova Link keys. */
@@ -61,13 +61,15 @@ bool vol3_bw1_heights_ready(void);
 const fx16 *vol3_bw1_get_slope_table(u32 *out_count);
 const fx32 *vol3_bw1_get_offset_table(u32 *out_count);
 
-/* Accepts either Vol. 3's own RomFS stamp or Vol. 2's stamp during dev staging. */
+/* Accepts only Vol. III's own RomFS stamp. */
 bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, size_t err_buf_len);
 
 void vol3_campaign_on_bw1_hof_clear(GameData *gameData);
 bool vol3_campaign_prepare_continue(SaveControl *save);
 void vol3_campaign_check_final_save(GameSystem *gsys, GameData *gameData);
 void vol3_campaign_red_defeated(void);
+/* Midnight clears the visible era's daily flags. This clears the other era's. */
+void vol3_campaign_reset_other_daily(EventWork *live);
 bool vol3_campaign_return_to_title(void);
 u16 vol3_campaign_deposit_legacy_box_to_pc(GameData *gameData, BoxSaveAccessor *boxes);
 void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx);

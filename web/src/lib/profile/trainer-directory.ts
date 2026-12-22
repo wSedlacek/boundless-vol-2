@@ -13,6 +13,18 @@ export interface TrainerSource {
 
 let firstActRanks: Map<number, number> | undefined;
 
+// Same order as the trilogy guide: eastern Unova falls before Johto, and Rosa's postgame comes last.
+function trilogyStage(ch = '') {
+  if (ch === 'Act 1') {
+    return 0;
+  }
+  if (ch === 'Postgame') {
+    return 2;
+  }
+  const chapter = Number(/\d+/u.exec(ch)?.[0] ?? 10);
+  return chapter < 10 ? 1 : chapter > 10 ? 3 : 4;
+}
+
 export function trainerDirectory(
   source: TrainerSource,
   edition: GuideEdition,
@@ -47,7 +59,7 @@ export function trainerDirectory(
     }
     const boss = key.startsWith('boss:');
     const name = tr.n.replace(/\s*\((Normal|Challenge)( Mode R2)?\)$/u, (_, _mode, round) => (round ? ' · R2' : ''));
-    const loc = tr.ch === 'Act 1' ? 'Act 1 · ' + tr.loc : tr.loc;
+    const loc = tr.ch === 'Act 1' || tr.ch === 'Postgame' ? tr.ch + ' · ' + tr.loc : tr.loc;
     const tough = tr.tough;
     const tier = tough?.tier ?? (tr.lesson ? 'specialist' : boss ? 'boss' : 'regular');
     const search = [
@@ -89,8 +101,12 @@ export function trainerDirectory(
   rows.sort((a, b) => {
     const first = ranks?.get(a.tid);
     const second = ranks?.get(b.tid);
-    if (first !== undefined || second !== undefined) {
-      return (first ?? Infinity) - (second ?? Infinity);
+    const stage = ranks ? trilogyStage(trainers[a.tid]?.ch) - trilogyStage(trainers[b.tid]?.ch) : 0;
+    if (stage) {
+      return stage;
+    }
+    if (first !== undefined && second !== undefined) {
+      return first - second;
     }
     return source.compare(a, b);
   });

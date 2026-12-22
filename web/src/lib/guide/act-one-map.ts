@@ -3,7 +3,7 @@ import type { WorldMapRegion } from '../extras-data';
 import { buildChapterTimeline, chapterStops } from '../vol3-timeline';
 import { actOneArea } from './act-one-area';
 import { actOneSpecies } from '../zone-progress';
-import { act1TrainerId, vol3ChapterCap, VOL3_ACT1_CHAPTERS } from '../vol3-walkthrough';
+import { act1TrainerId, vol3ChapterCap, VOL3_HILBERT_CHAPTERS } from '../vol3-walkthrough';
 
 // The regional map groups eastern Unova and several multi-floor destinations under one marker.
 const mapGroups: Record<string, readonly string[]> = {
@@ -79,7 +79,7 @@ export function actOneMapLinks(bw1 = false) {
       : Object.entries(mapGroups).flatMap(([marker, keys]) => keys.map((key) => [key, marker] as const)),
   );
   const groups = new Map<string, { anchor: string; name: string; location: string }[]>();
-  for (const chapter of VOL3_ACT1_CHAPTERS) {
+  for (const chapter of VOL3_HILBERT_CHAPTERS) {
     for (const stop of chapterStops(buildChapterTimeline(chapter))) {
       const marker = stop.mapId && markers.get(stop.mapId);
       if (!marker) {
@@ -95,7 +95,7 @@ export function actOneMapLinks(bw1 = false) {
 
 export function actOneAreas() {
   const areas = new Map<string, ReturnType<typeof actOneArea>>();
-  for (const [index, chapter] of VOL3_ACT1_CHAPTERS.entries()) {
+  for (const [index, chapter] of VOL3_HILBERT_CHAPTERS.entries()) {
     const cap = vol3ChapterCap(chapter);
     for (const item of buildChapterTimeline(chapter)) {
       if (item.kind === 'route') {

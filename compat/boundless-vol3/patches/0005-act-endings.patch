@@ -72,16 +72,18 @@ diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_cle
 index 0ba4fbd..edcf9f2 100644
 --- a/src/field/event/event_game_clear.c
 +++ b/src/field/event/event_game_clear.c
-@@ -98,15 +98,11 @@ GameEventReturnCode EventGameClear_Callback(GameEvent *event, u32 *state, void *
+@@ -97,16 +97,12 @@ GameEventReturnCode EventGameClear_Callback(GameEvent *event, u32 *state, void *
+         EventGameClear_NextState(work, state);
          break;
      case GAME_CLEAR_STATE_POST_HOF_SETUP:
++        FieldScript_CallPlayerPostHOFSetup(gsys, 4);
          if (vol3_is_bw1_era()) {
 -            /* Opt-In Timeskip: mark BW1 complete & open BW1 Postgame; Nuvema Bedroom bed triggers 2 Years Later. */
              vol3_campaign_on_bw1_hof_clear(gameData);
-+        } else {
-             FieldScript_CallPlayerPostHOFSetup(gsys, 4);
+-            FieldScript_CallPlayerPostHOFSetup(gsys, 4);
 -            EventGameClear_NextState(work, state);
 -            break;
++        } else {
 +            vol3_save_after_iris();
          }
 -        /* Act II Champion Iris beaten: unlock Hilbert/Hilda's vaulted BW1 PC + Mega Stones for Johto! */
@@ -167,7 +169,7 @@ index a844182..6ef7bc2 100644
  }
  
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
-index 02b72a7..2d0c663 100644
+index 02b72a7..2146c94 100644
 --- a/src/system/game/game_event_work.c
 +++ b/src/system/game/game_event_work.c
 @@ -5,6 +5,7 @@
@@ -186,6 +188,14 @@ index 02b72a7..2d0c663 100644
  #if defined(SDK_PORT_3DS)
              {
                  extern void LiveSyncGame_OnFlagChanged(u16 flagId, BOOL value);
+@@ -127,6 +129,7 @@ void EventWork_WorkResetRange(EventWork *eventWork, u16 first, u16 last) {
+ 
+ void EventWork_ResetDailyFlags(EventWork *eventWork) {
+     EventWork_FlagResetRange(eventWork, EVENT_FLAG_DAILY_0x0aa0, EVENT_FLAG_DAILY_0x0b03);
++    vol3_campaign_reset_other_daily(eventWork);
+     eventWork->hiddenItemRespawn = TRUE;
+ }
+ 
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
 index 52080cf..1697d77 100644
 --- a/src/system/game/game_system.c
@@ -200,12 +210,15 @@ index 52080cf..1697d77 100644
  
  // The game system: the process that runs the game from the title screen's choice on, and the accessors of what it
  // owns. The file's name is a guess, from the GameSystem and GSYS names: the ROM has no string for it. The functions'
-@@ -213,9 +214,9 @@ static BOOL GameSystem_End(GameProc *proc, u32 *state, void *param, void *work)
+@@ -213,9 +214,12 @@ static BOOL GameSystem_End(GameProc *proc, u32 *state, void *param, void *work)
          NitroPort_SpeedHold(128u, 1);
      }
  #endif
 -    if (vol3_save_is_bw2_intro_pending()) {
 +    if (vol3_campaign_return_to_title()) {
++        /* Stock only leaves through a reset. Continue loads overlay 35 again and halts if it is still in place. */
++        GFL_OvlUnload(OVERLAY_ID(35));
++        g_GameSystem = NULL;
          GFL_SoundBGMStopImmediate();
 -        GameStart_NewGame();
 +        GCTX_ProcManagerReplaceProc(OVERLAY_ID(162), &TITLE_PROC_FUNCTIONS, NULL);

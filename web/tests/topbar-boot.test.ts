@@ -120,10 +120,11 @@ describe('shared guide header', () => {
       }
       const act = id.startsWith('v3-') ? 'I' : Number(number) >= 11 ? 'III' : 'II';
       const label = number.padStart(2, '0');
-      expect(chapterChip(id, true)).toBe(id === 'ch-10' ? 'Postgame' : act + '-' + label);
+      const postgame = id === 'ch-10' || id === 'v3-ch-9';
+      expect(chapterChip(id, true)).toBe(postgame ? 'Postgame' : act + '-' + label);
       expect(chapterChip(id, false)).toBe('Ch. ' + label);
       expect(chapterCaption(id, true, 'Cap Lv 30')).toBe(
-        (id === 'ch-10' ? 'Postgame' : 'Act ' + act) +
+        (postgame ? 'Postgame' : 'Act ' + act) +
           ' · Ch. ' +
           label +
           ' · ' +

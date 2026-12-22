@@ -360,9 +360,11 @@ diff --git a/src/field/event/event_hm_event.c b/src/field/event/event_hm_event.c
      GameBeacon_BroadcastFieldMove(MOVE_FLY);
      return EventFly_CreateMapChangeEvent(context->gsys, context->field, args->value);
 diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
+index 073ed08..5b56e34 100644
 --- a/src/field/event/event_map_change.c
 +++ b/src/field/event/event_map_change.c
-@@ -1317,9 +1317,14 @@
+@@ -1316,11 +1316,16 @@ GameEvent *EventMapChangeDig_Create(GameSystem *gsys) {
+ 
  GameEvent *EventMapChangeTeleport_Create(GameSystem *gsys) {
      u16 returnLocation = GetReturnLocationIdx(GSYS_GetGameData(gsys));
 +    return EventMapChangeTimeTravel_Create(gsys, GetRespawnZoneMainZone(returnLocation));
@@ -374,10 +376,20 @@ diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_chan
  
      InitMapChangeEvent(work, gsys);
 -    LoadZoneSpawnInfoCheckRail(&work->spawn, GetRespawnZoneMainZone(returnLocation));
-+    vol3_travel_to_era(work->gameData, zone);
++    vol3_travel_to_era(gsys, zone);
 +    LoadZoneSpawnInfoCheckRail(&work->spawn, zone);
      work->spawn.changeType = ZONE_SPAWN_CHANGE_TYPE_POSITION;
      work->departureTransitionType = WARP_TRANSITION_NONE;
+     return event;
+@@ -1539,6 +1544,8 @@ void FieldMapControl_LoadBlackoutZone(GameSystem *gsys) {
+     ZoneSpawnInfo escapeRopeSpawn;
+ 
+     SetupTeleportZoneChange(GetReturnLocationIdx(gameData), &spawn);
++    // The last heal point may belong to the other era
++    vol3_travel_to_era(gsys, spawn.zoneId);
+     LoadZoneSpawnInfoCheckRail(&escapeRopeSpawn, GetRespawnZoneMainZone(GetReturnLocationIdx(gameData)));
+     GameData_SetEscapeRopeZone(gameData, &escapeRopeSpawn);
+     FieldMapControl_DeleteAllActors(gsys);
 diff --git a/include/field/event/event_map_change.h b/include/field/event/event_map_change.h
 --- a/include/field/event/event_map_change.h
 +++ b/include/field/event/event_map_change.h

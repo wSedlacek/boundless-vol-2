@@ -1,11 +1,9 @@
 import { bossAnchorId } from '../vol3-lookup';
 import type { GuideEdition } from '../state.svelte';
 import {
-  VOL3_ACT1_CHAPTERS,
+  VOL3_HILBERT_CHAPTERS,
   cleanVol3DisplayName,
   getVol3AreaTrainers,
-  vol3TrainerUnlockPhase,
-  vol3ChapterCap,
   getVol3LandmarkWorld,
   getVol3BossEditorial,
 } from '../vol3-walkthrough';
@@ -25,7 +23,7 @@ export function pickupKey(
 }
 
 const giftKeys = new Map(
-  VOL3_ACT1_CHAPTERS.flatMap((ch) =>
+  VOL3_HILBERT_CHAPTERS.flatMap((ch) =>
     (ch.editorial.gifts ?? []).map(
       (gift) => [gift.id, gift.species.length > 1 ? `gift:choice:${gift.id}` : `ev:${gift.id}`] as const,
     ),
@@ -81,7 +79,7 @@ function actOneKeys() {
       keys.set(`v3tr:${tr.tid}`, 'tr');
     }
   }
-  for (const [index, ch] of VOL3_ACT1_CHAPTERS.entries()) {
+  for (const ch of VOL3_HILBERT_CHAPTERS) {
     for (const { machine } of ch.editorial.stages) {
       if (machine?.key.startsWith('hm')) {
         const key = 'v3hm:' + machine.key;
@@ -100,14 +98,7 @@ function actOneKeys() {
       }
     }
     for (const route of ch.routes) {
-      area(
-        cleanVol3DisplayName(route.name),
-        route.items,
-        route.hidden,
-        getVol3AreaTrainers(route.name).filter(
-          (tr) => vol3TrainerUnlockPhase(tr, index, vol3ChapterCap(ch)) !== 'postgame',
-        ),
-      );
+      area(cleanVol3DisplayName(route.name), route.items, route.hidden, getVol3AreaTrainers(route.name));
     }
     for (const place of ch.editorial.landmarks) {
       const world = getVol3LandmarkWorld(place.id);
@@ -156,7 +147,7 @@ export function trainerProgressSummary(
   return { keys, trainersDone: keys.size, trainersTotal: base + (edition === 'vol3' ? actOneTrainers : 0) };
 }
 
-export const ACT_ONE_BADGES = VOL3_ACT1_CHAPTERS.flatMap((ch) =>
+export const ACT_ONE_BADGES = VOL3_HILBERT_CHAPTERS.flatMap((ch) =>
   ch.mainBosses
     .filter((boss) => boss.id.startsWith('bw1_gym'))
     .map((boss) => {

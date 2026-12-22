@@ -1,6 +1,6 @@
 <script lang="ts">
   import { chapterContent } from '$lib/guide/sections';
-  import { VOL3_ACT1_CHAPTERS } from '$lib/vol3-walkthrough';
+  import { VOL3_HILBERT_CHAPTERS } from '$lib/vol3-walkthrough';
   import { ensureCoreLoaded, ensureDexIndexLoaded, ensureTrMonsLoaded } from '$lib/data';
   import BattleSpread from '$lib/components/guide/BattleSpread.svelte';
   import RouteFolio from '$lib/components/guide/RouteFolio.svelte';
@@ -12,7 +12,7 @@
 
   async function examples() {
     await Promise.all([ensureCoreLoaded(), ensureDexIndexLoaded(), ensureTrMonsLoaded()]);
-    return VOL3_ACT1_CHAPTERS.flatMap((chapter, index) => chapterContent(chapter, index).blocks);
+    return VOL3_HILBERT_CHAPTERS.flatMap((chapter, index) => chapterContent(chapter, index).blocks);
   }
   const ready = examples();
 </script>

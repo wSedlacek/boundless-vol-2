@@ -4,8 +4,10 @@
 #include "constants/arc.h"
 #include "constants/flags.h"
 #include "field/map/map.h"
+#include "field/script/script.h"
 #include "field/field_grid.h"
 #include "field/player/player.h"
+#include "field/player/player_state.h"
 #include "gfl/heap/heap.h"
 #include "system/save_data/save_data_player.h"
 #include "constants/sound.h"
@@ -317,7 +319,12 @@ bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, siz
             return bb2_compat_verify_romfs(BB2_COMPAT_VERSION_STAMP, err_buf, err_buf_len);
         }
     }
-    return bb2_compat_verify_romfs(compat_version_txt, err_buf, err_buf_len);
+    if (err_buf != NULL && err_buf_len > 0u) {
+        strncpy(err_buf, "RomFS version mismatch (expected '" VOL3_COMPAT_VERSION_STAMP "'); rebuild the Vol. III CIA",
+                err_buf_len - 1u);
+        err_buf[err_buf_len - 1u] = '\0';
+    }
+    return false;
 }
 
 void vol3_campaign_on_bw1_hof_clear(GameData *gameData)
@@ -349,15 +356,23 @@ void vol3_open_time_map(void) { sMapMode = MAP_TRAVEL_OTHER; }
 void vol3_toggle_time_map(void) { sMapMode = sMapMode == MAP_TRAVEL_OTHER ? MAP_TRAVEL_HERE : MAP_TRAVEL_OTHER; }
 void vol3_close_time_map(void) { sMapMode = MAP_NORMAL; }
 
-void vol3_travel_to_era(GameData *gd, u16 zone)
+enum { VOL3_BW1_WORK_EAST_GATE = 0x40D0 };
+
+void vol3_travel_to_era(GameSystem *gsys, u16 zone)
 {
+    GameData *gd = GSYS_GetGameData(gsys);
     if (!vol3_reunited() || vol3_is_bw1_era() == VOL3_IS_BW1_ZONE(zone)) return;
     EventWork *ew = GameData_GetEventWork(gd);
     vol3_cross_time(ew, vol3_is_bw1_era() ? 0 : bb2_get_level_cap(0xffu));
     if (vol3_is_bw1_era()) {
-        EventWork_FlagSet(ew, EVENT_FLAG_GAME_CLEARED);
         EventWork_FlagSet(ew, EVENT_FLAG_FIELD_MENU_HAS_POKEMON);
         EventWork_FlagSet(ew, EVENT_FLAG_FIELD_MENU_HAS_POKEDEX);
+        /* Saves from before the Act I ending ran this kept the road past Opelucid shut. The script only
+         * opens it on the first clear, so forget the flag that earlier trips set by hand. */
+        if (*EventWork_GetWorkPtr(ew, VOL3_BW1_WORK_EAST_GATE) == 0) {
+            EventWork_FlagReset(ew, EVENT_FLAG_GAME_CLEARED);
+            FieldScript_CallPlayerPostHOFSetup(gsys, 4);
+        }
     }
 }
 
@@ -475,8 +490,20 @@ bool vol3_campaign_prepare_continue(SaveControl *save)
     return ok;
 }
 
+void vol3_campaign_reset_other_daily(EventWork *live)
+{
+    if (!vol3_reunited()) return;
+    if (!vol3_is_bw1_era()) {
+        EventWork_FlagResetRange(live, VOL3_BW1_FLAG_BASE + EVENT_FLAG_DAILY_0x0aa0,
+                                 VOL3_BW1_FLAG_BASE + EVENT_FLAG_DAILY_0x0b03);
+    }
+    vol3_save_reset_parked_daily(offsetof(EventWork, flags), EVENT_FLAG_DAILY_0x0aa0, EVENT_FLAG_DAILY_0x0b03,
+                                 offsetof(EventWork, hiddenItemRespawn));
+}
+
 static bool sRedSavePending;
 static bool sReturnToTitle;
+static u16 sSaveFailedZone; /* 0 unless the last ending save failed there */
 
 void vol3_campaign_red_defeated(void)
 {
@@ -504,7 +531,9 @@ static GameEventReturnCode final_save(GameEvent *event, u32 *state, void *data)
     if (*state == 1) {
         int result = GameData_UpdateSave(gameData);
         if (result == SAVE_RESULT_NG) {
-            vol3_ui_queue_announcement(SEQ_ME_KEYITEM, "Save failed.", "Please save again.");
+            sRedSavePending = true;
+            sSaveFailedZone = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
+            vol3_ui_queue_announcement(SEQ_ME_KEYITEM, "Save failed.", "The game will try again when\nyou leave this area.");
             return GAMEEVENT_DONE;
         }
         if (result != SAVE_RESULT_OK) return GAMEEVENT_CONTINUE;
@@ -527,8 +556,10 @@ void vol3_campaign_check_final_save(GameSystem *gsys, GameData *gameData)
 {
     if (!sRedSavePending || !gameData || GSYS_CheckNowEvent(gsys) ||
         SaveControl_IsNewGameOverSave(GameData_GetSaveControl(gameData))) return;
+    if (sSaveFailedZone && sSaveFailedZone == PlayerState_GetZoneID(GameData_GetPlayerState(gameData))) return;
     GameEvent *ev = GameEvent_Create(gsys, NULL, final_save, 0);
     if (ev) {
+        sSaveFailedZone = 0;
         sRedSavePending = false;
         GSYS_SetNowEvent(gsys, ev);
     }

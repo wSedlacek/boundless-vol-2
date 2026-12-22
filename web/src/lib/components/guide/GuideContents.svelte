@@ -2,6 +2,7 @@
   import { isPostgame, chapterAct, chapterName, chapterNumber } from '$lib/guide/chapter-names';
   import ActMap from './ActMap.svelte';
   import UiIcon from '../layout/UiIcon.svelte';
+  import { t } from '$lib/i18n';
   import { chapterPath } from '$lib/chapter-path';
   import { journeySteps } from '$lib/guide/journey-steps';
   import { getEditorialArtUrl } from '$lib/editorial-art';
@@ -63,7 +64,11 @@
           />
           {#each section.links as step (step.sec)}
             {@const title = step.title ?? step.tip}
-            {#if trilogy && step.sec === 'unova-backtracking'}
+            {#if trilogy && step.sec === 'v3-ch-9'}
+              <div class="toc-panel-hdr">{t('vol3.both')}</div>
+            {:else if trilogy && step.sec === 'ch-11'}
+              <div class="toc-panel-hdr">{t('vol3.johto')}</div>
+            {:else if trilogy && step.sec === 'unova-backtracking'}
               <div class="toc-panel-hdr">Postgame</div>
             {/if}
             <a

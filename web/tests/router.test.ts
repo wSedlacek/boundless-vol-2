@@ -24,11 +24,7 @@ describe('router: pathname routes', () => {
         ...Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)),
       ];
       if (edition === 'vol3') {
-        expect(parseLocation({ pathname: '/guide/vol3/bw1-9', hash: '', search: '' })).toEqual({
-          view: 'guide',
-          anchor: undefined,
-        });
-        ids.push(...Array.from({ length: 8 }, (_, i) => 'v3-ch-' + (i + 1)));
+        ids.push(...Array.from({ length: 9 }, (_, i) => 'v3-ch-' + (i + 1)));
       }
       for (const anchor of ids) {
         const route = { view: 'guide', edition, anchor } as const;

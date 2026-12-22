@@ -1517,7 +1517,7 @@ u32 bb2_battle_get_post_unova_cap(bool is_vol2) {
     }
     /* Post-Unova Champion: keep Vol. II Level Caps ON continuously through Johto Gyms,
      * Johto League & Mt. Silver Red (matches nds/payload/difficulty_rules.c). */
-    if (EventWork_FlagGet(ew, 0x0AFAu)) {
+    if (EventWork_FlagGet(ew, 0x3211u)) {
         return 100u; /* Mt. Silver Red defeated -> Lv 100 cap */
     }
     /* Flag 0x352B = Johto Hall of Fame (scr_1693, checked by Mt. Silver gate scr_1695) -> Red cap 95 (shared Normal & Challenge) */

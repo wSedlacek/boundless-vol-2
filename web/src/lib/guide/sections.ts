@@ -2,7 +2,7 @@ import type { GuideEdition } from '../state.svelte';
 import { esc } from '../assets';
 import { stageAnchorId, routeAnchorId, bossAnchorId, staticAnchorId } from '../vol3-lookup';
 import { t } from '../i18n';
-import { vol3ChapterCap, VOL3_ACT1_CHAPTERS, VOL3_JOHTO_BOSSES, VOL3_JOHTO_ROUTES } from '../vol3-walkthrough';
+import { vol3ChapterCap, VOL3_HILBERT_CHAPTERS, VOL3_JOHTO_BOSSES, VOL3_JOHTO_ROUTES } from '../vol3-walkthrough';
 import type { Vol3Act1ChapterSpec } from '../vol3-walkthrough';
 import { buildChapterTimeline, chapterStops } from '../vol3-timeline';
 import type { TimelineItem } from '../vol3-timeline';
@@ -28,7 +28,7 @@ export type GuideSection = SectionMeta & {
 
 export function guideSections(edition: GuideEdition, sections: readonly SectionMeta[]): GuideSection[] {
   const trilogy = edition === 'vol3';
-  const chapters = trilogy ? VOL3_ACT1_CHAPTERS : [];
+  const chapters = trilogy ? VOL3_HILBERT_CHAPTERS : [];
   return [
     ...chapters.map((chapter, index) => ({
       id: chapter.id,

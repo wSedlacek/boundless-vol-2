@@ -44,7 +44,7 @@ import {
   cleanVol3DisplayName,
   getVol3AreaPins,
   VOL3_ACT1_CHAPTERS,
-  VOL3_HILBERT_ARCHIVE,
+  VOL3_HILBERT_CHAPTERS,
   VOL3_BW2_ROUTES,
   reunionTraining,
   VOL3_JOHTO_BOSSES,
@@ -69,6 +69,7 @@ import {
   vol3MethodUnlockPhase,
 } from '../src/lib/vol3-walkthrough';
 
+import { journeySteps } from '../src/lib/guide/journey-steps';
 import { VOL3_BOSS_EDITORIAL, VOL3_CHAPTER_EDITORIAL, VOL3_EXTRA_BOSS_META } from '../src/lib/vol3-editorial';
 import {
   actOneChapterForAnchor,
@@ -82,6 +83,7 @@ import { isVol3WalkthroughAnchor } from '../src/lib/router';
 import {
   bossAnchorId,
   routeAnchorId,
+  staticAnchorId,
   backtrackAnchor,
   buildVol3SearchRecords,
   getVol3SpeciesSummary,
@@ -194,7 +196,7 @@ describe('Vol. 3 Trilogy guide lookup', () => {
   });
 
   test('keeps the generated Act I cards in sync with gifts, trades and existing progress', () => {
-    const gifts = VOL3_HILBERT_ARCHIVE.flatMap((ch) => ch.editorial.gifts ?? []);
+    const gifts = VOL3_HILBERT_CHAPTERS.flatMap((ch) => ch.editorial.gifts ?? []);
     expect(Object.keys(cards).sort()).toEqual([...gifts.map((gift) => gift.id), 'v3-aspertia'].sort());
     const second = cards['v3-aspertia'];
     expect(second).toContain('data-choice-group="v3-aspertia"');
@@ -237,9 +239,6 @@ describe('Vol. 3 Trilogy guide lookup', () => {
   test('resolves Act I static legendaries such as Victini and Jirachi', () => {
     const jirachi = getVol3SpeciesSummary('Jirachi');
     expect(jirachi?.staticShrine ?? null).toBeNull();
-    expect(VOL3_HILBERT_ARCHIVE.at(-1)?.statics.find((s) => s.species === 'Jirachi')?.location).toContain(
-      'Celestial Tower',
-    );
     const victini = getVol3SpeciesSummary('Victini');
     expect(victini?.staticShrine?.location).toContain('Liberty Garden');
   });
@@ -278,25 +277,44 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     expect(VOL3_ACT1_CHAPTERS).toHaveLength(8);
     expect(keys).not.toContain('rod');
     expect(keys).not.toContain('bw1_post_alder');
-    expect(keys).not.toContain('v3-ev-optin-timeskip');
-    const parked = buildChapterTimeline(VOL3_HILBERT_ARCHIVE[8]!).map((item) => item.key);
-    const deferred = ['rod', 'bw1_post_alder', 'v3-ev-optin-timeskip'];
-    expect(parked.filter((key) => deferred.includes(key))).toEqual(deferred);
+    const past = buildChapterTimeline(VOL3_HILBERT_CHAPTERS[8]!).map((item) => item.key);
+    const visits = ['v3-ev-390-4', 'rod', 'v3-ev-342-4', 'bw1_post_e4_rematch', 'bw1_post_alder', 'bw1_post_bianca'];
+    expect(past.filter((key) => visits.includes(key))).toEqual(visits);
     expect(keys.filter((key) => order.includes(key))).toEqual(order);
   });
 
-  test('organizes all 58 BW1 areas across 9 Act I chapters with no orphans', () => {
-    expect(VOL3_HILBERT_ARCHIVE).toHaveLength(9);
-    expect(VOL3_HILBERT_ARCHIVE.map((chapter) => chapter.id)).toEqual(
+  test('visits eastern Unova after the League, before Johto, and leaves Rosa’s postgame for last', () => {
+    const ids = journeySteps('vol3').map((step) => step.sec);
+    expect(ids.slice(ids.indexOf('v3-ch-8'), ids.indexOf('v3-ch-8') + 2)).toEqual(['v3-ch-8', 'ch-1']);
+    const league = ids.indexOf('boss-shauntal');
+    expect(ids.slice(league, league + 3)).toEqual(['boss-shauntal', 'v3-ch-9', 'ch-11']);
+    expect(ids.indexOf('ch-10')).toBeGreaterThan(ids.indexOf('boss-red'));
+    expect(journeySteps('vol2').some((step) => step.sec.startsWith('v3-'))).toBe(false);
+  });
+
+  test('shows only the legendaries a player can meet on Hilbert’s maps', () => {
+    const cards = new Set(VOL3_HILBERT_CHAPTERS.flatMap((ch) => ch.statics.map((st) => staticAnchorId(st.species))));
+    const worlds = [
+      ...Object.values(VOL3_WORLD_TRAINERS.areaPins ?? {}),
+      ...Object.values(VOL3_WORLD_TRAINERS.landmarks),
+    ];
+    const pins = worlds.flatMap((world) => world.pins ?? []).filter((pin) => pin.k === 'static');
+    expect(pins.length).toBeGreaterThan(0);
+    expect(pins.filter((pin) => !cards.has(pin.th ?? ''))).toEqual([]);
+  });
+
+  test('organizes all 58 BW1 areas across Hilbert’s 9 chapters with no orphans', () => {
+    expect(VOL3_HILBERT_CHAPTERS).toHaveLength(9);
+    expect(VOL3_HILBERT_CHAPTERS.map((chapter) => chapter.id)).toEqual(
       Array.from({ length: 9 }, (_, index) => 'v3-ch-' + (index + 1)),
     );
 
     const hasLocalMaps = existsSync(resolve(PUBLIC_DIR, 'maps/317.webp'));
     const routedAreas = new Set<string>();
-    for (const ch of VOL3_HILBERT_ARCHIVE) {
+    for (const ch of VOL3_HILBERT_CHAPTERS) {
       expect(ch.routes.length).toBeGreaterThan(0);
       expect(ch.objectives.length).toBeGreaterThanOrEqual(4);
-      expect(ch.editorial.stages.length).toBeGreaterThanOrEqual(4);
+      expect(ch.editorial.stages.length).toBeGreaterThanOrEqual(3);
       expect(ch.editorial.events.length).toBeGreaterThanOrEqual(2);
       expect(ch.editorial.landmarks.length).toBeGreaterThanOrEqual(2);
       expect(existsSync(resolve(PUBLIC_DIR, `art/${ch.editorial.artSlug}.webp`))).toBe(true);
@@ -327,7 +345,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     let rosterCount = 0;
     let mainBossCount = 0;
     let extraBossCount = 0;
-    for (const ch of VOL3_HILBERT_ARCHIVE) {
+    for (const ch of VOL3_HILBERT_CHAPTERS) {
       for (const b of ch.mainBosses) {
         mainBossCount += 1;
         rosterCount += b.rosters.length;
@@ -497,7 +515,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     expect(r1Pins.some((p) => p.k === 'warp' && p.th === 'v3-lm-nuvema')).toBe(true);
     expect(r1Pins.some((p) => p.k === 'warp' && p.th === 'v3-lm-accumula')).toBe(true);
     const destinations = new Map<string, readonly string[]>();
-    for (const chapter of VOL3_HILBERT_ARCHIVE) {
+    for (const chapter of VOL3_HILBERT_CHAPTERS) {
       for (const route of chapter.routes) {
         destinations.set(routeAnchorId(route.name), getVol3AreaPins(route.name)?.layers ?? []);
       }
@@ -527,7 +545,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
       if (pin.th) {
         expect(destinations.has(pin.th)).toBe(true);
         const anchor = pin.targetMap ? pin.th + '-floor-' + pin.targetMap : pin.th;
-        const active = VOL3_ACT1_CHAPTERS.some((ch) =>
+        const active = VOL3_HILBERT_CHAPTERS.some((ch) =>
           chapterStops(buildChapterTimeline(ch)).some((stop) => stop.id === pin.th),
         );
         expect(!!actOneChapterForAnchor(anchor)).toBe(active);
@@ -545,7 +563,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     }
 
     let giftCount = 0;
-    for (const ch of VOL3_HILBERT_ARCHIVE) {
+    for (const ch of VOL3_HILBERT_CHAPTERS) {
       for (const gf of ch.editorial.gifts ?? []) {
         giftCount += 1;
         const markers = worlds.flatMap((world) => world.pins ?? []).filter((pin) => pin.th === gf.id);
@@ -589,7 +607,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     const links = new Set(buildVol3SearchRecords().map((record) => record.anchor));
     expect(returns).toHaveLength(27);
     for (const visit of returns) {
-      expect(links.has(backtrackAnchor(visit.phase, visit.route.name))).toBe(visit.phase === 'surf');
+      expect(links.has(backtrackAnchor(visit.phase, visit.route.name))).toBe(true);
       const pins = getVol3AreaPins(visit.route.name)?.pins;
       for (const tr of visit.trainers) {
         expect(pins?.some((pin) => pin.k === 'trainer' && pin.tid === tr.tid)).toBe(true);
@@ -638,7 +656,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
   test('resolves deep-link chapter lookups and difficulty level adjustments', () => {
     expect(vol3ChapterForRoute('Cold Storage (BW1 Exclusive)')).toBe('v3-ch-5');
     expect(vol3ChapterForBoss('Leader Lenora (Nacrene Gym)')).toBe('v3-ch-2');
-    expect(vol3ChapterForBoss('Champion Cynthia (Undella Villa)')).toBeNull();
+    expect(vol3ChapterForBoss('Champion Cynthia (Undella Villa)')).toBe('v3-ch-9');
     expect(vol3ChapterForStatic('Victini')).toBe('v3-ch-3');
     expect(vol3ChapterForStatic('Jirachi')).toBeNull();
     expect(vol3AdjustedLevel(21, 'easy')).toBe(19);
@@ -685,7 +703,7 @@ test('Act I class variants and guests keep distinct battle sprites', () => {
 });
 
 describe('Act I starter choices', () => {
-  const bosses = VOL3_HILBERT_ARCHIVE.flatMap((c) => [...c.mainBosses, ...c.extraBosses]);
+  const bosses = VOL3_HILBERT_CHAPTERS.flatMap((c) => [...c.mainBosses, ...c.extraBosses]);
   test('the starter determines the opposing ace independently of roster order', () => {
     const rivals = bosses.filter((b) => rivalBranches(b));
     expect(rivals).toHaveLength(14);
@@ -769,7 +787,7 @@ test('Act I party links retain each encounter, slot, tracker and difficulty prof
   ];
   const encounters = [
     ...trainers.map((t) => ({ tid: t.tid, party: t.party, key: `v3tr:${t.tid}` })),
-    ...VOL3_HILBERT_ARCHIVE.flatMap((c) =>
+    ...VOL3_HILBERT_CHAPTERS.flatMap((c) =>
       [...c.mainBosses, ...c.extraBosses].flatMap((b) =>
         b.rosters.map((r) => ({ tid: r.tid, party: r.mons, key: `boss:${b.id}` })),
       ),
@@ -807,8 +825,8 @@ test('Trainer search and progress count each Act I encounter once and follow the
   for (const starter of ['snivy', 'tepig', 'oshawott'] as const) {
     const records = campaignTrainers(base, 'vol3', starter);
     const keys = Object.values(records).map((t) => t.trackKey);
-    expect(new Set(keys).size).toBe(257);
-    expect(keys.length).toBe(257);
+    expect(new Set(keys).size).toBe(330);
+    expect(keys.length).toBe(330);
     for (const boss of VOL3_ACT1_CHAPTERS.flatMap((c) => c.extraBosses)) {
       const roster = rivalBranches(boss)?.[starter];
       if (roster?.tid !== undefined) {
@@ -846,11 +864,11 @@ describe('Edition progress', () => {
         keys: ACT_ONE_KEYS,
         active: edition === 'vol3',
       });
-      expect(stats.guideTotal).toBe(edition === 'vol3' ? 590 : 2);
+      expect(stats.guideTotal).toBe(edition === 'vol3' ? 772 : 2);
       expect(stats.guideDone).toBe(stats.guideTotal);
-      expect(stats.done.mp).toBe(edition === 'vol3' ? 288 : 0);
+      expect(stats.done.mp).toBe(edition === 'vol3' ? 388 : 0);
       const summary = trainerProgressSummary(edition, 1, [act1TrainerId(7)], tracker);
-      expect(summary.trainersDone).toBe(edition === 'vol3' ? 258 : 1);
+      expect(summary.trainersDone).toBe(edition === 'vol3' ? 331 : 1);
       expect(summary.trainersDone).toBe(summary.trainersTotal);
     }
   });
@@ -866,9 +884,7 @@ describe('Edition progress', () => {
       keys.add(key);
     }
     expect(keys.size).toBe(4);
-    for (const key of ['hm05', 'hm06']) {
-      expect(machineProgressKey(key, 'vol3')).toBeUndefined();
-    }
+    expect(machineProgressKey('hm05', 'vol3')).toMatch(/HM05 Waterfall$/);
   });
   test('item links preserve the visit, floor and edition of each Act I pickup', () => {
     const { ITEMS_DB } = JSON.parse(readFileSync(resolve(PUBLIC_DIR, meta.data.core), 'utf8'));
@@ -888,10 +904,10 @@ describe('Edition progress', () => {
     const { ITEMS_DB, MOVES } = JSON.parse(readFileSync(resolve(PUBLIC_DIR, meta.data.core), 'utf8'));
     const { items, locations } = campaignItems(ITEMS_DB, 'vol3');
     const machines = [...locations].filter(([key]) => /^[th]m[0-9]+$/.test(key));
-    expect(machines.length).toBe(42);
-    expect(locations.has('hm06')).toBe(false);
+    expect(machines.length).toBe(56);
+    expect(locations.get('tm71')?.[0]?.detail).toMatch(/^Postgame/);
     expect(locations.get('tm78')?.[0]?.anchor).toBe('v3-stage-6-1');
-    expect([...locations.values()].flat().filter((p) => p.npcGift)).toHaveLength(11);
+    expect([...locations.values()].flat().filter((p) => p.npcGift)).toHaveLength(12);
     for (const [key, sources] of machines) {
       const row = items[key];
       expect(row?.[0].toLowerCase()).toBe(key);
@@ -911,7 +927,7 @@ describe('Edition progress', () => {
     ).toBeGreaterThan(unlock);
   });
   test('each Act I floor uses the same tracker keys as its item and trainer lists', () => {
-    for (const ch of VOL3_ACT1_CHAPTERS) {
+    for (const ch of VOL3_HILBERT_CHAPTERS) {
       for (const place of [...ch.routes, ...ch.editorial.landmarks]) {
         const area = 'methods' in place ? place : getVol3LandmarkWorld(place.id);
         const pins = 'methods' in place ? getVol3AreaPins(place.name) : getVol3LandmarkWorld(place.id);
@@ -931,11 +947,7 @@ describe('Edition progress', () => {
           } else if (pin.k === 'gift' || pin.k === 'trade') {
             expect(ACT_ONE_KEYS.get(key ?? '')).toBe(pin.k);
           } else {
-            if (pin.k === 'trainer' && pin.tid !== undefined && !actOneTrainerRanks().has(act1TrainerId(pin.tid))) {
-              expect(ACT_ONE_KEYS.has(key ?? '')).toBe(false);
-            } else {
-              expect(ACT_ONE_KEYS.get(key ?? '')).toBe(pin.k === 'trainer' ? 'tr' : 'mp');
-            }
+            expect(ACT_ONE_KEYS.get(key ?? '')).toBe(pin.k === 'trainer' ? 'tr' : 'mp');
           }
         }
       }
@@ -983,7 +995,7 @@ test('Campaign narrative keeps internal era names and navigation labels out of t
     ...guideData.successionRoutes.map((route) => route.note),
     ...guideData.bosses.flatMap((boss) => [boss.bw1Lesson, boss.bw2Contrast]),
     ...guideData.extraBosses.map((boss) => boss.note),
-    ...VOL3_ACT1_CHAPTERS.flatMap((ch) => [ch.leadProse, ...ch.objectives]),
+    ...VOL3_HILBERT_CHAPTERS.flatMap((ch) => [ch.leadProse, ...ch.objectives]),
   ];
   for (const text of narrative) {
     expect(text).not.toMatch(/\b(?:BW[12]|Act (?:I{1,3}|[123]))\b/i);
@@ -996,7 +1008,7 @@ test('BW1 map counts each story fight and static encounter once across all acces
   const fights = nodes.flatMap((node) => bosses.get(node.id) ?? []);
   const encounters = nodes.flatMap((node) => statics.get(node.id) ?? []);
   expect(fights.map((b) => b.track).sort()).toEqual(
-    VOL3_ACT1_CHAPTERS.flatMap((c) => [...c.mainBosses, ...c.extraBosses].map((b) => 'boss:' + b.id)).sort(),
+    VOL3_HILBERT_CHAPTERS.flatMap((c) => [...c.mainBosses, ...c.extraBosses].map((b) => 'boss:' + b.id)).sort(),
   );
   expect(encounters.map((st) => st.name).sort()).toEqual(
     VOL3_ACT1_CHAPTERS.flatMap((c) => c.statics.map((st) => st.species)).sort(),
@@ -1007,7 +1019,7 @@ test('BW1 map counts each story fight and static encounter once across all acces
 });
 
 test('Deep links identify their chapter before any cards are mounted', () => {
-  for (const ch of VOL3_ACT1_CHAPTERS) {
+  for (const ch of VOL3_HILBERT_CHAPTERS) {
     const timeline = buildChapterTimeline(ch);
     for (const stop of chapterStops(timeline)) {
       const target = actOneTargetForAnchor(stop.id);
@@ -1048,7 +1060,7 @@ test('Every Act I atlas stop is reachable once under a real Unova marker', () =>
   for (const marker of groups.keys()) {
     expect(known.has(marker)).toBe(true);
   }
-  const stops = VOL3_ACT1_CHAPTERS.flatMap((ch) => chapterStops(buildChapterTimeline(ch))).filter((s) => !s.isBoss);
+  const stops = VOL3_HILBERT_CHAPTERS.flatMap((ch) => chapterStops(buildChapterTimeline(ch))).filter((s) => !s.isBoss);
   const anchors = [...groups.values()].flat().map((l) => l.anchor);
   expect(
     [...native.values()]
@@ -1063,7 +1075,7 @@ test('Every Act I atlas stop is reachable once under a real Unova marker', () =>
 test('Zone Explorer counts each BW1 area once with National Dex IDs and edition-specific links', () => {
   const zones = campaignZones([], 'vol3');
   expect(campaignZones([], 'vol2')).toHaveLength(0);
-  expect(zones).toHaveLength(VOL3_ACT1_CHAPTERS.flatMap((ch) => ch.routes).length);
+  expect(zones).toHaveLength(VOL3_HILBERT_CHAPTERS.flatMap((ch) => ch.routes).length);
   expect(new Set(zones.map((z) => z[2])).size).toBe(zones.length);
   const names = new Map([[921, { n: 'Pawmi' }]]);
   const first = zones.find((z) => z[1] === 'Act 1 · Route 1');
@@ -1072,7 +1084,7 @@ test('Zone Explorer counts each BW1 area once with National Dex IDs and edition-
   expect(completedZones(zones, caught)).toBeGreaterThan(0);
   for (const season of [-1, 0, 1, 2, 3]) {
     const report = zoneReport({ zones, caught, names }, season);
-    expect(report.species).toBe(344);
+    expect(report.species).toBe(491);
     expect(report.completed).toBe(completedZones(zones, caught));
     const cleared = report.rows.find((r) => r.anchor === first?.[2]);
     expect(cleared?.percent).toBe(100);
@@ -1088,7 +1100,7 @@ test('Zone Explorer counts each BW1 area once with National Dex IDs and edition-
     for (const visit of buildVol3BacktrackingData(phase)) {
       const row = progress.get(backtrackAnchor(phase, visit.route.name));
       const species = new Set(visit.methods.flatMap(([, pool]) => pool.map((entry) => entry.species)));
-      expect(row?.total ?? 0).toBe(phase === 'rod' ? 0 : species.size);
+      expect(row?.total ?? 0).toBe(species.size);
     }
   }
   const missing = filterZones(zoneReport({ zones, caught, names }, -1).rows, 'pawmi', 'missing');
@@ -1099,7 +1111,7 @@ test('the trainer directory counts encounters once and follows the walkthrough a
   const trainers = JSON.parse(readFileSync(resolve(import.meta.dirname, '../public', meta.data.core), 'utf8')).trainers;
   const source = { trainers, wins: [1408, 161], compare: (a: { tid: number }, b: { tid: number }) => a.tid - b.tid };
   const ranks = actOneTrainerRanks();
-  expect(ranks.size).toBe(285);
+  expect(ranks.size).toBe(365);
   const trilogy = trainerDirectory(source, 'vol3', 'challenge', 'tepig', 'snivy', {});
   const act = filterTrainers(trilogy.rows, 'Act 1', 'all', false);
   expect(act).toHaveLength(257);
@@ -1113,18 +1125,26 @@ test('the trainer directory counts encounters once and follows the walkthrough a
   expect(trilogy.defeated).toBe(2);
   const base = trainerDirectory(source, 'vol2', 'normal', 'snivy', 'none', {});
   expect(base.total).toBe(meta.trkTotalsInit.tr + meta.trkTotalsInit.boss);
-  expect(trilogy.total).toBe(base.total + act.length);
+  const past = filterTrainers(trilogy.rows, 'Postgame ·', 'all', false);
+  expect(past).toHaveLength(73);
+  expect(trilogy.total).toBe(base.total + act.length + past.length);
+  const chapterOf = (row: { tid: number } | undefined) => trainers[row?.tid ?? 0]?.ch;
+  const start = trilogy.rows.indexOf(past[0]!);
+  expect(trilogy.rows.slice(start, start + past.length)).toEqual(past);
+  expect(chapterOf(trilogy.rows[start - 1])).toBe('Ch. 9');
+  expect(chapterOf(trilogy.rows[start + past.length])).toBe('Ch. 11');
+  expect(chapterOf(trilogy.rows.at(-1))).toBe('Ch. 10');
   expect(base.defeated).toBe(1);
   expect(base.rows.find((r) => r.key === 'tr:143')?.tid).toBe(143);
 });
 
 test('Every original field trigger has one chapter and every story card is searchable', () => {
   const scenes = new Map(
-    VOL3_ACT1_CHAPTERS.flatMap((ch, index) =>
+    VOL3_HILBERT_CHAPTERS.flatMap((ch, index) =>
       ch.editorial.events.flatMap((event) => ('giftId' in event ? [] : [[event.id, index] as const])),
     ),
   );
-  const chapters = VOL3_HILBERT_ARCHIVE.map(() => new Set<string>());
+  const chapters = VOL3_HILBERT_CHAPTERS.map(() => new Set<string>());
   const triggers = new Set<string>();
   for (const { zone, entries, chapter } of zones) {
     for (const [index, { script }] of entries.entries()) {
@@ -1138,7 +1158,7 @@ test('Every original field trigger has one chapter and every story card is searc
   }
   expect(triggers.size).toBe(3614);
   const search = new Set(buildVol3SearchRecords().map((record) => record.anchor));
-  for (const [i, ch] of VOL3_ACT1_CHAPTERS.entries()) {
+  for (const [i, ch] of VOL3_HILBERT_CHAPTERS.entries()) {
     const cards = buildChapterTimeline(ch).filter((item) => item.kind === 'event');
     const links = chapters[i];
     for (const [position, card] of cards.entries()) {
@@ -1153,7 +1173,7 @@ test('Every original field trigger has one chapter and every story card is searc
 
 test('Act I Challenge expands thirteen teams without changing their leads or aces', () => {
   let expanded = 0;
-  for (const chapter of VOL3_HILBERT_ARCHIVE) {
+  for (const chapter of VOL3_HILBERT_CHAPTERS) {
     for (const boss of chapter.mainBosses) {
       for (const roster of boss.rosters) {
         const normal = buildVol3RosterMons(roster, 'normal');
