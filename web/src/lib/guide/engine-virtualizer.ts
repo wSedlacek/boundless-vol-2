@@ -1277,7 +1277,8 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     el.replaceChildren(fragment);
     // Roster stats and moves attach after mount. Releasing the measured height
     // earlier lets WebKit clamp scrollY against a temporarily shorter page.
-    const holdHeight = strictlyAbove && el.dataset['vbEvicted'] && Boolean(el.querySelector('[data-battle-roster]'));
+    const holdHeight =
+      strictlyAbove && el.dataset['vbEvicted'] && Boolean(el.querySelector('[data-battle-roster], .rt-party'));
     if (!holdHeight) {
       el.style.minHeight = '';
     }

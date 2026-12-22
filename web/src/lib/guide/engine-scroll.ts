@@ -1310,6 +1310,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
             }),
           { concurrency: 4, discard: true },
         );
+        // Trainer parties attach in microtasks after mount and can add thousands
+        // of pixels above the target. Yield a task so the next pass measures them.
+        yield* Effect.yieldNow;
         continue;
       }
 
