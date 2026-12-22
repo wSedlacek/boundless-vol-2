@@ -23,7 +23,10 @@ export default [
 
   // Cards & Grids
   ['.pf-grid-2', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[11px] mb-[11px] min-w-0 items-stretch'],
-
+  [
+    '.pf-grid-2.pf-sync-grid',
+    'items-stretch grid! grid-cols-1! lg:grid-cols-2! gap-px! bg-[var(--border)]! border! border-border! rounded-[8px]! overflow-hidden! mb-3!',
+  ],
   ['.pf-grid-4', 'grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-[9px] mb-[11px] min-w-0'],
   ['.pf-card', 'flex flex-col py-3 px-3.5 mb-[11px] min-w-0 max-w-full box-border overflow-clip'],
   ['.pf-card:has(.pf-combo), .pf-card.pf-calc-card, .pf-card.pf-box-card', 'overflow-visible'],
@@ -65,7 +68,7 @@ export default [
   ['.pf-muted', 'text-[11.5px] [color:var(--muted,_#64748b)]'],
 
   // Trainer Card Hero (Cohesive Light & OLED Obsidian Surfaces)
-
+  ['.pf-tc', 'py-3.5 px-4'],
   [
     '.pf-tc.pf-tc-open',
     'block w-full text-left cursor-pointer [transition:border-color_0.14s_ease,_background_0.14s_ease]',
@@ -201,7 +204,10 @@ export default [
 
   // 40-Box PC Grid (Fits full 30-slot box cleanly without scrolling!)
   ['.pf-box-grid', 'grid grid-cols-[repeat(6,_minmax(0,_1fr))] gap-[5px]'],
-
+  [
+    '.pf-box-slot',
+    '[border:1px_solid_var(--border,_#e2e8f0)] py-[5px] px-[5px] [background:var(--bg-soft,_#f8fafc)] text-center cursor-pointer [transition:border-color_.12s]',
+  ],
   ['.pf-box-slot:hover', 'border-blue-500'],
   [
     '.pf-box-slot.is-empty',
@@ -436,7 +442,7 @@ export default [
       ['.pf-conn-bar', 'p-1'],
 
       // Compact Trainer Card Hero
-
+      ['.pf-tc', 'py-3 px-[13px]'],
       ['.pf-tc-top', 'gap-2 mb-2.5'],
       ['.pf-tc-id', 'gap-2.5 w-full items-center'],
       ['.pf-tc-ava', 'text-[20px]'],
@@ -457,6 +463,7 @@ export default [
       ['.pf-cov-grid', 'gap-[5px]'],
       ['.pf-cov-cell', 'p-1.5'],
 
+      ['.pf-box-slot', 'py-1.5 px-1'],
       ['.pf-box-slot img', 'w-10 h-10'],
 
       ['.sh-stage-main', 'flex-col items-stretch p-3.5'],
@@ -485,7 +492,7 @@ export default [
   ],
 
   // Streamlined 3DS LiveSync & Save Import Connect Cards (Clean Cohesive Surfaces, Zero Shift)
-  ['.pf-sync-card, .pf-sav-card', 'relative overflow-hidden flex flex-col border-border'],
+  ['.pf-sync-card, .pf-sav-card', 'relative overflow-hidden flex flex-col py-4 px-[17px] border-border'],
   ['.pf-sync-card.is-live', '[border-color:rgba(16,185,129,.55)] shadow-none'],
   ['html[data-theme="dark"] .pf-sync-card, html[data-theme="dark"] .pf-sav-card', 'border-[var(--border)]'],
   ['html[data-theme="dark"] .pf-sync-card.is-live', '[border-color:rgba(52,211,153,.52)]'],
@@ -1038,7 +1045,7 @@ export default [
 
   [
     '.pf-box-slot',
-    '[border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)] text-center cursor-pointer [transition:border-color_.12s] relative w-full [font:inherit] [color:inherit] [padding:5px_4px_4px] rounded-[8px] flex flex-col items-center min-h-17 box-border',
+    'relative w-full [font:inherit] [color:inherit] [padding:5px_4px_4px] rounded-[8px] flex flex-col items-center min-h-17 box-border',
   ],
 
   ['.pf-box-slot.is-selected', 'border-blue-600! bg-blue-50 [box-shadow:0_0_0_1.5px_rgba(37,99,235,.26)]'],
@@ -1810,10 +1817,7 @@ export default [
     '[font-family:var(--font-mono)]! text-[9px]! font-bold! tracking-[0.1em]! text-muted-foreground!',
   ],
   ['.pf-tc-kv b, html[data-theme="dark"] .pf-tc-kv b', 'text-foreground!'],
-  [
-    '.pf-grid-2.pf-sync-grid',
-    'items-stretch grid! grid-cols-1! lg:grid-cols-2! gap-px! bg-[var(--border)]! border! border-border! rounded-[8px]! overflow-hidden! mb-3!',
-  ],
+
   [
     '.pf-sync-card, .pf-sav-card, html[data-theme="dark"] .pf-sync-card, html[data-theme="dark"] .pf-sav-card',
     'rounded-none! border-0! bg-card! p-5! gap-3.5! shadow-none!',

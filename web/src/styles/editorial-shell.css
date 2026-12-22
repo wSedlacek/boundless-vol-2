@@ -3308,9 +3308,11 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     background: var(--success-border);
   }
 
+  .v2-stop-meta {
+    min-width: 0;
+  }
+
   .v2-stop-prog {
-    @apply leading-[11px] h-[11px] whitespace-nowrap shrink-0;
-    font-size: 8px;
     font-weight: 700;
     color: var(--muted-foreground);
     letter-spacing: 0.04em;
@@ -3421,17 +3423,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   /* Segmented control shells aligned to exact 28px (folio) / 32px (trainer modal) height */
-  .v2-seg {
-    display: inline-flex !important;
-    align-items: center !important;
-    height: var(--control-h, 28px) !important;
-    padding: 2px !important;
-    gap: 2px !important;
-    border-radius: var(--radius-control, 6px) !important;
-    border: 1px solid var(--border) !important;
-    background: var(--background) !important;
-    box-shadow: none !important;
-  }
 
   .v2-seg button {
     display: inline-flex !important;
@@ -3439,7 +3430,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     justify-content: center !important;
     height: 22px !important;
     padding: 0 9px !important;
-    border-radius: 4px !important;
     border: 1px solid transparent !important;
     font-family: var(--font-sans) !important;
     font-size: 11.5px !important;
@@ -3450,20 +3440,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     box-shadow: none !important;
   }
 
-  .trm-diff-seg {
-    display: inline-flex !important;
-    align-items: stretch !important;
-    height: var(--control-h, 28px) !important;
-    min-height: var(--control-h, 28px) !important;
-    padding: 2px !important;
-    gap: 2px !important;
-    border-radius: var(--radius-control, 6px) !important;
-    border: 1px solid var(--border) !important;
-    background: var(--background) !important;
-    box-shadow: none !important;
-    box-sizing: border-box !important;
-  }
-
   .trm-diff-btn {
     display: inline-flex !important;
     align-items: center !important;
@@ -3471,14 +3447,8 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     height: 100% !important;
     min-height: 0 !important;
     padding: 0 10px !important;
-    border-radius: 4px !important;
     border: 1px solid transparent !important;
-    font-family: var(--font-mono) !important;
-    font-size: 10.5px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.06em !important;
     line-height: 1 !important;
-    text-transform: uppercase !important;
   }
 
   .trm-diff-btn:not(.active) {
@@ -3487,31 +3457,11 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 
   .trm-diff-btn.active {
     background: var(--surface-elevated) !important;
-    border-color: var(--border) !important;
-    color: var(--v2-diff-nm-fg) !important;
-    box-shadow: inset 0 2px 0 var(--v2-diff-nm-border) !important;
-  }
-
-  .trm-diff-btn.is-easy.active {
-    color: var(--v2-diff-ez-fg) !important;
-    box-shadow: inset 0 2px 0 var(--v2-diff-ez-border) !important;
-  }
-
-  .trm-diff-btn.is-challenge.active {
-    color: var(--v2-diff-ch-fg) !important;
-    box-shadow: inset 0 2px 0 var(--v2-diff-ch-border) !important;
   }
 
   @media (max-width: 720px) {
-    .trm-diff-seg {
-      width: 100% !important;
-      height: 32px !important;
-    }
-
     .trm-diff-btn {
       flex: 1 1 0 !important;
-      height: 100% !important;
-      min-height: 0 !important;
       padding: 0 8px !important;
     }
 
@@ -3580,15 +3530,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
 
   /* Modal close button aligned to exact 28×28px sm icon button */
-  .modal-x-btn {
-    width: var(--control-h, 28px) !important;
-    height: var(--control-h, 28px) !important;
-    border-radius: var(--radius-control, 6px) !important;
-    border: 1px solid var(--border) !important;
-    background: var(--surface-elevated) !important;
-    color: var(--muted-foreground) !important;
-    box-shadow: none !important;
-  }
 
   .modal-x-btn:hover {
     border-color: var(--primary) !important;
@@ -4190,10 +4131,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     grid-row: 3 !important;
     padding: 0 18px 14px !important;
     margin: 0 !important;
-    max-width: 72ch !important;
-    font-size: 13px !important;
-    line-height: 1.56 !important;
-    color: var(--body-ink) !important;
   }
 
   #view-guide .wt-stage > .v2-stage-grid {
@@ -4236,10 +4173,6 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     #view-guide .wt-stage .wt-num {
       font-size: 12px !important;
     }
-  }
-
-  #view-guide > section:last-child {
-    border-bottom: 0 !important;
   }
 }
 

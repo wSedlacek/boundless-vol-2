@@ -163,7 +163,7 @@ export default [
 
   [
     '.modal-x-btn',
-    'inline-flex items-center justify-center p-0 shrink-0 cursor-pointer [transition:background_.15s,_border-color_.15s,_color_.15s]',
+    '[border:1px_solid_var(--border)]! [background:var(--surface-elevated)]! [color:var(--muted-foreground)]! inline-flex items-center justify-center w-7! h-7! p-0 rounded-[6px]! shrink-0 cursor-pointer [box-shadow:none]! [transition:background_.15s,_border-color_.15s,_color_.15s]',
   ],
 
   ['.gm-effect-txt', 'text-[13px] text-muted-foreground leading-[1.55] m-0'],
@@ -451,18 +451,27 @@ export default [
   ['.mode-hdr.clk-tr-hdr:hover', 'text-blue-600'],
 
   // Trainer Dossier Modal (.trm-*)  -  Obsidian v2 Swiss Hairline Layout
-
+  [
+    '.trm-diff-seg',
+    '[display:inline-flex]! [align-items:stretch]! [height:var(--control-h,_28px)]! [min-height:var(--control-h,_28px)]! [padding:2px]! [gap:2px]! [border:1px_solid_var(--border)]! [background:var(--background)]! [box-shadow:none]! [box-sizing:border-box]! rounded-[6px]! bg-[var(--background)]! border! border-border!',
+  ],
   [
     '.trm-diff-btn',
-    'bg-transparent text-muted-foreground font-semibold! tracking-[0.06em]! leading-none cursor-pointer whitespace-nowrap [box-shadow:none]! [transition:background_.13s,_color_.13s,_border-color_.13s]',
+    'py-0 px-3 rounded-[4px]! bg-transparent text-muted-foreground [font-family:var(--font-mono)]! text-[11px]! font-semibold! uppercase! tracking-[0.06em]! leading-none cursor-pointer whitespace-nowrap [box-shadow:none]! [transition:background_.13s,_color_.13s,_border-color_.13s]',
   ],
   ['.trm-diff-btn:hover', 'text-foreground'],
   [
     '.trm-diff-btn.active, .trm-diff-btn.is-normal.active',
     'bg-[var(--surface-elevated)]! [color:var(--v2-diff-nm-fg)]! border-border! [box-shadow:inset_0_2px_0_var(--v2-diff-nm-border)]!',
   ],
-  ['.trm-diff-btn.is-easy.active', 'bg-[var(--surface-elevated)]! border-border!'],
-  ['.trm-diff-btn.is-challenge.active', 'bg-[var(--surface-elevated)]! border-border!'],
+  [
+    '.trm-diff-btn.is-easy.active',
+    'bg-[var(--surface-elevated)]! [color:var(--v2-diff-ez-fg)]! border-border! [box-shadow:inset_0_2px_0_var(--v2-diff-ez-border)]!',
+  ],
+  [
+    '.trm-diff-btn.is-challenge.active',
+    'bg-[var(--surface-elevated)]! [color:var(--v2-diff-ch-fg)]! border-border! [box-shadow:inset_0_2px_0_var(--v2-diff-ch-border)]!',
+  ],
   [
     '.trm-team-scroll',
     'flex-auto min-h-0 overflow-y-auto overflow-x-hidden [padding:12px_16px_16px] overscroll-none [scrollbar-width:thin]',

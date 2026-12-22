@@ -46,40 +46,10 @@ export default [
   ],
   ...gymAccentRules,
 
-  // TrackerCheckbox variants and zero-CLS mobile touch zones (>=40x40px)
+  // TrackerCheckbox and zero-CLS mobile touch zones (>=40x40px)
   ['.ed-trk-wrap', 'relative min-h-9 min-w-9 -m-2 p-2'],
   ['@media (max-width: 720px), (pointer: coarse)', [['.ed-trk-wrap', 'min-h-10 min-w-10 -m-2.5 p-2.5']]],
-  ['[data-slot="checkbox"][data-tracker-size="sm"]', 'size-4 [border-width:1.75px]'],
-  [
-    '[data-slot="checkbox"][data-tracker-size="sm"]:not(:where(:indeterminate,[aria-checked="mixed"]))::after',
-    'w-1 h-[7.2px] [border-width:0_2px_2px_0]',
-  ],
-  ['[data-slot="checkbox"][data-tracker-size="md"]', 'size-4.5 [border-width:1.75px]'],
-  ['[data-slot="checkbox"][data-tracker-variant="completion"]', 'rounded-full'],
-  [
-    '[data-slot="checkbox"][data-tracker-variant="filter"]',
-    'rounded-[4px] [border:1.75px_solid_color-mix(in_srgb,_var(--muted-foreground)_58%,_transparent)] bg-transparent [box-shadow:none]',
-  ],
-  [
-    '[data-slot="checkbox"][data-tracker-variant="filter"]:where(:enabled):hover',
-    '[border-color:var(--primary)] [background:color-mix(in_srgb,_var(--primary)_16%,_transparent)] [box-shadow:none]',
-  ],
-  [
-    '[data-slot="checkbox"][data-tracker-variant="filter"]:is(:checked,[aria-checked="true"],:indeterminate,[aria-checked="mixed"])',
-    '[background:var(--primary)] [border-color:var(--primary)] [box-shadow:none]',
-  ],
-  [
-    '[data-slot="checkbox"][data-tracker-variant="filter"]:not(:where(:indeterminate,[aria-checked="mixed"]))::after',
-    '[border-color:var(--primary-foreground)]',
-  ],
-  [
-    '[data-slot="checkbox"][data-tracker-variant="filter"]:is(:indeterminate,[aria-checked="mixed"])::after',
-    '[background:var(--primary-foreground)]',
-  ],
-  [
-    '[data-slot="checkbox"][data-tracker-variant="filter"].is-just-checked',
-    '[box-shadow:0_0_0_4px_color-mix(in_srgb,_var(--primary)_28%,_transparent)]',
-  ],
+  ['[data-slot="checkbox"][data-tracker]', 'size-4.5 rounded-full [border-width:1.75px]'],
 
   // Tier 1-3 Pokemon cards and zero-shift subgrid layouts
 

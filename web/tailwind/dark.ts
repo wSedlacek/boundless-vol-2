@@ -1856,7 +1856,7 @@ export default [
     'html[data-starter="snivy"] .stvar-pane.stvar-snivy, html[data-starter="tepig"] .stvar-pane.stvar-tepig, html[data-starter="oshawott"] .stvar-pane.stvar-oshawott',
     'visible opacity-100 pointer-events-auto z-2 [transition:opacity_.2s_ease]',
   ],
-  ['.var-sw-bar', '[border:1px_solid_var(--border)]'],
+  ['.var-sw-bar', 'py-2 px-2.5 [border:1px_solid_var(--border)]'],
 
   [
     '.lvar-btn',

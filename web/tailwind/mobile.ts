@@ -185,7 +185,7 @@ export default [
       ['.opt-col', 'py-2.5 px-[11px]'],
       ['.opt-row, .opt-col-rx .opt-row', 'grid-cols-[1fr] gap-[3px] py-[7px] px-0'],
       ['.opt-name', 'flex-row items-center gap-1.5 flex-wrap'],
-
+      ['.ki-tip-card', 'py-2.5 px-[11px]'],
       ['.ki-tip-title', 'text-[14px]'],
       ['.ch-banner', '[padding:11px_12px_12px] gap-2 mb-2.5'],
       ['.ch-banner-top', 'pb-1.5'],
@@ -258,8 +258,8 @@ export default [
       ['.rs-enc-wrap .area-card + .area-card', 'mt-3 pt-2.5 [border-top:1px_solid_#cbd5e1]!'],
       ['html[data-theme="dark"] .rs-enc-wrap .area-card + .area-card', '[border-top-color:#27272a]!'],
       ['.rs-enc-wrap .area-hdr', '[margin:0_0_6px] [padding:0_0_6px] [border-bottom:0] [background:transparent]!'],
-
-      ['.rs-tr-wrap .rt-card', '[border:0]! [background:transparent]!'],
+      ['.rt-card', 'py-2 px-2.5'],
+      ['.rs-tr-wrap .rt-card', '[border:0]! [background:transparent]! py-2.5 px-0'],
       ['.rs-tr-wrap .rt-hdr', '[border-bottom:0] pb-0 mb-1'],
       ['.rs-tr-grid', 'gap-0'],
       ['.rs-tr-wrap .rt-card + .rt-card', 'pt-2.5 [border-top:1px_solid_#e2e8f0]!'],
@@ -282,7 +282,7 @@ export default [
         '[border:0]! [border-left:3px_solid_#d97706]! rounded-none [background:transparent]! [padding:4px_0_4px_10px] [box-shadow:none]',
       ],
       ['html[data-theme="dark"] .area-beat-stack .wt-stage', '[border-left-color:#fbbf24]!'],
-      ['.atlas-var-bar', 'overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none]'],
+      ['.atlas-var-bar', 'overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] py-[7px] px-2.5'],
       ['.atlas-var-bar::-webkit-scrollbar', 'hidden'],
       ['.atlas-note-bar', 'py-2 px-[11px] text-[11.5px]'],
 
@@ -349,6 +349,7 @@ export default [
       ['.mp-quote', 'text-[11.5px] py-1.5 px-2.5'],
       ['.mp-body', '[padding:10px_10px_12px]'],
       ['.boss-spread', 'p-2.5'],
+      ['.sol-box', 'py-[9px] px-2.5'],
 
       // Gift Spotlights & Trades
       ['.gp-banner', '[padding:7px_11px_9px]'],
@@ -415,6 +416,8 @@ export default [
       ['.rt-fmt-sel', 'w-full'],
       ['.pill-toggle', 'py-0'],
       ['.count-lbl', 'w-full ml-0 text-left text-[11px]'],
+
+      ['.var-sw-bar', 'py-2 px-2.5'],
 
       ['.stvar-empty', 'py-3.5 px-2.5'],
       ['.stvar-pick-grid', 'gap-2'],
@@ -566,8 +569,8 @@ export default [
       ['.modal-x-btn', 'min-w-9 min-h-9'],
       ['.gm-body', '[padding:14px_13px_18px]'],
       ['.guide-modal[data-mtype="tr"] .gm-body', 'p-0'],
-
-      ['.trm-diff-btn', 'text-center'],
+      ['.trm-diff-seg', '[width:100%]! h-8! items-stretch!'],
+      ['.trm-diff-btn', 'text-center h-full! min-h-0! px-2!'],
       ['.trm-scout', 'py-2 px-2.5 gap-[7px]'],
       ['.trm-card', '[padding:10px_10px_9px] gap-[7px]'],
       ['.trm-mon-ped', 'w-12.5 h-12.5'],

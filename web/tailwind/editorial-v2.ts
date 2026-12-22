@@ -70,10 +70,13 @@ export default [
   ['.v2-folio-id strong', '[color:var(--gym-ink,_var(--milestone-fg))]'],
   ['.v2-folio-rule', 'w-3.5 h-0.5 shrink-0 [background:var(--gym,_var(--primary))]'],
   ['.v2-ctrls', 'flex items-center gap-1.5 flex-wrap'],
-
+  [
+    '.v2-seg',
+    '[display:inline-flex]! [align-items:center]! [height:var(--control-h,_28px)]! [padding:2px]! [gap:2px]! [border:1px_solid_var(--border)]! [background:var(--background)]! [box-shadow:none]! rounded-[4px]!',
+  ],
   [
     '.v2-seg button',
-    'appearance-none bg-transparent text-muted-foreground font-bold leading-none cursor-pointer tracking-[0.03em] whitespace-nowrap',
+    'appearance-none bg-transparent text-muted-foreground font-bold leading-none py-[5px] px-2 rounded-[3px]! cursor-pointer tracking-[0.03em] whitespace-nowrap',
   ],
   ['.v2-seg button:hover', 'text-foreground'],
   [
@@ -819,13 +822,13 @@ export default [
   ['.v2-stop.is-boss .v2-stop-dot', 'bg-primary border-primary'],
   [
     '.v2-stop-meta',
-    'flex-nowrap whitespace-nowrap h-[11px] leading-[11px] max-w-full overflow-hidden [display:inline-flex] [align-items:center] [gap:5px] [min-width:0]',
+    'inline-flex items-center flex-nowrap whitespace-nowrap gap-1 h-[11px] leading-[11px] max-w-full overflow-hidden',
   ],
   [
     '.v2-stop-num',
     '[font-family:var(--font-mono)] text-[8px] leading-[11px] text-muted-foreground font-bold uppercase shrink-0',
   ],
-
+  ['.v2-stop-prog', 'text-[8px] leading-[11px] h-[11px] whitespace-nowrap shrink-0'],
   ['.v2-stop-name', 'text-[10px] font-bold text-foreground truncate max-w-full'],
   ['.v2-stop.is-boss .v2-stop-name', 'text-milestone-fg'],
 
@@ -1017,7 +1020,7 @@ export default [
   ],
   [
     '.v2-route-folio :is(.atlas-viewport, [data-atlas-layout])',
-    'inline-block! relative! w-[min(100%,_var(--mw,_100%),_calc(580px_*_var(--mar,_1.3333)))]! max-w-full! rounded-none! border-0! bg-[#050507]! overflow-visible! m-0!',
+    'inline-block! relative! w-[min(100%,_var(--mw,_100%),_calc(580px_*_var(--mar,_1.3333)))]! max-w-full! mx-auto! rounded-none! border-0! bg-[#050507]! overflow-visible! m-0!',
   ],
   ['.v2-route-folio .atlas-img', 'block! w-full! h-auto! [image-rendering:pixelated]'],
   [
@@ -2498,6 +2501,7 @@ export default [
     'details.wii-box .wii-item, html[data-theme="dark"] details.wii-box .wii-item',
     'rounded-[6px]! border! border-border! bg-[var(--background)]! py-2! px-3! text-[11.5px]! text-muted-foreground!',
   ],
+  ['#view-guide > section:last-child', '[border-bottom:0]!'],
 
   // 7. V2 Zero-Layout-Shift Invariant System (05-invariant-system-v2)
 

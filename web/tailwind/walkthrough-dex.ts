@@ -405,7 +405,7 @@ export default [
   ['.opt-badge-on', 'text-success'],
   ['.opt-badge-hot', 'text-warning'],
   ['.opt-desc', 'text-muted-foreground'],
-  ['.ki-tip-card', '[border:1px_solid_var(--border)] flex flex-col gap-2'],
+  ['.ki-tip-card', '[border:1px_solid_var(--border)] py-3.5 px-4 flex flex-col gap-2'],
   ['.ki-tip-hdr', 'flex items-center gap-2.5'],
   [
     '.ki-tip-ico',
@@ -536,7 +536,7 @@ export default [
   // Wild Encounters (with 4-Season Tabs & Real Sprites)
   ['.sec-subhdr', '[margin:18px_0_10px] pl-2.5'],
   ['.enc-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_460px),_1fr))] gap-3 mb-4'],
-  ['.area-card', '[border:1px_solid_#cbd5e1]'],
+  ['.area-card', '[border:1px_solid_#cbd5e1] py-3 px-3.5'],
   ['.area-seasonal', 'border-blue-300'],
   ['.area-deferred', 'bg-slate-50 [border-style:dashed]'],
   [
@@ -636,7 +636,7 @@ export default [
   ],
   [
     '.rt-card',
-    '[border:1px_solid_#e2e8f0] [scroll-margin-top:var(--hdr-offset,_112px)] [transition:box-shadow_.22s,_border-color_.22s,_background_.22s]',
+    '[border:1px_solid_#e2e8f0] py-2 px-2.5 [scroll-margin-top:var(--hdr-offset,_112px)] [transition:box-shadow_.22s,_border-color_.22s,_background_.22s]',
   ],
   ['.mb-card, .boss-spread, .route-spread, .area-card', '[scroll-margin-top:var(--hdr-offset,_112px)]'],
   [
@@ -703,7 +703,7 @@ export default [
   ['.rs-tr-hdr', 'text-[12px] font-black text-[#991b1b] uppercase tracking-[.04em] mb-2'],
   ['.rs-tr-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_310px),_1fr))] gap-2'],
 
-  ['.gym-lead-card', '[border:1px_solid_#fdba74] [border-left:5px_solid_#ea580c] [margin:12px_0_8px]'],
+  ['.gym-lead-card', '[border:1px_solid_#fdba74] [border-left:5px_solid_#ea580c] py-[11px] px-3.5 [margin:12px_0_8px]'],
   [
     '.gym-lead-hdr',
     'text-[13px] font-black text-[#9a3412] mb-1.5 leading-snug whitespace-normal text-balance [overflow-wrap:anywhere]',

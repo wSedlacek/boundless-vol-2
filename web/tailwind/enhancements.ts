@@ -237,7 +237,7 @@ export default [
   ['.pf-meter i', 'block h-full rounded-full bg-sky-600'],
 
   ['.pf-sf-grid', 'grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-px! bg-[var(--border)]!'],
-  ['.pf-sf-tile', '[border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)]'],
+  ['.pf-sf-tile', 'py-2 px-2.5 [border:1px_solid_var(--border,_#e2e8f0)] [background:var(--bg-soft,_#f8fafc)]'],
   ['.pf-sf-tile.is-done', '[border-color:rgba(16,_185,_129,_0.5)] [background:rgba(16,_185,_129,_0.07)]'],
   ['.pf-sf-top span', 'text-[11px] font-extrabold tabular-nums [color:var(--muted,_#64748b)]'],
   ['.pf-gen-bar', 'flex gap-1 mb-[9px]'],
