@@ -82,7 +82,7 @@ Hook_GFL_HeapFree_JitTouch:
 Hook_GX_BeginLoadTex:
     push {r4, r5, r6, lr}
     ldr  r5, .L_gx_disable_tex
-    movs r6, #0x14
+    movs r6, #0x30
     b    .L_gx_begin_common
 
 .global Hook_GX_BeginLoadTexPltt
@@ -91,7 +91,7 @@ Hook_GX_BeginLoadTex:
 Hook_GX_BeginLoadTexPltt:
     push {r4, r5, r6, lr}
     ldr  r5, .L_gx_disable_pltt
-    movs r6, #0x0C
+    movs r6, #0x28
 .L_gx_begin_common:
     ldr  r4, .L_gx_state
     ldr  r0, [r4, r6]
@@ -103,6 +103,7 @@ Hook_GX_BeginLoadTexPltt:
     subs r0, #0xD5
     cmp  r0, #2
     bls  .L_gx_wait_vcount
+.L_gx_begin_lock:
     bl   B2_OS_DisableScheduler_FN
     blx  r5
     cmp  r0, #0
@@ -114,6 +115,31 @@ Hook_GX_BeginLoadTexPltt:
 .L_gx_begin_already_locked:
     blx  r5
     pop  {r4, r5, r6, pc}
+
+@ BGExtPltt loads target 2D PPU banks (VRAM_G / VRAM_H) with tiny DMAs: lock the OS
+@ scheduler against OST/FS thread preemption while unmapped, with no 3D VCOUNT wait.
+.global Hook_GX_BeginLoadBGExtPltt
+.thumb_func
+.align 2
+Hook_GX_BeginLoadBGExtPltt:
+    push {r4, r5, r6, lr}
+    ldr  r5, .L_gx_disable_bg_ext
+    movs r6, #0x14
+    b    .L_gx_begin_novcount
+
+.global Hook_GXS_BeginLoadBGExtPltt
+.thumb_func
+.align 2
+Hook_GXS_BeginLoadBGExtPltt:
+    push {r4, r5, r6, lr}
+    ldr  r5, .L_gxs_disable_bg_ext
+    movs r6, #0x08
+.L_gx_begin_novcount:
+    ldr  r4, .L_gx_state
+    ldr  r0, [r4, r6]
+    cmp  r0, #0
+    bne  .L_gx_begin_already_locked
+    b    .L_gx_begin_lock
 
 .global Hook_GX_EndLoadTex
 .thumb_func
@@ -131,6 +157,24 @@ Hook_GX_EndLoadTexPltt:
     push {r4, lr}
     movs r4, r0
     bl   B2_GX_SetBankForTexPltt_FN
+    b    .L_gx_end_common
+
+.global Hook_GX_EndLoadBGExtPltt
+.thumb_func
+.align 2
+Hook_GX_EndLoadBGExtPltt:
+    push {r4, lr}
+    movs r4, r0
+    bl   B2_GX_SetBankForBGExtPltt_FN
+    b    .L_gx_end_common
+
+.global Hook_GXS_EndLoadBGExtPltt
+.thumb_func
+.align 2
+Hook_GXS_EndLoadBGExtPltt:
+    push {r4, lr}
+    movs r4, r0
+    bl   B2_GX_SetBankForSubBGExtPltt_FN
 .L_gx_end_common:
     cmp  r4, #0
     beq  .L_gx_end_done
@@ -147,7 +191,7 @@ Hook_GX_LoadTex:
     mov  r7, lr
 .L_gx_load_loop:
     ldr  r4, .L_gx_state
-    ldr  r4, [r4, #0x14]
+    ldr  r4, [r4, #0x30]
     cmp  r4, #0
     beq  .L_gx_load_orig
     ldr  r4, .L_reg_vcount
@@ -194,7 +238,9 @@ Hook_GX_LoadTex:
     adds r3, r1, #0
     bx   r7
 .align 2
-.L_reg_vcount:      .word 0x04000006
-.L_gx_state:        .word 0x0214C06C
-.L_gx_disable_tex:  .word 0x02076CA1
-.L_gx_disable_pltt: .word 0x02076CB1
+.L_reg_vcount:          .word 0x04000006
+.L_gx_state:            .word 0x0214C050
+.L_gx_disable_tex:      .word 0x02076CA1
+.L_gx_disable_pltt:     .word 0x02076CB1
+.L_gx_disable_bg_ext:   .word 0x02076C61
+.L_gxs_disable_bg_ext:  .word 0x02076C81
