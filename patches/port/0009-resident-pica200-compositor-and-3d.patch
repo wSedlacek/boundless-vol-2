@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/port_compose_pica.c b/port/game/resident/port_compose_pica.c
-index 7bf3559..1a97539 100644
+index 7bf3559..38f28c8 100644
 --- a/port/game/resident/port_compose_pica.c
 +++ b/port/game/resident/port_compose_pica.c
 @@ -47,14 +47,25 @@
@@ -7887,10 +7887,16 @@ index 7bf3559..1a97539 100644
 -                    bestD = d;
 -                }
 -            }
--        }
++    if (!isBottom) {
++        if (yLeftDs <= 0.0f && yRightDs <= 0.0f) {
++            return;
+         }
 -        if (g == NULL) {
 -            continue;
--        }
++        if (yLeftDs < 0.0f && yRightDs > yLeftDs) {
++            tL = -yLeftDs / (yRightDs - yLeftDs);
++            yLeftDs = 0.0f;
+         }
 -        x0 = pic->x0 + (float)o->x * sx;
 -        y0 = pic->y0 + (float)o->y * sy;
 -        x1 = x0 + (float)o->w * sx;
@@ -7901,93 +7907,41 @@ index 7bf3559..1a97539 100644
 -        vB = 1.0f - (float)((g->ay + o->h) * 2) / (float)OBJ_TEX_H;
 -        if (o->hflip) {
 -            t = u0, u0 = u1, u1 = t;
--        }
--        if (o->vflip != (sConfig.flipV != 0)) {
--            t = vT, vT = vB, vB = t;
--        }
--        if (sConfig.flipV) {
--            /* (the picture flipped as a whole: the sprite's place too) */
--            t = y0;
--            y0 = pic->y0 + pic->y1 - y1;
--            y1 = pic->y0 + pic->y1 - t;
-+    if (!isBottom) {
-+        if (yLeftDs <= 0.0f && yRightDs <= 0.0f) {
-+            return;
-         }
--        /* (cut at the picture's edges, its texture with it) */
--        if (x0 < pic->x0) {
--            u0 += (u1 - u0) * (pic->x0 - x0) / (x1 - x0);
--            x0 = pic->x0;
-+        if (yLeftDs < 0.0f && yRightDs > yLeftDs) {
-+            tL = -yLeftDs / (yRightDs - yLeftDs);
-+            yLeftDs = 0.0f;
-         }
--        if (x1 > pic->x1) {
--            u1 -= (u1 - u0) * (x1 - pic->x1) / (x1 - x0);
--            x1 = pic->x1;
 +        if (yRightDs < 0.0f && yLeftDs > yRightDs) {
 +            tR = yLeftDs / (yLeftDs - yRightDs);
 +            yRightDs = 0.0f;
          }
--        if (y0 < clipY0) {
--            vT += (vB - vT) * (clipY0 - y0) / (y1 - y0);
--            y0 = clipY0;
+-        if (o->vflip != (sConfig.flipV != 0)) {
+-            t = vT, vT = vB, vB = t;
 +        if (yLeftDs > 192.0f) yLeftDs = 192.0f;
 +        if (yRightDs > 192.0f) yRightDs = 192.0f;
 +    } else {
 +        if (yLeftDs >= 192.0f && yRightDs >= 192.0f) {
 +            return;
          }
--        if (y1 > clipY1) {
--            vB -= (vB - vT) * (y1 - clipY1) / (y1 - y0);
--            y1 = clipY1;
+-        if (sConfig.flipV) {
+-            /* (the picture flipped as a whole: the sprite's place too) */
+-            t = y0;
+-            y0 = pic->y0 + pic->y1 - y1;
+-            y1 = pic->y0 + pic->y1 - t;
 +        if (yLeftDs > 192.0f && yRightDs < yLeftDs) {
 +            tL = (192.0f - yLeftDs) / (yRightDs - yLeftDs);
 +            yLeftDs = 192.0f;
          }
--        if (x0 < x1 && y0 < y1) {
--            quad(x0, y0, x1, y1, 0.0f, u0, vT, u1, vB, 0xFFFFFFFFu);
+-        /* (cut at the picture's edges, its texture with it) */
+-        if (x0 < pic->x0) {
+-            u0 += (u1 - u0) * (pic->x0 - x0) / (x1 - x0);
+-            x0 = pic->x0;
 +        if (yRightDs > 192.0f && yLeftDs < yRightDs) {
 +            tR = (192.0f - yLeftDs) / (yRightDs - yLeftDs);
 +            yRightDs = 192.0f;
          }
+-        if (x1 > pic->x1) {
+-            u1 -= (u1 - u0) * (x1 - pic->x1) / (x1 - x0);
+-            x1 = pic->x1;
 +        if (yLeftDs < 0.0f) yLeftDs = 0.0f;
 +        if (yRightDs < 0.0f) yRightDs = 0.0f;
-     }
--    NitroPort_PicaProfileMark("the sprites");
--}
--
--/* An H-blank effect's 3D drawn from the texture (why 0) or a run at a
-- * time, and why: in the log when it changes, SLICE_TOLD_MAX times at most
-- * (a battle's start comes and goes: a line or two each). */
--#define SLICE_TOLD_MAX 24
--static void slices_why(int why, int runs)
--{
--    static const char *const text[] = {
--        "from its texture",
--        "a run of lines at a time: not the upper screen",
--        "a run of lines at a time: what's behind the 3D isn't one colour (and the texture is RGB565, or a rear plane half shows it)",
--        "a run of lines at a time: the 3D goes past the screen's edges",
--        "a run of lines at a time: the 3D drawn in parts (the smooth 3D with outlines)",
--        "a run of lines at a time: no texture for it (memory)",
--        "a run of lines at a time: no room in the frame's quads or commands",
--    };
--
--    if (why != sSliceWhy && sSliceTold < SLICE_TOLD_MAX) {
--        sSliceTold++;
--        NitroPort_Log("[compose] an H-blank effect's 3D (%d runs of lines) drawn %s", runs, text[why]);
--    }
--    sSliceWhy = why;
--}
--
--/* An H-blank effect's lines as they're drawn: each line's 3D scroll (DS
-- * pixels, the 3D moved left by it; finer than a pixel halfway between two
-- * frames) and (ComposeLayers.gpuSpansOn) the part its windows show (lo to
-- * hi, the DS's x), the backdrop on the rest. */
--typedef struct SliceLines {
--    float scroll[DS_H], lo[DS_H], hi[DS_H];
--} SliceLines;
--static SliceLines sLinesPicture, sLinesShown;   /* (draw_screen's: the picture's own, and as shown) */
++    }
 +    sxL = pic->x0 + (pic->x1 - pic->x0) * tL;
 +    sxR = pic->x0 + (pic->x1 - pic->x0) * tR;
 +    uL = ((float)canvasW * tL) / (float)NITRO_PLACE_RIBBON_TEX_W;
@@ -8008,10 +7962,7 @@ index 7bf3559..1a97539 100644
 +    }
 +    syEdgeL = syL + aaOff;
 +    syEdgeR = syR + aaOff;
- 
--/* The picture's own lines (its scrolls, its windows: all of each line
-- * without them left out). */
--static void lines_of_picture(const ComposeLayers *info, SliceLines *out)
++
 +    /* 1. Opaque halftone body polygon. */
 +    quad_combiner(1);
 +    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA,
@@ -8040,16 +7991,11 @@ index 7bf3559..1a97539 100644
 +
 +static void draw_place_ribbons(Screen *scr, const ComposeLayers *info, const NitroGx3dScene *scene,
 +                               const PicaRect *pic, float scale, int canvasW)
- {
--    int y;
++{
 +    int texChanged = 0;
 +    uint32_t seqB, stampB;
 +    int isMid = (scene != NULL && frame_before(scene, &seqB, &stampB));
- 
--    for (y = 0; y < DS_H; y++) {
--        out->scroll[y] = (float)scroll_signed(info->scroll3dLine[y] & 0x1FF);
--        out->lo[y] = info->gpuSpansOn ? (float)info->spanLo[y] : 0.0f;
--        out->hi[y] = info->gpuSpansOn ? (float)info->spanHi[y] : (float)DS_W;
++
 +    if (scr != &sScreens[0] || !sPlaceRibbonTexBuf || canvasW <= DS_W || info == NULL || info->displayOff ||
 +        !info->has3d || info->stretch || sMenuNow) {
 +        return;
@@ -8077,44 +8023,27 @@ index 7bf3559..1a97539 100644
 +                           ? 0.5f * ((float)sPlaceRibbonSnap.prevBotOffY + (float)sPlaceRibbonSnap.botOffY)
 +                           : (float)sPlaceRibbonSnap.botOffY;
 +        draw_place_ribbon_wedge(pic, scale, canvasW, 1, 183.0f + botOff, 167.0f + botOff);
-     }
++    }
 +    quad_combiner(1);
 +    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ONE_MINUS_SRC_ALPHA,
 +                   GPU_ONE, GPU_ONE_MINUS_SRC_ALPHA);
- }
- 
--/* The lines an H-blank effect whose windows the compositor draws
-- * (ComposeLayers.gpuSpansOn: a battle's start's slices) is drawn with:
-- * those of the frame the DS shows the scene in, halfway from the frame
-- * before's in an in-between frame (the game moves them 30 times a second:
-- * at 60 the slices and their edges move each frame, as the 3D does);
-- * the picture's own when they aren't known. Whether from the frames'. */
--static int lines_shown(const ComposeLayers *info, const NitroGx3dScene *scene, SliceLines *out)
++}
++
 +/* Emit one solid-coloured quad into sQuads without issuing a draw call yet. */
 +static void push_color_quad(float x0, float y0, u32 c0,
 +                            float x1, float y1, u32 c1,
 +                            float x2, float y2, u32 c2,
 +                            float x3, float y3, u32 c3)
- {
--    static NitroLineSpans before, after;
--    uint32_t seqB, stampB;
++{
 +    static const int idx[6] = { 0, 1, 2, 0, 2, 3 };
 +    float xs[4] = { x0, x1, x2, x3 };
 +    float ys[4] = { y0, y1, y2, y3 };
 +    u32 cs[4] = { c0, c1, c2, c3 };
 +    int i;
- 
--    if (!info->gpuSpansOn || !info->scroll3dLines || scene == NULL ||
--        !lines_note_of(scene->swap_seq, scene->stamp, &after) || !after.on) {
--        lines_of_picture(info, out);
--        return 0;
++
 +    if (sQuadVertices + 6 > MAX_QUAD_VERTICES) {
 +        return;
-     }
--    NitroPort_LineSpansHalfway(frame_before(scene, &seqB, &stampB) && lines_note_of(seqB, stampB, &before) ? &before
--                                                                                                        : NULL,
--                               &after, out->scroll, out->lo, out->hi);
--    return 1;
++    }
 +    for (i = 0; i < 6; i++) {
 +        int k = idx[i];
 +        NitroGx3dGpuVertex *v = &sQuads[sQuadVertices + i];
@@ -8130,39 +8059,21 @@ index 7bf3559..1a97539 100644
 +        v->uv[1] = 0.0f;
 +    }
 +    sQuadVertices += 6;
- }
- 
--/* (draw_screen, 5d) An H-blank effect's windows left out of the picture
-- * (ComposeLayers.gpuSpansOn): the backdrop over each line where they show
-- * nothing, in front of the layers, on the lines its 3D is drawn with (the
-- * slices': their edges move with them), lines of the same edge together.
-- * The compositor's own view. */
--static void draw_window_edges(const ComposeLayers *info, const SliceLines *sl, const PicaRect *pic, int top,
--                              float scale, int canvasW)
++}
++
 +/* Emit one solid-coloured triangle into sQuads without issuing a draw call yet. */
 +static void push_color_tri(float x0, float y0, u32 c0,
 +                           float x1, float y1, u32 c1,
 +                           float x2, float y2, u32 c2)
- {
--    extern u32 gpuCmdBufSize, gpuCmdBufOffset;
--    static const int corner[6][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 0 }, { 1, 1 }, { 0, 1 } };
--    u32 rgba = rgba_of((uint16_t)info->backdrop, 255);
--    float sx = (pic->x1 - pic->x0) / (float)canvasW;
--    int side, y, end, k, vertices = 0;
++{
 +    float xs[3] = { x0, x1, x2 };
 +    float ys[3] = { y0, y1, y2 };
 +    u32 cs[3] = { c0, c1, c2 };
 +    int i;
- 
--    if (gpuCmdBufSize - gpuCmdBufOffset < 1024u) {
++
 +    if (sQuadVertices + 3 > MAX_QUAD_VERTICES) {
-         return;
-     }
--    for (side = 0; side < 2; side++) {
--        for (y = 0; y < DS_H; y = end) {
--            /* (the edge's screen pixels: whole ones, as the slices move) */
--            float e = side == 0 ? floorf(sl->lo[y] * sx + 0.5f) : floorf(sl->hi[y] * sx + 0.5f);
--            float x0 = side == 0 ? pic->x0 : pic->x0 + e, x1 = side == 0 ? pic->x0 + e : pic->x1, y0, y1;
++        return;
++    }
 +    for (i = 0; i < 3; i++) {
 +        NitroGx3dGpuVertex *v = &sQuads[sQuadVertices + i];
 +        v->position[0] = xs[i];
@@ -8289,7 +8200,10 @@ index 7bf3559..1a97539 100644
 +            }
 +            mdx *= mcap / mlen;
 +            mdy *= mcap / mlen;
-+        }
+         }
+-        if (y0 < clipY0) {
+-            vT += (vB - vT) * (clipY0 - y0) / (y1 - y0);
+-            y0 = clipY0;
 +        *tlx = *trx = tg->tx + mdx;
 +        *tly = *try_ = tg->ty + mdy;
 +    } else {
@@ -8333,14 +8247,14 @@ index 7bf3559..1a97539 100644
 +        push_color_quad(otrx, otry, colOut, orx, ory, colOut, irx, iry, colIn, itrx, itry, colIn);
 +        if (bx1 - r > orx) {
 +            push_color_quad(orx, ory, colOut, bx1 - r, oy0, colOut, bx1 - r, iy0, colIn, irx, iry, colIn);
-+        }
+         }
+-        if (y1 > clipY1) {
+-            vB -= (vB - vT) * (y1 - clipY1) / (y1 - y0);
+-            y1 = clipY1;
 +    } else {
 +        push_color_quad(bx0 + r, oy0, colOut, bx1 - r, oy0, colOut, bx1 - r, iy0, colIn, bx0 + r, iy0, colIn);
 +    }
- 
--            if (sl->hi[y] <= sl->lo[y]) {
--                x0 = pic->x0;   /* (nothing shown: the whole line, once) */
--                x1 = side == 0 ? pic->x1 : pic->x0;
++
 +    /* Bottom edge */
 +    if (tg && tg->active && tg->side == 2) {
 +        float olx, oly, orx, ory, otlx, otly, otrx, otry;
@@ -8349,7 +8263,9 @@ index 7bf3559..1a97539 100644
 +        bubble_tail_offset_pts(tg, dIn,  bx0 + r, bx1 - r, &ilx, &ily, &irx, &iry, &itlx, &itly, &itrx, &itry);
 +        if (olx > bx0 + r) {
 +            push_color_quad(bx0 + r, iy1, colIn, ilx, ily, colIn, olx, oly, colOut, bx0 + r, oy1, colOut);
-+        }
+         }
+-        if (x0 < x1 && y0 < y1) {
+-            quad(x0, y0, x1, y1, 0.0f, u0, vT, u1, vB, 0xFFFFFFFFu);
 +        push_color_quad(ilx, ily, colIn, itlx, itly, colIn, otlx, otly, colOut, olx, oly, colOut);
 +        if (fabsf(otrx - otlx) + fabsf(otry - otly) > 0.01f) {
 +            push_color_quad(itlx, itly, colIn, itrx, itry, colIn, otrx, otry, colOut, otlx, otly, colOut);
@@ -8379,15 +8295,30 @@ index 7bf3559..1a97539 100644
 +                            cx + c1 * ro, cy + s1 * ro, colOut,
 +                            cx + c1 * ri, cy + s1 * ri, colIn,
 +                            cx + c0 * ri, cy + s0 * ri, colIn);
-+        }
-+    }
-+}
-+
+         }
+     }
+-    NitroPort_PicaProfileMark("the sprites");
+ }
+ 
+-/* An H-blank effect's 3D drawn from the texture (why 0) or a run at a
+- * time, and why: in the log when it changes, SLICE_TOLD_MAX times at most
+- * (a battle's start comes and goes: a line or two each). */
+-#define SLICE_TOLD_MAX 24
+-static void slices_why(int why, int runs)
 +/* Offset a closed clockwise screen-space contour (Y-down) by signed distance d
 + * (+d outward, -d inward) with crisp miter cap so acute spike/tail tips never needle. */
 +static void offset_closed_contour(const float *px, const float *py, int n, float d,
 +                                  float *ox, float *oy)
-+{
+ {
+-    static const char *const text[] = {
+-        "from its texture",
+-        "a run of lines at a time: not the upper screen",
+-        "a run of lines at a time: what's behind the 3D isn't one colour (and the texture is RGB565, or a rear plane half shows it)",
+-        "a run of lines at a time: the 3D goes past the screen's edges",
+-        "a run of lines at a time: the 3D drawn in parts (the smooth 3D with outlines)",
+-        "a run of lines at a time: no texture for it (memory)",
+-        "a run of lines at a time: no room in the frame's quads or commands",
+-    };
 +    int i;
 +    float cap = (d > 0.0f ? 1.85f : 2.4f) * fabsf(d);
 +    for (i = 0; i < n; i++) {
@@ -8410,9 +8341,7 @@ index 7bf3559..1a97539 100644
 +            if (mlen > cap && mlen > 0.001f) {
 +                mdx *= cap / mlen;
 +                mdy *= cap / mlen;
-             }
--            for (end = y + 1; end < DS_H; end++) {
--                int emptyY = sl->hi[y] <= sl->lo[y], emptyE = sl->hi[end] <= sl->lo[end];
++            }
 +            ox[i] = px[i] + mdx;
 +            oy[i] = py[i] + mdy;
 +        } else {
@@ -8452,9 +8381,9 @@ index 7bf3559..1a97539 100644
 +    if (cPad > rw * 0.15f) cPad = rw * 0.15f;
 +    if (cPad > rh * 0.22f) cPad = rh * 0.22f;
  
--                if (emptyY != emptyE ||
--                    (!emptyY && (side == 0 ? sl->lo[end] != sl->lo[y] : sl->hi[end] != sl->hi[y]))) {
--                    break;
+-    if (why != sSliceWhy && sSliceTold < SLICE_TOLD_MAX) {
+-        sSliceTold++;
+-        NitroPort_Log("[compose] an H-blank effect's 3D (%d runs of lines) drawn %s", runs, text[why]);
 +    if (style == 1) {
 +        nTop = (int)((rw - 2.0f * cPad) / (10.5f * ease) + 0.5f);
 +        if (nTop < 10) nTop = 10;
@@ -8543,28 +8472,9 @@ index 7bf3559..1a97539 100644
 +                }
 +                if (hitsTail) {
 +                    continue;
-                 }
-             }
--            if (x1 <= x0) {
--                continue;
--            }
--            if (sQuadVertices + vertices + 6 > MAX_QUAD_VERTICES) {
--                break;   /* (no room left in the frame's quads) */
--            }
--            /* (the DS's lines on the screen, as the slices have them) */
--            y0 = y == 0 ? 0.0f : (float)(u32)((float)(y + top) * scale + 0.5f);
--            y1 = end >= DS_H ? (float)SCREEN_H : (float)(u32)((float)(end + top) * scale + 0.5f);
--            if (y1 > (float)SCREEN_H) {
--                y1 = (float)SCREEN_H;
--            }
--            if (sConfig.flipV) {
--                float t = y0;
- 
--                y0 = pic->y0 + pic->y1 - y1;
--                y1 = pic->y0 + pic->y1 - t;
--            }
--            if (y1 <= y0) {
--                continue;
++                }
++            }
++
 +            if (style == 1) {
 +                float amp = sp * ((k & 1) ? 1.06f : 0.90f);
 +                float px = xm + nx * amp, py = ym + ny * amp;
@@ -8590,20 +8500,7 @@ index 7bf3559..1a97539 100644
 +                ADD_TRI(mxIn, myIn, p1x, p1y, pmx, pmy);
 +                ADD_TRI(mxIn, myIn, pmx, pmy, p3x, p3y);
 +                ADD_TRI(mxIn, myIn, p3x, p3y, xb, yb);
-             }
--            for (k = 0; k < 6; k++) {
--                NitroGx3dGpuVertex *v = &sQuads[sQuadVertices + vertices + k];
--
--                v->position[0] = corner[k][0] ? x1 : x0;
--                v->position[1] = corner[k][1] ? y1 : y0;
--                v->position[2] = 0.0f;
--                v->position[3] = 1.0f;
--                v->color[0] = (uint8_t)(rgba >> 24);
--                v->color[1] = (uint8_t)(rgba >> 16);
--                v->color[2] = (uint8_t)(rgba >> 8);
--                v->color[3] = (uint8_t)rgba;
--                v->uv[0] = 0.0f;
--                v->uv[1] = 0.0f;
++            }
 +        }
 +        if (hasTail && !tailDone) {
 +            float yIn = yA - ny * 2.0f;
@@ -8615,8 +8512,7 @@ index 7bf3559..1a97539 100644
 +                ADD_CPT(thi, yA);
 +                ADD_CPT(tg->tx, tg->ty);
 +                ADD_CPT(tlo, yA);
-             }
--            vertices += 6;
++            }
 +            ADD_TRI(tlo, yIn, tg->tx, tg->ty, thi, yIn);
 +        }
 +        /* Corner starburst spike / cloud puff bridging (xB, yB) -> (xNext, yNext) */
@@ -8628,24 +8524,33 @@ index 7bf3559..1a97539 100644
 +            ADD_CPT(cxp, cyp);
 +            ADD_CPT(xNext, yNext);
 +            ADD_TRI(xB, yB, cxp, cyp, xNext, yNext);
-         }
++        }
      }
--    if (vertices > 0) {
--        quad_combiner(0);
--        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
--        NitroPort_PicaBindVertices(sQuads);
--        C3D_DrawArrays(GPU_TRIANGLES, sQuadVertices, vertices);
--        sQuadVertices += vertices;
+-    sSliceWhy = why;
+-}
 +#undef ADD_CPT
 +#undef ADD_TRI
-+
+ 
+-/* An H-blank effect's lines as they're drawn: each line's 3D scroll (DS
+- * pixels, the 3D moved left by it; finer than a pixel halfway between two
+- * frames) and (ComposeLayers.gpuSpansOn) the part its windows show (lo to
+- * hi, the DS's x), the backdrop on the rest. */
+-typedef struct SliceLines {
+-    float scroll[DS_H], lo[DS_H], hi[DS_H];
+-} SliceLines;
+-static SliceLines sLinesPicture, sLinesShown;   /* (draw_screen's: the picture's own, and as shown) */
 +    if (n > 2 && fabsf(cpx[n - 1] - cpx[0]) <= 0.2f && fabsf(cpy[n - 1] - cpy[0]) <= 0.2f) {
 +        n--;
 +    }
 +    if (n < 6 || w <= 0.0f || h <= 0.0f) {
 +        return;
 +    }
-+
+ 
+-/* The picture's own lines (its scrolls, its windows: all of each line
+- * without them left out). */
+-static void lines_of_picture(const ComposeLayers *info, SliceLines *out)
+-{
+-    int y;
 +    /* 1. Soft translucent drop shadow (interior rect + teeth + tail, zero overlap artifacts) */
 +    push_color_quad(rx0, ry0 + 2.0f, 0x10182026u, rx1, ry0 + 2.0f, 0x10182026u,
 +                    rx1, ry1 + 2.2f, 0x10182026u, rx0, ry1 + 2.2f, 0x10182026u);
@@ -8654,7 +8559,11 @@ index 7bf3559..1a97539 100644
 +                       tx1[i], ty1[i] + 2.1f, 0x10182026u,
 +                       tx2[i], ty2[i] + 2.1f, 0x10182026u);
 +    }
-+
+ 
+-    for (y = 0; y < DS_H; y++) {
+-        out->scroll[y] = (float)scroll_signed(info->scroll3dLine[y] & 0x1FF);
+-        out->lo[y] = info->gpuSpansOn ? (float)info->spanLo[y] : 0.0f;
+-        out->hi[y] = info->gpuSpansOn ? (float)info->spanHi[y] : (float)DS_W;
 +    /* 2. Outer shaded gray outline drawn BEHIND white fill so borders never bleed over white */
 +    offset_closed_contour(cpx, cpy, n,  1.05f * bScale, opx, opy);
 +    offset_closed_contour(cpx, cpy, n,  0.55f * bScale, mpx, mpy);
@@ -8675,30 +8584,15 @@ index 7bf3559..1a97539 100644
 +                       tx1[i], ty1[i], 0xFFFFFFFFu,
 +                       tx2[i], ty2[i], 0xFFFFFFFFu);
      }
--    NitroPort_PicaProfileMark("the H-blank effect's windows");
  }
  
--/* An H-blank effect's 3D (its lines scrolled apart: the grass's 96 slices
-- * of 2 lines going apart at a battle's start, the water's waves), drawn
-- * once into sSliceTex as the screen would have it unscrolled (on the
-- * colour behind it, or alpha 0: its rear plane, its polygons), then each of
-- * the DS's runs of lines from that at its own scroll: a textured quad a
-- * run, all in one draw, then the tint over them. The scene drawn again for each run (the way below,
-- * still for what this can't do) cost the GPU about 0.3 ms a run on top of
-- * its pixels, so the runs were taken together, 24 at most (12 an eye): a
-- * battle's start at 15 to 30 frames a second on a 3DS, with the slider up
-- * fewer, its slices 10 or 18 lines high instead of 2 (2026-11-04). Only
-- * where the texture can stand for the screen: what's behind the 3D all
-- * one colour, or a rear plane that hides it, or (an RGBA8 texture, no
-- * rear plane: the field's) the screen's own showing where the 3D drew
-- * nothing (its translucent pixels over nothing then drawn as they are,
-- * over the screen's black backdrop the same; over anything else darker
-- * than the runs: rare); the 3D inside the screen. Drawn at the screen's own pixels (the smooth
-- * 3D's 2x2 too: its texels doubled). Whether it was drawn so (else
-- * nothing was). */
--static int draw_slices_eye(const Screen *scr, const LayerSet *set, const SliceLines *sl, const PicaView *screenView,
--                           const PicaRect *pic, const PicaRect *base, float sx3, int top, float scale,
--                           C3D_FrameBuf *fb, const C3D_Mtx *pixels, uint16_t rearColor, unsigned rearAlpha)
+-/* The lines an H-blank effect whose windows the compositor draws
+- * (ComposeLayers.gpuSpansOn: a battle's start's slices) is drawn with:
+- * those of the frame the DS shows the scene in, halfway from the frame
+- * before's in an in-between frame (the game moves them 30 times a second:
+- * at 60 the slices and their edges move each frame, as the 3D does);
+- * the picture's own when they aren't known. Whether from the frames'. */
+-static int lines_shown(const ComposeLayers *info, const NitroGx3dScene *scene, SliceLines *out)
 +/* Fill the unified rounded speech bubble + pointer tail shrunk inward by exact Euclidean
 + * distance `inset` on the bubble and `tailInset` on the slanted tail edges (both in 400x240
 + * LCD coordinates, rendered at 2x2 SSAA). Stacking outer-border -> soft-bevel -> pure-white
@@ -8706,11 +8600,13 @@ index 7bf3559..1a97539 100644
 +static void push_bubble_inset_layer(float bx0, float by0, float bx1, float by1, float r,
 +                                    float inset, float tailInset, u32 col, const BubbleTailGeom *tg)
  {
--    /* (the DS's runs of lines of the same scroll: sl's) */
--    static struct {
--        short y0, y1;
--        float scroll;
--    } lines[DS_H];
+-    static NitroLineSpans before, after;
+-    uint32_t seqB, stampB;
+-
+-    if (!info->gpuSpansOn || !info->scroll3dLines || scene == NULL ||
+-        !lines_note_of(scene->swap_seq, scene->stamp, &after) || !after.on) {
+-        lines_of_picture(info, out);
+-        return 0;
 +    float x0 = bx0 + inset, y0 = by0 + inset, x1 = bx1 - inset, y1 = by1 - inset;
 +    float ri = r - inset;
 +    if (x1 <= x0 + 0.5f || y1 <= y0 + 0.5f) {
@@ -8743,29 +8639,34 @@ index 7bf3559..1a97539 100644
 +            push_color_tri(lx, yEdge, col, tx, ty, col, rx, yEdge, col);
 +            push_color_quad(lx, yEdge, col, rx, yEdge, col, rx, yLap, col, lx, yLap, col);
 +        }
-+    }
-+}
-+
+     }
+-    NitroPort_LineSpansHalfway(frame_before(scene, &seqB, &stampB) && lines_note_of(seqB, stampB, &before) ? &before
+-                                                                                                        : NULL,
+-                               &after, out->scroll, out->lo, out->hi);
+-    return 1;
+ }
+ 
+-/* (draw_screen, 5d) An H-blank effect's windows left out of the picture
+- * (ComposeLayers.gpuSpansOn): the backdrop over each line where they show
+- * nothing, in front of the layers, on the lines its 3D is drawn with (the
+- * slices': their edges move with them), lines of the same edge together.
+- * The compositor's own view. */
+-static void draw_window_edges(const ComposeLayers *info, const SliceLines *sl, const PicaRect *pic, int top,
+-                              float scale, int canvasW)
 +static void draw_speech_bubble(Screen *scr, const ComposeLayers *info, const NitroGx3dScene *scene,
 +                               const PicaRect *pic, float scale, int canvasW)
-+{
+ {
 +    const NitroSpeechBubbleState *sb;
 +    float bx0, by0, bx1, by1, r, nx0, nx1, tx, ty, ease = 1.0f, bScale = 1.0f;
 +    BubbleTailGeom tg;
 +    int vStart, vCount;
      extern u32 gpuCmdBufSize, gpuCmdBufOffset;
--    const ComposeLayers *info = &set->info;
--    C3D_FrameBuf *tfb = (C3D_FrameBuf *)sSliceFb;
--    PicaView view = *screenView;
--    float W = (float)scr->width;
--    int n = 0, r, k, y, vertices = 0, dir, see;
--    u32 fill;
+-    static const int corner[6][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 0 }, { 1, 1 }, { 0, 1 } };
+-    u32 rgba = rgba_of((uint16_t)info->backdrop, 255);
+-    float sx = (pic->x1 - pic->x0) / (float)canvasW;
+-    int side, y, end, k, vertices = 0;
 +    (void)scene;
  
--    /* (behind the 3D, the picture all one colour where the 3D goes) */
--    int plain = set->underColor >= 0 && base->x0 >= pic->x0 - 0.5f && base->x1 <= pic->x1 + 0.5f &&
--                ((pic->x0 <= 0.5f && pic->x1 >= W - 0.5f) ||
--                 sToRgb565[info->backdrop & 0x7FFF] == (uint16_t)set->underColor);
 +    if (scr != &sScreens[0] || canvasW <= DS_W || info == NULL || info->displayOff || info->stretch || sMenuNow ||
 +        NitroPort_BattleOverlayLoaded()) {
 +        return;
@@ -8774,9 +8675,21 @@ index 7bf3559..1a97539 100644
 +    if (!sb->active) {
 +        return;
 +    }
-+    if (gpuCmdBufSize - gpuCmdBufOffset < 1024u) {
-+        return;
-+    }
+     if (gpuCmdBufSize - gpuCmdBufOffset < 1024u) {
+         return;
+     }
+-    for (side = 0; side < 2; side++) {
+-        for (y = 0; y < DS_H; y = end) {
+-            /* (the edge's screen pixels: whole ones, as the slices move) */
+-            float e = side == 0 ? floorf(sl->lo[y] * sx + 0.5f) : floorf(sl->hi[y] * sx + 0.5f);
+-            float x0 = side == 0 ? pic->x0 : pic->x0 + e, x1 = side == 0 ? pic->x0 + e : pic->x1, y0, y1;
+-
+-            if (sl->hi[y] <= sl->lo[y]) {
+-                x0 = pic->x0;   /* (nothing shown: the whole line, once) */
+-                x1 = side == 0 ? pic->x1 : pic->x0;
+-            }
+-            for (end = y + 1; end < DS_H; end++) {
+-                int emptyY = sl->hi[y] <= sl->lo[y], emptyE = sl->hi[end] <= sl->lo[end];
 +    /* In speed-up (ZL or speed > 1x), skip only the 0th frame before opening
 +     * starts, then draw at full rounded size immediately so the GPU border
 +     * never lags behind the 2D text window. */
@@ -8784,14 +8697,25 @@ index 7bf3559..1a97539 100644
 +        return;
 +    }
  
--    for (y = 0; y < DS_H; y++) {
--        if (n > 0 && lines[n - 1].scroll == sl->scroll[y]) {
--            lines[n - 1].y1 = (short)(y + 1);
--        } else {
--            lines[n].y0 = (short)y;
--            lines[n].y1 = (short)(y + 1);
--            lines[n].scroll = sl->scroll[y];
--            n++;
+-                if (emptyY != emptyE ||
+-                    (!emptyY && (side == 0 ? sl->lo[end] != sl->lo[y] : sl->hi[end] != sl->hi[y]))) {
+-                    break;
+-                }
+-            }
+-            if (x1 <= x0) {
+-                continue;
+-            }
+-            if (sQuadVertices + vertices + 6 > MAX_QUAD_VERTICES) {
+-                break;   /* (no room left in the frame's quads) */
+-            }
+-            /* (the DS's lines on the screen, as the slices have them) */
+-            y0 = y == 0 ? 0.0f : (float)(u32)((float)(y + top) * scale + 0.5f);
+-            y1 = end >= DS_H ? (float)SCREEN_H : (float)(u32)((float)(end + top) * scale + 0.5f);
+-            if (y1 > (float)SCREEN_H) {
+-                y1 = (float)SCREEN_H;
+-            }
+-            if (sConfig.flipV) {
+-                float t = y0;
 +    bx0 = pic->x0 + ((float)sb->x0 + 2.5f) * scale;
 +    bx1 = pic->x0 + ((float)sb->x1 - 2.5f) * scale;
 +    by0 = pic->y0 + ((float)sb->y0 + (float)sb->yOff + 2.5f) * scale;
@@ -8823,27 +8747,39 @@ index 7bf3559..1a97539 100644
 +        r *= ease;
 +        if (bx1 - bx0 < 8.0f || by1 - by0 < 8.0f) {
 +            return;
-         }
-     }
--    if (n < 2) {
--        return 0;   /* (no runs: not an effect) */
++        }
++    }
 +    if (r < 3.2f) {
 +        bScale = r / 3.2f;
 +        if (bScale < 0.35f) bScale = 0.35f;
-     }
--    if (scr != &sScreens[0] || scr->width > SLICE_TEX_H) {
--        slices_why(1, n);
--        return 0;
-+
++    }
+ 
+-                y0 = pic->y0 + pic->y1 - y1;
+-                y1 = pic->y0 + pic->y1 - t;
+-            }
+-            if (y1 <= y0) {
+-                continue;
+-            }
+-            for (k = 0; k < 6; k++) {
+-                NitroGx3dGpuVertex *v = &sQuads[sQuadVertices + vertices + k];
 +    if (sb->hasTip && (sb->tailSide == 1 || sb->tailSide == 2)) {
 +        bubble_tail_setup(&tg, sb->tailSide, bx0, by0, bx1, by1, r, nx0, nx1, tx, ty);
 +    } else {
 +        memset(&tg, 0, sizeof(tg));
-     }
--    if (base->x0 < -0.5f || base->x1 > W + 0.5f) {
--        slices_why(3, n);
--        return 0;
-+
++    }
+ 
+-                v->position[0] = corner[k][0] ? x1 : x0;
+-                v->position[1] = corner[k][1] ? y1 : y0;
+-                v->position[2] = 0.0f;
+-                v->position[3] = 1.0f;
+-                v->color[0] = (uint8_t)(rgba >> 24);
+-                v->color[1] = (uint8_t)(rgba >> 16);
+-                v->color[2] = (uint8_t)(rgba >> 8);
+-                v->color[3] = (uint8_t)rgba;
+-                v->uv[0] = 0.0f;
+-                v->uv[1] = 0.0f;
+-            }
+-            vertices += 6;
 +    vStart = sQuadVertices;
 +    if (sb->style == 1 || sb->style == 2) {
 +        push_styled_contour_bubble(bx0, by0, bx1, by1, (int)sb->style, ease, bScale, &tg);
@@ -8855,7 +8791,7 @@ index 7bf3559..1a97539 100644
 +            float sy = tg.by + 1.2f;
 +            push_color_tri(tg.nx0 - 0.6f, sy, 0x10182020u, tg.tx, tg.ty + 1.4f, 0x10182020u,
 +                           tg.nx1 + 0.6f, sy, 0x10182020u);
-+        }
+         }
 +
 +        /* 2. Soft outward AA halo + crisp LCD-scaled nested border silhouettes drawn BEHIND
 +         * pure white so no border edge can ever cross over white or choke skinny acute tails. */
@@ -8864,16 +8800,17 @@ index 7bf3559..1a97539 100644
 +        push_bubble_inset_layer(bx0, by0, bx1, by1, r, 0.85f * bScale, 0.52f * bScale, 0xB8C0CAFFu, &tg);
 +        push_bubble_inset_layer(bx0, by0, bx1, by1, r, 1.45f * bScale, 0.88f * bScale, 0xFFFFFFFFu, &tg);
      }
--    if (view.part != PICA_DRAW_ALL) {
--        slices_why(4, n);
--        return 0;
+-    if (vertices > 0) {
 +
 +    vCount = sQuadVertices - vStart;
 +    if (vCount > 0) {
-+        quad_combiner(0);
+         quad_combiner(0);
+-        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
 +        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA,
 +                       GPU_ONE, GPU_ONE_MINUS_SRC_ALPHA);
-+        NitroPort_PicaBindVertices(sQuads);
+         NitroPort_PicaBindVertices(sQuads);
+-        C3D_DrawArrays(GPU_TRIANGLES, sQuadVertices, vertices);
+-        sQuadVertices += vertices;
 +        C3D_DrawArrays(GPU_TRIANGLES, vStart, vCount);
 +        quad_combiner(1);
 +        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ONE_MINUS_SRC_ALPHA,
@@ -8961,28 +8898,63 @@ index 7bf3559..1a97539 100644
 +        }
 +    } else {
 +        sSpeedFxHoldVBlanks = 0;
-+    }
+     }
+-    NitroPort_PicaProfileMark("the H-blank effect's windows");
 +    return sSpeedFxAlpha;
-+}
-+
+ }
+ 
+-/* An H-blank effect's 3D (its lines scrolled apart: the grass's 96 slices
+- * of 2 lines going apart at a battle's start, the water's waves), drawn
+- * once into sSliceTex as the screen would have it unscrolled (on the
+- * colour behind it, or alpha 0: its rear plane, its polygons), then each of
+- * the DS's runs of lines from that at its own scroll: a textured quad a
+- * run, all in one draw, then the tint over them. The scene drawn again for each run (the way below,
+- * still for what this can't do) cost the GPU about 0.3 ms a run on top of
+- * its pixels, so the runs were taken together, 24 at most (12 an eye): a
+- * battle's start at 15 to 30 frames a second on a 3DS, with the slider up
+- * fewer, its slices 10 or 18 lines high instead of 2 (2026-11-04). Only
+- * where the texture can stand for the screen: what's behind the 3D all
+- * one colour, or a rear plane that hides it, or (an RGBA8 texture, no
+- * rear plane: the field's) the screen's own showing where the 3D drew
+- * nothing (its translucent pixels over nothing then drawn as they are,
+- * over the screen's black backdrop the same; over anything else darker
+- * than the runs: rare); the 3D inside the screen. Drawn at the screen's own pixels (the smooth
+- * 3D's 2x2 too: its texels doubled). Whether it was drawn so (else
+- * nothing was). */
+-static int draw_slices_eye(const Screen *scr, const LayerSet *set, const SliceLines *sl, const PicaView *screenView,
+-                           const PicaRect *pic, const PicaRect *base, float sx3, int top, float scale,
+-                           C3D_FrameBuf *fb, const C3D_Mtx *pixels, uint16_t rearColor, unsigned rearAlpha)
 +static int speed_fx_push_quad(int count,
 +                              float x0, float y0, u32 c0,
 +                              float x1, float y1, u32 c1,
 +                              float x2, float y2, u32 c2,
 +                              float x3, float y3, u32 c3)
-+{
+ {
+-    /* (the DS's runs of lines of the same scroll: sl's) */
+-    static struct {
+-        short y0, y1;
+-        float scroll;
+-    } lines[DS_H];
+-    extern u32 gpuCmdBufSize, gpuCmdBufOffset;
+-    const ComposeLayers *info = &set->info;
+-    C3D_FrameBuf *tfb = (C3D_FrameBuf *)sSliceFb;
+-    PicaView view = *screenView;
+-    float W = (float)scr->width;
+-    int n = 0, r, k, y, vertices = 0, dir, see;
+-    u32 fill;
 +    static const int idx[6] = { 0, 1, 2, 0, 2, 3 };
 +    float xs[4] = { x0, x1, x2, x3 };
 +    float ys[4] = { y0, y1, y2, y3 };
 +    u32 cs[4] = { c0, c1, c2, c3 };
 +    int i;
-+
+ 
+-    /* (behind the 3D, the picture all one colour where the 3D goes) */
+-    int plain = set->underColor >= 0 && base->x0 >= pic->x0 - 0.5f && base->x1 <= pic->x1 + 0.5f &&
+-                ((pic->x0 <= 0.5f && pic->x1 >= W - 0.5f) ||
+-                 sToRgb565[info->backdrop & 0x7FFF] == (uint16_t)set->underColor);
 +    if (sQuadVertices + count + 6 > MAX_QUAD_VERTICES) {
 +        return count;
-     }
--    if (!slices_ready()) {
--        slices_why(5, n);
--        return 0;
++    }
 +    for (i = 0; i < 6; i++) {
 +        int k = idx[i];
 +        NitroGx3dGpuVertex *v = &sQuads[sQuadVertices + count + i];
@@ -8997,15 +8969,7 @@ index 7bf3559..1a97539 100644
 +        v->color[3] = (uint8_t)cs[k];
 +        v->uv[0] = 0.0f;
 +        v->uv[1] = 0.0f;
-     }
--    /* (what's behind the 3D: hidden by its rear plane, or all one colour,
--     * the texture filled with it; or, the texture RGBA8 and no rear plane,
--     * the screen's own where the 3D drew nothing: the texture's alpha 0
--     * there, its pixels left out) */
--    see = rearAlpha < 31 && !plain;
--    if (see && !(sSliceRgba && rearAlpha == 0)) {
--        slices_why(2, n);
--        return 0;
++    }
 +    return count + 6;
 +}
 +
@@ -9021,11 +8985,7 @@ index 7bf3559..1a97539 100644
 +
 +    if (sQuadVertices + count + 3 > MAX_QUAD_VERTICES) {
 +        return count;
-     }
--    if (sSliceVertices + 6 * n > SLICE_VERTICES || sQuadVertices + 6 * 2 > MAX_QUAD_VERTICES ||
--        gpuCmdBufSize - gpuCmdBufOffset < 4096u) {
--        slices_why(6, n);
--        return 0;
++    }
 +    for (i = 0; i < 3; i++) {
 +        NitroGx3dGpuVertex *v = &sQuads[sQuadVertices + count + i];
 +
@@ -9039,26 +8999,10 @@ index 7bf3559..1a97539 100644
 +        v->color[3] = (uint8_t)cs[i];
 +        v->uv[0] = 0.0f;
 +        v->uv[1] = 0.0f;
-     }
--    slices_why(0, n);
--    /* The runs' quads: run r's rows (the DS's lines on the screen, as the
--     * runs below have them), its place moved by its scroll; each pixel
--     * from the texture where it was unscrolled. Screen pixel (x, y) is the
--     * framebuffer's (240 - 1 - y, width - 1 - x), the texture's texel too
--     * (its row t at v = (t + 0.5) / 512: see draw_screen's picture). */
--    for (r = 0; r < n; r++) {
--        static const int corner[6][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 0 }, { 1, 1 }, { 0, 1 } };
--        /* (moved by whole pixels: each pixel's middle a texel's, never
--         * between two, where the GPU's nearest could take either) */
--        float dx = floorf(-lines[r].scroll * sx3 + 0.5f);
--        float x0 = base->x0 + dx, x1 = base->x1 + dx, y0, y1;
++    }
 +    return count + 3;
 +}
- 
--        y0 = lines[r].y0 == 0 ? 0.0f : (float)(u32)((float)(lines[r].y0 + top) * scale + 0.5f);
--        y1 = lines[r].y1 >= DS_H ? (float)SCREEN_H : (float)(u32)((float)(lines[r].y1 + top) * scale + 0.5f);
--        if (x0 < 0.0f) {
--            x0 = 0.0f;
++
 +static int speed_fx_push_rect(int count, float x0, float y0, float x1, float y1, u32 c)
 +{
 +    return speed_fx_push_quad(count, x0, y0, c, x1, y0, c, x1, y1, c, x0, y1, c);
@@ -9096,7 +9040,10 @@ index 7bf3559..1a97539 100644
 +                           w, bandY, cCarrierMid, 0.0f, bandY, cCarrierMid);
 +    n = speed_fx_push_quad(n, 0.0f, bandY, cCarrierMid, w, bandY, cCarrierMid,
 +                           w, yBot, cCarrierZero, 0.0f, yBot, cCarrierZero);
-+
+ 
+-    for (y = 0; y < DS_H; y++) {
+-        if (n > 0 && lines[n - 1].scroll == sl->scroll[y]) {
+-            lines[n - 1].y1 = (short)(y + 1);
 +    /* Subtle NTSC magenta/cyan chroma-bleed hairlines. */
 +    for (i = 0; i < 2; i++) {
 +        u32 hCh = speed_fx_hash(frameSeed ^ ((u32)i * 0x27D4EB2Du + 0x9E3779B9u));
@@ -9113,7 +9060,11 @@ index 7bf3559..1a97539 100644
 +        if (i == 0) {
 +            cL = speed_fx_rgba(255, 76, 128, ca);
 +            cR = speed_fx_rgba(255, 76, 128, ca >> 2);
-+        } else {
+         } else {
+-            lines[n].y0 = (short)y;
+-            lines[n].y1 = (short)(y + 1);
+-            lines[n].scroll = sl->scroll[y];
+-            n++;
 +            cL = speed_fx_rgba(72, 224, 255, ca >> 2);
 +            cR = speed_fx_rgba(72, 224, 255, ca);
 +        }
@@ -9146,8 +9097,6 @@ index 7bf3559..1a97539 100644
 +        if (sx1 <= sx0 + 1.0f || a <= 0) {
 +            continue;
          }
--        if (x1 > W) {
--            x1 = W;
 +        if (kind < 10u) {
 +            uint8_t lum = (uint8_t)(232u + ((hsh >> 24) & 23u));
 +            cL = speed_fx_rgba(lum, (uint8_t)(lum < 252 ? lum + 3 : 255), 255, a);
@@ -9161,11 +9110,15 @@ index 7bf3559..1a97539 100644
 +        } else {
 +            cL = speed_fx_rgba(76, 226, 255, (a * 165) >> 8);
 +            cR = speed_fx_rgba(76, 226, 255, (a * 52) >> 8);
-         }
--        if (y1 > (float)SCREEN_H) {
--            y1 = (float)SCREEN_H;
++        }
 +        n = speed_fx_push_hstreak(n, sx0, sy, sx1, sy + 1.0f, cL, cR);
-+    }
+     }
+-    if (n < 2) {
+-        return 0;   /* (no runs: not an effect) */
+-    }
+-    if (scr != &sScreens[0] || scr->width > SLICE_TEX_H) {
+-        slices_why(1, n);
+-        return 0;
 +    return n;
 +}
 +
@@ -9220,30 +9173,21 @@ index 7bf3559..1a97539 100644
 +                n = speed_fx_push_rect(n, fx + 1.5f, y, fx + 4.8f, y + 1.5f, cf);
 +                n = speed_fx_push_rect(n, fx + 1.5f, y + 3.0f, fx + 4.0f, y + 4.5f, cf);
 +            }
-         }
--        if (x1 <= x0 || y1 <= y0) {
--            continue;
++        }
 +        if (aTri0 > 0 || aTri1 > 0) {
 +            u32 ct0 = pass == 0 ? cTriShad : cTri0;
 +            u32 ct1 = pass == 0 ? cTriShad : cTri1;
 +            float tx = triX + dx;
 +            n = speed_fx_push_tri(n, tx, y, ct0, tx + 5.5f, y + 3.5f, ct0, tx, y + 7.0f, ct0);
 +            n = speed_fx_push_tri(n, tx + 7.0f, y, ct1, tx + 12.5f, y + 3.5f, ct1, tx + 7.0f, y + 7.0f, ct1);
-         }
--        for (k = 0; k < 6; k++) {
--            NitroGx3dGpuVertex *v = &sSliceVerts[sSliceVertices + vertices + k];
--            float x = corner[k][0] ? x1 : x0, y = corner[k][1] ? y1 : y0;
-+    }
++        }
+     }
+-    if (base->x0 < -0.5f || base->x1 > W + 0.5f) {
+-        slices_why(3, n);
+-        return 0;
 +    return n;
 +}
- 
--            v->position[0] = x;
--            v->position[1] = y;
--            v->position[2] = 0.0f;
--            v->position[3] = 1.0f;
--            v->color[0] = v->color[1] = v->color[2] = v->color[3] = 255;
--            v->uv[0] = ((float)SCREEN_H - y) / (float)SLICE_TEX_W;
--            v->uv[1] = (W - (x - dx)) / (float)SLICE_TEX_H;
++
 +/* stereo: draw_screen's (the left eye's negative, the right's positive; 0:
 + * no stereo). */
 +static void draw_speed_effect_tape(const Screen *scr, float stereo)
@@ -9259,10 +9203,16 @@ index 7bf3559..1a97539 100644
 +
 +    if (scr != &sScreens[0] || sSpeedFxAlpha <= 0) {
 +        return;
-+    }
+     }
+-    if (view.part != PICA_DRAW_ALL) {
+-        slices_why(4, n);
+-        return 0;
 +    if (gpuCmdBufSize - gpuCmdBufOffset < 1024u) {
 +        return;
-+    }
+     }
+-    if (!slices_ready()) {
+-        slices_why(5, n);
+-        return 0;
 +    w = (float)scr->width;
 +    h = (float)SCREEN_H;
 +    phase = sSpeedFxPhaseVBlank;
@@ -9335,26 +9285,17 @@ index 7bf3559..1a97539 100644
 +        } else {
 +            cL = speed_fx_rgba(242, 248, 255, ba);
 +            cR = speed_fx_rgba(220, 230, 240, ba >> 2);
-         }
--        vertices += 6;
++        }
 +        n = speed_fx_push_hstreak(n, bx0, by, bx1, by + 1.0f, cL, cR);
      }
--    /* 1. The 3D into the texture, unscrolled: the texture's depth/stencil
--     * and colour filled first (the colour behind the 3D, or alpha 0), a
--     * fill queued after what's drawn so far (the cut). */
--    fill = see ? 0u : !plain ? (sSliceRgba ? 0x000000FFu : 0u)
--                            : sSliceRgba ? rgba_of_565(set->underColor) : (u32)set->underColor & 0xFFFFu;
--    NitroPort_PicaCut("the 2D behind");
--    C3D_FrameBufClear(tfb, C3D_CLEAR_ALL, fill, 0xFFFFFFFFu);
--    C3D_SetFrameBuf(tfb);
--    C3D_SetViewport(0, 0, SCREEN_H, (u32)scr->width);
--    NitroPort_PicaSetView(pixels, 0.0f, 1.0f);
--    C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
--    C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
--    C3D_AlphaTest(false, GPU_ALWAYS, 0);
--    if (rearAlpha) {
--        /* (2. as the runs below have it: the clear colour, blended by its
--         * alpha) */
+-    /* (what's behind the 3D: hidden by its rear plane, or all one colour,
+-     * the texture filled with it; or, the texture RGBA8 and no rear plane,
+-     * the screen's own where the 3D drew nothing: the texture's alpha 0
+-     * there, its pixels left out) */
+-    see = rearAlpha < 31 && !plain;
+-    if (see && !(sSliceRgba && rearAlpha == 0)) {
+-        slices_why(2, n);
+-        return 0;
 +
 +    /* 5. Brief, subtle tape-engage servo-lock ripple on ZL down (~0.2 s). */
 +    if (sSpeedFxKick > 0) {
@@ -9366,7 +9307,11 @@ index 7bf3559..1a97539 100644
 +                               speed_fx_rgba(248, 252, 255, (ka * 96) >> 8));
 +        n = speed_fx_push_rect(n, 0.0f, tearY + 1.0f, w, tearY + 2.0f,
 +                               speed_fx_rgba(72, 226, 255, (ka * 56) >> 8));
-+    }
+     }
+-    if (sSliceVertices + 6 * n > SLICE_VERTICES || sQuadVertices + 6 * 2 > MAX_QUAD_VERTICES ||
+-        gpuCmdBufSize - gpuCmdBufOffset < 4096u) {
+-        slices_why(6, n);
+-        return 0;
 +
 +    /* 6. Auto-dimming top-right VCR OSD ("FF >>" on engage -> quiet ">>" watermark).
 +     *    Reserves the rightmost 24 px for the DS Wi-Fi signal icon (matching
@@ -9378,12 +9323,27 @@ index 7bf3559..1a97539 100644
 +                              : (w - 26.0f);
 +        n = speed_fx_push_osd_ff(n, osdRightX + eyePx * 0.55f + jitterX, 7.0f,
 +                                 alpha, phase, sSpeedFxHoldVBlanks);
-+    }
-+
+     }
+-    slices_why(0, n);
+-    /* The runs' quads: run r's rows (the DS's lines on the screen, as the
+-     * runs below have them), its place moved by its scroll; each pixel
+-     * from the texture where it was unscrolled. Screen pixel (x, y) is the
+-     * framebuffer's (240 - 1 - y, width - 1 - x), the texture's texel too
+-     * (its row t at v = (t + 0.5) / 512: see draw_screen's picture). */
+-    for (r = 0; r < n; r++) {
+-        static const int corner[6][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 0 }, { 1, 1 }, { 0, 1 } };
+-        /* (moved by whole pixels: each pixel's middle a texel's, never
+-         * between two, where the GPU's nearest could take either) */
+-        float dx = floorf(-lines[r].scroll * sx3 + 0.5f);
+-        float x0 = base->x0 + dx, x1 = base->x1 + dx, y0, y1;
+ 
+-        y0 = lines[r].y0 == 0 ? 0.0f : (float)(u32)((float)(lines[r].y0 + top) * scale + 0.5f);
+-        y1 = lines[r].y1 >= DS_H ? (float)SCREEN_H : (float)(u32)((float)(lines[r].y1 + top) * scale + 0.5f);
+-        if (x0 < 0.0f) {
+-            x0 = 0.0f;
 +    if (n > 0) {
-         quad_combiner(0);
-         C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
--        quad(base->x0, base->y0, base->x1, base->y1, -1.0f, 0, 0, 0, 0, rgba_of(rearColor, rearAlpha * 255u / 31u));
++        quad_combiner(0);
++        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
 +        NitroPort_PicaBindVertices(sQuads);
 +        C3D_DrawArrays(GPU_TRIANGLES, sQuadVertices, n);
 +        sQuadVertices += n;
@@ -9417,34 +9377,21 @@ index 7bf3559..1a97539 100644
 +    if (!sFpsTexReady) {
 +        if (!C3D_TexInit(&sFpsTex, FPS_TEX_W, FPS_TEX_H, GPU_RGBA8)) {
 +            return;
-+        }
+         }
+-        if (x1 > W) {
+-            x1 = W;
 +        C3D_TexSetFilter(&sFpsTex, GPU_NEAREST, GPU_NEAREST);
 +        C3D_TexSetWrap(&sFpsTex, GPU_CLAMP_TO_EDGE, GPU_CLAMP_TO_EDGE);
 +        memset(sFpsTex.data, 0, (size_t)FPS_TEX_W * (size_t)FPS_TEX_H * sizeof(uint32_t));
 +        sFpsTexReady = 1;
-     }
--    view.fb = tfb;
--    for (dir = 0; dir < 4; dir++) {
--        view.edgeFb[dir] = NULL;
++    }
 +    if (fps < 0) fps = 0;
 +    if (fps > 999) fps = 999;
 +    if (fps == sFpsTexVal) {
 +        return;
-     }
--    view.viewWidth = SCREEN_H;
--    view.viewHeight = scr->width;
--    view.rect = *base;
--    view.again = 0;
--    view.scissor = 0;
--    view.band = 0;
--    {
--        u32 before = gpuCmdBufSize - gpuCmdBufOffset;
++    }
 +    sFpsTexVal = fps;
- 
--        NitroPort_PicaDrawScene(&view);
--        /* (the whole scene's, as the first run's below) */
--        if (before > gpuCmdBufSize - gpuCmdBufOffset) {
--            sSceneWords = before - (gpuCmdBufSize - gpuCmdBufOffset);
++
 +    for (y = 0; y < FPS_BADGE_H; y++) {
 +        for (x = 0; x < FPS_BADGE_W; x++) {
 +            int corner = (x == 0 || x == FPS_BADGE_W - 1) && (y == 0 || y == FPS_BADGE_H - 1);
@@ -9457,39 +9404,9 @@ index 7bf3559..1a97539 100644
 +                buf[y * FPS_BADGE_W + x] = 0x102840C8u;
 +            }
          }
-     }
--    NitroPort_PicaProfileMark("the 3D into the slices' texture");
--    /* 2. The runs from it onto the screen (switching back writes the
--     * texture's pixels out; binding it clears the GPU's texture cache):
--     * where the 3D drew nothing, with the screen's own behind it, those
--     * pixels left out (alpha 0). Then the 3D's tint over each run's place,
--     * as the runs below have it (the same quads, one colour). */
--    C3D_SetFrameBuf(fb);
--    C3D_SetViewport(0, 0, fb->width, fb->height);
--    NitroPort_PicaSetView(pixels, 0.0f, 1.0f);
--    C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
--    C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
--    if (vertices > 0) {
--        C3D_TexBind(0, &sSliceTex);
--        quad_combiner(1);
--        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
--        C3D_AlphaTest(see != 0, GPU_GREATER, 0);
--        NitroPort_PicaBindVertices(sSliceVerts);
--        C3D_DrawArrays(GPU_TRIANGLES, sSliceVertices, vertices);
--        C3D_AlphaTest(false, GPU_ALWAYS, 0);
--        C3D_TexBind(0, NULL);   /* (not left on while the next eye draws into it) */
--        if (info->tint3d == 2 || info->tint3d == 3) {
--            u32 a = (u32)(info->evy > 16 ? 16 : info->evy) * 255u / 16u;
--            C3D_TexEnv *env = C3D_GetTexEnv(0);
--
--            /* (tint_3d's colour; the constant's 0xAABBGGRR) */
--            C3D_TexEnvInit(env);
--            C3D_TexEnvColor(env, (a << 24) | (info->tint3d == 2 ? 0x00FFFFFFu : 0u));
--            C3D_TexEnvSrc(env, C3D_Both, GPU_CONSTANT, 0, 0);
--            C3D_TexEnvFunc(env, C3D_Both, GPU_REPLACE);
--            C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
--            C3D_DrawArrays(GPU_TRIANGLES, sSliceVertices, vertices);
--            quad_combiner(0);
+-        if (y1 > (float)SCREEN_H) {
+-            y1 = (float)SCREEN_H;
++    }
 +    if (fps >= 100) {
 +        glyphs[n++] = (fps / 100) % 10;
 +        glyphs[n++] = (fps / 10) % 10;
@@ -9531,50 +9448,83 @@ index 7bf3559..1a97539 100644
 +            }
 +            gx += (g < 0 && i == 3) ? 4 : 6;
          }
--        sSliceVertices += vertices;
-     }
--    if (n > sFrameLineRuns) {
--        sFrameLineRuns = n;
+-        if (x1 <= x0 || y1 <= y0) {
+-            continue;
++    }
 +    dst = (uint32_t *)sFpsTex.data;
 +    for (y = 0; y < FPS_BADGE_H; y++) {
 +        uint32_t *dstTileRow = dst + (size_t)(y >> 3) * (size_t)FPS_TEX_W * 8u;
 +        const uint8_t *mRow = sMorton8[y & 7];
 +        for (x = 0; x < FPS_BADGE_W; x++) {
 +            dstTileRow[((x >> 3) << 6) + mRow[x & 7]] = buf[y * FPS_BADGE_W + x];
-+        }
-     }
--    NitroPort_PicaProfileMark("the 3D's slices");
--    return 1;
+         }
+-        for (k = 0; k < 6; k++) {
+-            NitroGx3dGpuVertex *v = &sSliceVerts[sSliceVertices + vertices + k];
+-            float x = corner[k][0] ? x1 : x0, y = corner[k][1] ? y1 : y0;
++    }
 +    C3D_TexFlush(&sFpsTex);
- }
++}
  
--/* (draw_slices_eye, the right eye the left's way: both from the texture,
-- * or both a run at a time) */
--static int draw_slices(const Screen *scr, int eye, const LayerSet *set, const SliceLines *sl, const PicaView *screenView,
--                       const PicaRect *pic, const PicaRect *base, float sx3, int top, float scale, C3D_FrameBuf *fb,
--                       const C3D_Mtx *pixels, uint16_t rearColor, unsigned rearAlpha)
+-            v->position[0] = x;
+-            v->position[1] = y;
+-            v->position[2] = 0.0f;
+-            v->position[3] = 1.0f;
+-            v->color[0] = v->color[1] = v->color[2] = v->color[3] = 255;
+-            v->uv[0] = ((float)SCREEN_H - y) / (float)SLICE_TEX_W;
+-            v->uv[1] = (W - (x - dx)) / (float)SLICE_TEX_H;
+-        }
+-        vertices += 6;
 +static void draw_fps_counter(const Screen *scr, int eye)
- {
--    int drawn;
++{
 +    float u1, vTop, vBot, x0, y0;
- 
--    if (eye == 1 && sSliceLeft == 0) {
--        return 0;
++
 +    if (scr != &sScreens[0]) {
 +        return;
      }
--    drawn = draw_slices_eye(scr, set, sl, screenView, pic, base, sx3, top, scale, fb, pixels, rearColor, rearAlpha);
--    if (eye == 0) {
--        sSliceLeft = drawn;
+-    /* 1. The 3D into the texture, unscrolled: the texture's depth/stencil
+-     * and colour filled first (the colour behind the 3D, or alpha 0), a
+-     * fill queued after what's drawn so far (the cut). */
+-    fill = see ? 0u : !plain ? (sSliceRgba ? 0x000000FFu : 0u)
+-                            : sSliceRgba ? rgba_of_565(set->underColor) : (u32)set->underColor & 0xFFFFu;
+-    NitroPort_PicaCut("the 2D behind");
+-    C3D_FrameBufClear(tfb, C3D_CLEAR_ALL, fill, 0xFFFFFFFFu);
+-    C3D_SetFrameBuf(tfb);
+-    C3D_SetViewport(0, 0, SCREEN_H, (u32)scr->width);
+-    NitroPort_PicaSetView(pixels, 0.0f, 1.0f);
+-    C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
+-    C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
+-    C3D_AlphaTest(false, GPU_ALWAYS, 0);
+-    if (rearAlpha) {
+-        /* (2. as the runs below have it: the clear colour, blended by its
+-         * alpha) */
+-        quad_combiner(0);
+-        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
+-        quad(base->x0, base->y0, base->x1, base->y1, -1.0f, 0, 0, 0, 0, rgba_of(rearColor, rearAlpha * 255u / 31u));
 +    (void)eye;
 +    if (!NitroPort_Option(NITRO_OPT_FPS_COUNTER)) {
 +        return;
      }
--    return drawn;
+-    view.fb = tfb;
+-    for (dir = 0; dir < 4; dir++) {
+-        view.edgeFb[dir] = NULL;
 +    fps_counter_update_tex(sFpsValue);
 +    if (!sFpsTexReady) {
 +        return;
-+    }
+     }
+-    view.viewWidth = SCREEN_H;
+-    view.viewHeight = scr->width;
+-    view.rect = *base;
+-    view.again = 0;
+-    view.scissor = 0;
+-    view.band = 0;
+-    {
+-        u32 before = gpuCmdBufSize - gpuCmdBufOffset;
+-
+-        NitroPort_PicaDrawScene(&view);
+-        /* (the whole scene's, as the first run's below) */
+-        if (before > gpuCmdBufSize - gpuCmdBufOffset) {
+-            sSceneWords = before - (gpuCmdBufSize - gpuCmdBufOffset);
+-        }
 +    u1 = (float)FPS_BADGE_W / (float)FPS_TEX_W;
 +    vTop = 1.0f;
 +    vBot = 1.0f - (float)FPS_BADGE_H / (float)FPS_TEX_H;
@@ -9582,32 +9532,53 @@ index 7bf3559..1a97539 100644
 +        float t = vTop;
 +        vTop = vBot;
 +        vBot = t;
-+    }
+     }
+-    NitroPort_PicaProfileMark("the 3D into the slices' texture");
+-    /* 2. The runs from it onto the screen (switching back writes the
+-     * texture's pixels out; binding it clears the GPU's texture cache):
+-     * where the 3D drew nothing, with the screen's own behind it, those
+-     * pixels left out (alpha 0). Then the 3D's tint over each run's place,
+-     * as the runs below have it (the same quads, one colour). */
+-    C3D_SetFrameBuf(fb);
+-    C3D_SetViewport(0, 0, fb->width, fb->height);
+-    NitroPort_PicaSetView(pixels, 0.0f, 1.0f);
+-    C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
+-    C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
+-    if (vertices > 0) {
+-        C3D_TexBind(0, &sSliceTex);
+-        quad_combiner(1);
+-        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
+-        C3D_AlphaTest(see != 0, GPU_GREATER, 0);
+-        NitroPort_PicaBindVertices(sSliceVerts);
+-        C3D_DrawArrays(GPU_TRIANGLES, sSliceVertices, vertices);
+-        C3D_AlphaTest(false, GPU_ALWAYS, 0);
+-        C3D_TexBind(0, NULL);   /* (not left on while the next eye draws into it) */
+-        if (info->tint3d == 2 || info->tint3d == 3) {
+-            u32 a = (u32)(info->evy > 16 ? 16 : info->evy) * 255u / 16u;
+-            C3D_TexEnv *env = C3D_GetTexEnv(0);
 +    x0 = (float)(scr->width - FPS_BADGE_W - 24);
 +    y0 = 4.0f;
 +    C3D_TexBind(0, &sFpsTex);
 +    quad_combiner(1);
 +    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
 +    quad(x0, y0, x0 + (float)FPS_BADGE_W, y0 + (float)FPS_BADGE_H, 0.0f, 0.0f, vTop, u1, vBot, 0xFFFFFFFFu);
- }
- 
--/* (draw_screen's step 5b) Engine A's sprites the compositor draws
-- * (ComposeLayers.gpuObjCount), when there are: cut to a BG's band where
-- * one's closing (its lines bandY to bandR - 1, of rows). With some behind
-- * the layer in front of the 3D (ComposeLayers.gpuObjsUnder: a band's BG,
-- * or the text box): those (behind, step 5, before that layer; not cut: a
-- * weather's drops over the field) or the others only. */
--static void draw_gpu_objs_step(const ComposeLayers *info, const LayerSet *set, const NitroGx3dScene *scene,
--                               const PicaRect *pic, float scale, int rows, int bandY, int bandR, int linear,
--                               int behind)
-+int NitroPort_BattleCursorGpuEnabled(void)
- {
--    int under = info->gpuObjsUnder;
-+    return __atomic_load_n(&sReady, __ATOMIC_ACQUIRE);
 +}
  
--    if (behind && !under) {
--        return;
+-            /* (tint_3d's colour; the constant's 0xAABBGGRR) */
+-            C3D_TexEnvInit(env);
+-            C3D_TexEnvColor(env, (a << 24) | (info->tint3d == 2 ? 0x00FFFFFFu : 0u));
+-            C3D_TexEnvSrc(env, C3D_Both, GPU_CONSTANT, 0, 0);
+-            C3D_TexEnvFunc(env, C3D_Both, GPU_REPLACE);
+-            C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
+-            C3D_DrawArrays(GPU_TRIANGLES, sSliceVertices, vertices);
+-            quad_combiner(0);
+-        }
+-        sSliceVertices += vertices;
++int NitroPort_BattleCursorGpuEnabled(void)
++{
++    return __atomic_load_n(&sReady, __ATOMIC_ACQUIRE);
++}
++
 +static float battle_cursor_dist_seg(float px, float py, float ax, float ay, float bx, float by)
 +{
 +    float vx = bx - ax, vy = by - ay;
@@ -9620,38 +9591,42 @@ index 7bf3559..1a97539 100644
 +        dy = py - ay;
 +        return sqrtf(dx * dx + dy * dy);
      }
--    if (info->gpuObjCount >= 0 && set->objTex && set->objCount > 0) {
--        /* (a BG's band closing, or closed further than the game has it
--         * (bg_band_rows: going on closing as the game holds it): the
--         * sprites in it only, the cut-in's wind and Pokemon closed away
--         * with it; over the field the dots and the Pokemon's parts
--         * showed for a few frames after it closed, 2026-11-01) */
--        sObjClip.on = !behind && info->gpuCircle == 3 &&
--                      (sBgBand.vTop > 0.0f || sBgBand.vBottom > 0.0f || sBgBand.y > (float)sBgBand.wantY + 0.5f ||
--                       sBgBand.r < (float)sBgBand.wantR - 0.5f);
--        if (sObjClip.on) {
--            sObjClip.y0 = pic->y0 + (float)(sConfig.flipV ? rows - bandR : bandY) * scale;
--            sObjClip.y1 = pic->y0 + (float)(sConfig.flipV ? rows - bandY : bandR) * scale;
+-    if (n > sFrameLineRuns) {
+-        sFrameLineRuns = n;
 +    c2 = vx * vx + vy * vy;
 +    if (c2 <= c1) {
 +        dx = px - bx;
 +        dy = py - by;
 +        return sqrtf(dx * dx + dy * dy);
-+    }
+     }
+-    NitroPort_PicaProfileMark("the 3D's slices");
+-    return 1;
 +    t = c1 / c2;
 +    dx = px - (ax + t * vx);
 +    dy = py - (ay + t * vy);
 +    return sqrtf(dx * dx + dy * dy);
-+}
-+
+ }
+ 
+-/* (draw_slices_eye, the right eye the left's way: both from the texture,
+- * or both a run at a time) */
+-static int draw_slices(const Screen *scr, int eye, const LayerSet *set, const SliceLines *sl, const PicaView *screenView,
+-                       const PicaRect *pic, const PicaRect *base, float sx3, int top, float scale, C3D_FrameBuf *fb,
+-                       const C3D_Mtx *pixels, uint16_t rearColor, unsigned rearAlpha)
 +static float battle_cursor_smoothstep(float e0, float e1, float x)
-+{
+ {
+-    int drawn;
 +    float t = (x - e0) / (e1 - e0);
 +    if (t < 0.0f) t = 0.0f;
 +    if (t > 1.0f) t = 1.0f;
 +    return t * t * (3.0f - 2.0f * t);
 +}
-+
+ 
+-    if (eye == 1 && sSliceLeft == 0) {
+-        return 0;
+-    }
+-    drawn = draw_slices_eye(scr, set, sl, screenView, pic, base, sx3, top, scale, fb, pixels, rearColor, rearAlpha);
+-    if (eye == 0) {
+-        sSliceLeft = drawn;
 +/* Synthesize a crisp, anti-aliased 32x32 premultiplied RGBA8 corner bracket
 + * matching BW2's octagonal 0x1a8 silhouette and palette (DS coords [-2..18],
 + * 1.28 texels per 3DS pixel for shimmer-free sub-pixel GPU_LINEAR sampling). */
@@ -9709,22 +9684,47 @@ index 7bf3559..1a97539 100644
 +            if (pb > 255u) pb = 255u;
 +            if (pa > 255u) pa = 255u;
 +            dstTileRow[((tx >> 3) << 6) + mRow[tx & 7]] = (pr << 24) | (pg << 16) | (pb << 8) | pa;
-         }
--        if (!sObjClip.on || sObjClip.y1 > sObjClip.y0) {
--            draw_gpu_objs(set, scene, pic, scale, (pic->y1 - pic->y0) / (float)rows, linear, under, behind);
-+    }
-+}
-+
++        }
+     }
+-    return drawn;
+ }
+ 
+-/* (draw_screen's step 5b) Engine A's sprites the compositor draws
+- * (ComposeLayers.gpuObjCount), when there are: cut to a BG's band where
+- * one's closing (its lines bandY to bandR - 1, of rows). With some behind
+- * the layer in front of the 3D (ComposeLayers.gpuObjsUnder: a band's BG,
+- * or the text box): those (behind, step 5, before that layer; not cut: a
+- * weather's drops over the field) or the others only. */
+-static void draw_gpu_objs_step(const ComposeLayers *info, const LayerSet *set, const NitroGx3dScene *scene,
+-                               const PicaRect *pic, float scale, int rows, int bandY, int bandR, int linear,
+-                               int behind)
 +static void draw_battle_cursor(const Screen *scr, const ComposeLayers *info, const PicaRect *pic, float scale)
-+{
+ {
+-    int under = info->gpuObjsUnder;
 +    int texChanged = 0;
 +    int i;
 +    float phase, d;
 +    float baseU0, baseU1, baseVTop, baseVBot;
-+
+ 
+-    if (behind && !under) {
 +    if (scr != &sScreens[1] || sMenuNow || info == NULL || info->displayOff) {
-+        return;
-+    }
+         return;
+     }
+-    if (info->gpuObjCount >= 0 && set->objTex && set->objCount > 0) {
+-        /* (a BG's band closing, or closed further than the game has it
+-         * (bg_band_rows: going on closing as the game holds it): the
+-         * sprites in it only, the cut-in's wind and Pokemon closed away
+-         * with it; over the field the dots and the Pokemon's parts
+-         * showed for a few frames after it closed, 2026-11-01) */
+-        sObjClip.on = !behind && info->gpuCircle == 3 &&
+-                      (sBgBand.vTop > 0.0f || sBgBand.vBottom > 0.0f || sBgBand.y > (float)sBgBand.wantY + 0.5f ||
+-                       sBgBand.r < (float)sBgBand.wantR - 0.5f);
+-        if (sObjClip.on) {
+-            sObjClip.y0 = pic->y0 + (float)(sConfig.flipV ? rows - bandR : bandY) * scale;
+-            sObjClip.y1 = pic->y0 + (float)(sConfig.flipV ? rows - bandY : bandR) * scale;
+-        }
+-        if (!sObjClip.on || sObjClip.y1 > sObjClip.y0) {
+-            draw_gpu_objs(set, scene, pic, scale, (pic->y1 - pic->y0) / (float)rows, linear, under, behind);
 +    if (!NitroPort_BattleCursorSnapshot(&sBattleCursorSnap, sBattleCursorTexSeq, &texChanged)) {
 +        return;
 +    }
@@ -10475,20 +10475,18 @@ index 7bf3559..1a97539 100644
 +
 +        if (c == 0u) {
 +            continue;
-+        }
-+        if (seen <= loRank && seen + c > loRank) {
-+            loPos = (float)b + ((float)(loRank - seen) + 0.5f) / (float)c;
          }
 -        if (seen <= total - total / 20u - 1u && seen + hist[b] > total - total / 20u - 1u) {
 -            hi = (uint32_t)b;
-+        if (seen <= hiRank && seen + c > hiRank) {
-+            hiPos = (float)b + ((float)(hiRank - seen) + 0.5f) / (float)c;
++        if (seen <= loRank && seen + c > loRank) {
++            loPos = (float)b + ((float)(loRank - seen) + 0.5f) / (float)c;
          }
 -        seen += hist[b];
++        if (seen <= hiRank && seen + c > hiRank) {
++            hiPos = (float)b + ((float)(hiRank - seen) + 0.5f) / (float)c;
++        }
 +        seen += c;
-     }
--    /* (each bin's middle: 2 to the (bin + 0.5) / 16) */
--    return exp2f(((float)(lo + hi) * 0.5f + 0.5f) / 16.0f);
++    }
 +    /* Exact inverse of bin = (w.u >> 18) - (127 << 5): w = (1 + mant/32) * 2^oct,
 +     * bounded to [minW, maxW] so flat single-bin planes report zero spread. */
 +    {
@@ -10515,7 +10513,9 @@ index 7bf3559..1a97539 100644
 +        }
 +        *nearOut = nearW;
 +        *farOut = farW;
-+    }
+     }
+-    /* (each bin's middle: 2 to the (bin + 0.5) / 16) */
+-    return exp2f(((float)(lo + hi) * 0.5f + 0.5f) / 16.0f);
 +    return 1;
  }
  
@@ -11505,7 +11505,7 @@ index 7bf3559..1a97539 100644
          Screen *scr = &sScreens[s];
          int screen3d = (s == 0) == (aOnTop != 0);
          u32 target = vblanks + 1u;
-@@ -5669,18 +11973,59 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5669,18 +11973,87 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          if (!(drawn & (1 << s))) {
              continue;
          }
@@ -11519,16 +11519,39 @@ index 7bf3559..1a97539 100644
 +             * presents monotonically on the next free VBlank (never colliding
 +             * with an already-queued frame); hyper speed locks to sLastFfTarget
 +             * + composeEvery so 1-VBlank wakeup jitter never adds an extra 50 ms slip. */
++            u32 dropNow = (s == 0) ? __atomic_load_n(&sUpperPresentDropped, __ATOMIC_RELAXED) : sLastTimedDropSeen;
++            int hadDrop = (s == 0 && dropNow != sLastTimedDropSeen);
 +            sTimed++;
 +            sMidBefore = 0;
 +            if (s == 0) {
-+                sLastTimedDropSeen = __atomic_load_n(&sUpperPresentDropped, __ATOMIC_RELAXED);
++                sLastTimedDropSeen = dropNow;
 +            }
 +            if (fastFwd && s == 0) {
 +                target = ff_pace_target(vblanks, (u32)NitroPort_SpeedComposeEvery());
 +            } else if (fastFwd) {
 +                target = vblanks + 1u;
 +            } else {
++                /* Let native 60 Hz scenes (e.g. battles) decay any leftover high
++                 * sLag from a prior transition when frames are presenting cleanly. */
++                if (!sLagPinned && sLag > 1) {
++                    if (!hadDrop && scr->npending == 0) {
++                        sOnTime++;
++                    } else if (sOnTime > 2) {
++                        sOnTime -= 2;
++                    } else {
++                        sOnTime = 0;
++                    }
++                    if (sLoweredRecently && sTimed - sLoweredAt >= 600u) {
++                        sLowerAfter = LAG_LOWER_AFTER;
++                        sLoweredRecently = 0;
++                    }
++                    if (sOnTime >= sLowerAfter) {
++                        sLag--;
++                        sOnTime = 0;
++                        sLoweredRecently = 1;
++                        sLoweredAt = sTimed;
++                    }
++                }
 +                target = vblanks + 1u;
 +                if (scr->npending > 0) {
 +                    u32 lastTgt = scr->pending[scr->npending - 1].target;
@@ -11543,17 +11566,22 @@ index 7bf3559..1a97539 100644
               * scene. */
 -            u32 gpuVBlanks = (u32)(sLastGpuTicks / (u64)(SYSCLOCK_ARM11 / 60));
 +            u32 dropNow = __atomic_load_n(&sUpperPresentDropped, __ATOMIC_RELAXED);
-+            if (dropNow != sLastTimedDropSeen) {
-+                sLastTimedDropSeen = dropNow;
-+                if (!sLagPinned && sLag < LAG_AUTO_MAX) {
-+                    sLag++;
-+                    sOnTime = 0;
-+                    sLoweredRecently = 0;
-+                }
-+            }
 +            u32 gpuVBlanks = (s == 0 && topReuse) ? 0u : est_gpu_vblanks(sGpuRunTick, vbTick);
              u32 wanted = scene->stamp + (u32)sLag;
 +            int32_t midSlack = (int32_t)(wanted - (vblanks + 1u + gpuVBlanks));
++
++            if (dropNow != sLastTimedDropSeen) {
++                sLastTimedDropSeen = dropNow;
++                /* Non-GPU drops (scene fades, FF exit) must not inflate sLag past 2
++                 * when the GPU still has positive slack. */
++                if (!sLagPinned && ((sLag < 2) || (midSlack <= 0 && sLag < LAG_AUTO_MAX))) {
++                    sLag++;
++                    sOnTime = 0;
++                    sLoweredRecently = 0;
++                    wanted = scene->stamp + (u32)sLag;
++                    midSlack = (int32_t)(wanted - (vblanks + 1u + gpuVBlanks));
++                }
++            }
  
 -            target = (int32_t)(wanted - (vblanks + 1u + gpuVBlanks)) >= 0 ? wanted : vblanks + 1u + gpuVBlanks;
 +            /* Keep target at wanted (clamped >= vblanks + 1) so VBlank can still
@@ -11569,21 +11597,13 @@ index 7bf3559..1a97539 100644
                  /* Late: it would show at its scene's V-blank (or after),
                   * and be skipped for it: a step of 30 a second. More lag
                   * from now on, as for a late scene (the scene itself, a
-@@ -5690,11 +12035,21 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5690,56 +12063,76 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
              sMidFrames++;
              sMidBefore = 1;
 +            sMidSlack = midSlack;
          } else if (timed && screen3d && scene != NULL) {
 +            u32 dropNow = __atomic_load_n(&sUpperPresentDropped, __ATOMIC_RELAXED);
-+            if (dropNow != sLastTimedDropSeen) {
-+                sLastTimedDropSeen = dropNow;
-+                if (!sLagPinned && sLag < LAG_AUTO_MAX) {
-+                    sLag++;
-+                    sOnTime = 0;
-+                    sLoweredRecently = 0;
-+                }
-+            }
              u32 wanted = scene->stamp + 1u + (u32)sLag;
 -            /* (it's drawn from now on: the V-blanks the GPU's last frame
 -             * took count) */
@@ -11594,7 +11614,19 @@ index 7bf3559..1a97539 100644
              int32_t slack = (int32_t)(wanted - (vblanks + 1u + gpuVBlanks));
              int midBefore = sMidBefore;
  
-@@ -5703,43 +12058,50 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
++            if (dropNow != sLastTimedDropSeen) {
++                sLastTimedDropSeen = dropNow;
++                if (!sLagPinned && ((sLag < 2) || (slack <= 0 && sLag < LAG_AUTO_MAX))) {
++                    sLag++;
++                    sOnTime = 0;
++                    sLoweredRecently = 0;
++                    wanted = scene->stamp + 1u + (u32)sLag;
++                    slack = (int32_t)(wanted - (vblanks + 1u + gpuVBlanks));
++                }
++            }
++
+             sTimed++;
+             sMidBefore = 0;
              if (slack < 0) {
                  /* late: more lag from now on */
                  sLate++;
@@ -11664,7 +11696,7 @@ index 7bf3559..1a97539 100644
                      sHitchFrame = sFrames;
                      sHitchQuiet = 0;
                  } else {
-@@ -5748,14 +12110,19 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5748,14 +12141,24 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              } else {
                  /* Lowered after a long while of frames with a V-blank to
                   * spare, in a row (one without resets the count); with an
@@ -11676,6 +11708,11 @@ index 7bf3559..1a97539 100644
 +                 * lowering never causes an immediate 2<->3 oscillation. */
 +                if (slack >= 1 && (!midBefore || sMidSlack >= (sLag <= 1 ? 1 : 0))) {
                      sOnTime++;
++                } else if (sOnTime > 2) {
++                    /* A tight-but-on-time frame (slack == 0) shouldn't erase 89
++                     * frames of steady headroom; decay smoothly while actual late
++                     * frames (slack < 0) reset immediately. */
++                    sOnTime -= 2;
                  } else {
                      sOnTime = 0;
                  }
@@ -11688,7 +11725,7 @@ index 7bf3559..1a97539 100644
                      sLag--;
                      sOnTime = 0;
                      sLoweredRecently = 1;
-@@ -5763,6 +12130,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5763,6 +12166,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  }
                  target = slack > 6 ? vblanks + 1u + 6u : wanted;   /* (a stamp from before a pause) */
              }
@@ -11706,7 +11743,7 @@ index 7bf3559..1a97539 100644
          }
          if (scr->npending >= PENDING_MAX) {
              /* (can't happen: a free buffer was found above) */
-@@ -5773,8 +12151,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5773,8 +12187,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          p = &scr->pending[scr->npending++];
          p->buf = lcdBuf[s];
          p->target = target;
@@ -11724,7 +11761,7 @@ index 7bf3559..1a97539 100644
      }
      LightLock_Unlock(&sPresentLock);
      return drawn;
-@@ -5800,4 +12186,39 @@ void NitroPort_ComposeStats(ComposeStats *stats)
+@@ -5800,4 +12222,39 @@ void NitroPort_ComposeStats(ComposeStats *stats)
      stats->midFrames = sMidFrames;
      stats->midLate = sMidLate;
  }

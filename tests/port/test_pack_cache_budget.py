@@ -104,6 +104,7 @@ class PackCacheBudgetTests(unittest.TestCase):
         p0009 = (ROOT / 'patches/port/0009-resident-pica200-compositor-and-3d.patch').read_text()
         self.assertIn('#define RES_EXTEND_HEAP_LEFT (CACHE_HEAP_LEFT + 11ull * 1024u * 1024u)', p0002)
         self.assertIn('if (NitroPort_HeapFree() < (uint64_t)size + RES_EXTEND_HEAP_LEFT) break;', p0002)
+        self.assertIn('if (info.arg != NULL) {\n+        NitroPort_NoteMachineStackBounds(info.arg, top, bottom);\n+    }', p0002)
         self.assertIn('if(scene && !sceneDone && SpeedHalves()<=2 && aOnTop', p0008)
         self.assertIn('if(scene && !sceneDone && SpeedHalves()<=2){', p0008)
         self.assertIn('if(SpeedHalves()<=2 || (r&bit) || (scene==NULL && (r&COMPOSE_DRAWN_UPPER)))', p0008)
