@@ -20,7 +20,8 @@ All automated 3DS emulator verification runs through **`tools/testbed.py --platf
 - **NEVER** commit `.sav` files, ROMs, or anything under `build/`.
 - Debug builds are required for `replay/` controls (`shots.txt`, `input-script.txt`, `options.txt`, `remaster.txt`):
   ```sh
-  make 3ds-debug
+  make 3ds-debug        # Vol. I/II
+  make 3ds-vol3-debug   # Vol. III (also needs the staged pak: make 3ds-vol3-cia)
   # or: python3 tools/port/build_sdk.py --compat boundless-b2 --debug
   # or vanilla:
   python3 tools/port/build_sdk.py --game black2 --debug
@@ -28,7 +29,7 @@ All automated 3DS emulator verification runs through **`tools/testbed.py --platf
 
 ## Save Collection Management
 
-Saves live under ignored `build/save-collection/` indexed by `catalog.json` (automatically shared across linked git worktrees and auto-discovered by the NDS harness for NDS testing). Vanilla saves are `512 KiB`; Boundless Black 2 saves are `1 MiB`.
+Saves live under ignored `build/save-collection/` indexed by `catalog.json` (automatically shared across linked git worktrees and auto-discovered by the NDS harness for NDS testing). Vanilla saves are `512 KiB`, Boundless Vol. I/II saves are `1 MiB` and Vol. III saves are `2 MiB`. Vol. III only loads a save made in Vol. III.
 
 ```sh
 # List cataloged saves
@@ -69,7 +70,7 @@ python3 tools/port/replay_harness.py run --tag smoke
 python3 tools/port/replay_harness.py report build/replays/<timestamp>-<name>
 ```
 
-Available `--target` values: `boundless-b2-debug`, `black2-debug`, `white2-debug`. Window modes default to `--window-mode hidden` (no visible window on screen, zero focus stealing, prompt-free exit via `confirmClose=false` + immediate PID-scoped teardown, and 3DS 5:6 stacked dual-screen geometry). Every replay automatically runs inside its own disposable XDG Azahar sandbox (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` under `build/replays/.sandboxes/`, populated via instant APFS copy-on-write clones), so multiple parallel agents or worktrees can run demos simultaneously without contending on `~/Library/Application Support/Azahar/`, live saves, `qt-config.ini`, or sibling Azahar processes. Set `POKEBW_KEEP_SANDBOX=1` only if you need to inspect a sandbox directory after a run. Pass `--background` (or `--window-mode background`) for an unfocused background window, `--visible` only if the user explicitly asks to watch Azahar on screen, and optional `--window-scale <N>` to scale the 3DS `400×480` dual-screen window.
+Available `--target` values: `boundless-b2-debug`, `boundless-vol3-debug`, `black2-debug`, `white2-debug`. Window modes default to `--window-mode hidden` (no visible window on screen, zero focus stealing, prompt-free exit via `confirmClose=false` + immediate PID-scoped teardown, and 3DS 5:6 stacked dual-screen geometry). Every replay automatically runs inside its own disposable XDG Azahar sandbox (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` under `build/replays/.sandboxes/`, populated via instant APFS copy-on-write clones), so multiple parallel agents or worktrees can run demos simultaneously without contending on `~/Library/Application Support/Azahar/`, live saves, `qt-config.ini`, or sibling Azahar processes. Set `POKEBW_KEEP_SANDBOX=1` only if you need to inspect a sandbox directory after a run. Pass `--background` (or `--window-mode background`) for an unfocused background window, `--visible` only if the user explicitly asks to watch Azahar on screen, and optional `--window-scale <N>` to scale the 3DS `400×480` dual-screen window.
 
 ## Running One-Off Ad-Hoc Replays
 

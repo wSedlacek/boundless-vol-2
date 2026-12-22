@@ -14,7 +14,7 @@ joint in `legacy_motion.JOINTS`. The 70-frame action and 90-frame rest share
 a neutral pose, repeated at the end. Keep this ROM-derived file private. The
 generator fingerprint includes it so a change triggers repackaging.
 
-`tools/build_cia.py` invokes this pipeline automatically for `--banner 3d` (the default) for both `--game black2` and
+`tools/port/build_cia.py` invokes this pipeline automatically for `--banner 3d` (the default) for both `--game black2` and
 `--game white2`, and records full CGFX / `.bnr` / art / chime SHA-256 provenance in the CIA `report.json`. Pass
 `--banner flat` for the 2D ROM-icon banner instead.
 
@@ -34,7 +34,7 @@ crystal stage on the next repackage.
 
 ```sh
 python3 tools/banner3d/y_banner.py "/path/to/Pokemon Y Legacy.3ds"
-python3 tools/build_cia.py --repackage boundless-b2
+python3 tools/port/build_cia.py --repackage boundless
 ```
 
 ## Making it directly

@@ -9,25 +9,26 @@ Authoritative snapshot of the project's current state against [ARCHITECTURE.md](
   - `pokebw2`: `0d9be105b563c48dbff260a1e8d2e127f91ae35b`
   - `ezequiel` (hardware/nitro/pak/builder): `1e285ca10a81d74bcd520bf4caa7ab6b0eb7c3c7` (`v0.7.0`; cheats & lower replacement menu excluded)
   - `platinum` (resident PICA200 pipeline): `ff08704cd8846757711245c0378b173c72373b41`
-- **Ordered patch stack (`tools/port/prepare_project.py`):** **25 feature patches** (`15` in `patches/pokebw2/`,
-  `10` in `patches/port/`), plus **9 isolated zero-overlap feature patches**, **54 C source/header files** in
-  `compat/boundless-b2/src/` (53 `bb2_*.{c,h}` modules + `ow_temperament.h`), and **3 shared AI policy sources** in
-  `shared/` (`battle_ai_policy.{c,h}`, `battle_ai_strategy.h`) compiled into both NDS and 3DS builds for Pokémon
-  Boundless Black 2 v1.1.0 Vol. I + Vol. II & Collection r30.1.
+- **Patch stacks:** `patches/pokebw2/` and `patches/port/`, then `compat/boundless-b2/` for Vol. I and II, then
+  `compat/boundless-vol3/` for Vol. III. See [03_3ds-port-and-patches.md](../internals/03_3ds-port-and-patches.md).
 - **Automated checks passing:**
-  - `make import-check`: **1,652/1,652** unchanged upstream files verified byte-for-byte.
-  - `make test-3ds-host`: **298** host unit/contract tests passing (`tests/port/` + `tools/port/test_pack.py` + `tools/port/build_cia.py --validate-only`).
+  - `make import-check`: imported upstream files verified byte-for-byte.
+  - `make check-port-patches`: every stack applies in order and matches its canonical export.
+  - `make test-3ds-host`: host unit and contract tests (`tests/port/`), the pak cross-check and CIA recipe validation.
   - `python3 tools/port/check_wide_layout.py build/workspaces/black2-boundless-b2/resident`: **109/109** production widescreen layout tables verified.
   - Headless melonDS (`build/melonref/melonref`) cartridge save parity verified (`layout: cartridge`, `bad_blocks: []`,
     boots 3DS-written Black 2 save natively into Route 19).
-  - Clean resident release builds pass for **Black 2** (`build/project/black2/resident/black2-resident.3dsx`),
-    **White 2** (`build/project/white2/resident/white2-resident.3dsx`), and **Boundless Black 2**
-    (`build/project/black2-boundless-b2/resident/black2-resident.3dsx`) with zero unresolved required symbols.
+  - Clean resident builds compile without warnings, which CI enforces, for **Black 2** (`build/project/black2/resident/black2-resident.3dsx`),
+    **White 2** (`build/project/white2/resident/white2-resident.3dsx`), **Boundless Black 2 Vol. I/II**
+    (`build/project/black2-boundless-b2/resident/black2-resident.3dsx`) and **Vol. III**
+    (`build/project/black2-boundless-vol3/resident/black2-resident.3dsx`) with zero unresolved required symbols.
   - Standalone animated 3D-banner CIAs build and install cleanly in Azahar:
     - Black 2: `build/cia/pokebw2.cia` (`TitleId=000400000B2D5100`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/black2-dev`)
     - White 2: `build/cia-white2/pokew2.cia` (`TitleId=000400000B2D5200`, White Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/white2-dev`)
-    - Boundless Black 2: `build/cia-variants/boundless-b2/boundless-b2.cia`
+    - Boundless Black 2 Vol. I/II: `build/cia-variants/boundless-b2/bb2_vol2.cia`
       (`TitleId=000400000B2D6100`, `CTR-H-BB2C`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/boundless-b2`, 1 MiB save)
+    - Boundless Black Vol. III: `build/cia-variants/boundless-vol3/boundless-vol3.cia`
+      (`TitleId=000400000F930000`, `CTR-P-BBV3`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/boundless-vol3`, 2 MiB save)
 
 ## Active Default Configuration (`settings.bin` + `save.sav`)
 
@@ -59,13 +60,10 @@ Authoritative snapshot of the project's current state against [ARCHITECTURE.md](
 | **Widescreen UI coverage** | 109 production layout tables validated (`tools/port/check_wide_layout.py`); 26-screen live Azahar visual sweep (Black 2 + White 2) verified across Title, Opening FMV, Start Menu, Overworld/Banners, X-Menu/Y-Menu, Bag, Party, Summary (all tabs), PC Storage, Poké Mart Shop, Pokédex (Cover/List/Detail/Habitat/Diplomas), Trainer Card, Town Map, Options, Xtransceiver, Name Input, Gender Select, Hall of Fame, Battle (Single & Double), Battle Subway Map, Link Battle Intro, C-Gear, and Beacon Details. | Final physical New 3DS XL hardware check. |
 | **Packaging & ROM-hack pipeline** | Standalone Black 2, White 2, data-only ROM hacks, and native compat-package code hacks build cleanly as animated 3D-banner CIAs with full SHA-256 provenance, auto-packed patched NitroFS, read-only `romfs:/save_dir.txt` + `romfs:/rom_sha1.txt` pinning (`port/0008`), and 512 MiB+ banner support (`tools/port/home_menu_art.py`). **Isolated native compatibility package `compat/boundless-b2/`** (`9` zero-overlap feature patches + `54` modular C sources/headers under `compat/boundless-b2/src/`, zero impact on stock Black 2/White 2) supports **Pokémon Boundless Black 2 v1.1.0 Vol. I + Vol. II & Collection r30.1** end-to-end (`TitleId=000400000B2D6100`, 1 MiB SHA-256 save with `ext_save`, 1,547 species / 40 boxes / extended bag & dex, relocated `AL[8]` TM96–TM199 + HM07, 60-slot Bag `CellActorUnit`, wild overworld encounters with transient `0xE000` actor save exclusion, same-frame synced following Pokémon, Gen 6–9 + Fairy battle mechanics, 11 deterministic ability modernizations, native Boundless battle backgrounds, Boundless AI overhaul with hazard survivability & variable-BP checks, `TR3D` 3-tier trainer overrides + Act II Johto dynamic scaling + Black Tower boss cap clamp, OST V26 music & In-Game Jukebox, Battle Info rounded 9×9 slash type icons & move effectiveness pills, Post-Capture Full-Party Swap, Bag Auto-Sort, Quick Save, Hidden Grotto 100% 256-step respawn, Static Re-roll, Fly to 15 Landmarks, Poké Ball Changer, Mega/Primal/Ultra/G-Max Pokédex entries & 240px description box, White 2 Intro Trainer Skin Picker, opt-in Nuzlocke Challenge auto-resolved across r27/r29.1/r30.1 `AL[6]`, Party Move Relearner, and native SCN1 Module 4 Summary screen). Unrecognized code-injection hacks still fail closed cleanly under `--analyze-only` with full executable-diff JSON reports. | Final physical New 3DS XL hardware check. |
 
-## Native 3DS Parity Backlog (NDS Features Pending Port to `compat/boundless-b2/`)
+## NDS and Vol. III Parity
 
-The following NDS Vol. I / Vol. II additions are tracked as follow-up 3DS compat parity work (`shared/battle_ai_policy.{c,h}` and `shared/battle_ai_strategy.h` are already shared across NDS and 3DS builds):
-
-- **Overworld temperament v2:** 4-bit 7-tier fleeing/chasing temperaments (`nds/include/ow_temperament.h`), wild reaction indicators, speed-scaled chases, and Repel integration (`compat/boundless-b2/src/ow_temperament.h` remains on the 2-bit 4-tier format until ported).
-- **Multi-battle ally attack guard:** Unflagged `op81` ally-targeting guard in native 3DS battle AI.
-- **Unified Normal/Challenge Edge EXP cap table:** Remove the Challenge `+4` offset in `compat/boundless-b2/src/bb2_battle.c` so Normal and Challenge share the exact same cap table as `nds/payload/difficulty_rules.c` (Johto Victory Road cap `87` is already implemented).
+No Vol. I or Vol. II feature is tracked as waiting for a 3DS port. New work follows the
+[parity contract](../internals/01_nds-3ds-parity.md). Vol. III is New 3DS only and inherits both volumes.
 
 ## Physical New 3DS XL Hardware Validation Checklist
 

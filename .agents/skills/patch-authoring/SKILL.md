@@ -2,7 +2,7 @@
 name: patch-authoring
 description: >-
   Author, edit, rebase, and verify clean zero-overlap feature patches across
-  patches/port/, patches/pokebw2/, and compat/boundless-b2/patches/, or add new
+  patches/port/, patches/pokebw2/, and compat/*/patches/ (Vol. I/II and Vol. III), or add new
   3DS options to settings.bin and the in-game Options menu. Use when changing
   game or port C code in the native 3DS port.
 ---
@@ -13,7 +13,7 @@ All game and 3DS-port source modifications live in ordered, feature-scoped patch
 
 1. `patches/pokebw2/0001..0018` — **explicitly registered** in `PATCHES` inside `tools/port/prepare_project.py` (see `patches/pokebw2/README.md`).
 2. `patches/port/0001..0010` — **zero-overlap** feature patches for `3ds_port/` (every modified `port/` file belongs to exactly one patch; see `patches/port/README.md`).
-3. `compat/<name>/patches/` (e.g. `compat/boundless-b2/patches/0001..0009`) — optional ROM-hack compatibility patches applied **after** the base stacks, paired with modular `compat/boundless-b2/src/bb2_*.c/h` sources.
+3. `compat/<name>/patches/` (e.g. `compat/boundless-b2/patches/0001..0009`) — optional ROM-hack compatibility patches applied **after** the base stacks, paired with modular `compat/boundless-b2/src/bb2_*.c/h` sources. `compat/boundless-vol3/` extends that package for Vol. III; its README explains when each of its patches applies.
 
 ## Fast Incremental Compile Loop
 

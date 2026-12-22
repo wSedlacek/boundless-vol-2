@@ -1,6 +1,6 @@
 # Feature & Upstream Source Catalog
 
-This catalog documents every feature, upstream source, patch layer, explicit exclusion, and research reference for **Boundless Black 2 Vol. I**.
+This catalog documents every feature, upstream source, patch layer, explicit exclusion, and research reference for **Boundless Black 2 Vol. I and Vol. II**. Vol. III is New 3DS only and inherits both. See [docs/vol3](../vol3/README.md).
 
 ---
 

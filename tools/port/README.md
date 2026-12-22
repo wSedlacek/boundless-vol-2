@@ -1,7 +1,7 @@
 # tools/port
 
 Native New 3DS port build, bootstrap, testing, replay, save-inspection, telemetry, deployment, and CIA packaging scripts.
-Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `release_cia.py`) live in [`tools/`](../README.md).
+Vol. III's pak and CIA builders live in [`tools/vol3/`](../vol3/) and reuse these modules. Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `release_cia.py`) live in [`tools/`](../README.md).
 
 ## Bootstrap, Preparation & Build
 
@@ -47,14 +47,14 @@ Shared cross-layer entrypoints (`workspace.py`, `doctor.py`, `testbed.py`, `rele
   save and controlled clock (`--clock`), never mutating the user's host Azahar config or live saves. Supports
   `--screenshot`, `--canonical`, and `--capture-from N --capture-count M` (1–300 frames + `capture.raw.trace.tsv`).
 - `replay_harness.py {saves,scenarios,run,adhoc,report}`: Save-collection manager (`build/save-collection/catalog.json`,
-  supporting 512 KiB retail and 1 MiB Boundless saves, `saves pull-nsa` from 3DS, `saves bootstrap`, and `saves derive`)
+  supporting 512 KiB retail, 1 MiB Boundless and 2 MiB Vol. III saves, `saves pull-nsa` from 3DS, `saves bootstrap`, and `saves derive`)
   plus hidden, zero-keyboard, parallel-safe Azahar scenario runner (`tests/replays/scenarios.json`) driven entirely via
   in-emulator `replay/input-script.txt` (with ZL fast-forward) and native `replay/shots.txt` 400×240/320×240 framebuffer
   dumps inside per-run isolated XDG sandboxes (`make test-3ds`).
 - `replay_clock.h` / `replay_frames.h`: Shared C headers for controlled replay clock and frame-capture harnesses.
 - `make_replay_scene.py --save SAVE --zone ZONE_NAME --tile-x X --tile-z Z --output build/NAME.sav`: Generate an
   isolated synthetic flat-ground UI fixture with matching map/gimmick state and valid cartridge CRCs.
-- `save_factory.py`: Derive isolated, CRC- and SHA-256-verified BW2 test saves (512 KiB retail and 1 MiB Boundless)
+- `save_factory.py`: Derive isolated, CRC- and SHA-256-verified BW2 test saves (512 KiB retail, 1 MiB Boundless and 2 MiB Vol. III)
   with targeted gameplay conditions for NDS and 3DS test harnesses.
 - `settings_registry.py`: Data-driven registry for 3DS `settings.bin` (TLV + CRC32) and save-portable config options.
 - `otel_tool.py`: OpenTelemetry (`OTLP/JSON v1`) inspector, live 3DS LiveSync telemetry debugger, and collector forwarder.

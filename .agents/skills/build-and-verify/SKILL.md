@@ -2,7 +2,7 @@
 name: build-and-verify
 description: >-
   Build and verify boundless-vol-2 NDS ROMs
-  (Vol. I incl. built-in Nuzlocke Challenge, Vol. II), emit the
+  (Vol. I incl. built-in Nuzlocke Challenge, Vol. II) and the 3DS-only Vol. III, emit the
   build/handoff.json build contract for the native 3DS port, sync updates directly into
   3DS CIAs, and run environment diagnostics (make doctor). Use whenever
   compiling ARM9 C payloads, rebuilding NDS ROMs/xdeltas, or syncing to 3DS.
@@ -10,7 +10,7 @@ description: >-
 
 # Building & Verifying `boundless-vol-2`
 
-`boundless-vol-2` builds a modular ROM hack on top of Pokémon Black 2 (`v1.1.0`) — with the opt-in Nuzlocke Challenge built directly into Vol. I — and emits **`build/handoff.json`** — the formal build contract consumed by the native 3DS port for zero-manual-edit 3DS CIA packaging.
+`boundless-vol-2` builds a modular ROM hack on top of Pokémon Black 2 (`v1.1.0`) — with the opt-in Nuzlocke Challenge built directly into Vol. I — and emits **`build/handoff.json`** — the formal build contract consumed by the native 3DS port for zero-manual-edit 3DS CIA packaging. Vol. III is New 3DS only and packs the Vol. II ROM together with clean Pokémon Black.
 
 ## Quick Health Check
 
@@ -29,6 +29,10 @@ make nds
 
 # Full end-to-end 3DS build (NDS ROM + incremental 3DS resident ELF + 3DS CIA)
 make 3ds
+
+# Vol. III end to end (NDS ROMs + dual-era pak + ELF + CIA), or from the current Vol. II ROM
+make 3ds-vol3
+make 3ds-vol3-cia
 
 # Local-only 3D battle backgrounds (uses untracked patches/local/, never touches tracked files or public handoff.json)
 make nds LOCAL_3D_BGS=1
@@ -53,15 +57,16 @@ make release-web-local        # also replaces chunks in web/public/patcher/relea
 ## Granular Targets
 
 ```sh
-make setup             # Create .venv (ndspy, capstone, pillow) and verify LLVM/xdelta3
+make setup             # Create .venv with the Python dependencies
 make base-roms         # Patch local vanilla Black 2 & White 2 -> roms/boundless_black2.nds
-make payload           # Compile src/*.c + src/*.s -> build/{payload,ov140_ext,pokedex_ext,dexnav_app,dexnav_panel}.bin
-make rom               # Build Vol. I ROM (roms/boundless_black2_vol1.nds)
+make payload           # Compile nds/payload + nds/overlays + shared -> build/nds/*.bin
+make rom               # Build Vol. I ROM (build/nds/bb2_vol1.nds)
 make verify            # Exhaustive ARM9/overlay/NitroFS verification on Vol. I
-make vol2              # Compile Vol. II ROM (build/bb2_vol2.nds)
-make verify-vol2      # Verify all 27 Vol. II NARCs + Pokédex invariants
-make validate-vol2    # Run 13-Law Doctrine validator against data/vol2/*.json
-make test-vol2        # Run pytest/unittest Vol. II gate suite (tests/test_vol2_gates.py)
+make vol2              # Compile Vol. II ROM (build/nds/bb2_vol2.nds)
+make verify-vol2       # Verify every Vol. II NARC + Pokédex invariants
+make validate-vol2     # Run the doctrine validator against data/vol2/*.json
+make validate-vol3     # Check data/vol3/*.json and Vol. III's C tables (ROM-free)
+make test-vol2         # Run the Vol. II gate suite (tests/nds/test_vol2_gates.py)
 make handoff           # Emit/refresh build/handoff.json (<0.25s cached)
 make check-patches     # Verify tracked upstream patches & submodules match patches/nds/manifest.json
 ```
@@ -69,5 +74,5 @@ make check-patches     # Verify tracked upstream patches & submodules match patc
 ## Core Invariants
 
 - **Never commit** `.nds` ROMs, `.sav` files, `output/*.xdelta`, `build/handoff.json`, or anything under `build/`, `roms/`, or `patches/local/`.
-- Always run `make verify` (or `make nds` / `make verify-vol2`) after modifying ARM9 payloads (`src/*.c`, `src/*.s`), `tools/nds/patch_features.py`, or `tools/nds/build_patch.py`.
-- Always rebuild ROMs (`make nds`) **before** running headless NDS tests so `build/bb2_vol2.nds` includes your latest payload changes.
+- Always run `make verify` (or `make nds` / `make verify-vol2`) after modifying ARM9 payloads (`nds/`, `shared/`), `tools/nds/patch_features.py`, or `tools/nds/build_patch.py`.
+- Always rebuild ROMs (`make nds`) **before** running headless NDS tests so `build/nds/bb2_vol2.nds` includes your latest payload changes, and before `make 3ds-vol3-cia` so Vol. III's pak does.

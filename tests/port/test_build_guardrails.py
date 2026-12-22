@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import subprocess
 import unittest
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -53,6 +54,15 @@ class BuildGuardrailTests(unittest.TestCase):
             code = text if name.endswith(".yml") else "\n".join(re.findall(r"(?ms)^\s*```.*?^\s*```", text))
             commands += re.findall(r"(?m)^\s*(?:run: )?make ([a-z0-9][a-z0-9-]*)", code)
             missing |= {(name, target) for target in commands if target not in targets}
+        self.assertEqual(missing, set())
+
+    def test_documentation_links_resolve(self):
+        missing = set()
+        for name in tracked("*.md", ":!3ds_port"):
+            text = re.sub(r"(?ms)^\s*```.*?^\s*```", "", (ROOT / name).read_text(encoding="utf-8"))
+            for link in re.findall(r"\]\(([^)#?\s]+)", text):
+                if ":" not in link and not ((ROOT / name).parent / unquote(link)).exists():
+                    missing.add((name, link))
         self.assertEqual(missing, set())
 
 

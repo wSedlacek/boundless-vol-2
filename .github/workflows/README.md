@@ -33,11 +33,11 @@ PR. The same checks run on pushes to main, merge queue entries and manual runs.
   decoder and guide builds must complete without warnings. CI also checks
   Progress Tracker contrast in both themes and navigation across routes.
 
-CI uses proto to install Python, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Ruff 0.17.7, Clang and xdelta3.
+CI uses proto to install Python, Node.js and Bun from the root [tool pins](../../.prototools). Local checks also need Clang and xdelta3. `make setup` installs the pinned Ruff.
 
 ```sh
 proto install
-make check
+make setup check
 make 3ds-elf 3ds-debug 3ds-vol3-elf 3ds-vol3-debug resident
 python3 tools/guide/export_web_data.py --unpack --web web
 (cd web && bun install --frozen-lockfile && bun run i18n:test && bun run i18n:check && bun run verify)
@@ -58,6 +58,7 @@ Run the checks relevant to your PR locally before merging into `main`:
 
 - **Layer 1 (Vol. I incl. built-in Nuzlocke):** `make payload && make rom && make verify`
 - **Layer 2 (Vol. II):** `make validate-vol2 && make vol2 && make verify-vol2 && make verify-docs`
+- **Vol. III (New 3DS only):** `make validate-vol3 && make 3ds-vol3-elf`
 - **Fast dev loop (Layer 1 + Layer 2 + handoff):** `make nds`
 - **Vol. II gate tests:** `make test-vol2` (or `.venv/bin/pytest tests/test_vol2_gates.py`)
 - **Strategy Guide Web PWA:** `make guide-pages` (or `cd web && bun run verify`)

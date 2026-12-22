@@ -1,6 +1,7 @@
 # Pokémon Black 2 / White 2 on New Nintendo 3DS — Architecture
 
-Technical architecture of record for the New Nintendo 3DS port of Pokémon Black 2 and White 2. Current implementation
+Technical architecture of record for the New Nintendo 3DS port of Pokémon Black 2 and White 2, which also runs Boundless
+Black 2 Vol. I, II and III. Current implementation
 status, defaults, and remaining hardware checks are tracked in [FEATURE_STATUS.md](FEATURE_STATUS.md).
 
 ---
@@ -211,7 +212,7 @@ sequenceDiagram
     participant G as Game (Core 0)
     participant S as Snapshot epochs
     participant D as 2D drawers (Core 2)
-    participant E as Geometry A/B (Cores 3/2)
+    participant E as Geometry (Core 3)
     participant P as GpuMain (Core 2)
     participant V as VBlankMain (Core 0)
     G->>G: tick N: game logic writes regs, VRAM, OAM, GX commands
@@ -293,7 +294,8 @@ NDSP with queued stereo buffers and post-VBlank/`WaitForReading` reply pumping t
   `3ds_port/pak` serves reads through a `16 MiB` LRU block cache (`64 KiB` blocks, `32 KiB` prefetch, `PakKeep` RAM
   pinning for streams/FMVs).
 - **Saves:** Written to `sdmc:/3ds/pokebw-3ds/<variant>/save.sav` (stock Black 2/White 2 use cartridge-exact 512 KiB
-  format; compat packages declare their own schema, e.g. 1 MiB SHA-256 for Boundless Black 2).
+  format; compat packages declare their own schema, e.g. 1 MiB SHA-256 for Boundless Black 2 Vol. I/II
+  and 2 MiB for Vol. III).
 - **Save ABI:** Under `SDK_PORT_3DS`, 64-bit fields are 4-byte aligned to match the DS compiler (`pokebw2/0001–0002`),
   verified by `_Static_assert`s and melonDS cartridge save round-trips.
 
@@ -309,6 +311,8 @@ native engine, embedded patched RomFS pack, unique title ID, icon/3D banner, and
    - **Code hacks** resolve to a versioned compatibility package under `compat/<hack>/` (such as
      `compat/boundless-b2/` for **Boundless Black 2 v1.1.0 Vol. I + Vol. II & Collection r30.1**); unrecognized
      executable edits fail closed with a JSON diff report.
+   - **Extending packages:** `compat/boundless-vol3/` extends `boundless-b2` for Vol. III. `tools/vol3/` builds its pak from
+     two games, the Vol. II ROM and Black, so it skips this recipe path and has its own packager.
 3. **Build & package:** Compiles the native ELF + compat package in a disposable directory under `build/` and packages a
    self-contained `.cia` with `makerom` and `bannertool`.
 

@@ -1,6 +1,7 @@
 # Engine-level features
 
-Engine-level 3DS features implemented beyond canonical DS presentation. Every feature obeys the enhancement policy in
+Engine-level 3DS features implemented beyond canonical DS presentation. Black 2, White 2 and Boundless Black 2 Vol. I, II
+and III all share them. Every feature obeys the enhancement policy in
 [ARCHITECTURE.md](ARCHITECTURE.md) §2.4: it changes how the game is **run or shown**, never game logic, rules, data,
 or cartridge-compatible saves. The canonical DS `256×192` path remains intact for capture and reference checks.
 
@@ -18,7 +19,7 @@ or cartridge-compatible saves. The canonical DS `256×192` path remains intact f
 | 10 | **Sharp text** | Authentic BW2 ROM glyphs rendered cleanly via `filter_2d 4` Hybrid Catmull-Rom + xBRZ + stroke-safe FXAA (opaque white battle text over translucent boxes). | Complete — authentic ROM font via `filter_2d 4`. |
 | 11 | **Stereoscopic 3D** | Per-eye PICA200 3D rendering controlled by the 3D slider (`2D` at screen depth), plus optional `screen_800px 1` slider-down mode. | Implemented (`port/0009`); hardware 3D-slider and 800×240 scanout verification open. |
 | 12 | **Clean soft reset & HOME resume** | `L+R+START+SELECT` joins all port subsystems cleanly; split LIFO `OnAptResume`/`OnAptSuspend` + `NitroPort_ComposeResume()` cleanly restore PICA200 after HOME Menu/sleep. | Clean shutdown (`port/0007–0008`) and HOME resume (`port/0008–0009`) implemented; hardware soak open. |
-| 13 | **HOME Menu install** | Standalone `.cia` containing native ELF, embedded RomFS `.pak`, ROM-derived icon, and animated 3D Kyurem banner (`Black Kyurem` / `White Kyurem`), plus isolated ROM-hack CIAs (`compat/boundless-b2/`). | Implemented for Black 2 (`000400000B2D5100`), White 2 (`000400000B2D5200`), and Boundless Black 2 (`000400000B2D6100`). |
+| 13 | **HOME Menu install** | Standalone `.cia` containing native ELF, embedded RomFS `.pak`, ROM-derived icon, and animated 3D Kyurem banner (`Black Kyurem` / `White Kyurem`), plus isolated ROM-hack CIAs (`compat/boundless-b2/`, `compat/boundless-vol3/`). | Implemented for Black 2 (`000400000B2D5100`), White 2 (`000400000B2D5200`), and Boundless Black 2 (`000400000B2D6100`). |
 | 14 | **Built from your own cartridge (always)** | Local PC pack builder and CIA packager read the player's own ROM dump; zero copyrighted assets committed. | Implemented and enforced by unit tests (`tests/port/test_cia_recipe.py`, `tests/port/test_release_safety.py`, `tools/port/test_pack.py`). |
 
 Gameplay modifications (cheat menus, encounter overrides, rule changes) are excluded from the base game by policy

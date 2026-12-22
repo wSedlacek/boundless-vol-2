@@ -87,7 +87,7 @@ python3 tools/testbed.py adhoc --platform both --save boundless-route19-starter 
   --preset rich-tester --badges 8 --set ui_theme=w2 --keys "X,wait:45,shot:01_menu"
 
 # Pull a live save directly from a real 3DS over NSA
-python3 tools/testbed.py saves pull-nsa --id <slug> --host <3ds-ip>:8080 --save-dir boundless-b2
+python3 tools/testbed.py saves pull-nsa --id <slug> --host <3ds-ip>:8080 --save-dir boundless-b2   # or boundless-vol3
 ```
 
 Built-in presets: `fresh-overworld`, `low-hp-battle`, `rich-tester`, `postgame-8badges`, `white2-theme`, `classic-menu`. Universal `--set key=val` supports every DS/Boundless save setting (`tools/port/settings_registry.py`) and every 3DS `settings.bin` option auto-parsed from `patches/port/0002-nitro-platform-fs-os-options.patch`. Granular flags: `--zone`, `--tile X,Z`, `--badges`, `--money`, `--item [POCKET:]ID:QTY`, `--flag ID=0|1`, `--var 0x40XX=VAL`, `--full-heal`, `--party-hp SLOT:PCT`, `--party-status SLOT:STATUS`, and `--party-slot SLOT:species=ID:ability=ID:item=ID:moves=M1,M2,M3,M4:level=N:nature=N:ivs=31:max_hp=N:hp=N` (full Gen 5 `pk5` Block A/B/C/D crypto + checksum). Declarative scenarios also accept inline `"save_conditions": { ... }`, `"party_slots": { ... }`, and `"settings": { ... }`.
@@ -109,6 +109,7 @@ Each worker restores a ROM-SHA-cached Turn-1 battle savestate (~10 ms), patches 
 
 ## 5. Platform-Specific Gotchas
 
+- **Vol. III is 3DS only.** Use `--platform 3ds --target boundless-vol3-debug` after `make 3ds-vol3-debug 3ds-vol3-cia`. It needs a save made in Vol. III ([details](../../../docs/internals/06_testing.md#vol-iii)). When a shared change must hold in Vol. III, run parity on Vol. II first, then check Vol. III.
 - **NDS C-Gear Prompt:** Post-C-Gear saves MUST decline C-Gear (`"boot": "cgear_no"`, `DOWN -> A -> A`) in `melondsds_libretro` or Wi-Fi init hangs. Early-game pre-C-Gear saves use `"boot": "continue"`.
 - **NDS Boot Savestate Cache:** Stored under `build/nds/state-cache/`, keyed by `(rom_sha256[:12], sav_sha256[:12], boot_mode)` — automatically invalidates on any ROM rebuild. Pass `--no-cache` to force a fresh boot.
 - **3DS Debug Build Required:** 3DS testbed runs require `make 3ds-debug` (or `make resident-debug` for vanilla) so `replay/input-script.txt` and `replay/shots.txt` are compiled in.

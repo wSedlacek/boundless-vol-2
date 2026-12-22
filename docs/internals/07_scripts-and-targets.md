@@ -11,7 +11,8 @@ Default targets always build the clean public configuration (standard 3D backgro
 | Setup & health | `setup`, `bootstrap`, `doctor`, `import-check`, `check-patches`, `check-port-patches`, `base-roms`, `clean` | Run `make doctor` when a build fails unexpectedly. |
 | NDS builds | `nds`, `rom`, `vol2`, `verify`, `verify-vol2`, `handoff`, `release` | `release` refuses `LOCAL_3D_BGS=1` and emits verified xdeltas. |
 | Native 3DS builds | `3ds`, `3ds-elf`, `3ds-debug`, `3ds-cia`, `3ds-status`, `install-3ds`, `repackage` | `CLEAN=1` starts from a fresh workspace. Supports `LOCAL_3D_BGS=1` locally without touching tracked files. |
-| Vol. II validation | `validate-vol2`, `audit-vol2`, `audit-items`, `audit-design`, `audit-progression`, `refresh-progression` | Never weaken reviewed floors to clear a failure. |
+| Vol. III builds | `3ds-vol3`, `3ds-vol3-pak`, `3ds-vol3-elf`, `3ds-vol3-debug`, `3ds-vol3-cia`, `install-3ds-vol3` | Needs the Vol. II ROM and clean Black. Same `CLEAN=1` and `LOCAL_3D_BGS=1` flags. |
+| Campaign validation | `validate-vol2`, `validate-vol3`, `audit-vol2`, `audit-items`, `audit-design`, `audit-progression`, `refresh-progression` | Never weaken reviewed floors to clear a failure. |
 | CI & testing | `check`, `lint`, `ci-nds`, `ci-3ds`, `test-3ds-host`, `test-fast`, `test-nds`, `test-3ds`, `test-parity`, `test-battles`, `test-web` | `test-nds`/`test-3ds`/`test-parity` all invoke `tools/testbed.py`. |
 | Strategy Guide & Web | `guide`, `guide-pages`, `web-dev`, `serve-pages`, `release-web`, `release-web-local`, `release-pages` | Only `release-pages` prepares the bundled patches and source receipt required for Pages. |
 

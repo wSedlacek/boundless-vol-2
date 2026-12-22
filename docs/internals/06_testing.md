@@ -15,7 +15,7 @@ Rules for verifying changes across NDS, New 3DS, and Web, and for deciding which
 - `make import-check` — upstream import byte-exactness.
 - `make check-port-patches` — 3DS patch stacks apply in order and match `patch_stack.py export` (needs `make bootstrap`; part of `make test-3ds-host`).
 - `make ci-nds` — ARM5TE `-fsyntax-only` check on `nds/` + `shared/` and ROM-free NDS/Vol. II unit tests.
-- `make ci-3ds` — fast 3DS host tests (`test_build_guardrails`, `test_toolchain`, `test_save_abi_layout`, `test_release_safety`, `test_unified_testbed`, etc.) + CIA recipe validation.
+- `make ci-3ds` — fast 3DS host tests (build guardrails, save ABI, release safety, the unified testbed and Vol. III's data, layout and save checks) + CIA recipe validation.
 - `make test-3ds-host` — full 3DS host Python + C fixture suite (`tests/port/`) + `.pak` C/Python cross-check.
 - `make test-web` — `web/` typecheck, lint, formatting, Bun/Vitest tests, lib + production build.
 
@@ -43,6 +43,10 @@ python3 tools/testbed.py run boundless-route19-overworld --platform both
 python3 tools/testbed.py adhoc --platform both --save boundless-route19-starter \
   --keys "X,wait:60,shot:01_xmenu"
 ```
+
+### Vol. III
+
+Vol. III runs on 3DS only. Build `make 3ds-vol3-debug` and the pak (`make 3ds-vol3-cia` stages it), then pass `--platform 3ds --target boundless-vol3-debug`. The harness pads a 1 MiB Boundless save to 2 MiB, but a save without Vol. III's campaign slot does not load. Start a new game, or use a save made in Vol. III.
 
 ### Parallel Battle Lab (`tools/nds/battle_lab.py`)
 

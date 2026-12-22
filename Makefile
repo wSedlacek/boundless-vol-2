@@ -136,14 +136,17 @@ xdelta:
 vol2-xdelta: vol2 verify-vol2
 	$(call make_xdelta,$(VOL1_ROM),$(VOL2_ROM),build/release/boundless-black2-vol2.xdelta)
 
-##@ Vol. II data
-.PHONY: validate-vol2 audit-teams audit-vol2 audit-items audit-design audit-progression refresh-progression verify-docs
+##@ Campaign data
+.PHONY: validate-vol2 validate-vol3 audit-teams audit-vol2 audit-items audit-design audit-progression refresh-progression verify-docs
 VALIDATE_VOL2 := $(PYTHON) tools/vol2/validate_vol2.py
 BALANCE_REPORT := --balance-report build/nds/vol2_balance.json
 ITEM_REPORT    := --item-report build/nds/vol2_items.json
 
 validate-vol2: audit-teams ## Check Vol. II data against the doctrine
 	$(VALIDATE_VOL2)
+
+validate-vol3: ## Check Vol. III data and native tables against the trilogy rules
+	$(PYTHON) tools/vol3/validate_vol3_trilogy.py
 
 audit-teams:
 	$(PYTHON) -m tools.vol2.team_design
@@ -198,10 +201,10 @@ repackage: ## Repackage a staged CIA (VARIANT=boundless|black2|white2|DIR)
 # Vol. III's pak builds on the Vol. II ROM, which builds on the Vol. I ROM that picks the 3D backgrounds.
 3ds-vol3: nds 3ds-vol3-cia ## Build Vol. III end to end
 
-3ds-vol3-pak:
+3ds-vol3-pak: ## Pack the Vol. II and Black ROMs for Vol. III
 	$(PYTHON) tools/vol3/build_vol3_pak.py $(BG_FLAG)
 
-3ds-vol3-elf:
+3ds-vol3-elf: ## Build the Vol. III ELF only
 	$(BUILD_ELF) --compat boundless-vol3 $(BG_FLAG)
 
 3ds-vol3-debug: ## Build the Vol. III debug ELF
@@ -230,7 +233,7 @@ game-cia: ## Package plain Black 2 or White 2 (GAME= ROM= PACK= MANIFEST= ELF=)
 		$(if $(PACK),--pack "$(PACK)") $(if $(MANIFEST),--manifest "$(MANIFEST)") $(if $(ELF),--elf "$(ELF)")
 
 ##@ Tests
-RUFF ?= $(shell command -v ruff || echo uvx ruff@0.17.7)
+RUFF ?= $(PYTHON) -m ruff
 .PHONY: check lint test ci-nds ci-3ds test-3ds-host test-fast test-vol2 test-nds test-3ds test-parity test-battles test-manic test-banner
 check: lint import-check check-port-patches payload vol2-abilities ci-nds ci-3ds ## What CI checks, without the web app and 3DS builds
 

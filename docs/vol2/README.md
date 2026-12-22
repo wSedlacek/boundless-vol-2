@@ -4,6 +4,8 @@
 
 **Vol. II** (`build/release/boundless-black2-vol2.xdelta`) builds on **Vol. I**, including its optional Nuzlocke rules. Across 16 badges, look for hints in the teams you face, check [shops and field rewards](ITEMS_AND_MARTS.md) and build a plan around your favorite catches. On Normal and Challenge, the level cap rises from 62 at Iris to 95 at Red. Five Johto Gyms scale with your badges so you can choose their order. Easy leaves you free to level up without a cap.
 
+On New 3DS, [Vol. III](../vol3/README.md) places this story in a 24-badge trilogy that begins with the events of Pokémon Black.
+
 > **Starting a New Save (Required for Vol. II):** Always start a **fresh save file** for Vol. II. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Vol. II save leaves older party Pokémon with outdated abilities and movesets.
 
 ## Difficulty Modes & Built-In QoL
