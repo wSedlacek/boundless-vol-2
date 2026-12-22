@@ -1414,7 +1414,7 @@
  }
  
  static u8 TrainerUtil_IsIDBattleInst(int trainerId) {
-+    if (VOL3_IS_BW1_TRAINER(trainerId)) {
++    if (vol3_uses_act_one_trainer_data(trainerId)) {
 +        return FALSE;
 +    }
      return trainerId >= TRAINER_ID_BATTLE_INST_START;

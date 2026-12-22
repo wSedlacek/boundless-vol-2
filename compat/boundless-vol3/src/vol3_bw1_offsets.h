@@ -24,6 +24,7 @@
 #define VOL3_BW1_ENTITY_BASE        896u
 #define VOL3_BW1_SCRIPT_FILE_BASE   1856u
 #define VOL3_BW1_TEXT_BANK_BASE     960u
+#define VOL3_GUEST_TRAINER_BASE     1340u
 #define VOL3_BW1_TRAINER_BASE       1344u
 #define VOL3_BW1_TRAINER_COUNT      616u
 #define VOL3_BW1_ENCOUNTER_BASE     224u
@@ -31,6 +32,13 @@
 #define VOL3_IS_BW1_TRAINER(t) \
     (((uint32_t)(t)) >= VOL3_BW1_TRAINER_BASE && \
      ((uint32_t)(t)) < (VOL3_BW1_TRAINER_BASE + VOL3_BW1_TRAINER_COUNT))
+
+/* Act I guests and relocated trainers overlap Battle Institute IDs. Only
+ * relocated trainers subtract the BW1 base for scripts and flags. */
+static inline int vol3_uses_act_one_trainer_data(uint32_t id)
+{
+    return id >= VOL3_GUEST_TRAINER_BASE && id < VOL3_BW1_TRAINER_BASE + VOL3_BW1_TRAINER_COUNT;
+}
 
 /* The actor keeps its relocated trainer ID for battle and flag lookups.
  * Both trainer ranges share the original 617-entry script bank. */
