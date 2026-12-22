@@ -347,7 +347,6 @@ export interface ShinyVaultController {
   shOnLiveShinyCaught: (speciesId: number) => void;
   pfSaveBackupBytes: (bytes: Uint8Array, label: string) => Promise<boolean>;
   pfRenderBackups: () => Promise<void>;
-  pfSyncMemoryLinkUi: () => void;
 }
 
 export interface UnovaConnectController {
@@ -619,9 +618,6 @@ declare global {
     pfLoadBackup?: (id: number) => Promise<void>;
     pfDownloadBackup?: (id: number) => Promise<void>;
     pfDeleteBackup?: (id: number) => Promise<void>;
-    pfInspectMemoryLink?: (input: { files?: FileList | Array<File> | null; value: string } | null) => Promise<void>;
-    pfDownloadMemoryLinkCopy?: () => void;
-    pfUnlockMemoryLinkDirect?: () => void;
     pfRenderAll?: (forceAll?: boolean) => void;
   }
 }

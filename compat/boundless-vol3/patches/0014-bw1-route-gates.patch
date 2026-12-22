@@ -1,5 +1,5 @@
 diff --git a/src/field/gimmick/gimmick_gate.c b/src/field/gimmick/gimmick_gate.c
-index cdd3d74..fc20a2d 100644
+index 3923831132..aad196097b 100644
 --- a/src/field/gimmick/gimmick_gate.c
 +++ b/src/field/gimmick/gimmick_gate.c
 @@ -6,6 +6,7 @@
@@ -27,7 +27,7 @@ index cdd3d74..fc20a2d 100644
 @@ -569,7 +575,7 @@ GimmickGateBoardEntry *GimmickGate_FindBoardEntry(GimmickGateWork *work) {
      BOOL flag;
      BOOL zoneMatch;
-
+ 
 -    zone = Field_GetPlayerStateZoneID(work->field);
 +    zone = vol3_bb2_equivalent_zone(Field_GetPlayerStateZoneID(work->field));
      eventWork = GameData_GetEventWork(work->gameData);
@@ -36,7 +36,7 @@ index cdd3d74..fc20a2d 100644
 @@ -592,7 +598,7 @@ GimmickGateBoardEntry *GimmickGate_FindListEntry(GimmickGateWork *work) {
      BOOL flag;
      BOOL zoneMatch;
-
+ 
 -    zone = Field_GetPlayerStateZoneID(work->field);
 +    zone = vol3_bb2_equivalent_zone(Field_GetPlayerStateZoneID(work->field));
      eventWork = GameData_GetEventWork(work->gameData);

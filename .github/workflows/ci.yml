@@ -33,15 +33,27 @@ jobs:
 
       - uses: ./.github/actions/setup-proto
 
-      - name: Lint NDS, Vol. II, Guide & Research Python
+      - name: Lint Python
         uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
         with:
           version: '0.17.7'
-          args: check --select E9,F63,F7,F82
-          src: tools/nds tools/vol2 tools/guide tools/workspace.py tools/doctor.py tools/testbed.py tools/parity_test.py tools/release_cia.py tools/pages_release.py tools/release_notices.py tests/nds research/scripts
+          args: check
 
       - name: Check ARM sources, JSON and ROM-free NDS/Vol. II tests
         run: make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
+
+      # The linker scripts need a newer LLD than the runner's default LLVM.
+      - name: Install LLVM 20
+        run: |
+          if ! sudo apt-get install -y --no-install-recommends clang-20 lld-20 llvm-20; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends clang-20 lld-20 llvm-20
+          fi
+
+      - name: Link the NDS payloads within their slots
+        run: >-
+          make payload vol2-abilities SHELL=/bin/bash PYTHON=python3 ARM_CC=clang-20
+          ARM_LD=ld.lld-20 ARM_OBJCOPY=llvm-objcopy-20 LLVM_NM=llvm-nm-20
 
       - &prepare
         name: Prepare guide data and dependencies
@@ -169,26 +181,107 @@ jobs:
           path: web/dist
           include-hidden-files: true
 
-  quality-3ds:
-    name: 3DS quality
+  host-3ds:
+    name: 3DS host tests and patch stacks
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
+    outputs:
+      build: ${{ steps.scope.outputs.build }}
+    steps:
+      - *checkout
+      - uses: ./.github/actions/setup-proto
+
+      - name: Run fast 3DS host tests and validate CIA recipe
+        run: make ci-3ds SHELL=/bin/bash PYTHON=python3
+
+      # Anything not listed here can reach the 3DS build.
+      - name: Decide whether the 3DS builds are needed
+        id: scope
+        run: |
+          changed=$(git diff --name-only HEAD^ HEAD)
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || grep -qvE '^(web|docs|data/guide|research|tools/guide|\.agents)/|\.md$|^\.github/pages-release\.json$' <<< "$changed"; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore the pinned upstreams
+        if: steps.scope.outputs.build != 'false'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: build/upstream
+          key: upstream-${{ hashFiles('upstream.lock') }}
+
+      - name: Fetch the pinned upstreams
+        if: steps.scope.outputs.build != 'false'
+        run: python3 tools/port/bootstrap.py --shallow
+
+      - name: Verify the imports and patch stacks
+        if: steps.scope.outputs.build != 'false'
+        run: make import-check check-port-patches SHELL=/bin/bash PYTHON=python3
+
+  build-3ds:
+    name: 3DS build (${{ matrix.target }})
+    needs: host-3ds
+    if: needs.host-3ds.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container: devkitpro/devkitarm:20260610@sha256:116afba8df8453961de2936ffab20dd441edf4d682856c1ec8b0e53d7ed0bbf5
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [3ds-elf, 3ds-debug, 3ds-vol3-elf, 3ds-vol3-debug, resident]
     steps:
       - *checkout
 
-      - name: Lint 3DS Python
-        uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
-        with:
-          version: '0.17.7'
-          args: check --select E9,F63,F7,F82
-          src: tools/port tests/port compat relay builder
+      - name: Trust the checkout inside the container
+        run: git config --global --add safe.directory '*'
 
-      - name: Run fast 3DS host tests and validate CIA recipe
-        run: make ci-3ds SHELL=/bin/bash
+      # The container's own Python is too old for the build tools.
+      - uses: ./.github/actions/setup-proto
+
+      - name: Restore the pinned upstreams
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: build/upstream
+          key: upstream-${{ hashFiles('upstream.lock') }}
+
+      - name: Install the pinned toolchain and upstreams
+        run: |
+          python3 tools/port/install_toolchain.py
+          python3 tools/port/bootstrap.py --shallow
+
+      - name: Build without warnings
+        run: make "$TARGET" SHELL=/bin/bash PYTHON=python3
+        env:
+          TARGET: ${{ matrix.target }}
+
+  # The required check. It fails when a job above fails, is cancelled or is skipped for any reason but its scope.
+  quality-3ds:
+    name: 3DS quality
+    needs: [host-3ds, build-3ds]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require the 3DS host tests and builds
+        env:
+          HOST: ${{ needs.host-3ds.result }}
+          BUILD: ${{ needs.build-3ds.result }}
+          BUILD_NEEDED: ${{ needs.host-3ds.outputs.build }}
+        run: |
+          echo "host=$HOST build=$BUILD needed=$BUILD_NEEDED"
+          test "$HOST" = success
+          test "$BUILD" = success || { test "$BUILD" = skipped && test "$BUILD_NEEDED" = false; }
 
   deploy:
     needs: [checks, tests, browser, quality-3ds]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.browser.outputs.deploy == 'true'
+    # Spelled out because the implicit success() also counts skipped 3DS builds as failures.
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.checks.result == 'success' && needs.tests.result == 'success' &&
+      needs.browser.result == 'success' && needs.quality-3ds.result == 'success' &&
+      needs.browser.outputs.deploy == 'true'
     permissions:
       contents: read
       pages: write

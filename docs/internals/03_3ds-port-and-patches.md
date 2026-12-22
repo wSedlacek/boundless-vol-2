@@ -4,22 +4,25 @@ The New Nintendo 3DS port compiles natively to ARM11 (`resident` is the sole can
 
 ## Upstream provenance & patch layering
 
-`upstream.lock` pins exact commits for `ezequiel`, `pokebw2`, and `platinum` (cloned into ignored `build/upstream/` by `make bootstrap`). `tools/port/prepare_project.py` builds a clean workspace under `build/workspaces/` by layering three zero-overlap patch stacks in strict order:
+`upstream.lock` pins exact commits for `ezequiel`, `pokebw2`, and `platinum` (cloned into ignored `build/upstream/` by `make bootstrap`). `tools/port/prepare_project.py` builds a clean workspace under `build/workspaces/` by layering these patch stacks in strict order:
 
-1. `patches/port/*.patch` — 3DS platform, rendering, widescreen, audio, options (`settings.bin`), threading, and resident runtime.
-2. `patches/pokebw2/*.patch` — Generic Black 2 / White 2 game decomp fixes and widescreen UI adaptations.
-3. `compat/boundless-b2/` — Boundless-specific native C (`src/`) and patch stack (`patches/`), applied only when building `--compat boundless-b2`.
+1. `patches/pokebw2/*.patch` — Generic Black 2 / White 2 game decomp fixes and widescreen UI adaptations.
+2. `patches/port/*.patch` — 3DS platform, rendering, widescreen, audio, options (`settings.bin`), threading, and resident runtime.
+3. `compat/boundless-b2/` — Boundless-specific native C (`src/`) and patch stack (`patches/`), applied when building `--compat boundless-b2`.
+4. `compat/boundless-vol3/` — Vol. III on top of `boundless-b2`: `patches` apply before the native sources are copied in, `post_patches` after, because those also edit `bb2_*.c`.
 
 ## Non-negotiable invariants
 
 - **Never edit imported upstream files directly.** Always author changes in the owning patch stack and verify `make import-check` stays clean.
-- **Zero patch overlap.** Keep `patches/port/`, `patches/pokebw2/`, and `compat/boundless-b2/patches/` cleanly separated so upstream syncs (`upstream-sync` skill) rebase without conflict. Put Boundless-only gameplay/AI/overworld logic in `compat/boundless-b2/src/`, not in generic `patches/pokebw2/`.
+- **Clear patch ownership.** In `patches/port/` each file belongs to exactly one patch. Keep `patches/port/`, `patches/pokebw2/`, and `compat/boundless-b2/patches/` cleanly separated so upstream syncs (`upstream-sync` skill) rebase without conflict. Put Boundless-only gameplay/AI/overworld logic in `compat/boundless-b2/src/`, not in generic `patches/pokebw2/`.
+- **Zero warnings, enforced.** The 3DS target compiles with `-Werror`. Original-game bugs that corrupt or read stray memory are fixed under `SDK_PORT_3DS` in `patches/pokebw2/0017`; the decompilation's other `BUGFIX` branches change what players see, so turning one on is a gameplay change that needs the NDS side too.
+- **Patches are generated.** `tools/port/patch_stack.py` owns their format; `make check-port-patches` rejects a hand edit.
 - **3D battle backgrounds belong to Vol. I; every build has them.** Vol. I installs either Definitive Edition's set (public, option off by default) or the untracked local HQ set (`LOCAL_3D_BGS=1`, option on by default); there is no build without 3D backgrounds, so the 3D BACKDROPS option is always shown. Vol. II builds on that Vol. I ROM and Vol. III's pak builds on that Vol. II ROM (`tools/workspace.py:vol2_rom`), so one `LOCAL_3D_BGS` value flows through all three. The local mode also overlays gitignored `patches/local/bb2_battle_bg_3d.c` inside `build/workspaces/` and records `"local_3d_bgs": true` in the resident `report.json`; the Vol. III CIA build refuses a pak (`battle_bg_mode`) and ELF that disagree.
 - **Black 2 ids mean something else in Vol. III's Act I.** BW1 zones are relocated (raw + 1280), while BW1 scripts keep BW1's script, flag and work numbers. So Boundless native code that keys a table by zone, starts a global script by id, or reads a fixed flag silently misses or misfires in Act I. Map zones through `vol3_bb2_equivalent_zone`, exempt (or translate) natively started scripts in `vol3_bw1_runs_script`/`vol3_bw1_resolve_scrid`, and keep Act I state in the BW1 flag window (`vol3_bw1_offsets.h`).
 - **Single-source options.** Every new 3DS `NITRO_OPT_*` option in `patches/port/0002-nitro-platform-fs-os-options.patch` is auto-discovered by `tools/port/settings_registry.py` and testable via `save_factory.py` (`--set key=val`).
-- **CIA packaging always uses `build_cia.py`.** Never invoke raw `makerom`; `tools/port/build_cia.py` verifies `report.json`, compat RomFS version, animated 3D Kyurem banner fingerprint, 60 FPS HD intro FMVs, and `texcache.bin`.
+- **CIA packaging always uses `build_cia.py` or, for Vol. III, `build_vol3_cia.py`.** Never invoke raw `makerom`; `tools/port/build_cia.py` verifies `report.json`, compat RomFS version, animated 3D Kyurem banner fingerprint, 60 FPS HD intro FMVs, and `texcache.bin`.
 
-The native compatibility package serves both volumes. Its `version` must match the ELF and RomFS. The recipe identifies the game volume separately through `content_version`, which must appear in the manifest’s `content_versions` list.
+`compat/boundless-b2/` serves Vol. I and Vol. II. Its `version` must match the ELF and RomFS. The recipe identifies the game volume separately through `content_version`, which must appear in the manifest’s `content_versions` list. Vol. III has a separate package, version, title ID and save folder. `tools/vol3/build_vol3_cia.py` packages it from its own pak and ELF.
 
 ## Deep references
 

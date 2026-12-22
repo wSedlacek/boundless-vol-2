@@ -33,7 +33,6 @@ import shutil
 import signal
 import struct
 import sys
-import tempfile
 import zlib
 from pathlib import Path
 
@@ -75,17 +74,6 @@ BOOT_3DS_STEPS: dict[str, list[dict]] = {
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        while True:
-            chunk = f.read(2 * 1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def validate_slug(slug: str) -> str:

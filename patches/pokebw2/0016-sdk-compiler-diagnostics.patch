@@ -1,0 +1,1443 @@
+diff --git a/lib/dwc/include/dwc/gpiConnect.h b/lib/dwc/include/dwc/gpiConnect.h
+index 9c30edc474..8179d07a99 100644
+--- a/lib/dwc/include/dwc/gpiConnect.h
++++ b/lib/dwc/include/dwc/gpiConnect.h
+@@ -6,10 +6,9 @@
+ 
+ // The login of GameSpy's GP to the connection manager (gpiConnect.c), in overlay 11 (see dwc/gp.h for the names)
+ 
+-GPResult gpiConnect(GPConnection *connection, const char nick[GP_NICK_LEN], const char uniquenick[GP_UNIQUENICK_LEN],
+-                    const char email[GP_EMAIL_LEN], const char password[GP_PASSWORD_LEN],
+-                    const char authtoken[GP_AUTHTOKEN_LEN], const char partnerchallenge[GP_PARTNERCHALLENGE_LEN],
+-                    const char cdkey[GP_CDKEY_LEN], GPEnum firewall, GPIBool newuser, GPEnum blocking,
++GPResult gpiConnect(GPConnection *connection, const char *nick, const char *uniquenick,
++                    const char *email, const char *password, const char *authtoken,
++                    const char *partnerchallenge, const char *cdkey, GPEnum firewall, GPIBool newuser, GPEnum blocking,
+                     GPCallback callback, void *param);
+ GPResult gpiProcessConnect(GPConnection *connection, GPIOperation *operation, const char *input);
+ GPResult gpiCheckConnect(GPConnection *connection);
+diff --git a/lib/dwc/include/dwc/nasfunc.h b/lib/dwc/include/dwc/nasfunc.h
+index 2890a0fea2..a26d17dcfc 100644
+--- a/lib/dwc/include/dwc/nasfunc.h
++++ b/lib/dwc/include/dwc/nasfunc.h
+@@ -16,8 +16,8 @@
+ // dwc/ac.h.
+ 
+ // The allocator and the deallocator of a request, with a name (0 here) first, as DWC_Alloc and DWC_Free take them
+-typedef void *(*DWCAuthAlloc)(unsigned long name, long size);
+-typedef void (*DWCAuthFree)(unsigned long name, void *ptr, long size);
++typedef void *(*DWCAuthAlloc)(u32 name, s32 size);
++typedef void (*DWCAuthFree)(u32 name, void *ptr, s32 size);
+ 
+ // A text of the HTTP client: where it starts, where the next byte goes, where it ends, and its size
+ typedef struct DWCHttpBuffer {
+diff --git a/lib/dwc/src/ac/dwc_ac_aplist.c b/lib/dwc/src/ac/dwc_ac_aplist.c
+index 5ded6e2257..766681b4a6 100644
+--- a/lib/dwc/src/ac/dwc_ac_aplist.c
++++ b/lib/dwc/src/ac/dwc_ac_aplist.c
+@@ -58,7 +58,7 @@ int DWCi_AC_CheckFreespot(const WMBssDesc *bss) {
+     ACWORK *work = DWCi_AC_GetMemPtr(DWC_AC_WORK_SEARCH);
+ 
+     if (work->mode == DWC_AC_MODE_ALL || work->mode == DWC_AC_MODE_FREESPOT) {
+-        if (strncmp(bss->ssid, FREESPOT_SSID, sizeof(FREESPOT_SSID)) == 0) {
++        if (strncmp((const char *)bss->ssid, FREESPOT_SSID, sizeof(FREESPOT_SSID)) == 0) {
+             return DWC_AC_ID_FREESPOT;
+         }
+     }
+diff --git a/lib/dwc/src/ac/dwc_ac_connect.c b/lib/dwc/src/ac/dwc_ac_connect.c
+index 4d337fabc0..abd221d60f 100644
+--- a/lib/dwc/src/ac/dwc_ac_connect.c
++++ b/lib/dwc/src/ac/dwc_ac_connect.c
+@@ -139,7 +139,7 @@ static u8 GetConnectType(ACWORK *work) {
+         }
+         for (i = 0; i < count; i++) {
+             if (bss->ssidLength == work->searchList[i].length &&
+-                strncmp(bss->ssid, work->searchList[i].ssid, bss->ssidLength) == 0) {
++                strncmp((const char *)bss->ssid, work->searchList[i].ssid, bss->ssidLength) == 0) {
+                 if (matches == 0) {
+                     id = work->searchList[i].type;
+                 } else {
+diff --git a/lib/dwc/src/ac/dwc_ac_search.c b/lib/dwc/src/ac/dwc_ac_search.c
+index 51f41221e9..4e153e5157 100644
+--- a/lib/dwc/src/ac/dwc_ac_search.c
++++ b/lib/dwc/src/ac/dwc_ac_search.c
+@@ -162,7 +162,7 @@ static void DWCi_AC_SearchReStart(u8 state) {
+     switch (state) {
+     case DWC_AC_PHASE_SEARCH_AROUND:
+         work->timeOut = OS_GetTick();
+-        WCM_SearchAsync(WCM_Bssid_Any, WCM_Essid_Any, DWC_AC_SEARCH_CHANNEL[work->tag] | 0x200000);
++        WCM_SearchAsync((void *)WCM_Bssid_Any, (void *)WCM_Essid_Any, DWC_AC_SEARCH_CHANNEL[work->tag] | 0x200000);
+         break;
+     case DWC_AC_PHASE_SEARCH_DIFFER_CHANNEL:
+         if (IsChannelAllowed(1 << (work->bssDesc[work->searchListNo].channel - 1)) == TRUE) {
+@@ -175,7 +175,7 @@ static void DWCi_AC_SearchReStart(u8 state) {
+         break;
+     case DWC_AC_PHASE_SEARCH_STEALTH:
+         work->timeOut = OS_GetTick();
+-        WCM_SearchAsync(WCM_Bssid_Any, work->searchList[work->searchListNo].ssid,
++        WCM_SearchAsync((void *)WCM_Bssid_Any, work->searchList[work->searchListNo].ssid,
+                         DWC_AC_SEARCH_CHANNEL[work->tag] | 0x300000);
+         break;
+     }
+@@ -186,7 +186,7 @@ static u8 SearchStart(ACWORK *work) {
+     work->timeOut = OS_GetTick();
+     work->tag = DWCAc_FirstChannel(FALSE);
+     work->timeOut = OS_GetTick();
+-    WCM_SearchAsync(WCM_Bssid_Any, WCM_Essid_Any, DWC_AC_SEARCH_CHANNEL[work->tag] | 0x200000);
++    WCM_SearchAsync((void *)WCM_Bssid_Any, (void *)WCM_Essid_Any, DWC_AC_SEARCH_CHANNEL[work->tag] | 0x200000);
+     return 3;
+ }
+ 
+@@ -209,7 +209,7 @@ static u8 SearchAround(ACWORK *work) {
+             return NextSearchCheck(work, 3);
+         }
+         work->timeOut = OS_GetTick();
+-        WCM_SearchAsync(WCM_Bssid_Any, WCM_Essid_Any, DWC_AC_SEARCH_CHANNEL[work->tag] | 0x200000);
++        WCM_SearchAsync((void *)WCM_Bssid_Any, (void *)WCM_Essid_Any, DWC_AC_SEARCH_CHANNEL[work->tag] | 0x200000);
+     }
+     return 3;
+ }
+@@ -258,7 +258,7 @@ static u8 SearchStealth(ACWORK *work) {
+             return NextSearchCheck(work, 5);
+         }
+         work->timeOut = OS_GetTick();
+-        WCM_SearchAsync(WCM_Bssid_Any, work->searchList[work->searchListNo].ssid,
++        WCM_SearchAsync((void *)WCM_Bssid_Any, work->searchList[work->searchListNo].ssid,
+                         DWC_AC_SEARCH_CHANNEL[work->tag] | 0x300000);
+     }
+     return 5;
+diff --git a/lib/dwc/src/ac/dwc_ac_wcm.c b/lib/dwc/src/ac/dwc_ac_wcm.c
+index ed782458a6..a58b9fb060 100644
+--- a/lib/dwc/src/ac/dwc_ac_wcm.c
++++ b/lib/dwc/src/ac/dwc_ac_wcm.c
+@@ -115,7 +115,7 @@ static int CompareList(const WMBssDesc *bss, int count, const ACSL *targets) {
+     if (count > 0) {
+         length = bss->ssidLength;
+         do {
+-            if ((u8)length == targets->length && strncmp(bss->ssid, targets->ssid, length) == 0) {
++            if ((u8)length == targets->length && strncmp((const char *)bss->ssid, targets->ssid, length) == 0) {
+                 return targets->type;
+             }
+             i++;
+@@ -143,7 +143,7 @@ static int CompareListDiff(const WMBssDesc *bss, ACWORK *work) {
+     if (count > 0) {
+         length = bss->ssidLength;
+         do {
+-            if (length == work->bssDesc[i].ssidLength && strncmp(bss->ssid, work->bssDesc[i].ssid, length) == 0) {
++            if (length == work->bssDesc[i].ssidLength && strncmp((const char *)bss->ssid, (const char *)work->bssDesc[i].ssid, length) == 0) {
+                 return work->findList[i].type;
+             }
+             i++;
+@@ -168,7 +168,7 @@ static int AddList(int id, const WMBssDesc *bss, u8 tag, ACWORK *work) {
+ 
+     for (i = 0; i < count; i++) {
+         if (DWCAc_IsSameBssid(bss->bssid, work->bssDesc[i].bssid) &&
+-            strncmp(bss->ssid, work->bssDesc[i].ssid, bss->ssidLength) == 0) {
++            strncmp((const char *)bss->ssid, (const char *)work->bssDesc[i].ssid, bss->ssidLength) == 0) {
+             found = i;
+             break;
+         }
+diff --git a/lib/dwc/src/auth/AuthService.c b/lib/dwc/src/auth/AuthService.c
+index c0067ab250..2864c046a4 100644
+--- a/lib/dwc/src/auth/AuthService.c
++++ b/lib/dwc/src/auth/AuthService.c
+@@ -99,7 +99,7 @@ static void wsiLoginProfileCallback(GHTTPResult status, GSXmlStreamWriter unused
+                    sizeof(gsLargeInt_t));
+             MD5Init(&context);
+             gsLargeIntAddToMD5(&result.mPrivateData.mPeerPrivateKey.exponent, &context);
+-            MD5Final(result.mPrivateData.mKeyHash, &context);
++            MD5Final((unsigned char *)result.mPrivateData.mKeyHash, &context);
+             certificate->mIsValid = Auth_CheckCertificate(certificate);
+             if (!certificate->mIsValid) {
+                 result.mLoginResult = WSLogin_InvalidCertificate;
+@@ -206,7 +206,7 @@ static void wsLoginUniqueCallback(GHTTPResult status, GSXmlStreamWriter unused,
+                    sizeof(gsLargeInt_t));
+             MD5Init(&context);
+             gsLargeIntAddToMD5(&result.mPrivateData.mPeerPrivateKey.exponent, &context);
+-            MD5Final(result.mPrivateData.mKeyHash, &context);
++            MD5Final((unsigned char *)result.mPrivateData.mKeyHash, &context);
+             certificate->mIsValid = Auth_CheckCertificate(certificate);
+             if (!certificate->mIsValid) {
+                 result.mLoginResult = WSLogin_InvalidCertificate;
+@@ -305,7 +305,7 @@ static void Auth_OnResponse(GHTTPResult status, GSXmlStreamWriter unused, GSXmlS
+                    sizeof(gsLargeInt_t));
+             MD5Init(&context);
+             gsLargeIntAddToMD5(&result.mPrivateData.mPeerPrivateKey.exponent, &context);
+-            MD5Final(result.mPrivateData.mKeyHash, &context);
++            MD5Final((unsigned char *)result.mPrivateData.mKeyHash, &context);
+             certificate->mIsValid = Auth_CheckCertificate(certificate);
+             if (!certificate->mIsValid) {
+                 result.mLoginResult = WSLogin_InvalidCertificate;
+@@ -433,13 +433,13 @@ static gsi_bool Auth_ReadCertificate(GSLoginCertificate *certificate, GSXmlStrea
+     int size;
+     char text[0x101];
+ 
+-    if (!gsXmlReadChildAsInt(reader, "length", &certificate->mLength) ||
+-        !gsXmlReadChildAsInt(reader, "version", &certificate->mVersion) ||
+-        !gsXmlReadChildAsInt(reader, "partnercode", &certificate->mPartnerCode) ||
+-        !gsXmlReadChildAsInt(reader, "namespaceid", &certificate->mNamespaceId) ||
+-        !gsXmlReadChildAsInt(reader, "userid", &certificate->mUserId) ||
+-        !gsXmlReadChildAsInt(reader, "profileid", &certificate->mProfileId) ||
+-        !gsXmlReadChildAsInt(reader, "expiretime", &certificate->mExpireTime) ||
++    if (!gsXmlReadChildAsInt(reader, "length", (int *)&certificate->mLength) ||
++        !gsXmlReadChildAsInt(reader, "version", (int *)&certificate->mVersion) ||
++        !gsXmlReadChildAsInt(reader, "partnercode", (int *)&certificate->mPartnerCode) ||
++        !gsXmlReadChildAsInt(reader, "namespaceid", (int *)&certificate->mNamespaceId) ||
++        !gsXmlReadChildAsInt(reader, "userid", (int *)&certificate->mUserId) ||
++        !gsXmlReadChildAsInt(reader, "profileid", (int *)&certificate->mProfileId) ||
++        !gsXmlReadChildAsInt(reader, "expiretime", (int *)&certificate->mExpireTime) ||
+         !gsXmlReadChildAsStringNT(reader, "profilenick", certificate->mProfileNick,
+                                   sizeof(certificate->mProfileNick)) ||
+         !gsXmlReadChildAsStringNT(reader, "uniquenick", certificate->mUniqueNick, sizeof(certificate->mUniqueNick)) ||
+diff --git a/lib/dwc/src/auth/dwc_auth.c b/lib/dwc/src/auth/dwc_auth.c
+index 1a8d72b6f4..c5828a98f5 100644
+--- a/lib/dwc/src/auth/dwc_auth.c
++++ b/lib/dwc/src/auth/dwc_auth.c
+@@ -611,7 +611,7 @@ static BOOL DWC_Auth_GetCalInfoFromWiFiInfo(DWCCalInfo *info, const DWCWiFiInfo
+         return FALSE;
+     }
+     MI_CpuCopy8(ssid, info->ssid, 0x20);
+-    DWC_AC_GetApSpotInfo(&info->apinfo[3]);
++    DWC_AC_GetApSpotInfo((u8 *)&info->apinfo[3]);
+     OS_RestoreInterrupts(irq);
+     return TRUE;
+ }
+diff --git a/lib/dwc/src/base/dwc_connectinet.c b/lib/dwc/src/base/dwc_connectinet.c
+index 3f18ff2826..7dcf46a5c6 100644
+--- a/lib/dwc/src/base/dwc_connectinet.c
++++ b/lib/dwc/src/base/dwc_connectinet.c
+@@ -145,7 +145,7 @@ static void DWCi_Inet_ConnectToAp(const char *ssid, const u8 *wepKey, int wepMod
+         sInet.control->ended = TRUE;
+     }
+     if (DWC_GetInetStatus() == DWC_CONNECTINET_STATE_OPERATING) {
+-        DWC_AC_SetSpecifyApEx(ssid, wepKey, wepMode, mtu, spotInfo, apType);
++        DWC_AC_SetSpecifyApEx((const u8 *)ssid, wepKey, wepMode, mtu, (const u8 *)spotInfo, apType);
+     }
+ }
+ 
+@@ -354,7 +354,7 @@ BOOL DWC_GetApInfo(DWCApInfo *apInfo) {
+         MI_CpuCopy8(ssid, apInfo->essid, ssidLength);
+     }
+     OS_RestoreInterrupts(irq);
+-    if (!DWC_AC_GetApSpotInfo(spotInfo)) {
++    if (!DWC_AC_GetApSpotInfo((u8 *)spotInfo)) {
+         apInfo->area = AP_AREA_UNKNOWN;
+     } else {
+         DWCi_ApInfo_SetSpotInfo(spotInfo, apInfo);
+@@ -374,7 +374,7 @@ static BOOL DWCi_ApInfo_FromNintendoSsid(const u8 *ssid, u16 ssidLength, DWCApIn
+         if (apInfo == NULL) {
+             return TRUE;
+         }
+-        if (DWCi_AC_GetPostalCode(ssid, spotInfo)) {
++        if (DWCi_AC_GetPostalCode(ssid, (u8 *)spotInfo)) {
+             apInfo->aptype = AP_TYPE_NINTENDO_WFC;
+             DWCi_ApInfo_SetSpotInfo(spotInfo, apInfo);
+             return TRUE;
+diff --git a/lib/dwc/src/base/dwc_friend.c b/lib/dwc/src/base/dwc_friend.c
+index df044bc8b7..638f149e1b 100644
+--- a/lib/dwc/src/base/dwc_friend.c
++++ b/lib/dwc/src/base/dwc_friend.c
+@@ -61,7 +61,7 @@ static u8 DWC_GetFriendStatusSC(const DWCFriendData *friendData, u8 *scm, u8 *sc
+     u8 result;
+ 
+     if (DWCi_GetFriendBuddyStatus(friendData, &status)) {
+-        if (status.status == DWC_STATUS_MATCH_SC_SV) {
++        if (status.status == (GPEnum)DWC_STATUS_MATCH_SC_SV) {
+             if (scm != NULL) {
+                 if (DWC_GetCommonValueString("SCM", number, status.statusString, '/') > 0) {
+                     *scm = strtoul(number, NULL, 10);
+@@ -477,7 +477,7 @@ static void DWCi_UpdateFriendReq(DWCFriendData *friendList, int friendListLen) {
+             } else if (DWC_GetGsProfileId(DWCi_GetUserData(), &friendList[sFriendControl->buddyUpdateIdx]) == -1) {
+                 DWC_LoginIdToUserName(DWCi_GetUserData(), &friendList[sFriendControl->buddyUpdateIdx], loginName);
+                 gpProfileSearchA(sFriendControl->pGpObj, NULL, NULL, NULL, NULL, loginName, 0, 0,
+-                                 (GPCallback)DWCi_GPProfileSearchCallback, (void *)sFriendControl->buddyUpdateIdx);
++                                 (GPCallback)DWCi_GPProfileSearchCallback, (void *)(uptr)sFriendControl->buddyUpdateIdx);
+                 sFriendControl->buddyUpdateState = DWC_BUDDY_UPDATE_STATE_PSEARCH;
+                 return;
+             }
+@@ -598,7 +598,7 @@ end:
+ // Ends the friend list's update for an error of GP, returning it
+ static int DWCi_HandleFriendGPError(int result) {
+     int error = result;
+-    int code;
++    int code = 0;
+ 
+     if (result == 0) {
+         return 0;
+diff --git a/lib/dwc/src/base/dwc_login.c b/lib/dwc/src/base/dwc_login.c
+index f75a1403a1..0e5b4f1088 100644
+--- a/lib/dwc/src/base/dwc_login.c
++++ b/lib/dwc/src/base/dwc_login.c
+@@ -115,7 +115,7 @@ static void DWCi_CloseLogin(void) {
+ // Ends the login for an error of GP, returning it
+ static int DWCi_HandleLoginGPError(int result) {
+     int error = result;
+-    int code;
++    int code = 0;
+ 
+     if (result == 0) {
+         return 0;
+diff --git a/lib/dwc/src/base/dwc_main.c b/lib/dwc/src/base/dwc_main.c
+index 1f4206c94a..0966b05741 100644
+--- a/lib/dwc/src/base/dwc_main.c
++++ b/lib/dwc/src/base/dwc_main.c
+@@ -324,7 +324,7 @@ BOOL DWC_ConnectToGameServerAsync(int type, int friendIndex, DWCMatchedSCCallbac
+     }
+     gpGetBuddyIndex(&sMatchRoot.fm->gpObj, profileId, &statusIndex);
+     gpGetBuddyStatus(&sMatchRoot.fm->gpObj, statusIndex, &status);
+-    if (status.status != DWC_STATUS_MATCH_SC_SV) {
++    if (status.status != (GPEnum)DWC_STATUS_MATCH_SC_SV) {
+         error = 0xb;
+         goto fail;
+     }
+@@ -643,8 +643,8 @@ static u32 DWCi_GetAIDBitmapFromList(const u8 *netIds, int count) {
+ }
+ 
+ static int DWCi_HandleGPError(int result) {
+-    int type;
+-    int code;
++    int type = 0;
++    int code = 0;
+ 
+     if (result == 0) {
+         return 0;
+@@ -691,8 +691,8 @@ static int DWCi_HandleGPError(int result) {
+ }
+ 
+ static GT2Result DWCi_HandleGT2Error(GT2Result result) {
+-    int type;
+-    int code;
++    int type = 0;
++    int code = 0;
+ 
+     if (result == 0) {
+         return 0;
+@@ -815,7 +815,7 @@ static void DWCi_GPRecvBuddyMessageCallback(GPConnection *connection, void *arg,
+                     (sMatchRoot.fm->state == DWC_STATE_CONNECTED &&
+                      (sMatchRoot.fm->matchcnt.mode == DWC_MATCH_TYPE_SC_SV ||
+                       sMatchRoot.fm->matchcnt.mode == DWC_MATCH_TYPE_SC_CL))) {
+-                    DWCi_MatchGPRecvBuddyMsgCallback(connection, message->profile, text + strlen("MAT"));
++                    DWCi_MatchGPRecvBuddyMsgCallback(connection, message->profile, (u8 *)(text + strlen("MAT")));
+                 }
+             }
+         }
+@@ -827,13 +827,13 @@ static void DWCi_GT2ReceivedCallback(GT2Connection connection, GT2Byte *message,
+ }
+ 
+ static void DWCi_HandleClosedConnection(GT2Connection conn, int closeType, int isNetId, u8 netId) {
+-    u8 id;
++    u8 id = 0;
+     int profileId = 0;
+-    int errorCode;
++    int errorCode = 0;
+     BOOL isHost = FALSE;
+-    BOOL hadHost;
+-    int error;
+-    MatchConnectionInfo *connection;
++    BOOL hadHost = FALSE;
++    int error = 0;
++    MatchConnectionInfo *connection = NULL;
+     int i;
+     DWCNodeInfo *host;
+ 
+diff --git a/lib/dwc/src/enc/dwc_encsession.c b/lib/dwc/src/enc/dwc_encsession.c
+index 8566dc2844..e72d2422bb 100644
+--- a/lib/dwc/src/enc/dwc_encsession.c
++++ b/lib/dwc/src/enc/dwc_encsession.c
+@@ -185,25 +185,25 @@ static void DWCi_EncSessionCompleteCallback(const char *data, int size, DWCGHTTP
+             } else {
+                 DWCi_EncSetError();
+             }
+-            DWCi_GsFree(data);
++            DWCi_GsFree((void *)data);
+             break;
+         case 7:
+             if (strncmp(data, "error:", strlen("error:")) == 0) {
+-                DWCi_GsFree(data);
++                DWCi_GsFree((void *)data);
+                 DWCi_EncSetError();
+                 return;
+             }
+             if (sClient.answer != NULL) {
+-                DWCi_GsFree(sClient.answer);
++                DWCi_GsFree((void *)sClient.answer);
+                 sClient.answer = NULL;
+             }
+             if (!DWCi_EncSessionValidateResponse(data, size)) {
+-                DWCi_GsFree(data);
++                DWCi_GsFree((void *)data);
+                 DWCi_EncSetError();
+                 return;
+             }
+             if (sClient.check != NULL && !sClient.check(data, size)) {
+-                DWCi_GsFree(data);
++                DWCi_GsFree((void *)data);
+                 DWCi_EncSetError();
+                 return;
+             }
+@@ -247,7 +247,7 @@ static int DWCi_EncSessionEncrypt(char *dest, const u8 *header, int headerSize,
+     buffer[1] = sum >> 16;
+     buffer[2] = sum >> 8;
+     buffer[3] = sum;
+-    B64Encode(buffer, dest, total + 4, 2);
++    B64Encode((const char *)buffer, dest, total + 4, 2);
+     DWC_Free(8, buffer, 0);
+     dest[b64size(total + 4)] = '\0';
+     return 0;
+@@ -408,7 +408,7 @@ void DWCi_EncSessionShutdown(void) {
+             sClient.url = NULL;
+         }
+         if (sClient.answer != NULL) {
+-            DWCi_GsFree(sClient.answer);
++            DWCi_GsFree((void *)sClient.answer);
+             sClient.answerSize = 0;
+             sClient.answer = NULL;
+         }
+@@ -426,7 +426,7 @@ void *DWCi_EncSessionGetResponse(int *size) {
+     }
+ #endif
+     *size = sClient.bodySize;
+-    return sClient.body;
++    return (void *)sClient.body;
+ }
+ 
+ // Builds the URL of a request: the server, the game, the page and the player's ID, the hash that is still a placeholder
+diff --git a/lib/dwc/src/gdb/gdb.c b/lib/dwc/src/gdb/gdb.c
+index bb40473e91..4a07b228bc 100644
+--- a/lib/dwc/src/gdb/gdb.c
++++ b/lib/dwc/src/gdb/gdb.c
+@@ -604,7 +604,7 @@ static int Gdb_GetErrorCode(int step, int error) {
+ }
+ 
+ static int Gdb_SetStartupError(int sakeError) {
+-    int type;
++    int type = 0;
+     int error = Gdb_ConvertStartupError(sakeError, &type);
+ 
+     if (error != 0) {
+diff --git a/lib/dwc/src/ghttp/dwc_ghttp.c b/lib/dwc/src/ghttp/dwc_ghttp.c
+index 130acd3e0c..ce01dcc12a 100644
+--- a/lib/dwc/src/ghttp/dwc_ghttp.c
++++ b/lib/dwc/src/ghttp/dwc_ghttp.c
+@@ -88,7 +88,7 @@ static GHTTPBool DWCi_GHTTPCompleted(GHTTPRequest request, GHTTPResult result, c
+     completed = entry->param.completed;
+     freeBuffer = entry->param.freeBuffer;
+     if (completed != NULL) {
+-        if (result == DWCGHTTPSuccess) {
++        if (result == (GHTTPResult)DWCGHTTPSuccess) {
+             completed(buffer, length, result, entry->param.param);
+         } else if (result == GHTTPRequestCancelled) {
+             completed(NULL, 0, result, entry->param.param);
+diff --git a/lib/dwc/src/gp/gpiBuffer.c b/lib/dwc/src/gp/gpiBuffer.c
+index e43bd0e88d..868deac6ac 100644
+--- a/lib/dwc/src/gp/gpiBuffer.c
++++ b/lib/dwc/src/gp/gpiBuffer.c
+@@ -131,14 +131,14 @@ int gpiSendOrBufferStringLen(GPConnection *connection, GPIPeer *peer, const char
+     if (peer->outputBuffer.len - peer->outputBuffer.pos == 0 && ArrayLength(peer->messages) == 0) {
+         // gsUdpEngineGetPeerOutBufferFreeSpace gives the free space of the connection's outgoing buffer
+         if (stringLen <= gsUdpEngineGetPeerOutBufferFreeSpace(peer->ip, peer->port) - GPI_PEER_HEADER_SIZE) {
+-            gsUdpEngineSendMessage(peer->ip, peer->port, iconnection->mHeader, string, stringLen, gsi_true);
++            gsUdpEngineSendMessage(peer->ip, peer->port, iconnection->mHeader, (unsigned char *)string, stringLen, gsi_true);
+             sent = stringLen;
+             stringLen = 0;
+         } else {
+             freeSpace = gsUdpEngineGetPeerOutBufferFreeSpace(peer->ip, peer->port);
+             if (freeSpace > GPI_PEER_HEADER_SIZE) {
+                 sent = freeSpace - GPI_PEER_HEADER_SIZE;
+-                gsUdpEngineSendMessage(peer->ip, peer->port, iconnection->mHeader, string, sent, gsi_true);
++                gsUdpEngineSendMessage(peer->ip, peer->port, iconnection->mHeader, (unsigned char *)string, sent, gsi_true);
+                 stringLen -= sent;
+             }
+         }
+@@ -275,7 +275,7 @@ GPResult gpiSendBufferToPeer(GPConnection *connection, unsigned int ip, unsigned
+     }
+     // gsUdpEngineGetPeerOutBufferFreeSpace gives the free space of the connection's outgoing buffer
+     if (remaining <= gsUdpEngineGetPeerOutBufferFreeSpace(ip, port) - GPI_PEER_HEADER_SIZE) {
+-        gsUdpEngineSendMessage(ip, port, iconnection->mHeader, buffer + pos, remaining, gsi_true);
++        gsUdpEngineSendMessage(ip, port, iconnection->mHeader, (unsigned char *)(buffer + pos), remaining, gsi_true);
+         total = remaining;
+         remaining = 0;
+     } else {
+@@ -284,7 +284,7 @@ GPResult gpiSendBufferToPeer(GPConnection *connection, unsigned int ip, unsigned
+             if (freeSpace <= GPI_PEER_HEADER_SIZE) {
+                 break;
+             }
+-            if (gsUdpEngineSendMessage(ip, port, iconnection->mHeader, buffer + (pos + total), freeSpace, gsi_true) ==
++            if (gsUdpEngineSendMessage(ip, port, iconnection->mHeader, (unsigned char *)(buffer + (pos + total)), freeSpace, gsi_true) ==
+                 GS_UDP_SEND_FAILED) {
+                 break;
+             }
+diff --git a/lib/dwc/src/gp/gpiConnect.c b/lib/dwc/src/gp/gpiConnect.c
+index a8f8ae6d2f..408326f2eb 100644
+--- a/lib/dwc/src/gp/gpiConnect.c
++++ b/lib/dwc/src/gp/gpiConnect.c
+@@ -120,10 +120,9 @@ static GPResult gpiStartConnect(GPConnection *connection, GPIOperation *operatio
+     return 0;
+ }
+ 
+-GPResult gpiConnect(GPConnection *connection, const char nick[GP_NICK_LEN], const char uniquenick[GP_UNIQUENICK_LEN],
+-                    const char email[GP_EMAIL_LEN], const char password[GP_PASSWORD_LEN],
+-                    const char authtoken[GP_AUTHTOKEN_LEN], const char partnerchallenge[GP_PARTNERCHALLENGE_LEN],
+-                    const char cdkey[GP_CDKEY_LEN], GPEnum firewall, GPIBool newuser, GPEnum blocking,
++GPResult gpiConnect(GPConnection *connection, const char *nick, const char *uniquenick,
++                    const char *email, const char *password, const char *authtoken,
++                    const char *partnerchallenge, const char *cdkey, GPEnum firewall, GPIBool newuser, GPEnum blocking,
+                     GPCallback callback, void *param) {
+     GPIConnection *iconnection = *connection;
+     GPIConnectData *data;
+diff --git a/lib/dwc/src/gp/gpiInfo.c b/lib/dwc/src/gp/gpiInfo.c
+index ff657e7ead..1ddf3136f9 100644
+--- a/lib/dwc/src/gp/gpiInfo.c
++++ b/lib/dwc/src/gp/gpiInfo.c
+@@ -135,11 +135,7 @@ static void gpiInfoCacheToArg(const GPIInfoCache *cache, GPGetInfoResponseArg *a
+     strzcpy(arg->countrycode, cache->countrycode, sizeof(arg->countrycode));
+     arg->longitude = cache->longitude;
+     arg->latitude = cache->latitude;
+-    if (cache->place != NULL) {
+-        strzcpy(arg->place, cache->place, sizeof(arg->place));
+-    } else {
+-        arg->place[0] = '\0';
+-    }
++    strzcpy(arg->place, cache->place, sizeof(arg->place));
+     arg->birthday = cache->birthday;
+     arg->birthmonth = cache->birthmonth;
+     arg->birthyear = cache->birthyear;
+diff --git a/lib/dwc/src/gscommon/gsXML.c b/lib/dwc/src/gscommon/gsXML.c
+index ad365d9277..fe40772c6a 100644
+--- a/lib/dwc/src/gscommon/gsXML.c
++++ b/lib/dwc/src/gscommon/gsXML.c
+@@ -356,7 +356,7 @@ static gsi_bool gsiXmlUtilParseElement(GSIXmlStreamReader *reader, char *text, i
+             if (*pos + nameLength >= length) {
+                 return gsi_false;
+             }
+-            if (strncmp(element.mName.mData, text + *pos, nameLength) != 0) {
++            if (strncmp((const char *)element.mName.mData, text + *pos, nameLength) != 0) {
+                 return gsi_false;
+             }
+             *pos += nameLength;
+@@ -399,7 +399,7 @@ static gsi_bool gsiXmlUtilParseName(GSIXmlStreamReader *reader, const char *text
+     if (!isalnum(c) || isdigit(c)) {
+         return gsi_false;
+     }
+-    out->mData = start;
++    out->mData = (const gsi_u8 *)start;
+     out->mLen = 1;
+     (*pos)++;
+     while (*pos < length && strchr(" \t\r\n", c = text[*pos]) == NULL) {
+@@ -436,7 +436,7 @@ static gsi_bool gsiXmlUtilParseString(GSIXmlStreamReader *reader, const char *te
+         return gsi_false;
+     }
+     if (quote == text[*pos]) {
+-        out->mData = start;
++        out->mData = (const gsi_u8 *)start;
+         (*pos)++;
+         return gsi_true;
+     }
+@@ -451,7 +451,7 @@ static gsi_bool gsiXmlUtilParseString(GSIXmlStreamReader *reader, const char *te
+     if (!gsiXmlUtilDecodeString(start, &out->mLen)) {
+         return gsi_false;
+     }
+-    out->mData = start;
++    out->mData = (const gsi_u8 *)start;
+     return gsi_true;
+ }
+ 
+@@ -548,7 +548,7 @@ static gsi_bool gsiXmlUtilParseValue(GSIXmlStreamReader *reader, char *text, int
+     }
+     if (text[*pos] != '<') {
+         start = text + *pos;
+-        out->mData = start;
++        out->mData = (const gsi_u8 *)start;
+     }
+     while (*pos < length) {
+         if (text[*pos] == '<') {
+@@ -719,7 +719,7 @@ gsi_bool gsXmlWriteBase64BinaryElement(GSXmlStreamWriter stream, const char *pre
+     if (!gsXmlWriteOpenTag(writer, prefix, name)) {
+         return gsi_false;
+     }
+-    B64InitEncodeStream(&coder, data, size, 0);
++    B64InitEncodeStream(&coder, (const char *)data, size, 0);
+     while (B64EncodeStream(&coder, chunk)) {
+         chunk[4] = 0;
+         if (!gsiXmlUtilWriteString(writer, chunk)) {
+@@ -965,7 +965,7 @@ gsi_bool gsXmlReadChildAsString(GSXmlStreamReader stream, const char *name, cons
+         element = ArrayNth(reader->mElementArray, i);
+         if (element->mParentIndex == reader->mElemReadIndex && gsiXmlUtilTagMatches(name, element)) {
+             reader->mValueReadIndex = i;
+-            *text = element->mValue.mData;
++            *text = (const char *)element->mValue.mData;
+             *length = element->mValue.mLen;
+             return gsi_true;
+         }
+@@ -1029,13 +1029,13 @@ gsi_bool gsXmlReadChildAsHexBinary(GSXmlStreamReader stream, const char *name, g
+                 return gsi_true;
+             }
+             while (hexLength > 1) {
+-                STD_TSScanf(element->mValue.mData + offset, "%02x", &value);
++                STD_TSScanf((const char *)(element->mValue.mData + offset), "%02x", &value);
+                 ((gsi_u8 *)buffer)[written++] = value;
+                 offset += 2;
+                 hexLength -= 2;
+             }
+             if (hexLength == 1) {
+-                STD_TSScanf(element->mValue.mData + offset, "%01x", &value);
++                STD_TSScanf((const char *)(element->mValue.mData + offset), "%01x", &value);
+                 ((gsi_u8 *)buffer)[written++] = value;
+             }
+             if (readSize != NULL) {
+@@ -1065,12 +1065,12 @@ gsi_bool gsXmlReadChildAsBase64Binary(GSXmlStreamReader stream, const char *name
+             if (buffer != NULL) {
+                 reader->mValueReadIndex = i;
+                 if (element->mValue.mData != NULL) {
+-                    B64Decode(element->mValue.mData, buffer, element->mValue.mLen, size, 0);
++                    B64Decode((const char *)element->mValue.mData, (char *)buffer, element->mValue.mLen, size, 0);
+                 } else {
+                     *size = 0;
+                 }
+             } else if (element->mValue.mData != NULL) {
+-                *size = B64DecodeLen(element->mValue.mData, 0);
++                *size = B64DecodeLen((const char *)element->mValue.mData, 0);
+             } else {
+                 *size = 0;
+             }
+@@ -1098,7 +1098,7 @@ gsi_bool gsXmlReadChildAsInt(GSXmlStreamReader stream, const char *name, int *va
+             if (element->mValue.mData == NULL) {
+                 return gsi_false;
+             }
+-            *value = atol(element->mValue.mData);
++            *value = atol((const char *)element->mValue.mData);
+             return gsi_true;
+         }
+         if (element->mParentIndex < reader->mElemReadIndex) {
+@@ -1123,7 +1123,7 @@ gsi_bool gsXmlReadChildAsInt64(GSXmlStreamReader stream, const char *name, gsi_i
+             if (element->mValue.mData == NULL) {
+                 return gsi_false;
+             }
+-            *value = gsiStringToInt64(element->mValue.mData);
++            *value = gsiStringToInt64((const char *)element->mValue.mData);
+             return gsi_true;
+         }
+         if (element->mParentIndex < reader->mElemReadIndex) {
+@@ -1149,7 +1149,7 @@ gsi_bool gsXmlReadChildAsDateTimeElement(GSXmlStreamReader stream, const char *n
+             if (element->mValue.mData == NULL) {
+                 return gsi_false;
+             }
+-            STD_TSScanf(element->mValue.mData, "%i-%02d-%02dT%02d:%02d:%02d", &time.tm_year, &time.tm_mon,
++            STD_TSScanf((const char *)element->mValue.mData, "%i-%02d-%02dT%02d:%02d:%02d", &time.tm_year, &time.tm_mon,
+                         &time.tm_mday, &time.tm_hour, &time.tm_min, &time.tm_sec);
+             time.tm_year -= 1900;
+             time.tm_mon -= 1;
+@@ -1179,7 +1179,7 @@ gsi_bool gsXmlReadChildAsFloat(GSXmlStreamReader stream, const char *name, float
+             if (element->mValue.mData == NULL) {
+                 return gsi_false;
+             }
+-            *value = atof(element->mValue.mData);
++            *value = atof((const char *)element->mValue.mData);
+             return gsi_true;
+         }
+         if (element->mParentIndex < reader->mElemReadIndex) {
+@@ -1217,7 +1217,7 @@ static gsi_bool gsiXmlUtilTagMatches(const char *name, const GSIXmlElement *elem
+     } else {
+         i++;
+     }
+-    elementName = element->mName.mData;
++    elementName = (const char *)element->mName.mData;
+     compareLength = nameLength - i;
+     if (compareLength <= strlen(part)) {
+         compareLength = strlen(part);
+diff --git a/lib/dwc/src/gt2/gsUdpEngine.c b/lib/dwc/src/gt2/gsUdpEngine.c
+index 603828290a..3a12a4d6f8 100644
+--- a/lib/dwc/src/gt2/gsUdpEngine.c
++++ b/lib/dwc/src/gt2/gsUdpEngine.c
+@@ -519,7 +519,7 @@ GSUdpErrorCode gsUdpEngineStartTalkingToPeer(unsigned int ip, unsigned short por
+         table.connected = gsUdpConnectedRoutingCB;
+         table.ping = gsUdpPingRoutingCB;
+         table.received = gsUdpReceivedRoutingCB;
+-        gt2Connect(engine->mSocket, &key.mConnection, buf, initMessage, GS_UDP_MSG_HEADER_LEN, timeoutMs, &table,
++        gt2Connect(engine->mSocket, &key.mConnection, buf, (const GT2Byte *)initMessage, GS_UDP_MSG_HEADER_LEN, timeoutMs, &table,
+                    GT2False);
+         ArrayAppend(engine->mRemotePeers, &key);
+         memcpy(pendingKey.mInitialMsg, initMessage, GS_UDP_MSG_HEADER_LEN);
+diff --git a/lib/dwc/src/gt2/gt2Buffer.c b/lib/dwc/src/gt2/gt2Buffer.c
+index 438c202328..3860fa716b 100644
+--- a/lib/dwc/src/gt2/gt2Buffer.c
++++ b/lib/dwc/src/gt2/gt2Buffer.c
+@@ -30,7 +30,7 @@ void gti2BufferWriteData(GTI2Buffer *buffer, const GT2Byte *data, int size) {
+         return;
+     }
+     if (size == -1) {
+-        size = strlen(data);
++        size = strlen((const char *)data);
+     }
+     memcpy(buffer->buffer + buffer->len, data, size);
+     buffer->len += size;
+diff --git a/lib/dwc/src/gt2/gt2Connection.c b/lib/dwc/src/gt2/gt2Connection.c
+index 340517eb0b..3432297615 100644
+--- a/lib/dwc/src/gt2/gt2Connection.c
++++ b/lib/dwc/src/gt2/gt2Connection.c
+@@ -52,8 +52,8 @@ GT2Result gti2StartConnectionAttempt(GT2Connection connection, const GT2Byte *me
+         connection->callbacks = *callbacks;
+     }
+     gti2GetChallenge(challenge);
+-    gti2GetResponse(connection->response, challenge);
+-    gti2SendClientChallenge(connection, challenge);
++    gti2GetResponse((GT2Byte *)connection->response, challenge);
++    gti2SendClientChallenge(connection, (const char *)challenge);
+     connection->state = GTI2AwaitingServerChallenge;
+     return GT2Success;
+ }
+diff --git a/lib/dwc/src/gt2/gt2Message.c b/lib/dwc/src/gt2/gt2Message.c
+index f50e6a17d4..ce2123aff2 100644
+--- a/lib/dwc/src/gt2/gt2Message.c
++++ b/lib/dwc/src/gt2/gt2Message.c
+@@ -191,8 +191,8 @@ static GT2Bool gti2HandleClientChallenge(GT2Connection connection, GT2Byte *data
+     }
+     gti2GetResponse(response, data);
+     gti2GetChallenge(challenge);
+-    gti2GetResponse(connection->response, challenge);
+-    if (!gti2SendServerChallenge(connection, response, challenge)) {
++    gti2GetResponse((GT2Byte *)connection->response, challenge);
++    if (!gti2SendServerChallenge(connection, (const char *)response, (const char *)challenge)) {
+         return gsi_false;
+     }
+     connection->state = GTI2AwaitingClientResponse;
+@@ -215,14 +215,14 @@ static GT2Bool gti2HandleServerChallenge(GT2Connection connection, GT2Byte *data
+         }
+         return gsi_false;
+     }
+-    if (!gti2CheckResponse(data, connection->response)) {
++    if (!gti2CheckResponse(data, (const GT2Byte *)connection->response)) {
+         if (gti2ConnectionCommunicationError(connection)) {
+             return gsi_true;
+         }
+         return gsi_false;
+     }
+     gti2GetResponse(response, data + 32);
+-    if (!gti2SendClientResponse(connection, response, connection->initialMessage, connection->initialMessageLen)) {
++    if (!gti2SendClientResponse(connection, (const char *)response, connection->initialMessage, connection->initialMessageLen)) {
+         return gsi_false;
+     }
+     if (connection->initialMessage != NULL) {
+@@ -247,7 +247,7 @@ static GT2Bool gti2HandleClientResponse(GT2Connection connection, GT2Byte *data,
+         }
+         return gsi_false;
+     }
+-    if (!gti2CheckResponse(data, connection->response)) {
++    if (!gti2CheckResponse(data, (const GT2Byte *)connection->response)) {
+         if (gti2ConnectionCommunicationError(connection)) {
+             return gsi_true;
+         }
+@@ -777,7 +777,7 @@ GT2Bool gti2ReceiveMessages(GT2Socket socket) {
+     if (CanReceiveOnSocket(socket->socket) != 0) {
+         do {
+             addressSize = sizeof(address);
+-            length = recvfrom(socket->socket, buffer, sizeof(buffer), 0, (SOCKADDR *)&address, &addressSize);
++            length = recvfrom(socket->socket, (char *)buffer, sizeof(buffer), 0, (SOCKADDR *)&address, &addressSize);
+             if (length == -1) {
+                 error = GOAGetLastError(socket->socket);
+                 if (error == -15) {
+@@ -838,7 +838,7 @@ static GT2Bool gti2BeginReliableMessage(GT2Connection connection, GTI2MessageTyp
+         gti2BufferWriteData(&connection->outgoingBuffer, (const GT2Byte *)&payloadLength,
+                             connection->socket->protocolOffset);
+     }
+-    gti2BufferWriteData(&connection->outgoingBuffer, "\xfe\xfe", 2);
++    gti2BufferWriteData(&connection->outgoingBuffer, (const GT2Byte *)"\xfe\xfe", 2);
+     gti2BufferWriteByte(&connection->outgoingBuffer, type);
+     gti2BufferWriteUShort(&connection->outgoingBuffer, connection->serialNumber++);
+     gti2BufferWriteUShort(&connection->outgoingBuffer, connection->expectedSerialNumber);
+@@ -882,7 +882,7 @@ GT2Bool gti2SendClientChallenge(GT2Connection connection, const char challenge[]
+     if (dropped) {
+         return gsi_true;
+     }
+-    gti2BufferWriteData(&connection->outgoingBuffer, challenge, 32);
++    gti2BufferWriteData(&connection->outgoingBuffer, (const GT2Byte *)challenge, 32);
+     return gti2EndReliableMessage(connection) != 0;
+ }
+ 
+@@ -897,8 +897,8 @@ static GT2Bool gti2SendServerChallenge(GT2Connection connection, const char resp
+     if (dropped) {
+         return gsi_true;
+     }
+-    gti2BufferWriteData(&connection->outgoingBuffer, response, 32);
+-    gti2BufferWriteData(&connection->outgoingBuffer, challenge, 32);
++    gti2BufferWriteData(&connection->outgoingBuffer, (const GT2Byte *)response, 32);
++    gti2BufferWriteData(&connection->outgoingBuffer, (const GT2Byte *)challenge, 32);
+     if (!gti2EndReliableMessage(connection)) {
+         return gsi_false;
+     }
+@@ -918,8 +918,8 @@ static GT2Bool gti2SendClientResponse(GT2Connection connection, const char respo
+     if (dropped) {
+         return gsi_true;
+     }
+-    gti2BufferWriteData(&connection->outgoingBuffer, response, 32);
+-    gti2BufferWriteData(&connection->outgoingBuffer, message, length);
++    gti2BufferWriteData(&connection->outgoingBuffer, (const GT2Byte *)response, 32);
++    gti2BufferWriteData(&connection->outgoingBuffer, (const GT2Byte *)message, length);
+     if (gti2EndReliableMessage(connection)) {
+         return gsi_true;
+     }
+@@ -1009,7 +1009,7 @@ static GT2Bool gti2SendAppUnreliable(GT2Connection connection, const GT2Byte *da
+     if (connection->socket->protocolType == GTI2VdpProtocol) {
+         gti2BufferWriteData(&connection->outgoingBuffer, data, 2);
+     }
+-    gti2BufferWriteData(&connection->outgoingBuffer, "\xfe\xfe", 2);
++    gti2BufferWriteData(&connection->outgoingBuffer, (const GT2Byte *)"\xfe\xfe", 2);
+     gti2BufferWriteData(&connection->outgoingBuffer, data + connection->socket->protocolOffset,
+                         length - connection->socket->protocolOffset);
+     if (!gti2ConnectionSendData(connection, start + base, total)) {
+diff --git a/lib/dwc/src/gt2/gt2Socket.c b/lib/dwc/src/gt2/gt2Socket.c
+index 852149718a..8c64440298 100644
+--- a/lib/dwc/src/gt2/gt2Socket.c
++++ b/lib/dwc/src/gt2/gt2Socket.c
+@@ -248,7 +248,7 @@ GT2Bool gti2SocketSend(GT2Socket socket, unsigned int ip, unsigned short port, c
+     address.family = 2;
+     address.addr.addr = ip;
+     address.port = GTI2_SWAP16(port);
+-    result = sendto(socket->socket, message, length, 0, (SOCKADDR *)&address, sizeof(address));
++    result = sendto(socket->socket, (const char *)message, length, 0, (SOCKADDR *)&address, sizeof(address));
+     if (result == -1) {
+         error = GOAGetLastError(socket->socket);
+         if (error == -15) {
+diff --git a/lib/dwc/src/gt2/gt2Utility.c b/lib/dwc/src/gt2/gt2Utility.c
+index 268823748a..f2621c6ce4 100644
+--- a/lib/dwc/src/gt2/gt2Utility.c
++++ b/lib/dwc/src/gt2/gt2Utility.c
+@@ -89,9 +89,9 @@ GT2Bool gt2StringToAddress(const char *string, unsigned int *ipOut, unsigned sho
+ 
+ void gti2MessageCheck(const GT2Byte **message, int *length) {
+     if (*message == NULL) {
+-        *message = "";
++        *message = (const GT2Byte *)"";
+         *length = 0;
+     } else if (*length == -1) {
+-        *length = strlen(*message) + 1;
++        *length = strlen((const char *)*message) + 1;
+     }
+ }
+diff --git a/lib/dwc/src/match/dwc_match.c b/lib/dwc/src/match/dwc_match.c
+index 550881b80a..d0f3e3de91 100644
+--- a/lib/dwc/src/match/dwc_match.c
++++ b/lib/dwc/src/match/dwc_match.c
+@@ -479,7 +479,7 @@ void DWCi_ConnectToGameServerAsync(int type, s32 profileId, DWCMatchedSCCallback
+     DWCNodeInfo saved;
+     DWCNodeInfo savedHost;
+     DWCNodeInfo zero;
+-    u8 scResvRetryCount;
++    u8 scResvRetryCount = 0;
+ 
+     if (DWCi_GetMatchCnt()->unk_798 != 0) {
+         saved = DWCi_GetMatchCnt()->self;
+@@ -925,15 +925,15 @@ void DWCi_GT2ConnectAttemptCallback(GT2Socket socket, GT2Connection connection,
+     }
+     if (DWCi_GetMatchCnt() == NULL || DWCi_GetMatchCnt()->state != DWC_MATCH_STATE_CL_GT2 ||
+         DWCi_GetMatchCnt()->cancelState != 0) {
+-        gt2Reject(connection, "Init state", -1);
++        gt2Reject(connection, (const GT2Byte *)"Init state", -1);
+         return;
+     }
+     if (message != NULL && length != 0) {
+-        gameId = strtoul(message, NULL, 10);
++        gameId = strtoul((const char *)message, NULL, 10);
+     }
+     slot = DWCi_GT2GetConnectionListIdx();
+     if (slot == -1) {
+-        gt2Reject(connection, "Server full", -1);
++        gt2Reject(connection, (const GT2Byte *)"Server full", -1);
+         if (DWCi_StopMeshMaking() == 1) {
+             DWCi_StopResendingMatchCommand();
+             DWCi_SetMatchStatus(DWC_MATCH_STATE_CL_WAITING);
+@@ -947,7 +947,7 @@ void DWCi_GT2ConnectAttemptCallback(GT2Socket socket, GT2Connection connection,
+             DWCi_GetMatchCnt()->self.hostIp = ip;
+             DWCi_GetMatchCnt()->self.hostPort = MATCH_SWAP16(port);
+         } else {
+-            gt2Reject(connection, "Unknown connect attempt", -1);
++            gt2Reject(connection, (const GT2Byte *)"Unknown connect attempt", -1);
+             return;
+         }
+     }
+@@ -1016,7 +1016,7 @@ void DWCi_GT2ConnectedCallback(GT2Connection connection, GT2Result result, GT2By
+             work = DWCi_GetMatchCnt();
+             address = gt2AddressToString(DWCi_GetMatchCnt()->self.hostIp, DWCi_GetMatchCnt()->self.hostPort, NULL);
+             status =
+-                gt2Connect(work->fm->gt2Socket, NULL, address, text, -1, 5000, DWCi_GetMatchCnt()->gt2Callbacks, FALSE);
++                gt2Connect(work->fm->gt2Socket, NULL, address, (const GT2Byte *)text, -1, 5000, DWCi_GetMatchCnt()->gt2Callbacks, FALSE);
+             if (status == 1) {
+                 DWCi_HandleMatchGT2Error(status);
+                 return;
+@@ -1059,14 +1059,14 @@ void DWCi_GT2ConnectedCallback(GT2Connection connection, GT2Result result, GT2By
+ 
+ void DWCi_MatchGPRecvBuddyMsgCallback(void *unused, int id, u8 *str) {
+     u8 buf[0x200];
+-    int len = strlen(str) - 1;
++    int len = strlen((const char *)str) - 1;
+     int count;
+     int n;
+ 
+     if (len == 0) {
+         count = 0;
+     } else {
+-        n = DWC_Base64Decode(str + 1, len, buf, 0x200);
++        n = DWC_Base64Decode((const char *)(str + 1), len, (char *)buf, 0x200);
+         if (n == -1 || n % 4 != 0 || n > 0x200) {
+             return;
+         }
+@@ -1111,9 +1111,9 @@ void DWCi_ClearQR2Key(void) {
+ 
+ void DWCi_ProcessMatchSynPacket(u8 aid, u16 type, const void *data) {
+     if (DWCi_IsFullMesh()) {
+-        DWCi_HandleMatchSynPacketFullMesh(aid, type, data);
++        DWCi_HandleMatchSynPacketFullMesh(aid, type, (u32 *)data);
+     } else {
+-        DWCi_HandleMatchSynPacket(aid, type, data);
++        DWCi_HandleMatchSynPacket(aid, type, (u32 *)data);
+     }
+ }
+ 
+@@ -2273,7 +2273,7 @@ static inline void MatchNotify(DWCError error, BOOL cancel, BOOL self, BOOL isSe
+ static u8 DWCi_CheckResvCommand(int profileId, int ip, u16 port, int nodeType, int skipChecks, int cookie,
+                                 void *userData, int blocked) {
+     u64 now;
+-    u8 result;
++    u8 result = 0;
+ 
+     DWCi_GetMatchCnt()->error = 1;
+     switch (DWCi_GetHostState()) {
+@@ -2525,7 +2525,7 @@ static int DWCi_SendResvCommandToFriend(int a0, int a1, int a2) {
+             int err2 = gpGetBuddyStatus(DWCi_GetMatchCnt()->pGpObj, index, &status);
+ 
+             err1 |= err2;
+-            if (DWCi_GetBuddyStatusLCK(&status) == 0 && err1 == 0 && status.status == DWC_STATUS_MATCH_FRIEND) {
++            if (DWCi_GetBuddyStatusLCK(&status) == 0 && err1 == 0 && status.status == (GPEnum)DWC_STATUS_MATCH_FRIEND) {
+                 found = 1;
+                 break;
+             }
+@@ -3078,7 +3078,7 @@ static int DWCi_CloseShutdownClientSC(u32 mask) {
+         }
+         if (node != NULL) {
+             if (DWCi_HandleMatchCommandError(
+-                    DWCi_SendMatchCommand(0x10, profileId, node->publicIp, node->publicPort, outIds, outCount)) != 0) {
++                    DWCi_SendMatchCommand(0x10, profileId, node->publicIp, node->publicPort, (const u32 *)outIds, outCount)) != 0) {
+                 result = 0;
+             }
+         }
+@@ -3512,7 +3512,7 @@ static void DWCi_InitClWaitTimeout(void) {
+ 
+ static int DWCi_HandleMatchGPError(int result) {
+     int type = result;
+-    int code;
++    int code = 0;
+ 
+     if (result == 0) {
+         return 0;
+@@ -3541,7 +3541,7 @@ static int DWCi_HandleMatchGPError(int result) {
+ 
+ static int DWCi_HandleSBError(int result) {
+     int type = result;
+-    int code;
++    int code = 0;
+ 
+     if (result == 0) {
+         return 0;
+@@ -3578,7 +3578,7 @@ static int DWCi_HandleSBError(int result) {
+ 
+ static int DWCi_HandleQR2Error(int result) {
+     int type;
+-    int code;
++    int code = 0;
+ 
+     if (result == 0) {
+         return 0;
+@@ -3621,7 +3621,7 @@ static int DWCi_HandleQR2Error(int result) {
+ 
+ static int DWCi_HandleNNError(int result) {
+     int type = result;
+-    int code;
++    int code = 0;
+ 
+     if (result == 0) {
+         return 0;
+@@ -3711,7 +3711,7 @@ static int DWCi_HandleMatchGT2Error(int result) {
+ static void DWCi_SBCallback(ServerBrowser sb, SBCallbackReason reason, SBServer server, void *instance) {
+     int index;
+     int count;
+-    SBServer chosen;
++    SBServer chosen = NULL;
+     SBServer host;
+     int best;
+     DWCNodeInfo peer;
+@@ -4191,7 +4191,7 @@ static void DWCi_NNCompletedCallback(NegotiateResult result, SOCKET gameSocket,
+                 DWCi_SetMatchStatus(DWCi_GetMatchCnt()->state == DWC_MATCH_STATE_SV_OWN_NN ? DWC_MATCH_STATE_SV_OWN_GT2
+                                                                                            : DWC_MATCH_STATE_CL_GT2);
+                 DWCi_GetMatchCnt()->retries = 0;
+-                DWCi_FormatProfileID(buffer, 0x18);
++                DWCi_FormatProfileID((char *)buffer, 0x18);
+                 status = gt2Connect(
+                     DWCi_GetMatchCnt()->fm->gt2Socket, 0,
+                     gt2AddressToString(DWCi_GetMatchCnt()->self.hostIp, DWCi_GetMatchCnt()->self.hostPort, 0), buffer,
+diff --git a/lib/dwc/src/nd/nd.c b/lib/dwc/src/nd/nd.c
+index 36c1b4d099..bc0602e31c 100644
+--- a/lib/dwc/src/nd/nd.c
++++ b/lib/dwc/src/nd/nd.c
+@@ -535,7 +535,7 @@ static int req_callback(int request, int event, void *arg) {
+     OSMessageQueue *waiter;
+     int status;
+     int serverError;
+-    int error;
++    int error = 0;
+     int bodySize;
+     char *statusText;
+     int length;
+diff --git a/lib/dwc/src/nhttp/nhttp_thread.c b/lib/dwc/src/nhttp/nhttp_thread.c
+index 4917c3ca36..5cfcb1cfd7 100644
+--- a/lib/dwc/src/nhttp/nhttp_thread.c
++++ b/lib/dwc/src/nhttp/nhttp_thread.c
+@@ -180,7 +180,7 @@ static int NHTTPi_SendPostData(NHttpMutexInfo *mutexInfo, NHTTPReq *request, u8
+         switch (mode) {
+         case NHTTP_SEND_RAW:
+         case NHTTP_SEND_PART:
+-            result = saveBuf(request, sendBuffer, sock, count, buffer, size);
++            result = saveBuf(request, sendBuffer, sock, count, (const u8 *)buffer, size);
+             if (result < 0) {
+                 return NHTTP_THREAD_STOP;
+             }
+@@ -193,7 +193,7 @@ static int NHTTPi_SendPostData(NHttpMutexInfo *mutexInfo, NHTTPReq *request, u8
+ 
+             for (i = 0; i < size; i++) {
+                 NHTTPi_memclr(encoded, 3);
+-                result = saveBuf(request, sendBuffer, sock, count, encoded, NHTTPi_encodeUrlChar(encoded, buffer[i]));
++                result = saveBuf(request, sendBuffer, sock, count, (const u8 *)encoded, NHTTPi_encodeUrlChar(encoded, buffer[i]));
+                 if (result < 0) {
+                     return NHTTP_THREAD_STOP;
+                 }
+diff --git a/lib/dwc/src/qr2/qr2.c b/lib/dwc/src/qr2/qr2.c
+index 334bd4cb9b..a0e3ff889d 100644
+--- a/lib/dwc/src/qr2/qr2.c
++++ b/lib/dwc/src/qr2/qr2.c
+@@ -461,7 +461,7 @@ static void compute_challenge_response(qr2_t qrec, qr2_buffer_t buf, char *chall
+     }
+     gsiSafeStrcpyA(encryptedVal, challenge, sizeof(encryptedVal));
+     gs_encrypt((const gsi_u8 *)qrec->secretKey, strlen(qrec->secretKey), (gsi_u8 *)encryptedVal, challengeLen - 1);
+-    gs_encode((const gsi_u8 *)encryptedVal, challengeLen - 1, buf->buffer + buf->len);
++    gs_encode((const gsi_u8 *)encryptedVal, challengeLen - 1, (unsigned char *)(buf->buffer + buf->len));
+     buf->len += strlen(buf->buffer + buf->len) + 1;
+ }
+ 
+diff --git a/lib/dwc/src/sc/dwc_sc.c b/lib/dwc/src/sc/dwc_sc.c
+index e89cd0ae09..003d752a71 100644
+--- a/lib/dwc/src/sc/dwc_sc.c
++++ b/lib/dwc/src/sc/dwc_sc.c
+@@ -135,7 +135,7 @@ static void Sc_OnSubmitReport(SCInterface *client, GHTTPResult status, SCResult
+ }
+ 
+ int Sc_SetSessionId(const char *csid) {
+-    int error = scSetSessionId(sScState.client, csid);
++    int error = scSetSessionId(sScState.client, (const gsi_u8 *)csid);
+ 
+     if (error != 0) {
+         DWCi_SetError(8, Sc_GetErrorCode(8, error));
+@@ -198,7 +198,7 @@ int Sc_BeginGroup(SCIReport *report) {
+ 
+ int Sc_SetPlayer(SCIReport *report, int index, const char *id, int key, int result,
+                  const GSLoginCertificate *certificate, void *unused) {
+-    int error = scReportSetPlayerData(report, index, id, key, result, certificate->mProfileId, certificate, unused);
++    int error = scReportSetPlayerData(report, index, (const gsi_u8 *)id, key, result, certificate->mProfileId, certificate, unused);
+ 
+     if (error != 0) {
+         DWCi_SetError(8, Sc_GetErrorCode(10, error));
+diff --git a/lib/dwc/src/sc/sciMain.c b/lib/dwc/src/sc/sciMain.c
+index 592b8ae358..f28ba7b62d 100644
+--- a/lib/dwc/src/sc/sciMain.c
++++ b/lib/dwc/src/sc/sciMain.c
+@@ -59,7 +59,7 @@ const char *scGetConnectionId(SCInterface *client) {
+ }
+ 
+ SCResult scSetSessionId(SCInterface *client, const gsi_u8 *csid) {
+-    sciInterfaceSetSessionId(client, csid);
++    sciInterfaceSetSessionId(client, (const char *)csid);
+     return 0;
+ }
+ 
+@@ -86,7 +86,7 @@ SCResult scSetReportIntention(SCInterface *client, const gsi_u8 *ccid, gsi_bool
+     if (client->valid == 0) {
+         return 3;
+     }
+-    sciInterfaceSetConnectionId(client, ccid);
++    sciInterfaceSetConnectionId(client, (const char *)ccid);
+     return sciWsSetReportIntention(client, client->mGameId, client->mSessionId, client->mConnectionId, authoritative,
+                                    certificate, keys, func, timeout, userData);
+ }
+@@ -174,7 +174,7 @@ SCResult scReportSetPlayerData(SCIReport *report, gsi_u32 index, const gsi_u8 *i
+         report->mTeamIds[report->keyNum - 1] = key;
+     }
+     if (error == 0) {
+-        error = sciReportSetPlayerConnectionId(report, index, id);
++        error = sciReportSetPlayerConnectionId(report, index, (const char *)id);
+     }
+     if (error == 0) {
+         error = sciReportSetPlayerTeamIndex(report, index, key);
+@@ -183,7 +183,7 @@ SCResult scReportSetPlayerData(SCIReport *report, gsi_u32 index, const gsi_u8 *i
+         error = sciReportSetPlayerGameResult(report, index, result);
+     }
+     if (error == 0) {
+-        error = sciReportSetPlayerAuthInfo(report, index, certificate, unused);
++        error = sciReportSetPlayerAuthInfo(report, index, certificate, (void *)unused);
+     }
+     return error;
+ }
+diff --git a/lib/dwc/src/sc/sciWebServices.c b/lib/dwc/src/sc/sciWebServices.c
+index 422749024b..32d886dffc 100644
+--- a/lib/dwc/src/sc/sciWebServices.c
++++ b/lib/dwc/src/sc/sciWebServices.c
+@@ -68,7 +68,7 @@ int sciWsCreateSession(SCInterface *client, int gameId, GSLoginCertificate *cert
+     }
+     if (!gsXmlWriteOpenTag(writer, "gsc", "CreateSession") || !gsXmlWriteOpenTag(writer, "gsc", "certificate") ||
+         !Auth_WriteCertificate(certificate, "gsc", writer) || !gsXmlWriteCloseTag(writer, "gsc", "certificate") ||
+-        !gsXmlWriteHexBinaryElement(writer, "gsc", "proof", keys->mKeyHash, sizeof(keys->mKeyHash)) ||
++        !gsXmlWriteHexBinaryElement(writer, "gsc", "proof", (const gsi_u8 *)keys->mKeyHash, sizeof(keys->mKeyHash)) ||
+         !gsXmlWriteIntElement(writer, "gsc", "gameid", gameId) || !gsXmlWriteCloseTag(writer, "gsc", "CreateSession") ||
+         !gsXmlCloseWriter(writer)) {
+         gsXmlFreeWriter(writer);
+@@ -147,7 +147,7 @@ int sciWsSetReportIntention(SCInterface *client, int gameId, const char *csid, c
+     }
+     if (!gsXmlWriteOpenTag(writer, "gsc", "SetReportIntention") || !gsXmlWriteOpenTag(writer, "gsc", "certificate") ||
+         !Auth_WriteCertificate(certificate, "gsc", writer) || !gsXmlWriteCloseTag(writer, "gsc", "certificate") ||
+-        !gsXmlWriteHexBinaryElement(writer, "gsc", "proof", keys->mKeyHash, sizeof(keys->mKeyHash)) ||
++        !gsXmlWriteHexBinaryElement(writer, "gsc", "proof", (const gsi_u8 *)keys->mKeyHash, sizeof(keys->mKeyHash)) ||
+         !gsXmlWriteStringElement(writer, "gsc", "csid", csid) ||
+         !gsXmlWriteStringElement(writer, "gsc", "ccid", ccid) ||
+         !gsXmlWriteIntElement(writer, "gsc", "gameid", gameId) ||
+@@ -223,7 +223,7 @@ int sciWsSubmitReport(SCInterface *client, int gameId, const char *csid, const c
+     }
+     if (!gsXmlWriteOpenTag(writer, "gsc", "SubmitReport") || !gsXmlWriteOpenTag(writer, "gsc", "certificate") ||
+         !Auth_WriteCertificate(certificate, "gsc", writer) || !gsXmlWriteCloseTag(writer, "gsc", "certificate") ||
+-        !gsXmlWriteHexBinaryElement(writer, "gsc", "proof", keys->mKeyHash, sizeof(keys->mKeyHash)) ||
++        !gsXmlWriteHexBinaryElement(writer, "gsc", "proof", (const gsi_u8 *)keys->mKeyHash, sizeof(keys->mKeyHash)) ||
+         !gsXmlWriteStringElement(writer, "gsc", "csid", csid) ||
+         !gsXmlWriteStringElement(writer, "gsc", "ccid", ccid) ||
+         !gsXmlWriteIntElement(writer, "gsc", "gameid", gameId) ||
+diff --git a/lib/dwc/src/serverbrowsing/sb_queryengine.c b/lib/dwc/src/serverbrowsing/sb_queryengine.c
+index 2cb8bcd94d..1cb2c0a515 100644
+--- a/lib/dwc/src/serverbrowsing/sb_queryengine.c
++++ b/lib/dwc/src/serverbrowsing/sb_queryengine.c
+@@ -143,7 +143,7 @@ static void QEStartQuery(SBQueryEngine *engine, SBServer server) {
+             saddr.addr.addr = server->publicip;
+             saddr.port = server->publicport;
+         }
+-        sendto(engine->querysock, queryBuffer, queryLen, 0, (SOCKADDR *)&saddr, sizeof(saddr));
++        sendto(engine->querysock, (const char *)queryBuffer, queryLen, 0, (SOCKADDR *)&saddr, sizeof(saddr));
+         querySuccess = gsi_true;
+     }
+     if (querySuccess) {
+diff --git a/lib/msl/src/math/k_rem_pio2.c b/lib/msl/src/math/k_rem_pio2.c
+index 837f03ec5f..1d605b1d56 100644
+--- a/lib/msl/src/math/k_rem_pio2.c
++++ b/lib/msl/src/math/k_rem_pio2.c
+@@ -26,7 +26,7 @@ static const double twon24 = 5.96046447753906250000e-08;
+ 
+ int __kernel_rem_pio2(double *x, double *y, int e0, int nx, int prec, const int *ipio2) {
+     int jz, jx, jv, jp, jk, carry, n, iq[20], i, j, k, m, q0, ih;
+-    double z, fw, f[20], fq[20], q[20];
++    double z, fw, f[20], fq[20] = { 0 }, q[20];
+ 
+     // jk + 1 products are taken. jv is the first piece of 2 / pi that matters for x (the one 3 bits below its exponent
+     // e0, at least the first), and q0 the scale of what is left above the pieces that the products cover
+diff --git a/lib/msl/src/printf.c b/lib/msl/src/printf.c
+index edfb536ae8..b94fe127fd 100644
+--- a/lib/msl/src/printf.c
++++ b/lib/msl/src/printf.c
+@@ -295,7 +295,7 @@ static const char *parse_format(const char *format_string, va_list *arg, print_f
+ // zero fill). Returns NULL if that would be more than MAX_FIELD_WIDTH characters. buff[-1] is the terminator
+ static char *long2str(long num, char *buff, print_format format) {
+     unsigned long unsigned_num = num;
+-    unsigned long base;
++    unsigned long base = 0;
+     char *p = buff;
+     int n;
+     int minus = 0;
+@@ -391,7 +391,7 @@ static char *long2str(long num, char *buff, print_format format) {
+ // long2str for a long long
+ static char *longlong2str(long long num, char *buff, print_format format) {
+     unsigned long long unsigned_num = num;
+-    unsigned long long base;
++    unsigned long long base = 0;
+     char *p = buff;
+     int n;
+     int minus = 0;
+@@ -1163,7 +1163,7 @@ static int __pformatter(void *(*WriteProc)(void *, const char *, size_t), void *
+             break;
+         // An invalid conversion (INVALID_CONVERSION is what parse_format marks it with), or one that gave no text, ends
+         // the output with the rest of the format string from its % on
+-        case INVALID_CONVERSION:
++        case (char)INVALID_CONVERSION:
+         default:
+         conversion_error:
+             num_chars = strlen(curr_format);
+diff --git a/lib/nitro/src/mb/mb_gameinfo.c b/lib/nitro/src/mb/mb_gameinfo.c
+index b88f28b732..1df94ef680 100644
+--- a/lib/nitro/src/mb/mb_gameinfo.c
++++ b/lib/nitro/src/mb/mb_gameinfo.c
+@@ -199,7 +199,7 @@ void MB_AddGameInfo(MBGameInfo *record) {
+ // Rebuilt from ntrtwl's NitroSDK: takes a program off the list, and goes on to the next if it was being sent
+ BOOL MB_DeleteGameInfo(MBGameInfo *record) {
+     MBGameInfo *current = mbss.gameInfoListTop;
+-    MBGameInfo *before;
++    MBGameInfo *before = NULL;
+ 
+     while (current != NULL) {
+         if (current != record) {
+diff --git a/lib/nitro/src/mi/mi_sharedWram.c b/lib/nitro/src/mi/mi_sharedWram.c
+index 0946a95f4e..e5abd1a661 100644
+--- a/lib/nitro/src/mi/mi_sharedWram.c
++++ b/lib/nitro/src/mi/mi_sharedWram.c
+@@ -351,7 +351,7 @@ static u32 MIi_DoAllocWram(MIWramPos wram, MIWramSize size, MIWramProc proc) {
+     int found;
+     int bankCount;
+     int i;
+-    int start;
++    int start = 0;
+ 
+     if (wram == MI_WRAM_A) {
+         size /= 2;
+@@ -533,7 +533,7 @@ static u32 MIi_DoReserveWram(MIWramPos wram, MIWramSize size, MIWramProc proc) {
+     int found;
+     int bankCount;
+     int i;
+-    int start;
++    int start = 0;
+ 
+     if (wram == MI_WRAM_A) {
+         size /= 2;
+diff --git a/lib/nitro/src/snd/snd_work.c b/lib/nitro/src/snd/snd_work.c
+index 5bd9315cd1..0d9e177084 100644
+--- a/lib/nitro/src/snd/snd_work.c
++++ b/lib/nitro/src/snd/snd_work.c
+@@ -8,19 +8,19 @@ SNDSharedWork *SNDi_SharedWork;
+ 
+ // NitroSDK's SND_GetPlayerStatus: a bit for each player that is at work
+ u32 SND_GetPlayerStatus(void) {
+-    DC_InvalidateRange(&SNDi_SharedWork->playerStatus, sizeof(SNDi_SharedWork->playerStatus));
++    DC_InvalidateRange((void *)&SNDi_SharedWork->playerStatus, sizeof(SNDi_SharedWork->playerStatus));
+     return SNDi_SharedWork->playerStatus;
+ }
+ 
+ // NitroSDK's SND_GetChannelStatus: a bit for each channel that is at work
+ u32 SND_GetChannelStatus(void) {
+-    DC_InvalidateRange(&SNDi_SharedWork->channelStatus, sizeof(SNDi_SharedWork->channelStatus));
++    DC_InvalidateRange((void *)&SNDi_SharedWork->channelStatus, sizeof(SNDi_SharedWork->channelStatus));
+     return SNDi_SharedWork->channelStatus;
+ }
+ 
+ // NitroSDK's SND_GetPlayerTickCounter
+ u32 SND_GetPlayerTickCounter(int playerNo) {
+-    DC_InvalidateRange(&SNDi_SharedWork->player[playerNo].tickCounter, sizeof(u32));
++    DC_InvalidateRange((void *)&SNDi_SharedWork->player[playerNo].tickCounter, sizeof(u32));
+     return SNDi_SharedWork->player[playerNo].tickCounter;
+ }
+ 
+diff --git a/lib/nitrowifi/src/cps/cps.c b/lib/nitrowifi/src/cps/cps.c
+index ed84cac991..57e6d5059d 100644
+--- a/lib/nitrowifi/src/cps/cps.c
++++ b/lib/nitrowifi/src/cps/cps.c
+@@ -2174,7 +2174,7 @@ void CPS_SocConsume(u32 len) {
+ 
+ // tcp_write_do: sends data in segments while the window lasts, or a byte to probe a closed window
+ static u32 tcp_write_do(u8 *data, u32 len, CPSSoc *soc, BOOL probe) {
+-    u32 sent;
++    u32 sent = 0;
+     u32 window;
+     u32 segments;
+     u32 budget;
+diff --git a/lib/nitrowifi/src/ssl/ssl.c b/lib/nitrowifi/src/ssl/ssl.c
+index 7ff8d180c9..fd1adc3aa5 100644
+--- a/lib/nitrowifi/src/ssl/ssl.c
++++ b/lib/nitrowifi/src/ssl/ssl.c
+@@ -992,7 +992,7 @@ static void create_key_block(CPSSslConnection *ctx) {
+     u8 seed;
+     u8 digest[20];
+     void *hash;
+-    int macLen;
++    int macLen = 0;
+     int keyLen;
+     int ivLen;
+     int total;
+@@ -1147,7 +1147,7 @@ static u32 SSLi_Rc4Crypt(CPSSslConnection *ctx, void *buf, u32 len) {
+ // error on a mismatch either way, so the caller doesn't need to check this call's return for that
+ static u32 make_plaintext(CPSSslConnection *ctx, u8 *hdr) {
+     int len;
+-    int macLen;
++    int macLen = 0;
+     u8 mac[0x14];
+     u8 pad[0x30];
+ 
+diff --git a/lib/nitrowifi/src/wcm/wcm_dsi.c b/lib/nitrowifi/src/wcm/wcm_dsi.c
+index bcbc5f23b4..899d7de5eb 100644
+--- a/lib/nitrowifi/src/wcm/wcm_dsi.c
++++ b/lib/nitrowifi/src/wcm/wcm_dsi.c
+@@ -120,7 +120,7 @@ s32 WCMi_NwmifBeginSearchAsync(const u8 *bssid, const u8 *essid, u32 option) {
+ s32 WCMi_NwmifConnectAsync(void) {
+     NWMWpaParam pmk;
+     WCMWork *work = WCMi_GetSystemWork();
+-    s32 result;
++    s32 result = 0;
+ 
+     switch (work->connectionStorage.mode) {
+     case WCM_PRIVACYMODE_NONE:
+diff --git a/lib/nnsys/src/g2d/g2d_Load.c b/lib/nnsys/src/g2d/g2d_Load.c
+index aa07db9aea..eebe62bc9b 100644
+--- a/lib/nnsys/src/g2d/g2d_Load.c
++++ b/lib/nnsys/src/g2d/g2d_Load.c
+@@ -22,7 +22,6 @@ void NNSi_G2dUnpackUserExCellAttrBank(NNSG2dUserExCellAttrBank *attrBank) {
+ 
+     NNS_G2D_UNPACK_OFFSET_PTR(attrBank->pCellAttrArray, attrBank);
+     for (i = 0; i < attrBank->numCells; i++) {
+-        // The SDK assigns the macro's result again here
+-        attrBank->pCellAttrArray[i].pAttr = NNS_G2D_UNPACK_OFFSET_PTR(attrBank->pCellAttrArray[i].pAttr, attrBank);
++        NNS_G2D_UNPACK_OFFSET_PTR(attrBank->pCellAttrArray[i].pAttr, attrBank);
+     }
+ }
+diff --git a/lib/nnsys/src/g2d/g2d_NAN_load.c b/lib/nnsys/src/g2d/g2d_NAN_load.c
+index d547153802..014b44f0f0 100644
+--- a/lib/nnsys/src/g2d/g2d_NAN_load.c
++++ b/lib/nnsys/src/g2d/g2d_NAN_load.c
+@@ -43,9 +43,7 @@ void NNS_G2dUnpackNAN(NNSG2dAnimBankData *bank) {
+     for (i = 0; i < bank->numSequences; i++) {
+         NNS_G2D_UNPACK_OFFSET_PTR(seqArray[i].pAnmFrameArray, frameArray);
+         for (j = 0; j < seqArray[i].numFrames; j++) {
+-            // The SDK assigns the macro's result again here
+-            seqArray[i].pAnmFrameArray[j].pContent =
+-                NNS_G2D_UNPACK_OFFSET_PTR(seqArray[i].pAnmFrameArray[j].pContent, animData);
++            NNS_G2D_UNPACK_OFFSET_PTR(seqArray[i].pAnmFrameArray[j].pContent, animData);
+         }
+     }
+ 
+diff --git a/lib/nnsys/src/g3d/sbc.c b/lib/nnsys/src/g3d/sbc.c
+index 868cefadc8..fb1ad88a60 100644
+--- a/lib/nnsys/src/g3d/sbc.c
++++ b/lib/nnsys/src/g3d/sbc.c
+@@ -770,7 +770,7 @@ void NNSi_G3dFuncSbc_NODEMIX(NNSG3dRS *rs, u32 opt) {
+     u32 numMtx = rs->c[2];
+     const u8 *p = rs->c + 3;
+     fx64 weight = 0;
+-    MtxFx33 *nrm;
++    MtxFx33 *nrm = NULL;
+     // The weighted sums of the clip and the normal matrices, in the inverse bind pose's type only for its layout (one
+     // object of 0x54 bytes, which one clear zeroes): invM and invN are sums here, not inverses
+     NNSG3dResEvpMtx sum;
+diff --git a/lib/nnsys/src/snd/snd_waveout.c b/lib/nnsys/src/snd/snd_waveout.c
+index 58085dd3df..a6d92d2f59 100644
+--- a/lib/nnsys/src/snd/snd_waveout.c
++++ b/lib/nnsys/src/snd/snd_waveout.c
+@@ -55,8 +55,8 @@ void NNS_SndWaveOutFreeChannel(NNSSndWaveOutHandle handle) {
+ BOOL NNS_SndWaveOutStart(NNSSndWaveOutHandle handle, NNSSndWaveFormat format, const void *data, BOOL loop,
+                          int loopStartSample, int samples, int sampleRate, int volume, int speed, int pan) {
+     NNSSndWaveOut *waveOut = handle;
+-    int loopStart;
+-    int loopLen;
++    int loopStart = 0;
++    int loopLen = 0;
+     int timer;
+ 
+     switch (format) {
+diff --git a/lib/twl/src/camera/camera_api.c b/lib/twl/src/camera/camera_api.c
+index ebad985149..1cff17634f 100644
+--- a/lib/twl/src/camera/camera_api.c
++++ b/lib/twl/src/camera/camera_api.c
+@@ -731,7 +731,7 @@ CAMERAResult CAMERA_I2CActivateCore(CAMERASelect camera) {
+ static CAMERAResult CAMERA_I2CContextSwitchAsyncCore(CAMERASelect camera, CAMERAContext context,
+                                                      CAMERACallback callback, void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -766,7 +766,7 @@ static CAMERAResult CAMERA_I2CContextSwitchAsyncCore(CAMERASelect camera, CAMERA
+ static CAMERAResult CAMERA_I2CSizeExAsyncCore(CAMERASelect camera, CAMERAContext context, CAMERASize size,
+                                               CAMERACallback callback, void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(3)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(3)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -825,7 +825,7 @@ CAMERAResult CAMERA_I2CSizeExCore(CAMERASelect camera, CAMERAContext context, CA
+ static CAMERAResult CAMERA_I2CFrameRateAsyncCore(CAMERASelect camera, CAMERAFrameRate rate, CAMERACallback callback,
+                                                  void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -874,7 +874,7 @@ static CAMERAResult CAMERA_I2CFrameRateAsyncCore(CAMERASelect camera, CAMERAFram
+ static CAMERAResult CAMERA_I2CEffectExAsyncCore(CAMERASelect camera, CAMERAContext context, CAMERAEffect effect,
+                                                 CAMERACallback callback, void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(3)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(3)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -932,7 +932,7 @@ CAMERAResult CAMERA_I2CEffectExCore(CAMERASelect camera, CAMERAContext context,
+ static CAMERAResult CAMERA_I2CFlipExAsyncCore(CAMERASelect camera, CAMERAContext context, CAMERAFlip flip,
+                                               CAMERACallback callback, void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(3)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(3)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -978,7 +978,7 @@ static CAMERAResult CAMERA_I2CFlipExAsyncCore(CAMERASelect camera, CAMERAContext
+ static CAMERAResult CAMERA_I2CPhotoModeAsyncCore(CAMERASelect camera, CAMERAPhotoMode mode, CAMERACallback callback,
+                                                  void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -1020,7 +1020,7 @@ static CAMERAResult CAMERA_I2CPhotoModeAsyncCore(CAMERASelect camera, CAMERAPhot
+ static CAMERAResult CAMERA_I2CWhiteBalanceAsyncCore(CAMERASelect camera, CAMERAWhiteBalance whiteBalance,
+                                                     CAMERACallback callback, void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -1062,7 +1062,7 @@ static CAMERAResult CAMERA_I2CWhiteBalanceAsyncCore(CAMERASelect camera, CAMERAW
+ 
+ static CAMERAResult CAMERA_I2CExposureAsyncCore(CAMERASelect camera, int exposure, CAMERACallback callback, void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -1097,7 +1097,7 @@ static CAMERAResult CAMERA_I2CExposureAsyncCore(CAMERASelect camera, int exposur
+ static CAMERAResult CAMERA_I2CSharpnessAsyncCore(CAMERASelect camera, int sharpness, CAMERACallback callback,
+                                                  void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -1131,7 +1131,7 @@ static CAMERAResult CAMERA_I2CSharpnessAsyncCore(CAMERASelect camera, int sharpn
+ 
+ static CAMERAResult CAMERA_I2CAutoExposureAsyncCore(CAMERASelect camera, BOOL on, CAMERACallback callback, void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {
+@@ -1173,7 +1173,7 @@ CAMERAResult CAMERA_I2CAutoExposureCore(CAMERASelect camera, BOOL on) {
+ static CAMERAResult CAMERA_I2CAutoWhiteBalanceAsyncCore(CAMERASelect camera, BOOL on, CAMERACallback callback,
+                                                         void *arg) {
+     CAMERAResult state = CAMERA_CheckRetryCount();
+-    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)];
++    u8 data[CAMERA_COMMAND_BUFFER_SIZE(2)] = { 0 };
+     OSIntrMode enabled;
+ 
+     if (state == CAMERA_RESULT_FATAL_ERROR) {

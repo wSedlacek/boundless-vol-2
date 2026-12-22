@@ -4,10 +4,12 @@
 
 **Vol. II** (`build/release/boundless-black2-vol2.xdelta`) builds on **Vol. I**, including its optional Nuzlocke rules. Across 16 badges, look for hints in the teams you face, check [shops and field rewards](ITEMS_AND_MARTS.md) and build a plan around your favorite catches. On Normal and Challenge, the level cap rises from 62 at Iris to 95 at Red. Five Johto Gyms scale with your badges so you can choose their order. Easy leaves you free to level up without a cap.
 
+On New 3DS, [Vol. III](../vol3/README.md) places this story in a 24-badge trilogy that begins with the events of Pokémon Black.
+
 > **Starting a New Save (Required for Vol. II):** Always start a **fresh save file** for Vol. II. Gen 5 saves store each caught Pokémon's ability ID directly, so loading a pre-Vol. II save leaves older party Pokémon with outdated abilities and movesets.
 
 ## Difficulty Modes & Built-In QoL
-Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
+Choose your difficulty when starting a **New Game** (locked to that save; Memory Link is always active on all volumes):
 
 | Mode | Level Caps | Battle Rules | Enemy Scaling |
 |---|---|---|---|
@@ -17,7 +19,7 @@ Switch difficulty anytime under **`Unova Link → Key System → Difficulty`**:
 
 Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS_AND_PREP.md](LEVEL_CAPS_AND_PREP.md)** · at-cap expectations: [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) · Battle AI FAQ: [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md).
 
-- **Mid-Run Switching:** Stepping up from Easy safely pauses EXP on over-capped Pokémon until your next badge; stepping down to Easy immediately lifts caps and unlocks Shift/Bag.
+- **Save-Tied Difficulty:** Difficulty is set on New Game and tied to the save file—changing difficulty requires starting a New Game, and starting a New Game without saving never alters an existing saved game's difficulty.
 - **Built-In QoL Controls:** Hold **L/R** in battle for **Battle Scan**, and press **SELECT** in the overworld for **Portable PC / Change Season / Auto Run**.
 
 ## Progression, Level Caps & Field Unlocks

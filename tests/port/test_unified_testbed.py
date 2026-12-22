@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import subprocess
 import sys
 import tempfile
@@ -16,7 +15,6 @@ for _p in (str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "port"), str(ROO
         sys.path.insert(0, _p)
 
 import nds_harness  # noqa: E402
-import parity_test  # noqa: E402
 import replay_harness  # noqa: E402
 import testbed  # noqa: E402
 
@@ -123,7 +121,6 @@ class UnifiedTestbedTests(unittest.TestCase):
         for cmd in (
             [sys.executable, str(ROOT / "tools" / "testbed.py"), "scenarios", "list"],
             [sys.executable, str(ROOT / "tools" / "testbed.py"), "scenarios", "list", "--platform", "both"],
-            [sys.executable, str(ROOT / "tools" / "parity_test.py"), "list"],
             [sys.executable, str(ROOT / "tools" / "nds" / "nds_harness.py"), "scenarios", "list"],
             [sys.executable, str(ROOT / "tools" / "port" / "replay_harness.py"), "scenarios", "list"],
         ):
@@ -131,15 +128,46 @@ class UnifiedTestbedTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, f"{cmd} failed: {proc.stderr}\n{proc.stdout}")
             self.assertIn("boundless-route19-overworld", proc.stdout)
 
-        # Verify parity_test reads directly from unified scenarios.json (no hardcoded dict)
-        self.assertIn("boundless-route19-overworld", parity_test.list_parity_scenarios())
-        self.assertIn("boundless-target-select-info", parity_test.list_parity_scenarios())
-
     def test_nds_harness_has_no_stale_sibling_repo_paths(self):
         src = (ROOT / "tools" / "nds" / "nds_harness.py").read_text(encoding="utf-8")
         self.assertNotIn("find_bw2_3ds", src)
         self.assertNotIn('repo_3ds / "tools" / "replay_harness.py"', src)
         self.assertIn("import testbed", src)
+
+    def test_headless_nds_disables_audio_and_mic_processing(self):
+        src = (ROOT / "tools" / "nds" / "headless_nds.py").read_text(encoding="utf-8")
+        self.assertNotIn("melonds_audio_bitrate", src)
+        self.assertIn("b'melonds_threaded_renderer': b'disabled'", src)
+        self.assertIn("b'melonds_audio_bitdepth': b'10bit'", src)
+        self.assertIn("b'melonds_audio_interpolation': b'disabled'", src)
+        self.assertIn("b'melonds_mic_input': b'silence'", src)
+        self.assertIn("b'melonds_mic_input_active': b'hold'", src)
+        self.assertIn("AUDIO_SAMPLE_CB(0)", src)
+        self.assertIn("AUDIO_BATCH_CB(0)", src)
+
+    def test_global_store_lru_and_default_jobs(self):
+        import os
+        from unittest import mock
+        import workspace
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            with mock.patch.dict(os.environ, {"BW2_CACHE_DIR": str(root)}):
+                d = workspace.global_store_dir("nds-state-cache")
+                self.assertEqual(d, root.resolve() / "nds-state-cache")
+                for i in range(5):
+                    st = d / f"item_{i}.state"
+                    st.write_bytes(b"s")
+                    st.with_suffix(".state.rom_sha256").write_text("abc\n")
+                    os.utime(st, (1000 + i, 1000 + i))
+                removed = workspace.prune_lru(d, max_entries=2, pattern="*.state", sidecar_suffixes=(".rom_sha256",))
+                self.assertEqual(removed, 3)
+                remaining = sorted(p.name for p in d.iterdir())
+                self.assertEqual(remaining, ["item_3.state", "item_3.state.rom_sha256", "item_4.state", "item_4.state.rom_sha256"])
+
+            with mock.patch.dict(os.environ, {"BW2_MAX_JOBS": "3"}):
+                self.assertEqual(workspace.default_jobs(), 3)
+                self.assertEqual(workspace.default_jobs(cap=2), 2)
 
 
 if __name__ == "__main__":

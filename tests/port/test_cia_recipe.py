@@ -73,20 +73,16 @@ class CiaRecipeTests(unittest.TestCase):
         for target in (
             "cia-tools",
             "game-cia",
-            "game-cia-validate",
             "3ds",
             "3ds-elf",
             "3ds-debug",
             "3ds-cia",
             "install-3ds",
-            "boundless",
-            "boundless-debug",
-            "boundless-cia",
             "repackage",
         ):
             self.assertRegex(makefile, rf"(?m)^{re.escape(target)}:")
         self.assertIn("--banner 3d", makefile)
-        self.assertRegex(makefile, r"(?m)^sdk:\s*\n\t.*tools/port/build_sdk\.py .*--stage sdk\s*$")
+        self.assertRegex(makefile, r"(?m)^sdk:\s*\n\t\$\(BUILD_ELF\) --game both --stage sdk\s*$")
 
     def test_build_cia_validate_only(self):
         completed = subprocess.run(
@@ -503,7 +499,6 @@ class CiaRecipeTests(unittest.TestCase):
         # 5. 3D banner scene & CGFX lock logo + backdrop as centered YAxial billboards under COMMON
         import to_cgfx
         pycgfx = to_cgfx.load_pycgfx()
-        import gltflib
         from cgfx.sobj import BillboardMode, BoneFlag
 
         with tempfile.TemporaryDirectory() as directory:
@@ -622,7 +617,7 @@ class CiaRecipeTests(unittest.TestCase):
             legacy_target.parent.mkdir(parents=True)
             legacy_bytes = b"CBMD_LEGACY_SILENT_BANNER"
             legacy_target.write_bytes(legacy_bytes)
-            legacy_sha = build_cia.sha256(legacy_target)
+            legacy_sha = build_cia.sha256_file(legacy_target)
 
             staged = root / "staged"
             (staged / "romfs").mkdir(parents=True)
@@ -744,7 +739,7 @@ class CiaRecipeTests(unittest.TestCase):
             self.assertEqual(updated_report["banner"]["title_source"], "rom-archive")
             self.assertEqual(updated_report["banner"]["chime_source"], "rom-sdat")
             self.assertEqual(updated_report["banner"]["generator_sha256"], fp)
-            self.assertEqual(updated_report["elf_sha256"], build_cia.sha256(elf))
+            self.assertEqual(updated_report["elf_sha256"], build_cia.sha256_file(elf))
 
             # Fresh report now passes both staleness check and NSA guard
             self.assertIsNone(build_cia.banner_staleness_reason(updated_report, staged_bnr))
@@ -924,11 +919,21 @@ class CiaRecipeTests(unittest.TestCase):
                     game="black2",
                     compat_id="boundless-b2",
                     compat_version="1.1.0-vol2",
+                    build_variant="bb2_vol1",
                 )
                 self.assertEqual(
                     (staged / "compat_version.txt").read_text(encoding="utf-8"),
                     "boundless-b2 1.1.0-vol2\n",
                 )
+                self.assertEqual(
+                    (staged / "build_variant.txt").read_text(encoding="utf-8"),
+                    "bb2_vol1\n",
+                )
+        self.assertEqual(build_cia.resolve_build_variant(content_version="1.1.0-vol1", compat_id="boundless-b2"), "bb2_vol1")
+        self.assertEqual(build_cia.resolve_build_variant(content_version="1.1.0-vol2", compat_id="boundless-b2"), "bb2_vol2")
+        self.assertEqual(build_cia.resolve_build_variant(content_version="3.0.0-alpha1", compat_id="boundless-vol3"), "bb2_vol3")
+        self.assertEqual(build_cia.resolve_build_variant(variant_id="black2", game="black2"), "black-2")
+        self.assertEqual(build_cia.resolve_build_variant(variant_id="white2", game="white2"), "white-2")
 
     @mock.patch.object(build_cia, "boundless_scene", mock.Mock(return_value=None))
     def test_checkpoint_rsf_savedata_size_and_repackage_upgrade(self):
@@ -978,7 +983,7 @@ class CiaRecipeTests(unittest.TestCase):
             (staged / "boundless-b2.smdh").write_bytes(b"SMDH")
             bnr = staged / "boundless-b2.bnr"
             bnr.write_bytes(b"CBMD" + b"\x00" * 16)
-            bnr_sha = build_cia.sha256(bnr)
+            bnr_sha = build_cia.sha256_file(bnr)
             (staged / "report.json").write_text(
                 json.dumps(
                     {

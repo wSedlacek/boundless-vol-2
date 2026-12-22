@@ -33,6 +33,7 @@ import { writeRoute } from '../router';
 import { syncMachineDirectory } from '../components/guide/machine-directory';
 import { buildSectionSkeletonHtml } from '../guide-skeletons';
 import { STICKY_SCROLL_GAP as _STICKY_SCROLL_GAP, STK_CARD_HDR_SEL as _STK_CARD_HDR_SEL } from '../sticky-scroll';
+import { loadGiftCards } from '../vol3-gifts';
 import { warmChapterArt } from './chapter-art';
 import { setPlaybookPlanExpanded } from './editorial-bosses';
 import { _syncTrkRoot } from './engine-tracker';
@@ -71,14 +72,34 @@ import {
   viewForAnchor,
 } from './engine-renderers';
 
-async function decodeOpeningArt(images: readonly HTMLImageElement[]): Promise<void> {
+// Showing a chapter styles and lays out every mounted card, most of them far below
+// the screen. Leave those out of the first paint, then restore one per frame.
+function deferCards(chapter: HTMLElement): HTMLElement[] {
+  const cards = [...chapter.querySelectorAll<HTMLElement>(':scope > :not(:first-child), .vblock > *')].filter(
+    (card) => !card.style.display && !card.matches('.vblock') && !card.querySelector('.vblock'),
+  );
+  for (const card of cards) {
+    card.style.setProperty('display', 'none', 'important');
+  }
+  return cards;
+}
+
+const nextTask = (): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve);
+  });
+
+async function waitForOpening(work: ReadonlyArray<Promise<unknown> | null>): Promise<void> {
   await Promise.race([
-    Promise.allSettled(images.map((img) => img.decode())),
+    Promise.allSettled(work),
     new Promise((resolve) => {
       setTimeout(resolve, 250);
     }),
   ]);
 }
+
+const decodeOpeningArt = (images: readonly HTMLImageElement[]): Promise<void> =>
+  waitForOpening(images.map((img) => img.decode()));
 
 function _isSafariBrowser(): boolean {
   return document.documentElement.dataset['safari'] === '1';
@@ -1413,6 +1434,39 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     ctx.virtualizer.scheduleFlushVisibleLazy();
   }
 
+  function restoreCards(chapter: HTMLElement, cards: HTMLElement[]): void {
+    const restore = (): HTMLElement | undefined => {
+      const card = cards.shift();
+      card?.style.removeProperty('display');
+      return card;
+    };
+    while (cards.length && (restore()?.getBoundingClientRect().bottom ?? 0) < innerHeight) {
+      // Keep going until the screen is full.
+    }
+    if (!cards.length) {
+      return;
+    }
+    // Missing cards pull later blocks closer, so the virtualizer waits for real positions.
+    // Extra height keeps a quick swipe from hitting the bottom of the shortened page.
+    state.restoringCards = chapter;
+    chapter.style.minHeight = '1000vh';
+    const next = (): void => {
+      do {
+        restore();
+      } while (cards.length && !chapter.hasAttribute('data-page-active'));
+      if (cards.length) {
+        requestAnimationFrame(next);
+        return;
+      }
+      chapter.style.removeProperty('min-height');
+      if (state.restoringCards === chapter) {
+        state.restoringCards = null;
+        ctx.virtualizer.scheduleFlushVisibleLazy();
+      }
+    };
+    requestAnimationFrame(() => requestAnimationFrame(next));
+  }
+
   function selectGuidePage(id: string, target?: Element | null, opts?: ScrollAnchorOpts): boolean {
     if (!state.guidePages) {
       return false;
@@ -1429,12 +1483,13 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const outgoing = document.querySelector('#view-guide > .chapter[data-page-active]');
     const mounted = outgoing ? [...state.mountedVBlocks].filter((slot) => outgoing.contains(slot)) : [];
     const heights = mounted.map((slot) => slot.getBoundingClientRect().height);
+    const deferred = isHtmlElement(target) && target.matches('.chapter') ? deferCards(target) : [];
     state.guidePages.select(next);
     // Warm only this page's text packs after the first paint. A later
     // selection stops the queue without delaying a visible request.
     const chapter = document.querySelector<HTMLElement>('#view-guide > .chapter[data-page-active]');
     if (chapter) {
-      if (!target?.closest('.vblock[data-vb-mounted]')) {
+      if (!deferred.length && !target?.closest('.vblock[data-vb-mounted]')) {
         ensureActiveGuidePageHydrated(chapter);
       } else {
         ctx.virtualizer.scheduleFlushVisibleLazy();
@@ -1446,17 +1501,24 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     state.activeAnchor = null;
     state.viewportRevision++;
     state.endPinToken++;
-    for (const [i, slot] of mounted.entries()) {
-      const h = heights[i];
-      if (!slot.getClientRects().length && h) {
-        ctx.virtualizer.evictVBlock(slot, h, null);
+    // Nobody can see the old page now, so clear it out after the new one paints.
+    setTimeout(() => {
+      const hidden = mounted.map((slot) => !slot.getClientRects().length);
+      for (const [i, slot] of mounted.entries()) {
+        const h = heights[i];
+        if (hidden[i] && h) {
+          ctx.virtualizer.evictVBlock(slot, h, null);
+        }
       }
-    }
+    }, 120);
     // Use the same sticky-header offset as the final landing before the
     // browser paints this page. Decoding its artwork can span several frames.
     syncHeaderOffsetVar();
     const top = target?.getClientRects().length ? _computeAnchorY(target, opts) : 0;
     window.scrollTo({ top, behavior: 'instant' });
+    if (chapter) {
+      restoreCards(chapter, deferred);
+    }
     ctx.win._refreshJourneyBar?.(true, true);
     return true;
   }
@@ -1993,7 +2055,13 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
           if (first && !first.dataset['vbMounted']) {
             await ctx.virtualizer.mountVBlock(first, { force: true, skipAnchor: true, current });
           }
-          await decodeOpeningArt(openingArt(targetEl.id, first));
+          // On a phone the first card starts below the screen. Load its images without waiting.
+          const art = openingArt(targetEl.id, first);
+          const visible = innerWidth > 768 ? art : art.filter((img) => !first?.contains(img));
+          await nextTask();
+          // A gift card loads its own checkboxes, which count towards the chapter's progress.
+          const gift = first?.querySelector('[aria-busy="true"]') ? loadGiftCards().then(nextTask) : null;
+          await waitForOpening([gift, ...visible.map((img) => img.decode())]);
           // The cards above attach their checkboxes a task after mounting.
           // Count them now so the chapter's progress is right when it appears.
           if (current()) {

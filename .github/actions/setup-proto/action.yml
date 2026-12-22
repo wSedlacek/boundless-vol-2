@@ -1,5 +1,5 @@
 name: Set up project tools
-description: Install the Python, Node.js and Bun versions pinned in .prototools
+description: Install the Python, uv, Node.js and Bun versions pinned in .prototools
 runs:
   using: composite
   steps:
@@ -20,15 +20,20 @@ runs:
       run: |
         proto --version
         python3 - <<'PY'
+        import re
         import subprocess
         import sys
         import tomllib
 
         with open(".prototools", "rb") as file:
-            versions = tomllib.load(file)
-        versions["python3"] = versions["python"]
+            raw = tomllib.load(file)
+        versions = {k: v for k, v in raw.items() if isinstance(v, str)}
+        if "python" in versions:
+            versions["python3"] = versions["python"]
         for command, expected in versions.items():
-            actual = subprocess.check_output([command, "--version"], text=True).strip().split()[-1].removeprefix("v")
+            output = subprocess.check_output([command, "--version"], text=True).strip()
+            match = re.search(r"\d+\.\d+\.\d+", output)
+            actual = match.group(0) if match else output.split()[-1].removeprefix("v")
             print(f"{command} {actual}")
             if actual != expected:
                 sys.exit(f"Expected {command} {expected}, got {actual}")

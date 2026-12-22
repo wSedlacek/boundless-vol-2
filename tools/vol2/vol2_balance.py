@@ -17,7 +17,7 @@ from research.scripts.synergy_and_story_study import (
 )
 from tools.guide.guide_content import SCRIPTED_ENCOUNTERS
 from tools.vol2.vol2_lib import (
-    CHARGE, item_issue, TYPES, UNOVA_BADGE_CAPS, W2_ONLY_ENC_IDS, canonical_species_name,
+    CHARGE, TYPES, UNOVA_BADGE_CAPS, W2_ONLY_ENC_IDS, canonical_species_name,
     personal_index_for, norm_key, read_levelup_moves, read_personal,
 )
 

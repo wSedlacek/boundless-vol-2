@@ -6,4 +6,4 @@ The source import is present. `UPSTREAM.json` records every imported file's orig
 SHA-256 and executable mode at the pinned Ezequiel commit. All imported files are byte-identical; replacement
 bottom-menu files and their Town Map panel are excluded. Preserve embedded notices. Verify with `make import-check`
 after bootstrap. The build preparer reconstructs the original `port/` layout in a disposable directory and applies
-our explicit port patches there; `make sdk` and `make core` compile against the selected pokebw2 pin.
+our explicit port patches there; `make sdk` and `build_sdk.py --stage core` compile against the selected pokebw2 pin.

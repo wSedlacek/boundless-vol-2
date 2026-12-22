@@ -770,7 +770,6 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
       ctx.trainerDex.renderCompare();
     } else if (page === 'vault') {
       void ctx.shinyVault.pfRenderBackups();
-      ctx.shinyVault.pfSyncMemoryLinkUi();
     } else if (page === 'completion') {
       const onCompletion =
         typeof location !== 'undefined' &&
@@ -810,13 +809,6 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
       await ctx.team.pfImportSaveBytes(new Uint8Array(await f.arrayBuffer()), f.name);
     });
     wireSaveDrop(document.querySelector('.uc-cs-upload'), ctx.liveSync.unova.uploadSaveFile);
-    const mlFileIn = getEl('ml-file-in');
-    const mlCard = mlFileIn ? mlFileIn.closest('.pf-card') : null;
-    wireSaveDrop(mlCard, async (f) => {
-      if (typeof window.pfInspectMemoryLink === 'function') {
-        await window.pfInspectMemoryLink({ files: [f], value: '' });
-      }
-    });
 
     // Restore saved LiveSync host & auto-connect if injected by 3DS, URL params, or same-Wi-Fi LAN discovery
     const savedHost = (() => {
@@ -928,7 +920,6 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
         ctx.trainerDex.renderCompare();
       } else if (curPage === 'vault') {
         void ctx.shinyVault.pfRenderBackups();
-        ctx.shinyVault.pfSyncMemoryLinkUi();
       }
     }
   }

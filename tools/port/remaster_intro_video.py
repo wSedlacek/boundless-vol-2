@@ -38,40 +38,13 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from tools.workspace import global_store_dir, shared_dirs, stage_file  # noqa: E402
+
 TOOLS_DIR = ROOT / "build" / "fmv-tools"
 CACHE_DIR = ROOT / "build" / "fmv-cache"
 PIPELINE_VERSION = "v1-rife46-esrgan2x-400x240-60fps-m1v-q2"
-
-
-def _common_repo_root() -> Path | None:
-    """Return the main checkout root when running inside a linked git worktree."""
-    try:
-        out = subprocess.check_output(
-            ["git", "-C", str(ROOT), "rev-parse", "--git-common-dir"],
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if not out:
-        return None
-    common_git = Path(out)
-    if not common_git.is_absolute():
-        common_git = (ROOT / common_git).resolve()
-    else:
-        common_git = common_git.resolve()
-    candidate = common_git.parent
-    return candidate if candidate != ROOT and candidate.is_dir() else None
-
-
-def _search_dirs(primary: Path, rel: tuple[str, ...]) -> list[Path]:
-    dirs = [primary]
-    common = _common_repo_root()
-    if common is not None:
-        fallback = common.joinpath(*rel)
-        if fallback != primary:
-            dirs.append(fallback)
-    return dirs
 
 MOVIES = {
     "opening": {
@@ -257,7 +230,7 @@ def detect_scene_cuts(frames: list[Image.Image], mad_thresh: float = 42.0, hist_
 
 
 def find_tool(binary_name: str, subdir: str) -> Path | None:
-    for tools_dir in _search_dirs(TOOLS_DIR, ("build", "fmv-tools")):
+    for tools_dir in shared_dirs(TOOLS_DIR, "build/fmv-tools"):
         local = tools_dir / subdir / binary_name
         if local.is_file() and os.access(local, os.X_OK):
             return local
@@ -350,13 +323,13 @@ def remaster_movie(
         f"{PIPELINE_VERSION}:{movie_key}:{narc_sha}:mode={spec['mode']}:esrgan={use_esrgan}:model={rife_model}:q={spec['qscale']}".encode()
     ).hexdigest()[:16]
     cache_name = f"{movie_key}-{cache_key}.m1v"
-    cached = CACHE_DIR / cache_name
+    store_dir = global_store_dir("fmv")
+    cached = store_dir / cache_name
     if not force and inspect_dir is None:
-        for cache_dir in _search_dirs(CACHE_DIR, ("build", "fmv-cache")):
+        for cache_dir in (store_dir, *shared_dirs(CACHE_DIR, "build/fmv-cache")):
             hit = cache_dir / cache_name
             if hit.is_file():
-                out_path.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(hit, out_path)
+                stage_file(hit, out_path)
                 print(f"[fmv] {movie_key}: cache hit ({hit.stat().st_size / 1024:.0f} KB) -> {out_path}")
                 return out_path
 
@@ -458,11 +431,10 @@ def remaster_movie(
                         )
 
         print(f"[fmv] {movie_key}: encoding {out_idx} frames ({out_idx / 60.0:.2f}s @ 60 fps, 400x240 MPEG-1 q={spec['qscale']})...")
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        store_dir.mkdir(parents=True, exist_ok=True)
         encode_m1v(out60_dir, cached, spec["mode"], spec["qscale"])
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(cached, out_path)
+    stage_file(cached, out_path)
     sz_mb = out_path.stat().st_size / (1024 * 1024)
     print(f"[fmv] {movie_key}: wrote {out_path} ({sz_mb:.2f} MB)")
     return out_path

@@ -1,5 +1,5 @@
 diff --git a/include/system/ui/ui_info_window.h b/include/system/ui/ui_info_window.h
-index 096ec9b..50b638e 100644
+index 096ec9b301..50b638e7a3 100644
 --- a/include/system/ui/ui_info_window.h
 +++ b/include/system/ui/ui_info_window.h
 @@ -14,4 +14,8 @@ void InfoWindow_Init(u8 bg, u8 palette, GameData *gameData, HeapID heapId);
@@ -12,7 +12,7 @@ index 096ec9b..50b638e 100644
 +
  #endif // POKEBW2_SYSTEM_UI_UI_INFO_WINDOW_H
 diff --git a/include/system/ui/ui_word_set.h b/include/system/ui/ui_word_set.h
-index 05f21a9..254f52a 100644
+index 05f21a948e..254f52ae8e 100644
 --- a/include/system/ui/ui_word_set.h
 +++ b/include/system/ui/ui_word_set.h
 @@ -52,9 +52,9 @@ void loadNatureToStringBuffer(WordSet *wordSet, u32 index, u32 nature);
@@ -28,7 +28,7 @@ index 05f21a9..254f52a 100644
  void loadStatNameToStringBuffer(WordSet *wordSet, u32 index, u8 stat);
  void loadBoxNameForDisplay(WordSet *wordSet, u32 index, BoxSaveAccessor *boxData, u32 box);
 diff --git a/lib/nnsys/include/nnsys/snd.h b/lib/nnsys/include/nnsys/snd.h
-index b1e5b17..a060717 100644
+index b1e5b17629..061e6875a8 100644
 --- a/lib/nnsys/include/nnsys/snd.h
 +++ b/lib/nnsys/include/nnsys/snd.h
 @@ -28,6 +28,7 @@ typedef struct NNSSndHeap *NNSSndHeapHandle;
@@ -49,7 +49,7 @@ index b1e5b17..a060717 100644
  void NNS_SndStrmHandleRelease(NNSSndStrmHandle *handle);
  // In milliseconds
 diff --git a/lib/nnsys/src/snd/snd_arc.c b/lib/nnsys/src/snd/snd_arc.c
-index 61e6ec2..3f8d47e 100644
+index 61e6ec2346..3f8d47e080 100644
 --- a/lib/nnsys/src/snd/snd_arc.c
 +++ b/lib/nnsys/src/snd/snd_arc.c
 @@ -13,6 +13,43 @@ static void FatDisposeCallback(void *mem, u32 size, u32 data1, u32 data2);
@@ -135,7 +135,7 @@ index 61e6ec2..3f8d47e 100644
  
  const NNSSndArcStrmInfo *NNS_SndArcGetStrmInfo(int strmNo) {
 diff --git a/lib/nnsys/src/snd/snd_arc_stream.c b/lib/nnsys/src/snd/snd_arc_stream.c
-index cdd162a..0b9a8d7 100644
+index cbfadd5b6f..7cc8e74fa6 100644
 --- a/lib/nnsys/src/snd/snd_arc_stream.c
 +++ b/lib/nnsys/src/snd/snd_arc_stream.c
 @@ -304,6 +304,48 @@ void NNS_SndArcStrmStop(NNSSndStrmHandle *handle, int fadeFrames) {
@@ -252,7 +252,7 @@ index cdd162a..0b9a8d7 100644
              OS_UnlockMutex(&thread->mutex);
          }
 diff --git a/lib/nnsys/src/snd/snd_player.c b/lib/nnsys/src/snd/snd_player.c
-index c82ac63..3848ede 100644
+index c82ac6302c..3848edec58 100644
 --- a/lib/nnsys/src/snd/snd_player.c
 +++ b/lib/nnsys/src/snd/snd_player.c
 @@ -130,6 +130,30 @@ void NNS_SndPlayerSetVolume(NNSSndHandle *handle, int volume) {
@@ -287,7 +287,7 @@ index c82ac63..3848ede 100644
      if (!NNS_SndHandleIsValid(handle)) {
          return;
 diff --git a/src/gfl/gfl_rtc_cache.c b/src/gfl/gfl_rtc_cache.c
-index 5958c71..74cffcd 100644
+index 5958c71811..74cffcdd55 100644
 --- a/src/gfl/gfl_rtc_cache.c
 +++ b/src/gfl/gfl_rtc_cache.c
 @@ -1,4 +1,5 @@
@@ -328,7 +328,7 @@ index 5958c71..74cffcd 100644
  
  s64 RTC_ConvertSecondsCached(void) {
 diff --git a/src/system/battle/battle_setup.c b/src/system/battle/battle_setup.c
-index 03abad9..41f4c12 100644
+index 03abad9033..41f4c12944 100644
 --- a/src/system/battle/battle_setup.c
 +++ b/src/system/battle/battle_setup.c
 @@ -171,6 +171,9 @@ static void BattleSetup_LoadTrainer(BattleSetup *setup, GameData *gameData, u32
@@ -352,7 +352,7 @@ index 03abad9..41f4c12 100644
              }
          }
 diff --git a/src/system/net/net_game_beacon.c b/src/system/net/net_game_beacon.c
-index f3bc3ec..cd905c0 100644
+index f3bc3ec86f..cd905c0557 100644
 --- a/src/system/net/net_game_beacon.c
 +++ b/src/system/net/net_game_beacon.c
 @@ -32,6 +32,7 @@
@@ -384,7 +384,7 @@ index f3bc3ec..cd905c0 100644
          GameBeacon_UpdateZone(&gGameBeaconSystem->mine.beacon, zoneId, gameData);
          gGameBeaconSystem->mine.updated = TRUE;
 diff --git a/src/system/net/net_game_beacon_accessor.c b/src/system/net/net_game_beacon_accessor.c
-index 9fe0bf5..8fbfb4d 100644
+index 9fe0bf57bc..8fbfb4da23 100644
 --- a/src/system/net/net_game_beacon_accessor.c
 +++ b/src/system/net/net_game_beacon_accessor.c
 @@ -17,6 +17,7 @@
@@ -414,7 +414,7 @@ index 9fe0bf5..8fbfb4d 100644
      }
      return FALSE;
 diff --git a/src/system/ui/ui_app_menu_common.c b/src/system/ui/ui_app_menu_common.c
-index 6d209c7..c267c18 100644
+index 6d209c75d0..c267c18387 100644
 --- a/src/system/ui/ui_app_menu_common.c
 +++ b/src/system/ui/ui_app_menu_common.c
 @@ -9,6 +9,7 @@
@@ -435,7 +435,7 @@ index 6d209c7..c267c18 100644
  
  u32 AppMenuCommon_GetTypeIconCharFile(u8 type) {
 diff --git a/src/system/ui/ui_info_window.c b/src/system/ui/ui_info_window.c
-index f677de3..fb6b8ad 100644
+index 79b57512e9..99bb6c746d 100644
 --- a/src/system/ui/ui_info_window.c
 +++ b/src/system/ui/ui_info_window.c
 @@ -82,6 +82,7 @@ static const u16 sWifiColors[][2] = {
@@ -505,7 +505,7 @@ index f677de3..fb6b8ad 100644
          lit = InfoWin_IsFlagSet(INFO_WINDOW_WIRELESS_ON);
          InfoWindow_LoadScreen(sWirelessTiles[lit], sInfoWindow->palette, 9, 0, 3, 2);
 diff --git a/src/system/ui/ui_shortcut_util.c b/src/system/ui/ui_shortcut_util.c
-index e3ea5f2..eb436f9 100644
+index e3ea5f2e68..eb436f972c 100644
 --- a/src/system/ui/ui_shortcut_util.c
 +++ b/src/system/ui/ui_shortcut_util.c
 @@ -25,6 +25,7 @@ static const ItemShortcut sItemShortcuts[] = {
@@ -517,7 +517,7 @@ index e3ea5f2..eb436f9 100644
  
  void ShortcutMenuPosition_Init(ShortcutMenuPosition *pos) {
 diff --git a/src/system/ui/ui_text_speed.c b/src/system/ui/ui_text_speed.c
-index 4e3cbf3..0096486 100644
+index 4e3cbf30ef..0096486a77 100644
 --- a/src/system/ui/ui_text_speed.c
 +++ b/src/system/ui/ui_text_speed.c
 @@ -2,6 +2,7 @@
@@ -553,7 +553,7 @@ index 4e3cbf3..0096486 100644
          speed = TEXT_SPEED_MAX - 1;
      }
 diff --git a/src/system/ui/ui_word_set.c b/src/system/ui/ui_word_set.c
-index 938dcd5..d2a35e9 100644
+index 938dcd59b4..d2a35e9844 100644
 --- a/src/system/ui/ui_word_set.c
 +++ b/src/system/ui/ui_word_set.c
 @@ -284,15 +284,15 @@ void loadCountryAreaToStringBuffer(WordSet *wordSet, u32 index, u32 country, u32
@@ -576,7 +576,7 @@ index 938dcd5..d2a35e9 100644
  }
  
 diff --git a/src/system/zone/zone_area_data.c b/src/system/zone/zone_area_data.c
-index 342d20e..cfeffed 100644
+index 342d20e0b8..cfeffed2f4 100644
 --- a/src/system/zone/zone_area_data.c
 +++ b/src/system/zone/zone_area_data.c
 @@ -4,11 +4,12 @@
@@ -606,7 +606,7 @@ index 342d20e..cfeffed 100644
  
  BOOL AreaData_IsInfinityDungeon(u16 areaId) {
 diff --git a/src/system/zone/zone_season.c b/src/system/zone/zone_season.c
-index dd982a6..ed42a6f 100644
+index dd982a6a78..ed42a6ff27 100644
 --- a/src/system/zone/zone_season.c
 +++ b/src/system/zone/zone_season.c
 @@ -4,6 +4,7 @@

@@ -1,5 +1,5 @@
 diff --git a/include/app/mystery_gift/mystery_gift_data.h b/include/app/mystery_gift/mystery_gift_data.h
-index 4d60a81..e86c585 100644
+index 4d60a8127f..e86c5854c3 100644
 --- a/include/app/mystery_gift/mystery_gift_data.h
 +++ b/include/app/mystery_gift/mystery_gift_data.h
 @@ -20,6 +20,7 @@
@@ -65,7 +65,7 @@ index 4d60a81..e86c585 100644
      }
 diff --git a/include/system/online_game.h b/include/system/online_game.h
 new file mode 100644
-index 0000000..051146a
+index 0000000000..051146a718
 --- /dev/null
 +++ b/include/system/online_game.h
 @@ -0,0 +1,30 @@
@@ -100,7 +100,7 @@ index 0000000..051146a
 +
 +#endif // POKEBW2_SYSTEM_ONLINE_GAME_H
 diff --git a/lib/dwc/src/enc/dwc_encsession.c b/lib/dwc/src/enc/dwc_encsession.c
-index d9a7467..8566dc2 100644
+index d9a7467092..8566dc2844 100644
 --- a/lib/dwc/src/enc/dwc_encsession.c
 +++ b/lib/dwc/src/enc/dwc_encsession.c
 @@ -1,5 +1,13 @@
@@ -232,7 +232,7 @@ index d9a7467..8566dc2 100644
      return DWCi_EncSessionGetPrivateAsync(page, pid, payload, size, check, FALSE);
  }
 diff --git a/lib/irc/src/irc_spi.c b/lib/irc/src/irc_spi.c
-index 4738be5..eb7c3b8 100644
+index 4738be57a5..eb7c3b84e1 100644
 --- a/lib/irc/src/irc_spi.c
 +++ b/lib/irc/src/irc_spi.c
 @@ -7,6 +7,9 @@
@@ -280,7 +280,7 @@ index 4738be5..eb7c3b8 100644
      IrcSpi.recv = NULL;
      gIrcWriteBuffer[0] = 2;
 diff --git a/lib/poke_net/src/poke_net.c b/lib/poke_net/src/poke_net.c
-index cdfe401..210dc33 100644
+index cdfe4011f5..210dc339d3 100644
 --- a/lib/poke_net/src/poke_net.c
 +++ b/lib/poke_net/src/poke_net.c
 @@ -10,6 +10,12 @@
@@ -393,7 +393,7 @@ index cdfe401..210dc33 100644
  }
  
 diff --git a/src/app/battle_recorder/battle_recorder_gds_wrapper.c b/src/app/battle_recorder/battle_recorder_gds_wrapper.c
-index 06e695a..1fe136a 100644
+index 06e695aa72..1fe136a8d3 100644
 --- a/src/app/battle_recorder/battle_recorder_gds_wrapper.c
 +++ b/src/app/battle_recorder/battle_recorder_gds_wrapper.c
 @@ -26,6 +26,9 @@
@@ -421,7 +421,7 @@ index 06e695a..1fe136a 100644
              gdsrap->p_nhttp = NHttpRap_Create(
                  gdsrap->heapId, PlayerInfo_GetProfileId(GetGameDataPlayerInfo(gdsrap->gameData)), gdsrap->loginBuffer);
 diff --git a/src/app/battle_recorder/battle_recorder_net.c b/src/app/battle_recorder/battle_recorder_net.c
-index adbfab6..e4cf140 100644
+index adbfab6b0b..e4cf140911 100644
 --- a/src/app/battle_recorder/battle_recorder_net.c
 +++ b/src/app/battle_recorder/battle_recorder_net.c
 @@ -356,6 +356,9 @@ u32 BattleRecorderNet_CheckError(BattleRecorderNet *net) {
@@ -435,7 +435,7 @@ index adbfab6..e4cf140 100644
      case DWC_WRAPPER_RESULT_DISCONNECTED:
          GFL_SoundStop();
 diff --git a/src/app/mystery_gift/mystery_gift_mystery.c b/src/app/mystery_gift/mystery_gift_mystery.c
-index d536f2c..79f99c2 100644
+index d536f2c6eb..79f99c2ba4 100644
 --- a/src/app/mystery_gift/mystery_gift_mystery.c
 +++ b/src/app/mystery_gift/mystery_gift_mystery.c
 @@ -2,6 +2,13 @@
@@ -546,7 +546,7 @@ index d536f2c..79f99c2 100644
              ret = MysteryNet_GetRecvData(work->net, &work->recv, sizeof(work->recv));
              if (ret == MYSTERY_NET_RECV_OK) {
 diff --git a/src/app/unova_link/unova_link_cygnus_flow.c b/src/app/unova_link/unova_link_cygnus_flow.c
-index 217579e..4240ee2 100644
+index 217579efe0..4240ee2d54 100644
 --- a/src/app/unova_link/unova_link_cygnus_flow.c
 +++ b/src/app/unova_link/unova_link_cygnus_flow.c
 @@ -42,6 +42,11 @@
@@ -718,7 +718,7 @@ index 217579e..4240ee2 100644
      }
      personal = PML_PersonalLoad(species, 0, heapId);
 diff --git a/src/communication/world_trade/world_trade_enter.c b/src/communication/world_trade/world_trade_enter.c
-index 0fbe63a..a28c554 100644
+index 0fbe63a926..a28c554428 100644
 --- a/src/communication/world_trade/world_trade_enter.c
 +++ b/src/communication/world_trade/world_trade_enter.c
 @@ -23,6 +23,9 @@
@@ -766,7 +766,7 @@ index 0fbe63a..a28c554 100644
      return TRUE;
  }
 diff --git a/src/communication/world_trade/world_trade_upload.c b/src/communication/world_trade/world_trade_upload.c
-index 9e987c6..63aa02d 100644
+index 9e987c6ba5..63aa02d8a2 100644
 --- a/src/communication/world_trade/world_trade_upload.c
 +++ b/src/communication/world_trade/world_trade_upload.c
 @@ -1,5 +1,8 @@
@@ -804,7 +804,7 @@ index 9e987c6..63aa02d 100644
      if (type == UPLOAD_DATE_EXCHANGE) {
          WorldTradeData_SetExchangeDate(data, value);
 diff --git a/src/system/battle/battle_video_proc.c b/src/system/battle/battle_video_proc.c
-index fe1d00d..878a93e 100644
+index fe1d00d60d..878a93e1e8 100644
 --- a/src/system/battle/battle_video_proc.c
 +++ b/src/system/battle/battle_video_proc.c
 @@ -142,7 +142,7 @@ static BOOL BattleVideo_Main(GameProc *proc, u32 *state, void *param, void *data
@@ -818,7 +818,7 @@ index fe1d00d..878a93e 100644
      return FALSE;
 diff --git a/src/system/online_game.c b/src/system/online_game.c
 new file mode 100644
-index 0000000..8e5aba4
+index 0000000000..8e5aba4501
 --- /dev/null
 +++ b/src/system/online_game.c
 @@ -0,0 +1,295 @@
@@ -1118,7 +1118,7 @@ index 0000000..8e5aba4
 +}
 +#endif
 diff --git a/src/tournament/battle_subway/battle_subway_wifi_battle_subway.c b/src/tournament/battle_subway/battle_subway_wifi_battle_subway.c
-index 6a8d907..7e7da91 100644
+index 6a8d907ee2..7e7da91011 100644
 --- a/src/tournament/battle_subway/battle_subway_wifi_battle_subway.c
 +++ b/src/tournament/battle_subway/battle_subway_wifi_battle_subway.c
 @@ -64,6 +64,9 @@
@@ -1227,7 +1227,7 @@ index 6a8d907..7e7da91 100644
      }
      if (GFL_NetErrorCheck()) {
 diff --git a/src/wifi/device/device_dwc_wrapper.c b/src/wifi/device/device_dwc_wrapper.c
-index 47ac5ab..4414aa5 100644
+index 47ac5ab5fc..4414aa52ce 100644
 --- a/src/wifi/device/device_dwc_wrapper.c
 +++ b/src/wifi/device/device_dwc_wrapper.c
 @@ -17,6 +17,46 @@
@@ -1546,7 +1546,7 @@ index 47ac5ab..4414aa5 100644
          ok = DWC_SetupGameServer(2, entries, DWCWrapper_AnybodyMatchedCallback, GFL_NetGetWork(),
                                   DWCWrapper_ConnectedCallback, GFL_NetGetWork(), DWCWrapper_AttemptCallback,
 diff --git a/src/wifi/device/device_nhttp_wrapper.c b/src/wifi/device/device_nhttp_wrapper.c
-index a7b7940..0ef0704 100644
+index a7b7940855..0ef07040bc 100644
 --- a/src/wifi/device/device_nhttp_wrapper.c
 +++ b/src/wifi/device/device_nhttp_wrapper.c
 @@ -12,6 +12,68 @@
@@ -1779,7 +1779,7 @@ index a7b7940..0ef0704 100644
          return NHTTPGetResultCode(wrapper->connection);
      }
 diff --git a/src/wifi/game_sync/game_sync_download.c b/src/wifi/game_sync/game_sync_download.c
-index 7f0e444..e02e5fe 100644
+index 7f0e444c1a..e02e5fee36 100644
 --- a/src/wifi/game_sync/game_sync_download.c
 +++ b/src/wifi/game_sync/game_sync_download.c
 @@ -11,6 +11,17 @@
@@ -1923,7 +1923,7 @@ index 7f0e444..e02e5fe 100644
          NdReportResults();
      }
 diff --git a/src/wifi/login/login.c b/src/wifi/login/login.c
-index 4bd10b4..e08cba3 100644
+index 4bd10b491f..e08cba3459 100644
 --- a/src/wifi/login/login.c
 +++ b/src/wifi/login/login.c
 @@ -34,6 +34,9 @@
@@ -2035,7 +2035,7 @@ index 4bd10b4..e08cba3 100644
          WifiLoginMessage_ClearTitle(data->msg);
          WifiLoginMessage_PrintNotice(data->msg, WifiError_Text_WirelessCommunicationsTurnedOff);
 diff --git a/src/wifi/login/login_logout.c b/src/wifi/login/login_logout.c
-index c41471d..46aedc2 100644
+index c41471d54e..46aedc295a 100644
 --- a/src/wifi/login/login_logout.c
 +++ b/src/wifi/login/login_logout.c
 @@ -26,6 +26,11 @@
@@ -2072,7 +2072,7 @@ index c41471d..46aedc2 100644
          GFL_NetCancelEnd();
          GFL_NetIwFree();
 diff --git a/src/wifi/net/net_common_download.c b/src/wifi/net/net_common_download.c
-index dbba6d3..022ea2f 100644
+index dbba6d3f70..022ea2f82f 100644
 --- a/src/wifi/net/net_common_download.c
 +++ b/src/wifi/net/net_common_download.c
 @@ -9,6 +9,12 @@

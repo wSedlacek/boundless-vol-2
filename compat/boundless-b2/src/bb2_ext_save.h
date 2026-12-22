@@ -82,7 +82,7 @@ typedef struct {
 } Bb2BagItem;
 
 /* Box block 89 callbacks (used by gSaveBlockData) */
-uint32_t bb2_box_extra_main_get_size(void);
+unsigned int bb2_box_extra_main_get_size(void);
 void bb2_box_extra_main_init(void *block);
 
 /* Main save lifecycle hooks (called from save_backup_system.c / save_data_save_control.c) */

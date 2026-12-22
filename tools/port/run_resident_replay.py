@@ -4,16 +4,12 @@
 import argparse
 from contextlib import contextmanager
 from datetime import datetime
-import fcntl
-import hashlib
 import json
 import re
 from pathlib import Path
 import shutil
 import signal
-import subprocess
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / 'build'
@@ -23,6 +19,7 @@ FILES = ('save.sav', 'input-script.txt', 'capture.txt', 'clock.txt', 'remaster.t
          'telemetry.otel.jsonl', 'telemetry_prev.otel.jsonl', 'capture.raw', 'capture.raw.trace.tsv')
 
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools' / 'port')]
+from tools.workspace import sha256_file  # noqa: E402
 import otel_tool  # noqa: E402
 import run_azahar_test  # noqa: E402
 
@@ -48,7 +45,7 @@ def preserve_controls(replay, backup):
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+    return sha256_file(path) if path.exists() else None
 
 
 def interrupted(signum, _frame):

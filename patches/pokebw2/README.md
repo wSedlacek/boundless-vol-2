@@ -1,11 +1,11 @@
 # patches/pokebw2
 
-**15 ordered feature patches** applied to the pinned `pokebw2` commit (`0d9be105b563c48dbff260a1e8d2e127f91ae35b`)
+**18 ordered patches** applied to the pinned `pokebw2` commit (`0d9be105b563c48dbff260a1e8d2e127f91ae35b`)
 inside disposable build trees under `build/`. Every patch is registered in `tools/port/prepare_project.py` and obeys the
 engine-only policy in [docs/3ds/ARCHITECTURE.md](../../docs/3ds/ARCHITECTURE.md) §2.4 (original game rules, data, and
 cartridge-compatible saves remain intact).
 
-## Feature Patches
+## Patches
 
 1. **`0001-sdk-native-3ds-port.patch`** (`lib/`, `include/types.h`) — Native 3DS SDK shims across NITRO, TWL, NNSYS,
    DWC, NitroWiFi, MSL, and DS Protect; 4-byte aligned `u64`/`s64` for cartridge save ABI parity; atomic
@@ -70,3 +70,14 @@ cartridge-compatible saves remain intact).
     Mystery Gift, Pokémon Center Global Terminal GTS & Battle Videos / Musical Photos, Wi-Fi Battle Subway, PWT Download
     Tournaments, Join Avenue daily visitor sync, Unova Link Dream Radar & Memory Link, Pokémon Global Link / Game Sync,
     Infrared tunnel over LinkRoom WebSockets, and Real-Time DWC Matchmaking & Wi-Fi Club.
+16. **`0016-sdk-compiler-diagnostics.patch`** (`lib/`) — Explicit casts, initial values and `const` parameters that let
+    the SDK libraries compile without a warning. The generated behavior is the DS's.
+17. **`0017-original-memory-safety-fixes.patch`** (`lib/`, `src/`) — Turns on the decompilation's `BUGFIX` branches for
+    `SDK_PORT_3DS` where the original reads or writes outside its data, uses a freed or `NULL` pointer, or uses a value it
+    never set. The DS survives these; ARM11 can abort on them. `BUGFIX` branches that change game rules, text or
+    visuals stay off, so the port plays like the cartridge.
+18. **`0018-game-compiler-diagnostics.patch`** (`include/`, `src/`) — The same as `0016` for the game's own sources,
+    plus the missing return values and out-of-range indexes the warnings pointed at.
+
+`0016`–`0018` hold fixes for lines that come from upstream (`name_input.c` is the exception: only `0002` edits it). A warning in a line that another patch adds is fixed in that
+patch.

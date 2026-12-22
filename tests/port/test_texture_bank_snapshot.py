@@ -32,7 +32,7 @@ class TextureBankSnapshotTests(unittest.TestCase):
                 'void NitroPortPlatform_Unlock(int32_t *lock);\n')
             binary = stage / 'test_banks'
             subprocess.run(['cc', '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror',
-                            '-Wno-unused-function', '-pthread', '-D__3DS__',
+                            '-Wno-unused-function', '-fno-common', '-pthread', '-D__3DS__',
                             '-I' + str(ROOT / '3ds_port/nitro/include'),
                             str(source), str(ROOT / 'tests/port/texture_bank_snapshot_fixture.c'),
                             '-o', str(binary)], check=True)

@@ -1,16 +1,21 @@
 diff --git a/include/app/box/box_bmp.h b/include/app/box/box_bmp.h
+index c8b983f4a4..356aab18e4 100644
 --- a/include/app/box/box_bmp.h
 +++ b/include/app/box/box_bmp.h
-@@ -19,4 +19,5 @@
+@@ -18,6 +18,7 @@ enum {
+     BOX_RELEASE_MESSAGE_WORRIED,
      BOX_RELEASE_MESSAGE_LAST_POKEMON,
      BOX_RELEASE_MESSAGE_FUSED_KYUREM,
 +    BOX_RELEASE_MESSAGE_CELEBI,
      BOX_RELEASE_MESSAGE_NONE = 0xffff,
  };
+ 
 diff --git a/src/app/box/box_bmp.c b/src/app/box/box_bmp.c
+index cc8cc3dfed..9507e901d4 100644
 --- a/src/app/box/box_bmp.c
 +++ b/src/app/box/box_bmp.c
-@@ -647,4 +647,17 @@
+@@ -646,6 +646,19 @@ void Box2Bmp_PrintReleaseMessage(Box2SystemWork *syswk, u32 type, u32 index) {
+     case BOX_RELEASE_MESSAGE_EGG:
          messageId = BoxWindows_Text_CantReleaseEgg;
          break;
 +    case BOX_RELEASE_MESSAGE_CELEBI: {
@@ -28,26 +33,34 @@ diff --git a/src/app/box/box_bmp.c b/src/app/box/box_bmp.c
 +    }
      case BOX_RELEASE_MESSAGE_FUSED_KYUREM:
          messageId = BoxWindows_Text_CantReleaseFusedKyurem;
+         break;
 diff --git a/src/app/box/box_sequence.c b/src/app/box/box_sequence.c
+index 58863c09d0..2377f19d44 100644
 --- a/src/app/box/box_sequence.c
 +++ b/src/app/box/box_sequence.c
-@@ -10,4 +10,5 @@
+@@ -9,6 +9,7 @@
+ #include "app/ui/ui_scene.h"
  #include "constants/arc.h"
  #include "constants/pokemon.h"
 +#include "constants/species.h"
  #include "constants/sound.h"
  #include "gfl/archive/archive_arc_tool.h"
-@@ -6024,4 +6025,6 @@
+ #include "gfl/gfl_graphics.h"
+@@ -6023,6 +6024,8 @@ static int Box2Sequence_ReleaseCheck(Box2SystemWork *syswk) {
+         msg = BOX_RELEASE_MESSAGE_NONE;
          if (PML_PkmGetParam(pkm, PKM_PARAM_IS_EGG, NULL) != 0) {
              msg = BOX_RELEASE_MESSAGE_EGG;
 +        } else if (species == SPECIES_CELEBI) {
 +            msg = BOX_RELEASE_MESSAGE_CELEBI;
          } else if (isKyuremTransformed(species, form)) {
              msg = BOX_RELEASE_MESSAGE_FUSED_KYUREM;
+         }
 diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
+index d0ba84d7cc..bc177bd2c5 100644
 --- a/src/app/party_list/party_list_system.c
 +++ b/src/app/party_list/party_list_system.c
-@@ -1486,5 +1486,6 @@
+@@ -1486,7 +1486,8 @@ static void PokemonList_OpenMenu(PokemonListWork *work) {
+     bb2_nuzlocke_set_dead_menu(false);
      if (items[0] == PARTY_LIST_MENU_SUMMARY && items[1] == PARTY_LIST_MENU_FIELD_MOVES &&
          bb2_nuzlocke_is_pkm_dead(work->pkm)) {
 -        if (PokemonParty_GetPkmCount(work->param->party) > 1) {
@@ -55,7 +68,9 @@ diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_l
 +            PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) != SPECIES_CELEBI) {
              items[0] = PARTY_LIST_MENU_SELECT;
              items[1] = PARTY_LIST_MENU_BACK;
-@@ -2415,4 +2416,8 @@
+             items[2] = PARTY_LIST_MENU_END;
+@@ -2415,6 +2416,10 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
+     if (bb2_nuzlocke_is_dead_menu() && work->menuItem == PARTY_LIST_MENU_SELECT) {
          u16 held;
          bb2_nuzlocke_set_dead_menu(false);
 +        if (PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) == SPECIES_CELEBI) {
@@ -64,3 +79,4 @@ diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_l
 +        }
          held = (u16)PokemonParty_GetParam(work->pkm, PKM_PARAM_ITEM, NULL);
          if (held != 0) {
+             BagSave_AddItem(work->param->bag, held, 1, work->heapId);

@@ -24,21 +24,13 @@ _ROOT = str(Path(__file__).resolve().parents[2])
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from tools.workspace import search_roots
+from tools.workspace import search_roots, sha256_file
 
 MANIFEST_PATH = 'patches/nds/manifest.json'
 HTTP_HEADERS = {
     'User-Agent': 'boundless-vol-2/update_patches',
     'Accept': 'application/vnd.github+json',
 }
-
-
-def sha256_file(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, 'rb') as f:
-        for chunk in iter(lambda: f.read(1 << 20), b''):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def git_blob_sha(path: str) -> str:

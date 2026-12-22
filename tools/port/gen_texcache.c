@@ -1,7 +1,7 @@
 /*
  * Build-time pre-xBRZ / pre-swizzled PICA200 RomFS texture cache generator.
  *
- * Scans a BW2PAK v1 pack (+ manifest.json) for NSBTX / NSBMD (TEX0 + MDL0)
+ * Scans a BW2PAK pack (+ manifest.json) for NSBTX / NSBMD (TEX0 + MDL0)
  * 3D textures, executes the exact port_gx3d_texture.c + port_xbrz.c pipeline
  * across multiple CPU threads, compresses each PICA-swizzled texture with
  * standard LZ4 block compression, deduplicates identical output blobs, and
@@ -871,7 +871,7 @@ static void *worker_main(void *arg)
     return NULL;
 }
 
-/* ------------------------------------------- Manifest + BW2PAK v1 Reader */
+/* ------------------------------------------- Manifest + BW2PAK Reader */
 typedef struct PakEntry { uint32_t id, off, sz; } PakEntry;
 typedef struct ManifestMap { uint32_t id; char path[64]; } ManifestMap;
 
@@ -982,18 +982,20 @@ int main(int argc, char **argv)
     int mCount;
     struct timespec t0, t1;
 
-    /* NARCs to extract BMD0 material wrap modes from */
+    /* NARCs to extract BMD0 material wrap modes from (incl. exterior/interior 3D props) */
     static const char *kWrapNarcs[] = {
         "a/0/0/8", "a/0/1/1", "a/1/1/6", "a/0/4/6", "a/0/7/4",
-        "a/2/9/0", "a/0/4/4", "a/2/6/3", "a/2/0/2", "a/1/6/8"
+        "a/2/9/0", "a/0/4/4", "a/2/6/3", "a/2/0/2", "a/1/6/8",
+        "a/2/2/5", "a/2/2/6"
     };
-    /* NARCs to pre-xBRZ 2x (Overworld maps, buildings, landmarks, props).
+    /* NARCs to pre-xBRZ 2x (Overworld maps, buildings, landmarks, exterior/interior props).
      * 1x Battle/Title textures and tiny <32x32 sprites decode faster on CPU
      * (<0.3 ms) than a RomFS IPC read, so only >=32x32 2x xBRZ textures are cached. */
     static const char *kXbrz2xNarcs[] = {
         "a/0/1/4", "a/0/1/1", "a/1/1/6", "a/0/4/6", "a/0/7/4",
         "a/2/9/0", "a/0/4/4", "a/2/6/3", "a/2/0/2", "a/1/6/8",
-        "a/1/0/8", "a/1/0/4", "a/2/3/3", "a/0/3/9"
+        "a/1/0/8", "a/1/0/4", "a/2/3/3", "a/0/3/9",
+        "a/1/7/4", "a/1/7/5"
     };
 
     for (i = 1; i < argc; i++) {

@@ -1,5 +1,5 @@
 diff --git a/src/demo/comm_battle/comm_battle_graphic.c b/src/demo/comm_battle/comm_battle_graphic.c
-index 59cbdca..7cb5224 100644
+index 59cbdcad58..7cb5224faf 100644
 --- a/src/demo/comm_battle/comm_battle_graphic.c
 +++ b/src/demo/comm_battle/comm_battle_graphic.c
 @@ -1,5 +1,15 @@
@@ -36,7 +36,7 @@ index 59cbdca..7cb5224 100644
      CommBattleDemoG3dSystem_Free(&graphic->g3d);
      CommBattleDemoCellActor_Free(&graphic->cellActor);
 diff --git a/src/demo/demo_3d/demo_3d_engine.c b/src/demo/demo_3d/demo_3d_engine.c
-index a2d4a9a..5f0687f 100644
+index a2d4a9ab4b..5f0687fe0b 100644
 --- a/src/demo/demo_3d/demo_3d_engine.c
 +++ b/src/demo/demo_3d/demo_3d_engine.c
 @@ -14,6 +14,11 @@
@@ -88,7 +88,7 @@ index a2d4a9a..5f0687f 100644
      Demo3DGraphic_End3D(engine->graphic);
      if (engine->dual3D) {
 diff --git a/src/demo/egg/egg_graphic.c b/src/demo/egg/egg_graphic.c
-index 56d7775..a2dc8df 100644
+index 56d7775050..a2dc8dfc7f 100644
 --- a/src/demo/egg/egg_graphic.c
 +++ b/src/demo/egg/egg_graphic.c
 @@ -13,6 +13,18 @@
@@ -131,7 +131,7 @@ index 56d7775..a2dc8df 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/demo/ending/ending_staff_roll_main.c b/src/demo/ending/ending_staff_roll_main.c
-index d5f34ff..fc8915a 100644
+index d5f34ff4be..fc8915a876 100644
 --- a/src/demo/ending/ending_staff_roll_main.c
 +++ b/src/demo/ending/ending_staff_roll_main.c
 @@ -30,6 +30,17 @@
@@ -173,7 +173,7 @@ index d5f34ff..fc8915a 100644
      GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG1, FALSE);
      GFL_BGSystemReleaseBG(5);
 diff --git a/src/demo/ending/ending_the_end_graphic.c b/src/demo/ending/ending_the_end_graphic.c
-index dd85c4a..b54c375 100644
+index dd85c4a0bb..b54c375d70 100644
 --- a/src/demo/ending/ending_the_end_graphic.c
 +++ b/src/demo/ending/ending_the_end_graphic.c
 @@ -12,6 +12,19 @@
@@ -217,7 +217,7 @@ index dd85c4a..b54c375 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/demo/evolution/evolution_demo.c b/src/demo/evolution/evolution_demo.c
-index 425388b..955fd5c 100644
+index 425388bd81..955fd5cde2 100644
 --- a/src/demo/evolution/evolution_demo.c
 +++ b/src/demo/evolution/evolution_demo.c
 @@ -60,6 +60,10 @@
@@ -322,7 +322,7 @@ index 425388b..955fd5c 100644
                  done = FALSE;
                  break;
 diff --git a/src/demo/evolution/evolution_graphic.c b/src/demo/evolution/evolution_graphic.c
-index 92e8569..87eaa05 100644
+index 92e856987d..87eaa058aa 100644
 --- a/src/demo/evolution/evolution_graphic.c
 +++ b/src/demo/evolution/evolution_graphic.c
 @@ -13,6 +13,18 @@
@@ -365,7 +365,7 @@ index 92e8569..87eaa05 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/demo/hall_of_fame/hall_of_fame_main.c b/src/demo/hall_of_fame/hall_of_fame_main.c
-index ac80ed0..452bd9f 100644
+index ac80ed0dbb..452bd9f8c1 100644
 --- a/src/demo/hall_of_fame/hall_of_fame_main.c
 +++ b/src/demo/hall_of_fame/hall_of_fame_main.c
 @@ -28,6 +28,18 @@
@@ -404,7 +404,7 @@ index ac80ed0..452bd9f 100644
      GFL_BGSystemSetBGEnabledB(GX_PLANEMASK_BG3, FALSE);
      GFL_BGSystemReleaseBG(BGSYS_BG_SUB + 3);
 diff --git a/src/demo/scripted_demo/scripted_demo_control.c b/src/demo/scripted_demo/scripted_demo_control.c
-index a3a7113..f00143c 100644
+index a3a7113df7..f00143cb4d 100644
 --- a/src/demo/scripted_demo/scripted_demo_control.c
 +++ b/src/demo/scripted_demo/scripted_demo_control.c
 @@ -10,6 +10,11 @@
@@ -481,7 +481,7 @@ index a3a7113..f00143c 100644
          work->lastTick = OS_GetTick();
      } else {
 diff --git a/src/field/script_facility/script_facility_script_command_join_avenue_shop.c b/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
-index ac40916..e0efe86 100644
+index ac40916dcd..e0efe864fb 100644
 --- a/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
 +++ b/src/field/script_facility/script_facility_script_command_join_avenue_shop.c
 @@ -48,6 +48,53 @@
@@ -776,7 +776,7 @@ index ac40916..e0efe86 100644
      }
  }
 diff --git a/src/field/script_facility/script_facility_script_command_join_avenue_table.c b/src/field/script_facility/script_facility_script_command_join_avenue_table.c
-index ae5321b..720fa16 100644
+index ae5321b05b..720fa16f49 100644
 --- a/src/field/script_facility/script_facility_script_command_join_avenue_table.c
 +++ b/src/field/script_facility/script_facility_script_command_join_avenue_table.c
 @@ -1,12 +1,29 @@
@@ -820,7 +820,7 @@ index ae5321b..720fa16 100644
      ScriptCommand_JoinAvenue_SetOccupantsLocked,
      ScriptCommand_JoinAvenue_HideActors,
 diff --git a/src/musical/musical_shot_photo.c b/src/musical/musical_shot_photo.c
-index 0e8cb95..82c1f73 100644
+index 0e8cb95a88..82c1f7387d 100644
 --- a/src/musical/musical_shot_photo.c
 +++ b/src/musical/musical_shot_photo.c
 @@ -27,6 +27,20 @@
@@ -865,7 +865,7 @@ index 0e8cb95..82c1f73 100644
      GFL_BGSystemReleaseBG(1);
      GFL_BGSystemReleaseBG(2);
 diff --git a/src/musical/musical_stage_acting.c b/src/musical/musical_stage_acting.c
-index 72c2732..c08b17d 100644
+index 72c2732450..c08b17dfe5 100644
 --- a/src/musical/musical_stage_acting.c
 +++ b/src/musical/musical_stage_acting.c
 @@ -44,6 +44,21 @@
@@ -911,7 +911,7 @@ index 72c2732..c08b17d 100644
      GFL_G3DSystemCreate(FALSE, 2, FALSE, 4, 0, stage->heapId, NULL);
      GFL_BGSystemSet3DBGPriority(3);
 diff --git a/src/pokestar/pokestar_book_graphic.c b/src/pokestar/pokestar_book_graphic.c
-index c981a6b..1aa71c0 100644
+index c981a6b67c..1aa71c04d9 100644
 --- a/src/pokestar/pokestar_book_graphic.c
 +++ b/src/pokestar/pokestar_book_graphic.c
 @@ -12,6 +12,20 @@
@@ -956,7 +956,7 @@ index c981a6b..1aa71c0 100644
      PaletteFade_Free(graphic->paletteFade);
      GFL_TextRndResetColorIndexLUT();
 diff --git a/src/pokestar/pokestar_briefing.c b/src/pokestar/pokestar_briefing.c
-index 2a6ad7b..1058c28 100644
+index 2a6ad7bf00..1058c28f10 100644
 --- a/src/pokestar/pokestar_briefing.c
 +++ b/src/pokestar/pokestar_briefing.c
 @@ -43,6 +43,23 @@
@@ -1004,7 +1004,7 @@ index 2a6ad7b..1058c28 100644
  
  static void PokestarBriefingText_LoadCreditsBG(PokestarBriefingText *text, HeapID heapId, u32 layout) {
 diff --git a/src/pokestar/pokestar_count_graphic.c b/src/pokestar/pokestar_count_graphic.c
-index 5cad458..0bbe413 100644
+index 5cad458bf7..0bbe4138a2 100644
 --- a/src/pokestar/pokestar_count_graphic.c
 +++ b/src/pokestar/pokestar_count_graphic.c
 @@ -12,6 +12,22 @@
@@ -1051,7 +1051,7 @@ index 5cad458..0bbe413 100644
      PaletteFade_Free(graphic->paletteFade);
      GFL_TextRndResetColorIndexLUT();
 diff --git a/src/pokestar/pokestar_record_monitor_graphic.c b/src/pokestar/pokestar_record_monitor_graphic.c
-index 179b2f0..206f4e1 100644
+index 179b2f0856..206f4e18ed 100644
 --- a/src/pokestar/pokestar_record_monitor_graphic.c
 +++ b/src/pokestar/pokestar_record_monitor_graphic.c
 @@ -11,6 +11,20 @@
@@ -1096,7 +1096,7 @@ index 179b2f0..206f4e1 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/pokestar/pokestar_select_screen_graphic.c b/src/pokestar/pokestar_select_screen_graphic.c
-index 374a4d6..0dde133 100644
+index 374a4d6965..0dde133152 100644
 --- a/src/pokestar/pokestar_select_screen_graphic.c
 +++ b/src/pokestar/pokestar_select_screen_graphic.c
 @@ -11,6 +11,19 @@
@@ -1140,7 +1140,7 @@ index 374a4d6..0dde133 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/tournament/battle_subway/battle_subway_records.c b/src/tournament/battle_subway/battle_subway_records.c
-index ee1449d..fbfc4c1 100644
+index ee1449da95..fbfc4c1f5a 100644
 --- a/src/tournament/battle_subway/battle_subway_records.c
 +++ b/src/tournament/battle_subway/battle_subway_records.c
 @@ -33,6 +33,21 @@
@@ -1183,7 +1183,7 @@ index ee1449d..fbfc4c1 100644
      for (i = 0; i < BG_COUNT; i++) {
          GFL_BGSystemReleaseBG(sBSubwayRecordsBGs[i]);
 diff --git a/src/tournament/battle_subway/battle_subway_subway_map_graphic.c b/src/tournament/battle_subway/battle_subway_subway_map_graphic.c
-index 4138fce..d0b0ab4 100644
+index 4138fce6e5..d0b0ab48eb 100644
 --- a/src/tournament/battle_subway/battle_subway_subway_map_graphic.c
 +++ b/src/tournament/battle_subway/battle_subway_subway_map_graphic.c
 @@ -1,5 +1,16 @@
@@ -1221,7 +1221,7 @@ index 4138fce..d0b0ab4 100644
      SubwayMapG3dSystem_Free(&graphic->g3d);
      SubwayMapCellActor_Free(&graphic->cellActor);
 diff --git a/src/tournament/battle_subway/battle_subway_wifi_battle_subway_graphic.c b/src/tournament/battle_subway/battle_subway_wifi_battle_subway_graphic.c
-index 65ee0ca..dc6f9c1 100644
+index 65ee0ca9b5..dc6f9c1492 100644
 --- a/src/tournament/battle_subway/battle_subway_wifi_battle_subway_graphic.c
 +++ b/src/tournament/battle_subway/battle_subway_wifi_battle_subway_graphic.c
 @@ -10,6 +10,20 @@
@@ -1265,7 +1265,7 @@ index 65ee0ca..dc6f9c1 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/tournament/world_tournament/world_tournament_download_graphic.c b/src/tournament/world_tournament/world_tournament_download_graphic.c
-index 97fd225..3bd035d 100644
+index 97fd22586e..3bd035debd 100644
 --- a/src/tournament/world_tournament/world_tournament_download_graphic.c
 +++ b/src/tournament/world_tournament/world_tournament_download_graphic.c
 @@ -10,6 +10,18 @@
@@ -1308,7 +1308,7 @@ index 97fd225..3bd035d 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/tournament/world_tournament/world_tournament_download_net_graphic.c b/src/tournament/world_tournament/world_tournament_download_net_graphic.c
-index 8c2aa78..dbaa254 100644
+index 8c2aa78a43..dbaa2547b6 100644
 --- a/src/tournament/world_tournament/world_tournament_download_net_graphic.c
 +++ b/src/tournament/world_tournament/world_tournament_download_net_graphic.c
 @@ -11,6 +11,20 @@
@@ -1353,7 +1353,7 @@ index 8c2aa78..dbaa254 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/tournament/world_tournament/world_tournament_list_graphic.c b/src/tournament/world_tournament/world_tournament_list_graphic.c
-index 2b4fa11..9d1774f 100644
+index 2b4fa11977..9d1774f0c1 100644
 --- a/src/tournament/world_tournament/world_tournament_list_graphic.c
 +++ b/src/tournament/world_tournament/world_tournament_list_graphic.c
 @@ -11,6 +11,19 @@
@@ -1397,7 +1397,7 @@ index 2b4fa11..9d1774f 100644
      GFL_TextRndResetColorIndexLUT();
      G2_BlendNone();
 diff --git a/src/tournament/world_tournament/world_tournament_win_record_graphic.c b/src/tournament/world_tournament/world_tournament_win_record_graphic.c
-index 36dc0aa..30810ee 100644
+index 36dc0aa73c..30810ee129 100644
 --- a/src/tournament/world_tournament/world_tournament_win_record_graphic.c
 +++ b/src/tournament/world_tournament/world_tournament_win_record_graphic.c
 @@ -10,6 +10,18 @@

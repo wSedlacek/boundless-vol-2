@@ -1376,7 +1376,7 @@ void bb2_on_save_erase(bool (*flash_read)(uint32_t, void *, uint32_t),
  * Box Block 89 Callbacks (Boxes 24..39 Metadata)
  * ============================================================================ */
 
-uint32_t bb2_box_extra_main_get_size(void)
+unsigned int bb2_box_extra_main_get_size(void)
 {
     return sizeof(Bb2BoxExtraMainSave); /* 0x290 */
 }

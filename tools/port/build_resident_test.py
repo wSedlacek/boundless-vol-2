@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Link the real resident compositor into an isolated 3DS pixel-oracle application.
 
-Uses verified SDK archives from make game/make sdk; no game source or ROM assets are linked.
+Uses verified SDK archives from make resident or make sdk; no game source or ROM assets are linked.
 """
 import hashlib
 import json
@@ -11,9 +11,8 @@ import subprocess
 import tempfile
 
 from bootstrap import ROOT
-import sys as _sys; _root = str(Path(__file__).resolve().parents[2]); (_root in _sys.path or _sys.path.insert(0, _root))
 from tools.workspace import resolve_upstream_dir
-from build_baseline import toolchain, undefined_symbols
+from toolchain import toolchain, undefined_symbols
 from import_ezequiel import execute
 from prepare_project import PATCHES, PROJECT_FILES, apply_patch, resident_place
 
@@ -23,7 +22,7 @@ TEST_ONLY_PATCHES = {'patches/port/0007-resident-capture-and-lifecycle.patch',
 
 
 def dependencies(lock, packages):
-    for stage in ('resident', 'app', 'sdk', 'core'):
+    for stage in ('resident', 'sdk', 'core'):
         directory = ROOT / 'build/project/black2' / stage
         path = directory / 'report.json'
         if not path.exists():

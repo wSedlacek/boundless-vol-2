@@ -1,0 +1,6 @@
+# Shared by `make lint` and CI. Imported files stay byte-identical to their upstreams.
+target-version = "py314"
+extend-exclude = ["3ds_port", "builder", "tools/upstream", "tools/port/banner3d/pycgfx"]
+
+[lint]
+select = ["E9", "F"]

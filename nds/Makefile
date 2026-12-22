@@ -1,153 +1,72 @@
 # Boundless Black 2 Vol. I — NDS ARM9 & Overlay C/ASM Payload Rules
 # Included from the root Makefile.
 
-NDS_BUILD := build/nds
-NDS_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Os -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -Inds/include -Ishared
-NDS_PAYLOAD_CFLAGS := -target armv5te-none-eabi -mthumb -march=armv5te -Oz -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -flto -Inds/include -Ishared
+NDS_BUILD  := build/nds
+NDS_CCACHE := $(if $(filter 1,$(NO_CCACHE)),,$(shell command -v ccache 2>/dev/null))
+ifneq ($(NDS_CCACHE),)
+NDS_CCACHE_ENV := CCACHE_DIR="$(or $(BW2_CACHE_DIR),$(HOME)/.cache/boundless-vol-2)/ccache" CCACHE_BASEDIR="$(CURDIR)" CCACHE_NOHASHDIR=1
+NDS_CC := $(NDS_CCACHE_ENV) $(NDS_CCACHE) $(ARM_CC)
+else
+NDS_CC := $(ARM_CC)
+endif
+NDS_ARCH   := -target armv5te-none-eabi -mthumb -march=armv5te
+NDS_CFLAGS := $(NDS_ARCH) -ffreestanding -fno-builtin -fno-exceptions -Wall -Wextra -Werror -Inds/include -Ishared
+NDS_OPT    := -Os
+
+vpath %.c nds/payload nds/overlays nds/jukebox shared
+vpath %.s nds/payload nds/overlays nds/jukebox
 
 -include $(LOCAL_FEATURES_MK)
 
-PAYLOAD_OBJS := $(EXTRA_PAYLOAD_OBJS) \
-	$(NDS_BUILD)/trampolines.o \
-	$(NDS_BUILD)/battle_scan.o \
-	$(NDS_BUILD)/party_rename.o \
-	$(NDS_BUILD)/difficulty_rules.o \
-	$(NDS_BUILD)/overworld_qol.o \
-	$(NDS_BUILD)/quick_save.o \
-	$(NDS_BUILD)/bag_autosort.o \
-	$(NDS_BUILD)/ui_themes.o \
-	$(NDS_BUILD)/mega_pokedex.o \
-	$(NDS_BUILD)/stability_fixes.o \
-	$(NDS_BUILD)/battle_ai_policy.o \
-	$(NDS_BUILD)/battle_ai.o \
-	$(NDS_BUILD)/battle_info.o \
-	$(NDS_BUILD)/capture_swap.o \
-	$(NDS_BUILD)/bw1_trainers.o \
-	$(NDS_BUILD)/item_restore.o
+nds_objs = $(patsubst %,$(NDS_BUILD)/%.o,$(1))
 
-$(NDS_BUILD)/battle_scan.o $(NDS_BUILD)/party_rename.o $(NDS_BUILD)/difficulty_rules.o \
-$(NDS_BUILD)/quick_save.o $(NDS_BUILD)/bag_autosort.o $(NDS_BUILD)/ui_themes.o $(NDS_BUILD)/stability_fixes.o $(NDS_BUILD)/battle_info.o \
-$(NDS_BUILD)/bw1_trainers.o $(NDS_BUILD)/item_restore.o: $(NDS_BUILD)/%.o: nds/payload/%.c nds/include/bw2_addrs.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
+# Link order is part of the ROM layout.
+PAYLOAD_OBJS := $(EXTRA_PAYLOAD_OBJS) $(call nds_objs,trampolines battle_scan party_rename difficulty_rules \
+	overworld_qol quick_save bag_autosort ui_themes mega_pokedex stability_fixes battle_ai_policy battle_ai \
+	battle_info capture_swap bw1_trainers item_restore)
+VOL2_ABILITY_OBJS := $(call nds_objs,vol2_abilities vol2_abilities_native)
 
-$(NDS_BUILD)/capture_swap.o: nds/payload/capture_swap.c nds/include/bw2_addrs.h shared/jukebox_catalog.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
+$(PAYLOAD_OBJS) $(VOL2_ABILITY_OBJS): NDS_OPT := -Oz -flto
 
-$(NDS_BUILD)/overworld_qol.o: nds/payload/overworld_qol.c nds/include/bw2_addrs.h nds/include/ow_temperament.h shared/ow_interact.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
+$(NDS_BUILD)/%.o: %.c
+	@mkdir -p $(@D)
+	$(NDS_CC) $(NDS_CFLAGS) $(NDS_OPT) -MMD -MP -c $< -o $@
 
-$(NDS_BUILD)/mega_pokedex.o: nds/payload/mega_pokedex.c nds/include/bw2_addrs.h nds/include/mega_dex_table.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
+$(NDS_BUILD)/%.o: %.s
+	@mkdir -p $(@D)
+	$(ARM_CC) $(NDS_ARCH) -c $< -o $@
 
-$(NDS_BUILD)/battle_ai_policy.o: shared/battle_ai_policy.c shared/battle_ai_policy.h shared/battle_ai_strategy.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
+-include $(wildcard $(NDS_BUILD)/*.d)
 
-$(NDS_BUILD)/battle_ai.o: nds/payload/battle_ai.c shared/battle_ai_policy.h shared/battle_ai_strategy.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
+# $(call nds_link,name,linker script,objects,extra linker flags)
+define nds_link
+$(NDS_BUILD)/$(1).elf: $(3) $(2) nds/include/bw2_thumb.ld
+	$$(ARM_LD) --fatal-warnings $(4) -T $(2) $(3) -o $$@
+endef
 
-$(NDS_BUILD)/trampolines.o: nds/payload/trampolines.s
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
+$(eval $(call nds_link,payload,nds/payload/linker.ld,$(PAYLOAD_OBJS)))
+$(eval $(call nds_link,ov140_ext,nds/overlays/ov140_linker.ld,$(call nds_objs,ov140_trampolines ov140_options)))
+$(eval $(call nds_link,pokedex_ext,nds/overlays/pokedex_linker.ld,$(call nds_objs,pokedex_trampolines pokedex_strategy)))
+$(eval $(call nds_link,dexnav_app,nds/overlays/dexnav_app.ld,$(call nds_objs,dexnav_app),-e dxnv_init))
+$(eval $(call nds_link,dexnav_panel,nds/overlays/dexnav_panel.ld,$(call nds_objs,dexnav_panel),-e dxnp_init))
+$(eval $(call nds_link,jukebox_engine,nds/jukebox/jukebox_linker.ld,$(call nds_objs,jukebox_trampolines jukebox_engine)))
+$(eval $(call nds_link,vol2_abilities,nds/overlays/vol2_abilities.ld,$(VOL2_ABILITY_OBJS)))
+
+$(NDS_BUILD)/%.bin: $(NDS_BUILD)/%.elf
+	$(ARM_OBJCOPY) -O binary $< $@
+	@ls -lh $@
 
 .PHONY: force-payload-link payload vol2-abilities
 force-payload-link:
 
-$(NDS_BUILD)/payload.elf: $(PAYLOAD_OBJS) nds/payload/linker.ld nds/include/bw2_thumb.ld force-payload-link
-	$(ARM_LD) -T nds/payload/linker.ld $(PAYLOAD_OBJS) -o $@
-	@python3 -c 'import os,pathlib; pathlib.Path("$(NDS_BUILD)/payload-extension.txt").write_text(os.environ.get("BOUNDLESS_LOCAL_EXTENSION", ""))'
+# Always relinked: the marker records which local extension this payload was built for.
+$(NDS_BUILD)/payload.elf: force-payload-link
 
 $(NDS_BUILD)/payload.bin: $(NDS_BUILD)/payload.elf
+	@printf %s "$$BOUNDLESS_LOCAL_EXTENSION" > $(NDS_BUILD)/payload-extension.txt
 	$(ARM_OBJCOPY) -O binary --only-section=.ai_vm $< $(NDS_BUILD)/ai_vm.bin
 	$(ARM_OBJCOPY) -O binary --remove-section=.ai_vm $< $@
 	@ls -lh $@
 
-$(NDS_BUILD)/ov140_trampolines.o: nds/overlays/ov140_trampolines.s
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
-
-$(NDS_BUILD)/ov140_options.o: nds/overlays/ov140_options.c nds/include/bw2_addrs.h shared/jukebox_catalog.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
-
-$(NDS_BUILD)/ov140_ext.elf: $(NDS_BUILD)/ov140_trampolines.o $(NDS_BUILD)/ov140_options.o nds/overlays/ov140_linker.ld nds/include/bw2_thumb.ld
-	$(ARM_LD) -T nds/overlays/ov140_linker.ld $(NDS_BUILD)/ov140_trampolines.o $(NDS_BUILD)/ov140_options.o -o $@
-
-$(NDS_BUILD)/ov140_ext.bin: $(NDS_BUILD)/ov140_ext.elf
-	$(ARM_OBJCOPY) -O binary $< $@
-	@ls -lh $@
-
-$(NDS_BUILD)/pokedex_trampolines.o: nds/overlays/pokedex_trampolines.s
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
-
-$(NDS_BUILD)/pokedex_strategy.o: nds/overlays/pokedex_strategy.c
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
-
-$(NDS_BUILD)/pokedex_ext.elf: $(NDS_BUILD)/pokedex_trampolines.o $(NDS_BUILD)/pokedex_strategy.o nds/overlays/pokedex_linker.ld
-	$(ARM_LD) -T nds/overlays/pokedex_linker.ld $(NDS_BUILD)/pokedex_trampolines.o $(NDS_BUILD)/pokedex_strategy.o -o $@
-
-$(NDS_BUILD)/pokedex_ext.bin: $(NDS_BUILD)/pokedex_ext.elf
-	$(ARM_OBJCOPY) -O binary $< $@
-	@ls -lh $@
-
-$(NDS_BUILD)/dexnav_app.o: nds/overlays/dexnav_app.c nds/include/dexnav_common.h nds/include/dexnav_egg_table.h nds/include/mega_dex_table.h shared/species_ids.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
-
-$(NDS_BUILD)/dexnav_app.elf: $(NDS_BUILD)/dexnav_app.o nds/overlays/dexnav_app.ld
-	$(ARM_LD) -e dxnv_init -T nds/overlays/dexnav_app.ld $(NDS_BUILD)/dexnav_app.o -o $@
-
-$(NDS_BUILD)/dexnav_app.bin: $(NDS_BUILD)/dexnav_app.elf
-	$(ARM_OBJCOPY) -O binary $< $@
-	@ls -lh $@
-
-$(NDS_BUILD)/dexnav_panel.o: nds/overlays/dexnav_panel.c nds/include/dexnav_common.h shared/species_ids.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
-
-$(NDS_BUILD)/dexnav_panel.elf: $(NDS_BUILD)/dexnav_panel.o nds/overlays/dexnav_panel.ld
-	$(ARM_LD) -e dxnp_init -T nds/overlays/dexnav_panel.ld $(NDS_BUILD)/dexnav_panel.o -o $@
-
-$(NDS_BUILD)/dexnav_panel.bin: $(NDS_BUILD)/dexnav_panel.elf
-	$(ARM_OBJCOPY) -O binary $< $@
-	@ls -lh $@
-
-$(NDS_BUILD)/jukebox_trampolines.o: nds/jukebox/jukebox_trampolines.s
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) -target armv5te-none-eabi -mthumb -march=armv5te -c $< -o $@
-
-$(NDS_BUILD)/jukebox_engine.o: nds/jukebox/jukebox_engine.c shared/jukebox_catalog.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
-
-$(NDS_BUILD)/jukebox_engine.elf: $(NDS_BUILD)/jukebox_trampolines.o $(NDS_BUILD)/jukebox_engine.o nds/jukebox/jukebox_linker.ld
-	$(ARM_LD) -T nds/jukebox/jukebox_linker.ld $(NDS_BUILD)/jukebox_trampolines.o $(NDS_BUILD)/jukebox_engine.o -o $@
-
-$(NDS_BUILD)/jukebox_engine.bin: $(NDS_BUILD)/jukebox_engine.elf
-	$(ARM_OBJCOPY) -O binary $< $@
-	@ls -lh $@
-
-payload: $(NDS_BUILD)/payload.bin $(NDS_BUILD)/ov140_ext.bin $(NDS_BUILD)/pokedex_ext.bin $(NDS_BUILD)/dexnav_app.bin $(NDS_BUILD)/dexnav_panel.bin $(NDS_BUILD)/jukebox_engine.bin
-
-$(NDS_BUILD)/vol2_abilities.o: nds/overlays/vol2_abilities.c nds/overlays/vol2_abilities.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
-
-$(NDS_BUILD)/vol2_abilities_native.o: nds/overlays/vol2_abilities_native.c nds/overlays/vol2_abilities.h
-	@mkdir -p $(NDS_BUILD)
-	$(ARM_CC) $(NDS_PAYLOAD_CFLAGS) -c $< -o $@
-
-$(NDS_BUILD)/vol2_abilities.elf: $(NDS_BUILD)/vol2_abilities.o $(NDS_BUILD)/vol2_abilities_native.o nds/overlays/vol2_abilities.ld
-	$(ARM_LD) -T nds/overlays/vol2_abilities.ld $(NDS_BUILD)/vol2_abilities.o $(NDS_BUILD)/vol2_abilities_native.o -o $@
-
-$(NDS_BUILD)/vol2_abilities.bin: $(NDS_BUILD)/vol2_abilities.elf
-	$(ARM_OBJCOPY) -O binary $< $@
-
+payload: $(patsubst %,$(NDS_BUILD)/%.bin,payload ov140_ext pokedex_ext dexnav_app dexnav_panel jukebox_engine)
 vol2-abilities: $(NDS_BUILD)/vol2_abilities.bin

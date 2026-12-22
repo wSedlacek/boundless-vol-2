@@ -1,5 +1,5 @@
 diff --git a/include/system/save_data/save_data_pokedex.h b/include/system/save_data/save_data_pokedex.h
-index 550f8fe..6d45663 100644
+index 550f8fee71..6d456632b2 100644
 --- a/include/system/save_data/save_data_pokedex.h
 +++ b/include/system/save_data/save_data_pokedex.h
 @@ -33,9 +33,9 @@ struct PokemonDexSave {
@@ -16,7 +16,7 @@ index 550f8fe..6d45663 100644
      // A list of POKEDEX_SPECIES_BYTES for each kind
      u8 seen[POKEDEX_KIND_COUNT * POKEDEX_SPECIES_BYTES];
 diff --git a/src/system/save_data/save_data_bag.c b/src/system/save_data/save_data_bag.c
-index e0ea451..25f9ada 100644
+index b06bdb40a4..e2ffbe5da9 100644
 --- a/src/system/save_data/save_data_bag.c
 +++ b/src/system/save_data/save_data_bag.c
 @@ -5,6 +5,7 @@
@@ -110,14 +110,9 @@ index e0ea451..25f9ada 100644
              count++;
          }
      }
-@@ -1154,34 +1177,14 @@ void sortItemBlocks(BagSave *bag) {
- }
- 
- BagItem *BagSave_GetItemIndexHandle(BagSave *bag, u32 pocket, u16 index) {
--    BagItem *items;
--    u32 max;
-+    BagItem *items = NULL;
-+    u32 max = 0;
+@@ -1157,31 +1180,11 @@ BagItem *BagSave_GetItemIndexHandle(BagSave *bag, u32 pocket, u16 index) {
+     BagItem *items = NULL;
+     u32 max = 0;
  
 -    switch (pocket) {
 -    case BAG_POCKET_KEY_ITEMS:
@@ -166,7 +161,7 @@ index e0ea451..25f9ada 100644
  
  u32 BagSave_GetActualItemPocket(BagSave *bag, u16 item) {
 diff --git a/src/system/save_data/save_data_box.c b/src/system/save_data/save_data_box.c
-index 284d619..c756021 100644
+index 284d619297..c756021d75 100644
 --- a/src/system/save_data/save_data_box.c
 +++ b/src/system/save_data/save_data_box.c
 @@ -11,6 +11,7 @@
@@ -390,7 +385,7 @@ index 284d619..c756021 100644
 +    return SaveControl_GetBlockPtr(boxes->save, SAVE_BLOCK_BOX_TRAY);
  }
 diff --git a/src/system/save_data/save_data_dream_world.c b/src/system/save_data/save_data_dream_world.c
-index 641684b..4dc49b7 100644
+index c03d8d0d85..c43266a201 100644
 --- a/src/system/save_data/save_data_dream_world.c
 +++ b/src/system/save_data/save_data_dream_world.c
 @@ -2,6 +2,7 @@
@@ -411,7 +406,7 @@ index 641684b..4dc49b7 100644
      }
      return dreamWorld->items[index];
 diff --git a/src/system/save_data/save_data_field_actor.c b/src/system/save_data/save_data_field_actor.c
-index 55ef5df..ae8eced 100644
+index 55ef5df883..ae8ecedf0a 100644
 --- a/src/system/save_data/save_data_field_actor.c
 +++ b/src/system/save_data/save_data_field_actor.c
 @@ -28,7 +28,7 @@ void ActorSave_Save(MMSystem *system, FieldActorSave *save) {
@@ -441,8 +436,59 @@ index 55ef5df..ae8eced 100644
          return (u16)(objCode - 0x2000 + 0x3e5);
      }
      return 10;
+diff --git a/src/system/save_data/save_data_memory_link.c b/src/system/save_data/save_data_memory_link.c
+index f96af87da3..9109b0466e 100644
+--- a/src/system/save_data/save_data_memory_link.c
++++ b/src/system/save_data/save_data_memory_link.c
+@@ -3,6 +3,7 @@
+ #include "system/save_data/save_data_memory_link.h"
+ #include "system/save_data/save_data_musical.h"
+ #include "system/ui/ui_string_tool.h"
++#include "difficulty_picker.h"
+ 
+ // The Memory Link's data in the save: the players of the Black and White saves that were linked and what those saves
+ // gave, which unlocks the memories. The ROM has no string for the file, so the name is a guess. The data is not a
+@@ -202,7 +203,9 @@ u32 MemoryLinkSave_GetValue(MemoryLinkSave *link, u32 kind, void *dest) {
+ }
+ 
+ BOOL MemoryLinkSave_IsMemoryFlagSet(MemoryLinkSave *link, int index) {
+-    return (link->memories.flags[index / 8] & (1 << (index % 8))) != 0;
++    (void)link;
++    (void)index;
++    return TRUE;
+ }
+ 
+ u16 MemoryLinkSave_GetVar(MemoryLinkSave *link, u32 index) {
+@@ -210,15 +213,24 @@ u16 MemoryLinkSave_GetVar(MemoryLinkSave *link, u32 index) {
+ }
+ 
+ BOOL MemoryLinkSave_IsPlayerLinked(MemoryLinkSave *link, int index) {
+-    return link->players[index].linked;
++    (void)link;
++    (void)index;
++    return TRUE;
+ }
+ 
+ u8 MemoryLinkSave_GetPlayerGender(MemoryLinkSave *link, u32 index) {
+-    return link->players[index].gender;
++    if (link != NULL && index < MEMORY_LINK_PLAYER_COUNT && link->players[index].linked) {
++        return link->players[index].gender;
++    }
++    return BB2_DEFAULT_MEMORY_LINK_GENDER;
+ }
+ 
+ const u16 *MemoryLinkSave_GetPlayerName(MemoryLinkSave *link, u32 index) {
+-    return link->players[index].name;
++    if (link != NULL && index < MEMORY_LINK_PLAYER_COUNT && link->players[index].linked &&
++        link->players[index].name[0] != 0 && link->players[index].name[0] != 0xFFFF) {
++        return link->players[index].name;
++    }
++    return kBb2DefaultMemoryLinkName;
+ }
+ 
+ static void setFlag(MemoryLinkSave *link, int index, BOOL value) {
 diff --git a/src/system/save_data/save_data_pokedex.c b/src/system/save_data/save_data_pokedex.c
-index fed4bf8..7cae607 100644
+index fed4bf84d1..7cae607e23 100644
 --- a/src/system/save_data/save_data_pokedex.c
 +++ b/src/system/save_data/save_data_pokedex.c
 @@ -10,6 +10,7 @@
@@ -703,7 +749,7 @@ index fed4bf8..7cae607 100644
          }
      }
 diff --git a/src/system/save_data/save_data_save_control.c b/src/system/save_data/save_data_save_control.c
-index e9e7d74..cc5da8b 100644
+index af9f6fba34..967c0ef873 100644
 --- a/src/system/save_data/save_data_save_control.c
 +++ b/src/system/save_data/save_data_save_control.c
 @@ -10,6 +10,7 @@
@@ -714,7 +760,7 @@ index e9e7d74..cc5da8b 100644
  #include "system/save_data/save_data_save_table.h"
  #include "system/save_data/save_data_trainer_data.h"
  #include "system/ui/ui_key_info.h"
-@@ -247,9 +248,8 @@ BOOL SaveControl_IsDataAlreadyPresent(SaveControl *save) {
+@@ -253,9 +254,8 @@ BOOL SaveControl_IsDataAlreadyPresent(SaveControl *save) {
  }
  
  BOOL SaveControl_IsNewGameOverSave(SaveControl *save) {
@@ -726,7 +772,7 @@ index e9e7d74..cc5da8b 100644
      return FALSE;
  }
  
-@@ -272,11 +272,29 @@ void SaveControl_SetGiftsBroken(SaveControl *save, u32 value) {
+@@ -278,11 +278,29 @@ void SaveControl_SetGiftsBroken(SaveControl *save, u32 value) {
  void SaveControl_InitNewGame(SaveControl *save) {
      save->newGame = TRUE;
      save->loadNotClean = TRUE;
@@ -757,7 +803,7 @@ index e9e7d74..cc5da8b 100644
  
  void SaveControl_GetChangedSize(SaveControl *save, u32 *changed, u32 *total) {
 diff --git a/src/system/save_data/save_data_save_table.c b/src/system/save_data/save_data_save_table.c
-index 2b75356..59ed8f5 100644
+index 2b75356e24..59ed8f51ca 100644
 --- a/src/system/save_data/save_data_save_table.c
 +++ b/src/system/save_data/save_data_save_table.c
 @@ -49,6 +49,7 @@
@@ -818,24 +864,3 @@ index 2b75356..59ed8f5 100644
  };
  
  // The extra saves follow the main save's two copies. Only the Hall of Fame has a backup copy
-diff --git a/src/system/ui/ui_key_info.c b/src/system/ui/ui_key_info.c
---- a/src/system/ui/ui_key_info.c
-+++ b/src/system/ui/ui_key_info.c
-@@ -49,13 +49,11 @@
-     keyInfo->unlocked[key] = value ^ keyInfo->seed;
- }
- 
-+// Boundless: every key is always unlocked (NDS: always_unlocked_keys in tools/nds/patch_features.py)
- BOOL KeyInfo_IsKeyUnlocked(KeyInfoSave *keyInfo, u32 key) {
--    u32 value = keyInfo->unlocked[key];
--
--    if ((value ^ keyInfo->seed) == sUnlockKeys[key]) {
--        return TRUE;
--    }
--    return FALSE;
-+    (void)keyInfo;
-+    (void)key;
-+    return TRUE;
- }
- 
- void KeyInfo_EnableKey(KeyInfoSave *keyInfo, u32 key) {

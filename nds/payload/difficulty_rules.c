@@ -1,4 +1,5 @@
 #include "bw2_addrs.h"
+#include "difficulty_picker.h"
 
 BW2_THUMB(B2_BattleClient_LoadAIItems, fn_void_ptr);
 BW2_THUMB(B2_BattleSetup_GetBattleType, fn_u32_ptr);
@@ -322,4 +323,215 @@ void* c_hook_def_3d_bg_arc_load(uint32_t arc_id, uint32_t file_id, uint32_t heap
     uint32_t flags = c_hook_collection_get_option_flags();
     uint32_t target = (flags & (1u << 11)) ? 4u : 3u;
     return B2_ArcTool_LoadData_3(arc_id, target, heap_id);
+}
+
+// ============================================================================
+// Always-on Memory Link & Save-Tied New Game Difficulty Picker (OV 162)
+//   - Memory Link is always active on all volumes; if no BW1 save was linked,
+//     player name/gender fall back to canonical Hilbert (Male).
+//   - Difficulty is chosen on New Game from the Start Menu and applied to RAM
+//     SaveControl in NewGame_Exit without writing flash, so starting a New Game
+//     without saving never modifies an existing save's difficulty.
+//   - TODO: Explore how to handle Black City / White Forest switching now that
+//     Unova Link's Key System is removed.
+// ============================================================================
+
+typedef struct {
+    uint32_t id;
+    uint16_t name[8];
+    uint8_t  gender;
+    uint8_t  version;
+    uint8_t  linked;
+    uint8_t  pad;
+} B2MemoryLinkPlayer;
+
+__attribute__((used))
+uint32_t c_hook_memory_link_get_gender(const void* link, uint32_t index) {
+    if (link && index < 3u) {
+        const B2MemoryLinkPlayer* p = &((const B2MemoryLinkPlayer*)link)[index];
+        if (p->linked) {
+            return (uint32_t)p->gender;
+        }
+    }
+    return BB2_DEFAULT_MEMORY_LINK_GENDER;
+}
+
+__attribute__((used))
+const uint16_t* c_hook_memory_link_get_name(const void* link, uint32_t index) {
+    if (link && index < 3u) {
+        const B2MemoryLinkPlayer* p = &((const B2MemoryLinkPlayer*)link)[index];
+        if (p->linked && p->name[0] != 0u && p->name[0] != 0xFFFFu) {
+            return p->name;
+        }
+    }
+    return kBb2DefaultMemoryLinkName;
+}
+
+typedef void* (*fn_bmpwin_create_dyn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+typedef void  (*fn_printq_print_color_dr)(void*, void*, uint32_t, uint32_t, void*, void*, uint32_t);
+typedef void  (*fn_ov162_draw_frame)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+typedef void  (*fn_ov162_set_item_pal)(void*, uint32_t, int32_t, uint32_t);
+typedef int32_t (*fn_ov162_get_screen_row)(void*, int32_t);
+typedef void  (*fn_bg_move_req)(uint32_t, uint32_t, int32_t);
+
+BW2_THUMB(B2_BmpWindow_CreateDynamic_DR, fn_bmpwin_create_dyn);
+BW2_THUMB(B2_BmpWindow_FlushMap_DR, fn_void_ptr);
+BW2_THUMB(B2_BmpWindow_FlushChar_DR, fn_void_ptr);
+BW2_THUMB(B2_PrintQueue_Main_DR, fn_void_ptr);
+BW2_THUMB(B2_PrintQueue_IsEmpty_DR, fn_u32_ptr);
+BW2_THUMB(B2_PrintQueue_IsBmpQueued_DR, fn_u32_2ptr);
+BW2_THUMB(B2_PrintQueue_PrintColor_DR, fn_printq_print_color_dr);
+BW2_THUMB(B2_BGSystem_QueueScriptLoad_DR, fn_void_u32);
+BW2_THUMB(B2_BGSystem_MoveBGRequest_DR, fn_bg_move_req);
+BW2_THUMB(B2_OV162_OpenNewGameWarning, fn_void_ptr);
+BW2_THUMB(B2_OV162_CloseNotice, fn_void_ptr_u32);
+BW2_THUMB(B2_OV162_DrawFrame, fn_ov162_draw_frame);
+BW2_THUMB(B2_OV162_SetItemActorsVisible, fn_void_ptr_u32);
+BW2_THUMB(B2_OV162_SetItemPalette, fn_ov162_set_item_pal);
+BW2_THUMB(B2_OV162_GetScreenRow, fn_ov162_get_screen_row);
+BW2_THUMB(B2_OV162_WipeOut, fn_u32_ptr_u32);
+BW2_THUMB(B2_OV162_NewGame_ImportOutside, fn_void_ptr);
+
+static uint8_t s_new_game_difficulty = BB2_DIFFICULTY_NORMAL;
+static uint8_t s_diff_cursor = BB2_DIFFICULTY_NORMAL;
+
+static void start_menu_print_ascii(uint8_t* work, uint32_t x, uint32_t y, const char* text, uint32_t color) {
+    uint16_t utf16[96];
+    uint32_t n = 0u;
+    while (text[n] != '\0' && n < 95u) {
+        utf16[n] = (text[n] == '\n') ? 0xFFFEu : (uint16_t)(uint8_t)text[n];
+        n++;
+    }
+    utf16[n] = 0xFFFFu;
+    void* str = B2_GFL_StringBufCreate(n + 2u, 0x0Bu);
+    B2_GFL_StringBufLoadString(str, utf16);
+    void* win = *(void**)(work + 0x13Cu);
+    void* bmp = B2_BmpWindow_GetBitmap(win);
+    void* pq = *(void**)(work + 0x84u);
+    void* font = *(void**)(work + 0x74u);
+    B2_PrintQueue_PrintColor_DR(pq, bmp, x, y, str, font, color);
+    work[0x140u] = 1u;
+    B2_GFL_StrBufFree(str);
+}
+
+static void start_menu_redraw_diff_picker(uint8_t* work) {
+    void* win = *(void**)(work + 0x13Cu);
+    B2_GFL_BitmapFill(B2_BmpWindow_GetBitmap(win), 0u);
+    start_menu_print_ascii(work, 0u, 0u, BB2_DIFFICULTY_PICKER_TITLE, 0x14C0u);
+    for (uint32_t i = 0u; i < BB2_DIFFICULTY_COUNT; i++) {
+        uint32_t col = (i == (uint32_t)s_diff_cursor) ? 0x14C0u : 0x0440u;
+        if (i == (uint32_t)s_diff_cursor) {
+            start_menu_print_ascii(work, 0u, 24u + i * 40u, ">", col);
+        }
+        start_menu_print_ascii(work, 10u, 24u + i * 40u, kBb2DifficultyNames[i], col);
+        start_menu_print_ascii(work, 10u, 40u + i * 40u, kBb2DifficultyNotes[i], 0x0440u);
+    }
+    start_menu_print_ascii(work, BB2_DIFFICULTY_PICKER_FOOTER_X, 142u, BB2_DIFFICULTY_PICKER_FOOTER, 0x0440u);
+    B2_BmpWindow_FlushMap_DR(win);
+    B2_BGSystem_QueueScriptLoad_DR(0u);
+}
+
+static void start_menu_open_diff_picker(uint8_t* work) {
+    *(void**)(work + 0x13Cu) = B2_BmpWindow_CreateDynamic_DR(
+        0u,
+        BB2_DIFFICULTY_PICKER_WIN_X,
+        BB2_DIFFICULTY_PICKER_WIN_Y,
+        BB2_DIFFICULTY_PICKER_WIN_W,
+        BB2_DIFFICULTY_PICKER_WIN_H,
+        5u,
+        1u);
+    start_menu_redraw_diff_picker(work);
+    B2_OV162_DrawFrame(32u, 1u, 32u, 22u, 2u);
+    B2_BGSystem_MoveBGRequest_DR(1u, 0u, 256);
+    B2_BGSystem_MoveBGRequest_DR(1u, 3u, 0);
+    B2_BGSystem_MoveBGRequest_DR(2u, 0u, 256);
+    B2_BGSystem_MoveBGRequest_DR(2u, 3u, 0);
+    B2_OV162_SetItemActorsVisible(work, 0u);
+}
+
+static uint32_t start_menu_cancel_to_select(uint8_t* work) {
+    B2_Snd_PlaySE(0x0551u); // SEQ_SE_CANCEL1
+    B2_OV162_CloseNotice(work, 0u);
+    int32_t row = B2_OV162_GetScreenRow(work, (int32_t)(int8_t)work[0x180u]);
+    uint8_t item = work[0x170u + work[0x179u]];
+    B2_OV162_SetItemPalette(work, item, row, 2u); // ITEM_PALETTE_SELECTED
+    work[0x17Bu] = 0u;
+    return 5u; // STATE_SELECT
+}
+
+__attribute__((used))
+uint32_t c_hook_start_menu_new_game(void* workPtr) {
+    uint8_t* work = (uint8_t*)workPtr;
+    void* pq = *(void**)(work + 0x84u);
+    uint8_t seq = work[0x17Bu];
+
+    if (seq == 0u) {
+        if (work[0x170u] == 1u) { // items[0] == ITEM_NEW_GAME (no existing save)
+            work[0x17Bu] = 3u;
+        } else {
+            B2_OV162_OpenNewGameWarning(work);
+            work[0x17Bu] = 1u;
+        }
+    } else if (seq == 1u) {
+        if (B2_PrintQueue_IsEmpty_DR(pq) == 1u) {
+            work[0x17Bu] = 2u;
+        }
+    } else if (seq == 2u) {
+        uint32_t keys = B2_GCTX_HIDGetPressedKeys();
+        if (keys & 1u) { // PAD_BUTTON_A
+            B2_Snd_PlaySE(0x054Cu); // SEQ_SE_DECIDE1
+            B2_OV162_CloseNotice(work, 0u);
+            work[0x17Bu] = 3u;
+        } else if (keys & 2u) { // PAD_BUTTON_B
+            return start_menu_cancel_to_select(work);
+        }
+    } else if (seq == 3u) {
+        s_diff_cursor = BB2_DIFFICULTY_NORMAL;
+        start_menu_open_diff_picker(work);
+        work[0x17Bu] = 4u;
+    } else if (seq == 4u) {
+        if (B2_PrintQueue_IsEmpty_DR(pq) == 1u) {
+            work[0x17Bu] = 5u;
+        }
+    } else if (seq == 5u) {
+        uint32_t keys = B2_GCTX_HIDGetPressedKeys();
+        if (keys & (0x40u | 0x80u)) { // PAD_KEY_UP | PAD_KEY_DOWN
+            s_diff_cursor = bb2_difficulty_picker_step(s_diff_cursor, (keys & 0x40u) ? -1 : 1);
+            B2_Snd_PlaySE(0x0548u); // SEQ_SE_SELECT1
+            start_menu_redraw_diff_picker(work);
+            work[0x17Bu] = 4u;
+        } else if (keys & 1u) { // PAD_BUTTON_A
+            B2_Snd_PlaySE(0x054Cu); // SEQ_SE_DECIDE1
+            s_new_game_difficulty = s_diff_cursor;
+            B2_OV162_CloseNotice(work, 1u);
+            work[0x17Au] = 1u; // ITEM_NEW_GAME
+            work[0x17Bu] = 0u; // FREE_BEGIN
+            return B2_OV162_WipeOut(work, 1u); // STATE_FREE
+        } else if (keys & 2u) { // PAD_BUTTON_B
+            return start_menu_cancel_to_select(work);
+        }
+    }
+
+    B2_PrintQueue_Main_DR(pq);
+    if (work[0x140u] != 0u) {
+        void* win = *(void**)(work + 0x13Cu);
+        if (!B2_PrintQueue_IsBmpQueued_DR(pq, B2_BmpWindow_GetBitmap(win))) {
+            B2_BmpWindow_FlushChar_DR(win);
+            work[0x140u] = 0u;
+        }
+    }
+    return 8u; // STATE_NEW_GAME
+}
+
+__attribute__((used))
+void c_hook_new_game_apply_difficulty(void* save) {
+    B2_OV162_NewGame_ImportOutside(save);
+    if (save) {
+        void* ks = B2_SaveData_GetKeySystem(save);
+        if (ks) {
+            uint8_t diff = (s_new_game_difficulty <= BB2_DIFFICULTY_CHALLENGE)
+                ? s_new_game_difficulty : BB2_DIFFICULTY_NORMAL;
+            B2_KeySystem_SetDifficulty(ks, (uint32_t)diff);
+        }
+    }
 }

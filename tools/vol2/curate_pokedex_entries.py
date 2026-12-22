@@ -21,8 +21,6 @@ from pathlib import Path
 import ndspy.narc
 import ndspy.rom
 
-from research.scripts.extract_pokedex_entries import BB2_DEX_FORM_RUNS
-from research.scripts.ingest_nds_roms import decode_gen5_text
 from research.scripts.init_db import DEFAULT_DB_PATH
 from tools.species_ids import SpeciesIds
 from tools.vol2.vol2_lib import BB2Lookup, species_ids_from_rom

@@ -1959,10 +1959,10 @@
     </Card>
   </ToolRoute>
 
-  <!-- PAGE: SAVE BACKUP VAULT & MEMORY LINK -->
+  <!-- PAGE: SAVE BACKUP VAULT -->
   <ToolRoute page="vault">
     <div
-      class="pf-vault-workbench grid grid-cols-1 lg:grid-cols-2 gap-px bg-[var(--border)] border border-border rounded-[8px] overflow-hidden"
+      class="pf-vault-workbench grid grid-cols-1 gap-px bg-[var(--border)] border border-border rounded-[8px] overflow-hidden"
     >
       <section class="bg-card flex flex-col min-w-0">
         <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-card">
@@ -1995,79 +1995,6 @@
             <Skeleton class="h-4 w-3/4" />
             <Skeleton class="h-4 w-1/2" />
           </div>
-        </div>
-      </section>
-
-      <section class="bg-card flex flex-col min-w-0">
-        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-card">
-          <h3
-            class="m-0 inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-foreground"
-          >
-            <UiIcon icon="icon-[lucide--link]" tone="ui-ic-sky" /> Memory Link
-          </h3>
-          <Badge variant="outline" class="pf-pill" id="ml-status-pill">Ready</Badge>
-        </div>
-        <p class="pf-muted m-0 px-4 py-3 leading-relaxed">
-          Unlocks Unova Memory Link immediately with no save upload required, or optionally patches a local
-          <code>.sav</code> / <code>.dsv</code> copy.
-        </p>
-        <ul class="m-0 p-0 list-none border-y border-border divide-y divide-border bg-background/40">
-          <li class="px-4 py-2.5 flex items-baseline justify-between gap-3">
-            <span class="text-xs font-semibold text-foreground">N’s Pokémon Encounters</span>
-            <span class="font-mono text-[10.5px] text-muted-foreground text-right">Fixed 30 IV wild spawns</span>
-          </li>
-          <li class="px-4 py-2.5 flex items-baseline justify-between gap-3">
-            <span class="text-xs font-semibold text-foreground">Past Flashback Scenes</span>
-            <span class="font-mono text-[10.5px] text-muted-foreground text-right">Unova story cutscenes</span>
-          </li>
-          <li class="px-4 py-2.5 flex items-baseline justify-between gap-3">
-            <span class="text-xs font-semibold text-foreground">Cheren &amp; Bianca Extras</span>
-            <span class="font-mono text-[10.5px] text-muted-foreground text-right">Bonus rematches &amp; dialogue</span>
-          </li>
-        </ul>
-        <div class="pf-muted m-0 px-4 py-2 min-h-7 text-xs!" id="ml-msg"></div>
-        <div class="pf-row mt-auto px-4 py-2.5 border-t border-border bg-[var(--surface-elevated)]">
-          <Button
-            variant="default"
-            size="sm"
-            type="button"
-            id="ml-unlock-btn"
-            onclick={() => {
-              api.pfUnlockMemoryLinkDirect?.();
-            }}
-          >
-            <UiIcon icon="icon-[lucide--link]" /> Unlock Memory Link
-          </Button>
-          <Label
-            class={[
-              buttonVariants({ variant: 'outline', size: 'sm' }),
-              'relative has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-1',
-            ]}
-            title="Optional: select a .sav or .dsv file to generate a patched copy"
-          >
-            <UiIcon icon="icon-[lucide--box]" tone="ui-ic-amber" /> Patch .sav Copy…
-            <Input
-              type="file"
-              id="ml-file-in"
-              accept=".sav,.dsv"
-              class="sr-only"
-              onchange={(event) => {
-                api.pfInspectMemoryLink?.(event.currentTarget);
-              }}
-            />
-          </Label>
-          <Button
-            variant="default"
-            size="sm"
-            type="button"
-            id="ml-apply-btn"
-            hidden
-            onclick={() => {
-              api.pfDownloadMemoryLinkCopy?.();
-            }}
-          >
-            <UiIcon icon="icon-[lucide--download]" /> Download Patched Copy
-          </Button>
         </div>
       </section>
     </div>

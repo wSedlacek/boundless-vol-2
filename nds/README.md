@@ -5,4 +5,6 @@
 - **[`nds/overlays/`](overlays/):** Zero-permanent-RAM overlay extensions (`ov140_options`, `pokedex_strategy`, `dexnav_app`, `dexnav_panel`, Layer 2 `vol2_abilities`).
 - **[`nds/include/`](include/):** Shared NDS headers (`bw2_addrs.h`, `dexnav_common.h`, `dexnav_egg_table.h`, `mega_dex_table.h`, `ow_temperament.h`).
 
+These sources build Vol. I and Vol. II. Vol. III is New 3DS only and packs the finished Vol. II ROM.
+
 For the full memory map and hook table, see [`docs/nds/ARCHITECTURE.md`](../docs/nds/ARCHITECTURE.md).

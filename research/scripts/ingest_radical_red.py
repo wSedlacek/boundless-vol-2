@@ -11,7 +11,6 @@ from JwowSquared/Radical-Red-Pokedex:
 import ast
 import json
 import os
-import sqlite3
 import urllib.request
 
 from research.scripts.init_db import init_db, DEFAULT_DB_PATH

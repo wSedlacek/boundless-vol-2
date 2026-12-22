@@ -3,8 +3,10 @@ import { parseCard } from './guide/engine-renderers';
 import { t } from './i18n';
 import { esc } from './text-utils';
 
+export const loadGiftCards = () => import('./vol3-gifts.json');
+
 export async function loadGiftCard(id: string) {
-  const { default: cards } = await import('./vol3-gifts.json');
+  const { default: cards } = await loadGiftCards();
   const html = cards[id as keyof typeof cards];
   if (!html) {
     return null;

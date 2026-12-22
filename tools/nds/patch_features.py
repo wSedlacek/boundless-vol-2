@@ -344,10 +344,14 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         name='Stability Fixes, Overflow Learnsets, VBlank-Safe GX DMA & melonDS JIT Free Touch',
         source='nds/payload/stability_fixes.c + nds/payload/trampolines.s',
         arm9_bl_hooks=(
-            (0x0207613A, 'Hook_GX_BeginLoadTex',     0x02076CA0),
-            (0x0207629A, 'Hook_GX_EndLoadTex',       0x02076860),
-            (0x020762B6, 'Hook_GX_BeginLoadTexPltt', 0x02076CB0),
-            (0x02076356, 'Hook_GX_EndLoadTexPltt',   0x0207695C),
+            (0x02075E16, 'Hook_GX_BeginLoadBGExtPltt',  0x02076C60),
+            (0x02075F0A, 'Hook_GX_EndLoadBGExtPltt',    0x02076758),
+            (0x02075F32, 'Hook_GXS_BeginLoadBGExtPltt', 0x02076C80),
+            (0x02075FE2, 'Hook_GXS_EndLoadBGExtPltt',   0x020767F4),
+            (0x0207613A, 'Hook_GX_BeginLoadTex',        0x02076CA0),
+            (0x0207629A, 'Hook_GX_EndLoadTex',          0x02076860),
+            (0x020762B6, 'Hook_GX_BeginLoadTexPltt',    0x02076CB0),
+            (0x02076356, 'Hook_GX_EndLoadTexPltt',      0x0207695C),
         ),
         arm9_blx_to_bl_hooks=(
             (0x02076172, 'Hook_GX_LoadTex',          b'\x83\xb0\x0b\x1c'),
@@ -432,14 +436,46 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         ),
     ),
     FeaturePatch(
-        id='always_unlocked_keys',
-        name='Every Unova Link Key Always Unlocked',
-        source='tools/nds/patch_features.py',
+        id='memory_link_and_new_game_difficulty',
+        name='Always-On Memory Link, Key System Removal & Save-Tied New Game Difficulty Picker',
+        source='nds/payload/difficulty_rules.c',
         arm9_byte_patches=(
-            # KeyInfo_IsKeyUnlocked @ 0x020104C4: every key (difficulty, city, chamber) is always unlocked.
-            # 3DS parity: compat/boundless-b2/patches/0003-arm9-save-box-bag-dex-eventwork.patch (ui_key_info.c).
-            (0x020104C4, b'\x8a\x00\x81\x58', b'\x01\x20\x70\x47',
-             'KeyInfo_IsKeyUnlocked: always unlocked (movs r0,#1; bx lr)'),
+            # MemoryLinkSave_IsMemoryFlagSet @ 0x02010B90: always return TRUE (all Memory Link events active).
+            (0x02010B90, b'\x30\xb4\xcd\x0f', b'\x01\x20\x70\x47',
+             'MemoryLinkSave_IsMemoryFlagSet: always on (movs r0,#1; bx lr)'),
+            # MemoryLinkSave_IsPlayerLinked @ 0x02010BCC: always return TRUE.
+            (0x02010BCC, b'\x18\x22\x4a\x43', b'\x01\x20\x70\x47',
+             'MemoryLinkSave_IsPlayerLinked: always linked (movs r0,#1; bx lr)'),
+        ),
+        ov_byte_patches=(
+            # OV 12 EventGameClear GAME_CLEAR_STATE_UNOVA_LINK @ 0x0215A2BA: never launch Key System unlock after HoF.
+            (12, 0x0215A2BA, b'\x04\x98', b'\x0d\xe0',
+             'EventGameClear: skip GAME_CLEAR_STATE_UNOVA_LINK'),
+            # OV 12 ScriptCommand_Keysystem_CallUnovaLinkKeyUnlock @ 0x0216A8D4: consume 1 script arg (ScriptReadAny) & return FALSE.
+            (12, 0x0216A8D4, bytes.fromhex('f0b585b00f1c061c381c'), bytes.fromhex('08b5eaf71bf8002008bd'),
+             'ScriptCommand_Keysystem_CallUnovaLinkKeyUnlock: no-op (never open Key System)'),
+            # OV 162 StartMenu_WaitPrint @ 0x0219DD1E: suppress STATE_KEY_NOTICE popup.
+            (162, 0x0219DD1E, b'\x10\xd1', b'\x10\xe0',
+             'StartMenu_WaitPrint: skip STATE_KEY_NOTICE'),
+            # OV 162 StartMenu_InitItems @ 0x0219F2B0: drop ITEM_UNOVA_LINK (8) and advance n by +2 instead of +3.
+            # TODO: Explore how to handle Black City / White Forest switching without Key System.
+            (162, 0x0219F2B0, bytes.fromhex('0823b21c8354a868e41c'), bytes.fromhex('c046c046c046a868a41c'),
+             'StartMenu_InitItems: remove ITEM_UNOVA_LINK from Start Menu'),
+            # OV 162 StartMenu_ShowSavedGame @ 0x0219F63E: hide Key System Settings panel & key icons (always load screen 8).
+            (162, 0x0219F63E, b'\x68\x69', b'\x49\xe0',
+             'StartMenu_ShowSavedGame: hide Key System Settings box'),
+            # OV 162 NewGame_ImportOutsideData @ 0x021A051E: never import external SaveOutside Unova Link keys into New Game.
+            (162, 0x021A051E, b'\x20\x1c', b'\x07\xe0',
+             'NewGame_ImportOutsideData: skip SaveOutside_CopyKeysToSave'),
+        ),
+        ov_ptr_hooks=(
+            (162, 0x021A1718, 'Hook_StartMenu_NewGame', 0x0219E0E9),
+        ),
+        ov_bl_hooks=(
+            (12,  0x0216AA68, 'Hook_MemoryLink_GetPlayerGender', 0x02010BD8),
+            (12,  0x0216AA72, 'Hook_MemoryLink_GetPlayerName',   0x02010BE4),
+            # Collection r30.1 chains OV 162 @ 0x021A0332 -> 0x02233BA0 (Nuzlocke intro commit -> NewGame_ImportOutsideData).
+            (162, 0x021A0332, 'Hook_NewGame_ApplyDifficulty',    0x02233BA0),
         ),
     ),
     FeaturePatch(

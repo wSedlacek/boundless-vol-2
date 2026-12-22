@@ -1,6 +1,8 @@
+diff --git a/src/app/pokemon_select/pokemon_select.c b/src/app/pokemon_select/pokemon_select.c
+index e516c5f05a..0b888c967e 100644
 --- a/src/app/pokemon_select/pokemon_select.c
 +++ b/src/app/pokemon_select/pokemon_select.c
-@@ -379,6 +379,11 @@
+@@ -379,6 +379,11 @@ static const PokemonSelectCursorPosition sPokemonSelectCursorPositions[POKEMON_S
  static const u16 sPokemonSelectSpecies[POKEMON_SELECT_POKEMON_COUNT] = { SPECIES_SNIVY, SPECIES_TEPIG,
                                                                           SPECIES_OSHAWOTT };
  
@@ -12,7 +14,7 @@
  static const G3DSceneAnimationSetup sPokemonSelectBallAnimations[] = { { 5, 0 }, { 6, 0 } };
  
  static const u32 sPokemonSelectTypeMessages[POKEMON_SELECT_POKEMON_COUNT] = {
-@@ -852,7 +857,7 @@
+@@ -852,7 +857,7 @@ static void PokemonSelectPokemon_Load(PokemonSelectWork *work) {
  
      pokemonArc = MakePokemonGraphicArcHandle(work->heapId);
      for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
@@ -21,7 +23,7 @@
  
          work->pokemon[i].res[0].chars =
              PokemonGraphic_LoadCellActorChars(pokemonArc, species, 0, 0, FALSE, 0, FALSE, 0, 1, work->heapId);
-@@ -1507,7 +1512,7 @@
+@@ -1507,7 +1512,7 @@ static void PokemonSelectText_PrintType(PokemonSelectWork *work, s32 ball) {
      wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
      src = GFL_MessageDataLoadStringBufferNew(work->messageData, sPokemonSelectTypeMessages[ball]);
      str = GFL_StringBufCreate(64, work->heapId);
@@ -30,7 +32,7 @@
      GFL_WordSetFormatStringBuffer(wordSet, str, src);
      GFL_StringBufFree(src);
      GFL_WordSetSystemFree(wordSet);
-@@ -2142,7 +2147,7 @@
+@@ -2142,7 +2147,7 @@ static s32 PokemonSelectSequence_Main(PokemonSelectWork *work, s32 *step) {
      } else if (work->pokemonArrived) {
          work->bgRequest |= POKEMON_SELECT_BG_REQUEST_SUB_ON;
          PokemonSelectText_PrintType(work, work->choice);

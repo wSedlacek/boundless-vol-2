@@ -247,31 +247,32 @@ class ReplayHarnessTests(unittest.TestCase):
             'showStatusBar=true\n'
             'UILayout\\geometry=@ByteArray(old)\n'
         )
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            cfg = root / 'qt-config.ini'
-            cfg.write_text(sample_ini)
-            with self.assertRaisesRegex(RuntimeError, 'boom'):
-                with run_azahar_test.azahar_config_override(cfg, window_scale=1.5):
-                    modified = cfg.read_text()
-                    self.assertIn('confirmClose=false\n', modified)
-                    self.assertIn('fullscreen=false\n', modified)
-                    self.assertIn('layout_option=0\n', modified)
-                    self.assertIn('showStatusBar=false\n', modified)
-                    self.assertIn('singleWindowMode=true\n', modified)
-                    self.assertIn('use_integer_scaling=false\n', modified)
-                    self.assertIn('UILayout\\geometry=@ByteArray(', modified)
-                    raise RuntimeError('boom')
-            self.assertEqual(cfg.read_text(), sample_ini)
-
-            outside = root / 'outside.ini'
-            outside.write_text('untouched')
-            link = root / 'link.ini'
-            link.symlink_to(outside)
-            with self.assertRaisesRegex(ValueError, 'regular file'):
-                with run_azahar_test.azahar_config_override(link):
-                    self.fail('must refuse symlink config')
-            self.assertEqual(outside.read_text(), 'untouched')
+        modified = run_azahar_test.patch_qt_config_text(
+            sample_ini, run_azahar_test.build_azahar_config_updates(window_scale=1.5)
+        )
+        self.assertIn('confirmClose=false\n', modified)
+        self.assertIn('fullscreen=false\n', modified)
+        self.assertIn('layout_option=0\n', modified)
+        self.assertIn('showStatusBar=false\n', modified)
+        self.assertIn('singleWindowMode=true\n', modified)
+        self.assertIn('use_integer_scaling=false\n', modified)
+        self.assertIn('UILayout\\geometry=@ByteArray(', modified)
+        self.assertIn('[Audio]\n', modified)
+        self.assertIn('output_type=1\n', modified)
+        self.assertIn('output_device=None\n', modified)
+        self.assertIn('input_type=1\n', modified)
+        self.assertIn('input_device=None\n', modified)
+        self.assertIn('audio_emulation=0\n', modified)
+        self.assertIn('enable_audio_stretching=false\n', modified)
+        self.assertIn('enable_realtime_audio=false\n', modified)
+        self.assertIn('volume=0\n', modified)
+        self.assertIn('check_for_update_on_start=false\n', modified)
+        self.assertIn('enable_discord_presence=false\n', modified)
+        self.assertIn('custom_textures=false\n', modified)
+        self.assertIn('preload_textures=false\n', modified)
+        self.assertIn('disable_right_eye_render=true\n', modified)
+        self.assertIn('use_vsync=false\n', modified)
+        self.assertIn('render_3d=0\n', modified)
 
     def test_parallel_azahar_sandboxes_isolate_config_sdmc_and_cleanup(self):
         with tempfile.TemporaryDirectory() as td:
@@ -294,9 +295,36 @@ class ReplayHarnessTests(unittest.TestCase):
             (profile / 'replay/save.sav').write_bytes(b'stale host replay save')
             (host / 'nand/data/cfg').write_bytes(b'nand-cfg')
             (host / 'sysdata/play_time.bin').write_bytes(b'playtime')
-            (host / 'config/custom/000400000B2D5100.ini').write_text('[Renderer]\n')
+            host_custom_ini = (
+                '[Audio]\n'
+                'audio_emulation=2\n'
+                'audio_emulation\\use_global=false\n'
+                'enable_audio_stretching=true\n'
+                'enable_audio_stretching\\use_global=false\n'
+                'enable_realtime_audio=true\n'
+                'enable_realtime_audio\\use_global=false\n'
+                'volume=1\n'
+                'volume\\use_global=false\n\n'
+                '[Renderer]\n'
+            )
+            (host / 'config/custom/000400000B2D5100.ini').write_text(host_custom_ini)
 
             host_ini = (
+                '[Audio]\n'
+                'audio_emulation=2\n'
+                'audio_emulation\\default=false\n'
+                'enable_audio_stretching=true\n'
+                'enable_audio_stretching\\default=false\n'
+                'enable_realtime_audio=true\n'
+                'enable_realtime_audio\\default=false\n'
+                'output_type=0\n'
+                'output_type\\default=true\n'
+                'output_device=Auto\n'
+                'input_type=0\n'
+                'input_type\\default=true\n'
+                'input_device=Auto\n'
+                'volume=1\n'
+                'volume\\default=true\n\n'
                 '[Renderer]\nresolution_factor=5\n'
                 '[Layout]\nfilter_mode=true\n'
                 '[Data%20Storage]\n'
@@ -326,11 +354,13 @@ class ReplayHarnessTests(unittest.TestCase):
                 self.assertEqual(sb1.env['XDG_DATA_HOME'], str(sb1.xdg_data_home))
                 self.assertEqual(sb1.env['XDG_CONFIG_HOME'], str(sb1.xdg_config_home))
                 self.assertEqual(sb1.env['XDG_CACHE_HOME'], str(sb1.xdg_cache_home))
+                self.assertEqual(sb1.env['SDL_AUDIODRIVER'], 'dummy')
 
-                # Host qt-config.ini is never mutated.
+                # Host qt-config.ini and custom per-game configs are never mutated.
                 self.assertEqual(host_cfg.read_text(), host_ini)
+                self.assertEqual((host / 'config/custom/000400000B2D5100.ini').read_text(), host_custom_ini)
 
-                # Each sandbox config redirects storage into its own isolated tree.
+                # Each sandbox config redirects storage and disables audio/mic backends completely.
                 cfg1 = sb1.config_path.read_text()
                 cfg2 = sb2.config_path.read_text()
                 for cfg in (cfg1, cfg2):
@@ -338,6 +368,31 @@ class ReplayHarnessTests(unittest.TestCase):
                     self.assertIn('resolution_factor\\default=false\n', cfg)
                     self.assertIn('filter_mode=false\n', cfg)
                     self.assertIn('filter_mode\\default=false\n', cfg)
+                    self.assertIn('output_type=1\n', cfg)
+                    self.assertIn('output_type\\default=false\n', cfg)
+                    self.assertIn('output_device=None\n', cfg)
+                    self.assertIn('input_type=1\n', cfg)
+                    self.assertIn('input_type\\default=false\n', cfg)
+                    self.assertIn('input_device=None\n', cfg)
+                    self.assertIn('audio_emulation=0\n', cfg)
+                    self.assertIn('enable_audio_stretching=false\n', cfg)
+                    self.assertIn('enable_realtime_audio=false\n', cfg)
+                    self.assertIn('volume=0\n', cfg)
+                    self.assertIn('check_for_update_on_start=false\n', cfg)
+                    self.assertIn('enable_discord_presence=false\n', cfg)
+                    self.assertIn('custom_textures=false\n', cfg)
+                    self.assertIn('preload_textures=false\n', cfg)
+                    self.assertIn('disable_right_eye_render=true\n', cfg)
+                    self.assertIn('use_vsync=false\n', cfg)
+                    self.assertIn('render_3d=0\n', cfg)
+                self.assertFalse((sb1.user_dir / 'load').exists())
+                custom1 = (sb1.config_dir / 'custom/000400000B2D5100.ini').read_text()
+                self.assertIn('audio_emulation\\use_global=true\n', custom1)
+                self.assertIn('enable_audio_stretching\\use_global=true\n', custom1)
+                self.assertIn('enable_realtime_audio\\use_global=true\n', custom1)
+                self.assertIn('volume\\use_global=true\n', custom1)
+                self.assertIn('custom_textures\\use_global=true\n', custom1)
+                self.assertIn('resolution_factor\\use_global=true\n', custom1)
                 self.assertIn('confirmClose=false\n', cfg1)
                 self.assertIn('use_custom_storage=false\n', cfg1)
                 self.assertIn(f'sdmc_directory={sb1.sdmc_dir.resolve()}/\n', cfg1)
@@ -420,6 +475,8 @@ class ReplayHarnessTests(unittest.TestCase):
             'title/00040000/0b2d5100/content/00000000.app'
         )
         self.assertTrue(run_azahar_test.test_binary(sandbox_app))
+        store_cxi = run_azahar_test.global_store_dir('debug-cxi', create=False) / 'boundless-b2-debug-0123456789abcdef.cxi'
+        self.assertTrue(run_azahar_test.test_binary(store_cxi))
         self.assertFalse(run_azahar_test.test_binary(Path('/tmp/not-our-binary.3dsx')))
 
     def test_swift_interpreter_prefers_apple_system_toolchain_on_macos(self):

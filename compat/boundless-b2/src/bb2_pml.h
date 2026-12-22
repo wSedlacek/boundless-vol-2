@@ -58,7 +58,7 @@ uint32_t bb2_compute_auto_form(uint16_t species, uint32_t pid, uint32_t sex, uin
 
 bool bb2_is_vol2(void);
 uint32_t bb2_get_level_cap(uint32_t badge_mask);
-uint32_t bb2_grow_table_get_lv_exp(const uint32_t *cache, uint32_t level);
+uint32_t bb2_grow_table_get_lv_exp(const unsigned int *cache, uint32_t level);
 
 void bb2_cache_game_data(void *game_data);
 void *bb2_get_cached_game_data(void);
@@ -69,7 +69,7 @@ uint16_t bb2_evo_get_form_file_id(uint16_t species, uint16_t form);
 bool bb2_toxtricity_nature_matches(uint32_t form_idx, uint32_t nature);
 
 /* Domain D helpers: items, trainers, cries, streamed BGM, beacons, Fairy UI */
-bool bb2_item_get_ext_graphics_id(uint16_t item, uint32_t is_palette, uint32_t *out_id);
+bool bb2_item_get_ext_graphics_id(uint16_t item, uint32_t is_palette, unsigned int *out_id);
 bool bb2_item_is_unholdable(uint16_t item);
 bool bb2_item_is_dummy(uint16_t item);
 
@@ -79,7 +79,7 @@ uint16_t bb2_trainer_class_get_front_sprite(uint16_t tr_class);
 bool bb2_trainer_class_get_back_sprite(uint16_t tr_class, uint16_t *out_sprite);
 int bb2_boss_trainer_find(uint16_t trainer_id, uint8_t *out_slots);
 
-bool bb2_voice_get_resource(uint16_t species, uint16_t form, uint32_t *out_wave_arc);
+bool bb2_voice_get_resource(uint16_t species, uint16_t form, unsigned int *out_wave_arc);
 bool bb2_voice_is_custom(uint16_t species, uint16_t form);
 int16_t bb2_bgm_seq_to_stream(uint32_t seq_no);
 uint16_t bb2_beacon_remap_zone(uint16_t zone_id);

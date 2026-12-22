@@ -129,9 +129,7 @@ export interface ProfileActions {
   pfClearSyncedData(): void;
   pfCloseShareModal(): void;
   pfCopySyncedToPlanner(): void;
-  pfDownloadMemoryLinkCopy(): void;
   pfHandleSaveInput(input: HTMLInputElement): void;
-  pfInspectMemoryLink(input: HTMLInputElement): void;
   pfOnBoxSelectChange(): void;
   pfOpenObsOverlay(): void;
   pfRenderBoxes(force: boolean): void;
@@ -143,7 +141,6 @@ export interface ProfileActions {
   pfStepBox(value: number): void;
   pfToggleBoxMap(): void;
   pfToggleFileAutoSync(): void;
-  pfUnlockMemoryLinkDirect(): void;
   setGuideView(view: 'profile', tab: 'profile' | 'team' | 'boxes'): void;
   shMarkCaught(): void;
   shOpenFloating(): void;

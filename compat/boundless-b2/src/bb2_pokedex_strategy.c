@@ -302,6 +302,14 @@ static u8  s_nav_unlock_pending = 0u;
 static u16 s_preevo_tbl[DEX_PREEVO_CAP];
 static u8  s_preevo_ready = 0u;
 
+/* Cached static RomFS tables (loaded once per session to avoid 110+ FS reads/species) */
+#define TML1_CACHE_CAP (32u * 1024u)
+#define MEGA_CACHE_BYTES (MEGA_TABLE_END_OFS - MEGA_TABLE_START_OFS)
+static u8  s_tml1_cache[TML1_CACHE_CAP];
+static u32 s_tml1_cache_sz = 0u;
+static u8  s_mega_cache[MEGA_CACHE_BYTES];
+static u8  s_mega_cache_ready = 0u;
+
 /* Exact regional/alternate form Egg Move index table */
 static const EggFormEntry kEggFormTable[50] = {
     {   19u,  1u, 1086u }, {   20u,  1u, 1086u }, {   27u,  1u, 1087u }, {   28u,  1u, 1087u },
@@ -1311,7 +1319,33 @@ static u32 load_evos_and_megas(u32 species, u32 form, u32 entry_idx, EvoRow *dst
         }
     }
 
-    if (s_dex.arc_mega && s_dex.mega_file_sz >= MEGA_TABLE_END_OFS) {
+    if (s_mega_cache_ready) {
+        for (u32 off = 0u; off + 18u <= MEGA_CACHE_BYTES && cnt < max_rows; off += 18u) {
+            const u8 *r = s_mega_cache + off;
+            u16 rec_sp   = (u16)(r[0] | ((u16)r[1] << 8));
+            u16 rec_item = (u16)(r[2] | ((u16)r[3] << 8));
+            u8  base_fm  = r[8];
+            u8  tgt_fm   = r[9];
+            u16 req_mv   = (u16)(r[10] | ((u16)r[11] << 8));
+            if (rec_sp == 0u || tgt_fm == 0u) continue;
+            if (rec_sp == species && base_fm == form) {
+                dst[cnt].target_sp   = rec_sp;
+                dst[cnt].target_form = tgt_fm;
+                if (rec_item > 0u) {
+                    dst[cnt].method = 1u;
+                    dst[cnt].param  = rec_item;
+                } else if (req_mv > 0u) {
+                    dst[cnt].method = 2u;
+                    dst[cnt].param  = req_mv;
+                } else {
+                    dst[cnt].method = 0u;
+                    dst[cnt].param  = 0u;
+                }
+                dst[cnt].flags = 1u | 2u;
+                cnt++;
+            }
+        }
+    } else if (s_dex.arc_mega && s_dex.mega_file_sz >= MEGA_TABLE_END_OFS) {
         u32 ofs = MEGA_TABLE_START_OFS;
         while (ofs + 18u <= MEGA_TABLE_END_OFS && cnt < max_rows) {
             u32 rem = MEGA_TABLE_END_OFS - ofs;
@@ -1451,7 +1485,11 @@ static u32 load_tm_moves(u32 entry_idx, TmRow *dst, u32 max_tms) {
                 u32 ofs = 8u + (u32)(tid - 101u) * (u32)s_dex.tml1_stride + byte_in_row;
                 if (ofs >= s_dex.tml1_file_sz) continue;
                 u8 b = 0u;
-                GFL_ArcToolReadRange(s_dex.arc_tml1, TML1_FILE_IDX, ofs, 1u, &b);
+                if (ofs < s_tml1_cache_sz) {
+                    b = s_tml1_cache[ofs];
+                } else {
+                    GFL_ArcToolReadRange(s_dex.arc_tml1, TML1_FILE_IDX, ofs, 1u, &b);
+                }
                 if ((b & bit_mask) != 0u && (move_cnt == 0u || mid < move_cnt)) {
                     if ((nf & 0x8000u) != 0u || nf == 0u || nf > 200u) {
                         hm7_compat = 1u;
@@ -1563,6 +1601,17 @@ static u32 lookup_entry_idx_for(u32 sp, u32 form) {
 static u32 is_species_form_seen(PokemonDexSave *zukan, u16 sp, u32 form, HeapID heap_id);
 
 static u32 has_seen_mega_for(u32 sp, u32 form) {
+    if (s_mega_cache_ready) {
+        for (u32 off = 0u; off + 18u <= MEGA_CACHE_BYTES; off += 18u) {
+            const u8 *r = s_mega_cache + off;
+            u16 rec_sp = (u16)(r[0] | ((u16)r[1] << 8));
+            if (rec_sp == sp && r[8] == form && r[9] > 0u &&
+                is_species_form_seen(s_dex.zukan, rec_sp, r[9], s_dex.heap_id)) {
+                return 1u;
+            }
+        }
+        return 0u;
+    }
     if (!s_dex.arc_mega || s_dex.mega_file_sz < MEGA_TABLE_END_OFS) return 0u;
     u32 ofs = MEGA_TABLE_START_OFS;
     while (ofs + 18u <= MEGA_TABLE_END_OFS) {
@@ -1585,7 +1634,19 @@ static u32 has_seen_mega_for(u32 sp, u32 form) {
 }
 
 static u32 find_mega_base_form(u32 sp, u32 form, u8 *out_base_form) {
-    if (form == 0u || !s_dex.arc_mega || s_dex.mega_file_sz < MEGA_TABLE_END_OFS) return 0u;
+    if (form == 0u) return 0u;
+    if (s_mega_cache_ready) {
+        for (u32 off = 0u; off + 18u <= MEGA_CACHE_BYTES; off += 18u) {
+            const u8 *r = s_mega_cache + off;
+            u16 rec_sp = (u16)(r[0] | ((u16)r[1] << 8));
+            if (rec_sp == sp && r[9] == form) {
+                if (out_base_form) *out_base_form = r[8];
+                return 1u;
+            }
+        }
+        return 0u;
+    }
+    if (!s_dex.arc_mega || s_dex.mega_file_sz < MEGA_TABLE_END_OFS) return 0u;
     u32 ofs = MEGA_TABLE_START_OFS;
     while (ofs + 18u <= MEGA_TABLE_END_OFS) {
         u32 rem = MEGA_TABLE_END_OFS - ofs;
@@ -3505,6 +3566,10 @@ void bb2_dex_info_init(HeapID heap_id,
                 s_dex.tml1_file_sz = tsz;
                 s_dex.tml1_entries = (u16)(thdr[4] | ((u16)thdr[5] << 8));
                 s_dex.tml1_stride  = (u16)(thdr[6] | ((u16)thdr[7] << 8));
+                if (s_tml1_cache_sz == 0u && tsz <= TML1_CACHE_CAP) {
+                    GFL_ArcToolReadRange(s_dex.arc_tml1, TML1_FILE_IDX, 0u, tsz, s_tml1_cache);
+                    s_tml1_cache_sz = tsz;
+                }
             }
         }
     }
@@ -3517,6 +3582,11 @@ void bb2_dex_info_init(HeapID heap_id,
             GFL_ArcToolReadRange(s_dex.arc_mega, MEGA_TABLE_FILE_IDX, 0u, 4u, mhdr);
             if (mhdr[0] == 'S' && mhdr[1] == 'C' && mhdr[2] == 'N' && mhdr[3] == '1') {
                 s_dex.mega_file_sz = msz;
+                if (!s_mega_cache_ready) {
+                    GFL_ArcToolReadRange(s_dex.arc_mega, MEGA_TABLE_FILE_IDX, MEGA_TABLE_START_OFS,
+                                         MEGA_CACHE_BYTES, s_mega_cache);
+                    s_mega_cache_ready = 1u;
+                }
             }
         }
     }

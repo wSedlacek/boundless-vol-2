@@ -97,7 +97,7 @@ def _building(code: str, x: int, y: int, name: str, width: int, city_node: Calla
                      '<path d="M-6 20v-8H6v8M0 20v11" fill="#87c9de" stroke="#bad3db" stroke-width="1.5"/>')
     if code in ('B7', 'W1', 'W2'):
         # Penthouse windows rise behind the street-level sign.
-        parts.insert(2, f'<path d="M-28-26v-20h56v20" fill="#7792ae" stroke="#203555" stroke-width="3"/>'
+        parts.insert(2, '<path d="M-28-26v-20h56v20" fill="#7792ae" stroke="#203555" stroke-width="3"/>'
                         '<path d="M-22-38h44" stroke="#ffe2a4" stroke-width="6" stroke-dasharray="7 5"/>')
     if code == 'B1':
         parts.insert(2, '<path d="M-34-25L0-48L34-25Z" fill="#e36557" stroke="#492e49" stroke-width="3"/>')

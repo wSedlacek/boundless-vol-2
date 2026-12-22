@@ -571,7 +571,6 @@ def main() -> None:
                 is_thumb = it["kind"] == "thumb"
                 # Disassemble around each diff range (or whole fn if <= 0x200)
                 if sz <= 0x240:
-                    d_s, d_e = a0, a0 + sz
                     st_lines = annotate_disasm(
                         objdump_disasm(stock_buf[off : off + sz], a0, thumb=is_thumb),
                         stock_buf, base_addr, sym_idx, autoload_ranges, prefer_module=mod_name

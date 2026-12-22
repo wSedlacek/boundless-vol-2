@@ -35,6 +35,7 @@ if str(ROOT / "tools" / "port") not in sys.path:
 from tools import pages_release  # noqa: E402
 from tools.release_notices import write_notices  # noqa: E402
 from workspace import (  # noqa: E402
+    sha256_file,
     BB2_DOWNLOAD_URL,
     BB2_PATCH_FILENAME,
     BB2_PATCH_SHA256,
@@ -85,17 +86,6 @@ COMPANION_PATCH = {
 }
 
 
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        while True:
-            chunk = f.read(2 * 1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def assert_no_local_build_env(env: Mapping[str, str] | None = None) -> None:
     """Refuse to build public website deltas when any local build toggle is active."""
     source = os.environ if env is None else env
@@ -121,6 +111,7 @@ def sanitized_public_env(base_env: Mapping[str, str] | None = None) -> dict[str,
     for key in LOCAL_BUILD_ENV_VARS:
         env.pop(key, None)
     env["LOCAL_3D_BGS"] = "0"
+    env["PUBLIC_RELEASE"] = "1"
     return env
 
 
@@ -259,6 +250,12 @@ def verify_clean_elf_report(report_path: Path, compat: str = "boundless-b2") -> 
         raise RuntimeError(
             f"Refusing public release: 3DS resident ELF was built with local 3D backgrounds "
             f"(local_3d_bgs={report.get('local_3d_bgs')!r} in {report_path})"
+        )
+    if report.get("livesync_autostart_default", False) is not False:
+        raise RuntimeError(
+            f"Refusing public release: 3DS resident ELF has LiveSync autostart enabled by default "
+            f"(livesync_autostart_default={report.get('livesync_autostart_default')!r} in {report_path}); "
+            f"rebuild with --public-release"
         )
     from build_artifact import verify_resident_build  # type: ignore
 
@@ -534,10 +531,13 @@ def build_public_targets(vanilla_rom: Path, clean_env: dict[str, str], nds_only:
     from boundless_bridge import build_recipe_from_handoff, load_handoff
 
     targets = {}
-    handoff = load_handoff(ROOT)
+    handoff = load_handoff()
     if not nds_only:
-        run_cmd([sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", "boundless-b2"],
-                cwd=ROOT, env=clean_env)
+        run_cmd(
+            [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", "boundless-b2", "--public-release"],
+            cwd=ROOT,
+            env=clean_env,
+        )
     for volume in (2, 1):
         key = f"vol{volume}"
         rom = ROOT / "build/nds" / f"bb2_{key}.nds"
@@ -548,7 +548,7 @@ def build_public_targets(vanilla_rom: Path, clean_env: dict[str, str], nds_only:
         variant = handoff["variants"][key]
         if not variant["patches_complete"] or variant["rom_sha256"] != sha256_file(rom):
             raise RuntimeError(f"Incomplete or stale {key} xdelta handoff")
-        recipe = build_recipe_from_handoff(handoff, variant, use_xdelta=True)
+        recipe = build_recipe_from_handoff(handoff, variant)
         targets[volume, "cia"] = _build_clean_public_cia(vanilla_rom, recipe, clean_env)
     return targets
 
@@ -598,9 +598,9 @@ def build_vol3_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Na
     private = ROOT / "build/release/vol3"
     pak = private / "pack" / f"{VOL3_PAK_BUILD_ID}.pak"
     stage = private / "cia-stage"
-    cia = stage / f"{VOL3_COMPAT_ID}.cia"
+    cia = stage / "bb2_vol3.cia"
     run_cmd([sys.executable, "tools/vol3/build_vol3_pak.py", "--out-dir", str(pak.parent)], cwd=ROOT, env=clean_env)
-    run_cmd([sys.executable, "tools/port/build_sdk.py", "--compat", VOL3_COMPAT_ID], cwd=ROOT, env=clean_env)
+    run_cmd([sys.executable, "tools/port/build_sdk.py", "--compat", VOL3_COMPAT_ID, "--public-release"], cwd=ROOT, env=clean_env)
     report = ROOT / "build/project" / f"black2-{VOL3_COMPAT_ID}/resident/report.json"
     elf = verify_clean_elf_report(report, VOL3_COMPAT_ID)
     cia.unlink(missing_ok=True)

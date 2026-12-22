@@ -460,6 +460,8 @@ interface GuideScrollState {
   lastTopbarH: number;
   viewportRevision: number;
   viewportLoading: boolean;
+  /** Chapter whose offscreen cards are still being restored after its first paint. */
+  restoringCards: HTMLElement | null;
   preparing: boolean;
   endPinToken: number;
   stopEndPin: (() => void) | null;
@@ -872,6 +874,7 @@ export function createEngineContext(loaders: GuideLoaders): {
     lastTopbarH: -1,
     viewportRevision: 0,
     viewportLoading: false,
+    restoringCards: null,
     preparing: false,
     endPinToken: 0,
     stopEndPin: null,

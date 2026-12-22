@@ -12,10 +12,11 @@ git submodule update --init --recursive --jobs 3 --filter=blob:none
 
 New submodules default to shallow history. Existing full histories stay intact. For full offline submodule history, replace `--filter=blob:none` with `--no-recommend-shallow` on first initialization. `make update-upstream` fetches missing commit history before merging.
 
-Install Python 3, LLVM (`clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm`), `xdelta3`, Bun (for `web/`), and devkitPro/devkitARM (for native 3DS builds). From the repository root:
+Install [proto](https://moonrepo.dev/proto) (for the pinned Python, `uv`, Node.js, and Bun versions in `.prototools`), LLVM (`clang`, `ld.lld`, `llvm-objcopy`, `llvm-nm`), `xdelta3`, and devkitPro/devkitARM (for native 3DS builds). From the repository root:
 
 ```sh
-make setup          # create .venv (ndspy, capstone, pillow)
+proto install       # install pinned Python, uv, Node.js, and Bun from .prototools
+make setup          # create .venv with the Python dependencies
 make bootstrap      # clone pinned 3DS upstreams into build/upstream/ (optional if NDS-only)
 make doctor         # verify toolchains, base ROMs, libretro core, and handoff state
 ```
@@ -25,6 +26,8 @@ Place your clean `Pokémon Black 2 (USA, Europe).nds` under `roms/` (or set `BLA
 ```sh
 make base-roms      # patches clean Black 2 + patches/nds/upstream/boundless-black-2-v1.1.0.xdelta -> roms/boundless_black2.nds
 ```
+
+Vol. III and the Hilbert/Hilda assets also need a clean `Pokémon Black (USA, Europe).nds` in `roms/`.
 
 When working in a linked git worktree, `tools/workspace.py` automatically discovers `roms/`, `build/upstream/`, `build/cia-tools/`, `build/save-collection/`, and `patches/local/` from the main checkout—do not duplicate ROMs into the worktree.
 
@@ -56,7 +59,17 @@ make 3ds-debug      # Debug 3DS resident ELF (enables replay scripts, shots, OTe
 make install-3ds    # Build 3DS CIA + wireless install via NSA (default NSA_HOST=10.0.0.46:8080)
 ```
 
-Vol. II is the default. For Vol. I, use `make 3ds BOUNDLESS_VARIANT=vol1` and the same selector on `make 3ds-cia`, `make boundless-status`, or `make install-3ds`. Add `LOCAL_3D_BGS=1` for enhanced backgrounds. Each combination has a separate directory under `build/cia-variants/`. All four share a HOME Menu title ID and save path, so installing one replaces the previous game.
+Vol. II is the default. For Vol. I, use `make 3ds BOUNDLESS_VARIANT=vol1` and the same selector on `make 3ds-cia`, `make 3ds-status`, or `make install-3ds`. Add `LOCAL_3D_BGS=1` for enhanced backgrounds. Each combination has a separate directory under `build/cia-variants/`. All four share a HOME Menu title ID and save path, so installing one replaces the previous game.
+
+Vol. III is a separate title with its own save, so it installs beside Vol. I or II:
+
+```sh
+make 3ds-vol3         # NDS -> dual-era pak -> resident ELF -> CIA
+make 3ds-vol3-cia     # pak, ELF and CIA from the current Vol. II ROM
+make 3ds-vol3-elf     # ELF only
+make 3ds-vol3-debug   # debug ELF for the testbed
+make install-3ds-vol3 # build + wireless install
+```
 
 ### Local-only enhanced 3D battle backgrounds (`LOCAL_3D_BGS=1`)
 
@@ -83,7 +96,7 @@ python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py pull \
 python3 tools/testbed.py saves pull-nsa --id <slug> --host 10.0.0.46:8080 --save-dir boundless-b2
 ```
 
-Keep the 3DS awake on NSA while installing (~4–6 min for ~575 MB CIAs). Game data lives at `/3ds/pokebw-3ds/boundless-b2/`.
+Keep the 3DS awake on NSA while installing (~4–6 min for ~575 MB CIAs). Game data lives at `/3ds/pokebw-3ds/boundless-b2/`, or `boundless-vol3/` for Vol. III.
 
 ## Strategy Guide & Patcher PWA (`web/`)
 
@@ -151,7 +164,8 @@ does not publish source or clear third-party material.
 
 - `make import-check` — verify byte-exact 3DS upstream imports against `upstream.lock`.
 - `make ci-nds` — ARM5TE syntax check + ROM-free NDS/Vol. II unit tests.
-- `make ci-3ds` — fast 3DS host tests + unified testbed + release safety + CIA recipe validation.
+- `make validate-vol2` / `make validate-vol3` — ROM-free campaign data rules.
+- `make ci-3ds` — fast 3DS host tests + unified testbed + Vol. III checks + release safety + CIA recipe validation.
 - `make test-3ds-host` — full 3DS host C/Python test suite + `.pak` cross-check.
 - `make test-nds` / `make test-3ds` / `make test-parity` — unified headless testbed (`tools/testbed.py`).
 - `make test-battles` — parallel live-RAM Battle Lab (`tools/nds/battle_lab.py`).

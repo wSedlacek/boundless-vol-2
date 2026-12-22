@@ -138,7 +138,7 @@ void bb2_battle_override_wild_env(uint16_t zone_id, uint16_t *bgm, uint16_t *win
 }
 
 void bb2_battle_override_trainer_env(uint16_t trainer_id, uint16_t zone_id,
-                                     uint32_t *effect, uint16_t *bgm, uint16_t *win_bgm)
+                                     unsigned int *effect, uint16_t *bgm, uint16_t *win_bgm)
 {
     const uint8_t *z_tbl = bb2_al4_ptr(0x02216FB0u, 28u * 8u);
     uint32_t t_addr = bb2_al4_u32(0x02216EBCu);
@@ -193,7 +193,7 @@ bool bb2_battle_has_ost_wild_species_table(void)
 }
 
 bool bb2_battle_decide_wild_species_ost(int32_t species, int32_t form,
-                                        uint32_t *encounter_effect, uint16_t *bgm)
+                                        unsigned int *encounter_effect, uint16_t *bgm)
 {
     uint32_t count = 0;
     const uint8_t *tbl = bb2_wild_bgm_table(&count);
@@ -302,7 +302,7 @@ bool bb2_quicksand_should_skip_draw_in(uint16_t zone_id)
     return false;
 }
 
-const void *bb2_get_rail_multipatt_table(uint32_t *out_count)
+const void *bb2_get_rail_multipatt_table(unsigned int *out_count)
 {
     const uint8_t *tbl = bb2_al4_ptr(0x02218864u, 14u * 4u);
     if (tbl != NULL) {
@@ -320,7 +320,7 @@ const void *bb2_get_pwt_tournament_info(int32_t tournament)
     return bb2_al4_ptr(0x0221BAB0u + (uint32_t)(tournament - 1) * 10u, 10u);
 }
 
-const void *bb2_get_bp_shop_items_normal(uint32_t *out_count)
+const void *bb2_get_bp_shop_items_normal(unsigned int *out_count)
 {
     const uint8_t *tbl = bb2_al4_ptr(0x0221AB74u, 45u * 8u);
     if (tbl != NULL) {

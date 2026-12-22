@@ -1,5 +1,5 @@
 diff --git a/include/app/box/box_main.h b/include/app/box/box_main.h
-index e81b92d..4a2bc2f 100644
+index e81b92d849..4a2bc2f2fd 100644
 --- a/include/app/box/box_main.h
 +++ b/include/app/box/box_main.h
 @@ -19,7 +19,7 @@
@@ -41,7 +41,7 @@ index e81b92d..4a2bc2f 100644
      u16 mark;
      u8 level : 7;
 diff --git a/include/app/box/box_obj.h b/include/app/box/box_obj.h
-index a4001e0..eadd020 100644
+index a4001e083a..eadd020c95 100644
 --- a/include/app/box/box_obj.h
 +++ b/include/app/box/box_obj.h
 @@ -9,12 +9,12 @@
@@ -63,7 +63,7 @@ index a4001e0..eadd020 100644
  
  // Sets an actor's animation
 diff --git a/include/app/party_list/party_list.h b/include/app/party_list/party_list.h
-index e007e9c..e821d91 100644
+index e007e9c9d7..e821d9106c 100644
 --- a/include/app/party_list/party_list.h
 +++ b/include/app/party_list/party_list.h
 @@ -222,6 +222,7 @@ enum {
@@ -83,7 +83,7 @@ index e007e9c..e821d91 100644
  
  // Whether a move can be taught
 diff --git a/include/app/pokedex/pokedex_detail.h b/include/app/pokedex/pokedex_detail.h
-index c6f219e..6162a9c 100644
+index c6f219eec5..6162a9c43d 100644
 --- a/include/app/pokedex/pokedex_detail.h
 +++ b/include/app/pokedex/pokedex_detail.h
 @@ -21,6 +21,7 @@ enum {
@@ -112,7 +112,7 @@ index c6f219e..6162a9c 100644
  int PokedexDetailHeadbar_GetState(PokedexDetailHeadbar *headbar);
  // Slides the bar in or out
 diff --git a/include/app/pokedex/pokedex_list_main.h b/include/app/pokedex/pokedex_list_main.h
-index b281759..f3a4bb2 100644
+index b281759909..f3a4bb2113 100644
 --- a/include/app/pokedex/pokedex_list_main.h
 +++ b/include/app/pokedex/pokedex_list_main.h
 @@ -19,7 +19,7 @@
@@ -125,7 +125,7 @@ index b281759..f3a4bb2 100644
  
  // The icons of the rows that a screen can show while the list scrolls
 diff --git a/include/app/pokemon_status/pokemon_status_local.h b/include/app/pokemon_status/pokemon_status_local.h
-index 05d0046..0dc609d 100644
+index 05d0046df9..0dc609dcdd 100644
 --- a/include/app/pokemon_status/pokemon_status_local.h
 +++ b/include/app/pokemon_status/pokemon_status_local.h
 @@ -24,7 +24,7 @@
@@ -138,7 +138,7 @@ index 05d0046..0dc609d 100644
  // PokemonStatusWork.shownPage before the first page is drawn
  #define PSTA_PAGE_NONE 4
 diff --git a/src/app/box/box.c b/src/app/box/box.c
-index e47fb03..6b13a5c 100644
+index 0e46311088..8c3ca39e41 100644
 --- a/src/app/box/box.c
 +++ b/src/app/box/box.c
 @@ -32,11 +32,7 @@ static BOOL Box2Proc_Init(GameProc *proc, u32 *state, void *param, void *data) {
@@ -155,7 +155,7 @@ index e47fb03..6b13a5c 100644
              if (howManyPokesInGeneralAreInBox(syswk->param->boxes, tray) == 0) {
                  break;
 diff --git a/src/app/box/box_bmp.c b/src/app/box/box_bmp.c
-index 8957757..f086669 100644
+index b423b38104..cc8cc3dfed 100644
 --- a/src/app/box/box_bmp.c
 +++ b/src/app/box/box_bmp.c
 @@ -1,4 +1,5 @@
@@ -174,7 +174,7 @@ index 8957757..f086669 100644
                                    syswk->app->font, BOX_COLOR_NORMAL);
          } else {
 diff --git a/src/app/box/box_obj.c b/src/app/box/box_obj.c
-index 7ad8add..4222c17 100644
+index 7ad8add210..4222c17412 100644
 --- a/src/app/box/box_obj.c
 +++ b/src/app/box/box_obj.c
 @@ -56,14 +56,14 @@ enum {
@@ -248,7 +248,7 @@ index 7ad8add..4222c17 100644
      }
      if (info->egg == 0) {
 diff --git a/src/app/box/box_sequence.c b/src/app/box/box_sequence.c
-index 00af440..7f50d63 100644
+index 8e2a71efb9..58863c09d0 100644
 --- a/src/app/box/box_sequence.c
 +++ b/src/app/box/box_sequence.c
 @@ -614,7 +614,7 @@ static int Box2Sequence_Init(Box2SystemWork *syswk) {
@@ -261,7 +261,7 @@ index 00af440..7f50d63 100644
      syswk->app->pokemonIconArc = GFL_ArcSystemCreateFileHandle(ARCID_POKEICON, HEAPID_BOX_APP);
      GCTX_HIDGetRepeat(&syswk->app->keyRepeatWait, &syswk->app->keyRepeatStart);
 diff --git a/src/app/party_list/party_list_demo.c b/src/app/party_list/party_list_demo.c
-index 6a3ca7a..4c4a7c9 100644
+index 6a3ca7a5f7..4c4a7c9ae7 100644
 --- a/src/app/party_list/party_list_demo.c
 +++ b/src/app/party_list/party_list_demo.c
 @@ -1,5 +1,8 @@
@@ -414,7 +414,7 @@ index 6a3ca7a..4c4a7c9 100644
      // Shaymin changes too
  #ifdef BUGFIX
 diff --git a/src/app/party_list/party_list_item.c b/src/app/party_list/party_list_item.c
-index b5863e2..9501541 100644
+index b5863e22d4..9501541f21 100644
 --- a/src/app/party_list/party_list_item.c
 +++ b/src/app/party_list/party_list_item.c
 @@ -1,4 +1,8 @@
@@ -520,7 +520,7 @@ index b5863e2..9501541 100644
      GFL_SoundSEPlay(SEQ_SE_RECOVERY);
  }
 diff --git a/src/app/party_list/party_list_menu.c b/src/app/party_list/party_list_menu.c
-index 7bb0116..ebf9020 100644
+index 7bb0116ff5..ebf9020fe6 100644
 --- a/src/app/party_list/party_list_menu.c
 +++ b/src/app/party_list/party_list_menu.c
 @@ -1,5 +1,8 @@
@@ -602,7 +602,7 @@ index 7bb0116..ebf9020 100644
          str = GFL_MessageDataLoadStringBufferNew(work->messageData, sItemNames[item]);
      }
 diff --git a/src/app/party_list/party_list_status_recover.c b/src/app/party_list/party_list_status_recover.c
-index 0a16907..79a4650 100644
+index 0a169075f5..79a4650b18 100644
 --- a/src/app/party_list/party_list_status_recover.c
 +++ b/src/app/party_list/party_list_status_recover.c
 @@ -1,4 +1,5 @@
@@ -721,7 +721,7 @@ index 0a16907..79a4650 100644
          effort = 0;
      }
 diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
-index 39c9976..a9bcbe7 100644
+index f82389746f..8682949e18 100644
 --- a/src/app/party_list/party_list_system.c
 +++ b/src/app/party_list/party_list_system.c
 @@ -1,4 +1,8 @@
@@ -1122,7 +1122,7 @@ index 39c9976..a9bcbe7 100644
                  PokemonList_SubFromBag(work, work->param->item);
                  GFL_SoundSEPlay(SEQ_SE_RECOVERY);
 diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
-index 1b6d034..807fb24 100644
+index 1b4ac6f12a..c74d776adf 100644
 --- a/src/app/pokedex/pokedex.c
 +++ b/src/app/pokedex/pokedex.c
 @@ -1,5 +1,6 @@
@@ -1251,7 +1251,7 @@ index 1b6d034..807fb24 100644
          data->count = PokedexCommon_CreateList(data->param->pokedex, &data->list, HEAPID_POKEDEX);
          next = STATE_LIST;
 diff --git a/src/app/pokedex/pokedex_area_list.c b/src/app/pokedex/pokedex_area_list.c
-index 396de1b..c9ca08b 100644
+index 396de1b5d7..c9ca08b072 100644
 --- a/src/app/pokedex/pokedex_area_list.c
 +++ b/src/app/pokedex/pokedex_area_list.c
 @@ -503,13 +503,9 @@ static BOOL PokedexAreaList_Input(PokedexAreaListWork *work) {
@@ -1345,7 +1345,7 @@ index 396de1b..c9ca08b 100644
  
  static void PokedexAreaList_LoadNationalObtained(PokedexAreaListWork *work) {
 diff --git a/src/app/pokedex/pokedex_detail.c b/src/app/pokedex/pokedex_detail.c
-index 49efb15..830a0ec 100644
+index ac88553b79..216df26557 100644
 --- a/src/app/pokedex/pokedex_detail.c
 +++ b/src/app/pokedex/pokedex_detail.c
 @@ -1,5 +1,6 @@
@@ -1432,7 +1432,7 @@ index 49efb15..830a0ec 100644
      case POKEDEX_DETAIL_PAGE_INFO: {
          PokedexDetailInfoParam *pageParam =
 diff --git a/src/app/pokedex/pokedex_detail_common.c b/src/app/pokedex/pokedex_detail_common.c
-index 0bbf828..7313b0b 100644
+index 0bbf828948..7313b0b521 100644
 --- a/src/app/pokedex/pokedex_detail_common.c
 +++ b/src/app/pokedex/pokedex_detail_common.c
 @@ -1,5 +1,6 @@
@@ -1452,7 +1452,7 @@ index 0bbf828..7313b0b 100644
  
  // Moves to the next Pokémon of the list that has been seen, wrapping around
 diff --git a/src/app/pokedex/pokedex_detail_form.c b/src/app/pokedex/pokedex_detail_form.c
-index 243f905..e5f695b 100644
+index 243f905dde..e5f695bc96 100644
 --- a/src/app/pokedex/pokedex_detail_form.c
 +++ b/src/app/pokedex/pokedex_detail_form.c
 @@ -1,5 +1,9 @@
@@ -1576,7 +1576,7 @@ index 243f905..e5f695b 100644
          if (work->sprites[SPRITE_CUR_FRONT].multiCellSprite != NULL) {
              VecFx32 pos;
 diff --git a/src/app/pokedex/pokedex_detail_graphic.c b/src/app/pokedex/pokedex_detail_graphic.c
-index 40fd37a..28eb2c4 100644
+index 40fd37a96a..28eb2c42d8 100644
 --- a/src/app/pokedex/pokedex_detail_graphic.c
 +++ b/src/app/pokedex/pokedex_detail_graphic.c
 @@ -135,7 +135,7 @@ static const Light sLights[] = {
@@ -1589,7 +1589,7 @@ index 40fd37a..28eb2c4 100644
  // The 3D system calls this once it is set up
  static void PokedexDetailGraphic_G3DInit(void) {
 diff --git a/src/app/pokedex/pokedex_detail_headbar.c b/src/app/pokedex/pokedex_detail_headbar.c
-index 7050dfa..b5ce241 100644
+index 7050dfa67b..b5ce2418d8 100644
 --- a/src/app/pokedex/pokedex_detail_headbar.c
 +++ b/src/app/pokedex/pokedex_detail_headbar.c
 @@ -123,6 +123,33 @@ void PokedexDetailHeadbar_SetTitle(PokedexDetailHeadbar *headbar, int title) {
@@ -1627,7 +1627,7 @@ index 7050dfa..b5ce241 100644
      return headbar->state;
  }
 diff --git a/src/app/pokedex/pokedex_detail_info.c b/src/app/pokedex/pokedex_detail_info.c
-index 5e626b3..223b06a 100644
+index eb83bb60c4..b7881bbba1 100644
 --- a/src/app/pokedex/pokedex_detail_info.c
 +++ b/src/app/pokedex/pokedex_detail_info.c
 @@ -1,4 +1,5 @@
@@ -1777,7 +1777,7 @@ index 5e626b3..223b06a 100644
          shownPersonality = PokemonDex_GetSpindaPersonality(pokedex, shownPersonality);
      }
 diff --git a/src/app/pokedex/pokedex_detail_map.c b/src/app/pokedex/pokedex_detail_map.c
-index 734171a..d5cae0c 100644
+index 6b1a798147..36951db5ea 100644
 --- a/src/app/pokedex/pokedex_detail_map.c
 +++ b/src/app/pokedex/pokedex_detail_map.c
 @@ -1,4 +1,6 @@
@@ -1822,7 +1822,7 @@ index 734171a..d5cae0c 100644
          PokedexDetailMap_CreateIcon(&work->iconChars[work->icon], work->iconPalette, work->iconCellAnims, work->unit,
                                      param->heapId, species, form, sex, FALSE, 56, 176);
 diff --git a/src/app/pokedex/pokedex_detail_touch_bar.c b/src/app/pokedex/pokedex_detail_touch_bar.c
-index 357a855..0c3d8d6 100644
+index 357a8551dc..0c3d8d67d8 100644
 --- a/src/app/pokedex/pokedex_detail_touch_bar.c
 +++ b/src/app/pokedex/pokedex_detail_touch_bar.c
 @@ -1,5 +1,6 @@
@@ -2202,7 +2202,7 @@ index 357a855..0c3d8d6 100644
  
  static void PokedexDetailTouchbar_CreateMap(PokedexDetailTouchbar *touchbar) {
 diff --git a/src/app/pokedex/pokedex_detail_voice.c b/src/app/pokedex/pokedex_detail_voice.c
-index ef8f287..122b26c 100644
+index ef8f2878d8..122b26cedf 100644
 --- a/src/app/pokedex/pokedex_detail_voice.c
 +++ b/src/app/pokedex/pokedex_detail_voice.c
 @@ -1,5 +1,6 @@
@@ -2251,7 +2251,7 @@ index ef8f287..122b26c 100644
          work->time = 0;
          work->startTime = OS_GetTick();
 diff --git a/src/app/pokedex/pokedex_info.c b/src/app/pokedex/pokedex_info.c
-index 10bed7b..6f9e69d 100644
+index e62696282e..5eb408efa7 100644
 --- a/src/app/pokedex/pokedex_info.c
 +++ b/src/app/pokedex/pokedex_info.c
 @@ -7,6 +7,10 @@
@@ -2342,7 +2342,7 @@ index 10bed7b..6f9e69d 100644
      PokedexInfo_PrintMessage(info->heapId, info->windows[POKEDEX_INFO_WINDOW_TEXT], entries, info->printQueue,
                               info->font, messageId, 2, 5, COLOR_TEXT, PRINT_ALIGN_LEFT, NULL);
 @@ -978,6 +987,11 @@ static void PokedexInfo_PrintEntry(PokedexInfo *info) {
-
+ 
  static void PokedexInfo_PrintEntryInLanguage(PokedexInfo *info, unsigned int language) {
      MessageData *labels = info->msgs[POKEDEX_INFO_MESSAGE_LABELS];
 +    for (u32 i = POKEDEX_INFO_MESSAGE_OTHER_CATEGORIES + language;
@@ -2355,7 +2355,7 @@ index 10bed7b..6f9e69d 100644
      MessageData *weights = info->msgs[POKEDEX_INFO_MESSAGE_OTHER_WEIGHTS + language];
 @@ -1632,6 +1646,10 @@ static void PokedexInfo_LoadResources(PokedexInfo *info) {
      }
-
+ 
      for (i = 0; i < POKEDEX_INFO_MESSAGE_COUNT; i++) {
 +        if (i >= POKEDEX_INFO_MESSAGE_OTHER_CATEGORIES) {
 +            info->msgs[i] = NULL;
@@ -2373,7 +2373,7 @@ index 10bed7b..6f9e69d 100644
          case POKEDEX_INFO_MESSAGE_CATEGORIES:
              if (info->givenMsgs[0] == NULL) {
 diff --git a/src/app/pokedex/pokedex_list.c b/src/app/pokedex/pokedex_list.c
-index 0fe5af1..407a761 100644
+index 0fe5af140a..407a761f83 100644
 --- a/src/app/pokedex/pokedex_list.c
 +++ b/src/app/pokedex/pokedex_list.c
 @@ -22,7 +22,7 @@ const GameProcFunctions PokedexList_ProcFunctions = {
@@ -2386,7 +2386,7 @@ index 0fe5af1..407a761 100644
      MI_CpuFill8(work, 0, sizeof(PokedexListWork));
      work->param = param;
 diff --git a/src/app/pokedex/pokedex_list_bmp.c b/src/app/pokedex/pokedex_list_bmp.c
-index 4ae1936..bfe96f6 100644
+index 4ae1936965..bfe96f697b 100644
 --- a/src/app/pokedex/pokedex_list_bmp.c
 +++ b/src/app/pokedex/pokedex_list_bmp.c
 @@ -1,4 +1,5 @@
@@ -2463,7 +2463,7 @@ index 4ae1936..bfe96f6 100644
      GFL_StringBufFree(stringBuffer);
      PrintStringAligned(window, queue, 0, 4, work->stringBuffer, work->font, COLOR_ITEM, PRINT_ALIGN_LEFT);
 diff --git a/src/app/pokedex/pokedex_list_main.c b/src/app/pokedex/pokedex_list_main.c
-index 3709af6..44cafea 100644
+index 3709af699e..44cafea856 100644
 --- a/src/app/pokedex/pokedex_list_main.c
 +++ b/src/app/pokedex/pokedex_list_main.c
 @@ -20,6 +20,7 @@
@@ -2499,7 +2499,7 @@ index 3709af6..44cafea 100644
  
  void PokedexListMain_FreeRegionalNumbers(PokedexListWork *work) {
 diff --git a/src/app/pokedex/pokedex_list_obj.c b/src/app/pokedex/pokedex_list_obj.c
-index 2f79ddf..dbd1491 100644
+index 2f79ddf626..dbd1491d01 100644
 --- a/src/app/pokedex/pokedex_list_obj.c
 +++ b/src/app/pokedex/pokedex_list_obj.c
 @@ -318,23 +318,16 @@ static void PokedexListObj_CreateActors(PokedexListWork *work) {
@@ -2531,7 +2531,7 @@ index 2f79ddf..dbd1491 100644
      if (work->param->searched == TRUE) {
          PokedexListObj_SetVisible(work, POKEDEX_LIST_OBJ_SELECT, FALSE);
 diff --git a/src/app/pokedex/pokedex_list_ui.c b/src/app/pokedex/pokedex_list_ui.c
-index 6858148..092656f 100644
+index 6858148d2b..092656fa69 100644
 --- a/src/app/pokedex/pokedex_list_ui.c
 +++ b/src/app/pokedex/pokedex_list_ui.c
 @@ -63,37 +63,10 @@ int PokedexListUI_Main(PokedexListWork *work) {
@@ -2575,7 +2575,7 @@ index 6858148..092656f 100644
          if (ret == POKEDEX_LIST_UI_HABITAT) {
              if (PokemonDex_IsHabitatListEnabled(work->param->pokedex) == FALSE) {
 diff --git a/src/app/pokedex/pokedex_nickname.c b/src/app/pokedex/pokedex_nickname.c
-index 3550127..3ecb6f0 100644
+index 355012749b..3ecb6f0487 100644
 --- a/src/app/pokedex/pokedex_nickname.c
 +++ b/src/app/pokedex/pokedex_nickname.c
 @@ -1,5 +1,7 @@
@@ -2632,7 +2632,7 @@ index 3550127..3ecb6f0 100644
          GFL_StringBufFree(param.strs[1]);
          GFL_MessageDataFree(messageData);
 diff --git a/src/app/pokedex/pokedex_registration.c b/src/app/pokedex/pokedex_registration.c
-index e589d3e..997f1ff 100644
+index e589d3e5f7..997f1ff20b 100644
 --- a/src/app/pokedex/pokedex_registration.c
 +++ b/src/app/pokedex/pokedex_registration.c
 @@ -1,4 +1,5 @@
@@ -2653,7 +2653,7 @@ index e589d3e..997f1ff 100644
              }
              break;
 diff --git a/src/app/pokedex/pokedex_search_engine.c b/src/app/pokedex/pokedex_search_engine.c
-index d005e5e..dfa2e0b 100644
+index d005e5e106..dfa2e0beac 100644
 --- a/src/app/pokedex/pokedex_search_engine.c
 +++ b/src/app/pokedex/pokedex_search_engine.c
 @@ -1,5 +1,7 @@
@@ -2737,7 +2737,7 @@ index d005e5e..dfa2e0b 100644
          do {
              species = forms[species];
 diff --git a/src/app/pokemon_status/pokemon_status.c b/src/app/pokemon_status/pokemon_status.c
-index afa3313..0f6de15 100644
+index afa3313802..0f6de15248 100644
 --- a/src/app/pokemon_status/pokemon_status.c
 +++ b/src/app/pokemon_status/pokemon_status.c
 @@ -34,7 +34,7 @@ static BOOL PokemonStatus_ProcInit(GameProc *proc, u32 *state, void *data, void
@@ -2750,7 +2750,7 @@ index afa3313..0f6de15 100644
          MI_CpuFill8(work, 0, sizeof(PokemonStatusWork));
          work->heapId = HEAPID_POKEMON_STATUS;
 diff --git a/src/app/pokemon_status/pokemon_status_info.c b/src/app/pokemon_status/pokemon_status_info.c
-index 2a77bc2..bb36c1e 100644
+index 287e2e6d1d..5fba51fa84 100644
 --- a/src/app/pokemon_status/pokemon_status_info.c
 +++ b/src/app/pokemon_status/pokemon_status_info.c
 @@ -1,5 +1,6 @@
@@ -2770,7 +2770,7 @@ index 2a77bc2..bb36c1e 100644
          }
          GFL_WordSetSystemFree(wordSet);
 diff --git a/src/app/pokemon_status/pokemon_status_skill.c b/src/app/pokemon_status/pokemon_status_skill.c
-index 8dfbb4d..69f618e 100644
+index 8dfbb4db6c..69f618eec6 100644
 --- a/src/app/pokemon_status/pokemon_status_skill.c
 +++ b/src/app/pokemon_status/pokemon_status_skill.c
 @@ -1,5 +1,6 @@
@@ -3115,7 +3115,7 @@ index 8dfbb4d..69f618e 100644
              CellActor_SetImageProxy(plate->typeIcon, &proxy);
              CellActor_SetPalette(plate->typeIcon, AppMenuCommon_GetTypeIconPaletteIndex(type), 1);
 diff --git a/src/app/pokemon_status/pokemon_status_sub.c b/src/app/pokemon_status/pokemon_status_sub.c
-index 6bc695e..d8f3db1 100644
+index 6bc695ee9f..d8f3db19a7 100644
 --- a/src/app/pokemon_status/pokemon_status_sub.c
 +++ b/src/app/pokemon_status/pokemon_status_sub.c
 @@ -470,7 +470,7 @@ static void PokemonStatusSub_PrintInfo(PokemonStatusWork *work, PokemonStatusSub
@@ -3137,7 +3137,7 @@ index 6bc695e..d8f3db1 100644
      format = GFL_MessageDataLoadStringBufferNew(work->messageData, 5);
      GFL_WordSetFormatStringBuffer(wordSet, str, format);
 diff --git a/src/app/pokemon_status/pokemon_status_system.c b/src/app/pokemon_status/pokemon_status_system.c
-index 408b128..959bcad 100644
+index 408b128c90..959bcad057 100644
 --- a/src/app/pokemon_status/pokemon_status_system.c
 +++ b/src/app/pokemon_status/pokemon_status_system.c
 @@ -24,6 +24,7 @@

@@ -1,5 +1,4 @@
 """Host tests for RomFS build-time pre-xBRZ / pre-swizzled texture cache."""
-import os
 import shutil
 import subprocess
 import tempfile
@@ -152,6 +151,7 @@ int main(void)
                     cc,
                     "-std=c99",
                     "-O2",
+                    "-fno-common",
                     "-Wall",
                     "-Wextra",
                     "-Wno-unused-function",

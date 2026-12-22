@@ -39,11 +39,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "port")]
-from build_artifact import sha256, verify_resident_build
+from build_artifact import verify_resident_build
 from prepare_project import load_compat_manifest
 from builder.extract_rom import manifest_text, parse_nitrofs
-from builder.pack import write_pak
 from builder.verify_rom import sha1_of
+from tools.workspace import main_repo_root, sha256_file
 from cia_inputs import (
     ROM_SHA1,
     STOCK_IDENTITIES,
@@ -56,7 +56,9 @@ from cia_inputs import (
     load_recipe,
     parse_unique_id,
     validate_identity_uniqueness,
+    write_pak_v2,
 )
+from tools.workspace import prune_lru, stage_file
 
 CIA_DIR = ROOT / "3ds_port" / "game" / "cia"
 RSF_PATH = CIA_DIR / "pokebw2.rsf"
@@ -318,27 +320,6 @@ def resolve_banner_title_art(cli_override: Path | None, identity: dict | None) -
     return None
 
 
-def _common_repo_root() -> Path | None:
-    """Return the main checkout root when running inside a linked git worktree."""
-    try:
-        out = subprocess.check_output(
-            ["git", "-C", str(ROOT), "rev-parse", "--git-common-dir"],
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if not out:
-        return None
-    common_git = Path(out)
-    if not common_git.is_absolute():
-        common_git = (ROOT / common_git).resolve()
-    else:
-        common_git = common_git.resolve()
-    candidate = common_git.parent
-    return candidate if candidate != ROOT and candidate.is_dir() else None
-
-
 def boundless_scene(variant_id: str) -> Path | None:
     """The Pokémon Y HOME Menu scene for Boundless's banner backdrop, only when asked for.
 
@@ -350,7 +331,7 @@ def boundless_scene(variant_id: str) -> Path | None:
     path = ROOT / "build/banner3d/pokemon-y.cgfx"
     if not path.is_file():
         # (ROM-derived, never committed: a worktree uses the main checkout's, tools/port/banner3d/private_inputs.py)
-        common = _common_repo_root()
+        common = main_repo_root(ROOT)
         if common is not None and (common / "build/banner3d/pokemon-y.cgfx").is_file():
             path = common / "build/banner3d/pokemon-y.cgfx"
     return path if variant_id.startswith("boundless-b2") and path.is_file() else None
@@ -401,7 +382,7 @@ def banner_staleness_reason(
         return f"banner mode is {mode!r} (expected {requested_mode!r})"
     if mode != "3d":
         return None
-    actual_sha = sha256(bnr_path)
+    actual_sha = sha256_file(bnr_path)
     if report.get("banner_sha256") != actual_sha or banner.get("bnr_sha256") != actual_sha:
         return "banner file SHA-256 does not match report.json"
     if not banner.get("title_source") or not banner.get("chime_source"):
@@ -417,7 +398,7 @@ def find_tool(name: str) -> Path | None:
         CIA_TOOLS / "bin" / name,
         CIA_TOOLS / "bin" / f"{name}.exe",
     ]
-    common = _common_repo_root()
+    common = main_repo_root(ROOT)
     if common is not None:
         candidates.extend(
             [
@@ -456,6 +437,29 @@ def build_cia_tools(skip: bool) -> None:
     subprocess.run(["bash", str(script), str(CIA_TOOLS)], check=True)
 
 
+def resolve_build_variant(
+    *,
+    content_version: str | None = None,
+    compat_id: str | None = None,
+    variant_id: str | None = None,
+    game: str | None = None,
+) -> str:
+    """Return canonical telemetry build.variant:
+    'black-2', 'white-2', 'bb2_vol1', 'bb2_vol2', or 'bb2_vol3'.
+    """
+    tokens = " ".join(s.lower() for s in (content_version, compat_id, variant_id) if s)
+    if "vol3" in tokens:
+        return "bb2_vol3"
+    if "vol1" in tokens:
+        return "bb2_vol1"
+    if "vol2" in tokens:
+        return "bb2_vol2"
+    if compat_id is None and "boundless" not in tokens and "bb2" not in tokens:
+        game_tokens = " ".join(s.lower() for s in (game, variant_id) if s)
+        return "white-2" if "white" in game_tokens else "black-2"
+    return "bb2_vol2"
+
+
 def stage_romfs(
     pack: Path | None,
     manifest: Path | None,
@@ -464,6 +468,7 @@ def stage_romfs(
     save_dir: str | None = None,
     compat_id: str | None = None,
     compat_version: str | None = None,
+    build_variant: str | None = None,
 ) -> Path | None:
     if pack is None:
         die("a standalone CIA requires a pack and manifest")
@@ -475,12 +480,14 @@ def stage_romfs(
         shutil.rmtree(ROMFS)
     ROMFS.mkdir(parents=True)
     pak_dest = ROMFS / 'black2-nitrofs-1.pak' if game == "black2" else ROMFS / f"{game}-nitrofs-1.pak"
-    shutil.copy2(pack, pak_dest)
-    shutil.copy2(manifest, ROMFS / "manifest.json")
+    stage_file(pack, pak_dest)
+    stage_file(manifest, ROMFS / "manifest.json")
     if save_dir:
         (ROMFS / "save_dir.txt").write_text(save_dir.rstrip("/") + "\n", encoding="utf-8")
     if compat_id and compat_version:
         (ROMFS / "compat_version.txt").write_text(f"{compat_id} {compat_version}\n", encoding="utf-8")
+    if build_variant:
+        (ROMFS / "build_variant.txt").write_text(build_variant.strip() + "\n", encoding="utf-8")
     pinned_sha1 = (expected_rom_sha1 or ROM_SHA1[game]).lower()
     (ROMFS / "rom_sha1.txt").write_text(pinned_sha1 + "\n", encoding="utf-8")
     (ROMFS / "README.txt").write_text(
@@ -501,17 +508,18 @@ def pack_rom_bytes(
     pak_filename: str,
     rom_sha1: str,
 ) -> tuple[Path, Path]:
-    """Build a canonical v1 .pak and manifest.json directly from patched ROM bytes."""
+    """Build a locality-ordered BW2PAK v2 .pak and manifest.json directly from patched ROM bytes."""
     entries = parse_nitrofs(rom_bytes)
     files = [
         (entry["id"], rom_bytes[entry["offset"]:entry["offset"] + entry["size"]])
         for entry in entries
     ]
+    path_by_id = {entry["id"]: entry["path"] for entry in entries}
     out_dir.mkdir(parents=True, exist_ok=True)
     pack_path = out_dir / pak_filename
     manifest_path = out_dir / "manifest.json"
     with pack_path.open("wb") as handle:
-        write_pak(handle, files, build_id=build_id, rom_sha1=rom_sha1)
+        write_pak_v2(handle, files, build_id=build_id, rom_sha1=rom_sha1, path_by_id=path_by_id)
     manifest_path.write_text(manifest_text(rom_sha1, entries), encoding="utf-8")
     return pack_path, manifest_path
 
@@ -662,10 +670,10 @@ def make_banner(
     )
     provenance = {
         "banner_mode": "flat",
-        "banner_png_sha256": sha256(icon),
-        "chime_sha256": sha256(wav),
+        "banner_png_sha256": sha256_file(icon),
+        "chime_sha256": sha256_file(wav),
         "bnr_bytes": out_bnr.stat().st_size,
-        "bnr_sha256": sha256(out_bnr),
+        "bnr_sha256": sha256_file(out_bnr),
     }
     print(f"Using flat banner {out_bnr}")
     return out_bnr, provenance
@@ -772,13 +780,13 @@ def default_manifest(pack: Path) -> Path:
     return direct
 
 
-def publish_directory(staged, destination):
-    """Publish only a finished package; retain the preceding output as a backup."""
+def publish_directory(staged, destination, *, max_backups: int = 1):
+    """Publish only a finished package; retain at most `max_backups` preceding outputs."""
     if destination.is_symlink():
         raise ValueError("CIA output directory must not be a symlink")
     backup = None
+    parent = ROOT / "build/cia-backups"
     if destination.exists():
-        parent = ROOT / "build/cia-backups"
         parent.mkdir(parents=True, exist_ok=True)
         backup = Path(tempfile.mkdtemp(prefix="cia.", dir=parent))
         backup.rmdir()
@@ -789,6 +797,12 @@ def publish_directory(staged, destination):
         if backup is not None:
             backup.rename(destination)
         raise
+    if backup is not None and max_backups >= 0:
+        if max_backups == 0:
+            shutil.rmtree(backup, ignore_errors=True)
+            backup = None
+        else:
+            prune_lru(parent, max_entries=max_backups, pattern="cia.*")
     return backup
 
 
@@ -799,7 +813,7 @@ def verify_embedded_file(container, asset):
         raise ValueError("cannot verify an empty embedded asset")
     with asset.open("rb") as stream:
         prefix = stream.read(80)
-    expected = sha256(asset)
+    expected = sha256_file(asset)
     overlap, offset = b"", 0
     with container.open("rb") as stream:
         while True:
@@ -987,7 +1001,7 @@ def _resolve_repackage_dirs(
         return staged, out_dir
 
     if not target.is_absolute():
-        common = _common_repo_root()
+        common = main_repo_root(ROOT)
         if common is not None:
             fallback = (common / target).resolve()
             if (
@@ -1067,7 +1081,7 @@ def ensure_fresh_banner(
     banner_provenance = effective_report.get("banner") if isinstance(effective_report, dict) else None
     if not stale_reason and requested_mode == "3d":
         scene = boundless_scene(variant_id)
-        if banner_provenance.get("y_scene_sha256") != (sha256(scene) if scene else None):
+        if banner_provenance.get("y_scene_sha256") != (sha256_file(scene) if scene else None):
             stale_reason = "local Pokémon Y scene changed"
     if stale_reason:
         if requested_mode != "3d":
@@ -1128,7 +1142,7 @@ def ensure_fresh_banner(
     if out_bnr != check_bnr:
         _unlink_if_symlink(out_bnr)
         shutil.copy2(check_bnr, out_bnr)
-    print(f"3D banner up-to-date ({out_bnr.name}, sha256={sha256(out_bnr)[:12]})")
+    print(f"3D banner up-to-date ({out_bnr.name}, sha256={sha256_file(out_bnr)[:12]})")
     return out_bnr, banner_provenance
 
 
@@ -1248,8 +1262,8 @@ def repackage_cia(args: argparse.Namespace) -> Path:
         force=args.force_banner,
     )
 
-    elf_sha_before = sha256(elf)
-    build_rep_sha_before = sha256(elf.parent / "report.json")
+    elf_sha_before = sha256_file(elf)
+    build_rep_sha_before = sha256_file(elf.parent / "report.json")
 
     out_cia = out_dir / cia_filename
     _unlink_if_symlink(out_cia)
@@ -1276,23 +1290,23 @@ def repackage_cia(args: argparse.Namespace) -> Path:
     subprocess.run(cmd, check=True, cwd=staged_dir)
     tmp_cia.replace(out_cia)
 
-    if sha256(elf) != elf_sha_before or sha256(elf.parent / "report.json") != build_rep_sha_before:
+    if sha256_file(elf) != elf_sha_before or sha256_file(elf.parent / "report.json") != build_rep_sha_before:
         die("the resident build changed during packaging")
 
     updated = dict(report)
     updated["build_report_sha256"] = build_rep_sha_before
     updated["elf_sha256"] = elf_sha_before
-    updated["rsf_sha256"] = sha256(rsf_path)
-    updated["smdh_sha256"] = sha256(smdh_path)
+    updated["rsf_sha256"] = sha256_file(rsf_path)
+    updated["smdh_sha256"] = sha256_file(smdh_path)
     updated["save_size_bytes"] = save_size_bytes
     updated["rsf_savedata_size"] = expected_save_data_size
     updated["rsf_use_ext_savedata"] = True
-    updated["banner_sha256"] = sha256(out_bnr)
+    updated["banner_sha256"] = sha256_file(out_bnr)
     if isinstance(banner_provenance, dict):
         updated["banner"] = banner_provenance
     updated["cia_filename"] = cia_filename
     updated["cia_size"] = out_cia.stat().st_size
-    updated["cia_sha256"] = sha256(out_cia)
+    updated["cia_sha256"] = sha256_file(out_cia)
     if compat_id and compat_version:
         updated["compat_id"] = compat_id
         updated["compat_version"] = compat_version
@@ -1377,7 +1391,7 @@ def main() -> None:
                     f"--patched-rom SHA-256 mismatch: got {patched_sha256}, "
                     f"expected {expected_sha256} (from recipe)"
                 )
-            base_sha256 = sha256(rom)
+            base_sha256 = sha256_file(rom)
             if base_sha256 != recipe["base_rom"]["sha256"]:
                 die(
                     f"base ROM SHA-256 mismatch: got {base_sha256}, "
@@ -1507,10 +1521,10 @@ def main() -> None:
             "save_size_bytes": identity.get("save_size_bytes", 524288),
             "rsf_savedata_size": compute_rsf_savedata_size(identity.get("save_size_bytes")),
             "rsf_use_ext_savedata": True,
-            "build_report_sha256": sha256(elf.parent / "report.json"),
-            "elf_sha256": sha256(elf),
-            "pack_sha256": sha256(pack),
-            "manifest_sha256": sha256(manifest),
+            "build_report_sha256": sha256_file(elf.parent / "report.json"),
+            "elf_sha256": sha256_file(elf),
+            "pack_sha256": sha256_file(pack),
+            "manifest_sha256": sha256_file(manifest),
             "rom_sha1": pack_info["rom_sha1"],
             "pack": pack_info,
         }
@@ -1541,6 +1555,13 @@ def main() -> None:
                     banner_source_rom = OUT / "patched-source.nds"
                     banner_source_rom.write_bytes(patch_result["patched_bytes"])
 
+                build_variant = resolve_build_variant(
+                    content_version=recipe.get("content_version") if recipe is not None else None,
+                    compat_id=compat_id,
+                    variant_id=identity.get("variant_id"),
+                    game=game,
+                )
+                inputs["build_variant"] = build_variant
                 romfs = stage_romfs(
                     pack,
                     manifest,
@@ -1549,6 +1570,7 @@ def main() -> None:
                     save_dir=identity["save_dir"],
                     compat_id=compat_id,
                     compat_version=compat_version,
+                    build_variant=build_variant,
                 )
                 if not args.no_hd_intro:
                     import remaster_intro_video
@@ -1562,7 +1584,7 @@ def main() -> None:
                             out_m1v = remaster_intro_video.remaster_movie(
                                 movie_key, narc_bytes, fmv_dir / spec["out_name"]
                             )
-                            fmv_staged[spec["out_name"]] = sha256(out_m1v)
+                            fmv_staged[spec["out_name"]] = sha256_file(out_m1v)
                         except FileNotFoundError as exc:
                             print(
                                 f"[fmv] WARNING: skipping {movie_key} ({exc}); "
@@ -1580,7 +1602,7 @@ def main() -> None:
                         pack_sha256=inputs["pack_sha256"],
                         manifest_sha256=inputs["manifest_sha256"],
                     )
-                    inputs["texcache_sha256"] = sha256(texcache_out)
+                    inputs["texcache_sha256"] = sha256_file(texcache_out)
                 if compat_id is not None and patch_result is not None:
                     stage_hook = ROOT / "compat" / compat_id / "tools" / "stage_romfs.py"
                     if stage_hook.is_file():
@@ -1592,7 +1614,7 @@ def main() -> None:
                         extra_staged = mod.stage_extra_romfs(patch_result["patched_bytes"], romfs)
                         inputs["compat_romfs_extras"] = extra_staged
                 staged_pak = romfs / identity["pak_filename"]
-                if sha256(staged_pak) != inputs["pack_sha256"] or sha256(romfs / "manifest.json") != inputs["manifest_sha256"]:
+                if sha256_file(staged_pak) != inputs["pack_sha256"] or sha256_file(romfs / "manifest.json") != inputs["manifest_sha256"]:
                     die("game assets changed while staging")
                 rsf = write_working_rsf(romfs, identity=identity)
                 build_cia_tools(skip=args.skip_tools)
@@ -1615,20 +1637,20 @@ def main() -> None:
                 if patch_result is not None and banner_source_rom.exists():
                     banner_source_rom.unlink()
 
-                if sha256(elf) != inputs["elf_sha256"] or sha256(elf.parent / "report.json") != inputs["build_report_sha256"]:
+                if sha256_file(elf) != inputs["elf_sha256"] or sha256_file(elf.parent / "report.json") != inputs["build_report_sha256"]:
                     die("the resident build changed during packaging")
 
                 bannertool = find_tool("bannertool")
                 inputs.update(
                     result="built",
                     cia_filename=cia_filename,
-                    cia_sha256=sha256(result),
-                    rsf_sha256=sha256(rsf),
-                    smdh_sha256=sha256(smdh),
-                    banner_sha256=sha256(banner),
+                    cia_sha256=sha256_file(result),
+                    rsf_sha256=sha256_file(rsf),
+                    smdh_sha256=sha256_file(smdh),
+                    banner_sha256=sha256_file(banner),
                     banner=banner_provenance,
-                    makerom_sha256=sha256(find_tool("makerom")),
-                    bannertool_sha256=sha256(bannertool) if bannertool else None,
+                    makerom_sha256=sha256_file(find_tool("makerom")),
+                    bannertool_sha256=sha256_file(bannertool) if bannertool else None,
                     embedded_pack_offset=verify_embedded_file(result, pack),
                     embedded_manifest_offset=verify_embedded_file(result, manifest),
                     embedded_save_dir_offset=verify_embedded_file(result, romfs / "save_dir.txt"),

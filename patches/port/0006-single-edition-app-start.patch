@@ -1,0 +1,24 @@
+diff --git a/port/game/app/start.c b/port/game/app/start.c
+index 44a7e1c857..01dd97040c 100644
+--- a/port/game/app/start.c
++++ b/port/game/app/start.c
+@@ -37,15 +37,15 @@ void NitroPort_Start(const char *pakPath, const char *manifestPath, const char *
+         pak = NitroPort_OpenRom(NitroPort_GameFile());
+     } else {
+         NitroPort_Log("[pokebw2] opening the data pack %s", pakPath);
++#if defined(BLACK2)
+         pak = NitroPort_OpenPak(pakPath, manifestPath, BW2_PAK_BUILD_ID_BLACK2);
+-    }
+-    if (pak == PAK_ERR_BUILD_ID) {
+-        /* A White 2 pack: the same program plays both. */
++#else
+         pak = NitroPort_OpenPak(pakPath, manifestPath, BW2_PAK_BUILD_ID_WHITE2);
+-        sPakIsWhite2 = 1;
++#endif
+     }
+     if (pak != PAK_OK) {
+         NitroPort_Log("[nitro] cannot open the data pack %s (error %d)", pakPath, (int)pak);
++        return;
+     } else {
+         NitroPort_Log("[pokebw2] data pack opened");
+     }

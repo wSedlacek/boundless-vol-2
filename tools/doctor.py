@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +68,33 @@ def main() -> int:
 
     print("=== boundless-vol-2 doctor (NDS + 3DS + Web) ===")
 
+    # Proto toolchain pins (.prototools)
+    proto_shims = (Path.home() / ".proto" / "shims", Path.home() / ".proto" / "bin")
+    proto_bin = _check_bin("proto", proto_shims)
+    row(proto_bin is not None, "Toolchain: proto", proto_bin or "not found (https://moonrepo.dev/proto)", optional=True)
+    prototools_path = ROOT / ".prototools"
+    pinned_tools: dict[str, str] = {}
+    if prototools_path.is_file():
+        raw_pins = tomllib.loads(prototools_path.read_text(encoding="utf-8"))
+        pinned_tools = {k: v for k, v in raw_pins.items() if isinstance(v, str)}
+        for tool, expected in pinned_tools.items():
+            cand = _check_bin(tool, proto_shims)
+            actual = None
+            if cand is not None:
+                try:
+                    out = subprocess.check_output([cand, "--version"], text=True, stderr=subprocess.STDOUT, timeout=5).strip()
+                    m = re.search(r"\d+\.\d+\.\d+", out)
+                    actual = m.group(0) if m else out.split()[-1].removeprefix("v")
+                except (OSError, subprocess.SubprocessError):
+                    actual = None
+            matches = actual == expected
+            detail = (
+                f"{actual} ({cand})"
+                if matches
+                else f"expected {expected}, got {actual or 'missing'} — run `proto install`"
+            )
+            row(matches, f"proto: {tool}", detail, optional=True)
+
     # Python & deps (check current worktree or main checkout venv)
     venv_py = next((base / ".venv" / "bin" / "python3" for base in search_roots() if (base / ".venv" / "bin" / "python3").is_file()), None)
     row(venv_py is not None, "Python venv", str(venv_py) if venv_py else "run `make setup`")
@@ -76,6 +105,20 @@ def main() -> int:
             stderr=subprocess.DEVNULL,
         ).returncode == 0
         row(deps_ok, "Python deps", "ndspy, capstone, pillow" if deps_ok else "run `make setup`")
+        if "python" in pinned_tools:
+            try:
+                venv_out = subprocess.check_output([str(venv_py), "--version"], text=True, stderr=subprocess.STDOUT, timeout=5).strip()
+                m = re.search(r"\d+\.\d+\.\d+", venv_out)
+                venv_ver = m.group(0) if m else venv_out
+            except (OSError, subprocess.SubprocessError):
+                venv_ver = None
+            if venv_ver and venv_ver != pinned_tools["python"]:
+                row(
+                    False,
+                    "Python venv version",
+                    f"{venv_ver} (differs from .prototools {pinned_tools['python']} — rerun `make setup`)",
+                    optional=True,
+                )
 
     # NDS / Web CLI tools
     for tool, extra, probe in (

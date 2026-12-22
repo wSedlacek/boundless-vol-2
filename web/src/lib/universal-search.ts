@@ -590,12 +590,12 @@ function buildStaticGuideEntries(
   });
   pushSection({
     uid: 'sec:vault',
-    title: 'Save Backup Vault & Memory Link',
-    subtitle: 'Local IndexedDB .sav snapshots & instant Unova Memory Link unlock',
+    title: 'Save Backup Vault',
+    subtitle: 'Local IndexedDB .sav snapshots & restore',
     badge: 'Tool',
     badgeTone: 'emerald',
-    keywords: 'save backup vault memory link snapshots indexeddb restore',
-    codes: ['vault', 'memorylink'],
+    keywords: 'save backup vault snapshots indexeddb restore',
+    codes: ['vault'],
     iconId: 'save',
     boost: 19,
     action: { kind: 'view', view: 'profile', profileTab: 'vault' },

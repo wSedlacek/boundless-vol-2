@@ -102,6 +102,7 @@ typedef struct NitroOtelResource {
     char serviceVersion[48];
     char instanceId[24];
     char variant[32];
+    char buildVariant[24];
     char deviceModel[32];
     char buildProfile[16];
     char pakSource[12];
@@ -554,6 +555,7 @@ typedef uint32_t (*NitroOtelClockU32Fn)(void);
 /* ---- Lifecycle & configuration (otel_3ds.c) ---- */
 void NitroPort_OtelInit(const char *runtimeDir, const char *variant,
                         const char *deviceModel, const char *buildProfile);
+void NitroPort_OtelSetBuildVariant(const char *buildVariant);
 void NitroPort_OtelSetClocks(NitroOtelClockU32Fn frameFn, NitroOtelClockU32Fn vblankFn);
 void NitroPort_OtelSetScreenSink(NitroOtelScreenSinkFn sinkFn);
 void NitroPort_OtelSetQuietCheck(NitroOtelQuietCheckFn quietFn);
@@ -680,6 +682,7 @@ const char *NitroOtel_BattleKindName(uint8_t battleKind);
 const char *NitroOtel_BattleStyleName(uint8_t battleStyle);
 const char *NitroOtel_Filter2dName(uint8_t filter2d);
 const char *NitroOtel_Filter3dName(uint8_t filter3d);
+const char *NitroOtel_CanonicalBuildVariant(const char *buildVariant, const char *variant);
 
 /* Rotate telemetry.otel.jsonl -> telemetry_prev.otel.jsonl .. telemetry_prev_11.otel.jsonl */
 void NitroOtel_RotateFiles(const char *runtimeDir);

@@ -4,14 +4,13 @@
 Reuses the Vol. 3 dual-ROM `.pak` (`build/vol3/black2-nitrofs-1.pak`), the
 compiled Vol. 3 resident ELF (`build/project/black2-boundless-vol3/resident/`),
 and the Boundless autoload tables (`boundless_al{4,6,8}.bin`, `boundless_ost_wild.bin`)
-of the Vol. 2 ROM the pak was built from, to emit `build/cia-variants/boundless-vol3/boundless-vol3.cia`
+of the Vol. 2 ROM the pak was built from, to emit `build/cia-variants/boundless-vol3/bb2_vol3.cia`
 with its own Title ID (`000400000F930000`) and save folder (`boundless-vol3`)
 so Vol. 3 installs cleanly side-by-side with Vol. 2 on a New 3DS HOME Menu.
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.util
 import json
 import os
@@ -32,18 +31,10 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_PAK_BUILD_ID,
 )
 from tools.port import build_cia, build_texcache, remaster_intro_video  # noqa: E402
-from tools.workspace import common_repo_root  # noqa: E402
+from tools.workspace import main_repo_root, sha1_file, sha256_file  # noqa: E402
 
 # Matches SAVE_BYTES in compat/boundless-vol3/patches/0001-vol3-core-hooks.patch.
 VOL3_SAVE_BYTES = 2 * 1024 * 1024
-
-
-def _digest(path: Path, algo: str = "sha256") -> str:
-    h = hashlib.new(algo)
-    with path.open("rb") as fp:
-        while chunk := fp.read(4 * 1024 * 1024):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def _load_compat_stage_hook():
@@ -85,10 +76,11 @@ def stage_vol3_romfs(pak_path: Path, vol2_rom: Path, vol3_cia_dir: Path) -> Path
             raise FileNotFoundError(f"Missing Vol. 3 pack asset {src_meta} (re-run `make 3ds-vol3-pak`)")
         shutil.copy2(src_meta, romfs_dir / name)
 
-    # 5. Stamp Vol. 3 compat version & isolated save directory
+    # 5. Stamp Vol. 3 compat version, build variant & isolated save directory
     (romfs_dir / "compat_version.txt").write_text(
         f"{VOL3_COMPAT_ID} {VOL3_COMPAT_VERSION}\n", encoding="utf-8"
     )
+    (romfs_dir / "build_variant.txt").write_text("bb2_vol3\n", encoding="utf-8")
     (romfs_dir / "save_dir.txt").write_text(
         f"sdmc:/3ds/pokebw-3ds/{VOL3_COMPAT_ID}\n", encoding="utf-8"
     )
@@ -122,7 +114,7 @@ def main() -> int:
             f"ELF local_3d_bgs={elf_report.get('local_3d_bgs')!r}. Rebuild with one LOCAL_3D_BGS setting."
         )
     vol2_rom = Path(pak_meta["vol2_rom"])
-    if _digest(vol2_rom, "sha1") != pak_meta["vol2_sha1"]:
+    if sha1_file(vol2_rom) != pak_meta["vol2_sha1"]:
         raise RuntimeError(f"{vol2_rom} changed since the Vol. 3 pak was built; run `make 3ds-vol3-pak` again")
 
     cia_dir = args.output_dir.resolve()
@@ -137,7 +129,7 @@ def main() -> int:
         "product_code": VOL3_CIA_PRODUCT_CODE,
         "save_dir": VOL3_COMPAT_ID,
         "elf": str(elf_path),
-        "elf_sha256": _digest(elf_path),
+        "elf_sha256": sha256_file(elf_path),
         "pak": str(args.pak.resolve()),
         "pak_size_bytes": args.pak.stat().st_size,
         "romfs_dir": str(romfs_dir),
@@ -149,11 +141,12 @@ def main() -> int:
     # whose banner/icon may predate the current title art.
     build_cia.OUT = cia_dir
     build_cia.HOME_ART = cia_dir / "home-menu-art"
+    cia_stem = "bb2_vol3_3d" if args.local_3d_bgs else "bb2_vol3"
     identity = {
         "game_id": "black2",
         "variant_id": VOL3_COMPAT_ID,
         "kyurem": "black",
-        "cia_filename": f"{VOL3_COMPAT_ID}.cia",
+        "cia_filename": f"{cia_stem}.cia",
         "rsf_title": "Boundless Black Vol. III",
         "product_code": VOL3_CIA_PRODUCT_CODE,
         "unique_id": "0xF9300",
@@ -174,11 +167,11 @@ def main() -> int:
     if args.stage_only:
         return 0
 
-    cia_out = cia_dir / f"{VOL3_COMPAT_ID}.cia"
+    cia_out = cia_dir / f"{cia_stem}.cia"
     # A failed or skipped package step must not leave an older CIA for install-3ds-vol3.
     cia_out.unlink(missing_ok=True)
     makerom_cands = [ROOT / "build/cia-tools/bin/makerom"]
-    common = common_repo_root()
+    common = main_repo_root()
     if common is not None:
         makerom_cands.append(common / "build/cia-tools/bin/makerom")
     makerom = next((p for p in makerom_cands if p.is_file()), None)
@@ -188,10 +181,10 @@ def main() -> int:
         [
             str(makerom), "-f", "cia", "-o", str(cia_out.resolve()),
             "-target", "t", "-exefslogo",
-            "-rsf", str((cia_dir / f"{VOL3_COMPAT_ID}.rsf").resolve()),
+            "-rsf", str((cia_dir / f"{cia_stem}.rsf").resolve()),
             "-elf", str(elf_path.resolve()),
-            "-icon", str((cia_dir / f"{VOL3_COMPAT_ID}.smdh").resolve()),
-            "-banner", str((cia_dir / f"{VOL3_COMPAT_ID}.bnr").resolve()),
+            "-icon", str((cia_dir / f"{cia_stem}.smdh").resolve()),
+            "-banner", str((cia_dir / f"{cia_stem}.bnr").resolve()),
         ],
         cwd=cia_dir,
         check=True,

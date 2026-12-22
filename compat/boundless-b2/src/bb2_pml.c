@@ -378,7 +378,7 @@ uint32_t bb2_get_level_cap(uint32_t badge_mask)
     return cap;
 }
 
-uint32_t bb2_grow_table_get_lv_exp(const uint32_t *cache, uint32_t level)
+uint32_t bb2_grow_table_get_lv_exp(const unsigned int *cache, uint32_t level)
 {
     if (level <= 100u) {
         return cache[level];
@@ -472,7 +472,7 @@ bool bb2_toxtricity_nature_matches(uint32_t form_idx, uint32_t nature)
 #define AL4_TR_BACK_SPRITES     0x0221C850u /* 36 * 4B */
 #define AL4_TR_BACK_COUNT       36u
 
-bool bb2_item_get_ext_graphics_id(uint16_t item, uint32_t is_palette, uint32_t *out_id)
+bool bb2_item_get_ext_graphics_id(uint16_t item, uint32_t is_palette, unsigned int *out_id)
 {
     int32_t idx = bb2_item_ext_dense_index(item);
     if (idx < 0) return false;
@@ -546,7 +546,7 @@ int bb2_boss_trainer_find(uint16_t trainer_id, uint8_t *out_slots)
     return -1;
 }
 
-bool bb2_voice_get_resource(uint16_t species, uint16_t form, uint32_t *out_wave_arc)
+bool bb2_voice_get_resource(uint16_t species, uint16_t form, unsigned int *out_wave_arc)
 {
     Bb2FormAsset asset;
     if (bb2_find_form_asset(species, form, &asset) && asset.voice_id != 0xFFFFu) {

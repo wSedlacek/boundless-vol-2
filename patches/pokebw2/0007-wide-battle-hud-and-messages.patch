@@ -1,5 +1,5 @@
 diff --git a/include/battle/view/view_core.h b/include/battle/view/view_core.h
-index 45e02d1..b75ffb7 100644
+index 45e02d168e..b75ffb7e60 100644
 --- a/include/battle/view/view_core.h
 +++ b/include/battle/view/view_core.h
 @@ -91,6 +91,9 @@ BattleViewUpperScreen *BattleViewUpperScreen_Create(BattleViewCore *core, Battle
@@ -13,7 +13,7 @@ index 45e02d1..b75ffb7 100644
  BOOL BattleViewUpperScreen_WaitEncounter(BattleViewUpperScreen *upperScreen);
  void BattleViewUpperScreen_PrintMessageAtOnce(BattleViewUpperScreen *upperScreen, const StringBuf *stringBuffer);
 diff --git a/src/battle/ai/ai_trainer_ai.c b/src/battle/ai/ai_trainer_ai.c
-index a67b31e..0493166 100644
+index a67b31e995..0493166bc4 100644
 --- a/src/battle/ai/ai_trainer_ai.c
 +++ b/src/battle/ai/ai_trainer_ai.c
 @@ -1007,7 +1007,13 @@ void CheckMove(VM *vm, TrainerAIContext *work, u32 op) {
@@ -59,7 +59,7 @@ index a67b31e..0493166 100644
      BOOL end = FALSE;
  
 diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
-index 376dd6b..b5d608d 100644
+index 376dd6b52d..b5d608d295 100644
 --- a/src/battle/battle_main.c
 +++ b/src/battle/battle_main.c
 @@ -2,6 +2,9 @@
@@ -94,7 +94,7 @@ index 376dd6b..b5d608d 100644
      }
      return FALSE;
 diff --git a/src/battle/select/select_bag_main.c b/src/battle/select/select_bag_main.c
-index 17966e9..069bfd5 100644
+index 17966e96fe..069bfd5d4a 100644
 --- a/src/battle/select/select_bag_main.c
 +++ b/src/battle/select/select_bag_main.c
 @@ -88,8 +88,15 @@ static int (*const sBattleBagStateFuncs[])(BattleBagWork *work) = {
@@ -124,7 +124,7 @@ index 17966e9..069bfd5 100644
      GFL_TCBRemove(tcb);
      GFL_HeapFree(work);
 diff --git a/src/battle/select/select_party_list_main.c b/src/battle/select/select_party_list_main.c
-index 0bd9853..4b6e33d 100644
+index 0bd9853690..4b6e33d2b4 100644
 --- a/src/battle/select/select_party_list_main.c
 +++ b/src/battle/select/select_party_list_main.c
 @@ -205,9 +205,17 @@ static int (*const sBattlePartyListStateFunctions[])(BattlePartyListWork *work)
@@ -156,7 +156,7 @@ index 0bd9853..4b6e33d 100644
      GFL_TCBRemove(tcb);
      GFL_HeapFree(work);
 diff --git a/src/battle/view/view_cell_actor.c b/src/battle/view/view_cell_actor.c
-index f69d60f..fd1de4f 100644
+index f69d60f36c..fd1de4fff8 100644
 --- a/src/battle/view/view_cell_actor.c
 +++ b/src/battle/view/view_cell_actor.c
 @@ -19,6 +19,9 @@
@@ -270,7 +270,7 @@ index f69d60f..fd1de4f 100644
      CellActor_RestartAnim(work->popup[1].actor);
      BattleViewCellActor_PrintPopupMessage(work, number, font);
 diff --git a/src/battle/view/view_gauge.c b/src/battle/view/view_gauge.c
-index 2a7d2ed..ba8a267 100644
+index 2a7d2ed284..ba8a267263 100644
 --- a/src/battle/view/view_gauge.c
 +++ b/src/battle/view/view_gauge.c
 @@ -35,6 +35,9 @@
@@ -302,7 +302,7 @@ index 2a7d2ed..ba8a267 100644
      pos.y = y;
      if (gauge->entries[index].nameActor != NULL) {
 diff --git a/src/battle/view/view_input.c b/src/battle/view/view_input.c
-index 56f496f..ea28612 100644
+index 56f496fcc6..ea28612f62 100644
 --- a/src/battle/view/view_input.c
 +++ b/src/battle/view/view_input.c
 @@ -48,6 +48,43 @@
@@ -587,7 +587,7 @@ index 56f496f..ea28612 100644
  
  // Starts the flash of a pressed button and locks the input until it ends. Returns -1, or index when there are no
 diff --git a/src/battle/view/view_upper_screen.c b/src/battle/view/view_upper_screen.c
-index 7de189f..c589735 100644
+index 7de189f26b..c5897350d0 100644
 --- a/src/battle/view/view_upper_screen.c
 +++ b/src/battle/view/view_upper_screen.c
 @@ -35,6 +35,52 @@
@@ -770,7 +770,7 @@ index 7de189f..c589735 100644
      BmpWindow_FlushChar(upperScreen->messageWindow);
  }
 diff --git a/src/move_effect/move_effect_battle_view_effect_vm.c b/src/move_effect/move_effect_battle_view_effect_vm.c
-index 530321d..6dadc71 100644
+index 530321d265..6dadc71a0d 100644
 --- a/src/move_effect/move_effect_battle_view_effect_vm.c
 +++ b/src/move_effect/move_effect_battle_view_effect_vm.c
 @@ -1948,13 +1948,165 @@ static BOOL BattleViewEffectVM_CommandDeleteMultiCellSprite(VM *vm, void *env) {

@@ -24,10 +24,8 @@ import json
 import os
 from pathlib import Path
 import re
-import secrets
 import shutil
 import signal
-import statistics
 import struct
 import subprocess
 import sys
@@ -89,7 +87,7 @@ TARGETS = {
         'cxi': BUILD / 'replays/apps/boundless-vol3-debug.cxi',
         'elf': BUILD / 'project/black2-boundless-vol3/resident-debug/black2-resident.elf',
         'cia_dir': BUILD / 'cia-variants/boundless-vol3',
-        'cia_stem': 'boundless-vol3',
+        'cia_stem': 'bb2_vol3',
         'profile_rel': '3ds/pokebw-3ds/boundless-vol3',
         'sd_dir': AZAHAR_SDMC / '3ds/pokebw-3ds/boundless-vol3',
         'expected_save_size': SAVE_SIZE_VOL3,
@@ -570,7 +568,7 @@ def ensure_debug_cxi(target: dict) -> Path:
             f'Build it with: python3 tools/port/build_sdk.py --compat boundless-b2 --debug'
         )
     if not cia_dir.is_dir():
-        common = build_cia._common_repo_root()
+        common = build_cia.main_repo_root()
         if common is not None:
             try:
                 rel = cia_dir.resolve().relative_to(ROOT.resolve())
@@ -609,16 +607,40 @@ def ensure_debug_cxi(target: dict) -> Path:
         report=report,
     )
 
-    deps = [elf, rsf, smdh, bnr]
-    if cxi.is_file() and all(cxi.stat().st_mtime_ns >= d.stat().st_mtime_ns for d in deps):
-        return cxi
+    from tools.workspace import global_store_dir, prune_lru, sha256_file
 
-    lock_path = cxi.with_suffix('.cxi.lock')
+    store_dir = global_store_dir('debug-cxi')
+    key_h = hashlib.sha256()
+    key_h.update(f'{stem}\0'.encode('utf-8'))
+    for dep in (elf, rsf, smdh, bnr):
+        key_h.update(dep.name.encode('utf-8'))
+        key_h.update(b'\0')
+        key_h.update(sha256_file(dep).encode('ascii'))
+        key_h.update(b'\0')
+    romfs_manifest = cia_dir / 'romfs' / 'manifest.json'
+    if romfs_manifest.is_file():
+        key_h.update(sha256_file(romfs_manifest).encode('ascii'))
+    elif report.get('recipe', {}).get('final_rom_sha256'):
+        key_h.update(str(report['recipe']['final_rom_sha256']).encode('ascii'))
+    else:
+        pak = cia_dir / 'romfs' / f'{game}-nitrofs-1.pak'
+        if pak.is_file():
+            st = pak.stat()
+            key_h.update(f'{st.st_size}:{st.st_mtime_ns}'.encode('ascii'))
+    cached_cxi = store_dir / f'{cxi.stem}-{key_h.hexdigest()[:16]}.cxi'
+    if cached_cxi.is_file():
+        try:
+            os.utime(cached_cxi, None)
+        except OSError:
+            pass
+        return cached_cxi
+
+    lock_path = store_dir / f'.{cached_cxi.name}.lock'
     with lock_path.open('a') as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-        if cxi.is_file() and all(cxi.stat().st_mtime_ns >= d.stat().st_mtime_ns for d in deps):
-            return cxi
-        fd, tmp_name = tempfile.mkstemp(prefix=f'.{cxi.name}.', suffix='.tmp', dir=cxi.parent)
+        if cached_cxi.is_file():
+            return cached_cxi
+        fd, tmp_name = tempfile.mkstemp(prefix=f'.{cached_cxi.name}.', suffix='.tmp', dir=store_dir)
         os.close(fd)
         tmp = Path(tmp_name)
         tmp.unlink(missing_ok=True)
@@ -633,11 +655,12 @@ def ensure_debug_cxi(target: dict) -> Path:
                 cwd=cia_dir,
                 check=True,
             )
-            tmp.replace(cxi)
+            tmp.replace(cached_cxi)
         except Exception:
             tmp.unlink(missing_ok=True)
             raise
-    return cxi
+        prune_lru(store_dir, max_entries=4, pattern='*.cxi')
+    return cached_cxi
 
 
 @contextmanager

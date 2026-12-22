@@ -247,11 +247,6 @@ class CheckpointSaveArchiveTests(unittest.TestCase):
         self.assertIn("ROMFS_WIDE_ART_DIR", patch_0005)
         self.assertIn("romfs:/wide", patch_0005)
 
-        patch_0006 = (ROOT / "patches/port/0006-classic-app-pipeline.patch").read_text(
-            encoding="utf-8"
-        )
-        self.assertNotIn("+    RomPick_OfferTwilightSave", patch_0006)
-
         patch_0008 = (ROOT / "patches/port/0008-resident-3ds-runtime-and-threading.patch").read_text(
             encoding="utf-8"
         )

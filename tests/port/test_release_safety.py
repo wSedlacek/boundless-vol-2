@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools' / 'port')]
 import build_cia
-from build_artifact import sha256, verify_resident_build
+from build_artifact import sha256_file, verify_resident_build
 from builder.pack import write_pak
 from cia_inputs import inspect_pack, ROM_SHA1
 from deploy_resident import commit_install
@@ -30,12 +30,12 @@ class ReleaseSafetyTests(unittest.TestCase):
             (root / 'black2-resident.3dsx').write_bytes(b'3DSXfixture')
             report = {'game': 'black2', 'build': 'pass', 'exit_code': 0, 'debug': False,
                       'undefined_symbols': [], 'platform_overrides': {'NitroPort_HeapFree': 'T'},
-                      'lock_sha256': sha256(ROOT / 'upstream.lock'),
-                      'builder_sha256': sha256(ROOT / 'tools/port/build_sdk.py'),
-                      'patch_sha256': {p: sha256(ROOT / p) for p in PATCHES},
-                      'project_files_sha256': {p: sha256(ROOT / p) for p in PROJECT_FILES},
-                      'elf_sha256': sha256(root / 'black2-resident.elf'),
-                      '3dsx_sha256': sha256(root / 'black2-resident.3dsx')}
+                      'lock_sha256': sha256_file(ROOT / 'upstream.lock'),
+                      'builder_sha256': sha256_file(ROOT / 'tools/port/build_sdk.py'),
+                      'patch_sha256': {p: sha256_file(ROOT / p) for p in PATCHES},
+                      'project_files_sha256': {p: sha256_file(ROOT / p) for p in PROJECT_FILES},
+                      'elf_sha256': sha256_file(root / 'black2-resident.elf'),
+                      '3dsx_sha256': sha256_file(root / 'black2-resident.3dsx')}
             path = root / 'report.json'
             path.write_text(json.dumps(report))
             verify_resident_build(path)
@@ -51,7 +51,7 @@ class ReleaseSafetyTests(unittest.TestCase):
 
             tainted_elf = bytes(elf) + b'\0/ws/debug\0battle.trigger\0'
             (root / 'black2-resident.elf').write_bytes(tainted_elf)
-            path.write_text(json.dumps(dict(report, elf_sha256=sha256(root / 'black2-resident.elf'))))
+            path.write_text(json.dumps(dict(report, elf_sha256=sha256_file(root / 'black2-resident.elf'))))
             with self.assertRaisesRegex(ValueError, 'forbidden testbed strings'):
                 verify_resident_build(path)
 
@@ -127,13 +127,24 @@ class ReleaseSafetyTests(unittest.TestCase):
                     build_cia.publish_directory(staged, destination)
             self.assertEqual((destination / 'old.cia').read_bytes(), b'old package')
 
+            # Successful repeated publications prune older cia-backups beyond max_backups=1.
+            with mock.patch.object(build_cia, 'ROOT', root):
+                for idx in range(3):
+                    nxt = root / f'stage-{idx}'
+                    nxt.mkdir()
+                    (nxt / 'new.cia').write_bytes(f'pkg-{idx}'.encode())
+                    build_cia.publish_directory(nxt, destination)
+                backups = list((root / 'build/cia-backups').glob('cia.*'))
+                self.assertEqual(len(backups), 1)
+                self.assertEqual((destination / 'new.cia').read_bytes(), b'pkg-2')
+
     def test_install_refuses_a_save_changed_after_conversion(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             save, backup = root / 'save.sav', root / 'backup'
             backup.mkdir()
             save.write_bytes(b'old save')
-            expected = {save: sha256(save)}
+            expected = {save: sha256_file(save)}
             save.write_bytes(b'new player progress')
             with self.assertRaisesRegex(ValueError, 'changed since'):
                 commit_install({save: b'converted old save'}, backup, expected=expected)
@@ -215,6 +226,7 @@ class ReleaseSafetyTests(unittest.TestCase):
             'LOCAL_FEATURES_MK': 'patches/local/foo.mk',
         })
         self.assertEqual(clean['LOCAL_3D_BGS'], '0')
+        self.assertEqual(clean['PUBLIC_RELEASE'], '1')
         self.assertNotIn('BOUNDLESS_LOCAL_EXTENSION', clean)
         self.assertNotIn('BOUNDLESS_LOCAL_3D_BGS', clean)
         self.assertNotIn('LOCAL_FEATURES_MK', clean)
@@ -262,6 +274,18 @@ class ReleaseSafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'local 3D backgrounds'):
                 release_cia.verify_clean_elf_report(rep_path)
 
+            ls_rep_path = root / 'livesync_local_report.json'
+            ls_rep_path.write_text(json.dumps({
+                'game': 'black2',
+                'build': 'pass',
+                'exit_code': 0,
+                'debug': False,
+                'local_3d_bgs': False,
+                'livesync_autostart_default': True,
+            }))
+            with self.assertRaisesRegex(RuntimeError, 'LiveSync autostart enabled by default'):
+                release_cia.verify_clean_elf_report(ls_rep_path)
+
             # Verify staged CIA pak inspection catches 3D BGs in RomFS even if report looks clean.
             stage = root / 'stage'
             romfs = stage / 'romfs'
@@ -286,7 +310,7 @@ class ReleaseSafetyTests(unittest.TestCase):
                 'elf_sha256': 'abc123',
             }))
             (stage / 'report.json').write_text(json.dumps({
-                'build_report_sha256': sha256(clean_elf_rep),
+                'build_report_sha256': sha256_file(clean_elf_rep),
                 'elf_sha256': 'abc123',
                 'recipe': {'final_rom_sha256': 'nds-sha-ok'},
             }))

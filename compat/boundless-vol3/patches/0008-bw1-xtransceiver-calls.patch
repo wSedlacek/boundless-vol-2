@@ -1,4 +1,5 @@
 diff --git a/src/communication/xtransceiver/local/local_character.c b/src/communication/xtransceiver/local/local_character.c
+index 2cc2e7683c..20c33a8c7f 100644
 --- a/src/communication/xtransceiver/local/local_character.c
 +++ b/src/communication/xtransceiver/local/local_character.c
 @@ -23,6 +23,7 @@
@@ -9,7 +10,7 @@ diff --git a/src/communication/xtransceiver/local/local_character.c b/src/commun
  
  // The faces of the upper screen of the Xtransceiver's calls with the game's characters, named after the ROM's
  // "local_tvt_chara.c". A face is a person in front of a background, both 256-color BG characters, with cell actors
-@@ -121,9 +122,9 @@
+@@ -121,9 +122,9 @@ struct LocalXtransceiverCharacter {
  // The files of a person: the palette and the characters, which the second frame follows, and the cell actor
  // resources of the eyes and mouth
  struct LocalXtransceiverPersonFiles {
@@ -22,11 +23,10 @@ diff --git a/src/communication/xtransceiver/local/local_character.c b/src/commun
  };
  
  struct LocalXtransceiverBackgroundFiles {
-@@ -207,6 +208,41 @@
-         { { 145, 146 }, { 147, 148 }, { 149, 150 } }, { { 151, 152 }, { 153, 154 }, { 155, 156 } },
+@@ -208,6 +209,41 @@ static const LocalXtransceiverBackgroundFiles
          { { 157, 158 }, { 159, 160 }, { 161, 162 } },
      };
-+
+ 
 +// Act I's BW1 faces and backgrounds, from BW1's own Xtransceiver files appended after BW2's
 +#define BW1_FILE(n) (VOL3_BW1_XTRANS_GFX_BASE + (n))
 +#define BW1_PERSON_PLAYER (VOL3_BW1_XTRANS_PERSON_BASE + 0)
@@ -61,10 +61,11 @@ diff --git a/src/communication/xtransceiver/local/local_character.c b/src/commun
 +    }
 +    return &sLocalXtransceiverBackgroundFiles[face->background][time];
 +}
- 
++
  LocalXtransceiverCharacter *LocalXtransceiverCharacter_Create(const LocalXtransceiverCharacterSetup *setup,
                                                                HeapID heapId) {
-@@ -434,6 +470,12 @@
+     LocalXtransceiverCharacter *character =
+@@ -434,6 +470,12 @@ static LocalXtransceiverFace *LocalXtransceiverFace_Create(LocalXtransceiverChar
      if (face->person == LOCAL_XTRANSCEIVER_PERSON_PLAYER && getTrainerGender(character->setup.playerInfo) == 1) {
          face->person = LOCAL_XTRANSCEIVER_PERSON_PLAYER_FEMALE;
      }
@@ -77,7 +78,7 @@ diff --git a/src/communication/xtransceiver/local/local_character.c b/src/commun
      LocalXtransceiverFace_LoadGraphics(face, character, heapId);
      LocalXtransceiverFace_LoadPalettes(face, character, heapId);
      LocalXtransceiverFace_CreateName(face, character, heapId);
-@@ -470,7 +512,7 @@
+@@ -470,7 +512,7 @@ static void LocalXtransceiverFace_Update(LocalXtransceiverFace *face) {
      case FACE_STATE_READ_PERSON:
          face->step = 0;
          LocalXtransceiverFace_ReadChars(face, face->character->arc,
@@ -86,7 +87,7 @@ diff --git a/src/communication/xtransceiver/local/local_character.c b/src/commun
          face->state = FACE_STATE_COPY_PERSON;
          break;
      case FACE_STATE_COPY_PERSON:
-@@ -488,7 +530,7 @@
+@@ -488,7 +530,7 @@ static void LocalXtransceiverFace_Update(LocalXtransceiverFace *face) {
          face->step = 0;
          LocalXtransceiverFace_ReadChars(
              face, face->character->arc,
@@ -95,7 +96,7 @@ diff --git a/src/communication/xtransceiver/local/local_character.c b/src/commun
          face->state = FACE_STATE_COPY_BACKGROUND;
          break;
      case FACE_STATE_COPY_BACKGROUND:
-@@ -564,10 +606,10 @@
+@@ -564,10 +606,10 @@ static void LocalXtransceiverFace_LoadPalettes(LocalXtransceiverFace *face, Loca
          height = 12;
      }
  
@@ -108,7 +109,7 @@ diff --git a/src/communication/xtransceiver/local/local_character.c b/src/commun
                           2, 0, face->index * 0x200 + 0x6000, 0x200, heapId);
      GFL_BGSystemSetScriptPaletteNumber(2, (face->index % 2) * 16, (face->index / 2) * height, 16, height, face->index);
      GFL_BGSystemSetScriptPaletteNumber(3, (face->index % 2) * 16, (face->index / 2) * height, 16, height, face->index);
-@@ -588,20 +630,20 @@
+@@ -588,20 +630,20 @@ static void LocalXtransceiverFace_LoadGraphics(LocalXtransceiverFace *face, Loca
          size = FACE_CHAR_SIZE;
          srcOffset = 0x1c00;
      }
@@ -136,6 +137,7 @@ diff --git a/src/communication/xtransceiver/local/local_character.c b/src/commun
      setup.bgPriority = 1;
      setup.x = (face->index % 2) * 128 + 64;
 diff --git a/src/communication/xtransceiver/local/local_script_mode.c b/src/communication/xtransceiver/local/local_script_mode.c
+index 8a37e6ee41..da4d354677 100644
 --- a/src/communication/xtransceiver/local/local_script_mode.c
 +++ b/src/communication/xtransceiver/local/local_script_mode.c
 @@ -20,6 +20,7 @@
@@ -146,7 +148,7 @@ diff --git a/src/communication/xtransceiver/local/local_script_mode.c b/src/comm
  
  // Plays the script of a call the game's story makes on the Xtransceiver, named after the ROM's
  // "local_tvt_scriptmode.c". A script names the faces and their zones, then has commands that let a face talk, wait
-@@ -114,6 +115,7 @@
+@@ -114,6 +115,7 @@ LocalXtransceiverScriptMode *LocalXtransceiverScriptMode_Create(HeapID heapId, G
      LocalXtransceiverFaceSetup setups[LOCAL_XTRANSCEIVER_FACES];
      LocalXtransceiverCallData *callData;
      u32 gender;
@@ -154,7 +156,7 @@ diff --git a/src/communication/xtransceiver/local/local_script_mode.c b/src/comm
      int i;
  
      mode->scriptId = scriptId;
-@@ -123,9 +125,13 @@
+@@ -123,9 +125,13 @@ LocalXtransceiverScriptMode *LocalXtransceiverScriptMode_Create(HeapID heapId, G
      LocalXtransceiverScriptMode_InitGraphic(mode);
      mode->arc = GFL_ArcSystemCreateFileHandle(ARCID_LOCAL_TVT_SCRIPT, mode->heapId);
      LocalXtransceiverScriptMode_LoadScript(mode);
@@ -171,7 +173,7 @@ diff --git a/src/communication/xtransceiver/local/local_script_mode.c b/src/comm
      gender = getTrainerGender(GetGameDataPlayerInfo(gameData));
      callData = LocalXtransceiverCallData_Create(gsys, gameData, heapId);
      MI_CpuFill8(setups, 0, sizeof(setups));
-@@ -158,6 +164,12 @@
+@@ -158,6 +164,12 @@ LocalXtransceiverScriptMode *LocalXtransceiverScriptMode_Create(HeapID heapId, G
              setups[i].person = person;
              break;
          }

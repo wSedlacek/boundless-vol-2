@@ -1,8 +1,8 @@
 ---
 name: install-to-3ds
 description: >-
-  Package standalone 3DS HOME Menu .cia files (directly from sibling
-  boundless-vol-2 build/handoff.json or vanilla ROMs), fast-repackage existing
+  Package standalone 3DS HOME Menu .cia files (Boundless Vol. I/II from
+  build/handoff.json, Vol. III, or vanilla ROMs), fast-repackage existing
   CIAs after ELF changes, install CIAs wirelessly to a real 3DS via NSA
   (Network SD Access), pull hardware logs or saves over NSA, and deploy .3dsx
   builds to local Azahar SDMC. Use when the user asks to install to 3DS, pull
@@ -11,7 +11,7 @@ description: >-
 
 # Installing to 3DS, Packaging CIAs, & Pulling NSA Logs
 
-This skill covers packaging `.cia` builds (for both **Boundless Black 2** synced from `boundless-vol-2` and vanilla Black 2 / White 2), installing wirelessly onto a real 3DS running **NSA (Network SD Access)**, pulling hardware logs/saves over NSA, and deploying `.3dsx` builds into local Azahar SDMC.
+This skill covers packaging `.cia` builds (for **Boundless Black 2 Vol. I, II and III** and vanilla Black 2 / White 2), installing wirelessly onto a real 3DS running **NSA (Network SD Access)**, pulling hardware logs/saves over NSA, and deploying `.3dsx` builds into local Azahar SDMC.
 
 A zero-dependency CLI helper is bundled at [`scripts/nsa_tool.py`](./scripts/nsa_tool.py) for NSA queries, log/save downloads, and wireless CIA installs.
 
@@ -38,10 +38,20 @@ make install-3ds LOCAL_3D_BGS=1
 make 3ds-cia                   # incremental ELF + smart CIA update (~4s repackage if RomFS unchanged)
 make 3ds-elf                   # incremental resident ELF only
 make 3ds-debug                 # debug resident ELF
-make boundless-status          # check NDS <-> staged 3DS CIA sync status
+make 3ds-status                # check NDS <-> staged 3DS CIA sync status
 
 # Release build pinning cryptographic .xdelta patch stages (always Definitive Edition 3D backgrounds)
 python3 tools/port/boundless_bridge.py sync --rebuild-elf --xdelta
+```
+
+### Boundless Vol. III CIA
+
+Vol. III is a separate title with its own save, so installing it leaves Vol. I/II in place. It needs clean Pokémon Black in `roms/`.
+
+```sh
+make 3ds-vol3                  # NDS ROMs + pak + ELF + CIA
+make install-3ds-vol3          # the same, then install via NSA
+make 3ds-vol3-cia              # reuse the current Vol. II ROM
 ```
 
 ### Vanilla Black 2 / White 2 Standalone CIA
@@ -64,7 +74,7 @@ python3 tools/port/build_cia.py --repackage boundless --force-banner
 - Checks `banner.generator_sha256`, `title_source`, and `chime_source` against `tools/port/banner3d/` and **automatically regenerates the 3D banner (official ROM logo + crystalline backdrop + title music chime)** from the staged `romfs/*.pak` whenever `tools/port/banner3d/` or art changed (and upgrades legacy flat banners to 3D by default).
 - Verifies the resident ELF against `build/project/<target>/resident/report.json` and keeps all `report.json` provenance hashes (`elf_sha256`, `banner_sha256`, `banner`, `cia_sha256`, `cia_size`, `compat_version`) in sync.
 
-Never run raw `makerom` directly, or you risk silently embedding a stale pre-upgrade `.bnr` or a mismatched compat RomFS. `nsa_tool.py install` also verifies the sibling `report.json` banner fingerprint before uploading and refuses stale 3D banners unless `--allow-stale-banner` is passed.
+Never run raw `makerom` directly, or you risk silently embedding a stale pre-upgrade `.bnr` or a mismatched compat RomFS. `nsa_tool.py install` also verifies the adjacent `report.json` banner fingerprint before uploading and refuses stale 3D banners unless `--allow-stale-banner` is passed.
 
 ## 2. Wireless 3DS Install & Log/Save Pull via NSA
 
@@ -79,7 +89,8 @@ python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py info --host <3ds-ip>:8
 ### Pull 3DS hardware logs, settings, or saves
 
 Game data directories on the 3DS SD card (kept at `/3ds/pokebw-3ds/` for save compatibility):
-- Boundless Black 2: `/3ds/pokebw-3ds/boundless-b2/` (`log.txt`, `log_prev.txt`, `settings.bin`, `remaster.txt`, `save.sav`)
+- Boundless Vol. III: `/3ds/pokebw-3ds/boundless-vol3/` (same files, 2 MiB `save.sav`)
+- Boundless Vol. I/II: `/3ds/pokebw-3ds/boundless-b2/` (`log.txt`, `log_prev.txt`, `settings.bin`, `remaster.txt`, `save.sav`)
 - Vanilla Black 2: `/3ds/pokebw-3ds/black2-dev/`
 - Vanilla White 2: `/3ds/pokebw-3ds/white2-dev/`
 
@@ -119,4 +130,4 @@ python3 tools/port/deploy_resident.py --game black2 --source-save /path/to/save.
 
 ## End-to-End Boundless Vol. II Integration
 
-For a full NDS → 3DS Vol. II update in the unified monorepo, follow [build-and-verify](../build-and-verify/SKILL.md) and run `make boundless-full` (which rebuilds Vol. I / Vol. II NDS ROMs, emits `build/handoff.json`, updates the 3DS ELF, and builds the direct-ROM CIA), or `make boundless-sync && make boundless-cia` when the NDS ROM is already built.
+For a full NDS → 3DS Vol. II update in the unified monorepo, follow [build-and-verify](../build-and-verify/SKILL.md) and run `make 3ds` (which rebuilds Vol. I / Vol. II NDS ROMs, emits `build/handoff.json`, updates the 3DS ELF, and builds the direct-ROM CIA), or `make 3ds-cia` when the NDS ROM is already built.

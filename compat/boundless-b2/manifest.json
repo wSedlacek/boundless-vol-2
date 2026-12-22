@@ -257,6 +257,10 @@
       "dst": "include/jukebox_catalog.h"
     },
     {
+      "src": "shared/difficulty_picker.h",
+      "dst": "include/difficulty_picker.h"
+    },
+    {
       "src": "src/bb2_jukebox.h",
       "dst": "include/bb2_jukebox.h"
     },

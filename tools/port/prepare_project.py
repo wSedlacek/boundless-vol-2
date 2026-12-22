@@ -3,6 +3,7 @@
 
 The fetched game checkout, input ROMs and repository sources are never rewritten.
 """
+import fcntl
 import hashlib
 import json
 import os
@@ -14,8 +15,14 @@ import tempfile
 
 from bootstrap import ROOT
 from import_ezequiel import execute
-import sys as _sys; _root = str(Path(__file__).resolve().parents[2]); (_root in _sys.path or _sys.path.insert(0, _root))
-from tools.workspace import find_local_patch_file, resolve_upstream_dir, search_roots
+from tools.workspace import (
+    find_local_patch_file,
+    global_store_dir,
+    prune_lru,
+    resolve_upstream_dir,
+    search_roots,
+    sha256_file,
+)
 
 
 def resolve_local_3d_bgs(compat: str | None, *, local_3d_bgs: bool | None = None) -> Path | None:
@@ -66,12 +73,15 @@ PATCHES = ('patches/pokebw2/0001-sdk-native-3ds-port.patch',
            'patches/pokebw2/0013-ui-themes-b2w2-and-accent.patch',
            'patches/pokebw2/0014-livesync-and-linkroom.patch',
            'patches/pokebw2/0015-native-mystery-gift-and-gts.patch',
+           'patches/pokebw2/0016-sdk-compiler-diagnostics.patch',
+           'patches/pokebw2/0017-original-memory-safety-fixes.patch',
+           'patches/pokebw2/0018-game-compiler-diagnostics.patch',
            'patches/port/0001-build-and-pak-system.patch',
            'patches/port/0002-nitro-platform-fs-os-options.patch',
            'patches/port/0003-nitro-2d-renderer-and-upscaling.patch',
            'patches/port/0004-nitro-3d-geometry-engine.patch',
            'patches/port/0005-widescreen-layout-and-wideart.patch',
-           'patches/port/0006-classic-app-pipeline.patch',
+           'patches/port/0006-single-edition-app-start.patch',
            'patches/port/0007-resident-capture-and-lifecycle.patch',
            'patches/port/0008-resident-3ds-runtime-and-threading.patch',
            'patches/port/0009-resident-pica200-compositor-and-3d.patch',
@@ -226,7 +236,64 @@ def load_compat_manifest(compat_name, _seen=None):
     }
 
 
-def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
+def ensure_shared_pokebw2_res(commit: str) -> Path:
+    """Extract read-only `pokebw2/res/` once per commit into the global store."""
+    store_root = global_store_dir('pokebw2-res')
+    entry_dir = store_root / commit
+    res_dir = entry_dir / 'res'
+    ready_stamp = entry_dir / '.ready'
+    if ready_stamp.is_file() and res_dir.is_dir():
+        try:
+            os.utime(entry_dir, None)
+        except OSError:
+            pass
+        return res_dir
+
+    lock_file = store_root / f'.{commit}.lock'
+    with lock_file.open('a') as lock_fh:
+        fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+        if ready_stamp.is_file() and res_dir.is_dir():
+            return res_dir
+        staging = Path(tempfile.mkdtemp(prefix=f'.stage-{commit[:12]}-', dir=store_root))
+        try:
+            with tempfile.TemporaryFile() as archive:
+                subprocess.run(
+                    ['git', '-C', str(resolve_upstream_dir('pokebw2')), 'archive', commit, 'res'],
+                    stdout=archive,
+                    check=True,
+                )
+                archive.seek(0)
+                with tarfile.open(fileobj=archive, mode='r:') as tree:
+                    tree.extractall(staging, filter='data')
+            (staging / '.ready').write_text(f'{commit}\n', encoding='utf-8')
+            if entry_dir.exists():
+                shutil.rmtree(entry_dir, ignore_errors=True)
+            staging.rename(entry_dir)
+        except Exception:
+            shutil.rmtree(staging, ignore_errors=True)
+            raise
+        prune_lru(store_root, max_entries=2)
+    return res_dir
+
+
+def _link_shared_res(workspace: Path, commit: str) -> None:
+    """Point `workspace/res` at the shared read-only `pokebw2/res/` store for `commit`."""
+    shared_res = ensure_shared_pokebw2_res(commit)
+    dst = workspace / 'res'
+    if dst.is_symlink():
+        try:
+            if dst.resolve() == shared_res.resolve():
+                return
+        except OSError:
+            pass
+        dst.unlink()
+    elif dst.exists():
+        shutil.rmtree(dst)
+    dst.symlink_to(shared_res, target_is_directory=True)
+
+
+def prepare_upstream(source, *, include_res=True):
+    """Export the pinned game and import the pinned 3DS port into an empty tree beneath build/."""
     source = Path(source).resolve()
     if source.is_symlink() or not source.is_relative_to((ROOT / 'build').resolve()):
         raise ValueError('Generated sources must live beneath build/')
@@ -239,16 +306,16 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
     # Preflight every imported component before writing a generated source tree.
     for component in components:
         execute(ROOT, reference, 'check', component)
-    compat_spec = load_compat_manifest(compat) if compat else None
     source.mkdir(parents=True, exist_ok=True)
     game = lock['sources']['pokebw2']
-    paths_to_export = SOURCE_PATHS if include_res else CODE_SOURCE_PATHS
     with tempfile.TemporaryFile() as archive:
         subprocess.run(['git', '-C', str(resolve_upstream_dir('pokebw2')),
-                        'archive', game['commit'], *paths_to_export], stdout=archive, check=True)
+                        'archive', game['commit'], *CODE_SOURCE_PATHS], stdout=archive, check=True)
         archive.seek(0)
         with tarfile.open(fileobj=archive, mode='r:') as tree:
             tree.extractall(source, filter='data')
+    if include_res:
+        _link_shared_res(source, game['commit'])
     for component in components:
         selected = spec if component is None else spec['components'][component]
         manifest = json.loads((ROOT / selected['manifest']).read_text())
@@ -262,6 +329,13 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
         if place is not None:
             (source / place).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / entry['destination'], source / place)
+    return lock
+
+
+def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
+    source = Path(source).resolve()
+    compat_spec = load_compat_manifest(compat) if compat else None
+    lock = prepare_upstream(source, include_res=include_res)
     for patch in PATCHES:
         apply_patch(source, ROOT / patch)
     for original, destination in PROJECT_FILES.items():
@@ -286,17 +360,6 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
     return lock
 
 
-def _sha256_path(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open('rb') as f:
-        while True:
-            chunk = f.read(1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def _overlay_file_map(compat_spec: dict | None, *, local_3d_bgs: bool = False) -> dict[Path, str]:
     mapping: dict[Path, str] = {ROOT / k: v for k, v in PROJECT_FILES.items()}
     if compat_spec is not None:
@@ -319,22 +382,22 @@ def _compute_prepare_fingerprints(
     """Return `(base_fp, files_fp, per_dest_hashes)` for incremental workspace sync."""
     base_h = hashlib.sha256()
     base_h.update(b'lock:')
-    base_h.update(_sha256_path(ROOT / 'upstream.lock').encode())
+    base_h.update(sha256_file(ROOT / 'upstream.lock').encode())
     for p in PATCHES:
         base_h.update(p.encode())
-        base_h.update(_sha256_path(ROOT / p).encode())
+        base_h.update(sha256_file(ROOT / p).encode())
     if compat_spec is not None:
         for mp in compat_spec.get('manifest_paths', (compat_spec['manifest_path'],)):
             base_h.update(mp.encode())
-            base_h.update(_sha256_path(ROOT / mp).encode())
+            base_h.update(sha256_file(ROOT / mp).encode())
         for p in (*compat_spec['patches'], *compat_spec.get('post_patches', ())):
             base_h.update(p.encode())
-            base_h.update(_sha256_path(ROOT / p).encode())
+            base_h.update(sha256_file(ROOT / p).encode())
 
     files_h = hashlib.sha256()
     per_dest: dict[str, str] = {}
     for src_path, dest in sorted(_overlay_file_map(compat_spec, local_3d_bgs=local_3d_bgs).items(), key=lambda kv: kv[1]):
-        digest = _sha256_path(src_path)
+        digest = sha256_file(src_path)
         per_dest[dest] = digest
         files_h.update(dest.encode())
         files_h.update(digest.encode())
@@ -458,19 +521,18 @@ def sync_prepared_tree(
         state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
         return {'mode': 'fresh', 'changed_files': len(tracked)}
 
-    # Incremental patch sync: stage fresh code+port tree (skipping 140k read-only res/ files
-    # unless pokebw2 commit changed!), overwrite ONLY changed bytes, keeping `port/build/` intact!
+    # Incremental patch sync: stage fresh code+port tree and link shared read-only res/
+    # (skipping 140k res/ files completely!), overwrite ONLY changed bytes, keeping `port/build/` intact!
     pokebw2_commit = json.loads((ROOT / 'upstream.lock').read_text())['sources']['pokebw2']['commit']
-    need_res = (prev_state.get('pokebw2_commit') != pokebw2_commit) or not (workspace / 'res').is_dir()
+    _link_shared_res(workspace, pokebw2_commit)
     stage_parent = workspace.parent
     stage_parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.stage-sync-', dir=stage_parent) as tmp:
         stage = Path(tmp)
-        prepare(stage, compat=compat, include_res=need_res, local_3d_bgs=local_3d_bgs)
+        prepare(stage, compat=compat, include_res=False, local_3d_bgs=local_3d_bgs)
         new_tracked: list[str] = []
         changed = 0
-        scan_dirs = (*SOURCE_PATHS, 'port') if need_res else (*CODE_SOURCE_PATHS, 'port')
-        for top in scan_dirs:
+        for top in (*CODE_SOURCE_PATHS, 'port'):
             sub = stage / top
             if not sub.is_dir():
                 continue
@@ -480,8 +542,7 @@ def sync_prepared_tree(
                 rel = src.relative_to(stage)
                 if rel.parts[:2] == ('port', 'build'):
                     continue
-                if rel.parts[0] != 'res':
-                    new_tracked.append(str(rel))
+                new_tracked.append(str(rel))
                 if _copy_if_changed(src, workspace / rel):
                     changed += 1
         old_tracked = set(prev_state.get('tracked_files', []))

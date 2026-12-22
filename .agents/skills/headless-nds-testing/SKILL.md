@@ -85,7 +85,7 @@ with HeadlessNDS(rom_path=rom, sav_path=sav) as nds:
 
 ## 3. Critical Gotchas
 
-- **Always rebuild ROM first:** Run `make dev` after editing `src/*.c` or `tools/nds/build_patch.py`. The boot savestate cache automatically invalidates whenever the ROM SHA-256 changes.
+- **Always rebuild ROM first:** Run `make nds` after editing `src/*.c` or `tools/nds/build_patch.py`. The boot savestate cache automatically invalidates whenever the ROM SHA-256 changes.
 - **Boot Mode (`continue` vs `cgear_no`):**
   - Pre-C-Gear early-game saves (`boundless-route19-starter`): use `"boot": "continue"`.
   - Post-C-Gear saves (`boundless-castelia-double`, `boundless-castelia-gym`): MUST use `"boot": "cgear_no"` (`DOWN -> A -> A` to decline C-Gear), otherwise `melondsds_libretro` hangs waiting on Wi-Fi hardware.

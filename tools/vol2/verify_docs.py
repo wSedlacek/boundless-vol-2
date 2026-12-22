@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 
 from tools.vol2.generate_vol2_docs import generate_all
 from tools.vol2.vol2_progression import check_guide_sets, guide_tables, check_learnsets
-from tools.vol2.vol2_lib import BASE_ENHANCED_ROM, BB2Lookup
+from tools.vol2.vol2_lib import BB2Lookup
 
 DATA = ROOT / 'data' / 'vol2'
 COMPILED_VOL2_ROM = ROOT / 'build' / 'nds' / 'bb2_vol2.nds'
@@ -120,7 +120,7 @@ def verify_docs() -> list[str]:
             'a/1/2/4',
             'a/1/6/3',
             'Starting a New Save (Required for Vol. II)',
-            'Choosing & Switching Difficulty',
+            'Choosing Difficulty (New Game)',
             'Law 5f',
             'Law 12b',
             'Law 7a',

@@ -14,7 +14,7 @@ joint in `legacy_motion.JOINTS`. The 70-frame action and 90-frame rest share
 a neutral pose, repeated at the end. Keep this ROM-derived file private. The
 generator fingerprint includes it so a change triggers repackaging.
 
-`tools/build_cia.py` invokes this pipeline automatically for `--banner 3d` (the default) for both `--game black2` and
+`tools/port/build_cia.py` invokes this pipeline automatically for `--banner 3d` (the default) for both `--game black2` and
 `--game white2`, and records full CGFX / `.bnr` / art / chime SHA-256 provenance in the CIA `report.json`. Pass
 `--banner flat` for the 2D ROM-icon banner instead.
 
@@ -24,7 +24,7 @@ CIA builds select the matching Black 2, White 2 or Boundless Black 2 artwork.
 For direct builds use `--emblem black2`, `--emblem white2` or `--emblem boundless`.
 Each 256×128 texture shares one draw call across the raised face, extruded rim and domed ball.
 The mesh restores the original proportions. To regenerate the textures from
-the approved sheet, run `python3 tools/banner3d/dev/pack_emblems.py build/y/concepts/compact-2-concepts.png`.
+the approved sheet, run `python3 tools/port/banner3d/dev/pack_emblems.py build/y/concepts/compact-2-concepts.png`.
 A custom title PNG overrides the emblem and uses the original card and turntable.
 
 Boundless can use the blue-tinted light rays from a local decrypted Pokémon Y
@@ -33,8 +33,8 @@ to ignored `build/banner3d/pokemon-y.cgfx`. Removing it restores the blue
 crystal stage on the next repackage.
 
 ```sh
-python3 tools/banner3d/y_banner.py "/path/to/Pokemon Y Legacy.3ds"
-python3 tools/build_cia.py --repackage boundless-b2
+python3 tools/port/banner3d/y_banner.py "/path/to/Pokemon Y Legacy.3ds"
+python3 tools/port/build_cia.py --repackage boundless
 ```
 
 ## Making it directly
@@ -43,11 +43,11 @@ You need **Python 3.10 or later**, and nothing else: no external Python packages
 
 ```sh
 # Black Kyurem from Black 2 ROM
-python3 tools/banner3d/make_banner.py --rom black2.nds -o build/cia/home-menu-art/banner3d.bnr
+python3 tools/port/banner3d/make_banner.py --rom black2.nds -o build/cia/home-menu-art/banner3d.bnr
 
 # White Kyurem from White 2 ROM (or from a built .pak + manifest.json)
-python3 tools/banner3d/make_banner.py --rom white2.nds --kyurem white -o build/cia-white2/home-menu-art/banner3d.bnr
-python3 tools/banner3d/make_banner.py --pack build/data/white2/white2-nitrofs-1.pak \
+python3 tools/port/banner3d/make_banner.py --rom white2.nds --kyurem white -o build/cia-white2/home-menu-art/banner3d.bnr
+python3 tools/port/banner3d/make_banner.py --pack build/data/white2/white2-nitrofs-1.pak \
     --manifest build/data/white2/extracted/manifest.json --kyurem white -o build/cia-white2/home-menu-art/banner3d.bnr
 ```
 
@@ -117,8 +117,8 @@ rules below:
 
 ```sh
 make test-banner
-python3 tools/banner3d/harness.py --bnr build/cia-variants/boundless-b2/boundless-b2.bnr
-python3 tools/banner3d/harness.py --cia-variant boundless-b2 --azahar-probe
+python3 tools/port/banner3d/harness.py --bnr build/cia-variants/boundless-b2/boundless-b2.bnr
+python3 tools/port/banner3d/harness.py --cia-variant boundless-b2 --azahar-probe
 ```
 
 The harness fails on known crash patterns (too many meshes/materials, `DepthFlag(0)`,

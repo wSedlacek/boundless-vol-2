@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Build the SDK/HAL, game core or native resident 3DS executable against the selected pokebw2 pin."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
+import sys
 import time
 
 from bootstrap import ROOT
-from build_baseline import toolchain, VERSIONS, undefined_symbols
 from prepare_project import sync_prepared_tree, load_compat_manifest, resolve_local_3d_bgs, PATCHES, PROJECT_FILES
+from toolchain import toolchain, VERSIONS, undefined_symbols
+from tools.workspace import ccache_env_for_build, default_jobs as _workspace_default_jobs, sha256_file, stage_file
 
 
 def resolve_build_games(game: str | None, compat: str | None) -> list[str]:
@@ -26,7 +28,7 @@ def resolve_build_games(game: str | None, compat: str | None) -> list[str]:
 
 
 def default_jobs() -> int:
-    return max(1, os.cpu_count() or 8)
+    return _workspace_default_jobs()
 
 
 def resolve_git_commit() -> str:
@@ -44,7 +46,7 @@ def resolve_git_commit() -> str:
     return 'unknown'
 
 
-def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=False, local_3d_bgs=False):
+def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=False, local_3d_bgs=False, public_release=False):
     started = time.monotonic()
     jobs = default_jobs() if jobs is None else jobs
     lock = json.loads((ROOT / 'upstream.lock').read_text())
@@ -57,12 +59,14 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
     output.mkdir(parents=True, exist_ok=True)
     workspace = ROOT / 'build/workspaces' / out_game_dir / stage_dir
     git_commit = resolve_git_commit()
+    livesync_default = not public_release
     report = {'schema': 1, 'game': game, 'game_version': VERSIONS[game],
               'compat': compat,
               'git_commit': git_commit,
               'local_3d_bgs': local_3d_src is not None,
-              'lock_sha256': hashlib.sha256((ROOT / 'upstream.lock').read_bytes()).hexdigest(),
-              'builder_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              'livesync_autostart_default': livesync_default,
+              'lock_sha256': sha256_file(ROOT / 'upstream.lock'),
+              'builder_sha256': sha256_file(Path(__file__)),
               'source_commit': lock['sources']['pokebw2']['commit'],
               'port_commit': lock['sources']['ezequiel']['commit'],
               'toolchain_packages': packages,
@@ -70,14 +74,14 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
                         else f'pinned {stage} libraries; not a game executable'),
               'build': 'running', 'debug': debug, 'clean': clean,
               'runtime_tested': False, 'physical_hardware_tested': False,
-              'patch_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in PATCHES},
-              'project_files_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in PROJECT_FILES}}
+              'patch_sha256': {p: sha256_file(ROOT / p) for p in PATCHES},
+              'project_files_sha256': {p: sha256_file(ROOT / p) for p in PROJECT_FILES}}
     if compat_spec is not None:
         report['compat_version'] = compat_spec.get('version')
-        report['compat_manifest_sha256'] = hashlib.sha256((ROOT / compat_spec['manifest_path']).read_bytes()).hexdigest()
-        report['compat_patch_sha256'] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in compat_spec['patches']}
+        report['compat_manifest_sha256'] = sha256_file(ROOT / compat_spec['manifest_path'])
+        report['compat_patch_sha256'] = {p: sha256_file(ROOT / p) for p in compat_spec['patches']}
         report['compat_files_sha256'] = {
-            p: hashlib.sha256((local_3d_src if (local_3d_src is not None and dest == 'port/game/src/bb2_battle_ext.c') else (ROOT / p)).read_bytes()).hexdigest()
+            p: sha256_file((local_3d_src if (local_3d_src is not None and dest == 'port/game/src/bb2_battle_ext.c') else (ROOT / p)))
             for p, dest in compat_spec['files'].items()
         }
     report_path = output / 'report.json'
@@ -87,6 +91,11 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
     sync_info = sync_prepared_tree(workspace, compat=compat, clean=clean, local_3d_bgs=local_3d_bgs)
     sync_sec = round(time.monotonic() - sync_t0, 2)
     source = workspace
+    env = ccache_env_for_build(
+        source,
+        compilers=('arm-none-eabi-gcc', 'arm-none-eabi-g++'),
+        env=env,
+    )
     bg_tag = ', 3D BGs=local' if local_3d_src is not None else ''
     print(
         f'{game}: synced {stage_dir} ({sync_info["mode"]}, {sync_info["changed_files"]} file(s), {sync_sec}s{bg_tag}); '
@@ -94,7 +103,20 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         flush=True,
     )
     with (output / 'build.log').open('w') as log:
-        common = ['TARGET=3ds', f'GAME_VERSION={VERSIONS[game]}', f'PORT_GIT_COMMIT={git_commit}', f'-j{jobs}']
+        ls_stamp = source / 'port/build/3ds/.livesync_default'
+        want_ls = '1' if livesync_default else '0'
+        if not ls_stamp.is_file() or ls_stamp.read_text(encoding='utf-8').strip() != want_ls:
+            for obj in (source / 'port/build/3ds').rglob('*port_options.o'):
+                obj.unlink(missing_ok=True)
+            ls_stamp.parent.mkdir(parents=True, exist_ok=True)
+            ls_stamp.write_text(want_ls + '\n', encoding='utf-8')
+        common = [
+            'TARGET=3ds',
+            f'GAME_VERSION={VERSIONS[game]}',
+            f'PORT_GIT_COMMIT={git_commit}',
+            f'PORT_LIVESYNC_DEFAULT={want_ls}',
+            f'-j{jobs}',
+        ]
         if debug:
             common.append('PORT_DEBUG=1')
         commands = [['make', '-C', str(source / 'port'), 'gen', *common]]
@@ -109,6 +131,9 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
             code = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
             if code:
                 break
+    log_lines = (output / 'build.log').read_text(errors='replace').splitlines()
+    warnings = sum('warning:' in line.lower() for line in log_lines)
+    code = code or int(warnings > 0)
     report.update(
         build='pass' if code == 0 else 'fail',
         exit_code=code,
@@ -117,15 +142,17 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         sync_seconds=sync_sec,
         elapsed_seconds=round(time.monotonic() - started, 2),
     )
-    report['warning_lines'] = sum('warning:' in l for l in (output / 'build.log').read_text(errors='replace').splitlines())
+    report['warning_lines'] = warnings
+    if code:
+        diagnostics = [l for l in log_lines if re.search(r'(?i)\b(?:warning|error):|undefined reference|\*\*\*', l)]
+        print('\n'.join((diagnostics or log_lines)[-40:]), file=sys.stderr)
     report['archives'] = {}
     if code == 0:
         for archive in (source / 'port/build/3ds').rglob('*.a'):
             relative = archive.relative_to(source / 'port/build/3ds')
             target = output / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(archive.read_bytes())
-            report['archives'][str(relative)] = hashlib.sha256(target.read_bytes()).hexdigest()
+            stage_file(archive, target)
+            report['archives'][str(relative)] = sha256_file(target)
         if stage == 'resident':
             program = 'Black-And-White-2-3DS-resident'
             for suffix in ('3dsx', 'elf', 'smdh'):
@@ -133,8 +160,8 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
                 if suffix == 'smdh':
                     binary = source / 'port/build/3ds/game/Black-And-White-2-3DS.smdh'
                 target = output / f'{game}-resident.{suffix}'
-                target.write_bytes(binary.read_bytes())
-                report[suffix + '_sha256'] = hashlib.sha256(target.read_bytes()).hexdigest()
+                stage_file(binary, target)
+                report[suffix + '_sha256'] = sha256_file(target)
             nm = Path(env['DEVKITARM']) / 'bin/arm-none-eabi-nm'
             required, weak = undefined_symbols(subprocess.check_output(
                 [str(nm), '--undefined-only', str(output / f'{game}-resident.elf')],
@@ -197,6 +224,12 @@ if __name__ == '__main__':
         default=os.environ.get('BOUNDLESS_LOCAL_3D_BGS') == '1',
         help='local-only build: overlay untracked patches/local/bb2_battle_bg_3d.c for 3D battle backgrounds',
     )
+    parser.add_argument(
+        '--public-release',
+        action='store_true',
+        default=os.environ.get('PUBLIC_RELEASE') == '1',
+        help='public release build: keep LiveSync autostart OFF by default (local builds default it ON)',
+    )
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be positive')
@@ -204,7 +237,16 @@ if __name__ == '__main__':
         parser.error('--debug requires --stage resident')
     games = resolve_build_games(args.game, args.compat)
     results = [
-        build(game, args.jobs, args.stage, args.debug, compat=args.compat, clean=args.clean, local_3d_bgs=args.local_3d_bgs)
+        build(
+            game,
+            args.jobs,
+            args.stage,
+            args.debug,
+            compat=args.compat,
+            clean=args.clean,
+            local_3d_bgs=args.local_3d_bgs,
+            public_release=args.public_release,
+        )
         for game in games
     ]
     raise SystemExit(0 if all(results) else 1)

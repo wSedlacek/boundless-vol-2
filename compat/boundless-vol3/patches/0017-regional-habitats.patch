@@ -1,31 +1,63 @@
 diff --git a/include/app/pokedex/pokedex_common.h b/include/app/pokedex/pokedex_common.h
+index 88bf3b4906..22d761f525 100644
 --- a/include/app/pokedex/pokedex_common.h
 +++ b/include/app/pokedex/pokedex_common.h
-@@ -12,5 +12,5 @@
+@@ -11,7 +11,7 @@
+ // none
  
  // How many areas the habitat list has
 -#define POKEDEX_HABITAT_COUNT 57
 +#define POKEDEX_HABITAT_COUNT 63
  // An area has four seasons and three kinds of habitat
  #define POKEDEX_SEASON_COUNT 4
+ #define POKEDEX_HABITAT_TYPE_COUNT 3
+diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
+index a4c1fe548a..c2954bd155 100644
+--- a/src/app/pokedex/pokedex.c
++++ b/src/app/pokedex/pokedex.c
+@@ -1,6 +1,8 @@
+ // The ROM names this file zukan.c.
+ #include "types.h"
+ #include "bb2_pokedex_strategy.h"
++#include "field/player/player_state.h"
++#include "vol3_bw1_habitat.h"
+ #include "app/pokedex/pokedex.h"
+ #include "app/pokedex/pokedex_area_list.h"
+ #include "app/pokedex/pokedex_common.h"
+@@ -184,6 +186,9 @@ static BOOL Pokedex_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     work = GFL_ProcInitSubsystem(proc, sizeof(PokedexWork), HEAPID_POKEDEX);
+     MI_CpuFill8(work, 0, sizeof(PokedexWork));
+     work->param = pokedexParam;
++    // Continue can resume in a region without a map change.
++    vol3_habitat_on_zone_enter(pokedexParam->gameData,
++                               GameData_GetPlayerState(pokedexParam->gameData)->zoneId);
+     work->procManager = CreateGameProcManager(HEAPID_POKEDEX);
+     bb2_dex_on_open(work->param->pokedex);
+     bb2_dex_set_promote_cb(bb2_pokedex_promote_to_national, work);
 diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
+index 3b65f93d37..5a40bdf7af 100644
 --- a/src/app/pokedex/pokedex_common.c
 +++ b/src/app/pokedex/pokedex_common.c
-@@ -20,4 +20,6 @@
+@@ -19,6 +19,8 @@
+ #include "system/save_data/save_data_save_control.h"
  #include "system/ui/ui_wipe.h"
  #include "vol3_bw1_habitat.h"
 +#include "vol3_save_timeskip.h"
 +#include "system/save_data/save_data_bag.h"
  
  // What the Pokédex's overlays share: the list of the species, and the habitat lists
-@@ -33,5 +35,5 @@
+ 
+@@ -32,7 +34,7 @@ static BOOL PokedexCommon_IsInHabitat(PokemonDexSave *pokedex, const PokedexHabi
+                                       u32 bySeason);
  static void PokedexCommon_GetHabitatStates(u32 *states, const PokedexHabitatFile *file, PokemonDexSave *pokedex);
  static BOOL PokedexCommon_IsAreaShown(const PokedexHabitatFile *file, const PokedexHabitatConditions *conditions);
 -static void PokedexCommon_GetConditions(PokedexHabitatConditions *conditions, EventWork *eventWork);
 +static void PokedexCommon_GetConditions(PokedexHabitatConditions *conditions, GameData *gameData);
  static int PokedexCommon_GetAreaFile(u16 zone);
  static u16 *PokedexCommon_CreateSpeciesList(const PokedexHabitatFile *file, PokemonDexSave *pokedex, u8 type, u8 season,
-@@ -98,4 +100,10 @@
+                                             u16 *total, HeapID heapId);
+@@ -97,6 +99,12 @@ static const PokedexHabitatTableEntry sPokedexHabitats[POKEDEX_HABITAT_COUNT] =
+     { EVENT_FLAG_0x09ed, ZONE_ROUTE_17, 43, 0 },
      { EVENT_FLAG_0x09ee, ZONE_ROUTE_18, 17, 0 },
      { EVENT_FLAG_0x09ef, ZONE_P2_LABORATORY, 33, 0 },
 +    { 0x6040, 584, 16, 0 },
@@ -36,21 +68,27 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
 +    { 0x6045, 636, 68, 0 },
  };
  
-@@ -259,5 +267,5 @@
+ static int PokedexCommon_HabitatCount(void) {
+@@ -258,7 +266,7 @@ void PokedexCommon_BuildHabitatList(PokedexHabitatSave *habitat, PokedexHabitatL
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_POKEDEX_HABITAT, HEAPID_POKEDEX);
      int index;
  
 -    PokedexCommon_GetConditions(&conditions, eventWork);
 +    PokedexCommon_GetConditions(&conditions, param->gameData);
      pokedex = GameData_GetPokedex(param->gameData);
      if (current == FALSE) {
-@@ -347,5 +355,5 @@
+         param->count = PokedexCommon_CountAreas(eventWork, arc, &conditions);
+@@ -346,7 +354,7 @@ void PokedexCommon_BuildHabitatSummary(PokedexHabitatSave *habitat, PokedexHabit
+ 
      pokedex = GameData_GetPokedex(param->gameData);
  
 -    PokedexCommon_GetConditions(&conditions, eventWork);
 +    PokedexCommon_GetConditions(&conditions, param->gameData);
      for (i = 0; i < PokedexCommon_HabitatCount(); i++) {
          const PokedexHabitatTableEntry *entry = PokedexCommon_Habitat(i);
-@@ -458,6 +466,13 @@
+ 
+@@ -457,8 +465,15 @@ static BOOL PokedexCommon_IsAreaShown(const PokedexHabitatFile *file, const Poke
+     return FALSE;
  }
  
 -static void PokedexCommon_GetConditions(PokedexHabitatConditions *conditions, EventWork *eventWork) {
@@ -65,10 +103,13 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
 +    }
      conditions->conditions[1] = EventWork_FlagGet(eventWork, FLAG_CONDITION_1);
      conditions->conditions[2] = EventWork_FlagGet(eventWork, FLAG_CONDITION_2);
+ }
 diff --git a/src/app/pokedex/pokedex_habitat.c b/src/app/pokedex/pokedex_habitat.c
+index 9f9cb6d3b7..d4006ae5f5 100644
 --- a/src/app/pokedex/pokedex_habitat.c
 +++ b/src/app/pokedex/pokedex_habitat.c
-@@ -311,4 +311,10 @@
+@@ -310,6 +310,12 @@ static const PokedexHabitatTableEntry sPokedexHabitatAreas[] = {
+     { EVENT_FLAG_0x09ed, ZONE_ROUTE_17, 43, 0 },
      { EVENT_FLAG_0x09ee, ZONE_ROUTE_18, 17, 0 },
      { EVENT_FLAG_0x09ef, ZONE_P2_LABORATORY, 33, 0 },
 +    { 0x6040, 584, 16, 0 },
@@ -79,10 +120,13 @@ diff --git a/src/app/pokedex/pokedex_habitat.c b/src/app/pokedex/pokedex_habitat
 +    { 0x6045, 636, 68, 0 },
  };
  
+ static BOOL PokedexHabitat_ProcInit(GameProc *proc, u32 *state, void *param, void *data) {
 diff --git a/src/system/save_data/save_data_pokedex_habitat.c b/src/system/save_data/save_data_pokedex_habitat.c
+index 70f053cf8a..da76716c86 100644
 --- a/src/system/save_data/save_data_pokedex_habitat.c
 +++ b/src/system/save_data/save_data_pokedex_habitat.c
-@@ -22,5 +22,47 @@
+@@ -21,7 +21,49 @@ PokedexHabitatSave *SaveControl_GetPokedexHabitatSave(SaveControl *save) {
+     return MedalBox_GetHabitatList(SaveControl_GetMedalBox(save));
  }
  
 +// Vol. III keeps the original 57 stamps in place. Three ternary awards and one
@@ -130,7 +174,9 @@ diff --git a/src/system/save_data/save_data_pokedex_habitat.c b/src/system/save_
 +    if (habitat >= 57) return ((ReadStamp(save, habitat) & 31) / weight[type]) % 3;
      switch (type) {
      case POKEDEX_HABITAT_TYPE_0:
-@@ -35,12 +77,22 @@
+         return save->habitats[habitat].type0;
+@@ -34,14 +76,24 @@ u8 PokedexHabitatSave_GetHabitatField(PokedexHabitatSave *save, u8 habitat, u32
+ }
  
  BOOL PokedexHabitatSave_IsHabitatFlagSet(PokedexHabitatSave *save, u8 habitat) {
 +    if (!ValidStamp(habitat)) return FALSE;
@@ -154,21 +200,4 @@ diff --git a/src/system/save_data/save_data_pokedex_habitat.c b/src/system/save_
 +    }
      switch (type) {
      case POKEDEX_HABITAT_TYPE_0:
-diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
---- a/src/app/pokedex/pokedex.c
-+++ b/src/app/pokedex/pokedex.c
-@@ -2,4 +2,6 @@
- #include "types.h"
- #include "bb2_pokedex_strategy.h"
-+#include "field/player/player_state.h"
-+#include "vol3_bw1_habitat.h"
- #include "app/pokedex/pokedex.h"
- #include "app/pokedex/pokedex_area_list.h"
-@@ -185,4 +187,7 @@
-     MI_CpuFill8(work, 0, sizeof(PokedexWork));
-     work->param = pokedexParam;
-+    // Continue can resume in a region without a map change.
-+    vol3_habitat_on_zone_enter(pokedexParam->gameData,
-+                               GameData_GetPlayerState(pokedexParam->gameData)->zoneId);
-     work->procManager = CreateGameProcManager(HEAPID_POKEDEX);
-     bb2_dex_on_open(work->param->pokedex);
+         save->habitats[habitat].type0 = (u8)value;

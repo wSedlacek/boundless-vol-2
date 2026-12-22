@@ -12,10 +12,15 @@ import hashlib
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from tools.workspace import default_jobs, global_store_dir, prune_lru, sha256_file, shared_dirs, stage_file  # noqa: E402
+
 HOST_DIR = ROOT / "build" / "host"
 CACHE_DIR = ROOT / "build" / "texcache-cache"
 
@@ -25,44 +30,6 @@ PATCHES = (
 )
 GEN_SRC = ROOT / "tools" / "port" / "gen_texcache.c"
 
-
-def _common_repo_root() -> Path | None:
-    """Return the main checkout root when running inside a linked git worktree."""
-    try:
-        out = subprocess.check_output(
-            ["git", "-C", str(ROOT), "rev-parse", "--git-common-dir"],
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-    except (OSError, subprocess.SubprocessError):
-        return None
-    if not out:
-        return None
-    common_git = Path(out)
-    common_git = (ROOT / common_git).resolve() if not common_git.is_absolute() else common_git.resolve()
-    candidate = common_git.parent
-    return candidate if candidate != ROOT and candidate.is_dir() else None
-
-
-def _search_dirs(primary: Path, rel: tuple[str, ...]) -> list[Path]:
-    dirs = [primary]
-    common = _common_repo_root()
-    if common is not None:
-        fallback = common.joinpath(*rel)
-        if fallback != primary:
-            dirs.append(fallback)
-    return dirs
-
-
-def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        while True:
-            chunk = f.read(1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def _builder_key() -> str:
@@ -75,14 +42,14 @@ def _builder_key() -> str:
     ):
         if p.is_file():
             h.update(p.name.encode())
-            h.update(_sha256_file(p).encode())
+            h.update(sha256_file(p).encode())
     return h.hexdigest()[:16]
 
 
 def ensure_gen_texcache() -> Path:
     key = _builder_key()
     bin_name = f"gen_texcache-{key}"
-    for host_dir in _search_dirs(HOST_DIR, ("build", "host")):
+    for host_dir in shared_dirs(HOST_DIR, "build/host"):
         candidate = host_dir / bin_name
         if candidate.is_file() and os.access(candidate, os.X_OK):
             return candidate
@@ -140,24 +107,28 @@ def build_or_stage_texcache(
     verify: bool = False,
 ) -> Path:
     gen_bin = ensure_gen_texcache()
-    p_sha = pack_sha256 or _sha256_file(pack)
-    m_sha = manifest_sha256 or _sha256_file(manifest)
+    p_sha = pack_sha256 or sha256_file(pack)
+    m_sha = manifest_sha256 or sha256_file(manifest)
     cache_key = hashlib.sha256(f"{gen_bin.name}:{p_sha}:{m_sha}".encode()).hexdigest()[:16]
 
     cache_name = f"texcache-{cache_key}.bin"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    for cache_dir in _search_dirs(CACHE_DIR, ("build", "texcache-cache")):
+    store_dir = global_store_dir("texcache")
+    for cache_dir in (store_dir, *shared_dirs(CACHE_DIR, "build/texcache-cache")):
         hit = cache_dir / cache_name
         if hit.is_file() and hit.stat().st_size > 40:
-            shutil.copy2(hit, dest)
+            try:
+                os.utime(hit, None)
+            except OSError:
+                pass
+            stage_file(hit, dest)
             print(f"[texcache] cache hit ({hit.stat().st_size // 1024} KB) -> {dest}")
             return dest
 
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cached = CACHE_DIR / cache_name
+    cached = store_dir / cache_name
 
-    n_threads = threads or min(max(os.cpu_count() or 4, 1), 16)
-    with tempfile.TemporaryDirectory(dir=CACHE_DIR) as tmp:
+    n_threads = threads or default_jobs(cap=16)
+    with tempfile.TemporaryDirectory(dir=store_dir) as tmp:
         tmp_cache = Path(tmp) / cache_name
         cmd = [
             str(gen_bin),
@@ -174,7 +145,8 @@ def build_or_stage_texcache(
             cmd.append("--verify")
         subprocess.run(cmd, check=True)
         os.replace(tmp_cache, cached)
-    shutil.copy2(cached, dest)
+    prune_lru(store_dir, max_entries=6, pattern="texcache-*.bin")
+    stage_file(cached, dest)
     return dest
 
 

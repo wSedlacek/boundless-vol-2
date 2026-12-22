@@ -13,7 +13,8 @@ from pathlib import Path, PurePosixPath
 import re
 import subprocess
 
-ROOT = Path(__file__).resolve().parents[2]
+from bootstrap import ROOT
+from tools.workspace import resolve_upstream_dir
 
 
 def git(repo, *args, data=None):
@@ -125,25 +126,15 @@ def execute(root, repo, mode, component=None, project='ezequiel'):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=ROOT / 'build/refs/ez-b2')
+    parser.add_argument('--source', type=Path, help='checkout (default: build/upstream/PROJECT, here or in the main checkout)')
     parser.add_argument('--component', help='Optional component name in upstream.lock, or all')
     parser.add_argument('--project', default='ezequiel', help='Source project in upstream.lock')
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument('--apply', action='store_true')
     modes.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    if not args.source.exists():
-        try:
-            import sys as _sys
-            _root = str(Path(__file__).resolve().parents[2])
-            if _root not in _sys.path:
-                _sys.path.insert(0, _root)
-            from tools.workspace import resolve_upstream_dir
-            shared = resolve_upstream_dir(args.project)
-            if shared.exists():
-                args.source = shared
-        except ImportError:
-            pass
+    if args.source is None or not args.source.exists():
+        args.source = resolve_upstream_dir(args.project)
     mode = 'apply' if args.apply else 'check' if args.check else 'inventory'
     try:
         components = [args.component]

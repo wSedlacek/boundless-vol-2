@@ -1,0 +1,748 @@
+diff --git a/lib/dwc/src/auth/dwc_auth.c b/lib/dwc/src/auth/dwc_auth.c
+index c5828a98f5..14491fec86 100644
+--- a/lib/dwc/src/auth/dwc_auth.c
++++ b/lib/dwc/src/auth/dwc_auth.c
+@@ -169,7 +169,7 @@ void DWC_Auth_GetResult(DWCAuthResult *out) {
+     if (sNas.work == NULL) {
+         MI_CpuFill8(out, 0, sizeof(DWCAuthResult));
+         // BUG: without a login, the answer is then copied from where its work would be, near address 0
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         return;
+ #endif
+     }
+diff --git a/lib/dwc/src/gp/gpiBuddy.c b/lib/dwc/src/gp/gpiBuddy.c
+index 6f3c68a073..11f2103830 100644
+--- a/lib/dwc/src/gp/gpiBuddy.c
++++ b/lib/dwc/src/gp/gpiBuddy.c
+@@ -823,7 +823,7 @@ GPResult gpiDeleteBuddy(GPConnection *connection, GPProfile profile, GPIBool sen
+         pProfile->buddyStatusInfo->gameMapName = NULL;
+         // BUG: the status info is freed and its pointer cleared before its keys are, so the keys are read through
+         // NULL and never freed
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         if (pProfile->buddyStatusInfo->extendedInfoKeys != NULL) {
+             ArrayFree(pProfile->buddyStatusInfo->extendedInfoKeys);
+             pProfile->buddyStatusInfo->extendedInfoKeys = NULL;
+diff --git a/lib/dwc/src/gt2/gsUdpEngine.c b/lib/dwc/src/gt2/gsUdpEngine.c
+index 3a12a4d6f8..2a90bc9f1c 100644
+--- a/lib/dwc/src/gt2/gsUdpEngine.c
++++ b/lib/dwc/src/gt2/gsUdpEngine.c
+@@ -580,7 +580,7 @@ GSUdpErrorCode gsUdpEngineSendMessage(unsigned int ip, unsigned short port, char
+         return GS_UDP_MSG_TOO_BIG;
+     }
+     // BUG: An empty header allocates only size bytes, but the copies always write size + 0x10 bytes.
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     // Reserve capacity for both copies while preserving the original transmitted length.
+     packet = gsimalloc(size + GS_UDP_MSG_HEADER_LEN);
+ #else
+diff --git a/lib/msl/src/strtold.c b/lib/msl/src/strtold.c
+index 3f90b708b8..220d7858fb 100644
+--- a/lib/msl/src/strtold.c
++++ b/lib/msl/src/strtold.c
+@@ -162,7 +162,7 @@ double __strtold(int max_width, int (*ReadProc)(void *, int, int), void *ReadPro
+                 if (i == 4) {
+                     // BUG: j also counts the ')' before the terminator is written, so a payload of 31 characters or
+                     // more writes it past nan_arg
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+                     while (j < (int)sizeof(nan_arg) - 2 && (isdigit(c) || isalpha(c) || c == '.')) {
+ #else
+                     while (j < 32 && (isdigit(c) || isalpha(c) || c == '.')) {
+@@ -370,7 +370,7 @@ double __strtold(int max_width, int (*ReadProc)(void *, int, int), void *ReadPro
+                 }
+                 // BUG: the digits after the point are kept while fewer than 14 digits came before it, not while fewer
+                 // than 14 are kept, so a long fraction runs over mant
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+                 if (nibble < MAX_HEX_DIG) {
+ #else
+                 if (int_digits < max_digits) {
+diff --git a/lib/nitro/src/mb/mb_gameinfo.c b/lib/nitro/src/mb/mb_gameinfo.c
+index 1df94ef680..460da6ead1 100644
+--- a/lib/nitro/src/mb/mb_gameinfo.c
++++ b/lib/nitro/src/mb/mb_gameinfo.c
+@@ -771,7 +771,7 @@ void MB_SetUserVolatData(u32 ggid, const u8 *userData, u32 size) {
+     if (record == NULL) {
+         return;
+     }
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     while (record != NULL && record->ggid != ggid) {
+         record = record->nextp;
+     }
+diff --git a/lib/nitro/src/os/os_thread.c b/lib/nitro/src/os/os_thread.c
+index 22cce0e438..c7b04f42bd 100644
+--- a/lib/nitro/src/os/os_thread.c
++++ b/lib/nitro/src/os/os_thread.c
+@@ -642,7 +642,7 @@ static void OSi_IdleThreadProc(void *arg) {
+ u32 OS_DisableScheduler(void) {
+     OSIntrMode enabled = OS_DisableInterrupts();
+     // BUG: When the nested-lock count is saturated, the original returns an uninitialized count.
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     u32 old = OSi_RescheduleCount;
+ #else
+     u32 old;
+diff --git a/lib/nitro/src/wm/wm_sync.c b/lib/nitro/src/wm/wm_sync.c
+index 92865af40d..8e3df54e59 100644
+--- a/lib/nitro/src/wm/wm_sync.c
++++ b/lib/nitro/src/wm/wm_sync.c
+@@ -122,7 +122,7 @@ WMMpRecvData *WM_ReadMPData(const WMMpRecvHeader *header, u16 aid) {
+     WMArm9Buf *w9b = WMi_GetSystemWork();
+     // BUG: when the buffer has 15 entries and none is the child's, the loop writes datap[15], past the array and over a
+     // saved register
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     WMMpRecvData *datap[16];
+ #else
+     WMMpRecvData *datap[15];
+diff --git a/lib/nitro/src/wm/wm_system.c b/lib/nitro/src/wm/wm_system.c
+index 1eba658aba..e07d519b86 100644
+--- a/lib/nitro/src/wm/wm_system.c
++++ b/lib/nitro/src/wm/wm_system.c
+@@ -119,7 +119,7 @@ WMErrCode WM_Finish(void) {
+     result = WMi_CheckStateEx(1, WM_STATE_READY);
+     if (result != WM_ERRCODE_SUCCESS) {
+         // BUG: the interrupts stay disabled
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         OS_RestoreInterrupts(irq);
+ #endif
+         return result;
+diff --git a/lib/nitrowifi/src/cps/cps.c b/lib/nitrowifi/src/cps/cps.c
+index 57e6d5059d..88ef836a57 100644
+--- a/lib/nitrowifi/src/cps/cps.c
++++ b/lib/nitrowifi/src/cps/cps.c
+@@ -1452,7 +1452,7 @@ static void dt_ack(CPSIpHeader *ip, CPSTcpHeader *tcp, u32 len) {
+     }
+     if (offset > len) {
+         // BUG: Returns with the interrupts still disabled
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         OS_RestoreInterrupts(enabled);
+ #endif
+         return;
+diff --git a/lib/nitrowifi/src/ssl/ssl.c b/lib/nitrowifi/src/ssl/ssl.c
+index fd1adc3aa5..f52dee5b46 100644
+--- a/lib/nitrowifi/src/ssl/ssl.c
++++ b/lib/nitrowifi/src/ssl/ssl.c
+@@ -344,7 +344,7 @@ static void make_dn(char *dest, const char *value, int byteCount) {
+             dest++;
+         } while (*dest != '\0');
+         // BUG: At length 254, the delimiter leaves the terminator one byte beyond the 256-byte destination.
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         if (dest - start >= 0xfe) {
+ #else
+         if (dest - start >= 0xff) {
+@@ -1341,7 +1341,7 @@ static void parse_record_in_buf(CPSSslConnection *ctx, u8 *record) {
+         // BUG: The original compares a body length against bytes including its four-byte header,
+         // then subtracts both. Later iterations also read a header without checking that four bytes remain.
+         do {
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+             if (remaining < 4) {
+                 ctx->state = SSLI_STATE_ERROR;
+                 break;
+@@ -1349,7 +1349,7 @@ static void parse_record_in_buf(CPSSslConnection *ctx, u8 *record) {
+ #endif
+             type = body[0];
+             len = (body[1] << 16) + (body[2] << 8) + body[3];
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+             if (len > remaining - 4) {
+ #else
+             if (len > remaining) {
+@@ -1457,7 +1457,7 @@ static int parse_record(CPSSoc *soc) {
+         if (ctx->is_server && ctx->state == SSLI_STATE_INITIAL) {
+             len = peek[1];
+             // BUG: With a non-NULL zero-byte allocation, the original can read record[0] without a record body.
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+             if (len == 0) {
+                 ctx->state = SSLI_STATE_ERROR;
+                 return SSLI_STATE_ERROR;
+diff --git a/lib/nitrowifi/src/wcm/wcm_system.c b/lib/nitrowifi/src/wcm/wcm_system.c
+index 646519dfc2..3a5148bb55 100644
+--- a/lib/nitrowifi/src/wcm/wcm_system.c
++++ b/lib/nitrowifi/src/wcm/wcm_system.c
+@@ -149,7 +149,7 @@ s32 WCM_StartupAsync(WCMConfig *config, WCMNotify notify) {
+ 
+     if (!WM_GetAllowedChannel()) {
+         // BUG: Returns with interrupts still disabled
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         OS_RestoreInterrupts(irq);
+ #endif
+         return 5;
+@@ -303,7 +303,7 @@ s32 WCM_ConnectAsync(void *bssDesc, void *wepDesc, u32 option) {
+ 
+             // BUG: The original checks the previous argument byte, allowing a new length beyond the apparent 0x40
+             // limit.
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+             if ((descriptor[0] <= WCM_PRIVACYMODE_128 && descriptor[1] >= 4) || descriptor[1] > 0x40) {
+ #else
+             if ((descriptor[0] <= WCM_PRIVACYMODE_128 && descriptor[1] >= 4) ||
+@@ -474,7 +474,7 @@ u32 WCM_UpdateOption(u32 option) {
+     u32 irq = OS_DisableInterrupts();
+     u32 mask = 0;
+     // BUG: The original reads the search option before checking whether WCM has been initialized.
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     u32 old;
+ 
+     if (wcmw == NULL) {
+diff --git a/src/app/multiboot_parent/multiboot_parent.c b/src/app/multiboot_parent/multiboot_parent.c
+index 83440981c8..a5d398d029 100644
+--- a/src/app/multiboot_parent/multiboot_parent.c
++++ b/src/app/multiboot_parent/multiboot_parent.c
+@@ -184,7 +184,7 @@ static BOOL MultibootParent_RegistFile(const MBGameRegistry *gameInfo) {
+                 GFL_HeapFree(sFilebuf);
+                 // BUG: The buffer is freed but kept, so MultibootParent_FreeBuffers or the end of the library frees it
+                 // again
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+                 sFilebuf = NULL;
+ #endif
+             }
+diff --git a/src/app/party_list/party_list_battle.c b/src/app/party_list/party_list_battle.c
+index 3571ac8935..5b6f14c3b5 100644
+--- a/src/app/party_list/party_list_battle.c
++++ b/src/app/party_list/party_list_battle.c
+@@ -158,7 +158,7 @@ static void PokemonListBattle_LoadResources(PokemonListWork *work) {
+     commonArc = GFL_ArcSystemCreateFileHandle(getUINarcIdx(), work->heapId);
+     // BUG: The common archive's graphics are loaded from the closed handle of the first archive, as in
+     // PokemonList_LoadResources
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     work->clResources[CELL_RESOURCE_PLTT(3)] =
+         CellActorSystem_LoadPltt(commonArc, AppMenuCommon_GetItemIconPaletteFile(), 1, 0x60, work->heapId);
+     work->clResources[CELL_RESOURCE_CHAR(4)] =
+@@ -174,7 +174,7 @@ static void PokemonListBattle_LoadResources(PokemonListWork *work) {
+         arc, AppMenuCommon_GetItemIconCellFile(2), AppMenuCommon_GetItemIconAnimFile(2), work->heapId);
+ #endif
+     if (work->param->timerEnabled == TRUE) {
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         GFL_G2DIOLoadArcNCLRDefault(commonArc, AppMenuCommon_GetBarBgPaletteFile(), 4, 0x40, 0x20, work->heapId);
+         GFL_BGSystemLoadArcNCGRStatic(commonArc, AppMenuCommon_GetBarBgCharFile(), 5, 0, 0, FALSE, work->heapId);
+         loadBGScreenToVramByFileNoReserveNegAlign(commonArc, AppMenuCommon_GetBarScreenFile(), 5, 0, 0, FALSE,
+diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
+index 39c9976c1d..f82389746f 100644
+--- a/src/app/party_list/party_list_system.c
++++ b/src/app/party_list/party_list_system.c
+@@ -728,7 +728,7 @@ static void PokemonList_LoadResources(PokemonListWork *work) {
+     commonArc = GFL_ArcSystemCreateFileHandle(getUINarcIdx(), work->heapId);
+     // BUG: The BG of the common bar is loaded from the closed handle of the first archive, rather than the common
+     // archive's, which works as long as the handle's memory is given to the new handle
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     GFL_G2DIOLoadArcNCLRDefault(commonArc, AppMenuCommon_GetBarBgPaletteFile(), 0, 0x160, 0x20, work->heapId);
+     GFL_BGSystemLoadArcNCGRStatic(commonArc, AppMenuCommon_GetBarBgCharFile(), 1, 0, 0, FALSE, work->heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(commonArc, AppMenuCommon_GetStatusExtraFileId(), 1, 0, 0, FALSE,
+diff --git a/src/app/pokedex/pokedex_detail_map.c b/src/app/pokedex/pokedex_detail_map.c
+index 734171a392..c27b0d0134 100644
+--- a/src/app/pokedex/pokedex_detail_map.c
++++ b/src/app/pokedex/pokedex_detail_map.c
+@@ -1784,7 +1784,7 @@ static void PokedexDetailMap_MoveCursor(PokedexDetailMapParam *param, PokedexDet
+ // see there
+ static BOOL PokedexDetailMap_SetHabitatKind(PokedexDetailMapWork *work, PokedexDetailCommon *common) {
+     // BUG: With no place picked, this reads past placeOrder. The value is not used then
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     u8 order = work->place != NO_PLACE ? work->placeOrder[work->place] : 0;
+ #else
+     u8 order = work->placeOrder[work->place];
+diff --git a/src/app/research_radar/research_radar_research_common.c b/src/app/research_radar/research_radar_research_common.c
+index 01a040809a..434097ccb7 100644
+--- a/src/app/research_radar/research_radar_research_common.c
++++ b/src/app/research_radar/research_radar_research_common.c
+@@ -83,7 +83,7 @@ const u32 ResearchCommon_Unused = 0x00010002;
+ 
+ static const ResearchRect sCommonTouchRects[TOUCH_RECT_COUNT] = {
+     { 216, 240, 168, 192 },
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     { 0, 0, TOUCH_RECT_END, 0 },
+ #else
+     // BUG: As in research_top.c, the end of the table is written as a TouchRect, so the copy in the work has no end
+diff --git a/src/app/research_radar/research_radar_research_graph.c b/src/app/research_radar/research_radar_research_graph.c
+index efebbf815c..c1f7ae5cbd 100644
+--- a/src/app/research_radar/research_radar_research_graph.c
++++ b/src/app/research_radar/research_radar_research_graph.c
+@@ -580,7 +580,7 @@ static const ResearchRect sGraphTouchRects[TOUCH_RECT_COUNT] = {
+     { 104, 255, 128, 168 },
+     { 8, 112, 48, 152 },
+     { 0, 160, 160, 192 },
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     { 0, 0, TOUCH_RECT_END, 0 },
+ #else
+     // BUG: The end of the table is written as a TouchRect, with TOUCH_RECT_END in the first field, which is left here,
+@@ -2676,7 +2676,7 @@ static void ResearchGraph_LoadData(ResearchGraph *work) {
+         if (work->data.questions[q].totalCount > COUNT_MAX) {
+             work->data.questions[q].totalCount = COUNT_MAX;
+         }
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         for (i = 0; i < answerCounts[q]; i++) {
+ #else
+         // BUG: The answers past the question's count were never loaded, so their uninitialized IDs index the color
+diff --git a/src/app/research_radar/research_radar_research_list.c b/src/app/research_radar/research_radar_research_list.c
+index 1b8b48bd5c..71b30d1b85 100644
+--- a/src/app/research_radar/research_radar_research_list.c
++++ b/src/app/research_radar/research_radar_research_list.c
+@@ -412,7 +412,7 @@ static const u16 sListUnitCounts[UNIT_COUNT] = { 10, 10, 60 };
+ // The scroll bar
+ static const ResearchRect sListScrollRects[SCROLL_RECT_COUNT] = {
+     { 232, 255, VIEW_TOP, VIEW_BOTTOM },
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     { 0, 0, TOUCH_RECT_END, 0 },
+ #else
+     // BUG: As in research_top.c, the end of the table is written as a TouchRect, so the copy in the work has no end
+@@ -439,7 +439,7 @@ static const u8 sListSurveyDescriptions[SURVEY_COUNT] = { 10, 11, 12, 13, 14, 15
+ static const ResearchRect sListButtonRects[BUTTON_RECT_COUNT] = {
+     { 160, 240, 142, 166 },
+     { 160, 240, 168, 192 },
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     { 0, 0, TOUCH_RECT_END, 0 },
+ #else
+     // BUG: The same as sListScrollRects' end
+@@ -535,7 +535,7 @@ static const ResearchRect sListItemRects[LIST_RECT_COUNT] = {
+     { 0, 0, 0, 0 },
+     { 0, 0, 0, 0 },
+     { 0, 0, 0, 0 },
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     { 0, 0, TOUCH_RECT_END, 0 },
+ #else
+     // BUG: The same as sListScrollRects' end
+diff --git a/src/app/research_radar/research_radar_research_top.c b/src/app/research_radar/research_radar_research_top.c
+index 1e44bdec5d..4640d68908 100644
+--- a/src/app/research_radar/research_radar_research_top.c
++++ b/src/app/research_radar/research_radar_research_top.c
+@@ -214,7 +214,7 @@ static const u32 sTopMessageFiles[MESSAGE_DATA_COUNT] = { 0x168, 0x163 };
+ static const ResearchRect sTopButtonRects[BUTTON_RECT_COUNT] = {
+     { 24, 232, 40, 80 },
+     { 24, 232, 96, 136 },
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     { 0, 0, TOUCH_RECT_END, 0 },
+ #else
+     // BUG: The end of the table is written as a TouchRect, with TOUCH_RECT_END in the first field, which is left here,
+diff --git a/src/battle/facility/facility_tool.c b/src/battle/facility/facility_tool.c
+index fb14139fd4..601ad50a18 100644
+--- a/src/battle/facility/facility_tool.c
++++ b/src/battle/facility/facility_tool.c
+@@ -525,7 +525,7 @@ void *BattleInst_MakeRomTrainer(BSubwayTrainer *trainer, u32 arcId, u16 trainerI
+     trainer->trainerId = trainerData[0];
+     name = GFL_MessageDataLoadStringBufferNew(messageData, trainerId);
+     // BUG: the size is in bytes, but GFL_StringBufStoreString counts characters
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     GFL_StringBufStoreString(name, trainer->name, NELEMS(trainer->name));
+ #else
+     GFL_StringBufStoreString(name, trainer->name, sizeof(trainer->name));
+diff --git a/src/battle/select/select_position_pokemon.c b/src/battle/select/select_position_pokemon.c
+index 4e309f8ea2..352e4660c8 100644
+--- a/src/battle/select/select_position_pokemon.c
++++ b/src/battle/select/select_position_pokemon.c
+@@ -92,7 +92,7 @@ void BattlePositionPokemon_Rotate(BattlePositionPokemon *positionPokemon, u8 slo
+         } else {
+             // BUG: i is BATTLE_POSITION_POKEMON_NUMBER_POSITION here, so this writes past the entries, over
+             // positionOfMon
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+             positionPokemon->entries[positions[0]].monId = BATTLE_POSITION_POKEMON_NO_MON;
+ #else
+             positionPokemon->entries[i].monId = BATTLE_POSITION_POKEMON_NO_MON;
+diff --git a/src/battle/view/view_bg.c b/src/battle/view/view_bg.c
+index b44ab53d53..ab2659e2fd 100644
+--- a/src/battle/view/view_bg.c
++++ b/src/battle/view/view_bg.c
+@@ -251,7 +251,7 @@ static void BattleViewBg_WaveTaskEnd(TCB *tcb) {
+     BattleViewBgWave *wave = GFL_TCBGetData(tcb);
+     wave->bg->waving = FALSE;
+     // BUG: BattleViewEffect_EndTask, which calls this end function, frees the task's data again after it
+-#ifndef BUGFIX
++#if !defined(BUGFIX) && !defined(SDK_PORT_3DS)
+     GFL_HeapFree(wave);
+ #endif
+ }
+diff --git a/src/battle/view/view_cell_actor.c b/src/battle/view/view_cell_actor.c
+index fd1de4fff8..02c2963d2c 100644
+--- a/src/battle/view/view_cell_actor.c
++++ b/src/battle/view/view_cell_actor.c
+@@ -301,7 +301,7 @@ static void BattleViewCellActor_ExitGauge(BattleViewCellActor *work) {
+         }
+         // BUG: These are the first effect actor's resources, which BattleViewCellActor_Delete frees again, and the
+         // gauge's are never freed
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         CellActorSystem_FreeChars(work->gauge[0].chars);
+         CellActorSystem_FreePltt(work->gauge[0].palette);
+         CellActorSystem_FreeCellAnims(work->gauge[0].cellAnims);
+@@ -481,7 +481,7 @@ static void BattleViewCellActor_PopupTask(TCB *tcb, void *data) {
+         break;
+     case POPUP_SEQUENCE_REMOVE:
+         // BUG: The task's work is read after it is freed
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         task->work->moveFlags &= ~POPUP_SHOWING;
+         GFL_HeapFree(task);
+         GFL_TCBRemove(tcb);
+diff --git a/src/battle/view/view_upper_screen.c b/src/battle/view/view_upper_screen.c
+index dfdf78e2ad..502c3b273b 100644
+--- a/src/battle/view/view_upper_screen.c
++++ b/src/battle/view/view_upper_screen.c
+@@ -2793,7 +2793,7 @@ static void BattleViewUpperScreen_InitGauges(BattleViewUpperScreen *upperScreen)
+     u32 i;
+     u32 max;
+ 
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     for (i = 0; i < BATTLE_POSITION_MAX; i++) {
+ #else
+     // BUG: clears one gauge too many, writing over the start of abilityWins[0]
+diff --git a/src/communication/irc/irc_rhythm_check.c b/src/communication/irc/irc_rhythm_check.c
+index 3022966b76..b9c7b23ba1 100644
+--- a/src/communication/irc/irc_rhythm_check.c
++++ b/src/communication/irc/irc_rhythm_check.c
+@@ -1214,7 +1214,7 @@ static u8 IrcRhythmCheck_ComputeScore(IrcRhythmCheckWork *work) {
+     IrcRhythmData own = work->data;
+     IrcRhythmData peer;
+     // BUG: nothing sets this if the two durations differ by 30000 ms or more
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     u32 base = 0;
+ #else
+     u32 base;
+diff --git a/src/communication/pokemon_trade/pokemon_trade_2d.c b/src/communication/pokemon_trade/pokemon_trade_2d.c
+index 54c22a6111..5cee1144af 100644
+--- a/src/communication/pokemon_trade/pokemon_trade_2d.c
++++ b/src/communication/pokemon_trade/pokemon_trade_2d.c
+@@ -2154,7 +2154,7 @@ void PokemonTrade2D_DeleteOfferWindowActors(PokemonTradeWork *work) {
+         CellActorSystem_FreePltt(work->negotiationPanelPltt);
+         work->negotiationPanelPltt = 0;
+     }
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (work->negotiationPanelCells != 0) {
+         CellActorSystem_FreeCellAnims(work->negotiationPanelCells);
+         work->negotiationPanelCells = 0;
+diff --git a/src/communication/xtransceiver/local/local_util.c b/src/communication/xtransceiver/local/local_util.c
+index c20b769267..27cddf0edb 100644
+--- a/src/communication/xtransceiver/local/local_util.c
++++ b/src/communication/xtransceiver/local/local_util.c
+@@ -209,7 +209,7 @@ static const TouchRect sLocalXtransceiverMenuRects[] = {
+ static const TouchRect sLocalXtransceiverPokemonSelectRects[] = {
+     { 8, 48, 0, 120 },           { 24, 64, 128, 248 }, { 56, 96, 0, 120 },
+     { 72, 112, 128, 248 },       { 104, 144, 0, 120 }, { 120, 160, 128, 248 },
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     { TOUCH_RECT_END, 0, 0, 0 },
+ #endif
+ };
+diff --git a/src/demo/comm_battle/comm_battle_demo.c b/src/demo/comm_battle/comm_battle_demo.c
+index d5172f10fa..ce865a2aa8 100644
+--- a/src/demo/comm_battle/comm_battle_demo.c
++++ b/src/demo/comm_battle/comm_battle_demo.c
+@@ -1003,7 +1003,7 @@ static void CommBattleDemoBalls_Update(CommBattleDemoBalls *balls) {
+     }
+     // BUG: start is not set when the screen was called with a type of 0
+     switch (balls->type) {
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     default:
+ #endif
+     case COMM_BATTLE_DEMO_TYPE_SINGLE_START:
+diff --git a/src/field/actor/actor.c b/src/field/actor/actor.c
+index ae1d27c8c6..8ee11d0b62 100644
+--- a/src/field/actor/actor.c
++++ b/src/field/actor/actor.c
+@@ -312,7 +312,7 @@ void SpawnAllZoneNPCs(MMSystem *mmSystem, ZoneNPC *npcs, s32 zoneId, u32 count,
+ 
+ FieldActor *SpawnZoneNPCByUID(MMSystem *mmSystem, ZoneNPC *npcs, s32 zoneId, u32 count, EventWork *eventWork, u16 uid) {
+     // BUG: The actor is not set when no entity has the ID
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     FieldActor *actor = NULL;
+ #else
+     FieldActor *actor;
+diff --git a/src/field/camera/camera_anim.c b/src/field/camera/camera_anim.c
+index c4db49c3c9..070cc20831 100644
+--- a/src/field/camera/camera_anim.c
++++ b/src/field/camera/camera_anim.c
+@@ -205,7 +205,7 @@ static void FieldCameraCalculation_LerpVector(const VecFx32 *from, const VecFx32
+     if (!frames) {
+         *out = *to;
+         // BUG: Zero-frame interpolation falls through and can divide by zero.
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         return;
+ #endif
+     }
+diff --git a/src/field/effect/effect_ripple.c b/src/field/effect/effect_ripple.c
+index 11287a050c..0c500b8a52 100644
+--- a/src/field/effect/effect_ripple.c
++++ b/src/field/effect/effect_ripple.c
+@@ -88,7 +88,7 @@ void FieldEffectRipple_Start(FieldEffects *effects, FieldActor *actor, u32 big,
+         GetActorInitGPosition(actor, &gpos);
+         ConvGXZToVector(gpos.x, gpos.z, &pos);
+         // BUG: The initial-position path leaves the ripple height uninitialized.
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         pos.y = GetActorPositionY(actor);
+ #endif
+     } else {
+diff --git a/src/field/gimmick/gimmick_gym_humilau.c b/src/field/gimmick/gimmick_gym_humilau.c
+index daa2795a5b..58f119bc00 100644
+--- a/src/field/gimmick/gimmick_gym_humilau.c
++++ b/src/field/gimmick/gimmick_gym_humilau.c
+@@ -694,7 +694,7 @@ static BOOL GymHumilau_GetRidePlatformPosition(u8 ride, int *x, int *z) {
+     int rideX, rideZ;
+ 
+     // BUG: lets RIDE_COUNT through, which would read past sRides; no caller passes it
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (ride >= RIDE_COUNT) {
+ #else
+     if (ride > RIDE_COUNT) {
+diff --git a/src/field/map/map_chunk_rd.c b/src/field/map/map_chunk_rd.c
+index 0f07e336dd..33dabcee94 100644
+--- a/src/field/map/map_chunk_rd.c
++++ b/src/field/map/map_chunk_rd.c
+@@ -79,7 +79,7 @@ BOOL FieldChunkAccessor_RD_Update(FieldChunk *chunk, FieldChunkContext *context)
+         file = container;
+         FieldChunk_BindModel(chunk, (u8 *)file + file->modelOffset);
+         // BUG: propCount is not set if the file has no props, and it is passed on below
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         propCount = 0;
+ #endif
+         if (file->propsOffset != file->endOffset) {
+diff --git a/src/field/map/map_expansion_obj.c b/src/field/map/map_expansion_obj.c
+index 691c2ab1ca..daa9eb8171 100644
+--- a/src/field/map/map_expansion_obj.c
++++ b/src/field/map/map_expansion_obj.c
+@@ -123,7 +123,7 @@ void FieldExpObj_FreeScene(FieldExpObjSystem *system, u16 scene) {
+     u16 i;
+ 
+     // BUG: The scene's flag is read before the scene is checked against the size of the array
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (scene < FIELD_EXP_OBJ_SCENE_MAX && system->scenes[scene].active) {
+ #else
+     if (system->scenes[scene].active && scene < FIELD_EXP_OBJ_SCENE_MAX) {
+@@ -140,7 +140,7 @@ void FieldExpObj_FreeScene(FieldExpObjSystem *system, u16 scene) {
+ 
+ SRTMatrix *FieldExpObj_GetActorMatrixPtr(FieldExpObjSystem *system, u16 scene, u16 actor) {
+     // BUG: The scene's flag is read before the scene is checked against the size of the array
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (scene >= FIELD_EXP_OBJ_SCENE_MAX) {
+         return NULL;
+     }
+@@ -174,7 +174,7 @@ G3DActor *FieldExpObj_GetActor(FieldExpObjSystem *system, u16 scene, u16 actor)
+     u16 first;
+ 
+     // BUG: The scene's flag is read before the scene is checked against the size of the array
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (scene >= FIELD_EXP_OBJ_SCENE_MAX) {
+         return NULL;
+     }
+diff --git a/src/field/script/script_command_field_actor.c b/src/field/script/script_command_field_actor.c
+index 4f3b791278..b0ee21bbd9 100644
+--- a/src/field/script/script_command_field_actor.c
++++ b/src/field/script/script_command_field_actor.c
+@@ -769,7 +769,7 @@ static u16 CreateRouteActionQueue(WalkRouteActionCommand *actionCommand, FieldAc
+     dest.x = FIELD_GRID_TO_FX32(route->x);
+     dest.z = FIELD_GRID_TO_FX32(route->z);
+     // BUG: The original passes an unset destination Y to the tile and bounds checks
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     dest.y = pos.y;
+     WalkRouteDestPositionBlockCheck(route, dest);
+ #else
+@@ -1274,7 +1274,7 @@ BOOL ScriptCommand_FieldActor_PlayerTurnByTrigger(VM *vm, FieldScriptEnv *env) {
+         }
+     }
+     // BUG: With no trigger, the original compares an uninitialized direction.
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (i == NELEMS(dirs)) {
+         return FALSE;
+     }
+diff --git a/src/gfl/g3d/g3d_billboard_actor.c b/src/gfl/g3d/g3d_billboard_actor.c
+index a3a1a78fab..d2d5369fe9 100644
+--- a/src/gfl/g3d/g3d_billboard_actor.c
++++ b/src/gfl/g3d/g3d_billboard_actor.c
+@@ -114,7 +114,7 @@ u16 BillboardActorSystem_ExecMatLoadRequests(BillboardActorSystem *sys, const Bi
+ 
+     // BUG: unlike BillboardActorSystem_ExecActorRequests, this does not check that the materials fit, and writes before
+     // the table when they do not
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (first == AREA_MANAGER_FAIL) {
+         return BILLBOARD_ACTOR_NONE;
+     }
+diff --git a/src/gfl/g3d/g3d_util.c b/src/gfl/g3d/g3d_util.c
+index 4e58746ada..733047b893 100644
+--- a/src/gfl/g3d/g3d_util.c
++++ b/src/gfl/g3d/g3d_util.c
+@@ -349,7 +349,7 @@ static void GFL_G3DManagerFreeSceneActors(G3DManager *manager, u16 scene) {
+         }
+         // BUG: each test is for every flag but its own, so an actor with its own copy of only a model resource frees
+         // the texture resource the model uses, and one with its own texture frees the scene's model resource
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         if (manager->actorFlags[firstActor + i] & G3D_ACTOR_OWN_TEXTURE) {
+ #else
+         if (manager->actorFlags[firstActor + i] & (u8)~G3D_ACTOR_OWN_TEXTURE) {
+@@ -359,7 +359,7 @@ static void GFL_G3DManagerFreeSceneActors(G3DManager *manager, u16 scene) {
+             GFL_G3DResourceFreeTexData(texResource);
+             GFL_G3DResourceFree(texResource);
+         }
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+         if (manager->actorFlags[firstActor + i] & G3D_ACTOR_OWN_MODEL) {
+ #else
+         if (manager->actorFlags[firstActor + i] & (u8)~G3D_ACTOR_OWN_MODEL) {
+diff --git a/src/gfl/graphics/graphics_cell_actor.c b/src/gfl/graphics/graphics_cell_actor.c
+index 310ed69e0c..49b6c91918 100644
+--- a/src/gfl/graphics/graphics_cell_actor.c
++++ b/src/gfl/graphics/graphics_cell_actor.c
+@@ -654,7 +654,7 @@ u32 CellActorSystem_LoadCellAnims(ArcTool *arc, u32 cellFileId, u32 animFileId,
+     CellActorCellAnimResource *res = &cellAnims[idx];
+ 
+     // BUG: this does not check that a cell animation was free, and writes before the array when none is
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (idx == CELL_ACTOR_RESOURCE_NONE) {
+         return CELL_ACTOR_RESOURCE_NONE;
+     }
+diff --git a/src/move_effect/move_effect_battle_view_effect_vm.c b/src/move_effect/move_effect_battle_view_effect_vm.c
+index b032127ee4..d71d5a424e 100644
+--- a/src/move_effect/move_effect_battle_view_effect_vm.c
++++ b/src/move_effect/move_effect_battle_view_effect_vm.c
+@@ -2376,7 +2376,7 @@ static BOOL BattleViewEffectVM_CommandGauge(VM *vm, void *env) {
+             if (count != 0) {
+                 for (i = 0; i < count; i++) {
+                     // BUG: every call passes the entry past the last target, which was never written
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+                     BattleViewEffect_SetGaugeDrawEnable(mode, targets[i]);
+ #else
+                     BattleViewEffect_SetGaugeDrawEnable(mode, targets[count]);
+diff --git a/src/musical/musical_stage_pokemon.c b/src/musical/musical_stage_pokemon.c
+index e42219b044..ec6d61480c 100644
+--- a/src/musical/musical_stage_pokemon.c
++++ b/src/musical/musical_stage_pokemon.c
+@@ -248,7 +248,7 @@ void StagePokemon_SetScrollOffset(StagePokemonSystem *sys, u16 scroll) {
+ 
+     sys->scroll = scroll;
+     // BUG: The loop runs over 9 Pokémon, where the system has 4
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     for (i = 0; i < 4; i++) {
+ #else
+     for (i = 0; i < 9; i++) {
+@@ -266,7 +266,7 @@ StagePokemon *StagePokemon_CreatePokemon(StagePokemonSystem *sys, MusicalPokemon
+     BOOL show;
+ 
+     // BUG: The search runs over 9 Pokémon, where the system has 4
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     for (i = 0; i < 4; i++) {
+ #else
+     for (i = 0; i < 9; i++) {
+diff --git a/src/system/net/net_error.c b/src/system/net/net_error.c
+index 27b2aef270..fe23603eed 100644
+--- a/src/system/net/net_error.c
++++ b/src/system/net/net_error.c
+@@ -563,7 +563,7 @@ static void GFL_NetErrorDisplayInit(u32 fatal, BOOL disconnecting) {
+     work->blend = reg_G2_BLDCNT;
+     // BUG: the sub screen's blend control is saved over the main screen's, so GFL_NetErrorRestore sets the main
+     // screen's to the sub screen's and the sub screen's to subBlend, which nothing sets
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     work->subBlend = reg_G2S_DB_BLDCNT;
+ #else
+     work->blend = reg_G2S_DB_BLDCNT;
+diff --git a/src/system/save_data/save_data_dream_world.c b/src/system/save_data/save_data_dream_world.c
+index 641684bd6c..c03d8d0d85 100644
+--- a/src/system/save_data/save_data_dream_world.c
++++ b/src/system/save_data/save_data_dream_world.c
+@@ -73,7 +73,7 @@ BOOL DreamWorldSave_IsPokemonAsleep(DreamWorldSave *dreamWorld) {
+ // BUG: the three item functions accept index DREAM_WORLD_ITEM_MAX, one past the arrays, which reads and writes
+ // the first item counts and the first result
+ u16 DreamWorldSave_GetItem(DreamWorldSave *dreamWorld, int index) {
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (index >= DREAM_WORLD_ITEM_MAX) {
+ #else
+     if (index > DREAM_WORLD_ITEM_MAX) {
+@@ -87,7 +87,7 @@ u16 DreamWorldSave_GetItem(DreamWorldSave *dreamWorld, int index) {
+ }
+ 
+ u8 DreamWorldSave_GetItemCount(DreamWorldSave *dreamWorld, int index) {
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (index >= DREAM_WORLD_ITEM_MAX) {
+ #else
+     if (index > DREAM_WORLD_ITEM_MAX) {
+@@ -101,7 +101,7 @@ u8 DreamWorldSave_GetItemCount(DreamWorldSave *dreamWorld, int index) {
+ }
+ 
+ void DreamWorldSave_SetItem(DreamWorldSave *dreamWorld, int index, u16 item, u8 count) {
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (index < DREAM_WORLD_ITEM_MAX) {
+ #else
+     if (index <= DREAM_WORLD_ITEM_MAX) {
+diff --git a/src/wifi/battle_match/battle_match_view.c b/src/wifi/battle_match/battle_match_view.c
+index 6b70b807ff..7f8a467b92 100644
+--- a/src/wifi/battle_match/battle_match_view.c
++++ b/src/wifi/battle_match/battle_match_view.c
+@@ -528,7 +528,7 @@ void WifiBattleMatchWifiCard_Free(WifiBattleMatchCard *card) {
+ 
+ void WifiBattleMatchWifiCard_ShowPage(WifiBattleMatchCard *card, u32 page, MessageData *messageData,
+                                       PrintQueue *printQueue, Font *font, HeapID heapId) {
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     StringBuf *text = NULL;
+ #else
+     StringBuf *text;
+@@ -597,7 +597,7 @@ void WifiBattleMatchWifiCard_ShowPage(WifiBattleMatchCard *card, u32 page, Messa
+                           PRINT_COLOR(15, 2, 0));
+         break;
+     }
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (text != NULL) {
+         GFL_StringBufFree(text);
+     }
+@@ -670,7 +670,7 @@ void WifiBattleMatchLiveCard_Free(WifiBattleMatchCard *card) {
+ 
+ void WifiBattleMatchLiveCard_ShowPage(WifiBattleMatchCard *card, u32 page, MessageData *messageData,
+                                       PrintQueue *printQueue, Font *font, HeapID heapId) {
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     StringBuf *text = NULL;
+ #else
+     StringBuf *text;
+@@ -739,7 +739,7 @@ void WifiBattleMatchLiveCard_ShowPage(WifiBattleMatchCard *card, u32 page, Messa
+                           PRINT_COLOR(15, 2, 0));
+         break;
+     }
+-#ifdef BUGFIX
++#if defined(BUGFIX) || defined(SDK_PORT_3DS)
+     if (text != NULL) {
+         GFL_StringBufFree(text);
+     }

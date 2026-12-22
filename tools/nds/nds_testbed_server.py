@@ -46,6 +46,7 @@ import headless_nds  # noqa: E402
 import nds_harness  # noqa: E402
 import save_factory  # noqa: E402
 import testbed  # noqa: E402
+from tools.workspace import sha256_file  # noqa: E402
 
 PROTOCOL_VERSION = 3
 NDS_CAPABILITIES = [
@@ -390,8 +391,8 @@ class NdsTestbedServer:
     ):
         self.rom_path = rom_path
         self.sav_path = sav_path
-        self.rom_sha = testbed.sha256_file(rom_path)
-        self.sav_sha = testbed.sha256_file(sav_path)
+        self.rom_sha = sha256_file(rom_path)
+        self.sav_sha = sha256_file(sav_path)
         self.bind = bind
         self.port = port
         self.boot_mode = boot_mode
@@ -556,13 +557,13 @@ class NdsTestbedServer:
         libretro melonDS DS is single-instance per process, so building the cache
         in a subprocess avoids clobbering the live server's core state.
         """
-        from workspace import search_roots  # type: ignore
+        from workspace import global_store_dir, search_roots  # type: ignore
 
         _, save_path = nds_harness.resolve_save(save_slug)
-        sav_sha = testbed.sha256_file(save_path)
+        sav_sha = sha256_file(save_path)
         fname = f"battle_{self.rom_sha[:12]}_{sav_sha[:12]}.state"
-        for root in search_roots():
-            cand = root / "build" / "nds" / "state-cache" / fname
+        for cand_dir in (global_store_dir("nds-state-cache", create=False), *(r / "build" / "nds" / "state-cache" for r in search_roots())):
+            cand = cand_dir / fname
             if cand.is_file() and cand.with_suffix(".state.rom_sha256").is_file():
                 return cand
         code = (

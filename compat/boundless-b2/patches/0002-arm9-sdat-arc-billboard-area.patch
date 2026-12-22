@@ -1,24 +1,43 @@
+diff --git a/include/system/sound/sound_system.h b/include/system/sound/sound_system.h
+index 4f1673f9c1..6dd44bf3f2 100644
+--- a/include/system/sound/sound_system.h
++++ b/include/system/sound/sound_system.h
+@@ -97,6 +97,12 @@ BOOL GFL_SoundBGMStack_SetLoadedSequence(u32 seq);
+ void GFL_SoundBGMStack_FreeSequence(void);
+ BOOL GFL_SoundBGMStack_Push(void);
+ BOOL GFL_SoundBGMStack_Pop(void);
++s32 GFL_SoundBGMStack_FindSeq(u32 seq);
++NNSSndHandle *GFL_SoundBGMStack_GetEntryHandle(s32 depth);
++s32 GFL_SoundBGMStack_GetEntryWaveLevel(s32 depth);
++BOOL GFL_SoundBGMStack_HasMeAbove(s32 depth);
++BOOL GFL_SoundBGMStack_PushKeepWaves(void);
++void GFL_SoundBGMStack_UnloadForMe(s32 depth);
+ // Loads sound sequences ahead of time, and frees them
+ u32 GFL_SoundBGMStack_Preload(const u32 *seqs, u32 count);
+ void GFL_SoundBGMStack_Unload(u32 handle);
 diff --git a/src/gfl/archive/archive_arc_tool.c b/src/gfl/archive/archive_arc_tool.c
-index d137f1d..c6e0835 100644
+index d137f1d940..69663c1688 100644
 --- a/src/gfl/archive/archive_arc_tool.c
 +++ b/src/gfl/archive/archive_arc_tool.c
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,8 @@
  #include "gfl/gfl_gf_standard.h"
  #include "gfl/heap/heap.h"
  #include "nitro/fs.h"
 +#include "bb2_pml.h"
++#include <stdlib.h>
  
  // A NARC starts with a header whose size is at offset 0xc. The blocks follow it: FATB, the start and end of each file
  // in FIMG, then FNTB and FIMG. Each block starts with its magic and size
-@@ -27,6 +28,7 @@ struct ArcTool {
+@@ -27,6 +29,8 @@ struct ArcTool {
      u32 fimgOffset;
      u16 fatbOffset;
      u16 fileCount;
 +    u32 arcId;
++    NarcFATBEntry *fatbCache;
  };
  
  typedef struct {
-@@ -61,6 +63,7 @@ void GFL_ArcSystemInit(const char **paths, u32 count) {
+@@ -61,6 +65,7 @@ void GFL_ArcSystemInit(const char **paths, u32 count) {
  static void GFL_ArcSystemReadImpl(void *dest, u32 arcId, u32 fileId, u32 offset, u32 size) {
      FSFile file;
  
@@ -26,7 +45,7 @@ index d137f1d..c6e0835 100644
      GFL_ArcSystemInitArcHandle(&file, arcId);
      size = ArchiveMoveImageTop(&file, fileId, offset, size);
      FS_ReadFile(&file, dest, size);
-@@ -72,6 +75,7 @@ static void *GFL_ArcSystemReadHeapNewImpl(u32 arcId, u32 fileId, HeapID heapId,
+@@ -72,6 +77,7 @@ static void *GFL_ArcSystemReadHeapNewImpl(u32 arcId, u32 fileId, HeapID heapId,
      u32 dataSize;
      void *data;
  
@@ -34,7 +53,7 @@ index d137f1d..c6e0835 100644
      GFL_ArcSystemInitArcHandle(&file, arcId);
      dataSize = ArchiveMoveImageTop(&file, fileId, offset, size);
      data = GFL_HeapAllocate(heapId, dataSize, FALSE, sArcFileName, 187);
-@@ -265,6 +269,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
+@@ -265,6 +271,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
      FSFile file;
      u32 size;
  
@@ -42,7 +61,7 @@ index d137f1d..c6e0835 100644
      GFL_ArcSystemInitArcHandle(&file, arcId);
      size = ArchiveMoveImageTop(&file, fileId, 0, 0);
      FS_CloseFile(&file);
-@@ -274,6 +279,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
+@@ -274,6 +281,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
  ArcTool *GFL_ArcSystemCreateFileHandle(u32 arcId, HeapID heapId) {
      ArcTool *handle = GFL_HeapAllocate(heapId, sizeof(ArcTool), FALSE, sArcFileName, 521);
  
@@ -50,7 +69,7 @@ index d137f1d..c6e0835 100644
      GFL_ArcSystemInitArcHandle(&handle->file, arcId);
      GFL_ArcToolInit(handle);
      return handle;
-@@ -282,6 +288,7 @@ ArcTool *GFL_ArcSystemCreateFileHandle(u32 arcId, HeapID heapId) {
+@@ -282,6 +290,7 @@ ArcTool *GFL_ArcSystemCreateFileHandle(u32 arcId, HeapID heapId) {
  ArcTool *GFL_ArcSystemCreateMemoryHandle(void *data, u32 size, HeapID heapId) {
      ArcTool *handle = GFL_HeapAllocate(heapId, sizeof(ArcTool), FALSE, sArcFileName, 543);
  
@@ -58,10 +77,35 @@ index d137f1d..c6e0835 100644
      FS_InitFile(&handle->file);
      FS_CreateFileFromMemory(&handle->file, data, size);
      GFL_ArcToolInit(handle);
-@@ -305,6 +312,35 @@ static void GFL_ArcToolInit(ArcTool *handle) {
+@@ -303,9 +312,69 @@ static void GFL_ArcToolInit(ArcTool *handle) {
+     FS_SeekFile(&handle->file, fntbOffset + NARC_BLOCK_SIZE_OFFSET, FS_SEEK_SET);
+     FS_ReadFile(&handle->file, &fntbSize, 4);
      handle->fimgOffset = fntbOffset + fntbSize;
- }
-
++    handle->fatbCache = NULL;
++    if (handle->fileCount > 0u && handle->fileCount <= 8192u) {
++        size_t bytes = (size_t)handle->fileCount * sizeof(NarcFATBEntry);
++        NarcFATBEntry *cache = (NarcFATBEntry *)malloc(bytes);
++        if (cache != NULL) {
++            if (FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET, FS_SEEK_SET) &&
++                FS_ReadFile(&handle->file, cache, (s32)bytes) == (s32)bytes) {
++                handle->fatbCache = cache;
++            } else {
++                free(cache);
++            }
++        }
++    }
++}
++
++static inline void arc_read_fatb_entry(ArcTool *handle, u32 fileId, NarcFATBEntry *entry) {
++    if (handle->fatbCache != NULL) {
++        *entry = handle->fatbCache[fileId];
++        return;
++    }
++    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
++                FS_SEEK_SET);
++    FS_ReadFile(&handle->file, entry, sizeof(NarcFATBEntry));
++}
++
 +/* Read a run of small NARC members in two transfers. Remapped and oversized
 + * runs stay on the regular per-member path. */
 +bool bb2_arc_read_batch(ArcTool *arc, uint32_t first, Bb2ArcBatch *batch) {
@@ -69,10 +113,14 @@ index d137f1d..c6e0835 100644
 +    if (first >= arc->fileCount) return false;
 +    u32 count = arc->fileCount - first;
 +    if (count > BB2_ARC_BATCH_COUNT) count = BB2_ARC_BATCH_COUNT;
-+    u32 table = arc->fatbOffset + NARC_FATB_ENTRIES_OFFSET + first * sizeof(NarcFATBEntry);
 +    u32 bytes = count * sizeof(NarcFATBEntry);
-+    if (!FS_SeekFile(&arc->file, table, FS_SEEK_SET) ||
-+        FS_ReadFile(&arc->file, batch->entries, bytes) != (s32)bytes) return false;
++    if (arc->fatbCache != NULL) {
++        for (u32 i = 0; i < count; ++i) { batch->entries[i].start = arc->fatbCache[first + i].start; batch->entries[i].end = arc->fatbCache[first + i].end; }
++    } else {
++        u32 table = arc->fatbOffset + NARC_FATB_ENTRIES_OFFSET + first * sizeof(NarcFATBEntry);
++        if (!FS_SeekFile(&arc->file, table, FS_SEEK_SET) ||
++            FS_ReadFile(&arc->file, batch->entries, bytes) != (s32)bytes) return false;
++    }
 +
 +    u32 base = batch->entries[0].start;
 +    u32 end = base;
@@ -89,12 +137,17 @@ index d137f1d..c6e0835 100644
 +    batch->first = first;
 +    batch->count = count;
 +    return true;
-+}
-+
+ }
+ 
  void GFL_ArcToolFree(ArcTool *handle) {
++    if (handle->fatbCache != NULL) {
++        free(handle->fatbCache);
++        handle->fatbCache = NULL;
++    }
      FS_CloseFile(&handle->file);
      GFL_HeapFree(handle);
-@@ -314,6 +350,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
+ }
+@@ -314,12 +383,11 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
      NarcFATBEntry entry;
      void *data;
  
@@ -102,7 +155,14 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -331,6 +368,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &entry, sizeof(NarcFATBEntry));
++    arc_read_fatb_entry(handle, fileId, &entry);
+     FS_SeekFile(&handle->file, handle->fimgOffset + NARC_FIMG_DATA_OFFSET + entry.start, FS_SEEK_SET);
+     data = GFL_HeapAllocate(heapId, entry.end - entry.start, FALSE, sArcFileName, 619);
+     if (data != NULL) {
+@@ -331,12 +399,11 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
  void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
      NarcFATBEntry entry;
  
@@ -110,7 +170,14 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -344,6 +382,7 @@ void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &entry, sizeof(NarcFATBEntry));
++    arc_read_fatb_entry(handle, fileId, &entry);
+     FS_SeekFile(&handle->file, handle->fimgOffset + NARC_FIMG_DATA_OFFSET + entry.start, FS_SEEK_SET);
+     FS_ReadFile(&handle->file, dest, entry.end - entry.start);
+ }
+@@ -344,24 +411,26 @@ void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
  u32 GFL_ArcToolGetDataLength(ArcTool *handle, u32 fileId) {
      NarcFATBEntry entry;
  
@@ -118,7 +185,13 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -356,6 +395,7 @@ u32 GFL_ArcToolGetDataLength(ArcTool *handle, u32 fileId) {
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &entry, sizeof(NarcFATBEntry));
++    arc_read_fatb_entry(handle, fileId, &entry);
+     return entry.end - entry.start;
+ }
+ 
  void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, void *dest) {
      u32 start;
  
@@ -126,7 +199,18 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -369,6 +409,7 @@ void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, voi
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &start, 4);
++    {
++        NarcFATBEntry entry;
++        arc_read_fatb_entry(handle, fileId, &entry);
++        start = entry.start;
++    }
+     FS_SeekFile(&handle->file, offset + (handle->fimgOffset + NARC_FIMG_DATA_OFFSET + start), FS_SEEK_SET);
+     FS_ReadFile(&handle->file, dest, size);
+ }
+@@ -369,24 +438,30 @@ void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, voi
  void GFL_ArcToolCopyDataOffset(ArcTool *handle, u32 fileId, u32 *offset) {
      u32 start;
  
@@ -134,7 +218,17 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -381,6 +422,7 @@ void GFL_ArcToolCopyDataOffset(ArcTool *handle, u32 fileId, u32 *offset) {
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &start, 4);
++    {
++        NarcFATBEntry entry;
++        arc_read_fatb_entry(handle, fileId, &entry);
++        start = entry.start;
++    }
+     *offset = handle->fimgOffset + NARC_FIMG_DATA_OFFSET + start;
+ }
+ 
  u32 GFL_ArcToolGetDataOffset(ArcTool *handle, u32 fileId) {
      u32 start;
  
@@ -142,8 +236,19 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &start, 4);
++    {
++        NarcFATBEntry entry;
++        arc_read_fatb_entry(handle, fileId, &entry);
++        start = entry.start;
++    }
+     return handle->fimgOffset + NARC_FIMG_DATA_OFFSET + start;
+ }
+ 
 diff --git a/src/gfl/g3d/g3d_billboard.c b/src/gfl/g3d/g3d_billboard.c
-index ccae355bf..4aeb837fa 100644
+index ccae355bf3..4aeb837fab 100644
 --- a/src/gfl/g3d/g3d_billboard.c
 +++ b/src/gfl/g3d/g3d_billboard.c
 @@ -1,5 +1,8 @@
@@ -171,7 +276,7 @@ index ccae355bf..4aeb837fa 100644
          bottom = BILLBOARD_ACTOR_GEOM_QUADS[setup->origin].bottom;
          left = BILLBOARD_ACTOR_GEOM_QUADS[setup->origin].left;
 diff --git a/src/gfl/g3d/g3d_billboard_actor.c b/src/gfl/g3d/g3d_billboard_actor.c
-index a3a1a78fa..7b345d14d 100644
+index d2d5369fe9..406d1b8777 100644
 --- a/src/gfl/g3d/g3d_billboard_actor.c
 +++ b/src/gfl/g3d/g3d_billboard_actor.c
 @@ -13,7 +13,7 @@ static void BillboardActorTexMat_Reset(BillboardActorTexMat *texMat);
@@ -193,7 +298,7 @@ index a3a1a78fa..7b345d14d 100644
      u32 texAddr;
      u32 offset;
 diff --git a/src/gfl/save/save_backup_card.c b/src/gfl/save/save_backup_card.c
-index 09d370726..4b13d9077 100644
+index 09d370726a..4b13d9077d 100644
 --- a/src/gfl/save/save_backup_card.c
 +++ b/src/gfl/save/save_backup_card.c
 @@ -18,7 +18,7 @@ BOOL identifyGameCardBackup(void) {
@@ -206,7 +311,7 @@ index 09d370726..4b13d9077 100644
          type = 0;
      }
 diff --git a/src/gfl/save/save_backup_system.c b/src/gfl/save/save_backup_system.c
-index 493f53c93..576251898 100644
+index 493f53c937..5762518982 100644
 --- a/src/gfl/save/save_backup_system.c
 +++ b/src/gfl/save/save_backup_system.c
 @@ -7,6 +7,7 @@
@@ -323,7 +428,7 @@ index 493f53c93..576251898 100644
      u32 status;
  
 diff --git a/src/system/game/game_config.c b/src/system/game/game_config.c
-index 9d82f1b45..f2bb1a1e0 100644
+index 9d82f1b45b..0c1ad4ab97 100644
 --- a/src/system/game/game_config.c
 +++ b/src/system/game/game_config.c
 @@ -28,9 +28,9 @@ void initConfig(const Config *config, Config *dest) {
@@ -339,7 +444,7 @@ index 9d82f1b45..f2bb1a1e0 100644
      config->kanji = 0;
      config->saveBeforeIR = 1;
 diff --git a/src/system/game/game_data.c b/src/system/game/game_data.c
-index 7beb9aa0d..b3dfa6729 100644
+index 7beb9aa0d3..b3dfa67297 100644
 --- a/src/system/game/game_data.c
 +++ b/src/system/game/game_data.c
 @@ -46,6 +46,7 @@
@@ -359,7 +464,7 @@ index 7beb9aa0d..b3dfa6729 100644
  }
  
 diff --git a/src/system/game/game_event.c b/src/system/game/game_event.c
-index 1f2ea8672..c721b15f1 100644
+index 1f2ea8672c..c721b15f19 100644
 --- a/src/system/game/game_event.c
 +++ b/src/system/game/game_event.c
 @@ -118,6 +118,18 @@ void GameEvent_ChainNext(GameEvent *event, GameEvent *next) {
@@ -382,7 +487,7 @@ index 1f2ea8672..c721b15f1 100644
      GameEvent *event;
      GameEvent *parent;
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
-index 825f1ea50..8df2d0cd3 100644
+index 825f1ea50b..8df2d0cd37 100644
 --- a/src/system/game/game_event_work.c
 +++ b/src/system/game/game_event_work.c
 @@ -3,6 +3,7 @@
@@ -429,7 +534,7 @@ index 825f1ea50..8df2d0cd3 100644
  }
  
 diff --git a/src/system/game/game_gfl_use.c b/src/system/game/game_gfl_use.c
-index 1401f24b8..183f9720b 100644
+index 1401f24b8e..183f9720bc 100644
 --- a/src/system/game/game_gfl_use.c
 +++ b/src/system/game/game_gfl_use.c
 @@ -90,7 +90,12 @@ static const char *NARC_PATH_LIST[ARC_PATH_COUNT] = {
@@ -456,7 +561,7 @@ index 1401f24b8..183f9720b 100644
          GFL_HeapCreateRoot(sExtraHeapMemory, EXTRA_HEAP_SIZE, 9);
      } else {
 diff --git a/src/system/game/game_main.c b/src/system/game/game_main.c
-index fc38269..4b3c086 100644
+index dffce5d420..9a3e15987b 100644
 --- a/src/system/game/game_main.c
 +++ b/src/system/game/game_main.c
 @@ -28,6 +28,166 @@
@@ -626,7 +731,7 @@ index fc38269..4b3c086 100644
  
  // The game's main file: the main loop, the game's setup and its per-frame updates. The file name is a guess, as the
  // ROM does not embed it. Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0), except those of the
-@@ -157,7 +317,7 @@ static void GameInit(void) {
+@@ -165,7 +325,7 @@ static void GameInit(void) {
      PML_SpeciesNamesResidentInit(0);
      PML_PersonalInit(0);
      GFL_SoundInit();
@@ -635,7 +740,7 @@ index fc38269..4b3c086 100644
      setMonoSound(&getTrainerDataBlkAddress(SaveControl_GetInstance())->config);
      initKeyBlk();
      GameBeaconSystem_Create(1);
-@@ -169,6 +329,7 @@ static void GameUpdate(void) {
+@@ -177,6 +337,7 @@ static void GameUpdate(void) {
      GFL_WipeMain();
      GFL_NetErrorUpdate();
      GFL_SoundUpdate();
@@ -644,7 +749,7 @@ index fc38269..4b3c086 100644
      GameBeaconSystem_Update();
      PassPower_Update();
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index 58f8efa93..2371210dc 100644
+index 554098ac21..f30f4f094c 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -72,12 +72,8 @@ void GetMt(TCB *tcb, void *data) {
@@ -675,25 +780,8 @@ index 58f8efa93..2371210dc 100644
  }
  
  static void *GameSystem_DSProtNop2(void *arg0, void *arg1) {
-diff --git a/include/system/sound/sound_system.h b/include/system/sound/sound_system.h
-index 4f1673f..6dd44bf 100644
---- a/include/system/sound/sound_system.h
-+++ b/include/system/sound/sound_system.h
-@@ -97,6 +97,12 @@ BOOL GFL_SoundBGMStack_SetLoadedSequence(u32 seq);
- void GFL_SoundBGMStack_FreeSequence(void);
- BOOL GFL_SoundBGMStack_Push(void);
- BOOL GFL_SoundBGMStack_Pop(void);
-+s32 GFL_SoundBGMStack_FindSeq(u32 seq);
-+NNSSndHandle *GFL_SoundBGMStack_GetEntryHandle(s32 depth);
-+s32 GFL_SoundBGMStack_GetEntryWaveLevel(s32 depth);
-+BOOL GFL_SoundBGMStack_HasMeAbove(s32 depth);
-+BOOL GFL_SoundBGMStack_PushKeepWaves(void);
-+void GFL_SoundBGMStack_UnloadForMe(s32 depth);
- // Loads sound sequences ahead of time, and frees them
- u32 GFL_SoundBGMStack_Preload(const u32 *seqs, u32 count);
- void GFL_SoundBGMStack_Unload(u32 handle);
 diff --git a/src/system/sound/sound_bgm_stack.c b/src/system/sound/sound_bgm_stack.c
-index 2a10e87..ce53926 100644
+index 2a10e877f4..ce53926f25 100644
 --- a/src/system/sound/sound_bgm_stack.c
 +++ b/src/system/sound/sound_bgm_stack.c
 @@ -177,13 +177,82 @@ BOOL GFL_SoundBGMStack_Pop(void) {
@@ -780,8 +868,56 @@ index 2a10e87..ce53926 100644
  u32 GFL_SoundBGMStack_Preload(const u32 *seqs, u32 count) {
      BGMStackEntry *entry = &sBGMStackEntries[sBGMStack.depth];
      BGMStackPreload *preload;
+diff --git a/src/system/sound/sound_field_sound_system.c b/src/system/sound/sound_field_sound_system.c
+index df4b1d638f..58c77a3ece 100644
+--- a/src/system/sound/sound_field_sound_system.c
++++ b/src/system/sound/sound_field_sound_system.c
+@@ -10,6 +10,7 @@
+ #include "system/sound/sound_player_volume_fader.h"
+ #include "system/sound/sound_ringtone_system.h"
+ #include "system/sound/sound_system.h"
++#include "bb2_jukebox.h"
+ 
+ // The field's sound system: a queue of BGM requests (fades, a push and pop of one BGM, changes) run by a state machine,
+ // the ambient sound effects, the player volume fader and the ringtone. Names from swan
+@@ -223,10 +224,12 @@ FieldSound *FieldSound_Create(GameData *gameData, HeapID heapId) {
+     fieldSound->volumeFader = PlayerVolumeFader_Create(heapId, 0);
+     fieldSound->ringtone = RingtoneSystem_Create(heapId, fieldSound->volumeFader);
+     GFL_SoundSetSequenceVerifyCallback(FieldSound_CanPlaySequenceWhileLoading);
++    bb2_jukebox_set_gameplay_active(true);
+     return fieldSound;
+ }
+ 
+ void FieldSound_Free(FieldSound *fieldSound) {
++    bb2_jukebox_set_gameplay_active(false);
+     GFL_SoundSetSequenceVerifyCallback(NULL);
+     RingtoneSystem_Free(fieldSound->ringtone);
+     PlayerVolumeFader_Free(fieldSound->volumeFader);
+@@ -320,10 +323,18 @@ void FieldSound_SendRequest(FieldSound *fieldSound, FieldSoundCommand command, u
+                             u16 fadeInFrames) {
+     FieldSoundRequest request;
+ 
+-    request.command = command;
+-    request.bgm = bgm;
+-    request.fadeOutFrames = fadeOutFrames;
+-    request.fadeInFrames = fadeInFrames;
++    {
++        int fCmd = (int)command;
++        uint32_t fBgm = (uint32_t)bgm;
++        uint16_t fOut = fadeOutFrames;
++        if (bb2_jukebox_filter_field_request(&fCmd, &fBgm, &fOut)) {
++            return;
++        }
++        request.command = (FieldSoundCommand)fCmd;
++        request.bgm = fBgm;
++        request.fadeOutFrames = fOut;
++        request.fadeInFrames = fadeInFrames;
++    }
+     FieldSound_SendRequestCore(fieldSound, &request);
+ }
+ 
 diff --git a/src/system/sound/sound_system.c b/src/system/sound/sound_system.c
-index 3079a41..cd20c3b 100644
+index 3079a41dc2..cd20c3b27b 100644
 --- a/src/system/sound/sound_system.c
 +++ b/src/system/sound/sound_system.c
 @@ -3,6 +3,7 @@
@@ -885,56 +1021,8 @@ index 3079a41..cd20c3b 100644
      GFL_SoundBGMStack_Push();
  }
  
-diff --git a/src/system/sound/sound_field_sound_system.c b/src/system/sound/sound_field_sound_system.c
-index e467ca3..53b4a97 100644
---- a/src/system/sound/sound_field_sound_system.c
-+++ b/src/system/sound/sound_field_sound_system.c
-@@ -10,6 +10,7 @@
- #include "system/sound/sound_player_volume_fader.h"
- #include "system/sound/sound_ringtone_system.h"
- #include "system/sound/sound_system.h"
-+#include "bb2_jukebox.h"
- 
- // The field's sound system: a queue of BGM requests (fades, a push and pop of one BGM, changes) run by a state machine,
- // the ambient sound effects, the player volume fader and the ringtone. Names from swan
-@@ -223,10 +224,12 @@ FieldSound *FieldSound_Create(GameData *gameData, HeapID heapId) {
-     fieldSound->volumeFader = PlayerVolumeFader_Create(heapId, 0);
-     fieldSound->ringtone = RingtoneSystem_Create(heapId, fieldSound->volumeFader);
-     GFL_SoundSetSequenceVerifyCallback(FieldSound_CanPlaySequenceWhileLoading);
-+    bb2_jukebox_set_gameplay_active(true);
-     return fieldSound;
- }
- 
- void FieldSound_Free(FieldSound *fieldSound) {
-+    bb2_jukebox_set_gameplay_active(false);
-     GFL_SoundSetSequenceVerifyCallback(NULL);
-     RingtoneSystem_Free(fieldSound->ringtone);
-     PlayerVolumeFader_Free(fieldSound->volumeFader);
-@@ -320,10 +323,18 @@ void FieldSound_SendRequest(FieldSound *fieldSound, FieldSoundCommand command, u
-                             u16 fadeInFrames) {
-     FieldSoundRequest request;
- 
--    request.command = command;
--    request.bgm = bgm;
--    request.fadeOutFrames = fadeOutFrames;
--    request.fadeInFrames = fadeInFrames;
-+    {
-+        int fCmd = (int)command;
-+        uint32_t fBgm = (uint32_t)bgm;
-+        uint16_t fOut = fadeOutFrames;
-+        if (bb2_jukebox_filter_field_request(&fCmd, &fBgm, &fOut)) {
-+            return;
-+        }
-+        request.command = (FieldSoundCommand)fCmd;
-+        request.bgm = fBgm;
-+        request.fadeOutFrames = fOut;
-+        request.fadeInFrames = fadeInFrames;
-+    }
-     FieldSound_SendRequestCore(fieldSound, &request);
- }
- 
 diff --git a/src/system/zone/zone_data.c b/src/system/zone/zone_data.c
-index ca0b397..b2e5f9b 100644
+index ca0b39754e..b2e5f9bc07 100644
 --- a/src/system/zone/zone_data.c
 +++ b/src/system/zone/zone_data.c
 @@ -16,6 +16,7 @@

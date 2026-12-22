@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Build the pinned DS reference core with a host-only input-call observer."""
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -10,12 +9,10 @@ import shutil
 import subprocess
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[2]
+from bootstrap import ROOT
+from tools.workspace import sha256_file
+
 COMMIT = '8818c4fe2c48790c94bf84d49e91bbd82efe5ebc'
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def apply_observers(source, patches):
@@ -89,13 +86,13 @@ def main():
                             str(core / 'src/teakra/src/libteakra.a'), '-o', str(binary)],
                            stdout=log, stderr=subprocess.STDOUT, check=True)
             shutil.copy2(binary, output / 'melonref')
-    report = {'reference_commit': COMMIT, 'observer_patch_sha256': digest(patches[0]),
-              'display_observer_patch_sha256': digest(patches[1]),
-              'video_observer_patch_sha256': digest(patches[2]),
-              'nds_cpp_sha256': digest(source / 'src/NDS.cpp'),
-              'arm_cpp_sha256': digest(source / 'src/ARM.cpp'),
-              'driver_sha256': digest(ROOT / 'tools/port/melonref/melonref.cpp'),
-              'binary_sha256': digest(output / 'melonref'), 'input_clock': 'GFL_HIDUpdate entry observer',
+    report = {'reference_commit': COMMIT, 'observer_patch_sha256': sha256_file(patches[0]),
+              'display_observer_patch_sha256': sha256_file(patches[1]),
+              'video_observer_patch_sha256': sha256_file(patches[2]),
+              'nds_cpp_sha256': sha256_file(source / 'src/NDS.cpp'),
+              'arm_cpp_sha256': sha256_file(source / 'src/ARM.cpp'),
+              'driver_sha256': sha256_file(ROOT / 'tools/port/melonref/melonref.cpp'),
+              'binary_sha256': sha256_file(output / 'melonref'), 'input_clock': 'GFL_HIDUpdate entry observer',
               'guest_code_modified': False, 'guest_cycle_accounting_modified': False}
     (output / 'build-report.json').write_text(json.dumps(report, indent=2) + '\n')
     print(f'Reference built: {output / "melonref"}; input calls observed without guest patches')

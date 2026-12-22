@@ -10,8 +10,10 @@ Shared vocabulary across `boundless-vol-2`. Cross-surface rules belong in [NDS �
 | Boundless Black 2 (`BB2 v1.1.0`) | Base ROM produced by applying `patches/nds/upstream/boundless-black-2-v1.1.0.xdelta` to Clean Black 2 (`roms/boundless_black2.nds`). |
 | Vol. I | Our ARM5TE C payload + overlay hooks built on top of `BB2 v1.1.0` (`build/nds/bb2_vol1.nds`). Includes opt-in Nuzlocke Challenge. |
 | Vol. II | Our 30 data NARCs (species, learnsets, encounters, trainers, marts, moves, abilities, scripts) + Vol. II-only ability code built on top of Vol. I (`build/nds/bb2_vol2.nds`). |
+| Vol. III | 3DS-exclusive trilogy campaign (`compat/boundless-vol3/`, `data/vol3/`) layered on the Boundless compat package. It has its own title ID and save folder. See [docs/vol3](../vol3/README.md). |
+| Act I, II, III (Vol. III) | The Black story with Hilbert, the Vol. II Unova story with Rosa, and Johto with both teams. Unrelated to the Johto "Acts" in Vol. II's progression tables. |
+| Clean Black | Unmodified retail *Pokémon Black (USA, Europe).nds*. Supplies the Hilbert/Hilda assets and Vol. III's Act I (`BW1` in code). Never committed. |
 | `AL[4]`, `AL[6]`, `AL[7]`, `AL[8]` | Boundless extra ARM9 overlay/table payloads (`AL[4]` trainer/TM tables, `AL[6]` ability/item tables, `AL[7]` NDS ARM9 C payload — **not executed by 3DS**, `AL[8]` extended save/data tables). |
-| Vol. III | 3DS-exclusive trilogy campaign (`compat/boundless-vol3/`, `data/vol3/`) layered on the Boundless compat package. It has its own title ID and save folder. |
 | Handoff contract | `build/handoff.json` emitted by `tools/nds/emit_handoff.py`; records verified clean NDS ROM hashes, executable diffs, and xdelta chains for 3DS CIA packaging. |
 | Local extension | Untracked, private build overlay under gitignored `patches/local/` (e.g., `LOCAL_3D_BGS=1`). Never committed and never allowed in public releases. |
 
@@ -34,8 +36,8 @@ Some stored keys predate these names and keep their spelling: `species_id`, `rom
 | Term | Meaning |
 | --- | --- |
 | Resident build | The sole canonical 3DS runtime (`--stage resident`): runs the full C port natively on ARM11 with threaded rendering, widescreen, stereoscopic 3D, and streaming audio. |
-| Compat package | `compat/boundless-b2/`: Boundless-specific native 3DS C implementations (`src/`) and patch stack (`patches/`) layered on top of `patches/port/` and `patches/pokebw2/`. |
-| `.pak` (`black2-nitrofs-1.pak`) | ID-indexed NitroFS archive packed from the NDS ROM into the 3DS CIA's RomFS (`builder/pack.py`). |
+| Compat package | `compat/boundless-b2/`: Boundless-specific native 3DS C implementations (`src/`) and patch stack (`patches/`) layered on top of `patches/port/` and `patches/pokebw2/`. It serves Vol. I and II. `compat/boundless-vol3/` extends it for Vol. III. |
+| `.pak` (`black2-nitrofs-1.pak`) | ID-indexed NitroFS archive packed from the NDS ROM into the 3DS CIA's RomFS (`builder/pack.py`). Vol. III's holds the Vol. II ROM plus the Black data Act I needs (`tools/vol3/build_vol3_pak.py`). |
 | `texcache.bin` | Precomputed 2× xBRZ sprite/texture cache staged into the 3DS CIA RomFS. |
 | `settings.bin` | CRC32-verified 3DS port options file on SDMC (`/3ds/pokebw-3ds/boundless-b2/settings.bin`), cataloged by `tools/port/settings_registry.py`. |
 | NSA | Network SD Access running on real 3DS hardware (default `10.0.0.46:8080`) for wireless `.cia` installs and log/save pulls. |

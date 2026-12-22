@@ -1,4 +1,5 @@
 diff --git a/port/game/src/bb2_follower.c b/port/game/src/bb2_follower.c
+index d3a03b18aa..dd7bbb30a0 100644
 --- a/port/game/src/bb2_follower.c
 +++ b/port/game/src/bb2_follower.c
 @@ -16,6 +16,7 @@
@@ -9,7 +10,7 @@ diff --git a/port/game/src/bb2_follower.c b/port/game/src/bb2_follower.c
  
  #include "types.h"
  #include "constants/directions.h"
-@@ -357,6 +358,10 @@
+@@ -357,6 +358,10 @@ static void follower_ensure_init(void) {
   * ============================================================================ */
  
  static BOOL follower_is_zone_allowed(u32 zoneId) {
@@ -20,7 +21,7 @@ diff --git a/port/game/src/bb2_follower.c b/port/game/src/bb2_follower.c
      if (zoneId > 0x04F3u) {
          return FALSE;
      }
-@@ -2278,8 +2283,11 @@
+@@ -2284,8 +2289,11 @@ BOOL bb2_follower_handle_mark_wait_excl(FieldActor *actor) {
              dir = GetActorFaceDirection(actor);
              ctx.facingCat = (dir <= 3u) ? bb2_al4_u8(BB2_AL4_FACE_CATS + dir) : 0u;
  
@@ -35,9 +36,10 @@ diff --git a/port/game/src/bb2_follower.c b/port/game/src/bb2_follower.c
              ctx.zoneRuleGroup = zoneMeta[0];
              ctx.zoneTag = zoneMeta[1];
 diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
+index 128f40f270..ea16c40e2d 100644
 --- a/src/field/script/script_system.c
 +++ b/src/field/script/script_system.c
-@@ -569,7 +569,7 @@
+@@ -569,7 +569,7 @@ VM *FieldScript_CreateVM(HeapID heapId, ScriptWork *work, u16 zoneId, u16 script
      param.stackSize = 0x100;
      workSize = 0x40;
      param.workSize = workSize;
@@ -46,7 +48,7 @@ diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
          param.commands = vol3_bw1_get_command_table();
          param.commandCount = VOL3_BW1_EVCMD_MAX;
      } else {
-@@ -590,7 +590,7 @@
+@@ -590,7 +590,7 @@ VM *FieldScript_CreateVM(HeapID heapId, ScriptWork *work, u16 zoneId, u16 script
      VM_LoadScript(vm, (void *)vm->scriptData);
      vm->pc += scriptOffset * 4;
      vm->pc += VM_Read32(vm);
@@ -55,7 +57,7 @@ diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
          FieldScript_AttachOpcodeGuard(vm);
      }
      return vm;
-@@ -606,7 +606,7 @@
+@@ -606,7 +606,7 @@ void FieldScript_FreeVM(VM *vm) {
  }
  
  u32 FieldScript_ResolveSCRID(u32 zoneId, u16 scriptId, u16 *fileId, u16 *messageArcId, u16 *messageFileNumber) {

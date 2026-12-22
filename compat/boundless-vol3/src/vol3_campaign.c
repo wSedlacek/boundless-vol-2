@@ -33,6 +33,9 @@
 #include "system/game/game_field_event.h"
 #include "system/game/game_system.h"
 #include "system/net/net_game_comm.h"
+#ifdef __3DS__
+#include <nitro_port_otel.h>
+#endif
 #include "system/player/player_my_status.h"
 #include "system/save_data/save_data_bag.h"
 #include "system/save_data/save_data_box.h"
@@ -82,25 +85,6 @@ void vol3_campaign_select_new_game_era(uint8_t era)
 void vol3_campaign_apply_era_protagonist(void)
 {
     bb2_set_alt_style(vol3_playing_hilbert() ? 2u : 0u);
-}
-
-static uint8_t sVol3NewGameDifficulty = GAME_DIFFICULTY_NORMAL;
-
-void vol3_campaign_set_new_game_difficulty(uint8_t difficulty)
-{
-    if (difficulty <= GAME_DIFFICULTY_CHALLENGE) {
-        sVol3NewGameDifficulty = difficulty;
-    }
-}
-
-uint8_t vol3_campaign_get_new_game_difficulty(void)
-{
-    return sVol3NewGameDifficulty;
-}
-
-void vol3_campaign_apply_new_game_difficulty(SaveControl *save)
-{
-    SetGameDifficulty(getKeyInfoSaveBlk(save), sVol3NewGameDifficulty);
 }
 
 bool vol3_campaign_load_new_game_spawn(ZoneSpawnInfo *spawn)
@@ -306,6 +290,9 @@ const fx32 *vol3_bw1_get_offset_table(u32 *out_count)
 
 bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, size_t err_buf_len)
 {
+#ifdef __3DS__
+    NitroPort_OtelSetBuildVariant("bb2_vol3");
+#endif
     if (compat_version_txt != NULL && compat_version_txt[0] != '\0') {
         size_t len = strlen(compat_version_txt);
         while (len > 0u &&
@@ -735,7 +722,10 @@ u16 vol3_memory_link_get_var(u16 index)
 const u16 *vol3_memory_link_get_player_name(void)
 {
     const Vol3SaveState *st = vol3_save_get_state();
-    return (st != NULL) ? st->bw1_player_name : NULL;
+    if (st != NULL && st->bw1_player_name[0] != 0u && st->bw1_player_name[0] != 0xFFFFu) {
+        return st->bw1_player_name;
+    }
+    return bb2_default_memory_link_player_name();
 }
 
 u32 vol3_bw1_remap_arc_file(u32 arcId, u32 fileId)

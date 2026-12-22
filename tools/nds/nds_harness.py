@@ -31,13 +31,12 @@ import headless_nds  # noqa: E402
 import replay_harness  # noqa: E402
 import save_factory  # noqa: E402
 import testbed  # noqa: E402
-from workspace import find_libretro_core, search_roots  # noqa: E402
+from workspace import find_libretro_core, global_store_dir, prune_lru, search_roots, sha256_file  # noqa: E402
 
 SCENARIOS_PATH = testbed.SCENARIOS_PATH
 OUT_ROOT = ROOT / "build" / "replays" / "nds"
-STATE_CACHE_DIR = ROOT / "build" / "nds" / "state-cache"
+STATE_CACHE_DIR = global_store_dir("nds-state-cache", create=False)
 
-sha256_file = testbed.sha256_file
 parse_adhoc_keys = testbed.parse_adhoc_keys
 print_summary = testbed.print_report_summary
 
@@ -155,14 +154,19 @@ def boot_into_overworld(
 ) -> bool:
     """Boot a Boundless save into the overworld (returns True if loaded from cache)."""
     cache_key = f"{rom_sha[:12]}_{sav_sha[:12]}_{mode}.state"
-    state_path = STATE_CACHE_DIR / cache_key
-    if use_cache and state_path.is_file():
-        try:
-            nds.load_state(state_path)
-            nds.run_frames(2)
-            return True
-        except Exception:
-            state_path.unlink(missing_ok=True)
+    state_dir = global_store_dir("nds-state-cache")
+    state_path = state_dir / cache_key
+    if use_cache:
+        candidates = [state_path] + [r / "build" / "nds" / "state-cache" / cache_key for r in search_roots()]
+        for cand in candidates:
+            if cand.is_file():
+                try:
+                    nds.load_state(cand)
+                    nds.run_frames(2)
+                    return True
+                except Exception:
+                    if cand == state_path:
+                        cand.unlink(missing_ok=True)
 
     nds.run_frames(900)
     nds.tap("A", hold=6, gap=180)
@@ -177,9 +181,10 @@ def boot_into_overworld(
         nds.run_frames(640)
 
     if use_cache:
-        STATE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        state_dir.mkdir(parents=True, exist_ok=True)
         try:
             nds.save_state(state_path)
+            prune_lru(state_dir, max_entries=30, pattern="*.state", sidecar_suffixes=(".rom_sha256",))
         except Exception:
             pass
     return False
