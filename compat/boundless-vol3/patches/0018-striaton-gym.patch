@@ -3,11 +3,11 @@ diff --git a/src/field/gimmick/gimmick.c b/src/field/gimmick/gimmick.c
 +++ b/src/field/gimmick/gimmick.c
 @@ -123,2 +123,3 @@
  void Field_InitGimmick(Field *field) {
-+    vol3_striaton_init(field);
++    vol3_gym_init(field);
      u32 id = GimmickState_GetID(GameData_GetGimmickState(GSYS_GetGameData(Field_GetGameSystem(field))));
 @@ -136,2 +137,3 @@
  void Field_TerminateGimmick(Field *field) {
-+    vol3_striaton_end(field);
++    vol3_gym_end(field);
      u32 id = GimmickState_GetID(GameData_GetGimmickState(GSYS_GetGameData(Field_GetGameSystem(field))));
 diff --git a/src/field/player/player_grid.c b/src/field/player/player_grid.c
 --- a/src/field/player/player_grid.c
@@ -24,9 +24,46 @@ diff --git a/src/field/player/player_grid.c b/src/field/player/player_grid.c
      x += GetDirectionVectorCompX(dir);
      z += GetDirectionVectorCompZ(dir);
      hit = ActorRouteCollCheck(actor, x, y, z, dir);
-+    if (vol3_striaton_blocked(grid->field, x, z, dir)) {
++    if (vol3_gym_blocked(grid->field, x, z, dir)) {
 +        hit |= 4;
 +    }
      CopyActorWPosition(actor, &pos);
      ExpandVecInGridDirection(dir, &pos, FIELD_GRID_SIZE);
      if (GetTileTypeAtPositionByActor(actor, &pos, tileType) == FALSE) {
+diff --git a/src/system/zone/zone_data.c b/src/system/zone/zone_data.c
+--- a/src/system/zone/zone_data.c
++++ b/src/system/zone/zone_data.c
+@@ -493,2 +493,5 @@
+     zoneId = GetVersionedMapChangeZoneNumber(zoneId);
++    if (zoneId == 1401) { // Act I Opelucid Gym, appended by build_vol3_pak.py
++        return 25;
++    }
+     for (i = 0; i < NELEMS(ZONE_RAIL_ASSIGNMENTS); i++) {
+diff --git a/src/field/gimmick/gimmick_roller_coaster.c b/src/field/gimmick/gimmick_roller_coaster.c
+--- a/src/field/gimmick/gimmick_roller_coaster.c
++++ b/src/field/gimmick/gimmick_roller_coaster.c
+@@ -681,3 +681,3 @@
+             FieldExpObjAnim_SetPaused(animInfo, TRUE);
+-            EventScriptCall_Start(event, SCRIPT_RIDE_START, NULL, 0, HEAPID_TAIL(HEAPID_FIELD_MAP));
++            EventScriptCall_Start(event, Field_GetPlayerStateZoneID(field) == 1343 ? 13 : SCRIPT_RIDE_START, NULL, 0, HEAPID_TAIL(HEAPID_FIELD_MAP));
+             (*state)++;
+@@ -743,3 +743,3 @@
+     case RIDE_STEP_ALIGHT_SCRIPT:
+-        EventScriptCall_Start(event, SCRIPT_RIDE_END, NULL, 0, HEAPID_TAIL(HEAPID_FIELD_MAP));
++        EventScriptCall_Start(event, Field_GetPlayerStateZoneID(field) == 1343 ? 14 : SCRIPT_RIDE_END, NULL, 0, HEAPID_TAIL(HEAPID_FIELD_MAP));
+         (*state)++;
+@@ -875,3 +875,3 @@
+     case INTRO_STEP_START_SCRIPT:
+-        EventScriptCall_Start(event, SCRIPT_INTRO_START, NULL, 0, HEAPID_TAIL(HEAPID_FIELD_MAP));
++        EventScriptCall_Start(event, Field_GetPlayerStateZoneID(field) == 1343 ? 15 : SCRIPT_INTRO_START, NULL, 0, HEAPID_TAIL(HEAPID_FIELD_MAP));
+         (*state)++;
+@@ -887,3 +887,3 @@
+             FieldExpObjAnim_SetPaused(animInfo, TRUE);
+-            EventScriptCall_Start(event, SCRIPT_INTRO_RIDE, NULL, 0, HEAPID_TAIL(HEAPID_FIELD_MAP));
++            EventScriptCall_Start(event, Field_GetPlayerStateZoneID(field) == 1343 ? 7 : SCRIPT_INTRO_RIDE, NULL, 0, HEAPID_TAIL(HEAPID_FIELD_MAP));
+             (*state)++;
+@@ -903,3 +903,3 @@
+             work->ridePath = NO_PATH;
+-            EventScriptCall_Replace(event, SCRIPT_INTRO_END, NULL, HEAPID_TAIL(HEAPID_FIELD_MAP));
++            EventScriptCall_Replace(event, Field_GetPlayerStateZoneID(field) == 1343 ? 8 : SCRIPT_INTRO_END, NULL, HEAPID_TAIL(HEAPID_FIELD_MAP));
+             (*state)++;

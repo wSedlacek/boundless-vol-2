@@ -1663,11 +1663,42 @@ def build_vol3_pak(
         if mapped_gim is not None:
             gim_v2.extend(struct.pack("<II", b1_zone + VOL3_BW1_ZONE_BASE, mapped_gim))
             gim_added += 1
-    # Keep the zone table in member zero. The Striaton scene loads members 1..15.
-    striaton = load_narc(bw1, "a/1/2/2")
-    if [m[:4] for m in striaton] != [b"BMD0", b"BCA0", b"BTA0"] * 3 + [b"BMD0", b"BCA0"] * 3:
-        raise ValueError("Unexpected BW1 Striaton Gym scene layout")
-    stats["a/1/0/2"] = {"added": gim_added, "bytes": save_narc(vol2, "a/1/0/2", [bytes(gim_v2), *striaton])}
+    # Member zero remains the zone table. Native Act I scenes use the rest in source order.
+    gym_files = [bytes(gim_v2)]
+    for path, start, types in (
+        ("a/1/2/2", 1, "DCT" * 3 + "DC" * 3),  # Striaton
+        ("a/1/1/0", 16, "DC"),                  # Nacrene
+        ("a/1/3/5", 18, "D" * 6 + "CTCTCPTP" + "CCCCC" + "TPMCCCCDD"),  # Castelia
+        ("a/1/3/8", 46, "DDDTTTTC"),             # Driftveil
+        ("a/1/2/1", 54, "D" + "CM" * 4 + "-" * 14),  # Mistralton
+        ("a/1/6/2", 77, "DDDD" + "C" * 12 + "DPT"),  # Opelucid
+    ):
+        files = load_narc(bw1, path)
+        if len(gym_files) != start or len(files) != len(types):
+            raise ValueError(f"Unexpected BW1 gym archive layout at {path}")
+        signatures = {"D": b"BMD0", "C": b"BCA0", "T": b"BTA0", "P": b"BTP0", "M": b"BMA0"}
+        for i, (kind, member) in enumerate(zip(types, files)):
+            if kind == "-":
+                count = struct.unpack_from("<I", member)[0]
+                if len(member) != 8 + count * 12 or not 1 <= count <= 120:
+                    raise ValueError(f"Invalid cannon trajectory {i}")
+            elif member[:4] != signatures[kind]:
+                raise ValueError(f"Unexpected gym resource at {path}[{i}]")
+        gym_files.extend(files)
+    stats["a/1/0/2"] = {"added": gim_added, "bytes": save_narc(vol2, "a/1/0/2", gym_files)}
+
+    # The hybrid controller indexes attributes halfway through the rail archive.
+    # Insert a matching pair to preserve all existing rail and attribute indices.
+    rails = load_narc(vol2, "a/0/7/8")
+    headers = load_narc(vol2, "a/1/1/0")
+    source = load_narc(bw1, "a/0/7/9")
+    if len(rails) != 50 or len(headers) != 25 or len(source) != 34 or source[3][:4] != b"RL\x05\x00":
+        raise ValueError("Unexpected Opelucid rail layout")
+    rails.insert(25, source[3])
+    rails.append(source[17 + 3])
+    headers.append(struct.pack("<HH", 25, 0xFFFF))
+    stats["a/0/7/8"] = {"added": 2, "bytes": save_narc(vol2, "a/0/7/8", rails)}
+    stats["a/1/1/0"] = {"added": 1, "bytes": save_narc(vol2, "a/1/1/0", headers)}
 
     # 12. ZoneData (a/0/1/2 single entry of 48-byte records)
     zd_v2 = load_narc(vol2, "a/0/1/2")[0]

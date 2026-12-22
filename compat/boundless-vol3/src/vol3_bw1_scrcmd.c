@@ -7,9 +7,11 @@
 #include "constants/arc.h"
 #include "constants/sound.h"
 #include "field/script/script.h"
+#include "field/gimmick/gimmick_gym_driftveil_lift.h"
 #include "field/script/script_command_proc.h"
 #include "gfl/heap/heap.h"
 #include "system/game/game_field_event.h"
+#include "system/game/game_event.h"
 #include "system/game/game_system.h"
 #include "system/sound/sound_system.h"
 #include "system/zone/zone_data.h"
@@ -206,12 +208,108 @@ static BOOL Vol3Bw1_CmdGymSwitchSfx(VM *vm, void *env)
     return FALSE;
 }
 
-static BOOL Vol3Bw1_CmdGymDragonSfx2(VM *vm, void *env)
+static BOOL Vol3Bw1_CmdBook(VM *vm, void *env)
 {
-    (void)VM_Read16(vm);
-    (void)VM_Read16(vm);
-    (void)env;
+    vol3_gym_books(ScriptReadAny(vm, env) == 0);
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdPlate(VM *vm, void *env)
+{
+    vol3_gym_press(ScriptReadAny(vm, env));
     GFL_SoundSEPlay(SEQ_SE_FLD_138);
+    return FALSE;
+}
+
+static GameEventReturnCode CasteliaTrainer(GameEvent *event, u32 *step, void *data)
+{
+    u16 trap = *(u16 *)data;
+    if ((*step)++ == 0) {
+        EventScriptCall_Start(event, 3 + trap, NULL, 0, HEAPID_TAIL(HEAPID_FIELD_MAP));
+        return GAMEEVENT_CONTINUE;
+    }
+    EventScriptCall_Replace(event, 5 + trap, NULL, HEAPID_TAIL(HEAPID_FIELD_MAP));
+    return GAMEEVENT_DONE;
+}
+
+static BOOL Vol3Bw1_CmdCasteliaTrap(VM *vm, void *env)
+{
+    u16 trap = ScriptReadAny(vm, env);
+    if (trap > 1) {
+        return FALSE;
+    }
+    GameEvent *event = GameEvent_Create(FieldScriptEnv_GetGameSystem(env), NULL, CasteliaTrainer, sizeof(u16));
+    if (!event) {
+        return FALSE;
+    }
+    *(u16 *)GameEvent_GetData(event) = trap;
+    ScriptWork_CallEvent(FieldScriptEnv_GetScriptWork(env), event);
+    return TRUE;
+}
+
+static BOOL CallLiftEvent(FieldScriptEnv *env, GameEvent *event)
+{
+    if (event) {
+        ScriptWork_CallEvent(FieldScriptEnv_GetScriptWork(env), event);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdLift(VM *vm, void *env)
+{
+    return CallLiftEvent(env, vol3_gym_lift(ScriptReadAny(vm, env)));
+}
+
+static BOOL Vol3Bw1_CmdPrepareFreight(VM *vm, void *env)
+{
+    vol3_gym_prepare_freight();
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdFreight(VM *vm, void *env)
+{
+    return CallLiftEvent(env, vol3_gym_freight(ScriptReadAny(vm, env)));
+}
+
+static BOOL Vol3Bw1_CmdRestoreDragons(VM *vm, void *env)
+{
+    for (u16 i = 0; i < 3; i++) {
+        vol3_gym_restore_dragon(i);
+    }
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdFinishDragon(VM *vm, void *env)
+{
+    vol3_gym_restore_dragon(ScriptReadAny(vm, env));
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdLobbyLift(VM *vm, void *env)
+{
+    /* BW1 has no optional second rider and encodes no operand here. */
+    DriftveilLift_PlaceAtBottom(FieldScriptEnv_GetGameSystem(env), FALSE);
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdDragonJump(VM *vm, void *env)
+{
+    vol3_gym_jump(ScriptReadAny(vm, env));
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdDragonWing(VM *vm, void *env)
+{
+    u16 index = ScriptReadAny(vm, env);
+    vol3_gym_dragon(index, ScriptReadAny(vm, env), FALSE);
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdDragonHead(VM *vm, void *env)
+{
+    u16 index = ScriptReadAny(vm, env);
+    vol3_gym_dragon(index, ScriptReadAny(vm, env), TRUE);
     return FALSE;
 }
 
@@ -220,7 +318,7 @@ static BOOL Vol3Bw1_CmdCasteliaRead8Vars(VM *vm, void *env)
     for (int i = 0; i < 8; i++) {
         u16 *out = ScriptReadVar(vm, (FieldScriptEnv *)env);
         if (out != NULL) {
-            *out = 1u;
+            *out = (vol3_gym_plates() >> i) & 1u;
         }
     }
     return FALSE;
@@ -355,23 +453,28 @@ static void vol3_bw1_scrcmd_init(void)
     sVol3Bw1CmdTable[0x0135u] = Vol3Bw1_CmdStubU16;        /* BW1 StartSubProcOv057 (1 u16) */
 
     /* BW1-only Gym gimmick opcodes in Band 2 (paired with vol3_bw1_gyms.c native handlers). */
-    sVol3Bw1CmdTable[0x0182u] = Vol3Bw1_CmdStubU16;          /* Nacrene Ov037SetValueA (1 u16) */
+    sVol3Bw1CmdTable[0x0182u] = Vol3Bw1_CmdBook;
     sVol3Bw1CmdTable[0x0183u] = Vol3Bw1_CmdGymSwitchSfx;     /* FlagAnime SetFlag (1 u16) */
     sVol3Bw1CmdTable[0x0184u] = Vol3Bw1_CmdStubU16ZeroOut;   /* FlagAnime GetFlag (1 var) */
-    sVol3Bw1CmdTable[0x0185u] = Vol3Bw1_CmdGymSwitchSfx;     /* Nacrene Bookshelf Reveal (1 u16) */
+    sVol3Bw1CmdTable[0x0185u] = Vol3Bw1_CmdBook;
     sVol3Bw1CmdTable[0x0186u] = Vol3Bw1_CmdStriatonRestore;
     sVol3Bw1CmdTable[0x0187u] = Vol3Bw1_CmdStriatonPress;
     sVol3Bw1CmdTable[0x0188u] = Vol3Bw1_CmdStriatonOpen;
     sVol3Bw1CmdTable[0x0189u] = Vol3Bw1_CmdStriatonRelease;
-    sVol3Bw1CmdTable[0x018Cu] = Vol3Bw1_CmdGymSwitchSfx;     /* Castelia PlateDoors StartSwitch (1 u16) */
+    /* BW1 uses six single-argument lifts. BW2 expects a second operand. */
+    sVol3Bw1CmdTable[0x018Au] = Vol3Bw1_CmdPrepareFreight;
+    sVol3Bw1CmdTable[0x018Bu] = Vol3Bw1_CmdLobbyLift;
+    sVol3Bw1CmdTable[0x0190u] = Vol3Bw1_CmdLift;
+    sVol3Bw1CmdTable[0x0191u] = Vol3Bw1_CmdFreight;
+    sVol3Bw1CmdTable[0x018Cu] = Vol3Bw1_CmdPlate;
     sVol3Bw1CmdTable[0x018Du] = Vol3Bw1_CmdGymSwitchSfx;     /* Castelia PlateDoors StartPlate (1 u16) */
-    sVol3Bw1CmdTable[0x018Eu] = Vol3Bw1_CmdGymSwitchSfx;     /* Castelia PlateDoors StartScripted (1 u16) */
+    sVol3Bw1CmdTable[0x018Eu] = Vol3Bw1_CmdCasteliaTrap;
     sVol3Bw1CmdTable[0x018Fu] = Vol3Bw1_CmdCasteliaRead8Vars;/* Castelia Ov037ReadEightVars (8 vars) */
-    sVol3Bw1CmdTable[0x0196u] = Vol3Bw1_CmdStub0;            /* Opelucid Reset (0 args) */
-    sVol3Bw1CmdTable[0x0197u] = Vol3Bw1_CmdGymDragonSfx2;    /* Opelucid RotateDragon (2 u16) */
-    sVol3Bw1CmdTable[0x0198u] = Vol3Bw1_CmdGymSwitchSfx;     /* Opelucid PressButton (1 u16) */
-    sVol3Bw1CmdTable[0x0199u] = Vol3Bw1_CmdStubU16ZeroOut;   /* Opelucid CheckDragon (1 var) */
-    sVol3Bw1CmdTable[0x019Au] = Vol3Bw1_CmdGymDragonSfx2;    /* Opelucid MoveHead (2 u16) */
+    sVol3Bw1CmdTable[0x0196u] = Vol3Bw1_CmdRestoreDragons;
+    sVol3Bw1CmdTable[0x0197u] = Vol3Bw1_CmdDragonWing;
+    sVol3Bw1CmdTable[0x0198u] = Vol3Bw1_CmdDragonJump;
+    sVol3Bw1CmdTable[0x0199u] = Vol3Bw1_CmdFinishDragon;
+    sVol3Bw1CmdTable[0x019Au] = Vol3Bw1_CmdDragonHead;
 
     sVol3Bw1CmdTableInit = true;
 }
