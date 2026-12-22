@@ -32,6 +32,7 @@ VOL3_BW1_ACTOR_COUNT_MAX = 896     # Upper bound for dense BW1 objCode range (10
 VOL3_BW1_ENTITY_BASE = 896         # BB2 has 881 entity files; BW1 adds 428 -> 896..1323
 VOL3_BW1_SCRIPT_FILE_BASE = 1856   # BB2 has 1819 script files; BW1 adds 899 -> 1856..2754
 VOL3_BW1_TEXT_BANK_BASE = 960      # BB2 has 941 text banks; BW1 adds 472 -> 960..1431
+VOL3_BW1_FRONT_SPRITE_BASE = 317  # First aligned eight-file slot after 2534 front sprite files
 VOL3_BW1_TRAINER_BASE = 1344       # BB2 max trpoke=1330; BW1 adds 616 -> 1344..1959 (<2000 so 3000+tr < 5000!)
 VOL3_BW1_ENCOUNTER_BASE = 224      # BB2 has 219 enc tables; BW1 adds 112 -> 224..335
 

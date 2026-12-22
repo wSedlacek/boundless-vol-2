@@ -60,6 +60,7 @@ class TestVol3Compat(unittest.TestCase):
             "VOL3_BW1_ENTITY_BASE",
             "VOL3_BW1_SCRIPT_FILE_BASE",
             "VOL3_BW1_TEXT_BANK_BASE",
+            "VOL3_BW1_FRONT_SPRITE_BASE",
             "VOL3_BW1_TRAINER_BASE",
             "VOL3_BW1_ENCOUNTER_BASE",
             "VOL3_BW1_FLAG_BASE",
