@@ -5,12 +5,18 @@
 #include "vol3_save_timeskip.h"
 #include "vol3_ui_events.h"
 
+#include "constants/arc.h"
 #include "constants/directions.h"
 #include "constants/sound.h"
 #include "field/actor/actor.h"
 #include "field/event/event_map_change.h"
 #include "field/map/map.h"
+#include "field/map/map_g3d_mapper.h"
+#include "field/map/map_no_grid_mapper.h"
+#include "system/save_data/save_data_gimmick.h"
+#include "field/map/map_expansion_obj.h"
 #include "field/player/player.h"
+#include "gfl/archive/archive_arc_tool.h"
 #include "gfl/heap/heap.h"
 #include "gfl/input/input_key.h"
 #include "nitro/fx.h"
@@ -41,166 +47,587 @@
 #define VOL3_ITEM_SCOLIPITE              698u
 #define VOL3_ITEM_KEY_STONE              1001u
 
-#define VOL3_PAD_ANY_Y                   (-32768)
-
-typedef struct {
-    s16 srcX;
-    s16 srcY; /* VOL3_PAD_ANY_Y = wildcard; otherwise matches |pos->y - srcY| <= 4 */
-    s16 srcZ;
-    s16 dstX;
-    s16 dstY;
-    s16 dstZ;
-    u16 dstDir;
-    u16 sfx;
-} Vol3GymPad;
-
-/*
- * BW1 Striaton Gym (zone 1287): 3 type-triangle curtain thresholds (z=34, z=24, z=14)
- * across x=9..15, leading to Cilan/Chili/Cress at (12, 3) + clean return curtains.
- */
-static const Vol3GymPad kStriatonPads[] = {
-    {  9, VOL3_PAD_ANY_Y, 35,  9, 0, 32, DIR_UP,   SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 35, 12, 0, 32, DIR_UP,   SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 35, 15, 0, 32, DIR_UP,   SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 33,  9, 0, 36, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 33, 12, 0, 36, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 33, 15, 0, 36, DIR_DOWN, SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 25,  9, 0, 22, DIR_UP,   SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 25, 12, 0, 22, DIR_UP,   SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 25, 15, 0, 22, DIR_UP,   SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 23,  9, 0, 26, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 23, 12, 0, 26, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 23, 15, 0, 26, DIR_DOWN, SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 15,  9, 0, 12, DIR_UP,   SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 15, 12, 0, 12, DIR_UP,   SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 15, 15, 0, 12, DIR_UP,   SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 13,  9, 0, 16, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 13, 12, 0, 16, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 13, 15, 0, 16, DIR_DOWN, SEQ_SE_FLD_138 },
+/* Script 14 numbers the switches by type, not by row. The last three actors are curtains. */
+static const struct { u8 x, z; } kStriatonTiles[] = {
+    {12, 16}, {15, 36}, {9, 26}, {12, 36}, {15, 26}, {9, 36}, {12, 26}, {15, 16}, {9, 16},
+    {12, 34}, {12, 24}, {12, 14},
 };
 
-/*
- * BW1 Castelia Gym (zone 1309): All 7 honey walls (z=33, 29, 25, 21, 17)
- * bidirectional push-through leading straight to Burgh at (32, 4, y=4) and exit (31, 48).
- * ROM-verified: (32, 14) sits at y=0 (stairs rise to Burgh's y=4 dais).
- */
-static const Vol3GymPad kCasteliaPads[] = {
-    /* Honey wall 0: (32, 33) */
-    { 32, VOL3_PAD_ANY_Y, 34, 32, 0, 31, DIR_UP,   SEQ_SE_FLD_134 },
-    { 31, VOL3_PAD_ANY_Y, 34, 32, 0, 31, DIR_UP,   SEQ_SE_FLD_134 },
-    { 32, VOL3_PAD_ANY_Y, 32, 32, 0, 35, DIR_DOWN, SEQ_SE_FLD_134 },
-    /* Honey walls 1 & 2: (26, 29) & (38, 29) */
-    { 26, VOL3_PAD_ANY_Y, 30, 26, 0, 27, DIR_UP,   SEQ_SE_FLD_134 },
-    { 26, VOL3_PAD_ANY_Y, 28, 26, 0, 31, DIR_DOWN, SEQ_SE_FLD_134 },
-    { 38, VOL3_PAD_ANY_Y, 30, 38, 0, 27, DIR_UP,   SEQ_SE_FLD_134 },
-    { 38, VOL3_PAD_ANY_Y, 28, 38, 0, 31, DIR_DOWN, SEQ_SE_FLD_134 },
-    /* Honey wall 3: (20, 25) */
-    { 20, VOL3_PAD_ANY_Y, 26, 20, 0, 23, DIR_UP,   SEQ_SE_FLD_134 },
-    { 20, VOL3_PAD_ANY_Y, 24, 20, 0, 27, DIR_DOWN, SEQ_SE_FLD_134 },
-    /* Honey walls 4 & 5: (26, 21) & (38, 21) */
-    { 26, VOL3_PAD_ANY_Y, 22, 26, 0, 19, DIR_UP,   SEQ_SE_FLD_134 },
-    { 26, VOL3_PAD_ANY_Y, 20, 26, 0, 23, DIR_DOWN, SEQ_SE_FLD_134 },
-    { 38, VOL3_PAD_ANY_Y, 22, 38, 0, 19, DIR_UP,   SEQ_SE_FLD_134 },
-    { 38, VOL3_PAD_ANY_Y, 20, 38, 0, 23, DIR_DOWN, SEQ_SE_FLD_134 },
-    /* Honey wall 6: (32, 17) -> Burgh's gallery (y=0 floor leading up stairs) */
-    { 32, VOL3_PAD_ANY_Y, 18, 32, 0, 14, DIR_UP,   SEQ_SE_FLD_134 },
-    { 31, VOL3_PAD_ANY_Y, 18, 32, 0, 14, DIR_UP,   SEQ_SE_FLD_134 },
-    { 32, VOL3_PAD_ANY_Y, 16, 32, 0, 19, DIR_DOWN, SEQ_SE_FLD_134 },
+#define GYM_RESOURCE(i) { ARCID_GIMMICK_TBL, (i) + 1, 0, 0 }
+static const G3DSceneResourceSetup kStriatonResources[] = {
+    GYM_RESOURCE(0), GYM_RESOURCE(1), GYM_RESOURCE(2), GYM_RESOURCE(3), GYM_RESOURCE(4),
+    GYM_RESOURCE(5), GYM_RESOURCE(6), GYM_RESOURCE(7), GYM_RESOURCE(8), GYM_RESOURCE(9),
+    GYM_RESOURCE(10), GYM_RESOURCE(11), GYM_RESOURCE(12), GYM_RESOURCE(13), GYM_RESOURCE(14),
+};
+#undef GYM_RESOURCE
+
+static const G3DSceneAnimationSetup kStriatonAnims[] = {
+    {1, 0}, {2, 0}, {4, 0}, {5, 0}, {7, 0}, {8, 0}, {10, 0}, {12, 0}, {14, 0},
+};
+#define GYM_ACTOR(model, anim, count) { model, 0, model, 0, &kStriatonAnims[anim], count }
+static const G3DSceneActorSetup kStriatonActors[] = {
+    GYM_ACTOR(0, 0, 2), GYM_ACTOR(3, 2, 2), GYM_ACTOR(6, 4, 2),
+    GYM_ACTOR(0, 0, 2), GYM_ACTOR(3, 2, 2), GYM_ACTOR(6, 4, 2),
+    GYM_ACTOR(0, 0, 2), GYM_ACTOR(3, 2, 2), GYM_ACTOR(6, 4, 2),
+    GYM_ACTOR(9, 6, 1), GYM_ACTOR(11, 7, 1), GYM_ACTOR(13, 8, 1),
+};
+#undef GYM_ACTOR
+static const G3DSceneSetup kStriatonScene = {
+    kStriatonResources, NELEMS(kStriatonResources), kStriatonActors, NELEMS(kStriatonActors),
 };
 
-/*
- * BW1 Driftveil Gym (zone 1377): Multi-tier mine-shaft elevators keyed by exact srcY tier
- * Top Entrance (y=50) -> Mid Tier (y=40) -> Lower Tier (y=30) -> Clay's Chamber (15, 12, y=1)
- * + return elevators back to Top Entrance (15, 25, y=50).
- */
-static const Vol3GymPad kDriftveilPads[] = {
-    /* Top (y=50) -> Mid (y=40) */
-    { 13, 50, 24, 12, 40, 23, DIR_UP,   SEQ_SE_FLD_138 },
-    { 17, 50, 24, 18, 40, 21, DIR_UP,   SEQ_SE_FLD_138 },
-    { 22, 50, 24, 22, 40, 21, DIR_UP,   SEQ_SE_FLD_138 },
-    { 14, 50, 20, 12, 40, 23, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 16, 50, 20, 18, 40, 21, DIR_DOWN, SEQ_SE_FLD_138 },
-    /* Mid (y=40) -> Lower (y=30) */
-    {  8, 40, 24,  8, 30, 21, DIR_UP,   SEQ_SE_FLD_138 },
-    { 12, 40, 24, 12, 30, 21, DIR_UP,   SEQ_SE_FLD_138 },
-    { 18, 40, 20, 17, 30, 23, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 22, 40, 20, 17, 30, 23, DIR_DOWN, SEQ_SE_FLD_138 },
-    /* Lower (y=30) -> Clay's Chamber (y=1) */
-    {  8, 30, 20, 15,  1, 12, DIR_UP,   SEQ_SE_FLD_138 },
-    { 12, 30, 20, 15,  1, 12, DIR_UP,   SEQ_SE_FLD_138 },
-    { 13, 30, 24, 15,  1, 12, DIR_UP,   SEQ_SE_FLD_138 },
-    /* Clay's Chamber (y=1) -> Return to Top Entrance (15, 25, y=50) */
-    { 15,  1, 14, 15, 50, 25, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 14,  1, 14, 15, 50, 25, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 16,  1, 14, 15, 50, 25, DIR_DOWN, SEQ_SE_FLD_138 },
-};
+static Field *sStriatonField;
+static u16 sOpenCurtains;
 
-/*
- * BW1 Mistralton Gym (zone 1388): cannon launch pad chain with exact ROM platform heights
- * Entrance (15,40,y=0) -> West Platform (y=4) -> Center/East (y=0/y=4) -> Skyla (15,9,y=10) + return cannons.
- */
-static const Vol3GymPad kMistraltonPads[] = {
-    { 15, VOL3_PAD_ANY_Y, 30,  7,  4, 29, DIR_LEFT,  SEQ_SE_FLD_134 },
-    { 14, VOL3_PAD_ANY_Y, 30,  7,  4, 29, DIR_LEFT,  SEQ_SE_FLD_134 },
-    { 16, VOL3_PAD_ANY_Y, 30,  7,  4, 29, DIR_LEFT,  SEQ_SE_FLD_134 },
-    { 11, VOL3_PAD_ANY_Y, 29, 15,  0, 25, DIR_RIGHT, SEQ_SE_FLD_134 },
-    { 24, VOL3_PAD_ANY_Y, 17, 24,  4, 15, DIR_UP,    SEQ_SE_FLD_134 },
-    { 25, VOL3_PAD_ANY_Y, 17, 24,  4, 15, DIR_UP,    SEQ_SE_FLD_134 },
-    { 17, VOL3_PAD_ANY_Y, 11, 15, 10,  9, DIR_UP,    SEQ_SE_FLD_134 },
-    { 17, VOL3_PAD_ANY_Y, 12, 15, 10,  9, DIR_UP,    SEQ_SE_FLD_134 },
-    { 11, VOL3_PAD_ANY_Y,  9, 15,  0, 36, DIR_DOWN,  SEQ_SE_FLD_134 },
-    { 19, VOL3_PAD_ANY_Y,  9, 15,  0, 36, DIR_DOWN,  SEQ_SE_FLD_134 },
-    {  2, VOL3_PAD_ANY_Y, 24, 15,  0, 36, DIR_DOWN,  SEQ_SE_FLD_134 },
-    { 28, VOL3_PAD_ANY_Y, 31, 15,  0, 36, DIR_DOWN,  SEQ_SE_FLD_134 },
-    { 28, VOL3_PAD_ANY_Y, 15, 15,  0, 36, DIR_DOWN,  SEQ_SE_FLD_134 },
-};
-
-/*
- * BW1 Opelucid Gym (zone 1401): twin-dragon bridge traversal with exact ROM platform heights
- * Entrance (27,50,y=0) -> Lower Spine (y=6) -> West/East Wings (y=1) -> Drayden Dais (27,5,y=12) + returns.
- */
-static const Vol3GymPad kOpelucidPads[] = {
-    { 27, VOL3_PAD_ANY_Y, 38, 27,  6, 34, DIR_UP,    SEQ_SE_FLD_138 },
-    { 26, VOL3_PAD_ANY_Y, 38, 27,  6, 34, DIR_UP,    SEQ_SE_FLD_138 },
-    { 28, VOL3_PAD_ANY_Y, 38, 27,  6, 34, DIR_UP,    SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 34,  6,  1, 29, DIR_LEFT,  SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 33,  6,  1, 29, DIR_LEFT,  SEQ_SE_FLD_138 },
-    { 11, VOL3_PAD_ANY_Y, 29, 15,  6, 29, DIR_RIGHT, SEQ_SE_FLD_138 },
-    { 30, VOL3_PAD_ANY_Y, 34, 48,  1, 29, DIR_RIGHT, SEQ_SE_FLD_138 },
-    { 44, VOL3_PAD_ANY_Y, 22, 36,  1, 22, DIR_LEFT,  SEQ_SE_FLD_138 },
-    { 30, VOL3_PAD_ANY_Y, 22, 24,  0, 22, DIR_LEFT,  SEQ_SE_FLD_138 },
-    { 24, VOL3_PAD_ANY_Y, 22, 27, 12,  5, DIR_UP,    SEQ_SE_FLD_138 },
-    { 27,             12,  6, 27,  0, 45, DIR_DOWN,  SEQ_SE_FLD_138 },
-    {  0, VOL3_PAD_ANY_Y, 40, 27,  0, 45, DIR_DOWN,  SEQ_SE_FLD_138 },
-    { 30, VOL3_PAD_ANY_Y, 35, 27,  0, 45, DIR_DOWN,  SEQ_SE_FLD_138 },
-    { 50, VOL3_PAD_ANY_Y, 29, 27,  0, 45, DIR_DOWN,  SEQ_SE_FLD_138 },
-    { 13, VOL3_PAD_ANY_Y, 29, 27,  0, 45, DIR_DOWN,  SEQ_SE_FLD_138 },
-};
-
-static u16 sLastZoneId = 0u;
-static s16 sLastX = -1;
-static s16 sLastZ = -1;
-static u8  sPadCooldown = 0u;
-
-static void check_pad_table(FieldPlayer *player, FieldActor *actor, const GridPosition *pos,
-                            const Vol3GymPad *pads, u32 count)
+static void striaton_init(Field *field)
 {
-    for (u32 i = 0u; i < count; i++) {
-        if (pos->x != pads[i].srcX || pos->z != pads[i].srcZ) {
-            continue;
+    if (Field_GetPlayerStateZoneID(field) != VOL3_BW1_ZONE_STRIATON_GYM ||
+        GFL_ArcSystemGetDataMax(ARCID_GIMMICK_TBL) < 16) {
+        return;
+    }
+    FieldExpObjSystem *objects = Field_GetExpObjSystem(field);
+    LoadFieldExpandObjData(objects, &kStriatonScene, 0);
+    sStriatonField = field;
+    for (u16 i = 0; i < NELEMS(kStriatonTiles); i++) {
+        SRTMatrix *matrix = FieldExpObj_GetActorMatrixPtr(objects, 0, i);
+        matrix->translation.x = (kStriatonTiles[i].x << 16) + 0x8000;
+        matrix->translation.z = (kStriatonTiles[i].z << 16) + 0x8000;
+        for (u16 j = 0; j < kStriatonActors[i].animationCount; j++) {
+            FieldExpObjAnim *anim = FieldExpObj_GetAnimInfo(objects, 0, i, j);
+            FieldExpObj_SetAnim(objects, 0, i, j, TRUE);
+            FieldExpObjAnim_SetLooped(anim, FALSE);
+            FieldExpObjAnim_SetPaused(anim, TRUE);
         }
-        if (pads[i].srcY != VOL3_PAD_ANY_Y) {
-            s32 dy = (s32)pos->y - (s32)pads[i].srcY;
-            if (dy < -4 || dy > 4) {
-                continue;
+    }
+    /* Continuing inside the gym can skip the map's curtain setup script. */
+    GameData *gd = GSYS_GetGameData(Field_GetGameSystem(field));
+    u16 progress = *EventWork_GetWorkPtr(GameData_GetEventWork(gd), 0x4082);
+    static const u8 masks[] = {0, 0, 1, 3, 7, 7};
+    vol3_striaton_restore(progress < NELEMS(masks) ? masks[progress] : 0);
+}
+
+static void striaton_end(Field *field)
+{
+    if (field == sStriatonField) {
+        FieldExpObj_FreeScene(Field_GetExpObjSystem(field), 0);
+        sStriatonField = NULL;
+    }
+}
+
+static BOOL striaton_blocked(Field *field, s16 x, s16 z, u16 dir)
+{
+    /* Allow a player saved beyond an unsolved curtain in an older build to walk back. */
+    if (field == sStriatonField && dir == DIR_UP && x >= 9 && x <= 15) {
+        for (u16 i = 0; i < 3; i++) {
+            if (z == kStriatonTiles[9 + i].z && !(sOpenCurtains & (1u << i))) {
+                return TRUE;
             }
         }
-        GFL_SoundSEPlay(pads[i].sfx);
-        SetActorGPosition(actor, pads[i].dstX, pads[i].dstY, pads[i].dstZ, pads[i].dstDir);
+    }
+    return FALSE;
+}
+
+void vol3_striaton_restore(u16 mask)
+{
+    if (!sStriatonField) {
+        return;
+    }
+    FieldExpObjSystem *objects = Field_GetExpObjSystem(sStriatonField);
+    sOpenCurtains = mask & 7;
+    for (u16 i = 0; i < 3; i++) {
+        FieldExpObjAnim *anim = FieldExpObj_GetAnimInfo(objects, 0, 9 + i, 0);
+        FieldExpObjAnim_SetPaused(anim, TRUE);
+        FieldExpObj_SetAnimFrame(objects, 0, 9 + i, 0,
+                                 (sOpenCurtains & (1u << i)) ? FieldExpObjAnim_GetLastFrame(anim) : 0);
+    }
+}
+
+void vol3_striaton_open(u16 row)
+{
+    if (sStriatonField && row < 3) {
+        FieldExpObjSystem *objects = Field_GetExpObjSystem(sStriatonField);
+        sOpenCurtains |= 1u << row;
+        FieldExpObjAnim_SetPaused(FieldExpObj_GetAnimInfo(objects, 0, 9 + row, 0), FALSE);
+    }
+}
+
+void vol3_striaton_switch(u16 button, BOOL pressed)
+{
+    if (!sStriatonField || button >= 9) {
+        return;
+    }
+    FieldExpObjSystem *objects = Field_GetExpObjSystem(sStriatonField);
+    for (u16 j = 0; j < kStriatonActors[button].animationCount; j++) {
+        FieldExpObjAnim *anim = FieldExpObj_GetAnimInfo(objects, 0, button, j);
+        FieldExpObj_SetAnimFrame(objects, 0, button, j, 0);
+        FieldExpObjAnim_SetPaused(anim, !pressed);
+    }
+}
+
+/* Resource numbers are local to each BW1 scene in the expanded gimmick archive. */
+typedef struct {
+    u8 model;
+    s8 x, y, z;
+    u8 anim, count;
+    u8 yaw;
+} GymObject;
+
+static const GymObject kBooks[] = {{0, 13, 0, 9, 1, 1}};
+
+static const GymObject kHoney[] = {
+    {3,26,0,17,12,2}, {3,38,0,17,12,2}, {3,20,0,21,12,2}, {3,32,0,21,12,2},
+    {3,44,0,21,12,2}, {3,26,0,25,12,2}, {3,32,0,29,12,2}, {3,44,0,29,12,2},
+    {0,30,0,17}, {1,34,0,17}, {0,24,0,21}, {1,28,0,21}, {0,36,0,21},
+    {1,40,0,21}, {1,22,0,25}, {1,28,0,29}, {0,36,0,29}, {1,40,0,29},
+    {26,32,0,17}, {26,26,0,21}, {26,38,0,21}, {26,20,0,25},
+    {26,26,0,29}, {26,38,0,29}, {26,32,0,33},
+    {27,32,0,17}, {27,26,0,21}, {27,38,0,21}, {27,20,0,25},
+    {27,26,0,29}, {27,38,0,29}, {27,32,0,33},
+};
+
+static const GymObject kMine[] = {
+    {0,20,50,25}, {0,20,40,21}, {0,10,40,25}, {0,15,30,25},
+    {0,10,30,21}, {1,15,50,21}, {2,15,-40,24,7,1}, {0,15,50,25},
+};
+
+static const GymObject kCannons[] = {
+    {0,15,0,28,1,8,0}, {0,10,2,19,1,8,0}, {0,20,4,29,1,8,1}, {0,10,4,25,1,8,3},
+    {0,15,4,13,1,8,1}, {0,5,6,8,1,8,2}, {0,7,6,36,1,8,3}, {0,26,6,34,1,8,0},
+    {0,24,6,6,1,8,1}, {0,15,10,3,1,8,2},
+};
+
+static const GymObject kDragons[] = {
+    {0,12,0,31,4,8,2}, {1,12,0,29,14,2,2}, {2,12,0,29,12,2,2}, {16,17,0,29,17,1}, {16,7,0,29,17,1},
+    {0,42,0,21,4,8}, {1,42,0,23,14,2}, {2,42,0,23,12,2}, {16,37,0,22,17,1}, {16,47,0,22,17,1},
+    {0,27,6,26,4,8}, {1,27,6,28,14,2}, {2,27,6,28,12,2}, {16,22,6,27,17,1}, {16,32,6,27,17,1},
+    {3,32,0,32,18,1},
+};
+
+static Field *sGym;
+static u16 sZone;
+static u32 *sState;
+static FieldExpObjSystem *sObjects;
+
+static void set_animation(u16 actor, u16 anim, BOOL finished, BOOL play)
+{
+    FieldExpObjAnim *info = FieldExpObj_GetAnimInfo(sObjects, 0, actor, anim);
+    FieldExpObj_SetAnim(sObjects, 0, actor, anim, TRUE);
+    FieldExpObjAnim_SetLooped(info, FALSE);
+    FieldExpObj_SetAnimFrame(sObjects, 0, actor, anim, finished ? FieldExpObjAnim_GetLastFrame(info) : 0);
+    FieldExpObjAnim_SetPaused(info, !play);
+}
+
+static void load_scene(const GymObject *items, u16 count, u16 base, u16 resources)
+{
+    G3DSceneResourceSetup files[28];
+    G3DSceneActorSetup actors[32];
+    G3DSceneAnimationSetup animations[28];
+    for (u16 i = 0; i < resources; i++) {
+        files[i] = (G3DSceneResourceSetup){ARCID_GIMMICK_TBL, base + i, 0, 0};
+        animations[i] = (G3DSceneAnimationSetup){i, 0};
+    }
+    for (u16 i = 0; i < count; i++) {
+        const GymObject *item = &items[i];
+        actors[i] = (G3DSceneActorSetup){item->model, 0, item->model, 0, &animations[item->anim], item->count};
+    }
+    G3DSceneSetup scene = {files, resources, actors, count};
+    LoadFieldExpandObjData(sObjects, &scene, 0);
+    for (u16 i = 0; i < count; i++) {
+        SRTMatrix *matrix = FieldExpObj_GetActorMatrixPtr(sObjects, 0, i);
+        matrix->translation.x = items[i].x * 65536 + 0x8000;
+        matrix->translation.y = items[i].y * 65536;
+        matrix->translation.z = items[i].z * 65536 + 0x8000;
+        if (items == kDragons && i % 5 < 3) {
+            matrix->translation.z -= 0x8000;
+        }
+        if (items[i].yaw) {
+            u16 angle = items[i].yaw * 0x4000;
+            MTX_RotY33_(&matrix->rotation, FX_SinIdx(angle), FX_CosIdx(angle));
+        }
+        FieldExpObj_SetActorCulling(sObjects, 0, i, TRUE);
+    }
+}
+
+static const u8 kPlateMasks[] = {3,12,24,32,64,192,0};
+
+static void update_honey(void)
+{
+    for (u16 i = 0; i < 7; i++) {
+        BOOL open = (*sState & kPlateMasks[i]) == kPlateMasks[i];
+        FieldExpObj_SetActorHidden(sObjects, 0, 18 + i, open);
+        FieldExpObj_SetActorHidden(sObjects, 0, 25 + i, !open);
+    }
+    for (u16 i = 0; i < 10; i++) {
+        static const u8 switches[] = {0,1,2,3,3,4,5,6,6,7};
+        FieldExpObj_SetActorHidden(sObjects, 0, 8 + i, (*sState >> switches[i]) & 1);
+    }
+}
+
+typedef struct { u8 x, z, width, depth; s8 y; } MineFloor;
+static const MineFloor kFloors[] = {
+    {7,19,17,1,50}, {7,23,17,1,50}, {13,24,5,3,50},
+    {7,19,17,1,40}, {7,20,1,3,40}, {7,23,17,1,40},
+    {7,19,6,1,30}, {7,23,11,1,30},
+};
+static const s8 kLiftEnds[] = {40,50,30,40,50,-59};
+
+static void position_lift(u16 index)
+{
+    const GymObject *lift = &kMine[index];
+    s32 height = (sState[index] ? kLiftEnds[index] : lift->y) * 65536;
+    FieldExpObj_GetActorMatrixPtr(sObjects, 0, index)->translation.y = height;
+    HeightExList *list = FieldG3DMapper_GetHeightEx(Field_GetG3DMapper(sGym));
+    u8 half = index == 5 ? 1 : 2;
+    HeightEx_SetAreaInUse(8 + index, FALSE, list);
+    HeightEx_SetArea(8 + index, lift->x - half, lift->z - 1, half * 2 + 1, 3, height, 0x800000, list);
+}
+
+static void init_mine(void)
+{
+    HeightExList *list = FieldG3DMapper_GetHeightEx(Field_GetG3DMapper(sGym));
+    for (u8 i = 0; i < NELEMS(kFloors); i++) {
+        const MineFloor *f = &kFloors[i];
+        HeightEx_SetArea(i, f->x, f->z, f->width, f->depth, f->y * 65536, 0x800000, list);
+    }
+    EventWork *work = GameData_GetEventWork(GSYS_GetGameData(Field_GetGameSystem(sGym)));
+    for (u8 i = 0; i < NELEMS(kLiftEnds); i++) {
+        position_lift(i);
+        /* The scripts test transient flags, including on Continue inside the mine. */
+        if ((kMine[i].y < kLiftEnds[i]) != (sState[i] != 0)) {
+            EventWork_FlagSet(work, 10 + i);
+        } else {
+            EventWork_FlagReset(work, 10 + i);
+        }
+    }
+}
+
+static void dragon_pose(u16 index, BOOL play);
+
+static void update_gym_floor(void)
+{
+    VecFx32 pos;
+    FieldPlayer_GetWPosition(Field_GetPlayer(sGym), &pos);
+    BOOL lower = pos.y <= 4 * 65536 && pos.x >= 16 * 65536 && pos.z >= 30 * 65536;
+    for (u8 i = 10; i < 16; i++) {
+        FieldExpObj_SetActorHidden(sObjects, 0, i, lower);
+    }
+}
+
+void vol3_gym_init(Field *field)
+{
+    u16 zone = Field_GetPlayerStateZoneID(field);
+    if (zone == VOL3_BW1_ZONE_STRIATON_GYM) {
+        striaton_init(field);
+        return;
+    }
+    if (zone != VOL3_BW1_ZONE_NACRENE_GYM && zone != VOL3_BW1_ZONE_CASTELIA_GYM &&
+        zone != VOL3_BW1_ZONE_DRIFTVEIL_GYM && zone != VOL3_BW1_ZONE_MISTRALTON_GYM &&
+        zone != VOL3_BW1_ZONE_OPELUCID_GYM) {
+        return;
+    }
+    if (GFL_ArcSystemGetDataMax(ARCID_GIMMICK_TBL) < 96) {
+        return;
+    }
+    sGym = field;
+    sZone = zone;
+    sObjects = Field_GetExpObjSystem(field);
+    GameData *gd = GSYS_GetGameData(Field_GetGameSystem(field));
+    GimmickState *state = GameData_GetGimmickState(gd);
+    sState = GimmickState_GetUserData(state, GimmickState_GetID(state));
+    switch (zone) {
+    case VOL3_BW1_ZONE_NACRENE_GYM:
+        load_scene(kBooks, NELEMS(kBooks), 16, 2);
+        FieldExpObj_GetActorMatrixPtr(sObjects, 0, 0)->translation.x = 13 * 65536;
+        *sState = *EventWork_GetWorkPtr(GameData_GetEventWork(gd), 0x408a) == 7;
+        set_animation(0, 0, *sState, FALSE);
+        break;
+    case VOL3_BW1_ZONE_CASTELIA_GYM:
+        load_scene(kHoney, NELEMS(kHoney), 18, 28);
+        update_honey();
+        for (u8 i = 0; i < 8; i++) {
+            set_animation(i, 0, (*sState >> i) & 1, FALSE);
+            set_animation(i, 1, (*sState >> i) & 1, FALSE);
+        }
+        break;
+    case VOL3_BW1_ZONE_DRIFTVEIL_GYM:
+        load_scene(kMine, NELEMS(kMine), 46, 8);
+        init_mine();
+        break;
+    case VOL3_BW1_ZONE_MISTRALTON_GYM:
+        load_scene(kCannons, NELEMS(kCannons), 54, 9);
+        break;
+    case VOL3_BW1_ZONE_OPELUCID_GYM:
+        load_scene(kDragons, NELEMS(kDragons), 77, 19);
+        for (u8 i = 0; i < 3; i++) {
+            dragon_pose(i, FALSE);
+        }
+        FieldExpObj_GetActorMatrixPtr(sObjects, 0, 15)->translation = (VecFx32){32 << 16, 0, 32 << 16};
+        FieldExpObj_SetAnim(sObjects, 0, 15, 0, TRUE);
+        update_gym_floor();
+        break;
+    }
+}
+
+void vol3_gym_end(Field *field)
+{
+    striaton_end(field);
+    if (field == sGym) {
+        FieldExpObj_FreeScene(sObjects, 0);
+        sGym = NULL;
+        sObjects = NULL;
+        sState = NULL;
+        sZone = 0;
+    }
+}
+
+BOOL vol3_gym_blocked(Field *field, s16 x, s16 z, u16 dir)
+{
+    if (field == sGym && dir == DIR_UP) {
+        if (sZone == VOL3_BW1_ZONE_NACRENE_GYM && x == 12 && z == 9 && !*sState) {
+            return TRUE;
+        }
+        if (sZone == VOL3_BW1_ZONE_CASTELIA_GYM) {
+            for (u8 i = 0; i < 7; i++) {
+                const GymObject *wall = &kHoney[18 + i];
+                if (x >= wall->x - 1 && x <= wall->x + 1 && z == wall->z) {
+                    return (*sState & kPlateMasks[i]) != kPlateMasks[i];
+                }
+            }
+        }
+    }
+    return striaton_blocked(field, x, z, dir);
+}
+
+void vol3_gym_books(BOOL reveal)
+{
+    if (sZone == VOL3_BW1_ZONE_NACRENE_GYM) {
+        *sState = 1;
+        set_animation(0, 0, !reveal, reveal);
+    }
+}
+
+u16 vol3_gym_plates(void)
+{
+    return sZone == VOL3_BW1_ZONE_CASTELIA_GYM ? *sState : 0;
+}
+
+void vol3_gym_press(u16 button)
+{
+    if (sZone == VOL3_BW1_ZONE_CASTELIA_GYM && button < 8) {
+        *sState |= 1u << button;
+        set_animation(button, 0, FALSE, TRUE);
+        set_animation(button, 1, FALSE, TRUE);
+        update_honey();
+    }
+}
+
+typedef struct {
+    u16 index;
+    fx32 target;
+} LiftRide;
+
+static GameEventReturnCode ride_lift(GameEvent *event, u32 *frame, void *data)
+{
+    LiftRide *ride = data;
+    u16 index = ride->index;
+    FieldPlayer *player = Field_GetPlayer(sGym);
+    VecFx32 pos;
+    FieldPlayer_GetWPosition(player, &pos);
+    fx32 step = index == 5 ? 65536 : 16384;
+    fx32 distance = ride->target - pos.y;
+    if (distance > step || distance < -step) {
+        pos.y += distance > 0 ? step : -step;
+        FieldExpObj_GetActorMatrixPtr(sObjects, 0, index)->translation.y = pos.y;
+        FieldPlayer_SetWPosition(player, &pos);
+        return GAMEEVENT_CONTINUE;
+    }
+    if (index == 7) {
+        FieldExpObj_GetActorMatrixPtr(sObjects, 0, index)->translation.y = ride->target;
+    } else {
+        sState[index] = !sState[index];
+        position_lift(index);
+    }
+    pos.y = ride->target;
+    FieldPlayer_SetWPosition(player, &pos);
+    FieldPlayer_SyncState(player);
+    return GAMEEVENT_DONE;
+}
+
+static GameEvent *move_lift(u16 index, s16 height)
+{
+    if (sZone != VOL3_BW1_ZONE_DRIFTVEIL_GYM) {
+        return NULL;
+    }
+    GameEvent *event = GameEvent_Create(Field_GetGameSystem(sGym), NULL, ride_lift, sizeof(LiftRide));
+    if (event) {
+        LiftRide *ride = GameEvent_GetData(event);
+        ride->index = index;
+        ride->target = height * 65536;
+    }
+    return event;
+}
+
+GameEvent *vol3_gym_lift(u16 index)
+{
+    if (sZone != VOL3_BW1_ZONE_DRIFTVEIL_GYM || index >= NELEMS(kLiftEnds)) {
+        return NULL;
+    }
+    return move_lift(index, sState[index] ? kMine[index].y : kLiftEnds[index]);
+}
+
+void vol3_gym_prepare_freight(void)
+{
+    if (sZone == VOL3_BW1_ZONE_DRIFTVEIL_GYM) {
+        FieldPlayer *player = Field_GetPlayer(sGym);
+        VecFx32 pos;
+        FieldPlayer_GetWPosition(player, &pos);
+        pos.y = 55 * 65536;
+        FieldExpObj_GetActorMatrixPtr(sObjects, 0, 7)->translation.y = pos.y;
+        FieldPlayer_SetWPosition(player, &pos);
+    }
+}
+
+GameEvent *vol3_gym_freight(BOOL leaving)
+{
+    return move_lift(7, leaving ? 55 : 50);
+}
+
+void vol3_gym_jump(u16 dir)
+{
+    if (sZone == VOL3_BW1_ZONE_OPELUCID_GYM && (dir == DIR_LEFT || dir == DIR_RIGHT)) {
+        FieldPlayer *player = Field_GetPlayer(sGym);
+        FieldActor *actor = FieldPlayer_GetActor(player);
+        s16 x = GetGPositionX(actor) + (dir == DIR_LEFT ? -1 : 1);
+        s16 z = GetGPositionZ(actor);
+        SetActorGPosition(actor, x, z == 27 ? 6 : 0, z, dir);
         FieldPlayer_SyncState(player);
-        sLastX = pads[i].dstX;
-        sLastZ = pads[i].dstZ;
-        sPadCooldown = 20u;
+        GFL_SoundSEPlay(SEQ_SE_FLD_138);
+    }
+}
+
+static void dragon_pose(u16 index, BOOL play)
+{
+    u16 base = index * 5;
+    u16 state = sState[index] & 3;
+    static const u8 poses[] = {1, 0, 2, 5};
+    /* Each neck has a straight, left and right pair of rail segments.
+     * With both arms down the neck reaches none of the three platforms. */
+    static const u8 routes[3][3][2] = {
+        {{32,29},{31,73},{30,65}},
+        {{10,13},{12,71},{11,70}},
+        {{46,47},{49,67},{48,74}},
+    };
+    NoGridMapper *mapper = Field_GetNoGridMapper(sGym);
+    for (u8 route = 0; route < 3; route++) {
+        for (u8 j = 0; j < 2; j++) {
+            FieldNoGridMapper_SetLineEnabled(mapper, routes[index][route][j], route == state);
+        }
+    }
+    for (u16 i = 0; i < 8; i++) {
+        FieldExpObj_SetAnim(sObjects, 0, base, i, FALSE);
+    }
+    set_animation(base, poses[state], !play, play);
+    if (!play) {
+        for (u8 side = 0; side < 2; side++) {
+            u16 down = (state >> side) & 1;
+            FieldExpObj_SetAnim(sObjects, 0, base + 1 + side, 1 - down, FALSE);
+            set_animation(base + 1 + side, down, TRUE, FALSE);
+            set_animation(base + 3 + side, 0, down, FALSE);
+        }
+    }
+}
+
+void vol3_gym_restore_dragon(u16 index)
+{
+    if (sZone == VOL3_BW1_ZONE_OPELUCID_GYM && index < 3) {
+        dragon_pose(index, FALSE);
+    }
+}
+
+void vol3_gym_dragon(u16 index, u16 side, BOOL head)
+{
+    if (sZone != VOL3_BW1_ZONE_OPELUCID_GYM || index >= 3 || side >= 2) {
+        return;
+    }
+    if (head) {
+        sState[index] ^= 1u << side;
+        dragon_pose(index, TRUE);
+    } else {
+        u16 wing = 5 * index + 1 + side;
+        u16 anim = 1 - ((sState[index] >> side) & 1);
+        FieldExpObj_SetAnim(sObjects, 0, wing, 1 - anim, FALSE);
+        set_animation(wing, anim, FALSE, TRUE);
+        set_animation(wing + 2, 0, FALSE, TRUE);
+    }
+}
+
+typedef struct {
+    u8 cannon, direction, x, y, z;
+} Flight;
+static const Flight kFlights[] = {
+    {0,DIR_UP,15,2,19}, {0,DIR_DOWN,15,0,35}, {1,DIR_RIGHT,21,2,19}, {1,DIR_LEFT,3,4,19},
+    {2,DIR_LEFT,10,4,29}, {3,DIR_UP,10,4,13}, {3,DIR_RIGHT,20,4,25}, {4,DIR_RIGHT,25,4,13},
+    {4,DIR_LEFT,5,4,13}, {5,DIR_DOWN,5,6,34}, {6,DIR_RIGHT,26,6,36}, {7,DIR_UP,26,6,4},
+    {8,DIR_LEFT,15,10,6}, {9,DIR_DOWN,15,0,32},
+};
+
+typedef struct {
+    FieldPlayer *player;
+    const Flight *flight;
+    struct {
+        u32 count, reserved;
+        float points[120][3];
+    } path;
+} CannonRide;
+
+static GameEventReturnCode fly(GameEvent *event, u32 *frame, void *data)
+{
+    CannonRide *ride = data;
+    const Flight *flight = ride->flight;
+    const GymObject *c = &kCannons[flight->cannon];
+    FieldActor *actor = FieldPlayer_GetActor(ride->player);
+    if (*frame >= ride->path.count) {
+        SetActorGPosition(actor, flight->x, flight->y, flight->z, flight->direction);
+        FieldPlayer_SyncState(ride->player);
+        return GAMEEVENT_DONE;
+    }
+    const float *point = ride->path.points[(*frame)++];
+    VecFx32 pos = {c->x * 65536 + 32768 + (s32)(point[0] * 4096),
+                   c->y * 65536 + (s32)(point[1] * 4096),
+                   c->z * 65536 + 32768 + (s32)(point[2] * 4096)};
+    SetActorWPositionValue(actor, &pos);
+    return GAMEEVENT_CONTINUE;
+}
+
+static BOOL approaching(const GridPosition *pos, u16 dir, const GymObject *object, int distance)
+{
+    static const u16 keys[] = {PAD_KEY_UP, PAD_KEY_DOWN, PAD_KEY_LEFT, PAD_KEY_RIGHT};
+    static const int dx[] = {0,0,-1,1}, dz[] = {-1,1,0,0};
+    return dir < DIR_COUNT && (GCTX_HIDGetHeldKeys() & keys[dir]) &&
+           pos->x + dx[dir] * distance == object->x && pos->z + dz[dir] * distance == object->z;
+}
+
+static void launch(GameSystem *gsys, FieldPlayer *player, GridPosition *pos, u16 dir)
+{
+    for (u16 i = 0; i < NELEMS(kFlights); i++) {
+        const Flight *flight = &kFlights[i];
+        if (dir != flight->direction || !approaching(pos, dir, &kCannons[flight->cannon], 2)) {
+            continue;
+        }
+        u32 size = GFL_ArcSystemGetDataLength(ARCID_GIMMICK_TBL, 63 + i);
+        if (size < 8 || size > sizeof(((CannonRide *)0)->path)) {
+            return;
+        }
+        GameEvent *event = GameEvent_Create(gsys, NULL, fly, sizeof(CannonRide));
+        if (event) {
+            CannonRide *ride = GameEvent_GetData(event);
+            ride->player = player;
+            ride->flight = flight;
+            GFL_ArcSystemRead(&ride->path, ARCID_GIMMICK_TBL, 63 + i);
+            ride->path.count = (size - 8) / sizeof(ride->path.points[0]);
+            GFL_SoundSEPlay(SEQ_SE_FLD_134);
+            GSYS_SetNowEvent(gsys, event);
+        }
         return;
     }
 }
@@ -279,26 +706,15 @@ void vol3_bw1_gyms_tick(Field *field)
     /* Check A-button interaction on the Act I spread legendary static shrines. */
     vol3_bw1_statics_tick(field);
 
-    if (zoneId != VOL3_BW1_ZONE_STRIATON_GYM &&
-        zoneId != VOL3_BW1_ZONE_NACRENE_GYM &&
-        zoneId != VOL3_BW1_ZONE_CASTELIA_GYM &&
-        zoneId != VOL3_BW1_ZONE_DRIFTVEIL_GYM &&
-        zoneId != VOL3_BW1_ZONE_MISTRALTON_GYM &&
-        zoneId != VOL3_BW1_ZONE_OPELUCID_GYM) {
-        sLastZoneId = zoneId;
-        sLastX = -1;
-        sLastZ = -1;
-        sPadCooldown = 0u;
-        return;
+    if (field == sGym && sZone == VOL3_BW1_ZONE_OPELUCID_GYM) {
+        update_gym_floor();
     }
-    if (sLastZoneId != zoneId) {
-        sLastZoneId = zoneId;
-        sLastX = -1;
-        sLastZ = -1;
-        sPadCooldown = 15u;
+    if (field == sStriatonField || field == sGym) {
+        FieldExpObj_StepAllAnimations(Field_GetExpObjSystem(field));
     }
-    if (sPadCooldown > 0u) {
-        sPadCooldown--;
+    if (field != sGym || GSYS_CheckNowEvent(gsys) ||
+        (sZone != VOL3_BW1_ZONE_NACRENE_GYM && sZone != VOL3_BW1_ZONE_CASTELIA_GYM &&
+         sZone != VOL3_BW1_ZONE_MISTRALTON_GYM)) {
         return;
     }
     FieldPlayer *player = Field_GetPlayer(field);
@@ -311,44 +727,29 @@ void vol3_bw1_gyms_tick(Field *field)
     }
     GridPosition pos;
     FieldActor_GetGPosition(actor, &pos);
-    if (pos.x == sLastX && pos.z == sLastZ) {
-        return;
-    }
-    sLastX = pos.x;
-    sLastZ = pos.z;
-
+    u16 dir = GetActorFaceDirection(actor);
     switch (zoneId) {
-    case VOL3_BW1_ZONE_STRIATON_GYM:
-        check_pad_table(player, actor, &pos, kStriatonPads, (u32)(sizeof(kStriatonPads) / sizeof(kStriatonPads[0])));
-        break;
     case VOL3_BW1_ZONE_NACRENE_GYM:
-        /* Secret bookshelf passage at (11..12, 11) genuinely warps into Lenora's Basement (zone 1299, x=5, z=17). */
-        if ((pos.x == 11 || pos.x == 12) && pos.z == 11 &&
-            gsys != NULL && GSYS_CheckNowEvent(gsys) == FALSE) {
-            VecFx32 dstPos;
-            dstPos.x = (5 << 16) + 0x8000;
-            dstPos.y = 0;
-            dstPos.z = (17 << 16) + 0x8000;
-            GFL_SoundSEPlay(SEQ_SE_FLD_138);
-            GameEvent *warp = EventMapChangeWarp_CreateGrid(
-                gsys, field, VOL3_BW1_ZONE_NACRENE_B1F, &dstPos, DIR_UP, FALSE);
-            if (warp != NULL) {
-                GSYS_SetNowEvent(gsys, warp);
-                sPadCooldown = 30u;
-            }
+        if (*sState && pos.x == 12 && pos.z == 11 && dir == DIR_UP && (GCTX_HIDGetHeldKeys() & PAD_KEY_UP)) {
+            VecFx32 dst = {(5 << 16) + 0x8000, 0, (17 << 16) + 0x8000};
+            GameEvent *warp = EventMapChangeWarp_CreateGrid(gsys, field, VOL3_BW1_ZONE_NACRENE_B1F, &dst, DIR_UP, FALSE);
+            if (warp) GSYS_SetNowEvent(gsys, warp);
         }
         break;
     case VOL3_BW1_ZONE_CASTELIA_GYM:
-        check_pad_table(player, actor, &pos, kCasteliaPads, (u32)(sizeof(kCasteliaPads) / sizeof(kCasteliaPads[0])));
-        break;
-    case VOL3_BW1_ZONE_DRIFTVEIL_GYM:
-        check_pad_table(player, actor, &pos, kDriftveilPads, (u32)(sizeof(kDriftveilPads) / sizeof(kDriftveilPads[0])));
+        for (u8 i = 0; i < 7; i++) {
+            const GymObject *wall = &kHoney[18 + i];
+            if ((dir == DIR_UP || dir == DIR_DOWN) && approaching(&pos, dir, wall, 1) &&
+                (dir == DIR_DOWN || (*sState & kPlateMasks[i]) == kPlateMasks[i])) {
+                GFL_SoundSEPlay(SEQ_SE_FLD_134);
+                SetActorGPosition(actor, wall->x, 0, wall->z + (dir == DIR_UP ? -2 : 2), dir);
+                FieldPlayer_SyncState(player);
+                break;
+            }
+        }
         break;
     case VOL3_BW1_ZONE_MISTRALTON_GYM:
-        check_pad_table(player, actor, &pos, kMistraltonPads, (u32)(sizeof(kMistraltonPads) / sizeof(kMistraltonPads[0])));
-        break;
-    case VOL3_BW1_ZONE_OPELUCID_GYM:
-        check_pad_table(player, actor, &pos, kOpelucidPads, (u32)(sizeof(kOpelucidPads) / sizeof(kOpelucidPads[0])));
+        launch(gsys, player, &pos, dir);
         break;
     default:
         break;
