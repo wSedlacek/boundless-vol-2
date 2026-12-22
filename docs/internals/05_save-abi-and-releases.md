@@ -18,11 +18,11 @@ Run `tests.port.test_save_abi_layout` and `tests.port.test_save_image` (`make ci
 
 ## Clean-room public releases & website deltas
 
-Public releases (`make release`, `make release-web`, `make release-web-local`) ship **only** lightweight deltas over Clean Black 2 + `boundless-black-2-v1.1.0.xdelta` using **standard 3D battle backgrounds, off by default**. Local build settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`, or anything in `patches/local/`) are strictly forbidden.
+Public releases (`make release`, `make release-web`, `make release-web-local`, `make release-pages`) ship **only** lightweight deltas over Clean Black 2 + `boundless-black-2-v1.1.0.xdelta` using **standard 3D battle backgrounds, off by default**. Local build settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`, or anything in `patches/local/`) are strictly forbidden.
 
 ### Fail-closed guards in `tools/release_cia.py`
 
 1. **Environment refusal & sanitization:** Refuses to run if any local build env var is set, and strips them (`LOCAL_3D_BGS=0`) from every child `make`, `build_sdk.py`, and `build_cia.py` subprocess.
-2. **Fresh clean builds & isolated CIA staging:** Rebuilds standard 3D NDS ROM/xdeltas in `ROOT`, verifies/rebuilds the clean resident ELF (`local_3d_bgs == false`, `debug == false`), and stages the public CIA under `build/release/cia-stage/boundless-b2` (isolated from local `build/cia-variants/boundless-b2/`).
-3. **Binary NARC & PAK provenance checks:** Before generating any `.vcdiff.gz`, verifies that both `build/nds/bb2_vol2.nds` and the staged CIA's `romfs/black2-nitrofs-1.pak` contain standard 3D battle backgrounds (`a/0/1/1` = `2221` files, `a/1/5/1` = 5 files, `a/1/5/1[0]` = `968` bytes — rejecting local private 3D's `890` / `3696`).
-4. **Bit-for-bit round-trip decode:** Every `.vcdiff.gz` (`xdelta3 -9 -S none -B 512M` + gzip) is decoded via `gunzip + xdelta3 -d` and SHA-256 verified before replacing `web/public/patcher/manifest.json` (and cleanly replacing `web/public/patcher/releases/<ver>/` when using `make release-web-local`).
+2. **Fresh clean builds & isolated CIA staging:** Rebuilds standard 3D NDS ROM/xdeltas in `ROOT`, verifies/rebuilds the clean resident ELFs (`local_3d_bgs == false`, `debug == false`), and stages the public CIA under `build/release/cia-stage/` (isolated from local `build/cia-variants/boundless-b2/`).
+3. **Binary NARC & PAK provenance checks:** Before generating any `.vcdiff.gz`, verifies that each public NDS ROM and each staged CIA’s `romfs/black2-nitrofs-1.pak` contain standard 3D battle backgrounds (`a/0/1/1` = `2221` files, `a/1/5/1` = 5 files, `a/1/5/1[0]` = `968` bytes — rejecting local private 3D's `890` / `3696`).
+4. **Bit-for-bit round-trip decode:** Every `.vcdiff.gz` (`xdelta3 -9 -S none` + gzip) is decoded via `gunzip + xdelta3 -d` and SHA-256 verified before replacing `web/public/patcher/manifest.json` (and cleanly replacing `web/public/patcher/releases/<ver>/` when using `make release-web-local`).

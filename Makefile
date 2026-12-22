@@ -59,7 +59,7 @@ include nds/Makefile
 	boundless boundless-debug boundless-clean boundless-cia \
 	boundless-status boundless-sync boundless-full resident-test cia-tools game-cia game-cia-validate repackage \
 	ci-nds ci-3ds ci-core test-ci test test-3ds-host test-fast test-nds test-3ds test-manic test-parity test-battles test-vol2 test-banner test-web audit-contrast verify-docs \
-	guide-maps guide guide-pages serve-pages web-dev release-web release-web-local research-charts research-stats
+	guide-maps guide guide-pages serve-pages web-dev release-web release-web-local release-pages research-charts research-stats
 
 help:
 	@echo "boundless-vol-2 (NDS Vol. I + Vol. II · Native New 3DS · Strategy Guide)"
@@ -68,7 +68,7 @@ help:
 	@echo "  NDS & Vol. II:     base-roms | payload | rom | vol2 | nds | release | verify | verify-vol2 | validate-vol2 | audit-vol2"
 	@echo "  Native 3DS:      3ds | 3ds-elf | 3ds-debug | 3ds-cia | install-3ds | boundless-clean | game | resident-debug | game-cia | cia-tools"
 	@echo "  Tests & Parity:  ci-nds | ci-3ds | test | test-fast | test-nds | test-3ds | test-manic | test-parity | test-battles | test-banner | test-web | verify-docs"
-	@echo "  Guide & Web:     guide | guide-maps | guide-pages | web-dev | serve-pages | release-web | release-web-local"
+	@echo "  Guide & Web:     guide | guide-maps | guide-pages | web-dev | serve-pages | release-web | release-web-local | release-pages"
 
 # ---- Health & Setup ----
 doctor:
@@ -384,6 +384,9 @@ audit-contrast:
 BASE_URL      ?= $(CIA_BASE_URL)
 RELEASE_FLAGS ?= $(CIA_FLAGS)
 PUBLIC_RELEASE_ENV := env -u BOUNDLESS_LOCAL_EXTENSION -u BOUNDLESS_LOCAL_3D_BGS -u LOCAL_FEATURES_MK LOCAL_3D_BGS=0
+
+release-pages:
+	PYTHONPATH=. $(PYTHON) tools/release_cia.py --pages --chunk-mb 16 $(if $(BLACK2_ROM),--vanilla-rom "$(BLACK2_ROM)")
 
 release-web:
 	@test "$(LOCAL_3D_BGS)" != "1" || (echo "ERROR: Website delta releases must never use LOCAL_3D_BGS=1." && exit 1)

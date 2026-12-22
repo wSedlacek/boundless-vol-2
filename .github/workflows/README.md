@@ -40,9 +40,11 @@ make audit-contrast
 
 ## Deployment and ROM verification
 
-After all checks pass on relevant pushes to `main`, CI calls `pages.yml` to
-deploy the tested artifact. For manual deployment, run CI on `main` with the
-deploy option enabled. Keep proprietary ROMs, saves, private extensions and emulator runs local.
+Only a push to `main` with a new local release receipt and patch manifest can
+publish. Follow the [release procedure](../../docs/operations/00_development.md#publish-the-guide-and-browser-patches-together)
+on a machine with the ROMs. CI verifies the merged source, manifest and bundled
+patch bytes before uploading the tested guide. All four checks must pass before
+`pages.yml` deploys it. Manual CI runs only test. Keep ROMs and saves local.
 
 ## Local Pre-Merge Verification
 

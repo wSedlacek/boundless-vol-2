@@ -139,6 +139,7 @@ Read the matching doc before changing code in that area; review enforces them.
 | Skill | Use when |
 | --- | --- |
 | `build-and-verify` | Building NDS ROMs/xdeltas, `make doctor`, 3DS sync |
+| `release-pages` | Preparing or publishing a synchronized Strategy Guide and patch release |
 | `install-to-3ds` | Packaging/repackaging CIAs, wireless NSA install, pulling 3DS logs/saves |
 | `patch-authoring` | Editing or rebasing `patches/port/`, `patches/pokebw2/`, or `compat/boundless-b2/patches/` |
 | `upstream-sync` | Checking or pulling pinned upstream commits in `upstream.lock` |

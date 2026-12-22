@@ -98,6 +98,7 @@ def stage_vol3_romfs(pak_path: Path, vol2_rom: Path, vol3_cia_dir: Path) -> Path
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pak", type=Path, default=ROOT / "build" / "vol3" / f"{VOL3_PAK_BUILD_ID}.pak")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "build" / "cia-variants" / VOL3_COMPAT_ID)
     parser.add_argument("--debug", action="store_true")
     parser.add_argument("--local-3d-bgs", action="store_true")
     parser.add_argument("--stage-only", action="store_true", help="Stage RomFS + recipe without invoking makerom")
@@ -124,7 +125,7 @@ def main() -> int:
     if _digest(vol2_rom, "sha1") != pak_meta["vol2_sha1"]:
         raise RuntimeError(f"{vol2_rom} changed since the Vol. 3 pak was built; run `make 3ds-vol3-pak` again")
 
-    cia_dir = ROOT / "build" / "cia-variants" / VOL3_COMPAT_ID
+    cia_dir = args.output_dir.resolve()
     cia_dir.mkdir(parents=True, exist_ok=True)
     romfs_dir = stage_vol3_romfs(args.pak.resolve(), vol2_rom, cia_dir)
 

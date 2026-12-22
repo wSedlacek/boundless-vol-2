@@ -1,4 +1,5 @@
 from pathlib import Path
+import hashlib
 import json
 import os
 import struct
@@ -137,6 +138,61 @@ class ReleaseSafetyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'changed since'):
                 commit_install({save: b'converted old save'}, backup, expected=expected)
             self.assertEqual(save.read_bytes(), b'new player progress')
+
+    def test_pages_requires_matching_source_manifest_and_complete_chunks(self):
+        from tools import pages_release as pages
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            receipt = root / "receipt.json"
+            patcher = root / "patcher"
+            standard = patcher / "standard"
+            standard.mkdir(parents=True)
+            manifest = {"schemaVersion": 1, "baseUrl": "", "updatedAt": "now", "releases": []}
+            for volume in (1, 2):
+                for platform in ("nds-rom", "3ds-cia"):
+                    data = f"{volume}-{platform}".encode()
+                    digest = hashlib.sha256(data).hexdigest()
+                    name = digest + ".bin"
+                    (root / name).write_bytes(data)
+                    url = f"./patcher/releases/test/{name}"
+                    manifest["releases"].append({
+                        "volume": volume, "platform": platform, "has3dBackgrounds": True, "builtAt": "now",
+                        "patchSha256": digest, "patchSize": len(data),
+                        "parts": [{"url": url, "size": len(data), "sha256": digest}],
+                    })
+            with mock.patch.multiple(pages, PATCHER=patcher, RECEIPT=receipt), \
+                    mock.patch.object(pages, "clean_source", return_value="source"), \
+                    mock.patch.object(pages, "source_hash", return_value="source") as source:
+                pages.stage(manifest, root, "source", "a" * 64)
+                pages.verify_release(patcher)
+                private = standard / ("a" * 64 + ".bin")
+                private.write_bytes(b"unpublished")
+                with self.assertRaisesRegex(ValueError, "Unexpected"):
+                    pages.verify_release(patcher)
+                private.unlink()
+                release = manifest["releases"][0]
+                release["builtAt"] = "previous"
+                with self.assertRaisesRegex(ValueError, "Stale Pages patch"):
+                    pages.verify_bundle(patcher, manifest)
+                release["builtAt"] = "now"
+                release["volume"] = 3
+                with self.assertRaisesRegex(ValueError, "Invalid Pages release"):
+                    pages.verify_bundle(patcher, manifest)
+                release["volume"] = 1
+                source.return_value = "new guide"
+                with self.assertRaisesRegex(ValueError, "Stale"):
+                    pages.verify_release(patcher)
+                source.return_value = "source"
+                (standard / name).write_bytes(b"corrupt")
+                with self.assertRaisesRegex(ValueError, "Corrupt"):
+                    pages.verify_release(patcher)
+                manifest["releases"].pop()
+                pages.write_json(patcher / "manifest.json", manifest)
+                with self.assertRaisesRegex(ValueError, "Stale"):
+                    pages.verify_release(patcher)
+                with self.assertRaisesRegex(ValueError, "Missing"):
+                    pages.verify_bundle(patcher, manifest)
 
     def test_web_release_refuses_and_strips_local_build_settings(self):
         import tools.release_cia as release_cia

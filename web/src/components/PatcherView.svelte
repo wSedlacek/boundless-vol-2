@@ -412,6 +412,9 @@
   }
 
   function setVolume(value: string): void {
+    if (value !== '1' && value !== '2') {
+      return;
+    }
     const next = value === '1' ? 1 : 2;
     if (patching || volume === next) {
       return;
@@ -714,7 +717,7 @@
             value={String(volume)}
             onValueChange={setVolume}
             aria-labelledby="patch-volume-label"
-            class="ml-auto w-fit grid-cols-2 gap-0.5 rounded-[7px] border border-border bg-background p-[3px]"
+            class="ml-auto w-fit max-w-full grid-cols-[1fr_1fr_auto] gap-0.5 rounded-[7px] border border-border bg-background p-[3px]"
           >
             {#each [1, 2] as choice (choice)}
               <RadioGroup.Item
@@ -734,6 +737,17 @@
                 {choice === 1 ? 'Vol. I' : 'Vol. II'}
               </RadioGroup.Item>
             {/each}
+            <RadioGroup.Item
+              value="3"
+              disabled
+              class="flex min-h-10 cursor-not-allowed flex-col items-center justify-center gap-0.5 rounded-[4px] bg-muted px-2 py-1 text-muted-foreground disabled:opacity-100"
+            >
+              <span class="flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold leading-none">
+                <span aria-hidden="true" class="icon-[lucide--lock] size-3"></span>
+                Vol. III
+              </span>
+              <span class="text-[10px] font-medium leading-tight">Coming soon</span>
+            </RadioGroup.Item>
           </RadioGroup.Root>
         </div>
 

@@ -11,7 +11,7 @@ Default targets always build the clean public configuration (standard 3D backgro
 | Native 3DS builds | `3ds`, `3ds-elf`, `3ds-debug`, `3ds-cia`, `install-3ds`, `boundless-clean`, `repackage` | Supports `LOCAL_3D_BGS=1` locally without touching tracked files. |
 | Vol. II validation | `validate-vol2`, `audit-vol2`, `audit-items`, `audit-design`, `audit-progression`, `refresh-progression` | Never weaken reviewed floors to clear a failure. |
 | CI & testing | `ci-nds`, `ci-3ds`, `test-3ds-host`, `test-fast`, `test-nds`, `test-3ds`, `test-parity`, `test-battles`, `test-web` | `test-nds`/`test-3ds`/`test-parity` all invoke `tools/testbed.py`. |
-| Strategy Guide & Web | `guide`, `guide-pages`, `web-dev`, `serve-pages`, `release-web`, `release-web-local` | `release-web*` refuses local toggles and builds both clean NDS + 3DS deltas. |
+| Strategy Guide & Web | `guide`, `guide-pages`, `web-dev`, `serve-pages`, `release-web`, `release-web-local`, `release-pages` | Only `release-pages` prepares the bundled patches and source receipt required for Pages. |
 
 ## Python tool conventions (`tools/`)
 

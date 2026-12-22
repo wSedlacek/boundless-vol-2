@@ -110,7 +110,7 @@ make test-web         # Strategy Guide typecheck, lint, unit tests, and build
 
 # 8. Clean public release & website delta replace (always Definitive Edition 3D backgrounds)
 make release
-make release-web-local
+make release-pages  # from a clean commit, prepare guide + browser patches for Pages
 PYTHONPATH=. .venv/bin/python3 tools/vol2/generate_vol2_docs.py
 ```
 
