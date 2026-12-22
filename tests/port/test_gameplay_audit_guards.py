@@ -29,7 +29,7 @@ class GameplayAuditGuardsTests(unittest.TestCase):
         self.assertIn("int dynamicAnim=(replacing && width>=128u && height>=64u && (int32_t)(sFrame-e->lastFrame)<=30);", p0009)
 
         # 5. Fast transparent XBRZ_WAITING burst placeholder uses GPU_NEAREST and restores GPU_LINEAR on upgrade
-        self.assertIn("int fastBurst=(sFrameTexConvCount>=4u || NitroPort_SpeedComposeEvery()>1);", p0009)
+        self.assertIn("int fastBurst=(sFrameTexConvCount>=2u || sFrameTexTicks>=(u64)(SYSCLOCK_ARM11/333u) || NitroPort_SpeedComposeEvery()>1);", p0009)
         self.assertIn("if(e->filtered)C3D_TexSetFilter(&e->tex,GPU_LINEAR,GPU_LINEAR);", p0009)
 
 

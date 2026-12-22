@@ -44,7 +44,7 @@ def resolve_git_commit() -> str:
     return 'unknown'
 
 
-def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=False, local_3d_bgs=False):
+def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=False, local_3d_bgs=False, public_release=False):
     started = time.monotonic()
     jobs = default_jobs() if jobs is None else jobs
     lock = json.loads((ROOT / 'upstream.lock').read_text())
@@ -57,10 +57,12 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
     output.mkdir(parents=True, exist_ok=True)
     workspace = ROOT / 'build/workspaces' / out_game_dir / stage_dir
     git_commit = resolve_git_commit()
+    livesync_default = not public_release
     report = {'schema': 1, 'game': game, 'game_version': VERSIONS[game],
               'compat': compat,
               'git_commit': git_commit,
               'local_3d_bgs': local_3d_src is not None,
+              'livesync_autostart_default': livesync_default,
               'lock_sha256': hashlib.sha256((ROOT / 'upstream.lock').read_bytes()).hexdigest(),
               'builder_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'source_commit': lock['sources']['pokebw2']['commit'],
@@ -94,7 +96,20 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         flush=True,
     )
     with (output / 'build.log').open('w') as log:
-        common = ['TARGET=3ds', f'GAME_VERSION={VERSIONS[game]}', f'PORT_GIT_COMMIT={git_commit}', f'-j{jobs}']
+        ls_stamp = source / 'port/build/3ds/.livesync_default'
+        want_ls = '1' if livesync_default else '0'
+        if not ls_stamp.is_file() or ls_stamp.read_text(encoding='utf-8').strip() != want_ls:
+            for obj in (source / 'port/build/3ds').rglob('*port_options.o'):
+                obj.unlink(missing_ok=True)
+            ls_stamp.parent.mkdir(parents=True, exist_ok=True)
+            ls_stamp.write_text(want_ls + '\n', encoding='utf-8')
+        common = [
+            'TARGET=3ds',
+            f'GAME_VERSION={VERSIONS[game]}',
+            f'PORT_GIT_COMMIT={git_commit}',
+            f'PORT_LIVESYNC_DEFAULT={want_ls}',
+            f'-j{jobs}',
+        ]
         if debug:
             common.append('PORT_DEBUG=1')
         commands = [['make', '-C', str(source / 'port'), 'gen', *common]]
@@ -197,6 +212,12 @@ if __name__ == '__main__':
         default=os.environ.get('BOUNDLESS_LOCAL_3D_BGS') == '1',
         help='local-only build: overlay untracked patches/local/bb2_battle_bg_3d.c for 3D battle backgrounds',
     )
+    parser.add_argument(
+        '--public-release',
+        action='store_true',
+        default=os.environ.get('PUBLIC_RELEASE') == '1',
+        help='public release build: keep LiveSync autostart OFF by default (local builds default it ON)',
+    )
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error('--jobs must be positive')
@@ -204,7 +225,16 @@ if __name__ == '__main__':
         parser.error('--debug requires --stage resident')
     games = resolve_build_games(args.game, args.compat)
     results = [
-        build(game, args.jobs, args.stage, args.debug, compat=args.compat, clean=args.clean, local_3d_bgs=args.local_3d_bgs)
+        build(
+            game,
+            args.jobs,
+            args.stage,
+            args.debug,
+            compat=args.compat,
+            clean=args.clean,
+            local_3d_bgs=args.local_3d_bgs,
+            public_release=args.public_release,
+        )
         for game in games
     ]
     raise SystemExit(0 if all(results) else 1)

@@ -34,7 +34,7 @@ if str(ROOT) not in sys.path:
 import ndspy.narc  # noqa: E402
 import ndspy.rom  # noqa: E402
 
-from builder.pack import write_pak  # noqa: E402
+from tools.port.cia_inputs import write_pak_v2  # noqa: E402
 from tools.nds.build_patch import patch_intro_text  # noqa: E402
 from tools.vol3.field_events import audit_events, map_events  # noqa: E402
 from tools.vol3.cameos import GUESTS, place_guests  # noqa: E402
@@ -1786,10 +1786,11 @@ def build_vol3_pak(
     collect_nitrofs(vol2.filenames, "", pak_triples)
     pak_triples.sort(key=lambda t: t[0])
     pak_files = [(fid, blob) for fid, _, blob in pak_triples]
+    path_by_id = {fid: rel_path for fid, rel_path, _ in pak_triples}
     pak_path = out_dir / f"{VOL3_PAK_BUILD_ID}.pak"
     tmp_pak = out_dir / f".{VOL3_PAK_BUILD_ID}.pak.tmp"
     with tmp_pak.open("wb") as fp:
-        pak_size = write_pak(fp, pak_files, build_id=VOL3_PAK_BUILD_ID, rom_sha1=vol2_sha1)
+        pak_size = write_pak_v2(fp, pak_files, build_id=VOL3_PAK_BUILD_ID, rom_sha1=vol2_sha1, path_by_id=path_by_id)
     tmp_pak.replace(pak_path)
 
     # Emit exact matching RomFS manifest.json and rom_sha1.txt for 3ds_port/pak validation

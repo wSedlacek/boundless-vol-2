@@ -897,6 +897,26 @@ static int attrs_has_key(const NitroOtelAttr *attrs, uint8_t count, const char *
     return 0;
 }
 
+const char *NitroOtel_CanonicalBuildVariant(const char *buildVar, const char *var)
+{
+    if (buildVar != NULL && buildVar[0] != '\0') {
+        if (ci_contains(buildVar, "vol3")) return "bb2_vol3";
+        if (ci_contains(buildVar, "vol1")) return "bb2_vol1";
+        if (ci_contains(buildVar, "vol2")) return "bb2_vol2";
+        if (ci_contains(buildVar, "white")) return "white-2";
+        if (ci_contains(buildVar, "black")) return "black-2";
+        return buildVar;
+    }
+    if (var != NULL && var[0] != '\0') {
+        if (ci_contains(var, "vol3")) return "bb2_vol3";
+        if (ci_contains(var, "vol1")) return "bb2_vol1";
+        if (ci_contains(var, "vol2")) return "bb2_vol2";
+        if (ci_contains(var, "white")) return "white-2";
+        if (!ci_contains(var, "boundless") && !ci_contains(var, "bb2")) return "black-2";
+    }
+    return "";
+}
+
 static void j_resource(JsonOut *o, const NitroOtelResource *res)
 {
     int first = 1;
@@ -904,13 +924,17 @@ static void j_resource(JsonOut *o, const NitroOtelResource *res)
     const char *ns = (res && res->serviceNamespace[0]) ? res->serviceNamespace : "pokebw-3ds";
     const char *ver = (res && res->serviceVersion[0]) ? res->serviceVersion : NITRO_OTEL_BUILD_VERSION;
     const char *inst = (res && res->instanceId[0]) ? res->instanceId : "00000000";
-    const char *var = (res && res->variant[0]) ? res->variant : "black2";
+    const char *rawVar = (res && res->variant[0]) ? res->variant : "black-2";
+    const char *buildVar = NitroOtel_CanonicalBuildVariant(res ? res->buildVariant : NULL, rawVar);
+    const char *gameVar = buildVar[0] != '\0' ? buildVar : (ci_contains(rawVar, "boundless") ? "bb2_vol2" : rawVar);
     const char *dev = (res && res->deviceModel[0]) ? res->deviceModel : "3ds";
     const char *prof = (res && res->buildProfile[0]) ? res->buildProfile : "release";
     const char *modelId = ci_contains(dev, "new") ? "KTR" : "CTR";
-    const char *execName = ci_contains(var, "boundless") ? "boundless-b2.elf"
-                         : ci_contains(var, "white2") ? "white2.elf"
-                         : "black2.elf";
+    const char *execName = ci_contains(gameVar, "vol3") ? "bb2_vol3.elf"
+                         : ci_contains(gameVar, "vol1") ? "bb2_vol1.elf"
+                         : (ci_contains(gameVar, "vol2") || ci_contains(gameVar, "bb2") || ci_contains(gameVar, "boundless")) ? "bb2_vol2.elf"
+                         : ci_contains(gameVar, "white") ? "white-2.elf"
+                         : "black-2.elf";
 
     j_lit(o, "{\"attributes\":[");
     j_kv_str(o, &first, "service.name", svc);
@@ -927,7 +951,10 @@ static void j_resource(JsonOut *o, const NitroOtelResource *res)
     j_kv_str(o, &first, "device.model.name", dev);
     j_kv_str(o, &first, "device.model.identifier", modelId);
     j_kv_str(o, &first, "process.executable.name", execName);
-    j_kv_str(o, &first, "game.variant", var);
+    j_kv_str(o, &first, "game.variant", gameVar);
+    if (buildVar[0] != '\0') {
+        j_kv_str(o, &first, "build.variant", buildVar);
+    }
     j_kv_str(o, &first, "build.profile", prof);
     if (res && res->pakSource[0] != '\0') {
         j_kv_str(o, &first, "storage.pak.source", res->pakSource);
@@ -1786,7 +1813,9 @@ int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
         if (dm->checkMs > 0.0 || dm->drawMs > 0.0) {
             m_gauge_dbl(&o, &first, "bw2.drawer.check_ms", "ms", tW, tN, dm->checkMs, da, 2);
             m_gauge_dbl(&o, &first, "bw2.drawer.draw_ms", "ms", tW, tN, dm->drawMs, da, 2);
-            m_gauge_dbl(&o, &first, "bw2.drawer.sprites_ms", "ms", tW, tN, dm->spritesMs, da, 2);
+            if (dm->spritesMs > 0.0) {
+                m_gauge_dbl(&o, &first, "bw2.drawer.sprites_ms", "ms", tW, tN, dm->spritesMs, da, 2);
+            }
         }
     }
 

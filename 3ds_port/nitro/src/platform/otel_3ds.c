@@ -23,8 +23,14 @@
 
 #include <nitro_port_otel.h>
 
+#if PORT_DEBUG
 #define OTEL_LOG_RING_CAP    512u
 #define OTEL_SPAN_RING_CAP   256u
+#else
+/* Release builds achieved 0 OTel drops post-#138; halving ring BSS frees ~320 KB RAM. */
+#define OTEL_LOG_RING_CAP    256u
+#define OTEL_SPAN_RING_CAP   128u
+#endif
 /* Keep batches comfortably inside OTEL_SERIAL_BUF_CAP (~1.8 KB/log in-game)
  * so we never overflow into expensive 1-by-1 full-envelope fallback writes. */
 #define OTEL_DRAIN_LOGS_MAX  12u
@@ -678,6 +684,17 @@ void NitroPort_OtelScopePop(void)
 }
 
 /* -------------------------------------------------------------- Lifecycle */
+
+void NitroPort_OtelSetBuildVariant(const char *buildVariant)
+{
+    if (buildVariant == NULL || buildVariant[0] == '\0') {
+        return;
+    }
+    otel_ensure_locks();
+    LightLock_Lock(&sLock);
+    copy_str(sResource.buildVariant, sizeof(sResource.buildVariant), buildVariant);
+    LightLock_Unlock(&sLock);
+}
 
 void NitroPort_OtelInit(const char *runtimeDir, const char *variant,
                         const char *deviceModel, const char *buildProfile)

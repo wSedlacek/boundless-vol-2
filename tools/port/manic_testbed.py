@@ -232,7 +232,7 @@ def _build_test_cxi(
         f"{compat_manifest['id']} {compat_manifest['version']}\n",
         encoding="utf-8",
     )
-    for fn in ("boundless_al4.bin", "boundless_al6.bin", "boundless_al8.bin", "boundless_ost_wild.bin"):
+    for fn in ("build_variant.txt", "boundless_al4.bin", "boundless_al6.bin", "boundless_al8.bin", "boundless_ost_wild.bin"):
         src = romfs_src / fn
         if src.is_file():
             (romfs / fn).write_bytes(src.read_bytes())

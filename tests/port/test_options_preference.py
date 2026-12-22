@@ -348,3 +348,43 @@ class OptionsPreferenceTests(unittest.TestCase):
             'GameEvent_HoldNormalSpeed(selectEvent);',
         ):
             self.assertIn(token, bb2_0006)
+
+    def test_livesync_autostart_default_local_vs_release(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for relative in ('port/nitro/src/port_options.c', 'port/nitro/include/nitro_port_options.h'):
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((ROOT / '3ds_port' / Path(relative).relative_to('port')).read_bytes())
+                for name in PATCHES:
+                    patch = ROOT / name
+                    if f'--- a/{relative}\n' in patch.read_text():
+                        apply_patch(root, patch, include=relative)
+            fixture = root / 'livesync_default_fixture.c'
+            fixture.write_text(
+                '#include <assert.h>\n'
+                '#include "nitro_port_options.h"\n'
+                'void NitroPort_Log(const char *format, ...) { (void)format; }\n'
+                'int main(int argc, char **argv) {\n'
+                '    assert(argc == 3);\n'
+                '    int expected = argv[1][0] - \'0\';\n'
+                '    assert(NitroPort_Option(NITRO_OPT_LIVESYNC_AUTOSTART) == expected);\n'
+                '    NitroPort_OptionsLoad(argv[2]);\n'
+                '    assert(NitroPort_Option(NITRO_OPT_LIVESYNC_AUTOSTART) == expected);\n'
+                '    NitroPort_OptionSet(NITRO_OPT_LIVESYNC_AUTOSTART, expected ? 0 : 1);\n'
+                '    assert(NitroPort_OptionsSave());\n'
+                '    NitroPort_OptionsLoad(argv[2]);\n'
+                '    assert(NitroPort_Option(NITRO_OPT_LIVESYNC_AUTOSTART) == (expected ? 0 : 1));\n'
+                '    return 0;\n'
+                '}\n'
+            )
+            for flag, expected in (('-DPORT_LIVESYNC_DEFAULT=0', '0'), ('-DPORT_LIVESYNC_DEFAULT=1', '1')):
+                binary = root / f'ls-test-{expected}'
+                subprocess.run(
+                    ['cc', '-std=c99', '-Wall', '-Wextra', '-Werror', flag,
+                     '-I' + str(root / 'port/nitro/include'),
+                     str(root / 'port/nitro/src/port_options.c'),
+                     str(fixture), '-o', str(binary)],
+                    check=True,
+                )
+                subprocess.run([str(binary), expected, str(root / f'settings_{expected}.bin')], check=True)

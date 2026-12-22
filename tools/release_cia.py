@@ -121,6 +121,7 @@ def sanitized_public_env(base_env: Mapping[str, str] | None = None) -> dict[str,
     for key in LOCAL_BUILD_ENV_VARS:
         env.pop(key, None)
     env["LOCAL_3D_BGS"] = "0"
+    env["PUBLIC_RELEASE"] = "1"
     return env
 
 
@@ -259,6 +260,12 @@ def verify_clean_elf_report(report_path: Path, compat: str = "boundless-b2") -> 
         raise RuntimeError(
             f"Refusing public release: 3DS resident ELF was built with local 3D backgrounds "
             f"(local_3d_bgs={report.get('local_3d_bgs')!r} in {report_path})"
+        )
+    if report.get("livesync_autostart_default", False) is not False:
+        raise RuntimeError(
+            f"Refusing public release: 3DS resident ELF has LiveSync autostart enabled by default "
+            f"(livesync_autostart_default={report.get('livesync_autostart_default')!r} in {report_path}); "
+            f"rebuild with --public-release"
         )
     from build_artifact import verify_resident_build  # type: ignore
 
@@ -536,8 +543,11 @@ def build_public_targets(vanilla_rom: Path, clean_env: dict[str, str], nds_only:
     targets = {}
     handoff = load_handoff(ROOT)
     if not nds_only:
-        run_cmd([sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", "boundless-b2"],
-                cwd=ROOT, env=clean_env)
+        run_cmd(
+            [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", "boundless-b2", "--public-release"],
+            cwd=ROOT,
+            env=clean_env,
+        )
     for volume in (2, 1):
         key = f"vol{volume}"
         rom = ROOT / "build/nds" / f"bb2_{key}.nds"
@@ -600,7 +610,7 @@ def build_vol3_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Na
     stage = private / "cia-stage"
     cia = stage / f"{VOL3_COMPAT_ID}.cia"
     run_cmd([sys.executable, "tools/vol3/build_vol3_pak.py", "--out-dir", str(pak.parent)], cwd=ROOT, env=clean_env)
-    run_cmd([sys.executable, "tools/port/build_sdk.py", "--compat", VOL3_COMPAT_ID], cwd=ROOT, env=clean_env)
+    run_cmd([sys.executable, "tools/port/build_sdk.py", "--compat", VOL3_COMPAT_ID, "--public-release"], cwd=ROOT, env=clean_env)
     report = ROOT / "build/project" / f"black2-{VOL3_COMPAT_ID}/resident/report.json"
     elf = verify_clean_elf_report(report, VOL3_COMPAT_ID)
     cia.unlink(missing_ok=True)

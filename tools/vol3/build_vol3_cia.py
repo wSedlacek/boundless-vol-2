@@ -85,10 +85,11 @@ def stage_vol3_romfs(pak_path: Path, vol2_rom: Path, vol3_cia_dir: Path) -> Path
             raise FileNotFoundError(f"Missing Vol. 3 pack asset {src_meta} (re-run `make 3ds-vol3-pak`)")
         shutil.copy2(src_meta, romfs_dir / name)
 
-    # 5. Stamp Vol. 3 compat version & isolated save directory
+    # 5. Stamp Vol. 3 compat version, build variant & isolated save directory
     (romfs_dir / "compat_version.txt").write_text(
         f"{VOL3_COMPAT_ID} {VOL3_COMPAT_VERSION}\n", encoding="utf-8"
     )
+    (romfs_dir / "build_variant.txt").write_text("bb2_vol3\n", encoding="utf-8")
     (romfs_dir / "save_dir.txt").write_text(
         f"sdmc:/3ds/pokebw-3ds/{VOL3_COMPAT_ID}\n", encoding="utf-8"
     )
@@ -149,11 +150,12 @@ def main() -> int:
     # whose banner/icon may predate the current title art.
     build_cia.OUT = cia_dir
     build_cia.HOME_ART = cia_dir / "home-menu-art"
+    cia_stem = "bb2_vol3_3d" if args.local_3d_bgs else "bb2_vol3"
     identity = {
         "game_id": "black2",
         "variant_id": VOL3_COMPAT_ID,
         "kyurem": "black",
-        "cia_filename": f"{VOL3_COMPAT_ID}.cia",
+        "cia_filename": f"{cia_stem}.cia",
         "rsf_title": "Boundless Black Vol. III",
         "product_code": VOL3_CIA_PRODUCT_CODE,
         "unique_id": "0xF9300",
@@ -174,7 +176,7 @@ def main() -> int:
     if args.stage_only:
         return 0
 
-    cia_out = cia_dir / f"{VOL3_COMPAT_ID}.cia"
+    cia_out = cia_dir / f"{cia_stem}.cia"
     # A failed or skipped package step must not leave an older CIA for install-3ds-vol3.
     cia_out.unlink(missing_ok=True)
     makerom_cands = [ROOT / "build/cia-tools/bin/makerom"]
@@ -188,10 +190,10 @@ def main() -> int:
         [
             str(makerom), "-f", "cia", "-o", str(cia_out.resolve()),
             "-target", "t", "-exefslogo",
-            "-rsf", str((cia_dir / f"{VOL3_COMPAT_ID}.rsf").resolve()),
+            "-rsf", str((cia_dir / f"{cia_stem}.rsf").resolve()),
             "-elf", str(elf_path.resolve()),
-            "-icon", str((cia_dir / f"{VOL3_COMPAT_ID}.smdh").resolve()),
-            "-banner", str((cia_dir / f"{VOL3_COMPAT_ID}.bnr").resolve()),
+            "-icon", str((cia_dir / f"{cia_stem}.smdh").resolve()),
+            "-banner", str((cia_dir / f"{cia_stem}.bnr").resolve()),
         ],
         cwd=cia_dir,
         check=True,

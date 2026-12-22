@@ -215,6 +215,7 @@ class ReleaseSafetyTests(unittest.TestCase):
             'LOCAL_FEATURES_MK': 'patches/local/foo.mk',
         })
         self.assertEqual(clean['LOCAL_3D_BGS'], '0')
+        self.assertEqual(clean['PUBLIC_RELEASE'], '1')
         self.assertNotIn('BOUNDLESS_LOCAL_EXTENSION', clean)
         self.assertNotIn('BOUNDLESS_LOCAL_3D_BGS', clean)
         self.assertNotIn('LOCAL_FEATURES_MK', clean)
@@ -261,6 +262,18 @@ class ReleaseSafetyTests(unittest.TestCase):
             }))
             with self.assertRaisesRegex(RuntimeError, 'local 3D backgrounds'):
                 release_cia.verify_clean_elf_report(rep_path)
+
+            ls_rep_path = root / 'livesync_local_report.json'
+            ls_rep_path.write_text(json.dumps({
+                'game': 'black2',
+                'build': 'pass',
+                'exit_code': 0,
+                'debug': False,
+                'local_3d_bgs': False,
+                'livesync_autostart_default': True,
+            }))
+            with self.assertRaisesRegex(RuntimeError, 'LiveSync autostart enabled by default'):
+                release_cia.verify_clean_elf_report(ls_rep_path)
 
             # Verify staged CIA pak inspection catches 3D BGs in RomFS even if report looks clean.
             stage = root / 'stage'
