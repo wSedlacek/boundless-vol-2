@@ -331,40 +331,6 @@ index 7ac02b5..631fd2c 100644
          PokemonParty_SetParam(pkm, 0x9f, 0);
          PokemonParty_AddPkm(party, pkm);
      }
-diff --git a/src/app/c_gear/c_gear_no_c_gear.c b/src/app/c_gear/c_gear_no_c_gear.c
-index 4a2c494..0e9fe05 100644
---- a/src/app/c_gear/c_gear_no_c_gear.c
-+++ b/src/app/c_gear/c_gear_no_c_gear.c
-@@ -12,6 +12,7 @@
- #include "system/game/game_data.h"
- #include "system/game/game_system.h"
- #include "system/player/player_my_status.h"
-+#include "bb2_cgear_counter.h"
- 
- typedef void (*NoGearFunction)(NoGearWork *work);
- 
-@@ -160,10 +161,12 @@ static void NoGear_SetupBGs(void) {
- static void NoGear_Init(NoGearWork *work) {
-     NoGear_SetupBGs();
-     NoGear_LoadGraphics(work);
-+    bb2_cgear_counter_init();
-     NoGear_SetFunction(work, NoGear_Idle, 327);
- }
- 
- static void NoGear_Release(NoGearWork *work) {
-+    bb2_cgear_counter_release();
-     GFL_BGSystemFreeCharMemory(6, (u16)work->chars, (u16)(work->chars >> 16));
-     GFL_BGSystemReleaseBG(4);
-     GFL_BGSystemReleaseBG(5);
-@@ -175,6 +178,8 @@ static void NoGear_Release(NoGearWork *work) {
- }
- 
- static void NoGear_Idle(NoGearWork *work) {
-+    (void)work;
-+    bb2_cgear_counter_update();
- }
- 
- NoGearWork *NoGear_Create(CGearSettings *saveData, FieldSubscreen *subscreen, GameSystem *gsys) {
 diff --git a/src/app/config/config_panel.c b/src/app/config/config_panel.c
 index 2879be6..f4545c6 100644
 --- a/src/app/config/config_panel.c

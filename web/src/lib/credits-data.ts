@@ -113,7 +113,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         version: 'v1.1.0 r30.1',
         role: 'QoL, Hunting, Fly & Nuzlocke',
         details:
-          'Provides Instant UI/text/HP/EXP bars, 2×/3×/5× battle speed, Shiny Sparkle, DexNav touchscreen/ORAS shiny odds/level cap/hunting tools, Battle Info & Battle Bag catch-rate foundations, Static Re-roll, C-Gear Encounter Counter, Fly to 15 Landmarks, Mom’s Poké Ball Changer, Shiny Escape confirmation, and the built-in opt-in Nuzlocke Challenge.',
+          'Provides Instant UI/text/HP/EXP bars, 2×/3×/5× battle speed, Shiny Sparkle, DexNav touchscreen/ORAS shiny odds/level cap/hunting tools, Battle Info & Battle Bag catch-rate foundations, Static Re-roll, Fly to 15 Landmarks, Mom’s Poké Ball Changer, Shiny Escape confirmation, and the built-in opt-in Nuzlocke Challenge.',
         url: 'https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection',
         urlLabel: 'GitHub',
         secondaryUrl: 'https://github.com/Skeli789/Complete-Fire-Red-Upgrade',

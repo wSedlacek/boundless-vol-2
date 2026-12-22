@@ -717,18 +717,6 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
               'Fleeing a static encounter asks “Meet the Pokémon again?” Answering YES drops you back on the field so pressing A starts a fresh roll with zero soft resets required.',
             tags: ['No Soft Reset', 'Legendaries'],
           },
-          {
-            id: 'cgear-counter',
-            name: 'C-Gear Encounter Counter',
-            layer: 'vol1',
-            category: 'vol1-shiny',
-            badge: 'Bottom Screen',
-            credit: { label: 'mymicrowaveisdry-web', creditId: 'bb2-patch-collection', kind: 'external' },
-            blurb: 'Tap the off C-Gear screen to track encounters (+1 or +10 up to 9,999).',
-            details:
-              'While C-Gear is off, tap the center to add 1, tap +10 to jump by ten, or tap the battery circle to reset, giving shiny hunters a built-in tally right on hardware.',
-            tags: ['Counter', '+10 Button'],
-          },
         ],
       },
       {
