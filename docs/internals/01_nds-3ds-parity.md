@@ -41,7 +41,7 @@ Use this map whenever editing either side to verify you touched its counterpart:
 | Level caps, EXP & PML tables | `nds/payload/level_cap.c`, `nds/payload/pml_ext.c` | `src/bb2_pml.c`, `src/bb2_battle.c`, `patches/0004-*` | — |
 | Battle engine, moves & abilities | `nds/payload/battle_*.c`, `nds/overlays/vol2_abilities.c` | `src/bb2_battle.c`, `src/bb2_battle_moves.*`, `patches/0007-*` | — |
 | Battle AI scoring & opcodes | `nds/payload/battle_ai.c`, `nds/payload/battle_info.c` | `src/bb2_battle_ai.c`, `patches/0007-*` | `shared/battle_ai_strategy.h` |
-| Overworld encounters & temperament | `nds/payload/ow_encounters.c`, `nds/include/ow_temperament.h` | `src/bb2_ow_encounters.*`, `src/ow_temperament.h`, `patches/0006-*` | — |
+| Overworld encounters & temperament | `nds/payload/overworld_qol.c`, `nds/include/ow_temperament.h` | `src/bb2_ow_encounters.*`, `src/ow_temperament.h`, `patches/0006-*` | `shared/ow_interact.h` |
 | Extended 1 MiB save & TM/HM pockets | `nds/payload/ext_save.c`, `nds/payload/bag_*.c` | `src/bb2_ext_save.*`, `tools/port/save_factory.py` | — |
 | Field menus, SELECT menu & UI | `nds/payload/select_menu.c`, `nds/payload/dexnav*.c`, `nds/overlays/pokedex_ext.c` | `src/bb2_*.c`, `patches/0006-*`, `patches/0008-*` | — |
 | Local 3D battle backgrounds (untracked) | `patches/local/battle_bg_3d_ext.py` | `patches/local/bb2_battle_bg_3d.c` | Never in tracked files |

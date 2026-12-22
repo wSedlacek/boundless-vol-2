@@ -11,6 +11,8 @@ Each species gets one of seven tiers centered on calm (3):
   5 aggressive  (+2) sight 4; chases if wild >= lead - 7 (+ decaying base aggro), flees if lead >= wild + 20
   6 ferocious   (+3) sight 5; chases if wild >= lead - 15 (+ decaying base aggro), never flees (unless repelled)
 
+`lead` and `wild` are matchup scores in wild-level units: real stats and best STAB
+effectiveness, not raw level (ow_threat_gap in shared/ow_interact.h).
 (At runtime each spawned individual also gets a stable PID-derived personality offset.)
 
 The tier comes from evidence, then hand-curated overrides:

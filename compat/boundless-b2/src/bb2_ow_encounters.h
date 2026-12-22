@@ -17,6 +17,9 @@ BOOL bb2_ow_enc_patch_npc_config(const MMSystem *actorSystem, u16 objCode, Field
 /* ov036: map.c FieldRoutine_MapUnload hook (cleans up actors, preserves slots) */
 void bb2_ow_enc_on_map_unload(EncounterSystem *encSys);
 
+/* ov036: map.c FieldRoutine_MapLoad hook (respawns the actors of preserved slots) */
+void bb2_ow_enc_on_map_load(EncounterSystem *encSys);
+
 /* ov036: encounter.c EventWildBattleCall_CreateRandom hook */
 GameEvent *bb2_ow_enc_intercept_random_battle(GameSystem *gsys, Field *field, BattleSetup *setup,
                                               u8 callerReturns, u32 mode, u8 nIndex);

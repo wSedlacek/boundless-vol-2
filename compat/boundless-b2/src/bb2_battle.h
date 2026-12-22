@@ -56,7 +56,8 @@ BOOL bb2_battle_check_event_flag(u16 flagId);
 u32 bb2_battle_get_post_unova_cap(bool is_vol2);
 void bb2_battle_apply_tr3d_scaling(u32 trainerId, PokemonParty *party, bool is_vol2);
 
-/* 18x18 Fairy Type Chart (AL4 0x02210F6A) + Delta Stream */
+/* 18x18 Fairy Type Chart + Delta Stream */
+#define BB2_AL4_TYPE_CHART 0x02210F6Au
 u32 bb2_get_type_effectiveness(u8 atkType, u8 defType);
 u32 bb2_get_type_weaknesses(u8 atkType, u8 *outTypes);
 u32 bb2_check_type_effectiveness(u8 moveType, u8 defType);
