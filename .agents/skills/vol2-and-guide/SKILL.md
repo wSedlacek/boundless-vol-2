@@ -36,7 +36,7 @@ make verify-docs audit-progression
 
 ## 2. Interactive Strategy Guide & Patcher PWA (`web/`)
 
-The Svelte 5 + Vite + Bun offline PWA lives in `web/` and deploys automatically to GitHub Pages (`https://boundless.pokebw.dev/`) via `.github/workflows/pages.yml` on pushes to `main`.
+The Svelte 5 + Vite + Bun offline PWA lives in `web/`. Only a verified `make release-pages` bundle merged to `main` deploys the guide and browser patches to GitHub Pages together. See the [release procedure](../../../docs/operations/00_development.md#publish-the-guide-and-browser-patches-together).
 
 ```sh
 # Rebuild ROM-derived assets (docs/vol2/guide_assets.zip + rom_ani.bin) & build PWA
@@ -60,7 +60,7 @@ make test-web
 Public website deltas ALWAYS build clean standard 3D NDS + New 3DS CIA artifacts (refusing and stripping `LOCAL_3D_BGS=1` and all local extensions):
 
 ```sh
-# Rebuild & replace BOTH NDS + New 3DS CIA web deltas + web/public/patcher/manifest.json
+# Rebuild Vol. I and II NDS and CIA patches. Vol. III needs clean Black and stays local.
 make release-web BASE_URL=https://your-cdn.example.com
 
 # Local browser preview (cleanly replaces chunks in gitignored web/public/patcher/releases/)

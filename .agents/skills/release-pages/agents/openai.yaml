@@ -1,0 +1,4 @@
+interface:
+  display_name: "Release Boundless Pages"
+  short_description: "Build and verify the guide and all three volumes"
+  default_prompt: "Use $release-pages to prepare a synchronized guide and patch release."

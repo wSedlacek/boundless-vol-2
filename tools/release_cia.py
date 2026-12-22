@@ -32,6 +32,7 @@ if str(ROOT / "tools") not in sys.path:
 if str(ROOT / "tools" / "port") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools" / "port"))
 
+from tools import pages_release  # noqa: E402
 from tools.release_notices import write_notices  # noqa: E402
 from workspace import (  # noqa: E402
     BB2_DOWNLOAD_URL,
@@ -41,7 +42,6 @@ from workspace import (  # noqa: E402
     BB2_PATCH_VERSION,
     BB2_ROM_SHA256,
     BB2_ROM_SIZE,
-    CLEAN_B2_SHA1,
     CLEAN_B2_SHA256,
     CLEAN_B2_SIZE,
     find_boundless_black2 as _ws_find_boundless_black2,
@@ -246,7 +246,7 @@ def verify_clean_nds_rom(rom_path: Path) -> None:
     )
 
 
-def verify_clean_elf_report(report_path: Path) -> dict:
+def verify_clean_elf_report(report_path: Path, compat: str = "boundless-b2") -> dict:
     """Verify the resident 3DS ELF was built cleanly without debug or local 3D backgrounds."""
     if not report_path.is_file():
         raise FileNotFoundError(f"3DS resident build report not found: {report_path}")
@@ -262,7 +262,7 @@ def verify_clean_elf_report(report_path: Path) -> dict:
         )
     from build_artifact import verify_resident_build  # type: ignore
 
-    verify_resident_build(report_path, game="black2", compat="boundless-b2")
+    verify_resident_build(report_path, game="black2", compat=compat)
     return report
 
 
@@ -329,6 +329,10 @@ def verify_clean_cia_stage(
             f"does not match verified clean NDS ROM ({expected_nds_sha256})"
         )
 
+    verify_staged_backgrounds(stage_dir)
+
+
+def verify_staged_backgrounds(stage_dir: Path) -> None:
     pak_path = stage_dir / "romfs" / "black2-nitrofs-1.pak"
     manifest_path = stage_dir / "romfs" / "manifest.json"
     if not pak_path.is_file() or not manifest_path.is_file():
@@ -389,102 +393,6 @@ def detect_base_version() -> str:
     return BB2_PATCH_VERSION
 
 
-def generate_recipe(
-    *,
-    vanilla_rom: Path,
-    base_xdelta: Path,
-    vol2_xdelta: Path,
-    recipe_out: Path,
-    content_version: str,
-    variant_id: str = "boundless-b2",
-) -> Path:
-    """Build a verified compat recipe JSON pointing at the freshly built clean public xdeltas."""
-    import cia_inputs  # type: ignore
-
-    print(f"Applying clean public patch chain into temporary workspace for {variant_id}...", flush=True)
-    with tempfile.TemporaryDirectory(prefix="bb2_recipe_") as td:
-        td_path = Path(td)
-        base_out = td_path / "stage0_base.nds"
-        cia_inputs.apply_xdelta(vanilla_rom, base_xdelta, base_out)
-        base_out_sha = sha256_file(base_out)
-
-        vol2_out = td_path / "stage1_vol2.nds"
-        cia_inputs.apply_xdelta(base_out, vol2_xdelta, vol2_out)
-        final_sha = sha256_file(vol2_out)
-
-        verify_clean_nds_rom(vol2_out)
-
-        patches = [
-            {
-                "id": f"boundless-b2-{content_version}-base",
-                "format": "xdelta",
-                "path": str(base_xdelta.resolve()),
-                "patch_sha256": sha256_file(base_xdelta),
-                "input_sha256": CLEAN_B2_SHA256,
-                "output_sha256": base_out_sha,
-            },
-            {
-                "id": "boundless-b2-vol2",
-                "format": "xdelta",
-                "path": str(vol2_xdelta.resolve()),
-                "patch_sha256": sha256_file(vol2_xdelta),
-                "input_sha256": base_out_sha,
-                "output_sha256": final_sha,
-            },
-        ]
-
-        base_bytes = vanilla_rom.read_bytes()
-        patched_bytes = vol2_out.read_bytes()
-        analysis = cia_inputs.analyze_nds_compatibility(base_bytes, patched_bytes)
-        exec_hashes: dict[str, str] = {}
-        for comp_key, info in sorted(analysis["executable_changes"].items()):
-            h = info.get("patched_sha256")
-            if h:
-                exec_hashes[comp_key] = h
-
-    recipe = {
-        "schema_version": 1,
-        "game_id": "black2",
-        "variant_id": variant_id,
-        "content_version": content_version,
-        "save": {
-            "dir": "sdmc:/3ds/pokebw-3ds/boundless-b2",
-            "schema": "boundless-1m",
-            "size_bytes": 1048576,
-        },
-        "presentation": {
-            "title_short": "Boundless Black Vol. II",
-            "title_long": "Boundless Black Vol. II",
-            "publisher": "boundless-vol-2",
-            "banner_mode": "3d",
-            "kyurem": "black",
-        },
-        "base_rom": {
-            "game": "black2",
-            "sha256": CLEAN_B2_SHA256,
-            "sha1": CLEAN_B2_SHA1,
-        },
-        "patches": patches,
-        "expected_final_sha256": final_sha,
-        "compatibility_package": {
-            "id": "boundless-b2",
-            "version": content_version,
-            "mode": "compat-package",
-            "allow_executable_changes": True,
-            "expected_executable_sha256": exec_hashes,
-            "resource_limits": {"max_nitrofs_files": 512},
-        },
-        "unique_id": "0xB2D61",
-        "title_id": "000400000B2D6100",
-        "product_code": "CTR-H-BB2C",
-    }
-
-    recipe_out.parent.mkdir(parents=True, exist_ok=True)
-    recipe_out.write_text(json.dumps(recipe, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote verified public recipe: {recipe_out} ({len(exec_hashes)} pinned exec components)", flush=True)
-    return recipe_out
-
-
 def build_vcdiff_gz(
     *,
     xdelta3_bin: str,
@@ -493,6 +401,7 @@ def build_vcdiff_gz(
     out_gz_path: Path,
     gzip_level: int = 6,
     also_desktop_xdelta: Path | None = None,
+    source_window: str = XDELTA_SOURCE_WINDOW,
 ) -> tuple[int, int, str]:
     """Generate browser-compatible `xdelta3 -S none -B 512M` + gzip, and round-trip verify."""
     out_gz_path.parent.mkdir(parents=True, exist_ok=True)
@@ -508,7 +417,7 @@ def build_vcdiff_gz(
         "-S",
         "none",
         "-B",
-        XDELTA_SOURCE_WINDOW,
+        source_window,
         "-s",
         str(source_path),
         str(target_path),
@@ -535,7 +444,7 @@ def build_vcdiff_gz(
             "-f",
             "-d",
             "-B",
-            XDELTA_SOURCE_WINDOW,
+            source_window,
             "-s",
             str(source_path),
             str(verify_vcdiff),
@@ -561,7 +470,7 @@ def build_vcdiff_gz(
             "-f",
             "-e",
             "-B",
-            XDELTA_SOURCE_WINDOW,
+            source_window,
             "-s",
             str(source_path),
             str(target_path),
@@ -621,35 +530,35 @@ def split_into_parts(
     return parts
 
 
-def _build_clean_public_cia(
-    *,
-    vanilla_rom: Path,
-    base_xdelta: Path,
-    vol2_xdelta: Path,
-    expected_nds_sha256: str,
-    content_version: str,
-    clean_env: dict[str, str],
-) -> Path:
-    """Build and verify a clean standard 3D 3DS CIA inside an isolated public staging directory."""
-    stage_dir = ROOT / "build" / "release" / "cia-stage" / "boundless-b2"
-    recipe_path = ROOT / "build" / "release" / "cia-stage" / "recipe-boundless-b2.json"
+def build_public_targets(vanilla_rom: Path, clean_env: dict[str, str], nds_only: bool) -> dict[tuple[int, str], Path]:
+    from boundless_bridge import build_recipe_from_handoff, load_handoff
 
-    generate_recipe(
-        vanilla_rom=vanilla_rom,
-        base_xdelta=base_xdelta,
-        vol2_xdelta=vol2_xdelta,
-        recipe_out=recipe_path,
-        content_version=content_version,
-        variant_id="boundless-b2",
-    )
+    targets = {}
+    handoff = load_handoff(ROOT)
+    if not nds_only:
+        run_cmd([sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", "boundless-b2"],
+                cwd=ROOT, env=clean_env)
+    for volume in (2, 1):
+        key = f"vol{volume}"
+        rom = ROOT / "build/nds" / f"bb2_{key}.nds"
+        verify_clean_nds_rom(rom)
+        targets[volume, "nds"] = rom
+        if nds_only:
+            continue
+        variant = handoff["variants"][key]
+        if not variant["patches_complete"] or variant["rom_sha256"] != sha256_file(rom):
+            raise RuntimeError(f"Incomplete or stale {key} xdelta handoff")
+        recipe = build_recipe_from_handoff(handoff, variant, use_xdelta=True)
+        targets[volume, "cia"] = _build_clean_public_cia(vanilla_rom, recipe, clean_env)
+    return targets
 
-    print("Building/verifying clean standard 3D 3DS resident ELF (--compat boundless-b2)...", flush=True)
-    run_cmd(
-        [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", "boundless-b2"],
-        cwd=ROOT,
-        env=clean_env,
-    )
-    elf_report_path = ROOT / "build" / "project" / "black2-boundless-b2" / "resident" / "report.json"
+
+def _build_clean_public_cia(vanilla_rom: Path, recipe: dict, clean_env: dict[str, str]) -> Path:
+    stage_dir = ROOT / "build/release/cia-stage" / Path(recipe["cia_filename"]).stem
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    recipe_path = stage_dir.with_suffix(".json")
+    pages_release.write_json(recipe_path, recipe)
+    elf_report_path = ROOT / "build/project/black2-boundless-b2/resident/report.json"
     verify_clean_elf_report(elf_report_path)
 
     print(f"Packaging isolated public 3DS CIA -> {stage_dir} ...", flush=True)
@@ -672,18 +581,52 @@ def _build_clean_public_cia(
 
     verify_clean_cia_stage(
         stage_dir,
-        expected_nds_sha256=expected_nds_sha256,
+        expected_nds_sha256=recipe["expected_final_sha256"],
         expected_elf_report_path=elf_report_path,
     )
 
-    report_path = stage_dir / "report.json"
-    cia_name = "bb2_vol2.cia"
-    if report_path.is_file():
-        cia_name = json.loads(report_path.read_text(encoding="utf-8")).get("cia_filename") or cia_name
-    built_cia = stage_dir / cia_name
+    built_cia = stage_dir / recipe["cia_filename"]
     if not built_cia.is_file():
         raise FileNotFoundError(f"Expected built public CIA not found at {built_cia}")
     return built_cia
+
+
+def build_vol3_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Namespace) -> str:
+    from tools.port.build_cia import verify_embedded_file
+    from tools.vol3.vol3_layout import VOL3_COMPAT_ID, VOL3_PAK_BUILD_ID
+
+    private = ROOT / "build/release/vol3"
+    pak = private / "pack" / f"{VOL3_PAK_BUILD_ID}.pak"
+    stage = private / "cia-stage"
+    cia = stage / f"{VOL3_COMPAT_ID}.cia"
+    run_cmd([sys.executable, "tools/vol3/build_vol3_pak.py", "--out-dir", str(pak.parent)], cwd=ROOT, env=clean_env)
+    run_cmd([sys.executable, "tools/port/build_sdk.py", "--compat", VOL3_COMPAT_ID], cwd=ROOT, env=clean_env)
+    report = ROOT / "build/project" / f"black2-{VOL3_COMPAT_ID}/resident/report.json"
+    elf = verify_clean_elf_report(report, VOL3_COMPAT_ID)
+    cia.unlink(missing_ok=True)
+    run_cmd([sys.executable, "tools/vol3/build_vol3_cia.py", "--pak", str(pak), "--output-dir", str(stage)],
+            cwd=ROOT, env=clean_env)
+    metadata = json.loads((stage / "vol3_stage.json").read_bytes())
+    if not cia.is_file() or not cia.stat().st_size or metadata["elf_sha256"] != elf["elf_sha256"]:
+        raise RuntimeError("Missing Vol. III CIA or mismatched resident build")
+    verify_embedded_file(cia, pak)
+    verify_staged_backgrounds(stage)
+    pack = json.loads((pak.parent / "vol3_pak_manifest.json").read_bytes())
+    if Path(pack["vol2_rom"]).resolve() != (ROOT / "build/nds/bb2_vol2.nds").resolve():
+        raise RuntimeError("Vol. III did not use the release Vol. II ROM")
+    # The dual-era patch needs both games. Keep it and its composite source out of the public bundle.
+    with tempfile.TemporaryDirectory(dir=private) as tmp:
+        source = Path(tmp) / "bb2-and-black.nds"
+        with source.open("wb") as out:
+            for path in (bb2_rom, Path(pack["bw1_rom"])):
+                with path.open("rb") as part:
+                    shutil.copyfileobj(part, out, 2 * 1024 * 1024)
+        _, _, digest = build_vcdiff_gz(
+            xdelta3_bin=args.xdelta3, source_path=source, target_path=cia,
+            out_gz_path=private / "bb2_vol3.cia.vcdiff.gz", gzip_level=args.gzip_level,
+            source_window=str(1 << 30),
+        )
+    return digest
 
 
 def parse_args() -> argparse.Namespace:
@@ -698,16 +641,20 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--gzip-level", type=int, default=6, help="Gzip level 1..9 (default: 6)")
     p.add_argument("--base-url", default="", help="Optional CDN/R2 base URL written into web/public/patcher/manifest.json")
     p.add_argument("--stage-web-public", action="store_true", help="Cleanly replace web/public/patcher/releases/<ver>/ for local preview")
+    p.add_argument("--pages", action="store_true", help="Prepare a source-bound GitHub Pages release")
     p.add_argument("--version", default=None, help="Override release version label (default: auto-detected)")
     return p.parse_args()
 
 
 def main() -> int:
-    # 1. Hard-refuse any active local build settings before touching anything.
     assert_no_local_build_env()
     clean_env = sanitized_public_env()
 
     args = parse_args()
+    if args.pages:
+        if args.nds_only or args.base_url or args.stage_web_public:
+            raise ValueError("Pages requires both platforms and bundled chunks")
+        source = pages_release.clean_source()
     vanilla_rom = find_vanilla_black2(args.vanilla_rom)
     vanilla_sha = sha256_file(vanilla_rom)
     if vanilla_sha != CLEAN_B2_SHA256:
@@ -744,15 +691,14 @@ def main() -> int:
         )
     print(f"Verified Stage-1 ROM (Boundless Black 2 v{BB2_PATCH_VERSION}): {bb2_rom} ({bb2_rom_sha[:16]}…)", flush=True)
 
-    # 2. Always build fresh clean standard 3D NDS ROM + verified xdelta chain in ROOT.
+    # Build the NDS handoff once for both public CIA recipes.
     make_targets = ["nds"] if args.nds_only else ["release"]
     print(f"Building clean standard 3D NDS artifacts in {ROOT}: make {' '.join(make_targets)} LOCAL_3D_BGS=0 ...", flush=True)
     run_cmd(["make", *make_targets, "LOCAL_3D_BGS=0"], cwd=ROOT, env=clean_env)
 
-    clean_nds_rom = ROOT / "build" / "nds" / "bb2_vol2.nds"
-    verify_clean_nds_rom(clean_nds_rom)
-    clean_nds_sha = sha256_file(clean_nds_rom)
-    print(f"Verified clean standard 3D NDS ROM: {clean_nds_rom} ({clean_nds_sha[:16]}…)", flush=True)
+    targets = build_public_targets(vanilla_rom, clean_env, args.nds_only)
+    if not args.nds_only:
+        vol3_digest = build_vol3_delta(bb2_rom, clean_env, args)
 
     base_ver = detect_base_version()
     content_version = args.version or f"{base_ver}-vol2"
@@ -766,27 +712,8 @@ def main() -> int:
     rel_url_prefix = f"./patcher/releases/{content_version}"
 
     releases_manifest: list[dict] = []
-    targets = {"nds": clean_nds_rom}
-    if not args.nds_only:
-        base_xdelta = ROOT / "build" / "release" / f"boundless-black-2-v{base_ver}-vol1-from-black2.xdelta"
-        vol2_xdelta = ROOT / "build" / "release" / "boundless-black2-vol2.xdelta"
-        for p in (base_xdelta, vol2_xdelta):
-            if not p.is_file():
-                raise FileNotFoundError(f"Expected freshly built xdelta not found: {p}")
-
-        built_cia = _build_clean_public_cia(
-            vanilla_rom=vanilla_rom,
-            base_xdelta=base_xdelta,
-            vol2_xdelta=vol2_xdelta,
-            expected_nds_sha256=clean_nds_sha,
-            content_version=content_version,
-            clean_env=clean_env,
-        )
-
-        targets["cia"] = built_cia
-
-    for ext, target in targets.items():
-        filename = f"bb2_vol2.{ext}"
+    for (volume, ext), target in targets.items():
+        filename = f"bb2_vol{volume}.{ext}"
         gz = release_dir / f"{filename}.vcdiff.gz"
         size, raw_size, digest = build_vcdiff_gz(
             xdelta3_bin=args.xdelta3,
@@ -797,13 +724,13 @@ def main() -> int:
             also_desktop_xdelta=release_dir / f"{filename}.xdelta" if args.also_desktop_xdelta else None,
         )
         entry = {
-            "id": f"boundless-b2-vol2-{ext}",
-            "volume": 2,
-            "title": "Boundless Black 2 Vol. II",
+            "id": f"boundless-b2-vol{volume}-{ext}",
+            "volume": volume,
+            "title": "Boundless Black 2 Vol. " + "I" * volume,
             "subtitle": "Standard 3D",
-            "version": content_version,
+            "version": args.version or f"{base_ver}-vol{volume}",
             "platform": "nds-rom" if ext == "nds" else "3ds-cia",
-            "featured": ext == "cia",
+            "featured": volume == 2 and ext == "cia",
             "has3dBackgrounds": True,
             "companionPatch": COMPANION_PATCH,
             "builtAt": now_iso,
@@ -823,24 +750,7 @@ def main() -> int:
             entry.update(savePath="sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav", titleId="000400000B2D6100")
         releases_manifest.append(entry)
 
-    # Vol. I ships with the site and has a separate native compatibility build.
-    web_manifest = ROOT / "web" / "public" / "patcher" / "manifest.json"
-    if web_manifest.is_file():
-        for release in json.loads(web_manifest.read_text(encoding="utf-8"))["releases"]:
-            if release.get("volume") != 1:
-                continue
-            if release.get("has3dBackgrounds") is not True or not release["parts"]:
-                raise ValueError("Invalid standard Vol. I release")
-            for part in release["parts"]:
-                if not re.fullmatch(r"[a-f0-9]{64}", part["sha256"]):
-                    raise ValueError("Invalid Vol. I chunk hash")
-                name = part["sha256"] + ".bin"
-                chunk = web_manifest.parent / "standard" / name
-                if part["url"] != f"/patcher/standard/{name}" or sha256_file(chunk) != part["sha256"]:
-                    raise ValueError(f"Invalid bundled Vol. I part: {part['url']}")
-            releases_manifest.append(release)
-
-    # 5. Replace web/public/patcher/manifest.json and optionally replace staged local preview chunks.
+    web_manifest = ROOT / "web/public/patcher/manifest.json"
     manifest = {
         "schemaVersion": 1,
         "updatedAt": now_iso,
@@ -851,6 +761,11 @@ def main() -> int:
     shutil.copyfile(release_dir / "licenses.txt", parts_dir / "licenses.txt")
     manifest_text = json.dumps(manifest, indent=2) + "\n"
     (release_dir / "manifest.json").write_text(manifest_text, encoding="utf-8")
+
+    if args.pages:
+        pages_release.stage(manifest, parts_dir, source, vol3_digest)
+        print("Review and commit .github/pages-release.json and web/public/patcher together.")
+        return 0
 
     web_manifest.parent.mkdir(parents=True, exist_ok=True)
     web_manifest.write_text(manifest_text, encoding="utf-8")

@@ -96,15 +96,34 @@ make test-web       # svelte-check, TypeScript, lint, format, Bun/Vitest tests, 
 
 ## Public releases and website deltas
 
-The patcher bundles Vol. I and Vol. II NDS and CIA deltas under `web/public/patcher/standard/`. Each filename is the SHA-256 of the compressed chunk. These files are fetched only when patching. The release commands refresh Vol. II and retain the bundled Vol. I entries, which require their own matching Vol. I native build. Keep the manifest and its chunks together.
+### Publish the guide and browser patches together
 
-Public releases **never** use local settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`). Both `Makefile` and `tools/release_cia.py` refuse active local env vars, sanitize subprocess environments, build in isolated public staging directories (`build/release/cia-stage/boundless-b2`), and verify standard 3D NARC counts (`a/0/1/1` = 2221 files, `a/1/5/1` = 5 files, `a/1/5/1[0]` = 968 bytes) and clean ELF provenance (`local_3d_bgs == false`) before emitting deltas:
+Ordinary merges and manual CI runs test the guide without publishing it. To release, start from a clean branch based on current `main` on a machine with the ROMs and both build toolchains. Commit all source changes first, including any regenerated guide snapshot under `data/guide/`.
+
+```sh
+make release-pages
+git add -A -- .github/pages-release.json web/public/patcher/manifest.json web/public/patcher/standard
+git diff --cached --stat
+git commit -m "chore(release): publish the guide and browser patches together"
+```
+
+Review the release commit and merge it to `main`. Keep it last on the branch. CI builds the guide from the committed snapshot, checks the release against the merged source and verifies every patch in `web/dist`. Once all four checks pass, Pages publishes that single artifact. A failed check leaves the live site unchanged. Retry transient failures by rerunning the original push workflow.
+
+The generated `.github/pages-release.json` records hashes of the tracked source tree and patch manifest. A squash merge preserves the source hash. If another change lands first, update the branch and rerun `make release-pages` from a clean checkout. Never edit the receipt by hand. The build runs `make release` locally. Desktop xdeltas stay under `build/release/`. Pages serves the browser-compatible xdelta3 patches. Keep ROMs, CIAs and private build inputs local.
+
+The patcher bundles Vol. I and Vol. II NDS and CIA deltas under `web/public/patcher/standard/`. Each filename is the SHA-256 of the compressed chunk. These files are fetched only when patching. Every full web release rebuilds all four public patches using the matching Vol. I and Vol. II recipes from the same NDS handoff.
+
+Vol. III is exclusive to New 3DS. Full web releases also require clean Pokémon Black (USA, Europe) in `roms/` for the dual-era build. The release tool builds and verifies the Vol. III CIA delta locally using the stage-one Boundless Black 2 ROM followed by clean Black as its source. The delta stays under `build/release/vol3/`. While the patcher shows “Coming soon”, only its SHA-256 goes in the release receipt. CI checks for that record and rejects Vol. III in the public bundle. It cannot independently verify private bytes.
+
+### Desktop, CDN and preview builds
+
+These commands do not trigger Pages deployment. Public releases **never** use local settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`). Both `Makefile` and `tools/release_cia.py` refuse active local env vars, sanitize subprocess environments, build in isolated public staging directories (`build/release/cia-stage/`), and verify standard 3D NARC counts (`a/0/1/1` = 2221 files, `a/1/5/1` = 5 files, `a/1/5/1[0]` = 968 bytes) and clean ELF provenance (`local_3d_bgs == false`) before emitting deltas:
 
 ```sh
 # Public NDS ROM + round-trip-verified desktop .xdelta patches + handoff.json
 make release
 
-# Rebuild, round-trip verify, and replace BOTH website deltas (New 3DS .cia + NDS .nds)
+# Rebuild, round-trip verify, and replace all four public website deltas (New 3DS .cia + NDS .nds)
 # and update web/public/patcher/manifest.json:
 make release-web BASE_URL=https://your-cdn.example.com
 

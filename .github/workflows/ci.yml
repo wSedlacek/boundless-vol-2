@@ -7,11 +7,6 @@ on:
     branches: [main]
   merge_group:
   workflow_dispatch:
-    inputs:
-      deploy:
-        description: Deploy the verified guide from main
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -30,6 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
@@ -42,7 +38,7 @@ jobs:
         with:
           version: '0.17.7'
           args: check --select E9,F63,F7,F82
-          src: tools/nds tools/vol2 tools/guide tools/workspace.py tools/doctor.py tools/testbed.py tools/parity_test.py tools/release_cia.py tools/release_notices.py tests/nds research/scripts
+          src: tools/nds tools/vol2 tools/guide tools/workspace.py tools/doctor.py tools/testbed.py tools/parity_test.py tools/release_cia.py tools/pages_release.py tools/release_notices.py tests/nds research/scripts
 
       - name: Check ARM sources, JSON and ROM-free NDS/Vol. II tests
         run: make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
@@ -115,20 +111,6 @@ jobs:
       - uses: ./.github/actions/setup-proto
       - *prepare
 
-      - name: Detect Pages changes on main
-        id: pages
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BEFORE: ${{ github.event.before }}
-        run: |
-          # GitHub caps the comparison at 300 files. Deploy on a truncated diff.
-          gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$GITHUB_SHA" |
-            jq -r '.files | length >= 300 or any(.[];
-              .filename, .previous_filename // empty |
-              test("^([.]prototools$|[.]github/(actions/setup-proto/|workflows/(pages|ci)[.]yml$)|data/guide/(guide_assets[.]zip|rom_ani[.]bin)$|tools/(guide/export_web_data|release_notices)[.]py$|LICENSE$|LICENSES/|NOTICE[.]md$|PERMISSIONS[.]md$|web/)")
-            ) | "deploy=\(.)"' >> "$GITHUB_OUTPUT"
-
       - name: Build decoder and guide
         working-directory: web
         run: bun run verify:build
@@ -166,8 +148,22 @@ jobs:
         working-directory: web
         run: bun run audit:navigation
 
+      - name: Verify locally built Pages release
+        id: pages
+        run: |
+          if git diff --quiet HEAD^ HEAD -- .github/pages-release.json; then
+            echo "No new local release. Skipping Pages."
+            exit 0
+          fi
+          git diff HEAD^ HEAD --name-only -- web/public/patcher/manifest.json | grep -q . || {
+            echo "::error::Rebuild the patch manifest with make release-pages"
+            exit 1
+          }
+          python3 tools/pages_release.py
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
+
       - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main' && (steps.pages.outputs.deploy == 'true' || inputs.deploy)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.pages.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: web/dist
@@ -192,7 +188,7 @@ jobs:
 
   deploy:
     needs: [checks, tests, browser, quality-3ds]
-    if: github.ref == 'refs/heads/main' && (needs.browser.outputs.deploy == 'true' || inputs.deploy)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.browser.outputs.deploy == 'true'
     permissions:
       contents: read
       pages: write

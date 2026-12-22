@@ -56,16 +56,17 @@ export function resolvePatcherRelease(
  * Picks sensible initial form options from the loaded release manifest.
  */
 export function pickInitialFormState(releases: ReadonlyArray<PatchReleaseEntry> | null | undefined): PatcherFormState {
-  if (!releases?.[0]) {
+  const available = releases?.filter((r) => r.volume === 1 || r.volume === 2);
+  if (!available?.[0]) {
     return { source: 'hosted', platform: '3ds-cia', volume: 2 };
   }
 
   const preferred =
-    releases.find((r) => r.platform === '3ds-cia' && r.volume === 2 && r.parts.length > 0) ||
-    releases.find((r) => r.featured && r.parts.length > 0) ||
-    releases.find((r) => r.parts.length > 0) ||
-    releases.find((r) => r.featured) ||
-    releases[0];
+    available.find((r) => r.platform === '3ds-cia' && r.volume === 2 && r.parts.length > 0) ||
+    available.find((r) => r.featured && r.parts.length > 0) ||
+    available.find((r) => r.parts.length > 0) ||
+    available.find((r) => r.featured) ||
+    available[0];
 
   return {
     source: 'hosted',

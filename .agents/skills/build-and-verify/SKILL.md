@@ -42,7 +42,10 @@ make install-3ds LOCAL_3D_BGS=1
 # Full public Vol. I + Vol. II validation + round-trip .xdelta patches + handoff.json (refuses LOCAL_3D_BGS=1)
 make release
 
-# Rebuild & replace BOTH clean public NDS + New 3DS CIA browser VCDIFF deltas + web/public/patcher/manifest.json
+# Prepare a Pages release from clean committed source. Commit the receipt and patcher bundle together.
+make release-pages
+
+# Rebuild Vol. I and II NDS and CIA patches. Vol. III needs clean Black and stays local.
 make release-web BASE_URL=https://your-cdn.example.com
 make release-web-local        # also replaces chunks in web/public/patcher/releases/ for `make serve-pages`
 ```
