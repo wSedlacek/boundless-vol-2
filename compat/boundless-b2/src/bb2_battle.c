@@ -230,7 +230,7 @@ BOOL bb2_battle_check_event_flag(u16 flagId) {
 }
 
 /* ============================================================================
- * 18x18 Fairy Type Chart (AL4 0x02210F6A) + Delta Stream
+ * 18x18 Fairy Type Chart + Delta Stream
  * ============================================================================ */
 
 u32 bb2_get_type_effectiveness(u8 atkType, u8 defType) {
@@ -242,7 +242,7 @@ u32 bb2_get_type_effectiveness(u8 atkType, u8 defType) {
     if (atkType > 17u || defType > 17u) {
         return TYPE_EFFECTIVENESS_NORMAL;
     }
-    u8 v = bb2_al4_u8(0x02210F6Au + (u32)atkType * 18u + (u32)defType);
+    u8 v = bb2_al4_u8(BB2_AL4_TYPE_CHART + (u32)atkType * 18u + (u32)defType);
     if (v == 0) return TYPE_EFFECTIVENESS_IMMUNE;
     if (v == 2) return TYPE_EFFECTIVENESS_HALF;
     if (v == 8) return TYPE_EFFECTIVENESS_DOUBLE;
@@ -255,7 +255,7 @@ u32 bb2_get_type_weaknesses(u8 atkType, u8 *outTypes) {
     }
     u32 count = 0;
     for (u8 def = 0; def < 18u; def++) {
-        u8 v = bb2_al4_u8(0x02210F6Au + (u32)atkType * 18u + (u32)def);
+        u8 v = bb2_al4_u8(BB2_AL4_TYPE_CHART + (u32)atkType * 18u + (u32)def);
         if (v <= 3u) {
             outTypes[count++] = def;
         }

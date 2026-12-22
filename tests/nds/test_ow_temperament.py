@@ -1,5 +1,5 @@
 """Overworld temperament audit (data/ow_temperament.json -> nds/include/ow_temperament.h) and the
-chase rule in nds/payload/overworld_qol.c. ROM-free."""
+chase rule in shared/ow_interact.h. ROM-free."""
 from pathlib import Path
 import json
 import subprocess
@@ -44,10 +44,9 @@ class TemperamentDataTests(unittest.TestCase):
 
 
 class ChaseRuleTests(unittest.TestCase):
-    def test_lookup_and_level_rule_in_c(self):
+    def test_reaction_rule_in_c(self):
         source = (ROOT / 'nds' / 'payload' / 'overworld_qol.c').read_text(encoding='utf-8')
-        rule = source[source.index('static const uint8_t s_ow_tier_sight'):source.index('// Level of the first party')]
-        rule += source[source.index('static int32_t ow_slot_reaction'):source.index('// Can the encounter')]
+        rule = source[source.index('static const uint8_t s_ow_tier_give_up'):source.index('// First party member that can battle')]
         # Pick a PID whose hash gives bias == 0, sight delta == 0 (sv in {1, 2}),
         # and high upper byte (>= 0xF0) so baseline boundary tests do not roll base-aggro.
         neutral_pid = None
@@ -152,14 +151,59 @@ class ChaseRuleTests(unittest.TestCase):
     if (fer_t >= ter_t) {{ printf("ferocious should chase harder than territorial: %u vs %u\\n", fer_t, ter_t); exit(1); }}
 '''
         program = ('#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n'
-                   f'#include "{ROOT / "nds" / "include" / "ow_temperament.h"}"\n' + rule + r'''
+                   f'#include "{ROOT / "shared" / "ow_interact.h"}"\n' + rule + r'''
+enum { NORMAL, GHOST = 7, FIRE = 9, WATER = 10, GRASS = 11 };
+/* The only matchups used below: 0 immune, 2 resisted, 4 neutral, 8 super effective. */
+static uint8_t chart[18 * 18];
+static void init_chart(void) {
+    for (int i = 0; i < 18 * 18; ++i) chart[i] = 4;
+    chart[NORMAL * 18 + GHOST] = chart[GHOST * 18 + NORMAL] = 0;
+    chart[WATER * 18 + FIRE] = chart[FIRE * 18 + GRASS] = chart[GRASS * 18 + WATER] = 8;
+    chart[FIRE * 18 + WATER] = chart[GRASS * 18 + FIRE] = chart[WATER * 18 + GRASS] = 2;
+    chart[WATER * 18 + WATER] = chart[FIRE * 18 + FIRE] = chart[GRASS * 18 + GRASS] = 2;
+}
+/* A Pokémon whose six stats all come from `base` (31 IVs, no EVs). */
+static OwCombatant mon(uint32_t level, uint32_t base, uint32_t t1, uint32_t t2) {
+    uint32_t each = (2u * base + 31u) * level / 100u;
+    OwCombatant c = { ow_stat_power(6u * each + level + 35u, level), { (uint8_t)t1, (uint8_t)t2 } };
+    return c;
+}
+static int32_t gap(uint32_t level, OwCombatant wild, OwCombatant lead) {
+    return ow_threat_gap(chart, level, &wild, &lead);
+}
+/* An even matchup, so only the level difference counts. */
 static int32_t eval(uint32_t species, uint32_t level, uint32_t lead, uint32_t repel, uint32_t pid) {
-    uint8_t slot[0x24] = {0};
-    slot[0x10] = (uint8_t)species; slot[0x11] = (uint8_t)(species >> 8);
-    slot[0x14] = (uint8_t)level;
-    slot[0x1C] = (uint8_t)pid; slot[0x1D] = (uint8_t)(pid >> 8);
-    slot[0x1E] = (uint8_t)(pid >> 16); slot[0x1F] = (uint8_t)(pid >> 24);
-    return ow_slot_reaction(slot, lead, repel);
+    uint8_t slot[0x20] __attribute__((aligned(4))) = {0};
+    *(uint32_t *)(slot + 0x1C) = pid;
+    OwCombatant own = { (uint16_t)(level * 10u), { NORMAL, NORMAL } };
+    OwCombatant foe = { (uint16_t)(lead * 10u), { NORMAL, NORMAL } };
+    return ow_reaction(ow_species_temperament(species), ow_pid_hash(slot), gap(level, own, foe),
+                       repel && level < lead);
+}
+static void expect(const char *name, int ok) {
+    if (!ok) { printf("FAIL %s\n", name); exit(1); }
+}
+static void check_matchups(void) {
+    /* Equal levels: the stronger species wins, in both directions. */
+    expect("weaker stats", gap(20, mon(20, 40, NORMAL, NORMAL), mon(20, 90, NORMAL, NORMAL)) <= -12);
+    expect("stronger stats", gap(20, mon(20, 90, NORMAL, NORMAL), mon(20, 40, NORMAL, NORMAL)) >= 8);
+    /* Better stats make up for a lower level. */
+    expect("strong underdog", gap(30, mon(30, 100, NORMAL, NORMAL), mon(35, 50, NORMAL, NORMAL)) > 0);
+    /* Types tip an otherwise even fight either way, and 4x weighs more than 2x. */
+    int32_t scared = gap(40, mon(40, 80, FIRE, FIRE), mon(40, 80, WATER, WATER));
+    int32_t bold = gap(40, mon(40, 80, WATER, WATER), mon(40, 80, FIRE, FIRE));
+    expect("bad type matchup", scared <= -5);
+    expect("good type matchup", bold >= 5);
+    expect("immunity helps", gap(40, mon(40, 80, GHOST, GHOST), mon(40, 80, NORMAL, NORMAL)) == 0);
+    chart[WATER * 18 + NORMAL] = 8;
+    expect("4x scares more", gap(40, mon(40, 80, FIRE, NORMAL), mon(40, 80, WATER, WATER)) < scared);
+    chart[WATER * 18 + NORMAL] = 4;
+    /* No lead and extreme gaps stay finite. */
+    OwCombatant none = { 0, { 0, 0 } };
+    expect("no lead", gap(20, mon(20, 80, NORMAL, NORMAL), none) == 20);
+    expect("hopeless", gap(2, mon(2, 20, FIRE, FIRE), mon(100, 150, WATER, WATER)) < -100);
+    for (uint32_t h = 0; h < 4096u; ++h)
+        expect("ferocious never flees", ow_reaction(OW_TEMP_FEROCIOUS, h * 0x9E3779B9u, -500, 0) >= 0);
 }
 static int count_chase(uint32_t species, uint32_t level, uint32_t lead, uint32_t repel, uint32_t n) {
     int c = 0;
@@ -173,10 +217,12 @@ static void check(uint32_t species, uint32_t level, uint32_t lead, uint32_t repe
     if (got != want) { printf("species %u L%u vs lead L%u (repel=%u): react %d, want %d\n", species, level, lead, repel, got, want); exit(1); }
 }
 int main(void) {
+    init_chart();
+    check_matchups();
 ''' + '\n'.join(cases) + noise_check + '\n    return 0;\n}\n')
         with tempfile.TemporaryDirectory() as directory:
             exe = Path(directory) / 'rule'
-            subprocess.run(['cc', '-std=c11', '-x', 'c', '-', '-o', exe], input=program, text=True, check=True)
+            subprocess.run(['cc', '-I', ROOT / 'nds/include', '-std=c11', '-x', 'c', '-', '-o', exe], input=program, text=True, check=True)
             subprocess.run([exe], check=True)
 
 
@@ -468,6 +514,8 @@ int main(void) {{
             self.assertIn('ow_opposite_dir(', src, label)
             self.assertIn('ow_pursuit_step(', src, label)
             self.assertIn('ow_threat_step(', src, label)
+            self.assertIn('ow_reaction(', src, label)
+            self.assertIn('ow_threat_gap(', src, label)
         self.assertIn('ow_real_tick_step(', ctr_src)
         self.assertIn('ow_is_grace_state(', ctr_src)
 

@@ -1,5 +1,7 @@
 #include "bb2_ow_encounters.h"
+#include "bb2_battle.h"
 #include "bb2_collection.h"
+#include "bb2_compat.h"
 #include "bb2_follower.h"
 #include "ow_temperament.h"
 #include "ow_interact.h"
@@ -81,6 +83,7 @@ typedef struct {
     u8 aggroWait;
     u8 baseSpe;
     OwPursuit pursuit;
+    OwCombatant self; /* sized up once per spawn */
 } OwEncSlotMotion;
 
 typedef struct {
@@ -264,6 +267,31 @@ void bb2_ow_enc_on_map_unload(EncounterSystem *encSys)
         sOwRt.lastActor = NULL;
         sOwState.field = NULL;
         sOwWander.realClockInit = 0u;
+    }
+}
+
+/* The per-frame hook respawns saved encounters, but it does not run while a menu is open over the
+ * reloaded field, so bring them back here before the screen fades in. */
+void bb2_ow_enc_on_map_load(EncounterSystem *encSys)
+{
+    Field *field = encSys->field;
+    MMSystem *actorSystem = Field_GetActorSystem(field);
+    u32 i;
+
+    if (!bb2_col_is_ow_encounters_enabled() || sOwState.field != NULL ||
+        sOwState.zoneId != Field_GetPlayerStateZoneID(field)) {
+        return;
+    }
+    sOwState.field = field;
+    sOwWander.pauseUntilTick = sOwWander.tick + 120u;
+    sOwWander.reactPauseUntil = sOwWander.realTick + 12u;
+    for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
+        OwEncSlot *s = &sOwState.slots[i];
+        if (s->objCode == 0u || sOwState.pendingBattleSlotOneBased == i + 1u) continue; /* free, or just battled */
+        if (bb2_phenomenon_pos_occupied(encSys, s->gridX, s->gridY, s->gridZ, TRUE)) continue;
+        if (ow_spawn_slot_actor(actorSystem, s, i, sOwWander.motion[i].facingDir) != NULL) {
+            sOwState.respawnCount++;
+        }
     }
 }
 
@@ -559,6 +587,19 @@ static OwEncSlot *ow_find_spawn_slot_and_tile(Field *field, FieldPlayer *player,
     return freeSlot;
 }
 
+static void ow_size_up(PartyPkm *mon, u32 level, OwCombatant *out)
+{
+    u32 sum = 0u, p;
+    BOOL wasEncrypted = PokemonParty_DecryptPkm(mon);
+    for (p = PKM_PARAM_MAX_HP; p <= PKM_PARAM_SP_DEFENSE; p++) {
+        sum += PokemonParty_GetParam(mon, p, NULL);
+    }
+    out->power = ow_stat_power(sum, level);
+    out->type[0] = (u8)PokemonParty_GetParam(mon, PKM_PARAM_TYPE1, NULL);
+    out->type[1] = (u8)PokemonParty_GetParam(mon, PKM_PARAM_TYPE2, NULL);
+    PokemonParty_EncryptPkm(mon, wasEncrypted);
+}
+
 static u32 ow_pid_hash(const OwEncSlot *slot)
 {
     u32 h = 0u;
@@ -611,6 +652,7 @@ static BOOL ow_populate_slot(Field *field, PartyPkm *pkm, OwEncSlot *slot, u32 s
     mot->aggroWait = (u8)OW_SPAWN_GRACE_TICKS;
     mot->baseSpe = (u8)PML_PersonalGetParamSingle(species, form, 3u);
     if (!mot->baseSpe) mot->baseSpe = 50u;
+    ow_size_up(pkm, level, &mot->self);
     mot->pursuit.nature = (u8)PokemonParty_GetParam(pkm, PKM_PARAM_NATURE, NULL);
     mot->nextMoveTick = sOwWander.tick + ow_wander_interval(mot->baseSpe, ow_pid_hash(slot));
     x = (r >> 22) & 0xFFu;
@@ -691,29 +733,12 @@ GameEvent *bb2_ow_enc_intercept_random_battle(GameSystem *gsys, Field *field, Ba
  * 5b. 7-Tier Temperament Reactions, Fleeing, Speed-Scaled Chases & Repels (#106/#108)
  * ============================================================================ */
 
-static const u8 s_ow_tier_sight[7]      = { 5u, 4u, 3u, 0u, 3u, 4u, 5u };
-static const s8 s_ow_tier_chase_diff[7] = { 127, 127, 127, 127, -3, -7, -15 };
-static const s8 s_ow_tier_flee_diff[7]  = { -5, 1, 5, 127, 12, 20, 127 };
-static const u8 s_ow_tier_base_floor[7] = { 0u, 0u, 0u, 0u, 0u, 8u, 20u };
-static const u8 s_ow_tier_base_span[7]  = { 0u, 0u, 0u, 0u, 0u, 112u, 160u };
 static const u8 s_ow_tier_give_up[7]    = { 2u, 2u, 1u, 1u, 1u, 3u, 5u };
 static const u8 s_ow_tier_search_min[7] = { 0u, 0u, 0u, 0u, 64u, 96u, 144u };
 static const s8 s_ow_tier_spe_bias[7]   = { 8, 0, -8, 0, -10, 0, 12 };
 
 static const s8 s_ow_dx[4] = { 0, 0, -1, 1 };
 static const s8 s_ow_dz[4] = { -1, 1, 0, 0 };
-
-static u32 ow_base_aggro_chance(u32 tier, u32 excess)
-{
-    u32 fl = s_ow_tier_base_floor[tier];
-    u32 sp = s_ow_tier_base_span[tier];
-    if (fl == 0u && sp == 0u) return 0u;
-    u32 q = excess >> 4;
-    u32 r = excess & 15u;
-    u32 hi = (q < 8u) ? (sp >> q) : 0u;
-    u32 lo = (q + 1u < 8u) ? (sp >> (q + 1u)) : 0u;
-    return fl + hi - (((hi - lo) * r) >> 4);
-}
 
 static u8 ow_move_pace(u32 tier, u32 baseSpe, u32 h, u32 tick, BOOL chasing, u16 *outWalkCmd)
 {
@@ -747,15 +772,20 @@ static u8 ow_move_pace(u32 tier, u32 baseSpe, u32 h, u32 tick, BOOL chasing, u16
     return wait;
 }
 
-static u32 ow_lead_level(GameSystem *gsys)
+/* Sizes up the first party member that can battle; returns its level, or 0 if there is none. */
+static u32 ow_lead(GameSystem *gsys, OwCombatant *out)
 {
     PokemonParty *party = GameData_GetParty(GSYS_GetGameData(gsys));
-    for (int i = 0; i < PokemonParty_GetPkmCount(party); i++) {
-        PartyPkm *mon = PokemonParty_GetPkm(party, i);
-        if (!PokemonParty_GetParam(mon, PKM_PARAM_IS_EGG, NULL) &&
-            PokemonParty_GetParam(mon, PKM_PARAM_HP, NULL)) return PokemonParty_GetLevel(mon);
-    }
-    return 0;
+    u32 first = PokemonParty_GetFirstBattleReady(party);
+    PartyPkm *mon;
+    u32 level;
+
+    MI_CpuFill8(out, 0, sizeof(*out));
+    if (first >= (u32)PokemonParty_GetPkmCount(party)) return 0u;
+    mon = PokemonParty_GetPkm(party, first);
+    level = PokemonParty_GetLevel(mon);
+    ow_size_up(mon, level, out);
+    return level;
 }
 
 static BOOL ow_is_repel_active(GameSystem *gsys)
@@ -768,36 +798,6 @@ static BOOL ow_is_repel_active(GameSystem *gsys)
     EncounterSave *es = SaveControl_GetEncounterSave(sc);
     if (es == NULL) return FALSE;
     return !EncounterSave_IsRepelDepleted(es);
-}
-
-static s32 ow_slot_reaction(const OwEncSlot *slot, u32 leadLevel, BOOL repelActive)
-{
-    u32 tier = ow_species_temperament(slot->species);
-    if (tier >= 7u) return 0;
-
-    BOOL repelled = (repelActive && slot->level < leadLevel);
-    if (tier == OW_TEMP_CALM && !repelled) return 0;
-
-    u32 h = ow_pid_hash(slot);
-    s32 sight = (s32)(tier == OW_TEMP_CALM ? 3u : s_ow_tier_sight[tier]);
-    u32 sv = (h >> 4) & 3u;
-    if (sv == 0u) sight -= 1;
-    else if (sv == 3u) sight += 1;
-    if (sight < 2) sight = 2;
-
-    if (repelled) return -sight;
-
-    s32 bias = (s32)((h & 3u) + ((h >> 2) & 3u)) - 3;
-    s32 effDiff = (s32)slot->level + bias - (s32)leadLevel;
-    s32 chaseDiff = (s32)s_ow_tier_chase_diff[tier];
-
-    if (effDiff >= chaseDiff) return sight;
-    if (s_ow_tier_base_floor[tier] != 0u) {
-        u32 excess = (u32)(chaseDiff - effDiff);
-        if (((h >> 24) & 0xFFu) < ow_base_aggro_chance(tier, excess)) return sight;
-    }
-    if (-effDiff >= (s32)s_ow_tier_flee_diff[tier]) return -sight;
-    return 0;
 }
 
 static BOOL ow_adjacent(s32 x, s32 z, const FieldActor *actor)
@@ -921,7 +921,7 @@ static u32 ow_real_tick_advance(void)
 #endif
 }
 
-static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 lead,
+static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 leadLevel, const OwCombatant *lead,
                           int terrain, BOOL repelActive, u32 realAdv, u32 curRealTick)
 {
     OwEncSlot *s = &sOwState.slots[i];
@@ -939,10 +939,12 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 lead,
         m->pursuit.pressure = 0;
     }
 
-    s32 react = ow_slot_reaction(s, lead, repelActive);
     u32 tier = ow_species_temperament(s->species);
     if (tier >= 7u) tier = OW_TEMP_CALM;
     u32 h = ow_pid_hash(s);
+    BOOL repelled = (repelActive && s->level < leadLevel);
+    s32 react = ow_reaction(tier, h, ow_threat_gap(bb2_al4_ptr(BB2_AL4_TYPE_CHART, 18u * 18u), s->level, &m->self, lead),
+                            repelled);
     s32 adx = iabs32(player->gPos.x - s->gridX);
     s32 adz = iabs32(player->gPos.z - s->gridZ);
     u32 sameLayer = (player->gPos.y == s->gridY) ? 1u : 0u;
@@ -1011,7 +1013,7 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 lead,
                 m->aggroWait = 2u;
                 return FALSE;
             }
-            if (m->aggroWait == 0u && curRealTick >= sOwWander.pounceAfter && !(repelActive && s->level < lead)) {
+            if (m->aggroWait == 0u && curRealTick >= sOwWander.pounceAfter && !repelled) {
                 return TRUE;
             }
         }
@@ -1221,13 +1223,14 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
     BOOL pounce = FALSE;
     if (!interactSlot && lastValidSlot && curRealTick >= sOwWander.reactPauseUntil) {
         int terrain = bb2_decide_encounter_type_by_terrain(FieldPlayer_GetTileTypeUnder(player), 0);
-        u32 lead = ow_lead_level(gsys);
+        OwCombatant lead;
+        u32 leadLevel = ow_lead(gsys, &lead);
         BOOL repelActive = ow_is_repel_active(gsys);
         for (i = 0; i < BB2_OW_ENC_MAX_SLOTS; i++) {
             OwEncSlot *s = &sOwState.slots[i];
             if (sOwWander.holdSlot == i + 1u) continue;
             if (s->objCode && s->actor &&
-                ow_react_tick(field, playerActor, i, lead, terrain, repelActive, realAdv, curRealTick)) {
+                ow_react_tick(field, playerActor, i, leadLevel, &lead, terrain, repelActive, realAdv, curRealTick)) {
                 interactSlot = s;
                 interactIdx = i;
                 pounce = TRUE;

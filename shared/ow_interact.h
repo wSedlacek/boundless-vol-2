@@ -190,6 +190,83 @@ static inline int32_t ow_startle_delay(uint32_t nature) {
     return nature < 25 ? delay[nature] : 0;
 }
 
+/* What the wild Pokémon and the player's lead size each other up by. */
+typedef struct {
+    uint16_t power;
+    uint8_t type[2];
+} OwCombatant;
+
+/* Battle stats minus the flat terms (5 each, plus level + 10 on HP), so power scales with level. */
+static inline uint16_t ow_stat_power(uint32_t statSum, uint32_t level) {
+    return (uint16_t)(statSum > level + 35u ? statSum - level - 35u : 1u);
+}
+
+/* How hard a Pokémon's best STAB type hits, in 64ths of a neutral matchup: 112 at 4x, 80 at 2x,
+ * 56 resisted, 52 at 1/4x and 48 when immune. `chart` is the game's 18x18 table (0 immune,
+ * 2 resisted, 4 neutral, 8 super effective). */
+static inline uint32_t ow_type_force(const uint8_t *chart, const uint8_t *atk, const uint8_t *def) {
+    uint32_t best = 0u;
+    for (uint32_t a = 0u; a < 2u; ++a) {
+        const uint8_t *row = chart + atk[a] * 18u;
+        uint32_t hit = row[def[0]] * (def[1] == def[0] ? 4u : row[def[1]]);
+        if (hit > best) best = hit;
+    }
+    return 48u + best;
+}
+
+/*
+ * How far the wild Pokémon outclasses the lead (negative: is outclassed), in levels of its own
+ * growth: two of the same species differ by exactly their level gap in a neutral matchup.
+ */
+static inline int32_t ow_threat_gap(const uint8_t *chart, uint32_t wildLevel,
+                                    const OwCombatant *wild, const OwCombatant *lead) {
+    int32_t own = (int32_t)(wild->power * ow_type_force(chart, wild->type, lead->type));
+    int32_t foe = (int32_t)(lead->power * ow_type_force(chart, lead->type, wild->type));
+    return (int32_t)wildLevel * (own - foe) / own;
+}
+
+/*
+ * Signed reaction of a wild Pokémon: +sight (Chebyshev tiles) to chase, -sight to flee, 0 if
+ * unbothered. `gap` comes from ow_threat_gap; `hash` gives each individual stable courage (-3..+3)
+ * and sight (-1..+1) noise. A repelled Pokémon always flees.
+ *
+ *   tier            sight   chases (gap >= chase)   flees (-gap >= flee)
+ *   0 timid         5       never                   -5
+ *   1 shy           4       never                   +1
+ *   2 wary          3       never                   +5
+ *   3 calm          3       never                   never
+ *   4 territorial   3       -3                      +12
+ *   5 aggressive    4       -7                      +20
+ *   6 ferocious     5       -15                     never
+ *
+ * Aggressive and ferocious spawns past their window still chase with a chance out of 256 that
+ * halves every 16 levels toward a small floor, so a few always pick a hopeless fight.
+ */
+static inline int32_t ow_reaction(uint32_t tier, uint32_t hash, int32_t gap, uint32_t repelled) {
+    static const uint8_t kSight[7]  = { 5, 4, 3, 3, 3, 4, 5 };
+    static const int8_t  kChase[3]  = { -3, -7, -15 };
+    static const int8_t  kFlee[6]   = { -5, 1, 5, 0, 12, 20 };
+    static const uint8_t kFloor[2]  = { 8, 20 };
+    static const uint8_t kSpan[2]   = { 112, 160 };
+    if (tier == OW_TEMP_CALM && !repelled) return 0;
+
+    uint32_t sv = (hash >> 4) & 3u;
+    int32_t sight = (int32_t)kSight[tier] + (sv == 3u) - (sv == 0u);
+    if (repelled) return -sight;
+
+    gap += (int32_t)((hash & 3u) + ((hash >> 2) & 3u)) - 3;
+    if (tier >= OW_TEMP_TERRITORIAL && gap >= kChase[tier - OW_TEMP_TERRITORIAL]) return sight;
+    if (tier >= OW_TEMP_AGGRESSIVE) {
+        uint32_t excess = (uint32_t)(kChase[tier - OW_TEMP_TERRITORIAL] - gap);
+        uint32_t span = kSpan[tier - OW_TEMP_AGGRESSIVE];
+        uint32_t q = excess >> 4;
+        uint32_t hi = q < 8u ? span >> q : 0u;
+        uint32_t chance = kFloor[tier - OW_TEMP_AGGRESSIVE] + hi - (((hi - (hi >> 1)) * (excess & 15u)) >> 4);
+        if ((hash >> 24) < chance) return sight;
+    }
+    return tier != OW_TEMP_FEROCIOUS && -gap >= kFlee[tier] ? -sight : 0;
+}
+
 /*
  * Advance an overworld wild Pokémon's reaction state by one field tick.
  * Wild Pokémon notice a nearby player even before the player steps onto their
@@ -282,7 +359,7 @@ static inline uint32_t ow_threat_step(uint32_t pursued, uint32_t tier, uint32_t 
     int32_t delay = ow_startle_delay(nature);
     if (pursued) {
         /* Calm species stand their ground during active pursuit only.
-         * Never reverse a retreat caused by level or Repel. */
+         * Never reverse a retreat caused by a stronger lead or Repel. */
         if (!react && tier == OW_TEMP_CALM) {
             *state = OW_AGGRO_SPOOKED;
             *mark = OW_MARK_ELLIPSIS;

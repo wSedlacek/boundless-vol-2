@@ -200,6 +200,7 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (OW_AL4_HOOK_ADDR, 'Hook_OW_SpriteHook', OW_AL4_HOOK_ORIG),
         ),
         ov_bl_hooks=(
+            (36, 0x0217FD3C, 'Hook_OW_MapLoad',            0x021A1640),
             (36, 0x0218022C, 'Hook_OW_FieldInit',          0x021A1690),
             (36, 0x021815E6, 'Hook_OW_FieldTick_Gate',     0x01FFFE5C),
             (36, 0x021A18CA, 'Hook_OW_WildEncounter_Gate', COL_WILD_BATTLE_HOOK),

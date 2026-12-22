@@ -555,7 +555,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             credit: { label: 'r/PkmnBoundlessBlack2 + Vol. I', creditId: 'overworld-encounters', kind: 'extended' },
             blurb: 'Roaming wild Pokémon appear in tall grass and react dynamically: chasing, searching, or fleeing.',
             details:
-              'Relocates and chains community Overworld Encounters cleanly into Nuzlocke and save hygiene, then adds 7 audited species temperaments (Timid to Ferocious) with individual PID variation. Bold spawns pause with …, chase with an angry bubble at Base-Speed-scaled pace, search with ? if you step away, and pounce with !. Skittish, outleveled, or Repelled spawns flee instead of vanishing. Toggle OVERWORLD ENC. off anytime for classic random encounters.',
+              'Relocates and chains community Overworld Encounters cleanly into Nuzlocke and save hygiene, then adds 7 audited species temperaments (Timid to Ferocious) with individual PID variation. Bold spawns pause with …, chase with an angry bubble at Base-Speed-scaled pace, search with ? if you step away, and pounce with !. Wild Pokémon weigh their stats and type matchup against your lead, so skittish, outmatched, or Repelled spawns flee instead of vanishing. Toggle OVERWORLD ENC. off anytime for classic random encounters.',
             highlights: [
               { label: 'Temperaments', value: '7 tiers (Timid to Ferocious)' },
               { label: 'Bubbles', value: '… Notice · Angry Chase · ? Search · Scared Flee' },

@@ -2077,6 +2077,7 @@ def load_payload_symbols() -> dict[str, int]:
         ('BB2_OW_GET_SLOT_ACTOR_SYM', OW_NEW_AL6_BASE + 0x820),
         ('BB2_OW_MAP_CTX_INIT_SYM', OW_NEW_AL6_BASE + 0xC3C),
         ('BB2_OW_SPACING_SYM', OW_NEW_AL6_BASE + 0xC90),
+        ('BB2_OW_SPAWN_SLOT_SYM', OW_NEW_AL6_BASE + 0x860),
     ):
         if syms.get(name) != target | 1:
             raise ValueError(f'{name} must point to relocated OW AL6 Thumb entry {target | 1:#010x}')
