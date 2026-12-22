@@ -21,7 +21,7 @@ export function trainerDirectory(
   nuvema: Starter,
   tracker: Readonly<Record<string, number | boolean>>,
 ) {
-  const trainers = campaignTrainers(source.trainers, edition, nuvema);
+  const trainers = campaignTrainers(source.trainers, edition, nuvema, difficulty);
   const { keys } = trainerProgressSummary(edition, 0, source.wins, tracker);
   const groups = new Map<string, number[]>();
   for (const [id, tr] of Object.entries(trainers)) {

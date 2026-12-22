@@ -56,11 +56,22 @@ test('trilogy encounter plans split the two Unova journeys and follow the select
   expect(gyms).toHaveLength(24);
   expect(gyms.slice(0, 8).every((g) => g.answers.length > 0 && g.anchor && g.reward)).toBe(true);
   expect(gyms[0]!.answers.filter((a) => a.method.startsWith('Gift')).map((a) => a.species)).toEqual(['Panpour']);
-  expect(gyms[0]!.seasons[0]).toEqual({ 'Route 1': 0.2, 'Route 2': 0.2 });
+  expect(gyms[0]!.seasons[0]!['Route 1']).toBeCloseTo(0.3);
+  expect(gyms[0]!.seasons[0]!['Route 2']).toBeCloseTo(0.3);
+  expect(gyms[0]!.answers.some((a) => a.area === 'Dreamyard' && !a.method.startsWith('Gift'))).toBe(false);
+  for (const gym of gyms) {
+    expect(new Set(gym.answers.map((a) => a.species)).size).toBeGreaterThanOrEqual(3);
+  }
+  const later = new Set(gyms.slice(8, 16).flatMap((g) => g.answers.flatMap((a) => [a.species, a.recruit])));
+  for (const gym of gyms.slice(0, 8)) {
+    expect(gym.answers.filter((a) => later.has(a.species) || later.has(a.recruit))).toEqual([]);
+  }
   expect(gyms[2]!.answers.some((a) => a.area === 'Route 4')).toBe(false);
-  expect(gyms[3]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Route 4')).toBe(true);
+  expect(gyms[3]!.answers.some((a) => a.recruit === 'Baltoy' && a.area === 'Relic Castle Entrance')).toBe(true);
   expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Desert Resort')).toBe(false);
   expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Route 4')).toBe(true);
+  expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Desert Resort (Inner)')).toBe(true);
+  expect(gyms[22]!.answers.some((a) => a.recruit === 'Beartic' && a.area === 'Ice Path (B3F)')).toBe(true);
   expect(gyms[11]!.seasons[0]!['Route 4']).toBeCloseTo(0.105);
   expect(plannerGyms('vol2', 'none')).toEqual(campaign.gyms);
   expect(plannerGymIndex('vol3', 0)).toBe(0);

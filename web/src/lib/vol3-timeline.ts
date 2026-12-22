@@ -85,7 +85,16 @@ const itinerary: Record<string, readonly (readonly string[])[]> = {
     ['383', '385'],
   ],
   'v3-ch-5': [
-    ['329', 'bw1_cheren_r5', 'v3-ev-329-5', 'v3-lm-driftveil-bridge', 'v3-ev-96-8', '96', 'v3-tr-driftveil-basculin'],
+    [
+      '329',
+      'bw1_cheren_r5',
+      'v3-ev-329-5',
+      'v3-lm-driftveil-bridge',
+      '253',
+      'v3-ev-96-8',
+      '96',
+      'v3-tr-driftveil-basculin',
+    ],
     ['bw1_cold_storage', 'v3-lm-cold-freezer', 'v3-ev-cold-storage', 'v3-ev-96-9'],
     ['v3-lm-driftveil-gym', 'bw1_gym5_clay'],
     ['v3-ev-route6-bianca', 'bw1_bianca_driftveil', '331'],

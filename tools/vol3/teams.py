@@ -97,18 +97,25 @@ def compile_teams(rom):
                 raise ValueError(f'Unexpected challenge party for {tid}: {previous} != {dst}')
             headers.files[dst] = parties.files[dst] = b''
 
+    moves = archive('a/0/2/1')
     sync_boss_trainer_overrides(parties, bytes(rom.arm9), trainers, lookup, personal,
-                               archive('a/0/2/1'), headers, archive('a/0/1/2'))
+                               moves, headers, archive('a/0/1/2'))
     stats = personal_stats(personal.files)
     footer = bytearray(parties.files[-1])
     for tid in reunion:
         party = [(lookup.species_id(m['species']), m['level']) for m in trainers[tid]['pokemon']]
-        block = bytearray(build_tr3d_trainer_block(stats, party, is_boss=True, is_johto_boss=True))
+        def trained(team):
+            categories = [{moves.files[lookup.move_id(move)][2] for move in mon['moves']} for mon in team]
+            return build_tr3d_trainer_block(stats, party, is_boss=True, is_johto_boss=True, categories=categories)
+
+        block = bytearray(trained(trainers[tid]['pokemon']))
         offset = 16 + tid * 288
         # The native loader reads the alternate party ID from Challenge slot zero.
         source = struct.unpack_from('<H', footer, offset + 206)[0]
         if source:
-            footer[16 + source * 288:16 + (source + 1) * 288] = block
+            alternate = trained(trainers[tid]['challenge']['sets'])
+            footer[16 + source * 288:16 + (source + 1) * 288] = alternate
+            block[192:] = alternate[192:]
             struct.pack_into('<H', block, 206, source)
         footer[offset:offset + 288] = block
     parties.files[-1] = bytes(footer)

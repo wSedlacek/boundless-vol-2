@@ -127,7 +127,7 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
         [("Mareanie", 25, 28), ("Clauncher", 25, 28), ("Skrelp", 25, 28)],
     )
     W_ROUTE6 = make_water(
-        [("Palpitoad", 25, 28), ("Lombre", 25, 28), ("Shellos", 25, 28)],
+        [("Palpitoad", 25, 28), ("Lombre", 25, 28), ("Shellos", 25, 28), ("Carvanha", 25, 28)],
         [("Azumarill", 26, 29), ("Poliwhirl", 26, 29), ("Quagsire", 26, 29)],
         [("Carvanha", 25, 28), ("Whiscash", 25, 28), ("Corphish", 25, 28)],
         [("Seadra", 26, 29), ("Cramorant", 26, 29), ("Pincurchin", 26, 29)],
@@ -143,6 +143,12 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
         [("Dragonair", 36, 39), ("Drednaw", 36, 39), ("Clawitzer", 36, 39)],
         [("Gyarados", 35, 38), ("Lanturn", 35, 38), ("Sharpedo", 35, 38)],
         [("Dragonair", 36, 39), ("Milotic", 36, 39), ("Basculegion", 36, 39)],
+    )
+    W_VICTORY = make_water(
+        [("Basculin",44,48), ("Poliwhirl",44,48), ("Poliwag",44,48)],
+        [("Poliwrath",45,49), ("Basculin",45,49), ("Poliwhirl",45,49)],
+        [("Poliwag",44,48), ("Poliwhirl",44,48), ("Basculin",44,48)],
+        [("Poliwhirl",45,49), ("Poliwrath",45,49), ("Basculin",45,49)],
     )
     W_BRIDGES = make_water(
         [("Jellicent", 45, 48), ("Pelipper", 45, 48), ("Floatzel", 45, 48)],
@@ -169,38 +175,38 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
         [("Milotic", 60, 64), ("Dondozo", 60, 64), ("Tatsugiri", 60, 64)],
     )
 
-    # All 112 BW1 encounter tables broken into 56 distinct, individually curated areas!
+    # All 112 BW1 encounter tables broken into 58 distinct, individually curated areas!
     # Every Split 0..7 species strictly verified <= SPLIT_WILD_BST_CEILINGS + Climate Law 10a!
     AREA_SPECS: list[tuple[str, list[int], int, list | None, list | None, list | None, dict | None]] = [
         # --- Split 0 (Pre-Gym 1 Striaton, Cap 15, Wild BST <= 410) ---
         ("Striaton City (Waters)", [0], 0, None, None, None, W_STRIATON),
         ("Route 1 (BW1)", [77], 0,
-         [("Lillipup",2,4), ("Patrat",2,4), ("Pidove",2,4), ("Purrloin",2,4),
-          ("Fidough",2,4), ("Wooloo",2,4), ("Maschiff",3,4), ("Yamper",3,4), ("Sewaddle",3,4)],
-         [("Lillipup",4,6), ("Pidove",4,6), ("Purrloin",4,6), ("Fidough",4,6),
-          ("Sewaddle",4,6), ("Pawmi",4,6), ("Skwovet",4,6), ("Rookidee",4,6)],
-         [("Happiny",4,6), ("Skitty",4,6), ("Buneary",4,6), ("Zigzagoon",4,6), ("Minccino",4,6), ("Eevee",5,6)],
+         [("Lillipup",2,4), ("Spearow",2,4), ("Taillow",2,4), ("Poochyena",2,4),
+          ("Snubbull",2,4), ("Doduo",2,4), ("Maschiff",3,4), ("Hoothoot",3,4), ("Hoppip",3,4)],
+         [("Lillipup",4,6), ("Taillow",4,6), ("Poochyena",4,6), ("Snubbull",4,6),
+          ("Hoppip",4,6), ("Pawmi",4,6), ("Kricketot",4,6), ("Ledyba",4,6)],
+         [("Happiny",4,6), ("Skitty",4,6), ("Buneary",4,6), ("Jigglypuff",4,6), ("Minccino",4,6), ("Eevee",5,6)],
          W_ROUTE1),
         ("Route 2 (BW1)", [78], 0,
-         [("Purrloin",5,8), ("Lillipup",5,8), ("Pidove",5,8), ("Mareep",5,8),
-          ("Blitzle",6,8), ("Venipede",6,8), ("Ralts",6,8), ("Lechonk",6,8), ("Fletchling",6,8)],
-         [("Purrloin",7,9), ("Lillipup",7,9), ("Blitzle",7,9), ("Venipede",7,9),
-          ("Ralts",7,9), ("Fletchling",7,9), ("NidoranM",7,9), ("NidoranF",7,9)],
+         [("Spinarak",5,8), ("Lillipup",5,8), ("Spearow",5,8), ("Mareep",5,8),
+          ("Blitzle",6,8), ("Weedle",6,8), ("Ralts",6,8), ("Oddish",6,8), ("Cutiefly",6,8)],
+         [("Spinarak",7,9), ("Lillipup",7,9), ("Blitzle",7,9), ("Weedle",7,9),
+          ("Ralts",7,9), ("Cutiefly",7,9), ("NidoranM",7,9), ("NidoranF",7,9)],
          [("Happiny",7,9), ("Eevee",7,9), ("Igglybuff",7,9), ("Cleffa",7,9), ("Togepi",7,9), ("Pichu",7,9)],
          None),
-        ("Dreamyard (BW1)", [4], 0,
-         [("Munna",8,11), ("Purrloin",8,11), ("Patrat",8,11), ("Espurr",8,11),
+        ("Dreamyard (BW1)", [3, 4], 0,
+         [("Munna",8,11), ("Burmy",8,11), ("Chingling",8,11), ("Espurr",8,11),
           ("Hatenna",8,11), ("Flabebe",9,11), ("Bounsweet",9,11), ("Gossifleur",9,11), ("Milcery",9,11)],
          [("Munna",10,12), ("Espurr",10,12), ("Hatenna",10,12), ("Flabebe",10,12),
           ("Gossifleur",10,12), ("Abra",10,12), ("Natu",10,12), ("Blipbug",10,12)],
-         [("Happiny",10,12), ("Togepi",10,12), ("Pansage",10,12), ("Pansear",10,12), ("Panpour",10,12), ("Milcery",10,12)],
+         [("Exeggcute",10,12), ("Togepi",10,12), ("Pansage",10,12), ("Pansear",10,12), ("Panpour",10,12), ("Milcery",10,12)],
          None),
 
         # --- Split 1 (Pre-Gym 2 Lenora, Cap 21, Wild BST <= 425) ---
         ("Route 3 (BW1)", [79], 1,
-         [("Blitzle",10,13), ("Pidove",10,13), ("Lillipup",10,13), ("Tympole",10,13),
-          ("Shinx",11,13), ("Magnemite",11,13), ("Nymble",11,13), ("Cottonee",11,13), ("Petilil",11,13)],
-         [("Blitzle",12,15), ("Shinx",12,15), ("Magnemite",12,15), ("Nymble",12,15),
+         [("Blitzle",10,13), ("Doduo",10,13), ("Lillipup",10,13), ("Tympole",10,13),
+          ("Shinx",11,13), ("Luxio",11,13), ("Skiploom",11,13), ("Cottonee",11,13), ("Petilil",11,13)],
+         [("Blitzle",12,15), ("Shinx",12,15), ("Luxio",12,15), ("Skiploom",12,15),
           ("Growlithe",12,15), ("Tinkatink",12,15), ("Cottonee",12,15), ("Petilil",12,15)],
          [("Clefairy",12,15), ("Growlithe",12,15), ("Tinkatink",12,15), ("Pichu",12,15), ("Elekid",12,15), ("Eevee",12,15)],
          W_ROUTE3),
@@ -228,15 +234,15 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
 
         # --- Split 2 (Pre-Gym 3 Burgh, Cap 25, Wild BST <= 460) ---
         ("Pinwheel Forest Inner (BW1)", [6], 2,
-         [("Sewaddle",15,18), ("Venipede",15,18), ("Cottonee",15,18), ("Petilil",15,18),
-          ("Morelull",16,18), ("Tarountula",16,18), ("Budew",16,18), ("Applin",16,18), ("Bulbasaur",16,18)],
-         [("Swadloon",17,20), ("Whirlipede",17,20), ("Cottonee",17,20), ("Petilil",17,20),
-          ("Morelull",17,20), ("Fomantis",17,20), ("Phantump",17,20), ("Bulbasaur",17,20)],
+         [("Sewaddle",15,18), ("Venipede",15,18), ("Silcoon",15,18), ("Cascoon",15,18),
+          ("Metapod",16,18), ("Kakuna",16,18), ("Budew",16,18), ("Applin",16,18), ("Bulbasaur",16,18)],
+         [("Swadloon",17,20), ("Whirlipede",17,20), ("Silcoon",17,20), ("Cascoon",17,20),
+          ("Metapod",17,20), ("Fomantis",17,20), ("Phantump",17,20), ("Bulbasaur",17,20)],
          [("Swadloon",17,20), ("Whirlipede",17,20), ("Fomantis",17,20), ("Phantump",17,20), ("Applin",17,20), ("Bulbasaur",17,20)],
          W_PINWHEEL),
         ("Route 4 (BW1 Construction Site)", [82], 2,
          [("Sandile",16,19), ("Darumaka",16,19), ("Scraggy",16,19), ("Dwebble",16,19),
-          ("Timburr",17,19), ("Sandshrew",17,19), ("Trapinch",17,19), ("Silicobra",17,19), ("Litleo",17,19)],
+          ("Charcadet",17,19), ("Sandshrew",17,19), ("Trapinch",17,19), ("Silicobra",17,19), ("Litleo",17,19)],
          [("Sandile",18,21), ("Darumaka",18,21), ("Scraggy",18,21), ("Trapinch",18,21),
           ("Silicobra",18,21), ("Litleo",18,21), ("Helioptile",18,21), ("Cacnea",18,21)],
          [("Darumaka",18,21), ("Silicobra",18,21), ("Litleo",18,21), ("Helioptile",18,21), ("Trapinch",18,21), ("Cacnea",18,21)],
@@ -272,25 +278,25 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
          [("Gimmighoul",23,25), ("Honedge",23,25), ("Larvesta",23,25), ("Krokorok",23,25), ("Golett",23,25), ("Elgyem",23,25)],
          None),
         ("Route 5 (BW1 Nimbasa West)", [83], 3,
-         [("Minccino",21,24), ("Gothita",21,24), ("Solosis",21,24), ("Trubbish",21,24),
-          ("Liepard",21,24), ("Emolga",22,24), ("Tandemaus",22,24), ("Bunnelby",22,24), ("Eevee",22,24)],
+         [("Minccino",21,24), ("Gothita",21,24), ("Solosis",21,24), ("Snubbull",21,24),
+          ("Linoone",21,24), ("Emolga",22,24), ("Tandemaus",22,24), ("Munchlax",22,24), ("Eevee",22,24)],
          [("Minccino",23,25), ("Gothita",23,25), ("Solosis",23,25), ("Emolga",23,25),
           ("Tandemaus",23,25), ("Dedenne",23,25), ("Furfrou",23,25), ("Rotom",23,25)],
          [("Emolga",23,25), ("Minccino",23,25), ("Tandemaus",23,25), ("Dedenne",23,25), ("Eevee",23,25), ("Rotom",23,25)],
          None),
         ("Route 16 (BW1 Nimbasa East)", [107], 3,
-         [("Electrike",21,24), ("Gothita",21,24), ("Solosis",21,24), ("Trubbish",21,24),
-          ("Liepard",21,24), ("Emolga",22,24), ("Tadbulb",22,24), ("Wattrel",22,24), ("Joltik",22,24)],
+         [("Electrike",21,24), ("Gothita",21,24), ("Solosis",21,24), ("Nidorino",21,24),
+          ("Nidorina",21,24), ("Emolga",22,24), ("Tadbulb",22,24), ("Wattrel",22,24), ("Joltik",22,24)],
          [("Electrike",23,25), ("Emolga",23,25), ("Tadbulb",23,25), ("Wattrel",23,25),
           ("Joltik",23,25), ("Morpeko",23,25), ("Ponyta",23,25), ("Mienfoo",23,25)],
          [("Tadbulb",23,25), ("Wattrel",23,25), ("Electrike",23,25), ("Emolga",23,25), ("Ponyta",23,25), ("Mienfoo",23,25)],
          None),
         ("Lostlorn Forest (BW1)", [108], 3,
-         [("Swadloon",21,24), ("Whirlipede",21,24), ("Cottonee",21,24), ("Petilil",21,24),
-          ("Zorua",22,24), ("Roselia",22,24), ("Karrablast",22,24), ("Shelmet",22,24), ("Phantump",22,24)],
-         [("Swadloon",23,25), ("Whirlipede",23,25), ("Zorua",23,25), ("Roselia",23,25),
+         [("Nuzleaf",21,24), ("Whirlipede",21,24), ("Cottonee",21,24), ("Petilil",21,24),
+          ("Zorua",22,24), ("Roselia",22,24), ("Cherubi",22,24), ("Spewpa",22,24), ("Phantump",22,24)],
+         [("Nuzleaf",23,25), ("Whirlipede",23,25), ("Zorua",23,25), ("Gloom",23,25),
           ("Phantump",23,25), ("Impidimp",23,25), ("Poltchageist",23,25), ("Hattrem",23,25)],
-         [("Zorua",23,25), ("Phantump",23,25), ("Impidimp",23,25), ("Poltchageist",23,25), ("Hattrem",23,25), ("Roselia",23,25)],
+         [("Zorua",23,25), ("Phantump",23,25), ("Impidimp",23,25), ("Poltchageist",23,25), ("Hattrem",23,25), ("Gloom",23,25)],
          W_LOSTLORN),
 
         # --- Split 4 (Pre-Gym 5 Clay, Cap 35, Wild BST <= 505) ---
@@ -303,11 +309,11 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
          [("Cetoddle",25,27), ("Sneasel",25,27), ("Snom",25,27), ("Snorunt",25,27), ("Bergmite",25,27), ("Squirtle",25,27)],
          None),
         ("Route 6 (BW1 Seasonal Corridor)", [84], 4,
-         [("Deerling",24,27), ("Foongus",24,27), ("Karrablast",24,27), ("Shelmet",24,27),
-          ("Yanma",25,27), ("Swadloon",25,27), ("Croagunk",25,27), ("Shroodle",25,27), ("Treecko",25,27)],
+         [("Deerling",24,27), ("Foongus",24,27), ("Weepinbell",24,27), ("Dolliv",24,27),
+          ("Yanma",25,27), ("Swadloon",25,27), ("Ivysaur",25,27), ("Shroodle",25,27), ("Treecko",25,27)],
          [("Deerling",26,28), ("Foongus",26,28), ("Yanma",26,28), ("Roselia",26,28),
           ("Shroodle",26,28), ("Toedscool",26,28), ("Gligar",26,28), ("Treecko",26,28)],
-         [("Yanma",26,28), ("Shroodle",26,28), ("Toedscool",26,28), ("Gligar",26,28), ("Steenee",26,28), ("Treecko",26,28)],
+         [("Yanma",26,28), ("Shroodle",26,28), ("Toedscool",26,28), ("Gligar",26,28), ("Steenee",26,28), ("Treecko",26,28), ("Camerupt",26,28)],
          W_ROUTE6),
 
         # --- Split 5 (Pre-Gym 6 Skyla, Cap 40, Wild BST <= 520) ---
@@ -340,11 +346,11 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
          [("Axew",30,32), ("Noibat",30,32), ("Bagon",30,32), ("Lairon",30,32), ("Sableye",30,32), ("Naclstack",30,32)],
          None),
         ("Route 7 (BW1 Highland)", [88], 5,
-         [("Zebstrika",28,31), ("Tranquill",28,31), ("Deerling",28,31), ("Foongus",28,31),
+         [("Zebstrika",28,31), ("Trumbeak",28,31), ("Skiddo",28,31), ("Dartrix",28,31),
           ("Swablu",29,31), ("Skarmory",29,31), ("Rufflet",29,31), ("Fletchindr",29,31), ("Torchic",29,31)],
          [("Zebstrika",30,33), ("Sawsbuck",30,33), ("Skarmory",30,33), ("Zangoose",30,33),
           ("Seviper",30,33), ("Rufflet",30,33), ("Corvsquire",30,33), ("Torchic",30,33)],
-         [("Skarmory",30,33), ("Rufflet",30,33), ("Swablu",30,33), ("Corvsquire",30,33), ("Fletchindr",30,33), ("Torchic",30,33)],
+         [("Skarmory",30,33), ("Rufflet",30,33), ("Swablu",30,33), ("Corvsquire",30,33), ("Fletchindr",30,33), ("Torchic",30,33), ("Aerodactyl",30,33)],
          None),
         ("Celestial Tower 2F-3F (BW1)", [89, 90], 5,
          [("Litwick",28,31), ("Elgyem",28,31), ("Gastly",28,31), ("Misdreavus",28,31),
@@ -381,7 +387,7 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
           ("Piloswine",32,35), ("Sneasel",32,35), ("Cetoddle",32,35), ("Snover",32,35), ("Mudkip",32,35)],
          [("Excadrill",33,36), ("Cryogonal",33,36), ("Piloswine",33,36), ("Sneasel",33,36),
           ("Cetoddle",33,36), ("Larvitar",33,36), ("Frigibax",33,36), ("Mudkip",33,36)],
-         [("Excadrill",33,36), ("Cryogonal",33,36), ("Larvitar",33,36), ("Frigibax",33,36), ("Snom",33,36), ("Mudkip",33,36)],
+         [("Excadrill",33,36), ("Cryogonal",33,36), ("Larvitar",33,36), ("Frigibax",33,36), ("Snom",33,36), ("Mudkip",33,36), ("Froslass",33,36)],
          None),
         ("Twist Mountain Lower Mines (BW1)", [46, 47], 6,
          [("Excadrill",33,36), ("Gurdurr",33,36), ("Cryogonal",33,36), ("Piloswine",33,36),
@@ -391,24 +397,24 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
          [("Pupitar",35,37), ("Metang",35,37), ("Arctibax",35,37), ("Frosmoth",35,37), ("Cryogonal",35,37), ("Mudkip",35,37)],
          None),
         ("Icirrus City (BW1 Wetlands)", [2], 6,
-         [("Palpitoad",32,35), ("Stunfisk",32,35), ("Quagsire",32,35), ("Shelmet",32,35),
-          ("Karrablast",33,35), ("Croagunk",33,35), ("Clodsire",33,35), ("Oshawott",33,35)],
+         [("Palpitoad",32,35), ("Stunfisk",32,35), ("Quagsire",32,35), ("Marshtomp",32,35),
+          ("Wartortle",33,35), ("Frogadier",33,35), ("Clodsire",33,35), ("Oshawott",33,35)],
          [("Seismitoad",34,37), ("Stunfisk",34,37), ("Quagsire",34,37), ("Clodsire",34,37),
           ("Toxicroak",34,37), ("Sliggoo",34,37), ("Oshawott",34,37), ("Gastrodon",34,37)],
          [("Seismitoad",34,37), ("Clodsire",34,37), ("Toxicroak",34,37), ("Sliggoo",34,37), ("Oshawott",34,37), ("Gastrodon",34,37)],
          W_ICIRRUS),
         ("Route 8 (BW1 Marshland)", [93], 6,
-         [("Palpitoad",33,36), ("Shelmet",33,36), ("Karrablast",33,36), ("Stunfisk",33,36),
-          ("Croagunk",33,36), ("Goomy",34,36), ("Bellibolt",34,36), ("Oshawott",34,36)],
+         [("Palpitoad",33,36), ("Dewott",33,36), ("Croconaw",33,36), ("Stunfisk",33,36),
+          ("Prinplup",33,36), ("Goomy",34,36), ("Bellibolt",34,36), ("Oshawott",34,36)],
          [("Seismitoad",35,37), ("Toxicroak",35,37), ("Sliggoo",35,37), ("Bellibolt",35,37),
-          ("Karrablast",35,37), ("Shelmet",35,37), ("Stunfisk",35,37), ("Oshawott",35,37)],
+          ("Croconaw",35,37), ("Dewott",35,37), ("Stunfisk",35,37), ("Oshawott",35,37)],
          [("Seismitoad",35,37), ("Toxicroak",35,37), ("Sliggoo",35,37), ("Bellibolt",35,37), ("Oshawott",35,37), ("Stunfisk",35,37)],
          W_ICIRRUS),
         ("Moor of Icirrus (BW1)", [94], 6,
-         [("Palpitoad",33,36), ("Shelmet",33,36), ("Karrablast",33,36), ("Stunfisk",33,36),
-          ("Quagsire",33,36), ("Croagunk",34,36), ("Goomy",34,36), ("Oshawott",34,36)],
+         [("Quaxwell",33,36), ("Shelmet",33,36), ("Karrablast",33,36), ("Stunfisk",33,36),
+          ("Brionne",33,36), ("Croagunk",34,36), ("Goomy",34,36), ("Oshawott",34,36)],
          [("Seismitoad",35,38), ("Accelgor",35,38), ("Escavalier",35,38), ("Toxicroak",35,38),
-          ("Sliggoo",35,38), ("Stunfisk",35,38), ("Quagsire",35,38), ("Oshawott",35,38)],
+          ("Sliggoo",35,38), ("Stunfisk",35,38), ("Brionne",35,38), ("Oshawott",35,38)],
          [("Accelgor",35,38), ("Escavalier",35,38), ("Toxicroak",35,38), ("Sliggoo",35,38), ("Oshawott",35,38), ("Seismitoad",35,38)],
          W_ICIRRUS),
 
@@ -428,7 +434,7 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
          [("Drakloak",38,41), ("Zweilous",38,41), ("Turtonator",38,41), ("Dragonair",38,41), ("Fraxure",38,41), ("Golurk",38,41)],
          None),
         ("Route 9 (BW1 Shopping Mall Highway)", [95], 7,
-         [("Pawniard",36,39), ("Gothorita",36,39), ("Duosion",36,39), ("Liepard",36,39),
+         [("Pawniard",36,39), ("Gothorita",36,39), ("Duosion",36,39), ("Thievul",36,39),
           ("Garbodor",37,40), ("Cinccino",37,40), ("Toxicroak",37,40), ("Houndoom",37,40), ("Tepig",37,40)],
          [("Pawniard",38,41), ("Bisharp",38,41), ("Scrafty",38,41), ("Reuniclus",38,41),
           ("Gothitelle",38,41), ("Zoroark",38,41), ("Toxtricity",38,41), ("Tepig",38,41)],
@@ -436,9 +442,9 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
          None),
 
         # --- Split 8 (Badge 8 -> Route 10 -> Victory Road -> League, Cap 55/58) ---
-        ("Route 10 (BW1 Exclusive Badge Gate Road)", [99], 8,
-         [("Bouffalant",41,44), ("Rufflet",41,44), ("Vullaby",41,44), ("Amoonguss",41,44),
-          ("Throh",42,45), ("Sawk",42,45), ("Stoutland",42,45), ("Fraxure",42,45), ("Snivy",42,45)],
+        ("Route 10 (BW1 Exclusive Badge Gate Road)", [99, 100], 8,
+         [("Bouffalant",41,44), ("Rufflet",41,44), ("Vullaby",41,44), ("Servine",41,44),
+          ("Throh",42,45), ("Sawk",42,45), ("Greedent",42,45), ("Fraxure",42,45), ("Snivy",42,45)],
          [("Bouffalant",43,46), ("Braviary",43,46), ("Mandibuzz",43,46), ("Mienshao",43,46),
           ("Haxorus",43,46), ("Annihilape",43,46), ("Bisharp",43,46), ("Snivy",43,46)],
          [("Audino",44,47), ("Braviary",44,47), ("Mandibuzz",44,47), ("Mienshao",44,47), ("Annihilape",44,47), ("Snivy",44,47)],
@@ -463,14 +469,14 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
          [("Gigalith",47,51), ("Durant",47,51), ("Heatmor",47,51), ("Mienshao",47,51),
           ("Zweilous",47,51), ("Excadrill",47,51), ("Gabite",47,51), ("Aggron",47,51)],
          [("Excadrill",48,52), ("Zweilous",48,52), ("Gabite",48,52), ("Aggron",48,52), ("Mienshao",48,52), ("Gigalith",48,52)],
-         None),
+         W_VICTORY),
         ("BW1 Victory Road Mid Terraces", [56, 57, 58, 59], 8,
          [("Durant",46,50), ("Heatmor",46,50), ("Mienshao",46,50), ("Druddigon",46,50),
           ("Fraxure",47,50), ("Zweilous",47,50), ("Bisharp",47,50), ("Noivern",47,50)],
          [("Mienshao",48,52), ("Druddigon",48,52), ("Zweilous",48,52), ("Bisharp",48,52),
           ("Noivern",48,52), ("Haxorus",48,52), ("Corvknight",48,52), ("Lucario",48,52)],
          [("Noivern",49,52), ("Haxorus",49,52), ("Corvknight",49,52), ("Lucario",49,52), ("Bisharp",49,52), ("Zweilous",49,52)],
-         None),
+         W_VICTORY),
         ("BW1 Victory Road Upper Cliffs", [60, 61, 62, 63], 8,
          [("Druddigon",47,51), ("Braviary",47,51), ("Mandibuzz",47,51), ("Mienshao",47,51),
           ("Zweilous",48,52), ("Fraxure",48,52), ("Skarmory",48,52), ("Staraptor",48,52)],
@@ -487,14 +493,16 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
          None),
 
         # --- BW1 Postgame (Playable via Opt-In Timeskip! Distinct per-route East Unova, Cap 75) ---
-        ("Bridges & Route 17 Waters (BW1)", [76, 97, 109], 8, None, None, None, W_BRIDGES),
-        ("Route 18 & P2 Laboratory (BW1)", [72, 106], 8,
+        ("Bridges & Route 17 Waters (BW1)", [76, 111], 8, None, None, [("Swanna",45,48), ("Swellow",45,48), ("Staraptor",45,48), ("Unfezant",45,48), ("Pelipper",45,48)], W_BRIDGES),
+        ("Route 18 & P2 Laboratory (BW1)", [72, 109], 8,
          [("Scrafty",52,56), ("Crustle",52,56), ("Sawk",52,56), ("Throh",52,56),
-          ("Magnezone",53,57), ("Porygon2",53,57), ("Klinklang",53,57), ("Golisopod",53,57)],
-         [("Scrafty",55,58), ("Magnezone",55,58), ("Porygon-Z",55,58), ("Klinklang",55,58),
+          ("Magnezone",53,57), ("Porygon2",53,57), ("Electivire",53,57), ("Golisopod",53,57)],
+         [("Scrafty",55,58), ("Magnezone",55,58), ("Porygon-Z",55,58), ("Electivire",55,58),
           ("Golisopod",55,58), ("Kingambit",55,58), ("Ceruledge",55,58), ("Armarouge",55,58)],
          [("Audino",55,58), ("Porygon-Z",55,58), ("Kingambit",55,58), ("Ceruledge",55,58), ("Armarouge",55,58), ("Magnezone",55,58)],
          W_BRIDGES),
+        ("Driftveil Drawbridge (BW1)", [74], 4, None, None,
+         [("Ducklett",22,25), ("Taillow",22,25), ("Wingull",22,25), ("Tranquill",22,25), ("Staravia",22,25)], None),
         ("Village Bridge (BW1 Postgame)", [75], 8,
          [("Zangoose",54,58), ("Seviper",54,58), ("Staraptor",54,58), ("Luxray",54,58),
           ("Maushold",55,59), ("Bewear",55,59), ("Ambipom",55,59), ("Gardevoir",55,59)],
@@ -502,51 +510,51 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
           ("Gardevoir",56,60), ("Gallade",56,60), ("Togekiss",56,60), ("Blissey",56,60)],
          [("Audino",56,60), ("Blissey",56,60), ("Togekiss",56,60), ("Gardevoir",56,60), ("Gallade",56,60), ("Staraptor",56,60)],
          W_EAST_UNOVA),
-        ("Route 11 (BW1 Postgame)", [96], 8,
-         [("Gligar",54,58), ("Golduck",54,58), ("Bisharp",54,58), ("Amoonguss",54,58),
+        ("Route 11 (BW1 Postgame)", [101], 8,
+         [("Gligar",54,58), ("Leafeon",54,58), ("Grafaiai",54,58), ("Amoonguss",54,58),
           ("Gliscor",55,59), ("Zangoose",55,59), ("Seviper",55,59), ("Tinkaton",55,59)],
-         [("Gliscor",56,60), ("Bisharp",56,60), ("Amoonguss",56,60), ("Tinkaton",56,60),
+         [("Gliscor",56,60), ("Grafaiai",56,60), ("Amoonguss",56,60), ("Tinkaton",56,60),
           ("Breloom",56,60), ("Heracross",56,60), ("Scizor",56,60), ("Rillaboom",56,60)],
          [("Gliscor",56,60), ("Tinkaton",56,60), ("Scizor",56,60), ("Heracross",56,60), ("Breloom",56,60), ("Rillaboom",56,60)],
          W_EAST_UNOVA),
-        ("Route 12 (BW1 Postgame)", [98], 8,
-         [("Rapidash",54,58), ("Heracross",54,58), ("Pinsir",54,58), ("Roselia",54,58),
+        ("Route 12 (BW1 Postgame)", [102], 8,
+         [("Flareon",54,58), ("Heracross",54,58), ("Pinsir",54,58), ("Floette",54,58),
           ("Roserade",55,59), ("Vespiquen",55,59), ("Sawsbuck",55,59), ("Cinderace",55,59)],
-         [("Rapidash",56,60), ("Roserade",56,60), ("Heracross",56,60), ("Pinsir",56,60),
+         [("Flareon",56,60), ("Roserade",56,60), ("Heracross",56,60), ("Pinsir",56,60),
           ("Cinderace",56,60), ("Volcarona",56,60), ("Lilligant",56,60), ("Whimsicott",56,60)],
-         [("Roserade",56,60), ("Volcarona",56,60), ("Cinderace",56,60), ("Heracross",56,60), ("Pinsir",56,60), ("Rapidash",56,60)],
+         [("Roserade",56,60), ("Volcarona",56,60), ("Cinderace",56,60), ("Heracross",56,60), ("Pinsir",56,60), ("Flareon",56,60)],
          None),
-        ("Route 13 (BW1 Postgame)", [100], 8,
-         [("Absol",55,59), ("Swellow",55,59), ("Drifblim",55,59), ("Tangela",55,59),
+        ("Route 13 (BW1 Postgame)", [103], 8,
+         [("Absol",55,59), ("Archeops",55,59), ("Drifblim",55,59), ("Bayleef",55,59),
           ("Tangrowth",56,60), ("Lunatone",56,60), ("Solrock",56,60), ("Kilwattrel",56,60)],
          [("Absol",57,61), ("Tangrowth",57,61), ("Drifblim",57,61), ("Kilwattrel",57,61),
           ("Inteleon",57,61), ("Clefable",57,61), ("Crobat",57,61), ("Raichu",57,61)],
          [("Tangrowth",57,61), ("Kilwattrel",57,61), ("Inteleon",57,61), ("Absol",57,61), ("Clefable",57,61), ("Crobat",57,61)],
          W_UNDELLA),
-        ("Route 14 (BW1 Postgame)", [101], 8,
+        ("Route 14 (BW1 Postgame)", [104], 8,
          [("Altaria",55,59), ("Tropius",55,59), ("Mienshao",55,59), ("Beheeyem",55,59),
-          ("Drampa",56,60), ("Golduck",56,60), ("Meowscrada",56,60), ("Skeledirge",56,60)],
+          ("Drampa",56,60), ("Blastoise",56,60), ("Meowscrada",56,60), ("Skeledirge",56,60)],
          [("Altaria",57,61), ("Mienshao",57,61), ("Drampa",57,61), ("Meowscrada",57,61),
           ("Skeledirge",57,61), ("Quaquaval",57,61), ("Goodra",57,61), ("Noivern",57,61)],
          [("Drampa",57,61), ("Meowscrada",57,61), ("Skeledirge",57,61), ("Quaquaval",57,61), ("Goodra",57,61), ("Altaria",57,61)],
          W_EAST_UNOVA),
-        ("Abundant Shrine (BW1 Postgame)", [102], 8,
+        ("Abundant Shrine (BW1 Postgame)", [105], 8,
          [("Vulpix",55,59), ("Ninetales",55,59), ("Bronzong",55,59), ("Chimecho",55,59),
           ("Slowbro",56,60), ("Noctowl",56,60), ("Hatterene",56,60), ("Indeedee",56,60)],
          [("Ninetales",57,61), ("Bronzong",57,61), ("Hatterene",57,61), ("Indeedee",57,61),
           ("Espeon",57,61), ("Umbreon",57,61), ("Sylveon",57,61), ("Grimmsnarl",57,61)],
          [("Ninetales",57,61), ("Hatterene",57,61), ("Sylveon",57,61), ("Grimmsnarl",57,61), ("Espeon",57,61), ("Umbreon",57,61)],
          W_EAST_UNOVA),
-        ("Route 15 (BW1 Postgame)", [103], 8,
-         [("Kangaskhan",56,60), ("Fearow",56,60), ("Sandslash",56,60), ("Gligar",56,60),
+        ("Route 15 (BW1 Postgame)", [106], 8,
+         [("Kangaskhan",56,60), ("Fearow",56,60), ("Sandaconda",56,60), ("Cacturne",56,60),
           ("Pupitar",57,61), ("Garganacl",57,61), ("Archaludon",57,61), ("Ursaluna",57,61)],
          [("Kangaskhan",58,62), ("Tyranitar",58,62), ("Garganacl",58,62), ("Archaludon",58,62),
           ("Ursaluna",58,62), ("Rhyperior",58,62), ("Hippowdon",58,62), ("Annihilape",58,62)],
          [("Tyranitar",58,62), ("Archaludon",58,62), ("Ursaluna",58,62), ("Garganacl",58,62), ("Kangaskhan",58,62), ("Rhyperior",58,62)],
          None),
-        ("Challenger's Cave (BW1 Exclusive)", [73, 74, 104, 105], 8,
-         [("Sableye",56,60), ("Mawile",56,60), ("Riolu",56,60), ("Boldore",56,60),
-          ("Lickitung",57,61), ("Graveler",57,61), ("Annihilape",57,61), ("Garganacl",57,61)],
+        ("Challenger's Cave (BW1 Exclusive)", [96, 97, 98], 8,
+         [("Sableye",56,60), ("Mawile",56,60), ("Riolu",56,60), ("Machoke",56,60),
+          ("Lickitung",57,61), ("Loudred",57,61), ("Annihilape",57,61), ("Garganacl",57,61)],
          [("Lucario",58,62), ("Gigalith",58,62), ("Lickilicky",58,62), ("Golem",58,62),
           ("Annihilape",58,62), ("Garganacl",58,62), ("Kommo-o",58,62), ("IronValiant",58,62)],
          [("Lucario",59,63), ("Kommo-o",59,63), ("Annihilape",59,63), ("Garganacl",59,63), ("Lickilicky",59,63), ("Golem",59,63)],
@@ -565,7 +573,7 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
           ("Frosmoth",62,66), ("Dragonite",62,66), ("Garchomp",62,66), ("Hydreigon",62,66)],
          [("Dragonite",62,66), ("Garchomp",62,66), ("Hydreigon",62,66), ("Baxcalibur",62,66), ("Metagross",62,66), ("Weavile",62,66)],
          W_GIANT_CHASM),
-        ("Undella Town & Undella Bay Waters (BW1)", [3, 110, 111], 8, None, None, None, W_UNDELLA),
+        ("Undella Town & Undella Bay Waters (BW1)", [73, 110], 8, None, None, None, W_UNDELLA),
     ]
 
     # Strict Law 9a BST ceiling + Climate Law 10a + early-pseudo enforcement BEFORE writing JSON!
@@ -597,7 +605,7 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
             assert eid not in seen_eids, f"Duplicate BW1 enc_id {eid}"
             seen_eids.add(eid)
             raw = bw1_enc_narc.files[eid]
-            rates = struct.unpack_from("<8B", raw, 0)
+            rates = [any(raw[i::232]) for i in range(7)]
             entry = {"name": area_name, "bw1_encounter_id": eid, "split": split}
             if grass_p and rates[0] > 0:
                 entry["grass_slots"] = encode_pool(area_name, split, grass_p, 12)
@@ -622,7 +630,7 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
 
     return {
         "schema": 3,
-        "description": "Boundless Vol. 3 Act I (BW1) Complete 112-Table Ecological Encounter Rebalance (0 Law 9a BST violations, 0 Climate Law 10a violations, 56 distinct areas, 9 BW1 Starters).",
+        "description": "Boundless Vol. 3 Act I (BW1) Complete 112-Table Ecological Encounter Rebalance (0 Law 9a BST violations, 0 Climate Law 10a violations, 58 distinct areas, 9 BW1 Starters).",
         "total_tables": len(routes_out),
         "bw1_starters": ["Bulbasaur", "Charmander", "Squirtle", "Treecko", "Torchic", "Mudkip", "Oshawott", "Tepig", "Snivy"],
         "routes": routes_out,
@@ -631,7 +639,7 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
 
 def build_bw2_trilogy_overlay(nr: BB2Lookup, bst_by_id: dict[int, int]) -> dict:
     """True 2-Year Ecological Succession overlay on 16 shared BW2 Unova routes (grass + dark grass + rustling).
-    Strictly preserves 100% of standalone Vol. 2 species (including Graveler!) and Law 9a BST ceilings.
+    Preserve milestone recruits and Law 9a BST ceilings.
     """
     def enc12(pool: list[tuple[str, int, int]], split: int, label: str) -> list[dict]:
         ceil = SPLIT_WILD_BST_CEILINGS.get(split)
@@ -663,7 +671,7 @@ def build_bw2_trilogy_overlay(nr: BB2Lookup, bst_by_id: dict[int, int]) -> dict:
             "succession_note": "Darumaka, Dwebble & Hippopotas hold as desert anchors while Klawf, Flittle, Gligar, and Orthworm colonize the dunes.",
             "grass_slots": enc12([
                 ("Klawf", 20, 22), ("Flittle", 20, 22), ("Darumaka", 20, 22), ("Hippopotas", 20, 22),
-                ("Dwebble", 20, 22), ("Sandslash", 20, 22), ("Gligar", 21, 22), ("Orthworm", 21, 22), ("Diglett", 20, 22),
+                ("Dwebble", 20, 22), ("Magnemite", 20, 22), ("Gligar", 21, 22), ("Orthworm", 21, 22), ("Diglett", 20, 22),
             ], 3, "Desert Resort"),
         },
         {
@@ -700,10 +708,10 @@ def build_bw2_trilogy_overlay(nr: BB2Lookup, bst_by_id: dict[int, int]) -> dict:
         {
             "bw2_encounter_id": 126, "bw1_encounter_id": 108, "split": 3,
             "name": "Lostlorn Forest (BW2 — 2 Years Later)",
-            "succession_note": "Roselia, Karrablast & Shelmet remain deep in the grove while Combee, Impidimp, Foongus, and Venonat expand after Zoroark's departure.",
+            "succession_note": "Roselia remains deep in the grove while Combee, Impidimp, Foongus, and Venonat expand after Zoroark's departure.",
             "grass_slots": enc12([
                 ("Combee", 20, 24), ("Roselia", 21, 25), ("Karrablast", 21, 25), ("Shelmet", 21, 25),
-                ("Impidimp", 21, 25), ("Foongus", 21, 25), ("Venonat", 22, 25), ("Caterpie", 20, 24), ("Weedle", 20, 24),
+                ("Impidimp", 21, 25), ("Foongus", 21, 25), ("Venonat", 22, 25), ("Caterpie", 20, 24), ("Tympole", 20, 24),
             ], 3, "Lostlorn Forest"),
         },
         {
@@ -739,7 +747,7 @@ def build_bw2_trilogy_overlay(nr: BB2Lookup, bst_by_id: dict[int, int]) -> dict:
             "succession_note": "Boldore, Aron, Woobat & Noibat anchor Cobalion's former den while Galvantula, Nincada, and Naclstack move in.",
             "grass_slots": enc12([
                 ("Naclstack", 31, 35), ("Aron", 31, 35), ("Boldore", 31, 35), ("Noibat", 31, 35),
-                ("Woobat", 31, 35), ("Galvantula", 32, 36), ("Nincada", 32, 35), ("Sableye", 32, 36), ("Axew", 32, 36),
+                ("Woobat", 31, 35), ("Galvantula", 32, 36), ("Nincada", 32, 35), ("Sableye", 32, 36), ("Sawsbuck", 32, 36),
             ], 5, "Mistralton Cave 1F"),
         },
         {
@@ -770,7 +778,7 @@ def build_bw2_trilogy_overlay(nr: BB2Lookup, bst_by_id: dict[int, int]) -> dict:
             ], 7, "Route 9"),
             "dark_grass_slots": enc12([
                 ("Bisharp", 43, 45), ("Falinks", 43, 45), ("Squawkbily", 43, 45), ("Meowstic", 43, 45),
-                ("Morpeko", 43, 45), ("Porygon2", 43, 45), ("Scrafty", 43, 45), ("Liepard", 43, 45),
+                ("Morpeko", 43, 45), ("Porygon2", 43, 45), ("Scrafty", 43, 45), ("Liepard", 43, 45), ("Obstagoon", 43, 45),
             ], 7, "Route 9 DG"),
         },
     ]
@@ -797,7 +805,7 @@ def build_johto_trilogy_overlay(nr: BB2Lookup) -> dict:
     johto_routes = [
         {"enc_id": 148, "name": "Route 29 (Johto — Act III)", "grass_slots": enc12([("Furret",56,60),("Noctowl",56,60),("Jumpluff",56,60),("Grookey",56,60),("Dunsparce",56,60),("Maushold",57,60),("Pidgeot",57,60),("Spidops",57,60)])},
         {"enc_id": 149, "name": "Route 30 (Johto — Act III)", "grass_slots": enc12([("Orbeetle",56,60),("Florges",56,60),("Honchkrow",56,60),("Unfezant",56,60),("Politoed",57,60),("Ariados",57,60),("Ledian",57,60),("Lokix",57,60)])},
-        {"enc_id": 150, "name": "Route 31 (Johto — Act III)", "grass_slots": enc12([("Lopunny",56,60),("Honchkrow",56,60),("Victreebel",56,60),("Sobble",56,60),("Ledian",57,60),("Smoliv",57,60),("Arboliva",57,60),("Klawf",57,60)])},
+        {"enc_id": 150, "name": "Route 31 (Johto — Act III)", "grass_slots": enc12([("Leavanny",56,60),("Honchkrow",56,60),("Victreebel",56,60),("Sobble",56,60),("Ledian",57,60),("Smoliv",57,60),("Arboliva",57,60),("Klawf",57,60)])},
         {"enc_id": 152, "name": "Route 32 (Johto — Act III)", "grass_slots": enc12([("Arbok",57,61),("Exeggutor",57,61),("Chimchar",57,61),("Ampharos",57,61),("Clodsire",58,61),("Quagsire",58,61),("Bellibolt",58,61),("Victreebel",58,61)])},
         {"enc_id": 153, "name": "Route 33 (Johto — Act III)", "grass_slots": enc12([("Ribombee",57,61),("Fuecoco",57,61),("Heracross",57,61),("Snorlax",57,61),("Forretress",58,61),("Aipom",58,61),("Ambipom",58,61),("Scovillain",58,61)])},
         {"enc_id": 154, "name": "Route 34 (Johto — Act III)", "grass_slots": enc12([("Alakazam",58,62),("Dedenne",58,62),("Delcatty",58,62),("Ditto",58,62),("Granbull",59,62),("Hypno",59,62),("Sylveon",59,62),("Tinkaton",59,62)])},
@@ -811,7 +819,7 @@ def build_johto_trilogy_overlay(nr: BB2Lookup) -> dict:
         {"enc_id": 166, "name": "Route 44 (Johto — Act III)", "grass_slots": enc12([("Absol",61,65),("Altaria",61,65),("Delibird",61,65),("Farigiraf",61,65),("Tangrowth",62,65),("Lickilicky",62,65),("Weavile",62,65),("Cetitan",62,65)])},
         {"enc_id": 182, "name": "Route 45 (Johto — Act III)", "grass_slots": enc12([("Bisharp",62,66),("Conkeldurr",62,66),("Donphan",62,66),("Excadrill",62,66),("Gliscor",63,66),("Skarmory",63,66),("Archaludon",63,66),("GreatTusk",63,66)])},
         {"enc_id": 161, "name": "Route 46 (Johto — Act III)", "grass_slots": enc12([("Donphan",61,65),("Gliscor",61,65),("Marowak",61,65),("Mudsdale",61,65),("Golem",62,65),("Fearow",62,65),("Lycanroc",62,65),("Garganacl",62,65)])},
-        {"enc_id": 183, "name": "Route 47 (Johto — Act III)", "grass_slots": enc12([("Dodrio",61,65),("Grumpig",61,65),("Oricorio",61,65),("Palossand",61,65),("Miltank",62,65),("Ditto",62,65),("Noctowl",62,65),("Flamigo",62,65)])},
+        {"enc_id": 183, "name": "Route 47 (Johto — Act III)", "grass_slots": enc12([("Dodrio",61,65),("Grumpig",61,65),("Oricorio",61,65),("Palossand",61,65),("Miltank",62,65),("Ditto",62,65),("Noctowl",62,65),("Flamigo",62,65),("Unfezant",62,65)])},
         {"enc_id": 184, "name": "Route 48 (Johto — Act III)", "grass_slots": enc12([("Arcanine",61,65),("Bouffalant",61,65),("Dudnsparce",61,65),("Hippowdon",61,65),("Tauros",62,65),("Farigiraf",62,65),("Diggersby",62,65),("Mudsdale",62,65)])},
         {"enc_id": 173, "name": "Sprout Tower 2F (Johto — Act III)", "grass_slots": enc12([("Victreebel",56,60),("Chimecho",56,60),("Gengar",56,60),("Mismagius",56,60),("Sinistcha",57,60),("Brambleghast",57,60),("Noctowl",57,60),("Bronzong",57,60)])},
         {"enc_id": 175, "name": "Union Cave 1F (Johto — Act III)", "grass_slots": enc12([("Excadrill",57,61),("Durant",57,61),("Golem",57,61),("Garganacl",57,61),("Perrserker",58,61),("Steelix",58,61),("Quagsire",58,61),("Aggron",58,61)])},
@@ -885,7 +893,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "bw1_trainer_id": 11, "name": "Leader Chili", "ai_flags": 7, "tier": "boss_early",
             "lesson": "Type-triangle tempo & Passho Berry pivot (Pansear Ace)",
             "roster": [
-                mon("Lillipup", 13, "Oran Berry", ["Work Up", "Take Down", "Bite", "Baby-Doll Eyes"], 1, iv=120),
+                mon("Lillipup", 13, "Oran Berry", ["Yawn", "Take Down", "Bite", "Baby-Doll Eyes"], 1, iv=120),
                 mon("Growlithe", 14, None, ["Flame Charge", "Bite", "Helping Hand", "Quick Attack"], 1, iv=130),
                 mon("Pansear", 15, "Passho Berry", ["Work Up", "Incinerate", "Acrobatics", "Lick"], 3, iv=150),
             ],
@@ -894,7 +902,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "bw1_trainer_id": 12, "name": "Leader Cilan", "ai_flags": 7, "tier": "boss_early",
             "lesson": "Type-triangle tempo & Occa Berry pivot (Pansage Ace)",
             "roster": [
-                mon("Lillipup", 13, "Oran Berry", ["Work Up", "Take Down", "Bite", "Baby-Doll Eyes"], 1, iv=120),
+                mon("Lillipup", 13, "Oran Berry", ["Yawn", "Take Down", "Bite", "Baby-Doll Eyes"], 1, iv=120),
                 mon("Sewaddle", 14, None, ["Bug Bite", "Razor Leaf", "String Shot", "Protect"], 2, iv=130),
                 mon("Pansage", 15, "Occa Berry", ["Work Up", "Vine Whip", "Bite", "Acrobatics"], 3, iv=150),
             ],
@@ -903,7 +911,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "bw1_trainer_id": 13, "name": "Leader Cress", "ai_flags": 7, "tier": "boss_early",
             "lesson": "Type-triangle tempo & Rindo Berry pivot (Panpour Ace)",
             "roster": [
-                mon("Lillipup", 13, "Oran Berry", ["Work Up", "Take Down", "Bite", "Baby-Doll Eyes"], 1, iv=120),
+                mon("Lillipup", 13, "Oran Berry", ["Yawn", "Take Down", "Bite", "Baby-Doll Eyes"], 1, iv=120),
                 mon("Tympole", 14, None, ["BubbleBeam", "Mud Shot", "Supersonic", "Round"], 1, iv=130),
                 mon("Panpour", 15, "Rindo Berry", ["Work Up", "Water Gun", "Acrobatics", "Bite"], 3, iv=150),
             ],
@@ -921,7 +929,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         # --- Gym 3: Burgh (Cap 25, Mega Scolipede) ---
         {
             "bw1_trainer_id": 22, "name": "Leader Burgh", "ai_flags": 7, "tier": "boss_mid",
-            "lesson": "Sticky Web / Speed Boost escalation (Mega Scolipede Ace)",
+            "lesson": "Stealth Rock / Struggle Bug escalation (Mega Scolipede Ace)",
             "roster": [
                 mon("Dwebble", 23, "Berry Juice", ["Stealth Rock", "Rock Blast", "Bug Bite", "Struggle Bug"], 1, iv=170),
                 mon("Swadloon", 24, "Eviolite", ["String Shot", "Razor Leaf", "Struggle Bug", "Protect"], 3, iv=170),
@@ -932,20 +940,20 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         # --- Gym 4: Elesa (Cap 30, Mega Manectric) ---
         {
             "bw1_trainer_id": 23, "name": "Leader Elesa", "ai_flags": 7, "tier": "boss_mid",
-            "lesson": "Volt Switch momentum & Intimidate cycling (Mega Manectric Ace)",
+            "lesson": "Encore, burns and Hex (Mega Manectric Ace)",
             "roster": [
-                mon("Emolga", 28, "Charti Berry", ["Volt Switch", "Acrobatics", "Encore", "Light Screen"], 3, iv=185),
-                mon("Rotom", 29, "Sitrus Berry", ["Volt Switch", "Hex", "Will-O-Wisp", "Confuse Ray"], 1, iv=195),
-                mon("Zebstrika", 29, "Shuca Berry", ["Volt Switch", "Flame Charge", "Spark", "Quick Attack"], 1, iv=195),
-                mon("Manectric", 31, "Manectite", ["Volt Switch", "Thunderbolt", "Flamethrower", "Snarl"], 2, iv=215),
+                mon("Emolga", 28, "Charti Berry", ["Thunder Wave", "Acrobatics", "Encore", "Light Screen"], 3, iv=185),
+                mon("Rotom", 29, "Sitrus Berry", ["Discharge", "Hex", "Will-O-Wisp", "Confuse Ray"], 1, iv=195),
+                mon("Zebstrika", 29, "Shuca Berry", ["Pursuit", "Flame Charge", "Spark", "Quick Attack"], 1, iv=195),
+                mon("Manectric", 31, "Manectite", ["Thunder Wave", "Thunderbolt", "Flamethrower", "Snarl"], 2, iv=215),
             ],
         },
         # --- Gym 5: Clay (Cap 35, Mega Camerupt) ---
         {
             "bw1_trainer_id": 24, "name": "Leader Clay", "ai_flags": 7, "tier": "boss_mid",
-            "lesson": "Sandstorm hazard & Trick Room Ground wallbreaking (Mega Camerupt Ace)",
+            "lesson": "Reflect & Trick Room Ground wallbreaking (Mega Camerupt Ace)",
             "roster": [
-                mon("Krokorok", 33, "Focus Sash", ["Sandstorm", "Crunch", "Bulldoze", "Rock Tomb"], 1, iv=200),
+                mon("Krokorok", 33, "Focus Sash", ["Taunt", "Crunch", "Bulldoze", "Rock Tomb"], 1, iv=200),
                 mon("Palpitoad", 34, "Rindo Berry", ["Scald", "Earth Power", "Sludge Wave", "Protect"], 3, iv=200),
                 mon("Claydol", 34, "Light Clay", ["Trick Room", "Earth Power", "Psyshock", "Reflect"], 1, iv=205),
                 mon("Excadrill", 35, "Soft Sand", ["Drill Run", "Iron Head", "Rock Slide", "Swords Dance"], 1, iv=215),
@@ -955,9 +963,9 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         # --- Gym 6: Skyla (Cap 40, Mega Aerodactyl) ---
         {
             "bw1_trainer_id": 25, "name": "Leader Skyla", "ai_flags": 7, "tier": "boss_mid",
-            "lesson": "Tailwind speed control & Flying hyper-offense (Mega Aerodactyl Ace)",
+            "lesson": "Item removal, Spikes and Acrobatics (Mega Aerodactyl Ace)",
             "roster": [
-                mon("Swoobat", 38, "Focus Sash", ["Tailwind", "Air Slash", "Psychic", "Calm Mind"], 3, iv=205),
+                mon("Swoobat", 38, "Focus Sash", ["Knock Off", "Air Slash", "Psychic", "Taunt"], 3, iv=205),
                 mon("Swanna", 39, "Wacan Berry", ["Scald", "Hurricane", "Ice Beam", "Roost"], 3, iv=210),
                 mon("Archeops", 39, "Flying Gem", ["Acrobatics", "Rock Slide", "U-turn", "Crunch"], 1, iv=215),
                 mon("Skarmory", 40, "Rocky Helmet", ["Spikes", "Brave Bird", "Iron Head", "Roost"], 2, iv=215),
@@ -967,7 +975,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         # --- Gym 7: Brycen (Cap 44, Mega Froslass) ---
         {
             "bw1_trainer_id": 131, "name": "Leader Brycen", "ai_flags": 7, "tier": "boss_late",
-            "lesson": "Hail/Snow Aurora Veil & Blizzard speed traps (Mega Froslass Ace)",
+            "lesson": "Reflect / Freeze-Dry & Blizzard speed traps (Mega Froslass Ace)",
             "roster": [
                 mon("Vanilluxe", 42, "Icy Rock", ["Blizzard", "Freeze-Dry", "Flash Cannon", "Mirror Coat"], 2, iv=215),
                 mon("Cryogonal", 43, "Light Clay", ["Freeze-Dry", "Flash Cannon", "Reflect", "Recover"], 1, iv=220),
@@ -979,25 +987,25 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         # --- Gym 8: Iris (tr_132) & Drayden (tr_133) (Cap 48, Mega Ampharos) ---
         {
             "bw1_trainer_id": 133, "name": "Leader Drayden", "ai_flags": 7, "tier": "boss_late",
-            "lesson": "Dragon Dance setup pressure & Steel/Fairy coverage checks (Mega Ampharos Ace)",
+            "lesson": "Stealth Rock and Dragon Tail & Steel/Fairy coverage checks (Mega Ampharos Ace)",
             "roster": [
                 mon("Druddigon", 46, "Rocky Helmet", ["Stealth Rock", "Dragon Claw", "Sucker Punch", "Glare"], 1, iv=225),
                 mon("Flygon", 47, "Yache Berry", ["Earthquake", "Dragon Claw", "U-turn", "Rock Slide"], 1, iv=225),
                 mon("Kingdra", 47, "Scope Lens", ["Surf", "Dragon Pulse", "Ice Beam", "Focus Energy"], 2, iv=230),
                 mon("Hydreigon", 48, "Haban Berry", ["Dark Pulse", "Dragon Pulse", "Flamethrower", "Flash Cannon"], 1, iv=235),
-                mon("Haxorus", 48, "Lum Berry", ["Dragon Dance", "Outrage", "Earthquake", "Poison Jab"], 2, iv=235),
+                mon("Haxorus", 48, "Lum Berry", ["Dragon Tail", "Outrage", "Earthquake", "Poison Jab"], 2, iv=235),
                 mon("Ampharos", 49, "Ampharosite", ["Dragon Pulse", "Thunderbolt", "Power Gem", "Focus Blast"], 1, iv=245),
             ],
         },
         {
             "bw1_trainer_id": 132, "name": "Leader Iris", "ai_flags": 7, "tier": "boss_late",
-            "lesson": "Dragon Dance setup pressure & agility (Mega Ampharos Ace)",
+            "lesson": "Stealth Rock and Dragon Tail & agility (Mega Ampharos Ace)",
             "roster": [
                 mon("Druddigon", 46, "Rocky Helmet", ["Stealth Rock", "Dragon Claw", "Sucker Punch", "Glare"], 1, iv=225),
                 mon("Altaria", 47, "Yache Berry", ["Dragon Pulse", "Moonblast", "Flamethrower", "Roost"], 1, iv=225),
                 mon("Flygon", 47, "Life Orb", ["Earthquake", "Dragon Claw", "U-turn", "Rock Slide"], 1, iv=230),
                 mon("Hydreigon", 48, "Haban Berry", ["Dark Pulse", "Dragon Pulse", "Flamethrower", "Flash Cannon"], 1, iv=235),
-                mon("Haxorus", 48, "Lum Berry", ["Dragon Dance", "Outrage", "Earthquake", "Poison Jab"], 2, iv=235),
+                mon("Haxorus", 48, "Lum Berry", ["Dragon Tail", "Outrage", "Earthquake", "Poison Jab"], 2, iv=235),
                 mon("Ampharos", 49, "Ampharosite", ["Dragon Pulse", "Thunderbolt", "Power Gem", "Focus Blast"], 1, iv=245),
             ],
         },
@@ -1026,7 +1034,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         },
         {
             "bw1_trainer_id": 229, "name": "Elite Four Marshal", "ai_flags": 7, "tier": "e4",
-            "lesson": "Guts wallbreaking & Sharpness Fighting sweeper (Mega Gallade Ace)",
+            "lesson": "Storm Throw and priority Fighting sweeper (Mega Gallade Ace)",
             "roster": [
                 mon("Throh", 54, "Leftovers", ["Bulk Up", "Storm Throw", "Knock Off", "Stone Edge"], 1, iv=240),
                 mon("Sawk", 54, "Focus Sash", ["Close Combat", "Stone Edge", "Poison Jab", "Knock Off"], 1, iv=240),
@@ -1037,13 +1045,13 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         },
         {
             "bw1_trainer_id": 231, "name": "Elite Four Caitlin", "ai_flags": 7, "tier": "e4",
-            "lesson": "Calm Mind stall-breaking & Psychic/Fairy cleric core (Mega Audino Ace)",
+            "lesson": "Stored Power and Wish (Mega Audino Ace)",
             "roster": [
-                mon("Musharna", 54, "Leftovers", ["Calm Mind", "Psyshock", "Moonblast", "Moonlight"], 2, iv=240),
+                mon("Musharna", 54, "Leftovers", ["Trick Room", "Psyshock", "Moonblast", "Moonlight"], 2, iv=240),
                 mon("Reuniclus", 54, "Life Orb", ["Psychic", "Focus Blast", "Shadow Ball", "Recover"], 2, iv=240),
                 mon("Sigilyph", 55, "Flame Orb", ["Cosmic Power", "Stored Power", "Air Slash", "Roost"], 2, iv=245),
                 mon("Gothitelle", 55, "Choice Specs", ["Psychic", "Thunderbolt", "Energy Ball", "Shadow Ball"], 2, iv=245),
-                mon("Audino", 56, "Audinite", ["Calm Mind", "Dazzling Gleam", "Flamethrower", "Wish"], 2, iv=250),
+                mon("Audino", 56, "Audinite", ["Protect", "Dazzling Gleam", "Flamethrower", "Wish"], 2, iv=250),
             ],
         },
         # --- Climax: King N (Cap 58, Zekrom/Reshiram in FINAL ACE SLOT!) ---
@@ -1074,7 +1082,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         # --- Act I Final Boss: Ghetsis (Cap 58, Ace Lv 59 Mega Tyranitar) ---
         {
             "bw1_trainer_id": 232, "name": "Team Plasma Ghetsis", "ai_flags": 7, "tier": "climax",
-            "lesson": "Act I Final Exam: Sandstorm disruption + Hydreigon + Mega Tyranitar Ace",
+            "lesson": "Act I Final Exam: Toxic and Hex into Mega Tyranitar Ace",
             "roster": [
                 mon("Cofagrigus", 57, "Leftovers", ["Toxic", "Hex", "Protect", "Body Press"], 1, iv=255),
                 mon("Bouffalant", 57, "Choice Band", ["Head Charge", "Earthquake", "Wild Charge", "Megahorn"], 1, iv=255),
@@ -1341,6 +1349,26 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         make_bianca_postgame(596, "Simisage", ["Leaf Storm", "Superpower", "Rock Slide", "Acrobatics"], "Emboar", ["Flare Blitz", "Drain Punch", "Wild Charge", "Bulk Up"], 3),
     ]
 
+    # Insert before the ace so the lead and final Mega stay in their original roles.
+    additions = {
+        11: mon("Numel", 13, "Oran Berry", ["Ember", "Mud Shot", "Yawn", "Tackle"], 1),
+        12: mon("Cottonee", 13, "Oran Berry", ["Mega Drain", "Stun Spore", "Leech Seed", "Growth"], 1),
+        13: mon("Wingull", 13, "Oran Berry", ["Water Gun", "Wing Attack", "Supersonic", "Quick Attack"], 1),
+        21: mon("Deerling", 19, "Oran Berry", ["Double Kick", "Leech Seed", "Faint Attack", "Take Down"], 1),
+        22: mon("Joltik", 23, "Oran Berry", ["Electroweb", "Bug Bite", "Thunder Wave", "Volt Switch"], 1),
+        23: mon("Chinchou", 28, "Eviolite", ["Scald", "Confuse Ray", "Thunder Wave", "Ice Beam"], 1),
+        24: mon("Gligar", 33, "Toxic Orb", ["Aerial Ace", "Bulldoze", "U-turn", "Roost"], 1),
+        25: mon("Mantine", 38, "Sitrus Berry", ["Scald", "Air Slash", "Haze", "Roost"], 1),
+        131: mon("Mamoswine", 42, "Life Orb", ["Earthquake", "Ice Shard", "Rock Slide", "Icicle Crash"], 3),
+        228: mon("Mismagius", 53, "Colbur Berry", ["Shadow Ball", "Dazzling Gleam", "Will-O-Wisp", "Taunt"], 1),
+        229: mon("Hawlucha", 53, "Sitrus Berry", ["Acrobatics", "Hi Jump Kick", "Swords Dance", "Roost"], 1),
+        230: mon("Spiritomb", 53, "Leftovers", ["Foul Play", "Will-O-Wisp", "Pain Split", "Shadow Sneak"], 1),
+        231: mon("Bronzong", 53, "Light Clay", ["Reflect", "Light Screen", "Gyro Ball", "Earthquake"], 1),
+    }
+    for boss in handcrafted_bosses:
+        if addition := additions.get(boss["bw1_trainer_id"]):
+            boss["challenge_addition"] = addition
+
     return {
         "schema": 3,
         "description": "Boundless Vol. 3 Act I (BW1) 56 Handcrafted Boss & Rival Rosters (100% deterministic ROM-verified ability_slots, zero-overlap Mega Aces, aligned caps incl. BW1 Postgame E4 Rematches/Alder/Cynthia/Morimoto) + Global Upgrade Policy for all 616 BW1 trainers + 1,960-trainer TR3D EV/Nature extension.",
@@ -1349,6 +1377,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         "bw1_postgame_cap": 75,
         "global_bw1_trainer_policy": {
             "min_ai_flags": 7,
+            "fair_opening_rival_tids": [53, 54, 55, 59, 60, 61],
             "tr3d_total_trainers": 1960,
             "route_level_curve_deltas": [
                 {"min_lv": 1, "max_lv": 20, "delta": 1},
@@ -1369,7 +1398,7 @@ def build_trilogy_dex_manifest(
     bw2_ov: dict,
     johto_ov: dict,
 ) -> dict:
-    """Build ROM-free 100% Gen 1-9 (1,025/1,025) Obtainability & 24-Route Succession Manifest."""
+    """Build ROM-free Gen 1-9 family and encounter coverage & 24-Route Succession Manifest."""
     pers = ndspy.narc.NARC(vol2_rom.getFileByName("a/0/1/6"))
     evo_narc = ndspy.narc.NARC(vol2_rom.getFileByName("a/0/1/9"))
     max_sp = min(1086, len(pers.files))
@@ -1468,26 +1497,26 @@ def build_trilogy_dex_manifest(
     assert not missing_non_leg_15, f"Unreachable non-legendary Gen 1-5 species: {missing_non_leg_15}"
 
     SHARED_PAIRS = [
-        ("Route 1", 77, 99, "BW1 early pups & birds (Lillipup, Fidough, Maschiff, Yamper) matured into Stoutland, Dachsbun, Mabosstiff & Boltund two years later."),
-        ("Route 2", 78, 100, "BW1 Route 2's Lillipup & Pidove grew into Stoutland & Pidgeot/Watchog alongside Snivy, Furfrou & Dudunsparce."),
-        ("Route 3", 79, 101, "BW1's Blitzle, Lillipup & Pidove evolved into Zebstrika, Stoutland & Unfezant patrolling the Day Care road."),
+        ("Route 1", 77, 99, "Lillipup and Maschiff grow into Stoutland and Mabosstiff. Dachsbun and Boltund join them on Route 1."),
+        ("Route 2", 78, 100, "BW1 Route 2's Lillipup grew into Stoutland alongside Snivy, Furfrou & Dudunsparce."),
+        ("Route 3", 79, 101, "BW1's Blitzle and Lillipup evolved into Zebstrika and Stoutland patrolling the Day Care road."),
         ("Wellspring Cave", 80, 102, "Drilbur & Roggenrola deepened into Excadrill & Gigalith alongside Carbink, Probopass & Sableye."),
         ("Dreamyard", 4, 6, "Munna matured into Musharna while Espeon, Gardevoir, Hatterene & Indeedee settled the ruins."),
-        ("Pinwheel Forest", 6, 8, "BW1's Sewaddle, Venipede & Petilil evolved into Leavanny, Scolipede & Lilligant alongside Breloom, Rowlet & Zoroark."),
+        ("Pinwheel Forest", 6, 8, "BW1's Sewaddle and Venipede evolved into Leavanny and Scolipede alongside Breloom, Rowlet & Zoroark."),
         ("Route 4", 82, 104, "Sandile & Darumaka dip from BW1 construction highs as BW1 pioneer Silicobra blooms to 20% alongside Litleo, Bramblin & Cacnea."),
         ("Desert Resort", 7, 10, "Darumaka, Dwebble & Hippopotas hold as desert anchors while Klawf, Flittle, Gligar & Orthworm colonize the dunes."),
         ("Relic Castle", 9, 12, "Yamask, Baltoy, Honedge & Sandile endure inside the buried ruins while Helioptile, Cubone & Bronzor move in."),
         ("Route 5", 83, 106, "Minccino & Solosis anchor the promenade while Bunnelby, Squawkabilly, Cyclizar & Bulbasaur colonize Nimbasa's west avenue."),
         ("Route 16", 107, 125, "Emolga, Electrike & Tadbulb endure from BW1 while Capsakid, Ponyta, Mienfoo & Cottonee/Petilil settle the roadside."),
-        ("Lostlorn Forest", 108, 126, "Roselia, Karrablast & Shelmet remain deep in the grove while Combee, Impidimp, Venonat & Foongus expand."),
+        ("Lostlorn Forest", 108, 126, "Roselia remains deep in the grove while Combee, Impidimp, Venonat & Foongus expand."),
         ("Route 6", 84, 107, "Yanma & Deerling endure by the Weather Institute while Toedscool, Steenee, Shellos, Fomantis & Kangaskhan flourish."),
         ("Chargestone Cave 1F", 41, 20, "Klink matured into Klang under 2 years of Colress flux; Tinkatink, Togedemaru, Graveler & Rotom arrived."),
         ("Chargestone Cave B1F", 42, 21, "BW1's Charjabug & Joltik matured alongside Galvantula, Tinkatink, Cufant, Sneasel & Mudkip."),
         ("Mistralton Cave", 85, 108, "Boldore, Woobat, Aron, Axew & Noibat remain core cave dwellers while Galvantula, Nincada & Naclstack settled in."),
-        ("Route 7", 88, 111, "Deerling/Sawsbuck, Foongus, Swablu & Fletchinder anchor the misty highlands while Girafarig, Kirlia & Corvisquire moved in."),
+        ("Route 7", 88, 111, "Swablu and Fletchinder anchor the misty highlands while Girafarig, Kirlia & Corvisquire moved in."),
         ("Celestial Tower", 89, 112, "Litwick, Duskull & Sinistea remain the tower's spirits while Gimmighoul & Poltchageist slipped inside alongside Abra & Magneton."),
         ("Twist Mountain", 44, 23, "Boldore, Cubchoo, Cetoddle & Piloswine matured into Gigalith, Beartic, Cetitan & Mamoswine alongside Cryogonal & Arctozolt."),
-        ("Moor of Icirrus", 94, 117, "Palpitoad, Shelmet, Karrablast, Croagunk & Goomy evolved into Seismitoad, Accelgor, Escavalier, Toxicroak & Goodra."),
+        ("Moor of Icirrus", 94, 117, "Shelmet, Karrablast and Goomy evolved into Accelgor, Escavalier and Goodra."),
         ("Dragonspiral Tower", 48, 27, "Axew, Golett, Swablu & Vibrava grew into Haxorus, Golurk, Altaria & Flygon alongside Druddigon, Drampa & Noivern."),
         ("Route 9", 95, 118, "BW1's Pawniard packs matured into Bisharp alongside Garbodor & Liepard while Falinks, Morpeko & Porygon2 arrived."),
         ("Village Bridge", 75, 97, "Staraptor, Luxray, Bewear, Maushold & Ambipom anchor the riverside bridge while Gumshoos, Kricketune & Purugly arrived."),
@@ -1554,7 +1583,7 @@ def build_trilogy_dex_manifest(
     bw1_gen69_cnt = sum(1 for sp in bw1_wild_ids if sp >= 710)
     return {
         "schema": 2,
-        "description": "Boundless Vol. 3 Trilogy 100% Gen 1-9 (1,025/1,025) Obtainability Manifest & 24-Route 2-Year Ecological Succession Matrix.",
+        "description": "Boundless Vol. 3 Trilogy Gen 1-9 family and encounter coverage Manifest & 24-Route 2-Year Ecological Succession Matrix.",
         "gen1_to_5_summary": {
             "total_species": 649,
             "wild_and_evo_obtainable": len(gen15_reached),
@@ -1621,7 +1650,7 @@ def main() -> int:
           f"bw2_trilogy_overlay.json ({len(bw2_ov['routes'])} routes), "
           f"johto_trilogy_overlay.json ({len(johto_ov['routes'])} routes + {len(johto_ov['boss_escalations'])} bosses), "
           f"bw1_trainers.json ({len(tr_spec['boss_overrides'])} handcrafted rosters + 616-trainer policy), "
-          f"trilogy_dex_manifest.json ({t['total_obtainable']}/{t['total_species']} Gen 1-9 obtainable, {g69['bw1_direct_wild_count']} Gen 6-9 in BW1)")
+          f"trilogy_dex_manifest.json ({t['total_obtainable']}/{t['total_species']} Gen 1-9 catalogued, {g69['bw1_direct_wild_count']} Gen 6-9 in BW1)")
     return 0
 
 

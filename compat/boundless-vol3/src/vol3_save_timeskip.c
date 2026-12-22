@@ -189,83 +189,61 @@ size_t vol3_save_serialize(uint8_t *out_buf, size_t max_len)
     return sizeof(Vol3SaveState);
 }
 
-static bool vol3_read_flash_slot(Vol3FlashReadFn flash_read, uint32_t base, Vol3SaveState *out_st)
+/* B2DEXEXT's slot digest covers its generation, the main save and extension.
+ * Bind the existing 16-byte commit field without moving any v3 save fields. */
+static void campaign_commit(const Vol3SaveState *st, const uint8_t binding[32], uint8_t *out)
 {
-    uint8_t commit[VOL3_FLASH_COMMIT_SIZE];
-    if (!flash_read(base + VOL3_FLASH_COMMIT_OFFSET, commit, VOL3_FLASH_COMMIT_SIZE)) {
-        return false;
-    }
-    if (memcmp(commit, kVol3CommitMarker, VOL3_FLASH_COMMIT_SIZE) != 0) {
-        return false;
-    }
-    if (!flash_read(base, out_st, (uint32_t)sizeof(Vol3SaveState))) {
-        return false;
-    }
-    return vol3_validate_state(out_st);
+    Bb2Sha256Ctx ctx;
+    uint8_t digest[32];
+    bb2_sha256_init(&ctx);
+    bb2_sha256_update(&ctx, binding, 32);
+    bb2_sha256_update(&ctx, st->sha256, 32);
+    bb2_sha256_final(&ctx, digest);
+    memcpy(out, digest, VOL3_FLASH_COMMIT_SIZE);
 }
 
-bool vol3_save_load_from_flash(Vol3FlashReadFn flash_read)
+static bool vol3_read_flash_slot(Vol3FlashReadFn read, uint32_t base, Vol3SaveState *st,
+                                 const uint8_t binding[32], uint64_t legacy_generation)
 {
-    if (flash_read == NULL) {
-        return false;
-    }
-    Vol3SaveState slotA;
-    Vol3SaveState slotB;
-    bool okA = vol3_read_flash_slot(flash_read, VOL3_FLASH_SLOT_A_OFFSET, &slotA);
-    bool okB = vol3_read_flash_slot(flash_read, VOL3_FLASH_SLOT_B_OFFSET, &slotB);
-
-    if (okA && okB) {
-        sVol3Save = (slotB.generation >= slotA.generation) ? slotB : slotA;
-        sVol3SaveReady = true;
-        return true;
-    }
-    if (okA) {
-        sVol3Save = slotA;
-        sVol3SaveReady = true;
-        return true;
-    }
-    if (okB) {
-        sVol3Save = slotB;
-        sVol3SaveReady = true;
-        return true;
-    }
-
-    uint8_t prevEra = sVol3SaveReady ? sVol3Save.active_era : VOL3_ERA_BW2;
-    vol3_save_reset_all();
-    if (prevEra == VOL3_ERA_BW1) {
-        sVol3Save.active_era = VOL3_ERA_BW1;
-        sVol3Save.bw1_started = 1u;
-        vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
-    }
-    return false;
+    uint8_t commit[VOL3_FLASH_COMMIT_SIZE], expected[VOL3_FLASH_COMMIT_SIZE];
+    if (!read(base + VOL3_FLASH_COMMIT_OFFSET, commit, sizeof(commit)) ||
+        !read(base, st, sizeof(*st)) || !vol3_validate_state(st)) return false;
+    campaign_commit(st, binding, expected);
+    if (memcmp(commit, expected, sizeof(commit)) == 0) return true;
+    return legacy_generation != 0 && st->generation == legacy_generation &&
+           memcmp(commit, kVol3CommitMarker, sizeof(commit)) == 0;
 }
 
-bool vol3_save_write_to_flash(Vol3FlashWriteFn flash_write)
+bool vol3_save_load_from_flash(Vol3FlashReadFn read, const uint8_t binding[32], uint64_t generation)
 {
-    if (flash_write == NULL) {
-        return false;
-    }
-    if (!sVol3SaveReady) {
-        vol3_save_reset_all();
-    }
-    sVol3Save.generation++;
-    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+    if (!read || !binding) return false;
+    Vol3SaveState a, b;
+    bool okA = vol3_read_flash_slot(read, VOL3_FLASH_SLOT_A_OFFSET, &a, binding, generation);
+    bool okB = vol3_read_flash_slot(read, VOL3_FLASH_SLOT_B_OFFSET, &b, binding, generation);
+    if (!okA && !okB) return false;
+    sVol3Save = okB && (!okA || b.generation > a.generation) ? b : a;
+    sVol3SaveReady = true;
+    return true;
+}
 
-    uint32_t slot_base = ((sVol3Save.generation & 1u) != 0u)
-                             ? VOL3_FLASH_SLOT_B_OFFSET
-                             : VOL3_FLASH_SLOT_A_OFFSET;
-    uint8_t blank_commit[VOL3_FLASH_COMMIT_SIZE];
-    memset(blank_commit, 0xFF, sizeof(blank_commit));
-
-    if (!flash_write(slot_base + VOL3_FLASH_COMMIT_OFFSET, blank_commit, VOL3_FLASH_COMMIT_SIZE)) {
+bool vol3_save_write_to_flash(Vol3FlashWriteFn write, const uint8_t binding[32])
+{
+    if (!write || !sFlashRead || !binding || !sVol3SaveReady || sVol3Save.generation == UINT64_MAX)
         return false;
-    }
-    if (!flash_write(slot_base, &sVol3Save, (uint32_t)sizeof(Vol3SaveState))) {
-        return false;
-    }
-    if (!flash_write(slot_base + VOL3_FLASH_COMMIT_OFFSET, kVol3CommitMarker, VOL3_FLASH_COMMIT_SIZE)) {
-        return false;
-    }
+    Vol3SaveState next = sVol3Save;
+    next.generation++;
+    vol3_compute_sha256(&next, next.sha256);
+    uint32_t base = (next.generation & 1u) ? VOL3_FLASH_SLOT_B_OFFSET : VOL3_FLASH_SLOT_A_OFFSET;
+    uint8_t marker[VOL3_FLASH_COMMIT_SIZE];
+    memset(marker, 0xFF, sizeof(marker));
+    if (!write(base + VOL3_FLASH_COMMIT_OFFSET, marker, sizeof(marker)) ||
+        !write(base, &next, sizeof(next))) return false;
+    campaign_commit(&next, binding, marker);
+    if (!write(base + VOL3_FLASH_COMMIT_OFFSET, marker, sizeof(marker))) return false;
+    Vol3SaveState check;
+    if (!vol3_read_flash_slot(sFlashRead, base, &check, binding, 0) ||
+        memcmp(&check, &next, sizeof(next))) return false;
+    sVol3Save = next;
     return true;
 }
 
@@ -411,26 +389,14 @@ uint16_t vol3_vault_read_begin(Vol3FlashReadFn flash_read)
     if (flash_read == NULL) {
         return 0u;
     }
-    Vol3VaultHeader hdrA;
-    Vol3VaultHeader hdrB;
-    bool okA = vol3_validate_vault_slot(flash_read, VOL3_VAULT_SLOT_A_OFFSET, &hdrA);
-    bool okB = vol3_validate_vault_slot(flash_read, VOL3_VAULT_SLOT_B_OFFSET, &hdrB);
-
-    if (okA && okB) {
-        if (hdrB.generation >= hdrA.generation) {
-            sVaultReadSlotBase = VOL3_VAULT_SLOT_B_OFFSET;
-            sVaultReadCount = hdrB.mon_count;
-        } else {
-            sVaultReadSlotBase = VOL3_VAULT_SLOT_A_OFFSET;
-            sVaultReadCount = hdrA.mon_count;
-        }
-    } else if (okA) {
-        sVaultReadSlotBase = VOL3_VAULT_SLOT_A_OFFSET;
-        sVaultReadCount = hdrA.mon_count;
-    } else if (okB) {
-        sVaultReadSlotBase = VOL3_VAULT_SLOT_B_OFFSET;
-        sVaultReadCount = hdrB.mon_count;
-    }
+    if (!sVol3SaveReady || !sVol3Save.vault_generation) return 0u;
+    uint32_t base = (sVol3Save.vault_generation & 1u) ? VOL3_VAULT_SLOT_B_OFFSET : VOL3_VAULT_SLOT_A_OFFSET;
+    Vol3VaultHeader hdr;
+    if (!vol3_validate_vault_slot(flash_read, base, &hdr) ||
+        hdr.generation != sVol3Save.vault_generation || hdr.mon_count != sVol3Save.vault_mon_count)
+        return 0u;
+    sVaultReadSlotBase = base;
+    sVaultReadCount = hdr.mon_count;
     return sVaultReadCount;
 }
 
@@ -483,7 +449,7 @@ void vol3_save_after_iris(void)
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
 }
 
-/* The last 512 KiB follow both PC vaults. Publish the digest last and verify
+/* Keep the original Rosa digest address for existing saves. Verify
  * the entire checkpoint before replacing any live blocks. */
 #define ROSA_BASE (VOL3_VAULT_SLOT_B_OFFSET + VOL3_VAULT_SLOT_SIZE)
 #define ROSA_END VOL3_SAVE_TOTAL_BYTES
@@ -529,6 +495,52 @@ bool vol3_save_is_bw2_intro_pending(void)
         return false;
     }
     return sVol3Save.bw2_intro_pending != 0u;
+}
+
+bool vol3_reunited(void)
+{
+    return sVol3SaveReady && sVol3Save.bw1_completed && !sVol3Save.bw2_intro_pending &&
+           (sVol3Save.header_flags & VOL3_HDR_FLAG_IRIS_CLEARED);
+}
+
+bool vol3_playing_hilbert(void)
+{
+    return vol3_reunited() ? (sVol3Save.header_flags & VOL3_HDR_FLAG_HILBERT) != 0 : vol3_is_bw1_era();
+}
+
+void vol3_set_partner(const void *info)
+{
+    memcpy(sVol3Save.partner, info, sizeof(sVol3Save.partner));
+    sVol3Save.header_flags |= VOL3_HDR_FLAG_PARTNER;
+}
+
+void vol3_swap_partner(void *info)
+{
+    uint8_t old[sizeof(sVol3Save.partner)];
+    memcpy(old, info, sizeof(old));
+    memcpy(info, sVol3Save.partner, sizeof(old));
+    vol3_set_partner(old);
+    sVol3Save.header_flags ^= VOL3_HDR_FLAG_HILBERT;
+}
+
+void vol3_store_events(const void *events)
+{
+    memcpy(sVol3Save.other_events, events, sizeof(sVol3Save.other_events));
+}
+
+/* Fly rebuilds actors and zone state. Keep the inactive script block in
+ * V3BW so that only a normal save commits either side of a crossing. */
+void vol3_cross_time(void *events, uint8_t cap)
+{
+    bool past = vol3_is_bw1_era();
+    if (!past) sVol3Save.return_cap = cap;
+    uint8_t *live = events;
+    for (size_t i = 0; i < sizeof(sVol3Save.other_events); ++i) {
+        uint8_t old = live[i];
+        live[i] = sVol3Save.other_events[i];
+        sVol3Save.other_events[i] = old;
+    }
+    vol3_set_active_era(past ? VOL3_ERA_BW2 : VOL3_ERA_BW1);
 }
 
 bool vol3_save_take_reunion(void)
@@ -605,8 +617,8 @@ bool vol3_static_is_flag_suppressed(uint16_t flag, bool is_bw1_era)
     for (size_t i = 0u; i < (sizeof(kLinkedStatics) / sizeof(kLinkedStatics[0])); i++) {
         uint16_t target = is_bw1_era ? kLinkedStatics[i].bw1_flag : kLinkedStatics[i].bw2_flag;
         if (target != 0u && norm == target) {
-            /* Only the ordinary Volcarona and Musharna statics carry over if missed. */
-            if (!is_bw1_era && !kLinkedStatics[i].require_static) {
+            /* The automatic timeskip leaves eastern Unova shrines to Rosa. */
+            if (!is_bw1_era && !kLinkedStatics[i].require_static && !kLinkedStatics[i].bw1_requires_clear) {
                 return true;
             }
             if ((sVol3Save.caught_statics & (1ull << kLinkedStatics[i].bit)) != 0ull) {

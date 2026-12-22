@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "description": "Act I legendary encounters are exclusive even when missed. The second set of flags hides inherited encounters. Only Musharna and Volcarona remain available if skipped.",
+  "description": "Hilbert's story legends are exclusive. Rosa inherits the former postgame shrines. Musharna and Volcarona carry over if missed.",
   "linked_statics": [
     {
       "bit": 0,
@@ -274,8 +274,8 @@
       "bit": 14,
       "species": "Tapu Koko",
       "species_id": 1012,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1440,
       "bw1_location": "Relic Castle 1F",
       "bw1_x": 19,
@@ -296,8 +296,8 @@
       "bit": 15,
       "species": "Ting-Lu",
       "species_id": 1015,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1438,
       "bw1_location": "Desert Resort Inner",
       "bw1_x": 79,
@@ -318,8 +318,8 @@
       "bit": 16,
       "species": "Celebi",
       "species_id": 251,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1435,
       "bw1_location": "Pinwheel Forest Inner",
       "bw1_x": 76,
@@ -340,8 +340,8 @@
       "bit": 17,
       "species": "Zeraora",
       "species_id": 1032,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1605,
       "bw1_location": "Wellspring Cave B1F",
       "bw1_x": 18,
@@ -362,8 +362,8 @@
       "bit": 18,
       "species": "Regieleki",
       "species_id": 1070,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1476,
       "bw1_location": "Chargestone Cave B1F",
       "bw1_x": 39,
@@ -384,8 +384,8 @@
       "bit": 19,
       "species": "Glastrier",
       "species_id": 972,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1483,
       "bw1_location": "Twist Mountain (Lowest Chamber)",
       "bw1_x": 18,
@@ -406,8 +406,8 @@
       "bit": 20,
       "species": "Wo-Chien",
       "species_id": 1014,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1626,
       "bw1_location": "Moor of Icirrus (South Marsh)",
       "bw1_x": 30,
@@ -428,8 +428,8 @@
       "bit": 21,
       "species": "Regidrago",
       "species_id": 1071,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1488,
       "bw1_location": "Dragonspiral Tower 3F",
       "bw1_x": 14,
@@ -450,8 +450,8 @@
       "bit": 22,
       "species": "Jirachi",
       "species_id": 385,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1622,
       "bw1_location": "Celestial Tower Roof",
       "bw1_x": 16,
@@ -472,8 +472,8 @@
       "bit": 23,
       "species": "Meloetta",
       "species_id": 648,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1535,
       "bw1_location": "Village Bridge",
       "bw1_x": 79,
@@ -494,8 +494,8 @@
       "bit": 24,
       "species": "Diancie",
       "species_id": 967,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1632,
       "bw1_location": "Challenger's Cave 1F (BW1 Exclusive)",
       "bw1_x": 12,
@@ -516,8 +516,8 @@
       "bit": 25,
       "species": "Marshadow",
       "species_id": 971,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1633,
       "bw1_location": "Challenger's Cave B1F (BW1 Exclusive)",
       "bw1_x": 11,
@@ -538,8 +538,8 @@
       "bit": 26,
       "species": "Genesect",
       "species_id": 649,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1519,
       "bw1_location": "P2 Laboratory",
       "bw1_x": 5,
@@ -560,8 +560,8 @@
       "bit": 27,
       "species": "Tornadus",
       "species_id": 641,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1617,
       "bw1_location": "Route 7",
       "bw1_x": 117,
@@ -582,8 +582,8 @@
       "bit": 28,
       "species": "Thundurus",
       "species_id": 642,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1625,
       "bw1_location": "Route 8",
       "bw1_x": 238,
@@ -604,8 +604,8 @@
       "bit": 29,
       "species": "Tapu Bulu",
       "species_id": 969,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1656,
       "bw1_location": "Abundant Shrine",
       "bw1_x": 30,
@@ -626,8 +626,8 @@
       "bit": 30,
       "species": "Enamorus",
       "species_id": 1030,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1654,
       "bw1_location": "Route 14",
       "bw1_x": 687,
@@ -648,8 +648,8 @@
       "bit": 31,
       "species": "Tapu Fini",
       "species_id": 966,
-      "primary_era": "bw1",
-      "stage": "bw1_postgame",
+      "primary_era": "bw2",
+      "stage": "bw2_postgame",
       "bw1_zone": 1525,
       "bw1_location": "Abyssal Ruins 1F",
       "bw1_x": 80,
@@ -735,78 +735,6 @@
         "species_id": 1051
       },
       {
-        "species": "Tapu Koko",
-        "species_id": 1012
-      },
-      {
-        "species": "Ting-Lu",
-        "species_id": 1015
-      },
-      {
-        "species": "Celebi",
-        "species_id": 251
-      },
-      {
-        "species": "Zeraora",
-        "species_id": 1032
-      },
-      {
-        "species": "Regieleki",
-        "species_id": 1070
-      },
-      {
-        "species": "Glastrier",
-        "species_id": 972
-      },
-      {
-        "species": "Wo-Chien",
-        "species_id": 1014
-      },
-      {
-        "species": "Regidrago",
-        "species_id": 1071
-      },
-      {
-        "species": "Jirachi",
-        "species_id": 385
-      },
-      {
-        "species": "Meloetta",
-        "species_id": 648
-      },
-      {
-        "species": "Diancie",
-        "species_id": 967
-      },
-      {
-        "species": "Marshadow",
-        "species_id": 971
-      },
-      {
-        "species": "Genesect",
-        "species_id": 649
-      },
-      {
-        "species": "Tornadus",
-        "species_id": 641
-      },
-      {
-        "species": "Thundurus",
-        "species_id": 642
-      },
-      {
-        "species": "Tapu Bulu",
-        "species_id": 969
-      },
-      {
-        "species": "Enamorus",
-        "species_id": 1030
-      },
-      {
-        "species": "Tapu Fini",
-        "species_id": 966
-      },
-      {
         "species": "Reshiram",
         "species_id": 643
       }
@@ -834,6 +762,114 @@
       {
         "species": "Chi-Yu (Lentimas) / Hoopa (Relic Passage) / Magearna (Plasma Frigate) / Zacian, Zamazenta & Calyrex / Mewtwo, Shaymin, Mew, Manaphy, Kubfu, Zarude & Eternatus",
         "note": "Act II BW2-only areas and post-Champion special encounters."
+      },
+      {
+        "species": "Tapu Koko",
+        "species_id": 1012,
+        "bw2_zone": 178,
+        "bw2_flag": "0x317E"
+      },
+      {
+        "species": "Ting-Lu",
+        "species_id": 1015,
+        "bw2_zone": 158,
+        "bw2_flag": "0x3185"
+      },
+      {
+        "species": "Celebi",
+        "species_id": 251,
+        "bw2_zone": 156,
+        "bw2_flag": "0x3150"
+      },
+      {
+        "species": "Zeraora",
+        "species_id": 1032,
+        "bw2_zone": 154,
+        "bw2_flag": "0x319A"
+      },
+      {
+        "species": "Regieleki",
+        "species_id": 1070,
+        "bw2_zone": 197,
+        "bw2_flag": "0x317F"
+      },
+      {
+        "species": "Glastrier",
+        "species_id": 972,
+        "bw2_zone": 203,
+        "bw2_flag": "0x3180"
+      },
+      {
+        "species": "Wo-Chien",
+        "species_id": 1014,
+        "bw2_zone": 346,
+        "bw2_flag": "0x3184"
+      },
+      {
+        "species": "Regidrago",
+        "species_id": 1071,
+        "bw2_zone": 208,
+        "bw2_flag": "0x3158"
+      },
+      {
+        "species": "Jirachi",
+        "species_id": 385,
+        "bw2_zone": 342,
+        "bw2_flag": "0x3177"
+      },
+      {
+        "species": "Meloetta",
+        "species_id": 648,
+        "bw2_zone": 16,
+        "bw2_flag": "0x317A"
+      },
+      {
+        "species": "Diancie",
+        "species_id": 967,
+        "bw2_zone": 593,
+        "bw2_flag": "0x31A0"
+      },
+      {
+        "species": "Marshadow",
+        "species_id": 971,
+        "bw2_zone": 633,
+        "bw2_flag": "0x3183"
+      },
+      {
+        "species": "Genesect",
+        "species_id": 649,
+        "bw2_zone": 239,
+        "bw2_flag": "0x30EE"
+      },
+      {
+        "species": "Tornadus",
+        "species_id": 641,
+        "bw2_zone": 198,
+        "bw2_flag": "0x30DE"
+      },
+      {
+        "species": "Thundurus",
+        "species_id": 642,
+        "bw2_zone": 345,
+        "bw2_flag": "0x30DF"
+      },
+      {
+        "species": "Tapu Bulu",
+        "species_id": 969,
+        "bw2_zone": 376,
+        "bw2_flag": "0x317B"
+      },
+      {
+        "species": "Enamorus",
+        "species_id": 1030,
+        "bw2_zone": 374,
+        "bw2_flag": "0x318B"
+      },
+      {
+        "species": "Tapu Fini",
+        "species_id": 966,
+        "bw2_zone": 247,
+        "bw2_flag": "0x317C"
       }
     ],
     "johto_exclusive": [

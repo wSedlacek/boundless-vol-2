@@ -216,8 +216,8 @@ void vol3_bw1_gyms_tick(Field *field)
     GameData *gd = (gsys != NULL) ? GSYS_GetGameData(gsys) : NULL;
 
     vol3_ui_events_tick(field);
+    vol3_campaign_check_final_save(gsys, gd);
     if (!vol3_is_bw1_era()) {
-        vol3_campaign_check_final_save(gsys, gd);
         if (gd && vol3_save_take_reunion()) {
             (void)vol3_campaign_deposit_legacy_box_to_pc(gd, GameData_GetBoxSaveAccessor(gd));
         }

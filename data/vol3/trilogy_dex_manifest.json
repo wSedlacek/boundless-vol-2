@@ -1,21 +1,21 @@
 {
   "schema": 2,
-  "description": "Boundless Vol. 3 Trilogy 100% Gen 1-9 (1,025/1,025) Obtainability Manifest & 24-Route 2-Year Ecological Succession Matrix.",
+  "description": "Boundless Vol. 3 Trilogy Gen 1-9 family and encounter coverage Manifest & 24-Route 2-Year Ecological Succession Matrix.",
   "gen1_to_5_summary": {
     "total_species": 649,
     "wild_and_evo_obtainable": 601,
     "legendary_and_mythical_statics": 48,
     "total_obtainable": 649,
-    "bw1_direct_wild_count": 310,
-    "bw2_johto_direct_wild_count": 508,
-    "trilogy_union_wild_count": 525
+    "bw1_direct_wild_count": 360,
+    "bw2_johto_direct_wild_count": 507,
+    "trilogy_union_wild_count": 570
   },
   "gen6_to_9_summary": {
     "total_species": 376,
     "wild_and_evo_obtainable": 314,
     "legendary_paradox_statics": 62,
     "total_obtainable": 376,
-    "bw1_direct_wild_count": 126
+    "bw1_direct_wild_count": 131
   },
   "trilogy_total_summary": {
     "total_species": 1025,
@@ -32,7 +32,7 @@
     "Suicune": "Act III",
     "Lugia": "Act III",
     "Ho-Oh": "Act III",
-    "Celebi": "Act I",
+    "Celebi": "Act II",
     "Regirock": "Act II",
     "Regice": "Act II",
     "Registeel": "Act II",
@@ -41,7 +41,7 @@
     "Kyogre": "Act II",
     "Groudon": "Act II",
     "Rayquaza": "Act III",
-    "Jirachi": "Act I",
+    "Jirachi": "Act II",
     "Deoxys": "Act III",
     "Uxie": "Act II",
     "Mesprit": "Act II",
@@ -61,15 +61,15 @@
     "Cobalion": "Act I",
     "Terrakion": "Act I",
     "Virizion": "Act I",
-    "Tornadus": "Act I",
-    "Thundurus": "Act I",
+    "Tornadus": "Act II",
+    "Thundurus": "Act II",
     "Landorus": "Act I",
     "Reshiram": "Act I",
     "Zekrom": "Act II",
     "Kyurem": "Act I",
     "Keldeo": "Act I",
-    "Meloetta": "Act I",
-    "Genesect": "Act I"
+    "Meloetta": "Act II",
+    "Genesect": "Act II"
   },
   "gen6_to_9_legendary_shrines": [
     "Blacphalon",
@@ -1970,15 +1970,15 @@
       "bw1_encounter_id": 77,
       "bw2_encounter_id": 99,
       "bw1_species": [
-        "Fidough",
+        "Doduo",
+        "Hoothoot",
+        "Hoppip",
         "Lillipup",
         "Maschiff",
-        "Patrat",
-        "Pidove",
-        "Purrloin",
-        "Sewaddle",
-        "Wooloo",
-        "Yamper"
+        "Poochyena",
+        "Snubbull",
+        "Spearow",
+        "Taillow"
       ],
       "bw2_species": [
         "Boltund",
@@ -1992,26 +1992,26 @@
         "Wigglytuff"
       ],
       "familiar_anchors": [
-        "Yamper -> Boltund",
-        "Fidough -> Dachsbun",
+        "Snubbull -> Granbull",
         "Maschiff -> Mabosstiff",
+        "Poochyena -> Mightyena",
         "Lillipup -> Stoutland"
       ],
       "migrated_out": [
-        "Patrat",
-        "Pidove",
-        "Purrloin",
-        "Sewaddle",
-        "Wooloo"
+        "Doduo",
+        "Hoothoot",
+        "Hoppip",
+        "Spearow",
+        "Taillow"
       ],
       "newcomers": [
+        "Boltund",
+        "Dachsbun",
         "Furfrou",
-        "Granbull",
         "Lycanroc",
-        "Mightyena",
         "Wigglytuff"
       ],
-      "succession_note": "BW1 early pups & birds (Lillipup, Fidough, Maschiff, Yamper) matured into Stoutland, Dachsbun, Mabosstiff & Boltund two years later.",
+      "succession_note": "Lillipup and Maschiff grow into Stoutland and Mabosstiff. Dachsbun and Boltund join them on Route 1.",
       "has_vol3_overlay": false
     },
     {
@@ -2020,14 +2020,14 @@
       "bw2_encounter_id": 100,
       "bw1_species": [
         "Blitzle",
-        "Fletchling",
-        "Lechonk",
+        "Cutiefly",
         "Lillipup",
         "Mareep",
-        "Pidove",
-        "Purrloin",
+        "Oddish",
         "Ralts",
-        "Venipede"
+        "Spearow",
+        "Spinarak",
+        "Weedle"
       ],
       "bw2_species": [
         "Ambipom",
@@ -2044,13 +2044,13 @@
       ],
       "migrated_out": [
         "Blitzle",
-        "Fletchling",
-        "Lechonk",
+        "Cutiefly",
         "Mareep",
-        "Pidove",
-        "Purrloin",
+        "Oddish",
         "Ralts",
-        "Venipede"
+        "Spearow",
+        "Spinarak",
+        "Weedle"
       ],
       "newcomers": [
         "Ambipom",
@@ -2061,7 +2061,7 @@
         "Snivy",
         "Watchog"
       ],
-      "succession_note": "BW1 Route 2's Lillipup & Pidove grew into Stoutland & Pidgeot/Watchog alongside Snivy, Furfrou & Dudunsparce.",
+      "succession_note": "BW1 Route 2's Lillipup grew into Stoutland alongside Snivy, Furfrou & Dudunsparce.",
       "has_vol3_overlay": false
     },
     {
@@ -2071,12 +2071,12 @@
       "bw1_species": [
         "Blitzle",
         "Cottonee",
+        "Doduo",
         "Lillipup",
-        "Magnemite",
-        "Nymble",
+        "Luxio",
         "Petilil",
-        "Pidove",
         "Shinx",
+        "Skiploom",
         "Tympole"
       ],
       "bw2_species": [
@@ -2088,22 +2088,23 @@
       ],
       "familiar_anchors": [
         "Lillipup -> Stoutland",
-        "Pidove -> Unfezant",
         "Blitzle -> Zebstrika"
       ],
       "migrated_out": [
         "Cottonee",
-        "Magnemite",
-        "Nymble",
+        "Doduo",
+        "Luxio",
         "Petilil",
         "Shinx",
+        "Skiploom",
         "Tympole"
       ],
       "newcomers": [
         "Ampharos",
+        "Unfezant",
         "Watchog"
       ],
-      "succession_note": "BW1's Blitzle, Lillipup & Pidove evolved into Zebstrika, Stoutland & Unfezant patrolling the Day Care road.",
+      "succession_note": "BW1's Blitzle and Lillipup evolved into Zebstrika and Stoutland patrolling the Day Care road.",
       "has_vol3_overlay": false
     },
     {
@@ -2208,11 +2209,11 @@
         "Applin",
         "Budew",
         "Bulbasaur",
-        "Cottonee",
-        "Morelull",
-        "Petilil",
+        "Cascoon",
+        "Kakuna",
+        "Metapod",
         "Sewaddle",
-        "Tarountula",
+        "Silcoon",
         "Venipede"
       ],
       "bw2_species": [
@@ -2228,26 +2229,27 @@
       ],
       "familiar_anchors": [
         "Sewaddle -> Leavanny",
-        "Petilil -> Lilligant",
         "Venipede -> Scolipede"
       ],
       "migrated_out": [
         "Applin",
         "Budew",
         "Bulbasaur",
-        "Cottonee",
-        "Morelull",
-        "Tarountula"
+        "Cascoon",
+        "Kakuna",
+        "Metapod",
+        "Silcoon"
       ],
       "newcomers": [
         "Breloom",
         "BruteBonnt",
+        "Lilligant",
         "Pawmot",
         "Rillaboom",
         "Rowlet",
         "Zoroark"
       ],
-      "succession_note": "BW1's Sewaddle, Venipede & Petilil evolved into Leavanny, Scolipede & Lilligant alongside Breloom, Rowlet & Zoroark.",
+      "succession_note": "BW1's Sewaddle and Venipede evolved into Leavanny and Scolipede alongside Breloom, Rowlet & Zoroark.",
       "has_vol3_overlay": false
     },
     {
@@ -2255,6 +2257,7 @@
       "bw1_encounter_id": 82,
       "bw2_encounter_id": 104,
       "bw1_species": [
+        "Charcadet",
         "Darumaka",
         "Dwebble",
         "Litleo",
@@ -2262,7 +2265,6 @@
         "Sandshrew",
         "Scraggy",
         "Silicobra",
-        "Timburr",
         "Trapinch"
       ],
       "bw2_species": [
@@ -2285,9 +2287,9 @@
         "Trapinch"
       ],
       "migrated_out": [
+        "Charcadet",
         "Dwebble",
-        "Sandshrew",
-        "Timburr"
+        "Sandshrew"
       ],
       "newcomers": [
         "Bramblin",
@@ -2320,8 +2322,8 @@
         "Gligar",
         "Hippopotas",
         "Klawf",
-        "Orthworm",
-        "Sandslash"
+        "Magnemite",
+        "Orthworm"
       ],
       "familiar_anchors": [
         "Darumaka",
@@ -2341,8 +2343,8 @@
         "Flittle",
         "Gligar",
         "Klawf",
-        "Orthworm",
-        "Sandslash"
+        "Magnemite",
+        "Orthworm"
       ],
       "succession_note": "Darumaka, Dwebble & Hippopotas hold as desert anchors while Klawf, Flittle, Gligar & Orthworm colonize the dunes.",
       "has_vol3_overlay": true
@@ -2398,15 +2400,15 @@
       "bw1_encounter_id": 83,
       "bw2_encounter_id": 106,
       "bw1_species": [
-        "Bunnelby",
         "Eevee",
         "Emolga",
         "Gothita",
-        "Liepard",
+        "Linoone",
         "Minccino",
+        "Munchlax",
+        "Snubbull",
         "Solosis",
-        "Tandemaus",
-        "Trubbish"
+        "Tandemaus"
       ],
       "bw2_species": [
         "Bulbasaur",
@@ -2420,7 +2422,6 @@
         "Treecko"
       ],
       "familiar_anchors": [
-        "Bunnelby",
         "Minccino",
         "Solosis"
       ],
@@ -2428,12 +2429,14 @@
         "Eevee",
         "Emolga",
         "Gothita",
-        "Liepard",
-        "Tandemaus",
-        "Trubbish"
+        "Linoone",
+        "Munchlax",
+        "Snubbull",
+        "Tandemaus"
       ],
       "newcomers": [
         "Bulbasaur",
+        "Bunnelby",
         "Chatot",
         "Cyclizar",
         "Poliwag",
@@ -2452,10 +2455,10 @@
         "Emolga",
         "Gothita",
         "Joltik",
-        "Liepard",
+        "Nidorina",
+        "Nidorino",
         "Solosis",
         "Tadbulb",
-        "Trubbish",
         "Wattrel"
       ],
       "bw2_species": [
@@ -2477,9 +2480,9 @@
       "migrated_out": [
         "Gothita",
         "Joltik",
-        "Liepard",
+        "Nidorina",
+        "Nidorino",
         "Solosis",
-        "Trubbish",
         "Wattrel"
       ],
       "newcomers": [
@@ -2498,13 +2501,13 @@
       "bw1_encounter_id": 108,
       "bw2_encounter_id": 126,
       "bw1_species": [
+        "Cherubi",
         "Cottonee",
-        "Karrablast",
+        "Nuzleaf",
         "Petilil",
         "Phantump",
         "Roselia",
-        "Shelmet",
-        "Swadloon",
+        "Spewpa",
         "Whirlipede",
         "Zorua"
       ],
@@ -2516,19 +2519,19 @@
         "Karrablast",
         "Roselia",
         "Shelmet",
-        "Venonat",
-        "Weedle"
+        "Tympole",
+        "Venonat"
       ],
       "familiar_anchors": [
-        "Karrablast",
-        "Roselia",
-        "Shelmet"
+        "Roselia"
       ],
       "migrated_out": [
+        "Cherubi",
         "Cottonee",
+        "Nuzleaf",
         "Petilil",
         "Phantump",
-        "Swadloon",
+        "Spewpa",
         "Whirlipede",
         "Zorua"
       ],
@@ -2537,10 +2540,12 @@
         "Combee",
         "Foongus",
         "Impidimp",
-        "Venonat",
-        "Weedle"
+        "Karrablast",
+        "Shelmet",
+        "Tympole",
+        "Venonat"
       ],
-      "succession_note": "Roselia, Karrablast & Shelmet remain deep in the grove while Combee, Impidimp, Venonat & Foongus expand.",
+      "succession_note": "Roselia remains deep in the grove while Combee, Impidimp, Venonat & Foongus expand.",
       "has_vol3_overlay": true
     },
     {
@@ -2548,14 +2553,14 @@
       "bw1_encounter_id": 84,
       "bw2_encounter_id": 107,
       "bw1_species": [
-        "Croagunk",
         "Deerling",
+        "Dolliv",
         "Foongus",
-        "Karrablast",
-        "Shelmet",
+        "Ivysaur",
         "Shroodle",
         "Swadloon",
         "Treecko",
+        "Weepinbell",
         "Yanma"
       ],
       "bw2_species": [
@@ -2570,20 +2575,19 @@
         "Yanma"
       ],
       "familiar_anchors": [
+        "Weepinbell -> Bellsprout",
         "Deerling",
         "Yanma"
       ],
       "migrated_out": [
-        "Croagunk",
+        "Dolliv",
         "Foongus",
-        "Karrablast",
-        "Shelmet",
+        "Ivysaur",
         "Shroodle",
         "Swadloon",
         "Treecko"
       ],
       "newcomers": [
-        "Bellsprout",
         "Fomantis",
         "Kangaskhan",
         "Shellos",
@@ -2706,31 +2710,32 @@
       ],
       "bw2_species": [
         "Aron",
-        "Axew",
         "Boldore",
         "Galvantula",
         "Naclstack",
         "Nincada",
         "Noibat",
         "Sableye",
+        "Sawsbuck",
         "Woobat"
       ],
       "familiar_anchors": [
         "Aron",
-        "Axew",
         "Boldore",
         "Noibat",
         "Sableye",
         "Woobat"
       ],
       "migrated_out": [
+        "Axew",
         "Bagon",
         "Gurdurr"
       ],
       "newcomers": [
         "Galvantula",
         "Naclstack",
-        "Nincada"
+        "Nincada",
+        "Sawsbuck"
       ],
       "succession_note": "Boldore, Woobat, Aron, Axew & Noibat remain core cave dwellers while Galvantula, Nincada & Naclstack settled in.",
       "has_vol3_overlay": true
@@ -2740,14 +2745,14 @@
       "bw1_encounter_id": 88,
       "bw2_encounter_id": 111,
       "bw1_species": [
-        "Deerling",
+        "Dartrix",
         "Fletchindr",
-        "Foongus",
         "Rufflet",
         "Skarmory",
+        "Skiddo",
         "Swablu",
         "Torchic",
-        "Tranquill",
+        "Trumbeak",
         "Zebstrika"
       ],
       "bw2_species": [
@@ -2762,26 +2767,28 @@
         "Vigoroth"
       ],
       "familiar_anchors": [
-        "Deerling",
         "Fletchindr",
-        "Foongus",
-        "Deerling -> Sawsbuck",
         "Swablu"
       ],
       "migrated_out": [
+        "Dartrix",
         "Rufflet",
         "Skarmory",
+        "Skiddo",
         "Torchic",
-        "Tranquill",
+        "Trumbeak",
         "Zebstrika"
       ],
       "newcomers": [
         "Corvsquire",
+        "Deerling",
+        "Foongus",
         "Girafarig",
         "Kirlia",
+        "Sawsbuck",
         "Vigoroth"
       ],
-      "succession_note": "Deerling/Sawsbuck, Foongus, Swablu & Fletchinder anchor the misty highlands while Girafarig, Kirlia & Corvisquire moved in.",
+      "succession_note": "Swablu and Fletchinder anchor the misty highlands while Girafarig, Kirlia & Corvisquire moved in.",
       "has_vol3_overlay": true
     },
     {
@@ -2887,12 +2894,12 @@
       "bw1_encounter_id": 94,
       "bw2_encounter_id": 117,
       "bw1_species": [
+        "Brionne",
         "Croagunk",
         "Goomy",
         "Karrablast",
         "Oshawott",
-        "Palpitoad",
-        "Quagsire",
+        "Quaxwell",
         "Shelmet",
         "Stunfisk"
       ],
@@ -2912,22 +2919,23 @@
         "Shelmet -> Accelgor",
         "Karrablast -> Escavalier",
         "Goomy -> Goodra",
-        "Palpitoad -> Seismitoad",
         "Goomy -> Sliggoo",
         "Croagunk -> Toxicroak"
       ],
       "migrated_out": [
+        "Brionne",
         "Oshawott",
-        "Quagsire",
+        "Quaxwell",
         "Stunfisk"
       ],
       "newcomers": [
         "Kecleon",
         "Muk",
+        "Seismitoad",
         "Skuntank",
         "Swalot"
       ],
-      "succession_note": "Palpitoad, Shelmet, Karrablast, Croagunk & Goomy evolved into Seismitoad, Accelgor, Escavalier, Toxicroak & Goodra.",
+      "succession_note": "Shelmet, Karrablast and Goomy evolved into Accelgor, Escavalier and Goodra.",
       "has_vol3_overlay": false
     },
     {
@@ -2986,9 +2994,9 @@
         "Garbodor",
         "Gothorita",
         "Houndoom",
-        "Liepard",
         "Pawniard",
         "Tepig",
+        "Thievul",
         "Toxicroak"
       ],
       "bw2_species": [
@@ -3004,8 +3012,7 @@
       ],
       "familiar_anchors": [
         "Pawniard -> Bisharp",
-        "Garbodor",
-        "Liepard"
+        "Garbodor"
       ],
       "migrated_out": [
         "Cinccino",
@@ -3013,11 +3020,13 @@
         "Gothorita",
         "Houndoom",
         "Tepig",
+        "Thievul",
         "Toxicroak"
       ],
       "newcomers": [
         "Electrode",
         "Falinks",
+        "Liepard",
         "Meowstic",
         "Morpeko",
         "Porygon2",

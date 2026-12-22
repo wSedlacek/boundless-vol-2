@@ -225,8 +225,8 @@
         },
         {
           "slot": 5,
-          "species": 28,
-          "name": "Sandslash",
+          "species": 81,
+          "name": "Magnemite",
           "min_lv": 20,
           "max_lv": 22
         },
@@ -644,7 +644,7 @@
       "bw1_encounter_id": 108,
       "split": 3,
       "name": "Lostlorn Forest (BW2 \u2014 2 Years Later)",
-      "succession_note": "Roselia, Karrablast & Shelmet remain deep in the grove while Combee, Impidimp, Foongus, and Venonat expand after Zoroark's departure.",
+      "succession_note": "Roselia remains deep in the grove while Combee, Impidimp, Foongus, and Venonat expand after Zoroark's departure.",
       "grass_slots": [
         {
           "slot": 0,
@@ -704,15 +704,15 @@
         },
         {
           "slot": 8,
-          "species": 13,
-          "name": "Weedle",
+          "species": 535,
+          "name": "Tympole",
           "min_lv": 20,
           "max_lv": 24
         },
         {
           "slot": 9,
-          "species": 13,
-          "name": "Weedle",
+          "species": 535,
+          "name": "Tympole",
           "min_lv": 20,
           "max_lv": 24
         },
@@ -1076,15 +1076,15 @@
         },
         {
           "slot": 8,
-          "species": 610,
-          "name": "Axew",
+          "species": 586,
+          "name": "Sawsbuck",
           "min_lv": 32,
           "max_lv": 36
         },
         {
           "slot": 9,
-          "species": 610,
-          "name": "Axew",
+          "species": 586,
+          "name": "Sawsbuck",
           "min_lv": 32,
           "max_lv": 36
         },
@@ -1441,29 +1441,29 @@
         },
         {
           "slot": 8,
+          "species": 727,
+          "name": "Obstagoon",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 9,
+          "species": 727,
+          "name": "Obstagoon",
+          "min_lv": 43,
+          "max_lv": 45
+        },
+        {
+          "slot": 10,
           "species": 560,
           "name": "Scrafty",
           "min_lv": 43,
           "max_lv": 45
         },
         {
-          "slot": 9,
+          "slot": 11,
           "species": 510,
           "name": "Liepard",
-          "min_lv": 43,
-          "max_lv": 45
-        },
-        {
-          "slot": 10,
-          "species": 890,
-          "name": "Morpeko",
-          "min_lv": 43,
-          "max_lv": 45
-        },
-        {
-          "slot": 11,
-          "species": 233,
-          "name": "Porygon2",
           "min_lv": 43,
           "max_lv": 45
         }

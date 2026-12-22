@@ -131,7 +131,7 @@
     },
     {
       "name": "Driftveil Drawbridge",
-      "keys": ["v3-lm-driftveil-bridge"],
+      "keys": ["v3-lm-driftveil-bridge", "253"],
       "mark": "route",
       "x": 114,
       "y": 91

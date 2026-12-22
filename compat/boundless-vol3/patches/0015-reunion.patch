@@ -1,0 +1,389 @@
+diff --git a/src/field/player/player_core.c b/src/field/player/player_core.c
+--- a/src/field/player/player_core.c
++++ b/src/field/player/player_core.c
+@@ -282,4 +282,9 @@
+ }
+ 
++void Vol3_SetPlayerCoreSex(FieldPlayerCore *core, u32 sex) {
++    core->sex = sex;
++    FieldPlayerCore_InitModel(core);
++}
++
+ u32 FieldPlayerCore_GetSex(FieldPlayerCore *core) {
+     return core->sex;
+diff --git a/src/field/player/player.c b/src/field/player/player.c
+--- a/src/field/player/player.c
++++ b/src/field/player/player.c
+@@ -220,4 +220,9 @@
+ }
+ 
++void Vol3_SetPlayerSex(FieldPlayer *player, u32 sex) {
++    extern void Vol3_SetPlayerCoreSex(FieldPlayerCore *, u32);
++    Vol3_SetPlayerCoreSex(player->core, sex);
++}
++
+ u32 FieldPlayer_GetSex(FieldPlayer *player) {
+     return FieldPlayerCore_GetSex(player->core);
+diff --git a/src/field/script/script_command_work.c b/src/field/script/script_command_work.c
+--- a/src/field/script/script_command_work.c
++++ b/src/field/script/script_command_work.c
+@@ -2,4 +2,6 @@
+ #include "types.h"
+ #include "constants/arc.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ #include "constants/script_text_banks.h"
+ #include "field/actor/actor.h"
+@@ -269,4 +271,8 @@
+     if (ScriptWork_GetSCRID(FieldScriptEnv_GetScriptWork(env)) == BB2_SELECT_QUICK_MENU_SCRID &&
+         messageId == BB2_SELECT_CLOSE_MSG_ID && value == BB2_SELECT_CLOSE_VALUE) {
++        if (vol3_reunited()) {
++            bb2_select_load_ascii(expanded, vol3_playing_hilbert() ? "Play as Rosa" : "Play as Hilbert");
++            AppendListMenuOption(menu->options, expanded, VOL3_SWITCH_TRAINER, env->heapId);
++        }
+         int autoFastFwd = NitroPort_Option(NITRO_OPT_AUTO_FAST_FORWARD) != 0;
+         bb2_select_load_ascii(expanded,
+@@ -365,4 +371,9 @@
+     }
+ #if defined(SDK_PORT_3DS)
++    if (ScriptWork_GetSCRID(FieldScriptEnv_GetScriptWork(env)) == BB2_SELECT_QUICK_MENU_SCRID &&
++        result == VOL3_SWITCH_TRAINER) {
++        vol3_switch_trainer(FieldScriptEnv_GetGameSystem(env));
++        result = BB2_SELECT_CLOSE_VALUE;
++    }
+     if (result == BB2_SELECT_OPT_AUTO_FAST_FORWARD) {
+         int nextOn = NitroPort_Option(NITRO_OPT_AUTO_FAST_FORWARD) ? 0 : 1;
+diff --git a/src/communication/communication_field_trade.c b/src/communication/communication_field_trade.c
+--- a/src/communication/communication_field_trade.c
++++ b/src/communication/communication_field_trade.c
+@@ -31,5 +31,7 @@
+     input->heapId = heapId;
+     input->offerIndex = offerIndex;
+-    input->offerData = GFL_ArcSystemReadHeapNewRange(0xa3, offerIndex, heapId, 0, sizeof(FieldTradeOfferData));
++    extern _Bool vol3_is_bw1_era(void);
++    u32 record = vol3_is_bw1_era() ? 35u + offerIndex : offerIndex;
++    input->offerData = GFL_ArcSystemReadHeapNewRange(0xa3, record, heapId, 0, sizeof(FieldTradeOfferData));
+     input->tradeData = GFL_HeapAllocate(heapId, sizeof(PartyPkm), FALSE, "fld_trade.c", 0x67);
+     input->trainer = PlayerInfo_Create(heapId);
+diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
+--- a/src/field/event/event_proc_link.c
++++ b/src/field/event/event_proc_link.c
+@@ -1,4 +1,6 @@
+ // The ROM names this file event_field_proclink.c.
+ #include "types.h"
++#include "vol3_campaign.h"
++#include "constants/zones.h"
+ #include "app/bag/bag.h"
+ #include "app/battle_recorder/battle_recorder.h"
+@@ -561,4 +563,9 @@
+         work->input->eventId = param->result - 11;
+         return FIELD_APP_RESULT_HM_EVENT;
++    case VOL3_TIME_TRAVEL:
++        if (!vol3_prepare_partner(gameData)) return FIELD_APP_RESULT_EXIT;
++        vol3_open_time_map();
++        work->nextAppId = FIELD_APP_TOWNMAP;
++        return FIELD_APP_RESULT_NEXT;
+     case 15:
+         work->nextAppId = FIELD_APP_TOWNMAP;
+@@ -893,5 +899,10 @@
+     param->zoneId = PlayerState_GetZoneID(playerState);
+     param->escapeZoneId = GameData_GetEscapeRopeZone(gameData)->zoneId;
+-    if (work->input->appId == FIELD_APP_PARTY_LIST) {
++    param->result = TOWNMAP_RESULT_RETURN;
++    if (vol3_time_map_open()) {
++        param->zoneId = vol3_map_is_past() ? VOL3_BW1_NUVEMA_EXT_ZONE : ZONE_ASPERTIA_CITY;
++        param->escapeZoneId = param->zoneId;
++        param->mode = TOWNMAP_MODE_FLY;
++    } else if (work->input->appId == FIELD_APP_PARTY_LIST) {
+         param->mode = TOWNMAP_MODE_FLY;
+     } else if (EventFly_Check(&work->action) == 0 &&
+@@ -901,4 +912,7 @@
+         param->mode = TOWNMAP_MODE_VIEW;
+     }
++    if (!vol3_time_map_open() && param->mode == TOWNMAP_MODE_FLY && vol3_can_travel(gameData)) {
++        vol3_enable_map_toggle();
++    }
+     return param;
+ }
+@@ -907,4 +922,16 @@
+     TownMapParam *param = data;
+ 
++    if (param->result == VOL3_MAP_CHANGE_ERA) {
++        vol3_toggle_time_map();
++        work->nextAppId = FIELD_APP_TOWNMAP;
++        return FIELD_APP_RESULT_NEXT;
++    }
++    bool travel = vol3_time_map_open();
++    vol3_close_time_map();
++    if (travel && param->result == TOWNMAP_RESULT_FLY) {
++        work->input->eventId = HM_EVENT_FLY;
++        work->input->eventValue = VOL3_TRAVEL_TARGET | param->zoneId;
++        return FIELD_APP_RESULT_HM_EVENT;
++    }
+     if (param->result == TOWNMAP_RESULT_FLY &&
+         (work->input->appId == FIELD_APP_PARTY_LIST || work->input->appId == FIELD_APP_BAG ||
+diff --git a/src/app/town_map/town_map.c b/src/app/town_map/town_map.c
+--- a/src/app/town_map/town_map.c
++++ b/src/app/town_map/town_map.c
+@@ -370,5 +370,5 @@
+     work->param = param;
+     // Act I has BW1's single-region map and none of the dual-region map's pan, zoom and limits
+-    work->initialPanPending = !vol3_is_bw1_era();
++    work->initialPanPending = !vol3_map_is_past();
+     if (work->param->mode != TOWNMAP_MODE_FLY_ALL) {
+         all = FALSE;
+@@ -384,5 +384,14 @@
+                                   work->font, work->messageData, 0, 21, 24, 3, HEAPID_TOWNMAP);
+         GFL_TextRndUpdateColorIndexLUT(15, 1, 0);
+-        TownMapMessageWindow_Print(&work->messageWindow, TownMap_Text_FlyWhere, 16, 0);
++        if (vol3_map_can_toggle()) {
++            static const u16 past[] = { 'T','r','a','v','e','l',' ',' ','P','a','s','t',' ',' ','R',':',' ','E','r','a',0xffff };
++            static const u16 future[] = { 'T','r','a','v','e','l',' ',' ','F','u','t','u','r','e',' ',' ','R',':',' ','E','r','a',0xffff };
++            StringBuf *hint = GFL_StringBufCreate(24, HEAPID_TOWNMAP);
++            GFL_StringBufLoadString(hint, vol3_map_is_past() ? past : future);
++            TownMapMessageWindow_PrintStringBuf(&work->messageWindow, hint, 8, 0);
++            GFL_StringBufFree(hint);
++        } else {
++            TownMapMessageWindow_Print(&work->messageWindow, TownMap_Text_FlyWhere, 16, 0);
++        }
+         GFL_TextRndResetColorIndexLUT();
+     }
+@@ -569,7 +578,14 @@
+     BOOL scrolled = FALSE;
+ 
++    if (vol3_map_can_toggle() && (GCTX_HIDGetPressedKeys() & PAD_BUTTON_R)) {
++        work->param->result = VOL3_MAP_CHANGE_ERA;
++        GFL_SoundSEPlay(SEQ_SE_DECIDE1);
++        TownMapSequence_SetNext(seq, TownMap_SequenceFadeOut);
++        return;
++    }
++
+     if (!TownMapAppBar_IsTouching(&work->appBar)) {
+         // Dual-region 512px map pans at both 1x and 2x zoom (AL4 0x0221678c)
+-        if ((work->zoomed || !vol3_is_bw1_era()) && !TownMapMap_IsMoving(&work->map)) {
++        if ((work->zoomed || !vol3_map_is_past()) && !TownMapMap_IsMoving(&work->map)) {
+             TownMapPoint pos;
+             TownMapPoint scroll = { 0, 0 };
+@@ -699,5 +715,5 @@
+ 
+             TownMapCursor_GetPosition(&work->cursor, &pos);
+-            if (vol3_is_bw1_era()) {
++            if (vol3_map_is_past()) {
+                 TownMapMap_StartZoom(&work->map, 2 * FX32_ONE, &sTownMapCenter, &pos);
+             } else {
+@@ -726,5 +742,5 @@
+ 
+             TownMapCursor_GetPosition(&work->cursor, &pos);
+-            if (vol3_is_bw1_era()) {
++            if (vol3_map_is_past()) {
+                 TownMapMap_GetPosition(&work->map, &pos);
+                 pos.x += TOWNMAP_CENTER_X;
+@@ -1060,15 +1076,15 @@
+ 
+     MI_CpuFill8(places, 0, sizeof(TownMapPlaces));
+-    places->count = vol3_is_bw1_era() ? VOL3_BW1_TOWNMAP_PLACE_COUNT : 138 - 1;
++    places->count = vol3_map_is_past() ? VOL3_BW1_TOWNMAP_PLACE_COUNT : 138 - 1;
+     places->gameData = gameData;
+     places->places = GFL_HeapAllocate(heapId, places->count * sizeof(TownMapPlace), FALSE, "townmap.c", 2261);
+     MI_CpuFill8(places->places, 0, places->count * sizeof(TownMapPlace));
+     TownMapGraphic_GetResource(graphic, &chars, &cellAnims, &pltt);
+-    for (i = 0; i < (vol3_is_bw1_era() ? VOL3_BW1_TOWNMAP_PLACE_COUNT : 138); i++) {
++    for (i = 0; i < (vol3_map_is_past() ? VOL3_BW1_TOWNMAP_PLACE_COUNT : 138); i++) {
+         u32 offset = 0;
+         u16 zone = TownMapData_GetParam(data, i, TOWNMAP_PARAM_ZONE);
+ 
+         // Black City's place is followed by White Forest's, which is shown in its stead
+-        if (zone == ZONE_BLACK_CITY && !vol3_is_bw1_era()) {
++        if (zone == ZONE_BLACK_CITY && !vol3_map_is_past()) {
+             switch (GameData_GetMyCity(gameData)) {
+             case CITY_BLACK_CITY:
+@@ -1120,5 +1136,5 @@
+     TownMapPoint scroll;
+ 
+-    if (vol3_is_bw1_era()) {
++    if (vol3_map_is_past()) {
+         places->limitTop = scale == FX32_ONE ? 0 : TOWNMAP_PLACES_TOP;
+         places->limitLeft = scale == FX32_ONE ? 0 : TOWNMAP_SCROLL_LEFT;
+@@ -1573,10 +1589,10 @@
+         map->pos.x = map->start.x + ((moveX * map->frame / TOWNMAP_ZOOM_FRAMES) >> FX32_SHIFT);
+         map->pos.y = map->start.y + ((moveY * map->frame / TOWNMAP_ZOOM_FRAMES) >> FX32_SHIFT);
+-        if (vol3_is_bw1_era() && map->scaleEnd == FX32_ONE) {
++        if (vol3_map_is_past() && map->scaleEnd == FX32_ONE) {
+             map->limitTop = TOWNMAP_SCROLL_TOP - TOWNMAP_SCROLL_TOP / TOWNMAP_ZOOM_FRAMES * map->frame;
+             map->limitBottom = TOWNMAP_SCROLL_BOTTOM - TOWNMAP_SCROLL_BOTTOM / TOWNMAP_ZOOM_FRAMES * map->frame;
+             map->limitLeft = TOWNMAP_SCROLL_LEFT - TOWNMAP_SCROLL_LEFT / TOWNMAP_ZOOM_FRAMES * map->frame;
+             map->limitRight = TOWNMAP_SCROLL_RIGHT - TOWNMAP_SCROLL_RIGHT / TOWNMAP_ZOOM_FRAMES * map->frame;
+-        } else if (vol3_is_bw1_era()) {
++        } else if (vol3_map_is_past()) {
+             map->limitTop = TOWNMAP_SCROLL_TOP / TOWNMAP_ZOOM_FRAMES * map->frame;
+             map->limitBottom = TOWNMAP_SCROLL_BOTTOM / TOWNMAP_ZOOM_FRAMES * map->frame;
+@@ -1598,5 +1614,5 @@
+             map->scale = map->scaleEnd;
+             map->pos = map->end;
+-            if (vol3_is_bw1_era()) {
++            if (vol3_map_is_past()) {
+                 if (map->scale == FX32_ONE) {
+                     TownMapMap_SetLimits(map, 0, 0, 0, 0);
+diff --git a/src/app/town_map/town_map_graphic.c b/src/app/town_map/town_map_graphic.c
+--- a/src/app/town_map/town_map_graphic.c
++++ b/src/app/town_map/town_map_graphic.c
+@@ -195,5 +195,5 @@
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_TOWNMAP_GRA, heapId);
+-    if (vol3_is_bw1_era()) {
++    if (vol3_map_is_past()) {
+         // Act I: BW1's single-region map (its 256-color palettes in the slots of BG3 and BG2)
+         GFL_G2DIOLoadArcNCLRDefault(arc, 0, 2, 0x6000, 0x2000, heapId);
+diff --git a/src/app/town_map/town_map_util.c b/src/app/town_map/town_map_util.c
+--- a/src/app/town_map/town_map_util.c
++++ b/src/app/town_map/town_map_util.c
+@@ -83,6 +83,9 @@
+         return FALSE;
+     }
+-    if (vol3_is_bw1_era() && flag < VOL3_BW1_FLAG_COUNT) {
++    if (vol3_map_is_past() && flag < VOL3_BW1_FLAG_COUNT) {
+         return EventWork_FlagGet(eventWork, (u16)(VOL3_BW1_FLAG_BASE + flag));
++    }
++    if (vol3_is_bw1_era() && !vol3_map_is_past() && flag < EVENT_FLAG_SAVED_COUNT) {
++        return (vol3_save_get_state()->other_events[offsetof(EventWork, flags) + flag / 8] >> (flag % 8)) & 1;
+     }
+     return EventWork_FlagGet(eventWork, flag);
+diff --git a/src/app/party_list/party_list_menu.c b/src/app/party_list/party_list_menu.c
+--- a/src/app/party_list/party_list_menu.c
++++ b/src/app/party_list/party_list_menu.c
+@@ -6,4 +6,7 @@
+ #include "constants/arc.h"
+ #include "constants/pokemon.h"
++#include "constants/species.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ #include "constants/text_banks.h"
+ #include "gfl/archive/archive_arc_util.h"
+@@ -22,5 +25,5 @@
+ // 6 back, 7 select, 8 joining or leaving a battle's order, 9 give, 10 take, 11 choose, 12 read, 13 take mail,
+ // 14 yes, 15 no, 16 to 19 the moves, and 16 also ends a list, 20 join, 21 leave, 22 and 23 move an item or mail
+-#define PARTY_LIST_MENU_MAX 8
++#define PARTY_LIST_MENU_MAX 9
+ 
+ struct PokemonListMenu {
+@@ -108,5 +111,5 @@
+     setup.y = 24;
+     setup.width = 13;
+-    setup.height = 3;
++    setup.height = menu->count > 8 ? 2 : 3;
+     GCTX_HIDSetUsingTouch(work->touch);
+     menu->taskMenu = AppTaskMenu_Create(&setup, work->taskMenuResource);
+@@ -191,4 +194,7 @@
+             u8 slot;
+ 
++            if (vol3_reunited() && PokemonParty_GetParam(work->pkm, PKM_PARAM_SPECIES, NULL) == SPECIES_CELEBI) {
++                menu->items[menu->count++] = VOL3_TIME_TRAVEL;
++            }
+             for (slot = 0; slot < 4; slot++) {
+                 if (PokemonList_GetHMResult(work->pkm, slot) != 0) {
+@@ -282,5 +288,6 @@
+     for (i = 0; i < menu->count; i++) {
+         menu->entries[i].str = PokemonListMenu_GetItemName(work, menu, menu->items[i]);
+-        if (menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3 &&
++        if ((menu->items[i] == VOL3_TIME_TRAVEL ||
++             (menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3)) &&
+             work->param->mode != PARTY_LIST_MODE_USE_ITEM) {
+             menu->entries[i].color = 0x35e0;
+@@ -295,5 +302,9 @@
+     StringBuf *str;
+ 
+-    if (item >= PARTY_LIST_MENU_MOVE1 && item <= PARTY_LIST_MENU_MOVE1 + 3) {
++    if (item == VOL3_TIME_TRAVEL) {
++        static const u16 label[] = { 'T','i','m','e',' ','T','r','a','v','e','l',0xffff };
++        str = GFL_StringBufCreate(16, work->heapId);
++        GFL_StringBufLoadString(str, label);
++    } else if (item >= PARTY_LIST_MENU_MOVE1 && item <= PARTY_LIST_MENU_MOVE1 + 3) {
+         u32 move = PokemonParty_GetParam(work->pkm, PKM_PARAM_MOVE1 + item - PARTY_LIST_MENU_MOVE1, NULL);
+         MessageData *moveNames =
+diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
+--- a/src/app/party_list/party_list_system.c
++++ b/src/app/party_list/party_list_system.c
+@@ -1,4 +1,5 @@
+ #include "app/party_list/party_list.h"
+ #include "bb2_overworld.h"
++#include "vol3_campaign.h"
+ #include "bb2_nuzlocke.h"
+ #include "bb2_ui.h"
+@@ -2651,4 +2652,13 @@
+         work->param->result = PARTY_LIST_RESULT_DONE;
+         break;
++    case VOL3_TIME_TRAVEL:
++        if (EventFly_Check(&work->param->action) != PARTY_LIST_HM_CHECK_ALLOWED) {
++            PokemonList_ShowMessage(work, PartyList_Text_CantUseHere, TRUE, PokemonList_MessageDoneSelect);
++        } else {
++            work->state = PARTY_LIST_STATE_EXIT_WAIT_BUTTON;
++            work->param->index = work->cursorPos;
++            work->param->result = VOL3_TIME_TRAVEL;
++        }
++        break;
+     case PARTY_LIST_MENU_MOVE1:
+     case PARTY_LIST_MENU_MOVE2:
+diff --git a/src/system/ui/ui_app_task_menu.c b/src/system/ui/ui_app_task_menu.c
+--- a/src/system/ui/ui_app_task_menu.c
++++ b/src/system/ui/ui_app_task_menu.c
+@@ -232,5 +232,6 @@
+                                                    menu->init.height, menu->res->palette + 1, TRUE);
+         AppTaskMenu_DrawFrame(menu->windows[i], res, menu->items[i].type);
+-        PrintQueue_PrintColor(res->queue, BmpWindow_GetBitmap(menu->windows[i]), TEXT_X, TEXT_Y, menu->items[i].str,
++        PrintQueue_PrintColor(res->queue, BmpWindow_GetBitmap(menu->windows[i]), TEXT_X,
++                              menu->init.height == 2 ? 0 : TEXT_Y, menu->items[i].str,
+                               res->font, menu->items[i].color);
+         BmpWindow_Transfer(menu->windows[i]);
+@@ -388,5 +389,6 @@
+     u8 y;
+     u8 i;
+-    TouchRect rects[APP_TASKMENU_ITEM_MAX + 1];
++    // Celebi with four field moves can show a ninth row, plus the touch sentinel.
++    TouchRect rects[APP_TASKMENU_ITEM_MAX + 2];
+     s32 hit;
+ 
+diff --git a/src/field/event/event_hm_event.c b/src/field/event/event_hm_event.c
+--- a/src/field/event/event_hm_event.c
++++ b/src/field/event/event_hm_event.c
+@@ -6,4 +6,5 @@
+ #include "app/party_list/party_list.h"
+ #include "constants/moves.h"
++#include "vol3_campaign.h"
+ #include "constants/obj_codes.h"
+ #include "field/actor/actor.h"
+@@ -316,4 +317,7 @@
+ 
+ GameEvent *EventFly_Create(HiddenEventArgs *args, PlayerActionPossibilities *context) {
++    if (args->value & VOL3_TRAVEL_TARGET) {
++        return EventMapChangeTimeTravel_Create(context->gsys, (u16)args->value);
++    }
+     GameBeacon_BroadcastFieldMove(MOVE_FLY);
+     return EventFly_CreateMapChangeEvent(context->gsys, context->field, args->value);
+diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
+--- a/src/field/event/event_map_change.c
++++ b/src/field/event/event_map_change.c
+@@ -1317,9 +1317,14 @@
+ GameEvent *EventMapChangeTeleport_Create(GameSystem *gsys) {
+     u16 returnLocation = GetReturnLocationIdx(GSYS_GetGameData(gsys));
++    return EventMapChangeTimeTravel_Create(gsys, GetRespawnZoneMainZone(returnLocation));
++}
++
++GameEvent *EventMapChangeTimeTravel_Create(GameSystem *gsys, u16 zone) {
+     GameEvent *event = GameEvent_Create(gsys, NULL, EventMapChangeTeleport_Callback, sizeof(EventMapChange));
+     EventMapChange *work = GameEvent_GetData(event);
+ 
+     InitMapChangeEvent(work, gsys);
+-    LoadZoneSpawnInfoCheckRail(&work->spawn, GetRespawnZoneMainZone(returnLocation));
++    vol3_travel_to_era(work->gameData, zone);
++    LoadZoneSpawnInfoCheckRail(&work->spawn, zone);
+     work->spawn.changeType = ZONE_SPAWN_CHANGE_TYPE_POSITION;
+     work->departureTransitionType = WARP_TRANSITION_NONE;
+diff --git a/include/field/event/event_map_change.h b/include/field/event/event_map_change.h
+--- a/include/field/event/event_map_change.h
++++ b/include/field/event/event_map_change.h
+@@ -23,4 +23,5 @@
+ GameEvent *EventMapChangeDig_Create(GameSystem *gsys);
+ GameEvent *EventMapChangeTeleport_Create(GameSystem *gsys);
++GameEvent *EventMapChangeTimeTravel_Create(GameSystem *gsys, u16 zone);
+ GameEvent *EventMapChangeDiveOut_Create(GameSystem *gsys);
+ GameEvent *EventMapChangeDiveIn_Create(GameSystem *gsys, u16 zoneId);

@@ -158,10 +158,19 @@ describe('Boundless Black 2 1 MiB Living Dex Organizer', () => {
     const save = new Uint8Array(2 ** 21);
     save.set(makeSyntheticBb2Save());
     save.fill(0x45, 0x0f_c0_00);
+    const campaign = Buffer.from(save.buffer, 0xf_c0_00, 8192);
+    campaign.write('V3BW');
+    campaign.writeUInt16LE(3, 4);
+    const digest = createHash('sha256').update(campaign.subarray(0, 2948)).digest();
+    campaign.set(digest, 2948);
+    const marker = (raw: Uint8Array) =>
+      createHash('sha256').update(slotHash(raw)).update(digest).digest().subarray(0, 16);
+    campaign.set(marker(save), 8176);
     const expected = save.slice(0x0f_c0_00);
     const plan = planLivingDexSort(save, (sp) => sp);
     expect(plan.hasDsvTrailer).toBe(false);
     const out = exportLivingDexSave(save, plan);
+    expected.set(marker(out), 8176);
     expect(out.slice(0x0f_c0_00)).toEqual(expected);
   });
   test('preserves DeSmuME .dsv footer verbatim on export', () => {

@@ -166,30 +166,6 @@ index a844182..6ef7bc2 100644
      return FALSE;
  }
  
-diff --git a/src/gfl/save/save_backup_system.c b/src/gfl/save/save_backup_system.c
-index b2b77ee..7db3e87 100644
---- a/src/gfl/save/save_backup_system.c
-+++ b/src/gfl/save/save_backup_system.c
-@@ -812,7 +812,6 @@ static void SaveData_BeginSave(SaveData *sv, BOOL blockSleep) {
-     NitroPort_CardBeginBatch();
- #endif
-     vol3_save_set_flash_io(bb2_host_flash_read, bb2_host_flash_write);
--    (void)vol3_save_write_to_flash(bb2_host_flash_write);
- }
- 
- static void SaveData_CompareWithCard(SaveData *sv, u32 *changed, u32 *total) {
-@@ -933,6 +932,11 @@ static u32 SaveData_SaveStepSingle(SaveData *sv, BOOL *passEnded) {
-     u32 res;
-     bb2_make_save_ctx(sv, &bctx);
-     res = bb2_on_save_step_single(&bctx, &pe);
-+    /* Only the completed main save can publish a pending chapter on Continue. */
-+    if (res == SAVE_RESULT_OK && sv->mainOffset != sv->backupOffset &&
-+        !vol3_save_write_to_flash(bb2_host_flash_write)) {
-+        res = SAVE_RESULT_NG;
-+    }
-     *passEnded = pe ? TRUE : FALSE;
-     return res;
- }
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
 index 02b72a7..2d0c663 100644
 --- a/src/system/game/game_event_work.c

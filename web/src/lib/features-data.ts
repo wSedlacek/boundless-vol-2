@@ -1154,6 +1154,15 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
               'Revisit Unova two years later to see which Pokémon stayed, evolved or moved away, and which species arrived.',
           },
           {
+            id: 'vol3-travel',
+            name: 'Time Travel',
+            layer: 'vol3',
+            category: 'vol3-reunion',
+            blurb: 'After the reunion, use Select to switch between Hilbert and Rosa.',
+            details:
+              'Choose Time Travel from Celebi’s party menu to open the other era’s map. Press R to toggle eras. Celebi can use Time Travel with any moveset and cannot be released.',
+          },
+          {
             id: 'vol3-vault',
             name: 'PC Vault',
             layer: 'vol3',

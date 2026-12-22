@@ -16,7 +16,14 @@
   "bw1_postgame_cap": 75,
   "global_bw1_trainer_policy": {
     "min_ai_flags": 7,
-    "fair_opening_rival_tids": [53, 54, 55, 59, 60, 61],
+    "fair_opening_rival_tids": [
+      53,
+      54,
+      55,
+      59,
+      60,
+      61
+    ],
     "tr3d_total_trainers": 1960,
     "route_level_curve_deltas": [
       {
@@ -61,13 +68,13 @@
           "item": 155,
           "item_name": "Oran Berry",
           "moves": [
-            526,
+            281,
             36,
             44,
             608
           ],
           "move_names": [
-            "Work Up",
+            "Yawn",
             "Take Down",
             "Bite",
             "Baby-Doll Eyes"
@@ -117,7 +124,28 @@
           "iv_byte": 150,
           "ability_slot": 3
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 322,
+        "species_name": "Numel",
+        "level": 13,
+        "item": 155,
+        "item_name": "Oran Berry",
+        "moves": [
+          52,
+          341,
+          281,
+          33
+        ],
+        "move_names": [
+          "Ember",
+          "Mud Shot",
+          "Yawn",
+          "Tackle"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 12,
@@ -133,13 +161,13 @@
           "item": 155,
           "item_name": "Oran Berry",
           "moves": [
-            526,
+            281,
             36,
             44,
             608
           ],
           "move_names": [
-            "Work Up",
+            "Yawn",
             "Take Down",
             "Bite",
             "Baby-Doll Eyes"
@@ -189,7 +217,28 @@
           "iv_byte": 150,
           "ability_slot": 3
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 546,
+        "species_name": "Cottonee",
+        "level": 13,
+        "item": 155,
+        "item_name": "Oran Berry",
+        "moves": [
+          72,
+          78,
+          73,
+          74
+        ],
+        "move_names": [
+          "Mega Drain",
+          "Stun Spore",
+          "Leech Seed",
+          "Growth"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 13,
@@ -205,13 +254,13 @@
           "item": 155,
           "item_name": "Oran Berry",
           "moves": [
-            526,
+            281,
             36,
             44,
             608
           ],
           "move_names": [
-            "Work Up",
+            "Yawn",
             "Take Down",
             "Bite",
             "Baby-Doll Eyes"
@@ -261,7 +310,28 @@
           "iv_byte": 150,
           "ability_slot": 3
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 278,
+        "species_name": "Wingull",
+        "level": 13,
+        "item": 155,
+        "item_name": "Oran Berry",
+        "moves": [
+          55,
+          17,
+          48,
+          98
+        ],
+        "move_names": [
+          "Water Gun",
+          "Wing Attack",
+          "Supersonic",
+          "Quick Attack"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 21,
@@ -333,14 +403,35 @@
           "iv_byte": 170,
           "ability_slot": 3
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 585,
+        "species_name": "Deerling",
+        "level": 19,
+        "item": 155,
+        "item_name": "Oran Berry",
+        "moves": [
+          24,
+          73,
+          185,
+          36
+        ],
+        "move_names": [
+          "Double Kick",
+          "Leech Seed",
+          "Faint Attack",
+          "Take Down"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 22,
       "name": "Leader Burgh",
       "ai_flags": 7,
       "tier": "boss_mid",
-      "lesson": "Sticky Web / Speed Boost escalation (Mega Scolipede Ace)",
+      "lesson": "Stealth Rock / Struggle Bug escalation (Mega Scolipede Ace)",
       "roster": [
         {
           "species": 557,
@@ -426,14 +517,35 @@
           "iv_byte": 200,
           "ability_slot": 3
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 595,
+        "species_name": "Joltik",
+        "level": 23,
+        "item": 155,
+        "item_name": "Oran Berry",
+        "moves": [
+          527,
+          450,
+          86,
+          521
+        ],
+        "move_names": [
+          "Electroweb",
+          "Bug Bite",
+          "Thunder Wave",
+          "Volt Switch"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 23,
       "name": "Leader Elesa",
       "ai_flags": 7,
       "tier": "boss_mid",
-      "lesson": "Volt Switch momentum & Intimidate cycling (Mega Manectric Ace)",
+      "lesson": "Encore, burns and Hex (Mega Manectric Ace)",
       "roster": [
         {
           "species": 587,
@@ -442,13 +554,13 @@
           "item": 195,
           "item_name": "Charti Berry",
           "moves": [
-            521,
+            86,
             512,
             227,
             113
           ],
           "move_names": [
-            "Volt Switch",
+            "Thunder Wave",
             "Acrobatics",
             "Encore",
             "Light Screen"
@@ -463,13 +575,13 @@
           "item": 158,
           "item_name": "Sitrus Berry",
           "moves": [
-            521,
+            435,
             506,
             261,
             109
           ],
           "move_names": [
-            "Volt Switch",
+            "Discharge",
             "Hex",
             "Will-O-Wisp",
             "Confuse Ray"
@@ -484,13 +596,13 @@
           "item": 191,
           "item_name": "Shuca Berry",
           "moves": [
-            521,
+            228,
             488,
             209,
             98
           ],
           "move_names": [
-            "Volt Switch",
+            "Pursuit",
             "Flame Charge",
             "Spark",
             "Quick Attack"
@@ -505,13 +617,13 @@
           "item": 665,
           "item_name": "Manectite",
           "moves": [
-            521,
+            86,
             85,
             53,
             555
           ],
           "move_names": [
-            "Volt Switch",
+            "Thunder Wave",
             "Thunderbolt",
             "Flamethrower",
             "Snarl"
@@ -519,14 +631,35 @@
           "iv_byte": 215,
           "ability_slot": 2
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 170,
+        "species_name": "Chinchou",
+        "level": 28,
+        "item": 538,
+        "item_name": "Eviolite",
+        "moves": [
+          503,
+          109,
+          86,
+          58
+        ],
+        "move_names": [
+          "Scald",
+          "Confuse Ray",
+          "Thunder Wave",
+          "Ice Beam"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 24,
       "name": "Leader Clay",
       "ai_flags": 7,
       "tier": "boss_mid",
-      "lesson": "Sandstorm hazard & Trick Room Ground wallbreaking (Mega Camerupt Ace)",
+      "lesson": "Reflect & Trick Room Ground wallbreaking (Mega Camerupt Ace)",
       "roster": [
         {
           "species": 552,
@@ -535,13 +668,13 @@
           "item": 275,
           "item_name": "Focus Sash",
           "moves": [
-            201,
+            269,
             242,
             523,
             317
           ],
           "move_names": [
-            "Sandstorm",
+            "Taunt",
             "Crunch",
             "Bulldoze",
             "Rock Tomb"
@@ -633,14 +766,35 @@
           "iv_byte": 225,
           "ability_slot": 2
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 207,
+        "species_name": "Gligar",
+        "level": 33,
+        "item": 272,
+        "item_name": "Toxic Orb",
+        "moves": [
+          332,
+          523,
+          369,
+          355
+        ],
+        "move_names": [
+          "Aerial Ace",
+          "Bulldoze",
+          "U-turn",
+          "Roost"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 25,
       "name": "Leader Skyla",
       "ai_flags": 7,
       "tier": "boss_mid",
-      "lesson": "Tailwind speed control & Flying hyper-offense (Mega Aerodactyl Ace)",
+      "lesson": "Item removal, Spikes and Acrobatics (Mega Aerodactyl Ace)",
       "roster": [
         {
           "species": 528,
@@ -649,16 +803,16 @@
           "item": 275,
           "item_name": "Focus Sash",
           "moves": [
-            366,
+            282,
             403,
             94,
-            347
+            269
           ],
           "move_names": [
-            "Tailwind",
+            "Knock Off",
             "Air Slash",
             "Psychic",
-            "Calm Mind"
+            "Taunt"
           ],
           "iv_byte": 205,
           "ability_slot": 3
@@ -747,14 +901,35 @@
           "iv_byte": 230,
           "ability_slot": 1
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 226,
+        "species_name": "Mantine",
+        "level": 38,
+        "item": 158,
+        "item_name": "Sitrus Berry",
+        "moves": [
+          503,
+          403,
+          114,
+          355
+        ],
+        "move_names": [
+          "Scald",
+          "Air Slash",
+          "Haze",
+          "Roost"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 131,
       "name": "Leader Brycen",
       "ai_flags": 7,
       "tier": "boss_late",
-      "lesson": "Hail/Snow Aurora Veil & Blizzard speed traps (Mega Froslass Ace)",
+      "lesson": "Reflect / Freeze-Dry & Blizzard speed traps (Mega Froslass Ace)",
       "roster": [
         {
           "species": 584,
@@ -861,14 +1036,35 @@
           "iv_byte": 235,
           "ability_slot": 3
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 473,
+        "species_name": "Mamoswine",
+        "level": 42,
+        "item": 270,
+        "item_name": "Life Orb",
+        "moves": [
+          89,
+          420,
+          157,
+          556
+        ],
+        "move_names": [
+          "Earthquake",
+          "Ice Shard",
+          "Rock Slide",
+          "Icicle Crash"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 3
+      }
     },
     {
       "bw1_trainer_id": 133,
       "name": "Leader Drayden",
       "ai_flags": 7,
       "tier": "boss_late",
-      "lesson": "Dragon Dance setup pressure & Steel/Fairy coverage checks (Mega Ampharos Ace)",
+      "lesson": "Stealth Rock and Dragon Tail & Steel/Fairy coverage checks (Mega Ampharos Ace)",
       "roster": [
         {
           "species": 621,
@@ -961,13 +1157,13 @@
           "item": 157,
           "item_name": "Lum Berry",
           "moves": [
-            349,
+            525,
             200,
             89,
             398
           ],
           "move_names": [
-            "Dragon Dance",
+            "Dragon Tail",
             "Outrage",
             "Earthquake",
             "Poison Jab"
@@ -1003,7 +1199,7 @@
       "name": "Leader Iris",
       "ai_flags": 7,
       "tier": "boss_late",
-      "lesson": "Dragon Dance setup pressure & agility (Mega Ampharos Ace)",
+      "lesson": "Stealth Rock and Dragon Tail & agility (Mega Ampharos Ace)",
       "roster": [
         {
           "species": 621,
@@ -1096,13 +1292,13 @@
           "item": 157,
           "item_name": "Lum Berry",
           "moves": [
-            349,
+            525,
             200,
             89,
             398
           ],
           "move_names": [
-            "Dragon Dance",
+            "Dragon Tail",
             "Outrage",
             "Earthquake",
             "Poison Jab"
@@ -1245,7 +1441,28 @@
           "iv_byte": 250,
           "ability_slot": 1
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 429,
+        "species_name": "Mismagius",
+        "level": 53,
+        "item": 198,
+        "item_name": "Colbur Berry",
+        "moves": [
+          247,
+          605,
+          261,
+          269
+        ],
+        "move_names": [
+          "Shadow Ball",
+          "Dazzling Gleam",
+          "Will-O-Wisp",
+          "Taunt"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 230,
@@ -1359,14 +1576,35 @@
           "iv_byte": 250,
           "ability_slot": 3
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 442,
+        "species_name": "Spiritomb",
+        "level": 53,
+        "item": 234,
+        "item_name": "Leftovers",
+        "moves": [
+          492,
+          261,
+          220,
+          425
+        ],
+        "move_names": [
+          "Foul Play",
+          "Will-O-Wisp",
+          "Pain Split",
+          "Shadow Sneak"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 229,
       "name": "Elite Four Marshal",
       "ai_flags": 7,
       "tier": "e4",
-      "lesson": "Guts wallbreaking & Sharpness Fighting sweeper (Mega Gallade Ace)",
+      "lesson": "Storm Throw and priority Fighting sweeper (Mega Gallade Ace)",
       "roster": [
         {
           "species": 538,
@@ -1473,14 +1711,35 @@
           "iv_byte": 250,
           "ability_slot": 3
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 922,
+        "species_name": "Hawlucha",
+        "level": 53,
+        "item": 158,
+        "item_name": "Sitrus Berry",
+        "moves": [
+          512,
+          136,
+          14,
+          355
+        ],
+        "move_names": [
+          "Acrobatics",
+          "Hi Jump Kick",
+          "Swords Dance",
+          "Roost"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 231,
       "name": "Elite Four Caitlin",
       "ai_flags": 7,
       "tier": "e4",
-      "lesson": "Calm Mind stall-breaking & Psychic/Fairy cleric core (Mega Audino Ace)",
+      "lesson": "Stored Power and Wish (Mega Audino Ace)",
       "roster": [
         {
           "species": 518,
@@ -1489,13 +1748,13 @@
           "item": 234,
           "item_name": "Leftovers",
           "moves": [
-            347,
+            433,
             473,
             585,
             236
           ],
           "move_names": [
-            "Calm Mind",
+            "Trick Room",
             "Psyshock",
             "Moonblast",
             "Moonlight"
@@ -1573,13 +1832,13 @@
           "item": 674,
           "item_name": "Audinite",
           "moves": [
-            347,
+            182,
             605,
             53,
             273
           ],
           "move_names": [
-            "Calm Mind",
+            "Protect",
             "Dazzling Gleam",
             "Flamethrower",
             "Wish"
@@ -1587,7 +1846,28 @@
           "iv_byte": 250,
           "ability_slot": 2
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 437,
+        "species_name": "Bronzong",
+        "level": 53,
+        "item": 269,
+        "item_name": "Light Clay",
+        "moves": [
+          115,
+          113,
+          360,
+          89
+        ],
+        "move_names": [
+          "Reflect",
+          "Light Screen",
+          "Gyro Ball",
+          "Earthquake"
+        ],
+        "iv_byte": 210,
+        "ability_slot": 1
+      }
     },
     {
       "bw1_trainer_id": 586,
@@ -1864,7 +2144,7 @@
       "name": "Team Plasma Ghetsis",
       "ai_flags": 7,
       "tier": "climax",
-      "lesson": "Act I Final Exam: Sandstorm disruption + Hydreigon + Mega Tyranitar Ace",
+      "lesson": "Act I Final Exam: Toxic and Hex into Mega Tyranitar Ace",
       "roster": [
         {
           "species": 563,

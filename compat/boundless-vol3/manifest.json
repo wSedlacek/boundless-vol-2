@@ -20,7 +20,10 @@
     "patches/0011-bw1-hidden-items-and-nuzlocke-areas.patch",
     "patches/0012-bw1-badge-case.patch",
     "patches/0013-bw1-town-map-and-pokedex-areas.patch",
-    "patches/0014-bw1-route-gates.patch"
+    "patches/0014-bw1-route-gates.patch",
+    "patches/0015-reunion.patch",
+    "patches/0016-protect-celebi.patch",
+    "patches/0017-regional-habitats.patch"
   ],
   "files": [
     {

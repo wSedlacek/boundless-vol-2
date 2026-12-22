@@ -23,6 +23,18 @@ void vol3_campaign_set_pending_new_game_era(uint8_t era);
 uint8_t vol3_campaign_get_pending_new_game_era(void);
 void vol3_campaign_select_new_game_era(uint8_t era);
 void vol3_campaign_apply_era_protagonist(void);
+enum { VOL3_SWITCH_TRAINER = 0x7F02, VOL3_MAP_CHANGE_ERA = 0x7F03, VOL3_TIME_TRAVEL = 33, VOL3_TRAVEL_TARGET = 0x10000 };
+bool vol3_can_travel(GameData *gd);
+bool vol3_map_is_past(void);
+bool vol3_time_map_open(void);
+void vol3_open_time_map(void);
+void vol3_close_time_map(void);
+bool vol3_map_can_toggle(void);
+void vol3_enable_map_toggle(void);
+void vol3_toggle_time_map(void);
+void vol3_travel_to_era(GameData *gd, u16 zone);
+bool vol3_prepare_partner(GameData *gd);
+void vol3_switch_trainer(GameSystem *gsys);
 /* The start menu's difficulty, applied after a New Game imports the Unova Link keys. */
 void vol3_campaign_set_new_game_difficulty(uint8_t difficulty);
 uint8_t vol3_campaign_get_new_game_difficulty(void);

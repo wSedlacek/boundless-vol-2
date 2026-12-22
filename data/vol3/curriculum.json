@@ -1,185 +1,736 @@
 {
-  "schema": 1,
+  "schema": 2,
   "description": "Boundless Vol. 3 Fixed Point 2: BW1 Act I Milestone Curriculum. Every returning Unova leader teaches a strictly distinct mechanical lesson and wields a non-overlapping Mega Ace compared to BW2 (2 Years Later) and Johto.",
   "milestones": [
     {
       "id": "bw1_gym1_striaton",
       "boss": "Striaton Trio (Cilan / Chili / Cress)",
-      "bw1_trainer_ids": [11, 12, 13],
+      "bw1_trainer_ids": [
+        11,
+        12,
+        13
+      ],
       "split": 0,
       "cap": 15,
       "mega_ace": null,
       "mega_stone_item": null,
-      "lesson": "Type-triangle adaptation & resist-berry pivoting: Work Up / Hone Claws opener plus type-counter monkey holding a resist berry punishes mono-starter play.",
-      "bw2_contrast": "Replaced 2 years later by Cheren's Aspertia Work Up Normal burst.",
-      "counters": ["Lillipup", "Pidove", "Mareep", "Purrloin", "Pansage/Pansear/Panpour"]
+      "lesson": "Switch out after Yawn. Keep the Dreamyard gift healthy for the last two slots. Use neutral damage before committing a hit the berry can halve.",
+      "bw2_contrast": "Cheren opens with Minccino. Both Minccino and Lillipup can build up damage with Work Up.",
+      "title": "Play around the resist berry",
+      "signature": {
+        "species": "Lillipup",
+        "moves": [
+          "Yawn",
+          "Take Down"
+        ]
+      },
+      "act2_trainer": 156,
+      "intended_solutions": [
+        {
+          "species": "Lillipup",
+          "enc_id": 77,
+          "moves": [
+            "Headbutt",
+            "Baby-Doll Eyes"
+          ],
+          "role": "Reduce the damage from Take Down and trade neutral hits."
+        },
+        {
+          "species": "Taillow",
+          "enc_id": 77,
+          "moves": [
+            "Wing Attack",
+            "Quick Attack"
+          ],
+          "role": "Pressure Cilan’s Grass types and finish weakened targets."
+        },
+        {
+          "species": "Blitzle",
+          "enc_id": 78,
+          "moves": [
+            "Shock Wave",
+            "Flame Charge"
+          ],
+          "role": "Hit Cress with Shock Wave or save Flame Charge for Cilan."
+        }
+      ]
     },
     {
       "id": "bw1_gym2_lenora",
       "boss": "Leader Lenora (Nacrene Gym)",
-      "bw1_trainer_ids": [21],
+      "bw1_trainer_ids": [
+        21
+      ],
       "split": 1,
       "cap": 21,
       "mega_ace": null,
       "mega_stone_item": null,
-      "lesson": "Retaliate revenge-kill tempo & Hypnosis status disruption: punishes reckless 1-for-1 trading; rewards Protect, Rock/Steel pivots, and Fighting breakers.",
-      "bw2_contrast": "Replaced 2 years later by Roxie's Toxic Spikes + Venoshock stall-break.",
-      "counters": ["Timburr", "Roggenrola", "Throh", "Sawk", "Drilbur"]
+      "lesson": "Keep a resist healthy for the turn after a knockout. Switch if Hypnosis puts your attacker to sleep.",
+      "bw2_contrast": "Roxie leads with Toxic Spikes. Keep an answer to poison ready before switching.",
+      "title": "Block the revenge hit",
+      "signature": {
+        "species": "Watchog",
+        "moves": [
+          "Retaliate",
+          "Hypnosis"
+        ]
+      },
+      "act2_trainer": 157,
+      "intended_solutions": [
+        {
+          "species": "Aron",
+          "enc_id": 80,
+          "moves": [
+            "Protect",
+            "Metal Claw"
+          ],
+          "role": "Protect on the boosted Retaliate turn."
+        },
+        {
+          "species": "Mankey",
+          "enc_id": 5,
+          "moves": [
+            "Mach Punch",
+            "Power-Up Punch"
+          ],
+          "role": "Build Attack on Audino and finish with priority."
+        },
+        {
+          "species": "Onix",
+          "enc_id": 80,
+          "moves": [
+            "Rock Tomb",
+            "Bulldoze"
+          ],
+          "role": "Slow Watchog while resisting Normal attacks."
+        }
+      ]
     },
     {
       "id": "bw1_gym3_burgh",
       "boss": "Leader Burgh (BW1 Castelia Gym)",
-      "bw1_trainer_ids": [22],
+      "bw1_trainer_ids": [
+        22
+      ],
       "split": 2,
       "cap": 25,
       "mega_ace": "Mega Scolipede",
       "mega_stone_item": 698,
       "mega_stone_name": "Scolipite",
-      "lesson": "Swarm trapping & Sp.Atk attrition: Struggle Bug + Infestation/Venoshock pressure into Speed Boost Mega Scolipede (pre-Key Stone exam, rewarding Scolipite + opening the Relic Castle Ancient Key Stone quest).",
-      "bw2_contrast": "2 years later in BW2, Burgh evolves from swarm attrition to Sticky Web speed control + heavy-armor Mega Scizor.",
-      "counters": ["Darumaka", "Pidove/Tranquill", "Growlithe", "Roggenrola/Boldore", "Drilbur"]
+      "lesson": "Keep birds out of Rock Blast. Once Dwebble falls, use physical attacks that ignore Struggle Bug’s Special Attack drop.",
+      "bw2_contrast": "Burgh opens with Masquerain’s Stun Spore and saves Swords Dance Leavanny for last.",
+      "title": "Break the shell before switching",
+      "signature": {
+        "species": "Dwebble",
+        "moves": [
+          "Stealth Rock",
+          "Rock Blast"
+        ]
+      },
+      "act2_trainer": 154,
+      "intended_solutions": [
+        {
+          "species": "Doduo",
+          "enc_id": 79,
+          "moves": [
+            "Pluck",
+            "Aerial Ace"
+          ],
+          "role": "Use Pluck to take Leavanny’s Occa Berry."
+        },
+        {
+          "species": "Nacli",
+          "enc_id": 80,
+          "moves": [
+            "Smack Down",
+            "Recover"
+          ],
+          "role": "Lead against Dwebble with Smack Down. Save Recover for a safe turn before Scolipede."
+        },
+        {
+          "species": "Taillow",
+          "enc_id": 77,
+          "moves": [
+            "Defog",
+            "Aerial Ace"
+          ],
+          "role": "Clear rocks before bringing another bird in."
+        }
+      ]
     },
     {
       "id": "bw1_gym4_elesa",
       "boss": "Leader Elesa (BW1 Nimbasa Roller Coaster)",
-      "bw1_trainer_ids": [23],
+      "bw1_trainer_ids": [
+        23
+      ],
       "split": 3,
       "cap": 30,
       "mega_ace": "Mega Manectric",
       "mega_stone_item": 665,
       "mega_stone_name": "Manectite",
-      "lesson": "Volt-Turn aerial Ground-baiting & Intimidate cycling: Emolga/Rotom-Fan punish blind Earthquake spam before Intimidate Mega Manectric pivots with Overheat/Volt Switch.",
-      "bw2_contrast": "2 years later in BW2, Elesa upgrades from scrappy Volt-Turn aerials to Electric Terrain + Rising Voltage + Mega Eelektross.",
-      "counters": ["Sandile/Krokorok", "Drilbur/Excadrill", "Boldore", "Trapinch", "Zebstrika"]
+      "lesson": "Open with damage so Encore cannot trap a setup move. Rotom can burn a switch and double Hex damage. Keep a special attacker in reserve.",
+      "bw2_contrast": "Elesa uses Pincurchin to lay Spikes and Volt Switch to bring in a teammate.",
+      "title": "Escape the Encore trap",
+      "signature": {
+        "species": "Emolga",
+        "moves": [
+          "Encore",
+          "Thunder Wave"
+        ]
+      },
+      "act2_trainer": 153,
+      "intended_solutions": [
+        {
+          "species": "Baltoy",
+          "enc_id": 9,
+          "moves": [
+            "AncientPower",
+            "Extrasensory"
+          ],
+          "role": "Target Emolga with AncientPower and keep attacking through burns."
+        },
+        {
+          "species": "Hippopotas",
+          "enc_id": 7,
+          "moves": [
+            "Yawn",
+            "Dig"
+          ],
+          "role": "Force a grounded attacker out or take the free turn to dig."
+        },
+        {
+          "species": "Yamask",
+          "enc_id": 9,
+          "moves": [
+            "Hex",
+            "Will-O-Wisp"
+          ],
+          "role": "Burn Zebstrika to weaken its physical attacks and power Hex."
+        }
+      ]
     },
     {
       "id": "bw1_gym5_clay",
       "boss": "Leader Clay (BW1 Driftveil Gym)",
-      "bw1_trainer_ids": [24],
+      "bw1_trainer_ids": [
+        24
+      ],
       "split": 4,
       "cap": 35,
       "mega_ace": "Mega Camerupt",
       "mega_stone_item": 682,
       "mega_stone_name": "Cameruptite",
-      "lesson": "Stealth Rock hazards, Bulldoze speed drops & bulky Ground/Water-Fire wallbreaking culminating in Sheer Force Mega Camerupt.",
-      "bw2_contrast": "2 years later in BW2, Clay weaponizes Hippowdon Sand Stream into Sand Rush / Piercing Drill Mega Excadrill.",
-      "counters": ["Palpitoad", "Lilligant", "Swadloon/Leavanny", "Lapras", "Swinub/Piloswine"]
+      "lesson": "Attack Claydol on the special side. Count the remaining turns before bringing a fast attacker into Mega Camerupt.",
+      "bw2_contrast": "Clay opens with Hippowdon. Roar forces another trip through Stealth Rock before Excadrill can set up.",
+      "title": "Run down Trick Room",
+      "signature": {
+        "species": "Claydol",
+        "moves": [
+          "Trick Room",
+          "Reflect"
+        ]
+      },
+      "act2_trainer": 158,
+      "intended_solutions": [
+        {
+          "species": "Maractus",
+          "enc_id": 7,
+          "moves": [
+            "Giga Drain",
+            "Needle Arm"
+          ],
+          "role": "Drain Palpitoad and switch out before Camerupt."
+        },
+        {
+          "species": "Squirtle",
+          "enc_id": 40,
+          "moves": [
+            "Aqua Tail",
+            "Protect"
+          ],
+          "role": "Use Protect to spend a turn of Trick Room before attacking Camerupt."
+        },
+        {
+          "species": "Vanillite",
+          "enc_id": 40,
+          "moves": [
+            "Freeze-Dry",
+            "Ice Beam"
+          ],
+          "role": "Use Freeze-Dry on Palpitoad and Ice Beam on Krokorok."
+        }
+      ]
     },
     {
       "id": "bw1_gym6_skyla",
       "boss": "Leader Skyla (BW1 Mistralton Cannon Gym)",
-      "bw1_trainer_ids": [25],
+      "bw1_trainer_ids": [
+        25
+      ],
       "split": 5,
       "cap": 40,
       "mega_ace": "Mega Aerodactyl",
       "mega_stone_item": 655,
       "mega_stone_name": "Aerodactylite",
-      "lesson": "High-speed Acrobatics/Roost aerial dogfighting & Rock-Flying coverage led by Tough Claws Mega Aerodactyl.",
-      "bw2_contrast": "2 years later in BW2, Skyla shifts to dual-Tailwind speed control + Calm Mind Mega Altaria.",
-      "counters": ["Galvantula", "Klang", "Ferroseed/Ferrothorn", "Eelektrik", "Magnemite/Magneton"]
+      "lesson": "Keep an Electric attacker ready for Skarmory. Limit grounded switches after Spikes and push Archeops below half health quickly.",
+      "bw2_contrast": "Skyla opens with four attacks on Crobat. Save an Electric attack for Swanna and its Roost.",
+      "title": "Deny safe landings",
+      "signature": {
+        "species": "Skarmory",
+        "moves": [
+          "Spikes",
+          "Roost"
+        ]
+      },
+      "act2_trainer": 155,
+      "intended_solutions": [
+        {
+          "species": "Zebstrika",
+          "enc_id": 88,
+          "moves": [
+            "Discharge",
+            "Wild Charge"
+          ],
+          "role": "Threaten Swanna and hit Skarmory on its weaker defensive side."
+        },
+        {
+          "species": "Nosepass",
+          "enc_id": 41,
+          "moves": [
+            "Power Gem",
+            "Volt Switch"
+          ],
+          "role": "Pressure Archeops and pivot out before Swanna attacks."
+        },
+        {
+          "species": "Klang",
+          "enc_id": 43,
+          "moves": [
+            "Iron Head",
+            "Charge Beam"
+          ],
+          "role": "Build Special Attack against Flying types and save Iron Head for Aerodactyl."
+        }
+      ]
     },
     {
       "id": "bw1_gym7_brycen",
       "boss": "Leader Brycen (Icirrus Ice Gym)",
-      "bw1_trainer_ids": [131],
+      "bw1_trainer_ids": [
+        131
+      ],
       "split": 6,
       "cap": 44,
       "mega_ace": "Mega Froslass",
       "mega_stone_item": 693,
       "mega_stone_name": "Froslassite",
-      "lesson": "Snow defense stacking, Freeze-Dry anti-Water coverage & Spikes/Destiny Bond speed traps anchored by Mega Froslass.",
-      "bw2_contrast": "Replaced 2 years later by Marlon's Humilau Drizzle Rain + Swift Swim + Mega Starmie.",
-      "counters": ["Chandelure", "Darmanitan", "Conkeldurr", "Scrafty", "Bisharp"]
+      "lesson": "Use physical attacks into Mirror Coat. Save a non-damaging move for the turn after Froslass uses Destiny Bond.",
+      "bw2_contrast": "Marlon leads with Pelipper. Chip away at Jellicent to weaken Water Spout.",
+      "title": "Wait out Destiny Bond",
+      "signature": {
+        "species": "Froslass",
+        "moves": [
+          "Destiny Bond",
+          "Blizzard"
+        ]
+      },
+      "act2_trainer": 160,
+      "intended_solutions": [
+        {
+          "species": "Gurdurr",
+          "enc_id": 44,
+          "moves": [
+            "Drain Punch",
+            "Rock Slide"
+          ],
+          "role": "Recover against Weavile and use Rock Slide against Ghost types."
+        },
+        {
+          "species": "Mawile",
+          "enc_id": 42,
+          "moves": [
+            "Iron Head",
+            "Iron Defense"
+          ],
+          "role": "Use Iron Defense to avoid taking a knockout into Destiny Bond."
+        },
+        {
+          "species": "Nosepass",
+          "enc_id": 41,
+          "moves": [
+            "Power Gem",
+            "Sandstorm"
+          ],
+          "role": "Replace the snow and deny Blizzard perfect accuracy."
+        }
+      ]
     },
     {
       "id": "bw1_gym8_drayden",
       "boss": "Leader Drayden / Iris (BW1 Opelucid Gym)",
-      "bw1_trainer_ids": [132, 133],
+      "bw1_trainer_ids": [
+        132,
+        133
+      ],
       "split": 7,
       "cap": 48,
       "mega_ace": "Mega Ampharos",
       "mega_stone_item": 641,
       "mega_stone_name": "Ampharosite",
-      "lesson": "Dragon Tail phazing & mixed physical/special Dragon bruising anchored by Mold Breaker Mega Ampharos (Dragon/Electric) + Haxorus.",
-      "bw2_contrast": "2 years later in BW2, Drayden pivots to Dragon Dance setup + Mega Drampa while Iris graduates to Unova Champion with Mega Salamence.",
-      "counters": ["Mamoswine", "Weavile", "Cryogonal", "Gardevoir", "Excadrill"]
+      "lesson": "Deal with the rock setter first. Haxorus uses Dragon Tail to drag teammates through hazards. A Fairy can stop that attack.",
+      "bw2_contrast": "Drayden starts with Noivern and saves Dragon Dance for Haxorus.",
+      "title": "Stop the forced switches",
+      "signature": {
+        "species": "Druddigon",
+        "moves": [
+          "Glare",
+          "Stealth Rock"
+        ]
+      },
+      "act2_trainer": 159,
+      "intended_solutions": [
+        {
+          "species": "Cryogonal",
+          "enc_id": 44,
+          "moves": [
+            "Ice Beam",
+            "Recover"
+          ],
+          "role": "Attack Druddigon without touching Rocky Helmet."
+        },
+        {
+          "species": "Mimikyu",
+          "enc_id": 91,
+          "moves": [
+            "Play Rough",
+            "Shadow Claw"
+          ],
+          "role": "Switch into Dragon Tail and threaten Haxorus before Poison Jab."
+        },
+        {
+          "species": "Piloswine",
+          "enc_id": 44,
+          "moves": [
+            "Ice Fang",
+            "Earthquake"
+          ],
+          "role": "Save the Electric immunity and Earthquake for Ampharos."
+        }
+      ]
     },
     {
       "id": "bw1_e4_shauntal",
       "boss": "Elite Four Shauntal (BW1)",
-      "bw1_trainer_ids": [228],
+      "bw1_trainer_ids": [
+        228
+      ],
       "split": 8,
       "cap": 55,
       "mega_ace": "Mega Golurk",
       "mega_stone_item": 722,
       "mega_stone_name": "Golurkite",
-      "lesson": "Will-O-Wisp + Hex attrition & heavy Ground/Ghost physical wallbreaking anchored by Mega Golurk.",
-      "bw2_contrast": "2 years later in BW2, Shauntal upgrades to spinblocking + Mega Chandelure / Mega Gengar.",
-      "counters": ["Krookodile", "Zoroark", "Bisharp", "Hydreigon", "Weavile"]
+      "lesson": "Lead with a special attacker or a Fire type. Preserve a Dark attacker for Golurk and watch for Drain Punch.",
+      "bw2_contrast": "Shauntal leads with Nasty Plot Froslass and saves Trick Room for Chandelure.",
+      "title": "Turn burns into free switches",
+      "signature": {
+        "species": "Cofagrigus",
+        "moves": [
+          "Will-O-Wisp",
+          "Hex",
+          "Body Press"
+        ]
+      },
+      "act2_trainer": 38,
+      "intended_solutions": [
+        {
+          "species": "Thievul",
+          "enc_id": 95,
+          "moves": [
+            "Foul Play",
+            "Parting Shot"
+          ],
+          "role": "Use Golurk’s Attack against it or lower its damage before switching."
+        },
+        {
+          "species": "Mandibuzz",
+          "enc_id": 60,
+          "moves": [
+            "Dark Pulse",
+            "Knock Off"
+          ],
+          "role": "Avoid Earthquake and hit Ghost types from either side."
+        },
+        {
+          "species": "Houndoom",
+          "enc_id": 95,
+          "moves": [
+            "Dark Pulse",
+            "Flamethrower"
+          ],
+          "role": "Absorb Will-O-Wisp and pressure Cofagrigus."
+        }
+      ]
     },
     {
       "id": "bw1_e4_grimsley",
       "boss": "Elite Four Grimsley (BW1)",
-      "bw1_trainer_ids": [230],
+      "bw1_trainer_ids": [
+        230
+      ],
       "split": 8,
       "cap": 55,
       "mega_ace": "Mega Sharpedo",
       "mega_stone_item": 676,
       "mega_stone_name": "Sharpedonite",
-      "lesson": "High-stakes Moxie/Knock Off gambling & Speed Boost Mega Sharpedo cleanup.",
-      "bw2_contrast": "2 years later in BW2, Grimsley shifts to Sucker Punch mindgames & Magic Bounce Mega Absol.",
-      "counters": ["Mienshao", "Conkeldurr", "Lucario", "Scrafty", "Galvantula"]
+      "lesson": "Expect Sharpedo to spend a turn protecting itself. Use that opening to set up or bring in a Water resist.",
+      "bw2_contrast": "Grimsley opens with Mandibuzz to punish physical setup with Foul Play. Absol carries Swords Dance.",
+      "title": "Cut off the cleanup",
+      "signature": {
+        "species": "Sharpedo",
+        "moves": [
+          "Protect",
+          "Waterfall"
+        ]
+      },
+      "act2_trainer": 40,
+      "intended_solutions": [
+        {
+          "species": "Toxicroak",
+          "enc_id": 95,
+          "moves": [
+            "Cross Chop",
+            "Poison Jab"
+          ],
+          "role": "Keep Cross Chop for Bisharp and its double weakness."
+        },
+        {
+          "species": "Durant",
+          "enc_id": 52,
+          "moves": [
+            "X-Scissor",
+            "Lunge"
+          ],
+          "role": "Lower physical damage while hitting Dark types."
+        },
+        {
+          "species": "Gurdurr",
+          "enc_id": 44,
+          "moves": [
+            "Drain Punch",
+            "Bulk Up"
+          ],
+          "role": "Use Bulk Up on Protect and recover with Drain Punch."
+        }
+      ]
     },
     {
       "id": "bw1_e4_marshal",
       "boss": "Elite Four Marshal (BW1)",
-      "bw1_trainer_ids": [229],
+      "bw1_trainer_ids": [
+        229
+      ],
       "split": 8,
       "cap": 55,
       "mega_ace": "Mega Gallade",
       "mega_stone_item": 673,
       "mega_stone_name": "Galladite",
-      "lesson": "Sturdy/Counter traps & Sharpness/blade Fighting-Psychic dueling anchored by Mega Gallade.",
-      "bw2_contrast": "2 years later in BW2, Marshal upgrades to Adaptability Mega Lucario & Guts Conkeldurr.",
-      "counters": ["Reuniclus", "Chandelure", "Sigilyph", "Gardevoir", "Togekiss"]
+      "lesson": "Storm Throw ignores defensive boosts. Bring a Ghost into the Fighting move and watch for Knock Off before committing a bird.",
+      "bw2_contrast": "Marshal opens with Hitmontop and finishes with Conkeldurr. Status can strengthen Facade.",
+      "title": "Respect guaranteed critical hits",
+      "signature": {
+        "species": "Throh",
+        "moves": [
+          "Storm Throw",
+          "Bulk Up"
+        ]
+      },
+      "act2_trainer": 39,
+      "intended_solutions": [
+        {
+          "species": "Staraptor",
+          "enc_id": 60,
+          "moves": [
+            "Brave Bird",
+            "Roost"
+          ],
+          "role": "Finish Gallade before it can set up again."
+        },
+        {
+          "species": "Braviary",
+          "enc_id": 60,
+          "moves": [
+            "Drill Peck",
+            "Tailwind"
+          ],
+          "role": "Give slower teammates a speed advantage when a switch is safe."
+        },
+        {
+          "species": "Mimikyu",
+          "enc_id": 91,
+          "moves": [
+            "Play Rough",
+            "Shadow Claw"
+          ],
+          "role": "Block Storm Throw and hit Gallade with Shadow Claw."
+        }
+      ]
     },
     {
       "id": "bw1_e4_caitlin",
       "boss": "Elite Four Caitlin (BW1)",
-      "bw1_trainer_ids": [231],
+      "bw1_trainer_ids": [
+        231
+      ],
       "split": 8,
       "cap": 55,
       "mega_ace": "Mega Audino",
       "mega_stone_item": 674,
       "mega_stone_name": "Audinite",
-      "lesson": "Trick Room Psychic wallbreaking & Wish/Calm Mind bulky Fairy-Normal anchor Mega Audino.",
-      "bw2_contrast": "2 years later in BW2, Caitlin upgrades to Psychic Terrain + Pixilate Mega Gardevoir.",
-      "counters": ["Escavalier", "Bisharp", "Scizor", "Chandelure", "Volcarona"]
+      "lesson": "Bring a Dark type into Stored Power. Save a Steel attack for Mega Audino and watch for Flamethrower.",
+      "bw2_contrast": "Caitlin opens with Bronzong and saves Calm Mind for Gardevoir.",
+      "title": "Race Stored Power",
+      "signature": {
+        "species": "Sigilyph",
+        "moves": [
+          "Cosmic Power",
+          "Stored Power"
+        ]
+      },
+      "act2_trainer": 41,
+      "intended_solutions": [
+        {
+          "species": "Durant",
+          "enc_id": 52,
+          "moves": [
+            "Iron Head",
+            "X-Scissor"
+          ],
+          "role": "Threaten Psychic types and save Iron Head for Audino."
+        },
+        {
+          "species": "Houndoom",
+          "enc_id": 95,
+          "moves": [
+            "Dark Pulse",
+            "Flamethrower"
+          ],
+          "role": "Ignore Stored Power and pressure Sigilyph."
+        },
+        {
+          "species": "Mandibuzz",
+          "enc_id": 60,
+          "moves": [
+            "Knock Off",
+            "Dark Pulse"
+          ],
+          "role": "Remove held items and attack through burns."
+        }
+      ]
     },
     {
       "id": "bw1_climax_n",
       "boss": "King N (N's Castle Throne Room)",
-      "bw1_trainer_ids": [586, 587],
+      "bw1_trainer_ids": [
+        586,
+        587
+      ],
       "split": 8,
       "cap": 58,
       "mega_ace": null,
       "mega_stone_item": null,
-      "lesson": "Truth vs. Ideals Tao Dragon duel: Reshiram/Zekrom lead backed by fossils (Archeops/Carracosta), Illusion Zoroark, Vanilluxe, and Shift Gear Klinklang.",
-      "bw2_contrast": "2 years later, N returns as an optional seasonal mentor rather than Plasma's king.",
-      "counters": ["Reshiram", "Excadrill", "Haxorus", "Mienshao", "Chandelure"]
+      "lesson": "Attack Carracosta immediately. Keep a second answer to Shift Gear and check the disguise before targeting the dragon.",
+      "bw2_contrast": "Champion Iris can use Dragon Dance on both her opening Flygon and her closing Haxorus.",
+      "title": "Interrupt the two boosts",
+      "signature": {
+        "species": "Carracosta",
+        "moves": [
+          "Shell Smash",
+          "Aqua Jet"
+        ]
+      },
+      "act2_trainer": 341,
+      "intended_solutions": [
+        {
+          "species": "Golurk",
+          "enc_id": 50,
+          "moves": [
+            "Earthquake",
+            "Hammer Arm"
+          ],
+          "role": "Block electric attacks and punish Klinklang."
+        },
+        {
+          "species": "Druddigon",
+          "enc_id": 65,
+          "moves": [
+            "Dragon Tail",
+            "Superpower"
+          ],
+          "role": "Force out a boosted foe while N still has reserves."
+        },
+        {
+          "species": "Zebstrika",
+          "enc_id": 88,
+          "moves": [
+            "Discharge",
+            "Wild Charge"
+          ],
+          "role": "Target Carracosta and Archeops before the dragon appears."
+        }
+      ]
     },
     {
       "id": "bw1_climax_ghetsis",
       "boss": "Team Plasma Leader Ghetsis (N's Castle)",
-      "bw1_trainer_ids": [232],
+      "bw1_trainer_ids": [
+        232
+      ],
       "split": 8,
       "cap": 58,
       "mega_ace": "Mega Tyranitar",
       "mega_stone_item": 652,
       "mega_stone_name": "Tyranitarite",
-      "lesson": "Regal anti-hero control: Cofagrigus Mummy stall, Eelektross zero-weakness pivot, Bisharp, Seismitoad, Sand Stream Mega Tyranitar, and Life Orb Hydreigon Ace.",
-      "bw2_contrast": "2 years later in BW2, Ghetsis is unhinged—leading with Kyurem-Black prelude and Contrary Mega Malamar.",
-      "counters": ["Mienshao", "Conkeldurr", "Lucario", "Gardevoir", "Weavile"]
+      "lesson": "Save a Fighting attack for Tyranitar. Take out Seismitoad first and avoid leaving your finisher in front of Toxic and Hex.",
+      "bw2_contrast": "Ghetsis opens with Spiritomb to threaten burns and ends with four special attacks on Hydreigon.",
+      "title": "Keep a fighter for the sand",
+      "signature": {
+        "species": "Tyranitar",
+        "moves": [
+          "Dragon Dance",
+          "Crunch"
+        ]
+      },
+      "act2_trainer": 345,
+      "intended_solutions": [
+        {
+          "species": "Gurdurr",
+          "enc_id": 44,
+          "moves": [
+            "Drain Punch",
+            "Hammer Arm"
+          ],
+          "role": "Recover on Bisharp and hit Tyranitar before it boosts."
+        },
+        {
+          "species": "Toxicroak",
+          "enc_id": 95,
+          "moves": [
+            "Cross Chop",
+            "Sucker Punch"
+          ],
+          "role": "Threaten both Dark types and finish a weakened attacker."
+        },
+        {
+          "species": "Ivysaur",
+          "enc_id": 84,
+          "moves": [
+            "Leaf Storm",
+            "Synthesis"
+          ],
+          "role": "Exploit Seismitoad’s double Grass weakness before sand cuts recovery."
+        }
+      ]
     }
   ]
 }

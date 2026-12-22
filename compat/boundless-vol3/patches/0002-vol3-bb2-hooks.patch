@@ -8,7 +8,16 @@
  
  #include "battle/battle_action.h"
  #include "battle/battle_event.h"
-@@ -1626,7 +1627,7 @@
+@@ -226,5 +227,8 @@
+     if (ew == NULL) {
+         return FALSE;
+     }
++    /* Kyurem's cross-era visibility must not advance the Ghetsis level cap. */
++    if (flagId == 0x0375u)
++        return (ew->flags[flagId / 8] >> (flagId % 8)) & 1;
+     return EventWork_FlagGet(ew, flagId) ? TRUE : FALSE;
+ }
+@@ -1626,7 +1630,7 @@
              }
          }
      }

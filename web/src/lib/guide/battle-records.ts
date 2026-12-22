@@ -2,7 +2,7 @@ import type { GuideTrainerRec } from './engine-context';
 import { actOneTrainerDestinations } from '../vol3-timeline';
 import { BW1_SPRITE_IDS, trkKeyForTid } from '../assets';
 import type { GuideEdition } from '../state.svelte';
-import type { Starter } from '../types';
+import type { Difficulty, Starter } from '../types';
 import { rivalBranches, starterRosterIndex } from '../vol3-starters';
 import { getTrainerMons, getTrainers } from '../data';
 import type { TrainerMon, TrainerRec } from '../types';
@@ -29,7 +29,7 @@ interface BattleRecord extends GuideTrainerRec {
   mapAnchor?: string;
 }
 
-type Encounter = { record: BattleRecord; party: readonly Vol3BossMon[] };
+type Encounter = { record: BattleRecord; challenge?: BattleRecord; party: readonly Vol3BossMon[] };
 let index: Map<number, Encounter> | undefined;
 
 const bossSprites: Readonly<Record<string, number>> = {
@@ -71,17 +71,29 @@ function routeSprite(tr: Vol3WorldTrainer) {
 
 function encounters() {
   const result = new Map<number, Encounter>();
-  function add(id: number, party: readonly Vol3BossMon[], info: Omit<BattleRecord, 'k'>) {
+  function add(id: number, party: readonly Vol3BossMon[], info: Omit<BattleRecord, 'k'>, extra?: Vol3BossMon) {
     const tid = act1TrainerId(id);
-    result.set(tid, {
-      party,
-      record: {
+    const members = extra ? [...party, extra] : party;
+    function record(indices: number[]): BattleRecord {
+      return {
         ...info,
         ch: 'Act 1',
-        loadouts: party.flatMap((m) => [m.species, m.item, m.ability, ...m.moves]).join(' '),
-        k: party.map((_, i) => `${tid}:${i}`),
-      },
-    });
+        loadouts: indices
+          .flatMap((i) => {
+            const m = members[i];
+            return m ? [m.species, m.item, m.ability, ...m.moves] : [];
+          })
+          .join(' '),
+        k: indices.map((i) => `${tid}:${i}`),
+      };
+    }
+    const slots = party.map((_, i) => i);
+    const entry: Encounter = { party: members, record: record(slots) };
+    if (extra) {
+      slots.splice(-1, 0, party.length);
+      entry.challenge = record(slots);
+    }
+    result.set(tid, entry);
   }
   function regular(tr: Vol3WorldTrainer, loc: string) {
     const info: Omit<BattleRecord, 'k'> = {
@@ -129,7 +141,7 @@ function encounters() {
         if (sprite !== undefined) {
           info.s = sprite;
         }
-        add(roster.tid, roster.mons, info);
+        add(roster.tid, roster.mons, info, roster.challengeAddition);
       }
     }
   }
@@ -205,6 +217,7 @@ export function campaignTrainers(
   base: Record<string, TrainerRec>,
   edition: GuideEdition,
   starter: Starter,
+  difficulty: Difficulty = 'normal',
 ): Record<string, BattleRecord> {
   if (edition === 'vol2') {
     return base;
@@ -228,7 +241,7 @@ export function campaignTrainers(
       const id = act1TrainerId(tid);
       const entry = index.get(id);
       if (entry) {
-        records[id] = entry.record;
+        records[id] = difficulty === 'challenge' && entry.challenge ? entry.challenge : entry.record;
       }
     }
   }

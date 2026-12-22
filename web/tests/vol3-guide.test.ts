@@ -1,3 +1,4 @@
+import curriculum from '../../data/vol3/curriculum.json';
 import { firstJourney } from '../src/lib/legendary-encounters';
 import zones from '../../data/vol3/field_events.json';
 import { guideData } from '../src/lib/vol3-guide-data';
@@ -94,7 +95,8 @@ const retainsEncounter = (method: string, id = 106) =>
 
 describe('Vol. 3 Trilogy guide lookup', () => {
   test('keeps first journey captures out of the later encounter lists', () => {
-    expect(firstJourney.size).toBe(31);
+    expect(firstJourney.size).toBe(13);
+    expect(keepBaseLocation('Victory Road||||#static-967-0')).toBe(true);
     for (const id of firstJourney.keys()) {
       expect(keepBaseLocation('Location||||#leg-' + id + '-0')).toBe(false);
       expect(keepBaseLocation('Location||||#static-' + id + '-0')).toBe(false);
@@ -158,8 +160,8 @@ describe('Vol. 3 Trilogy guide lookup', () => {
   });
 
   test('resolves BW1 wild encounters for early species and builds search records', () => {
-    const rookidee = getVol3SpeciesSummary('Rookidee');
-    expect(rookidee?.bw1Wild.length).toBeGreaterThan(0);
+    const buneary = getVol3SpeciesSummary('Buneary');
+    expect(buneary?.bw1Wild.length).toBeGreaterThan(0);
     const records = buildVol3SearchRecords();
     expect(records.length).toBeGreaterThan(90);
   });
@@ -282,7 +284,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     expect(keys.filter((key) => order.includes(key))).toEqual(order);
   });
 
-  test('organizes all 57 BW1 areas across 9 Act I chapters with no orphans', () => {
+  test('organizes all 58 BW1 areas across 9 Act I chapters with no orphans', () => {
     expect(VOL3_HILBERT_ARCHIVE).toHaveLength(9);
     expect(VOL3_HILBERT_ARCHIVE.map((chapter) => chapter.id)).toEqual(
       Array.from({ length: 9 }, (_, index) => 'v3-ch-' + (index + 1)),
@@ -333,7 +335,11 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
         expect(ed?.displayName).toBeTruthy();
         expect(ed?.displayName).not.toContain('(');
         expect(existsSync(resolve(PUBLIC_DIR, `art/trainers/${ed?.trainerSlug}.webp`))).toBe(true);
-        expect(ed?.plans.length).toBeGreaterThanOrEqual(1);
+        const lesson = curriculum.milestones.find((m) => m.id === b.id)!;
+        const plan = ed?.plans.at(-1);
+        expect(plan?.gameplan).toBe(lesson.lesson);
+        expect(plan?.counters.map((c) => c.species)).toEqual(lesson.intended_solutions.map((a) => a.species));
+        expect(plan?.counters.length).toBeGreaterThanOrEqual(3);
         for (const plan of ed?.plans ?? []) {
           expect(plan.counters.length).toBeGreaterThanOrEqual(2);
           for (const ctr of plan.counters) {
@@ -580,7 +586,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     expect(rodSweep.find((v) => v.route.name === 'Dreamyard (BW1)')?.trainers.length).toBe(7);
     const returns = [...surfSweep, ...rodSweep];
     const links = new Set(buildVol3SearchRecords().map((record) => record.anchor));
-    expect(returns).toHaveLength(25);
+    expect(returns).toHaveLength(27);
     for (const visit of returns) {
       expect(links.has(backtrackAnchor(visit.phase, visit.route.name))).toBe(visit.phase === 'surf');
       const pins = getVol3AreaPins(visit.route.name)?.pins;
@@ -1061,7 +1067,7 @@ test('Zone Explorer counts each BW1 area once with National Dex IDs and edition-
   expect(completedZones(zones, caught)).toBeGreaterThan(0);
   for (const season of [-1, 0, 1, 2, 3]) {
     const report = zoneReport({ zones, caught, names }, season);
-    expect(report.species).toBe(300);
+    expect(report.species).toBe(344);
     expect(report.completed).toBe(completedZones(zones, caught));
     const cleared = report.rows.find((r) => r.anchor === first?.[2]);
     expect(cleared?.percent).toBe(100);
@@ -1138,4 +1144,27 @@ test('Every original field trigger has one chapter and every story card is searc
       }
     }
   }
+});
+
+test('Act I Challenge expands thirteen teams without changing their leads or aces', () => {
+  let expanded = 0;
+  for (const chapter of VOL3_HILBERT_ARCHIVE) {
+    for (const boss of chapter.mainBosses) {
+      for (const roster of boss.rosters) {
+        const normal = buildVol3RosterMons(roster, 'normal');
+        const challenge = buildVol3RosterMons(roster, 'challenge');
+        expect(challenge.length).toBe(Math.min(6, normal.length + 1));
+        expect(challenge[0]?.name).toBe(normal[0]?.name);
+        expect(challenge.at(-1)?.name).toBe(normal.at(-1)?.name);
+        expect(challenge.at(-1)?.isAce).toBe(true);
+        if (challenge.length > normal.length) {
+          expanded++;
+        }
+        for (const mon of challenge) {
+          expect(battleMon(mon.trMonKey)?.i).toBe(mon.dexId);
+        }
+      }
+    }
+  }
+  expect(expanded).toBe(13);
 });
