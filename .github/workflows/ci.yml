@@ -189,9 +189,10 @@ jobs:
       build: ${{ steps.scope.outputs.build }}
     steps:
       - *checkout
+      - uses: ./.github/actions/setup-proto
 
       - name: Run fast 3DS host tests and validate CIA recipe
-        run: make ci-3ds SHELL=/bin/bash
+        run: make ci-3ds SHELL=/bin/bash PYTHON=python3
 
       # Anything not listed here can reach the 3DS build.
       - name: Decide whether the 3DS builds are needed

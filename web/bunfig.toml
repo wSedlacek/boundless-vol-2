@@ -1,0 +1,8 @@
+[install]
+# Use Bun's native global virtual store (~/.bun/install/cache/links) so every
+# worktree shares one copy of installed packages via lightweight symlinks.
+linker = "isolated"
+globalStore = true
+# Expose vite-plus's pinned vitest and oxlint sub-tools at the top level for
+# tests and custom oxlint plugin checks without duplicating dependencies.
+publicHoistPattern = ["vitest", "oxlint"]

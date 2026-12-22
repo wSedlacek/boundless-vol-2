@@ -1,3 +1,7 @@
 node = "24.22.3"
 bun = "1.4.5"
 python = "3.15.0"
+uv = "0.14.0"
+
+[settings]
+detect-strategy = "only-prototools"

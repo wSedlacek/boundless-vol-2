@@ -557,13 +557,13 @@ class NdsTestbedServer:
         libretro melonDS DS is single-instance per process, so building the cache
         in a subprocess avoids clobbering the live server's core state.
         """
-        from workspace import search_roots  # type: ignore
+        from workspace import global_store_dir, search_roots  # type: ignore
 
         _, save_path = nds_harness.resolve_save(save_slug)
         sav_sha = sha256_file(save_path)
         fname = f"battle_{self.rom_sha[:12]}_{sav_sha[:12]}.state"
-        for root in search_roots():
-            cand = root / "build" / "nds" / "state-cache" / fname
+        for cand_dir in (global_store_dir("nds-state-cache", create=False), *(r / "build" / "nds" / "state-cache" for r in search_roots())):
+            cand = cand_dir / fname
             if cand.is_file() and cand.with_suffix(".state.rom_sha256").is_file():
                 return cand
         code = (

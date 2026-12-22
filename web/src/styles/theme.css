@@ -9,6 +9,7 @@
 @import 'tw-animate-css';
 @plugin "@iconify/tailwind4" {
   scale: 0;
+  icon-sets: from-json(lucide, 'node_modules/@iconify-json/lucide/icons.json');
 }
 @plugin "../../tailwind/guide.ts";
 @source "../../index.html";

@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager, nullcontext
-import ctypes
 from dataclasses import dataclass
+import fcntl
+import functools
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -20,6 +22,10 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from tools.workspace import clone_or_copy, global_store_dir, prune_lru, try_apfs_clone  # noqa: E402
+
 BUILD = ROOT / 'build'
 APP = Path('/Applications/Azahar.app')
 EXECUTABLE = APP / 'Contents/MacOS/azahar'
@@ -35,10 +41,127 @@ N3DS_STACKED_WIDTH = 400
 N3DS_STACKED_HEIGHT = 480
 MACOS_TITLEBAR_HEIGHT = 28
 
+# Azahar [Audio] settings that disable host audio/microphone I/O completely
+# (SinkType::Null=1, InputType::Null=1) rather than merely muting volume, so
+# automated tests never open CoreAudio/Cubeb/OpenAL/SDL2 streams or threads.
+AZAHAR_AUDIO_DISABLED_UPDATES: dict[str, str] = {
+    'audio_emulation': '0',  # HLE (fastest; avoids LLE Teak DSP threads)
+    r'audio_emulation\default': 'false',
+    'enable_dsp_lle_jit': 'false',
+    r'enable_dsp_lle_jit\default': 'false',
+    'enable_audio_stretching': 'false',
+    r'enable_audio_stretching\default': 'false',
+    'enable_realtime_audio': 'false',
+    r'enable_realtime_audio\default': 'false',
+    'simulate_headphones_plugged': 'false',
+    r'simulate_headphones_plugged\default': 'false',
+    'bypass_audio_effects': 'false',
+    r'bypass_audio_effects\default': 'false',
+    'output_type': '1',  # AudioCore::SinkType::Null ("None")
+    r'output_type\default': 'false',
+    'output_device': 'None',
+    r'output_device\default': 'false',
+    'input_type': '1',  # AudioCore::InputType::Null ("None")
+    r'input_type\default': 'false',
+    'input_device': 'None',
+    r'input_device\default': 'false',
+    'volume': '0',
+    r'volume\default': 'false',
+}
+
+# Force per-game config/custom/*.ini files cloned into a sandbox to inherit the
+# global disabled [Audio] settings instead of overriding them.
+AZAHAR_CUSTOM_AUDIO_GLOBAL_UPDATES: dict[str, str] = {
+    r'audio_emulation\use_global': 'true',
+    r'enable_dsp_lle_jit\use_global': 'true',
+    r'enable_audio_stretching\use_global': 'true',
+    r'enable_realtime_audio\use_global': 'true',
+    r'simulate_headphones_plugged\use_global': 'true',
+    r'volume\use_global': 'true',
+}
+
+# Non-audio Azahar settings that eliminate unnecessary GPU/RAM/network/IPC
+# overhead during headless testing (update checks, Discord RPC, custom texture
+# preloading, 5x upscaling, right-eye stereo pass, vsync, webcam probing).
+AZAHAR_OVERHEAD_DISABLED_UPDATES: dict[str, dict[str, str]] = {
+    'Miscellaneous': {
+        'check_for_update_on_start': 'false',
+        r'check_for_update_on_start\default': 'false',
+    },
+    'UI': {
+        'enable_discord_presence': 'false',
+        r'enable_discord_presence\default': 'false',
+        'pauseWhenInBackground': 'false',
+        r'pauseWhenInBackground\default': 'false',
+        r'Paths\gamedirs\size': '0',
+    },
+    'Utility': {
+        'custom_textures': 'false',
+        r'custom_textures\default': 'false',
+        'preload_textures': 'false',
+        r'preload_textures\default': 'false',
+        'dump_textures': 'false',
+        r'dump_textures\default': 'false',
+        'async_custom_loading': 'false',
+        r'async_custom_loading\default': 'false',
+    },
+    'Camera': {
+        'camera_inner_name': 'blank',
+        r'camera_inner_name\default': 'false',
+        'camera_outer_left_name': 'blank',
+        r'camera_outer_left_name\default': 'false',
+        'camera_outer_right_name': 'blank',
+        r'camera_outer_right_name\default': 'false',
+    },
+    'Renderer': {
+        'resolution_factor': '1',
+        r'resolution_factor\default': 'false',
+        'antialiasing': '0',
+        r'antialiasing\default': 'false',
+        'texture_filter': '0',
+        r'texture_filter\default': 'false',
+        'disable_right_eye_render': 'true',
+        r'disable_right_eye_render\default': 'false',
+        'use_vsync': 'false',
+        r'use_vsync\default': 'false',
+        'use_skip_duplicate_frames': 'true',
+        r'use_skip_duplicate_frames\default': 'false',
+    },
+    'Layout': {
+        'render_3d': '0',
+        r'render_3d\default': 'false',
+        'factor_3d': '0',
+        r'factor_3d\default': 'false',
+        'pp_shader_name': 'None (builtin)',
+        r'pp_shader_name\default': 'false',
+    },
+}
+
+AZAHAR_CUSTOM_OVERHEAD_GLOBAL_UPDATES: dict[str, dict[str, str]] = {
+    'Renderer': {
+        r'resolution_factor\use_global': 'true',
+        r'antialiasing\use_global': 'true',
+        r'texture_filter\use_global': 'true',
+        r'disable_right_eye_render\use_global': 'true',
+        r'use_vsync\use_global': 'true',
+        r'use_skip_duplicate_frames\use_global': 'true',
+    },
+    'Layout': {
+        r'render_3d\use_global': 'true',
+        r'factor_3d\use_global': 'true',
+        r'pp_shader_name\use_global': 'true',
+    },
+    'Utility': {
+        r'custom_textures\use_global': 'true',
+        r'preload_textures\use_global': 'true',
+        r'dump_textures\use_global': 'true',
+        r'async_custom_loading\use_global': 'true',
+    },
+}
+
 _ACTIVE_GUARDS: list[subprocess.Popen] = []
 _GUARDS_BY_PID: dict[int, subprocess.Popen] = {}
-_CLONEFILE_FN = None
-_CLONEFILE_CHECKED = False
+
 
 _SWIFT_LAUNCH_GUARD = r'''
 import AppKit
@@ -151,7 +274,7 @@ intSource.resume()
 let start = Date()
 while !stopRequested && !app.isTerminated && kill(pid, 0) == 0 {
     let elapsed = Date().timeIntervalSince(start)
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: elapsed < 3.0 ? 0.01 : 0.1))
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: elapsed < 2.0 ? 0.02 : 0.5))
     if mode == "hidden" {
         let onScreen = (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? [])
             .filter {
@@ -194,6 +317,12 @@ def test_binary(path, *, sdmc_root: Path | None = None):
             installed = ()
         if _matches_installed_title_parts(installed):
             return True
+    store_cxi_dir = global_store_dir('debug-cxi', create=False)
+    try:
+        if resolved.is_relative_to(store_cxi_dir) and resolved.suffix in {'.cxi', '.app'}:
+            return True
+    except ValueError:
+        pass
     try:
         parts = resolved.relative_to(BUILD.resolve()).parts
     except ValueError:
@@ -297,8 +426,9 @@ def swift_interpreter_cmd(
     return ['swift']
 
 
+@functools.lru_cache(maxsize=1)
 def _main_display_size() -> tuple[int, int]:
-    """Query the main macOS display logical size in points, with safe fallback."""
+    """Query the main macOS display logical size in points, with safe fallback (cached per process)."""
     if sys.platform != 'darwin':
         return (1920, 1080)
     try:
@@ -313,6 +443,51 @@ def _main_display_size() -> tuple[int, int]:
     except (OSError, subprocess.SubprocessError):
         pass
     return (1920, 1080)
+
+
+def _swift_compiler_cmd() -> list[str]:
+    if sys.platform == 'darwin':
+        if os.path.isfile('/usr/bin/xcrun') and os.access('/usr/bin/xcrun', os.X_OK):
+            return ['/usr/bin/xcrun', '--toolchain', 'default', 'swiftc']
+        if os.path.isfile('/usr/bin/swiftc') and os.access('/usr/bin/swiftc', os.X_OK):
+            return ['/usr/bin/swiftc']
+    return ['swiftc']
+
+
+def ensure_launch_guard_binary() -> Path | None:
+    """Compile `_SWIFT_LAUNCH_GUARD` once into the global store so Azahar launches skip Swift JIT."""
+    if sys.platform != 'darwin':
+        return None
+    digest = hashlib.sha256(_SWIFT_LAUNCH_GUARD.encode('utf-8')).hexdigest()[:16]
+    bin_dir = global_store_dir('bin')
+    target = bin_dir / f'azahar-guard-{digest}'
+    if target.is_file() and os.access(target, os.X_OK):
+        return target
+    lock_path = bin_dir / f'.azahar-guard-{digest}.lock'
+    try:
+        with lock_path.open('a') as lock_fh:
+            fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
+            if target.is_file() and os.access(target, os.X_OK):
+                return target
+            with tempfile.TemporaryDirectory(prefix='.guard-build-', dir=bin_dir) as tmp:
+                src = Path(tmp) / 'guard.swift'
+                out = Path(tmp) / 'guard'
+                src.write_text(_SWIFT_LAUNCH_GUARD, encoding='utf-8')
+                res = subprocess.run(
+                    [*_swift_compiler_cmd(), '-O', str(src), '-o', str(out)],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=30,
+                    check=False,
+                )
+                if res.returncode != 0 or not out.is_file():
+                    return None
+                os.chmod(out, 0o755)
+                os.replace(out, target)
+            prune_lru(bin_dir, max_entries=3, pattern='azahar-guard-*')
+        return target
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def compute_3ds_window_dimensions(
@@ -406,6 +581,8 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 def build_azahar_config_updates(
     *,
     disable_confirm_close: bool = True,
+    disable_audio: bool = True,
+    disable_overhead: bool = True,
     aspect_3ds: bool = True,
     window_scale: float | None = None,
     sdmc_dir: Path | None = None,
@@ -420,6 +597,13 @@ def build_azahar_config_updates(
             'confirmClose': 'false',
             r'confirmClose\default': 'false',
         })
+
+    if disable_audio:
+        updates.setdefault('Audio', {}).update(AZAHAR_AUDIO_DISABLED_UPDATES)
+
+    if disable_overhead:
+        for sec, pairs in AZAHAR_OVERHEAD_DISABLED_UPDATES.items():
+            updates.setdefault(sec, {}).update(pairs)
 
     if aspect_3ds:
         sw, sh = _main_display_size()
@@ -464,45 +648,7 @@ def build_azahar_config_updates(
     return updates
 
 
-def _get_clonefile_fn():
-    global _CLONEFILE_FN, _CLONEFILE_CHECKED
-    if not _CLONEFILE_CHECKED:
-        _CLONEFILE_CHECKED = True
-        if sys.platform == 'darwin':
-            try:
-                lib = ctypes.CDLL('/usr/lib/libSystem.B.dylib', use_errno=True)
-                fn = lib.clonefile
-                fn.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint32]
-                fn.restype = ctypes.c_int
-                _CLONEFILE_FN = fn
-            except (OSError, AttributeError):
-                _CLONEFILE_FN = None
-    return _CLONEFILE_FN
 
-
-def try_apfs_clone(src: Path, dst: Path) -> bool:
-    """Attempt a zero-copy APFS clonefile(2) of a file or directory on macOS."""
-    fn = _get_clonefile_fn()
-    if fn is None or dst.exists() or dst.is_symlink():
-        return False
-    target = src.resolve() if src.is_symlink() else src
-    rc = fn(os.fsencode(target), os.fsencode(dst), 0)
-    return rc == 0
-
-
-def clone_or_copy(src: Path, dst: Path, *, allow_symlink: bool = False) -> str:
-    """Populate dst from src using APFS COW clone when possible, falling back to symlink or copy."""
-    if try_apfs_clone(src, dst):
-        return 'clone'
-    target = src.resolve() if src.is_symlink() else src
-    if allow_symlink:
-        dst.symlink_to(target)
-        return 'symlink'
-    if target.is_dir():
-        shutil.copytree(target, dst, symlinks=True)
-    else:
-        shutil.copy2(target, dst)
-    return 'copy'
 
 
 def _parse_host_storage_dirs(host_user_dir: Path) -> tuple[Path, Path]:
@@ -539,6 +685,7 @@ def sandbox_env_for_root(root: Path) -> dict[str, str]:
         'XDG_DATA_HOME': str(resolved / 'xdg-data'),
         'XDG_CONFIG_HOME': str(resolved / 'xdg-config'),
         'XDG_CACHE_HOME': str(resolved / 'xdg-cache'),
+        'SDL_AUDIODRIVER': 'dummy',
     }
 
 
@@ -611,6 +758,8 @@ def prepare_azahar_sandbox(
     include_live_profile_files: bool = False,
     include_dspfirm: bool = True,
     disable_confirm_close: bool = True,
+    disable_audio: bool = True,
+    disable_overhead: bool = True,
     aspect_3ds: bool = True,
     window_scale: float | None = None,
     config_overrides: dict[str, dict[str, str]] | None = None,
@@ -652,6 +801,8 @@ def prepare_azahar_sandbox(
         base_cfg_text = host_cfg.read_bytes().decode('utf-8', errors='surrogateescape')
     updates = build_azahar_config_updates(
         disable_confirm_close=disable_confirm_close,
+        disable_audio=disable_audio,
+        disable_overhead=disable_overhead,
         aspect_3ds=aspect_3ds,
         window_scale=window_scale,
         sdmc_dir=sdmc_dir,
@@ -679,7 +830,21 @@ def prepare_azahar_sandbox(
 
     host_custom = host_user_dir / 'config' / 'custom'
     if host_custom.is_dir():
-        clone_or_copy(host_custom, config_dir / 'custom', allow_symlink=False)
+        sandbox_custom = config_dir / 'custom'
+        clone_or_copy(host_custom, sandbox_custom, allow_symlink=False)
+        custom_updates: dict[str, dict[str, str]] = {}
+        if disable_audio:
+            custom_updates['Audio'] = dict(AZAHAR_CUSTOM_AUDIO_GLOBAL_UPDATES)
+        if disable_overhead:
+            for sec, pairs in AZAHAR_CUSTOM_OVERHEAD_GLOBAL_UPDATES.items():
+                custom_updates.setdefault(sec, {}).update(pairs)
+        if custom_updates:
+            for custom_ini in sandbox_custom.glob('*.ini'):
+                if custom_ini.is_symlink() or not custom_ini.is_file():
+                    continue
+                raw_text = custom_ini.read_bytes().decode('utf-8', errors='surrogateescape')
+                patched_custom = patch_qt_config_text(raw_text, custom_updates)
+                _atomic_write_bytes(custom_ini, patched_custom.encode('utf-8', errors='surrogateescape'))
 
     # Writable per-instance emulator state (tiny, instant COW clone on APFS).
     if host_nand.is_dir():
@@ -701,9 +866,9 @@ def prepare_azahar_sandbox(
     else:
         (user_dir / 'shaders').mkdir(parents=True, exist_ok=True)
 
-    # Read-only custom textures.
+    # Read-only custom textures (skipped when custom textures are disabled in sandbox).
     host_load = host_user_dir / 'load'
-    if host_load.is_dir():
+    if not disable_overhead and host_load.is_dir():
         (user_dir / 'load').symlink_to(host_load.resolve())
 
     # DSP firmware for audio on SDMC (omitted when simulating fresh emulator installs like Manic EMU).
@@ -763,6 +928,8 @@ def azahar_sandbox(
     include_live_profile_files: bool = False,
     include_dspfirm: bool = True,
     disable_confirm_close: bool = True,
+    disable_audio: bool = True,
+    disable_overhead: bool = True,
     aspect_3ds: bool = True,
     window_scale: float | None = None,
     config_overrides: dict[str, dict[str, str]] | None = None,
@@ -779,6 +946,8 @@ def azahar_sandbox(
         include_live_profile_files=include_live_profile_files,
         include_dspfirm=include_dspfirm,
         disable_confirm_close=disable_confirm_close,
+        disable_audio=disable_audio,
+        disable_overhead=disable_overhead,
         aspect_3ds=aspect_3ds,
         window_scale=window_scale,
         config_overrides=config_overrides,
@@ -914,13 +1083,19 @@ def launch_azahar(
     app_args = [*debug, str(binary)]
 
     guard_env = os.environ.copy()
+    launch_env = {'SDL_AUDIODRIVER': 'dummy'}
     if env:
-        guard_env['POKEBW_AZAHAR_ENV_JSON'] = json.dumps({str(k): str(v) for k, v in env.items()})
-    else:
-        guard_env.pop('POKEBW_AZAHAR_ENV_JSON', None)
+        launch_env.update({str(k): str(v) for k, v in env.items()})
+    guard_env['POKEBW_AZAHAR_ENV_JSON'] = json.dumps(launch_env)
 
+    guard_bin = ensure_launch_guard_binary()
+    guard_cmd = (
+        [str(guard_bin), mode, str(APP), *app_args]
+        if guard_bin is not None
+        else [*swift_interpreter_cmd(), '-e', _SWIFT_LAUNCH_GUARD, mode, str(APP), *app_args]
+    )
     proc = subprocess.Popen(
-        [*swift_interpreter_cmd(), '-e', _SWIFT_LAUNCH_GUARD, mode, str(APP), *app_args],
+        guard_cmd,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,

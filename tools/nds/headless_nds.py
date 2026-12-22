@@ -287,6 +287,7 @@ class HeadlessNDS:
         self.fb_height = 0
         self.fb_pitch = 0
         self.fb_raw = b''
+        self._capture_fb = True
         self.frame_count = 0
 
         # Active inputs (strictly virtual, in-process)
@@ -295,7 +296,7 @@ class HeadlessNDS:
         self.touch_x = 0  # DS pixel 0..255
         self.touch_y = 0  # DS pixel 0..191
 
-        # Isolated core options (software render, no host Wi-Fi DNS, deterministic layout)
+        # Isolated core options (software render, audio/mic off, single-threaded renderer, deterministic layout)
         self._vars: dict[bytes, bytes] = {
             b'melonds_boot_mode': b'direct',
             b'melonds_console_mode': console_mode.encode(),
@@ -305,7 +306,11 @@ class HeadlessNDS:
             b'melonds_touch_mode': b'touch',
             b'melonds_opengl_renderer': b'disabled',
             b'melonds_render_mode': b'software',
-            b'melonds_audio_bitrate': b'10bit',
+            b'melonds_threaded_renderer': b'disabled',
+            b'melonds_audio_bitdepth': b'10bit',
+            b'melonds_audio_interpolation': b'disabled',
+            b'melonds_mic_input': b'silence',
+            b'melonds_mic_input_active': b'hold',
             b'melonds_firmware_wfc_dns': b'0.0.0.0',
             b'melonds_network_mode': b'indirect',
             b'melonds_number_of_screen_layouts': b'1',
@@ -429,13 +434,8 @@ class HeadlessNDS:
             self.fb_width = width
             self.fb_height = height
             self.fb_pitch = pitch
-            self.fb_raw = ctypes.string_at(data, height * pitch)
-
-        def audio_sample_cb(left: int, right: int) -> None:
-            pass
-
-        def audio_batch_cb(data, frames: int) -> int:
-            return frames
+            if self._capture_fb:
+                self.fb_raw = ctypes.string_at(data, height * pitch)
 
         def input_poll_cb() -> None:
             pass
@@ -463,8 +463,9 @@ class HeadlessNDS:
 
         self._env_cb = ENV_CB(env_cb)
         self._video_cb = VIDEO_CB(video_cb)
-        self._audio_sample_cb = AUDIO_SAMPLE_CB(audio_sample_cb)
-        self._audio_batch_cb = AUDIO_BATCH_CB(audio_batch_cb)
+        # Register NULL audio callbacks so melonDS DS skips C->Python callback crossings every frame.
+        self._audio_sample_cb = AUDIO_SAMPLE_CB(0)
+        self._audio_batch_cb = AUDIO_BATCH_CB(0)
         self._input_poll_cb = INPUT_POLL_CB(input_poll_cb)
         self._input_state_cb = INPUT_STATE_CB(input_state_cb)
 
@@ -528,9 +529,18 @@ class HeadlessNDS:
         self.close()
 
     def run_frames(self, count: int) -> None:
-        for _ in range(count):
-            self.lib.retro_run()
-            self.frame_count += 1
+        if count <= 0:
+            return
+        if count > 1:
+            self._capture_fb = False
+            try:
+                for _ in range(count - 1):
+                    self.lib.retro_run()
+                    self.frame_count += 1
+            finally:
+                self._capture_fb = True
+        self.lib.retro_run()
+        self.frame_count += 1
 
     def set_buttons(self, buttons: list[str] | tuple[str, ...]) -> None:
         mask = 0
@@ -616,6 +626,12 @@ class HeadlessNDS:
         w, h, pitch, raw = self.fb_width, self.fb_height, self.fb_pitch, self.fb_raw
         if not raw or w == 0 or h == 0:
             raise RuntimeError('No framebuffer captured yet')
+        if self.pixel_format == RETRO_PIXEL_FORMAT_XRGB8888:
+            try:
+                from PIL import Image
+                return w, h, Image.frombuffer('RGB', (w, h), raw, 'raw', 'BGRX', pitch, 1).tobytes()
+            except Exception:
+                pass
         rgb = bytearray(w * h * 3)
         if self.pixel_format == RETRO_PIXEL_FORMAT_XRGB8888:
             dst = 0
@@ -660,8 +676,19 @@ class HeadlessNDS:
             raise RuntimeError('retro_serialize failed')
         out = Path(path)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(buf.raw)
-        out.with_suffix(out.suffix + '.rom_sha256').write_text(self.rom_sha256 + '\n')
+        # Write sidecar + state atomically so concurrent worktrees sharing the global
+        # nds-state-cache never observe a partially written savestate.
+        tmp_state = out.parent / f'.{out.name}.{os.getpid()}.tmp'
+        hash_out = out.with_suffix(out.suffix + '.rom_sha256')
+        tmp_hash = hash_out.parent / f'.{hash_out.name}.{os.getpid()}.tmp'
+        try:
+            tmp_state.write_bytes(buf.raw)
+            tmp_hash.write_text(self.rom_sha256 + '\n')
+            os.replace(tmp_state, out)
+            os.replace(tmp_hash, hash_out)
+        finally:
+            tmp_state.unlink(missing_ok=True)
+            tmp_hash.unlink(missing_ok=True)
 
     def load_state(self, path: str | Path, *, allow_rom_mismatch: bool = False) -> None:
         src = Path(path)

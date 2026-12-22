@@ -43,10 +43,11 @@ if str(TOOLS_DIR) not in sys.path:
 import headless_nds  # noqa: E402
 import nds_harness  # noqa: E402
 from patch_features import COL_VIEW_CORE_PTR  # noqa: E402
+from workspace import default_jobs, global_store_dir, prune_lru, search_roots  # noqa: E402
 
 CASES_PATH = ROOT / "tests" / "replays" / "battle_cases.json"
 OUT_ROOT = ROOT / "build" / "nds" / "battle-lab"
-STATE_CACHE_DIR = ROOT / "build" / "nds" / "state-cache"
+STATE_CACHE_DIR = global_store_dir("nds-state-cache", create=False)
 
 # Verified live BW2 / Boundless Black 2 Main RAM pointers & struct offsets
 # (from nds/payload/battle_info.c and pokebw2 include/battle/{battle_main,battle_pokemon_param}.h)
@@ -591,10 +592,15 @@ def ensure_battle_state(
     _, save_path = nds_harness.resolve_save(save_slug)
     rom_sha = nds_harness.sha256_file(rom_path)
     sav_sha = nds_harness.sha256_file(save_path)
-    state_path = STATE_CACHE_DIR / f"battle_{rom_sha[:12]}_{sav_sha[:12]}.state"
-    required = [state_path, _intro_path(state_path)] if need_intro else [state_path]
-    if not force_rebuild and all(p.is_file() and p.with_suffix(".state.rom_sha256").is_file() for p in required):
-        return state_path, save_path, rom_sha
+    state_dir = global_store_dir("nds-state-cache")
+    fname = f"battle_{rom_sha[:12]}_{sav_sha[:12]}.state"
+    state_path = state_dir / fname
+    if not force_rebuild:
+        for cand_dir in (state_dir, *(r / "build" / "nds" / "state-cache" for r in search_roots())):
+            cand = cand_dir / fname
+            req = [cand, _intro_path(cand)] if need_intro else [cand]
+            if all(p.is_file() and p.with_suffix(".state.rom_sha256").is_file() for p in req):
+                return cand, save_path, rom_sha
 
     core_path = nds_harness.ensure_core()
     with headless_nds.HeadlessNDS(core_path=core_path, rom_path=rom_path, sav_path=save_path) as nds:
@@ -605,7 +611,7 @@ def ensure_battle_state(
         for _ in range(45):
             nds.tap("A", hold=6, gap=28)
         # The AI queues its first command before the Fight menu opens.
-        STATE_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        state_dir.mkdir(parents=True, exist_ok=True)
         nds.save_state(_intro_path(state_path))
         # Let send-out animations & Intimidate/battle-start messages settle onto Turn-1 Command Menu
         for _ in range(55):
@@ -614,6 +620,7 @@ def ensure_battle_state(
         if not snap["in_battle"]:
             raise RuntimeError(f"Failed to reach active battle on {save_slug!r} (snap={snap})")
         nds.save_state(state_path)
+        prune_lru(state_dir, max_entries=30, pattern="*.state", sidecar_suffixes=(".rom_sha256",))
     return state_path, save_path, rom_sha
 
 
@@ -1012,7 +1019,7 @@ def main() -> int:
     p_run.add_argument("--variant", default="vol2")
     p_run.add_argument("--rom", default=None)
     p_run.add_argument("--save", default="boundless-castelia-double")
-    p_run.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4))
+    p_run.add_argument("--workers", type=int, default=default_jobs(cap=8))
     p_run.add_argument("--shots", action="store_true", help="Save before/after PNGs for each battle")
 
     p_q = sub.add_parser("quick", help="Run rapid parallel trials of any move/ability/item interaction")
@@ -1024,7 +1031,7 @@ def main() -> int:
     p_q.add_argument("--foe-item", type=int, default=None, help="Foe held item ID")
     p_q.add_argument("--foe-hp", type=int, default=500, help="Foe max/current HP (default: 500 so damage never caps early)")
     p_q.add_argument("--repeat", type=int, default=4, help="Number of parallel battle trials (default: 4)")
-    p_q.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 4))
+    p_q.add_argument("--workers", type=int, default=default_jobs(cap=8))
     p_q.add_argument("--variant", default="vol2")
     p_q.add_argument("--rom", default=None)
     p_q.add_argument("--shots", action="store_true")

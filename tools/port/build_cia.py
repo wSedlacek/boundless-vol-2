@@ -58,6 +58,7 @@ from cia_inputs import (
     validate_identity_uniqueness,
     write_pak_v2,
 )
+from tools.workspace import prune_lru, stage_file
 
 CIA_DIR = ROOT / "3ds_port" / "game" / "cia"
 RSF_PATH = CIA_DIR / "pokebw2.rsf"
@@ -479,8 +480,8 @@ def stage_romfs(
         shutil.rmtree(ROMFS)
     ROMFS.mkdir(parents=True)
     pak_dest = ROMFS / 'black2-nitrofs-1.pak' if game == "black2" else ROMFS / f"{game}-nitrofs-1.pak"
-    shutil.copy2(pack, pak_dest)
-    shutil.copy2(manifest, ROMFS / "manifest.json")
+    stage_file(pack, pak_dest)
+    stage_file(manifest, ROMFS / "manifest.json")
     if save_dir:
         (ROMFS / "save_dir.txt").write_text(save_dir.rstrip("/") + "\n", encoding="utf-8")
     if compat_id and compat_version:
@@ -779,13 +780,13 @@ def default_manifest(pack: Path) -> Path:
     return direct
 
 
-def publish_directory(staged, destination):
-    """Publish only a finished package; retain the preceding output as a backup."""
+def publish_directory(staged, destination, *, max_backups: int = 1):
+    """Publish only a finished package; retain at most `max_backups` preceding outputs."""
     if destination.is_symlink():
         raise ValueError("CIA output directory must not be a symlink")
     backup = None
+    parent = ROOT / "build/cia-backups"
     if destination.exists():
-        parent = ROOT / "build/cia-backups"
         parent.mkdir(parents=True, exist_ok=True)
         backup = Path(tempfile.mkdtemp(prefix="cia.", dir=parent))
         backup.rmdir()
@@ -796,6 +797,12 @@ def publish_directory(staged, destination):
         if backup is not None:
             backup.rename(destination)
         raise
+    if backup is not None and max_backups >= 0:
+        if max_backups == 0:
+            shutil.rmtree(backup, ignore_errors=True)
+            backup = None
+        else:
+            prune_lru(parent, max_entries=max_backups, pattern="cia.*")
     return backup
 
 

@@ -37,6 +37,9 @@ class SettleCleanupTests(unittest.TestCase):
 
     def test_only_generated_products_are_removed(self):
         remove = ["build/nds/game.nds", "build/project/a.o", "build/cia-variants/a.cia",
+                  "build/cia-backups/cia.old/a.cia", "build/replays/apps/debug.cxi",
+                  "build/texcache-cache/texcache-abc.bin", "build/vol3/a.pak",
+                  "build/release/a.xdelta", "build/headless_tmp/run_1/tmp",
                   "build/handoff.json", "web/node_modules/pkg/index.js", "relay/target/lib"]
         keep = ["web/dist/local.txt", "build/host/tracked", "build/save-collection/game.sav", "build/replays/test.png",
                 "build/workspaces/game.dsv", "build/clip_roms/.git/config", "build/debug.py", "output/release", "roms/base.nds",
