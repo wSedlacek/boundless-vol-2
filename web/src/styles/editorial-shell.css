@@ -2539,9 +2539,9 @@ html[data-theme='dark'] #view-guide .map-hdr b {
 }
 
 /* C. Swiss Hairline Field Checklists (.sidebar-box.obj-box, .sidebar-box.item-box, .ed-field-checklist) */
-#view-guide .sidebar-box.obj-box,
-#view-guide .sidebar-box.item-box,
-#view-guide .ed-field-checklist {
+:is(#view-guide, #chapter-loading) .sidebar-box.obj-box,
+:is(#view-guide, #chapter-loading) .sidebar-box.item-box,
+:is(#view-guide, #chapter-loading) .ed-field-checklist {
   margin-top: 12px !important;
   background: var(--card) !important;
   border: 1px solid var(--border) !important;
@@ -2552,15 +2552,15 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   overflow: hidden;
 }
 
-#view-guide .sidebar-box.item-box,
-#view-guide .ed-field-checklist.is-pickups {
+:is(#view-guide, #chapter-loading) .sidebar-box.item-box,
+:is(#view-guide, #chapter-loading) .ed-field-checklist.is-pickups {
   border-top-color: var(--accent, #0284c7) !important;
 }
 
-#view-guide .sidebar-box > .sb-title,
-#view-guide .sidebar-box.obj-box > .sb-title,
-#view-guide .sidebar-box.item-box > .sb-title,
-#view-guide .ed-field-checklist > .ed-checklist-kicker {
+:is(#view-guide, #chapter-loading) .sidebar-box > .sb-title,
+:is(#view-guide, #chapter-loading) .sidebar-box.obj-box > .sb-title,
+:is(#view-guide, #chapter-loading) .sidebar-box.item-box > .sb-title,
+:is(#view-guide, #chapter-loading) .ed-field-checklist > .ed-checklist-kicker {
   position: relative !important;
   top: 0 !important;
   z-index: auto !important;
@@ -2584,7 +2584,7 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   color: var(--foreground);
 }
 
-#view-guide .ed-checklist-prog {
+:is(#view-guide, #chapter-loading) .ed-checklist-prog {
   margin-left: auto;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 10px;
@@ -2598,23 +2598,23 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   color: var(--muted-foreground);
 }
 
-#view-guide .ed-checklist-prog.is-complete {
+:is(#view-guide, #chapter-loading) .ed-checklist-prog.is-complete {
   border-color: var(--success-border);
   background: var(--success-bg);
   color: var(--success-fg);
 }
 
-#view-guide .sidebar-box.obj-box > ul.chk-list,
-#view-guide .sidebar-box.item-box > ul.chk-list,
-#view-guide .ed-field-checklist > .ed-checklist-ledger {
+:is(#view-guide, #chapter-loading) .sidebar-box.obj-box > ul.chk-list,
+:is(#view-guide, #chapter-loading) .sidebar-box.item-box > ul.chk-list,
+:is(#view-guide, #chapter-loading) .ed-field-checklist > .ed-checklist-ledger {
   margin: 0 !important;
   padding: 0 !important;
   gap: 0 !important;
 }
 
-#view-guide .sidebar-box.obj-box > ul.chk-list > li,
-#view-guide .sidebar-box.item-box > ul.chk-list > li,
-#view-guide .ed-checklist-ledger > li {
+:is(#view-guide, #chapter-loading) .sidebar-box.obj-box > ul.chk-list > li,
+:is(#view-guide, #chapter-loading) .sidebar-box.item-box > ul.chk-list > li,
+:is(#view-guide, #chapter-loading) .ed-checklist-ledger > li {
   border: 0 !important;
   border-bottom: 1px solid var(--border) !important;
   border-radius: 0 !important;
@@ -2623,40 +2623,40 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   box-shadow: none !important;
 }
 
-#view-guide .sidebar-box.obj-box > ul.chk-list > li:last-child,
-#view-guide .sidebar-box.item-box > ul.chk-list > li:last-child,
-#view-guide .ed-checklist-ledger > li:last-child {
+:is(#view-guide, #chapter-loading) .sidebar-box.obj-box > ul.chk-list > li:last-child,
+:is(#view-guide, #chapter-loading) .sidebar-box.item-box > ul.chk-list > li:last-child,
+:is(#view-guide, #chapter-loading) .ed-checklist-ledger > li:last-child {
   border-bottom: 0 !important;
 }
 
-#view-guide .sidebar-box.obj-box > ul.chk-list.chk-list-2col,
-#view-guide .sidebar-box.item-box > ul.chk-list.chk-list-2col,
-#view-guide .ed-field-checklist > .ed-checklist-ledger.chk-list-2col {
+:is(#view-guide, #chapter-loading) .sidebar-box.obj-box > ul.chk-list.chk-list-2col,
+:is(#view-guide, #chapter-loading) .sidebar-box.item-box > ul.chk-list.chk-list-2col,
+:is(#view-guide, #chapter-loading) .ed-field-checklist > .ed-checklist-ledger.chk-list-2col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 !important;
 }
 
 @media (min-width: 721px) {
-  #view-guide .chk-list-2col > li:nth-child(odd) {
+  :is(#view-guide, #chapter-loading) .chk-list-2col > li:nth-child(odd) {
     border-right: 1px solid var(--border) !important;
   }
-  #view-guide .chk-list-2col > li:nth-last-child(2):nth-child(odd) {
+  :is(#view-guide, #chapter-loading) .chk-list-2col > li:nth-last-child(2):nth-child(odd) {
     border-bottom: 0 !important;
   }
 }
 
 @media (max-width: 720px) {
-  #view-guide .sidebar-box.obj-box > ul.chk-list.chk-list-2col,
-  #view-guide .sidebar-box.item-box > ul.chk-list.chk-list-2col,
-  #view-guide .ed-field-checklist > .ed-checklist-ledger.chk-list-2col {
+  :is(#view-guide, #chapter-loading) .sidebar-box.obj-box > ul.chk-list.chk-list-2col,
+  :is(#view-guide, #chapter-loading) .sidebar-box.item-box > ul.chk-list.chk-list-2col,
+  :is(#view-guide, #chapter-loading) .ed-field-checklist > .ed-checklist-ledger.chk-list-2col {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-#view-guide .sidebar-box.obj-box input.trk-cb,
-#view-guide .sidebar-box.item-box input.trk-cb,
-#view-guide .ed-field-checklist input.trk-cb {
+:is(#view-guide, #chapter-loading) .sidebar-box.obj-box input.trk-cb,
+:is(#view-guide, #chapter-loading) .sidebar-box.item-box input.trk-cb,
+:is(#view-guide, #chapter-loading) .ed-field-checklist input.trk-cb {
   border-radius: 999px !important;
 }
 

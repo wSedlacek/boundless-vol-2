@@ -1,5 +1,6 @@
 import { ITEM_ICONS, replaceUiEmojis } from './assets';
 import { extractCoverStatsHtml, stripCoverHeader } from './cover-html';
+import { upgradeChapterChecklistsAndStoryBeats } from './guide/editorial-extras';
 import { TRK, trackerPctKey, appState } from './state.svelte';
 export { COVER_BADGE, COVER_SUB, COVER_TITLE_HTML, extractCoverStatsHtml, stripCoverHeader } from './cover-html';
 
@@ -126,8 +127,12 @@ export function previewChapterCards(shell: string): void {
   if (!cards) {
     return;
   }
-  for (const input of cards.querySelectorAll<HTMLInputElement>('input[data-trk]')) {
+  const inputs = cards.querySelectorAll<HTMLInputElement>('input[data-trk]');
+  for (const input of inputs) {
     input.checked = Boolean(TRK[input.dataset['trk'] ?? '']);
+  }
+  upgradeChapterChecklistsAndStoryBeats(cards);
+  for (const input of inputs) {
     input.removeAttribute('data-trk');
   }
   for (const node of cards.querySelectorAll('[id]')) {
