@@ -16,6 +16,10 @@ Any save layout or offset change MUST stay bit-for-bit identical across:
 
 Run `tests.port.test_save_abi_layout` and `tests.port.test_save_image` (`make ci-3ds`) on every save-related edit.
 
+### Vol. III's 2 MiB save
+
+Vol. III uses a 2 MiB file. The trilogy's campaign slots fill the unused tail of the 1 MiB image, and the vault and Rosa's checkpoint take the second MiB. The layout is in [`vol3_save_timeskip.h`](../../compat/boundless-vol3/src/vol3_save_timeskip.h). Each campaign slot is bound to the active `B2DEXEXT` digest, so any tool that edits the Boundless banks and re-signs them must also re-sign the campaign slot, or the game rejects the save. Truncating to 1 MiB drops the vault and the checkpoint.
+
 ## Clean-room public releases & website deltas
 
 Public releases (`make release`, `make release-web`, `make release-web-local`, `make release-pages`) ship **only** lightweight deltas over Clean Black 2 + `boundless-black-2-v1.1.0.xdelta` using **standard 3D battle backgrounds, off by default**. Local build settings (`LOCAL_3D_BGS=1`, `BOUNDLESS_LOCAL_EXTENSION`, `BOUNDLESS_LOCAL_3D_BGS`, `LOCAL_FEATURES_MK`, or anything in `patches/local/`) are strictly forbidden.

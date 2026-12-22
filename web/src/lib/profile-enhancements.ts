@@ -18,6 +18,7 @@ import type { LivingDexPlan } from './living-dex';
 import { ensureFacilitiesLoaded, getFacilitiesSync } from './extras-data';
 import type { FacilityMon } from './extras-data';
 import { campaignStory } from './campaign-milestones';
+import { RED_DEFEATED_FLAG } from './save-flags';
 import { remainingPrizes } from './campaign-planner';
 import { planner } from './profile-controls.svelte';
 import { campaignCaps, activeCapIndex } from './level-caps-data';
@@ -547,7 +548,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       firstLeague: Boolean(PF.firstLeague),
       johtoVictoryRoadDone: Number(workVars[0x51_82] || 0) >= 1 || Boolean(PF.johtoLeague),
       johtoLeague: Boolean(PF.johtoLeague),
-      redDefeated: flagSet.has(0x0a_fa),
+      redDefeated: flagSet.has(RED_DEFEATED_FLAG),
     });
 
     const { rows: capTable, index: capIdx } = campaignCaps(appState.edition, PF.vol3, badges.first.earned, laterIndex);

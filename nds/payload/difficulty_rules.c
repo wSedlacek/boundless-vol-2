@@ -71,8 +71,8 @@ uint32_t c_hook_get_difficulty_level_cap(void) {
     void* ev = sd ? B2_SaveData_GetEventWork(sd) : (void*)0;
     // Flag 0x0960 = Unova Hall of Fame (Post-Unova Champion); keeps Vol. II Level Caps ON through Johto & Mt. Silver!
     if (ev && B2_EventWork_CheckFlag(ev, 0x0960u)) {
-        // Flag 0x0AFA = Mt. Silver Red defeated -> Lv 100 post-final-boss cap
-        if (B2_EventWork_CheckFlag(ev, 0x0AFAu)) return 100u;
+        // Flag 0x3211 = Mt. Silver Red defeated (trainer 834) -> Lv 100 post-final-boss cap
+        if (B2_EventWork_CheckFlag(ev, 0x3211u)) return 100u;
         // Flag 0x352B = Johto Hall of Fame (scr_1693, checked by Mt. Silver gate scr_1695) -> Red cap 95 (shared Normal & Challenge)
         if (B2_EventWork_CheckFlag(ev, 0x352Bu)) return 95u;
         uint32_t jb = count_johto_badges(ev);

@@ -6,6 +6,7 @@
   import { readIntro } from '$lib/components/guide/intro';
   import type { PreferencesController } from '$lib/guide/engine-context';
   import GuideSection from '$lib/components/guide/GuideSection.svelte';
+  import { chapterName } from '$lib/guide/chapter-names';
   import { guideSections } from '$lib/guide/sections';
   import WalkthroughCover from './WalkthroughCover.svelte';
   import WalkthroughEditionSelector from './WalkthroughEditionSelector.svelte';
@@ -99,7 +100,7 @@
     <nav
       aria-label={t('nav.walkthrough')}
       class="guide-pager grid gap-2 px-4 py-4 sm:grid-cols-2 sm:gap-3 sm:px-8 sm:py-6"
-      class:branches={actEnd || page === 'toc'}
+      class:branches={page === 'toc'}
     >
       {#if actEnd || page === 'boss-red'}
         <p class="col-span-full text-sm text-muted-foreground">
@@ -125,6 +126,7 @@
           )}
         {/if}
         {#if actEnd}
+          {@render chapterLink({ id: 'v3-ch-9', title: chapterName('v3-ch-9') ?? '' }, 'Next', t('vol3.both'))}
           {@render chapterLink({ id: 'ch-11', title: t('vol3.johto') }, 'Next', t('vol3.both'))}
         {/if}
       {:else if pager.next}

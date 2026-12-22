@@ -4,10 +4,10 @@ import { routeAnchorId, backtrackAnchor } from './vol3-lookup';
 import type { Vol3EncounterEntry } from './vol3-walkthrough';
 import {
   routeVisit,
-  vol3MethodUnlockPhase,
+  hilbertStage,
   vol3ChapterCap,
   buildVol3BacktrackingData,
-  VOL3_ACT1_CHAPTERS,
+  VOL3_HILBERT_CHAPTERS,
   cleanVol3DisplayName,
   getVol3SpeciesMeta,
   VOL3_ZONE_SEASONS,
@@ -40,32 +40,36 @@ export function actOneSpecies(entries: readonly Vol3EncounterEntry[]) {
     ),
   ];
 }
-function bw1Zone(anchor: string, name: string, entries: readonly Vol3EncounterEntry[]): Zone {
+function bw1Zone(stage: string, anchor: string, name: string, entries: readonly Vol3EncounterEntry[]): Zone {
   const species = actOneSpecies(entries);
   // BW1's encounter tables do not vary by season.
-  return [anchor, 'Act 1 · ' + name, anchor, [species, species, species, species]];
+  return [anchor, stage + ' · ' + name, anchor, [species, species, species, species]];
 }
 
-const firstAct = VOL3_ACT1_CHAPTERS.flatMap((ch, index) =>
+const firstAct = VOL3_HILBERT_CHAPTERS.flatMap((ch, index) =>
   ch.routes.map((route) =>
     bw1Zone(
+      hilbertStage(index),
       routeAnchorId(route.name),
       cleanVol3DisplayName(route.name),
-      Object.entries(route.methods).flatMap(([method, entries]) =>
-        vol3MethodUnlockPhase(method, index) === 'rod' ? [] : entries,
-      ),
+      Object.values(route.methods).flat(),
     ),
   ),
 );
 
 function mapVisits() {
-  const initial = VOL3_ACT1_CHAPTERS.flatMap((ch, index) =>
-    ch.routes.map((route) => routeVisit(route, index, vol3ChapterCap(ch), 'now')),
+  const initial = VOL3_HILBERT_CHAPTERS.flatMap((ch, index) =>
+    ch.routes.map((route) => ({ ...routeVisit(route, index, vol3ChapterCap(ch), 'now'), stage: hilbertStage(index) })),
   );
-  return [...initial, ...buildVol3BacktrackingData('surf')].map(({ route, phase, activity, methods }) => {
+  const returns = [
+    ...buildVol3BacktrackingData('surf').map((visit) => ({ ...visit, stage: 'Act 1' })),
+    ...buildVol3BacktrackingData('rod').map((visit) => ({ ...visit, stage: 'Postgame' })),
+  ];
+  return [...initial, ...returns].map(({ route, phase, activity, methods, stage }) => {
     const anchor = phase === 'now' ? routeAnchorId(route.name) : backtrackAnchor(phase, route.name);
     const name = cleanVol3DisplayName(route.name) + (phase === 'now' ? '' : ' · ' + activity);
     return bw1Zone(
+      stage,
       anchor,
       name,
       methods.flatMap(([, entries]) => entries),

@@ -1,10 +1,12 @@
 import { firstJourneyEncounter } from './legendary-encounters';
 import { aspertia } from './guide/aspertia';
 import {
-  VOL3_ACT1_CHAPTERS,
+  VOL3_HILBERT_CHAPTERS,
   VOL3_JOHTO_ROUTES,
   VOL3_BW2_ROUTES,
   vol3MethodUnlockPhase,
+  hilbertStage,
+  VOL3_ROD_UNLOCK_CHAPTER_IDX,
   buildVol3BacktrackingData,
   getVol3BossEditorial,
   getVol3ExtraBossMeta,
@@ -14,10 +16,10 @@ import type { Vol3Bw2Route } from './vol3-walkthrough';
 import type { Vol3GiftOrTrade } from './vol3-editorial';
 import { normalizeKey } from './text-utils';
 
-const giftList = VOL3_ACT1_CHAPTERS.flatMap((ch) => ch.editorial.gifts ?? []);
-const bosses = VOL3_ACT1_CHAPTERS.flatMap((ch) => [...ch.mainBosses, ...ch.extraBosses]);
-const routes = VOL3_ACT1_CHAPTERS.flatMap((ch, chapter) => ch.routes.map((route) => ({ route, chapter })));
-const statics = VOL3_ACT1_CHAPTERS.flatMap((ch) => ch.statics);
+const giftList = VOL3_HILBERT_CHAPTERS.flatMap((ch) => ch.editorial.gifts ?? []);
+const bosses = VOL3_HILBERT_CHAPTERS.flatMap((ch) => [...ch.mainBosses, ...ch.extraBosses]);
+const routes = VOL3_HILBERT_CHAPTERS.flatMap((ch, chapter) => ch.routes.map((route) => ({ route, chapter })));
+const statics = VOL3_HILBERT_CHAPTERS.flatMap((ch) => ch.statics);
 type GiftLocation = Pick<Vol3GiftOrTrade, 'location' | 'level' | 'id' | 'title'>;
 
 export const trilogyMethods: ReadonlyMap<number, Vol3Bw2Route['methods']> = new Map<number, Vol3Bw2Route['methods']>([
@@ -55,6 +57,7 @@ export interface Vol3WildOccurrence {
   readonly anchor: string;
   readonly area: string;
   readonly split: number;
+  readonly stage: string;
   readonly method: string;
   readonly rate: number;
   readonly minLv: number;
@@ -160,15 +163,13 @@ function ensureSpeciesIndex(): Map<string, Vol3SpeciesSummary> {
     for (const [mKey, entries] of Object.entries(route.methods)) {
       const mLabel = METHOD_LABELS[mKey] ?? mKey;
       const phase = vol3MethodUnlockPhase(mKey, chapter);
-      if (phase === 'rod') {
-        continue;
-      }
       const anchor = phase === 'now' ? routeAnchorId(route.name) : backtrackAnchor(phase, route.name, mKey);
       for (const entry of entries) {
         getBucket(entry.species).bw1Wild.push({
           anchor,
           area: cleanVol3DisplayName(route.name),
           split: route.split,
+          stage: hilbertStage(phase === 'rod' ? VOL3_ROD_UNLOCK_CHAPTER_IDX : chapter),
           method: mLabel,
           rate: entry.rate,
           minLv: entry.minLv,
@@ -258,7 +259,7 @@ export function buildVol3SearchRecords(): Array<Vol3SearchRecord> {
     boost: 18,
   }));
 
-  for (const chapter of VOL3_ACT1_CHAPTERS) {
+  for (const chapter of VOL3_HILBERT_CHAPTERS) {
     for (const event of chapter.editorial.events) {
       if ('giftId' in event) {
         continue;
@@ -310,7 +311,9 @@ export function buildVol3SearchRecords(): Array<Vol3SearchRecord> {
     out.push({
       uid: `vol3:route:${slug}`,
       title: cleanVol3DisplayName(route.name),
-      subtitle: species.size ? `Vol. 3 Split ${route.split} · ${species.size} wild species` : 'Act 1 · First visit',
+      subtitle: species.size
+        ? `Vol. 3 Split ${route.split} · ${species.size} wild species`
+        : hilbertStage(chapter) + ' · First visit',
       keywords: `vol3 bw1 act1 ${route.name} ${[...species].join(' ')}`,
       codes: ['vol3', 'bw1'],
       anchor: routeAnchorId(route.name),
@@ -318,14 +321,14 @@ export function buildVol3SearchRecords(): Array<Vol3SearchRecord> {
     });
   }
 
-  for (const phase of ['surf'] as const) {
+  for (const phase of ['surf', 'rod'] as const) {
     for (const { route, methods, trainers, pickups, activity } of buildVol3BacktrackingData(phase)) {
       const anchor = backtrackAnchor(phase, route.name);
 
       out.push({
         uid: 'vol3:' + anchor,
         title: cleanVol3DisplayName(route.name),
-        subtitle: 'Act 1 · ' + activity,
+        subtitle: (phase === 'rod' ? 'Postgame · ' : 'Act 1 · ') + activity,
         keywords: [
           'vol3 bw1',
           activity,
@@ -348,7 +351,7 @@ export function buildVol3SearchRecords(): Array<Vol3SearchRecord> {
     out.push({
       uid: `vol3:boss:${boss.id}`,
       title: meta?.displayName ?? cleanVol3DisplayName(boss.name),
-      subtitle: `Vol. 3 Act 1 · ${meta?.location ?? boss.name} · Cap Lv ${boss.cap}${megaNote}`,
+      subtitle: `Vol. 3 ${boss.id.startsWith('bw1_post_') ? 'Postgame' : 'Act 1'} · ${meta?.location ?? boss.name} · Cap Lv ${boss.cap}${megaNote}`,
       keywords: `vol3 bw1 boss ${boss.name} ${note} ${'megaStone' in boss ? (boss.megaStone ?? '') : ''} ${mons.join(' ')}`,
       codes: ['vol3', 'bw1', 'boss'],
       anchor: bossAnchorId(boss.name),

@@ -1073,6 +1073,7 @@ def build_vol3_pak(
     scr_v2[854] = lookout_script(scr_v2[854])
     scr_v2[426] = dragonspiral_script(scr_v2[426])
     scr_b1 = load_narc(bw1, "a/0/5/7")
+    scr_b1[780] = looker_visit_script(scr_b1[780])
     # N's Castle and the fallback tower battle must give the same partner
     # regardless of which version the host engine reports to the old scripts.
     for file_id in (426, 556):
@@ -1792,6 +1793,29 @@ def dragonspiral_script(script: bytes) -> bytes:
         if data.count(old) != 2:
             raise ValueError("Unexpected Dragonspiral dragon commands")
         data = data.replace(old, struct.pack("<HH", cmd, 644))
+    return bytes(data)
+
+
+def looker_visit_script(script: bytes) -> bytes:
+    """Looker's visit always walks Hilbert down from his bedroom. Celebi drops him outside instead, and from
+    the front door those steps leave him stuck outside the room, so give that entrance its own route."""
+    walk = 0x049F  # ActorCommandExec: player, relative offset of the steps
+    stairs = bytes.fromhex("0d000300 0f000100 fe000000")
+    if script[walk:walk + 4] != bytes.fromhex("6400ff00") or len(script) % 4:
+        raise ValueError("Unexpected Looker visit script")
+    steps = walk + 8 + struct.unpack_from("<i", script, walk + 4)[0]
+    if script[steps:steps + len(stairs)] != stairs:
+        raise ValueError("Unexpected steps in Looker's visit")
+    # Up 1, left 2, up 4, face right: the tile beside Mom where the stairs route ends.
+    door = struct.pack("<10H", 0x0C, 1, 0x0E, 2, 0x0C, 4, 0x03, 1, 0xFE, 0)
+    data = bytearray(script + door)
+    routine = len(data)
+    data += struct.pack("<3H", 0x68, 0x8000, 0x8001)  # PlayerGetGPosition x, z
+    data += struct.pack("<5H", 0x09, 0x8001, 0x08, 10, 0x11) + struct.pack("<H", 1)  # z == 10, the doormat
+    data += struct.pack("<HBi", 0x1F, 0xFF, 10)  # otherwise skip the door route
+    data += struct.pack("<HHiH", 0x64, 0xFF, len(script) - (len(data) + 8), 0x05)
+    data += struct.pack("<HHiH", 0x64, 0xFF, steps - (len(data) + 8), 0x05)
+    struct.pack_into("<HiH", data, walk, 0x04, routine - (walk + 6), 0)  # call it; pad with a no-op
     return bytes(data)
 
 

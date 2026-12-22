@@ -23,7 +23,7 @@ static const uint8_t kVol3VaultCommitMarker[VOL3_FLASH_COMMIT_SIZE] = {
     'V', '3', 'P', 'C', '-', 'C', 'O', 'M', 'M', 'I', 'T', '-', 'v', '1', '!', '!'
 };
 
-/* Cross-era linked static encounter flags (exact parity with data/redux/vol3/statics.json). */
+/* Cross-era linked static encounter flags (exact parity with data/vol3/statics.json). */
 typedef struct {
     uint8_t  bit;
     uint16_t species_id;
@@ -541,6 +541,13 @@ void vol3_cross_time(void *events, uint8_t cap)
         sVol3Save.other_events[i] = old;
     }
     vol3_set_active_era(past ? VOL3_ERA_BW2 : VOL3_ERA_BW1);
+}
+
+void vol3_save_reset_parked_daily(size_t flags, uint16_t first, uint16_t last, size_t respawn)
+{
+    for (uint16_t flag = first; flag <= last; ++flag)
+        sVol3Save.other_events[flags + flag / 8u] &= (uint8_t)~(1u << (flag & 7u));
+    sVol3Save.other_events[respawn] = 1u;
 }
 
 bool vol3_save_take_reunion(void)

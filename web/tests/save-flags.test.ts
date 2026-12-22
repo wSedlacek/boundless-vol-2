@@ -8,6 +8,8 @@ import {
   evaluateSpecialRules,
   evaluateNextStoryObjective,
   STORY_MILESTONES,
+  RED_DEFEATED_FLAG,
+  hasDefeatedRed,
 } from '../src/lib/save-flags';
 import type { ShadowSnapshot } from '../src/lib/save-flags';
 import { crc16Ccitt } from '../src/lib/living-dex';
@@ -133,6 +135,15 @@ describe('Special Trainer, Extended Item Flags & Next Story Objective', () => {
     expect(res.matchedIds).toContain('item-zygardite');
     expect(res.trkUpdates.some(([k]) => k === 'tm:184')).toBe(true);
     expect(res.trkUpdates.some(([k]) => k === 'ki_app:tools:keystone')).toBe(true);
+  });
+
+  test('Red stays beaten after midnight and older saves still count', () => {
+    for (const flag of [RED_DEFEATED_FLAG, 0x0a_fa]) {
+      const flags = new Set([flag]);
+      expect(evaluateSpecialRules(flags, {}).matchedIds).toContain('boss-red');
+      expect(hasDefeatedRed(flags)).toBe(true);
+    }
+    expect(evaluateSpecialRules(new Set(), {}).matchedIds).not.toContain('boss-red');
   });
 
   test('every adventure milestone has localized titles and guidance in the offline packs', () => {

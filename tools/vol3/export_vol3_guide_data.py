@@ -814,7 +814,7 @@ def export_guide_data() -> dict:
             {
                 "id": "act1",
                 "title": "Act I - BW1 Unova (2 Years Earlier)",
-                "protagonist": "Hilbert / Hilda",
+                "protagonist": "Hilbert",
                 "levelRange": "Lv 5 -> 58 (Postgame 75)",
                 "caps": act1_caps,
                 "highlight": "Full BW1 story, all 8 rebuilt BW1 Gyms, Ancient Key Stone at Desert Resort, Liberty Pass at Castelia Pier, 112 Law 9a/10a tables, 56 handcrafted bosses/rivals, and Opt-In Postgame Timeskip.",
@@ -822,7 +822,7 @@ def export_guide_data() -> dict:
             {
                 "id": "act2",
                 "title": "Act II - BW2 Unova (2 Years Later)",
-                "protagonist": "Nate / Rosa",
+                "protagonist": "Rosa",
                 "levelRange": "Lv 5 -> 62",
                 "caps": act2_caps,
                 "highlight": "Opt-In Timeskip seals all 40 BW1 PC Boxes, Day Care, and Mega Stones into V3PC and activates Memory Link; 24 shared Unova routes shift through 2-year ecological succession.",
@@ -830,7 +830,7 @@ def export_guide_data() -> dict:
             {
                 "id": "act3",
                 "title": "Act III - Johto & Mt. Silver (Vault Reunion)",
-                "protagonist": "Nate / Rosa + Legacy Vault",
+                "protagonist": "Rosa + Legacy Vault",
                 "levelRange": "Lv 66 -> 95",
                 "caps": act3_caps,
                 "highlight": "Defeating Champion Iris unlocks V3PC zero-loss Vault Reunion for 24 retabled Johto routes (completing 1,025/1,025 Gen 1-9), 24 escalated bosses (+2/+3, 508 EV TR3D), and Red atop Mt. Silver.",

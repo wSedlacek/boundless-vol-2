@@ -201,7 +201,7 @@ def validate_all() -> list[str]:
     if int(pol.get("min_ai_flags", 0)) < 7 or int(pol.get("tr3d_total_trainers", 0)) < 1960:
         errors.append(f"Incomplete global_bw1_trainer_policy: {pol}")
 
-    # 4. Cross-Era Static Deduplication & BW1 Shrine Table C-vs-JSON parity (all 33 linked + 24 injected BW1 shrines)
+    # 4. Cross-Era Static Deduplication & BW1 Shrine Table C-vs-JSON parity (all 33 linked + 6 injected BW1 shrines)
     save_c = (VOL3_SRC / "vol3_save_timeskip.c").read_text(encoding="utf-8")
     c_statics = {
         int(bit): (int(sp), int(f1, 16), int(f2, 16), int(mb), int(rc))
@@ -250,7 +250,10 @@ def validate_all() -> list[str]:
             errors.append(
                 f"Static bit {bit} ({entry['species']}) C mismatch: C={c_statics.get(bit)} JSON={(sp_id, hex(f1), hex(f2), exp_mb, exp_rc)}"
             )
-        if not is_native:
+        if entry["stage"] == "bw2_postgame":
+            if f1 in c_shrines:
+                errors.append(f"Rosa's static {entry['species']} has an unreachable Act I shrine")
+        elif not is_native:
             expected_shrine = (
                 int(entry["bw1_zone"]),
                 int(entry["bw1_x"]),

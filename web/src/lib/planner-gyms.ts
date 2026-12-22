@@ -7,7 +7,7 @@ import { trilogyMethods, bossAnchorId } from './vol3-lookup';
 import { dreamyardGift, DREAMYARD_GIFT } from './vol3-starters';
 import { buildChapterTimeline } from './vol3-timeline';
 import {
-  VOL3_ACT1_CHAPTERS,
+  VOL3_HILBERT_CHAPTERS,
   VOL3_PLANNER_AREAS,
   cleanVol3DisplayName,
   getVol3BossEditorial,
@@ -56,7 +56,7 @@ const recruits: Record<string, string[]> = {
 function openingGyms(starter: Starter) {
   const gyms: PlannerGym[] = [];
   const routes: Vol3Bw1Route[] = [];
-  for (const [chapterIndex, ch] of VOL3_ACT1_CHAPTERS.entries()) {
+  for (const [chapterIndex, ch] of VOL3_HILBERT_CHAPTERS.entries()) {
     for (const item of buildChapterTimeline(ch)) {
       if (item.kind === 'route') {
         routes.push(item.route);
@@ -119,7 +119,7 @@ function openingGyms(starter: Starter) {
           add(species, 'Dreamyard', method, gift.level);
         }
       }
-      for (const source of VOL3_ACT1_CHAPTERS.flatMap((c) => c.statics)) {
+      for (const source of VOL3_HILBERT_CHAPTERS.flatMap((c) => c.statics)) {
         if (!source.requiresBw1Clear && source.minBadges <= boss.split) {
           add(source.species, source.location, 'Static', source.level);
         }

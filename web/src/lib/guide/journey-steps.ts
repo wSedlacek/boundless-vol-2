@@ -1,7 +1,7 @@
 import { chapterName, chapterCaption, isPostgame } from './chapter-names';
 import { META } from '../assets';
 import type { GuideEdition } from '../state.svelte';
-import { VOL3_ACT1_CHAPTERS } from '../vol3-walkthrough';
+import { VOL3_ACT1_CHAPTERS, VOL3_HILBERT_CHAPTERS } from '../vol3-walkthrough';
 interface ParsedMilestone {
   className: string;
   sec: string;
@@ -79,7 +79,7 @@ export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
     : [];
   const trilogy = edition === 'vol3';
   const prologue: ParsedMilestone[] = trilogy
-    ? VOL3_ACT1_CHAPTERS.map((chapter) => ({
+    ? VOL3_HILBERT_CHAPTERS.map((chapter) => ({
         sec: chapter.id,
         className: 'j-step',
         fallbackSec: undefined,
@@ -95,6 +95,9 @@ export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
   if (trilogy) {
     journey.sort((a, b) => Number(isPostgame(a.sec)) - Number(isPostgame(b.sec)));
   }
+  // Eastern Unova opens at the reunion, between the League and Johto.
+  const reunion = journey.findIndex((step) => step.sec === 'boss-shauntal') + 1;
+  journey.splice(reunion, 0, ...prologue.splice(VOL3_ACT1_CHAPTERS.length));
   const chapters = [...prologue, ...journey].map((step) => {
     const id = step.sec;
     if (!chapterName(id)) {

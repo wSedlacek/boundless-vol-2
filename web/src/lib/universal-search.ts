@@ -627,7 +627,7 @@ function buildStaticGuideEntries(
   pushSection({
     uid: 'sec:vol3',
     title: 'Boundless Vol. 3: 3-Act Trilogy Walkthrough (Act 1 + Act 2 + Johto)',
-    subtitle: 'Full 9-chapter Act 1 walkthrough, 2-year ecological succession, and Act 3 Johto Vault Reunion',
+    subtitle: 'Hilbert’s journey, Rosa’s journey two years later, and their reunion in Johto',
     badge: 'Vol. 3',
     badgeTone: 'emerald',
     keywords:

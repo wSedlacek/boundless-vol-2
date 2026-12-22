@@ -11,6 +11,7 @@ Shared vocabulary across `boundless-vol-2`. Cross-surface rules belong in [NDS â
 | Vol. I | Our ARM5TE C payload + overlay hooks built on top of `BB2 v1.1.0` (`build/nds/bb2_vol1.nds`). Includes opt-in Nuzlocke Challenge. |
 | Vol. II | Our 30 data NARCs (species, learnsets, encounters, trainers, marts, moves, abilities, scripts) + Vol. II-only ability code built on top of Vol. I (`build/nds/bb2_vol2.nds`). |
 | `AL[4]`, `AL[6]`, `AL[7]`, `AL[8]` | Boundless extra ARM9 overlay/table payloads (`AL[4]` trainer/TM tables, `AL[6]` ability/item tables, `AL[7]` NDS ARM9 C payload â€” **not executed by 3DS**, `AL[8]` extended save/data tables). |
+| Vol. III | 3DS-exclusive trilogy campaign (`compat/boundless-vol3/`, `data/vol3/`) layered on the Boundless compat package. It has its own title ID and save folder. |
 | Handoff contract | `build/handoff.json` emitted by `tools/nds/emit_handoff.py`; records verified clean NDS ROM hashes, executable diffs, and xdelta chains for 3DS CIA packaging. |
 | Local extension | Untracked, private build overlay under gitignored `patches/local/` (e.g., `LOCAL_3D_BGS=1`). Never committed and never allowed in public releases. |
 
@@ -30,6 +31,7 @@ Shared vocabulary across `boundless-vol-2`. Cross-surface rules belong in [NDS â
 | Term | Meaning |
 | --- | --- |
 | `boundless-1m` | Shared 1 MiB save layout (512 KiB standard BW2 dual-bank save + 512 KiB `B2DEXEXT` extended data with SHA-256 footers). Identical across NDS, 3DS, and Web LiveSync. |
+| `boundless-vol3` save | Vol. III's 2 MiB save (`sdmc:/3ds/pokebw-3ds/boundless-vol3/save.sav`): the `boundless-1m` layout plus the trilogy's campaign, vault and checkpoint slots. 3DS and web only. |
 | Unified testbed | `tools/testbed.py` + `tests/replays/scenarios.json`: shared scenario runner, step DSL, save conditioning (`save_factory.py`), contact sheets, and `report.json` schema for both NDS (libretro melonDS DS) and 3DS (hidden Azahar). |
 | Battle Lab | `tools/nds/battle_lab.py`: parallel in-process NDS runner that injects `BattleMon` structs and `OV 167` ability/item handlers directly into Main RAM. |
 | LiveSync | Real-time save synchronization between the 3DS port and the Strategy Guide PWA (`web/`) over direct LAN TLS (`*.lan.pokebw.dev`). |

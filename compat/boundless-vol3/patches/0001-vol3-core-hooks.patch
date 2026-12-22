@@ -1,6 +1,6 @@
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
-@@ -671,7 +671,42 @@
+@@ -747,7 +747,43 @@ static void InitRuntimePaths(void)
              }
          }
          {
@@ -11,20 +11,21 @@
 +            extern bool vol3_bw1_hidden_items_load(const uint8_t *buf, size_t len);
 +            extern bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, size_t err_buf_len);
 +            vol3_save_init();
++            bool v3Heights = false, v3Hidden = false;
 +            {
 +                FILE *hf = fopen("romfs:/vol3_bw1_heights.bin", "rb");
 +                if (hf != NULL) {
 +                    static uint8_t sV3HeightsBuf[8192];
 +                    size_t hlen = fread(sV3HeightsBuf, 1, sizeof(sV3HeightsBuf), hf);
 +                    fclose(hf);
-+                    (void)vol3_bw1_heights_load(sV3HeightsBuf, hlen);
++                    v3Heights = vol3_bw1_heights_load(sV3HeightsBuf, hlen);
 +                }
 +                hf = fopen("romfs:/vol3_bw1_hidden_items.bin", "rb");
 +                if (hf != NULL) {
 +                    static uint8_t sV3HiddenBuf[2048];
 +                    size_t hlen = fread(sV3HiddenBuf, 1, sizeof(sV3HiddenBuf), hf);
 +                    fclose(hf);
-+                    (void)vol3_bw1_hidden_items_load(sV3HiddenBuf, hlen);
++                    v3Hidden = vol3_bw1_hidden_items_load(sV3HiddenBuf, hlen);
 +                }
 +                char v3path[320];
 +                snprintf(v3path, sizeof(v3path), "%s/start_era.txt", sRuntimeDir);
@@ -44,7 +45,7 @@
              char ver_buf[128];
              ver_buf[0] = '\0';
              FILE *vf = fopen("romfs:/compat_version.txt", "rb");
-@@ -682,9 +708,9 @@
+@@ -758,10 +794,13 @@ static void InitRuntimePaths(void)
                  fclose(vf);
              }
              sCompatRomfsErr[0] = '\0';
@@ -54,8 +55,12 @@
 -                    snprintf(sCompatRomfsErr, sizeof(sCompatRomfsErr), "Boundless RomFS compatibility mismatch");
 +                    snprintf(sCompatRomfsErr, sizeof(sCompatRomfsErr), "Boundless Vol. 3 RomFS compatibility mismatch");
                  }
++            } else if (!v3Heights || !v3Hidden) {
++                snprintf(sCompatRomfsErr, sizeof(sCompatRomfsErr), "Missing or damaged romfs:/%s; rebuild the Vol. III CIA",
++                         v3Heights ? "vol3_bw1_hidden_items.bin" : "vol3_bw1_heights.bin");
              }
          }
+     }
 --- a/src/app/pokemon_select/pokemon_select.c
 +++ b/src/app/pokemon_select/pokemon_select.c
 @@ -1,5 +1,6 @@

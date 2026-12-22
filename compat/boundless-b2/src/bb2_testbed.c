@@ -1532,7 +1532,7 @@ GameEvent *BB2_TestbedConsumeFieldEvent(GameSystem *gsys, Field *field)
         BattleSetup_SetWildNormal(setup, gd, foeParty, &fstatus, isDouble, 4);
         GFL_HeapFree(foeParty);
         tb_apply_env_and_rng_overrides(setup, &act);
-        return EventWildBattleCall_Create(gsys, field, setup, 1, ENCOUNTER_MODE_NORMAL);
+        return EventWildBattleCall_Create(gsys, field, setup, act.noBlackout ? 1 : 0, ENCOUNTER_MODE_NORMAL);
     }
 
     if (act.kind == TB_FIELD_ACT_BATTLE_CUSTOM && act.asTrainer) {

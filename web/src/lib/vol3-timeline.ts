@@ -7,7 +7,7 @@ import {
   trainerAnchorId,
 } from './vol3-lookup';
 import {
-  VOL3_ACT1_CHAPTERS,
+  VOL3_HILBERT_CHAPTERS,
   act1TrainerId,
   routeVisit,
   vol3ChapterCap,
@@ -187,8 +187,7 @@ const itinerary: Record<string, readonly (readonly string[])[]> = {
       'v3-ev-152-8',
       'v3-gf-route18-larvesta',
     ],
-    ['bw1_post_e4_rematch', 'bw1_post_alder', 'v3-ev-342-4', 'bw1_post_bianca', 'bw1_post_cheren', 'bw1_post_morimoto'],
-    ['v3-ev-optin-timeskip'],
+    ['v3-ev-342-4', 'bw1_post_cheren', 'bw1_post_e4_rematch', 'bw1_post_alder', 'bw1_post_bianca', 'bw1_post_morimoto'],
   ],
 };
 
@@ -307,7 +306,7 @@ export function actOneTrainerDestinations() {
       targets.set(id, target);
     }
   }
-  for (const [index, chapter] of VOL3_ACT1_CHAPTERS.entries()) {
+  for (const [index, chapter] of VOL3_HILBERT_CHAPTERS.entries()) {
     for (const item of buildChapterTimeline(chapter)) {
       if (item.kind === 'route') {
         for (const tr of routeVisit(item.route, index, vol3ChapterCap(chapter), 'now').trainers) {
@@ -358,7 +357,7 @@ export function actOneTargetForAnchor(id: string) {
   }
   if (!chapterIndex) {
     const owners = new Map<string, ChapterTarget>();
-    for (const ch of VOL3_ACT1_CHAPTERS) {
+    for (const ch of VOL3_HILBERT_CHAPTERS) {
       owners.set(ch.id, { chapter: ch.id });
       const timeline = buildChapterTimeline(ch);
       for (const [block, item] of timeline.entries()) {

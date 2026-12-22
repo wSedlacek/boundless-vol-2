@@ -1,5 +1,5 @@
 import type { GuideTrainerRec } from './engine-context';
-import { actOneTrainerDestinations } from '../vol3-timeline';
+import { actOneChapterForAnchor, actOneTrainerDestinations } from '../vol3-timeline';
 import { BW1_SPRITE_IDS, trkKeyForTid } from '../assets';
 import type { GuideEdition } from '../state.svelte';
 import type { Difficulty, Starter } from '../types';
@@ -7,8 +7,7 @@ import { rivalBranches, starterRosterIndex } from '../vol3-starters';
 import { getTrainerMons, getTrainers } from '../data';
 import type { TrainerMon, TrainerRec } from '../types';
 import {
-  VOL3_ACT1_CHAPTERS,
-  VOL3_HILBERT_ARCHIVE,
+  VOL3_HILBERT_CHAPTERS,
   VOL3_WORLD_TRAINERS,
   act1TrainerId,
   actOneTrainerSlug,
@@ -73,11 +72,12 @@ function encounters() {
   const result = new Map<number, Encounter>();
   function add(id: number, party: readonly Vol3BossMon[], info: Omit<BattleRecord, 'k'>, extra?: Vol3BossMon) {
     const tid = act1TrainerId(id);
+    const page = actOneChapterForAnchor(actOneTrainerDestinations().get(tid)?.anchor ?? '');
     const members = extra ? [...party, extra] : party;
     function record(indices: number[]): BattleRecord {
       return {
         ...info,
-        ch: 'Act 1',
+        ch: page === 'v3-ch-9' ? 'Postgame' : 'Act 1',
         loadouts: indices
           .flatMap((i) => {
             const m = members[i];
@@ -115,7 +115,7 @@ function encounters() {
       regular(tr, cleanVol3DisplayName(area));
     }
   }
-  for (const chapter of VOL3_HILBERT_ARCHIVE) {
+  for (const chapter of VOL3_HILBERT_CHAPTERS) {
     for (const landmark of chapter.editorial.landmarks) {
       for (const tr of VOL3_WORLD_TRAINERS.landmarks[landmark.id]?.trainers ?? []) {
         regular(tr, landmark.name);
@@ -231,7 +231,7 @@ export function campaignTrainers(
     }
   }
   // One progress checkbox per encounter, including trainer variants.
-  for (const chapter of VOL3_ACT1_CHAPTERS) {
+  for (const chapter of VOL3_HILBERT_CHAPTERS) {
     for (const boss of [...chapter.mainBosses, ...chapter.extraBosses]) {
       const branch = starter === 'none' ? undefined : rivalBranches(boss)?.[starter];
       const tid = (branch ?? boss.rosters[starterRosterIndex(boss, starter)])?.tid;

@@ -16,9 +16,9 @@
 
 #define VOL3_UI_MAX_PAGE_LEN 160u
 #define VOL3_UI_MAX_PAGES    2u
+#define VOL3_UI_QUEUE_LEN    4u
 
 typedef struct {
-    u8   pending;
     u32  meId;
     u8   pageCount;
     char pages[VOL3_UI_MAX_PAGES][VOL3_UI_MAX_PAGE_LEN];
@@ -38,7 +38,8 @@ typedef struct {
     char                pages[VOL3_UI_MAX_PAGES][VOL3_UI_MAX_PAGE_LEN];
 } Vol3AnnouncementEventWork;
 
-static Vol3QueuedAnnouncement sQueued;
+static Vol3QueuedAnnouncement sQueue[VOL3_UI_QUEUE_LEN];
+static u8 sQueueCount;
 
 enum {
     VOL3_ANN_STEP_OPEN = 0,
@@ -84,14 +85,17 @@ void vol3_ui_queue_announcement(u32 meId, const char *page1, const char *page2)
     if (page1 == NULL || page1[0] == '\0') {
         return;
     }
-    memset(&sQueued, 0, sizeof(sQueued));
-    sQueued.pending = 1u;
-    sQueued.meId = meId;
-    vol3_copy_cstr(sQueued.pages[0], sizeof(sQueued.pages[0]), page1);
-    sQueued.pageCount = 1u;
+    if (sQueueCount == VOL3_UI_QUEUE_LEN) {
+        return;
+    }
+    Vol3QueuedAnnouncement *next = &sQueue[sQueueCount++];
+    memset(next, 0, sizeof(*next));
+    next->meId = meId;
+    vol3_copy_cstr(next->pages[0], sizeof(next->pages[0]), page1);
+    next->pageCount = 1u;
     if (page2 != NULL && page2[0] != '\0') {
-        vol3_copy_cstr(sQueued.pages[1], sizeof(sQueued.pages[1]), page2);
-        sQueued.pageCount = 2u;
+        vol3_copy_cstr(next->pages[1], sizeof(next->pages[1]), page2);
+        next->pageCount = 2u;
     }
 }
 
@@ -168,7 +172,7 @@ static GameEventReturnCode vol3_announcement_event_main(GameEvent *event, u32 *s
 
 void vol3_ui_events_tick(Field *field)
 {
-    if (field == NULL || !sQueued.pending) {
+    if (field == NULL || sQueueCount == 0u) {
         return;
     }
     extern GameSystem *GSYS_GetActive(void);
@@ -189,9 +193,10 @@ void vol3_ui_events_tick(Field *field)
     memset(work, 0, sizeof(*work));
     work->gsys = gsys;
     work->field = field;
-    work->meId = sQueued.meId;
-    work->pageCount = sQueued.pageCount;
-    memcpy(work->pages, sQueued.pages, sizeof(work->pages));
-    sQueued.pending = 0u;
+    work->meId = sQueue[0].meId;
+    work->pageCount = sQueue[0].pageCount;
+    memcpy(work->pages, sQueue[0].pages, sizeof(work->pages));
+    sQueueCount--;
+    memmove(&sQueue[0], &sQueue[1], sQueueCount * sizeof(sQueue[0]));
     GSYS_SetNowEvent(gsys, ev);
 }
