@@ -280,13 +280,34 @@ def build_qt_geometry(
     )
 
 
+def swift_interpreter_cmd(
+    *,
+    platform: str | None = None,
+    is_executable=None,
+) -> list[str]:
+    """Return a Swift interpreter command that can JIT-link macOS system frameworks.
+
+    Open-source Swift toolchains installed via swiftly fail in `swift -e` JIT mode
+    when resolving AppKit Objective-C symbols, so bypass PATH and TOOLCHAINS on
+    macOS via Apple's system launcher.
+    """
+    plat = sys.platform if platform is None else platform
+    check = (lambda p: os.path.isfile(p) and os.access(p, os.X_OK)) if is_executable is None else is_executable
+    if plat == 'darwin':
+        if check('/usr/bin/xcrun'):
+            return ['/usr/bin/xcrun', '--toolchain', 'default', 'swift']
+        if check('/usr/bin/swift'):
+            return ['/usr/bin/swift']
+    return ['swift']
+
+
 def _main_display_size() -> tuple[int, int]:
     """Query the main macOS display logical size in points, with safe fallback."""
     if sys.platform != 'darwin':
         return (1920, 1080)
     try:
         out = subprocess.check_output(
-            ['swift', '-e', 'import CoreGraphics; let b = CGDisplayBounds(CGMainDisplayID()); print(Int(b.width), Int(b.height))'],
+            [*swift_interpreter_cmd(), '-e', 'import CoreGraphics; let b = CGDisplayBounds(CGMainDisplayID()); print(Int(b.width), Int(b.height))'],
             text=True,
             timeout=10,
             stderr=subprocess.DEVNULL,
@@ -938,7 +959,7 @@ def launch_azahar(
         guard_env.pop('POKEBW_AZAHAR_ENV_JSON', None)
 
     proc = subprocess.Popen(
-        ['swift', '-e', _SWIFT_LAUNCH_GUARD, mode, str(APP), *app_args],
+        [*swift_interpreter_cmd(), '-e', _SWIFT_LAUNCH_GUARD, mode, str(APP), *app_args],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -1097,7 +1118,7 @@ def capture_window(binary, destination, *, pid: int | None = None):
         target_pid = pids[0]
     else:
         target_pid = int(pid)
-    window = subprocess.check_output(['swift', '-e', '''
+    window = subprocess.check_output([*swift_interpreter_cmd(), '-e', '''
 import CoreGraphics
 import Foundation
 let pid = Int(CommandLine.arguments[1])!

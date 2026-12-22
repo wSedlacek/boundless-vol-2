@@ -25,14 +25,24 @@ from tools.workspace import (  # noqa: E402
 )
 
 
-def _check_bin(name: str, extra_dirs: tuple[Path, ...] = ()) -> str | None:
+def _check_bin(name: str, extra_dirs: tuple[Path, ...] = (), *, probe_arg: str | None = None) -> str | None:
+    candidates: list[str] = []
     found = shutil.which(name)
     if found:
-        return found
+        candidates.append(found)
     for d in extra_dirs:
         cand = d / name
-        if cand.is_file():
-            return str(cand)
+        if cand.is_file() and str(cand) not in candidates:
+            candidates.append(str(cand))
+    for cand in candidates:
+        if probe_arg is None:
+            return cand
+        try:
+            res = subprocess.run([cand, probe_arg], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+            if res.returncode == 0:
+                return cand
+        except (OSError, subprocess.SubprocessError):
+            continue
     return None
 
 
@@ -41,6 +51,7 @@ def main() -> int:
         Path.home() / ".swiftly" / "bin",
         Path("/opt/homebrew/opt/llvm/bin"),
         Path("/usr/local/opt/llvm/bin"),
+        Path.home() / "Library" / "Developer" / "Toolchains" / "swift-latest.xctoolchain" / "usr" / "bin",
     )
     dkp = Path(os.environ.get("DEVKITPRO", "/opt/devkitpro"))
     arm_dirs = (dkp / "devkitARM" / "bin",)
@@ -67,15 +78,15 @@ def main() -> int:
         row(deps_ok, "Python deps", "ndspy, capstone, pillow" if deps_ok else "run `make setup`")
 
     # NDS / Web CLI tools
-    for tool, extra in (
-        ("xdelta3", ()),
-        ("clang", ()),
-        ("ld.lld", llvm_dirs),
-        ("llvm-objcopy", llvm_dirs),
-        ("llvm-nm", llvm_dirs),
-        ("bun", (Path.home() / ".proto" / "shims", Path.home() / ".bun" / "bin")),
+    for tool, extra, probe in (
+        ("xdelta3", (), None),
+        ("clang", (), None),
+        ("ld.lld", llvm_dirs, "--version"),
+        ("llvm-objcopy", llvm_dirs, "--version"),
+        ("llvm-nm", llvm_dirs, "--version"),
+        ("bun", (Path.home() / ".proto" / "shims", Path.home() / ".bun" / "bin"), None),
     ):
-        found = _check_bin(tool, extra)
+        found = _check_bin(tool, extra, probe_arg=probe)
         row(found is not None, f"CLI: {tool}", found or "not found on PATH")
 
     # 3DS devkitARM & Azahar

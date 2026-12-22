@@ -2054,10 +2054,17 @@ def _find_llvm_nm() -> str:
         os.path.expanduser('~/.swiftly/bin/llvm-nm'),
         '/opt/homebrew/opt/llvm/bin/llvm-nm',
         '/usr/local/opt/llvm/bin/llvm-nm',
+        os.path.expanduser('~/Library/Developer/Toolchains/swift-latest.xctoolchain/usr/bin/llvm-nm'),
     ]
     for c in candidates:
-        if c and os.path.exists(c):
-            return c
+        if not c or not os.path.exists(c):
+            continue
+        try:
+            res = subprocess.run([c, '--version'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+            if res.returncode == 0:
+                return c
+        except (OSError, subprocess.SubprocessError):
+            continue
     raise FileNotFoundError('llvm-nm not found; set LLVM_NM or add LLVM binutils to PATH')
 
 
