@@ -100,8 +100,8 @@ export function checked(response: Response): Response {
 export const json = <A>(url: string, init?: RequestInit): Effect.Effect<A, RequestError> =>
   request<A>(url, async (response) => checked(response).json(), init ? { init } : {});
 
-export const binary = (url: string): Effect.Effect<ArrayBuffer, RequestError> =>
-  request(url, async (response) => checked(response).arrayBuffer(), { timeoutMs: 60_000 });
+export const binary = (url: string, init: Omit<RequestInit, 'signal'> = {}): Effect.Effect<ArrayBuffer, RequestError> =>
+  request(url, async (response) => checked(response).arrayBuffer(), { init, timeoutMs: 60_000 });
 
 // LiveSync data changes on the device. Never serve an old save or health
 // Response from the browser cache, and never automatically retry a write.

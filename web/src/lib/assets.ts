@@ -138,7 +138,9 @@ function spriteDataset(path: string, ready: () => void) {
   if (!path) {
     return Effect.void;
   }
-  return installDataset(path, binary(BASE + path), (buf) => {
+  // Until the pack arrives, visible sprites load one by one. The pack must not
+  // take bandwidth from those tiny files or from chapter artwork.
+  return installDataset(path, binary(BASE + path, { priority: 'low' }), (buf) => {
     _parseBinPack(buf);
     ready();
   });

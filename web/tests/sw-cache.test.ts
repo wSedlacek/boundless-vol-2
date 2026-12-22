@@ -61,6 +61,7 @@ interface SwMessageEvent {
 interface SwFetchEvent {
   request: SwRequest;
   respondWith(response: Promise<Response> | Response): void;
+  waitUntil(promise: Promise<void>): void;
 }
 
 type SwListener =
@@ -270,6 +271,8 @@ function createSwHarness(fetchHandler?: FetchHandler) {
           handled = true;
           responsePromise = response;
         },
+        // Handlers own background failures. An unhandled rejection still fails the test.
+        waitUntil(): void {},
       });
     }
 
@@ -557,6 +560,29 @@ describe('sw.js service worker caching and routing', () => {
     await flushMicrotasks();
     expect(versioned.handled).toBe(true);
     expect(sw.fetchCalls[1]?.init).toBeUndefined();
+  });
+
+  test('shows cached artwork immediately and refreshes it for the next view, including offline', async () => {
+    let body = 'first';
+    const sw = createSwHarness(async () => {
+      if (!body) {
+        throw new Error('Offline');
+      }
+      return new Response(body, { status: 200, headers: { 'content-type': 'image/webp' } });
+    });
+    const view = async () => {
+      const { response } = await sw.dispatchFetch(`${ORIGIN}/art/zebstrika.webp`, 'GET', 'no-cors');
+      await flushMicrotasks();
+      return response?.text();
+    };
+
+    expect(await view()).toBe('first');
+    body = 'replaced';
+    expect(await view()).toBe('first');
+    expect(sw.fetchCalls[1]?.init).toEqual({ cache: 'no-cache' });
+    body = '';
+    expect(await view()).toBe('replaced');
+    expect((await sw.caches.open(ASSET_CACHE_NAME)).entries.size).toBe(0);
   });
 
   test('fetches unversioned /extras/*.json network-first and falls back to cache when offline', async () => {

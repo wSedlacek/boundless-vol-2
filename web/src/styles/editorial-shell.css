@@ -3603,6 +3603,11 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     color: var(--muted-foreground);
     letter-spacing: 0.04em;
     font-variant-numeric: tabular-nums;
+    transition: opacity 0.18s ease-out;
+  }
+
+  .v2-stop-prog:empty {
+    opacity: 0;
   }
 
   .v2-stop.is-active .v2-stop-dot {

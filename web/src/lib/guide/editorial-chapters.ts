@@ -331,6 +331,10 @@ export function buildUnifiedChapterCardHtml(
   });
 }
 
+export function chapterArtSlug(id: string): string {
+  return CHAPTER_EDITORIAL_META[id]?.artSlug ?? '';
+}
+
 interface ChapterPlate {
   secId: string;
   chNum: string;
@@ -369,7 +373,7 @@ export function renderChapterPlate({
   const wrapPolygon = artSlug ? getArtWrapPolygon(`/art/${artSlug}.webp`, 'right') : null;
   const artStyleAttr = wrapPolygon ? ` style="shape-outside:${wrapPolygon};shape-margin:12px"` : '';
   const artHtml = artSlug
-    ? `<img class="v2-ch-art" src="/art/${escHtml(artSlug)}.webp" alt="${escHtml(artAlt)}" width="196" height="186" loading="${eagerArt ? 'eager' : 'lazy'}" decoding="async"${artStyleAttr} onerror="this.style.visibility='hidden'">`
+    ? `<img class="v2-ch-art" src="/art/${escHtml(artSlug)}.webp" alt="${escHtml(artAlt)}" width="196" height="186" loading="${eagerArt ? 'eager' : 'lazy'}" decoding="sync"${artStyleAttr} onerror="this.style.visibility='hidden'">`
     : '';
 
   const leadInner = (/^<p\b[^>]*>([\s\S]*?)<\/p>\s*$/i.exec(leadHtml.trim())?.[1] ?? leadHtml).trim();

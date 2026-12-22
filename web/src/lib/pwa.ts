@@ -22,7 +22,7 @@ function cacheInitialResources(signal: AbortSignal) {
       seen.add(entry.name);
       if (/^\/assets\/.+\.(js|css|woff2)$/.test(url.pathname) || /^\/(data|chunks|i18n)\//.test(url.pathname)) {
         void fetch(url, { cache: 'force-cache' }).catch(() => {});
-      } else if (/^\/(mon|ui)\/.+\.webp$/.test(url.pathname)) {
+      } else if (/^\/(art|maps|mon|ui)\/.+\.(webp|png)$/.test(url.pathname)) {
         void fetch(url, { cache: 'only-if-cached', mode: 'same-origin' }).catch(() => {});
       }
     }

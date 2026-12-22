@@ -32,7 +32,9 @@ import { writeRoute } from '../router';
 import { syncMachineDirectory } from '../components/guide/machine-directory';
 import { buildSectionSkeletonHtml } from '../guide-skeletons';
 import { STICKY_SCROLL_GAP as _STICKY_SCROLL_GAP, STK_CARD_HDR_SEL as _STK_CARD_HDR_SEL } from '../sticky-scroll';
+import { warmChapterArt } from './chapter-art';
 import { setPlaybookPlanExpanded } from './editorial-bosses';
+import { _syncTrkRoot } from './engine-tracker';
 import {
   ANCHOR_HOLD_MS,
   BLOCK_MARGIN,
@@ -67,6 +69,15 @@ import {
   initTypeChart,
   viewForAnchor,
 } from './engine-renderers';
+
+async function decodeOpeningArt(images: readonly HTMLImageElement[]): Promise<void> {
+  await Promise.race([
+    Promise.allSettled(images.map((img) => img.decode())),
+    new Promise((resolve) => {
+      setTimeout(resolve, 250);
+    }),
+  ]);
+}
 
 function _isSafariBrowser(): boolean {
   return document.documentElement.dataset['safari'] === '1';
@@ -1366,6 +1377,21 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
 
   let _pageNavToken = 0;
 
+  // A hidden chapter never starts its lazy images, so they would all appear
+  // after the page does. Load the opening ones first, but never hold a tap for long.
+  function openingArt(id: string, opening?: Element | null): HTMLImageElement[] {
+    const hero = warmChapterArt(id);
+    const pending = hero ? [hero] : [];
+    for (const img of [...(opening?.querySelectorAll<HTMLImageElement>('img') ?? [])].slice(0, 12)) {
+      ctx.virtualizer.hydrateImgEl(img);
+      if (img.getAttribute('src') && !img.complete) {
+        img.loading = 'eager';
+        pending.push(img);
+      }
+    }
+    return pending;
+  }
+
   function ensureActiveGuidePageHydrated(chapter: HTMLElement | null): void {
     if (!chapter) {
       return;
@@ -1846,6 +1872,18 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     // Only navigation may mount a chapter. Probing an anchor must never unmount the visible page.
     const owner = curView === 'guide' && state.guidePages && !o.landingReady ? actOneTargetForAnchor(id) : undefined;
     const section = owner ? document.getElementById(owner.chapter) : null;
+    if (section?.id === id && !isBoot && !o.openingReady && isHiddenChapter(section)) {
+      const pending = openingArt(section.id);
+      if (pending.length) {
+        const navToken = ++_pageNavToken;
+        void decodeOpeningArt(pending).then(() => {
+          if (navToken === _pageNavToken && appState.view === 'guide') {
+            scrollToAnchor(targetOrId, { ...nextOpts, openingReady: true });
+          }
+        });
+        return true;
+      }
+    }
     const switchedActChapter = section ? selectGuidePage(section.id, section, nextOpts) : false;
     let materialized = false;
     if (section) {
@@ -1941,21 +1979,28 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         !o.openingReady &&
         el.matches('.chapter:not([data-page-active])')
       ) {
-        const first = el.querySelector<HTMLElement>('.vblock:not([data-page-tail])');
-        if (first && !first.dataset['vbMounted']) {
-          const targetEl = el;
-          const current = () => navToken === _pageNavToken && targetEl.isConnected && appState.view === 'guide';
-          const resume = () => {
-            if (current()) {
-              scrollToAnchor(targetEl, { ...nextOpts, openingReady: true });
-            }
-          };
-          void Promise.resolve(ctx.virtualizer.mountVBlock(first, { force: true, skipAnchor: true, current })).then(
-            resume,
-            resume,
-          );
-          return true;
-        }
+        const targetEl = el;
+        const current = () => navToken === _pageNavToken && targetEl.isConnected && appState.view === 'guide';
+        const resume = () => {
+          if (current()) {
+            scrollToAnchor(targetEl, { ...nextOpts, openingReady: true });
+          }
+        };
+        const prepare = async (): Promise<void> => {
+          const first = targetEl.querySelector<HTMLElement>('.vblock:not([data-page-tail])');
+          warmChapterArt(targetEl.id);
+          if (first && !first.dataset['vbMounted']) {
+            await ctx.virtualizer.mountVBlock(first, { force: true, skipAnchor: true, current });
+          }
+          await decodeOpeningArt(openingArt(targetEl.id, first));
+          // The cards above attach their checkboxes a task after mounting.
+          // Count them now so the chapter's progress is right when it appears.
+          if (current()) {
+            _syncTrkRoot(targetEl);
+          }
+        };
+        void prepare().then(resume, resume);
+        return true;
       }
       // Keep the outgoing page visible until the destination chapter has loaded.
       let pageSwitched = switchedActChapter;
@@ -2096,7 +2141,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
         // History writes can fail in restricted contexts.
       }
     }
-    const effectiveFlashCls = !isBoot && o.flash !== false ? o.flashClass || 'guide-jump-hi' : '';
+    // Opening a chapter's own page needs no pointer to what was opened.
+    const opensPage = Boolean(state.guidePages) && anchorEl.matches('section.chapter');
+    const effectiveFlashCls = !isBoot && !opensPage && o.flash !== false ? o.flashClass || 'guide-jump-hi' : '';
     if (effectiveFlashCls) {
       const highlightEl = resolveJumpHighlightTarget(anchorEl);
       scheduleJumpHighlight(highlightEl, effectiveFlashCls, behavior, dist, token);

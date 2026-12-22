@@ -148,25 +148,27 @@ function inlineBootShellPlugin(): Plugin {
       }
 
       const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-      const { vol2, vol3, selectorHtml, mobileNavHtml, introBody, patcherHeaderHtml, footerHtml } =
+      const { vol2, vol3, actOneArt, selectorHtml, mobileNavHtml, introBody, patcherHeaderHtml, footerHtml } =
         await renderSvelteBootShell();
       const shell = `<div id="ssr-shell"><template id="boot-header-vol2">${vol2.header}</template><template id="boot-header-vol3">${vol3.header}</template><template id="boot-mobile-nav">${mobileNavHtml}</template>${ssrHeaderScript}<template id="boot-page"><div class="page-shell"><div class="patch-wrap patch-boot">${patcherHeaderHtml}</div><div id="view-guide"><template id="boot-cover-vol2">${vol2.cover}</template><template id="boot-cover-vol3">${vol3.cover}</template>${selectorHtml}<div class="guide-intro">${introBody}</div></div>${syncShell}${footerHtml}</div></template>${ssrDifficultyScript}</div>`;
 
       // Only the requested chapter enters the DOM. Build the exact same unified
       // Obsidian V2 chapter card used on live mount so SSR reveal has 0.00px delta.
-      const chapters: Record<string, [string, string]> = {};
+      const chapters: Record<string, string> = {};
+      const chapterAssets: Record<string, string[]> = { ...actOneArt };
       for (const section of meta.guideSections) {
         if (!/^ch-\d+$/.test(section.id)) {
           continue;
         }
         const chunk = JSON.parse(fs.readFileSync(path.join(__dirname, 'public', section.chunkUrl), 'utf8'));
         const lead = /^<p class="lead-prose"[^>]*>.*?<\/p>/s.exec(chunk.shell)?.[0] ?? '';
-        chapters[section.id] = [
-          '/' + section.chunkUrl,
-          buildUnifiedChapterCardHtml(section.id, section.headerHtml, lead, { eagerArt: true }),
-        ];
+        const card = buildUnifiedChapterCardHtml(section.id, section.headerHtml, lead, { eagerArt: true });
+        const art = /class="v2-ch-art" src="([^"]+)"/.exec(card)?.[1] ?? '';
+        chapters[section.id] = card;
+        chapterAssets[section.id] = [art, '/' + section.chunkUrl];
       }
       return html
+        .replace('/* chapter-assets */ {}', JSON.stringify(chapterAssets))
         .replace('/* chapter-preview-data */ null', JSON.stringify(chapters).replaceAll('<', String.raw`\u003c`))
         .replace('<div id="app"></div>', `<div id="app">${shell}</div>`);
     },

@@ -37,6 +37,8 @@ export default [
     'm-0 min-h-full flex flex-col [font-family:var(--font-sans)] [background:var(--page-bg)] text-foreground leading-[1.5] overscroll-y-none [-webkit-font-smoothing:antialiased] accent-amber-600 [text-wrap:pretty]',
   ],
   ['#ssr-shell', 'flex-[1_0_auto] flex flex-col w-full'],
+  // A tap waiting for the app still needs to look pressed.
+  ['#ssr-shell [data-tap-held]', 'opacity-60'],
   [
     'html[data-ssr-skip="1"]:not([data-sync-boot],[data-view="patcher"]) #ssr-shell, html:not([data-sync-boot]) #ssr-shell .sync-loading',
     'hidden',

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { flushSync } from 'svelte';
+  import { flushSync, untrack } from 'svelte';
   import { fromStore } from 'svelte/store';
   import { activeActChapter } from '$lib/guide-pages';
   import ChapterList from '$lib/components/guide/ChapterList.svelte';
@@ -97,13 +97,14 @@
     let initial = true;
     $effect(() => {
       void appState.trkVersion;
+      if (initial) {
+        // Paint saved progress with the chapter, not a frame after it.
+        initial = false;
+        untrack(() => _syncTrkRoot(section));
+        return;
+      }
       const frame = requestAnimationFrame(() => {
-        if (initial) {
-          initial = false;
-          _syncTrkRoot(section);
-        } else {
-          syncChapterTransitRailsV2(section);
-        }
+        syncChapterTransitRailsV2(section);
       });
       return () => cancelAnimationFrame(frame);
     });
