@@ -1075,6 +1075,7 @@ def build_vol3_pak(
     scr_v2[426] = dragonspiral_script(scr_v2[426])
     scr_b1 = load_narc(bw1, "a/0/5/7")
     scr_b1[780] = looker_visit_script(scr_b1[780])
+    scr_b1[855] = fast_pokecenter_script(scr_b1[855])
     # N's Castle and the fallback tower battle must give the same partner
     # regardless of which version the host engine reports to the old scripts.
     for file_id in (426, 556):
@@ -1807,6 +1808,24 @@ def dragonspiral_script(script: bytes) -> bytes:
         if data.count(old) != 2:
             raise ValueError("Unexpected Dragonspiral dragon commands")
         data = data.replace(old, struct.pack("<HH", cmd, 644))
+    return bytes(data)
+
+
+def fast_pokecenter_script(script: bytes) -> bytes:
+    """Give BW1's shared nurse (2100) the same one-press heal as Black 2."""
+    # These in-place branches depend on the exact layout of Black's a/0/5/7[855].
+    if hashlib.sha256(script).hexdigest() != "759cc0fcab91929cf1cd384c981ca00cfc82a14e65258a334d4fa24e5e8a51b6":
+        raise ValueError("Unexpected Act I Pokémon Center script")
+    data = bytearray(script)
+
+    def jump(at: int, target: int) -> None:
+        struct.pack_into("<Hi", data, at, 0x1E, target - (at + 6))
+
+    jump(0x05E, 0x105)  # Skip greeting and prompt, keep work 0x407B update.
+    jump(0x11E, 0x144)  # Go straight to the machine, party recovery and visit record.
+    jump(0x152, 0x166)  # Skip hand-back and keep the one-time Pokérus check.
+    struct.pack_into("<Hi", data, 0x1A5, 0x04, 0x290 - 0x1AB)  # Call farewell without the bow.
+    jump(0x1AB, 0x1C1)
     return bytes(data)
 
 
