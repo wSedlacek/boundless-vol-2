@@ -1,5 +1,5 @@
 import { flushSync } from 'svelte';
-import { actOneChapterForAnchor } from '../vol3-timeline';
+import { actOneTargetForAnchor } from '../vol3-timeline';
 import { revealTrainer } from './filters';
 import { Effect } from 'effect';
 import { resolveAnchorScrollBehavior, scrollBehavior } from '../guide-motion';
@@ -1841,15 +1841,19 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     }
     const isBoot = Boolean(o.isBoot || state.isBootHydrating);
     // Only navigation may mount a chapter. Probing an anchor must never unmount the visible page.
-    const owner = curView === 'guide' && state.guidePages && !o.landingReady ? actOneChapterForAnchor(id) : undefined;
-    const section = owner ? document.getElementById(owner) : null;
+    const owner = curView === 'guide' && state.guidePages && !o.landingReady ? actOneTargetForAnchor(id) : undefined;
+    const section = owner ? document.getElementById(owner.chapter) : null;
     const switchedActChapter = section ? selectGuidePage(section.id, section, nextOpts) : false;
+    let materialized = false;
     if (section) {
-      // An early jump must find even the last stop of a progressively mounted chapter.
-      if (id !== section.id) {
-        section.dispatchEvent(new Event('guide:materialize'));
-      }
       flushSync();
+      if (owner?.block !== undefined && !document.getElementById(id)) {
+        materialized = true;
+        section.dispatchEvent(
+          new CustomEvent('guide:materialize', { detail: { block: owner.block, pin: _pinActiveAnchor } }),
+        );
+        flushSync();
+      }
     }
     const token = ++state.anchorJumpToken;
     const navToken = ++_pageNavToken;
@@ -1981,7 +1985,8 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       }
       if (curView === 'guide' && hostSec) {
         syncHeaderOffsetVar();
-        if (!o.landingReady) {
+        // A newly mounted timeline card is already live. Scroll before neighboring cards or artwork load.
+        if (!o.landingReady && !materialized) {
           const targetEl = el;
           const current = () => token === state.anchorJumpToken && targetEl.isConnected && appState.view === 'guide';
           const landingOpts: ScrollAnchorOpts = pageSwitched
@@ -2028,7 +2033,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     const y0 = _computeAnchorY(anchorEl, o);
     const curStartY = window.scrollY || window.pageYOffset || 0;
     const dist = Math.abs(y0 - curStartY);
-    const behavior = _resolveScrollBehavior(o.behavior, curView, originChapterIndex, anchorEl);
+    const behavior = materialized
+      ? 'instant'
+      : _resolveScrollBehavior(o.behavior, curView, originChapterIndex, anchorEl);
     // A fractional change above a deep link can round to a whole pixel of
     // native scroll adjustment. Let only the guide pin the initial landing.
     const awaitingReveal = isBoot && state.isBootHydrating;

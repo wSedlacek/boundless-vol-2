@@ -72,6 +72,7 @@ import {
 import { VOL3_BOSS_EDITORIAL, VOL3_CHAPTER_EDITORIAL, VOL3_EXTRA_BOSS_META } from '../src/lib/vol3-editorial';
 import {
   actOneChapterForAnchor,
+  actOneTargetForAnchor,
   actOneTrainerDestinations,
   buildChapterTimeline,
   chapterStops,
@@ -1007,8 +1008,12 @@ test('BW1 map counts each story fight and static encounter once across all acces
 
 test('Deep links identify their chapter before any cards are mounted', () => {
   for (const ch of VOL3_ACT1_CHAPTERS) {
-    for (const stop of chapterStops(buildChapterTimeline(ch))) {
-      expect(actOneChapterForAnchor(stop.id)).toBe(ch.id);
+    const timeline = buildChapterTimeline(ch);
+    for (const stop of chapterStops(timeline)) {
+      const target = actOneTargetForAnchor(stop.id);
+      expect(target?.chapter).toBe(ch.id);
+      const item = timeline[target?.block ?? -1];
+      expect(item && chapterStops([item]).some((entry) => entry.id === stop.id)).toBe(true);
       if (stop.mapId) {
         expect(actOneChapterForAnchor(stop.id + '-floor-2')).toBe(ch.id);
       }

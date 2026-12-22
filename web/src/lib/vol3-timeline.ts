@@ -344,37 +344,43 @@ export function actOneTrainerRanks() {
   return new Map(Array.from(actOneTrainerDestinations().keys(), (id, rank) => [id, rank] as const));
 }
 
-let chapterIndex: ReadonlyMap<string, string> | undefined;
+interface ChapterTarget {
+  chapter: string;
+  block?: number;
+}
+
+let chapterIndex: ReadonlyMap<string, ChapterTarget> | undefined;
 
 // Deep links must resolve before the chapter containing the target has rendered.
-export function actOneChapterForAnchor(id: string) {
+export function actOneTargetForAnchor(id: string) {
   if (!/^(?:vol3-|v3-)/u.test(id)) {
     return undefined;
   }
   if (!chapterIndex) {
-    const owners = new Map<string, string>();
+    const owners = new Map<string, ChapterTarget>();
     for (const ch of VOL3_ACT1_CHAPTERS) {
-      owners.set(ch.id, ch.id);
+      owners.set(ch.id, { chapter: ch.id });
       const timeline = buildChapterTimeline(ch);
-      for (const stop of chapterStops(timeline)) {
-        owners.set(stop.id, ch.id);
-      }
-      for (const item of timeline) {
+      for (const [block, item] of timeline.entries()) {
+        const target = { chapter: ch.id, block };
+        for (const stop of chapterStops([item])) {
+          owners.set(stop.id, target);
+        }
         if (item.kind === 'stage') {
-          owners.set(stageAnchorId(item.stage.code), ch.id);
+          owners.set(stageAnchorId(item.stage.code), target);
         }
         if (item.kind === 'gift') {
-          owners.set(item.gift.id, ch.id);
+          owners.set(item.gift.id, target);
         }
         if (item.kind === 'event') {
-          owners.set(item.ev.id, ch.id);
+          owners.set(item.ev.id, target);
         }
         if (item.kind === 'backtrack') {
-          owners.set('vol3-bt-' + item.phase, ch.id);
+          owners.set('vol3-bt-' + item.phase, target);
         }
         if (item.kind === 'statics') {
           for (const st of item.statics) {
-            owners.set(staticAnchorId(st.species), ch.id);
+            owners.set(staticAnchorId(st.species), target);
           }
         }
       }
@@ -386,4 +392,8 @@ export function actOneChapterForAnchor(id: string) {
     chapterIndex.get(base) ??
     (base.startsWith('vol3-bt-') ? chapterIndex.get(base.split('-').slice(0, 3).join('-')) : undefined)
   );
+}
+
+export function actOneChapterForAnchor(id: string) {
+  return actOneTargetForAnchor(id)?.chapter;
 }
