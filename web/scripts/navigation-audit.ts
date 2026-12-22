@@ -244,8 +244,8 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
       });
       await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } });
     });
-    await auditPatcherBoot(page);
     await auditEarlyTaps(page);
+    await auditPatcherBoot(page);
     // Repeat the recorded journey after the profile bundle is already mounted.
     for (const path of [...routes, '/patcher', '/tools/shiny']) {
       const menu = width === 869 && path === '/tools/shiny';
