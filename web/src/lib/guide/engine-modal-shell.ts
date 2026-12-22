@@ -682,6 +682,18 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     _wmRestoreTimers.push(window.setTimeout(apply, 60), window.setTimeout(apply, 220));
   }
 
+  /** Hold the guide's scroll position while the map dialog is mounted. */
+  function holdMapScroll(): () => void {
+    _wmModalWasPresent = true;
+    mstate.wmClosingForJump = false;
+    _clearWmRestoreTimers();
+    mstate.wmSavedScrollY ??= _wmLastSafeScrollY;
+    return () => {
+      _wmModalWasPresent = false;
+      _restoreWmScroll();
+    };
+  }
+
   function jumpToGuideAnchor(anchorId: string): void {
     if (!anchorId) {
       return;
@@ -857,24 +869,6 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
       window.addEventListener(ev, _clearWmRestoreTimers, { passive: true });
     });
-
-    if (typeof MutationObserver !== 'undefined' && document.body) {
-      const _wmScrollObs = new MutationObserver(() => {
-        const present = Boolean(document.querySelector('.wm-modal:not(.wm-page), .wm-backdrop'));
-        if (present && !_wmModalWasPresent) {
-          _wmModalWasPresent = true;
-          mstate.wmClosingForJump = false;
-          _clearWmRestoreTimers();
-          if (mstate.wmSavedScrollY === null) {
-            mstate.wmSavedScrollY = _wmLastSafeScrollY;
-          }
-        } else if (!present && _wmModalWasPresent) {
-          _wmModalWasPresent = false;
-          _restoreWmScroll();
-        }
-      });
-      _wmScrollObs.observe(document.body, { childList: true, subtree: true });
-    }
   }
 
   return {
@@ -890,6 +884,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     updateOneScrollEdge: _updateOneScrollEdge,
     syncScrollEdgeFades,
     jumpToGuideAnchor,
+    holdMapScroll,
     ensureTargetVisibleInRef: _ensureTargetVisibleInRef,
     boot,
   };

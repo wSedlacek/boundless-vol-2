@@ -1,3 +1,4 @@
+import { guideWindow } from './guide/guide-window';
 import { STORAGE_KEYS, readStored, writeStored } from './storage';
 import { downloadBytes, downloadUrl } from './download';
 import { profileButton } from './components/ui/button/profile-button';
@@ -250,7 +251,8 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   notifyTopbarSummary: () => void;
   loadFacilityTrainerIntoCalc: (venueId: string, trainerId: string) => void;
 } {
-  const w = window as any;
+  const w = guideWindow();
+  const trkKeyFn = (tid: number): string => w.trkKeyForTid?.(tid) ?? `tr:${tid}`;
 
   // 1. ON-PAGE PROFILE DASHBOARD (Badge case, Living Dex, Per-Gen Dex, Smart Forms)
   let dashGen = 1;
@@ -516,8 +518,6 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     };
 
     // Completion KPIs
-    const trkKeyFn: (tid: number) => string =
-      typeof w.trkKeyForTid === 'function' ? w.trkKeyForTid : (tid: number) => `tr:${tid}`;
 
     const {
       keys: defeatedTrKeys,
@@ -1271,7 +1271,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
 
   w.shResumePaused = (pidx: number) => {
     ctx.setShinyTargetCombo?.(pidx);
-    w.shSelectTarget(pidx);
+    w.shSelectTarget?.(pidx);
     ctx.shRender();
   };
 
@@ -1463,7 +1463,8 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     const modal = document.querySelector<HTMLElement>('#pf-share-modal');
 
     if (!modal) {
-      return w.pfDownloadEnhancedCardPng();
+      void w.pfDownloadEnhancedCardPng?.();
+      return;
     }
 
     renderShareCardModal();
@@ -1659,7 +1660,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       dataUrl,
       `bb2-trainer-card-${(shareShowName ? PF.trainer || 'trainer' : 'trainer').replaceAll(/[^a-z0-9_-]/gi, '')}.png`,
     );
-    w.pfCloseShareModal();
+    w.pfCloseShareModal?.();
   };
 
   // 7. BROADCAST LIVE SUMMARY TO PERSISTENT MINI-PROFILE & MINI-TEAM TOPBAR

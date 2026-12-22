@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import BrandEmblem from '$lib/components/layout/BrandEmblem.svelte';
   import { chapterPath } from '$lib/chapter-path';
   import TopbarShortcut from '$lib/components/layout/TopbarShortcut.svelte';
@@ -36,8 +37,6 @@
 
   const isMac =
     typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
-
-  const w = () => window as any;
 
   import { chapterChip, chapterNumber } from '../lib/guide/chapter-names';
 
@@ -209,7 +208,7 @@
     const next = !zoneIndexOpen;
     appState.mobTeamOpen = false;
     appState.mobMoreOpen = false;
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
     zoneAnchorSelector = nextAnchor;
     if (next) {
       const detected = detectActiveChapter();
@@ -222,11 +221,11 @@
 
   function jumpToAnchor(anchorId: string) {
     zoneIndexOpen = false;
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
     if (activeChapterList.some((c) => c.id === anchorId)) {
       activeChapterId = anchorId;
     }
-    w().jumpToGuideAnchor?.(anchorId);
+    guideWindow().jumpToGuideAnchor?.(anchorId);
   }
 
   async function selectEdition(next: GuideEdition) {
@@ -253,10 +252,10 @@
     zoneIndexOpen = false;
     appState.mobTeamOpen = false;
     appState.mobMoreOpen = false;
-    w().closeAllTopMenus?.();
-    if (typeof w().setGuideView === 'function') {
+    guideWindow().closeAllTopMenus?.();
+    if (guideWindow().setGuideView) {
       e.preventDefault();
-      w().setGuideView('guide', 'top');
+      guideWindow().setGuideView?.('guide', 'top');
     }
   }
 
@@ -312,11 +311,9 @@
     appState.mobTeamOpen = false;
     appState.mobMoreOpen = false;
     zoneIndexOpen = false;
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
 
-    if (typeof w().openUniversalSearch === 'function') {
-      w().openUniversalSearch();
-    }
+    guideWindow().openUniversalSearch?.();
   }
 
   function toggleTeam(e: MouseEvent) {
@@ -324,7 +321,7 @@
     const next = !appState.mobTeamOpen;
     appState.mobMoreOpen = false;
     zoneIndexOpen = false;
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
 
     appState.mobTeamOpen = next;
   }
@@ -334,7 +331,7 @@
     const next = !appState.mobMoreOpen;
     appState.mobTeamOpen = false;
     zoneIndexOpen = false;
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
 
     if (next) {
       preloadLangPacks();
@@ -505,7 +502,7 @@
             class="tracker-btn"
             id="tracker-btn"
             style={`--trk-pct: ${appState.trackerPct || 0}%`}
-            onclick={() => w().openTrackerModal?.()}
+            onclick={() => guideWindow().openTrackerModal?.()}
             aria-label={`Completion tracker, ${appState.trackerPct || '0'}% complete`}
             title="Open Completion &amp; Catch Checklist Tracker"
           >
@@ -514,7 +511,7 @@
           </Button>
         </div>
 
-        <TopbarShortcut target="sync" onclick={() => w().toggleProfileView?.()} />
+        <TopbarShortcut target="sync" onclick={() => guideWindow().toggleProfileView?.()} />
 
         <Button
           variant="ghost"

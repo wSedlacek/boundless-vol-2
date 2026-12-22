@@ -1,46 +1,43 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { Button } from '$lib/components/ui/button';
   import { t } from '../lib/i18n';
   import { appState } from '../lib/state.svelte';
-
-  const w = () => window as any;
 
   let toolsActive = $derived(appState.view === 'profile' || appState.view === 'patcher');
 
   function closePopovers() {
     appState.mobTeamOpen = false;
     appState.mobMoreOpen = false;
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
   }
 
   function go(view: 'guide' | 'dex' | 'tools') {
     closePopovers();
 
-    if (typeof w().setGuideView !== 'function') {
+    if (!guideWindow().setGuideView) {
       return;
     }
 
     if (view === 'tools') {
-      w().setGuideView('profile', 'all');
+      guideWindow().setGuideView?.('profile', 'all');
     } else if (view === 'guide' && appState.view === 'guide') {
-      w().setGuideView('guide', 'top');
+      guideWindow().setGuideView?.('guide', 'top');
     } else {
-      w().setGuideView(view);
+      guideWindow().setGuideView?.(view);
     }
   }
 
   function openSearch() {
     closePopovers();
-    w().openUniversalSearch?.();
+    guideWindow().openUniversalSearch?.();
   }
 
   function openMap() {
     closePopovers();
 
-    if (typeof w().setGuideView === 'function') {
-      w().setGuideView('map');
-    }
+    guideWindow().setGuideView?.('map');
   }
 </script>
 

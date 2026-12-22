@@ -249,12 +249,12 @@ export interface StaticEncounterOpts {
   kind?: string;
   title?: string;
   cat?: string;
-  hint?: string;
+  hint?: string | undefined;
   note?: string;
   extra?: string;
   zid?: number;
   pinIdx?: number;
-  anchor?: string;
+  anchor?: string | undefined;
   anchorsTried?: boolean;
   guideGift?: boolean;
   isEgg?: boolean;
@@ -345,7 +345,7 @@ export interface GuideWindow extends Window {
   applyDiffScaling?: (root: GuideDomRoot) => void;
   applyGuideSeason?: (root: GuideDomRoot) => void;
   calcLoadTrainerMon?: StubbedCalcFn;
-  closeUniversalSearch?: (opts?: { animate?: boolean }) => void;
+  closeUniversalSearch?: (opts?: { restoreScroll?: boolean }) => void;
   closeWorldMapModal?: (opts?: { animate?: boolean }) => void;
   filterWildHeld?: (inp?: HTMLInputElement | string | null) => void;
   hydrateGiftChoices?: () => void;
@@ -651,6 +651,7 @@ export interface ModalShellController {
   updateOneScrollEdge: (el: HTMLElement | null | undefined) => void;
   syncScrollEdgeFades: (root?: GuideDomRoot | null) => void;
   jumpToGuideAnchor: (anchorId: string) => void;
+  holdMapScroll: () => () => void;
   ensureTargetVisibleInRef: (targetId: string) => void;
   boot: () => void;
 }

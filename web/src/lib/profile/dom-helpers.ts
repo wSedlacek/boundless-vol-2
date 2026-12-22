@@ -465,7 +465,7 @@ declare global {
     closeGuideModal?: () => void;
     setGuideSeason?: (season: number) => void;
     trkKeyForTid?: (tid: number) => string | null;
-    __bb2HandleDroppedFiles?: (files: FileList | Array<File>) => boolean;
+    __bb2HandleDroppedFiles?: (files: Array<File>) => Promise<void>;
     _shFloatUpdate?: (() => void) | null;
     BB2Profile?: {
       getState: () => ProfileState;
@@ -532,6 +532,27 @@ declare global {
     ucOpenGiftDetails?: (giftId: string | number) => void;
     ucLoadGts?: () => Promise<void>;
     ucRenderGts?: () => void;
+    pfDashSetGen?: (gen: number) => void;
+    pfDashSetFilter?: (filter: 'all' | 'caught' | 'missing' | 'shiny') => void;
+    pfLivingDexPickFile?: (input: HTMLInputElement) => Promise<void>;
+    pfLivingDexAnalyze?: () => void;
+    pfLivingDexSelectBox?: (bi: number) => void;
+    pfLivingDexDownloadBackup?: () => void;
+    pfLivingDexExport?: () => void;
+    shStartBind?: (kind: 'key' | 'pad') => void;
+    shClearBind?: (kind: 'key' | 'pad') => void;
+    shResumePaused?: (pidx: number) => void;
+    shDropPaused?: (pidx: number) => void;
+    pfOpenObsOverlay?: () => void;
+    pfCopyObsOverlayUrl?: () => Promise<void>;
+    pfSetObsLayout?: (key: 'layout' | 'dir', value: string) => void;
+    pfExportTrainerCardPng?: () => void;
+    pfDownloadEnhancedCardPng?: () => Promise<void>;
+    pfCloseShareModal?: () => void;
+    pfShareOpt?: (key: 'name' | 'id', value: boolean) => void;
+    pfShareClearFavs?: () => void;
+    pfShareToggleFav?: (key: string) => void;
+    pfLoadFacilityTrainerIntoCalc?: (venueId: string, trainerId: string) => void;
     pfJumpLiveZone?: () => void;
     pfOpenLiveMap?: () => void;
     pfOpenLiveBattleModal?: () => void;
@@ -797,7 +818,7 @@ export function wireSaveDrop(el: Element | null, onFile: (file: File) => Promise
     if (saveFile) {
       void onFile(saveFile).then(() => {
         if (otherFiles.length > 0 && typeof window.__bb2HandleDroppedFiles === 'function') {
-          window.__bb2HandleDroppedFiles(otherFiles);
+          void window.__bb2HandleDroppedFiles(otherFiles);
         }
       });
       return;
@@ -806,7 +827,7 @@ export function wireSaveDrop(el: Element | null, onFile: (file: File) => Promise
       files.some((f) => /\.(nds|dsi|srl|vcdiff|xdelta|delta|patch|gz)$/i.test(f.name || '')) &&
       typeof window.__bb2HandleDroppedFiles === 'function'
     ) {
-      window.__bb2HandleDroppedFiles(files);
+      void window.__bb2HandleDroppedFiles(files);
       return;
     }
     if (files[0]) {

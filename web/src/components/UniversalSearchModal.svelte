@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import { campaignTrainers } from '$lib/guide/battle-records';
@@ -145,8 +146,6 @@
     unlockBodyScroll(restoreScroll);
   }
 
-  const w = () => window as any;
-
   const CAT_LABEL_KEYS: Record<ConcreteSearchCategory, string> = {
     pokemon: 'search.cat.pokemon',
     move: 'search.cat.move',
@@ -264,7 +263,7 @@
     open = true;
     activeIdx = 0;
     recent = loadRecentSearches();
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
     loading = !coreReady || (!dexIdxReady && !dexReady);
     await tick();
     syncVisualViewportVars();
@@ -378,53 +377,51 @@
       closeSearch({ restoreScroll: !navigatesPage });
     }
 
-    if (typeof w().closeWorldMapModal === 'function') {
-      w().closeWorldMapModal();
-    }
+    guideWindow().closeWorldMapModal?.();
 
     switch (act.kind) {
       case 'dex': {
-        w().openDexModal?.(Number(act.id));
+        guideWindow().openDexModal?.(Number(act.id));
         break;
       }
 
       case 'move': {
-        w().openMoveModal?.(Number(act.id));
+        guideWindow().openMoveModal?.(Number(act.id));
         break;
       }
 
       case 'item': {
-        w().openItemModal?.(String(act.id));
+        guideWindow().openItemModal?.(String(act.id));
         break;
       }
 
       case 'ability': {
-        w().openAbilityModal?.(String(act.id));
+        guideWindow().openAbilityModal?.(String(act.id));
         break;
       }
 
       case 'trainer': {
         const rawTid = String(act.id || '');
         const resolved = resolveDifficultyTid(rawTid, appState.diff, getTrainers());
-        w().openTrainerModal?.(resolved);
+        guideWindow().openTrainerModal?.(resolved);
         break;
       }
 
       case 'anchor': {
         if (act.anchor) {
-          w().jumpToGuideAnchor?.(act.anchor);
+          guideWindow().jumpToGuideAnchor?.(act.anchor);
         }
         break;
       }
 
       case 'view': {
-        w().closeGuideModal?.();
+        guideWindow().closeGuideModal?.();
 
         if (act.view) {
           if (act.view === 'profile' && act.profileTab) {
-            w().setGuideView?.('profile', resolveToolPageId(act.profileTab));
+            guideWindow().setGuideView?.('profile', resolveToolPageId(act.profileTab));
           } else {
-            w().setGuideView?.(act.view);
+            guideWindow().setGuideView?.(act.view);
           }
         }
 
@@ -432,20 +429,20 @@
       }
 
       case 'worldmap': {
-        w().closeGuideModal?.();
-        w().openWorldMapModal?.();
+        guideWindow().closeGuideModal?.();
+        guideWindow().openWorldMapModal?.();
         break;
       }
 
       case 'tracker': {
-        w().openTrackerModal?.();
+        guideWindow().openTrackerModal?.();
         break;
       }
     }
 
     if (open) {
       openingDetail = true;
-      stopDetail = w().observePendingModal(() => {
+      stopDetail = guideWindow().observePendingModal?.(() => {
         stopDetail = undefined;
         openingDetail = false;
         if (document.querySelector('#guide-modal[open]')) {
@@ -460,12 +457,10 @@
     recent = pushRecentSearch(item);
     closeSearch();
 
-    if (typeof w().closeWorldMapModal === 'function') {
-      w().closeWorldMapModal();
-    }
+    guideWindow().closeWorldMapModal?.();
 
-    w().closeGuideModal?.();
-    w().openAtlasZoomByZid?.(zid, '');
+    guideWindow().closeGuideModal?.();
+    guideWindow().openAtlasZoomByZid?.(zid, '');
   }
 
   function jumpToTrainerWalkthrough(anchor: string, item: SearchEntry, ev: MouseEvent) {
@@ -473,11 +468,9 @@
     recent = pushRecentSearch(item);
     closeSearch({ restoreScroll: false });
 
-    if (typeof w().closeWorldMapModal === 'function') {
-      w().closeWorldMapModal();
-    }
+    guideWindow().closeWorldMapModal?.();
 
-    w().jumpToGuideAnchor?.(anchor);
+    guideWindow().jumpToGuideAnchor?.(anchor);
   }
 
   function handleInputKeydown(e: KeyboardEvent) {
@@ -612,9 +605,9 @@
         rebuildIndex();
       }
     });
-    w().openUniversalSearch = openSearch;
-    w().closeUniversalSearch = closeSearch;
-    w().toggleUniversalSearch = toggleSearch;
+    guideWindow().openUniversalSearch = openSearch;
+    guideWindow().closeUniversalSearch = closeSearch;
+    guideWindow().toggleUniversalSearch = toggleSearch;
 
     return () => {
       cancelDetail();

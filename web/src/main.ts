@@ -1,3 +1,4 @@
+import { guideWindow } from '$lib/guide/guide-window';
 import { appState, setGuideEdition } from './lib/state.svelte';
 import { loadActOne } from './lib/act-one';
 import { t } from './lib/i18n';
@@ -64,8 +65,9 @@ if (isDeepGuideBoot) {
   // Allow the chunk request to settle before the last-resort boot fallback.
   window.setTimeout(() => {
     if (document.documentElement.dataset['bootHash'] === '1') {
-      if (typeof (window as any).__bb2FinishBootHashReveal === 'function') {
-        (window as any).__bb2FinishBootHashReveal();
+      const { __bb2FinishBootHashReveal: reveal } = guideWindow();
+      if (reveal) {
+        reveal();
       } else {
         delete document.documentElement.dataset['bootHash'];
         document.documentElement.classList.remove('no-trans');

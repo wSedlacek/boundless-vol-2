@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import PageHeader from '$lib/components/layout/PageHeader.svelte';
   import SearchField from '$lib/components/layout/SearchField.svelte';
@@ -249,7 +250,7 @@
     }
 
     saveTrk();
-    const w = window as any;
+    const w = guideWindow();
 
     if (typeof w.syncTrkKey === 'function') {
       w.syncTrkKey(k);

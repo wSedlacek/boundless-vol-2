@@ -1,3 +1,4 @@
+import { guideWindow } from './guide/guide-window';
 /**
  * Reuse Walkthrough zone markup in external views (such as the World Map drawer).
  * Clones prefix every id and rewrite inline handler references so they never collide with hydrated Walkthrough zones.
@@ -258,7 +259,7 @@ export async function loadZoneParts(zid: string, prefix = 'wm-', includeEncounte
 
 /** After mounting reused markup: lazy images, tracker checkboxes, UI emoji icons */
 export function activateReusedMarkup(root: HTMLElement): void {
-  const w = window as any;
+  const w = guideWindow();
 
   if (typeof w.hydrateImgsNow === 'function') {
     w.hydrateImgsNow(root);

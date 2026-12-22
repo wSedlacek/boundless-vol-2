@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { get } from 'svelte/store';
   import { Button } from '$lib/components/ui/button';
@@ -66,29 +67,27 @@
       }
     }
     if (key === 'B') {
-      w().pfOpenLiveBattleModal?.();
+      guideWindow().pfOpenLiveBattleModal?.();
       return;
     }
     if (key === 'A') {
-      w().lsToggleAutoFollow?.();
+      guideWindow().lsToggleAutoFollow?.();
       return;
     }
     if (key === 'Z') {
-      w().pfJumpLiveZone?.();
+      guideWindow().pfJumpLiveZone?.();
       return;
     }
     if (key === 'M') {
-      w().pfOpenLiveMap?.();
+      guideWindow().pfOpenLiveMap?.();
       return;
     }
     if (key === 'P') {
-      w().setGuideView?.('profile');
+      guideWindow().setGuideView?.('profile');
       return;
     }
     button.click();
   }
-
-  const w = () => window as any;
 </script>
 
 <svelte:window onkeydown={shortcut} />
@@ -157,7 +156,7 @@
       aria-keyshortcuts="B"
       hidden={!$liveBattleHud.active}
       title={$liveBattleHud.title || 'Current Battle'}
-      onclick={() => w().pfOpenLiveBattleModal?.()}
+      onclick={() => guideWindow().pfOpenLiveBattleModal?.()}
     >
       {#if $liveBattleHud.isWild && $liveBattleHud.wildMon && $liveOpponents.length === 0}
         {@const wm = $liveBattleHud.wildMon}
@@ -264,7 +263,7 @@
       id="ls-jump-loc-btn"
       aria-keyshortcuts="Z"
       aria-label="Jump to current zone"
-      onclick={() => w().pfJumpLiveZone?.()}
+      onclick={() => guideWindow().pfJumpLiveZone?.()}
     >
       <span class="tb-sync-dot is-live" aria-hidden="true"></span>
       <span class="desktop" id="ls-live-loc">Connected</span>
@@ -280,7 +279,7 @@
       aria-keyshortcuts="M"
       aria-label="Show your location on map"
       title="Show your exact location on map (M)"
-      onclick={() => w().pfOpenLiveMap?.()}
+      onclick={() => guideWindow().pfOpenLiveMap?.()}
     >
       <UiIcon icon="icon-[lucide--map-pin]" tone="ui-ic-emerald" />
       <span class="desktop ls-idle-only">Map</span>
@@ -333,7 +332,7 @@
       class="ls-live-btn ls-af-on ls-util-btn"
       id="ls-af-btn"
       aria-keyshortcuts="A"
-      onclick={() => w().lsToggleAutoFollow?.()}
+      onclick={() => guideWindow().lsToggleAutoFollow?.()}
       title="Auto-scroll walkthrough to battles and zones"
     >
       <UiIcon icon="icon-[lucide--compass]" tone="ui-ic-gold" />
@@ -350,7 +349,7 @@
       aria-keyshortcuts="P"
       aria-label="Profile"
       title="Open Trainer Profile (P)"
-      onclick={() => w().setGuideView?.('profile')}
+      onclick={() => guideWindow().setGuideView?.('profile')}
     >
       <svg class="ui-ic ui-ic-sky" aria-hidden="true"><use href="#ic-user" /></svg>
       <span class="desktop ls-idle-only">Profile</span>

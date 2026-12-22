@@ -368,6 +368,9 @@ describe('fast-scroll compositor safety', () => {
   test('initial-load SSR shell and deep-link boot eliminate header shift and skeleton jumps', async () => {
     const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
+    const bootHead = readFileSync(new URL('../src/boot/head.ts', import.meta.url), 'utf8');
+    const bootHeaderScript = readFileSync(new URL('../src/boot/header.ts', import.meta.url), 'utf8');
+    const bootPage = readFileSync(new URL('../src/boot/page.ts', import.meta.url), 'utf8');
     expect(indexHtml).toContain('href="/src/styles/theme.css"');
 
     const viteCfg = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
@@ -381,20 +384,19 @@ describe('fast-scroll compositor safety', () => {
     // SSR boot shell renders real Svelte components for guaranteed 1:1 parity and zero layout shift
     expect(viteCfg).toContain('/src/lib/ssr-boot-shell.ts');
     expect(viteCfg).toContain('<template id="boot-page">');
-    expect(viteCfg).toContain("r.querySelector('#boot-page')");
+    expect(bootPage).toContain('#boot-page');
     expect(ssrBootTs).toContain('render(Topbar)');
     expect(ssrBootTs).toContain('render(WalkthroughCover)');
     expect(topbarSvelte).toContain('<div class="topbar-util">');
     expect(topbarExtras).toContain('<div class="qx-nav">');
     // Difficulty moved into the settings menu  -  no ribbon run slot to reserve
     expect(topbarExtras).not.toContain('<div class="qx-run">');
-    expect(viteCfg).toContain('getBoundingClientRect().height');
-    expect(viteCfg).not.toContain('nav.offsetHeight');
+    expect(bootHeaderScript).toContain('getBoundingClientRect().height');
 
     // SSR & Frame-0 boot-sync must pre-highlight hash-targeted Journey Bar steps
-    expect(viteCfg).toContain('jSteps[k].dataset.sec===h');
+    expect(bootHeaderScript).toContain("step.dataset['sec'] === target");
     expect(bootHeader).toContain('step.sec === bootSection');
-    expect(indexHtml).toContain('dataset.bootSection = chapterRoute');
+    expect(bootHead).toContain("dataset['bootSection'] = chapter");
 
     // Deep-link boot must keep views hidden across SSR -> Svelte mount until target chunk hydrates & scrolls
     expect(utilityList(baseRules)).toContain('html[data-boot-hash="1"] #view-guide');

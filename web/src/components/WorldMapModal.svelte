@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import CloseButton from '$lib/components/ui/button/close-button.svelte';
   import MapStaticList from '$lib/components/guide/MapStaticList.svelte';
   import { staticUnlock } from '$lib/guide/static-unlock';
@@ -163,8 +164,6 @@
     };
   };
 
-  const w = () => window as any;
-
   let viewportLocked = false;
 
   function openMap(initialRegion?: GuideMap) {
@@ -187,7 +186,7 @@
         appState.mapRegion = initialRegion;
       }
 
-      w().setGuideView?.('map');
+      guideWindow().setGuideView?.('map');
 
       return;
     }
@@ -321,11 +320,13 @@
     }
   }
 
+  $effect(() => (modalContentEl ? guideWindow().holdMapScroll?.() : undefined));
+
   onMount(() => {
     if (!isPage) {
-      w().openWorldMapModal = openMap;
+      guideWindow().openWorldMapModal = openMap;
       // A guide jump needs its own scroll position before the next paint.
-      w().closeWorldMapModal = () => {
+      guideWindow().closeWorldMapModal = () => {
         closeMap();
         releaseMapViewport();
       };
@@ -371,7 +372,7 @@
 
   function getCaughtSpeciesSet(): Set<number> {
     void appState.trkVersion;
-    const pfApi = w().BB2Profile;
+    const pfApi = guideWindow().BB2Profile;
 
     if (pfApi && typeof pfApi.getProgressBreakdown === 'function') {
       const pb = pfApi.getProgressBreakdown();
@@ -406,7 +407,7 @@
         if (bw1) {
           return isTrk(trainerProgressEntry(tid).key);
         }
-        const tk = typeof w().trkKeyForTid === 'function' ? w().trkKeyForTid(Number(tid)) : `tr:${tid}`;
+        const tk = guideWindow().trkKeyForTid?.(Number(tid)) ?? `tr:${tid}`;
 
         return isTrk(tk) || isTrk(`tr:${tid}`);
       }).length + battles.filter((entry) => isTrk(entry.track)).length;
@@ -463,7 +464,7 @@
   );
 
   function openStatic(st: MapStatic) {
-    const api = w();
+    const api = guideWindow();
     const title = st.legendary ? 'Legendary Static' : 'Static Encounter';
     if (typeof api.openStaticEncounterModal === 'function') {
       api.openStaticEncounterModal(st.i, {
@@ -572,10 +573,10 @@
     const meta = MAPS_META[key];
     closeMap();
     releaseMapViewport();
-    if (meta?.int && typeof w().openInteriorMap === 'function') {
-      w().openInteriorMap(Number(key));
-    } else if (typeof w().openAtlasZoomByZid === 'function') {
-      w().openAtlasZoomByZid(Number(key), '');
+    if (meta?.int && guideWindow().openInteriorMap) {
+      guideWindow().openInteriorMap?.(Number(key));
+    } else {
+      guideWindow().openAtlasZoomByZid?.(Number(key), '');
     }
   }
 
@@ -665,7 +666,7 @@
     closeMap();
     releaseMapViewport();
 
-    w().jumpToGuideAnchor?.(anchor);
+    guideWindow().jumpToGuideAnchor?.(anchor);
   }
 
   // ── In-game Town Map hit grid + red selected state ─────────────────────────
@@ -1399,7 +1400,7 @@
       onclick={(e) => {
         e.stopPropagation();
         if (selectedNode?.id === rp.node.id) {
-          w().lsFocusPeerOnMap?.(rp.peer.id);
+          guideWindow().lsFocusPeerOnMap?.(rp.peer.id);
         } else {
           selectNode(rp.node);
         }
@@ -1962,7 +1963,7 @@
                     type="button"
                     class="wm-here-badge wm-peer-badge"
                     style:--pin-color={rp.peer.color}
-                    onclick={() => w().lsFocusPeerOnMap?.(rp.peer.id)}
+                    onclick={() => guideWindow().lsFocusPeerOnMap?.(rp.peer.id)}
                     title="Open zoomed map for {rp.peer.label}"
                   >
                     <i aria-hidden="true"></i>

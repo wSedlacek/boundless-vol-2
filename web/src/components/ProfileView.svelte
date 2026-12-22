@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import EffectTask from './EffectTask.svelte';
   import { Cause, Effect, Exit } from 'effect';
   import { parallel } from '$lib/tasks';
@@ -100,12 +101,9 @@
   ];
 
   let isIndex = $derived(appState.activeToolPage === 'all');
-  const w = () => window as any;
 
   function openToolPage(pageId: ToolPageId) {
-    if (typeof w().setGuideView === 'function') {
-      w().setGuideView('profile', pageId);
-    }
+    guideWindow().setGuideView?.('profile', pageId);
   }
 
   const loadProfileData = Effect.all([loadCore, loadDex, loadTrMons, loadPfData], parallel);
@@ -143,7 +141,7 @@
     }
 
     yield* Effect.promise(tick);
-    const deps = typeof w().__bb2GetProfileDeps === 'function' ? w().__bb2GetProfileDeps() : null;
+    const deps = guideWindow().__bb2GetProfileDeps ? guideWindow().__bb2GetProfileDeps?.() : null;
 
     if (deps) {
       initProfileEngine(deps);
@@ -175,18 +173,18 @@
 
     const page = appState.activeToolPage;
     untrack(() => {
-      w().refreshToolPage?.(page);
+      guideWindow().refreshToolPage?.(page);
     });
 
     return () => {
       confirmation.current = null;
       // Tracker / completion lives in the shared guide modal  -  never leave it open
       // Over Pokédex or other outer pages when leaving a tool route.
-      w().closeGuideModal?.();
-      w().pfCloseShareModal?.();
-      w().ucCloseSettings?.();
-      w().ucCloseProfileModal?.();
-      w().lsCloseQrScanner?.();
+      guideWindow().closeGuideModal?.();
+      guideWindow().pfCloseShareModal?.();
+      guideWindow().ucCloseSettings?.();
+      guideWindow().ucCloseProfileModal?.();
+      guideWindow().lsCloseQrScanner?.();
     };
   });
 </script>
@@ -234,7 +232,7 @@
                 onclick={(e) => {
                   e.preventDefault();
                   if (card.id === 'patcher') {
-                    w().setGuideView?.('patcher');
+                    guideWindow().setGuideView?.('patcher');
                   } else {
                     openToolPage(card.id);
                   }

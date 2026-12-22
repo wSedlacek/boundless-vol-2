@@ -1,3 +1,5 @@
+import { isElement } from '../lib/dom-guards';
+
 // The static controls can paint before the app module arrives. Hold taps on them, then
 // repeat them on the mounted app. Every button counts, but only the last link does.
 interface HeldTap {
@@ -20,13 +22,17 @@ function followLink(): void {
   }
 }
 
+function isLink(control: HTMLElement): control is HTMLAnchorElement {
+  return control.localName === 'a';
+}
+
 function holdTap(event: MouseEvent): void {
-  const target = event.target instanceof Element ? event.target : undefined;
+  const target = isElement(event.target) ? event.target : undefined;
   const control = target?.closest<HTMLElement>('#ssr-shell :is(a[href], button)');
   if (!control || event.button) {
     return;
   }
-  const link = control instanceof HTMLAnchorElement ? control : undefined;
+  const link = isLink(control) ? control : undefined;
   if (link) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
@@ -56,7 +62,7 @@ function holdTap(event: MouseEvent): void {
 }
 
 function onScriptError(event: ErrorEvent): void {
-  if (event.target instanceof HTMLScriptElement) {
+  if (isElement(event.target) && event.target.localName === 'script') {
     document.removeEventListener('click', holdTap, true);
     followLink();
   }

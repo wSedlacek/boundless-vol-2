@@ -1,3 +1,4 @@
+import { guideWindow } from './guide-window';
 import { STORAGE_KEYS, readStored, writeStored } from '../storage';
 import { aspertiaText } from './aspertia';
 import { firstJourneyEncounter } from '../legendary-encounters';
@@ -3796,12 +3797,12 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     _peersUnsub = livePeers.subscribe((peers) => {
       _syncLivePlayerPins(getLiveLocationSnapshot(), peers);
     });
-    (window as any).centerAtlasOnLivePlayer = () => {
+    guideWindow().centerAtlasOnLivePlayer = () => {
       const loc = getLiveLocationSnapshot();
       const mb = document.querySelector<HTMLElement>('#atlas-modal-body');
       const primaryKey = pickPrimaryAtlasMapKey(loc.zoneId, loc.pos, getMapBoundsSync(), MAPS_META);
       if (!primaryKey) {
-        (window as any).openWorldMapModal?.();
+        guideWindow().openWorldMapModal?.();
         return;
       }
       if (mb?.dataset['zid'] === primaryKey) {

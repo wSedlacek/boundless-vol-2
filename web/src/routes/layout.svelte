@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import type { GuideMap } from '$lib/guide/act-map';
   import {
     importProfile,
@@ -196,7 +197,7 @@
     }
 
     const { saveFile, romFile, patchFile } = classifyDroppedFiles(files);
-    const w = window as any;
+    const w = guideWindow();
 
     if (!saveFile && !romFile && !patchFile) {
       showGuideToast('Drop a .sav / .dsv / .srm save file or a .nds ROM / .vcdiff.gz patch file.', 'err');
@@ -316,7 +317,7 @@
   };
 
   const openWorldMapStub = (initialRegion?: GuideMap) => {
-    const w = window as any;
+    const w = guideWindow();
 
     if (appState.view === 'map') {
       if (initialRegion) {
@@ -362,7 +363,7 @@
   };
 
   const openUniversalSearchStub = (initialQuery?: string) => {
-    const w = window as any;
+    const w = guideWindow();
     pendingSearchOpen = { query: initialQuery };
 
     void search.load().then(async () => {
@@ -426,7 +427,7 @@
   };
 
   onMount(() => {
-    const w = window as any;
+    const w = guideWindow();
 
     if (typeof w.openWorldMapModal !== 'function') {
       w.openWorldMapModal = openWorldMapStub;

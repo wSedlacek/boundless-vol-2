@@ -301,7 +301,7 @@ describe('modal-scroll boundary & overscroll guard', () => {
     const baseCss = utilityList(baseRules);
     const toast = readFileSync(resolve(import.meta.dirname, '../src/components/Toast.svelte'), 'utf8');
     const darkCss = utilityList(darkRules);
-    const indexHtml = readFileSync(resolve(import.meta.dirname, '../index.html'), 'utf8');
+    const bootHead = readFileSync(resolve(import.meta.dirname, '../src/boot/head.ts'), 'utf8');
 
     // Touch / unknown pointers: never dock FABs, toasts, or LiveSync to the bottom edge.
     expect(mobileCss).toContain('@media (max-width: 720px), (hover: none) and (pointer: coarse)');
@@ -314,7 +314,7 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(toast).toContain('(hover: hover) and (pointer: fine)');
 
     // Desktop gutters keep the same black backing through boot and scrolling.
-    expect(indexHtml).toContain("style.backgroundColor = eff === 'dark' ? '#000' : '#eae6dc'");
+    expect(bootHead).toContain("style.backgroundColor = theme === 'dark' ? '#000' : '#eae6dc'");
     expect(baseCss).toContain('[--page-bg:#000]');
     expect(mobileCss).toContain('[--page-bg:#09090b]');
     // Dark canvas == theme-color (#09090b) so a solid Safari bar cannot drift off-canvas.
@@ -322,7 +322,7 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(darkCss).toContain('html[data-theme="dark"] .page-shell bg-background');
     expect(mobileCss).toContain('html[data-theme="dark"] body bg-zinc-950');
     expect(darkCss).not.toMatch(/--paper:#070709/);
-    expect(indexHtml).toContain("mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#eae6dc')");
-    expect(indexHtml).not.toContain('#070709');
+    expect(bootHead).toContain("setAttribute('content', theme === 'dark' ? '#09090b' : '#eae6dc')");
+    expect(bootHead).not.toContain('#070709');
   });
 });

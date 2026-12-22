@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import TeamMemberCard from '$lib/components/guide/TeamMemberCard.svelte';
@@ -76,8 +77,6 @@
   let facQuery = $state('');
   let pendingSubtarget = $state('');
 
-  const w = () => window as any;
-
   async function applySubtarget(rawId: string): Promise<void> {
     const id = (rawId || '').replace(/^#/, '');
 
@@ -149,9 +148,7 @@
       void applySubtarget(sub);
     }
 
-    if (typeof w()._refreshJourneyBar === 'function') {
-      requestAnimationFrame(() => w()._refreshJourneyBar());
-    }
+    requestAnimationFrame(() => guideWindow()._refreshJourneyBar?.());
   }).pipe(
     Effect.catch((error) => {
       const stale = isLikelyDynamicImportError(error as LazyErrorInput);
@@ -243,15 +240,11 @@
   }
 
   function openMon(pidx: number): void {
-    if (typeof w().openDexModal === 'function') {
-      w().openDexModal(pidx);
-    }
+    guideWindow().openDexModal?.(pidx);
   }
 
   function openMove(mid: number): void {
-    if (typeof w().openMoveModal === 'function') {
-      w().openMoveModal(mid);
-    }
+    guideWindow().openMoveModal?.(mid);
   }
 
   function facComputedStats(base: readonly number[] | undefined, lv: number, nature: string | undefined) {

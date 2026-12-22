@@ -25,6 +25,9 @@ export async function inlineBootScript(
     throw new Error(`Boot script ${name} compiled to nothing`);
   }
   // Chapter markup in the data must not end the script early.
-  const safe = code.trim().replaceAll('</script', String.raw`<\/script`).replaceAll('<!--', String.raw`\x3C!--`);
+  const safe = code
+    .trim()
+    .replaceAll('</script', String.raw`<\/script`)
+    .replaceAll('<!--', String.raw`\x3C!--`);
   return `<script>${safe}</script>`;
 }
