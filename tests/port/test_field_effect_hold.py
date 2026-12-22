@@ -22,6 +22,7 @@ class FieldEffectHoldTests(unittest.TestCase):
             source = target.read_text()
             start = source.index('void NitroPort_SetFieldEffect(int on)')
             end = source.index('\nvoid NitroPort_SetCaptureWide(', start)
+            states = next(line for line in source.splitlines() if line.startswith('enum { FIELD_HOLD_ACTIVE'))
             driver = tree / 'hold.c'
             driver.write_text('''#include <assert.h>
 #include <stdint.h>
@@ -30,7 +31,7 @@ static volatile uint32_t sFieldEffectHoldSeq;
 static uint32_t swaps, stamp, clears;
 static volatile uint32_t sFieldRestoreStamp;
 static volatile int sFieldEffect, sFieldEffectDim, sCaptureWide;
-enum { FIELD_HOLD_ACTIVE = 1, FIELD_HOLD_RESTORE = 2 };
+''' + states + '''
 static uint32_t NitroPort_Gx3dStamp(void) { return stamp; }
 static void NitroPort_PicaCaptureClearHold(void) { clears++; }
 static void NitroPort_Gx3dRequestWideView(int width) { (void)width; }
@@ -80,6 +81,19 @@ int main(void) {
     stamp = 8;
     assert(!NitroPort_FieldEffectHoldShown(0, 0, 0, 0));
     assert(clears == 2);
+    /* Building entry switches to a BG2-only zoom after the door is freed. */
+    NitroPort_SetFieldEffect(2);
+    NitroPort_HoldBuildingCapture();
+    assert(!NitroPort_FieldEffectHold());
+    sCaptureWide = 1;
+    NitroPort_HoldBuildingCapture();
+    assert(NitroPort_FieldEffectHoldShown(1, 813, 0, 1));
+    assert(NitroPort_FieldEffectHoldShown(0, 0, 0, 0));
+    assert(!NitroPort_FieldEffectHoldShown(0, 0, 1, 0));
+    assert(!NitroPort_FieldEffectHoldShown(1, 814, 0, 1));
+    NitroPort_HoldBuildingCapture();
+    NitroPort_SetFieldEffect(0);
+    assert(!NitroPort_FieldEffectHoldShown(0, 0, 0, 0));
     return 0;
 }
 ''')
