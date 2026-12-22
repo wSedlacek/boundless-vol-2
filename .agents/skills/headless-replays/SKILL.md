@@ -20,7 +20,7 @@ All automated 3DS emulator verification runs through **`tools/testbed.py --platf
 - **NEVER** commit `.sav` files, ROMs, or anything under `build/`.
 - Debug builds are required for `replay/` controls (`shots.txt`, `input-script.txt`, `options.txt`, `remaster.txt`):
   ```sh
-  make boundless-debug
+  make 3ds-debug
   # or: python3 tools/port/build_sdk.py --compat boundless-b2 --debug
   # or vanilla:
   python3 tools/port/build_sdk.py --game black2 --debug

@@ -1,5 +1,5 @@
 diff --git a/port/nitro/src/port_wm.c b/port/nitro/src/port_wm.c
-index f4846d3..2e9b34d 100644
+index f4846d3f56..d721361754 100644
 --- a/port/nitro/src/port_wm.c
 +++ b/port/nitro/src/port_wm.c
 @@ -35,9 +35,12 @@
@@ -446,7 +446,7 @@ index f4846d3..2e9b34d 100644
  extern void OS_GetMacAddress(u8 *macAddress);
  static void *NewReply(u16 apiid, u16 errcode);
  static void Send(void *reply, u32 delay);
-@@ -363,6 +787,7 @@ static void HandleCommand(const u32 *cmd)
+@@ -363,6 +790,7 @@ static void HandleCommand(const u32 *cmd)
          Plain(apiid, WM_ERRCODE_SUCCESS);
          break;
      case WM_APIID_RESET:
@@ -454,7 +454,7 @@ index f4846d3..2e9b34d 100644
          if (sStatus != NULL) {
              sStatus->mp_flag = FALSE;
              sStatus->child_bitmap = 0;
-@@ -374,6 +799,7 @@ static void HandleCommand(const u32 *cmd)
+@@ -374,6 +802,7 @@ static void HandleCommand(const u32 *cmd)
      case WM_APIID_END:
          /* (the library then lets go of its buffers, WM_Finish: no more
           * beacons from them) */
@@ -462,7 +462,7 @@ index f4846d3..2e9b34d 100644
          SetState(WM_STATE_READY);
          Plain(apiid, WM_ERRCODE_SUCCESS);
          sStatus = NULL;
-@@ -396,56 +822,74 @@ static void HandleCommand(const u32 *cmd)
+@@ -396,56 +825,74 @@ static void HandleCommand(const u32 *cmd)
          cb->state = WM_STATECODE_PARENT_START;
          Send(cb, 1);
          sNextBeacon = sVBlank + 1 + MsToVBlanks(sParam.beaconPeriod ? sParam.beaconPeriod : 200);
@@ -556,7 +556,7 @@ index f4846d3..2e9b34d 100644
          }
          Send(cb, MsToVBlanks(req->maxChannelTime * (channels ? channels : 1)));
          break;
-@@ -460,8 +904,35 @@ static void HandleCommand(const u32 *cmd)
+@@ -460,8 +907,35 @@ static void HandleCommand(const u32 *cmd)
          const WMBssDesc *desc = *(const WMBssDesc *const *)((const u8 *)cmd + 4);
          WMStartConnectCallback *cb;
  
@@ -593,7 +593,7 @@ index f4846d3..2e9b34d 100644
              cb = NewReply(apiid, WM_ERRCODE_FAILED);
              cb->state = WM_STATECODE_CONNECT_START;
              Send(cb, 1);
-@@ -481,6 +944,7 @@ static void HandleCommand(const u32 *cmd)
+@@ -481,6 +955,7 @@ static void HandleCommand(const u32 *cmd)
              sStatus->linkLevel = WM_LINK_LEVEL_3;
          }
          NitroPort_Log("[wm] connected to the access point %s", NitroPort_WifiSsid);
@@ -601,7 +601,7 @@ index f4846d3..2e9b34d 100644
          break;
      }
      case WM_APIID_START_DCF: {
-@@ -519,19 +991,35 @@ static void HandleCommand(const u32 *cmd)
+@@ -519,19 +994,35 @@ static void HandleCommand(const u32 *cmd)
          break;
      case WM_APIID_DISCONNECT: {
          WMDisconnectCallback *cb = NewReply(apiid, WM_ERRCODE_SUCCESS);
@@ -641,7 +641,7 @@ index f4846d3..2e9b34d 100644
          Send(cb, 1);
          break;
      }
-@@ -557,8 +1045,59 @@ static void HandleCommand(const u32 *cmd)
+@@ -557,8 +1048,59 @@ static void HandleCommand(const u32 *cmd)
          Plain(apiid, WM_ERRCODE_SUCCESS);
          break;
      case WM_APIID_SET_MP_DATA: {
@@ -703,7 +703,7 @@ index f4846d3..2e9b34d 100644
          Plain(WM_APIID_PORT_SEND, WM_ERRCODE_FAILED);
          break;
      }
-@@ -567,9 +1106,15 @@ static void HandleCommand(const u32 *cmd)
+@@ -567,10 +1109,16 @@ static void HandleCommand(const u32 *cmd)
          sParam.userGameInfoLength = (u16)cmd[2];
          sParam.ggid = cmd[3];
          sParam.tgid = (u16)cmd[4];
@@ -719,19 +719,21 @@ index f4846d3..2e9b34d 100644
 +        }
          Plain(apiid, WM_ERRCODE_SUCCESS);
          break;
-@@ -587,5 +1132,10 @@ static void HandleCommand(const u32 *cmd)
+     case PORT_WM_APIID_SET_BEACON_PERIOD:
+@@ -587,7 +1135,12 @@ static void HandleCommand(const u32 *cmd)
          break;
      }
      case WM_APIID_SET_LIFETIME:
--    case WM_APIID_SET_BEACON_IND:
 +        Plain(apiid, WM_ERRCODE_SUCCESS);
 +        break;
-+    case WM_APIID_SET_BEACON_IND:
+     case WM_APIID_SET_BEACON_IND:
 +        sBeaconIndEnabled = (u16)cmd[1];
 +        Plain(apiid, WM_ERRCODE_SUCCESS);
 +        break;
      case WM_APIID_SET_WEPKEY:
-@@ -656,6 +1204,11 @@ void NitroPort_ResetWmState(void)
+     case WM_APIID_SET_WEPKEY_EX:
+     case PORT_WM_APIID_INIT_W_COUNTER:
+@@ -656,6 +1209,11 @@ void NitroPort_ResetWmState(void)
      sDcf = FALSE;
      memset(&sParam, 0, sizeof(sParam));
      memset(sReported, 0, sizeof(sReported));
@@ -743,7 +745,7 @@ index f4846d3..2e9b34d 100644
  }
  
  /* Each V-blank (interrupts masked; they're taken when the V-blank's are):
-@@ -663,6 +1216,36 @@ void NitroPort_ResetWmState(void)
+@@ -663,6 +1221,36 @@ void NitroPort_ResetWmState(void)
  void NitroPort_WmVBlank(void)
  {
      sVBlank++;

@@ -73,7 +73,7 @@ index f0874a3336..816f510978 100644
  
  // A move of a BattlePartyListPokemon
 diff --git a/src/battle/ai/ai_trainer_ai.c b/src/battle/ai/ai_trainer_ai.c
-index 0493166..3b59356 100644
+index ddf711fbde..8b19a1150c 100644
 --- a/src/battle/ai/ai_trainer_ai.c
 +++ b/src/battle/ai/ai_trainer_ai.c
 @@ -1,5 +1,7 @@
@@ -136,7 +136,7 @@ index 0493166..3b59356 100644
  
  typedef struct {
      u8 fileIds[TRAI_SCRIPT_CACHE_SIZE];
-@@ -313,9 +272,9 @@ static const VMCommand sTrainerAICommands[] = {
+@@ -313,7 +272,7 @@ static const VMCommand sTrainerAICommands[] = {
      AICheckMoveEffect,
      AICheckAbility,
      AINop43,
@@ -145,19 +145,15 @@ index 0493166..3b59356 100644
      AIIfStatusInParty,
      AIIfStatusNotInParty,
      AIGetWeather,
-     AIHasMoveID,
-     AIDoesNotHaveMoveID,
-@@ -335,9 +294,9 @@ static const VMCommand sTrainerAICommands[] = {
+@@ -332,7 +291,7 @@ static const VMCommand sTrainerAICommands[] = {
+     AINop60,
+     AIFlee,
+     AINop62,
 -    AINop63,
 +    bb2_ai_op63_move_param_or_flag,
      AIGetHeldItem,
      AIGetItemEffect,
      AIGetGender,
-     AIIsFakeOutActive,
-     AIGetStockpileCount,
-     AIGetBattleStyle,
-     AIGetBattleType,
-     AIGetConsumedItem,
 @@ -350,7 +309,7 @@ static const VMCommand sTrainerAICommands[] = {
      AICompareLevel,
      AIIfTaunted,
@@ -167,12 +163,7 @@ index 0493166..3b59356 100644
      AIDoesMonHaveType,
      AIGuessAbility,
      AIIfFlashFireIsActive,
-@@ -358,23 +317,23 @@ static const VMCommand sTrainerAICommands[] = {
-     AIIfFieldEffect,
-     AIGetSideEffect,
-     AIIfPartyMemberDamaged,
-     AIIfPartyMemberUsedPP,
-     AIGetFlingPower,
+@@ -363,7 +322,7 @@ static const VMCommand sTrainerAICommands[] = {
      AIGetMovePP,
      AIIfCanUseLastJoinAvenue,
      AIGetMoveCategory,
@@ -181,9 +172,7 @@ index 0493166..3b59356 100644
      AIGetOrderInTurn,
      AIGetTurnsOnField,
      AIIfPartyMemberDealsMoreDamage,
-     AIIfHasSuperEffectiveMove,
-     AIIfLastMoveDealsMoreDamage,
-     AIGetPositiveStatStageTotal,
+@@ -373,7 +332,7 @@ static const VMCommand sTrainerAICommands[] = {
      AIGetStatStageDifference,
      AINop102,
      AINop103,
@@ -192,7 +181,6 @@ index 0493166..3b59356 100644
      AIGetHighestDamagingMoveWithPartners,
      AIIsFainted,
      AIIsNotFainted,
-     AIGetAbility,
 @@ -492,6 +451,12 @@ void TrainerAI_Setup(VM *vm, const u8 *usableMoves, u8 attackerPosition) {
  u8 TrainerAI_GetChosenMove(VM *vm) {
      TrainerAIContext *work = VM_GetEnv(vm);
@@ -235,9 +223,7 @@ index 0493166..3b59356 100644
      VM_Jump(vm, vm->pc + offset);
      return work->commandReturn;
  }
-@@ -2158,10 +2125,11 @@ BOOL AIIsAtkEqualToSpecialAtk(VM *vm, void *data) {
- // The original compares the position with the special attack, and discards the attack
- void CompareOffensiveStats(VM *vm, TrainerAIContext *work, u32 op) {
+@@ -2161,9 +2128,10 @@ void CompareOffensiveStats(VM *vm, TrainerAIContext *work, u32 op) {
      u32 side = VM_Read32(vm);
      s32 offset = VM_Read32(vm);
      u8 pos = TrainerAI_GetTargetPosition(work, side);
@@ -249,6 +235,7 @@ index 0493166..3b59356 100644
 +                      GetBattleMonStat(mon, BATTLEMON_SP_ATTACK), offset);
  }
  
+ BOOL AIConditionalJump(VM *vm, u32 op, s32 value, s32 ref, s32 offset) {
 @@ -2277,45 +2245,12 @@ u8 TrainerAI_GetTargetPosition(TrainerAIContext *work, u32 side) {
  // trapping abilities, and otherwise guesses one of the species' abilities
  u32 GuessAbility(TrainerAIContext *work, u32 side, u8 pos) {
@@ -297,7 +284,7 @@ index 0493166..3b59356 100644
  }
  
  BattleMon *TrainerAI_GetBattleMon(TrainerAIContext *work, u8 pos) {
-@@ -2426,9 +2360,9 @@ void *TrainerAI_LoadScript(TrainerAIContext *work) {
+@@ -2426,9 +2361,9 @@ void *TrainerAI_LoadScript(TrainerAIContext *work) {
          }
      }
      if (work->scriptIndex == TRAI_SCRIPT_EXPERT) {
@@ -309,31 +296,8 @@ index 0493166..3b59356 100644
      }
      sScriptCache->fileIds[i] = work->scriptIndex;
      sScriptCache->refCounts[i]++;
-diff --git a/src/battle/battle_field.c b/src/battle/battle_field.c
-index db32c9d..4b5f688 100644
---- a/src/battle/battle_field.c
-+++ b/src/battle/battle_field.c
-@@ -1,5 +1,6 @@
- // The ROM names this file btl_field.c.
- #include "types.h"
-+#include "battle_ai_policy.h"
- #include "battle/battle_field.h"
- #include "battle/battle_main.h"
- #include "battle/battle_pokemon_param.h"
-@@ -99,6 +100,11 @@ void FieldStatusTurnCheck(void (*callback)(u32 effect, BattleServerFlow *flow),
- }
- 
- // Function name from swan.
-+int bb2_room_after_setup(u32 move) {
-+    return bai_next_room(IsFieldEffectActive(1), Condition_GetTurns(sField.conditions[1]),
-+                         sField.turnCounts[1], move);
-+}
-+
- u32 IsFieldEffectActive(u32 fieldEffect) {
-     return CheckFieldEffect(&sField, fieldEffect);
- }
 diff --git a/src/battle/battle_event.c b/src/battle/battle_event.c
-index e4bfac4fbe..bb840352ff 100644
+index 2cb89f27ff..d78f7a0bb6 100644
 --- a/src/battle/battle_event.c
 +++ b/src/battle/battle_event.c
 @@ -1,4 +1,5 @@
@@ -365,10 +329,10 @@ index e4bfac4fbe..bb840352ff 100644
                  if (event == entry->event) {
                      if (!checkSkip || !BattleEvent_CheckSkip(flow, item, event)) {
                          item->running = TRUE;
--                        entry->handler(item, flow, item->monId, item->work);
+-                        entry->handler(item, flow, item->monId, (s32 *)item->work);
 +                        if (item->factorType != BATTLE_EVENT_FACTOR_ABILITY ||
 +                            !bb2_ngas_is_suppressed(GetBattleMon(flow, item->monId))) {
-+                            entry->handler(item, flow, item->monId, item->work);
++                            entry->handler(item, flow, item->monId, (s32 *)item->work);
 +                        }
                          if (item->recallEnable) {
                              item->recallEnable = FALSE;
@@ -393,7 +357,7 @@ index e4bfac4fbe..bb840352ff 100644
              }
          }
 diff --git a/src/battle/battle_event_battle_return.c b/src/battle/battle_event_battle_return.c
-index bdfe1a5..fdecbb2 100644
+index bdfe1a5731..fdecbb28ad 100644
 --- a/src/battle/battle_event_battle_return.c
 +++ b/src/battle/battle_event_battle_return.c
 @@ -1,5 +1,7 @@
@@ -523,8 +487,31 @@ index bdfe1a5..fdecbb2 100644
                  } else if (!GFL_SoundBGMIsFading()) {
                      GFL_SoundBGMStopImmediate();
                      work->musicDone = TRUE;
+diff --git a/src/battle/battle_field.c b/src/battle/battle_field.c
+index db32c9d8fe..4b5f68813f 100644
+--- a/src/battle/battle_field.c
++++ b/src/battle/battle_field.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file btl_field.c.
+ #include "types.h"
++#include "battle_ai_policy.h"
+ #include "battle/battle_field.h"
+ #include "battle/battle_main.h"
+ #include "battle/battle_pokemon_param.h"
+@@ -99,6 +100,11 @@ void FieldStatusTurnCheck(void (*callback)(u32 effect, BattleServerFlow *flow),
+ }
+ 
+ // Function name from swan.
++int bb2_room_after_setup(u32 move) {
++    return bai_next_room(IsFieldEffectActive(1), Condition_GetTurns(sField.conditions[1]),
++                         sField.turnCounts[1], move);
++}
++
+ u32 IsFieldEffectActive(u32 fieldEffect) {
+     return CheckFieldEffect(&sField, fieldEffect);
+ }
 diff --git a/src/battle/battle_main.c b/src/battle/battle_main.c
-index 907d8af..faddd19 100644
+index e1e6e2654d..30cdc1619c 100644
 --- a/src/battle/battle_main.c
 +++ b/src/battle/battle_main.c
 @@ -2,6 +2,10 @@
@@ -559,7 +546,7 @@ index 907d8af..faddd19 100644
          isSet = FALSE;
          if (flag) {
              isSet = TRUE;
-@@ -1660,7 +1665,8 @@ u8 GetBadgeCount(BattleMainModule *mainModule) {
+@@ -1672,7 +1677,8 @@ u8 GetBadgeCount(BattleMainModule *mainModule) {
  BOOL IsSwitchMode(BattleMainModule *mainModule) {
      if (BattleSetup_GetBattleType(mainModule) == BTL_TYPE_TRAINER &&
          BattleSetup_GetBattleStyle(mainModule) == BTL_STYLE_SINGLE && GetCommMode(mainModule) == 0 &&
@@ -569,7 +556,7 @@ index 907d8af..faddd19 100644
          return TRUE;
      }
      return FALSE;
-@@ -2713,7 +2719,7 @@ void PokemonCon_StoreClientSrcParty(BattlePokemonCon *pokemonCon, BattleMainModu
+@@ -2725,7 +2731,7 @@ void PokemonCon_StoreClientSrcParty(BattlePokemonCon *pokemonCon, BattleMainModu
      }
      for (i = 0; i < count; i++) {
          mon = BattleParty_GetMon(party, i);
@@ -578,7 +565,7 @@ index 907d8af..faddd19 100644
          PokemonParty_AddPkm(mainModule->tempParty, GetSrcData(mon));
          if (IsIllusionEnabled(mon)) {
              disguise = BattleMon_GetViewSrcData(mon);
-@@ -2754,7 +2760,11 @@ void PokemonCon_StoreClientSrcPartyInOrder(BattlePokemonCon *pokemonCon, BattleM
+@@ -2766,7 +2772,11 @@ void PokemonCon_StoreClientSrcPartyInOrder(BattlePokemonCon *pokemonCon, BattleM
          for (j = 0; j < count; j++) {
              mon = BattleParty_GetMon(party, j);
              if (firstMonId + i == GetMonID(mon)) {
@@ -591,7 +578,7 @@ index 907d8af..faddd19 100644
                  PokemonParty_AddPkm(mainModule->tempParty, GetSrcData(mon));
                  if (BattleMon_HasAppeared(mon)) {
                      mainModule->setup->appeared[i] = 1;
-@@ -3121,33 +3131,7 @@ BattleMon *BattleParty_GetFirstAlive(const BattleParty *party) {
+@@ -3133,33 +3143,7 @@ BattleMon *BattleParty_GetFirstAlive(const BattleParty *party) {
  }
  
  void UpdatePartyIllusionDisguises(BattleMainModule *mainModule, BattleParty *party, u8 clientId) {
@@ -626,7 +613,7 @@ index 907d8af..faddd19 100644
  }
  
  void BattleMain_InitTrainers(BattleMainModule *mainModule) {
-@@ -3500,7 +3484,7 @@ void BattleMain_StorePartiesToSetup(BattleMainModule *mainModule) {
+@@ -3512,7 +3496,7 @@ void BattleMain_StorePartiesToSetup(BattleMainModule *mainModule) {
                  if (ItemGetParam(item, 0x10) == 0) {
                      PokemonParty_SetParam(pkm, PKM_PARAM_ITEM, item);
                  } else if (item != PokemonParty_GetParam(pkm, PKM_PARAM_ITEM, NULL)) {
@@ -635,7 +622,7 @@ index 907d8af..faddd19 100644
                  }
              }
          }
-@@ -3808,3 +3792,7 @@ PokestarCutin *GetPokestarCutin(BattleMainModule *mainModule) {
+@@ -3820,3 +3804,7 @@ PokestarCutin *GetPokestarCutin(BattleMainModule *mainModule) {
  
  void BattleScriptedRules_Init(BattleScriptedRules *data) {
  }
@@ -644,7 +631,7 @@ index 907d8af..faddd19 100644
 +    return mainModule != NULL ? mainModule->server : NULL;
 +}
 diff --git a/src/battle/battle_pokemon_param.c b/src/battle/battle_pokemon_param.c
-index aed88be..1d0c548 100644
+index aed88be7de..1d0c548865 100644
 --- a/src/battle/battle_pokemon_param.c
 +++ b/src/battle/battle_pokemon_param.c
 @@ -2,6 +2,7 @@
@@ -863,7 +850,7 @@ index 250579b790..c8005e4258 100644
  
  static const u16 sGenesectDrives[] = { ITEM_DOUSE_DRIVE, ITEM_SHOCK_DRIVE, ITEM_BURN_DRIVE, ITEM_CHILL_DRIVE };
 diff --git a/src/battle/client/client.c b/src/battle/client/client.c
-index c80c670..cd2947d 100644
+index 61caa8122a..d5ad9c4887 100644
 --- a/src/battle/client/client.c
 +++ b/src/battle/client/client.c
 @@ -1,5 +1,10 @@
@@ -983,7 +970,7 @@ index c80c670..cd2947d 100644
              } else {
                  if (trapAbility != 0) {
                      BattleView_StringParam_Setup(&client->stringParam, BATTLE_VIEW_STRING_SET, 0x365);
-@@ -3478,6 +3520,12 @@ static BOOL IsUnselectableMove(BattleClient *client, BattleMon *mon, u16 move, B
+@@ -3498,6 +3540,12 @@ static BOOL IsUnselectableMove(BattleClient *client, BattleMon *mon, u16 move, B
          }
          return TRUE;
      }
@@ -996,7 +983,7 @@ index c80c670..cd2947d 100644
      return FALSE;
  }
  
-@@ -3520,6 +3568,9 @@ static u32 CanMonSwitch(BattleClient *client, BattleMon *mon, u8 *trapMonId, u16
+@@ -3540,6 +3588,9 @@ static u32 CanMonSwitch(BattleClient *client, BattleMon *mon, u8 *trapMonId, u16
      if (CanMonUseHeldItem(client, mon) && GetBattleMonHeldItem(mon) == ITEM_SHED_SHELL) {
          return TRAP_NONE;
      }
@@ -1006,7 +993,7 @@ index c80c670..cd2947d 100644
      result = IsMonTrapped(client, mon, trapMonId, trapAbility);
      if (result == TRAP_NONE) {
          *trapMonId = BATTLE_MONID_NONE;
-@@ -3537,7 +3588,7 @@ static u32 CheckEscapeBlocked(BattleClient *client, u8 *trapMonId, u16 *trapAbil
+@@ -3557,7 +3608,7 @@ static u32 CheckEscapeBlocked(BattleClient *client, u8 *trapMonId, u16 *trapAbil
              if (CanMonUseHeldItem(client, mon) && GetBattleMonHeldItem(mon) == ITEM_SMOKE_BALL) {
                  return TRAP_NONE;
              }
@@ -1015,7 +1002,7 @@ index c80c670..cd2947d 100644
                  return TRAP_NONE;
              }
          }
-@@ -3552,6 +3603,9 @@ static u32 CheckEscapeBlocked(BattleClient *client, u8 *trapMonId, u16 *trapAbil
+@@ -3572,6 +3623,9 @@ static u32 CheckEscapeBlocked(BattleClient *client, u8 *trapMonId, u16 *trapAbil
  }
  
  static u32 IsMonTrapped(BattleClient *client, BattleMon *mon, u8 *trapMonId, u16 *trapAbility) {
@@ -1025,7 +1012,7 @@ index c80c670..cd2947d 100644
      u8 monIds[4];
      u8 count = ExpandPositionFlagsToMonIDs(
          client->mainModule, client->pokemonCon,
-@@ -3569,7 +3623,7 @@ static u32 IsMonTrapped(BattleClient *client, BattleMon *mon, u8 *trapMonId, u16
+@@ -3589,7 +3643,7 @@ static u32 IsMonTrapped(BattleClient *client, BattleMon *mon, u8 *trapMonId, u16
              *trapAbility = ability;
              return TRAP_ABILITY;
          }
@@ -1034,7 +1021,7 @@ index c80c670..cd2947d 100644
              *trapMonId = GetMonID(opponent);
              *trapAbility = ability;
              return TRAP_ABILITY;
-@@ -3610,8 +3664,11 @@ static BOOL IsMonTrappedByArenaTrap(BattleClient *client, BattleMon *mon) {
+@@ -3630,8 +3684,11 @@ static BOOL IsMonTrappedByArenaTrap(BattleClient *client, BattleMon *mon) {
      if (canUseItem && GetBattleMonHeldItem(mon) == ITEM_IRON_BALL) {
          return TRUE;
      }
@@ -1048,7 +1035,7 @@ index c80c670..cd2947d 100644
      }
      if (DoesMonHaveType(mon, TYPE_FLYING)) {
          return FALSE;
-@@ -3784,34 +3841,20 @@ static BOOL ShouldSwitchIfNoEffectiveMoves(BattleClient *client, BattleMon *mon,
+@@ -3804,34 +3861,20 @@ static BOOL ShouldSwitchIfNoEffectiveMoves(BattleClient *client, BattleMon *mon,
      return FALSE;
  }
  
@@ -1096,7 +1083,7 @@ index c80c670..cd2947d 100644
  }
  
  static BOOL ShouldSwitchIfTypeAbsorbingAbility(BattleClient *client, BattleMon *mon, BattleMon *target, u8 *slot) {
-@@ -4146,71 +4185,7 @@ static u8 GetNumberBattleReadyPartyMons(BattleClient *client, u8 *list) {
+@@ -4166,71 +4209,7 @@ static u8 GetNumberBattleReadyPartyMons(BattleClient *client, u8 *list) {
  }
  
  static void PickBestMonToSwitchInto(BattleClient *client, u8 *list, u8 count, BattleMon *defender) {
@@ -1169,7 +1156,7 @@ index c80c670..cd2947d 100644
  }
  
  static void BattleClient_SetupPokemonSelect(BattleClient *client, u8 mode, u8 count, BattleViewPokemonListCommand *cmd,
-@@ -5784,7 +5759,7 @@ static BOOL BattleClient_ScFaint(BattleClient *client, s32 *seq, const u32 *args
+@@ -5861,7 +5840,7 @@ static BOOL BattleClient_ScFaint(BattleClient *client, s32 *seq, const u32 *args
          break;
      case FAINT_SEQUENCE_WAIT:
          if (BattleViewCore_WaitFaint(client->viewCore)) {
@@ -1178,7 +1165,7 @@ index c80c670..cd2947d 100644
              return TRUE;
          }
          break;
-@@ -6939,7 +6914,7 @@ static BOOL BattleClient_ScChangeForm(BattleClient *client, s32 *seq, const u32
+@@ -7022,7 +7001,7 @@ static BOOL BattleClient_ScChangeForm(BattleClient *client, s32 *seq, const u32
          u8 pos = BattlePositionToViewPosition(client->mainModule,
                                                MonIDToBattlePosition(client->mainModule, client->pokemonCon, args[0]));
  
@@ -1188,7 +1175,7 @@ index c80c670..cd2947d 100644
          (*seq)++;
          break;
 diff --git a/src/battle/facility/facility_tool.c b/src/battle/facility/facility_tool.c
-index fb14139fd4..a80129b58d 100644
+index 3d5de36f6c..47c5c8d7de 100644
 --- a/src/battle/facility/facility_tool.c
 +++ b/src/battle/facility/facility_tool.c
 @@ -445,7 +445,22 @@ static void genSubwayBattleInstitutePokemon(const BSubwayPokemon *src, PartyPkm
@@ -1249,7 +1236,7 @@ index fb14139fd4..a80129b58d 100644
      return 31;
  }
 diff --git a/src/battle/handler/handler_ability_handlers.c b/src/battle/handler/handler_ability_handlers.c
-index 4bc1499..5c7e92b 100644
+index f067b90bd2..499bc1663d 100644
 --- a/src/battle/handler/handler_ability_handlers.c
 +++ b/src/battle/handler/handler_ability_handlers.c
 @@ -1,4 +1,6 @@
@@ -2385,7 +2372,7 @@ index d5ceeae8c5..50d1fce88b 100644
      BattleBagBmp_PrintCentered(work, BATTLE_BAG_WINDOW_USE, BattleBag_Text_Use, 0, BATTLE_BAG_COLOR);
      work->flushList = sBattleBagUsePageWindows;
 diff --git a/src/battle/select/select_bag_main.c b/src/battle/select/select_bag_main.c
-index 4a66c52b74..5135fa3d0f 100644
+index edea2681dc..01d6a701d1 100644
 --- a/src/battle/select/select_bag_main.c
 +++ b/src/battle/select/select_bag_main.c
 @@ -1,5 +1,7 @@
@@ -2396,7 +2383,7 @@ index 4a66c52b74..5135fa3d0f 100644
  #include "battle/battle_pokemon_param.h"
  #include "battle/select/select_app_tool.h"
  #include "battle/select/select_bag_anim.h"
-@@ -155,6 +157,7 @@ static int BattleBagMain_StateInit(BattleBagWork *work) {
+@@ -162,6 +164,7 @@ static int BattleBagMain_StateInit(BattleBagWork *work) {
      if (work->param->mode == BATTLE_BAG_MODE_CAPTURE_DEMO) {
          BattleBagItem_MakeDemoList(work);
      } else {
@@ -2404,7 +2391,7 @@ index 4a66c52b74..5135fa3d0f 100644
          BattleBagItem_MakePocketLists(work);
      }
      BattleBagBmp_Init(work);
-@@ -494,7 +497,12 @@ static int BattleBagMain_CheckUse(BattleBagWork *work) {
+@@ -501,7 +504,12 @@ static int BattleBagMain_CheckUse(BattleBagWork *work) {
              return BATTLE_BAG_STATE_PRINT_MESSAGE;
          }
          if (param->ballError == BATTLE_BAG_BALL_BLOCKED) {
@@ -2419,7 +2406,7 @@ index 4a66c52b74..5135fa3d0f 100644
              work->nextSequence = BATTLE_BAG_STATE_CLOSE_MESSAGE;
              return BATTLE_BAG_STATE_PRINT_MESSAGE;
 diff --git a/src/battle/select/select_party_list_bmp.c b/src/battle/select/select_party_list_bmp.c
-index 90e7739933..b8eba8cdb9 100644
+index 8d88a8e9ab..e310dfb04e 100644
 --- a/src/battle/select/select_party_list_bmp.c
 +++ b/src/battle/select/select_party_list_bmp.c
 @@ -411,7 +411,7 @@ static void BattlePartyListBmp_DrawHPBar(BattlePartyListWork *work, u32 windowId
@@ -2569,7 +2556,7 @@ index 90e7739933..b8eba8cdb9 100644
                        BATTLE_PARTY_LIST_COLOR_WHITE);
      GFL_StringBufFree(str);
 diff --git a/src/battle/select/select_party_list_main.c b/src/battle/select/select_party_list_main.c
-index 352855a018..6f4f9be819 100644
+index c13c16c958..77aa15cf55 100644
 --- a/src/battle/select/select_party_list_main.c
 +++ b/src/battle/select/select_party_list_main.c
 @@ -1,5 +1,6 @@
@@ -2579,7 +2566,7 @@ index 352855a018..6f4f9be819 100644
  #include "battle/select/select_app_tool.h"
  #include "battle/select/select_party_list_anim.h"
  #include "battle/select/select_party_list_bmp.h"
-@@ -1180,6 +1181,11 @@ static void BattlePartyListMain_SetPokemon(BattlePartyListWork *work, PartyPkm *
+@@ -1191,6 +1192,11 @@ static void BattlePartyListMain_SetPokemon(BattlePartyListWork *work, PartyPkm *
      } else {
          row->nextLevelExp = PML_UtilGetPkmLvExp(row->species, row->form, row->level + 1);
      }
@@ -2591,7 +2578,7 @@ index 352855a018..6f4f9be819 100644
      for (i = 0; i < 4; i++) {
          move = &row->moves[i];
          move->move = PokemonParty_GetParam(row->pkm, PKM_PARAM_MOVE1 + i, NULL);
-@@ -1189,7 +1195,7 @@ static void BattlePartyListMain_SetPokemon(BattlePartyListWork *work, PartyPkm *
+@@ -1200,7 +1206,7 @@ static void BattlePartyListMain_SetPokemon(BattlePartyListWork *work, PartyPkm *
          move->pp = PokemonParty_GetParam(row->pkm, PKM_PARAM_MOVE1_PP + i, NULL);
          move->maxPp = PokemonParty_GetParam(row->pkm, PKM_PARAM_MOVE1_PP_UP + i, NULL);
          move->maxPp = PML_MoveGetMaxPP(move->move, move->maxPp);
@@ -2600,7 +2587,7 @@ index 352855a018..6f4f9be819 100644
          move->category = PML_MoveGetParam(move->move, MOVE_PARAM_CATEGORY);
          if (PML_MoveIsAlwaysHit(move->move) == TRUE) {
              move->accuracy = 0;
-@@ -1410,6 +1416,10 @@ int BattlePartyListMain_GetSwitchError(BattlePartyListWork *work) {
+@@ -1421,6 +1427,10 @@ int BattlePartyListMain_GetSwitchError(BattlePartyListWork *work) {
      u8 slot = BattlePartyListMain_GetPartySlot(work, work->param->partyIndex);
      BattlePartyListPokemon *row = &work->pokemon[slot];
  
@@ -2611,7 +2598,7 @@ index 352855a018..6f4f9be819 100644
      if (BattlePartyListMain_IsPartnerSlot(work, slot) == TRUE) {
          return BATTLE_PARTY_LIST_SWITCH_PARTNER;
      }
-@@ -1459,6 +1469,9 @@ static BOOL BattlePartyListMain_CanSwitch(BattlePartyListWork *work) {
+@@ -1470,6 +1480,9 @@ static BOOL BattlePartyListMain_CanSwitch(BattlePartyListWork *work) {
          str = GFL_MessageDataLoadStringBufferNew(work->messageData, BattlePartyList_Text_CantSwitchedOut);
          loadPokemonNicknameToStringBuffer(work->wordSet, 0, row->pkm);
          break;
@@ -2661,7 +2648,7 @@ index ca4e59ea87..fb2aeafac6 100644
          }
      }
 diff --git a/src/battle/server/server.c b/src/battle/server/server.c
-index 71b9a64011..d8dc52c149 100644
+index 69287e042a..15ea3f33e4 100644
 --- a/src/battle/server/server.c
 +++ b/src/battle/server/server.c
 @@ -1,5 +1,6 @@
@@ -2679,7 +2666,7 @@ index 71b9a64011..d8dc52c149 100644
      int i;
  
      GFL_StringBufFree(server->stringBuf);
-@@ -445,7 +447,7 @@ BOOL DoesSwitchModeNeedConfirming(BattleServer *server) {
+@@ -451,7 +453,7 @@ BOOL DoesSwitchModeNeedConfirming(BattleServer *server) {
      u32 i;
      BattleParty *party;
  
@@ -2748,7 +2735,7 @@ index 931bcbc953..947f195fcd 100644
  
  u32 BattleCalculation_GetEffectivenessCategory(s32 value) {
 diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
-index e31b6d01dc..866974eab3 100644
+index 3435236869..08a5e13374 100644
 --- a/src/battle/server/server_flow.c
 +++ b/src/battle/server/server_flow.c
 @@ -1,5 +1,9 @@
@@ -3469,7 +3456,7 @@ index e31b6d01dc..866974eab3 100644
              BattleHandler_SetString(handler, &param->string);
              if (param->popup) {
 diff --git a/src/battle/server/server_flow_sub.c b/src/battle/server/server_flow_sub.c
-index 104ecb63d7..c825c502e0 100644
+index 7f699c3968..e276804cca 100644
 --- a/src/battle/server/server_flow_sub.c
 +++ b/src/battle/server/server_flow_sub.c
 @@ -1,4 +1,6 @@
@@ -3714,7 +3701,7 @@ index 104ecb63d7..c825c502e0 100644
 +    }
 +}
 diff --git a/src/battle/view/view_core.c b/src/battle/view/view_core.c
-index f3aa87f6e3..7bc1b206b3 100644
+index f3aa87f6e3..93103e1f52 100644
 --- a/src/battle/view/view_core.c
 +++ b/src/battle/view/view_core.c
 @@ -1,5 +1,7 @@
@@ -3908,7 +3895,7 @@ index 4ed766c837..361c57ea3f 100644
 +    }
 +}
 diff --git a/src/battle/view/view_input.c b/src/battle/view/view_input.c
-index 1122434bd3..6eda9f7d08 100644
+index fd00095a82..2cb474cad1 100644
 --- a/src/battle/view/view_input.c
 +++ b/src/battle/view/view_input.c
 @@ -4,6 +4,9 @@
@@ -3921,7 +3908,7 @@ index 1122434bd3..6eda9f7d08 100644
  #include "battle/battle_main.h"
  #include "battle/battle_pokemon_param.h"
  #include "battle/view/view_core.h"
-@@ -516,8 +519,8 @@ static const s32 MOVE_NAME_POSITION[4][2] = { { 64, 10 }, { 192, 10 }, { 64, 58
+@@ -528,8 +531,8 @@ static const s32 MOVE_NAME_POSITION[4][2] = { { 64, 10 }, { 192, 10 }, { 64, 58
  // BattleViewInput_DrawMoveTiles, the only function that reads the table: MWCC keeps the loop of a function that reads
  // an aligned object entered at its test (docs/matching.md). An alignment of 1, 2 or 4 gives the same code and layout,
  // and the table's address allows nothing above 4.
@@ -3932,7 +3919,7 @@ index 1122434bd3..6eda9f7d08 100644
  };
  static const BattleViewInputButtonSet MOVE_BUTTONS = { MOVE_TOUCH_RECTS, MOVE_BUTTON_FLAGS, MOVE_FLASH_ROWS };
  // The scroll of BG 4 for the button rise of each slot
-@@ -860,7 +863,7 @@ static void BattleViewInput_InitGraphics(BattleViewInput *work) {
+@@ -873,7 +876,7 @@ static void BattleViewInput_InitGraphics(BattleViewInput *work) {
      work->pokemonUnit = CellActorUnit_Create(12, 2, work->heapId);
      work->cursorUnit = CellActorUnit_Create(6, 0, work->heapId);
      work->iconUnit = CellActorUnit_Create(3, 2, work->heapId);
@@ -3941,7 +3928,7 @@ index 1122434bd3..6eda9f7d08 100644
      work->struggleUnit = CellActorUnit_Create(1, 1, work->heapId);
      work->typeUnit = CellActorUnit_Create(22, 1, work->heapId);
      BattleViewInput_CreateBGs(work);
-@@ -1170,6 +1173,7 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
+@@ -1184,6 +1187,7 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
          task =
              GFL_HeapAllocate(HEAPID_TAIL(work->heapId), sizeof(BattleViewInputScreenTask), TRUE, "btlv_input.c", 0x660);
          BattleViewInput_DrawMoveTiles(work, mv);
@@ -3949,7 +3936,7 @@ index 1122434bd3..6eda9f7d08 100644
          work->busy = TRUE;
          task->work = work;
          task->pos = mv->pos;
-@@ -1209,6 +1213,7 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
+@@ -1223,6 +1227,7 @@ void BattleViewInput_SetScreen(BattleViewInput *work, u32 screen, void *param) {
          task =
              GFL_HeapAllocate(HEAPID_TAIL(work->heapId), sizeof(BattleViewInputScreenTask), TRUE, "btlv_input.c", 0x68f);
          BattleViewInput_DrawTargetPanels(work, task, target);
@@ -3957,7 +3944,7 @@ index 1122434bd3..6eda9f7d08 100644
          work->busy = TRUE;
          task->work = work;
          task->pos = target->attackerPosition;
-@@ -2808,7 +2813,10 @@ static void BattleViewInput_DrawMoveTiles(BattleViewInput *work, const BattleVie
+@@ -2822,7 +2827,10 @@ static void BattleViewInput_DrawMoveTiles(BattleViewInput *work, const BattleVie
  
      for (i = 0; i < 4; i++) {
          if (param->moves[i] != MOVE_NONE) {
@@ -3969,7 +3956,7 @@ index 1122434bd3..6eda9f7d08 100644
              palette = MOVE_TYPE_TILE_PALETTES[type];
              work->moveActors[i] =
                  CellActor_Create(work->moveUnit, work->moveChars[i], work->movePalette, work->moveCellAnims,
-@@ -2827,8 +2835,21 @@ static void BattleViewInput_DrawMoveTiles(BattleViewInput *work, const BattleVie
+@@ -2841,8 +2849,21 @@ static void BattleViewInput_DrawMoveTiles(BattleViewInput *work, const BattleVie
              loadMoveNameToStringBuffer(wordSet, 0, param->moves[i]);
              GFL_WordSetFormatStringBuffer(wordSet, nameBuf, nameFmt);
              BattleViewInput_GetStringWidth(nameBuf, work->font, &width, &blocks);
@@ -3993,7 +3980,7 @@ index 1122434bd3..6eda9f7d08 100644
  
              WordSetNumber(wordSet, 0, param->pp[i], 2, 1, TRUE);
              WordSetNumber(wordSet, 1, param->maxPP[i], 2, 1, TRUE);
-@@ -2896,8 +2917,14 @@ static void BattleViewInput_DrawTargetPanels(BattleViewInput *work, BattleViewIn
+@@ -2910,8 +2931,14 @@ static void BattleViewInput_DrawTargetPanels(BattleViewInput *work, BattleViewIn
              loadPokemonNicknameToStringBuffer(wordSet, 0, param->mons[i].pkm);
              GFL_WordSetFormatStringBuffer(wordSet, buf, fmt);
              BattleViewInput_GetStringWidth(buf, work->font, &width, &blocks);
@@ -4010,7 +3997,7 @@ index 1122434bd3..6eda9f7d08 100644
              GFL_StringBufFree(fmt);
          }
          work->buttonEnabled[i] = param->mons[i].selectable;
-@@ -4011,3 +4038,25 @@ static void BattleViewInput_PlayBeepSE(BattleViewInput *work) {
+@@ -4025,3 +4052,25 @@ static void BattleViewInput_PlayBeepSE(BattleViewInput *work) {
          GFL_SoundSEPlay(SEQ_SE_BEEP);
      }
  }
@@ -4037,7 +4024,7 @@ index 1122434bd3..6eda9f7d08 100644
 +    }
 +}
 diff --git a/src/battle/view/view_lower_screen.c b/src/battle/view/view_lower_screen.c
-index 3dce8b9649..658c1017a0 100644
+index 3dce8b9649..0d93f884ca 100644
 --- a/src/battle/view/view_lower_screen.c
 +++ b/src/battle/view/view_lower_screen.c
 @@ -1,6 +1,8 @@
@@ -4066,7 +4053,7 @@ index 3dce8b9649..658c1017a0 100644
      BattleViewInput_SetScreen(lowerScreen->input, BATTLE_VIEW_INPUT_SCREEN_TARGET, &param);
  }
  
-@@ -1419,3 +1424,12 @@
+@@ -1417,3 +1422,12 @@ u32 BattleViewLowerScreen_GetTypeMask(BattleViewLowerScreen *lowerScreen) {
  void BattleViewLowerScreen_StartTypeIconAnim(BattleViewLowerScreen *lowerScreen, int index) {
      BattleViewInput_StartTypeIconAnim(lowerScreen->input, index);
  }
@@ -4079,8 +4066,38 @@ index 3dce8b9649..658c1017a0 100644
 +           !BattleViewInput_IsBusy(screen->input);
 +}
 +#endif
+diff --git a/src/battle/view/view_multi_cell_sprite.c b/src/battle/view/view_multi_cell_sprite.c
+index 3512e5bf1e..819e8e1b96 100644
+--- a/src/battle/view/view_multi_cell_sprite.c
++++ b/src/battle/view/view_multi_cell_sprite.c
+@@ -2,6 +2,7 @@
+ // The battle view's Pokémon sprites, drawn by MultiCellSprite. The name is the ROM's string, from GFL_HeapAllocate's
+ // asserts. The names are ours; swan has none for this file
+ 
++#include "bb2_move_animation.h"
+ #include "battle/view/view_multi_cell_sprite.h"
+ #include "types.h"
+ #include "battle/battle_main.h"
+@@ -422,7 +423,17 @@ void BattleViewMultiCellSprite_Main(BattleViewMultiCellSprite *work) {
+ }
+ 
+ void BattleViewMultiCellSprite_Draw(BattleViewMultiCellSprite *work) {
++    bb2_animation_draw(FALSE);
++    for (int i = 0; i < BATTLE_VIEW_MULTI_CELL_SPRITE_POSITION_MAX; ++i) {
++        if (work->entries[i].multiCellSprite)
++            bb2_animation_pose(work->entries[i].multiCellSprite, work->entries[i].pos, FALSE);
++    }
+     MultiCellSpriteSystem_Draw(work->multiCellSpriteSystem);
++    for (int i = 0; i < BATTLE_VIEW_MULTI_CELL_SPRITE_POSITION_MAX; ++i) {
++        if (work->entries[i].multiCellSprite)
++            bb2_animation_pose(work->entries[i].multiCellSprite, work->entries[i].pos, TRUE);
++    }
++    bb2_animation_draw(TRUE);
+ }
+ 
+ void BattleViewMultiCellSprite_AddPokemon(BattleViewMultiCellSprite *work, PartyPkm *pkm, int pos) {
 diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
-index 96c5134169..dd7e55ba97 100644
+index 80f11c638a..c656904ff2 100644
 --- a/src/move_effect/move_effect_battle_view_effect.c
 +++ b/src/move_effect/move_effect_battle_view_effect.c
 @@ -4,8 +4,10 @@
@@ -4113,7 +4130,7 @@ index 96c5134169..dd7e55ba97 100644
 +    u32 bgTableLen = GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, bgTableId);
 +    bgData = GFL_ArcSystemReadHeapNew(ARCID_BATTLE_BG_DATA, bgTableId, HEAPID_TAIL(sBattleViewEffect->heapId));
      season = 0;
-     if (bgData[setup->fieldEnv.bgType].seasonal * 2) {
+     if (bgData[setup->fieldEnv.bgType].seasonal != 0) {
          season = setup->fieldEnv.season;
      }
 +    u8 stageId = bgData[setup->fieldEnv.bgType].stageIds[setup->fieldEnv.terrain];
@@ -4149,7 +4166,7 @@ index 96c5134169..dd7e55ba97 100644
          BattleViewGauge_Delete(sBattleViewEffect->gauge);
          BattleViewTimer_Delete(sBattleViewEffect->timer);
          BattleViewBg_Delete(sBattleViewEffect->bg);
-@@ -403,6 +408,10 @@ void BattleViewEffect_Exit(void) {
+@@ -403,6 +419,10 @@ void BattleViewEffect_Exit(void) {
  
  void BattleViewEffect_Main(void) {
      if (sBattleViewEffect != NULL) {
@@ -4160,7 +4177,7 @@ index 96c5134169..dd7e55ba97 100644
          sBattleViewEffect->executing = BattleViewEffectVM_Main(sBattleViewEffect->effectVM);
          BattleViewEffect_UpdateIdleEffect();
          GFL_TCBManagerUpdate(sBattleViewEffect->tcbManager);
-@@ -411,6 +420,20 @@ void BattleViewEffect_Main(void) {
+@@ -411,6 +431,20 @@ void BattleViewEffect_Main(void) {
          BattleViewField_Main(sBattleViewEffect->field);
          BattleViewCamera_Main(sBattleViewEffect->camera);
          BattleViewGauge_Update(sBattleViewEffect->gauge);
@@ -4181,7 +4198,7 @@ index 96c5134169..dd7e55ba97 100644
          BattleViewCellActor_Draw(sBattleViewEffect->cellActor);
          GFL_G3DSystemReset();
          GFL_G3DSystemMtxViewFlush();
-@@ -420,7 +443,16 @@ void BattleViewEffect_Main(void) {
+@@ -420,7 +454,16 @@ void BattleViewEffect_Main(void) {
          // The game reads the polygon list RAM count before each of these and drops it, likely what is left of a debug
          // print of the counts
          reg_G3X_LISTRAM_COUNT;
@@ -4199,7 +4216,7 @@ index 96c5134169..dd7e55ba97 100644
          reg_G3X_LISTRAM_COUNT;
          GFL_G3DSystemRequestSwapBuffers();
      }
-@@ -478,6 +510,8 @@ void BattleViewEffect_StartAtkDef(u32 atkPosition, u32 defPosition, u32 effectNu
+@@ -478,6 +521,8 @@ void BattleViewEffect_StartAtkDef(u32 atkPosition, u32 defPosition, u32 effectNu
  }
  
  void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
@@ -4208,7 +4225,7 @@ index 96c5134169..dd7e55ba97 100644
      if (!BattleViewEffect_IsBusy()) {
          BattleViewEffectVMParam vmParam;
  
-@@ -486,7 +520,7 @@ void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
+@@ -486,7 +531,7 @@ void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
          vmParam.variant = param->variant;
          vmParam.param2 = param->effectParam2;
          BattleViewEffectVM_Start(sBattleViewEffect->effectVM, param->attackerPosition, param->targetPosition,
@@ -4217,7 +4234,7 @@ index 96c5134169..dd7e55ba97 100644
          sBattleViewEffect->executing = TRUE;
      } else {
          BattleViewEffectQueued *queued =
-@@ -496,7 +530,7 @@ void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
+@@ -496,7 +541,7 @@ void BattleViewEffect_StartMove(const BattleViewMoveEffectParam *param) {
              GFL_HeapAllocate(sBattleViewEffect->heapId, sizeof(BattleViewEffectVMParam), TRUE, "btlv_effect.c", 0x2dd);
          queued->atkPosition = param->attackerPosition;
          queued->defPosition = param->targetPosition;
@@ -4226,7 +4243,7 @@ index 96c5134169..dd7e55ba97 100644
          queued->param->target = param->target;
          queued->param->variant = param->variant;
          queued->param->param2 = param->effectParam2;
-@@ -1085,6 +1119,11 @@ BOOL BattleViewEffect_IsBagEnabled(void) {
+@@ -1085,6 +1130,11 @@ BOOL BattleViewEffect_IsBagEnabled(void) {
  
      if (sBattleViewEffect->setup.mainModule != NULL) {
          result = IsBagEnabled(sBattleViewEffect->setup.mainModule);
@@ -4239,7 +4256,7 @@ index 96c5134169..dd7e55ba97 100644
      return result;
  }
 diff --git a/src/move_effect/move_effect_battle_view_effect_vm.c b/src/move_effect/move_effect_battle_view_effect_vm.c
-index 2bbc6ca783..6a9a55046d 100644
+index 588f4b574a..47191620eb 100644
 --- a/src/move_effect/move_effect_battle_view_effect_vm.c
 +++ b/src/move_effect/move_effect_battle_view_effect_vm.c
 @@ -4,6 +4,7 @@
@@ -4286,7 +4303,7 @@ index 2bbc6ca783..6a9a55046d 100644
          if (work->move != MOVE_TRANSFORM && work->move != MOVE_MIRROR_MOVE && work->move != MOVE_NATURE_POWER) {
              BattleViewEffect_SetGaugeDrawEnableBySide(0, BATTLE_VIEW_GAUGE_SIDE_BOTH);
          }
-@@ -697,6 +708,7 @@ void BattleViewEffectVM_Start(VM *vm, u32 attacker, u32 defender, u16 move, Batt
+@@ -703,6 +714,7 @@ void BattleViewEffectVM_Start(VM *vm, u32 attacker, u32 defender, u16 move, Batt
  }
  
  void BattleViewEffectVM_Stop(VM *vm) {
@@ -4294,33 +4311,3 @@ index 2bbc6ca783..6a9a55046d 100644
      BattleViewEffectVM *work = VM_GetEnv(vm);
  
      if (work->script != NULL) {
-diff --git a/src/battle/view/view_multi_cell_sprite.c b/src/battle/view/view_multi_cell_sprite.c
-index d9f2777ae6..e430d6c036 100644
---- a/src/battle/view/view_multi_cell_sprite.c
-+++ b/src/battle/view/view_multi_cell_sprite.c
-@@ -2,6 +2,7 @@
- // The battle view's Pokémon sprites, drawn by MultiCellSprite. The name is the ROM's string, from GFL_HeapAllocate's
- // asserts. The names are ours; swan has none for this file
- 
-+#include "bb2_move_animation.h"
- #include "battle/view/view_multi_cell_sprite.h"
- #include "types.h"
- #include "battle/battle_main.h"
-@@ -416,7 +417,17 @@ void BattleViewMultiCellSprite_Main(BattleViewMultiCellSprite *work) {
- }
- 
- void BattleViewMultiCellSprite_Draw(BattleViewMultiCellSprite *work) {
-+    bb2_animation_draw(FALSE);
-+    for (int i = 0; i < BATTLE_VIEW_MULTI_CELL_SPRITE_POSITION_MAX; ++i) {
-+        if (work->entries[i].multiCellSprite)
-+            bb2_animation_pose(work->entries[i].multiCellSprite, work->entries[i].pos, FALSE);
-+    }
-     MultiCellSpriteSystem_Draw(work->multiCellSpriteSystem);
-+    for (int i = 0; i < BATTLE_VIEW_MULTI_CELL_SPRITE_POSITION_MAX; ++i) {
-+        if (work->entries[i].multiCellSprite)
-+            bb2_animation_pose(work->entries[i].multiCellSprite, work->entries[i].pos, TRUE);
-+    }
-+    bb2_animation_draw(TRUE);
- }
- 
- void BattleViewMultiCellSprite_AddPokemon(BattleViewMultiCellSprite *work, PartyPkm *pkm, int pos) {

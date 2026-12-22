@@ -13,8 +13,9 @@ Rules for verifying changes across NDS, New 3DS, and Web, and for deciding which
 ## Fast ROM-free checks (CI)
 
 - `make import-check` — upstream import byte-exactness.
+- `make check-port-patches` — 3DS patch stacks apply in order and match `patch_stack.py export` (needs `make bootstrap`; part of `make test-3ds-host`).
 - `make ci-nds` — ARM5TE `-fsyntax-only` check on `nds/` + `shared/` and ROM-free NDS/Vol. II unit tests.
-- `make ci-3ds` — fast 3DS host tests (`test_build_baseline`, `test_save_abi_layout`, `test_release_safety`, `test_unified_testbed`, etc.) + CIA recipe validation.
+- `make ci-3ds` — fast 3DS host tests (`test_build_guardrails`, `test_toolchain`, `test_save_abi_layout`, `test_release_safety`, `test_unified_testbed`, etc.) + CIA recipe validation.
 - `make test-3ds-host` — full 3DS host Python + C fixture suite (`tests/port/`) + `.pak` C/Python cross-check.
 - `make test-web` — `web/` typecheck, lint, formatting, Bun/Vitest tests, lib + production build.
 

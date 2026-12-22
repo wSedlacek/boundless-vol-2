@@ -7,9 +7,11 @@ Handles linked git worktrees sharing read-only caches (`build/upstream`,
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +52,16 @@ _B1_FILENAMES = (
 )
 
 
+def sha256_file(path: str | Path) -> str:
+    with open(path, "rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def sha1_file(path: str | Path) -> str:
+    with open(path, "rb") as stream:
+        return hashlib.file_digest(stream, "sha1").hexdigest()
+
+
 def main_repo_root(repo: Path = ROOT) -> Path | None:
     """Return the main checkout root when running inside a linked git worktree."""
     try:
@@ -68,9 +80,6 @@ def main_repo_root(repo: Path = ROOT) -> Path | None:
     return candidate if candidate != repo.resolve() and candidate.is_dir() else None
 
 
-common_repo_root = main_repo_root
-
-
 def search_roots(repo: Path = ROOT) -> list[Path]:
     """Return `[repo]` plus the main repo checkout when running in a linked worktree."""
     roots = [repo.resolve()]
@@ -80,12 +89,17 @@ def search_roots(repo: Path = ROOT) -> list[Path]:
     return roots
 
 
+def shared_dirs(primary: Path, rel: str) -> list[Path]:
+    """`primary`, then `rel` in this checkout and the main one."""
+    return list(dict.fromkeys((primary, *(root / rel for root in search_roots()))))
+
+
 def resolve_upstream_dir(name: str, repo: Path = ROOT) -> Path:
     """Resolve `build/upstream/<name>`, falling back to the main checkout in worktrees."""
     local = repo / "build" / "upstream" / name
     if local.exists():
         return local
-    common = common_repo_root(repo)
+    common = main_repo_root(repo)
     if common is not None:
         shared = common / "build" / "upstream" / name
         if shared.exists():
@@ -103,46 +117,12 @@ def resolve_shared_dir(
     local = repo / rel
     if local.is_dir() and (require_file is None or (local / require_file).is_file()):
         return local
-    common = common_repo_root(repo)
+    common = main_repo_root(repo)
     if common is not None:
         shared = common / rel
         if shared.is_dir() and (require_file is None or (shared / require_file).is_file()):
             return shared
     return local
-
-
-def find_bw2_3ds(explicit: str | Path | None = None) -> Path | None:
-    """Return the unified monorepo root (or an explicit override)."""
-    if explicit:
-        p = Path(explicit).expanduser().resolve()
-        if (p / "tools" / "port" / "build_cia.py").is_file() or (p / "tools" / "build_cia.py").is_file():
-            return p
-        return None
-    return ROOT
-
-
-def require_bw2_3ds(explicit: str | Path | None = None) -> Path:
-    found = find_bw2_3ds(explicit)
-    if found is None:
-        raise FileNotFoundError(f"Invalid 3DS repository override: {explicit!r}")
-    return found
-
-
-def find_boundless_repo(explicit: str | Path | None = None) -> Path | None:
-    """Return the unified monorepo root (or an explicit override)."""
-    if explicit:
-        p = Path(explicit).expanduser().resolve()
-        if (p / "tools" / "nds" / "build_patch.py").is_file() or (p / "tools" / "build_patch.py").is_file():
-            return p
-        return None
-    return ROOT
-
-
-def require_boundless_repo(explicit: str | Path | None = None) -> Path:
-    found = find_boundless_repo(explicit)
-    if found is None:
-        raise FileNotFoundError(f"Invalid Boundless repository override: {explicit!r}")
-    return found
 
 
 def _find_vanilla_rom(
@@ -274,3 +254,19 @@ def battle_bg_mode(table_narc: bytes) -> str:
         f"a/1/5/1 has {count} files with a {end - start}-byte table; "
         "expected Definitive Edition (5 files, 968 B) or local HQ (3696 B) 3D battle backgrounds"
     )
+
+
+def main() -> int:
+    finders = {"black2": find_vanilla_black2, "white2": find_vanilla_white2, "black1": find_vanilla_black1,
+               "boundless-black2": find_boundless_black2}
+    if len(sys.argv) != 2 or sys.argv[1] not in finders:
+        print(f"usage: workspace.py {{{','.join(finders)}}}", file=sys.stderr)
+        return 2
+    rom = finders[sys.argv[1]]()
+    if rom:
+        print(rom)
+    return 0 if rom else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

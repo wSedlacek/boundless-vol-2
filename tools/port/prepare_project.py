@@ -14,8 +14,7 @@ import tempfile
 
 from bootstrap import ROOT
 from import_ezequiel import execute
-import sys as _sys; _root = str(Path(__file__).resolve().parents[2]); (_root in _sys.path or _sys.path.insert(0, _root))
-from tools.workspace import find_local_patch_file, resolve_upstream_dir, search_roots
+from tools.workspace import find_local_patch_file, resolve_upstream_dir, search_roots, sha256_file
 
 
 def resolve_local_3d_bgs(compat: str | None, *, local_3d_bgs: bool | None = None) -> Path | None:
@@ -66,12 +65,15 @@ PATCHES = ('patches/pokebw2/0001-sdk-native-3ds-port.patch',
            'patches/pokebw2/0013-ui-themes-b2w2-and-accent.patch',
            'patches/pokebw2/0014-livesync-and-linkroom.patch',
            'patches/pokebw2/0015-native-mystery-gift-and-gts.patch',
+           'patches/pokebw2/0016-sdk-compiler-diagnostics.patch',
+           'patches/pokebw2/0017-original-memory-safety-fixes.patch',
+           'patches/pokebw2/0018-game-compiler-diagnostics.patch',
            'patches/port/0001-build-and-pak-system.patch',
            'patches/port/0002-nitro-platform-fs-os-options.patch',
            'patches/port/0003-nitro-2d-renderer-and-upscaling.patch',
            'patches/port/0004-nitro-3d-geometry-engine.patch',
            'patches/port/0005-widescreen-layout-and-wideart.patch',
-           'patches/port/0006-classic-app-pipeline.patch',
+           'patches/port/0006-single-edition-app-start.patch',
            'patches/port/0007-resident-capture-and-lifecycle.patch',
            'patches/port/0008-resident-3ds-runtime-and-threading.patch',
            'patches/port/0009-resident-pica200-compositor-and-3d.patch',
@@ -226,7 +228,8 @@ def load_compat_manifest(compat_name, _seen=None):
     }
 
 
-def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
+def prepare_upstream(source, *, include_res=True):
+    """Export the pinned game and import the pinned 3DS port into an empty tree beneath build/."""
     source = Path(source).resolve()
     if source.is_symlink() or not source.is_relative_to((ROOT / 'build').resolve()):
         raise ValueError('Generated sources must live beneath build/')
@@ -239,7 +242,6 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
     # Preflight every imported component before writing a generated source tree.
     for component in components:
         execute(ROOT, reference, 'check', component)
-    compat_spec = load_compat_manifest(compat) if compat else None
     source.mkdir(parents=True, exist_ok=True)
     game = lock['sources']['pokebw2']
     paths_to_export = SOURCE_PATHS if include_res else CODE_SOURCE_PATHS
@@ -262,6 +264,13 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
         if place is not None:
             (source / place).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / entry['destination'], source / place)
+    return lock
+
+
+def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
+    source = Path(source).resolve()
+    compat_spec = load_compat_manifest(compat) if compat else None
+    lock = prepare_upstream(source, include_res=include_res)
     for patch in PATCHES:
         apply_patch(source, ROOT / patch)
     for original, destination in PROJECT_FILES.items():
@@ -286,17 +295,6 @@ def prepare(source, compat=None, *, include_res=True, local_3d_bgs=False):
     return lock
 
 
-def _sha256_path(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open('rb') as f:
-        while True:
-            chunk = f.read(1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def _overlay_file_map(compat_spec: dict | None, *, local_3d_bgs: bool = False) -> dict[Path, str]:
     mapping: dict[Path, str] = {ROOT / k: v for k, v in PROJECT_FILES.items()}
     if compat_spec is not None:
@@ -319,22 +317,22 @@ def _compute_prepare_fingerprints(
     """Return `(base_fp, files_fp, per_dest_hashes)` for incremental workspace sync."""
     base_h = hashlib.sha256()
     base_h.update(b'lock:')
-    base_h.update(_sha256_path(ROOT / 'upstream.lock').encode())
+    base_h.update(sha256_file(ROOT / 'upstream.lock').encode())
     for p in PATCHES:
         base_h.update(p.encode())
-        base_h.update(_sha256_path(ROOT / p).encode())
+        base_h.update(sha256_file(ROOT / p).encode())
     if compat_spec is not None:
         for mp in compat_spec.get('manifest_paths', (compat_spec['manifest_path'],)):
             base_h.update(mp.encode())
-            base_h.update(_sha256_path(ROOT / mp).encode())
+            base_h.update(sha256_file(ROOT / mp).encode())
         for p in (*compat_spec['patches'], *compat_spec.get('post_patches', ())):
             base_h.update(p.encode())
-            base_h.update(_sha256_path(ROOT / p).encode())
+            base_h.update(sha256_file(ROOT / p).encode())
 
     files_h = hashlib.sha256()
     per_dest: dict[str, str] = {}
     for src_path, dest in sorted(_overlay_file_map(compat_spec, local_3d_bgs=local_3d_bgs).items(), key=lambda kv: kv[1]):
-        digest = _sha256_path(src_path)
+        digest = sha256_file(src_path)
         per_dest[dest] = digest
         files_h.update(dest.encode())
         files_h.update(digest.encode())

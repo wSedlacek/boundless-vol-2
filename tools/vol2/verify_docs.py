@@ -25,7 +25,7 @@ if str(ROOT) not in sys.path:
 
 from tools.vol2.generate_vol2_docs import generate_all
 from tools.vol2.vol2_progression import check_guide_sets, guide_tables, check_learnsets
-from tools.vol2.vol2_lib import BASE_ENHANCED_ROM, BB2Lookup
+from tools.vol2.vol2_lib import BB2Lookup
 
 DATA = ROOT / 'data' / 'vol2'
 COMPILED_VOL2_ROM = ROOT / 'build' / 'nds' / 'bb2_vol2.nds'

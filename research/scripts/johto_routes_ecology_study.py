@@ -9,7 +9,7 @@ Deep Research Pass 2 on research/romhack_analysis.sqlite:
      vs Radical Red vs Cascade White 2) — spotting early stat-stick leaks & route bloat.
 """
 import sqlite3
-from collections import Counter, defaultdict
+from collections import Counter
 from research.scripts.init_db import DEFAULT_DB_PATH
 from research.scripts.synergy_and_story_study import fetch_team, fmt_mon, classify_synergies
 

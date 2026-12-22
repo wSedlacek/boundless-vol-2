@@ -1,11 +1,11 @@
 """Validate local resident build provenance before packaging or deploying it."""
 
-import hashlib
 import json
 from pathlib import Path
 import struct
 
 from prepare_project import PATCHES, PROJECT_FILES, ROOT, load_compat_manifest, resolve_local_3d_bgs
+from tools.workspace import sha256_file
 
 FORBIDDEN_RELEASE_SYMBOL_PREFIXES = (
     'NitroPort_Testbed',
@@ -41,14 +41,6 @@ def scan_forbidden_release_elf(elf_path, defined_symbols=()):
     return bad_syms, bad_strs
 
 
-def sha256(path):
-    digest = hashlib.sha256()
-    with Path(path).open('rb') as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b''):
-            digest.update(block)
-    return digest.hexdigest()
-
-
 def verify_resident_build(report_path, game='black2', compat=None):
     report_path = Path(report_path)
     report = json.loads(report_path.read_text())
@@ -60,20 +52,20 @@ def verify_resident_build(report_path, game='black2', compat=None):
     if report.get('platform_overrides', {}).get('NitroPort_HeapFree') != 'T':
         raise ValueError('resident build lacks platform heap accounting')
     for key, path in [('lock_sha256', ROOT / 'upstream.lock'), ('builder_sha256', ROOT / 'tools/port/build_sdk.py')]:
-        if report.get(key) != sha256(path):
+        if report.get(key) != sha256_file(path):
             raise ValueError(f'build provenance is stale or incomplete: {key}; rebuild resident')
     for key, paths in [('patch_sha256', PATCHES), ('project_files_sha256', PROJECT_FILES)]:
         recorded = report.get(key, {})
-        if set(recorded) != set(paths) or any(recorded[p] != sha256(ROOT / p) for p in paths):
+        if set(recorded) != set(paths) or any(recorded[p] != sha256_file(ROOT / p) for p in paths):
             raise ValueError(f'build inputs changed: {key}; rebuild resident')
     if compat is not None:
         compat_spec = load_compat_manifest(compat)
         local_3d_src = resolve_local_3d_bgs(compat, local_3d_bgs=bool(report.get('local_3d_bgs')))
-        if report.get('compat_manifest_sha256') != sha256(ROOT / compat_spec['manifest_path']):
+        if report.get('compat_manifest_sha256') != sha256_file(ROOT / compat_spec['manifest_path']):
             raise ValueError('compat manifest changed; rebuild resident')
         recorded_patches = report.get('compat_patch_sha256', {})
         if set(recorded_patches) != set(compat_spec['patches']) or any(
-            recorded_patches[p] != sha256(ROOT / p) for p in compat_spec['patches']
+            recorded_patches[p] != sha256_file(ROOT / p) for p in compat_spec['patches']
         ):
             raise ValueError('compat build inputs changed: compat_patch_sha256; rebuild resident')
         recorded_files = report.get('compat_files_sha256', {})
@@ -85,7 +77,7 @@ def verify_resident_build(report_path, game='black2', compat=None):
                 if (local_3d_src is not None and dest == 'port/game/src/bb2_battle_ext.c')
                 else (ROOT / p)
             )
-            if recorded_files[p] != sha256(src_path):
+            if recorded_files[p] != sha256_file(src_path):
                 raise ValueError('compat build inputs changed: compat_files_sha256; rebuild resident')
     if report.get('forbidden_debug_symbols') or report.get('forbidden_debug_strings'):
         raise ValueError(
@@ -94,7 +86,7 @@ def verify_resident_build(report_path, game='black2', compat=None):
         )
     for suffix in ('elf', '3dsx'):
         path = report_path.parent / f'{game}-resident.{suffix}'
-        if not path.is_file() or report.get(suffix + '_sha256') != sha256(path):
+        if not path.is_file() or report.get(suffix + '_sha256') != sha256_file(path):
             raise ValueError(f'{suffix} does not match the verified build report')
     elf_path = report_path.parent / f'{game}-resident.elf'
     with elf_path.open('rb') as stream:

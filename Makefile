@@ -1,408 +1,371 @@
 # boundless-vol-2 — Unified NDS Vol. I + Vol. II, Native New 3DS Port & Strategy Guide
+# `make` lists the documented targets (the `##` comments below).
 SHELL := /bin/zsh
 .DEFAULT_GOAL := help
+.NOTPARALLEL:
 
-PYTHON      ?= $(shell [ -x .venv/bin/python3 ] && echo .venv/bin/python3 || echo python3)
-XDELTA3     ?= xdelta3
-ARM_CC      ?= $(shell [ -x /usr/bin/clang ] && echo /usr/bin/clang || echo clang)
+PYTHON  ?= $(shell [ -x .venv/bin/python3 ] && echo .venv/bin/python3 || echo python3)
+XDELTA3 ?= xdelta3
+ARM_CC  ?= $(shell [ -x /usr/bin/clang ] && echo /usr/bin/clang || echo clang)
 LLVM_SEARCH := $(shell for d in "" "$(HOME)/.swiftly/bin/" "/opt/homebrew/opt/llvm/bin/" "/usr/local/opt/llvm/bin/" "$(HOME)/Library/Developer/Toolchains/swift-latest.xctoolchain/usr/bin/"; do \
 	if "$${d}ld.lld" --version >/dev/null 2>&1; then echo "$$d"; break; fi; done)
 ARM_LD      ?= $(LLVM_SEARCH)ld.lld
 ARM_OBJCOPY ?= $(LLVM_SEARCH)llvm-objcopy
 LLVM_NM     ?= $(LLVM_SEARCH)llvm-nm
 
-MAIN_REPO   := $(shell d=$$(git rev-parse --git-common-dir 2>/dev/null); if [ "$$d" = ".git" ]; then pwd; elif [ -n "$$d" ]; then dirname "$$d"; fi)
-BLACK2_ROM  ?= $(shell for p in \
-	"roms/Pokémon Black 2 (USA, Europe).nds" "roms/Pokémon Black 2 (USA, Europe).nds" "roms/black2.nds" \
-	"$(MAIN_REPO)/roms/Pokémon Black 2 (USA, Europe).nds" "$(MAIN_REPO)/roms/Pokémon Black 2 (USA, Europe).nds" "$(MAIN_REPO)/roms/black2.nds" \
-	"$(HOME)/ROMS/Pokémon/NDS/Pokémon Black 2 (USA, Europe).nds" "$(HOME)/ROMS/Pokémon/NDS/Pokémon Black 2 (USA, Europe).nds"; do \
-	[ -f "$$p" ] && echo "$$p" && break; done)
+export LLVM_NM
+export PYTHONPATH := .:tools/port
 
-BB2_PATCH             := patches/nds/upstream/boundless-black-2-v1.1.0.xdelta
-BB2_ROM               := $(shell for p in "roms/boundless_black2.nds" "$(MAIN_REPO)/roms/boundless_black2.nds"; do [ -f "$$p" ] && echo "$$p" && break; done)
-BB2_ROM_OUT           := roms/boundless_black2.nds
-LOCAL_3D_BGS          ?= 0
+# Evaluated only by the targets that use them.
+BLACK2_ROM ?= $(shell $(PYTHON) tools/workspace.py black2)
+BB2_ROM    ?= $(shell $(PYTHON) tools/workspace.py boundless-black2)
+BB2_PATCH  := patches/nds/upstream/boundless-black-2-v1.1.0.xdelta
+
+# LOCAL_3D_BGS=1: local builds with the untracked patches/local/ 3D battle backgrounds.
+LOCAL_3D_BGS ?= 0
 ifeq ($(LOCAL_3D_BGS),1)
 rom payload verify verify-vol2: export BOUNDLESS_LOCAL_EXTENSION := patches/local/battle_bg_3d_ext.py
-PORT_3D_FLAG          := --local-3d-bgs
-VOL1_ROM              := build/nds/bb2_vol1_3d.nds
-VOL2_ROM              := build/nds/bb2_vol2_3d.nds
-CIA_BG_SUFFIX         := -3d
-else
-PORT_3D_FLAG          :=
-VOL1_ROM              := build/nds/bb2_vol1.nds
-VOL2_ROM              := build/nds/bb2_vol2.nds
-CIA_BG_SUFFIX         :=
+ROM_3D := _3d
+CIA_3D := -3d
 endif
-ifeq ($(BOUNDLESS_VARIANT),vol1)
-CIA_OUT               := build/cia-variants/boundless-b2-vol1$(CIA_BG_SUFFIX)/$(notdir $(VOL1_ROM:.nds=.cia))
-else
-CIA_OUT               := build/cia-variants/boundless-b2$(CIA_BG_SUFFIX)/$(notdir $(VOL2_ROM:.nds=.cia))
-endif
-OUT_BB2_XDELTA        := build/release/boundless-black-2-v1.1.0-vol1.xdelta
-OUT_B2_XDELTA         := build/release/boundless-black-2-v1.1.0-vol1-from-black2.xdelta
-OUT_VOL2_XDELTA      := build/release/boundless-black2-vol2.xdelta
+VOL1_ROM := build/nds/bb2_vol1$(ROM_3D).nds
+VOL2_ROM := build/nds/bb2_vol2$(ROM_3D).nds
 
-CIA_TOOLS := $(CURDIR)/build/cia-tools
-VARIANT   ?= boundless
-NSA_HOST  ?= 10.0.0.46:8080
-PORT_ENV  := PYTHONPATH=.:tools/port
+# BOUNDLESS_VARIANT=vol1 packages Vol. I for the 3DS instead of Vol. II.
+ifeq ($(BOUNDLESS_VARIANT),vol1)
+CIA_OUT := build/cia-variants/boundless-b2-vol1$(CIA_3D)/bb2_vol1$(ROM_3D).cia
+else
+CIA_OUT := build/cia-variants/boundless-b2$(CIA_3D)/bb2_vol2$(ROM_3D).cia
+endif
+VOL3_CIA := build/cia-variants/boundless-vol3/bb2_vol3$(ROM_3D).cia
+NSA_HOST ?= 10.0.0.46:8080
+
+BG_FLAG    := $(if $(CIA_3D),--local-3d-bgs)
+BUILD_ELF  := $(PYTHON) tools/port/build_sdk.py $(if $(CLEAN),--clean)
+BRIDGE     := $(PYTHON) tools/port/boundless_bridge.py
+BRIDGE_FLAGS = $(BG_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)")
+BRIDGE_SYNC  = $(BRIDGE) sync --rebuild-elf $(if $(CLEAN),--clean-elf) $(BRIDGE_FLAGS) $(SYNC_FLAGS)
+NSA_INSTALL := $(PYTHON) .agents/skills/install-to-3ds/scripts/nsa_tool.py install
+UNITTEST   := $(PYTHON) -m unittest -v
+
+need_file   = @test -f "$(1)" || { echo "ERROR: $(1) not found. Run '$(2)' first."; exit 1; }
+public_only = @test "$(LOCAL_3D_BGS)" != "1" || { echo "ERROR: '$@' is a public release and must never use LOCAL_3D_BGS=1."; exit 1; }
 
 include nds/Makefile
 
-.NOTPARALLEL:
-.PHONY: help doctor setup bootstrap import-check check-patches update-upstream clean \
-	base-roms rom vol2 nds dev release handoff verify verify-vol2 \
-	xdelta vol2-xdelta validate-vol2 audit-vol2 audit-teams audit-items audit-design audit-progression refresh-progression \
-	baseline sdk core game resident resident-debug 3ds 3ds-elf 3ds-debug 3ds-cia install-3ds \
-	3ds-vol3 3ds-vol3-pak 3ds-vol3-elf 3ds-vol3-debug 3ds-vol3-clean 3ds-vol3-cia install-3ds-vol3 \
-	boundless boundless-debug boundless-clean boundless-cia \
-	boundless-status boundless-sync boundless-full resident-test cia-tools game-cia game-cia-validate repackage \
-	ci-nds ci-3ds ci-core test-ci test test-3ds-host test-fast test-nds test-3ds test-manic test-parity test-battles test-vol2 test-banner test-web audit-contrast verify-docs \
-	guide-maps guide guide-pages serve-pages web-dev release-web release-web-local release-pages research-charts research-stats
-
+.PHONY: help
 help:
-	@echo "boundless-vol-2 (NDS Vol. I + Vol. II · Native New 3DS · Strategy Guide)"
-	@echo "  Default Builds:  nds | 3ds | 3ds-cia | install-3ds   (add LOCAL_3D_BGS=1 for local 3D battle backgrounds)"
-	@echo "  Health & Setup:  doctor | setup | bootstrap | import-check | check-patches | clean"
-	@echo "  NDS & Vol. II:     base-roms | payload | rom | vol2 | nds | release | verify | verify-vol2 | validate-vol2 | audit-vol2"
-	@echo "  Native 3DS:      3ds | 3ds-elf | 3ds-debug | 3ds-cia | install-3ds | boundless-clean | game | resident-debug | game-cia | cia-tools"
-	@echo "  Tests & Parity:  ci-nds | ci-3ds | test | test-fast | test-nds | test-3ds | test-manic | test-parity | test-battles | test-banner | test-web | verify-docs"
-	@echo "  Guide & Web:     guide | guide-maps | guide-pages | web-dev | serve-pages | release-web | release-web-local | release-pages"
+	@awk -F':.*## ' '/^##@/ {printf "\n%s\n", substr($$0, 5)} /^[a-z0-9-]+:.*## / {printf "  %-20s %s\n", $$1, $$2}' Makefile
+	@printf "\n%s\n" "Options: LOCAL_3D_BGS=1 | BOUNDLESS_VARIANT=vol1 | CLEAN=1 (fresh 3DS workspace) | NSA_HOST=ip:port"
 
-# ---- Health & Setup ----
-doctor:
-	PYTHONPATH=. $(PYTHON) tools/doctor.py
+##@ Setup & health
+.PHONY: doctor setup bootstrap base-roms cia-tools import-check check-port-patches check-patches update-upstream clean
+doctor: ## Check the NDS, 3DS and web environment
+	$(PYTHON) tools/doctor.py
 
-setup:
+setup: ## Create .venv with the Python dependencies
 	python3 -m venv .venv
 	.venv/bin/pip install --upgrade pip -r requirements.txt
 
-bootstrap:
-	$(PORT_ENV) python3 tools/port/bootstrap.py
+bootstrap: ## Fetch the pinned 3DS upstreams
+	$(PYTHON) tools/port/bootstrap.py
 
-import-check:
-	$(PORT_ENV) python3 tools/port/import_ezequiel.py --source build/upstream/ezequiel --component all --check
-
-check-patches:
-	PYTHONPATH=. $(PYTHON) tools/nds/update_patches.py --check
-
-update-upstream:
-	PYTHONPATH=. $(PYTHON) tools/nds/update_patches.py --pull
-
-clean:
-	rm -rf build output
-
-# ---- NDS Layer 1 & Layer 2 Vol. II ----
-base-roms:
+base-roms: ## Patch a clean Black 2 into roms/boundless_black2.nds
 	@mkdir -p roms
-	@test -f "$(BLACK2_ROM)" || (echo "ERROR: Clean Black 2 ROM not found." && exit 1)
-	$(XDELTA3) -f -d -B 536870912 -s "$(BLACK2_ROM)" "$(BB2_PATCH)" "$(BB2_ROM_OUT)"
+	@test -n "$(BLACK2_ROM)" || { echo "ERROR: Clean Black 2 ROM not found."; exit 1; }
+	$(XDELTA3) -f -d -B 536870912 -s "$(BLACK2_ROM)" "$(BB2_PATCH)" roms/boundless_black2.nds
 
-rom: payload
-	@test -n "$(BB2_ROM)" && test -f "$(BB2_ROM)" || (echo "ERROR: Missing base ROM roms/boundless_black2.nds. Run 'make base-roms' first." && exit 1)
-	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/build_patch.py --out "$(VOL1_ROM)"
+cia-tools: ## Build the pinned makerom and bannertool
+	@bash tools/port/build_cia_tools.sh $(CURDIR)/build/cia-tools
 
-vol2: vol2-abilities
-	@test -f "$(VOL1_ROM)" || (echo "ERROR: $(VOL1_ROM) not found. Run 'make rom' first." && exit 1)
-	PYTHONPATH=. $(PYTHON) tools/vol2/build_vol2.py --base "$(VOL1_ROM)" --out "$(VOL2_ROM)"
+import-check: ## Verify 3ds_port/ against upstream.lock
+	$(PYTHON) tools/port/import_ezequiel.py --component all --check
 
-ifeq ($(LOCAL_3D_BGS),1)
-nds dev: rom vol2 verify-vol2
-else
-nds dev: rom vol2 verify-vol2 handoff
-endif
+check-port-patches: ## Verify the 3DS patch stacks apply and are canonical
+	$(PYTHON) tools/port/patch_stack.py check
 
-release:
-	@test "$(LOCAL_3D_BGS)" != "1" || (echo "ERROR: Public 'make release' must never use LOCAL_3D_BGS=1." && exit 1)
-	@$(MAKE) LOCAL_3D_BGS=0 rom verify xdelta vol2-xdelta handoff
+check-patches: ## Verify the NDS upstream patches and look for updates
+	$(PYTHON) tools/nds/update_patches.py --check
+
+update-upstream: ## Pull the NDS upstream patches
+	$(PYTHON) tools/nds/update_patches.py --pull
+
+clean: ## Delete build/
+	rm -rf build
+
+##@ NDS
+.PHONY: nds rom vol2 verify verify-vol2 handoff release xdelta vol2-xdelta
+nds: rom vol2 verify-vol2 $(if $(CIA_3D),,handoff) ## Build and verify Vol. I + Vol. II
+
+rom: payload ## Build Vol. I
+	@test -n "$(BB2_ROM)" || { echo "ERROR: roms/boundless_black2.nds not found. Run 'make base-roms' first."; exit 1; }
+	$(PYTHON) tools/nds/build_patch.py --out "$(VOL1_ROM)"
+
+vol2: vol2-abilities ## Build Vol. II on top of Vol. I
+	$(call need_file,$(VOL1_ROM),make rom)
+	$(PYTHON) tools/vol2/build_vol2.py --base "$(VOL1_ROM)" --out "$(VOL2_ROM)"
+
+verify: payload ## Verify the Vol. I ROM
+	$(PYTHON) tools/nds/verify_rom.py --rom "$(VOL1_ROM)"
+
+verify-vol2: payload vol2-abilities ## Verify the Vol. II ROM
+	$(call need_file,$(VOL2_ROM),make vol2)
+	$(PYTHON) tools/nds/verify_rom.py --rom "$(VOL2_ROM)" --with-vol2
+
+handoff: ## Write build/handoff.json for the 3DS build
+	$(PYTHON) tools/nds/emit_handoff.py
+
+release: ## Build the public NDS xdeltas
+	$(public_only)
+	@$(MAKE) rom verify xdelta vol2-xdelta handoff
 	$(PYTHON) tools/release_notices.py build/release
 
-handoff:
-	PYTHONPATH=. $(PYTHON) tools/nds/emit_handoff.py
-
-verify: payload
-	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(VOL1_ROM)"
-
-verify-vol2: payload vol2-abilities
-	@test -f "$(VOL2_ROM)" || (echo "ERROR: $(VOL2_ROM) not found. Run 'make vol2' first." && exit 1)
-	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(VOL2_ROM)" --with-vol2
-
-validate-vol2: audit-teams
-	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py
-
-audit-vol2:
-	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --balance-report build/nds/vol2_balance.json
-
-audit-items:
-	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --item-report build/nds/vol2_items.json
-
-audit-teams:
-	PYTHONPATH=. $(PYTHON) -m tools.vol2.team_design
-
-audit-design: audit-teams
-	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --balance-report build/nds/vol2_balance.json --item-report build/nds/vol2_items.json
-	PYTHONPATH=. $(PYTHON) tools/vol2/audit_vol2_design.py > build/nds/vol2_design_audit.json.tmp
-	mv build/nds/vol2_design_audit.json.tmp build/nds/vol2_design_audit.json
-
-audit-progression: audit-vol2
-	PYTHONPATH=. $(PYTHON) tools/vol2/vol2_progression.py
-
-refresh-progression:
-	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --refresh-progression --balance-report build/nds/vol2_balance.json
+# $(call make_xdelta,source,target,patch): encode, then prove that decoding gives the target back.
+define make_xdelta
+	@mkdir -p build/release
+	$(XDELTA3) -f -e -9 -B 536870912 -s "$(1)" "$(2)" "$(3)"
+	$(XDELTA3) -f -d -B 536870912 -s "$(1)" "$(3)" build/nds/_verify.nds
+	@cmp "$(2)" build/nds/_verify.nds; ok=$$?; rm -f build/nds/_verify.nds; exit $$ok
+endef
 
 xdelta:
-	@mkdir -p build/release
-	@test -f "$(VOL1_ROM)" || (echo "ERROR: $(VOL1_ROM) not found. Run 'make rom' first." && exit 1)
-	$(XDELTA3) -f -e -9 -B 536870912 -s "$(BB2_ROM)" "$(VOL1_ROM)" "$(OUT_BB2_XDELTA)"
-	$(XDELTA3) -f -d -B 536870912 -s "$(BB2_ROM)" "$(OUT_BB2_XDELTA)" build/nds/_verify_bb2.nds
-	@cmp -s "$(VOL1_ROM)" build/nds/_verify_bb2.nds || (echo "ERROR: BB2 xdelta mismatch!" && rm -f build/nds/_verify_bb2.nds && exit 1)
-	@rm -f build/nds/_verify_bb2.nds
-	@if [ -f "$(BLACK2_ROM)" ]; then \
-		set -e; \
-		$(XDELTA3) -f -e -9 -B 536870912 -s "$(BLACK2_ROM)" "$(VOL1_ROM)" "$(OUT_B2_XDELTA)"; \
-		$(XDELTA3) -f -d -B 536870912 -s "$(BLACK2_ROM)" "$(OUT_B2_XDELTA)" build/nds/_verify_b2.nds; \
-		cmp -s "$(VOL1_ROM)" build/nds/_verify_b2.nds || (echo "ERROR: Black 2 xdelta mismatch!" && rm -f build/nds/_verify_b2.nds && exit 1); \
-		rm -f build/nds/_verify_b2.nds; \
-	fi
+	$(call need_file,$(VOL1_ROM),make rom)
+	$(call make_xdelta,$(BB2_ROM),$(VOL1_ROM),build/release/boundless-black-2-v1.1.0-vol1.xdelta)
+	$(if $(BLACK2_ROM),$(call make_xdelta,$(BLACK2_ROM),$(VOL1_ROM),build/release/boundless-black-2-v1.1.0-vol1-from-black2.xdelta))
 
-vol2-xdelta: vol2
-	@mkdir -p build/release
-	$(XDELTA3) -f -e -9 -B 536870912 -s "$(VOL1_ROM)" "$(VOL2_ROM)" "$(OUT_VOL2_XDELTA)"
-	$(XDELTA3) -f -d -B 536870912 -s "$(VOL1_ROM)" "$(OUT_VOL2_XDELTA)" build/nds/_verify_vol2.nds
-	@cmp -s "$(VOL2_ROM)" build/nds/_verify_vol2.nds || (echo "ERROR: Vol. II xdelta mismatch!" && rm -f build/nds/_verify_vol2.nds && exit 1)
-	@rm -f build/nds/_verify_vol2.nds
-	@$(MAKE) PYTHON="$(PYTHON)" verify-vol2
+vol2-xdelta: vol2 verify-vol2
+	$(call make_xdelta,$(VOL1_ROM),$(VOL2_ROM),build/release/boundless-black2-vol2.xdelta)
 
-# ---- Native New 3DS Engine & CIA Packaging ----
-baseline:
-	$(PORT_ENV) python3 tools/port/build_baseline.py --game both
+##@ Vol. II data
+.PHONY: validate-vol2 audit-teams audit-vol2 audit-items audit-design audit-progression refresh-progression verify-docs
+VALIDATE_VOL2 := $(PYTHON) tools/vol2/validate_vol2.py
+BALANCE_REPORT := --balance-report build/nds/vol2_balance.json
+ITEM_REPORT    := --item-report build/nds/vol2_items.json
 
-sdk:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --game both --stage sdk
+validate-vol2: audit-teams ## Check Vol. II data against the doctrine
+	$(VALIDATE_VOL2)
 
-core:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --game both --stage core
+audit-teams:
+	$(PYTHON) -m tools.vol2.team_design
 
-game resident:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --game both --stage resident
+audit-vol2: ## Write the balance report
+	$(VALIDATE_VOL2) $(BALANCE_REPORT)
 
-resident-debug:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --game both --stage resident --debug
+audit-items: ## Write the item report
+	$(VALIDATE_VOL2) $(ITEM_REPORT)
 
-3ds-elf:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-b2 $(PORT_3D_FLAG)
+audit-design: audit-teams ## Write the balance, item and design reports
+	$(VALIDATE_VOL2) $(BALANCE_REPORT) $(ITEM_REPORT)
+	$(PYTHON) tools/vol2/audit_vol2_design.py > build/nds/vol2_design_audit.json.tmp
+	mv build/nds/vol2_design_audit.json.tmp build/nds/vol2_design_audit.json
 
-boundless: 3ds-elf
+audit-progression: audit-vol2 ## Write the progression report
+	$(PYTHON) tools/vol2/vol2_progression.py
 
-3ds-debug:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-b2 --debug $(PORT_3D_FLAG)
+refresh-progression: ## Accept reviewed progression changes
+	$(VALIDATE_VOL2) --refresh-progression $(BALANCE_REPORT)
 
-boundless-debug: 3ds-debug
+verify-docs: ## Check the generated docs and methodology data
+	$(PYTHON) tools/guide/methodology_data.py --check
+	$(PYTHON) tools/vol2/verify_docs.py
 
-boundless-clean:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-b2 --clean $(PORT_3D_FLAG)
+##@ New 3DS
+.PHONY: 3ds 3ds-elf 3ds-debug 3ds-cia 3ds-status install-3ds repackage \
+	3ds-vol3 3ds-vol3-pak 3ds-vol3-elf 3ds-vol3-debug 3ds-vol3-cia install-3ds-vol3 \
+	sdk resident resident-debug resident-test game-cia
+3ds: ## Build NDS, then the 3DS ELF and CIA
+	$(BRIDGE_SYNC) --build-nds
 
-boundless-status:
-	$(PORT_ENV) $(PYTHON) tools/port/boundless_bridge.py status $(PORT_3D_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)")
+3ds-elf: ## Build the 3DS ELF only
+	$(BUILD_ELF) --compat boundless-b2 $(BG_FLAG)
 
-3ds-cia:
-	$(PORT_ENV) $(PYTHON) tools/port/boundless_bridge.py sync --rebuild-elf $(PORT_3D_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)") $(SYNC_FLAGS)
+3ds-debug: ## Build the debug ELF that the testbed needs
+	$(BUILD_ELF) --compat boundless-b2 --debug $(BG_FLAG)
 
-boundless-sync: 3ds-cia
-boundless-cia: 3ds-cia
+3ds-cia: ## Build the ELF and CIA from the current NDS ROM
+	$(BRIDGE_SYNC)
 
-3ds:
-	$(PORT_ENV) $(PYTHON) tools/port/boundless_bridge.py sync --build-nds --rebuild-elf $(PORT_3D_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)") $(SYNC_FLAGS)
+3ds-status: ## Compare the staged CIA with the NDS ROM
+	$(BRIDGE) status $(BRIDGE_FLAGS)
 
-boundless-full: 3ds
+install-3ds: 3ds ## Build and install over Wi-Fi (NSA)
+	$(NSA_INSTALL) "$(CIA_OUT)" --host "$(NSA_HOST)"
 
-install-3ds: 3ds
-	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install "$(CIA_OUT)" --host "$(NSA_HOST)"
+VARIANT ?= boundless
+repackage: ## Repackage a staged CIA (VARIANT=boundless|black2|white2|DIR)
+	$(PYTHON) tools/port/build_cia.py --repackage $(VARIANT)
 
-# ---- Boundless Vol. 3 (3DS-Exclusive Dual-Era: BW1 Prologue + BW2 + Post-Game) ----
-# Vol. I picks the 3D battle backgrounds (Definitive, or local HQ with LOCAL_3D_BGS=1);
-# Vol. II builds on that Vol. I ROM and Vol. III builds on that Vol. II ROM.
+# Vol. III's pak builds on the Vol. II ROM, which builds on the Vol. I ROM that picks the 3D backgrounds.
+3ds-vol3: nds 3ds-vol3-cia ## Build Vol. III end to end
+
 3ds-vol3-pak:
-	PYTHONPATH=. $(PYTHON) tools/vol3/build_vol3_pak.py $(PORT_3D_FLAG)
+	$(PYTHON) tools/vol3/build_vol3_pak.py $(BG_FLAG)
 
 3ds-vol3-elf:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-vol3 $(PORT_3D_FLAG)
+	$(BUILD_ELF) --compat boundless-vol3 $(BG_FLAG)
 
-3ds-vol3-debug:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-vol3 --debug $(PORT_3D_FLAG)
+3ds-vol3-debug: ## Build the Vol. III debug ELF
+	$(BUILD_ELF) --compat boundless-vol3 --debug $(BG_FLAG)
 
-3ds-vol3-clean:
-	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-vol3 --clean $(PORT_3D_FLAG)
+3ds-vol3-cia: 3ds-vol3-pak 3ds-vol3-elf ## Build the Vol. III pak, ELF and CIA
+	$(PYTHON) tools/vol3/build_vol3_cia.py $(BG_FLAG)
 
-3ds-vol3-cia: 3ds-vol3-pak 3ds-vol3-elf
-	$(PORT_ENV) python3 tools/vol3/build_vol3_cia.py $(PORT_3D_FLAG)
+install-3ds-vol3: 3ds-vol3 ## Build Vol. III and install over Wi-Fi (NSA)
+	$(NSA_INSTALL) "$(VOL3_CIA)" --host "$(NSA_HOST)"
 
-3ds-vol3: nds 3ds-vol3-cia
+sdk:
+	$(BUILD_ELF) --game both --stage sdk
 
-install-3ds-vol3: 3ds-vol3
-	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install build/cia-variants/boundless-vol3/bb2_vol3$(if $(filter 1,$(LOCAL_3D_BGS)),_3d).cia --host "$(NSA_HOST)"
+resident: ## Build plain Black 2 and White 2
+	$(BUILD_ELF) --game both
 
-resident-test:
-	$(PORT_ENV) python3 tools/port/build_resident_test.py
+resident-debug: ## Build plain Black 2 and White 2 with debug hooks
+	$(BUILD_ELF) --game both --debug
 
-cia-tools:
-	@bash tools/port/build_cia_tools.sh $(CIA_TOOLS)
+resident-test: ## Build the PICA200 pixel oracle
+	$(PYTHON) tools/port/build_resident_test.py
 
-game-cia-validate:
-	$(PORT_ENV) python3 tools/port/build_cia.py --validate-only
+game-cia: ## Package plain Black 2 or White 2 (GAME= ROM= PACK= MANIFEST= ELF=)
+	$(PYTHON) tools/port/build_cia.py --banner 3d $(if $(GAME),--game "$(GAME)") $(if $(ROM),--rom "$(ROM)") \
+		$(if $(PACK),--pack "$(PACK)") $(if $(MANIFEST),--manifest "$(MANIFEST)") $(if $(ELF),--elf "$(ELF)")
 
-game-cia:
-	@$(PORT_ENV) python3 tools/port/build_cia.py \
-		$(if $(GAME),--game "$(GAME)") $(if $(ROM),--rom "$(ROM)") \
-		$(if $(PACK),--pack "$(PACK)") $(if $(MANIFEST),--manifest "$(MANIFEST)") \
-		$(if $(ELF),--elf "$(ELF)") --banner 3d
+##@ Tests
+RUFF ?= $(shell command -v ruff || echo uvx ruff@0.17.7)
+.PHONY: check lint test ci-nds ci-3ds test-3ds-host test-fast test-vol2 test-nds test-3ds test-parity test-battles test-manic test-banner
+check: lint import-check check-port-patches payload vol2-abilities ci-nds ci-3ds ## What CI checks, without the web app and 3DS builds
 
-repackage:
-	$(PORT_ENV) python3 tools/port/build_cia.py --repackage $(VARIANT)
+lint: ## Lint every Python file
+	$(RUFF) check
 
-# ---- Testing, CI & Parity ----
-ci-nds:
-	$(ARM_CC) $(NDS_CFLAGS) -fsyntax-only nds/payload/*.c nds/overlays/*.c shared/*.c
-	PYTHONPATH=. $(PYTHON) -m unittest -v \
+test: ci-nds test-3ds-host ## All host tests
+
+ci-nds: ## ROM-free NDS and Vol. II checks
+	$(ARM_CC) $(NDS_CFLAGS) -fsyntax-only nds/payload/*.c nds/overlays/*.c nds/jukebox/*.c shared/*.c
+	$(UNITTEST) \
 		tests.nds.test_battle_ai_policy tests.nds.test_vol2_abilities tests.nds.test_ow_temperament \
 		tests.nds.test_local_extensions tests.nds.test_layer1_backports tests.nds.test_guide_chronology \
 		tests.nds.test_campaign_snapshot tests.nds.test_json tests.nds.test_analyze_tracked_hacks \
 		tests.nds.test_map_pathfinder tests.nds.test_battle_driver tests.nds.test_clean_worktree
 
-ci-core: ci-nds
-
-ci-3ds:
-	$(PORT_ENV) python3 -m unittest -v \
-		tests.port.test_build_baseline tests.port.test_build_policy tests.port.test_demo3d_opt \
+ci-3ds: ## ROM-free 3DS checks
+	$(UNITTEST) \
+		tests.port.test_build_guardrails tests.port.test_toolchain tests.port.test_build_policy tests.port.test_demo3d_opt \
 		tests.port.test_import_ezequiel tests.port.test_jukebox tests.port.test_pack_cache_budget \
 		tests.port.test_save_abi_layout tests.port.test_save_image tests.port.test_save_editor_converter \
 		tests.port.test_vol2_ai_policy tests.port.test_replay_clock \
 		tests.port.test_replay_frames tests.port.test_rom_hack_recipe tests.port.test_release_safety \
 		tests.port.test_unified_testbed tests.port.test_manic_testbed tests.port.test_testbed_remote tests.port.test_vol3_compat
-	$(PORT_ENV) python3 tools/port/build_cia.py --validate-only
+	$(PYTHON) tools/port/build_cia.py --validate-only
 
-test-ci: ci-3ds
+test-3ds-host: check-port-patches ## Every 3DS host test (needs bootstrap)
+	$(PYTHON) -m unittest discover -s tests/port -p 'test_*.py' -v
+	$(PYTHON) tools/port/test_pack.py
+	$(PYTHON) tools/port/build_cia.py --validate-only
 
-test-3ds-host:
-	$(PORT_ENV) python3 -m unittest discover -s tests/port -p 'test_*.py' -v
-	$(PORT_ENV) python3 tools/port/test_pack.py
-	$(PORT_ENV) python3 tools/port/build_cia.py --validate-only
-
-test: ci-nds test-3ds-host
-
-test-banner:
-	$(PORT_ENV) python3 -m unittest tests.port.test_banner_harness -v
-	@if [ -f build/cia-variants/boundless-b2/bb2_vol2.bnr ]; then \
-		$(PORT_ENV) python3 tools/port/banner3d/harness.py --bnr build/cia-variants/boundless-b2/bb2_vol2.bnr --azahar-probe; \
-	elif [ -f build/cia-variants/boundless-b2/boundless-b2.bnr ]; then \
-		$(PORT_ENV) python3 tools/port/banner3d/harness.py --bnr build/cia-variants/boundless-b2/boundless-b2.bnr --azahar-probe; \
-	else \
-		echo "test-banner: no staged banner/pack; unit tests only"; \
-	fi
-
-test-fast: audit-teams
-	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py
-	PYTHONPATH=. $(PYTHON) tools/vol2/verify_docs.py
-	PYTHONPATH=. $(PYTHON) -m unittest -v \
+VOL2_GATES := tests.nds.test_vol2_gates.TestVol2Gates
+test-fast: validate-vol2 ## Vol. II doctrine and its fast gates
+	$(PYTHON) tools/vol2/verify_docs.py
+	$(UNITTEST) \
 		tests.nds.test_vol2_balance tests.nds.test_battle_ai_policy tests.nds.test_vol2_abilities \
-		tests.nds.test_vol2_gates.TestVol2Gates.test_01_clean_baseline_and_docs_pass \
-		tests.nds.test_vol2_gates.TestVol2Gates.test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
-		tests.nds.test_vol2_gates.TestVol2Gates.test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
-		tests.nds.test_vol2_gates.TestVol2Gates.test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks \
-		tests.nds.test_vol2_gates.TestVol2Gates.test_43_distinct_dungeon_land_pools_and_johto_stage_reachability \
-		tests.nds.test_vol2_gates.TestVol2Gates.test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp
+		$(VOL2_GATES).test_01_clean_baseline_and_docs_pass \
+		$(VOL2_GATES).test_40_legacy_upgrades_facilities_lean_marts_and_engine_hooks \
+		$(VOL2_GATES).test_41_cameo_held_mega_stones_ether_and_c_payload_sync \
+		$(VOL2_GATES).test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks \
+		$(VOL2_GATES).test_43_distinct_dungeon_land_pools_and_johto_stage_reachability \
+		$(VOL2_GATES).test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp
 
-test-nds:
-	$(PORT_ENV) $(PYTHON) tools/testbed.py run --platform nds --tag smoke
+test-vol2: audit-teams vol2-abilities ## Every Vol. II gate
+	$(UNITTEST) tests.nds.test_vol2_balance tests.nds.test_campaign_snapshot tests.nds.test_vol2_gates
 
-test-3ds:
-	$(PORT_ENV) $(PYTHON) tools/testbed.py run --platform 3ds --tag smoke
+test-nds: ## Headless NDS smoke scenarios
+	$(PYTHON) tools/testbed.py run --platform nds --tag smoke
 
-test-manic:
-	$(PORT_ENV) $(PYTHON) tools/port/manic_testbed.py
+test-3ds: ## Headless 3DS smoke scenarios
+	$(PYTHON) tools/testbed.py run --platform 3ds --tag smoke
 
-test-parity:
-	$(PORT_ENV) $(PYTHON) tools/testbed.py run --platform both --tag parity
+test-parity: ## The same scenarios on NDS and 3DS
+	$(PYTHON) tools/testbed.py run --platform both --tag parity
 
-test-battles:
-	PYTHONPATH=. $(PYTHON) tools/nds/battle_lab.py run all $(BATTLE_FLAGS)
+test-battles: ## Parallel NDS battle lab (BATTLE_FLAGS=)
+	$(PYTHON) tools/nds/battle_lab.py run all $(BATTLE_FLAGS)
 
-test-vol2: audit-teams vol2-abilities
-	PYTHONPATH=. $(PYTHON) -m unittest tests.nds.test_vol2_balance tests.nds.test_campaign_snapshot tests.nds.test_vol2_gates -v
+test-manic: ## Manic EMU core scenarios
+	$(PYTHON) tools/port/manic_testbed.py
 
-verify-docs:
-	PYTHONPATH=. $(PYTHON) tools/guide/methodology_data.py --check
-	PYTHONPATH=. $(PYTHON) tools/vol2/verify_docs.py
+BANNER := $(wildcard build/cia-variants/boundless-b2/bb2_vol2.bnr)
+test-banner: ## HOME Menu banner tests, plus Azahar when one is staged
+	$(UNITTEST) tests.port.test_banner_harness
+	$(if $(BANNER),$(PYTHON) tools/port/banner3d/harness.py --bnr $(BANNER) --azahar-probe,@echo "No staged banner: unit tests only")
 
-# ---- Strategy Guide & Client-Side Patcher PWA ----
-build/nds/nds_map_render: tools/guide/nds_map_render.c
-	@mkdir -p build/nds
-	$(ARM_CC) -O3 -Wall -Wextra tools/guide/nds_map_render.c -o $@ -lz -lm
+##@ Strategy Guide
+.PHONY: guide guide-maps guide-pages serve-pages web-dev test-web audit-contrast release-pages release-web release-web-local \
+	need-vol2-rom research-charts research-stats
+WEB_DATA    := web/src/generated/meta.json
+WEB_MODULES := web/node_modules
+MAP_RENDER  := build/nds/nds_map_render
+MAPS        := build/guide_assets/maps/maps_manifest.json
+UNPACK_WEB  := $(PYTHON) tools/guide/export_web_data.py --unpack --web web
 
-guide-maps: build/nds/nds_map_render
-	@test -f "$(VOL2_ROM)" || (echo "ERROR: $(VOL2_ROM) not found. Run 'make vol2' first." && exit 1)
-	PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py
+$(WEB_DATA):
+	$(UNPACK_WEB)
 
-guide: build/nds/nds_map_render
-	PYTHONPATH=. $(PYTHON) tools/guide/methodology_data.py
-	@test -f "$(VOL2_ROM)" || (echo "ERROR: $(VOL2_ROM) not found. Run 'make vol2' first." && exit 1)
-	@if [ ! -f build/guide_assets/maps/maps_manifest.json ] || [ tools/guide/render_all_maps.py -nt build/guide_assets/maps/maps_manifest.json ] || [ "$(VOL2_ROM)" -nt build/guide_assets/maps/maps_manifest.json ]; then \
-		PYTHONPATH=. $(PYTHON) tools/guide/render_all_maps.py; \
-	fi
-	@if [ ! -f data/guide/rom_ani.bin ] || [ "$(VOL2_ROM)" -nt data/guide/rom_ani.bin ]; then \
-		PYTHONPATH=. $(PYTHON) tools/guide/export_rom_ani.py; \
-	fi
-	PYTHONPATH=. $(PYTHON) tools/guide/build_full_guide.py
-	PYTHONPATH=. $(PYTHON) tools/guide/export_guide_extras.py --rom "$(VOL2_ROM)"
-	@cd web && (test -d node_modules || bun install) && bun run check && bun run build
+$(WEB_MODULES):
+	cd web && bun install
 
-guide-pages:
-	PYTHONPATH=. $(PYTHON) tools/guide/export_web_data.py --unpack --web web
-	@cd web && (test -d node_modules || bun install) && bun run check && bun run build
+$(MAP_RENDER): tools/guide/nds_map_render.c
+	@mkdir -p $(@D)
+	$(ARM_CC) -O3 -Wall -Wextra $< -o $@ -lz -lm
 
-serve-pages: guide-pages
-	@cd web && bun run preview --host 127.0.0.1 --port 4173
+need-vol2-rom:
+	$(call need_file,$(VOL2_ROM),make vol2)
 
-web-dev:
-	@if [ ! -f web/src/generated/meta.json ]; then \
-		PYTHONPATH=. $(PYTHON) tools/guide/export_web_data.py --unpack --web web; \
-	fi
-	@cd web && (test -d node_modules || bun install) && bun run dev
+$(MAPS): tools/guide/render_all_maps.py $(wildcard $(VOL2_ROM)) | need-vol2-rom $(MAP_RENDER)
+	$(PYTHON) tools/guide/render_all_maps.py
 
-test-web:
-	@if [ ! -f web/src/generated/meta.json ]; then \
-		PYTHONPATH=. $(PYTHON) tools/guide/export_web_data.py --unpack --web web; \
-	fi
-	@cd web && (test -d node_modules || bun install) && bun run verify
+data/guide/rom_ani.bin: $(wildcard $(VOL2_ROM)) | need-vol2-rom
+	$(PYTHON) tools/guide/export_rom_ani.py
 
-audit-contrast:
-	@if [ ! -f web/src/generated/meta.json ]; then \
-		PYTHONPATH=. $(PYTHON) tools/guide/export_web_data.py --unpack --web web; \
-	fi
-	@cd web && (test -d node_modules || bun install) && bun run build
-	@cd web && bunx playwright-core install chromium
-	@cd web && bun run audit:contrast -- --only modal:tracker --themes dark,light
+guide: need-vol2-rom $(MAPS) data/guide/rom_ani.bin $(WEB_MODULES) ## Rebuild the guide from the Vol. II ROM
+	$(PYTHON) tools/guide/methodology_data.py
+	$(PYTHON) tools/guide/build_full_guide.py
+	$(PYTHON) tools/guide/export_guide_extras.py --rom "$(VOL2_ROM)"
+	cd web && bun run check && bun run build
 
-BASE_URL      ?= $(CIA_BASE_URL)
-RELEASE_FLAGS ?= $(CIA_FLAGS)
-PUBLIC_RELEASE_ENV := env -u BOUNDLESS_LOCAL_EXTENSION -u BOUNDLESS_LOCAL_3D_BGS -u LOCAL_FEATURES_MK LOCAL_3D_BGS=0 PUBLIC_RELEASE=1
+guide-maps: need-vol2-rom $(MAP_RENDER) ## Render every map again
+	$(PYTHON) tools/guide/render_all_maps.py
 
-release-pages:
-	PYTHONPATH=. $(PYTHON) tools/release_cia.py --pages --chunk-mb 16 $(if $(BLACK2_ROM),--vanilla-rom "$(BLACK2_ROM)")
+guide-pages: $(WEB_MODULES) ## Build the site from the tracked guide data
+	$(UNPACK_WEB)
+	cd web && bun run check && bun run build
 
-release-web:
-	@test "$(LOCAL_3D_BGS)" != "1" || (echo "ERROR: Website delta releases must never use LOCAL_3D_BGS=1." && exit 1)
-	$(PUBLIC_RELEASE_ENV) PYTHONPATH=. $(PYTHON) tools/release_cia.py $(if $(BLACK2_ROM),--vanilla-rom "$(BLACK2_ROM)") $(if $(BASE_URL),--base-url "$(BASE_URL)") $(RELEASE_FLAGS)
+serve-pages: guide-pages ## Build and preview the site on port 4173
+	cd web && bun run preview --host 127.0.0.1 --port 4173
 
-release-web-local:
-	@test "$(LOCAL_3D_BGS)" != "1" || (echo "ERROR: Website delta releases must never use LOCAL_3D_BGS=1." && exit 1)
-	$(PUBLIC_RELEASE_ENV) PYTHONPATH=. $(PYTHON) tools/release_cia.py $(if $(BLACK2_ROM),--vanilla-rom "$(BLACK2_ROM)") --stage-web-public $(RELEASE_FLAGS)
+web-dev: $(WEB_DATA) $(WEB_MODULES) ## Run the Vite dev server
+	cd web && bun run dev
 
-research-charts:
-	@test -f research/romhack_analysis.sqlite || (echo "research-charts: missing research/romhack_analysis.sqlite" && exit 1)
-	PYTHONPATH=. $(PYTHON) research/scripts/analyze_unbound_heartfelt.py
+test-web: $(WEB_DATA) $(WEB_MODULES) ## Every web check
+	cd web && bun run verify
 
-research-stats:
-	@test -f research/romhack_analysis.sqlite || (echo "research-stats: missing research/romhack_analysis.sqlite" && exit 1)
-	PYTHONPATH=. $(PYTHON) research/scripts/analyze_tracked_hacks.py
+audit-contrast: $(WEB_DATA) $(WEB_MODULES) ## Browser contrast audit
+	cd web && bun run build && bunx playwright-core install chromium && \
+		bun run audit:contrast -- --only modal:tracker --themes dark,light
+
+WEB_RELEASE := env -u BOUNDLESS_LOCAL_EXTENSION -u BOUNDLESS_LOCAL_3D_BGS -u LOCAL_FEATURES_MK LOCAL_3D_BGS=0 PUBLIC_RELEASE=1 \
+	$(PYTHON) tools/release_cia.py
+
+release-pages: ## Prepare the Pages patch bundle and receipt
+	$(public_only)
+	$(WEB_RELEASE) --pages --chunk-mb 16
+
+release-web: ## Build website deltas (BASE_URL= RELEASE_FLAGS=)
+	$(public_only)
+	$(WEB_RELEASE) $(if $(BASE_URL),--base-url "$(BASE_URL)") $(RELEASE_FLAGS)
+
+release-web-local: ## Build website deltas into web/public for preview
+	$(public_only)
+	$(WEB_RELEASE) --stage-web-public $(RELEASE_FLAGS)
+
+research-charts research-stats:
+	$(call need_file,research/romhack_analysis.sqlite,see research/README.md)
+	$(PYTHON) research/scripts/$(if $(filter %charts,$@),analyze_unbound_heartfelt,analyze_tracked_hacks).py

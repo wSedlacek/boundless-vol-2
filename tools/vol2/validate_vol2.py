@@ -32,7 +32,7 @@ if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
 from tools.vol2.vol2_progression import campaign_artifacts, check_learnsets, check_windows, sync_campaign
-from tools.vol2.vol2_balance import Audit, item_issue
+from tools.vol2.vol2_balance import Audit
 from tools.guide.mart_directory import ROM_MART_DIRECTORY, validate_shop_directory
 from tools.vol2.vol2_checkpoints import campaign, check_routes, route_access
 from tools.vol2.vol2_preparation import STATUS_STARTS, arrival_screen, location_names, overworld_routes
@@ -40,21 +40,20 @@ from tools.vol2.vol2_items import audit_items, bp_stock, collect_sources
 from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM, VOL2_DATA_DIR, TYPES,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, CAPPED_BOSS_ACE_BONUS_TIDS, SPLIT_WILD_BST_CEILINGS, wild_level_ceiling,
-    BB2Lookup, ability_item_issue, norm_key, get_personal_entry_idx, read_personal, write_personal,
+    BB2Lookup, ability_item_issue, item_issue, norm_key, get_personal_entry_idx, read_personal, write_personal,
     write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
     patch_custom_mart_prices,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
     build_tm_bit_map, build_ext_tm_bit_map, read_tml1_compat, patch_tm_compat, patch_tml1_compat,
     decode_evo_target, _LEARNSET_PROTECTED_MOVES, find_redundant_levelup_moves,
-    law8z_kit_from_personal, law8z_kit_for_learnset, law8z_mega_battle_context,
+    law8z_kit_for_learnset, law8z_mega_battle_context,
     dedupe_learnset_bytes, LAW8Z_PUNCH_MOVES, LAW8Z_BITE_MOVES, LAW8Z_SLICE_MOVES, LAW8Z_PULSE_MOVES,
     HABITAT_ENC_MAP, bb2_dex_habitat_file_id,
     rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
-    read_boss_override_table, sync_boss_trainer_overrides, parse_tr3d_table,
+    sync_boss_trainer_overrides, parse_tr3d_table,
     TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, AL4_BOSS_TR_NUM,
-    TR3D_FILE_IDX, TR3D_INCOMPETENT_TIDS, TR3D_PINNACLE_TIDS, TR3D_ICONIC_TIDS,
-    TR3D_CHALLENGE_BOSS_TIDS, classify_trainer_tier, patch_hidden_grotto,
+    TR3D_FILE_IDX, TR3D_INCOMPETENT_TIDS, classify_trainer_tier, patch_hidden_grotto,
     ZoneHMAnalyzer, UNOVA_ZONE_MIN_SPLIT, ENTRALINK_FUNFEST_ZIDS,
     W2_ONLY_ENC_IDS, ENC_TO_LOGICAL_AREA, LAW8Y_MAX_AREAS_PER_SPECIES,
     LAW8Y_MULTI_AREA_EXEMPT_FAMILIES, LAW8Y_BASE_STAGE_EXEMPT,
@@ -452,7 +451,6 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         apply_route_proposal(routes_cfg['trainers'], route_proposal)
     all_trainers = unova_cfg.get('trainers', []) + johto_cfg.get('trainers', []) + routes_cfg.get('trainers', [])
     seen_tids: set[int] = set()
-    johto_leader_order = ['Falkner', 'Bugsy', 'Whitney', 'Morty', 'Chuck', 'Jasmine', 'Pryce', 'Clair', 'Will', 'Koga', 'Bruno', 'Karen', 'Lance', 'Red']
     johto_max_lv: dict[str, int] = {}
 
     from tools.vol2.vol2_lib import challenge_team
@@ -2036,7 +2034,6 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
 
     # Law 3: Three-Tier Difficulty IV, EV & Nature Architecture (Easy < Normal < Challenge, TR3D @ a/0/9/2[1329])
     n092_sim = ndspy.narc.NARC(n092.save())
-    boss_tbl_sim = read_boss_override_table(bytes(rom.arm9))
     boss_synced = sync_boss_trainer_overrides(
         n092_sim, bytes(rom.arm9), all_tr_by_id, lut, n016, n021,
         n091=n091, n012=n012, validation_errors=errors,

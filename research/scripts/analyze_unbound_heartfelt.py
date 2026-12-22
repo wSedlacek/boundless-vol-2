@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Generate documentary statistics, inspectable case studies, and a chart artifact."""
 import argparse
-from collections import Counter
 import html
 import json
 from pathlib import Path

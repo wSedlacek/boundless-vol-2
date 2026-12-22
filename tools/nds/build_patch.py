@@ -46,10 +46,8 @@ from tools.nds.patch_features import (
     PAYLOAD_ADDR, ARENALO_ARM9_ADDR, NDS_HEAP1_SIZE_ADDR, NDS_HEAP1_COL_SIZE, NDS_HEAP1_NEW_SIZE,
     OW_OLD_AL6_BASE, OW_AL6_SIZE, OW_OLD_AL7_BASE, OW_AL7_SIZE, OW_OLD_BSS_BASE, OW_BSS_SIZE,
     OW_NEW_AL6_BASE, OW_NEW_AL7_BASE, OW_NEW_BSS_BASE,
-    OW_AL4_V9_TO_V10, OW_AL4_HOOK_ADDR,
-    DEF_MOVES_BASE, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE, DEF_MOVE_BLOBS,
-    DEF_CUSTOM_RAM_LO, DEF_CUSTOM_RAM_HI, DEF_002_MOVE_INDICES, DEF_024_TM_INDICES,
-    JUKEBOX_ADDR, JUKEBOX_MAX_SIZE,
+    OW_AL4_V9_TO_V10, DEF_MOVES_BASE, DEF_MOVES_TOTAL_SIZE, DEF_MOVES_BSS_SIZE, DEF_MOVE_BLOBS,
+    DEF_CUSTOM_RAM_LO, DEF_CUSTOM_RAM_HI, JUKEBOX_ADDR, JUKEBOX_MAX_SIZE,
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
     LAYER1_FEATURES, validate_feature_registry, collect_hooks,
 )
@@ -2105,7 +2103,6 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     """
     base_ram = rom_col.arm9RamAddress
     assert base_ram == 0x02004000
-    def_moves_base = DEF_MOVES_BASE
 
     # Parse clean BB2 v1.1.0, OST v1.1.0, Definitive v1.1.0.5, and Collection r29.1 ARM9 autoloads
     a9_clean = blz_decompress(bytes(rom_clean.arm9))
@@ -2178,7 +2175,6 @@ def patch_arm9(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     assert al4_addr == 0x021FD080 == segs_clean[4][0] == segs_ost[4][0] == segs_def[4][0]
     al4_clean = segs_clean[4][1]
     al4_ost   = segs_ost[4][1]
-    al4_def   = segs_def[4][1]
     al4_col   = segs_col[4][1]
     assert len(al4_clean) == len(al4_col) == 0x24A74 and len(al4_ost) == 0x250E4
     ost_in_place = 0
@@ -2350,7 +2346,6 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
     ost_ov36_comp = base64.b64decode(ost_v11['overlay'])
     assert hashlib.sha256(ost_ov36_comp).hexdigest() == ost_v11['newOverlayHash']
     ost_ov36_decomp = blz_decompress(ost_ov36_comp)
-    def_moves_base = DEF_MOVES_BASE
 
     tbl = bytearray(rom_col.arm9OverlayTable)
     tbl_clean = rom_clean.arm9OverlayTable

@@ -8,7 +8,6 @@ in research/romhack_analysis.sqlite, grouped by creator school:
   - Tactical Nuzlocke / Modern (Cascade White 2, Sterling Silver, Radical Red 4.1, Luminescent Platinum, VW+, EK)
 """
 import sqlite3
-from collections import Counter
 
 from research.scripts.init_db import DEFAULT_DB_PATH
 

@@ -38,7 +38,7 @@ make install-3ds LOCAL_3D_BGS=1
 make 3ds-cia                   # incremental ELF + smart CIA update (~4s repackage if RomFS unchanged)
 make 3ds-elf                   # incremental resident ELF only
 make 3ds-debug                 # debug resident ELF
-make boundless-status          # check NDS <-> staged 3DS CIA sync status
+make 3ds-status                # check NDS <-> staged 3DS CIA sync status
 
 # Release build pinning cryptographic .xdelta patch stages (always Definitive Edition 3D backgrounds)
 python3 tools/port/boundless_bridge.py sync --rebuild-elf --xdelta
@@ -119,4 +119,4 @@ python3 tools/port/deploy_resident.py --game black2 --source-save /path/to/save.
 
 ## End-to-End Boundless Vol. II Integration
 
-For a full NDS → 3DS Vol. II update in the unified monorepo, follow [build-and-verify](../build-and-verify/SKILL.md) and run `make boundless-full` (which rebuilds Vol. I / Vol. II NDS ROMs, emits `build/handoff.json`, updates the 3DS ELF, and builds the direct-ROM CIA), or `make boundless-sync && make boundless-cia` when the NDS ROM is already built.
+For a full NDS → 3DS Vol. II update in the unified monorepo, follow [build-and-verify](../build-and-verify/SKILL.md) and run `make 3ds` (which rebuilds Vol. I / Vol. II NDS ROMs, emits `build/handoff.json`, updates the 3DS ELF, and builds the direct-ROM CIA), or `make 3ds-cia` when the NDS ROM is already built.

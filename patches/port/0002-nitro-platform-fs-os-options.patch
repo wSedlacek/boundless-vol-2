@@ -1,5 +1,18 @@
+diff --git a/port/nitro/arm7/src/snd_seq.c b/port/nitro/arm7/src/snd_seq.c
+index c4f67d20ac..3453687d90 100644
+--- a/port/nitro/arm7/src/snd_seq.c
++++ b/port/nitro/arm7/src/snd_seq.c
+@@ -525,7 +525,7 @@ static s32 ReadVar(SNDTrack *track_p)
+ 
+ static s32 ReadArg(SNDTrack *track_p, SNDPlayer *player_p, SNDSeqArgType argType)
+ {
+-    s32 var;
++    s32 var = 0;
+ 
+     switch (argType) {
+     case SEQ_ARG_U8:
 diff --git a/port/nitro/include/nitro_port.h b/port/nitro/include/nitro_port.h
-index 2a7c1aa..e3f8363 100644
+index 2a7c1aa11f..e3f836396a 100644
 --- a/port/nitro/include/nitro_port.h
 +++ b/port/nitro/include/nitro_port.h
 @@ -219,6 +219,7 @@ int NitroPort_DmaHBlankArmed(void);
@@ -22,7 +35,7 @@ index 2a7c1aa..e3f8363 100644
  
  /* The 3DS main loop supplies DS bottom-screen coordinates once per frame.
 diff --git a/port/nitro/include/nitro_port_fs.h b/port/nitro/include/nitro_port_fs.h
-index 0ea455c..47468be 100644
+index 0ea455cb90..47468beea1 100644
 --- a/port/nitro/include/nitro_port_fs.h
 +++ b/port/nitro/include/nitro_port_fs.h
 @@ -55,6 +55,7 @@ void NitroPort_PakDiskStats(uint32_t *reads, uint64_t *bytes);
@@ -34,7 +47,7 @@ index 0ea455c..47468be 100644
  /* A read-ahead (the platform's thread): the pack's lock, taken around every
   * read (no-ops unless the platform defines them), the hook told of each
 diff --git a/port/nitro/include/nitro_port_options.h b/port/nitro/include/nitro_port_options.h
-index c640bc2..f439920 100644
+index c640bc2809..f439920bf6 100644
 --- a/port/nitro/include/nitro_port_options.h
 +++ b/port/nitro/include/nitro_port_options.h
 @@ -1,59 +1,114 @@
@@ -193,7 +206,7 @@ index c640bc2..f439920 100644
  
  #endif /* NITRO_PORT_OPTIONS_H */
 diff --git a/port/nitro/include/nitro_port_speed.h b/port/nitro/include/nitro_port_speed.h
-index ef86961..e8932f9 100644
+index ef86961dbc..e8932f9e29 100644
 --- a/port/nitro/include/nitro_port_speed.h
 +++ b/port/nitro/include/nitro_port_speed.h
 @@ -55,12 +55,11 @@ int NitroPort_SpeedComposeEvery(void);
@@ -215,7 +228,7 @@ index ef86961..e8932f9 100644
  
  /* As at the start (for the tests). */
 diff --git a/port/nitro/src/platform/3ds.c b/port/nitro/src/platform/3ds.c
-index deccff0..f7d89c6 100644
+index deccff08c8..f7d89c6de6 100644
 --- a/port/nitro/src/platform/3ds.c
 +++ b/port/nitro/src/platform/3ds.c
 @@ -9,6 +9,7 @@
@@ -925,7 +938,7 @@ index deccff0..f7d89c6 100644
 +    return out;
 +}
 diff --git a/port/nitro/src/platform/host.c b/port/nitro/src/platform/host.c
-index 96be387..25a2839 100644
+index 96be387cec..25a2839987 100644
 --- a/port/nitro/src/platform/host.c
 +++ b/port/nitro/src/platform/host.c
 @@ -171,3 +171,195 @@ void NitroPort_ThreadCensus(const char *why)
@@ -1125,7 +1138,7 @@ index 96be387..25a2839 100644
 +void NitroPortPlatform_ExtDataClose(void) {}
 +uint8_t NitroPortPlatform_BatteryLevel(void) { return 5; }
 diff --git a/port/nitro/src/platform/net_3ds.c b/port/nitro/src/platform/net_3ds.c
-index 396c9b7..30444ba 100644
+index 396c9b77fe..30444baa4a 100644
 --- a/port/nitro/src/platform/net_3ds.c
 +++ b/port/nitro/src/platform/net_3ds.c
 @@ -922,34 +922,39 @@ static void packet_in(const uint8_t *f, uint32_t len)
@@ -1202,7 +1215,7 @@ index 396c9b7..30444ba 100644
  {
      (void)arg;
 diff --git a/port/nitro/src/port_card.c b/port/nitro/src/port_card.c
-index f33c481..d8f325c 100644
+index f33c48193b..d8f325cf35 100644
 --- a/port/nitro/src/port_card.c
 +++ b/port/nitro/src/port_card.c
 @@ -10,6 +10,8 @@
@@ -2013,8 +2026,21 @@ index f33c481..d8f325c 100644
 +{
 +    return sSavePath;
 +}
+diff --git a/port/nitro/src/port_dma.c b/port/nitro/src/port_dma.c
+index 2a135aff57..59cefdbb4d 100644
+--- a/port/nitro/src/port_dma.c
++++ b/port/nitro/src/port_dma.c
+@@ -92,7 +92,7 @@ static void Transfer(u32 dmaNo, u32 cnt)
+     if (unit == 4 && destStep == 0 && srcStep == 4 &&
+         dest >= (u32)REG_GXFIFO_ADDR && dest < (u32)REG_GXFIFO_ADDR + 0x40) {
+         /* Geometry into the 3D FIFO: in one go. */
+-        NitroPort_GxFifoWords((const u32 *)src, count);
++        NitroPort_GxFifoWords((const uint32_t *)src, count);
+         src += count * 4u;
+     } else if (unit == 4) {
+         for (i = 0; i < count; i++) {
 diff --git a/port/nitro/src/port_fs.c b/port/nitro/src/port_fs.c
-index 86660b9..6f09f87 100644
+index 86660b9b35..bb2d9ccc47 100644
 --- a/port/nitro/src/port_fs.c
 +++ b/port/nitro/src/port_fs.c
 @@ -10,6 +10,9 @@
@@ -2035,7 +2061,14 @@ index 86660b9..6f09f87 100644
  #include <string.h>
  
  #define MANIFEST_MAX_BYTES (2u * 1024u * 1024u)
-@@ -31,12 +35,49 @@ typedef struct {
+@@ -26,17 +30,54 @@
+ 
+ typedef struct {
+     char *path;
+-    u32 id;
+-    u32 size;
++    uint32_t id;
++    uint32_t size;
  } RomPath;
  
  static Pak *sPak;
@@ -2095,6 +2128,24 @@ index 86660b9..6f09f87 100644
  }
  
  BOOL NitroPort_IsPakOpen(void)
+@@ -126,7 +170,7 @@ invalid:
+     return 0;
+ }
+ 
+-static int parse_u32(const char **p, u32 *out)
++static int parse_u32(const char **p, uint32_t *out)
+ {
+     unsigned long long value = 0;
+     const char *s = space(*p);
+@@ -243,7 +287,7 @@ static PakResult load_paths(const char *manifest_path, Pak *pak,
+     while (*p != ']') {
+         RomPath entry;
+         RomPath *new_paths;
+-        u32 size;
++        uint32_t size;
+         if (!parse_entry(&p, &entry)) {
+             free(entry.path);
+             goto done;
 @@ -299,6 +343,11 @@ __attribute__((weak)) void NitroPort_FileMissing(const char *path)
      NitroPort_Log("[nitro] the game asked for a file that isn't in the data pack: %s", path);
  }
@@ -3214,7 +3265,7 @@ index 86660b9..6f09f87 100644
      for (i = 0; i < sMissCount && sMiss[i].id != id; i++) {
      }
      if (i == sMissCount) {
-@@ -1439,37 +1913,73 @@ static void miss_note(u32 id, u32 card, u64 nanos, u32 bytes)
+@@ -1439,44 +1913,80 @@ static void miss_note(u32 id, u32 card, u64 nanos, u32 bytes)
          memset(&sMiss[i], 0, sizeof(sMiss[i]));
          sMiss[i].id = id;
      }
@@ -3306,6 +3357,14 @@ index 86660b9..6f09f87 100644
      sMissCount = 0;
  }
  
+ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
+ {
+     size_t i;
+-    u32 size;
++    uint32_t size;
+     if (command == FS_COMMAND_ACTIVATE || command == FS_COMMAND_IDLE ||
+         command == FS_COMMAND_SUSPEND || command == FS_COMMAND_RESUME)
+         return FS_RESULT_SUCCESS;
 @@ -1490,17 +2000,31 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
           * asks for the root this way). */
          if (file->arg.findPath.isDirectory ||
@@ -3467,7 +3526,7 @@ index 86660b9..6f09f87 100644
      }
      case FS_COMMAND_WRITEFILE:
 diff --git a/port/nitro/src/port_log.c b/port/nitro/src/port_log.c
-index 152dcee..d49606d 100644
+index 152dcee36f..d49606dc93 100644
 --- a/port/nitro/src/port_log.c
 +++ b/port/nitro/src/port_log.c
 @@ -6,6 +6,9 @@
@@ -3508,7 +3567,7 @@ index 152dcee..d49606d 100644
  
  BOOL NitroPort_WasReported(const char *what)
 diff --git a/port/nitro/src/port_memory.c b/port/nitro/src/port_memory.c
-index 5674cd3..dd85763 100644
+index 5674cd363b..dd85763561 100644
 --- a/port/nitro/src/port_memory.c
 +++ b/port/nitro/src/port_memory.c
 @@ -50,8 +50,29 @@ unsigned char NitroPort_LcdcVram[0xA4000] __attribute__((aligned(4096)));
@@ -3587,7 +3646,7 @@ index 5674cd3..dd85763 100644
 +    }
  }
 diff --git a/port/nitro/src/port_nvram.c b/port/nitro/src/port_nvram.c
-index 5d5c69a..6b348b7 100644
+index 5d5c69ade3..6b348b75a7 100644
 --- a/port/nitro/src/port_nvram.c
 +++ b/port/nitro/src/port_nvram.c
 @@ -22,6 +22,10 @@
@@ -3728,7 +3787,7 @@ index 5d5c69a..6b348b7 100644
  
  static void make_flash(void)
 diff --git a/port/nitro/src/port_options.c b/port/nitro/src/port_options.c
-index a887a20..5de7f32 100644
+index a887a205e4..5de7f32762 100644
 --- a/port/nitro/src/port_options.c
 +++ b/port/nitro/src/port_options.c
 @@ -1,86 +1,144 @@
@@ -4737,7 +4796,7 @@ index a887a20..5de7f32 100644
 +    }
 +}
 diff --git a/port/nitro/src/port_os.c b/port/nitro/src/port_os.c
-index 9440e7a..5b05b88 100644
+index 9440e7abb4..5b05b88700 100644
 --- a/port/nitro/src/port_os.c
 +++ b/port/nitro/src/port_os.c
 @@ -157,6 +157,8 @@ void NitroPort_HBlankLines(void)
@@ -4807,7 +4866,7 @@ index 9440e7a..5b05b88 100644
  }
  
 diff --git a/port/nitro/src/port_overlay.c b/port/nitro/src/port_overlay.c
-index c2e91b0..63de91c 100644
+index c2e91b0343..63de91c7a0 100644
 --- a/port/nitro/src/port_overlay.c
 +++ b/port/nitro/src/port_overlay.c
 @@ -38,6 +38,9 @@ static const NitroPortOverlay *sOverlays;
@@ -4996,7 +5055,7 @@ index c2e91b0..63de91c 100644
  {
      switch (sOverlays[id].region) {
 diff --git a/port/nitro/src/port_platform.h b/port/nitro/src/port_platform.h
-index 4765cea..0277f11 100644
+index 4765cea9c2..0277f1156b 100644
 --- a/port/nitro/src/port_platform.h
 +++ b/port/nitro/src/port_platform.h
 @@ -75,4 +75,33 @@ uint64_t NitroPortPlatform_WorkTicks(void);
@@ -5034,7 +5093,7 @@ index 4765cea..0277f11 100644
 +
  #endif
 diff --git a/port/nitro/src/port_pm.c b/port/nitro/src/port_pm.c
-index c01b24a..80a7434 100644
+index c01b24aa83..80a74348b3 100644
 --- a/port/nitro/src/port_pm.c
 +++ b/port/nitro/src/port_pm.c
 @@ -14,6 +14,8 @@
@@ -5075,7 +5134,7 @@ index c01b24a..80a7434 100644
          break;
      case PM_REQ_SET_AMP:
 diff --git a/port/nitro/src/port_sound_chip.c b/port/nitro/src/port_sound_chip.c
-index f028c00..f7f3f72 100644
+index f028c009aa..f7f3f727db 100644
 --- a/port/nitro/src/port_sound_chip.c
 +++ b/port/nitro/src/port_sound_chip.c
 @@ -82,25 +82,45 @@ static const uint16_t sStep[89] = {
@@ -5675,7 +5734,7 @@ index f028c00..f7f3f72 100644
                  stereo[2u * (at + i)] = saturate(outputL);
                  stereo[2u * (at + i) + 1u] = saturate(outputR);
 diff --git a/port/nitro/src/port_speed.c b/port/nitro/src/port_speed.c
-index 88ce330..7183c33 100644
+index 88ce330bb6..7183c3379a 100644
 --- a/port/nitro/src/port_speed.c
 +++ b/port/nitro/src/port_speed.c
 @@ -12,19 +12,19 @@
@@ -5775,7 +5834,7 @@ index 88ce330..7183c33 100644
              set_every(sEvery - 1);
              sTrial = TRIAL;
 diff --git a/port/nitro/src/port_timer.c b/port/nitro/src/port_timer.c
-index 3937d75..390dd8b 100644
+index 3937d75cf2..390dd8ba83 100644
 --- a/port/nitro/src/port_timer.c
 +++ b/port/nitro/src/port_timer.c
 @@ -260,21 +260,46 @@ void NitroPort_SpinDump(void)
@@ -5832,7 +5891,7 @@ index 3937d75..390dd8b 100644
  
  void NitroPort_TimerSetReload(int id, u16 count)
 diff --git a/port/nitro/src/pxi.c b/port/nitro/src/pxi.c
-index 06b5ec9..d88258f 100644
+index 06b5ec92e9..d88258f0c2 100644
 --- a/port/nitro/src/pxi.c
 +++ b/port/nitro/src/pxi.c
 @@ -26,6 +26,8 @@

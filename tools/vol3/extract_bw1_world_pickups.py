@@ -32,7 +32,7 @@ import ndspy.rom  # noqa: E402
 import build_vol3_pak  # noqa: E402
 from tools.vol3.teams import act_one_teams  # noqa: E402
 from tools.vol3.trainer_profiles import personal_stats, upgrade_route_party  # noqa: E402
-from guide_maps import FLOORS, SHARED, map_key  # noqa: E402
+from guide_maps import FLOORS, map_key  # noqa: E402
 from research.scripts.ingest_nds_roms import decode_gen5_text  # noqa: E402
 
 OUT_PATH = ROOT / "data" / "vol3" / "bw1_world_pickups.json"

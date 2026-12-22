@@ -3,8 +3,6 @@
 Seed creator design-intent notes (design_notes) and representative milestone curriculum
 examples (milestone_curriculum) gathered from official docs, changelogs, and design essays.
 """
-import json
-import sqlite3
 
 from research.scripts.init_db import init_db, DEFAULT_DB_PATH
 

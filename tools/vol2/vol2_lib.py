@@ -17,7 +17,6 @@ from __future__ import annotations
 import json
 import re
 import struct
-from dataclasses import dataclass
 from pathlib import Path
 import ndspy.rom
 import ndspy.narc

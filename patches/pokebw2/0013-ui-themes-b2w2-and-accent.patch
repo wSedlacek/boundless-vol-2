@@ -1,5 +1,5 @@
 diff --git a/include/gfl/archive/archive_arc_util.h b/include/gfl/archive/archive_arc_util.h
-index 1b4375b..135d535 100644
+index 1b4375be30..135d535f1d 100644
 --- a/include/gfl/archive/archive_arc_util.h
 +++ b/include/gfl/archive/archive_arc_util.h
 @@ -49,6 +49,12 @@ void GFL_G2DIOLoadArcNCLRDefault(ArcTool *arc, u32 fileId, u32 type, u32 offset,
@@ -16,7 +16,7 @@ index 1b4375b..135d535 100644
  void *GFL_G2DIOReadBGNCGR(u32 arcId, u32 fileId, BOOL compressed, NNSG2dCharacterData **character, HeapID heapId);
  void *GFL_G2DIOReadBGNCGRArc(ArcTool *arc, u32 fileId, BOOL compressed, NNSG2dCharacterData **character, HeapID heapId);
 diff --git a/include/gfl/graphics/graphics_cell_actor.h b/include/gfl/graphics/graphics_cell_actor.h
-index 4309e3c..009825b 100644
+index 4309e3cd58..009825ba6b 100644
 --- a/include/gfl/graphics/graphics_cell_actor.h
 +++ b/include/gfl/graphics/graphics_cell_actor.h
 @@ -266,6 +266,12 @@ u32 CellActorSystem_LoadPltt(ArcTool *arc, u32 fileId, u32 vramType, u16 offset,
@@ -33,7 +33,7 @@ index 4309e3c..009825b 100644
  void CellActorSystem_FreePltt(u32 palette);
  // Replace the data of a loaded palette, count palettes of it or all when 0
 diff --git a/src/app/bag/bag_item_menu_display.c b/src/app/bag/bag_item_menu_display.c
-index 00af2c3..df8922d 100644
+index 00af2c3d99..df8922d44f 100644
 --- a/src/app/bag/bag_item_menu_display.c
 +++ b/src/app/bag/bag_item_menu_display.c
 @@ -303,6 +303,10 @@ void ItemMenuDisplay_ShowBGs(void) {
@@ -101,7 +101,7 @@ index 00af2c3..df8922d 100644
      GFL_G2DIOLoadNSCRSync(arc, 7, 4, 0, CHAR_POSITION(work->bg4Chars), 0, FALSE, work->heapId);
      ItemMenuDisplay_LoadBagPicture(work, arc);
 diff --git a/src/app/battle_recorder/battle_recorder_record_select.c b/src/app/battle_recorder/battle_recorder_record_select.c
-index 65ea972..e980045 100644
+index 65ea972960..e980045658 100644
 --- a/src/app/battle_recorder/battle_recorder_record_select.c
 +++ b/src/app/battle_recorder/battle_recorder_record_select.c
 @@ -1356,6 +1356,10 @@ static void BattleRecordSelect_ClearBG(BattleRecordSelectParam *param, BattleRec
@@ -135,7 +135,7 @@ index 65ea972..e980045 100644
      loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, 4, 0, 0, FALSE, heapId);
      GFL_ArcToolFree(arc);
 diff --git a/src/app/c_gear/c_gear.c b/src/app/c_gear/c_gear.c
-index a4a31c7..a9e7db9 100644
+index d85d9b4422..055a649c3c 100644
 --- a/src/app/c_gear/c_gear.c
 +++ b/src/app/c_gear/c_gear.c
 @@ -263,6 +263,9 @@ struct CGearSw {
@@ -254,7 +254,7 @@ index a4a31c7..a9e7db9 100644
      work->objResource[1] = CellActorSystem_LoadChars(work->arc, 16, FALSE, 1, work->heapId);
      work->objResource[2] =
          CellActorSystem_LoadChars(work->arc, work->gender * SKIN_COUNT + work->skin + 19, FALSE, 1, work->heapId);
-@@ -1589,7 +1638,11 @@ static void CGearSw_AddPanelTask(CGearSw *work, u8 appear, u8 panel, u8 color, u
+@@ -1593,7 +1642,11 @@ static void CGearSw_AddPanelTask(CGearSw *work, u8 appear, u8 panel, u8 color, u
      task->target = 0;
      task->step = 2;
      CGearSw_LoadPanelColors(work, panel, color);
@@ -266,7 +266,7 @@ index a4a31c7..a9e7db9 100644
      if (counter != NULL) {
          task->counter = counter;
          (*task->counter)++;
-@@ -1605,7 +1658,11 @@ static void CGearSw_PanelTask(TCBEx *task, void *data) {
+@@ -1609,7 +1662,11 @@ static void CGearSw_PanelTask(TCBEx *task, void *data) {
      int index;
  
      colors[0] = 0x7fff;
@@ -278,7 +278,7 @@ index a4a31c7..a9e7db9 100644
      switch (panelTask->seq) {
      case PANEL_TASK_DELAY:
          if (panelTask->delay-- == 0) {
-@@ -1852,7 +1909,11 @@ static void CGearSw_BlendPanels(CGearSw *work) {
+@@ -1856,7 +1913,11 @@ static void CGearSw_BlendPanels(CGearSw *work) {
  
      CGearSw_LoadColors(work);
      for (i = 0; i < PANEL_COUNT; i++) {
@@ -290,7 +290,7 @@ index a4a31c7..a9e7db9 100644
      }
  }
  
-@@ -1954,7 +2015,15 @@ static void CGearSw_SetDragging(CGearSw *work, int marker, BOOL dragging) {
+@@ -1958,7 +2019,15 @@ static void CGearSw_SetDragging(CGearSw *work, int marker, BOOL dragging) {
  static void CGearSw_InitGraphics(CGearSw *work, BOOL startup) {
      int i;
  
@@ -307,7 +307,7 @@ index a4a31c7..a9e7db9 100644
      for (i = 0; i < PANEL_COUNT + 1; i++) {
          work->panels[i] = CGearSettings_GetPanel(work->settings, (u8)i);
 diff --git a/src/app/c_gear/c_gear_help.c b/src/app/c_gear/c_gear_help.c
-index 9027e57..b514452 100644
+index 9027e5781b..b514452dde 100644
 --- a/src/app/c_gear/c_gear_help.c
 +++ b/src/app/c_gear/c_gear_help.c
 @@ -334,6 +334,10 @@ static void CGearHelp_CreateBG(const BGSetup *setup, u8 bg, u8 mode) {
@@ -340,7 +340,7 @@ index 9027e57..b514452 100644
      help->cellAnims[0] = CellActorSystem_LoadCellAnims(arc, 17, 18, help->heapId);
      help->chars[1] = CellActorSystem_LoadChars(arc, 19, FALSE, CELL_ACTOR_VRAM_SUB, help->heapId);
 diff --git a/src/app/c_gear/c_gear_no_c_gear.c b/src/app/c_gear/c_gear_no_c_gear.c
-index eb9298e..4a2c494 100644
+index eb9298e5b7..4a2c494977 100644
 --- a/src/app/c_gear/c_gear_no_c_gear.c
 +++ b/src/app/c_gear/c_gear_no_c_gear.c
 @@ -96,11 +96,24 @@ static void NoGear_SetFunction(NoGearWork *work, NoGearFunction func, int line)
@@ -369,7 +369,7 @@ index eb9298e..4a2c494 100644
      GFL_G2DIOLoadNSCRSync(arc, 3, 6, 0, (u16)work->chars, 0, FALSE, work->heapId);
      GFL_ArcToolFree(arc);
 diff --git a/src/app/c_gear/c_gear_power_on_off.c b/src/app/c_gear/c_gear_power_on_off.c
-index e70655c..644da7b 100644
+index e70655caa0..644da7b34d 100644
 --- a/src/app/c_gear/c_gear_power_on_off.c
 +++ b/src/app/c_gear/c_gear_power_on_off.c
 @@ -251,6 +251,10 @@ static void CGearPowerOnOff_Exit(CGearPowerOnOff *work) {
@@ -401,7 +401,7 @@ index e70655c..644da7b 100644
      GFL_G2DIOLoadNSCRSync(arc, 3, 6, 0, (u16)work->bgChars, 0, FALSE, heapId);
      GFL_ArcToolFree(arc);
 diff --git a/src/app/marine_tube/marine_tube_board.c b/src/app/marine_tube/marine_tube_board.c
-index 0412411..6609c4f 100644
+index 0412411a6a..6609c4fa90 100644
 --- a/src/app/marine_tube/marine_tube_board.c
 +++ b/src/app/marine_tube/marine_tube_board.c
 @@ -58,6 +58,10 @@ static void MarineTubeBoard_LoadGraphics(u16 board, HeapID heapId);
@@ -435,7 +435,7 @@ index 0412411..6609c4f 100644
      loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, BG_SUB_BACKGROUND, 0, 0, FALSE, heapId);
      GFL_ArcToolFree(arc);
 diff --git a/src/app/medal_box/medal_box.c b/src/app/medal_box/medal_box.c
-index c8136b4..a72dc74 100644
+index c8136b4201..a72dc749b9 100644
 --- a/src/app/medal_box/medal_box.c
 +++ b/src/app/medal_box/medal_box.c
 @@ -46,6 +46,9 @@
@@ -461,7 +461,7 @@ index c8136b4..a72dc74 100644
      return palette;
  }
 diff --git a/src/app/medal_box/medal_box_medal_info_viewer.c b/src/app/medal_box/medal_box_medal_info_viewer.c
-index a5cceb5..1ee98c4 100644
+index a5cceb56fb..1ee98c4a87 100644
 --- a/src/app/medal_box/medal_box_medal_info_viewer.c
 +++ b/src/app/medal_box/medal_box_medal_info_viewer.c
 @@ -34,6 +34,9 @@
@@ -491,7 +491,7 @@ index a5cceb5..1ee98c4 100644
          rank = 7;
      }
 diff --git a/src/app/pokedex/pokedex_national_pokedex_award.c b/src/app/pokedex/pokedex_national_pokedex_award.c
-index 821310a..6e42cdb 100644
+index 821310a72a..6e42cdb209 100644
 --- a/src/app/pokedex/pokedex_national_pokedex_award.c
 +++ b/src/app/pokedex/pokedex_national_pokedex_award.c
 @@ -138,6 +138,10 @@ static const NationalPokedexAwardWindowPosition sNationalPokedexAwardKanjiWindow
@@ -525,10 +525,10 @@ index 821310a..6e42cdb 100644
      loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, BG_SUB_C_GEAR, 0, 0, FALSE, heapId);
      GFL_ArcToolFree(arc);
 diff --git a/src/app/pokedex/pokedex_open.c b/src/app/pokedex/pokedex_open.c
-index 8c70e68..269bc09 100644
+index 8c43b78765..6e7bb4e352 100644
 --- a/src/app/pokedex/pokedex_open.c
 +++ b/src/app/pokedex/pokedex_open.c
-@@ -299,9 +299,38 @@ static void PokedexOpen_FreeBG(void) {
+@@ -302,9 +302,38 @@ static void PokedexOpen_FreeBG(void) {
      GFL_BGSystemFree();
  }
  
@@ -567,7 +567,7 @@ index 8c70e68..269bc09 100644
      if (getTrainerGender(data->param->playerInfo) == GENDER_MALE) {
          GFL_G2DIOLoadArcNCLRDefault(arc, 0x68, PALTYPE_MAIN_BG_EX, 0x4000, 0, HEAPID_POKEDEX_OPEN);
          GFL_G2DIOLoadArcNCLRDefault(arc, 0x68, PALTYPE_MAIN_BG_EX, 0x6000, 0, HEAPID_POKEDEX_OPEN);
-@@ -313,6 +342,7 @@ static void PokedexOpen_LoadGraphics(PokedexOpenWork *data) {
+@@ -316,6 +345,7 @@ static void PokedexOpen_LoadGraphics(PokedexOpenWork *data) {
          GFL_G2DIOLoadArcNCLRDefault(arc, 0x69, PALTYPE_SUB_BG_EX, 0x4000, 0, HEAPID_POKEDEX_OPEN);
          GFL_G2DIOLoadArcNCLRDefault(arc, 0x69, PALTYPE_SUB_BG_EX, 0x6000, 0, HEAPID_POKEDEX_OPEN);
      }
@@ -576,7 +576,7 @@ index 8c70e68..269bc09 100644
      GFL_BGSystemLoadArcNCGRStatic(arc, 0x6b, BG_COVER_SUB, 0, 0, FALSE, HEAPID_POKEDEX_OPEN);
      loadBGScreenToVramByFileNoReserveNegAlign(arc, 0x6e, BG_COVER_TOP, 0, 0, FALSE, HEAPID_POKEDEX_OPEN);
 diff --git a/src/app/pokedex/pokedex_regional_pokedex_award.c b/src/app/pokedex/pokedex_regional_pokedex_award.c
-index bb31072..803bc65 100644
+index bb31072a91..803bc65948 100644
 --- a/src/app/pokedex/pokedex_regional_pokedex_award.c
 +++ b/src/app/pokedex/pokedex_regional_pokedex_award.c
 @@ -124,6 +124,10 @@ static const RegionalPokedexAwardWindowSetup sRegionalPokedexAwardWindowSetups[W
@@ -610,7 +610,7 @@ index bb31072..803bc65 100644
      loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, BG_SUB_C_GEAR, 0, 0, FALSE, heapId);
      GFL_ArcToolFree(arc);
 diff --git a/src/app/pokemon_status/pokemon_status_system.c b/src/app/pokemon_status/pokemon_status_system.c
-index 609f5c3..408b128 100644
+index 609f5c3769..408b128c90 100644
 --- a/src/app/pokemon_status/pokemon_status_system.c
 +++ b/src/app/pokemon_status/pokemon_status_system.c
 @@ -26,6 +26,9 @@
@@ -636,7 +636,7 @@ index 609f5c3..408b128 100644
  #define NCLR_SUB_BG 3
  #else
 diff --git a/src/app/report/report.c b/src/app/report/report.c
-index 34889b1..3af5476 100644
+index 34889b1e9f..3af547658f 100644
 --- a/src/app/report/report.c
 +++ b/src/app/report/report.c
 @@ -294,11 +294,17 @@ static void Report_ReleaseBGs(void) {
@@ -659,7 +659,7 @@ index 34889b1..3af5476 100644
  #else
      GFL_G2DIOLoadArcNCLRDefault(arc, 2, PALTYPE_SUB_BG, 0, 0x60, heapId);
 diff --git a/src/app/spin_trade/spin_trade_receipt.c b/src/app/spin_trade/spin_trade_receipt.c
-index 2202fc9..a9513b6 100644
+index 2202fc98ed..a9513b6839 100644
 --- a/src/app/spin_trade/spin_trade_receipt.c
 +++ b/src/app/spin_trade/spin_trade_receipt.c
 @@ -643,6 +643,10 @@ static void SpinTradeReceipt_ExitBG(void) {
@@ -691,7 +691,7 @@ index 2202fc9..a9513b6 100644
      loadBGScreenToVramByNarcNoReserveNegAlign(ARCID_C_GEAR, 3, 6, 0, 0, FALSE, HEAPID_SPIN_TRADE);
      LoadSystemMessageBox(0, 1, 10, 0, HEAPID_SPIN_TRADE);
 diff --git a/src/app/trainer_card/trainer_card.c b/src/app/trainer_card/trainer_card.c
-index 11b4675..b541775 100644
+index 11b4675f3b..b541775eda 100644
 --- a/src/app/trainer_card/trainer_card.c
 +++ b/src/app/trainer_card/trainer_card.c
 @@ -40,6 +40,9 @@
@@ -783,7 +783,7 @@ index 11b4675..b541775 100644
          }
      }
 diff --git a/src/app/trial_house/trial_house_award.c b/src/app/trial_house/trial_house_award.c
-index de4c58c..ec7fefb 100644
+index de4c58c1d5..ec7fefb5d4 100644
 --- a/src/app/trial_house/trial_house_award.c
 +++ b/src/app/trial_house/trial_house_award.c
 @@ -181,6 +181,10 @@ static const TrialHouseAwardRankInfo sTrialHouseAwardRankInfos[RANK_COUNT] = {
@@ -817,10 +817,10 @@ index de4c58c..ec7fefb 100644
      loadBGScreenToVramByFileNoReserveNegAlign(arc, 3, BG_SUB_C_GEAR, 0, 0, FALSE, heapId);
      GFL_ArcToolFree(arc);
 diff --git a/src/battle/select/select_bag_main.c b/src/battle/select/select_bag_main.c
-index 17966e9..4a66c52 100644
+index 069bfd5d4a..edea2681dc 100644
 --- a/src/battle/select/select_bag_main.c
 +++ b/src/battle/select/select_bag_main.c
-@@ -794,13 +794,20 @@ static void BattleBagMain_ExitBG(void) {
+@@ -804,13 +804,20 @@ static void BattleBagMain_ExitBG(void) {
      GFL_BGSystemReleaseBG(7);
  }
  
@@ -843,10 +843,10 @@ index 17966e9..4a66c52 100644
  #else
      PaletteFade_LoadArcNCLR(work->paletteFade, arc, 1, work->param->heapId, PALFADE_BUFFER_SUB_BG, 0xe0, 0);
 diff --git a/src/battle/select/select_party_list_main.c b/src/battle/select/select_party_list_main.c
-index 0bd9853..352855a 100644
+index 4b6e33d2b4..c13c16c958 100644
 --- a/src/battle/select/select_party_list_main.c
 +++ b/src/battle/select/select_party_list_main.c
-@@ -1089,6 +1089,10 @@ static void BattlePartyListMain_ExitBG(void) {
+@@ -1100,6 +1100,10 @@ static void BattlePartyListMain_ExitBG(void) {
      GFL_BGSystemReleaseBG(7);
  }
  
@@ -857,7 +857,7 @@ index 0bd9853..352855a 100644
  static void BattlePartyListMain_LoadGraphics(BattlePartyListWork *work) {
      ArcTool *arc;
      NNSG2dScreenData *scrn;
-@@ -1102,7 +1106,10 @@ static void BattlePartyListMain_LoadGraphics(BattlePartyListWork *work) {
+@@ -1113,7 +1117,10 @@ static void BattlePartyListMain_LoadGraphics(BattlePartyListWork *work) {
      buf = GFL_G2DIOReadNSCRArc(arc, 17, TRUE, &scrn, work->param->heapId);
      BattlePartyListAnim_CutPageScrn(work, scrn->rawData);
      GFL_HeapFree(buf);
@@ -870,7 +870,7 @@ index 0bd9853..352855a 100644
  #else
      PaletteFade_LoadNCLR(work->paletteFade, 99, 19, work->param->heapId, PALFADE_BUFFER_SUB_BG, 0x1e0, 0);
 diff --git a/src/battle/select/select_vs_multi_list.c b/src/battle/select/select_vs_multi_list.c
-index 3ded13d..b5ae3c7 100644
+index 3ded13d134..b5ae3c774a 100644
 --- a/src/battle/select/select_vs_multi_list.c
 +++ b/src/battle/select/select_vs_multi_list.c
 @@ -1,6 +1,9 @@
@@ -895,7 +895,7 @@ index 3ded13d..b5ae3c7 100644
  #else
      GFL_G2DIOLoadArcNCLRDefault(arc, 19, 0, 0, 0, BG_HEAP);
 diff --git a/src/battle/view/view_gauge.c b/src/battle/view/view_gauge.c
-index ba8a267..4ed766c 100644
+index ba8a267263..4ed766c837 100644
 --- a/src/battle/view/view_gauge.c
 +++ b/src/battle/view/view_gauge.c
 @@ -3,6 +3,9 @@
@@ -921,10 +921,10 @@ index ba8a267..4ed766c 100644
  #define GAUGE_PALETTE_FILE_BACK 0x1b1
  #else
 diff --git a/src/battle/view/view_input.c b/src/battle/view/view_input.c
-index 951e4e6..1122434 100644
+index ea28612f62..fd00095a82 100644
 --- a/src/battle/view/view_input.c
 +++ b/src/battle/view/view_input.c
-@@ -186,8 +186,14 @@ struct BattleViewInput {
+@@ -198,8 +198,14 @@ struct BattleViewInput {
  
  #define BATTLE_VIEW_INPUT_TYPE_COUNT 22
  
@@ -941,7 +941,7 @@ index 951e4e6..1122434 100644
  #else
  #define BATTLE_VIEW_INPUT_BG_PALETTE_FILE 0x167
 diff --git a/src/communication/xtransceiver/comm/comm_draw.c b/src/communication/xtransceiver/comm/comm_draw.c
-index 12e10f9..6c46a8e 100644
+index 12e10f9f14..6c46a8e10f 100644
 --- a/src/communication/xtransceiver/comm/comm_draw.c
 +++ b/src/communication/xtransceiver/comm/comm_draw.c
 @@ -1,5 +1,8 @@
@@ -965,7 +965,7 @@ index 12e10f9..6c46a8e 100644
  #else
  #define XTRANSCEIVER_COMM_DRAW_DEFAULT_COLOR 0xffff
 diff --git a/src/communication/xtransceiver/comm/comm_system.c b/src/communication/xtransceiver/comm/comm_system.c
-index 884f753..2dafe71 100644
+index 884f7539f5..2dafe71cfb 100644
 --- a/src/communication/xtransceiver/comm/comm_system.c
 +++ b/src/communication/xtransceiver/comm/comm_system.c
 @@ -549,6 +549,10 @@ static void CommXtransceiver_CreateBG(const BGSetup *setup, u8 bg, u8 mode) {
@@ -1025,7 +1025,7 @@ index 884f753..2dafe71 100644
  }
  
 diff --git a/src/communication/xtransceiver/local/local_util.c b/src/communication/xtransceiver/local/local_util.c
-index b00b2ba..c20b769 100644
+index b00b2baba3..c20b769267 100644
 --- a/src/communication/xtransceiver/local/local_util.c
 +++ b/src/communication/xtransceiver/local/local_util.c
 @@ -238,12 +238,29 @@ u32 LocalXtransceiverUtil_GetTime(GameData *gameData) {
@@ -1067,7 +1067,7 @@ index b00b2ba..c20b769 100644
      loadBGScreenToVramByFileNoReserveNegAlign(arc, 14, BG_SUB_NOISE, 0, 0, FALSE, heapId);
      GFL_BGSystemLoadScript(BG_SUB_NOISE);
 diff --git a/src/demo/intro/intro_command.c b/src/demo/intro/intro_command.c
-index c0fbbaf..d2c7547 100644
+index c0fbbaf00a..d2c754750e 100644
 --- a/src/demo/intro/intro_command.c
 +++ b/src/demo/intro/intro_command.c
 @@ -72,8 +72,14 @@ typedef BOOL (*IntroCommandFunction)(IntroCommand *cmd, IntroCommandWork *work,
@@ -1087,7 +1087,7 @@ index c0fbbaf..d2c7547 100644
  #else
  #define BG_PALETTE_FILE 1
 diff --git a/src/demo/intro/intro_g3d.c b/src/demo/intro/intro_g3d.c
-index 4273016..c3a1be6 100644
+index 4273016ac5..c3a1be68d8 100644
 --- a/src/demo/intro/intro_g3d.c
 +++ b/src/demo/intro/intro_g3d.c
 @@ -1,5 +1,8 @@
@@ -1132,7 +1132,7 @@ index 4273016..c3a1be6 100644
          GFL_G3DActorBindAnim(actor, INTRO_G3D_ANIM_OPEN_JOINT);
          GFL_G3DActorBindAnim(actor, INTRO_G3D_ANIM_OPEN_MATERIAL);
 diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
-index 3256192..4c9e5ac 100644
+index 3256192a1c..4c9e5acd5b 100644
 --- a/src/demo/title/title_start_menu.c
 +++ b/src/demo/title/title_start_menu.c
 @@ -1148,7 +1148,15 @@ static void StartMenu_LoadBGGraphics(void) {
@@ -1181,7 +1181,7 @@ index 3256192..4c9e5ac 100644
  
      // Where the player saved, or where the player goes next after flag 0x965 is set
 diff --git a/src/field/effect/effect_save_anim.c b/src/field/effect/effect_save_anim.c
-index 1067512..19215e0 100644
+index 1067512059..19215e0da1 100644
 --- a/src/field/effect/effect_save_anim.c
 +++ b/src/field/effect/effect_save_anim.c
 @@ -83,12 +83,25 @@ void FieldSaveAnim_Stop(FieldSaveAnim *anim) {
@@ -1211,7 +1211,7 @@ index 1067512..19215e0 100644
  }
  
 diff --git a/src/field/gimmick/gimmick_aspertia_city.c b/src/field/gimmick/gimmick_aspertia_city.c
-index c29e80f..98337f4 100644
+index c29e80f96e..98337f40cc 100644
 --- a/src/field/gimmick/gimmick_aspertia_city.c
 +++ b/src/field/gimmick/gimmick_aspertia_city.c
 @@ -1,5 +1,8 @@
@@ -1235,7 +1235,7 @@ index c29e80f..98337f4 100644
  #else
  #define GIMMICK_BG_NCLR 5
 diff --git a/src/field/gimmick/gimmick_league_center.c b/src/field/gimmick/gimmick_league_center.c
-index 8cff947..9805707 100644
+index 8cff94788b..9805707807 100644
 --- a/src/field/gimmick/gimmick_league_center.c
 +++ b/src/field/gimmick/gimmick_league_center.c
 @@ -1,5 +1,8 @@
@@ -1259,7 +1259,7 @@ index 8cff947..9805707 100644
  #else
  #define GIMMICK_BG_NCLR 5
 diff --git a/src/field/menu/menu.c b/src/field/menu/menu.c
-index 588722e..b56ae3f 100644
+index 588722ed87..b56ae3f8a2 100644
 --- a/src/field/menu/menu.c
 +++ b/src/field/menu/menu.c
 @@ -554,6 +554,10 @@ void FieldMenu_UpdateScroll(FieldMenu *menu) {
@@ -1298,7 +1298,7 @@ index 588722e..b56ae3f 100644
                  setup.cellFile = 0x1e;
                  setup.animFile = 0x29;
 diff --git a/src/field/menu/menu_place_name.c b/src/field/menu/menu_place_name.c
-index e498968..8c09795 100644
+index e498968d55..8c09795906 100644
 --- a/src/field/menu/menu_place_name.c
 +++ b/src/field/menu/menu_place_name.c
 @@ -196,6 +196,7 @@ static const CellActorSurfaceSetup sPlaceNameSurfaceSetup = { 0, 0, 256, 192, 0,
@@ -1322,7 +1322,7 @@ index e498968..8c09795 100644
          PlaceName_LoadCharFile(work, 3);
          PlaceName_LoadScreenFile(work, 5);
 diff --git a/src/field/menu/menu_place_name_letter.c b/src/field/menu/menu_place_name_letter.c
-index 9ceeeb8..b37cb92 100644
+index 9ceeeb8498..b37cb92508 100644
 --- a/src/field/menu/menu_place_name_letter.c
 +++ b/src/field/menu/menu_place_name_letter.c
 @@ -10,6 +10,9 @@
@@ -1352,7 +1352,7 @@ index 9ceeeb8..b37cb92 100644
          (*step)++;
          break;
 diff --git a/src/gfl/archive/archive_arc_util.c b/src/gfl/archive/archive_arc_util.c
-index 7f596fe..6303890 100644
+index 7f596fe48a..6303890491 100644
 --- a/src/gfl/archive/archive_arc_util.c
 +++ b/src/gfl/archive/archive_arc_util.c
 @@ -194,6 +194,12 @@ static void GFL_BGSystemLoadNSCR(void *file, u32 bg, u32 offset, u32 paletteOffs
@@ -1407,7 +1407,7 @@ index 7f596fe..6303890 100644
          switch (type) {
          case PALTYPE_MAIN_BG_EX:
 diff --git a/src/gfl/graphics/graphics_cell_actor.c b/src/gfl/graphics/graphics_cell_actor.c
-index 2983d50..310ed69 100644
+index 2983d50cb9..310ed69e0c 100644
 --- a/src/gfl/graphics/graphics_cell_actor.c
 +++ b/src/gfl/graphics/graphics_cell_actor.c
 @@ -552,6 +552,12 @@ u32 CellActorSystem_GetCharVramAddr(u32 chars, BOOL sub) {
@@ -1462,7 +1462,7 @@ index 2983d50..310ed69 100644
              pltt->szByte = count * 32;
          }
 diff --git a/src/tournament/battle_subway/battle_subway_subway_map.c b/src/tournament/battle_subway/battle_subway_subway_map.c
-index cb4f78c..fcef7eb 100644
+index cb4f78c6e6..fcef7ebecb 100644
 --- a/src/tournament/battle_subway/battle_subway_subway_map.c
 +++ b/src/tournament/battle_subway/battle_subway_subway_map.c
 @@ -61,6 +61,10 @@ static const SubwayMapBGSetup sSubBGSetups[1] = {

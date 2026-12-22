@@ -70,7 +70,8 @@ See [00_development.md](docs/operations/00_development.md) for first-time setup 
 
 ## Verifying
 
-- Before pushing, run the fast ROM-free checks for every touched area:
+- Before pushing, run `make check` (lint, imports, patch stacks, NDS payload link and the host tests below). CI also builds every 3DS variant with warnings as errors.
+- The fast ROM-free checks by area:
   - `make import-check` (3DS upstream provenance)
   - `make ci-nds` (ARM5TE syntax check + NDS/Vol. II unit tests)
   - `make ci-3ds` (3DS host tests + unified testbed + release safety + CIA recipe validation)

@@ -6,7 +6,7 @@ are used across our 21-hack SQLite database AND inside Boundless Black 2 Definit
 import json
 import re
 import sqlite3
-from collections import Counter, defaultdict
+from collections import Counter
 
 from research.scripts.init_db import DEFAULT_DB_PATH
 from research.scripts.synergy_and_story_study import fetch_team

@@ -26,11 +26,9 @@ import ndspy.rom
 from research.scripts.extract_pokedex_entries import find_rom_file
 from research.scripts.ingest_nds_roms import (
     BATTLE_FORMATS,
-    CATEGORIES,
     ENC_SLOTS,
     MILESTONE_CLASSES,
     MILESTONE_NAMES,
-    TYPES,
     build_enc_to_location_map,
     decode_gen5_text,
     parse_move,
@@ -105,7 +103,7 @@ def ingest_vanilla_black_2(con: sqlite3.Connection) -> tuple[dict, dict]:
         if len(raw) < 32:
             continue
         pidx_to_sp[sid] = (sid, 0)
-        form_base, form_cnt = struct.unpack_from('<HB', raw, 0x1C), raw[0x20]
+        form_cnt = raw[0x20]
         fbase = struct.unpack_from('<H', raw, 0x1C)[0]
         if fbase > 0 and form_cnt > 1:
             for fm in range(1, form_cnt):

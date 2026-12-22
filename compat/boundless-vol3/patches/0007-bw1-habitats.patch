@@ -1,4 +1,21 @@
+diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
+index c74d776adf..a4c1fe548a 100644
+--- a/src/app/pokedex/pokedex.c
++++ b/src/app/pokedex/pokedex.c
+@@ -558,6 +558,11 @@ static u32 Pokedex_StateAwards(PokedexWork *data) {
+     Pokedex_FreeList(data);
+     Pokedex_FreeHabitatList(data);
+     PokedexCommon_BuildHabitatSummary(habitat, summary);
++    // Before Route 1, the area cursor has no habitat marks to frame.
++    if (summary->count == 0) {
++        summary->result = AWARDS_RESULT_NATIONAL;
++        return STATE_AFTER_AWARDS;
++    }
+     QueueGameProc(data->procManager, OVERLAY_ID(304), &PokedexAreaList_ProcFunctions, summary);
+     return Pokedex_SetNextState(data, STATE_AFTER_AWARDS);
+ }
 diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
+index a0a80037cd..3b65f93d37 100644
 --- a/src/app/pokedex/pokedex_common.c
 +++ b/src/app/pokedex/pokedex_common.c
 @@ -18,6 +18,7 @@
@@ -9,11 +26,10 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
  
  // What the Pokédex's overlays share: the list of the species, and the habitat lists
  
-@@ -97,6 +98,14 @@
-     { EVENT_FLAG_0x09ee, ZONE_ROUTE_18, 17, 0 },
+@@ -98,6 +99,14 @@ static const PokedexHabitatTableEntry sPokedexHabitats[POKEDEX_HABITAT_COUNT] =
      { EVENT_FLAG_0x09ef, ZONE_P2_LABORATORY, 33, 0 },
  };
-+
+ 
 +static int PokedexCommon_HabitatCount(void) {
 +    return vol3_habitat_active() ? vol3_habitat_count() : POKEDEX_HABITAT_COUNT;
 +}
@@ -21,10 +37,11 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
 +static const PokedexHabitatTableEntry *PokedexCommon_Habitat(int index) {
 +    return vol3_habitat_active() ? vol3_habitat_entry(index) : &sPokedexHabitats[index];
 +}
- 
++
  u32 PokedexCommon_CreateList(PokemonDexSave *pokedex, u16 **list, HeapID heapId) {
      u16 *species;
-@@ -259,8 +268,8 @@
+     u32 count;
+@@ -259,8 +268,8 @@ void PokedexCommon_BuildHabitatList(PokedexHabitatSave *habitat, PokedexHabitatL
      if (param->count != 0) {
          MI_CpuFill8(param->areas, 0, sizeof(param->areas));
          index = 0;
@@ -35,7 +52,7 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
              BOOL flag = EventWork_FlagGet(eventWork, entry->flag);
  
              if (current == TRUE) {
-@@ -338,8 +347,8 @@
+@@ -338,8 +347,8 @@ void PokedexCommon_BuildHabitatSummary(PokedexHabitatSave *habitat, PokedexHabit
      pokedex = GameData_GetPokedex(param->gameData);
  
      PokedexCommon_GetConditions(&conditions, eventWork);
@@ -46,7 +63,7 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
  
          if (EventWork_FlagGet(eventWork, entry->flag) == 1) {
              MI_CpuFill8(&countFile, 0, sizeof(PokedexHabitatFile));
-@@ -351,8 +360,8 @@
+@@ -351,8 +360,8 @@ void PokedexCommon_BuildHabitatSummary(PokedexHabitatSave *habitat, PokedexHabit
      }
      MI_CpuFill8(param->areas, 0, sizeof(param->areas));
      index = 0;
@@ -57,7 +74,7 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
  
          if (EventWork_FlagGet(eventWork, entry->flag) == 1) {
              u8 j = 0;
-@@ -371,7 +380,8 @@
+@@ -371,7 +380,8 @@ void PokedexCommon_BuildHabitatSummary(PokedexHabitatSave *habitat, PokedexHabit
                  area->conditionsMet[1] = conditions.conditions[1];
                  area->conditionsMet[2] = conditions.conditions[2];
                  PokedexCommon_GetHabitatStates(area->states, &file, pokedex);
@@ -67,7 +84,7 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
                  for (j = 0; j < 3; j++) {
                      u8 done = PokedexHabitatSave_GetHabitatField(habitatSave, slot, j);
  
-@@ -456,6 +466,10 @@
+@@ -456,6 +466,10 @@ static void PokedexCommon_GetConditions(PokedexHabitatConditions *conditions, Ev
  static int PokedexCommon_GetAreaFile(u16 zone) {
      int i;
  
@@ -78,7 +95,7 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
      for (i = 0; i < POKEDEX_HABITAT_COUNT; i++) {
          if (zone == sPokedexHabitats[i].zone) {
              return sPokedexHabitats[i].file;
-@@ -482,8 +496,8 @@
+@@ -482,8 +496,8 @@ static u32 PokedexCommon_CountAreas(EventWork *eventWork, ArcTool *arc, const Po
      int i;
      u32 count = 0;
  
@@ -90,6 +107,7 @@ diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
          if (EventWork_FlagGet(eventWork, entry->flag) == 1) {
              MI_CpuFill8(&file, 0, sizeof(PokedexHabitatFile));
 diff --git a/src/app/pokedex/pokedex_habitat.c b/src/app/pokedex/pokedex_habitat.c
+index a494323903..9f9cb6d3b7 100644
 --- a/src/app/pokedex/pokedex_habitat.c
 +++ b/src/app/pokedex/pokedex_habitat.c
 @@ -30,6 +30,7 @@
@@ -100,7 +118,7 @@ diff --git a/src/app/pokedex/pokedex_habitat.c b/src/app/pokedex/pokedex_habitat
  
  // The Pokédex's Habitat List: its process, its sequences and what they show. The ROM has no name for this file;
  // pokedex_habitat.c is a guess after pokedex.c, which calls the screen the habitat list.
-@@ -1705,6 +1706,10 @@
+@@ -1705,6 +1706,10 @@ static void PokedexHabitat_SetAward(PokedexHabitatWork *work, u32 award) {
  static int PokedexHabitat_GetHabitatIndex(u16 zone) {
      int i;
  
@@ -112,6 +130,7 @@ diff --git a/src/app/pokedex/pokedex_habitat.c b/src/app/pokedex/pokedex_habitat
      for (i = 0; i < (int)NELEMS(sPokedexHabitatAreas); i++) {
          if (zone == sPokedexHabitatAreas[i].zone) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
+index 959cec1fac..78f890ecb2 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -98,6 +98,7 @@
@@ -122,7 +141,7 @@ diff --git a/src/field/map/map.c b/src/field/map/map.c
  
  // What a field routine returns: run on, with the other of its pair next frame; go on to the next routine; or end the
  // field
-@@ -1165,6 +1166,7 @@
+@@ -1166,6 +1167,7 @@ void Field_SwapZoneByMatrix(Field *field) {
      EventData_LoadEntities(eventData, zoneId, GameData_GetSeason(gameData));
      MI_SetMainMemoryPriority(MI_PROCESSOR_ARM7);
      ZoneChange_OnSeamless(gameData, field);
@@ -131,6 +150,7 @@ diff --git a/src/field/map/map.c b/src/field/map/map.c
      Field_SwapFog(field, zoneId);
      Field_SwapWeather(field, zoneId);
 diff --git a/src/field/map/map_zone_change.c b/src/field/map/map_zone_change.c
+index 38c4c62d26..a36c5aaf4e 100644
 --- a/src/field/map/map_zone_change.c
 +++ b/src/field/map/map_zone_change.c
 @@ -9,6 +9,7 @@
@@ -141,7 +161,7 @@ diff --git a/src/field/map/map_zone_change.c b/src/field/map/map_zone_change.c
  
  void ZoneChange_OnSeamless(GameData *gameData, Field *field) {
      SaveControl_GetEncounterSave(GameData_GetSaveControl(gameData));
-@@ -30,6 +31,7 @@
+@@ -30,6 +31,7 @@ void ZoneChange_OnMapChange(GameData *gameData, u16 zoneId) {
      if (IsZoneAbyssalRuinsInside(zoneId) == FALSE) {
          PlayerSave_SetAbyssalRuinsStepCounter(SaveControl_GetPlayerSave(GameData_GetSaveControl(gameData)), 0);
      }
@@ -149,16 +169,3 @@ diff --git a/src/field/map/map_zone_change.c b/src/field/map/map_zone_change.c
  #if defined(SDK_PORT_3DS)
      {
          extern void LiveSyncGame_OnZoneChanged(u16 zoneId);
-diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
---- a/src/app/pokedex/pokedex.c
-+++ b/src/app/pokedex/pokedex.c
-@@ -559,4 +559,9 @@
-     Pokedex_FreeHabitatList(data);
-     PokedexCommon_BuildHabitatSummary(habitat, summary);
-+    // Before Route 1, the area cursor has no habitat marks to frame.
-+    if (summary->count == 0) {
-+        summary->result = AWARDS_RESULT_NATIONAL;
-+        return STATE_AFTER_AWARDS;
-+    }
-     QueueGameProc(data->procManager, OVERLAY_ID(304), &PokedexAreaList_ProcFunctions, summary);
-     return Pokedex_SetNextState(data, STATE_AFTER_AWARDS);

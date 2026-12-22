@@ -87,7 +87,7 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_BW1_ZONE_COUNT,
     VOL3_PAK_BUILD_ID,
 )
-from tools.workspace import battle_bg_mode, search_roots, vol2_rom  # noqa: E402
+from tools.workspace import battle_bg_mode, search_roots, sha1_file, vol2_rom  # noqa: E402
 
 ZONE_STRUCT = struct.Struct("<BBHHHHH4HHHHHHHHHiii")
 AREA_STRUCT = struct.Struct("<HHBBBBBB")
@@ -100,14 +100,6 @@ TRIGGER_STRUCT = struct.Struct("<5H10sH")
 assert ZONE_STRUCT.size == 48
 assert AREA_STRUCT.size == 10
 assert ACTOR_STRUCT.size == 28
-
-
-def sha1_file(path: Path) -> str:
-    h = hashlib.sha1()
-    with path.open("rb") as fp:
-        while chunk := fp.read(4 * 1024 * 1024):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def find_bw1_rom() -> Path:

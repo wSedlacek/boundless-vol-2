@@ -4,7 +4,6 @@
   - `workspace.py` — Unified worktree cache, ROM, local-patch, save-collection, and libretro discovery.
   - `doctor.py` — Unified NDS + 3DS + Web environment health check (`make doctor`).
   - `testbed.py` — Unified NDS + 3DS headless testbed core & CLI (`make test-nds`, `make test-3ds`, `make test-parity`).
-  - `parity_test.py` — Thin wrapper over `testbed.py` for dual-platform NDS + 3DS parity runs.
   - `release_cia.py` — Clean-room public website delta builder (`make release-web` / `make release-web-local`, refuses local 3D BGs).
 - **[`tools/nds/`](nds/):** NDS Layer 1 patcher, feature registry, ROM verifier, handoff contract emitter, headless libretro melonDS runner/harness, and Battle Lab.
 - **[`tools/vol2/`](vol2/):** Layer 2 Vol. II ROM builder, 23-Law doctrine validator, balance/progression/item/design auditors, and documentation generator/verifier.

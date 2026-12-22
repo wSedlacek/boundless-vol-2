@@ -1,4 +1,5 @@
 diff --git a/port/game/src/bb2_collection.c b/port/game/src/bb2_collection.c
+index 0b06fc09d5..51be52e8b7 100644
 --- a/port/game/src/bb2_collection.c
 +++ b/port/game/src/bb2_collection.c
 @@ -28,6 +28,7 @@
@@ -9,7 +10,7 @@ diff --git a/port/game/src/bb2_collection.c b/port/game/src/bb2_collection.c
  
  #include <string.h>
  
-@@ -705,6 +706,7 @@
+@@ -705,6 +706,7 @@ void bb2_battle_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
      u8 fieldId = *ioFieldId;
      u8 fieldSeason = *ioFieldSeason;
      u8 stageId = *ioStageId;
@@ -18,6 +19,7 @@ diff --git a/port/game/src/bb2_collection.c b/port/game/src/bb2_collection.c
      /* Definitive special-zone defaults (OV 168 @ 0x021DF03E..0x021DF066) */
      s32 z = (s32)zoneId - 0xFF;
 diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
+index be4cda9ff0..cc27e0122b 100644
 --- a/port/game/src/bb2_pml.c
 +++ b/port/game/src/bb2_pml.c
 @@ -1,6 +1,7 @@
@@ -28,7 +30,7 @@ diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
  
  #include <stddef.h>
  
-@@ -591,6 +592,7 @@
+@@ -591,6 +592,7 @@ int16_t bb2_bgm_seq_to_stream(uint32_t seq_no)
  
  uint16_t bb2_beacon_remap_zone(uint16_t zone_id)
  {
@@ -37,6 +39,7 @@ diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
          return zone_id;
      }
 diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
+index 036dc7d76c..d28059d573 100644
 --- a/src/field/encounter/encounter.c
 +++ b/src/field/encounter/encounter.c
 @@ -34,6 +34,7 @@
@@ -47,7 +50,7 @@ diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
  
  static int FieldEncounter_DecideTypeByTerrain(u32 tileType, u32 mode);
  static const EncounterRateConfig *EncounterSystem_GetEncounterRateConfig(EncounterSystem *system, int encounterType);
-@@ -303,7 +304,9 @@
+@@ -303,7 +304,9 @@ void SaveBattleFieldStatus(BattleFieldStatus *status, GameData *gameData, Field
      status->minute = time.minute;
      status->weather = ConvFieldWeatherToBattle(field);
      status->season = GameData_GetSeason(gameData);

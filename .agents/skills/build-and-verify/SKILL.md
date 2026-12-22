@@ -64,11 +64,10 @@ make validate-vol2    # Run 13-Law Doctrine validator against data/vol2/*.json
 make test-vol2        # Run pytest/unittest Vol. II gate suite (tests/test_vol2_gates.py)
 make handoff           # Emit/refresh build/handoff.json (<0.25s cached)
 make check-patches     # Verify tracked upstream patches & submodules match patches/nds/manifest.json
-make prune-stale       # Remove stale v1.0.x ROM/xdelta leftovers under build/ and output/
 ```
 
 ## Core Invariants
 
 - **Never commit** `.nds` ROMs, `.sav` files, `output/*.xdelta`, `build/handoff.json`, or anything under `build/`, `roms/`, or `patches/local/`.
-- Always run `make verify` (or `make dev` / `make verify-vol2`) after modifying ARM9 payloads (`src/*.c`, `src/*.s`), `tools/nds/patch_features.py`, or `tools/nds/build_patch.py`.
-- Always rebuild ROMs (`make dev`) **before** running headless NDS tests so `build/bb2_vol2.nds` includes your latest payload changes.
+- Always run `make verify` (or `make nds` / `make verify-vol2`) after modifying ARM9 payloads (`src/*.c`, `src/*.s`), `tools/nds/patch_features.py`, or `tools/nds/build_patch.py`.
+- Always rebuild ROMs (`make nds`) **before** running headless NDS tests so `build/bb2_vol2.nds` includes your latest payload changes.

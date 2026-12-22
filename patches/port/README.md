@@ -10,8 +10,8 @@ belongs to exactly one feature patch.
 1. **`0001-build-and-pak-system.patch`** (`port/common.mk`, `port/game/Makefile`, `port/nitro/Makefile`,
    `port/tools/gen_headers.py`, `port/tools/render2d_replay/`, `port/pak/`) — 3DS Makefiles wiring the resident PICA200
    pipeline and HD FMV player, batched message-ID header generation, bounded RomFS `.pak` reader with `pak_allow_rom_sha1`,
-   and replay stubs.
-2. **`0002-nitro-platform-fs-os-options.patch`** (`port/nitro/src/platform/`, `port/nitro/src/port_{card,fs,memory,os,overlay,options}.c`,
+   and replay stubs. The 3DS target compiles with `-Werror` and links with `--fatal-warnings`.
+2. **`0002-nitro-platform-fs-os-options.patch`** (`port/nitro/src/platform/`, `port/nitro/src/port_{card,dma,fs,memory,os,overlay,options}.c`, `port/nitro/arm7/src/snd_seq.c`,
    `port/nitro/include/nitro_port_{fs,options}.h`) — Blocking libctru `LightLock` wrappers (`NitroPortPlatform_Lock`/`Unlock`),
    `PakKeep` RAM stream/FMV caching and resident set (including `a/0/2/5` item icons), safe save-file creation, atomic
    `NitroPort_TexVramGen` invalidation, VBlank/main-phase sync, overlay aliases, and 3DS options persistence.
@@ -28,7 +28,9 @@ belongs to exactly one feature patch.
    `port/nitro/include/nitro_port_{wide,wideart}.h`) — Widescreen `320×192` upper/lower canvas, dialogue/banner/window
    geometry and lifecycle tracking, periodic BG extension, touch coordinate mapping, and zero-ROM-pixel built-in Unova
    habitat map wideart.
-6. **`0006-classic-app-pipeline.patch`** (`port/game/app/`) — Menu-free classic `--stage app` compatibility path.
+6. **`0006-single-edition-app-start.patch`** (`port/game/app/start.c`) — Opens only the pack of the edition the program was
+   built for. The resident program links `start`, `port_osd` and `port_rompick` from `port/game/app/`; the rest of that
+   directory is an unbuilt upstream import.
 7. **`0007-resident-capture-and-lifecycle.patch`** (`port/game/resident/{capture_arith,capture_contract,vram_owner,soft_reset_shutdown}.[ch]`,
    `resident_bw2.h`, `nitro_port_lowermenu.h`, `gx3d_passthrough.v.pica`) — GPU display capture arithmetic & ownership
    contracts, VRAM owner tracker, 7-subsystem soft-reset shutdown contract, BW2 bridge header, and PICA200 vertex shader.

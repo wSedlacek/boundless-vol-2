@@ -1,8 +1,7 @@
 # Resident PICA200 Display Pipeline
 
 Black 2 and White 2 run on Platinum3DS's resident GPU-composed display pipeline (`3ds_port/game/resident/`, patched via
-`patches/port/` and `patches/pokebw2/`) as the default 3DS build (`make game` / `make resident`, or `make boundless` for Boundless Black 2). The older classic
-composition path remains buildable via `make classic` (`--stage app`) for comparison only.
+`patches/port/` and `patches/pokebw2/`) as the default 3DS build (`make resident`, or `make 3ds-elf` for Boundless Black 2).
 
 ## Architecture
 

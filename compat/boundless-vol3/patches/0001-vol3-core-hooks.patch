@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index 356f756..d76902b 100644
+index 6f727c486e..44283a98b7 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
 @@ -747,7 +747,43 @@ static void InitRuntimePaths(void)
@@ -64,7 +64,7 @@ index 356f756..d76902b 100644
          }
      }
 diff --git a/port/nitro/src/port_card.c b/port/nitro/src/port_card.c
-index a00d0cf..c68a3dc 100644
+index c7d5f2e662..42247d3c84 100644
 --- a/port/nitro/src/port_card.c
 +++ b/port/nitro/src/port_card.c
 @@ -18,9 +18,11 @@
@@ -80,7 +80,7 @@ index a00d0cf..c68a3dc 100644
  #define ERASE_SECTOR_BYTES (64u * 1024u)
  #define ERASE_SUBSECTOR_BYTES 4096u
  #define ERASE_PAGE_BYTES 256u
-@@ -696,12 +698,16 @@ static CARDResult execute_card_command(CARDRequest request)
+@@ -893,12 +895,16 @@ static CARDResult execute_card_command(CARDRequest request)
      if (request == CARD_REQ_IDENTIFY) {
          /* Boundless Black 2 uses the 8 Mbit (1 MiB) flash chip (0x00ff1402). */
          BOOL type_ok = (cmd->type == BB2_FLASH_8MBITS_EX ||
@@ -100,7 +100,7 @@ index a00d0cf..c68a3dc 100644
  
      switch (request) {
 diff --git a/src/app/party_list/party_list_status_recover.c b/src/app/party_list/party_list_status_recover.c
-index 79a4650..5085bf6 100644
+index 79a4650b18..5085bf66fd 100644
 --- a/src/app/party_list/party_list_status_recover.c
 +++ b/src/app/party_list/party_list_status_recover.c
 @@ -1,5 +1,6 @@
@@ -120,7 +120,7 @@ index 79a4650..5085bf6 100644
          return TRUE;
      }
 diff --git a/src/app/pokemon_select/pokemon_select.c b/src/app/pokemon_select/pokemon_select.c
-index 1933318..e516c5f 100644
+index 1933318dc4..e516c5f05a 100644
 --- a/src/app/pokemon_select/pokemon_select.c
 +++ b/src/app/pokemon_select/pokemon_select.c
 @@ -1,5 +1,6 @@
@@ -386,7 +386,7 @@ index 1933318..e516c5f 100644
          }
          break;
 diff --git a/src/app/town_map/town_map.c b/src/app/town_map/town_map.c
-index 8c3019d..e05e142 100644
+index 8c3019d586..e05e142964 100644
 --- a/src/app/town_map/town_map.c
 +++ b/src/app/town_map/town_map.c
 @@ -3,6 +3,7 @@
@@ -408,7 +408,7 @@ index 8c3019d..e05e142 100644
                      work->param->warpZ = TownMapPlace_GetParam(ringed, TOWNMAP_PARAM_WARP_Z);
                      // Join Avenue is flown to from Route 4; Boundless Johto redirect 0x4c3 -> 0x49b
 diff --git a/src/app/town_map/town_map_util.c b/src/app/town_map/town_map_util.c
-index 54fae2a..d436e6e 100644
+index 54fae2a877..d436e6e3b4 100644
 --- a/src/app/town_map/town_map_util.c
 +++ b/src/app/town_map/town_map_util.c
 @@ -12,12 +12,18 @@
@@ -440,7 +440,7 @@ index 54fae2a..d436e6e 100644
      return EventWork_FlagGet(eventWork, flag);
  }
 diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
-index 9e98723..bc350fd 100644
+index 08a5e13374..486abc6acc 100644
 --- a/src/battle/server/server_flow.c
 +++ b/src/battle/server/server_flow.c
 @@ -4,6 +4,7 @@
@@ -461,7 +461,7 @@ index 9e98723..bc350fd 100644
                      message = 0x2b;
                  } else {
 diff --git a/src/demo/intro/intro_script.c b/src/demo/intro/intro_script.c
-index 0e695e2..2d130fc 100644
+index 0e695e2f2c..2d130fc52a 100644
 --- a/src/demo/intro/intro_script.c
 +++ b/src/demo/intro/intro_script.c
 @@ -10,6 +10,7 @@
@@ -552,7 +552,7 @@ index 0e695e2..2d130fc 100644
      return sScripts[script];
  }
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index 89dc3be..8f4d419 100644
+index 89dc3be976..8f4d419df3 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
 @@ -9,6 +9,8 @@
@@ -640,7 +640,7 @@ index 89dc3be..8f4d419 100644
      SaveControl_GetPlayerLocation(save, &location);
      GCTX_ProcManagerReplaceProc(
 diff --git a/src/field/actor/actor.c b/src/field/actor/actor.c
-index bd81631..fc14802 100644
+index c50898dadf..4c32d45a54 100644
 --- a/src/field/actor/actor.c
 +++ b/src/field/actor/actor.c
 @@ -1851,7 +1851,7 @@ void GetNPCMdlInfoForOBJCODE(const MMSystem *actorSystem, u16 objCode, FieldActo
@@ -653,7 +653,7 @@ index bd81631..fc14802 100644
      u16 count = cache[0];
  
 diff --git a/src/field/actor/actor_action_command.c b/src/field/actor/actor_action_command.c
-index f1ca186..6fbe5ff 100644
+index f1ca186607..6fbe5ff84c 100644
 --- a/src/field/actor/actor_action_command.c
 +++ b/src/field/actor/actor_action_command.c
 @@ -5,6 +5,7 @@
@@ -701,7 +701,7 @@ index f1ca186..6fbe5ff 100644
              return TRUE;
          }
 diff --git a/src/field/encounter/encounter_respawn_zone.c b/src/field/encounter/encounter_respawn_zone.c
-index 6595be0..22021b1 100644
+index 6595be014b..22021b166b 100644
 --- a/src/field/encounter/encounter_respawn_zone.c
 +++ b/src/field/encounter/encounter_respawn_zone.c
 @@ -4,6 +4,8 @@
@@ -762,7 +762,7 @@ index 6595be0..22021b1 100644
          }
      }
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index b011f07..18877c3 100644
+index b011f07a73..18877c3578 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -18,6 +18,8 @@
@@ -807,7 +807,7 @@ index b011f07..18877c3 100644
          break;
      }
 diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
-index eeb0fc0..2f6961a 100644
+index eeb0fc06ce..2f6961a8df 100644
 --- a/src/field/event/event_game_clear.c
 +++ b/src/field/event/event_game_clear.c
 @@ -28,6 +28,8 @@
@@ -877,7 +877,7 @@ index eeb0fc0..2f6961a 100644
      work->states[2] = GAME_CLEAR_STATE_WAIT_COMM;
      work->states[3] = GAME_CLEAR_STATE_CLOSE_FIELD;
 diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
-index 12f25fe..073ed08 100644
+index bf67b4890a..fd8b298b00 100644
 --- a/src/field/event/event_map_change.c
 +++ b/src/field/event/event_map_change.c
 @@ -16,6 +16,8 @@
@@ -897,7 +897,7 @@ index 12f25fe..073ed08 100644
  #include "gfl/gfl_rtc_cache.h"
  #include "gfl/heap/heap.h"
  #include "gfl/net/net_gfl_net.h"
-@@ -225,7 +228,13 @@ GameEventReturnCode EventGameOpening_Callback(GameEvent *event, u32 *state, void
+@@ -226,7 +229,13 @@ GameEventReturnCode EventGameOpening_Callback(GameEvent *event, u32 *state, void
          (*state)++;
          break;
      case OPENING_PLAY_DEMO:
@@ -912,7 +912,7 @@ index 12f25fe..073ed08 100644
          (*state)++;
          break;
      case OPENING_START_FIELD:
-@@ -273,6 +282,10 @@ GameEventReturnCode EventFieldFirst_Callback(GameEvent *event, u32 *state, void
+@@ -274,6 +283,10 @@ GameEventReturnCode EventFieldFirst_Callback(GameEvent *event, u32 *state, void
      case FIRST_LOAD_ZONE:
          FieldScript_CallPlayerInitSetup(gsys, 1);
          FieldMapControl_LoadZone(gsys, work->spawn.zoneId);
@@ -923,7 +923,7 @@ index 12f25fe..073ed08 100644
          FieldMapControl_InitSpawn(gsys, &work->spawn);
          GameBeacon_SetZone(work->spawn.zoneId, gameData);
          (*state)++;
-@@ -289,8 +302,13 @@ GameEventReturnCode EventFieldFirst_Callback(GameEvent *event, u32 *state, void
+@@ -290,8 +303,13 @@ GameEventReturnCode EventFieldFirst_Callback(GameEvent *event, u32 *state, void
          (*state)++;
          break;
      case FIRST_RUN_OPEN_SCRIPT:
@@ -939,7 +939,7 @@ index 12f25fe..073ed08 100644
          (*state)++;
          break;
      case FIRST_FADE_IN:
-@@ -305,7 +323,9 @@ GameEventReturnCode EventFieldFirst_Callback(GameEvent *event, u32 *state, void
+@@ -306,7 +324,9 @@ GameEventReturnCode EventFieldFirst_Callback(GameEvent *event, u32 *state, void
              NitroPort_SpeedHold(128u, 0);
          }
  #endif
@@ -950,7 +950,7 @@ index 12f25fe..073ed08 100644
          (*state)++;
          break;
      case FIRST_DONE:
-@@ -384,6 +404,7 @@ GameEventReturnCode EventFieldContinue_Callback(GameEvent *event, u32 *state, vo
+@@ -385,6 +405,7 @@ GameEventReturnCode EventFieldContinue_Callback(GameEvent *event, u32 *state, vo
              s32 cacheIdx;
              MMSystem *mmSystem;
  
@@ -959,7 +959,7 @@ index 12f25fe..073ed08 100644
              GameData_UpdatePartyForTimeOfDay(gameData);
              EvTime_Update(gameData);
 diff --git a/src/field/gimmick/gimmick.c b/src/field/gimmick/gimmick.c
-index 94efb6f..47a533f 100644
+index 94efb6f9bb..47a533f563 100644
 --- a/src/field/gimmick/gimmick.c
 +++ b/src/field/gimmick/gimmick.c
 @@ -47,6 +47,7 @@
@@ -979,7 +979,7 @@ index 94efb6f..47a533f 100644
  
  BOOL Field_CheckGimmickID(Field *field, u32 id) {
 diff --git a/src/field/map/map_chunk_height.c b/src/field/map/map_chunk_height.c
-index 703bdeb..b818aff 100644
+index 703bdeb19b..b818aff9d6 100644
 --- a/src/field/map/map_chunk_height.c
 +++ b/src/field/map/map_chunk_height.c
 @@ -3,6 +3,8 @@
@@ -1023,7 +1023,7 @@ index 703bdeb..b818aff 100644
          VEC_Fx16Set(&out->layers[layer].normal, 0, FX16_ONE, 0);
          offset = 0;
 diff --git a/src/field/map/map_replace.c b/src/field/map/map_replace.c
-index 1395955..7e8ab55 100644
+index 1395955cbe..7e8ab55674 100644
 --- a/src/field/map/map_replace.c
 +++ b/src/field/map/map_replace.c
 @@ -10,6 +10,15 @@
@@ -1070,7 +1070,7 @@ index 1395955..7e8ab55 100644
          }
          return FALSE;
 diff --git a/src/field/script/script_command_download_data.c b/src/field/script/script_command_download_data.c
-index bbd2cce..393361c 100644
+index bbd2ccea0d..393361ceb9 100644
 --- a/src/field/script/script_command_download_data.c
 +++ b/src/field/script/script_command_download_data.c
 @@ -12,6 +12,7 @@
@@ -1120,7 +1120,7 @@ index bbd2cce..393361c 100644
  
      GFL_StringBufLoadFixedString(stringBuffer, name, 8);
 diff --git a/src/field/script/script_command_game_state.c b/src/field/script/script_command_game_state.c
-index a29b451..305cb18 100644
+index a29b451232..305cb1881e 100644
 --- a/src/field/script/script_command_game_state.c
 +++ b/src/field/script/script_command_game_state.c
 @@ -35,9 +35,15 @@
@@ -1218,7 +1218,7 @@ index a29b451..305cb18 100644
      *result = TrainerFlagGet(eventWork, trainerId);
      return FALSE;
 diff --git a/src/field/script/script_command_map_change.c b/src/field/script/script_command_map_change.c
-index f8f6aee..ccef5d8 100644
+index f8f6aee7d3..ccef5d8c4d 100644
 --- a/src/field/script/script_command_map_change.c
 +++ b/src/field/script/script_command_map_change.c
 @@ -18,6 +18,7 @@
@@ -1302,7 +1302,7 @@ index f8f6aee..ccef5d8 100644
  
      LoadZoneSpawnInfoCheckRail(&spawn, zoneId);
 diff --git a/src/field/script/script_command_proc.c b/src/field/script/script_command_proc.c
-index bd8c24e..d6465d4 100644
+index c174c4d811..a44480ff3a 100644
 --- a/src/field/script/script_command_proc.c
 +++ b/src/field/script/script_command_proc.c
 @@ -18,6 +18,7 @@
@@ -1324,7 +1324,7 @@ index bd8c24e..d6465d4 100644
      event = Event3DDemo_Create(gsys, parent, demoId, param, 0);
      ScriptWork_CallEvent(work, event);
 diff --git a/src/field/script/script_command_proc_field.c b/src/field/script/script_command_proc_field.c
-index 4f9dc15..b1bb074 100644
+index 4f9dc154f1..b1bb0744b7 100644
 --- a/src/field/script/script_command_proc_field.c
 +++ b/src/field/script/script_command_proc_field.c
 @@ -30,6 +30,10 @@
@@ -1350,7 +1350,7 @@ index 4f9dc15..b1bb074 100644
      param->playerInfo = GetGameDataPlayerInfo(gameData);
      param->trainerData = getTrainerDataBlkAddress(save);
 diff --git a/src/field/script/script_command_sound.c b/src/field/script/script_command_sound.c
-index 3a3511f..dae0d41 100644
+index 3a3511f38d..dae0d41d50 100644
 --- a/src/field/script/script_command_sound.c
 +++ b/src/field/script/script_command_sound.c
 @@ -14,6 +14,7 @@
@@ -1398,7 +1398,7 @@ index 3a3511f..dae0d41 100644
      return TRUE;
  }
 diff --git a/src/field/script/script_command_trainer.c b/src/field/script/script_command_trainer.c
-index ba706b4..1b26f1b 100644
+index cab779353f..35d9de21f7 100644
 --- a/src/field/script/script_command_trainer.c
 +++ b/src/field/script/script_command_trainer.c
 @@ -18,6 +18,7 @@
@@ -1490,7 +1490,7 @@ index ba706b4..1b26f1b 100644
      u16 index = ScriptReadAny(vm, env);
      u8 battleType = getBattleType(trainer1);
 diff --git a/src/field/script/script_system.c b/src/field/script/script_system.c
-index 6680542..128f40f 100644
+index 6680542589..128f40f270 100644
 --- a/src/field/script/script_system.c
 +++ b/src/field/script/script_system.c
 @@ -10,6 +10,9 @@
@@ -1541,7 +1541,7 @@ index 6680542..128f40f 100644
      u16 zoneScriptFile;
      u16 zoneTextFile;
 diff --git a/src/field/script/script_trainer_script.c b/src/field/script/script_trainer_script.c
-index 9756fe1..cf91fbd 100644
+index 9756fe1312..cf91fbd974 100644
 --- a/src/field/script/script_trainer_script.c
 +++ b/src/field/script/script_trainer_script.c
 @@ -5,6 +5,14 @@
@@ -1579,7 +1579,7 @@ index 9756fe1..cf91fbd 100644
  
  void resetRebattleTrainers(EventWork *eventWork) {
 diff --git a/src/gfl/save/save_backup_card.c b/src/gfl/save/save_backup_card.c
-index 4b13d90..67d1448 100644
+index 4b13d9077d..67d1448c3c 100644
 --- a/src/gfl/save/save_backup_card.c
 +++ b/src/gfl/save/save_backup_card.c
 @@ -18,7 +18,7 @@ BOOL identifyGameCardBackup(void) {
@@ -1592,7 +1592,7 @@ index 4b13d90..67d1448 100644
          type = 0;
      }
 diff --git a/src/gfl/save/save_backup_system.c b/src/gfl/save/save_backup_system.c
-index 5762518..3547f98 100644
+index 5762518982..3547f98afd 100644
 --- a/src/gfl/save/save_backup_system.c
 +++ b/src/gfl/save/save_backup_system.c
 @@ -8,6 +8,7 @@
@@ -1628,7 +1628,7 @@ index 5762518..3547f98 100644
  
  static void SaveData_CompareWithCard(SaveData *sv, u32 *changed, u32 *total) {
 diff --git a/src/pml/pml_pokemon_tool.c b/src/pml/pml_pokemon_tool.c
-index dec9d4e..c948a6f 100644
+index dec9d4e273..c948a6f405 100644
 --- a/src/pml/pml_pokemon_tool.c
 +++ b/src/pml/pml_pokemon_tool.c
 @@ -28,6 +28,7 @@
@@ -1649,7 +1649,7 @@ index dec9d4e..c948a6f 100644
              u16 over = bb2_get_level_cap_override();
              if (over >= 1u && over <= 99u) {
 diff --git a/src/pml/pml_trainer_tool.c b/src/pml/pml_trainer_tool.c
-index e5322fb..513cd79 100644
+index 33e9982185..d46adac802 100644
 --- a/src/pml/pml_trainer_tool.c
 +++ b/src/pml/pml_trainer_tool.c
 @@ -24,6 +24,7 @@
@@ -1697,7 +1697,7 @@ index e5322fb..513cd79 100644
      return trainerId >= TRAINER_ID_BATTLE_INST_START;
  }
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
-index 8df2d0c..02b72a7 100644
+index 8df2d0cd37..02b72a71fe 100644
 --- a/src/system/game/game_event_work.c
 +++ b/src/system/game/game_event_work.c
 @@ -4,6 +4,7 @@
@@ -1760,7 +1760,7 @@ index 8df2d0c..02b72a7 100644
      if (ext != NULL) {
          return ext;
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index f30f4f0..52080cf 100644
+index f30f4f094c..52080cfca8 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -1,6 +1,7 @@
@@ -1796,7 +1796,7 @@ index f30f4f0..52080cf 100644
      return TRUE;
  }
 diff --git a/src/system/save_data/save_data_field_actor.c b/src/system/save_data/save_data_field_actor.c
-index ae8eced..8672699 100644
+index ae8ecedf0a..8672699a03 100644
 --- a/src/system/save_data/save_data_field_actor.c
 +++ b/src/system/save_data/save_data_field_actor.c
 @@ -4,6 +4,7 @@
@@ -1817,7 +1817,7 @@ index ae8eced..8672699 100644
      return 10;
  }
 diff --git a/src/system/save_data/save_data_trainer_game_info.c b/src/system/save_data/save_data_trainer_game_info.c
-index 7c6e86e..df40d75 100644
+index 7c6e86ed64..df40d75215 100644
 --- a/src/system/save_data/save_data_trainer_game_info.c
 +++ b/src/system/save_data/save_data_trainer_game_info.c
 @@ -13,6 +13,7 @@
@@ -1857,7 +1857,7 @@ index 7c6e86e..df40d75 100644
      u32 badges;
  
 diff --git a/src/system/zone/zone_area_data.c b/src/system/zone/zone_area_data.c
-index cfeffed..b090505 100644
+index cfeffed2f4..b090505150 100644
 --- a/src/system/zone/zone_area_data.c
 +++ b/src/system/zone/zone_area_data.c
 @@ -5,11 +5,12 @@
@@ -1885,7 +1885,7 @@ index cfeffed..b090505 100644
  }
  
 diff --git a/src/system/zone/zone_data.c b/src/system/zone/zone_data.c
-index b2e5f9b..77281cf 100644
+index b2e5f9bc07..77281cf608 100644
 --- a/src/system/zone/zone_data.c
 +++ b/src/system/zone/zone_data.c
 @@ -17,6 +17,7 @@
@@ -1905,7 +1905,7 @@ index b2e5f9b..77281cf 100644
          if (g_ZoneDataSystem->allowVersionSpecificZone[i] && zoneId == VERSION_SPECIFIC_ZONES[i].from) {
              return VERSION_SPECIFIC_ZONES[i].to;
 diff --git a/src/system/zone/zone_spawn.c b/src/system/zone/zone_spawn.c
-index e9185cc..5e61e3c 100644
+index e9185ccb9c..5e61e3c744 100644
 --- a/src/system/zone/zone_spawn.c
 +++ b/src/system/zone/zone_spawn.c
 @@ -3,6 +3,7 @@

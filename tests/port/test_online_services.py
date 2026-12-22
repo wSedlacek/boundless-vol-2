@@ -6,7 +6,6 @@ import base64
 import json
 from pathlib import Path
 import socket
-import struct
 import subprocess
 import sys
 import tempfile
@@ -479,6 +478,7 @@ int main(void)
             with self.assertRaises(urllib.error.HTTPError) as ctx:
                 _http_json(f'{base}/api/v1/backups/{bk_p["id"]}', headers={'X-Backup-Token': 'wrong'})
             self.assertEqual(ctx.exception.code, 401)
+            ctx.exception.close()
 
             # 12. Memory Link (default profile + custom BW1 profile upload)
             ml_def = _http_json(f'{base}/api/v1/memorylink?game=boundless-b2&trainerId=7777')
@@ -527,6 +527,7 @@ int main(void)
                     'pokemon': [{'species': 641, 'form': 1, 'level': 40}],
                 })
             self.assertEqual(ctx2.exception.code, 401)
+            ctx2.exception.close()
             dr_ok = _http_json(f'{base}/api/v1/dreamradar/queue', {
                 'game': 'boundless-b2', 'trainerId': 8888,
                 'pokemon': [{'species': 641, 'form': 1, 'level': 40}],

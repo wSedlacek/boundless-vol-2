@@ -56,7 +56,7 @@ make 3ds-debug      # Debug 3DS resident ELF (enables replay scripts, shots, OTe
 make install-3ds    # Build 3DS CIA + wireless install via NSA (default NSA_HOST=10.0.0.46:8080)
 ```
 
-Vol. II is the default. For Vol. I, use `make 3ds BOUNDLESS_VARIANT=vol1` and the same selector on `make 3ds-cia`, `make boundless-status`, or `make install-3ds`. Add `LOCAL_3D_BGS=1` for enhanced backgrounds. Each combination has a separate directory under `build/cia-variants/`. All four share a HOME Menu title ID and save path, so installing one replaces the previous game.
+Vol. II is the default. For Vol. I, use `make 3ds BOUNDLESS_VARIANT=vol1` and the same selector on `make 3ds-cia`, `make 3ds-status`, or `make install-3ds`. Add `LOCAL_3D_BGS=1` for enhanced backgrounds. Each combination has a separate directory under `build/cia-variants/`. All four share a HOME Menu title ID and save path, so installing one replaces the previous game.
 
 ### Local-only enhanced 3D battle backgrounds (`LOCAL_3D_BGS=1`)
 

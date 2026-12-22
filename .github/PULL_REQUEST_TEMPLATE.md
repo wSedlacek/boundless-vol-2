@@ -10,10 +10,10 @@
 
 ## Local Verification
 <!-- CI covers ROM-free NDS, 3DS, and Web checks. Mark any additional checks you ran locally. -->
-- [ ] `make ci-nds && make ci-3ds`
+- [ ] `make check`
 - [ ] `make payload && make rom && make verify`
 - [ ] `make validate-vol2 && make vol2 && make verify-vol2 && make verify-docs`
-- [ ] `make import-check && make test-3ds-host && make test-banner`
-- [ ] `make boundless` / `make boundless-cia`
+- [ ] `make test-3ds-host && make test-banner`
+- [ ] `make 3ds-elf` / `make 3ds-cia`
 - [ ] `make test-web` / `make guide-pages`
 - [ ] `make test-nds` / `make test-3ds` / `make test-parity` / `make test-battles`

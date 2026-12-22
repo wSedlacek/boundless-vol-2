@@ -291,7 +291,7 @@ BAI_VM_FN int bai_priority_blocked(int priority, uint32_t ability) {
 
 /* Two different moves may combine, but one remaining PP cannot pay for both.
  * Track the best complete pair across moves in either order. */
-BAI_VM_FN void bai_setup_hits(int32_t hits[3], int32_t damage, uint32_t move, int status_setup,
+BAI_VM_FN void bai_setup_hits(int hits[3], int damage, uint32_t move, int status_setup,
                     int first_next_turn, uint32_t pp) {
     if (!pp || damage <= 0) return;
     int32_t now = (status_setup && move == 389u /* Sucker Punch */) ? 0 : damage;

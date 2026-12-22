@@ -14,12 +14,12 @@ _TOOLS = str(ROOT / "tools")
 if _TOOLS not in sys.path:
     sys.path.append(_TOOLS)
 
-from tools.workspace import common_repo_root  # noqa: E402
+from tools.workspace import main_repo_root  # noqa: E402
 
 
 def shared_dir() -> Path:
     """The `build/banner3d/` the importers write to: the main checkout's when in a worktree."""
-    common = common_repo_root(ROOT)
+    common = main_repo_root(ROOT)
     return (common or ROOT) / "build" / "banner3d"
 
 

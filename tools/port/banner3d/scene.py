@@ -287,7 +287,6 @@ def build(tag, nsbmd, nsbca, art, out, key_step=KEY_STEP, title_art=None, backdr
             u = min(max(uv[0], 0.5 / w), 1 - 0.5 / w)
             v = min(max(uv[1], 0.5 / h), 1 - 0.5 / h)
             return ((sx + u * w) / AW, (sy + v * h) / AH)
-        gmat = {i: atlas_mat for i in range(len(mats))}
 
         # Put each animated joint in a neutral basis so the head lift
         # never crosses the Euler singularity of the DS bind orientation.

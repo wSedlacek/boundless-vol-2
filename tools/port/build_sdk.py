@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Build the SDK/HAL, game core or native resident 3DS executable against the selected pokebw2 pin."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
+import sys
 import time
 
 from bootstrap import ROOT
-from build_baseline import toolchain, VERSIONS, undefined_symbols
 from prepare_project import sync_prepared_tree, load_compat_manifest, resolve_local_3d_bgs, PATCHES, PROJECT_FILES
+from toolchain import toolchain, VERSIONS, undefined_symbols
+from tools.workspace import sha256_file
 
 
 def resolve_build_games(game: str | None, compat: str | None) -> list[str]:
@@ -63,8 +65,8 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
               'git_commit': git_commit,
               'local_3d_bgs': local_3d_src is not None,
               'livesync_autostart_default': livesync_default,
-              'lock_sha256': hashlib.sha256((ROOT / 'upstream.lock').read_bytes()).hexdigest(),
-              'builder_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              'lock_sha256': sha256_file(ROOT / 'upstream.lock'),
+              'builder_sha256': sha256_file(Path(__file__)),
               'source_commit': lock['sources']['pokebw2']['commit'],
               'port_commit': lock['sources']['ezequiel']['commit'],
               'toolchain_packages': packages,
@@ -72,14 +74,14 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
                         else f'pinned {stage} libraries; not a game executable'),
               'build': 'running', 'debug': debug, 'clean': clean,
               'runtime_tested': False, 'physical_hardware_tested': False,
-              'patch_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in PATCHES},
-              'project_files_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in PROJECT_FILES}}
+              'patch_sha256': {p: sha256_file(ROOT / p) for p in PATCHES},
+              'project_files_sha256': {p: sha256_file(ROOT / p) for p in PROJECT_FILES}}
     if compat_spec is not None:
         report['compat_version'] = compat_spec.get('version')
-        report['compat_manifest_sha256'] = hashlib.sha256((ROOT / compat_spec['manifest_path']).read_bytes()).hexdigest()
-        report['compat_patch_sha256'] = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in compat_spec['patches']}
+        report['compat_manifest_sha256'] = sha256_file(ROOT / compat_spec['manifest_path'])
+        report['compat_patch_sha256'] = {p: sha256_file(ROOT / p) for p in compat_spec['patches']}
         report['compat_files_sha256'] = {
-            p: hashlib.sha256((local_3d_src if (local_3d_src is not None and dest == 'port/game/src/bb2_battle_ext.c') else (ROOT / p)).read_bytes()).hexdigest()
+            p: sha256_file((local_3d_src if (local_3d_src is not None and dest == 'port/game/src/bb2_battle_ext.c') else (ROOT / p)))
             for p, dest in compat_spec['files'].items()
         }
     report_path = output / 'report.json'
@@ -124,6 +126,9 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
             code = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
             if code:
                 break
+    log_lines = (output / 'build.log').read_text(errors='replace').splitlines()
+    warnings = sum('warning:' in line.lower() for line in log_lines)
+    code = code or int(warnings > 0)
     report.update(
         build='pass' if code == 0 else 'fail',
         exit_code=code,
@@ -132,7 +137,10 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         sync_seconds=sync_sec,
         elapsed_seconds=round(time.monotonic() - started, 2),
     )
-    report['warning_lines'] = sum('warning:' in l for l in (output / 'build.log').read_text(errors='replace').splitlines())
+    report['warning_lines'] = warnings
+    if code:
+        diagnostics = [l for l in log_lines if re.search(r'(?i)\b(?:warning|error):|undefined reference|\*\*\*', l)]
+        print('\n'.join((diagnostics or log_lines)[-40:]), file=sys.stderr)
     report['archives'] = {}
     if code == 0:
         for archive in (source / 'port/build/3ds').rglob('*.a'):
@@ -140,7 +148,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
             target = output / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(archive.read_bytes())
-            report['archives'][str(relative)] = hashlib.sha256(target.read_bytes()).hexdigest()
+            report['archives'][str(relative)] = sha256_file(target)
         if stage == 'resident':
             program = 'Black-And-White-2-3DS-resident'
             for suffix in ('3dsx', 'elf', 'smdh'):
@@ -149,7 +157,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
                     binary = source / 'port/build/3ds/game/Black-And-White-2-3DS.smdh'
                 target = output / f'{game}-resident.{suffix}'
                 target.write_bytes(binary.read_bytes())
-                report[suffix + '_sha256'] = hashlib.sha256(target.read_bytes()).hexdigest()
+                report[suffix + '_sha256'] = sha256_file(target)
             nm = Path(env['DEVKITARM']) / 'bin/arm-none-eabi-nm'
             required, weak = undefined_symbols(subprocess.check_output(
                 [str(nm), '--undefined-only', str(output / f'{game}-resident.elf')],

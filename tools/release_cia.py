@@ -35,6 +35,7 @@ if str(ROOT / "tools" / "port") not in sys.path:
 from tools import pages_release  # noqa: E402
 from tools.release_notices import write_notices  # noqa: E402
 from workspace import (  # noqa: E402
+    sha256_file,
     BB2_DOWNLOAD_URL,
     BB2_PATCH_FILENAME,
     BB2_PATCH_SHA256,
@@ -83,17 +84,6 @@ COMPANION_PATCH = {
     "downloadUrl": BB2_DOWNLOAD_URL,
     "downloadLabel": "Boundless Black 2 Download",
 }
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        while True:
-            chunk = f.read(2 * 1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def assert_no_local_build_env(env: Mapping[str, str] | None = None) -> None:
@@ -541,7 +531,7 @@ def build_public_targets(vanilla_rom: Path, clean_env: dict[str, str], nds_only:
     from boundless_bridge import build_recipe_from_handoff, load_handoff
 
     targets = {}
-    handoff = load_handoff(ROOT)
+    handoff = load_handoff()
     if not nds_only:
         run_cmd(
             [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", "boundless-b2", "--public-release"],
@@ -558,7 +548,7 @@ def build_public_targets(vanilla_rom: Path, clean_env: dict[str, str], nds_only:
         variant = handoff["variants"][key]
         if not variant["patches_complete"] or variant["rom_sha256"] != sha256_file(rom):
             raise RuntimeError(f"Incomplete or stale {key} xdelta handoff")
-        recipe = build_recipe_from_handoff(handoff, variant, use_xdelta=True)
+        recipe = build_recipe_from_handoff(handoff, variant)
         targets[volume, "cia"] = _build_clean_public_cia(vanilla_rom, recipe, clean_env)
     return targets
 

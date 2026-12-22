@@ -21,7 +21,7 @@ from tools.nds.build_patch import (
     remap_def_move_addr, load_ost_patch_data, build_ost_pwt, build_ost_sdat, extract_autoloads,
     DEF_OV168_BG_START, DEF_OV168_BG_END, DEF_OV168_BG_LOAD_BL,
     ABILITY_DESC_UPDATES, patch_intro_text,
-    START_MENU_TEXT_UPDATES, MOVE_DESC_TYPO_UPDATES, POKEDEX_TRUNCATED_ENTRY_FIXES,
+    START_MENU_TEXT_UPDATES, POKEDEX_TRUNCATED_ENTRY_FIXES,
     DIALOGUE_TYPO_FIXES_003_170, GOLDENROD_RADIO_TOWER_SCRIPT_IDX,
     load_deluxe_dialogue_polish,
     patch_gen5_text_table, patch_missing_battle_move_strings,
@@ -1192,7 +1192,7 @@ def main():
             elif fn == 'a/2/8/3':
                 n282_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/2/8/2']])
                 counts = n_rx.files[0]
-                assert len(counts) == len(n_ref.files[0]), f'Vol. II a/2/8/3[0] length mismatch'
+                assert len(counts) == len(n_ref.files[0]), 'Vol. II a/2/8/3[0] length mismatch'
                 for midx in range(min(len(counts), len(n282_rx.files))):
                     assert counts[midx] <= len(n282_rx.files[midx]) // 2, f'Vol. II a/2/8/3[0][{midx}] count {counts[midx]} > {len(n282_rx.files[midx])//2}'
                     if counts[midx] != n_ref.files[0][midx]:

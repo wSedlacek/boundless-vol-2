@@ -19,15 +19,12 @@ import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import fcntl
-import hashlib
 import json
 import os
 from pathlib import Path
 import re
-import secrets
 import shutil
 import signal
-import statistics
 import struct
 import subprocess
 import sys
@@ -570,7 +567,7 @@ def ensure_debug_cxi(target: dict) -> Path:
             f'Build it with: python3 tools/port/build_sdk.py --compat boundless-b2 --debug'
         )
     if not cia_dir.is_dir():
-        common = build_cia._common_repo_root()
+        common = build_cia.main_repo_root()
         if common is not None:
             try:
                 rel = cia_dir.resolve().relative_to(ROOT.resolve())

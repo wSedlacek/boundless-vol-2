@@ -1,5 +1,5 @@
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index 505cbfc..363a006 100644
+index 505cbfc910..363a0066ad 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
 @@ -10,6 +10,7 @@
@@ -41,7 +41,7 @@ index 505cbfc..363a006 100644
          GFL_ProcReleaseSubsystem(proc);
          GameStart_NewGame();
 diff --git a/src/field/encounter/encounter_pokemon_set.c b/src/field/encounter/encounter_pokemon_set.c
-index 908349f..7dc41ab 100644
+index 3e85ce5358..479f5fd3d7 100644
 --- a/src/field/encounter/encounter_pokemon_set.c
 +++ b/src/field/encounter/encounter_pokemon_set.c
 @@ -2,6 +2,7 @@
@@ -71,7 +71,7 @@ index 908349f..7dc41ab 100644
      }
      location = EncounterSave_GetSwarmLocation(SaveControl_GetEncounterSave(save));
 diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
-index 2f6961a..0d2e529 100644
+index 2f6961a8df..0d2e529fac 100644
 --- a/src/field/event/event_game_clear.c
 +++ b/src/field/event/event_game_clear.c
 @@ -97,16 +97,12 @@ GameEventReturnCode EventGameClear_Callback(GameEvent *event, u32 *state, void *
@@ -125,7 +125,7 @@ index 2f6961a..0d2e529 100644
          work->current = work->states[0];
          return;
 diff --git a/src/field/script/script_command_vm.c b/src/field/script/script_command_vm.c
-index 54fe0e7..fdaff91 100644
+index 54fe0e7724..fdaff912f9 100644
 --- a/src/field/script/script_command_vm.c
 +++ b/src/field/script/script_command_vm.c
 @@ -6,6 +6,9 @@
@@ -171,7 +171,7 @@ index 54fe0e7..fdaff91 100644
  }
  
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
-index 02b72a7..2146c94 100644
+index 02b72a71fe..2146c94123 100644
 --- a/src/system/game/game_event_work.c
 +++ b/src/system/game/game_event_work.c
 @@ -5,6 +5,7 @@
@@ -199,7 +199,7 @@ index 02b72a7..2146c94 100644
  }
  
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index 52080cf..3410c38 100644
+index 52080cfca8..3410c3848e 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -29,7 +29,8 @@

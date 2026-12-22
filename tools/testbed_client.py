@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import base64
 import json
-import os
 import secrets
 import shutil
 import socket
@@ -852,7 +851,7 @@ class TestbedSession:
             self._azahar_pid = None
         elif self._azahar_pid is not None:
             try:
-                run_azahar_test.close_azahar_pid(self._azahar_pid)
+                run_azahar_test.close_instance(self._azahar_pid)
             except Exception:
                 pass
             self._azahar_pid = None

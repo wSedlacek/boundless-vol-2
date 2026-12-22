@@ -1,6 +1,6 @@
 diff --git a/port/game/resident/capture_arith.c b/port/game/resident/capture_arith.c
 new file mode 100644
-index 0000000..08e32f2
+index 0000000000..08e32f2507
 --- /dev/null
 +++ b/port/game/resident/capture_arith.c
 @@ -0,0 +1,160 @@
@@ -166,7 +166,7 @@ index 0000000..08e32f2
 +}
 diff --git a/port/game/resident/capture_arith.h b/port/game/resident/capture_arith.h
 new file mode 100644
-index 0000000..0a2d0ae
+index 0000000000..0a2d0ae0cb
 --- /dev/null
 +++ b/port/game/resident/capture_arith.h
 @@ -0,0 +1,55 @@
@@ -227,7 +227,7 @@ index 0000000..0a2d0ae
 +#endif
 diff --git a/port/game/resident/capture_contract.c b/port/game/resident/capture_contract.c
 new file mode 100644
-index 0000000..4d2757e
+index 0000000000..4d2757e31f
 --- /dev/null
 +++ b/port/game/resident/capture_contract.c
 @@ -0,0 +1,283 @@
@@ -516,7 +516,7 @@ index 0000000..4d2757e
 +}
 diff --git a/port/game/resident/capture_contract.h b/port/game/resident/capture_contract.h
 new file mode 100644
-index 0000000..9d854c2
+index 0000000000..9d854c21e4
 --- /dev/null
 +++ b/port/game/resident/capture_contract.h
 @@ -0,0 +1,80 @@
@@ -601,7 +601,7 @@ index 0000000..9d854c2
 +
 +#endif
 diff --git a/port/game/resident/gx3d_passthrough.v.pica b/port/game/resident/gx3d_passthrough.v.pica
-index 1544baa..d752233 100644
+index 1544baa47e..d7522334e1 100644
 --- a/port/game/resident/gx3d_passthrough.v.pica
 +++ b/port/game/resident/gx3d_passthrough.v.pica
 @@ -3,10 +3,10 @@
@@ -639,7 +639,7 @@ index 1544baa..d752233 100644
      dp4 outpos.y, mtx[1], r0
 diff --git a/port/game/resident/gx3d_passthrough_3d.v.pica b/port/game/resident/gx3d_passthrough_3d.v.pica
 new file mode 100644
-index 0000000..bfe6066
+index 0000000000..b31f190492
 --- /dev/null
 +++ b/port/game/resident/gx3d_passthrough_3d.v.pica
 @@ -0,0 +1,35 @@
@@ -679,7 +679,7 @@ index 0000000..bfe6066
 +    end
 +.end
 diff --git a/port/game/resident/gx3d_shadow_recv.v.pica b/port/game/resident/gx3d_shadow_recv.v.pica
-index 9e6c2e5..5cbf080 100644
+index 9e6c2e527d..5cbf080b58 100644
 --- a/port/game/resident/gx3d_shadow_recv.v.pica
 +++ b/port/game/resident/gx3d_shadow_recv.v.pica
 @@ -27,12 +27,16 @@
@@ -704,7 +704,7 @@ index 9e6c2e5..5cbf080 100644
      dp4 outpos.y, mtx[1], r0
 diff --git a/port/game/resident/nitro_port_lowermenu.h b/port/game/resident/nitro_port_lowermenu.h
 new file mode 100644
-index 0000000..9908bce
+index 0000000000..9908bceab6
 --- /dev/null
 +++ b/port/game/resident/nitro_port_lowermenu.h
 @@ -0,0 +1,484 @@
@@ -1194,7 +1194,7 @@ index 0000000..9908bce
 +#endif
 diff --git a/port/game/resident/resident_bw2.h b/port/game/resident/resident_bw2.h
 new file mode 100644
-index 0000000..5eafc90
+index 0000000000..5eafc90475
 --- /dev/null
 +++ b/port/game/resident/resident_bw2.h
 @@ -0,0 +1,144 @@
@@ -1344,7 +1344,7 @@ index 0000000..5eafc90
 +#endif
 diff --git a/port/game/resident/soft_reset_shutdown.c b/port/game/resident/soft_reset_shutdown.c
 new file mode 100644
-index 0000000..00828c6
+index 0000000000..00828c690b
 --- /dev/null
 +++ b/port/game/resident/soft_reset_shutdown.c
 @@ -0,0 +1,104 @@
@@ -1454,7 +1454,7 @@ index 0000000..00828c6
 +}
 diff --git a/port/game/resident/soft_reset_shutdown.h b/port/game/resident/soft_reset_shutdown.h
 new file mode 100644
-index 0000000..7943723
+index 0000000000..79437233df
 --- /dev/null
 +++ b/port/game/resident/soft_reset_shutdown.h
 @@ -0,0 +1,66 @@
@@ -1526,7 +1526,7 @@ index 0000000..7943723
 +#endif
 diff --git a/port/game/resident/vram_owner.c b/port/game/resident/vram_owner.c
 new file mode 100644
-index 0000000..23341bc
+index 0000000000..23341bcba0
 --- /dev/null
 +++ b/port/game/resident/vram_owner.c
 @@ -0,0 +1,49 @@
@@ -1581,7 +1581,7 @@ index 0000000..23341bc
 +}
 diff --git a/port/game/resident/vram_owner.h b/port/game/resident/vram_owner.h
 new file mode 100644
-index 0000000..d6a0274
+index 0000000000..d6a0274c8d
 --- /dev/null
 +++ b/port/game/resident/vram_owner.h
 @@ -0,0 +1,26 @@

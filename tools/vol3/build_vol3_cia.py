@@ -11,7 +11,6 @@ so Vol. 3 installs cleanly side-by-side with Vol. 2 on a New 3DS HOME Menu.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.util
 import json
 import os
@@ -32,18 +31,10 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_PAK_BUILD_ID,
 )
 from tools.port import build_cia, build_texcache, remaster_intro_video  # noqa: E402
-from tools.workspace import common_repo_root  # noqa: E402
+from tools.workspace import main_repo_root, sha1_file, sha256_file  # noqa: E402
 
 # Matches SAVE_BYTES in compat/boundless-vol3/patches/0001-vol3-core-hooks.patch.
 VOL3_SAVE_BYTES = 2 * 1024 * 1024
-
-
-def _digest(path: Path, algo: str = "sha256") -> str:
-    h = hashlib.new(algo)
-    with path.open("rb") as fp:
-        while chunk := fp.read(4 * 1024 * 1024):
-            h.update(chunk)
-    return h.hexdigest()
 
 
 def _load_compat_stage_hook():
@@ -123,7 +114,7 @@ def main() -> int:
             f"ELF local_3d_bgs={elf_report.get('local_3d_bgs')!r}. Rebuild with one LOCAL_3D_BGS setting."
         )
     vol2_rom = Path(pak_meta["vol2_rom"])
-    if _digest(vol2_rom, "sha1") != pak_meta["vol2_sha1"]:
+    if sha1_file(vol2_rom) != pak_meta["vol2_sha1"]:
         raise RuntimeError(f"{vol2_rom} changed since the Vol. 3 pak was built; run `make 3ds-vol3-pak` again")
 
     cia_dir = args.output_dir.resolve()
@@ -138,7 +129,7 @@ def main() -> int:
         "product_code": VOL3_CIA_PRODUCT_CODE,
         "save_dir": VOL3_COMPAT_ID,
         "elf": str(elf_path),
-        "elf_sha256": _digest(elf_path),
+        "elf_sha256": sha256_file(elf_path),
         "pak": str(args.pak.resolve()),
         "pak_size_bytes": args.pak.stat().st_size,
         "romfs_dir": str(romfs_dir),
@@ -180,7 +171,7 @@ def main() -> int:
     # A failed or skipped package step must not leave an older CIA for install-3ds-vol3.
     cia_out.unlink(missing_ok=True)
     makerom_cands = [ROOT / "build/cia-tools/bin/makerom"]
-    common = common_repo_root()
+    common = main_repo_root()
     if common is not None:
         makerom_cands.append(common / "build/cia-tools/bin/makerom")
     makerom = next((p for p in makerom_cands if p.is_file()), None)

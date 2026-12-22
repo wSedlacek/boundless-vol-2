@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import shutil
 import struct
@@ -14,6 +13,7 @@ import zlib
 from pathlib import Path, PurePosixPath
 
 from builder.pack import ENTRY, HEADER, MAGIC, VERSION
+from tools.workspace import sha1_file, sha256_file
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -104,22 +104,6 @@ def sha256_bytes(data: bytes) -> str:
 
 def sha1_bytes(data: bytes) -> str:
     return hashlib.sha1(data).hexdigest()
-
-
-def sha256_file(path: Path | str) -> str:
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def sha1_file(path: Path | str) -> str:
-    digest = hashlib.sha1()
-    with Path(path).open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def parse_unique_id(value: str | int) -> int:

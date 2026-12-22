@@ -1,5 +1,5 @@
 diff --git a/port/nitro/include/nitro_port_render2d.h b/port/nitro/include/nitro_port_render2d.h
-index 3da66db..eec9e92 100644
+index 3da66dbb8b..eec9e925ed 100644
 --- a/port/nitro/include/nitro_port_render2d.h
 +++ b/port/nitro/include/nitro_port_render2d.h
 @@ -7,6 +7,7 @@
@@ -110,7 +110,7 @@ index 3da66db..eec9e92 100644
  #ifdef __cplusplus
  }
 diff --git a/port/nitro/include/nitro_port_upscale.h b/port/nitro/include/nitro_port_upscale.h
-index 7a03a44..4693c47 100644
+index 7a03a44ade..4693c476eb 100644
 --- a/port/nitro/include/nitro_port_upscale.h
 +++ b/port/nitro/include/nitro_port_upscale.h
 @@ -71,6 +71,15 @@ void NitroPort_Double2xTiled32Rows(const uint32_t *src, int w, int h, int y0, in
@@ -130,7 +130,7 @@ index 7a03a44..4693c47 100644
  /* ------------------------------------------------- publishing what changed
   *
 diff --git a/port/nitro/include/nitro_port_xbrz.h b/port/nitro/include/nitro_port_xbrz.h
-index 6e0073e..c486acc 100644
+index 6e0073e3c8..c486acc392 100644
 --- a/port/nitro/include/nitro_port_xbrz.h
 +++ b/port/nitro/include/nitro_port_xbrz.h
 @@ -44,6 +44,23 @@ void NitroPort_Xbrz2xCorners(const uint32_t *src, unsigned w, unsigned h, int wr
@@ -158,7 +158,7 @@ index 6e0073e..c486acc 100644
  void NitroPort_Xbrz2x(const uint32_t *src, unsigned w, unsigned h, int wrapS, int wrapT,
                        int keepSubtle, uint8_t *info, uint32_t *out);
 diff --git a/port/nitro/src/port_render2d.c b/port/nitro/src/port_render2d.c
-index 1ea849d..b75eeb0 100644
+index 1ea849d382..cb8d0a209c 100644
 --- a/port/nitro/src/port_render2d.c
 +++ b/port/nitro/src/port_render2d.c
 @@ -53,9 +53,20 @@
@@ -1588,7 +1588,23 @@ index 1ea849d..b75eeb0 100644
  /* OAM entry i as an Obj (its left edge on the canvas): FALSE if it's
   * hidden (or of the shape that doesn't exist). */
  static BOOL ReadObj(const Engine *e, int i, Obj *obj)
-@@ -3135,10 +4005,13 @@ static BOOL ReadObj(const Engine *e, int i, Obj *obj)
+@@ -3102,6 +3972,7 @@ static BOOL ReadObj(const Engine *e, int i, Obj *obj)
+         return FALSE;
+     }
+     obj->affine = (a0 & 0x100) != 0;
++    obj->mode = (a0 >> 10) & 3;
+     obj->stretch = 0;
+     obj->w = sObjSize[shape][(a1 >> 14) & 3][0];
+     obj->h = sObjSize[shape][(a1 >> 14) & 3][1];
+@@ -3124,6 +3995,7 @@ static BOOL ReadObj(const Engine *e, int i, Obj *obj)
+         }
+     }
+     obj->oy = (u8)(a0 & 0xFF);
++    obj->oyTall = obj->oy;
+     if (e->top) {
+         /* (a tall field's lines above the DS's: moved down by them. On
+          * the DS one from y 192 comes round to the top only where it goes
+@@ -3135,10 +4007,13 @@ static BOOL ReadObj(const Engine *e, int i, Obj *obj)
          obj->oy = (u8)obj->oyTall;
      }
      obj->ox = (s16)(a1 & 0x1FF);
@@ -1602,7 +1618,7 @@ index 1ea849d..b75eeb0 100644
      }
      if (e->nObjMove && !e->objsStay) {
          /* (over a window moved to an edge: with it) */
-@@ -3146,8 +4019,12 @@ static BOOL ReadObj(const Engine *e, int i, Obj *obj)
+@@ -3146,8 +4021,12 @@ static BOOL ReadObj(const Engine *e, int i, Obj *obj)
  
          for (k = 0; k < e->nObjMove; k++) {
              if (e->objMove[k].dy == 0 && cx >= e->objMove[k].x0 && cx < e->objMove[k].x1 &&
@@ -1616,7 +1632,15 @@ index 1ea849d..b75eeb0 100644
                  if (e->objMove[k].stretch && !obj->affine && obj->mode != 2) {
                      obj->stretch = e->objMove[k].shift;
                  }
-@@ -3196,16 +4073,17 @@ static void SortObjs(const Engine *e, ObjFrame *f)
+@@ -3169,7 +4048,6 @@ static BOOL ReadObj(const Engine *e, int i, Obj *obj)
+     obj->hflip = !obj->affine && (a1 & 0x1000) != 0;
+     obj->vflip = !obj->affine && (a1 & 0x2000) != 0;
+     obj->bpp8 = (a0 & 0x2000) != 0;
+-    obj->mode = (a0 >> 10) & 3;
+     obj->mosaic = (u8)((a0 & 0x1000) != 0);
+     obj->tile = a2 & 0x3FF;
+     obj->prio = (a2 >> 10) & 3;
+@@ -3196,16 +4074,17 @@ static void SortObjs(const Engine *e, ObjFrame *f)
              continue;                       /* off the sides */
          }
  
@@ -1641,7 +1665,7 @@ index 1ea849d..b75eeb0 100644
              int k;
  
              for (k = 0; k < obj->boxH && k < 256; k++) {
-@@ -3624,7 +4502,95 @@ static struct {
+@@ -3624,7 +4503,95 @@ static struct {
      u32 small, vram;
      int scroll3dLines;
      short scroll3dLine[192];
@@ -1737,7 +1761,7 @@ index 1ea849d..b75eeb0 100644
  /* (drawing a picture: NitroRender2DSplit.gpuObjs) The sprites left out of
   * it, when they can be: TRUE then, with them in split. */
  static BOOL GpuObjsLeaveOut(const Engine *e, const ObjFrame *f, u32 dispcnt, NitroRender2DSplit *split)
-@@ -4057,7 +5023,7 @@ static void LookUpObjArt(const Engine *e, ObjFrame *f, u32 dispcnt, int only)
+@@ -4057,7 +5024,7 @@ static void LookUpObjArt(const Engine *e, ObjFrame *f, u32 dispcnt, int only)
      int n, i;
  
      f->artCount = 0;
@@ -1746,7 +1770,7 @@ index 1ea849d..b75eeb0 100644
          return;   /* (sprites the screen's parts move: themselves) */
      }
      n = ObjGroups(e, dispcnt, groups, 32);
-@@ -4085,8 +5051,16 @@ static void LookUpObjArt(const Engine *e, ObjFrame *f, u32 dispcnt, int only)
+@@ -4085,8 +5052,16 @@ static void LookUpObjArt(const Engine *e, ObjFrame *f, u32 dispcnt, int only)
      }
  }
  
@@ -1765,7 +1789,7 @@ index 1ea849d..b75eeb0 100644
  static inline void PutObjPixel(const Obj *obj, ObjLine *out, int x, u16 rgb, int alpha)
  {
      if (obj->mode == 2) {
-@@ -4168,8 +5142,12 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
+@@ -4168,8 +5143,12 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
          return FALSE;
      }
      memset(out->color, 0, (size_t)e->width * sizeof(out->color[0]));
@@ -1780,7 +1804,7 @@ index 1ea849d..b75eeb0 100644
      out->prios = 0;
      out->x0 = (short)e->width;
      out->x1 = 0;
-@@ -4178,8 +5156,14 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
+@@ -4178,8 +5157,14 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
          const Obj *obj = &f->obj[f->onLine[y][k]];
          int oy = (obj->mosaic && mh) ? my : y;
          int ly = e->top ? oy - obj->oyTall : (oy - obj->oy) & 0xFF;
@@ -1797,7 +1821,7 @@ index 1ea849d..b75eeb0 100644
  
          if (obj->ox + sx < out->x0) {
              out->x0 = (short)(obj->ox + sx);
-@@ -4216,7 +5200,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
+@@ -4216,7 +5201,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
                  int tx, ty, alpha;
                  u16 rgb;
  
@@ -1806,7 +1830,7 @@ index 1ea849d..b75eeb0 100644
                      continue;
                  }
                  if (obj->affine) {
-@@ -4257,7 +5241,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
+@@ -4257,7 +5242,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
                  int alpha;
                  u16 rgb;
  
@@ -1815,7 +1839,7 @@ index 1ea849d..b75eeb0 100644
                      continue;
                  }
                  if (fx < -256 || fy < -256 || fx >= obj->w << 8 || fy >= obj->h << 8) {
-@@ -4281,7 +5265,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
+@@ -4281,7 +5266,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
                  int alpha;
                  u16 rgb;
  
@@ -1824,7 +1848,7 @@ index 1ea849d..b75eeb0 100644
                      continue;
                  }
                  if (tx < 0 || ty < 0 || tx >= obj->w || ty >= obj->h) {
-@@ -4301,7 +5285,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
+@@ -4301,7 +5286,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
                  int alpha;
                  u16 rgb;
  
@@ -1833,7 +1857,7 @@ index 1ea849d..b75eeb0 100644
                      continue;
                  }
                  rgb = ObjPixel(e, obj, dispcnt, tx, ty, &alpha);
-@@ -4332,7 +5316,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
+@@ -4332,7 +5317,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
                      int x = obj->ox + sx + i;
                      u32 index;
  
@@ -1842,7 +1866,7 @@ index 1ea849d..b75eeb0 100644
                          continue;
                      }
                      if (obj->bpp8) {
-@@ -4368,7 +5352,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
+@@ -4368,7 +5353,7 @@ static BOOL DrawObjs(const Engine *e, const ObjFrame *f, u32 dispcnt, int y, Obj
                  x1 = e->width;
              }
              for (x = x0; rgb && x < x1; x++) {
@@ -1851,7 +1875,7 @@ index 1ea849d..b75eeb0 100644
                      PutObjPixel(obj, out, x, rgb, alpha);
                  }
              }
-@@ -4488,28 +5472,20 @@ void NitroPort_Render2DDebugLine(int y, int x0)
+@@ -4488,28 +5473,20 @@ void NitroPort_Render2DDebugLine(int y, int x0)
      sDebugLine = y;
  }
  
@@ -1887,7 +1911,7 @@ index 1ea849d..b75eeb0 100644
  }
  
  /* Blend() when eva + evb <= 16 (always for a 3D or bitmap OBJ pixel's own
-@@ -4524,7 +5500,7 @@ static inline u16 BlendIn16(u16 a, u16 b, u32 eva, u32 evb)
+@@ -4524,7 +5501,7 @@ static inline u16 BlendIn16(u16 a, u16 b, u32 eva, u32 evb)
      return (u16)((sum & 0x7C1Fu) | ((sum >> 16) & 0x03E0u));
  }
  
@@ -1896,7 +1920,7 @@ index 1ea849d..b75eeb0 100644
  {
      int r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
  
-@@ -4534,7 +5510,7 @@ static u16 Brighten(u16 c, int evy)
+@@ -4534,7 +5511,7 @@ static u16 Brighten(u16 c, int evy)
      return (u16)(r | (g << 5) | (b << 10));
  }
  
@@ -1905,7 +1929,7 @@ index 1ea849d..b75eeb0 100644
  {
      int r = c & 31, g = (c >> 5) & 31, b = (c >> 10) & 31;
  
-@@ -4609,7 +5585,7 @@ static void FillRange(u8 *enable, int lo, int hi, u8 value, int origin, int widt
+@@ -4609,7 +5586,7 @@ static void FillRange(u8 *enable, int lo, int hi, u8 value, int origin, int widt
          if (origin + W < width) {
              memset(enable + origin + W, value, (size_t)(width - origin - W));
          }
@@ -1914,7 +1938,7 @@ index 1ea849d..b75eeb0 100644
              memset(enable, value, (size_t)origin);
          }
      }
-@@ -4751,7 +5727,7 @@ static int SecondOn(void)
+@@ -4751,7 +5728,7 @@ static int SecondOn(void)
      static int on = -1;
  
      if (on < 0) {
@@ -1923,7 +1947,7 @@ index 1ea849d..b75eeb0 100644
  
          on = v == NULL || v[0] != '0';
      }
-@@ -4861,6 +5837,7 @@ typedef struct BlendLineState {
+@@ -4861,6 +5838,7 @@ typedef struct BlendLineState {
       * search through the layers for it; NULL: searched */
      const u16 *second;
      const u8 *secondLayer;
@@ -1931,7 +1955,7 @@ index 1ea849d..b75eeb0 100644
  } BlendLineState;
  
  /* Engine A's picture as its alpha blending's strengths change (BLDALPHA):
-@@ -4916,13 +5893,13 @@ static int ObjLinesOn(void)
+@@ -4916,13 +5894,13 @@ static int ObjLinesOn(void)
      static int on = -1;
  
      if (on < 0) {
@@ -1947,7 +1971,7 @@ index 1ea849d..b75eeb0 100644
              on = 2;   /* (and the checks: [objwhy], [objcheck]) */
          }
      }
-@@ -4945,6 +5922,25 @@ unsigned NitroPort_Render2DEvyFast(void)
+@@ -4945,6 +5923,25 @@ unsigned NitroPort_Render2DEvyFast(void)
      return __atomic_exchange_n(&sEvyFast, 0u, __ATOMIC_ACQ_REL);
  }
  
@@ -1973,7 +1997,7 @@ index 1ea849d..b75eeb0 100644
  /* Each pixel of a line whose front layers are drawn (row, layer1): one that
   * blends with what's behind it (a first target of alpha blending, a partly
   * transparent 3D pixel, a semi-transparent OBJ) takes the next layer that
-@@ -5053,20 +6049,26 @@ static inline __attribute__((always_inline)) void BlendLineT(const BlendLineStat
+@@ -5053,20 +6050,26 @@ static inline __attribute__((always_inline)) void BlendLineT(const BlendLineStat
              if (objAlpha && (seconds & 1)) {
                  u32 a = objLine->alpha[x];
  
@@ -2008,7 +2032,7 @@ index 1ea849d..b75eeb0 100644
                  } else if (effect == 2) {
                      c = Brighten(topColor, evy);
                  } else if (effect == 3) {
-@@ -5120,6 +6122,57 @@ static inline __attribute__((always_inline)) void BlendLineT(const BlendLineStat
+@@ -5120,6 +6123,57 @@ static inline __attribute__((always_inline)) void BlendLineT(const BlendLineStat
      }
  }
  
@@ -2066,7 +2090,7 @@ index 1ea849d..b75eeb0 100644
  static void BlendLine(const BlendLineState *b, u16 *row, const u8 *enableLine, const u8 *layer1,
                        BOOL windows)
  {
-@@ -5134,6 +6187,11 @@ static void BlendLine(const BlendLineState *b, u16 *row, const u8 *enableLine, c
+@@ -5134,6 +6188,11 @@ static void BlendLine(const BlendLineState *b, u16 *row, const u8 *enableLine, c
          }
          return;
      }
@@ -2078,7 +2102,7 @@ index 1ea849d..b75eeb0 100644
      if (windows) {
          BlendLineT(b, row, enableLine, layer1, 1, 0);
      } else {
-@@ -5142,13 +6200,11 @@ static void BlendLine(const BlendLineState *b, u16 *row, const u8 *enableLine, c
+@@ -5142,13 +6201,11 @@ static void BlendLine(const BlendLineState *b, u16 *row, const u8 *enableLine, c
  }
  
  /* (BlendLineOver) BlendLineT's split pass for the fades' case: alpha
@@ -2097,7 +2121,7 @@ index 1ea849d..b75eeb0 100644
  {
      u8 *alphaOut = b->alphaOut;
      u8 *evaMark = b->e->isA ? sEvaMark + b->y * b->width : NULL;
-@@ -5225,12 +6281,14 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
+@@ -5225,12 +6282,14 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
              const u16 *line = px[k];
              const u8 *po = prioOf[k];
              const u8 layer = layerOf[k], p = prio[k];
@@ -2113,7 +2137,7 @@ index 1ea849d..b75eeb0 100644
                      secondOf[x] = layer;
                      colorOf[x] = lc & 0x7FFF;
                  }
-@@ -5244,15 +6302,19 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
+@@ -5244,15 +6303,19 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
                  continue;   /* (the 3D, or what's behind it) */
              }
              alphaOut[x] = 16;
@@ -2136,7 +2160,7 @@ index 1ea849d..b75eeb0 100644
                          evaMark[x] = 1;
                          marked = 1;
                      }
-@@ -5280,7 +6342,7 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
+@@ -5280,7 +6343,7 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
          }
          alphaOut[x] = 16;
          top = layer1[x];
@@ -2145,7 +2169,7 @@ index 1ea849d..b75eeb0 100644
              continue;   /* (shown as it is) */
          }
          if (top != lastTop) {
-@@ -5293,6 +6355,9 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
+@@ -5293,6 +6356,9 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
              if (x < x0[k] || x >= x1[k]) {
                  continue;
              }
@@ -2155,7 +2179,7 @@ index 1ea849d..b75eeb0 100644
              lc = px[k][x];
              if (!(lc & OPAQUE) || (prioOf[k] != NULL && prioOf[k][x] != prio[k])) {
                  continue;
-@@ -5304,8 +6369,12 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
+@@ -5304,8 +6370,12 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
          if (second == 5) {
              /* (the 3D behind it: blended by the compositor, by EVA) */
              if (seconds & 1) {
@@ -2170,7 +2194,7 @@ index 1ea849d..b75eeb0 100644
                      evaMark[x] = 1;
                      marked = 1;
                  }
-@@ -5334,11 +6403,11 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
+@@ -5334,11 +6404,11 @@ static __attribute__((noinline)) void BlendLineOverFade(const BlendLineState *b,
  static void BlendLineOver(const BlendLineState *b, u16 *row, const u8 *enableLine, const u8 *layer1,
                            BOOL windows)
  {
@@ -2184,7 +2208,7 @@ index 1ea849d..b75eeb0 100644
  
              check = v != NULL && v[0] == '1';
          }
-@@ -5356,7 +6425,7 @@ static void BlendLineOver(const BlendLineState *b, u16 *row, const u8 *enableLin
+@@ -5356,7 +6426,7 @@ static void BlendLineOver(const BlendLineState *b, u16 *row, const u8 *enableLin
              if (mark != NULL) {
                  memset(mark, 0, (size_t)n);
              }
@@ -2193,7 +2217,7 @@ index 1ea849d..b75eeb0 100644
              memcpy(rowF, row, (size_t)n * 2);
              memcpy(alphaF, b->alphaOut, (size_t)n);
              if (mark != NULL) {
-@@ -5365,7 +6434,7 @@ static void BlendLineOver(const BlendLineState *b, u16 *row, const u8 *enableLin
+@@ -5365,7 +6435,7 @@ static void BlendLineOver(const BlendLineState *b, u16 *row, const u8 *enableLin
              }
              memcpy(row, row0, (size_t)n * 2);
              memcpy(b->alphaOut, alpha0, (size_t)n);
@@ -2202,7 +2226,7 @@ index 1ea849d..b75eeb0 100644
              for (x = 0; x < n; x++) {
                  if (rowF[x] != row[x] || ((row[x] & OPAQUE) && alphaF[x] != b->alphaOut[x]) ||
                      (mark != NULL && markF[x] != mark[x])) {
-@@ -5389,7 +6458,7 @@ static void BlendLineOver(const BlendLineState *b, u16 *row, const u8 *enableLin
+@@ -5389,7 +6459,7 @@ static void BlendLineOver(const BlendLineState *b, u16 *row, const u8 *enableLin
              }
              return;
          }
@@ -2211,7 +2235,7 @@ index 1ea849d..b75eeb0 100644
          return;
      }
      if (windows) {
-@@ -5420,7 +6489,7 @@ uint64_t NitroPort_Render2DStage[8];   /* (6: each line's start, its marks; 7: i
+@@ -5420,7 +6490,7 @@ uint64_t NitroPort_Render2DStage[8];   /* (6: each line's start, its marks; 7: i
   * split->overAlpha, blended among themselves or marked to blend with the
   * 3D (BlendLineOver), or brightened or darkened. */
  static void SnapshotOver(NitroRender2DSplit *split, BlendLineState *blendState, const u16 *row,
@@ -2220,7 +2244,7 @@ index 1ea849d..b75eeb0 100644
                           u16 bldcnt, const u8 *enableLine, const u8 *layer1)
  {
      int w = blendState->width;
-@@ -5428,6 +6497,13 @@ static void SnapshotOver(NitroRender2DSplit *split, BlendLineState *blendState,
+@@ -5428,6 +6498,13 @@ static void SnapshotOver(NitroRender2DSplit *split, BlendLineState *blendState,
      u8 *alpha = split->overAlpha + y * w;
      int x;
  
@@ -2234,7 +2258,7 @@ index 1ea849d..b75eeb0 100644
      memcpy(over, row, (size_t)w * sizeof(u16));
      if (blend2) {
          blendState->y = y;
-@@ -5490,6 +6566,11 @@ void NitroPort_Render2DDebugBgOff(int bg)
+@@ -5490,6 +6567,11 @@ void NitroPort_Render2DDebugBgOff(int bg)
      sDebugRedraw = 1;
  }
  
@@ -2246,7 +2270,7 @@ index 1ea849d..b75eeb0 100644
  static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *out, NitroRender2DSplit *split,
                                                                int fixedWidth)
  {
-@@ -5532,6 +6613,12 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -5532,6 +6614,12 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
      int y, x, bg, p;
  
      STAGE_T0(stSetup);
@@ -2259,7 +2283,7 @@ index 1ea849d..b75eeb0 100644
      if (eva > 16) {
          eva = 16;
      }
-@@ -5572,16 +6659,152 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -5572,16 +6660,152 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
      if (e->isA && kind[0] == BG_3D && split == NULL) {
          e->height = H;   /* (a tall picture with the 3D: only in two layers, the 3D on the DS's lines) */
      }
@@ -2421,7 +2445,7 @@ index 1ea849d..b75eeb0 100644
      }
      if (split != NULL) {
          split->has3d = e->isA && kind[0] == BG_3D;
-@@ -5601,6 +6824,9 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -5601,6 +6825,9 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
               * the line reaches it. */
              kind[0] = BG_NONE;
          }
@@ -2431,7 +2455,7 @@ index 1ea849d..b75eeb0 100644
          /* A BG the compositor draws itself (NitroRender2DSplit.gpuBgs):
           * left out, with what it needs to draw it. */
          if (split->has3d && split->gpuBgs && (split->gpuCircleOn != 3 || e->bandBg >= 0)) {
-@@ -5635,8 +6861,7 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -5635,8 +6862,7 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
  
              if (split->gpuSigns) {
                  /* (the canvas, for the frames' notes: NitroPort_Render2DSignNow) */
@@ -2441,7 +2465,7 @@ index 1ea849d..b75eeb0 100644
                  memset(&sSignCanvas.layout, 0, sizeof(sSignCanvas.layout));
                  sSignCanvas.layout.gpuSigns = split->gpuSigns;
                  sSignCanvas.layout.width = split->width;
-@@ -5647,7 +6872,7 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -5647,7 +6873,7 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
                  sSignCanvas.layout.stretch = split->stretch;
                  sSignCanvas.layout.gpuObjs = split->gpuObjs;   /* (a weather's sprites under it) */
                  sSignCanvas.valid = 1;
@@ -2450,7 +2474,7 @@ index 1ea849d..b75eeb0 100644
              }
              /* (with a band of columns too, the gate's wipe; not a band of
               * lines, a building's door: as before 2026-11-04 there) */
-@@ -5693,12 +6918,15 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -5693,12 +6919,15 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
      objFrame->artCount = 0;
      if (dispcnt & 0x1000) {
          SortObjs(e, objFrame);
@@ -2467,7 +2491,7 @@ index 1ea849d..b75eeb0 100644
      /* The sprites the compositor draws itself (NitroRender2DSplit.gpuObjs):
       * left out, when they can be. */
      if (split != NULL && GpuObjsLeaveOut(e, objFrame, dispcnt, split)) {
-@@ -5740,6 +6968,7 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -5740,6 +6969,7 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
          flags |= T_LAYER;   /* (the layers in front of the 3D: which is which) */
      }
      blendState.alphaOut = NULL;
@@ -2475,7 +2499,7 @@ index 1ea849d..b75eeb0 100644
      blendState.width = width;   /* (split: each line's, in SnapshotOver) */
      blendState.e = e;
      blendState.work = work;
-@@ -5917,15 +7146,22 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -5917,15 +7147,22 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
                       * is in front of it. */
                      {
                          STAGE_T0(stSnap);
@@ -2500,7 +2524,7 @@ index 1ea849d..b75eeb0 100644
                  }
                  if (slot < 0) {
                      if (!objs || !(objLine->prios & (1 << p))) {
-@@ -5993,7 +7229,7 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -5993,7 +7230,7 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
               * is in front of it, and nothing behind it was drawn; a tall
               * picture's lines past the DS's have no 3D: all of it behind) */
              STAGE_T0(stSnap2);
@@ -2509,7 +2533,7 @@ index 1ea849d..b75eeb0 100644
                           enableLine, layer1);
              STAGE_ADD(2, stSnap2);
              memset(row, 0, (size_t)width * sizeof(u16));
-@@ -6101,6 +7337,18 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
+@@ -6101,6 +7338,18 @@ static inline __attribute__((always_inline)) void DrawEngineT(Engine *e, u16 *ou
                  }
                  if (!(over[x] & OPAQUE)) {
                      over[x] = (u16)(row[x] | OPAQUE);
@@ -2528,7 +2552,7 @@ index 1ea849d..b75eeb0 100644
                  } else if (alpha[x] < 16) {
                      /* (a pixel that would blend with the 3D blends with
                       * what's behind it instead) */
-@@ -6176,6 +7424,8 @@ static void DrawEngine(Engine *e, u16 *out, NitroRender2DSplit *split)
+@@ -6176,6 +7425,8 @@ static void DrawEngine(Engine *e, u16 *out, NitroRender2DSplit *split)
  {
      if (e->width == W) {
          DrawEngineT(e, out, split, W);
@@ -2537,7 +2561,7 @@ index 1ea849d..b75eeb0 100644
      } else {
          DrawEngineT(e, out, split, 0);
      }
-@@ -6244,6 +7494,10 @@ static void SetUpParts(Engine *e)
+@@ -6244,6 +7495,10 @@ static void SetUpParts(Engine *e)
      NitroWidePart game[NITRO_WIDE_MAX_PARTS];
      int eng = e->isA ? 0 : 1, ns, ng, i;
  
@@ -2548,7 +2572,7 @@ index 1ea849d..b75eeb0 100644
      if (e->taken != NULL) {
          /* (as they were when the display state was taken) */
          ns = e->taken->nsplits;
-@@ -6290,22 +7544,26 @@ static void SetUpParts(Engine *e)
+@@ -6290,22 +7545,26 @@ static void SetUpParts(Engine *e)
  
          switch (p->kind) {
          case NITRO_WIDE_MOVE:
@@ -2577,7 +2601,7 @@ index 1ea849d..b75eeb0 100644
                  e->nObjMove++;
                  e->objsMoved = 1;
              }
-@@ -6508,8 +7766,8 @@ static int GpuRowsOf(const u8 *io, const u8 (*lines)[NITRO_LINE_REGS], const Win
+@@ -6508,8 +7767,8 @@ static int GpuRowsOf(const u8 *io, const u8 (*lines)[NITRO_LINE_REGS], const Win
          }
          last = y;
      }
@@ -2588,7 +2612,7 @@ index 1ea849d..b75eeb0 100644
      }
      *top = first < 0 ? H / 2 : first;
      *bottom = first < 0 ? H / 2 : last + 1;
-@@ -6763,7 +8021,7 @@ int NitroPort_Render2DCircleNow(int engine, int *x, int *y, int *r)
+@@ -6763,7 +8022,7 @@ int NitroPort_Render2DCircleNow(int engine, int *x, int *y, int *r)
  static void SetUpEngine(Engine *e, int engine, const NitroRender2DSplit *split)
  {
      BOOL taken = split != NULL && split->snapshot;
@@ -2597,7 +2621,7 @@ index 1ea849d..b75eeb0 100644
  
      memset(e, 0, sizeof(*e));
      e->bandBg = -1;
-@@ -6784,9 +8042,10 @@ static void SetUpEngine(Engine *e, int engine, const NitroRender2DSplit *split)
+@@ -6784,9 +8043,10 @@ static void SetUpEngine(Engine *e, int engine, const NitroRender2DSplit *split)
      e->bgVram = taken ? (e->isA ? sMapShadowA : sMapShadowB) : e->isA ? NitroPort_BgVram : NitroPort_DbBgVram;
      e->mapVram = e->bgVram;
      e->bgMask = e->isA ? 0x7FFFF : 0x1FFFF;
@@ -2609,7 +2633,7 @@ index 1ea849d..b75eeb0 100644
      e->height = H;
      e->h3d = H;
      e->squeeze = (u8)(split != NULL && e->isA && split->stretch);
-@@ -6827,6 +8086,7 @@ static void SetUpEngine(Engine *e, int engine, const NitroRender2DSplit *split)
+@@ -6827,6 +8087,7 @@ static void SetUpEngine(Engine *e, int engine, const NitroRender2DSplit *split)
              }
          }
          e->anchorWindows = (u8)split->anchorWindows;
@@ -2617,7 +2641,7 @@ index 1ea849d..b75eeb0 100644
          e->pictures = (u8)(NitroPort_WidePictures() != 0);
          SetUpParts(e);
          if (e->anchorWindows) {
-@@ -6910,7 +8170,7 @@ static void Render(int engine, u16 *out, NitroRender2DSplit *split)
+@@ -6910,7 +8171,7 @@ static void Render(int engine, u16 *out, NitroRender2DSplit *split)
          __atomic_store_n(&sGpuBandCanvas.valid, 0, __ATOMIC_RELEASE);
      }
      if (split != NULL && e.isA && split->gpuCircle && !split->stretch) {
@@ -2626,7 +2650,7 @@ index 1ea849d..b75eeb0 100644
  
          sGpuBandCanvas.top = e.top;
          sGpuBandCanvas.height = e.height;
-@@ -7175,7 +8435,7 @@ int NitroPort_Render2DSignPicture(const NitroRender2DSplit *layout, int bg, uint
+@@ -7175,7 +8436,7 @@ int NitroPort_Render2DSignPicture(const NitroRender2DSplit *layout, int bg, uint
      /* (the registers the picture was drawn from, the BG's vertical scroll
       * 0: a copy, each caller's in turn, the drawers' and the PC's) */
      static u8 io[0x2000];
@@ -2635,7 +2659,7 @@ index 1ea849d..b75eeb0 100644
      Engine e;
      u32 dispcnt;
      u16 bgcnt[4], line[WMAX];
-@@ -7185,8 +8445,7 @@ int NitroPort_Render2DSignPicture(const NitroRender2DSplit *layout, int bg, uint
+@@ -7185,8 +8446,7 @@ int NitroPort_Render2DSignPicture(const NitroRender2DSplit *layout, int bg, uint
          layout->gpuSignRows > NITRO_SIGN_MAX_ROWS) {
          return 0;
      }
@@ -2645,7 +2669,7 @@ index 1ea849d..b75eeb0 100644
      SetUpEngine(&e, 0, layout);
      memcpy(io, e.ioAll, sizeof(io));
      {
-@@ -7243,7 +8502,7 @@ int NitroPort_Render2DSignPicture(const NitroRender2DSplit *layout, int bg, uint
+@@ -7243,7 +8503,7 @@ int NitroPort_Render2DSignPicture(const NitroRender2DSplit *layout, int bg, uint
              ok = 1;
          }
      }
@@ -2654,7 +2678,7 @@ index 1ea849d..b75eeb0 100644
      return ok;
  }
  
-@@ -7801,10 +9060,109 @@ void NitroPort_Render2D(int engine, u16 *out)
+@@ -7801,10 +9061,109 @@ void NitroPort_Render2D(int engine, u16 *out)
      Render(engine, out, NULL);
  }
  
@@ -2764,7 +2788,7 @@ index 1ea849d..b75eeb0 100644
  }
  
  void NitroPort_CaptureEngineA(const u16 *picture)
-@@ -7868,10 +9226,16 @@ static const u8 *CapBlendTable(u32 eva, u32 evb)
+@@ -7868,10 +9227,16 @@ static const u8 *CapBlendTable(u32 eva, u32 evb)
  }
  
  /* (a drawing thread: NitroPort_CaptureTake) DISPCAPCNT as the frame left it,
@@ -2782,7 +2806,7 @@ index 1ea849d..b75eeb0 100644
  
  int NitroPort_CaptureArmed(void)
  {
-@@ -7963,6 +9327,16 @@ __attribute__((weak)) void NitroPort_Gx3dNoteCapture(const void *dest)
+@@ -7963,6 +9328,16 @@ __attribute__((weak)) void NitroPort_Gx3dNoteCapture(const void *dest)
      (void)dest;
  }
  
@@ -2799,7 +2823,7 @@ index 1ea849d..b75eeb0 100644
  void NitroPort_CaptureEngineAImage(const u16 *picture, const u16 *img3d, const u8 *alpha3d)
  {
      NitroPort_CaptureEngineAImageRows(picture, img3d, alpha3d, 0, NITRO_RENDER2D_MAX_H, 1);
-@@ -7970,8 +9344,8 @@ void NitroPort_CaptureEngineAImage(const u16 *picture, const u16 *img3d, const u
+@@ -7970,8 +9345,8 @@ void NitroPort_CaptureEngineAImage(const u16 *picture, const u16 *img3d, const u
  
  int NitroPort_CaptureBlendPlan(uint16_t **dest, const uint16_t **srcB, uint32_t *eva, uint32_t *evb)
  {
@@ -2810,7 +2834,7 @@ index 1ea849d..b75eeb0 100644
      u32 dispcnt = Rd32(io, 0);
      u32 a = cap & 0x1Fu, b = (cap >> 8) & 0x1Fu, offset = ((cap >> 26) & 3u) * 0x4000u;
  
-@@ -8003,8 +9377,8 @@ int NitroPort_CaptureBlendPlan(uint16_t **dest, const uint16_t **srcB, uint32_t
+@@ -8003,8 +9378,8 @@ int NitroPort_CaptureBlendPlan(uint16_t **dest, const uint16_t **srcB, uint32_t
  void NitroPort_CaptureEngineAImageRows(const u16 *picture, const u16 *img3d, const u8 *alpha3d, int y0, int y1,
                                         int finish)
  {
@@ -2821,7 +2845,7 @@ index 1ea849d..b75eeb0 100644
      u32 size = (cap >> 20) & 3u;
      int width = size == 0 ? 128 : 256;
      int height = size == 0 ? 128 : (int)(64u * size);
-@@ -8183,7 +9557,7 @@ void NitroPort_CaptureEngineAImageRows(const u16 *picture, const u16 *img3d, con
+@@ -8183,7 +9558,7 @@ void NitroPort_CaptureEngineAImageRows(const u16 *picture, const u16 *img3d, con
          static int sTitleLogOn = -1;
  
          if (sTitleLogOn < 0) {
@@ -2830,7 +2854,7 @@ index 1ea849d..b75eeb0 100644
          }
          if (sTitleLogOn && (sTitleLogs++ % 60u) == 0) {
              unsigned nz = 0, full = 0, i;
-@@ -8210,7 +9584,7 @@ void NitroPort_CaptureEngineAImageRows(const u16 *picture, const u16 *img3d, con
+@@ -8210,7 +9585,7 @@ void NitroPort_CaptureEngineAImageRows(const u16 *picture, const u16 *img3d, con
          u32 *p = (u32a *)(NitroPort_IoReg + 0x64);
          static int told;
  
@@ -2839,7 +2863,7 @@ index 1ea849d..b75eeb0 100644
              *p = cap & ~0x80000000u;   /* (taken: cleared then, NitroPort_CaptureTake) */
          }
          /* The capture is also the bank's contents wherever else the DS
-@@ -8289,13 +9663,16 @@ void NitroPort_RenderScreens(u16 *top, u16 *bottom)
+@@ -8289,13 +9664,16 @@ void NitroPort_RenderScreens(u16 *top, u16 *bottom)
  static u32 HashWords(const u8 *p, u32 bytes, u32 h)
  {
      const u32a *w = (const u32a *)p;
@@ -2860,7 +2884,7 @@ index 1ea849d..b75eeb0 100644
  }
  
  /* The bytes of a BG's map: a text BG's 2 KB blocks, an affine one's byte
-@@ -8321,21 +9698,26 @@ static u32 MapBytes(int kind, u16 bgcnt)
+@@ -8321,21 +9699,26 @@ static u32 MapBytes(int kind, u16 bgcnt)
  /* (the 32-byte blocks of each engine's sMapShadow that a take changed,
   * since its last check: SplitIfChanged's lines of changed maps and tiles,
   * BgDirtyLines) */
@@ -2890,7 +2914,7 @@ index 1ea849d..b75eeb0 100644
          if (memcmp(shadow + lo, vram + lo, hi - lo) != 0) {
              u32 b = blk >> 5;
  
-@@ -8347,7 +9729,7 @@ static int TakeRun(u8 *shadow, const u8 *vram, u32 at, u32 run)
+@@ -8347,7 +9730,7 @@ static int TakeRun(u8 *shadow, const u8 *vram, u32 at, u32 run)
      return changed;
  }
  
@@ -2899,7 +2923,7 @@ index 1ea849d..b75eeb0 100644
  {
      u32 off;
  
-@@ -8362,13 +9744,13 @@ static u32 TakeBytes(u8 *shadow, const u8 *vram, u32 mask, u32 base, u32 size, u
+@@ -8362,13 +9745,13 @@ static u32 TakeBytes(u8 *shadow, const u8 *vram, u32 mask, u32 base, u32 size, u
               * takes that changed the shadow, in TakeMaps. Each taken byte
               * hashed again after the compare that found it the same was
               * half of a battle's take, ~1.9 ms on an Old 3DS, 2026-12-14) */
@@ -2916,7 +2940,7 @@ index 1ea849d..b75eeb0 100644
              h = HashWords(shadow + at, run & ~7u, h);
          }
          off += run;
-@@ -8379,9 +9761,10 @@ static u32 TakeBytes(u8 *shadow, const u8 *vram, u32 mask, u32 base, u32 size, u
+@@ -8379,9 +9762,10 @@ static u32 TakeBytes(u8 *shadow, const u8 *vram, u32 mask, u32 base, u32 size, u
  /* The BGs a taken state shows (on any of its lines, with an H-blank
   * effect) copied to the engine's sMapShadow, and their hash: their maps,
   * the tiles on them (each once), a bitmap BG's picture. */
@@ -2929,7 +2953,7 @@ index 1ea849d..b75eeb0 100644
      const u8 *vram = engine ? NitroPort_DbBgVram : NitroPort_BgVram;
      u32 mask = engine ? 0x1FFFFu : 0x7FFFFu;
      u32 bases[16], sizes[16], chars[16];
-@@ -8411,8 +9794,8 @@ static u32 TakeMaps(int engine, const State2D *st)
+@@ -8411,8 +9795,8 @@ static u32 TakeMaps(int engine, const State2D *st)
                  /* a bitmap: its picture (8 or 16 bits a pixel) */
                  static const u32 bmp[4] = { 128 * 128, 256 * 256, 512 * 256, 512 * 512 };
  
@@ -2940,7 +2964,7 @@ index 1ea849d..b75eeb0 100644
                  continue;
              }
              if ((size = MapBytes(kind, bgcnt)) == 0) {
-@@ -8431,7 +9814,7 @@ static u32 TakeMaps(int engine, const State2D *st)
+@@ -8431,7 +9815,7 @@ static u32 TakeMaps(int engine, const State2D *st)
                  chars[n] = charBase | (bgcnt & 0x80u) | (u32)kind;
                  n++;
              }
@@ -2949,7 +2973,7 @@ index 1ea849d..b75eeb0 100644
              /* the tiles it shows (a text BG's 16 or 256 colours; an affine
               * one's byte a tile, an extended one's 2 bytes: 256 colours) */
              wide16 = kind != BG_AFFINE;
-@@ -8449,7 +9832,7 @@ static u32 TakeMaps(int engine, const State2D *st)
+@@ -8449,7 +9833,7 @@ static u32 TakeMaps(int engine, const State2D *st)
                      blk = ((at + 32) & mask) >> 5;
                      tileTaken[blk >> 5] |= 1u << (blk & 31);
                  }
@@ -2958,22 +2982,22 @@ index 1ea849d..b75eeb0 100644
              }
          }
      }
-@@ -8617,17 +10000,324 @@ static u32 RecAlphaHash(const u16 *over, const u8 *alpha, size_t n)
+@@ -8617,17 +10001,324 @@ static u32 RecAlphaHash(const u16 *over, const u8 *alpha, size_t n)
   * palettes or for VRAM display), the VRAM bank settings and POWCNT1. */
  static void RecTake(const State2D *st, uint64_t ticks);
  
 -void NitroPort_Render2DTakeState(int engine)
 +uint32_t NitroPort_Render2DTakenDispcnt(int engine)
-+{
+ {
+-    State2D *st = &sState[engine ? 1 : 0];
+-    uint64_t recStart = engine == 0 && __atomic_load_n(&sRecOn, __ATOMIC_ACQUIRE) ? ClockNow() : 0;
 +    int e = engine ? 1 : 0;
 +
 +    return Rd32(sStateAt(e).io + (e ? 0x1000 : 0), 0);
 +}
 +
 +int NitroPort_Render2DActiveOamCount(int engine)
- {
--    State2D *st = &sState[engine ? 1 : 0];
--    uint64_t recStart = engine == 0 && __atomic_load_n(&sRecOn, __ATOMIC_ACQUIRE) ? ClockNow() : 0;
++{
 +    int e = engine ? 1 : 0;
 +    const State2D *st = &sStateAt(e);
 +    u32 dispcnt = Rd32(st->io + (e ? 0x1000 : 0), 0);
@@ -3288,7 +3312,7 @@ index 1ea849d..b75eeb0 100644
      }
      memcpy(st->circles, sCircles[engine ? 1 : 0], sizeof(st->circles));
      if (sRecPlaySt != NULL && engine == 0) {
-@@ -8644,16 +10334,18 @@ void NitroPort_Render2DTakeState(int engine)
+@@ -8644,16 +10335,18 @@ void NitroPort_Render2DTakeState(int engine)
  
          st->winSerial = NitroPort_WideWindowsSerial();
          for (bg = 0; bg < 4; bg++) {
@@ -3310,7 +3334,7 @@ index 1ea849d..b75eeb0 100644
          /* (diagnosis) what of the engine's small state changed since the
           * frame before: its registers, palette and OAM, byte ranges */
          static u8 prevIo[2][0x70], prevPltt[2][0x400], prevOam[2][0x400];
-@@ -8714,6 +10406,26 @@ void NitroPort_Render2DTakeState(int engine)
+@@ -8714,6 +10407,26 @@ void NitroPort_Render2DTakeState(int engine)
      }
  }
  
@@ -3337,7 +3361,7 @@ index 1ea849d..b75eeb0 100644
  /* EngineSmallSignature's options (its flags): */
  #define SIG_NO_OBJS 1u     /* the BGs' palette alone, no OAM */
  #define SIG_NO_SCROLL 2u   /* without the BGs' scrolls */
-@@ -8733,7 +10445,7 @@ static u32 EngineSmallSignature(int engine, int snapshot, int gpuBg, int gpuObjs
+@@ -8733,7 +10446,7 @@ static u32 EngineSmallSignature(int engine, int snapshot, int gpuBg, int gpuObjs
  {
      int noObjs = (flags & SIG_NO_OBJS) != 0;
      BOOL isA = engine == 0;
@@ -3346,7 +3370,7 @@ index 1ea849d..b75eeb0 100644
      const u8 *ioAll = snapshot ? st->io : NitroPort_IoReg;
      const u8 *io = ioAll + (isA ? 0 : 0x1000);
      u32 regs[0x70 / 4];
-@@ -9072,10 +10784,7 @@ unsigned NitroPort_Render2DObjTilesUnseen(int engine)
+@@ -9072,10 +10785,7 @@ unsigned NitroPort_Render2DObjTilesUnseen(int engine)
   * the compositor draws engine A's sprites (NitroRender2DSplit.gpuObjs):
   * of the OBJs' VRAM, only the tiles the sprites shown use. */
  static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int linesOnlyWindows, int noObjs,
@@ -3358,7 +3382,7 @@ index 1ea849d..b75eeb0 100644
  /* (a diagnosis: engine A's VRAM checks' time this frame, the [slow] lines;
   * main_3ds.c clears it each frame) */
  uint64_t NitroPort_Render2DVramFrame;
-@@ -9083,7 +10792,7 @@ static int ShownVramSignature(int engine, int snapshot, int cheapOnly, int lines
+@@ -9083,7 +10793,7 @@ static int ShownVramSignature(int engine, int snapshot, int cheapOnly, int lines
                                int objTilesOnly, u32 *out)
  {
      uint64_t t0 = engine == 0 ? ClockNow() : 0;
@@ -3367,7 +3391,7 @@ index 1ea849d..b75eeb0 100644
  
      if (engine == 0) {
          NitroPort_Render2DVramFrame += ClockNow() - t0;
-@@ -9091,12 +10800,61 @@ static int ShownVramSignature(int engine, int snapshot, int cheapOnly, int lines
+@@ -9091,12 +10801,61 @@ static int ShownVramSignature(int engine, int snapshot, int cheapOnly, int lines
      return r;
  }
  
@@ -3431,7 +3455,7 @@ index 1ea849d..b75eeb0 100644
      const u8 *ioAll = snapshot ? st->io : NitroPort_IoReg;
      const u8 *io = ioAll + (engine ? 0x1000 : 0);
      const u8 *oam = (snapshot ? st->oam : NitroPort_Oam) + (engine ? 0x400 : 0);
-@@ -9132,6 +10890,7 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
+@@ -9132,6 +10891,7 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
          return 1;
      }
      e->isA = engine == 0;
@@ -3439,7 +3463,7 @@ index 1ea849d..b75eeb0 100644
      e->ioAll = ioAll;
      e->io = io;
      e->bgPltt = (snapshot ? st->pltt : NitroPort_Pltt) + (e->isA ? 0 : 0x400);
-@@ -9139,24 +10898,35 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
+@@ -9139,24 +10899,35 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
      e->mapVram = e->bgVram;
      e->bgMask = e->isA ? 0x7FFFF : 0x1FFFF;
      FindExtPalettes(e);
@@ -3491,7 +3515,7 @@ index 1ea849d..b75eeb0 100644
          }
      }
      for (i = 0; i < 128 && (dispcnt & 0x9000u); i++) {   /* (the OBJs, or the OBJ window) */
-@@ -9202,7 +10972,8 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
+@@ -9202,7 +10973,8 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
       * times a second (a video of 2026-11-05), the text printed just after
       * them smoothly) */
      if (objs) {
@@ -3501,7 +3525,7 @@ index 1ea849d..b75eeb0 100644
          u32 objMask = e->isA ? 0x3FFFFu : 0x1FFFFu, units = (objMask + 1u) / 32u, u;
          static u32 used[2][0x40000 / 32 / 32], shownKeys[2][128];
          u32 *mark = used[engine ? 1 : 0], *keys = shownKeys[engine ? 1 : 0];
-@@ -9222,7 +10993,7 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
+@@ -9222,7 +10994,7 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
              n = AddObjKey(keys, n, GpuObjKey(oam + (u32)i * 8u));
          }
          from = keys;
@@ -3510,7 +3534,7 @@ index 1ea849d..b75eeb0 100644
              int j = 0, made = 1;
  
              for (k = 0; made && k < n; k++) {
-@@ -9272,16 +11043,25 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
+@@ -9272,16 +11044,25 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
                      }
                  }
              }
@@ -3544,7 +3568,7 @@ index 1ea849d..b75eeb0 100644
                      }
                  }
              } else {
-@@ -9293,11 +11073,16 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
+@@ -9293,11 +11074,16 @@ static int ShownVramSignatureT(int engine, int snapshot, int cheapOnly, int line
              h = QuickAdd(h, HashWords(e->objExt, 0x2000, 2166136261u));
          }
      }
@@ -3565,7 +3589,7 @@ index 1ea849d..b75eeb0 100644
      }
      *out = (u32)h ^ (u32)(h >> 32);
      return 1;
-@@ -9316,10 +11101,12 @@ static u32 EngineShownVramSignature(int engine, int snapshot, int linesOnlyWindo
+@@ -9316,10 +11102,12 @@ static u32 EngineShownVramSignature(int engine, int snapshot, int linesOnlyWindo
  static u32 EngineObjVramSignature(int engine, int snapshot)
  {
      u32 h = 0;
@@ -3581,7 +3605,7 @@ index 1ea849d..b75eeb0 100644
      return h;
  }
  
-@@ -9375,7 +11162,7 @@ static int BgDirtyLines(int engine, const u8 *io, const u8 *was, const u32 *dirt
+@@ -9375,7 +11163,7 @@ static int BgDirtyLines(int engine, const u8 *io, const u8 *was, const u32 *dirt
          if (kind == BG_3D || kind == BG_NONE) {
              continue;
          }
@@ -3590,7 +3614,7 @@ index 1ea849d..b75eeb0 100644
              return 0;
          }
          if (anyColour && (bgcnt & 0x80)) {
-@@ -9390,19 +11177,92 @@ static int BgDirtyLines(int engine, const u8 *io, const u8 *was, const u32 *dirt
+@@ -9390,19 +11178,92 @@ static int BgDirtyLines(int engine, const u8 *io, const u8 *was, const u32 *dirt
          tileBytes = (bgcnt & 0x80) ? 64u : 32u;
          hofs = Rd16(io, 0x10 + (u32)bg * 4) & 0x1FFu;
          vofs = Rd16(io, 0x12 + (u32)bg * 4) & 0x1FFu;
@@ -3694,7 +3718,7 @@ index 1ea849d..b75eeb0 100644
              for (col = c0; col <= c1 && !changed; col++) {
                  u32 tx = (u32)col & (mapW / 8u - 1u);
                  u32 at = (mapBase + ((tx >> 5) + ((u32)ty >> 5) * blocksX) * 0x800u +
-@@ -9435,9 +11295,10 @@ static int BgDirtyLines(int engine, const u8 *io, const u8 *was, const u32 *dirt
+@@ -9435,9 +11296,10 @@ static int BgDirtyLines(int engine, const u8 *io, const u8 *was, const u32 *dirt
                      changed = 1;
                  }
              }
@@ -3708,7 +3732,7 @@ index 1ea849d..b75eeb0 100644
                  }
              }
          }
-@@ -9509,11 +11370,12 @@ static u32 SmallSignatureOf(int e, const NitroRender2DSplit *split, int gpuBg, i
+@@ -9509,11 +11371,12 @@ static u32 SmallSignatureOf(int e, const NitroRender2DSplit *split, int gpuBg, i
      small = (small ^ (u32)split->width ^ ((u32)split->origin << 9) ^
               ((u32)split->anchorWindows << 18) ^ ((u32)(split->windowsToEdge != 0) << 19) ^ ((u32)split->clip[0] << 20) ^
               ((u32)split->clip[1] << 21) ^ ((u32)split->clip[2] << 22) ^
@@ -3723,7 +3747,7 @@ index 1ea849d..b75eeb0 100644
          int w;
  
          for (w = 0; w < 2; w++) {
-@@ -9531,7 +11393,7 @@ static u32 SmallSignatureOf(int e, const NitroRender2DSplit *split, int gpuBg, i
+@@ -9531,7 +11394,7 @@ static u32 SmallSignatureOf(int e, const NitroRender2DSplit *split, int gpuBg, i
      if (split->width > W) {
          /* (the windows decide the edges' look, and where the anchored ones
           * are; hand-drawn pictures loaded again) */
@@ -3732,7 +3756,7 @@ index 1ea849d..b75eeb0 100644
          small = (small ^ NitroPort_WideArtSerial()) * 16777619u;
      }
      return small;
-@@ -9594,6 +11456,7 @@ static void DrawChanged(int engine, u16 *under, NitroRender2DSplit *split, int g
+@@ -9594,6 +11457,7 @@ static void DrawChanged(int engine, u16 *under, NitroRender2DSplit *split, int g
               * the picture's, as nothing they come from changed) */
              split->scroll3dLines = sPicture[e].scroll3dLines;
              memcpy(split->scroll3dLine, sPicture[e].scroll3dLine, sizeof(split->scroll3dLine));
@@ -3740,7 +3764,7 @@ index 1ea849d..b75eeb0 100644
              __atomic_fetch_add(&sSpritesOnly[e], 1u, __ATOMIC_RELAXED);
              __atomic_store_n(&sLastSpritesOnly[e], 1, __ATOMIC_RELEASE);
              return;
-@@ -9616,6 +11479,7 @@ static void DrawChanged(int engine, u16 *under, NitroRender2DSplit *split, int g
+@@ -9616,6 +11480,7 @@ static void DrawChanged(int engine, u16 *under, NitroRender2DSplit *split, int g
          sPicture[e].vram = vram;
          sPicture[e].scroll3dLines = split->scroll3dLines;
          memcpy(sPicture[e].scroll3dLine, split->scroll3dLine, sizeof(sPicture[e].scroll3dLine));
@@ -3748,7 +3772,7 @@ index 1ea849d..b75eeb0 100644
      }
  }
  
-@@ -9668,6 +11532,10 @@ static int ObjPaletteLines(u32 dispcnt, const u8 *oam, const u8 *plttWas, const
+@@ -9668,6 +11533,10 @@ static int ObjPaletteLines(u32 dispcnt, const u8 *oam, const u8 *plttWas, const
      u32 banks = 0, anyColour = 0;
      int k, i;
  
@@ -3759,7 +3783,7 @@ index 1ea849d..b75eeb0 100644
      for (k = 0; k < 256; k++) {
          if (Rd16(plttWas, 0x200u + (u32)k * 2u) != Rd16(plttNow, 0x200u + (u32)k * 2u)) {
              anyColour = 1;
-@@ -9786,7 +11654,7 @@ static int ObjVramFollowed(u32 dispcnt, const u8 *oamNow, const u8 *oamWas, u32
+@@ -9786,7 +11655,7 @@ static int ObjVramFollowed(u32 dispcnt, const u8 *oamNow, const u8 *oamWas, u32
  unsigned NitroPort_Render2DPartial[2];   /* (the [probe] line) pictures drawn in part */
  static int ScrollOnlyLines(int e, const NitroRender2DSplit *split, const u8 *regs, int *lo, int *hi, u8 *mark)
  {
@@ -3768,7 +3792,7 @@ index 1ea849d..b75eeb0 100644
      const u8 *ioAll = split->snapshot ? st->io : NitroPort_IoReg;
      const u8 *io = ioAll + (e ? 0x1000 : 0);
      u32 dispcnt = Rd32(io, 0);
-@@ -9795,11 +11663,16 @@ static int ScrollOnlyLines(int e, const NitroRender2DSplit *split, const u8 *reg
+@@ -9795,11 +11664,16 @@ static int ScrollOnlyLines(int e, const NitroRender2DSplit *split, const u8 *reg
      int bg, y, any = 0;
  
      if ((split->snapshot ? st->lines : NitroPort_LineRegs.active) || (dispcnt & 7) != 0 || Rd16(io, 0x4C) != 0 ||
@@ -3787,7 +3811,7 @@ index 1ea849d..b75eeb0 100644
          return 0;
      }
      memset(lines, 0, sizeof(lines));
-@@ -9820,6 +11693,22 @@ static int ScrollOnlyLines(int e, const NitroRender2DSplit *split, const u8 *reg
+@@ -9820,6 +11694,22 @@ static int ScrollOnlyLines(int e, const NitroRender2DSplit *split, const u8 *reg
          if (!(dispcnt & (0x100u << bg))) {
              continue;   /* (not shown: its scroll changes nothing) */
          }
@@ -3810,7 +3834,7 @@ index 1ea849d..b75eeb0 100644
          /* (each tile's pixels looked at once: clear (1), not (2), not yet (0)) */
          memset(tileClear, 0, sizeof(tileClear));
          for (ty = 0; ty < mapH / 8u; ty++) {
-@@ -9905,12 +11794,15 @@ void NitroPort_Render2DLastLines(int engine, int *lo, int *hi, const uint8_t **m
+@@ -9905,12 +11795,15 @@ void NitroPort_Render2DLastLines(int engine, int *lo, int *hi, const uint8_t **m
  int NitroPort_Render2DSplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
  {
      int e = engine ? 1 : 0;
@@ -3828,7 +3852,7 @@ index 1ea849d..b75eeb0 100644
      if (rec) {
          RecSplitExtra x;
  
-@@ -9934,7 +11826,27 @@ int NitroPort_Render2DSplitIfChanged(int engine, u16 *under, NitroRender2DSplit
+@@ -9934,7 +11827,27 @@ int NitroPort_Render2DSplitIfChanged(int engine, u16 *under, NitroRender2DSplit
          recPath[4] = sEvyFast;
          recWall = ClockNow();
      }
@@ -3857,7 +3881,7 @@ index 1ea849d..b75eeb0 100644
  
      if (rec) {
          RecResult r;
-@@ -9963,7 +11875,7 @@ int NitroPort_Render2DSplitIfChanged(int engine, u16 *under, NitroRender2DSplit
+@@ -9963,7 +11876,7 @@ int NitroPort_Render2DSplitIfChanged(int engine, u16 *under, NitroRender2DSplit
  
      /* (MASTER_BRIGHT as it is now, drawn or not: it isn't in the picture,
       * nor in what decides whether it's drawn again, SIG_NO_BRIGHT) */
@@ -3866,7 +3890,7 @@ index 1ea849d..b75eeb0 100644
      return drawn;
  }
  
-@@ -10010,21 +11922,26 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10010,21 +11923,26 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
      int rowsColumns = 0;   /* (the band of lines a band of columns: the gate's wipe) */
      int rowsBg = -1;       /* (a BG's band, gpuCircle 5: its BG, 4 none) */
      u32 small, noScroll, noScrollOam, vram = 0;
@@ -3900,7 +3924,7 @@ index 1ea849d..b75eeb0 100644
      }
      CHECK_PART(0);
      __atomic_store_n(&sLastSpritesOnly[e], 0, __ATOMIC_RELEASE);
-@@ -10033,7 +11950,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10033,7 +11951,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          sObjChangedAny[e] = 0;
      }
      if (e == 0 && split->gpuBgs) {
@@ -3909,7 +3933,7 @@ index 1ea849d..b75eeb0 100644
  
          gpuBg = GpuBgOf(split->snapshot ? st->io : NitroPort_IoReg, split->snapshot ? st->oam : NitroPort_Oam,
                          split->snapshot ? st->lines : NitroPort_LineRegs.active, split->gpuBgs);
-@@ -10046,7 +11963,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10046,7 +11964,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          sGpuObjsRefused = 0;
      }
      if (e == 0 && split->gpuCircle && !split->stretch) {
@@ -3918,7 +3942,7 @@ index 1ea849d..b75eeb0 100644
  
          const u8 *io = split->snapshot ? st->io : NitroPort_IoReg;
          const u8(*lines)[NITRO_LINE_REGS] =
-@@ -10083,7 +12000,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10083,7 +12001,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
       * compositor's; its scroll not a change once a picture has left it out:
       * a hand-drawn picture of it keeps it in) */
      if (e == 0 && split->gpuSigns && (gpuCircle == 0 || ((gpuCircle == 3 || gpuCircle == 4) && rowsColumns))) {
@@ -3927,7 +3951,7 @@ index 1ea849d..b75eeb0 100644
          int sy, srows, srow0;
  
          gpuSign = GpuSignOf(split, split->snapshot ? st->io : NitroPort_IoReg, split->snapshot ? st->oam : NitroPort_Oam,
-@@ -10097,7 +12014,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10097,7 +12015,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
      /* (with the sign as drawing would find: a weather's sprites behind it) */
      if (e == 0 && split->gpuObjs && split->gpuObj != NULL && split->gpuObjAtlas != NULL && !split->stretch &&
          !sGpuObjsRefused) {
@@ -3936,7 +3960,7 @@ index 1ea849d..b75eeb0 100644
  
          gpuObjs = GpuObjsOf(split->snapshot ? st->io : NitroPort_IoReg, split->snapshot ? st->oam : NitroPort_Oam,
                              split->snapshot ? st->lines : NitroPort_LineRegs.active,
-@@ -10105,16 +12022,30 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10105,16 +12023,30 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
                              gpuCircle == 5 && rowsBg < 4 ? rowsBg : -1, NULL);
      }
      CHECK_PART(1);
@@ -3971,7 +3995,7 @@ index 1ea849d..b75eeb0 100644
      CHECK_PART(2);
      /* Only BG scrolls changed, the VRAM the same: the lines the scrolled
       * BGs show on drawn again, the rest as they were (engine B: its
-@@ -10123,7 +12054,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10123,7 +12055,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          /* (engine A showing a VRAM bank, LCDC: drawn each frame, a copy of
           * the bank cheaper than reading it through to see whether it
           * changed; the title's afterimage changes it every frame) */
@@ -3980,7 +4004,7 @@ index 1ea849d..b75eeb0 100644
  
          if (e == 0 && ((Rd32(ioA, 0) >> 16) & 3) == 2 && !split->gpuCircle && !split->gpuBgs && !split->gpuObjs) {
              last[e].valid = 0;
-@@ -10134,7 +12065,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10134,7 +12066,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
              return 1;
          }
      }
@@ -3989,7 +4013,7 @@ index 1ea849d..b75eeb0 100644
          static unsigned told;
  
          if (told++ % 30u == 0) {
-@@ -10142,17 +12073,20 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10142,17 +12074,20 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
                            noScroll == last[e].noScroll);
          }
      }
@@ -4017,7 +4041,7 @@ index 1ea849d..b75eeb0 100644
  
          if (sHalf < 0) {
              const char *v = getenv("PORT_PLTT_HALF");
-@@ -10161,8 +12095,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10161,8 +12096,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          }
          sPrevNoPltt[e] = noPltt;
          sPrevKnown[e] = 1;
@@ -4028,7 +4052,7 @@ index 1ea849d..b75eeb0 100644
              __atomic_fetch_add(&sCheckTicks[e], ClockNow() - checkStart, __ATOMIC_RELAXED);
              return 0;
          }
-@@ -10170,15 +12104,27 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10170,15 +12105,27 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
      }
      if (e == 1 && last[e].valid && last[e].vramWhole && small != last[e].small && noScrollOam == last[e].noScrollOam) {
          int lo, hi;
@@ -4061,7 +4085,7 @@ index 1ea849d..b75eeb0 100644
              for (y = 0; y < H && !mark[y]; y++) {
              }
              lo = y;
-@@ -10188,7 +12134,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10188,7 +12135,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          }
          u32 vramAll = scrollOnly ? EngineShownVramSignature(e, split->snapshot, gpuCircle != 0, gpuObjs != 0) : 0;
  
@@ -4070,7 +4094,7 @@ index 1ea849d..b75eeb0 100644
              /* (diagnosis) which of the shown VRAM changed: the BGs' or the sprites' */
              static u32 lastBg;
              static unsigned told;
-@@ -10205,8 +12151,11 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10205,8 +12152,11 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
              last[e].small = small;
              last[e].noScrollOam = noScrollOam;   /* (the picture's, with small: else stale, 2026-12-14) */
              last[e].noScroll = noScroll;
@@ -4083,7 +4107,7 @@ index 1ea849d..b75eeb0 100644
              __atomic_fetch_add(&sCheckTicks[e], ClockNow() - checkStart, __ATOMIC_RELAXED);
              if (lo >= hi) {
                  return 0;   /* (nothing shown moved) */
-@@ -10214,11 +12163,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10214,11 +12164,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
              __atomic_fetch_add(&sChangedSmall[e], 1u, __ATOMIC_RELAXED);
              {
                  static unsigned told;
@@ -4096,7 +4120,7 @@ index 1ea849d..b75eeb0 100644
                      NitroPort_Log("[2d] engine %d: a scroll or sprites alone, lines %d-%d drawn again (%u times)", e,
                                    lo, hi - 1, told);
                  }
-@@ -10226,6 +12172,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10226,6 +12173,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
              sLineLo[e] = lo;
              sLineHi[e] = hi;
              sLineMaskOn[e] = 1;
@@ -4105,7 +4129,7 @@ index 1ea849d..b75eeb0 100644
              NitroPort_Render2DPartial[e]++;
              DrawChanged(engine, under, split, gpuBg, gpuObjs, gpuCircle, rowsShown, gpuSign, signMasked);
              return 1;
-@@ -10246,7 +12194,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10246,7 +12195,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
      if (e == 0 && ObjLinesOn() == 2 && last[e].valid && small != last[e].small) {
          /* (PORT_OBJLINES_CHECK: why not, the [objwhy] lines) */
          static int told;
@@ -4114,7 +4138,7 @@ index 1ea849d..b75eeb0 100644
          u32 ioMore = Rd32(ioWhy, 0x240) ^ (Rd32(ioWhy, 0x244) * 3u) ^ (Rd16(ioWhy, 0x304) * 7u);
          const char *why = !split->snapshot ? "live"
                            : noScrollOam != last[e].noScrollOam
-@@ -10258,10 +12206,10 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10258,10 +12207,10 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
                            : gpuCircle ? "circle"
                            : gpuSign >= 0 ? "sign"
                            : split->stretch ? "stretch"
@@ -4127,7 +4151,7 @@ index 1ea849d..b75eeb0 100644
                            : EngineObjVramSignature(e, 1) != last[e].vramObj ? "sprites' VRAM"
                            : NULL;
  
-@@ -10279,7 +12227,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10279,7 +12228,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
                  }
              }
              for (r = 0; r < 0x400 && split->snapshot; r += 2) {
@@ -4136,7 +4160,7 @@ index 1ea849d..b75eeb0 100644
              }
              NitroPort_Log("[objwhy] not on sprites' lines: %s; regs%s, palette words %d, rows %d smooth %d", why, d, pal,
                            (int)rowsShown, (int)sSmoothObjs[0]);
-@@ -10287,14 +12235,16 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10287,14 +12236,16 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
      }
      if (e == 0 && ObjLinesOn() && split->snapshot && last[e].valid && small != last[e].small &&
          noScrollOam == last[e].noScrollOam && last[e].vramValid && gpuBg < 0 && !gpuObjs && !gpuCircle && gpuSign < 0 &&
@@ -4161,7 +4185,7 @@ index 1ea849d..b75eeb0 100644
                                                      sLineMask[e], &objVramNow))) {
          u8 *mark = sLineMask[e];
          int y, lo, hi;
-@@ -10316,8 +12266,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10316,8 +12267,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          last[e].noScrollOam = noScrollOam;   /* (the picture's, with small: else stale, 2026-12-14) */
          last[e].noScroll = noScroll;
          memcpy(last[e].oam, oamNow, sizeof(last[e].oam));
@@ -4172,7 +4196,7 @@ index 1ea849d..b75eeb0 100644
          __atomic_fetch_add(&sCheckTicks[e], ClockNow() - checkStart, __ATOMIC_RELAXED);
          if (lo >= hi) {
              return 0;   /* (nothing shown moved) */
-@@ -10327,6 +12277,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10327,6 +12278,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          sLineLo[e] = lo;
          sLineHi[e] = hi;
          sLineMaskOn[e] = 1;
@@ -4181,7 +4205,7 @@ index 1ea849d..b75eeb0 100644
          NitroPort_Render2DPartial[e]++;
          DrawChanged(engine, under, split, gpuBg, gpuObjs, gpuCircle, rowsShown, gpuSign, signMasked);
          if (NitroPort_Render2DFast) {
-@@ -10342,7 +12294,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10342,7 +12295,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
              static unsigned checks, bad;
  
              if (check < 0) {
@@ -4190,7 +4214,7 @@ index 1ea849d..b75eeb0 100644
  
                  check = v != NULL && v[0] == '1';
              }
-@@ -10385,17 +12337,19 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10385,17 +12338,19 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          SmallSignatureOf(e, split, gpuBg, gpuObjs, gpuCircle, rowsShown, SIG_NO_BLDY, gpuSign, signMasked) ==
              last[e].noBldy &&
          EngineShownVramSignature(e, split->snapshot, gpuCircle != 0, gpuObjs != 0) == last[e].vram) {
@@ -4212,7 +4236,7 @@ index 1ea849d..b75eeb0 100644
  
              sEvaCheck = v != NULL && v[0] == '1';
          }
-@@ -10451,15 +12405,25 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10451,15 +12406,25 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          SmallSignatureOf(e, split, gpuBg, gpuObjs, gpuCircle, rowsShown, SIG_NO_BLDALPHA, gpuSign, signMasked) ==
              last[e].noBldalpha &&
          EngineShownVramSignature(e, split->snapshot, gpuCircle != 0, gpuObjs != 0) == last[e].vram) {
@@ -4241,7 +4265,7 @@ index 1ea849d..b75eeb0 100644
          }
          if (!cpu) {
              u8 *alpha = split->overAlpha;
-@@ -10484,7 +12448,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10484,7 +12449,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
                  split->gpuBgEvb = evb;
              }
              if (sEvaCheck < 0) {
@@ -4250,7 +4274,7 @@ index 1ea849d..b75eeb0 100644
  
                  sEvaCheck = v != NULL && v[0] == '1';
              }
-@@ -10498,7 +12462,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10498,7 +12463,7 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
                  sEvaCheckPending = 1;
              } else {
                  if (sSnapFadeAt < 0) {
@@ -4259,7 +4283,7 @@ index 1ea849d..b75eeb0 100644
  
                      sSnapFadeAt = v != NULL ? atoi(v) : 0;
                  }
-@@ -10516,18 +12480,21 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10516,18 +12481,21 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          }
      }
      if (!last[e].valid || small != last[e].small) {
@@ -4282,7 +4306,7 @@ index 1ea849d..b75eeb0 100644
                  for (r = 0; r < (int)sizeof(last[e].regs) && at < sizeof(line) - 16; r += 2) {
                      if (Rd16(now, r) != Rd16(last[e].regs, r)) {
                          at += (size_t)snprintf(line + at, sizeof(line) - at, " %02x:%04x>%04x", r,
-@@ -10541,8 +12508,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10541,8 +12509,8 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
                      /* (which then: OAM entries, palette words; and whether
                       * the compositor drew the sprites) */
                      static u8 oamWas[0x400], plttWas[0x400];
@@ -4293,7 +4317,7 @@ index 1ea849d..b75eeb0 100644
                      int i, oamN = 0, bgPal = 0, objPal = 0;
  
                      for (i = 0; i < 0x400; i += 2) {
-@@ -10574,16 +12541,21 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10574,16 +12542,21 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
                  }
              }
          }
@@ -4319,7 +4343,7 @@ index 1ea849d..b75eeb0 100644
  
              last[e].ioMore = Rd32(ioWhy, 0x240) ^ (Rd32(ioWhy, 0x244) * 3u) ^ (Rd16(ioWhy, 0x304) * 7u);
          }
-@@ -10597,24 +12569,20 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10597,24 +12570,20 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
              last[e].noBldySmall = small;
          }
          last[e].valid = 1;
@@ -4355,7 +4379,7 @@ index 1ea849d..b75eeb0 100644
          last[e].vram = vram;
          CHECK_PART(7);
          __atomic_fetch_add(&sChangedSmall[e], 1u, __ATOMIC_RELAXED);
-@@ -10675,11 +12643,12 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10675,11 +12644,12 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          return 0;
      }
      if (NitroPort_Render2DFast && e == 0 && ObjLinesOn() && split->snapshot && last[e].valid && last[e].vramValid &&
@@ -4372,7 +4396,7 @@ index 1ea849d..b75eeb0 100644
          /* (the VRAM alone changed: the lines of the BGs' changed maps and
           * tiles and of the sprites showing changed parts drawn again, as
           * above; a battle's HP bar, its tiles rewritten as it moves, drew
-@@ -10693,26 +12662,41 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10693,26 +12663,41 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
          for (y = H - 1; y >= 0 && !mark[y]; y--) {
          }
          hi = y + 1;
@@ -4433,7 +4457,7 @@ index 1ea849d..b75eeb0 100644
      }
      __atomic_fetch_add(last[e].vramValid ? &sChangedVram[e] : &sChangedSmall[e], 1u, __ATOMIC_RELAXED);
      last[e].vram = vram;
-@@ -10721,6 +12705,10 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
+@@ -10721,6 +12706,10 @@ static int SplitIfChanged(int engine, u16 *under, NitroRender2DSplit *split)
      if (NitroPort_Render2DFast && e == 0 && ObjLinesOn() && split->snapshot) {
          last[e].vramObj = EngineObjVramSignature(0, 1);   /* (the picture's: else stale) */
      }
@@ -4444,7 +4468,7 @@ index 1ea849d..b75eeb0 100644
      DrawChanged(engine, under, split, gpuBg, gpuObjs, gpuCircle, rowsShown, gpuSign, signMasked);
      return 1;
  }
-@@ -10784,9 +12772,9 @@ void NitroPort_Render2DRecPlay(const uint8_t *data, size_t size, uint16_t *under
+@@ -10784,9 +12773,9 @@ void NitroPort_Render2DRecPlay(const uint8_t *data, size_t size, uint16_t *under
                  NitroPort_Render2DTakeState(0);
                  out[3] += ClockNow() - t;
                  NitroPort_LineRegs.active = wasActive;
@@ -4456,7 +4480,7 @@ index 1ea849d..b75eeb0 100644
                  }
              }
              sRecPlaySt = NULL;
-@@ -10842,7 +12830,7 @@ void NitroPort_Render2DRecPlay(const uint8_t *data, size_t size, uint16_t *under
+@@ -10842,7 +12831,7 @@ void NitroPort_Render2DRecPlay(const uint8_t *data, size_t size, uint16_t *under
  
  unsigned NitroPort_Render2DMasterBright(int engine, int snapshot)
  {
@@ -4466,7 +4490,7 @@ index 1ea849d..b75eeb0 100644
      return Rd16(io, 0x6C);
  }
 diff --git a/port/nitro/src/port_upscale.c b/port/nitro/src/port_upscale.c
-index cc8764d..aeecf5f 100644
+index cc8764db40..aeecf5fee9 100644
 --- a/port/nitro/src/port_upscale.c
 +++ b/port/nitro/src/port_upscale.c
 @@ -4,6 +4,7 @@
@@ -4668,7 +4692,7 @@ index cc8764d..aeecf5f 100644
              }
          }
 diff --git a/port/nitro/src/port_xbrz.c b/port/nitro/src/port_xbrz.c
-index 91c42cf..b0ba8ef 100644
+index 91c42cf046..b0ba8efcd7 100644
 --- a/port/nitro/src/port_xbrz.c
 +++ b/port/nitro/src/port_xbrz.c
 @@ -7,87 +7,111 @@

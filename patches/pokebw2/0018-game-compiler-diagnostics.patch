@@ -1,0 +1,2873 @@
+diff --git a/include/app/mystery_gift/mystery_gift_data.h b/include/app/mystery_gift/mystery_gift_data.h
+index e86c5854c3..ac13965bbb 100644
+--- a/include/app/mystery_gift/mystery_gift_data.h
++++ b/include/app/mystery_gift/mystery_gift_data.h
+@@ -36,7 +36,7 @@ static inline PartyPkm *Mystery_CreateGiftPokemon(const MysteryGift *gift, HeapI
+     u16 level = pokemon->level;
+     u32 trainerId = pokemon->trainerId;
+     u32 species = pokemon->species;
+-    u64 pid;
++    u64 pid = 0;
+     u8 gender = pokemon->gender;
+     u32 abilityType = pokemon->abilityType;
+     u32 ability;
+diff --git a/src/app/bag/bag_item_menu.c b/src/app/bag/bag_item_menu.c
+index 274d676428..be0f6e0963 100644
+--- a/src/app/bag/bag_item_menu.c
++++ b/src/app/bag/bag_item_menu.c
+@@ -544,7 +544,7 @@ static BOOL ItemMenu_MoveItemByTouch(ItemMenuWork *work) {
+     u32 row;
+     s32 count;
+     u32 steps;
+-    u32 i;
++    u32 i = 0;
+ 
+     if (GFL_HIDGetTouchHeldPoint(&x, &y) == TRUE) {
+         if (x < 144 || x > 231 || y < 12 || y > 155) {
+@@ -1518,7 +1518,7 @@ static BOOL ItemMenu_UpdateQuantity(ItemMenuWork *work) {
+         { TOUCH_RECT_END, 0, 0, 0 },
+     };
+     s32 hit = GFL_HIDGetTouchHeldRect(rects);
+-    u32 down;
++    u32 down = 0;
+ 
+     if (hit != TOUCH_RECT_NONE) {
+         work->quantityRepeat++;
+diff --git a/src/app/bag/bag_item_menu_display.c b/src/app/bag/bag_item_menu_display.c
+index df8922d44f..c9023afb67 100644
+--- a/src/app/bag/bag_item_menu_display.c
++++ b/src/app/bag/bag_item_menu_display.c
+@@ -310,9 +310,9 @@ void ItemMenuDisplay_ShowBGs(void) {
+ // Loads the bag's picture for the player's gender
+ static void ItemMenuDisplay_LoadBagPicture(ItemMenuWork *work, ArcTool *arc) {
+     u32 gender;
+-    u32 palette;
+-    u32 chars;
+-    u32 screen;
++    u32 palette = 0;
++    u32 chars = 0;
++    u32 screen = 0;
+ 
+     gender = getTrainerGender(work->playerInfo);
+     if (gender == GENDER_MALE) {
+@@ -340,10 +340,10 @@ static void ItemMenuDisplay_LoadBagPicture(ItemMenuWork *work, ArcTool *arc) {
+ // Loads the pocket tabs' OBJ for the player's gender
+ static void ItemMenuDisplay_LoadPocketTabResource(ItemMenuWork *work, ArcTool *arc) {
+     u32 gender;
+-    u32 palette;
+-    u32 chars;
+-    u32 cells;
+-    u32 anims;
++    u32 palette = 0;
++    u32 chars = 0;
++    u32 cells = 0;
++    u32 anims = 0;
+ 
+     gender = getTrainerGender(work->playerInfo);
+     if (gender == GENDER_MALE) {
+@@ -1486,6 +1486,7 @@ u32 ItemMenuDisplay_GetPocketShortcut(s32 pocket) {
+     case BAG_POCKET_FREE_SPACE:
+         return SHORTCUT_BAG_FREE_SPACE;
+     }
++    return SHORTCUT_BAG_ITEMS;
+ }
+ 
+ // Sets the palette of the row under the list's cursor
+diff --git a/src/app/battle_recorder/battle_recorder_battle_video_rank_proc.c b/src/app/battle_recorder/battle_recorder_battle_video_rank_proc.c
+index adfdc14223..c829ef9f3d 100644
+--- a/src/app/battle_recorder/battle_recorder_battle_video_rank_proc.c
++++ b/src/app/battle_recorder/battle_recorder_battle_video_rank_proc.c
+@@ -402,13 +402,13 @@ static void BattleRecorderBattleVideoRank_SequenceDownload(BattleRecorderSequenc
+         SEQUENCE_END,
+     };
+     BattleRecorderBattleVideoRankWork *work = workAddress;
+-    BOOL ret;
++    BOOL ret = FALSE;
+     int i;
+ 
+     switch (*sequence) {
+     case SEQUENCE_DOWNLOAD_START: {
+         BattleRecorderNetRequestParam req;
+-        int type;
++        int type = 0;
+ 
+         MI_CpuFill8(&req, 0, sizeof(BattleRecorderNetRequestParam));
+         switch (work->param->mode) {
+diff --git a/src/app/battle_recorder/battle_recorder_fade.c b/src/app/battle_recorder/battle_recorder_fade.c
+index c11ce35bd4..9fe6f259e3 100644
+--- a/src/app/battle_recorder/battle_recorder_fade.c
++++ b/src/app/battle_recorder/battle_recorder_fade.c
+@@ -156,7 +156,7 @@ static BOOL BattleRecorderFade_Fade_MasterBright_Black(BattleRecorderFade *work,
+     switch (*sequence) {
+     case BATTLE_RECORDER_FADE_SEQUENCE_START: {
+         u32 mode = 0;
+-        s32 start, end;
++        s32 start = 0, end = 0;
+ 
+         if (work->display & BATTLE_RECORDER_FADE_DISPLAY_MAIN) {
+             mode |= FADE_ENGINE_A_BLACK;
+@@ -190,7 +190,7 @@ static BOOL BattleRecorderFade_Fade_MasterBright_White(BattleRecorderFade *work,
+     switch (*sequence) {
+     case BATTLE_RECORDER_FADE_SEQUENCE_START: {
+         u32 mode = 0;
+-        s32 start, end;
++        s32 start = 0, end = 0;
+ 
+         if (work->display & BATTLE_RECORDER_FADE_DISPLAY_MAIN) {
+             mode |= FADE_ENGINE_A_WHITE;
+@@ -223,7 +223,7 @@ static BOOL BattleRecorderFade_Fade_MasterBright_White(BattleRecorderFade *work,
+ // ev1 and ev2 are the alphas of the first and second targets when the blend is set up, and the other way round when
+ // it steps
+ static BOOL BattleRecorderFade_Fade_Alpha_BG012(BattleRecorderFade *work, u32 *sequence) {
+-    s32 ev1, ev2;
++    s32 ev1 = 0, ev2 = 0;
+ 
+     switch (*sequence) {
+     case BATTLE_RECORDER_FADE_SEQUENCE_START:
+@@ -288,7 +288,7 @@ static BOOL BattleRecorderFade_Fade_Alpha_BG012(BattleRecorderFade *work, u32 *s
+ }
+ 
+ static BOOL BattleRecorderFade_Fade_Pltt(BattleRecorderFade *work, u32 *sequence) {
+-    u8 evy;
++    u8 evy = 0;
+ 
+     switch (*sequence) {
+     case BATTLE_RECORDER_FADE_SEQUENCE_START:
+@@ -330,8 +330,8 @@ static BOOL BattleRecorderFade_Fade_Pltt(BattleRecorderFade *work, u32 *sequence
+ static BOOL BattleRecorderFade_Fade_MasterBrightAndAlpha(BattleRecorderFade *work, u32 *sequence) {
+     switch (*sequence) {
+     case BATTLE_RECORDER_FADE_SEQUENCE_START: {
+-        s32 start, end;
+-        s32 eva, evb;
++        s32 start = 0, end = 0;
++        s32 eva = 0, evb = 0;
+ 
+         if (work->dir == BATTLE_RECORDER_FADE_DIRECTION_IN) {
+             start = 16;
+@@ -357,7 +357,7 @@ static BOOL BattleRecorderFade_Fade_MasterBrightAndAlpha(BattleRecorderFade *wor
+     }
+     case BATTLE_RECORDER_FADE_SEQUENCE_RUN: {
+         BOOL isEnd = TRUE;
+-        s32 eva, evb;
++        s32 eva = 0, evb = 0;
+ 
+         if (work->dir == BATTLE_RECORDER_FADE_DIRECTION_IN) {
+             eva = work->cnt * 16 / work->countMax;
+diff --git a/src/app/battle_recorder/battle_recorder_graphic.c b/src/app/battle_recorder/battle_recorder_graphic.c
+index 68fa93bb4e..ca9851e150 100644
+--- a/src/app/battle_recorder/battle_recorder_graphic.c
++++ b/src/app/battle_recorder/battle_recorder_graphic.c
+@@ -129,7 +129,7 @@ static const BattleRecorderGraphicBGData sBgControlData[BATTLE_RECORDER_GRAPHIC_
+ 
+ BattleRecorderGraphic *BattleRecorderGraphic_Init(u32 type, u32 displayLayout, HeapID heapId) {
+     BattleRecorderGraphic *work = GFL_HeapAllocate(heapId, sizeof(BattleRecorderGraphic), FALSE, "br_graphic.c", 469);
+-    const BGSystemVRAMConfig *vram;
++    const BGSystemVRAMConfig *vram = NULL;
+ 
+     MI_CpuFill8(work, 0, sizeof(BattleRecorderGraphic));
+     switch (type) {
+diff --git a/src/app/box/box.c b/src/app/box/box.c
+index e47fb03c43..0e46311088 100644
+--- a/src/app/box/box.c
++++ b/src/app/box/box.c
+@@ -18,7 +18,7 @@ const GameProcFunctions BOX_PROC_FUNCTIONS = { Box2Proc_Init, Box2Proc_Main, Box
+ 
+ static BOOL Box2Proc_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     Box2SystemWork *syswk;
+-    u32 count;
++    u32 count = 0;
+     u16 tray;
+ 
+     GFL_HeapCreateChild(HEAPID_USER, HEAPID_BOX, 0x10000);
+diff --git a/src/app/box/box_bmp.c b/src/app/box/box_bmp.c
+index 895775762a..b423b38104 100644
+--- a/src/app/box/box_bmp.c
++++ b/src/app/box/box_bmp.c
+@@ -628,7 +628,7 @@ void Box2Bmp_PrintTouchMark(Box2SystemWork *syswk, u32 index) {
+ }
+ 
+ void Box2Bmp_PrintReleaseMessage(Box2SystemWork *syswk, u32 type, u32 index) {
+-    u32 messageId;
++    u32 messageId = 0;
+ 
+     switch (type) {
+     case BOX_RELEASE_MESSAGE_ASK:
+@@ -663,7 +663,7 @@ void Box2Bmp_PrintReleaseMessage(Box2SystemWork *syswk, u32 type, u32 index) {
+ }
+ 
+ void Box2Bmp_PrintPrompt(Box2SystemWork *syswk, u32 type, u32 index) {
+-    u32 messageId;
++    u32 messageId = 0;
+ 
+     switch (type) {
+     case BOX_PROMPT_WHAT_TO_DO:
+@@ -683,7 +683,7 @@ void Box2Bmp_PrintPrompt(Box2SystemWork *syswk, u32 type, u32 index) {
+ }
+ 
+ void Box2Bmp_PrintPokemonMoveMessage(Box2SystemWork *syswk, u32 pos, u32 type, u32 index) {
+-    u32 messageId;
++    u32 messageId = 0;
+ 
+     switch (type) {
+     case BOX_POKEMOVE_MESSAGE_WHICH_TO_TAKE:
+@@ -710,7 +710,7 @@ void Box2Bmp_PrintPokemonMoveMessage(Box2SystemWork *syswk, u32 pos, u32 type, u
+ }
+ 
+ void Box2Bmp_PrintItemMessage(Box2SystemWork *syswk, u32 type, u32 index) {
+-    u32 messageId;
++    u32 messageId = 0;
+ 
+     switch (type) {
+     case BOX_ITEM_MESSAGE_CAN_HOLD:
+@@ -745,7 +745,7 @@ void Box2Bmp_PrintItemMessage(Box2SystemWork *syswk, u32 type, u32 index) {
+ }
+ 
+ void Box2Bmp_PrintDenyMessage(Box2SystemWork *syswk, u32 type, u32 index) {
+-    u32 messageId;
++    u32 messageId = 0;
+ 
+     switch (type) {
+     case BOX_MOVE_ERROR_MAIL:
+diff --git a/src/app/box/box_main.c b/src/app/box/box_main.c
+index a2e8cb7864..1477a76aaf 100644
+--- a/src/app/box/box_main.c
++++ b/src/app/box/box_main.c
+@@ -934,7 +934,7 @@ static void PokemonDataMoveBoxToParty(Box2SystemWork *syswk, Box2PokemonMoveData
+     PartyPkm *pkm;
+     int x, y;
+     u32 pos;
+-    u32 base;
++    u32 base = 0;
+ 
+     if (syswk->app->rangeWidth == 1 && syswk->app->rangeHeight == 1) {
+         pkm = boxPkmRegenToPartyPkm(Box2Main_GetBoxPkm(syswk, syswk->getTray, box->dfPosition),
+diff --git a/src/app/box/box_sequence.c b/src/app/box/box_sequence.c
+index 00af440a0c..8e2a71efb9 100644
+--- a/src/app/box/box_sequence.c
++++ b/src/app/box/box_sequence.c
+@@ -6906,7 +6906,7 @@ static int Box2Sequence_WipeOutCallSubProc(Box2SystemWork *syswk, u32 type) {
+ 
+ // Back from the bag after giving an item, in the arrangement
+ static int Box2Sequence_ArrangeGiveItemReturn(Box2SystemWork *syswk) {
+-    int seq;
++    int seq = 0;
+ 
+     switch (syswk->subProcReturn) {
+     case BOX_SUBRETURN_MENU_TRAY:
+@@ -6948,7 +6948,7 @@ static int Box2Sequence_ArrangeGiveItemReturn(Box2SystemWork *syswk) {
+ 
+ // Back from the bag after giving an item, in the item arrangement
+ static int Box2Sequence_ItemGiveItemReturn(Box2SystemWork *syswk) {
+-    int seq;
++    int seq = 0;
+ 
+     switch (syswk->subProcReturn) {
+     case BOX_SUBRETURN_MENU_TRAY:
+@@ -7006,7 +7006,7 @@ static int Box2Sequence_ItemGiveItemReturn(Box2SystemWork *syswk) {
+ 
+ // Back from the bag after giving an item, in the Battle Box mode
+ static int Box2Sequence_BattleBoxGiveItemReturn(Box2SystemWork *syswk) {
+-    int seq;
++    int seq = 0;
+ 
+     switch (syswk->subProcReturn) {
+     case BOX_SUBRETURN_MENU_TRAY:
+diff --git a/src/app/box/box_ui.c b/src/app/box/box_ui.c
+index 2dfbea6b00..ee3e9a5159 100644
+--- a/src/app/box/box_ui.c
++++ b/src/app/box/box_ui.c
+@@ -711,7 +711,7 @@ static const Box2CursorMoveTable sCursorMoveTables[16] = {
+ 
+ void Box2Ui_CreateCursor(Box2SystemWork *syswk) {
+     BOOL visible;
+-    u32 id;
++    u32 id = 0;
+ 
+     visible = GCTX_HIDIsUsingTouch() == TRUE ? FALSE : TRUE;
+     switch (syswk->param->mode) {
+diff --git a/src/app/c_gear/c_gear.c b/src/app/c_gear/c_gear.c
+index 79464dc80a..8f99295a88 100644
+--- a/src/app/c_gear/c_gear.c
++++ b/src/app/c_gear/c_gear.c
+@@ -2707,7 +2707,7 @@ static GameEventReturnCode CGearSw_EventMain(GameEvent *event, u32 *state, void
+     CGearSwEvent *eventData = data;
+     CGearSw *work = eventData->work;
+     Field *field = GSYS_GetField(work->gsys);
+-    GameEvent *next;
++    GameEvent *next = NULL;
+     BOOL finished;
+ 
+     switch (eventData->work->effect) {
+diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
+index 901bbb7fea..8e9f7b54d6 100644
+--- a/src/app/dowsing/dowsing.c
++++ b/src/app/dowsing/dowsing.c
+@@ -376,8 +376,8 @@ void Dowsing_Free(DowsingWork *work) {
+ static inline BOOL Dowsing_HitMoved(DowsingWork *work) {
+     u32 oldZ;
+     u32 oldX;
+-    u32 newZ;
+-    u32 newX;
++    u32 newZ = 0;
++    u32 newX = 0;
+     BOOL changed = FALSE;
+     if (work->previousHit.type == HIT_HIDDEN_ITEM) {
+         oldX = work->previousHit.item->x;
+@@ -412,8 +412,8 @@ void Dowsing_Update(DowsingWork *work, BOOL active) {
+     s32 bestDistance;
+     u16 bestIndex;
+     VecFx32 *pos;
+-    s32 x;
+-    s32 z;
++    s32 x = 0;
++    s32 z = 0;
+ 
+     work->active = active;
+     if (active) {
+@@ -451,7 +451,7 @@ void Dowsing_Update(DowsingWork *work, BOOL active) {
+     minZ = playerZ - SEARCH_TOP;
+     maxZ = playerZ + SEARCH_BOTTOM;
+     DowsingHit hit = { HIT_NONE, NULL };
+-    DowsingHit best;
++    DowsingHit best = { 0 };
+     best.type = HIT_NONE;
+     bestDistance = -1;
+ 
+diff --git a/src/app/easy_chat/easy_chat_input.c b/src/app/easy_chat/easy_chat_input.c
+index f635e5184c..74fd6930ff 100644
+--- a/src/app/easy_chat/easy_chat_input.c
++++ b/src/app/easy_chat/easy_chat_input.c
+@@ -202,7 +202,7 @@ enum {
+ };
+ 
+ BOOL EasyChatInput_Init(GameProc *proc, u32 *state, void *param, void *data) {
+-    EasyChatInputWork *work;
++    EasyChatInputWork *work = NULL;
+ 
+     switch (*state) {
+     case EASY_CHAT_INPUT_INIT_STEP_CREATE:
+@@ -247,10 +247,10 @@ BOOL EasyChatInput_Main(GameProc *proc, u32 *state, void *param, void *data) {
+     work->keyRepeat = GCTX_HIDGetTypedKeys();
+     GFL_BMN_Main(work->bmn);
+     if (work->subProc != NULL) {
+-        work->subProc(work, &work->subSequence);
++        work->subProc(work, (u32 *)&work->subSequence);
+         ret = FALSE;
+     } else {
+-        ret = work->mainProc(work, &work->mainSequence);
++        ret = work->mainProc(work, (u32 *)&work->mainSequence);
+     }
+     GFL_TCBManagerUpdate(work->tcbManager);
+     return ret;
+diff --git a/src/app/easy_chat/easy_chat_input_view_word_window.c b/src/app/easy_chat/easy_chat_input_view_word_window.c
+index 82ee50e25b..0b5185bfe8 100644
+--- a/src/app/easy_chat/easy_chat_input_view_word_window.c
++++ b/src/app/easy_chat/easy_chat_input_view_word_window.c
+@@ -343,7 +343,7 @@ void EasyChatInputViewWordWindow_SetScrollBarY(EasyChatInputViewWordWindow *work
+ 
+ u32 EasyChatInputViewWordWindow_GetScrollBarLine(EasyChatInputViewWordWindow *work, u32 scrollMax) {
+     CellActorPosition pos;
+-    u32 line;
++    u32 line = 0;
+     s16 y, i;
+ 
+     EasyChatInputViewWordWindow_GetScrollBarPosition(work, &pos);
+diff --git a/src/app/easy_chat/easy_chat_select.c b/src/app/easy_chat/easy_chat_select.c
+index 1acdf76f8f..3742915bf1 100644
+--- a/src/app/easy_chat/easy_chat_select.c
++++ b/src/app/easy_chat/easy_chat_select.c
+@@ -776,7 +776,7 @@ static void EasyChatSelect_GetScrollPosition(u32 y, u8 lineCount, u16 *top, s16
+ 
+ static BOOL EasyChatSelect_ScrollByTouch(EasyChatSelectWork *work) {
+     u32 x, y;
+-    u16 top;
++    u16 top = 0;
+     s16 barY;
+ 
+     if (!GFL_HIDGetTouchHeldPoint(&x, &y)) {
+diff --git a/src/app/mail/mail_view.c b/src/app/mail/mail_view.c
+index b239fb03cc..044f3847be 100644
+--- a/src/app/mail/mail_view.c
++++ b/src/app/mail/mail_view.c
+@@ -111,9 +111,7 @@ static void MailView_InitFade(MailSystemWork *work) {
+ BOOL MailView_Unload(MailSystemWork *work) {
+     MailView_DeleteEasyChatDraw(work);
+     MailView_DeleteCellActor(work);
+-    if (work->unk28) {
+-        GFL_MessageDataFree(work->messageData);
+-    }
++    GFL_MessageDataFree(work->messageData);
+     GFL_StringBufFree(work->messageBuf);
+     AppTaskMenuResource_Free(work->menuResource);
+     MailView_DeleteWindows(work);
+diff --git a/src/app/medal_box/medal_box.c b/src/app/medal_box/medal_box.c
+index a72dc749b9..90f967d63e 100644
+--- a/src/app/medal_box/medal_box.c
++++ b/src/app/medal_box/medal_box.c
+@@ -1468,7 +1468,7 @@ static void MedalBoxApp_MoveSparkles(MedalBoxApp *work, s16 x) {
+ 
+ // Shows the columns around the current one, and puts the slider where it is
+ static void MedalBoxApp_DrawColumns(MedalBoxApp *work, BOOL names, BOOL slider) {
+-    int count;
++    int count = 0;
+     int i;
+ 
+     if (work->view == VIEW_NAMES) {
+@@ -2413,7 +2413,7 @@ enum {
+ 
+ // The message after a favorite medal was registered or removed
+ static BOOL MedalBoxApp_SequenceFavorite(MedalBoxApp *work) {
+-    StringBuf *str;
++    StringBuf *str = NULL;
+ 
+     switch (work->subSequence) {
+     case FAVORITE_STEP_START:
+diff --git a/src/app/mystery_gift/mystery_gift_mystery_util.c b/src/app/mystery_gift/mystery_gift_mystery_util.c
+index f8d53d5a3f..78fa221102 100644
+--- a/src/app/mystery_gift/mystery_gift_mystery_util.c
++++ b/src/app/mystery_gift/mystery_gift_mystery_util.c
+@@ -860,7 +860,7 @@ void MysteryOamText_Clear(MysteryOamText *oamText) {
+ }
+ 
+ void MysteryOamText_Print(MysteryOamText *oamText, MessageData *messageData, u32 messageId, Font *font) {
+-    MysteryPosition pos;
++    MysteryPosition pos = { 0 };
+ 
+     GFL_BitmapFill(oamText->bitmap, oamText->color & 0x1f);
+     GFL_MessageDataLoadStringBuffer(messageData, messageId, oamText->str);
+diff --git a/src/app/party_list/party_list_plate.c b/src/app/party_list/party_list_plate.c
+index 7e03737525..de83a07da1 100644
+--- a/src/app/party_list/party_list_plate.c
++++ b/src/app/party_list/party_list_plate.c
+@@ -360,7 +360,7 @@ static void PokemonListPlate_DrawInfo(PokemonListWork *work, PokemonListPlate *p
+         PokemonList_PrintString(work, plate->window, messageId, 46, 31, 0x440);
+         CellActor_SetVisible(plate->hpBar, FALSE);
+     } else if (showLearn == TRUE) {
+-        u32 messageId;
++        u32 messageId = 0;
+ 
+         switch (PokemonList_CheckLearnMove(work, plate->pkm, plate->index)) {
+         case PARTY_LIST_LEARN_EMPTY_SLOT:
+diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
+index 1b6d034293..1b4ac6f12a 100644
+--- a/src/app/pokedex/pokedex.c
++++ b/src/app/pokedex/pokedex.c
+@@ -233,7 +233,7 @@ static u32 Pokedex_StateOpen(PokedexWork *data) {
+ 
+ static u32 Pokedex_StateAfterOpen(PokedexWork *data) {
+     PokedexOpenParam *open = data->subParam;
+-    u32 next;
++    u32 next = 0;
+ 
+     switch (open->result) {
+     case POKEDEX_OPEN_RESULT_BACK:
+@@ -400,7 +400,7 @@ static u32 Pokedex_StateDetail(PokedexWork *data) {
+ static u32 Pokedex_StateAfterDetail(PokedexWork *data) {
+     PokemonDexSave *pokedex = GameData_GetPokedex(data->param->gameData);
+     PokedexDetailParam *detail = data->subParam;
+-    u32 next;
++    u32 next = 0;
+ 
+     if (data->fromHabitat == 0) {
+         data->fromDetail = 0;
+diff --git a/src/app/pokedex/pokedex_area_list_view.c b/src/app/pokedex/pokedex_area_list_view.c
+index c244709271..62bab4ba60 100644
+--- a/src/app/pokedex/pokedex_area_list_view.c
++++ b/src/app/pokedex/pokedex_area_list_view.c
+@@ -767,7 +767,7 @@ BOOL PokedexAreaListView_IsPrinted(PokedexAreaListView *view) {
+ 
+ void PokedexAreaListView_Print(u32 window, StringBuf *stringBuffer, PokedexAreaListView *view, s16 x, s16 y, u16 width,
+                                u16 height, u16 color) {
+-    BmpWindow *bmpWindow;
++    BmpWindow *bmpWindow = NULL;
+ 
+     switch (window) {
+     case POKEDEX_AREA_LIST_WINDOW_MAIN:
+@@ -786,7 +786,7 @@ static void PokedexAreaListView_Blink(PokedexAreaListView *view) {
+ }
+ 
+ void PokedexAreaListView_FillWindow(u32 window, u8 color, PokedexAreaListView *view) {
+-    BmpWindow *bmpWindow;
++    BmpWindow *bmpWindow = NULL;
+ 
+     switch (window) {
+     case POKEDEX_AREA_LIST_WINDOW_MAIN:
+diff --git a/src/app/pokedex/pokedex_detail.c b/src/app/pokedex/pokedex_detail.c
+index 49efb15b47..ac88553b79 100644
+--- a/src/app/pokedex/pokedex_detail.c
++++ b/src/app/pokedex/pokedex_detail.c
+@@ -165,7 +165,7 @@ static void PokedexDetail_VBlank(TCB *tcb, void *data) {
+ }
+ 
+ static void PokedexDetail_StartPage(PokedexDetailParam *param, PokedexDetailWork *work) {
+-    const PokedexDetailProcFuncs *funcs;
++    const PokedexDetailProcFuncs *funcs = NULL;
+ 
+     if (work->procSystem != NULL) {
+         PokedexDetailProcSystem_Free(work->procSystem);
+diff --git a/src/app/pokedex/pokedex_detail_info.c b/src/app/pokedex/pokedex_detail_info.c
+index 5e626b3bdb..eb83bb60c4 100644
+--- a/src/app/pokedex/pokedex_detail_info.c
++++ b/src/app/pokedex/pokedex_detail_info.c
+@@ -214,7 +214,7 @@ static BOOL PokedexDetailInfo_Main(PokedexDetailProcSystem *sys, int *seq, void
+         u8 bg;
+         PokemonDexSave *pokedex;
+         CellActorUnit *unit;
+-        BOOL national;
++        BOOL national = FALSE;
+         u16 species;
+         u16 form;
+         u16 sex;
+diff --git a/src/app/pokedex/pokedex_detail_map.c b/src/app/pokedex/pokedex_detail_map.c
+index c27b0d0134..6b1a798147 100644
+--- a/src/app/pokedex/pokedex_detail_map.c
++++ b/src/app/pokedex/pokedex_detail_map.c
+@@ -1259,9 +1259,9 @@ static void PokedexDetailMap_UpdateSubSlide(PokedexDetailMapParam *param, Pokede
+ static void PokedexDetailMap_UpdateArrow(PokedexDetailMapParam *param, PokedexDetailMapWork *work,
+                                          PokedexDetailCommon *common) {
+     PokedexDetailTouchbar *touchbar = PokedexDetailCommon_GetTouchbar(common);
+-    u16 anim;
+-    u8 other;
+-    u16 otherAnim;
++    u16 anim = 0;
++    u8 other = 0;
++    u16 otherAnim = 0;
+ 
+     if (work->arrow == ACTOR_SEASON_NEXT) {
+         anim = 2;
+diff --git a/src/app/pokedex/pokedex_habitat.c b/src/app/pokedex/pokedex_habitat.c
+index 2dc7879152..a494323903 100644
+--- a/src/app/pokedex/pokedex_habitat.c
++++ b/src/app/pokedex/pokedex_habitat.c
+@@ -782,7 +782,7 @@ enum {
+ 
+ // A button that leaves the screen: it sets the result, and saves what the list showed
+ static void PokedexHabitat_SequenceButton(PokedexHabitatWork *work) {
+-    CellActor *actor;
++    CellActor *actor = NULL;
+ 
+     if (work->action == ACTION_EXIT) {
+         actor = PokedexHabitatGraphic_GetActor(&work->graphic, POKEDEX_HABITAT_OBJ_EXIT);
+@@ -833,8 +833,8 @@ enum {
+ };
+ 
+ static void PokedexHabitat_SequenceChangeSeason(PokedexHabitatWork *work) {
+-    CellActor *pressed;
+-    CellActor *other;
++    CellActor *pressed = NULL;
++    CellActor *other = NULL;
+     PokedexHabitatArea *area = PokedexHabitat_GetArea(work);
+ 
+     if (work->action == ACTION_LEFT) {
+@@ -899,8 +899,8 @@ enum {
+ };
+ 
+ static void PokedexHabitat_SequenceChangeArea(PokedexHabitatWork *work) {
+-    CellActor *actor;
+-    int anim;
++    CellActor *actor = NULL;
++    int anim = 0;
+ 
+     if (work->action == ACTION_UP) {
+         actor = PokedexHabitatGraphic_GetActor(&work->graphic, POKEDEX_HABITAT_OBJ_AREA_UP);
+diff --git a/src/app/pokedex/pokedex_info.c b/src/app/pokedex/pokedex_info.c
+index 10bed7b856..e62696282e 100644
+--- a/src/app/pokedex/pokedex_info.c
++++ b/src/app/pokedex/pokedex_info.c
+@@ -321,7 +321,7 @@ PokedexInfo *PokedexInfo_Create(HeapID heapId, u16 species, u16 form, u16 sex, u
+                                 MessageData *messageData2) {
+     PokedexInfo *info = GFL_HeapAllocate(heapId, sizeof(PokedexInfo), FALSE, "zukan_info.c", 1225);
+     void *file;
+-    int x;
++    int x = 0;
+     int y;
+     u8 i;
+     ArcTool *arc;
+@@ -623,7 +623,7 @@ void PokedexInfo_Start(PokedexInfo *info) {
+ }
+ 
+ void PokedexInfo_SetPokemon(PokedexInfo *info, u16 species, u16 form, u16 sex, u16 rare, u32 personality, BOOL caught) {
+-    int x;
++    int x = 0;
+     int y;
+     u16 formCount;
+ 
+@@ -697,7 +697,7 @@ void PokedexInfo_SetLanguage(PokedexInfo *info, u32 language) {
+ 
+ void PokedexInfo_SetPokemonInLanguage(PokedexInfo *info, u16 species, u16 form, u16 sex, u16 rare, u32 personality,
+                                       BOOL caught, u32 language) {
+-    int x;
++    int x = 0;
+     int y;
+     u16 formCount;
+ 
+diff --git a/src/app/pokemon_status/pokemon_status_info.c b/src/app/pokemon_status/pokemon_status_info.c
+index 2a77bc2849..287e2e6d1d 100644
+--- a/src/app/pokemon_status/pokemon_status_info.c
++++ b/src/app/pokemon_status/pokemon_status_info.c
+@@ -359,7 +359,7 @@ static void PokemonStatusInfo_PrintMemo(PokemonStatusWork *work, PokemonStatusIn
+     StringBuf *str;
+     StringBuf *buf;
+     WordSet *wordSet;
+-    u16 msg;
++    u16 msg = 0;
+     u16 originMessage;
+     StringBuf *eggPlace;
+     StringBuf *metPlace;
+diff --git a/src/app/research_radar/research_radar.c b/src/app/research_radar/research_radar.c
+index 133c71d037..0356beb13b 100644
+--- a/src/app/research_radar/research_radar.c
++++ b/src/app/research_radar/research_radar.c
+@@ -153,7 +153,7 @@ static BOOL ResearchRadar_Exit(GameProc *proc, u32 *state, void *param, void *da
+ 
+ static BOOL ResearchRadar_Main(GameProc *proc, u32 *state, void *param, void *data) {
+     ResearchRadarWork *work = data;
+-    u32 next;
++    u32 next = 0;
+ 
+     ResearchRadar_UpdateComm(work);
+     if (GSYS_IsLowBatteryCGearOff(work->gsys)) {
+diff --git a/src/app/research_radar/research_radar_arrow.c b/src/app/research_radar/research_radar_arrow.c
+index b73b27708d..e45f799411 100644
+--- a/src/app/research_radar/research_radar_arrow.c
++++ b/src/app/research_radar/research_radar_arrow.c
+@@ -158,7 +158,7 @@ static void Arrow_ShowPiece(Arrow *arrow, u8 index) {
+     ArrowPiece *piece = &arrow->pieces[index];
+     CellActor *actor = piece->actor;
+     CellActorPosition pos;
+-    u16 sequence;
++    u16 sequence = 0;
+ 
+     pos.x = piece->x;
+     pos.y = piece->y;
+diff --git a/src/app/research_radar/research_radar_circle_graph.c b/src/app/research_radar/research_radar_circle_graph.c
+index 2fd46e6b73..72e5a74b01 100644
+--- a/src/app/research_radar/research_radar_circle_graph.c
++++ b/src/app/research_radar/research_radar_circle_graph.c
+@@ -222,8 +222,8 @@ void CircleGraph_GetLabelScreenPosition(CircleGraph *graph, u8 index, int *x, in
+ 
+ // Draws the slices' triangles shown so far, which end at 100 percent and grow backwards from it
+ static void CircleGraph_DrawSlices(CircleGraph *graph) {
+-    int num;
+-    int start;
++    int num = 0;
++    int start = 0;
+     int vtx;
+     int i;
+ 
+@@ -388,7 +388,7 @@ static void CircleGraph_UpdateGrow(CircleGraph *graph) {
+ 
+ // Counts the state's frames, up to its length
+ static void CircleGraph_CountFrame(CircleGraph *graph) {
+-    u32 max;
++    u32 max = 0;
+ 
+     graph->timer++;
+     switch (graph->state) {
+diff --git a/src/app/research_radar/research_radar_research_graph.c b/src/app/research_radar/research_radar_research_graph.c
+index c1f7ae5cbd..a7f4249a8e 100644
+--- a/src/app/research_radar/research_radar_research_graph.c
++++ b/src/app/research_radar/research_radar_research_graph.c
+@@ -1585,7 +1585,7 @@ static void ResearchGraph_SelectFirstAnswer(ResearchGraph *work) {
+ // Switches the graph between today's answers and all of them, shrinking the one shown and growing the other
+ static void ResearchGraph_ToggleMode(ResearchGraph *work) {
+     BOOL shrunk = FALSE;
+-    u32 mode;
++    u32 mode = 0;
+ 
+     if (!ResearchGraph_AreGraphsStill(work)) {
+         return;
+@@ -2082,7 +2082,7 @@ static void ResearchGraph_PrintPlayerAnswer(ResearchGraph *work) {
+ 
+ // How many people answered, today or in all
+ static void ResearchGraph_PrintTotal(ResearchGraph *work) {
+-    u32 stringId;
++    u32 stringId = 0;
+     u32 total;
+     WordSet *wordSet;
+     StringBuf *format;
+diff --git a/src/app/trial_house/trial_house_award.c b/src/app/trial_house/trial_house_award.c
+index ec7fefb5d4..84b1bd739c 100644
+--- a/src/app/trial_house/trial_house_award.c
++++ b/src/app/trial_house/trial_house_award.c
+@@ -480,7 +480,7 @@ static void TrialHouseAward_FreeRankIcons(TrialHouseAwardWork *work) {
+ 
+ static void TrialHouseAward_InitText(TrialHouseAwardWork *work) {
+     TrialHouseRecord *record;
+-    const u16 *name;
++    const u16 *name = NULL;
+     StringBuf *kind;
+     StringBuf *label;
+     WordSet *wordSet;
+diff --git a/src/app/ui/ui_frame_list.c b/src/app/ui/ui_frame_list.c
+index 4a4236b454..120a7ee931 100644
+--- a/src/app/ui/ui_frame_list.c
++++ b/src/app/ui/ui_frame_list.c
+@@ -923,16 +923,16 @@ static void GetBarRange(FrameList *list, u8 *top, u8 *bottom) {
+ }
+ 
+ u32 FrameList_GetBarPosition(FrameList *list) {
+-    u8 top;
+-    u8 bottom;
++    u8 top = 0;
++    u8 bottom = 0;
+ 
+     GetBarRange(list, &top, &bottom);
+     return ScrollBar_GetPosition(list->maxScroll, list->scroll, top, bottom, list->setup.layout.barSize);
+ }
+ 
+ int FrameList_ClampBarPosition(FrameList *list, int y) {
+-    u8 top;
+-    u8 bottom;
++    u8 top = 0;
++    u8 bottom = 0;
+     u32 x;
+     u32 touchY;
+     u32 start;
+@@ -1116,7 +1116,7 @@ static BOOL ScrollToTouched(FrameList *list, int item) {
+ static BOOL StartFlick(FrameList *list) {
+     u32 diff;
+     u32 i;
+-    s8 step;
++    s8 step = 0;
+ 
+     if ((list->dragDelta < 0 && list->flickEndY > list->flickStartY) ||
+         (list->dragDelta > 0 && list->flickEndY < list->flickStartY)) {
+diff --git a/src/app/ui/ui_yes_no_menu.c b/src/app/ui/ui_yes_no_menu.c
+index beffb89916..be3e9ece30 100644
+--- a/src/app/ui/ui_yes_no_menu.c
++++ b/src/app/ui/ui_yes_no_menu.c
+@@ -370,5 +370,5 @@ static void TwoChoiceMenu_LoadPalette(u32 type, u32 palette, const u16 *src) {
+     default:
+         return;
+     }
+-    NNS_GfdRegisterNewVramTransferTask(dst, palette * 32, src, 32);
++    NNS_GfdRegisterNewVramTransferTask(dst, palette * 32, (void *)src, 32);
+ }
+diff --git a/src/app/unova_link/unova_link_cygnus_flow.c b/src/app/unova_link/unova_link_cygnus_flow.c
+index 4240ee2d54..f4f2d9f04c 100644
+--- a/src/app/unova_link/unova_link_cygnus_flow.c
++++ b/src/app/unova_link/unova_link_cygnus_flow.c
+@@ -733,7 +733,7 @@ static void CygnusFlow_SequenceShowLegends(KeySystemSequence *seq, int *state, v
+ static void CygnusFlow_SequenceShowLegend(KeySystemSequence *seq, int *state, void *data) {
+     KeySystemWork *work = data;
+     PartyPkm *pkm;
+-    u32 species;
++    u32 species = 0;
+     CygnusEntryType type;
+     StringBuf *str;
+ 
+@@ -1625,8 +1625,8 @@ static void CygnusIcons_Unload(CygnusIcons *icons) {
+ }
+ 
+ static void CygnusIcon_Load(CygnusIcon *icon, CellActorUnit *unit, CygnusData *data, u16 index, HeapID heapId) {
+-    CygnusEntryType type;
+-    u32 id;
++    CygnusEntryType type = 0;
++    u32 id = 0;
+     int x = 0;
+     s16 y = 0;
+     u32 iconPalette = 0;
+diff --git a/src/app/unova_link/unova_link_key_system_main.c b/src/app/unova_link/unova_link_key_system_main.c
+index 11282dd14f..11628d527f 100644
+--- a/src/app/unova_link/unova_link_key_system_main.c
++++ b/src/app/unova_link/unova_link_key_system_main.c
+@@ -454,8 +454,8 @@ static void KeySystemBG_Load(KeySystemBG *bg, HeapID heapId) {
+ }
+ 
+ static void KeySystemBG_Update(KeySystemBG *bg) {
+-    u16 *to;
+-    u16 *from;
++    u16 *to = NULL;
++    u16 *from = NULL;
+     u16 t;
+ 
+     bg->scroll -= 0x333;
+diff --git a/src/battle/ai/ai_trainer_ai.c b/src/battle/ai/ai_trainer_ai.c
+index 0493166bc4..ddf711fbde 100644
+--- a/src/battle/ai/ai_trainer_ai.c
++++ b/src/battle/ai/ai_trainer_ai.c
+@@ -2218,7 +2218,7 @@ BOOL AIConditionalJump(VM *vm, u32 op, s32 value, s32 ref, s32 offset) {
+ }
+ 
+ u8 TrainerAI_GetTargetPosition(TrainerAIContext *work, u32 side) {
+-    u8 pos;
++    u8 pos = 0;
+     u32 slot;
+ 
+     switch (side) {
+diff --git a/src/battle/battle_event.c b/src/battle/battle_event.c
+index e4bfac4fbe..2cb89f27ff 100644
+--- a/src/battle/battle_event.c
++++ b/src/battle/battle_event.c
+@@ -234,7 +234,7 @@ void BattleEvent_CallHandlersSub(BattleServerFlow *flow, u32 event, u32 factorTy
+                 if (event == entry->event) {
+                     if (!checkSkip || !BattleEvent_CheckSkip(flow, item, event)) {
+                         item->running = TRUE;
+-                        entry->handler(item, flow, item->monId, item->work);
++                        entry->handler(item, flow, item->monId, (s32 *)item->work);
+                         if (item->recallEnable) {
+                             item->recallEnable = FALSE;
+                         } else {
+@@ -346,7 +346,7 @@ void BattleEvent_PausePersistentMoveItems(u8 monId) {
+ 
+     for (item = g_BattleEventList.first; item != NULL; item = item->next) {
+         if (item->factorType == BATTLE_EVENT_FACTOR_MOVE && item->dependMonId == monId &&
+-            MoveEventItem_IsPersistent(item, item->work)) {
++            MoveEventItem_IsPersistent(item, (s32 *)item->work)) {
+             item->paused = TRUE;
+         }
+     }
+diff --git a/src/battle/client/client.c b/src/battle/client/client.c
+index 4f981c7559..61caa8122a 100644
+--- a/src/battle/client/client.c
++++ b/src/battle/client/client.c
+@@ -1090,7 +1090,7 @@ static BOOL BattleClient_MainProcNormal(BattleClient *client) {
+             client->commandSequence = 0;
+             client->mainSequence = CLIENT_MAIN_SEQUENCE_RETURN_LAST;
+         } else if (cmd != 0) {
+-            u32 locksRecordPlay;
++            u32 locksRecordPlay = 0;
+ 
+             client->commandProc = BattleClient_GetCommandProc(client, cmd, &locksRecordPlay);
+             if (locksRecordPlay) {
+@@ -2951,7 +2951,7 @@ static BOOL BattleClient_ActionSwitchPokemon(BattleClient *client, s32 *seq) {
+     switch (*seq) {
+     case POKEMON_LIST_SEQUENCE_START: {
+         u16 trapAbility;
+-        u8 monId;
++        u8 monId = 0;
+         u8 canCancel = FALSE;
+         u8 result = CanMonSwitch(client, client->procMon, &monId, &trapAbility);
+         if (result != TRAP_NONE || monId == GetMonID(client->procMon)) {
+diff --git a/src/battle/client/client_adapter.c b/src/battle/client/client_adapter.c
+index e610e70ffb..388af34441 100644
+--- a/src/battle/client/client_adapter.c
++++ b/src/battle/client/client_adapter.c
+@@ -200,10 +200,10 @@ u16 BattleAdapter_GetRecvData(BattleAdapter *adapter, const void **data) {
+ 
+ BOOL BattleAdapter_SetReturnData(BattleAdapter *adapter, const void *data, u32 size) {
+     if (adapter->isNet) {
+-        return BattleNet_SendReply(data, size);
++        return BattleNet_SendReply((void *)data, size);
+     }
+     if (!adapter->returned) {
+-        adapter->returnData = data;
++        adapter->returnData = (void *)data;
+         adapter->returnSize = size;
+         adapter->returned = 1;
+     }
+diff --git a/src/battle/facility/facility_tool.c b/src/battle/facility/facility_tool.c
+index 601ad50a18..3d5de36f6c 100644
+--- a/src/battle/facility/facility_tool.c
++++ b/src/battle/facility/facility_tool.c
+@@ -178,7 +178,7 @@ BattleSetup *SetupInfinityDungeonBattle(GameSystem *gsys, PokemonParty *party, i
+                                         MATHRandContext32 *rand) {
+     GameData *gameData = GSYS_GetGameData(gsys);
+     BattleFieldStatus status;
+-    BattleSetup *setup;
++    BattleSetup *setup = NULL;
+     SetupClient client;
+     PlayerInfo *info;
+     u16 level;
+diff --git a/src/battle/handler/handler_ability_handlers.c b/src/battle/handler/handler_ability_handlers.c
+index 4bc1499b76..f067b90bd2 100644
+--- a/src/battle/handler/handler_ability_handlers.c
++++ b/src/battle/handler/handler_ability_handlers.c
+@@ -647,7 +647,7 @@ void HandlerSandVeil(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s3
+ }
+ 
+ void HandlerSandVeilWeather(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonWeatherGuard(item, flow, monId, data, 4);
++    CommonWeatherGuard(item, flow, monId, (u32 *)data, 4);
+ }
+ 
+ static const BattleEventHandlerEntry sHandlersSandVeil[] = {
+@@ -669,7 +669,7 @@ void HandlerSnowCloak(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s
+ }
+ 
+ void HandlerSnowCloakWeather(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonWeatherGuard(item, flow, monId, data, 3);
++    CommonWeatherGuard(item, flow, monId, (u32 *)data, 3);
+ }
+ 
+ static const BattleEventHandlerEntry sHandlersSnowCloak[] = {
+@@ -1193,11 +1193,11 @@ const BattleEventHandlerEntry *EventAddHyperCutter(u32 *priority) {
+ }
+ 
+ void HandlerHyperCutterCheck(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonStatDropGuardCheck(flow, monId, data, BATTLEMON_ATTACK_STAGE);
++    CommonStatDropGuardCheck(flow, monId, (u32 *)data, BATTLEMON_ATTACK_STAGE);
+ }
+ 
+ void HandlerHyperCutterGuard(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonStatDropGuardFixed(flow, monId, data, 0xc9);
++    CommonStatDropGuardFixed(flow, monId, (u32 *)data, 0xc9);
+ }
+ 
+ static const BattleEventHandlerEntry sHandlersKeenEye[] = {
+@@ -1211,11 +1211,11 @@ const BattleEventHandlerEntry *EventAddKeenEye(u32 *priority) {
+ }
+ 
+ void HandlerKeenEyeCheck(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonStatDropGuardCheck(flow, monId, data, BATTLEMON_ACCURACY_STAGE);
++    CommonStatDropGuardCheck(flow, monId, (u32 *)data, BATTLEMON_ACCURACY_STAGE);
+ }
+ 
+ void HandlerKeenEyeGuard(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonStatDropGuardFixed(flow, monId, data, 0xcf);
++    CommonStatDropGuardFixed(flow, monId, (u32 *)data, 0xcf);
+ }
+ 
+ static const BattleEventHandlerEntry sHandlersClearBody[] = {
+@@ -1229,11 +1229,11 @@ const BattleEventHandlerEntry *EventAddClearBody(u32 *priority) {
+ }
+ 
+ void HandlerClearBodyCheck(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonStatDropGuardCheck(flow, monId, data, MOVE_STAT_CHANGE_MULTI);
++    CommonStatDropGuardCheck(flow, monId, (u32 *)data, MOVE_STAT_CHANGE_MULTI);
+ }
+ 
+ void HandlerClearBodyGuard(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonStatDropGuardFixed(flow, monId, data, 0xc6);
++    CommonStatDropGuardFixed(flow, monId, (u32 *)data, 0xc6);
+ }
+ 
+ void CommonStatDropGuardCheck(BattleServerFlow *flow, u32 monId, u32 *result, u32 stat) {
+@@ -1454,7 +1454,7 @@ void HandlerOwnTempoStatus(BattleEventItem *item, BattleServerFlow *flow, u8 mon
+ }
+ 
+ void HandlerOwnTempoAddStatusFailed(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonAddStatusFailed(item, flow, monId, data, 0x165);
++    CommonAddStatusFailed(item, flow, monId, (u32 *)data, 0x165);
+ }
+ 
+ void HandlerOwnTempoCureStatus(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+@@ -1545,7 +1545,7 @@ void CommonAddStatusFailed(BattleEventItem *item, BattleServerFlow *flow, u32 mo
+ }
+ 
+ void HandlerAddStatusFailedCommon(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonAddStatusFailed(item, flow, monId, data, 0xd2);
++    CommonAddStatusFailed(item, flow, monId, (u32 *)data, 0xd2);
+ }
+ 
+ void CommonAbilityCureStatus(BattleServerFlow *flow, u8 monId, u32 status) {
+@@ -4441,11 +4441,11 @@ const BattleEventHandlerEntry *EventAddBigPecks(u32 *priority) {
+ }
+ 
+ void HandlerBigPecksCheck(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonStatDropGuardCheck(flow, monId, data, BATTLEMON_DEFENSE_STAGE);
++    CommonStatDropGuardCheck(flow, monId, (u32 *)data, BATTLEMON_DEFENSE_STAGE);
+ }
+ 
+ void HandlerBigPecksGuard(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *data) {
+-    CommonStatDropGuardFixed(flow, monId, data, 0xcc);
++    CommonStatDropGuardFixed(flow, monId, (u32 *)data, 0xcc);
+ }
+ 
+ static const BattleEventHandlerEntry sHandlersSandRush[] = {
+diff --git a/src/battle/select/select_party_list_bmp.c b/src/battle/select/select_party_list_bmp.c
+index 90e7739933..8d88a8e9ab 100644
+--- a/src/battle/select/select_party_list_bmp.c
++++ b/src/battle/select/select_party_list_bmp.c
+@@ -169,7 +169,7 @@ void BattlePartyListBmp_Init(BattlePartyListWork *work) {
+ }
+ 
+ void BattlePartyListBmp_CreatePageWindows(BattlePartyListWork *work, u8 page) {
+-    const BattlePartyListWindowData *data;
++    const BattlePartyListWindowData *data = NULL;
+     u32 i;
+ 
+     BattlePartyListBmp_FreeDummyWindow(work);
+@@ -788,7 +788,7 @@ static void BattlePartyListBmp_PrintCategoryLabel(BattlePartyListWork *work, u32
+ }
+ 
+ static void BattlePartyListBmp_PrintCategory(BattlePartyListWork *work, u32 windowIdx, u32 category) {
+-    StringBuf *str;
++    StringBuf *str = NULL;
+ 
+     switch (category) {
+     case MOVE_CATEGORY_STATUS:
+diff --git a/src/battle/select/select_scenario_graphic.c b/src/battle/select/select_scenario_graphic.c
+index 6d85a83276..70fd6bb9ed 100644
+--- a/src/battle/select/select_scenario_graphic.c
++++ b/src/battle/select/select_scenario_graphic.c
+@@ -512,7 +512,7 @@ static void BattleScenarioGraphic_CreateActors(BattleScenarioWork *work, u32 sur
+     int i;
+     CellActorUnit *unit = work->unit;
+     CellActorSetup setup;
+-    CellActor **actors;
++    CellActor **actors = NULL;
+ 
+     MI_CpuFill8(&setup, 0, sizeof(CellActorSetup));
+     s16 palette = resources[0];
+diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
+index e31b6d01dc..3435236869 100644
+--- a/src/battle/server/server_flow.c
++++ b/src/battle/server/server_flow.c
+@@ -244,7 +244,7 @@ void BattleServerFlow_PrepareFaintSwitch(BattleServerFlow *flow) {
+ 
+ u32 BattleServerFlow_RunFaintSwitch(BattleServerFlow *flow, BattleClientActions *clientActions) {
+     u32 i;
+-    u32 sideEffects;
++    u32 sideEffects = 0;
+ 
+     flow->result = BATTLE_FLOW_RESULT_NONE;
+     BattleServerCommandQueue_Init(flow->queue);
+diff --git a/src/battle/server/server_flow_sub.c b/src/battle/server/server_flow_sub.c
+index 104ecb63d7..7f699c3968 100644
+--- a/src/battle/server/server_flow_sub.c
++++ b/src/battle/server/server_flow_sub.c
+@@ -758,11 +758,11 @@ u8 UseBagItem(BattleServerFlow *flow, BattleMon *mon, u16 item, u8 param, u8 slo
+     u8 numberOut;
+     BattleParty *party;
+     u8 clientId;
+-    u8 targetId;
+-    u8 placement;
++    u8 targetId = 0;
++    u8 placement = 0;
+     BattleMon *target;
+     u32 state;
+-    u8 targetPosition;
++    u8 targetPosition = 0;
+     BOOL used;
+     u32 reserve;
+     BOOL usable;
+diff --git a/src/battle/view/view_multi_cell_sprite.c b/src/battle/view/view_multi_cell_sprite.c
+index 71d79952fb..3512e5bf1e 100644
+--- a/src/battle/view/view_multi_cell_sprite.c
++++ b/src/battle/view/view_multi_cell_sprite.c
+@@ -714,7 +714,7 @@ void BattleViewMultiCellSprite_GetDefaultPosition(BattleViewMultiCellSprite *wor
+ 
+ void BattleViewMultiCellSprite_GetDefaultPositionForStyle(BattleViewMultiCellSprite *work, VecFx32 *out, int pos,
+                                                           u32 battleStyle) {
+-    const VecFx32 *src;
++    const VecFx32 *src = NULL;
+ 
+     switch (pos) {
+     case BATTLE_VIEW_MULTI_CELL_SPRITE_POSITION_SINGLE_PLAYER:
+@@ -1276,7 +1276,7 @@ void BattleViewMultiCellSprite_ReloadSprite(BattleViewMultiCellSprite *work, int
+ u32 BattleViewMultiCellSprite_PlayCry(BattleViewMultiCellSprite *work, int pos, int speed, int volume, int chorusVolume,
+                                       int chorusSpeed, int reverse) {
+     int index = BattleViewMultiCellSprite_GetIndex(work, pos);
+-    s32 pan;
++    s32 pan = 0;
+     BattleMainModule *mainModule;
+     PokemonVoiceChatterInfo chatter;
+     PokemonVoiceChatterInfo *chatterInfo;
+@@ -1843,8 +1843,8 @@ static void BattleViewMultiCellSprite_MoveTask_Circle(TCB *tcb, void *data) {
+     VecFx32 offset = { 0, 0, 0 };
+     int index = BattleViewMultiCellSprite_GetIndex(work, task->pos);
+     int idx;
+-    fx32 a;
+-    fx32 b;
++    fx32 a = 0;
++    fx32 b = 0;
+ 
+     if (index == -1) {
+         BattleViewEffect_EndTask(tcb);
+@@ -2237,7 +2237,7 @@ static void BattleViewMultiCellSprite_OnSetAnimationEnd(u32 index, fx32 frame) {
+ }
+ 
+ static void BattleViewMultiCellSprite_GetDefaultPositionImpl(BattleViewMultiCellSprite *work, VecFx32 *out, int pos) {
+-    const VecFx32 *src;
++    const VecFx32 *src = NULL;
+ 
+     switch (pos) {
+     case BATTLE_VIEW_MULTI_CELL_SPRITE_POSITION_SINGLE_PLAYER:
+@@ -2317,6 +2317,7 @@ static fx32 BattleViewMultiCellSprite_GetDefaultScaleImpl(BattleViewMultiCellSpr
+     } else {
+         return FX32_CONST(16);
+     }
++    return FX32_CONST(16);
+ }
+ 
+ static int BattleViewMultiCellSprite_GetIndex(BattleViewMultiCellSprite *work, int pos) {
+diff --git a/src/communication/communication_comm_entry_menu.c b/src/communication/communication_comm_entry_menu.c
+index 765c2b961e..a48289302f 100644
+--- a/src/communication/communication_comm_entry_menu.c
++++ b/src/communication/communication_comm_entry_menu.c
+@@ -598,7 +598,7 @@ void CommEntryMenu_AddEntry(CommEntryMenu *menu, u32 netId, const PlayerInfo *in
+ }
+ 
+ u32 CommEntryMenu_Update(CommEntryMenu *menu) {
+-    BOOL done;
++    BOOL done = FALSE;
+ 
+     switch (menu->kind) {
+     case COMM_ENTRY_MENU_LEADER:
+diff --git a/src/communication/irc/irc_battle_match.c b/src/communication/irc/irc_battle_match.c
+index a04bccd645..22085a10e9 100644
+--- a/src/communication/irc/irc_battle_match.c
++++ b/src/communication/irc/irc_battle_match.c
+@@ -606,18 +606,10 @@ static void IrcBattleMatch_StateWaitResultSync(IrcBattleMatch *work) {
+ 
+ // Shows whether the friend was registered or updated
+ static void IrcBattleMatch_StateShowFriendResult(IrcBattleMatch *work) {
+-    IrcBattleMatchMessage *msg;
++    IrcBattleMatchMessage registered = { IRCMATCH_MESSAGE_FRIEND_REGISTERED };
++    IrcBattleMatchMessage updated = { IRCMATCH_MESSAGE_FRIEND_UPDATED };
+ 
+-    if (work->friendResult != 0) {
+-        IrcBattleMatchMessage registered = { IRCMATCH_MESSAGE_FRIEND_REGISTERED };
+-
+-        msg = &registered;
+-    } else {
+-        IrcBattleMatchMessage updated = { IRCMATCH_MESSAGE_FRIEND_UPDATED };
+-
+-        msg = &updated;
+-    }
+-    IrcBattleMatch_ShowMessage(msg, work);
++    IrcBattleMatch_ShowMessage(work->friendResult != 0 ? &registered : &updated, work);
+     IrcBattleMatch_ShowFriendCount(IRCMATCH_MESSAGE_FRIEND_COUNT, work);
+     GFL_SoundSEPlay(SEQ_SE_FLD_124);
+     NetHandle_SendTimingPair(NetHandle_GetOwn(), IRCMATCH_TIMING_RESULT, IRCMATCH_TIMING_GROUP);
+diff --git a/src/communication/irc/irc_compatibility_menu.c b/src/communication/irc/irc_compatibility_menu.c
+index fa69ef2e4f..a7e70197ab 100644
+--- a/src/communication/irc/irc_compatibility_menu.c
++++ b/src/communication/irc/irc_compatibility_menu.c
+@@ -1077,8 +1077,8 @@ static void IrcCompatibilityMenuButtons_Update(IrcCompatibilityMenuButtons *butt
+         u8 y = buttons->defs[buttons->touched].y;
+         u8 width = buttons->defs[buttons->touched].width;
+         u8 height = buttons->defs[buttons->touched].height;
+-        u8 normalPalette;
+-        u8 flashPalette;
++        u8 normalPalette = 0;
++        u8 flashPalette = 0;
+ 
+         switch (buttons->touched) {
+         case MENU_BUTTON_CHECK:
+diff --git a/src/communication/irc/irc_ranking.c b/src/communication/irc/irc_ranking.c
+index fcdf878301..1fab7be6ef 100644
+--- a/src/communication/irc/irc_ranking.c
++++ b/src/communication/irc/irc_ranking.c
+@@ -1496,7 +1496,7 @@ static void IrcRankingLabel_Free(IrcRankingLabel *label) {
+ }
+ 
+ static void IrcRankingLabel_PrintMessage(IrcRankingLabel *label, MessageData *messageData, u32 messageId, Font *font) {
+-    IrcCompatiblePoint pos;
++    IrcCompatiblePoint pos = { 0 };
+ 
+     GFL_BitmapFill(label->bitmap, label->color & 0x1f);
+     GFL_MessageDataLoadStringBuffer(messageData, messageId, label->stringBuffer);
+diff --git a/src/communication/pokemon_trade/pokemon_trade_2d.c b/src/communication/pokemon_trade/pokemon_trade_2d.c
+index 5cee1144af..8d2a49e897 100644
+--- a/src/communication/pokemon_trade/pokemon_trade_2d.c
++++ b/src/communication/pokemon_trade/pokemon_trade_2d.c
+@@ -945,7 +945,7 @@ static void PokemonTrade2D_HideAllBoxIcons(PokemonTradeWork *work) {
+ CellActor *PokemonTrade2D_HitTestBoxIcons(PokemonTradeWork *work, int x, int y, int *box, int *slot, int *column,
+                                           int *row, int *index) {
+     int i, j;
+-    int iconColumn;
++    int iconColumn = 0;
+ 
+     for (i = 0; i < ICON_COLUMNS; i++) {
+         for (j = 0; j < COLUMN_ROWS; j++) {
+@@ -1495,7 +1495,7 @@ void PokemonTrade2D_ClearSubScreen(PokemonTradeWork *work) {
+ void PokemonTrade2D_CreateMarkingIcon(PokemonTradeWork *work, int side, PartyPkm *pkm) {
+     PokemonTradeSprite *sprite = &work->infoIcons[0];
+     UIObjResourceSetup setup;
+-    int x, y;
++    int x = 0, y = 0;
+     BOOL mail = FALSE;
+     u32 item = PokemonParty_GetParam(pkm, PKM_PARAM_ITEM, NULL);
+ 
+diff --git a/src/communication/pokemon_trade/pokemon_trade_negotiation.c b/src/communication/pokemon_trade/pokemon_trade_negotiation.c
+index c18df7827d..8875684d5f 100644
+--- a/src/communication/pokemon_trade/pokemon_trade_negotiation.c
++++ b/src/communication/pokemon_trade/pokemon_trade_negotiation.c
+@@ -555,7 +555,7 @@ static void PokemonTradeNegotiation_StepWaitKeyAfterReplies(PokemonTradeWork *wo
+ }
+ 
+ static void PokemonTradeNegotiation_StepResolveReplies(PokemonTradeWork *work) {
+-    int msg;
++    int msg = 0;
+     int myId = PokemonTrade_GetMyNetId();
+     int otherId = 1 - myId;
+     int mine, other;
+@@ -705,7 +705,7 @@ static void PokemonTradeNegotiation_StepOpenConfirmMenu(PokemonTradeWork *work)
+ }
+ 
+ static void PokemonTradeNegotiation_StepResolveConfirm(PokemonTradeWork *work) {
+-    int msg;
++    int msg = 0;
+     int i;
+     int myId = PokemonTrade_GetMyNetId();
+     int otherId = 1 - myId;
+@@ -1391,7 +1391,7 @@ static void PokemonTradeNegotiation_StepBeginMonCheckWipe(PokemonTradeWork *work
+ }
+ 
+ static void PokemonTradeNegotiation_StepResolveFinalAgree(PokemonTradeWork *work) {
+-    int msg;
++    int msg = 0;
+     int myId = PokemonTrade_GetMyNetId();
+     int otherId = 1 - myId;
+     if (!PokemonTrade_IsNetwork(work)) {
+diff --git a/src/communication/pokemon_trade/pokemon_trade_proc.c b/src/communication/pokemon_trade/pokemon_trade_proc.c
+index 0c42ea9523..442780e3e2 100644
+--- a/src/communication/pokemon_trade/pokemon_trade_proc.c
++++ b/src/communication/pokemon_trade/pokemon_trade_proc.c
+@@ -1096,7 +1096,7 @@ static void PokemonTrade_StepStartSync20(PokemonTradeWork *work) {
+ }
+ 
+ static void PokemonTrade_StepIntro(PokemonTradeWork *work) {
+-    int msg;
++    int msg = 0;
+     int myId = PokemonTrade_GetMyNetId();
+     int otherId = 1 - myId;
+     if (!PokemonTrade_IsNetwork(work)) {
+@@ -1520,7 +1520,7 @@ void PokemonTrade_StepWaitCursorSync(PokemonTradeWork *work) {
+ }
+ 
+ static void PokemonTrade_StepResolveCursorResult(PokemonTradeWork *work) {
+-    int msg;
++    int msg = 0;
+     int myId = PokemonTrade_GetMyNetId();
+     int otherId = 1 - myId;
+     int mine, other;
+diff --git a/src/communication/union/union_actor.c b/src/communication/union/union_actor.c
+index 6b3e31d15c..386245d184 100644
+--- a/src/communication/union/union_actor.c
++++ b/src/communication/union/union_actor.c
+@@ -223,7 +223,7 @@ static void UnionOneself_FreeActorSlot(UnionSystem *unisys, UnionBeaconEntry *en
+ 
+ static void UnionOneself_UpdateEntryActors(UnionSystem *unisys, RivalDataSave *rival, WifiList *wifiList,
+                                            UnionEffect *effectWork, UnionBeaconEntry *entry) {
+-    FieldActor *actor;
++    FieldActor *actor = NULL;
+     u8 ownMac[6];
+     int i;
+ 
+@@ -348,7 +348,7 @@ void UnionOneself_UpdateActors(UnionSystem *unisys, GameData *gameData, Field *f
+ }
+ 
+ static BOOL UnionOneself_RunActor(UnionSystem *unisys, UnionActorSlot *slot, Field *field) {
+-    UnionActorFunction func;
++    UnionActorFunction func = NULL;
+     BOOL done = TRUE;
+ 
+     switch (slot->phase) {
+diff --git a/src/communication/union/union_oneself.c b/src/communication/union/union_oneself.c
+index 1a848e5a0a..b3389b1224 100644
+--- a/src/communication/union/union_oneself.c
++++ b/src/communication/union/union_oneself.c
+@@ -231,7 +231,7 @@ GameEvent *UnionOneself_ReturnFalse(GameSystem *gsys, Field *field) {
+ 
+ u8 UnionOneself_RunStep(UnionSystem *unisys, Field *field) {
+     UnionSelf *situ = &unisys->situ;
+-    UnionSituFunction func;
++    UnionSituFunction func = NULL;
+     BOOL done = TRUE;
+ 
+     switch (situ->phase) {
+@@ -1129,8 +1129,8 @@ static BOOL UnionOneself_StepOfferParty(UnionSystem *unisys, UnionSelf *situ, Fi
+             party = GameData_GetParty(unisys->param->gameData);
+             UnionMessage_FreeYesNumber(unisys);
+             if (yes == 1) {
+-                if (!UnionOneself_CheckRegulation(unisys, situ->mycomm.chosenActivity, &situ->partyCheck,
+-                                                  &situ->boxCheck)) {
++                if (!UnionOneself_CheckRegulation(unisys, situ->mycomm.chosenActivity, (u32 *)&situ->partyCheck,
++                                                  (u32 *)&situ->boxCheck)) {
+                     UnionMessage_CreateAndPrint(unisys, field, 0x13e);
+                     yes = 0;
+                 } else if (situ->mycomm.chosenActivity == UNION_ACTIVITY_TRADE && yes == 1) {
+@@ -1285,7 +1285,7 @@ static BOOL UnionOneself_StepRuleSelectRun(UnionSystem *unisys, UnionSelf *situ,
+         } else if (choice != -1) {
+             UnionMessage_FreeInfoWindow(unisys);
+             UnionMessage_FreeRuleMenu(unisys);
+-            if (!UnionOneself_CheckRegulation(unisys, choice, &situ->partyCheck, &situ->boxCheck)) {
++            if (!UnionOneself_CheckRegulation(unisys, choice, (u32 *)&situ->partyCheck, (u32 *)&situ->boxCheck)) {
+                 UnionMessage_CreateAndPrint(unisys, field, 0x13e);
+                 *seq = UNION_ONESELF_RULE_SELECT_SEQUENCE_SHOW_PARTY_RULES;
+             } else {
+@@ -1488,8 +1488,8 @@ static BOOL UnionOneself_StepAnswerRun(UnionSystem *unisys, UnionSelf *situ, Fie
+                                             UnionMessage_GetBattleDeclineMessage(situ->mycomm.target->beacon.gender));
+                 UnionOneself_SetNextStep(unisys, UNION_STEP_IDLE);
+                 *seq = UNION_ONESELF_ANSWER_SEQUENCE_WAIT_END;
+-            } else if (!UnionOneself_CheckRegulation(unisys, situ->mycomm.chosenActivity, &situ->partyCheck,
+-                                                     &situ->boxCheck)) {
++            } else if (!UnionOneself_CheckRegulation(unisys, situ->mycomm.chosenActivity, (u32 *)&situ->partyCheck,
++                                                     (u32 *)&situ->boxCheck)) {
+                 UnionMessage_CreateAndPrint(unisys, field, 0x13e);
+                 UnionOneself_SetNextStep(unisys, UNION_STEP_IDLE);
+                 *seq = UNION_ONESELF_ANSWER_SEQUENCE_SHOW_PARTY_RULES;
+@@ -2290,7 +2290,6 @@ enum {
+     UNION_ONESELF_COLOSSEUM_SEQUENCE_ENTRY_DONE = 0x64,
+     UNION_ONESELF_COLOSSEUM_SEQUENCE_PRINT_CANCELLED = 0xc8,
+     UNION_ONESELF_COLOSSEUM_SEQUENCE_WAIT_CANCELLED = 0xc9,
+-    UNION_ONESELF_COLOSSEUM_SEQUENCE_ENTRY_CANCELLED_SILENT = 0x12c, // 300: cancels without a message
+ };
+ 
+ static BOOL UnionOneself_StepColosseumRun(UnionSystem *unisys, UnionSelf *situ, Field *field, u8 *seq) {
+@@ -2405,11 +2404,6 @@ static BOOL UnionOneself_StepColosseumRun(UnionSystem *unisys, UnionSelf *situ,
+             return TRUE;
+         }
+         break;
+-    case UNION_ONESELF_COLOSSEUM_SEQUENCE_ENTRY_CANCELLED_SILENT:
+-        clsys->entryResult = COLOSSEUM_ENTRY_CANCELLED;
+-        UnionOneself_SetNextStep(unisys, UNION_STEP_COLOSSEUM_END);
+-        UnionOneself_SetUpdateDisabled(unisys, field, TRUE);
+-        return TRUE;
+     }
+     return FALSE;
+ }
+diff --git a/src/communication/union/union_sub_display.c b/src/communication/union/union_sub_display.c
+index 416cead1dc..9326bec716 100644
+--- a/src/communication/union/union_sub_display.c
++++ b/src/communication/union/union_sub_display.c
+@@ -833,7 +833,7 @@ static BOOL UnionSubDisplay_UpdateTrackTouch(UnionSubDisplay *work) {
+ static BOOL UnionSubDisplay_UpdateLineTouch(UnionSystem *sys, UnionSubDisplay *work, UnionVisitorList *list) {
+     u32 x;
+     u32 y;
+-    int line;
++    int line = 0;
+     int index;
+     UnionVisitor *visitor;
+ 
+diff --git a/src/communication/world_trade/world_trade_box.c b/src/communication/world_trade/world_trade_box.c
+index 943e23e33b..2e3222d545 100644
+--- a/src/communication/world_trade/world_trade_box.c
++++ b/src/communication/world_trade/world_trade_box.c
+@@ -530,7 +530,7 @@ static void Box_FreeWork(WorldTradeWork *work) {
+ }
+ 
+ static int Box_SubSequenceStart(WorldTradeWork *work) {
+-    int messageNumber;
++    int messageNumber = 0;
+ 
+     if (GFL_WipeIsFinished()) {
+         if (work->subProcessMode == WT_MODE_DEPOSIT_SELECT) {
+diff --git a/src/communication/world_trade/world_trade_demo.c b/src/communication/world_trade/world_trade_demo.c
+index fb3d8d7aea..5cb9b6fa5e 100644
+--- a/src/communication/world_trade/world_trade_demo.c
++++ b/src/communication/world_trade/world_trade_demo.c
+@@ -32,7 +32,7 @@ static void Demo_StoreTradedPokemon(WorldTradeWork *work);
+ 
+ int WorldTrade_Demo_Init(WorldTradeWork *work, int seq) {
+     PokemonTradeGtsParam *param;
+-    const GameProcFunctions *procs;
++    const GameProcFunctions *procs = NULL;
+ 
+     WorldTrade_ExitGraphics(work);
+     work->subProcParam =
+diff --git a/src/communication/world_trade/world_trade_input.c b/src/communication/world_trade/world_trade_input.c
+index 32a07db029..efdb662963 100644
+--- a/src/communication/world_trade/world_trade_input.c
++++ b/src/communication/world_trade/world_trade_input.c
+@@ -614,6 +614,7 @@ static u32 Input_TouchPanelFunction(WorldTradeInputWork *work, int mode) {
+     case INPUT_MODE_NATION_HEAD2:
+         return GFL_HIDGetTouchPressedRect(sHead2TouchTable);
+     }
++    return INPUT_NULL;
+ }
+ 
+ static u32 Input_WordHeadSelectMain(WorldTradeInputWork *wk, u8 *seeCheck) {
+@@ -2162,7 +2163,7 @@ static u32 Input_SequenceSexMain(WorldTradeInputWork *work) {
+         CellActor_SetSequence(work->cursorActor, CellActor_GetSequence(work->cursorActor) + 9);
+         work->seq = WI_SEQUENCE_WINOUT;
+         work->next = WI_SEQUENCE_SEX_EXIT;
+-        work->sex = INPUT_CANCEL;
++        work->sex = (s8)INPUT_CANCEL;
+         break;
+     case INPUT_NULL:
+         break;
+@@ -2206,7 +2207,7 @@ static u32 Input_SequenceLevelMain(WorldTradeInputWork *work) {
+         CellActor_SetSequence(work->cursorActor, CellActor_GetSequence(work->cursorActor) + 9);
+         work->seq = WI_SEQUENCE_WINOUT;
+         work->next = WI_SEQUENCE_LEVEL_EXIT;
+-        work->level = INPUT_CANCEL;
++        work->level = (s8)INPUT_CANCEL;
+         break;
+     case INPUT_NULL:
+         break;
+diff --git a/src/communication/xtransceiver/comm/comm_game_balloon.c b/src/communication/xtransceiver/comm/comm_game_balloon.c
+index 4cfb2849f4..f8aee07ddd 100644
+--- a/src/communication/xtransceiver/comm/comm_game_balloon.c
++++ b/src/communication/xtransceiver/comm/comm_game_balloon.c
+@@ -287,7 +287,7 @@ void XtransceiverCommGameBalloon_Draw(XtransceiverCommGameBalloon *balloon) {
+ }
+ 
+ BOOL XtransceiverCommGameBalloon_Pump(XtransceiverCommGameBalloon *balloon) {
+-    BOOL popped;
++    BOOL popped = FALSE;
+ 
+     switch (balloon->pumpCount) {
+     case 0:
+diff --git a/src/communication/xtransceiver/local/local_message.c b/src/communication/xtransceiver/local/local_message.c
+index c7737389f2..c260a7d31b 100644
+--- a/src/communication/xtransceiver/local/local_message.c
++++ b/src/communication/xtransceiver/local/local_message.c
+@@ -205,8 +205,8 @@ void LocalXtransceiverMessage_Print(LocalXtransceiverMessage *message, BmpWindow
+     LocalXtransceiverPrint *print = NULL;
+     PrintQueue *queue;
+     int i;
+-    s16 x;
+-    s16 y;
++    s16 x = 0;
++    s16 y = 0;
+ 
+     for (i = 0; i < PRINT_COUNT; i++) {
+         if (!message->prints[i].pending) {
+diff --git a/src/communication/xtransceiver/xtransceiver_microphone_test.c b/src/communication/xtransceiver/xtransceiver_microphone_test.c
+index 7de553bf17..2c05fa1d99 100644
+--- a/src/communication/xtransceiver/xtransceiver_microphone_test.c
++++ b/src/communication/xtransceiver/xtransceiver_microphone_test.c
+@@ -800,9 +800,7 @@ static u32 MicrophoneTest_GetLevel(u8 peak) {
+     if (peak >= 177 && peak <= 197) {
+         return 3;
+     }
+-    if (peak >= 198) {
+-        return 4;
+-    }
++    return 4;
+ }
+ 
+ static BOOL MicrophoneTest_AreNotesFree(MicrophoneTestWork *work) {
+diff --git a/src/demo/comm_battle/comm_battle_demo.c b/src/demo/comm_battle/comm_battle_demo.c
+index ce865a2aa8..3c2c763b29 100644
+--- a/src/demo/comm_battle/comm_battle_demo.c
++++ b/src/demo/comm_battle/comm_battle_demo.c
+@@ -863,8 +863,8 @@ static void CommBattleDemoBalls_Init(CommBattleDemoBalls *balls, PokemonParty *p
+     balls->timer = 0;
+     balls->states = states;
+     for (i = 0; i < balls->ballCount; i++) {
+-        s16 x;
+-        s16 y;
++        s16 x = 0;
++        s16 y = 0;
+         PartyPkm *pkm;
+         u32 anim;
+ 
+@@ -928,8 +928,8 @@ static void CommBattleDemoBalls_Step(CommBattleDemoBalls *balls, u32 start) {
+     int i;
+ 
+     if (frame < balls->ballCount) {
+-        fx32 x;
+-        fx32 y;
++        fx32 x = 0;
++        fx32 y = 0;
+ 
+         if (frame == 0 && balls->index == 0) {
+             GFL_SoundSEPlay(CommBattleDemo_GetSE(SE_BALL, FALSE));
+@@ -996,7 +996,7 @@ const u32 CommBattleDemoMultiEndDelay1 = 11;
+ const u32 CommBattleDemoMultiEndDelay2 = 15;
+ 
+ static void CommBattleDemoBalls_Update(CommBattleDemoBalls *balls) {
+-    u32 start;
++    u32 start = 0;
+ 
+     if (!balls->started) {
+         return;
+diff --git a/src/demo/ending/ending_staff_roll_main.c b/src/demo/ending/ending_staff_roll_main.c
+index fc8915a876..68fd46f9cc 100644
+--- a/src/demo/ending/ending_staff_roll_main.c
++++ b/src/demo/ending/ending_staff_roll_main.c
+@@ -989,7 +989,7 @@ static void StaffRoll_Scroll(StaffRollWork *data) {
+ }
+ 
+ static void StaffRoll_DrawLine(StaffRollWork *data, StaffRollLine *line, GFLBitmap *bitmap, int y) {
+-    int x;
++    int x = 0;
+ 
+     GFL_MessageDataLoadStringBuffer(data->messageData, line->messageId, data->stringBuffer);
+     if (line->align == ALIGN_LEFT) {
+diff --git a/src/entralink/entralink_script_command_survey.c b/src/entralink/entralink_script_command_survey.c
+index f72abeacbf..6d0d4d480c 100644
+--- a/src/entralink/entralink_script_command_survey.c
++++ b/src/entralink/entralink_script_command_survey.c
+@@ -223,7 +223,7 @@ BOOL ScriptCommand_Survey_SurveyGetPopularOptionMessageID(VM *vm, FieldScriptEnv
+     u16 question;
+     u16 *out;
+     int best;
+-    u16 messageId;
++    u16 messageId = 0;
+     SaveControl *save;
+     SurveySave *survey;
+     int count;
+@@ -295,7 +295,7 @@ BOOL ScriptCommand_Survey_SurveyGetCurrentRemaining(VM *vm, FieldScriptEnv *env)
+     TrainerCardSave *card;
+     u16 *out;
+     u8 kind;
+-    u16 result;
++    u16 result = 0;
+ 
+     save = GameData_GetSaveControl(FieldScriptEnv_GetGameData(env));
+     card = getTrainerCardData_wrapper(save);
+@@ -418,7 +418,7 @@ void SurveyTextWork_FreeText(SurveyTextWork *work) {
+ void SurveyTextWork_CreateWindow(SurveyTextWork *work) {
+     u32 position;
+     u32 width;
+-    u32 height;
++    u32 height = 0;
+     u32 rank = SurveyTextWork_GetRank(work);
+ 
+     switch (rank) {
+diff --git a/src/entralink/funfest_mission/funfest_mission_app_draw.c b/src/entralink/funfest_mission/funfest_mission_app_draw.c
+index e4f0e49d53..cbea28a384 100644
+--- a/src/entralink/funfest_mission/funfest_mission_app_draw.c
++++ b/src/entralink/funfest_mission/funfest_mission_app_draw.c
+@@ -378,7 +378,7 @@ static void FunfestMissionAppDraw_AddActors(FunfestMissionApp *work, u32 vramTyp
+     int i;
+     CellActorUnit *unit = FunfestMissionAppGraphic_GetCellActorUnit(work->graphic);
+     CellActorSetup setup;
+-    CellActor **actors;
++    CellActor **actors = NULL;
+     s16 count;
+     s16 palette;
+     s16 chars;
+diff --git a/src/entralink/funfest_mission/funfest_mission_people.c b/src/entralink/funfest_mission/funfest_mission_people.c
+index 68a294cd71..46498f686e 100644
+--- a/src/entralink/funfest_mission/funfest_mission_people.c
++++ b/src/entralink/funfest_mission/funfest_mission_people.c
+@@ -324,7 +324,7 @@ static BOOL FunfestMissionPeople_PickPlaces(GameSystem *gsys, FunfestMissionWork
+     int level;
+     u8 pattern;
+ 
+-    entity = GetZoneProxiesAndCount(GameData_GetEventData(GSYS_GetGameData(gsys)), &count);
++    entity = GetZoneProxiesAndCount(GameData_GetEventData(GSYS_GetGameData(gsys)), (u32 *)&count);
+     if (entity == NULL) {
+         return FALSE;
+     }
+diff --git a/src/entralink/funfest_mission/funfest_mission_sparkle_place.c b/src/entralink/funfest_mission/funfest_mission_sparkle_place.c
+index 72aef881ca..05bf539379 100644
+--- a/src/entralink/funfest_mission/funfest_mission_sparkle_place.c
++++ b/src/entralink/funfest_mission/funfest_mission_sparkle_place.c
+@@ -75,7 +75,7 @@ static BOOL FunfestSparklePlace_PickPlaces(GameSystem *gsys, FunfestSparkleWork
+     int level;
+     u8 pattern;
+ 
+-    entity = GetZoneProxiesAndCount(GameData_GetEventData(GSYS_GetGameData(gsys)), &count);
++    entity = GetZoneProxiesAndCount(GameData_GetEventData(GSYS_GetGameData(gsys)), (u32 *)&count);
+     if (entity == NULL) {
+         return FALSE;
+     }
+diff --git a/src/field/actor/actor_billboard.c b/src/field/actor/actor_billboard.c
+index ee4a78e172..df8a3c9c70 100644
+--- a/src/field/actor/actor_billboard.c
++++ b/src/field/actor/actor_billboard.c
+@@ -554,7 +554,7 @@ static void FieldBillboardActor_LoadConfigMaterial(FieldBillboardActor *billboar
+ }
+ 
+ static void FieldBillboardActor_UnloadCachedMaterial(FieldBillboardActor *billboardActor, u16 objCode) {
+-    u16 info[2];
++    u16 info[2] = { 0 };
+ 
+     FieldBillboardActor_FindCachedMat(&billboardActor->cache, objCode, &info[0], &info[1]);
+     if (info[1] & 2) {
+diff --git a/src/field/actor/actor_field_g3d_obj.c b/src/field/actor/actor_field_g3d_obj.c
+index 5415d5d232..d8624fa019 100644
+--- a/src/field/actor/actor_field_g3d_obj.c
++++ b/src/field/actor/actor_field_g3d_obj.c
+@@ -434,10 +434,8 @@ void FieldG3DObj_Free(FieldG3DObj *obj, FieldG3DObjResourceGroup *group) {
+     int i;
+     G3DModel *model;
+ 
+-    if (obj->animations != NULL) {
+-        for (i = 0; i < group->animationCount; i++) {
+-            GFL_G3DAnimFree(obj->animations[i]);
+-        }
++    for (i = 0; i < group->animationCount; i++) {
++        GFL_G3DAnimFree(obj->animations[i]);
+     }
+     if (obj->actor != NULL) {
+         model = GFL_G3DActorGetMdl(obj->actor);
+diff --git a/src/field/actor/actor_move_code.c b/src/field/actor/actor_move_code.c
+index d2654304b3..ceb37e48a5 100644
+--- a/src/field/actor/actor_move_code.c
++++ b/src/field/actor/actor_move_code.c
+@@ -575,7 +575,7 @@ static void FieldActorMovecode_GetMoveRect(FieldActor *actor, WalkRect *rect) {
+ }
+ 
+ static BOOL FieldActorMovecode_IsDirectionInsideMoveRect(FieldActor *actor, u32 dir) {
+-    WalkRect rect;
++    WalkRect rect = { 0 };
+     s32 x;
+     s32 z;
+     FieldActorMovecode_GetMoveRect(actor, &rect);
+diff --git a/src/field/actor/actor_rail_actor.c b/src/field/actor/actor_rail_actor.c
+index e4b4e6dc23..ad2ca2d611 100644
+--- a/src/field/actor/actor_rail_actor.c
++++ b/src/field/actor/actor_rail_actor.c
+@@ -31,7 +31,7 @@ static const fx32 *sJumpHeights[3] = { RAIL_JUMP_HEIGHTS_HIGH, RAIL_JUMP_HEIGHTS
+ 
+ static BOOL RailJump_Update(FieldActor *actor) {
+     ActorRailJumpWork *work = FieldActor_GetMoveCommandWork(actor);
+-    RailUnit *unit;
++    RailUnit *unit = NULL;
+     VecFx32 pos;
+ 
+     work->timer--;
+diff --git a/src/field/actor/actor_tool.c b/src/field/actor/actor_tool.c
+index 7d26314728..bb502bd2a7 100644
+--- a/src/field/actor/actor_tool.c
++++ b/src/field/actor/actor_tool.c
+@@ -633,7 +633,7 @@ BOOL IsGPositionOutsideActorWalkArea(FieldActor *actor, s16 x, s16 z) {
+ 
+ BOOL CheckBlockedCollPathToPosition(FieldActor *actor, u16 dir, VecFx32 position) {
+     u8 width;
+-    u32 firstTileType;
++    u32 firstTileType = 0;
+     BOOL found;
+     u8 j;
+     u8 i;
+diff --git a/src/field/encounter/encounter_field_3d_cutin.c b/src/field/encounter/encounter_field_3d_cutin.c
+index aa59f59ee3..f2c6c8b9b6 100644
+--- a/src/field/encounter/encounter_field_3d_cutin.c
++++ b/src/field/encounter/encounter_field_3d_cutin.c
+@@ -770,7 +770,7 @@ static BOOL Field3DCutin_UpdateActor1(Field3DCutin *ci) {
+     G3DActor *actor;
+     u8 i;
+     int count;
+-    BOOL running;
++    BOOL running = FALSE;
+ 
+     if (ci->actor1Enabled == 0) {
+         return TRUE;
+@@ -794,7 +794,7 @@ static BOOL Field3DCutin_UpdateActor2(Field3DCutin *ci) {
+     G3DActor *actor;
+     u8 i;
+     int count;
+-    BOOL running;
++    BOOL running = FALSE;
+ 
+     if (ci->actor2Enabled == 0) {
+         return TRUE;
+diff --git a/src/field/encounter/encounter_pokemon_set.c b/src/field/encounter/encounter_pokemon_set.c
+index 2d18759985..bcb35dfab4 100644
+--- a/src/field/encounter/encounter_pokemon_set.c
++++ b/src/field/encounter/encounter_pokemon_set.c
+@@ -322,7 +322,7 @@ u8 FieldEncounter_RndCheckNPokemon(EncounterManager *manager, u32 zoneId) {
+ void FieldEncounter_CreateWildPkm(PartyPkm *pkm, const EncounterManager *manager, WildPkmParam *param) {
+     PersonalData *personal = PML_PersonalLoad(param->species, param->form, 4);
+     u32 rolls = 1;
+-    u32 pid;
++    u32 pid = 0;
+     u32 i;
+ 
+     if (BagSave_CheckAmount(GameData_GetBag(manager->gameData), ITEM_SHINY_CHARM, 1, 4)) {
+@@ -511,7 +511,7 @@ static BOOL createSwarm(EncounterData *encounterData, EncounterManager *manager,
+ static u8 FieldEncounter_PrepareActiveSlots(EncounterData *encounterData, EncounterManager *manager, u16 zoneId,
+                                             WildEncounterSlot *slots) {
+     u8 count = 0;
+-    const WildEncounterSlot *src;
++    const WildEncounterSlot *src = NULL;
+     u32 functionIndex = 0;
+ 
+     if (createSwarm(encounterData, manager, zoneId, slots)) {
+diff --git a/src/field/event/event_action_call.c b/src/field/event/event_action_call.c
+index 3d79b4dac3..99067f8486 100644
+--- a/src/field/event/event_action_call.c
++++ b/src/field/event/event_action_call.c
+@@ -93,7 +93,7 @@ GameEvent *EventActionCall_Create(GameSystem *gsys, Field *field, u16 actorId, c
+ 
+ GameEvent *CallMoveOneTileFrontEvent(GameSystem *gsys, Field *field) {
+     u32 direction = GetActorFaceDirection(FieldPlayer_GetActor(Field_GetPlayer(field)));
+-    const u32 *queue;
++    const u32 *queue = NULL;
+     switch (direction) {
+     case DIR_UP:
+         queue = ACTION_COMMAND_QUEUE_WALK_N_8F;
+@@ -112,14 +112,13 @@ GameEvent *CallMoveOneTileFrontEvent(GameSystem *gsys, Field *field) {
+ }
+ 
+ FieldActor *EventActionCall_FindActor(MMSystem *mmSystem, u16 actorId) {
+-    FieldActor *actor;
++    FieldActor *actor = NULL;
+ 
+     if (actorId == ACTOR_UID_FOLLOWER) {
+         actor = FindActorByMoveCode(mmSystem, MOVE_CODE_FOLLOW_PLAYER);
+     } else if (actorId != 0xf1) {
+         actor = FindFieldActor(mmSystem, actorId);
+     }
+-    // Left unset for 0xf1, which returns whatever the register holds: the actor system
+     return actor;
+ }
+ 
+@@ -266,7 +265,7 @@ GameEvent *EventActorLinearMove_Create(GameSystem *gsys, FieldActor *actor, cons
+ }
+ 
+ FieldActionCommandTCB *FieldActionCommandTCB_CreateWalkOneTile(FieldActor *actor, u32 direction) {
+-    const u32 *queue;
++    const u32 *queue = NULL;
+     switch (direction) {
+     case DIR_UP:
+         queue = ACTION_COMMAND_QUEUE_WALK_N_8F;
+diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
+index ade624e5ce..81ad0d492b 100644
+--- a/src/field/event/event_map_change.c
++++ b/src/field/event/event_map_change.c
+@@ -181,6 +181,7 @@ GameEvent *CreateGameEntryPointEvent(GameSystem *gsys, GameSystemProcData *procD
+     case GAME_ENTRYPOINT_DEBUG:
+         return EventFieldFirst_Create(gsys, procData);
+     }
++    return NULL;
+ }
+ 
+ enum {
+diff --git a/src/field/gimmick/gimmick_castelia_rush.c b/src/field/gimmick/gimmick_castelia_rush.c
+index e34c8f0a7b..588691ce5b 100644
+--- a/src/field/gimmick/gimmick_castelia_rush.c
++++ b/src/field/gimmick/gimmick_castelia_rush.c
+@@ -262,8 +262,8 @@ static const CasteliaRushPasserby *CasteliaRush_FindTalkerAhead(const CasteliaRu
+     int i;
+     s16 dx;
+     s16 dz;
+-    s16 directionX;
+-    s16 directionZ;
++    s16 directionX = 0;
++    s16 directionZ = 0;
+ 
+     switch (dir) {
+     case DIR_UP:
+@@ -663,8 +663,8 @@ static BOOL Passerby_IsActorAhead(const CasteliaRushPasserby *passerby, FieldAct
+ }
+ 
+ static BOOL IsPositionAhead(s16 x, s16 z, s16 otherX, s16 otherZ, u16 maxDistance, u16 minDistance, u16 dir) {
+-    int ahead;
+-    int side;
++    int ahead = 0;
++    int side = 0;
+ 
+     switch (dir) {
+     case DIR_UP:
+diff --git a/src/field/gimmick/gimmick_gate.c b/src/field/gimmick/gimmick_gate.c
+index cdd3d74b90..3923831132 100644
+--- a/src/field/gimmick/gimmick_gate.c
++++ b/src/field/gimmick/gimmick_gate.c
+@@ -699,7 +699,7 @@ void GimmickGate_AddDateMessage(GimmickGateWork *work) {
+ void GimmickGate_AddWeatherMessage(GimmickGateWork *work) {
+     ElectronicBoardMessageArg arg;
+     GimmickGateZoneList list;
+-    u32 message;
++    u32 message = 0;
+     WordSet *wordSet;
+     WordSet *formatSet;
+     MessageData *placeMessages;
+@@ -944,7 +944,7 @@ void GimmickGate_AddHallOfFameMessage(GimmickGateWork *work) {
+     ElectronicBoardMessageArg arg;
+     u32 species[6];
+     WordSet *wordSet;
+-    u32 message;
++    u32 message = 0;
+     s32 i;
+ 
+     wordSet = GFL_WordSetSystemCreateDefault(ElectronicBoard_GetHeapID(work->board));
+@@ -1112,8 +1112,8 @@ void GimmickGate_GetReportedWeatherZones(GimmickGateWork *work, GimmickGateZoneL
+ void GimmickGate_GetRoamerZones(GimmickGateWork *work, GimmickGateZoneList *list) {
+     EncounterSave *save;
+     u32 version;
+-    u32 slot;
+-    u32 weather;
++    u32 slot = 0;
++    u32 weather = 0;
+     u16 zone;
+ 
+     save = SaveControl_GetEncounterSave(GameData_GetSaveControl(work->gameData));
+diff --git a/src/field/gimmick/gimmick_gym_driftveil.c b/src/field/gimmick/gimmick_gym_driftveil.c
+index 65aa1f2f31..3a24168c2f 100644
+--- a/src/field/gimmick/gimmick_gym_driftveil.c
++++ b/src/field/gimmick/gimmick_gym_driftveil.c
+@@ -533,7 +533,7 @@ static GameEvent *DriftveilGym_CreateSlideEvent(GameEvent *parent, GameSystem *g
+ static GameEventReturnCode DriftveilGym_SlideEventCallback(GameEvent *event, u32 *state, void *data) {
+     DriftveilGymSlideEvent *ev = data;
+     DriftveilGymWork *work = Field_GetGimmickWorkBlock(ev->field, GIMMICK_WORK_ID);
+-    int tiles;
++    int tiles = 0;
+     u32 direction;
+     VecFx32 pos;
+     FieldTask *task;
+@@ -634,7 +634,7 @@ static u8 DriftveilGym_FindPad(s16 x, s16 z, u32 direction) {
+ // The pad's model tilts the way the player slides
+ static void DriftveilGym_StartPadAnimation(FieldExpObjSystem *expObj, u32 pad, u32 direction) {
+     FieldExpObjAnim *anm = FieldExpObj_GetAnimInfo(expObj, 0, pad >> 1, ANIM_MAIN);
+-    fx32 step;
++    fx32 step = 0;
+ 
+     if (FieldExpObjAnim_IsPaused(anm) == 1) {
+         switch (direction) {
+diff --git a/src/field/gimmick/gimmick_roller_coaster.c b/src/field/gimmick/gimmick_roller_coaster.c
+index 1a9bdd6950..6a57b137da 100644
+--- a/src/field/gimmick/gimmick_roller_coaster.c
++++ b/src/field/gimmick/gimmick_roller_coaster.c
+@@ -1094,9 +1094,9 @@ read:
+ 
+ // Sets the ambience's volume by the speed of the car nearest the player
+ static void RollerCoaster_UpdateAmbience(Field *field, RollerCoasterWork *work) {
+-    fx32 nearestDistance;
+-    int nearestCar;
+-    int nearestAnim;
++    fx32 nearestDistance = 0;
++    int nearestCar = 0;
++    int nearestAnim = 0;
+     BOOL first;
+     FieldSound *fieldSound;
+     FieldExpObjSystem *expObj;
+diff --git a/src/field/join_avenue/join_avenue_system.c b/src/field/join_avenue/join_avenue_system.c
+index 2691763e49..659acc6b5c 100644
+--- a/src/field/join_avenue/join_avenue_system.c
++++ b/src/field/join_avenue/join_avenue_system.c
+@@ -1052,7 +1052,7 @@ void JoinAvenueSystem_SetScriptWord(u32 type, u32 who, u16 index, u32 wordIndex,
+     JoinAvenueBinary *ranks = JoinAvenueSystem_GetRanks(sys);
+     JoinAvenuePerson *player = JoinAvenueOccupants_GetPlayerPerson(JoinAvenueSystem_GetOccupants(sys));
+     JoinAvenuePersonData *data;
+-    JoinAvenuePerson *joinPerson;
++    JoinAvenuePerson *joinPerson = NULL;
+ 
+     switch (who) {
+     case JOIN_AVENUE_WORD_NO_PERSON:
+diff --git a/src/field/menu/menu_electronic_scoreboard.c b/src/field/menu/menu_electronic_scoreboard.c
+index 0b72746925..ed4fffe082 100644
+--- a/src/field/menu/menu_electronic_scoreboard.c
++++ b/src/field/menu/menu_electronic_scoreboard.c
+@@ -75,5 +75,5 @@ void ElectronicScoreboard_Update(ElectronicScoreboard *board) {
+ 
+ void ElectronicScoreboard_UploadPalette(ElectronicScoreboardPaletteTarget *target, s32 frame) {
+     NNS_GfdRegisterNewVramTransferTask(NNS_GFD_DST_3D_TEX_PLTT, target->vramOffset + (u16)target->plttVramKey * 8,
+-                                       sScoreboardPalettes[(frame & 0x1f) / 8], 8);
++                                       (void *)(sScoreboardPalettes[(frame & 0x1f) / 8]), 8);
+ }
+diff --git a/src/field/menu/menu_place_name.c b/src/field/menu/menu_place_name.c
+index 8c09795906..8566338132 100644
+--- a/src/field/menu/menu_place_name.c
++++ b/src/field/menu/menu_place_name.c
+@@ -706,8 +706,8 @@ void PlaceName_SetState(PlaceName *work, u32 mode) {
+ }
+ 
+ void PlaceName_Interrupt(PlaceName *work) {
+-    u32 mode;
+-    s32 timer;
++    u32 mode = 0;
++    s32 timer = 0;
+     switch (work->mode) {
+     case PLACE_NAME_MODE_IDLE:
+     case PLACE_NAME_MODE_FADE_OUT:
+diff --git a/src/field/pass_power/pass_power_app.c b/src/field/pass_power/pass_power_app.c
+index 9eff609ce4..89506135e3 100644
+--- a/src/field/pass_power/pass_power_app.c
++++ b/src/field/pass_power/pass_power_app.c
+@@ -744,7 +744,7 @@ static void PassPowerApp_AddActors(PassPowerApp *work, u32 vramType, const PassP
+     int i;
+     CellActorUnit *unit = PassPowerAppGraphic_GetCellActorUnit(work->graphic);
+     CellActorSetup setup;
+-    CellActor **actors;
++    CellActor **actors = NULL;
+     s16 count;
+     s16 palette;
+     s16 chars;
+diff --git a/src/field/player/player_no_grid.c b/src/field/player/player_no_grid.c
+index c3f16aac55..d7d32b3664 100644
+--- a/src/field/player/player_no_grid.c
++++ b/src/field/player/player_no_grid.c
+@@ -338,7 +338,7 @@ void FieldPlayerRail_EndBlockedWalk(FieldPlayerNoGrid *noGrid) {
+ }
+ 
+ static u32 FieldPlayerRail_CheckAction(FieldPlayerNoGrid *noGrid, u32 dir, u32 pressedKeys, u32 heldKeys, BOOL force) {
+-    u32 command;
++    u32 command = 0;
+ 
+     switch (FieldPlayerCore_GetExState(noGrid->core)) {
+     case FIELD_PLAYER_EXSTATE_NONE:
+diff --git a/src/field/rail/rail_field_rail.c b/src/field/rail/rail_field_rail.c
+index caab3c1a82..70df120288 100644
+--- a/src/field/rail/rail_field_rail.c
++++ b/src/field/rail/rail_field_rail.c
+@@ -408,9 +408,9 @@ void RailUnit_GetPreviousCalculationPosition(RailUnit *unit, VecFx32 *pos) {
+ 
+ void RailUnit_SetRailPosition(RailUnit *unit, const RailPosition *pos) {
+     RailLine *line = NULL;
+-    s32 front;
++    s32 front = 0;
+     s32 side;
+-    u32 dir;
++    u32 dir = 0;
+     s32 length;
+     s32 width;
+     s32 i;
+diff --git a/src/field/rail/rail_function.c b/src/field/rail/rail_function.c
+index 8c527335c0..9ba813ed2f 100644
+--- a/src/field/rail/rail_function.c
++++ b/src/field/rail/rail_function.c
+@@ -216,8 +216,8 @@ BOOL RailMath_WorldToRailNoCurve(u32 lineId, FieldRailSystem *rail, const VecFx3
+     VecFx32 b;
+     fx32 along;
+     RailPosition check;
+-    s32 w0;
+-    s32 w1;
++    s32 w0 = 0;
++    s32 w1 = 0;
+     s32 length;
+     u32 front;
+     s32 base;
+diff --git a/src/field/script/script_command_proc.c b/src/field/script/script_command_proc.c
+index bd8c24e6ba..c174c4d811 100644
+--- a/src/field/script/script_command_proc.c
++++ b/src/field/script/script_command_proc.c
+@@ -355,8 +355,8 @@ BOOL ScriptCommand_Proc_NetConnectWiFiBattle(VM *vm, FieldScriptEnv *env) {
+     GameSystem *gsys;
+     u16 battleType;
+     u16 mode;
+-    u32 type;
+-    u32 option;
++    u32 type = 0;
++    u32 option = 0;
+     EventWifiBattleMatchArgs args;
+     GameEvent *event;
+ 
+diff --git a/src/field/script/script_command_trainer.c b/src/field/script/script_command_trainer.c
+index ba706b477f..cab779353f 100644
+--- a/src/field/script/script_command_trainer.c
++++ b/src/field/script/script_command_trainer.c
+@@ -25,7 +25,7 @@ BOOL ScriptCommand_Trainer_TrainerEyeEventInit(VM *vm, FieldScriptEnv *env) {
+     ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+     ScriptFieldWork *fieldWork = ScriptWork_GetFieldWork(work);
+     u16 index = ScriptReadAny(vm, env);
+-    TrainerClashSlot *slot;
++    TrainerClashSlot *slot = NULL;
+ 
+     if (index == 0) {
+         slot = ScriptWork_GetTrainerState(work, 0);
+diff --git a/src/field/script_facility/script_facility_script_command_join_avenue.c b/src/field/script_facility/script_facility_script_command_join_avenue.c
+index dc596d3456..f8b3b4236c 100644
+--- a/src/field/script_facility/script_facility_script_command_join_avenue.c
++++ b/src/field/script_facility/script_facility_script_command_join_avenue.c
+@@ -618,7 +618,7 @@ BOOL ScriptCommand_JoinAvenue_ChangeEffortValue(VM *vm, FieldScriptEnv *env) {
+     u16 *var;
+     PartyPkm *pkm;
+     int total;
+-    int current;
++    int current = 0;
+     int i;
+     int value;
+ 
+diff --git a/src/gfl/g3d/g3d_system.c b/src/gfl/g3d/g3d_system.c
+index 6f5913e941..d71456ce75 100644
+--- a/src/gfl/g3d/g3d_system.c
++++ b/src/gfl/g3d/g3d_system.c
+@@ -434,7 +434,7 @@ BOOL GFL_G3DResourceUploadTexData(G3DResource *resource) {
+     NNSG3dResTex *tex = NNS_G3dGetTex(data);
+     NNSGfdTexKey texKey;
+     NNSGfdTexKey tex4x4Key;
+-    NNSGfdPlttKey pltKey;
++    NNSGfdPlttKey pltKey = 0;
+ 
+     if (tex != NULL) {
+         if (!GFL_G3DResourceAllocTexMem(tex, &texKey, &tex4x4Key)) {
+@@ -491,7 +491,7 @@ BOOL GFL_G3DResourceSetupTexData(G3DResource *resource) {
+     NNSG3dResTex *tex = NNS_G3dGetTex(resource->data);
+     NNSGfdTexKey texKey;
+     NNSGfdTexKey tex4x4Key;
+-    NNSGfdPlttKey pltKey;
++    NNSGfdPlttKey pltKey = 0;
+ 
+     if (tex != NULL) {
+         if (!GFL_G3DResourceAllocTexMem(tex, &texKey, &tex4x4Key)) {
+diff --git a/src/gfl/g3d/g3d_util.c b/src/gfl/g3d/g3d_util.c
+index 733047b893..f776edee8a 100644
+--- a/src/gfl/g3d/g3d_util.c
++++ b/src/gfl/g3d/g3d_util.c
+@@ -236,8 +236,8 @@ static void GFL_G3DManagerLoadActors(G3DManager *manager, u16 scene, const G3DSc
+ 
+     for (i = 0; i < count; i++) {
+         const G3DSceneActorSetup *actorSetup = &setup->actors[i];
+-        G3DResource *mdlResource;
+-        G3DResource *texResource;
++        G3DResource *mdlResource = NULL;
++        G3DResource *texResource = NULL;
+         G3DModel *model;
+         G3DAnimation **animations;
+         int j;
+diff --git a/src/gfl/graphics/graphics_bg_system.c b/src/gfl/graphics/graphics_bg_system.c
+index 04e1d6a540..1ffc528347 100644
+--- a/src/gfl/graphics/graphics_bg_system.c
++++ b/src/gfl/graphics/graphics_bg_system.c
+@@ -621,7 +621,7 @@ void GFL_BGSystemResetStdPalette(u8 bg, GXRgb color) {
+ }
+ 
+ static u16 GFL_BGSystemConvCoordsToTileIndex(u8 x, u8 y, u8 resolution) {
+-    u16 index;
++    u16 index = 0;
+ 
+     switch (resolution) {
+     case BGRES_128x128:
+@@ -734,8 +734,8 @@ void GFL_BGSystemFillScriptArea(u8 bg, u16 tile, u8 x, u8 y, u8 width, u8 height
+ 
+ void GFL_BGSystemSetScriptPaletteNumber(u8 bg, u8 x, u8 y, u8 width, u8 height, u8 palette) {
+     u16 *screen = sBGSystem->bgs[bg].screen;
+-    u8 tilesX;
+-    u8 tilesY;
++    u8 tilesX = 0;
++    u8 tilesY = 0;
+     u8 i;
+     u8 j;
+     u16 index;
+@@ -1299,8 +1299,8 @@ static void GFL_BGSystemUploadChar(u8 bg, const void *src, u32 offset, u32 size)
+ static void GFL_BGSystemLoadScriptArea_TEXT(BGSystemBG *bg, u8 x, u8 y, u8 width, u8 height, const u16 *src, u8 srcX,
+                                             u8 srcY, u8 srcWidth, u8 srcHeight, u8 large) {
+     u16 *screen = bg->screen;
+-    u8 tilesX;
+-    u8 tilesY;
++    u8 tilesX = 0;
++    u8 tilesY = 0;
+     u8 i;
+     u8 j;
+ 
+@@ -1338,8 +1338,8 @@ static void GFL_BGSystemLoadScriptArea_TEXT(BGSystemBG *bg, u8 x, u8 y, u8 width
+ static void GFL_BGSystemLoadScriptArea_AFFINE(BGSystemBG *bg, u8 x, u8 y, u8 width, u8 height, const u8 *src, u8 srcX,
+                                               u8 srcY, u8 srcWidth, u8 srcHeight, u8 large) {
+     u8 *screen = bg->screen;
+-    u8 tilesX;
+-    u8 tilesY;
++    u8 tilesX = 0;
++    u8 tilesY = 0;
+     u8 i;
+     u8 j;
+ 
+@@ -1379,8 +1379,8 @@ static void GFL_BGSystemLoadScriptArea_AFFINE(BGSystemBG *bg, u8 x, u8 y, u8 wid
+ static void GFL_BGSystemLoadScriptArea_EXTENDED(BGSystemBG *bg, u8 x, u8 y, u8 width, u8 height, const u16 *src,
+                                                 u8 srcX, u8 srcY, u8 srcWidth, u8 srcHeight, u8 large) {
+     u16 *screen = bg->screen;
+-    u8 tilesX;
+-    u8 tilesY;
++    u8 tilesX = 0;
++    u8 tilesY = 0;
+     u8 i;
+     u8 j;
+ 
+@@ -1416,8 +1416,8 @@ static void GFL_BGSystemLoadScriptArea_EXTENDED(BGSystemBG *bg, u8 x, u8 y, u8 w
+ 
+ static void GFL_BGSystemFillScriptArea_TEXT(BGSystemBG *bg, u16 tile, u8 x, u8 y, u8 width, u8 height, u8 palette) {
+     u16 *screen = bg->screen;
+-    u8 tilesX;
+-    u8 tilesY;
++    u8 tilesX = 0;
++    u8 tilesY = 0;
+     u8 i;
+     u8 j;
+     u16 index;
+@@ -1448,8 +1448,8 @@ static void GFL_BGSystemFillScriptArea_TEXT(BGSystemBG *bg, u16 tile, u8 x, u8 y
+ 
+ static void GFL_BGSystemFillScriptArea_AFFINE(BGSystemBG *bg, u8 tile, u8 x, u8 y, u8 width, u8 height) {
+     u8 *screen = bg->screen;
+-    u8 tilesX;
+-    u8 tilesY;
++    u8 tilesX = 0;
++    u8 tilesY = 0;
+     u8 i;
+     u8 j;
+ 
+@@ -1472,8 +1472,8 @@ static void GFL_BGSystemFillScriptArea_AFFINE(BGSystemBG *bg, u8 tile, u8 x, u8
+ 
+ static void GFL_BGSystemFillScriptArea_EXTENDED(BGSystemBG *bg, u16 tile, u8 x, u8 y, u8 width, u8 height, u8 palette) {
+     u16 *screen = bg->screen;
+-    u8 tilesX;
+-    u8 tilesY;
++    u8 tilesX = 0;
++    u8 tilesY = 0;
+     u8 i;
+     u8 j;
+ 
+diff --git a/src/gfl/graphics/graphics_cell_actor.c b/src/gfl/graphics/graphics_cell_actor.c
+index 49b6c91918..1982bfc57e 100644
+--- a/src/gfl/graphics/graphics_cell_actor.c
++++ b/src/gfl/graphics/graphics_cell_actor.c
+@@ -1550,7 +1550,7 @@ static CellActorTransferTask *CellActorTransfer_FindFreeTask(CellActorTransfer *
+ 
+ static BOOL CellActorTransfer_Request(NNS_GFD_DST_TYPE type, u32 dstAddr, void *src, u32 size) {
+     CellActorTransferTask *task = CellActorTransfer_FindFreeTask(&g_CellActorSystem->transfer);
+-    u32 screen;
++    u32 screen = 0;
+ 
+     if (type == NNS_GFD_DST_2D_OBJ_CHAR_MAIN) {
+         screen = 0;
+diff --git a/src/gfl/net/net_irc_wireless.c b/src/gfl/net/net_irc_wireless.c
+index 299ee08bb0..50c5162c0b 100644
+--- a/src/gfl/net/net_irc_wireless.c
++++ b/src/gfl/net/net_irc_wireless.c
+@@ -479,7 +479,7 @@ static int NetIw_GetBeaconSize(void *work) {
+ }
+ 
+ void NetIw_RecvCollectedMacs(int netId, int size, const void *data, void *work, NetHandle *handle) {
+-    NetIwCollectMac *pTemp = data;
++    const NetIwCollectMac *pTemp = data;
+     int i;
+     int num;
+ 
+diff --git a/src/gfl/net/net_lower_data.c b/src/gfl/net/net_lower_data.c
+index 2b4a2bb6ad..82d8026993 100644
+--- a/src/gfl/net/net_lower_data.c
++++ b/src/gfl/net/net_lower_data.c
+@@ -254,7 +254,7 @@ static BOOL NetLdata_SendHeader(int type) {
+ }
+ 
+ void NetLdata_RecvHeader(int netId, int size, const void *data, void *work, NetHandle *handle) {
+-    NetLdataHeader *header = data;
++    const NetLdataHeader *header = data;
+     GFLNetInitData *ini;
+ 
+     if (netId == GFL_NET_NETID_SERVER) {
+diff --git a/src/gfl/task/task_gf_overlay.c b/src/gfl/task/task_gf_overlay.c
+index c350d2843d..1168f5bea0 100644
+--- a/src/gfl/task/task_gf_overlay.c
++++ b/src/gfl/task/task_gf_overlay.c
+@@ -13,8 +13,8 @@ enum {
+     OVL_REGION_DTCM,
+ };
+ 
+-#define HW_ITCM 0x01000000
+-#define HW_ITCM_END 0x02000000
++#define OVL_ITCM_START 0x01000000
++#define OVL_ITCM_END 0x02000000
+ #define HW_DTCM_SIZE 0x4000
+ 
+ typedef struct {
+@@ -185,7 +185,7 @@ static u32 GFL_OvlGetMemoryRegion(u32 id) {
+ 
+     FS_LoadOverlayInfo(&info, MI_PROCESSOR_ARM9, id);
+     address = (u32)info.ramAddress;
+-    if (address <= HW_ITCM_END && address >= HW_ITCM) {
++    if (address <= OVL_ITCM_END && address >= OVL_ITCM_START) {
+         return OVL_REGION_ITCM;
+     }
+     if (address <= HW_DTCM + HW_DTCM_SIZE && address >= HW_DTCM) {
+diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
+index 96c5134169..80f11c638a 100644
+--- a/src/move_effect/move_effect_battle_view_effect.c
++++ b/src/move_effect/move_effect_battle_view_effect.c
+@@ -318,7 +318,7 @@ void BattleViewEffect_Init(BattleViewEffectSetup *setup, Font *font, HeapID heap
+ 
+     bgData = GFL_ArcSystemReadHeapNew(ARCID_BATTLE_BG_DATA, 0, HEAPID_TAIL(sBattleViewEffect->heapId));
+     season = 0;
+-    if (bgData[setup->fieldEnv.bgType].seasonal * 2) {
++    if (bgData[setup->fieldEnv.bgType].seasonal != 0) {
+         season = setup->fieldEnv.season;
+     }
+     sBattleViewEffect->stage =
+diff --git a/src/move_effect/move_effect_battle_view_effect_vm.c b/src/move_effect/move_effect_battle_view_effect_vm.c
+index d71d5a424e..588f4b574a 100644
+--- a/src/move_effect/move_effect_battle_view_effect_vm.c
++++ b/src/move_effect/move_effect_battle_view_effect_vm.c
+@@ -3465,7 +3465,7 @@ static int BattleViewEffectVM_GetDefenderPositions(BattleViewEffectVM *work, int
+ 
+ static int BattleViewEffectVM_GetTargetPosition(VM *vm, int code) {
+     BattleViewEffectVM *work = VM_GetEnv(vm);
+-    int pos;
++    int pos = 0;
+ 
+     switch (code) {
+     case BATTLE_VIEW_MULTI_CELL_SPRITE_POSITION_SINGLE_PLAYER:
+@@ -3744,7 +3744,7 @@ static void BattleViewEffectVM_InitEmitter(SPLEmitter *emitter) {
+     case EFFECT_VM_EMIT_DEFENDER_MIRRORED:
+         flip = TRUE;
+     case EFFECT_VM_EMIT_DEFENDER:
+-        rule = BattleViewEffectVM_GetDefenderForEmitter(param->vm, &param->to);
++        rule = BattleViewEffectVM_GetDefenderForEmitter(param->vm, (int *)&param->to);
+         BattleViewMultiCellSprite_GetDefaultPositionForStyle(BattleViewEffect_GetMultiCellSprite(), &to, param->to,
+                                                              rule);
+         param->to = -1;
+@@ -4213,6 +4213,7 @@ static u32 BattleViewEffectVM_GetVariable(BattleViewEffectVM *work, int id) {
+         }
+         return FALSE;
+     }
++    return 0;
+ }
+ 
+ static void BattleViewEffectVM_AddEmitters(BattleViewEffectVM *work, BattleViewEffectVMEmitParam *param, int index,
+diff --git a/src/musical/musical_event.c b/src/musical/musical_event.c
+index 7f0f121a0c..5eab9fe626 100644
+--- a/src/musical/musical_event.c
++++ b/src/musical/musical_event.c
+@@ -662,8 +662,8 @@ static void MusicalEvent_DrawAudienceGifts(MusicalEventWork *work) {
+     u8 *props;
+     u32 total;
+     u8 i;
+-    u8 count;
+-    u8 numberProps;
++    u8 count = 0;
++    u8 numberProps = 0;
+     u8 program;
+     u32 winner;
+     u8 prop;
+diff --git a/src/musical/musical_script_command.c b/src/musical/musical_script_command.c
+index b3f0cbc35e..4102d86b44 100644
+--- a/src/musical/musical_script_command.c
++++ b/src/musical/musical_script_command.c
+@@ -795,9 +795,9 @@ static BOOL StageScriptCommand_LineUp(VM *vm, void *work) {
+     u8 maxRank = 0;
+     s8 ranks[4] = { 0, 0, 0, 0 };
+     u16 maxPoints = 0;
+-    u8 top;
++    u8 top = 0;
+     fx32 totalX;
+-    fx32 topX;
++    fx32 topX = 0;
+     fx32 x[4];
+     VecFx32 pos;
+     u8 i;
+diff --git a/src/musical/musical_stage_acting.c b/src/musical/musical_stage_acting.c
+index c08b17dfe5..cb30b1bd55 100644
+--- a/src/musical/musical_stage_acting.c
++++ b/src/musical/musical_stage_acting.c
+@@ -708,7 +708,7 @@ static void StageActing_InitEffect(StageActing *stage) {
+ // The stage follows the Pokémon in the limelight, or the player's, or the light the audience looks at, unless a
+ // script scrolls it; left and right scroll it by hand
+ static void StageActing_UpdateScroll(StageActing *stage) {
+-    s16 target;
++    s16 target = 0;
+     VecFx32 pos;
+ 
+     if (GCTX_HIDGetHeldKeys() & PAD_KEY_RIGHT) {
+diff --git a/src/musical/musical_stage_audience.c b/src/musical/musical_stage_audience.c
+index f33cbc6496..4ee53c5b22 100644
+--- a/src/musical/musical_stage_audience.c
++++ b/src/musical/musical_stage_audience.c
+@@ -209,7 +209,7 @@ static void StageAudience_UpdateMember(StageAudience *sys, StageAudienceMember *
+ }
+ 
+ static void StageAudience_DrawMember(StageAudience *sys, StageAudienceMember *member, u8 look) {
+-    u16 base;
++    u16 base = 0;
+     BOOL flip = FALSE;
+     u8 x;
+     u8 y;
+diff --git a/src/pml/pml_regulation.c b/src/pml/pml_regulation.c
+index b5980d69ba..e4f1658380 100644
+--- a/src/pml/pml_regulation.c
++++ b/src/pml/pml_regulation.c
+@@ -253,7 +253,7 @@ void *TournamentEntry_GetCardData(TournamentEntry *tournament) {
+ }
+ 
+ u32 TournamentEntry_GetField(TournamentEntry *tournament, u32 field) {
+-    u32 value;
++    u32 value = 0;
+ 
+     switch (field) {
+     case TOURNAMENT_FIELD_VERSION_MASK:
+diff --git a/src/pml/pml_trainer_tool.c b/src/pml/pml_trainer_tool.c
+index 0fc29dab0c..d1bde3ae16 100644
+--- a/src/pml/pml_trainer_tool.c
++++ b/src/pml/pml_trainer_tool.c
+@@ -390,7 +390,7 @@ static const TrainerClassResource TRAINER_CLASS_RESOURCES[TRAINER_CLASS_COUNT] =
+ 
+ u32 TrainerData_GetParam(int trainerId, TrainerDataParam param) {
+     TrainerData data;
+-    u32 value;
++    u32 value = 0;
+ 
+     TrainerData_ReadTrainerData(trainerId, &data);
+     switch (param) {
+diff --git a/src/pokestar/pokestar_book.c b/src/pokestar/pokestar_book.c
+index 0428b3f041..d2f6b116cd 100644
+--- a/src/pokestar/pokestar_book.c
++++ b/src/pokestar/pokestar_book.c
+@@ -1386,7 +1386,7 @@ static void PokestarBook_CreateActors(PokestarBookWork *work, u32 surface, const
+     int i;
+     CellActorUnit *unit = PokestarBookGraphic_GetCellActorUnit(work->graphic);
+     CellActorSetup setup;
+-    CellActor **actors;
++    CellActor **actors = NULL;
+     s16 count;
+     s16 groupIdx;
+     s16 paletteSlot;
+diff --git a/src/pokestar/pokestar_event_pokestar.c b/src/pokestar/pokestar_event_pokestar.c
+index 083e87c43e..3fde6b33be 100644
+--- a/src/pokestar/pokestar_event_pokestar.c
++++ b/src/pokestar/pokestar_event_pokestar.c
+@@ -483,7 +483,7 @@ static void EventPokestar_LoadIntroText(PokestarMovieParam *param, BattleSetup *
+ static BattleSetup *EventPokestar_CreateSetup(PokestarMovieParam *param, GameSystem *gsys, GameData *gameData,
+                                               Field *field, HeapID heapId) {
+     PokestarSave *save = PokestarSave_Get(gameData);
+-    BattleSetup *setup;
++    BattleSetup *setup = NULL;
+     PokestarMovieFile *file;
+ 
+     switch (param->kind) {
+diff --git a/src/pokestar/pokestar_record_monitor.c b/src/pokestar/pokestar_record_monitor.c
+index 43913f991a..57bee15b8b 100644
+--- a/src/pokestar/pokestar_record_monitor.c
++++ b/src/pokestar/pokestar_record_monitor.c
+@@ -999,7 +999,7 @@ static void PokestarRecordMonitor_CreateActors(PokestarRecordMonitorWork *work,
+     s32 i;
+     CellActorUnit *unit = PokestarRecordMonitorGraphic_GetCellActorUnit(work->graphic);
+     CellActorSetup actorSetup;
+-    CellActor **actors;
++    CellActor **actors = NULL;
+     s16 paletteResource;
+     s16 cellResource;
+     s16 count;
+diff --git a/src/system/easy_chat/easy_chat_word.c b/src/system/easy_chat/easy_chat_word.c
+index e952ea44f8..6aeee1e867 100644
+--- a/src/system/easy_chat/easy_chat_word.c
++++ b/src/system/easy_chat/easy_chat_word.c
+@@ -109,16 +109,16 @@ void EasyChatWordBank_Free(EasyChatWordBank *bank) {
+ }
+ 
+ void EasyChatWordBank_LoadWord(EasyChatWordBank *bank, u16 word, StringBuf *stringBuffer) {
+-    u32 category;
+-    u32 index;
++    u32 category = 0;
++    u32 index = 0;
+ 
+     EasyChatWord_GetMessage(word, &category, &index);
+     GFL_MessageDataLoadStringBuffer(bank->messageData[category], index, stringBuffer);
+ }
+ 
+ void loadSayingToString(u16 saying, StringBuf *stringBuffer, HeapID heapId) {
+-    u32 fileId;
+-    u32 index;
++    u32 fileId = 0;
++    u32 index = 0;
+     MessageData *messageData;
+ 
+     if (saying != EASY_CHAT_WORD_NULL) {
+diff --git a/src/system/player/player_mystery_data.c b/src/system/player/player_mystery_data.c
+index 2cce7a4fcb..5be1ebb8f4 100644
+--- a/src/system/player/player_mystery_data.c
++++ b/src/system/player/player_mystery_data.c
+@@ -384,8 +384,8 @@ static void decrypt(MysteryGiftSave *save) {
+ }
+ 
+ void mgEncryptData(void *data, u32 kind) {
+-    u32 size;
+-    u16 *tail;
++    u32 size = 0;
++    u16 *tail = NULL;
+ 
+     switch (kind) {
+     case MG_DATA_OUTSIDE: {
+@@ -410,8 +410,8 @@ void mgEncryptData(void *data, u32 kind) {
+ }
+ 
+ void mgDecryptData(void *data, u32 kind) {
+-    u32 size;
+-    u16 *tail;
++    u32 size = 0;
++    u16 *tail = NULL;
+ 
+     switch (kind) {
+     case MG_DATA_OUTSIDE: {
+diff --git a/src/system/save_data/save_data_bag.c b/src/system/save_data/save_data_bag.c
+index e0ea4514fd..b06bdb40a4 100644
+--- a/src/system/save_data/save_data_bag.c
++++ b/src/system/save_data/save_data_bag.c
+@@ -687,7 +687,7 @@ void BagSave_Init(BagSave *bag) {
+ 
+ void BagSave_CopyPocket(BagSave *bag, BagItem *items, u32 pocket, BOOL load) {
+     BagItem *pocketItems;
+-    u32 max;
++    u32 max = 0;
+     u32 i;
+ 
+     BagSave_GetPocketPtr(bag, pocket, &pocketItems, &max);
+@@ -711,7 +711,7 @@ void BagSave_CopyPocket(BagSave *bag, BagItem *items, u32 pocket, BOOL load) {
+ 
+ void BagSave_CopyPocketRaw(BagSave *bag, BagItem *items, u32 pocket, BOOL load) {
+     BagItem *pocketItems;
+-    u32 max;
++    u32 max = 0;
+ 
+     BagSave_GetPocketPtr(bag, pocket, &pocketItems, &max);
+     if (load) {
+@@ -803,7 +803,7 @@ static BagItem *BagSave_GetItemHandleAddCheckCore(BagItem *items, u32 max, u32 i
+ 
+ static BagItem *BagSave_GetItemHandleAddCheck(BagSave *bag, u32 item, int count) {
+     BagItem *items;
+-    u32 max;
++    u32 max = 0;
+     u32 pocket = BagSave_GetPocketPtrByItem(bag, item, &items, &max);
+ 
+     if (pocket == BAG_POCKET_TMS_HMS) {
+@@ -878,7 +878,7 @@ static BagItem *BagSave_GetItemHandleIfAmountCore(BagItem *items, u32 max, u32 i
+ 
+ static BagItem *BagSave_GetItemHandleIfAmount(BagSave *bag, u32 item, u32 count) {
+     BagItem *items;
+-    u32 max;
++    u32 max = 0;
+ 
+     BagSave_GetPocketPtrByItem(bag, item, &items, &max);
+     return BagSave_GetItemHandleIfAmountCore(items, max, item, count);
+@@ -933,7 +933,7 @@ u32 BagSave_GetExistingItemPocket(BagSave *bag, u16 item) {
+ // Whether a pocket holds an item. The search ends at the first empty slot
+ static BOOL BagSave_IsItemInDesignatedPocket(BagSave *bag, u16 item, u32 pocket) {
+     BagItem *items;
+-    u32 max;
++    u32 max = 0;
+     u32 i;
+ 
+     BagSave_GetPocketPtr(bag, pocket, &items, &max);
+@@ -950,7 +950,7 @@ static BOOL BagSave_IsItemInDesignatedPocket(BagSave *bag, u16 item, u32 pocket)
+ 
+ BOOL BagSave_SubItem(BagSave *bag, u16 item, u16 count, HeapID heapId) {
+     BagItem *slot;
+-    u32 max;
++    u32 max = 0;
+ 
+     slot = BagSave_GetItemHandleIfAmount(bag, item, count);
+     if (slot == NULL) {
+@@ -1085,7 +1085,7 @@ static void BagSave_MoveLastToFirst(BagItem *items, u32 count) {
+ void BagSave_ForceItemAsLast(BagSave *bag, u16 item) {
+     BagItem *items;
+     BagItem moved;
+-    u32 max;
++    u32 max = 0;
+     u32 i;
+     BagItem *slot;
+     u32 pocket = BagSave_GetExistingItemPocket(bag, item);
+@@ -1154,8 +1154,8 @@ void sortItemBlocks(BagSave *bag) {
+ }
+ 
+ BagItem *BagSave_GetItemIndexHandle(BagSave *bag, u32 pocket, u16 index) {
+-    BagItem *items;
+-    u32 max;
++    BagItem *items = NULL;
++    u32 max = 0;
+ 
+     switch (pocket) {
+     case BAG_POCKET_KEY_ITEMS:
+@@ -1189,7 +1189,7 @@ BagItem *BagSave_GetItemIndexHandle(BagSave *bag, u32 pocket, u16 index) {
+ 
+ BagItem *BagSave_GetItemHandle(BagSave *bag, u16 pocket, u16 item) {
+     BagItem *items;
+-    u32 max;
++    u32 max = 0;
+     u32 i;
+ 
+     BagSave_GetPocketPtr(bag, pocket, &items, &max);
+diff --git a/src/system/sound/interactive_sound/interactive_sound_switch.c b/src/system/sound/interactive_sound/interactive_sound_switch.c
+index 5b6d59f50f..cea6b9a1f4 100644
+--- a/src/system/sound/interactive_sound/interactive_sound_switch.c
++++ b/src/system/sound/interactive_sound/interactive_sound_switch.c
+@@ -189,7 +189,7 @@ static void InteractiveSoundSwitch_SetState(InteractiveSoundSwitch *sw, Interact
+ }
+ 
+ static int InteractiveSoundSwitch_CalculationVolume(InteractiveSoundSwitch *sw) {
+-    int volume;
++    int volume = 0;
+ 
+     switch (InteractiveSoundSwitch_GetState(sw)) {
+     case INTERACTIVE_SOUND_SWITCH_ON:
+diff --git a/src/system/sound/sound_field_sound_system.c b/src/system/sound/sound_field_sound_system.c
+index e467ca3f29..df4b1d638f 100644
+--- a/src/system/sound/sound_field_sound_system.c
++++ b/src/system/sound/sound_field_sound_system.c
+@@ -253,7 +253,7 @@ u32 FieldSound_BGMGetStackIndex(FieldSound *fieldSound) {
+ }
+ 
+ u32 FieldSound_GetNowBGM(const FieldSound *fieldSound) {
+-    u32 stack[FIELD_SOUND_BGM_STACK_MAX];
++    u32 stack[FIELD_SOUND_BGM_STACK_MAX] = { 0 };
+     u32 bgm = fieldSound->currentBGM;
+     int depth;
+     int i;
+diff --git a/src/system/ui/ui_ica_anim.c b/src/system/ui/ui_ica_anim.c
+index 93c546dad3..87cffc5ce2 100644
+--- a/src/system/ui/ui_ica_anim.c
++++ b/src/system/ui/ui_ica_anim.c
+@@ -348,7 +348,7 @@ static void GFL_G3DCurvePreloadFrames(G3DCurve *curve, fx32 frame) {
+ 
+ void GFL_G3DCurveApplyCamera(G3DCamera *camera, G3DCurve *curve) {
+     MtxFx33 matrix;
+-    VecFx32 rotation;
++    VecFx32 rotation = { 0 };
+     VecFx32 forward = { 0, 0, -FX32_ONE };
+     VecFx32 up = { 0, FX32_ONE, 0 };
+     VecFx32 position;
+diff --git a/src/system/ui/ui_wipe_sub.c b/src/system/ui/ui_wipe_sub.c
+index 203560b553..adc9d75a51 100644
+--- a/src/system/ui/ui_wipe_sub.c
++++ b/src/system/ui/ui_wipe_sub.c
+@@ -2863,7 +2863,7 @@ static void WipeClock_GetSpan(s32 length, s32 cx, s32 cy, s32 y, s32 startAngle,
+ static void WipeClockWork_Compute(WipeClockWork *work) {
+     WipeScanBuf *buf = WipeScanWindow_GetBuf(&work->scan, 0);
+     s32 y;
+-    s32 x1, x2;
++    s32 x1 = 0, x2 = 0;
+ 
+     for (y = 0; y < 192; y++) {
+         WipeClock_GetSpan(work->length, work->cx, work->cy, y, work->startAngle, work->angle, &x1, &x2);
+diff --git a/src/tournament/battle_subway/battle_subway_script.c b/src/tournament/battle_subway/battle_subway_script.c
+index 8c99bfee4d..099a73200f 100644
+--- a/src/tournament/battle_subway/battle_subway_script.c
++++ b/src/tournament/battle_subway/battle_subway_script.c
+@@ -131,7 +131,7 @@ void BattleSubwayScript_DeleteWork(GameSystem *gsys, BSubwayScriptWork *bsw) {
+ }
+ 
+ void BattleSubwayScript_ChangeCommMultiMode(BSubwayScriptWork *bsw) {
+-    u8 mode;
++    u8 mode = 0;
+     u32 score;
+ 
+     if (bsw->playMode == BATTLE_SUBWAY_MODE_MULTI) {
+diff --git a/src/tournament/world_tournament/world_tournament_battle.c b/src/tournament/world_tournament/world_tournament_battle.c
+index a0879badbe..86e7947677 100644
+--- a/src/tournament/world_tournament/world_tournament_battle.c
++++ b/src/tournament/world_tournament/world_tournament_battle.c
+@@ -128,7 +128,7 @@ void WorldTournamentBattle_SetPick(WorldTournamentSystem *sys, u32 index, u8 val
+ 
+ void WorldTournamentBattle_RandomPick(WorldTournamentSystem *sys, u32 index) {
+     u32 count = WorldTournamentSystem_GetEntryCount(sys);
+-    u8 value;
++    u8 value = 0;
+ 
+     switch (index) {
+     case WORLD_TOURNAMENT_PICK_PLAYER_FIRST:
+diff --git a/src/tournament/world_tournament/world_tournament_download_net_util.c b/src/tournament/world_tournament/world_tournament_download_net_util.c
+index e34900638c..0e669dc8cf 100644
+--- a/src/tournament/world_tournament/world_tournament_download_net_util.c
++++ b/src/tournament/world_tournament/world_tournament_download_net_util.c
+@@ -320,7 +320,7 @@ static void WorldTournamentDownloadNetMessage_SetColor(WorldTournamentDownloadNe
+ }
+ 
+ static void WorldTournamentDownloadNetMessage_Print(WorldTournamentDownloadNetMessage *work, u32 mode) {
+-    WorldTournamentDownloadNetMessagePosition pos;
++    WorldTournamentDownloadNetMessagePosition pos = { 0 };
+     int wait;
+ 
+     PrintQueue_Clear(work->queue);
+diff --git a/src/tournament/world_tournament/world_tournament_download_util.c b/src/tournament/world_tournament/world_tournament_download_util.c
+index 47319cae52..25069b4add 100644
+--- a/src/tournament/world_tournament/world_tournament_download_util.c
++++ b/src/tournament/world_tournament/world_tournament_download_util.c
+@@ -550,7 +550,7 @@ static void WorldTournamentDownloadUtil_CreateActors(WorldTournamentDownloadWork
+     int i;
+     CellActorUnit *unit = WorldTournamentDownloadGraphic_GetCellActorUnit(work->graphic);
+     CellActorSetup setup;
+-    CellActor **actors;
++    CellActor **actors = NULL;
+     s16 pltt, chars, cells, count;
+     u32 pos;
+     s16 x, y;
+diff --git a/src/tournament/world_tournament/world_tournament_list.c b/src/tournament/world_tournament/world_tournament_list.c
+index 02990e4c5a..8f7183cf26 100644
+--- a/src/tournament/world_tournament/world_tournament_list.c
++++ b/src/tournament/world_tournament/world_tournament_list.c
+@@ -1568,6 +1568,9 @@ static s16 WorldTournamentList_GetMatchValue(WorldTournamentList *work, s32 fiel
+             offset = 2;
+         }
+     }
++    if (offset < 0) {
++        return 0;
++    }
+     if (field == MATCH_LOSER) {
+         value = work->matches[offset].loser;
+     } else if (field == MATCH_WINNER) {
+diff --git a/src/wifi/2d_map/2d_map_obj.c b/src/wifi/2d_map/2d_map_obj.c
+index ac0d3fdd72..8a3431c6e4 100644
+--- a/src/wifi/2d_map/2d_map_obj.c
++++ b/src/wifi/2d_map/2d_map_obj.c
+@@ -174,7 +174,7 @@ const Wifi2DMapOBJWork *Wifi2DMap_OBJWorkConstIdxGet(const Wifi2DMapOBJSystem *s
+ }
+ 
+ s32 Wifi2DMap_OBJWorkDataGet(const Wifi2DMapOBJWork *work, u32 id) {
+-    s32 data;
++    s32 data = 0;
+ 
+     switch (id) {
+     case WIFI_2D_MAP_OBJPM_X:
+diff --git a/src/wifi/battle_match/battle_match_link.c b/src/wifi/battle_match/battle_match_link.c
+index 1895425c76..ebcea518ad 100644
+--- a/src/wifi/battle_match/battle_match_link.c
++++ b/src/wifi/battle_match/battle_match_link.c
+@@ -37,7 +37,7 @@ static BOOL WifiBattleMatchLink_Init(GameProc *proc, u32 *state, void *param, vo
+ 
+ static BOOL WifiBattleMatchLink_Exit(GameProc *proc, u32 *state, void *param, void *work) {
+     WifiBattleMatchLinkParam *linkParam = param;
+-    BOOL result;
++    BOOL result = FALSE;
+ 
+     switch (linkParam->param->startFrom) {
+     case START_FIELD:
+diff --git a/src/wifi/battle_match/battle_match_link_competition.c b/src/wifi/battle_match/battle_match_link_competition.c
+index a14d1342f3..a4b6132655 100644
+--- a/src/wifi/battle_match/battle_match_link_competition.c
++++ b/src/wifi/battle_match/battle_match_link_competition.c
+@@ -2057,7 +2057,7 @@ static void WifiBattleMatchLink_CompetitionTaskMatch(WifiBattleMatchTask *task,
+         *seq = COMPETITION_MATCH_WAIT_NAME_CHECK;
+         break;
+     case COMPETITION_MATCH_WAIT_NAME_CHECK:
+-        if (WifiBattleMatchNet_NameCheckMain(link->net, &opponentNameRejected)) {
++        if (WifiBattleMatchNet_NameCheckMain(link->net, (u32 *)&opponentNameRejected)) {
+             *link->param->opponentNameRejected = opponentNameRejected;
+             *seq = COMPETITION_MATCH_SYNC_VALIDATED_PLAYERS;
+         }
+diff --git a/src/wifi/battle_match/battle_match_link_random.c b/src/wifi/battle_match/battle_match_link_random.c
+index d3365188ad..4d474b940d 100644
+--- a/src/wifi/battle_match/battle_match_link_random.c
++++ b/src/wifi/battle_match/battle_match_link_random.c
+@@ -1006,7 +1006,7 @@ static void WifiBattleMatchLink_TaskRatingSearch(WifiBattleMatchTask *task, u32
+         *seq = RATING_SEARCH_WAIT_NAME_CHECK;
+         break;
+     case RATING_SEARCH_WAIT_NAME_CHECK:
+-        if (WifiBattleMatchNet_NameCheckMain(link->net, &opponentNameRejected)) {
++        if (WifiBattleMatchNet_NameCheckMain(link->net, (u32 *)&opponentNameRejected)) {
+             *link->param->opponentNameRejected = opponentNameRejected;
+             *seq = RATING_SEARCH_SYNC_VALIDATED_PLAYERS;
+         }
+@@ -1815,7 +1815,7 @@ static void WifiBattleMatchLink_TaskFreeSearch(WifiBattleMatchTask *task, u32 *s
+         *seq = FREE_SEARCH_WAIT_NAME_CHECK;
+         break;
+     case FREE_SEARCH_WAIT_NAME_CHECK:
+-        if (WifiBattleMatchNet_NameCheckMain(link->net, &opponentNameRejected)) {
++        if (WifiBattleMatchNet_NameCheckMain(link->net, (u32 *)&opponentNameRejected)) {
+             *link->param->opponentNameRejected = opponentNameRejected;
+             *seq = FREE_SEARCH_SYNC_VALIDATED_PLAYERS;
+         }
+@@ -2328,8 +2328,8 @@ static void WifiBattleMatchLink_HideRankCard(WifiBattleMatchLinkRandom *link) {
+ 
+ static void WifiBattleMatchLink_CreatePartnerCard(WifiBattleMatchLinkRandom *link, WifiBattleMatchPlayer *partner) {
+     CellActorUnit *unit;
+-    u32 kind;
+-    u32 shown;
++    u32 kind = 0;
++    u32 shown = 0;
+ 
+     if (link->partnerCard == NULL) {
+         unit = WifiBattleMatchGraphic_GetCellActorUnit(link->graphic);
+@@ -2358,9 +2358,9 @@ static BOOL WifiBattleMatchLink_IsPartnerCardDone(WifiBattleMatchLinkRandom *lin
+ }
+ 
+ static BOOL WifiBattleMatchLink_UpdateRecord(RndMatchData *results, u32 battleType, WifiBattleMatchLinkRandom *link) {
+-    u32 rating;
+-    u32 wins;
+-    u32 losses;
++    u32 rating = 0;
++    u32 wins = 0;
++    u32 losses = 0;
+     BOOL changed;
+ 
+     switch (battleType) {
+diff --git a/src/wifi/battle_match/battle_match_live_battle_match_flow.c b/src/wifi/battle_match/battle_match_live_battle_match_flow.c
+index 54775dcf04..05b9f212e6 100644
+--- a/src/wifi/battle_match/battle_match_live_battle_match_flow.c
++++ b/src/wifi/battle_match/battle_match_live_battle_match_flow.c
+@@ -1166,12 +1166,12 @@ static void LiveBattleMatchFlow_StepLink(WifiBattleMatchTask *task, u32 *seq, vo
+         }
+         break;
+     case LIVE_LINK_SEND_READY:
+-        if (LiveBattleMatchIrc_SendReady(work->irc, &work->readySent)) {
++        if (LiveBattleMatchIrc_SendReady(work->irc, (const u32 *)&work->readySent)) {
+             *seq = LIVE_LINK_RECEIVE_READY;
+         }
+         break;
+     case LIVE_LINK_RECEIVE_READY:
+-        if (LiveBattleMatchIrc_TakeReady(work->irc, &work->readyReceived)) {
++        if (LiveBattleMatchIrc_TakeReady(work->irc, (u32 *)&work->readyReceived)) {
+             *seq = LIVE_LINK_CHECK_READY;
+         }
+         break;
+diff --git a/src/wifi/battle_match/battle_match_net.c b/src/wifi/battle_match/battle_match_net.c
+index 29657d78c4..fd9c24635c 100644
+--- a/src/wifi/battle_match/battle_match_net.c
++++ b/src/wifi/battle_match/battle_match_net.c
+@@ -1257,7 +1257,7 @@ u32 WifiBattleMatchNet_ReportMain(WifiBattleMatchNet *work, u32 *out) {
+             }
+         } else if (work->flagInfoReceived != 0 || work->partialReport != 0) {
+             work->flagInfoReceived = 0;
+-            err = Sc_SetSessionId(work->data->theirs.sessionId);
++            err = Sc_SetSessionId((const char *)work->data->theirs.sessionId);
+             WifiBattleMatchNet_CopySessionId(work->data->mine.sessionId);
+             if (err != 0) {
+                 WifiBattleMatchNet_SetDwcError(&work->error, err, 2061);
+@@ -1465,7 +1465,7 @@ static int WifiBattleMatchNet_SendBattleResult(WifiBattleMatchNetInfo *info, Wif
+                                                WifiBattleMatchNetResultFunction func, int partialReport, int mode,
+                                                int includeOtherPlayer) {
+     int err;
+-    int resultMode;
++    int resultMode = 0;
+ 
+     err = Sc_CreateReport(1, 2, 0, &info->connection);
+     if (err != 0) {
+@@ -1504,7 +1504,7 @@ static int WifiBattleMatchNet_SendBattleResult(WifiBattleMatchNetInfo *info, Wif
+             break;
+         }
+     }
+-    err = Sc_SetPlayer(info->connection, WIFI_BATTLE_MATCH_REPORT_PLAYER_OWN, info->connectionId, 0, resultMode,
++    err = Sc_SetPlayer(info->connection, WIFI_BATTLE_MATCH_REPORT_PLAYER_OWN, (const char *)info->connectionId, 0, resultMode,
+                        info->certificate, info->authHash);
+     if (err != 0) {
+         return err;
+@@ -1518,7 +1518,7 @@ static int WifiBattleMatchNet_SendBattleResult(WifiBattleMatchNetInfo *info, Wif
+         return err;
+     }
+     if (includeOtherPlayer == 1) {
+-        int theirsMode;
++        int theirsMode = 0;
+ 
+         if (mode == WIFI_BATTLE_MATCH_REPORT_MODE_START) {
+             theirsMode = SCGameResult_NONE;
+@@ -1544,7 +1544,7 @@ static int WifiBattleMatchNet_SendBattleResult(WifiBattleMatchNetInfo *info, Wif
+                 break;
+             }
+         }
+-        err = Sc_SetPlayer(info->connection, WIFI_BATTLE_MATCH_REPORT_PLAYER_OTHER, theirs->connectionId, 0, theirsMode,
++        err = Sc_SetPlayer(info->connection, WIFI_BATTLE_MATCH_REPORT_PLAYER_OTHER, (const char *)theirs->connectionId, 0, theirsMode,
+                            theirs->certificate, theirs->authHash);
+         if (err != 0) {
+             return err;
+@@ -2956,7 +2956,7 @@ void WifiBattleMatchNet_StartNameCheck(WifiBattleMatchNet *work, PlayerInfo *inf
+     }
+     work->nameCheck.words = work->nameCheck.name;
+     work->nameCheck.badWordCount = 0;
+-    DWC_CheckProfanityExAsync(&work->nameCheck.words, 1, NULL, 0, &work->nameCheck.result,
++    DWC_CheckProfanityExAsync(&work->nameCheck.words, 1, NULL, 0, (char *)&work->nameCheck.result,
+                               &work->nameCheck.badWordCount, 0x80);
+     GFL_StringBufFree(name);
+ }
+diff --git a/src/wifi/battle_match/battle_match_p2p_match.c b/src/wifi/battle_match/battle_match_p2p_match.c
+index 116a3e1c2a..39ddd4736d 100644
+--- a/src/wifi/battle_match/battle_match_p2p_match.c
++++ b/src/wifi/battle_match/battle_match_p2p_match.c
+@@ -2337,7 +2337,7 @@ static int WifiP2PMatch_StateSendRefusedMessage(WifiP2PMatchWork *work, int seq)
+ // State 0x51: both agreed. The voice chat goes on in the room; the Xtransceiver and a trade end the proc with their
+ // game mode as the Wi-Fi Club's next mode
+ static int WifiP2PMatch_StateStartGame(WifiP2PMatchWork *work, int seq) {
+-    u32 gameMode;
++    u32 gameMode = 0;
+ 
+     WifiStatus_ResetVoiceChatMac(work->myStatus);
+     work->calledFriendNumber = 0;
+@@ -6778,6 +6778,9 @@ static void WifiP2PMatch_ViewSetFriendState(WifiP2PMatchWork *work, u32 friendNu
+ }
+ 
+ static void WifiP2PMatch_ViewClearFriendState(WifiP2PMatchWork *work, u32 friendNumber) {
++    if (friendNumber == 0 || friendNumber > WIFI_P2P_MATCH_MEMBER_MAX) {
++        return;
++    }
+     work->view.friendState[friendNumber - 1] = WIFI_P2P_MATCH_FRIEND_NONE;
+     work->view.redrawButtons = TRUE;
+ }
+diff --git a/src/wifi/battle_match/battle_match_p2p_match_room.c b/src/wifi/battle_match/battle_match_p2p_match_room.c
+index 2d82a8a546..1cdb436a2e 100644
+--- a/src/wifi/battle_match/battle_match_p2p_match_room.c
++++ b/src/wifi/battle_match/battle_match_p2p_match_room.c
+@@ -299,7 +299,7 @@ MatchRoomMoveOBJ *WifiMatchRoom_SetPlayer(WifiMatchRoom *work, u32 view) {
+ 
+ MatchRoomMoveOBJ *WifiMatchRoom_SetNpc(WifiMatchRoom *work, u32 view, u32 friendNumber) {
+     MatchRoomMoveOBJ *obj;
+-    Wifi2DMapPosition pos;
++    Wifi2DMapPosition pos = { 0 };
+     Wifi2DMapPosition playerPosition;
+ 
+     obj = WifiMcr_FreeObjGet(work);
+@@ -986,7 +986,7 @@ static void WifiMcr_PcAnimFreeMain(MatchRoomPCAnim *anm) {
+         for (i = 0; i < WIFI_MATCH_ROOM_PC_NUMBER; i++) {
+             if (anm->freeBits & (1 << i)) {
+                 NNS_GfdRegisterNewVramTransferTask(NNS_GFD_DST_2D_BG_PLTT_MAIN, WIFI_MATCH_ROOM_PC_ANIM_COLOR(i),
+-                                                   WifiMcr_PcAnimColorGet(anm, color), sizeof(u16));
++                                                   (void *)(WifiMcr_PcAnimColorGet(anm, color)), sizeof(u16));
+             }
+         }
+     }
+@@ -1023,7 +1023,7 @@ static void WifiMcr_PcAnimUseMain(MatchRoomPCAnim *anm) {
+ 
+     if (trans) {
+         NNS_GfdRegisterNewVramTransferTask(NNS_GFD_DST_2D_BG_PLTT_MAIN, WIFI_MATCH_ROOM_PC_ANIM_COLOR(anm->pcNumber),
+-                                           WifiMcr_PcAnimColorGet(anm, color), sizeof(u16));
++                                           (void *)(WifiMcr_PcAnimColorGet(anm, color)), sizeof(u16));
+     }
+ }
+ 
+diff --git a/src/wifi/battle_match/battle_match_sub_proc.c b/src/wifi/battle_match/battle_match_sub_proc.c
+index 0b6de1410a..45b77f9659 100644
+--- a/src/wifi/battle_match/battle_match_sub_proc.c
++++ b/src/wifi/battle_match/battle_match_sub_proc.c
+@@ -353,7 +353,7 @@ static BOOL WifiBattleMatchExchange_Exit(GameProc *proc, u32 *state, void *param
+ 
+ static BOOL WifiBattleMatchExchange_Main(GameProc *proc, u32 *state, void *param, void *data) {
+     WifiBattleMatchExchangeParam *exchange = param;
+-    BOOL done;
++    BOOL done = FALSE;
+ 
+     switch (exchange->mode) {
+     case WIFIBATTLEMATCH_EXCHANGE_WIFI:
+diff --git a/src/wifi/battle_match/battle_match_system.c b/src/wifi/battle_match/battle_match_system.c
+index cd54fa8250..8cc446924b 100644
+--- a/src/wifi/battle_match/battle_match_system.c
++++ b/src/wifi/battle_match/battle_match_system.c
+@@ -476,7 +476,7 @@ static void *WifiBattleMatchSystem_CreateListParam(WifiBattleMatchChain *chain,
+                                                    WifiBattleMatchSystem *sys) {
+     WifiBattleMatchListParam *param;
+     WifiBattleMatchPlayer *otherPlayer;
+-    u32 fileId;
++    u32 fileId = 0;
+ 
+     PokemonParty_Init(sys->party);
+     PokemonParty_Init(sys->otherParty);
+@@ -565,7 +565,7 @@ static BOOL WifiBattleMatchSystem_FinishList(WifiBattleMatchChain *chain, void *
+ static void *WifiBattleMatchSystem_CreateBattleParam(WifiBattleMatchChain *chain, HeapID heapId,
+                                                      WifiBattleMatchSystem *sys) {
+     WifiBattleMatchBattleParam *param;
+-    Regulation *regulation;
++    Regulation *regulation = NULL;
+     TournamentBlock *tournament;
+     TournamentEntry *entry;
+     BOOL ownsRegulation = FALSE;
+@@ -899,7 +899,7 @@ static void *WifiBattleMatchSystem_CreateResultParam(WifiBattleMatchChain *chain
+     BattleRecordSelectParam *param =
+         GFL_HeapAllocate(heapId, sizeof(BattleRecordSelectParam), FALSE, "wifibattlematch_sys.c", 1590);
+     u32 battleType;
+-    u32 index;
++    u32 index = 0;
+     u32 value;
+     int launcher;
+     Regulation *regulation = NULL;
+diff --git a/src/wifi/device/device_wireless_scan.c b/src/wifi/device/device_wireless_scan.c
+index a42e43789f..50dd24bc95 100644
+--- a/src/wifi/device/device_wireless_scan.c
++++ b/src/wifi/device/device_wireless_scan.c
+@@ -811,7 +811,7 @@ void WH_SetGgid(u32 ggid) {
+ 
+ // WH_SetUserGameInfo
+ void WH_SetUserGameInfo(const void *data, u16 size) {
+-    _pWmInfo->sParentParam.userGameInfo = data;
++    _pWmInfo->sParentParam.userGameInfo = (void *)data;
+     _pWmInfo->sParentParam.userGameInfoLength = size;
+ }
+ 
+diff --git a/src/wifi/net/net_common_download.c b/src/wifi/net/net_common_download.c
+index 022ea2f82f..7075d7d186 100644
+--- a/src/wifi/net/net_common_download.c
++++ b/src/wifi/net/net_common_download.c
+@@ -349,7 +349,7 @@ static BOOL NetCommonDownload_DownloadFileList(NetCommonDownload *download, u32
+         *state = FILE_LIST_GET_FILE;
+         break;
+     case FILE_LIST_GET_FILE:
+-        if (!DWC_NdGetFileAsync(&session->files[session->selected], download->data,
++        if (!DWC_NdGetFileAsync(&session->files[session->selected], (char *)download->data,
+                                 session->files[session->selected].size)) {
+             download->status = NET_COMMON_DOWNLOAD_STATUS_ERROR;
+             NetCommonDownload_Cleanup(session, 4, state, FILE_LIST_FREE, FILE_LIST_FREE);
+@@ -507,7 +507,7 @@ static BOOL NetCommonDownload_DownloadFile(NetCommonDownload *download, u32 *sta
+         *state = FILE_GET_FILE;
+         break;
+     case FILE_GET_FILE:
+-        if (!DWC_NdGetFileAsync(session->files, download->data, session->files->size)) {
++        if (!DWC_NdGetFileAsync(session->files, (char *)download->data, session->files->size)) {
+             download->status = NET_COMMON_DOWNLOAD_STATUS_ERROR;
+             NetCommonDownload_Cleanup(session, 4, state, FILE_FREE, FILE_FREE);
+             break;
+diff --git a/src/wifi/note/note.c b/src/wifi/note/note.c
+index 76916f4c79..7b25ec2c96 100644
+--- a/src/wifi/note/note.c
++++ b/src/wifi/note/note.c
+@@ -946,7 +946,7 @@ static BOOL WifiNote_ProcInit(GameProc *proc, u32 *state, void *param, void *dat
+ 
+ static BOOL WifiNote_ProcMain(GameProc *proc, u32 *state, void *param, void *data) {
+     WifiNoteWork *work = data;
+-    BOOL done;
++    BOOL done = FALSE;
+ 
+     switch (*state) {
+     case STATE_RUN:
+diff --git a/src/wifi/wifi_event_wifi_club.c b/src/wifi/wifi_event_wifi_club.c
+index fd25242d9a..1799a6b9a5 100644
+--- a/src/wifi/wifi_event_wifi_club.c
++++ b/src/wifi/wifi_event_wifi_club.c
+@@ -118,7 +118,7 @@ static WifiClubMode sWifiClubModes[16] = {
+ void EventWifiClub_SetupBattle(EventWifiClub *work, u32 mode) {
+     GameData *gameData = GSYS_GetGameData(work->gsys);
+     u8 launcher = work->club->launcher;
+-    u32 rule;
++    u32 rule = 0;
+ 
+     if (launcher) {
+         Regulation_SetParam(work->club->regulation, REGULATION_PARAM_LAUNCHER, TRUE);

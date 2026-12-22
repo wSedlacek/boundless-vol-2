@@ -43,16 +43,13 @@ The 3DS packaging bridge (`tools/port/boundless_bridge.py`) consumes the NDS lay
 
 ```sh
 # Check sync status vs build/handoff.json
-make boundless-status
+make 3ds-status
 
-# Pull latest NDS ROM/handoff, compile incremental 3DS ELF, and build/repackage CIA
-make boundless-sync
+# Pull latest NDS ROM/handoff, compile incremental 3DS ELF, and build the CIA (a fast repackage when only 3DS code changed)
+make 3ds-cia
 
-# Full end-to-end: rebuild NDS Vol. I + Vol. II (`make dev`) + incremental 3DS ELF + CIA
-make boundless-full
-
-# Fast ELF/banner-only repackage when only 3DS C code changed
-make boundless-cia
+# Full end-to-end: rebuild NDS Vol. I + Vol. II (`make nds`) + incremental 3DS ELF + CIA
+make 3ds
 
 # Release provenance mode (decode full .xdelta chain instead of direct verified ROM)
 PYTHONPATH=.:tools/port python3 tools/port/boundless_bridge.py sync --rebuild-elf --xdelta

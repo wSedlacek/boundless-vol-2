@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import subprocess
 import sys
 import tempfile
@@ -16,7 +15,6 @@ for _p in (str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "port"), str(ROO
         sys.path.insert(0, _p)
 
 import nds_harness  # noqa: E402
-import parity_test  # noqa: E402
 import replay_harness  # noqa: E402
 import testbed  # noqa: E402
 
@@ -123,17 +121,12 @@ class UnifiedTestbedTests(unittest.TestCase):
         for cmd in (
             [sys.executable, str(ROOT / "tools" / "testbed.py"), "scenarios", "list"],
             [sys.executable, str(ROOT / "tools" / "testbed.py"), "scenarios", "list", "--platform", "both"],
-            [sys.executable, str(ROOT / "tools" / "parity_test.py"), "list"],
             [sys.executable, str(ROOT / "tools" / "nds" / "nds_harness.py"), "scenarios", "list"],
             [sys.executable, str(ROOT / "tools" / "port" / "replay_harness.py"), "scenarios", "list"],
         ):
             proc = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, check=False)
             self.assertEqual(proc.returncode, 0, f"{cmd} failed: {proc.stderr}\n{proc.stdout}")
             self.assertIn("boundless-route19-overworld", proc.stdout)
-
-        # Verify parity_test reads directly from unified scenarios.json (no hardcoded dict)
-        self.assertIn("boundless-route19-overworld", parity_test.list_parity_scenarios())
-        self.assertIn("boundless-target-select-info", parity_test.list_parity_scenarios())
 
     def test_nds_harness_has_no_stale_sibling_repo_paths(self):
         src = (ROOT / "tools" / "nds" / "nds_harness.py").read_text(encoding="utf-8")
