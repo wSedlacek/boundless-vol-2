@@ -1,5 +1,6 @@
 #include "vol3_bw1_scrcmd.h"
 #include "vol3_bw1_offsets.h"
+#include "vol3_bw1_gyms.h"
 #include "vol3_save_timeskip.h"
 
 #include "communication/xtransceiver/xtransceiver.h"
@@ -173,6 +174,30 @@ static BOOL Vol3Bw1_CmdStubAnyVar2ZeroOut(VM *vm, void *env)
     return FALSE;
 }
 
+static BOOL Vol3Bw1_CmdStriatonRestore(VM *vm, void *env)
+{
+    vol3_striaton_restore(ScriptReadAny(vm, (FieldScriptEnv *)env));
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdStriatonPress(VM *vm, void *env)
+{
+    vol3_striaton_switch(ScriptReadAny(vm, (FieldScriptEnv *)env), TRUE);
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdStriatonOpen(VM *vm, void *env)
+{
+    vol3_striaton_open(ScriptReadAny(vm, (FieldScriptEnv *)env));
+    return FALSE;
+}
+
+static BOOL Vol3Bw1_CmdStriatonRelease(VM *vm, void *env)
+{
+    vol3_striaton_switch(ScriptReadAny(vm, (FieldScriptEnv *)env), FALSE);
+    return FALSE;
+}
+
 static BOOL Vol3Bw1_CmdGymSwitchSfx(VM *vm, void *env)
 {
     (void)VM_Read16(vm);
@@ -334,10 +359,10 @@ static void vol3_bw1_scrcmd_init(void)
     sVol3Bw1CmdTable[0x0183u] = Vol3Bw1_CmdGymSwitchSfx;     /* FlagAnime SetFlag (1 u16) */
     sVol3Bw1CmdTable[0x0184u] = Vol3Bw1_CmdStubU16ZeroOut;   /* FlagAnime GetFlag (1 var) */
     sVol3Bw1CmdTable[0x0185u] = Vol3Bw1_CmdGymSwitchSfx;     /* Nacrene Bookshelf Reveal (1 u16) */
-    sVol3Bw1CmdTable[0x0186u] = Vol3Bw1_CmdStubU16;          /* Striaton Ov037SetValueB (1 u16) */
-    sVol3Bw1CmdTable[0x0187u] = Vol3Bw1_CmdGymSwitchSfx;     /* Striaton ButtonStates (1 u16) */
-    sVol3Bw1CmdTable[0x0188u] = Vol3Bw1_CmdGymSwitchSfx;     /* Striaton CurtainOpen (1 u16) */
-    sVol3Bw1CmdTable[0x0189u] = Vol3Bw1_CmdGymSwitchSfx;     /* Striaton CurtainAnim (1 u16) */
+    sVol3Bw1CmdTable[0x0186u] = Vol3Bw1_CmdStriatonRestore;
+    sVol3Bw1CmdTable[0x0187u] = Vol3Bw1_CmdStriatonPress;
+    sVol3Bw1CmdTable[0x0188u] = Vol3Bw1_CmdStriatonOpen;
+    sVol3Bw1CmdTable[0x0189u] = Vol3Bw1_CmdStriatonRelease;
     sVol3Bw1CmdTable[0x018Cu] = Vol3Bw1_CmdGymSwitchSfx;     /* Castelia PlateDoors StartSwitch (1 u16) */
     sVol3Bw1CmdTable[0x018Du] = Vol3Bw1_CmdGymSwitchSfx;     /* Castelia PlateDoors StartPlate (1 u16) */
     sVol3Bw1CmdTable[0x018Eu] = Vol3Bw1_CmdGymSwitchSfx;     /* Castelia PlateDoors StartScripted (1 u16) */

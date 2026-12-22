@@ -5,12 +5,15 @@
 #include "vol3_save_timeskip.h"
 #include "vol3_ui_events.h"
 
+#include "constants/arc.h"
 #include "constants/directions.h"
 #include "constants/sound.h"
 #include "field/actor/actor.h"
 #include "field/event/event_map_change.h"
 #include "field/map/map.h"
+#include "field/map/map_expansion_obj.h"
 #include "field/player/player.h"
+#include "gfl/archive/archive_arc_tool.h"
 #include "gfl/heap/heap.h"
 #include "gfl/input/input_key.h"
 #include "nitro/fx.h"
@@ -54,30 +57,122 @@ typedef struct {
     u16 sfx;
 } Vol3GymPad;
 
-/*
- * BW1 Striaton Gym (zone 1287): 3 type-triangle curtain thresholds (z=34, z=24, z=14)
- * across x=9..15, leading to Cilan/Chili/Cress at (12, 3) + clean return curtains.
- */
-static const Vol3GymPad kStriatonPads[] = {
-    {  9, VOL3_PAD_ANY_Y, 35,  9, 0, 32, DIR_UP,   SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 35, 12, 0, 32, DIR_UP,   SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 35, 15, 0, 32, DIR_UP,   SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 33,  9, 0, 36, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 33, 12, 0, 36, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 33, 15, 0, 36, DIR_DOWN, SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 25,  9, 0, 22, DIR_UP,   SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 25, 12, 0, 22, DIR_UP,   SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 25, 15, 0, 22, DIR_UP,   SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 23,  9, 0, 26, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 23, 12, 0, 26, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 23, 15, 0, 26, DIR_DOWN, SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 15,  9, 0, 12, DIR_UP,   SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 15, 12, 0, 12, DIR_UP,   SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 15, 15, 0, 12, DIR_UP,   SEQ_SE_FLD_138 },
-    {  9, VOL3_PAD_ANY_Y, 13,  9, 0, 16, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 12, VOL3_PAD_ANY_Y, 13, 12, 0, 16, DIR_DOWN, SEQ_SE_FLD_138 },
-    { 15, VOL3_PAD_ANY_Y, 13, 15, 0, 16, DIR_DOWN, SEQ_SE_FLD_138 },
+/* Script 14 numbers the switches by type, not by row. The last three actors are curtains. */
+static const struct { u8 x, z; } kStriatonTiles[] = {
+    {12, 16}, {15, 36}, {9, 26}, {12, 36}, {15, 26}, {9, 36}, {12, 26}, {15, 16}, {9, 16},
+    {12, 34}, {12, 24}, {12, 14},
 };
+
+#define GYM_RESOURCE(i) { ARCID_GIMMICK_TBL, (i) + 1, 0, 0 }
+static const G3DSceneResourceSetup kStriatonResources[] = {
+    GYM_RESOURCE(0), GYM_RESOURCE(1), GYM_RESOURCE(2), GYM_RESOURCE(3), GYM_RESOURCE(4),
+    GYM_RESOURCE(5), GYM_RESOURCE(6), GYM_RESOURCE(7), GYM_RESOURCE(8), GYM_RESOURCE(9),
+    GYM_RESOURCE(10), GYM_RESOURCE(11), GYM_RESOURCE(12), GYM_RESOURCE(13), GYM_RESOURCE(14),
+};
+#undef GYM_RESOURCE
+
+static const G3DSceneAnimationSetup kStriatonAnims[] = {
+    {1, 0}, {2, 0}, {4, 0}, {5, 0}, {7, 0}, {8, 0}, {10, 0}, {12, 0}, {14, 0},
+};
+#define GYM_ACTOR(model, anim, count) { model, 0, model, 0, &kStriatonAnims[anim], count }
+static const G3DSceneActorSetup kStriatonActors[] = {
+    GYM_ACTOR(0, 0, 2), GYM_ACTOR(3, 2, 2), GYM_ACTOR(6, 4, 2),
+    GYM_ACTOR(0, 0, 2), GYM_ACTOR(3, 2, 2), GYM_ACTOR(6, 4, 2),
+    GYM_ACTOR(0, 0, 2), GYM_ACTOR(3, 2, 2), GYM_ACTOR(6, 4, 2),
+    GYM_ACTOR(9, 6, 1), GYM_ACTOR(11, 7, 1), GYM_ACTOR(13, 8, 1),
+};
+#undef GYM_ACTOR
+static const G3DSceneSetup kStriatonScene = {
+    kStriatonResources, NELEMS(kStriatonResources), kStriatonActors, NELEMS(kStriatonActors),
+};
+
+static Field *sStriatonField;
+static u16 sOpenCurtains;
+
+void vol3_striaton_init(Field *field)
+{
+    if (Field_GetPlayerStateZoneID(field) != VOL3_BW1_ZONE_STRIATON_GYM ||
+        GFL_ArcSystemGetDataMax(ARCID_GIMMICK_TBL) < 16) {
+        return;
+    }
+    FieldExpObjSystem *objects = Field_GetExpObjSystem(field);
+    LoadFieldExpandObjData(objects, &kStriatonScene, 0);
+    sStriatonField = field;
+    for (u16 i = 0; i < NELEMS(kStriatonTiles); i++) {
+        SRTMatrix *matrix = FieldExpObj_GetActorMatrixPtr(objects, 0, i);
+        matrix->translation.x = (kStriatonTiles[i].x << 16) + 0x8000;
+        matrix->translation.z = (kStriatonTiles[i].z << 16) + 0x8000;
+        for (u16 j = 0; j < kStriatonActors[i].animationCount; j++) {
+            FieldExpObjAnim *anim = FieldExpObj_GetAnimInfo(objects, 0, i, j);
+            FieldExpObj_SetAnim(objects, 0, i, j, TRUE);
+            FieldExpObjAnim_SetLooped(anim, FALSE);
+            FieldExpObjAnim_SetPaused(anim, TRUE);
+        }
+    }
+    /* Continuing inside the gym can skip the map's curtain setup script. */
+    GameData *gd = GSYS_GetGameData(Field_GetGameSystem(field));
+    u16 progress = *EventWork_GetWorkPtr(GameData_GetEventWork(gd), 0x4082);
+    static const u8 masks[] = {0, 0, 1, 3, 7, 7};
+    vol3_striaton_restore(progress < NELEMS(masks) ? masks[progress] : 0);
+}
+
+void vol3_striaton_end(Field *field)
+{
+    if (field == sStriatonField) {
+        FieldExpObj_FreeScene(Field_GetExpObjSystem(field), 0);
+        sStriatonField = NULL;
+    }
+}
+
+BOOL vol3_striaton_blocked(Field *field, s16 x, s16 z, u16 dir)
+{
+    /* Allow a player saved beyond an unsolved curtain in an older build to walk back. */
+    if (field == sStriatonField && dir == DIR_UP && x >= 9 && x <= 15) {
+        for (u16 i = 0; i < 3; i++) {
+            if (z == kStriatonTiles[9 + i].z && !(sOpenCurtains & (1u << i))) {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+void vol3_striaton_restore(u16 mask)
+{
+    if (!sStriatonField) {
+        return;
+    }
+    FieldExpObjSystem *objects = Field_GetExpObjSystem(sStriatonField);
+    sOpenCurtains = mask & 7;
+    for (u16 i = 0; i < 3; i++) {
+        FieldExpObjAnim *anim = FieldExpObj_GetAnimInfo(objects, 0, 9 + i, 0);
+        FieldExpObjAnim_SetPaused(anim, TRUE);
+        FieldExpObj_SetAnimFrame(objects, 0, 9 + i, 0,
+                                 (sOpenCurtains & (1u << i)) ? FieldExpObjAnim_GetLastFrame(anim) : 0);
+    }
+}
+
+void vol3_striaton_open(u16 row)
+{
+    if (sStriatonField && row < 3) {
+        FieldExpObjSystem *objects = Field_GetExpObjSystem(sStriatonField);
+        sOpenCurtains |= 1u << row;
+        FieldExpObjAnim_SetPaused(FieldExpObj_GetAnimInfo(objects, 0, 9 + row, 0), FALSE);
+    }
+}
+
+void vol3_striaton_switch(u16 button, BOOL pressed)
+{
+    if (!sStriatonField || button >= 9) {
+        return;
+    }
+    FieldExpObjSystem *objects = Field_GetExpObjSystem(sStriatonField);
+    for (u16 j = 0; j < kStriatonActors[button].animationCount; j++) {
+        FieldExpObjAnim *anim = FieldExpObj_GetAnimInfo(objects, 0, button, j);
+        FieldExpObj_SetAnimFrame(objects, 0, button, j, 0);
+        FieldExpObjAnim_SetPaused(anim, !pressed);
+    }
+}
 
 /*
  * BW1 Castelia Gym (zone 1309): All 7 honey walls (z=33, 29, 25, 21, 17)
@@ -279,8 +374,10 @@ void vol3_bw1_gyms_tick(Field *field)
     /* Check A-button interaction on the Act I spread legendary static shrines. */
     vol3_bw1_statics_tick(field);
 
-    if (zoneId != VOL3_BW1_ZONE_STRIATON_GYM &&
-        zoneId != VOL3_BW1_ZONE_NACRENE_GYM &&
+    if (field == sStriatonField) {
+        FieldExpObj_StepAllAnimations(Field_GetExpObjSystem(field));
+    }
+    if (zoneId != VOL3_BW1_ZONE_NACRENE_GYM &&
         zoneId != VOL3_BW1_ZONE_CASTELIA_GYM &&
         zoneId != VOL3_BW1_ZONE_DRIFTVEIL_GYM &&
         zoneId != VOL3_BW1_ZONE_MISTRALTON_GYM &&
@@ -318,9 +415,6 @@ void vol3_bw1_gyms_tick(Field *field)
     sLastZ = pos.z;
 
     switch (zoneId) {
-    case VOL3_BW1_ZONE_STRIATON_GYM:
-        check_pad_table(player, actor, &pos, kStriatonPads, (u32)(sizeof(kStriatonPads) / sizeof(kStriatonPads[0])));
-        break;
     case VOL3_BW1_ZONE_NACRENE_GYM:
         /* Secret bookshelf passage at (11..12, 11) genuinely warps into Lenora's Basement (zone 1299, x=5, z=17). */
         if ((pos.x == 11 || pos.x == 12) && pos.z == 11 &&

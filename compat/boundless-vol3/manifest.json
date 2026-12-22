@@ -23,7 +23,8 @@
     "patches/0014-bw1-route-gates.patch",
     "patches/0015-reunion.patch",
     "patches/0016-protect-celebi.patch",
-    "patches/0017-regional-habitats.patch"
+    "patches/0017-regional-habitats.patch",
+    "patches/0018-striaton-gym.patch"
   ],
   "files": [
     {

@@ -1632,7 +1632,7 @@ def build_vol3_pak(
     stats["a/1/6/8"] = {"hilbert_from": 35, "bytes": save_narc(vol2, "a/1/6/8", intro)}
 
     # 11c. Merge BW1 Field Gimmick Table (BW1 a/1/0/1 -> BB2 a/1/0/2 ARCID_GIMMICK_TBL)
-    # Activates all 8 BW1 Gym gimmicks (Striaton..Opelucid), Skyarrow/Tubeline bridges,
+    # Map supported BW1 gimmicks, Skyarrow/Tubeline bridges,
     # Route Gates, Chargestone Cave, League Statues/Lift, Battle Subway, and Nuvema.
     BW1_TO_BW2_GIMMICK_ID = {
         1: 1,   # Skyarrow Bridge
@@ -1663,7 +1663,11 @@ def build_vol3_pak(
         if mapped_gim is not None:
             gim_v2.extend(struct.pack("<II", b1_zone + VOL3_BW1_ZONE_BASE, mapped_gim))
             gim_added += 1
-    stats["a/1/0/2"] = {"added": gim_added, "bytes": save_narc(vol2, "a/1/0/2", [bytes(gim_v2)])}
+    # Keep the zone table in member zero. The Striaton scene loads members 1..15.
+    striaton = load_narc(bw1, "a/1/2/2")
+    if [m[:4] for m in striaton] != [b"BMD0", b"BCA0", b"BTA0"] * 3 + [b"BMD0", b"BCA0"] * 3:
+        raise ValueError("Unexpected BW1 Striaton Gym scene layout")
+    stats["a/1/0/2"] = {"added": gim_added, "bytes": save_narc(vol2, "a/1/0/2", [bytes(gim_v2), *striaton])}
 
     # 12. ZoneData (a/0/1/2 single entry of 48-byte records)
     zd_v2 = load_narc(vol2, "a/0/1/2")[0]
