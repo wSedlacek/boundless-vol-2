@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { flushSync } from 'svelte';
   import { fromStore } from 'svelte/store';
   import { activeActChapter } from '$lib/guide-pages';
   import ChapterList from '$lib/components/guide/ChapterList.svelte';
@@ -22,38 +23,61 @@
   const chIdx = $derived(section.index);
   const currentChapter = fromStore(activeActChapter);
   const content = $derived(ch && currentChapter.current === section.id ? chapterContent(ch, chIdx) : undefined);
-  // Keep deep links synchronous. At the chapter top only the plate and objectives are initially visible.
-  const progressive = $derived(
-    content && !location.hash && document.documentElement.dataset['bootSection'] === section.id,
-  );
-  let limit = $derived(progressive ? 0 : Infinity);
+  let range = $derived(content ? { start: 0, end: 0 } : undefined);
 
   function appendBlocks(node: HTMLElement) {
-    if (!progressive || !content) {
+    if (!content) {
       return;
     }
     const total = content.blocks.length;
+    let pin: (() => boolean) | undefined;
+    let rounding = 0;
     let frame = requestAnimationFrame(append);
-    function finish() {
-      cancelAnimationFrame(frame);
-      node.removeEventListener('guide:materialize', finish);
-      limit = Infinity;
-      frame = requestAnimationFrame(() => _syncTrkRoot(node));
+    function materialize(event: Event) {
+      const target = (event as CustomEvent<{ block: number; pin: () => boolean }>).detail;
+      const index = target.block;
+      if (range && index >= range.start && index < range.end) {
+        return;
+      }
+      pin = target.pin;
+      rounding = 0;
+      range = { start: index, end: index + 1 };
     }
     function append() {
-      if (document.documentElement.dataset['bootHash']) {
-        frame = requestAnimationFrame(append);
-      } else if (limit + 1 >= total) {
-        finish();
-      } else {
-        limit++;
-        frame = requestAnimationFrame(append);
+      if (!range) {
+        return;
       }
+      const { start, end } = range;
+      if (start === 0 && end === total) {
+        node.removeEventListener('guide:materialize', materialize);
+        _syncTrkRoot(node);
+        return;
+      }
+      if (!document.documentElement.dataset['bootHash']) {
+        if (start && (end === total || (end - start) % 2 === 0)) {
+          // WebKit has no native scroll anchoring. Preserve the current reading position as earlier cards arrive.
+          const first = node.querySelector(':scope > .ch-bento')?.nextElementSibling;
+          const top = first?.getBoundingClientRect().top;
+          flushSync(() => {
+            range = { start: start - 1, end };
+          });
+          if (pin?.()) {
+            rounding = 0;
+          } else if (first && top !== undefined && top < window.innerHeight && window.scrollY > 0) {
+            const target = window.scrollY + first.getBoundingClientRect().top - top + rounding;
+            window.scrollTo({ top: target, behavior: 'instant' });
+            rounding = target - window.scrollY;
+          }
+        } else {
+          range = { start, end: end + 1 };
+        }
+      }
+      frame = requestAnimationFrame(append);
     }
-    node.addEventListener('guide:materialize', finish);
+    node.addEventListener('guide:materialize', materialize);
     return () => {
       cancelAnimationFrame(frame);
-      node.removeEventListener('guide:materialize', finish);
+      node.removeEventListener('guide:materialize', materialize);
     };
   }
 
@@ -105,7 +129,7 @@
       <ChapterList title="Field Notes &amp; Milestones" entries={ch.highlights} />
     </div>
 
-    {#each content.blocks.slice(0, limit) as item (item.key)}
+    {#each content.blocks.slice(range?.start, range?.end) as item (item.key)}
       {#if item.kind === 'stage'}
         <WalkthroughStage stage={item.stage} id={item.id} />
       {:else if item.kind === 'backtrack'}
