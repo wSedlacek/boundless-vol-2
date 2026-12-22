@@ -15,6 +15,7 @@ import {
   getIdMapSync,
   fetchSectionChunk,
   fetchBlockPack,
+  prefetchBlockPack,
   prefetchSectionChunk,
 } from '../data';
 import { ensureTutorsLoaded, ensureWildHeldLoaded } from '../extras-data';
@@ -26,6 +27,7 @@ import type { GuideRoute } from '../router';
 import { resolveGrottoAnchor } from '../specific-anchors';
 import { computeStickyHeaderOffset } from '../sticky-scroll';
 import { computeTopMenuPosition } from '../topbar-dropdown';
+import { loadGiftCards } from '../vol3-gifts';
 import { warmChapterArt } from './chapter-art';
 import { isHtmlImageElement } from './engine-context';
 import type { GuideEngineContext, JourneyController } from './engine-context';
@@ -42,10 +44,21 @@ import {
 function warmChapterPage(id: string | undefined): void {
   const chunk = id && document.getElementById(id)?.dataset['chunk'];
   if (chunk) {
-    prefetchSectionChunk(chunk);
+    // The first block opens with the chapter, so its data is needed just as soon.
+    void fetchSectionChunk(chunk).then(
+      ({ packs }) => {
+        if (packs?.[0]) {
+          prefetchBlockPack(packs[0].url);
+        }
+      },
+      () => {}, // Visible requests own retries and error UI.
+    );
   }
   if (id) {
     warmChapterArt(id);
+  }
+  if (id === 'ch-1' && appState.edition === 'vol3') {
+    loadGiftCards().catch(() => {});
   }
 }
 

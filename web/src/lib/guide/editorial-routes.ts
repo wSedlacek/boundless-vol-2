@@ -1685,10 +1685,11 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
     const host = doc.createElement('div');
     host.className = 'v2-tr-party-host [container-type:inline-size] w-full';
     const grid = doc.createElement('div');
+    // WebKit lays out container-query cards several times inside a grid, so stack them with flex.
     grid.className =
       mons.length >= 2
-        ? 'v2-tr-party-grid grid grid-cols-1 @[680px]:grid-cols-2 gap-px bg-[var(--border)]'
-        : 'v2-tr-party-grid grid grid-cols-1 gap-px bg-[var(--border)]';
+        ? 'v2-tr-party-grid flex flex-col @[680px]:grid @[680px]:grid-cols-2 gap-px bg-[var(--border)]'
+        : 'v2-tr-party-grid flex flex-col gap-px bg-[var(--border)]';
     const hasTrailingOdd = mons.length >= 3 && mons.length % 2 === 1;
     mons.forEach((mon, idx) => {
       if (hasTrailingOdd && idx === mons.length - 1) {

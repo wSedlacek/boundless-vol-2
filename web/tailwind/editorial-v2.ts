@@ -1332,13 +1332,15 @@ export default [
 
   ['.v2-rf-bot', 'grid grid-cols-1 bg-[var(--border)] gap-px'],
   ['.v2-rf-bot.is-stacked, .v2-rf-bot.is-single', 'grid-cols-1!'],
+  // A single column must stay `auto`. A count of 1 still starts multi-column layout, and with
+  // container-query cards inside, WebKit takes hundreds of milliseconds to lay out one route.
   [
     '.v2-rf-bot.is-stacked .v2-tr-rows, .v2-rf-bot.is-single .v2-tr-rows',
-    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background!',
+    'block! [column-count:auto]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background!',
   ],
   [
     '.v2-rf-bot.is-stacked .v2-tr-rows:not(:has(> .rt-card:nth-child(2))), .v2-rf-bot.is-single .v2-tr-rows:not(:has(> .rt-card:nth-child(2)))',
-    'lg:[column-count:1]!',
+    'lg:[column-count:auto]!',
   ],
   ['.v2-rf-bot:not(.is-stacked):not(.is-single) .v2-tr-rows', 'flex! flex-col! gap-3! p-3! bg-background!'],
   [
@@ -2007,11 +2009,11 @@ export default [
   ],
   [
     '.gym-lead-card > .rs-tr-grid, .gym-tr-box > .rs-tr-grid',
-    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
+    'block! [column-count:auto]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
   ],
   [
     '.gym-lead-card > .rs-tr-grid:not(:has(> .rt-card:nth-child(2))), .gym-tr-box > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))',
-    'lg:[column-count:1]!',
+    'lg:[column-count:auto]!',
   ],
   [
     '.gym-lead-card > .rs-tr-grid > .rt-card, .gym-tr-box > .rs-tr-grid > .rt-card',
@@ -2028,10 +2030,10 @@ export default [
   ['.rs-tr-wrap:not(.v2-bot-col) > .rs-tr-hdr', 'border-t-0!'],
   [
     '.rs-tr-wrap > .rs-tr-grid',
-    'block! [column-count:1]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
+    'block! [column-count:auto]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
   ],
-  ['.rs-tr-wrap > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))', 'lg:[column-count:1]!'],
-  ['.wm-reuse .rs-tr-wrap > .rs-tr-grid', '[column-count:1]! lg:[column-count:1]! [padding:0]!'],
+  ['.rs-tr-wrap > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))', 'lg:[column-count:auto]!'],
+  ['.wm-reuse .rs-tr-wrap > .rs-tr-grid', '[column-count:auto]! lg:[column-count:auto]! [padding:0]!'],
   [
     '.rs-tr-wrap > .rs-tr-grid > .rt-card',
     'flex! flex-col! w-full! [margin:12px_0_0]! first:mt-0! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
