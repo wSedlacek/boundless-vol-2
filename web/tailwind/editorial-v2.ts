@@ -1967,7 +1967,7 @@ export default [
   ],
   ['.v2-mb-hero-col', 'flex flex-col min-w-0 bg-background'],
   ['.v2-mb-stage', 'relative pt-3.5 px-4 pb-3 overflow-hidden bg-background min-h-0'],
-  ['.v2-mb-telemetry', 'flex flex-col min-w-0 bg-card min-h-0'],
+  ['.v2-mb-telemetry', 'flex grow flex-col min-w-0 bg-card min-h-0'],
   ['.v2-mb-plate .v2-scout-band', 'flex-1 justify-start gap-2.5'],
   ['.v2-mb-art', 'w-auto! h-auto! max-w-[190px]! max-h-[220px]! [margin:0_14px_4px_-4px]! [shape-margin:14px]!'],
   ['.v2-mb-plate.is-compact-hero .v2-mb-stage', 'pt-3! px-3.5! pb-2.5! gap-2!'],
