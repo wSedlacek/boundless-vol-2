@@ -119,9 +119,17 @@ int main(int argc, char **argv) {
         for (unsigned i = 0; i < VOL3_BW1_TRAINER_COUNT; ++i) {
             assert(vol3_bw1_global_entry(start, start + VOL3_BW1_TRAINER_BASE + i) == i);
         }
-        assert(vol3_bw1_global_entry(start, start + 1340) == 0);
+        for (unsigned id = 1340; id <= 1343; ++id) {
+            assert(vol3_uses_act_one_trainer_data(id));
+            assert(!VOL3_IS_BW1_TRAINER(id));
+            assert(vol3_bw1_global_entry(start, start + id) == 0);
+        }
         assert(vol3_bw1_global_entry(start, start + 616) == 616);
     }
+    assert(!vol3_uses_act_one_trainer_data(1339));
+    assert(vol3_uses_act_one_trainer_data(1344));
+    assert(vol3_uses_act_one_trainer_data(1959));
+    assert(!vol3_uses_act_one_trainer_data(1960));
     assert(vol3_bw1_global_entry(7000, 7042) == 42);
 
     assert(argc == 2);
