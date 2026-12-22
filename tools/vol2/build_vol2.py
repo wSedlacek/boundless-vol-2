@@ -26,7 +26,7 @@ if _ROOT not in sys.path:
 
 from tools.nds.build_patch import (
     TWL_ORIG_ARM9I_OFF, TWL_ORIG_TOTAL_END, TWL_NEW_BASE, TWL_SHIFT_DELTA,
-    crc16_modbus, patch_gen5_text_table,
+    crc16_modbus, patch_gen5_text_table, patch_intro_text,
 )
 from tools.vol2.vol2_abilities import install_ability_rules, ABILITY_DESCRIPTIONS
 from tools.vol2.vol2_lib import (
@@ -419,10 +419,11 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
     n002.files[396] = patch_gen5_dialogue_table(bytes(n002.files[396]), {
         312: "Eelevate, huh... Pokémon with this Ability float, so they are immune to most Ground-type moves. What's more... When it knocks out a Pokémon, its highest stat goes up.",
     })
+    n002.files[54] = patch_intro_text(bytes(n002.files[54]), 'II')
     n002.files[375] = patch_gen5_text_table(bytes(n002.files[375]), ABILITY_DESCRIPTIONS)
     rom.files[fid_002] = n002.save()
     print(
-        f'  Patched a/0/0/2[63,375,396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
+        f'  Patched a/0/0/2[54,63,375,396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
         f'+ {len(dex_ov_450)} Mega form names/heights/weights + Psyshock/Eelevate descriptions updated'
     )
 

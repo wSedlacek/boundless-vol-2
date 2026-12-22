@@ -20,7 +20,7 @@ from tools.nds.build_patch import (
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
     remap_def_move_addr, load_ost_patch_data, build_ost_pwt, build_ost_sdat, extract_autoloads,
     DEF_OV168_BG_START, DEF_OV168_BG_END, DEF_OV168_BG_LOAD_BL,
-    ABILITY_DESC_UPDATES, INTRO_BW1_TEXT_UPDATES, KEY_SYSTEM_UNLOCK_TEXT_UPDATES,
+    ABILITY_DESC_UPDATES, patch_intro_text, KEY_SYSTEM_UNLOCK_TEXT_UPDATES,
     START_MENU_TEXT_UPDATES, MOVE_DESC_TYPO_UPDATES, POKEDEX_TRUNCATED_ENTRY_FIXES,
     DIALOGUE_TYPO_FIXES_003_170, GOLDENROD_RADIO_TOWER_SCRIPT_IDX,
     load_deluxe_dialogue_polish,
@@ -681,9 +681,9 @@ def main():
             assert bytes(n002_enh.files[16]) == expected_16, 'a/0/0/2[16] missing battle move-use strings mismatch!'
             _verify_gen5_forward_key(bytes(n002_enh.files[16]), [99, 560 * 3, 657 * 3, 918 * 3], 'a/0/0/2[16]')
         elif idx == 54:
-            expected_54 = patch_gen5_text_table(bytes(n002_col.files[54]), INTRO_BW1_TEXT_UPDATES)
-            assert bytes(n002_enh.files[54]) == expected_54, 'a/0/0/2[54] BW1 intro trainer prompt mismatch!'
-            _verify_gen5_forward_key(bytes(n002_enh.files[54]), [11, 40, 41, 49, 50], 'a/0/0/2[54]')
+            expected_54 = patch_intro_text(bytes(n002_col.files[54]), 'II' if with_vol2 else 'I')
+            assert bytes(n002_enh.files[54]) == expected_54, 'a/0/0/2[54] intro greeting or trainer prompt mismatch!'
+            _verify_gen5_forward_key(bytes(n002_enh.files[54]), [6, 11, 40, 41, 49, 50], 'a/0/0/2[54]')
         elif idx == 375:
             expected_375 = patch_gen5_text_table(bytes(n002_col.files[375]), ABILITY_DESCRIPTIONS if with_vol2 else ABILITY_DESC_UPDATES)
             assert bytes(n002_enh.files[375]) == expected_375, 'a/0/0/2[375] ability description mismatch!'

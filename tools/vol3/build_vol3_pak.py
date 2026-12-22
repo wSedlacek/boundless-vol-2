@@ -35,6 +35,7 @@ import ndspy.narc  # noqa: E402
 import ndspy.rom  # noqa: E402
 
 from builder.pack import write_pak  # noqa: E402
+from tools.nds.build_patch import patch_intro_text  # noqa: E402
 from tools.vol3.field_events import audit_events, map_events  # noqa: E402
 from tools.vol3.cameos import GUESTS, place_guests  # noqa: E402
 from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, reunion_bosses  # noqa: E402
@@ -1388,6 +1389,7 @@ def build_vol3_pak(
 
     sys_txt_v2 = load_narc(vol2, "a/0/0/2")
     sys_txt_b1 = load_narc(bw1, "a/0/0/2")
+    sys_txt_v2[54] = patch_intro_text(sys_txt_v2[54], "III")
 
     # FieldTradeInput_Create selects this suffix in Act I. The offer's two
     # message indices are relative to BW1's own nickname and OT bank.
