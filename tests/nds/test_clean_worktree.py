@@ -1,0 +1,69 @@
+"""Exercise the checked-in settle action against disposable Git checkouts."""
+import json
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class SettleCleanupTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.main = Path(temp.name) / "main"
+        self.linked = Path(temp.name) / "linked tree"
+        self.main.mkdir()
+
+        def git(*args):
+            subprocess.run(["git", *args], cwd=self.main, check=True, capture_output=True)
+
+        git("init", "-q")
+        (self.main / "tools").mkdir()
+        shutil.copy(ROOT / "tools/clean_worktree.py", self.main / "tools")
+        (self.main / "build/host").mkdir(parents=True)
+        (self.main / "build/host/tracked").touch()
+        (self.main / ".gitignore").write_text("build/\nweb/node_modules/\nrelay/target/\n")
+        git("add", ".")
+        git("add", "-f", "build/host/tracked")
+        git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", "fixture")
+        git("worktree", "add", "--detach", str(self.linked))
+        scripts = json.loads((ROOT / "t3.json").read_text())["scripts"]
+        action, = [script for script in scripts if script.get("runOnSettle")]
+        self.command = shlex.split(action["command"])
+
+    def test_only_generated_products_are_removed(self):
+        remove = ["build/nds/game.nds", "build/project/a.o", "build/cia-variants/a.cia",
+                  "build/handoff.json", "web/node_modules/pkg/index.js", "relay/target/lib"]
+        keep = ["web/dist/local.txt", "build/host/tracked", "build/save-collection/game.sav", "build/replays/test.png",
+                "build/workspaces/game.dsv", "build/clip_roms/.git/config", "build/debug.py", "output/release", "roms/base.nds",
+                "patches/local/source.c", "web/src/changes.ts"]
+        for name in remove + keep:
+            path = self.linked / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        subprocess.run(self.command + ["--dry-run"], cwd=self.linked, check=True, capture_output=True)
+        self.assertTrue(all((self.linked / name).exists() for name in remove))
+        for _ in range(2):
+            subprocess.run(self.command, cwd=self.linked, check=True, capture_output=True)
+        self.assertFalse(any((self.linked / name).exists() for name in remove))
+        self.assertTrue(all((self.linked / name).exists() for name in keep))
+
+    def test_main_checkout_and_symlink_targets_are_safe(self):
+        sentinel = self.main / "build/nds/keep"
+        sentinel.parent.mkdir()
+        sentinel.touch()
+        result = subprocess.run(self.command, cwd=self.main, capture_output=True)
+        self.assertNotEqual(result.returncode, 0)
+        (self.linked / "web").symlink_to(self.main / "build", target_is_directory=True)
+        (self.linked / "build/nds").symlink_to(sentinel.parent, target_is_directory=True)
+        (self.linked / "build/project").mkdir()
+        (self.linked / "build/project/link").symlink_to(sentinel.parent, target_is_directory=True)
+        (self.main / "build/dist").mkdir()
+        subprocess.run(self.command, cwd=self.linked, check=True, capture_output=True)
+        self.assertTrue(sentinel.exists())
+        self.assertTrue((self.main / "build/dist").exists())
+        self.assertTrue((self.linked / "build/nds").is_symlink())

@@ -265,7 +265,7 @@ ci-nds:
 		tests.nds.test_battle_ai_policy tests.nds.test_vol2_abilities tests.nds.test_ow_temperament \
 		tests.nds.test_local_extensions tests.nds.test_layer1_backports tests.nds.test_guide_chronology \
 		tests.nds.test_campaign_snapshot tests.nds.test_json tests.nds.test_analyze_tracked_hacks \
-		tests.nds.test_map_pathfinder tests.nds.test_battle_driver
+		tests.nds.test_map_pathfinder tests.nds.test_battle_driver tests.nds.test_clean_worktree
 
 ci-core: ci-nds
 

@@ -28,6 +28,21 @@ make base-roms      # patches clean Black 2 + patches/nds/upstream/boundless-bla
 
 When working in a linked git worktree, `tools/workspace.py` automatically discovers `roms/`, `build/upstream/`, `build/cia-tools/`, `build/save-collection/`, and `patches/local/` from the main checkout—do not duplicate ROMs into the worktree.
 
+## Settled T3 Code worktrees
+
+In **Settings → Projects → Actions**, import **Clean settled worktree builds** from
+`t3.json` once for this project. T3 runs the action on manual and automatic
+settlement in linked worktrees. Stop any builds or dev servers before settling.
+From the worktree root, preview the same cleanup with
+`python3 tools/clean_worktree.py --dry-run`.
+
+The action removes generated NDS and 3DS builds, staging directories, relay
+builds, web bundles and `web/node_modules`. Keep personal files outside those
+directories. It leaves the checkout, `roms/`, `patches/local/`, `output/`,
+shared tools, upstream imports, save collections and replays in place.
+When resuming, run `(cd web && bun install --frozen-lockfile)` for guide work
+and rebuild the native targets you need. The main checkout refuses cleanup.
+
 ## Daily builds (NDS & New 3DS)
 
 Default targets always build the clean public configuration (standard 3D backgrounds off by default, resident 3DS runtime, animated 3D Kyurem banner, 60 FPS HD intro FMVs, and pre-xBRZ `texcache.bin`):
