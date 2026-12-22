@@ -694,6 +694,20 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         id='remove_cgear_counter',
         name='Remove Collection C-Gear Encounter Counter',
         source='tools/nds/build_patch.py',  # merge_narcs also restores the counter's a/2/8/7 sprites
+        # Nothing else references these ranges; the neighbouring Static Re-roll code and state stay.
+        al6_byte_patches=(
+            (0x02232CB4, bytes.fromhex(
+                '10b50024054ba200e15c0433d058013419f61efc042cf5d110bdc04694642302f0b51e4b89b0c25c0590002a31d10125'
+                '65261b4b06a911cb11c111238021029205986d3201950095b8f79afe290019f60ffa144f002351220293310005980195'
+                '0095b8f78dfe0400002119f6fffb0221200019f68dfa200006a919f69ffa0c360121200019f6f4f910c7952ee2d1fff7'
+                'b7ff0598b9f76efd09b0f0bd0b030000bc4f23029864230213b50400b8f778fd244be35c002b03d0234b1b78002b3bd0'
+                '224be35c002b37d1fc34e4689c4233d1684601a90af69efea0422dd0009bbf2b0bd9019b252b27d8194b1c60c520c000'
+                'd3f556fafff784ff1ee01a00403a7f2a1ad801990a00283a772a15d8683b04222f2b05d8623913328a42924152420332'
+                '13000b48013b195c092903d00131c154002103e0002bf5d113bdc15401339a42fbd8d3e70e030000906423020b030000'
+                '94642302'
+            ), bytes(0x154), 'C-Gear counter code: cleared'),
+            (0x02234FBC, bytes.fromhex('0020000000200000'), bytes(8), 'C-Gear counter position: cleared'),
+        ),
         ov_byte_patches=(
             (79, 0x021EBC92, b'\x47\xf0\x1f\xf8', b'\x00\xf0\xc9\xfd', 'C-Gear actors: call original 0x021EC828'),
             (79, 0x021EC940, b'\x46\xf0\x0c\xfa', b'\xfe\xf7\x88\xff', 'C-Gear touch: call original 0x021EB854'),
