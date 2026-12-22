@@ -8,12 +8,13 @@ import { battleHeader, battleTabs, difficultySwitch, dossierButton } from '../co
 import { STAT_LABELS as STAT_SHORT_LABELS } from '../components/guide/stats';
 import { MOVE_CAT_INDEX, formatMovePower } from '../components/guide/battle-moves';
 import { BLANK_GIF, MON_IMG, TYPES, TYPE_EFF, esc, typeIconHtml } from '../assets';
-import { MOVES, getTrainerMons } from '../data';
+import { DEX_BY_PERSONAL_INDEX, MOVES, getTrainerMons } from '../data';
+import { personalIndexToNationalDex } from '../species-ids';
 import { formatGenderBadgeHtml } from '../profile/battle-wire';
 import { isElement, isHtmlElement } from '../dom-guards';
 import {
   BOSS_ACE_ART,
-  DEX_EDITORIAL_ART,
+  ART_BY_NATIONAL_DEX,
   TRAINER_PORTRAIT_ART,
   getEditorialArtUrl,
   getTrainerArtUrl,
@@ -57,7 +58,8 @@ export interface V2StatEntry {
 export interface V2RosterMon {
   readonly trMonKey: string;
   readonly slotIdx: number;
-  readonly dexId: number;
+  readonly personalIndex: number;
+  readonly nationalDex: number;
   readonly monKey: string;
   readonly name: string;
   readonly gender?: number | undefined;
@@ -83,7 +85,7 @@ interface V2PlaybookCounterChip {
 }
 
 interface V2PlaybookCounterCard {
-  readonly dexId: string;
+  readonly personalIndex: string;
   readonly monKey: string;
   readonly name: string;
   readonly ability: string;
@@ -192,7 +194,7 @@ function stripSurroundingQuotes(raw: string): string {
     .trim();
 }
 
-function resolveDexIdFromMonKey(monKey: string): number {
+function romSpeciesFromMonKey(monKey: string): number {
   const m = /^(\d+)/.exec(monKey);
   if (!m?.[1]) {
     return 0;
@@ -316,7 +318,7 @@ function parseSingleMonCard(card: HTMLElement, domIdx: number): V2RosterMon {
     }
   }
 
-  const dexId = parseLeadingInt(card.dataset['dex']) || resolveDexIdFromMonKey(monKey);
+  const personalIndex = parseLeadingInt(card.dataset['dex']) || romSpeciesFromMonKey(monKey);
   const rawDomGender = card.dataset['gender'];
   let parsedGender: number | undefined;
   if (rawDomGender === '0' || rawDomGender === '1' || rawDomGender === '2') {
@@ -331,7 +333,8 @@ function parseSingleMonCard(card: HTMLElement, domIdx: number): V2RosterMon {
   return {
     trMonKey,
     slotIdx,
-    dexId,
+    personalIndex,
+    nationalDex: personalIndexToNationalDex(personalIndex, DEX_BY_PERSONAL_INDEX),
     monKey,
     name,
     gender: parsedGender,
@@ -514,7 +517,8 @@ export function buildRosterFromDossierMons(
     out.push({
       trMonKey: k,
       slotIdx,
-      dexId: p?.d ?? domFallback?.dexId ?? resolveDexIdFromMonKey(p?.s || domFallback?.monKey || ''),
+      personalIndex: p?.i ?? domFallback?.personalIndex ?? romSpeciesFromMonKey(p?.s || domFallback?.monKey || ''),
+      nationalDex: p?.d ?? domFallback?.nationalDex ?? 0,
       monKey: p?.s || domFallback?.monKey || '',
       name: p?.n || domFallback?.name || `Slot ${slotIdx + 1}`,
       gender: monGender,
@@ -871,7 +875,7 @@ export function buildScoutingInnerHtml(
 function renderMonMediaHtml(mon: V2RosterMon, bossSlug?: string): string {
   const spriteUrl = mon.monKey ? MON_IMG[mon.monKey] || BLANK_GIF : BLANK_GIF;
   if (mon.isAce) {
-    const dexArt = mon.dexId > 0 ? DEX_EDITORIAL_ART[mon.dexId] : undefined;
+    const dexArt = ART_BY_NATIONAL_DEX[mon.nationalDex];
     const bossArt = bossSlug ? BOSS_ACE_ART[bossSlug] : undefined;
     const aceArt = dexArt ?? (bossArt && bossArt.name.toLowerCase() === mon.name.toLowerCase() ? bossArt : undefined);
     if (aceArt) {
@@ -1215,7 +1219,7 @@ export function rosterMembers(mons: readonly V2RosterMon[], bossSlug?: string, s
       },
       dossier: {
         name: mon.name,
-        dexId: mon.dexId,
+        personalIndex: mon.personalIndex,
         types: mon.types,
         abilityKey: mon.abilityKey,
         itemKey: mon.itemKey,
@@ -1311,7 +1315,7 @@ function extractCounterCardsFromContainer(container: Element): Array<V2PlaybookC
   const counters: Array<V2PlaybookCounterCard> = [];
   const seen = new Set<string>();
   container.querySelectorAll<HTMLElement>('.sol-mon[data-dex]').forEach((monCard) => {
-    const dexId = monCard.dataset['dex'] || '';
+    const personalIndex = monCard.dataset['dex'] || '';
     const img = monCard.querySelector<HTMLImageElement>('img[data-mon]');
     const monKey = img?.dataset['mon'] || '';
     const abEl = monCard.querySelector<HTMLElement>('.sol-ab[data-ab-link]');
@@ -1335,11 +1339,11 @@ function extractCounterCardsFromContainer(container: Element): Array<V2PlaybookC
     const moveChips = extractCounterMoveChips(mvsEl);
     const movesHtml = cleanPlaybookFragmentHtml(mvsEl?.innerHTML);
     const roleHtml = cleanPlaybookFragmentHtml(monCard.querySelector<HTMLElement>('.sol-role')?.innerHTML);
-    const key = `${dexId}:${monName.toLowerCase()}`;
-    if (dexId && monName && !seen.has(key)) {
+    const key = `${personalIndex}:${monName.toLowerCase()}`;
+    if (personalIndex && monName && !seen.has(key)) {
       seen.add(key);
       counters.push({
-        dexId,
+        personalIndex,
         monKey,
         name: monName,
         ability,
@@ -1774,11 +1778,11 @@ function renderCounterCardHtml(counter: V2PlaybookCounterCard, ctx?: EditorialHy
   return (
     '<article class="v2-counter-card">' +
     '<div class="v2-cc-top">' +
-    `<button type="button" class="v2-cc-spr-btn" data-dex="${esc(counter.dexId)}" title="Open ${esc(counter.name)} Pokédex entry">` +
+    `<button type="button" class="v2-cc-spr-btn" data-dex="${esc(counter.personalIndex)}" title="Open ${esc(counter.name)} Pokédex entry">` +
     `<img class="ed-pixel-sprite v2-cc-spr" src="${esc(spr)}"${dataMonAttr} alt="${esc(counter.name)}" width="36" height="36" loading="lazy" decoding="async">` +
     '</button>' +
     '<div class="v2-cc-id">' +
-    `<button type="button" class="v2-cc-mon" data-dex="${esc(counter.dexId)}" title="Open ${esc(counter.name)} Pokédex entry">` +
+    `<button type="button" class="v2-cc-mon" data-dex="${esc(counter.personalIndex)}" title="Open ${esc(counter.name)} Pokédex entry">` +
     `<strong class="v2-cc-name">${esc(counter.name)}</strong>` +
     '</button>' +
     metaRowHtml +

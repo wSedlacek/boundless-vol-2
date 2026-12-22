@@ -148,7 +148,7 @@ export function mountBattle(
           counters: plan.counters.map((c) => {
             const mon = getVol3SpeciesMeta(c.species);
             return {
-              dexId: String(mon?.i ?? ''),
+              personalIndex: String(mon?.i ?? ''),
               monKey: mon?.s ?? '',
               name: c.species,
               ability: c.ability,

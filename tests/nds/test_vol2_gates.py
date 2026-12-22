@@ -541,8 +541,8 @@ class TestVol2Gates(unittest.TestCase):
         n021 = ndspy.narc.NARC(self.rom.getFileByName('a/0/2/1'))
         ls_cfg = json.loads((DATA_DIR / 'balance_learnsets.json').read_text(encoding='utf-8'))
         for ls in ls_cfg['learnsets']:
-            sid = self.lut.species_id(ls['species'])
-            lidx = rl.get_personal_entry_idx(n016, sid, int(ls.get('form', 0)))
+            rom_species = self.lut.rom_species(ls['species'])
+            lidx = rl.personal_index_for(n016, rom_species, int(ls.get('form', 0)))
             pr = n016.files[lidx]
             _, trimmed = rl.patch_learnset_detailed(
                 bytes(n018.files[lidx]), ls['add_moves'], self.lut, n021=n021, mon_types=(pr[6], pr[7]),
@@ -1608,7 +1608,7 @@ class TestVol2Gates(unittest.TestCase):
             ('Klinklang', 'Discharge', 41, (44,)),
         ):
             with self.subTest(species=species):
-                raw = sets.files[self.lut.species_id(species)]
+                raw = sets.files[self.lut.rom_species(species)]
                 mid = self.lut.move_id(move)
                 self.assertNotIn(mid, rl.read_levelup_moves(raw, level - 1))
                 self.assertIn(mid, rl.read_levelup_moves(raw, level))
@@ -1616,13 +1616,13 @@ class TestVol2Gates(unittest.TestCase):
                     self.assertIn(mid, capture_moves(raw, cap))
         evolutions = ndspy.narc.NARC(rom.getFileByName('a/0/1/9'))
         for source, target, level in [('Klink', 'Klang', 30), ('Klang', 'Klinklang', 44)]:
-            record = evolutions.files[self.lut.species_id(source)]
-            self.assertIn((4, level, self.lut.species_id(target)), struct.iter_unpack('<HHH', record))
+            record = evolutions.files[self.lut.rom_species(source)]
+            self.assertIn((4, level, self.lut.rom_species(target)), struct.iter_unpack('<HHH', record))
 
     def test_31_mega_evolution_parity(self):
         """Verify Law 5f: all 128 Mega forms synced across a/0/6/5[1017], a/0/1/6, a/0/1/8, and TML1."""
         from tools.vol2.vol2_lib import (
-            BB2Lookup, get_personal_entry_idx, parse_mega_table, read_personal,
+            BB2Lookup, personal_index_for, parse_mega_table, read_personal,
             build_ext_tm_bit_map, read_tml1_compat,
         )
         from research.scripts.ingest_nds_roms import TYPES
@@ -1640,14 +1640,14 @@ class TestVol2Gates(unittest.TestCase):
         recs = parse_mega_table(bytes(n065.files[rl.MEGA_TABLE_FILE_IDX]), lut)
         by_key = {}
         for r in recs:
-            by_key.setdefault((r['species_id'], r['form']), r)
+            by_key.setdefault((r['rom_species'], r['form']), r)
         self.assertEqual(len(by_key), 128)
 
         # Spot-check iconic & upgraded Mega abilities, types, and stats in compiled ROM
         # 1. Mega Blastoise: Mega Launcher, Water/Steel, HP preserved (79), BST 640
-        bl_id = lut.species_id('Blastoise')
-        bl_p0 = get_personal_entry_idx(n016_rx, bl_id, 0)
-        bl_pf = get_personal_entry_idx(n016_rx, bl_id, 1)
+        bl_id = lut.rom_species('Blastoise')
+        bl_p0 = personal_index_for(n016_rx, bl_id, 0)
+        bl_pf = personal_index_for(n016_rx, bl_id, 1)
         bl_m = read_personal(bytes(n016_rx.files[bl_pf]))
         self.assertEqual(lut.ability_names[by_key[(bl_id, 1)]['ability_id']], 'Mega Launcher')
         self.assertEqual(lut.ability_names[bl_m['ability1']], 'Mega Launcher')
@@ -1664,17 +1664,17 @@ class TestVol2Gates(unittest.TestCase):
             ('Charizard', 2, 'Drought'),
             ('Eelektross', 1, 'Eelevate'),
         ):
-            sid = lut.species_id(sp_nm)
-            self.assertEqual(lut.ability_names[by_key[(sid, fm)]['ability_id']], exp_ab)
-            pf = get_personal_entry_idx(n016_rx, sid, fm)
+            rom_species = lut.rom_species(sp_nm)
+            self.assertEqual(lut.ability_names[by_key[(rom_species, fm)]['ability_id']], exp_ab)
+            pf = personal_index_for(n016_rx, rom_species, fm)
             pr = read_personal(bytes(n016_rx.files[pf]))
             self.assertEqual(lut.ability_names[pr['ability1']], exp_ab)
             self.assertEqual(lut.ability_names[pr['ability_hidden']], exp_ab)
 
         # 3. Exhaustive parity across all 128 Megas (HP delta, abilities, learnset, TM01-95, TML1 against true base_form u0)
         for (sp, fm), r in by_key.items():
-            p0 = get_personal_entry_idx(n016_rx, sp, int(r.get('u0', 0)))
-            pf = get_personal_entry_idx(n016_rx, sp, fm)
+            p0 = personal_index_for(n016_rx, sp, int(r.get('u0', 0)))
+            pf = personal_index_for(n016_rx, sp, fm)
             b0_r = read_personal(bytes(n016_rx.files[p0]))
             mf_r = read_personal(bytes(n016_rx.files[pf]))
             b0_v = read_personal(bytes(n016_bs.files[p0]))
@@ -1687,9 +1687,9 @@ class TestVol2Gates(unittest.TestCase):
 
         # 4. Mega-ability move synergies compiled (Pixilate Hyper Voice on Gardevoir & Altaria, etc.)
         for sp_nm, mv_nm in (('Gardevoir', 'Hyper Voice'), ('Altaria', 'Hyper Voice'), ('Pinsir', 'Quick Attack')):
-            sid = lut.species_id(sp_nm)
+            rom_species = lut.rom_species(sp_nm)
             mid = lut.move_id(mv_nm)
-            raw = bytes(n018_rx.files[sid])
+            raw = bytes(n018_rx.files[rom_species])
             mids = {struct.unpack_from('<HH', raw, o)[0] for o in range(0, len(raw) - 3, 4)}
             self.assertIn(mid, mids, f'{sp_nm} missing {mv_nm} in compiled a/0/1/8')
 
@@ -1758,11 +1758,11 @@ class TestVol2Gates(unittest.TestCase):
         n016 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
         scr_evs = extract_scripted_encounters(rx_rom, lut, n016)
         self.assertFalse(
-            any(e['kind'] == 'gift' and e['scr_id'] == 478 and e['species_id'] == 1 for e in scr_evs),
+            any(e['kind'] == 'gift' and e['scr_id'] == 478 and e['rom_species'] == 1 for e in scr_evs),
             'Phantom Bulbasaur gift leaked from scr_478 temp var 0x8024!',
         )
         self.assertEqual(
-            sorted((e['species_id'], e['level']) for e in scr_evs if e['kind'] == 'gift' and e['scr_id'] == 478),
+            sorted((e['rom_species'], e['level']) for e in scr_evs if e['kind'] == 'gift' and e['scr_id'] == 478),
             [(1001, 66), (1002, 66)],
         )
 
@@ -2158,8 +2158,8 @@ class TestVol2Gates(unittest.TestCase):
         ls_cfg = _ORIG_LOAD_JSON('balance_learnsets.json', {'learnsets': []})
         sp_cfg = json.loads((DATA_DIR / 'balance_species.json').read_text(encoding='utf-8'))
         for spec in sp_cfg.get('species', []):
-            pidx = rl.get_personal_entry_idx(n016, self.lut.species_id(spec['species']), int(spec.get('form', 0)))
-            n016.files[pidx] = rl.write_personal(bytes(n016.files[pidx]), spec, self.lut)
+            personal_index = rl.personal_index_for(n016, self.lut.rom_species(spec['species']), int(spec.get('form', 0)))
+            n016.files[personal_index] = rl.write_personal(bytes(n016.files[personal_index]), spec, self.lut)
         for species, need_move, need_lv in (
             ('Tepig', 'Tackle', 1), ('Tepig', 'Flame Wheel', 12), ('Emboar', 'Ember', 1), ('Emboar', 'Tackle', 1),
             ('Blitzle', 'Temper Flare', 1),
@@ -2167,7 +2167,7 @@ class TestVol2Gates(unittest.TestCase):
             ('Squirtle', 'Bubble', 7), ('Oshawott', 'Water Pulse', 7), ('Eevee', 'Tackle', 1),
         ):
             entry = next(e for e in ls_cfg['learnsets'] if e.get('species') == species and int(e.get('form', 0)) == 0)
-            lidx = rl.get_personal_entry_idx(n016, self.lut.species_id(species), 0)
+            lidx = rl.personal_index_for(n016, self.lut.rom_species(species), 0)
             pr = n016.files[lidx]
             patched, _ = rl.patch_learnset_detailed(
                 bytes(n018.files[lidx]), entry.get('add_moves', []), self.lut,
@@ -2177,7 +2177,7 @@ class TestVol2Gates(unittest.TestCase):
             self.assertIn((need_lv, need_move), learned, f'{species} lost early {need_move} at Lv {need_lv}: {sorted(learned)}')
 
         tepig_entry = next(e for e in ls_cfg['learnsets'] if e.get('species') == 'Tepig' and int(e.get('form', 0)) == 0)
-        tepig_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Tepig'), 0)
+        tepig_idx = rl.personal_index_for(n016, self.lut.rom_species('Tepig'), 0)
         tepig_pr = n016.files[tepig_idx]
         tepig_kit = rl.law8z_kit_from_personal(rl.read_personal(bytes(tepig_pr)), self.lut)
         tepig_patched, _ = rl.patch_learnset_detailed(
@@ -2190,7 +2190,7 @@ class TestVol2Gates(unittest.TestCase):
         self.assertIn('Flame Wheel', tepig_moves)
         self.assertIn('Defense Curl', tepig_moves)
         self.assertIn('Rollout', tepig_moves)
-        blitzle_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Blitzle'), 0)
+        blitzle_idx = rl.personal_index_for(n016, self.lut.rom_species('Blitzle'), 0)
         blitzle_pr = n016.files[blitzle_idx]
         blitzle_kit = rl.law8z_kit_from_personal(rl.read_personal(bytes(blitzle_pr)), self.lut)
         blitzle_entry = next(e for e in ls_cfg['learnsets'] if e.get('species') == 'Blitzle' and int(e.get('form', 0)) == 0)
@@ -2232,7 +2232,7 @@ class TestVol2Gates(unittest.TestCase):
             ('Bruxish', 0, 'Aqua Fang', 48),
         ):
             entry = next((e for e in ls_cfg['learnsets'] if e.get('species') == species and int(e.get('form', 0)) == form), {'add_moves': []})
-            lidx = rl.get_personal_entry_idx(n016, self.lut.species_id(species), form)
+            lidx = rl.personal_index_for(n016, self.lut.rom_species(species), form)
             pr = n016.files[lidx]
             kit = rl.law8z_kit_for_learnset(n016, self.lut, lidx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
             patched, _ = rl.patch_learnset_detailed(
@@ -2249,11 +2249,11 @@ class TestVol2Gates(unittest.TestCase):
         body_slam = desc('Body Slam')
         dragonize_slam = rl.apply_law8z_kit(body_slam, {'types': (10, 15), 'abilities': {'dragonize'}, 'learnset_keys': {'bodyslam'}})
         self.assertEqual(dragonize_slam['eff_type'], 15)
-        dred_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Drednaw'), 0)
+        dred_idx = rl.personal_index_for(n016, self.lut.rom_species('Drednaw'), 0)
         dred_kit = rl.law8z_kit_for_learnset(n016, self.lut, dred_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
         self.assertIn('strongjaw', dred_kit['abilities'])
         self.assertTrue(any('strongjaw' in (alt.get('abilities') or set()) for alt in dred_kit.get('alt_kits') or []))
-        fer_mega_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Feraligatr'), 1)
+        fer_mega_idx = rl.personal_index_for(n016, self.lut.rom_species('Feraligatr'), 1)
         fer_mega_kit = rl.law8z_kit_for_learnset(n016, self.lut, fer_mega_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
         self.assertIn('dragonize', fer_mega_kit['abilities'])
         self.assertTrue(any('strongjaw' in (alt.get('abilities') or set()) for alt in fer_mega_kit.get('alt_kits') or []))
@@ -2274,22 +2274,22 @@ class TestVol2Gates(unittest.TestCase):
         self.assertIn(('ability', 'longreach'), reach_tackle['features'])
         self.assertNotIn('contact', reach_tackle['drawbacks'])
         self.assertIn(('ability', 'piercingdrill'), rl.apply_law8z_kit(desc('Iron Head'), pierce_kit)['features'])
-        tox_mega_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Toxtricity'), 2)
+        tox_mega_idx = rl.personal_index_for(n016, self.lut.rom_species('Toxtricity'), 2)
         tox_mega_kit = rl.law8z_kit_for_learnset(n016, self.lut, tox_mega_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
         self.assertIn('stunshock', tox_mega_kit['abilities'])
         self.assertTrue(any('punkrock' in (alt.get('abilities') or set()) for alt in tox_mega_kit.get('alt_kits') or []))
-        zera_mega_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Zeraora'), 1)
+        zera_mega_idx = rl.personal_index_for(n016, self.lut.rom_species('Zeraora'), 1)
         zera_mega_kit = rl.law8z_kit_for_learnset(n016, self.lut, zera_mega_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
         self.assertIn('thunderfist', zera_mega_kit['abilities'])
         self.assertTrue(any('ironfist' in (alt.get('abilities') or set()) for alt in zera_mega_kit.get('alt_kits') or []))
-        meg_mega_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Meganium'), 1)
+        meg_mega_idx = rl.personal_index_for(n016, self.lut.rom_species('Meganium'), 1)
         meg_mega_kit = rl.law8z_kit_for_learnset(n016, self.lut, meg_mega_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
         self.assertIn('megasol', meg_mega_kit['abilities'])
         used_abilities = set()
-        for pidx in range(len(n016.files)):
-            if len(n016.files[pidx]) < 27:
+        for personal_index in range(len(n016.files)):
+            if len(n016.files[personal_index]) < 27:
                 continue
-            kit = rl.law8z_kit_for_learnset(n016, self.lut, pidx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
+            kit = rl.law8z_kit_for_learnset(n016, self.lut, personal_index, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
             if not kit:
                 continue
             used_abilities |= set(kit.get('abilities') or ())
@@ -2297,12 +2297,12 @@ class TestVol2Gates(unittest.TestCase):
                 used_abilities |= set(alt.get('abilities') or ())
         unclassified = sorted(ab for ab in used_abilities if rl.law8z_ability_account_kind(ab) is None)
         self.assertEqual(unclassified, [], unclassified)
-        cast_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Castform'), 0)
+        cast_idx = rl.personal_index_for(n016, self.lut.rom_species('Castform'), 0)
         cast_kit = rl.law8z_kit_for_learnset(n016, self.lut, cast_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
         self.assertTrue(any(alt.get('types') == (9, 9) for alt in cast_kit.get('alt_kits') or []))
         ember = rl.apply_law8z_kit(desc('Ember'), cast_kit)
         self.assertIn(('stab',), ember['features'])
-        ice_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Calyrex'), 1)
+        ice_idx = rl.personal_index_for(n016, self.lut.rom_species('Calyrex'), 1)
         ice_kit = rl.law8z_kit_for_learnset(n016, self.lut, ice_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
         self.assertIn(266, ice_kit.get('ability_ids') or set())
         self.assertIn(('ability', 'chillingneigh'), rl.apply_law8z_kit(desc('Icicle Crash'), ice_kit)['features'])
@@ -2311,7 +2311,7 @@ class TestVol2Gates(unittest.TestCase):
         self.assertEqual(rl.law8z_ability_account_kind('soulheart'), 'move')
         self.assertEqual(rl.law8z_ability_account_kind('endlessnightmare'), 'move')
         # Per-ability-slot expansion prevents impossible multi-ability hybrids (e.g. Primarina).
-        prim_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Primarina'), 0)
+        prim_idx = rl.personal_index_for(n016, self.lut.rom_species('Primarina'), 0)
         prim_kit = rl.law8z_kit_for_learnset(n016, self.lut, prim_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
         prim_scens = rl.law8z_scenario_kits(prim_kit)
         self.assertGreaterEqual(len(prim_scens), 3)
@@ -2337,7 +2337,7 @@ class TestVol2Gates(unittest.TestCase):
         self.assertNotIn(('ability', 'truant_free_turn'), rl.apply_law8z_kit(desc('Body Slam'), tr_kit)['features'])
         sand_kit = {'types': (4, 4), 'abilities': {'sandforce'}, 'learnset_keys': {'earthquake'}}
         self.assertIn(('ability', 'sandforce'), rl.apply_law8z_kit(desc('Earthquake'), sand_kit)['features'])
-        slash_idx = rl.get_personal_entry_idx(n016, self.lut.species_id('Aegislash'), 0)
+        slash_idx = rl.personal_index_for(n016, self.lut.rom_species('Aegislash'), 0)
         slash_kit = rl.law8z_kit_for_learnset(n016, self.lut, slash_idx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
         self.assertTrue(slash_kit.get('alt_kits'))
         self.assertIn('stancechange', slash_kit['abilities'])
@@ -2363,7 +2363,7 @@ class TestVol2Gates(unittest.TestCase):
             ('Blastoise', 0, 'Bite'),
         ):
             entry = next((e for e in ls_cfg['learnsets'] if e.get('species') == species and int(e.get('form', 0)) == form), {'add_moves': []})
-            lidx = rl.get_personal_entry_idx(n016, self.lut.species_id(species), form)
+            lidx = rl.personal_index_for(n016, self.lut.rom_species(species), form)
             pr = n016.files[lidx]
             kit = rl.law8z_kit_for_learnset(n016, self.lut, lidx, n065=n065, mega_overrides=mega_ovrs, battle_ctx=battle_ctx)
             patched, trimmed = rl.patch_learnset_detailed(
@@ -2559,7 +2559,7 @@ class TestVol2Gates(unittest.TestCase):
         m5_items = [struct.unpack_from('<H', n282.files[5], j)[0] for j in range(0, len(n282.files[5]), 2)]
         self.assertIn(lut.item_id('Ether'), m5_items, 'League mart_5 must stock Ether for between-room E4 PP refills')
         n016 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
-        self.assertEqual(n016.files[lut.species_id('Beldum')][8], 45, 'Beldum catch_rate must be 45')
+        self.assertEqual(n016.files[lut.rom_species('Beldum')][8], 45, 'Beldum catch_rate must be 45')
 
     def test_42_retyped_egg_moves_and_zero_unova_challenge_plus5_leaks(self):
         """Verify compiled a/1/2/4 retyped egg moves and zero Unova postgame +5 Challenge zone offset leaks in a/0/1/2."""
@@ -2571,8 +2571,8 @@ class TestVol2Gates(unittest.TestCase):
         egg_adds = ls_cfg.get('egg_move_additions', [])
         self.assertGreaterEqual(len(egg_adds), 150)
         for entry in egg_adds[:20]:
-            sid = lut.species_id(entry['species'])
-            raw = bytes(n124.files[sid])
+            rom_species = lut.rom_species(entry['species'])
+            raw = bytes(n124.files[rom_species])
             cnt = struct.unpack_from('<H', raw, 0)[0]
             mids = {struct.unpack_from('<H', raw, 2 + 2 * i)[0] for i in range(cnt)}
             for mv in entry['add_moves']:
@@ -2619,9 +2619,9 @@ class TestVol2Gates(unittest.TestCase):
 
         n016 = ndspy.narc.NARC(rx_rom.getFileByName('a/0/1/6'))
         for sp_nm, exp_cr in (('Meltan', 45), ('Metang', 45), ('Metagross', 30), ('Type: Null', 45)):
-            self.assertEqual(n016.files[lut.species_id(sp_nm)][8], exp_cr, f'{sp_nm} catch_rate mismatch')
+            self.assertEqual(n016.files[lut.rom_species(sp_nm)][8], exp_cr, f'{sp_nm} catch_rate mismatch')
         for sp_nm in ('Lunatone', 'Vikavolt'):
-            pr = read_personal(bytes(n016.files[lut.species_id(sp_nm)]))
+            pr = read_personal(bytes(n016.files[lut.rom_species(sp_nm)]))
             self.assertNotEqual(pr['ability1'], pr['ability2'], f'{sp_nm} must have 2 distinct abilities')
 
         # Belly Drum + Sitrus Berry even max HP on BOTH Normal and Challenge (+4 live battle level) TR3D!
@@ -2637,7 +2637,7 @@ class TestVol2Gates(unittest.TestCase):
                 lv = base_lv + lv_off
                 rec = tr3d[base + slot_idx * 16 : base + (slot_idx + 1) * 16]
                 hp_iv, hp_ev = rec[2], rec[8]
-                base_hp = read_personal(bytes(n016.files[lut.species_id(sp_nm)]))['hp']
+                base_hp = read_personal(bytes(n016.files[lut.rom_species(sp_nm)]))['hp']
                 max_hp = ((2 * base_hp + hp_iv + (hp_ev >> 2)) * lv) // 100 + lv + 10
                 self.assertEqual(max_hp % 2, 0, f'diff={diff_idx} tr_{tid} (party {party_tid}) {sp_nm} Lv{lv} max_hp={max_hp} must be even for Belly Drum + Sitrus Berry!')
 

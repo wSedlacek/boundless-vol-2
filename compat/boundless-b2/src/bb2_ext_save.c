@@ -1689,16 +1689,6 @@ void bb2_bag_set_ext_free_space(uint16_t item_id, bool in_free_space)
  * Extended Pokédex Accessors (Domain B Area 8)
  * ============================================================================ */
 
-bool bb2_dex_is_ext_species(uint16_t species)
-{
-    return species >= BB2_EXT_SPECIES_FIRST && species <= BB2_EXT_SPECIES_LAST;
-}
-
-uint16_t bb2_dex_natdex_to_species(uint16_t nat_id)
-{
-    return nat_id >= 650u ? (uint16_t)(nat_id + 60u) : nat_id;
-}
-
 uint16_t bb2_dex_get_ext_form_count(uint16_t species)
 {
     uint16_t cnt = 0;

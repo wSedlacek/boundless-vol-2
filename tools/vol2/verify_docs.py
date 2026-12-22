@@ -446,13 +446,13 @@ def verify_docs() -> list[str]:
             for _row in (_dex_data if isinstance(_dex_data, list) else _dex_data.values()):
                 if not isinstance(_row, dict):
                     continue
-                _pidx_v = _row.get('pidx') or _row.get('id')
+                _personal_index_v = _row.get('pidx') or _row.get('id')
                 _ty_v = _row.get('types') or _row.get('t')
-                if isinstance(_pidx_v, int) and 0 < _pidx_v < len(_n016_v.files) and isinstance(_ty_v, list) and _ty_v:
-                    _pr_v = _rpV(bytes(_n016_v.files[_pidx_v]))
+                if isinstance(_personal_index_v, int) and 0 < _personal_index_v < len(_n016_v.files) and isinstance(_ty_v, list) and _ty_v:
+                    _pr_v = _rpV(bytes(_n016_v.files[_personal_index_v]))
                     _exp_ty = [_pr_v['type1']] if _pr_v['type1'] == _pr_v['type2'] else [_pr_v['type1'], _pr_v['type2']]
                     if _ty_v != _exp_ty:
-                        _stale_pwa.append((_row.get('name', _pidx_v), _ty_v, _exp_ty))
+                        _stale_pwa.append((_row.get('name', _personal_index_v), _ty_v, _exp_ty))
             if _stale_pwa:
                 errs.append(f"PWA {_dex_jsons[-1].name} is stale vs compiled Vol. II ROM ({len(_stale_pwa)} type mismatches, e.g. {_stale_pwa[:3]}); rebuild with tools/guide/build_full_guide.py!")
             # Permanent PWA core.*.json ABILITIES_DB & ITEMS_DB PokéMart Completeness Gate

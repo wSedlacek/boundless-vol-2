@@ -677,12 +677,12 @@ export interface ModalDexController {
   stopDexRomAnim: () => void;
   toggleDexModalShiny: (btn: HTMLElement | null | undefined) => void;
   toggleDexEditorialArt: (edArtToggle: HTMLElement) => void;
-  openStaticEncounterModal: (pidx: number, opts?: StaticEncounterOpts, restoreScroll?: number) => void;
+  openStaticEncounterModal: (personalIndex: number, opts?: StaticEncounterOpts, restoreScroll?: number) => void;
   openStaticFromAtlasPin: (zid: number | string, pinIdx: number, restoreScroll?: number) => void;
   openStaticFromLegCard: (card: HTMLElement | null | undefined) => void;
   openTradeMonFromEl: (el: HTMLElement | null | undefined, restoreScroll?: number, triedExtras?: boolean) => void;
   openDexModal: (
-    pidx: number,
+    personalIndex: number,
     trMonKey?: string,
     restoreScroll?: number,
     customMon?: ScaledTrainerMon | null,

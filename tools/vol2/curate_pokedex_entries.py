@@ -24,7 +24,8 @@ import ndspy.rom
 from research.scripts.extract_pokedex_entries import BB2_DEX_FORM_RUNS
 from research.scripts.ingest_nds_roms import decode_gen5_text
 from research.scripts.init_db import DEFAULT_DB_PATH
-from tools.vol2.vol2_lib import BB2Lookup, build_sid_nat_dex_maps
+from tools.species_ids import SpeciesIds
+from tools.vol2.vol2_lib import BB2Lookup, species_ids_from_rom
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_JSON = ROOT / 'data' / 'vol2' / 'pokedex_entries.json'
@@ -694,24 +695,18 @@ def _load_sources() -> tuple[dict[int, list[dict]], dict[str, dict], dict[str, d
     return by_dex, forms_raw, megas_raw
 
 
-def _resolve_nat_to_sid() -> dict[int, int]:
-    """Resolve NatDex -> BB2 internal sid via ROM if present, else existing pokedex_entries.json."""
+def _species_ids() -> SpeciesIds:
+    """Read from the ROM if present, else from the existing pokedex_entries.json."""
     if BB2_ROM.is_file():
-        rom = ndspy.rom.NintendoDSRom.fromFile(str(BB2_ROM))
-        lut = BB2Lookup(rom)
-        _, nat_to_sid = build_sid_nat_dex_maps(lut, ROOT)
-        return nat_to_sid
+        return species_ids_from_rom(BB2Lookup(ndspy.rom.NintendoDSRom.fromFile(str(BB2_ROM))))
     if OUT_JSON.is_file():
-        prev = json.loads(OUT_JSON.read_text(encoding='utf-8')).get('species', {})
-        out = {int(k): int(v['rom_sid']) for k, v in prev.items() if 'rom_sid' in v}
-        if len(out) == 1025:
-            return out
-    raise FileNotFoundError(f'Missing both {BB2_ROM} and existing rom_sid map in {OUT_JSON}')
+        return SpeciesIds.load()
+    raise FileNotFoundError(f'Missing both {BB2_ROM} and {OUT_JSON}')
 
 
 def main() -> None:
     by_dex, forms_raw, megas_raw = _load_sources()
-    nat_to_sid = _resolve_nat_to_sid()
+    species_ids = _species_ids()
 
     curated_species: dict[str, dict] = {}
     bank442_overrides: dict[str, str] = {}
@@ -780,18 +775,18 @@ def main() -> None:
         vibe_counts[vibe] += 1
         game_counts[chosen['game']] += 1
 
-        # Map NatDex -> exact BB2 internal sid -> bank 442 index (Gen 6-9 sids 710..1085 are NOT dex_no + 60!)
-        rom_sid = nat_to_sid[dex_no]
+        # National Dex number -> rom_species -> bank 442 index
+        rom_species = species_ids.to_rom_species(dex_no)
         if 1 <= dex_no <= 649:
             b442_idx = dex_no
         else:
-            b442_idx = rom_sid + 23
+            b442_idx = rom_species + 23
 
         assert str(b442_idx) not in bank442_overrides, f'Duplicate bank442_idx {b442_idx} for dex #{dex_no}'
         bank442_overrides[str(b442_idx)] = text_rom
         curated_species[str(dex_no)] = {
             'dex_number': dex_no,
-            'rom_sid': rom_sid,
+            'rom_sid': rom_species,
             'species_name': chosen['species_name'],
             'source_game': chosen['game'],
             'source_slug': chosen['game_slug'],
@@ -926,19 +921,19 @@ def main() -> None:
         mega_vibe_counts[vibe] += 1
         mega_game_counts[chosen['game']] += 1
 
-        rom_sid = nat_to_sid[mrec['dex_number']]
+        rom_species = species_ids.to_rom_species(mrec['dex_number'])
         fm = int(mrec['form'])
-        assert 0 < rom_sid < 2048 and 0 < fm < 16, f'Mega key out of 15-bit pack range: sid={rom_sid}, fm={fm}'
+        assert 0 < rom_species < 2048 and 0 < fm < 16, f'Mega key out of 15-bit pack range: rom_species={rom_species}, fm={fm}'
         b442_idx = 1271 + mega_slot
         ds_label = MEGA_DS_FORM_LABEL_OVERRIDES.get(mkey, mrec['form_name'])
         assert str(b442_idx) not in bank442_overrides, f'Duplicate bank442_idx {b442_idx} for Mega {mkey}'
         bank442_overrides[str(b442_idx)] = text_rom
         bank450_overrides[str(b442_idx)] = ds_label
-        mega_c_entries.append((b442_idx, rom_sid, fm, ds_label))
+        mega_c_entries.append((b442_idx, rom_species, fm, ds_label))
 
         curated_megas[mkey] = {
             'dex_number': mrec['dex_number'],
-            'rom_sid': rom_sid,
+            'rom_sid': rom_species,
             'form': fm,
             'form_name': mrec['form_name'],
             'ds_form_label': ds_label,
@@ -969,7 +964,7 @@ def main() -> None:
     ]
     for i in range(0, len(mega_c_entries), 8):
         chunk = mega_c_entries[i:i + 8]
-        vals = ', '.join(f'0x{((sid << 4) | fm):04X}u' for _, sid, fm, _ in chunk)
+        vals = ', '.join(f'0x{((rom_species << 4) | fm):04X}u' for _, rom_species, fm, _ in chunk)
         hdr_lines.append(f'    {vals},')
     hdr_lines += [
         '};',

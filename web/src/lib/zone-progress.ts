@@ -101,7 +101,7 @@ export interface ZoneSnapshot {
   /** Anchors of Vol. II zones the save has entered. Act I routes carry no visit data. */
   visited?: ReadonlySet<string>;
   /** Encounter method and odds for one species in one Vol. II zone. */
-  describe?: (zoneId: number, season: number, dexId: number) => string;
+  describe?: (zoneId: number, season: number, nationalDex: number) => string;
 }
 
 export function zoneReport({ zones, caught, names, visited, describe }: ZoneSnapshot, season: number) {
@@ -113,13 +113,13 @@ export function zoneReport({ zones, caught, names, visited, describe }: ZoneSnap
     }
     const missing: string[] = [];
     const missingIds: number[] = [];
-    for (const dexId of pool) {
-      species.add(dexId);
-      if (!caught.has(dexId)) {
-        const label = names.get(dexId)?.n ?? '#' + dexId;
-        const detail = typeof id === 'number' ? describe?.(id, season, dexId) : '';
+    for (const nationalDex of pool) {
+      species.add(nationalDex);
+      if (!caught.has(nationalDex)) {
+        const label = names.get(nationalDex)?.n ?? '#' + nationalDex;
+        const detail = typeof id === 'number' ? describe?.(id, season, nationalDex) : '';
         missing.push(detail ? label + ' · ' + detail : label);
-        missingIds.push(dexId);
+        missingIds.push(nationalDex);
       }
     }
     const count = pool.size - missing.length;

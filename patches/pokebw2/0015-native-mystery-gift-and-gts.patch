@@ -81,7 +81,7 @@ index 0000000..051146a
 +
 +/* Weak Boundless capability hooks (overridden in compat/boundless-b2/src/bb2_online.c). */
 +u16 OnlineExt_MaxSpecies(void);
-+u16 OnlineExt_ResolveSpecies(u16 species);
++u16 OnlineExt_NationalDexToRomSpecies(u16 nationalDex);
 +u16 OnlineExt_MaxItem(void);
 +u16 OnlineExt_MaxMove(void);
 +
@@ -674,7 +674,7 @@ index 217579e..4240ee2 100644
          form = words[i] >> 8;
          sex = words[i];
 +#if defined(SDK_PORT_3DS)
-+        species = OnlineExt_ResolveSpecies(species);
++        species = OnlineExt_NationalDexToRomSpecies(species);
 +        if (species > 0 && species <= OnlineExt_MaxSpecies()) {
 +            PersonalData *pd = PML_PersonalLoad(species, 0, heapId);
 +            u32 sr = PML_PersonalGetParam(pd, PERSONAL_SEX_RATIO);
@@ -848,8 +848,8 @@ index 0000000..8e5aba4
 +    return 649u;
 +}
 +
-+__attribute__((weak)) u16 OnlineExt_ResolveSpecies(u16 species) {
-+    return species;
++__attribute__((weak)) u16 OnlineExt_NationalDexToRomSpecies(u16 nationalDex) {
++    return nationalDex;
 +}
 +
 +__attribute__((weak)) u16 OnlineExt_MaxItem(void) {
@@ -944,7 +944,7 @@ index 0000000..8e5aba4
 +            for (i = 0; i < 4u; i++) {
 +                p->moves[i] = gift->moves[i];
 +            }
-+            p->species = OnlineExt_ResolveSpecies(gift->species);
++            p->species = OnlineExt_NationalDexToRomSpecies(gift->species);
 +            p->form = gift->form;
 +            p->language = gift->language; /* 0 = match receiver, 1 = JPN (Masuda), etc. */
 +            p->nickname[0] = 0xFFFFu;

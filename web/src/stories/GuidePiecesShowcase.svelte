@@ -4,7 +4,7 @@
   import DialogShell from '$lib/components/layout/DialogShell.svelte';
   import { Button } from '$lib/components/ui/button';
   import { TYPES } from '$lib/assets';
-  import { DEX_BY_I } from '$lib/data';
+  import { DEX_BY_PERSONAL_INDEX } from '$lib/data';
 
   let shell = $state<HTMLDialogElement>();
   const close = () => shell?.close();
@@ -26,7 +26,7 @@
   <section class="grid w-full max-w-lg gap-2">
     <h1 class="m-0 text-xl font-black">Team member card</h1>
     <TeamMemberCard
-      species={DEX_BY_I[6]}
+      species={DEX_BY_PERSONAL_INDEX[6]}
       build={{ level: 50, moves: [53, 19], ability: 'Blaze', stats: [78, 84, 78, 109, 85, 100], up: 3, down: 1 }}
       ace
     />

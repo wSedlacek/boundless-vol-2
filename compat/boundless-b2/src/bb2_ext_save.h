@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "species_ids.h"
+
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
@@ -36,12 +38,6 @@ extern "C" {
 /* Extended Bag / Item limits */
 #define BB2_ITEM_LAST            1178u /* 0x049A */
 #define BB2_TMHM_POCKET_CAP      224u  /* 101 stock + up to 105+ extra TMs/HMs (TM96..TM199 + HM07) */
-
-/* Extended Pokédex species range */
-#define BB2_EXT_SPECIES_FIRST    710u
-#define BB2_EXT_SPECIES_LAST     1085u
-#define BB2_EXT_SPECIES_COUNT    376u
-#define BB2_NATDEX_MAX           1025u
 
 /* Save load/step result codes matching pokebw2 */
 #define BB2_SAVE_LOAD_NONE       0u
@@ -127,8 +123,6 @@ bool bb2_bag_is_ext_free_space(uint16_t item_id);
 void bb2_bag_set_ext_free_space(uint16_t item_id, bool in_free_space);
 
 /* Extended Pokédex accessors (called from save_data_pokedex.c) */
-bool bb2_dex_is_ext_species(uint16_t species);
-uint16_t bb2_dex_natdex_to_species(uint16_t nat_id);
 uint16_t bb2_dex_get_ext_form_count(uint16_t species);
 uint16_t bb2_dex_get_stock_form_count(uint16_t species);
 bool bb2_dex_ext_get_bit(uint16_t species, uint32_t section);

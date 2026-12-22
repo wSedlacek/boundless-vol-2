@@ -1,4 +1,5 @@
 #include "bb2_dexnav.h"
+#include "bb2_species_ids.h"
 #include "bb2_collection.h"
 #include "bb2_overworld.h"
 #include "bb2_ui.h"
@@ -771,14 +772,14 @@ static void dexnav_app_redraw_top(DexNavAppWork *w)
     /* ---- Right White Pokédex Detail Card (x=128..247, y=32..135) ---- */
     /* Row 1 (y=35): National # + Species Name (with Caught Poké Ball OBJ at x=136, y=40) */
     if (e->caught || e->seen) {
-        u16 disp_num = bb2_dex_get_display_number(e->species);
-        if (disp_num == 0u) {
-            disp_num = e->species;
+        u16 national_dex = bb2_rom_species_to_national_dex(e->species);
+        if (national_dex == 0u) {
+            national_dex = e->species;
         }
         p = append_str(buf, end, "#");
-        append_u32_pad3(p, end, disp_num);
+        append_u32_pad3(p, end, national_dex);
         draw_ascii(bmp, w->font, w->str_buf, 144, 35, buf, DEX_COL_DARK);
-        draw_msg_id(bmp, w->font, w->str_buf, (disp_num >= 1000u) ? 184 : 178, 35, TEXT_BANK_SPECIES_NAMES,
+        draw_msg_id(bmp, w->font, w->str_buf, (national_dex >= 1000u) ? 184 : 178, 35, TEXT_BANK_SPECIES_NAMES,
                     e->species, DEX_COL_DARK, w->heap_id);
     } else {
         draw_ascii(bmp, w->font, w->str_buf, 144, 35, "#???  ???", DEX_COL_DARK);

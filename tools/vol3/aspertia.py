@@ -22,8 +22,8 @@ PARTNERS = (
 def lookout_script(raw: bytes) -> bytes:
     script = bytes(raw)
     for original, (_, species, *_) in zip((495, 498, 501), PARTNERS, strict=True):
-        def grant(sid: int) -> bytes:
-            return struct.pack('<HHHHBHHBH', 40, 0x8025, sid, 87, 1, sid, 87, 2, sid)
+        def grant(rom_species: int) -> bytes:
+            return struct.pack('<HHHHBHHBH', 40, 0x8025, rom_species, 87, 1, rom_species, 87, 2, rom_species)
         pattern = grant(original)
         if script.count(pattern) != 1:
             raise ValueError(f'Unexpected Aspertia starter branch for {original}')

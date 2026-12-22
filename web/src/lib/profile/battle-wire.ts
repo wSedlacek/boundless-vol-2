@@ -221,8 +221,8 @@ function clampGender(v: WireScalar): number {
   return normalizeMonGender(v);
 }
 
-export function normalizeWireMon(raw: any, normSpecies: (id: number) => number, fallbackSlot = 0): ParsedMon {
-  const sp = normSpecies(Number(raw?.species ?? raw?.sp ?? 0));
+export function normalizeWireMon(raw: any, toNationalDex: (id: number) => number, fallbackSlot = 0): ParsedMon {
+  const sp = toNationalDex(Number(raw?.species ?? raw?.sp ?? 0));
   const moves = numArray(raw?.moves ?? raw?.mv)
     .filter((m) => m > 0)
     .slice(0, 4);
@@ -286,11 +286,11 @@ export function normalizeWireMon(raw: any, normSpecies: (id: number) => number, 
   return out;
 }
 
-export function decodeBattleMon(raw: any, normSpecies: (id: number) => number, fallbackSlot = 0): LiveBattleMon {
+export function decodeBattleMon(raw: any, toNationalDex: (id: number) => number, fallbackSlot = 0): LiveBattleMon {
   const isCompact = Boolean(
     raw && (raw.sp !== undefined || raw.h !== undefined || raw.iv !== undefined || raw.g !== undefined),
   );
-  const sp = normSpecies(Number(raw?.sp ?? raw?.species ?? 0));
+  const sp = toNationalDex(Number(raw?.sp ?? raw?.species ?? 0));
   const flags = Number(raw?.fl ?? 0);
   const hpArr = Array.isArray(raw?.h) ? raw.h : null;
   const hp = hpArr ? Number(hpArr[0] ?? 0) : Number(raw?.hp ?? 0);
@@ -364,14 +364,14 @@ export function decodeBattleMon(raw: any, normSpecies: (id: number) => number, f
   };
 }
 
-export function normalizeLiveBattle(raw: any, normSpecies: (id: number) => number): LiveBattleState | null {
+export function normalizeLiveBattle(raw: any, toNationalDex: (id: number) => number): LiveBattleState | null {
   if (!raw || typeof raw !== 'object') {
     return null;
   }
   const allyRaw = Array.isArray(raw.ally) ? raw.ally : [];
   const foeRaw = Array.isArray(raw.foe) ? raw.foe : Array.isArray(raw.opponents) ? raw.opponents : [];
-  const ally = allyRaw.map((m: any, idx: number) => decodeBattleMon(m, normSpecies, idx));
-  const foe = foeRaw.map((m: any, idx: number) => decodeBattleMon(m, normSpecies, idx));
+  const ally = allyRaw.map((m: any, idx: number) => decodeBattleMon(m, toNationalDex, idx));
+  const foe = foeRaw.map((m: any, idx: number) => decodeBattleMon(m, toNationalDex, idx));
   const trainers = Array.isArray(raw.trainers)
     ? raw.trainers.map((t: WireScalar) => Number(t) || 0).filter((t: number) => t > 0)
     : raw.trainerId
@@ -407,7 +407,7 @@ export function normalizeLiveBattle(raw: any, normSpecies: (id: number) => numbe
 function patchBattleMon(
   prev: LiveBattleMon,
   delta: WireBattleDeltaEntry,
-  normSpecies: (id: number) => number,
+  toNationalDex: (id: number) => number,
 ): LiveBattleMon {
   const next: LiveBattleMon = {
     ...prev,
@@ -434,7 +434,7 @@ function patchBattleMon(
     next.level = Number(delta.lv) || next.level;
   }
   if (delta.sp !== undefined) {
-    next.species = normSpecies(Number(delta.sp) || next.species);
+    next.species = toNationalDex(Number(delta.sp) || next.species);
   }
   if (delta.fm !== undefined) {
     next.form = Number(delta.fm) || 0;
@@ -491,7 +491,7 @@ function patchBattleMon(
 function applySideDelta(
   prevList: ReadonlyArray<LiveBattleMon>,
   deltas: ReadonlyArray<WireBattleDeltaEntry> | null | undefined,
-  normSpecies: (id: number) => number,
+  toNationalDex: (id: number) => number,
 ): Array<LiveBattleMon> {
   if (!Array.isArray(deltas) || deltas.length === 0) {
     return [...prevList];
@@ -507,9 +507,9 @@ function applySideDelta(
     }
     const existingIdx = out.findIndex((m) => m.slot === slot);
     if (existingIdx >= 0 && out[existingIdx]) {
-      out[existingIdx] = patchBattleMon(out[existingIdx], d, normSpecies);
+      out[existingIdx] = patchBattleMon(out[existingIdx], d, toNationalDex);
     } else {
-      out.push(decodeBattleMon(d, normSpecies, slot));
+      out.push(decodeBattleMon(d, toNationalDex, slot));
     }
   }
   out.sort((a, b) => a.slot - b.slot);
@@ -519,16 +519,16 @@ function applySideDelta(
 export function applyLiveBattleUpdate(
   current: LiveBattleState | null,
   delta: any,
-  normSpecies: (id: number) => number,
+  toNationalDex: (id: number) => number,
 ): LiveBattleState | null {
   if (!delta || typeof delta !== 'object') {
     return current;
   }
   if (!current) {
-    return delta.ally || delta.foe || delta.opponents ? normalizeLiveBattle(delta, normSpecies) : null;
+    return delta.ally || delta.foe || delta.opponents ? normalizeLiveBattle(delta, toNationalDex) : null;
   }
-  const nextAlly = applySideDelta(current.ally || [], delta.a, normSpecies);
-  const nextFoe = applySideDelta(current.foe || current.opponents || [], delta.f, normSpecies);
+  const nextAlly = applySideDelta(current.ally || [], delta.a, toNationalDex);
+  const nextFoe = applySideDelta(current.foe || current.opponents || [], delta.f, toNationalDex);
   const next: LiveBattleState = {
     ...current,
     ally: nextAlly,

@@ -97,7 +97,7 @@ $(NDS_BUILD)/pokedex_ext.bin: $(NDS_BUILD)/pokedex_ext.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-$(NDS_BUILD)/dexnav_app.o: nds/overlays/dexnav_app.c nds/include/dexnav_common.h nds/include/dexnav_egg_table.h nds/include/mega_dex_table.h
+$(NDS_BUILD)/dexnav_app.o: nds/overlays/dexnav_app.c nds/include/dexnav_common.h nds/include/dexnav_egg_table.h nds/include/mega_dex_table.h shared/species_ids.h
 	@mkdir -p $(NDS_BUILD)
 	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
 
@@ -108,7 +108,7 @@ $(NDS_BUILD)/dexnav_app.bin: $(NDS_BUILD)/dexnav_app.elf
 	$(ARM_OBJCOPY) -O binary $< $@
 	@ls -lh $@
 
-$(NDS_BUILD)/dexnav_panel.o: nds/overlays/dexnav_panel.c nds/include/dexnav_common.h
+$(NDS_BUILD)/dexnav_panel.o: nds/overlays/dexnav_panel.c nds/include/dexnav_common.h shared/species_ids.h
 	@mkdir -p $(NDS_BUILD)
 	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
 

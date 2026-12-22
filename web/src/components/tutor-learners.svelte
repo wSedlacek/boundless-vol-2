@@ -4,7 +4,7 @@
   import { untrack, tick } from 'svelte';
   import { fromStore } from 'svelte/store';
   import { Button } from '$lib/components/ui/button';
-  import { DEX_BY_I } from '$lib/data';
+  import { DEX_BY_PERSONAL_INDEX } from '$lib/data';
   import { MON_IMG, BLANK_GIF } from '$lib/assets';
   import type { TutorMoveEntry } from '$lib/extras-data';
 
@@ -14,7 +14,7 @@
   let width = $state(0);
   const columns = $derived(Math.max(1, Math.floor(width / 142)));
   const term = $derived(query.trim().toLowerCase());
-  const roster = $derived(move.compat.map((id) => DEX_BY_I[id]).filter((mon) => mon !== undefined));
+  const roster = $derived(move.compat.map((id) => DEX_BY_PERSONAL_INDEX[id]).filter((mon) => mon !== undefined));
   const names = $derived(roster.map((mon) => mon.n.toLowerCase()));
   const learners = $derived(term ? roster.filter((_, index) => names[index]?.includes(term)) : roster);
   const count = $derived(Math.ceil(learners.length / columns));

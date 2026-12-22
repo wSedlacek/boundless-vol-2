@@ -5,7 +5,7 @@ from itertools import combinations
 
 from research.scripts.ingest_nds_roms import ENC_SLOTS
 from tools.vol2.vol2_lib import (UNOVA_BADGE_CAPS, W2_ONLY_ENC_IDS,
-                             canonical_species_name, get_personal_entry_idx)
+                             canonical_species_name, personal_index_for)
 
 SEASONS = ('spring', 'summer', 'autumn', 'winter')
 STATUS_STARTS = {'Ditto', 'Smeargle', 'Magikarp'}
@@ -299,11 +299,11 @@ def arrival_screen(locations, tables, personal, learnsets, moves, lut):
                     continue
                 for slot in range(count):
                     word, low, high = struct.unpack_from('<HBB', raw, base + offset + slot * 4)
-                    sid, form = word & 2047, word >> 11
-                    if not sid:
+                    rom_species, form = word & 2047, word >> 11
+                    if not rom_species:
                         continue
-                    idx = get_personal_entry_idx(personal, sid, form)
-                    name = canonical_species_name(lut.species_names[sid]) + (f':{form}' if form else '')
+                    idx = personal_index_for(personal, rom_species, form)
+                    name = canonical_species_name(lut.species_names[rom_species]) + (f':{form}' if form else '')
                     for level in range(low, high + 1):
                         recent = capture_moves(learnsets.files[idx], level)
                         if any(moves.files[m][2] for m in recent):

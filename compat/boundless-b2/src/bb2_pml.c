@@ -148,7 +148,6 @@ bool bb2_should_suppress_billboard_fog(uint16_t zone_id)
 
 #define AL4_FORM_ASSET_TABLE   0x02205498u /* 307 * 14B */
 #define AL4_FORM_ASSET_COUNT   307u
-#define AL4_EXT_SPECIES_META   0x02206922u /* 376 * 2B */
 #define AL4_AUTO_FORM_TABLE    0x02207B7Cu /* 32 * 8B */
 #define AL4_AUTO_FORM_COUNT    32u
 #define AL4_PLATE_TYPES_TABLE  0x02220FF4u /* 16 * 1B */
@@ -194,8 +193,8 @@ bool bb2_get_icon_index(uint16_t species, uint16_t form, bool egg, uint32_t *out
         *out_idx = asset.icon_file;
         return true;
     }
-    if (species >= BB2_EXT_SPECIES_FIRST && species <= BB2_EXT_SPECIES_LAST) {
-        uint32_t ext_idx = (uint32_t)(species - BB2_EXT_SPECIES_FIRST);
+    if (rom_species_is_extended(species)) {
+        uint32_t ext_idx = (uint32_t)(species - ROM_SPECIES_EXT_FIRST);
         *out_idx = (ext_idx + 0x2F3u) * 2u;
         return true;
     }
@@ -210,11 +209,11 @@ bool bb2_get_icon_palette(uint16_t species, uint16_t form, bool egg, uint8_t *ou
         *out_pal = (uint8_t)asset.icon_palette;
         return true;
     }
-    if (species >= BB2_EXT_SPECIES_FIRST && species <= BB2_EXT_SPECIES_LAST) {
-        uint32_t ext_idx = (uint32_t)(species - BB2_EXT_SPECIES_FIRST);
-        const uint8_t *meta = bb2_al4_ptr(AL4_EXT_SPECIES_META, BB2_EXT_SPECIES_COUNT * 2u);
+    if (rom_species_is_extended(species)) {
+        uint32_t ext_idx = (uint32_t)(species - ROM_SPECIES_EXT_FIRST);
+        const uint8_t *meta = bb2_al4_ptr(AL4_EXT_SPECIES_META, ROM_SPECIES_EXT_COUNT * 2u);
         if (meta != NULL) {
-            *out_pal = (uint8_t)(rd16(meta + ext_idx * 2u) >> 14);
+            *out_pal = (uint8_t)(rd16(meta + ext_idx * 2u) >> EXT_SPECIES_META_PAL_SHIFT);
             return true;
         }
     }
@@ -227,13 +226,13 @@ bool bb2_get_pokemon_sprite_base(uint16_t species, uint16_t form, uint32_t rare,
     if (egg) return false;
     Bb2FormAsset asset;
     bool has_override = bb2_find_form_asset(species, form, &asset);
-    bool is_ext = (species >= BB2_EXT_SPECIES_FIRST && species <= BB2_EXT_SPECIES_LAST);
+    bool is_ext = rom_species_is_extended(species);
     if (!has_override && !is_ext) {
         return false;
     }
     if (base != NULL) {
         *base = has_override ? (uint32_t)asset.sprite_base
-                             : ((uint32_t)(species - BB2_EXT_SPECIES_FIRST) * 20u + 0x3AD9u);
+                             : ((uint32_t)(species - ROM_SPECIES_EXT_FIRST) * 20u + 0x3AD9u);
     }
     if (dir_off != NULL) *dir_off = (dir != 0) ? 9u : 0u;
     if (sex_off != NULL) *sex_off = 0u;
@@ -554,7 +553,7 @@ bool bb2_voice_get_resource(uint16_t species, uint16_t form, uint32_t *out_wave_
         *out_wave_arc = asset.voice_id;
         return true;
     }
-    if (species >= BB2_EXT_SPECIES_FIRST && species <= BB2_EXT_SPECIES_LAST) {
+    if (rom_species_is_extended(species)) {
         *out_wave_arc = (uint32_t)species + 1580u;
         return true;
     }
@@ -563,7 +562,7 @@ bool bb2_voice_get_resource(uint16_t species, uint16_t form, uint32_t *out_wave_
 
 bool bb2_voice_is_custom(uint16_t species, uint16_t form)
 {
-    if (species >= BB2_EXT_SPECIES_FIRST && species <= BB2_EXT_SPECIES_LAST) {
+    if (rom_species_is_extended(species)) {
         return true;
     }
     Bb2FormAsset asset;

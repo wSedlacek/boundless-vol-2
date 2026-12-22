@@ -158,14 +158,14 @@ def export_guide_data() -> dict:
         hit = dex_by_name.get(_norm(raw_name))
         if not hit:
             return raw_name
-        pidx, entry = hit
+        personal_index, entry = hit
         canon = entry["n"]
         if canon not in species_meta:
             t_list = [type_names[int(ti)] for ti in entry.get("t", []) if int(ti) < len(type_names)]
             species_meta[canon] = {
                 "i": int(entry["i"]),
                 "d": int(entry["d"]),
-                "pidx": pidx,
+                "pidx": personal_index,
                 "abilities": list(dict.fromkeys(a for a in entry.get("ab", []) if a)),
                 "s": str(entry["s"]),
                 "t": t_list,
@@ -323,7 +323,7 @@ def export_guide_data() -> dict:
     locations = {row["enc_id"]: row for row in base_tables["locations"]}
     zone_seasons = {}
 
-    def national_id(name: str) -> int:
+    def national_dex_of(name: str) -> int:
         return int(dex_by_name[_norm(name)][1]["d"])
 
     for route in bw2_routes + johto_routes:
@@ -331,12 +331,12 @@ def export_guide_data() -> dict:
         loc = locations[eid]
         methods = route["methods"] if "methods" in route else {"Grass": route["entries"]}
         replaced = {label.lower().replace(" ", "_") for label in methods}
-        species = {national_id(row["species"]) for rows in methods.values() for row in rows}
+        species = {national_dex_of(row["species"]) for rows in methods.values() for row in rows}
         seasons = []
         for season in range(4):
             active = loc["methods"] | loc.get("season_methods", {}).get(str(season), {})
             retained = {
-                national_id(slot["species"]) for method, slots in active.items()
+                national_dex_of(slot["species"]) for method, slots in active.items()
                 if method not in replaced for slot in slots
             }
             seasons.append(sorted(species | retained))
@@ -348,10 +348,10 @@ def export_guide_data() -> dict:
         # TR3D uses cartridge stat order and one shared IV for all six stats.
         stats = {}
         party = []
-        for sid, level, bases in members:
+        for rom_species, level, bases in members:
             hp, atk, defense, spa, spd, speed = bases[:6]
-            stats[sid] = (hp, atk, defense, speed, spa, spd)
-            party.append((sid, level))
+            stats[rom_species] = (hp, atk, defense, speed, spa, spd)
+            party.append((rom_species, level))
         if fair:
             block = fair_tr3d_block(len(party))
         else:

@@ -157,6 +157,18 @@
       "dst": "port/game/src/bb2_dexnav_ui.c"
     },
     {
+      "src": "shared/species_ids.h",
+      "dst": "include/species_ids.h"
+    },
+    {
+      "src": "src/bb2_species_ids.h",
+      "dst": "include/bb2_species_ids.h"
+    },
+    {
+      "src": "src/bb2_species_ids.c",
+      "dst": "port/game/src/bb2_species_ids.c"
+    },
+    {
       "src": "src/bb2_livesync.c",
       "dst": "port/game/src/bb2_livesync.c"
     },

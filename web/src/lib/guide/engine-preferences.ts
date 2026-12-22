@@ -810,23 +810,23 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     const prevVal = appState.giftChoices[group] || '';
     const nextVal = Object.hasOwn(options, value) ? value : '';
     const trkKey = `gift:choice:${group}`;
-    const prevPidx = options[prevVal];
-    if (prevPidx && prevVal !== nextVal && TRK[`mon:${prevPidx}`]) {
+    const prevPersonalIndex = options[prevVal];
+    if (prevPersonalIndex && prevVal !== nextVal && TRK[`mon:${prevPersonalIndex}`]) {
       const claimedElsewhere = Object.entries(appState.giftChoices).some(
         ([key, choice]) => key !== group && choice === prevVal,
       );
       if (!claimedElsewhere) {
-        delete TRK[`mon:${prevPidx}`];
-        syncTrkKey(`mon:${prevPidx}`);
+        delete TRK[`mon:${prevPersonalIndex}`];
+        syncTrkKey(`mon:${prevPersonalIndex}`);
       }
     }
     if (nextVal) {
       appState.giftChoices[group] = nextVal;
       TRK[trkKey] = 1;
-      const nextPidx = options[nextVal];
-      if (nextPidx) {
-        TRK[`mon:${nextPidx}`] = 1;
-        syncTrkKey(`mon:${nextPidx}`);
+      const nextPersonalIndex = options[nextVal];
+      if (nextPersonalIndex) {
+        TRK[`mon:${nextPersonalIndex}`] = 1;
+        syncTrkKey(`mon:${nextPersonalIndex}`);
       }
     } else {
       delete appState.giftChoices[group];

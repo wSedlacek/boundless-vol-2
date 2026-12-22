@@ -1,3 +1,4 @@
+import type { PersonalIndex } from './species-ids';
 import johtoPickups from './profile/johto-pickups.json';
 import trilogyParties from './vol3-parties.json?url';
 import { asLoader, boundedResources, guideClient, guideKey, installDataset, resource } from './guide-query';
@@ -39,9 +40,9 @@ export const EVO_EDGES: Record<string, Array<EvoEdge>> = {};
 export const EVO_PARENTS: Record<number, Array<number>> = {};
 export const DEX_IDX: Array<DexEntry> = [];
 export const DEX: Array<DexEntry> = [];
-export const DEX_BY_I: Record<number, DexEntry> = {};
-export const DEX_BY_NAME: Record<string, number> = {};
-export const DEX_BY_DEXNUM: Record<number, Array<DexEntry>> = {};
+export const DEX_BY_PERSONAL_INDEX: Record<number, DexEntry> = {};
+export const DEX_BY_NAME: Record<string, PersonalIndex> = {};
+export const DEX_BY_NATIONAL_DEX: Record<number, Array<DexEntry>> = {};
 export const PF_DATA: PfData = {};
 
 let _dexQuickBlobs: Array<string> | null = null;
@@ -298,14 +299,14 @@ export const loadDex = Effect.suspend(() => {
       DEX.push(...arr);
 
       for (const p of DEX) {
-        DEX_BY_I[p.i] = p;
+        DEX_BY_PERSONAL_INDEX[p.i] = p;
         const nk = normalizeKey(p.n);
 
         if (!(nk in DEX_BY_NAME)) {
           DEX_BY_NAME[nk] = p.i;
         }
 
-        (DEX_BY_DEXNUM[p.d] ??= []).push(p);
+        (DEX_BY_NATIONAL_DEX[p.d] ??= []).push(p);
       }
     }
 
@@ -442,7 +443,7 @@ export function getTrainerMons(): Record<string, TrainerMon> {
   return _trMonsCache;
 }
 
-export function getBossByPidx(): Record<number, Array<any>> {
+export function getBossesByPersonalIndex(): Record<number, Array<any>> {
   if (!_bossByPidxCache && coreReady && trMonsReady) {
     _bossByPidxCache = {};
     const trs = getTrainers();

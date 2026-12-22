@@ -2,7 +2,7 @@
 import re
 from math import prod
 
-from tools.vol2.vol2_lib import TYPES, get_personal_entry_idx
+from tools.vol2.vol2_lib import TYPES, personal_index_for
 from tools.vol2.vol2_preparation import TAG_PARTNERS
 
 TYPE_EFFECTIVENESS: dict[str, dict[str, float]] = {
@@ -105,13 +105,13 @@ def check_variants(ms, variants, lut, personal, moves, megas):
 
 def check_matchups(ms, party, lut, personal, moves, megas, *, league_sets=None):
     def evolution(p):
-        sid = lut.species_id(p['species'])
-        return megas.get((sid, lut.item_id(p['item']))) if p.get('item') else None
+        rom_species = lut.rom_species(p['species'])
+        return megas.get((rom_species, lut.item_id(p['item']))) if p.get('item') else None
 
     def types(p):
-        sid = lut.species_id(p['species'])
+        rom_species = lut.rom_species(p['species'])
         mega = evolution(p)
-        idx = get_personal_entry_idx(personal, sid, mega['form'] if mega else p.get('form', 0))
+        idx = personal_index_for(personal, rom_species, mega['form'] if mega else p.get('form', 0))
         return {TYPES[i] for i in personal.files[idx][6:8]}
 
     def attack(move):
@@ -121,9 +121,9 @@ def check_matchups(ms, party, lut, personal, moves, megas, *, league_sets=None):
     tid = ms['trainer_ids']['Normal']
 
     def stats(p):
-        sid = lut.species_id(p['species'])
+        rom_species = lut.rom_species(p['species'])
         mega = evolution(p)
-        idx = get_personal_entry_idx(personal, sid, mega['form'] if mega else p.get('form', 0))
+        idx = personal_index_for(personal, rom_species, mega['form'] if mega else p.get('form', 0))
         raw = personal.files[idx]
         return raw[0], raw[1], raw[2], raw[4], raw[5], raw[3]  # hp, atk, def, spa, spd, spe
 

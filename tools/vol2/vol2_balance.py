@@ -18,7 +18,7 @@ from research.scripts.synergy_and_story_study import (
 from tools.guide.guide_content import SCRIPTED_ENCOUNTERS
 from tools.vol2.vol2_lib import (
     CHARGE, item_issue, TYPES, UNOVA_BADGE_CAPS, W2_ONLY_ENC_IDS, canonical_species_name,
-    get_personal_entry_idx, norm_key, read_levelup_moves, read_personal,
+    personal_index_for, norm_key, read_levelup_moves, read_personal,
 )
 
 LAWS = (
@@ -85,7 +85,7 @@ class Catch:
     season: str
     method: str
     split: int
-    sid: int
+    rom_species: int
     form: int
     idx: int
     pct: int
@@ -113,9 +113,9 @@ def pools(locations, tables, personal):
                     if word & 2047:
                         slots[word & 2047, word >> 11].append((weight, lo, hi))
                 group = []
-                for (sid, form), rows in slots.items():
-                    group.append(Catch(eid, season, method, split, sid, form,
-                                       get_personal_entry_idx(personal, sid, form),
+                for (rom_species, form), rows in slots.items():
+                    group.append(Catch(eid, season, method, split, rom_species, form,
+                                       personal_index_for(personal, rom_species, form),
                                        sum(r[0] for r in rows), min(r[1] for r in rows),
                                        max(r[2] for r in rows)))
                 if group:
@@ -274,8 +274,8 @@ class Audit:
     def warn(self, law, where, why):
         self.report['warnings'].append({'law': law, 'where': where, 'reason': why})
 
-    def name(self, sid, form=0):
-        return canonical_species_name(self.lut.species_names[sid]) + (f':{form}' if form else '')
+    def name(self, rom_species, form=0):
+        return canonical_species_name(self.lut.species_names[rom_species]) + (f':{form}' if form else '')
 
     def item_name(self, iid):
         return self.lut.item_names[iid]
@@ -329,8 +329,8 @@ class Audit:
             share = known = viable = 0
             cap = UNOVA_BADGE_CAPS[c.split] if c.split < 9 else caps.get(stage(eid), 66)
             for slot in pool:
-                name = self.name(slot.sid, slot.form)
-                root = self.family(slot.sid)
+                name = self.name(slot.rom_species, slot.form)
+                root = self.family(slot.rom_species)
                 self.catches[eid].append(slot)
                 self.first[slot.idx] = min(self.first.get(slot.idx, 99), slot.split)
                 self.discovery[root] = min(self.discovery.get(root, 99), slot.split)
@@ -367,7 +367,7 @@ class Audit:
                                          repeated_family_forms=len(pool)-len(families)))
             if method != 'grass':
                 continue
-            puzzle = eid == 218 and {self.name(x.sid) for x in pool} == {'Unown'}
+            puzzle = eid == 218 and {self.name(x.rom_species) for x in pool} == {'Unown'}
             if puzzle:
                 self.resolve('10f', where, 'Ruins of Alph preserves its dedicated Unown puzzle habitat')
                 self.resolve('10e', where, 'One puzzle family is intentional here')
@@ -382,8 +382,8 @@ class Audit:
             ordinary[eid, season] = set(families)
             self.rows['10e'].append(dict(source=where, aligned_pct=share, unknown_pct=100-known,
                                          families=len(aligned), unclassified=sorted(
-                                             self.name(x.sid, x.form) for x in pool
-                                             if self.name(x.sid, x.form) not in preference)))
+                                             self.name(x.rom_species, x.form) for x in pool
+                                             if self.name(x.rom_species, x.form) not in preference)))
             self.rows['9e'].append(dict(source=where, cap=cap, near_cap_pct=viable,
                                          segment_training_estimate=training.get(c.split)))
             if not viable and puzzle:
@@ -394,13 +394,13 @@ class Audit:
                 distinct = {}
                 for recruit in sorted(pool, key=lambda x: (-x.low, -x.pct)):
                     if recruit.pct >= p['common_pct']:
-                        distinct.setdefault(self.family(recruit.sid), recruit)
+                        distinct.setdefault(self.family(recruit.rom_species), recruit)
                 picks = list(distinct.values())[:p['replacement_team_size']]
                 cost = sum(candy_price * max(0, cap - x.low) for x in picks)
                 total = cost + len(picks) * ball_price * p['capture_balls']
                 if (len(picks) == p['replacement_team_size'] and c.split >= candy_split
                         and candy_price > 0 and total <= self.budget[c.split]):
-                    self.resolve('9e', where, dict(recruits=[self.name(x.sid, x.form) for x in picks],
+                    self.resolve('9e', where, dict(recruits=[self.name(x.rom_species, x.form) for x in picks],
                                  from_levels=[x.low for x in picks], target=cap, candy_cost=cost,
                                  team_cost=total, budget=self.budget[c.split]))
                 else:
@@ -488,17 +488,17 @@ class Audit:
             split = tr['split']
             team = []
             for mon, ability in zip(tr['pokemon'], abilities[tid]):
-                idx = get_personal_entry_idx(self.personal, self.lut.species_id(mon['species']), mon.get('form', 0))
+                idx = personal_index_for(self.personal, self.lut.rom_species(mon['species']), mon.get('form', 0))
                 raw = self.personal.files[idx]
                 data = [moves.files[self.lut.move_id(m)] for m in mon['moves']]
                 tags = tags_for_team(mon, ability, data, read_personal(raw))
-                mega = self.mega.get((self.lut.species_id(mon['species']), self.lut.item_id(mon['item']))) if mon.get('item') else None
+                mega = self.mega.get((self.lut.rom_species(mon['species']), self.lut.item_id(mon['item']))) if mon.get('item') else None
                 if mega:
                     transformed = self.lut.ability_names[mega['ability_id']]
                     if ability != transformed:
                         tags.add('base_only_' + norm_key(ability))
                     tags.update(tags_for_team(mon, transformed, data, read_personal(self.personal.files[
-                        get_personal_entry_idx(self.personal, mega['species_id'], mega['form'])])))
+                        personal_index_for(self.personal, mega['rom_species'], mega['form'])])))
                 team.append(tags)
                 # Pedro and Serena are available before Cheren. Kimya now
                 # contributes to the next badge window, after the east stairs.
@@ -581,9 +581,9 @@ class Audit:
                 xp = self.exp(c.idx, c.high, ms['cap'])
                 if capture is None or capture > self.budget[ms['split']]:
                     continue
-                record = dict(species=self.name(c.sid, c.form), source=eid, move=move, pct=c.pct,
+                record = dict(species=self.name(c.rom_species, c.form), source=eid, move=move, pct=c.pct,
                               capture_cost=capture, exp_to_target=xp, levels=[c.low, c.high])
-                key = (self.family(c.sid), tuple(sorted(self.zones[eid])))
+                key = (self.family(c.rom_species), tuple(sorted(self.zones[eid])))
                 if key not in options or xp < options[key]['exp_to_target']:
                     options[key] = record
         chosen, families, areas = [], set(), set()
@@ -632,10 +632,10 @@ class Audit:
             foes = [p for t in ids for p in trainers[t]['pokemon']]
             types = set()
             for foe in foes:
-                sid = self.lut.species_id(foe['species'])
-                mega = self.mega.get((sid, self.lut.item_id(foe['item']))) if foe.get('item') else None
+                rom_species = self.lut.rom_species(foe['species'])
+                mega = self.mega.get((rom_species, self.lut.item_id(foe['item']))) if foe.get('item') else None
                 for form in {foe.get('form', 0), mega['form'] if mega else foe.get('form', 0)}:
-                    idx = get_personal_entry_idx(self.personal, sid, form)
+                    idx = personal_index_for(self.personal, rom_species, form)
                     types.update(TYPES[n] for n in self.personal.files[idx][6:8])
             for threat, rule in strategy['threats'].items():
                 triggers = set(map(norm_key, rule['triggers']))
@@ -672,7 +672,7 @@ class Audit:
                                      for opt in a['options'] if opt['tag'] in tools and opt['tag'] != 'sturdy']
                             reserve = None
                             if not defense and not swaps and kind == 'Normal' and ms['split'] >= 1:
-                                if any(c.sid == self.lut.species_id('Magnemite') and c.method == 'grass'
+                                if any(c.rom_species == self.lut.rom_species('Magnemite') and c.method == 'grass'
                                        and c.high <= ms['cap'] and c.split <= access(ms)[0]
                                        and TYPES.index('Steel') in self.personal.files[c.idx][6:8] for c in self.catches[46]):
                                     reserve = dict(species='Magnemite', source=46, type='Steel')
@@ -698,7 +698,7 @@ class Audit:
                         self.warn('15f', where, 'fewer than two independent hazard removal reserves')
                 if reserve:
                     for c in self.catches[reserve['source']]:
-                        if (self.name(c.sid, c.form) != reserve['species'] or c.method != 'grass'
+                        if (self.name(c.rom_species, c.form) != reserve['species'] or c.method != 'grass'
                                 or c.low > ms['cap'] or (c.split > access(ms)[0] and c.eid not in access(ms)[1]) or c.pct < self.policy['common_pct']):
                             continue
                         mon = read_personal(self.personal.files[c.idx])
@@ -825,12 +825,12 @@ class Audit:
         for idx, split in sorted(self.arrival.items()):
             if idx not in forms:
                 continue
-            sid, form = forms[idx]
-            root = self.family(sid)
+            rom_species, form = forms[idx]
+            root = self.family(rom_species)
             family_first = self.discovery.get(root, split)
             sources = self.ancestry(idx)
             found = min(self.arrival.get(i, 99) for i in sources)
-            name = self.name(sid, form)
+            name = self.name(rom_species, form)
             development = None
             for s in range(split, 10):
                 mids = read_levelup_moves(learnsets.files[idx], max_level=(UNOVA_BADGE_CAPS[s] if s < 9 else 100))
@@ -873,7 +873,7 @@ class Audit:
             if min(dates) - earliest[iid] > self.policy['development_splits']:
                 self.warn('13e', self.item_name(iid), f'first compatible parent at split {min(dates)}')
         for stone, name, split in stones:
-            ready = self.arrival.get(self.lut.species_id(name))
+            ready = self.arrival.get(self.lut.rom_species(name))
             self.rows['13e'].append(dict(mega=stone, species=name, unlock=split, evolved=ready,
                                          activation=max(3, split, ready) if ready is not None else None))
             if ready is None or ready > split:
@@ -941,7 +941,7 @@ class Audit:
                     for mon in party:
                         if held := mon.get('item'):
                             equipment[mon['species']].add(held)
-                            mega = self.mega.get((self.lut.species_id(mon['species']), self.lut.item_id(held)))
+                            mega = self.mega.get((self.lut.rom_species(mon['species']), self.lut.item_id(held)))
                             if mega:
                                 equipment[mon['species']].add('Mega')
                                 mega_abilities[mon['species']] = self.lut.ability_names[mega['ability_id']]
@@ -977,8 +977,8 @@ class Audit:
                 cap = sol.get('ready_level', preparation_level)
                 if not 1 <= cap <= preparation_level:
                     raise ValueError(f'{where} invalid readiness level for {sol["species"]}')
-                sid = self.lut.species_id(sol['species'])
-                target = get_personal_entry_idx(self.personal, sid, sol.get('form', 0))
+                rom_species = self.lut.rom_species(sol['species'])
+                target = personal_index_for(self.personal, rom_species, sol.get('form', 0))
                 if len(sol['moves']) > 4 or (not ms.get('opponent_partner') and
                         ALLY_ONLY.intersection(sol['moves']) and trainers[next(iter(ms['trainer_ids'].values()))]['battle_format'] == 'Single'):
                     raise ValueError(f"{where} invalid set for {sol['species']}")
@@ -1089,14 +1089,14 @@ class Audit:
                 direct = None
                 if (not sol.get('tm') and not sol.get('item')
                         and all(self.lut.move_id(move) in own for move in sol['moves'])):
-                    direct = self.name(sid, sol.get('form', 0))
+                    direct = self.name(rom_species, sol.get('form', 0))
                 answers.append(dict(direct_recruit=direct, known_at_low_roll=[self.lut.move_names[mid] for mid in at_catch],
                                     free_select_moves=recall, relearn_cost=0, ability_slots=[i for i, ab in enumerate(slots) if not wanted or ab == wanted],
                                     ability_required=sol.get('ability_required', bool(wanted)),
                                     consumables=consumable_costs, free_balls=supply['Poké Ball'] * prices(ball) if split == 0 else 0, available_seasons=sorted(available), machine_costs=machines_paid, unverified=missing, options=choices, capture_scenario=capture, candy_scenario=candy_cost,
                                     within_budget=not missing and capture is not None and cash + capture <= self.budget[split],
-                                    species=sol['species'], ability=sol.get('ability'), family=self.name(self.family(sid)),
-                                    source=c.eid, recruit=self.name(c.sid, c.form), method=c.method,
+                                    species=sol['species'], ability=sol.get('ability'), family=self.name(self.family(rom_species)),
+                                    source=c.eid, recruit=self.name(c.rom_species, c.form), method=c.method,
                                     seasons=sorted({o[1].season for o in options if o[1].idx == c.idx
                                                     and o[1].method == c.method and o[1].pct == c.pct}),
                                     pct=c.pct, levels=[c.low, c.high], ready_level=cap, exp_to_cap=xp,
@@ -1158,7 +1158,7 @@ class Audit:
                 for (eid, recruit), group in targets.items():
                     for slot in self.catches[eid]:
                         if (slot.method != 'grass' or slot.season not in ('all', season)
-                                or self.name(slot.sid, slot.form) != recruit):
+                                or self.name(slot.rom_species, slot.form) != recruit):
                             continue
                         eligible = [a for a in group if slot.low <= a['ready_level']]
                         if not eligible:

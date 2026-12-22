@@ -7,7 +7,7 @@ from random import Random
 from struct import unpack_from
 
 from tools.vol2.vol2_lib import (TYPES, CHALLENGE_PARTIES, read_personal, BATTLE_FORMAT_TO_ID, TR3D_FILE_IDX, challenge_team,
-                             get_personal_entry_idx, item_issue, norm_key, _decode_raw_n092_party)
+                             personal_index_for, item_issue, norm_key, _decode_raw_n092_party)
 from tools.vol2.vol2_matchups import blocked_by, multiplier
 from tools.vol2.vol2_preparation import ALLY_ONLY, OPTIONAL, SEASONS, battles, capture_moves, branch_orders, campaign_order
 
@@ -79,7 +79,7 @@ def check_journey(audit, trainers, headers, parties, milestones, personal, learn
         check_tactic(tid, team)
         if fmt == 'Double':
             def typing(mon):
-                idx = get_personal_entry_idx(personal, lut.species_id(mon['species']), mon.get('form', 0))
+                idx = personal_index_for(personal, lut.rom_species(mon['species']), mon.get('form', 0))
                 return tuple(TYPES[i] for i in personal.files[idx][6:8])
             check_partners(tid, team, typing, lut.move_id)
         for mon in team:
@@ -102,7 +102,7 @@ def check_journey(audit, trainers, headers, parties, milestones, personal, learn
         if loadout(decoded) == loadout(ordinary):
             raise ValueError(f'Law 4: identical encoded loadouts tr_{tid}')
         for source, actual in zip(team, decoded, strict=True):
-            expected = dict(species_id=lut.species_id(source['species']), form=source.get('form', 0),
+            expected = dict(rom_species=lut.rom_species(source['species']), form=source.get('form', 0),
                             level=source['level'], item_id=lut.item_id(source.get('item')),
                             move_ids=[lut.move_id(m) for m in source['moves']])
             if actual != expected:
@@ -352,7 +352,7 @@ def opening(audit, trainers, personal, learnsets, moves, areas, spreads, trials=
             for run in range(trials):
                 rng = Random(run + 72491)
                 season = SEASONS[run % 4]
-                alive = {0: lut.species_id(starter)}
+                alive = {0: lut.rom_species(starter)}
                 for eid in areas:
                     pool = [c for c in audit.catches[eid] if c.method == 'grass' and c.season in ('all', season)]
                     alive[eid] = rng.choices(pool, weights=[c.pct for c in pool])[0].idx
@@ -373,7 +373,7 @@ def opening(audit, trainers, personal, learnsets, moves, areas, spreads, trials=
                         equipped = {k: [1] for k in list(alive)[:rewards]} if tid in (156, 764) else {}
                         active = [None, set()]
                         for slot, mon in enumerate(trainers[tid]['pokemon']):
-                            idx = get_personal_entry_idx(personal, lut.species_id(mon['species']), mon.get('form', 0))
+                            idx = personal_index_for(personal, lut.rom_species(mon['species']), mon.get('form', 0))
                             foe = build(idx, mon['level'] + mode - 1, tid, slot, mode)
                             remaining, berry = foe[0][0], foe[4]
                             state = set()
@@ -460,7 +460,7 @@ def check_route_tiers(audit, trainers, personal, learnsets, moves, windows, spre
     for tid in PLAYS:
         t = trainers[tid]
         level = max(m['level'] for m in t['pokemon'])
-        enemies = [[build(get_personal_entry_idx(personal, audit.lut.species_id(m['species']), m.get('form', 0)),
+        enemies = [[build(personal_index_for(personal, audit.lut.rom_species(m['species']), m.get('form', 0)),
                           m['level'], tid, slot, 2, alt) for slot, m in enumerate(t['pokemon'])] for alt in (False, True)]
         prior = min(8, max(0, t['split'] - 1))
         pools, answers = {}, {}
@@ -487,14 +487,14 @@ def check_route_tiers(audit, trainers, personal, learnsets, moves, windows, spre
                         foe = enemies[1][0]
                         if (best(player, foe)[0] > 0 and
                                 player[0][0] * best(player, foe)[0] >= foe[0][0] * best(foe, player)[0]):
-                            answers[season].append([area, audit.name(c.sid, c.form)])
+                            answers[season].append([area, audit.name(c.rom_species, c.form)])
                             break
                 if len(answers[season]) < 2:
                     raise ValueError(f'Law 20b: missing second lead answer for tr_{tid} in {season}: {answers[season]}')
 
         other = next((i for i in PLAYS if i != tid and trainers[i]['victory_location'] == t['victory_location']), None)
         if other:
-            second = [build(get_personal_entry_idx(personal, audit.lut.species_id(m['species']), m.get('form', 0)),
+            second = [build(personal_index_for(personal, audit.lut.rom_species(m['species']), m.get('form', 0)),
                             m['level'], other, slot, 2) for slot, m in enumerate(trainers[other]['pokemon'])]
             boosted_second = second
             second = [(*foe[:7], False) for foe in second]
@@ -534,7 +534,7 @@ def check_route_tiers(audit, trainers, personal, learnsets, moves, windows, spre
             rng = Random(seed)
             pools_here = pools[SEASONS[n % 4]]
             draws = rng.sample(list(pools_here.values()), min(5, len(pools_here)))
-            starter = audit.lut.species_id(('Snivy', 'Tepig', 'Oshawott')[n % 3])
+            starter = audit.lut.rom_species(('Snivy', 'Tepig', 'Oshawott')[n % 3])
             team = [train(starter, level)] + [train(rng.choices(pool, weights=[c.pct for c in pool])[0].idx, level) for pool in draws]
             if supported or (other and stress_pair):
                 boosted_hp = [m[0][0] for m in team]

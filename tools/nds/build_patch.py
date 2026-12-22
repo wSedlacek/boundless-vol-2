@@ -895,8 +895,8 @@ def fix_definitive_learnsets(n018_def: ndspy.narc.NARC) -> tuple[bytes, int, int
     out = ndspy.narc.NARC(n018_def.save())
     species_fixed = 0
     moves_restored = 0
-    for pidx, adds in DEFINITIVE_LEARNSET_RESTORATIONS.items():
-        raw = bytes(out.files[pidx])
+    for personal_index, adds in DEFINITIVE_LEARNSET_RESTORATIONS.items():
+        raw = bytes(out.files[personal_index])
         seen: set[int] = set()
         kept: list[tuple[int, int]] = []
         for off in range(0, len(raw) - 3, 4):
@@ -912,13 +912,13 @@ def fix_definitive_learnsets(n018_def: ndspy.narc.NARC) -> tuple[bytes, int, int
                 seen.add(mid)
                 kept.append((lv, mid))
                 added_here += 1
-        assert len(kept) <= 25, f'Layer 1 restored learnset a/0/1/8[{pidx}] exceeded 25 moves ({len(kept)})!'
+        assert len(kept) <= 25, f'Layer 1 restored learnset a/0/1/8[{personal_index}] exceeded 25 moves ({len(kept)})!'
         kept.sort(key=lambda x: (x[0], x[1]))
         buf = bytearray()
         for lv, mid in kept:
             buf.extend(struct.pack('<HH', mid, lv))
         buf.extend(struct.pack('<HH', 0xFFFF, 0xFFFF))
-        out.files[pidx] = bytes(buf)
+        out.files[personal_index] = bytes(buf)
         species_fixed += 1
         moves_restored += added_here
     return out.save(), species_fixed, moves_restored

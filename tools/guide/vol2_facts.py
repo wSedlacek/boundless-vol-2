@@ -154,7 +154,7 @@ def validate_battle_advice(spec, dossier, trainers, lut, mega_forms, machines, c
     """Check named profile Megas, boss ability citations, and explicit 'species with TM##' lists."""
     megas = {p['species'] for tid in (spec['normal_tid'], spec.get('challenge_tid')) if tid
              for p in trainers[tid]['pokemon'] if p.get('item')
-             and (lut.species_id(p['species']), lut.item_id(p['item'])) in mega_forms}
+             and (lut.rom_species(p['species']), lut.item_id(p['item'])) in mega_forms}
     profile = ' '.join([dossier.get('signature', ''), dossier.get('bio', ''), spec['gimmick']])
     species = set(lut.species_names)
     invalid = set(re.findall(r'\bMega ([A-Z][A-Za-z-]+)', profile)) & species - megas
@@ -172,7 +172,7 @@ def validate_battle_advice(spec, dossier, trainers, lut, mega_forms, machines, c
             sp = p['species']
             _team_by_sp.setdefault(sp, set()).add(p.get('ability') or '')
             if p.get('item'):
-                _mkey = (lut.species_id(sp), lut.item_id(p['item']))
+                _mkey = (lut.rom_species(sp), lut.item_id(p['item']))
                 if _mkey in mega_forms:
                     _mab = (mega_abilities or {}).get(_mkey)
                     if _mab:
@@ -195,5 +195,5 @@ def validate_battle_advice(spec, dossier, trainers, lut, mega_forms, machines, c
             for num in re.findall(r'\b(?:with|carrying|and) TM(\d+)', text):
                 tm = machines[int(num)]
                 for name in set(re.findall(r"\b[A-Z][A-Za-z'-]+", learners)) & species:
-                    if not compatible(lut.species_id(name), tm['mid']):
+                    if not compatible(lut.rom_species(name), tm['mid']):
                         raise ValueError(f"{spec['key']} {name} cannot learn TM{num} {tm['move']}")

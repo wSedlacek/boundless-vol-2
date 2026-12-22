@@ -1478,7 +1478,7 @@ index 243f905..e5f695b 100644
 +        bb2_dex_ext_mark_form_seen(species, extFormCount, form, rare != 0);
 +        bb2_dex_ext_set_displayed_form_flags(species, form, rare != 0);
 +    }
-+    if (bb2_dex_is_ext_species(species)) {
++    if (rom_species_is_extended(species)) {
 +        bb2_dex_ext_set_displayed_sex_shiny(species, sex, rare ? 1u : 0u);
 +    } else {
 +        addToDex(pokedex, species, sex, rare, form);
@@ -1525,7 +1525,7 @@ index 243f905..e5f695b 100644
 +            msgId = megaMsg;
 +        } else if (slot >= 0) {
 +            msgId = (u32)(1109 + slot);
-+        } else if (bb2_dex_is_ext_species(species)) {
++        } else if (rom_species_is_extended(species)) {
 +            msgId = (u32)species + 23u;
 +        } else {
 +            u16 i;
@@ -2290,7 +2290,7 @@ index 10bed7b..6f9e69d 100644
 -    number = info->species;
 -    if (!info->national) {
 +    if (info->national) {
-+        number = bb2_dex_get_display_number(info->species);
++        number = bb2_rom_species_to_national_dex(info->species);
 +    } else {
          u16 *table = PML_PersonalLoadRegionalDexTable(info->heapId, 0);
  
@@ -2466,16 +2466,24 @@ diff --git a/src/app/pokedex/pokedex_list_main.c b/src/app/pokedex/pokedex_list_
 index 3709af6..44cafea 100644
 --- a/src/app/pokedex/pokedex_list_main.c
 +++ b/src/app/pokedex/pokedex_list_main.c
-@@ -443,7 +443,22 @@ void PokedexListMain_ExitMessage(PokedexListWork *work) {
+@@ -20,6 +20,7 @@
+ #include "nitro/hw.h"
+ #include "nitro/math.h"
+ #include "nitro/os.h"
++#include "species_ids.h"
+ #include "pml/pml_pokemon_personal.h"
+ #include "pml/pml_species_names.h"
+ #include "system/save_data/save_data_pokedex.h"
+@@ -443,7 +444,22 @@ void PokedexListMain_ExitMessage(PokedexListWork *work) {
  }
  
  void PokedexListMain_LoadRegionalNumbers(PokedexListWork *work) {
 -    work->regionalNumbers = PML_PersonalLoadRegionalDexTable(HEAPID_POKEDEX_LIST, NULL);
 +    u16 count = 0;
 +    u16 *raw = PML_PersonalLoadRegionalDexTable(HEAPID_POKEDEX_LIST, &count);
-+    if (count < 1086) {
-+        u16 *ext = GFL_HeapAllocate(HEAPID_POKEDEX_LIST, 1086 * sizeof(u16), TRUE, "pokedex_list_main.c", 447);
-+        MI_CpuFill8(ext, 0, 1086 * sizeof(u16));
++    if (count < ROM_SPECIES_EXT_LAST + 1u) {
++        u16 *ext = GFL_HeapAllocate(HEAPID_POKEDEX_LIST, (ROM_SPECIES_EXT_LAST + 1u) * sizeof(u16), TRUE, "pokedex_list_main.c", 447);
++        MI_CpuFill8(ext, 0, (ROM_SPECIES_EXT_LAST + 1u) * sizeof(u16));
 +        if (raw != NULL) {
 +            MI_CpuCopy8(raw, ext, (u32)count * sizeof(u16));
 +            GFL_HeapFree(raw);
@@ -2484,7 +2492,7 @@ index 3709af6..44cafea 100644
 +    } else {
 +        work->regionalNumbers = raw;
 +    }
-+    for (u16 i = 710; i <= 1085; i++) {
++    for (u16 i = ROM_SPECIES_EXT_FIRST; i <= ROM_SPECIES_EXT_LAST; i++) {
 +        work->regionalNumbers[i] = i;
 +    }
  }
@@ -2686,7 +2694,7 @@ index d005e5e..dfa2e0b 100644
 -        for (i = 0; i < bytes / 2; i++) {
 -            list[i] = i + 1;
 +        for (i = 0; i < NATIONAL_COUNT; i++) {
-+            list[i] = bb2_dex_nat_order_species((u32)i + 1u);
++            list[i] = bb2_national_dex_to_rom_species((u32)i + 1u);
          }
          *outList = list;
          return NATIONAL_COUNT;
@@ -2702,7 +2710,7 @@ index d005e5e..dfa2e0b 100644
 -        for (i = 0; i < bytes / 2; i++) {
 -            data[i] = i + 1;
 +        for (i = 0; i < NATIONAL_COUNT; i++) {
-+            data[i] = bb2_dex_nat_order_species((u32)i + 1u);
++            data[i] = bb2_national_dex_to_rom_species((u32)i + 1u);
          }
          count = NATIONAL_COUNT;
      } else {
@@ -2711,7 +2719,7 @@ index d005e5e..dfa2e0b 100644
  
      *regionalTable = PML_PersonalLoadRegionalDexTable(heapId, 0);
 -    *unk1c = 650;
-+    *unk1c = 1086;
++    *unk1c = ROM_SPECIES_EXT_LAST + 1u;
      *initials = GFL_ArcToolReadHeapNewLZGetLen(arc, FILE_INITIALS, FALSE, heapId, &length);
      *initialsSize = length;
      *shapes = GFL_ArcToolReadHeapNewLZGetLen(arc, FILE_SHAPES, FALSE, heapId, &length);
@@ -2719,7 +2727,7 @@ index d005e5e..dfa2e0b 100644
  static u8 PokedexSearchEngine_GetShape(const u8 *shapes, const u16 *forms, u16 species, u16 form) {
      u16 i = 0;
  
-+    if (bb2_dex_is_ext_species(species)) {
++    if (rom_species_is_extended(species)) {
 +        return shapes[species + 23];
 +    }
 +    if (bb2_dex_form_slot(species, form) >= 0) {

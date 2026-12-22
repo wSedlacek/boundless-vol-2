@@ -40,7 +40,7 @@ def main():
         learnsets = narc('a/0/1/8')
         print(changes or 'Baseline')
         for species, move, level in changes:
-            idx = lut.species_id(species)
+            idx = lut.rom_species(species)
             raw = patch_learnset(learnsets.files[idx], [dict(level=level, move=move)],
                                  lut, moves, tuple(personal.files[idx][6:8]))
             learnsets.files[idx] = raw

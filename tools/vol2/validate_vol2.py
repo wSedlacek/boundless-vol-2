@@ -37,10 +37,11 @@ from tools.guide.mart_directory import ROM_MART_DIRECTORY, validate_shop_directo
 from tools.vol2.vol2_checkpoints import campaign, check_routes, route_access
 from tools.vol2.vol2_preparation import STATUS_STARTS, arrival_screen, location_names, overworld_routes
 from tools.vol2.vol2_items import audit_items, bp_stock, collect_sources
+from tools.species_ids import SpeciesIds
 from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM, VOL2_DATA_DIR, TYPES,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, CAPPED_BOSS_ACE_BONUS_TIDS, SPLIT_WILD_BST_CEILINGS, wild_level_ceiling,
-    BB2Lookup, ability_item_issue, norm_key, get_personal_entry_idx, read_personal, write_personal,
+    BB2Lookup, ability_item_issue, norm_key, personal_index_for, read_personal, write_personal,
     write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
     patch_custom_mart_prices,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
@@ -58,7 +59,7 @@ from tools.vol2.vol2_lib import (
     ZoneHMAnalyzer, UNOVA_ZONE_MIN_SPLIT, ENTRALINK_FUNFEST_ZIDS,
     W2_ONLY_ENC_IDS, ENC_TO_LOGICAL_AREA, LAW8Y_MAX_AREAS_PER_SPECIES,
     LAW8Y_MULTI_AREA_EXEMPT_FAMILIES, LAW8Y_BASE_STAGE_EXEMPT,
-    LAW8Y_REQUIRED_REGIONAL_BASES, canonical_species_name, build_sid_nat_dex_maps,
+    LAW8Y_REQUIRED_REGIONAL_BASES, canonical_species_name,
 )
 from research.scripts.ingest_nds_roms import ENC_SLOTS
 
@@ -165,28 +166,28 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     personal_rows = {}
     for s in species_cfg.get('species', []):
         try:
-            sid = lut.species_id(s['species'])
-            if sid == 0 or 650 <= sid <= 699:
-                errors.append(f"[balance_species] Pokestar/Egg prop {s['species']!r} (id={sid}) is not allowed")
+            rom_species = lut.rom_species(s['species'])
+            if rom_species == 0 or 650 <= rom_species <= 699:
+                errors.append(f"[balance_species] Pokestar/Egg prop {s['species']!r} (id={rom_species}) is not allowed")
                 continue
             form = int(s.get('form', 0))
-            pidx = get_personal_entry_idx(n016, sid, form)
-            if pidx in personal_rows:
-                raise ValueError(f"Duplicate personal entry {pidx} for {s['species']} and {personal_rows[pidx]}")
-            personal_rows[pidx] = s['species']
-            before = read_personal(bytes(n016.files[pidx]))
-            patched = write_personal(bytes(n016.files[pidx]), s, lut)
+            personal_index = personal_index_for(n016, rom_species, form)
+            if personal_index in personal_rows:
+                raise ValueError(f"Duplicate personal entry {personal_index} for {s['species']} and {personal_rows[personal_index]}")
+            personal_rows[personal_index] = s['species']
+            before = read_personal(bytes(n016.files[personal_index]))
+            patched = write_personal(bytes(n016.files[personal_index]), s, lut)
             after = read_personal(patched)
             if after['bst'] - before['bst'] > 165:
                 errors.append(f"[balance_species] {s['species']} BST jump +{after['bst']-before['bst']} exceeds +165 guard")
-            n016.files[pidx] = patched
+            n016.files[personal_index] = patched
         except Exception as exc:
             errors.append(f"[balance_species] {s.get('species')}: {exc}")
     for e in species_cfg.get('evolutions', []):
         try:
-            sid = lut.species_id(e['species'])
-            target = lut.species_id(e['target']) if 'target' in e else None
-            n019.files[sid] = patch_evolution_levels(bytes(n019.files[sid]), int(e['new_level']), target, replace_method=e.get('replace_method'))
+            rom_species = lut.rom_species(e['species'])
+            target = lut.rom_species(e['target']) if 'target' in e else None
+            n019.files[rom_species] = patch_evolution_levels(bytes(n019.files[rom_species]), int(e['new_level']), target, replace_method=e.get('replace_method'))
         except Exception as exc:
             errors.append(f"[balance_evolutions] {e.get('species')}: {exc}")
     stats['species_patched'] = len(species_cfg.get('species', []))
@@ -206,12 +207,12 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     law8z_battle_ctx = law8z_mega_battle_context(n016, n065, lut, mega_ovrs_early, n016_base=n016_base_kit)
     for ls in ls_cfg.get('learnsets', []):
         try:
-            sid = lut.species_id(ls['species'])
-            if sid == 0 or 650 <= sid <= 699:
-                errors.append(f"[balance_learnsets] Pokestar/Egg prop {ls['species']!r} (id={sid}) is not allowed")
+            rom_species = lut.rom_species(ls['species'])
+            if rom_species == 0 or 650 <= rom_species <= 699:
+                errors.append(f"[balance_learnsets] Pokestar/Egg prop {ls['species']!r} (id={rom_species}) is not allowed")
                 continue
             form = int(ls.get('form', 0))
-            lidx = get_personal_entry_idx(n016, sid, form)
+            lidx = personal_index_for(n016, rom_species, form)
             p_raw = n016.files[lidx]
             mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
             mon_kit = law8z_kit_for_learnset(
@@ -241,28 +242,28 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     tm_grants_total = 0
     for tm_entry in ls_cfg.get('tm_additions', []):
         try:
-            sid = lut.species_id(tm_entry['species'])
-            if sid == 0 or 650 <= sid <= 699:
-                errors.append(f"[tm_additions] Pokestar/Egg prop {tm_entry['species']!r} (id={sid}) is not allowed")
+            rom_species = lut.rom_species(tm_entry['species'])
+            if rom_species == 0 or 650 <= rom_species <= 699:
+                errors.append(f"[tm_additions] Pokestar/Egg prop {tm_entry['species']!r} (id={rom_species}) is not allowed")
                 continue
             form = int(tm_entry.get('form', 0))
-            pidx = get_personal_entry_idx(n016, sid, form)
-            n016.files[pidx] = patch_tm_compat(bytes(n016.files[pidx]), tm_entry['add_tms'], tm_bit_map, lut)
+            personal_index = personal_index_for(n016, rom_species, form)
+            n016.files[personal_index] = patch_tm_compat(bytes(n016.files[personal_index]), tm_entry['add_tms'], tm_bit_map, lut)
             tm_grants_total += len(tm_entry['add_tms'])
-            vol2_added_tms.setdefault(pidx, set()).update(lut.move_id(m) for m in tm_entry['add_tms'])
+            vol2_added_tms.setdefault(personal_index, set()).update(lut.move_id(m) for m in tm_entry['add_tms'])
         except Exception as exc:
             errors.append(f"[tm_additions] {tm_entry.get('species')}: {exc}")
     ext_tm_grants_total = 0
     for ext_entry in ls_cfg.get('ext_tm_additions', []):
         try:
-            sid = lut.species_id(ext_entry['species'])
-            if sid == 0 or 650 <= sid <= 699:
-                errors.append(f"[ext_tm_additions] Pokestar/Egg prop {ext_entry['species']!r} (id={sid}) is not allowed")
+            rom_species = lut.rom_species(ext_entry['species'])
+            if rom_species == 0 or 650 <= rom_species <= 699:
+                errors.append(f"[ext_tm_additions] Pokestar/Egg prop {ext_entry['species']!r} (id={rom_species}) is not allowed")
                 continue
             form = int(ext_entry.get('form', 0))
-            pidx = get_personal_entry_idx(n016, sid, form)
-            ext_tm_grants_total += patch_tml1_compat(tml_buf, pidx, ext_entry['add_tms'], ext_tm_map, lut)
-            vol2_added_ext_tms.setdefault(pidx, set()).update(lut.move_id(m) for m in ext_entry['add_tms'])
+            personal_index = personal_index_for(n016, rom_species, form)
+            ext_tm_grants_total += patch_tml1_compat(tml_buf, personal_index, ext_entry['add_tms'], ext_tm_map, lut)
+            vol2_added_ext_tms.setdefault(personal_index, set()).update(lut.move_id(m) for m in ext_entry['add_tms'])
         except Exception as exc:
             errors.append(f"[ext_tm_additions] {ext_entry.get('species')}: {exc}")
     tml_patched = bytes(tml_buf)
@@ -431,8 +432,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     cap_bst = SPLIT_WILD_BST_CEILINGS[eff_split]
                     if mname in ('surf', 'rippling_surf'):
                         cap_bst = max(cap_bst, 540)  # Evolved Surf/Rippling Surf waters align with Split 5 540-BST starters
-                    pidx = get_personal_entry_idx(n016, sp_id, form)
-                    bst = read_personal(bytes(n016.files[pidx]))['bst']
+                    personal_index = personal_index_for(n016, sp_id, form)
+                    bst = read_personal(bytes(n016.files[personal_index]))['bst']
                     if bst > cap_bst:
                         errors.append(
                             f"[Law 9a Wild BST] {name} {mname} (Split {eff_split}) has {lut.species_names[sp_id]} "
@@ -520,8 +521,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         for idx_m, m in enumerate(mons):
             ab_nk = norm_key(str(m.get('ability') or ''))
             if not ab_nk:
-                sp_tmp = lut.species_id(m['species'])
-                p_tmp = read_personal(bytes(n016.files[get_personal_entry_idx(n016, sp_tmp, int(m.get('form', 0)))]))
+                sp_tmp = lut.rom_species(m['species'])
+                p_tmp = read_personal(bytes(n016.files[personal_index_for(n016, sp_tmp, int(m.get('form', 0)))]))
                 sl = int(m.get('ability_slot', 1))
                 aid = p_tmp['ability1'] if sl == 1 else (p_tmp['ability2'] if sl == 2 else p_tmp['ability_hidden'])
                 ab_nk = norm_key(lut.ability_names[aid])
@@ -571,13 +572,13 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             mlv = int(m['level'])
             if mlv > 24:
                 continue
-            sp_id_d = lut.species_id(m['species'])
+            sp_id_d = lut.rom_species(m['species'])
             fm_d = int(m.get('form', 0))
-            pidx_d = get_personal_entry_idx(n016, sp_id_d, fm_d)
+            personal_index_d = personal_index_for(n016, sp_id_d, fm_d)
             # Build exact level-up map mid -> min learn_lv
             lu_map_d: dict[int, int] = {}
-            if pidx_d < len(n018.files):
-                raw_lu_d = bytes(n018.files[pidx_d])
+            if personal_index_d < len(n018.files):
+                raw_lu_d = bytes(n018.files[personal_index_d])
                 for o_d in range(0, len(raw_lu_d) - 3, 4):
                     mi_d, lv_d = struct.unpack_from('<HH', raw_lu_d, o_d)
                     if mi_d == 0xFFFF and lv_d == 0xFFFF:
@@ -585,10 +586,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     if mi_d > 0 and (mi_d not in lu_map_d or lv_d < lu_map_d[mi_d]):
                         lu_map_d[mi_d] = lv_d
             # Legal TM01-TM125 + Egg set for this species/form
-            raw_p_d = bytes(n016.files[pidx_d])
+            raw_p_d = bytes(n016.files[personal_index_d])
             pd_d = read_personal(raw_p_d)
             tm_set_d = {mid_t for mid_t, b_t in tm_bit_map.items() if len(raw_p_d) >= 53 and ((raw_p_d[40 + (b_t >> 3)] >> (b_t & 7)) & 1)}
-            tm_set_d |= read_tml1_compat(tml_buf, pidx_d, ext_tm_map)
+            tm_set_d |= read_tml1_compat(tml_buf, personal_index_d, ext_tm_map)
             egg_set_d: set[int] = set()
             if sp_id_d < len(_n124.files):
                 eraw_d = bytes(_n124.files[sp_id_d])
@@ -805,7 +806,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         if lut.species_names[sp] and not lut.species_names[sp].startswith('-')
     ]
     valid_set = set(valid_sp)
-    pidx_to_sf: dict[int, tuple[int, int]] = {sp: (sp, 0) for sp in valid_sp}
+    species_form_by_personal_index: dict[int, tuple[int, int]] = {sp: (sp, 0) for sp in valid_sp}
     for sp in valid_sp:
         if sp >= len(n016.files):
             continue
@@ -815,11 +816,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         if fb > 0 and fc > 1:
             for fm in range(1, fc):
                 idx = fb + fm - 1
-                if idx < len(n016.files) and idx not in pidx_to_sf:
-                    pidx_to_sf[idx] = (sp, fm)
+                if idx < len(n016.files) and idx not in species_form_by_personal_index:
+                    species_form_by_personal_index[idx] = (sp, fm)
 
     adj_sp: dict[int, set[int]] = defaultdict(set)
-    for idx, (src_sp, _src_f) in pidx_to_sf.items():
+    for idx, (src_sp, _src_f) in species_form_by_personal_index.items():
         if idx >= len(n019.files):
             continue
         raw_e = bytes(n019.files[idx])
@@ -1009,35 +1010,35 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         )
     }
 
-    sf_by_pidx: dict[int, tuple[int, int]] = {}
+    sf_by_personal_index: dict[int, tuple[int, int]] = {}
     max_base_sp = min(len(lut.species_names), len(n016.files))
-    for sid in range(1, max_base_sp):
-        if 650 <= sid <= 699:
+    for rom_species in range(1, max_base_sp):
+        if 650 <= rom_species <= 699:
             continue
-        sf_by_pidx[sid] = (sid, 0)
-        fc = n016.files[sid][32] if len(n016.files[sid]) > 32 else 1
+        sf_by_personal_index[rom_species] = (rom_species, 0)
+        fc = n016.files[rom_species][32] if len(n016.files[rom_species]) > 32 else 1
         for fm in range(1, fc):
-            pi = get_personal_entry_idx(n016, sid, fm)
-            if pi != sid:
-                sf_by_pidx[pi] = (sid, fm)
+            pi = personal_index_for(n016, rom_species, fm)
+            if pi != rom_species:
+                sf_by_personal_index[pi] = (rom_species, fm)
 
     # Full evolution graph across ALL 1..len(n019.files) (skipping Pokestar 650..699) + packed target-form bits!
     evo_edges: list[tuple[int, int, int, int]] = []
     out_degree: Counter[tuple[int, int]] = Counter()
-    for pidx in range(1, len(n019.files)):
-        if 650 <= pidx <= 699 or pidx not in sf_by_pidx:
+    for personal_index in range(1, len(n019.files)):
+        if 650 <= personal_index <= 699 or personal_index not in sf_by_personal_index:
             continue
-        sid_a, fm_a = sf_by_pidx[pidx]
-        ef = n019.files[pidx]
+        src_rom_species, fm_a = sf_by_personal_index[personal_index]
+        ef = n019.files[personal_index]
         for off in range(0, len(ef) - 5, 6):
             m, _, tword = struct.unpack_from('<HHH', ef, off)
             if m == 0 or tword == 0:
                 continue
-            sid_b, fm_b = decode_evo_target(tword, fm_a, n016)
-            if sid_b == 0 or (650 <= sid_b <= 699) or sid_b >= max_base_sp:
+            target_rom_species, fm_b = decode_evo_target(tword, fm_a, n016)
+            if target_rom_species == 0 or (650 <= target_rom_species <= 699) or target_rom_species >= max_base_sp:
                 continue
-            evo_edges.append((sid_a, fm_a, sid_b, fm_b))
-            out_degree[(sid_a, fm_a)] += 1
+            evo_edges.append((src_rom_species, fm_a, target_rom_species, fm_b))
+            out_degree[(src_rom_species, fm_a)] += 1
 
     def _learnset_ids(raw_ls: bytes) -> set[int]:
         res: set[int] = set()
@@ -1054,10 +1055,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         return {mid for mid, b in tm_bit_map.items() if (bits[b >> 3] >> (b & 7)) & 1}
 
     STAT_KEYS = ('hp', 'atk', 'def', 'spe', 'spa', 'spd')
-    for sid_a, fm_a, sid_b, fm_b in evo_edges:
-        na, nb = lut.species_names[sid_a], lut.species_names[sid_b]
-        pa_idx = get_personal_entry_idx(n016, sid_a, fm_a)
-        pb_idx = get_personal_entry_idx(n016, sid_b, fm_b)
+    for src_rom_species, fm_a, target_rom_species, fm_b in evo_edges:
+        na, nb = lut.species_names[src_rom_species], lut.species_names[target_rom_species]
+        pa_idx = personal_index_for(n016, src_rom_species, fm_a)
+        pb_idx = personal_index_for(n016, target_rom_species, fm_b)
         pa_b, pb_b = read_personal(base_n016_files[pa_idx]), read_personal(base_n016_files[pb_idx])
         pa_r, pb_r = read_personal(bytes(n016.files[pa_idx])), read_personal(bytes(n016.files[pb_idx]))
 
@@ -1099,7 +1100,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     errors.append(f"[Law 5c Family TML1] Pre-evo {na}(f={fm_a}) got Vol. II ext-TM {lut.move_names[mid]!r} missing on {nb}(f={fm_b})")
         # Evo -> Pre-evo Vol. II level-up moves (ONLY for linear single-branch lines; skip non-evolving G-Max/Eternal forms!)
         _NON_EVOLVING_ALT_FORMS = {('pikachu', 15), ('meowth', 3), ('floette', 6), ('duraludon', 1)}
-        if out_degree[(sid_a, fm_a)] == 1 and norm_key(na) not in INTENTIONAL_MOVE_SKIP_PRE and (norm_key(na), fm_a) not in _NON_EVOLVING_ALT_FORMS:
+        if out_degree[(src_rom_species, fm_a)] == 1 and norm_key(na) not in INTENTIONAL_MOVE_SKIP_PRE and (norm_key(na), fm_a) not in _NON_EVOLVING_ALT_FORMS:
             moves_a = _learnset_ids(bytes(n018.files[pa_idx]))
             if len(moves_a) < 25:
                 for mid in vol2_added_moves.get(pb_idx, set()):
@@ -1117,15 +1118,15 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     for s in species_cfg.get('species', []):
         if 'type1' not in s and 'type2' not in s:
             continue
-        sid = lut.species_id(s['species'])
+        rom_species = lut.rom_species(s['species'])
         fm = int(s.get('form', 0))
-        pidx = get_personal_entry_idx(n016, sid, fm)
-        p_b = read_personal(base_n016_files[pidx])
-        p_r = read_personal(bytes(n016.files[pidx]))
+        personal_index = personal_index_for(n016, rom_species, fm)
+        p_b = read_personal(base_n016_files[personal_index])
+        p_r = read_personal(bytes(n016.files[personal_index]))
         new_types = {p_r['type1'], p_r['type2']} - {p_b['type1'], p_b['type2']}
         if not new_types:
             continue
-        known_mids = _learnset_ids(bytes(n018.files[pidx])) | _tm_ids(bytes(n016.files[pidx])) | read_tml1_compat(tml_patched, pidx, ext_tm_map)
+        known_mids = _learnset_ids(bytes(n018.files[personal_index])) | _tm_ids(bytes(n016.files[personal_index])) | read_tml1_compat(tml_patched, personal_index, ext_tm_map)
         for nt in new_types:
             has_dmg_stab = any(
                 0 < mid < len(n021.files) and n021.files[mid][0] == nt and n021.files[mid][2] in (1, 2)
@@ -1285,7 +1286,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     }
 
     def _resolved_method_set(slots_list: list[dict]) -> set[tuple[int, int]]:
-        return {(lut.species_id(x['species']), int(x.get('form', 0))) for x in slots_list}
+        return {(lut.rom_species(x['species']), int(x.get('form', 0))) for x in slots_list}
 
     _STARTER_JOHTO_EIDS = {148, 149, 150, 151, 152, 153, 162, 173, 174, 175, 176, 177, 178, 179, 180, 218}
     for loc in enc_cfg.get('locations', []):
@@ -1300,9 +1301,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             wts = _SLOT_WEIGHTS[mn]
             eff_spl = max(spl, 5) if mn in ('surf', 'rippling_surf') else (max(spl, 9) if mn in ('super_rod', 'rippling_rod') else spl)
             for sl, wt in zip(sls, wts):
-                sp_id = lut.species_id(sl['species'])
-                pidx = get_personal_entry_idx(n016, sp_id, int(sl.get('form', 0)))
-                bst_val = read_personal(bytes(n016.files[pidx]))['bst']
+                sp_id = lut.rom_species(sl['species'])
+                personal_index = personal_index_for(n016, sp_id, int(sl.get('form', 0)))
+                bst_val = read_personal(bytes(n016.files[personal_index]))['bst']
                 if eid not in _STARTER_JOHTO_EIDS:
                     spring_all_bst_by_split[eff_spl].append((bst_val, wt))
                     if mn not in ('surf', 'rippling_surf', 'super_rod', 'rippling_rod'):
@@ -1378,38 +1379,38 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # Law 5e: ALL Stone, Item, & Regional-Item Evolution Learnset Parity (102/102 edges across base + regional forms!)
     _ALL_ITEM_EVO_METHODS = (6, 8, 17, 18, 19, 20, 41, 44)
     stone_evos_audited = 0
-    for pidx_s in range(1, len(n019.files)):
-        if 650 <= pidx_s <= 699 or pidx_s not in sf_by_pidx:
+    for personal_index_s in range(1, len(n019.files)):
+        if 650 <= personal_index_s <= 699 or personal_index_s not in sf_by_personal_index:
             continue
-        sid_s, fm_s = sf_by_pidx[pidx_s]
-        if lut.species_names[sid_s] == 'Eevee' and fm_s > 0:
+        rom_species_s, fm_s = sf_by_personal_index[personal_index_s]
+        if lut.species_names[rom_species_s] == 'Eevee' and fm_s > 0:
             continue
-        ef_s = bytes(n019.files[pidx_s])
+        ef_s = bytes(n019.files[personal_index_s])
         for o_s in range(0, len(ef_s) - 5, 6):
             em_s, _ep_s, tw_s = struct.unpack_from('<HHH', ef_s, o_s)
             if em_s not in _ALL_ITEM_EVO_METHODS or tw_s == 0:
                 continue
-            tsid_s, tfm_s = decode_evo_target(tw_s, fm_s, n016)
-            if tsid_s == 0 or (650 <= tsid_s <= 699) or tsid_s >= max_base_sp:
+            target_rom_species_s, tfm_s = decode_evo_target(tw_s, fm_s, n016)
+            if target_rom_species_s == 0 or (650 <= target_rom_species_s <= 699) or target_rom_species_s >= max_base_sp:
                 continue
-            tpidx_s = get_personal_entry_idx(n016, tsid_s, tfm_s)
+            target_personal_index_s = personal_index_for(n016, target_rom_species_s, tfm_s)
             stone_evos_audited += 1
             pre_map, evo_map = {}, {}
-            for o_l in range(0, len(n018.files[pidx_s]) - 3, 4):
-                mi_l, lv_l = struct.unpack_from('<HH', n018.files[pidx_s], o_l)
+            for o_l in range(0, len(n018.files[personal_index_s]) - 3, 4):
+                mi_l, lv_l = struct.unpack_from('<HH', n018.files[personal_index_s], o_l)
                 if mi_l == 0xFFFF and lv_l == 0xFFFF:
                     break
                 if mi_l > 0 and (mi_l not in pre_map or lv_l < pre_map[mi_l]):
                     pre_map[mi_l] = lv_l
-            for o_l in range(0, len(n018.files[tpidx_s]) - 3, 4):
-                mi_l, lv_l = struct.unpack_from('<HH', n018.files[tpidx_s], o_l)
+            for o_l in range(0, len(n018.files[target_personal_index_s]) - 3, 4):
+                mi_l, lv_l = struct.unpack_from('<HH', n018.files[target_personal_index_s], o_l)
                 if mi_l == 0xFFFF and lv_l == 0xFFFF:
                     break
                 if mi_l > 0 and (mi_l not in evo_map or lv_l < evo_map[mi_l]):
                     evo_map[mi_l] = lv_l
             gt1_cnt = sum(1 for lv_l in evo_map.values() if lv_l > 1)
-            tlbl = f"{lut.species_names[tsid_s]}(f={tfm_s})" if tfm_s else lut.species_names[tsid_s]
-            slbl = f"{lut.species_names[sid_s]}(f={fm_s})" if fm_s else lut.species_names[sid_s]
+            tlbl = f"{lut.species_names[target_rom_species_s]}(f={tfm_s})" if tfm_s else lut.species_names[target_rom_species_s]
+            slbl = f"{lut.species_names[rom_species_s]}(f={fm_s})" if fm_s else lut.species_names[rom_species_s]
             if gt1_cnt < 8:
                 errors.append(f"[Law 5e Item-Evo Learnset] {tlbl} learns only {gt1_cnt} moves above Lv 1 (min 8)")
             for mi_l in set(pre_map) & set(evo_map):
@@ -1471,7 +1472,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             errors.append(f"[Law 10c Hidden Grottos] Grotto {gid}: {exc}")
         for t_idx, tier_slots in enumerate(tiers or []):
             for sl in tier_slots:
-                gsp = lut.species_id(sl['species'])
+                gsp = lut.rom_species(sl['species'])
                 gfm = int(sl.get('form', 0))
                 fc_g = n016.files[gsp][32] if (0 < gsp < len(n016.files) and len(n016.files[gsp]) >= 33) else 1
                 if not (0 <= gfm < max(1, fc_g)):
@@ -1493,11 +1494,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         'Rowlet', 'Litten', 'Popplio', 'Grookey', 'Scorbunny', 'Sobble',
         'Sprigatito', 'Fuecoco', 'Quaxly',
     )
-    starter_fams = {comp_of[lut.species_id(st_nm)]: st_nm for st_nm in _ALL_27_STARTERS}
-    starter_sids = {lut.species_id(st_nm): st_nm for st_nm in _ALL_27_STARTERS}
+    starter_fams = {comp_of[lut.rom_species(st_nm)]: st_nm for st_nm in _ALL_27_STARTERS}
+    starter_by_rom_species = {lut.rom_species(st_nm): st_nm for st_nm in _ALL_27_STARTERS}
     starter_seasons: dict[str, set[int]] = {st_nm: set() for st_nm in _ALL_27_STARTERS}
     for st_nm in _ALL_27_STARTERS:
-        if comp_of.get(lut.species_id(st_nm)) not in wild_base_fams_all:
+        if comp_of.get(lut.rom_species(st_nm)) not in wild_base_fams_all:
             errors.append(f"[Law 10c Wild Starters] Starter {st_nm!r} is missing from wild encounters a/1/2/7!")
     # Option 1 Starter Pacing + All-4-Season Starter Availability across ALL compiled n127 seasonal blocks!
     wild_starter_fams_by_split: dict[int, set[str]] = defaultdict(set)
@@ -1516,8 +1517,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     w = struct.unpack_from('<H', raw_e, b + moff + k * 4)[0]
                     sp_w = w & 0x7FF
                     if sp_w:
-                        if sp_w in starter_sids:
-                            st_lbl = starter_sids[sp_w]
+                        if sp_w in starter_by_rom_species:
+                            st_lbl = starter_by_rom_species[sp_w]
                             if n_s == 1:
                                 starter_seasons[st_lbl].update((0, 1, 2, 3))
                             else:
@@ -1589,23 +1590,23 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 seen_sf = set()
                 for k in range(cnt):
                     w = struct.unpack_from('<H', raw_e, b + moff + k * 4)[0]
-                    sid_e, fm_e = w & 0x7FF, (w >> 11) & 0x1F
-                    if not sid_e:
+                    rom_species_e, fm_e = w & 0x7FF, (w >> 11) & 0x1F
+                    if not rom_species_e:
                         continue
                     if eid not in W2_ONLY_ENC_IDS:
-                        wild_sources[eid].add((available, sid_e, fm_e, raw_e[b + moff + k * 4 + 2]))
-                        earliest_wild_split[sid_e] = min(earliest_wild_split.get(sid_e, 99), available)
-                    if (sid_e, fm_e) in seen_sf:
+                        wild_sources[eid].add((available, rom_species_e, fm_e, raw_e[b + moff + k * 4 + 2]))
+                        earliest_wild_split[rom_species_e] = min(earliest_wild_split.get(rom_species_e, 99), available)
+                    if (rom_species_e, fm_e) in seen_sf:
                         continue
-                    seen_sf.add((sid_e, fm_e))
-                    sp_nm = lut.species_names[sid_e] if sid_e < len(lut.species_names) else f'sp_{sid_e}'
+                    seen_sf.add((rom_species_e, fm_e))
+                    sp_nm = lut.species_names[rom_species_e] if rom_species_e < len(lut.species_names) else f'sp_{rom_species_e}'
                     sp_nk = norm_key(sp_nm)
                     requirement = climate_requirement(sp_nk, fm_e, eid, s_i)
                     if requirement:
                         season = ('Spring', 'Summer', 'Autumn', 'Winter')[s_i] if n_s == 4 else 'All year'
                         errors.append(f"[Law 10a Climate] {zname} (enc_{eid}, {season}) {mname} "
                                       f"{sp_nm} form {fm_e} requires {requirement}")
-                    pr_e = read_personal(bytes(n016.files[get_personal_entry_idx(n016, sid_e, fm_e)]))
+                    pr_e = read_personal(bytes(n016.files[personal_index_for(n016, rom_species_e, fm_e)]))
                     types_e = (pr_e['type1'], pr_e['type2'])
                     is_water = _WATER_TYPE_ID in types_e
                     is_flying_or_float = (_FLYING_TYPE_ID in types_e) or (_LEVITATE_ID in (pr_e['ability1'], pr_e['ability2'], pr_e['ability_hidden']))
@@ -1630,8 +1631,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
 
     def _effective_ability_nk(p_spec: dict, tid_chk: int) -> tuple[str, str]:
         """Mirror encode_trainer's exact compiled ability resolution (rejecting any ability/ability_slot masking!)."""
-        sp_tmp = lut.species_id(p_spec['species'])
-        pr_tmp = read_personal(bytes(n016.files[get_personal_entry_idx(n016, sp_tmp, int(p_spec.get('form', 0)))]))
+        sp_tmp = lut.rom_species(p_spec['species'])
+        pr_tmp = read_personal(bytes(n016.files[personal_index_for(n016, sp_tmp, int(p_spec.get('form', 0)))]))
         ab_slot_raw = p_spec.get('ability_slot')
         if ab_slot_raw is not None:
             sl = int(ab_slot_raw)
@@ -1741,8 +1742,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 errors.append(f"[Law 15b AI Synergy] tr_{tid} {p['species']} Expanding Force without team Psychic Terrain")
             if ('solarbeam' in mvs_nk or 'solarblade' in mvs_nk) and it_nk not in ('powerherb', 'charizarditey') and 'sunnyday' not in team_mvs and 'drought' not in team_abs and 'orichalcumpulse' not in team_abs:
                 errors.append(f"[Law 15b AI Synergy] tr_{tid} {p['species']} Solar Beam/Blade without Sun/Power Herb")
-            pidx_tr = get_personal_entry_idx(n016, lut.species_id(p['species']), int(p.get('form', 0)))
-            pr = read_personal(bytes(n016.files[pidx_tr]))
+            personal_index_tr = personal_index_for(n016, lut.rom_species(p['species']), int(p.get('form', 0)))
+            pr = read_personal(bytes(n016.files[personal_index_tr]))
             cats = [n021.files[lut.move_id(m)][2] for m in p.get('moves', []) if 0 < lut.move_id(m) < len(n021.files)]
             issue = item_issue(it_nk, set(mvs_nk))
             if issue:
@@ -1753,7 +1754,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 errors.append(f"[Law 15b AI Synergy] tr_{tid} {p['species']} pure special (Atk={pr['atk']},SpA={pr['spa']}) has only physical attacks")
             # Law 15b Item Coherence: reject dead/mismatched held items across ALL 1,138 trainers!
             if it_nk == 'eviolite':
-                ef_tr = bytes(n019.files[pidx_tr]) if pidx_tr < len(n019.files) else b''
+                ef_tr = bytes(n019.files[personal_index_tr]) if personal_index_tr < len(n019.files) else b''
                 has_evo_tr = any(struct.unpack_from('<HHH', ef_tr, o_e)[0] != 0 and struct.unpack_from('<HHH', ef_tr, o_e)[2] != 0 for o_e in range(0, len(ef_tr) - 5, 6))
                 if not has_evo_tr:
                     errors.append(f"[Law 15b AI Synergy] tr_{tid} {p['species']} holds Eviolite despite being fully evolved (empty a/0/1/9)!")
@@ -1792,9 +1793,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     for _pj4, _ally4 in enumerate(tr['pokemon']):
                         if _pj4 == _pi4:
                             continue
-                        _asid4 = lut.species_id(_ally4['species'])
-                        _apidx4 = get_personal_entry_idx(n016, _asid4, int(_ally4.get('form', 0)))
-                        _apr4 = read_personal(bytes(n016.files[_apidx4]))
+                        _ally_rom_species_4 = lut.rom_species(_ally4['species'])
+                        _ally_personal_index_4 = personal_index_for(n016, _ally_rom_species_4, int(_ally4.get('form', 0)))
+                        _apr4 = read_personal(bytes(n016.files[_ally_personal_index_4]))
                         _atps4 = {TYPES[_apr4['type1']].lower(), TYPES[_apr4['type2']].lower()}
                         _aab4 = norm_key(_ally4.get('ability') or '')
                         _ait4 = norm_key(_ally4.get('item') or '')
@@ -1848,12 +1849,12 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     _n124_4e = ndspy.narc.NARC(rom.getFileByName('a/1/2/4'))
     _learn_pool_cache_4e: dict[tuple[int, int], set[int]] = {}
 
-    def _full_player_pool_4e(sid_q: int, fm_q: int) -> set[int]:
-        key_q = (sid_q, fm_q)
+    def _full_player_pool_4e(rom_species_q: int, fm_q: int) -> set[int]:
+        key_q = (rom_species_q, fm_q)
         if key_q in _learn_pool_cache_4e:
             return _learn_pool_cache_4e[key_q]
-        ancs = {sid_q}
-        stk = [sid_q]
+        ancs = {rom_species_q}
+        stk = [rom_species_q]
         while stk:
             cur = stk.pop()
             for par in _evo_parents_4e.get(cur, ()):
@@ -1862,12 +1863,12 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     stk.append(par)
         mset: set[int] = set()
         for a in ancs:
-            for f_try in ({fm_q, 0} if a == sid_q else {0}):
-                pidx_q = get_personal_entry_idx(n016, a, f_try)
-                if pidx_q < len(n018.files):
-                    mset |= read_levelup_moves(bytes(n018.files[pidx_q]))
-                if pidx_q < len(n016.files):
-                    rp_q = bytes(n016.files[pidx_q])
+            for f_try in ({fm_q, 0} if a == rom_species_q else {0}):
+                personal_index_q = personal_index_for(n016, a, f_try)
+                if personal_index_q < len(n018.files):
+                    mset |= read_levelup_moves(bytes(n018.files[personal_index_q]))
+                if personal_index_q < len(n016.files):
+                    rp_q = bytes(n016.files[personal_index_q])
                     if len(rp_q) >= 53:
                         tmb_q = rp_q[40:53]
                         for mid_q, bit_q in _tm_hm_bits_4e.items():
@@ -1879,7 +1880,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                             for bi_t, mid_t in enumerate(mlist_t):
                                 if (val_t >> bi_t) & 1:
                                     mset.add(mid_t)
-                    mset |= read_tml1_compat(tml_buf, pidx_q, ext_tm_map)
+                    mset |= read_tml1_compat(tml_buf, personal_index_q, ext_tm_map)
             if a < len(_n124_4e.files):
                 eraw_q = bytes(_n124_4e.files[a])
                 if len(eraw_q) >= 2:
@@ -1894,9 +1895,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         for _p4e in _tr4e.get('pokemon', []):
             if norm_key(_p4e['species']) == 'smeargle':
                 continue
-            _sid4e = lut.species_id(_p4e['species'])
+            _rom_species_4e = lut.rom_species(_p4e['species'])
             _fm4e = int(_p4e.get('form', 0))
-            _pool4e = _full_player_pool_4e(_sid4e, _fm4e)
+            _pool4e = _full_player_pool_4e(_rom_species_4e, _fm4e)
             for _mv4e in _p4e.get('moves', []):
                 if _mv4e and lut.move_id(_mv4e) not in _pool4e:
                     errors.append(
@@ -1910,8 +1911,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # players can fill 100% of "Seen" Pokédex entries by end-of-game without breeding!
     # Build evolved-species set from a/0/1/9 so Law 9c can also forbid evolved stage-2/3 spawns in Lv 8-15 Starter Johto
     _evolved_base_sp: set[int] = set()
-    for _esid in range(1, min(len(n019.files), 1029)):
-        _eraw = bytes(n019.files[_esid])
+    for _evo_rom_species in range(1, min(len(n019.files), 1029)):
+        _eraw = bytes(n019.files[_evo_rom_species])
         for _eoff in range(0, len(_eraw) - 5, 6):
             _em, _ep, _et = struct.unpack_from('<HHH', _eraw, _eoff)
             if _em != 0:
@@ -1994,7 +1995,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     for _gr8o in grottos_list:
         for _tier8o in _gr8o.get('pokemon_tiers', []):
             for _sl8o in _tier8o:
-                _law8o_wild_sp.add(lut.species_id(_sl8o['species']))
+                _law8o_wild_sp.add(lut.rom_species(_sl8o['species']))
     # Enforce Law 11c independently per difficulty mode (Easy/Normal vs Challenge — never pool mutually exclusive rosters!)
     _chal_only_ids = {int(t['id']) for t in all_trainers if t.get('mode') == 'Challenge'}
     _chal_pair_keys = {(t.get('name'), t.get('split'), t.get('role')) for t in all_trainers if t.get('mode') == 'Challenge'}
@@ -2002,8 +2003,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         int(t['id']) for t in all_trainers
         if t.get('mode') == 'Normal' and (t.get('name'), t.get('split'), t.get('role')) in _chal_pair_keys
     }
-    _law8o_norm_tr_sp: set[int] = {lut.species_id(p['species']) for tr_o in all_trainers if int(tr_o['id']) not in _chal_only_ids for p in tr_o.get('pokemon', [])}
-    _law8o_chal_tr_sp: set[int] = {lut.species_id(p['species']) for tr_o in all_trainers if int(tr_o['id']) not in _norm_only_ids for p in tr_o.get('pokemon', [])}
+    _law8o_norm_tr_sp: set[int] = {lut.rom_species(p['species']) for tr_o in all_trainers if int(tr_o['id']) not in _chal_only_ids for p in tr_o.get('pokemon', [])}
+    _law8o_chal_tr_sp: set[int] = {lut.rom_species(p['species']) for tr_o in all_trainers if int(tr_o['id']) not in _norm_only_ids for p in tr_o.get('pokemon', [])}
     _law8o_total, _law8o_norm_seen, _law8o_chal_seen = 0, 0, 0
     for _sp8o in range(1, min(len(n019.files), 1026)):
         _ev8o = bytes(n019.files[_sp8o])
@@ -2136,8 +2137,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             _p12 = _mons12[_k12]
             if _tr12.get('challenge'):
                 _p12 = {**_p12, **_tr12['challenge']['sets'][_k12]}
-            _sid12 = lut.species_id(_p12['species'])
-            _pr12 = read_personal(bytes(n016.files[get_personal_entry_idx(n016, _sid12, int(_p12.get('form', 0)))]))
+            _rom_species_12 = lut.rom_species(_p12['species'])
+            _pr12 = read_personal(bytes(n016.files[personal_index_for(n016, _rom_species_12, int(_p12.get('form', 0)))]))
             _pc12 = _sc12 = 0
             _pw12 = _sw12 = 0.0
             _UTIL_P12 = {'knockoff', 'uturn', 'flipturn', 'rapidspin', 'fakeout', 'feint', 'nuzzle', 'flamecharge', 'rocktomb'}
@@ -2307,9 +2308,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             if 1 <= _tsp6 < len(lut.species_names):
                 _evo_parents_6d[_tsp6].add(_sp6)
 
-    def _ancestors_6d(sid_q: int) -> set[int]:
+    def _ancestors_6d(rom_species_q: int) -> set[int]:
         seen_a: set[int] = set()
-        stk = [sid_q]
+        stk = [rom_species_q]
         while stk:
             cur_a = stk.pop()
             if cur_a in seen_a:
@@ -2319,14 +2320,14 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         return seen_a
 
     _earliest_sp_6d: dict[int, int] = {}
-    def _rec_6d(sid_q: int, spl_q: int) -> None:
-        if sid_q not in _earliest_sp_6d or spl_q < _earliest_sp_6d[sid_q]:
-            _earliest_sp_6d[sid_q] = spl_q
+    def _rec_6d(rom_species_q: int, spl_q: int) -> None:
+        if rom_species_q not in _earliest_sp_6d or spl_q < _earliest_sp_6d[rom_species_q]:
+            _earliest_sp_6d[rom_species_q] = spl_q
 
     for _st6 in ('Snivy', 'Tepig', 'Oshawott'):
-        _rec_6d(lut.species_id(_st6), 0)
+        _rec_6d(lut.rom_species(_st6), 0)
     for _gf6_sp, _gf6_spl in (('Eevee', 2), ('Zorua', 4), ('Deerling', 5), ('Volcarona', 5), ('Snorlax', 6)):
-        _rec_6d(lut.species_id(_gf6_sp), _gf6_spl)
+        _rec_6d(lut.rom_species(_gf6_sp), _gf6_spl)
     for _loc6 in enc_cfg.get('locations', []):
         _eid6 = int(_loc6['enc_id'])
         _lspl6 = _loc6.get('split')
@@ -2359,14 +2360,14 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         for _tier6 in _gr6.get('pokemon_tiers', []):
             for _sl6 in _tier6:
                 if _sl6.get('species'):
-                    _rec_6d(lut.species_id(_sl6['species']), _gs6)
+                    _rec_6d(lut.rom_species(_sl6['species']), _gs6)
     _tg_cfg_6d = load_json('trades_gifts.json', {'trades': [], 'gift_patches': []})
     for _tr6 in _tg_cfg_6d.get('trades', []):
         if _tr6.get('receive_species'):
-            _rec_6d(lut.species_id(_tr6['receive_species']), int(_tr6.get('split', 9)))
+            _rec_6d(lut.rom_species(_tr6['receive_species']), int(_tr6.get('split', 9)))
     for _gf6 in _tg_cfg_6d.get('gifts', []):
         if _gf6.get('species'):
-            _rec_6d(lut.species_id(_gf6['species']), int(_gf6.get('split', 9)))
+            _rec_6d(lut.rom_species(_gf6['species']), int(_gf6.get('split', 9)))
 
     # Complete Story Mega Stone Pre-Obtainability Table (stone_name, species_name, unlock_split)
     _STORY_MEGA_STONES_6D = [
@@ -2418,8 +2419,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     ]
     _mega_pre_ok = 0
     for _st_nm6, _sp_nm6, _st_spl6 in _STORY_MEGA_STONES_6D:
-        _sid6 = lut.species_id(_sp_nm6)
-        _ancs6 = _ancestors_6d(_sid6)
+        _rom_species_6 = lut.rom_species(_sp_nm6)
+        _ancs6 = _ancestors_6d(_rom_species_6)
         _best6 = min((_earliest_sp_6d[a] for a in _ancs6 if a in _earliest_sp_6d), default=99)
         if _best6 > _st_spl6:
             errors.append(
@@ -2540,41 +2541,41 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         errors.append(f"[Law 13 Curriculum] Missing mandatory milestone {req_ms!r}")
 
     # Build ancestor graph over personal indices AND detailed evolution edge metadata (for evo-prerequisite verification)
-    preevos_by_pidx: dict[int, set[int]] = defaultdict(set)
+    preevos_by_personal_index: dict[int, set[int]] = defaultdict(set)
     preevos_by_base: dict[int, set[int]] = defaultdict(set)
-    evo_edges_to_pidx: dict[int, list[tuple[int, int, int]]] = defaultdict(list)  # pb -> [(pa, method, param), ...]
-    for pidx_src in range(1, len(n019.files)):
-        if 650 <= pidx_src <= 699 or pidx_src not in sf_by_pidx:
+    evo_edges_to_personal_index: dict[int, list[tuple[int, int, int]]] = defaultdict(list)  # pb -> [(pa, method, param), ...]
+    for personal_index_src in range(1, len(n019.files)):
+        if 650 <= personal_index_src <= 699 or personal_index_src not in sf_by_personal_index:
             continue
-        sid_a, fm_a = sf_by_pidx[pidx_src]
-        ef = n019.files[pidx_src]
+        src_rom_species, fm_a = sf_by_personal_index[personal_index_src]
+        ef = n019.files[personal_index_src]
         for off in range(0, len(ef) - 5, 6):
             m, param, tword = struct.unpack_from('<HHH', ef, off)
             if m == 0 or tword == 0:
                 continue
-            sid_b, fm_b = decode_evo_target(tword, fm_a, n016)
-            if sid_b == 0 or (650 <= sid_b <= 699) or sid_b >= max_base_sp:
+            target_rom_species, fm_b = decode_evo_target(tword, fm_a, n016)
+            if target_rom_species == 0 or (650 <= target_rom_species <= 699) or target_rom_species >= max_base_sp:
                 continue
-            pa = get_personal_entry_idx(n016, sid_a, fm_a)
-            pb = get_personal_entry_idx(n016, sid_b, fm_b)
-            preevos_by_pidx[pb].add(pa)
-            preevos_by_base[sid_b].add(sid_a)
-            evo_edges_to_pidx[pb].append((pa, m, param))
+            pa = personal_index_for(n016, src_rom_species, fm_a)
+            pb = personal_index_for(n016, target_rom_species, fm_b)
+            preevos_by_personal_index[pb].add(pa)
+            preevos_by_base[target_rom_species].add(src_rom_species)
+            evo_edges_to_personal_index[pb].append((pa, m, param))
 
-    def _ancestors_pidx(idx: int) -> set[int]:
+    def _ancestor_personal_indexes(idx: int) -> set[int]:
         seen = {idx}
         dq = deque([idx])
         while dq:
             cur_i = dq.popleft()
-            for p in preevos_by_pidx.get(cur_i, ()):
+            for p in preevos_by_personal_index.get(cur_i, ()):
                 if p not in seen:
                     seen.add(p)
                     dq.append(p)
         return seen
 
-    def _ancestors_base(sid: int) -> set[int]:
-        seen = {sid}
-        dq = deque([sid])
+    def _ancestors_base(rom_species: int) -> set[int]:
+        seen = {rom_species}
+        dq = deque([rom_species])
         while dq:
             cur_s = dq.popleft()
             for p in preevos_by_base.get(cur_s, ()):
@@ -2652,18 +2653,18 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     _LEVEL_EVO_METHODS = {4, 9, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25}
     _ITEM_EVO_METHODS = {8, 17, 18, 19, 20}  # Stone, Male/Female Stone, Day/Night Hold Item
 
-    def _can_evolve_from(start_pidxs: set[int], target_pidx: int, cap_lv: int, split_lim: int, tier_val: int) -> bool:
+    def _can_evolve_from(start_personal_indexes: set[int], target_personal_index: int, cap_lv: int, split_lim: int, tier_val: int) -> bool:
         """BFS forward from wild-caught ancestors at source_enc_id verifying level <= cap and stone/item <= split."""
-        if target_pidx in start_pidxs:
+        if target_personal_index in start_personal_indexes:
             return True
-        # Build forward edges reachable from ancestors of target_pidx
-        visited = set(start_pidxs)
-        dq = deque(start_pidxs)
+        # Build forward edges reachable from ancestors of target_personal_index
+        visited = set(start_personal_indexes)
+        dq = deque(start_personal_indexes)
         while dq:
             cur = dq.popleft()
-            if cur == target_pidx:
+            if cur == target_personal_index:
                 return True
-            for nxt, edges_in in evo_edges_to_pidx.items():
+            for nxt, edges_in in evo_edges_to_personal_index.items():
                 if nxt in visited:
                     continue
                 for pa, em, eparam in edges_in:
@@ -2683,7 +2684,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                         visited.add(nxt)
                         dq.append(nxt)
                         break
-        return target_pidx in visited
+        return target_personal_index in visited
 
     # Canonical (Normal trainer ID, split) pinning defined above in _CANONICAL_MILESTONES (62 mandatory trainers)
     seen_ms_names: set[str] = set()
@@ -2759,7 +2760,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             errors.append(f"[Law 13 Tier<=2] {ms_name} lists only {len(distinct_tier2_species)} distinct Tier<=2 intended solutions (min 3)")
         for sol in solutions:
             try:
-                sp_id = lut.species_id(sol['species'])
+                sp_id = lut.rom_species(sol['species'])
                 sol_tier = int(sol.get('tier', 1))
                 if not (1 <= sol_tier <= 5):
                     errors.append(f"[Law 13 Tier] {ms_name} {sol['species']} has invalid tier {sol_tier} (must be in 1..5)")
@@ -2772,10 +2773,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     errors.append(f"[Law 13 Moves] {ms_name} {sol['species']} lists only {len(distinct_sol_moves)} distinct moves (min 2)")
                 if len(distinct_sol_moves) != len(sol_moves):
                     errors.append(f"[Law 13 Moves] {ms_name} {sol['species']} contains duplicate move entries: {sol_moves}")
-                pidx = get_personal_entry_idx(n016, sp_id, int(sol.get('form', 0)))
-                p_r = read_personal(bytes(n016.files[pidx]))
+                personal_index = personal_index_for(n016, sp_id, int(sol.get('form', 0)))
+                p_r = read_personal(bytes(n016.files[personal_index]))
                 anc_base = _ancestors_base(sp_id)
-                anc_pidx = _ancestors_pidx(pidx)
+                ancestor_personal_indexes = _ancestor_personal_indexes(personal_index)
 
                 # 1) Wild reachability at <= split, prefix-anchored source_enc_id, AND verified evolution prerequisites!
                 best_spl = min((earliest_wild_split[a] for a in anc_base if a in earliest_wild_split), default=99)
@@ -2793,16 +2794,16 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     src_loc_name = str(src_loc.get('name', ''))
                     if src_loc_name and not norm_key(src_str).startswith(norm_key(src_loc_name)):
                         errors.append(f"[Law 13 Source] {ms_name} {sol['species']} source {src_str!r} must start with real zone name {src_loc_name!r} (enc_{src_eid})")
-                    catches = [(sid, fm, level) for available, sid, fm, level in wild_sources[int(src_eid)]
-                               if available <= split and sid in anc_base]
-                    caught_pidxs = {get_personal_entry_idx(n016, sid, fm) for sid, fm, level in catches
+                    catches = [(rom_species, fm, level) for available, rom_species, fm, level in wild_sources[int(src_eid)]
+                               if available <= split and rom_species in anc_base]
+                    caught_personal_indexes = {personal_index_for(n016, rom_species, fm) for rom_species, fm, level in catches
                                     if level <= cap}
                     min_catch_lv = min((level for _, _, level in catches), default=999)
                     if not catches:
                         errors.append(f"[Law 13 Source] {ms_name} (split {split}) {sol['species']} / ancestors do not spawn at claimed enc_{src_eid} ({src_loc_name}) at <= split {split}")
                     elif min_catch_lv > cap:
                         errors.append(f"[Law 13 Catch Level] {ms_name} (cap {cap}) {sol['species']} wild min catch Lv {min_catch_lv} > cap {cap} at enc_{src_eid}")
-                    elif not _can_evolve_from(caught_pidxs, pidx, cap, split, sol_tier):
+                    elif not _can_evolve_from(caught_personal_indexes, personal_index, cap, split, sol_tier):
                         errors.append(f"[Law 13 Evolution] {ms_name} (cap {cap}, split {split}) {sol['species']} cannot legally evolve from enc_{src_eid} ({src_loc_name}) catches by Lv<={cap} / Mart Split<={split}")
 
                 # 2) Slot 1/2 ability (NEVER Hidden!)
@@ -2817,7 +2818,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 # 3) All listed moves learnable at <= cap (level-up of species/ancestors OR compatible TM01-TM125 reachable at <= split, and <= ₽10,000 for Tier <= 2!)
                 lvl_mids: set[int] = set()
                 tm_compat_mids: set[int] = set()
-                for a_idx in anc_pidx:
+                for a_idx in ancestor_personal_indexes:
                     lvl_mids |= read_levelup_moves(bytes(n018.files[a_idx]), max_level=cap)
                     tm_compat_mids |= _tm_ids(bytes(n016.files[a_idx])) | read_tml1_compat(tml_patched, a_idx, ext_tm_map)
                 avail_tm_iids_by_move: dict[int, list[int]] = {}
@@ -2888,9 +2889,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         845: (1213,),  # Clair
     }
     species_word_re = {
-        lut.species_names[sid]: re.compile(r'(?<![A-Za-z])' + re.escape(lut.species_names[sid]) + r'(?![A-Za-z])')
-        for sid in range(1, len(lut.species_names))
-        if lut.species_names[sid] and len(lut.species_names[sid]) >= 4 and not lut.species_names[sid].startswith('-')
+        lut.species_names[rom_species]: re.compile(r'(?<![A-Za-z])' + re.escape(lut.species_names[rom_species]) + r'(?![A-Za-z])')
+        for rom_species in range(1, len(lut.species_names))
+        if lut.species_names[rom_species] and len(lut.species_names[rom_species]) >= 4 and not lut.species_names[rom_species].startswith('-')
     }
     by_bank: dict[int, dict[int, str]] = {}
     for h in dlg_cfg.get('hints', []):
@@ -3054,12 +3055,12 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     n025_sim = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/2/5')])
     tml_van_val = bytes(n025_sim.files[TML1_FILE_IDX])
     for s in species_cfg.get('species', []):
-        pidx = get_personal_entry_idx(n016_sim, lut.species_id(s['species']), int(s.get('form', 0)))
-        n016_sim.files[pidx] = write_personal(bytes(n016_sim.files[pidx]), s, lut)
+        personal_index = personal_index_for(n016_sim, lut.rom_species(s['species']), int(s.get('form', 0)))
+        n016_sim.files[personal_index] = write_personal(bytes(n016_sim.files[personal_index]), s, lut)
     mega_ovrs = species_cfg.get('mega_overrides', [])
     law8z_battle_ctx_sim = law8z_mega_battle_context(n016_sim, n065_val, lut, mega_ovrs, n016_base=n016_van_val)
     for ls in ls_cfg.get('learnsets', []):
-        lidx = get_personal_entry_idx(n016_sim, lut.species_id(ls['species']), int(ls.get('form', 0)))
+        lidx = personal_index_for(n016_sim, lut.rom_species(ls['species']), int(ls.get('form', 0)))
         p_raw = n016_sim.files[lidx]
         mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
         mon_kit = law8z_kit_for_learnset(
@@ -3074,16 +3075,16 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         n018_sim.files[_di] = dedupe_learnset_bytes(bytes(n018_sim.files[_di]), lut)
     tm_bmap_val = build_tm_bit_map(rom)
     for te in ls_cfg.get('tm_additions', []):
-        pidx = get_personal_entry_idx(n016_sim, lut.species_id(te['species']), int(te.get('form', 0)))
-        n016_sim.files[pidx] = patch_tm_compat(bytes(n016_sim.files[pidx]), te['add_tms'], tm_bmap_val, lut)
+        personal_index = personal_index_for(n016_sim, lut.rom_species(te['species']), int(te.get('form', 0)))
+        n016_sim.files[personal_index] = patch_tm_compat(bytes(n016_sim.files[personal_index]), te['add_tms'], tm_bmap_val, lut)
     tml_sim = bytearray(tml_van_val)
     ext_bmap_val = build_ext_tm_bit_map(rom)
     for te in ls_cfg.get('ext_tm_additions', []):
-        pidx = get_personal_entry_idx(n016_sim, lut.species_id(te['species']), int(te.get('form', 0)))
-        patch_tml1_compat(tml_sim, pidx, te['add_tms'], ext_bmap_val, lut)
+        personal_index = personal_index_for(n016_sim, lut.rom_species(te['species']), int(te.get('form', 0)))
+        patch_tml1_compat(tml_sim, personal_index, te['add_tms'], ext_bmap_val, lut)
     for mo in mega_ovrs:
         try:
-            _msid = lut.species_id(mo['species'])
+            _mega_rom_species = lut.rom_species(mo['species'])
             _mfm = int(mo['form'])
             if 'ability' in mo:
                 lut.ability_id(mo['ability'])
@@ -3100,10 +3101,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # Verify every balance_learnsets add_moves entry survives post-sync compilation unless cap-trimmed at 25 moves!
     for _lse in ls_cfg.get('learnsets', []):
         _ls_fm = int(_lse.get('form', 0))
-        _ls_sid = lut.species_id(_lse['species'])
-        _ls_pidx = get_personal_entry_idx(n016_sim, _ls_sid, _ls_fm)
-        if _ls_pidx < len(n018_sim.files):
-            _ls_raw = bytes(n018_sim.files[_ls_pidx])
+        _ls_rom_species = lut.rom_species(_lse['species'])
+        _ls_personal_index = personal_index_for(n016_sim, _ls_rom_species, _ls_fm)
+        if _ls_personal_index < len(n018_sim.files):
+            _ls_raw = bytes(n018_sim.files[_ls_personal_index])
             _ls_comp = []
             for _o_ls in range(0, len(_ls_raw) - 3, 4):
                 _m_ls, _lv_ls = struct.unpack_from('<HH', _ls_raw, _o_ls)
@@ -3123,21 +3124,21 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     mega_recs_val = parse_mega_table(bytes(n065_val.files[MEGA_TABLE_FILE_IDX]), lut)
     seen_megas = set()
     for mr in mega_recs_val:
-        key = (mr['species_id'], mr['form'])
+        key = (mr['rom_species'], mr['form'])
         if key in seen_megas:
             continue
         seen_megas.add(key)
-        p0 = get_personal_entry_idx(n016_sim, mr['species_id'], int(mr.get('u0', 0)))
-        pf = get_personal_entry_idx(n016_sim, mr['species_id'], mr['form'])
+        p0 = personal_index_for(n016_sim, mr['rom_species'], int(mr.get('u0', 0)))
+        pf = personal_index_for(n016_sim, mr['rom_species'], mr['form'])
         b0_v = read_personal(bytes(n016_van_val.files[p0]))
         mf_v = read_personal(bytes(n016_van_val.files[pf]))
         b0 = read_personal(bytes(n016_sim.files[p0]))
         mf = read_personal(bytes(n016_sim.files[pf]))
         exp_hp = max(1, min(255, b0['hp'] + (mf_v['hp'] - b0_v['hp'])))
         if mf['hp'] != exp_hp:
-            errors.append(f"[Law 5f Mega HP] {lut.species_names[mr['species_id']]} F{mr['form']} HP {mf['hp']} != expected {exp_hp}")
+            errors.append(f"[Law 5f Mega HP] {lut.species_names[mr['rom_species']]} F{mr['form']} HP {mf['hp']} != expected {exp_hp}")
         if (mf['ability1'], mf['ability2'], mf['ability_hidden']) != (mr['ability_id'], mr['ability_id'], mr['ability_id']):
-            errors.append(f"[Law 5f Mega Ability] {lut.species_names[mr['species_id']]} F{mr['form']} a/0/1/6 ability mismatch vs a/0/6/5[1017]")
+            errors.append(f"[Law 5f Mega Ability] {lut.species_names[mr['rom_species']]} F{mr['form']} a/0/1/6 ability mismatch vs a/0/6/5[1017]")
     # Verify Mega Ability <-> Base Learnset synergy moves (Pixilate Hyper Voice, Aerilate Quick Attack, etc.)
     _MEGA_MOVE_SYNERGIES = [
         ('Blastoise', 'Aura Sphere'), ('Blastoise', 'Dark Pulse'), ('Blastoise', 'Dragon Pulse'),
@@ -3145,9 +3146,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         ('Pinsir', 'Quick Attack'), ('Feraligatr', 'Body Slam'), ('Centskorch', 'Fire Fang'),
     ]
     for msp, mmv in _MEGA_MOVE_SYNERGIES:
-        sid = lut.species_id(msp)
+        rom_species = lut.rom_species(msp)
         mid = lut.move_id(mmv)
-        raw_ls = bytes(n018_sim.files[sid])
+        raw_ls = bytes(n018_sim.files[rom_species])
         learned = {struct.unpack_from('<HH', raw_ls, o)[0] for o in range(0, len(raw_ls) - 3, 4)}
         if mid not in learned:
             errors.append(f"[Law 5f Mega Synergy] {msp} missing Mega-synergy move {mmv!r} in compiled level-up learnset!")
@@ -3157,7 +3158,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     )
 
     # Law 5g: Non-Mega Alternate Form Learnset & TM Parity Gate
-    mega_pidxs_val = {get_personal_entry_idx(n016_sim, mr['species_id'], mr['form']) for mr in mega_recs_val}
+    mega_personal_indexes_val = {personal_index_for(n016_sim, mr['rom_species'], mr['form']) for mr in mega_recs_val}
     has_tml_v = len(tml_sim) >= 8 and bytes(tml_sim[:4]) == b'TML1'
     tml_ent_v, tml_str_v = struct.unpack_from('<HH', tml_sim, 4) if has_tml_v else (0, 0)
     tml_rows_v = ((len(tml_sim) - 8) // tml_str_v) if (has_tml_v and tml_str_v) else 0
@@ -3189,44 +3190,44 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             and not (tml_van_val[8 + r * tml_str_v + (sp >> 3)] & (1 << (sp & 7)))
         ]
         for fm in range(1, fc):
-            pidx = fb + fm - 1
-            if pidx >= len(n016_sim.files) or pidx in mega_pidxs_val:
+            personal_index = fb + fm - 1
+            if personal_index >= len(n016_sim.files) or personal_index in mega_personal_indexes_val:
                 continue
-            if is_distinct_non_mega_form(sp, fm, pidx, n016_van_val, n018_van_val, lut):
+            if is_distinct_non_mega_form(sp, fm, personal_index, n016_van_val, n018_van_val, lut):
                 continue
             alt_checked += 1
             lsf_mvs = {
-                struct.unpack_from('<HH', bytes(n018_sim.files[pidx]), o)[0]
-                for o in range(0, len(n018_sim.files[pidx]) - 3, 4)
+                struct.unpack_from('<HH', bytes(n018_sim.files[personal_index]), o)[0]
+                for o in range(0, len(n018_sim.files[personal_index]) - 3, 4)
             } - {0xFFFF}
             miss_m = sorted(added_mvs - lsf_mvs)
             if miss_m:
                 alt_err_cnt += 1
                 if alt_err_cnt <= 20:
                     errors.append(
-                        f"[Law 5g Alt-Form Learnset] {lut.species_names[sp]} F{fm} (pidx={pidx}) missing Form 0 added moves: "
+                        f"[Law 5g Alt-Form Learnset] {lut.species_names[sp]} F{fm} (personal_index={personal_index}) missing Form 0 added moves: "
                         f"{[lut.move_names[m] for m in miss_m[:5]]}"
                     )
-            tmf = bytes(n016_sim.files[pidx])[0x28:0x35]
+            tmf = bytes(n016_sim.files[personal_index])[0x28:0x35]
             if any((tmf[i] & tm0_add[i]) != tm0_add[i] for i in range(13)):
                 alt_err_cnt += 1
                 if alt_err_cnt <= 20:
                     errors.append(
-                        f"[Law 5g Alt-Form TM01-95] {lut.species_names[sp]} F{fm} (pidx={pidx}) missing Form 0 added TM01-TM95 bits"
+                        f"[Law 5g Alt-Form TM01-95] {lut.species_names[sp]} F{fm} (personal_index={personal_index}) missing Form 0 added TM01-TM95 bits"
                     )
-            if tml_add_rows and pidx < tml_ent_v:
-                db, dm = pidx >> 3, 1 << (pidx & 7)
+            if tml_add_rows and personal_index < tml_ent_v:
+                db, dm = personal_index >> 3, 1 << (personal_index & 7)
                 if any(not (tml_sim[8 + r * tml_str_v + db] & dm) for r in tml_add_rows):
                     alt_err_cnt += 1
                     if alt_err_cnt <= 20:
                         errors.append(
-                            f"[Law 5g Alt-Form TML1] {lut.species_names[sp]} F{fm} (pidx={pidx}) missing Form 0 added TM96-TM125 bits"
+                            f"[Law 5g Alt-Form TML1] {lut.species_names[sp]} F{fm} (personal_index={personal_index}) missing Form 0 added TM96-TM125 bits"
                         )
             # Also enforce ARM9 25-move learnset cap on synced alternate forms!
-            lsf_len = len(n018_sim.files[pidx])
+            lsf_len = len(n018_sim.files[personal_index])
             if lsf_len > 104:
                 errors.append(
-                    f"[Law 5g Alt-Form Cap] {lut.species_names[sp]} F{fm} (pidx={pidx}) learnset {lsf_len}B > 104B (25-move ARM9 cap)"
+                    f"[Law 5g Alt-Form Cap] {lut.species_names[sp]} F{fm} (personal_index={personal_index}) learnset {lsf_len}B > 104B (25-move ARM9 cap)"
                 )
     stats['alt_forms_synced'] = (
         f"{alt_res['forms_synced']} synced / {alt_checked} audited "
@@ -3244,7 +3245,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # similar always-on attack of the same type, category, and target is already
     # available, even at Lv 15 or below. Mega Evolution battle forms keep a move
     # when Form 0 or the Mega form still gives that move a job.
-    _pidx_to_sf_8z: dict[int, tuple[int, int]] = {}
+    _personal_index_to_sf_8z: dict[int, tuple[int, int]] = {}
     for _sp8z in range(1, len(lut.species_names)):
         if _sp8z >= len(n016_sim.files) or len(n016_sim.files[_sp8z]) < 33:
             continue
@@ -3253,9 +3254,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             continue
         _fc8z = max(1, n016_sim.files[_sp8z][32])
         for _fm8z in range(_fc8z):
-            _px8z = get_personal_entry_idx(n016_sim, _sp8z, _fm8z)
-            if _px8z < len(n018_sim.files) and _px8z not in _pidx_to_sf_8z:
-                _pidx_to_sf_8z[_px8z] = (_sp8z, _fm8z)
+            _px8z = personal_index_for(n016_sim, _sp8z, _fm8z)
+            if _px8z < len(n018_sim.files) and _px8z not in _personal_index_to_sf_8z:
+                _personal_index_to_sf_8z[_px8z] = (_sp8z, _fm8z)
     _law8z_hits = 0
     _law8z_lsets = 0
     _law8z_battle_ctx = law8z_mega_battle_context(n016_sim, n065_val, lut, mega_ovrs, n016_base=n016_van_val)
@@ -3269,8 +3270,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         if not _hits8z:
             continue
         _law8z_lsets += 1
-        _sid8z, _fm8z = _pidx_to_sf_8z.get(_px8z, (_px8z, 0))
-        _nm8z = lut.species_names[_sid8z] if 0 <= _sid8z < len(lut.species_names) else f'pidx{_px8z}'
+        _rom_species_8z, _fm8z = _personal_index_to_sf_8z.get(_px8z, (_px8z, 0))
+        _nm8z = lut.species_names[_rom_species_8z] if 0 <= _rom_species_8z < len(lut.species_names) else f'personal_index={_px8z}'
         _lbl8z = _nm8z if _fm8z == 0 else f'{_nm8z}(f={_fm8z})'
         for _h8z in _hits8z:
             _law8z_hits += 1
@@ -3307,18 +3308,18 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     if not sigs:
         errors.append("[Law 7a] data/vol2/signature_moves.json is missing or empty")
     else:
-        pidx_to_sf: dict[int, tuple[int, int]] = {}
+        species_form_by_personal_index: dict[int, tuple[int, int]] = {}
         for _sp in range(1, len(lut.species_names)):
             if _sp >= len(n016_sim.files) or len(n016_sim.files[_sp]) < 33:
                 continue
             _fc = max(1, n016_sim.files[_sp][32])
             for _fm in range(_fc):
-                _px = get_personal_entry_idx(n016_sim, _sp, _fm)
-                if _px < len(n018_sim.files) and _px not in pidx_to_sf:
-                    pidx_to_sf[_px] = (_sp, _fm)
+                _px = personal_index_for(n016_sim, _sp, _fm)
+                if _px < len(n018_sim.files) and _px not in species_form_by_personal_index:
+                    species_form_by_personal_index[_px] = (_sp, _fm)
         # Pre-index compiled level-up learnsets across all 1,547 entries (incl. synced Megas & alt forms)
-        ls_by_pidx: dict[int, dict[int, int]] = {}
-        pidxs_by_move: dict[int, list[int]] = defaultdict(list)
+        ls_by_personal_index: dict[int, dict[int, int]] = {}
+        personal_indexes_by_move: dict[int, list[int]] = defaultdict(list)
         for _px in range(1, len(n018_sim.files)):
             _raw = bytes(n018_sim.files[_px])
             _m_min_lv: dict[int, int] = {}
@@ -3328,9 +3329,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     break
                 if _m != 0 and (_m not in _m_min_lv or _lv < _m_min_lv[_m]):
                     _m_min_lv[_m] = _lv
-            ls_by_pidx[_px] = _m_min_lv
+            ls_by_personal_index[_px] = _m_min_lv
             for _m in _m_min_lv:
-                pidxs_by_move[_m].append(_px)
+                personal_indexes_by_move[_m].append(_px)
 
         n_sac = n_can = n_arc = 0
         seen_sig_mids: set[int] = set()
@@ -3356,52 +3357,52 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 errors.append(f"[Law 7a] Invalid tier {tier!r} for {mname!r}")
                 continue
 
-            allowed_pidxs: set[int] = set()
+            allowed_personal_indexes: set[int] = set()
             allowed_sf: set[tuple[int, int]] = set()
             allowed_all_sp: set[int] = set()
             timing_targets: list[tuple[str, int, int]] = []
             for own in entry.get('owners', []):
-                osp = lut.species_id(own['species'])
+                osp = lut.rom_species(own['species'])
                 if own.get('all_forms'):
                     allowed_all_sp.add(osp)
                     _fc = max(1, n016_sim.files[osp][32]) if osp < len(n016_sim.files) and len(n016_sim.files[osp]) >= 33 else 1
                     for _fm in range(_fc):
-                        _px = get_personal_entry_idx(n016_sim, osp, _fm)
-                        allowed_pidxs.add(_px)
+                        _px = personal_index_for(n016_sim, osp, _fm)
+                        allowed_personal_indexes.add(_px)
                         allowed_sf.add((osp, _fm))
                     timing_targets.append((own['species'], osp, 0))
                 else:
                     _fm = int(own.get('form', 0))
-                    _px = get_personal_entry_idx(n016_sim, osp, _fm)
-                    allowed_pidxs.add(_px)
+                    _px = personal_index_for(n016_sim, osp, _fm)
+                    allowed_personal_indexes.add(_px)
                     allowed_sf.add((osp, _fm))
                     timing_targets.append((f"{own['species']}(f={_fm})", osp, _fm))
                     for _mr_u in mega_recs_val:
-                        if _mr_u['species_id'] == osp and int(_mr_u.get('u0', 0)) == _fm:
-                            _mpx = get_personal_entry_idx(n016_sim, osp, _mr_u['form'])
-                            allowed_pidxs.add(_mpx)
+                        if _mr_u['rom_species'] == osp and int(_mr_u.get('u0', 0)) == _fm:
+                            _mpx = personal_index_for(n016_sim, osp, _mr_u['form'])
+                            allowed_personal_indexes.add(_mpx)
                             allowed_sf.add((osp, _mr_u['form']))
 
             # Law 7a-i (Learnset Exclusivity): zero unauthorized species/forms in compiled a/0/1/8
-            for _px in pidxs_by_move.get(mid, []):
-                if _px not in allowed_pidxs:
-                    _sp, _fm = pidx_to_sf.get(_px, (_px, 0))
-                    _sn = lut.species_names[_sp] if 0 <= _sp < len(lut.species_names) else f"pidx={_px}"
+            for _px in personal_indexes_by_move.get(mid, []):
+                if _px not in allowed_personal_indexes:
+                    _sp, _fm = species_form_by_personal_index.get(_px, (_px, 0))
+                    _sn = lut.species_names[_sp] if 0 <= _sp < len(lut.species_names) else f"personal_index={_px}"
                     errors.append(
-                        f"[Law 7a-i Exclusivity] {mname} ({tier}) leaked onto unauthorized learnset {_sn}(f={_fm}, pidx={_px})"
+                        f"[Law 7a-i Exclusivity] {mname} ({tier}) leaked onto unauthorized learnset {_sn}(f={_fm}, personal_index={_px})"
                     )
 
             # Law 7a-i (Trainer Exclusivity): zero unauthorized non-Smeargle trainer mons carry this signature
             for tr_u in all_trainers:
                 tid_u = int(tr_u['id'])
                 for mon_u in tr_u.get('pokemon', []):
-                    msid = lut.species_id(mon_u['species'])
-                    if msid == 235:  # Smeargle (Sketch) is canonically exempt
+                    mega_rom_species = lut.rom_species(mon_u['species'])
+                    if mega_rom_species == 235:  # Smeargle (Sketch) is canonically exempt
                         continue
                     mfm = int(mon_u.get('form', 0))
                     for mv_u in mon_u.get('moves', []):
                         if lut.move_id(mv_u) == mid:
-                            if msid not in allowed_all_sp and (msid, mfm) not in allowed_sf:
+                            if mega_rom_species not in allowed_all_sp and (mega_rom_species, mfm) not in allowed_sf:
                                 errors.append(
                                     f"[Law 7a-i Trainer] tr_{tid_u} ({tr_u.get('name', '?')}) {mon_u['species']}(f={mfm}) "
                                     f"carries unauthorized {tier} signature {mname!r}"
@@ -3412,11 +3413,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             if tier in ('sacred', 'canonical') and max_lv is not None:
                 max_lv_i = int(max_lv)
                 for lbl, osp, ofm in timing_targets:
-                    _px = get_personal_entry_idx(n016_sim, osp, ofm)
-                    lv_got = ls_by_pidx.get(_px, {}).get(mid)
+                    _px = personal_index_for(n016_sim, osp, ofm)
+                    lv_got = ls_by_personal_index.get(_px, {}).get(mid)
                     if lv_got is None:
                         errors.append(
-                            f"[Law 7a-ii Timing] {mname} ({tier}) missing from owner {lbl} (pidx={_px}) compiled learnset"
+                            f"[Law 7a-ii Timing] {mname} ({tier}) missing from owner {lbl} (personal_index={_px}) compiled learnset"
                         )
                     elif lv_got > max_lv_i:
                         errors.append(
@@ -3445,7 +3446,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             '', '---', 'Bad Egg', 'Prop T1', 'Transport', 'Prop G1', 'Spirit',
             'Black Belt', 'Giant ⑮', 'F-00', 'F-002', 'MT',
         }
-        play_pidx_to_sf: dict[int, tuple[int, int]] = {}
+        play_personal_index_to_sf: dict[int, tuple[int, int]] = {}
         for _sp in range(1, len(lut.species_names)):
             _sn = lut.species_names[_sp]
             if (
@@ -3459,24 +3460,24 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 continue
             _fc = max(1, n016_sim.files[_sp][32])
             for _fm in range(_fc):
-                _px = get_personal_entry_idx(n016_sim, _sp, _fm)
-                if _px < len(n016_sim.files) and _px not in play_pidx_to_sf:
-                    play_pidx_to_sf[_px] = (_sp, _fm)
+                _px = personal_index_for(n016_sim, _sp, _fm)
+                if _px < len(n016_sim.files) and _px not in play_personal_index_to_sf:
+                    play_personal_index_to_sf[_px] = (_sp, _fm)
 
-        pidxs_by_ab: dict[int, list[int]] = defaultdict(list)
-        for _px in play_pidx_to_sf:
+        personal_indexes_by_ab: dict[int, list[int]] = defaultdict(list)
+        for _px in play_personal_index_to_sf:
             _pr = read_personal(bytes(n016_sim.files[_px]))
             for _ak in ('ability1', 'ability2', 'ability_hidden'):
                 _aid_p = _pr[_ak]
                 if _aid_p:
-                    pidxs_by_ab[_aid_p].append(_px)
+                    personal_indexes_by_ab[_aid_p].append(_px)
 
         from tools.vol2.vol2_lib import parse_mega_table
         mega_recs_8v = parse_mega_table(bytes(n065_val.files[MEGA_TABLE_FILE_IDX]), lut)
         megas_by_ab: dict[int, list[tuple[int, int]]] = defaultdict(list)
         for _mr in mega_recs_8v:
             if _mr['ability_id']:
-                megas_by_ab[_mr['ability_id']].append((_mr['species_id'], _mr['form']))
+                megas_by_ab[_mr['ability_id']].append((_mr['rom_species'], _mr['form']))
 
         ab_sac = ab_can = ab_arc = 0
         seen_ab_ids: set[int] = set()
@@ -3501,31 +3502,31 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 errors.append(f"[Law 7b] Invalid tier {tier!r} for {aname!r}")
                 continue
 
-            allowed_pidxs: set[int] = set()
+            allowed_personal_indexes: set[int] = set()
             allowed_sf: set[tuple[int, int]] = set()
             allowed_all_sp: set[int] = set()
             for own in entry.get('owners', []):
-                osp = lut.species_id(own['species'])
+                osp = lut.rom_species(own['species'])
                 if own.get('all_forms'):
                     allowed_all_sp.add(osp)
                     _fc = max(1, n016_sim.files[osp][32]) if osp < len(n016_sim.files) and len(n016_sim.files[osp]) >= 33 else 1
                     for _fm in range(_fc):
-                        _px = get_personal_entry_idx(n016_sim, osp, _fm)
-                        allowed_pidxs.add(_px)
+                        _px = personal_index_for(n016_sim, osp, _fm)
+                        allowed_personal_indexes.add(_px)
                         allowed_sf.add((osp, _fm))
                 else:
                     _fm = int(own.get('form', 0))
-                    _px = get_personal_entry_idx(n016_sim, osp, _fm)
-                    allowed_pidxs.add(_px)
+                    _px = personal_index_for(n016_sim, osp, _fm)
+                    allowed_personal_indexes.add(_px)
                     allowed_sf.add((osp, _fm))
 
             # Law 7b-i: Compiled a/0/1/6 personal table (including synced Megas & alternate forms)
-            for _px in sorted(set(pidxs_by_ab.get(aid, []))):
-                if _px not in allowed_pidxs:
-                    _sp, _fm = play_pidx_to_sf.get(_px, (_px, 0))
-                    _sn = lut.species_names[_sp] if 0 <= _sp < len(lut.species_names) else f"pidx={_px}"
+            for _px in sorted(set(personal_indexes_by_ab.get(aid, []))):
+                if _px not in allowed_personal_indexes:
+                    _sp, _fm = play_personal_index_to_sf.get(_px, (_px, 0))
+                    _sn = lut.species_names[_sp] if 0 <= _sp < len(lut.species_names) else f"personal_index={_px}"
                     errors.append(
-                        f"[Law 7b-i Exclusivity] {aname} (id={aid}, {tier}) leaked onto unauthorized species {_sn}(f={_fm}, pidx={_px})"
+                        f"[Law 7b-i Exclusivity] {aname} (id={aid}, {tier}) leaked onto unauthorized species {_sn}(f={_fm}, personal_index={_px})"
                     )
 
             # Law 7b-ii: Compiled a/0/6/5[1017] Mega Evolution table
@@ -3548,9 +3549,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     except Exception:
                         continue
                     if mab_id == aid:
-                        msid = lut.species_id(mon_v['species'])
+                        mega_rom_species = lut.rom_species(mon_v['species'])
                         mfm = int(mon_v.get('form', 0))
-                        if msid not in allowed_all_sp and (msid, mfm) not in allowed_sf:
+                        if mega_rom_species not in allowed_all_sp and (mega_rom_species, mfm) not in allowed_sf:
                             errors.append(
                                 f"[Law 7b-iii Trainer] tr_{tid_v} ({tr_v.get('name', '?')}) {mon_v['species']}(f={mfm}) "
                                 f"carries unauthorized {tier} signature ability {aname!r}"
@@ -3602,8 +3603,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     stats['law8w_fe_abilities'] = f'{_fe_8w_checked} FE species <540 BST audited (0 dead-ability pairs)'
 
     # Law 6b: Universal Kit Viability Floor (Zero Broken Kits across all non-gimmick FE National Dex species)
-    from tools.vol2.vol2_lib import build_sid_nat_dex_maps as _build_sid_nat_8x
-    _sid_to_nat_8x, _ = _build_sid_nat_8x(lut)
+    species_ids = SpeciesIds.load()
     # Canonical single-gimmick species intentionally preserved (Transform, Sketch, 4-move ancient runes, 165-HP suicide bomber)
     _LAW8X_EXEMPT_ALL = {'Ditto', 'Smeargle', 'Unown', 'Pyukumuku'}
     _LAW8X_EXEMPT_BST = {'Shedinja', 'Wobbuffet', 'Wishiwashi', 'Palafin', 'Minior', 'Terapagos', 'Mawile'}
@@ -3619,8 +3619,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     }
     _tm_bit_8x = build_tm_bit_map(rom)
     _fe_8x_cnt = 0
-    for _sp, _nat in sorted(_sid_to_nat_8x.items(), key=lambda x: x[1]):
-        if not (1 <= _nat <= 1025) or _sp in _has_evo_8w:
+    for _sp in sorted(species_ids, key=species_ids.to_national_dex):
+        if _sp in _has_evo_8w:
             continue
         if _sp >= len(n016_sim.files) or len(n016_sim.files[_sp]) < 33:
             continue
@@ -3711,8 +3711,8 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         if nat_l in _NEUTRAL_NATURES or nat_l not in TRADE_NATURE_TO_ID:
             errors.append(f"[Law 12b Trades] Trade #{tidx} ({tr_s['species']}) uses neutral/invalid nature {tr_s.get('nature')!r}")
         # Verify trade nature does not penalize the evolved line's dominant attacking stat (>=35-pt bias)
-        _tsid = lut.species_id(tr_s['species'])
-        _tfinal = _tsid
+        _target_rom_species = lut.rom_species(tr_s['species'])
+        _tfinal = _target_rom_species
         for _ in range(3):
             _ev_r = bytes(n019.files[_tfinal]) if _tfinal < len(n019.files) else b''
             _nxt_sp = 0
@@ -3724,7 +3724,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             if not _nxt_sp or _nxt_sp == _tfinal:
                 break
             _tfinal = _nxt_sp
-        _tpr = read_personal(bytes(n016_sim.files[get_personal_entry_idx(n016_sim, _tfinal, int(tr_s.get('form', 0)))]))
+        _tpr = read_personal(bytes(n016_sim.files[personal_index_for(n016_sim, _tfinal, int(tr_s.get('form', 0)))]))
         if _tpr['atk'] - _tpr['spa'] >= 35 and nat_l in ('bold', 'timid', 'modest', 'calm'):
             errors.append(f"[Law 12b Trades] Trade #{tidx} ({tr_s['species']}) uses -Atk nature {tr_s.get('nature')!r} on physical line (Atk {_tpr['atk']} vs SpA {_tpr['spa']})")
         elif _tpr['spa'] - _tpr['atk'] >= 35 and nat_l in ('adamant', 'impish', 'jolly', 'careful'):
@@ -3766,16 +3766,16 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     def _min_level_evo_for(sp_id: int, fm: int = 0) -> tuple[int, str] | None:
         if not (0 < sp_id < len(n019.files)):
             return None
-        pidx = get_personal_entry_idx(n016, sp_id, fm)
-        raw_ev = bytes(n019.files[pidx]) if pidx < len(n019.files) else bytes(n019.files[sp_id])
+        personal_index = personal_index_for(n016, sp_id, fm)
+        raw_ev = bytes(n019.files[personal_index]) if personal_index < len(n019.files) else bytes(n019.files[sp_id])
         best: tuple[int, str] | None = None
         for off_ev in range(0, len(raw_ev) - 5, 6):
             m_ev, p_ev, tw_ev = struct.unpack_from('<HHH', raw_ev, off_ev)
             if m_ev in _GIFT_LEVEL_EVO_METHODS and tw_ev:
                 req_lv = p_ev & 0xFF
                 if 1 <= req_lv <= 100:
-                    tsid_ev, _ = decode_evo_target(tw_ev, fm, n016)
-                    tnm_ev = lut.species_names[tsid_ev] if 0 < tsid_ev < len(lut.species_names) else str(tsid_ev)
+                    target_rom_species_ev, _ = decode_evo_target(tw_ev, fm, n016)
+                    tnm_ev = lut.species_names[target_rom_species_ev] if 0 < target_rom_species_ev < len(lut.species_names) else str(target_rom_species_ev)
                     if best is None or req_lv < best[0]:
                         best = (req_lv, tnm_ev)
         return best
@@ -3787,9 +3787,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             # Pokestar Pikachu (split 1/2) must sit under Ch.3 Cap 24
             if not (int(gp['scr_id']) == 1136 and g_lv <= 24):
                 errors.append(f"[Law 12b Gifts] Gift {gp['species']} Lv {g_lv} exceeds Split {g_sp} pacing cap")
-        g_sid = lut.species_id(gp['species'])
+        g_rom_species = lut.rom_species(gp['species'])
         g_fm = int(gp.get('form', 0))
-        g_evo = _min_level_evo_for(g_sid, g_fm)
+        g_evo = _min_level_evo_for(g_rom_species, g_fm)
         if g_evo is not None and g_lv >= g_evo[0]:
             errors.append(
                 f"[Law 12b Gift Evo Level] Gift patch scr_{gp['scr_id']} {gp['species']} Lv {g_lv} "
@@ -3905,10 +3905,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         _act_cap = 95 if _sc_id in _mts_scrs else (90 if _sc_id in _act3_scrs else (66 if _sc_id < 1330 else 78))
         if int(sp_p['new_level']) > _act_cap:
             errors.append(f"[Law 12b Statics] Static scr_{_sc_id} {sp_p['species']} Lv {sp_p['new_level']} exceeds act cap {_act_cap}")
-        _sp_sid = lut.species_id(sp_p['species'])
-        _sp_pidx = get_personal_entry_idx(n016, _sp_sid, int(sp_p.get('form', 0)))
-        if _sp_pidx < len(n018.files):
-            _sp_raw18 = bytes(n018.files[_sp_pidx])
+        _sp_rom_species = lut.rom_species(sp_p['species'])
+        _sp_personal_index = personal_index_for(n016, _sp_rom_species, int(sp_p.get('form', 0)))
+        if _sp_personal_index < len(n018.files):
+            _sp_raw18 = bytes(n018.files[_sp_personal_index])
             _sp_win: list[int] = []
             for _off18 in range(0, len(_sp_raw18) - 3, 4):
                 _mid18, _lv18 = struct.unpack_from('<HH', _sp_raw18, _off18)
@@ -3959,9 +3959,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         for _p4ev in _t4ev.get('pokemon', []):
             _sp4ev = _p4ev.get('species', '')
             _lv4ev = int(_p4ev.get('level', 1))
-            _sid4ev = lut.species_id(_sp4ev)
-            if _sid4ev in _min_evo_lv_4ev:
-                _req4ev, _pre4ev = _min_evo_lv_4ev[_sid4ev]
+            _rom_species_4ev = lut.rom_species(_sp4ev)
+            if _rom_species_4ev in _min_evo_lv_4ev:
+                _req4ev, _pre4ev = _min_evo_lv_4ev[_rom_species_4ev]
                 if _lv4ev < _req4ev:
                     errors.append(
                         f"[Law 15c-v Evo Legality] tr_{_tid4ev} ({_t4ev.get('name')}) {_sp4ev} Lv {_lv4ev} < req evo Lv {_req4ev}"
@@ -4284,19 +4284,18 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     continue
                 _seen_w8q.add(_sp8q)
                 _nk8q = norm_key(_sp8q)
-                _cr8q = _cr_ov_8q[_nk8q] if _nk8q in _cr_ov_8q else n016.files[lut.species_id(_sp8q)][8]
+                _cr8q = _cr_ov_8q[_nk8q] if _nk8q in _cr_ov_8q else n016.files[lut.rom_species(_sp8q)][8]
                 if _cr8q < 25:
                     errors.append(f"[Law 5f Wild Catch Rate] Wild species {_sp8q} has catch_rate={_cr8q} < 25!")
 
     stats['trades_and_gifts'] = f'{len(seen_tidx)}/35 trades + {n_gp} gift + {n_sp_patch} static script patches'
 
     # Law 11b: Zero-Breeding Base-Stage Catchability, Multi-Route Floor (>=2 Logical Areas) & Anti-Monoculture (<=8 Areas/Species)
-    _sid_to_nat_8y, _ = build_sid_nat_dex_maps(lut)
     # Build complete species-level evolutionary family root graph across all forms
     _evo_parent_8y: dict[int, int] = {}
     _has_evo_f0_8y: set[int] = set()
     _has_pre_f0_8y: set[int] = set()
-    for _sp8y in _sid_to_nat_8y:
+    for _sp8y in species_ids:
         _raw_p8y = bytes(n016.files[_sp8y])
         _fb8y = struct.unpack_from('<H', _raw_p8y, 28)[0]
         _fc8y = max(1, _raw_p8y[32])
@@ -4310,15 +4309,15 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 if _em8y == 0:
                     continue
                 _tsp8y, _tfm8y = decode_evo_target(_et8y, _fm8y, n016)
-                if _tsp8y in _sid_to_nat_8y and _tsp8y != _sp8y:
+                if _tsp8y in species_ids and _tsp8y != _sp8y:
                     _evo_parent_8y[_tsp8y] = _sp8y
                     if _fm8y == 0:
                         _has_evo_f0_8y.add(_sp8y)
                     if _tfm8y == 0:
                         _has_pre_f0_8y.add(_tsp8y)
-    _eevee_sid8y = lut.species_id('Eevee')
+    _eevee_rom_species_8y = lut.rom_species('Eevee')
     for _ev_nm8y in ('Vaporeon', 'Jolteon', 'Flareon', 'Espeon', 'Umbreon', 'Leafeon', 'Glaceon', 'Sylveon'):
-        _evo_parent_8y[lut.species_id(_ev_nm8y)] = _eevee_sid8y
+        _evo_parent_8y[lut.rom_species(_ev_nm8y)] = _eevee_rom_species_8y
 
     def _fam_root_8y(sp_id: int) -> int:
         _seen_r: set[int] = set()
@@ -4347,21 +4346,21 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 for _k8y in range(_cnt8y):
                     _w8y = struct.unpack_from('<H', _raw8y, _b8y + _moff8y + _k8y * 4)[0]
                     _sp_w8y, _fm_w8y = _w8y & 0x7FF, (_w8y >> 11) & 0x1F
-                    if _sp_w8y in _sid_to_nat_8y:
+                    if _sp_w8y in species_ids:
                         _wild_sf_8y.add((_sp_w8y, _fm_w8y))
                         _sp_areas_8y[_sp_w8y].add(_area8y)
                         _fam_areas_8y[_fam_root_8y(_sp_w8y)].add(_area8y)
 
     # 8y-i: Zero-Breeding Base-Stage Catchability (all non-legendary evolving Form-0 base stages + regional bases + Shellos-Blue)
     _req_bases_8y: list[tuple[int, int, str]] = []
-    for _sp8y in sorted(_sid_to_nat_8y):
+    for _sp8y in sorted(species_ids):
         _cnm8y = canonical_species_name(lut.species_names[_sp8y])
         if norm_key(_cnm8y) in LAW8Y_BASE_STAGE_EXEMPT:
             continue
         if _sp8y in _has_evo_f0_8y and _sp8y not in _has_pre_f0_8y:
             _req_bases_8y.append((_sp8y, 0, _cnm8y))
     for _rnm8y, _rfm8y in LAW8Y_REQUIRED_REGIONAL_BASES:
-        _rsp8y = lut.species_id(_rnm8y)
+        _rsp8y = lut.rom_species(_rnm8y)
         _req_bases_8y.append((_rsp8y, _rfm8y, f'{_rnm8y} (f={_rfm8y})'))
     _missing_bases_8y = [lbl for sp, fm, lbl in _req_bases_8y if (sp, fm) not in _wild_sf_8y]
     for _mb8y in _missing_bases_8y:
@@ -4420,7 +4419,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             if _fit in _fac_banned_iids:
                 errors.append(f"[Law 14 Facility Item] {_fp}[{_sidx}] still holds banned item {_fit}")
             if _fit == _fac_bs_iid and 0 < _fsp < len(n016_sim.files):
-                _pr_bs = read_personal(bytes(n016_sim.files[get_personal_entry_idx(n016_sim, _fsp, _ffm)]))
+                _pr_bs = read_personal(bytes(n016_sim.files[personal_index_for(n016_sim, _fsp, _ffm)]))
                 if _pr_bs['type1'] != 3 and _pr_bs['type2'] != 3:
                     errors.append(f"[Law 14 Facility Black Sludge] {_fp}[{_sidx}] non-Poison {_fsp} holds self-damaging Black Sludge")
             for _fmv in (_fm1, _fm2, _fm3, _fm4):
@@ -4463,7 +4462,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 elif _fit == lut.item_id('Wise Glasses') and 2 not in _fcats_bw:
                     errors.append(f"[Law 14 Facility Item Cat] {_fp}[{_sidx}] holds Wise Glasses with 0 Special moves")
             if 'rest' in move_keys and 0 < _fsp < len(n016_sim.files):
-                _pr_frs = read_personal(bytes(n016_sim.files[get_personal_entry_idx(n016_sim, _fsp, _ffm)]))
+                _pr_frs = read_personal(bytes(n016_sim.files[personal_index_for(n016_sim, _fsp, _ffm)]))
                 _ab_frs = {norm_key(lut.ability_names[a]) for a in (_pr_frs['ability1'], _pr_frs['ability2']) if a}
                 if _ab_frs & {'insomnia', 'vitalspirit', 'purifyingsalt', 'sweetveil', 'comatose'}:
                     errors.append(f"[Law 14 Facility Rest] {_fp}[{_sidx}] pairs Rest with status/sleep immunity {_ab_frs}")
@@ -4484,7 +4483,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             elif _f_ne_cats == {2} and (_fnat in (1, 2, 3, 4, 8, 13, 23) or (_fev & 0x02)):
                 errors.append(f"[Law 14 Facility Nature/EV] {_fp}[{_sidx}] pure-Special set has -SpA/+Atk nature {_fnat} or Atk EVs {_fev:#x}")
             if ('trickroom' in move_keys or 'gyroball' in move_keys) and 0 < _fsp < len(n016_sim.files):
-                _f_pr = read_personal(bytes(n016_sim.files[get_personal_entry_idx(n016_sim, _fsp, _ffm)]))
+                _f_pr = read_personal(bytes(n016_sim.files[personal_index_for(n016_sim, _fsp, _ffm)]))
                 if _f_pr['spe'] <= 90 and (_fnat in (10, 11, 13, 14) or (_fev & 0x08)):
                     errors.append(f"[Law 14 Facility TR/Gyro] {_fp}[{_sidx}] Trick Room/Gyro Ball set has +Spe nature {_fnat} or Spe EVs {_fev:#x}")
     stats['battle_facilities_sanitized'] = (
@@ -4494,10 +4493,10 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
 
     # Law 5 EV Yield Coherence: verify zero inverted Atk <-> SpA EV yields on edited species
     for _ev_e in species_cfg.get('species', []):
-        _ev_sid = lut.species_id(_ev_e['species'])
-        _ev_pidx = get_personal_entry_idx(n016_sim, _ev_sid, int(_ev_e.get('form', 0)))
-        if _ev_pidx < len(n016_sim.files) and len(n016_sim.files[_ev_pidx]) >= 12:
-            _ev_raw = bytes(n016_sim.files[_ev_pidx])
+        _ev_rom_species = lut.rom_species(_ev_e['species'])
+        _ev_personal_index = personal_index_for(n016_sim, _ev_rom_species, int(_ev_e.get('form', 0)))
+        if _ev_personal_index < len(n016_sim.files) and len(n016_sim.files[_ev_personal_index]) >= 12:
+            _ev_raw = bytes(n016_sim.files[_ev_personal_index])
             _ev_w = struct.unpack_from('<H', _ev_raw, 10)[0]
             _ev_atk = (_ev_w >> 2) & 3
             _ev_spa = (_ev_w >> 8) & 3
@@ -4514,15 +4513,15 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # and forbid adding ANY >=100-BP nuke at Lv == 1 in balance_learnsets.json
     _hs_mid_8g = lut.move_id('Head Smash')
     _pb_mid_8g = lut.move_id('Psycho Boost')
-    for _hs_sid in range(1, min(len(n018_sim.files), 1029)):
-        _hs_raw = bytes(n018_sim.files[_hs_sid])
+    for _hs_rom_species in range(1, min(len(n018_sim.files), 1029)):
+        _hs_raw = bytes(n018_sim.files[_hs_rom_species])
         for _hs_off in range(0, len(_hs_raw) - 3, 4):
             _hs_m, _hs_lv = struct.unpack_from('<HH', _hs_raw, _hs_off)
             if _hs_m == 0xFFFF and _hs_lv == 0xFFFF:
                 break
             if _hs_m in (_hs_mid_8g, _pb_mid_8g) and _hs_lv <= 1:
                 errors.append(
-                    f"[Law 5c Lv1 Nuke] {lut.species_names[_hs_sid]} learns {lut.move_names[_hs_m]} at Lv {_hs_lv} (exploitable at Move Relearner)"
+                    f"[Law 5c Lv1 Nuke] {lut.species_names[_hs_rom_species]} learns {lut.move_names[_hs_m]} at Lv {_hs_lv} (exploitable at Move Relearner)"
                 )
     for _ls_e8g in ls_cfg.get('learnsets', []):
         for _m8g in _ls_e8g.get('add_moves', []):
@@ -4663,7 +4662,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     _SLEEP_4F3 = {'spore','sleeppowder','hypnosis','darkvoid','lovelykiss','sing','grasswhistle','yawn','relicsong'}
     _MEGA_AB_4F3: dict[tuple[int, int], str] = {}
     for _mr4 in mega_recs_val:
-        _MEGA_AB_4F3[(_mr4['species_id'], _mr4['item_id'])] = norm_key(lut.ability_names[_mr4['ability_id']])
+        _MEGA_AB_4F3[(_mr4['rom_species'], _mr4['item_id'])] = norm_key(lut.ability_names[_mr4['ability_id']])
     _BOSS_ROLES_4F3 = {'gym_leader', 'rival', 'evil_boss', 'elite_four', 'champion', 'cameo'}
     for _tr4f3 in all_trainers:
         _is_boss4f3 = _tr4f3.get('role') in _BOSS_ROLES_4F3
@@ -4675,9 +4674,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             _team_abs4 = set()
             _team_mvs4 = set()
             for _tm4 in _mons4f3:
-                _tsid4 = lut.species_id(_tm4['species'])
+                _target_rom_species_4 = lut.rom_species(_tm4['species'])
                 _tit4 = lut.item_id(_tm4['item']) if _tm4.get('item') else 0
-                _tab4 = _MEGA_AB_4F3.get((_tsid4, _tit4), norm_key(_tm4.get('ability') or ''))
+                _tab4 = _MEGA_AB_4F3.get((_target_rom_species_4, _tit4), norm_key(_tm4.get('ability') or ''))
                 _team_abs4.add(norm_key(_tm4.get('ability') or ''))
                 _team_abs4.add(_tab4)
                 _team_mvs4.update(norm_key(mv) for mv in _tm4.get('moves', []))
@@ -4687,9 +4686,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             _has_snow4 = bool(_team_abs4 & {'snowwarning'}) or bool(_team_mvs4 & {'hail', 'snowscape', 'chillyreception'})
             for _m4f3 in _mons4f3:
                 _it4f3 = norm_key(_m4f3.get('item') or '')
-                _sid4f3 = lut.species_id(_m4f3['species'])
+                _rom_species_4f3 = lut.rom_species(_m4f3['species'])
                 _iid4f3 = lut.item_id(_m4f3['item']) if _m4f3.get('item') else 0
-                _eff_ab4 = _MEGA_AB_4F3.get((_sid4f3, _iid4f3), norm_key(_m4f3.get('ability') or ''))
+                _eff_ab4 = _MEGA_AB_4F3.get((_rom_species_4f3, _iid4f3), norm_key(_m4f3.get('ability') or ''))
                 _mvs4f3 = _m4f3.get('moves', [])
                 _mnks4f3 = {norm_key(mv) for mv in _mvs4f3}
                 _mids4f3 = [lut.move_id(mv) for mv in _mvs4f3]
@@ -4827,17 +4826,17 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     _evo_req_8p2: dict[tuple[int, int], int] = {}
     _lvl_methods_8p2 = {4, 9, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40}
     _evo_overrides_8p2 = {
-        (lut.species_id(e['species']), int(e.get('form', 0))): e.get('evolutions', [])
+        (lut.rom_species(e['species']), int(e.get('form', 0))): e.get('evolutions', [])
         for e in load_json('balance_evolutions.json', {'entries': []}).get('entries', [])
     }
-    for _esid in range(1, len(n019.files)):
-        _eraw = bytes(n019.files[_esid])
-        if (_esid, 0) in _evo_overrides_8p2:
-            for _ov in _evo_overrides_8p2[(_esid, 0)]:
+    for _evo_rom_species in range(1, len(n019.files)):
+        _eraw = bytes(n019.files[_evo_rom_species])
+        if (_evo_rom_species, 0) in _evo_overrides_8p2:
+            for _ov in _evo_overrides_8p2[(_evo_rom_species, 0)]:
                 _em = int(_ov['method'])
                 _ep = int(_ov['param'])
                 if _em in _lvl_methods_8p2 and 2 <= _ep <= 100:
-                    _tsp = lut.species_id(_ov['target'])
+                    _tsp = lut.rom_species(_ov['target'])
                     _tfm = int(_ov.get('target_form', 0))
                     if (_tsp, _tfm) not in _evo_req_8p2 or _ep < _evo_req_8p2[(_tsp, _tfm)]:
                         _evo_req_8p2[(_tsp, _tfm)] = _ep
@@ -4855,7 +4854,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 _pools8p2.append((f'{_skey8p2}/{_sm8p2}', _sslots8p2))
         for _m8p2, _slots8p2 in _pools8p2:
             for _s8p2 in _slots8p2:
-                _k8p2 = (lut.species_id(_s8p2['species']), int(_s8p2.get('form', 0)))
+                _k8p2 = (lut.rom_species(_s8p2['species']), int(_s8p2.get('form', 0)))
                 if _k8p2 in _evo_req_8p2 and int(_s8p2['max']) < _evo_req_8p2[_k8p2] - 5:
                     errors.append(
                         f"[Law 9c-ii Wild Evo Level] enc_{_loc8p2['enc_id']} ({_loc8p2['name']}) [{_m8p2}] "
@@ -4885,11 +4884,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 return _tm_ids(n016_sim.files[idx]) | read_tml1_compat(tml_sim, idx, ext_tm_map)
 
             candy = lut.item_id('Rare Candy')
-            audit.mega = {(r['species_id'], r['item_id']): r for r in mega_recs_val}
+            audit.mega = {(r['rom_species'], r['item_id']): r for r in mega_recs_val}
             training = audit.teams_and_income(all_tr_by_id, routes_cfg['trainers'], n091, n021, team_abilities)
-            snow = {canonical_species_name(lut.species_names[lut.species_id(n)]) for n in _SNOW_SPECIES}
-            snow.update(f'{lut.species_names[lut.species_id(n)]}:{f}' for n, f in _SNOW_FORMS)
-            heat = {lut.species_names[lut.species_id(n)] for n in _HEAT_SPECIES}
+            snow = {canonical_species_name(lut.species_names[lut.rom_species(n)]) for n in _SNOW_SPECIES}
+            snow.update(f'{lut.species_names[lut.rom_species(n)]}:{f}' for n, f in _SNOW_FORMS)
+            heat = {lut.species_names[lut.rom_species(n)] for n in _HEAT_SPECIES}
             audit.ecology(enc_cfg['locations'], n127, load_json('habitats.json', {}),
                           load_json('species_ecology.json', {}), snow, heat, _WINTER_AREAS, _johto_enc_stage,
                           {0: 66, 1: 66, 2: 72, 3: 87, 4: 95}, training,
@@ -4926,9 +4925,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 for tier in grotto['pokemon_tiers']:
                     for slot in tier:
                         if slot.get('species'):
-                            idx = get_personal_entry_idx(n016_sim, lut.species_id(slot['species']), slot.get('form', 0))
+                            idx = personal_index_for(n016_sim, lut.rom_species(slot['species']), slot.get('form', 0))
                             audit.grotto[idx] = min(split, audit.grotto.get(idx, 99))
-            audit.progression(evo_edges_to_pidx, sf_by_pidx, _LEVEL_EVO_METHODS, _ITEM_EVO_METHODS,
+            audit.progression(evo_edges_to_personal_index, sf_by_personal_index, _LEVEL_EVO_METHODS, _ITEM_EVO_METHODS,
                               earliest_item_split, _STORY_MEGA_STONES_6D, n018_sim, n021,
                               load_json('development_windows.json', {})['paths'])
             jasmine = by_bank.get(749, {}).get(9, '')
@@ -4949,11 +4948,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     or clue.count('powerherb') < 2 or 'meteorbeam' not in clue):
                 errors.append("[Law 13 Lesson] Diantha needs the advertised Power Herb lead and reward")
             protect, tm = lut.move_id('Protect'), lut.item_id('TM17')
-            solrock = lut.species_id('Solrock')
+            solrock = lut.rom_species('Solrock')
             if (shops.get(tm, 99) > 6 or tm_to_move.get(tm) != protect
                     or protect not in compatibility(solrock)
                     or lut.move_id('SolarBeam') not in read_levelup_moves(n018_sim.files[solrock], 45)
-                    or not any(c.sid == solrock and c.season == 'all' and c.method == 'grass'
+                    or not any(c.rom_species == solrock and c.season == 'all' and c.method == 'grass'
                                and c.split <= 6 and c.high < 45 for c in audit.catches[121])):
                 errors.append("[Law 13 Lesson] Route 13 Solrock must have Protect and SolarBeam by level 45")
             audit.rewards(all_tr_by_id, shops, price, items_cfg['items'], _STORY_MEGA_STONES_6D)

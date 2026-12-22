@@ -10,8 +10,6 @@ export {
   TYPE_NAMES,
   crc16,
   decodePk5,
-  normBb2InternalSpecies,
-  normWireSpecies,
   parseBb2Save,
   parseBb2SaveEffect,
   parseVol3Metadata,

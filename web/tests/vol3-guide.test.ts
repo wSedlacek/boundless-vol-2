@@ -1181,7 +1181,7 @@ test('Act I Challenge expands thirteen teams without changing their leads or ace
           expanded++;
         }
         for (const mon of challenge) {
-          expect(battleMon(mon.trMonKey)?.i).toBe(mon.dexId);
+          expect(battleMon(mon.trMonKey)?.i).toBe(mon.personalIndex);
         }
       }
     }

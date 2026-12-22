@@ -109,8 +109,8 @@ export interface LivingDexPlan {
 }
 
 interface LivingDexTargetEntry {
-  key: string; // `${natDex}-${form}`
-  natDex: number;
+  key: string; // `${nationalDex}-${form}`
+  nationalDex: number;
   form: number;
 }
 
@@ -227,7 +227,7 @@ function* boxRecords(bytes: Uint8Array, base: number) {
 
 function decodeBoxPk5Header(
   raw136: Uint8Array,
-  sidToNat: (rawSp: number) => number,
+  toNationalDex: (romSpecies: number) => number,
 ): { species: number; form: number; shiny: boolean; isEgg: boolean; exp: number } | null {
   const dv = new DataView(raw136.buffer, raw136.byteOffset, PK5_BOX_SIZE);
   const pid = dv.getUint32(0, true);
@@ -257,9 +257,9 @@ function decodeBoxPk5Header(
   const perm = required(BLOCK_PERM[((pid >>> 13) & 31) % 24]);
   const offA = perm.indexOf(0) * 32;
   const offB = perm.indexOf(1) * 32;
-  const rawSp = ddv.getUint16(offA + 0, true);
+  const romSpecies = ddv.getUint16(offA + 0, true);
 
-  if (rawSp <= 0) {
+  if (romSpecies <= 0) {
     return null;
   }
 
@@ -271,13 +271,13 @@ function decodeBoxPk5Header(
   const ivWord = ddv.getUint32(offB + 16, true);
   const isEgg = ((ivWord >>> 30) & 1) === 1;
   const form = (required(dec[offB + 24]) >>> 3) & 0x1f;
-  const natDex = sidToNat(rawSp);
+  const nationalDex = toNationalDex(romSpecies);
 
-  if (natDex <= 0 || natDex > 1025) {
+  if (nationalDex <= 0 || nationalDex > 1025) {
     return null;
   }
 
-  return { species: natDex, form, shiny, isEgg, exp };
+  return { species: nationalDex, form, shiny, isEgg, exp };
 }
 
 /**
@@ -286,7 +286,7 @@ function decodeBoxPk5Header(
  *   so total reserved slots fits comfortably inside the 40 PC boxes (1,200 slots).
  */
 export function buildLivingDexCatalog(
-  permanentRegionalForms: Array<{ natDex: number; form: number }> = [],
+  permanentRegionalForms: Array<{ nationalDex: number; form: number }> = [],
 ): Array<LivingDexTargetEntry> {
   const entries: Array<LivingDexTargetEntry> = [];
   // Regional forms are positive, so only they need duplicate tracking.
@@ -294,19 +294,19 @@ export function buildLivingDexCatalog(
 
   for (let d = 1; d <= 1025; d++) {
     const key = `${d}-0`;
-    entries.push({ key, natDex: d, form: 0 });
+    entries.push({ key, nationalDex: d, form: 0 });
   }
 
   for (const rf of permanentRegionalForms) {
-    if (rf.natDex < 1 || rf.natDex > 1025 || rf.form <= 0) {
+    if (rf.nationalDex < 1 || rf.nationalDex > 1025 || rf.form <= 0) {
       continue;
     }
 
-    const key = `${rf.natDex}-${rf.form}`;
+    const key = `${rf.nationalDex}-${rf.form}`;
 
     if (!seen.has(key) && entries.length < TOTAL_SLOTS - 30) {
       seen.add(key);
-      entries.push({ key, natDex: rf.natDex, form: rf.form });
+      entries.push({ key, nationalDex: rf.nationalDex, form: rf.form });
     }
   }
 
@@ -328,8 +328,8 @@ function writeBoxNameUtf16(bytes: Uint8Array, offset: number, name: string): voi
  */
 export function planLivingDexSort(
   saveBytes: Uint8Array,
-  sidToNat: (rawSp: number) => number,
-  permanentRegionalForms: Array<{ natDex: number; form: number }> = [],
+  toNationalDex: (romSpecies: number) => number,
+  permanentRegionalForms: Array<{ nationalDex: number; form: number }> = [],
 ): LivingDexPlan {
   const { base, counter, hasDsvTrailer } = detectActiveBb2Copy(saveBytes);
   const catalog = buildLivingDexCatalog(permanentRegionalForms);
@@ -349,7 +349,7 @@ export function planLivingDexSort(
         continue;
       }
 
-      const dec = decodeBoxPk5Header(slice, sidToNat);
+      const dec = decodeBoxPk5Header(slice, toNationalDex);
 
       if (!dec) {
         // Preserve unrecognized non-empty records as extras rather than ever dropping them
@@ -523,13 +523,13 @@ export function planLivingDexSort(
       const lastEntry = required(catalog[Math.min(endFlat, catalog.length - 1)]);
 
       if (firstEntry.form === 0 && lastEntry.form === 0) {
-        const s1 = String(firstEntry.natDex).padStart(3, '0');
-        const s2 = String(lastEntry.natDex).padStart(3, '0');
+        const s1 = String(firstEntry.nationalDex).padStart(3, '0');
+        const s2 = String(lastEntry.nationalDex).padStart(3, '0');
         name = `${s1}-${s2}`;
         rangeLabel = `#${s1}–#${s2}`;
       } else if (firstEntry.form === 0) {
-        name = `${String(firstEntry.natDex).padStart(3, '0')}+FRM`;
-        rangeLabel = `#${firstEntry.natDex} + Regional Forms`;
+        name = `${String(firstEntry.nationalDex).padStart(3, '0')}+FRM`;
+        rangeLabel = `#${firstEntry.nationalDex} + Regional Forms`;
       } else {
         name = 'FORMS';
         rangeLabel = 'Regional Forms';

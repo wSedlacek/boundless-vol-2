@@ -23,6 +23,9 @@ import ndspy.rom
 import ndspy.narc
 
 from research.scripts.ingest_nds_roms import decode_gen5_text, TYPES, ENC_SLOTS
+from tools.species_ids import POKEDEX_ENTRIES, ROM_SPECIES_EXT_FIRST, ROM_SPECIES_EXT_LAST, SpeciesIds
+
+VANILLA_BASELINE = Path(__file__).resolve().parents[2] / 'research/snapshots/vanilla_base_baseline.json'
 
 BASE_VOL1_ROM     = 'build/nds/bb2_vol1.nds'
 BASE_ENHANCED_ROM = BASE_VOL1_ROM
@@ -155,51 +158,26 @@ def canonical_species_name(raw_name: str) -> str:
     return ROM_TRUNCATED_FULL_NAMES.get(norm_key(raw_name), raw_name)
 
 
-def build_sid_nat_dex_maps(
-    lut: BB2Lookup,
-    repo_root: Path | None = None,
-) -> tuple[dict[int, int], dict[int, int]]:
-    """Build exact verified 1:1 bijection between BB2 internal species IDs (1..649, 710..1085)
-    and National Pokédex numbers (1..1025).
+def species_ids_from_rom(lut: BB2Lookup) -> SpeciesIds:
+    """Read the rom_species order from the ROM's own species names. Use SpeciesIds.load() unless you are checking or
+    regenerating data/vol2/pokedex_entries.json."""
+    national_dex_by_name: dict[str, int] = {}
+    if VANILLA_BASELINE.is_file():
+        for key, species in json.loads(VANILLA_BASELINE.read_text(encoding='utf-8')).get('species', {}).items():
+            national_dex, _, form = key.partition(':')
+            if national_dex.isdigit() and form == '0' and species.get('name'):
+                national_dex_by_name[norm_key(species['name'])] = int(national_dex)
+    if POKEDEX_ENTRIES.is_file():
+        for national_dex, entry in json.loads(POKEDEX_ENTRIES.read_text(encoding='utf-8')).get('species', {}).items():
+            national_dex_by_name.setdefault(norm_key(entry['species_name']), int(national_dex))
 
-    NOTE: In Boundless Black 2 Vol. I, internal Gen 6–9 species IDs 710..1085 are NOT in
-    National Dex order (e.g. sid 710 = Froakie #656, sid 960 = Yveltal #717). Never assume
-    `nat = sid - 60`!
-    """
-    root = repo_root or Path(__file__).resolve().parents[2]
-    nat_by_name: dict[str, int] = {}
-    van_path = root / 'research' / 'snapshots' / 'vanilla_base_baseline.json'
-    if van_path.is_file():
-        van_sp = json.loads(van_path.read_text(encoding='utf-8')).get('species', {})
-        for k, v in van_sp.items():
-            if ':' in k and not k.startswith('ident:'):
-                p0, p1 = k.split(':', 1)
-                if p0.isdigit() and p1 == '0' and v.get('name'):
-                    nat_by_name[norm_key(v['name'])] = int(p0)
-    dex_path = root / 'data' / 'vol2' / 'pokedex_entries.json'
-    if dex_path.is_file():
-        dex_sp = json.loads(dex_path.read_text(encoding='utf-8')).get('species', {})
-        for k, v in dex_sp.items():
-            snm = v.get('species_name') or v.get('name') or ''
-            dn = int(v.get('dex_number') or (k if str(k).isdigit() else 0) or 0)
-            if snm and dn > 0:
-                nat_by_name.setdefault(norm_key(snm), dn)
-
-    sid_to_nat: dict[int, int] = {i: i for i in range(1, 650)}
-    for sid in range(710, min(1086, len(lut.species_names))):
-        raw_nm = lut.species_names[sid]
-        full_nm = canonical_species_name(raw_nm)
-        nk = norm_key(full_nm)
-        if nk not in nat_by_name:
-            raise ValueError(f'Unresolved ROM species sid={sid} ({raw_nm!r} -> {full_nm!r}) in National Dex lookup')
-        sid_to_nat[sid] = nat_by_name[nk]
-
-    nat_to_sid = {nat: sid for sid, nat in sid_to_nat.items()}
-    if len(sid_to_nat) != 1025 or len(nat_to_sid) != 1025 or set(nat_to_sid) != set(range(1, 1026)):
-        raise ValueError(
-            f'ROM sid <-> NatDex bijection failed: {len(sid_to_nat)} sids -> {len(nat_to_sid)} unique NatDex IDs'
-        )
-    return sid_to_nat, nat_to_sid
+    ext_national_dex: dict[int, int] = {}
+    for rom_species in range(ROM_SPECIES_EXT_FIRST, ROM_SPECIES_EXT_LAST + 1):
+        name = canonical_species_name(lut.species_names[rom_species])
+        if norm_key(name) not in national_dex_by_name:
+            raise ValueError(f'No National Dex number for rom_species {rom_species} ({name!r})')
+        ext_national_dex[rom_species] = national_dex_by_name[norm_key(name)]
+    return SpeciesIds(ext_national_dex)
 
 
 class BB2Lookup:
@@ -305,7 +283,7 @@ class BB2Lookup:
             if alias not in self._ability_map and target in self._ability_map:
                 self._ability_map[alias] = self._ability_map[target]
 
-    def species_id(self, name: str | int) -> int:
+    def rom_species(self, name: str | int) -> int:
         if isinstance(name, int):
             return name
         if 'Nidoran' in name or 'nidoran' in name:
@@ -365,20 +343,20 @@ class BB2Lookup:
 # Binary NARC Readers & Writers
 # ============================================================================
 
-def get_personal_entry_idx(n016: ndspy.narc.NARC, species_id: int, form: int = 0) -> int:
+def personal_index_for(n016: ndspy.narc.NARC, rom_species: int, form: int = 0) -> int:
     if form == 0:
-        return species_id
-    base = bytes(n016.files[species_id])
+        return rom_species
+    base = bytes(n016.files[rom_species])
     form_base = struct.unpack_from('<H', base, 28)[0]
     form_cnt  = base[32]
     if not 0 < form < form_cnt:
-        raise ValueError(f'Invalid form {form} for species {species_id} (form_cnt={form_cnt}, form_base={form_base})')
+        raise ValueError(f'Invalid form {form} for species {rom_species} (form_cnt={form_cnt}, form_base={form_base})')
     if form_base == 0:
         # Cosmetic forms (Sawsbuck, Deerling, Shellos, Gastrodon, Unown, Vivillon, etc.) share base personal stats
-        return species_id
+        return rom_species
     if (form_base + form - 1) < len(n016.files):
         return form_base + form - 1
-    raise ValueError(f'Invalid form {form} for species {species_id} (form_cnt={form_cnt}, form_base={form_base})')
+    raise ValueError(f'Invalid form {form} for species {rom_species} (form_cnt={form_cnt}, form_base={form_base})')
 
 
 def read_personal(raw: bytes) -> dict:
@@ -496,7 +474,7 @@ def write_move(raw: bytes, patch: dict, lut: BB2Lookup) -> bytes:
 
 
 def decode_evo_target(target_word: int, src_form: int = 0, n016=None) -> tuple[int, int]:
-    """Decode a/0/1/9 target word -> (base_species_id, target_form).
+    """Decode a/0/1/9 target word -> (base rom_species, target_form).
 
     Matches Boundless Black 2's in-game evolution engine (BB2_OnEvolve):
     - Bits 11..15 (`hi = target_word >> 11`):
@@ -1210,10 +1188,10 @@ def describe_levelup_move(raw: bytes, mid: int, name: str) -> dict:
     if len(raw) >= 28:
         st_chance = raw[27]
         for i in range(3):
-            sid = raw[21 + i]
+            stat_id = raw[21 + i]
             stg = struct.unpack_from('<b', raw, 24 + i)[0]
-            if sid and stg:
-                stats.append((sid, stg, st_chance))
+            if stat_id and stg:
+                stats.append((stat_id, stg, st_chance))
     key = norm_key(name)
     acc = raw[4] if len(raw) > 4 else 0
     bp = raw[3] if len(raw) > 3 else 0
@@ -1259,7 +1237,7 @@ def describe_levelup_move(raw: bytes, mid: int, name: str) -> dict:
     self_drop = (
         key in _LAW8Z_SELF_DROP
         or script in _LAW8Z_SELF_DROP_SCRIPTS
-        or (target == 7 and any(stg < 0 and sid in (1, 2, 3, 4, 5) for sid, stg, _ch in stats))
+        or (target == 7 and any(stg < 0 and stat_id in (1, 2, 3, 4, 5) for stat_id, stg, _ch in stats))
         or (key == 'scaleshot')
     )
     self_boost = (
@@ -1267,26 +1245,26 @@ def describe_levelup_move(raw: bytes, mid: int, name: str) -> dict:
         or (
             cat != 0
             and script in _LAW8Z_SELF_BOOST_SCRIPTS
-            and any(stg > 0 for _sid, stg, _ch in stats)
+            and any(stg > 0 for _stat_id, stg, _ch in stats)
         )
     )
     # Positive stat effects go into features; self-inflicted drops are tracked as drawbacks.
     self_drop_stats: list[tuple[int, int, int]] = []
     self_boost_stats: list[tuple[int, int, int]] = []
     foe_stat_changes: list[tuple[int, int, int]] = []
-    for sid, stg, ch in stats:
+    for stat_id, stg, ch in stats:
         if key == 'scaleshot' or (self_drop and stg < 0) or (self_boost and stg > 0) or target == 7:
             who = 'self'
         else:
             who = 'foe'
         if who == 'self' and stg < 0:
-            self_drop_stats.append((sid, stg, ch))
+            self_drop_stats.append((stat_id, stg, ch))
         else:
-            features.add(('stat', sid, stg, ch, who))
+            features.add(('stat', stat_id, stg, ch, who))
             if who == 'self' and stg > 0:
-                self_boost_stats.append((sid, stg, ch))
+                self_boost_stats.append((stat_id, stg, ch))
             elif who == 'foe':
-                foe_stat_changes.append((sid, stg, ch))
+                foe_stat_changes.append((stat_id, stg, ch))
     if sound:
         features.add(('sound',))
     if powder:
@@ -1399,20 +1377,20 @@ def law8z_mega_battle_context(
     """Map shared Mega/G-Max/Ultra and in-battle form learnsets to partner kits."""
     recs = parse_mega_table(bytes(n065.files[MEGA_TABLE_FILE_IDX]), lut)
     ovr_by_key = {
-        (lut.species_id(o['species']), int(o['form'])): o
+        (lut.rom_species(o['species']), int(o['form'])): o
         for o in (mega_overrides or [])
     }
     groups: dict[int, set[int]] = {}
     meta: dict[int, dict] = {}
     seen: set[tuple[int, int]] = set()
     for rec in recs:
-        key = (rec['species_id'], rec['form'])
+        key = (rec['rom_species'], rec['form'])
         if key in seen:
             continue
         seen.add(key)
         try:
-            p0 = get_personal_entry_idx(n016, rec['species_id'], 0)
-            pf = get_personal_entry_idx(n016, rec['species_id'], rec['form'])
+            p0 = personal_index_for(n016, rec['rom_species'], 0)
+            pf = personal_index_for(n016, rec['rom_species'], rec['form'])
         except Exception:
             continue
         bucket = groups.setdefault(p0, {p0})
@@ -1460,51 +1438,51 @@ _LAW8Z_BATTLE_FORM_GROUPS = {
 }
 
 
-def _law8z_union_learnset_group(groups: dict[int, set[int]], pidxs: list[int]) -> None:
+def _law8z_union_learnset_group(groups: dict[int, set[int]], personal_indexes: list[int]) -> None:
     bucket: set[int] = set()
-    for pidx in pidxs:
-        bucket |= set(groups.get(pidx) or {pidx})
-    bucket.update(pidxs)
-    for pidx in bucket:
-        groups[pidx] = bucket
+    for personal_index in personal_indexes:
+        bucket |= set(groups.get(personal_index) or {personal_index})
+    bucket.update(personal_indexes)
+    for personal_index in bucket:
+        groups[personal_index] = bucket
 
 
 def _law8z_add_ingame_battle_forms(n016: ndspy.narc.NARC, lut: BB2Lookup, groups: dict[int, set[int]]) -> None:
     """Union in-battle form kits onto shared compiled learnsets."""
     for species, form_groups in _LAW8Z_BATTLE_FORM_GROUPS.items():
         try:
-            sid = lut.species_id(species)
+            rom_species = lut.rom_species(species)
         except Exception:
             continue
-        if sid <= 0 or sid >= len(n016.files) or len(n016.files[sid]) < 33:
+        if rom_species <= 0 or rom_species >= len(n016.files) or len(n016.files[rom_species]) < 33:
             continue
-        form_count = int(n016.files[sid][32] or 1)
+        form_count = int(n016.files[rom_species][32] or 1)
         for form_ids in form_groups:
-            pidxs: list[int] = []
+            personal_indexes: list[int] = []
             for form in form_ids:
                 if form < 0 or form >= form_count:
                     continue
                 try:
-                    pidx = get_personal_entry_idx(n016, sid, form)
+                    personal_index = personal_index_for(n016, rom_species, form)
                 except Exception:
                     continue
-                if pidx not in pidxs:
-                    pidxs.append(pidx)
-            if len(pidxs) >= 2:
-                _law8z_union_learnset_group(groups, pidxs)
+                if personal_index not in personal_indexes:
+                    personal_indexes.append(personal_index)
+            if len(personal_indexes) >= 2:
+                _law8z_union_learnset_group(groups, personal_indexes)
 
 
 def law8z_kit_for_learnset(
     n016: ndspy.narc.NARC,
     lut: BB2Lookup,
-    pidx: int,
+    personal_index: int,
     n065: ndspy.narc.NARC | None = None,
     mega_overrides: list[dict] | None = None,
     battle_ctx: tuple[dict[int, list[int]], dict[int, dict]] | None = None,
     n016_base: ndspy.narc.NARC | None = None,
 ) -> dict | None:
     """Law 6c kit for a compiled learnset, including Mega and in-battle forms."""
-    if pidx >= len(n016.files) or len(n016.files[pidx]) < 27:
+    if personal_index >= len(n016.files) or len(n016.files[personal_index]) < 27:
         return None
 
     def _kit_for(idx: int, mega_meta: dict[int, dict]) -> dict:
@@ -1523,17 +1501,17 @@ def law8z_kit_for_learnset(
         return kit
 
     mega_meta: dict[int, dict] = {}
-    members = [pidx]
+    members = [personal_index]
     if battle_ctx is not None:
         groups, mega_meta = battle_ctx
-        members = groups.get(pidx, [pidx])
+        members = groups.get(personal_index, [personal_index])
     elif n065 is not None:
         groups, mega_meta = law8z_mega_battle_context(
             n016, n065, lut, mega_overrides, n016_base=n016_base,
         )
-        members = groups.get(pidx, [pidx])
-    kit = _kit_for(pidx, mega_meta)
-    alts = [_kit_for(other, mega_meta) for other in members if other != pidx]
+        members = groups.get(personal_index, [personal_index])
+    kit = _kit_for(personal_index, mega_meta)
+    alts = [_kit_for(other, mega_meta) for other in members if other != personal_index]
     if alts:
         kit['alt_kits'] = alts
     return kit
@@ -1892,8 +1870,8 @@ def apply_law8z_kit(desc: dict, kit: dict | None) -> dict:
     has_sg_sec = (
         (0 < int(d.get('flinch') or 0) < 100)
         or (bool(d.get('status_effect')) and 0 < int(d.get('status_chance') or 0) < 100)
-        or any(0 < ch < 100 for _sid, _stg, ch in d.get('foe_stat_changes') or ())
-        or any(0 < ch < 100 for _sid, _stg, ch in d.get('self_boost_stats') or ())
+        or any(0 < ch < 100 for _stat_id, _stg, ch in d.get('foe_stat_changes') or ())
+        or any(0 < ch < 100 for _stat_id, _stg, ch in d.get('self_boost_stats') or ())
     )
     if 'serenegrace' in abilities and not d['status'] and has_sg_sec:
         features.add(('ability', 'serenegrace'))
@@ -2093,13 +2071,13 @@ def _law8z_self_drops_covered(a: dict, b: dict) -> bool:
     a_drops = a.get('self_drop_stats') or ()
     if not a_drops:
         return False
-    a_by_sid: dict[int, tuple[int, int]] = {}
-    for sid, stg, ch in a_drops:
-        prev = a_by_sid.get(sid)
+    a_by_stat: dict[int, tuple[int, int]] = {}
+    for stat_id, stg, ch in a_drops:
+        prev = a_by_stat.get(stat_id)
         if prev is None or abs(stg) > abs(prev[0]) or (abs(stg) == abs(prev[0]) and ch > prev[1]):
-            a_by_sid[sid] = (stg, ch)
-    for sid, stg, ch in b_drops:
-        a_val = a_by_sid.get(sid)
+            a_by_stat[stat_id] = (stg, ch)
+    for stat_id, stg, ch in b_drops:
+        a_val = a_by_stat.get(stat_id)
         if a_val is None:
             return False
         if abs(stg) > abs(a_val[0]) or ch > a_val[1]:
@@ -2135,10 +2113,10 @@ def _law8z_feature_covered(feat: tuple, b_features: set[tuple]) -> bool:
     if tag == 'status':
         return any(bf[0] == 'status' and bf[1] == feat[1] and bf[2] >= feat[2] for bf in b_features)
     if tag == 'stat':
-        # ('stat', sid, stg, ch, who)
-        _t, sid, stg, ch, who = feat
+        # ('stat', stat_id, stg, ch, who)
+        _t, stat_id, stg, ch, who = feat
         return any(
-            bf[0] == 'stat' and bf[1] == sid and bf[4] == who
+            bf[0] == 'stat' and bf[1] == stat_id and bf[4] == who
             and ((stg > 0 and bf[2] >= stg) or (stg < 0 and bf[2] <= stg))
             and bf[3] >= ch
             for bf in b_features
@@ -2468,7 +2446,7 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
 
     party_buf = bytearray()
     for m in mons:
-        sp_id = lut.species_id(m['species'])
+        sp_id = lut.rom_species(m['species'])
         form = int(m.get('form', 0))
         lv = int(m['level'])
         assert 1 <= lv <= 100, f"Invalid level {lv} on trainer {spec['id']}"
@@ -2479,7 +2457,7 @@ def encode_trainer(orig_tr_hdr: bytes, spec: dict, lut: BB2Lookup, n016: ndspy.n
         ab_slot = m.get('ability_slot')
         if ab_slot is None and 'ability' in m:
             want_ab = lut.ability_id(m['ability'])
-            p_idx = get_personal_entry_idx(n016, sp_id, form)
+            p_idx = personal_index_for(n016, sp_id, form)
             pdata = read_personal(bytes(n016.files[p_idx]))
             if pdata['ability1'] == want_ab:
                 ab_slot = 1
@@ -2562,7 +2540,7 @@ def patch_encounter_file(raw: bytes, spec: dict, lut: BB2Lookup) -> bytes:
             assert len(entries) == count, f'{spec.get("name")} s={s} {method_name}: expected {count} slots, got {len(entries)}'
             base = s * 232 + off
             for idx, e in enumerate(entries):
-                sp_id = lut.species_id(e['species'])
+                sp_id = lut.rom_species(e['species'])
                 form = int(e.get('form', 0))
                 sp_word = (sp_id & 0x7FF) | ((form & 0x1F) << 11)
                 lv_min = int(e['min'])
@@ -3642,7 +3620,7 @@ def _allocate_role_evs(ev_budget: int, primary: int, secondary: int, tertiary: i
 
 
 def compute_trainer_slot_spread(
-    sid: int,
+    rom_species: int,
     form: int,
     move_ids: list[int],
     item_nk: str,
@@ -3660,8 +3638,8 @@ def compute_trainer_slot_spread(
     ability_nk: str = '',
 ) -> bytes:
     """Compute a 16-byte Law 3 (flags, nature, ivs[6], evs[6], 0, 0) record for (slot, diff=0|1|2)."""
-    pidx = get_personal_entry_idx(n016, sid, form)
-    pr = read_personal(bytes(n016.files[pidx]))
+    personal_index = personal_index_for(n016, rom_species, form)
+    pr = read_personal(bytes(n016.files[personal_index]))
 
     phys_cnt = spec_cnt = 0
     real_phys_cnt = real_spec_cnt = 0
@@ -3733,7 +3711,7 @@ def compute_trainer_slot_spread(
     is_mixed = (
         real_phys_cnt >= 1 and real_spec_cnt >= 1
         and item_nk not in ('choicespecs', 'choiceband', 'charizarditey', 'charizarditex')
-        and (min(phys_wt, spec_wt) >= 0.18 * max(phys_wt, spec_wt) or sid in (25, 681))
+        and (min(phys_wt, spec_wt) >= 0.18 * max(phys_wt, spec_wt) or rom_species in (25, 681))
     )
     is_wall = (not is_mixed) and (
         (phys_cnt + spec_cnt <= 1) or (
@@ -3767,7 +3745,7 @@ def compute_trainer_slot_spread(
             opt_nature = 22 if is_tr_slow else (23 if is_phys else 20)
             primary, secondary, tertiary = 0, 5, 2
     elif is_mixed:
-        if is_tr_slow or sid == 681:  # Aegislash prefers -Spe to stay in Shield Forme
+        if is_tr_slow or rom_species == 681:  # Aegislash prefers -Spe to stay in Shield Forme
             opt_nature = 2 if is_phys else 17
             primary = 1 if is_phys else 4
             secondary, tertiary = 0, (4 if is_phys else 1)
@@ -3874,7 +3852,7 @@ def compute_boss_slot_override(
     """Compute a 16-byte a/0/9/2 override record using Law 3's unified 3-tier engine."""
     orig_flags = orig_entry[0] if len(orig_entry) >= 16 else 0x07
     is_shiny = bool(mon['shiny']) if 'shiny' in mon else bool(orig_flags & 8)
-    sid = lut.species_id(mon['species'])
+    rom_species = lut.rom_species(mon['species'])
     form = int(mon.get('form', 0))
     move_ids = [lut.move_id(m) for m in mon.get('moves', [])]
     item_nk = norm_key(mon.get('item') or '')
@@ -3882,7 +3860,7 @@ def compute_boss_slot_override(
     tier = classify_trainer_tier(trainer_id, trainer_spec, lv_ref)
     diff = 2 if trainer_mode == 'Challenge' else (0 if trainer_mode == 'Easy' else 1)
     return compute_trainer_slot_spread(
-        sid=sid, form=form, move_ids=move_ids, item_nk=item_nk,
+        rom_species=rom_species, form=form, move_ids=move_ids, item_nk=item_nk,
         team_moves_nk=team_moves_nk, lut=lut, n016=n016, n021=n021,
         tier=tier, diff=diff, lv_ref=lv_ref, is_ace=is_ace, is_shiny=is_shiny,
         slot_lv=int(mon.get('level', lv_ref)),
@@ -3912,7 +3890,7 @@ def _decode_raw_n092_party(hdr: bytes, party: bytes) -> list[dict]:
             mvs = [m for m in struct.unpack_from('<4H', party, off + 8) if m > 0]
         elif fmt == 2 and esz >= 10:
             item_id = struct.unpack_from('<H', party, off + 8)[0]
-        out.append({'species_id': sp, 'form': fm, 'level': lv, 'item_id': item_id, 'move_ids': mvs})
+        out.append({'rom_species': sp, 'form': fm, 'level': lv, 'item_id': item_id, 'move_ids': mvs})
     return out
 
 
@@ -4040,7 +4018,7 @@ def sync_boss_trainer_overrides(
             for k, p in enumerate(t['pokemon']):
                 is_sh = bool(p['shiny']) if 'shiny' in p else (k in sh_orig)
                 mons_meta.append((
-                    lut.species_id(p['species']),
+                    lut.rom_species(p['species']),
                     int(p.get('form', 0)),
                     [lut.move_id(m) for m in p.get('moves', [])],
                     norm_key(p.get('item') or ''),
@@ -4062,7 +4040,7 @@ def sync_boss_trainer_overrides(
             for k, rm in enumerate(raw_mons):
                 it_nm = lut.item_names[rm['item_id']] if 0 < rm['item_id'] < len(lut.item_names) else ''
                 mons_meta.append((
-                    rm['species_id'], rm['form'], rm['move_ids'], norm_key(it_nm), k in sh_orig, rm['level'], '',
+                    rm['rom_species'], rm['form'], rm['move_ids'], norm_key(it_nm), k in sh_orig, rm['level'], '',
                 ))
         else:
             tr3d.extend(b'\x00' * TR3D_STRIDE)
@@ -4072,10 +4050,10 @@ def sync_boss_trainer_overrides(
         for diff in (0, 1, 2):
             for k in range(6):
                 if k < n_mons:
-                    sid, fm, mv_ids, it_nk, is_sh, slv, ab_nk = mons_meta[k]
-                    if 0 < sid < len(n016.files):
+                    rom_species, fm, mv_ids, it_nk, is_sh, slv, ab_nk = mons_meta[k]
+                    if 0 < rom_species < len(n016.files):
                         tr3d.extend(compute_trainer_slot_spread(
-                            sid=sid, form=fm, move_ids=mv_ids, item_nk=it_nk,
+                            rom_species=rom_species, form=fm, move_ids=mv_ids, item_nk=it_nk,
                             team_moves_nk=team_moves_nk, lut=lut, n016=n016, n021=n021,
                             tier=tier, diff=diff, lv_ref=lv_ref,
                             is_ace=(k == n_mons - 1), is_shiny=is_sh, slot_lv=slv,
@@ -4160,7 +4138,7 @@ def patch_hidden_grotto(raw: bytes, spec: dict, lut: BB2Lookup) -> bytes:
                 assert len(slots) == 4, f'Grotto tier {t_idx} must have 4 slots'
                 off = ver_base + t_idx * 26
                 for k, sl in enumerate(slots):
-                    sp_id = lut.species_id(sl['species'])
+                    sp_id = lut.rom_species(sl['species'])
                     struct.pack_into('<H', buf, off + k * 2, sp_id)
                     buf[off + 8 + k] = int(sl['max_level'])
                     buf[off + 12 + k] = int(sl['min_level'])
@@ -4189,7 +4167,7 @@ def parse_mega_table(raw_mega: bytes, lut: BB2Lookup) -> list[dict]:
         if 1 <= sp < n_sp and 1 <= item < n_it and 1 <= form <= 15 and raw_mega[off + 10:off + 18] == b'\x00' * 8:
             out.append({
                 'offset': off,
-                'species_id': sp,
+                'rom_species': sp,
                 'item_id': item,
                 'weight': weight,
                 'ability_id': abil,
@@ -4227,9 +4205,9 @@ def sync_mega_forms(
     """
     ovr_by_key: dict[tuple[int, int], dict] = {}
     for o in mega_overrides or []:
-        sid = lut.species_id(o['species'])
+        rom_species = lut.rom_species(o['species'])
         fm = int(o['form'])
-        ovr_by_key[(sid, fm)] = o
+        ovr_by_key[(rom_species, fm)] = o
 
     buf_mega = bytearray(n065.files[MEGA_TABLE_FILE_IDX])
     records = parse_mega_table(bytes(buf_mega), lut)
@@ -4237,7 +4215,7 @@ def sync_mega_forms(
     # 1. Apply ability overrides directly to a/0/6/5[1017] (handles duplicate rows like Necrozma)
     ab_overrides_applied = 0
     for rec in records:
-        key = (rec['species_id'], rec['form'])
+        key = (rec['rom_species'], rec['form'])
         ovr = ovr_by_key.get(key)
         if ovr and 'ability' in ovr:
             new_ab = lut.ability_id(ovr['ability'])
@@ -4257,7 +4235,7 @@ def sync_mega_forms(
     megas_synced = 0
 
     for rec in records:
-        sp = rec['species_id']
+        sp = rec['rom_species']
         fm = rec['form']
         key = (sp, fm)
         if key in seen:
@@ -4265,8 +4243,8 @@ def sync_mega_forms(
         seen.add(key)
 
         base_fm = int(rec.get('u0', 0))
-        p0 = get_personal_entry_idx(n016, sp, base_fm)
-        pf = get_personal_entry_idx(n016, sp, fm)
+        p0 = personal_index_for(n016, sp, base_fm)
+        pf = personal_index_for(n016, sp, fm)
         b0_van = read_personal(bytes(n016_vanilla.files[p0]))
         mf_van = read_personal(bytes(n016_vanilla.files[pf]))
         b0_rx = read_personal(bytes(n016.files[p0]))
@@ -4386,7 +4364,7 @@ EXACT_MIRROR_COSMETIC_FORMS: set[tuple[str, int]] = {
 def is_distinct_non_mega_form(
     sp: int,
     fm: int,
-    pidx: int,
+    personal_index: int,
     n016_vanilla: ndspy.narc.NARC,
     n018_vanilla: ndspy.narc.NARC,
     lut: BB2Lookup,
@@ -4401,12 +4379,12 @@ def is_distinct_non_mega_form(
     if sp == 351:
         return False
     p0_v = read_personal(bytes(n016_vanilla.files[sp]))
-    pf_v = read_personal(bytes(n016_vanilla.files[pidx]))
+    pf_v = read_personal(bytes(n016_vanilla.files[personal_index]))
     same_type_v = {p0_v['type1'], p0_v['type2']} == {pf_v['type1'], pf_v['type2']}
     same_ls_v = (
         sp < len(n018_vanilla.files)
-        and pidx < len(n018_vanilla.files)
-        and bytes(n018_vanilla.files[sp]) == bytes(n018_vanilla.files[pidx])
+        and personal_index < len(n018_vanilla.files)
+        and bytes(n018_vanilla.files[sp]) == bytes(n018_vanilla.files[personal_index])
     )
     # Regional forms (Alolan/Galarian/Hisuian/Paldean) differ in BOTH vanilla typing and vanilla learnset.
     if not same_type_v and not same_ls_v:
@@ -4436,7 +4414,7 @@ def sync_alternate_forms(
     - Newly added TM01-TM95 and TML1 TM96-TM125 bits on Form 0 are OR'd onto each synced form.
     """
     mega_recs = parse_mega_table(bytes(n065.files[MEGA_TABLE_FILE_IDX]), lut)
-    mega_pidxs = {get_personal_entry_idx(n016, r['species_id'], r['form']) for r in mega_recs}
+    mega_personal_indexes = {personal_index_for(n016, r['rom_species'], r['form']) for r in mega_recs}
 
     has_tml = len(tml_buf) >= 8 and bytes(tml_buf[:4]) == b'TML1' and len(tml_vanilla) == len(tml_buf)
     tml_entries, tml_stride = struct.unpack_from('<HH', tml_buf, 4) if has_tml else (0, 0)
@@ -4490,24 +4468,24 @@ def sync_alternate_forms(
             continue
 
         for fm in range(1, fc):
-            pidx = fb + fm - 1
-            if pidx >= len(n016.files) or pidx in mega_pidxs:
+            personal_index = fb + fm - 1
+            if personal_index >= len(n016.files) or personal_index in mega_personal_indexes:
                 continue
-            if is_distinct_non_mega_form(sp, fm, pidx, n016_vanilla, n018_vanilla, lut):
+            if is_distinct_non_mega_form(sp, fm, personal_index, n016_vanilla, n018_vanilla, lut):
                 continue
 
             changed_any = False
 
             # 1. Sync level-up learnset (a/0/1/8)
-            if sp < len(n018.files) and pidx < len(n018.files):
-                lsf_van_raw = bytes(n018_vanilla.files[pidx])
-                lsf_cur_raw = bytes(n018.files[pidx])
+            if sp < len(n018.files) and personal_index < len(n018.files):
+                lsf_van_raw = bytes(n018_vanilla.files[personal_index])
+                lsf_cur_raw = bytes(n018.files[personal_index])
                 sp_nm = lut.species_names[sp] if sp < len(lut.species_names) else ''
                 is_exact_cosmetic = (sp_nm, fm) in EXACT_MIRROR_COSMETIC_FORMS
                 if is_exact_cosmetic or (lsf_van_raw == ls0_van_raw and lsf_cur_raw in (lsf_van_raw, dedupe_learnset_bytes(lsf_van_raw, lut))):
                     # Identical vanilla learnset (or exact cosmetic/mid-battle form) -> mirror Vol. II Form 0 exactly!
                     if ls0_rx_raw != lsf_cur_raw:
-                        n018.files[pidx] = ls0_rx_raw
+                        n018.files[personal_index] = ls0_rx_raw
                         ls_synced += 1
                         changed_any = True
                 elif added_ls_pairs:
@@ -4522,9 +4500,9 @@ def sync_alternate_forms(
                         if (mv not in cur_min_lv or lv < cur_min_lv[mv]) and mv < len(lut.move_names)
                     ]
                     if to_add:
-                        p_raw = bytes(n016.files[pidx])
+                        p_raw = bytes(n016.files[personal_index])
                         mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
-                        n018.files[pidx] = patch_learnset(
+                        n018.files[personal_index] = patch_learnset(
                             lsf_cur_raw, to_add, lut, n021=n021, mon_types=mon_types,
                         )
                         ls_synced += 1
@@ -4532,20 +4510,20 @@ def sync_alternate_forms(
 
             # 2. Sync added TM01-TM95 bits (a/0/1/6 bytes 0x28..0x35)
             if has_added_tm:
-                pf_buf = bytearray(n016.files[pidx])
+                pf_buf = bytearray(n016.files[personal_index])
                 tm_mod = False
                 for i in range(13):
                     if added_tm_mask[i] and (pf_buf[0x28 + i] & added_tm_mask[i]) != added_tm_mask[i]:
                         pf_buf[0x28 + i] |= added_tm_mask[i]
                         tm_mod = True
                 if tm_mod:
-                    n016.files[pidx] = bytes(pf_buf)
+                    n016.files[personal_index] = bytes(pf_buf)
                     tm_synced += 1
                     changed_any = True
 
             # 3. Sync added TML1 TM96-TM125 bits (a/0/2/5[1535])
-            if added_tml_rows and pidx < tml_entries:
-                db, dm = pidx >> 3, 1 << (pidx & 7)
+            if added_tml_rows and personal_index < tml_entries:
+                db, dm = personal_index >> 3, 1 << (personal_index & 7)
                 ext_mod = False
                 for r in added_tml_rows:
                     ro = 8 + r * tml_stride
@@ -4588,7 +4566,7 @@ def patch_field_trade(raw: bytes, spec: dict, lut: BB2Lookup) -> bytes:
     u = list(struct.unpack('<27I', raw))
     idx = int(spec['index'])
     assert u[0] == idx, f'a/1/6/3[{idx}] index header mismatch: {u[0]} != {idx}'
-    exp_sp = lut.species_id(spec['species'])
+    exp_sp = lut.rom_species(spec['species'])
     assert u[1] == exp_sp, f'a/1/6/3[{idx}] species mismatch ({u[1]} != {exp_sp} {spec["species"]}) — dialogue parity guard!'
     u[2] = int(spec.get('form', u[2]))
     u[3] = int(spec['level'])
@@ -4614,7 +4592,7 @@ def patch_gift_scripts(n056, gift_patches: list[dict], lut: BB2Lookup) -> int:
         scr_id = int(gp['scr_id'])
         off = int(gp['offset'])
         exp_op = int(gp['opcode'])
-        exp_sp = lut.species_id(gp['species'])
+        exp_sp = lut.rom_species(gp['species'])
         exp_fm = int(gp.get('form', 0))
         new_lv = int(gp['new_level'])
         buf = bytearray(n056.files[scr_id])
@@ -4654,14 +4632,14 @@ def patch_static_encounters(n056, static_patches: list[dict], lut: BB2Lookup) ->
         buf = bytearray(n056.files[scr_id])
         if exp_op == 0x010C:
             got_op, _var_ret, got_sp, _fm, got_lv = struct.unpack_from('<HHHHH', buf, off)
-            exp_sp = int(sp_cfg['species_var']) if 'species_var' in sp_cfg else lut.species_id(sp_cfg['species'])
+            exp_sp = int(sp_cfg['species_var']) if 'species_var' in sp_cfg else lut.rom_species(sp_cfg['species'])
             assert got_op == exp_op, f'a/0/5/6[{scr_id}]@{off}: opcode {got_op:#x} != expected {exp_op:#x}'
             assert got_sp == exp_sp, f'a/0/5/6[{scr_id}]@{off}: sp={got_sp:#x} != expected {exp_sp:#x}'
             assert got_lv == exp_old, f'a/0/5/6[{scr_id}]@{off}: lv={got_lv} != expected {exp_old}'
             struct.pack_into('<H', buf, off + 8, new_lv)
         else:
             got_op, got_sp, got_lv = struct.unpack_from('<HHH', buf, off)
-            exp_sp = int(sp_cfg['species_var']) if 'species_var' in sp_cfg else lut.species_id(sp_cfg['species'])
+            exp_sp = int(sp_cfg['species_var']) if 'species_var' in sp_cfg else lut.rom_species(sp_cfg['species'])
             assert got_op == exp_op and exp_op in (0x0174, 0x0297), (
                 f'a/0/5/6[{scr_id}]@{off}: opcode {got_op:#x} != expected {exp_op:#x}'
             )
@@ -5296,7 +5274,7 @@ def facility_ability_item_issue(personal, lut, species, form, item, moves):
     """Facility records have no fixed ability. Check both regular slots for this form."""
     if not species or not item:
         return None
-    stats = read_personal(personal.files[get_personal_entry_idx(personal, species, form)])
+    stats = read_personal(personal.files[personal_index_for(personal, species, form)])
     for aid in dict.fromkeys((stats['ability1'], stats['ability2'])):
         if aid:
             ability = lut.ability_names[aid]
@@ -5356,16 +5334,16 @@ def sanitize_battle_facility_narc(
     # Cache per-(species, form) legal move pools (level-up + TM01..TM95)
     pool_cache: dict[tuple[int, int], list[int]] = {}
 
-    def _legal_pool(sid: int, fm: int) -> list[int]:
-        key = (sid, fm)
+    def _legal_pool(rom_species: int, fm: int) -> list[int]:
+        key = (rom_species, fm)
         if key in pool_cache:
             return pool_cache[key]
         mvs: list[int] = []
         seen: set[int] = set()
-        if 0 < sid < len(n016.files):
-            pidx = get_personal_entry_idx(n016, sid, fm)
-            if pidx < len(n018.files):
-                ls_raw = bytes(n018.files[pidx])
+        if 0 < rom_species < len(n016.files):
+            personal_index = personal_index_for(n016, rom_species, fm)
+            if personal_index < len(n018.files):
+                ls_raw = bytes(n018.files[personal_index])
                 for off_l in range(0, len(ls_raw) - 3, 4):
                     mid, _lv = struct.unpack_from('<HH', ls_raw, off_l)
                     if mid == 0xFFFF and _lv == 0xFFFF:
@@ -5373,8 +5351,8 @@ def sanitize_battle_facility_narc(
                     if mid > 0 and mid not in banned_mids and mid not in seen:
                         seen.add(mid)
                         mvs.append(mid)
-            if tm_bit_by_move and pidx < len(n016.files):
-                pbuf = bytes(n016.files[pidx])
+            if tm_bit_by_move and personal_index < len(n016.files):
+                pbuf = bytes(n016.files[personal_index])
                 if len(pbuf) >= 53:
                     tm_bytes = pbuf[40:53]
                     for mid, bit_i in tm_bit_by_move.items():
@@ -5397,8 +5375,8 @@ def sanitize_battle_facility_narc(
             items_fixed += 1
             changed = True
         elif it == bs_iid and 0 < sp < len(n016.files):
-            pidx_bs = get_personal_entry_idx(n016, sp, fm)
-            pr_bs = read_personal(bytes(n016.files[pidx_bs]))
+            personal_index_bs = personal_index_for(n016, sp, fm)
+            pr_bs = read_personal(bytes(n016.files[personal_index_bs]))
             if pr_bs['type1'] != 3 and pr_bs['type2'] != 3:
                 it = sitrus_iid
                 items_fixed += 1
@@ -5429,7 +5407,7 @@ def sanitize_battle_facility_narc(
         # Swap Rest off any facility mon whose regular ability slots include sleep/status immunity (Insomnia/Vital Spirit/Purifying Salt)
         rest_mid = lut.move_id('Rest')
         if rest_mid in mvs and 0 < sp < len(n016.files):
-            _pr_rs = read_personal(bytes(n016.files[get_personal_entry_idx(n016, sp, fm)]))
+            _pr_rs = read_personal(bytes(n016.files[personal_index_for(n016, sp, fm)]))
             _ab_nks_rs = {norm_key(lut.ability_names[a]) for a in (_pr_rs['ability1'], _pr_rs['ability2']) if a}
             if _ab_nks_rs & {'insomnia', 'vitalspirit', 'purifyingsalt', 'sweetveil', 'comatose'}:
                 for slot_i, mv in enumerate(mvs):
@@ -5486,8 +5464,8 @@ def sanitize_battle_facility_narc(
         # Retyped-STAB rescue: if a facility set carries damaging moves but ZERO damaging moves matching its current Vol. II typing,
         # upgrade its weakest non-STAB damaging slot to the strongest legal damaging STAB move!
         if 0 < sp < len(n016.files):
-            pidx_st = get_personal_entry_idx(n016, sp, fm)
-            pr_st = read_personal(bytes(n016.files[pidx_st]))
+            personal_index_st = personal_index_for(n016, sp, fm)
+            pr_st = read_personal(bytes(n016.files[personal_index_st]))
             cur_types = {pr_st['type1'], pr_st['type2']}
             dmg_slots = [
                 (si, m, n021.files[m][0], n021.files[m][2], n021.files[m][3])
@@ -5743,10 +5721,10 @@ def patch_egg_moves(n124: ndspy.narc.NARC, egg_additions: list[dict], lut: BB2Lo
     sp_patched = 0
     mv_added = 0
     for entry in egg_additions:
-        sid = lut.species_id(entry['species'])
-        if sid <= 0 or sid >= len(n124.files):
+        rom_species = lut.rom_species(entry['species'])
+        if rom_species <= 0 or rom_species >= len(n124.files):
             continue
-        raw = bytes(n124.files[sid])
+        raw = bytes(n124.files[rom_species])
         if len(raw) >= 2:
             cnt = struct.unpack_from('<H', raw, 0)[0]
             cur = [struct.unpack_from('<H', raw, 2 + 2 * i)[0] for i in range(min(cnt, (len(raw) - 2) // 2))]
@@ -5759,7 +5737,7 @@ def patch_egg_moves(n124: ndspy.narc.NARC, egg_additions: list[dict], lut: BB2Lo
                 cur.append(mid)
                 added_here += 1
         if added_here:
-            n124.files[sid] = struct.pack('<H', len(cur)) + b''.join(struct.pack('<H', m) for m in cur)
+            n124.files[rom_species] = struct.pack('<H', len(cur)) + b''.join(struct.pack('<H', m) for m in cur)
             sp_patched += 1
             mv_added += added_here
     return sp_patched, mv_added
@@ -5849,7 +5827,7 @@ def audit_unused_abilities_and_moves(
     species/form/Mega or explicitly registered in EXEMPT_UNUSED_ABILITIES / EXEMPT_UNUSED_MOVES,
     with zero stale exemptions.
     """
-    real_pidxs: set[int] = set()
+    real_personal_indexes: set[int] = set()
     for sp in range(1, len(lut.species_names)):
         sn = lut.species_names[sp]
         if not sn or sn.startswith('-') or sp >= len(n016.files):
@@ -5857,41 +5835,41 @@ def audit_unused_abilities_and_moves(
         raw0 = bytes(n016.files[sp])
         if len(raw0) < 33 or sum(raw0[:6]) == 0:
             continue
-        real_pidxs.add(sp)
+        real_personal_indexes.add(sp)
         fc = max(1, raw0[32])
         for fm in range(1, fc):
             try:
-                idx = get_personal_entry_idx(n016, sp, fm)
+                idx = personal_index_for(n016, sp, fm)
             except ValueError:
                 break
             if idx < len(n016.files) and sum(n016.files[idx][:6]) > 0:
-                real_pidxs.add(idx)
+                real_personal_indexes.add(idx)
 
     used_abs = parse_all_mega_abilities(bytes(n065.files[MEGA_TABLE_FILE_IDX]), lut)
     used_moves: set[int] = set()
 
-    for pidx in real_pidxs:
-        rawp = bytes(n016.files[pidx])
+    for personal_index in real_personal_indexes:
+        rawp = bytes(n016.files[personal_index])
         pd = read_personal(rawp)
         for k in ('ability1', 'ability2', 'ability_hidden'):
             if pd[k]:
                 used_abs.add(int(pd[k]))
-        if pidx < len(n018.files):
-            for _lv, mid in parse_levelup_learnset(bytes(n018.files[pidx])):
+        if personal_index < len(n018.files):
+            for _lv, mid in parse_levelup_learnset(bytes(n018.files[personal_index])):
                 if mid:
                     used_moves.add(int(mid))
         for mid, bit in tm_bit_map.items():
             if 40 + (bit >> 3) < len(rawp) and ((rawp[40 + (bit >> 3)] >> (bit & 7)) & 1):
                 used_moves.add(int(mid))
-        used_moves.update(read_tml1_compat(bytes(tml_buf), pidx, ext_tm_map))
+        used_moves.update(read_tml1_compat(bytes(tml_buf), personal_index, ext_tm_map))
         if len(rawp) > 0x38:
             sb = rawp[0x38]
             for bit, mid in enumerate(GEN5_SPECIAL_TUTOR_MOVES):
                 if (sb >> bit) & 1:
                     used_moves.add(mid)
 
-    for sid in range(1, len(n124.files)):
-        eraw = bytes(n124.files[sid])
+    for rom_species in range(1, len(n124.files)):
+        eraw = bytes(n124.files[rom_species])
         if len(eraw) >= 2:
             cnt = struct.unpack_from('<H', eraw, 0)[0]
             if 2 + cnt * 2 <= len(eraw):

@@ -54,7 +54,7 @@ const MEGA_VENUSAUR: CalcMonSpec = {
 
 function makeSide(overrides: Partial<CalcSideState> = {}): CalcSideState {
   return {
-    pidx: 1,
+    personalIndex: 1,
     lv: 50,
     nat: 0,
     item: '',
@@ -344,13 +344,13 @@ describe('Gen 5 Damage Calculator engine', () => {
         {
           mon: BRONZONG,
           side: makeSide(),
-          pidx: 437,
+          personalIndex: 437,
           moves: [{ id: 94, name: 'Psychic', type: TYPE_ID.Psychic, cat: 2, bp: 90 }],
         },
         {
           mon: AZUMARILL,
           side: makeSide({ ab: 'Huge Power' }),
-          pidx: 184,
+          personalIndex: 184,
           moves: [{ id: 583, name: 'Play Rough', type: TYPE_ID.Fairy, cat: 1, bp: 90 }],
         },
       ],
@@ -966,7 +966,7 @@ describe('Vol. II boss mechanics', () => {
         {
           mon: BRONZONG,
           side: makeSide({ ab: 'Surge Surfer', evs: [0, 0, 0, 0, 0, 252] }),
-          pidx: 437,
+          personalIndex: 437,
           moves: [{ id: 85, name: 'Thunderbolt', type: TYPE_ID.Electric, cat: 2, bp: 90 }],
         },
       ],
@@ -1537,13 +1537,13 @@ describe('Vol. II boss mechanics', () => {
         {
           mon: HAXORUS,
           side: makeSide({ ab: 'Mold Breaker' }),
-          pidx: 612,
+          personalIndex: 612,
           moves: [{ id: 818, name: 'Wicked Blow', type: TYPE_ID.Dark, cat: 1, bp: 75 }],
         },
         {
           mon: HAXORUS,
           side: makeSide({ ab: 'Rivalry' }),
-          pidx: 612,
+          personalIndex: 612,
           moves: [{ id: 818, name: 'Wicked Blow', type: TYPE_ID.Dark, cat: 1, bp: 75 }],
         },
       ],
@@ -1643,8 +1643,13 @@ it('matches Boundless two-layer Spikes rounding and keeps lethal entry below sup
     GARCHOMP,
     makeSide(),
     [
-      { mon: HAXORUS, side, pidx: 612, moves: [{ id: 200, name: 'Outrage', type: TYPE_ID.Dragon, cat: 1, bp: 120 }] },
-      { mon: BRONZONG, side: makeSide(), pidx: 437, moves: [] },
+      {
+        mon: HAXORUS,
+        side,
+        personalIndex: 612,
+        moves: [{ id: 200, name: 'Outrage', type: TYPE_ID.Dragon, cat: 1, bp: 120 }],
+      },
+      { mon: BRONZONG, side: makeSide(), personalIndex: 437, moves: [] },
     ],
     field,
   );

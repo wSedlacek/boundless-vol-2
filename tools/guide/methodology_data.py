@@ -99,7 +99,7 @@ def extract_base(route_ids, boss_ids, vanilla):
     import ndspy.narc
     import ndspy.rom
     from tools.vol2.vol2_lib import (BASE_ENHANCED_ROM, BB2Lookup, TYPES, _read_ls_pairs,
-                                 get_personal_entry_idx, read_personal)
+                                 personal_index_for, read_personal)
 
     path = ROOT / BASE_ENHANCED_ROM
     rom = ndspy.rom.NintendoDSRom.fromFile(str(path))
@@ -115,12 +115,12 @@ def extract_base(route_ids, boss_ids, vanilla):
             raise ValueError(f'Unexpected Boundless Black 2 party {tid}')
         team = []
         for off in range(0, len(raw), stride):
-            level, sid, form = struct.unpack_from('<HHH', raw, off + 2)
+            level, rom_species, form = struct.unpack_from('<HHH', raw, off + 2)
             item = struct.unpack_from('<H', raw, off + 8)[0] if fmt & 2 else 0
             if fmt & 1:
                 moves = struct.unpack_from('<4H', raw, off + stride - 8)
             else:
-                idx = get_personal_entry_idx(personal, sid, form)
+                idx = personal_index_for(personal, rom_species, form)
                 moves = []
                 for lv, mid in _read_ls_pairs(learn.files[idx]):
                     if mid and lv <= level and mid not in moves:

@@ -83,7 +83,7 @@ def fair_tr3d_block(count: int) -> bytes:
 
 def personal_stats(records: list[bytes]) -> dict[int, Stats]:
     # Cartridge order is HP, Atk, Def, Spe, SpA, SpD.
-    return {sid: struct.unpack_from("<6B", record) for sid, record in enumerate(records) if len(record) >= 6}
+    return {personal_index: struct.unpack_from("<6B", record) for personal_index, record in enumerate(records) if len(record) >= 6}
 
 
 def bw1_route_level_delta(max_lv: int, policy: dict) -> int:

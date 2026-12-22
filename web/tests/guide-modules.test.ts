@@ -60,13 +60,13 @@ function makeMockDex(id: number, name: string, types: Array<number>): DexEntry {
   };
 }
 
-function makeMockTrainerMon(pidx: number, level: number, speed: number): TrainerMon {
+function makeMockTrainerMon(personalIndex: number, level: number, speed: number): TrainerMon {
   return {
     tr: 'Cheren',
     md: 'Normal',
     f: 'Single',
     tid: 156,
-    i: pidx,
+    i: personalIndex,
     lv: level,
     ab: 'Intimidate',
     it: '',

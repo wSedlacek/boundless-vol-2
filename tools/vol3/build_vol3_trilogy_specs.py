@@ -61,9 +61,9 @@ def expand_5(pool: list[tuple[str, int, int]]) -> list[tuple[str, int, int]]:
 def load_bst_table(vol2_rom: ndspy.rom.NintendoDSRom) -> dict[int, int]:
     pers = ndspy.narc.NARC(vol2_rom.getFileByName("a/0/1/6"))
     bst: dict[int, int] = {}
-    for sid, raw in enumerate(pers.files):
+    for rom_species, raw in enumerate(pers.files):
         if len(raw) >= 6:
-            bst[sid] = sum(raw[0:6])
+            bst[rom_species] = sum(raw[0:6])
     return bst
 
 
@@ -587,8 +587,8 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
         out = []
         ceil = SPLIT_WILD_BST_CEILINGS.get(split)
         for idx, (sp_name, mn, mx) in enumerate(expanded):
-            sid = nr.species_id(sp_name)
-            bst = bst_by_id.get(sid, 0)
+            rom_species = nr.rom_species(sp_name)
+            bst = bst_by_id.get(rom_species, 0)
             if ceil is not None and bst > ceil:
                 raise AssertionError(f"Law 9a BST violation in {area_name} (Split {split}): {sp_name} BST={bst} > {ceil}")
             if split <= 7 and sp_name in COLD_ONLY_SPECIES and area_name not in COLD_ZONES:
@@ -597,7 +597,7 @@ def build_bw1_encounters(nr: BB2Lookup, bw1_enc_narc: ndspy.narc.NARC, bst_by_id
                 raise AssertionError(f"Climate Law 10a violation in {area_name}: volcanic species {sp_name}")
             if split < 5 and sp_name in PSEUDO_PRE_SPLIT5:
                 raise AssertionError(f"Early pseudo-legendary in {area_name} (Split {split}): {sp_name}")
-            out.append({"slot": idx, "species": sid, "name": sp_name, "min_lv": mn, "max_lv": mx})
+            out.append({"slot": idx, "species": rom_species, "name": sp_name, "min_lv": mn, "max_lv": mx})
         return out
 
     for area_name, eids, split, grass_p, dark_p, rustle_p, water_p in AREA_SPECS:
@@ -645,10 +645,10 @@ def build_bw2_trilogy_overlay(nr: BB2Lookup, bst_by_id: dict[int, int]) -> dict:
         ceil = SPLIT_WILD_BST_CEILINGS.get(split)
         out = []
         for i, (sp, mn, mx) in enumerate(expand_12(pool)):
-            sid = nr.species_id(sp)
-            if ceil is not None and bst_by_id.get(sid, 0) > ceil:
-                raise AssertionError(f"BW2 overlay BST violation in {label}: {sp} BST={bst_by_id.get(sid)} > {ceil}")
-            out.append({"slot": i, "species": sid, "name": sp, "min_lv": mn, "max_lv": mx})
+            rom_species = nr.rom_species(sp)
+            if ceil is not None and bst_by_id.get(rom_species, 0) > ceil:
+                raise AssertionError(f"BW2 overlay BST violation in {label}: {sp} BST={bst_by_id.get(rom_species)} > {ceil}")
+            out.append({"slot": i, "species": rom_species, "name": sp, "min_lv": mn, "max_lv": mx})
         return out
 
     overlays = [
@@ -796,8 +796,8 @@ def build_johto_trilogy_overlay(nr: BB2Lookup) -> dict:
     def enc12(pool: list[tuple[str, int, int]]) -> list[dict]:
         out = []
         for i, (sp, mn, mx) in enumerate(expand_12(pool)):
-            sid = nr.species_id(sp)
-            out.append({"slot": i, "species": sid, "name": nr.species_names[sid], "min_lv": mn, "max_lv": mx})
+            rom_species = nr.rom_species(sp)
+            out.append({"slot": i, "species": rom_species, "name": nr.species_names[rom_species], "min_lv": mn, "max_lv": mx})
         return out
 
     # 24 curated Act III Johto routes/dungeons leveraging the 3-region encounter budget,
@@ -874,7 +874,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         assert len(moves) == 4, f"{species} must have 4 moves"
         assert ab_slot in (1, 2, 3), f"{species} must have deterministic ability_slot in (1,2,3), got {ab_slot}"
         return {
-            "species": nr.species_id(species),
+            "species": nr.rom_species(species),
             "species_name": species,
             "level": lv,
             "item": nr.item_id(item) if item else 0,
@@ -1452,9 +1452,9 @@ def build_trilogy_dex_manifest(
             for s in eff_slots:
                 nm = s.get("name") or s.get("species")
                 try:
-                    sid = int(s["species"]) if isinstance(s.get("species"), int) else nr.species_id(str(nm))
-                    if 1 <= sid < max_sp:
-                        v2_wild_ids.add(sid)
+                    rom_species = int(s["species"]) if isinstance(s.get("species"), int) else nr.rom_species(str(nm))
+                    if 1 <= rom_species < max_sp:
+                        v2_wild_ids.add(rom_species)
                 except Exception:
                     pass
 
@@ -1525,9 +1525,9 @@ def build_trilogy_dex_manifest(
 
     def family_key(name: str) -> str:
         try:
-            sid = nr.species_id(name)
-            if 1 <= sid < max_sp:
-                return f"fam_{min(family_of(sid))}"
+            rom_species = nr.rom_species(name)
+            if 1 <= rom_species < max_sp:
+                return f"fam_{min(family_of(rom_species))}"
         except Exception:
             pass
         return f"sp_{name.lower()}"

@@ -146,7 +146,7 @@ function lsDefaultIdleMsg(): string {
 export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLiveSyncController {
   const { PF_DATA, TRK, setDifficulty, setStarter, showGuideToast } = ctx.deps;
   const PF = ctx.pf;
-  const DEX_BASE_BY_ID = ctx.dexBaseById;
+  const DEX_BASE_BY_NATIONAL_DEX = ctx.dexBaseByNationalDex;
   const dexLookup = ctx.dexLookup;
   const pfToast = ctx.pfToast;
   const addJournal = ctx.addJournal;
@@ -157,8 +157,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
   const pfAddSortedUnique = ctx.pfAddSortedUnique;
   const insertSortedCopy = ctx.insertSortedCopy;
   const appendUniqueCopy = ctx.appendUniqueCopy;
-  const normBb2InternalSpecies = ctx.normBb2InternalSpecies;
-  const normWireSpecies = ctx.normWireSpecies;
+  const romSpeciesToNationalDex = ctx.romSpeciesToNationalDex;
+  const wireSpeciesToNationalDex = ctx.wireSpeciesToNationalDex;
 
   const pfCommitTrkUpdates = (addedKeys: Array<string>) => ctx.sync.pfCommitTrkUpdates(addedKeys);
   const pfMarkTrk = (key: string, label: string | undefined, newlyAdded: Array<string>, newlyLabels?: Array<string>) =>
@@ -359,52 +359,52 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       });
     }
     if (dex.extended) {
-      parseHexBitmap(dex.extended.caughtHex, 0, 1232).forEach((rawId) => {
-        const id = normBb2InternalSpecies(rawId);
-        if (id > 0) {
-          caught.add(id);
-          seen.add(id);
+      parseHexBitmap(dex.extended.caughtHex, 0, 1232).forEach((romSpecies) => {
+        const nationalDex = romSpeciesToNationalDex(romSpecies);
+        if (nationalDex > 0) {
+          caught.add(nationalDex);
+          seen.add(nationalDex);
         }
       });
-      parseHexBitmap(dex.extended.seenMaleHex, 0, 1232).forEach((rawId) => {
-        const id = normBb2InternalSpecies(rawId);
-        if (id > 0) {
-          seen.add(id);
+      parseHexBitmap(dex.extended.seenMaleHex, 0, 1232).forEach((romSpecies) => {
+        const nationalDex = romSpeciesToNationalDex(romSpecies);
+        if (nationalDex > 0) {
+          seen.add(nationalDex);
         }
       });
-      parseHexBitmap(dex.extended.seenFemaleHex, 0, 1232).forEach((rawId) => {
-        const id = normBb2InternalSpecies(rawId);
-        if (id > 0) {
-          seen.add(id);
+      parseHexBitmap(dex.extended.seenFemaleHex, 0, 1232).forEach((romSpecies) => {
+        const nationalDex = romSpeciesToNationalDex(romSpecies);
+        if (nationalDex > 0) {
+          seen.add(nationalDex);
         }
       });
-      parseHexBitmap(dex.extended.seenShinyMaleHex, 0, 1232).forEach((rawId) => {
-        const id = normBb2InternalSpecies(rawId);
-        if (id > 0) {
-          seen.add(id);
-          shiny.add(id);
+      parseHexBitmap(dex.extended.seenShinyMaleHex, 0, 1232).forEach((romSpecies) => {
+        const nationalDex = romSpeciesToNationalDex(romSpecies);
+        if (nationalDex > 0) {
+          seen.add(nationalDex);
+          shiny.add(nationalDex);
         }
       });
-      parseHexBitmap(dex.extended.seenShinyFemaleHex, 0, 1232).forEach((rawId) => {
-        const id = normBb2InternalSpecies(rawId);
-        if (id > 0) {
-          seen.add(id);
-          shiny.add(id);
+      parseHexBitmap(dex.extended.seenShinyFemaleHex, 0, 1232).forEach((romSpecies) => {
+        const nationalDex = romSpeciesToNationalDex(romSpecies);
+        if (nationalDex > 0) {
+          seen.add(nationalDex);
+          shiny.add(nationalDex);
         }
       });
       for (const f of dex.extended.forms || []) {
-        const fSp = normBb2InternalSpecies(f.species);
-        if (!fSp) {
+        const nationalDex = romSpeciesToNationalDex(f.species);
+        if (!nationalDex) {
           continue;
         }
         const mask = (f.normalMask || 0) | (f.shinyMask || 0);
         for (let b = 0; b < 32; b++) {
           if (mask & (1 << b)) {
-            forms.add(fSp + '-' + b);
+            forms.add(nationalDex + '-' + b);
           }
         }
         if (f.shinyMask) {
-          shiny.add(fSp);
+          shiny.add(nationalDex);
         }
       }
     }
@@ -421,13 +421,13 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     }
     const own = s.ownedSummary || {};
     (own.shinies || []).forEach((x: any) => {
-      const sp = normWireSpecies(x.species);
+      const sp = wireSpeciesToNationalDex(x.species);
       if (sp) {
         shiny.add(sp);
       }
     });
     (own.forms || []).forEach((x: any) => {
-      const sp = normWireSpecies(x.species);
+      const sp = wireSpeciesToNationalDex(x.species);
       if (sp && x.form > 0) {
         forms.add(sp + '-' + x.form);
       }
@@ -438,7 +438,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       }
     });
     const normalizedParty: Array<ParsedMon> = Array.isArray(s.party)
-      ? s.party.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, normWireSpecies, idx))
+      ? s.party.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, wireSpeciesToNationalDex, idx))
       : [];
     normalizedParty.forEach((m: ParsedMon) => {
       if (m.heldItem > 0) {
@@ -571,7 +571,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       run.flags.length === 5 &&
       run.flags.every(Number.isInteger);
     updateWorld(s.timeOfDay, s.location?.zoneId === s.zoneId ? s.location?.weather : undefined, false);
-    ctx.setActiveBattle(normalizeLiveBattle(s.activeBattle || s.battle || null, normWireSpecies));
+    ctx.setActiveBattle(normalizeLiveBattle(s.activeBattle || s.battle || null, wireSpeciesToNationalDex));
     applySyncedProfile(
       {
         source: 'livesync',
@@ -1016,7 +1016,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           pfAddUnique('completedTradeIds', ctx.indexSets.trades, tid);
           pfMarkPairList((sync.tradeIdToTrk || {})[String(tid)], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
         }
-        const sp = normWireSpecies(msg.species);
+        const sp = wireSpeciesToNationalDex(msg.species);
         const trGender = formatGenderSuffix(msg.gender);
         if (sp > 0) {
           if (pfAddSortedUnique('caughtIds', ctx.indexSets.caught, sp)) {
@@ -1031,7 +1031,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           if (msg.shiny) {
             pfAddSortedUnique('shinySpeciesIds', ctx.indexSets.shiny, sp);
           }
-          const b = DEX_BASE_BY_ID.get(sp);
+          const b = DEX_BASE_BY_NATIONAL_DEX.get(sp);
           if (b && !b.m && !b.nt) {
             pfMarkTrk('mon:' + b.i, b.n, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
           }
@@ -1096,7 +1096,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       }
       case 'party_changed': {
         PF.party = Array.isArray(msg.party)
-          ? msg.party.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, normWireSpecies, idx))
+          ? msg.party.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, wireSpeciesToNationalDex, idx))
           : [];
         savePfState();
         pfMarkDirty('party', 'dashboard', 'livingdex', 'topbar', 'zones');
@@ -1109,7 +1109,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           PF.boxes[msg.box] = {
             name: msg.name || 'Box ' + (msg.box + 1),
             mons: Array.isArray(msg.mons)
-              ? msg.mons.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, normWireSpecies, idx))
+              ? msg.mons.map((rawMon: any, idx: number) => normalizeWireMon(rawMon, wireSpeciesToNationalDex, idx))
               : [],
           };
           _lsBurst.dirtyPanels.add('boxes');
@@ -1121,7 +1121,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         break;
       }
       case 'battle_start': {
-        const battle = normalizeLiveBattle(msg, normWireSpecies);
+        const battle = normalizeLiveBattle(msg, wireSpeciesToNationalDex);
         ctx.setActiveBattle(battle);
         pfUpdateLiveBar();
         if (battle?.kind === 'wild' && Array.isArray(battle.foe) && battle.foe.length > 0) {
@@ -1137,7 +1137,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         break;
       }
       case 'battle_update': {
-        const nextBattle = applyLiveBattleUpdate(ctx.getActiveBattle(), msg, normWireSpecies);
+        const nextBattle = applyLiveBattleUpdate(ctx.getActiveBattle(), msg, wireSpeciesToNationalDex);
         ctx.setActiveBattle(nextBattle);
         pfUpdateLiveBar();
         break;
@@ -1181,16 +1181,16 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       case 'egg_received':
       case 'egg_hatched': {
         const mon = msg.pokemon || msg;
-        const sid = normWireSpecies(mon.species);
+        const nationalDex = wireSpeciesToNationalDex(mon.species);
         const fmIdx = Number(mon.form || 0);
         const isSh = Boolean(mon.shiny);
         const gTxt = formatGenderSuffix(mon.gender ?? mon.g);
-        if (sid > 0) {
-          const mName = dexLookup(sid, fmIdx)?.n || `#${sid}`;
+        if (nationalDex > 0) {
+          const mName = dexLookup(nationalDex, fmIdx)?.n || `#${nationalDex}`;
           if (msg.type === 'egg_received') {
             const newlyAdded: Array<string> = [];
             const newlyLabels: Array<string> = [];
-            pfMarkPairList((sync.spToTrk || {})[String(sid)], newlyAdded, newlyLabels);
+            pfMarkPairList((sync.spToTrk || {})[String(nationalDex)], newlyAdded, newlyLabels);
             if (newlyAdded.length > 0) {
               pfCommitTrkUpdates(newlyAdded);
               pfToast(`Received ${mName}${gTxt} Egg  -  checked off!`, 'ok');
@@ -1198,14 +1198,14 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
             addJournal('🥚', `Received ${mName}${gTxt} Egg`);
             break;
           }
-          const formKey = fmIdx > 0 ? `${sid}-${fmIdx}` : '';
+          const formKey = fmIdx > 0 ? `${nationalDex}-${fmIdx}` : '';
           const verb = MON_EVENT_VERBS[String(msg.type)] || 'Received';
           applySyncedProfile(
             {
-              caughtIds: insertSortedCopy(PF.caughtIds, ctx.indexSets.caught, sid),
-              seenIds: insertSortedCopy(PF.seenIds, ctx.indexSets.seen, sid),
+              caughtIds: insertSortedCopy(PF.caughtIds, ctx.indexSets.caught, nationalDex),
+              seenIds: insertSortedCopy(PF.seenIds, ctx.indexSets.seen, nationalDex),
               shinySpeciesIds: isSh
-                ? insertSortedCopy(PF.shinySpeciesIds, ctx.indexSets.shiny, sid)
+                ? insertSortedCopy(PF.shinySpeciesIds, ctx.indexSets.shiny, nationalDex)
                 : PF.shinySpeciesIds,
               ownedForms: formKey ? appendUniqueCopy(PF.ownedForms, ctx.indexSets.ownedForms, formKey) : PF.ownedForms,
             },
@@ -1214,28 +1214,28 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           );
           pfToast(`${isSh ? 'SHINY ' : ''}${verb} ${mName}${gTxt}  -  Pokédex updated!`, 'ok');
           if (isSh) {
-            shOnLiveShinyCaught(sid);
+            shOnLiveShinyCaught(nationalDex);
           }
         }
         break;
       }
       case 'pokemon_evolved': {
-        const toSp = normWireSpecies(msg.toSpecies);
-        const fromSp = normWireSpecies(msg.fromSpecies);
+        const toNationalDex = wireSpeciesToNationalDex(msg.toSpecies);
+        const fromNationalDex = wireSpeciesToNationalDex(msg.fromSpecies);
         const fmIdx = Number(msg.form || 0);
         const evoGender = formatGenderSuffix(msg.gender);
         const isSh = Boolean(msg.shiny);
-        if (toSp) {
-          const toNm = dexLookup(toSp, fmIdx)?.n || `#${toSp}`;
+        if (toNationalDex) {
+          const toNm = dexLookup(toNationalDex, fmIdx)?.n || `#${toNationalDex}`;
           applySyncedProfile(
             {
-              caughtIds: insertSortedCopy(PF.caughtIds, ctx.indexSets.caught, toSp),
-              seenIds: insertSortedCopy(PF.seenIds, ctx.indexSets.seen, toSp),
+              caughtIds: insertSortedCopy(PF.caughtIds, ctx.indexSets.caught, toNationalDex),
+              seenIds: insertSortedCopy(PF.seenIds, ctx.indexSets.seen, toNationalDex),
               shinySpeciesIds: isSh
-                ? insertSortedCopy(PF.shinySpeciesIds, ctx.indexSets.shiny, toSp)
+                ? insertSortedCopy(PF.shinySpeciesIds, ctx.indexSets.shiny, toNationalDex)
                 : PF.shinySpeciesIds,
             },
-            `Evolved ${dexLookup(fromSp, 0)?.n || ''} into ${isSh ? '✨ SHINY ' : ''}${toNm}${evoGender}`,
+            `Evolved ${dexLookup(fromNationalDex, 0)?.n || ''} into ${isSh ? '✨ SHINY ' : ''}${toNm}${evoGender}`,
             { silent: true },
           );
           pfToast(`Evolved into ${isSh ? 'SHINY ' : ''}${toNm}${evoGender}  -  Pokédex updated!`, 'ok');

@@ -91,7 +91,7 @@ const meta = readJson<MetaFile>('../src/generated/meta.json');
 const core = readJson<CoreFile>(`../public/${meta.data.core}`);
 const trMons = readJson<Readonly<Record<string, TrainerMonSlot>>>(`../public/${meta.data.trMons}`);
 const dexIdx = readJson<ReadonlyArray<DexIdxEntry>>(`../public/${meta.data.dexIdx}`);
-const dexByInternal = new Map(dexIdx.map((p) => [p.i, p]));
+const dexByPersonalIndex = new Map(dexIdx.map((p) => [p.i, p]));
 
 const TRAINER_ID = 165;
 const trainer = core.trainers[String(TRAINER_ID)];
@@ -103,7 +103,7 @@ assert.ok(chapter, 'Missing trainer chapter');
 const trainerParty = trainer.k.map((key) => {
   const mon = trMons[key];
   assert.ok(mon, `Missing trainer slot ${key} in tr_mons`);
-  const dexEntry = dexByInternal.get(mon.i);
+  const dexEntry = dexByPersonalIndex.get(mon.i);
   assert.ok(dexEntry, `Missing dex entry ${mon.i} for trainer slot ${key}`);
   return {
     species: dexEntry.d,

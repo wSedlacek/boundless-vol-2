@@ -5,7 +5,7 @@ import { load, optional, parallel } from '../tasks';
 import { isElement, isHtmlInputElement } from '../dom-guards';
 import { loadSpritePack, replaceUiEmojis } from '../assets';
 import {
-  DEX_BY_I,
+  DEX_BY_PERSONAL_INDEX,
   loadCore,
   loadDexIndex,
   loadDex,
@@ -167,7 +167,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
         } catch {
           return;
         }
-        const mon = DEX_BY_I[Number(id)];
+        const mon = DEX_BY_PERSONAL_INDEX[Number(id)];
         if (!current() || !mon) {
           return;
         }

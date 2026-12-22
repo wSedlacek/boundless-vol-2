@@ -71,10 +71,21 @@ function _calcReadField(): CalcFieldState {
 }
 
 export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
-  const { PF_DATA, DEX, DEX_BY_I, DEX_BY_DEXNUM, MON_IMG, MOVES, TYPES, esc, tpill, getScaledMon, setGuideView } =
-    ctx.deps;
+  const {
+    PF_DATA,
+    DEX,
+    DEX_BY_PERSONAL_INDEX,
+    DEX_BY_NATIONAL_DEX,
+    MON_IMG,
+    MOVES,
+    TYPES,
+    esc,
+    tpill,
+    getScaledMon,
+    setGuideView,
+  } = ctx.deps;
   const PF = ctx.pf;
-  const DEX_BASE_BY_ID = ctx.dexBaseById;
+  const DEX_BASE_BY_NATIONAL_DEX = ctx.dexBaseByNationalDex;
   const dexLookup = ctx.dexLookup;
   const pfMountCombo = ctx.pfMountCombo;
   const pfToast = ctx.pfToast;
@@ -143,13 +154,13 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     return mvs.length > 0 ? mvs : [33];
   }
 
-  function _makeCalcSide(pidx: number, isOffense: boolean): CalcSideState {
-    const p = DEX_BY_I[pidx] || DEX[0];
+  function _makeCalcSide(personalIndex: number, isOffense: boolean): CalcSideState {
+    const p = DEX_BY_PERSONAL_INDEX[personalIndex] || DEX[0];
     const mvs = _defaultMovesFor(p);
     const ab = (p?.ab || []).find((a) => a && a !== '--') || '';
     const isSpec = Boolean(p?.st && (p.st[3] ?? 0) > (p.st[1] ?? 0));
     return {
-      pidx: p?.i || 1,
+      personalIndex: p?.i || 1,
       lv: 50,
       nat: 0,
       item: '',
@@ -165,8 +176,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     };
   }
 
-  const _defCalcA = DEX_BASE_BY_ID.get(445)?.i || DEX[0]?.i || 1;
-  const _defCalcB = DEX_BASE_BY_ID.get(612)?.i || DEX[3]?.i || 4;
+  const _defCalcA = DEX_BASE_BY_NATIONAL_DEX.get(445)?.i || DEX[0]?.i || 1;
+  const _defCalcB = DEX_BASE_BY_NATIONAL_DEX.get(612)?.i || DEX[3]?.i || 4;
   const CALC: { a: CalcSideState; b: CalcSideState; activeSide: 'a' | 'b' } = {
     a: _makeCalcSide(_defCalcA, true),
     b: _makeCalcSide(_defCalcB, false),
@@ -225,7 +236,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     }
     const status: Array<CalcSideState['status']> = ['', 'par', 'slp', 'frz', 'brn', 'psn', 'tox'];
     const side: CalcSideState = {
-      pidx: p.i,
+      personalIndex: p.i,
       lv: m.level,
       nat: m.nature ?? 0,
       item: ctx.getActiveBattle()?.magicRoom ? '' : mapItemNameToCalcKey(PF_DATA.itemsById?.[m.heldItem]?.[0] ?? ''),
@@ -236,7 +247,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       stages: toStatTuple([0, ...m.stages.slice(0, 5)], 0),
       moves,
       moveId:
-        previous?.pidx === p.i && moves.includes(previous.moveId)
+        previous?.personalIndex === p.i && moves.includes(previous.moveId)
           ? previous.moveId
           : (moves.find((id) => (MOVES[id]?.[3] ?? 0) > 0) ?? moves[0] ?? 0),
       hpPct: (100 * m.hp) / m.maxHp,
@@ -354,19 +365,19 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     }
     if (battle.style === 'single') {
       renderBench(advice, battle.ally ?? [], a, b, packed);
-      const player = DEX_BY_I[a.pidx];
+      const player = DEX_BY_PERSONAL_INDEX[a.personalIndex];
       if (packed && player) {
         const reserves = (battle.foe ?? []).flatMap((m) => {
           if (m.activeSlot >= 0 || !m.hasFullDetails) {
             return [];
           }
           const side = liveSide(m);
-          const p = side && DEX_BY_I[side.pidx];
+          const p = side && DEX_BY_PERSONAL_INDEX[side.personalIndex];
           if (!side || !p || !side.moves.length) {
             return [];
           }
           const moves = side.moves.flatMap((id) => _calcMoveInfo(id) ?? []);
-          return [{ side, mon: _calcSpec(p, side), moves, pidx: p.i }];
+          return [{ side, mon: _calcSpec(p, side), moves, personalIndex: p.i }];
         });
         if (reserves.length) {
           const enemyField = fieldFor('b');
@@ -386,8 +397,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     return true;
   }
   function hits(atk: CalcSideState, def: CalcSideState, key: 'a' | 'b') {
-    const attacker = DEX_BY_I[atk.pidx];
-    const defender = DEX_BY_I[def.pidx];
+    const attacker = DEX_BY_PERSONAL_INDEX[atk.personalIndex];
+    const defender = DEX_BY_PERSONAL_INDEX[def.personalIndex];
     if (!attacker || !defender) {
       return [];
     }
@@ -468,8 +479,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       if (!side) {
         return [];
       }
-      const candidate = DEX_BY_I[side.pidx];
-      const enemy = DEX_BY_I[b.pidx];
+      const candidate = DEX_BY_PERSONAL_INDEX[side.personalIndex];
+      const enemy = DEX_BY_PERSONAL_INDEX[b.personalIndex];
       if (!candidate || !enemy) {
         return [];
       }
@@ -538,10 +549,10 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
   let _lastCalcSummary = '';
 
   function _findMegaAlternates(p: DexEntry | null | undefined): Array<DexEntry> {
-    if (!p || !DEX_BY_DEXNUM) {
+    if (!p || !DEX_BY_NATIONAL_DEX) {
       return [];
     }
-    const list = DEX_BY_DEXNUM[p.d] || [];
+    const list = DEX_BY_NATIONAL_DEX[p.d] || [];
     return list.filter((x) =>
       Boolean(x && x.i !== p.i && (x.m || /Mega|Primal|G-Max|Gigantamax/i.test(x.n || '') || (x.f ?? 0) === 0)),
     );
@@ -560,7 +571,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     const attacks = slot.moves.filter((mid) => Boolean(MOVES[mid] && MOVES[mid][3] > 0)).slice(0, 4);
     const moves = attacks.length ? attacks : _defaultMovesFor(p);
     return {
-      pidx: p.i,
+      personalIndex: p.i,
       lv: slot.lv || 50,
       nat: slot.nat || 0,
       item: mapItemNameToCalcKey(slot.item),
@@ -607,7 +618,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       return;
     }
     const field = _calcReadField();
-    const pa = DEX_BY_I[CALC.a.pidx] || DEX[0];
+    const pa = DEX_BY_PERSONAL_INDEX[CALC.a.personalIndex] || DEX[0];
     if (!pa) {
       return;
     }
@@ -615,13 +626,13 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       _calcSpec(pa),
       CALC.a,
       _calcEnemyTeam.map((s, idx) => {
-        const sp = DEX_BY_I[s.pidx] || pa;
+        const sp = DEX_BY_PERSONAL_INDEX[s.personalIndex] || pa;
         const mvs = (s.moves || []).map(_calcMoveInfo).filter((mv): mv is CalcMoveInfo => mv !== null);
         return {
           mon: _calcSpec(sp),
           side: loadedSide(sp, s, _calcEnemyLabel),
           moves: mvs,
-          pidx: s.pidx,
+          personalIndex: s.personalIndex,
           fainted: Boolean(s.fainted),
           active: idx === _calcActiveEnemyIdx,
         };
@@ -629,14 +640,14 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       field,
     );
     switchEstimate.rows = ranked.map((row) => {
-      const species = DEX_BY_I[row.pidx];
+      const species = DEX_BY_PERSONAL_INDEX[row.personalIndex];
       return { ...row, sprite: species ? MON_IMG[species.s] || '' : '' };
     });
   }
 
   function selectEnemy(idx: number) {
     const slot = _calcEnemyTeam[idx];
-    const p = slot && DEX_BY_I[slot.pidx];
+    const p = slot && DEX_BY_PERSONAL_INDEX[slot.personalIndex];
     if (!slot || !p) {
       return;
     }
@@ -747,8 +758,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     const st = CALC[sideKey];
     const otherKey: 'a' | 'b' = sideKey === 'a' ? 'b' : 'a';
     const otherSt = CALC[otherKey];
-    const p = DEX_BY_I[st.pidx] || DEX[0];
-    const po = DEX_BY_I[otherSt.pidx] || DEX[0];
+    const p = DEX_BY_PERSONAL_INDEX[st.personalIndex] || DEX[0];
+    const po = DEX_BY_PERSONAL_INDEX[otherSt.personalIndex] || DEX[0];
     if (!p || !po) {
       return;
     }
@@ -1081,8 +1092,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
         target.moveId = Number(val);
         break;
       }
-      case 'pidx': {
-        target.pidx = Number(val);
+      case 'personalIndex': {
+        target.personalIndex = Number(val);
         break;
       }
       case 'sourceLabel': {
@@ -1123,16 +1134,16 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     }
   };
 
-  window.calcSetMon = function calcSetMon(side: 'a' | 'b', pidx: string | number): void {
+  window.calcSetMon = function calcSetMon(side: 'a' | 'b', personalIndex: string | number): void {
     pauseLive();
-    const p = DEX_BY_I[Number(pidx)];
+    const p = DEX_BY_PERSONAL_INDEX[Number(personalIndex)];
     if (!p) {
       return;
     }
     if (side === 'b') {
       clearEnemyTeam();
     }
-    CALC[side].pidx = p.i;
+    CALC[side].personalIndex = p.i;
     CALC[side].moves = _defaultMovesFor(p);
     CALC[side].moveId = CALC[side].moves[0] || 33;
     CALC[side].ab = (p.ab || []).find((a) => a && a !== '--') || '';
@@ -1193,12 +1204,12 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
 
   function trainerSlot(raw: TrainerMon, stage?: string): CalcEnemySlot | undefined {
     const tm = getScaledMon(raw, undefined, stage);
-    const p = DEX_BY_I[tm.i];
+    const p = DEX_BY_PERSONAL_INDEX[tm.i];
     if (!p) {
       return;
     }
     return {
-      pidx: p.i,
+      personalIndex: p.i,
       name: p.n,
       lv: tm.lv,
       nat: findNatureId(tm.nat),
@@ -1221,7 +1232,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     const label = raw.tr || 'Trainer';
     if (sideKey === 'a') {
       const slot = trainerSlot(raw, stage);
-      const p = slot && DEX_BY_I[slot.pidx];
+      const p = slot && DEX_BY_PERSONAL_INDEX[slot.personalIndex];
       if (!slot || !p) {
         return false;
       }
@@ -1333,8 +1344,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
     const defKey: 'a' | 'b' = atkKey === 'a' ? 'b' : 'a';
     const atkSt = CALC[atkKey];
     const defSt = CALC[defKey];
-    const pa = DEX_BY_I[atkSt.pidx];
-    const pb = DEX_BY_I[defSt.pidx];
+    const pa = DEX_BY_PERSONAL_INDEX[atkSt.personalIndex];
+    const pb = DEX_BY_PERSONAL_INDEX[defSt.personalIndex];
     const mInfo = _calcMoveInfo(atkSt.moveId);
     if (!pa || !pb || !mInfo) {
       _lastCalcSummary = '';
@@ -1357,16 +1368,16 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       profileChecks['calc-reflect'] = field.reflect;
       profileChecks['calc-lightscreen'] = field.lightScreen;
     }
-    const specA = _calcSpec(DEX_BY_I[CALC.a.pidx] || pa);
-    const specB = _calcSpec(DEX_BY_I[CALC.b.pidx] || pb);
+    const specA = _calcSpec(DEX_BY_PERSONAL_INDEX[CALC.a.personalIndex] || pa);
+    const specB = _calcSpec(DEX_BY_PERSONAL_INDEX[CALC.b.personalIndex] || pb);
     const res = calculateDamage(_calcSpec(pa, atkSt), atkSt, _calcSpec(pb, defSt), defSt, mInfo, field);
     const speCmp = compareSpeeds(specA, CALC.a, specB, CALC.b, fieldFor('a'));
 
     _lastCalcSummary = `${res.summary} | Rolls: (${res.rolls.join(', ')})`;
 
     if (spePill) {
-      const aNm = DEX_BY_I[CALC.a.pidx]?.n || 'Attacker';
-      const bNm = DEX_BY_I[CALC.b.pidx]?.n || 'Defender';
+      const aNm = DEX_BY_PERSONAL_INDEX[CALC.a.personalIndex]?.n || 'Attacker';
+      const bNm = DEX_BY_PERSONAL_INDEX[CALC.b.personalIndex]?.n || 'Defender';
       if (speCmp.faster === 'tie') {
         spePill.textContent = `Speed Tie (${speCmp.speA} Spe)`;
         spePill.className = 'pf-pill calc-speed-tag is-warn';
@@ -1448,8 +1459,8 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       if (!sideEl) {
         return;
       }
-      const sMon = DEX_BY_I[CALC[sk].pidx];
-      const oMon = DEX_BY_I[CALC[ok].pidx];
+      const sMon = DEX_BY_PERSONAL_INDEX[CALC[sk].personalIndex];
+      const oMon = DEX_BY_PERSONAL_INDEX[CALC[ok].personalIndex];
       if (!sMon || !oMon) {
         return;
       }

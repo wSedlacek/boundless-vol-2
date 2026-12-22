@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { DEX_BY_I } from '$lib/data';
+  import { DEX_BY_PERSONAL_INDEX } from '$lib/data';
   import { getLang } from '$lib/i18n';
   import { towerAreas, towerNames } from '$lib/tower-areas';
   import type { FacilityRow, TowerPool } from '$lib/tower-areas';
@@ -28,7 +28,11 @@
         {
           trainers: venue.trainers,
           rows: venue.trainers.map((trainer) => ({
-            search: [trainer.name, trainer.sub, ...trainer.mons.flatMap((mon) => [DEX_BY_I[mon.i]?.n, mon.it])]
+            search: [
+              trainer.name,
+              trainer.sub,
+              ...trainer.mons.flatMap((mon) => [DEX_BY_PERSONAL_INDEX[mon.i]?.n, mon.it]),
+            ]
               .join('\n')
               .toLowerCase(),
             trainer,
@@ -82,7 +86,10 @@
           return [{ ...trainer, area }];
         }
         const trainers = area.trainers.filter(([tid, , , name, ids]) =>
-          [name, '#' + tid, ...ids.map((id) => DEX_BY_I[id]?.n ?? '#' + id)].join(' ').toLowerCase().includes(term),
+          [name, '#' + tid, ...ids.map((id) => DEX_BY_PERSONAL_INDEX[id]?.n ?? '#' + id)]
+            .join(' ')
+            .toLowerCase()
+            .includes(term),
         );
         return trainers.length ? [{ ...trainer, area: { ...area, trainers }, matchedPool: true }] : [];
       });

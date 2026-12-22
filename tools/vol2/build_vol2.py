@@ -32,7 +32,7 @@ from tools.vol2.vol2_abilities import install_ability_rules, ABILITY_DESCRIPTION
 from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM, VOL2_ROM_OUT,
     TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, AL4_BOSS_TR_NUM,
-    BB2Lookup, get_personal_entry_idx, write_personal, write_move,
+    BB2Lookup, personal_index_for, write_personal, write_move,
     patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
     law8z_kit_for_learnset, law8z_mega_battle_context,
     patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
@@ -137,21 +137,21 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
     sp_cfg = load_json('balance_species.json', {'species': [], 'evolutions': []})
     personal_rows = {}
     for s in sp_cfg.get('species', []):
-        sid = lut.species_id(s['species'])
+        rom_species = lut.rom_species(s['species'])
         form = int(s.get('form', 0))
-        pidx = get_personal_entry_idx(n016, sid, form)
-        if pidx in personal_rows:
-            raise ValueError(f"Duplicate personal entry {pidx} for {s['species']} and {personal_rows[pidx]}")
-        personal_rows[pidx] = s['species']
-        n016.files[pidx] = write_personal(bytes(n016.files[pidx]), s, lut)
+        personal_index = personal_index_for(n016, rom_species, form)
+        if personal_index in personal_rows:
+            raise ValueError(f"Duplicate personal entry {personal_index} for {s['species']} and {personal_rows[personal_index]}")
+        personal_rows[personal_index] = s['species']
+        n016.files[personal_index] = write_personal(bytes(n016.files[personal_index]), s, lut)
     if sp_cfg.get('species'):
         rom.files[fid_016] = n016.save()
         print(f'  Patched a/0/1/6: {len(sp_cfg["species"])} species/forms rebalanced')
 
     for e in sp_cfg.get('evolutions', []):
-        sid = lut.species_id(e['species'])
-        target = lut.species_id(e['target']) if 'target' in e else None
-        n019.files[sid] = patch_evolution_levels(bytes(n019.files[sid]), int(e['new_level']), target, replace_method=e.get('replace_method'))
+        rom_species = lut.rom_species(e['species'])
+        target = lut.rom_species(e['target']) if 'target' in e else None
+        n019.files[rom_species] = patch_evolution_levels(bytes(n019.files[rom_species]), int(e['new_level']), target, replace_method=e.get('replace_method'))
     if sp_cfg.get('evolutions'):
         rom.files[fid_019] = n019.save()
         print(f'  Patched a/0/1/9: {len(sp_cfg["evolutions"])} late evolutions smoothed')
@@ -161,9 +161,9 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
     mega_ovrs = sp_cfg.get('mega_overrides', [])
     law8z_battle_ctx = law8z_mega_battle_context(n016, n065, lut, mega_ovrs, n016_base=n016_vanilla)
     for ls in ls_cfg.get('learnsets', []):
-        sid = lut.species_id(ls['species'])
+        rom_species = lut.rom_species(ls['species'])
         form = int(ls.get('form', 0))
-        lidx = get_personal_entry_idx(n016, sid, form)
+        lidx = personal_index_for(n016, rom_species, form)
         p_raw = n016.files[lidx]
         mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
         mon_kit = law8z_kit_for_learnset(
@@ -194,10 +194,10 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
         tm_bit_map = build_tm_bit_map(rom)
         tm_grants = 0
         for entry in tm_adds:
-            sid = lut.species_id(entry['species'])
+            rom_species = lut.rom_species(entry['species'])
             form = int(entry.get('form', 0))
-            pidx = get_personal_entry_idx(n016, sid, form)
-            n016.files[pidx] = patch_tm_compat(bytes(n016.files[pidx]), entry['add_tms'], tm_bit_map, lut)
+            personal_index = personal_index_for(n016, rom_species, form)
+            n016.files[personal_index] = patch_tm_compat(bytes(n016.files[personal_index]), entry['add_tms'], tm_bit_map, lut)
             tm_grants += len(entry['add_tms'])
         rom.files[fid_016] = n016.save()
         print(f'  Patched a/0/1/6 TM compat: {len(tm_adds)} species ({tm_grants} TM01-TM95 grants)')
@@ -208,10 +208,10 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
         tml_buf = bytearray(n025.files[TML1_FILE_IDX])
         ext_grants = 0
         for entry in ext_tm_adds:
-            sid = lut.species_id(entry['species'])
+            rom_species = lut.rom_species(entry['species'])
             form = int(entry.get('form', 0))
-            pidx = get_personal_entry_idx(n016, sid, form)
-            ext_grants += patch_tml1_compat(tml_buf, pidx, entry['add_tms'], ext_tm_map, lut)
+            personal_index = personal_index_for(n016, rom_species, form)
+            ext_grants += patch_tml1_compat(tml_buf, personal_index, entry['add_tms'], ext_tm_map, lut)
         n025.files[TML1_FILE_IDX] = bytes(tml_buf)
         rom.files[fid_025] = n025.save()
         print(f'  Patched a/0/2/5[{TML1_FILE_IDX}] TML1 compat: {len(ext_tm_adds)} species ({ext_grants} TM96-TM199 grants)')
@@ -397,9 +397,9 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
     dex_ov_471: dict[int, str] = {}
     for mrec in dex_cfg.get('megas', {}).values():
         mi = int(mrec['bank442_idx'])
-        msid = int(mrec['rom_sid'])
+        mega_rom_species = int(mrec['rom_sid'])
         mform = int(mrec['form'])
-        form_ptr = struct.unpack_from('<H', n016.files[msid], 0x1C)[0]
+        form_ptr = struct.unpack_from('<H', n016.files[mega_rom_species], 0x1C)[0]
         dm, hg = struct.unpack_from('<HH', n016.files[form_ptr + mform - 1], 0x24)
         inches = int(round(dm * 3.93700787))
         dex_ov_451[mi] = f"{inches // 12}'{inches % 12:02d}\""

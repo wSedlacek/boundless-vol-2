@@ -1,3 +1,5 @@
+import type { NationalDex, PersonalIndex } from './species-ids';
+
 export type ViewId = 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'methodology' | 'credits' | 'features' | 'map';
 
 export type Difficulty = 'easy' | 'normal' | 'challenge';
@@ -24,8 +26,10 @@ export interface DexEntry {
   rx?: string;
   wildSplit?: number | null;
   f?: number;
-  i: number;
-  d: number;
+  /** personalIndex */
+  i: PersonalIndex;
+  /** nationalDex */
+  d: NationalDex;
   n: string;
   s: string;
   t: Array<number>;
@@ -105,7 +109,8 @@ export interface TrainerMon {
   md: string;
   f: string;
   tid: number;
-  i: number;
+  /** personalIndex */
+  i: PersonalIndex;
   lv: number;
   dd?: number;
   g?: number;
@@ -295,7 +300,7 @@ export interface PfData {
   itemsById?: Record<string, [string, string]>;
   megaStones?: Record<string, [number, number, number, string]>;
   abilities?: Array<string>;
-  sidToNat?: Array<number>;
+  sidToNat?: Array<NationalDex>;
   special?: Record<string, Array<number>>;
   totalTrainers?: number;
   unovaBadgeSlugs?: Array<string>;

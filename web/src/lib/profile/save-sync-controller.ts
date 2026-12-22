@@ -25,7 +25,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
   } = ctx.deps;
   const PF = ctx.pf;
   const DEX_BY_SF = ctx.dexBySf;
-  const DEX_BASE_BY_ID = ctx.dexBaseById;
+  const DEX_BASE_BY_NATIONAL_DEX = ctx.dexBaseByNationalDex;
 
   function pfCommitTrkUpdates(addedKeys: Array<string>): void {
     if (!addedKeys || addedKeys.length === 0) {
@@ -461,7 +461,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     if (!switching && newCatches.length > 0) {
       const names = newCatches
         .slice(0, 5)
-        .map((id) => DEX_BASE_BY_ID.get(id)?.n || `#${id}`)
+        .map((id) => DEX_BASE_BY_NATIONAL_DEX.get(id)?.n || `#${id}`)
         .join(', ');
       ctx.addJournal(
         '🎯',
@@ -472,7 +472,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       ctx.addJournal(next.source === 'livesync' ? '📡' : '💾', label);
     }
     if (!switching && newShinies.length > 0) {
-      const names = newShinies.map((id) => DEX_BASE_BY_ID.get(id)?.n || `#${id}`).join(', ');
+      const names = newShinies.map((id) => DEX_BASE_BY_NATIONAL_DEX.get(id)?.n || `#${id}`).join(', ');
       ctx.addJournal('✨', `New Shiny registered: ${names}!`);
     }
     if (prevBadges && badgeBreakdown(prevBadges) !== badgeBreakdown(curBadges)) {
@@ -486,7 +486,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
 
     // 1. Caught species & trackable forms + Legendary / Static / Gift / Secret checklists
     for (const id of PF.caughtIds || []) {
-      const b = DEX_BASE_BY_ID.get(id);
+      const b = DEX_BASE_BY_NATIONAL_DEX.get(id);
       if (b && !b.m && !b.nt) {
         pfMarkTrk('mon:' + b.i, b.n, newlyAdded, newlyLabels);
       }

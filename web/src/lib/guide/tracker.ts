@@ -144,8 +144,8 @@ export function computeTrackerStats(
     const colon = key.indexOf(':');
     const pref = colon >= 0 ? key.slice(0, colon) : key;
     if (pref === 'mon') {
-      const pidx = Number(key.slice(4));
-      const sp = trackedSpecies.get(pidx);
+      const personalIndex = Number(key.slice(4));
+      const sp = trackedSpecies.get(personalIndex);
       if (sp !== undefined) {
         caughtForms += 1;
         caughtSp.add(sp);

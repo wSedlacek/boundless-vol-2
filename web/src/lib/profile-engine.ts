@@ -1,3 +1,4 @@
+import * as speciesIds from './species-ids';
 import { readStored } from './storage';
 import { optionHtml } from './components/ui/native-select/control';
 import { profileChecks, zoneExplorer, trainerExplorer } from './profile-controls.svelte';
@@ -15,11 +16,7 @@ import { TYPE_CHART } from './stat-math';
 import { updateLiveZone } from './live-location';
 import { compareTrainerGuideRanks } from './trainer-guide-order';
 import { initProfileEnhancements } from './profile-enhancements';
-import {
-  normBb2InternalSpecies as normBb2InternalSpeciesWithTable,
-  normWireSpecies as normWireSpeciesWithTable,
-  parseBb2Save as parseBb2SaveBuffer,
-} from './profile';
+import { parseBb2Save as parseBb2SaveBuffer } from './profile';
 import type { LiveBattleOpponent, LiveBattleState, ParsedMon, ParsedSave, StoredBox } from './profile';
 import type { DexEntry } from './types';
 import {
@@ -151,8 +148,8 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
   const {
     PF_DATA,
     DEX,
-    DEX_BY_I,
-    DEX_BY_DEXNUM,
+    DEX_BY_PERSONAL_INDEX,
+    DEX_BY_NATIONAL_DEX,
     MON_IMG,
     MOVES,
     TYPES,
@@ -168,7 +165,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
 
   // Fast Dex lookup indexes
   const DEX_BY_SF = new Map<string, DexEntry>();
-  const DEX_BASE_BY_ID = new Map<number, DexEntry>();
+  const DEX_BASE_BY_NATIONAL_DEX = new Map<number, DexEntry>();
   const ALT_FORM_CATS: Record<
     'alolan' | 'galarian' | 'hisuian' | 'paldean' | 'mega' | 'gmax' | 'other',
     Array<DexEntry>
@@ -184,8 +181,8 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
   for (const p of DEX) {
     const formIdx = p.f ?? 0;
     DEX_BY_SF.set(`${p.d}-${formIdx}`, p);
-    if (formIdx === 0 && !DEX_BASE_BY_ID.has(p.d)) {
-      DEX_BASE_BY_ID.set(p.d, p);
+    if (formIdx === 0 && !DEX_BASE_BY_NATIONAL_DEX.has(p.d)) {
+      DEX_BASE_BY_NATIONAL_DEX.set(p.d, p);
     }
     if (formIdx > 0) {
       const nm = p.n || '';
@@ -209,8 +206,8 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     }
   }
 
-  function dexLookup(speciesId: number, formIdx?: number): DexEntry | null {
-    return DEX_BY_SF.get(`${speciesId}-${formIdx || 0}`) || DEX_BASE_BY_ID.get(speciesId) || null;
+  function dexLookup(nationalDex: number, formIdx?: number): DexEntry | null {
+    return DEX_BY_SF.get(`${nationalDex}-${formIdx || 0}`) || DEX_BASE_BY_NATIONAL_DEX.get(nationalDex) || null;
   }
 
   // Persistent Profile State
@@ -497,10 +494,10 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
         zoneExplorer.snapshot = {
           zones: campaignZones(PF_DATA.zoneDex, appState.edition),
           caught: ctx.team.pfGetMergedCaughtSet(),
-          names: DEX_BASE_BY_ID,
+          names: DEX_BASE_BY_NATIONAL_DEX,
           visited,
-          describe: (zoneId: number, season: number, dexId: number) => {
-            const entry = DEX_BASE_BY_ID.get(dexId);
+          describe: (zoneId: number, season: number, nationalDex: number) => {
+            const entry = DEX_BASE_BY_NATIONAL_DEX.get(nationalDex);
             return entry ? describe(zoneId, season, entry) : '';
           },
         };
@@ -582,15 +579,15 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     pfFlushDirtyPanels();
   }
 
-  function normBb2InternalSpecies(raw: number | string | null | undefined): number {
-    return normBb2InternalSpeciesWithTable(raw, PF_DATA.sidToNat);
+  function romSpeciesToNationalDex(raw: number | string | null | undefined): number {
+    return speciesIds.romSpeciesToNationalDex(raw, PF_DATA.sidToNat);
   }
-  function normWireSpecies(raw: number | string | null | undefined): number {
-    return normWireSpeciesWithTable(raw, PF_DATA.sidToNat);
+  function wireSpeciesToNationalDex(raw: number | string | null | undefined): number {
+    return speciesIds.wireSpeciesToNationalDex(raw, PF_DATA.sidToNat);
   }
   function parseBb2Save(buf: ArrayBuffer | Uint8Array): ParsedSave {
     return parseBb2SaveBuffer(buf, {
-      sidToNat: PF_DATA.sidToNat,
+      extNationalDex: PF_DATA.sidToNat,
       megaStones: PF_DATA.megaStones,
       saveSizeError: t('error.saveSize'),
       dexBlockError: t('error.dexBlock'),
@@ -603,7 +600,7 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
   const ctx: ProfileRuntimeCtx = {
     deps,
     dexBySf: DEX_BY_SF,
-    dexBaseById: DEX_BASE_BY_ID,
+    dexBaseByNationalDex: DEX_BASE_BY_NATIONAL_DEX,
     altFormCats: ALT_FORM_CATS,
     dexLookup,
     pf: PF,
@@ -678,8 +675,8 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
     pfFlushDirtyPanels,
     addJournal,
     pfToast,
-    normBb2InternalSpecies,
-    normWireSpecies,
+    romSpeciesToNationalDex,
+    wireSpeciesToNationalDex,
     parseBb2Save,
     pfMountCombo,
     openDialog: openNativeDialog,
@@ -888,17 +885,17 @@ export function initProfileEngine(deps: ProfileEngineDeps): void {
       saveSH: () => ctx.shinyVault.saveSh(),
       shStep: (d) => window.shStep?.(d),
       shRender: () => ctx.shinyVault.shRender(),
-      setShinyTargetCombo: (pidx) => ctx.shinyVault.setShinyTargetCombo(pidx),
+      setShinyTargetCombo: (personalIndex) => ctx.shinyVault.setShinyTargetCombo(personalIndex),
       getLastSaveBytes: () => _lastRawSaveBytes,
       getLastSaveName: () => _lastRawSaveName,
       getActiveParty: () => ctx.team.pfActiveParty(),
       getMergedCaughtSet: () => ctx.team.pfGetMergedCaughtSet(),
       dexLookup,
-      normSid: normBb2InternalSpecies,
+      romSpeciesToNationalDex,
       PF_DATA,
       DEX,
-      DEX_BY_I,
-      DEX_BY_DEXNUM,
+      DEX_BY_PERSONAL_INDEX,
+      DEX_BY_NATIONAL_DEX,
       MOVES,
       TYPES,
       TYPE_EFF: TYPE_CHART.map((row) => [...row]),

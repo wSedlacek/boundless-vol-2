@@ -103,7 +103,7 @@ def compile_teams(rom):
     stats = personal_stats(personal.files)
     footer = bytearray(parties.files[-1])
     for tid in reunion:
-        party = [(lookup.species_id(m['species']), m['level']) for m in trainers[tid]['pokemon']]
+        party = [(lookup.rom_species(m['species']), m['level']) for m in trainers[tid]['pokemon']]
         def trained(team):
             categories = [{moves.files[lookup.move_id(move)][2] for move in mon['moves']} for mon in team]
             return build_tr3d_trainer_block(stats, party, is_boss=True, is_johto_boss=True, categories=categories)

@@ -756,7 +756,7 @@ def main():
             decode_gen5_text, ENC_SLOTS, rebuild_pokedex_habitat_narc, rebuild_pokedex_area_narc,
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
-            get_personal_entry_idx, BB2Lookup, write_move, write_personal, read_personal,
+            personal_index_for, BB2Lookup, write_move, write_personal, read_personal,
             patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
             law8z_kit_for_learnset, law8z_mega_battle_context,
             patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
@@ -790,14 +790,14 @@ def main():
         n016_van_exp = ndspy.narc.NARC(base_016_raw)
         sp_cfg_rx = load_vol2_json('balance_species.json', {'species': [], 'evolutions': [], 'mega_overrides': []})
         for s in sp_cfg_rx.get('species', []):
-            pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(s['species']), int(s.get('form', 0)))
-            n016_exp.files[pidx] = write_personal(bytes(n016_exp.files[pidx]), s, lut_rx)
+            personal_index = personal_index_for(n016_exp, lut_rx.rom_species(s['species']), int(s.get('form', 0)))
+            n016_exp.files[personal_index] = write_personal(bytes(n016_exp.files[personal_index]), s, lut_rx)
 
         n019_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/1/9']])
         for ev in sp_cfg_rx.get('evolutions', []):
-            sid = lut_rx.species_id(ev['species'])
-            tgt = lut_rx.species_id(ev['target']) if 'target' in ev else None
-            n019_exp.files[sid] = patch_evolution_levels(bytes(n019_exp.files[sid]), int(ev['new_level']), tgt, replace_method=ev.get('replace_method'))
+            rom_species = lut_rx.rom_species(ev['species'])
+            tgt = lut_rx.rom_species(ev['target']) if 'target' in ev else None
+            n019_exp.files[rom_species] = patch_evolution_levels(bytes(n019_exp.files[rom_species]), int(ev['new_level']), tgt, replace_method=ev.get('replace_method'))
 
         ls_rx_cfg = load_vol2_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
         n018_exp = ndspy.narc.NARC(base_018_raw)
@@ -806,7 +806,7 @@ def main():
         mega_ovrs_rx = sp_cfg_rx.get('mega_overrides', [])
         law8z_battle_ctx = law8z_mega_battle_context(n016_exp, n065_kit, lut_rx, mega_ovrs_rx, n016_base=n016_van_exp)
         for ls in ls_rx_cfg.get('learnsets', []):
-            lidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(ls['species']), int(ls.get('form', 0)))
+            lidx = personal_index_for(n016_exp, lut_rx.rom_species(ls['species']), int(ls.get('form', 0)))
             p_raw = n016_exp.files[lidx]
             mon_types = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
             mon_kit = law8z_kit_for_learnset(
@@ -825,16 +825,16 @@ def main():
             n018_exp.files[_di] = dedupe_learnset_bytes(bytes(n018_exp.files[_di]), lut_rx)
         tm_bit_map_rx = build_tm_bit_map(r_enh)
         for te in ls_rx_cfg.get('tm_additions', []):
-            pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(te['species']), int(te.get('form', 0)))
-            n016_exp.files[pidx] = patch_tm_compat(bytes(n016_exp.files[pidx]), te['add_tms'], tm_bit_map_rx, lut_rx)
+            personal_index = personal_index_for(n016_exp, lut_rx.rom_species(te['species']), int(te.get('form', 0)))
+            n016_exp.files[personal_index] = patch_tm_compat(bytes(n016_exp.files[personal_index]), te['add_tms'], tm_bit_map_rx, lut_rx)
 
         n025_def = ndspy.narc.NARC(r_def.files[f_def['a/0/2/5']])
         tml_van_exp = bytes(n025_def.files[TML1_FILE_IDX])
         exp_tml = bytearray(tml_van_exp)
         ext_tm_map_rx = build_ext_tm_bit_map(r_enh)
         for te in ls_rx_cfg.get('ext_tm_additions', []):
-            pidx = get_personal_entry_idx(n016_exp, lut_rx.species_id(te['species']), int(te.get('form', 0)))
-            patch_tml1_compat(exp_tml, pidx, te['add_tms'], ext_tm_map_rx, lut_rx)
+            personal_index = personal_index_for(n016_exp, lut_rx.rom_species(te['species']), int(te.get('form', 0)))
+            patch_tml1_compat(exp_tml, personal_index, te['add_tms'], ext_tm_map_rx, lut_rx)
 
         n065_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/6/5']])
         n065_def = ndspy.narc.NARC(r_def.files[f_def['a/0/6/5']])
@@ -954,9 +954,9 @@ def main():
                 dex_ov_471_rx: dict[int, str] = {}
                 for _mrec in dex_cfg_rx.get('megas', {}).values():
                     _mi = int(_mrec['bank442_idx'])
-                    _msid = int(_mrec['rom_sid'])
+                    _mega_rom_species = int(_mrec['rom_sid'])
                     _mform = int(_mrec['form'])
-                    _fp = struct.unpack_from('<H', n016_exp.files[_msid], 0x1C)[0]
+                    _fp = struct.unpack_from('<H', n016_exp.files[_mega_rom_species], 0x1C)[0]
                     _dm, _hg = struct.unpack_from('<HH', n016_exp.files[_fp + _mform - 1], 0x24)
                     _in = int(round(_dm * 3.93700787))
                     dex_ov_451_rx[_mi] = f"{_in // 12}'{_in % 12:02d}\""
@@ -982,11 +982,11 @@ def main():
                         _verify_gen5_forward_key(bytes(n_rx.files[451]), sorted(dex_ov_451_rx.keys()), 'Vol. II a/0/0/2[451]')
                     if dex_ov_471_rx:
                         _verify_gen5_forward_key(bytes(n_rx.files[471]), sorted(dex_ov_471_rx.keys()), 'Vol. II a/0/0/2[471]')
-                    from tools.vol2.vol2_lib import build_sid_nat_dex_maps
-                    _, _nat_to_sid = build_sid_nat_dex_maps(lut_rx)
+                    from tools.vol2.vol2_lib import species_ids_from_rom
+                    _species_ids = species_ids_from_rom(lut_rx)
                     for _dn_s, _sp_rec in dex_cfg_rx.get('species', {}).items():
                         _dn = int(_dn_s)
-                        _exp_idx = _dn if _dn <= 649 else (_nat_to_sid[_dn] + 23)
+                        _exp_idx = _dn if _dn <= 649 else (_species_ids.to_rom_species(_dn) + 23)
                         assert int(_sp_rec['bank442_idx']) == _exp_idx, (
                             f'Curated Pokédex bank442_idx mismatch for #{_dn} ({_sp_rec.get("species_name")}): '
                             f'got {_sp_rec["bank442_idx"]}, expected {_exp_idx}'
@@ -1086,26 +1086,26 @@ def main():
                 n018_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/8']])
                 seen_mk = set()
                 for mr in mega_recs_cur:
-                    mk = (mr['species_id'], mr['form'])
+                    mk = (mr['rom_species'], mr['form'])
                     if mk in seen_mk:
                         continue
                     seen_mk.add(mk)
-                    p0 = get_personal_entry_idx(n016_rx_cur, mr['species_id'], int(mr.get('u0', 0)))
-                    pf = get_personal_entry_idx(n016_rx_cur, mr['species_id'], mr['form'])
+                    p0 = personal_index_for(n016_rx_cur, mr['rom_species'], int(mr.get('u0', 0)))
+                    pf = personal_index_for(n016_rx_cur, mr['rom_species'], mr['form'])
                     b0_v = read_personal(bytes(n016_van_exp.files[p0]))
                     mf_v = read_personal(bytes(n016_van_exp.files[pf]))
                     b0_c = read_personal(bytes(n016_rx_cur.files[p0]))
                     mf_c = read_personal(bytes(n016_rx_cur.files[pf]))
                     exp_hp = max(1, min(255, b0_c['hp'] + (mf_v['hp'] - b0_v['hp'])))
-                    assert mf_c['hp'] == exp_hp, f'Mega {lut_rx.species_names[mr["species_id"]]} F{mr["form"]} HP {mf_c["hp"]} != expected {exp_hp}'
+                    assert mf_c['hp'] == exp_hp, f'Mega {lut_rx.species_names[mr["rom_species"]]} F{mr["form"]} HP {mf_c["hp"]} != expected {exp_hp}'
                     assert (mf_c['ability1'], mf_c['ability2'], mf_c['ability_hidden']) == (mr['ability_id'], mr['ability_id'], mr['ability_id']), (
-                        f'Mega {lut_rx.species_names[mr["species_id"]]} F{mr["form"]} a/0/1/6 abilities != a/0/6/5[{MEGA_TABLE_FILE_IDX}] ({mr["ability_id"]})'
+                        f'Mega {lut_rx.species_names[mr["rom_species"]]} F{mr["form"]} a/0/1/6 abilities != a/0/6/5[{MEGA_TABLE_FILE_IDX}] ({mr["ability_id"]})'
                     )
                     assert bytes(n018_rx_cur.files[pf]) == bytes(n018_rx_cur.files[p0]), (
-                        f'Mega {lut_rx.species_names[mr["species_id"]]} F{mr["form"]} learnset out of sync with Form 0'
+                        f'Mega {lut_rx.species_names[mr["rom_species"]]} F{mr["form"]} learnset out of sync with Form 0'
                     )
                     assert bytes(n016_rx_cur.files[pf])[0x28:0x35] == bytes(n016_rx_cur.files[p0])[0x28:0x35], (
-                        f'Mega {lut_rx.species_names[mr["species_id"]]} F{mr["form"]} TM01-95 bits out of sync with Form 0'
+                        f'Mega {lut_rx.species_names[mr["rom_species"]]} F{mr["form"]} TM01-95 bits out of sync with Form 0'
                     )
                 assert len(seen_mk) == 128, f'Expected 128 unique Mega forms in a/0/6/5[{MEGA_TABLE_FILE_IDX}], found {len(seen_mk)}'
             elif fn == 'a/1/2/6':
@@ -1387,10 +1387,10 @@ def main():
         from tools.vol2.vol2_lib import EXACT_MIRROR_COSMETIC_FORMS as _COSMETIC_FORMS_V
         _n018_cos_v = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/8']])
         for _csp_nm, _cfm in sorted(_COSMETIC_FORMS_V):
-            _csid = lut_rx.species_id(_csp_nm)
-            _cpidx = get_personal_entry_idx(n016_exp, _csid, _cfm)
-            assert bytes(_n018_cos_v.files[_cpidx]) == bytes(_n018_cos_v.files[_csid]), (
-                f'Cosmetic/battle alt form {_csp_nm} f{_cfm} (pid={_cpidx}) learnset desynced from Form 0!'
+            _cosmetic_rom_species = lut_rx.rom_species(_csp_nm)
+            _cosmetic_personal_index = personal_index_for(n016_exp, _cosmetic_rom_species, _cfm)
+            assert bytes(_n018_cos_v.files[_cosmetic_personal_index]) == bytes(_n018_cos_v.files[_cosmetic_rom_species]), (
+                f'Cosmetic/battle alt form {_csp_nm} f{_cfm} (pid={_cosmetic_personal_index}) learnset desynced from Form 0!'
             )
 
         # Verify ALL 6 compiled Battle Facility NARCs have 0 antisynergistic natures & <=2 severe Atk/SpA mismatches
@@ -1406,7 +1406,7 @@ def main():
                 _ssp, _sm1, _sm2, _sm3, _sm4, _sev, _snat, _sit, _sfm = struct.unpack('<HHHHHBBHH', _sraw)
                 if not (0 < _ssp < len(n016_exp.files)):
                     continue
-                _spr = read_personal(bytes(n016_exp.files[get_personal_entry_idx(n016_exp, _ssp, _sfm)]))
+                _spr = read_personal(bytes(n016_exp.files[personal_index_for(n016_exp, _ssp, _sfm)]))
                 _smvs = [m for m in (_sm1, _sm2, _sm3, _sm4) if 0 < m < len(n021_exp.files)]
                 _ne_dmg = [n021_exp.files[m][2] for m in _smvs if n021_exp.files[m][2] in (1, 2) and n021_exp.files[m][3] > 0 and _norm_key_sub(lut_rx.move_names[m]) not in _sub_exempt]
                 if set(_ne_dmg) == {1} and _snat in (5, 10, 15, 20):

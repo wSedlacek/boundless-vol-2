@@ -13,7 +13,7 @@ import { getEl } from './dom-helpers';
 import type { ComboHandle, ProfileRuntimeCtx, TrainerDexController } from './dom-helpers';
 
 export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexController {
-  const { PF_DATA, DEX, DEX_BY_I, esc } = ctx.deps;
+  const { PF_DATA, DEX, DEX_BY_PERSONAL_INDEX, esc } = ctx.deps;
   const PF = ctx.pf;
 
   let details: typeof catchDetails | undefined;
@@ -94,7 +94,7 @@ export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexCo
       PF.boxes,
       caught,
       ctx.dexBySf,
-      DEX_BY_I,
+      DEX_BY_PERSONAL_INDEX,
       EVO_EDGES,
       PF_DATA.itemsById,
       new Set(PF.bagItems),
@@ -204,8 +204,8 @@ export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexCo
   const _cmpCombos: Array<ComboHandle | null> = [null, null, null];
 
   window.pfSendCompareToCalc = function pfSendCompareToCalc(): void {
-    const p0 = _cmpPicks[0] ? DEX_BY_I[_cmpPicks[0]] : undefined;
-    const p1 = _cmpPicks[1] ? DEX_BY_I[_cmpPicks[1]] : undefined;
+    const p0 = _cmpPicks[0] ? DEX_BY_PERSONAL_INDEX[_cmpPicks[0]] : undefined;
+    const p1 = _cmpPicks[1] ? DEX_BY_PERSONAL_INDEX[_cmpPicks[1]] : undefined;
     if (!p0 || !p1) {
       ctx.pfToast('Select at least 2 Pokémon in the Comparator first.', 'warn');
       return;
@@ -218,7 +218,7 @@ export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexCo
   };
 
   function renderCompare() {
-    comparisonState.picks = _cmpPicks.flatMap((id) => DEX_BY_I[id] ?? []);
+    comparisonState.picks = _cmpPicks.flatMap((id) => DEX_BY_PERSONAL_INDEX[id] ?? []);
   }
   function mountCompareCombos(): void {
     [0, 1, 2].forEach((ci, idx) => {
@@ -231,8 +231,8 @@ export function createTrainerDexController(ctx: ProfileRuntimeCtx): TrainerDexCo
           value: _cmpPicks[ci] ? String(_cmpPicks[ci]) : '',
           allowEmpty: ci === 2,
           placeholder: ci === 2 ? 'Slot 3 Pokémon (optional)…' : `Slot ${ci + 1} Pokémon…`,
-          onSelect: (pidx) => {
-            _cmpPicks[ci] = pidx ? Number(pidx) : 0;
+          onSelect: (personalIndex) => {
+            _cmpPicks[ci] = personalIndex ? Number(personalIndex) : 0;
             renderCompare();
           },
         });

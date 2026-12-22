@@ -69,18 +69,18 @@ from tools.guide.atlas_frame import atlas_frame
 from tools.guide.reference_filters import reference_filters
 from tools.guide.progress_controls import battle_checkbox, progress_checkbox, tracker_input
 from tools.guide.mart_directory import ROM_MART_DIRECTORY
+from tools.species_ids import SpeciesIds
 from tools.vol2.vol2_lib import (
     BASE_VOL1_ROM,
     BB2_DEX_FORM_RUNS,
     BB2Lookup,
     build_ext_tm_bit_map,
-    build_sid_nat_dex_maps,
     build_tm_bit_map,
     build_tm_move_map,
     canonical_species_name,
     decode_evo_target,
     decode_gen5_text,
-    get_personal_entry_idx,
+    personal_index_for,
     parse_levelup_learnset,
     norm_key,
     parse_mega_table,
@@ -485,7 +485,7 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
                 hint = 'Guaranteed Shiny Red Gyarados'
             events.append({
                 'kind': kind,
-                'species_id': sp_id,
+                'rom_species': sp_id,
                 'species': sp_nm,
                 'form': fm,
                 'level': lv,
@@ -604,7 +604,7 @@ def extract_scripted_encounters(rom_rx, lut, n016_rx) -> list[dict]:
     # Clean duplicate Ultra Deep Sea entries for species that also have a dedicated Ultra zone
     events = [
         e for e in events
-        if not (e['kind'] == 'ultra' and e['species_id'] in ultra_dedicated_zones)
+        if not (e['kind'] == 'ultra' and e['rom_species'] in ultra_dedicated_zones)
     ]
     return events
 
@@ -971,8 +971,8 @@ def decode_town_layer(rom: ndspy.rom.NintendoDSRom, archive: str, *, trails: boo
             tidx = entry & 0x3FF
             hflip = bool(entry & 0x400)
             vflip = bool(entry & 0x800)
-            pidx = (entry >> 12) & 0xF
-            pal = pals[pidx] if pidx < len(pals) else pals[0]
+            pal_idx = (entry >> 12) & 0xF
+            pal = pals[pal_idx] if pal_idx < len(pals) else pals[0]
             b0 = tidx * 64
             for py in range(8):
                 sy = 7 - py if vflip else py
@@ -1139,7 +1139,7 @@ def load_al4_form_sprite_table(arm9: bytes) -> dict[tuple[int, int], int]:
     als = [x for x in extract_autoloads(arm9) if isinstance(x, list)][0]
     al4_addr, al4_data = als[4][0], als[4][1]
     tbl_off = -1
-    # Signature scan: sid=3, fm=1 (Mega Venusaur) followed 14 bytes later by sid=3, fm=2 and sid=6, fm=1 (Mega Charizard X)
+    # Signature scan: rom_species=3, fm=1 (Mega Venusaur) followed 14 bytes later by rom_species=3, fm=2 and rom_species=6, fm=1 (Mega Charizard X)
     for off in range(0, len(al4_data) - 42, 2):
         a = struct.unpack_from('<3H', al4_data, off)
         if a[0] == 3 and a[1] == 1 and 13000 <= a[2] <= 29000:
@@ -1153,10 +1153,10 @@ def load_al4_form_sprite_table(arm9: bytes) -> dict[tuple[int, int], int]:
     out: dict[tuple[int, int], int] = {}
     cur = tbl_off
     while cur + 14 <= len(al4_data):
-        sid, fm, n004_idx = struct.unpack_from('<3H', al4_data, cur)
-        if not (1 <= sid <= 1150 and 1 <= fm <= 40 and 13000 <= n004_idx <= 30000):
+        rom_species, fm, n004_idx = struct.unpack_from('<3H', al4_data, cur)
+        if not (1 <= rom_species <= 1150 and 1 <= fm <= 40 and 13000 <= n004_idx <= 30000):
             break
-        out[(sid, fm)] = n004_idx
+        out[(rom_species, fm)] = n004_idx
         cur += 14
     return out
 
@@ -1534,7 +1534,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     rom_rx = ndspy.rom.NintendoDSRom.fromFile(str(rom_root / 'build/nds/bb2_vol2.nds'))
     rom_base = ndspy.rom.NintendoDSRom.fromFile(str(rom_root / BASE_VOL1_ROM))
     lut = BB2Lookup(rom_rx)
-    sid_to_nat, _ = build_sid_nat_dex_maps(lut, REPO)
+    species_ids = SpeciesIds.load()
 
     arm9_rx = ndspy.codeCompression.decompress(rom_rx.arm9)
     n004_rx = ndspy.narc.NARC(rom_rx.getFileByName('a/0/0/4'))
@@ -1685,44 +1685,44 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     al4_forms = load_al4_form_sprite_table(arm9_rx)
     rom_mon_cache: dict[tuple[int, int], str] = {}
 
-    def resolve_n004_base(sid: int, fm: int) -> int | None:
-        if (sid, fm) in al4_forms:
-            return al4_forms[(sid, fm)]
+    def resolve_n004_base(rom_species: int, fm: int) -> int | None:
+        if (rom_species, fm) in al4_forms:
+            return al4_forms[(rom_species, fm)]
         if fm == 0:
-            if 1 <= sid <= 649:
-                return sid * 20
-            if 710 <= sid <= 1085:
-                return 15065 + (sid - 710) * 20
+            if 1 <= rom_species <= 649:
+                return rom_species * 20
+            if 710 <= rom_species <= 1085:
+                return 15065 + (rom_species - 710) * 20
         # Vanilla Gen 1-5 alternate forms: use a/0/1/6 `form_sprites_start` (bytes 30..31), NOT `form_stats_start`!
         # In BW2 a/0/0/4, vanilla alternate forms start at slot 685 (Unown: 0..26, Castform: 27..29, Deoxys: 30..32,
         # Burmy/Wormadam: 33..36, Cherrim/Shellos/Gastrodon: 37..39, Rotom: 40..44, Giratina/Shaymin: 45..46,
         # Basculin/Darmanitan: 47..48, Deerling/Sawsbuck: 49..54, Forces/Kyurem/Keldeo/Meloetta/Genesect: 55..65).
-        if 1 <= sid <= 649 and sid < len(n016_rx.files):
-            _fstat, fspr, fcnt = struct.unpack_from('<HHB', bytes(n016_rx.files[sid]), 28)
-            if 1 <= fm < fcnt and (fspr > 0 or sid == 201):
+        if 1 <= rom_species <= 649 and rom_species < len(n016_rx.files):
+            _fstat, fspr, fcnt = struct.unpack_from('<HHB', bytes(n016_rx.files[rom_species]), 28)
+            if 1 <= fm < fcnt and (fspr > 0 or rom_species == 201):
                 slot = 685 + fspr + (fm - 1)
                 b_idx = slot * 20
                 if b_idx + 19 < len(n004_rx.files) and len(n004_rx.files[b_idx]) >= 150:
                     return b_idx
-        if 1 <= sid <= 649:
-            return sid * 20
-        if 710 <= sid <= 1085:
-            return 15065 + (sid - 710) * 20
+        if 1 <= rom_species <= 649:
+            return rom_species * 20
+        if 710 <= rom_species <= 1085:
+            return 15065 + (rom_species - 710) * 20
         return None
 
     rom_mon_b64: dict[str, str] = {}
     rom_mon_shiny_b64: dict[str, str] = {}
     BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 
-    def get_rom_mon_key(sid: int, fm: int, ensure_shiny: bool = False) -> str | None:
-        key = (sid, fm)
-        mkey = f'{sid}_f{fm}'
+    def get_rom_mon_key(rom_species: int, fm: int, ensure_shiny: bool = False) -> str | None:
+        key = (rom_species, fm)
+        mkey = f'{rom_species}_f{fm}'
         if key not in rom_mon_cache:
-            bidx = resolve_n004_base(sid, fm)
+            bidx = resolve_n004_base(rom_species, fm)
             if bidx is None:
                 return None
             # Include exact a/0/0/4 base index in disk cache filename so AL[4] offset or ROM updates never serve stale sprites!
-            out_p = MON_DIR / f'{sid}_f{fm}_b{bidx}.png'
+            out_p = MON_DIR / f'{rom_species}_f{fm}_b{bidx}.png'
             if out_p.exists():
                 pb = out_p.read_bytes()
             else:
@@ -1733,9 +1733,9 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             rom_mon_b64[mkey] = 'data:image/png;base64,' + base64.b64encode(pb).decode('ascii')
             rom_mon_cache[key] = mkey
         if ensure_shiny and mkey not in rom_mon_shiny_b64:
-            bidx = resolve_n004_base(sid, fm)
+            bidx = resolve_n004_base(rom_species, fm)
             if bidx is not None:
-                out_sp = MON_DIR / f'{sid}_f{fm}_b{bidx}_s.png'
+                out_sp = MON_DIR / f'{rom_species}_f{fm}_b{bidx}_s.png'
                 if out_sp.exists():
                     spb = out_sp.read_bytes()
                 else:
@@ -1781,16 +1781,16 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     def mon_sprite_key(sp_name: str, fm: int = 0, item_name: str = '') -> str:
         """Always extract genuine in-game 96x96 DS battle sprites from a/0/0/4 (Gen 1-9, Regional Forms & Megas!)."""
         try:
-            sid = lut.species_id(sp_name)
+            rom_species = lut.rom_species(sp_name)
             eff_fm = fm
             if item_name:
                 try:
                     iid = lut.item_id(item_name)
-                    if (sid, iid) in mega_form_by_sp_item:
-                        eff_fm = mega_form_by_sp_item[(sid, iid)]
+                    if (rom_species, iid) in mega_form_by_sp_item:
+                        eff_fm = mega_form_by_sp_item[(rom_species, iid)]
                 except Exception:
                     pass
-            k = get_rom_mon_key(sid, eff_fm)
+            k = get_rom_mon_key(rom_species, eff_fm)
             if k:
                 return k
         except Exception:
@@ -2052,10 +2052,10 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         if pin and not cur.get('pin'):
             cur['pin'] = pin
 
-    def _safe_pidx(sp_name: str, fm: int = 0) -> int:
+    def _safe_personal_index(sp_name: str, fm: int = 0) -> int:
         try:
-            sid = lut.species_id(sp_name)
-            return get_personal_entry_idx(n016_rx, sid, int(fm))
+            rom_species = lut.rom_species(sp_name)
+            return personal_index_for(n016_rx, rom_species, int(fm))
         except Exception:
             return 0
 
@@ -2120,18 +2120,18 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         return idx
     mega_records = parse_mega_table(bytes(n065_rx.files[MEGA_TABLE_FILE_IDX]), lut)
     mega_form_by_sp_item: dict[tuple[int, int], int] = {
-        (r['species_id'], r['item_id']): r['form']
+        (r['rom_species'], r['item_id']): r['form']
         for r in mega_records
     }
     mega_ability_by_sp_item: dict[tuple[int, int], str] = {}
     for _mk, _mfm in mega_form_by_sp_item.items():
-        _mpidx = get_personal_entry_idx(n016_rx, _mk[0], _mfm)
-        _mab1 = read_personal(bytes(n016_rx.files[_mpidx]))['ability1']
+        _mega_personal_index = personal_index_for(n016_rx, _mk[0], _mfm)
+        _mab1 = read_personal(bytes(n016_rx.files[_mega_personal_index]))['ability1']
         if 0 < _mab1 < len(lut.ability_names):
             mega_ability_by_sp_item[_mk] = lut.ability_names[_mab1]
     mega_by_key: dict[tuple[int, int], dict] = {}
     for mr in mega_records:
-        mkey_t = (mr['species_id'], mr['form'])
+        mkey_t = (mr['rom_species'], mr['form'])
         if mkey_t not in mega_by_key:
             mega_by_key[mkey_t] = mr
 
@@ -2178,7 +2178,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
 
     def _mon_disp_name(sp_name: str, fm: int = 0) -> str:
         try:
-            s_id = lut.species_id(sp_name)
+            s_id = lut.rom_species(sp_name)
         except Exception:
             s_id = 0
         return _form_disp_name(s_id, sp_name, int(fm))
@@ -2201,7 +2201,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
 
     _tr_gender_cache: dict[int, list[int]] = {}
 
-    def _compute_trainer_slot_gender(tid: int, slot_idx: int, pidx: int) -> int:
+    def _compute_trainer_slot_gender(tid: int, slot_idx: int, personal_index: int) -> int:
         """Exact Gen 5 / BB2 TrainerUtil_LoadParty gender: 0=Male, 1=Female, 2=Genderless."""
         if tid not in _tr_gender_cache:
             genders: list[int] = []
@@ -2216,7 +2216,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                     pid_base = 0x78 if cls_sex == 1 else 0x88
                     for si in range(nmon):
                         _, ga, _, sp_i, fm_i = struct.unpack_from('<BBHHH', p_b, si * esz)
-                        p_idx_i = get_personal_entry_idx(n016_rx, sp_i, fm_i)
+                        p_idx_i = personal_index_for(n016_rx, sp_i, fm_i)
                         gr_i = n016_rx.files[p_idx_i][0x12] if p_idx_i < len(n016_rx.files) else 127
                         if ga != 0:
                             sex_req = ga & 0x0F
@@ -2240,7 +2240,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         cached = _tr_gender_cache[tid]
         if 0 <= slot_idx < len(cached):
             return cached[slot_idx]
-        gr_f = n016_rx.files[pidx][0x12] if 0 <= pidx < len(n016_rx.files) else 255
+        gr_f = n016_rx.files[personal_index][0x12] if 0 <= personal_index < len(n016_rx.files) else 255
         if gr_f == 255:
             return 2
         if gr_f == 254:
@@ -2288,7 +2288,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 mi = _G5_NAT_TO_DISP[m5]
         return nat_nm, pi, mi, ivs_d, evs_d, is_sh
 
-    def _compute_boss_stat_spread(tid: int, slot_idx: int, p: dict, sid: int, fm: int, item_name: str, diff_tier: int | None = None) -> dict:
+    def _compute_boss_stat_spread(tid: int, slot_idx: int, p: dict, rom_species: int, fm: int, item_name: str, diff_tier: int | None = None) -> dict:
         lv = int(p['level'])
         # Use Mega-evolved base stats when holding matching Mega Stone!
         eff_fm = fm
@@ -2296,13 +2296,13 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         if item_name:
             try:
                 iid = lut.item_id(item_name)
-                if (sid, iid) in mega_form_by_sp_item:
-                    eff_fm = mega_form_by_sp_item[(sid, iid)]
+                if (rom_species, iid) in mega_form_by_sp_item:
+                    eff_fm = mega_form_by_sp_item[(rom_species, iid)]
                     is_mega_form = True
             except Exception:
                 pass
-        pidx_e = get_personal_entry_idx(n016_rx, sid, eff_fm)
-        pr_e = read_personal(bytes(n016_rx.files[pidx_e]))
+        personal_index_e = personal_index_for(n016_rx, rom_species, eff_fm)
+        pr_e = read_personal(bytes(n016_rx.files[personal_index_e]))
         bases = [pr_e['hp'], pr_e['atk'], pr_e['def'], pr_e['spa'], pr_e['spd'], pr_e['spe']]
 
         if diff_tier is None:
@@ -2340,7 +2340,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         for idx_s in range(6):
             bs, iv, ev = bases[idx_s], ivs[idx_s], evs[idx_s]
             if idx_s == 0:
-                val = 1 if sid == 292 else ((2 * bs + iv + (ev // 4)) * lv) // 100 + lv + 10
+                val = 1 if rom_species == 292 else ((2 * bs + iv + (ev // 4)) * lv) // 100 + lv + 10
             else:
                 val = ((2 * bs + iv + (ev // 4)) * lv) // 100 + 5
                 if idx_s == plus_i:
@@ -4597,14 +4597,14 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             gz = _gift_target_zid(ch_id, g)
             gifts_by_zid[gz if gz in ch_zids else 0].append(g)
         # Auto static / gift full-page spreads from map pins (skip species already curated above).
-        _curated_sp = {(int(g['species_id']), int(g.get('form', 0))) for g in CHAPTER_GIFT_PAGES.get(ch_id, [])}
+        _curated_sp = {(int(g['rom_species']), int(g.get('form', 0))) for g in CHAPTER_GIFT_PAGES.get(ch_id, [])}
         for _zid_a, _auto_pages in (special_spread_plan.get('pages_by_zid') or {}).items():
             if int(_zid_a) not in ch_zids:
                 continue
             for _ap in _auto_pages:
                 if str(_ap.get('chid') or ch_id) not in ('', ch_id):
                     continue
-                if (int(_ap['species_id']), int(_ap.get('form', 0))) in _curated_sp:
+                if (int(_ap['rom_species']), int(_ap.get('form', 0))) in _curated_sp:
                     continue
                 gifts_by_zid[int(_zid_a)].append(_ap)
 
@@ -5403,9 +5403,9 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     # ------------------------------------------------------------------
     n065_early = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/0/6/5')])
     mega_recs_early = parse_mega_table(bytes(n065_early.files[MEGA_TABLE_FILE_IDX]), lut)
-    mega_by_sid_early: dict[int, list[dict]] = defaultdict(list)
+    mega_by_rom_species_early: dict[int, list[dict]] = defaultdict(list)
     for _mr in mega_recs_early:
-        mega_by_sid_early[_mr['species_id']].append(_mr)
+        mega_by_rom_species_early[_mr['rom_species']].append(_mr)
 
     def _sbar_col(v: int) -> str:
         if v >= 120: return '#059669'
@@ -5465,8 +5465,8 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                     if 0 < mid < len(lut.move_names):
                         mvs.append(lut.move_names[mid])
             sp_nm = lut.species_names[sp] if sp < len(lut.species_names) else f'#{sp}'
-            pidx_m = get_personal_entry_idx(n016_rx, sp, fm)
-            pr_m = read_personal(bytes(n016_rx.files[pidx_m])) if pidx_m < len(n016_rx.files) else read_personal(bytes(n016_rx.files[sp]))
+            personal_index_m = personal_index_for(n016_rx, sp, fm)
+            pr_m = read_personal(bytes(n016_rx.files[personal_index_m])) if personal_index_m < len(n016_rx.files) else read_personal(bytes(n016_rx.files[sp]))
             ab_slot = (ab_byte >> 4) & 3
             ab_id = pr_m['ability_hidden'] if ab_slot == 3 else (pr_m['ability2'] if ab_slot == 2 else pr_m['ability1'])
             ab_nm = lut.ability_names[ab_id] if ab_id < len(lut.ability_names) else ''
@@ -5992,13 +5992,13 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
 
     def _build_gift_parts(g: dict) -> dict:
         if True:
-            sid, fm = g['species_id'], g['form']
+            rom_species, fm = g['rom_species'], g['form']
             shiny = bool(g.get('shiny'))
-            esid, efm = g.get('evo_sid', sid), g.get('evo_fm', fm)
-            nm = lut.species_names[sid]
-            pidx = get_personal_entry_idx(n016_rx, sid, fm)
-            pr = read_personal(bytes(n016_rx.files[pidx]))
-            pb = read_personal(bytes(n016_bs.files[pidx])) if pidx < len(n016_bs.files) else pr
+            evo_rom_species, efm = g.get('evo_rom_species', rom_species), g.get('evo_fm', fm)
+            nm = lut.species_names[rom_species]
+            personal_index = personal_index_for(n016_rx, rom_species, fm)
+            pr = read_personal(bytes(n016_rx.files[personal_index]))
+            pb = read_personal(bytes(n016_bs.files[personal_index])) if personal_index < len(n016_bs.files) else pr
             t_html = type_badge_img(TYPES[pr['type1']]) + ('' if pr['type1'] == pr['type2'] else ' ' + type_badge_img(TYPES[pr['type2']]))
             abs_list = [lut.ability_names[pr[k]] if pr[k] < len(lut.ability_names) else '' for k in ('ability1', 'ability2', 'ability_hidden')]
             def _ab_span(anm: str, is_ha: bool = False) -> str:
@@ -6014,16 +6014,16 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             bst_d = pr['bst'] - pb['bst']
             bst_str = f'{pb["bst"]} → <b>{pr["bst"]}</b> ({bst_d:+d})' if bst_d else f'<b>{pr["bst"]}</b>'
 
-            # Build-time ROM safeguard: verify any cross-species evo_sid actually evolves in a/0/1/9!
-            if esid != sid and pidx < len(n019_rx.files):
-                _raw_ev = bytes(n019_rx.files[pidx])
+            # Build-time ROM safeguard: verify any cross-species evo_rom_species actually evolves in a/0/1/9!
+            if evo_rom_species != rom_species and personal_index < len(n019_rx.files):
+                _raw_ev = bytes(n019_rx.files[personal_index])
                 _has_rom_evo = any(
                     struct.unpack_from('<HHH', _raw_ev, _off)[0] != 0
                     for _off in range(0, len(_raw_ev) - 5, 6)
                 )
                 assert _has_rom_evo, (
-                    f"Gift spotlight {nm} (sid={sid}, form={fm}, pidx={pidx}) cannot evolve in ROM a/0/1/9, "
-                    f"but specifies evo_sid={esid}!"
+                    f"Gift spotlight {nm} (rom_species={rom_species}, form={fm}, personal_index={personal_index}) cannot evolve in ROM a/0/1/9, "
+                    f"but specifies evo_rom_species={evo_rom_species}!"
                 )
 
             # Final Evolution, Branched Evolution & Switchable Form Preview Card (live compiled ROM stats!)
@@ -6067,39 +6067,39 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             _COSPLAY_TAB_SHORT = {2: 'Rock Star', 3: 'Belle', 4: 'Pop Star', 5: 'Ph.D.', 6: 'Libre'}
             evo_targets: list[tuple[int, int, str]] = []
             custom_evo_hdr = ''
-            if (sid, fm) in _ALT_FORM_GIFT_PREVIEWS:
-                custom_evo_hdr, evo_targets = _ALT_FORM_GIFT_PREVIEWS[(sid, fm)]
-            elif sid in _BRANCHED_GIFT_EVOS:
-                evo_targets = list(_BRANCHED_GIFT_EVOS[sid])
-            elif sid == 443 and 'Dratini' in g.get('headline', ''):
+            if (rom_species, fm) in _ALT_FORM_GIFT_PREVIEWS:
+                custom_evo_hdr, evo_targets = _ALT_FORM_GIFT_PREVIEWS[(rom_species, fm)]
+            elif rom_species in _BRANCHED_GIFT_EVOS:
+                evo_targets = list(_BRANCHED_GIFT_EVOS[rom_species])
+            elif rom_species == 443 and 'Dratini' in g.get('headline', ''):
                 evo_targets = [(445, 0, 'Gible → Lv 48'), (149, 0, 'Dratini → Lv 55')]
-            elif (esid, efm) != (sid, fm):
-                evo_targets = [(esid, efm, '')]
+            elif (evo_rom_species, efm) != (rom_species, fm):
+                evo_targets = [(evo_rom_species, efm, '')]
 
             # Check if the gift form or its final evolution has a matching-base-form Mega Evolution in a/0/6/5[1017]
             m_cands = (
-                [mr for mr in mega_by_sid_early.get(esid, []) if mr.get('u0', 0) == efm]
-                or [mr for mr in mega_by_sid_early.get(sid, []) if mr.get('u0', 0) == fm]
+                [mr for mr in mega_by_rom_species_early.get(evo_rom_species, []) if mr.get('u0', 0) == efm]
+                or [mr for mr in mega_by_rom_species_early.get(rom_species, []) if mr.get('u0', 0) == fm]
             )
             _evo_target_keys = {(t_s, t_f) for t_s, t_f, _ in evo_targets}
 
             evo_card = ''
             if evo_targets:
-                def _render_evo_pane(tsid: int, tfm: int, method_lbl: str, is_act: bool, pane_i: int) -> tuple[str, str]:
-                    enm = lut.species_names[tsid]
-                    epidx = get_personal_entry_idx(n016_rx, tsid, tfm)
-                    epr = read_personal(bytes(n016_rx.files[epidx]))
-                    epb = read_personal(bytes(n016_bs.files[epidx])) if epidx < len(n016_bs.files) else epr
+                def _render_evo_pane(target_rom_species: int, tfm: int, method_lbl: str, is_act: bool, pane_i: int) -> tuple[str, str]:
+                    enm = lut.species_names[target_rom_species]
+                    evo_personal_index = personal_index_for(n016_rx, target_rom_species, tfm)
+                    epr = read_personal(bytes(n016_rx.files[evo_personal_index]))
+                    epb = read_personal(bytes(n016_bs.files[evo_personal_index])) if evo_personal_index < len(n016_bs.files) else epr
                     et_html = type_badge_img(TYPES[epr['type1']]) + ('' if epr['type1'] == epr['type2'] else ' ' + type_badge_img(TYPES[epr['type2']]))
                     eabs = [lut.ability_names[epr[k]] if epr[k] < len(lut.ability_names) else '' for k in ('ability1', 'ability2', 'ability_hidden')]
                     eab_str = _ab_span(eabs[0]) + (f' / {_ab_span(eabs[1])}' if eabs[1] and eabs[1] != eabs[0] and eabs[1] != '--' else '') + (_ab_span(eabs[2], True) if eabs[2] and eabs[2] != '--' else '')
-                    edisp = _form_disp_name(tsid, enm, tfm)
-                    if tsid == 962 and tfm == 0:
+                    edisp = _form_disp_name(target_rom_species, enm, tfm)
+                    if target_rom_species == 962 and tfm == 0:
                         edisp = 'Urshifu (Single Strike)'
-                    elif tsid == 962 and tfm == 1:
+                    elif target_rom_species == 962 and tfm == 1:
                         edisp = 'Urshifu (Rapid Strike)'
-                    elif any(mr['species_id'] == tsid and mr['form'] == tfm for mr in m_cands):
-                        _mr_m = next(mr for mr in m_cands if mr['species_id'] == tsid and mr['form'] == tfm)
+                    elif any(mr['rom_species'] == target_rom_species and mr['form'] == tfm for mr in m_cands):
+                        _mr_m = next(mr for mr in m_cands if mr['rom_species'] == target_rom_species and mr['form'] == tfm)
                         _st_nm = lut.item_names[_mr_m['item_id']]
                         edisp = f'Mega {enm}' if 'Mega' not in edisp else edisp
                         if not method_lbl:
@@ -6108,9 +6108,9 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                     ebst_s = f'{epb["bst"]}→<b>{epr["bst"]}</b> ({ebst_d:+d})' if ebst_d else f'<b>{epr["bst"]}</b>'
                     meth_pill = f'<span class="gp-evo-meth">{html.escape(method_lbl)}</span>' if method_lbl else ''
                     tab_lbl = (
-                        _COSPLAY_TAB_SHORT[tfm] if (tsid == 25 and tfm in _COSPLAY_TAB_SHORT)
-                        else ('Single Strike' if (tsid == 962 and tfm == 0)
-                              else ('Rapid Strike' if (tsid == 962 and tfm == 1) else edisp))
+                        _COSPLAY_TAB_SHORT[tfm] if (target_rom_species == 25 and tfm in _COSPLAY_TAB_SHORT)
+                        else ('Single Strike' if (target_rom_species == 962 and tfm == 0)
+                              else ('Rapid Strike' if (target_rom_species == 962 and tfm == 1) else edisp))
                     )
                     tab_btn = (
                         f'<button type="button" class="gp-evo-tab{" active" if is_act else ""}" '
@@ -6119,7 +6119,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                         f'<span class="gp-evo-tab-lbl">{html.escape(tab_lbl)}</span></button>'
                     )
                     pane_html = (
-                        f'<div class="gp-evo-pane clk-card{" active" if is_act else ""}" data-ep="{pane_i}" data-dex="{epidx}">'
+                        f'<div class="gp-evo-pane clk-card{" active" if is_act else ""}" data-ep="{pane_i}" data-dex="{evo_personal_index}">'
                         f'<div class="gp-evo-top">'
                         f'{mon_img_tag(enm, tfm, "", "gp-evo-spr", edisp, shiny=shiny)}'
                         f'<div style="min-width:0;flex:1">'
@@ -6134,8 +6134,8 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
 
                 tabs_h: list[str] = []
                 panes_h: list[str] = []
-                for pi_e, (tsid, tfm, mlbl) in enumerate(evo_targets):
-                    tb_e, pn_e = _render_evo_pane(tsid, tfm, mlbl, pi_e == 0, pi_e)
+                for pi_e, (target_rom_species, tfm, mlbl) in enumerate(evo_targets):
+                    tb_e, pn_e = _render_evo_pane(target_rom_species, tfm, mlbl, pi_e == 0, pi_e)
                     tabs_h.append(tb_e)
                     panes_h.append(pn_e)
                 if len(evo_targets) > 1:
@@ -6148,7 +6148,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                         f'{"".join(panes_h)}</div>'
                     )
                 else:
-                    _single_is_mega = any(mr['species_id'] == evo_targets[0][0] and mr['form'] == evo_targets[0][1] for mr in m_cands)
+                    _single_is_mega = any(mr['rom_species'] == evo_targets[0][0] and mr['form'] == evo_targets[0][1] for mr in m_cands)
                     _single_hdr = '💎 Mega Evolution' if _single_is_mega else '🧬 Final Evolution'
                     evo_card = (
                         f'<div class="gp-evo-box">'
@@ -6157,21 +6157,21 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                         f'{panes_h[0]}</div>'
                     )
             mega_note = ''
-            m_banner_cands = [mr for mr in m_cands if (mr['species_id'], mr['form']) not in _evo_target_keys]
+            m_banner_cands = [mr for mr in m_cands if (mr['rom_species'], mr['form']) not in _evo_target_keys]
             if m_banner_cands:
                 mr = m_banner_cands[0]
-                msid, mfm = mr['species_id'], mr['form']
-                mpidx = get_personal_entry_idx(n016_rx, msid, mfm)
-                mpr = read_personal(bytes(n016_rx.files[mpidx]))
+                mega_rom_species, mfm = mr['rom_species'], mr['form']
+                mega_personal_index = personal_index_for(n016_rx, mega_rom_species, mfm)
+                mpr = read_personal(bytes(n016_rx.files[mega_personal_index]))
                 mstone = lut.item_names[mr['item_id']]
                 mab = lut.ability_names[mr['ability_id']]
                 mt_html = type_badge_img(TYPES[mpr['type1']]) + ('' if mpr['type1'] == mpr['type2'] else ' ' + type_badge_img(TYPES[mpr['type2']]))
-                mnm = lut.species_names[msid]
+                mnm = lut.species_names[mega_rom_species]
                 mega_note = (
-                    f'<div class="gp-mega-banner clk-card" data-dex="{mpidx}">'
+                    f'<div class="gp-mega-banner clk-card" data-dex="{mega_personal_index}">'
                     f'{mon_img_tag(mnm, mfm, "", "gp-mega-spr", f"Mega {mnm}", shiny=shiny)}'
                     f'<div class="gp-mega-body"><div class="gp-mega-hd">'
-                    f'<span class="gp-mega-ttl">💎 {html.escape(_form_disp_name(msid, mnm, mfm))}</span>'
+                    f'<span class="gp-mega-ttl">💎 {html.escape(_form_disp_name(mega_rom_species, mnm, mfm))}</span>'
                     f'<span class="gp-mega-stone clk-inline" data-item-link="{html.escape(norm_key(mstone))}" title="Hold {html.escape(mstone)} to Mega Evolve">{html.escape(mstone)}</span></div>'
                     f'<div class="gp-mega-row">{mt_html}'
                     f'<span class="gp-mega-ab"><span class="clk-inline" data-ab-link="{html.escape(norm_key(mab))}">{html.escape(mab)}</span></span>'
@@ -6181,14 +6181,14 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 )
 
             # Live compiled level-up learnset from a/0/1/8 (use final evo if gift is Lv 1/5/10 and evolves, else gift form)
-            ls_pidx = get_personal_entry_idx(n016_rx, esid, efm) if (esid != sid and g['level'] <= 40) else pidx
-            ls_owner = _form_disp_name(esid, lut.species_names[esid], efm) if ls_pidx != pidx else _form_disp_name(sid, nm, fm)
+            ls_personal_index = personal_index_for(n016_rx, evo_rom_species, efm) if (evo_rom_species != rom_species and g['level'] <= 40) else personal_index
+            ls_owner = _form_disp_name(evo_rom_species, lut.species_names[evo_rom_species], efm) if ls_personal_index != personal_index else _form_disp_name(rom_species, nm, fm)
             ls_rows = []
-            if ls_pidx < len(n018_rx.files):
-                raw_ls = bytes(n018_rx.files[ls_pidx])
+            if ls_personal_index < len(n018_rx.files):
+                raw_ls = bytes(n018_rx.files[ls_personal_index])
                 base_mids = set()
-                if ls_pidx < len(n018_bs.files):
-                    raw_bs = bytes(n018_bs.files[ls_pidx])
+                if ls_personal_index < len(n018_bs.files):
+                    raw_bs = bytes(n018_bs.files[ls_personal_index])
                     for off in range(0, len(raw_bs) - 3, 4):
                         m_id, lv_m = struct.unpack_from('<HH', raw_bs, off)
                         if m_id == 0xFFFF and lv_m == 0xFFFF: break
@@ -6211,13 +6211,13 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                             f'<td>{bp_s}</td><td>{acc_s}</td></tr>'
                         )
 
-            lv_badge = 'Egg · Lv 1' if g['level'] == 1 and sid == 490 else f'Lv {g["level"]}'
-            g_trk = g.get('track') or f'gift:{sid}_{fm}_{norm_key(g["badge"])}'
-            also_keys = [f'mon:{pidx}']
-            if sid == 443 and 'Dratini' in g.get('headline', ''):
-                also_keys.append(f'mon:{get_personal_entry_idx(n016_rx, 147, 0)}')
-            evo_nm_short = _form_disp_name(esid, lut.species_names[esid], efm)
-            epr_short = read_personal(bytes(n016_rx.files[get_personal_entry_idx(n016_rx, esid, efm)]))
+            lv_badge = 'Egg · Lv 1' if g['level'] == 1 and rom_species == 490 else f'Lv {g["level"]}'
+            g_trk = g.get('track') or f'gift:{rom_species}_{fm}_{norm_key(g["badge"])}'
+            also_keys = [f'mon:{personal_index}']
+            if rom_species == 443 and 'Dratini' in g.get('headline', ''):
+                also_keys.append(f'mon:{personal_index_for(n016_rx, 147, 0)}')
+            evo_nm_short = _form_disp_name(evo_rom_species, lut.species_names[evo_rom_species], efm)
+            epr_short = read_personal(bytes(n016_rx.files[personal_index_for(n016_rx, evo_rom_species, efm)]))
             evo_t_sm = type_badge_img(TYPES[epr_short['type1']], 't-img-sm') + (
                 '' if epr_short['type1'] == epr_short['type2'] else ' ' + type_badge_img(TYPES[epr_short['type2']], 't-img-sm')
             )
@@ -6256,10 +6256,10 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             grid_html = (
                 f'<div class="gp-grid">'
                 f'<div class="gp-col-left">'
-                f'<div class="gp-hero clk-card" data-dex="{pidx}">'
-                f'{mon_img_tag(nm, fm, "", "gp-hero-spr", _form_disp_name(sid, nm, fm), shiny=shiny)}'
+                f'<div class="gp-hero clk-card" data-dex="{personal_index}">'
+                f'{mon_img_tag(nm, fm, "", "gp-hero-spr", _form_disp_name(rom_species, nm, fm), shiny=shiny)}'
                 f'<div style="flex:1">'
-                f'<div class="gp-hero-nm">{html.escape(_form_disp_name(sid, nm, fm))} <span class="gp-lv-pill">Lv {g["level"]}</span></div>'
+                f'<div class="gp-hero-nm">{html.escape(_form_disp_name(rom_species, nm, fm))} <span class="gp-lv-pill">Lv {g["level"]}</span></div>'
                 f'<div style="margin:4px 0">{t_html}</div>'
                 f'<div class="gp-ab-line" style="margin-bottom:4px">{ab_str}</div>'
                 f'<div class="gp-bst-line">Base Stats · BST {bst_str}</div>'
@@ -6282,8 +6282,8 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 f'</div>'
             )
             return {
-                'sid': sid, 'fm': fm, 'pidx': pidx, 'nm': nm,
-                'disp': _form_disp_name(sid, nm, fm),
+                'rom_species': rom_species, 'fm': fm, 'personal_index': personal_index, 'nm': nm,
+                'disp': _form_disp_name(rom_species, nm, fm),
                 'evo_disp': evo_nm_short, 'evo_t_sm': evo_t_sm,
                 'has_mega': bool(m_cands), 'level': g['level'],
                 'lv_badge': lv_badge, 'g_trk': g_trk,
@@ -6301,7 +6301,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             gid_anc = str(g['anchor'])
             _used_gift_ids.add(gid_anc)
         else:
-            base_anc = f'{prefix}-{d["sid"]}-{d["fm"]}'
+            base_anc = f'{prefix}-{d["rom_species"]}-{d["fm"]}'
             gid_anc = base_anc
             _g_dup = 2
             while gid_anc in _used_gift_ids:
@@ -6385,7 +6385,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             opt_cards.append(
                 f'<div class="gp-choice-opt{" previewing" if idx_o == 0 else ""}" '
                 f'data-choice-idx="{idx_o}" data-choice-val="{html.escape(cval)}" '
-                f'data-choice-pidx="{d["pidx"]}" data-choice-nm="{html.escape(d["disp"])}" '
+                f'data-choice-pidx="{d["personal_index"]}" data-choice-nm="{html.escape(d["disp"])}" '
                 f'onclick="previewGiftChoice(this,{idx_o})">'
                 f'<div class="gp-ch-top">'
                 f'{mon_img_tag(d["nm"], d["fm"], "", "gp-ch-spr", d["disp"])}'
@@ -6479,8 +6479,8 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         ivs = [u[4], u[5], u[6], u[8], u[9], u[7]]  # Standard display order: HP, Atk, Def, SpA, SpD, Spe
         ab_slot, nat_i, item_i, wsp_i = u[10], u[11], u[19], u[23]
         sp_nm = lut.species_names[sp_id]
-        pidx_t = get_personal_entry_idx(n016_rx, sp_id, fm)
-        pr_t = read_personal(bytes(n016_rx.files[pidx_t]))
+        personal_index_t = personal_index_for(n016_rx, sp_id, fm)
+        pr_t = read_personal(bytes(n016_rx.files[personal_index_t]))
         ab_ids = [pr_t['ability1'], pr_t['ability2'], pr_t['ability_hidden']]
         ab_nm = lut.ability_names[ab_ids[ab_slot]] if ab_slot < 3 and ab_ids[ab_slot] < len(lut.ability_names) else ''
         nat_nm = TRADE_NATURE_NAMES[nat_i] if nat_i < len(TRADE_NATURE_NAMES) else 'Random'
@@ -6492,7 +6492,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         return {
             'index': tidx, 'category': tmeta.get('category', 'overworld'),
             'location': tmeta.get('location', ''), 'milestone': tmeta.get('milestone', ''),
-            'want': want_nm, 'species': sp_nm, 'disp': disp_t, 'species_id': sp_id, 'form': fm,
+            'want': want_nm, 'species': sp_nm, 'disp': disp_t, 'rom_species': sp_id, 'form': fm,
             'level': lv, 'ability': ab_nm, 'nature': nat_nm, 'ivs': ivs, 'ivs_rom': ivs_rom,
             'item': item_nm, 'note': tmeta.get('note', ''), 'pr': pr_t,
         }
@@ -6514,7 +6514,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         maps_manifest,
         CHAPTER_GIFT_PAGES,
         script_events,
-        lut.species_id,
+        lut.rom_species,
         TRADE_ZID_MAP,
         compiled_trades,
         interior_manifest=interior_manifest,
@@ -6527,14 +6527,14 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         iv_s = '/'.join(str(v) for v in tr['ivs'])
         iv_rom_s = '/'.join(str(v) for v in tr['ivs_rom'])
         ic = item_img_tag(tr['item']) if tr['item'] else ''
-        tr_rcv_pidx = _safe_pidx(tr["species"], tr["form"])
-        want_pidx = _safe_pidx(tr['want'], 0) if tr['want'] != 'Any' else 0
-        if tr['want'] != 'Any' and want_pidx:
-            pr_w = read_personal(bytes(n016_rx.files[want_pidx]))
+        tr_rcv_personal_index = _safe_personal_index(tr["species"], tr["form"])
+        want_personal_index = _safe_personal_index(tr['want'], 0) if tr['want'] != 'Any' else 0
+        if tr['want'] != 'Any' and want_personal_index:
+            pr_w = read_personal(bytes(n016_rx.files[want_personal_index]))
             wt_html = type_badge_img(TYPES[pr_w['type1']]) + ('' if pr_w['type1'] == pr_w['type2'] else ' ' + type_badge_img(TYPES[pr_w['type2']]))
             w_spr = mon_img_tag(tr['want'], 0, '', 'tr-w-spr', tr['want'])
             give_html = (
-                f'<div class="tr-side clk-link" data-dex="{want_pidx}">{w_spr}'
+                f'<div class="tr-side clk-link" data-dex="{want_personal_index}">{w_spr}'
                 f'<div><div class="tr-side-lbl">GIVE</div><div class="tr-nm-row"><b>{html.escape(tr["want"])}</b></div>'
                 f'<div class="t-pair" style="margin-top:3px">{wt_html}</div></div></div>'
             )
@@ -6547,13 +6547,13 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             f'<div class="tr-card">'
             f'<div class="tr-hdr">'
             f'{_trade_loc_label(tr, "tr-loc")}'
-            f'{progress_checkbox("trade:" + str(tr["index"]), "Mark trade completed", small=True, also=f"mon:{tr_rcv_pidx}")}'
+            f'{progress_checkbox("trade:" + str(tr["index"]), "Mark trade completed", small=True, also=f"mon:{tr_rcv_personal_index}")}'
             f'</div>'
             f'<div class="tr-body">'
             f'<div class="tr-swap">'
             f'{give_html}'
             f'<div class="tr-arrow">⇄</div>'
-            f'<div class="tr-side tr-get clk-link" data-dex="{tr_rcv_pidx}" data-trade-lv="{tr["level"]}" '
+            f'<div class="tr-side tr-get clk-link" data-dex="{tr_rcv_personal_index}" data-trade-lv="{tr["level"]}" '
             f'data-trade-nat="{html.escape(tr["nature"])}" data-trade-ab="{html.escape(tr["ability"])}" '
             f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_rom_s)}" '
             f'data-trade-loc="{html.escape(tr["location"])}">{mon_img_tag(tr["species"], tr["form"], "", "tr-g-spr", tr["disp"])}'
@@ -6583,16 +6583,16 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         iv_s = '/'.join(str(v) for v in tr['ivs'])
         iv_rom_s = '/'.join(str(v) for v in tr['ivs_rom'])
         ic = item_img_tag(tr['item']) if tr['item'] else ''
-        tr_rcv_pidx = _safe_pidx(tr['species'], tr['form'])
+        tr_rcv_personal_index = _safe_personal_index(tr['species'], tr['form'])
         gift_anchor_by_sp.setdefault((norm_key(tr['species']), int(tr['form'])), anc)
-        want_pidx = _safe_pidx(tr['want'], 0) if tr['want'] != 'Any' else 0
-        if tr['want'] != 'Any' and want_pidx:
-            pr_w = read_personal(bytes(n016_rx.files[want_pidx]))
+        want_personal_index = _safe_personal_index(tr['want'], 0) if tr['want'] != 'Any' else 0
+        if tr['want'] != 'Any' and want_personal_index:
+            pr_w = read_personal(bytes(n016_rx.files[want_personal_index]))
             wt_html = type_badge_img(TYPES[pr_w['type1']]) + (
                 '' if pr_w['type1'] == pr_w['type2'] else ' ' + type_badge_img(TYPES[pr_w['type2']])
             )
             give_block = (
-                f'<div class="gp-hero clk-card" data-dex="{want_pidx}">'
+                f'<div class="gp-hero clk-card" data-dex="{want_personal_index}">'
                 f'{mon_img_tag(tr["want"], 0, "", "gp-hero-spr", tr["want"])}'
                 f'<div style="flex:1"><div class="gp-hero-nm">Give · {html.escape(tr["want"])}</div>'
                 f'<div style="margin:4px 0">{wt_html}</div></div></div>'
@@ -6621,7 +6621,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             f'<span class="stk-ttl stk-ttl-light"><span class="stk-ttl-txt">'
             f'{html.escape(tr["disp"])} ⇄ {html.escape(tr["want"])}</span></span>'
             f'</div>'
-            f'{progress_checkbox(track, "Mark trade completed", also=f"mon:{tr_rcv_pidx}")}'
+            f'{progress_checkbox(track, "Mark trade completed", also=f"mon:{tr_rcv_personal_index}")}'
             f'</div>'
             f'<div class="gp-banner">'
             f'<h3 title="{html.escape(tr["disp"])}">Trade for {html.escape(tr["disp"])}</h3>'
@@ -6634,7 +6634,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             f'<div class="gp-grid">'
             f'<div class="gp-col-left">'
             f'{give_block}'
-            f'<div class="gp-hero clk-card" data-dex="{tr_rcv_pidx}" data-trade-lv="{tr["level"]}" '
+            f'<div class="gp-hero clk-card" data-dex="{tr_rcv_personal_index}" data-trade-lv="{tr["level"]}" '
             f'data-trade-nat="{html.escape(tr["nature"])}" data-trade-ab="{html.escape(tr["ability"])}" '
             f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_rom_s)}" '
             f'data-trade-loc="{html.escape(tr["location"])}" style="margin-top:10px">'
@@ -6721,18 +6721,18 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             for sp, fm, pct, mn, mx in rows:
                 disp_sp = _mon_disp_name(sp, fm)
                 lv_str = f'Lv {mn}' if mn == mx else f'Lv {mn}–{mx}'
-                epidx = _safe_pidx(sp, fm)
+                evo_personal_index = _safe_personal_index(sp, fm)
                 tb_enc = ''
-                if epidx > 0 and epidx < len(n016_rx.files):
-                    pr_e = read_personal(bytes(n016_rx.files[epidx]))
+                if evo_personal_index > 0 and evo_personal_index < len(n016_rx.files):
+                    pr_e = read_personal(bytes(n016_rx.files[evo_personal_index]))
                     et1 = TYPES[pr_e['type1']]
                     et2 = TYPES[pr_e['type2']] if pr_e['type2'] != pr_e['type1'] else None
                     tb_enc = type_badge_img(et1, 't-img-sm') + (type_badge_img(et2, 't-img-sm') if et2 else '')
-                cb_mon = tracker_input(f'mon:{epidx}', title=f'Mark {disp_sp} as caught', encounter=True, stop_click=True) if epidx > 0 else ''
+                cb_mon = tracker_input(f'mon:{evo_personal_index}', title=f'Mark {disp_sp} as caught', encounter=True, stop_click=True) if evo_personal_index > 0 else ''
                 rare_cls = ' enc-rate-ultra' if pct <= 4 else (' enc-rate-rare' if pct <= 5 else '')
                 rate_txt = f'★ {pct}%' if pct <= 4 else f'{pct}%'
                 chips.append(
-                    f'<div class="enc-chip clk-link" data-dex="{epidx}">'
+                    f'<div class="enc-chip clk-link" data-dex="{evo_personal_index}">'
                     f'{cb_mon}{mon_img_tag(sp, fm, "", "enc-spr", "")}'
                     f'<div class="enc-info">'
                     f'<div class="enc-row1"><b class="enc-sp">{html.escape(disp_sp)}</b><span class="enc-rate{rare_cls}"{(" title=\"Ultra-Rare 4% Encounter\"" if pct <= 4 else "")}>{rate_txt}</span></div>'
@@ -6884,12 +6884,12 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             ab = p.get('ability') or ''
             it = p.get('item') or ''
             m_list = p.get('moves', [])
-            sid_r = lut.species_id(sp)
-            sp_info_r = _compute_boss_stat_spread(tid, slot_i, p, sid_r, fm, it)
+            rom_species_r = lut.rom_species(sp)
+            sp_info_r = _compute_boss_stat_spread(tid, slot_i, p, rom_species_r, fm, it)
             if sp_info_r['is_mega'] and it:
-                ab = mega_ability_by_sp_item.get((sid_r, lut.item_id(it)), ab)
-            eff_pidx = get_personal_entry_idx(n016_rx, sid_r, mega_form_by_sp_item[(sid_r, lut.item_id(it))] if sp_info_r['is_mega'] else fm)
-            pr_rt = read_personal(bytes(n016_rx.files[eff_pidx]))
+                ab = mega_ability_by_sp_item.get((rom_species_r, lut.item_id(it)), ab)
+            eff_personal_index = personal_index_for(n016_rx, rom_species_r, mega_form_by_sp_item[(rom_species_r, lut.item_id(it))] if sp_info_r['is_mega'] else fm)
+            pr_rt = read_personal(bytes(n016_rx.files[eff_personal_index]))
             rt_t1 = TYPES[pr_rt['type1']]
             rt_t2 = TYPES[pr_rt['type2']] if pr_rt['type2'] != pr_rt['type1'] else None
             rt_type_pills = (
@@ -6923,18 +6923,18 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             if it:
                 referenced_items_norm.add(norm_key(it))
             tmk = f'{tid}:{slot_i}'
-            rt_g = _compute_trainer_slot_gender(tid, slot_i, eff_pidx)
+            rt_g = _compute_trainer_slot_gender(tid, slot_i, eff_personal_index)
             if tmk not in trainer_mon_db:
                 trainer_mon_db[tmk] = {
                     'tr': tr.get('name') or f'Trainer #{tid}',
                     'md': str(tr.get('role') or 'route').replace('_', ' ').title(),
-                    'f': flbl, 'tid': tid, 'i': eff_pidx, 'lv': lv, 'dd': dd_rt, 'g': rt_g,
+                    'f': flbl, 'tid': tid, 'i': eff_personal_index, 'lv': lv, 'dd': dd_rt, 'g': rt_g,
                     'ab': ab, 'it': it, 'mvs': mv_ids_r,
                     'st': sp_info_r['stats'], 'bs': sp_info_r['bases'],
                     'nat': sp_info_r['nature'], 'pi': sp_info_r['plus_i'], 'mi': sp_info_r['minus_i'],
                     'iv': sp_info_r['ivs'], 'ev': sp_info_r['evs'], 'mg': 1 if sp_info_r['is_mega'] else 0,
                     **({'tr3': sp_info_r['tr3']} if sp_info_r.get('tr3') else {}),
-                    **({'preMegaSpe': n016_rx.files[get_personal_entry_idx(n016_rx, sid_r, fm)][3]} if sp_info_r['is_mega'] else {}),
+                    **({'preMegaSpe': n016_rx.files[personal_index_for(n016_rx, rom_species_r, fm)][3]} if sp_info_r['is_mega'] else {}),
                     **({'sh': 1} if sp_info_r.get('is_shiny') else {}),
                 }
             it_str = f' @ <span class="clk-inline" data-item-link="{html.escape(norm_key(it))}">{html.escape(it)}</span>' if it else ''
@@ -7569,17 +7569,17 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 )
             sp_name = p['species']
             fm = int(p.get('form', 0))
-            sid = lut.species_id(sp_name)
-            sp_disp_b = _form_disp_name(sid, sp_name, fm)
-            pidx = get_personal_entry_idx(n016_rx, sid, fm)
-            pr = read_personal(bytes(n016_rx.files[pidx]))
+            rom_species = lut.rom_species(sp_name)
+            sp_disp_b = _form_disp_name(rom_species, sp_name, fm)
+            personal_index = personal_index_for(n016_rx, rom_species, fm)
+            pr = read_personal(bytes(n016_rx.files[personal_index]))
             item_name = p.get('item') or ''
             is_mega = norm_key(item_name) in MEGA_STONE_SPECIES
             sp_info = _compute_boss_stat_spread(
                 int(tr_obj.get('_tr3d_tid', tid_int)),
                 slot_idx,
                 p,
-                sid,
+                rom_species,
                 fm,
                 item_name,
                 diff_tier=(2 if tr_obj.get('mode') == 'Challenge' else None),
@@ -7587,8 +7587,8 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             # If Mega-evolving, show Mega form types on the card too!
             if sp_info['is_mega']:
                 iid_m = lut.item_id(item_name)
-                pidx_m = get_personal_entry_idx(n016_rx, sid, mega_form_by_sp_item[(sid, iid_m)])
-                pr_disp = read_personal(bytes(n016_rx.files[pidx_m]))
+                personal_index_m = personal_index_for(n016_rx, rom_species, mega_form_by_sp_item[(rom_species, iid_m)])
+                pr_disp = read_personal(bytes(n016_rx.files[personal_index_m]))
             else:
                 pr_disp = pr
             t1 = TYPES[pr_disp['type1']]
@@ -7674,26 +7674,26 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             else:
                 item_str = '—'
             ab_b = (
-                mega_ability_by_sp_item.get((sid, iid_m), p.get('ability') or '')
+                mega_ability_by_sp_item.get((rom_species, iid_m), p.get('ability') or '')
                 if sp_info['is_mega']
                 else (p.get('ability') or '')
             )
             ab_html = f'<b class="clk-inline" data-ab-link="{html.escape(norm_key(ab_b))}">{html.escape(ab_b)}</b>' if ab_b else '<b>—</b>'
-            eff_pidx_b = pidx_m if sp_info['is_mega'] else pidx
+            eff_personal_index_b = personal_index_m if sp_info['is_mega'] else personal_index
             is_sh_b = bool(sp_info.get('is_shiny'))
             sh_cls_b = ' shiny-card' if is_sh_b else ''
             sh_pill_b = ' <span class="shiny-boss-tag" title="Guaranteed Shiny in battle!">✨ SHINY</span>' if is_sh_b else ''
-            boss_g = _compute_trainer_slot_gender(int(tr_obj.get('_tr3d_tid', tid_int)), slot_idx, eff_pidx_b)
+            boss_g = _compute_trainer_slot_gender(int(tr_obj.get('_tr3d_tid', tid_int)), slot_idx, eff_personal_index_b)
             boss_g_html = _fmt_gender_badge_html(boss_g)
             trainer_mon_db[tmk_b] = {
                 'tr': tr_obj.get('name') or f'Boss #{tid_int}',
-                'md': label, 'f': flbl, 'tid': tid_int, 'i': eff_pidx_b, 'lv': int(p['level']), 'dd': dd_tr, 'g': boss_g,
+                'md': label, 'f': flbl, 'tid': tid_int, 'i': eff_personal_index_b, 'lv': int(p['level']), 'dd': dd_tr, 'g': boss_g,
                 'ab': ab_b, 'it': item_name, 'mvs': mv_ids_b,
                 'st': sp_info['stats'], 'bs': sp_info['bases'],
                 'nat': sp_info['nature'], 'pi': sp_info['plus_i'], 'mi': sp_info['minus_i'],
                 'iv': sp_info['ivs'], 'ev': sp_info['evs'], 'mg': 1 if sp_info['is_mega'] else 0,
                 **({'tr3': sp_info['tr3']} if sp_info.get('tr3') else {}),
-                **({'preMegaSpe': n016_rx.files[pidx][3]} if sp_info['is_mega'] else {}),
+                **({'preMegaSpe': n016_rx.files[personal_index][3]} if sp_info['is_mega'] else {}),
                 **({'sh': 1} if is_sh_b else {}),
             }
             if card_mode in ('big3', 'ace2', 'ace2x2'):
@@ -7803,7 +7803,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                             f'<span class="mcb-bmeta">B{bval}{ev_tag}</span>'
                             f'</div>'
                         )
-                    cat_txt = _clean_rom_desc(dex_cat_464[sid]) if sid < len(dex_cat_464) else ''
+                    cat_txt = _clean_rom_desc(dex_cat_464[rom_species]) if rom_species < len(dex_cat_464) else ''
                     cat_html = f'<span class="mcb-cat">· {html.escape(cat_txt)}</span>' if cat_txt else ''
                     stat_sum = sum(sp_info['stats'])
                     nat_eff = (
@@ -7972,26 +7972,26 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         if _sing_p in _strat_item_by_nm:
             _strat_item_by_nm.setdefault(_plur_p, _strat_item_by_nm[_sing_p])
 
-    _strat_mon_by_nm: dict[str, tuple[int, int, int]] = {}  # label -> (sid, fm, pidx)
-    for _sid_s in range(1, len(lut.species_names)):
-        if 650 <= _sid_s <= 709:
+    _strat_mon_by_nm: dict[str, tuple[int, int, int]] = {}  # label -> (rom_species, form, personal_index)
+    for _rom_species_s in range(1, len(lut.species_names)):
+        if 650 <= _rom_species_s <= 709:
             continue
-        _snm_s = (lut.species_names[_sid_s] or '').strip()
-        if _snm_s and not _snm_s.startswith('-') and _sid_s < len(n016_rx.files):
-            _strat_mon_by_nm[_snm_s] = (_sid_s, 0, _sid_s)
+        _snm_s = (lut.species_names[_rom_species_s] or '').strip()
+        if _snm_s and not _snm_s.startswith('-') and _rom_species_s < len(n016_rx.files):
+            _strat_mon_by_nm[_snm_s] = (_rom_species_s, 0, _rom_species_s)
     # Register Mega Evolutions ("Mega Scizor", "Mega Excadrill", etc.) and key alternate form aliases
-    for _msid_s, _mrecs_s in mega_by_sid_early.items():
-        _mb_nm = lut.species_names[_msid_s]
+    for _mega_rom_species_s, _mrecs_s in mega_by_rom_species_early.items():
+        _mb_nm = lut.species_names[_mega_rom_species_s]
         for _mr_s in _mrecs_s:
             _mfm_s = int(_mr_s['form'])
-            _mpidx_s = get_personal_entry_idx(n016_rx, _msid_s, _mfm_s)
+            _mega_personal_index_s = personal_index_for(n016_rx, _mega_rom_species_s, _mfm_s)
             _mstone_s = lut.item_names[_mr_s['item_id']]
             if _mstone_s.endswith(' X'):
-                _strat_mon_by_nm[f'Mega {_mb_nm} X'] = (_msid_s, _mfm_s, _mpidx_s)
+                _strat_mon_by_nm[f'Mega {_mb_nm} X'] = (_mega_rom_species_s, _mfm_s, _mega_personal_index_s)
             elif _mstone_s.endswith(' Y'):
-                _strat_mon_by_nm[f'Mega {_mb_nm} Y'] = (_msid_s, _mfm_s, _mpidx_s)
+                _strat_mon_by_nm[f'Mega {_mb_nm} Y'] = (_mega_rom_species_s, _mfm_s, _mega_personal_index_s)
             else:
-                _strat_mon_by_nm.setdefault(f'Mega {_mb_nm}', (_msid_s, _mfm_s, _mpidx_s))
+                _strat_mon_by_nm.setdefault(f'Mega {_mb_nm}', (_mega_rom_species_s, _mfm_s, _mega_personal_index_s))
     for _fm_al, (_fs_id, _ff_id) in {
         'Rotom-Wash': (479, 2), 'Rotom-W': (479, 2), 'Wash Rotom': (479, 2),
         'Rotom-Heat': (479, 1), 'Rotom-H': (479, 1), 'Heat Rotom': (479, 1),
@@ -8000,12 +8000,12 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         'Thundurus-T': (642, 1), 'Tornadus-T': (641, 1),
         'Alolan Ninetales': (38, 1), 'Alolan Muk': (89, 1), 'Alolan Sandslash': (28, 1),
         'Alolan Marowak': (105, 1), 'Alolan Raichu': (26, 1), 'Alolan Exeggutor': (103, 1),
-        'Hisuian Arcanine': (59, 1), 'Hisuian Samurott': (503, 1), 'Hisuian Goodra': (lut.species_id('Goodra'), 1),
+        'Hisuian Arcanine': (59, 1), 'Hisuian Samurott': (503, 1), 'Hisuian Goodra': (lut.rom_species('Goodra'), 1),
         'Galarian Darmanitan': (555, 2), 'Galarian Weezing': (110, 1), 'Galarian Slowbro': (80, 1),
         'Urshifu-Single': (962, 0), 'Urshifu-Rapid': (962, 1),
     }.items():
         if _fs_id < len(n016_rx.files):
-            _fp_idx = get_personal_entry_idx(n016_rx, _fs_id, _ff_id)
+            _fp_idx = personal_index_for(n016_rx, _fs_id, _ff_id)
             _strat_mon_by_nm[_fm_al] = (_fs_id, _ff_id, _fp_idx)
 
     _strat_zone_by_nm: dict[str, int] = {}
@@ -8197,9 +8197,9 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     def _render_sol_mon_shared(s: dict) -> str:
         fm_s = int(s.get('form', 0))
         disp_s = s.get('display') or s['species']
-        sp_pidx = _safe_pidx(s['species'], fm_s)
-        clk_a = f' data-dex="{sp_pidx}"' if sp_pidx > 0 else ''
-        hint_html = '<span class="sol-dex-hint">Dex ›</span>' if sp_pidx > 0 else ''
+        sp_personal_index = _safe_personal_index(s['species'], fm_s)
+        clk_a = f' data-dex="{sp_personal_index}"' if sp_personal_index > 0 else ''
+        hint_html = '<span class="sol-dex-hint">Dex ›</span>' if sp_personal_index > 0 else ''
         ab_raw = (s.get('ability') or '').strip()
         if ab_raw:
             ab_k = _strat_ab_by_nm.get(ab_raw) or norm_key(ab_raw)
@@ -8299,13 +8299,13 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 _sp_w = _rw.get('species')
                 if _sp_w:
                     try:
-                        _sid_w = lut.species_id(_sp_w)
-                        if _zn_w and not any(z == _zn_w for _, z in _sp_wild_locs[_sid_w]):
-                            _sp_wild_locs[_sid_w].append((_spl_w, _zn_w))
+                        _rom_species_w = lut.rom_species(_sp_w)
+                        if _zn_w and not any(z == _zn_w for _, z in _sp_wild_locs[_rom_species_w]):
+                            _sp_wild_locs[_rom_species_w].append((_spl_w, _zn_w))
                     except Exception:
                         pass
-    for _sid_w in _sp_wild_locs:
-        _sp_wild_locs[_sid_w].sort(key=lambda x: x[0])
+    for _rom_species_w in _sp_wild_locs:
+        _sp_wild_locs[_rom_species_w].sort(key=lambda x: x[0])
 
     def _evo_min_level(method: int, param: int) -> int:
         if method in (4, 9, 10, 11, 12, 13, 14, 15, 23, 24, 32, 33, 35, 43):
@@ -8320,19 +8320,19 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         for _eo in range(0, len(_eraw) - 5, 6):
             _em, _ep, _etw = struct.unpack_from('<HHH', _eraw, _eo)
             if _em != 0 and _etw != 0:
-                _et_sid = _etw & 0x7FF
-                if 0 < _et_sid < len(lut.species_names) and _et_sid != _es_p:
+                _et_rom_species = _etw & 0x7FF
+                if 0 < _et_rom_species < len(lut.species_names) and _et_rom_species != _es_p:
                     _edge = (_es_p, _evo_min_level(_em, _ep))
-                    if _edge not in _rev_evo_parents[_et_sid]:
-                        _rev_evo_parents[_et_sid].append(_edge)
+                    if _edge not in _rev_evo_parents[_et_rom_species]:
+                        _rev_evo_parents[_et_rom_species].append(_edge)
 
-    def _is_evo_legal_at_cap(sid: int, cap: int | None, boss_split: int | None = None, _depth: int = 0) -> bool:
+    def _is_evo_legal_at_cap(rom_species: int, cap: int | None, boss_split: int | None = None, _depth: int = 0) -> bool:
         if cap is None or _depth > 3:
             return True
-        if _sp_wild_locs.get(sid):
-            if boss_split is None or any(spl <= boss_split for spl, _ in _sp_wild_locs[sid]):
+        if _sp_wild_locs.get(rom_species):
+            if boss_split is None or any(spl <= boss_split for spl, _ in _sp_wild_locs[rom_species]):
                 return True
-        parents = _rev_evo_parents.get(sid)
+        parents = _rev_evo_parents.get(rom_species)
         if not parents:
             return True
         return any(
@@ -8340,12 +8340,12 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             for par, req_lv in parents
         )
 
-    def _find_sp_earliest_and_src(sid: int, cap: int | None = None) -> tuple[int, str]:
+    def _find_sp_earliest_and_src(rom_species: int, cap: int | None = None) -> tuple[int, str]:
         best_spl, best_src = 99, ''
-        if _sp_wild_locs.get(sid):
-            best_spl, best_src = _sp_wild_locs[sid][0]
-        frontier = [sid]
-        seen_anc = {sid}
+        if _sp_wild_locs.get(rom_species):
+            best_spl, best_src = _sp_wild_locs[rom_species][0]
+        frontier = [rom_species]
+        seen_anc = {rom_species}
         for _ in range(2):
             nxt: list[int] = []
             for cur in frontier:
@@ -8366,17 +8366,17 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 break
         if best_src:
             return best_spl, best_src
-        if sid == 479:
+        if rom_species == 479:
             return 4, 'Route 15 / Trade / Shopping Mall Nine (Appliances)'
-        if sid == 645:
+        if rom_species == 645:
             return 9, 'Abundant Shrine / Ultra Space'
         return 99, 'Wild / Evolution (click Dex › for exact routes)'
 
-    def _sp_known_moves_set(pidx: int) -> tuple[list[tuple[int, str]], set[str]]:
+    def _sp_known_moves_set(personal_index: int) -> tuple[list[tuple[int, str]], set[str]]:
         lvl_mvs: list[tuple[int, str]] = []
         all_mvs: set[str] = set()
-        if pidx < len(n018_rx.files):
-            raw_ls = bytes(n018_rx.files[pidx])
+        if personal_index < len(n018_rx.files):
+            raw_ls = bytes(n018_rx.files[personal_index])
             for off in range(0, len(raw_ls) - 3, 4):
                 m_id, lv_m = struct.unpack_from('<HH', raw_ls, off)
                 if m_id == 0xFFFF and lv_m == 0xFFFF:
@@ -8386,13 +8386,13 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                     if mnm not in all_mvs:
                         lvl_mvs.append((lv_m, mnm))
                     all_mvs.add(mnm)
-        if pidx < len(n016_rx.files):
-            raw_tp = bytes(n016_rx.files[pidx])
+        if personal_index < len(n016_rx.files):
+            raw_tp = bytes(n016_rx.files[personal_index])
             if len(raw_tp) >= 0x38:
                 for b_i, (_, mnm_t, _) in bit_to_tm_std.items():
                     if raw_tp[0x28 + (b_i // 8)] & (1 << (b_i % 8)):
                         all_mvs.add(mnm_t)
-        for ext_mid in read_tml1_compat(tml1_raw, pidx, ext_tm_bit_map):
+        for ext_mid in read_tml1_compat(tml1_raw, personal_index, ext_tm_bit_map):
             if 0 < ext_mid < len(lut.move_names):
                 all_mvs.add(lut.move_names[ext_mid])
         return lvl_mvs, all_mvs
@@ -8409,16 +8409,16 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         info = _strat_mon_by_nm.get(sp_label)
         if not info:
             return None
-        sid, fm, pidx = info
-        if pidx >= len(n016_rx.files):
+        rom_species, fm, personal_index = info
+        if personal_index >= len(n016_rx.files):
             return None
-        if not _is_evo_legal_at_cap(sid, cap, boss_split):
+        if not _is_evo_legal_at_cap(rom_species, cap, boss_split):
             return None
-        pr = read_personal(bytes(n016_rx.files[pidx]))
+        pr = read_personal(bytes(n016_rx.files[personal_index]))
         abs_raw = [lut.ability_names[pr[k]] for k in ('ability1', 'ability2', 'ability_hidden') if pr[k] < len(lut.ability_names) and lut.ability_names[pr[k]] not in ('', '--')]
         strat_all = f'{strat_ttl} {strat_need} {strat_exec}'
         chosen_ab = next((a for a in abs_raw if a.lower() in strat_all.lower()), abs_raw[0] if abs_raw else '')
-        lvl_mvs, compat_all = _sp_known_moves_set(pidx)
+        lvl_mvs, compat_all = _sp_known_moves_set(personal_index)
         picked_mvs: list[str] = []
         for m in _STRAT_LINK_RE.finditer(strat_all):
             tok = m.group(1)
@@ -8455,13 +8455,13 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 if 0 < tmid < len(lut.move_names) and lut.move_names[tmid] in compat_all:
                     tm_str = f'TM{tnum:02d}'
                     break
-        disp_nm = SPECIAL_FORM_LABELS.get((sid, fm), sp_label if fm else lut.species_names[sid])
+        disp_nm = SPECIAL_FORM_LABELS.get((rom_species, fm), sp_label if fm else lut.species_names[rom_species])
         role_txt = strat_ttl.strip()
         if len(role_txt) > 58:
             role_txt = role_txt[:55].rsplit(' ', 1)[0] + '…'
-        earliest_spl, src_str = _find_sp_earliest_and_src(sid, cap=cap)
+        earliest_spl, src_str = _find_sp_earliest_and_src(rom_species, cap=cap)
         return {
-            'species': lut.species_names[sid],
+            'species': lut.species_names[rom_species],
             'display': disp_nm,
             'form': fm,
             'ability': chosen_ab,
@@ -8485,11 +8485,11 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     from tools.guide.vol2_facts import validate_battle_advice
     advice_machines = {entry['num']: entry for entry in tm_entries}
 
-    def compatible_machine(sid, mid):
+    def compatible_machine(rom_species, mid):
         if mid in tm_bit_map:
             bit = tm_bit_map[mid]
-            return bool(n016_rx.files[sid][40 + bit // 8] & (1 << (bit % 8)))
-        return mid in read_tml1_compat(tml1_raw, sid, ext_tm_bit_map)
+            return bool(n016_rx.files[rom_species][40 + bit // 8] & (1 << (bit % 8)))
+        return mid in read_tml1_compat(tml1_raw, rom_species, ext_tm_bit_map)
 
     def render_boss_spread(slug: str) -> str:
         spec = boss_spec_by_slug.get(slug)
@@ -8639,9 +8639,9 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         def _render_sol_mon(s: dict) -> str:
             fm_s = int(s.get('form', 0))
             disp_s = s.get('display') or s['species']
-            sp_pidx = _safe_pidx(s['species'], fm_s)
-            clk_a = f' data-dex="{sp_pidx}"' if sp_pidx > 0 else ''
-            hint_html = '<span class="sol-dex-hint">Dex ›</span>' if sp_pidx > 0 else ''
+            sp_personal_index = _safe_personal_index(s['species'], fm_s)
+            clk_a = f' data-dex="{sp_personal_index}"' if sp_personal_index > 0 else ''
+            hint_html = '<span class="sol-dex-hint">Dex ›</span>' if sp_personal_index > 0 else ''
             ab_raw = (s.get('ability') or '').strip()
             if ab_raw:
                 ab_k = _strat_ab_by_nm.get(ab_raw) or norm_key(ab_raw)
@@ -8747,8 +8747,8 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 st_exec = st[2] if len(st) >= 3 else ''
                 existing_sp = {r['species'].lower() for r in buckets[i]}
 
-                def _ancestors_of(sid_a: int) -> set[int]:
-                    out, cur = {sid_a}, [sid_a]
+                def _ancestors_of(src_rom_species: int) -> set[int]:
+                    out, cur = {src_rom_species}, [src_rom_species]
                     for _ in range(3):
                         nxt = [par for c in cur for par, _ in _rev_evo_parents.get(c, ()) if par not in out]
                         out.update(nxt)
@@ -9797,10 +9797,10 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 rec['mx'] = max(rec['mx'], int(e['max_level']))
         mon_tiles = []
         for (sp_g, fm_g), rec in mon_agg.items():
-            gpidx = _safe_pidx(sp_g, fm_g)
+            grotto_personal_index = _safe_personal_index(sp_g, fm_g)
             ha_nm = ''
-            if 0 < gpidx < len(n016_rx.files):
-                pr_g = read_personal(bytes(n016_rx.files[gpidx]))
+            if 0 < grotto_personal_index < len(n016_rx.files):
+                pr_g = read_personal(bytes(n016_rx.files[grotto_personal_index]))
                 ha_id = pr_g.get('ability_hidden') or pr_g.get('ability1') or 0
                 if 0 < ha_id < len(lut.ability_names):
                     ha_nm = lut.ability_names[ha_id]
@@ -9810,7 +9810,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             tier_cls = 'gr-rate-rare' if rec['rates'] == ['5'] else ('gr-rate-mid' if rec['rates'] == ['15'] else 'gr-rate-com')
             ha_html = f'<span class="gr-mon-ha">HA: {html.escape(ha_nm)}</span>' if ha_nm else ''
             mon_tiles.append(
-                f'<div class="gr-mon clk-link" data-dex="{gpidx}">'
+                f'<div class="gr-mon clk-link" data-dex="{grotto_personal_index}">'
                 f'<span class="gr-rate {tier_cls}">{rate_s}</span>'
                 f'{spr_g}'
                 f'<b class="gr-mon-nm">{html.escape(disp_g)}</b>'
@@ -10101,9 +10101,9 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         (493, _ai, f'🌟 Plate Form — {_ARCEUS_PLATES[_ai]} Plate||Hold {_ARCEUS_PLATES[_ai]} Plate on Arceus (Sinjoh Ruins, Lv 100 · via Ruins of Alph)')
         for _ai in range(1, len(_ARCEUS_PLATES))
     ]
-    for esid, efm, elbl in extra_special_locs:
-        if 0 < esid < len(lut.species_names):
-            ek = (norm_key(lut.species_names[esid]), efm)
+    for evo_rom_species, efm, elbl in extra_special_locs:
+        if 0 < evo_rom_species < len(lut.species_names):
+            ek = (norm_key(lut.species_names[evo_rom_species]), efm)
             if elbl not in sp_static_locs[ek]:
                 sp_static_locs[ek].append(elbl)
 
@@ -10113,10 +10113,10 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         for slot in range(0, len(raw_k) - 5, 6):
             m, param, tw = struct.unpack_from('<HHH', raw_k, slot)
             if m:
-                tsid, tfm = decode_evo_target(tw)
-                if 0 < tsid < len(lut.species_names):
-                    LEGENDARY_SPECIES_IDS.add(tsid)
-                    uk = (norm_key(lut.species_names[tsid]), tfm)
+                target_rom_species, tfm = decode_evo_target(tw)
+                if 0 < target_rom_species < len(lut.species_names):
+                    LEGENDARY_SPECIES_IDS.add(target_rom_species)
+                    uk = (norm_key(lut.species_names[target_rom_species]), tfm)
                     ulbl = '🧬 Evolve Kubfu — Scroll||Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 62)'
                     if ulbl not in sp_static_locs[uk]:
                         sp_static_locs[uk].append(ulbl)
@@ -10126,12 +10126,12 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     seen_leg_row: set[tuple] = set()
     # 1. Scripted static / gift / egg / ultra events
     for ev in script_events:
-        sid, fm = ev['species_id'], ev['form']
-        is_leg = sid in LEGENDARY_SPECIES_IDS or (sid == 717 and fm == 5)
+        rom_species, fm = ev['rom_species'], ev['form']
+        is_leg = rom_species in LEGENDARY_SPECIES_IDS or (rom_species == 717 and fm == 5)
         is_notable_gift = ev['kind'] in ('gift', 'egg')
         if not (is_leg or is_notable_gift):
             continue
-        if ev['kind'] == 'gift' and sid == 25 and fm > 7:
+        if ev['kind'] == 'gift' and rom_species == 25 and fm > 7:
             continue  # summarize Cap Pikachus once on form 7
         if ev['kind'] in ('gift', 'egg'):
             cat_key, cat_lbl, cat_col, cat_bg = ('gift', 'GIFT & EGG', '#0f766e', '#ccfbf1')
@@ -10141,20 +10141,20 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             cat_key, cat_lbl, cat_col, cat_bg = ('johto', 'JOHTO & MT. SILVER', '#b45309', '#fef3c7')
         else:
             cat_key, cat_lbl, cat_col, cat_bg = ('unova', 'UNOVA STATIC', '#1d4ed8', '#dbeafe')
-        rk = (sid, fm, ev['zone'], ev['level'], cat_key)
+        rk = (rom_species, fm, ev['zone'], ev['level'], cat_key)
         if rk in seen_leg_row:
             continue
         seen_leg_row.add(rk)
-        disp = _form_disp_name(sid, ev['species'], fm)
-        if sid == 25 and fm == 7 and ev['zone'] == 'PWT':
+        disp = _form_disp_name(rom_species, ev['species'], fm)
+        if rom_species == 25 and fm == 7 and ev['zone'] == 'PWT':
             disp = 'Pikachu (Cap Forms 7–14)'
-        elif sid == 25 and fm == 1 and ev['zone'] == 'Pokéstar Studios':
+        elif rom_species == 25 and fm == 1 and ev['zone'] == 'Pokéstar Studios':
             disp = 'Pikachu (Cosplay / Partner)'
         legend_entries.append({
-            'sid': sid, 'fm': fm, 'nm': ev['species'], 'disp': disp,
+            'rom_species': rom_species, 'fm': fm, 'nm': ev['species'], 'disp': disp,
             'cat_key': cat_key, 'cat_lbl': cat_lbl, 'cat_col': cat_col, 'cat_bg': cat_bg,
             'zone': ev['zone'], 'hint': ev['hint'], 'lv': ev['level'], 'kind': ev['kind'], 'shiny': ev.get('shiny', False),
-            'sort': (0 if is_leg else 1, 0 if cat_key == 'unova' else (1 if cat_key == 'ultra' else (2 if cat_key == 'johto' else 3)), ev['level'], sid, fm),
+            'sort': (0 if is_leg else 1, 0 if cat_key == 'unova' else (1 if cat_key == 'ultra' else (2 if cat_key == 'johto' else 3)), ev['level'], rom_species, fm),
         })
 
     # 2. Wild / Evo / Breeding Legendaries & Mythicals (Meltan, Melmetal, Type: Null, Silvally, Phione, Cosmoem, Naganadel, Urshifu)
@@ -10172,19 +10172,19 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         for slot in range(0, len(raw_k) - 5, 6):
             m, param, tw = struct.unpack_from('<HHH', raw_k, slot)
             if m:
-                tsid, tfm = decode_evo_target(tw)
-                if 0 < tsid < len(lut.species_names):
-                    extra_app_e.append((tsid, tfm, 'Evolution', 'Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 62)', 0, 'evo'))
+                target_rom_species, tfm = decode_evo_target(tw)
+                if 0 < target_rom_species < len(lut.species_names):
+                    extra_app_e.append((target_rom_species, tfm, 'Evolution', 'Evolve Gift Kubfu (Floccesy Town Postgame from Champion Alder, Lv 62)', 0, 'evo'))
 
-    for sid, fm, zn, hnt, lv, knd in extra_app_e:
-        if 0 < sid < len(lut.species_names):
-            nm = lut.species_names[sid]
-            disp = _form_disp_name(sid, nm, fm)
+    for rom_species, fm, zn, hnt, lv, knd in extra_app_e:
+        if 0 < rom_species < len(lut.species_names):
+            nm = lut.species_names[rom_species]
+            disp = _form_disp_name(rom_species, nm, fm)
             legend_entries.append({
-                'sid': sid, 'fm': fm, 'nm': nm, 'disp': disp,
+                'rom_species': rom_species, 'fm': fm, 'nm': nm, 'disp': disp,
                 'cat_key': 'other', 'cat_lbl': 'WILD / EVO / BREED', 'cat_col': '#15803d', 'cat_bg': '#dcfce7',
                 'zone': zn, 'hint': hnt, 'lv': lv, 'kind': knd,
-                'sort': (0, 4, lv, sid, fm),
+                'sort': (0, 4, lv, rom_species, fm),
             })
 
     # 2.5 Merge Official Boundless Black 2 Legendaries (fills any 10 missing entries + enriches ALL triggers!)
@@ -10202,7 +10202,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         _k2 = norm_key(_le['nm'])
         _existing_leg_norms.add(_k1)
         _existing_leg_norms.add(_k2)
-        _existing_leg_sf.setdefault((int(_le['sid']), int(_le['fm'])), _le)
+        _existing_leg_sf.setdefault((int(_le['rom_species']), int(_le['fm'])), _le)
         _match = _off_leg_by_norm.get(_k1) or _off_leg_by_norm.get(_k2)
         if _match:
             _parts = []
@@ -10234,53 +10234,53 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         if not _ol:
             continue
         try:
-            _ssid = lut.species_id(_snm)
+            _static_rom_species = lut.rom_species(_snm)
         except Exception:
             continue
         _hparts = []
         if _ol.get('needs'): _hparts.append(f'Requires: {_ol["needs"]}')
         if _ol.get('trigger'): _hparts.append(_ol['trigger'])
         _rich_ol = ' · '.join(_hparts)
-        # Deduplicate by (sid, fm) as well as display name so Eternal Floette (Floette form 5)
+        # Deduplicate by (rom_species, fm) as well as display name so Eternal Floette (Floette form 5)
         # enriches its existing script entry instead of creating a duplicate card!
-        if (_ssid, _sfm) in _existing_leg_sf:
-            _ex_le = _existing_leg_sf[(_ssid, _sfm)]
+        if (_static_rom_species, _sfm) in _existing_leg_sf:
+            _ex_le = _existing_leg_sf[(_static_rom_species, _sfm)]
             if _rich_ol and len(_rich_ol) > len(_ex_le.get('hint', '')):
                 _ex_le['hint'] = _rich_ol
             continue
         if norm_key(_disp_nm) in _existing_leg_norms:
             continue
         legend_entries.append({
-            'sid': _ssid, 'fm': _sfm, 'nm': _snm, 'disp': _disp_nm,
+            'rom_species': _static_rom_species, 'fm': _sfm, 'nm': _snm, 'disp': _disp_nm,
             'cat_key': _ckey, 'cat_lbl': _clbl, 'cat_col': _ccol, 'cat_bg': _cbg,
             'zone': _ol.get('where', ''), 'hint': _rich_ol, 'lv': _slv,
             'kind': 'gift' if _ckey == 'gift' else ('ultra' if _ckey == 'ultra' else 'static'),
-            'sort': (0, _csort, _slv, _ssid, _sfm),
+            'sort': (0, _csort, _slv, _static_rom_species, _sfm),
         })
         _existing_leg_norms.add(norm_key(_disp_nm))
-        _existing_leg_sf[(_ssid, _sfm)] = legend_entries[-1]
+        _existing_leg_sf[(_static_rom_species, _sfm)] = legend_entries[-1]
 
     legend_entries.sort(key=lambda x: x['sort'])
     _leg_sf_counts: dict[tuple[int, int], int] = defaultdict(int)
     for _le_c in legend_entries:
-        _leg_sf_counts[(int(_le_c['sid']), int(_le_c['fm']))] += 1
+        _leg_sf_counts[(int(_le_c['rom_species']), int(_le_c['fm']))] += 1
     legend_rows = []
     for leg_i, le in enumerate(legend_entries):
-        pidx_l = get_personal_entry_idx(n016_rx, le['sid'], le['fm'])
-        pr_l = read_personal(bytes(n016_rx.files[pidx_l])) if pidx_l < len(n016_rx.files) else read_personal(bytes(n016_rx.files[le['sid']]))
+        personal_index_l = personal_index_for(n016_rx, le['rom_species'], le['fm'])
+        pr_l = read_personal(bytes(n016_rx.files[personal_index_l])) if personal_index_l < len(n016_rx.files) else read_personal(bytes(n016_rx.files[le['rom_species']]))
         t_html = type_badge_img(TYPES[pr_l['type1']]) + ('' if pr_l['type1'] == pr_l['type2'] else ' ' + type_badge_img(TYPES[pr_l['type2']]))
         lv_s = 'Egg (Lv 1)' if le['kind'] == 'egg' else (f'Lv {le["lv"]}' if le['lv'] > 0 else 'Evolve')
         _leg_var = (
             classify_legendary_variant(le['nm'], int(le['lv']), str(le['kind']), str(le['zone']))
-            if _leg_sf_counts[(int(le['sid']), int(le['fm']))] > 1 else None
+            if _leg_sf_counts[(int(le['rom_species']), int(le['fm']))] > 1 else None
         )
         _leg_var_lbl = _leg_var[0] if _leg_var else ''
         _leg_var_slug = _leg_var[1] if _leg_var else ''
         _leg_var_attr = f' data-static-variant="{html.escape(_leg_var_lbl)}"' if _leg_var_lbl else ''
         _leg_var_pill = f' <span class="leg-diff-tag" data-leg-variant="{html.escape(_leg_var_slug)}">{html.escape(_leg_var_lbl)}</span>' if _leg_var_lbl else ''
         q_str = f'{le["disp"]} {le["nm"]} {le["zone"]} {le["hint"]} {le["cat_lbl"]} {_leg_var_lbl} {TYPES[pr_l["type1"]]} {TYPES[pr_l["type2"]]}'.lower()
-        leg_trk = f'leg:{le["sid"]}_{le["fm"]}_{norm_key(le["zone"])}_{le["lv"]}'
-        leg_anc = f'leg-{le["sid"]}-{le["fm"]}'
+        leg_trk = f'leg:{le["rom_species"]}_{le["fm"]}_{norm_key(le["zone"])}_{le["lv"]}'
+        leg_anc = f'leg-{le["rom_species"]}-{le["fm"]}'
         leg_id_attr = ''
         if (norm_key(le['nm']), le['fm']) not in leg_anchor_by_sp:
             leg_anchor_by_sp[(norm_key(le['nm']), le['fm'])] = leg_anc
@@ -10300,15 +10300,15 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         else:
             snip_txt = le['hint'] if le['hint'] else f'{le["cat_lbl"]} · {le["zone"]}'
         legend_rows.append(
-            f'<article class="dex-card leg-dex-card"{leg_id_attr} data-dex="{pidx_l}" data-cat="{le["cat_key"]}" '
+            f'<article class="dex-card leg-dex-card"{leg_id_attr} data-dex="{personal_index_l}" data-cat="{le["cat_key"]}" '
             f'data-static-lv="{le["lv"]}" data-static-zone="{html.escape(le["zone"])}" '
             f'data-static-kind="{html.escape(le["kind"])}" data-static-cat="{html.escape(le["cat_lbl"])}"{_leg_var_attr} '
             f'data-q="{html.escape(q_str)}" role="button" tabindex="0" '
             f'title="Open encounter moveset for {html.escape(canonical_species_name(le["disp"]))}">'
             f'<div class="dex-card-hdr">'
-            f'<div class="dex-nm"><span class="dex-num">#{sid_to_nat.get(le["sid"], le["sid"]):03d}</span> {html.escape(canonical_species_name(le["disp"]))} <span class="gp-lv-pill">{lv_s}</span>{_leg_var_pill}</div>'
+            f'<div class="dex-nm"><span class="dex-num">#{species_ids.to_national_dex(le["rom_species"]):03d}</span> {html.escape(canonical_species_name(le["disp"]))} <span class="gp-lv-pill">{lv_s}</span>{_leg_var_pill}</div>'
             f'<div class="dex-card-hdr-r"><div class="dex-card-types">{t_html}</div>'
-            f'{progress_checkbox(leg_trk, "Mark as caught / claimed", label="Mark as caught", small=True, also=f"mon:{pidx_l}")}</div>'
+            f'{progress_checkbox(leg_trk, "Mark as caught / claimed", label="Mark as caught", small=True, also=f"mon:{personal_index_l}")}</div>'
             f'</div>'
             f'<div class="dex-card-body">'
             f'{mon_img_tag(le["nm"], le["fm"], "", "dex-spr", le["disp"], shiny=le.get("shiny", False))}'
@@ -10350,13 +10350,13 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         iv_s = '/'.join(str(v) for v in tr['ivs'])
         iv_rom_s = '/'.join(str(v) for v in tr['ivs_rom'])
         q_t = f'{tr["disp"]} {tr["species"]} {tr["want"]} {tr["location"]} {tr["milestone"]} {tr["nature"]} {tr["ability"]} {tr["item"]} {tr["note"]}'.lower()
-        tr_pidx = _safe_pidx(tr['species'], tr['form'])
-        want_pidx = _safe_pidx(tr['want'], 0) if tr['want'] != 'Any' else 0
-        if tr['want'] != 'Any' and want_pidx:
-            pr_w = read_personal(bytes(n016_rx.files[want_pidx]))
+        tr_personal_index = _safe_personal_index(tr['species'], tr['form'])
+        want_personal_index = _safe_personal_index(tr['want'], 0) if tr['want'] != 'Any' else 0
+        if tr['want'] != 'Any' and want_personal_index:
+            pr_w = read_personal(bytes(n016_rx.files[want_personal_index]))
             wt_html = type_badge_img(TYPES[pr_w['type1']]) + ('' if pr_w['type1'] == pr_w['type2'] else ' ' + type_badge_img(TYPES[pr_w['type2']]))
             trc_give_html = (
-                f'<div class="trc-give clk-link" data-dex="{want_pidx}">'
+                f'<div class="trc-give clk-link" data-dex="{want_personal_index}">'
                 f'{mon_img_tag(tr["want"], 0, "", "trc-spr", tr["want"])}'
                 f'<div class="trc-mon-info"><div class="tr-side-lbl">GIVE</div>'
                 f'<div class="nw"><b>{html.escape(tr["want"])}</b></div>'
@@ -10374,12 +10374,12 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             f'<div class="trc-hdr">'
             f'<div class="trc-hdr-l"><span class="pill" style="background:{cat_bg};color:{cat_fg}">{cat_lbl}</span>'
             f'{_trade_loc_label(tr, "trc-loc", prefix="")}</div>'
-            f'{progress_checkbox("trade:" + str(tr["index"]), "Mark trade as completed", label="Mark trade completed", small=True, also=f"mon:{tr_pidx}")}'
+            f'{progress_checkbox("trade:" + str(tr["index"]), "Mark trade as completed", label="Mark trade completed", small=True, also=f"mon:{tr_personal_index}")}'
             f'</div>'
             f'<div class="trc-swap">'
             f'{trc_give_html}'
             f'<span class="trc-arr">⇄</span>'
-            f'<div class="trc-recv clk-link" data-dex="{tr_pidx}" data-trade-lv="{tr["level"]}" '
+            f'<div class="trc-recv clk-link" data-dex="{tr_personal_index}" data-trade-lv="{tr["level"]}" '
             f'data-trade-nat="{html.escape(tr["nature"])}" data-trade-ab="{html.escape(tr["ability"])}" '
             f'data-trade-item="{html.escape(tr["item"])}" data-trade-ivs="{html.escape(iv_rom_s)}" '
             f'data-trade-loc="{html.escape(tr["location"])}">{mon_img_tag(tr["species"], tr["form"], "", "trc-spr", tr["disp"])}'
@@ -10429,14 +10429,14 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         if _mm_e.get('enc_id') is not None:
             _enc_to_zone_anchor.setdefault(int(_mm_e['enc_id']), f'zone-{int(_mm_e["zid"])}')
     # Workbench keys use the ROM spelling for round trips, including truncated names.
-    route_species = {lut.species_id(mon['species']): mon['species'] for tr in tr_routes for mon in tr['pokemon']}
+    route_species = {lut.rom_species(mon['species']): mon['species'] for tr in tr_routes for mon in tr['pokemon']}
     first_wild = {}
     for area in enc_all:
         pools = [area.get('methods', {}), *(area.get('season_methods') or {}).values()]
         for pool in pools:
             for slots in pool.values():
                 for row in slots:
-                    pair = (lut.species_id(row['species']), int(row.get('form', 0)))
+                    pair = (lut.rom_species(row['species']), int(row.get('form', 0)))
                     first_wild[pair] = min(first_wild.get(pair, 99), int(area.get('split', 99)))
     sp_wild_locs: dict[tuple[str, int], list[str]] = defaultdict(list)
     for loc in enc_all:
@@ -10523,94 +10523,94 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     # Build complete evolution graph from compiled a/0/1/9 + a/0/6/5[1017] Mega table + a/1/2/4 Egg Moves
     evo_out: dict[int, list[str]] = defaultdict(list)
     evo_in: dict[int, list[str]] = defaultdict(list)
-    pidx_to_meta: dict[int, tuple[int, str, int]] = {}
+    personal_index_to_meta: dict[int, tuple[int, str, int]] = {}
 
     n124_rx = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/1/2/4')])
     egg_moves_by_sp: dict[int, list[int]] = {}
-    for esid in range(1, len(n124_rx.files)):
-        eraw = bytes(n124_rx.files[esid])
+    for egg_rom_species in range(1, len(n124_rx.files)):
+        eraw = bytes(n124_rx.files[egg_rom_species])
         if len(eraw) >= 2:
             ecnt = struct.unpack_from('<H', eraw, 0)[0]
             if ecnt > 0 and 2 + ecnt * 2 <= len(eraw):
-                egg_moves_by_sp[esid] = list(struct.unpack_from(f'<{ecnt}H', eraw, 2))
+                egg_moves_by_sp[egg_rom_species] = list(struct.unpack_from(f'<{ecnt}H', eraw, 2))
 
     # Identify all valid playable species & forms from personal NARC (a/0/1/6)
-    dex_entries_list: list[tuple[int, int, str, int]] = []  # (pidx, sid, name, form)
-    seen_pidx = set()
-    for sid in range(1, len(lut.species_names)):
-        if 650 <= sid <= 709:  # Exclude Egg, Bad Egg, and Pokéstar Studios movie props
+    dex_entries_list: list[tuple[int, int, str, int]] = []  # (personal_index, rom_species, name, form)
+    seen_personal_index = set()
+    for rom_species in range(1, len(lut.species_names)):
+        if 650 <= rom_species <= 709:  # Exclude Egg, Bad Egg, and Pokéstar Studios movie props
             continue
-        nm = lut.species_names[sid]
+        nm = lut.species_names[rom_species]
         if not nm or nm.startswith('-') or nm == 'Egg':
             continue
-        p0 = get_personal_entry_idx(n016_rx, sid, 0)
-        if p0 < len(n016_rx.files) and p0 not in seen_pidx:
+        p0 = personal_index_for(n016_rx, rom_species, 0)
+        if p0 < len(n016_rx.files) and p0 not in seen_personal_index:
             pr0 = read_personal(bytes(n016_rx.files[p0]))
             bst0 = pr0['hp'] + pr0['atk'] + pr0['def'] + pr0['spa'] + pr0['spd'] + pr0['spe']
             if bst0 >= 150:
-                seen_pidx.add(p0)
-                dex_entries_list.append((p0, sid, nm, 0))
-                pidx_to_meta[p0] = (sid, nm, 0)
+                seen_personal_index.add(p0)
+                dex_entries_list.append((p0, rom_species, nm, 0))
+                personal_index_to_meta[p0] = (rom_species, nm, 0)
                 # Alternate forms (byte 0x20 of personal entry is form_count in Gen 5)
                 raw0 = bytes(n016_rx.files[p0])
                 fc = raw0[0x20] if len(raw0) > 0x20 else 1
                 for fm in range(1, fc):
-                    pf = get_personal_entry_idx(n016_rx, sid, fm)
-                    if pf < len(n016_rx.files) and pf not in seen_pidx:
+                    pf = personal_index_for(n016_rx, rom_species, fm)
+                    if pf < len(n016_rx.files) and pf not in seen_personal_index:
                         prf = read_personal(bytes(n016_rx.files[pf]))
                         bstf = prf['hp'] + prf['atk'] + prf['def'] + prf['spa'] + prf['spd'] + prf['spe']
                         if bstf >= 150:
-                            seen_pidx.add(pf)
-                            dex_entries_list.append((pf, sid, nm, fm))
-                            pidx_to_meta[pf] = (sid, nm, fm)
+                            seen_personal_index.add(pf)
+                            dex_entries_list.append((pf, rom_species, nm, fm))
+                            personal_index_to_meta[pf] = (rom_species, nm, fm)
 
-    # Decode a/0/1/9 evolutions for all pidx (both readable strings & structured graph edges for visual evo trees!)
+    # Decode a/0/1/9 evolutions for every personal_index (both readable strings & structured graph edges for visual evo trees!)
     evo_edges_js: dict[str, list] = defaultdict(list)
     seen_evo_edge: set[tuple[int, int]] = set()
-    for pidx, (sid, nm, fm) in pidx_to_meta.items():
-        if (sid, fm) in mega_by_key:
+    for personal_index, (rom_species, nm, fm) in personal_index_to_meta.items():
+        if (rom_species, fm) in mega_by_key:
             continue  # Mega/Primal/Ultra forms are in-battle transformations and never evolve further!
-        if pidx >= len(n019_rx.files):
+        if personal_index >= len(n019_rx.files):
             continue
-        raw = bytes(n019_rx.files[pidx])
+        raw = bytes(n019_rx.files[personal_index])
         slots_list = list(struct.unpack_from('<HHH', raw, slot) for slot in range(0, len(raw) - 5, 6))
         # Boundless Black 2 engine injects Eevee's 8th evolution (Water Stone -> Vaporeon) in bb2_load_evo_entries
-        if sid == 133 and fm == 0:
+        if rom_species == 133 and fm == 0:
             slots_list.append((8, 84, 134))
-        src_disp = _form_disp_name(sid, nm, fm)
+        src_disp = _form_disp_name(rom_species, nm, fm)
         for m, param, tw in slots_list:
             if m == 0 and tw == 0:
                 continue
-            tsid, tfm = decode_evo_target(tw, fm, n016_rx)
-            if tsid <= 0 or tsid >= len(lut.species_names):
+            target_rom_species, tfm = decode_evo_target(tw, fm, n016_rx)
+            if target_rom_species <= 0 or target_rom_species >= len(lut.species_names):
                 continue
-            tnm = lut.species_names[tsid]
-            tgt_disp = _form_disp_name(tsid, tnm, tfm)
+            tnm = lut.species_names[target_rom_species]
+            tgt_disp = _form_disp_name(target_rom_species, tnm, tfm)
             cond_lbl, cond_item = format_evo_cond(m, param, lut)
             s_out = f'{cond_lbl} → {tgt_disp}'
-            if s_out not in evo_out[pidx]:
-                evo_out[pidx].append(s_out)
-            tpidx = get_personal_entry_idx(n016_rx, tsid, tfm)
+            if s_out not in evo_out[personal_index]:
+                evo_out[personal_index].append(s_out)
+            target_personal_index = personal_index_for(n016_rx, target_rom_species, tfm)
             s_in = f'Evolves from {src_disp}'
-            if s_in not in evo_in[tpidx]:
-                evo_in[tpidx].append(s_in)
-            if tpidx in pidx_to_meta and tpidx != pidx and (pidx, tpidx) not in seen_evo_edge:
-                seen_evo_edge.add((pidx, tpidx))
+            if s_in not in evo_in[target_personal_index]:
+                evo_in[target_personal_index].append(s_in)
+            if target_personal_index in personal_index_to_meta and target_personal_index != personal_index and (personal_index, target_personal_index) not in seen_evo_edge:
+                seen_evo_edge.add((personal_index, target_personal_index))
                 ik = ''
                 if cond_item:
                     ik = norm_key(cond_item)
                     referenced_items_norm.add(ik)
                     get_item_icon(cond_item)
-                evo_edges_js[str(pidx)].append([tpidx, cond_lbl, ik, 0])
+                evo_edges_js[str(personal_index)].append([target_personal_index, cond_lbl, ik, 0])
 
     # Link all Mega / Primal / Ultra evolutions into the evolution graph using their exact required base form (u0)
     for mr in mega_records:
-        msid, mfm, mbase_fm = mr['species_id'], mr['form'], mr.get('u0', 0)
-        mp0 = get_personal_entry_idx(n016_rx, msid, mbase_fm)
-        mpf = get_personal_entry_idx(n016_rx, msid, mfm)
-        base_nm = _form_disp_name(msid, lut.species_names[msid], mbase_fm)
+        mega_rom_species, mfm, mbase_fm = mr['rom_species'], mr['form'], mr.get('u0', 0)
+        mp0 = personal_index_for(n016_rx, mega_rom_species, mbase_fm)
+        mpf = personal_index_for(n016_rx, mega_rom_species, mfm)
+        base_nm = _form_disp_name(mega_rom_species, lut.species_names[mega_rom_species], mbase_fm)
         stone_nm = lut.item_names[mr['item_id']]
-        m_disp = mega_display_name(lut.species_names[msid], stone_nm)
+        m_disp = mega_display_name(lut.species_names[mega_rom_species], stone_nm)
         get_item_icon(stone_nm)
         referenced_items_norm.add(norm_key(stone_nm))
         s_out = f'Mega Evolves → {m_disp} (Hold {stone_nm})'
@@ -10619,7 +10619,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             evo_out[mp0].append(s_out)
         if s_in not in evo_in[mpf]:
             evo_in[mpf].append(s_in)
-        if mp0 in pidx_to_meta and mpf in pidx_to_meta and (mp0, mpf) not in seen_evo_edge:
+        if mp0 in personal_index_to_meta and mpf in personal_index_to_meta and (mp0, mpf) not in seen_evo_edge:
             seen_evo_edge.add((mp0, mpf))
             evo_edges_js[str(mp0)].append([mpf, f'Hold {stone_nm}', norm_key(stone_nm), 1])
 
@@ -10886,17 +10886,17 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             for hm in rec['later']:
                 if not rec['vis'] and not rec['hid']:
                     _add_item_src(rec['name'], f'🗺 {mm["title"]} [Later: {hm}]')
-    mega_pidx_by_item: dict[str, int] = {}
+    mega_personal_index_by_item: dict[str, int] = {}
     for mr in mega_records:
         inm = lut.item_names[mr['item_id']] if mr['item_id'] < len(lut.item_names) else ''
         if inm:
             ik = norm_key(inm)
             referenced_items_norm.add(ik)
-            mega_pidx_by_item[ik] = get_personal_entry_idx(n016_rx, mr['species_id'], mr['form'])
+            mega_personal_index_by_item[ik] = personal_index_for(n016_rx, mr['rom_species'], mr['form'])
     tm_mid_by_item: dict[str, int] = {norm_key(t['item']): t['mid'] for t in tm_entries}
     # Pre-register all wild held items from a/0/1/6 so clicking any wild held item opens its Item Modal!
-    for _pidx_w in pidx_to_meta:
-        _rw = bytes(n016_rx.files[_pidx_w])
+    for _personal_index_w in personal_index_to_meta:
+        _rw = bytes(n016_rx.files[_personal_index_w])
         if len(_rw) >= 18:
             for _wi_id in struct.unpack_from('<HHH', _rw, 12):
                 if 0 < _wi_id < len(lut.item_names):
@@ -11065,7 +11065,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         dedup_srcs = _dedupe_item_sources(item_sources_map.get(ik, []))
         items_db_js[ik] = [
             inm, pr_rx, pr_bs, idesc, dedup_srcs[:12],
-            tm_mid_by_item.get(ik, 0), mega_pidx_by_item.get(ik, 0),
+            tm_mid_by_item.get(ik, 0), mega_personal_index_by_item.get(ik, 0),
         ]
 
     # Build Appendix H HTML: All 6 Hidden Secrets, Ultra Warp Ride (4 Grades / 120 Pokémon), 7 Battle Venues, and Optional Wii Utilities!
@@ -11084,7 +11084,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             if _sc['title'].lower().startswith(_pref.lower()):
                 _sp_nm, _sp_fm, _sp_sh = _sn, _sf, _ssh
                 break
-        _sp_pidx = _safe_pidx(_sp_nm, _sp_fm)
+        _sp_personal_index = _safe_personal_index(_sp_nm, _sp_fm)
         _sp_k = mon_sprite_key(_sp_nm, _sp_fm)
         if _sp_sh and _sp_k and _sp_k in rom_mon_shiny_b64:
             _sp_img = f'<img class="sec-spr" src="{rom_mon_shiny_b64[_sp_k]}" width="96" height="96" alt="{html.escape(_sc["title"])}">'
@@ -11094,7 +11094,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         _trig_h = f'<div class="sec-trig"><b>How to Trigger:</b> {html.escape(_sc["trigger"])}</div>' if _sc.get('trigger') else ''
         _sec_trk = f'secret:{_si_idx}:{norm_key(_sc["title"])}'
         _secret_cards_html.append(
-            f'<article class="sec-card" data-dex="{_sp_pidx}">'
+            f'<article class="sec-card" data-dex="{_sp_personal_index}">'
             f'<div class="sec-card-top">'
             f'{_sp_img}'
             f'<div class="sec-card-meta">'
@@ -11102,7 +11102,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             f'<div class="sec-where">📍 {html.escape(_sc["where"])}</div>'
             f'{_trig_h}'
             f'</div>'
-            f'{progress_checkbox(_sec_trk, "Mark secret discovered", small=True, also=f"mon:{_sp_pidx}")}'
+            f'{progress_checkbox(_sec_trk, "Mark secret discovered", small=True, also=f"mon:{_sp_personal_index}")}'
             f'</div></article>'
         )
 
@@ -11116,10 +11116,10 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             _WR_ROM_ALIAS = {'Blacephalon': 'Blacphalon', 'Fezandipiti': 'Fezandipti', 'Walking Wake': 'WalkngWake', 'Iron Boulder': 'IronBouldr', 'Gouging Fire': 'GougngFire', 'Raging Bolt': 'RagingBolt', 'Iron Leaves': 'IronLeaves'}
             for _mnm in _wp.get('mons', []):
                 _rnm = _WR_ROM_ALIAS.get(_mnm, _mnm)
-                _mpidx = _safe_pidx(_rnm, 0)
+                _mega_personal_index = _safe_personal_index(_rnm, 0)
                 _mimg = mon_img_tag(_rnm, 0, '', '', _mnm)
                 _chips.append(
-                    f'<span class="wr-chip clk-inline" data-dex="{_mpidx}">'
+                    f'<span class="wr-chip clk-inline" data-dex="{_mega_personal_index}">'
                     f'{_mimg}<span>{html.escape(_mnm)}</span></span>'
                 )
             _pnote = f'<div class="wr-pnote">{html.escape(_wp["note"])}</div>' if _wp.get('note') else ''
@@ -11171,40 +11171,37 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         if _van_base_path.is_file() else {}
     )
     _TYPE_NAME_TO_IDX = {t: i for i, t in enumerate(TYPES)}
-    def _resolve_nat_dex(sid: int, nm: str = '') -> int:
-        return sid_to_nat.get(sid, sid)
-
-    def get_dex_desc_and_cat(sid: int, fm: int, nm: str = '') -> tuple[str, str, str]:
+    def get_dex_desc_and_cat(rom_species: int, fm: int) -> tuple[str, str, str]:
         cat = ''
-        if 1 <= sid <= 649 and sid < len(dex_cat_464):
-            cat = dex_cat_464[sid]
-        elif 710 <= sid <= 1085 and (sid - 60) < len(dex_cat_464):
-            cat = dex_cat_464[sid - 60]
+        if 1 <= rom_species <= 649 and rom_species < len(dex_cat_464):
+            cat = dex_cat_464[rom_species]
+        elif 710 <= rom_species <= 1085 and (rom_species - 60) < len(dex_cat_464):
+            cat = dex_cat_464[rom_species - 60]
         cat = ' '.join(cat.replace('\n', ' ').split())
         if cat in ('-', '---', '-----'):
             cat = ''
 
         desc = ''
         src_game = ''
-        nat = _resolve_nat_dex(sid, nm)
+        national_dex = species_ids.to_national_dex(rom_species)
         if fm > 0:
-            mcur = _curated_dex_megas.get(f'{nat}:{fm}') or _curated_dex_forms.get(f'{nat}:{fm}')
+            mcur = _curated_dex_megas.get(f'{national_dex}:{fm}') or _curated_dex_forms.get(f'{national_dex}:{fm}')
             if mcur and mcur.get('text_full'):
                 desc = mcur['text_full']
                 src_game = mcur.get('source_game', '')
-        if not desc and fm > 0 and (sid, fm) in dex_form_desc_idx:
-            di = dex_form_desc_idx[(sid, fm)]
+        if not desc and fm > 0 and (rom_species, fm) in dex_form_desc_idx:
+            di = dex_form_desc_idx[(rom_species, fm)]
             if di < len(dex_desc_442):
                 desc = dex_desc_442[di]
         if not desc:
-            cur = _curated_dex_sp.get(str(nat))
+            cur = _curated_dex_sp.get(str(national_dex))
             if cur and cur.get('text_full'):
                 desc = cur['text_full']
                 src_game = cur.get('source_game', '')
-            elif 1 <= sid <= 649 and sid < len(dex_desc_442):
-                desc = dex_desc_442[sid]
-            elif 710 <= sid <= 1085 and (sid + 23) < len(dex_desc_442):
-                desc = dex_desc_442[sid + 23]
+            elif 1 <= rom_species <= 649 and rom_species < len(dex_desc_442):
+                desc = dex_desc_442[rom_species]
+            elif 710 <= rom_species <= 1085 and (rom_species + 23) < len(dex_desc_442):
+                desc = dex_desc_442[rom_species + 23]
         desc = ' '.join(desc.replace('\n', ' ').split())
         if desc in ('-', '---', '-----'):
             desc = ''
@@ -11220,21 +11217,21 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     original_evos = ndspy.narc.NARC(original.getFileByName('a/0/1/9'))
     del original
     dex_json_records = []
-    for pidx, sid, nm, fm in dex_entries_list:
-        pr = read_personal(bytes(n016_rx.files[pidx]))
-        pb_bb2 = read_personal(bytes(n016_bs.files[pidx])) if pidx < len(n016_bs.files) else pr
+    for personal_index, rom_species, nm, fm in dex_entries_list:
+        pr = read_personal(bytes(n016_rx.files[personal_index]))
+        pb_bb2 = read_personal(bytes(n016_bs.files[personal_index])) if personal_index < len(n016_bs.files) else pr
         # Compare against Vanilla Black 2 (Gen 1–5) or Native-Gen Base Game (Gen 6–9 & Regional/Mega forms)!
-        _nat = _resolve_nat_dex(sid, nm)
+        national_dex = species_ids.to_national_dex(rom_species)
         full_nm = canonical_species_name(nm)
         _van_rec = None
         if fm == 0:
-            _van_rec = _van_base_sp.get(f'{_nat}:0')
+            _van_rec = _van_base_sp.get(f'{national_dex}:0')
         else:
-            _van_rec = _van_base_sp.get(f'{_nat}:{fm}')
+            _van_rec = _van_base_sp.get(f'{national_dex}:{fm}')
             if not _van_rec and (norm_key(nm), fm) in REGIONAL_FORM_SLUGS:
                 _van_rec = _van_base_sp.get(f'ident:{REGIONAL_FORM_SLUGS[(norm_key(nm), fm)]}')
-            if not _van_rec and (sid, fm) in mega_by_key:
-                _stone_nm = lut.item_names[mega_by_key[(sid, fm)]['item_id']]
+            if not _van_rec and (rom_species, fm) in mega_by_key:
+                _stone_nm = lut.item_names[mega_by_key[(rom_species, fm)]['item_id']]
                 _slug_base = full_nm.lower().replace(' ', '-').replace('.', '').replace("'", '')
                 if _stone_nm.endswith(' X'):
                     _van_rec = _van_base_sp.get(f'ident:{_slug_base}-mega-x')
@@ -11267,15 +11264,15 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         is_changed = retyped or ab_changed or stat_changed
 
         # Only base forms in the original dex have identical indices in Black 2.
-        in_black2 = sid <= 649 and fm == 0
+        in_black2 = rom_species <= 649 and fm == 0
         baseline = original_moves if in_black2 else n018_bs
         old_levels = defaultdict(list)
-        if pidx < len(baseline.files):
-            for lv, mid in parse_levelup_learnset(baseline.files[pidx]):
+        if personal_index < len(baseline.files):
+            for lv, mid in parse_levelup_learnset(baseline.files[personal_index]):
                 old_levels[mid].append(lv)
         ls_pairs = []
-        if pidx < len(n018_rx.files):
-            for lv, mid in parse_levelup_learnset(n018_rx.files[pidx]):
+        if personal_index < len(n018_rx.files):
+            for lv, mid in parse_levelup_learnset(n018_rx.files[personal_index]):
                 if mid in move_meta_js:
                     levels = old_levels.get(mid)
                     row = [lv, mid, int(not levels)]
@@ -11291,7 +11288,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             changes['oab'] = list(dict.fromkeys(x for x in old if x and x not in ('—', '--', '-')))
         if in_black2:
             previous = []
-            for method, param, target in struct.iter_unpack('<HHH', original_evos.files[sid][:42]):
+            for method, param, target in struct.iter_unpack('<HHH', original_evos.files[rom_species][:42]):
                 if not method or not target:
                     continue
                 label = {2: 'Friendship (Day)', 5: 'Trade', 6: 'Trade'}.get(method)
@@ -11299,19 +11296,19 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 if method == 6:
                     label += ' · ' + lut.item_names[param]
                 previous.append(f'{label} → {canonical_species_name(lut.species_names[target])}')
-            if set(previous) != set(evo_out.get(pidx, [])):
+            if set(previous) != set(evo_out.get(personal_index, [])):
                 changes['evoBefore'] = previous
-                changes['evoAfter'] = evo_out.get(pidx, [])
+                changes['evoAfter'] = evo_out.get(personal_index, [])
 
-        # Complete TM01-TM95 compatibility bits from a/0/1/6[pidx] @ 0x28..0x37
-        raw_p = bytes(n016_rx.files[pidx])
+        # Complete TM01-TM95 compatibility bits from a/0/1/6[personal_index] @ 0x28..0x37
+        raw_p = bytes(n016_rx.files[personal_index])
         tm_bits_std = []
         if len(raw_p) >= 0x38:
             for bit in range(95):
                 if bit in bit_to_tm_std and (raw_p[0x28 + (bit // 8)] & (1 << (bit % 8))):
                     tm_bits_std.append(bit)
         # Complete TM96-TM125 compatibility from TML1 (a/0/2/5[1535])
-        ext_mids = read_tml1_compat(tml1_raw, pidx, ext_tm_bit_map)
+        ext_mids = read_tml1_compat(tml1_raw, personal_index, ext_tm_bit_map)
         tm_bits_ext = sorted(ext_tm_bit_map[m] for m in ext_mids if m in ext_tm_bit_map and ext_tm_bit_map[m] in bit_to_tm_ext)
 
         # Static / Gift / Ultra Space + Complete Wild & Grotto locations (with direct jump anchors!)
@@ -11359,7 +11356,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
 
         static_locs = [_attach_static_anchor(x, norm_key(nm), fm) for x in sp_static_locs.get((norm_key(nm), fm), [])]
         wild_locs = sp_wild_locs.get((norm_key(nm), fm), [])
-        mega_info = mega_by_key.get((sid, fm))
+        mega_info = mega_by_key.get((rom_species, fm))
         if mega_info:
             stone_nm = lut.item_names[mega_info['item_id']]
             stone_anc = f'ki-{norm_key(stone_nm)}' if norm_key(stone_nm) else 'app-megastones'
@@ -11367,7 +11364,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             if mega_loc not in static_locs:
                 static_locs.insert(0, mega_loc)
         locs = static_locs + [w for w in wild_locs if w not in static_locs]
-        # Bulbapedia-style Biology / Training / Breeding fields directly from compiled a/0/1/6[pidx]
+        # Bulbapedia-style Biology / Training / Breeding fields directly from compiled a/0/1/6[personal_index]
         bio_info = [0, 0, 0, 0, 70, 0, 127, 20, 0, 0, '', []]
         if len(raw_p) >= 40:
             _cr = raw_p[8]
@@ -11388,18 +11385,18 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                         _wi_list.append([_wnm, _wi_pct, _wik])
             bio_info = [_ht, _wt, _cr, _bx, _fr, _xg, _gr, _ec, _eg1, _eg2, ', '.join(_ev_parts) or 'None', _wi_list]
         # Evolutions
-        evos = evo_in.get(pidx, []) + evo_out.get(pidx, [])
+        evos = evo_in.get(personal_index, []) + evo_out.get(personal_index, [])
 
         # Display label for forms (unified across Pokédex, Encounters, Trainers, Grottos & Legendaries!)
-        disp_name = _form_disp_name(sid, full_nm, fm)
+        disp_name = _form_disp_name(rom_species, full_nm, fm)
         if mega_info:
             mega_ab_nm = lut.ability_names[mega_info['ability_id']]
             ab_names = [mega_ab_nm, '', '']
 
-        egg_mids = [m for m in egg_moves_by_sp.get(sid, []) if m in move_meta_js]
-        is_special_src = 1 if (sid in LEGENDARY_SPECIES_IDS or (static_locs and not mega_info)) else 0
-        skey = get_rom_mon_key(sid, fm, ensure_shiny=True) or mon_sprite_key(nm, fm, '')
-        dex_desc, dex_cat, dex_src_game = get_dex_desc_and_cat(sid, fm, nm)
+        egg_mids = [m for m in egg_moves_by_sp.get(rom_species, []) if m in move_meta_js]
+        is_special_src = 1 if (rom_species in LEGENDARY_SPECIES_IDS or (static_locs and not mega_info)) else 0
+        skey = get_rom_mon_key(rom_species, fm, ensure_shiny=True) or mon_sprite_key(nm, fm, '')
+        dex_desc, dex_cat, dex_src_game = get_dex_desc_and_cat(rom_species, fm)
 
         # Battle-only / temporary forms (Megas, Primals, Ultra, Crowned, Terastal/Stellar, mid-battle form changes)
         # do not register as separate Pokédex species catches and should never show a Caught checkmark!
@@ -11424,14 +11421,14 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             (964, 1),                           # Palafin Hero
             (1024, 1), (1024, 2),               # Terapagos Terastal & Stellar
         }
-        is_mega_flag = 1 if (mega_info or (_nat, fm) in {(384, 1), (718, 5)}) else 0
-        is_non_trackable = 1 if (is_mega_flag or (_nat, fm) in _TEMP_NO_DEX_FORMS) else 0
+        is_mega_flag = 1 if (mega_info or (national_dex, fm) in {(384, 1), (718, 5)}) else 0
+        is_non_trackable = 1 if (is_mega_flag or (national_dex, fm) in _TEMP_NO_DEX_FORMS) else 0
 
         dex_json_records.append({
-            'rx': route_species.get(sid, lut.species_names[sid]),
-            'wildSplit': first_wild.get((sid, fm)),
-            'i': pidx,
-            'd': _nat,
+            'rx': route_species.get(rom_species, lut.species_names[rom_species]),
+            'wildSplit': first_wild.get((rom_species, fm)),
+            'i': personal_index,
+            'd': national_dex,
             'f': fm,
             'm': is_mega_flag,
             **({'nt': 1} if is_non_trackable else {}),
@@ -11548,7 +11545,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         dex_json_records=dex_json_records,
         mega_form_by_sp_item=mega_form_by_sp_item,
         read_personal=read_personal,
-        get_personal_entry_idx=get_personal_entry_idx,
+        personal_index_for=personal_index_for,
         norm_key=norm_key,
         item_img_tag=item_img_tag,
         mon_img_tag=mon_img_tag,

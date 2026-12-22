@@ -32,7 +32,7 @@
   import * as Table from '$lib/components/ui/table';
   import { loadFacilities, loadTutors } from '$lib/extras-data';
   import type { TutorMoveEntry } from '$lib/extras-data';
-  import { loadCore, loadDex, DEX_BY_I } from '../lib/data';
+  import { loadCore, loadDex, DEX_BY_PERSONAL_INDEX } from '../lib/data';
   import { TYPES, loadSpritePack } from '../lib/assets';
   import { appState } from '../lib/state.svelte';
   import { tick } from 'svelte';
@@ -186,7 +186,7 @@
       move,
       nameLower: move.name.toLowerCase(),
       locationLower: move.location.toLowerCase(),
-      compatLower: move.compat.map((pidx) => (DEX_BY_I[pidx]?.n || '').toLowerCase()),
+      compatLower: move.compat.map((personalIndex) => (DEX_BY_PERSONAL_INDEX[personalIndex]?.n || '').toLowerCase()),
     }));
   });
 
@@ -239,8 +239,8 @@
       .trim();
   }
 
-  function openMon(pidx: number): void {
-    guideWindow().openDexModal?.(pidx);
+  function openMon(personalIndex: number): void {
+    guideWindow().openDexModal?.(personalIndex);
   }
 
   function openMove(mid: number): void {
@@ -570,7 +570,7 @@
                           <div class="py-2 text-xs leading-relaxed">
                             <b>{name}</b> <span class="text-muted-foreground font-mono">#{tid}</span>
                             <div class="text-muted-foreground">
-                              {ids.map((id) => DEX_BY_I[id]?.n ?? '#' + id).join(', ')}
+                              {ids.map((id) => DEX_BY_PERSONAL_INDEX[id]?.n ?? '#' + id).join(', ')}
                             </div>
                           </div>
                         {/each}
@@ -579,7 +579,7 @@
                   {/if}
                   <div class="rt-party fac-party-grid grid grid-cols-1 gap-px bg-[var(--border)]">
                     {#each tr.mons as m, mi (`${tr.id}-${mi}-${m.i}`)}
-                      {@const p = DEX_BY_I[m.i]}
+                      {@const p = DEX_BY_PERSONAL_INDEX[m.i]}
                       {@const stats = facComputedStats(p?.st, m.lv, m.nat)}
                       <TeamMemberCard
                         species={p}

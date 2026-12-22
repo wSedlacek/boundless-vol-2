@@ -2753,7 +2753,7 @@ index 966bed2..6d3a5cd 100644
          }
 -        if (species > SPECIES_GENESECT) {
 +        if (species > SPECIES_GENESECT &&
-+            !(species >= BB2_EXT_SPECIES_FIRST && species <= BB2_EXT_SPECIES_LAST)) {
++            !rom_species_is_extended(species)) {
              pkm->base.contentBuffer.chunks[0].rawData[0x16] = 0xff;
              pkm->base.contentBuffer.chunks[0].rawData[0x17] = 0xff;
          }

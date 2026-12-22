@@ -4,6 +4,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "species_ids.h"
+
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
@@ -200,9 +202,6 @@ static inline u32 dn_umod32(u32 num, u32 den) {
 #define BB2_DEXNAV_MAX_SPECIES_INDEX 0x04FFu
 #define BB2_DEXNAV_OFF_CHAIN_SP      0x0A00u
 #define BB2_DEXNAV_OFF_CHAIN_CNT     0x0A02u
-
-/* BB2 v1.1.0 AL[4] extended species display number table (internal 710..1085 -> NatDex#) */
-#define BB2_AL4_EXT_DISP_NUM_TABLE   0x022069E8u
 
 /* Hardware MMIO registers */
 #define REG_GX_BLDCNT                (*(volatile u16 *)0x04000050u)

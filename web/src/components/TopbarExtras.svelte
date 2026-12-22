@@ -23,7 +23,7 @@
   import * as Popover from '$lib/components/ui/popover';
 
   interface MiniPartyMon {
-    pidx: number;
+    personalIndex: number;
     name: string;
     level: number;
     gender?: number;
@@ -353,7 +353,7 @@
                 if (guideWindow().pfOpenPartyMonDetails) {
                   guideWindow().pfOpenPartyMonDetails?.(slot);
                 } else {
-                  guideWindow().openDexModal?.(mon.pidx);
+                  guideWindow().openDexModal?.(mon.personalIndex);
                 }
               }}
               title="Inspect {mon.name}{formatGenderSuffix(mon.gender)} (Lv {mon.level})"

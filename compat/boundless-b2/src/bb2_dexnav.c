@@ -1,11 +1,11 @@
 #include "bb2_dexnav.h"
+#include "bb2_species_ids.h"
 #include "bb2_collection.h"
 #include "bb2_compat.h"
 #include "bb2_ext_save.h"
 #include "bb2_overworld.h"
 #ifdef __3DS__
 #include <nitro_port_otel.h>
-extern uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
 #endif
 
 #include "types.h"
@@ -593,14 +593,14 @@ void bb2_dexnav_start_search_spot(Field *field, EncounterSystem *enc_sys)
 #ifdef __3DS__
     {
         NitroOtelAttr attrs[4];
-        uint16_t sp = LiveSyncExt_NormalizeSpecies(dn->species);
+        uint16_t nationalDex = bb2_rom_species_to_national_dex(dn->species);
         NitroOtel_AttrStr(&attrs[0], "game.dexnav.event", "search_start");
-        NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)sp);
+        NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)nationalDex);
         NitroOtel_AttrInt(&attrs[2], "game.pokemon.form", (int64_t)dn->form);
         NitroOtel_AttrInt(&attrs[3], "game.pokemon.level", (int64_t)dn->rolled_lv);
         NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.dexnav", attrs, 4u,
                                 "dexnav search spot species=%u form=%u lv=%u",
-                                (unsigned)sp, (unsigned)dn->form, (unsigned)dn->rolled_lv);
+                                (unsigned)nationalDex, (unsigned)dn->form, (unsigned)dn->rolled_lv);
     }
 #endif
 
@@ -788,17 +788,17 @@ void bb2_dexnav_on_gen_wilds(const EncounterManager *manager, WildPkmParam *para
 #ifdef __3DS__
     {
         NitroOtelAttr attrs[6];
-        uint16_t normSp = LiveSyncExt_NormalizeSpecies(sp);
+        uint16_t nationalDex = bb2_rom_species_to_national_dex(sp);
         uint16_t chain = (buf != NULL) ? rd16le(buf + BB2_DEXNAV_OFF_CHAIN_CNT) : 0u;
         NitroOtel_AttrStr(&attrs[0], "game.dexnav.event", "encounter");
-        NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)normSp);
+        NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)nationalDex);
         NitroOtel_AttrInt(&attrs[2], "game.pokemon.level", (int64_t)dn->rolled_lv);
         NitroOtel_AttrInt(&attrs[3], "game.dexnav.chain", (int64_t)chain);
         NitroOtel_AttrBool(&attrs[4], "game.pokemon.shiny", dn->rolled_shiny ? 1 : 0);
         NitroOtel_AttrBool(&attrs[5], "game.dexnav.hidden_ability", dn->rolled_ha ? 1 : 0);
         NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_DEBUG, "game.dexnav", attrs, 6u,
                                 "dexnav encounter species=%u lv=%u chain=%u shiny=%u ha=%u",
-                                (unsigned)normSp, (unsigned)dn->rolled_lv, (unsigned)chain,
+                                (unsigned)nationalDex, (unsigned)dn->rolled_lv, (unsigned)chain,
                                 dn->rolled_shiny ? 1u : 0u, dn->rolled_ha ? 1u : 0u);
     }
 #endif

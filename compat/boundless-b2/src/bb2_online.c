@@ -3,23 +3,20 @@
  *
  * Overrides weak OnlineExt_* hooks from src/system/online_game.c so Boundless
  * Black 2 Mystery Gift Wonder Cards, Dream Radar, GTS, Wonder Trade, and Direct
- * Trades resolve National Dex Gen 6-9 IDs (650..1025) to Boundless internal
- * species IDs (710..1085) and allow expanded items/Mega Stones (1..1178) and moves.
+ * Trades convert National Dex numbers to Boundless ROM species IDs and allow expanded items/Mega Stones (1..1178) and moves.
  */
 
 #include <stdint.h>
-#include "bb2_ext_save.h"
-
-extern uint16_t bb2_natdex_to_internal_species(uint16_t natdex);
+#include "bb2_species_ids.h"
 
 uint16_t OnlineExt_MaxSpecies(void)
 {
-    return BB2_EXT_SPECIES_LAST; /* 1085 */
+    return ROM_SPECIES_EXT_LAST;
 }
 
-uint16_t OnlineExt_ResolveSpecies(uint16_t species)
+uint16_t OnlineExt_NationalDexToRomSpecies(uint16_t nationalDex)
 {
-    return bb2_natdex_to_internal_species(species);
+    return bb2_national_dex_to_rom_species(nationalDex);
 }
 
 uint16_t OnlineExt_MaxItem(void)

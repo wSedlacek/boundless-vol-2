@@ -1,4 +1,4 @@
-import { DEX_BY_I, MAPS_META, ensureCoreLoaded } from './data';
+import { DEX_BY_PERSONAL_INDEX, MAPS_META, ensureCoreLoaded } from './data';
 import { staticLocation } from './static-encounters';
 
 /**
@@ -8,7 +8,7 @@ import { staticLocation } from './static-encounters';
  */
 
 export const encounterHint = (id: number, level: number, zone: string): string => {
-  const locations: Array<string> = DEX_BY_I[id]?.lc ?? [];
+  const locations: Array<string> = DEX_BY_PERSONAL_INDEX[id]?.lc ?? [];
   const matches = locations.flatMap((raw) => {
     const entry = staticLocation(raw);
     return entry?.level === level ? [entry] : [];

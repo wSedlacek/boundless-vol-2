@@ -145,7 +145,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
   const {
     PF_DATA,
     DEX,
-    DEX_BY_I,
+    DEX_BY_PERSONAL_INDEX,
     MON_IMG,
     ITEM_ICONS = {},
     MOVES,
@@ -308,7 +308,7 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     const foeChips: LiveOpponent[] = foesRaw.slice(0, 6).flatMap((opp, index) => {
       const key = keys[index];
       const keyMon = key ? mons.get(key) : undefined;
-      const mon = opp ? dexLookup(opp.species, opp.form || 0) : keyMon ? DEX_BY_I[keyMon.i] : null;
+      const mon = opp ? dexLookup(opp.species, opp.form || 0) : keyMon ? DEX_BY_PERSONAL_INDEX[keyMon.i] : null;
       if (!mon) {
         return [];
       }
@@ -1491,8 +1491,8 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
     _plannerCombo?.focus();
   };
 
-  window.pfAddManualPartyByIdx = function pfAddManualPartyByIdx(pidx: number): void {
-    const p = DEX_BY_I[Number(pidx)];
+  window.pfAddManualPartyByIdx = function pfAddManualPartyByIdx(personalIndex: number): void {
+    const p = DEX_BY_PERSONAL_INDEX[Number(personalIndex)];
     if (!p) {
       return;
     }
@@ -2075,9 +2075,9 @@ export function createTeamBoxesController(ctx: ProfileRuntimeCtx): TeamBoxesCont
         mode: 'species',
         clearOnSelect: true,
         placeholder: 'Add Pokémon to Planner…',
-        onSelect: (pidx) => {
-          if (pidx) {
-            window.pfAddManualPartyByIdx?.(Number(pidx));
+        onSelect: (personalIndex) => {
+          if (personalIndex) {
+            window.pfAddManualPartyByIdx?.(Number(personalIndex));
           }
         },
       });

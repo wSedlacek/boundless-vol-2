@@ -797,7 +797,7 @@ export function createModalCatalogController(
     if (!it) {
       return;
     }
-    const [nm, prRx, prBs, desc, srcs, tmMid, megaPidx] = it;
+    const [nm, prRx, prBs, desc, srcs, tmMid, megaPersonalIndex] = it;
     const ic = ITEM_ICONS[ik]
       ? `<div class="gm-item-ped w-13 h-13 rounded-[6px] shrink-0 bg-[var(--background)] border border-border flex items-center justify-center"><img src="${ITEM_ICONS[ik]}" alt="${esc(nm)}" decoding="sync"></div>`
       : '';
@@ -808,7 +808,7 @@ export function createModalCatalogController(
           : `<span class="gm-meta-pill is-price">₽${prRx.toLocaleString()}</span>`
         : '<span class="gm-meta-pill is-muted">World / Event Only</span>';
     let extraHtml = '';
-    const mp = megaPidx && summaryFor(megaPidx);
+    const mp = megaPersonalIndex && summaryFor(megaPersonalIndex);
     if (mp) {
       const mUri = MON_IMG[mp.s] || '';
       extraHtml +=

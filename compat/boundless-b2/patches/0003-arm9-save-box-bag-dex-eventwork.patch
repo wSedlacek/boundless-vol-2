@@ -552,7 +552,7 @@ index fed4bf8..7cae607 100644
      int entry = getIndexNumberOfPkmForm(species);
      PersonalData *personal;
  
-+    if (bb2_dex_is_ext_species(species)) {
++    if (rom_species_is_extended(species)) {
 +        u16 df = bb2_dex_ext_get_displayed_form(species);
 +        *form = (df != 0xFFFFu) ? df : 0;
 +        *sex = GENDER_MALE;
@@ -595,7 +595,7 @@ index fed4bf8..7cae607 100644
      }
 +    bb2_register_ext_form(pokedex, pkm);
      species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
-+    if (bb2_dex_is_ext_species(species)) {
++    if (rom_species_is_extended(species)) {
 +        bb2_regist_ext_species(pokedex, pkm, TRUE);
 +        PokemonParty_EncryptPkm(pkm, wasEncrypted);
 +        return;
@@ -607,7 +607,7 @@ index fed4bf8..7cae607 100644
  }
  
  BOOL PokemonDex_IsCaught(PokemonDexSave *pokedex, u16 species) {
-+    if (bb2_dex_is_ext_species(species)) {
++    if (rom_species_is_extended(species)) {
 +        return bb2_dex_ext_get_bit(species, 0u) ? TRUE : FALSE;
 +    }
      if (PML_PkmIsBadMonsNumber(species)) {
@@ -619,8 +619,8 @@ index fed4bf8..7cae607 100644
  
 -    for (i = 1; i <= SPECIES_GENESECT; i++) {
 -        if (PokemonDex_IsCaught(pokedex, i) == TRUE) {
-+    for (i = 1; i <= (int)BB2_NATDEX_MAX; i++) {
-+        if (PokemonDex_IsCaught(pokedex, bb2_dex_natdex_to_species((u16)i)) == TRUE) {
++    for (i = 1; i <= (int)NATIONAL_DEX_LAST; i++) {
++        if (PokemonDex_IsCaught(pokedex, rom_species_at((u16)i)) == TRUE) {
              count++;
          }
      }
@@ -630,7 +630,7 @@ index fed4bf8..7cae607 100644
      }
 +    bb2_register_ext_form(pokedex, pkm);
      species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
-+    if (bb2_dex_is_ext_species(species)) {
++    if (rom_species_is_extended(species)) {
 +        bb2_regist_ext_species(pokedex, pkm, FALSE);
 +        PokemonParty_EncryptPkm(pkm, wasEncrypted);
 +        return;
@@ -642,7 +642,7 @@ index fed4bf8..7cae607 100644
  BOOL PokemonDex_IsSeen(PokemonDexSave *pokedex, u16 species) {
      u32 i;
  
-+    if (bb2_dex_is_ext_species(species)) {
++    if (rom_species_is_extended(species)) {
 +        for (i = 1u; i <= 4u; i++) {
 +            if (bb2_dex_ext_get_bit(species, i)) {
 +                return TRUE;
@@ -659,8 +659,8 @@ index fed4bf8..7cae607 100644
  
 -    for (i = 1; i <= SPECIES_GENESECT; i++) {
 -        if (PokemonDex_IsSeen(pokedex, i) == TRUE) {
-+    for (i = 1; i <= (int)BB2_NATDEX_MAX; i++) {
-+        if (PokemonDex_IsSeen(pokedex, bb2_dex_natdex_to_species((u16)i)) == TRUE) {
++    for (i = 1; i <= (int)NATIONAL_DEX_LAST; i++) {
++        if (PokemonDex_IsSeen(pokedex, rom_species_at((u16)i)) == TRUE) {
              count++;
          }
      }
@@ -668,7 +668,7 @@ index fed4bf8..7cae607 100644
  BOOL PokemonDex_HasSeenVariant(PokemonDexSave *pokedex, u16 species, u32 sex, BOOL rare, u32 form) {
      int index;
  
-+    if (bb2_dex_is_ext_species(species)) {
++    if (rom_species_is_extended(species)) {
 +        if (bb2_dex_get_ext_form_count(species) != 0) {
 +            return bb2_dex_ext_has_seen_form(species, form, rare != FALSE) ? TRUE : FALSE;
 +        }
@@ -696,8 +696,8 @@ index fed4bf8..7cae607 100644
  
 -    for (i = 1; i <= SPECIES_GENESECT; i++) {
 -        if (PokemonDex_IsCaught(pokedex, i) == TRUE && PML_PkmIsNationalDexExclude(i) == TRUE) {
-+    for (i = 1; i <= (int)BB2_NATDEX_MAX; i++) {
-+        u16 sp = bb2_dex_natdex_to_species((u16)i);
++    for (i = 1; i <= (int)NATIONAL_DEX_LAST; i++) {
++        u16 sp = rom_species_at((u16)i);
 +        if (PokemonDex_IsCaught(pokedex, sp) == TRUE && PML_PkmIsNationalDexExclude(sp) == TRUE) {
              count++;
          }

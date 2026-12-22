@@ -774,23 +774,23 @@ def extract_mega_entries_from_bulbapedia(
 def extract_bb2_entries(sp_names: dict[int, str]) -> list[tuple[int, str, str, str, str, int, str, str]]:
     if not BB2_ROM.is_file():
         return []
-    from tools.vol2.vol2_lib import BB2Lookup, build_sid_nat_dex_maps
+    from tools.vol2.vol2_lib import BB2Lookup, species_ids_from_rom
     rom = ndspy.rom.NintendoDSRom.fromFile(str(BB2_ROM))
-    sid_to_nat, _ = build_sid_nat_dex_maps(BB2Lookup(rom), ROOT)
+    species_ids = species_ids_from_rom(BB2Lookup(rom))
     n002 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/0/2')])
     desc_442 = decode_gen5_text(bytes(n002.files[442]))
     rows = []
-    # Base species 710..1085 -> exact National Dex via verified bijection (NOT sid - 60!)
-    for sid in range(710, 1086):
-        nat = sid_to_nat[sid]
-        idx = sid + 23
+    # Base species 710..1085 -> exact National Dex via verified bijection
+    for rom_species in range(710, 1086):
+        nat = species_ids.to_national_dex(rom_species)
+        idx = rom_species + 23
         if idx < len(desc_442):
             txt = clean_flavor_text(desc_442[idx], sp_names.get(nat, ''))
             if txt and txt not in ('-', '---', '-----'):
                 rows.append((nat, sp_names.get(nat, f'Species#{nat}'), '', 'bb2_base', 'Boundless Black 2', 9, txt, 'bb2_rom'))
     # Alternate / regional / Mega form entries (1109..1270)
     for fsp, ff0, fcnt, fbase in BB2_DEX_FORM_RUNS:
-        nat = sid_to_nat.get(fsp, fsp)
+        nat = species_ids.to_national_dex(fsp)
         for fi in range(fcnt):
             fm = ff0 + fi
             idx = 1109 + fbase + fi
@@ -1009,19 +1009,19 @@ def update_megas_in_db_json() -> None:
     rom_path = BB2_ROM if BB2_ROM.is_file() else (ROOT / 'roms' / 'boundless_black2_vol1.nds')
     forms_out: dict[str, dict] = {}
     if rom_path.is_file():
-        from tools.vol2.vol2_lib import BB2Lookup, build_sid_nat_dex_maps
+        from tools.vol2.vol2_lib import BB2Lookup, species_ids_from_rom
         rom = ndspy.rom.NintendoDSRom.fromFile(str(rom_path))
         lut = BB2Lookup(rom)
-        sid_to_nat, _ = build_sid_nat_dex_maps(lut, ROOT)
+        species_ids = species_ids_from_rom(lut)
         n002 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/0/2')])
         f450 = decode_gen5_text(bytes(n002.files[450]))
 
-        run_species_by_dex = {sid_to_nat[sp]: sp_names[sid_to_nat[sp]] for sp, _, _, _ in BB2_DEX_FORM_RUNS}
+        run_species_by_dex = {species_ids.to_national_dex(sp): sp_names[species_ids.to_national_dex(sp)] for sp, _, _, _ in BB2_DEX_FORM_RUNS}
         wt_by_dex = _fetch_bulbapedia_wikitexts(run_species_by_dex)
         parsed_by_dex = {d: _parse_bulbapedia_dex_section(wt) for d, wt in wt_by_dex.items()}
 
         for sp, f0, fcnt, sbase in BB2_DEX_FORM_RUNS:
-            nat = sid_to_nat[sp]
+            nat = species_ids.to_national_dex(sp)
             fd = {k: v for k, v in parsed_by_dex.get(nat, {}).items() if k}
             for fi in range(fcnt):
                 fm = f0 + fi

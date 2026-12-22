@@ -215,7 +215,7 @@ def _norm_name(name: str) -> str:
     return re.sub(r'[^a-z0-9]+', '', name.lower())
 
 
-def _resolve_species(name: str, species_id_fn: Callable[[str], int]) -> tuple[int, int] | None:
+def _resolve_species(name: str, rom_species_fn: Callable[[str], int]) -> tuple[int, int] | None:
     lookup = name
     fm = 0
     low = lookup.lower()
@@ -226,10 +226,10 @@ def _resolve_species(name: str, species_id_fn: Callable[[str], int]) -> tuple[in
         lookup = lookup.split(' ', 2)[-1]
         fm = 5
     try:
-        return int(species_id_fn(lookup)), fm
+        return int(rom_species_fn(lookup)), fm
     except Exception:
         try:
-            return int(species_id_fn(name)), fm
+            return int(rom_species_fn(name)), fm
         except Exception:
             return None
 
@@ -251,7 +251,7 @@ def build_special_spread_plan(
     maps_manifest: list[dict],
     curated_by_ch: dict[str, list[dict]],
     script_events: list[dict],
-    species_id_fn: Callable[[str], int],
+    rom_species_fn: Callable[[str], int],
     trade_zid_map: dict[int, int],
     compiled_trades: list[dict],
     interior_manifest: Iterable[dict] | None = None,
@@ -273,12 +273,12 @@ def build_special_spread_plan(
     curated_names = set(curated_name_keys or ())
     for ch_id, gifts in curated_by_ch.items():
         for g in gifts:
-            sid, fm = int(g['species_id']), int(g.get('form', 0))
-            curated_keys.add((sid, fm))
+            rom_species, fm = int(g['rom_species']), int(g.get('form', 0))
+            curated_keys.add((rom_species, fm))
             if g.get('choice_group') or 'STARTER CHOICE' in str(g.get('badge', '')).upper():
-                curated_anchor_hint[(sid, fm)] = 'gift-choice-unova-starter'
+                curated_anchor_hint[(rom_species, fm)] = 'gift-choice-unova-starter'
             else:
-                curated_anchor_hint[(sid, fm)] = f'gift-{sid}-{fm}'
+                curated_anchor_hint[(rom_species, fm)] = f'gift-{rom_species}-{fm}'
             # Headline like "Cosmog → Solgaleo / Lunala" / "Deerling → Sawsbuck"
             head = str(g.get('headline', '')).split('→')[0].split('/')[0].strip()
             head = re.sub(r"^(AZ's|Bill's|Amanita's|Benga's|Partner)\s+", '', head, flags=re.IGNORECASE)
@@ -292,8 +292,8 @@ def build_special_spread_plan(
     used_anchors: set[str] = set()
     pages_by_sp: dict[tuple[int, int], str] = {}
 
-    def alloc_anchor(prefix: str, sid: int, fm: int) -> str:
-        base = f'{prefix}-{sid}-{fm}'
+    def alloc_anchor(prefix: str, rom_species: int, fm: int) -> str:
+        base = f'{prefix}-{rom_species}-{fm}'
         anc = base
         n = 2
         while anc in used_anchors:
@@ -308,23 +308,23 @@ def build_special_spread_plan(
         if place_zid != zid:
             exclude_by_zid[place_zid].add(key)
 
-    def is_curated(sid: int, fm: int, name: str) -> bool:
-        if (sid, fm) in curated_keys:
+    def is_curated(rom_species: int, fm: int, name: str) -> bool:
+        if (rom_species, fm) in curated_keys:
             return True
         return (_norm_name(name), fm) in curated_names
 
-    def curated_anchor(sid: int, fm: int, name: str) -> str:
-        if (sid, fm) in curated_anchor_hint:
-            return curated_anchor_hint[(sid, fm)]
-        # Name-matched curated (e.g. Cosmog ROM id ≠ CHAPTER_GIFT_PAGES species_id)
+    def curated_anchor(rom_species: int, fm: int, name: str) -> str:
+        if (rom_species, fm) in curated_anchor_hint:
+            return curated_anchor_hint[(rom_species, fm)]
+        # Name-matched curated (e.g. Cosmog ROM id ≠ CHAPTER_GIFT_PAGES rom_species)
         for ch_gifts in curated_by_ch.values():
             for g in ch_gifts:
                 head = str(g.get('headline', '')).split('→')[0].split('/')[0].strip()
                 head = re.sub(r"^(AZ's|Bill's|Amanita's|Benga's|Partner)\s+", '', head, flags=re.IGNORECASE)
                 head = head.replace('Eternal Flower ', '').replace('Cap ', '').replace('HA ', '')
                 if _norm_name(head) == _norm_name(name) and int(g.get('form', 0)) == fm:
-                    return f'gift-{int(g["species_id"])}-{fm}'
-        return f'gift-{sid}-{fm}'
+                    return f'gift-{int(g["rom_species"])}-{fm}'
+        return f'gift-{rom_species}-{fm}'
 
     all_maps: list[dict] = list(maps_manifest) + list(interior_manifest or [])
 
@@ -346,11 +346,11 @@ def build_special_spread_plan(
             first_ids: list[tuple[int, int]] = []
             resolved_entries: list[dict[str, Any]] = []
             for ent in entries:
-                resolved = _resolve_species(ent['name'], species_id_fn)
+                resolved = _resolve_species(ent['name'], rom_species_fn)
                 if not resolved:
                     continue
-                sid, fm = resolved
-                first_ids.append((sid, fm))
+                rom_species, fm = resolved
+                first_ids.append((rom_species, fm))
                 resolved_entries.append(ent)
                 add_exclude(zid, place_zid, ent['name'], fm)
                 lookup = ent['name']
@@ -361,7 +361,7 @@ def build_special_spread_plan(
             if not first_ids:
                 continue
 
-            if all(is_curated(sid, fm, ent['name']) for (sid, fm), ent in zip(first_ids, resolved_entries)):
+            if all(is_curated(rom_species, fm, ent['name']) for (rom_species, fm), ent in zip(first_ids, resolved_entries)):
                 if len(first_ids) > 1 and all(
                     curated_anchor_hint.get(sf, '').startswith('gift-choice-')
                     for sf in first_ids
@@ -374,23 +374,23 @@ def build_special_spread_plan(
                 continue
 
             anchor_for_pin = ''
-            for ent, (sid, fm) in zip(resolved_entries, first_ids):
-                if is_curated(sid, fm, ent['name']):
-                    anc = curated_anchor(sid, fm, ent['name'])
-                    pages_by_sp.setdefault((sid, fm), anc)
+            for ent, (rom_species, fm) in zip(resolved_entries, first_ids):
+                if is_curated(rom_species, fm, ent['name']):
+                    anc = curated_anchor(rom_species, fm, ent['name'])
+                    pages_by_sp.setdefault((rom_species, fm), anc)
                     if not anchor_for_pin:
                         anchor_for_pin = anc
                     continue
-                if (sid, fm) in pages_by_sp:
-                    anc = pages_by_sp[(sid, fm)]
+                if (rom_species, fm) in pages_by_sp:
+                    anc = pages_by_sp[(rom_species, fm)]
                     if not anchor_for_pin:
                         anchor_for_pin = anc
                     continue
 
                 kind = ent['kind']
                 prefix = 'static' if kind == 'static' else 'gift'
-                anc = alloc_anchor(prefix, sid, fm)
-                pages_by_sp[(sid, fm)] = anc
+                anc = alloc_anchor(prefix, rom_species, fm)
+                pages_by_sp[(rom_species, fm)] = anc
                 if not anchor_for_pin:
                     anchor_for_pin = anc
 
@@ -429,9 +429,9 @@ def build_special_spread_plan(
                     when_txt = hint or availability
                     avail_txt = availability if hint else ''
                 page = {
-                    'species_id': sid,
+                    'rom_species': rom_species,
                     'form': fm,
-                    'evo_sid': sid,
+                    'evo_rom_species': rom_species,
                     'evo_fm': fm,
                     'level': lv if lv > 0 else 1,
                     'badge': f'{kind_title} · {display_zone.upper()}',

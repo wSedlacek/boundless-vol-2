@@ -1231,7 +1231,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
       continue;
     }
 
-    const [nm, prRx, , desc, , tmMid, megaPidx] = it;
+    const [nm, prRx, , desc, , tmMid, megaPersonalIndex] = it;
     const nameStr = String(nm);
     const srcList: Array<string> = itemSources(ik, it);
 
@@ -1246,7 +1246,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
       (Number(tmMid) > 0 ? moveToTmLocation.get(Number(tmMid)) || '' : '');
 
     const isTm = /^(TM|HM)\d+/i.test(nameStr);
-    const isMegaStone = Number(megaPidx) > 0;
+    const isMegaStone = Number(megaPersonalIndex) > 0;
 
     let tmMoveName = '';
     const tmMoveRow = Number(tmMid) > 0 ? input.moves?.[String(tmMid)] : undefined;

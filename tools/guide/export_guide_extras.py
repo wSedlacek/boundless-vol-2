@@ -23,6 +23,7 @@ if str(REPO) not in sys.path:
 import ndspy.codeCompression
 import ndspy.narc
 import ndspy.rom
+from tools.species_ids import SpeciesIds
 from tools.vol2.vol2_lib import BB2Lookup, decode_gen5_text, norm_key
 
 # Exact BW2 60 Shard Tutor bit positions, move IDs, shard colors, and costs (verified vs a/0/1/6)
@@ -449,8 +450,8 @@ def load_latest_json(pattern: str) -> dict | list:
 
 def build_tutors_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list[dict], moves_db: dict) -> dict:
     n016 = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/1/6")])
-    valid_pidx = {int(d["i"]): d for d in dex}
-    # Map speciesId -> list of non-mega pidx for scripted tutors (Meloetta 648, Keldeo 647)
+    dex_by_personal_index = {int(d["i"]): d for d in dex}
+    # Map rom_species -> list of non-mega personal_index for scripted tutors (Meloetta 648, Keldeo 647)
     by_dexnum: dict[int, list[int]] = defaultdict(list)
     for d in dex:
         if not d.get("m"):
@@ -463,16 +464,16 @@ def build_tutors_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list[di
     for color, location, offset, entries in SHARD_TUTORS:
         for bit_idx, move_id, cost in entries:
             compat: list[int] = []
-            for pidx in sorted(valid_pidx.keys()):
-                if pidx >= len(n016.files):
+            for personal_index in sorted(dex_by_personal_index.keys()):
+                if personal_index >= len(n016.files):
                     continue
-                raw = bytes(n016.files[pidx])
+                raw = bytes(n016.files[personal_index])
                 if len(raw) < offset + 4:
                     continue
                 mask = struct.unpack_from("<I", raw, offset)[0]
                 if mask & (1 << bit_idx):
-                    compat.append(pidx)
-                    by_mon[str(pidx)].append(move_id)
+                    compat.append(personal_index)
+                    by_mon[str(personal_index)].append(move_id)
             mv = moves_db.get(str(move_id))
             mname = mv[0] if mv else (lut.move_names[move_id] if move_id < len(lut.move_names) else f"Move #{move_id}")
             tutors_list.append({
@@ -493,24 +494,24 @@ def build_tutors_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list[di
     for bit_idx, move_id, location, note in SPECIAL_TUTORS:
         compat = []
         if bit_idx is not None:
-            for pidx in sorted(valid_pidx.keys()):
-                if pidx >= len(n016.files):
+            for personal_index in sorted(dex_by_personal_index.keys()):
+                if personal_index >= len(n016.files):
                     continue
-                raw = bytes(n016.files[pidx])
+                raw = bytes(n016.files[personal_index])
                 if len(raw) < 0x3C:
                     continue
                 mask = struct.unpack_from("<I", raw, 0x38)[0]
                 if mask & (1 << bit_idx):
-                    compat.append(pidx)
-                    by_mon[str(pidx)].append(move_id)
+                    compat.append(personal_index)
+                    by_mon[str(personal_index)].append(move_id)
         elif move_id == 547:  # Relic Song -> Meloetta
             compat = sorted(by_dexnum.get(648, []))
-            for pidx in compat:
-                by_mon[str(pidx)].append(move_id)
+            for personal_index in compat:
+                by_mon[str(personal_index)].append(move_id)
         elif move_id == 548:  # Secret Sword -> Keldeo
             compat = sorted(by_dexnum.get(647, []))
-            for pidx in compat:
-                by_mon[str(pidx)].append(move_id)
+            for personal_index in compat:
+                by_mon[str(personal_index)].append(move_id)
         mv = moves_db.get(str(move_id))
         mname = mv[0] if mv else (lut.move_names[move_id] if move_id < len(lut.move_names) else f"Move #{move_id}")
         tutors_list.append({
@@ -540,15 +541,15 @@ def build_tutors_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list[di
     }
 
 
-def decode_facility_mon_16(raw: bytes, lut: BB2Lookup, sid_to_nat: dict[int, int], pidx_by_sp_fm: dict[tuple[int, int], int]) -> dict | None:
+def decode_facility_mon_16(raw: bytes, lut: BB2Lookup, species_ids: SpeciesIds, personal_index_by_national_form: dict[tuple[int, int], int]) -> dict | None:
     if len(raw) < 16:
         return None
     sp_raw, m1, m2, m3, m4, ev_flags, nat_id, item_id, form_byte = struct.unpack_from("<HHHHHBBHB", raw, 0)
     if sp_raw <= 0:
         return None
-    sp = sid_to_nat.get(sp_raw, sp_raw)
+    sp = species_ids.to_national_dex(sp_raw)
     fm = form_byte & 0x1F
-    pidx = pidx_by_sp_fm.get((sp, fm), pidx_by_sp_fm.get((sp, 0), sp))
+    personal_index = personal_index_by_national_form.get((sp, fm), personal_index_by_national_form.get((sp, 0), sp))
     evs = [0, 0, 0, 0, 0, 0]
     bits = [i for i in range(6) if ev_flags & (1 << i)]
     if bits:
@@ -559,7 +560,7 @@ def decode_facility_mon_16(raw: bytes, lut: BB2Lookup, sid_to_nat: dict[int, int
     if item_nm in ("-----", "???", "-"):
         item_nm = ""
     return {
-        "i": pidx,
+        "i": personal_index,
         "sp": sp,
         "fm": fm,
         "lv": 50,
@@ -570,7 +571,7 @@ def decode_facility_mon_16(raw: bytes, lut: BB2Lookup, sid_to_nat: dict[int, int
     }
 
 
-def decode_std_trainer_party(hdr: bytes, pty: bytes, lut: BB2Lookup, sid_to_nat: dict[int, int], pidx_by_sp_fm: dict[tuple[int, int], int]) -> list[dict]:
+def decode_std_trainer_party(hdr: bytes, pty: bytes, lut: BB2Lookup, species_ids: SpeciesIds, personal_index_by_national_form: dict[tuple[int, int], int]) -> list[dict]:
     if len(hdr) < 4 or not pty:
         return []
     flags = hdr[0]
@@ -595,14 +596,14 @@ def decode_std_trainer_party(hdr: bytes, pty: bytes, lut: BB2Lookup, sid_to_nat:
         mvs = []
         if has_moves:
             mvs = [m for m in struct.unpack_from("<4H", pty, cur) if m > 0]
-        sp = sid_to_nat.get(sp_raw, sp_raw)
-        pidx = pidx_by_sp_fm.get((sp, fm), pidx_by_sp_fm.get((sp, 0), sp))
+        sp = species_ids.to_national_dex(sp_raw)
+        personal_index = personal_index_by_national_form.get((sp, fm), personal_index_by_national_form.get((sp, 0), sp))
         item_nm = lut.item_names[item_id] if 0 < item_id < len(lut.item_names) else ""
         if item_nm in ("-----", "???", "-"):
             item_nm = ""
         iv_est = min(31, round(iv_raw * 31 / 255))
         mons.append({
-            "i": pidx,
+            "i": personal_index,
             "sp": sp,
             "fm": fm,
             "lv": lv,
@@ -626,10 +627,7 @@ def breeding_forms(rom, pf_data):
     # AL[4] tables used by bb2_breed_find_regional and bb2_breed_find_ext_baby.
     arm9 = ndspy.codeCompression.decompress(rom.arm9)
     base, data, *_ = next(x for x in extract_autoloads(arm9) if isinstance(x, list))[4]
-    national = dict(enumerate(pf_data["sidToNat"], start=710))
-
-    def dex(species):
-        return national[species] if species >= 710 else species
+    dex = SpeciesIds.load().to_national_dex
 
     rows = {}
     for i in range(50):
@@ -637,7 +635,7 @@ def breeding_forms(rom, pf_data):
         rows[f"{dex(parent)}-{form}"] = [dex(child), inherited]
     for i in range(164):
         parent, child, check, fixed = struct.unpack_from("<4H", data, 0x02206C5C - base + 8 * i)
-        rows[f"{dex(parent)}-*"] = [dex(child), fixed, dex(check)]
+        rows[f"{dex(parent)}-*"] = [dex(child), fixed, dex(check) if check else 0]
     if len(rows) != 214 or rows.get("19-1") != [19, 1]:
         raise ValueError("Unexpected Boundless Day Care tables")
     return rows
@@ -681,7 +679,7 @@ def unpinned_pickups(rom, pf_data):
     return result
 
 
-def tower_candidates(rom, classes, sid_to_nat, pidx_by_sp_fm):
+def tower_candidates(rom, classes, species_ids, personal_index_by_national_form):
     from tools.workspace import resolve_upstream_dir
 
     rooms = resolve_upstream_dir("pokebw2") / "src/field/gimmick/gimmick_infinity_dungeon_rooms.c"
@@ -714,19 +712,18 @@ def tower_candidates(rom, classes, sid_to_nat, pidx_by_sp_fm):
         pool = set()
         for slot in struct.unpack_from(f"<{count}H", raw, 4):
             species = struct.unpack_from("<H", teams[slot])[0]
-            dex = sid_to_nat.get(species, species)
+            dex = species_ids.to_national_dex(species)
             form = teams[slot][14] & 31
-            pool.add(pidx_by_sp_fm.get((dex, form)) or pidx_by_sp_fm[dex, 0])
+            pool.add(personal_index_by_national_form.get((dex, form)) or personal_index_by_national_form[dex, 0])
         result.append([tid, int(city == "WHITE2"), areas, f"{classes[cls]} {names[tid]}", sorted(pool)])
     return result
 
 
 def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list[dict], pf_data: dict) -> dict:
-    sid_to_nat: dict[int, int] = {i: i for i in range(1, 650)}
-    sid_to_nat.update(enumerate(pf_data["sidToNat"], start=710))
-    pidx_by_sp_fm: dict[tuple[int, int], int] = {}
+    species_ids = SpeciesIds.load()
+    personal_index_by_national_form: dict[tuple[int, int], int] = {}
     for d in dex:
-        pidx_by_sp_fm[(int(d["d"]), int(d.get("f", 0)))] = int(d["i"])
+        personal_index_by_national_form[(int(d["d"]), int(d.get("f", 0)))] = int(d["i"])
 
     n002 = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/0/2")])
     tr_names = decode_gen5_text(n002.files[382])
@@ -739,7 +736,7 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
     # Decode all 1,658 Battle Subway sets once
     sub_sets: dict[int, dict] = {}
     for idx, raw in enumerate(np_sub.files):
-        m = decode_facility_mon_16(bytes(raw), lut, sid_to_nat, pidx_by_sp_fm)
+        m = decode_facility_mon_16(bytes(raw), lut, species_ids, personal_index_by_national_form)
         if m:
             sub_sets[idx] = m
 
@@ -797,7 +794,7 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
         tnm = (tr_names[tid] if tid < len(tr_names) else "").strip()
         if not tnm or tnm == "--":
             continue
-        mons = decode_std_trainer_party(hdr, pty, lut, sid_to_nat, pidx_by_sp_fm)
+        mons = decode_std_trainer_party(hdr, pty, lut, species_ids, personal_index_by_national_form)
         if not mons:
             continue
         max_lv = max(m["lv"] for m in mons)
@@ -833,7 +830,7 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
             cnm = (tr_classes[cls_id] if cls_id < len(tr_classes) else "").replace("⒆⒇ ", "").strip()
             tnm = (tr_names[tid] if tid < len(tr_names) else "").strip()
             if any(k in cnm for k in ("Leader", "Champion", "Elite Four", "Subway Boss")):
-                mons = decode_std_trainer_party(hdr, pty, lut, sid_to_nat, pidx_by_sp_fm)
+                mons = decode_std_trainer_party(hdr, pty, lut, species_ids, personal_index_by_national_form)
                 if mons:
                     key_id = f"tr-{tid}"
                     if not any(x["id"] == key_id for x in pwt_trs):
@@ -893,7 +890,7 @@ def build_facilities_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: lis
     return {
         "schema": 1,
         "venues": venues,
-        "towerPool": tower_candidates(rom, tr_classes, sid_to_nat, pidx_by_sp_fm),
+        "towerPool": tower_candidates(rom, tr_classes, species_ids, personal_index_by_national_form),
         "totalTrainers": sum(len(v["trainers"]) for v in venues),
     }
 
@@ -922,14 +919,14 @@ def evolution_item_hints():
 
 def build_wild_held_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list[dict]) -> dict:
     n016 = ndspy.narc.NARC(rom.files[rom.filenames.idOf("a/0/1/6")])
-    by_pidx: dict[str, list] = {}
+    by_personal_index: dict[str, list] = {}
     for d in dex:
         if d.get("m"):
             continue
-        pidx = int(d["i"])
-        if pidx >= len(n016.files):
+        personal_index = int(d["i"])
+        if personal_index >= len(n016.files):
             continue
-        raw = bytes(n016.files[pidx])
+        raw = bytes(n016.files[personal_index])
         if len(raw) < 18:
             continue
         i1, i2, i3 = struct.unpack_from("<HHH", raw, 12)
@@ -949,11 +946,11 @@ def build_wild_held_json(rom: ndspy.rom.NintendoDSRom, lut: BB2Lookup, dex: list
             if inm and inm not in ("???", "-----", "-"):
                 items_out.append([iid, inm, norm_key(inm), pct])
         if items_out:
-            by_pidx[str(pidx)] = items_out
+            by_personal_index[str(personal_index)] = items_out
 
     return {
         "schema": 1,
-        "byPidx": by_pidx,
+        "byPidx": by_personal_index,
         "evoItems": evolution_item_hints(),
     }
 

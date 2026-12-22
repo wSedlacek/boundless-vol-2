@@ -27,8 +27,6 @@ import {
   createCameraSessionController,
   decodePk5,
   nextReconnectDelayMs,
-  normBb2InternalSpecies,
-  normWireSpecies,
   parseBb2Save,
   parseBb2SaveEffect,
   readU16Str,
@@ -337,10 +335,6 @@ test('readU16Str, species normalizers, and trainerIdFromFlag decode Gen 5 fields
   dv.setUint16(4, 0xff_ff, true);
   expect(readU16Str(dv, 0, 6)).toBe('N♂');
 
-  const sidToNat = [650, 651];
-  expect(normBb2InternalSpecies(495, sidToNat)).toBe(495);
-  expect(normBb2InternalSpecies(710, sidToNat)).toBe(650);
-  expect(normWireSpecies(1025, sidToNat)).toBe(1025);
   expect(trainerIdFromFlag(1521)).toBe(1);
   expect(trainerIdFromFlag(0x32_00)).toBe(817);
   expect(trainerIdFromFlag(0x44_00)).toBe(1000);

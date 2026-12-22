@@ -1683,7 +1683,7 @@ static u32 is_species_form_seen(PokemonDexSave *zukan, u16 sp, u32 form, HeapID 
         return 1u;
     }
     /* Match NDS AL[4] 0x021FD8B8 legacy form-0 fallback when a base species was seen before B2DEXEXT form tracking */
-    if (form == 0u && ext_fc != 0u && !bb2_dex_is_ext_species(sp)) {
+    if (form == 0u && ext_fc != 0u && !rom_species_is_extended(sp)) {
         bool any_alt = false;
         for (u32 f = 1u; f < dex_fc; f++) {
             if (bb2_dex_ext_has_seen_form(sp, f, false) || bb2_dex_ext_has_seen_form(sp, f, true)) {
@@ -1725,7 +1725,7 @@ static void commit_displayed_form(PokemonDexSave *zukan, u16 sp, u32 form, HeapI
         bb2_dex_ext_mark_form_seen(sp, ext_fc, form, rare != 0u);
         bb2_dex_ext_set_displayed_form_flags(sp, form, rare != 0u);
     }
-    if (bb2_dex_is_ext_species(sp)) {
+    if (rom_species_is_extended(sp)) {
         bb2_dex_ext_set_displayed_sex_shiny(sp, sex, rare ? 1u : 0u);
     } else {
         addToDex(zukan, sp, sex, rare != 0u, form);

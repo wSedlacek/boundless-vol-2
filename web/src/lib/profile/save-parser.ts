@@ -3,6 +3,8 @@ import { campaignSlots, matchesCampaign } from './vol3-binding';
 import { Data, Effect } from 'effect';
 import type { BoxEntry } from '../box-utils';
 import { NATURE_LIST } from '../stat-math';
+import { romSpeciesToNationalDex } from '../species-ids';
+import type { ExtNationalDexTable } from '../species-ids';
 import { evaluateUnovaRematch, readCustomBoxNames, readHallOfFameCount, readShadowSnapshot } from '../save-flags';
 import type { RematchStatus, ShadowSnapshot } from '../save-flags';
 import type { Difficulty, Starter } from '../types';
@@ -166,7 +168,7 @@ export interface ParsedSave extends SaveProgress {
 }
 
 export interface SaveParseOptions {
-  readonly sidToNat?: ReadonlyArray<number> | undefined;
+  readonly extNationalDex?: ExtNationalDexTable | undefined;
   readonly megaStones?:
     | Readonly<Record<string, readonly [number, number] | readonly [number, number, number, string]>>
     | undefined;
@@ -224,31 +226,6 @@ export function readU16Str(dv: DataView, o: number, maxChars: number): string {
     s += GEN5_CHAR_MAP[c] ?? String.fromCharCode(c);
   }
   return s;
-}
-
-export function normBb2InternalSpecies(
-  raw: number | string | null | undefined,
-  sidToNat?: ReadonlyArray<number>,
-): number {
-  const r = Number(raw || 0);
-  if (r >= 1 && r <= 649) {
-    return r;
-  }
-  if (r >= 710 && r <= 1085 && Array.isArray(sidToNat)) {
-    return Number(sidToNat[r - 710] || 0);
-  }
-  return 0;
-}
-
-export function normWireSpecies(raw: number | string | null | undefined, sidToNat?: ReadonlyArray<number>): number {
-  const r = Number(raw || 0);
-  if (r >= 1 && r <= 1025) {
-    return r;
-  }
-  if (r >= 1026 && r <= 1085 && Array.isArray(sidToNat)) {
-    return Number(sidToNat[r - 710] || 0);
-  }
-  return 0;
 }
 
 export function trainerIdFromFlag(fid: number): number {
@@ -340,7 +317,7 @@ export function decodePk5(
   v: DataView,
   o: number,
   isParty: boolean,
-  sidToNat?: ReadonlyArray<number>,
+  extNationalDex?: ExtNationalDexTable,
 ): ParsedMon | null {
   const minSize = isParty ? 220 : 136;
   if (o < 0 || o + minSize > v.byteLength) {
@@ -379,7 +356,7 @@ export function decodePk5(
     }
   }
   const d = new DataView(plain.buffer);
-  const species = normBb2InternalSpecies(d.getUint16(0, true), sidToNat);
+  const species = romSpeciesToNationalDex(d.getUint16(0, true), extNationalDex);
   if (!species) {
     return null;
   }
@@ -503,7 +480,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
         'Expected a 1 MiB (Vol. 2) or 2 MiB (Vol. 3) Boundless save file (.sav / .dsv / .srm).',
     });
   }
-  const sidToNat = options.sidToNat;
+  const extNationalDex = options.extNationalDex;
   const v = new DataView(a.buffer, a.byteOffset, a.byteLength);
   const u16 = (o: number): number => v.getUint16(o, true);
   const u32 = (o: number): number => v.getUint32(o, true);
@@ -533,26 +510,26 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     const caught: Array<number> = [];
     const seen: Array<number> = [];
     const shinyDex: Array<number> = [];
-    for (let rawId = 1; rawId <= 1085; rawId++) {
-      const id = normBb2InternalSpecies(rawId, sidToNat);
-      if (!id) {
+    for (let romSpecies = 1; romSpecies <= 1085; romSpecies++) {
+      const nationalDex = romSpeciesToNationalDex(romSpecies, extNationalDex);
+      if (!nationalDex) {
         continue;
       }
-      const off = o + 0x80 + (rawId >>> 3);
-      const mask = 1 << (rawId & 7);
+      const off = o + 0x80 + (romSpecies >>> 3);
+      const mask = 1 << (romSpecies & 7);
       const c = Boolean((a[off] ?? 0) & mask);
       const sm = Boolean((a[off + 0x2_00] ?? 0) & mask);
       const sf = Boolean((a[off + 0x4_00] ?? 0) & mask);
       const ssm = Boolean((a[off + 0x6_00] ?? 0) & mask);
       const ssf = Boolean((a[off + 0x8_00] ?? 0) & mask);
       if (c) {
-        caught.push(id);
+        caught.push(nationalDex);
       }
       if (c || sm || sf || ssm || ssf) {
-        seen.push(id);
+        seen.push(nationalDex);
       }
       if (ssm || ssf) {
-        shinyDex.push(id);
+        shinyDex.push(nationalDex);
       }
     }
     slots.push({ offset: o, length, seq: u32(o + 20), caught, seen, shinyDex });
@@ -696,18 +673,18 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     const fCnt = Math.min(512, u32(sStart + 0x44_dc));
     for (let fi = 0; fi < fCnt && sStart + 0x44_e0 + (fi + 1) * 20 <= sEnd; fi++) {
       const fo = sStart + 0x44_e0 + fi * 20;
-      const fSp = normBb2InternalSpecies(u16(fo), sidToNat);
+      const nationalDex = romSpeciesToNationalDex(u16(fo), extNationalDex);
       const seenNm = u32(fo + 4);
       const seenSh = u32(fo + 8);
       const mask = seenNm | seenSh;
-      if (fSp && mask) {
+      if (nationalDex && mask) {
         for (let b = 0; b < 32; b++) {
           if (mask & (1 << b)) {
-            formsSet.add(`${fSp}-${b}`);
+            formsSet.add(`${nationalDex}-${b}`);
           }
         }
         if (seenSh) {
-          shinySet.add(fSp);
+          shinySet.add(nationalDex);
         }
       }
     }
@@ -867,7 +844,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   if (ptBank >= 0) {
     const pCnt = Math.min(6, a[ptBank + 0x1_8e_04] ?? 0);
     for (let i = 0; i < pCnt; i++) {
-      const m = decodePk5(v, ptBank + 0x1_8e_08 + i * 220, true, sidToNat);
+      const m = decodePk5(v, ptBank + 0x1_8e_08 + i * 220, true, extNationalDex);
       if (m) {
         m.slot = i;
         party.push(m);
@@ -881,7 +858,7 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
     }
     const mons: Array<ParsedMon> = [];
     for (let s = 0; s < 30; s++) {
-      const m = decodePk5(v, boxOff + s * 136, false, sidToNat);
+      const m = decodePk5(v, boxOff + s * 136, false, extNationalDex);
       if (m) {
         m.slot = s;
         mons.push(m);
