@@ -1,0 +1,44 @@
+diff --git a/src/field/gimmick/gimmick_gate.c b/src/field/gimmick/gimmick_gate.c
+index cdd3d74..fc20a2d 100644
+--- a/src/field/gimmick/gimmick_gate.c
++++ b/src/field/gimmick/gimmick_gate.c
+@@ -6,6 +6,7 @@
+ #include "constants/text_banks.h"
+ #include "constants/version.h"
+ #include "constants/zones.h"
++#include "vol3_campaign.h"
+ #include "field/encounter/encounter.h"
+ #include "field/event/event_one_time_gifts.h"
+ #include "field/gimmick/gimmick_gate.h"
+@@ -407,7 +408,12 @@ void GimmickGate_LoadZoneData(GimmickGateWork *work) {
+     if (work->zoneData != 0) {
+         return;
+     }
+-    zone = Field_GetPlayerStateZoneID(work->field);
++    zone = vol3_bb2_equivalent_zone(Field_GetPlayerStateZoneID(work->field));
++    /* Black 2 removed these two east-west gates. Use its inactive east-west board
++     * so neither gate advertises news from an unrelated route. */
++    if (zone == ZONE_NIMBASA_GATE || zone == ZONE_OPELUCID_GATE_GATE) {
++        zone = ZONE_VIRBANK_GATE_GATE;
++    }
+     work->zoneData =
+         GFL_HeapAllocate(work->heapId, sizeof(struct GimmickGateZoneData), FALSE, "field_gimmick_gate.c", 0x39b);
+     count = GFL_ArcSystemGetDataMax(ARCID_FIELD_GIMMICK_GATE_ZONE_DATA);
+@@ -569,7 +575,7 @@ GimmickGateBoardEntry *GimmickGate_FindBoardEntry(GimmickGateWork *work) {
+     BOOL flag;
+     BOOL zoneMatch;
+
+-    zone = Field_GetPlayerStateZoneID(work->field);
++    zone = vol3_bb2_equivalent_zone(Field_GetPlayerStateZoneID(work->field));
+     eventWork = GameData_GetEventWork(work->gameData);
+     if (work->boardEntries == 0) {
+         return 0;
+@@ -592,7 +598,7 @@ GimmickGateBoardEntry *GimmickGate_FindListEntry(GimmickGateWork *work) {
+     BOOL flag;
+     BOOL zoneMatch;
+
+-    zone = Field_GetPlayerStateZoneID(work->field);
++    zone = vol3_bb2_equivalent_zone(Field_GetPlayerStateZoneID(work->field));
+     eventWork = GameData_GetEventWork(work->gameData);
+     if (work->boardEntries == 0) {
+         return 0;

@@ -19,7 +19,8 @@
     "patches/0010-bw1-zone-backdrops-and-beacons.patch",
     "patches/0011-bw1-hidden-items-and-nuzlocke-areas.patch",
     "patches/0012-bw1-badge-case.patch",
-    "patches/0013-bw1-town-map-and-pokedex-areas.patch"
+    "patches/0013-bw1-town-map-and-pokedex-areas.patch",
+    "patches/0014-bw1-route-gates.patch"
   ],
   "files": [
     {
