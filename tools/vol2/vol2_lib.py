@@ -2739,6 +2739,38 @@ def disable_infinite_repel_script(n056: ndspy.narc.NARC) -> None:
     n056.files[1286] = bytes(buf)
 
 
+FLOCCESY_BIANCA_GIFT = 'Amulet Coin'
+FLOCCESY_BIANCA_LINES = {  # a/0/0/3[651], Floccesy Town's text bank
+    24: "I'm sorry![PAGE]\nProfessor Juniper wanted you to\nhave this, and I almost forgot![PAGE]\nHere you go!",
+    26: "That's an Amulet Coin! If a Pokémon\nholding it joins a Trainer battle,[PAGE]\nyou'll win double the prize money!",
+    27: "Poké Balls and Potions add up fast,\nso this should really help![PAGE]\nIt's a little thank-you from the\nProfessor for filling the Pokédex!",
+}
+
+
+def replace_bianca_habitat_upgrade(n056: ndspy.narc.NARC, n003: ndspy.narc.NARC, lut: BB2Lookup) -> None:
+    """Byte-length-preserving swap of Bianca's Floccesy Town Habitat List upgrade (a/0/5/6[878]) for an item.
+
+    Boundless already opens the Pokédex on the Habitat List, so the upgrade did nothing. The
+    jingle, "Pokédex was upgraded" box and PokemonDexEnableHabitatList become the standard
+    item gift (0x8000 item, 0x8001 count, RTCallGlobal 2805), the "hear my explanation
+    again?" prompt becomes a jump past its loop, and her lines explain the gift instead.
+    """
+    buf = bytearray(n056.files[878])
+    assert len(buf) == 1852, f'Unexpected a/0/5/6[878] length {len(buf)} != 1852'
+    upgrade = bytes.fromhex('A6 00 80 08 34 00 19 00 00 00 A8 00 4B 00 36 00 D0 02')
+    assert bytes(buf[0x0472:0x0484]) == upgrade, f'Unexpected Habitat List upgrade at 0x0472: {buf[0x0472:0x0484].hex()}'
+    assert bytes(buf[0x049C:0x04A2]) == bytes.fromhex('47 00 10 80 09 00'), (
+        f'Unexpected YesNoWindow at 0x049C: {buf[0x049C:0x04A2].hex()}'
+    )
+    assert bytes(buf[0x04EE:0x04F0]) == bytes.fromhex('3F 00'), f'Unexpected loop exit at 0x04EE: {buf[0x04EE:0x04F0].hex()}'
+    buf[0x0472:0x0484] = struct.pack('<HHHHHHHHH', 0x28, 0x8000, lut.item_id(FLOCCESY_BIANCA_GIFT),
+                                     0x28, 0x8001, 1, 0x1C, 2805, 0x00)
+    # Jump: 0x049C + 6 + 0x4C = 0x04EE (MessageWindowCloseAll after the explanation loop)
+    buf[0x049C:0x04A2] = struct.pack('<Hi', 0x1E, 0x04EE - 0x04A2)
+    n056.files[878] = bytes(buf)
+    n003.files[651] = patch_gen5_dialogue_table(bytes(n003.files[651]), FLOCCESY_BIANCA_LINES)
+
+
 def encode_gen5_dialogue_codes(text: str) -> list[int]:
     """Encode plain dialogue text with \\n, [SCROLL], and [PAGE] tags into Gen 5 UTF-16 codewords."""
     codes: list[int] = []
@@ -3133,6 +3165,46 @@ def rebuild_pokedex_habitat_narc(n127: ndspy.narc.NARC, n296_base: ndspy.narc.NA
     return n296, counts
 
 
+def build_area_files(slot_encs: list[tuple[int, ...]], encounter_files: list[bytes], n_files: int,
+                     place_count: int = 85) -> list[bytes]:
+    """The Pokédex Area Detail Map files (one per a/1/7/6 id): each season's habitat bits per Town Map slot."""
+    masks: dict[int, list[bytearray]] = {}
+    for slot_idx, eids in enumerate(slot_encs):
+        for eid in eids:
+            raw = encounter_files[eid]
+            if len(raw) not in (232, 928):
+                continue
+            n_s = len(raw) // 232
+            for s in range(4):
+                base = (s if n_s == 4 else 0) * 232
+                for mn, off, cnt, _ in ENC_SLOTS:
+                    if raw[base + _ENC_RATE_OFF[mn]] == 0:
+                        continue
+                    bit = 1 << _ENC_AREA_BIT[mn]
+                    for k in range(cnt):
+                        w = struct.unpack_from('<H', raw, base + off + k * 4)[0]
+                        sp = w & 0x7FF
+                        fm = (w >> 11) & 0x1F
+                        if sp == 0:
+                            continue
+                        fid = bb2_dex_habitat_file_id(sp, fm, n_files)
+                        if fid not in masks:
+                            masks[fid] = [bytearray(place_count) for _ in range(4)]
+                        masks[fid][s][slot_idx] |= bit
+
+    files = []
+    for fid in range(n_files):
+        m = masks.get(fid)
+        if m is None:
+            # Area Unknown: allYear=1, each season has none=1 + zeros
+            files.append(b'\x01' + (b'\x01' + bytes(place_count)) * 4)
+            continue
+        s_blobs = [bytes([0 if any(m[s]) else 1]) + bytes(m[s]) for s in range(4)]
+        all_year = 1 if (s_blobs[0] == s_blobs[1] == s_blobs[2] == s_blobs[3]) else 0
+        files.append(bytes([all_year]) + b''.join(s_blobs))
+    return files
+
+
 def rebuild_pokedex_area_narc(
     n127: ndspy.narc.NARC,
     n012: ndspy.narc.NARC,
@@ -3155,47 +3227,11 @@ def rebuild_pokedex_area_narc(
         pid = zrec[26] | ((zrec[27] & 0x03) << 8)
         slot_encs.append(pid_to_encs.get(pid, ()))
 
-    # Accumulate 4 seasons x 85 slots bitmasks per a/1/7/6 file ID
-    masks: dict[int, list[bytearray]] = {}
-    for slot_idx, eids in enumerate(slot_encs):
-        for eid in eids:
-            raw = n127.files[eid]
-            if len(raw) not in (232, 928):
-                continue
-            n_s = len(raw) // 232
-            for s in range(4):
-                base = (s if n_s == 4 else 0) * 232
-                for mn, off, cnt, _ in ENC_SLOTS:
-                    if raw[base + _ENC_RATE_OFF[mn]] == 0:
-                        continue
-                    bit = 1 << _ENC_AREA_BIT[mn]
-                    for k in range(cnt):
-                        w = struct.unpack_from('<H', raw, base + off + k * 4)[0]
-                        sp = w & 0x7FF
-                        fm = (w >> 11) & 0x1F
-                        if sp == 0:
-                            continue
-                        fid = bb2_dex_habitat_file_id(sp, fm, n_files)
-                        if fid not in masks:
-                            masks[fid] = [bytearray(85) for _ in range(4)]
-                        masks[fid][s][slot_idx] |= bit
-
+    files = build_area_files(slot_encs, n127.files, n_files)
     n176 = ndspy.narc.NARC(n176_base.save())
-    populated = 0
-    for fid in range(n_files):
-        m = masks.get(fid)
-        if m is None:
-            # Area Unknown: allYear=1, each season has none=1 + 85 zeros
-            season_empty = b'\x01' + b'\x00' * 85
-            n176.files[fid] = b'\x01' + season_empty * 4
-        else:
-            populated += 1
-            s_blobs = []
-            for s in range(4):
-                none_flag = 0 if any(m[s]) else 1
-                s_blobs.append(bytes([none_flag]) + bytes(m[s]))
-            all_year = 1 if (s_blobs[0] == s_blobs[1] == s_blobs[2] == s_blobs[3]) else 0
-            n176.files[fid] = bytes([all_year]) + b''.join(s_blobs)
+    n176.files = files
+    unknown = b'\x01' + (b'\x01' + bytes(85)) * 4
+    populated = sum(1 for f in files if f != unknown)
     return n176, populated
 
 

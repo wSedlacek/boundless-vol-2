@@ -78,7 +78,7 @@
       }
       return [
         registerChapterMap(Number(layer), () => {
-          selectFloor(layer);
+          void selectFloor(layer);
           void tick().then(open);
         }),
       ];
@@ -90,8 +90,21 @@
     };
   }
 
-  function selectFloor(layer: string) {
+  let pendingFloor = '';
+  // The stage remounts its image per floor. Decode the next floor first so the swap never paints blank.
+  async function selectFloor(layer: string) {
     if (layer === rawMapId) {
+      return;
+    }
+    pendingFloor = layer;
+    hoveredCode = null;
+    const next = VOL3_WORLD_TRAINERS.frames[layer];
+    if (next) {
+      const image = new Image();
+      image.src = `${BASE}maps/${next.asset}.webp`;
+      await image.decode().catch(() => {});
+    }
+    if (pendingFloor !== layer) {
       return;
     }
     const finish = prepareAtlasChange(document.getElementById(anchorId));
@@ -99,7 +112,6 @@
     if (finish) {
       void tick().then(finish);
     }
-    hoveredCode = null;
   }
   function onFloor(code: string) {
     const pins = allPins.filter(
@@ -201,17 +213,19 @@
     })),
   );
   const buildings = $derived(warpEntries.filter((entry) => entry.tone === 'building'));
-  const giftEntries = $derived(
-    mapPins
-      .filter((pin) => pin.k === 'gift' || pin.k === 'trade')
-      .map((pin): AtlasKeyEntry => ({
+  function noteEntries(kinds: ReadonlyArray<Vol3MapPin['k']>): AtlasKeyEntry[] {
+    return mapPins
+      .filter((pin) => kinds.includes(pin.k))
+      .map((pin) => ({
         key: pin.c,
         code: pin.c,
         tone: 'note',
         label: pin.l,
         activate: (event) => handlePinClick(event, pin),
-      })),
-  );
+      }));
+  }
+  const staticEntries = $derived(noteEntries(['static']));
+  const giftEntries = $derived(noteEntries(['gift', 'trade']));
   const hasEncounters = $derived(methodEntries.length > 0);
   const hasTrainers = $derived(trainers.length > 0);
   const sections = $derived(
@@ -225,6 +239,7 @@
           label,
         })),
       },
+      { title: 'Static Encounters', entries: staticEntries },
       { title: 'Gifts & Trades', entries: giftEntries },
       { title: 'Item pickups & TMs', entries: items },
       { title: 'Hidden items', entries: hidden },
@@ -254,7 +269,7 @@
     if (pin.k === 'trainer' && pin.tid !== undefined) {
       openTrainer(pin.tid);
     } else if (pin.targetMap && layers.includes(pin.targetMap)) {
-      selectFloor(pin.targetMap);
+      void selectFloor(pin.targetMap);
     } else if (pin.th) {
       stage?.closeViewer();
       // The destination can belong to an unmounted chapter. Resolve its floor after navigation.

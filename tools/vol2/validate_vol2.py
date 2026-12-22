@@ -41,7 +41,7 @@ from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM, VOL2_DATA_DIR, TYPES,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, CAPPED_BOSS_ACE_BONUS_TIDS, SPLIT_WILD_BST_CEILINGS, wild_level_ceiling,
     BB2Lookup, ability_item_issue, norm_key, get_personal_entry_idx, read_personal, write_personal,
-    write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script,
+    write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, replace_bianca_habitat_upgrade,
     patch_custom_mart_prices,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
@@ -388,6 +388,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     try:
         n_ground = patch_script_items(n056, items_cfg.get('items', []), lut)
         disable_infinite_repel_script(n056)
+        replace_bianca_habitat_upgrade(n056, n003, lut)
         stats['ground_items_patched'] = n_ground
     except Exception as exc:
         errors.append(f"[economy_items] {exc}")

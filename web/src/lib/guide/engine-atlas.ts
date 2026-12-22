@@ -1817,6 +1817,19 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       return;
     }
     atlasActiveVar[String(zid)] = String(vKey);
+    // Swap only once the new floor is decoded, so the map never paints a blank frame.
+    const next = new Image();
+    next.src = uri;
+    void next
+      .decode()
+      .catch(() => {})
+      .then(() => {
+        if (atlasActiveVar[String(zid)] === String(vKey)) {
+          showAtlasVariant(zid, vKey, uri, btn);
+        }
+      });
+  }
+  function showAtlasVariant(zid: number | string, vKey: string, uri: string, btn?: HTMLElement | null): void {
     const m = MAPS_META[String(zid)];
     const hasVarPins = Boolean(m && m.vp);
     const card = document.getElementById(`zone-${zid}`);

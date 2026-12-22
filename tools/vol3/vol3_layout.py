@@ -38,8 +38,25 @@ VOL3_BW1_ENCOUNTER_BASE = 224      # BB2 has 219 enc tables; BW1 adds 112 -> 224
 # Isolated EventFlag / EventWork virtual address ranges backed by V3BW TLV in B2DEXEXT
 VOL3_BW1_FLAG_BASE = 0x6000        # 3072 saved BW1 flags: 0x6000..0x6BFF (covers 0x0064..0x0B5F)
 VOL3_BW1_FLAG_COUNT = 3072
+VOL3_BW1_HABITAT_FLAG = 0x0B60     # BW1 habitat visited flags: one per save slot (70), past BW1's own flags
+VOL3_BW1_NUZLOCKE_FLAG = 0x0BB0    # Act I Nuzlocke area flags: one per Act I habitat area (64), after the habitat flags
+VOL3_BW1_HABITAT_TABLE_FILE = 62   # a/2/9/6: after BW2's habitats [0..57] and DXNV/DXNP/VFLP/PLST [58..61]
+VOL3_BW1_XTRANS_SCRIPT_BASE = 10  # a/2/3/4: BW1 call k (1..6) is Xtransceiver script 10+k, after BW2's 10
+VOL3_BW1_XTRANS_TEXT_BASE = 496    # a/0/0/2: BW1 call k talks from bank 495+k (BW1 banks 192..197)
+VOL3_BW1_XTRANS_GFX_BASE = 215     # a/1/3/2: BW1 a/1/3/1 (faces + backgrounds) appended after BW2's 215 files
+VOL3_BW1_XTRANS_PERSON_BASE = 14   # Xtransceiver person 14+k is BW1 person k (player, Cheren, Bianca, Juniper, Mom, Hilda)
 VOL3_BW1_WORK_BASE = 0x6000        # 512 saved BW1 u16 works: 0x6000..0x61FF (covers 0x4020..0x41FF)
 VOL3_BW1_WORK_COUNT = 512
+VOL3_BW1_XTRANS_CALL_COUNT = 6     # BW1 a/1/3/1 [63..68]
+VOL3_BW1_BADGE_TEXT_BANK = 502     # a/0/0/2: BW1's trainer card bank 187, after the Xtransceiver banks
+VOL3_BW1_BADGE_CASE_BASE = 112     # a/0/3/9: Act I's badge case (tools/vol3/bw1_badge_case.py), after Black 2's 112
+VOL3_BW1_TOWNMAP_TEXT_BANK = 503   # a/0/0/2: BW1's town map bank 185 (descriptions and landmarks)
+VOL3_BW1_TOWNMAP_GRA_BASE = 25     # a/0/8/4: BW1 a/0/8/5 (21 files) after Black 2's 25
+VOL3_BW1_TOWNMAP_GRA_COUNT = 21
+VOL3_BW1_TOWNMAP_DATA_FILE = 2     # a/0/8/5: BW1 a/0/8/6[0], padded to Black 2's 85 places
+VOL3_BW1_TOWNMAP_PLACE_COUNT = 61
+VOL3_BW1_AREA_FILE_BASE = 1247     # a/1/7/6: Act I's Pokédex area maps, in Black 2's file order, after Black 2's 1247
+VOL3_BW1_WORK_BADGE_DATE = 0x41E8  # BW1 works 0x41E8..0x41EF: packed (year << 9 | month << 5 | day) per Act I badge
 
 # Key BW1 raw zone IDs (add VOL3_BW1_ZONE_BASE for relocated Vol. 3 Zone IDs)
 BW1_ZONE_STRIATON_CITY = 6
@@ -60,3 +77,10 @@ BW1_OV021_SLOPE_TABLE_ADDR = 0x021DB9A0
 BW1_OV021_OFFSET_TABLE_ADDR = 0x021DC158
 VOL3_BW1_SLOPE_TABLE_COUNT = 328
 VOL3_BW1_OFFSET_TABLE_COUNT = 1314
+
+# BW1 ov010 hidden item table (HiddenItem[177]; extracted at build time -> romfs:/vol3_bw1_hidden_items.bin).
+# Hidden item k is BW1 script 8000+k, and that script sets BW1 flag 0x384+k.
+BW1_OV010_HIDDEN_ITEM_TABLE_ADDR = 0x02171534
+VOL3_BW1_HIDDEN_ITEM_SCRIPT_START = 8000
+VOL3_BW1_HIDDEN_ITEM_COUNT = 177
+BW1_HIDDEN_ITEM_FLAG_START = 0x0384

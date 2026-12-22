@@ -36,7 +36,7 @@ make 3ds LOCAL_3D_BGS=1
 make install-3ds LOCAL_3D_BGS=1
 ```
 
-### Full Release & Website Delta Replace (ALWAYS clean native 2D backgrounds, never local settings)
+### Full Release & Website Delta Replace (ALWAYS Definitive Edition 3D backgrounds, never local settings)
 
 ```sh
 # Full public Vol. I + Vol. II validation + round-trip .xdelta patches + handoff.json (refuses LOCAL_3D_BGS=1)

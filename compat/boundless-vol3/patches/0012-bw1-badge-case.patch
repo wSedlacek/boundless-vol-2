@@ -1,0 +1,160 @@
+diff --git a/src/app/trainer_card/trainer_card_badge_view.c b/src/app/trainer_card/trainer_card_badge_view.c
+--- a/src/app/trainer_card/trainer_card_badge_view.c
++++ b/src/app/trainer_card/trainer_card_badge_view.c
+@@ -43,6 +43,8 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_wipe.h"
+ #include "system/ui/ui_word_set.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The Gym Badge case of the trainer card (badge_view.c, from the ROM's string)
+ 
+@@ -369,6 +371,12 @@
+     { 192, 96, 0, 16, 15, 17, 1, 0 }, { 192, 96, 0, 19, 18, 20, 1, 0 }, { 192, 96, 0, 22, 21, 23, 1, 0 },
+     { 192, 96, 0, 25, 24, 26, 1, 0 }, { 192, 96, 0, 28, 27, 29, 1, 0 },
+ };
++
++// Act I shows BW1's case: its leaders, badges and trainer card bank, whose lines sit 4 earlier for the leaders and
++// 1 earlier for the badges
++static u32 BadgeView_File(u32 file) {
++    return vol3_is_bw1_era() ? vol3_badge_case_file(file) : file;
++}
+ 
+ static BOOL BadgeView_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     BadgeViewWork *work;
+@@ -453,7 +461,9 @@
+     work->result = 0;
+     work->arc = GFL_ArcSystemCreateFileHandle(ARCID_TRAINER_CARD_GRA, HEAPID_TRAINER_CARD_SCREEN);
+     work->messageData =
+-        GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_TRAINER_CARD, HEAPID_TRAINER_CARD_SCREEN);
++        GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE,
++                                  vol3_is_bw1_era() ? VOL3_BW1_BADGE_TEXT_BANK : TEXT_BANK_TRAINER_CARD,
++                                  HEAPID_TRAINER_CARD_SCREEN);
+     for (i = 0; i < 7; i++) {
+         work->strs[i] = GFL_MessageDataLoadStringBufferNew(work->messageData, i);
+         GFL_StringBufGetStringPtr(work->strs[i]);
+@@ -570,10 +580,10 @@
+     GFL_G2DIOLoadArcNCLRDefault(arc, 3, 0, 0, 0, HEAPID_TRAINER_CARD_SCREEN);
+     GFL_BGSystemLoadArcNCGRStatic(arc, 30, 2, 0, 0, FALSE, HEAPID_TRAINER_CARD_SCREEN);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 41, 2, 0, 0, FALSE, HEAPID_TRAINER_CARD_SCREEN);
+-    GFL_BGSystemLoadArcNCGRStatic(arc, 28, 6, 0, 0, FALSE, HEAPID_TRAINER_CARD_SCREEN);
+-    loadBGScreenToVramByFileNoReserveNegAlign(arc, 38, 6, 0, 0, FALSE, HEAPID_TRAINER_CARD_SCREEN);
+-    GFL_G2DIOLoadArcNCLR(arc, 0, 4, 0x100, 0x100, 0x20, HEAPID_TRAINER_CARD_SCREEN);
+-    GFL_G2DIOLoadArcNCLRDefault(arc, 1, 4, 0, 0x100, HEAPID_TRAINER_CARD_SCREEN);
++    GFL_BGSystemLoadArcNCGRStatic(arc, BadgeView_File(28), 6, 0, 0, FALSE, HEAPID_TRAINER_CARD_SCREEN);
++    loadBGScreenToVramByFileNoReserveNegAlign(arc, BadgeView_File(38), 6, 0, 0, FALSE, HEAPID_TRAINER_CARD_SCREEN);
++    GFL_G2DIOLoadArcNCLR(arc, BadgeView_File(0), 4, 0x100, 0x100, 0x20, HEAPID_TRAINER_CARD_SCREEN);
++    GFL_G2DIOLoadArcNCLRDefault(arc, BadgeView_File(1), 4, 0, 0x100, HEAPID_TRAINER_CARD_SCREEN);
+     barArc = GFL_ArcSystemCreateFileHandle(getUINarcIdx(), HEAPID_TRAINER_CARD_SCREEN);
+     GFL_BGSystemLoadArcNCGRStatic(barArc, AppMenuCommon_GetBarBgCharFile(), 5, 0, 0, FALSE, HEAPID_TRAINER_CARD_SCREEN);
+     loadBGScreenToVramByFileNoReserveNegAlign(barArc, AppMenuCommon_GetBarScreenFile(), 5, 0, 0, FALSE,
+@@ -589,7 +599,8 @@
+     GFL_G2DIOLoadArcNCLRDefault(arc, 7, 4, 0x1a0, 0x40, HEAPID_TRAINER_CARD_SCREEN);
+     GFL_BGSystemSetScriptPaletteNumber(7, 0, 0, 32, 12, 13);
+     GFL_BGSystemLoadScript(7);
+-    work->paletteResource = GFL_G2DIOReadNCLRArc(arc, 0, &work->paletteData, HEAPID_TRAINER_CARD_SCREEN);
++    work->paletteResource =
++        GFL_G2DIOReadNCLRArc(arc, BadgeView_File(0), &work->paletteData, HEAPID_TRAINER_CARD_SCREEN);
+     file = GFL_G2DIOReadNCLR(ARCID_TRAINER_CARD_GRA, 7, &palette, HEAPID_TRAINER_CARD_SCREEN);
+     colors = palette->pRawData;
+     MI_CpuCopy8(colors, work->palette[0], 0x20);
+@@ -609,10 +620,11 @@
+     GFL_BGSystemSetBGEnabledA(0x10, TRUE);
+     GFL_BGSystemSetBGEnabledB(0x10, TRUE);
+     work->res[BADGE_RESOURCE_CHARS] =
+-        CellActorSystem_LoadChars(work->arc, 31, FALSE, CELL_ACTOR_VRAM_SUB, HEAPID_TRAINER_CARD_SCREEN);
++        CellActorSystem_LoadChars(work->arc, BadgeView_File(31), FALSE, CELL_ACTOR_VRAM_SUB, HEAPID_TRAINER_CARD_SCREEN);
+     work->res[BADGE_RESOURCE_PALETTE] =
+-        CellActorSystem_LoadPltt(work->arc, 4, CELL_ACTOR_VRAM_SUB, 0, HEAPID_TRAINER_CARD_SCREEN);
+-    work->res[BADGE_RESOURCE_CELLS] = CellActorSystem_LoadCellAnims(work->arc, 52, 54, HEAPID_TRAINER_CARD_SCREEN);
++        CellActorSystem_LoadPltt(work->arc, BadgeView_File(4), CELL_ACTOR_VRAM_SUB, 0, HEAPID_TRAINER_CARD_SCREEN);
++    work->res[BADGE_RESOURCE_CELLS] = CellActorSystem_LoadCellAnims(work->arc, BadgeView_File(52), BadgeView_File(54),
++                                                                    HEAPID_TRAINER_CARD_SCREEN);
+     work->res[BADGE_RESOURCE_BAR_CHARS] = CellActorSystem_LoadChars(barArc, AppMenuCommon_GetTouchBarCharFile(), FALSE,
+                                                                     CELL_ACTOR_VRAM_SUB, HEAPID_TRAINER_CARD_SCREEN);
+     work->res[BADGE_RESOURCE_BAR_PALETTE] = CellActorSystem_LoadPlttRange(
+@@ -755,7 +767,12 @@
+ 
+     work->g3dManager = GFL_G3DManagerCreate(10, 10, HEAPID_TRAINER_CARD_SCREEN);
+     for (i = 0; i < BADGE_COUNT; i++) {
+-        work->scenes[i] = GFL_G3DManagerNewScene(work->g3dManager, &scenes[i]);
++        const G3DSceneSetup *setup = &scenes[i];
++        if (vol3_is_bw1_era()) {
++            int model = vol3_badge_case_model((u8)i);
++            setup = &sBadgeViewScenes[model >= 0 ? model : 0];
++        }
++        work->scenes[i] = GFL_G3DManagerNewScene(work->g3dManager, setup);
+     }
+     {
+         VecFx32 position = { 0, 0, 110 * FX32_ONE };
+@@ -856,7 +873,7 @@
+     GFL_G3DSystemMtxViewFlush();
+     actor = GFL_G3DManagerGetActor(work->g3dManager,
+                                    GFL_G3DManagerGetSceneFirstActorIdx(work->g3dManager, work->scenes[work->selected]));
+-    if (work->flags & BADGE_FLAG_MODEL) {
++    if ((work->flags & BADGE_FLAG_MODEL) && !(vol3_is_bw1_era() && vol3_badge_case_model((u8)work->selected) < 0)) {
+         GFL_G3DSystemDrawObj(actor, &work->srt);
+     }
+     GFL_G3DSystemRequestSwapBuffers();
+@@ -971,20 +988,26 @@
+ }
+ 
+ static void BadgeView_PrintLeaderLine(BadgeViewWork *work, int message, int line, int badge, StringBuf *stringBuffer) {
+-    GFL_MessageDataLoadStringBuffer(work->messageData, message + sBadgeViewLeaderMessages[badge], stringBuffer);
++    GFL_MessageDataLoadStringBuffer(work->messageData,
++                                    message + sBadgeViewLeaderMessages[badge] - (vol3_is_bw1_era() ? 4 : 0),
++                                    stringBuffer);
+     PrintWindow_Print(&work->printWindow, work->queue, 0, line * 40, stringBuffer, work->font, BADGE_PRINT_COLOR);
+ }
+ 
+ // A badge's message, with the date it was obtained on, or a Gym Leader's: the name and one of two lines
+ static void BadgeView_DrawMessage(BadgeViewWork *work, int kind, int badge, int page) {
+     StringBuf *stringBuffer = GFL_StringBufCreate(104, HEAPID_TRAINER_CARD_SCREEN);
++    int badgeLine = badge * 3 + (vol3_is_bw1_era() ? 88 : 89);
+     int i;
+ 
+     GFL_BitmapFill(BmpWindow_GetBitmap(work->win), 0);
+     switch (kind) {
+     case BADGE_MESSAGE_BADGE: {
+         TimeSigBadgeDate date;
+-        if (work->regionPage == 0) {
++        if (vol3_is_bw1_era()) {
++            vol3_badge_case_get_date((u8)badge, &date.year, &date.month, &date.day);
++            date.padding3 = 0;
++        } else if (work->regionPage == 0) {
+             date = TimeSigSave_GetBadgeDate(work->timeSig, badge);
+         } else {
+             EventWork *ew = GameData_GetEventWork(work->param->gameData);
+@@ -999,11 +1022,11 @@
+         WordSetNumber(work->wordSet, 0, date.year + 2000, 4, 0, TRUE);
+         WordSetNumber(work->wordSet, 1, date.month, 2, 0, TRUE);
+         WordSetNumber(work->wordSet, 2, date.day, 2, 0, TRUE);
+-        GFL_MessageDataLoadStringBuffer(work->messageData, badge * 3 + 89, stringBuffer);
++        GFL_MessageDataLoadStringBuffer(work->messageData, badgeLine, stringBuffer);
+         GFL_WordSetFormatStringBuffer(work->wordSet, work->expandBuf, stringBuffer);
+         PrintWindow_Print(&work->printWindow, work->queue, 0, 0, work->expandBuf, work->font, BADGE_PRINT_COLOR);
+         for (i = 1; i < 3; i++) {
+-            GFL_MessageDataLoadStringBuffer(work->messageData, badge * 3 + 89 + i, stringBuffer);
++            GFL_MessageDataLoadStringBuffer(work->messageData, badgeLine + i, stringBuffer);
+             PrintWindow_Print(&work->printWindow, work->queue, 0, i * 40, stringBuffer, work->font, BADGE_PRINT_COLOR);
+         }
+         break;
+@@ -1018,7 +1041,7 @@
+ 
+ static BOOL BadgeView_CanSwitchRegion(BadgeViewWork *work) {
+     EventWork *ew = GameData_GetEventWork(work->param->gameData);
+-    if (ew == NULL) {
++    if (ew == NULL || vol3_is_bw1_era()) {
+         return FALSE;
+     }
+     u16 *unlock = EventWork_GetWorkPtr(ew, 0x5101u);
+@@ -1721,7 +1744,7 @@
+     int i;
+ 
+     for (i = 0; i < BADGE_COUNT; i++) {
+-        int trainerClass = sBadgeViewLeaderClasses[i];
++        int trainerClass = vol3_is_bw1_era() ? vol3_badge_case_leader_class((u8)i) : sBadgeViewLeaderClasses[i];
+ 
+         work->leaderResource[i].palette =
+             TrainerGraphic_LoadCellActorPalette(arc, trainerClass, vramType, i * 0x20, HEAPID_TRAINER_CARD_SCREEN);

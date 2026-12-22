@@ -72,6 +72,12 @@ def build_tr3d_trainer_block(sp_stats: dict[int, Stats], mons: list[tuple[int, i
     return bytes(out)
 
 
+def fair_tr3d_block(count: int) -> bytes:
+    # Average starter spread on every difficulty: Hardy, 15 IVs, no EVs.
+    slot = struct.pack("<BBBBBBBBBBBBBBH", 0x03, 0, 15, 15, 15, 15, 15, 15, 0, 0, 0, 0, 0, 0, 0)
+    return b"".join(slot * min(6, count) + bytes(16 * (6 - min(6, count))) for _ in range(3))
+
+
 def personal_stats(records: list[bytes]) -> dict[int, Stats]:
     # Cartridge order is HP, Atk, Def, Spe, SpA, SpD.
     return {sid: struct.unpack_from("<6B", record) for sid, record in enumerate(records) if len(record) >= 6}
@@ -103,7 +109,7 @@ def bw1_route_ace_item(max_lv: int, sp: int, sp_stats: dict[int, Stats]) -> int:
 
 
 def upgrade_route_party(
-    trdata: bytes, trpoke_blob: bytes, sp_stats: dict[int, Stats], policy: dict, ov: dict | None = None, *, ace_level: int | None = None,
+    trdata: bytes, trpoke_blob: bytes, sp_stats: dict[int, Stats], policy: dict, ov: dict | None = None, *, ace_level: int | None = None, fair: bool = False,
 ) -> tuple[bytes, bytes, list[tuple[int, int]]]:
     """Return synchronized TRDATA and TRPOKE records and the resulting TR3D slots."""
     if len(trdata) < 4:
@@ -119,6 +125,8 @@ def upgrade_route_party(
     for i in range(min(6, count)):
         lv, sp = struct.unpack_from("<HH", trpoke_blob, i * stride + 2)
         raw_mons.append((sp & 0x7FF, lv))
+    if fair:
+        return bytes(out_d), trpoke_blob, raw_mons
     max_lv = max(lv for _, lv in raw_mons)
     delta = int(ov["level_delta"]) if (ov and ov.get("level_delta")) else bw1_route_level_delta(max_lv, policy)
     if ace_level is not None:

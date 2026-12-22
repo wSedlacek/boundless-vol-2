@@ -2,9 +2,14 @@
 #include "vol3_bw1_offsets.h"
 #include "vol3_save_timeskip.h"
 
+#include "communication/xtransceiver/xtransceiver.h"
 #include "constants/arc.h"
 #include "constants/sound.h"
 #include "field/script/script.h"
+#include "field/script/script_command_proc.h"
+#include "gfl/heap/heap.h"
+#include "system/game/game_field_event.h"
+#include "system/game/game_system.h"
 #include "system/sound/sound_system.h"
 #include "system/zone/zone_data.h"
 
@@ -208,6 +213,45 @@ static BOOL Vol3Bw1_CmdMysteryGiftCheck(VM *vm, void *env)
     return FALSE;
 }
 
+static void Vol3Bw1_FreeXTransceiverParam(void *work)
+{
+    GFL_HeapFree(work);
+}
+
+/*
+ * BW1 0x155 takes only the call id (BW2's adds a palette swap); the calls live after BW2's own scripts.
+ * BW1 scripts wrap it in FieldClose/FieldOpen and its handler runs the proc directly, so with the field
+ * already closed the call must not close it again (GSYS_GetField() is NULL there).
+ */
+static BOOL Vol3Bw1_CmdCallXTransceiver(VM *vm, void *env)
+{
+    FieldScriptEnv *fenv = (FieldScriptEnv *)env;
+    GameSystem *gsys = FieldScriptEnv_GetGameSystem(fenv);
+    u16 call = ScriptReadAny(vm, fenv);
+    LocalXtransceiverParam *param;
+
+    if (call == 0u || call > VOL3_BW1_XTRANS_CALL_COUNT) {
+        NitroPort_Log("[vol3] BW1 Xtransceiver call %u out of range", (unsigned)call);
+        return FALSE;
+    }
+    param = GFL_HeapAllocate(HEAPID_GAME_EVENT, sizeof(LocalXtransceiverParam), TRUE, "vol3_bw1_scrcmd.c", __LINE__);
+    param->mode = LOCAL_XTRANSCEIVER_MODE_SCRIPT;
+    param->swapPalette = 0u;
+    param->scriptId = (u16)(VOL3_BW1_XTRANS_SCRIPT_BASE + call);
+    param->gameData = FieldScriptEnv_GetGameData(fenv);
+    param->gsys = gsys;
+    if (GSYS_GetField(gsys) == NULL) {
+        CreateScriptCommandOverlayProcess(vm, fenv, OVERLAY_XTRANSCEIVER, &XTRANSCEIVER_PROC_FUNCTIONS, param, NULL,
+                                          NULL);
+        return TRUE;
+    }
+    ScriptWork_CallEvent(FieldScriptEnv_GetScriptWork(fenv),
+                         EventFieldSubprocessCall_CreateWithCallback(gsys, GSYS_GetField(gsys), OVERLAY_XTRANSCEIVER,
+                                                                     &XTRANSCEIVER_PROC_FUNCTIONS, param,
+                                                                     Vol3Bw1_FreeXTransceiverParam, param));
+    return TRUE;
+}
+
 /*
  * Verified piecewise shift bands between BW1 ov010 (0x0000..0x0260) and
  * BW2 EVCMD_TABLE (audited directly against Project-Holon/aletheia & pokebw2):
@@ -279,6 +323,7 @@ static void vol3_bw1_scrcmd_init(void)
     sVol3Bw1CmdTable[0x01E3u] = Vol3Bw1_CmdStub0;             /* 0 args */
 
     /* Isolated BW1-only deltas inside Band 1 (exact verified arg counts). */
+    sVol3Bw1CmdTable[0x0155u] = Vol3Bw1_CmdCallXTransceiver; /* BW1 CallXTransceiver (1 any) */
     sVol3Bw1CmdTable[0x00C8u] = Vol3Bw1_CmdStub0;          /* BW1 SAVEANIME_Start (0 args) */
     sVol3Bw1CmdTable[0x00E9u] = Vol3Bw1_CmdStubU16ZeroOut; /* BW1 GetPlayerLocationValue (1 var) */
     sVol3Bw1CmdTable[0x0133u] = Vol3Bw1_CmdStubU16;        /* BW1 C03CENTER_TurnCameraToQuarter (1 u16) */
@@ -306,15 +351,60 @@ static void vol3_bw1_scrcmd_init(void)
     sVol3Bw1CmdTableInit = true;
 }
 
+/* Black 2 global scripts the native code starts on its own (BW1 never calls these ids). */
+#define VOL3_BB2_SCRIPT_AUTO_FLASH     10016u
+#define VOL3_BB2_SCRIPT_QUICK_MENU     10091u
+#define VOL3_BB2_SCRIPT_REPEL_ANOTHER  10144u
+#define VOL3_BB2_SCRIPT_DEXNAV_FLED    10201u
+#define VOL3_BB2_SCRIPT_DEXNAV_NO_ROOM 10202u
+#define VOL3_BB2_SCRIPT_PASS_POWER     10435u
+#define VOL3_BB2_SCRIPT_PASS_POWER_END 10436u
+#define VOL3_BB2_SCRIPT_FOLLOWER_TALK  10851u
+/* BW1 runs its own 10435/10436 only for the survey NPC in this Nacrene City zone. */
+#define VOL3_BW1_SURVEY_ZONE (VOL3_BW1_ZONE_BASE + 21u)
+
+BOOL vol3_bw1_runs_script(u32 zoneId, u16 scriptId)
+{
+    if (!VOL3_IS_BW1_ZONE(zoneId) && !vol3_is_bw1_era()) {
+        return FALSE;
+    }
+    switch (scriptId) {
+    case VOL3_BB2_SCRIPT_AUTO_FLASH:
+    case VOL3_BB2_SCRIPT_QUICK_MENU:
+    case VOL3_BB2_SCRIPT_REPEL_ANOTHER:
+    case VOL3_BB2_SCRIPT_DEXNAV_FLED:
+    case VOL3_BB2_SCRIPT_DEXNAV_NO_ROOM:
+    case VOL3_BB2_SCRIPT_FOLLOWER_TALK:
+        return FALSE;
+    case VOL3_BB2_SCRIPT_PASS_POWER:
+    case VOL3_BB2_SCRIPT_PASS_POWER_END:
+        return zoneId == VOL3_BW1_SURVEY_ZONE;
+    default:
+        return TRUE;
+    }
+}
+
 const VMCommand *vol3_bw1_get_command_table(void)
 {
     vol3_bw1_scrcmd_init();
     return sVol3Bw1CmdTable;
 }
 
+/* Engine-started scripts Black 2 renumbered: BW1's TV is 10520 (ov021's special tile table) and its
+ * trainer clash is the trainer file's last entry. */
+#define VOL3_BB2_SCRIPT_TV            10530u
+#define VOL3_BW1_SCRIPT_TV            10520u
+#define VOL3_BB2_SCRIPT_TRAINER_CLASH 3816u
+#define VOL3_BW1_SCRIPT_TRAINER_CLASH (3000u + VOL3_BW1_TRAINER_COUNT)
+
 u32 vol3_bw1_resolve_scrid(u32 zoneId, u16 scriptId, u16 *fileId,
                            u16 *messageArcId, u16 *messageFileNumber)
 {
+    if (scriptId == VOL3_BB2_SCRIPT_TV) {
+        scriptId = VOL3_BW1_SCRIPT_TV;
+    } else if (scriptId == VOL3_BB2_SCRIPT_TRAINER_CLASH) {
+        scriptId = VOL3_BW1_SCRIPT_TRAINER_CLASH;
+    }
     for (u32 i = 0u; i < (u32)(sizeof(kBw1GlobalScripts) / sizeof(kBw1GlobalScripts[0])); i++) {
         if (scriptId >= kBw1GlobalScripts[i].start && scriptId <= kBw1GlobalScripts[i].end) {
             *fileId = kBw1GlobalScripts[i].fileId;

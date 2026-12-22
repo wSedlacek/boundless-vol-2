@@ -50,8 +50,8 @@ export function prepareAtlasChange(card: HTMLElement | null) {
     const end = panel.getBoundingClientRect().height;
     const animation = panel.animate(
       [
-        { height: start + 'px', overflow: 'clip', opacity: 0.65 },
-        { height: end + 'px', overflow: 'clip', opacity: 1 },
+        { height: start + 'px', overflow: 'clip' },
+        { height: end + 'px', overflow: 'clip' },
       ],
       { duration: 240, easing: 'cubic-bezier(.22,.7,.2,1)' },
     );

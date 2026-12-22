@@ -4464,7 +4464,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     # A warp is not proof of access. Insert these complete spreads (including
     # encounters) between the ordered events of the stage that opens the path.
     _MAP_UNLOCKS = {
-        614: ('1.4', 30),   # After the pupils and Habitat List, before returning to Route 19.
+        614: ('1.4', 30),   # After the pupils and Bianca's Amulet Coin, before returning to Route 19.
         566: ('2.4', 6),    # Studios open after Roxie, before Partner Pikachu & Dawn.
         505: ('5.5', 20), 504: ('5.5', 21),  # Driftveil side of Relic Passage after the harbor raid.
         616: ('10.3', 6),   # Oak's Letter at Aspertia Lookout.

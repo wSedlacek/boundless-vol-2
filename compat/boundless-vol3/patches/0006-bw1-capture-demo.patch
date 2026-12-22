@@ -1,0 +1,58 @@
+diff --git a/src/battle/view/view_core.c b/src/battle/view/view_core.c
+index 93103e1..a04e342 100644
+--- a/src/battle/view/view_core.c
++++ b/src/battle/view/view_core.c
+@@ -39,6 +39,7 @@
+ #include "pml/pml_move_tool.h"
+ #include "pml/pml_trainer_tool.h"
+ #include "system/sound/sound_system.h"
++#include "vol3_save_timeskip.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "text/system/battle_view_core.h"
+ #include "bb2_nuzlocke.h"
+@@ -476,7 +477,10 @@ BOOL BattleViewCore_CommandCaptureDemo(BattleViewCore *core, s32 *seq, void *arg
+         break;
+     case BATTLE_VIEW_CORE_CAPTURE_DEMO_SEQUENCE_MESSAGE_BALL_HINT:
+         if (BattleViewCore_WaitMessage(core)) {
+-            GFL_MessageDataLoadStringBuffer(work->messageData, BattleViewCore_Text_JustHaveUsePoke, core->stringBuffer);
++            // Black's lines (Juniper's) follow Black 2's (Bianca's) in the message file
++            GFL_MessageDataLoadStringBuffer(work->messageData,
++                                            BattleViewCore_Text_JustHaveUsePoke + (vol3_is_bw1_era() ? 2 : 0),
++                                            core->stringBuffer);
+             BattleViewCore_StartMessageString(core, core->stringBuffer, 0, NULL);
+             work->wait = 60;
+             (*seq)++;
+@@ -496,7 +500,8 @@ BOOL BattleViewCore_CommandCaptureDemo(BattleViewCore *core, s32 *seq, void *arg
+         break;
+     case BATTLE_VIEW_CORE_CAPTURE_DEMO_SEQUENCE_MESSAGE_BIANCA_BALL:
+         if (BattleViewCore_WaitItemSelect(core)) {
+-            GFL_MessageDataLoadStringBuffer(work->messageData, BattleViewCore_Text_BiancaUsedPokeBall,
++            GFL_MessageDataLoadStringBuffer(work->messageData,
++                                            BattleViewCore_Text_BiancaUsedPokeBall + (vol3_is_bw1_era() ? 2 : 0),
+                                             core->stringBuffer);
+             BattleViewCore_StartMessageString(core, core->stringBuffer, 0, NULL);
+             BattleViewLowerScreen_ResetScreen(core->lowerScreen);
+diff --git a/src/move_effect/move_effect_battle_view_effect.c b/src/move_effect/move_effect_battle_view_effect.c
+index cb2caab..8a52a6f 100644
+--- a/src/move_effect/move_effect_battle_view_effect.c
++++ b/src/move_effect/move_effect_battle_view_effect.c
+@@ -34,6 +34,7 @@
+ #include "gfl/input/input_touch_panel.h"
+ #include "gfl/task/task_tcb.h"
+ #include "move_effect/move_effect_battle_view_effect_vm.h"
++#include "vol3_save_timeskip.h"
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "nnsys/g3d.h"
+@@ -670,6 +671,11 @@ BOOL BattleViewEffect_CheckExist(int pos) {
+ }
+ 
+ void BattleViewEffect_SetTrainer(s32 trainerType, BattleViewMultiCellSpritePosition pos, fx32 x, fx32 y, fx32 z) {
++    // Black's catching demo is Juniper's: class 61 has her back sprite, as in Black's copy of this effect.
++    if (trainerType == TRAINER_CLASS_PKMN_TRAINER_BIANCA && vol3_is_bw1_era() &&
++        BattleSetup_GetBattleType(sBattleViewEffect->setup.mainModule) == BTL_TYPE_CAPTURE_DEMO) {
++        trainerType = TRAINER_CLASS_DOCTOR;
++    }
+     switch (sBattleViewEffect->setup.studioMode) {
+     case BTL_STUDIO_MODE_FILM:
+         if (trainerType == TRAINER_CLASS_PKMN_TRAINER_NATE || trainerType == TRAINER_CLASS_PKMN_TRAINER_ROSA) {

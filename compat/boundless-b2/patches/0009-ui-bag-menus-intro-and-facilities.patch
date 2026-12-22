@@ -369,13 +369,7 @@ diff --git a/src/app/config/config_panel.c b/src/app/config/config_panel.c
 index 2879be6..f4545c6 100644
 --- a/src/app/config/config_panel.c
 +++ b/src/app/config/config_panel.c
-@@ -1,4 +1,5 @@
- #include "types.h"
-+#include "bb2_battle_ext.h"
- #include "app/config/config_panel.h"
- #include "app/ui/ui_scene.h"
- #include "app/ui/ui_touch_bar.h"
-@@ -47,6 +48,8 @@
+@@ -47,6 +47,8 @@
  #include "nitro_port_options.h"
  #include "port_wide_layout.h"
  #include "system/player/player_my_status.h"
@@ -384,7 +378,7 @@ index 2879be6..f4545c6 100644
  
  /* Options panel across remaster screens: left margin filled from column 0,
   * panels and sprites moved +32. Same edge rule as party/bag. */
-@@ -91,13 +94,20 @@ enum {
+@@ -91,13 +93,20 @@ enum {
      OPTION_3DS_FPS_COUNTER,
      OPTION_3DS_UI_THEME,
      OPTION_3DS_ACCENT,
@@ -407,7 +401,7 @@ index 2879be6..f4545c6 100644
  #else
  #define ITEM_COUNT 11
  #endif
-@@ -212,6 +222,19 @@ enum {
+@@ -212,6 +221,19 @@ enum {
      ITEM_3DS_UI_THEME_BLACK2 = 15,
      ITEM_3DS_UI_THEME_WHITE2 = 16,
      ITEM_3DS_ACCENT = 17,
@@ -427,7 +421,7 @@ index 2879be6..f4545c6 100644
  #endif
  };
  
-@@ -313,6 +336,8 @@ typedef struct {
+@@ -313,6 +335,8 @@ typedef struct {
      u8 changed;
  #if defined(SDK_PORT_3DS)
      u8 accentDefaulted;
@@ -436,7 +430,7 @@ index 2879be6..f4545c6 100644
  #endif
      Config *config;
  } ConfigPanelOptions;
-@@ -490,6 +515,8 @@ static void ConfigPanelBg_UpdateAccentLabel(ConfigPanelBg *bg, u8 theme);
+@@ -490,6 +514,8 @@ static void ConfigPanelBg_UpdateAccentLabel(ConfigPanelBg *bg, u8 theme);
  static void ConfigPanelGraphic_UpdateAccentLabel(ConfigPanelGraphic *graphic, u8 theme);
  static void ConfigPanelBg_UpdateLiveSyncLabel(ConfigPanelBg *bg);
  static void ConfigPanelGraphic_UpdateLiveSyncLabel(ConfigPanelGraphic *graphic);
@@ -445,7 +439,7 @@ index 2879be6..f4545c6 100644
  #endif
  static BOOL ConfigPanelMessage_IsDone(ConfigPanelMessage *msg);
  static void ConfigPanelAppBar_Init(ConfigPanelAppBar *appBar, CellActorUnit *unit, Font *font, PrintQueue *queue,
-@@ -595,6 +622,46 @@ static const ConfigPanelBgSetup sConfigPanelBgSetups[BG_COUNT] = {
+@@ -595,6 +621,43 @@ static const ConfigPanelBgSetup sConfigPanelBgSetups[BG_COUNT] = {
  
  // The values' texts in the order of sConfigPanelItems, then the options' names
  #if defined(SDK_PORT_3DS)
@@ -455,9 +449,6 @@ index 2879be6..f4545c6 100644
 +
 +static BOOL ConfigPanel_IsOptionHidden(int opt) {
 +    if (opt == OPTION_BATTLE_STYLE && ConfigPanel_IsBattleStyleLocked()) {
-+        return TRUE;
-+    }
-+    if (opt == OPTION_COL_3D_BACKDROPS && !bb2_battle_has_3d_backdrops()) {
 +        return TRUE;
 +    }
 +    return FALSE;
@@ -492,7 +483,7 @@ index 2879be6..f4545c6 100644
  static ConfigPanelLabel sConfigPanelLabels[LABEL_COUNT] = {
      { ConfigPanel_Text_Slow, 14, 0, 6, 2, NULL },        { ConfigPanel_Text_Mid, 20, 0, 6, 2, NULL },
      { ConfigPanel_Text_Fast, 26, 0, 6, 2, NULL },        { ConfigPanel_Text_On, 15, 3, 4, 2, NULL },
-@@ -607,12 +674,24 @@ static ConfigPanelLabel sConfigPanelLabels[LABEL_COUNT] = {
+@@ -607,12 +670,24 @@ static ConfigPanelLabel sConfigPanelLabels[LABEL_COUNT] = {
      { ConfigPanel_Text_On, 15, 18, 4, 2, NULL },         { ConfigPanel_Text_Off, 24, 18, 6, 2, NULL },
      { 0, 15, 21, 8, 2, "BLACK 2" },                      { 0, 24, 21, 8, 2, "WHITE 2" },
      { 0, 15, 24, 16, 2, "< BLUE >" },
@@ -517,7 +508,7 @@ index 2879be6..f4545c6 100644
  };
  #else
  static ConfigPanelLabel sConfigPanelLabels[LABEL_COUNT] = {
-@@ -647,6 +726,19 @@ static const ConfigPanelItem sConfigPanelItems[ITEM_COUNT] = {
+@@ -647,6 +722,19 @@ static const ConfigPanelItem sConfigPanelItems[ITEM_COUNT] = {
      { OPTION_3DS_UI_THEME, 0, 120, 168, 112, 168, 72, 24 },
      { OPTION_3DS_UI_THEME, 1, 192, 168, 184, 168, 72, 24 },
      { OPTION_3DS_ACCENT, 1, 120, 192, 112, 192, 144, 24 },
@@ -537,7 +528,7 @@ index 2879be6..f4545c6 100644
  #endif
  };
  
-@@ -677,6 +769,34 @@ static const ConfigPanelOption sConfigPanelOptions[OPTION_COUNT] = {
+@@ -677,6 +765,34 @@ static const ConfigPanelOption sConfigPanelOptions[OPTION_COUNT] = {
        1,
        { ITEM_3DS_ACCENT },
        "Choose the accent color for your Bag,\nC-Gear, Xtransceiver, and menus." },
@@ -572,7 +563,7 @@ index 2879be6..f4545c6 100644
  };
  #else
  static const ConfigPanelOption sConfigPanelOptions[OPTION_COUNT] = {
-@@ -697,7 +817,7 @@ static BOOL ConfigPanel_Init(GameProc *proc, u32 *state, void *param, void *data
+@@ -697,7 +813,7 @@ static BOOL ConfigPanel_Init(GameProc *proc, u32 *state, void *param, void *data
  
      GFL_OvlLoad(OVERLAY_APP_UI);
  #if defined(SDK_PORT_3DS)
@@ -581,7 +572,7 @@ index 2879be6..f4545c6 100644
  #else
      GFL_HeapCreateChild(HEAPID_USER, HEAPID_CONFIG_PANEL, 0x21000);
  #endif
-@@ -718,6 +838,7 @@ static BOOL ConfigPanel_Init(GameProc *proc, u32 *state, void *param, void *data
+@@ -718,6 +834,7 @@ static BOOL ConfigPanel_Init(GameProc *proc, u32 *state, void *param, void *data
      ConfigPanelOptions_Init(&work->saved, (Config *)getTrainerDataBlkAddress(GameData_GetSaveControl(gameData)),
                              (int)getTrainerGender(GetGameDataPlayerInfo(gameData)));
      ConfigPanelGraphic_UpdateAccentLabel(&work->graphic, work->saved.values[OPTION_3DS_ACCENT]);
@@ -589,7 +580,7 @@ index 2879be6..f4545c6 100644
  #else
      ConfigPanelOptions_Init(&work->saved, (Config *)getTrainerDataBlkAddress(GameData_GetSaveControl(gameData)));
  #endif
-@@ -839,6 +960,10 @@ static void ConfigPanelGraphic_UpdateAccentLabel(ConfigPanelGraphic *graphic, u8
+@@ -839,6 +956,10 @@ static void ConfigPanelGraphic_UpdateAccentLabel(ConfigPanelGraphic *graphic, u8
  static void ConfigPanelGraphic_UpdateLiveSyncLabel(ConfigPanelGraphic *graphic) {
      ConfigPanelBg_UpdateLiveSyncLabel(&graphic->bg);
  }
@@ -600,7 +591,7 @@ index 2879be6..f4545c6 100644
  #endif
  
  static void ConfigPanelGraphic_VBlank(TCB *tcb, void *data) {
-@@ -892,7 +1017,8 @@ static void ConfigPanelBg_Init(ConfigPanelBg *bg, HeapID heapId) {
+@@ -892,7 +1013,8 @@ static void ConfigPanelBg_Init(ConfigPanelBg *bg, HeapID heapId) {
              for (tx = 0; tx < 32; tx++) {
                  footTiles[tx] = scr[20 * 32 + tx];
              }
@@ -610,7 +601,7 @@ index 2879be6..f4545c6 100644
                  for (ty = 0; ty < 3; ty++) {
                      for (tx = 0; tx < 32; tx++) {
                          GFL_BGSystemSetScriptTile(BG_ROWS, (u32)tx, (u32)(r * 3 + ty), rowTiles[ty][tx]);
-@@ -900,9 +1026,9 @@ static void ConfigPanelBg_Init(ConfigPanelBg *bg, HeapID heapId) {
+@@ -900,9 +1022,9 @@ static void ConfigPanelBg_Init(ConfigPanelBg *bg, HeapID heapId) {
                  }
              }
              for (tx = 0; tx < 32; tx++) {
@@ -622,7 +613,7 @@ index 2879be6..f4545c6 100644
                  for (tx = 0; tx < 32; tx++) {
                      GFL_BGSystemSetScriptTile(BG_ROWS, (u32)tx, (u32)ty, blankTile);
                  }
-@@ -991,7 +1117,20 @@ static void ConfigPanelBg_PrintLabels(ConfigPanelBg *bg) {
+@@ -991,7 +1113,20 @@ static void ConfigPanelBg_PrintLabels(ConfigPanelBg *bg) {
      for (i = 0; i < LABEL_COUNT; i++) {
          ConfigPanelLabel *label;
          u8 width;
@@ -643,7 +634,7 @@ index 2879be6..f4545c6 100644
          x = 0;
          switch (i) {
          case ITEM_TEXT_SPEED_0:
-@@ -1014,13 +1153,13 @@ static void ConfigPanelBg_PrintLabels(ConfigPanelBg *bg) {
+@@ -1014,13 +1149,13 @@ static void ConfigPanelBg_PrintLabels(ConfigPanelBg *bg) {
              str = GFL_MessageDataLoadStringBufferNew(messageData, sConfigPanelLabels[i].messageId);
          width = (x + GFL_FontGetBlockWidth(str, font, 0) + 7) / 8;
  #if defined(SDK_PORT_3DS)
@@ -659,7 +650,7 @@ index 2879be6..f4545c6 100644
          GFL_BitmapFill(BmpWindow_GetBitmap(bg->windows[i]), 0);
          GFL_TextRendererDrawToBitmap(BmpWindow_GetBitmap(bg->windows[i]), x, 0, str, font);
          BmpWindow_Transfer(bg->windows[i]);
-@@ -1082,6 +1221,31 @@ static void ConfigPanelBg_UpdateAccentLabel(ConfigPanelBg *bg, u8 theme) {
+@@ -1082,6 +1217,31 @@ static void ConfigPanelBg_UpdateAccentLabel(ConfigPanelBg *bg, u8 theme) {
      GFL_FontFree(font);
  }
  
@@ -691,7 +682,7 @@ index 2879be6..f4545c6 100644
  #include <nitro_port_livesync.h>
  
  static void ConfigPanelBg_UpdateLiveSyncLabel(ConfigPanelBg *bg) {
-@@ -1328,7 +1492,7 @@ static void ConfigPanelUi_Main(ConfigPanelUi *ui, ConfigPanelScroll *scroll) {
+@@ -1328,7 +1488,7 @@ static void ConfigPanelUi_Main(ConfigPanelUi *ui, ConfigPanelScroll *scroll) {
      held = GCTX_HIDGetHeldKeys();
  #if defined(SDK_PORT_3DS)
      if (pressed != 0 && GCTX_HIDIsUsingTouch() == TRUE &&
@@ -700,7 +691,7 @@ index 2879be6..f4545c6 100644
  #else
      if (pressed != 0 && GCTX_HIDIsUsingTouch() == TRUE && !(pressed & (PAD_BUTTON_B | PAD_BUTTON_X | PAD_BUTTON_Y))) {
  #endif
-@@ -1449,8 +1613,15 @@ static void ConfigPanelMessage_PrintFrom(ConfigPanelMessage *msg, MessageData *m
+@@ -1449,8 +1609,15 @@ static void ConfigPanelMessage_PrintFrom(ConfigPanelMessage *msg, MessageData *m
  static void ConfigPanel_LoadAscii(StringBuf *buf, const char *text) {
      GFL_StringBufClear(buf);
      while (*text != '\0') {
@@ -718,7 +709,7 @@ index 2879be6..f4545c6 100644
      }
  }
  
-@@ -1769,10 +1940,21 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1769,10 +1936,21 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
  
      GFL_BGSystemGetBGOffsetY(scroll->rowsBg);
  #if defined(SDK_PORT_3DS)
@@ -744,7 +735,7 @@ index 2879be6..f4545c6 100644
      }
      if (graphic->bg.lsShowingMsg && NitroPort_LiveSyncIsEnabled()) {
          NitroLiveSyncStatus st;
-@@ -1786,6 +1968,9 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1786,6 +1964,9 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
      case INPUT_KEY_MODE:
          scroll->cursor = MATH_CLAMP(scroll->cursor, 0, CURSOR_MAX);
  #if defined(SDK_PORT_3DS)
@@ -754,7 +745,7 @@ index 2879be6..f4545c6 100644
          ConfigPanelScroll_EnsureVisible(scroll);
  #endif
          ConfigPanelScroll_Draw(scroll, TRUE);
-@@ -1802,6 +1987,11 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1802,6 +1983,11 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
              scroll->cursor = CURSOR_MAX;
          } else {
              scroll->cursor--;
@@ -766,7 +757,7 @@ index 2879be6..f4545c6 100644
          }
  #if defined(SDK_PORT_3DS)
          ConfigPanelScroll_EnsureVisible(scroll);
-@@ -1822,6 +2012,11 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1822,6 +2008,11 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
              scroll->cursor = OPTION_TEXT_SPEED;
          } else {
              scroll->cursor++;
@@ -778,7 +769,7 @@ index 2879be6..f4545c6 100644
          }
  #if defined(SDK_PORT_3DS)
          ConfigPanelScroll_EnsureVisible(scroll);
-@@ -1892,6 +2087,17 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1892,6 +2083,17 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
          scroll->cursor = MATH_CLAMP(scroll->cursor, 0, CURSOR_MAX);
          break;
      case INPUT_Y:
@@ -796,7 +787,7 @@ index 2879be6..f4545c6 100644
          scroll->cursor = MATH_CLAMP(scroll->cursor, 0, CURSOR_MAX);
          ConfigPanelScroll_Draw(scroll, TRUE);
          break;
-@@ -1912,6 +2118,10 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1912,6 +2114,10 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
      case ITEM_3DS_ACCENT:
          ConfigPanelGraphic_UpdateAccentLabel(graphic, scroll->options.values[OPTION_3DS_ACCENT]);
          break;
@@ -807,7 +798,7 @@ index 2879be6..f4545c6 100644
  #endif
      }
  
-@@ -1932,7 +2142,11 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
+@@ -1932,7 +2138,11 @@ static void ConfigPanelScroll_Main(ConfigPanelScroll *scroll, ConfigPanelUi *ui,
              }
              GFL_BGSystemSetBGEnabled(BG_MESSAGE, TRUE);
  #if defined(SDK_PORT_3DS)
@@ -820,7 +811,7 @@ index 2879be6..f4545c6 100644
                  ConfigPanelMessage_PrintAscii(msg, sConfigPanelOptions[scroll->cursor].asciiDesc, wait, stream);
              } else
  #endif
-@@ -1981,12 +2195,15 @@ static void ConfigPanelScroll_Draw(ConfigPanelScroll *scroll, BOOL cursorVisible
+@@ -1981,12 +2191,15 @@ static void ConfigPanelScroll_Draw(ConfigPanelScroll *scroll, BOOL cursorVisible
      scroll->cursorVisible = cursorVisible;
  
  #if defined(SDK_PORT_3DS)
@@ -842,7 +833,7 @@ index 2879be6..f4545c6 100644
          }
      }
  #else
-@@ -1998,42 +2215,61 @@ static void ConfigPanelScroll_Draw(ConfigPanelScroll *scroll, BOOL cursorVisible
+@@ -1998,42 +2211,61 @@ static void ConfigPanelScroll_Draw(ConfigPanelScroll *scroll, BOOL cursorVisible
  #endif
  
      for (i = 0; i < ITEM_COUNT; i++) {
@@ -911,7 +902,7 @@ index 2879be6..f4545c6 100644
  #else
          GFL_BGSystemSetScriptPaletteNumber(scroll->rowsBg, 0, scroll->cursor * 3 + 2, 32, 3, PALETTE_CURSOR);
  #endif
-@@ -2083,10 +2319,16 @@ static void ConfigPanelScroll_Move(ConfigPanelScroll *scroll, int dy, int min, i
+@@ -2083,10 +2315,16 @@ static void ConfigPanelScroll_Move(ConfigPanelScroll *scroll, int dy, int min, i
  #endif
      for (i = 0; i < ITEM_COUNT; i++) {
          pos.x = sConfigPanelItems[i].x;
@@ -931,7 +922,7 @@ index 2879be6..f4545c6 100644
  #endif
          CellActor_SetSurfacePosition(scroll->actors[i], &pos, CELL_ACTOR_SURFACE_MAIN);
      }
-@@ -2099,7 +2341,7 @@ static void ConfigPanelScroll_EnsureVisible(ConfigPanelScroll *scroll) {
+@@ -2099,7 +2337,7 @@ static void ConfigPanelScroll_EnsureVisible(ConfigPanelScroll *scroll) {
      if (scroll->cursor < 0 || scroll->cursor >= OPTION_COUNT) {
          return;
      }
@@ -940,7 +931,7 @@ index 2879be6..f4545c6 100644
      rowBottom = rowTop + 24;
      if (rowTop < ROWS_TOP) {
          ConfigPanelScroll_Move(scroll, rowTop - ROWS_TOP, SCROLL_Y_MIN, SCROLL_Y_MAX);
-@@ -2115,7 +2357,14 @@ static void ConfigPanelScroll_TouchItems(ConfigPanelScroll *scroll, const Config
+@@ -2115,7 +2353,14 @@ static void ConfigPanelScroll_TouchItems(ConfigPanelScroll *scroll, const Config
      ConfigPanelRect rect;
  
      for (i = 0; i < ITEM_COUNT; i++) {
@@ -955,7 +946,7 @@ index 2879be6..f4545c6 100644
          rect.left = sConfigPanelItems[i].hitX;
          rect.bottom = rect.top + sConfigPanelItems[i].hitHeight;
          rect.right = rect.left + sConfigPanelItems[i].hitWidth;
-@@ -2127,6 +2376,10 @@ static void ConfigPanelScroll_TouchItems(ConfigPanelScroll *scroll, const Config
+@@ -2127,6 +2372,10 @@ static void ConfigPanelScroll_TouchItems(ConfigPanelScroll *scroll, const Config
                  ConfigPanelOptions_Step(&scroll->options, OPTION_3DS_ACCENT, point->x < 184 ? -1 : 1);
                  return;
              }
@@ -966,7 +957,7 @@ index 2879be6..f4545c6 100644
  #endif
              ConfigPanelOptions_SetItem(&scroll->options, i);
              ConfigPanelScroll_ApplySound(scroll, scroll->options.values[OPTION_SOUND], FALSE);
-@@ -2157,15 +2410,21 @@ static void ConfigPanelScroll_Step(ConfigPanelScroll *scroll, int dir) {
+@@ -2157,15 +2406,21 @@ static void ConfigPanelScroll_Step(ConfigPanelScroll *scroll, int dir) {
  static s32 ConfigPanelScroll_GetTouchedRow(ConfigPanelScroll *scroll, const ConfigPanelPoint *point) {
  #if defined(SDK_PORT_3DS)
      int y = 16 - scroll->y;
@@ -989,7 +980,7 @@ index 2879be6..f4545c6 100644
  }
  
  static void ConfigPanelScroll_Tick(ConfigPanelScroll *scroll) {
-@@ -2282,15 +2541,39 @@ static void ConfigPanelOptions_Init(ConfigPanelOptions *options, Config *config)
+@@ -2282,15 +2537,39 @@ static void ConfigPanelOptions_Init(ConfigPanelOptions *options, Config *config)
      options->config = config;
      options->values[OPTION_TEXT_SPEED] = Config_GetTextSpeed(config);
      options->values[OPTION_BATTLE_SCENE] = Config_GetBattleScene(config);
@@ -1033,7 +1024,7 @@ index 2879be6..f4545c6 100644
  #endif
  }
  
-@@ -2302,15 +2585,46 @@ static void ConfigPanelOptions_Exit(ConfigPanelOptions *options) {
+@@ -2302,15 +2581,46 @@ static void ConfigPanelOptions_Exit(ConfigPanelOptions *options) {
  static void ConfigPanelOptions_Apply(const ConfigPanelOptions *options) {
      Config_SetTextSpeed(options->config, options->values[OPTION_TEXT_SPEED]);
      Config_SetBattleScene(options->config, options->values[OPTION_BATTLE_SCENE]);
@@ -1084,7 +1075,7 @@ index 2879be6..f4545c6 100644
  #endif
  }
  
-@@ -2342,6 +2656,13 @@ static void ConfigPanelOptions_Step(ConfigPanelOptions *options, unsigned int op
+@@ -2342,6 +2652,13 @@ static void ConfigPanelOptions_Step(ConfigPanelOptions *options, unsigned int op
          ConfigPanelOptions_Apply(options);
          return;
      }
@@ -1098,7 +1089,7 @@ index 2879be6..f4545c6 100644
  #endif
      for (i = 0; i < sConfigPanelOptions[option].count; i++) {
          item = sConfigPanelOptions[option].items[i];
-@@ -2362,7 +2683,7 @@ static void ConfigPanelOptions_Step(ConfigPanelOptions *options, unsigned int op
+@@ -2362,7 +2679,7 @@ static void ConfigPanelOptions_Step(ConfigPanelOptions *options, unsigned int op
  
  static BOOL ConfigPanelOptions_IsSet(const ConfigPanelOptions *options, u32 item) {
  #if defined(SDK_PORT_3DS)
@@ -1107,7 +1098,7 @@ index 2879be6..f4545c6 100644
          return TRUE;
      }
  #endif
-@@ -2385,7 +2706,11 @@ static u32 ConfigPanelOptions_PopChanged(ConfigPanelOptions *options) {
+@@ -2385,7 +2702,11 @@ static u32 ConfigPanelOptions_PopChanged(ConfigPanelOptions *options) {
  }
  
  static BOOL ConfigPanelOptions_Equals(const ConfigPanelOptions *a, const ConfigPanelOptions *b) {

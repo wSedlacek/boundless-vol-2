@@ -3,8 +3,8 @@
 
 Reuses the Vol. 3 dual-ROM `.pak` (`build/vol3/black2-nitrofs-1.pak`), the
 compiled Vol. 3 resident ELF (`build/project/black2-boundless-vol3/resident/`),
-and Vol. 2's Boundless autoload tables (`boundless_al{4,6,8}.bin`,
-`boundless_ost_wild.bin`) to emit `build/cia-variants/boundless-vol3/boundless-vol3.cia`
+and the Boundless autoload tables (`boundless_al{4,6,8}.bin`, `boundless_ost_wild.bin`)
+of the Vol. 2 ROM the pak was built from, to emit `build/cia-variants/boundless-vol3/boundless-vol3.cia`
 with its own Title ID (`000400000F930000`) and save folder (`boundless-vol3`)
 so Vol. 3 installs cleanly side-by-side with Vol. 2 on a New 3DS HOME Menu.
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import shutil
@@ -30,75 +31,61 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_COMPAT_VERSION,
     VOL3_PAK_BUILD_ID,
 )
+from tools.port import build_cia, build_texcache, remaster_intro_video  # noqa: E402
 from tools.workspace import common_repo_root  # noqa: E402
 
+# Matches SAVE_BYTES in compat/boundless-vol3/patches/0001-vol3-core-hooks.patch.
+VOL3_SAVE_BYTES = 2 * 1024 * 1024
 
-def _sha256(path: Path) -> str:
-    h = hashlib.sha256()
+
+def _digest(path: Path, algo: str = "sha256") -> str:
+    h = hashlib.new(algo)
     with path.open("rb") as fp:
         while chunk := fp.read(4 * 1024 * 1024):
             h.update(chunk)
     return h.hexdigest()
 
 
-def _find_vol2_romfs() -> Path | None:
-    roots = [ROOT]
-    common = common_repo_root()
-    if common is not None:
-        roots.append(common)
-    for base in roots:
-        for variant in ("boundless-b2", "boundless-b2-cascade"):
-            cand = base / "build" / "cia-variants" / variant / "romfs"
-            if (cand / "boundless_al4.bin").is_file():
-                return cand
-    return None
+def _load_compat_stage_hook():
+    hook = ROOT / "compat" / "boundless-b2" / "tools" / "stage_romfs.py"
+    spec = importlib.util.spec_from_file_location("boundless_b2_stage_romfs", hook)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def stage_vol3_romfs(pak_path: Path, vol3_cia_dir: Path) -> Path:
+def stage_vol3_romfs(pak_path: Path, vol2_rom: Path, vol3_cia_dir: Path) -> Path:
     romfs_dir = vol3_cia_dir / "romfs"
-    romfs_dir.mkdir(parents=True, exist_ok=True)
+    if romfs_dir.exists():
+        shutil.rmtree(romfs_dir)
+    romfs_dir.mkdir(parents=True)
+    manifest = pak_path.parent / "manifest.json"
 
     # 1. Link or copy Vol. 3 dual-era .pak
     dest_pak = romfs_dir / f"{VOL3_PAK_BUILD_ID}.pak"
-    if dest_pak.exists() or dest_pak.is_symlink():
-        dest_pak.unlink()
     try:
         os.link(pak_path, dest_pak)
     except OSError:
         shutil.copy2(pak_path, dest_pak)
 
-    # 2. Copy Boundless autoload binaries, FMVs & texcache from Vol. 2 staged RomFS
-    vol2_romfs = _find_vol2_romfs()
-    if vol2_romfs is None:
-        raise FileNotFoundError(
-            "Missing staged Vol. 2 RomFS (boundless_al4.bin). Run `make 3ds-cia` once first "
-            "so Vol. 3 can reuse boundless_al{4,6,8}.bin and 60 FPS HD intro FMVs."
-        )
-    for item in vol2_romfs.iterdir():
-        if item.name in (f"{VOL3_PAK_BUILD_ID}.pak", "compat_version.txt", "save_dir.txt", "manifest.json", "rom_sha1.txt"):
-            continue
-        dst = romfs_dir / item.name
-        if dst.exists() or dst.is_symlink():
-            if dst.is_dir() and not dst.is_symlink():
-                shutil.rmtree(dst)
-            else:
-                dst.unlink()
-        if item.is_dir():
-            shutil.copytree(item, dst)
-        else:
-            try:
-                os.link(item, dst)
-            except OSError:
-                shutil.copy2(item, dst)
+    # 2. Boundless autoload tables from the same Vol. 2 ROM the pak was built on
+    _load_compat_stage_hook().stage_extra_romfs(vol2_rom.read_bytes(), romfs_dir)
 
-    # 3. Copy Vol. 3's exact matching manifest.json, rom_sha1.txt & BW1 terrain height tables
-    for name in ("manifest.json", "rom_sha1.txt", "vol3_bw1_heights.bin"):
+    # 3. 60 FPS HD intro FMVs and the pre-xBRZ texture cache, both from the Vol. 3 pak
+    for movie_key, spec in remaster_intro_video.MOVIES.items():
+        narc_bytes = remaster_intro_video.read_narc_from_pak(pak_path, manifest, spec["narc_path"])
+        remaster_intro_video.remaster_movie(movie_key, narc_bytes, romfs_dir / "fmv" / spec["out_name"])
+    build_texcache.build_or_stage_texcache(pak_path, manifest, romfs_dir / "texcache.bin")
+
+    # 4. Copy Vol. 3's exact matching manifest.json, rom_sha1.txt, BW1 terrain heights & hidden items
+    for name in ("manifest.json", "rom_sha1.txt", "vol3_bw1_heights.bin", "vol3_bw1_hidden_items.bin"):
         src_meta = pak_path.parent / name
         if not src_meta.is_file():
             raise FileNotFoundError(f"Missing Vol. 3 pack asset {src_meta} (re-run `make 3ds-vol3-pak`)")
         shutil.copy2(src_meta, romfs_dir / name)
 
-    # 4. Stamp Vol. 3 compat version & isolated save directory
+    # 5. Stamp Vol. 3 compat version & isolated save directory
     (romfs_dir / "compat_version.txt").write_text(
         f"{VOL3_COMPAT_ID} {VOL3_COMPAT_VERSION}\n", encoding="utf-8"
     )
@@ -124,9 +111,22 @@ def main() -> int:
     if not elf_path.is_file():
         raise FileNotFoundError(f"Missing Vol. 3 ELF: {elf_path} (run `make 3ds-vol3-elf` first)")
 
+    # Vol. I owns the 3D battle backgrounds; the pak (via Vol. 2) and the ELF must agree on which set.
+    want_mode = "local" if args.local_3d_bgs else "definitive"
+    pak_meta = json.loads((args.pak.parent / "vol3_pak_manifest.json").read_text(encoding="utf-8"))
+    elf_report = json.loads((elf_path.parent / "report.json").read_text(encoding="utf-8"))
+    if pak_meta.get("battle_bg_mode") != want_mode or bool(elf_report.get("local_3d_bgs")) != args.local_3d_bgs:
+        raise RuntimeError(
+            f"3D battle background mismatch: want {want_mode}, pak has {pak_meta.get('battle_bg_mode')!r}, "
+            f"ELF local_3d_bgs={elf_report.get('local_3d_bgs')!r}. Rebuild with one LOCAL_3D_BGS setting."
+        )
+    vol2_rom = Path(pak_meta["vol2_rom"])
+    if _digest(vol2_rom, "sha1") != pak_meta["vol2_sha1"]:
+        raise RuntimeError(f"{vol2_rom} changed since the Vol. 3 pak was built; run `make 3ds-vol3-pak` again")
+
     cia_dir = ROOT / "build" / "cia-variants" / VOL3_COMPAT_ID
     cia_dir.mkdir(parents=True, exist_ok=True)
-    romfs_dir = stage_vol3_romfs(args.pak.resolve(), cia_dir)
+    romfs_dir = stage_vol3_romfs(args.pak.resolve(), vol2_rom, cia_dir)
 
     meta = {
         "schema": 1,
@@ -136,7 +136,7 @@ def main() -> int:
         "product_code": VOL3_CIA_PRODUCT_CODE,
         "save_dir": VOL3_COMPAT_ID,
         "elf": str(elf_path),
-        "elf_sha256": _sha256(elf_path),
+        "elf_sha256": _digest(elf_path),
         "pak": str(args.pak.resolve()),
         "pak_size_bytes": args.pak.stat().st_size,
         "romfs_dir": str(romfs_dir),
@@ -144,33 +144,31 @@ def main() -> int:
     (cia_dir / "vol3_stage.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     print(f"[vol3-cia] Staged Vol. 3 RomFS at {romfs_dir} (ELF={elf_path.name})")
 
-    # Copy/adapt Vol. 2 RSF, SMDH, and 3D banner into build/cia-variants/boundless-vol3/
-    vol2_cia_dir = _find_vol2_romfs().parent
-    src_rsf = next(vol2_cia_dir.glob("*.rsf"), None)
-    src_smdh = next(vol2_cia_dir.glob("*.smdh"), None)
-    src_bnr = next(vol2_cia_dir.glob("*.bnr"), None)
-    if src_rsf is not None:
-        rsf_txt = src_rsf.read_text(encoding="utf-8")
-        import re
-        rsf_txt = re.sub(r'(Title\s*:\s*)"[^"]*"', r'\1"Pokemon Boundless Vol 3"', rsf_txt)
-        rsf_txt = re.sub(r'(ProductCode\s*:\s*)"[^"]*"', f'\\1"{VOL3_CIA_PRODUCT_CODE}"', rsf_txt)
-        rsf_txt = re.sub(r'(UniqueId\s*:\s*)0x[0-9A-Fa-f]+', r'\g<1>0xF9300', rsf_txt)
-        (cia_dir / f"{VOL3_COMPAT_ID}.rsf").write_text(rsf_txt, encoding="utf-8")
-    if src_smdh is not None:
-        smdh = bytearray(src_smdh.read_bytes())
-        # Give Vol. 3 its own distinct 3DS HOME Menu identity across all 16 SMDH language slots.
-        if len(smdh) >= 0x2008 and smdh[:4] == b"SMDH":
-            short_b = "Boundless Vol. 3".encode("utf-16-le").ljust(0x80, b"\x00")[:0x80]
-            long_b = "Pokemon Boundless Vol. 3\nBW1 + BW2 + Johto Trilogy".encode("utf-16-le").ljust(0x100, b"\x00")[:0x100]
-            pub_b = "Boundless Team".encode("utf-16-le").ljust(0x80, b"\x00")[:0x80]
-            for lang_idx in range(16):
-                base = 0x0008 + lang_idx * 0x200
-                smdh[base : base + 0x80] = short_b
-                smdh[base + 0x80 : base + 0x180] = long_b
-                smdh[base + 0x180 : base + 0x200] = pub_b
-        (cia_dir / f"{VOL3_COMPAT_ID}.smdh").write_bytes(smdh)
-    if src_bnr is not None:
-        shutil.copy2(src_bnr, cia_dir / f"{VOL3_COMPAT_ID}.bnr")
+    # Build the HOME Menu identity fresh every time from tracked inputs; never copy a staged Vol. 2 build,
+    # whose banner/icon may predate the current title art.
+    build_cia.OUT = cia_dir
+    build_cia.HOME_ART = cia_dir / "home-menu-art"
+    identity = {
+        "game_id": "black2",
+        "variant_id": VOL3_COMPAT_ID,
+        "kyurem": "black",
+        "cia_filename": f"{VOL3_COMPAT_ID}.cia",
+        "rsf_title": "Boundless Black Vol. III",
+        "product_code": VOL3_CIA_PRODUCT_CODE,
+        "unique_id": "0xF9300",
+        "save_size_bytes": VOL3_SAVE_BYTES,
+        "title_short": "Boundless Black Vol. III",
+        "title_long": "Boundless Black Vol. III",
+        "publisher": "Boundless Team",
+    }
+    rom = vol2_rom
+    build_cia.write_working_rsf(romfs_dir, identity)
+    build_cia.make_home_art(rom, identity)
+    smdh = build_cia.make_smdh(build_cia.HOME_ART / "icon.png", identity)
+    shutil.copy2(smdh, romfs_dir / "icon.smdh")
+    _, banner = build_cia.make_banner(rom, "3d", None, identity=identity)
+    if banner.get("title_source") != "emblem-boundless":
+        raise RuntimeError(f"Vol. 3 banner used {banner.get('title_source')!r}, not the Boundless emblem")
 
     if args.stage_only:
         return 0

@@ -218,8 +218,10 @@ install-3ds: 3ds
 	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install "$(CIA_OUT)" --host "$(NSA_HOST)"
 
 # ---- Boundless Vol. 3 (3DS-Exclusive Dual-Era: BW1 Prologue + BW2 + Post-Game) ----
+# Vol. I picks the 3D battle backgrounds (Definitive, or local HQ with LOCAL_3D_BGS=1);
+# Vol. II builds on that Vol. I ROM and Vol. III builds on that Vol. II ROM.
 3ds-vol3-pak:
-	PYTHONPATH=. $(PYTHON) tools/vol3/build_vol3_pak.py
+	PYTHONPATH=. $(PYTHON) tools/vol3/build_vol3_pak.py $(PORT_3D_FLAG)
 
 3ds-vol3-elf:
 	$(PORT_ENV) python3 tools/port/build_sdk.py --compat boundless-vol3 $(PORT_3D_FLAG)
@@ -233,9 +235,9 @@ install-3ds: 3ds
 3ds-vol3-cia: 3ds-vol3-pak 3ds-vol3-elf
 	$(PORT_ENV) python3 tools/vol3/build_vol3_cia.py $(PORT_3D_FLAG)
 
-3ds-vol3: 3ds-vol3-cia
+3ds-vol3: nds 3ds-vol3-cia
 
-install-3ds-vol3: 3ds-vol3-cia
+install-3ds-vol3: 3ds-vol3
 	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install build/cia-variants/boundless-vol3/boundless-vol3.cia --host "$(NSA_HOST)"
 
 resident-test:

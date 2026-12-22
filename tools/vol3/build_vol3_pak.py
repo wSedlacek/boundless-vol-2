@@ -25,6 +25,7 @@ import struct
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -37,10 +38,13 @@ from builder.pack import write_pak  # noqa: E402
 from tools.vol3.field_events import audit_events, map_events  # noqa: E402
 from tools.vol3.cameos import GUESTS, place_guests  # noqa: E402
 from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, reunion_bosses  # noqa: E402
+from tools.vol3.bw1_badge_case import build_badge_case  # noqa: E402
 from tools.vol3.aspertia import lookout_dialogue, lookout_script  # noqa: E402
-from tools.vol3.trainer_profiles import build_tr3d_trainer_block, personal_stats, upgrade_route_party  # noqa: E402
+from tools.vol3.trainer_profiles import build_tr3d_trainer_block, fair_tr3d_block, personal_stats, upgrade_route_party  # noqa: E402
 from tools.vol3.vol3_layout import (  # noqa: E402
     BW1_BLACK_US_SHA1,
+    BW1_HIDDEN_ITEM_FLAG_START,
+    BW1_OV010_HIDDEN_ITEM_TABLE_ADDR,
     BW1_OV021_OFFSET_TABLE_ADDR,
     BW1_OV021_SLOPE_TABLE_ADDR,
     VOL3_BW1_ACTOR_COUNT_MAX,
@@ -50,6 +54,9 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_BW1_ENTITY_BASE,
     VOL3_BW1_EXT_PROP_BASE,
     VOL3_BW1_FLAG_BASE,
+    VOL3_BW1_HABITAT_TABLE_FILE,
+    VOL3_BW1_HIDDEN_ITEM_COUNT,
+    VOL3_BW1_HIDDEN_ITEM_SCRIPT_START,
     VOL3_BW1_INT_PROP_BASE,
     VOL3_BW1_MAP_BASE,
     VOL3_BW1_MATRIX_BASE,
@@ -59,13 +66,26 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_BW1_SCRIPT_FILE_BASE,
     VOL3_BW1_SLOPE_TABLE_COUNT,
     VOL3_BW1_TEX_BASE,
+    VOL3_BW1_AREA_FILE_BASE,
+    VOL3_BW1_BADGE_TEXT_BANK,
+    VOL3_BW1_TOWNMAP_DATA_FILE,
+    VOL3_BW1_TOWNMAP_GRA_BASE,
+    VOL3_BW1_TOWNMAP_GRA_COUNT,
+    VOL3_BW1_TOWNMAP_PLACE_COUNT,
+    VOL3_BW1_TOWNMAP_TEXT_BANK,
     VOL3_BW1_TEXT_BANK_BASE,
     VOL3_BW1_TRAINER_BASE,
     VOL3_BW1_WORK_BASE,
+    VOL3_BW1_XTRANS_CALL_COUNT,
+    VOL3_BW1_XTRANS_GFX_BASE,
+    VOL3_BW1_XTRANS_PERSON_BASE,
+    VOL3_BW1_XTRANS_SCRIPT_BASE,
+    VOL3_BW1_XTRANS_TEXT_BASE,
     VOL3_BW1_ZONE_BASE,
+    VOL3_BW1_ZONE_COUNT,
     VOL3_PAK_BUILD_ID,
 )
-from tools.workspace import search_roots  # noqa: E402
+from tools.workspace import battle_bg_mode, search_roots, vol2_rom  # noqa: E402
 
 ZONE_STRUCT = struct.Struct("<BBHHHHH4HHHHHHHHHiii")
 AREA_STRUCT = struct.Struct("<HHBBBBBB")
@@ -86,24 +106,6 @@ def sha1_file(path: Path) -> str:
         while chunk := fp.read(4 * 1024 * 1024):
             h.update(chunk)
     return h.hexdigest()
-
-
-def find_vol2_rom() -> Path:
-    candidates = [
-        "build/nds/bb2_enhanced_redux.nds",
-        "build/nds/bb2_vol2.nds",
-        "roms/boundless_black2_enhanced.nds",
-        "roms/boundless_black2.nds",
-    ]
-    for root in search_roots(ROOT):
-        for rel in candidates:
-            p = root / rel
-            if p.is_file():
-                return p
-    raise FileNotFoundError(
-        "Could not locate Vol. 2 Boundless Black 2 ROM (checked build/nds/bb2_enhanced_redux.nds "
-        "and roms/boundless_black2_enhanced.nds)."
-    )
 
 
 def find_bw1_rom() -> Path:
@@ -501,9 +503,191 @@ def relocate_zone_header(rec: bytes, bgm_map: dict[int, int], cold_storage_place
         vals[11] = (enc_raw & ~0x1FFF) | (enc_tbl + VOL3_BW1_ENCOUNTER_BASE)
     vals[12] += VOL3_BW1_ENTITY_BASE
     vals[13] += VOL3_BW1_ZONE_BASE
+    # BW1 has no place-name icons (0 everywhere), and Black 2's file at icon 0 + 2 isn't a sprite:
+    # entering a map would crash the banner. Use Black 2's generic banner icon.
+    if vals[18] & 0x1FFF == 0:
+        vals[18] |= 15
     if (vals[14] & 0x3FF) == 36 and cold_storage_place_id != 36:
         vals[14] = (vals[14] & ~0x3FF) | (cold_storage_place_id & 0x3FF)
     return ZONE_STRUCT.pack(*vals)
+
+
+# Habitat icon for BW1 places Black 2 has no habitat for.
+BW1_ONLY_HABITAT_ICONS = {
+    10: 6,  # Driftveil City (water)
+    23: 0,  # Route 10
+    36: 3,  # Cold Storage
+    40: 5,  # Victory Road
+    59: 3,  # Challenger's Cave
+    73: 3,  # Trial Chamber
+    74: 3,  # Guidance Chamber
+}
+# The save has 70 habitat slots and Black 2 uses 57; BW1-only areas take the rest.
+BW1_HABITAT_SPARE_SLOTS = range(57, 70)
+BW1_HABITAT_MAX_SPECIES = 30
+BW1_HABITAT_ENTRY = struct.Struct("<HBBB3x")  # zone, file, bw2 file (0xFF if none), save slot
+
+
+BW1_XTRANS_SCRIPT_FILE = 63     # BW1 a/1/3/1: faces + backgrounds are [0..62], call k's script is file 62+k
+BW1_XTRANS_TEXT_BANK = 192      # BW1 a/0/0/2: call k's text is bank 191+k
+BW1_TRAINER_CARD_TEXT_BANK = 187  # BW1 a/0/0/2: the badge case's leader and badge lines
+BW1_TOWNMAP_TEXT_BANK = 185       # BW1 a/0/0/2: the town map's descriptions and landmarks
+TOWNMAP_PLACE_SIZE = 54           # 27 u16 parameters (town_map_data.h)
+TOWNMAP_PLACE_SLOTS = 85          # Black 2's TOWNMAP_PLACE_COUNT: the Pokédex map loops over every slot
+
+
+def import_bw1_town_map(bw1_gra: list[bytes], bw1_data: bytes, v2_gra: list[bytes], v2_data: list[bytes]) -> dict:
+    """Act I's town map: BW1's art after Black 2's, and BW1's places padded to Black 2's slot count."""
+    if len(v2_gra) != VOL3_BW1_TOWNMAP_GRA_BASE or len(bw1_gra) != VOL3_BW1_TOWNMAP_GRA_COUNT:
+        raise ValueError(f"town map art: Black 2 has {len(v2_gra)} files, BW1 {len(bw1_gra)}")
+    if len(v2_data) != VOL3_BW1_TOWNMAP_DATA_FILE or len(bw1_data) != VOL3_BW1_TOWNMAP_PLACE_COUNT * TOWNMAP_PLACE_SIZE:
+        raise ValueError(f"town map data: Black 2 has {len(v2_data)} files, BW1 {len(bw1_data)} bytes")
+    # A slot no place uses: no zone, flags or text, and its touch capsule off the screen.
+    pad = struct.pack("<27H", 0xFFFF, 0, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 1023, 0, 1, 0, 0, 0,
+                      0xFFFF, 0xFFFF, 0xFFFF, *([0xFFFF] * 6), 0, 1023, 1023)
+    v2_gra += bw1_gra
+    v2_data.append(bw1_data + pad * (TOWNMAP_PLACE_SLOTS - VOL3_BW1_TOWNMAP_PLACE_COUNT))
+    return {"art_files": len(bw1_gra), "places": VOL3_BW1_TOWNMAP_PLACE_COUNT}
+
+
+def build_bw1_area_maps(n176: list[bytes], bw1_data: bytes, zd_b1: bytes, enc_out: list[bytes]) -> list[bytes]:
+    """Act I's Pokédex area maps from its own encounter tables, one per Black 2 area file, in BW1's place order."""
+    from tools.vol2.vol2_lib import build_area_files
+
+    if len(n176) != VOL3_BW1_AREA_FILE_BASE:
+        raise ValueError(f"a/1/7/6 has {len(n176)} files; Act I's area maps expect to start at {VOL3_BW1_AREA_FILE_BASE}")
+    place_encs: dict[int, list[int]] = {}
+    for i in range(len(zd_b1) // ZONE_STRUCT.size):
+        vals = ZONE_STRUCT.unpack_from(zd_b1, i * ZONE_STRUCT.size)
+        if vals[11] & 0x1FFF != 0x1FFF:
+            place_encs.setdefault(vals[14] & 0x3FF, []).append(VOL3_BW1_ENCOUNTER_BASE + (vals[11] & 0x1FFF))
+    slot_encs = []
+    for slot in range(VOL3_BW1_TOWNMAP_PLACE_COUNT):
+        zone = struct.unpack_from("<H", bw1_data, slot * TOWNMAP_PLACE_SIZE)[0]
+        pid = ZONE_STRUCT.unpack_from(zd_b1, zone * ZONE_STRUCT.size)[14] & 0x3FF
+        slot_encs.append(tuple(place_encs.get(pid, ())))
+    return build_area_files(slot_encs, enc_out, VOL3_BW1_AREA_FILE_BASE, TOWNMAP_PLACE_SLOTS)
+
+
+def convert_bw1_xtransceiver_script(blob: bytes) -> bytes:
+    """BW1 call header is persons u8[4] + backgrounds u8[4]; BW2's is persons u8[4] + zones u16[4].
+
+    Persons move to the BW1 person range and the zone slots carry BW1 background ids (0 forest,
+    1 desert), which the patched script mode reads for BW1 calls. Commands share BW2's format.
+    """
+    persons = [p if p == 0xFF else VOL3_BW1_XTRANS_PERSON_BASE + p for p in blob[:4]]
+    if any(p != 0xFF and p >= VOL3_BW1_XTRANS_PERSON_BASE + 6 for p in persons) or any(b > 1 for b in blob[4:8]):
+        raise ValueError(f"unexpected BW1 Xtransceiver call header {blob[:8].hex()}")
+    return bytes(persons) + struct.pack("<4H", *blob[4:8]) + blob[8:]
+
+
+def import_bw1_xtransceiver(
+    bw1_tvt: list[bytes], bw1_text: list[bytes],
+    v2_scripts: list[bytes], v2_gfx: list[bytes], v2_text: list[bytes],
+) -> dict:
+    """Act I's Xtransceiver calls: BW1's scripts, talk banks, faces and backgrounds, appended after BW2's."""
+    for name, have, want in (
+        ("a/2/3/4", len(v2_scripts), VOL3_BW1_XTRANS_SCRIPT_BASE),
+        ("a/1/3/2", len(v2_gfx), VOL3_BW1_XTRANS_GFX_BASE),
+        ("a/0/0/2", len(v2_text), VOL3_BW1_XTRANS_TEXT_BASE),
+    ):
+        if have != want:
+            raise ValueError(f"{name} has {have} files; BW1 Xtransceiver data expects to start at {want}")
+    calls = range(VOL3_BW1_XTRANS_CALL_COUNT)
+    v2_scripts += [convert_bw1_xtransceiver_script(bw1_tvt[BW1_XTRANS_SCRIPT_FILE + k]) for k in calls]
+    v2_text += [bw1_text[BW1_XTRANS_TEXT_BANK + k] for k in calls]
+    v2_gfx += bw1_tvt[:BW1_XTRANS_SCRIPT_FILE]
+    return {"calls": len(calls), "gfx_files": BW1_XTRANS_SCRIPT_FILE}
+
+
+def check_bw1_only_place_zones(zd_v2: bytes, zd_b1: bytes, places_v2: list[str], places_b1: list[str]) -> list[int]:
+    """BW1 zones with no Black 2 counterpart at the same number must match vol3_campaign.c.
+
+    A zone has none when its place differs, or when Black 2 leaves it without BW1's wild Pokemon.
+    """
+    def zone(zd: bytes, z: int, names: list[str]) -> tuple[str, bool]:
+        vals = ZONE_STRUCT.unpack_from(zd, z * ZONE_STRUCT.size)
+        pid = vals[14] & 0x3FF
+        return (names[pid] if pid < len(names) else f"#{pid}"), (vals[11] & 0x1FFF) != 0x1FFF
+
+    def bw1_only(z: int) -> bool:
+        if z >= len(zd_v2) // ZONE_STRUCT.size:
+            return True
+        (place_b1, wild_b1), (place_v2, wild_v2) = zone(zd_b1, z, places_b1), zone(zd_v2, z, places_v2)
+        return place_b1 != place_v2 or (wild_b1 and not wild_v2)
+
+    expected = [z for z in range(len(zd_b1) // ZONE_STRUCT.size) if bw1_only(z)]
+    source = (ROOT / "compat/boundless-vol3/src/vol3_campaign.c").read_text()
+    table = re.search(r"kBw1OnlyPlaceZones\[\] = \{([^}]*)\}", source)
+    native = [int(v) for v in re.findall(r"(\d+)u", table.group(1))] if table else None
+    if native != expected:
+        raise ValueError(f"vol3_campaign.c kBw1OnlyPlaceZones {native} != cartridges' BW1-only places {expected}")
+    return expected
+
+
+def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) -> dict:
+    """Append Act I's habitat table and files to a/2/9/6.
+
+    Each BW1 place with wild encounters gets a habitat file built from its imported encounter
+    tables; a place with more species than a habitat page holds is split by zone. The first area
+    of a place Black 2 also has shares that place's save slot (the runtime resolves it from the
+    Black 2 file id: the slot is the place's index in pokedex_common.c's table).
+    """
+    from tools.vol2.vol2_lib import HABITAT_ENC_MAP, build_habitat_file
+
+    if len(n296) != VOL3_BW1_HABITAT_TABLE_FILE:
+        raise ValueError(f"a/2/9/6 has {len(n296)} files; expected {VOL3_BW1_HABITAT_TABLE_FILE} before Act I habitats")
+    places: dict[int, list[tuple[int, int]]] = {}
+    for i in range(len(zd_b1) // ZONE_STRUCT.size):
+        vals = ZONE_STRUCT.unpack_from(zd_b1, i * ZONE_STRUCT.size)
+        enc = vals[11] & 0x1FFF
+        if enc != 0x1FFF:
+            places.setdefault(vals[14] & 0x3FF, []).append((VOL3_BW1_ZONE_BASE + i, VOL3_BW1_ENCOUNTER_BASE + enc))
+    bw2_by_place = {pid: hidx for hidx, (pid, _name, _eids) in HABITAT_ENC_MAP.items()}
+    encounters = SimpleNamespace(files=enc_out)
+    spare = iter(BW1_HABITAT_SPARE_SLOTS)
+
+    def habitat(zone_encs: list[tuple[int, int]], icon: int) -> tuple[bytes, int]:
+        blob = build_habitat_file(sorted({e for _z, e in zone_encs}), encounters, icon)
+        return blob, struct.unpack_from("<H", blob, 8)[0]
+
+    entries = bytearray()
+    zones = bytearray()
+    files = list(n296) + [b""]
+    for pid, zone_encs in sorted(places.items()):
+        bw2_file = bw2_by_place.get(pid)
+        if bw2_file is not None:
+            icon = struct.unpack_from("<H", n296[bw2_file], 6)[0]
+        elif pid in BW1_ONLY_HABITAT_ICONS:
+            icon = BW1_ONLY_HABITAT_ICONS[pid]
+        else:
+            raise ValueError(f"BW1 place {pid} has encounters but no habitat icon")
+        areas: list[list[tuple[int, int]]] = [[]]
+        for zone_enc in zone_encs:
+            if areas[-1] and habitat(areas[-1] + [zone_enc], icon)[1] > BW1_HABITAT_MAX_SPECIES:
+                areas.append([])
+            areas[-1].append(zone_enc)
+        for n, area in enumerate(areas):
+            blob, count = habitat(area, icon)
+            if count > BW1_HABITAT_MAX_SPECIES:
+                raise ValueError(f"BW1 zone {area[0][0]} alone has {count} habitat species (max {BW1_HABITAT_MAX_SPECIES})")
+            shared = bw2_file is not None and n == 0
+            slot = 0xFF if shared else next(spare, None)
+            if slot is None:
+                raise ValueError("Act I habitats need more save slots than the save's spare 13")
+            file_id = len(files)
+            if file_id > 0xFF:
+                raise ValueError("Act I habitat files exceed the u8 file id")
+            files.append(blob)
+            rep_zone = area[0][0]
+            entries.extend(BW1_HABITAT_ENTRY.pack(rep_zone, file_id, bw2_file if shared else 0xFF, slot))
+            for zone, _enc in area:
+                zones.extend(struct.pack("<HH", zone, rep_zone))
+    n_areas = len(entries) // BW1_HABITAT_ENTRY.size
+    files[VOL3_BW1_HABITAT_TABLE_FILE] = (
+        b"V3HB" + struct.pack("<HH", n_areas, len(zones) // 4) + bytes(entries) + bytes(zones)
+    )
+    return {"files": files, "areas": n_areas, "zones": len(zones) // 4, "table_file": VOL3_BW1_HABITAT_TABLE_FILE}
 
 
 # Exact BW1 -> BW2 FIELD_BILLBOARD_ANIM_SETS index permutation (derived from matching
@@ -536,6 +720,44 @@ BW1_TO_BW2_SPRITE_CONTROLLER: dict[int, int] = {
     28: 21,
     29: 26,
 }
+
+
+def _nsbmd_textures(model: bytes) -> tuple[int, int, int, dict[str, int], dict[str, int]]:
+    """TEX0 offset, texture/palette data offsets and the texture/palette dictionaries of an NSBMD."""
+    if model[:4] != b"BMD0":
+        raise ValueError("not an NSBMD")
+    sections = struct.unpack_from(f"<{struct.unpack_from('<H', model, 0xE)[0]}I", model, 0x10)
+    tex0 = next(o for o in sections if model[o : o + 4] == b"TEX0")
+
+    def entries(d: int) -> dict[str, int]:
+        count = model[d + 1]
+        entry = d + struct.unpack_from("<H", model, d + 6)[0]
+        unit, names = struct.unpack_from("<HH", model, entry)
+        return {
+            model[entry + names + 16 * i : entry + names + 16 * i + 16].rstrip(b"\0").decode("ascii"): entry + 4 + i * unit
+            for i in range(count)
+        }
+
+    textures = {k: (struct.unpack_from("<I", model, v)[0] & 0xFFFF) << 3 for k, v in entries(tex0 + struct.unpack_from("<H", model, tex0 + 0xE)[0]).items()}
+    palettes = {k: struct.unpack_from("<H", model, v)[0] << 3 for k, v in entries(tex0 + struct.unpack_from("<H", model, tex0 + 0x34)[0]).items()}
+    return tex0, struct.unpack_from("<I", model, tex0 + 0x14)[0], struct.unpack_from("<I", model, tex0 + 0x38)[0], textures, palettes
+
+
+def swap_intro_panels(model: bytes, style_model: bytes) -> bytes:
+    """Puts the style model's right-hand panel (Hilbert) in the gender model's boy panel (Nate).
+
+    Both are the intro's 128x256 8bpp character panels, two animation frames each.
+    """
+    out = bytearray(model)
+    tex0, tex_data, pal_data, textures, palettes = _nsbmd_textures(model)
+    s_tex0, s_tex_data, s_pal_data, s_textures, s_palettes = _nsbmd_textures(style_model)
+    for frame in ("1", "2"):
+        dst, src = f"int_swan_m.{frame}", f"int_swan_f.{frame}"
+        d, s = tex0 + tex_data + textures[dst], s_tex0 + s_tex_data + s_textures[src]
+        out[d : d + 128 * 256] = style_model[s : s + 128 * 256]
+        d, s = tex0 + pal_data + palettes[dst + "_pl"], s_tex0 + s_pal_data + s_palettes[src + "_pl"]
+        out[d : d + 512] = style_model[s : s + 512]
+    return bytes(out)
 
 
 def merge_actor_tables(bb2_tbl_bytes: bytes, bw1_tbl_bytes: bytes) -> tuple[bytes, dict[int, int]]:
@@ -608,6 +830,33 @@ def extract_bw1_height_tables(bw1_rom: ndspy.rom.NintendoDSRom) -> bytes:
     )
 
 
+HIDDEN_ITEM_STRUCT = struct.Struct("<HBBHHH")  # HiddenItem in event_hidden_item.h
+BW2_HIDDEN_ITEM_FLAG_START = 0x0B04  # HIDDEN_ITEM_FLAG_START: the engine reads an item's flag as index + this
+BW1_HIDDEN_ITEM_SCRIPT_FILE = 865  # BW1 a/0/5/7: scripts 8000+k
+
+
+def extract_bw1_hidden_items(bw1_rom: ndspy.rom.NintendoDSRom, bw1_scripts: list[bytes]) -> bytes:
+    """BW1's hidden item table, relocated so Black 2's dowsing and pickup code read Act I's items.
+
+    Each record keeps BW1's position and outdoors/respawn bits, moves to its Vol. 3 zone, and turns
+    its index into the saved BW1 flag the item's own script sets (BW1 flag 0x384+k)."""
+    ov10 = bw1_rom.loadArm9Overlays([10])[10]
+    table = BW1_OV010_HIDDEN_ITEM_TABLE_ADDR - ov10.ramAddress
+    scripts = bw1_scripts[BW1_HIDDEN_ITEM_SCRIPT_FILE]
+    out = bytearray(b"V3HI" + struct.pack("<I", VOL3_BW1_HIDDEN_ITEM_COUNT))
+    for k in range(VOL3_BW1_HIDDEN_ITEM_COUNT):
+        index, outdoors, respawn, zone, x, z = HIDDEN_ITEM_STRUCT.unpack_from(ov10.data, table + k * HIDDEN_ITEM_STRUCT.size)
+        start = 4 + 4 * k + struct.unpack_from("<I", scripts, 4 * k)[0]
+        # ActorsPauseAll; WorkSet 0x8000 item; WorkSet 0x8001 count; WorkSet 0x8002 flag
+        sets_flag = scripts[start : start + 2] == b"\x2e\x00" and scripts[start + 14 : start + 18] == b"\x2a\x00\x02\x80"
+        flag = struct.unpack_from("<H", scripts, start + 18)[0] if sets_flag else None
+        if index != k or zone >= VOL3_BW1_ZONE_COUNT or flag != BW1_HIDDEN_ITEM_FLAG_START + k:
+            raise ValueError(f"Unexpected BW1 hidden item {k}: index={index} zone={zone} script {VOL3_BW1_HIDDEN_ITEM_SCRIPT_START + k} flag={flag}")
+        bw1_flag = VOL3_BW1_FLAG_BASE + BW1_HIDDEN_ITEM_FLAG_START + k
+        out += HIDDEN_ITEM_STRUCT.pack(bw1_flag - BW2_HIDDEN_ITEM_FLAG_START, outdoors, respawn, VOL3_BW1_ZONE_BASE + zone, x, z)
+    return bytes(out)
+
+
 def extract_bw1_global_script_table(bw1_rom: ndspy.rom.NintendoDSRom) -> list[dict]:
     ov10 = bw1_rom.loadArm9Overlays([10])[10]
     off = 0x021701A8 - ov10.ramAddress
@@ -636,6 +885,8 @@ def build_vol3_pak(
     vol2_rom_path: Path,
     bw1_rom_path: Path,
     out_dir: Path,
+    *,
+    local_3d_bgs: bool,
 ) -> dict:
     t0 = time.monotonic()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -649,6 +900,12 @@ def build_vol3_pak(
 
     print(f"[vol3-pak] Loading Vol. 2 ROM: {vol2_rom_path.name} ({vol2_sha1[:12]}...)")
     vol2 = ndspy.rom.NintendoDSRom.fromFile(str(vol2_rom_path))
+    bg_mode = battle_bg_mode(bytes(vol2.getFileByName("a/1/5/1")))
+    if bg_mode != ("local" if local_3d_bgs else "definitive"):
+        raise ValueError(
+            f"{vol2_rom_path.name} carries {bg_mode} 3D battle backgrounds, but this build expects "
+            f"{'local' if local_3d_bgs else 'definitive'}; rebuild Vol. II with the same LOCAL_3D_BGS"
+        )
     print(f"[vol3-pak] Loading BW1 ROM:    {bw1_rom_path.name} ({bw1_sha1[:12]}...)")
     bw1 = ndspy.rom.NintendoDSRom.fromFile(str(bw1_rom_path))
 
@@ -883,6 +1140,7 @@ def build_vol3_pak(
     trp_b1_raw = load_narc(bw1, "a/0/9/3")
     bw1_upgraded_route_count = 0
     route_levels, _ = act_one_teams()
+    fair_rivals = {int(t) for t in bw1_global_policy.get("fair_opening_rival_tids", [])}
 
     def remap_and_upgrade_bw1_trainer(tid: int, trdata_blob: bytes, trpoke_blob: bytes) -> tuple[bytes, bytes, list[tuple[int, int]]]:
         nonlocal bw1_upgraded_route_count
@@ -918,7 +1176,7 @@ def build_vol3_pak(
                 mons.append((sp, lv))
             return bytes(out_d), bytes(out_p), mons
 
-        data, party, slots = upgrade_route_party(bytes(out_d), trpoke_blob, sp_stats, bw1_global_policy, ov, ace_level=route_levels.get(tid))
+        data, party, slots = upgrade_route_party(bytes(out_d), trpoke_blob, sp_stats, bw1_global_policy, ov, ace_level=route_levels.get(tid), fair=tid in fair_rivals)
         if slots:
             bw1_upgraded_route_count += 1
         return data, party, slots
@@ -967,7 +1225,10 @@ def build_vol3_pak(
     for b1_tid, mons in enumerate(bw1_mons_by_tid):
         abs_tid = VOL3_BW1_TRAINER_BASE + b1_tid
         base_off = 16 + abs_tid * 288
-        blk = build_tr3d_trainer_block(sp_stats, mons, is_boss=(b1_tid in bw1_trainer_overrides))
+        if b1_tid in fair_rivals:
+            blk = fair_tr3d_block(len(mons))
+        else:
+            blk = build_tr3d_trainer_block(sp_stats, mons, is_boss=(b1_tid in bw1_trainer_overrides))
         tr3d_buf[base_off : base_off + 288] = blk
 
     for tid, (_, party) in guest_records.items():
@@ -1089,6 +1350,40 @@ def build_vol3_pak(
     v2_places.append(encode_gen5_ascii("Cold Storage", cold_storage_place_id))
     sys_txt_v2[109] = pack_gen5_text_bank(v2_places)
 
+    # Juniper's catching demo (BW1 bank 20) after Bianca's (BW2 bank 23): Act I reads lines 2 and 3.
+    demo_v2 = parse_gen5_text_entries(sys_txt_v2[23])
+    demo_b1 = parse_gen5_text_entries(sys_txt_b1[20])
+    if len(demo_v2) != 2 or len(demo_b1) != 2:
+        raise ValueError("unexpected capture demo text banks")
+    for old_id, (words, flag) in enumerate(demo_b1):
+        demo_v2.append((rekey_gen5_words(words, old_id, len(demo_v2)), flag))
+    sys_txt_v2[23] = pack_gen5_text_bank(demo_v2)
+
+    # Act I Xtransceiver calls (BW1 opcode 0x155 -> Vol3Bw1_CmdCallXTransceiver)
+    xtrans_scripts = load_narc(vol2, "a/2/3/4")
+    xtrans_gfx = load_narc(vol2, "a/1/3/2")
+    stats["xtransceiver"] = import_bw1_xtransceiver(
+        load_narc(bw1, "a/1/3/1"), sys_txt_b1, xtrans_scripts, xtrans_gfx, sys_txt_v2
+    )
+    save_narc(vol2, "a/2/3/4", xtrans_scripts)
+    save_narc(vol2, "a/1/3/2", xtrans_gfx)
+
+    # Act I's Gym Badge case: BW1's badges, leaders and trainer card text
+    if len(sys_txt_v2) != VOL3_BW1_BADGE_TEXT_BANK:
+        raise ValueError(f"a/0/0/2 has {len(sys_txt_v2)} banks; BW1's trainer card bank expects {VOL3_BW1_BADGE_TEXT_BANK}")
+    sys_txt_v2.append(sys_txt_b1[BW1_TRAINER_CARD_TEXT_BANK])
+    if len(sys_txt_v2) != VOL3_BW1_TOWNMAP_TEXT_BANK:
+        raise ValueError(f"a/0/0/2 has {len(sys_txt_v2)} banks; BW1's town map bank expects {VOL3_BW1_TOWNMAP_TEXT_BANK}")
+    sys_txt_v2.append(sys_txt_b1[BW1_TOWNMAP_TEXT_BANK])
+    townmap_gra, townmap_data = load_narc(vol2, "a/0/8/4"), load_narc(vol2, "a/0/8/5")
+    bw1_townmap = load_narc(bw1, "a/0/8/6")[0]
+    stats["town_map"] = import_bw1_town_map(load_narc(bw1, "a/0/8/5"), bw1_townmap, townmap_gra, townmap_data)
+    save_narc(vol2, "a/0/8/4", townmap_gra)
+    save_narc(vol2, "a/0/8/5", townmap_data)
+    card = load_narc(vol2, "a/0/3/9")
+    card_files = build_badge_case(card, load_narc(bw1, "a/0/4/0"), load_narc(bw1, "a/1/8/0"))
+    stats["badge_case"] = {"files": len(card_files), "bytes": save_narc(vol2, "a/0/3/9", card + card_files)}
+
     stats["a/0/0/2"] = {
         "trainer_names_total": len(v2_names),
         "trainer_msgs_total": len(v2_trmsgs),
@@ -1198,6 +1493,12 @@ def build_vol3_pak(
     psel_out = pad_and_extend_narc(psel_v2, 42, psel_b1[34:40])
     stats["a/2/0/2"] = {"base": 42, "added": 6, "total": len(psel_out), "bytes": save_narc(vol2, "a/2/0/2", psel_out)}
 
+    # 11b'. Juniper's boy/girl question: Hilbert (left) picks Act I, Rosa (right) picks Act II.
+    intro = load_narc(vol2, "a/1/6/8")
+    for model in (22, 23):  # Black 2 and White 2 gender models
+        intro[model] = swap_intro_panels(intro[model], intro[35])
+    stats["a/1/6/8"] = {"hilbert_from": 35, "bytes": save_narc(vol2, "a/1/6/8", intro)}
+
     # 11c. Merge BW1 Field Gimmick Table (BW1 a/1/0/1 -> BB2 a/1/0/2 ARCID_GIMMICK_TBL)
     # Activates all 8 BW1 Gym gimmicks (Striaton..Opelucid), Skyarrow/Tubeline bridges,
     # Route Gates, Chargestone Cave, League Statues/Lift, Battle Subway, and Nuvema.
@@ -1239,6 +1540,11 @@ def build_vol3_pak(
     b1_zone_cnt = len(zd_b1) // ZONE_STRUCT.size
     if v2_zone_cnt > VOL3_BW1_ZONE_BASE:
         raise ValueError(f"Vol. 2 zones ({v2_zone_cnt}) > VOL3_BW1_ZONE_BASE ({VOL3_BW1_ZONE_BASE})")
+    # Act I inherits Black 2's per-zone follower rules wherever both games share the zone
+    from tools.vol2.vol2_lib import decode_gen5_text
+    bw1_only_places = check_bw1_only_place_zones(
+        zd_v2, zd_b1, decode_gen5_text(bytes(sys_txt_v2[109])), decode_gen5_text(bytes(sys_txt_b1[89]))
+    )
     zd_out = bytearray(zd_v2)
     zd_out.extend(b"\0" * ((VOL3_BW1_ZONE_BASE - v2_zone_cnt) * ZONE_STRUCT.size))
     for i in range(b1_zone_cnt):
@@ -1246,9 +1552,19 @@ def build_vol3_pak(
     stats["a/0/1/2"] = {
         "base": VOL3_BW1_ZONE_BASE,
         "added": b1_zone_cnt,
+        "bw1_only_places": len(bw1_only_places),
         "total": len(zd_out) // ZONE_STRUCT.size,
         "bytes": save_narc(vol2, "a/0/1/2", [bytes(zd_out)]),
     }
+
+    # 12b. Act I Pokédex Habitat List (a/2/9/6 [62] table + one file per BW1 place with encounters)
+    stats["a/2/9/6"] = build_bw1_habitats(load_narc(vol2, "a/2/9/6"), zd_b1, enc_out)
+    save_narc(vol2, "a/2/9/6", stats["a/2/9/6"].pop("files"))
+
+    # 12c. Act I Pokédex area maps (a/1/7/6), drawn on BW1's town map
+    area = load_narc(vol2, "a/1/7/6")
+    area_b1 = build_bw1_area_maps(area, load_narc(bw1, "a/0/8/6")[0], zd_b1, enc_out)
+    stats["a/1/7/6"] = {"base": VOL3_BW1_AREA_FILE_BASE, "added": len(area_b1), "bytes": save_narc(vol2, "a/1/7/6", area + area_b1)}
 
     # Extract BW1 global script table and exact 3D terrain height/slope tables
     global_scripts = extract_bw1_global_script_table(bw1)
@@ -1280,6 +1596,7 @@ def build_vol3_pak(
         raise ValueError("Stale field event index. Run tools/vol3/export_field_events.py")
     heights_blob = extract_bw1_height_tables(bw1)
     (out_dir / "vol3_bw1_heights.bin").write_bytes(heights_blob)
+    (out_dir / "vol3_bw1_hidden_items.bin").write_bytes(extract_bw1_hidden_items(bw1, load_narc(bw1, "a/0/5/7")))
 
     # Collect all NitroFS files in Vol. 2's file ID space and write the 3DS `.pak`
     def collect_nitrofs(folder, prefix: str, out_triples: list[tuple[int, str, bytes]]):
@@ -1314,6 +1631,7 @@ def build_vol3_pak(
         "schema": 1,
         "vol2_rom": str(vol2_rom_path),
         "vol2_sha1": vol2_sha1,
+        "battle_bg_mode": bg_mode,
         "bw1_rom": str(bw1_rom_path),
         "bw1_sha1": bw1_sha1,
         "pak_path": str(pak_path),
@@ -1354,14 +1672,13 @@ def dragonspiral_script(script: bytes) -> bytes:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--vol2-rom", type=Path, default=None)
+    parser.add_argument("--local-3d-bgs", action="store_true", help="Build on the local HQ 3D background Vol. II ROM")
     parser.add_argument("--bw1-rom", type=Path, default=None)
     parser.add_argument("--out-dir", type=Path, default=ROOT / "build" / "vol3")
     args = parser.parse_args()
 
-    vol2_rom = args.vol2_rom or find_vol2_rom()
     bw1_rom = args.bw1_rom or find_bw1_rom()
-    build_vol3_pak(vol2_rom, bw1_rom, args.out_dir)
+    build_vol3_pak(vol2_rom(local_3d_bgs=args.local_3d_bgs), bw1_rom, args.out_dir, local_3d_bgs=args.local_3d_bgs)
     return 0
 
 

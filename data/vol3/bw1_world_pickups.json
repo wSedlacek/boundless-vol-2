@@ -10,14 +10,14 @@
       "classId": 38,
       "name": "Bianca",
       "mons": 1,
-      "minLv": 6,
-      "maxLv": 6,
+      "minLv": 5,
+      "maxLv": 5,
       "isDouble": false,
       "isHealer": false,
       "party": [
         {
           "species": "Oshawott",
-          "level": 6,
+          "level": 5,
           "item": "None",
           "ability": "Sharpness",
           "moves": [
@@ -33,14 +33,14 @@
       "classId": 38,
       "name": "Bianca",
       "mons": 1,
-      "minLv": 6,
-      "maxLv": 6,
+      "minLv": 5,
+      "maxLv": 5,
       "isDouble": false,
       "isHealer": false,
       "party": [
         {
           "species": "Snivy",
-          "level": 6,
+          "level": 5,
           "item": "None",
           "ability": "Adaptability",
           "moves": [
@@ -56,14 +56,14 @@
       "classId": 38,
       "name": "Bianca",
       "mons": 1,
-      "minLv": 6,
-      "maxLv": 6,
+      "minLv": 5,
+      "maxLv": 5,
       "isDouble": false,
       "isHealer": false,
       "party": [
         {
           "species": "Tepig",
-          "level": 6,
+          "level": 5,
           "item": "None",
           "ability": "Intimidate",
           "moves": [
@@ -79,14 +79,14 @@
       "classId": 37,
       "name": "Cheren",
       "mons": 1,
-      "minLv": 6,
-      "maxLv": 6,
+      "minLv": 5,
+      "maxLv": 5,
       "isDouble": false,
       "isHealer": false,
       "party": [
         {
           "species": "Tepig",
-          "level": 6,
+          "level": 5,
           "item": "None",
           "ability": "Intimidate",
           "moves": [
@@ -102,14 +102,14 @@
       "classId": 37,
       "name": "Cheren",
       "mons": 1,
-      "minLv": 6,
-      "maxLv": 6,
+      "minLv": 5,
+      "maxLv": 5,
       "isDouble": false,
       "isHealer": false,
       "party": [
         {
           "species": "Oshawott",
-          "level": 6,
+          "level": 5,
           "item": "None",
           "ability": "Sharpness",
           "moves": [
@@ -125,14 +125,14 @@
       "classId": 37,
       "name": "Cheren",
       "mons": 1,
-      "minLv": 6,
-      "maxLv": 6,
+      "minLv": 5,
+      "maxLv": 5,
       "isDouble": false,
       "isHealer": false,
       "party": [
         {
           "species": "Snivy",
-          "level": 6,
+          "level": 5,
           "item": "None",
           "ability": "Adaptability",
           "moves": [
@@ -934,6 +934,28 @@
           "th": "vol3-route-Route%2014%20(BW1%20Postgame)",
           "targetMap": "37402",
           "map": "376"
+        },
+        {
+          "k": "static",
+          "map": "376",
+          "c": "★1",
+          "l": "Static: Landorus (Lv 72)",
+          "th": "vol3-static-Landorus",
+          "x": 31.65,
+          "y": 12.73,
+          "ax": 31.65,
+          "ay": 12.73
+        },
+        {
+          "k": "static",
+          "map": "376",
+          "c": "★2",
+          "l": "Static: Tapu Bulu (Lv 70)",
+          "th": "vol3-static-Tapu%20Bulu",
+          "x": 47.96,
+          "y": 18.18,
+          "ax": 47.96,
+          "ay": 18.18
         }
       ],
       "mapW": 535,
@@ -1783,6 +1805,17 @@
           "th": "vol3-route-BW1%20Victory%20Road%20Summit",
           "targetMap": "bw1_zone_226",
           "map": "bw1_zone_229"
+        },
+        {
+          "k": "static",
+          "map": "bw1_zone_229",
+          "c": "★1",
+          "l": "Static: Terrakion (Lv 48)",
+          "th": "vol3-static-Terrakion",
+          "x": 50.0,
+          "y": 39.82,
+          "ax": 50.0,
+          "ay": 39.82
         }
       ],
       "mapW": 580,
@@ -3124,6 +3157,17 @@
           "targetMap": "339",
           "h": 11.79,
           "map": "bw1_zone_340"
+        },
+        {
+          "k": "static",
+          "map": "338",
+          "c": "★1",
+          "l": "Static: Spectrier (Lv 45)",
+          "th": "vol3-static-Spectrier",
+          "x": 40.36,
+          "y": 68.18,
+          "ax": 40.36,
+          "ay": 68.18
         }
       ],
       "mapW": 473,
@@ -3287,6 +3331,17 @@
           "targetMap": "bw1_zone_341",
           "h": 9.38,
           "map": "bw1_zone_342"
+        },
+        {
+          "k": "static",
+          "map": "bw1_zone_342",
+          "c": "★1",
+          "l": "Static: Jirachi (Lv 70)",
+          "th": "vol3-static-Jirachi",
+          "x": 51.56,
+          "y": 43.91,
+          "ax": 51.56,
+          "ay": 43.91
         }
       ],
       "mapW": 351,
@@ -3925,6 +3980,28 @@
           "th": "vol3-route-Challenger's%20Cave%20(BW1%20Exclusive)",
           "targetMap": "bw1_challengers_cave",
           "map": "bw1_zone_354"
+        },
+        {
+          "k": "static",
+          "map": "bw1_zone_352",
+          "c": "★1",
+          "l": "Static: Diancie (Lv 70)",
+          "th": "vol3-static-Diancie",
+          "x": 40.81,
+          "y": 65.84,
+          "ax": 40.81,
+          "ay": 65.84
+        },
+        {
+          "k": "static",
+          "map": "bw1_challengers_cave",
+          "c": "★1",
+          "l": "Static: Marshadow (Lv 70)",
+          "th": "vol3-static-Marshadow",
+          "x": 31.29,
+          "y": 76.56,
+          "ax": 31.29,
+          "ay": 76.56
         }
       ],
       "mapW": 321,
@@ -4930,6 +5007,17 @@
           "h": 1.43,
           "th": "vol3-route-Chargestone%20Cave%20B2F%20(BW1)",
           "map": "196"
+        },
+        {
+          "k": "static",
+          "map": "196",
+          "c": "★1",
+          "l": "Static: Regieleki (Lv 68)",
+          "th": "vol3-static-Regieleki",
+          "x": 44.37,
+          "y": 83.57,
+          "ax": 44.37,
+          "ay": 83.57
         }
       ],
       "mapW": 454,
@@ -5150,6 +5238,17 @@
           "h": 1.59,
           "th": "vol3-route-Chargestone%20Cave%20B1F%20(BW1)",
           "map": "197"
+        },
+        {
+          "k": "static",
+          "map": "197",
+          "c": "★1",
+          "l": "Static: Zapdos (Lv 44)",
+          "th": "vol3-static-Zapdos",
+          "x": 29.52,
+          "y": 21.43,
+          "ax": 29.52,
+          "ay": 21.43
         }
       ],
       "mapW": 371,
@@ -6174,6 +6273,17 @@
           "th": "vol3-route-Relic%20Castle%20Upper%20Gallery",
           "targetMap": "bw1_zone_190",
           "map": "158"
+        },
+        {
+          "k": "static",
+          "map": "158",
+          "c": "★1",
+          "l": "Static: Ting-Lu (Lv 68)",
+          "th": "vol3-static-Ting-Lu",
+          "x": 89.63,
+          "y": 83.3,
+          "ax": 89.63,
+          "ay": 83.3
         }
       ],
       "mapW": 600,
@@ -6951,6 +7061,17 @@
           "th": "vol3-route-Dragonspiral%20Tower%20Interior%20(BW1)",
           "targetMap": "212",
           "map": "213"
+        },
+        {
+          "k": "static",
+          "map": "208",
+          "c": "★1",
+          "l": "Static: Regidrago (Lv 70)",
+          "th": "vol3-static-Regidrago",
+          "x": 52.89,
+          "y": 60.0,
+          "ax": 52.89,
+          "ay": 60.0
         }
       ],
       "mapW": 337,
@@ -7815,6 +7936,17 @@
           "y": 46.49,
           "ax": 53.63,
           "ay": 46.49
+        },
+        {
+          "k": "static",
+          "map": "153",
+          "c": "★1",
+          "l": "Static: Musharna (Lv 25)",
+          "th": "vol3-static-Musharna",
+          "x": 43.95,
+          "y": 20.27,
+          "ax": 43.95,
+          "ay": 20.27
         }
       ],
       "mapW": 579,
@@ -8808,6 +8940,17 @@
           "ay": 22.12,
           "c": "B1",
           "map": "385"
+        },
+        {
+          "k": "static",
+          "map": "385",
+          "c": "★1",
+          "l": "Static: Tapu Lele (Lv 35)",
+          "th": "vol3-static-Tapu%20Lele",
+          "x": 48.47,
+          "y": 50.96,
+          "ax": 48.47,
+          "ay": 50.96
         }
       ],
       "mapW": 369,
@@ -9221,6 +9364,17 @@
           "th": "vol3-route-Mistralton%20Cave%20(BW1%20Cobalion%20Den)",
           "targetMap": "334",
           "map": "335"
+        },
+        {
+          "k": "static",
+          "map": "335",
+          "c": "★1",
+          "l": "Static: Cobalion (Lv 42)",
+          "th": "vol3-static-Cobalion",
+          "x": 26.39,
+          "y": 23.61,
+          "ax": 26.39,
+          "ay": 23.61
         }
       ],
       "mapW": 600,
@@ -9603,6 +9757,28 @@
           "h": 1.96,
           "th": "vol3-route-Route%208%20(BW1%20Marshland)",
           "map": "346"
+        },
+        {
+          "k": "static",
+          "map": "346",
+          "c": "★1",
+          "l": "Static: Keldeo (Lv 46)",
+          "th": "vol3-static-Keldeo",
+          "x": 41.67,
+          "y": 64.77,
+          "ax": 41.67,
+          "ay": 64.77
+        },
+        {
+          "k": "static",
+          "map": "346",
+          "c": "★2",
+          "l": "Static: Wo-Chien (Lv 68)",
+          "th": "vol3-static-Wo-Chien",
+          "x": 49.07,
+          "y": 75.45,
+          "ax": 49.07,
+          "ay": 75.45
         }
       ],
       "mapW": 600,
@@ -10266,6 +10442,28 @@
           "th": "vol3-route-Pinwheel%20Forest%20Inner%20(BW1)",
           "targetMap": "155",
           "map": "15502"
+        },
+        {
+          "k": "static",
+          "map": "155",
+          "c": "★1",
+          "l": "Static: Virizion (Lv 42)",
+          "th": "vol3-static-Virizion",
+          "x": 69.84,
+          "y": 15.1,
+          "ax": 69.84,
+          "ay": 15.1
+        },
+        {
+          "k": "static",
+          "map": "155",
+          "c": "★2",
+          "l": "Static: Celebi (Lv 68)",
+          "th": "vol3-static-Celebi",
+          "x": 19.84,
+          "y": 38.59,
+          "ax": 19.84,
+          "ay": 38.59
         }
       ],
       "mapW": 800,
@@ -11320,6 +11518,17 @@
           "th": "vol3-route-Relic%20Castle%20Mid%20Halls%20(B)",
           "targetMap": "bw1_zone_184",
           "map": "bw1_zone_183"
+        },
+        {
+          "k": "static",
+          "map": "bw1_zone_182",
+          "c": "★1",
+          "l": "Static: Volcarona (Lv 65)",
+          "th": "vol3-static-Volcarona",
+          "x": 49.82,
+          "y": 12.83,
+          "ax": 49.82,
+          "ay": 12.83
         }
       ],
       "mapW": 271,
@@ -11642,6 +11851,17 @@
           "y": 61.67,
           "ax": 28.33,
           "ay": 61.67
+        },
+        {
+          "k": "static",
+          "map": "160",
+          "c": "★1",
+          "l": "Static: Tapu Koko (Lv 68)",
+          "th": "vol3-static-Tapu%20Koko",
+          "x": 61.67,
+          "y": 31.67,
+          "ax": 61.67,
+          "ay": 31.67
         }
       ],
       "mapW": 552,
@@ -13429,6 +13649,17 @@
           "th": "vol3-route-BW1%20Victory%20Road%20Lower%20Caverns",
           "targetMap": "bw1_victory_road",
           "map": "bw1_zone_364"
+        },
+        {
+          "k": "static",
+          "map": "bw1_zone_355",
+          "c": "★1",
+          "l": "Static: Ogerpon (Lv 48)",
+          "th": "vol3-static-Ogerpon",
+          "x": 20.31,
+          "y": 62.5,
+          "ax": 20.31,
+          "ay": 62.5
         }
       ],
       "mapW": 640,
@@ -15714,6 +15945,17 @@
           "th": "vol3-route-Route%2014%20(BW1%20Postgame)",
           "targetMap": "374",
           "map": "37402"
+        },
+        {
+          "k": "static",
+          "map": "37402",
+          "c": "★1",
+          "l": "Static: Enamorus (Lv 72)",
+          "th": "vol3-static-Enamorus",
+          "x": 31.25,
+          "y": 71.43,
+          "ax": 31.25,
+          "ay": 71.43
         }
       ],
       "mapW": 898,
@@ -17038,6 +17280,17 @@
           "y": 49.94,
           "ax": 43.33,
           "ay": 49.94
+        },
+        {
+          "k": "static",
+          "map": "238",
+          "c": "★1",
+          "l": "Static: Genesect (Lv 70)",
+          "th": "vol3-static-Genesect",
+          "x": 69.12,
+          "y": 17.18,
+          "ax": 69.12,
+          "ay": 17.18
         }
       ],
       "mapW": 600,
@@ -20647,6 +20900,17 @@
           "y": 52.81,
           "ax": 39.43,
           "ay": 52.81
+        },
+        {
+          "k": "static",
+          "map": "337",
+          "c": "★1",
+          "l": "Static: Tornadus (Lv 70)",
+          "th": "vol3-static-Tornadus",
+          "x": 71.42,
+          "y": 40.15,
+          "ax": 71.42,
+          "ay": 40.15
         }
       ],
       "mapW": 716,
@@ -21050,6 +21314,17 @@
           "h": 2.94,
           "th": "vol3-route-Icirrus%20City%20(BW1%20Wetlands)",
           "map": "345"
+        },
+        {
+          "k": "static",
+          "map": "345",
+          "c": "★1",
+          "l": "Static: Thundurus (Lv 70)",
+          "th": "vol3-static-Thundurus",
+          "x": 79.51,
+          "y": 54.42,
+          "ax": 79.51,
+          "ay": 54.42
         }
       ],
       "mapW": 820,
@@ -21923,6 +22198,17 @@
           "targetMap": "bw1_zone_199",
           "w": 35.09,
           "map": "bw1_zone_204"
+        },
+        {
+          "k": "static",
+          "map": "bw1_zone_203",
+          "c": "★1",
+          "l": "Static: Glastrier (Lv 68)",
+          "th": "vol3-static-Glastrier",
+          "x": 59.3,
+          "y": 34.99,
+          "ax": 59.3,
+          "ay": 34.99
         }
       ],
       "mapW": 640,
@@ -23787,6 +24073,17 @@
           "ay": 38.15,
           "c": "B7",
           "map": "255"
+        },
+        {
+          "k": "static",
+          "map": "255",
+          "c": "★1",
+          "l": "Static: Meloetta (Lv 70)",
+          "th": "vol3-static-Meloetta",
+          "x": 82.81,
+          "y": 84.3,
+          "ax": 82.81,
+          "ay": 84.3
         }
       ],
       "mapW": 820,
@@ -24227,6 +24524,17 @@
           "h": 1.33,
           "th": "vol3-route-Wellspring%20Cave%201F%20(BW1)",
           "map": "325"
+        },
+        {
+          "k": "static",
+          "map": "325",
+          "c": "★1",
+          "l": "Static: Zeraora (Lv 68)",
+          "th": "vol3-static-Zeraora",
+          "x": 57.32,
+          "y": 14.53,
+          "ax": 57.32,
+          "ay": 14.53
         }
       ],
       "mapW": 328,
@@ -25589,6 +25897,17 @@
           "targetMap": "bw1_zone_236",
           "w": 31.09,
           "map": "bw1_zone_237"
+        },
+        {
+          "k": "static",
+          "map": "bw1_zone_237",
+          "c": "★1",
+          "l": "Static: Victini (Lv 25)",
+          "th": "vol3-static-Victini",
+          "x": 46.63,
+          "y": 28.69,
+          "ax": 46.63,
+          "ay": 28.69
         }
       ],
       "mapW": 640,
@@ -26411,6 +26730,17 @@
           "th": "v3-lm-cold-freezer",
           "targetMap": "bw1_cold_storage_freezer",
           "map": "bw1_zone_192"
+        },
+        {
+          "k": "static",
+          "map": "bw1_cold_storage_freezer",
+          "c": "★1",
+          "l": "Static: Articuno (Lv 40)",
+          "th": "vol3-static-Articuno",
+          "x": 38.8,
+          "y": 78.12,
+          "ax": 38.8,
+          "ay": 78.12
         }
       ],
       "mapW": 164,
@@ -29106,6 +29436,17 @@
           "targetMap": "bw1_zone_277",
           "w": 9.62,
           "map": "bw1_zone_278"
+        },
+        {
+          "k": "static",
+          "map": "bw1_zone_278",
+          "c": "★1",
+          "l": "Static: Reshiram (Lv 50)",
+          "th": "vol3-static-Reshiram",
+          "x": 50.32,
+          "y": 53.92,
+          "ax": 50.32,
+          "ay": 53.92
         }
       ],
       "mapW": 508,
@@ -29369,6 +29710,17 @@
           "th": "vol3-route-Giant%20Chasm%20Crater%20%26%20Kyurem%20Cave%20(BW1)",
           "targetMap": "232",
           "map": "234"
+        },
+        {
+          "k": "static",
+          "map": "234",
+          "c": "★1",
+          "l": "Static: Kyurem (Lv 75)",
+          "th": "vol3-static-Kyurem",
+          "x": 44.23,
+          "y": 43.0,
+          "ax": 44.23,
+          "ay": 43.0
         }
       ]
     }

@@ -51,6 +51,7 @@ Private 3D battle background extensions live strictly in gitignored `patches/loc
 make nds LOCAL_3D_BGS=1
 make 3ds LOCAL_3D_BGS=1
 make install-3ds LOCAL_3D_BGS=1
+make install-3ds-vol3 LOCAL_3D_BGS=1
 ```
 
 `LOCAL_3D_BGS=1` overlays `patches/local/bb2_battle_bg_3d.c` inside `build/workspaces/` without ever modifying tracked `compat/boundless-b2/src/bb2_battle_ext.c`, writes NDS outputs to `build/nds/*_3d.nds`, and never touches public `build/handoff.json`.

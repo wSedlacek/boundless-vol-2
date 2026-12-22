@@ -27,7 +27,7 @@ from tools.nds.build_patch import (
     patch_gen5_text_table, patch_missing_battle_move_strings,
     merge_tm_compat_union, fix_definitive_learnsets, patch_goldenrod_radio_tower_script,
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
-    build_select_quick_menu_script, build_wii_cheat_menu_script,
+    build_select_quick_menu_script, build_wii_cheat_menu_script, remove_mom_key_gift,
     FAST_POKECENTER_SCRIPT_IDX, build_fast_pokecenter_script,
     load_dexnav_binaries, patch_pokedex_navbar_sprites, patch_mega_evolve_button,
     build_intro_white2_skin_bmds, build_intro_bw1_style_bmds,
@@ -56,20 +56,14 @@ def main():
                         help='Verify all 27 Layer 2 Vol. II data NARCs in addition to Layer 1 Vol. I')
     parser.add_argument('--rom', default=None,
                         help='ROM path to verify (default: build/nds/bb2_vol1.nds, or build/nds/bb2_vol1_3d.nds with BOUNDLESS_LOCAL_EXTENSION)')
-    parser.add_argument('--no-3d-bgs', action='store_true',
-                        help='Verify a --no-3d-bgs build (native BB2 a/0/1/1 & a/1/5/1, 3D backdrop flags zeroed)')
     args = parser.parse_args()
     from tools.nds.local_extensions import validate_payload_configuration
     from tools.workspace import find_boundless_black2
     validate_payload_configuration()
     with_vol2 = args.with_vol2
     has_local_ext = bool(os.environ.get("BOUNDLESS_LOCAL_EXTENSION"))
-    bg_mode = 'local' if (has_local_ext and not args.no_3d_bgs) else ('none' if args.no_3d_bgs else 'definitive')
-    enh_path = args.rom or (
-        'build/nds/bb2_vol1_3d.nds' if has_local_ext
-        else ('build/nds/bb2_vol1_no3d.nds' if args.no_3d_bgs
-              else 'build/nds/bb2_vol1.nds')
-    )
+    bg_mode = 'local' if has_local_ext else 'definitive'
+    enh_path = args.rom or ('build/nds/bb2_vol1_3d.nds' if has_local_ext else 'build/nds/bb2_vol1.nds')
     def_moves_base = DEF_MOVES_BASE
     bb2_found = find_boundless_black2()
     assert bb2_found is not None, 'Missing roms/boundless_black2.nds. Run `make base-roms` first.'
@@ -362,10 +356,6 @@ def main():
         ov140_ext = bytearray(of.read())
     if len(ov140_ext) % 4:
         ov140_ext.extend(b'\x00' * (4 - (len(ov140_ext) % 4)))
-    if bg_mode == 'none':
-        ov_flag_off = syms['OV140_HAS_3D_BACKDROPS'] - 0x0219F314
-        assert struct.unpack_from('<I', ov140_ext, ov_flag_off)[0] == 1
-        struct.pack_into('<I', ov140_ext, ov_flag_off, 0)
     ov140_ext = bytes(ov140_ext)
 
     with open('build/nds/pokedex_ext.bin', 'rb') as pf:
@@ -515,13 +505,10 @@ def main():
             assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
         for name, raw in original_backgrounds.items():
             r_col.setFileByName(name, raw)
-    elif bg_mode == 'definitive':
+    else:
         for name in ('a/0/1/1', 'a/1/5/1'):
             assert r_enh.getFileByName(name) == r_def.getFileByName(name), name
         assert ndspy.narc.NARC(r_enh.getFileByName('a/0/1/4')).files == ndspy.narc.NARC(r_col.getFileByName('a/0/1/4')).files, 'a/0/1/4 subfile mismatch'
-    else:
-        for name in ('a/0/1/1', 'a/1/5/1'):
-            assert r_enh.getFileByName(name) == r_col.getFileByName(name), name
     print(f'[PASS] Native AI and battle background assets verified (mode={bg_mode})')
 
     # 6. NitroFS integrity
@@ -545,8 +532,6 @@ def main():
     ]
     if bg_mode == 'definitive':
         expected_changed = sorted(set(expected_changed) | {'a/0/1/4'})
-    elif bg_mode == 'none':
-        expected_changed = [fn for fn in expected_changed if fn not in ('a/0/1/1', 'a/1/5/1')]
     if with_vol2:
         expected_changed = sorted(set(expected_changed) | {
             'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
@@ -664,7 +649,7 @@ def main():
     n056_col = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
     expected_1244 = build_select_quick_menu_script(bytes(n056_col.files[1244]))
     assert bytes(n056_enh.files[1244]) == expected_1244, 'a/0/5/6[1244] SELECT Quick Menu script 10091 mismatch!'
-    expected_856 = build_wii_cheat_menu_script(bytes(n056_col.files[856]))
+    expected_856 = build_wii_cheat_menu_script(remove_mom_key_gift(bytes(n056_col.files[856])))
     assert bytes(n056_enh.files[856]) == expected_856, 'a/0/5/6[856] Home Wii Cheat Menu script mismatch!'
     expected_1231 = build_fast_pokecenter_script(bytes(n056_col.files[FAST_POKECENTER_SCRIPT_IDX]))
     assert bytes(n056_enh.files[FAST_POKECENTER_SCRIPT_IDX]) == expected_1231, 'a/0/5/6[1231] Fast Pokémon Center Nurse script mismatch!'
@@ -761,7 +746,7 @@ def main():
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
             get_personal_entry_idx, BB2Lookup, write_move, write_personal, read_personal,
-            patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script,
+            patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, replace_bianca_habitat_upgrade,
             law8z_kit_for_learnset, law8z_mega_battle_context,
             patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
             parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
@@ -868,7 +853,7 @@ def main():
 
         n056_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
-        n056_exp.files[856] = build_wii_cheat_menu_script(bytes(n056_exp.files[856]))
+        n056_exp.files[856] = build_wii_cheat_menu_script(remove_mom_key_gift(bytes(n056_exp.files[856])))
         n056_exp.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]))
         n056_exp.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX] = patch_goldenrod_radio_tower_script(
             bytes(n056_exp.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX])
@@ -883,6 +868,7 @@ def main():
         if tg_rx_cfg.get('static_patches'):
             patch_static_encounters(n056_exp, tg_rx_cfg['static_patches'], lut_rx)
         disable_infinite_repel_script(n056_exp)
+        replace_bianca_habitat_upgrade(n056_exp, n003_exp, lut_rx)
         assert bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]) == center_script, (
             'Vol. II may not change the shared Pokémon Center script'
         )

@@ -15051,15 +15051,15 @@
           "mons": [
             {
               "species": "Oshawott",
-              "level": 6,
+              "level": 5,
               "item": "",
               "itemKey": "",
               "ability": "Sharpness",
               "moves": ["Tackle", "Tail Whip"],
               "training": {
-                "easy": [15, 8, 0, 0, 0, 0, 0, 0],
-                "normal": [15, 14, 20, 0, 0, 20, 0, 0],
-                "challenge": [15, 20, 50, 0, 0, 50, 0, 0]
+                "easy": [0, 15, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 15, 0, 0, 0, 0, 0, 0],
+                "challenge": [0, 15, 0, 0, 0, 0, 0, 0]
               }
             }
           ],
@@ -15071,15 +15071,15 @@
           "mons": [
             {
               "species": "Snivy",
-              "level": 6,
+              "level": 5,
               "item": "",
               "itemKey": "",
               "ability": "Adaptability",
               "moves": ["Tackle", "Leer"],
               "training": {
-                "easy": [8, 8, 0, 0, 0, 0, 0, 0],
-                "normal": [8, 14, 20, 0, 20, 0, 0, 0],
-                "challenge": [8, 20, 50, 0, 50, 0, 0, 0]
+                "easy": [0, 15, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 15, 0, 0, 0, 0, 0, 0],
+                "challenge": [0, 15, 0, 0, 0, 0, 0, 0]
               }
             }
           ],
@@ -15091,15 +15091,15 @@
           "mons": [
             {
               "species": "Tepig",
-              "level": 6,
+              "level": 5,
               "item": "",
               "itemKey": "",
               "ability": "Intimidate",
               "moves": ["Tackle", "Tail Whip"],
               "training": {
-                "easy": [3, 8, 0, 0, 0, 0, 0, 0],
-                "normal": [3, 14, 20, 20, 0, 0, 0, 0],
-                "challenge": [3, 20, 50, 50, 0, 0, 0, 0]
+                "easy": [0, 15, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 15, 0, 0, 0, 0, 0, 0],
+                "challenge": [0, 15, 0, 0, 0, 0, 0, 0]
               }
             }
           ],
@@ -15120,15 +15120,15 @@
           "mons": [
             {
               "species": "Tepig",
-              "level": 6,
+              "level": 5,
               "item": "",
               "itemKey": "",
               "ability": "Intimidate",
               "moves": ["Tackle", "Tail Whip"],
               "training": {
-                "easy": [3, 8, 0, 0, 0, 0, 0, 0],
-                "normal": [3, 14, 20, 20, 0, 0, 0, 0],
-                "challenge": [3, 20, 50, 50, 0, 0, 0, 0]
+                "easy": [0, 15, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 15, 0, 0, 0, 0, 0, 0],
+                "challenge": [0, 15, 0, 0, 0, 0, 0, 0]
               }
             }
           ],
@@ -15140,15 +15140,15 @@
           "mons": [
             {
               "species": "Oshawott",
-              "level": 6,
+              "level": 5,
               "item": "",
               "itemKey": "",
               "ability": "Sharpness",
               "moves": ["Tackle", "Tail Whip"],
               "training": {
-                "easy": [15, 8, 0, 0, 0, 0, 0, 0],
-                "normal": [15, 14, 20, 0, 0, 20, 0, 0],
-                "challenge": [15, 20, 50, 0, 0, 50, 0, 0]
+                "easy": [0, 15, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 15, 0, 0, 0, 0, 0, 0],
+                "challenge": [0, 15, 0, 0, 0, 0, 0, 0]
               }
             }
           ],
@@ -15160,15 +15160,15 @@
           "mons": [
             {
               "species": "Snivy",
-              "level": 6,
+              "level": 5,
               "item": "",
               "itemKey": "",
               "ability": "Adaptability",
               "moves": ["Tackle", "Leer"],
               "training": {
-                "easy": [8, 8, 0, 0, 0, 0, 0, 0],
-                "normal": [8, 14, 20, 0, 20, 0, 0, 0],
-                "challenge": [8, 20, 50, 0, 50, 0, 0, 0]
+                "easy": [0, 15, 0, 0, 0, 0, 0, 0],
+                "normal": [0, 15, 0, 0, 0, 0, 0, 0],
+                "challenge": [0, 15, 0, 0, 0, 0, 0, 0]
               }
             }
           ],

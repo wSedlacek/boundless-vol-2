@@ -16,6 +16,7 @@
   "bw1_postgame_cap": 75,
   "global_bw1_trainer_policy": {
     "min_ai_flags": 7,
+    "fair_opening_rival_tids": [53, 54, 55, 59, 60, 61],
     "tr3d_total_trainers": 1960,
     "route_level_curve_deltas": [
       {

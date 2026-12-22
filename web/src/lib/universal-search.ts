@@ -648,7 +648,7 @@ function buildStaticGuideEntries(
       codes: [...v3.codes],
       iconId: 'sparkle',
       boost: v3.boost,
-      action: { kind: 'view', view: 'guide', anchor: v3.anchor },
+      action: { kind: 'anchor', anchor: v3.anchor },
     });
   }
   pushSection({

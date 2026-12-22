@@ -425,6 +425,12 @@ static BOOL follower_is_valid(void) {
     return TRUE;
 }
 
+/* Scripts may spawn their own NPC as uid 0xF0 (BW1's Bianca), so the follower is uid + template. */
+BOOL bb2_follower_is_actor(const FieldActor *a) {
+    return a != NULL && (a->flags & 1u) != 0u && a->uid == BB2_FOLLOWER_UID &&
+           (a->modelId == BB2_FOLLOWER_OBJ_NORMAL || a->modelId == BB2_FOLLOWER_OBJ_LARGE);
+}
+
 static FieldActor *follower_find_existing_actor(MMSystem *sys) {
     u32 i;
     if (sys == NULL || sys->actorHeap == NULL) {
@@ -432,7 +438,7 @@ static FieldActor *follower_find_existing_actor(MMSystem *sys) {
     }
     for (i = 0; i < sys->actorCapacity; i++) {
         FieldActor *a = &sys->actorHeap[i];
-        if ((a->flags & 1u) != 0u && a->uid == BB2_FOLLOWER_UID) {
+        if (bb2_follower_is_actor(a)) {
             return a;
         }
     }

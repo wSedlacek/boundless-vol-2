@@ -1,7 +1,9 @@
 #include "vol3_campaign.h"
 #include "vol3_save_timeskip.h"
 #include "vol3_ui_events.h"
+#include "constants/arc.h"
 #include "constants/sound.h"
+#include "constants/text_banks.h"
 #include "bb2_battle.h"
 #include "bb2_compat.h"
 #include "bb2_ext_save.h"
@@ -14,6 +16,7 @@
 #include "demo/title/title_game_start.h"
 #include "gfl/save/save_backup_system.h"
 #include "nitro/mi.h"
+#include "nitro/rtc.h"
 #include "pml/pml_pokemon_party.h"
 #include "pml/pml_pokemon_personal.h"
 #include "system/game/game_data.h"
@@ -28,7 +31,9 @@
 #include "system/save_data/save_data_save_control.h"
 #include "system/save_data/save_data_trainer_game_info.h"
 #include "system/save_data/save_data_trainer_data.h"
+#include "system/zone/zone_data.h"
 #include "system/sound/sound_system.h"
+#include "system/ui/ui_key_info.h"
 
 #include <string.h>
 
@@ -71,6 +76,25 @@ void vol3_campaign_apply_era_protagonist(void)
     bb2_set_alt_style(vol3_is_bw1_era() ? 2u : 0u);
 }
 
+static uint8_t sVol3NewGameDifficulty = GAME_DIFFICULTY_NORMAL;
+
+void vol3_campaign_set_new_game_difficulty(uint8_t difficulty)
+{
+    if (difficulty <= GAME_DIFFICULTY_CHALLENGE) {
+        sVol3NewGameDifficulty = difficulty;
+    }
+}
+
+uint8_t vol3_campaign_get_new_game_difficulty(void)
+{
+    return sVol3NewGameDifficulty;
+}
+
+void vol3_campaign_apply_new_game_difficulty(SaveControl *save)
+{
+    SetGameDifficulty(getKeyInfoSaveBlk(save), sVol3NewGameDifficulty);
+}
+
 bool vol3_campaign_load_new_game_spawn(ZoneSpawnInfo *spawn)
 {
     if (!vol3_is_bw1_era()) {
@@ -88,6 +112,41 @@ u16 vol3_relocate_bw1_zone_if_needed(u16 zoneId)
         return (u16)(zoneId + VOL3_BW1_ZONE_BASE);
     }
     return zoneId;
+}
+
+/*
+ * BW1 zones keep Black 2's zone numbering, except these: the place differs (Cold Storage became
+ * the PWT, a Route 10 zone the Badge Check Ruins, ...) or Black 2 leaves the zone without BW1's
+ * wild Pokemon (Relic Castle's and Victory Road's BW1 floors). build_vol3_pak.py rebuilds this
+ * list from both cartridges and fails if it drifts.
+ */
+static const u16 kBw1OnlyPlaceZones[] = {
+    57u,  96u,  162u, 163u, 164u, 165u, 166u, 167u, 168u, 169u, 170u, 171u, 172u, 173u, 174u, 177u, 179u,
+    183u, 184u, 185u, 186u, 187u, 188u, 189u, 190u, 191u, 192u, 193u, 214u, 215u, 216u, 217u, 218u, 219u,
+    220u, 221u, 222u, 223u, 224u, 225u, 226u, 227u, 229u, 352u, 353u, 354u, 355u, 356u, 358u, 414u,
+};
+
+u32 vol3_bb2_equivalent_zone(u32 zoneId)
+{
+    if (!VOL3_IS_BW1_ZONE(zoneId)) {
+        return zoneId;
+    }
+    zoneId -= VOL3_BW1_ZONE_BASE;
+    for (u32 i = 0u; i < (u32)(sizeof(kBw1OnlyPlaceZones) / sizeof(kBw1OnlyPlaceZones[0])); i++) {
+        if (kBw1OnlyPlaceZones[i] == zoneId) {
+            return VOL3_NO_BB2_ZONE;
+        }
+    }
+    return zoneId;
+}
+
+u16 vol3_bb2_battle_bg_zone(u16 zoneId)
+{
+    u32 bb2Zone = vol3_bb2_equivalent_zone(zoneId);
+    if (bb2Zone == VOL3_NO_BB2_ZONE || GetZoneBattleBGID(zoneId) != GetZoneBattleBGID((u16)bb2Zone)) {
+        return zoneId;
+    }
+    return (u16)bb2Zone;
 }
 
 u16 vol3_relocate_bw1_trainer_if_needed(u16 trainerId)
@@ -562,8 +621,87 @@ const u16 *vol3_memory_link_get_player_name(void)
     return (st != NULL) ? st->bw1_player_name : NULL;
 }
 
+u32 vol3_bw1_remap_arc_file(u32 arcId, u32 fileId)
+{
+    if (!vol3_is_bw1_era()) {
+        return fileId;
+    }
+    switch (arcId) {
+    case ARCID_TOWNMAP_GRA:
+        return fileId < VOL3_BW1_TOWNMAP_GRA_COUNT ? VOL3_BW1_TOWNMAP_GRA_BASE + fileId : fileId;
+    case ARCID_TOWNMAP_GRA + 1u: /* the places table (town_map_data.c) */
+        return fileId < VOL3_BW1_TOWNMAP_DATA_FILE ? VOL3_BW1_TOWNMAP_DATA_FILE : fileId;
+    case ARCID_POKEDEX_AREA:
+        return fileId < VOL3_BW1_AREA_FILE_BASE ? VOL3_BW1_AREA_FILE_BASE + fileId : fileId;
+    case ARCID_SYSTEM_MESSAGE:
+        return fileId == TEXT_BANK_TOWN_MAP ? VOL3_BW1_TOWNMAP_TEXT_BANK : fileId;
+    default:
+        return fileId;
+    }
+}
+
+static u16 *vol3_badge_date_work(u8 badge)
+{
+    return badge < 8u ? vol3_event_work_get_work_ptr(
+                            (u16)(VOL3_BW1_WORK_BASE + (VOL3_BW1_WORK_BADGE_DATE - 0x4000u) + badge))
+                      : NULL;
+}
+
+u32 vol3_badge_case_file(u32 file)
+{
+    u32 starter = vol3_memory_link_get_starter();
+    if (starter > 2u) {
+        starter = 0u;
+    }
+    switch (file) {
+    case 28u: return VOL3_BW1_BADGE_CASE_BASE;                /* background chars */
+    case 38u: return VOL3_BW1_BADGE_CASE_BASE + 1u + starter; /* screen, per Striaton brother */
+    case 0u:  return VOL3_BW1_BADGE_CASE_BASE + 4u + starter; /* colour palettes */
+    case 1u:  return VOL3_BW1_BADGE_CASE_BASE + 7u + starter; /* grey palettes */
+    case 31u: return VOL3_BW1_BADGE_CASE_BASE + 10u;          /* badge sprites */
+    case 4u:  return VOL3_BW1_BADGE_CASE_BASE + 11u;
+    case 52u: return VOL3_BW1_BADGE_CASE_BASE + 12u;
+    case 54u: return VOL3_BW1_BADGE_CASE_BASE + 13u;
+    default:  return file;
+    }
+}
+
+u16 vol3_badge_case_leader_class(u8 badge)
+{
+    /* Snivy -> Chili, Tepig -> Cress, Oshawott -> Cilan; then Lenora, Burgh, Elesa, Clay, Skyla, Brycen, Drayden. */
+    static const u16 kStriaton[3] = { 10u, 12u, 11u };
+    static const u16 kLeaders[8] = { 0u, 19u, 113u, 112u, 117u, 114u, 54u, 118u };
+    u8 starter = vol3_memory_link_get_starter();
+    if (badge == 0u) {
+        return kStriaton[starter <= 2u ? starter : 0u];
+    }
+    return kLeaders[badge & 7u];
+}
+
+int vol3_badge_case_model(u8 badge)
+{
+    /* Black 2 shares Basic, Insect, Bolt, Quake, Jet and Legend; it has no Trio or Freeze model. */
+    static const s8 kModels[8] = { -1, 0, 2, 3, 4, 5, -1, 6 };
+    return kModels[badge & 7u];
+}
+
+void vol3_badge_case_get_date(u8 badge, u8 *year, u8 *month, u8 *day)
+{
+    const u16 *work = vol3_badge_date_work(badge);
+    u16 packed = work != NULL ? *work : 0u;
+    *year = (u8)((packed >> 9) & 0x7Fu);
+    *month = (u8)((packed >> 5) & 0x0Fu);
+    *day = (u8)(packed & 0x1Fu);
+}
+
 void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx)
 {
+    u16 *dateWork = vol3_badge_date_work(badge_idx);
+    if (dateWork != NULL) {
+        RTCDate date;
+        RTC_GetCachedDate(&date);
+        *dateWork = (u16)(((date.year & 0x7Fu) << 9) | ((date.month & 0x0Fu) << 5) | (date.day & 0x1Fu));
+    }
     /* Fixed Point 3: Unique zero-overlap BW1 Gym Mega Stone rewards (Badges 2..7). */
     static const uint16_t kBw1BadgeMegaStone[8] = {
         0u,   /* Badge 0: Striaton Trio */

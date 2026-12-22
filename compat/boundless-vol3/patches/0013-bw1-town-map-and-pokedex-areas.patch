@@ -1,0 +1,294 @@
+diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
+--- a/port/game/src/bb2_pml.c
++++ b/port/game/src/bb2_pml.c
+@@ -100,6 +100,10 @@
+ 
+ uint32_t bb2_remap_arc_file_id(uint32_t arc_id, uint32_t file_id)
+ {
++    uint32_t act1 = vol3_bw1_remap_arc_file(arc_id, file_id);
++    if (act1 != file_id) {
++        return act1;
++    }
+     uint16_t style = bb2_get_alt_style();
+     if (style == 2u) {
+         return bb2_bw1_remap_file(arc_id, file_id);
+diff --git a/src/app/pokedex/pokedex_detail_map.c b/src/app/pokedex/pokedex_detail_map.c
+--- a/src/app/pokedex/pokedex_detail_map.c
++++ b/src/app/pokedex/pokedex_detail_map.c
+@@ -1,6 +1,9 @@
+ #include "types.h"
+ #include "bb2_ui.h"
+ #include "bb2_pokedex_strategy.h"
++#include "vol3_bw1_habitat.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ #include "app/pokedex/pokedex_common.h"
+ #include "app/pokedex/pokedex_detail.h"
+ #include "app/town_map/town_map.h"
+@@ -388,6 +391,7 @@
+ static void PokedexDetailMap_SetIconsBlended(PokedexDetailMapParam *param, PokedexDetailMapWork *work,
+                                              PokedexDetailCommon *common);
+ static BOOL PokedexDetailMap_IsPlaceListed(PokedexDetailMapWork *work, PokedexDetailCommon *common);
++static u16 PokedexDetailMap_GetListZone(u16 zone);
+ static int PokedexDetailMap_GetPlaceFlag(u16 zone);
+ static void PokedexDetailMap_UpdateButton(PokedexDetailMapParam *param, PokedexDetailMapWork *work,
+                                           PokedexDetailCommon *common, BOOL show);
+@@ -833,8 +837,9 @@
+             PokedexHabitatSave *habitatList =
+                 SaveControl_GetPokedexHabitatSave(GameData_GetSaveControl(PokedexDetailCommon_GetGameData(common)));
+ 
+-            PokedexHabitatSave_SetZone(habitatList,
+-                                       TownMapData_GetParam(work->townmap, work->place, TOWNMAP_PARAM_ZONE));
++            PokedexHabitatSave_SetZone(
++                habitatList,
++                PokedexDetailMap_GetListZone(TownMapData_GetParam(work->townmap, work->place, TOWNMAP_PARAM_ZONE)));
+             if (work->bySeason == TRUE) {
+                 PokedexHabitatSave_SetSeason(habitatList, work->season);
+             }
+@@ -882,6 +887,11 @@
+     for (i = 0; i < TOWNMAP_PLACE_COUNT; i++) {
+         u16 zone = TownMapData_GetParam(work->townmap, i, TOWNMAP_PARAM_ZONE);
+ 
++        // Act I's area maps are in the order of BW1's town map
++        if (vol3_is_bw1_era()) {
++            work->placeOrder[i] = i;
++            continue;
++        }
+         for (j = 0; j < TOWNMAP_PLACE_COUNT; j++) {
+             if (zone == sPokedexDetailMapZones[j]) {
+                 work->placeOrder[i] = j;
+@@ -2083,7 +2093,8 @@
+     if (work->place != NO_PLACE) {
+         StringBuf *stringBuffer = GFL_MessageDataLoadStringBufferNew(
+             work->messageData[1],
+-            ZoneData_GetPlaceNameID(TownMapData_GetParam(work->townmap, work->place, TOWNMAP_PARAM_ZONE)));
++            ZoneData_GetPlaceNameID(vol3_relocate_bw1_zone_if_needed(
++                TownMapData_GetParam(work->townmap, work->place, TOWNMAP_PARAM_ZONE))));
+         CellActorPosition pos;
+ 
+         PrintQueue_PrintColor(work->printQueues[WINDOW_PLACE], BmpWindow_GetBitmap(work->windows[WINDOW_PLACE]), 0, 1,
+@@ -2443,9 +2454,22 @@
+     return listed;
+ }
+ 
++// Act I's habitat list has its own areas, keyed by a BW1 zone
++static u16 PokedexDetailMap_GetListZone(u16 zone) {
++    if (vol3_habitat_active()) {
++        int index = vol3_habitat_index_for_place(zone);
++        return index >= 0 ? vol3_habitat_entry(index)->zone : zone;
++    }
++    return zone;
++}
++
+ static int PokedexDetailMap_GetPlaceFlag(u16 zone) {
+     int i;
+ 
++    if (vol3_habitat_active()) {
++        i = vol3_habitat_index_for_place(zone);
++        return i >= 0 ? vol3_habitat_entry(i)->flag : -1;
++    }
+     for (i = 0; i < PLACE_FLAG_COUNT; i++) {
+         if (zone == sPokedexDetailMapPlaceFlags[i].zone) {
+             return sPokedexDetailMapPlaceFlags[i].flag;
+@@ -2466,7 +2490,8 @@
+             CellActor_SetVisible(work->actors[ACTOR_BUTTON], FALSE);
+             PokedexDetailTouchbar_SetMapPlaceVisible(touchbar, TRUE);
+             if (PokedexDetailMap_SetHabitatKind(work, common) == TRUE) {
+-                param->place = TownMapData_GetParam(work->townmap, work->place, TOWNMAP_PARAM_ZONE);
++                param->place =
++                    PokedexDetailMap_GetListZone(TownMapData_GetParam(work->townmap, work->place, TOWNMAP_PARAM_ZONE));
+                 PokedexDetailTouchbar_SetMapPlaceActive(touchbar, TRUE);
+                 PokedexDetailMap_PrintButton(param, work, common, TRUE);
+             } else {
+diff --git a/src/app/town_map/town_map.c b/src/app/town_map/town_map.c
+--- a/src/app/town_map/town_map.c
++++ b/src/app/town_map/town_map.c
+@@ -4,6 +4,7 @@
+ #include "app/town_map/town_map_data.h"
+ #include "app/town_map/town_map_util.h"
+ #include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ #include "app/ui/ui_scene.h"
+ #include "app/ui/ui_touch_bar.h"
+ #include "constants/arc.h"
+@@ -367,7 +368,8 @@
+     work = GFL_ProcInitSubsystem(proc, sizeof(TownMapWork), HEAPID_TOWNMAP);
+     MI_CpuFill8(work, 0, sizeof(TownMapWork));
+     work->param = param;
+-    work->initialPanPending = TRUE;
++    // Act I has BW1's single-region map and none of the dual-region map's pan, zoom and limits
++    work->initialPanPending = !vol3_is_bw1_era();
+     if (work->param->mode != TOWNMAP_MODE_FLY_ALL) {
+         all = FALSE;
+     }
+@@ -568,7 +570,7 @@
+ 
+     if (!TownMapAppBar_IsTouching(&work->appBar)) {
+         // Dual-region 512px map pans at both 1x and 2x zoom (AL4 0x0221678c)
+-        if (!TownMapMap_IsMoving(&work->map)) {
++        if ((work->zoomed || !vol3_is_bw1_era()) && !TownMapMap_IsMoving(&work->map)) {
+             TownMapPoint pos;
+             TownMapPoint scroll = { 0, 0 };
+             u32 keys;
+@@ -696,7 +698,9 @@
+             TownMapPoint pos;
+ 
+             TownMapCursor_GetPosition(&work->cursor, &pos);
+-            {
++            if (vol3_is_bw1_era()) {
++                TownMapMap_StartZoom(&work->map, 2 * FX32_ONE, &sTownMapCenter, &pos);
++            } else {
+                 TownMapPoint startPos;
+                 TownMapPoint endPos;
+                 TownMapMap_GetPosition(&work->map, &startPos);
+@@ -721,7 +725,12 @@
+             TownMapPoint pos;
+ 
+             TownMapCursor_GetPosition(&work->cursor, &pos);
+-            {
++            if (vol3_is_bw1_era()) {
++                TownMapMap_GetPosition(&work->map, &pos);
++                pos.x += TOWNMAP_CENTER_X;
++                pos.y += TOWNMAP_CENTER_Y;
++                TownMapMap_StartZoom(&work->map, FX32_ONE, &pos, &sTownMapCenter);
++            } else {
+                 TownMapPoint startPos;
+                 TownMapPoint endPos;
+                 TownMapMap_GetPosition(&work->map, &startPos);
+@@ -1050,17 +1059,17 @@
+     TownMapPlace *place;
+ 
+     MI_CpuFill8(places, 0, sizeof(TownMapPlaces));
+-    places->count = 138 - 1;
++    places->count = vol3_is_bw1_era() ? VOL3_BW1_TOWNMAP_PLACE_COUNT : 138 - 1;
+     places->gameData = gameData;
+     places->places = GFL_HeapAllocate(heapId, places->count * sizeof(TownMapPlace), FALSE, "townmap.c", 2261);
+     MI_CpuFill8(places->places, 0, places->count * sizeof(TownMapPlace));
+     TownMapGraphic_GetResource(graphic, &chars, &cellAnims, &pltt);
+-    for (i = 0; i < 138; i++) {
++    for (i = 0; i < (vol3_is_bw1_era() ? VOL3_BW1_TOWNMAP_PLACE_COUNT : 138); i++) {
+         u32 offset = 0;
+         u16 zone = TownMapData_GetParam(data, i, TOWNMAP_PARAM_ZONE);
+ 
+         // Black City's place is followed by White Forest's, which is shown in its stead
+-        if (zone == ZONE_BLACK_CITY) {
++        if (zone == ZONE_BLACK_CITY && !vol3_is_bw1_era()) {
+             switch (GameData_GetMyCity(gameData)) {
+             case CITY_BLACK_CITY:
+                 break;
+@@ -1110,7 +1119,12 @@
+     u32 i;
+     TownMapPoint scroll;
+ 
+-    if (scale == FX32_ONE) {
++    if (vol3_is_bw1_era()) {
++        places->limitTop = scale == FX32_ONE ? 0 : TOWNMAP_PLACES_TOP;
++        places->limitLeft = scale == FX32_ONE ? 0 : TOWNMAP_SCROLL_LEFT;
++        places->limitRight = scale == FX32_ONE ? 0 : TOWNMAP_SCROLL_RIGHT;
++        places->limitBottom = scale == FX32_ONE ? 0 : TOWNMAP_PLACES_BOTTOM;
++    } else if (scale == FX32_ONE) {
+         places->limitTop = 0;
+         places->limitLeft = -256;
+         places->limitRight = 0;
+@@ -1558,20 +1572,39 @@
+         moveX = (map->end.x - map->start.x) << FX32_SHIFT;
+         map->pos.x = map->start.x + ((moveX * map->frame / TOWNMAP_ZOOM_FRAMES) >> FX32_SHIFT);
+         map->pos.y = map->start.y + ((moveY * map->frame / TOWNMAP_ZOOM_FRAMES) >> FX32_SHIFT);
+-        map->limitTop = -96;
+-        map->limitLeft = -128;
+-        map->limitRight = 640;
+-        map->limitBottom = 72;
+-        places->limitTop = -72;
+-        places->limitLeft = -640;
+-        places->limitRight = 128;
+-        places->limitBottom = 96;
++        if (vol3_is_bw1_era() && map->scaleEnd == FX32_ONE) {
++            map->limitTop = TOWNMAP_SCROLL_TOP - TOWNMAP_SCROLL_TOP / TOWNMAP_ZOOM_FRAMES * map->frame;
++            map->limitBottom = TOWNMAP_SCROLL_BOTTOM - TOWNMAP_SCROLL_BOTTOM / TOWNMAP_ZOOM_FRAMES * map->frame;
++            map->limitLeft = TOWNMAP_SCROLL_LEFT - TOWNMAP_SCROLL_LEFT / TOWNMAP_ZOOM_FRAMES * map->frame;
++            map->limitRight = TOWNMAP_SCROLL_RIGHT - TOWNMAP_SCROLL_RIGHT / TOWNMAP_ZOOM_FRAMES * map->frame;
++        } else if (vol3_is_bw1_era()) {
++            map->limitTop = TOWNMAP_SCROLL_TOP / TOWNMAP_ZOOM_FRAMES * map->frame;
++            map->limitBottom = TOWNMAP_SCROLL_BOTTOM / TOWNMAP_ZOOM_FRAMES * map->frame;
++            map->limitLeft = TOWNMAP_SCROLL_LEFT / TOWNMAP_ZOOM_FRAMES * map->frame;
++            map->limitRight = TOWNMAP_SCROLL_RIGHT / TOWNMAP_ZOOM_FRAMES * map->frame;
++        } else {
++            map->limitTop = -96;
++            map->limitLeft = -128;
++            map->limitRight = 640;
++            map->limitBottom = 72;
++            places->limitTop = -72;
++            places->limitLeft = -640;
++            places->limitRight = 128;
++            places->limitBottom = 96;
++        }
+         if (map->frame++ >= TOWNMAP_ZOOM_FRAMES) {
+             map->frame = 0;
+             map->moving = FALSE;
+             map->scale = map->scaleEnd;
+             map->pos = map->end;
+-            if (map->scale == FX32_ONE) {
++            if (vol3_is_bw1_era()) {
++                if (map->scale == FX32_ONE) {
++                    TownMapMap_SetLimits(map, 0, 0, 0, 0);
++                } else {
++                    TownMapMap_SetLimits(map, TOWNMAP_SCROLL_TOP, TOWNMAP_SCROLL_LEFT, TOWNMAP_SCROLL_RIGHT,
++                                         TOWNMAP_SCROLL_BOTTOM);
++                }
++            } else if (map->scale == FX32_ONE) {
+                 TownMapMap_SetLimits(map, 0, 0, 256, 0);
+             } else {
+                 TownMapMap_SetLimits(map, -96, -128, 640, 72);
+@@ -1674,7 +1707,7 @@
+         u16 messageId;
+ 
+         landmarks = TRUE;
+-        zoneId = TownMapPlace_GetParam(place, TOWNMAP_PARAM_ZONE);
++        zoneId = vol3_relocate_bw1_zone_if_needed(TownMapPlace_GetParam(place, TOWNMAP_PARAM_ZONE));
+         if (IsZoneJoinAvenue(zoneId)) {
+             GFL_StringBufLoadString(info->stringBuffer,
+                                     (const u16 *)JoinAvenue_GetParam(avenueInfo, JOIN_AVENUE_INFO_NAME, NULL));
+@@ -1860,7 +1893,7 @@
+         placeName->opening = TRUE;
+     }
+     if (placeName->opening && !CellActor_IsAnimActive(placeName->plate)) {
+-        u16 zoneId = TownMapPlace_GetParam(placeName->place, TOWNMAP_PARAM_ZONE);
++        u16 zoneId = vol3_relocate_bw1_zone_if_needed(TownMapPlace_GetParam(placeName->place, TOWNMAP_PARAM_ZONE));
+ 
+         if (IsZoneJoinAvenue(zoneId)) {
+             JoinAvenueInfo *avenueInfo =
+diff --git a/src/app/town_map/town_map_graphic.c b/src/app/town_map/town_map_graphic.c
+--- a/src/app/town_map/town_map_graphic.c
++++ b/src/app/town_map/town_map_graphic.c
+@@ -13,6 +13,7 @@
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/gx.h"
+ #include "system/ui/ui_gf_font.h"
++#include "vol3_save_timeskip.h"
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
+ 
+@@ -193,6 +194,15 @@
+         GFL_BGSystemSetBGEnabled(sTownMapBGSetups[i].bg, TRUE);
+     }
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_TOWNMAP_GRA, heapId);
++    if (vol3_is_bw1_era()) {
++        // Act I: BW1's single-region map (its 256-color palettes in the slots of BG3 and BG2)
++        GFL_G2DIOLoadArcNCLRDefault(arc, 0, 2, 0x6000, 0x2000, heapId);
++        GFL_G2DIOLoadArcNCLRDefault(arc, 0, 2, 0x4000, 0x2000, heapId);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 5, 2, 0, 0x10000, FALSE, heapId);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 7, 3, 0, 0x10000, FALSE, heapId);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 17, 2, 0, 0x800, FALSE, heapId);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 16, 3, 0, 0x800, FALSE, heapId);
++    } else {
+     // Boundless Dual-Region 512x256 Johto+Unova Town Map (AL4 0x02216664 / 0x02216688 / 0x02216720)
+     GFL_G2DIOLoadArcNCLRDefault(arc, 21, 2, 0x6000, 0x2000, heapId);
+     GFL_G2DIOLoadArcNCLRDefault(arc, 21, 2, 0x4000, 0x2000, heapId);
+@@ -214,6 +224,7 @@
+             GFL_HeapFree(scrBuf);
+         }
+     }
++    }
+     // The upper screen's background
+     GFL_G2DIOLoadArcNCLRDefault(arc, 1, 4, 0, 0, heapId);
+     GFL_BGSystemLoadArcNCGRStatic(arc, 6, 5, 0, 0, FALSE, heapId);

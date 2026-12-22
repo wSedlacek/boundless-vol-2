@@ -24,7 +24,7 @@ from tools.guide.atlas_frame import atlas_frame  # noqa: E402
 from tools.vol2.planner_windows import WINDOWS  # noqa: E402
 from tools.vol3.cameos import GUESTS
 from tools.vol3.vol3_layout import VOL3_BW1_TRAINER_BASE  # noqa: E402
-from tools.vol3.trainer_profiles import build_tr3d_trainer_block  # noqa: E402
+from tools.vol3.trainer_profiles import build_tr3d_trainer_block, fair_tr3d_block  # noqa: E402
 
 VOL3_DATA = ROOT / "data" / "vol3"
 OUT_PATH = ROOT / "web" / "src" / "lib" / "vol3-data.json"
@@ -340,7 +340,7 @@ def export_guide_data() -> dict:
             seasons.append(sorted(species | retained))
         zone_seasons[eid] = seasons
 
-    def trainer_profiles(members: list[tuple[int, int, list[int]]], *, johto: bool, is_boss: bool = True) -> list[dict]:
+    def trainer_profiles(members: list[tuple[int, int, list[int]]], *, johto: bool, is_boss: bool = True, fair: bool = False) -> list[dict]:
         # TR3D uses cartridge stat order and one shared IV for all six stats.
         stats = {}
         party = []
@@ -348,7 +348,10 @@ def export_guide_data() -> dict:
             hp, atk, defense, spa, spd, speed = bases[:6]
             stats[sid] = (hp, atk, defense, speed, spa, spd)
             party.append((sid, level))
-        block = build_tr3d_trainer_block(stats, party, is_boss=is_boss, is_johto_boss=johto)
+        if fair:
+            block = fair_tr3d_block(len(party))
+        else:
+            block = build_tr3d_trainer_block(stats, party, is_boss=is_boss, is_johto_boss=johto)
         result = []
         for slot in range(len(party)):
             profiles = {}
@@ -449,6 +452,9 @@ def export_guide_data() -> dict:
             }
         )
 
+    fair_rivals = set(json.loads((ROOT / "data/vol3/bw1_trainers.json").read_text(encoding="utf-8"))
+                      ["global_bw1_trainer_policy"]["fair_opening_rival_tids"])
+
     def _serialize_world_trainer(t: dict) -> dict:
         party_out = []
         for pm in t.get("party", []):
@@ -469,7 +475,7 @@ def export_guide_data() -> dict:
             (species_meta[m["species"]]["i"], m["level"], species_meta[m["species"]]["st"])
             for m in party_out
         ]
-        profiles = trainer_profiles(members, johto=False, is_boss=False)
+        profiles = trainer_profiles(members, johto=False, is_boss=False, fair=int(t["tid"]) in fair_rivals)
         for member, profile in zip(party_out, profiles, strict=True):
             member["training"] = profile
         return {

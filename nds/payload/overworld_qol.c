@@ -91,8 +91,6 @@ static inline uint32_t is_ow_encounters_enabled(void) {
 #define OW_MOVE_STRIDE           0x14u
 #define OW_FRAME_PTR             ((volatile uint32_t*)(BB2_OW_BSS_BASE + 0xBB8u))
 
-#define OW_AGGRO_COOLDOWN        180u   // field ticks after a pounce before another
-
 #define OW_GYOE_AUTO_UPDATE_FN   0x021B4035u
 
 extern void*    B2_GFL_HeapAlloc_FN(uint32_t, uint32_t, uint32_t, const void*, uint32_t);
@@ -798,7 +796,7 @@ static void ow_combat_start_mark(uint8_t* slot, const uint8_t* frame, uint32_t p
             if (w[0x18u >> 2] == fieldMap) B2_FLDEFF_TaskDelete(t);
         }
     }
-    s_ow_aggro.cooldown = (uint16_t)OW_AGGRO_COOLDOWN;
+    s_ow_aggro.cooldown = (uint16_t)OW_POUNCE_COOLDOWN_TICKS;
     s_ow_aggro.aBuf = 0u;
     s_ow_aggro.aFlags = 0u;
     ow_aggro_reset();

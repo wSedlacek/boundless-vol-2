@@ -1,0 +1,150 @@
+diff --git a/port/game/src/bb2_nuzlocke.c b/port/game/src/bb2_nuzlocke.c
+--- a/port/game/src/bb2_nuzlocke.c
++++ b/port/game/src/bb2_nuzlocke.c
+@@ -21,6 +21,7 @@
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/save_data/save_data_trainer_data.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_bw1_habitat.h"
+ 
+ #include <stddef.h>
+ #ifdef __3DS__
+@@ -212,6 +213,16 @@
+         }
+     }
+     return -1;
++}
++
++static bool find_area_flag(uint16_t zone, uint16_t *out_flag)
++{
++    if (vol3_bw1_nuzlocke_area_flag(zone, out_flag)) {
++        return *out_flag != 0u;
++    }
++    int32_t idx = find_area_flag_idx((uint16_t)ZoneData_GetPlaceNameID(zone));
++    *out_flag = (uint16_t)(BB2_NUZ_AREA_FLAG_BASE + (uint32_t)idx);
++    return idx >= 0;
+ }
+ 
+ static uint16_t dupes_family_root(uint16_t sp)
+@@ -253,9 +264,8 @@
+         return;
+     }
+ 
+-    uint16_t place_id = (uint16_t)ZoneData_GetPlaceNameID(setup->fieldSituation.env.zoneId);
+-    int32_t idx = find_area_flag_idx(place_id);
+-    if (idx < 0) {
++    uint16_t flag_id;
++    if (!find_area_flag((uint16_t)setup->fieldSituation.env.zoneId, &flag_id)) {
+         return;
+     }
+ 
+@@ -264,7 +274,6 @@
+     if (ew == NULL) {
+         return;
+     }
+-    uint16_t flag_id = (uint16_t)(BB2_NUZ_AREA_FLAG_BASE + (uint32_t)idx);
+ 
+     bool shiny_override = false;
+     PokemonParty *foe_party = setup->party[1];
+@@ -328,10 +337,9 @@
+     if (ps == NULL || ew == NULL) {
+         return;
+     }
+-    uint16_t place_id = (uint16_t)ZoneData_GetPlaceNameID(PlayerState_GetZoneID(ps));
+-    int32_t idx = find_area_flag_idx(place_id);
+-    if (idx >= 0) {
+-        EventWork_FlagSet(ew, (u16)(BB2_NUZ_AREA_FLAG_BASE + (uint32_t)idx));
++    uint16_t flag_id;
++    if (find_area_flag((uint16_t)PlayerState_GetZoneID(ps), &flag_id)) {
++        EventWork_FlagSet(ew, flag_id);
+     }
+ }
+ 
+diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
+--- a/src/app/dowsing/dowsing.c
++++ b/src/app/dowsing/dowsing.c
+@@ -31,6 +31,8 @@
+ #include "system/ui/ui_info_window.h"
+ #include "system/ui/ui_palette_anim.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_bw1_hidden_items.h"
++#include "vol3_bw1_offsets.h"
+ 
+ // The Dowsing MCHN's touch screen, named after the ROM's "dowsing.c". Every frame it looks for the closest hidden item
+ // in the area around the player, picks a signal from the map of the archive (how near it is), and shows it with the
+@@ -287,6 +289,13 @@
+     const HiddenItem *items = GetHiddenItems(&count);
+     const HiddenItem *extraItems = (const HiddenItem *)bb2_al4_ptr(0x02217E9Cu, 144u * sizeof(HiddenItem));
+     u32 totalCount = (extraItems != NULL) ? (213u + 144u) : (u32)count;
++    u16 bw1Count;
++    const HiddenItem *bw1Items = VOL3_IS_BW1_ZONE(zoneId) ? vol3_bw1_hidden_items(&bw1Count) : NULL;
++
++    if (bw1Items != NULL) {
++        items = bw1Items;
++        totalCount = bw1Count;
++    }
+ 
+     if (mode <= 1) {
+         if (!GetZoneIsHiddenGroto(zoneId)) {
+@@ -447,7 +456,8 @@
+     zoneIsMatrix0 = FALSE;
+     if (RangeCheckChunkCoordinateWorld(matrix, pos->x, pos->z) == TRUE) {
+         zoneId = GetZoneIDAtMatrixXZWorld(matrix, pos->x, pos->z);
+-        zoneIsMatrix0 = GetIsZoneMatrix0(zoneId);
++        zoneIsMatrix0 = GetIsZoneMatrix0(zoneId) ||
++                        (VOL3_IS_BW1_ZONE(zoneId) && GetZoneMatrixId(zoneId) == VOL3_BW1_MATRIX_BASE);
+     }
+ 
+     minX = playerX - SEARCH_LEFT;
+diff --git a/src/field/event/event_hidden_item.c b/src/field/event/event_hidden_item.c
+--- a/src/field/event/event_hidden_item.c
++++ b/src/field/event/event_hidden_item.c
+@@ -5,6 +5,8 @@
+ #include "system/game/game_system.h"
+ #include "field/player/player_state.h"
+ #include "bb2_overworld.h"
++#include "vol3_bw1_hidden_items.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The script IDs of the hidden items, and the event flags that hide them once they are found
+ #define HIDDEN_ITEM_SCRIPT_START 8000
+@@ -238,9 +240,13 @@
+ }
+ 
+ u16 GetHiddenItemEventFlagNoBySCRID(u16 scriptId) {
++    u16 zoneId = (g_GameSystem != NULL) ? PlayerState_GetZoneID(GSYS_GetPlayerState(g_GameSystem)) : 0;
++    u16 bw1Flag;
++    if (vol3_bw1_hidden_item_flag(zoneId, scriptId, &bw1Flag)) {
++        return bw1Flag;
++    }
+     if (scriptId < HIDDEN_ITEM_SCRIPT_START || scriptId > HIDDEN_ITEM_SCRIPT_END) {
+         u16 extraFlag = 0;
+-        u16 zoneId = (g_GameSystem != NULL) ? PlayerState_GetZoneID(GSYS_GetPlayerState(g_GameSystem)) : 0;
+         if (bb2_hidden_item_find_extra(scriptId, zoneId, &extraFlag)) {
+             return extraFlag;
+         }
+@@ -253,14 +259,23 @@
+ void TryClearRepeatableHiddenItemFlags(EventWork *eventWork) {
+     u32 i;
+     const HiddenItem *item;
++    u16 bw1Count;
++    const HiddenItem *bw1Items = vol3_bw1_hidden_items(&bw1Count);
+ 
+     if (EventWork_GetHiddenItemRespawnFlag(eventWork)) {
+-        for (i = 0; i < HIDDEN_ITEM_COUNT; i++) {
++        /* In Act I these flag numbers are saved BW1 flags, not Black 2's hidden items. */
++        for (i = 0; !vol3_is_bw1_era() && i < HIDDEN_ITEM_COUNT; i++) {
+             item = &HIDDEN_ITEMS[i];
+             if (item->respawn && GFL_RandomLC(100) < 20) {
+                 EventWork_FlagReset(eventWork, item->index + HIDDEN_ITEM_FLAG_START);
+             }
+         }
++        for (i = 0; i < bw1Count; i++) {
++            item = &bw1Items[i];
++            if (item->respawn && GFL_RandomLC(100) < 20) {
++                EventWork_FlagReset(eventWork, item->index + HIDDEN_ITEM_FLAG_START);
++            }
++        }
+     }
+ }
+ 

@@ -61,7 +61,6 @@ LOCAL_BUILD_ENV_VARS = (
 _TRUTHY_ENV_VALUES = frozenset({"1", "true", "yes", "on"})
 
 # Canonical battle background NitroFS invariants for public releases:
-# - Native 2D (no-3d): a/0/1/1 has 593 files, a/1/5/1[0] is 22*44 = 968 bytes.
 # - Public Definitive Edition 3D BGs (OFF by default): a/0/1/1 has 2221 files,
 #   a/1/5/1 has 5 files ([3]=3D, [4]=Classic 2D) with a/1/5/1[0] still 968 bytes.
 # - Local private 3D BGs (MUST be rejected): a/0/1/1 has 890 files and
@@ -231,7 +230,7 @@ def _assert_standard_battle_bg_narcs(bg_arc_bytes: bytes, table_arc_bytes: bytes
     if m0_size != NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES:
         raise RuntimeError(
             f"Refusing public release: {source_label} {NATIVE_BATTLE_BG_TABLE_ARC}[0] is {m0_size} bytes "
-            f"(expected native 2D size {NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES}; local 3D battle backgrounds detected?)"
+            f"(expected Definitive size {NATIVE_BATTLE_BG_TABLE_MEMBER0_BYTES}; local 3D battle backgrounds detected?)"
         )
 
 
@@ -454,8 +453,8 @@ def generate_recipe(
             "size_bytes": 1048576,
         },
         "presentation": {
-            "title_short": "Boundless Black 2",
-            "title_long": "Pokemon Boundless Black 2 Vol. II",
+            "title_short": "Boundless Black Vol. II",
+            "title_long": "Boundless Black Vol. II",
             "publisher": "boundless-vol-2",
             "banner_mode": "3d",
             "kyurem": "black",

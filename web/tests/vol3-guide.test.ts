@@ -168,7 +168,12 @@ describe('Vol. 3 Trilogy guide lookup', () => {
     const records = buildVol3SearchRecords();
     const anchors = new Set(records.map((record) => record.anchor));
     expect(anchors.size).toBe(records.length);
-    expect(records.every((record) => isVol3WalkthroughAnchor(record.anchor))).toBe(true);
+    // Johto routes share the Vol. II encounter cards, so they jump straight to them.
+    for (const record of records) {
+      expect(
+        record.codes.includes('johto') ? /^enc-card-\d+$/u.test(record.anchor) : isVol3WalkthroughAnchor(record.anchor),
+      ).toBe(true);
+    }
     for (const chapter of VOL3_ACT1_CHAPTERS) {
       for (const place of chapter.editorial.landmarks) {
         expect(anchors.has(place.id)).toBe(true);
@@ -897,7 +902,7 @@ describe('Edition progress', () => {
             locations.add(pin.c);
           }
           const key = actOnePinKey(pin, name, area.items, area.hidden);
-          if (pin.k === 'warp' || pin.k === 'interior') {
+          if (pin.k === 'warp' || pin.k === 'interior' || pin.k === 'static') {
             expect(key).toBeUndefined();
           } else if (pin.k === 'gift' || pin.k === 'trade') {
             expect(ACT_ONE_KEYS.get(key ?? '')).toBe(pin.k);

@@ -11,7 +11,15 @@
     "patches/0002-vol3-bb2-hooks.patch",
     "patches/0003-aspertia.patch",
     "patches/0004-protagonist-journeys.patch",
-    "patches/0005-act-endings.patch"
+    "patches/0005-act-endings.patch",
+    "patches/0006-bw1-capture-demo.patch",
+    "patches/0007-bw1-habitats.patch",
+    "patches/0008-bw1-xtransceiver-calls.patch",
+    "patches/0009-bw1-following-pokemon.patch",
+    "patches/0010-bw1-zone-backdrops-and-beacons.patch",
+    "patches/0011-bw1-hidden-items-and-nuzlocke-areas.patch",
+    "patches/0012-bw1-badge-case.patch",
+    "patches/0013-bw1-town-map-and-pokedex-areas.patch"
   ],
   "files": [
     {
@@ -65,6 +73,22 @@
     {
       "src": "src/vol3_ui_events.c",
       "dst": "port/game/src/vol3_ui_events.c"
+    },
+    {
+      "src": "src/vol3_bw1_habitat.h",
+      "dst": "include/vol3_bw1_habitat.h"
+    },
+    {
+      "src": "src/vol3_bw1_habitat.c",
+      "dst": "port/game/src/vol3_bw1_habitat.c"
+    },
+    {
+      "src": "src/vol3_bw1_hidden_items.h",
+      "dst": "include/vol3_bw1_hidden_items.h"
+    },
+    {
+      "src": "src/vol3_bw1_hidden_items.c",
+      "dst": "port/game/src/vol3_bw1_hidden_items.c"
     }
   ]
 }

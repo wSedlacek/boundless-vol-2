@@ -9,6 +9,9 @@ export type EditorialArtSlug =
   | 'snivy'
   | 'tepig'
   | 'oshawott'
+  | 'servine'
+  | 'pignite'
+  | 'dewott'
   | 'serperior'
   | 'emboar'
   | 'samurott'
@@ -151,6 +154,7 @@ export type EditorialArtSlug =
   | 'squirtle'
   | 'blastoise'
   | 'chikorita'
+  | 'bayleef'
   | 'meganium'
   | 'cyndaquil'
   | 'typhlosion'
@@ -159,6 +163,7 @@ export type EditorialArtSlug =
   | 'treecko'
   | 'sceptile'
   | 'torchic'
+  | 'combusken'
   | 'blaziken'
   | 'mudkip'
   | 'swampert'
@@ -173,6 +178,7 @@ export type EditorialArtSlug =
   | 'fennekin'
   | 'delphox'
   | 'froakie'
+  | 'frogadier'
   | 'greninja'
   | 'rowlet'
   | 'decidueye'
@@ -394,6 +400,9 @@ export const EDITORIAL_ART_CATALOG: Readonly<Record<EditorialArtSlug, EditorialA
   snivy: entry('snivy', 495, 'Snivy', 'Official artwork of Snivy', 142),
   tepig: entry('tepig', 498, 'Tepig', 'Official artwork of Tepig', 20),
   oshawott: entry('oshawott', 501, 'Oshawott', 'Official artwork of Oshawott', 200),
+  servine: entry('servine', 496, 'Servine', 'Official artwork of Servine', 142),
+  pignite: entry('pignite', 499, 'Pignite', 'Official artwork of Pignite', 18),
+  dewott: entry('dewott', 502, 'Dewott', 'Official artwork of Dewott', 204),
   serperior: entry('serperior', 497, 'Serperior', 'Official artwork of Serperior', 144),
   emboar: entry('emboar', 500, 'Emboar', 'Official artwork of Emboar', 16),
   samurott: entry('samurott', 503, 'Samurott', 'Official artwork of Samurott', 208),
@@ -542,6 +551,7 @@ export const EDITORIAL_ART_CATALOG: Readonly<Record<EditorialArtSlug, EditorialA
   squirtle: entry('squirtle', 7, 'Squirtle', 'Official artwork of Squirtle', 206),
   blastoise: entry('blastoise', 9, 'Blastoise', 'Official artwork of Blastoise', 206),
   chikorita: entry('chikorita', 152, 'Chikorita', 'Official artwork of Chikorita', 136),
+  bayleef: entry('bayleef', 153, 'Bayleef', 'Official artwork of Bayleef', 136),
   meganium: entry('meganium', 154, 'Meganium', 'Official artwork of Meganium', 136),
   cyndaquil: entry('cyndaquil', 155, 'Cyndaquil', 'Official artwork of Cyndaquil', 22),
   typhlosion: entry('typhlosion', 157, 'Typhlosion', 'Official artwork of Typhlosion', 22),
@@ -550,6 +560,7 @@ export const EDITORIAL_ART_CATALOG: Readonly<Record<EditorialArtSlug, EditorialA
   treecko: entry('treecko', 252, 'Treecko', 'Official artwork of Treecko', 136),
   sceptile: entry('sceptile', 254, 'Sceptile', 'Official artwork of Sceptile', 136),
   torchic: entry('torchic', 255, 'Torchic', 'Official artwork of Torchic', 22),
+  combusken: entry('combusken', 256, 'Combusken', 'Official artwork of Combusken', 22),
   blaziken: entry('blaziken', 257, 'Blaziken', 'Official artwork of Blaziken', 22),
   mudkip: entry('mudkip', 258, 'Mudkip', 'Official artwork of Mudkip', 206),
   swampert: entry('swampert', 260, 'Swampert', 'Official artwork of Swampert', 206),
@@ -564,6 +575,7 @@ export const EDITORIAL_ART_CATALOG: Readonly<Record<EditorialArtSlug, EditorialA
   fennekin: entry('fennekin', 653, 'Fennekin', 'Official artwork of Fennekin', 22),
   delphox: entry('delphox', 655, 'Delphox', 'Official artwork of Delphox', 22),
   froakie: entry('froakie', 656, 'Froakie', 'Official artwork of Froakie', 206),
+  frogadier: entry('frogadier', 657, 'Frogadier', 'Official artwork of Frogadier', 206),
   greninja: entry('greninja', 658, 'Greninja', 'Official artwork of Greninja', 206),
   rowlet: entry('rowlet', 722, 'Rowlet', 'Official artwork of Rowlet', 136),
   decidueye: entry('decidueye', 724, 'Decidueye', 'Official artwork of Decidueye', 136),
@@ -703,6 +715,7 @@ export const DEX_EDITORIAL_ART: Readonly<Record<number, EditorialArtEntry>> = {
   150: EDITORIAL_ART_CATALOG.mewtwo,
   151: EDITORIAL_ART_CATALOG.mew,
   152: EDITORIAL_ART_CATALOG.chikorita,
+  153: EDITORIAL_ART_CATALOG.bayleef,
   154: EDITORIAL_ART_CATALOG.meganium,
   155: EDITORIAL_ART_CATALOG.cyndaquil,
   156: EDITORIAL_ART_CATALOG.quilava,
@@ -731,6 +744,7 @@ export const DEX_EDITORIAL_ART: Readonly<Record<number, EditorialArtEntry>> = {
   252: EDITORIAL_ART_CATALOG.treecko,
   254: EDITORIAL_ART_CATALOG.sceptile,
   255: EDITORIAL_ART_CATALOG.torchic,
+  256: EDITORIAL_ART_CATALOG.combusken,
   257: EDITORIAL_ART_CATALOG.blaziken,
   258: EDITORIAL_ART_CATALOG.mudkip,
   260: EDITORIAL_ART_CATALOG.swampert,
@@ -781,10 +795,13 @@ export const DEX_EDITORIAL_ART: Readonly<Record<number, EditorialArtEntry>> = {
   493: EDITORIAL_ART_CATALOG.arceus,
   494: EDITORIAL_ART_CATALOG.victini,
   495: EDITORIAL_ART_CATALOG.snivy,
+  496: EDITORIAL_ART_CATALOG.servine,
   497: EDITORIAL_ART_CATALOG.serperior,
   498: EDITORIAL_ART_CATALOG.tepig,
+  499: EDITORIAL_ART_CATALOG.pignite,
   500: EDITORIAL_ART_CATALOG.emboar,
   501: EDITORIAL_ART_CATALOG.oshawott,
+  502: EDITORIAL_ART_CATALOG.dewott,
   503: EDITORIAL_ART_CATALOG.samurott,
   508: EDITORIAL_ART_CATALOG.stoutland,
   518: EDITORIAL_ART_CATALOG.musharna,
@@ -829,6 +846,7 @@ export const DEX_EDITORIAL_ART: Readonly<Record<number, EditorialArtEntry>> = {
   653: EDITORIAL_ART_CATALOG.fennekin,
   655: EDITORIAL_ART_CATALOG.delphox,
   656: EDITORIAL_ART_CATALOG.froakie,
+  657: EDITORIAL_ART_CATALOG.frogadier,
   658: EDITORIAL_ART_CATALOG.greninja,
   681: EDITORIAL_ART_CATALOG.aegislash,
   716: EDITORIAL_ART_CATALOG.xerneas,

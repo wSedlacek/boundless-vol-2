@@ -16,11 +16,14 @@
 #include "nitro/fx.h"
 #include "system/game/game_data.h"
 #include "system/game/game_event.h"
+#include "system/game/game_event_work.h"
 #include "system/game/game_system.h"
 #include "system/save_data/save_data_bag.h"
 #include "system/sound/sound_system.h"
 
 #define VOL3_BW1_ZONE_STRIATON_GYM       (VOL3_BW1_ZONE_BASE + 7u)   /* 1287 */
+#define VOL3_BW1_ZONE_ROUTE_1            (VOL3_BW1_ZONE_BASE + VOL3_BW1_RAW_ROUTE_1)
+#define VOL3_BW1_WORK_ROUTE_1_DEMO       0x407Cu /* Route 1 script 634: 2 once Juniper's catching demo ends */
 #define VOL3_BW1_ZONE_NACRENE_GYM        (VOL3_BW1_ZONE_BASE + 18u)  /* 1298 */
 #define VOL3_BW1_ZONE_NACRENE_B1F        (VOL3_BW1_ZONE_BASE + 19u)  /* 1299 */
 #define VOL3_BW1_ZONE_CASTELIA_GYM       (VOL3_BW1_ZONE_BASE + 29u)  /* 1309 */
@@ -33,6 +36,7 @@
 #define VOL3_BW1_ZONE_DESERT_RESORT_IN   (VOL3_BW1_ZONE_BASE + 158u) /* 1438 */
 #define VOL3_BW1_ZONE_RELIC_CASTLE_1F    (VOL3_BW1_ZONE_BASE + 160u) /* 1440 */
 
+#define VOL3_ITEM_DEXNAV                 431u
 #define VOL3_ITEM_LIBERTY_PASS           574u
 #define VOL3_ITEM_SCOLIPITE              698u
 #define VOL3_ITEM_KEY_STONE              1001u
@@ -220,6 +224,19 @@ void vol3_bw1_gyms_tick(Field *field)
         return;
     }
     u16 zoneId = Field_GetPlayerStateZoneID(field);
+    /* Act I DexNav: Juniper hands it over on Route 1 right after her catching demo. */
+    if (zoneId == VOL3_BW1_ZONE_ROUTE_1 && gd != NULL && GSYS_CheckNowEvent(gsys) == FALSE) {
+        u16 *demo = EventWork_GetWorkPtr(GameData_GetEventWork(gd), VOL3_BW1_WORK_ROUTE_1_DEMO);
+        BagSave *bag = GameData_GetBag(gd);
+        if (demo != NULL && *demo >= 2u && bag != NULL && BagSave_GetExistingItemCount(bag, VOL3_ITEM_DEXNAV) == 0u) {
+            (void)BagSave_AddItem(bag, VOL3_ITEM_DEXNAV, 1u, HEAPID_USER);
+            vol3_ui_queue_announcement(
+                SEQ_ME_KEYITEM,
+                "Professor Juniper gave you\nthe DexNav!",
+                "Use it from the Bag to find\nPokemon hiding nearby.");
+            vol3_ui_events_tick(field);
+        }
+    }
     /* Fixed Point 3: BW1 Ancient Key Stone discovery at Desert Resort / Relic Castle (after Badge 3 Burgh). */
     if ((zoneId == VOL3_BW1_ZONE_DESERT_RESORT_EXT ||
          zoneId == VOL3_BW1_ZONE_DESERT_RESORT_IN ||

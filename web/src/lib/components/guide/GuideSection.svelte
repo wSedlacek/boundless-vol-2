@@ -6,7 +6,6 @@
   import WalkthroughStage from '$lib/components/guide/WalkthroughStage.svelte';
   import EventCard from '$lib/components/guide/EventCard.svelte';
   import GiftCard from './GiftCard.svelte';
-  import ChapterIntroduction from './ChapterIntroduction.svelte';
   import { chapterContent } from '$lib/guide/sections';
   import type { GuideSection } from '$lib/guide/sections';
   import { attachGuideSections } from '$lib/guide/compiled-sections';
@@ -53,7 +52,6 @@
   }
 </script>
 
-{#if section.intro}<ChapterIntroduction intro={section.intro} />{/if}
 <section
   id={section.id}
   class={section.className}

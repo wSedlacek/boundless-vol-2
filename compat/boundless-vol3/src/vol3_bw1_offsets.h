@@ -51,8 +51,28 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 /* Isolated BW1 flag/work ranges backed by Vol3SaveState (V3BW). */
 #define VOL3_BW1_FLAG_BASE          0x6000u
 #define VOL3_BW1_FLAG_COUNT         3072u
+#define VOL3_BW1_HABITAT_FLAG       0x0B60u
+#define VOL3_BW1_NUZLOCKE_FLAG      0x0BB0u
+#define VOL3_BW1_HABITAT_TABLE_FILE 62u
+#define VOL3_BW1_HIDDEN_ITEM_SCRIPT_START 8000u
+#define VOL3_BW1_HIDDEN_ITEM_COUNT  177u
+#define VOL3_BW1_XTRANS_SCRIPT_BASE 10u
+#define VOL3_BW1_XTRANS_TEXT_BASE   496u
+#define VOL3_BW1_XTRANS_GFX_BASE    215u
+#define VOL3_BW1_XTRANS_PERSON_BASE 14u
+#define VOL3_BW1_XTRANS_CALL_COUNT  6u
+#define VOL3_BW1_XTRANS_BACKGROUND  7u  /* after BW2's 7 Xtransceiver backgrounds: forest, desert */
 #define VOL3_BW1_WORK_BASE          0x6000u
 #define VOL3_BW1_WORK_COUNT         512u
+#define VOL3_BW1_BADGE_TEXT_BANK    502u
+#define VOL3_BW1_BADGE_CASE_BASE    112u
+#define VOL3_BW1_TOWNMAP_TEXT_BANK  503u
+#define VOL3_BW1_TOWNMAP_GRA_BASE   25u
+#define VOL3_BW1_TOWNMAP_GRA_COUNT  21u
+#define VOL3_BW1_TOWNMAP_DATA_FILE  2u
+#define VOL3_BW1_TOWNMAP_PLACE_COUNT 61u
+#define VOL3_BW1_AREA_FILE_BASE     1247u
+#define VOL3_BW1_WORK_BADGE_DATE    0x41E8u /* 8 works: packed (year << 9 | month << 5 | day) per Act I badge */
 
 /* Key BW1 raw zone IDs -> relocated Vol. 3 Zone IDs. */
 #define VOL3_BW1_RAW_STRIATON_CITY      6u

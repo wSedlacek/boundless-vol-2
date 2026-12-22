@@ -8,8 +8,6 @@
   let {
     region,
     query = $bindable(''),
-    exact = false,
-    walkthrough = false,
   }: {
     region: {
       bosses: readonly { tid: number; name: string }[];
@@ -19,8 +17,6 @@
       filterLabel: string;
     };
     query?: string;
-    exact?: boolean;
-    walkthrough?: boolean;
   } = $props();
 </script>
 
@@ -33,7 +29,7 @@
     {/each}
   </DividedGrid>
 </DirectoryCard>
-<EncounterDirectory routes={region.routes} bind:query label={region.filterLabel} {exact} {walkthrough}>
+<EncounterDirectory routes={region.routes} bind:query label={region.filterLabel}>
   {#snippet toolbar()}<h2 class="m-0 text-base font-bold text-foreground">
       {region.routesTitle}
     </h2>{/snippet}

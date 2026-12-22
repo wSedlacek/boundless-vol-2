@@ -1,9 +1,33 @@
 import type { Starter } from '../types';
 
 export const aspertia = {
-  snivy: { label: 'Chikorita', slug: 'chikorita', finalSlug: 'meganium', spr: '152_f0', evolved: 'Meganium' },
-  tepig: { label: 'Torchic', slug: 'torchic', finalSlug: 'blaziken', spr: '255_f0', evolved: 'Blaziken' },
-  oshawott: { label: 'Froakie', slug: 'froakie', finalSlug: 'greninja', spr: '710_f0', evolved: 'Greninja' },
+  snivy: {
+    label: 'Chikorita',
+    slug: 'chikorita',
+    mid: 'Bayleef',
+    midSlug: 'bayleef',
+    finalSlug: 'meganium',
+    spr: '152_f0',
+    evolved: 'Meganium',
+  },
+  tepig: {
+    label: 'Torchic',
+    slug: 'torchic',
+    mid: 'Combusken',
+    midSlug: 'combusken',
+    finalSlug: 'blaziken',
+    spr: '255_f0',
+    evolved: 'Blaziken',
+  },
+  oshawott: {
+    label: 'Froakie',
+    slug: 'froakie',
+    mid: 'Frogadier',
+    midSlug: 'frogadier',
+    finalSlug: 'greninja',
+    spr: '710_f0',
+    evolved: 'Greninja',
+  },
 } as const;
 
 export function aspertiaSlot(value: string): Starter {

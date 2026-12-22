@@ -34,6 +34,8 @@ interface StarterPalette {
   readonly youType: string;
   readonly youName: string;
   readonly youArtSlug: EditorialArtSlug;
+  readonly youMidName: string;
+  readonly youMidArtSlug: EditorialArtSlug;
   readonly youEvolvedName: string;
   readonly youEvolvedArtSlug: EditorialArtSlug;
   readonly counterName: string;
@@ -96,6 +98,8 @@ const STARTER_PALETTES: Readonly<Record<RivalStarterChoice, StarterPalette>> = {
     youType: 'GRASS',
     youName: 'Snivy',
     youArtSlug: 'snivy',
+    youMidName: 'Servine',
+    youMidArtSlug: 'servine',
     youEvolvedName: 'Serperior',
     youEvolvedArtSlug: 'serperior',
     counterName: 'Tepig',
@@ -109,6 +113,8 @@ const STARTER_PALETTES: Readonly<Record<RivalStarterChoice, StarterPalette>> = {
     youType: 'FIRE',
     youName: 'Tepig',
     youArtSlug: 'tepig',
+    youMidName: 'Pignite',
+    youMidArtSlug: 'pignite',
     youEvolvedName: 'Emboar',
     youEvolvedArtSlug: 'emboar',
     counterName: 'Oshawott',
@@ -122,6 +128,8 @@ const STARTER_PALETTES: Readonly<Record<RivalStarterChoice, StarterPalette>> = {
     youType: 'WATER',
     youName: 'Oshawott',
     youArtSlug: 'oshawott',
+    youMidName: 'Dewott',
+    youMidArtSlug: 'dewott',
     youEvolvedName: 'Samurott',
     youEvolvedArtSlug: 'samurott',
     counterName: 'Snivy',
@@ -749,11 +757,13 @@ function playerPalette(data: ExtractedRivalCard, starter: RivalStarterChoice) {
   if (!usesAspertia(data.starterGroup)) {
     return palette;
   }
-  const { label, evolved } = aspertia[starter];
+  const { label, evolved, mid } = aspertia[starter];
   return {
     ...palette,
     youName: label,
     youArtSlug: aspertia[starter].slug,
+    youMidName: mid,
+    youMidArtSlug: aspertia[starter].midSlug,
     youEvolvedName: evolved,
     youEvolvedArtSlug: aspertia[starter].finalSlug,
   };
@@ -769,9 +779,13 @@ function resolvePlayerStarterArt(
       maxLv = m.lv;
     }
   }
-  const useEvolved = maxLv >= 36;
-  const slug = useEvolved ? palette.youEvolvedArtSlug : palette.youArtSlug;
-  const displayName = useEvolved ? palette.youEvolvedName : palette.youName;
+  // Same stage cut as the rival's starter: final from Lv 36, middle from Lv 17.
+  const [slug, displayName] =
+    maxLv >= 36
+      ? [palette.youEvolvedArtSlug, palette.youEvolvedName]
+      : maxLv >= 17
+        ? [palette.youMidArtSlug, palette.youMidName]
+        : [palette.youArtSlug, palette.youName];
   return {
     src: getEditorialArtUrl(slug),
     alt: `Your starter ${displayName}`,

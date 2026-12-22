@@ -23,6 +23,10 @@ void vol3_campaign_set_pending_new_game_era(uint8_t era);
 uint8_t vol3_campaign_get_pending_new_game_era(void);
 void vol3_campaign_select_new_game_era(uint8_t era);
 void vol3_campaign_apply_era_protagonist(void);
+/* The start menu's difficulty, applied after a New Game imports the Unova Link keys. */
+void vol3_campaign_set_new_game_difficulty(uint8_t difficulty);
+uint8_t vol3_campaign_get_new_game_difficulty(void);
+void vol3_campaign_apply_new_game_difficulty(SaveControl *save);
 bool vol3_campaign_load_new_game_spawn(ZoneSpawnInfo *spawn);
 
 /* Context-aware runtime ID relocation while active_era == VOL3_ERA_BW1. */
@@ -30,6 +34,14 @@ u16 vol3_relocate_bw1_zone_if_needed(u16 zoneId);
 u16 vol3_relocate_bw1_trainer_if_needed(u16 trainerId);
 u16 vol3_remap_bw1_bgm_if_needed(u16 bgmId);
 bool vol3_remap_bw1_demo3d_if_needed(u16 *demoIdInOut);
+
+/* The Black 2 zone at the same place as `zoneId`, so Act I keeps Black 2's per-zone rules (follower
+ * allowlist and reactions); VOL3_NO_BB2_ZONE for places Black 2 lacks or leaves unused. Other zones map to themselves. */
+#define VOL3_NO_BB2_ZONE 0xFFFFu
+u32 vol3_bb2_equivalent_zone(u32 zoneId);
+/* The zone whose Black 2 3D battle background `zoneId` uses: the equivalent Black 2 zone when both
+ * cartridges give the place the same battle background, else `zoneId` itself. */
+u16 vol3_bb2_battle_bg_zone(u16 zoneId);
 
 /* BW1 ov021 exact 3D terrain slope/offset tables loaded from romfs:/vol3_bw1_heights.bin. */
 bool vol3_bw1_heights_load(const uint8_t *buf, size_t len);
@@ -48,6 +60,15 @@ bool vol3_campaign_return_to_title(void);
 u16 vol3_campaign_deposit_legacy_box_to_pc(GameData *gameData, BoxSaveAccessor *boxes);
 void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx);
 void vol3_campaign_on_bw1_trainer_defeated(GameData *gameData, u16 trainerId);
+
+/* Act I reads BW1's town map (art, places, text) and its own Pokédex area maps: Black 2's file -> Act I's. */
+u32 vol3_bw1_remap_arc_file(u32 arcId, u32 fileId);
+
+/* Act I's Gym Badge case (tools/vol3/bw1_badge_case.py). */
+u32 vol3_badge_case_file(u32 file); /* Black 2's trainer card graphics file -> Act I's */
+u16 vol3_badge_case_leader_class(u8 badge);
+int vol3_badge_case_model(u8 badge); /* the Black 2 badge whose 3D model Act I's shows, or -1 */
+void vol3_badge_case_get_date(u8 badge, u8 *year, u8 *month, u8 *day);
 
 /* Real Memory Link bridge (Act I BW1 -> Act II BW2 scripts 0x02B2..0x02B5). */
 bool vol3_memory_link_is_active(void);

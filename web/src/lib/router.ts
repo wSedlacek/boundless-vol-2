@@ -39,7 +39,7 @@ export interface NavigateOpts {
 }
 
 export function isVol3WalkthroughAnchor(id: string): boolean {
-  return /^(?:v3-(?:ch|gf|tr|lm|ev|stage)-|vol3-(?:route-|boss-|static-|johto-|bt-|act))/u.test(id);
+  return /^(?:v3-(?:ch|gf|tr|lm|ev|stage)-|vol3-(?:route-|boss-|static-|bt-|act))/u.test(id);
 }
 
 type Navigator = typeof routerNavigate;

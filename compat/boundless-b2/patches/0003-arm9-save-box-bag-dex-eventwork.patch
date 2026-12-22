@@ -818,3 +818,24 @@ index 2b75356..59ed8f5 100644
  };
  
  // The extra saves follow the main save's two copies. Only the Hall of Fame has a backup copy
+diff --git a/src/system/ui/ui_key_info.c b/src/system/ui/ui_key_info.c
+--- a/src/system/ui/ui_key_info.c
++++ b/src/system/ui/ui_key_info.c
+@@ -49,13 +49,11 @@
+     keyInfo->unlocked[key] = value ^ keyInfo->seed;
+ }
+ 
++// Boundless: every key is always unlocked (NDS: always_unlocked_keys in tools/nds/patch_features.py)
+ BOOL KeyInfo_IsKeyUnlocked(KeyInfoSave *keyInfo, u32 key) {
+-    u32 value = keyInfo->unlocked[key];
+-
+-    if ((value ^ keyInfo->seed) == sUnlockKeys[key]) {
+-        return TRUE;
+-    }
+-    return FALSE;
++    (void)keyInfo;
++    (void)key;
++    return TRUE;
+ }
+ 
+ void KeyInfo_EnableKey(KeyInfoSave *keyInfo, u32 key) {

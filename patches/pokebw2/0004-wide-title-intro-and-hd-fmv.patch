@@ -1,3 +1,30 @@
+diff --git a/src/demo/intro/intro.c b/src/demo/intro/intro.c
+index 590e0db..f086f19 100644
+--- a/src/demo/intro/intro.c
++++ b/src/demo/intro/intro.c
+@@ -37,6 +37,11 @@ const u32 INTRO_SOUND_COUNT = NELEMS(INTRO_SOUNDS);
+ BOOL IntroProc_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     IntroWork *work;
+ 
++#if defined(SDK_PORT_3DS)
++    extern void NitroPort_SpeedHold(unsigned bit, int on);
++    /* ZL may speed up the professor's intro; boot's 1x hold returns for what follows it. */
++    NitroPort_SpeedHold(128u, 0);
++#endif
+     GFL_OvlLoad(OVERLAY_ID(139));
+     GFL_HeapCreateChild(HEAPID_USER, HEAPID_INTRO, 0x100000);
+     work = GFL_ProcInitSubsystem(proc, sizeof(IntroWork), HEAPID_INTRO);
+@@ -69,6 +74,10 @@ BOOL IntroProc_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+     GFL_ProcReleaseSubsystem(proc);
+     GFL_HeapDelete(heapId);
+     GFL_OvlUnload(OVERLAY_ID(139));
++#if defined(SDK_PORT_3DS)
++    extern void NitroPort_SpeedHold(unsigned bit, int on);
++    NitroPort_SpeedHold(128u, 1);
++#endif
+     return TRUE;
+ }
+ 
 diff --git a/src/demo/intro/intro_graphic.c b/src/demo/intro/intro_graphic.c
 index 53cf6b1..f03d3a3 100644
 --- a/src/demo/intro/intro_graphic.c

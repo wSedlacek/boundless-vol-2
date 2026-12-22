@@ -20,27 +20,10 @@ export function reunionDirectory() {
   };
 }
 
-export function chapterIntroduction(owner: string) {
-  if (owner !== 'ch-1' && owner !== 'ch-11') {
-    return;
-  }
-  const act = owner === 'ch-1' ? 'act2' : 'act3';
-  return {
-    owner,
-    id: 'vol3-' + act + '-banner',
-    art: act === 'act2' ? 'kyurem-black' : 'ho-oh',
-    title: t('vol3.' + act + 'BannerTitle'),
-    eyebrow: t('vol3.' + act + 'BannerEyebrow'),
-    description: t(act === 'act2' ? 'vol3.timeskipDescription' : 'vol3.reunionDescription'),
-    region: act === 'act3' ? reunionDirectory() : undefined,
-  };
-}
-
 export type GuideSection = SectionMeta & {
   index: number;
   trilogy: boolean;
   chapter: Vol3Act1ChapterSpec | undefined;
-  intro: ReturnType<typeof chapterIntroduction>;
 };
 
 export function guideSections(edition: GuideEdition, sections: readonly SectionMeta[]): GuideSection[] {
@@ -56,14 +39,12 @@ export function guideSections(edition: GuideEdition, sections: readonly SectionM
       index,
       chapter,
       trilogy,
-      intro: undefined,
     })),
     ...sections.map((sec, index) => ({
       ...sec,
       index,
       trilogy,
       chapter: undefined,
-      intro: trilogy ? chapterIntroduction(sec.id) : undefined,
     })),
   ];
 }

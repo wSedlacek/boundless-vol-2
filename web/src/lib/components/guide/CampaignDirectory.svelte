@@ -30,7 +30,6 @@
   let routeQuery = $state('');
   let johtoQuery = $state('');
   let targetRoute = $state('');
-  let targetJohto = $state('');
   let splitFilter = $state<number | 'all'>('all');
 
   function decodeTarget(value: string) {
@@ -51,10 +50,6 @@
       splitFilter = 'all';
       targetRoute = decodeTarget(clean.slice('vol3-route-'.length));
       routeQuery = targetRoute;
-    } else if (clean.startsWith('vol3-johto-')) {
-      activeTab = 'johto';
-      targetJohto = decodeTarget(clean.slice('vol3-johto-'.length));
-      johtoQuery = targetJohto;
     } else if (clean.startsWith('vol3-boss-') || clean.startsWith('vol3-static-')) {
       activeTab = 'bosses';
       requestAnimationFrame(() => {
@@ -273,6 +268,6 @@
       </div>
     </DirectoryCard>
   {:else}
-    <RegionDirectory region={reunionDirectory()} exact={johtoQuery === targetJohto} bind:query={johtoQuery} />
+    <RegionDirectory region={reunionDirectory()} bind:query={johtoQuery} />
   {/if}
 </section>

@@ -9921,6 +9921,28 @@
           "th": "vol3-route-Route%2014%20(BW1%20Postgame)",
           "w": 4.08,
           "h": 1.82
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 31.65,
+          "y": 12.73,
+          "ax": 31.65,
+          "ay": 12.73,
+          "l": "Static: Landorus (Lv 72)",
+          "map": "376",
+          "th": "vol3-static-Landorus"
+        },
+        {
+          "k": "static",
+          "c": "★2",
+          "x": 47.96,
+          "y": 18.18,
+          "ax": 47.96,
+          "ay": 18.18,
+          "l": "Static: Tapu Bulu (Lv 70)",
+          "map": "376",
+          "th": "vol3-static-Tapu%20Bulu"
         }
       ],
       "layers": ["376"]
@@ -10410,6 +10432,17 @@
           "map": "bw1_zone_229",
           "targetMap": "bw1_zone_226",
           "th": "vol3-route-BW1%20Victory%20Road%20Summit"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 50.0,
+          "y": 39.82,
+          "ax": 50.0,
+          "ay": 39.82,
+          "l": "Static: Terrakion (Lv 48)",
+          "map": "bw1_zone_229",
+          "th": "vol3-static-Terrakion"
         }
       ],
       "layers": ["bw1_zone_226", "bw1_zone_227", "bw1_zone_228", "bw1_zone_229"]
@@ -10975,6 +11008,17 @@
           "targetMap": "339",
           "th": "vol3-route-Celestial%20Tower%202F-3F%20(BW1)",
           "h": 11.79
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 40.36,
+          "y": 68.18,
+          "ax": 40.36,
+          "ay": 68.18,
+          "l": "Static: Spectrier (Lv 45)",
+          "map": "338",
+          "th": "vol3-static-Spectrier"
         }
       ],
       "layers": ["338", "339", "bw1_zone_340"]
@@ -11052,6 +11096,17 @@
           "targetMap": "bw1_zone_341",
           "th": "vol3-route-Celestial%20Tower%204F-5F%20(BW1)",
           "h": 9.38
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 51.56,
+          "y": 43.91,
+          "ax": 51.56,
+          "ay": 43.91,
+          "l": "Static: Jirachi (Lv 70)",
+          "map": "bw1_zone_342",
+          "th": "vol3-static-Jirachi"
         }
       ],
       "layers": ["bw1_zone_341", "bw1_zone_342"]
@@ -11327,6 +11382,28 @@
           "map": "bw1_zone_354",
           "targetMap": "bw1_challengers_cave",
           "th": "vol3-route-Challenger's%20Cave%20(BW1%20Exclusive)"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 40.81,
+          "y": 65.84,
+          "ax": 40.81,
+          "ay": 65.84,
+          "l": "Static: Diancie (Lv 70)",
+          "map": "bw1_zone_352",
+          "th": "vol3-static-Diancie"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 31.29,
+          "y": 76.56,
+          "ax": 31.29,
+          "ay": 76.56,
+          "l": "Static: Marshadow (Lv 70)",
+          "map": "bw1_challengers_cave",
+          "th": "vol3-static-Marshadow"
         }
       ],
       "layers": ["bw1_zone_352", "bw1_challengers_cave", "bw1_zone_354"]
@@ -11756,6 +11833,17 @@
           "th": "vol3-route-Chargestone%20Cave%20B2F%20(BW1)",
           "w": 1.89,
           "h": 1.43
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 44.37,
+          "y": 83.57,
+          "ax": 44.37,
+          "ay": 83.57,
+          "l": "Static: Regieleki (Lv 68)",
+          "map": "196",
+          "th": "vol3-static-Regieleki"
         }
       ],
       "layers": ["196"]
@@ -11853,6 +11941,17 @@
           "th": "vol3-route-Chargestone%20Cave%20B1F%20(BW1)",
           "w": 2.57,
           "h": 1.59
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 29.52,
+          "y": 21.43,
+          "ax": 29.52,
+          "ay": 21.43,
+          "l": "Static: Zapdos (Lv 44)",
+          "map": "197",
+          "th": "vol3-static-Zapdos"
         }
       ],
       "layers": ["197"]
@@ -12294,6 +12393,17 @@
           "map": "158",
           "targetMap": "bw1_zone_190",
           "th": "vol3-route-Relic%20Castle%20Upper%20Gallery"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 89.63,
+          "y": 83.3,
+          "ax": 89.63,
+          "ay": 83.3,
+          "l": "Static: Ting-Lu (Lv 68)",
+          "map": "158",
+          "th": "vol3-static-Ting-Lu"
         }
       ],
       "layers": ["158"]
@@ -12730,6 +12840,17 @@
           "th": "vol3-route-Dragonspiral%20Tower%20Interior%20(BW1)",
           "w": 3.57,
           "h": 3.03
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 52.89,
+          "y": 60.0,
+          "ax": 52.89,
+          "ay": 60.0,
+          "l": "Static: Regidrago (Lv 70)",
+          "map": "208",
+          "th": "vol3-static-Regidrago"
         }
       ],
       "layers": ["207", "208", "209", "210", "211", "212", "213"]
@@ -13101,6 +13222,17 @@
           "l": "Striaton Counter Elemental Monkey",
           "map": "152",
           "th": "v3-gf-dreamyard-monkey"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 43.95,
+          "y": 20.27,
+          "ax": 43.95,
+          "ay": 20.27,
+          "l": "Static: Musharna (Lv 25)",
+          "map": "153",
+          "th": "vol3-static-Musharna"
         }
       ],
       "layers": ["152", "153"]
@@ -13902,6 +14034,17 @@
           "l": "Trailer",
           "map": "385",
           "iz": 386
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 48.47,
+          "y": 50.96,
+          "ax": 48.47,
+          "ay": 50.96,
+          "l": "Static: Tapu Lele (Lv 35)",
+          "map": "385",
+          "th": "vol3-static-Tapu%20Lele"
         }
       ],
       "layers": ["385"]
@@ -14166,6 +14309,17 @@
           "th": "vol3-route-Mistralton%20Cave%20(BW1%20Cobalion%20Den)",
           "w": 2.78,
           "h": 2.78
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 26.39,
+          "y": 23.61,
+          "ax": 26.39,
+          "ay": 23.61,
+          "l": "Static: Cobalion (Lv 42)",
+          "map": "335",
+          "th": "vol3-static-Cobalion"
         }
       ],
       "layers": ["333", "334", "335"]
@@ -14329,6 +14483,28 @@
           "th": "vol3-route-Route%208%20(BW1%20Marshland)",
           "w": 3.7,
           "h": 1.96
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 41.67,
+          "y": 64.77,
+          "ax": 41.67,
+          "ay": 64.77,
+          "l": "Static: Keldeo (Lv 46)",
+          "map": "346",
+          "th": "vol3-static-Keldeo"
+        },
+        {
+          "k": "static",
+          "c": "★2",
+          "x": 49.07,
+          "y": 75.45,
+          "ax": 49.07,
+          "ay": 75.45,
+          "l": "Static: Wo-Chien (Lv 68)",
+          "map": "346",
+          "th": "vol3-static-Wo-Chien"
         }
       ],
       "layers": ["346"]
@@ -14630,6 +14806,28 @@
           "map": "15502",
           "targetMap": "155",
           "th": "vol3-route-Pinwheel%20Forest%20Inner%20(BW1)"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 69.84,
+          "y": 15.1,
+          "ax": 69.84,
+          "ay": 15.1,
+          "l": "Static: Virizion (Lv 42)",
+          "map": "155",
+          "th": "vol3-static-Virizion"
+        },
+        {
+          "k": "static",
+          "c": "★2",
+          "x": 19.84,
+          "y": 38.59,
+          "ax": 19.84,
+          "ay": 38.59,
+          "l": "Static: Celebi (Lv 68)",
+          "map": "155",
+          "th": "vol3-static-Celebi"
         }
       ],
       "layers": ["155", "15502"]
@@ -15356,6 +15554,17 @@
           "map": "bw1_zone_183",
           "targetMap": "bw1_zone_184",
           "th": "vol3-route-Relic%20Castle%20Mid%20Halls%20(B)"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 49.82,
+          "y": 12.83,
+          "ax": 49.82,
+          "ay": 12.83,
+          "l": "Static: Volcarona (Lv 65)",
+          "map": "bw1_zone_182",
+          "th": "vol3-static-Volcarona"
         }
       ],
       "layers": [
@@ -15548,6 +15757,17 @@
           "l": "Relic Castle Ancient Fossil Choice",
           "map": "160",
           "th": "v3-gf-relic-fossil"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 61.67,
+          "y": 31.67,
+          "ax": 61.67,
+          "ay": 31.67,
+          "l": "Static: Tapu Koko (Lv 68)",
+          "map": "160",
+          "th": "vol3-static-Tapu%20Koko"
         }
       ],
       "layers": ["160", "161"]
@@ -16563,6 +16783,17 @@
           "map": "bw1_zone_364",
           "targetMap": "bw1_victory_road",
           "th": "vol3-route-BW1%20Victory%20Road%20Lower%20Caverns"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 20.31,
+          "y": 62.5,
+          "ax": 20.31,
+          "ay": 62.5,
+          "l": "Static: Ogerpon (Lv 48)",
+          "map": "bw1_zone_355",
+          "th": "vol3-static-Ogerpon"
         }
       ],
       "layers": [
@@ -17454,6 +17685,17 @@
           "map": "37402",
           "targetMap": "374",
           "th": "vol3-route-Route%2014%20(BW1%20Postgame)"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 31.25,
+          "y": 71.43,
+          "ax": 31.25,
+          "ay": 71.43,
+          "l": "Static: Enamorus (Lv 72)",
+          "map": "37402",
+          "th": "vol3-static-Enamorus"
         }
       ],
       "layers": ["374", "37402"]
@@ -18049,6 +18291,17 @@
           "l": "Route 18 Ranger Larvesta Egg",
           "map": "388",
           "th": "v3-gf-route18-larvesta"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 69.12,
+          "y": 17.18,
+          "ax": 69.12,
+          "ay": 17.18,
+          "l": "Static: Genesect (Lv 70)",
+          "map": "238",
+          "th": "vol3-static-Genesect"
         }
       ],
       "layers": ["387", "238", "388"]
@@ -19586,6 +19839,17 @@
           "l": "Route 7 Cabin Emolga Trade",
           "map": "343",
           "th": "v3-tr-route7-emolga"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 71.42,
+          "y": 40.15,
+          "ax": 71.42,
+          "ay": 40.15,
+          "l": "Static: Tornadus (Lv 70)",
+          "map": "337",
+          "th": "vol3-static-Tornadus"
         }
       ],
       "layers": ["337", "33702", "343"]
@@ -19764,6 +20028,17 @@
           "th": "vol3-route-Icirrus%20City%20(BW1%20Wetlands)",
           "w": 6.56,
           "h": 2.94
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 79.51,
+          "y": 54.42,
+          "ax": 79.51,
+          "ay": 54.42,
+          "l": "Static: Thundurus (Lv 70)",
+          "map": "345",
+          "th": "vol3-static-Thundurus"
         }
       ],
       "layers": ["345"]
@@ -20306,6 +20581,17 @@
           "targetMap": "bw1_zone_199",
           "th": "vol3-route-Twist%20Mountain%20Upper%20(BW1)",
           "w": 35.09
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 59.3,
+          "y": 34.99,
+          "ax": 59.3,
+          "ay": 34.99,
+          "l": "Static: Glastrier (Lv 68)",
+          "map": "bw1_zone_203",
+          "th": "vol3-static-Glastrier"
         }
       ],
       "layers": ["bw1_zone_202", "bw1_zone_203", "bw1_zone_204"]
@@ -21409,6 +21695,17 @@
           "l": "Bridge House 6",
           "map": "255",
           "iz": 261
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 82.81,
+          "y": 84.3,
+          "ax": 82.81,
+          "ay": 84.3,
+          "l": "Static: Meloetta (Lv 70)",
+          "map": "255",
+          "th": "vol3-static-Meloetta"
         }
       ],
       "layers": ["255"]
@@ -21639,6 +21936,17 @@
           "th": "vol3-route-Wellspring%20Cave%201F%20(BW1)",
           "w": 2.44,
           "h": 1.33
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 57.32,
+          "y": 14.53,
+          "ax": 57.32,
+          "ay": 14.53,
+          "l": "Static: Zeraora (Lv 68)",
+          "map": "325",
+          "th": "vol3-static-Zeraora"
         }
       ],
       "layers": ["325"]
@@ -22947,6 +23255,17 @@
           "targetMap": "bw1_zone_236",
           "th": "v3-lm-liberty-garden",
           "w": 31.09
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 46.63,
+          "y": 28.69,
+          "ax": 46.63,
+          "ay": 28.69,
+          "l": "Static: Victini (Lv 25)",
+          "map": "bw1_zone_237",
+          "th": "vol3-static-Victini"
         }
       ],
       "layers": ["bw1_liberty_garden", "bw1_zone_236", "bw1_zone_237"],
@@ -23717,6 +24036,17 @@
           "map": "bw1_zone_192",
           "targetMap": "bw1_cold_storage_freezer",
           "th": "v3-lm-cold-freezer"
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 38.8,
+          "y": 78.12,
+          "ax": 38.8,
+          "ay": 78.12,
+          "l": "Static: Articuno (Lv 40)",
+          "map": "bw1_cold_storage_freezer",
+          "th": "vol3-static-Articuno"
         }
       ],
       "layers": ["bw1_cold_storage_freezer", "bw1_zone_192"],
@@ -26315,6 +26645,17 @@
           "targetMap": "bw1_zone_277",
           "th": "v3-lm-ns-castle",
           "w": 9.62
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 50.32,
+          "y": 53.92,
+          "ax": 50.32,
+          "ay": 53.92,
+          "l": "Static: Reshiram (Lv 50)",
+          "map": "bw1_zone_278",
+          "th": "vol3-static-Reshiram"
         }
       ],
       "layers": [
@@ -26558,6 +26899,17 @@
           "th": "vol3-route-Giant%20Chasm%20Crater%20%26%20Kyurem%20Cave%20(BW1)",
           "w": 3.85,
           "h": 2.5
+        },
+        {
+          "k": "static",
+          "c": "★1",
+          "x": 44.23,
+          "y": 43.0,
+          "ax": 44.23,
+          "ay": 43.0,
+          "l": "Static: Kyurem (Lv 75)",
+          "map": "234",
+          "th": "vol3-static-Kyurem"
         }
       ],
       "layers": ["234"],

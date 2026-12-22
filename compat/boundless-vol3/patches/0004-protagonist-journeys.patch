@@ -36,6 +36,30 @@ index 49beecf..94b32f4 100644
 +    sTmCachedBag = NULL;
 +    return true;
 +}
+diff --git a/src/demo/intro/intro_command.c b/src/demo/intro/intro_command.c
+index 7edf3a3..90d1735 100644
+--- a/src/demo/intro/intro_command.c
++++ b/src/demo/intro/intro_command.c
+@@ -29,6 +29,8 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/game_start.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ 
+ // Runs the intro's scripts (intro_script.c)
+ 
+@@ -780,6 +782,10 @@ static BOOL IntroCommand_ChooseGender(IntroCommand *cmd, IntroCommandWork *work,
+             setTrainerGender(info, GENDER_FEMALE);
+             IntroG3d_SetMode(cmd->g3d, INTRO_G3D_MODE_CONFIRM_FEMALE);
+         }
++        if (!vol3_save_is_bw2_intro_pending()) {
++            vol3_campaign_select_new_game_era(work->counter == GENDER_MALE ? VOL3_ERA_BW1 : VOL3_ERA_BW2);
++            vol3_campaign_apply_era_protagonist();
++        }
+         work->state++;
+         break;
+     }
 diff --git a/src/demo/intro/intro_message.c b/src/demo/intro/intro_message.c
 index 235b51d..c14dc96 100644
 --- a/src/demo/intro/intro_message.c
@@ -77,29 +101,21 @@ index 235b51d..c14dc96 100644
          } else if (messageId == 49u && messageId >= GFL_MessageDataGetLineCount(msg->messageData)) {
              static const u16 kAskStyle[] = {
 diff --git a/src/demo/intro/intro_script.c b/src/demo/intro/intro_script.c
-index 7d9cac4..fd95a16 100644
+index 2d130fc..69f1727 100644
 --- a/src/demo/intro/intro_script.c
 +++ b/src/demo/intro/intro_script.c
-@@ -77,53 +77,7 @@ static const IntroCommandEntry sScriptAboutYou[] = {
-     // Well, that's enough from me... Could you tell me about yourself?
-     { INTRO_COMMAND_TALK, { GameStart_Text_WellThatsEnoughFrom, INTRO_SPRITE_PROFESSOR, TRUE } },
-     { INTRO_COMMAND_FADE_SPRITE, { INTRO_SPRITE_PROFESSOR, FALSE } },
--    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_GENDER } },
--};
--
--static const IntroCommandEntry sScriptGender[] = {
--    { INTRO_COMMAND_SET_MODEL_VISIBLE, { TRUE }, TRUE },
--    { INTRO_COMMAND_OPEN_MODEL },
--    // Are you a boy? Or a girl?
--    { INTRO_COMMAND_TALK, { GameStart_Text_BoyGirl, INTRO_SPRITE_PROFESSOR, TRUE } },
--    { INTRO_COMMAND_CHOOSE_GENDER },
--    { INTRO_COMMAND_IF, { INTRO_COND_PLAYER_IS_MALE } },
--    // You're a boy, right?
--    { INTRO_COMMAND_TALK, { GameStart_Text_YoureBoyRight, INTRO_SPRITE_PROFESSOR, TRUE } },
--    // You're a girl, right?
--    { INTRO_COMMAND_TALK, { GameStart_Text_YoureGirlRight, INTRO_SPRITE_PROFESSOR, TRUE } },
--    // YES / NO
--    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
+@@ -80,6 +80,7 @@ static const IntroCommandEntry sScriptAboutYou[] = {
+     { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_GENDER } },
+ };
+ 
++// Hilbert on the left, Rosa on the right: the choice also picks the act (see IntroCommand_ChooseGender).
+ static const IntroCommandEntry sScriptGender[] = {
+     { INTRO_COMMAND_SET_MODEL_VISIBLE, { TRUE }, TRUE },
+     { INTRO_COMMAND_OPEN_MODEL },
+@@ -93,37 +94,9 @@ static const IntroCommandEntry sScriptGender[] = {
+     { INTRO_COMMAND_TALK, { GameStart_Text_YoureGirlRight, INTRO_SPRITE_PROFESSOR, TRUE } },
+     // YES / NO
+     { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
 -    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_STYLE } },
 -    { INTRO_COMMAND_MODEL_BACK },
 -    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_GENDER } },
@@ -128,13 +144,14 @@ index 7d9cac4..fd95a16 100644
 -    { INTRO_COMMAND_TALK, { 41, INTRO_SPRITE_PROFESSOR, TRUE } },
 -    { INTRO_COMMAND_YES_NUMBER, { GameStart_Text_Yes, GameStart_Text_No, TRUE } },
      { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_NUZLOCKE_ASK } },
--    { INTRO_COMMAND_MODEL_BACK },
+     { INTRO_COMMAND_MODEL_BACK },
 -    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_APPEARANCE } },
 -    { INTRO_COMMAND_END },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_GENDER } },
  };
  
  static const IntroCommandEntry sScriptNuzlockeAsk[] = {
-@@ -196,8 +150,6 @@ static const IntroCommandEntry sScriptAskRivalName[] = {
+@@ -196,8 +169,6 @@ static const IntroCommandEntry sScriptAskRivalName[] = {
      // So your name's {WORD 0}! What a wonderful name!
      { INTRO_COMMAND_TALK, { GameStart_Text_NamesWhatWonderfulName, INTRO_SPRITE_PROFESSOR, TRUE } },
      { INTRO_COMMAND_FADE_SPRITE, { INTRO_SPRITE_PROFESSOR, FALSE } },
@@ -143,7 +160,7 @@ index 7d9cac4..fd95a16 100644
      // Could you tell me a little about your friend--the older boy who lives nearby?
      { INTRO_COMMAND_TALK, { GameStart_Text_CouldTellLittleAbout, INTRO_SPRITE_PROFESSOR, TRUE } },
      // Would you mind telling me his name?
-@@ -212,10 +164,7 @@ static const IntroCommandEntry sScriptRivalNamed[] = {
+@@ -212,10 +183,7 @@ static const IntroCommandEntry sScriptRivalNamed[] = {
      { INTRO_COMMAND_CREATE_OBJ },
      { INTRO_COMMAND_ADD_SPRITE, { INTRO_SPRITE_PROFESSOR, SPECIES_NONE, 0, FX32_CONST(5.628) }, TRUE },
      { INTRO_COMMAND_SAVE_RESUME },
@@ -154,7 +171,7 @@ index 7d9cac4..fd95a16 100644
      { INTRO_COMMAND_SET_WORD, { INTRO_WORD_RIVAL_NAME, 1 }, TRUE },
      // {WORD 1}? Did I get that right?
      { INTRO_COMMAND_TALK, { GameStart_Text_DidGetRight, INTRO_SPRITE_PROFESSOR, TRUE } },
-@@ -235,9 +184,7 @@ static const IntroCommandEntry sScriptRenameRival[] = {
+@@ -235,9 +203,7 @@ static const IntroCommandEntry sScriptRenameRival[] = {
  
  static const IntroCommandEntry sScriptFarewell[] = {
      { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
@@ -165,15 +182,7 @@ index 7d9cac4..fd95a16 100644
      { INTRO_COMMAND_SAVE_NOP },
      { INTRO_COMMAND_SAVE_WAIT },
      { INTRO_COMMAND_SET_WORD, { INTRO_WORD_PLAYER_NAME, 0 }, TRUE },
-@@ -266,7 +213,6 @@ static const IntroCommandEntry *sScripts[INTRO_SCRIPT_COUNT] = {
-     [INTRO_SCRIPT_GREETING] = sScriptGreeting,
-     [INTRO_SCRIPT_POKEMON] = sScriptPokemon,
-     [INTRO_SCRIPT_ABOUT_YOU] = sScriptAboutYou,
--    [INTRO_SCRIPT_GENDER] = sScriptGender,
-     [INTRO_SCRIPT_ASK_NAME] = sScriptAskName,
-     [INTRO_SCRIPT_PLAYER_NAMED] = sScriptPlayerNamed,
-     [INTRO_SCRIPT_RENAME_PLAYER] = sScriptRenamePlayer,
-@@ -275,8 +221,6 @@ static const IntroCommandEntry *sScripts[INTRO_SCRIPT_COUNT] = {
+@@ -275,8 +241,6 @@ static const IntroCommandEntry *sScripts[INTRO_SCRIPT_COUNT] = {
      [INTRO_SCRIPT_RENAME_RIVAL] = sScriptRenameRival,
      [INTRO_SCRIPT_FAREWELL] = sScriptFarewell,
      [INTRO_SCRIPT_FINISH] = sScriptFinish,
@@ -182,18 +191,23 @@ index 7d9cac4..fd95a16 100644
      [INTRO_SCRIPT_NUZLOCKE_ASK] = sScriptNuzlockeAsk,
      [INTRO_SCRIPT_NUZLOCKE_RULES] = sScriptNuzlockeRules,
  };
-@@ -318,41 +262,118 @@ static const IntroCommandEntry sScriptPokemonBw1[] = {
+@@ -318,41 +282,110 @@ static const IntroCommandEntry sScriptPokemonBw1[] = {
      { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_ABOUT_YOU } },
  };
  
 -static const IntroCommandEntry sScriptBw1Farewell[] = {
-+static const IntroCommandEntry sAskSchoolFriend[] = {
-+    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_ENTER_RIVAL_NAME } },
-+    { INTRO_COMMAND_MESSAGE, { 107, TRUE } },
-+    { INTRO_COMMAND_WAIT_INPUT },
-+    { INTRO_COMMAND_SAVE_PAUSE },
-+    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 2 } },
-+    { INTRO_COMMAND_END },
+-    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
++// Hilbert never names his rival: Cheren is fixed, as in Black.
++static const IntroCommandEntry sBw1Farewell[] = {
+     { INTRO_COMMAND_TALK, { GameStart_Text_NamesWhatWonderfulName, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_SAVE_NOP },
+-    { INTRO_COMMAND_SAVE_WAIT },
+-    { INTRO_COMMAND_SET_WORD, { INTRO_WORD_PLAYER_NAME, 0 }, TRUE },
+-    { INTRO_COMMAND_TALK, { GameStart_Text_ImGoingEntrustPokemon, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_TALK, { GameStart_Text_MomentChoosePokemonWill, INTRO_SPRITE_PROFESSOR, TRUE } },
+-    { INTRO_COMMAND_FADE_SPRITE, { INTRO_SPRITE_PROFESSOR, FALSE } },
+-    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_FINISH } },
++    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_FAREWELL } },
 +};
 +
 +static const IntroCommandEntry sLater[] = {
@@ -236,15 +250,7 @@ index 7d9cac4..fd95a16 100644
 +    { INTRO_COMMAND_WAIT_INPUT },
 +    { INTRO_COMMAND_MESSAGE, { 110, TRUE } },
 +    { INTRO_COMMAND_WAIT_INPUT },
-     { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
--    { INTRO_COMMAND_TALK, { GameStart_Text_NamesWhatWonderfulName, INTRO_SPRITE_PROFESSOR, TRUE } },
--    { INTRO_COMMAND_SAVE_NOP },
--    { INTRO_COMMAND_SAVE_WAIT },
--    { INTRO_COMMAND_SET_WORD, { INTRO_WORD_PLAYER_NAME, 0 }, TRUE },
--    { INTRO_COMMAND_TALK, { GameStart_Text_ImGoingEntrustPokemon, INTRO_SPRITE_PROFESSOR, TRUE } },
--    { INTRO_COMMAND_TALK, { GameStart_Text_MomentChoosePokemonWill, INTRO_SPRITE_PROFESSOR, TRUE } },
--    { INTRO_COMMAND_FADE_SPRITE, { INTRO_SPRITE_PROFESSOR, FALSE } },
--    { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_FINISH } },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
 +    { INTRO_COMMAND_BGM_FADE_OUT, { 30 } },
 +    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
 +    { INTRO_COMMAND_END },
@@ -280,13 +286,8 @@ index 7d9cac4..fd95a16 100644
 +};
 +
 +static const IntroCommandEntry sSchoolFriend[] = {
-+    { INTRO_COMMAND_CLEAR_MESSAGE },
-+    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
-+    { INTRO_COMMAND_MESSAGE, { 107, TRUE } },
-+    { INTRO_COMMAND_WAIT_INPUT },
-+    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_ENTER_RIVAL_NAME } },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
 +    { INTRO_COMMAND_BGM_FADE_OUT, { 30 } },
-+    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
 +    { INTRO_COMMAND_END },
  };
  
@@ -324,14 +325,14 @@ index 7d9cac4..fd95a16 100644
 -    } else if (vol3_save_is_bw2_intro_pending() && script == INTRO_SCRIPT_STYLE) {
 -        /* Post-BW1 Timeskip: lock protagonist to Nate/Rosa (no Hilbert/Hilda picker) and keep Nuzlocke config. */
 -        return sScripts[INTRO_SCRIPT_ASK_NAME];
-+        if (script == INTRO_SCRIPT_ASK_RIVAL_NAME) return sAskSchoolFriend;
++        if (script == INTRO_SCRIPT_ASK_RIVAL_NAME) return sBw1Farewell;
 +        if (script == INTRO_SCRIPT_GREETING) return sScriptGreetingBw1;
 +        if (script == INTRO_SCRIPT_POKEMON) return sScriptPokemonBw1;
      }
      return sScripts[script];
  }
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index f090976..c250fe7 100644
+index 2012978..711230f 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
 @@ -9,6 +9,11 @@
@@ -346,7 +347,7 @@ index f090976..c250fe7 100644
  #include "vol3_save_timeskip.h"
  #include "gfl/archive/archive_arc_util.h"
  #include "gfl/gfl_gf_standard.h"
-@@ -234,12 +239,32 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -234,7 +239,24 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
      work->newConfig = Config_Create(HEAPID_USER);
      if (vol3_save_is_bw2_intro_pending()) {
          initConfig((const Config *)getTrainerDataBlkAddress(save), work->newConfig);
@@ -371,37 +372,22 @@ index f090976..c250fe7 100644
      MI_CpuFill8(work->rivalName, 0, sizeof(work->rivalName));
      work->onlyCGearQuestion = FALSE;
      work->config = work->newConfig;
-     work->playerInfo = work->newPlayerInfo;
-     work->nameEntryParam = setupNameEntry(1, NAME_ENTRY_PLAYER, 0, 0, 7, 0, 0);
-+    static const u16 hilbert[] = { 'H', 'i', 'l', 'b', 'e', 'r', 't', 0xffff };
-+    static const u16 rosa[] = { 'R', 'o', 's', 'a', 0xffff };
-+    GFL_StringBufLoadString(work->nameEntryParam->name, vol3_is_bw1_era() ? hilbert : rosa);
-     work->procManager = CreateGameProcManager(HEAPID_USER);
- 
-     // The name entry's and the intro's sounds, loaded now so that they play at once
-@@ -288,7 +313,7 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -288,6 +310,14 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
          if (procResult == PROCMGR_RUNNING) {
              break;
          }
--        *state = NEW_GAME_NAME_ENTRY;
-+        *state = work->introParam.result == INTRO_RESULT_DONE ? NEW_GAME_END : NEW_GAME_NAME_ENTRY;
++        if (work->introParam.result == INTRO_RESULT_DONE) {
++            *state = NEW_GAME_END;
++            break;
++        }
++        // The gender question in the intro picked the act, and with it the default name
++        static const u16 hilbert[] = { 'H', 'i', 'l', 'b', 'e', 'r', 't', 0xffff };
++        static const u16 rosa[] = { 'R', 'o', 's', 'a', 0xffff };
++        GFL_StringBufLoadString(work->nameEntryParam->name, vol3_is_bw1_era() ? hilbert : rosa);
+         *state = NEW_GAME_NAME_ENTRY;
          break;
      case NEW_GAME_NAME_ENTRY:
-         work->nameEntryParam->gender = getTrainerGender(work->playerInfo);
-@@ -317,25 +342,21 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
-     case NEW_GAME_AFTER_PLAYER_NAMED:
-         if (work->introParam.result == INTRO_RESULT_ENTER_RIVAL_NAME) {
-             *state = NEW_GAME_RIVAL_NAME_ENTRY;
--        } else if (work->introParam.result == INTRO_RESULT_DONE) {
--            /* BW1 intro skips naming BW2's rival Hugh; seed default "Hugh" for post-timeskip BW2. */
--            messageData = GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_GAME_START, HEAPID_USER);
--            name = GFL_MessageDataLoadStringBufferNew(messageData, 25);
--            GFL_StringBufStoreString(name, work->rivalName, NELEMS(work->rivalName));
--            GFL_StringBufFree(name);
--            GFL_MessageDataFree(messageData);
--            *state = NEW_GAME_END;
-         } else {
-             *state = NEW_GAME_NAME_ENTRY;
+@@ -330,12 +360,16 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
          }
          break;
      case NEW_GAME_RIVAL_NAME_ENTRY:
@@ -424,7 +410,7 @@ index f090976..c250fe7 100644
          work->nameEntryParam->mode = NAME_ENTRY_RIVAL;
          QueueGameProc(work->procManager, OVERLAY_ID(280), &NAME_ENTRY_PROC_FUNCTIONS, work->nameEntryParam);
          *state = NEW_GAME_WAIT_RIVAL_NAME_ENTRY;
-@@ -348,6 +369,10 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -348,6 +382,10 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
          break;
      case NEW_GAME_INTRO_RIVAL_NAMED:
          GFL_StringBufStoreString(work->nameEntryParam->name, work->rivalName, NELEMS(work->rivalName));
@@ -435,7 +421,7 @@ index f090976..c250fe7 100644
          work->introParam.mode = INTRO_MODE_RIVAL_NAMED;
          QueueGameProc(work->procManager, OVERLAY_ID(294), &INTRO_PROC_FUNCTIONS, &work->introParam);
          *state = NEW_GAME_WAIT_INTRO_RIVAL_NAMED;
-@@ -380,9 +405,18 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -380,9 +418,18 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
  
      GFL_SoundBGMStack_Unload(work->preloadedSeqs);
      SaveControlInterrupt_Free(work->saveTask);
@@ -457,7 +443,7 @@ index f090976..c250fe7 100644
      GFL_HeapFree(work->newPlayerInfo);
      GFL_HeapFree(work->newConfig);
      FreeGameProcManager(work->procManager);
-@@ -393,7 +427,6 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -394,7 +441,6 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
          bb2_nuzlocke_intro_commit(save);
      }
      vol3_campaign_apply_era_protagonist();
@@ -466,7 +452,7 @@ index f090976..c250fe7 100644
      GFL_ProcReleaseSubsystem(proc);
      GCTX_ProcManagerReplaceProc(OVERLAY_NONE, &GAMESYSTEM_PROC_FUNCTIONS, procData);
 diff --git a/src/demo/title/title_start_menu.c b/src/demo/title/title_start_menu.c
-index e389eaa..e59efca 100644
+index 585ca8c..9592cf4 100644
 --- a/src/demo/title/title_start_menu.c
 +++ b/src/demo/title/title_start_menu.c
 @@ -12,6 +12,7 @@
@@ -482,39 +468,6 @@ index e389eaa..e59efca 100644
          if (keys & PAD_BUTTON_A) {
              GFL_SoundSEPlay(SEQ_SE_DECIDE1);
 +            vol3_save_clear_bw2_intro_pending();
-             vol3_campaign_set_pending_new_game_era(sVol3EraCursor == 0 ? VOL3_ERA_BW1 : VOL3_ERA_BW2);
+             vol3_campaign_set_new_game_difficulty(sDifficultyCursor);
              StartMenu_CloseNotice(work, TRUE);
              work->selection = ITEM_NEW_GAME;
-@@ -1902,24 +1904,24 @@ static void StartMenu_RedrawEraPicker(StartMenuWork *work) {
-     u32 colBw2 = (sVol3EraCursor == 1) ? PRINT_COLOR(5, 6, 0) : PRINT_COLOR(1, 2, 0);
- 
-     GFL_BitmapFill(BmpWindow_GetBitmap(work->notice.window), 0);
--    StartMenu_PrintAsciiNotice(work, 0, 0, "BOUNDLESS VOL. 3 - CHOOSE STARTING ERA", PRINT_COLOR(5, 6, 0));
-+    StartMenu_PrintAsciiNotice(work, 0, 0, "Choose your Trainer", PRINT_COLOR(5, 6, 0));
-     StartMenu_PrintAsciiNotice(
-         work, 0, 24,
--        (sVol3EraCursor == 0) ? "> POKEMON BLACK PROLOGUE (2 YRS EARLIER)"
--                              : "  POKEMON BLACK PROLOGUE (2 YRS EARLIER)",
-+        (sVol3EraCursor == 0) ? "> Hilbert  /  Act 1"
-+                              : "  Hilbert  /  Act 1",
-         colBw1);
-     StartMenu_PrintAsciiNotice(work, 10, 40,
--                               "Begin in Nuvema Town as Hilbert/Hilda.\nPlay BW1, then timeskip into Black 2.",
-+                               "Start in Nuvema Town.\nMeet Rosa two years later.",
-                                PRINT_COLOR(1, 2, 0));
-     StartMenu_PrintAsciiNotice(
-         work, 0, 84,
--        (sVol3EraCursor == 1) ? "> POKEMON BLACK 2 STORY (2 YRS LATER)"
--                              : "  POKEMON BLACK 2 STORY (2 YRS LATER)",
-+        (sVol3EraCursor == 1) ? "> Rosa  /  Act 2"
-+                              : "  Rosa  /  Act 2",
-         colBw2);
-     StartMenu_PrintAsciiNotice(work, 10, 100,
--                               "Begin directly in Aspertia City as\nNate/Rosa (Boundless Redux campaign).",
-+                               "Start in Aspertia City.\nRelive Hilbert's past later.",
-                                PRINT_COLOR(1, 2, 0));
--    StartMenu_PrintAsciiNotice(work, 0, 142, "Up/Down: Choose   A: Start   B: Back", PRINT_COLOR(1, 2, 0));
-+    StartMenu_PrintAsciiNotice(work, 0, 142, "A: Start     B: Back", PRINT_COLOR(1, 2, 0));
-     BmpWindow_FlushMap(work->notice.window);
-     GFL_BGSystemQueueScriptLoad(0);
- }

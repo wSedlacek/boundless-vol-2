@@ -59,7 +59,7 @@ export interface Vol3WorldTrainer {
 }
 
 export interface Vol3MapPin {
-  readonly k: 'item' | 'hidden' | 'trainer' | 'warp' | 'interior' | 'gift' | 'trade';
+  readonly k: 'item' | 'hidden' | 'trainer' | 'warp' | 'interior' | 'gift' | 'trade' | 'static';
   readonly map?: string;
   readonly targetMap?: string;
   readonly iz?: number;

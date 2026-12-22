@@ -1140,13 +1140,6 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     es: 'Pokémon salvajes de Johto',
     ja: 'ジョウト地方の野生のポケモン',
   },
-  'vol3.reunionDescription': {
-    en: 'Hilbert and Rosa meet after the battle with Iris. Once both journeys are complete, look in the PC for Hilbert’s Pokémon and in the Bag for his Mega Stones.',
-    fr: 'Ludwig et Écho se rencontrent après le combat contre Iris. Une fois les deux aventures terminées, retrouvez les Pokémon de Ludwig dans le PC et ses Méga-Gemmes dans le Sac.',
-    it: 'Alcide e Rina si incontrano dopo la lotta con Iris. Al termine delle due avventure, trovi i Pokémon di Alcide nel PC e le sue Megapietre nella Borsa.',
-    es: 'Lucho y Nanci se encuentran tras el combate contra Iris. Cuando termines las dos aventuras, encontrarás los Pokémon de Lucho en el PC y sus Megapiedras en la Bolsa.',
-    ja: 'アイリス戦の後、トウヤとメイが出会います。二人の旅が終わると、トウヤのポケモンはパソコンに、メガストーンはバッグに入ります。',
-  },
   'vol3.johtoBossesHeading': {
     en: 'Trainer teams after the Vault Reunion',
     fr: 'Équipes des Dresseurs après la récupération du contenu du coffre',
@@ -1595,13 +1588,6 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     es: 'Recoge la Supercaña de Handsome en Pueblo Arcilla. Pesca en los remolinos para encontrar otros Pokémon. En el Solar de los Sueños, baja las escaleras para enfrentarte a los Entrenadores del sótano.',
     ja: 'カノコタウンでハンサムからすごいつりざおを受け取ろう。水面の波紋で釣ると、違うポケモンに出会える。夢の跡地では階段を下り、地下のトレーナーに挑もう。',
   },
-  'vol3.timeskipDescription': {
-    en: 'Start with Rosa or choose Continue after Hilbert’s ending to meet her two years later.',
-    fr: 'Commencez avec Écho ou sélectionnez Continuer après la fin de Ludwig pour la retrouver deux ans plus tard.',
-    it: 'Inizia con Rina o scegli Continua dopo il finale di Alcide per incontrarla due anni dopo.',
-    es: 'Empieza con Nanci o elige Continuar tras el final de Lucho para verla dos años después.',
-    ja: 'メイで始めるか、トウヤの旅を終えて「つづきから」を選ぶと、二年後のメイに会えます。',
-  },
   'vol3.actContinue': {
     en: 'Wait for the game to save and return to the title screen. Choose Continue to play the other journey or, if both are complete, meet up and head to Johto.',
     fr: 'Après la sauvegarde, sélectionnez Continuer sur l’écran titre pour vivre l’autre aventure ou rejoindre Johto une fois les deux terminées.',
@@ -1615,34 +1601,6 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     it: 'Dopo Rosso, attendi il salvataggio e scegli Continua nella schermata del titolo per accedere al dopogioco.',
     es: 'Tras vencer a Rojo, espera a que se guarde la partida y elige Continuar en la pantalla de título para explorar el contenido adicional.',
     ja: 'レッド戦後、セーブが終わったらタイトル画面で「つづきから」を選び、クリア後の世界を冒険しましょう。',
-  },
-  'vol3.act2BannerEyebrow': {
-    en: 'Act 2 of 3 · Two Years Later',
-    fr: 'Acte 2 sur 3 · Deux ans plus tard',
-    it: 'Atto 2 di 3 · Due anni dopo',
-    es: 'Acto 2 de 3 · Dos años después',
-    ja: '第2幕 / 全3幕 · 二年後',
-  },
-  'vol3.act2BannerTitle': {
-    en: 'Two Years Later: Memory Link, Locked PC Vault & Ecological Succession',
-    fr: 'Deux ans plus tard : Chronolien, Coffre PC scellé & Succession écologique',
-    it: 'Due anni dopo: Asse dei Ricordi, Caveau PC sigillato e Successione ecologica',
-    es: 'Dos años después: Nexo Recuerdo, Bóveda PC sellada y Sucesión ecológica',
-    ja: '二年後：おもいでリンク・PC保管庫封印・二年間の生態変化',
-  },
-  'vol3.act3BannerEyebrow': {
-    en: 'Act 3 of 3 · Johto & Mt. Silver (PC Vault Reunion)',
-    fr: 'Acte 3 sur 3 · Johto & Mont Argenté (retrouvailles du Coffre PC)',
-    it: 'Atto 3 di 3 · Johto & Monte Argento (riunione del Caveau PC)',
-    es: 'Acto 3 de 3 · Johto y Monte Plateado (reencuentro en la Bóveda PC)',
-    ja: '第3幕 / 全3幕 · ジョウト＆シロガネやま（PC保管庫で再会）',
-  },
-  'vol3.act3BannerTitle': {
-    en: 'Full PC Vault Reunion, 24 Retabled Johto Routes & 508-EV Bosses',
-    fr: 'Réunion complète du Coffre PC, 24 routes de Johto & boss 508 EV',
-    it: 'Riunione completa del Caveau PC, 24 percorsi di Johto e boss 508 EV',
-    es: 'Reunión total de la Bóveda PC, 24 rutas de Johto y jefes 508 EV',
-    ja: 'PC保管庫完全合流・ジョウト24ルート再編成・努力値508 EVのボス戦',
   },
 };
 

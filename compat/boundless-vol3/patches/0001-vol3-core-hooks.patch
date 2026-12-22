@@ -1,6 +1,6 @@
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
-@@ -671,7 +671,34 @@
+@@ -671,7 +671,42 @@
              }
          }
          {
@@ -8,6 +8,7 @@
 +            extern void vol3_save_init(void);
 +            extern void vol3_campaign_set_boot_era_override(uint8_t era);
 +            extern bool vol3_bw1_heights_load(const uint8_t *buf, size_t len);
++            extern bool vol3_bw1_hidden_items_load(const uint8_t *buf, size_t len);
 +            extern bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, size_t err_buf_len);
 +            vol3_save_init();
 +            {
@@ -17,6 +18,13 @@
 +                    size_t hlen = fread(sV3HeightsBuf, 1, sizeof(sV3HeightsBuf), hf);
 +                    fclose(hf);
 +                    (void)vol3_bw1_heights_load(sV3HeightsBuf, hlen);
++                }
++                hf = fopen("romfs:/vol3_bw1_hidden_items.bin", "rb");
++                if (hf != NULL) {
++                    static uint8_t sV3HiddenBuf[2048];
++                    size_t hlen = fread(sV3HiddenBuf, 1, sizeof(sV3HiddenBuf), hf);
++                    fclose(hf);
++                    (void)vol3_bw1_hidden_items_load(sV3HiddenBuf, hlen);
 +                }
 +                char v3path[320];
 +                snprintf(v3path, sizeof(v3path), "%s/start_era.txt", sRuntimeDir);
@@ -247,7 +255,7 @@
 -    case POKEMON_SELECT_MAIN_STEP_INTRO:
 +    case POKEMON_SELECT_MAIN_STEP_INTRO: {
 +        const u16 revealFrame = vol3_is_bw1_era() ? 40u : POKEMON_SELECT_INTRO_REVEAL_FRAME;
-+        const u16 ballsFrame = vol3_is_bw1_era() ? 42u : POKEMON_SELECT_INTRO_BALLS_FRAME;
++        const u16 ballsFrame = vol3_is_bw1_era() ? 0u : POKEMON_SELECT_INTRO_BALLS_FRAME; // in the Gift Box from the start
 +        const u16 seFrame = vol3_is_bw1_era() ? 56u : POKEMON_SELECT_INTRO_SE_FRAME;
 +        const u16 introFrames = PokemonSelect_GetIntroFrames();
          PokemonSelect3D_UpdateIntro(work);
@@ -418,7 +426,7 @@
          } else {
              *state = NEW_GAME_NAME_ENTRY;
          }
-@@ -371,9 +390,14 @@
+@@ -371,9 +390,15 @@
      FreeGameProcManager(work->procManager);
 -    NewGame_ImportOutsideData(save);
 -    bb2_nuzlocke_intro_commit(save);
@@ -426,6 +434,7 @@
 +        vol3_save_clear_bw2_intro_pending();
 +    } else {
 +        NewGame_ImportOutsideData(save);
++        vol3_campaign_apply_new_game_difficulty(save);
 +        bb2_nuzlocke_intro_commit(save);
 +    }
 +    vol3_campaign_apply_era_protagonist();
@@ -456,31 +465,32 @@
  #if defined(SDK_PORT_3DS)
  #include "port_wide_layout.h"
  #include "nitro_port_options.h"
-@@ -206,12 +207,17 @@
+@@ -206,13 +207,18 @@
      CONTINUE_ASK_CGEAR_OFF,
  };
  
 -// The new-game warning, when a save already exists.
-+// The new-game warning (when a save already exists) and Vol. 3 Era Picker.
++// The new-game warning (when a save already exists) and the difficulty picker.
  enum {
      NEW_GAME_CHECK_SAVE = 0,
      NEW_GAME_WAIT_WARNING,
      NEW_GAME_WAIT_INPUT,
-+    NEW_GAME_OPEN_ERA_PICKER,
-+    NEW_GAME_WAIT_ERA_PRINT,
-+    NEW_GAME_WAIT_ERA_INPUT,
++    NEW_GAME_OPEN_DIFFICULTY,
++    NEW_GAME_WAIT_DIFFICULTY_PRINT,
++    NEW_GAME_WAIT_DIFFICULTY_INPUT,
  };
-+
-+static u8 sVol3EraCursor = 0;
  
++static u8 sDifficultyCursor = GAME_DIFFICULTY_NORMAL;
++
  // The key notice refreshes the list after its message is read.
  enum {
+     KEY_NOTICE_PRINT = 0,
 @@ -359,6 +365,8 @@
  static void StartMenu_DrawFrame(u8 x, u8 y, u8 width, u8 height, u8 bg);
  static void StartMenu_ClearFrame(u8 x, u8 y, u8 width, u8 height, u8 bg);
  static void StartMenu_OpenNewGameWarning(StartMenuWork *work);
-+static void StartMenu_OpenEraPicker(StartMenuWork *work);
-+static void StartMenu_RedrawEraPicker(StartMenuWork *work);
++static void StartMenu_OpenDifficultyPicker(StartMenuWork *work);
++static void StartMenu_RedrawDifficultyPicker(StartMenuWork *work);
  static void StartMenu_CloseNotice(StartMenuWork *work, BOOL leaving);
  static void StartMenu_OpenCGearWarning(StartMenuWork *work);
  static void StartMenu_CloseCGearWarning(StartMenuWork *work);
@@ -489,7 +499,7 @@
  }
  
 -// Warns that a new game cannot be saved over the saved one
-+// Warns that a new game cannot be saved over the saved one, then opens the Vol. 3 Era Picker
++// Warns that a new game cannot be saved over the saved one, then asks for the difficulty
  static u32 StartMenu_NewGame(StartMenuWork *work) {
 +    u32 keys;
 +
@@ -499,7 +509,7 @@
 -            work->selection = ITEM_NEW_GAME;
 -            work->seq = FREE_BEGIN;
 -            return StartMenu_WipeOut(work, STATE_FREE);
-+            work->seq = NEW_GAME_OPEN_ERA_PICKER;
++            work->seq = NEW_GAME_OPEN_DIFFICULTY;
 +            break;
          }
          StartMenu_OpenNewGameWarning(work);
@@ -509,7 +519,7 @@
          if (GCTX_HIDGetPressedKeys() & PAD_BUTTON_A) {
              GFL_SoundSEPlay(SEQ_SE_DECIDE1);
 +            StartMenu_CloseNotice(work, FALSE);
-+            work->seq = NEW_GAME_OPEN_ERA_PICKER;
++            work->seq = NEW_GAME_OPEN_DIFFICULTY;
 +            break;
 +        }
 +        if (GCTX_HIDGetPressedKeys() & PAD_BUTTON_B) {
@@ -521,28 +531,28 @@
 +            return STATE_SELECT;
 +        }
 +        break;
-+    case NEW_GAME_OPEN_ERA_PICKER:
-+        sVol3EraCursor = (vol3_campaign_get_pending_new_game_era() == VOL3_ERA_BW2) ? 1 : 0;
-+        StartMenu_OpenEraPicker(work);
-+        work->seq = NEW_GAME_WAIT_ERA_PRINT;
++    case NEW_GAME_OPEN_DIFFICULTY:
++        sDifficultyCursor = vol3_campaign_get_new_game_difficulty();
++        StartMenu_OpenDifficultyPicker(work);
++        work->seq = NEW_GAME_WAIT_DIFFICULTY_PRINT;
 +        break;
-+    case NEW_GAME_WAIT_ERA_PRINT:
++    case NEW_GAME_WAIT_DIFFICULTY_PRINT:
 +        if (PrintQueue_IsEmpty(work->printQueue) == TRUE) {
-+            work->seq = NEW_GAME_WAIT_ERA_INPUT;
++            work->seq = NEW_GAME_WAIT_DIFFICULTY_INPUT;
 +        }
 +        break;
-+    case NEW_GAME_WAIT_ERA_INPUT:
++    case NEW_GAME_WAIT_DIFFICULTY_INPUT:
 +        keys = GCTX_HIDGetPressedKeys();
 +        if (keys & (PAD_KEY_UP | PAD_KEY_DOWN)) {
-+            sVol3EraCursor ^= 1u;
++            sDifficultyCursor = (sDifficultyCursor + ((keys & PAD_KEY_UP) ? 2u : 1u)) % 3u;
 +            GFL_SoundSEPlay(SEQ_SE_SELECT1);
-+            StartMenu_RedrawEraPicker(work);
-+            work->seq = NEW_GAME_WAIT_ERA_PRINT;
++            StartMenu_RedrawDifficultyPicker(work);
++            work->seq = NEW_GAME_WAIT_DIFFICULTY_PRINT;
 +            break;
 +        }
 +        if (keys & PAD_BUTTON_A) {
 +            GFL_SoundSEPlay(SEQ_SE_DECIDE1);
-+            vol3_campaign_set_pending_new_game_era(sVol3EraCursor == 0 ? VOL3_ERA_BW1 : VOL3_ERA_BW2);
++            vol3_campaign_set_new_game_difficulty(sDifficultyCursor);
              StartMenu_CloseNotice(work, TRUE);
              work->selection = ITEM_NEW_GAME;
              work->seq = FREE_BEGIN;
@@ -553,20 +563,10 @@
              GFL_SoundSEPlay(SEQ_SE_CANCEL1);
              StartMenu_CloseNotice(work, FALSE);
              StartMenu_SetItemPalette(work, work->items[work->cursor], StartMenu_GetScreenRow(work, work->cursorRow),
-@@ -1827,8 +1871,62 @@
-     str = GFL_MessageDataLoadStringBufferNew(work->messageData, StartMenu_Text_BButtonReturnMenu);
-     PrintWindow_Print(&work->notice, work->printQueue, 0, 144, str, work->font, PRINT_COLOR(1, 2, 0));
-     GFL_StringBufFree(str);
-+    BmpWindow_FlushMap(work->notice.window);
-+    GFL_BGSystemQueueScriptLoad(0);
-+    StartMenu_DrawFrame(32, 1, 32, 22, 2);
-+    GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_X, 256);
-+    GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_Y, 0);
-+    GFL_BGSystemMoveBGRequest(2, BG_MOVE_SET_X, 256);
-+    GFL_BGSystemMoveBGRequest(2, BG_MOVE_SET_Y, 0);
-+    StartMenu_SetItemActorsVisible(work, FALSE);
-+}
-+
+@@ -1837,6 +1881,58 @@
+     StartMenu_SetItemActorsVisible(work, FALSE);
+ }
+ 
 +static void StartMenu_PrintAsciiNotice(StartMenuWork *work, u32 x, u32 y, const char *text, u32 color) {
 +    u16 utf16[192];
 +    u32 n = 0;
@@ -583,39 +583,45 @@
 +    GFL_StringBufFree(str);
 +}
 +
-+static void StartMenu_RedrawEraPicker(StartMenuWork *work) {
-+    u32 colBw1 = (sVol3EraCursor == 0) ? PRINT_COLOR(5, 6, 0) : PRINT_COLOR(1, 2, 0);
-+    u32 colBw2 = (sVol3EraCursor == 1) ? PRINT_COLOR(5, 6, 0) : PRINT_COLOR(1, 2, 0);
++static void StartMenu_RedrawDifficultyPicker(StartMenuWork *work) {
++    static const char *const names[] = { "Easy", "Normal", "Challenge" };
++    static const char *const notes[] = {
++        "No level caps. Items allowed in battles.",
++        "Level caps, Set mode, no items in battles.",
++        "Normal rules with stronger trainers.",
++    };
++    u32 i;
 +
 +    GFL_BitmapFill(BmpWindow_GetBitmap(work->notice.window), 0);
-+    StartMenu_PrintAsciiNotice(work, 0, 0, "BOUNDLESS VOL. 3 - CHOOSE STARTING ERA", PRINT_COLOR(5, 6, 0));
-+    StartMenu_PrintAsciiNotice(
-+        work, 0, 24,
-+        (sVol3EraCursor == 0) ? "> POKEMON BLACK PROLOGUE (2 YRS EARLIER)"
-+                              : "  POKEMON BLACK PROLOGUE (2 YRS EARLIER)",
-+        colBw1);
-+    StartMenu_PrintAsciiNotice(work, 10, 40,
-+                               "Begin in Nuvema Town as Hilbert/Hilda.\nPlay BW1, then timeskip into Black 2.",
-+                               PRINT_COLOR(1, 2, 0));
-+    StartMenu_PrintAsciiNotice(
-+        work, 0, 84,
-+        (sVol3EraCursor == 1) ? "> POKEMON BLACK 2 STORY (2 YRS LATER)"
-+                              : "  POKEMON BLACK 2 STORY (2 YRS LATER)",
-+        colBw2);
-+    StartMenu_PrintAsciiNotice(work, 10, 100,
-+                               "Begin directly in Aspertia City as\nNate/Rosa (Boundless Redux campaign).",
-+                               PRINT_COLOR(1, 2, 0));
++    StartMenu_PrintAsciiNotice(work, 0, 0, "Choose a difficulty.", PRINT_COLOR(5, 6, 0));
++    for (i = 0; i < NELEMS(names); i++) {
++        u32 color = (i == sDifficultyCursor) ? PRINT_COLOR(5, 6, 0) : PRINT_COLOR(1, 2, 0);
++
++        if (i == sDifficultyCursor) {
++            StartMenu_PrintAsciiNotice(work, 0, 24 + i * 40, ">", color);
++        }
++        StartMenu_PrintAsciiNotice(work, 10, 24 + i * 40, names[i], color);
++        StartMenu_PrintAsciiNotice(work, 10, 40 + i * 40, notes[i], PRINT_COLOR(1, 2, 0));
++    }
 +    StartMenu_PrintAsciiNotice(work, 0, 142, "Up/Down: Choose   A: Start   B: Back", PRINT_COLOR(1, 2, 0));
-     BmpWindow_FlushMap(work->notice.window);
-     GFL_BGSystemQueueScriptLoad(0);
++    BmpWindow_FlushMap(work->notice.window);
++    GFL_BGSystemQueueScriptLoad(0);
 +}
 +
-+static void StartMenu_OpenEraPicker(StartMenuWork *work) {
++static void StartMenu_OpenDifficultyPicker(StartMenuWork *work) {
 +    work->notice.window = BmpWindow_CreateDynamic(0, 2, 2, 30, 20, 5, 1);
-+    StartMenu_RedrawEraPicker(work);
-     StartMenu_DrawFrame(32, 1, 32, 22, 2);
-     GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_X, 256);
-     GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_Y, 0);
++    StartMenu_RedrawDifficultyPicker(work);
++    StartMenu_DrawFrame(32, 1, 32, 22, 2);
++    GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_X, 256);
++    GFL_BGSystemMoveBGRequest(1, BG_MOVE_SET_Y, 0);
++    GFL_BGSystemMoveBGRequest(2, BG_MOVE_SET_X, 256);
++    GFL_BGSystemMoveBGRequest(2, BG_MOVE_SET_Y, 0);
++    StartMenu_SetItemActorsVisible(work, FALSE);
++}
++
+ // Closes the notice, and unless the menu is being left, brings the items back
+ static void StartMenu_CloseNotice(StartMenuWork *work, BOOL leaving) {
+     BmpWindow_Free(work->notice.window);
 --- a/src/field/actor/actor.c
 +++ b/src/field/actor/actor.c
 @@ -1847,7 +1847,7 @@
@@ -1306,7 +1312,7 @@
  }
  
  u32 FieldScript_ResolveSCRID(u32 zoneId, u16 scriptId, u16 *fileId, u16 *messageArcId, u16 *messageFileNumber) {
-+    if (VOL3_IS_BW1_ZONE(zoneId) || vol3_is_bw1_era()) {
++    if ((VOL3_IS_BW1_ZONE(zoneId) || vol3_is_bw1_era()) && scriptId != 10091u) { /* Boundless SELECT Quick Menu */
 +        return vol3_bw1_resolve_scrid(zoneId, scriptId, fileId, messageArcId, messageFileNumber);
 +    }
      u32 i;

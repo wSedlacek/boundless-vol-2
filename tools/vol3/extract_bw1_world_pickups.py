@@ -204,7 +204,7 @@ def project_point(proj: dict | None, gx: float, gz: float, gy: float) -> tuple[f
 
 
 def main() -> int:
-    vol2 = ndspy.rom.NintendoDSRom.fromFile(str(build_vol3_pak.find_vol2_rom()))
+    vol2 = ndspy.rom.NintendoDSRom.fromFile(str(build_vol3_pak.vol2_rom(local_3d_bgs=False)))
     stats = personal_stats(ndspy.narc.NARC(vol2.files[vol2.filenames.idOf("a/0/1/6")]).files)
     guest_classes = ndspy.narc.NARC(vol2.getFileByName("a/0/9/1")).files
     route_levels, guest_teams = act_one_teams()
@@ -272,6 +272,7 @@ def main() -> int:
 
     tr_policy = json.loads((ROOT / "data/vol3/bw1_trainers.json").read_text(encoding="utf-8"))
     policy = tr_policy["global_bw1_trainer_policy"]
+    fair_rivals = {int(t) for t in policy.get("fair_opening_rival_tids", [])}
     boss_override_tids = {int(b["bw1_trainer_id"]) for b in tr_policy["boss_overrides"]}
 
     scrs = load_narc("a/0/5/7")
@@ -324,7 +325,8 @@ def main() -> int:
         tp = trp_files[tid]
         if len(td) < 4:
             return None
-        td, tp, _ = upgrade_route_party(td, tp, stats, policy, ace_level=route_levels.get(tid))
+        td, tp, _ = upgrade_route_party(td, tp, stats, policy, ace_level=route_levels.get(tid),
+                                     fair=tid in fair_rivals)
         fmt, tcls, btype, num_mons = td[0], td[1], td[2], td[3]
         if num_mons == 0 or num_mons > 6:
             return None
@@ -902,12 +904,15 @@ def main() -> int:
                               ax=27.34, ay=4.69, w=9.38, th=zid_to_anchor[96], targetMap="96"))
         return out_w
 
+    zone_layers: dict[int, str] = {}
+
     def build_area(name, zones, slug, expected_tids=()):
         # A floor has its own tile origin. Never project a basement onto the outdoor map.
         rec = {"mapZid": slug, "items": [], "hidden": [], "trainers": [], "_seen_tids": set()}
         layers = []
         for zone in zones:
             layer = zone_maps.get(zone, slug) if name in FLOORS else slug
+            zone_layers.setdefault(zone, layer)
             if layer not in layers:
                 layers.extend(splits.get(layer, [layer]))
             for key in ("items", "hidden", "trainers"):
@@ -994,6 +999,40 @@ def main() -> int:
             x, y = point
             by_layer[layer]["pins"].append(dict(k=gift["kind"], map=layer, c="G1" if gift["kind"] == "gift" else "T1",
                                                 l=gift["title"], th=gift["id"], x=x, y=y, ax=x, ay=y))
+
+    # Injected shrines carry their own tile; native events reuse the BW1 actor gated by the same flag.
+    # Landorus's flag actor is an off-map cutscene trigger, so pin the shrine it materializes at.
+    native_tiles = {"Landorus": (22, 14, 80.0)}
+    # BW1 hardcodes the Undella Bay dive spots outside zone entities, so Abyssal Ruins has no map tile.
+    unmapped = {"Tapu Fini"}
+    statics = json.loads((ROOT / "data/vol3/statics.json").read_text(encoding="utf-8"))["linked_statics"]
+    for st in statics:
+        species = st["species"]
+        if species in unmapped:
+            continue
+        zone = st["bw1_zone"] - build_vol3_pak.VOL3_BW1_ZONE_BASE
+        if species in native_tiles:
+            gx, gz, gy = native_tiles[species]
+        elif st["native_bw1_event"]:
+            data = ents[ZONE_STRUCT.unpack_from(zd, zone * 48)[12]]
+            actors = [NPC_STRUCT.unpack_from(data, 8 + 20 * data[4] + 36 * i) for i in range(data[5])]
+            actor, = [a for a in actors if a[4] == int(st["bw1_flag"], 16) and not a[-2]]
+            gx, gz, height = struct.unpack_from("<HHi", actor[-1])
+            gy = height / 4096
+        else:
+            gx, gz, gy = st["bw1_x"], st["bw1_z"], st["bw1_y_fx"] / 4096
+        layer, point = locate(zone_layers.get(zone, str(zone)), gx, gz, gy)
+        if layer not in by_layer:
+            # A room without its own atlas floor gets the pin on the door that leads into it.
+            door = next((p for w in worlds.values() for p in w["pins"] if p.get("iz") == zone), None)
+            layer, point = (door["map"], (door["x"], door["y"])) if door else (layer, None)
+        if not point:
+            raise ValueError(f"Check BW1 static map for {species}")
+        x, y = point
+        pins = by_layer[layer]["pins"]
+        code = "★" + str(sum(p["k"] == "static" and p["map"] == layer for p in pins) + 1)
+        pins.append(dict(k="static", map=layer, c=code, l=f"Static: {species} (Lv {st['bw1_level']})",
+                         th="vol3-static-" + quote(species, safe="!~*'()"), x=x, y=y, ax=x, ay=y))
 
     opening_rivals = {}
     for script, first, name in (

@@ -50,9 +50,6 @@ export function bossAnchorId(name: string) {
 export function staticAnchorId(species: string) {
   return `vol3-static-${encodeURIComponent(species)}`;
 }
-export function johtoAnchorId(name: string) {
-  return `vol3-johto-${encodeURIComponent(name)}`;
-}
 
 export interface Vol3WildOccurrence {
   readonly anchor: string;
@@ -295,7 +292,7 @@ export function buildVol3SearchRecords(): Array<Vol3SearchRecord> {
       subtitle: 'Vol. 3 Act 3 · Johto',
       keywords: `vol3 johto ${route.name} ${route.entries.map((entry) => entry.species).join(' ')}`,
       codes: ['vol3', 'johto'],
-      anchor: johtoAnchorId(route.name),
+      anchor: `enc-card-${route.encId}`,
       boost: 16,
     });
   }
