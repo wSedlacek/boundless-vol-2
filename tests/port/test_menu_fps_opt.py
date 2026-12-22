@@ -234,7 +234,7 @@ int main(void) {
         self.assertIn('(sOther == 0 && sLastComposedVBlank == startVBlank)', p0009)
         # Automatic 3D lag ceiling (4 matches LAG_MAX/LCD_BUFS=7 for heavy panoramas) & faster lag recovery
         self.assertIn('#define LAG_AUTO_MAX 4', p0009)
-        self.assertIn('#define LAG_LOWER_AFTER 120', p0009)
+        self.assertIn('#define LAG_LOWER_AFTER 90', p0009)
         self.assertIn('u32 gpuVBlanks = (s == 0 && topReuse) ? 0u :', p0009)
         self.assertIn('static u32 est_gpu_vblanks(u64 runTick, u64 vbTick)', p0009)
         self.assertIn('static u32 ff_pace_target(u32 vblanks, u32 every)', p0009)

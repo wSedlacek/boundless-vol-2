@@ -1142,7 +1142,7 @@ index 396c9b7..30444ba 100644
  {
      (void)arg;
 diff --git a/port/nitro/src/port_card.c b/port/nitro/src/port_card.c
-index f33c481..e63390b 100644
+index f33c481..d8f325c 100644
 --- a/port/nitro/src/port_card.c
 +++ b/port/nitro/src/port_card.c
 @@ -10,6 +10,8 @@
@@ -1165,18 +1165,24 @@ index f33c481..e63390b 100644
  
  /* The save's lock: a card request, or NitroPort_CardFlush from the HOME
   * menu's or closing's thread. */
-@@ -54,6 +60,7 @@ static void unlock(void)
+@@ -54,6 +60,10 @@ static void unlock(void)
  }
  
  static void flush_locked(void);
 +static void reset_pending_locked(void);
++#ifdef __3DS__
++static void drain_sd_mirror(void);
++#endif
  
  void NitroPort_SetSavePath(const char *path)
  {
-@@ -69,10 +76,18 @@ void NitroPort_SetSavePath(const char *path)
+@@ -69,10 +79,21 @@ void NitroPort_SetSavePath(const char *path)
      }
      lock();
      flush_locked();   /* (the old save's last changes into its file) */
++#ifdef __3DS__
++    drain_sd_mirror();
++#endif
 +    reset_pending_locked();
      if (sSave) {
          fclose(sSave);
@@ -1192,7 +1198,7 @@ index f33c481..e63390b 100644
      free(sSavePath);
      sSavePath = copy;
      unlock();
-@@ -94,7 +109,14 @@ void NitroPort_SetSavePath(const char *path)
+@@ -94,7 +115,14 @@ void NitroPort_SetSavePath(const char *path)
   * short (the 3DS turned off) leaves the file as it was, the save's other
   * copy whole, as a write cut short on the DS's flash would. */
  static unsigned char sImage[SAVE_BYTES];
@@ -1207,7 +1213,7 @@ index f33c481..e63390b 100644
  static u32 sFileWrites;
  
  static BOOL store(u32 offset, u32 length);
-@@ -209,30 +231,57 @@ static BOOL convert_old_save(u8 *image)
+@@ -209,30 +237,57 @@ static BOOL convert_old_save(u8 *image)
      return changed;
  }
  
@@ -1271,7 +1277,7 @@ index f33c481..e63390b 100644
      if (fseek(sSave, 0, SEEK_END) != 0 ||
          (size = ftell(sSave)) != (long)SAVE_BYTES) goto invalid;
      if (fseek(sSave, 0, SEEK_SET) != 0 ||
-@@ -274,6 +323,177 @@ static BOOL range_ok(u32 offset, u32 length)
+@@ -274,6 +329,337 @@ static BOOL range_ok(u32 offset, u32 length)
      return offset <= SAVE_BYTES && length <= SAVE_BYTES - offset;
  }
  
@@ -1326,6 +1332,166 @@ index f33c481..e63390b 100644
 +    uint32_t len = (uint32_t)length;
 +    sync_sd_mirror_ranges(&off, &len, 1u);
 +}
++
++#ifdef __3DS__
++/* Offload SD mirror writes off the game thread once Title ARCHIVE_SAVEDATA is
++ * already atomically committed. Drained synchronously on flush/shutdown/path change. */
++typedef struct SdMirrorJob {
++    struct SdMirrorJob *next;
++    uint32_t count;
++    uint32_t offsets[DIRTY_PAGES];
++    uint32_t lengths[DIRTY_PAGES];
++    unsigned char data[];
++} SdMirrorJob;
++
++static volatile char sMirrorLock;
++static NitroPortSignal *sMirrorWake;
++static int sMirrorInit;
++static int sMirrorStarted;
++static volatile int sMirrorBusy;
++static SdMirrorJob *sMirrorHead;
++static SdMirrorJob *sMirrorTail;
++
++static void mirror_lock(void)
++{
++    while (__atomic_test_and_set(&sMirrorLock, __ATOMIC_ACQUIRE)) {
++        NitroPortPlatform_Sleep(100);
++    }
++}
++
++static void mirror_unlock(void)
++{
++    __atomic_clear(&sMirrorLock, __ATOMIC_RELEASE);
++}
++
++static void sd_mirror_write_job(const SdMirrorJob *job)
++{
++    uint32_t i;
++    size_t pos = 0;
++    if (!sSavePath || job->count == 0) return;
++    if (!sSave) {
++        sSave = fopen(sSavePath, "r+b");
++        if (!sSave) {
++            if (errno != ENOENT) return;
++            int fd = open(sSavePath, O_RDWR | O_CREAT | O_EXCL, 0666);
++            if (fd < 0) return;
++            sSave = fdopen(fd, "r+b");
++            if (!sSave) {
++                close(fd);
++                unlink(sSavePath);
++                return;
++            }
++            (void)setvbuf(sSave, NULL, _IONBF, 0);
++            if (fwrite(sImage, 1, SAVE_BYTES, sSave) != SAVE_BYTES || fflush(sSave) != 0) {
++                fclose(sSave);
++                sSave = NULL;
++                unlink(sSavePath);
++                return;
++            }
++            (void)fsync(fileno(sSave));
++            return;
++        }
++        (void)setvbuf(sSave, NULL, _IONBF, 0);
++    }
++    for (i = 0; i < job->count; ++i) {
++        if (fseek(sSave, (long)job->offsets[i], SEEK_SET) != 0 ||
++            fwrite(job->data + pos, 1, job->lengths[i], sSave) != job->lengths[i]) {
++            fclose(sSave);
++            sSave = NULL;
++            return;
++        }
++        pos += job->lengths[i];
++    }
++    if (fflush(sSave) == 0) {
++        (void)fsync(fileno(sSave));
++    } else {
++        fclose(sSave);
++        sSave = NULL;
++    }
++}
++
++static void sd_mirror_worker(void *arg)
++{
++    (void)arg;
++    for (;;) {
++        SdMirrorJob *job = NULL;
++        mirror_lock();
++        if (sMirrorHead) {
++            job = sMirrorHead;
++            sMirrorHead = job->next;
++            if (!sMirrorHead) sMirrorTail = NULL;
++            __atomic_store_n(&sMirrorBusy, 1, __ATOMIC_RELEASE);
++        } else {
++            __atomic_store_n(&sMirrorBusy, 0, __ATOMIC_RELEASE);
++        }
++        mirror_unlock();
++        if (job) {
++            sd_mirror_write_job(job);
++            free(job);
++        } else {
++            NitroPortPlatform_Wait(sMirrorWake);
++        }
++    }
++}
++
++static int ensure_sd_mirror_thread(void)
++{
++    if (sMirrorInit) return sMirrorStarted;
++    sMirrorInit = 1;
++    sMirrorWake = NitroPortPlatform_NewSignal();
++    if (!sMirrorWake) return 0;
++    sMirrorStarted = NitroPortPlatform_StartThread(sd_mirror_worker, NULL, 16u * 1024u) != 0;
++    return sMirrorStarted;
++}
++
++static void drain_sd_mirror(void)
++{
++    if (!sMirrorStarted) return;
++    for (;;) {
++        int idle;
++        mirror_lock();
++        idle = (!sMirrorHead && !__atomic_load_n(&sMirrorBusy, __ATOMIC_ACQUIRE));
++        mirror_unlock();
++        if (idle) return;
++        NitroPortPlatform_Sleep(1000);
++    }
++}
++
++static void queue_sd_mirror_ranges(const uint32_t *offsets, const uint32_t *lengths, uint32_t count)
++{
++    uint32_t i;
++    size_t total = 0, pos = 0;
++    SdMirrorJob *job;
++
++    if (!sSavePath || count == 0 || count > DIRTY_PAGES) return;
++    if (!ensure_sd_mirror_thread()) {
++        sync_sd_mirror_ranges(offsets, lengths, count);
++        return;
++    }
++    for (i = 0; i < count; ++i) total += lengths[i];
++    job = (SdMirrorJob *)malloc(sizeof(SdMirrorJob) + total);
++    if (!job) {
++        drain_sd_mirror();
++        sync_sd_mirror_ranges(offsets, lengths, count);
++        return;
++    }
++    job->next = NULL;
++    job->count = count;
++    for (i = 0; i < count; ++i) {
++        job->offsets[i] = offsets[i];
++        job->lengths[i] = lengths[i];
++        memcpy(job->data + pos, sImage + offsets[i], lengths[i]);
++        pos += lengths[i];
++    }
++    mirror_lock();
++    if (sMirrorTail) sMirrorTail->next = job;
++    else sMirrorHead = job;
++    sMirrorTail = job;
++    __atomic_store_n(&sMirrorBusy, 1, __ATOMIC_RELEASE);
++    mirror_unlock();
++    NitroPortPlatform_Post(sMirrorWake);
++}
++#endif
 +
 +static void sync_sd_mirror_from_image(void)
 +{
@@ -1449,7 +1615,7 @@ index f33c481..e63390b 100644
  static BOOL read_save(u32 offset, void *dst, u32 length)
  {
      if (!range_ok(offset, length) || (length && !dst) || !open_save())
-@@ -282,71 +502,166 @@ static BOOL read_save(u32 offset, void *dst, u32 length)
+@@ -282,88 +668,205 @@ static BOOL read_save(u32 offset, void *dst, u32 length)
      return TRUE;
  }
  
@@ -1467,7 +1633,11 @@ index f33c481..e63390b 100644
 +                     ? NitroPortPlatform_SaveArchiveWrite(offsets[0], sImage + offsets[0], lengths[0], SAVE_BYTES)
 +                     : NitroPortPlatform_SaveArchiveWriteRanges(offsets, lengths, count, sImage, SAVE_BYTES);
 +        if (ok) {
++#ifdef __3DS__
++            queue_sd_mirror_ranges(offsets, lengths, count);
++#else
 +            sync_sd_mirror_ranges(offsets, lengths, count);
++#endif
 +            return TRUE;
 +        }
 +        if (NitroPortPlatform_SaveArchiveRead(sImage, SAVE_BYTES) != 1) {
@@ -1630,25 +1800,82 @@ index f33c481..e63390b 100644
  }
  
  /* later: a page of a longer write, not its last (into the file with that) */
-@@ -363,7 +678,7 @@ static BOOL write_save(u32 offset, const void *src, u32 length, BOOL program, BO
-         memcpy(sImage + offset, data, length);
+ static BOOL write_save(u32 offset, const void *src, u32 length, BOOL program, BOOL later)
+ {
+     const unsigned char *data = (const unsigned char *)src;
+-    u32 i;
++    u32 pos = 0;
+     if (!range_ok(offset, length) || (length && !src) || !open_save())
+         return FALSE;
+-    if (program) {
+-        for (i = 0; i < length; ++i)
+-            sImage[offset + i] &= data[i];
+-    } else {
+-        memcpy(sImage + offset, data, length);
++    while (pos < length) {
++        u32 at = offset + pos;
++        u32 pageRem = DIRTY_PAGE_BYTES - (at % DIRTY_PAGE_BYTES);
++        u32 chunk = length - pos;
++        if (chunk > pageRem) chunk = pageRem;
++        if (program) {
++            u32 i;
++            int changed = 0;
++            for (i = 0; i < chunk; ++i) {
++                unsigned char prev = sImage[at + i];
++                unsigned char next = (unsigned char)(prev & data[pos + i]);
++                if (next != prev) {
++                    sImage[at + i] = next;
++                    changed = 1;
++                }
++            }
++            if (changed) note_pending(at, chunk);
++        } else {
++            if (memcmp(sImage + at, data + pos, chunk) != 0) {
++                memcpy(sImage + at, data + pos, chunk);
++                note_pending(at, chunk);
++            }
++        }
++        pos += chunk;
      }
-     note_pending(offset, length);
+-    note_pending(offset, length);
 -    return later ? TRUE : flush_pending();
 +    return (later || sBatchDepth > 0) ? TRUE : flush_pending();
  }
  
  static BOOL verify_save(u32 offset, const void *source, u32 length)
-@@ -377,7 +692,7 @@ static BOOL erase_save(u32 offset, u32 length)
+@@ -374,10 +877,28 @@ static BOOL verify_save(u32 offset, const void *source, u32 length)
+ 
+ static BOOL erase_save(u32 offset, u32 length)
+ {
++    u32 pos = 0;
      if (!range_ok(offset, length) || !open_save()) return FALSE;
-     memset(sImage + offset, 0xff, length);
-     note_pending(offset, length);
+-    memset(sImage + offset, 0xff, length);
+-    note_pending(offset, length);
 -    return flush_pending();
++    while (pos < length) {
++        u32 at = offset + pos;
++        u32 pageRem = DIRTY_PAGE_BYTES - (at % DIRTY_PAGE_BYTES);
++        u32 chunk = length - pos;
++        u32 i;
++        int changed = 0;
++        if (chunk > pageRem) chunk = pageRem;
++        for (i = 0; i < chunk; ++i) {
++            if (sImage[at + i] != 0xff) {
++                changed = 1;
++                break;
++            }
++        }
++        if (changed) {
++            memset(sImage + at, 0xff, chunk);
++            note_pending(at, chunk);
++        }
++        pos += chunk;
++    }
 +    return sBatchDepth > 0 ? TRUE : flush_pending();
  }
  
  static CARDResult execute_card_command(CARDRequest request)
-@@ -391,7 +706,12 @@ static CARDResult execute_card_command(CARDRequest request)
+@@ -391,7 +912,12 @@ static CARDResult execute_card_command(CARDRequest request)
           * request, has the rest of it still to go, this page included),
           * not its last: into the file with the last. */
          later = cardi_common.len > cmd->len && cardi_common.dst == cmd->dst;
@@ -1662,7 +1889,7 @@ index f33c481..e63390b 100644
                 sPendingLo < sPendingHi && !flush_pending()) {
          /* (anything else: what's changed into the file first) */
          return CARD_RESULT_FAILURE;
-@@ -470,6 +790,27 @@ void NitroPort_HandleCard(int tag, u32 data, BOOL err)
+@@ -470,16 +996,63 @@ void NitroPort_HandleCard(int tag, u32 data, BOOL err)
      NitroPort_Arm7Reply(PXI_FIFO_TAG_FS, 0, TRUE);
  }
  
@@ -1690,20 +1917,28 @@ index f33c481..e63390b 100644
  void NitroPort_CardFlush(void)
  {
      /* (a request under way: its last page writes it all, soon) */
-@@ -479,7 +820,27 @@ void NitroPort_CardFlush(void)
-     }
- }
- 
+     if (try_lock(200)) {
+         flush_locked();
++#ifdef __3DS__
++        drain_sd_mirror();
++#endif
++        unlock();
++    }
++}
++
 +void NitroPort_CardShutdown(void)
 +{
 +    if (try_lock(500)) {
 +        sBatchDepth = 0;
 +        flush_locked();
++#ifdef __3DS__
++        drain_sd_mirror();
++#endif
 +        close_save();
-+        unlock();
-+    }
-+}
-+
+         unlock();
+     }
+ }
+ 
 +uint32_t NitroPort_CardSaveBytes(void)
 +{
 +    return SAVE_BYTES;
@@ -1719,7 +1954,7 @@ index f33c481..e63390b 100644
 +    return sSavePath;
 +}
 diff --git a/port/nitro/src/port_fs.c b/port/nitro/src/port_fs.c
-index 86660b9..03f2cd4 100644
+index 86660b9..5ab654f 100644
 --- a/port/nitro/src/port_fs.c
 +++ b/port/nitro/src/port_fs.c
 @@ -10,6 +10,9 @@
@@ -1867,7 +2102,7 @@ index 86660b9..03f2cd4 100644
 @@ -487,6 +566,16 @@ BOOL NitroPort_PakOwnFileRead(uint32_t id, uint32_t offset, void *dest, uint32_t
      }
  }
-
+ 
 +static void open_fill_file(void)
 +{
 +    if (sFillFile == NULL && sPakPath != NULL) {
@@ -1890,7 +2125,31 @@ index 86660b9..03f2cd4 100644
  __attribute__((weak)) void NitroPort_PakReadDone(uint32_t id, uint32_t end, uint32_t fileSize)
  {
      (void)id;
-@@ -568,10 +657,8 @@ void NitroPort_PakKeepFile(FSFile *file, uint32_t offset, uint32_t size)
+@@ -528,6 +617,8 @@ uint64_t NitroPort_HeapFree(void);   /* (the platform's: the heap's free bytes;
+  * stayed for the whole game, its file never closed. sKeepLastUse: the
+  * last read of it, or when it was set up. */
+ #define KEEP_LINGER_NS 3000000000ull
++#define KEEP_POOL_BYTES (1024u * 1024u) /* Dedicated reusable 1 MiB BGM stream buffer */
++static unsigned char *sKeepPool;
+ static void res_extend(void);
+ static uint64_t sKeepLastUse;
+ static void keep_linger(void)
+@@ -537,7 +628,7 @@ static void keep_linger(void)
+     NitroPort_PakLock();
+     NitroPort_KeepLock();
+     NitroPort_Log("[pak] the kept stream let go: %lu KB (not read for 3 s)", (unsigned long)(sKeep.size / 1024u));
+-    free(sKeep.data);
++    if (sKeep.data != sKeepPool) free(sKeep.data);
+     sKeep.data = NULL;
+     sKeep.loaded = 0;
+     sKeep.size = 0;
+@@ -563,15 +654,18 @@ void NitroPort_PakKeepFile(FSFile *file, uint32_t offset, uint32_t size)
+      * needn't fit at once) */
+     NitroPort_PakLock();
+     NitroPort_KeepLock();
+-    free(sKeep.data);
++    if (sKeep.data != sKeepPool) free(sKeep.data);
+     sKeep.data = NULL;
      sKeep.loaded = 0;
      NitroPort_KeepUnlock();
      NitroPort_PakUnlock();
@@ -1898,12 +2157,17 @@ index 86660b9..03f2cd4 100644
 -     * with the resident set and the read log in, left 2.9 MB of 57, and a
 -     * replay stopped at the title's end, 2026-12-03) */
 -    data = NitroPort_HeapFree() >= (uint64_t)size + 4ull * 1024u * 1024u ? (unsigned char *)malloc(size) : NULL;
-+    /* Whole-stream caching is optional; gameplay owns the reserve. */
-+    data = NitroPort_HeapFree() >= (uint64_t)size + CACHE_HEAP_LEFT ? (unsigned char *)malloc(size) : NULL;
++    /* Reuse the reserved 1 MiB stream pool for normal BGM streams so SDAT
++     * streaming never fails with OOM or fragments the heap. */
++    if (size <= KEEP_POOL_BYTES && sKeepPool != NULL) {
++        data = sKeepPool;
++    } else {
++        data = NitroPort_HeapFree() >= (uint64_t)size + CACHE_HEAP_LEFT ? (unsigned char *)malloc(size) : NULL;
++    }
      NitroPort_PakLock();
      NitroPort_KeepLock();
      sKeep.data = data;
-@@ -617,12 +704,7 @@ BOOL NitroPort_PakKeepFill(void)
+@@ -617,12 +711,7 @@ BOOL NitroPort_PakKeepFill(void)
      if (n > sizeof(piece)) {
          n = sizeof(piece);
      }
@@ -1917,7 +2181,7 @@ index 86660b9..03f2cd4 100644
      if (sFillFile == NULL || pak_locate(sPak, id, &base, &size) != PAK_OK ||
          fseek(sFillFile, (long)(base + start + at), SEEK_SET) != 0 || fread(piece, 1, n, sFillFile) != n) {
          /* (as before: through the pack, under its lock) */
-@@ -670,6 +752,8 @@ typedef struct {
+@@ -670,6 +759,8 @@ typedef struct {
  } Resident;
  static Resident sRes[RES_MAX];   /* (sorted by id once planned) */
  static uint32_t sResCount, sResFill, sResPlanned;
@@ -1926,7 +2190,7 @@ index 86660b9..03f2cd4 100644
  static uint64_t sResBytes;
  uint32_t NitroPort_PakResidentHits;
  __attribute__((weak)) void NitroPort_PakResidentStart(void) {}
-@@ -692,13 +776,10 @@ __attribute__((weak)) uint64_t NitroPort_HeapFree(void) { return ~0ull; }
+@@ -692,13 +783,10 @@ __attribute__((weak)) uint64_t NitroPort_HeapFree(void) { return ~0ull; }
  /* (planned at the first read, before the title's music stream (14 MB, kept
   * whole) and the pack's block cache (up to 16 MB) are taken: both, and
   * 8 MB more, left) */
@@ -1944,7 +2208,7 @@ index 86660b9..03f2cd4 100644
  static const char *const sResBig[] = { "a/0/4/8", "a/0/0/2" };
  static int res_big(const char *path)
  {
-@@ -709,6 +790,15 @@ static int res_big(const char *path)
+@@ -709,6 +797,15 @@ static int res_big(const char *path)
      }
      return 0;
  }
@@ -1960,7 +2224,7 @@ index 86660b9..03f2cd4 100644
  static BOOL res_add(uint32_t id, uint32_t start, uint32_t size, uint64_t budget, uint64_t left)
  {
      unsigned char *data;
-@@ -731,15 +821,22 @@ static BOOL res_add(uint32_t id, uint32_t start, uint32_t size, uint64_t budget,
+@@ -731,15 +828,22 @@ static BOOL res_add(uint32_t id, uint32_t start, uint32_t size, uint64_t budget,
  
  /* (the sound archive: the end of its sequences', sequence archives' and
   * banks' files, from its INFO and FAT blocks; 0 if it can't tell) */
@@ -1985,7 +2249,7 @@ index 86660b9..03f2cd4 100644
      info = (unsigned char *)malloc(infoLen);
      fat = (unsigned char *)malloc(fatLen);
      if (info == NULL || fat == NULL) goto done;
-@@ -761,12 +858,14 @@ static uint32_t sdat_front(uint32_t id, uint32_t total)
+@@ -761,12 +865,14 @@ static uint32_t sdat_front(uint32_t id, uint32_t total)
              if (file < n) {
                  uint32_t e = rd32(fat + 12 + file * 16) + rd32(fat + 16 + file * 16);
                  if (e > end && e <= total) end = e;
@@ -2000,7 +2264,7 @@ index 86660b9..03f2cd4 100644
      return end;
  }
  
-@@ -789,8 +888,15 @@ done:
+@@ -789,8 +895,15 @@ done:
  #define WARM_LONG 0x80000000u
  #define WARM_VALUE 0x7FFFFFFFu
  #define WARM_NEW_MAX 1024u
@@ -2017,7 +2281,7 @@ index 86660b9..03f2cd4 100644
  typedef struct {
      uint32_t id, blk, len;
      uint32_t value;   /* (us a block it cost from the card) */
-@@ -803,11 +909,12 @@ typedef struct {
+@@ -803,11 +916,12 @@ typedef struct {
  } WarmKey;
  static Warm sWarm[WARM_MAX];
  static uint32_t sWarmById[WARM_MAX];   /* (sorted by file and block: warm_find) */
@@ -2028,10 +2292,10 @@ index 86660b9..03f2cd4 100644
  uint32_t NitroPort_PakWarmHits;
 -static void miss_note(u32 id, u32 card, u64 nanos, u32 bytes);
 +static void miss_note(u32 id, u32 card, u64 nanos, u32 bytes, u32 position);
-
+ 
  static int warm_by_key(const void *a, const void *b)
  {
-@@ -847,28 +954,49 @@ static uint32_t warm_tag(void)
+@@ -847,28 +961,49 @@ static uint32_t warm_tag(void)
  /* (res_plan, under the pack's lock) */
  static void warm_load(void)
  {
@@ -2094,7 +2358,7 @@ index 86660b9..03f2cd4 100644
              if (pak_find(sPak, rd32(e), &size) != PAK_OK || (uint64_t)rd32(e + 4) * WARM_BLOCK >= size) continue;
              len = size - rd32(e + 4) * WARM_BLOCK;
              if (len > WARM_BLOCK) len = WARM_BLOCK;
-@@ -901,7 +1029,6 @@ static void warm_load(void)
+@@ -901,7 +1036,6 @@ static void warm_load(void)
      } else {
          NitroPort_Log("[pak] read log: another pack's or version's, started again");
      }
@@ -2102,7 +2366,7 @@ index 86660b9..03f2cd4 100644
  }
  
  /* (under the pack's lock) Piece w and those next to it in the file, up to
-@@ -916,7 +1043,7 @@ static void warm_fill_run(Warm *w)
+@@ -916,7 +1050,7 @@ static void warm_fill_run(Warm *w)
      last = w->len;   /* (a short piece: the file's end) */
      for (n = 1; n < 8 && last == WARM_BLOCK; n++) {
          int i = warm_find(w->id, w->blk + n);
@@ -2111,7 +2375,7 @@ index 86660b9..03f2cd4 100644
          last = sWarm[i].len;
          len += last;
      }
-@@ -933,10 +1060,17 @@ static void warm_fill_run(Warm *w)
+@@ -933,10 +1067,17 @@ static void warm_fill_run(Warm *w)
      sWarmRuns++;
  }
  
@@ -2132,7 +2396,7 @@ index 86660b9..03f2cd4 100644
      while (sWarmFill < sWarmCount && (sWarm[sWarmFill].data == NULL || sWarm[sWarmFill].ready)) sWarmFill++;
      if (sWarmFill >= sWarmCount) {
          static int told;
-@@ -944,9 +1078,56 @@ static BOOL warm_fill(void)
+@@ -944,9 +1085,56 @@ static BOOL warm_fill(void)
              told = 1;
              NitroPort_Log("[pak] read log: its pieces in memory, in %lu reads", (unsigned long)sWarmRuns);
          }
@@ -2190,7 +2454,7 @@ index 86660b9..03f2cd4 100644
      return TRUE;
  }
  
-@@ -962,6 +1143,8 @@ static BOOL warm_read(uint32_t id, uint32_t position, void *dest, uint32_t lengt
+@@ -962,6 +1150,8 @@ static BOOL warm_read(uint32_t id, uint32_t position, void *dest, uint32_t lengt
      for (b = first; b <= last; b++) {
          int i = warm_find(id, b);
          if (i < 0 || sWarm[i].data == NULL) return FALSE;
@@ -2199,7 +2463,7 @@ index 86660b9..03f2cd4 100644
      }
      /* (pieces in the log not read yet: read now, with their run, the game
       * waiting for them either way; its next reads of the run are copies) */
-@@ -974,7 +1157,7 @@ static BOOL warm_read(uint32_t id, uint32_t position, void *dest, uint32_t lengt
+@@ -974,7 +1164,7 @@ static BOOL warm_read(uint32_t id, uint32_t position, void *dest, uint32_t lengt
              pak_stats(sPak, &card0, &bytes);
              warm_fill_run(&sWarm[i]);
              pak_stats(sPak, &card1, &bytes);
@@ -2208,7 +2472,7 @@ index 86660b9..03f2cd4 100644
          }
          if (sWarm[i].data == NULL) return FALSE;
      }
-@@ -985,6 +1168,7 @@ static BOOL warm_read(uint32_t id, uint32_t position, void *dest, uint32_t lengt
+@@ -985,6 +1175,7 @@ static BOOL warm_read(uint32_t id, uint32_t position, void *dest, uint32_t lengt
          if (n > position + length - at) n = position + length - at;
          memcpy((unsigned char *)dest + (at - position), w->data + off, n);
          at += n;
@@ -2216,7 +2480,7 @@ index 86660b9..03f2cd4 100644
          if (w->seq == 0) w->seq = ++sWarmSeq;
      }
      return TRUE;
-@@ -1062,7 +1246,6 @@ static int warm_by_use(const void *a, const void *b)
+@@ -1062,7 +1253,6 @@ static int warm_by_use(const void *a, const void *b)
  void NitroPort_PakWarmSave(void)
  {
      static WarmKey all[WARM_MAX + WARM_NEW_MAX];
@@ -2224,7 +2488,7 @@ index 86660b9..03f2cd4 100644
      uint32_t n = 0, i, fresh = 0, total;
      FILE *f;
  
-@@ -1097,73 +1280,150 @@ void NitroPort_PakWarmSave(void)
+@@ -1097,73 +1287,153 @@ void NitroPort_PakWarmSave(void)
      }
      if (n > WARM_MAX) n = WARM_MAX;
      qsort(all, n, sizeof(all[0]), warm_by_use);
@@ -2382,6 +2646,9 @@ index 86660b9..03f2cd4 100644
 +     * 3. Large NARC FATB/BTNF header tables (~250 KB total, eliminates header seeks)
 +     * 4. BW2's hottest small NARCs (<1 MB, ~700 ms total misses)
 +     * 5. Remaining small files up to limit */
++    if (sKeepPool == NULL && NitroPort_HeapFree() >= KEEP_POOL_BYTES + RES_HEAP_LEFT) {
++        sKeepPool = (unsigned char *)malloc(KEEP_POOL_BYTES);
++    }
 +    uint32_t sdatId = 0xFFFFFFFFu, sdatEnd = 0, sdatHdrEnd = 0, sdatCappedEnd = 0;
      for (i = 0; i < sPathCount; i++) {
          uint32_t size = 0;
@@ -2423,7 +2690,7 @@ index 86660b9..03f2cd4 100644
          }
      }
      for (i = 0; i < sPathCount; i++) {
-@@ -1176,11 +1436,34 @@ static void res_plan(void)
+@@ -1176,11 +1446,34 @@ static void res_plan(void)
          NitroPort_Log("[pak] resident whole: %s, %lu KB%s", sPaths[i].path, (unsigned long)(size / 1024u),
                        took ? "" : ": no room");
      }
@@ -2462,7 +2729,7 @@ index 86660b9..03f2cd4 100644
          uint32_t h;
          for (h = 0; h < sizeof(hot) / sizeof(hot[0]); h++) {
              for (i = 0; i < sPathCount; i++) {
-@@ -1210,22 +1493,27 @@ static void res_plan(void)
+@@ -1210,22 +1503,27 @@ static void res_plan(void)
      qsort(sResById, sResCount, sizeof(sResById[0]), res_by_id);
      NitroPort_PakLock();
      warm_load();
@@ -2495,7 +2762,7 @@ index 86660b9..03f2cd4 100644
          if (v != NULL && atoi(v) == 0) return;
      }
      NitroPort_PakLock();
-@@ -1239,7 +1527,7 @@ static void res_extend(void)
+@@ -1239,7 +1537,7 @@ static void res_extend(void)
              for (k = 0; k < sResCount && sRes[k].id != sPaths[i].id; k++) {
              }
              if (k < sResCount && sRes[k].size >= size) break;
@@ -2504,7 +2771,7 @@ index 86660b9..03f2cd4 100644
              if (k < sResCount) {
                  unsigned char *data = (unsigned char *)malloc(size);
                  if (data == NULL) break;
-@@ -1250,7 +1538,7 @@ static void res_extend(void)
+@@ -1250,7 +1548,7 @@ static void res_extend(void)
                  sRes[k].loaded = 0;
                  if (sResFill > k) sResFill = k;
                  added++;
@@ -2513,7 +2780,7 @@ index 86660b9..03f2cd4 100644
                  added++;
              }
              break;
-@@ -1267,37 +1555,116 @@ static void res_extend(void)
+@@ -1267,37 +1565,116 @@ static void res_extend(void)
      }
  }
  
@@ -2648,20 +2915,21 @@ index 86660b9..03f2cd4 100644
  }
  
  /* (the game's thread) A read inside a resident part that's filled: copied. */
-@@ -1343,25 +1710,72 @@ static BOOL keep_read(uint32_t id, uint32_t position, void *dest, uint32_t lengt
+@@ -1343,25 +1720,72 @@ static BOOL keep_read(uint32_t id, uint32_t position, void *dest, uint32_t lengt
      return TRUE;
  }
-
+ 
 -void NitroPort_PakPrefetch(uint32_t id, uint32_t offset, uint32_t size)
 +/* Only the background worker uses sFillFile. Recheck each slot on publication:
 + * a foreground read can win the race while the card is busy. */
 +void NitroPort_PakPrefetch(uint32_t id, uint32_t offset, uint32_t limit)
  {
-     static unsigned char buf[32 * 1024];
+-    static unsigned char buf[32 * 1024];
 -    uint32_t total;
++    static unsigned char buf[64 * 1024];
 +    uint64_t at;
 +    size_t bytes;
-
+ 
 -    if (sPak == NULL || pak_find(sPak, id, &total) != PAK_OK || offset >= total) {
 -        return;
 -    }
@@ -2682,7 +2950,7 @@ index 86660b9..03f2cd4 100644
 +    pak_prefetch_publish(sPak, at, buf, bytes);
      NitroPort_PakUnlock();
  }
-
+ 
 +/* Learn the next costly range across archive switches (field transitions,
 + * battle assets and sound banks). A collision only forgets a prediction. */
 +static void predict_read(uint32_t id, uint32_t pos, uint32_t length, int missed, uint64_t now)
@@ -2733,7 +3001,7 @@ index 86660b9..03f2cd4 100644
  void NitroPort_PakDiskStats(uint32_t *reads, uint64_t *bytes)
  {
      pak_stats(sPak, reads, bytes);
-@@ -1369,13 +1783,21 @@ void NitroPort_PakDiskStats(uint32_t *reads, uint64_t *bytes)
+@@ -1369,13 +1793,21 @@ void NitroPort_PakDiskStats(uint32_t *reads, uint64_t *bytes)
  
  void NitroPort_PakCacheBlocks(uint32_t blocks)
  {
@@ -2759,7 +3027,7 @@ index 86660b9..03f2cd4 100644
      NULL,
  };
  
-@@ -1385,7 +1807,11 @@ uint32_t NitroPort_PakWarmField(void)
+@@ -1385,7 +1817,11 @@ uint32_t NitroPort_PakWarmField(void)
      uint64_t total = 0;
      size_t i, j;
  
@@ -2772,7 +3040,7 @@ index 86660b9..03f2cd4 100644
      for (i = 0; i < sizeof(sFieldWarm) / sizeof(sFieldWarm[0]); ++i) {
          if (sFieldWarm[i] == NULL) continue;
          for (j = 0; j < sPathCount; ++j) {
-@@ -1426,11 +1852,30 @@ static int sLogReads;
+@@ -1426,11 +1862,30 @@ static int sLogReads;
  /* (the [pakmiss] line: the files whose reads went to the SD card in the
   * last second, by time: what a map's first load waits for, 2026-11-29) */
  #define MISS_SLOTS 128
@@ -2805,7 +3073,7 @@ index 86660b9..03f2cd4 100644
      for (i = 0; i < sMissCount && sMiss[i].id != id; i++) {
      }
      if (i == sMissCount) {
-@@ -1439,37 +1884,73 @@ static void miss_note(u32 id, u32 card, u64 nanos, u32 bytes)
+@@ -1439,37 +1894,73 @@ static void miss_note(u32 id, u32 card, u64 nanos, u32 bytes)
          memset(&sMiss[i], 0, sizeof(sMiss[i]));
          sMiss[i].id = id;
      }
@@ -2897,8 +3165,18 @@ index 86660b9..03f2cd4 100644
      sMissCount = 0;
  }
  
-@@ -1495,12 +1976,24 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
-                           (int)file->arg.findPath.isDirectory, file->arg.findPath.result);
+@@ -1490,17 +1981,31 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
+          * asks for the root this way). */
+         if (file->arg.findPath.isDirectory ||
+             !file->arg.findPath.path || !file->arg.findPath.result) {
+-            NitroPort_Log("[pak] findpath '%s' dir=%d result=%p -> FAIL", 
+-                          file->arg.findPath.path ? file->arg.findPath.path : "(null)",
+-                          (int)file->arg.findPath.isDirectory, file->arg.findPath.result);
++            if (!(file->arg.findPath.isDirectory && file->arg.findPath.path && file->arg.findPath.path[0] == '\0')) {
++                NitroPort_Log("[pak] findpath '%s' dir=%d result=%p -> FAIL",
++                              file->arg.findPath.path ? file->arg.findPath.path : "(null)",
++                              (int)file->arg.findPath.isDirectory, file->arg.findPath.result);
++            }
              return FS_RESULT_FAILURE;
          }
 -        for (i = 0; i < sPathCount; ++i) {
@@ -2928,7 +3206,7 @@ index 86660b9..03f2cd4 100644
              }
          }
          NitroPort_Log("[pak] findpath '%s' -> MISSING", file->arg.findPath.path);
-@@ -1511,7 +2004,6 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
+@@ -1511,7 +2016,6 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
              NitroPort_Log("[pak] openfast id %lu failed", (unsigned long)file->arg.openFileFast.file_id);
              return FS_RESULT_FAILURE;
          }
@@ -2936,7 +3214,7 @@ index 86660b9..03f2cd4 100644
          /* The archive hook runs before the SDK makes prop point at body
           * (FSi_ROMFAT_OpenFileFast does that when the command succeeds), so
           * the file's range is filled in where the SDK reads it. */
-@@ -1532,47 +2024,51 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
+@@ -1532,47 +2036,51 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
          }
          NitroPort_PakNoteRead(sKeep.data != NULL && file->body.file.fileId == sKeep.id && position >= sKeep.start &&
                                position - sKeep.start < sKeep.size);
@@ -3016,7 +3294,7 @@ index 86660b9..03f2cd4 100644
          if (sLogReads < 12) {
              sLogReads++;
              NitroPort_Log("[pak] read id %lu pos %lu len %lu -> %d", (unsigned long)file->body.file.fileId,
-@@ -1581,14 +2077,26 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
+@@ -1581,14 +2089,26 @@ FSResult NitroPort_PakArchiveProc(FSFile *file, FSCommandType command)
          sStatNanos += NitroPortPlatform_Nanoseconds() - start;
          sStatReads++;
          sStatBytes += length;
@@ -3309,10 +3587,10 @@ index 5d5c69a..6b348b7 100644
  
  static void make_flash(void)
 diff --git a/port/nitro/src/port_options.c b/port/nitro/src/port_options.c
-index a887a20..3649629 100644
+index a887a20..b9f850e 100644
 --- a/port/nitro/src/port_options.c
 +++ b/port/nitro/src/port_options.c
-@@ -1,86 +1,138 @@
+@@ -1,86 +1,144 @@
  /*
 - * The port's own settings (nitro_port_options.h): settings.txt beside the
 - * save, a "name value" line each.
@@ -3432,7 +3710,13 @@ index a887a20..3649629 100644
 +#endif
 +    },
 +    [NITRO_OPT_ACCENT_THEME]       = { "accent_theme",       TAG_ACCENT_THEME,       NITRO_ACCENT_COUNT, NITRO_ACCENT_DEFAULT },
-+    [NITRO_OPT_LIVESYNC_AUTOSTART] = { "livesync_autostart", TAG_LIVESYNC_AUTOSTART, 2, 0 },
++    [NITRO_OPT_LIVESYNC_AUTOSTART] = { "livesync_autostart", TAG_LIVESYNC_AUTOSTART, 2,
++#if defined(PORT_LIVESYNC_DEFAULT) && PORT_LIVESYNC_DEFAULT
++                                       1
++#else
++                                       0
++#endif
++    },
 +    [NITRO_OPT_AUTO_FAST_FORWARD]  = { "auto_fast_forward",  TAG_AUTO_FAST_FORWARD,  2, 0 },
  };
  
@@ -3510,7 +3794,7 @@ index a887a20..3649629 100644
  }
  
  const char *NitroPort_GameFile(void)
-@@ -112,59 +164,127 @@ static void Ready(void)
+@@ -112,59 +170,127 @@ static void Ready(void)
      sReady = 1;
  }
  
@@ -3665,7 +3949,7 @@ index a887a20..3649629 100644
      remove(path);
      if (rename(temp, path) != 0) {
          remove(temp);
-@@ -173,18 +293,169 @@ static int Write(const char *path)
+@@ -173,18 +299,169 @@ static int Write(const char *path)
      return 1;
  }
  
@@ -3839,7 +4123,7 @@ index a887a20..3649629 100644
          return 0;
      }
      while (fgets(line, sizeof(line), f) != NULL) {
-@@ -193,7 +464,6 @@ int NitroPort_OptionsLoad(const char *path)
+@@ -193,7 +470,6 @@ int NitroPort_OptionsLoad(const char *path)
  
          if (strncmp(line, "game_file", 9) == 0 && (line[9] == ' ' || line[9] == '\t' || line[9] == '\r' ||
                                                      line[9] == '\n' || line[9] == '\0')) {
@@ -3847,7 +4131,7 @@ index a887a20..3649629 100644
              char *v = line + 9, *e;
  
              while (*v == ' ' || *v == '\t') {
-@@ -204,51 +474,46 @@ int NitroPort_OptionsLoad(const char *path)
+@@ -204,51 +480,46 @@ int NitroPort_OptionsLoad(const char *path)
                  *--e = '\0';
              }
              snprintf(sGameFile, sizeof(sGameFile), "%s", v);
@@ -3922,7 +4206,7 @@ index a887a20..3649629 100644
  }
  
  int NitroPort_OptionsSave(void)
-@@ -256,10 +521,283 @@ int NitroPort_OptionsSave(void)
+@@ -256,10 +527,283 @@ int NitroPort_OptionsSave(void)
      if (!sDirty || sPath[0] == '\0') {
          return 1;
      }

@@ -241,7 +241,7 @@ install-3ds: 3ds
 3ds-vol3: nds 3ds-vol3-cia
 
 install-3ds-vol3: 3ds-vol3
-	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install build/cia-variants/boundless-vol3/boundless-vol3.cia --host "$(NSA_HOST)"
+	python3 .agents/skills/install-to-3ds/scripts/nsa_tool.py install build/cia-variants/boundless-vol3/bb2_vol3$(if $(filter 1,$(LOCAL_3D_BGS)),_3d).cia --host "$(NSA_HOST)"
 
 resident-test:
 	$(PORT_ENV) python3 tools/port/build_resident_test.py
@@ -386,7 +386,7 @@ audit-contrast:
 
 BASE_URL      ?= $(CIA_BASE_URL)
 RELEASE_FLAGS ?= $(CIA_FLAGS)
-PUBLIC_RELEASE_ENV := env -u BOUNDLESS_LOCAL_EXTENSION -u BOUNDLESS_LOCAL_3D_BGS -u LOCAL_FEATURES_MK LOCAL_3D_BGS=0
+PUBLIC_RELEASE_ENV := env -u BOUNDLESS_LOCAL_EXTENSION -u BOUNDLESS_LOCAL_3D_BGS -u LOCAL_FEATURES_MK LOCAL_3D_BGS=0 PUBLIC_RELEASE=1
 
 release-pages:
 	PYTHONPATH=. $(PYTHON) tools/release_cia.py --pages --chunk-mb 16 $(if $(BLACK2_ROM),--vanilla-rom "$(BLACK2_ROM)")

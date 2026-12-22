@@ -56,6 +56,7 @@ from cia_inputs import (
     load_recipe,
     parse_unique_id,
     validate_identity_uniqueness,
+    write_pak_v2,
 )
 
 CIA_DIR = ROOT / "3ds_port" / "game" / "cia"
@@ -456,6 +457,29 @@ def build_cia_tools(skip: bool) -> None:
     subprocess.run(["bash", str(script), str(CIA_TOOLS)], check=True)
 
 
+def resolve_build_variant(
+    *,
+    content_version: str | None = None,
+    compat_id: str | None = None,
+    variant_id: str | None = None,
+    game: str | None = None,
+) -> str:
+    """Return canonical telemetry build.variant:
+    'black-2', 'white-2', 'bb2_vol1', 'bb2_vol2', or 'bb2_vol3'.
+    """
+    tokens = " ".join(s.lower() for s in (content_version, compat_id, variant_id) if s)
+    if "vol3" in tokens:
+        return "bb2_vol3"
+    if "vol1" in tokens:
+        return "bb2_vol1"
+    if "vol2" in tokens:
+        return "bb2_vol2"
+    if compat_id is None and "boundless" not in tokens and "bb2" not in tokens:
+        game_tokens = " ".join(s.lower() for s in (game, variant_id) if s)
+        return "white-2" if "white" in game_tokens else "black-2"
+    return "bb2_vol2"
+
+
 def stage_romfs(
     pack: Path | None,
     manifest: Path | None,
@@ -464,6 +488,7 @@ def stage_romfs(
     save_dir: str | None = None,
     compat_id: str | None = None,
     compat_version: str | None = None,
+    build_variant: str | None = None,
 ) -> Path | None:
     if pack is None:
         die("a standalone CIA requires a pack and manifest")
@@ -481,6 +506,8 @@ def stage_romfs(
         (ROMFS / "save_dir.txt").write_text(save_dir.rstrip("/") + "\n", encoding="utf-8")
     if compat_id and compat_version:
         (ROMFS / "compat_version.txt").write_text(f"{compat_id} {compat_version}\n", encoding="utf-8")
+    if build_variant:
+        (ROMFS / "build_variant.txt").write_text(build_variant.strip() + "\n", encoding="utf-8")
     pinned_sha1 = (expected_rom_sha1 or ROM_SHA1[game]).lower()
     (ROMFS / "rom_sha1.txt").write_text(pinned_sha1 + "\n", encoding="utf-8")
     (ROMFS / "README.txt").write_text(
@@ -501,17 +528,18 @@ def pack_rom_bytes(
     pak_filename: str,
     rom_sha1: str,
 ) -> tuple[Path, Path]:
-    """Build a canonical v1 .pak and manifest.json directly from patched ROM bytes."""
+    """Build a locality-ordered BW2PAK v2 .pak and manifest.json directly from patched ROM bytes."""
     entries = parse_nitrofs(rom_bytes)
     files = [
         (entry["id"], rom_bytes[entry["offset"]:entry["offset"] + entry["size"]])
         for entry in entries
     ]
+    path_by_id = {entry["id"]: entry["path"] for entry in entries}
     out_dir.mkdir(parents=True, exist_ok=True)
     pack_path = out_dir / pak_filename
     manifest_path = out_dir / "manifest.json"
     with pack_path.open("wb") as handle:
-        write_pak(handle, files, build_id=build_id, rom_sha1=rom_sha1)
+        write_pak_v2(handle, files, build_id=build_id, rom_sha1=rom_sha1, path_by_id=path_by_id)
     manifest_path.write_text(manifest_text(rom_sha1, entries), encoding="utf-8")
     return pack_path, manifest_path
 
@@ -1541,6 +1569,13 @@ def main() -> None:
                     banner_source_rom = OUT / "patched-source.nds"
                     banner_source_rom.write_bytes(patch_result["patched_bytes"])
 
+                build_variant = resolve_build_variant(
+                    content_version=recipe.get("content_version") if recipe is not None else None,
+                    compat_id=compat_id,
+                    variant_id=identity.get("variant_id"),
+                    game=game,
+                )
+                inputs["build_variant"] = build_variant
                 romfs = stage_romfs(
                     pack,
                     manifest,
@@ -1549,6 +1584,7 @@ def main() -> None:
                     save_dir=identity["save_dir"],
                     compat_id=compat_id,
                     compat_version=compat_version,
+                    build_variant=build_variant,
                 )
                 if not args.no_hd_intro:
                     import remaster_intro_video

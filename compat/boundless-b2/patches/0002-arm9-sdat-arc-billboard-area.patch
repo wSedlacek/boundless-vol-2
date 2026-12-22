@@ -1,24 +1,26 @@
 diff --git a/src/gfl/archive/archive_arc_tool.c b/src/gfl/archive/archive_arc_tool.c
-index d137f1d..c6e0835 100644
+index d137f1d..9fbda15 100644
 --- a/src/gfl/archive/archive_arc_tool.c
 +++ b/src/gfl/archive/archive_arc_tool.c
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,8 @@
  #include "gfl/gfl_gf_standard.h"
  #include "gfl/heap/heap.h"
  #include "nitro/fs.h"
 +#include "bb2_pml.h"
++#include <stdlib.h>
  
  // A NARC starts with a header whose size is at offset 0xc. The blocks follow it: FATB, the start and end of each file
  // in FIMG, then FNTB and FIMG. Each block starts with its magic and size
-@@ -27,6 +28,7 @@ struct ArcTool {
+@@ -27,6 +29,8 @@ struct ArcTool {
      u32 fimgOffset;
      u16 fatbOffset;
      u16 fileCount;
 +    u32 arcId;
++    NarcFATBEntry *fatbCache;
  };
  
  typedef struct {
-@@ -61,6 +63,7 @@ void GFL_ArcSystemInit(const char **paths, u32 count) {
+@@ -61,6 +65,7 @@ void GFL_ArcSystemInit(const char **paths, u32 count) {
  static void GFL_ArcSystemReadImpl(void *dest, u32 arcId, u32 fileId, u32 offset, u32 size) {
      FSFile file;
  
@@ -26,7 +28,7 @@ index d137f1d..c6e0835 100644
      GFL_ArcSystemInitArcHandle(&file, arcId);
      size = ArchiveMoveImageTop(&file, fileId, offset, size);
      FS_ReadFile(&file, dest, size);
-@@ -72,6 +75,7 @@ static void *GFL_ArcSystemReadHeapNewImpl(u32 arcId, u32 fileId, HeapID heapId,
+@@ -72,6 +77,7 @@ static void *GFL_ArcSystemReadHeapNewImpl(u32 arcId, u32 fileId, HeapID heapId,
      u32 dataSize;
      void *data;
  
@@ -34,7 +36,7 @@ index d137f1d..c6e0835 100644
      GFL_ArcSystemInitArcHandle(&file, arcId);
      dataSize = ArchiveMoveImageTop(&file, fileId, offset, size);
      data = GFL_HeapAllocate(heapId, dataSize, FALSE, sArcFileName, 187);
-@@ -265,6 +269,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
+@@ -265,6 +271,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
      FSFile file;
      u32 size;
  
@@ -42,7 +44,7 @@ index d137f1d..c6e0835 100644
      GFL_ArcSystemInitArcHandle(&file, arcId);
      size = ArchiveMoveImageTop(&file, fileId, 0, 0);
      FS_CloseFile(&file);
-@@ -274,6 +279,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
+@@ -274,6 +281,7 @@ u32 GFL_ArcSystemGetDataLength(u32 arcId, u32 fileId) {
  ArcTool *GFL_ArcSystemCreateFileHandle(u32 arcId, HeapID heapId) {
      ArcTool *handle = GFL_HeapAllocate(heapId, sizeof(ArcTool), FALSE, sArcFileName, 521);
  
@@ -50,7 +52,7 @@ index d137f1d..c6e0835 100644
      GFL_ArcSystemInitArcHandle(&handle->file, arcId);
      GFL_ArcToolInit(handle);
      return handle;
-@@ -282,6 +288,7 @@ ArcTool *GFL_ArcSystemCreateFileHandle(u32 arcId, HeapID heapId) {
+@@ -282,6 +290,7 @@ ArcTool *GFL_ArcSystemCreateFileHandle(u32 arcId, HeapID heapId) {
  ArcTool *GFL_ArcSystemCreateMemoryHandle(void *data, u32 size, HeapID heapId) {
      ArcTool *handle = GFL_HeapAllocate(heapId, sizeof(ArcTool), FALSE, sArcFileName, 543);
  
@@ -58,10 +60,35 @@ index d137f1d..c6e0835 100644
      FS_InitFile(&handle->file);
      FS_CreateFileFromMemory(&handle->file, data, size);
      GFL_ArcToolInit(handle);
-@@ -305,6 +312,35 @@ static void GFL_ArcToolInit(ArcTool *handle) {
+@@ -303,9 +312,69 @@ static void GFL_ArcToolInit(ArcTool *handle) {
+     FS_SeekFile(&handle->file, fntbOffset + NARC_BLOCK_SIZE_OFFSET, FS_SEEK_SET);
+     FS_ReadFile(&handle->file, &fntbSize, 4);
      handle->fimgOffset = fntbOffset + fntbSize;
- }
-
++    handle->fatbCache = NULL;
++    if (handle->fileCount > 0u && handle->fileCount <= 8192u) {
++        size_t bytes = (size_t)handle->fileCount * sizeof(NarcFATBEntry);
++        NarcFATBEntry *cache = (NarcFATBEntry *)malloc(bytes);
++        if (cache != NULL) {
++            if (FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET, FS_SEEK_SET) &&
++                FS_ReadFile(&handle->file, cache, (s32)bytes) == (s32)bytes) {
++                handle->fatbCache = cache;
++            } else {
++                free(cache);
++            }
++        }
++    }
++}
++
++static inline void arc_read_fatb_entry(ArcTool *handle, u32 fileId, NarcFATBEntry *entry) {
++    if (handle->fatbCache != NULL) {
++        *entry = handle->fatbCache[fileId];
++        return;
++    }
++    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
++                FS_SEEK_SET);
++    FS_ReadFile(&handle->file, entry, sizeof(NarcFATBEntry));
++}
++
 +/* Read a run of small NARC members in two transfers. Remapped and oversized
 + * runs stay on the regular per-member path. */
 +bool bb2_arc_read_batch(ArcTool *arc, uint32_t first, Bb2ArcBatch *batch) {
@@ -69,10 +96,14 @@ index d137f1d..c6e0835 100644
 +    if (first >= arc->fileCount) return false;
 +    u32 count = arc->fileCount - first;
 +    if (count > BB2_ARC_BATCH_COUNT) count = BB2_ARC_BATCH_COUNT;
-+    u32 table = arc->fatbOffset + NARC_FATB_ENTRIES_OFFSET + first * sizeof(NarcFATBEntry);
 +    u32 bytes = count * sizeof(NarcFATBEntry);
-+    if (!FS_SeekFile(&arc->file, table, FS_SEEK_SET) ||
-+        FS_ReadFile(&arc->file, batch->entries, bytes) != (s32)bytes) return false;
++    if (arc->fatbCache != NULL) {
++        for (u32 i = 0; i < count; ++i) { batch->entries[i].start = arc->fatbCache[first + i].start; batch->entries[i].end = arc->fatbCache[first + i].end; }
++    } else {
++        u32 table = arc->fatbOffset + NARC_FATB_ENTRIES_OFFSET + first * sizeof(NarcFATBEntry);
++        if (!FS_SeekFile(&arc->file, table, FS_SEEK_SET) ||
++            FS_ReadFile(&arc->file, batch->entries, bytes) != (s32)bytes) return false;
++    }
 +
 +    u32 base = batch->entries[0].start;
 +    u32 end = base;
@@ -89,12 +120,17 @@ index d137f1d..c6e0835 100644
 +    batch->first = first;
 +    batch->count = count;
 +    return true;
-+}
-+
+ }
+ 
  void GFL_ArcToolFree(ArcTool *handle) {
++    if (handle->fatbCache != NULL) {
++        free(handle->fatbCache);
++        handle->fatbCache = NULL;
++    }
      FS_CloseFile(&handle->file);
      GFL_HeapFree(handle);
-@@ -314,6 +350,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
+ }
+@@ -314,12 +383,11 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
      NarcFATBEntry entry;
      void *data;
  
@@ -102,7 +138,14 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -331,6 +368,7 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &entry, sizeof(NarcFATBEntry));
++    arc_read_fatb_entry(handle, fileId, &entry);
+     FS_SeekFile(&handle->file, handle->fimgOffset + NARC_FIMG_DATA_OFFSET + entry.start, FS_SEEK_SET);
+     data = GFL_HeapAllocate(heapId, entry.end - entry.start, FALSE, sArcFileName, 619);
+     if (data != NULL) {
+@@ -331,12 +399,11 @@ void *GFL_ArcToolReadHeapNew(ArcTool *handle, u32 fileId, HeapID heapId) {
  void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
      NarcFATBEntry entry;
  
@@ -110,7 +153,14 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -344,6 +382,7 @@ void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &entry, sizeof(NarcFATBEntry));
++    arc_read_fatb_entry(handle, fileId, &entry);
+     FS_SeekFile(&handle->file, handle->fimgOffset + NARC_FIMG_DATA_OFFSET + entry.start, FS_SEEK_SET);
+     FS_ReadFile(&handle->file, dest, entry.end - entry.start);
+ }
+@@ -344,24 +411,26 @@ void GFL_ArcToolRead(ArcTool *handle, u32 fileId, void *dest) {
  u32 GFL_ArcToolGetDataLength(ArcTool *handle, u32 fileId) {
      NarcFATBEntry entry;
  
@@ -118,7 +168,13 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -356,6 +395,7 @@ u32 GFL_ArcToolGetDataLength(ArcTool *handle, u32 fileId) {
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &entry, sizeof(NarcFATBEntry));
++    arc_read_fatb_entry(handle, fileId, &entry);
+     return entry.end - entry.start;
+ }
+ 
  void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, void *dest) {
      u32 start;
  
@@ -126,7 +182,18 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -369,6 +409,7 @@ void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, voi
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &start, 4);
++    {
++        NarcFATBEntry entry;
++        arc_read_fatb_entry(handle, fileId, &entry);
++        start = entry.start;
++    }
+     FS_SeekFile(&handle->file, offset + (handle->fimgOffset + NARC_FIMG_DATA_OFFSET + start), FS_SEEK_SET);
+     FS_ReadFile(&handle->file, dest, size);
+ }
+@@ -369,24 +438,30 @@ void GFL_ArcToolReadRange(ArcTool *handle, u32 fileId, u32 offset, u32 size, voi
  void GFL_ArcToolCopyDataOffset(ArcTool *handle, u32 fileId, u32 *offset) {
      u32 start;
  
@@ -134,7 +201,17 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
-@@ -381,6 +422,7 @@ void GFL_ArcToolCopyDataOffset(ArcTool *handle, u32 fileId, u32 *offset) {
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &start, 4);
++    {
++        NarcFATBEntry entry;
++        arc_read_fatb_entry(handle, fileId, &entry);
++        start = entry.start;
++    }
+     *offset = handle->fimgOffset + NARC_FIMG_DATA_OFFSET + start;
+ }
+ 
  u32 GFL_ArcToolGetDataOffset(ArcTool *handle, u32 fileId) {
      u32 start;
  
@@ -142,6 +219,17 @@ index d137f1d..c6e0835 100644
      if (!(handle->fileCount > fileId)) {
          GFL_DebugAssertFailEx(sAssertNameAndFormat, 0, "DatCount=%d, DatID=%d", handle->fileCount, fileId);
      }
+-    FS_SeekFile(&handle->file, handle->fatbOffset + NARC_FATB_ENTRIES_OFFSET + fileId * sizeof(NarcFATBEntry),
+-                FS_SEEK_SET);
+-    FS_ReadFile(&handle->file, &start, 4);
++    {
++        NarcFATBEntry entry;
++        arc_read_fatb_entry(handle, fileId, &entry);
++        start = entry.start;
++    }
+     return handle->fimgOffset + NARC_FIMG_DATA_OFFSET + start;
+ }
+ 
 diff --git a/src/gfl/g3d/g3d_billboard.c b/src/gfl/g3d/g3d_billboard.c
 index ccae355bf..4aeb837fa 100644
 --- a/src/gfl/g3d/g3d_billboard.c

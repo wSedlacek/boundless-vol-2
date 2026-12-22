@@ -2376,13 +2376,15 @@ static void otel_ws_pump_conn(LsConn *conn, int isDedicated, int slot,
         WsStreamCtx w;
         char hello[384];
         int hlen;
+        const char *helloVar = NitroOtel_CanonicalBuildVariant(res.buildVariant, res.variant);
+        if (helloVar[0] == '\0') helloVar = res.variant;
         memset(&w, 0, sizeof(w));
         w.conn = conn;
         hlen = snprintf(hello, sizeof(hello),
                         "{\"type\":\"otel_hello\",\"protocol\":\"otlp/json-v1\","
                         "\"service\":\"%s\",\"version\":\"%s\",\"variant\":\"%s\",\"device\":\"%s\","
                         "\"build\":\"%s\",\"instanceId\":\"%s\"}",
-                        res.serviceName, res.serviceVersion, res.variant, res.deviceModel,
+                        res.serviceName, res.serviceVersion, helloVar, res.deviceModel,
                         res.buildProfile, res.instanceId);
         if (hlen < 0) hlen = 0;
         if ((size_t)hlen >= sizeof(hello)) hlen = (int)sizeof(hello) - 1;

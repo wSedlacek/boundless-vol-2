@@ -89,7 +89,7 @@ TARGETS = {
         'cxi': BUILD / 'replays/apps/boundless-vol3-debug.cxi',
         'elf': BUILD / 'project/black2-boundless-vol3/resident-debug/black2-resident.elf',
         'cia_dir': BUILD / 'cia-variants/boundless-vol3',
-        'cia_stem': 'boundless-vol3',
+        'cia_stem': 'bb2_vol3',
         'profile_rel': '3ds/pokebw-3ds/boundless-vol3',
         'sd_dir': AZAHAR_SDMC / '3ds/pokebw-3ds/boundless-vol3',
         'expected_save_size': SAVE_SIZE_VOL3,

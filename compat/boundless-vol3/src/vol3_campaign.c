@@ -33,6 +33,9 @@
 #include "system/game/game_field_event.h"
 #include "system/game/game_system.h"
 #include "system/net/net_game_comm.h"
+#ifdef __3DS__
+#include <nitro_port_otel.h>
+#endif
 #include "system/player/player_my_status.h"
 #include "system/save_data/save_data_bag.h"
 #include "system/save_data/save_data_box.h"
@@ -306,6 +309,9 @@ const fx32 *vol3_bw1_get_offset_table(u32 *out_count)
 
 bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, size_t err_buf_len)
 {
+#ifdef __3DS__
+    NitroPort_OtelSetBuildVariant("bb2_vol3");
+#endif
     if (compat_version_txt != NULL && compat_version_txt[0] != '\0') {
         size_t len = strlen(compat_version_txt);
         while (len > 0u &&

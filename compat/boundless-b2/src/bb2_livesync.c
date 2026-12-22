@@ -20,6 +20,22 @@
 #include <nitro_port_livesync.h>
 #ifdef __3DS__
 #include <nitro_port_otel.h>
+#include <nitro_port_speed.h>
+
+static uint8_t sOtelBuildVariantSynced;
+
+static void bb2_sync_otel_build_variant(void)
+{
+    NitroOtelResource res;
+    if (sOtelBuildVariantSynced) {
+        return;
+    }
+    sOtelBuildVariantSynced = 1u;
+    NitroPort_OtelGetResource(&res);
+    if (res.buildVariant[0] == '\0') {
+        NitroPort_OtelSetBuildVariant(bb2_is_vol2() ? "bb2_vol2" : "bb2_vol1");
+    }
+}
 #endif
 
 static uint8_t sExtShadowInit;
@@ -160,6 +176,10 @@ void LiveSyncExt_FillSnapshot(void *gameData, NitroLiveSyncSnapshot *out)
     const uint8_t *p;
     uint32_t i;
 
+#ifdef __3DS__
+    bb2_sync_otel_build_variant();
+#endif
+
     if (out != NULL) {
         out->levelCap = (uint8_t)bb2_get_level_cap(out->unovaBadgeMask);
         out->nuzlocke = bb2_nuzlocke_clause(0) ? 1u : 0u;
@@ -282,6 +302,19 @@ void LiveSyncExt_DiffWorks(void)
     const uint8_t *rgnv = bb2_ext_get_rgnv_buf(&rgnvLen);
     const uint8_t *hvar = bb2_ext_get_hvar_buf(&hvarLen);
     uint32_t i;
+
+#ifdef __3DS__
+    bb2_sync_otel_build_variant();
+    if (!NitroPort_LiveSyncIsEnabled() && !NitroPort_OtelIsVerbose()) {
+        return;
+    }
+    if (NitroPort_SpeedComposeEvery() > 1) {
+        static uint8_t sFfDiffTick;
+        if ((++sFfDiffTick & 3u) != 0u) {
+            return;
+        }
+    }
+#endif
 
     if (evnt == NULL || rgnf == NULL || rgnv == NULL || hvar == NULL ||
         evntLen < 0x180u || rgnfLen < 0x180u || rgnvLen < 0x240u || hvarLen < 0x80u) {

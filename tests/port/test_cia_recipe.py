@@ -924,11 +924,21 @@ class CiaRecipeTests(unittest.TestCase):
                     game="black2",
                     compat_id="boundless-b2",
                     compat_version="1.1.0-vol2",
+                    build_variant="bb2_vol1",
                 )
                 self.assertEqual(
                     (staged / "compat_version.txt").read_text(encoding="utf-8"),
                     "boundless-b2 1.1.0-vol2\n",
                 )
+                self.assertEqual(
+                    (staged / "build_variant.txt").read_text(encoding="utf-8"),
+                    "bb2_vol1\n",
+                )
+        self.assertEqual(build_cia.resolve_build_variant(content_version="1.1.0-vol1", compat_id="boundless-b2"), "bb2_vol1")
+        self.assertEqual(build_cia.resolve_build_variant(content_version="1.1.0-vol2", compat_id="boundless-b2"), "bb2_vol2")
+        self.assertEqual(build_cia.resolve_build_variant(content_version="3.0.0-alpha1", compat_id="boundless-vol3"), "bb2_vol3")
+        self.assertEqual(build_cia.resolve_build_variant(variant_id="black2", game="black2"), "black-2")
+        self.assertEqual(build_cia.resolve_build_variant(variant_id="white2", game="white2"), "white-2")
 
     @mock.patch.object(build_cia, "boundless_scene", mock.Mock(return_value=None))
     def test_checkpoint_rsf_savedata_size_and_repackage_upgrade(self):

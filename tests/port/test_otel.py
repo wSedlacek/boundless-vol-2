@@ -158,6 +158,7 @@ int main(void)
     strcpy(res.serviceNamespace, "pokebw-3ds");
     strcpy(res.instanceId, "0123456789abcdef");
     strcpy(res.variant, "boundless-b2");
+    strcpy(res.buildVariant, "bb2_vol2");
     strcpy(res.deviceModel, "New 3DS");
     strcpy(res.buildProfile, "release");
     strcpy(res.pakSource, "romfs");
@@ -432,6 +433,32 @@ int main(void)
     assert(NitroOtel_WriteContextJson(buf_write, &b, &octx) == 0);
     emit("CTX", &b);
 
+    {
+        NitroOtelResource v3res = res;
+        strcpy(v3res.variant, "bb2_vol3");
+        v3res.buildVariant[0] = '\0';
+        assert(NitroOtel_WriteLogsJson(buf_write, &b, &v3res, &octx, logs, 1) == 0);
+        emit("LOGS_VOL3", &b);
+
+        NitroOtelResource v1res = res;
+        strcpy(v1res.variant, "boundless-b2");
+        strcpy(v1res.buildVariant, "bb2_vol1");
+        assert(NitroOtel_WriteLogsJson(buf_write, &b, &v1res, &octx, logs, 1) == 0);
+        emit("LOGS_VOL1", &b);
+
+        NitroOtelResource vanRes = res;
+        strcpy(vanRes.variant, "black2");
+        vanRes.buildVariant[0] = '\0';
+        assert(NitroOtel_WriteLogsJson(buf_write, &b, &vanRes, &octx, logs, 1) == 0);
+        emit("LOGS_BLACK2", &b);
+
+        NitroOtelResource w2Res = res;
+        strcpy(w2Res.variant, "white2");
+        w2Res.buildVariant[0] = '\0';
+        assert(NitroOtel_WriteLogsJson(buf_write, &b, &w2Res, &octx, logs, 1) == 0);
+        emit("LOGS_WHITE2", &b);
+    }
+
     free(b.data);
     return 0;
 }
@@ -471,9 +498,30 @@ int main(void)
         self.assertEqual(res_attrs['host.arch'], 'arm32')
         self.assertEqual(res_attrs['device.manufacturer'], 'Nintendo')
         self.assertEqual(res_attrs['device.model.identifier'], 'KTR')
-        self.assertEqual(res_attrs['process.executable.name'], 'boundless-b2.elf')
-        self.assertEqual(res_attrs['game.variant'], 'boundless-b2')
+        self.assertEqual(res_attrs['process.executable.name'], 'bb2_vol2.elf')
+        self.assertEqual(res_attrs['game.variant'], 'bb2_vol2')
+        self.assertEqual(res_attrs['build.variant'], 'bb2_vol2')
         self.assertEqual(res_attrs['storage.pak.source'], 'romfs')
+
+        v3_attrs = otel_tool.attrs_to_dict(by_tag['LOGS_VOL3']['resourceLogs'][0]['resource']['attributes'])
+        self.assertEqual(v3_attrs['game.variant'], 'bb2_vol3')
+        self.assertEqual(v3_attrs['build.variant'], 'bb2_vol3')
+        self.assertEqual(v3_attrs['process.executable.name'], 'bb2_vol3.elf')
+
+        v1_attrs = otel_tool.attrs_to_dict(by_tag['LOGS_VOL1']['resourceLogs'][0]['resource']['attributes'])
+        self.assertEqual(v1_attrs['game.variant'], 'bb2_vol1')
+        self.assertEqual(v1_attrs['build.variant'], 'bb2_vol1')
+        self.assertEqual(v1_attrs['process.executable.name'], 'bb2_vol1.elf')
+
+        b2_attrs = otel_tool.attrs_to_dict(by_tag['LOGS_BLACK2']['resourceLogs'][0]['resource']['attributes'])
+        self.assertEqual(b2_attrs['game.variant'], 'black-2')
+        self.assertEqual(b2_attrs['build.variant'], 'black-2')
+        self.assertEqual(b2_attrs['process.executable.name'], 'black-2.elf')
+
+        w2_attrs = otel_tool.attrs_to_dict(by_tag['LOGS_WHITE2']['resourceLogs'][0]['resource']['attributes'])
+        self.assertEqual(w2_attrs['game.variant'], 'white-2')
+        self.assertEqual(w2_attrs['build.variant'], 'white-2')
+        self.assertEqual(w2_attrs['process.executable.name'], 'white-2.elf')
         self.assertEqual(res_attrs['telemetry.sdk.name'], 'nitro-otel-c')
         self.assertEqual(res_attrs['telemetry.sdk.version'], TEST_COMMIT_HASH)
         self.assertEqual(rl['scopeLogs'][0]['scope']['version'], TEST_COMMIT_HASH)
@@ -789,6 +837,8 @@ int main(void)
 
         # Legacy logging & perf text dumps removed from resident runtime
         self.assertIn('NitroPort_OtelInit(', p0008)
+        self.assertIn('NitroPort_OtelSetBuildVariant(', p0008)
+        self.assertIn('romfs:/build_variant.txt', p0008)
         self.assertIn('NitroPort_OtelRecordPerfWindow(&win)', p0008)
         self.assertIn('"bw2.game.stall"', p0008)
         self.assertIn('"bw2.port.stall"', p0008)

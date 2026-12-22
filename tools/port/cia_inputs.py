@@ -251,6 +251,76 @@ def get_stock_identity(game: str = "black2") -> dict:
     return dict(STOCK_IDENTITIES[game])
 
 
+# Telemetry-backed hot locality tiers for BW2PAK v2 physical layout:
+# clusters hot audio/metadata/overworld archives contiguously at the front
+# so SDMMC/RomFS read-ahead hits neighboring hot blocks, while pushing large
+# one-shot FMV/cutscene archives to the tail.
+VERSION_V2 = 2
+HOT_LOCALITY_ORDER: dict[str, int] = {
+    path: idx
+    for idx, path in enumerate((
+        "swan_sound_data.sdat",
+        "a/0/0/2", "a/0/0/4", "a/0/0/6", "a/0/0/8", "a/0/0/9", "a/0/0/3",
+        "a/0/1/3", "a/0/1/6", "a/0/1/8", "a/0/1/9",
+        "a/0/4/8", "a/0/4/7", "a/0/1/4", "a/0/1/1", "a/1/7/4", "a/1/7/5",
+        "a/2/2/5", "a/2/2/6", "a/0/7/4", "a/0/8/2", "a/0/2/7", "a/0/2/6",
+        "a/0/2/3", "a/0/5/6", "a/0/6/0", "a/0/6/8", "a/0/7/7", "a/1/2/6",
+        "a/0/2/5", "a/0/8/7", "a/0/6/5", "a/0/2/1",
+    ))
+}
+COLD_LOCALITY_PATHS: frozenset[str] = frozenset(("a/1/5/8", "a/1/3/2", "a/2/0/2"))
+
+
+def _locality_key(file_id: int, rel_path: str | None) -> tuple[int, int, int]:
+    if rel_path is not None:
+        norm = rel_path.lstrip("/")
+        if norm in HOT_LOCALITY_ORDER:
+            return (0, HOT_LOCALITY_ORDER[norm], file_id)
+        if norm in COLD_LOCALITY_PATHS:
+            return (2, 0, file_id)
+    return (1, 0, file_id)
+
+
+def write_pak_v2(handle, files, *, build_id: str, rom_sha1: str, path_by_id: dict[int, str], progress=None) -> int:
+    """Write a locality-clustered BW2PAK v2 archive (index sorted by ascending ID;
+    payloads ordered by hot-locality tiers, 4-byte aligned, zero gaps)."""
+    files = sorted(files, key=lambda item: item[0])
+    ids = [file_id for file_id, _ in files]
+    if any(type(i) is not int or not 0 <= i <= 0xFFFFFFFF for i in ids) or len(set(ids)) != len(ids):
+        raise ValueError("NitroFS file IDs must be unique 32-bit integers")
+    raw_bid = build_id.encode("utf-8")
+    if not raw_bid or len(raw_bid) > 32 or b"\0" in raw_bid:
+        raise ValueError(f"Invalid build ID: {build_id!r}")
+    bid_bytes = raw_bid.ljust(32, b"\0")
+    sha_bytes = bytes.fromhex(rom_sha1)
+    if len(sha_bytes) != 20:
+        raise ValueError("Source ROM SHA-1 must be 40 hex chars")
+    physical_files = sorted(files, key=lambda item: _locality_key(item[0], path_by_id.get(item[0])))
+    count = len(files)
+    offset = (HEADER.size + ENTRY.size * count + 3) & ~3
+    offset_by_id: dict[int, int] = {}
+    for fid, data in physical_files:
+        offset_by_id[fid] = offset
+        offset = (offset + len(data) + 3) & ~3
+    index = [(fid, offset_by_id[fid], len(data)) for fid, data in files]
+    written = HEADER.size
+    handle.write(HEADER.pack(MAGIC, VERSION_V2, bid_bytes, sha_bytes, count))
+    for record in index:
+        handle.write(ENTRY.pack(*record))
+        written += ENTRY.size
+    for n, (fid, data) in enumerate(physical_files):
+        off = offset_by_id[fid]
+        handle.write(b"\0" * (off - written))
+        handle.write(data)
+        written = off + len(data)
+        aligned = (written + 3) & ~3
+        handle.write(b"\0" * (aligned - written))
+        written = aligned
+        if progress is not None:
+            progress(n + 1, count)
+    return written
+
+
 def inspect_pack(pack, manifest, game="black2", expected_rom_sha1=None):
     pack, manifest = Path(pack), Path(manifest)
     if game not in ROM_SHA1:
@@ -286,21 +356,28 @@ def inspect_pack(pack, manifest, game="black2", expected_rom_sha1=None):
             raise ValueError("truncated pack header")
         magic, version, build, rom, count = HEADER.unpack(raw)
         expected_build = f"{game}-nitrofs-1".encode().ljust(32, b"\0")
-        if magic != MAGIC or version != VERSION or build != expected_build or rom.hex().lower() != want_sha1:
+        if magic != MAGIC or version not in (VERSION, 2) or build != expected_build or rom.hex().lower() != want_sha1:
             raise ValueError("pack format/build/source ROM does not match the selected game")
         if count != len(sizes) or HEADER.size + count * ENTRY.size > total:
             raise ValueError("pack index does not match the manifest")
-        cursor = (HEADER.size + count * ENTRY.size + 3) & ~3
+        data_start = (HEADER.size + count * ENTRY.size + 3) & ~3
         previous = -1
+        records = []
         for _ in range(count):
             raw = stream.read(ENTRY.size)
             if len(raw) != ENTRY.size:
                 raise ValueError("truncated pack index")
             index, offset, size = ENTRY.unpack(raw)
-            if index <= previous or sizes.get(index) != size or offset != cursor or offset + size > total:
+            if index <= previous or sizes.get(index) != size or (offset & 3) != 0 or offset < data_start or offset + size > total:
+                raise ValueError("pack index has missing, overlapping, unsorted or mismatched files")
+            records.append((index, offset, size))
+            previous = index
+        ordered = records if version == VERSION else sorted(records, key=lambda r: r[1])
+        cursor = data_start
+        for _, offset, size in ordered:
+            if offset != cursor:
                 raise ValueError("pack index has missing, overlapping, unsorted or mismatched files")
             cursor = (offset + size + 3) & ~3
-            previous = index
         if cursor != total:
             raise ValueError("pack has truncated padding or unexpected trailing data")
     return {
