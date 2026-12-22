@@ -1010,9 +1010,10 @@ export default [
   [
     '@media (max-width: 820px)',
     [
+      // Top left is the only corner clear of city and route markers in every region.
       [
         '.wm-zoom-ctl',
-        'absolute right-2.5 bottom-3 z-4 flex flex-col rounded-[6px] overflow-hidden [background:rgba(9,_12,_20,_0.82)] [border:1px_solid_rgba(255,_255,_255,_0.14)] [box-shadow:var(--shadow-popover)]',
+        'absolute left-1.5 top-1.5 z-4 flex flex-col rounded-[6px] overflow-hidden [background:rgba(9,_12,_20,_0.82)] [border:1px_solid_rgba(255,_255,_255,_0.14)] [box-shadow:var(--shadow-popover)]',
       ],
       [
         '.wm-zoom-ctl button',
