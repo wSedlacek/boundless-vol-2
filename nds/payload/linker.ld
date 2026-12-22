@@ -1,11 +1,14 @@
+INCLUDE nds/include/bw2_thumb.ld
 ENTRY(Hook_BattleScan_GetClientID)
 /* The permanent hooks can execute while another overlay owns this RAM. */
 NOCROSSREFS_TO(.ai_vm .text .rodata .data)
 SECTIONS {
-    /* Only code entered from the trainer VM belongs here. The original
-       32-byte BSS remains at its old address as zero-filled image data. */
+    /* Only code that needs an AI client belongs here: OV170 loads with the
+       battle view, except in WiFi battles. The original 32-byte BSS remains
+       at its old address as zero-filled image data. */
     .ai_vm 0x02181EE0 : {
         KEEP(*(.ai_vm))
+        *(.ai_vm_rodata)
         . = ALIGN(4);
     }
     ASSERT(. <= 0x021922C0, "AI VM overlaps overlay 29")
@@ -179,8 +182,8 @@ B2_GFL_BitmapFillArea_FN     = 0x020470F9;
 B2_PaletteFade_WriteData_FN  = 0x02026E65;
 B2_OV168_GetPaletteFade_FN   = 0x021E00B9;
 B2_OV168_GetBattleType_FN    = 0x021E00F9;
-B2_PokePara_GetParam_BI_FN   = 0x0201CCF9;
-B2_PokePara_IsShiny_BI_FN    = 0x0201CDAD;
+B2_PokePara_GetParam_BI_FN   = B2_PokePara_GetParam;
+B2_PokePara_IsShiny_BI_FN    = B2_PokePara_IsShiny;
 B2_TextRendererDrawToBitmap_FN = 0x02021CFD;
 B2_FontGetBlockWidth_FN      = 0x02022889;
 B2_PaletteFade_LoadFromVRAM_FN = 0x02026F7D;
@@ -195,7 +198,7 @@ B2_CLACT_LoadCellAnims_FN    = 0x0204BDE1;
 B2_CLACT_FreeCellAnims_FN    = 0x0204BE65;
 
 /* Direct Thumb BL symbols for hot OV12 / OV36 / ARM9 overworld helpers */
-B2_GFL_HeapAlloc_FN          = 0x0203A1FD;
+B2_GFL_HeapAlloc_FN          = B2_GFL_HeapAllocate;
 B2_G3D_ResLoad_FN            = 0x02049385;
 B2_G3D_ResFree_FN            = 0x02049405;
 B2_G3D_ResSetup_FN           = 0x020494AD;
@@ -243,40 +246,40 @@ B2_ActorSave_IterSave_FN     = 0x0200FDD9;
 B2_ActorSave_SaveOne_FN      = 0x0200FBE5;
 B2_ActorSave_IterLoad_FN     = 0x0200FE11;
 B2_ActorSave_LoadOne_FN      = 0x0200FC85;
-B2_OW_GameSys_GetData_FN     = 0x02016AD9;
-B2_OW_PokePara_GetParam_FN   = 0x0201CCF9;
+B2_OW_GameSys_GetData_FN     = B2_GameSys_GetGameData;
+B2_OW_PokePara_GetParam_FN   = B2_PokePara_GetParam;
 B2_OW_PokePara_Decrypt_FN    = 0x0201CC0D;
 B2_OW_PokePara_Encrypt_FN    = 0x0201CC4D;
 B2_EncounterSystem_Create_FN = 0x021A1641;
 B2_Field_GetPlayerStateZoneID_FN = 0x021804D9;
 B2_IsPosOccupiedByActor_FN   = 0x021A278D;
 B2_OW_PokeParty_FirstReady_FN = 0x0201FEE9;
-B2_OW_PokeParty_GetPkm_FN    = 0x0201FF09;
-B2_OW_EventWork_GetPtr_FN    = 0x02019295;
-B2_OW_HID_Pressed_FN         = 0x0203DEFD;
-B2_OW_Field_CanMenu_FN       = 0x02027ACD;
-B2_OW_RTC_GetDate_FN         = 0x0204424D;
-B2_OW_SaveData_GetConfig_FN  = 0x02008DDD;
+B2_OW_PokeParty_GetPkm_FN    = B2_PokeParty_GetPkm;
+B2_OW_EventWork_GetPtr_FN    = B2_EventWork_GetWorkPtr;
+B2_OW_HID_Pressed_FN         = B2_GCTX_HIDGetPressedKeys;
+B2_OW_Field_CanMenu_FN       = B2_Field_CanOpenMenu;
+B2_OW_RTC_GetDate_FN         = B2_RTC_GetDate;
+B2_OW_SaveData_GetConfig_FN  = B2_SaveData_GetConfig;
 BB2_OW_ORIG_FIELD_TICK_SYM   = 0x01FFFE5D;
 B2_OW_RepelInactive_SYM      = 0x01FFFEED;
 
 /* Direct Thumb BL symbols for capture_swap.c ARM9 helpers */
-CS_GFL_HeapAllocMemory       = 0x0203A1FD;
-CS_GFL_HeapFreeMemory        = 0x0203A24D;
+CS_GFL_HeapAllocMemory       = B2_GFL_HeapAllocate;
+CS_GFL_HeapFreeMemory        = B2_GFL_HeapFree;
 CS_GMEVENT_Create            = 0x02016CB5;
 CS_GMEVENT_GetWork           = 0x02016EDD;
 CS_GMEVENT_CallEvent         = 0x02016D69;
 CS_GMEVENT_CallSubProc       = 0x02016E39;
 CS_EventCall_PokeList        = 0x020197D9;
 CS_PokeList_AllocParam       = 0x02034C55;
-CS_GameData_GetParty         = 0x0201735D;
+CS_GameData_GetParty         = OW_GameData_GetParty_FN;
 CS_GameData_GetBoxData       = 0x02017365;
-CS_GameData_GetSeason        = 0x020173AD;
+CS_GameData_GetSeason        = B2_GameData_GetSeason;
 CS_GameData_GetZukanSave     = 0x0200D191;
 CS_ZukanSave_GetFlag         = 0x0200D1AD;
-CS_PokeParty_GetPkmCount     = 0x0201FDF9;
+CS_PokeParty_GetPkmCount     = B2_PokeParty_GetPkmCount;
 CS_PokeParty_Add             = 0x0201FD6D;
-CS_PokeParty_GetMemberPointer = 0x0201FF09;
+CS_PokeParty_GetMemberPointer = B2_PokeParty_GetPkm;
 CS_PokeParty_SetMember       = 0x0201FF15;
 CS_PokeParty_SetSlotFlag     = 0x0202015D;
 CS_PokemonParam_GetPPP       = 0x0201D621;
@@ -284,13 +287,13 @@ CS_CheckEvolveSpecies        = 0x02020789;
 CS_BoxData_GetCurrentTray    = 0x0200795D;
 CS_BoxData_SearchEmptySlot   = 0x02007995;
 CS_BoxData_PutPokemon        = 0x02007795;
-CS_GFL_MsgDataCreate         = 0x0204875D;
-CS_GFL_MsgDataLoadStrbufNew  = 0x0204898D;
-CS_GFL_MsgDataDelete         = 0x020487D5;
-CS_GFL_StrBufFree            = 0x02048565;
+CS_GFL_MsgDataCreate         = B2_GFL_MsgDataCreate;
+CS_GFL_MsgDataLoadStrbufNew  = B2_GFL_MsgDataLoadStrbufNew;
+CS_GFL_MsgDataDelete         = B2_GFL_MsgDataDelete;
+CS_GFL_StrBufFree            = B2_GFL_StrBufFree;
 CS_WordSet_RegisterPokeNick  = 0x02024465;
 CS_WordSet_RegisterBoxName   = 0x0202470D;
-CS_GFL_WordSetFormatStrbuf   = 0x02024921;
+CS_GFL_WordSetFormatStrbuf   = B2_GFL_WordSetFormatStrbuf;
 CS_GFL_UI_CheckTouchOrKey    = 0x0203D555;
 CS_GFL_SoundBGMGetID         = 0x0200592D;
 CS_GFL_SoundBGMPlay          = 0x02005DF5;
@@ -300,3 +303,157 @@ CS_OV297_SubTick_Orig        = 0x021F4D29;
 CS_OV168_BtlYesNo_Setup      = 0x021EAA3D;
 CS_OV168_BtlYesNo_Tick       = 0x021EA4F5;
 CS_OV165_IsEgg_Orig          = 0x0219F4B9;
+
+/* bag_autosort.c */
+B2_BagSave_GetPocketPtr              = 0x020080FD;
+B2_BagSave_SortItemBlocks            = 0x020086C1;
+B2_PML_ItemArcHandleCreate           = 0x02026721;
+B2_PML_ItemArcHandleReadFile         = 0x0202672D;
+B2_PML_ItemGetParam                  = 0x02026821;
+B2_PML_ItemGetTMMoveID               = 0x02026AE5;
+B2_BB2_ItemGetTMBitMask              = 0x0221356F;
+B2_GFL_ArcSystemReadHeapNew          = 0x0204A935;
+B2_GFL_ArcToolFree                   = 0x0204AB0D;
+
+/* battle_info.c */
+B2_AL4_BattleViewGauge_Main          = 0x02221731;
+B2_AL4_BattleViewGauge_Exit          = 0x02221741;
+B2_AL4_GetMoveType                   = 0x0221183D;
+B2_OV167_GetTypePairEff              = 0x021BD1B1;
+B2_OV167_StartTargetSelect           = 0x021CEF95;
+B2_OV168_DrawMoveTiles               = 0x021ED81D;
+B2_OV168_DrawTargetPanels            = 0x021EDC59;
+B2_AppMenu_GetUINarcIdx              = 0x0202D7E1;
+B2_AppMenu_GetTypePlttFile           = 0x0202D7E5;
+B2_AppMenu_GetTypeCellFile           = 0x0202D7F9;
+B2_AppMenu_GetTypeAnimFile           = 0x0202D7FD;
+B2_GFL_ArcCreateHandle               = 0x0204AA31;
+B2_GFL_ArcFreeHandle                 = B2_GFL_ArcToolFree;
+B2_CLACT_UnitCreate                  = 0x0204BF1D;
+B2_CLACT_UnitDelete                  = 0x0204BF99;
+B2_CLACT_ActorCreate                 = 0x0204C041;
+B2_CLACT_ActorDelete                 = 0x0204C109;
+B2_CLACT_SetVisible                  = 0x0204C125;
+B2_CLACT_IsVisible                   = 0x0204C139;
+B2_CLACT_SetPos                      = 0x0204C141;
+B2_CLACT_GetPos                      = 0x0204C179;
+B2_CLACT_SetPalette                  = 0x0204C379;
+B2_OV167_GetCompetitor               = 0x0219BED5;
+B2_OV167_GetDexCaughtCount           = 0x0219BF89;
+B2_OV167_EnumSideMons                = 0x0219BFE5;
+B2_OV167_GetMonById                  = 0x0219D181;
+B2_OV167_CheckMainFlag               = 0x0219DAC5;
+B2_OV167_GetDarkGrassRate            = 0x021AF871;
+B2_OV167_CalcBallRate                = 0x021AF8C5;
+B2_OV167_GetSpecies                  = 0x021BAC45;
+B2_OV167_GetStatus                   = B2_GetBattleMonStatus_FN;
+B2_PML_PersonalGetParam              = B2_PML_PersonalGetParam_FN;
+B2_PassPower_ApplyCapture            = 0x02013839;
+B2_FX_Div                            = 0x02073DF1;
+B2_FX_Sqrt                           = 0x02073E29;
+B2_BmpWindow_GetBitmap_BI            = B2_BmpWindow_GetBitmap;
+B2_OV286_DrawItemQty_Orig            = 0x021F470D;
+B2_COL_LMUL                          = 0x022346E9;
+QT_BagSave_GetPocketPtr              = B2_BagSave_GetPocketPtr;
+QT_HID_GetPressedKeys                = B2_GCTX_HIDGetPressedKeys;
+QT_TP_GetPointTrg                    = 0x0203DAC9;
+QT_Snd_PlaySE                        = B2_Snd_PlaySE;
+QT_BG_LoadScreenReq                  = 0x02044F91;
+QT_BmpWindow_MakeTrans               = 0x02048245;
+QT_GFL_StrBufFree                    = B2_GFL_StrBufFree;
+QT_GFL_StrBufGetPtr                  = B2_GFL_StringBufGetStringPtr;
+QT_GFL_MsgDataCreate                 = B2_GFL_MsgDataCreate;
+QT_GFL_MsgDataDelete                 = B2_GFL_MsgDataDelete;
+QT_GFL_MsgDataLoadStrBuf             = B2_GFL_MsgDataLoadStrbufNew;
+QT_OV167_GetBag                      = 0x0219C955;
+QT_OV167_GetFoeAliveCount            = 0x0219D3F9;
+QT_OV167_ItemGetParam                = B2_ItemGetParam_FN;
+QT_OV167_ActionParam_SetItem         = 0x021BDB81;
+QT_OV167_CanThrowBallBlocked         = 0x021B4205;
+QT_OV167_ReserveItem                 = 0x021B4585;
+QT_OV167_ClearReservedItem           = 0x021B4639;
+QT_OV167_ClientChangeState           = 0x021B2169;
+QT_OV167_CloseRootMenu               = 0x021CF029;
+QT_OV167_CheckRootMenuResult         = 0x021CF031;
+QT_OV167_CommitBagItem               = 0x021CF915;
+QT_Col_StartRootMenu                 = 0x0223366D;
+QT_Col_Nuzlocke_CatchBlocked         = 0x02234275;
+
+/* battle_scan.c */
+NativePlayerClient                   = 0x021B9175;
+NativeMultiBattle                    = 0x0219BEED;
+NativePartySlot                      = 0x021F9AE1;
+NativeCanSwitch                      = 0x021FA0E1;
+NativeSwitchMessage                  = 0x021FA159;
+
+/* bw1_trainers.c */
+BB2_GFL_G3DManagerDeleteScene        = 0x02049F4D;
+BB2_GFL_G3DManagerGetActor           = 0x0204A5C1;
+BB2_G3DActor_EnableAnim              = 0x02049975;
+BB2_G3DActor_DisableAnim             = 0x02049995;
+BB2_IntroScene_PlayAnim              = 0x021A3ABD;
+BB2_IntroScene_IsAnimDone            = 0x021A3B01;
+BB2_ORIG_SKIN_LOOKUP                 = 0x022159B5;
+BB2_ARCSYS_SEEK_AND_SIZE             = 0x0204A871;
+
+/* difficulty_rules.c */
+B2_BattleClient_LoadAIItems          = 0x021B91B1;
+B2_BattleSetup_GetBattleType         = B2_OV167_GetCompetitor;
+B2_OV167_BattleMon_GetLevel          = B2_GetBattleMonStat_FN;
+B2_AL4_TrainerParty_Orig             = 0x02216AB9;
+B2_ArcTool_LoadData_3                = B2_GFL_ArcSystemReadHeapNew;
+
+/* mega_pokedex.c */
+B2_AL4_FormDescMsgId_Orig            = 0x021FE1CD;
+B2_AL4_RegDexForm_Orig               = 0x021FD275;
+B2_AL4_SetExtFormSeen                = 0x02204009;
+
+/* quick_save.c */
+B2_PrintQueue_Print                  = 0x02021C55;
+B2_WordSet_CreateDefault             = 0x020241D5;
+B2_WordSet_Free                      = 0x02024275;
+B2_WordSet_CopyPlayerName            = 0x020245A9;
+B2_BmpWindow_DrawFrame               = 0x02024E81;
+B2_BmpWindow_Transfer1               = QT_BmpWindow_MakeTrans;
+B2_BmpWindow_Transfer2               = 0x0204826D;
+B2_BmpWindow_Transfer3               = 0x020484D5;
+B2_OV12_EventSave_Update             = 0x02163B39;
+B2_OV12_Report_PrintMessage          = 0x02163F39;
+B2_OV12_Report_UpdatePrintQueue      = 0x02164111;
+B2_OV36_MsgBG_GetFont                = 0x0218799D;
+
+/* ui_themes.c */
+B2_GetUnpackedPaletteData            = 0x020602D9;
+B2_MedalBox_GetRank                  = 0x0200FA4D;
+B2_TC_InitRank                       = 0x021A9C81;
+B2_TC_LoadCardPalette                = 0x021A7CDD;
+B2_TC_GetFrontChar                   = 0x021A7EA1;
+B2_TC_GetFrontScreen                 = 0x021A7EB1;
+B2_TC_LoadBackScreen                 = 0x021A80D9;
+B2_PrintQueue_PrintColor             = 0x02021C7D;
+B2_GFL_BGSetScriptPalNum             = 0x0204566D;
+B2_GFL_BGQueueScriptLoad             = 0x02045B7D;
+B2_GFL_G3DManagerNewScene            = 0x02049E01;
+B2_GFL_BGLoadNCLRDefault             = 0x0204B0B9;
+B2_GFL_G2DIOReadFileById             = 0x0204B4E5;
+B2_GFL_G2DIOReadFileByArc            = 0x0204B601;
+B2_CLACT_LoadPlttDataFromArc         = 0x02215AB5;
+B2_CLACT_ResSetupPlttRange           = 0x0204D9F5;
+B2_BB2_InitArcHandle                 = 0x02215A51;
+
+/* party_rename.c */
+LaunchApp                            = 0x02016A99;
+TouchPressed                         = QT_TP_GetPointTrg;
+PartyFromSave                        = OW_GameData_GetParty_FN;
+B2_Status_HandleTouch                = 0x021B41E1;
+B2_GetProcManagerState               = 0x02016AD5;
+B2_NameEntryParam_Free               = 0x02165AE9;
+B2_Rename_GetSaveData                = B2_GameData_GetSaveData_FN;
+B2_GetTrainerGameInfo                = 0x0200C839;
+B2_SetupPokemonNameEntry             = 0x02165A4D;
+
+/* stability_fixes.c */
+B2_InitSaveBlkCallbacks              = 0x0203AD95;
+B2_EraseSave                         = 0x022043F9;
+B2_G3DActor_SetAnimFrame             = 0x020499E5;
+B2_FieldScriptEnv_GetScriptWork      = 0x02155185;

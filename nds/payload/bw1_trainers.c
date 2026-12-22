@@ -16,17 +16,17 @@
 #define BB2_SKIN_BW1                  2u
 
 #define BB2_INTRO_BUSY_FLAG           (*(volatile uint32_t*)0x0214B458u)
-#define BB2_GFL_G3DManagerDeleteScene ((fn_void_ptr_u32)0x02049F4Du)
-#define BB2_GFL_G3DManagerGetActor    ((fn_ptr_ptr_u32)0x0204A5C1u)
-#define BB2_G3DActor_EnableAnim       ((fn_void_ptr_u32)0x02049975u)
-#define BB2_G3DActor_DisableAnim      ((fn_void_ptr_u32)0x02049995u)
-#define BB2_IntroScene_PlayAnim       ((fn_void_ptr_u32)0x021A3ABDu)
-#define BB2_IntroScene_IsAnimDone     ((fn_u32_ptr)0x021A3B01u)
+BW2_THUMB(BB2_GFL_G3DManagerDeleteScene, fn_void_ptr_u32);
+BW2_THUMB(BB2_GFL_G3DManagerGetActor, fn_ptr_ptr_u32);
+BW2_THUMB(BB2_G3DActor_EnableAnim, fn_void_ptr_u32);
+BW2_THUMB(BB2_G3DActor_DisableAnim, fn_void_ptr_u32);
+BW2_THUMB(BB2_IntroScene_PlayAnim, fn_void_ptr_u32);
+BW2_THUMB(BB2_IntroScene_IsAnimDone, fn_u32_ptr);
 
 #define BB2_SKIN_RING8_ADDR           0x022164ACu
 #define BB2_SKIN_RING32_ADDR          0x022164F0u
-#define BB2_ORIG_SKIN_LOOKUP          ((fn_u32_4u32)0x022159B5u)
-#define BB2_ARCSYS_SEEK_AND_SIZE      ((fn_u32_ptr_3u32)0x0204A871u)
+BW2_THUMB(BB2_ORIG_SKIN_LOOKUP, fn_u32_4u32);
+BW2_THUMB(BB2_ARCSYS_SEEK_AND_SIZE, fn_u32_ptr_3u32);
 
 typedef struct {
     uint32_t arcId;

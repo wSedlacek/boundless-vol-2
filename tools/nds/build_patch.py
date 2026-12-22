@@ -2863,6 +2863,42 @@ def crc16_modbus(data: bytes) -> int:
     return crc
 
 
+# Only archives read by member ID. Keep streamed data and edited NARCs out.
+DEDUP_NARCS = (
+    'a/0/0/4', 'a/0/0/8', 'a/0/5/1', 'a/1/5/8', 'a/1/7/4',
+    'a/1/7/5', 'a/2/1/5', 'a/2/2/5', 'a/2/2/6',
+)
+
+
+def deduplicate_narc(raw: bytes) -> bytearray:
+    """Keep the original member IDs and name table, sharing identical GMIF spans."""
+    fat_size, count = struct.unpack_from('<II', raw, 0x14)
+    names = 0x10 + fat_size
+    image = names + struct.unpack_from('<I', raw, names + 4)[0]
+    if (raw[:4] != b'NARC' or raw[16:20] != b'BTAF' or fat_size != 12 + count * 8
+            or raw[names:names+4] != b'BTNF' or raw[image:image+4] != b'GMIF'
+            or image + struct.unpack_from('<I', raw, image + 4)[0] != len(raw)):
+        raise ValueError('Unexpected NARC block layout')
+    base = image + 8
+    packed = bytearray(raw[:base])
+    offsets = {}
+    for i in range(count):
+        entry = 28 + 8 * i
+        start, end = struct.unpack_from('<II', raw, entry)
+        if not start <= end <= len(raw) - base:
+            raise ValueError(f'Invalid NARC member {i}')
+        member = raw[base + start:base + end]
+        if member not in offsets:
+            offsets[member] = len(packed) - base
+            packed.extend(member)
+            packed.extend(bytes(-len(member) % 4))
+        offset = offsets[member]
+        struct.pack_into('<II', packed, entry, offset, offset + len(member))
+    struct.pack_into('<I', packed, 8, len(packed))
+    struct.pack_into('<I', packed, image + 4, len(packed) - image)
+    return packed
+
+
 def main():
     parser = argparse.ArgumentParser(description='Build Boundless Black 2 Vol. I Layer 1 ROM (with built-in opt-in Nuzlocke Challenge)')
     parser.add_argument('--out', default=None,
@@ -2934,6 +2970,11 @@ def main():
     rom_bb.files[sdat_fid] = build_ost_sdat(bytes(rom_bb.files[sdat_fid]), ost_c)
 
     print(f'\n=== Step 6: Save patched ROM to {out_rom} ===')
+    for name in DEDUP_NARCS:
+        raw = bytes(rom_bb.getFileByName(name))
+        packed = deduplicate_narc(raw)
+        rom_bb.setFileByName(name, packed)
+        print(f'  Deduplicated {name}: saved {len(raw) - len(packed):,} bytes')
     rom_bb.pad200 = bytes(rom_bb.pad200[:0x3E00])
     ntr_data = bytearray(rom_bb.save(updateDeviceCapacity=True))
 

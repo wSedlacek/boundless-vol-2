@@ -8,19 +8,19 @@
 
 typedef void (*fn_printq_print)(void*, void*, uint32_t, uint32_t, void*, void*);
 
-#define B2_PrintQueue_Print             ((fn_printq_print)0x02021C55u)
-#define B2_WordSet_CreateDefault        ((fn_ptr_u32)0x020241D5u)
-#define B2_WordSet_Free                 ((fn_void_ptr)0x02024275u)
-#define B2_WordSet_CopyPlayerName       ((fn_void_ptr_u32_ptr)0x020245A9u)
-#define B2_BmpWindow_DrawFrame          ((fn_void_ptr_3u32)0x02024E81u)
-#define B2_BmpWindow_Transfer1          ((fn_void_ptr)0x02048245u)
-#define B2_BmpWindow_Transfer2          ((fn_void_ptr)0x0204826Du)
-#define B2_BmpWindow_Transfer3          ((fn_void_ptr)0x020484D5u)
+BW2_THUMB(B2_PrintQueue_Print, fn_printq_print);
+BW2_THUMB(B2_WordSet_CreateDefault, fn_ptr_u32);
+BW2_THUMB(B2_WordSet_Free, fn_void_ptr);
+BW2_THUMB(B2_WordSet_CopyPlayerName, fn_void_ptr_u32_ptr);
+BW2_THUMB(B2_BmpWindow_DrawFrame, fn_void_ptr_3u32);
+BW2_THUMB(B2_BmpWindow_Transfer1, fn_void_ptr);
+BW2_THUMB(B2_BmpWindow_Transfer2, fn_void_ptr);
+BW2_THUMB(B2_BmpWindow_Transfer3, fn_void_ptr);
 
-#define B2_OV12_EventSave_Update        ((fn_u32_2ptr)0x02163B39u)
-#define B2_OV12_Report_PrintMessage     ((fn_void_ptr_u32)0x02163F39u)
-#define B2_OV12_Report_UpdatePrintQueue ((fn_u32_ptr)0x02164111u)
-#define B2_OV36_MsgBG_GetFont           ((fn_ptr_ptr)0x0218799Du)
+BW2_THUMB(B2_OV12_EventSave_Update, fn_u32_2ptr);
+BW2_THUMB(B2_OV12_Report_PrintMessage, fn_void_ptr_u32);
+BW2_THUMB(B2_OV12_Report_UpdatePrintQueue, fn_u32_ptr);
+BW2_THUMB(B2_OV36_MsgBG_GetFont, fn_ptr_ptr);
 
 #define REPORT_STATE_WAIT_PRINT     6u
 #define REPORT_STATE_WAIT_MESSAGE   0x0Eu

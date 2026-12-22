@@ -32,7 +32,7 @@ from tools.nds.build_patch import (
     load_dexnav_binaries, patch_pokedex_navbar_sprites, patch_mega_evolve_button,
     build_intro_white2_skin_bmds, build_intro_bw1_style_bmds,
     build_bw1_trainer_card_assets, build_bw1_mini_sprite_assets,
-    build_bw1_fly_assets,
+    build_bw1_fly_assets, DEDUP_NARCS, deduplicate_narc,
 )
 from tools.workspace import find_vanilla_black1
 from tools.nds.patch_features import (
@@ -388,8 +388,10 @@ def main():
                 if peer != oid and start >= ram + rsz_c + bss_c:
                     assert ram + exp_rsz <= start, f'AI VM overlaps overlay {peer}'
             for name, addr in syms.items():
-                if name.startswith('Hook_AI_Op') or name in ('Hook_AI_RecordChoice', 'Hook_AI_GuessAbility'):
-                    assert 0x02181EE0 <= addr < ram + exp_rsz, name
+                if name.startswith('Hook_AI_'):
+                    # The server applies Illusion in WiFi battles too, where OV 170 is never loaded.
+                    in_vm = 0x02181EE0 <= addr < ram + exp_rsz
+                    assert in_vm == (name != 'Hook_AI_InitIllusionDisguise'), name
         assert oid == oid_c and ram == ram_c and rsz == exp_rsz
         if oid == 140:
             bss_s = syms['__ov140_ext_bss_start']
@@ -539,6 +541,12 @@ def main():
             'a/2/7/3', 'a/2/8/2', 'a/2/8/3',
             'a/2/1/1', 'a/2/5/0', 'a/2/5/3', 'a/2/5/6', 'a/2/5/7', 'a/2/6/1',
         })
+    for name in DEDUP_NARCS:
+        original = bytes(r_col.getFileByName(name))
+        packed = r_enh.getFileByName(name)
+        assert packed == deduplicate_narc(original), f'{name} packing mismatch'
+        assert ndspy.narc.NARC(packed).files == ndspy.narc.NARC(original).files, f'{name} member mismatch'
+    expected_changed = sorted(expected_changed + list(DEDUP_NARCS))
     assert changed_vs_col == expected_changed, f'Unexpected changed files vs Collection: {changed_vs_col}'
 
     # Verify Pokédex 5-Tab NavBar Sprites (a/1/5/7[13, 28, 45]) in all builds

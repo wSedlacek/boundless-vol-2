@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import hashlib
+import mmap
 import io
 import os
 import platform
@@ -489,15 +490,18 @@ class HeadlessNDS:
             for ext in ('.srm', '.sav'):
                 (self.save_dir / (Path(self.rom_path).stem + ext)).write_bytes(sav_bytes)
 
-        self.rom_sha256 = hashlib.sha256(Path(self.rom_path).read_bytes()).hexdigest()
+        with open(self.rom_path, 'rb') as rom_file:
+            self.rom_sha256 = hashlib.file_digest(rom_file, 'sha256').hexdigest()
 
         info = RetroGameInfo()
         info.path = rom_path_b
         if not sysinfo.need_fullpath:
-            raw = Path(self.rom_path).read_bytes()
-            rom_bytes_buf = ctypes.create_string_buffer(raw, len(raw))
+            # Copy-on-write map: parallel workers share one page-cached ROM instead of 512 MB each.
+            with open(self.rom_path, 'rb') as rom_file:
+                rom_map = mmap.mmap(rom_file.fileno(), 0, access=mmap.ACCESS_COPY)
+            rom_bytes_buf = (ctypes.c_char * len(rom_map)).from_buffer(rom_map)
             info.data = ctypes.addressof(rom_bytes_buf)
-            info.size = len(raw)
+            info.size = len(rom_map)
         else:
             info.data = None
             info.size = 0

@@ -58,7 +58,7 @@ $(NDS_BUILD)/trampolines.o: nds/payload/trampolines.s
 .PHONY: force-payload-link payload vol2-abilities
 force-payload-link:
 
-$(NDS_BUILD)/payload.elf: $(PAYLOAD_OBJS) nds/payload/linker.ld force-payload-link
+$(NDS_BUILD)/payload.elf: $(PAYLOAD_OBJS) nds/payload/linker.ld nds/include/bw2_thumb.ld force-payload-link
 	$(ARM_LD) -T nds/payload/linker.ld $(PAYLOAD_OBJS) -o $@
 	@python3 -c 'import os,pathlib; pathlib.Path("$(NDS_BUILD)/payload-extension.txt").write_text(os.environ.get("BOUNDLESS_LOCAL_EXTENSION", ""))'
 
@@ -75,7 +75,7 @@ $(NDS_BUILD)/ov140_options.o: nds/overlays/ov140_options.c nds/include/bw2_addrs
 	@mkdir -p $(NDS_BUILD)
 	$(ARM_CC) $(NDS_CFLAGS) -c $< -o $@
 
-$(NDS_BUILD)/ov140_ext.elf: $(NDS_BUILD)/ov140_trampolines.o $(NDS_BUILD)/ov140_options.o nds/overlays/ov140_linker.ld
+$(NDS_BUILD)/ov140_ext.elf: $(NDS_BUILD)/ov140_trampolines.o $(NDS_BUILD)/ov140_options.o nds/overlays/ov140_linker.ld nds/include/bw2_thumb.ld
 	$(ARM_LD) -T nds/overlays/ov140_linker.ld $(NDS_BUILD)/ov140_trampolines.o $(NDS_BUILD)/ov140_options.o -o $@
 
 $(NDS_BUILD)/ov140_ext.bin: $(NDS_BUILD)/ov140_ext.elf

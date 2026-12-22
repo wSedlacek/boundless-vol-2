@@ -1,5 +1,13 @@
 #include "bw2_addrs.h"
 
+BW2_THUMB(B2_GetUnpackedPaletteData, fn_u32_2ptr);
+BW2_THUMB(B2_MedalBox_GetRank, fn_u32_ptr);
+BW2_THUMB(B2_TC_InitRank, fn_void_ptr);
+BW2_THUMB(B2_TC_LoadCardPalette, fn_void_ptr_2u32);
+BW2_THUMB(B2_TC_GetFrontChar, fn_u32_u32);
+BW2_THUMB(B2_TC_GetFrontScreen, fn_u32_u32);
+BW2_THUMB(B2_TC_LoadBackScreen, fn_void_ptr_u32);
+
 // ============================================================================
 // Feature: Runtime Black 2 / White 2 UI Theme Switch, White 2 Intro Skin Picker
 //          & 8-Color BGR555 Accent Theme (Backported from 3DS port -> DS)
@@ -8,16 +16,16 @@
 typedef void (*fn_void_clact_setup)(void*, uint32_t, void*, uint32_t, uint32_t, uint32_t, uint32_t);
 typedef void (*fn_printq_print_color)(void*, void*, uint32_t, uint32_t, void*, void*, uint32_t);
 
-#define B2_PrintQueue_PrintColor         ((fn_printq_print_color)0x02021C7Du)
-#define B2_GFL_BGSetScriptPalNum         ((fn_void_6u32)0x0204566Du)
-#define B2_GFL_BGQueueScriptLoad         ((fn_void_u32)0x02045B7Du)
-#define B2_GFL_G3DManagerNewScene        ((fn_u32_2ptr)0x02049E01u)
-#define B2_GFL_BGLoadNCLRDefault         ((fn_void_6u32)0x0204B0B9u)
-#define B2_GFL_G2DIOReadFileById         ((fn_ptr_4u32)0x0204B4E5u)
-#define B2_GFL_G2DIOReadFileByArc        ((fn_ptr_ptr_3u32)0x0204B601u)
-#define B2_CLACT_LoadPlttDataFromArc     ((fn_ptr_ptr_3u32)0x02215AB5u)
-#define B2_CLACT_ResSetupPlttRange       ((fn_void_clact_setup)0x0204D9F5u)
-#define B2_BB2_InitArcHandle             ((fn_void_ptr_u32)0x02215A51u)
+BW2_THUMB(B2_PrintQueue_PrintColor, fn_printq_print_color);
+BW2_THUMB(B2_GFL_BGSetScriptPalNum, fn_void_6u32);
+BW2_THUMB(B2_GFL_BGQueueScriptLoad, fn_void_u32);
+BW2_THUMB(B2_GFL_G3DManagerNewScene, fn_u32_2ptr);
+BW2_THUMB(B2_GFL_BGLoadNCLRDefault, fn_void_6u32);
+BW2_THUMB(B2_GFL_G2DIOReadFileById, fn_ptr_4u32);
+BW2_THUMB(B2_GFL_G2DIOReadFileByArc, fn_ptr_ptr_3u32);
+BW2_THUMB(B2_CLACT_LoadPlttDataFromArc, fn_ptr_ptr_3u32);
+BW2_THUMB(B2_CLACT_ResSetupPlttRange, fn_void_clact_setup);
+BW2_THUMB(B2_BB2_InitArcHandle, fn_void_ptr_u32);
 
 enum {
     ACCENT_DEFAULT = 0,
@@ -508,7 +516,7 @@ void* c_hook_g2dio_read_nclr_arc(void* arc, uint32_t fileId, NnsPlttData** outPl
     fileId = resolve_nclr_accent(arcId, fileId, &baseMode, &target, (uint32_t*)0);
     void* buf = B2_GFL_G2DIOReadFileByArc(arc, fileId, 0u, heapId);
     if (!buf) return (void*)0;
-    uint32_t ok = ((fn_u32_2ptr)0x020602D9u)(buf, outPltt);
+    uint32_t ok = B2_GetUnpackedPaletteData(buf, outPltt);
     if (!ok) {
         B2_GFL_HeapFree(buf);
         return (void*)0;
@@ -545,7 +553,7 @@ void c_hook_clact_setup_pltt_range(void* mgr, uint32_t idx, void* rawFile, uint3
     s_pending_pltt_accent = 0u;
     if (target != 0u && rawFile) {
         NnsPlttData* pltt = (NnsPlttData*)0;
-        if (((fn_u32_2ptr)0x020602D9u)(rawFile, &pltt) && pltt && pltt->pRawData) {
+        if (B2_GetUnpackedPaletteData(rawFile, &pltt) && pltt && pltt->pRawData) {
             uint8_t* ptr = (uint8_t*)pltt->pRawData;
             uint32_t sz = pltt->szByte;
             if (start != 0u && (start << 5) < sz) {
@@ -623,7 +631,7 @@ void c_hook_start_menu_print_player_name(void* queue, void* bmp, uint32_t x, uin
 
 __attribute__((used))
 uint32_t c_hook_medal_box_get_rank_palette(void* medalSave) {
-    uint32_t rank = ((fn_u32_ptr)0x0200FA4Du)(medalSave);
+    uint32_t rank = B2_MedalBox_GetRank(medalSave);
     if (rank == 4u && !is_ui_theme_white2()) {
         rank = 5u;
     }
@@ -690,7 +698,7 @@ void c_hook_tc_init_rank(uint8_t* work) {
     uint8_t* data = *(uint8_t**)(work + 0x28u);
     uint8_t orig = data[0];
     if (tc_is_own_card_w2(work)) data[0] = 0x16u;
-    ((fn_void_ptr)0x021A9C81u)(work);
+    B2_TC_InitRank(work);
     data[0] = orig;
 }
 
@@ -699,24 +707,24 @@ void c_hook_tc_load_card_palette(uint8_t* work, uint32_t stars, uint32_t hasDex)
     uint8_t* data = *(uint8_t**)(work + 0x28u);
     uint8_t orig = data[0];
     if (tc_is_own_card_w2(work)) data[0] = 0x16u;
-    ((fn_void_ptr_2u32)0x021A7CDDu)(work, stars, hasDex);
+    B2_TC_LoadCardPalette(work, stars, hasDex);
     data[0] = orig;
 }
 
 __attribute__((used))
 uint32_t c_hook_tc_get_front_char(uint32_t ver, uint8_t* work) {
     if (tc_is_own_card_w2(work)) ver = 0x16u;
-    return ((fn_u32_u32)0x021A7EA1u)(ver);
+    return B2_TC_GetFrontChar(ver);
 }
 
 __attribute__((used))
 uint32_t c_hook_tc_get_front_screen(uint32_t ver, uint8_t* work) {
     if (tc_is_own_card_w2(work)) ver = 0x16u;
-    return ((fn_u32_u32)0x021A7EB1u)(ver);
+    return B2_TC_GetFrontScreen(ver);
 }
 
 __attribute__((used))
 void c_hook_tc_load_back_screen(uint8_t* work, uint32_t ver) {
     if (tc_is_own_card_w2(work)) ver = 0x16u;
-    ((fn_void_ptr_u32)0x021A80D9u)(work, ver);
+    B2_TC_LoadBackScreen(work, ver);
 }

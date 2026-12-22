@@ -4,12 +4,15 @@
 #include <stdint.h>
 
 // ============================================================================
-// Single Verified Source of Truth for Pokémon Black 2 (USA, Europe) /
+// Pokémon Black 2 (USA, Europe) /
 // Boundless Black 2 v1.1.0 + Boundless Collection r30.1 Addresses & Config Bits
 //
-// All Thumb function addresses include LSB = 1 for BLX interworking.
+// Thumb addresses in bw2_thumb.ld and payload/linker.ld include the Thumb bit.
 // ARM-mode NitroSDK helpers (DC_FlushRange, IC_InvalidateRange) keep LSB = 0.
 // ============================================================================
+
+// Link fixed Thumb targets directly so callers need no address literal or BLX.
+#define BW2_THUMB(name, pointer_type) extern __typeof__(*(pointer_type)0) name
 
 // Common function pointer typedefs
 typedef uint32_t  (*fn_u32_void)(void);
@@ -93,64 +96,63 @@ typedef void      (*fn_void_u32_ptr_u32)(uint32_t, void*, uint32_t);
 
 #define B2_SAVEDATA_GLOBAL_PTR          (*(void**)0x0209A338u)
 
-#define B2_Snd_PlaySE                   ((fn_void_u32)0x02006255u)
-#define B2_SaveData_GetPlayerInfo       ((fn_ptr_ptr)0x02008DD1u)
-#define B2_SaveData_GetConfig           ((fn_ptr_ptr)0x02008DDDu)
-#define B2_GetTrainerGender             ((fn_u32_ptr)0x02008BF1u)
-#define B2_Config_SetTextSpeed          ((fn_void_ptr_u32)0x02008A1Du)
-#define B2_Config_SetSound              ((fn_void_ptr_u32)0x02008A39u)
-#define B2_Config_SetBattleScene        ((fn_void_ptr_u32)0x02008A55u)
-#define B2_Config_GetBattleStyle        ((fn_u32_ptr)0x02008A69u)
-#define B2_Config_SetBattleStyle        ((fn_void_ptr_u32)0x02008A71u)
-#define B2_Config_SetButtonMode         ((fn_void_ptr_u32)0x02008AD1u)
-#define B2_SaveData_GetEventWork        ((fn_ptr_ptr)0x0200A5E5u)
-#define B2_SaveData_GetKeySystem        ((fn_ptr_ptr)0x020104A5u)
-#define B2_KeySystem_GetDifficulty      ((fn_u32_ptr)0x02010529u)
+BW2_THUMB(B2_Snd_PlaySE, fn_void_u32);
+BW2_THUMB(B2_SaveData_GetPlayerInfo, fn_ptr_ptr);
+BW2_THUMB(B2_SaveData_GetConfig, fn_ptr_ptr);
+BW2_THUMB(B2_GetTrainerGender, fn_u32_ptr);
+BW2_THUMB(B2_Config_SetTextSpeed, fn_void_ptr_u32);
+BW2_THUMB(B2_Config_SetSound, fn_void_ptr_u32);
+BW2_THUMB(B2_Config_SetBattleScene, fn_void_ptr_u32);
+BW2_THUMB(B2_Config_GetBattleStyle, fn_u32_ptr);
+BW2_THUMB(B2_Config_SetBattleStyle, fn_void_ptr_u32);
+BW2_THUMB(B2_Config_SetButtonMode, fn_void_ptr_u32);
+BW2_THUMB(B2_SaveData_GetEventWork, fn_ptr_ptr);
+BW2_THUMB(B2_SaveData_GetKeySystem, fn_ptr_ptr);
+BW2_THUMB(B2_KeySystem_GetDifficulty, fn_u32_ptr);
 
-#define B2_GameSys_GetGameData          ((fn_ptr_ptr)0x02016AD9u)
-#define B2_GameData_GetPlayerState      ((fn_ptr_ptr)0x020171F5u)
-#define B2_GameData_GetParty            ((fn_ptr_ptr)0x02017365u)
-#define B2_GetGameDataPlayerInfo        ((fn_ptr_ptr)0x0201736Du)
-#define B2_GameData_GetSeason           ((fn_u32_u32)0x020173ADu)
-#define B2_PlayerState_GetWPos          ((fn_ptr_ptr)0x0201751Du)
-#define B2_GameData_StartSave           ((fn_void_ptr)0x0201782Du)
-#define B2_GameData_UpdateSave          ((fn_u32_ptr)0x02017851u)
+BW2_THUMB(B2_GameSys_GetGameData, fn_ptr_ptr);
+BW2_THUMB(B2_GameData_GetPlayerState, fn_ptr_ptr);
+BW2_THUMB(B2_GetGameDataPlayerInfo, fn_ptr_ptr);
+BW2_THUMB(B2_GameData_GetSeason, fn_u32_u32);
+BW2_THUMB(B2_PlayerState_GetWPos, fn_ptr_ptr);
+BW2_THUMB(B2_GameData_StartSave, fn_void_ptr);
+BW2_THUMB(B2_GameData_UpdateSave, fn_u32_ptr);
 
-#define B2_EventWork_CheckFlag          ((fn_u32_ptr_u32)0x020191ADu)
-#define B2_EventWork_GetWorkPtr         ((fn_u16ptr_ptr_u32)0x02019295u)
+BW2_THUMB(B2_EventWork_CheckFlag, fn_u32_ptr_u32);
+BW2_THUMB(B2_EventWork_GetWorkPtr, fn_u16ptr_ptr_u32);
 
-#define B2_PokePara_GetParam            ((fn_u32_ptr_2u32)0x0201CCF9u)
-#define B2_PokePara_SetParam            ((fn_void_ptr_2u32)0x0201CD1Du)
-#define B2_PokePara_IsShiny             ((fn_u32_ptr)0x0201CDADu)
-#define B2_PML_UtilGetPkmLvExp          ((fn_u32_3u32)0x0201D5B5u)
-#define B2_PokePara_CalcStats           ((fn_void_ptr)0x0201D5F5u)
-#define B2_PokeParty_GetPkmCount        ((fn_u32_ptr)0x0201FDF9u)
-#define B2_PokeParty_GetPkm             ((fn_ptr_ptr_u32)0x0201FF09u)
+BW2_THUMB(B2_PokePara_GetParam, fn_u32_ptr_2u32);
+BW2_THUMB(B2_PokePara_SetParam, fn_void_ptr_2u32);
+BW2_THUMB(B2_PokePara_IsShiny, fn_u32_ptr);
+BW2_THUMB(B2_PML_UtilGetPkmLvExp, fn_u32_3u32);
+BW2_THUMB(B2_PokePara_CalcStats, fn_void_ptr);
+BW2_THUMB(B2_PokeParty_GetPkmCount, fn_u32_ptr);
+BW2_THUMB(B2_PokeParty_GetPkm, fn_ptr_ptr_u32);
 
-#define B2_GFL_FontGetCharWidth         ((fn_u32_ptr_u16)0x020231DDu)
-#define B2_GFL_WordSetFormatStrbuf      ((fn_void_3ptr)0x02024921u)
-#define B2_Field_CanOpenMenu            ((fn_u32_void)0x02027ACDu)
-#define B2_CheckOverridenTrainerBattleBG ((fn_u32_2u32)0x020307FDu)
+BW2_THUMB(B2_GFL_FontGetCharWidth, fn_u32_ptr_u16);
+BW2_THUMB(B2_GFL_WordSetFormatStrbuf, fn_void_3ptr);
+BW2_THUMB(B2_Field_CanOpenMenu, fn_u32_void);
+BW2_THUMB(B2_CheckOverridenTrainerBattleBG, fn_u32_2u32);
 
 typedef void*     (*fn_gfl_heap_alloc)(uint32_t, uint32_t, uint32_t, const char*, uint32_t);
-#define B2_GFL_HeapAllocate             ((fn_gfl_heap_alloc)0x0203A1FDu)
-#define B2_GFL_HeapFree                 ((fn_void_ptr)0x0203A24Du)
-#define B2_GCTX_HIDGetPressedKeys       ((fn_u32_void)0x0203DEFDu)
-#define B2_GCTX_HIDGetHeldKeys          ((fn_u32_void)0x0203DF21u)
-#define B2_RTC_GetDate                  ((fn_void_ptr)0x0204424Du)
+BW2_THUMB(B2_GFL_HeapAllocate, fn_gfl_heap_alloc);
+BW2_THUMB(B2_GFL_HeapFree, fn_void_ptr);
+BW2_THUMB(B2_GCTX_HIDGetPressedKeys, fn_u32_void);
+BW2_THUMB(B2_GCTX_HIDGetHeldKeys, fn_u32_void);
+BW2_THUMB(B2_RTC_GetDate, fn_void_ptr);
 
-#define B2_GFL_BitmapFill               ((fn_void_ptr_u32)0x0204713Du)
-#define B2_GFL_BMPWIN_Delete            ((fn_void_ptr)0x02048211u)
-#define B2_BmpWindow_GetSizeX           ((fn_u32_ptr)0x020484D9u)
-#define B2_BmpWindow_GetBitmap          ((fn_ptr_ptr)0x020484F5u)
-#define B2_GFL_StringBufCreate          ((fn_ptr_2u32)0x02048531u)
-#define B2_GFL_StrBufFree               ((fn_void_ptr)0x02048565u)
-#define B2_GFL_StringBufLoadString      ((fn_void_ptr_cptr)0x02048615u)
-#define B2_GFL_StringBufGetStringPtr    ((fn_c16ptr_ptr)0x020486F1u)
-#define B2_GFL_MsgDataCreate            ((fn_ptr_4u32)0x0204875Du)
-#define B2_GFL_MsgDataDelete            ((fn_void_ptr)0x020487D5u)
-#define B2_GFL_MsgDataLoadStrbufNew     ((fn_ptr_ptr_u32)0x0204898Du)
-#define B2_ArcSys_ReadDataOffset        ((fn_void_ptr_4u32)0x0204A941u)
+BW2_THUMB(B2_GFL_BitmapFill, fn_void_ptr_u32);
+BW2_THUMB(B2_GFL_BMPWIN_Delete, fn_void_ptr);
+BW2_THUMB(B2_BmpWindow_GetSizeX, fn_u32_ptr);
+BW2_THUMB(B2_BmpWindow_GetBitmap, fn_ptr_ptr);
+BW2_THUMB(B2_GFL_StringBufCreate, fn_ptr_2u32);
+BW2_THUMB(B2_GFL_StrBufFree, fn_void_ptr);
+BW2_THUMB(B2_GFL_StringBufLoadString, fn_void_ptr_cptr);
+BW2_THUMB(B2_GFL_StringBufGetStringPtr, fn_c16ptr_ptr);
+BW2_THUMB(B2_GFL_MsgDataCreate, fn_ptr_4u32);
+BW2_THUMB(B2_GFL_MsgDataDelete, fn_void_ptr);
+BW2_THUMB(B2_GFL_MsgDataLoadStrbufNew, fn_ptr_ptr_u32);
+BW2_THUMB(B2_ArcSys_ReadDataOffset, fn_void_ptr_4u32);
 
 // ARM-mode NitroSDK cache maintenance (LSB = 0 for ARM interworking via BLX!)
 #define B2_DC_FlushRange                ((fn_void_ptr_u32)0x0207B0ACu)
@@ -160,10 +162,10 @@ typedef void*     (*fn_gfl_heap_alloc)(uint32_t, uint32_t, uint32_t, const char*
 // Boundless Black 2 v1.1.0 AL[4] & Collection r30.1 AL[6] Addresses
 // ============================================================================
 
-#define B2_GetActiveLevelCap            ((fn_u32_void)0x02215715u)
-#define B2_Collection_GetOptionFlags    ((fn_u32_void)0x02232089u)
-#define B2_Collection_SetOptionFlags    ((fn_void_u32)0x022320A9u)
-#define B2_Collection_GetOptionStr      ((fn_u32_u32)0x022320C1u)
+BW2_THUMB(B2_GetActiveLevelCap, fn_u32_void);
+BW2_THUMB(B2_Collection_GetOptionFlags, fn_u32_void);
+BW2_THUMB(B2_Collection_SetOptionFlags, fn_void_u32);
+BW2_THUMB(B2_Collection_GetOptionStr, fn_u32_u32);
 
 // Collection r30.1 Battle Info BSS (0x022364A8 = ViewCore*, 0x022364AC..0x02236648 = freed 0x19C B slot)
 #define B2_COL_VIEW_CORE_PTR            ((void* volatile*)0x022364A8u)

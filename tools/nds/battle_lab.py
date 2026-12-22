@@ -30,6 +30,7 @@ import datetime as dt
 import json
 import os
 import struct
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -806,6 +807,17 @@ def _evaluate_assertions(
     return failures
 
 
+def _memory_worker_limit(rom_path: Path) -> int:
+    """Workers that fit in half the available RAM; the core keeps two private ROM copies each."""
+    if sys.platform == "darwin":
+        level = subprocess.check_output(["sysctl", "-n", "kern.memorystatus_level"], text=True)
+        available = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") * int(level) // 100
+    else:
+        available = os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+    per_worker = 2 * rom_path.stat().st_size + (256 << 20)
+    return max(1, available // 2 // per_worker)
+
+
 def _worker_run_case(payload: tuple[dict, str, str, str, str, bool]) -> dict:
     """Isolated worker function executed inside `ProcessPoolExecutor`."""
     case, rom_str, sav_str, state_str, out_dir_str, take_shots = payload
@@ -930,7 +942,12 @@ def run_cases_parallel(
     out_dir = OUT_ROOT / f"{stamp}-batch-{len(cases)}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    max_workers = max(1, min(workers or (os.cpu_count() or 4), len(cases)))
+    requested = max(1, min(workers or (os.cpu_count() or 4), len(cases)))
+    max_workers = min(requested, _memory_worker_limit(rom_path))
+    if max_workers < requested:
+        print(f"Limiting to {max_workers}/{requested} workers to fit available RAM")
+    # Spawned workers inherit this: macOS malloc otherwise retains a third, freed ROM copy.
+    os.environ.setdefault("MallocLargeCache", "0")
     payloads = [
         (case, str(rom_path), str(save_path), str(state_path), str(out_dir), take_shots)
         for case in cases
