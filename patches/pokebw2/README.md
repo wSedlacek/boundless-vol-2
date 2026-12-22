@@ -26,8 +26,8 @@ cartridge-compatible saves remain intact).
    Menu (with 1× speed guard), Professor Juniper Intro layouts and message window lifecycle, cinema crop, and HD 60 fps
    intro FMV playback hooks.
 5. **`0005-wide-field-menus-dialogue-and-banners.patch`** (`include/field/menu/`, `src/field/menu/`, `src/field/beacon/`,
-   `src/field/map/`, `src/field/weather/`, `src/field/event/`, `src/field/script/`) — Widescreen field talk boxes, smooth GPU speech bubbles &
-   tails, route/season banners, eased 60 Hz X/Y menus, quick field menu, Poké Mart shops, wide lookout skybox/backdrop & 3D weather billboards, and script overlay aliases.
+   `src/field/map/`, `src/field/effect/`, `src/field/gimmick/`, `src/field/weather/`, `src/field/event/`, `src/field/script/`) — Widescreen field talk boxes, smooth GPU speech bubbles &
+   tails, route/season banners, eased 60 Hz X/Y menus, quick field menu, Poké Mart shops, wide lookout skybox/backdrop, Nuvema lighting, exit lens flares, 3D weather billboards, and script overlay aliases.
 6. **`0006-wide-encounters-transitions-and-cutins.patch`** (`src/field/effect/`, `src/field/encounter/`) — Widescreen
    wild/trainer encounter transitions, 1:1 GPU display capture edge-fill, 60 fps building/door entries, and dimmed wide
    3D Boss/Gym/Trainer/HM cut-ins.

@@ -630,6 +630,24 @@ index 86453da..31e6f9d 100644
      GFL_TCBRemove(graphic->vblankTask);
      BeaconDetailCellActor_Free(&graphic->cellActor);
      BeaconDetailBG_Free(&graphic->bg);
+diff --git a/src/field/effect/effect_go_out_effect.c b/src/field/effect/effect_go_out_effect.c
+index 6955b3f..8581dbe 100644
+--- a/src/field/effect/effect_go_out_effect.c
++++ b/src/field/effect/effect_go_out_effect.c
+@@ -13,2 +13,5 @@
+ #include "nitro/fx.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
+ #include "system/game/game_data.h"
+@@ -203,2 +206,7 @@ void FieldLensFlare_CalculationPosition(FieldLensFlare *lensFlare, G3DCamera *ca
+     matrix->translation = offset;
++#if defined(SDK_PORT_3DS)
++    // All exit flares are camera-facing models authored for the DS viewport.
++    matrix->scale.x = FX32_ONE + NitroPort_WideScreenExtra() * (FX32_ONE / 128);
++    matrix->scale.y = NitroPort_PixelField() ? FX32_ONE * NITRO_PIXEL_FIELD_H / 192 : FX32_ONE;
++#endif
+ }
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
 index de834c9..cc224d3 100644
 --- a/src/field/event/event_battle.c
@@ -872,6 +890,50 @@ index ec56363..9904730 100644
      }
      work = GameEvent_GetData(event);
      MI_CpuFill8(work, 0, sizeof(ShortcutMenuWork));
+diff --git a/src/field/gimmick/gimmick_nuvema.c b/src/field/gimmick/gimmick_nuvema.c
+index bb3314d..3e6877f 100644
+--- a/src/field/gimmick/gimmick_nuvema.c
++++ b/src/field/gimmick/gimmick_nuvema.c
+@@ -41,2 +41,29 @@ static const G3DSceneResourceSetup sNightResources[] = { { ARCID_GIMMICK_NUVEMA,
+ static const G3DSceneSetup sNightSceneSetup = { sNightResources, NELEMS(sNightResources), sActors, NELEMS(sActors) };
++#if defined(SDK_PORT_3DS)
++#include <string.h>
++#include "nitro_port_gx3d.h"
++#include "nitro_port_wide.h"
++
++// The day and night models share their light plane with world-space birds and shadows.
++static void GimmickNuvema_DrawLight(NNSG3dRS *rs) {
++    if (!(rs->flag & NNS_G3D_RSFLAG_CURRENT_NODE_VALID) || (rs->flag & NNS_G3D_RSFLAG_OPT_NOGECMD)) {
++        return;
++    }
++    const NNSG3dResName *node = NNS_G3dGetResNameByIdx(&rs->pResNodeInfo->dict, rs->currentNode);
++    if (!node || (strcmp(node->name, "hizashi") != 0 && strcmp(node->name, "akari") != 0)) {
++        return;
++    }
++    int width = 256 + 2 * NitroPort_WideScreenExtra();
++    if (width <= 256) {
++        return;
++    }
++    const NNSG3dResShpData *shape = NNS_G3dGetShpDataByIdx(rs->pResShp, rs->c[1]);
++    // Draw just this plane with the original projection, then restore the field view.
++    NNS_G3dGeFlushBuffer();
++    NitroPort_Gx3dSetView(256, 192);
++    NNS_G3dGeSendDL((const u8 *)shape + shape->ofsDL, shape->sizeDL);
++    NitroPort_Gx3dSetView(width, width == NITRO_PIXEL_FIELD_W ? NITRO_PIXEL_FIELD_H : 192);
++    rs->flag |= NNS_G3D_RSFLAG_SKIP;
++}
++#endif
+
+@@ -71,2 +98,9 @@ void GimmickNuvema_Init(Field *field) {
+     }
++#if defined(SDK_PORT_3DS)
++    G3DActor *actor = FieldExpObj_GetActor(system, 0, 0);
++    NNSG3dRenderObj *model = GFL_G3DMdlGetEngineModel(GFL_G3DActorGetMdl(actor));
++    model->cbFunc = GimmickNuvema_DrawLight;
++    model->cbCmd = NNS_G3D_SBC_SHP;
++    model->cbTiming = NNS_G3D_SBC_CALLBACK_TIMING_A;
++#endif
+     FieldExpObj_SetActorCulling(system, 0, 0, 1);
 diff --git a/src/field/map/map_build_model.c b/src/field/map/map_build_model.c
 index 40a8a8f..97aae0e 100644
 --- a/src/field/map/map_build_model.c
