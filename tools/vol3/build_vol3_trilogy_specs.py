@@ -894,7 +894,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Type-triangle tempo & Passho Berry pivot (Pansear Ace)",
             "roster": [
                 mon("Lillipup", 13, "Oran Berry", ["Yawn", "Take Down", "Bite", "Baby-Doll Eyes"], 1, iv=120),
-                mon("Growlithe", 14, None, ["Flame Charge", "Bite", "Helping Hand", "Quick Attack"], 1, iv=130),
+                mon("Growlithe", 14, None, ["Flame Charge", "Bite", "Leer", "Quick Attack"], 1, iv=130),
                 mon("Pansear", 15, "Passho Berry", ["Work Up", "Incinerate", "Acrobatics", "Lick"], 3, iv=150),
             ],
         },
@@ -922,7 +922,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Retaliate revenge-kill & Hypnosis sleep control",
             "roster": [
                 mon("Herdier", 19, "Oran Berry", ["Take Down", "Bite", "Work Up", "Leer"], 1, iv=140),
-                mon("Audino", 20, "Sitrus Berry", ["Secret Power", "Disarming Voice", "Thunder Wave", "Helping Hand"], 2, iv=150),
+                mon("Audino", 20, "Sitrus Berry", ["Secret Power", "Disarming Voice", "Thunder Wave", "Reflect"], 2, iv=150),
                 mon("Watchog", 21, "Chople Berry", ["Retaliate", "Hypnosis", "Crunch", "Confuse Ray"], 3, iv=170),
             ],
         },
@@ -1135,7 +1135,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Musharna", 72, "Leftovers", ["Calm Mind", "Psyshock", "Moonblast", "Moonlight"], 2, iv=255),
                 mon("Sigilyph", 72, "Flame Orb", ["Cosmic Power", "Stored Power", "Air Slash", "Roost"], 2, iv=255),
-                mon("Bronzong", 73, "Light Clay", ["Stealth Rock", "Gyro Ball", "Earthquake", "Hypnosis"], 1, iv=255),
+                mon("Bronzong", 73, "Light Clay", ["Stealth Rock", "Gyro Ball", "Earthquake", "Reflect"], 1, iv=255),
                 mon("Reuniclus", 73, "Life Orb", ["Psychic", "Focus Blast", "Shadow Ball", "Recover"], 2, iv=255),
                 mon("Metagross", 73, "Assault Vest", ["Meteor Mash", "Zen Headbutt", "Earthquake", "Bullet Punch"], 1, iv=255),
                 mon("Audino", 74, "Audinite", ["Calm Mind", "Dazzling Gleam", "Flamethrower", "Wish"], 2, iv=255),
@@ -1255,7 +1255,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
         return {
             "bw1_trainer_id": tid, "name": f"Bianca (Route 4 - {starter_sp})", "ai_flags": 7, "tier": "rival_mid",
             "roster": [
-                mon("Herdier", 18, "Oran Berry", ["Take Down", "Bite", "Work Up", "Helping Hand"], 1, iv=140),
+                mon("Herdier", 18, "Oran Berry", ["Take Down", "Bite", "Work Up", "Baby-Doll Eyes"], 1, iv=140),
                 mon("Munna", 19, "Sitrus Berry", ["Psybeam", "Yawn", "Moonlight", "Calm Mind"], 2, iv=150),
                 mon(starter_sp, 20, "Oran Berry", starter_mv, ab, iv=160),
             ],

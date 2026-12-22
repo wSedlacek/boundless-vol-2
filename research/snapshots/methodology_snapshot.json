@@ -66,12 +66,149 @@
     "sample": "2f0caa5f35c5d8aafb6016a77e02cfbb9c28454f6a4bbfa51617cb2b0858a089"
   },
   "vol2": {
-    "name": "Vol. II · Gen I–V",
+    "name": "Vol. II & III · Gen I–V",
     "count": 596,
     "mean": 36.2,
     "median": 38,
     "retype": 29.9,
     "ability": 95.6
+  },
+  "vol3": {
+    "milestones": 76,
+    "act1Milestones": 14,
+    "act23Milestones": 62,
+    "act1Bosses": 56,
+    "act1ChallengeAdditions": 13,
+    "act1Encounters": 112,
+    "act1Solutions": 42,
+    "johtoEscalations": 24,
+    "act1Gyms": {
+      "leaders": [
+        "Striaton",
+        "Lenora",
+        "Burgh",
+        "Elesa",
+        "Clay",
+        "Skyla",
+        "Brycen",
+        "Drayden"
+      ],
+      "normal": [
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        5,
+        6
+      ],
+      "challenge": [
+        4,
+        4,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6
+      ]
+    },
+    "act1Campaign": [
+      {
+        "name": "Striaton",
+        "cap": 15,
+        "region": "Act I (BW1)"
+      },
+      {
+        "name": "Lenora",
+        "cap": 21,
+        "region": "Act I (BW1)"
+      },
+      {
+        "name": "Burgh",
+        "cap": 25,
+        "region": "Act I (BW1)"
+      },
+      {
+        "name": "Elesa",
+        "cap": 30,
+        "region": "Act I (BW1)"
+      },
+      {
+        "name": "Clay",
+        "cap": 35,
+        "region": "Act I (BW1)"
+      },
+      {
+        "name": "Skyla",
+        "cap": 40,
+        "region": "Act I (BW1)"
+      },
+      {
+        "name": "Brycen",
+        "cap": 44,
+        "region": "Act I (BW1)"
+      },
+      {
+        "name": "Drayden",
+        "cap": 48,
+        "region": "Act I (BW1)"
+      },
+      {
+        "name": "BW1 E4",
+        "cap": 55,
+        "region": "Act I (BW1)"
+      },
+      {
+        "name": "N & Ghetsis",
+        "cap": 58,
+        "region": "Act I (BW1)"
+      }
+    ],
+    "regions": [
+      {
+        "name": "Unova",
+        "trainers": 740,
+        "slots": 1935,
+        "items": 565
+      },
+      {
+        "name": "Johto",
+        "trainers": 251,
+        "slots": 609,
+        "items": 289
+      }
+    ],
+    "bosses62": {
+      "Normal": [
+        4.7,
+        93.2,
+        22.5,
+        37.9,
+        17.1,
+        14.7,
+        7.5
+      ],
+      "Challenge": [
+        4.9,
+        95.1,
+        25.7,
+        37.5,
+        16.8,
+        15.1,
+        6.9
+      ]
+    }
+  },
+  "aiCounts": {
+    "vol2Trainers": 1131,
+    "vol2Pokemon": 3131,
+    "vol2FocusSash": 58,
+    "vol2Sturdy": 76,
+    "vol3Trainers": 1187,
+    "vol3Pokemon": 3393,
+    "vol3FocusSash": 82
   },
   "routes": [
     {
@@ -79,11 +216,11 @@
       "values": [
         974,
         2.55,
-        5.6,
-        97.5,
-        6.1,
-        4.2,
-        8.5
+        5.9,
+        97.7,
+        8.2,
+        6.4,
+        8.9
       ]
     },
     {
@@ -91,11 +228,35 @@
       "values": [
         974,
         2.55,
-        7.5,
-        97.5,
-        6.9,
-        4.5,
-        8.8
+        7.9,
+        97.8,
+        8.9,
+        6.5,
+        9.0
+      ]
+    },
+    {
+      "name": "Vol. III · Normal",
+      "values": [
+        974,
+        2.55,
+        32.5,
+        98.2,
+        9.6,
+        7.0,
+        9.5
+      ]
+    },
+    {
+      "name": "Vol. III · Challenge",
+      "values": [
+        974,
+        2.55,
+        34.5,
+        98.2,
+        10.1,
+        7.0,
+        9.5
       ]
     },
     {
@@ -239,9 +400,9 @@
         97.3,
         15.7,
         41.3,
-        24.6,
+        24.9,
         20.8,
-        7.8
+        8.2
       ]
     },
     {
@@ -251,9 +412,33 @@
         98.4,
         21.1,
         41.8,
-        24.3,
+        24.7,
         20.1,
-        8.2
+        8.6
+      ]
+    },
+    {
+      "name": "Vol. III · Normal",
+      "values": [
+        4.7,
+        94.2,
+        21.4,
+        38.6,
+        19.2,
+        13.3,
+        9.2
+      ]
+    },
+    {
+      "name": "Vol. III · Challenge",
+      "values": [
+        5.0,
+        95.8,
+        23.6,
+        38.5,
+        18.8,
+        13.9,
+        9.2
       ]
     },
     {
@@ -1129,18 +1314,18 @@
   "gymFloors": [
     {
       "name": "Cheren",
-      "full": 65.2,
-      "afterLoss": 36.8
+      "full": 67.0,
+      "afterLoss": 40.0
     },
     {
       "name": "Roxie",
-      "full": 63.4,
-      "afterLoss": 26.9
+      "full": 68.1,
+      "afterLoss": 36.3
     },
     {
       "name": "Burgh",
-      "full": 61.5,
-      "afterLoss": 38.4
+      "full": 62.8,
+      "afterLoss": 48.7
     },
     {
       "name": "Elesa",
@@ -1164,7 +1349,7 @@
     },
     {
       "name": "Marlon",
-      "full": 26.8,
+      "full": 27.1,
       "afterLoss": 16.6
     }
   ],

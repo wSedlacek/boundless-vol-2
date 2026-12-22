@@ -7,7 +7,7 @@ Compiles curated data/vol2/*.json onto Layer 1 Vol. I
 Validator (tools/vol2/validate_vol2.py), writes build/nds/bb2_vol2.nds,
 and preserves exact TWL/DSi relocation + header CRC16.
 
-Modifies 29 data NARCs and installs the Vol. II-only ability rules in reserved
+Modifies 30 data NARCs and installs the Vol. II-only ability rules in reserved
 ARM9 space with OV 167 hooks. Layer 1 Vol. I retains native abilities.
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM, VOL2_ROM_OUT,
     TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, AL4_BOSS_TR_NUM,
     BB2Lookup, get_personal_entry_idx, write_personal, write_move,
-    patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, replace_bianca_habitat_upgrade,
+    patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, replace_bianca_habitat_upgrade, patch_early_journey,
     law8z_kit_for_learnset, law8z_mega_battle_context,
     patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
     build_tm_bit_map, build_ext_tm_bit_map, patch_tm_compat, patch_tml1_compat,
@@ -291,6 +291,9 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
         n_statics = patch_static_encounters(n056, tg_cfg.get('static_patches', []), lut)
         disable_infinite_repel_script(n056)
         replace_bianca_habitat_upgrade(n056, n003, lut)
+        actors = ndspy.narc.NARC(rom.getFileByName('a/1/2/6'))
+        patch_early_journey(n056, n003, actors, lut)
+        rom.setFileByName('a/1/2/6', actors.save())
         rom.files[fid_056] = n056.save()
         rom.files[fid_003] = n003.save()
         print(f'  Patched a/0/5/6: {n_items} ground items + {n_gifts} scripted gift patches + {n_statics} static encounter cap patches + Infinite Repel cheat removed (a/0/5/6[1286]) + Bianca gives an Amulet Coin (a/0/5/6[878])')

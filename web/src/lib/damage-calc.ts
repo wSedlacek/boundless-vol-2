@@ -153,6 +153,7 @@ export interface CalcFieldState {
   doubles?: boolean;
   spread: boolean;
   helpingHand: boolean;
+  amplifiers?: boolean;
   gravity: boolean;
   trickRoom?: boolean;
   stealthRock?: boolean;
@@ -2012,6 +2013,11 @@ export function calculateDamage(
   if (abA === 'sharpness' && SLICE_MOVES.has(mvKey)) {
     power = Math.floor(power * 1.5);
     modifiers.push('Sharpness');
+  }
+
+  if (field.amplifiers && SOUND_MOVES.has(mvKey)) {
+    power = Math.floor(power * 1.2);
+    modifiers.push('Virbank ×1.2');
   }
 
   if ((abA === 'punkrock' || abA === 'stunshock') && SOUND_MOVES.has(mvKey)) {

@@ -3,7 +3,7 @@
 `nds/` builds the Nintendo DS ROM in two modular layers on top of `roms/boundless_black2.nds` (`BB2 v1.1.0`):
 
 1. **Vol. I (`make rom` → `build/nds/bb2_vol1.nds`):** Compiles ARM5TE Thumb C payloads (`nds/payload/*.c`, `nds/overlays/*.c`, `shared/*.c`) via Clang/LLD (`nds/Makefile`) and injects hooks/binaries with `tools/nds/build_patch.py` and `tools/nds/patch_features.py`. Includes the opt-in Nuzlocke Challenge directly in Vol. I.
-2. **Vol. II (`make vol2` → `build/nds/bb2_vol2.nds`):** Compiles `data/vol2/*.json` into 29 NitroFS NARCs + Vol. II-only ability code via `tools/vol2/build_vol2.py`.
+2. **Vol. II (`make vol2` → `build/nds/bb2_vol2.nds`):** Compiles `data/vol2/*.json` into 30 NitroFS NARCs + Vol. II-only ability code via `tools/vol2/build_vol2.py`.
 
 ## Hard constraints & traps
 

@@ -1,6 +1,6 @@
 # Boundless Black 2 Vol. II — PokéMarts & Overworld Items Guide
 
-> Auto-generated from `data/vol2/economy_marts.json` (33 PokéMarts) and `data/vol2/economy_items.json` (147 ground/hidden/Johto items).
+> Auto-generated from `data/vol2/economy_marts.json` (33 PokéMarts) and `data/vol2/economy_items.json` (148 ground/hidden/Johto items).
 > **Law 12a Player Item Preservation:** All unique held items (`BrightPowder`, `Sticky Barb`, `Grip Claw`, `Smoke Ball`), all 9 Driftveil Breeding Incenses, all 8 Shopping Mall Nine X-Items, all Mega Stones, Evolution Items, Key Items, and HMs are 100% preserved.
 
 ## 1. Curated PokéMarts (33)
@@ -351,10 +351,11 @@ The first free copy can serve one branch. Check the stock table above for repeat
 - **Before Skyla (Split 5, Cap Lv 41):** Wild counters at **>=5% floor** (1–2 Great/Dusk Balls = **₽300–₽1,000**, `₽10` Repels); SELECT relearning is free; Color Shards = **₽200** each in Mart 2+; Ability Capsule = **₽5,000** (optional since Slot 1/2 are both viable).
 - **Before Unova League (Split 8, Cap Lv 62):** Unlimited Evolution Stones & Items in **League Mart 5** (**₽1,200–₽3,000**, from `₽3,000` Metal Coat to `₽3,000` Ice Stone / Linking Cord), `₽1,200` **Ether** (between-room E4 PP refills while keeping 5-PP in-battle discipline), `₽1,000` Heart Scales, `₽200` Shards, `₽10` Repels, `₽1,200` Edge-EXP-capped Rare Candies, and `₽5,000` Ability Capsules allow full team re-tooling in minutes with zero Hidden Grotto or BP grind. *(Note: Route 4 Split 3 `Petilil`/`Cottonee` is the earliest vanilla B2W2 in-game trade NPC, complemented earlier by Split 2's `Pokéstar Pikachu` Lv 20 gift.)*
 
-## 3. Overworld, Hidden & Johto Item Upgrades (147)
+## 3. Overworld, Hidden & Johto Item Upgrades (148)
 
 | Kind | Location / Script | Replaced Item | New Vol. II Reward |
 |---|---|---|---|
+| `overworld_ball` | Route 20 | ~~Antidote~~ | **Red Card** |
 | `overworld_ball` | Route 19 | ~~Potion~~ | **Poké Ball** ×3 |
 | `overworld_ball` | Floccesy Town | ~~X Speed~~ | **Soothe Bell** |
 | `overworld_ball` | Route 20 | ~~Dire Hit~~ | **Muscle Band** |

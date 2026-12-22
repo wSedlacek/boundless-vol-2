@@ -187,6 +187,21 @@ int main(void) {
     assert(score(133)==0 && score(334)==0);
     reset();
     /* AI-10. A repeated query is not a switch. Progress breaks a loop. */
+    assert(!bai_predicted_types(1, 1, 0, 0, 2, 0));
+    assert(!bai_predicted_types(1, 2, 2, 4, 2, 0));
+    assert(!bai_predicted_types(1, 2, 2, 4, 2, 0));
+    assert(bai_predicted_types(1, 3, 0, 0, 2, 0) == 5);
+    assert(!bai_predicted_types(1, 3, 0, 0, 1, 0));
+    assert(!bai_predicted_types(1, 4, 2, 4, 1, 0));
+    assert(bai_predicted_types(1, 5, 0, 0, 1, 0) == 5);
+    assert(!bai_predicted_types(1, 5, 0, 0, 0, 0));
+    assert(bai_predicted_types(1, 6, 0, 0, 1, 0) == 5);
+    assert(bai_predicted_types(1, 7, 0, 0, 1, 0) == 5);
+    assert(!bai_predicted_types(1, 8, 0, 0, 1, 0));
+    assert(!bai_predicted_types(1, 9, 2, 4, 2, 0));
+    assert(!bai_predicted_types(1, 10, 0, 0, 2, 1));
+    ai_reset_revealed_moves();
+    assert(!bai_predicted_types(1, 11, 2, 4, 2, 0));
     assert(!bai_switch_loop(1,1,1,1,0,100));
     assert(!bai_switch_loop(1,1,2,3,0,100));
     assert(!bai_switch_loop(1,1,2,3,0,100));

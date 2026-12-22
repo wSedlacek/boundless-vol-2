@@ -239,6 +239,14 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (0x020089E6, b'\x8a\x43', b'\x0a\x43',
              'Config_Init: default Battle Style to Set (bit 6) instead of Shift'),
         ),
+        # The old AL[4] buffer at 0x02216DCB overlaps the OST routine at
+        # 0x02216DE0. Keep the six 16-byte boss records above the original
+        # locals, as in the native TrainerUtil_LoadParty stack buffer.
+        al4_byte_patches=(
+            (0x02216ABA, bytes.fromhex('87b0'), bytes.fromhex('9fb0'), 'Trainer party: reserve 96 extra stack bytes'),
+            (0x02216AE8, bytes.fromhex('654c'), bytes.fromhex('07ac'), 'Trainer party: use sp + 0x1c for boss records'),
+            (0x02216BE6, bytes.fromhex('07b0'), bytes.fromhex('1fb0'), 'Trainer party: restore full stack frame'),
+        ),
         al4_entry_hooks=(
             (0x02215754, 'Hook_EdgeEXP_ClampBattleExp',  '70b50e4b'),
             (0x022157B8, 'Hook_EdgeEXP_ClampExpAtLevel', 'f7b50b4d'),

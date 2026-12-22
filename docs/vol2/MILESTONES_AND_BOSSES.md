@@ -6,7 +6,7 @@
 
 - **Choosing & Switching Difficulty (`Unova Link → Key System → Difficulty`):** Boundless Black 2 unlocks Easy, Normal, and Challenge Modes from the start. Mode is read live—if you switch mid-run from Easy to Normal/Challenge while holding over-capped Pokémon, those Pokémon safely pause EXP gain until the next badge raises the cap (zero softlock); stepping down to Easy immediately lifts caps, unlocks Shift/Set, and restores Bag access.
 - **Easy Mode (Classic Rules):** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, **Bag items allowed in battle**, B2W2 dynamic `-1..-5` enemy level scaling (with recalculated stats), and Normal boss rosters with **light organic IVs (`1–20`) & EVs (`0–240`)** strictly below Normal Mode (`Law 3b`; Neutral Natures everywhere except the 6 Pinnacle Aces, and Bianca kept at `<= 6` IV / `<= 16` scattered EVs).
-- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic Act II scaling], Johto Act III Victory Road `87`, Indigo Plateau `90`, and Mt. Silver Red `95`; **every major capped boss Ace sits `+1` above your cap** — `14→53`, `58`, `63`, Johto `67→81`, `88`, `91`, Red `96`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 17 route pacing (`2.56` avg mons & `7.5%` items overall — Unova `2.60`/`6.5%`, Johto `2.43`/`10.7%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).
+- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic Act II scaling], Johto Act III Victory Road `87`, Indigo Plateau `90`, and Mt. Silver Red `95`; **every major capped boss Ace sits `+1` above your cap** — `14→53`, `58`, `63`, Johto `67→81`, `88`, `91`, Red `96`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 17 route pacing (`2.57` avg mons & `7.9%` items overall — Unova `2.61`/`6.8%`, Johto `2.43`/`11.2%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).
 - **Challenge Mode:** Shares the **exact same Edge EXP Level Cap table as Normal** (`13→62` Unova, `66→80→87→90` Johto, `95` Mt. Silver Red) so B2W2's native `+1..+4` zone bonus levels (`+1/+1/+2/+2/+3/+3/+4/+4` Unova, `+4` Johto & postgame, zero Unova `+5` leaks) stay **active above your cap** (boss Aces reach `+1..+4` above your cap, up to **Lv 99** Mt. Silver Red), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` enabled strictly on human player clients `clientType == 0` in Trainer battles; AI clients untouched; Wild battles still allow Poké Balls), B2W2 `+1..+4` native zone enemy level scaling with recalculated stats (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + native BW2 AI), all **18/18 dedicated Unova Challenge boss pairs (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), **19 inline Challenge boss rosters (`tr_931..949`)** covering Unova climax/postgame & Johto Gyms/E4/Lance/Red/Silver/Lysandre, **60 curated Challenge route sets (`tr_871..930`)**, full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated competitive Natures, IVs & **508 effective EVs** from Split 7 (`Lv >= 44`) through Mt. Silver Red (**`TR3D` @ `a/0/9/2[1329]` + 57/57 synced boss overrides in `a/0/9/2[1272..1328]`**).
 - **Postgame & Black Tower Progressive Curve:** After Champion Iris (`Lv 62`), all Unova postgame bosses (`Alder`, `Guzma`, `Lusamine`, `Cyrus`, `King N`, `Undella Cynthia`, `Iono`, `Unova E4/Iris Rematches`) sit cleanly at **Cap 66** before sailing to Johto (`66→80→87 [Victory Road]→90 [Indigo Plateau]→95 [Red]`). Optional **Black Tower Areas 1–10 (`tr_183–202`, `504`: `Lv 62–80`, with Areas 4–10 `Lv 67–80` scaling in parallel with Johto Badges 1–8 `Cap 66→80`)** remain available throughout.
 
@@ -223,7 +223,7 @@ Optional battle · Heal up at Nimbasa City · Victory prize · Chople Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
-| 25 | Zangoose | Tough Claws | — | Double Hit · Brick Break · Fire Punch · Ice Punch |
+| 25 | Zangoose | Tough Claws | — | Feint · Brick Break · Fire Punch · Ice Punch |
 | 26 | Shieldon | Bulletproof | Oran Berry | Iron Head · AncientPower · Rock Tomb · Protect |
 
 #### Tough · Backpacker Walt · Desert Resort · Single
@@ -246,7 +246,7 @@ Optional battle · Heal up at Nimbasa City · Victory prize · Sitrus Berry
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
 | 25 | Minccino | Skill Link | — | Tail Slap · Wake-Up Slap · U-turn · Knock Off |
-| 26 | Swablu | Fluffy | — | Disarming Voice · Dual Wingbeat · Facade · Helping Hand |
+| 26 | Swablu | Fluffy | — | Disarming Voice · Dual Wingbeat · Icy Wind · Helping Hand |
 
 #### Tough · Pokémon Ranger Lois · Route 5 · Single
 
@@ -334,7 +334,7 @@ Optional battle · Heal up at Lacunosa Town · Victory prize · Cheri Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
-| 43 | Plusle | Lightningrod | Shuca Berry | Thunderbolt · Flamethrower · Thunder Wave · Signal Beam |
+| 43 | Plusle | Lightningrod | Shuca Berry | Thunderbolt · Helping Hand · Thunder Wave · Signal Beam |
 | 44 | Roserade | Natural Cure | Life Orb | Energy Ball · Aura Sphere · Venoshock · Toxic |
 
 #### Tough · Swimmer ⑭ Matt · Undella Bay · Single
@@ -557,7 +557,7 @@ Optional battle · Heal up at Cianwood City · Victory prize · Yache Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
-| 69 | Steelix | Sturdy | — | Iron Head · High Horsepower · Rock Slide · Stealth Rock |
+| 69 | Steelix | Sturdy | — | Iron Head · High Horsepower · Rock Slide · Wide Guard |
 | 70 | Altaria | Fluffy | — | Dazzling Gleam · Dragon Pulse · Tailwind · Protect |
 | 71 | Alomomola | Regenerator | — | Liquidation · Knock Off · Helping Hand · Protect |
 
@@ -640,7 +640,7 @@ Optional battle · Heal up at Ecruteak City · Victory prize · Sitrus Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
-| 63 | Plusle | Transistor | — | Thunderbolt · Flamethrower · Thunder Wave · Signal Beam |
+| 63 | Plusle | Transistor | Shuca Berry | Thunderbolt · Flamethrower · Thunder Wave · Helping Hand |
 | 64 | Solrock | Levitate | — | Stone Edge · Flare Blitz · Zen Headbutt · Light Screen |
 | 65 | Lunatone | Levitate | Power Herb | Meteor Beam · Moonblast · Future Sight · Earth Power |
 
@@ -699,7 +699,7 @@ Optional battle · Heal up at Violet City · Victory prize · Occa Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
-| 68 | Steelix | Sturdy | Occa Berry | Iron Head · High Horsepower · Rock Slide · Stealth Rock |
+| 68 | Steelix | Sturdy | Occa Berry | Iron Head · High Horsepower · Dragon Tail · Stealth Rock |
 | 70 | Orthworm | Earth Eater | Life Orb | Iron Head · Earthquake · Body Press · Brick Break |
 
 #### Tough · Twins Amy & Mimi · Azalea Town · Double
@@ -1011,7 +1011,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 16 | **Grimer** | Poison Touch | — | Poison Fang, Knock Off, Rock Tomb, Mud-Slap |
+| 16 | **Grimer** | Poison Touch | — | Poison Fang, Knock Off, Rock Tomb, Shadow Sneak |
 | 17 | **Mareanie** | Regenerator | — | Venoshock, Acid Spray, Bite, Toxic Spikes |
 | 17 | **Stunky** | Neutralizing Gas | Oran Berry | Bite, Fury Swipes, Feint, Poison Gas |
 
@@ -1077,6 +1077,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
+| 21 | **Volbeat** | Prankster | — | Taunt, U-turn, Brick Break, Struggle Bug |
 | 21 | **Kricketune** | Technician | — | Fury Cutter, Struggle Bug, Pounce, Aerial Ace |
 | 22 | **Dwebble** | Sturdy | Oran Berry | Rock Tomb, Bug Bite, Stealth Rock, Protect |
 
@@ -1084,6 +1085,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
+| 21 | **Shelmet** | Infiltrator | — | Spikes, Encore, Struggle Bug, Mega Drain |
 | 21 | **Scyther** | Sharpness | — | Quick Attack, Aerial Ace, Fury Cutter, Struggle Bug |
 | 22 | **Dottler** | Psychic Surge | Light Clay | Struggle Bug, Psybeam, Reflect, Light Screen |
 
@@ -1250,20 +1252,20 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 38 | **Pidgeot** | Gale Wings | — | Tailwind, Hurricane, Heat Wave, U-turn |
-| 39 | **Unfezant** | Gale Wings | — | Brave Bird, Return, U-turn, Quick Attack |
+| 39 | **Unfezant** | Gale Wings | — | Brave Bird, Return, Taunt, Quick Attack |
 
 ### Pilot Chase [Normal] (`tr_152`, `gym_trainer`, Split 5)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 38 | **Mantine** | Water Absorb | — | Roost, Scald, Air Slash, Ice Beam |
+| 38 | **Mantine** | Water Absorb | — | Roost, Scald, Air Slash, Haze |
 | 39 | **Gyarados** | Intimidate | — | Waterfall, Bounce, Crunch, Dragon Dance |
 
 ### Pilot Elron [Normal] (`tr_332`, `gym_trainer`, Split 5)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 38 | **Aerodactyl** | Moxie | — | Stealth Rock, Rock Slide, Dual Wingbeat, Earthquake |
+| 38 | **Aerodactyl** | Moxie | — | Stealth Rock, Rock Slide, Dual Wingbeat, Tailwind |
 | 39 | **Archeops** | Tough Claws | — | Acrobatics, Rock Slide, U-turn, Earth Power |
 
 ### Skyla [Normal] (`tr_155`, `gym_leader`, Split 5)
@@ -1676,14 +1678,14 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | 61 | **Dragonite** | Multiscale | Heavy-Duty Boots | Extreme Speed, Dragon Claw, Earthquake, Roost |
 | 62 | **Haxorus** | Mold Breaker | Focus Sash | Scale Shot, Iron Head, Earthquake, Dragon Dance |
 
-### Twins Lia & Lily [Normal] (`tr_175`, `regular`, Split 0)
+### Twins Lia & Lily [Normal] (`tr_175`, `regular`, Split 1)
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 10 | **Nidoran F** | Poison Point | — | Growl, Scratch, Tail Whip, Double Kick |
-| 10 | **Nidoran M** | Poison Point | — | Leer, Peck, Focus Energy, Double Kick |
-| 11 | **Volbeat** | Prankster | — | Round, Quick Attack, Struggle Bug, Thunder Wave |
-| 11 | **Illumise** | Prankster | — | Covet, Disarming Voice, Charm, Sweet Scent |
+| 14 | **Nidoran F** | Poison Point | — | Growl, Scratch, Tail Whip, Double Kick |
+| 14 | **Nidoran M** | Poison Point | — | Leer, Peck, Sucker Punch, Double Kick |
+| 15 | **Volbeat** | Prankster | — | Round, Quick Attack, Struggle Bug, Thunder Wave |
+| 15 | **Illumise** | Prankster | — | Covet, Disarming Voice, Charm, Protect |
 
 ### Boss Trainer Harmon [Normal] (`tr_197`, `regular`, Split 9)
 
@@ -1722,7 +1724,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 22 | **Kirlia** | Trace | — | Confusion, Magical Leaf, Draining Kiss, Calm Mind |
+| 22 | **Kirlia** | Trace | — | Confusion, Thunder Wave, Draining Kiss, Calm Mind |
 | 22 | **Mime Jr.** | Filter | — | Encore, Light Screen, Reflect, Psybeam |
 | 23 | **Gothita** | Competitive | — | Psybeam, Faint Attack, Psyshock, Fake Tears |
 
@@ -1732,7 +1734,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 |---:|---|---|---|---|
 | 22 | **Steenee** | Queenly Majesty | — | Rapid Spin, Magical Leaf, Razor Leaf, Sweet Scent |
 | 22 | **Audino** | Regenerator | — | Disarming Voice, Secret Power, Refresh, Light Screen |
-| 23 | **Clefairy** | Magic Guard | — | Disarming Voice, Magical Leaf, Wish, Sing |
+| 23 | **Clefairy** | Magic Guard | — | Disarming Voice, Magical Leaf, Wish, Encore |
 | 23 | **Chansey** | Natural Cure | — | Seismic Toss, Dazzling Gleam, Softboiled, Refresh |
 
 ### Lass Diana [Normal] (`tr_700`, `regular`, Split 8)
@@ -1930,7 +1932,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
-| 46 | **Tinkaton** | Steelworker | — | Gigaton Hammer, Play Rough, Knock Off, Fake Out |
+| 46 | **Tinkaton** | Steelworker | — | Gigaton Hammer, Play Rough, Thunder Wave, Fake Out |
 | 46 | **Steelix** | Sturdy | — | Iron Head, Earthquake, Rock Slide, Stealth Rock |
 | 47 | **Aggron** | Rock Head | Sitrus Berry | Head Smash, Iron Head, Earthquake, Body Press |
 
@@ -1955,8 +1957,8 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 48 | **Golisopod** | Tough Claws | — | First Impression, Leech Life, Liquidation, Close Combat |
-| 48 | **Kingdra** | Sniper | — | Surf, Dragon Pulse, Ice Beam, Flip Turn |
-| 49 | **Floatzel** | Technician | Sitrus Berry | Wave Crash, Aqua Jet, Ice Spinner, Brick Break |
+| 48 | **Kingdra** | Sniper | Scope Lens | Surf, Dragon Pulse, Ice Beam, Focus Energy |
+| 49 | **Floatzel** | Technician | Sitrus Berry | Wave Crash, Aqua Jet, Ice Spinner, Flip Turn |
 
 ### Ace Trainer Enzio [Normal] (`tr_352`, `elite_route`, Split 7)
 
@@ -2376,7 +2378,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 93 | **Diancie** | Clear Body | Focus Sash | Stealth Rock, Power Gem, Moonblast, Protect |
-| 93 | **Tornadus** | Prankster | Life Orb | Hurricane, Heat Wave, Focus Blast, Nasty Plot |
+| 93 | **Tornadus** | Prankster | Life Orb | Hurricane, Heat Wave, Focus Blast, Tailwind |
 | 94 | **Iron Leaves** | Quark Drive | Expert Belt | Swords Dance, Leaf Blade, Close Combat, Psyblade |
 | 94 | **Baxcalibur** | Thermal Exchange | Choice Scarf | Glaive Rush, Icicle Crash, Rock Slide, Crunch |
 | 94 | **Zekrom** | Teravolt | Leftovers | Bolt Strike, Dragon Claw, Hone Claws, Roost |
@@ -2387,7 +2389,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 | Lv | Pokémon | Ability | Held Item | Moveset |
 |---:|---|---|---|---|
 | 93 | **Genesect** ✨ *(Shiny)* | Download | Choice Scarf | Bug Buzz, Flamethrower, Thunderbolt, U-turn |
-| 93 | **Thundurus** | Prankster | Life Orb | Thunderbolt, Focus Blast, Grass Knot, Nasty Plot |
+| 93 | **Thundurus** | Prankster | Life Orb | Thunderbolt, Focus Blast, Grass Knot, Protect |
 | 94 | **Samurott** | Sharpness | Mystic Water | Swords Dance, Waterfall, Sacred Sword, Aqua Jet |
 | 94 | **Dragapult** | Clear Body | Focus Sash | Will-O-Wisp, Hex, Draco Meteor, U-turn |
 | 94 | **Reshiram** | Turboblaze | Leftovers | Calm Mind, Blue Flare, Dragon Pulse, Earth Power |

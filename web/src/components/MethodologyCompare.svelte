@@ -11,14 +11,14 @@
       order: [1, 2, 4, 5, 0, 3, 6],
       columns: ['Party size', 'Held item', 'Priority', 'Pivot', 'Teams', 'Four moves', 'Hazards'],
 
-      note: 'We count active route records and leave out the 18 that represent a milestone. Challenge substitutes the alternate moves and items where available. Parties keep the same size. Other projects use their own definitions of a regular battle.',
+      note: 'We count active route records and leave out the 18 that represent a milestone. Challenge substitutes the alternate moves and items where available. Parties keep the same size. Vol. III measures the same 974 Act II & III route teams after its trilogy rebuild. Other projects use their own definitions of a regular battle.',
     },
     {
       name: 'Milestone battles',
       order: [0, 1, 4, 5, 2, 3, 6],
       columns: ['Party size', 'Held item', 'Priority', 'Pivot', 'Offense', 'Survival', 'Speed control'],
 
-      note: 'Each of our 62 milestones contributes one primary party. We use its Challenge version when present. A partner, follow-up or alternate starter team gets no extra vote. The other studies count their own milestone records.',
+      note: 'Each of Vol. II’s 62 milestones contributes one primary party, using its Challenge version when present. Vol. III spans all 76 trilogy milestones (14 in Act I plus 62 across Acts II & III). A partner, follow-up or alternate starter team gets no extra vote. The other studies count their own milestone records.',
     },
   ] as const;
   let panel = $state(0);
@@ -62,14 +62,16 @@
 </script>
 
 <section id="methodology-compare" class="grid gap-4 scroll-mt-[calc(var(--topbar-h)+16px)]">
-  <h2>How Vol. II compares with other Pokémon games</h2>
+  <h2>How Vol. II and Vol. III compare with other Pokémon games</h2>
   <p class="max-w-3xl">
     We compared 21 ROM hacks across eight generations to see which games put their longest fights on routes and which
     saved them for major opponents. On Challenge, the average route team falls from <span>{data.vol1.routes[1]}</span>
-    Pokémon in Base to <span>{data.routes[1]!.values[1]}</span> in Vol. II. At major battles, the share of opposing
-    Pokémon holding an item rises from
-    <span>{data.vol1.modes.Challenge.bosses[1]}</span>% to <span>{data.bosses[1]!.values[1]}</span>%. A Berry that lets
-    a Leader survive your strongest attack can change your next move even when the team is small.
+    Pokémon in Base to <span>{data.routes[1]!.values[1]}</span> in Vol. II and Vol. III. At major battles, the share of
+    opposing Pokémon holding an item rises from
+    <span>{data.vol1.modes.Challenge.bosses[1]}</span>% to <span>{data.bosses[1]!.values[1]}</span>% in Vol. II and
+    <span>{data.bosses[3]!.values[1]}</span>% across Vol. III’s <span>{data.vol3.milestones}</span> trilogy milestones,
+    while Vol. III also raises route held-item coverage to <span>{data.routes[3]!.values[2]}</span>% without inflating
+    route party size.
   </p>
   <div
     class="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-solid border-border bg-border tabular-nums sm:grid-cols-4"
@@ -156,6 +158,7 @@
           <tr
             class={[
               row.name.startsWith('Vol. II ·') && 'ours',
+              row.name.startsWith('Vol. III ·') && 'vol3',
               row.name.startsWith('Boundless Black 2 ·') && 'baseline',
             ]}
           >
@@ -184,8 +187,12 @@
     <footer class="mx-4 grid gap-3 border-t border-border pt-3 pb-4 sm:grid-cols-2">
       <p>
         <b>Matched samples.</b> We read Boundless Black 2 parties from the Vol. I ROM using the same
-        <span>{data.vol1.routes[0]}</span> route records and 62 milestone fights as Vol. II. Both Boundless Black 2 modes
-        share route parties. The Unova Gyms and League use separate Challenge records.
+        <span>{data.vol1.routes[0]}</span> route records and 62 milestone fights as Vol. II. Vol. III measures those
+        same
+        <span>{data.vol1.routes[0]}</span> Act II &amp; III route teams plus all <span>{data.vol3.milestones}</span>
+        trilogy milestones (<span>{data.vol3.act1Milestones}</span> in Act I and
+        <span>{data.vol3.act23Milestones}</span>
+        across Acts II &amp; III). Both Boundless Black 2 modes share route parties.
       </p>
       <p>
         <b>Default moves.</b> For {data.vol1.default_routes} Boundless Black 2 route parties without explicit moves, we estimate
@@ -214,7 +221,7 @@
   <Table
     framed
     regionLabel="Species changes by creator group"
-    caption="Species edits in Vol. II, Boundless Black 2 and four historical creator groups"
+    caption="Species edits in Vol. II & III, Boundless Black 2 and four historical creator groups"
     class="species-table"
   >
     <thead>
@@ -255,10 +262,10 @@
       when the total stays the same. We use the upper middle value for the median.
     </p>
     <p>
-      Compared with Black 2, {data.vol2.count} Gen I–V base forms meet that filter in Vol. II and {data.vol1.species
-        .count} in Boundless Black 2. Each percentage uses its own qualifying group. Later generations and alternate forms
-      have different baselines, so we leave them out here. The other rows pool the original study’s games by creator group.
-      “Varies” means no single rate was published.
+      Compared with Black 2, {data.vol2.count} Gen I–V base forms meet that filter in Vol. II and Vol. III (which share the
+      same species, move and learnset balance) and {data.vol1.species.count} in Boundless Black 2. Each percentage uses its
+      own qualifying group. Later generations and alternate forms have different baselines, so we leave them out here. The
+      other rows pool the original study’s games by creator group. “Varies” means no single rate was published.
     </p>
   </footer>
 </section>
@@ -320,6 +327,11 @@
     background: color-mix(in oklch, var(--primary) 11%, var(--card));
     font-weight: 700;
   }
+  tr.vol3,
+  tr.vol3 th {
+    background: color-mix(in oklch, var(--violet-border) 11%, var(--card));
+    font-weight: 700;
+  }
   .track {
     height: 4px;
     min-width: 54px;
@@ -334,6 +346,9 @@
   }
   .ours .track div {
     background: var(--primary);
+  }
+  .vol3 .track div {
+    background: var(--violet-border);
   }
   .species-k {
     display: none;

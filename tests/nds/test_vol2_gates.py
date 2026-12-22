@@ -252,7 +252,7 @@ class TestVol2Gates(unittest.TestCase):
         self.assertEqual(roxie['free_capsules'], 1)
         self.assertTrue(any(r.get('reserve', {}).get('ability') == 'Cloud Nine'
                             for r in laws['15f'] if r.get('reserve')))
-        self.assertEqual(set(laws), set('8z 8aa 8ab 8ac 8ad 2d-ii 2e 2f 4f-ii 4g-ii 4h 11d 11e 11f 14 15 16 17 18 19 20 21 22 23 24'.split()))
+        self.assertEqual(set(laws), set('4 9d 9e 10a 10e 10f 12d 12e 13d 13e 13f 15b-ii 15d 15e 15f 18a 18b 18c 19a 19b 20a 20b 21 22 23b'.split()))
         self.assertTrue(all(laws.values()))
         self.assertEqual(len(laws['20b']), 62 * 4)
         self.assertTrue(all(row['remaining_after_loss'] >= 1 for row in laws['20b']))
@@ -348,8 +348,8 @@ class TestVol2Gates(unittest.TestCase):
         self.assertEqual(len(laws['15d']), len(laws['15e']))
         self.assertEqual(len(laws['15d']), 82)
         self.assertTrue({498, 499, 1236} <= {r['trainer'] for r in laws['15d']})
-        self.assertEqual(laws['12d'][1]['prior_route_pool'], 5540)
-        self.assertEqual(laws['12d'][1]['modeled_budget'], 1761)
+        self.assertEqual(laws['12d'][1]['prior_route_pool'], 4964)
+        self.assertEqual(laws['12d'][1]['modeled_budget'], 1617)
         self.assertTrue(any(r['boss'].startswith('Legend Trainer Red') and r['threat'] == 'sun'
                             for r in laws['15f']))
         hazards = [r for r in laws['15f'] if r['threat'] == 'hazards' and r['reserves']]
@@ -1570,15 +1570,12 @@ class TestVol2Gates(unittest.TestCase):
             stub = raw_a9[off : off + 16]
             self.assertEqual(struct.unpack_from('<I', stub, 12)[0], syms[sym] | 1)
 
-        # 6. Shiny Sparkle (bit 8) + DexNav Shiny (bit 9) + Shiny Odds (bit 10) hard-locked ON (0x1700 default, no menu row)
+        # 6. Shiny Sparkle (bit 8) + DexNav Shiny (bit 9) + Shiny Odds (bit 10) hard-locked ON (Definitive backgrounds, no menu row)
         opt_off = syms['c_hook_collection_get_option_flags'] - al7_addr
         opt_code = bytes(al7_data[opt_off : opt_off + 0x80])
-        has_1700 = (
-            struct.pack('<I', 0x1700) in opt_code
-            or any(opt_code[i : i + 2] in (b'\x17\x20', b'\x17\x21', b'\x17\x22', b'\x17\x23', b'\x17\x24', b'\x17\x25')
-                   for i in range(0, len(opt_code), 2))
-        )
-        self.assertTrue(has_1700, 'c_hook_collection_get_option_flags must default to 0x1700 (Shiny Sparkle always ON)')
+        default_off = syms['BB2_DEFAULT_OPT_FLAGS'] - al7_addr
+        self.assertEqual(struct.unpack_from('<I', al7_data, default_off)[0], 0x1F00)
+        self.assertIn(struct.pack('<I', syms['BB2_DEFAULT_OPT_FLAGS']), opt_code)
         has_0700 = (
             struct.pack('<I', 0x0700) in opt_code
             or any(opt_code[i : i + 2] in (b'\x07\x20', b'\x07\x21', b'\x07\x22', b'\x07\x23', b'\x07\x24', b'\x07\x25')

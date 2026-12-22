@@ -508,7 +508,7 @@ describe('real unpacked guide dataset integration & SSR parity', () => {
       'waste a boosted attack',
       'Wake-Up Slap',
       'Knock Off',
-      'Swablu Facade',
+      'Swablu Icy Wind',
     ]) {
       expect(queryUniversalSearch(fullIndex, 'tr:' + phrase).items.some((hit) => hit.entry.uid === 'tr:252')).toBe(
         true,

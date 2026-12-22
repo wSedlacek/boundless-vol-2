@@ -4,6 +4,7 @@
   import CampaignPlanner from './CampaignPlanner.svelte';
   import SpeciesComparison from './SpeciesComparison.svelte';
   import { t } from '$lib/i18n';
+  import { appState } from '$lib/state.svelte';
   import SwitchEstimate from '$lib/components/guide/SwitchEstimate.svelte';
   import TrainerExplorer from './TrainerExplorer.svelte';
   import ZoneExplorer from './ZoneExplorer.svelte';
@@ -1554,6 +1555,11 @@
             <CheckChip id="calc-helpinghand" bind:checked={profileChecks['calc-helpinghand']} onChange={runManualCalc}>
               Helping Hand
             </CheckChip>
+            {#if appState.edition === 'vol3'}
+              <CheckChip id="calc-amps" bind:checked={profileChecks['calc-amps']} onChange={runManualCalc}>
+                Virbank sound boost (preview) ×1.2
+              </CheckChip>
+            {/if}
             <CheckChip id="calc-gravity" bind:checked={profileChecks['calc-gravity']} onChange={runManualCalc}>
               Gravity
             </CheckChip>

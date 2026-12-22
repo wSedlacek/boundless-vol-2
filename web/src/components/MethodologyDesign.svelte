@@ -5,7 +5,7 @@
   import { badgeArtClass } from '$lib/components/guide/badge-art';
   import { GYM_BADGES } from '$lib/assets';
   import TrainerTeamLink from '$lib/components/guide/TrainerTeamLink.svelte';
-  import { cheren, guideCopy as copy, regions } from '$lib/methodology';
+  import { cheren, guideCopy as copy, regions, vol3Regions } from '$lib/methodology';
   import Asset from './MethodologyAsset.svelte';
   import TrainerTeamCards from './TrainerTeamCards.svelte';
   import data from '../../../research/snapshots/methodology_snapshot.json';
@@ -637,7 +637,7 @@
       </div>
       <div class="p-4">
         <div class="legend mt-0!">
-          <span>Vol. II · Normal</span><span>Vol. II · Challenge</span><span class="base">
+          <span>Vol. II &amp; Act II · Normal</span><span>Vol. II &amp; Act II · Challenge</span><span class="base">
             Boundless Black 2 · Both modes
           </span>
         </div>
@@ -650,7 +650,7 @@
             <div class="sizes">
               {#each data.gyms as team, j (team.mode)}
                 <div class="line">
-                  <span class="sr-only">Vol. II · {team.mode}</span>
+                  <span class="sr-only">Vol. II and Vol. III Act II · {team.mode}</span>
                   <div class="rail">
                     <div class={[j === 1 && 'gold']} style:width={(100 * team.sizes[i]!) / 6 + '%'}></div>
                   </div>
@@ -667,11 +667,31 @@
             </div>
           </div>
         {/each}
+        <div class="mt-4 border-t border-border pt-3">
+          <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-xs">
+            <strong class="text-foreground">Vol. III · Act I (BW1) Gyms</strong>
+            <span class="font-mono text-[11px] text-muted-foreground">Normal / Challenge party sizes</span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs tabular-nums sm:grid-cols-4">
+            {#each data.vol3.act1Gyms.leaders as leader, i (leader)}
+              <div
+                class="flex items-center justify-between gap-2 rounded-[4px] border border-border/70 bg-[var(--background)]/60 px-2 py-1"
+              >
+                <span class="font-semibold text-foreground">{leader}</span>
+                <span class="font-mono text-[11px] text-muted-foreground">
+                  <b class="text-foreground">{data.vol3.act1Gyms.normal[i]}</b>/<b class="text-[var(--violet-fg)]">
+                    {data.vol3.act1Gyms.challenge[i]}
+                  </b>
+                </span>
+              </div>
+            {/each}
+          </div>
+        </div>
       </div>
       <figcaption class="m-0! border-t border-border bg-[var(--background)]/55 px-4 py-2.5">
-        In Base, Burgh already has six Pokémon on both difficulties shown. In Vol. II, the first Leader with six is
-        Elesa on Challenge and Marlon on Normal. Even with fewer teammates, a Leader can use a single turn to change the
-        weather or slow down your entire party.
+        In Base, Burgh already has six Pokémon on both difficulties shown. In Vol. II and Vol. III Act II, the first
+        Leader with six is Elesa on Challenge and Marlon on Normal. Vol. III’s Act I (BW1) Gyms follow a parallel ramp
+        from 3 to 6 on Normal and 4 to 6 on Challenge.
       </figcaption>
     </figure>
   </div>
@@ -717,13 +737,27 @@
     {#each regions as region (region.name)}
       <div class="bg-card px-4 py-3 text-sm tabular-nums">
         <div class="flex items-baseline justify-between gap-2">
-          <strong class="text-foreground">{region.name} routes</strong>
+          <strong class="text-foreground">Vol. II · {region.name} routes</strong>
           <span class="font-bold text-teal-700 dark:text-teal-400">
             {((100 * region.items) / region.slots).toFixed(1)}% held items (limit 15%)
           </span>
         </div>
         <small>
           {region.trainers} regular trainers · {(region.slots / region.trainers).toFixed(2)} Pokémon/team · {region.items}
+          / {region.slots.toLocaleString('en-US')} slots with items
+        </small>
+      </div>
+    {/each}
+    {#each vol3Regions as region (region.name)}
+      <div class="bg-card px-4 py-3 text-sm tabular-nums">
+        <div class="flex items-baseline justify-between gap-2">
+          <strong class="text-foreground">Vol. III · {region.name} routes</strong>
+          <span class="font-bold text-[var(--violet-fg)]">
+            {((100 * region.items) / region.slots).toFixed(1)}% held items
+          </span>
+        </div>
+        <small>
+          {region.trainers} rebuilt trainers · {(region.slots / region.trainers).toFixed(2)} Pokémon/team · {region.items}
           / {region.slots.toLocaleString('en-US')} slots with items
         </small>
       </div>

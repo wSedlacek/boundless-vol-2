@@ -19,8 +19,13 @@ export const findings = [
 
 // Match Law 17 in tools/vol2/validate_vol2.py. Keep the full trainer file out of the browser.
 export const regions = [
-  { name: 'Unova', trainers: 740, slots: 1927, items: 125 },
-  { name: 'Johto', trainers: 251, slots: 609, items: 65 },
+  { name: 'Unova', trainers: 740, slots: 1935, items: 132 },
+  { name: 'Johto', trainers: 251, slots: 609, items: 68 },
+];
+
+export const vol3Regions = [
+  { name: 'Unova', trainers: 740, slots: 1935, items: 565 },
+  { name: 'Johto', trainers: 251, slots: 609, items: 289 },
 ];
 
 export const laws = [
@@ -120,8 +125,8 @@ export const laws = [
     check:
       'We keep a list of which Pokémon can have each of 140 signature moves and 154 signature abilities. Some belong to one species, while others belong to a group with a shared trait.',
     tests: [
-      'We check 1,547 move lists and 1,139 trainer teams. Depending on the group, the intended user must learn its move by level 52 or 65. Damaging moves in the first two groups need at least 90% accuracy.',
-      'We check abilities separately across 1,547 Pokémon records, 128 Mega Evolutions and all 1,139 trainer teams.',
+      'We check 1,546 compiled move lists and 1,131 active trainer teams. Depending on the group, the intended user must learn its move by level 52 or 65. Damaging moves in the first two groups need at least 90% accuracy.',
+      'We check abilities separately across 1,547 Pokémon records, 128 Mega Evolutions and all 1,131 active trainer teams.',
     ],
   },
   {
@@ -318,7 +323,7 @@ export const laws = [
     summary:
       'We calculate your chances in each season, then remove the most useful area and calculate them again. This shows how much a single missed encounter changes your options.',
     example:
-      'Without Virbank Complex, you can still meet Psyduck at Floccesy Ranch or Lechonk on Route 20. Together those first encounters give you a 26.9% chance of meeting at least one of them.',
+      'Without Virbank Complex, you can still meet Psyduck at Floccesy Ranch or Lechonk on Route 20. Together those first encounters give you a 36.25% chance of meeting at least one of them.',
     check:
       'For each Unova Gym, we set separate minimum odds for players who can visit every area and players who have already lost their best opportunity.',
     tests: [
@@ -434,6 +439,12 @@ export const aiMatrix = [
     challenge: 'Considers how each partner can help the other and who a move will hit',
   },
   {
+    capability: 'Repeated-switch anticipation',
+    easy: 'Focuses on the immediate board state',
+    normal: 'Adapts after seeing repeated pivots into a resistance or immunity',
+    challenge: 'Anticipates likely switches from revealed matchups and repeated pivots',
+  },
+  {
     capability: 'Can it see the move you just selected?',
     easy: 'Never',
     normal: 'Never',
@@ -518,7 +529,7 @@ export const fieldNotes: [string, string, string][] = [
   ],
   [
     'The wallet test · Can you afford to start over?',
-    'A shop can sell the right item far too early for you to afford it. Before Roxie the audit models ₽1,841. Even an item priced below the general ₽10,000 limit can fail that check. We charge two balls per new catch and carry purchases forward so the same money cannot be spent twice.',
+    'A shop can sell the right item far too early for you to afford it. Before Roxie the audit models ₽1,617. Even an item priced below the general ₽10,000 limit can fail that check. We charge two balls per new catch and carry purchases forward so the same money cannot be spent twice.',
     'We also tested a separate recovery scenario at 26 late milestones in each season. Could you raise three replacements with balls, equipment and Rare Candies if no trainer experience remained? Each scenario starts independently. Passing one does not mean you can lose three teammates before every fight.',
   ],
 ];
@@ -536,7 +547,7 @@ export const reviewNotes: [string, string, string][] = [
   ],
   [
     'What does a clean report actually tell us?',
-    'The audit covers 864 combinations of encounter method and season, 5,136 species and form entries, and 82 battle variants and phases. One milestone can include more than one fight. A warning can repeat across seasons, so 1,040 findings never meant 1,040 different bugs.',
+    'The audit covers 864 combinations of encounter method and season, 5,101 species and form entries, and 82 battle variants and phases. One milestone can include more than one fight. A warning can repeat across seasons, so 1,040 findings never meant 1,040 different bugs.',
     'We can verify that a move exists, a shop is open and a Pokémon can learn the move by the deadline. We cannot infer that you noticed the shop, survived the switch or enjoyed the rematch. A useful playtest report gives us the mode, season, team and turn where the plan broke.',
   ],
 ];
@@ -562,13 +573,13 @@ export const answerCounts = [
 
 export const virbankYards = [
   { name: 'Outer yard', chance: 65 },
-  { name: 'Inner yard', chance: 60 },
+  { name: 'Inner yard', chance: 40 },
 ] as const;
 
 export const roxieAreas = [
   { name: 'Virbank Complex', chance: virbankYards[0].chance, options: 'Magnemite · Koffing · Growlithe · Timburr' },
-  { name: 'Floccesy Ranch', chance: 15, options: 'Psyduck' },
-  { name: 'Route 20', chance: 14, options: 'Lechonk' },
+  { name: 'Floccesy Ranch', chance: 25, options: 'Psyduck' },
+  { name: 'Route 20', chance: 15, options: 'Lechonk' },
 ] as const;
 
 export function firstEncounterChance(odds: number[]) {

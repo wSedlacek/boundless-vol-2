@@ -1203,6 +1203,14 @@ describe('Vol. II boss mechanics', () => {
     // Stun Shock does NOT grant defensive 0.5x sound resistance (unlike Punk Rock)
     const hv = { id: 304, name: 'Hyper Voice', cat: 2, type: TYPE_ID.Normal, bp: 90 };
     const vsNeutral = calculateDamage(BRONZONG, makeSide(), GARCHOMP, makeSide(), hv, makeField());
+    const amps = makeField({ amplifiers: true });
+    const boosted = calculateDamage(BRONZONG, makeSide(), GARCHOMP, makeSide(), hv, amps);
+    expect(boosted.hi).toBeGreaterThan(vsNeutral.hi);
+    expect(calculateDamage(BRONZONG, makeSide(), GARCHOMP, makeSide({ ab: 'Soundproof' }), hv, amps).hi).toBe(0);
+    const surf = { ...hv, name: 'Surf', id: 57, type: TYPE_ID.Water };
+    expect(calculateDamage(BRONZONG, makeSide(), GARCHOMP, makeSide(), surf, amps).hi).toBe(
+      calculateDamage(BRONZONG, makeSide(), GARCHOMP, makeSide(), surf, makeField()).hi,
+    );
     const vsStunShock = calculateDamage(
       BRONZONG,
       makeSide(),

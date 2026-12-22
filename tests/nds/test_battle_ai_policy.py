@@ -607,6 +607,14 @@ int main(void) {
 #include "battle_ai_policy.h"
 static int jumped;
 static uint32_t cond_flag9;
+#define B2_BtlSetup_GetBattleStyle(mod) 1
+#define B2_GetMonID(m) 0
+#define B2_Turn(sf) 0
+#define B2_GetPokeType(m) 0
+#define bb2_get_difficulty_mode() BAI_DIFF_NORMAL
+#define B2_IsIllusionEnabled(m) 0
+#define is_ally_fainted_last_turn(sf,id) 0
+#define calc_type_eff_vs_mon(t,m,a,p,g) 3
 #define B2_VM_Read32(vm) 0x10u
 #define B2_PML_MoveGetParam(m,p) ((p)==27 ? ((m)==270u ? 2u : (m)==367u ? 1u : (m)==116u ? 7u : 0u) : 0u)
 #define B2_GetAdditionalConditionFlag(m,f) ((f)==9u ? cond_flag9 : 0u)

@@ -91,13 +91,13 @@
           "moves": [
             488,
             44,
-            270,
+            43,
             98
           ],
           "move_names": [
             "Flame Charge",
             "Bite",
-            "Helping Hand",
+            "Leer",
             "Quick Attack"
           ],
           "iv_byte": 130,
@@ -371,13 +371,13 @@
             290,
             574,
             86,
-            270
+            115
           ],
           "move_names": [
             "Secret Power",
             "Disarming Voice",
             "Thunder Wave",
-            "Helping Hand"
+            "Reflect"
           ],
           "iv_byte": 150,
           "ability_slot": 2
@@ -2738,13 +2738,13 @@
             446,
             360,
             89,
-            95
+            115
           ],
           "move_names": [
             "Stealth Rock",
             "Gyro Ball",
             "Earthquake",
-            "Hypnosis"
+            "Reflect"
           ],
           "iv_byte": 255,
           "ability_slot": 1
@@ -5088,13 +5088,13 @@
             36,
             44,
             526,
-            270
+            608
           ],
           "move_names": [
             "Take Down",
             "Bite",
             "Work Up",
-            "Helping Hand"
+            "Baby-Doll Eyes"
           ],
           "iv_byte": 140,
           "ability_slot": 1
@@ -5159,13 +5159,13 @@
             36,
             44,
             526,
-            270
+            608
           ],
           "move_names": [
             "Take Down",
             "Bite",
             "Work Up",
-            "Helping Hand"
+            "Baby-Doll Eyes"
           ],
           "iv_byte": 140,
           "ability_slot": 1
@@ -5230,13 +5230,13 @@
             36,
             44,
             526,
-            270
+            608
           ],
           "move_names": [
             "Take Down",
             "Bite",
             "Work Up",
-            "Helping Hand"
+            "Baby-Doll Eyes"
           ],
           "iv_byte": 140,
           "ability_slot": 1

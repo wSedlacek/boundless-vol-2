@@ -64,7 +64,12 @@
               variant="ghost"
               size="auto"
               type="button"
-              class={['point p-0', games[i]!.ours && 'ours', games[i]!.baseline && 'baseline']}
+              class={[
+                'point p-0',
+                games[i]!.ours && 'ours',
+                games[i]!.vol3 && 'vol3',
+                games[i]!.baseline && 'baseline',
+              ]}
               aria-pressed={selected === i}
               aria-label={summary(i)}
               title={summary(i)}
@@ -93,7 +98,9 @@
             aria-pressed={selected === i}
             onclick={() => (selected = i)}
           >
-            <b class={[game.ours && 'ours', game.baseline && 'baseline']}>{i + 1}</b><span>{game.name}</span>
+            <b class={[game.ours && 'ours', game.vol3 && 'vol3', game.baseline && 'baseline']}>{i + 1}</b><span>
+              {game.name}
+            </span>
           </Button>
         {/each}
       </div>
@@ -118,9 +125,10 @@
       {/each}
     </div>
     <p class="pt-3 text-sm">
-      <b>Reading the two editions.</b> Base has larger teams on routes and in major battles. On Vol. II Challenge, more of
-      the Pokémon in major battles carry items or know moves that let them attack and switch out in one turn. The extra team
-      members in Base still contribute more points to the score.
+      <b>Reading the three editions.</b> Base has larger teams on routes and in major battles. Vol. II keeps route teams short
+      and lightly equipped while putting held items, pivots and priority on major opponents. Vol. III keeps the same 2.55-Pokémon
+      route size while equipping more route trainers with tactical items across its 76-milestone trilogy, staying below the
+      external route-pressure median.
     </p>
     <footer class="mt-3 grid gap-2 border-t border-border pt-3">
       <p>
@@ -134,8 +142,9 @@
         and the Pokémon available to you all affect the outcome.
       </p>
       <p>
-        Each external mode with both samples counts once toward the medians. We exclude Vol. II, Boundless Black 2 and
-        Emerald Kaizo, which has only route data. Axes adjust to the selected measure and may start above zero.
+        Each external mode with both samples counts once toward the medians. We exclude Vol. II, Vol. III, Boundless
+        Black 2 and Emerald Kaizo, which has only route data. Axes adjust to the selected measure and may start above
+        zero.
       </p>
     </footer>
   </div>
@@ -224,6 +233,11 @@
   .key b.ours {
     background: var(--primary);
     color: var(--primary-foreground);
+  }
+  .plot :global(.vol3),
+  .key b.vol3 {
+    background: var(--violet-fg);
+    color: var(--card);
   }
   .plot :global(.point[aria-pressed='true']) {
     box-shadow:

@@ -72,6 +72,7 @@ export const profileChecks = $state({
   'calc-lightscreen': false,
   'calc-doubles': false,
   'calc-helpinghand': false,
+  'calc-amps': false,
   'calc-gravity': false,
   'calc-tr': false,
   'calc-sr': false,

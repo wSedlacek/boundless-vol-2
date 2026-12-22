@@ -168,7 +168,7 @@ def build_sid_nat_dex_maps(
     """
     root = repo_root or Path(__file__).resolve().parents[2]
     nat_by_name: dict[str, int] = {}
-    van_path = root / 'research' / 'vanilla_base_baseline.json'
+    van_path = root / 'research' / 'snapshots' / 'vanilla_base_baseline.json'
     if van_path.is_file():
         van_sp = json.loads(van_path.read_text(encoding='utf-8')).get('species', {})
         for k, v in van_sp.items():
@@ -2769,6 +2769,101 @@ def replace_bianca_habitat_upgrade(n056: ndspy.narc.NARC, n003: ndspy.narc.NARC,
     buf[0x049C:0x04A2] = struct.pack('<Hi', 0x1E, 0x04EE - 0x04A2)
     n056.files[878] = bytes(buf)
     n003.files[651] = patch_gen5_dialogue_table(bytes(n003.files[651]), FLOCCESY_BIANCA_LINES)
+
+
+def patch_early_journey(scripts, text, actors, lut):
+    """Keep original entry offsets and use the existing rescue and gift flags."""
+    gate = bytearray(scripts.files[876])
+    assert gate[0xae:0xbe] == bytes.fromhex('2a00008011002a00018001001c00f50a')
+    struct.pack_into('<HHHH', gate, 0xb2, lut.item_id('Oran Berry'), 0x2a, 0x8001, 6)
+    scripts.files[876] = bytes(gate)
+    route = bytearray(scripts.files[874])
+    assert route[0x540:0x560] == bytes.fromhex('09000080090001802a0000809b002a00018005001c00f50a0a0001800a000080')
+    route[0x540:0x560] = struct.pack('<Hi', 0x1e, 26) + bytes(26)
+    scripts.files[874] = bytes(route)
+
+    def jump(src, dest):
+        return struct.pack('<Hi', 0x1e, dest - src - 6)
+
+    def unless(src, dest):
+        return struct.pack('<HBi', 0x1f, 0xff, dest - src - 7)
+
+    # Owner's first thank-you and subsequent visits use separate message paths.
+    ranch = bytearray(scripts.files[890])
+    assert ranch[0xbf2:0xbfc] == bytes.fromhex('2300e2011e0051000000')
+    assert ranch[0xc25:0xc33] == bytes.fromhex('3d00000425000000000032003e00')
+    ranch[0xbf6:0xbfc] = jump(0xbf6, len(ranch))
+    for slot in range(6):
+        ranch.extend(struct.pack('<4H', 0xfd, slot, 30, 1))
+    ranch.extend(jump(len(ranch), 0xc4d))
+    ranch[0xc25:0xc2b] = jump(0xc25, len(ranch))
+    ranch.extend(struct.pack('<9H', 0xfc, 0x8010, 0, 9, 0x8010, 8, 220, 0x11, 4))
+    ranch.extend(unless(len(ranch), len(ranch) + 7 + 16))
+    for line in (51, 37):
+        ranch.extend(struct.pack('<5H', 0x3d, 0x400, line, 0, 0))
+        ranch.extend(jump(len(ranch), 0xc2f))
+    scripts.files[890] = bytes(ranch)
+
+    # Keep Dawn's existing battle, blackout, costume and rematch guards intact.
+    studio = bytearray(scripts.files[1132])
+    assert studio[0xedf:0xeed] == bytes.fromhex('3c00000443002600000000003f00')
+    assert studio[0xf68:] == bytes.fromhex('30002f000200')
+    ask = studio[0xedf:0xeeb]
+    studio[0xedf:0xee5] = jump(0xedf, len(studio))
+    studio.extend(struct.pack('<6H', 0x10, 0x3113, 8, 1, 0x11, 1))
+    missing = len(studio)
+    studio.extend(bytes(7))
+    studio.extend(ask)
+    studio.extend(struct.pack('<8H', 0x47, 0x8010, 9, 0x8010, 8, 0, 0x11, 1))
+    declined = len(studio)
+    studio.extend(bytes(7))
+    studio.extend(jump(len(studio), 0xeeb))
+    studio[missing:missing + 7] = unless(missing, len(studio))
+    studio.extend(struct.pack('<7H', 0x3d, 0x400, 71, 0, 0, 0x32, 0x3e))
+    studio.extend(jump(len(studio), 0xf68))
+    studio[declined:declined + 7] = unless(declined, len(studio))
+    studio.extend(struct.pack('<H', 0x3f))
+    studio.extend(jump(len(studio), 0xf68))
+    scripts.files[1132] = bytes(studio)
+
+    lines = {
+        173: {13: "Press X to open your menu.[PAGE]\nThe Wii can unlock Infinite Repel\nfor your SELECT menu.[PAGE]\nNow go find Bianca!"},
+        602: {2: "Six Oran Berries, one for each\nmember of a full team![PAGE]\nGive one to a Pokémon to hold.\nIt'll eat it when its HP runs low."},
+        601: {26: "Wait! Did you give your Pokémon\nan Oran Berry to hold?",
+              27: "The Berries from the gate can\nhelp you out in a battle.",
+              28: "A Pokémon eats its Oran Berry\nwhen its HP drops to half or less.[PAGE]\nThat gives it 10 HP back!"},
+        315: {36: "Thanks for finding Herdier!\nLet me groom your team.[PAGE]\nThere! That should bring you\na little closer together.",
+              37: "Your lead Pokémon could use\na little more time with you.[PAGE]\nTry walking together. Have it\nhold a Soothe Bell, too!",
+              51: "Your lead Pokémon really trusts\nyou! I can tell you're close."},
+        200: {34: "Pikachu's already striking poses![PAGE]\nDawn's outside by the entrance.\nTalk to her when you're ready\nto battle."},
+        198: {67: "I'm Dawn, from Twinleaf Town!\nI saw you in the movie![PAGE]\nMy team is pretty tough!\nAre you prepared?",
+              71: "The staff inside the soundstage\nhave a gift for new stars.[PAGE]\nCome see me after you get it!"},
+    }
+    for bank, changes in lines.items():
+        text.files[bank] = patch_gen5_dialogue_table(bytes(text.files[bank]), changes)
+
+    exterior = bytearray(actors.files[192])
+    dawn = 8 + exterior[4] * 20 + 38 * 36
+    assert struct.unpack_from('<H', exterior, dawn + 10)[0] == 39
+    assert struct.unpack_from('<HH', exterior, dawn + 28) == (18, 46)
+    struct.pack_into('<HH', exterior, dawn + 28, 18, 21)
+    actors.files[192] = bytes(exterior)
+
+    field = bytearray(actors.files[560])
+    assert field[4:6] == bytes((19, 26))
+    for index, script, motion, facing, sight, x, z in (
+        (4, 3173, 16, 2, 1, 165, 655),
+        (5, 3174, 17, 3, 2, 169, 660),
+        (6, 3176, 16, 2, 1, 168, 649),
+        (15, 7005, 0, 1, 0, 167, 648),
+    ):
+        off = 8 + field[4] * 20 + index * 36
+        assert struct.unpack_from('<H', field, off + 10)[0] == script
+        struct.pack_into('<H', field, off + 4, motion)
+        struct.pack_into('<HH', field, off + 12, facing, sight)
+        struct.pack_into('<HH', field, off + 20, 0, 0)
+        struct.pack_into('<HH', field, off + 28, x, z)
+    actors.files[560] = bytes(field)
 
 
 def encode_gen5_dialogue_codes(text: str) -> list[int]:

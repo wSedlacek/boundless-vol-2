@@ -53,7 +53,7 @@ include nds/Makefile
 .NOTPARALLEL:
 .PHONY: help doctor setup bootstrap import-check check-patches update-upstream clean \
 	base-roms rom vol2 nds dev release handoff verify verify-vol2 \
-	xdelta vol2-xdelta validate-vol2 audit-vol2 audit-items audit-design audit-progression refresh-progression \
+	xdelta vol2-xdelta validate-vol2 audit-vol2 audit-teams audit-items audit-design audit-progression refresh-progression \
 	baseline sdk core game resident resident-debug 3ds 3ds-elf 3ds-debug 3ds-cia install-3ds \
 	3ds-vol3 3ds-vol3-pak 3ds-vol3-elf 3ds-vol3-debug 3ds-vol3-clean 3ds-vol3-cia install-3ds-vol3 \
 	boundless boundless-debug boundless-clean boundless-cia \
@@ -128,7 +128,7 @@ verify-vol2: payload vol2-abilities
 	@test -f "$(VOL2_ROM)" || (echo "ERROR: $(VOL2_ROM) not found. Run 'make vol2' first." && exit 1)
 	LLVM_NM="$(LLVM_NM)" PYTHONPATH=. $(PYTHON) tools/nds/verify_rom.py --rom "$(VOL2_ROM)" --with-vol2
 
-validate-vol2:
+validate-vol2: audit-teams
 	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py
 
 audit-vol2:
@@ -137,7 +137,10 @@ audit-vol2:
 audit-items:
 	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --item-report build/nds/vol2_items.json
 
-audit-design:
+audit-teams:
+	PYTHONPATH=. $(PYTHON) -m tools.vol2.team_design
+
+audit-design: audit-teams
 	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py --balance-report build/nds/vol2_balance.json --item-report build/nds/vol2_items.json
 	PYTHONPATH=. $(PYTHON) tools/vol2/audit_vol2_design.py > build/nds/vol2_design_audit.json.tmp
 	mv build/nds/vol2_design_audit.json.tmp build/nds/vol2_design_audit.json
@@ -298,7 +301,7 @@ test-banner:
 		echo "test-banner: no staged banner/pack; unit tests only"; \
 	fi
 
-test-fast:
+test-fast: audit-teams
 	PYTHONPATH=. $(PYTHON) tools/vol2/validate_vol2.py
 	PYTHONPATH=. $(PYTHON) tools/vol2/verify_docs.py
 	PYTHONPATH=. $(PYTHON) -m unittest -v \
@@ -325,7 +328,7 @@ test-parity:
 test-battles:
 	PYTHONPATH=. $(PYTHON) tools/nds/battle_lab.py run all $(BATTLE_FLAGS)
 
-test-vol2: vol2-abilities
+test-vol2: audit-teams vol2-abilities
 	PYTHONPATH=. $(PYTHON) -m unittest tests.nds.test_vol2_balance tests.nds.test_campaign_snapshot tests.nds.test_vol2_gates -v
 
 verify-docs:

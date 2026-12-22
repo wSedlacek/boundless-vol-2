@@ -4,7 +4,7 @@
 > **Technician Note (`<= 60 BP`):** Because `Aerial Ace` is buffed to **70 BP** and `Pounce` to **65 BP**, both moves intentionally rise above Technician's `<= 60 BP` threshold—so Burgh's `Mega Scizor` receives Technician boosts strictly on `Bullet Punch` and `Dual Wingbeat`.
 > **Egg Moves & Breeding (`a/1/2/4`):** All **171** Vol. II-retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2's Route 3 Day Care unlocks in the Postgame.
 
-## 1. Move Buffs & Modernizations (265)
+## 1. Move Buffs & Modernizations (252)
 
 | Move | Type | Cat | Power | Acc | PP | Notes |
 |---|---|---|---:|---:|---:|---|
@@ -12,8 +12,7 @@
 | **Acid** | Poison | Spec | 40 → **50** | 100 | 30 |  |
 | **Aerial Ace** | Flying | Phys | 60 → **70** | — | 20 |  |
 | **Aeroblast** | Flying | Spec | 100 | 95 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
-| **Air Cutter** | Flying | Spec | 60 → **70** | 95 → **100** | 25 |  |
-| **Air Slash** | Flying | Spec | 75 → **85** | 95 → **100** | 15 | Accuracy QoL on special Flying STAB |
+| **Air Cutter** | Flying | Spec | 55 → **70** | 95 → **100** | 25 |  |
 | **Anchor Shot** | Steel | Phys | 80 → **90** | 100 | 20 |  |
 | **AncientPower** | Rock | Spec | 60 → **80** | 100 | 5 |  |
 | **Apple Acid** | Grass | Spec | 80 → **90** | 100 | 10 |  |
@@ -21,16 +20,15 @@
 | **Arm Thrust** | Fighting | Phys | 15 → **20** | 100 | 20 | 50-100 BP multi-hit Fighting STAB |
 | **Astonish** | Ghost | Phys | 30 → **45** | 100 | 15 | Usable early-game Ghost STAB |
 | **Attack Order** | Bug | Phys | 90 → **100** | 100 | 15 |  |
-| **Aura Sphere** | Fighting | Spec | 80 → **90** | — | 20 |  |
+| **Aura Sphere** | Fighting | Spec | 90 | — | 20 |  |
 | **Aurora Beam** | Ice | Spec | 65 → **75** | 100 | 20 |  |
-| **Baneful Bunker** | Poison | Status | 0 | — | 10 | Champions 2026 nerf (10->10 PP) |
+| **Baneful Bunker** | Poison | Status | 0 | 0 → **101** | 10 | Champions 2026 nerf (10->10 PP) |
 | **Barrage** | Normal | Phys | 15 → **25** | 85 → **100** | 20 | Cascade W2 / X&Y Legacy: 15/85% -> 25/100% |
 | **Beak Blast** | Flying | Phys | 100 → **120** | 100 | 15 |  |
 | **Bind** | Normal | Phys | 15 → **35** | 85 → **100** | 20 | Binding move parity with Wrap: 15/85% -> 35/100% |
 | **Blast Burn** | Fire | Spec | 150 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): starter ultimate 90% -> 100% |
 | **Blaze Kick** | Fire | Phys | 85 → **95** | 90 → **95** | 10 | Reliable high-crit Fire kick |
 | **Bleakwind Storm** | Flying | Spec | 100 | 80 → **90** | 10 | Law 7a signature reliability floor (100 BP, 80% -> 90% acc) |
-| **Blizzard** | Ice | Spec | 110 | 70 → **80** | 5 | Modest base accuracy QoL outside Snow |
 | **Blue Flare** | Fire | Spec | 130 | 85 → **90** | 5 | Law 7a signature reliability floor (130 BP, 85% -> 90% acc) |
 | **Bolt Strike** | Electric | Phys | 130 | 85 → **90** | 5 | Law 7a signature reliability floor (130 BP, 85% -> 90% acc) |
 | **Bone Club** | Ground | Phys | 65 → **75** | 85 → **100** | 20 |  |
@@ -44,30 +42,28 @@
 | **Bulldoze** | Ground | Phys | 60 → **70** | 100 | 20 |  |
 | **BurningJealousy** | Fire | Spec | 70 | 100 | 5 → **10** | Practical anti-setup Fire TM173 PP (5 -> 10 PP) |
 | **Charge Beam** | Electric | Spec | 50 → **80** | 90 → **100** | 10 | Reliable Electric boost chip |
-| **Chatter** | Flying | Spec | 65 → **85** | 100 | 20 | 9-hack consensus (CW2/IE/BB2R/Lumi): 65 -> 85 BP |
+| **Chatter** | Flying | Spec | 60 → **85** | 100 | 20 | 9-hack consensus (CW2/IE/BB2R/Lumi): 65 -> 85 BP |
 | **Chilling Water** | Water | Spec | 50 → **65** | 100 | 20 |  |
 | **Circle Throw** | Fighting | Phys | 60 | 90 → **100** | 10 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
 | **Clamp** | Water | Phys | 35 → **50** | 85 → **100** | 15 | 4-hack consensus (CW2/XYL/VW+): 35/85% -> 50/100% |
 | **Comet Punch** | Normal | Phys | 18 → **25** | 85 → **100** | 15 | 5-hack consensus (CW2/IE/XYL/VW+): 18/85% -> 25/100% |
 | **Confusion** | Psychic | Spec | 50 → **55** | 100 | 25 |  |
-| **Covet** | Normal | Phys | 60 | 100 | 25 | Restored intuitive Normal typing (was jarring retype) |
-| **Crabhammer** | Water | Phys | 100 | 90 → **100** | 10 | 3-hack consensus (CW2/VW+/XYL): 95% -> 100% accuracy |
+| **Crabhammer** | Water | Phys | 90 → **100** | 90 → **100** | 10 | 3-hack consensus (CW2/VW+/XYL): 95% -> 100% accuracy |
 | **Cross Chop** | Fighting | Phys | 100 → **105** | 80 → **90** | 5 |  |
 | **Cross Poison** | Poison | Phys | 70 → **85** | 100 | 20 | Physical Poison slashing STAB |
 | **Crush Claw** | Normal | Phys | 75 → **90** | 95 → **100** | 10 |  |
 | **Dark Pulse** | Dark | Spec | 80 → **90** | 100 | 15 |  |
-| **Dark Void** | Dark | Status | 0 | 50 → **80** | 10 | 4-hack consensus (CW2/RR/XYL/VW+): restores Darkrai signature 50% -> 80% |
+| **Dark Void** | Dark | Status | 0 | 80 | 10 | 4-hack consensus (CW2/RR/XYL/VW+): restores Darkrai signature 50% -> 80% |
 | **Darkest Lariat** | Dark | Phys | 85 → **95** | 100 | 10 | Inclement / Photonic Sun: Incineroar signature 85 -> 95 BP |
 | **Diamond Storm** | Rock | Phys | 100 | 95 → **100** | 5 | Cascade W2 / RR consensus: Diancie signature 95% -> 100% |
 | **Dig** | Ground | Phys | 80 → **90** | 100 | 10 | VW+ / HM parity with Dive (95) & Fly (100): 80 -> 90 BP |
-| **Disarming Voice** | Fairy | Spec | 40 → **55** | — | 15 | Reliable early-game Fairy STAB |
+| **Disarming Voice** | Fairy | Spec | 40 → **55** | 0 → **101** | 15 | Reliable early-game Fairy STAB |
 | **Dive** | Water | Phys | 80 → **95** | 100 | 10 | 4-hack consensus (CW2/BB2R/XYL/VW+): HM 80 -> 95 BP |
 | **Double Hit** | Normal | Phys | 35 | 90 → **100** | 10 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
 | **DoubleSlap** | Normal | Phys | 15 → **25** | 85 → **100** | 10 | 4-hack consensus (CW2/RR/XYL/VW+): 15/85% -> 25/100% |
-| **Draco Meteor** | Dragon | Spec | 130 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy |
 | **Dragon Claw** | Dragon | Phys | 80 → **90** | 100 | 15 | Physical Dragon STAB parity |
 | **Dragon Hammer** | Dragon | Phys | 90 → **100** | 100 | 15 |  |
-| **Dragon Pulse** | Dragon | Spec | 85 → **95** | 100 | 10 |  |
+| **Dragon Pulse** | Dragon | Spec | 90 → **95** | 100 | 10 |  |
 | **Dragon Rush** | Dragon | Phys | 100 | 75 → **85** | 10 | Viable heavy physical Dragon option |
 | **Dragon Tail** | Dragon | Phys | 60 | 90 → **100** | 10 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
 | **DragonBreath** | Dragon | Spec | 60 → **70** | 100 | 20 | Cascade W2 / BB2R consensus: mid-game Dragon 60 -> 70 BP |
@@ -80,11 +76,11 @@
 | **Egg Bomb** | Normal | Phys | 100 | 75 → **100** | 10 | Restored intuitive Normal typing (was jarring retype) |
 | **Electroweb** | Electric | Spec | 55 → **65** | 95 → **100** | 15 |  |
 | **Ember** | Fire | Spec | 40 → **45** | 100 | 25 |  |
-| **Energy Ball** | Grass | Spec | 90 → **95** | 100 | 10 |  |
+| **Energy Ball** | Grass | Spec | 80 → **95** | 100 | 10 |  |
 | **Fairy Wind** | Fairy | Spec | 40 → **50** | 100 | 30 |  |
 | **Fire Fang** | Fire | Phys | 65 → **75** | 95 → **100** | 15 | Reliable Strong Jaw Fire fang |
 | **Fire Lash** | Fire | Phys | 80 → **90** | 100 | 15 |  |
-| **Fire Pledge** | Fire | Spec | 80 → **100** | 100 | 10 | 6-hack consensus: 90 -> 100 BP starter payoff |
+| **Fire Pledge** | Fire | Spec | 50 → **100** | 100 | 10 | 6-hack consensus: 90 -> 100 BP starter payoff |
 | **Fire Punch** | Fire | Phys | 75 → **85** | 100 | 15 |  |
 | **Fire Spin** | Fire | Spec | 35 → **50** | 85 → **95** | 15 |  |
 | **First Impression** | Bug | Phys | 90 → **100** | 100 | 10 |  |
@@ -94,26 +90,23 @@
 | **Fly** | Flying | Phys | 90 → **95** | 95 → **100** | 15 | Reliable Flying HM |
 | **Focus Blast** | Fighting | Spec | 120 | 70 → **80** | 5 | Less RNG frustration on special Fighting coverage |
 | **Frenzy Plant** | Grass | Spec | 150 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): starter ultimate 90% -> 100% |
-| **Frost Breath** | Ice | Spec | 60 | 90 → **100** | 10 |  |
+| **Frost Breath** | Ice | Spec | 40 → **60** | 90 → **100** | 10 |  |
 | **Fury Attack** | Normal | Phys | 15 → **22** | 85 → **100** | 20 | Multi-hit QoL parity: 15/85% -> 22/100% |
-| **Fury Cutter** | Bug | Phys | 40 → **45** | 95 → **100** | 20 |  |
+| **Fury Cutter** | Bug | Phys | 20 → **45** | 95 → **100** | 20 |  |
 | **Fury Swipes** | Normal | Phys | 18 → **22** | 80 → **100** | 15 | 4-hack consensus (CW2/RR/XYL/VW+): 18/80% -> 22/100% |
 | **Gear Grind** | Steel | Phys | 50 → **60** | 85 → **100** | 15 | 3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy |
 | **Giga Impact** | Normal | Phys | 150 | 90 → **100** | 5 | Cascade W2 / RR consensus: 90% -> 100% |
 | **Glaciate** | Ice | Spec | 65 → **80** | 95 → **100** | 10 | 4-hack consensus (CW2/BB2R/IE/RR): 65/95% -> 80/100% |
-| **Grass Pledge** | Grass | Spec | 80 → **100** | 100 | 10 | 6-hack consensus: 90 -> 100 BP starter payoff |
+| **Grass Pledge** | Grass | Spec | 50 → **100** | 100 | 10 | 6-hack consensus: 90 -> 100 BP starter payoff |
 | **Grassy Glide** | Grass | Phys | 55 → **65** | 100 | 20 | Balanced midpoint between Gen 8 (70) & Gen 9 (55): 55 -> 65 BP |
 | **Grav Apple** | Grass | Phys | 80 → **90** | 100 | 10 |  |
-| **Gunk Shot** | Poison | Phys | 120 | 80 → **90** | 5 | Anti-RNG mastery (CW2/VW+): 85% -> 90% accuracy |
+| **Gunk Shot** | Poison | Phys | 120 | 70 → **90** | 5 | Anti-RNG mastery (CW2/VW+): 85% -> 90% accuracy |
 | **Gust** | Flying | Spec | 40 → **45** | 100 | 35 |  |
 | **Hammer Arm** | Fighting | Phys | 100 → **105** | 90 → **100** | 10 | 4-hack consensus (CW2/RR/VW+/XYL): 95% -> 100% accuracy |
 | **Head Charge** | Normal | Phys | 120 → **130** | 100 | 15 | Cascade W2 / X&Y Legacy: Bouffalant signature 120 -> 130 BP |
 | **Head Smash** | Rock | Phys | 150 | 80 → **85** | 5 | 4-hack consensus (RR/XYL): 80% -> 85% acc |
-| **Heat Wave** | Fire | Spec | 95 | 90 → **95** | 10 |  |
 | **High Horsepower** | Ground | Phys | 95 | 95 → **100** | 10 |  |
-| **Hurricane** | Flying | Spec | 110 | 70 → **80** | 10 | Modest base accuracy QoL outside Rain |
 | **Hydro Cannon** | Water | Spec | 150 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): starter ultimate 90% -> 100% |
-| **Hydro Pump** | Water | Spec | 110 | 80 → **85** | 5 |  |
 | **Hyper Beam** | Normal | Spec | 150 | 90 → **100** | 5 | Cascade W2 / RR consensus: 90% -> 100% |
 | **Hyper Drill** | Normal | Phys | 100 → **120** | 100 | 5 |  |
 | **Hyper Fang** | Normal | Phys | 80 → **85** | 90 → **100** | 15 | 3-hack consensus (CW2/RR/VW+): 80/90% -> 85/100% |
@@ -127,17 +120,15 @@
 | **Iron Head** | Steel | Phys | 80 → **90** | 100 | 15 |  |
 | **Iron Tail** | Steel | Phys | 100 → **110** | 75 → **90** | 15 | Anti-RNG mastery (VW+/XYL): 85% -> 90% accuracy |
 | **Kinesis** | Psychic | Status | 0 | 80 → **100** | 15 | X&Y Legacy / VW+ consensus: 80% -> 100% |
-| **King's Shield** | Steel | Status | 0 | — | 10 | Champions 2026 nerf (10->10 PP) |
+| **King's Shield** | Steel | Status | 0 | 0 → **101** | 10 | Champions 2026 nerf (10->10 PP) |
 | **Lash Out** | Dark | Phys | 75 | 100 | 5 → **10** | Practical Dark punishment TM148 PP (5 -> 10 PP) |
 | **Leaf Blade** | Grass | Phys | 90 → **95** | 100 | 15 |  |
-| **Leaf Storm** | Grass | Spec | 130 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy |
 | **Leaf Tornado** | Grass | Spec | 65 → **75** | 90 → **100** | 10 | Reliable mid-game special Grass STAB |
 | **Leech Seed** | Grass | Status | 0 | 90 → **95** | 10 | Grass utility reliability QoL: 90% -> 95% acc |
-| **Lick** | Ghost | Phys | 30 → **45** | 100 | 30 |  |
+| **Lick** | Ghost | Phys | 20 → **45** | 100 | 30 |  |
 | **Liquidation** | Water | Phys | 85 → **90** | 100 | 10 |  |
-| **Low Sweep** | Fighting | Phys | 65 → **70** | 100 | 20 |  |
+| **Low Sweep** | Fighting | Phys | 60 → **70** | 100 | 20 |  |
 | **Magical Leaf** | Grass | Spec | 60 → **70** | — | 20 |  |
-| **Magma Storm** | Fire | Spec | 100 | 75 → **85** | 5 |  |
 | **Magnet Bomb** | Steel | Phys | 60 → **75** | — | 20 | Cascade W2 / VW+ consensus: sure-hit Steel 60 -> 75 BP |
 | **Mega Drain** | Grass | Spec | 40 → **60** | 100 | 15 |  |
 | **Mega Kick** | Normal | Phys | 120 | 75 → **85** | 5 |  |
@@ -147,35 +138,34 @@
 | **Metal Sound** | Steel | Status | 0 | 85 → **100** | 40 | Champions 2026 + Cascade W2: 85% -> 100% reliable SpD drop |
 | **Meteor Assault** | Fighting | Phys | 150 → **170** | 100 | 5 | Champions 2026 buff: 150 -> 170 BP |
 | **Meteor Beam** | Rock | Spec | 120 | 90 → **95** | 10 | Cascade W2 / RR consensus: 90% -> 95% |
-| **Meteor Mash** | Steel | Phys | 90 → **100** | 90 → **95** | 10 | Reliable Steel signature punch |
+| **Meteor Mash** | Steel | Phys | 100 | 85 → **95** | 10 | Reliable Steel signature punch |
 | **Mirror Shot** | Steel | Spec | 65 → **75** | 85 → **100** | 10 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
 | **Mountain Gale** | Ice | Phys | 100 | 85 → **90** | 10 | Reliable heavy Ice signature parity with Icicle Crash (85% -> 90%) |
 | **Mud Bomb** | Ground | Spec | 65 → **75** | 85 → **100** | 10 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
 | **Mud Shot** | Ground | Spec | 55 → **65** | 95 → **100** | 15 |  |
 | **Mud-Slap** | Ground | Spec | 20 → **40** | 100 | 10 |  |
-| **Muddy Water** | Water | Spec | 90 → **95** | 85 → **90** | 10 | Stronger spread Water STAB |
+| **Muddy Water** | Water | Spec | 95 | 85 → **90** | 10 | Stronger spread Water STAB |
 | **Mystical Fire** | Fire | Spec | 75 → **80** | 100 | 10 | 4-hack consensus (XYL/IE/EXWY/PSPM): 75 -> 80 BP |
 | **Needle Arm** | Grass | Phys | 60 → **90** | 100 | 15 | 13-hack consensus: 80 -> 90 BP Grass contact flinch |
 | **Night Daze** | Dark | Spec | 85 → **90** | 95 → **100** | 10 | 4-hack consensus (CW2/RR/VW+/XYL): 95% -> 100% accuracy |
 | **Night Slash** | Dark | Phys | 70 → **85** | 100 | 15 → **20** | Physical Dark slashing STAB |
-| **Obstruct** | Dark | Status | 0 | — | 10 | Champions 2026 nerf (10->10 PP) |
+| **Obstruct** | Dark | Status | 0 | 100 → **101** | 10 | Champions 2026 nerf (10->10 PP) |
 | **Octazooka** | Water | Spec | 65 → **85** | 85 → **95** | 10 |  |
 | **Ominous Wind** | Ghost | Spec | 60 → **80** | 100 | 5 |  |
 | **Origin Pulse** | Water | Spec | 110 | 85 → **90** | 10 | Law 7a signature reliability floor (110 BP, 85% -> 90% acc) |
-| **Overheat** | Fire | Spec | 130 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy |
 | **Pay Day** | Normal | Phys | 40 → **60** | 100 | 20 | X&Y Legacy / Cascade W2: early Normal utility 40 -> 60 BP |
 | **Peck** | Flying | Phys | 35 → **45** | 100 | 35 |  |
-| **Pin Missile** | Bug | Phys | 25 | 95 → **100** | 20 | Reliable multi-hit Bug STAB |
+| **Pin Missile** | Bug | Phys | 14 → **25** | 85 → **100** | 20 | Reliable multi-hit Bug STAB |
 | **Play Rough** | Fairy | Phys | 90 → **95** | 90 → **95** | 10 | Reliable physical Fairy STAB |
 | **Poison Fang** | Poison | Phys | 50 → **65** | 100 | 15 | Strong Jaw & early Poison physical option |
-| **Poison Gas** | Poison | Status | 0 | 90 → **100** | 40 | Cascade W2 / VW+ consensus: 90% -> 100% |
+| **Poison Gas** | Poison | Status | 0 | 80 → **100** | 40 | Cascade W2 / VW+ consensus: 90% -> 100% |
 | **Poison Jab** | Poison | Phys | 80 → **90** | 100 | 20 |  |
 | **Poison Sting** | Poison | Phys | 15 → **30** | 100 | 35 | 3-hack consensus (CW2/BB2R/XYL): early Poison STAB 15 -> 30 BP |
 | **PoisonPowder** | Poison | Status | 0 | 75 → **90** | 35 | 3-hack consensus (CW2/XYL/VW+): 75% -> 90% acc |
 | **Poltergeist** | Ghost | Phys | 110 | 90 → **95** | 5 | Staple physical Ghost STAB QoL: 90% -> 95% acc |
 | **Pounce** | Bug | Phys | 50 → **65** | 100 | 20 |  |
 | **Powder Snow** | Ice | Spec | 40 → **45** | 100 | 25 |  |
-| **Power Gem** | Rock | Spec | 80 → **90** | 100 | 20 | Crisp special Rock STAB |
+| **Power Gem** | Rock | Spec | 70 → **90** | 100 | 20 | Crisp special Rock STAB |
 | **Power Whip** | Grass | Phys | 120 | 85 → **90** | 10 | Viable heavy physical Grass option |
 | **Power-Up Punch** | Fighting | Phys | 40 → **50** | 100 | 20 |  |
 | **PrecipiceBlades** | Ground | Phys | 120 | 85 → **90** | 10 | Law 7a signature reliability floor (120 BP, 85% -> 90% acc) |
@@ -194,7 +184,7 @@
 | **Rock Slide** | Rock | Phys | 75 | 90 → **95** | 10 | Champions 2026: 90->95% Acc, 30->20% flinch |
 | **Rock Smash** | Fighting | Phys | 40 → **60** | 100 | 15 → **20** | Viable early Fighting HM & Technician STAB |
 | **Rock Throw** | Rock | Phys | 50 → **55** | 90 → **100** | 15 | 4-hack consensus (CW2/RR/XYL/VW+): 50/90% -> 55/100% |
-| **Rock Tomb** | Rock | Phys | 60 → **65** | 95 → **100** | 15 |  |
+| **Rock Tomb** | Rock | Phys | 50 → **65** | 80 → **100** | 10 → **15** |  |
 | **Rock Wrecker** | Rock | Phys | 150 | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
 | **Rolling Kick** | Fighting | Phys | 60 → **65** | 85 → **100** | 15 | X&Y Legacy / VW+ consensus: 60/85% -> 65/100% |
 | **Rollout** | Rock | Phys | 30 → **35** | 90 → **95** | 20 |  |
@@ -217,16 +207,16 @@
 | **Slam** | Normal | Phys | 80 → **85** | 75 → **95** | 20 | 3-hack consensus (RR/VW+/XYL): 80/75% -> 85/95% |
 | **Slash** | Normal | Phys | 70 → **80** | 100 | 20 |  |
 | **Sludge** | Poison | Spec | 65 → **75** | 100 | 20 | 4-hack consensus (CW2/RenPlat/Lumi/BB2R): 65 -> 75 BP |
-| **Smart Strike** | Steel | Phys | 70 → **80** | — | 10 | Never-miss physical Steel STAB |
-| **Smog** | Poison | Spec | 30 → **50** | 70 → **100** | 20 |  |
+| **Smart Strike** | Steel | Phys | 70 → **80** | 0 → **101** | 10 | Never-miss physical Steel STAB |
+| **Smog** | Poison | Spec | 20 → **50** | 70 → **100** | 20 |  |
 | **Snarl** | Dark | Spec | 55 → **65** | 95 → **100** | 15 |  |
 | **Snipe Shot** | Water | Spec | 80 → **85** | 100 | 15 |  |
-| **Snore** | Normal | Spec | 50 → **75** | 100 | 15 | 4-hack consensus (CW2/BB2R/XYL): 50 -> 75 BP |
-| **Snowscape** | Ice | Status | 0 | — | 10 | Champions 2026 nerf (10->10 PP, matches Sun/Rain) |
+| **Snore** | Normal | Spec | 40 → **75** | 100 | 15 | 4-hack consensus (CW2/BB2R/XYL): 50 -> 75 BP |
+| **Snowscape** | Ice | Status | 0 | 0 → **101** | 10 | Champions 2026 nerf (10->10 PP, matches Sun/Rain) |
 | **Spark** | Electric | Phys | 65 → **75** | 100 | 20 | Crisp early-mid physical Electric STAB |
 | **Sparkling Aria** | Water | Spec | 90 → **95** | 100 | 10 | Inclement / Photonic Sun: Primarina signature 90 -> 95 BP |
 | **Spike Cannon** | Steel | Phys | 20 → **25** | 100 | 15 | 4-hack consensus (CW2/XYL/EL/CL): Steel-type Skill Link multi-hit |
-| **Spiky Shield** | Grass | Status | 0 | — | 10 | Champions 2026 nerf (10->10 PP) |
+| **Spiky Shield** | Grass | Status | 0 | 0 → **101** | 10 | Champions 2026 nerf (10->10 PP) |
 | **Spin Out** | Steel | Phys | 100 | 100 | 5 → **10** | Champions 2026 buff: 5 -> 10 PP |
 | **Spirit Shackle** | Ghost | Phys | 80 → **90** | 100 | 10 |  |
 | **SpringtideStorm** | Fairy | Spec | 100 | 80 → **90** | 5 | Law 7a signature reliability floor (100 BP, 80% -> 90% acc) |
@@ -237,18 +227,15 @@
 | **Strength** | Rock | Phys | 80 → **85** | 100 | 15 | 100% accurate physical Rock HM |
 | **Strength Sap** | Grass | Status | 0 | 100 | 10 | Champions 2026 nerf (10->10 PP, matches Recover/Roost) |
 | **String Shot** | Bug | Status | 0 | 95 → **100** | 40 | Cascade W2 / VW+ consensus: 95% -> 100% |
-| **Struggle Bug** | Bug | Spec | 50 → **65** | 100 | 20 | Tactical Sp.Atk drop pivot tool |
+| **Struggle Bug** | Bug | Spec | 30 → **65** | 100 | 20 | Tactical Sp.Atk drop pivot tool |
 | **Stun Spore** | Grass | Status | 0 | 75 → **85** | 30 | Cascade W2 / VW+ consensus: 75% -> 85% |
-| **Submission** | Fighting | Phys | 80 → **95** | 80 → **95** | 20 | 7-hack consensus (CW2/IE/RR/VW+): 80/80% -> 95/95% |
 | **Substitute** | Normal | Status | 0 | — | 10 | Tactical PP discipline (10->10 PP) |
 | **Super Fang** | Normal | Phys | 1 | 90 → **95** | 10 | Cascade W2 / VW+ utility QoL: 90% -> 95% |
 | **Swift** | Normal | Spec | 60 → **70** | — | 20 |  |
 | **Syrup Bomb** | Grass | Spec | 60 → **65** | 85 → **95** | 10 | Reliable Grass Speed-drop signature (60/85% -> 65/95%) |
 | **Tail Slap** | Normal | Phys | 25 | 85 → **100** | 10 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
 | **Take Down** | Normal | Phys | 90 | 85 → **95** | 20 | 4-hack consensus (CW2/RR/XYL/VW+): 85% -> 95% acc |
-| **Thunder** | Electric | Spec | 110 | 70 → **80** | 10 | Modest base accuracy QoL outside Rain |
 | **Thunder Fang** | Electric | Phys | 65 → **75** | 95 → **100** | 15 | Reliable Strong Jaw Electric fang |
-| **Thunder Wave** | Electric | Status | 0 | 90 → **95** | 20 |  |
 | **ThunderPunch** | Electric | Phys | 75 → **85** | 100 | 15 |  |
 | **ThunderShock** | Electric | Spec | 40 → **45** | 100 | 30 |  |
 | **Toxic** | Poison | Status | 0 | 90 → **95** | 10 | Tactical PP discipline (10->10 PP, curbs stall loops) |
@@ -261,43 +248,53 @@
 | **Twineedle** | Bug | Phys | 25 → **40** | 100 | 20 | 6-hack consensus (CW2/IE/BB2R/XYL): 25 -> 40 BP/hit |
 | **Twister** | Dragon | Spec | 40 → **55** | 100 | 20 |  |
 | **Venoshock** | Poison | Spec | 65 → **75** | 100 | 10 |  |
-| **Vine Whip** | Grass | Phys | 45 → **50** | 100 | 25 |  |
+| **Vine Whip** | Grass | Phys | 35 → **50** | 100 | 15 → **25** |  |
 | **Water Gun** | Water | Spec | 40 → **45** | 100 | 25 |  |
-| **Water Pledge** | Water | Spec | 80 → **100** | 100 | 10 | 6-hack consensus: 90 -> 100 BP starter payoff |
+| **Water Pledge** | Water | Spec | 50 → **100** | 100 | 10 | 6-hack consensus: 90 -> 100 BP starter payoff |
 | **Water Pulse** | Water | Spec | 60 → **70** | 100 | 20 |  |
 | **Waterfall** | Water | Phys | 80 → **90** | 100 | 15 |  |
 | **Whirlpool** | Water | Spec | 35 → **50** | 85 → **95** | 15 |  |
 | **Wild Charge** | Electric | Phys | 90 → **100** | 100 | 15 | Physical Electric finally matches Volt Tackle/Flare Blitz tempo |
-| **Will-O-Wisp** | Fire | Status | 0 | 85 → **90** | 15 |  |
+| **Will-O-Wisp** | Fire | Status | 0 | 75 → **90** | 15 |  |
 | **Wish** | Normal | Status | 0 | — | 10 | Champions 2026 nerf (10->10 PP, matches 50% recovery) |
 | **Wrap** | Normal | Phys | 15 → **35** | 90 → **100** | 20 | 4-hack consensus (BB2R/XYL/VW+): 15/90% -> 35/100% |
 | **X-Scissor** | Bug | Phys | 80 → **90** | 100 | 15 | Physical Bug slashing STAB |
 | **Zen Headbutt** | Psychic | Phys | 80 → **90** | 90 → **100** | 15 | Reliable physical Psychic STAB |
 
-## 2. Champions 2026 Nerfs & Tactical PP Discipline (36)
+## 2. Champions 2026 Nerfs & Tactical PP Discipline (49)
 
 | Move | Type | Cat | Power | Acc | PP | Notes |
 |---|---|---|---:|---:|---:|---|
+| **Air Slash** | Flying | Spec | 75 → **85** | 95 → **100** | 20 → **15** | Accuracy QoL on special Flying STAB |
 | **Amnesia** | Psychic | Status | 0 | — | 20 → **15** | Tactical PP discipline (20->15 PP) |
 | **Astral Barrage** | Ghost | Spec | 120 → **110** | 100 | 5 | Champions 2026 nerf (120->110 BP) |
 | **Belly Drum** | Normal | Status | 0 | — | 10 → **5** | Tactical PP discipline (10->5 PP) |
+| **Blizzard** | Ice | Spec | 120 → **110** | 70 → **80** | 5 | Modest base accuracy QoL outside Snow |
 | **Blood Moon** | Normal | Spec | 140 → **130** | 100 | 5 | Champions 2026 nerf (140->130 BP) |
 | **Bolt Beak** | Electric | Phys | 85 → **80** | 100 | 10 |  |
 | **Bulk Up** | Fighting | Status | 0 | — | 20 → **15** | Tactical PP discipline (20->15 PP) |
 | **Calm Mind** | Psychic | Status | 0 | — | 20 → **15** | Tactical PP discipline (20->15 PP) |
 | **Coil** | Poison | Status | 0 | — | 20 → **15** | Tactical PP discipline (20->15 PP) |
+| **Covet** | Normal | Phys | 60 | 100 | 40 → **25** | Restored intuitive Normal typing (was jarring retype) |
 | **Cut** | Grass | Phys | 50 → **65** | 95 → **100** | 30 → **25** | Grass slashing HM (Sharpness-boosted) |
+| **Draco Meteor** | Dragon | Spec | 140 → **130** | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy |
 | **Dragon Dance** | Dragon | Status | 0 | — | 20 → **10** | Tactical PP discipline (20->10 PP) |
 | **Fishious Rend** | Water | Phys | 85 → **80** | 100 | 10 → **5** |  |
 | **Flip Turn** | Water | Phys | 60 | 100 | 20 → **10** | Tactical PP discipline (20->10 PP) |
+| **Heat Wave** | Fire | Spec | 100 → **95** | 90 → **95** | 10 |  |
+| **Hurricane** | Flying | Spec | 120 → **110** | 70 → **80** | 10 | Modest base accuracy QoL outside Rain |
+| **Hydro Pump** | Water | Spec | 120 → **110** | 80 → **85** | 5 |  |
 | **Iron Defense** | Steel | Status | 0 | — | 15 → **10** | Tactical PP discipline (15->10 PP) |
 | **Last Respects** | Ghost | Phys | 50 → **35** | 100 | 10 → **5** | Anti-snowball trim (50->35 BP, 10->5 PP) |
+| **Leaf Storm** | Grass | Spec | 140 → **130** | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy |
+| **Magma Storm** | Fire | Spec | 120 → **100** | 75 → **85** | 5 |  |
 | **Make It Rain** | Steel | Spec | 120 | 100 → **95** | 5 | Champions 2026 nerf (100->95% acc) |
 | **Matcha Gotcha** | Grass | Spec | 80 | 90 → **95** | 15 → **10** | Reliable Grass drain STAB with tactical PP discipline (90%/15 PP -> 95%/10 PP) |
 | **Nasty Plot** | Dark | Status | 0 | — | 20 → **10** | Tactical PP discipline (20->10 PP) |
+| **Overheat** | Fire | Spec | 140 → **130** | 90 → **100** | 5 | 3-hack consensus (CW2/RR/VW+): 90% -> 100% accuracy |
 | **Parabolic Charge** | Electric | Spec | 65 → **75** | 100 | 20 → **15** | Draining Electric STAB parity with Giga Drain / Drain Punch (75 BP, 15 PP) |
 | **Poison Tail** | Poison | Phys | 50 → **85** | 100 | 25 → **20** | 8-hack consensus: 75 -> 85 BP high-crit Poison tail |
-| **Purify** | Poison | Status | 0 | — | 20 → **5** | Champions 2026 tactical recovery PP trim: 20 -> 5 PP |
+| **Purify** | Poison | Status | 0 | 0 → **101** | 20 → **5** | Champions 2026 tactical recovery PP trim: 20 -> 5 PP |
 | **Quiver Dance** | Bug | Status | 0 | — | 20 → **5** | Tactical PP discipline (20->5 PP) |
 | **Rage Fist** | Ghost | Phys | 50 → **40** | 100 | 10 → **5** | Anti-snowball trim (50->40 BP, 10->5 PP) |
 | **Scald** | Water | Spec | 80 | 100 | 15 | Burn-spam trim (30%->20% burn chance) |
@@ -307,12 +304,15 @@
 | **Spikes** | Ground | Status | 0 | — | 20 → **15** | Tactical PP discipline (20->15 PP) |
 | **Spore** | Grass | Status | 0 | 100 | 15 → **5** | Tactical PP discipline (15->5 PP, zero sleep-spam) |
 | **Stealth Rock** | Rock | Status | 0 | — | 20 → **10** | Tactical PP discipline (20->10 PP) |
-| **Sticky Web** | Bug | Status | 0 | — | 20 → **10** | Tactical PP discipline (20->10 PP) |
-| **Swords Dance** | Normal | Status | 0 | — | 20 → **10** | Tactical PP discipline (20->10 PP) |
+| **Sticky Web** | Bug | Status | 0 | 0 → **101** | 20 → **10** | Tactical PP discipline (20->10 PP) |
+| **Submission** | Fighting | Phys | 80 → **95** | 80 → **95** | 25 → **20** | 7-hack consensus (CW2/IE/RR/VW+): 80/80% -> 95/95% |
+| **Swords Dance** | Normal | Status | 0 | — | 30 → **10** | Tactical PP discipline (20->10 PP) |
 | **Tail Glow** | Bug | Status | 0 | — | 20 → **5** | Tactical PP discipline (20->5 PP) |
+| **Thunder** | Electric | Spec | 120 → **110** | 70 → **80** | 10 | Modest base accuracy QoL outside Rain |
+| **Thunder Wave** | Electric | Status | 0 | 100 → **95** | 20 |  |
 | **Toxic Spikes** | Poison | Status | 0 | — | 20 → **15** | Tactical PP discipline (20->15 PP) |
 | **U-turn** | Bug | Phys | 70 | 100 | 20 → **10** | Tactical PP discipline (20->10 PP) |
-| **Victory Dance** | Fighting | Status | 0 | — | 10 → **5** | Tactical PP discipline (10->5 PP) |
+| **Victory Dance** | Fighting | Status | 0 | 0 → **101** | 10 → **5** | Tactical PP discipline (10->5 PP) |
 | **Volt Switch** | Electric | Spec | 70 | 100 | 20 → **10** | Tactical PP discipline (20->10 PP) |
 
 ## 3. Custom Level-Up Learnset Additions (916 Pokémon/Forms)
