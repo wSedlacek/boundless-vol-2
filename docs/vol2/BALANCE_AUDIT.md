@@ -204,7 +204,7 @@ tables. Run `make test-fast` and the ROM-backed gate tests after edits.
   levels. The [tutor and field TM inventory](../../research/notes/audits/PREP_WINDOW_MEGA_AND_MART_AUDIT.md)
   still needs script evidence. A missing source is an open question.
 - The individual training estimate assumes one participant at equal levels receiving a quarter of
-  the route trainer EXP pool. Cash uses the cheapest opening pupil pair for Cheren, then the configured Normal battles and
+  the route trainer EXP pool. Before Cheren, this includes one pair of Alder’s pupils and both Aspertia Gym trainers. Kimya counts toward Roxie. Cash uses the cheapest opening pupil pair for Cheren, then the configured Normal battles and
   25% of prior route payouts, less ₽2,000 per prior split. It excludes sales,
   starting money and purchases outside the reserve. The campaign ledger carries purchases forward within each season. A shared pickup can only serve as many simultaneous lines as
   there are copies. Capture and candy costs are scenarios.

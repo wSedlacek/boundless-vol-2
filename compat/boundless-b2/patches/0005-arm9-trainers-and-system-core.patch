@@ -328,7 +328,7 @@ index 5958c71..74cffcd 100644
  
  s64 RTC_ConvertSecondsCached(void) {
 diff --git a/src/system/battle/battle_setup.c b/src/system/battle/battle_setup.c
-index 03abad9..d7f4299 100644
+index 03abad9..41f4c12 100644
 --- a/src/system/battle/battle_setup.c
 +++ b/src/system/battle/battle_setup.c
 @@ -171,6 +171,9 @@ static void BattleSetup_LoadTrainer(BattleSetup *setup, GameData *gameData, u32
@@ -341,11 +341,13 @@ index 03abad9..d7f4299 100644
          TrainerUtil_LoadParty(trainerId, *party, heapId);
          TransformVsPokemonPartyBySeason(gameData, *party, GameData_GetSeason(gameData));
          switch (GetTrainerClassBGMGroupId(setup->trainers[client]->trainerClass)) {
-@@ -486,6 +489,7 @@ void adjustPkmLvForChallengeKeys(BattleSetup *setup, GameData *gameData, u16 zon
+@@ -485,7 +488,8 @@ void adjustPkmLvForChallengeKeys(BattleSetup *setup, GameData *gameData, u16 zon
+                     if (level <= 0) {
                          level = 1;
                      }
-                     PokemonParty_SetParam(pkm, PKM_PARAM_LEVEL, level);
-+                    PokemonParty_RecalcStats(pkm);
+-                    PokemonParty_SetParam(pkm, PKM_PARAM_LEVEL, level);
++                    /* Recalculation derives level from EXP, so update both together. */
++                    setLevel(pkm, level > 100 ? 100 : level);
                  }
              }
          }

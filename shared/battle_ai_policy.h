@@ -114,6 +114,12 @@ void bai_record_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned mon
                      unsigned move, unsigned target);
 unsigned bai_partner_plan(uintptr_t battle, unsigned turn, unsigned pos, unsigned ally_pos,
                           unsigned ally, unsigned* target);
+unsigned bai_predicted_types(uintptr_t battle, unsigned turn, unsigned foe, unsigned types,
+                             unsigned difficulty, int replacement);
+static inline int bai_prediction_score(unsigned effectiveness) {
+    return !effectiveness ? -3 : effectiveness < 3 ? -1 : effectiveness > 3 ? 2 : 0;
+}
+
 int bai_switch_loop(uintptr_t battle, unsigned pos, unsigned turn, unsigned mon,
                     unsigned foe, unsigned foe_hp);
 BaiRevealState *ai_reveal_state(void);

@@ -30,7 +30,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
             (
                 '1.2', 'Route 19 & Floccesy Town', 'Catch your first wild Pokémon',
                 (
-                    'Pick up a few Poké Balls (₽100 each) before Bianca’s lesson on Route 19. Repels cost ₽10 if you’d rather '
+                    'Give your team the six Oran Berries from Aspertia Gate. Pick up a few Poké Balls (₽100 each) before Bianca’s lesson on Route 19. Repels cost ₽10 if you’d rather '
                     'skip the tall grass on the way back. Purrloin learns Snarl at Lv 11 to weaken special attackers and Bite at Lv 12. '
                     'Follow the road east to Floccesy Town.'
                 ),
@@ -42,7 +42,7 @@ CHAPTER_WALKTHROUGHS: dict[str, dict] = {
                     'Take Route 20 north into **Floccesy Ranch**. Hugh challenges you near the entrance, then the ranch owners '
                     'ask both of you to help look for their missing Herdier. Follow the trail past the pond and the Youngsters '
                     'to the northeast clearing (Map Pins E2–E4), where a Neo Team Plasma Grunt is trying to take Herdier. '
-                    'Before heading back to town, check the ranch grass for Riolu, Machop, or Rookidee to prepare for Cheren.'
+                    'Talk to the owner after the rescue for a one-time grooming that adds 30 friendship to each Pokémon in your party. Return to check your lead’s friendship. Check the ranch grass for Riolu, Machop, or Rookidee to prepare for Cheren.'
                 ),
                 'VILLAIN EVENT'
             ),
@@ -2357,7 +2357,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'title': 'Alder’s Pupils',
             'sub': 'School Kids Seymour & Cassie',
             'loc': 'Floccesy Town · Alder’s House',
-            'reward': '🎁 5× Oran Berry (from Alder)',
+            'reward': 'Held Berry lesson on Route 19',
             'desc': (
                 'Stop at Alder’s house after visiting Floccesy Ranch. He’ll pair you with his pupils Seymour and Cassie (Lv '
                 '7–8). Set your starter here or in the header to see their teams.'
@@ -2433,7 +2433,7 @@ SCRIPTED_ENCOUNTERS: dict[str, list[dict]] = {
             'loc': 'Pokéstar Studios Plaza',
             'reward': '🎁 Belle Costume & Rock Star Costume',
             'desc': (
-                '“Hi! I’m Dawn, from Twinleaf Town in Sinnoh!” After Virbank Gym, meet Dawn at Pokéstar Studios. Beat her Lv '
+                'After the first film, collect Pikachu inside the soundstage. Prepare your party, then talk to Dawn outside. Beat her Lv '
                 '21 team of Pachirisu, Quilava and Taillow to unlock the Belle and Rock Star costumes for Partner Pikachu.'
             ),
             'tids': [867],

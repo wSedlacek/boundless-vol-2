@@ -537,7 +537,7 @@ def main():
     if with_vol2:
         expected_changed = sorted(set(expected_changed) | {
             'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-            'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/1/2/4', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
+            'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/1/2/4', 'a/1/2/6', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
             'a/2/7/3', 'a/2/8/2', 'a/2/8/3',
             'a/2/1/1', 'a/2/5/0', 'a/2/5/3', 'a/2/5/6', 'a/2/5/7', 'a/2/6/1',
         })
@@ -636,7 +636,8 @@ def main():
     assert bytes(n003_enh.files[479]) == expected_479, 'a/0/0/3[479] SELECT Quick Menu text mismatch!'
     _verify_gen5_forward_key(bytes(n003_enh.files[479]), [0, 1] + list(SELECT_MENU_TEXT_ENTRIES.keys()), 'a/0/0/3[479]')
     expected_173 = patch_gen5_text_table(bytes(n003_col.files[173]), WII_MENU_TEXT_ENTRIES)
-    assert bytes(n003_enh.files[173]) == expected_173, 'a/0/0/3[173] Home Wii Menu text mismatch!'
+    if not with_vol2:  # Vol. II also patches Mom’s send-off and checks the full bank below.
+        assert bytes(n003_enh.files[173]) == expected_173, 'a/0/0/3[173] Home Wii Menu text mismatch!'
     _verify_gen5_forward_key(bytes(n003_enh.files[173]), [79, 80] + list(WII_MENU_TEXT_ENTRIES.keys()), 'a/0/0/3[173]')
     expected_170 = patch_gen5_text_table(bytes(n003_col.files[170]), DIALOGUE_TYPO_FIXES_003_170)
     assert bytes(n003_enh.files[170]) == expected_170, 'a/0/0/3[170] Tierno typo fix mismatch!'
@@ -754,7 +755,7 @@ def main():
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
             get_personal_entry_idx, BB2Lookup, write_move, write_personal, read_personal,
-            patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, replace_bianca_habitat_upgrade,
+            patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, replace_bianca_habitat_upgrade, patch_early_journey,
             law8z_kit_for_learnset, law8z_mega_battle_context,
             patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
             parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
@@ -765,10 +766,10 @@ def main():
         from tools.vol2.validate_vol2 import load_json as load_vol2_json
         lut_rx = BB2Lookup(r_enh)
         n016_rx_cur = ndspy.narc.NARC(r_enh.files[f_enh['a/0/1/6']])
-        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 29 Vol. II-modified NARCs!
+        # Exhaustive inner-record, structural-bounds, AND byte-exact verification of ALL 30 Vol. II-modified NARCs!
         vol2_all_narcs = (
             'a/0/0/2', 'a/0/0/3', 'a/0/1/2', 'a/0/1/6', 'a/0/1/8', 'a/0/1/9', 'a/0/2/1', 'a/0/2/4', 'a/0/2/5',
-            'a/0/5/6', 'a/0/6/5', 'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
+            'a/0/5/6', 'a/0/6/5', 'a/0/8/9', 'a/0/9/0', 'a/0/9/1', 'a/0/9/2', 'a/1/2/4', 'a/1/2/6', 'a/1/2/7', 'a/1/6/3', 'a/1/7/6',
             'a/2/7/3', 'a/2/8/2', 'a/2/8/3', 'a/2/9/6',
         ) + BATTLE_FACILITY_NARCS
         n021_rx = ndspy.narc.NARC(r_enh.files[f_enh['a/0/2/1']])
@@ -877,6 +878,8 @@ def main():
             patch_static_encounters(n056_exp, tg_rx_cfg['static_patches'], lut_rx)
         disable_infinite_repel_script(n056_exp)
         replace_bianca_habitat_upgrade(n056_exp, n003_exp, lut_rx)
+        actors = ndspy.narc.NARC(r_col.getFileByName('a/1/2/6'))
+        patch_early_journey(n056_exp, n003_exp, actors, lut_rx)
         assert bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]) == center_script, (
             'Vol. II may not change the shared Pokémon Center script'
         )
@@ -998,6 +1001,9 @@ def main():
                         s_old = struct.unpack_from('<HH', n_ref.files[idx], 0)
                         if idx == 479:
                             exp_hdr = (1, max(s_old[1], max(SELECT_MENU_TEXT_ENTRIES) + 1))
+                        elif idx in (198, 315):
+                            exp_hdr = (1, s_old[1] + 1)
+                            _verify_gen5_forward_key(rec, [s_old[1]], f'a/0/0/3[{idx}]')
                         elif idx == 173:
                             exp_hdr = (1, max(s_old[1], max(WII_MENU_TEXT_ENTRIES) + 1))
                         else:
@@ -1099,9 +1105,11 @@ def main():
                         f'Mega {lut_rx.species_names[mr["species_id"]]} F{mr["form"]} TM01-95 bits out of sync with Form 0'
                     )
                 assert len(seen_mk) == 128, f'Expected 128 unique Mega forms in a/0/6/5[{MEGA_TABLE_FILE_IDX}], found {len(seen_mk)}'
+            elif fn == 'a/1/2/6':
+                assert n_rx.files == actors.files, 'Vol. II field actor mismatch'
             elif fn == 'a/0/5/6':
                 for idx in range(len(n_rx.files)):
-                    if idx not in (1244, 856):
+                    if idx not in (1244, 856, 890, 1132):
                         assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Vol. II a/0/5/6[{idx}] script byte-length drift!'
                     assert bytes(n_rx.files[idx]) == bytes(n056_exp.files[idx]), f'Vol. II a/0/5/6[{idx}] overworld/reward script mismatch!'
                 # Independent hardcoded byte check for Infinite Repel removal in Xtransceiver script a/0/5/6[1286]

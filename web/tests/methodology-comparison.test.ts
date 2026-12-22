@@ -1,11 +1,14 @@
 import { expect, test } from 'bun:test';
 import { axis, games, labels, measures, studies } from '../src/lib/methodology-comparison';
 
-test('team pressure uses comparable samples and holds Vol. II out of the reference medians', () => {
+test('team pressure uses comparable samples and holds Vol. II and Vol. III out of the reference medians', () => {
   expect(studies.filter((row) => !row.sets[1]).map((row) => row.name)).toEqual(['Emerald Kaizo · Normal']);
   const challenge = games.find((game) => game.name === 'Vol. II · Challenge')!;
-  expect(challenge.route[0]).toBeCloseTo(3.03, 2);
-  expect(challenge.boss[0]).toBeCloseTo(11.9, 2);
+  expect(challenge.route[0]).toBeCloseTo(3.14415, 2);
+  expect(challenge.boss[0]).toBeCloseTo(11.9168, 2);
+  const vol3Challenge = games.find((game) => game.name === 'Vol. III · Challenge')!;
+  expect(vol3Challenge.route[0]).toBeCloseTo(3.8658, 2);
+  expect(vol3Challenge.boss[0]).toBeCloseTo(11.425, 2);
   expect(axis('route', 0).median).toBeCloseTo((4.08272 + 4.11474) / 2, 5);
   expect(axis('boss', 0).median).toBeCloseTo((8.3845 + 9.3342) / 2, 5);
 });
@@ -27,7 +30,7 @@ test('all five views keep labels separate and in bounds even on narrow phones', 
   }
 });
 
-test('Boundless Black 2 is a matched baseline and stays separate from Vol. II and other hacks', () => {
+test('Boundless Black 2 is a matched baseline and stays separate from Vol. II, Vol. III and other hacks', () => {
   const base = games.filter((game) => game.baseline);
   expect(base.map((game) => game.name)).toEqual(['Boundless Black 2 · Normal', 'Boundless Black 2 · Challenge']);
   expect(base[0]!.route).toEqual(base[1]!.route);
@@ -35,5 +38,9 @@ test('Boundless Black 2 is a matched baseline and stays separate from Vol. II an
   expect(games.filter((game) => game.ours).map((game) => game.name)).toEqual([
     'Vol. II · Normal',
     'Vol. II · Challenge',
+  ]);
+  expect(games.filter((game) => game.vol3).map((game) => game.name)).toEqual([
+    'Vol. III · Normal',
+    'Vol. III · Challenge',
   ]);
 });

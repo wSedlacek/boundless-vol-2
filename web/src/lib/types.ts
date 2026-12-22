@@ -34,6 +34,8 @@ export interface DexEntry {
   obs?: Array<number>;
   ab: Array<string>;
   oab?: Array<string>;
+  evoBefore?: string[];
+  evoAfter?: string[];
   rt?: number;
   ch?: number;
   m?: number;

@@ -17,11 +17,22 @@
       caption:
         'Effort values (EVs) are training points that raise a Pokémon’s stats. Opponents have none on Easy. On Normal, most have 56 to 312 points. Only the aces of Iris, Lance and Red get all 508. On Challenge, opponents reach 508 at Drayden. By then you can buy Vitamins and Power Items to train your own team.',
     },
+    {
+      key: 'vol3',
+      label: 'Vol. III · 3-Act curve',
+      caption:
+        'Vol. III adds Act I (Black 1 Unova, Lv 15 to 58) ahead of Vol. II’s two-year timeskip. Defeating N and Ghetsis seals your Act I roster in the Legacy Vault so Act II starts fresh at Lv 5 for Cheren (13) through Iris (62), then reunites both teams for Johto (66 to 95).',
+    },
   ] as const;
 
   let activeTab = $state(0);
 
   const stops = data.campaign;
+  const act1Stops = data.vol3.act1Campaign;
+  const trilogyStops = [
+    ...act1Stops.map((s) => ({ ...s, dynamic: false, pinnacle: s.name === 'N & Ghetsis' })),
+    ...stops.map((s) => ({ name: s.name, cap: s.cap, region: s.region, dynamic: s.dynamic, pinnacle: s.pinnacle })),
+  ];
   const chartW = 760;
   const chartH = 306;
   const padL = 48;
@@ -34,6 +45,7 @@
   const evPlotH = chartH - evPadT - padB;
 
   const xPos = (i: number) => padL + (i / (stops.length - 1)) * plotW;
+  const xTri = (i: number) => padL + (i / (trilogyStops.length - 1)) * plotW;
   const yLevel = (lv: number) => padT + plotH - (lv / 100) * plotH;
   const yEv = (ev: number) => evPadT + evPlotH - (ev / 520) * evPlotH;
 
@@ -41,6 +53,15 @@
     .map((s, i) => `${i === 0 ? 'M' : 'L'} ${xPos(i).toFixed(1)} ${yLevel(s.cap).toFixed(1)}`)
     .join(' ');
   const levelArea = `${levelPath} L ${xPos(stops.length - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${xPos(0).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+  const act1TriPath = act1Stops
+    .map((s, i) => `${i === 0 ? 'M' : 'L'} ${xTri(i).toFixed(1)} ${yLevel(s.cap).toFixed(1)}`)
+    .join(' ');
+  const act1TriArea = `${act1TriPath} L ${xTri(act1Stops.length - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${xTri(0).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+  const act23TriPath = stops
+    .map((s, i) => `${i === 0 ? 'M' : 'L'} ${xTri(act1Stops.length + i).toFixed(1)} ${yLevel(s.cap).toFixed(1)}`)
+    .join(' ');
+  const act23TriArea = `${act23TriPath} L ${xTri(trilogyStops.length - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${xTri(act1Stops.length).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
 
   const evPath = (key: 'easyEv' | 'normalEv' | 'challengeEv') =>
     stops.map((s, i) => `${i === 0 ? 'M' : 'L'} ${xPos(i).toFixed(1)} ${yEv(s[key]).toFixed(1)}`).join(' ');
@@ -50,6 +71,7 @@
   const johtoStart = stops.findIndex((s) => s.region === 'Johto');
 
   const labeledStops = new Set(['Cheren', 'Burgh', 'Clay', 'Drayden', 'Iris', 'Chuck', 'Act II #3', 'Lance', 'Red']);
+  const triLabeled = new Set([0, 4, 7, 9, 10, 14, 19, 20, 24, 28]);
 
   const modes = [
     {
@@ -218,7 +240,7 @@
             {/if}
           {/each}
         </svg>
-      {:else}
+      {:else if activeTab === 1}
         <svg
           viewBox="0 0 {chartW} {chartH}"
           class="h-auto w-full min-w-[560px]"
@@ -321,6 +343,139 @@
             <text x="192" y="0" fill="var(--foreground)">Normal team EVs (◆ Pinnacle Ace 508)</text>
             <line x1="452" y1="-4" x2="470" y2="-4" stroke="#14b8a6" stroke-width="2.25" stroke-dasharray="5 3" />
             <text x="476" y="0" fill="var(--foreground)">Easy (0 EV)</text>
+          </g>
+        </svg>
+      {:else}
+        <svg
+          viewBox="0 0 {chartW} {chartH}"
+          class="h-auto w-full min-w-[560px]"
+          role="img"
+          aria-label="Vol. III 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, Legacy Vault timeskip reset, Act II Black 2 Unova from Cheren at 13 to Iris at 62, and Act III Johto from Chuck at 66 to Red at 95."
+        >
+          {#each [0, 20, 40, 60, 80, 100] as tick (tick)}
+            <line
+              x1={padL}
+              y1={yLevel(tick)}
+              x2={chartW - padR}
+              y2={yLevel(tick)}
+              stroke="var(--border)"
+              stroke-dasharray={tick === 0 ? undefined : '3 3'}
+            />
+            <text
+              x={padL - 8}
+              y={yLevel(tick) + 4}
+              text-anchor="end"
+              fill="var(--muted-foreground)"
+              font-size="11"
+              font-family="var(--font-mono)"
+            >
+              {tick}
+            </text>
+          {/each}
+
+          <!-- Dynamic Johto band -->
+          <rect
+            x={xTri(act1Stops.length + act2Start) - 8}
+            y={padT}
+            width={xTri(act1Stops.length + act2End) - xTri(act1Stops.length + act2Start) + 16}
+            height={plotH}
+            rx="4"
+            fill="#f59e0b1c"
+            stroke="#f59e0b66"
+            stroke-dasharray="4 3"
+          />
+
+          <!-- Act I / Act II Timeskip Vault divider -->
+          <line
+            x1={(xTri(act1Stops.length - 1) + xTri(act1Stops.length)) / 2}
+            y1={padT - 12}
+            x2={(xTri(act1Stops.length - 1) + xTri(act1Stops.length)) / 2}
+            y2={padT + plotH}
+            stroke="var(--violet-border)"
+            stroke-width="1.5"
+            stroke-dasharray="4 3"
+          />
+          <!-- Act II / Act III Johto Vault Reunion divider -->
+          <line
+            x1={(xTri(act1Stops.length + johtoStart - 1) + xTri(act1Stops.length + johtoStart)) / 2}
+            y1={padT - 12}
+            x2={(xTri(act1Stops.length + johtoStart - 1) + xTri(act1Stops.length + johtoStart)) / 2}
+            y2={padT + plotH}
+            stroke="var(--muted-foreground)"
+            stroke-dasharray="4 4"
+          />
+
+          <text x={xTri(4.5)} y="16" text-anchor="middle" fill="var(--violet-fg)" font-size="10.5" font-weight="700">
+            ACT I · BW1 (15 → 58)
+          </text>
+          <text
+            x={xTri(14.5)}
+            y="16"
+            text-anchor="middle"
+            fill="var(--muted-foreground)"
+            font-size="10.5"
+            font-weight="700"
+          >
+            ACT II · BW2 (13 → 62)
+          </text>
+          <text
+            x={xTri(24)}
+            y="16"
+            text-anchor="middle"
+            fill="var(--muted-foreground)"
+            font-size="10.5"
+            font-weight="700"
+          >
+            ACT III · JOHTO (66 → 95)
+          </text>
+
+          <path d={act1TriArea} fill="#7c3aed18" />
+          <path d={act1TriPath} fill="none" stroke="var(--violet-border)" stroke-width="2.5" stroke-linejoin="round" />
+          <path d={act23TriArea} fill="#0ea5e918" />
+          <path d={act23TriPath} fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linejoin="round" />
+
+          {#each trilogyStops as s, i (`${s.region}-${s.name}`)}
+            {@const cx = xTri(i)}
+            {@const cy = yLevel(s.cap)}
+            {@const isAct1 = i < act1Stops.length}
+            <circle
+              {cx}
+              {cy}
+              r={s.pinnacle ? 4.5 : 3}
+              fill={isAct1 ? 'var(--violet-border)' : s.dynamic ? '#f59e0b' : s.pinnacle ? '#fbbf24' : '#0ea5e9'}
+              stroke="var(--card)"
+              stroke-width="1.25"
+            />
+            {#if triLabeled.has(i)}
+              <text
+                x={cx}
+                y={cy - 9}
+                text-anchor="middle"
+                fill="var(--foreground)"
+                font-size="10"
+                font-weight="700"
+                font-family="var(--font-mono)"
+              >
+                {s.cap}
+              </text>
+              <text
+                x={cx}
+                y={padT + plotH + 18}
+                text-anchor="middle"
+                fill="var(--muted-foreground)"
+                font-size="9.5"
+                font-weight="600"
+              >
+                {s.name === 'N & Ghetsis' ? 'N / Gh.' : s.name}
+              </text>
+            {/if}
+          {/each}
+
+          <g transform="translate({padL}, {chartH - 12})" font-size="10.5" font-weight="650">
+            <line x1="0" y1="-4" x2="18" y2="-4" stroke="var(--violet-border)" stroke-width="2.5" />
+            <text x="24" y="0" fill="var(--foreground)">Act I (BW1 · 8 Badges + N/Ghetsis)</text>
+            <line x1="252" y1="-4" x2="270" y2="-4" stroke="#0ea5e9" stroke-width="2.5" />
+            <text x="276" y="0" fill="var(--foreground)">Acts II &amp; III (BW2 + Johto Vault Reunion)</text>
           </g>
         </svg>
       {/if}

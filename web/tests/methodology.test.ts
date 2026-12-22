@@ -10,6 +10,7 @@ import {
   regions,
   roxieAreas,
   virbankYards,
+  vol3Regions,
   schools,
 } from '../src/lib/methodology';
 import { parseLocation, routeFromViewTarget, routeToViewTarget } from '../src/lib/router';
@@ -27,14 +28,24 @@ test('study and audit charts match their published totals', () => {
   expect(findings.reduce((sum, finding) => sum + finding.count, 0)).toBe(1040);
 });
 
-test('regional chart matches active Vol. II trainer parties', () => {
-  type Trainer = { region: string; role?: string; pokemon: { item?: string }[] };
+test('regional chart matches active Vol. II and Vol. III trainer parties', () => {
+  type Trainer = { id: number; region: string; role?: string; pokemon: { item?: string }[] };
   const { trainers }: { trainers: Trainer[] } = JSON.parse(
     readFileSync(new URL('../../data/vol2/trainers_routes.json', import.meta.url), 'utf8'),
+  );
+  const v3Teams: Record<string, { pokemon: { item?: string }[] }> = JSON.parse(
+    readFileSync(new URL('../../data/vol3/trainer_teams.json', import.meta.url), 'utf8'),
   );
   for (const region of regions) {
     const active = trainers.filter((t) => t.region === region.name && t.role !== 'unused_placeholder');
     const slots = active.flatMap((t) => t.pokemon);
+    expect(active).toHaveLength(region.trainers);
+    expect(slots).toHaveLength(region.slots);
+    expect(slots.filter((m) => m.item)).toHaveLength(region.items);
+  }
+  for (const region of vol3Regions) {
+    const active = trainers.filter((t) => t.region === region.name && t.role !== 'unused_placeholder');
+    const slots = active.flatMap((t) => v3Teams[String(t.id)]!.pokemon);
     expect(active).toHaveLength(region.trainers);
     expect(slots).toHaveLength(region.slots);
     expect(slots.filter((m) => m.item)).toHaveLength(region.items);
@@ -81,12 +92,12 @@ test('the preparation chart accounts for every recommended build in the curricul
 });
 
 test('first encounter odds count each area once and allow spent encounters', () => {
-  expect(firstEncounterChance(roxieAreas.map((area) => area.chance))).toBe(74.42);
-  expect(virbankYards.map((yard) => firstEncounterChance([yard.chance, 15, 14]))).toEqual([74.42, 70.76]);
+  expect(firstEncounterChance(roxieAreas.map((area) => area.chance))).toBe(77.69);
+  expect(virbankYards.map((yard) => firstEncounterChance([yard.chance, 25, 15]))).toEqual([77.69, 61.75]);
   expect(firstEncounterChance([65])).toBe(65);
-  expect(firstEncounterChance(roxieAreas.slice(1).map((area) => area.chance))).toBe(26.9);
-  expect(firstEncounterChance([65, 14])).toBe(69.9);
+  expect(firstEncounterChance(roxieAreas.slice(1).map((area) => area.chance))).toBe(36.25);
   expect(firstEncounterChance([65, 15])).toBe(70.25);
+  expect(firstEncounterChance([65, 25])).toBe(73.75);
   expect(firstEncounterChance([])).toBe(0);
 });
 
@@ -143,10 +154,14 @@ test('comparison matrices keep route and milestone samples separate', async () =
     expect(route.values[0]).toBe(trainers.length);
     expect(route.values[2]).toBeCloseTo((100 * mons.filter((m) => m.item).length) / mons.length, 1);
     expect(charts.gyms[i]!.sizes).toHaveLength(8);
+    const v3Route = charts.routes[2 + i]!;
+    expect(v3Route.name).toBe('Vol. III · ' + mode);
+    expect(v3Route.values[0]).toBe(trainers.length);
   }
   for (const rows of [charts.routes, charts.bosses]) {
     expect(new Set(rows.map((r) => r.name)).size).toBe(rows.length);
     expect(rows.every((r) => r.values.length === 7 && r.values.every(Number.isFinite))).toBe(true);
+    expect(rows.some((r) => r.name === 'Vol. III · Challenge')).toBe(true);
     expect(rows.some((r) => r.name === 'Radical Red 4.1 · Hardcore')).toBe(true);
   }
   expect(charts.groups.map((g) => g.battles)).toEqual(schools.map((s) => s.battles));
@@ -154,10 +169,17 @@ test('comparison matrices keep route and milestone samples separate', async () =
   expect(charts.vol1.routes[0]).toBe(trainers.length);
   expect(charts.vol1.modes.Normal.gyms).toEqual(charts.vol1.modes.Challenge.gyms);
   expect(charts.vol1.species.name).toBe('Boundless Black 2 · Gen I–V');
-  expect(charts.vol2.name).toBe('Vol. II · Gen I–V');
+  expect(charts.vol2.name).toBe('Vol. II & III · Gen I–V');
   expect(charts.vol2.count).toBeGreaterThan(500);
   expect(charts.vol2.count).toBeLessThanOrEqual(649);
   expect(charts.vol2.ability).toBeLessThanOrEqual(100);
+  expect(charts.vol3.milestones).toBe(76);
+  expect(charts.vol3.act1Gyms.normal).toHaveLength(8);
+  expect(charts.vol3.act1Gyms.challenge).toHaveLength(8);
+  expect(charts.vol3.act1Campaign).toHaveLength(10);
+  expect(charts.vol3.regions).toEqual(vol3Regions);
+  expect(charts.aiCounts.vol2Trainers).toBe(1131);
+  expect(charts.aiCounts.vol3Trainers).toBe(1187);
   expect(charts.seasons).toHaveLength(4);
   for (const season of charts.seasons) {
     expect(season.reduce((sum, mon) => sum + mon.chance, 0)).toBe(100);

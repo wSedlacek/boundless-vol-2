@@ -2012,6 +2012,13 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
 
         int blocked = 0, delta = 0;
         void* sf = *(void**)(ai + 0xB4);
+        unsigned predicted = 0;
+        if (atk && def && defSide == 0 && B2_BtlSetup_GetBattleStyle(*(void**)((uint8_t*)sf + 4)) == 0) {
+            unsigned foe = B2_GetMonID(def);
+            predicted = bai_predicted_types((uintptr_t)sf, B2_Turn(sf), foe,
+                B2_GetPokeType(def), bb2_get_difficulty_mode(),
+                B2_IsIllusionEnabled(def) || is_ally_fainted_last_turn(sf, foe));
+        }
         int effect = bai_side_effect(moveId);
         if (atk && moveId == 694u && slot < 4) {
             // Aurora Veil fails unless Hail/Snow is active or if Aurora Veil is already up.
@@ -2044,6 +2051,10 @@ uint32_t Hook_AI_Op81_IfTargetIsAlly(void* vm, uint8_t* ai) {
                 }
             }
 
+            if (predicted && isDamaging && moveType < 18) {
+                unsigned eff = calc_type_eff_vs_mon(moveType, moveId, atkAbil, predicted - 1, bai_gravity());
+                delta += bai_prediction_score(eff);
+            }
             int powder = is_powder_move(moveId);
             int32_t defAbil = B2_GetBattleMonStat(def, 0x11);
             int goggles = powder && (B2_DoesMonHaveType(def, TYPE_GRASS) ||

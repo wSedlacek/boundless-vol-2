@@ -178,6 +178,36 @@ BAI_VM_FN unsigned bai_partner_plan(uintptr_t battle, unsigned turn, unsigned po
     return p->move;
 }
 
+/* Singles only. Count returns to the same two revealed opponents, once per
+ * turn even when the VM scores all four moves more than once. */
+static struct {
+    uintptr_t battle;
+    uint16_t turn, types, previous_types;
+    uint8_t current, previous, changes, quiet;
+} pivots;
+
+BAI_VM_FN unsigned bai_predicted_types(uintptr_t battle, unsigned turn, unsigned foe, unsigned types,
+                             unsigned difficulty, int replacement) {
+    if (!battle || difficulty == BAI_DIFF_EASY) return 0;
+    if (battle != pivots.battle || turn < pivots.turn || turn > pivots.turn + 1u || replacement) {
+        pivots.battle = battle;
+        pivots.changes = pivots.quiet = 0;
+    } else if (turn != pivots.turn && foe == pivots.current) {
+        if (pivots.changes && ++pivots.quiet >= 3) pivots.changes = 0;
+    } else if (turn != pivots.turn) {
+        pivots.quiet = 0;
+        if (!pivots.changes || foe != pivots.previous) pivots.changes = 1;
+        else if (pivots.changes < 4) ++pivots.changes;
+        pivots.previous = pivots.current;
+        pivots.previous_types = pivots.types;
+    }
+    pivots.turn = turn;
+    pivots.current = foe;
+    pivots.types = types;
+    return pivots.changes >= (difficulty == BAI_DIFF_CHALLENGE ? 2 : 4)
+        ? pivots.previous_types + 1u : 0;
+}
+
 int bai_switch_loop(uintptr_t battle, unsigned pos, unsigned turn, unsigned mon,
                     unsigned foe, unsigned foe_hp) {
     if (pos >= 6 || !battle) return 0;
@@ -201,6 +231,7 @@ BaiRevealState *ai_reveal_state(void) {
 
 __attribute__((used))
 void ai_reset_revealed_moves(void) {
+    pivots.battle = 0;
     bai_reveal_reset(&s_ai_rev);
     for (unsigned i = 0; i < 6; ++i) trace[i].battle = plans[i].battle = 0;
 }

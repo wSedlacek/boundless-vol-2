@@ -97,7 +97,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         n024_vol2.files[iid] = bytes(buf)
 
     # Load canonical vanilla base-game baseline (Gen 1–5 -> Vanilla Black 2; Gen 6–9 -> Native-Gen Official Base Game)
-    _van_path = ROOT / 'research' / 'vanilla_base_baseline.json'
+    _van_path = ROOT / 'research' / 'snapshots' / 'vanilla_base_baseline.json'
     _van_db = json.loads(_van_path.read_text(encoding='utf-8')) if _van_path.is_file() else {'species': {}, 'moves': {}}
     _van_sp = _van_db.get('species', {})
     _van_mv = _van_db.get('moves', {})

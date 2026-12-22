@@ -81,6 +81,7 @@ from tools.vol2.vol2_lib import (
     decode_evo_target,
     decode_gen5_text,
     get_personal_entry_idx,
+    parse_levelup_learnset,
     norm_key,
     parse_mega_table,
     read_boss_override_table,
@@ -3090,7 +3091,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                     'subtitle': 'Opens After Basic Badge · Dark Grass Tutorial, Muscle Band & Virbank Road',
                     'enc_id': 129, 'enc_methods': ['dark_grass', 'shimmering_grass'], 'enc_title': 'Route 20 — East Dark Grass (Post-Cheren)',
                     'region': 'Unova', 'file': 'z_44602.png', 'w': ew, 'h': eh, 'pins': e_pins,
-                    'split_note': '⚡ <b>Part 2 of 3 (Post-Cheren):</b> With the Basic Badge in hand, defeat Hiker Jerome at the eastern stairs to reach Cheren’s Dark Grass tutorial (<code>Pecha Berry</code>), grab <b>Muscle Band</b>, battle 4 Lv 15–16 Trainers, and cross east into Virbank City! (You also chase a Team Plasma Grunt back here after beating Roxie!)',
+                    'split_note': '⚡ <b>Part 2 of 3 (Post-Cheren):</b> With the Basic Badge in hand, defeat Hiker Jerome at the eastern stairs to reach Cheren’s Dark Grass tutorial (<code>Pecha Berry</code>), grab <b>Muscle Band</b>, watch for Lin’s Volt Switch, and face the twins in a Double Battle. Turn north to challenge Kimya for a <b>Red Card</b> before heading east to Virbank City. (You also chase a Team Plasma Grunt back here after beating Roxie!)',
                 }))
 
                 # Part 3: Route 20 — South Riverbank & Cave of Being (Ch. 6, Requires HM03 Surf)
@@ -11164,7 +11165,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
     _curated_dex_sp = _curated_dex_raw.get('species', {})
     _curated_dex_forms = _curated_dex_raw.get('forms', {})
     _curated_dex_megas = _curated_dex_raw.get('megas', {})
-    _van_base_path = REPO / 'research' / 'vanilla_base_baseline.json'
+    _van_base_path = REPO / 'research' / 'snapshots' / 'vanilla_base_baseline.json'
     _van_base_sp = (
         json.loads(_van_base_path.read_text(encoding='utf-8')).get('species', {})
         if _van_base_path.is_file() else {}
@@ -11210,6 +11211,14 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         return desc, cat, src_game
 
     # Build compact JSON Pokédex array (1,406 playable species, regional forms & Megas with Shiny sprites + Pokédex entries!)
+    from tools.workspace import find_vanilla_black2
+    vanilla = find_vanilla_black2()
+    if not vanilla:
+        raise FileNotFoundError('Black 2 is required for original move and evolution comparisons')
+    original = ndspy.rom.NintendoDSRom.fromFile(str(vanilla))
+    original_moves = ndspy.narc.NARC(original.getFileByName('a/0/1/8'))
+    original_evos = ndspy.narc.NARC(original.getFileByName('a/0/1/9'))
+    del original
     dex_json_records = []
     for pidx, sid, nm, fm in dex_entries_list:
         pr = read_personal(bytes(n016_rx.files[pidx]))
@@ -11257,25 +11266,42 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         stat_changed = any(pr[k] != pb[k] for k in ('hp', 'atk', 'def', 'spa', 'spd', 'spe'))
         is_changed = retyped or ab_changed or stat_changed
 
-        # Complete compiled level-up learnset from a/0/1/8
+        # Only base forms in the original dex have identical indices in Black 2.
+        in_black2 = sid <= 649 and fm == 0
+        baseline = original_moves if in_black2 else n018_bs
+        old_levels = defaultdict(list)
+        if pidx < len(baseline.files):
+            for lv, mid in parse_levelup_learnset(baseline.files[pidx]):
+                old_levels[mid].append(lv)
         ls_pairs = []
         if pidx < len(n018_rx.files):
-            raw_ls = bytes(n018_rx.files[pidx])
-            base_mids = set()
-            if pidx < len(n018_bs.files):
-                raw_bs = bytes(n018_bs.files[pidx])
-                for off in range(0, len(raw_bs) - 3, 4):
-                    m_id, lv = struct.unpack_from('<HH', raw_bs, off)
-                    if m_id == 0xFFFF and lv == 0xFFFF:
-                        break
-                    base_mids.add(m_id)
-            for off in range(0, len(raw_ls) - 3, 4):
-                m_id, lv = struct.unpack_from('<HH', raw_ls, off)
-                if m_id == 0xFFFF and lv == 0xFFFF:
-                    break
-                if m_id in move_meta_js:
-                    is_new = 1 if m_id not in base_mids else 0
-                    ls_pairs.append([lv, m_id, is_new])
+            for lv, mid in parse_levelup_learnset(n018_rx.files[pidx]):
+                if mid in move_meta_js:
+                    levels = old_levels.get(mid)
+                    row = [lv, mid, int(not levels)]
+                    if levels and lv not in levels:
+                        row.append(min(levels))
+                    ls_pairs.append(row)
+        changes = {}
+        if stat_changed:
+            changes['obs'] = [pb[k] for k in ('hp', 'atk', 'def', 'spa', 'spd', 'spe')]
+        if ab_changed:
+            old = ([_van_rec.get(k) for k in ('ability1', 'ability2', 'ability_hidden')] if _van_rec
+                   else [lut.ability_names[pb_bb2[k]] for k in ('ability1', 'ability2', 'ability_hidden')])
+            changes['oab'] = list(dict.fromkeys(x for x in old if x and x not in ('—', '--', '-')))
+        if in_black2:
+            previous = []
+            for method, param, target in struct.iter_unpack('<HHH', original_evos.files[sid][:42]):
+                if not method or not target:
+                    continue
+                label = {2: 'Friendship (Day)', 5: 'Trade', 6: 'Trade'}.get(method)
+                label = label or format_evo_cond(method, param, lut)[0]
+                if method == 6:
+                    label += ' · ' + lut.item_names[param]
+                previous.append(f'{label} → {canonical_species_name(lut.species_names[target])}')
+            if set(previous) != set(evo_out.get(pidx, [])):
+                changes['evoBefore'] = previous
+                changes['evoAfter'] = evo_out.get(pidx, [])
 
         # Complete TM01-TM95 compatibility bits from a/0/1/6[pidx] @ 0x28..0x37
         raw_p = bytes(n016_rx.files[pidx])
@@ -11427,6 +11453,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             'ev': evos,
             'lc': locs,
             'ls': ls_pairs,
+            **changes,
             'eg': egg_mids,
             'tm': tm_bits_std,
             'xt': tm_bits_ext,

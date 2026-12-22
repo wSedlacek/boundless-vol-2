@@ -112,7 +112,7 @@ def verify_docs() -> list[str]:
 
     expected_tokens = {
         'README.md': [
-            '29 NARCs',
+            '30 NARCs',
             'a/0/0/2',
             'a/0/1/2',
             'a/0/2/4',
@@ -153,7 +153,7 @@ def verify_docs() -> list[str]:
             f'`{n_dlg}` Law 13 Gym Guide, Cameo Mega & League briefings',
         ],
         'docs/nds/FEATURE_CATALOG.md': [
-            '29 NARCs:',
+            '30 NARCs:',
             'a/0/0/2',
             'a/0/1/2',
             'a/0/2/4',
@@ -302,7 +302,7 @@ def verify_docs() -> list[str]:
         (re.compile(r'(?:then|after(?:\s+installing)?)\s+Vol. II\b[^\n.]{0,25}\bthen\s+Nuzlocke\b', re.I), 'contradicting Base, then Vol. II, then Nuzlocke prose'),
         (re.compile(r'Vol. II,\s*then\s+Nuzlocke\b', re.I), 'contradicting Vol. II, then Nuzlocke prose'),
         (re.compile(r'\bNuzlocke(?:\.xdelta|\s+patch)?\s+(?:onto|on\s+top\s+of|after(?:\s+installing)?)\s+(?:your\s+|a\s+|the\s+)?(?:Base\s*\+\s*)?Vol. II\b', re.I), 'contradicting applying Nuzlocke onto/after Vol. II prose'),
-        (re.compile(r'vol2-on-nuzlocke\.xdelta[^\n.]{0,40}(?:onto|on\s+top\s+of|to)\s+(?:the\s+|a\s+|your\s+)?(?:plain\s+|Layer\s+1\s+)?(?:Base(?:\s+Enhanced)?|Enhanced\s+ROM|Vol. II)\b(?![^\n.]{0,25}Nuzlocke)', re.I), 'contradicting vol2-on-nuzlocke target ROM'),
+        (re.compile(r'vol2-on-nuzlocke\.xdelta[^\n.]{0,40}(?:onto|on\s+top\s+of|to)\s+(?:the\s+|a\s+|your\s+)?(?:plain\s+|Layer\s+1\s+)?(?:Base(?:\s+Enhanced)?|Enhanced\s+ROM|Vol\. II?)\b(?![^\n.]{0,25}Nuzlocke)', re.I), 'contradicting vol2-on-nuzlocke target ROM'),
     ]
 
     for rel, tokens in expected_tokens.items():

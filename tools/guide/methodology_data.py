@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import struct
 import sys
 from collections import Counter, defaultdict
@@ -15,12 +16,17 @@ from research.scripts.analyze_difficulty import (HAZARD_MOVES, OFFENSIVE_ITEMS, 
                                          PRIORITY_MOVES, SPEED_CTRL, SURVIVAL_ITEMS)
 from tools.vol2.vol2_lib import (_challenge_tier_params, _easy_tier_params, _normal_tier_params,
                                    classify_trainer_tier)
+from tools.vol3.teams import campaign_trainers
 
 OUT = ROOT / 'research/snapshots/methodology_snapshot.json'
 
 
 def read(name):
     return json.loads((ROOT / 'data/vol2' / (name + '.json')).read_text())
+
+
+def read_vol3(name):
+    return json.loads((ROOT / 'data/vol3' / (name + '.json')).read_text())
 
 
 def published(text, heading, size):
@@ -183,7 +189,44 @@ def build(refresh_base=False):
         label = 'Vol. II · ' + mode
         routes.insert(0, dict(name=label, values=metrics([party(t) for t in active], False)))
         bosses.insert(0, dict(name=label, values=metrics(teams, True)))
-    for index, (mode, stats) in enumerate(enhanced['modes'].items(), 2):
+
+    # Vol. III trilogy metrics: 974 matched Act II/III route teams + all 76 trilogy milestones (14 Act I + 62 Act II/III).
+    v3_trainers = campaign_trainers()
+    v3_bw1 = read_vol3('bw1_trainers')
+    v3_cur = read_vol3('curriculum')
+    v3_lc = read_vol3('level_curve')
+    v3_enc = read_vol3('bw1_encounters')
+    v3_johto = read_vol3('johto_trilogy_overlay')
+    v3_bw1_by_id = {int(b['bw1_trainer_id']): b for b in v3_bw1['boss_overrides']}
+    v3_act1_primary = [m['bw1_trainer_ids'][0] for m in v3_cur['milestones']]
+
+    def bw1_mon(mon):
+        item = mon.get('item_name') or ''
+        return dict(item='' if item == 'None' else item, moves=mon.get('move_names', []))
+
+    def bw1_party(boss, mode):
+        roster = [bw1_mon(mon) for mon in boss['roster']]
+        if mode == 'Challenge' and 'challenge_addition' in boss:
+            extra = bw1_mon(boss['challenge_addition'])
+            roster = [*roster[:-1], extra, roster[-1]]
+        return roster
+
+    def v3_party(t, mode):
+        if mode == 'Challenge' and 'challenge' in t:
+            return [{**base, **edit} for base, edit in zip(t['pokemon'], t['challenge']['sets'], strict=True)]
+        return t['pokemon']
+
+    v3_bosses_62 = {}
+    for offset, mode in enumerate(('Normal', 'Challenge')):
+        v3_route_teams = [v3_party(v3_trainers[i], mode) for i in route_ids]
+        v3_act1_teams = [bw1_party(v3_bw1_by_id[tid], mode) for tid in v3_act1_primary]
+        v3_act23_teams = [v3_party(v3_trainers[i], mode) for i in boss_ids[mode]]
+        v3_bosses_62[mode] = metrics(v3_act23_teams, True)
+        label = 'Vol. III · ' + mode
+        routes.insert(2 + offset, dict(name=label, values=metrics(v3_route_teams, False)))
+        bosses.insert(2 + offset, dict(name=label, values=metrics(v3_act1_teams + v3_act23_teams, True)))
+
+    for index, (mode, stats) in enumerate(enhanced['modes'].items(), 4):
         label = 'Boundless Black 2 · ' + mode
         routes.insert(index, dict(name=label, values=enhanced['routes']))
         bosses.insert(index, dict(name=label, values=stats['bosses']))
@@ -328,20 +371,74 @@ def build(refresh_base=False):
         ultraRareCount=16,
     )
 
-    # 4. Unova Gym first-encounter reliability floors (full vs. after losing strongest area).
-    policy = read('progression_policy')
+    # 4. Unova Gym first-encounter reliability odds (worst season: full vs. after losing strongest area),
+    # computed directly from the live campaign_snapshot.json encounter roll tables.
+    camp_snap = json.loads((ROOT / 'research/snapshots/campaign_snapshot.json').read_text())
+    by_gym_id = {str(g['id']): g for g in camp_snap['gyms']}
     unova_gyms = [
         ('Cheren', '156'), ('Roxie', '157'), ('Burgh', '154'), ('Elesa', '153'),
         ('Clay', '158'), ('Skyla', '155'), ('Drayden', '159'), ('Marlon', '160'),
     ]
     gym_floors = []
     for gname, gid in unova_gyms:
-        seasons_data = policy['grass_floors'][gid]
-        worst_full = min(v[0] for v in seasons_data.values())
-        worst_loss = min(v[1] for v in seasons_data.values())
-        gym_floors.append(dict(name=gname, full=round(worst_full * 100, 1), afterLoss=round(worst_loss * 100, 1)))
+        fulls, losses = [], []
+        for rolls in by_gym_id[gid]['seasons']:
+            fulls.append(1 - math.prod(1 - p for p in rolls.values()))
+            best = max(rolls, key=rolls.get)
+            losses.append(1 - math.prod(1 - p for k, p in rolls.items() if k != best))
+        gym_floors.append(dict(name=gname, full=round(min(fulls) * 100, 1), afterLoss=round(min(losses) * 100, 1)))
 
-    # 5. Opening 30,000-run Monte Carlo simulation results (reproducible via
+    # 5. Live Battle AI & Vol. III trilogy summary snapshots.
+    v2_all_mons = [m for t in trainers.values() for m in t['pokemon']]
+    v3_act23_mons = [m for t in v3_trainers.values() for m in t['pokemon']]
+    v3_bw1_mons = [p for b in v3_bw1['boss_overrides'] for p in b['roster']]
+    ai_counts = dict(
+        vol2Trainers=len(trainers),
+        vol2Pokemon=len(v2_all_mons),
+        vol2FocusSash=sum(1 for m in v2_all_mons if m.get('item') == 'Focus Sash'),
+        vol2Sturdy=sum(1 for m in v2_all_mons if m.get('ability') == 'Sturdy'),
+        vol3Trainers=len(v3_trainers) + len(v3_bw1['boss_overrides']),
+        vol3Pokemon=len(v3_act23_mons) + len(v3_bw1_mons),
+        vol3FocusSash=(sum(1 for m in v3_act23_mons if m.get('item') == 'Focus Sash')
+                       + sum(1 for p in v3_bw1_mons if p.get('item_name') == 'Focus Sash')),
+    )
+
+    act1_labels = [
+        'Striaton', 'Lenora', 'Burgh', 'Elesa', 'Clay', 'Skyla', 'Brycen', 'Drayden',
+        'BW1 E4', 'N & Ghetsis',
+    ]
+    act1_windows = v3_lc['acts']['act1_bw1_unova']['windows']
+    v3_routes_raw = read('trainers_routes')['trainers']
+    v3_regions = []
+    for reg_name in ('Unova', 'Johto'):
+        rs = [v3_trainers[t['id']] for t in v3_routes_raw
+              if t.get('region') == reg_name and t.get('role') != 'unused_placeholder']
+        sl = [m for t in rs for m in t['pokemon']]
+        v3_regions.append(dict(name=reg_name, trainers=len(rs), slots=len(sl),
+                               items=sum(1 for m in sl if m.get('item'))))
+    vol3_summary = dict(
+        milestones=len(v3_cur['milestones']) + len(milestones),
+        act1Milestones=len(v3_cur['milestones']),
+        act23Milestones=len(milestones),
+        act1Bosses=len(v3_bw1['boss_overrides']),
+        act1ChallengeAdditions=sum(1 for b in v3_bw1['boss_overrides'] if 'challenge_addition' in b),
+        act1Encounters=len(v3_enc['routes']),
+        act1Solutions=sum(len(m['intended_solutions']) for m in v3_cur['milestones']),
+        johtoEscalations=len(v3_johto['boss_escalations']),
+        act1Gyms=dict(
+            leaders=act1_labels[:8],
+            normal=[w['party_size_normal'] for w in act1_windows[:8]],
+            challenge=[w['party_size_challenge'] for w in act1_windows[:8]],
+        ),
+        act1Campaign=[
+            dict(name=lbl, cap=w['cap'], region='Act I (BW1)')
+            for lbl, w in zip(act1_labels, act1_windows, strict=True)
+        ],
+        regions=v3_regions,
+        bosses62=v3_bosses_62,
+    )
+
+    # 6. Opening 30,000-run Monte Carlo simulation results (reproducible via
     # research/scripts/opening_preview.py against pre-change rev 4347e48).
     opening_sim = dict(
         totalRuns=30000,
@@ -357,8 +454,9 @@ def build(refresh_base=False):
         ],
     )
 
-    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Vol. II', vol2_species()), routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons, examples=examples,
-                changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
+    return dict(vol1=enhanced, vol2=species_sample(base['species'], 'Vol. II & III', vol2_species()), vol3=vol3_summary,
+                aiCounts=ai_counts, routes=routes, bosses=bosses, groups=groups, gyms=gyms[::-1], seasons=seasons,
+                examples=examples, changes=changes, learn=counts, moves=len(moves), species=len(species['species']),
                 evolutions=len(species['evolutions']), locations=len(enc_locs),
                 shops=len(read('economy_marts')['marts']), trades=len(read('trades_gifts')['trades']),
                 campaign=campaign, bstBins=bst_bins, editedBaseTotal=edited_base_total,

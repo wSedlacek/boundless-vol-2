@@ -25,14 +25,16 @@
     <div class="meth-cover-main">
       <div class="meth-cover-kicker">
         <span class="meth-cover-kicker-rule" aria-hidden="true"></span>
-        <span>Boundless Black 2 Vol. II</span>
+        <span>Boundless Black 2 · Vol. II &amp; Vol. III</span>
       </div>
-      <h1>Vol. II Methodology</h1>
+      <h1>Vol. II &amp; III Methodology</h1>
       <p class="meth-cover-sub">
         {story('method')}
       </p>
       <div class="meth-cover-facts">
-        <a class="meth-cstat" href="/methodology#methodology-teams"><b>62</b><span>major battles</span></a>
+        <a class="meth-cstat" href="/methodology#methodology-teams">
+          <b>62 / {data.vol3.milestones}</b><span>Vol. II / III milestones</span>
+        </a>
         <a class="meth-cstat" href="/methodology#methodology-laws"><b>23</b><span>design rules</span></a>
         <a class="meth-cstat" href="/methodology#methodology-compare"><b>21</b><span>ROM hacks studied</span></a>
         <a class="meth-cstat" href="/methodology#methodology-odds"><b>30,000</b><span>runs simulated</span></a>

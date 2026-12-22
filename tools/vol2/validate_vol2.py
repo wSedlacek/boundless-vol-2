@@ -41,7 +41,7 @@ from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM, VOL2_DATA_DIR, TYPES,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, CAPPED_BOSS_ACE_BONUS_TIDS, SPLIT_WILD_BST_CEILINGS, wild_level_ceiling,
     BB2Lookup, ability_item_issue, norm_key, get_personal_entry_idx, read_personal, write_personal,
-    write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, replace_bianca_habitat_upgrade,
+    write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, replace_bianca_habitat_upgrade, patch_early_journey,
     patch_custom_mart_prices,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
@@ -4869,7 +4869,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                           ndspy.narc.NARC(rom.getFileByName('a/0/1/7')), _fam_root_8y)
             labels = _dec_txt(ndspy.narc.NARC(rom.getFileByName('a/0/0/2')).files[109])
             audit.zones = location_names(n012.files[0], labels)
-            audit.routes = overworld_routes(n012.files[0], ndspy.narc.NARC(rom.getFileByName('a/1/2/6')).files, labels)
+            actors = ndspy.narc.NARC(rom.getFileByName('a/1/2/6'))
+            patch_early_journey(n056_gift_sim, n003, actors, lut)
+            audit.routes = overworld_routes(n012.files[0], actors.files, labels)
             shops = {}
             for split, stock in mart_items_by_split.items():
                 for iid in stock:
@@ -4955,8 +4957,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                 errors.append("[Law 13 Lesson] Route 13 Solrock must have Protect and SolarBeam by level 45")
             audit.rewards(all_tr_by_id, shops, price, items_cfg['items'], _STORY_MEGA_STONES_6D)
             plans = load_json('checkpoints.json', {})
-            access_rows = route_access(plans['route_access'], all_tr_by_id, n012.files[0],
-                                       ndspy.narc.NARC(rom.getFileByName('a/1/2/6')).files, labels)
+            access_rows = route_access(plans['route_access'], all_tr_by_id, n012.files[0], actors.files, labels)
             check_routes(audit, plans['checkpoints'], all_tr_by_id, n091)
             campaign(audit, plans['windows'])
             from tools.vol2.vol2_journey import check_journey

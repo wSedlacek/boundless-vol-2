@@ -72,14 +72,14 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             },
         },
         {
-            'match': ('Oran Berry', 'Oran Berry'),
-            'label': 'Alder’s Return Gift — Oran Berries',
-            'sub': 'On your return south toward Aspertia Gym, Alder teaches held Berries & gives Oran Berries.',
+            'match': ('Story Event', 'Did you give your Pokémon'),
+            'label': 'Alder’s Berry Lesson',
+            'sub': 'On your return south toward Aspertia Gym, Alder explains when held Oran Berries activate.',
             'beat': {
                 'ch': 'ch-1', 'placement': 'area', 'zid': 0, 'after_stage': '1.4', 'order': 35,
                 'badge': 'RETURN CUTSCENE · ROUTE 19', 'title': 'Alder’s Held-Item Lesson — Oran Berries',
-                'body': 'As you head back south through **Route 19** after training at Alder’s House to challenge **Cheren’s Aspertia Gym**, **Alder** intercepts you by the eastern grass, explains how held Berries auto-heal in battle, and hands you **Oran Berries** to equip before the Basic Badge trial.',
-                'reward': '🎁 Gift: Oran Berries',
+                'body': 'As you head back south through **Route 19** after training at Alder’s House to challenge **Cheren’s Aspertia Gym**, **Alder** intercepts you by the eastern grass, and explains how to use the **Oran Berries** you received at Aspertia Gate.',
+                'reward': 'Held items',
             },
         },
     ],
@@ -235,7 +235,7 @@ MAP_EVENT_SPECS: dict[int, list[dict]] = {
             'beat': {
                 'ch': 'ch-2', 'placement': 'post_gym', 'zid': 448, 'after_stage': '2.4', 'order': 5,
                 'badge': 'POST-GYM STORY EVENT · VIRBANK CITY', 'title': 'Pokéstar Studios Invitation & Debut Film',
-                'body': 'Closed while auditions are underway before the Gym, the **North Gate to Pokéstar Studios** opens immediately after you win **Roxie’s Toxic Badge**. A studio scout escorts you inside to watch Roxie’s father’s sci-fi debut, film your own short feature, battle visiting Sinnoh Coordinator **Dawn**, and claim your **Gift Partner Pikachu**.',
+                'body': 'Closed while auditions are underway before the Gym, the **North Gate to Pokéstar Studios** opens immediately after you win **Roxie’s Toxic Badge**. A studio scout escorts you inside to watch Roxie’s father’s sci-fi debut, film your own short feature, claim **Partner Pikachu**, and challenge **Dawn** outside the soundstage.',
                 'reward': '🎬 Unlocks: Pokéstar Studios, Dawn & Gift Partner Pikachu',
             },
         },

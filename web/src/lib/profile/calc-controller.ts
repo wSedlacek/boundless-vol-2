@@ -1,6 +1,7 @@
 import setupMoves from './setup-moves.json';
 import spreadMoves from './spread-moves.json';
 import { t } from '../i18n';
+import { appState } from '../state.svelte';
 import { selectHtml } from '../components/ui/native-select/control';
 import { battleMon, battleTrainer } from '../guide/battle-records';
 import { profileChecks, switchEstimate } from '../profile-controls.svelte';
@@ -63,6 +64,7 @@ function _calcReadField(): CalcFieldState {
     lightScreen: profileChecks['calc-lightscreen'],
     spread: profileChecks['calc-doubles'],
     helpingHand: profileChecks['calc-helpinghand'],
+    amplifiers: appState.edition === 'vol3' && profileChecks['calc-amps'],
     gravity: profileChecks['calc-gravity'],
     trickRoom: profileChecks['calc-tr'],
     stealthRock: profileChecks['calc-sr'],
@@ -320,6 +322,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       'calc-crit': false,
       'calc-doubles': false,
       'calc-helpinghand': false,
+      'calc-amps': false,
     });
     if (!CALC[CALC.activeSide].moveId) {
       CALC.activeSide = a.moveId ? 'a' : 'b';
@@ -1300,6 +1303,7 @@ export function createCalcController(ctx: ProfileRuntimeCtx): CalcController {
       'calc-lightscreen',
       'calc-doubles',
       'calc-helpinghand',
+      'calc-amps',
       'calc-gravity',
       'calc-tr',
       'calc-sr',

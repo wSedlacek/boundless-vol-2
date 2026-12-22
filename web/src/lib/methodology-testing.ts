@@ -17,7 +17,7 @@ export const audits: { title: string; rows: [string, string, number, string][] }
       [
         '9d',
         'Encounter recruitment cost',
-        5136,
+        5101,
         'If a Pokémon appears more than once in an encounter table, we add those chances together. We estimate how many encounters give you a 90% chance of seeing it. We review rates below 5% and catches at 5% with a catch rate of 45 or less.',
       ],
       [
@@ -58,7 +58,7 @@ export const audits: { title: string; rows: [string, string, number, string][] }
       [
         '12e',
         'Exploration reward value',
-        186,
+        187,
         'We compare each trainer prize and field item with what you could already buy for ₽1,000 or less. A long detour for something cheap and readily available deserves another look.',
       ],
       [
@@ -70,7 +70,7 @@ export const audits: { title: string; rows: [string, string, number, string][] }
       [
         '13e',
         'Line & Mega discovery timing',
-        1110,
+        1123,
         'We record when you first see, catch and evolve a Pokémon and when it learns an attack with at least 60 power. We review delays longer than three stages and Mega Stones you get before you can catch a compatible Pokémon.',
       ],
       [
@@ -87,7 +87,7 @@ export const audits: { title: string; rows: [string, string, number, string][] }
       [
         '15b-ii',
         'Held-item purpose',
-        745,
+        693,
         'A Power Herb is useful only if the holder knows a move that would otherwise take a turn to charge. We check for similar mismatches with Light Clay, weather rocks, Terrain Extender and White Herb.',
       ],
       [
@@ -100,7 +100,7 @@ export const audits: { title: string; rows: [string, string, number, string][] }
         '15e',
         'Strategy mix & setup band',
         82,
-        'We count the jobs each move performs, from healing a teammate to changing who attacks first. At Unova Gyms the target for moves that prepare a stronger attack is 30–35%. We measured 32.4% on Normal and 31.8% on Challenge.',
+        'We count the jobs each move performs, from healing a teammate to changing who attacks first. At Unova Gyms the target for moves that prepare a stronger attack is 30–35%. We measured 29.7% on Normal and 34.1% on Challenge.',
       ],
       [
         '15f',
@@ -159,7 +159,7 @@ export const audits: { title: string; rows: [string, string, number, string][] }
         '21',
         'Post-loss Gym reliability',
         12,
-        'Losing the most useful area reduces your chance of finding a recommended counter from 65.24% to 36.80% before Cheren, 63.45% to 26.90% before Roxie and 61.53% to 38.44% before Burgh.',
+        'Losing the most useful area reduces your chance of finding a recommended counter from 67.00% to 40.00% before Cheren, 68.12% to 36.25% before Roxie and 62.81% to 48.70% before Burgh.',
       ],
       [
         '22',
@@ -232,10 +232,10 @@ export const doctrine = {
   caption:
     'We assume you encounter one Pokémon in ordinary grass in each named area and have an equal chance of getting either regular ability. Each bar uses the outer yard of Virbank Complex, Floccesy Ranch and Route 20. The only change is what counts as a usable catch.',
   odds: [
-    ['Any suggested species', 74.42],
-    ['Exact ability in the plan', 46.64],
-    ['Any ability that still works', 63.45],
-    ['With the free Ability Capsule', 74.42],
+    ['Any suggested species', 77.69],
+    ['Exact ability in the plan', 53.17],
+    ['Any ability that still works', 68.12],
+    ['With the free Ability Capsule', 77.69],
   ] as const,
   takeaway:
     'Insisting on the exact ability rules out some perfectly usable catches. For the others, the free Capsule can switch the normal ability. We count it only once and only after you can pick it up.',
@@ -253,6 +253,10 @@ export const doctrine = {
     ['Item sources', 'docs/vol2/ITEM_OBTAINABILITY.md'],
     ['Campaign tests', 'tests/nds/test_vol2_balance.py'],
     ['Regression tests', 'tests/nds/test_vol2_gates.py'],
+    ['Team design audit', 'tools/vol2/team_design.py'],
+    ['Vol. III trilogy curriculum', 'data/vol3/curriculum.json'],
+    ['Vol. III 3-Act level curve', 'data/vol3/level_curve.json'],
+    ['Vol. III trilogy validator', 'tools/vol3/validate_vol3_trilogy.py'],
     ['Game verification', 'tools/nds/verify_rom.py'],
   ],
 };

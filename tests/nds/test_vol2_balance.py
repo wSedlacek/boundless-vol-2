@@ -12,6 +12,7 @@ from tools.vol2.vol2_matchups import blocked_by, check_battle_facts, check_campa
 from tools.vol2.vol2_preparation import training_ledger, recovery_budget, ACT_II, overworld_routes, battles, campaign_wallet, ceilings, feasible_party
 from pathlib import Path
 
+from tools.vol2.team_design import combinations_for, review
 from tools.vol2.vol2_balance import Audit, activation_path, first_encounter_odds, priority_defense, independent_count, item_issue, search_cost, team_plan
 from tools.vol2.vol2_lib import VOL2_DATA_DIR, ability_item_issue, bb2_dex_habitat_file_id, get_personal_entry_idx, challenge_team
 from tools.vol2.vol2_checkpoints import area_roll, campaign, check_lesson, check_routes, coverage, route_access
@@ -183,6 +184,27 @@ class BalanceTests(unittest.TestCase):
         teams[293]['challenge']['window'] = 'Elesa'
         with self.assertRaisesRegex(ValueError, 'missing Gym'):
             route_density(teams)
+
+    def test_team_plan_requires_a_distinct_later_payoff(self):
+        setter = dict(species='Whirlipede', moves=['Spikes'])
+        user = dict(species='Mightyena', moves=['Roar'])
+        plan = 'hazards before forced switching'
+        self.assertIn(plan, combinations_for(dict(battle_format='Single', pokemon=[setter, user])))
+        self.assertNotIn(plan, combinations_for(dict(battle_format='Single', pokemon=[user, setter])))
+        setter['moves'].append('Roar')
+        self.assertNotIn(plan, combinations_for(dict(battle_format='Single', pokemon=[setter])))
+
+    def test_support_must_open_next_to_its_partner_in_both_modes(self):
+        rows = json.loads((Path(VOL2_DATA_DIR) / 'trainers_routes.json').read_text())['trainers']
+        pair = next(t for t in rows if t['id'] == 291)
+        plan = 'Helping Hand beside Sludge Bomb or Venoshock'
+        self.assertEqual(review({291: pair}, {291: plan})[1], [])
+        pair['challenge']['sets'][0]['moves'].remove('Helping Hand')
+        _, errors = review({291: pair}, {291: plan})
+        self.assertEqual(len(errors), 1)
+        self.assertIn('Challenge', errors[0])
+        pair['pokemon'].insert(1, dict(species='Pikachu', moves=['Quick Attack']))
+        self.assertNotIn(plan, combinations_for(pair))
 
     def test_spread_checks_both_leads_and_reserves(self):
         team = [dict(moves=[], types=('Flying',), ability=''), dict(moves=['Earthquake'], ability=''),

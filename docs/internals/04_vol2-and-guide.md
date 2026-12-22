@@ -2,7 +2,7 @@
 
 ## Vol. II progression & data specs (`data/vol2/`)
 
-All Vol. II balance, species, learnsets, encounters, trainers, items, marts, and moves live in `data/vol2/*.json` and compile into 29 NitroFS NARCs (`make vol2`).
+All Vol. II balance, species, learnsets, encounters, trainers, items, marts, and moves live in `data/vol2/*.json` and compile into 30 NitroFS NARCs (`make vol2`).
 
 - **Apply the campaign rules across every region, form, and difficulty.** Keep the shared Normal/Challenge EXP caps (`13→62`, Johto `66→80→87→90`, Red `95`), Poké Center services, and paid tutor model. Treat practice levels as advice; verify changes against the earliest legal cap and story access, including alternate routes, seasons, and starter branches.
 - **Run `make validate-vol2` and `make verify-docs` before building.**

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from tools.vol2.vol2_matchups import check_battle_facts, check_campaign, check_variants, check_matchups
-from tools.vol2.vol2_preparation import league_party, ACT_II, capture_moves, JOHTO_CORE, INDIGO, branch_orders, ALLY_ONLY, SEASONS, access, area_counts, battles, campaign_wallet, ceilings, feasible_party, recovery_budget, training_ledger
+from tools.vol2.vol2_preparation import TRICK_ROOM_SPEED_CEILING, league_party, ACT_II, capture_moves, JOHTO_CORE, INDIGO, branch_orders, ALLY_ONLY, SEASONS, access, area_counts, battles, campaign_wallet, ceilings, feasible_party, recovery_budget, training_ledger
 from research.scripts.ingest_nds_roms import ENC_SLOTS
 from research.scripts.synergy_and_story_study import (
     DOUBLES_SUPPORT, HAZARD_MOVES, PIVOT_MOVES, SCREEN_MOVES, SETUP_MOVES,
@@ -50,7 +50,7 @@ def reward_kind(text):
     for kind, pattern in (
         ('machine', r'\b(?:TM|HM)\d+\b'),
         ('access', r'^🔓|Points Trail|Summons Ho-Oh'),
-        ('training', r'\bEXP\b|Multi-Battle Practice|High-Level Johto Warm-Up'),
+        ('training', r'\bEXP\b|Multi-Battle Practice|High-Level Johto Warm-Up|Held Berry lesson'),
         ('collectible', r'Costume|Lumiose Galette'),
         ('equipment', r'Exp\. Share|Gardevoirite|Charizardite G|Crabominite'),
         ('gift', r'Gift Tyrogue'),
@@ -141,7 +141,7 @@ def tags_for_team(mon, ability, moves, personal):
             tags.add('physical' if move[2] == 1 else 'special')
     if keys & CHARGE and 'powerherb' in tags:
         tags.add('accelerated')
-    if personal['spe'] <= 65:
+    if personal['spe'] <= TRICK_ROOM_SPEED_CEILING:
         tags.add('slow')
     if keys & {'recover', 'roost', 'slackoff', 'synthesis', 'moonlight', 'rest', 'wish', 'softboiled'}:
         tags.add('recovery')
@@ -500,7 +500,9 @@ class Audit:
                     tags.update(tags_for_team(mon, transformed, data, read_personal(self.personal.files[
                         get_personal_entry_idx(self.personal, mega['species_id'], mega['form'])])))
                 team.append(tags)
-                if tid in route_ids or tid in pupils or tid in alternatives:
+                # Pedro and Serena are available before Cheren. Kimya now
+                # contributes to the next badge window, after the east stairs.
+                if tid in route_ids or tid in pupils or tid in alternatives or tid in (171, 172):
                     # Gen V trainer EXP reference at equal levels, one participant,
                     # before traded/held bonuses. Optional battles are scenario inputs.
                     base_exp = struct.unpack_from('<H', raw, 34)[0]

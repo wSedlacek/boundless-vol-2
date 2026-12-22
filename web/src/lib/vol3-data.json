@@ -14278,7 +14278,7 @@
               "item": "None",
               "itemKey": "",
               "ability": "Intimidate",
-              "moves": ["Flame Charge", "Bite", "Helping Hand", "Quick Attack"],
+              "moves": ["Flame Charge", "Bite", "Leer", "Quick Attack"],
               "training": {
                 "easy": [3, 14, 32, 32, 0, 0, 0, 0],
                 "normal": [3, 22, 80, 80, 0, 0, 0, 0],
@@ -14493,7 +14493,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Magic Bounce",
-              "moves": ["Secret Power", "Disarming Voice", "Thunder Wave", "Helping Hand"],
+              "moves": ["Secret Power", "Disarming Voice", "Thunder Wave", "Reflect"],
               "training": {
                 "easy": [5, 14, 32, 0, 32, 0, 0, 0],
                 "normal": [5, 22, 80, 0, 80, 0, 0, 0],
@@ -16735,7 +16735,7 @@
               "item": "Oran Berry",
               "itemKey": "oranberry",
               "ability": "Intimidate",
-              "moves": ["Take Down", "Bite", "Work Up", "Helping Hand"],
+              "moves": ["Take Down", "Bite", "Work Up", "Baby-Doll Eyes"],
               "training": {
                 "easy": [3, 14, 32, 32, 0, 0, 0, 0],
                 "normal": [3, 22, 80, 80, 0, 0, 0, 0],
@@ -16780,7 +16780,7 @@
               "item": "Oran Berry",
               "itemKey": "oranberry",
               "ability": "Intimidate",
-              "moves": ["Take Down", "Bite", "Work Up", "Helping Hand"],
+              "moves": ["Take Down", "Bite", "Work Up", "Baby-Doll Eyes"],
               "training": {
                 "easy": [3, 14, 32, 32, 0, 0, 0, 0],
                 "normal": [3, 22, 80, 80, 0, 0, 0, 0],
@@ -16825,7 +16825,7 @@
               "item": "Oran Berry",
               "itemKey": "oranberry",
               "ability": "Intimidate",
-              "moves": ["Take Down", "Bite", "Work Up", "Helping Hand"],
+              "moves": ["Take Down", "Bite", "Work Up", "Baby-Doll Eyes"],
               "training": {
                 "easy": [3, 14, 32, 32, 0, 0, 0, 0],
                 "normal": [3, 22, 80, 80, 0, 0, 0, 0],
@@ -18989,7 +18989,7 @@
               "item": "Light Clay",
               "itemKey": "lightclay",
               "ability": "Levitate",
-              "moves": ["Stealth Rock", "Gyro Ball", "Earthquake", "Hypnosis"],
+              "moves": ["Stealth Rock", "Gyro Ball", "Earthquake", "Reflect"],
               "training": {
                 "easy": [8, 22, 90, 0, 90, 0, 0, 0],
                 "normal": [8, 30, 210, 0, 210, 0, 0, 0],

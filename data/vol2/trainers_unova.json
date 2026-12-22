@@ -431,7 +431,7 @@
             "Poison Fang",
             "Knock Off",
             "Rock Tomb",
-            "Mud-Slap"
+            "Shadow Sneak"
           ]
         },
         {
@@ -832,6 +832,17 @@
       "default_ivs": 140,
       "pokemon": [
         {
+          "species": "Volbeat",
+          "level": 21,
+          "ability": "Prankster",
+          "moves": [
+            "Taunt",
+            "U-turn",
+            "Brick Break",
+            "Struggle Bug"
+          ]
+        },
+        {
           "species": "Kricketune",
           "level": 21,
           "moves": [
@@ -867,6 +878,17 @@
       "battle_format": "Single",
       "default_ivs": 140,
       "pokemon": [
+        {
+          "species": "Shelmet",
+          "level": 21,
+          "ability": "Infiltrator",
+          "moves": [
+            "Spikes",
+            "Encore",
+            "Struggle Bug",
+            "Mega Drain"
+          ]
+        },
         {
           "species": "Scyther",
           "level": 21,
@@ -1911,7 +1933,7 @@
           "moves": [
             "Brave Bird",
             "Return",
-            "U-turn",
+            "Taunt",
             "Quick Attack"
           ],
           "ability": "Gale Wings"
@@ -1936,7 +1958,7 @@
             "Roost",
             "Scald",
             "Air Slash",
-            "Ice Beam"
+            "Haze"
           ],
           "ability": "Water Absorb"
         },
@@ -1971,7 +1993,7 @@
             "Stealth Rock",
             "Rock Slide",
             "Dual Wingbeat",
-            "Earthquake"
+            "Tailwind"
           ],
           "ability": "Moxie"
         },
@@ -4914,13 +4936,13 @@
       "role": "regular",
       "mode": "Normal",
       "region": "Unova",
-      "split": 0,
+      "split": 1,
       "battle_format": "Double",
       "default_ivs": 100,
       "pokemon": [
         {
           "species": "Nidoran F",
-          "level": 10,
+          "level": 14,
           "moves": [
             "Growl",
             "Scratch",
@@ -4931,18 +4953,18 @@
         },
         {
           "species": "Nidoran M",
-          "level": 10,
+          "level": 14,
           "moves": [
             "Leer",
             "Peck",
-            "Focus Energy",
+            "Sucker Punch",
             "Double Kick"
           ],
           "ability": "Poison Point"
         },
         {
           "species": "Volbeat",
-          "level": 11,
+          "level": 15,
           "moves": [
             "Round",
             "Quick Attack",
@@ -4953,12 +4975,12 @@
         },
         {
           "species": "Illumise",
-          "level": 11,
+          "level": 15,
           "moves": [
             "Covet",
             "Disarming Voice",
             "Charm",
-            "Sweet Scent"
+            "Protect"
           ],
           "ability": "Prankster"
         }
@@ -5186,7 +5208,7 @@
           "level": 22,
           "moves": [
             "Confusion",
-            "Magical Leaf",
+            "Thunder Wave",
             "Draining Kiss",
             "Calm Mind"
           ],
@@ -5256,7 +5278,7 @@
             "Disarming Voice",
             "Magical Leaf",
             "Wish",
-            "Sing"
+            "Encore"
           ],
           "ability": "Magic Guard"
         },
@@ -6633,7 +6655,7 @@
           "moves": [
             "Gigaton Hammer",
             "Play Rough",
-            "Knock Off",
+            "Thunder Wave",
             "Fake Out"
           ]
         },
@@ -6782,12 +6804,12 @@
           "species": "Kingdra",
           "level": 48,
           "ability": "Sniper",
-          "item": "",
+          "item": "Scope Lens",
           "moves": [
             "Surf",
             "Dragon Pulse",
             "Ice Beam",
-            "Flip Turn"
+            "Focus Energy"
           ]
         },
         {
@@ -6799,10 +6821,11 @@
             "Wave Crash",
             "Aqua Jet",
             "Ice Spinner",
-            "Brick Break"
+            "Flip Turn"
           ]
         }
-      ]
+      ],
+      "format_flag": 3
     },
     {
       "id": 352,

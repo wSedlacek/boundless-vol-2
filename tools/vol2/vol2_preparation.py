@@ -13,6 +13,7 @@ STATUS_STARTS = {'Ditto', 'Smeargle', 'Magikarp'}
 TAG_PARTNERS = {342: 356, 732: 733, 376: 377}
 RIVAL_BRANCHES = {378: [379, 380], 684: [685, 686]}
 ACT_II = {1086, 1108, 1141, 1153, 1213}
+TRICK_ROOM_SPEED_CEILING = 65
 ALLY_ONLY = {'Helping Hand', 'Follow Me', 'Rage Powder', 'Ally Switch', 'After You'}
 
 

@@ -1615,6 +1615,13 @@ BOOL bb2_ai_op81_if_target_is_ally(VM *vm, void *work) {
 
         int blocked = 0, delta = 0;
         BattleServerFlow *sf = ai->serverFlow;
+        unsigned predicted = 0;
+        if (atk && def && defSide == 0 && BattleSetup_GetBattleStyle(sf->mainModule) == BTL_STYLE_SINGLE) {
+            unsigned foe = GetMonID(def);
+            predicted = bai_predicted_types((uintptr_t)sf, GetTurnCounter(sf), foe,
+                GetPokemonType(def), bb2_battle_get_difficulty_mode(),
+                IsIllusionEnabled(def) || is_ally_fainted_last_turn(sf, foe));
+        }
         int effect = bai_side_effect(moveId);
         if (atk && moveId == 694u && slot < 4) {
             /* Aurora Veil fails unless Hail/Snow is active or if Aurora Veil is already up. */
@@ -1647,6 +1654,10 @@ BOOL bb2_ai_op81_if_target_is_ally(VM *vm, void *work) {
                 }
             }
 
+            if (predicted && isDamaging && moveType < 18) {
+                unsigned eff = projected_type_eff(moveType, moveId, atkAbil, predicted - 1, IsFieldEffectActive(2));
+                delta += bai_prediction_score(eff);
+            }
             int powder = is_powder_move(moveId);
             int32_t defAbil = GetBattleMonStat(def, 0x11);
             int goggles = powder && (DoesMonHaveType(def, TYPE_GRASS) ||

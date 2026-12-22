@@ -4,6 +4,18 @@
     {
       "kind": "overworld_ball",
       "script_file": 1240,
+      "script_id": 7005,
+      "entry_idx": 5,
+      "zone": "Route 20",
+      "split": 1,
+      "expected_old": "Antidote",
+      "new_item": "Red Card",
+      "new_qty": 1,
+      "reason": "Reward for the optional battle with Nursery Aide Kimya north of the dark grass."
+    },
+    {
+      "kind": "overworld_ball",
+      "script_file": 1240,
       "script_id": 7323,
       "entry_idx": 323,
       "zone": "Route 19",
