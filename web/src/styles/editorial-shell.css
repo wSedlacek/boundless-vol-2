@@ -1835,8 +1835,8 @@ html[data-theme='dark'] #view-guide .map-hdr b {
   }
   #view-guide .diff-card .dc-tag {
     font-size: 9px !important;
-    padding: 1.5px 5px !important;
-    letter-spacing: 0.05em !important;
+    padding: 1.5px 4px !important;
+    letter-spacing: 0 !important;
     max-width: 100% !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
