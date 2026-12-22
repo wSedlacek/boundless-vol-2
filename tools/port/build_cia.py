@@ -42,7 +42,6 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "port")]
 from build_artifact import verify_resident_build
 from prepare_project import load_compat_manifest
 from builder.extract_rom import manifest_text, parse_nitrofs
-from builder.pack import write_pak
 from builder.verify_rom import sha1_of
 from tools.workspace import main_repo_root, sha256_file
 from cia_inputs import (

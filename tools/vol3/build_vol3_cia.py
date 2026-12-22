@@ -4,7 +4,7 @@
 Reuses the Vol. 3 dual-ROM `.pak` (`build/vol3/black2-nitrofs-1.pak`), the
 compiled Vol. 3 resident ELF (`build/project/black2-boundless-vol3/resident/`),
 and the Boundless autoload tables (`boundless_al{4,6,8}.bin`, `boundless_ost_wild.bin`)
-of the Vol. 2 ROM the pak was built from, to emit `build/cia-variants/boundless-vol3/boundless-vol3.cia`
+of the Vol. 2 ROM the pak was built from, to emit `build/cia-variants/boundless-vol3/bb2_vol3.cia`
 with its own Title ID (`000400000F930000`) and save folder (`boundless-vol3`)
 so Vol. 3 installs cleanly side-by-side with Vol. 2 on a New 3DS HOME Menu.
 """

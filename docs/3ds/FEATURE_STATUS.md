@@ -27,7 +27,7 @@ Authoritative snapshot of the project's current state against [ARCHITECTURE.md](
     - White 2: `build/cia-white2/pokew2.cia` (`TitleId=000400000B2D5200`, White Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/white2-dev`)
     - Boundless Black 2 Vol. I/II: `build/cia-variants/boundless-b2/bb2_vol2.cia`
       (`TitleId=000400000B2D6100`, `CTR-H-BB2C`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/boundless-b2`, 1 MiB save)
-    - Boundless Black Vol. III: `build/cia-variants/boundless-vol3/boundless-vol3.cia`
+    - Boundless Black Vol. III: `build/cia-variants/boundless-vol3/bb2_vol3.cia`
       (`TitleId=000400000F930000`, `CTR-P-BBV3`, Black Kyurem 3D banner, `sdmc:/3ds/pokebw-3ds/boundless-vol3`, 2 MiB save)
 
 ## Active Default Configuration (`settings.bin` + `save.sav`)
@@ -44,7 +44,7 @@ Authoritative snapshot of the project's current state against [ARCHITECTURE.md](
 | `fps_counter` | `0` | Optional PICA200 top-right FPS badge positioned cleanly left of `WmIcon` (toggleable live in Options). |
 | `ui_theme` | ROM version | Runtime **Black 2** / **White 2** UI color theme toggle in Options; synced directly to `save.sav` (`Config[0]` bit `11`) in Boundless and persisted to `settings.bin` on vanilla B2/W2. |
 | `accent_theme` | `0` (gender) | Runtime **Color Theme** selector (`Blue`..`Black`) in Options; synced directly to `save.sav` (`Config::padding2` bits `6..9`) in Boundless and persisted to `settings.bin` on vanilla B2/W2. |
-| `livesync_autostart` | `0` | LiveSync toggle (`L:SYNC` top bar in Options / Title `Game Sync Settings`), persisted to `settings.bin`. |
+| `livesync_autostart` | `1` local, `0` public release | LiveSync toggle (`L:SYNC` top bar in Options / Title `Game Sync Settings`), persisted to `settings.bin`. |
 | `pixel_field` | `0` | Optional 1:1 DS-pixel overworld mode (`400×240`). |
 | `screen_800px` | `0` | Optional native 800×240 slider-down upper-screen mode (hardware-only scanout). |
 

@@ -598,7 +598,7 @@ def build_vol3_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Na
     private = ROOT / "build/release/vol3"
     pak = private / "pack" / f"{VOL3_PAK_BUILD_ID}.pak"
     stage = private / "cia-stage"
-    cia = stage / f"{VOL3_COMPAT_ID}.cia"
+    cia = stage / "bb2_vol3.cia"
     run_cmd([sys.executable, "tools/vol3/build_vol3_pak.py", "--out-dir", str(pak.parent)], cwd=ROOT, env=clean_env)
     run_cmd([sys.executable, "tools/port/build_sdk.py", "--compat", VOL3_COMPAT_ID, "--public-release"], cwd=ROOT, env=clean_env)
     report = ROOT / "build/project" / f"black2-{VOL3_COMPAT_ID}/resident/report.json"

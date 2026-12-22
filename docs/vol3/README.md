@@ -32,7 +32,7 @@ make 3ds-vol3-elf        # code only
 make 3ds-vol3-debug      # debug ELF for the testbed
 ```
 
-The CIA is `build/cia-variants/boundless-vol3/boundless-vol3.cia`.
+The CIA is `build/cia-variants/boundless-vol3/bb2_vol3.cia`.
 
 ## How it is built
 
