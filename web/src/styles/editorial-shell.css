@@ -3377,6 +3377,14 @@ html[data-theme='dark'] #view-guide .map-hdr b {
     color: var(--muted-foreground) !important;
   }
 
+  @media (max-width: 1080px) {
+    #view-guide .rs-chips:not(:has(a)),
+    #view-guide .rs-chips .mt-c,
+    html[data-theme='dark'] #view-guide .rs-chips .mt-c {
+      display: none !important;
+    }
+  }
+
   /* ==========================================================================
      Unified Obsidian Button System (Canonical Sizes: xs 24px · sm 28px · md 34px · lg 40px)
      ========================================================================== */
