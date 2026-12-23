@@ -1,5 +1,5 @@
 diff --git a/port/game/src/bb2_ext_save.c b/port/game/src/bb2_ext_save.c
-index 422aa8a368..1833726397 100644
+index efd90aa435..f0e6f498fb 100644
 --- a/port/game/src/bb2_ext_save.c
 +++ b/port/game/src/bb2_ext_save.c
 @@ -1,4 +1,5 @@
@@ -42,7 +42,7 @@ index 422aa8a368..1833726397 100644
          sExt.save_phase = 2u;
          /* Fall through into phase 2 */
      }
-@@ -1942,3 +1954,31 @@ const uint8_t *bb2_ext_get_hvar_buf(uint16_t *out_len)
+@@ -1932,3 +1944,31 @@ const uint8_t *bb2_ext_get_hvar_buf(uint16_t *out_len)
      if (out_len != NULL) *out_len = (uint16_t)sizeof(sHvarBuf);
      return sHvarBuf;
  }

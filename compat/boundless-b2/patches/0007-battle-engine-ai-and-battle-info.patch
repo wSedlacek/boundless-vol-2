@@ -850,7 +850,7 @@ index 250579b790..c8005e4258 100644
  
  static const u16 sGenesectDrives[] = { ITEM_DOUSE_DRIVE, ITEM_SHOCK_DRIVE, ITEM_BURN_DRIVE, ITEM_CHILL_DRIVE };
 diff --git a/src/battle/client/client.c b/src/battle/client/client.c
-index 61caa8122a..d5ad9c4887 100644
+index 666c9f4af1..c846a1309c 100644
 --- a/src/battle/client/client.c
 +++ b/src/battle/client/client.c
 @@ -1,5 +1,10 @@

@@ -33,7 +33,7 @@ index 0000000000..7190dbf6c6
 +#endif /* POKEBW2_SYSTEM_LINKROOM_GAME_H */
 diff --git a/include/system/livesync_game.h b/include/system/livesync_game.h
 new file mode 100644
-index 0000000000..b836745b70
+index 0000000000..58c8ec7bcd
 --- /dev/null
 +++ b/include/system/livesync_game.h
 @@ -0,0 +1,69 @@
@@ -517,7 +517,7 @@ index b5d608d295..e1e6e2654d 100644
              BattleField_Delete(mainModule->field);
              mainModule->field = NULL;
 diff --git a/src/battle/client/client.c b/src/battle/client/client.c
-index c80c670f41..4f981c7559 100644
+index c80c670f41..2716446d9b 100644
 --- a/src/battle/client/client.c
 +++ b/src/battle/client/client.c
 @@ -3302,7 +3302,17 @@ static void selectItemWork_Init(BattleClient *client) {
@@ -2225,7 +2225,7 @@ index 0000000000..7ec39cd568
 +#endif /* SDK_PORT_3DS || LR_FOLLOWER_HOST_TEST */
 diff --git a/src/system/livesync_game.c b/src/system/livesync_game.c
 new file mode 100644
-index 0000000000..5470fda5de
+index 0000000000..41226e6884
 --- /dev/null
 +++ b/src/system/livesync_game.c
 @@ -0,0 +1,2640 @@

@@ -488,7 +488,7 @@ index f96af87da3..9109b0466e 100644
  
  static void setFlag(MemoryLinkSave *link, int index, BOOL value) {
 diff --git a/src/system/save_data/save_data_pokedex.c b/src/system/save_data/save_data_pokedex.c
-index fed4bf84d1..7cae607e23 100644
+index fed4bf84d1..e14b38ec25 100644
 --- a/src/system/save_data/save_data_pokedex.c
 +++ b/src/system/save_data/save_data_pokedex.c
 @@ -10,6 +10,7 @@

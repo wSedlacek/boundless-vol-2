@@ -745,7 +745,7 @@ index beffb89916..be3e9ece30 100644
 +    NNS_GfdRegisterNewVramTransferTask(dst, palette * 32, (void *)src, 32);
  }
 diff --git a/src/app/unova_link/unova_link_cygnus_flow.c b/src/app/unova_link/unova_link_cygnus_flow.c
-index 4240ee2d54..f4f2d9f04c 100644
+index d1f086be57..d8f6d3ad88 100644
 --- a/src/app/unova_link/unova_link_cygnus_flow.c
 +++ b/src/app/unova_link/unova_link_cygnus_flow.c
 @@ -733,7 +733,7 @@ static void CygnusFlow_SequenceShowLegends(KeySystemSequence *seq, int *state, v
@@ -819,7 +819,7 @@ index e4bfac4fbe..2cb89f27ff 100644
          }
      }
 diff --git a/src/battle/client/client.c b/src/battle/client/client.c
-index 4f981c7559..61caa8122a 100644
+index 2716446d9b..666c9f4af1 100644
 --- a/src/battle/client/client.c
 +++ b/src/battle/client/client.c
 @@ -1090,7 +1090,7 @@ static BOOL BattleClient_MainProcNormal(BattleClient *client) {

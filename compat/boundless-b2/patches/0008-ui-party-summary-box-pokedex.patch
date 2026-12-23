@@ -1452,7 +1452,7 @@ index 0bbf828948..7313b0b521 100644
  
  // Moves to the next Pokémon of the list that has been seen, wrapping around
 diff --git a/src/app/pokedex/pokedex_detail_form.c b/src/app/pokedex/pokedex_detail_form.c
-index 243f905dde..e5f695bc96 100644
+index 243f905dde..3f83e04c7a 100644
 --- a/src/app/pokedex/pokedex_detail_form.c
 +++ b/src/app/pokedex/pokedex_detail_form.c
 @@ -1,5 +1,9 @@
@@ -2251,7 +2251,7 @@ index ef8f2878d8..122b26cedf 100644
          work->time = 0;
          work->startTime = OS_GetTick();
 diff --git a/src/app/pokedex/pokedex_info.c b/src/app/pokedex/pokedex_info.c
-index e62696282e..5eb408efa7 100644
+index e62696282e..2fdd7cd9a7 100644
 --- a/src/app/pokedex/pokedex_info.c
 +++ b/src/app/pokedex/pokedex_info.c
 @@ -7,6 +7,10 @@
@@ -2463,7 +2463,7 @@ index 4ae1936965..bfe96f697b 100644
      GFL_StringBufFree(stringBuffer);
      PrintStringAligned(window, queue, 0, 4, work->stringBuffer, work->font, COLOR_ITEM, PRINT_ALIGN_LEFT);
 diff --git a/src/app/pokedex/pokedex_list_main.c b/src/app/pokedex/pokedex_list_main.c
-index 3709af699e..44cafea856 100644
+index 3709af699e..7e280df4c5 100644
 --- a/src/app/pokedex/pokedex_list_main.c
 +++ b/src/app/pokedex/pokedex_list_main.c
 @@ -20,6 +20,7 @@
@@ -2653,7 +2653,7 @@ index e589d3e5f7..997f1ff20b 100644
              }
              break;
 diff --git a/src/app/pokedex/pokedex_search_engine.c b/src/app/pokedex/pokedex_search_engine.c
-index d005e5e106..dfa2e0beac 100644
+index d005e5e106..0acc21c18f 100644
 --- a/src/app/pokedex/pokedex_search_engine.c
 +++ b/src/app/pokedex/pokedex_search_engine.c
 @@ -1,5 +1,7 @@
