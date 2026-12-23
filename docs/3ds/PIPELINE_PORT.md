@@ -23,9 +23,9 @@ Black 2 and White 2 run on Platinum3DS's resident GPU-composed display pipeline 
 - **GPU compositor & presenter (`port_compose_pica.c` + `port_gx3d_pica.c`, Core 2, `-1`):**
   - Sole owner of `citro3d`/PICA200 on app-owned Core 2 (immune to Core 3 OS holds). Pairs every 3D scene with its
     matching 2D stamp (`pick_set` / `paired_2d_ready`) and presents via `VBlankMain` at adaptive lag (`0..4` V-blanks).
-  - Draws 3D directly into PICA200 render targets (`480×800` when `smooth3d 2` is active in overworld, capped to
-    `DRAWN_PLAIN` `240×400` on native 60 Hz overlays — battle, title, summary, trainer card, Pokédex — for locked 60 fps,
-    or per-eye when stereoscopic 3D is active), using unified `[DEPTH_NEAR, 0.999]` `-1/W` depth, cached fragment/TEV
+  - Draws 3D directly into PICA200 render targets (`480×800` when `smooth3d 2` is active in overworld and battle,
+    stepped down by `auto_fps60` at 1× and `auto_ff` at 4×; capped to `240×400` on the other native 60 Hz overlays —
+    title, summary, trainer card, Pokédex — or per-eye when stereoscopic 3D is active), using unified `[DEPTH_NEAR, 0.999]` `-1/W` depth, cached fragment/TEV
     state, and single-flight upper/lower coalescing.
   - Composites 2D layers, GPU OAM sprites, 480×800 GPU route ribbons, rounded/spiky/bumpy speech bubbles, master
     brightness, column/iris wipes, and the top-right FPS badge (`fps_counter`) in hardware.
