@@ -5,7 +5,6 @@
   import BattleSpread from '$lib/components/guide/BattleSpread.svelte';
   import RouteFolio from '$lib/components/guide/RouteFolio.svelte';
   import EventCard from '$lib/components/guide/EventCard.svelte';
-  import LegendaryCard from '$lib/components/guide/LegendaryCard.svelte';
   import GiftCard from '$lib/components/guide/GiftCard.svelte';
 
   let { example }: { example: 'location' | 'gym' | 'rival' | 'gift' | 'event' | 'legendary' } = $props();
@@ -38,6 +37,6 @@
   {:else if item?.kind === 'battle'}<BattleSpread boss={item.boss} anchorId={item.anchorId} />
   {:else if item?.kind === 'event'}<EventCard event={item.ev} reward={item.reward} />
   {:else if item?.kind === 'gift'}<GiftCard id={item.gift.id} />
-  {:else if item?.kind === 'statics' && item.cards[0]}<LegendaryCard {...item.cards[0]} />
+  {:else if item?.kind === 'statics' && item.cards[0]}<GiftCard id={item.cards[0]} />
   {:else}<p role="alert">No matching guide entry found.</p>{/if}
 {/await}

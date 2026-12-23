@@ -1,3 +1,4 @@
+import { genderSigns } from '../gender-signs';
 import { mount, unmount, untrack } from 'svelte';
 import BattleRoster from '../components/guide/BattleRoster.svelte';
 import { upgradeTrackerActionPill } from '../components/guide/action-pill';
@@ -178,10 +179,8 @@ function extractTypeNameFromIcon(icon: Element | null): string {
 }
 
 function cleanInlineText(raw: string | null | undefined): string {
-  return String(raw ?? '')
+  return genderSigns(String(raw ?? ''))
     .replaceAll('\u00a0', ' ')
-    .replaceAll('\u246d', '♂')
-    .replaceAll('\u246e', '♀')
     .replaceAll(/\s+/g, ' ')
     .trim();
 }
@@ -1218,7 +1217,7 @@ export function rosterMembers(mons: readonly V2RosterMon[], bossSlug?: string, s
         moves,
       },
       dossier: {
-        name: mon.name,
+        name: genderSigns(mon.name),
         personalIndex: mon.personalIndex,
         types: mon.types,
         abilityKey: mon.abilityKey,

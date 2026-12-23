@@ -3,7 +3,6 @@
   import { flushSync, untrack } from 'svelte';
   import { fromStore } from 'svelte/store';
   import { activeActChapter } from '$lib/guide-pages';
-  import LegendaryCard from '$lib/components/guide/LegendaryCard.svelte';
   import WalkthroughStage from '$lib/components/guide/WalkthroughStage.svelte';
   import EventCard from '$lib/components/guide/EventCard.svelte';
   import GiftCard from './GiftCard.svelte';
@@ -136,8 +135,8 @@
       {:else if item.kind === 'battle'}
         <BattleSpread boss={item.boss} anchorId={item.anchorId} />
       {:else if item.kind === 'statics'}
-        {#each item.cards as card (card.id)}
-          <LegendaryCard {...card} />
+        {#each item.cards as card (card)}
+          <GiftCard id={card} />
         {/each}
       {/if}
     {/each}

@@ -997,7 +997,7 @@ def main() -> int:
             if not point or layer != str(zone):
                 raise ValueError(f"Check BW1 gift map for {gift['id']}")
             x, y = point
-            by_layer[layer]["pins"].append(dict(k=gift["kind"], map=layer, c="G1" if gift["kind"] == "gift" else "T1",
+            by_layer[layer]["pins"].append(dict(k=gift["kind"], map=layer, c="★1" if gift["kind"] == "gift" else "🤝1",
                                                 l=gift["title"], th=gift["id"], x=x, y=y, ax=x, ay=y))
 
     # Injected shrines carry their own tile; native events reuse the BW1 actor gated by the same flag.
@@ -1025,7 +1025,7 @@ def main() -> int:
             raise ValueError(f"Check BW1 static map for {species}")
         x, y = point
         pins = by_layer[layer]["pins"]
-        code = "★" + str(sum(p["k"] == "static" and p["map"] == layer for p in pins) + 1)
+        code = "★" + str(sum(p["k"] in ("static", "gift") and p["map"] == layer for p in pins) + 1)
         pins.append(dict(k="static", map=layer, c=code, l=f"Static: {species} (Lv {st['bw1_level']})",
                          th="vol3-static-" + quote(species, safe="!~*'()"), x=x, y=y, ax=x, ay=y))
 

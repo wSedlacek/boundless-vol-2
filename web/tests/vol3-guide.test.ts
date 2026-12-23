@@ -192,7 +192,8 @@ describe('Vol. 3 Trilogy guide lookup', () => {
 
   test('keeps the generated Act I cards in sync with gifts, trades and existing progress', () => {
     const gifts = VOL3_HILBERT_CHAPTERS.flatMap((ch) => ch.editorial.gifts ?? []);
-    expect(Object.keys(cards).sort()).toEqual([...gifts.map((gift) => gift.id), 'v3-aspertia'].sort());
+    const statics = VOL3_HILBERT_CHAPTERS.flatMap((ch) => ch.statics.map((entry) => staticAnchorId(entry.species)));
+    expect(Object.keys(cards).sort()).toEqual([...gifts.map((gift) => gift.id), ...statics, 'v3-aspertia'].sort());
     const second = cards['v3-aspertia'];
     expect(second).toContain('data-choice-group="v3-aspertia"');
     expect([...new Set(second.match(/data-choice-val="[^"]+"/gu))]).toEqual([
@@ -937,8 +938,10 @@ describe('Edition progress', () => {
             locations.add(pin.c);
           }
           const key = actOnePinKey(pin, name, area.items, area.hidden);
-          if (pin.k === 'warp' || pin.k === 'interior' || pin.k === 'static') {
+          if (pin.k === 'warp' || pin.k === 'interior') {
             expect(key).toBeUndefined();
+          } else if (pin.k === 'static') {
+            expect(cards[pin.th as keyof typeof cards]).toContain(`data-trk="${key}"`);
           } else if (pin.k === 'gift' || pin.k === 'trade') {
             expect(ACT_ONE_KEYS.get(key ?? '')).toBe(pin.k);
           } else {

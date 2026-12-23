@@ -1,3 +1,4 @@
+import { genderSigns } from '../gender-signs';
 import { upgradeTrackerActionPill } from '../components/guide/action-pill';
 import { battleHeader, dossierButton, starterSwitch, syncStarterSwitch } from '../components/guide/battle-header';
 import { STAT_LABELS as TRADE_BASE_STAT_LABELS } from '../components/guide/stats';
@@ -77,10 +78,8 @@ function collectNodes<T extends Element>(root: ParentNode, selector: string): Ar
 }
 
 function cleanText(raw: string | null | undefined): string {
-  return String(raw ?? '')
+  return genderSigns(String(raw ?? ''))
     .replaceAll('\u00a0', ' ')
-    .replaceAll('\u246d', '♂')
-    .replaceAll('\u246e', '♀')
     .replaceAll(/\s+/g, ' ')
     .trim();
 }
@@ -1889,9 +1888,7 @@ function upgradeMiniBossPlates(root: ParentNode, ctx?: EditorialHydrationContext
     const location = cleanText(card.querySelector('.mb-loc')?.textContent);
     const kickerRaw = cleanText(card.querySelector('.mb-kind-pill')?.textContent) || 'BOUNDLESS ENCOUNTER';
     const hasStarterBranch = Boolean(card.querySelector('.stvar-wrap'));
-    const rawDescHtml = (card.querySelector<HTMLElement>('.mb-desc')?.innerHTML.trim() || '')
-      .replaceAll('\u246d', '♂')
-      .replaceAll('\u246e', '♀');
+    const rawDescHtml = genderSigns(card.querySelector<HTMLElement>('.mb-desc')?.innerHTML.trim() || '');
     const descHtml = cleanMiniBossDescHtml(rawDescHtml, hasStarterBranch);
 
     const statCells = [...card.querySelectorAll<HTMLElement>('.mb-stats-bar .mp-stat-cell')];

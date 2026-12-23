@@ -118,7 +118,7 @@
 >
   {#key map.url}
     <div
-      class={['v3-atlas-vp', { 'is-layer-swap': swapped }]}
+      class={['atlas-frame', { 'is-layer-swap': swapped }]}
       data-atlas-layout
       style:--mw={map.frame ? map.frame.width + 'px' : undefined}
       style:--mar={map.frame ? map.frame.width / map.frame.height : undefined}
@@ -127,7 +127,7 @@
       {#if hasPins}<AtlasLayerButton />{/if}
       <button
         type="button"
-        class="v3-atlas-img-btn"
+        class="atlas-zoom-btn"
         onclick={() => openMapZoom(zoomMap)}
         aria-label={`Open zoomed map for ${map.name}`}
         title="Click map to inspect zoomed 3D view"
@@ -180,7 +180,7 @@
     pointer-events: none;
   }
 
-  .v3-atlas-vp {
+  .atlas-frame {
     position: relative;
     display: inline-block;
     max-width: 100%;
@@ -198,12 +198,12 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .v3-atlas-vp.is-layer-swap {
+    .atlas-frame.is-layer-swap {
       animation: atlas-layer-in 150ms cubic-bezier(0.22, 0.7, 0.2, 1);
     }
   }
 
-  .v3-atlas-img-btn {
+  .atlas-zoom-btn {
     display: block;
     width: 100%;
     padding: 0;

@@ -2498,7 +2498,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
             const host = document.createElement('div');
             host.style.display = 'contents';
             host.setAttribute(isGym ? 'data-gym-synced-trainers' : 'data-synced-warps', '1');
-            atlasSections.set(host, { title: isGym ? 'Trainers' : 'Exits & Connections', entries });
+            atlasSections.set(host, { kind: tone, entries });
             if (isGym) {
               keyEl.prepend(host);
               const chips = card.querySelector('.rs-chips');

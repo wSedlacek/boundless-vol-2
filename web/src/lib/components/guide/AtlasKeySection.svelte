@@ -1,22 +1,29 @@
 <script lang="ts">
+  import UiIcon from '../layout/UiIcon.svelte';
   import AtlasKeyRow from './AtlasKeyRow.svelte';
-  import type { AtlasKeyEntry } from '$lib/guide/atlas-key';
+  import { ATLAS_SECTIONS } from '$lib/guide/atlas-key';
+  import type { AtlasKeyEntry, AtlasSectionKind } from '$lib/guide/atlas-key';
   let {
-    title,
+    kind,
+    title = ATLAS_SECTIONS[kind].title,
     entries,
     hovered = $bindable(null),
   }: {
-    title: string;
+    kind: AtlasSectionKind;
+    title?: string;
     entries: AtlasKeyEntry[];
     hovered?: string | null;
   } = $props();
+  const { icon, tone } = $derived(ATLAS_SECTIONS[kind]);
 </script>
 
 <div class="ak-sec v2-key-sec">
   <div class="ak-hdr v2-band-hdr v2-mono">
-    {#if entries[0]?.tone === 'building'}<svg class="ui-ic ui-ic-amber" aria-hidden="true">
-        <use href="#ic-home" />
-      </svg>{/if}
+    {#if icon}
+      <svg class={['ui-ic', tone]} aria-hidden="true"><use href={'#' + icon} /></svg>
+    {:else}
+      <UiIcon icon="icon-[lucide--arrow-right-left]" class="size-3" />
+    {/if}
     <span>{title} ({entries.length})</span>
   </div>
   <div class="ak-rows">

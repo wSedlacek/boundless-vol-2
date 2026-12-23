@@ -1,3 +1,4 @@
+import { genderSigns } from '../gender-signs';
 import { routeMetadata, weaknessList } from '../components/guide/battle-details';
 import { MOVE_CAT_INDEX, battleMoveContent, moveButtonClass, moveHeading } from '../components/guide/battle-moves';
 import { resolveFolioIndex, atlasStamp, stackAtlasKey, layoutRouteDetails } from '../components/guide/atlas-frame';
@@ -473,12 +474,10 @@ const UNICODE_ARROW_ANY_RE = /[\u2190-\u2199\u21c4\u21d0-\u21d4\u2794\u279c-\u27
 const UNICODE_BIDI_ARROW_RE = /\s*[\u2194\u21c4\u21d4]\s*/gu;
 
 function stripTextArrows(raw: string): string {
-  return raw
+  return genderSigns(raw)
     .replaceAll(UNICODE_BIDI_ARROW_RE, ' · ')
     .replaceAll(UNICODE_ARROW_ANY_RE, '')
     .replaceAll(/(?:^|\s)->(?:\s|$)/g, ' ')
-    .replaceAll('\u246d', '♂')
-    .replaceAll('\u246e', '♀')
     .replaceAll(/\s{2,}/g, ' ');
 }
 
@@ -1556,7 +1555,7 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
   if (rtNameEl) {
     rtNameEl.classList.add('v2-tr-who');
     if (rtNameEl.textContent && /[\u246d\u246e]/.test(rtNameEl.textContent)) {
-      rtNameEl.innerHTML = rtNameEl.innerHTML.replaceAll('\u246d', '♂').replaceAll('\u246e', '♀');
+      rtNameEl.innerHTML = genderSigns(rtNameEl.innerHTML);
     }
   }
   const fmtPill = card.querySelector<HTMLElement>('.rt-hdr .fmt-pill');

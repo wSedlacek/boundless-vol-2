@@ -1,9 +1,10 @@
-import { bossAnchorId } from '../vol3-anchors';
+import { bossAnchorId, staticAnchorId } from '../vol3-anchors';
 import {
   VOL3_HILBERT_CHAPTERS,
   cleanVol3DisplayName,
   getVol3AreaTrainers,
   getVol3LandmarkWorld,
+  getVol3SpeciesMeta,
   getVol3BossEditorial,
 } from '../vol3-walkthrough';
 import type { Vol3PickupItem, Vol3HiddenItem, Vol3WorldTrainer, Vol3MapPin } from '../vol3-walkthrough';
@@ -28,6 +29,12 @@ const giftKeys = new Map(
   ),
 );
 
+const staticKeys = new Map(
+  VOL3_HILBERT_CHAPTERS.flatMap((ch) =>
+    ch.statics.map(({ species }) => [staticAnchorId(species), `mon:${getVol3SpeciesMeta(species)?.i}`] as const),
+  ),
+);
+
 export function actOnePinKey(
   pin: Vol3MapPin,
   place: string,
@@ -36,6 +43,9 @@ export function actOnePinKey(
 ) {
   if (pin.k === 'gift' || pin.k === 'trade') {
     return giftKeys.get(pin.th ?? '');
+  }
+  if (pin.k === 'static') {
+    return staticKeys.get(pin.th ?? '');
   }
   if (pin.k === 'trainer' && pin.tid !== undefined) {
     return `v3tr:${pin.tid}`;

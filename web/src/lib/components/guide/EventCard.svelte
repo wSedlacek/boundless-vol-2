@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { upgradeChapterChecklistsAndStoryBeats } from '$lib/guide/editorial-extras';
+  import { ensureCoreLoaded } from '$lib/data';
+  import { linkifyRewardItemsInDom } from '$lib/guide/editorial';
   import ProgressPill from './ProgressPill.svelte';
   let {
     event,
@@ -21,6 +23,9 @@
     trainers?: HTMLElement | undefined;
     children?: Snippet;
   } = $props();
+  function linkReward(node: HTMLElement) {
+    void ensureCoreLoaded().then(() => linkifyRewardItemsInDom(node));
+  }
 </script>
 
 <aside class="ev-beat-card my-4" data-guide-event id={event.id} {@attach upgradeChapterChecklistsAndStoryBeats}>
@@ -48,7 +53,7 @@
   >
     {event.body}
   </p>
-  {#if reward}<div class="ev-beat-rew">{reward}</div>{/if}
+  {#if reward}<div class="ev-beat-rew" {@attach linkReward}>{reward}</div>{/if}
   {#if trainers}<div
       class="ev-beat-trs rs-tr-grid"
       {@attach (el) => {

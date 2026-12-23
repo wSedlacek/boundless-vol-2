@@ -4347,18 +4347,14 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         34: ('atlas', 1055),    # Blackthorn House (no house interior)
     }
 
-    def _where_map_link(label: str, mode: str | None = None, zid: int | None = None) -> str:
+    def _where_map_link(label: str, mode: str | None = None, zid: int | str | None = None) -> str:
         """Clickable 📍 Where / trade location → atlas or building interior modal."""
         text = html.escape(label)
         if not mode or not zid:
             return f'<span class="gp-claim-v">{text}</span>'
         tip = html.escape(f'Open map for {label}')
-        attr = f'{mode}:{int(zid)}'
-        onclick = (
-            f'openInteriorMap({int(zid)})'
-            if mode == 'interior'
-            else f"openAtlasZoomByZid({int(zid)},'')"
-        )
+        attr = f'{mode}:{zid}'
+        onclick = f'openInteriorMap({zid})' if mode == 'interior' else f"openAtlasZoomByZid({zid},'')"
         action = '' if mode == 'chapter' else f'onclick="event.stopPropagation();{onclick}" '
         return (
             f'<button type="button" class="gp-claim-v where-map-link" data-where-map="{attr}" '
@@ -6213,7 +6209,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
 
             lv_badge = 'Egg · Lv 1' if g['level'] == 1 and rom_species == 490 else f'Lv {g["level"]}'
             g_trk = g.get('track') or f'gift:{rom_species}_{fm}_{norm_key(g["badge"])}'
-            also_keys = [f'mon:{personal_index}']
+            also_keys = [key for key in (f'mon:{personal_index}',) if key != g_trk]
             if rom_species == 443 and 'Dratini' in g.get('headline', ''):
                 also_keys.append(f'mon:{personal_index_for(n016_rx, 147, 0)}')
             evo_nm_short = _form_disp_name(evo_rom_species, lut.species_names[evo_rom_species], efm)
@@ -6319,12 +6315,13 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
             f'{emoji} {html.escape(_gb_pri)}<span class="k-extra"> · {html.escape(_gb_ext)}</span> · {d["lv_badge"]}'
             if _gb_ext else f'{emoji} {html.escape(_gb_pri)} · {d["lv_badge"]}'
         )
+        story = f' data-static-story="{html.escape(g["story"])}"' if g.get('story') else ''
         claim_title = (
             'Mark static caught & add to Pokédex' if kind == 'static'
             else 'Mark gift claimed & add to Pokédex'
         )
         return (
-            f'<article class="gift-page{kind_cls}" id="{gid_anc}">'
+            f'<article class="gift-page{kind_cls}" id="{gid_anc}"{story}>'
             f'<div class="gp-topbar card-stk-hdr">'
             f'<div class="stk-swap">'
             f'<span class="stk-kicker"><div class="gp-kicker" title="{html.escape(_gp_k_full)}">{_gp_k_html}</div></span>'

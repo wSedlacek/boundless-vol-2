@@ -784,7 +784,14 @@ function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
   const wrapPolygon = getEditorialArtWrapPolygon(art.slug, 'right');
   const artStyleAttr = wrapPolygon ? ` style="shape-outside:${wrapPolygon};shape-margin:12px"` : '';
 
+  const localStory = card.dataset['staticStory'];
+  for (const summary of card.querySelectorAll('.gp-tips-sum')) {
+    if (summary.textContent.trim() === localStory) {
+      summary.remove();
+    }
+  }
   const storyText =
+    localStory ??
     dossier?.story ??
     `A high-stakes static encounter with ${art.name} awaits at ${whereText}. Prepare status infliction, False Swipe, and Dusk or Timer Balls before engaging.`;
   const tipText =
@@ -806,7 +813,7 @@ function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
     '<div class="v2-leg-inner">' +
     '<div class="v2-leg-hdr">' +
     `<span class="v2-leg-kicker v2-mono">${esc(`LEGENDARY CLIMAX · ${whereText.toUpperCase()}`)}</span>` +
-    `<span class="v2-leg-pill v2-mono">${esc(dossier?.pill ?? 'STATIC LEGENDARY')}</span>` +
+    `<span class="v2-leg-pill v2-mono">${esc((localStory ? undefined : dossier?.pill) ?? 'STATIC LEGENDARY')}</span>` +
     '</div>' +
     `<h3 class="v2-leg-title">${esc(titleText || art.name)}</h3>` +
     `<p class="v2-leg-sub v2-mono">${esc(subParts.join(' · '))}</p>` +

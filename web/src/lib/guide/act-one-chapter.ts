@@ -9,7 +9,11 @@ import { renderChapterPlate } from './editorial-chapters';
 import type { Difficulty } from '../types';
 
 function chapterPlate(ch: Vol3Act1ChapterSpec, index: number, timeline: readonly TimelineItem[], diff: Difficulty) {
-  const stops = chapterStops(timeline).map(({ id, ...stop }) => ({ ...stop, href: '#' + id }));
+  const stops = chapterStops(timeline).map(({ id, label, ...stop }) => ({
+    ...stop,
+    label: (stop.isBoss ? '★ ' : '') + label,
+    href: '#' + id,
+  }));
   return renderChapterPlate({
     secId: ch.id,
     badges: ACT_ONE_BADGES.filter((b) => b.ch === ch.id),
@@ -20,6 +24,10 @@ function chapterPlate(ch: Vol3Act1ChapterSpec, index: number, timeline: readonly
     capRaw:
       diff === 'easy' ? 'EASY · CAPS OFF' : `${ch.capLabel.toUpperCase()}${diff === 'challenge' ? ' · CHALLENGE' : ''}`,
     titleText: ch.title,
+    subText: ch.editorial.landmarks
+      .slice(0, 3)
+      .map((landmark) => landmark.name)
+      .join(' · '),
     leadHtml: esc(ch.leadProse),
     artSlug: ch.editorial.artSlug,
     artAlt: ch.editorial.artAlt,
@@ -47,12 +55,12 @@ export function chapterContent(ch: Vol3Act1ChapterSpec, index: number) {
         };
       }
       case 'event':
-        return { ...item, reward: item.ev.reward ? 'Milestone: ' + item.ev.reward : '' };
+        return { ...item, reward: item.ev.reward ?? '' };
       case 'boss':
       case 'extra':
         return { kind: 'battle' as const, key: item.key, boss: item.boss, anchorId: bossAnchorId(item.boss.name) };
       case 'statics':
-        return { ...item, cards: item.statics.map((st) => ({ st, id: staticAnchorId(st.species) })) };
+        return { ...item, cards: item.statics.map((st) => staticAnchorId(st.species)) };
       default:
         return item;
     }

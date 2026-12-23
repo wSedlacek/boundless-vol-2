@@ -68,11 +68,11 @@
     }
     const releases = allPins.flatMap((pin) => {
       const layer = pin.map;
-      if (!layer || (pin.k !== 'gift' && pin.k !== 'trade')) {
+      if (!layer || (pin.k !== 'gift' && pin.k !== 'trade' && pin.k !== 'static')) {
         return [];
       }
       return [
-        registerChapterMap(Number(layer), () => {
+        registerChapterMap(layer, () => {
           void selectFloor(layer);
           void tick().then(open);
         }),
@@ -169,12 +169,25 @@
   const frame = $derived(VOL3_WORLD_TRAINERS.frames[rawMapId]);
   const mapUrl = $derived(frame ? `${BASE}maps/${frame.asset}.webp` : '');
 
-  const progressKeys = $derived(rows.flatMap((entry) => (entry.track ? [entry.track] : [])));
+  const specialPins = $derived(allPins.filter((pin) => pin.k === 'static' || pin.k === 'gift' || pin.k === 'trade'));
+  const progressKeys = $derived(
+    [
+      ...rows.map((entry) => entry.track),
+      ...specialPins.map((pin) => actOnePinKey(pin, displayName, rawItems, rawHidden)),
+    ].filter((key) => key !== undefined),
+  );
   const subtitle = $derived(visit?.activity ?? landmark?.subtitle ?? '');
   const hasDeferredContent = $derived(returns.length > 0);
   const warpPins = $derived(
     allPins.filter((p) => (!p.map || p.map === rawMapId) && (p.k === 'warp' || p.k === 'interior')),
   );
+  const trainerGroup = $derived({
+    anchorId: trainerAnchor,
+    trainers,
+    trainerCode,
+    title: displayName,
+    onhover: (code: string | null) => (hoveredCode = code),
+  });
   function openTrainer(tid: number) {
     (window as Window & Partial<AtlasActions>).scrollToMapTrainer?.(rawMapId, act1TrainerId(tid));
   }
@@ -183,7 +196,7 @@
       key: trainerCode(tr),
       code: trainerCode(tr),
       label: tr.className + ' ' + tr.name,
-      tone: tr.isHealer ? 'heal' : 'trainer',
+      tone: 'trainer',
       track: trainerProgressEntry(act1TrainerId(tr.tid)).key,
       activate: () => openTrainer(tr.tid),
       detail: [
@@ -215,51 +228,39 @@
   );
   const buildings = $derived(warpEntries.filter((entry) => entry.tone === 'building'));
   const totalBuildings = $derived(allPins.filter((pin) => pin.k === 'interior').length);
-  function noteEntries(kinds: ReadonlyArray<Vol3MapPin['k']>): AtlasKeyEntry[] {
-    return mapPins
-      .filter((pin) => kinds.includes(pin.k))
-      .map((pin) => ({
+  const specials = $derived(
+    mapPins
+      .filter((pin) => pin.k === 'static' || pin.k === 'gift' || pin.k === 'trade')
+      .map((pin): AtlasKeyEntry => ({
         key: pin.c,
         code: pin.c,
-        tone: 'note',
+        tone: 'special',
         label: pin.l,
+        track: actOnePinKey(pin, displayName, rawItems, rawHidden) ?? '',
         activate: (event) => handlePinClick(event, pin),
-      }));
-  }
-  const staticEntries = $derived(noteEntries(['static']));
-  const giftEntries = $derived(noteEntries(['gift', 'trade']));
+      })),
+  );
   const hasEncounters = $derived(methodEntries.length > 0);
-  const hasTrainers = $derived(trainers.length > 0);
+  const isGym = $derived(!!landmark?.name.includes('Gym'));
+  const hasTrainers = $derived(trainers.length > 0 && !isGym);
   const sections = $derived(
     [
-      {
-        title: 'Area briefing & services',
-        entries: (landmark?.notes ?? []).map((label, idx) => ({
-          key: 'E' + (idx + 1),
-          tone: 'note' as const,
-          code: 'E' + (idx + 1),
-          label,
-        })),
-      },
-      { title: 'Static Encounters', entries: staticEntries },
-      { title: 'Gifts & Trades', entries: giftEntries },
-      { title: 'Item pickups & TMs', entries: items },
-      { title: 'Hidden items', entries: hidden },
-      { title: 'Trainer roster index', entries: trainerEntries },
-      { title: 'Buildings & Interiors', entries: buildings },
-      { title: 'Exits & Connections', entries: warpEntries.filter((entry) => entry.tone === 'warp') },
+      { kind: 'special' as const, entries: specials },
+      { kind: 'item' as const, entries: items },
+      { kind: 'hidden' as const, entries: hidden },
+      { kind: 'trainer' as const, entries: trainerEntries },
+      { kind: 'building' as const, entries: buildings },
+      { kind: 'warp' as const, entries: warpEntries.filter((entry) => entry.tone === 'warp') },
     ].filter((section) => section.entries.length),
   );
   const keyRowCount = $derived(sections.reduce((count, section) => count + section.entries.length, 0));
   const hasKeyColumn = $derived(keyRowCount > 0);
   function layerKeyRowCount(layer: string) {
-    const noteCount =
-      (landmark?.notes?.length ?? 0) +
-      allPins.filter(
-        (pin) =>
-          (!pin.map || pin.map === layer) &&
-          (pin.k === 'warp' || pin.k === 'interior' || pin.k === 'static' || pin.k === 'gift' || pin.k === 'trade'),
-      ).length;
+    const noteCount = allPins.filter(
+      (pin) =>
+        (!pin.map || pin.map === layer) &&
+        (pin.k === 'warp' || pin.k === 'interior' || pin.k === 'static' || pin.k === 'gift' || pin.k === 'trade'),
+    ).length;
     return (
       noteCount +
       allItems.filter((entry) => onLayer(entry.code, layer)).length +
@@ -343,10 +344,8 @@
             >
               {t('vol3.firstVisit')}
             </a>{/if}
-          {#if totalBuildings > 0}
-            <span class="mt-c mt-bd" title="Buildings with interior maps">
-              <svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-home" /></svg>{totalBuildings}
-            </span>
+          {#if specialPins.length > 0}
+            <span class="mt-c mt-st">{`★${specialPins.length}`}</span>
           {/if}
           {#if allItems.length > 0}
             <span class="mt-c mt-it" title="Ground items and TMs">{`●${allItems.length}`}</span>
@@ -357,11 +356,21 @@
           {#if trainers.length > 0}
             <span class="mt-c mt-tr" title="Trainers in this area">{`⚔${trainers.length}`}</span>
           {/if}
+          {#if totalBuildings > 0}
+            <span class="mt-c mt-bd" title="Buildings with interior maps">
+              <svg class="ui-ic ui-ic-amber" aria-hidden="true"><use href="#ic-home" /></svg>{totalBuildings}
+            </span>
+          {/if}
         </span>
       </LocationHeading>
     </div>
 
     {@render layerTabs()}
+    {#if landmark?.notes?.length}
+      <div class="atlas-note-bar">
+        {#each landmark.notes as note (note)}<p>{note}</p>{/each}
+      </div>
+    {/if}
 
     <div class={[folioLayout.classes, 'v2-rf-top', { 'v2-rf-stacked': shouldStackLegend }]}>
       {#if mapUrl}
@@ -378,7 +387,7 @@
 
       {#if hasKeyColumn || (!shouldStackLegend && folioLayout.hasAnyKey)}
         <div class="atlas-key v2-key-col">
-          {#each sections as section (section.title)}
+          {#each sections as section (section.kind)}
             <AtlasKeySection {...section} bind:hovered={hoveredCode} />
           {/each}
         </div>
@@ -394,6 +403,7 @@
           <div class="rs-enc-wrap v2-bot-col">
             {#if hasEncounters}
               <AreaEncounters
+                title={displayName}
                 {methodEntries}
                 anchor={(method) => (visit ? backtrackAnchor(visit.phase, visit.route.name, method) : undefined)}
               />
@@ -411,18 +421,16 @@
 
         {#if hasTrainers}
           <div class="rs-tr-wrap v2-bot-col">
-            <RouteTrainerGroup
-              anchorId={trainerAnchor}
-              {trainers}
-              {trainerCode}
-              title={`${landmark?.name.includes('Gym') ? 'Gym Trainers' : 'Route Trainers'} · ${displayName}`}
-            />
+            <RouteTrainerGroup {...trainerGroup} />
           </div>
         {/if}
       </div>
     {/if}
   </div>
 </article>
+{#if isGym && trainers.length}
+  <div class="gym-lead-card"><RouteTrainerGroup {...trainerGroup} gym /></div>
+{/if}
 
 <style>
   .route-folio {
