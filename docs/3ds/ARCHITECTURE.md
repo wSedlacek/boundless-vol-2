@@ -252,8 +252,8 @@ static settle gate (paused in battle). Authentic BW2 ROM glyphs render directly 
   (`GXSTAT`, `POS_TEST`, `BOX_TEST`, `VEC_TEST`). Stage A (Core 3) transforms and lights vertices; Stage B (Core 2, or
   pipelined on Core 0 in battle via `stageb_pipe()`) clips, projects, evaluates exact `-1/W` W-buffer depth and DS-accurate
   64-bit integer face culling, and generates interpolated 60 fps in-between scenes.
-- **Rasterization (`port_gx3d_pica.c`):** Renders directly into PICA200 targets (`480×800` 2×2 SSAA in overworld when
-  `smooth3d 2`, `DRAWN_PLAIN` `240×400` in battle for locked 60 fps, or per-eye stereo). Uses unified `[DEPTH_NEAR, 0.999]`
+- **Rasterization (`port_gx3d_pica.c`):** Renders directly into PICA200 targets (`480×800` 2×2 SSAA in overworld and battle
+  when `smooth3d 2`, stepping down to 2×1 or `240×400` to hold 60 fps, and on its own steps at 4× speed; or per-eye stereo). Uses unified `[DEPTH_NEAR, 0.999]`
   `-1/W` depth, DS 24-bit W `FOG_TABLE` conversion on fogged W-buffer scenes, atomic `NitroPort_TexVramGen` texture
   cache invalidation with in-flight retirement (zero `settle()` stalls), crisp `1× GPU_NEAREST RGBA5551` for dynamic
   `>=128×128` battle sprites and Summary (`ov207`) MCSS sprites, and `filter_3d 4` (`xbrz-smooth` + incremental FXAA)
