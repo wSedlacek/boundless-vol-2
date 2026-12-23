@@ -1,3 +1,17 @@
+diff --git a/include/field/map/map_build_model.h b/include/field/map/map_build_model.h
+index dd82f52761..5130788783 100644
+--- a/include/field/map/map_build_model.h
++++ b/include/field/map/map_build_model.h
+@@ -266,6 +266,9 @@ BOOL FieldPropHandle_GetAnimSoundIDCore(FieldPropHandle *handle, u32 animation,
+ BOOL FieldPropHandle_GetAnimSoundID(FieldPropHandle *handle, u16 *soundId);
+ BOOL FieldPropHandle_IsAnimSoundFinished(FieldPropHandle *handle);
+ void FieldPropHandle_Free(FieldPropHandle *handle);
++#if defined(SDK_PORT_3DS)
++void FieldPropHandle_DetachHolder(FieldPropHandle *handle);
++#endif
+ void FieldChunkPropHolder_CallAnimCommand(FieldPropSystem *system, FieldChunkPropHolder *prop, u32 animation,
+                                           u32 command);
+ FieldPropHandle *FieldPropSystem_CreateHandleNew(FieldPropSystem *system, u32 propId, SRTMatrix *transform);
 diff --git a/src/field/effect/effect_encounter_effect.c b/src/field/effect/effect_encounter_effect.c
 index 78636f3ee2..6c4270041d 100644
 --- a/src/field/effect/effect_encounter_effect.c
@@ -24,22 +38,32 @@ index 78636f3ee2..6c4270041d 100644
      EncounterEffect_UnloadAllSubOverlays(encounterEffect);
      GFL_HeapFree(encounterEffect);
 diff --git a/src/field/effect/effect_transition.c b/src/field/effect/effect_transition.c
-index aca7f374b7..8cc9e6ae67 100644
+index aca7f374b7..97b0bc4f9d 100644
 --- a/src/field/effect/effect_transition.c
 +++ b/src/field/effect/effect_transition.c
-@@ -13,6 +13,11 @@
+@@ -13,6 +13,12 @@
  #include "gfl/graphics/graphics_fade.h"
  #include "gfl/graphics/graphics_gx_layers.h"
  #include "nitro/gx.h"
 +
 +#if defined(SDK_PORT_3DS)
 +extern void NitroPort_SetFieldEffect(int on);
++extern int NitroPort_FieldEffect(void);
 +extern void NitroPort_HoldBuildingCapture(void);
 +#endif
  #include "nitro/mi.h"
  #include "nitro/os.h"
  #include "system/game/game_event.h"
-@@ -453,6 +458,13 @@ GameEventReturnCode setupScreenForEnterBuilding(GameEvent *event, u32 *state, vo
+@@ -449,10 +455,22 @@ GameEventReturnCode setupScreenForEnterBuilding(GameEvent *event, u32 *state, vo
+         BGSystemLCDConfig config;
+         GFL_FadeSet(work->fadeMode, 0, 16, -1);
+         FieldLensFlare_Cancel(Field_GetLensFlare(work->field));
++#if defined(SDK_PORT_3DS)
++        if (NitroPort_FieldEffect()) {
++            NitroPort_SetFieldEffect(FALSE);
++        }
++#endif
+         GX_SetBankForLCDC(8);
          reg_GX_DISPCAPCNT = 0x80330010;
          OS_WaitVBlankIntr();
          OS_WaitVBlankIntr();
@@ -53,7 +77,7 @@ index aca7f374b7..8cc9e6ae67 100644
          config = gEnterBuildingLCDConfig;
          GFL_BGSystemSetLCDConfig(&config);
          reg_G2_BG2CNT = (reg_G2_BG2CNT & 0x43) | 0x4084;
-@@ -504,6 +516,9 @@ GameEventReturnCode EventGameTransition_RunDefaultFadeIn(GameEvent *event, u32 *
+@@ -504,6 +522,9 @@ GameEventReturnCode EventGameTransition_RunDefaultFadeIn(GameEvent *event, u32 *
          GX_SetBankForLCDC(8);
          MIi_CpuClearFast(0, (void *)0x6800000, 0x20000);
          GX_DisableBankForLCDC();
@@ -297,3 +321,48 @@ index 4bdfc966d3..aa59f59ee3 100644
      int i;
  
      for (i = 0; i < 0xc000; i++) {
+diff --git a/src/field/event/event_entrance_effect.c b/src/field/event/event_entrance_effect.c
+index 7787c34170..553c29fa59 100644
+--- a/src/field/event/event_entrance_effect.c
++++ b/src/field/event/event_entrance_effect.c
+@@ -424,9 +424,21 @@ static GameEventReturnCode EntranceEffect_DepartureCallback(GameEvent *event, u3
+         EntranceEffect_AdvanceStep(work);
+         break;
+     case DEPARTURE_STEP_END:
++#if defined(SDK_PORT_3DS)
++        /* The outgoing field closes on the next map-change step. Keeping the
++         * entrance camera pose and open door handle (detached from its chunk
++         * holder before teardown) avoids a closed-door or snapped-camera 3D
++         * frame before Field_Close frees the map and prop system. */
++        EntranceCamera_Destroy(work->camera);
++        if (work->door != NULL) {
++            FieldPropHandle_DetachHolder(work->door);
++            work->door = NULL;
++        }
++#else
+         EntranceCamera_FinishCamera(work->camera);
+         EntranceCamera_Destroy(work->camera);
+         EntranceEffect_FreeDoorHandle(work);
++#endif
+         return GAMEEVENT_DONE;
+     }
+     return GAMEEVENT_CONTINUE;
+diff --git a/src/field/map/map_build_model.c b/src/field/map/map_build_model.c
+index 97aae0e84a..96cc3e99f1 100644
+--- a/src/field/map/map_build_model.c
++++ b/src/field/map/map_build_model.c
+@@ -1003,6 +1003,14 @@ void FieldPropHandle_Free(FieldPropHandle *handle) {
+     }
+ }
+ 
++#if defined(SDK_PORT_3DS)
++void FieldPropHandle_DetachHolder(FieldPropHandle *handle) {
++    if (handle != NULL) {
++        handle->holder = NULL;
++    }
++}
++#endif
++
+ void FieldPropHandle_CallAnimCommand(FieldPropHandle *handle, u32 animation, u32 command) {
+     if (handle != NULL) {
+         handle->animation = animation;
