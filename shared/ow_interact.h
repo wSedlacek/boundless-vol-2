@@ -247,6 +247,7 @@ static inline int32_t ow_startle_delay(uint32_t nature) {
 typedef struct {
     uint16_t power;
     uint8_t type[2];
+    uint16_t ability;
 } OwCombatant;
 
 /* Battle stats minus the flat terms (5 each, plus level + 10 on HP), so power scales with level. */
@@ -254,14 +255,58 @@ static inline uint16_t ow_stat_power(uint32_t statSum, uint32_t level) {
     return (uint16_t)(statSum > level + 35u ? statSum - level - 35u : 1u);
 }
 
+/*
+ * Matchup `hit` (16 = neutral) after abilities that change how a type lands, using the same
+ * Boundless ability IDs as both battle AIs' is_immune_by_ability. Mold Breaker, Turboblaze and
+ * Teravolt see through the defender's ability.
+ */
+static inline uint32_t ow_ability_hit(uint32_t hit, uint32_t type, uint32_t atkAbility,
+                                      uint32_t defAbility) {
+    if (atkAbility == 104u || atkAbility == 163u || atkAbility == 164u) return hit;
+    switch (defAbility) {
+    case 18u: case 273u:                     /* Flash Fire, Well-Baked Body */
+        return type == 9u ? 0u : hit;
+    case 10u: case 31u: case 78u: case 410u: /* Volt Absorb, Lightning Rod, Motor Drive, Thunder Fist */
+        return type == 12u ? 0u : hit;
+    case 11u: case 114u: case 411u:          /* Water Absorb, Storm Drain, Storm Commander */
+        return type == 10u ? 0u : hit;
+    case 87u:                                /* Dry Skin */
+        return type == 10u ? 0u : type == 9u ? hit + (hit >> 2) : hit;
+    case 157u:                               /* Sap Sipper */
+        return type == 11u ? 0u : hit;
+    case 26u: case 297u: case 312u:          /* Levitate, Earth Eater, Eelevate */
+        return type == 4u ? 0u : hit;
+    case 25u:                                /* Wonder Guard */
+        return hit > 16u ? hit : 0u;
+    case 47u:                                /* Thick Fat */
+        return (type == 9u || type == 14u) ? hit >> 1 : hit;
+    case 85u: case 199u:                     /* Heatproof, Water Bubble */
+        return type == 9u ? hit >> 1 : hit;
+    case 272u:                               /* Purifying Salt */
+        return type == 7u ? hit >> 1 : hit;
+    default:
+        return hit;
+    }
+}
+
 /* How hard a Pokémon's best STAB type hits, in 64ths of a neutral matchup: 112 at 4x, 80 at 2x,
- * 56 resisted, 52 at 1/4x and 48 when immune. `chart` is the game's 18x18 table (0 immune,
- * 2 resisted, 4 neutral, 8 super effective). */
-static inline uint32_t ow_type_force(const uint8_t *chart, const uint8_t *atk, const uint8_t *def) {
+ * 56 resisted, 52 at 1/4x and 48 when immune, including type-changing abilities (Water Absorb,
+ * Levitate, Scrappy, ...). `chart` is the game's 18x18 table (0 immune, 2 resisted, 4 neutral,
+ * 8 super effective). */
+static inline uint32_t ow_type_force(const uint8_t *chart, const OwCombatant *atk, const OwCombatant *def) {
     uint32_t best = 0u;
     for (uint32_t a = 0u; a < 2u; ++a) {
-        const uint8_t *row = chart + atk[a] * 18u;
-        uint32_t hit = row[def[0]] * (def[1] == def[0] ? 4u : row[def[1]]);
+        uint32_t type = atk->type[a];
+        const uint8_t *row = chart + type * 18u;
+        uint32_t eff[2];
+        for (uint32_t d = 0u; d < 2u; ++d) {
+            eff[d] = row[def->type[d]];
+            /* Scrappy and Mind's Eye: Normal and Fighting moves hit Ghosts. */
+            if (eff[d] == 0u && (atk->ability == 113u || atk->ability == 299u) &&
+                type <= 1u && def->type[d] == 7u) eff[d] = 4u;
+        }
+        uint32_t hit = ow_ability_hit(eff[0] * (def->type[1] == def->type[0] ? 4u : eff[1]),
+                                      type, atk->ability, def->ability);
         if (hit > best) best = hit;
     }
     return 48u + best;
@@ -273,8 +318,8 @@ static inline uint32_t ow_type_force(const uint8_t *chart, const uint8_t *atk, c
  */
 static inline int32_t ow_threat_gap(const uint8_t *chart, uint32_t wildLevel,
                                     const OwCombatant *wild, const OwCombatant *lead) {
-    int32_t own = (int32_t)(wild->power * ow_type_force(chart, wild->type, lead->type));
-    int32_t foe = (int32_t)(lead->power * ow_type_force(chart, lead->type, wild->type));
+    int32_t own = (int32_t)(wild->power * ow_type_force(chart, wild, lead));
+    int32_t foe = (int32_t)(lead->power * ow_type_force(chart, lead, wild));
     return (int32_t)wildLevel * (own - foe) / own;
 }
 
@@ -453,6 +498,37 @@ static inline uint32_t ow_threat_step(uint32_t pursued, uint32_t tier, uint32_t 
 
 #define OW_PURSUIT_SPEED_BONUS 25u
 
+/* Chase/flee strides: the player's 4-tick run, or a 2-tick dash for paces under 4 ticks a tile. */
+#define OW_STRIDE_RUN  0u
+#define OW_STRIDE_DASH 1u
+
+/* Share of species slower than `speed`, in 256ths: the normal curve of Base Speed (mean 70, sd 30). */
+static inline uint32_t ow_speed_rank(int32_t speed) {
+    static const uint8_t kCdf[17] = { 3, 9, 26, 59, 108, 161, 207, 235, 249, 254, 255, 255, 255, 255, 255, 255, 255 };
+    if (speed <= 0) return kCdf[0];
+    if (speed >= 256) return kCdf[16];
+    uint32_t k = (uint32_t)speed >> 4, f = (uint32_t)speed & 15u;
+    return kCdf[k] + (((uint32_t)(kCdf[k + 1u] - kCdf[k]) * f) >> 4);
+}
+
+/*
+ * Ticks until a chasing or fleeing Pokémon's next step, and its stride. Effective Base Speed
+ * (plus temperament effort and individual noise) is ranked on the bell curve, so most species sit
+ * mid-range and the extremes ease toward fixed limits instead of running away with them: chasers
+ * take 3.25..6.5 ticks a tile and fleers 3.5..7, against the player's 8 walking, 4 running and 2
+ * biking. Quarter ticks are dithered across steps.
+ */
+static inline uint32_t ow_move_pace(uint32_t tier, uint32_t speed, uint32_t h, uint32_t frame,
+                                    uint32_t chasing, uint32_t *outStride) {
+    static const int8_t kBias[7] = { 8, 0, -8, 0, -10, 0, 12 };
+    int32_t eff = (int32_t)speed + kBias[tier < 7u ? tier : OW_TEMP_CALM] + (int32_t)((h >> 12) & 7u) - 3;
+    uint32_t slow = chasing ? 26u : 28u, fast = chasing ? 13u : 14u;
+    uint32_t quarters = slow - (((slow - fast) * ow_speed_rank(eff) + 128u) >> 8);
+    uint32_t wait = (quarters + ((frame + (h >> 8)) & 3u)) >> 2;
+    *outStride = wait < 4u ? OW_STRIDE_DASH : OW_STRIDE_RUN;
+    return wait;
+}
+
 /* Grace/reaction states whose countdowns track real-world time under Fast-Forward. */
 static inline uint32_t ow_is_grace_state(uint32_t st) {
     return (st == OW_AGGRO_GRACE || st == OW_AGGRO_NOTICE || st == OW_AGGRO_SPOOKED) ? 1u : 0u;
@@ -488,6 +564,119 @@ static inline uint32_t ow_real_tick_step(uint64_t nowTicks,
         adv++;
     }
     return adv;
+}
+
+/*
+ * Flee planning over the fleeing Pokémon's terrain in a 15x15 window centred on it. A
+ * breadth-first search keeps only tiles it reaches before the player (or follower) could, then
+ * it heads for the one farthest from them per step spent, marked down for edges and for pockets
+ * that only lead back out (peeled from their one exit inward), so it slips past into open ground
+ * instead of backing into a corner. Returns the first step (0 up, 1 down, 2 left, 3 right), 0xFF
+ * to hold still, or OW_FLEE_TRAPPED when the player is within 2 tiles and every way out is cut off.
+ */
+#define OW_FLEE_R     7
+#define OW_FLEE_W     (2 * OW_FLEE_R + 1)
+#define OW_FLEE_N     (OW_FLEE_W * 16)        /* rows use a 16-wide stride (no divide) */
+#define OW_FLEE_SEEN  1u
+#define OW_FLEE_OPEN  2u
+#define OW_FLEE_SAFE  4u
+#define OW_FLEE_DEAD  8u
+#define OW_FLEE_TRAPPED 0xFEu
+/* Ticks a cornered Pokémon glares before it can pounce. */
+#define OW_CORNERED_WINDUP_TICKS 8u
+
+/* A cornered Pokémon (see OW_FLEE_TRAPPED) turns on the player for as long as it keeps chasing. */
+static inline int32_t ow_cornered_react(int32_t react, uint32_t cornered) {
+    return (cornered && react < 0) ? -react : react;
+}
+
+typedef uint32_t (*OwTileOkFn)(void *user, int32_t x, int32_t z);
+
+static inline int32_t ow_flee_threat_dist(int32_t x, int32_t z, const int16_t *threat, uint32_t threats) {
+    int32_t best = 0x7FFF;
+    for (uint32_t k = 0u; k < threats; ++k) {
+        int32_t dx = x - threat[2u * k], dz = z - threat[2u * k + 1u];
+        int32_t d = (dx < 0 ? -dx : dx) + (dz < 0 ? -dz : dz);
+        if (d < best) best = d;
+    }
+    return best;
+}
+
+/* Ways out of window tile `idx`: open, not yet peeled neighbours, plus any beyond the window. */
+static inline uint32_t ow_flee_exits(const volatile uint8_t *flag, uint32_t idx) {
+    uint32_t x = idx & 15u, z = idx >> 4, n = 0u;
+    n += (z == 0u) || ((flag[idx - 16u] & (OW_FLEE_OPEN | OW_FLEE_DEAD)) == OW_FLEE_OPEN);
+    n += (z == OW_FLEE_W - 1u) || ((flag[idx + 16u] & (OW_FLEE_OPEN | OW_FLEE_DEAD)) == OW_FLEE_OPEN);
+    n += (x == 0u) || ((flag[idx - 1u] & (OW_FLEE_OPEN | OW_FLEE_DEAD)) == OW_FLEE_OPEN);
+    n += (x == OW_FLEE_W - 1u) || ((flag[idx + 1u] & (OW_FLEE_OPEN | OW_FLEE_DEAD)) == OW_FLEE_OPEN);
+    return n;
+}
+
+static inline uint32_t ow_flee_plan(int32_t mx, int32_t mz, const int16_t *threat, uint32_t threats,
+                                    uint32_t seed, OwTileOkFn ok, void *user) {
+    static const int8_t dx[4] = { 0, 0, -1, 1 };
+    static const int8_t dz[4] = { -1, 1, 0, 0 };
+    volatile uint8_t flag[OW_FLEE_N];   /* volatile: keep clang from emitting memset on NDS */
+    uint8_t first[OW_FLEE_N], steps[OW_FLEE_N], queue[OW_FLEE_N];
+    for (uint32_t k = 0u; k < OW_FLEE_N; ++k) flag[k] = 0u;
+
+    int32_t ox = mx - OW_FLEE_R, oz = mz - OW_FLEE_R;
+    uint32_t start = (OW_FLEE_R << 4) | OW_FLEE_R;
+    uint32_t head = 0u, tail = 0u;
+    flag[start] = OW_FLEE_SEEN | OW_FLEE_OPEN | OW_FLEE_SAFE;
+    steps[start] = 0u;
+    first[start] = 0xFFu;
+    queue[tail++] = (uint8_t)start;
+
+    while (head < tail) {
+        uint32_t cur = queue[head++];
+        int32_t cx = (int32_t)(cur & 15u), cz = (int32_t)(cur >> 4);
+        for (uint32_t k = 0u; k < 4u; ++k) {
+            uint32_t d = (k + seed) & 3u;
+            int32_t nx = cx + dx[d], nz = cz + dz[d];
+            if (nx < 0 || nz < 0 || nx >= OW_FLEE_W || nz >= OW_FLEE_W) continue;
+            uint32_t idx = ((uint32_t)nz << 4) | (uint32_t)nx;
+            if (flag[idx] & OW_FLEE_SEEN) continue;
+            flag[idx] = OW_FLEE_SEEN;
+            if (!ok(user, ox + nx, oz + nz)) continue;
+            flag[idx] = OW_FLEE_SEEN | OW_FLEE_OPEN;
+            /* Reachable only if the threat cannot get there first. */
+            if (ow_flee_threat_dist(ox + nx, oz + nz, threat, threats) <= (int32_t)steps[cur] + 1) continue;
+            flag[idx] = OW_FLEE_SEEN | OW_FLEE_OPEN | OW_FLEE_SAFE;
+            steps[idx] = (uint8_t)(steps[cur] + 1u);
+            first[idx] = (cur == start) ? (uint8_t)d : first[cur];
+            queue[tail++] = (uint8_t)idx;
+        }
+    }
+    if (tail == 1u && ow_flee_threat_dist(mx, mz, threat, threats) <= 2) return OW_FLEE_TRAPPED;
+
+    for (uint32_t pass = 0u; pass < 8u; ++pass) {
+        uint32_t peeled = 0u;
+        for (uint32_t q = 0u; q < tail; ++q) {
+            uint32_t idx = queue[q];
+            if ((flag[idx] & OW_FLEE_DEAD) == 0u && ow_flee_exits(flag, idx) <= 1u) {
+                flag[idx] |= OW_FLEE_DEAD;
+                peeled = 1u;
+            }
+        }
+        if (!peeled) break;
+    }
+
+    /* 6 per tile of distance against 5 per step spent: only worthwhile detours are taken. */
+    int32_t bestScore = -0x7FFFFFFF;
+    uint32_t bestDir = 0xFFu;
+    for (uint32_t q = 0u; q < tail; ++q) {
+        uint32_t idx = queue[q];
+        int32_t x = ox + (int32_t)(idx & 15u), z = oz + (int32_t)(idx >> 4);
+        int32_t score = 6 * ow_flee_threat_dist(x, z, threat, threats) - 5 * (int32_t)steps[idx]
+                      - 3 * (4 - (int32_t)ow_flee_exits(flag, idx))
+                      - ((flag[idx] & OW_FLEE_DEAD) ? 10 : 0);
+        if (score > bestScore) {
+            bestScore = score;
+            bestDir = first[idx];
+        }
+    }
+    return bestDir;
 }
 
 #endif /* BOUNDLESS_OW_INTERACT_H */
