@@ -37,8 +37,9 @@
 
 static uint16_t bb2_col_default_options(void)
 {
-    /* Local 3D battle backgrounds (a/1/5/1[0] >= 84*44 B) default 3D BACKDROPS ON (0x1700);
-     * public Definitive 3D backgrounds (a/1/5/1 count >= 5, [0] = 22*44 B) default OFF (0x1F00). */
+    /* Local 3D battle backgrounds (a/1/5/1[0] >= 84*44 B) default 3D BACKDROPS ON (0x1721);
+     * public Definitive 3D backgrounds (a/1/5/1 count >= 5, [0] = 22*44 B) default OFF (0x1F21).
+     * Fast Battles (SPEED_MASTER | FAST_ANIMATIONS = 0x0021) defaults ON in both. */
     static int8_t sLocal3dDefaultOn = 0; /* 0=unprobed, -1=off(Definitive), 1=on(local HQ) */
     if (sLocal3dDefaultOn == 0) {
         uint32_t len0 = GFL_ArcSystemGetDataLength(ARCID_BATTLE_BG_DATA, 0);
@@ -47,7 +48,8 @@ static uint16_t bb2_col_default_options(void)
         }
     }
     if (sLocal3dDefaultOn > 0) {
-        return (uint16_t)(BB2_COL_OPT_BATTLE_INFO | BB2_COL_OPT_HARDLOCKED_MASK); /* 0x1700 (3D ON) */
+        return (uint16_t)(BB2_COL_OPT_BATTLE_INFO | BB2_COL_OPT_HARDLOCKED_MASK |
+                          BB2_COL_OPT_SPEED_MASTER | BB2_COL_OPT_FAST_ANIMATIONS); /* 0x1721 (3D ON, Fast Battles ON) */
     }
     return (uint16_t)BB2_COL_OPT_DEFAULT;
 }

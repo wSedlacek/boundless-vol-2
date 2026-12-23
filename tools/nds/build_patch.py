@@ -2911,10 +2911,10 @@ def main():
     ow_al6, ow_al7 = build_ow_encounters_blobs()
     syms = load_payload_symbols()
     opt_def_off = syms['BB2_DEFAULT_OPT_FLAGS'] - PAYLOAD_ADDR
-    assert struct.unpack_from('<I', payload_buf, opt_def_off)[0] == 0x1F00
+    assert struct.unpack_from('<I', payload_buf, opt_def_off)[0] == 0x1F21
     if bg_mode == 'local':
         # Local 3D background extensions override Definitive and default 3D BACKDROPS to ON (bit 11 = 0).
-        struct.pack_into('<I', payload_buf, opt_def_off, 0x1700)
+        struct.pack_into('<I', payload_buf, opt_def_off, 0x1721)
     payload_bytes = bytes(payload_buf)
     feat_counts = validate_feature_registry(LAYER1_FEATURES, syms)
     hooks = collect_hooks(LAYER1_FEATURES)

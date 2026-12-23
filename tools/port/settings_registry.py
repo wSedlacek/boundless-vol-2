@@ -35,7 +35,7 @@ SETTINGS_BIN_HDR_SZ = 16
 # Boundless Collection option constants in Config::padding2 (stored as (opts << 3) | 1)
 OPT_COLOR_MASK = 0x03C0
 OPT_COLOR_SHIFT = 6
-OPT_DEFAULT_OPTS = 0x1700 | (0xC << OPT_COLOR_SHIFT)
+OPT_DEFAULT_OPTS = 0x1721 | (0xC << OPT_COLOR_SHIFT)
 OPT_HARDLOCKED_STORED = 1 << 10  # SHINY_ODDS bit stays set
 
 # Map between 3DS accent_theme (0..8) and DS Boundless color_theme (0xC=default, 0..7=colors)
@@ -135,8 +135,13 @@ SAVE_SETTINGS: tuple[SaveSettingDef, ...] = (
         aliases=_BOOL_ALIASES,
     ),
     SaveSettingDef(
-        key="instant_ui", kind="pad2_mask", mask=0x003F, shift=0, values=2, default=1,
-        scope="boundless", description="Boundless Instant UI (text, HP/EXP bars, fast anims) (on|off)",
+        key="instant_ui", kind="pad2_speed_mask", mask=0x000E, shift=0, values=2, default=1,
+        scope="boundless", description="Boundless Instant UI (instant text, HP/EXP bars) (on|off)",
+        aliases=_BOOL_ALIASES,
+    ),
+    SaveSettingDef(
+        key="fast_battles", kind="pad2_speed_mask", mask=0x0020, shift=0, values=2, default=1,
+        scope="boundless", description="Boundless Fast Battles (2x battle animations) (on|off)",
         aliases=_BOOL_ALIASES,
     ),
     SaveSettingDef(
@@ -168,6 +173,8 @@ KEY_ALIASES: dict[str, str] = {
     "autosort": "bag_autosort",
     "fps": "fps_counter",
     "sprites": "sprite_style",
+    "fast_speed": "fast_battles",
+    "fast_anims": "fast_battles",
 }
 
 
@@ -351,6 +358,15 @@ def apply_save_settings_to_config(buf: bytearray, trainer_off: int, save_vals: d
             pad2_touched = True
         elif sdef.kind == "pad2_mask":
             opts = (opts | sdef.mask) if val else (opts & ~sdef.mask)
+            pad2_touched = True
+        elif sdef.kind == "pad2_speed_mask":
+            opts = (opts | sdef.mask) if val else (opts & ~sdef.mask)
+            # Clear legacy FAST_OVERWORLD (bit 4) and sync SPEED_MASTER (bit 0) with bits 1..3 | 5.
+            opts &= ~0x0010
+            if opts & 0x002E:
+                opts |= 0x0001
+            else:
+                opts &= ~0x0001
             pad2_touched = True
         elif sdef.kind == "pad2_field":
             opts = (opts & ~(sdef.mask << sdef.shift)) | ((val & sdef.mask) << sdef.shift)

@@ -575,6 +575,7 @@ int main(void) {
 
         col_h = (ROOT / "compat/boundless-b2/src/bb2_collection.h").read_text()
         self.assertIn("BB2_COL_OPT_FAST_SPEED_MASK BB2_COL_OPT_FAST_ANIMATIONS", col_h)
+        self.assertIn("BB2_COL_OPT_SPEED_MASTER | BB2_COL_OPT_FAST_ANIMATIONS", col_h)
 
         ow_h = (ROOT / "compat/boundless-b2/src/bb2_overworld.h").read_text()
         ow_c = (ROOT / "compat/boundless-b2/src/bb2_overworld.c").read_text()

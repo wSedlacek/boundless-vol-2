@@ -22,15 +22,18 @@ Provides:
 """
 from __future__ import annotations
 
+import atexit
 import base64
 import json
 import secrets
 import shutil
+import signal
 import socket
 import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -329,6 +332,8 @@ class TestbedClient:
         gap: int = 14,
         repeat: int = 1,
         zl: bool | None = None,
+        wait_done: bool = False,
+        timeout: float = 60.0,
     ) -> dict:
         p: dict[str, Any] = {"frames": frames, "gap": gap, "repeat": repeat}
         if buttons is not None:
@@ -337,7 +342,10 @@ class TestbedClient:
             p["touch"] = [int(touch[0]), int(touch[1])]
         if zl is not None:
             p["zl"] = bool(zl)
-        return self.rpc("input.tap", p)
+        res = self.rpc("input.tap", p)
+        if wait_done:
+            self.wait_input_idle(timeout=timeout)
+        return res
 
     def input_hold(self, buttons: str | list[str] | None = None, *, touch: tuple[int, int] | None = None) -> dict:
         p: dict[str, Any] = {}
@@ -667,6 +675,31 @@ class TestbedClient:
 # Unified Session Launcher (NDS libretro melonDS OR 3DS hidden Azahar)
 # ---------------------------------------------------------------------------
 
+_ACTIVE_SESSIONS: set["TestbedSession"] = set()
+_SESSION_CLEANUP_REGISTERED = False
+
+
+def _cleanup_active_sessions() -> None:
+    for sess in list(_ACTIVE_SESSIONS):
+        try:
+            sess.stop()
+        except Exception:
+            pass
+
+
+def _ensure_session_cleanup_handlers() -> None:
+    global _SESSION_CLEANUP_REGISTERED
+    if not _SESSION_CLEANUP_REGISTERED:
+        atexit.register(_cleanup_active_sessions)
+        _SESSION_CLEANUP_REGISTERED = True
+    if threading.current_thread() is threading.main_thread():
+        try:
+            if signal.getsignal(signal.SIGTERM) is signal.SIG_DFL:
+                signal.signal(signal.SIGTERM, lambda signum, _frame: (_ for _ in ()).throw(SystemExit(128 + signum)))
+        except (ValueError, OSError):
+            pass
+
+
 class TestbedSession:
     """Launch an isolated headless NDS or 3DS emulator with live WebSocket hooks."""
 
@@ -705,9 +738,15 @@ class TestbedSession:
         self.client: TestbedClient | None = None
 
     def start(self) -> TestbedClient:
-        if self.platform == "nds":
-            return self._start_nds()
-        return self._start_3ds()
+        _ensure_session_cleanup_handlers()
+        _ACTIVE_SESSIONS.add(self)
+        try:
+            if self.platform == "nds":
+                return self._start_nds()
+            return self._start_3ds()
+        except BaseException:
+            self.stop()
+            raise
 
     def _resolve_session_save(self, tmpdir: Path) -> tuple[Path, dict]:
         """Resolve a catalog save, filesystem path, or synthetic `'blank'` 1 MiB new-game save."""
@@ -821,12 +860,13 @@ class TestbedSession:
                 msg = str(exc)
                 if "not ready" not in msg and "timeout waiting for game thread" not in msg:
                     raise
-            self.client.input_tap("A", frames=6, gap=24, zl=True)
-            time.sleep(0.25)
+            self.client.input_tap("A", frames=6, gap=24, zl=True, wait_done=True)
+            time.sleep(0.05)
         if not self.fast_forward:
             self.client.set_speed(fast_forward=False)
 
     def stop(self) -> None:
+        _ACTIVE_SESSIONS.discard(self)
         if self.client is not None:
             try:
                 if self.platform == "nds":

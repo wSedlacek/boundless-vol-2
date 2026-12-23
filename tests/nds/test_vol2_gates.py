@@ -1569,11 +1569,12 @@ class TestVol2Gates(unittest.TestCase):
             stub = raw_a9[off : off + 16]
             self.assertEqual(struct.unpack_from('<I', stub, 12)[0], syms[sym] | 1)
 
-        # 6. Shiny Sparkle (bit 8) + DexNav Shiny (bit 9) + Shiny Odds (bit 10) hard-locked ON (Definitive backgrounds, no menu row)
+        # 6. Shiny Sparkle (bit 8) + DexNav Shiny (bit 9) + Shiny Odds (bit 10) hard-locked ON;
+        #    Battle Info (bit 12) + Fast Battles (bits 0 & 5) default ON (Definitive 3D backdrops bit 11 OFF -> 0x1F21)
         opt_off = syms['c_hook_collection_get_option_flags'] - al7_addr
         opt_code = bytes(al7_data[opt_off : opt_off + 0x80])
         default_off = syms['BB2_DEFAULT_OPT_FLAGS'] - al7_addr
-        self.assertEqual(struct.unpack_from('<I', al7_data, default_off)[0], 0x1F00)
+        self.assertEqual(struct.unpack_from('<I', al7_data, default_off)[0], 0x1F21)
         self.assertIn(struct.pack('<I', syms['BB2_DEFAULT_OPT_FLAGS']), opt_code)
         has_0700 = (
             struct.pack('<I', 0x0700) in opt_code

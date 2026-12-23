@@ -299,9 +299,9 @@ def main():
     assert al7_addr == PAYLOAD_ADDR and al7_addr + len(al7_data) == OW_NEW_BSS_BASE and al7_bss == OW_BSS_SIZE
     exp_payload = bytearray(payload_bin)
     opt_def_off = syms['BB2_DEFAULT_OPT_FLAGS'] - PAYLOAD_ADDR
-    assert struct.unpack_from('<I', exp_payload, opt_def_off)[0] == 0x1F00
+    assert struct.unpack_from('<I', exp_payload, opt_def_off)[0] == 0x1F21
     if bg_mode == 'local':
-        struct.pack_into('<I', exp_payload, opt_def_off, 0x1700)
+        struct.pack_into('<I', exp_payload, opt_def_off, 0x1721)
     assert bytes(al7_data[:len(exp_payload)]) == bytes(exp_payload)
     al7_ow6_off = OW_NEW_AL6_BASE - PAYLOAD_ADDR
     al7_ow7_off = OW_NEW_AL7_BASE - PAYLOAD_ADDR

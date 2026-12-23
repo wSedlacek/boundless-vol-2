@@ -99,7 +99,7 @@ OPT_BIT_3D_BACKDROPS = 1 << 11
 OPT_HARDLOCKED = (1 << 8) | (1 << 9) | (1 << 10)  # Shiny Sparkle + DexNav ORAS + Shiny Odds
 OPT_COLOR_MASK = 0x03C0          # bits 6..9 (4-bit accent color)
 OPT_COLOR_SHIFT = 6
-OPT_DEFAULT_OPTS = 0x1700 | (0xC << OPT_COLOR_SHIFT)
+OPT_DEFAULT_OPTS = 0x1721 | (0xC << OPT_COLOR_SHIFT)
 
 # Config word 0 extra Boundless bits (matches nds/include/bw2_addrs.h)
 CFG0_UI_THEME_W2_BIT = 1 << 11
@@ -514,7 +514,7 @@ def _patch_config(buf: bytearray, trainer_off: int, cond: dict) -> tuple[list[st
     for k in (
         "text_speed", "sound", "battle_style", "battle_scene", "kanji",
         "save_before_ir", "cgear", "ow_encounters", "ui_theme", "bag_autosort",
-        "quick_save", "instant_ui", "backdrops_3d", "3d_backdrops",
+        "quick_save", "instant_ui", "fast_battles", "backdrops_3d", "3d_backdrops",
         "battle_info", "color_theme", "accent_theme",
     ):
         if k in cond and cond[k] is not None:
@@ -908,6 +908,7 @@ def add_condition_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--battle-scene", choices=("on", "off"), default=None)
     parser.add_argument("--cgear", choices=("on", "off"), default=None)
     parser.add_argument("--instant-ui", choices=("on", "off"), default=None)
+    parser.add_argument("--fast-battles", choices=("on", "off"), default=None)
     parser.add_argument("--3d-backdrops", dest="backdrops_3d", choices=("on", "off"), default=None)
     parser.add_argument("--battle-info", choices=("on", "off"), default=None)
     parser.add_argument("--ow-encounters", choices=("on", "off"), default=None)
@@ -936,7 +937,7 @@ def conditions_from_args(args: argparse.Namespace) -> dict:
         val = getattr(args, attr, None)
         if val is not None:
             cond[attr] = val
-    for attr in ("battle_scene", "cgear", "instant_ui", "backdrops_3d", "battle_info", "ow_encounters", "bag_autosort", "quick_save"):
+    for attr in ("battle_scene", "cgear", "instant_ui", "fast_battles", "backdrops_3d", "battle_info", "ow_encounters", "bag_autosort", "quick_save"):
         val = _opt_bool(getattr(args, attr, None))
         if val is not None:
             cond[attr] = val
