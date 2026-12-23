@@ -1,5 +1,5 @@
 diff --git a/port/game/src/bb2_battle.c b/port/game/src/bb2_battle.c
-index 85e4b343b4..cc3c8d49e3 100644
+index 1da4e6684e..faabce4680 100644
 --- a/port/game/src/bb2_battle.c
 +++ b/port/game/src/bb2_battle.c
 @@ -4,6 +4,7 @@

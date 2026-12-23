@@ -37,6 +37,12 @@ void bb2_terrain_apply_damage_mods(BattleServerFlow *flow, BattleMon *attacker, 
 BOOL bb2_move_is_blocked_by_cooldown_or_throat_chop(BattleServerFlow *flow, BattleMon *mon, u16 moveId,
                                                     u16 *outMsgId);
 void bb2_moves_on_move_used(BattleMon *mon, u16 moveId, BOOL succeeded);
+void bb2_moves_on_stat_change_applied(u8 monId, s32 change);
+u32 bb2_moves_override_type_effectiveness(BattleServerFlow *flow, BattleMon *attacker, BattleMon *target,
+                                          u16 moveId, u8 moveType, u8 defenseType, u32 effectiveness);
+BOOL bb2_moves_ignores_floating(u16 moveId);
+BOOL bb2_moves_is_laser_focus_active(u8 monId);
+BOOL bb2_moves_is_glaive_rush_active(u8 monId);
 
 /* Extra Gen 6-9 move, ability, and item BattleEventItem registration */
 BOOL bb2_move_add_extra_item(BattleMon *mon, u16 move, u32 subPriority);

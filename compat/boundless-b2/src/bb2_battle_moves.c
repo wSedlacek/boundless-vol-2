@@ -23,10 +23,15 @@
 #include "pml/pml_move_tool.h"
 
 /* Official BB2 Bank 18 (SC_MESSAGE_SET) & Bank 19 (SC_MESSAGE_STD) message IDs */
+#define MSG18_PROTECT_SELF          0x0205u
+#define MSG18_LASER_FOCUS           0x0268u
+#define MSG18_SMACK_DOWN            0x0468u
+#define MSG18_GEOMANCY_CHARGE       0x0487u
 #define MSG18_THROAT_CHOP_BLOCK     0x048Au
 #define MSG18_SPECTRAL_THIEF        0x048Du
 #define MSG18_NO_RETREAT            0x0490u
 #define MSG18_CANT_USE_TWICE        0x0496u
+#define MSG18_ELECTRO_SHOT_CHARGE   0x049Cu
 #define MSG18_ELEC_TERRAIN_SLEEP    0x04A2u
 #define MSG18_MISTY_TERRAIN_PROTECT 0x04A5u
 #define MSG18_PSYCHIC_TERRAIN_BLOCK 0x04A8u
@@ -252,8 +257,35 @@ static void push_std_msg(BattleServerFlow *flow, u16 msgId) {
     BattleServerCommandQueue_PutMessage(flow->queue, SC_MESSAGE_STD, msgId, SC_MESSAGE_ARG_END);
 }
 
+static void push_handler_std_msg(BattleServerFlow *flow, u8 monId, u16 msgId) {
+    BattleHandlerMessageParam *mp = BattleHandler_PushWork(flow, BATTLE_HANDLER_MESSAGE, monId);
+    if (mp) {
+        BattleHandler_StringSetup(&mp->string, BATTLE_VIEW_STRING_STD, msgId);
+        BattleHandler_PopWork(flow, mp);
+    }
+}
+
+static void push_handler_set_msg1(BattleServerFlow *flow, u8 monId, u16 msgId, u32 arg0) {
+    BattleHandlerMessageParam *mp = BattleHandler_PushWork(flow, BATTLE_HANDLER_MESSAGE, monId);
+    if (mp) {
+        BattleHandler_StringSetup(&mp->string, BATTLE_VIEW_STRING_SET, msgId);
+        BattleHandler_AddArg(&mp->string, arg0);
+        BattleHandler_PopWork(flow, mp);
+    }
+}
+
+static void push_ability_std_msg(BattleServerFlow *flow, u8 monId, u16 msgId) {
+    BattleHandler_PushRun(flow, BATTLE_HANDLER_ABILITY_POPUP_ADD, monId);
+    push_handler_std_msg(flow, monId, msgId);
+    BattleHandler_PushRun(flow, BATTLE_HANDLER_ABILITY_POPUP_REMOVE, monId);
+}
+
 static void push_set_msg1(BattleServerFlow *flow, u16 msgId, u32 arg0) {
     BattleServerCommandQueue_PutMessage(flow->queue, SC_MESSAGE_SET, msgId, arg0, SC_MESSAGE_ARG_END);
+}
+
+static void push_set_msg2(BattleServerFlow *flow, u16 msgId, u32 arg0, u32 arg1) {
+    BattleServerCommandQueue_PutMessage(flow->queue, SC_MESSAGE_SET, msgId, arg0, arg1, SC_MESSAGE_ARG_END);
 }
 
 static void push_consume_item(BattleServerFlow *flow, u8 monId) {
@@ -313,7 +345,7 @@ static void try_trigger_paradox(BattleServerFlow *flow, BattleMon *m) {
         if (sParadoxStat[monId] == 0) {
             u8 st = find_highest_raw_stat(m);
             sParadoxStat[monId] = st;
-            push_std_msg(flow, (u16)(MSG19_PARADOX_STAT_BASE + (st - 1u)));
+            push_ability_std_msg(flow, monId, (u16)(MSG19_PARADOX_STAT_BASE + (st - 1u)));
         }
     } else if (sParadoxStat[monId] == 0 && GetBattleMonHeldItem(m) == ITEM_BOOSTER_ENERGY &&
                BattleServerFlow_CanUseHeldItem(flow, monId)) {
@@ -321,7 +353,7 @@ static void try_trigger_paradox(BattleServerFlow *flow, BattleMon *m) {
         sParadoxStat[monId] = st;
         sParadoxViaBoosterMask |= (1u << monId);
         push_consume_item(flow, monId);
-        push_std_msg(flow, (u16)(MSG19_PARADOX_STAT_BASE + (st - 1u)));
+        push_ability_std_msg(flow, monId, (u16)(MSG19_PARADOX_STAT_BASE + (st - 1u)));
     }
 }
 
@@ -335,12 +367,14 @@ static void try_trigger_mimicry(BattleServerFlow *flow, BattleMon *m) {
     else if (sTerrainKind == BB2_TERRAIN_MISTY) t = BB2_TYPE_FAIRY;
     else if (sTerrainKind == BB2_TERRAIN_PSYCHIC) t = TYPE_PSYCHIC;
     if (!DoesMonHaveType(m, t)) {
+        BattleHandler_PushRun(flow, BATTLE_HANDLER_ABILITY_POPUP_ADD, monId);
         BattleHandlerChangeTypeParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_TYPE, monId);
         if (p) {
             p->monIndex = monId;
             p->type = PokemonTypePair_MakeMonotype(t);
             BattleHandler_PopWork(flow, p);
         }
+        BattleHandler_PushRun(flow, BATTLE_HANDLER_ABILITY_POPUP_REMOVE, monId);
     }
 }
 
@@ -394,8 +428,9 @@ void bb2_aurora_veil_clear(BattleServerFlow *flow, u8 side) {
     }
 }
 
-void bb2_terrain_set(BattleServerFlow *flow, Bb2TerrainKind kind, u8 setterMonId) {
+static void bb2_terrain_set_ex(BattleServerFlow *flow, Bb2TerrainKind kind, u8 setterMonId, BOOL showPopup) {
     if (!flow || kind == BB2_TERRAIN_NONE) return;
+    if (showPopup && sTerrainKind == kind) return;
     u8 turns = 5;
     if (setterMonId < 24) {
         BattleMon *m = GetBattleMon(flow, setterMonId);
@@ -409,7 +444,13 @@ void bb2_terrain_set(BattleServerFlow *flow, Bb2TerrainKind kind, u8 setterMonId
     if (kind == BB2_TERRAIN_GRASSY) msg = MSG19_GRASSY_TERRAIN_START;
     else if (kind == BB2_TERRAIN_MISTY) msg = MSG19_MISTY_TERRAIN_START;
     else if (kind == BB2_TERRAIN_PSYCHIC) msg = MSG19_PSYCHIC_TERRAIN_START;
-    push_std_msg(flow, msg);
+    if (showPopup && setterMonId < 24) {
+        push_ability_std_msg(flow, setterMonId, msg);
+    } else if (setterMonId < 24) {
+        push_handler_std_msg(flow, setterMonId, msg);
+    } else {
+        push_std_msg(flow, msg);
+    }
 
     /* Immediately trigger Terrain Seeds, Quark Drive, and Mimicry on active mons */
     for (u8 id = 0; id < 24; id++) {
@@ -420,6 +461,10 @@ void bb2_terrain_set(BattleServerFlow *flow, Bb2TerrainKind kind, u8 setterMonId
         try_trigger_paradox(flow, am);
         try_trigger_mimicry(flow, am);
     }
+}
+
+void bb2_terrain_set(BattleServerFlow *flow, Bb2TerrainKind kind, u8 setterMonId) {
+    bb2_terrain_set_ex(flow, kind, setterMonId, FALSE);
 }
 
 void bb2_terrain_clear(BattleServerFlow *flow) {
@@ -707,6 +752,40 @@ void bb2_moves_on_move_used(BattleMon *mon, u16 moveId, BOOL succeeded) {
     }
 }
 
+void bb2_moves_on_stat_change_applied(u8 monId, s32 change) {
+    if (monId < 24 && change < 0) {
+        sStatLoweredThisTurnMask |= (1u << monId);
+    }
+}
+
+u32 bb2_moves_override_type_effectiveness(BattleServerFlow *flow, BattleMon *attacker, BattleMon *target,
+                                          u16 moveId, u8 moveType, u8 defenseType, u32 effectiveness) {
+    (void)flow; (void)attacker; (void)target; (void)moveType;
+    if (moveId == 573u /* Freeze-Dry */ && defenseType == TYPE_WATER) {
+        return TYPE_EFFECTIVENESS_DOUBLE;
+    }
+    if (moveId == 560u /* Flying Press */) {
+        if (effectiveness == TYPE_EFFECTIVENESS_IMMUNE) {
+            return TYPE_EFFECTIVENESS_IMMUNE;
+        }
+        u32 flyEff = bb2_check_type_effectiveness(TYPE_FLYING, defenseType);
+        return GetTypeEffectivenessMultiplier(effectiveness, flyEff);
+    }
+    return effectiveness;
+}
+
+BOOL bb2_moves_ignores_floating(u16 moveId) {
+    return (moveId == 614u /* Thousand Arrows */) ? TRUE : FALSE;
+}
+
+BOOL bb2_moves_is_laser_focus_active(u8 monId) {
+    return (monId < 24 && (sLaserFocusMask & (1u << monId)) != 0u) ? TRUE : FALSE;
+}
+
+BOOL bb2_moves_is_glaive_rush_active(u8 monId) {
+    return (monId < 24 && (sGlaiveRushMask & (1u << monId)) != 0u) ? TRUE : FALSE;
+}
+
 /* ============================================================================
  * 2. Gen 6-9 Custom Move Handlers (via MoveEvent_AddItem)
  * ============================================================================ */
@@ -721,55 +800,44 @@ static const BattleEventHandlerEntry sMvAlwaysCrit[] = {
     { BATTLE_EVENT_CHECK_CRITICAL, mv_always_crit },
 };
 
-static void mv_freeze_dry_eff(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)flow; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId &&
-        BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER_TYPE) == TYPE_WATER) {
-        BattleEventVar_RewriteValue(BATTLE_EVAR_EFFECTIVENESS, 4 /* 2x SE */);
-    }
-}
-static const BattleEventHandlerEntry sMvFreezeDry[] = {
-    { BATTLE_EVENT_CHECK_TYPE_EFFECTIVENESS, mv_freeze_dry_eff },
-};
-
-static void mv_flying_press_eff(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)flow; (void)work;
+static void mv_thousand_arrows_ground(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 defType = (u8)BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER_TYPE);
-        u32 flyEff = bb2_get_type_effectiveness(TYPE_FLYING, defType);
-        u32 curEff = (u32)BattleEventVar_GetValue(BATTLE_EVAR_EFFECTIVENESS);
-        /* Combine Fighting (curEff) with Flying (flyEff): 0=immune, 1=0.5x, 3=1x, 4=2x */
-        if (curEff == 0 || flyEff == 0) {
-            BattleEventVar_RewriteValue(BATTLE_EVAR_EFFECTIVENESS, 0);
-        } else if (curEff == 4 && flyEff == 1) {
-            BattleEventVar_RewriteValue(BATTLE_EVAR_EFFECTIVENESS, 3);
-        } else if (curEff == 1 && flyEff == 4) {
-            BattleEventVar_RewriteValue(BATTLE_EVAR_EFFECTIVENESS, 3);
-        } else if (curEff == 3) {
-            BattleEventVar_RewriteValue(BATTLE_EVAR_EFFECTIVENESS, flyEff);
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (!t || IsFainted(t)) continue;
+            if (BattleServerFlow_IsFloating(flow, tid) && !CheckCondition(t, CONDITION_SKY_DROP)) {
+                BattleHandlerAddConditionParam *ap = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
+                if (ap) {
+                    ap->targetIndex = tid;
+                    ap->condition = CONDITION_SMACK_DOWN;
+                    ap->value = MakeConditionPermanent();
+                    BattleHandler_StringSetup(&ap->string, BATTLE_VIEW_STRING_SET, MSG18_SMACK_DOWN);
+                    BattleHandler_AddArg(&ap->string, tid);
+                    BattleHandler_PopWork(flow, ap);
+                }
+                if (CheckCondition(t, CONDITION_MAGNET_RISE)) {
+                    BattleHandlerCureConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CURE_CONDITION, monId);
+                    if (cp) {
+                        cp->count = 1; cp->monIds[0] = tid; cp->useString = 1; cp->condition = CONDITION_MAGNET_RISE;
+                        BattleHandler_PopWork(flow, cp);
+                    }
+                }
+                if (CheckCondition(t, CONDITION_TELEKINESIS)) {
+                    BattleHandlerCureConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CURE_CONDITION, monId);
+                    if (cp) {
+                        cp->count = 1; cp->monIds[0] = tid; cp->useString = 1; cp->condition = CONDITION_TELEKINESIS;
+                        BattleHandler_PopWork(flow, cp);
+                    }
+                }
+            }
         }
     }
 }
-static const BattleEventHandlerEntry sMvFlyingPress[] = {
-    { BATTLE_EVENT_CHECK_TYPE_EFFECTIVENESS, mv_flying_press_eff },
-};
-
-static void mv_thousand_arrows_imm(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)flow; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId &&
-        BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER_TYPE) == TYPE_FLYING) {
-        BattleEventVar_RewriteValue(BATTLE_EVAR_FORCE_NORMAL_FLAG, 1);
-    }
-}
-static void mv_thousand_arrows_float(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)flow; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        BattleEventVar_RewriteValue(BATTLE_EVAR_FLAG, 1); /* hit airborne mons */
-    }
-}
 static const BattleEventHandlerEntry sMvThousandArrows[] = {
-    { BATTLE_EVENT_CHECK_TYPE_EFFECTIVENESS, mv_thousand_arrows_imm },
-    { BATTLE_EVENT_FLOATING_IMMUNE,          mv_thousand_arrows_float },
+    { 0x83, mv_thousand_arrows_ground },
 };
 
 static void mv_body_press_atk(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -788,7 +856,7 @@ static const BattleEventHandlerEntry sMvBodyPress[] = {
 
 static void mv_photon_geyser_cat(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
         BattleMon *m = GetBattleMon(flow, monId);
         if (m) {
             u32 atk = GetBattleMonStat(m, BATTLEMON_ATTACK);
@@ -957,15 +1025,15 @@ static const BattleEventHandlerEntry sMvHalfHp[] = {
 
 static void mv_first_impression_fail(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
         BattleMon *m = GetBattleMon(flow, monId);
-        if (m && m->turnsOnField > 0) {
-            BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_FLAG, 1);
+        if (m && GetAdditionalConditionFlag(m, 0)) {
+            BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_CAUSE, 0x1a);
         }
     }
 }
 static const BattleEventHandlerEntry sMvFirstImpression[] = {
-    { BATTLE_EVENT_CHECK_MOVE_FAIL, mv_first_impression_fail },
+    { BATTLE_EVENT_CHECK_MOVE_FAIL_LATE, mv_first_impression_fail },
 };
 
 static void mv_poltergeist_fail(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -983,18 +1051,67 @@ static const BattleEventHandlerEntry sMvPoltergeist[] = {
 
 static void mv_belch_fail(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
         BattleMon *m = GetBattleMon(flow, monId);
-        if (!m || GetConsumedItem(m) == 0u) {
-            push_set_msg1(flow, MSG18_BELCH_NO_BERRY, monId);
-            BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_FLAG, 1);
+        if (!m || !PML_ItemIsBerry(GetConsumedItem(m))) {
+            push_set_msg2(flow, MSG18_BELCH_NO_BERRY, monId, 562u);
+            BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_CAUSE, 0x1a);
         }
     }
 }
 static const BattleEventHandlerEntry sMvBelch[] = {
-    { BATTLE_EVENT_CHECK_MOVE_FAIL, mv_belch_fail },
+    { BATTLE_EVENT_CHECK_MOVE_FAIL_LATE, mv_belch_fail },
 };
 
+static void mv_protect_variant_start(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    static const u16 kAllProtectMoves[] = {
+        182, 197, 203, 469, 501, 588, 596, 661, 792, 852, 908
+    };
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+        u16 prev = GetPreviousMoveID(GetBattleMon(flow, monId));
+        for (u32 i = 0; i < NELEMS(kAllProtectMoves); i++) {
+            if (prev == kAllProtectMoves[i]) return;
+        }
+        BattleHandlerSetCounterParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_COUNTER, monId);
+        if (cp) {
+            cp->monIndex = monId;
+            cp->counter = 3;
+            cp->value = 0;
+            BattleHandler_PopWork(flow, cp);
+        }
+    }
+}
+static void mv_protect_variant_fail(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    static const u8 kProtectFailDenom[] = { 1, 2, 4, 8, 16, 32, 64, 128 };
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
+        u8 count = GetConditionCount(GetBattleMon(flow, monId), 3);
+        if (count != 0) {
+            if (count >= NELEMS(kProtectFailDenom)) count = NELEMS(kProtectFailDenom) - 1;
+            if (BattleRandom(kProtectFailDenom[count]) != 0) {
+                BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_CAUSE, 0x1a);
+                return;
+            }
+        }
+        if (IsMonLastInTurnOrder(flow, monId)) {
+            BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_CAUSE, 0x1a);
+        }
+    }
+}
+static void mv_protect_variant_reset(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
+        BattleHandlerSetCounterParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_COUNTER, monId);
+        if (cp) {
+            cp->monIndex = monId;
+            cp->counter = 3;
+            cp->value = 0;
+            BattleHandler_PopWork(flow, cp);
+        }
+        BattleEventItem_Remove(item);
+    }
+}
 static void mv_protect_variant(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
@@ -1005,10 +1122,22 @@ static void mv_protect_variant(BattleEventItem *item, BattleServerFlow *flow, u8
             fp->flag = 7 /* TURN_FLAG_PROTECT */;
             BattleHandler_PopWork(flow, fp);
         }
+        BattleMon *m = GetBattleMon(flow, monId);
+        BattleHandlerSetCounterParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_COUNTER, monId);
+        if (cp) {
+            cp->monIndex = monId;
+            cp->counter = 3;
+            cp->value = (u8)(GetConditionCount(m, 3) + 1u);
+            BattleHandler_PopWork(flow, cp);
+        }
+        push_handler_set_msg1(flow, monId, MSG18_PROTECT_SELF, monId);
     }
 }
 static const BattleEventHandlerEntry sMvProtectVariant[] = {
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_protect_variant },
+    { BATTLE_EVENT_MOVE_SEQUENCE_START,  mv_protect_variant_start },
+    { BATTLE_EVENT_CHECK_MOVE_FAIL_LATE, mv_protect_variant_fail },
+    { BATTLE_EVENT_MOVE_EXECUTE_FAIL,    mv_protect_variant_reset },
+    { BATTLE_EVENT_UNCATEGORIZED_MOVE,   mv_protect_variant },
 };
 
 static void mv_terrain_setter(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -1019,22 +1148,32 @@ static void mv_terrain_setter(BattleEventItem *item, BattleServerFlow *flow, u8 
         if (mid == 580u) k = BB2_TERRAIN_GRASSY;
         else if (mid == 581u) k = BB2_TERRAIN_MISTY;
         else if (mid == 678u) k = BB2_TERRAIN_PSYCHIC;
+        if (sTerrainKind == k) return;
         bb2_terrain_set(flow, k, monId);
     }
 }
 static const BattleEventHandlerEntry sMvTerrainSetter[] = {
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_terrain_setter },
-    { BATTLE_EVENT_FIELD_EFFECT_MOVE,            mv_terrain_setter },
+    { BATTLE_EVENT_FIELD_EFFECT_MOVE, mv_terrain_setter },
 };
 
+static void mv_steel_roller_fail(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)flow; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId && sTerrainKind == BB2_TERRAIN_NONE) {
+        BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_CAUSE, 0x1a);
+    }
+}
 static void mv_terrain_clearer(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
         bb2_terrain_clear(flow);
     }
 }
-static const BattleEventHandlerEntry sMvTerrainClearer[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_terrain_clearer },
+static const BattleEventHandlerEntry sMvSteelRoller[] = {
+    { BATTLE_EVENT_CHECK_MOVE_FAIL_LATE, mv_steel_roller_fail },
+    { 0x84,                              mv_terrain_clearer },
+};
+static const BattleEventHandlerEntry sMvIceSpinner[] = {
+    { 0x84, mv_terrain_clearer },
 };
 
 static void mv_grassy_glide_pri(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -1069,7 +1208,7 @@ static void mv_terrain_boost_bp(BattleEventItem *item, BattleServerFlow *flow, u
 }
 static void mv_terrain_pulse_type(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId &&
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId &&
         sTerrainKind != BB2_TERRAIN_NONE && mon_is_grounded(flow, GetBattleMon(flow, monId))) {
         u8 t = TYPE_ELECTRIC;
         if (sTerrainKind == BB2_TERRAIN_GRASSY) t = TYPE_GRASS;
@@ -1092,12 +1231,11 @@ static void mv_sticky_web(BattleEventItem *item, BattleServerFlow *flow, u8 monI
         u8 foeSide = GetOpposingSide(GetSideFromMonID(monId));
         if (foeSide < 2 && !sStickyWebSide[foeSide]) {
             sStickyWebSide[foeSide] = 1;
-            push_std_msg(flow, foeSide == 0 ? MSG19_STICKY_WEB_ALLY : MSG19_STICKY_WEB_FOE);
+            push_handler_std_msg(flow, monId, foeSide == 0 ? MSG19_STICKY_WEB_ALLY : MSG19_STICKY_WEB_FOE);
         }
     }
 }
 static const BattleEventHandlerEntry sMvStickyWeb[] = {
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE,           mv_sticky_web },
     { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_sticky_web },
 };
 
@@ -1108,7 +1246,7 @@ static void mv_aurora_veil(BattleEventItem *item, BattleServerFlow *flow, u8 mon
         if (side < 2 && GetWeather(flow) == BTL_WEATHER_HAIL && sAuroraVeilTurns[side] == 0) {
             BattleMon *m = GetBattleMon(flow, monId);
             sAuroraVeilTurns[side] = (m && GetBattleMonHeldItem(m) == ITEM_LIGHT_CLAY) ? 8 : 5;
-            push_std_msg(flow, side == 0 ? MSG19_AURORA_VEIL_ALLY : MSG19_AURORA_VEIL_FOE);
+            push_handler_std_msg(flow, monId, side == 0 ? MSG19_AURORA_VEIL_ALLY : MSG19_AURORA_VEIL_FOE);
         }
     }
 }
@@ -1135,51 +1273,52 @@ static void mv_screen_break(BattleEventItem *item, BattleServerFlow *flow, u8 mo
     }
 }
 static const BattleEventHandlerEntry sMvScreenBreak[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_screen_break },
+    { 0x84, mv_screen_break },
 };
 
-static void mv_hazard_clear(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u16 mid = BattleEventItem_GetSubID(item);
-        u8 mySide = GetSideFromMonID(monId);
-        u8 foeSide = GetOpposingSide(mySide);
-        if (mySide < 2 && sStickyWebSide[mySide]) {
-            sStickyWebSide[mySide] = 0;
-            push_std_msg(flow, mySide == 0 ? MSG19_STICKY_WEB_ALLY_END : MSG19_STICKY_WEB_FOE_END);
-        }
-        BattleHandlerRemoveSideEffectParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_REMOVE_SIDE_EFFECT, monId);
-        if (p) {
-            p->side = mySide;
-            BattleHandler_InitFlags(p->effects, sizeof(p->effects));
-            BattleHandler_SetFlag(p->effects, SIDE_CONDITION_SPIKES);
-            BattleHandler_SetFlag(p->effects, SIDE_CONDITION_TOXIC_SPIKES);
-            BattleHandler_SetFlag(p->effects, SIDE_CONDITION_STEALTH_ROCK);
-            BattleHandler_PopWork(flow, p);
-        }
-        if (mid == 882u /* Tidy Up */) {
-            if (foeSide < 2 && sStickyWebSide[foeSide]) {
-                sStickyWebSide[foeSide] = 0;
-                push_std_msg(flow, foeSide == 0 ? MSG19_STICKY_WEB_ALLY_END : MSG19_STICKY_WEB_FOE_END);
-            }
-            BattleHandlerRemoveSideEffectParam *p2 =
-                BattleHandler_PushWork(flow, BATTLE_HANDLER_REMOVE_SIDE_EFFECT, monId);
-            if (p2) {
-                p2->side = foeSide;
-                BattleHandler_InitFlags(p2->effects, sizeof(p2->effects));
-                BattleHandler_SetFlag(p2->effects, SIDE_CONDITION_SPIKES);
-                BattleHandler_SetFlag(p2->effects, SIDE_CONDITION_TOXIC_SPIKES);
-                BattleHandler_SetFlag(p2->effects, SIDE_CONDITION_STEALTH_ROCK);
-                BattleHandler_PopWork(flow, p2);
-            }
-            push_stat_change(flow, monId, monId, 1 /* Atk */, 1, FALSE);
-            push_stat_change(flow, monId, monId, 5 /* Spe */, 1, FALSE);
-        }
+static void clear_side_hazards(BattleServerFlow *flow, u8 monId, u8 side) {
+    if (side < 2 && sStickyWebSide[side]) {
+        sStickyWebSide[side] = 0;
+        push_std_msg(flow, side == 0 ? MSG19_STICKY_WEB_ALLY_END : MSG19_STICKY_WEB_FOE_END);
+    }
+    BattleHandlerRemoveSideEffectParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_REMOVE_SIDE_EFFECT, monId);
+    if (p) {
+        p->side = side;
+        BattleHandler_InitFlags(p->effects, sizeof(p->effects));
+        BattleHandler_SetFlag(p->effects, SIDE_CONDITION_SPIKES);
+        BattleHandler_SetFlag(p->effects, SIDE_CONDITION_TOXIC_SPIKES);
+        BattleHandler_SetFlag(p->effects, SIDE_CONDITION_STEALTH_ROCK);
+        BattleHandler_PopWork(flow, p);
     }
 }
-static const BattleEventHandlerEntry sMvHazardClear[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END,           mv_hazard_clear },
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_hazard_clear },
+static void mv_mortal_spin_clear(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+        BattleMon *m = GetBattleMon(flow, monId);
+        if (m && CheckCondition(m, CONDITION_LEECH_SEED)) {
+            BattleHandlerCureConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CURE_CONDITION, monId);
+            if (cp) { cp->count = 1; cp->monIds[0] = monId; cp->condition = CONDITION_LEECH_SEED; BattleHandler_PopWork(flow, cp); }
+        }
+        if (m && CheckCondition(m, CONDITION_BIND)) {
+            BattleHandlerCureConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CURE_CONDITION, monId);
+            if (cp) { cp->count = 1; cp->monIds[0] = monId; cp->condition = CONDITION_BIND; BattleHandler_PopWork(flow, cp); }
+        }
+        clear_side_hazards(flow, monId, GetSideFromMonID(monId));
+    }
+}
+static void mv_tidy_up_clear(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
+        u8 mySide = GetSideFromMonID(monId);
+        clear_side_hazards(flow, monId, mySide);
+        clear_side_hazards(flow, monId, GetOpposingSide(mySide));
+    }
+}
+static const BattleEventHandlerEntry sMvMortalSpin[] = {
+    { BATTLE_EVENT_AFTER_DAMAGE, mv_mortal_spin_clear },
+};
+static const BattleEventHandlerEntry sMvTidyUp[] = {
+    { BATTLE_EVENT_MOVE_EXECUTE_START, mv_tidy_up_clear },
 };
 
 static void mv_hazard_attack(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -1197,40 +1336,48 @@ static void mv_hazard_attack(BattleEventItem *item, BattleServerFlow *flow, u8 m
     }
 }
 static const BattleEventHandlerEntry sMvHazardAttack[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_hazard_attack },
+    { 0x84, mv_hazard_attack },
 };
 
 static void mv_salt_cure_apply(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        if (tid < 24 && (sSaltCureMask & (1u << tid)) == 0u) {
-            sSaltCureMask |= (1u << tid);
-            push_set_msg1(flow, MSG18_SALT_CURE_START, tid);
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (tid < 24 && t && !IsFainted(t) && (sSaltCureMask & (1u << tid)) == 0u) {
+                sSaltCureMask |= (1u << tid);
+                push_set_msg1(flow, MSG18_SALT_CURE_START, tid);
+            }
         }
     }
 }
 static const BattleEventHandlerEntry sMvSaltCure[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_salt_cure_apply },
+    { 0x83, mv_salt_cure_apply },
 };
 
 static void mv_throat_chop_apply(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)flow; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        if (tid < 24) sThroatChopTurns[tid] = 2;
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            if (tid < 24) sThroatChopTurns[tid] = 2;
+        }
     }
 }
 static const BattleEventHandlerEntry sMvThroatChop[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_throat_chop_apply },
+    { 0x83, mv_throat_chop_apply },
 };
 
 static void mv_spectral_thief(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER);
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId &&
+        BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT) > 0) {
+        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
         BattleMon *t = GetBattleMon(flow, tid);
-        if (t && !IsSubstituteActive(t)) {
+        if (t && !IsFainted(t)) {
             BOOL stole = FALSE;
             for (u8 st = 1; st <= 7; st++) {
                 s32 val = (s32)GetBattleMonStat(t, BATTLEMON_ATTACK_STAGE + st - 1) - 6;
@@ -1251,15 +1398,18 @@ static const BattleEventHandlerEntry sMvSpectralThief[] = {
 static void mv_fell_stinger_ko(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        BattleMon *t = GetBattleMon(flow, tid);
-        if (t && IsFainted(t)) {
-            push_stat_change(flow, monId, monId, 1 /* Atk */, 3, FALSE);
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (t && IsFainted(t)) {
+                push_stat_change(flow, monId, monId, 1 /* Atk */, 3, FALSE);
+            }
         }
     }
 }
 static const BattleEventHandlerEntry sMvFellStinger[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_fell_stinger_ko },
+    { 0x83, mv_fell_stinger_ko },
 };
 
 static void mv_topsy_turvy(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -1268,10 +1418,25 @@ static void mv_topsy_turvy(BattleEventItem *item, BattleServerFlow *flow, u8 mon
         u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
         BattleMon *t = GetBattleMon(flow, tid);
         if (t) {
-            for (u8 st = 1; st <= 7; st++) {
-                s32 cur = (s32)GetBattleMonStat(t, BATTLEMON_ATTACK_STAGE + st - 1) - 6;
-                if (cur != 0) {
-                    push_stat_change(flow, monId, tid, st, (s8)(-2 * cur), FALSE);
+            u8 atk = (u8)GetBattleMonStat(t, BATTLEMON_ATTACK_STAGE);
+            u8 def = (u8)GetBattleMonStat(t, BATTLEMON_DEFENSE_STAGE);
+            u8 spa = (u8)GetBattleMonStat(t, BATTLEMON_SP_ATTACK_STAGE);
+            u8 spd = (u8)GetBattleMonStat(t, BATTLEMON_SP_DEFENSE_STAGE);
+            u8 spe = (u8)GetBattleMonStat(t, BATTLEMON_SPEED_STAGE);
+            u8 acc = (u8)GetBattleMonStat(t, BATTLEMON_ACCURACY_STAGE);
+            u8 eva = (u8)GetBattleMonStat(t, BATTLEMON_EVASION_STAGE);
+            if (atk != 6 || def != 6 || spa != 6 || spd != 6 || spe != 6 || acc != 6 || eva != 6) {
+                BattleHandlerSetStatStageParam *sp = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_STAT_STAGE, monId);
+                if (sp) {
+                    sp->monIndex = tid;
+                    sp->attack = (u8)(12u - atk);
+                    sp->defense = (u8)(12u - def);
+                    sp->specialAttack = (u8)(12u - spa);
+                    sp->specialDefense = (u8)(12u - spd);
+                    sp->speed = (u8)(12u - spe);
+                    sp->accuracy = (u8)(12u - acc);
+                    sp->evasion = (u8)(12u - eva);
+                    BattleHandler_PopWork(flow, sp);
                 }
             }
         }
@@ -1286,14 +1451,16 @@ static void mv_strength_sap(BattleEventItem *item, BattleServerFlow *flow, u8 mo
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
         u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
         BattleMon *t = GetBattleMon(flow, tid);
-        if (t) {
+        if (t && GetBattleMonStat(t, BATTLEMON_ATTACK_STAGE) > 0) {
             u16 heal = (u16)GetBattleMonStat(t, BATTLEMON_ATTACK);
             push_stat_change(flow, monId, tid, 1 /* Atk */, -1, FALSE);
-            BattleHandlerRecoverHPParam *hp = BattleHandler_PushWork(flow, BATTLE_HANDLER_RECOVER_HP, monId);
-            if (hp) {
-                hp->targetIndex = monId;
-                hp->amount = heal;
-                BattleHandler_PopWork(flow, hp);
+            if (BattleHandler_Result(flow) != 0) {
+                BattleHandlerRecoverHPParam *hp = BattleHandler_PushWork(flow, BATTLE_HANDLER_RECOVER_HP, monId);
+                if (hp) {
+                    hp->targetIndex = monId;
+                    hp->amount = heal;
+                    BattleHandler_PopWork(flow, hp);
+                }
             }
         }
     }
@@ -1313,22 +1480,10 @@ static const BattleEventHandlerEntry sMvShoreUp[] = {
     { BATTLE_EVENT_CALCULATION_MOVE_HEAL, mv_shore_up },
 };
 
-static void mv_pivot_switch(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u16 mid = BattleEventItem_GetSubID(item);
-        if (mid == 575u /* Parting Shot */) {
-            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-            push_stat_change(flow, monId, tid, 1 /* Atk */, -1, FALSE);
-            push_stat_change(flow, monId, tid, 3 /* SpA */, -1, FALSE);
-        } else if (mid == 881u /* Chilly Reception */) {
-            BattleHandlerChangeWeatherParam *wp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_WEATHER, monId);
-            if (wp) {
-                wp->weather = BTL_WEATHER_HAIL;
-                wp->duration = 5;
-                BattleHandler_PopWork(flow, wp);
-            }
-        }
+static void mv_flip_turn_switch(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId &&
+        BattleServerFlow_HasReserveMon(flow, monId) && ServerControl_TrySetOnceFlag(flow)) {
         BattleHandlerSwitchParam *sp = BattleHandler_PushWork(flow, BATTLE_HANDLER_SWITCH, monId);
         if (sp) {
             sp->monIndex = monId;
@@ -1336,15 +1491,52 @@ static void mv_pivot_switch(BattleEventItem *item, BattleServerFlow *flow, u8 mo
         }
     }
 }
-static const BattleEventHandlerEntry sMvPivot[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END,           mv_pivot_switch },
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE,           mv_pivot_switch },
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_pivot_switch },
+static void mv_parting_shot(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
+        push_stat_change(flow, monId, tid, 1 /* Atk */, -1, FALSE);
+        push_stat_change(flow, monId, tid, 3 /* SpA */, -1, FALSE);
+        if (BattleServerFlow_HasReserveMon(flow, monId)) {
+            BattleHandlerSwitchParam *sp = BattleHandler_PushWork(flow, BATTLE_HANDLER_SWITCH, monId);
+            if (sp) {
+                sp->monIndex = monId;
+                BattleHandler_PopWork(flow, sp);
+            }
+        }
+    }
+}
+static void mv_chilly_reception(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+        BattleHandlerChangeWeatherParam *wp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_WEATHER, monId);
+        if (wp) {
+            wp->weather = BTL_WEATHER_HAIL;
+            wp->duration = 5;
+            BattleHandler_PopWork(flow, wp);
+        }
+        if (BattleServerFlow_HasReserveMon(flow, monId)) {
+            BattleHandlerSwitchParam *sp = BattleHandler_PushWork(flow, BATTLE_HANDLER_SWITCH, monId);
+            if (sp) {
+                sp->monIndex = monId;
+                BattleHandler_PopWork(flow, sp);
+            }
+        }
+    }
+}
+static const BattleEventHandlerEntry sMvFlipTurn[] = {
+    { 0x86, mv_flip_turn_switch },
+};
+static const BattleEventHandlerEntry sMvPartingShot[] = {
+    { BATTLE_EVENT_UNCATEGORIZED_MOVE, mv_parting_shot },
+};
+static const BattleEventHandlerEntry sMvChillyReception[] = {
+    { BATTLE_EVENT_UNCATEGORIZED_MOVE, mv_chilly_reception },
 };
 
 static void mv_snowscape(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId && GetWeather(flow) != BTL_WEATHER_HAIL) {
         BattleHandlerChangeWeatherParam *wp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_WEATHER, monId);
         if (wp) {
             wp->weather = BTL_WEATHER_HAIL;
@@ -1354,12 +1546,12 @@ static void mv_snowscape(BattleEventItem *item, BattleServerFlow *flow, u8 monId
     }
 }
 static const BattleEventHandlerEntry sMvSnowscape[] = {
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_snowscape },
+    { BATTLE_EVENT_FIELD_EFFECT_MOVE, mv_snowscape },
 };
 
 static void mv_self_half_recoil(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
         BattleMon *m = GetBattleMon(flow, monId);
         if (m && !IsFainted(m)) {
             u16 dmg = (u16)((m->core.maxHP + 1u) / 2u);
@@ -1398,16 +1590,21 @@ static void mv_setup_special(BattleEventItem *item, BattleServerFlow *flow, u8 m
             if (monId < 24 && (sNoRetreatMask & (1u << monId)) != 0u) return;
             if (monId < 24) sNoRetreatMask |= (1u << monId);
             for (u8 st = 1; st <= 5; st++) push_stat_change(flow, monId, monId, st, 1, FALSE);
-            push_set_msg1(flow, MSG18_NO_RETREAT, monId);
-        } else if (mid == 837u /* Victory Dance */) {
-            push_stat_change(flow, monId, monId, 1, 1, FALSE);
-            push_stat_change(flow, monId, monId, 2, 1, FALSE);
-            push_stat_change(flow, monId, monId, 5, 1, FALSE);
+            if (!CheckCondition(m, CONDITION_MEAN_LOOK)) {
+                BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
+                if (cp) {
+                    cp->condition = CONDITION_MEAN_LOOK;
+                    cp->value = MakeConditionPermanent();
+                    cp->targetIndex = monId;
+                    BattleHandler_PopWork(flow, cp);
+                }
+            }
+            push_handler_set_msg1(flow, monId, MSG18_NO_RETREAT, monId);
         }
     }
 }
 static const BattleEventHandlerEntry sMvSetupSpecial[] = {
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_setup_special },
+    { BATTLE_EVENT_UNCATEGORIZED_MOVE, mv_setup_special },
 };
 
 static void mv_protect_bypass(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -1433,7 +1630,7 @@ static void mv_triple_axel_hits(BattleEventItem *item, BattleServerFlow *flow, u
     (void)item; (void)flow; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
         BattleEventVar_RewriteValue(0x42, 1); /* check accuracy each hit */
-        BattleEventVar_RewriteValue(BATTLE_EVAR_MAX_HITS, 3);
+        BattleEventVar_RewriteValue(BATTLE_EVAR_HIT_COUNT, 3);
     }
 }
 static const BattleEventHandlerEntry sMvTripleAxel[] = {
@@ -1445,7 +1642,7 @@ static void mv_population_bomb_hits(BattleEventItem *item, BattleServerFlow *flo
     (void)item; (void)flow; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
         BattleEventVar_RewriteValue(0x42, 1); /* check accuracy each hit */
-        BattleEventVar_RewriteValue(BATTLE_EVAR_MAX_HITS, 10);
+        BattleEventVar_RewriteValue(BATTLE_EVAR_HIT_COUNT, 10);
     }
 }
 static const BattleEventHandlerEntry sMvPopulationBomb[] = {
@@ -1460,37 +1657,30 @@ static void mv_scale_shot_after(BattleEventItem *item, BattleServerFlow *flow, u
     }
 }
 static const BattleEventHandlerEntry sMvScaleShot[] = {
-    { BATTLE_EVENT_AFTER_MOVE, mv_scale_shot_after },
+    { 0x84, mv_scale_shot_after },
 };
 
 static void mv_geomancy_charge(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        BattleHandlerMessageParam *msg = BattleHandler_PushWork(flow, BATTLE_HANDLER_MESSAGE, monId);
-        if (msg) {
-            BattleHandler_StringSetup(&msg->string, 2, 0x229);
-            BattleHandler_AddArg(&msg->string, monId);
-            BattleHandler_PopWork(flow, msg);
-        }
-    }
-}
-static void mv_geomancy_boost(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        push_stat_change(flow, monId, monId, 3 /* SpA */, 2, FALSE);
-        push_stat_change(flow, monId, monId, 4 /* SpD */, 2, FALSE);
-        push_stat_change(flow, monId, monId, 5 /* Spe */, 2, FALSE);
+        push_handler_set_msg1(flow, monId, MSG18_GEOMANCY_CHARGE, monId);
     }
 }
 static const BattleEventHandlerEntry sMvGeomancy[] = {
-    { BATTLE_EVENT_CHARGE_START,                 mv_geomancy_charge },
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_geomancy_boost },
+    { BATTLE_EVENT_CHARGE_START, mv_geomancy_charge },
 };
 
 static void mv_electro_shot_skip(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId && GetWeather(flow) == BTL_WEATHER_RAIN) {
         BattleEventVar_RewriteValue(BATTLE_EVAR_FLAG, 1);
+    }
+}
+static void mv_electro_shot_charge(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+        push_handler_set_msg1(flow, monId, MSG18_ELECTRO_SHOT_CHARGE, monId);
+        push_stat_change(flow, monId, monId, 3 /* SpA */, 1, FALSE);
     }
 }
 static void mv_electro_shot_spa(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -1501,100 +1691,99 @@ static void mv_electro_shot_spa(BattleEventItem *item, BattleServerFlow *flow, u
 }
 static const BattleEventHandlerEntry sMvElectroShot[] = {
     { BATTLE_EVENT_CHECK_CHARGE_SKIP, mv_electro_shot_skip },
-    { BATTLE_EVENT_CHARGE_START,      mv_electro_shot_spa },
+    { BATTLE_EVENT_CHARGE_START,      mv_electro_shot_charge },
     { BATTLE_EVENT_CHARGE_SKIP_FIXED, mv_electro_shot_spa },
 };
 
 static void mv_glaive_rush_after(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)flow; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId && monId < 24) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId && monId < 24) {
         sGlaiveRushMask |= (1u << monId);
     }
 }
-static void mv_glaive_rush_no_miss(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)flow; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId && monId < 24 &&
-        (sGlaiveRushMask & (1u << monId)) != 0u) {
-        BattleEventVar_RewriteValue(BATTLE_EVAR_FLAG, 1);
-    }
-}
 static const BattleEventHandlerEntry sMvGlaiveRush[] = {
-    { BATTLE_EVENT_AFTER_MOVE,          mv_glaive_rush_after },
-    { BATTLE_EVENT_SKIP_ACCURACY_CHECK, mv_glaive_rush_no_miss },
+    { BATTLE_EVENT_AFTER_MOVE, mv_glaive_rush_after },
 };
 
 static void mv_syrup_bomb(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        if (tid < 24 && sSyrupBombTurns[tid] == 0) {
-            sSyrupBombTurns[tid] = 3;
-            push_set_msg1(flow, MSG18_SYRUP_BOMB_START, tid);
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (tid < 24 && t && !IsFainted(t) && sSyrupBombTurns[tid] == 0) {
+                sSyrupBombTurns[tid] = 3;
+                push_set_msg1(flow, MSG18_SYRUP_BOMB_START, tid);
+            }
         }
     }
 }
 static const BattleEventHandlerEntry sMvSyrupBomb[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_syrup_bomb },
+    { 0x83, mv_syrup_bomb },
 };
 
 static void mv_psychic_noise(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        BattleMon *t = GetBattleMon(flow, tid);
-        if (t && !IsFainted(t) && !CheckCondition(t, CONDITION_HEAL_BLOCK)) {
-            BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
-            if (cp) {
-                cp->condition = CONDITION_HEAL_BLOCK;
-                cp->value = SetConditionTurns(2);
-                cp->targetIndex = tid;
-                BattleHandler_PopWork(flow, cp);
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (t && !IsFainted(t) && !CheckCondition(t, CONDITION_HEAL_BLOCK)) {
+                BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
+                if (cp) {
+                    cp->condition = CONDITION_HEAL_BLOCK;
+                    cp->value = SetConditionTurns(2);
+                    cp->targetIndex = tid;
+                    BattleHandler_PopWork(flow, cp);
+                }
             }
         }
     }
 }
 static const BattleEventHandlerEntry sMvPsychicNoise[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_psychic_noise },
+    { 0x83, mv_psychic_noise },
 };
 
 static void mv_core_enforcer(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        BattleMon *t = GetBattleMon(flow, tid);
-        if (t && !IsFainted(t) && GetTurnFlag(t, 1) && !CheckCondition(t, CONDITION_GASTRO_ACID)) {
-            BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
-            if (cp) {
-                cp->condition = CONDITION_GASTRO_ACID;
-                cp->value = MakeConditionPermanent();
-                cp->targetIndex = tid;
-                BattleHandler_PopWork(flow, cp);
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (t && !IsFainted(t) && GetTurnFlag(t, 1) && !CheckCondition(t, CONDITION_GASTRO_ACID)) {
+                BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
+                if (cp) {
+                    cp->condition = CONDITION_GASTRO_ACID;
+                    cp->value = MakeConditionPermanent();
+                    cp->targetIndex = tid;
+                    BattleHandler_PopWork(flow, cp);
+                }
             }
         }
     }
 }
 static const BattleEventHandlerEntry sMvCoreEnforcer[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_core_enforcer },
+    { 0x83, mv_core_enforcer },
 };
 
 static void mv_darkest_lariat_def(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)work;
+    (void)item; (void)flow; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        BattleMon *t = GetBattleMon(flow, (u8)BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER));
-        if (t) {
-            BattleEventVar_RewriteValue(BATTLE_EVAR_DEFENSE, (u32)RawBattleMonStat(t, BATTLEMON_DEFENSE));
-        }
+        BattleEventVar_RewriteValue(BATTLE_EVAR_FLAG, 1); /* ignore target defense stages */
     }
 }
 static void mv_darkest_lariat_acc(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)flow; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        BattleEventVar_RewriteValue(0x4B, 1); /* ignore target evasion stage */
+        BattleEventVar_RewriteValue(0x4b, 1); /* ignore target evasion stage */
     }
 }
 static const BattleEventHandlerEntry sMvDarkestLariat[] = {
-    { BATTLE_EVENT_TARGET_DEFENSE,    mv_darkest_lariat_def },
-    { BATTLE_EVENT_GET_MOVE_ACCURACY, mv_darkest_lariat_acc },
+    { BATTLE_EVENT_DECIDE_DEFENSE_STAT, mv_darkest_lariat_def },
+    { BATTLE_EVENT_CHECK_HIT,           mv_darkest_lariat_acc },
 };
 
 static void mv_pollen_puff_check(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -1625,34 +1814,21 @@ static const BattleEventHandlerEntry sMvPollenPuff[] = {
 };
 
 static void mv_floral_healing(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        BattleMon *t = GetBattleMon(flow, tid);
-        if (t && !IsFainted(t) && t->core.hp < t->core.maxHP) {
-            u32 heal = (sTerrainKind == BB2_TERRAIN_GRASSY)
-                ? ((u32)t->core.maxHP * 2u + 1u) / 3u
-                : ((u32)t->core.maxHP + 1u) / 2u;
-            if (heal == 0) heal = 1;
-            BattleHandlerRecoverHPParam *hp = BattleHandler_PushWork(flow, BATTLE_HANDLER_RECOVER_HP, monId);
-            if (hp) {
-                hp->targetIndex = tid;
-                hp->amount = (u16)heal;
-                BattleHandler_PopWork(flow, hp);
-            }
-        }
+    (void)item; (void)flow; (void)monId; (void)work;
+    if (sTerrainKind == BB2_TERRAIN_GRASSY) {
+        BattleEventVar_RewriteValue(BATTLE_EVAR_RATIO, 0x0AAC /* 2/3 */);
     }
 }
 static const BattleEventHandlerEntry sMvFloralHealing[] = {
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE, mv_floral_healing },
+    { BATTLE_EVENT_CALCULATION_MOVE_HEAL, mv_floral_healing },
 };
 
 static void mv_stuff_cheeks_fail(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
         BattleMon *m = GetBattleMon(flow, monId);
         if (!m || !PML_ItemIsBerry(GetBattleMonHeldItem(m))) {
-            BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_FLAG, 1);
+            BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_CAUSE, 0x1a);
         }
     }
 }
@@ -1673,8 +1849,8 @@ static void mv_stuff_cheeks_use(BattleEventItem *item, BattleServerFlow *flow, u
     }
 }
 static const BattleEventHandlerEntry sMvStuffCheeks[] = {
-    { BATTLE_EVENT_CHECK_MOVE_FAIL,              mv_stuff_cheeks_fail },
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_stuff_cheeks_use },
+    { BATTLE_EVENT_CHECK_MOVE_FAIL_LATE, mv_stuff_cheeks_fail },
+    { BATTLE_EVENT_UNCATEGORIZED_MOVE,   mv_stuff_cheeks_use },
 };
 
 static void mv_tar_shot(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -1709,67 +1885,63 @@ static const BattleEventHandlerEntry sMvSpeedSwap[] = {
     { BATTLE_EVENT_UNCATEGORIZED_MOVE, mv_speed_swap },
 };
 
-static void mv_decorate(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        push_stat_change(flow, monId, tid, 1 /* Atk */, 2, FALSE);
-        push_stat_change(flow, monId, tid, 3 /* SpA */, 2, FALSE);
+static void apply_mean_look_trap(BattleServerFlow *flow, u8 monId, u8 targetId, u8 dependMonId) {
+    BattleMon *t = GetBattleMon(flow, targetId);
+    if (t && !IsFainted(t) && !CheckCondition(t, CONDITION_MEAN_LOOK)) {
+        BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
+        if (cp) {
+            cp->condition = CONDITION_MEAN_LOOK;
+            cp->value = MakeConditionDependPokemon(dependMonId);
+            cp->targetIndex = targetId;
+            BattleHandler_PopWork(flow, cp);
+        }
     }
 }
-static const BattleEventHandlerEntry sMvDecorate[] = {
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE, mv_decorate },
-};
-
-static void mv_trapping_effect(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+static void mv_trap_damage(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
         u16 mid = BattleEventItem_GetSubID(item);
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        BattleMon *t = GetBattleMon(flow, tid);
-        if (t && !IsFainted(t) && !CheckCondition(t, CONDITION_MEAN_LOOK)) {
-            BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
-            if (cp) {
-                cp->condition = CONDITION_MEAN_LOOK;
-                cp->value = MakeConditionDependPokemon(monId);
-                cp->targetIndex = tid;
-                BattleHandler_PopWork(flow, cp);
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            apply_mean_look_trap(flow, monId, tid, monId);
+            if (mid == 746u /* Jaw Lock */) {
+                apply_mean_look_trap(flow, monId, monId, tid);
             }
         }
-        if (mid == 746u /* Jaw Lock */) {
-            BattleMon *m = GetBattleMon(flow, monId);
-            if (m && !IsFainted(m) && !CheckCondition(m, CONDITION_MEAN_LOOK)) {
-                BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
-                if (cp) {
-                    cp->condition = CONDITION_MEAN_LOOK;
-                    cp->value = MakeConditionDependPokemon(tid);
-                    cp->targetIndex = monId;
-                    BattleHandler_PopWork(flow, cp);
-                }
-            }
-        } else if (mid == 753u /* Octolock */ && tid < 24) {
+    }
+}
+static void mv_octolock(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
+        BattleMon *t = GetBattleMon(flow, tid);
+        if (t && !IsFainted(t) && tid < 24 && (sOctolockMask & (1u << tid)) == 0u) {
+            apply_mean_look_trap(flow, monId, tid, monId);
             sOctolockMask |= (1u << tid);
         }
     }
 }
-static const BattleEventHandlerEntry sMvTrap[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, mv_trapping_effect },
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE, mv_trapping_effect },
+static const BattleEventHandlerEntry sMvTrapDamage[] = {
+    { 0x83, mv_trap_damage },
+};
+static const BattleEventHandlerEntry sMvOctolock[] = {
+    { BATTLE_EVENT_UNCATEGORIZED_MOVE, mv_octolock },
 };
 
 static void mv_strip_type_fail(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
         u8 req = (BattleEventItem_GetSubID(item) == 682u) ? TYPE_FIRE : TYPE_ELECTRIC;
         BattleMon *m = GetBattleMon(flow, monId);
         if (!m || !DoesMonHaveType(m, req)) {
-            BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_FLAG, 1);
+            BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_CAUSE, 0x1a);
         }
     }
 }
 static void mv_strip_type_after(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
         u8 req = (BattleEventItem_GetSubID(item) == 682u) ? TYPE_FIRE : TYPE_ELECTRIC;
         BattleMon *m = GetBattleMon(flow, monId);
         if (m && DoesMonHaveType(m, req)) {
@@ -1788,31 +1960,24 @@ static void mv_strip_type_after(BattleEventItem *item, BattleServerFlow *flow, u
     }
 }
 static const BattleEventHandlerEntry sMvStripType[] = {
-    { BATTLE_EVENT_CHECK_MOVE_FAIL, mv_strip_type_fail },
-    { BATTLE_EVENT_AFTER_MOVE,      mv_strip_type_after },
+    { BATTLE_EVENT_CHECK_MOVE_FAIL_LATE, mv_strip_type_fail },
+    { BATTLE_EVENT_AFTER_MOVE,           mv_strip_type_after },
 };
 
 static void mv_laser_focus_use(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)flow; (void)work;
+    (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId && monId < 24) {
         sLaserFocusMask |= (1u << monId);
-    }
-}
-static void mv_laser_focus_crit(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)flow; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId && monId < 24 &&
-        (sLaserFocusMask & (1u << monId)) != 0u) {
-        BattleEventVar_RewriteValue(BATTLE_EVAR_CRITICAL_STAGE, 4);
+        push_handler_set_msg1(flow, monId, MSG18_LASER_FOCUS, monId);
     }
 }
 static const BattleEventHandlerEntry sMvLaserFocus[] = {
-    { BATTLE_EVENT_UNCATEGORIZED_MOVE_NO_TARGET, mv_laser_focus_use },
-    { BATTLE_EVENT_CHECK_CRITICAL,               mv_laser_focus_crit },
+    { BATTLE_EVENT_UNCATEGORIZED_MOVE, mv_laser_focus_use },
 };
 
 static void mv_aura_wheel_type(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
         BattleMon *m = GetBattleMon(flow, monId);
         if (m && m->core.species == 890u /* Morpeko */ && m->form == 1u) {
             BattleEventVar_RewriteValue(BATTLE_EVAR_MOVE_TYPE, TYPE_DARK);
@@ -1825,7 +1990,7 @@ static const BattleEventHandlerEntry sMvAuraWheel[] = {
 
 static void mv_ivy_cudgel_type(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
         BattleMon *m = GetBattleMon(flow, monId);
         if (m && m->core.species == 1051u /* Ogerpon */) {
             u8 t = TYPE_GRASS;
@@ -1850,10 +2015,6 @@ BOOL bb2_move_add_extra_item(BattleMon *mon, u16 move, u32 subPriority) {
     case 818u: /* Surging Strikes */
     case 870u: /* Flower Trick */
         tbl = sMvAlwaysCrit; cnt = NELEMS(sMvAlwaysCrit); break;
-    case 573u: /* Freeze-Dry */
-        tbl = sMvFreezeDry; cnt = NELEMS(sMvFreezeDry); break;
-    case 560u: /* Flying Press */
-        tbl = sMvFlyingPress; cnt = NELEMS(sMvFlyingPress); break;
     case 614u: /* Thousand Arrows */
         tbl = sMvThousandArrows; cnt = NELEMS(sMvThousandArrows); break;
     case 776u: /* Body Press */
@@ -1908,8 +2069,9 @@ BOOL bb2_move_add_extra_item(BattleMon *mon, u16 move, u32 subPriority) {
     case 678u: /* Psychic Terrain */
         tbl = sMvTerrainSetter; cnt = NELEMS(sMvTerrainSetter); break;
     case 798u: /* Steel Roller */
+        tbl = sMvSteelRoller; cnt = NELEMS(sMvSteelRoller); break;
     case 861u: /* Ice Spinner */
-        tbl = sMvTerrainClearer; cnt = NELEMS(sMvTerrainClearer); break;
+        tbl = sMvIceSpinner; cnt = NELEMS(sMvIceSpinner); break;
     case 803u: /* Grassy Glide */
         tbl = sMvGrassyGlide; cnt = NELEMS(sMvGrassyGlide); break;
     case 797u: /* Expanding Force */
@@ -1926,8 +2088,9 @@ BOOL bb2_move_add_extra_item(BattleMon *mon, u16 move, u32 subPriority) {
     case 873u: /* Raging Bull */
         tbl = sMvScreenBreak; cnt = NELEMS(sMvScreenBreak); break;
     case 866u: /* Mortal Spin */
+        tbl = sMvMortalSpin; cnt = NELEMS(sMvMortalSpin); break;
     case 882u: /* Tidy Up */
-        tbl = sMvHazardClear; cnt = NELEMS(sMvHazardClear); break;
+        tbl = sMvTidyUp; cnt = NELEMS(sMvTidyUp); break;
     case 830u: /* Stone Axe */
     case 845u: /* Ceaseless Edge */
         tbl = sMvHazardAttack; cnt = NELEMS(sMvHazardAttack); break;
@@ -1946,9 +2109,11 @@ BOOL bb2_move_add_extra_item(BattleMon *mon, u16 move, u32 subPriority) {
     case 659u: /* Shore Up */
         tbl = sMvShoreUp; cnt = NELEMS(sMvShoreUp); break;
     case 575u: /* Parting Shot */
+        tbl = sMvPartingShot; cnt = NELEMS(sMvPartingShot); break;
     case 812u: /* Flip Turn */
+        tbl = sMvFlipTurn; cnt = NELEMS(sMvFlipTurn); break;
     case 881u: /* Chilly Reception */
-        tbl = sMvPivot; cnt = NELEMS(sMvPivot); break;
+        tbl = sMvChillyReception; cnt = NELEMS(sMvChillyReception); break;
     case 883u: /* Snowscape */
         tbl = sMvSnowscape; cnt = NELEMS(sMvSnowscape); break;
     case 720u: /* Mind Blown */
@@ -1957,7 +2122,6 @@ BOOL bb2_move_add_extra_item(BattleMon *mon, u16 move, u32 subPriority) {
         tbl = sMvSelfHalfRecoil; cnt = NELEMS(sMvSelfHalfRecoil); break;
     case 748u: /* No Retreat */
     case 775u: /* Clangorous Soul */
-    case 837u: /* Victory Dance */
     case 868u: /* Fillet Away */
         tbl = sMvSetupSpecial; cnt = NELEMS(sMvSetupSpecial); break;
     case 593u: /* Hyperspace Hole */
@@ -1995,13 +2159,12 @@ BOOL bb2_move_add_extra_item(BattleMon *mon, u16 move, u32 subPriority) {
         tbl = sMvTarShot; cnt = NELEMS(sMvTarShot); break;
     case 683u: /* Speed Swap */
         tbl = sMvSpeedSwap; cnt = NELEMS(sMvSpeedSwap); break;
-    case 777u: /* Decorate */
-        tbl = sMvDecorate; cnt = NELEMS(sMvDecorate); break;
     case 662u: /* Spirit Shackle */
     case 677u: /* Anchor Shot */
     case 746u: /* Jaw Lock */
+        tbl = sMvTrapDamage; cnt = NELEMS(sMvTrapDamage); break;
     case 753u: /* Octolock */
-        tbl = sMvTrap; cnt = NELEMS(sMvTrap); break;
+        tbl = sMvOctolock; cnt = NELEMS(sMvOctolock); break;
     case 682u: /* Burn Up */
     case 892u: /* Double Shock */
         tbl = sMvStripType; cnt = NELEMS(sMvStripType); break;
@@ -2130,15 +2293,18 @@ BattleEventItem *bb2_item_add_extra_item_gen69(BattleMon *mon, u16 itemId, u8 mo
 static void ab_protean(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 mtype = (u8)BattleEventVar_GetValue(BATTLE_EVAR_MOVE_TYPE);
+        u16 mid = (u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE);
+        u8 mtype = PML_MoveGetType(mid);
         BattleMon *m = GetBattleMon(flow, monId);
         if (m && mtype < BB2_TYPE_NULL && !DoesMonHaveType(m, mtype)) {
+            BattleHandler_PushRun(flow, BATTLE_HANDLER_ABILITY_POPUP_ADD, monId);
             BattleHandlerChangeTypeParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_TYPE, monId);
             if (p) {
                 p->monIndex = monId;
                 p->type = PokemonTypePair_MakeMonotype(mtype);
                 BattleHandler_PopWork(flow, p);
             }
+            BattleHandler_PushRun(flow, BATTLE_HANDLER_ABILITY_POPUP_REMOVE, monId);
         }
     }
 }
@@ -2190,7 +2356,7 @@ static const BattleEventHandlerEntry sAbMoveClass15x[] = {
 static void ab_gale_wings(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId &&
-        BattleEventVar_GetValue(BATTLE_EVAR_MOVE_TYPE) == TYPE_FLYING) {
+        PML_MoveGetType((u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE)) == TYPE_FLYING) {
         BattleMon *m = GetBattleMon(flow, monId);
         if (m && m->core.hp == m->core.maxHP) {
             BattleEventVar_RewriteValue(BATTLE_EVAR_MOVE_PRIORITY,
@@ -2299,17 +2465,29 @@ static const BattleEventHandlerEntry sAbTypePowerBoost[] = {
 static void ab_surge_in(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
+        BattleMon *m = GetBattleMon(flow, monId);
+        if (!m || IsFainted(m)) return;
         u16 ab = BattleEventItem_GetSubID(item);
         Bb2TerrainKind k = BB2_TERRAIN_ELECTRIC;
         if (ab == 227u) k = BB2_TERRAIN_PSYCHIC;
         else if (ab == 228u) k = BB2_TERRAIN_MISTY;
-        else if (ab == 229u || ab == 269u) k = BB2_TERRAIN_GRASSY;
-        bb2_terrain_set(flow, k, monId);
+        else if (ab == 229u) k = BB2_TERRAIN_GRASSY;
+        bb2_terrain_set_ex(flow, k, monId, TRUE);
     }
 }
 static const BattleEventHandlerEntry sAbSurge[] = {
     { BATTLE_EVENT_MEMBER_IN,            ab_surge_in },
     { BATTLE_EVENT_CHANGE_ABILITY_AFTER, ab_surge_in },
+};
+
+static void ab_seed_sower(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) == monId) {
+        bb2_terrain_set_ex(flow, BB2_TERRAIN_GRASSY, monId, TRUE);
+    }
+}
+static const BattleEventHandlerEntry sAbSeedSower[] = {
+    { BATTLE_EVENT_DAMAGE_REACTION, ab_seed_sower },
 };
 
 static void ab_entry_stat_boost(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -2448,7 +2626,11 @@ static const BattleEventHandlerEntry sAbPurifyingSalt[] = {
 static void ab_supreme_overlord_in(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
-        if (count_fainted_allies(flow, monId) > 0) push_std_msg(flow, MSG19_SUPREME_OVERLORD);
+        BattleMon *m = GetBattleMon(flow, monId);
+        if (!m || IsFainted(m)) return;
+        if (count_fainted_allies(flow, monId) > 0) {
+            push_ability_std_msg(flow, monId, MSG19_SUPREME_OVERLORD);
+        }
     }
 }
 static void ab_supreme_overlord_pow(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -2469,34 +2651,51 @@ static const BattleEventHandlerEntry sAbSupremeOverlord[] = {
 static void ab_ko_stat_boost(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        BattleMon *t = GetBattleMon(flow, tid);
-        if (t && IsFainted(t)) {
-            u16 ab = BattleEventItem_GetSubID(item);
-            u8 stat = 1;
-            if (ab == 220u /* Soul-Heart */ || ab == 265u /* Grim Neigh */ ||
-                ab == 267u /* As One (Grim Neigh) */ || ab == 407u /* Soul Engine */) {
-                stat = 3; /* SpA */
-            } else if (ab == 224u /* Beast Boost */ || ab == 312u /* Eelevate */) {
-                stat = find_highest_raw_stat(GetBattleMon(flow, monId));
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (t && IsFainted(t)) {
+                u16 ab = BattleEventItem_GetSubID(item);
+                u8 stat = 1;
+                if (ab == 265u /* Grim Neigh */ || ab == 267u /* As One (Grim Neigh) */ ||
+                    ab == 407u /* Soul Engine */) {
+                    stat = 3; /* SpA */
+                } else if (ab == 224u /* Beast Boost */ || ab == 312u /* Eelevate */) {
+                    stat = find_highest_raw_stat(GetBattleMon(flow, monId));
+                }
+                push_stat_change(flow, monId, monId, stat, 1, TRUE);
             }
-            push_stat_change(flow, monId, monId, stat, 1, TRUE);
         }
     }
 }
 static const BattleEventHandlerEntry sAbKoBoost[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, ab_ko_stat_boost },
+    { 0x83, ab_ko_stat_boost },
+};
+
+static void ab_soul_heart(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    u8 faintedId = (u8)BattleEventVar_GetValue(BATTLE_EVAR_MON);
+    BattleMon *m = GetBattleMon(flow, monId);
+    if (faintedId != monId && m && !IsFainted(m)) {
+        push_stat_change(flow, monId, monId, 3 /* SpA */, 1, TRUE);
+    }
+}
+static const BattleEventHandlerEntry sAbSoulHeart[] = {
+    { BATTLE_EVENT_BEFORE_FAINT, ab_soul_heart },
 };
 
 static void ab_orichalcum_hadron_in(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
+        BattleMon *m = GetBattleMon(flow, monId);
+        if (!m || IsFainted(m)) return;
         u16 ab = BattleEventItem_GetSubID(item);
         if (ab == 288u /* Orichalcum Pulse */) {
             BattleHandlerChangeWeatherParam *wp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_WEATHER, monId);
-            if (wp) { wp->weather = BTL_WEATHER_SUN; wp->duration = 5; BattleHandler_PopWork(flow, wp); }
+            if (wp) { wp->popup = 1; wp->weather = BTL_WEATHER_SUN; wp->duration = 5; BattleHandler_PopWork(flow, wp); }
         } else if (ab == 289u /* Hadron Engine */) {
-            bb2_terrain_set(flow, BB2_TERRAIN_ELECTRIC, monId);
+            bb2_terrain_set_ex(flow, BB2_TERRAIN_ELECTRIC, monId, TRUE);
         }
     }
 }
@@ -2521,7 +2720,7 @@ static const BattleEventHandlerEntry sAbOrichalcumHadron[] = {
 
 static void ab_dragonize_type(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)flow; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId &&
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId &&
         BattleEventVar_GetValue(BATTLE_EVAR_MOVE_TYPE) == TYPE_NORMAL) {
         BattleEventVar_RewriteValue(BATTLE_EVAR_MOVE_TYPE, TYPE_DRAGON);
     }
@@ -2604,10 +2803,12 @@ static const BattleEventHandlerEntry sAbPastelVeil[] = {
 
 static void ab_cheek_pouch(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId &&
-        PML_ItemIsBerry((u16)BattleEventVar_GetValue(BATTLE_EVAR_ITEM))) {
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
         BattleMon *m = GetBattleMon(flow, monId);
-        if (m && !IsFainted(m) && m->core.hp < m->core.maxHP) {
+        if (!m || IsFainted(m) || m->core.hp >= m->core.maxHP) return;
+        u16 used = GetBattleMonHeldItem(m);
+        if (used == 0u) used = GetConsumedItem(m);
+        if (PML_ItemIsBerry(used)) {
             BattleHandlerRecoverHPParam *hp = BattleHandler_PushWork(flow, BATTLE_HANDLER_RECOVER_HP, monId);
             if (hp) {
                 hp->popup = 1;
@@ -2626,20 +2827,24 @@ static void ab_magician(BattleEventItem *item, BattleServerFlow *flow, u8 monId,
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
         BattleMon *m = GetBattleMon(flow, monId);
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        BattleMon *t = GetBattleMon(flow, tid);
-        if (m && t && !IsFainted(m) && GetBattleMonHeldItem(m) == 0u && GetBattleMonHeldItem(t) != 0u &&
-            !IsItemSwapBlocked(flow, monId, tid)) {
-            u16 stolen = GetBattleMonHeldItem(t);
-            BattleHandlerSetItemParam *p1 = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_ITEM, monId);
-            if (p1) { p1->popup = 1; p1->targetIndex = monId; p1->item = stolen; BattleHandler_PopWork(flow, p1); }
-            BattleHandlerSetItemParam *p2 = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_ITEM, monId);
-            if (p2) { p2->targetIndex = tid; p2->item = 0; BattleHandler_PopWork(flow, p2); }
+        if (!m || IsFainted(m) || GetBattleMonHeldItem(m) != 0u) return;
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (t && GetBattleMonHeldItem(t) != 0u && !IsItemSwapBlocked(flow, monId, tid)) {
+                u16 stolen = GetBattleMonHeldItem(t);
+                BattleHandlerSetItemParam *p1 = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_ITEM, monId);
+                if (p1) { p1->popup = 1; p1->targetIndex = monId; p1->item = stolen; BattleHandler_PopWork(flow, p1); }
+                BattleHandlerSetItemParam *p2 = BattleHandler_PushWork(flow, BATTLE_HANDLER_SET_ITEM, monId);
+                if (p2) { p2->targetIndex = tid; p2->item = 0; BattleHandler_PopWork(flow, p2); }
+                break;
+            }
         }
     }
 }
 static const BattleEventHandlerEntry sAbMagician[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, ab_magician },
+    { 0x83, ab_magician },
 };
 
 static void ab_stance_change(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -2691,7 +2896,7 @@ static void ab_symbiosis(BattleEventItem *item, BattleServerFlow *flow, u8 monId
     }
 }
 static const BattleEventHandlerEntry sAbSymbiosis[] = {
-    { BATTLE_EVENT_USE_ITEM, ab_symbiosis },
+    { BATTLE_EVENT_ITEM_SET_FIXED, ab_symbiosis },
 };
 
 static void ab_hp_threshold_react(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -2705,8 +2910,10 @@ static void ab_hp_threshold_react(BattleEventItem *item, BattleServerFlow *flow,
 
     u16 ab = BattleEventItem_GetSubID(item);
     if (ab == 193u /* Wimp Out */ || ab == 194u /* Emergency Exit */) {
-        BattleHandlerSwitchParam *sp = BattleHandler_PushWork(flow, BATTLE_HANDLER_SWITCH, monId);
-        if (sp) { sp->monIndex = monId; BattleHandler_PopWork(flow, sp); }
+        if (BattleServerFlow_HasReserveMon(flow, monId)) {
+            BattleHandlerSwitchParam *sp = BattleHandler_PushWork(flow, BATTLE_HANDLER_SWITCH, monId);
+            if (sp) { sp->monIndex = monId; BattleHandler_PopWork(flow, sp); }
+        }
     } else if (ab == 201u /* Berserk */) {
         push_stat_change(flow, monId, monId, 3 /* SpA */, 1, TRUE);
     } else if (ab == 271u /* Anger Shell */) {
@@ -2723,8 +2930,7 @@ static const BattleEventHandlerEntry sAbHpThreshold[] = {
 
 static void ab_hp_form_check(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) != monId &&
-        BattleEventVar_GetValue(BATTLE_EVAR_DEFENDER) != monId) return;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) != monId) return;
     BattleMon *m = GetBattleMon(flow, monId);
     if (!m || m->core.transformed || IsFainted(m) || m->core.maxHP == 0) return;
     u16 ab = BattleEventItem_GetSubID(item);
@@ -2787,7 +2993,7 @@ static const BattleEventHandlerEntry sAbLongReach[] = {
 
 static void ab_liquid_voice(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)flow; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId &&
+    if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId &&
         is_sound_move((u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE))) {
         BattleEventVar_RewriteValue(BATTLE_EVAR_MOVE_TYPE, TYPE_WATER);
     }
@@ -3086,6 +3292,18 @@ static void ab_paradox_in(BattleEventItem *item, BattleServerFlow *flow, u8 monI
         try_trigger_paradox(flow, GetBattleMon(flow, monId));
     }
 }
+static void ab_paradox_weather(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    BattleMon *m = GetBattleMon(flow, monId);
+    if (!m || IsFainted(m) || monId >= 24) return;
+    if ((u16)GetBattleMonStat(m, BATTLEMON_EFFECTIVE_ABILITY) == 281u /* Protosynthesis */) {
+        if (bb2_get_weather_with_sun_override(flow, monId, FALSE) != BTL_WEATHER_SUN &&
+            (sParadoxViaBoosterMask & (1u << monId)) == 0u) {
+            sParadoxStat[monId] = 0;
+        }
+        try_trigger_paradox(flow, m);
+    }
+}
 static void ab_paradox_atk(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)flow; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId && monId < 24) {
@@ -3114,7 +3332,7 @@ static void ab_paradox_spe(BattleEventItem *item, BattleServerFlow *flow, u8 mon
 }
 static const BattleEventHandlerEntry sAbParadox[] = {
     { BATTLE_EVENT_MEMBER_IN,            ab_paradox_in },
-    { BATTLE_EVENT_AFTER_WEATHER_CHANGE, ab_paradox_in },
+    { BATTLE_EVENT_AFTER_WEATHER_CHANGE, ab_paradox_weather },
     { BATTLE_EVENT_CHANGE_ABILITY_AFTER, ab_paradox_in },
     { BATTLE_EVENT_ATTACK_POWER,         ab_paradox_atk },
     { BATTLE_EVENT_TARGET_DEFENSE,       ab_paradox_def },
@@ -3137,9 +3355,12 @@ static const BattleEventHandlerEntry sAbOpportunist[] = {
 };
 
 static void ab_cud_chew(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
-    (void)item; (void)flow; (void)work;
+    (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId && monId < 24) {
-        u16 used = (u16)BattleEventVar_GetValue(BATTLE_EVAR_ITEM);
+        BattleMon *m = GetBattleMon(flow, monId);
+        if (!m) return;
+        u16 used = GetBattleMonHeldItem(m);
+        if (used == 0u) used = GetConsumedItem(m);
         if (PML_ItemIsBerry(used)) sCudChewBerry[monId] = used;
     }
 }
@@ -3216,8 +3437,9 @@ static void ab_minds_eye_imm(BattleEventItem *item, BattleServerFlow *flow, u8 m
 }
 static void ab_minds_eye_acc(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)flow; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        BattleEventVar_RewriteValue(0x4B, 1); /* ignore evasion */
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId &&
+        BattleEventVar_GetValue(BATTLE_EVAR_EVASION_STAGE) > 6) {
+        BattleEventVar_RewriteValue(BATTLE_EVAR_EVASION_STAGE, 6); /* ignore positive evasion */
     }
 }
 static void ab_minds_eye_stat(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -3230,7 +3452,7 @@ static void ab_minds_eye_stat(BattleEventItem *item, BattleServerFlow *flow, u8 
 }
 static const BattleEventHandlerEntry sAbMindsEye[] = {
     { BATTLE_EVENT_CHECK_TYPE_EFFECTIVENESS, ab_minds_eye_imm },
-    { BATTLE_EVENT_GET_MOVE_ACCURACY,        ab_minds_eye_acc },
+    { BATTLE_EVENT_CHECK_HIT,                ab_minds_eye_acc },
     { BATTLE_EVENT_CHECK_STAT_CHANGE,        ab_minds_eye_stat },
 };
 
@@ -3276,34 +3498,45 @@ static const BattleEventHandlerEntry sAbHospitality[] = {
 
 static void ab_toxic_chain(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
-    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId && BattleRandom(100) < 30u) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        BattleMon *t = GetBattleMon(flow, tid);
-        if (t && !IsFainted(t) && !CheckCondition(t, CONDITION_POISON) &&
-            !DoesMonHaveType(t, TYPE_POISON) && !DoesMonHaveType(t, TYPE_STEEL)) {
-            BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
-            if (cp) {
-                cp->popup = 1;
-                cp->condition = CONDITION_POISON;
-                cp->value = MakeConditionBadlyPoisoned();
-                cp->targetIndex = tid;
-                BattleHandler_PopWork(flow, cp);
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (t && !IsFainted(t) && !CheckCondition(t, CONDITION_POISON) &&
+                !DoesMonHaveType(t, TYPE_POISON) && !DoesMonHaveType(t, TYPE_STEEL) &&
+                BattleRandom(100) < 30u) {
+                BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
+                if (cp) {
+                    cp->popup = 1;
+                    cp->condition = CONDITION_POISON;
+                    cp->value = MakeConditionBadlyPoisoned();
+                    cp->targetIndex = tid;
+                    BattleHandler_PopWork(flow, cp);
+                }
             }
         }
     }
 }
 static const BattleEventHandlerEntry sAbToxicChain[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, ab_toxic_chain },
+    { 0x83, ab_toxic_chain },
 };
 
 static void ab_teraform_zero(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
+        BattleMon *m = GetBattleMon(flow, monId);
+        if (!m || IsFainted(m)) return;
+        BOOL popped = FALSE;
         if (GetWeather(flow) != BTL_WEATHER_NONE) {
             BattleHandlerChangeWeatherParam *wp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_WEATHER, monId);
-            if (wp) { wp->popup = 1; wp->weather = BTL_WEATHER_NONE; wp->duration = 0; BattleHandler_PopWork(flow, wp); }
+            if (wp) { wp->popup = 1; wp->weather = BTL_WEATHER_NONE; wp->duration = 0; BattleHandler_PopWork(flow, wp); popped = TRUE; }
         }
-        bb2_terrain_clear(flow);
+        if (sTerrainKind != BB2_TERRAIN_NONE) {
+            if (!popped) BattleHandler_PushRun(flow, BATTLE_HANDLER_ABILITY_POPUP_ADD, monId);
+            bb2_terrain_clear(flow);
+            if (!popped) BattleHandler_PushRun(flow, BATTLE_HANDLER_ABILITY_POPUP_REMOVE, monId);
+        }
     }
 }
 static const BattleEventHandlerEntry sAbTeraformZero[] = {
@@ -3380,8 +3613,8 @@ static const BattleEventHandlerEntry sAbSpicySpray[] = {
 };
 
 static const BattleEventHandlerEntry sAbEelevate[] = {
-    { BATTLE_EVENT_CHECK_NO_EFFECT_3,  ab_type_immune_absorb },
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, ab_ko_stat_boost },
+    { BATTLE_EVENT_CHECK_NO_EFFECT_3, ab_type_immune_absorb },
+    { 0x83,                           ab_ko_stat_boost },
 };
 
 static void ab_fire_mane(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -3412,16 +3645,18 @@ static const BattleEventHandlerEntry sAbAuraGuard[] = {
 static void ab_canopy_in(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
+        BattleMon *m = GetBattleMon(flow, monId);
+        if (!m || IsFainted(m)) return;
         if (GetWeather(flow) != BTL_WEATHER_NONE) {
             BattleHandlerChangeWeatherParam *wp = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_WEATHER, monId);
             if (wp) { wp->popup = 1; wp->weather = BTL_WEATHER_NONE; wp->duration = 0; BattleHandler_PopWork(flow, wp); }
         }
-        bb2_terrain_set(flow, BB2_TERRAIN_GRASSY, monId);
+        bb2_terrain_set_ex(flow, BB2_TERRAIN_GRASSY, monId, TRUE);
     }
 }
 static void ab_canopy_weather(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)flow; (void)monId; (void)work;
-    BattleEventVar_RewriteValue(BATTLE_EVAR_WEATHER, BTL_WEATHER_NONE);
+    BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_FLAG, 1);
 }
 static const BattleEventHandlerEntry sAbCanopy[] = {
     { BATTLE_EVENT_MEMBER_IN,            ab_canopy_in },
@@ -3494,20 +3729,23 @@ static void ab_stun_shock_pow(BattleEventItem *item, BattleServerFlow *flow, u8 
 static void ab_stun_shock_poison(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId &&
-        bb2_check_effective_contact(flow, (u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE), monId) &&
-        BattleRandom(100) < 30u) {
-        u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1);
-        BattleMon *t = GetBattleMon(flow, tid);
-        if (t && !IsFainted(t) && !CheckCondition(t, CONDITION_POISON) &&
-            !DoesMonHaveType(t, TYPE_POISON) && !DoesMonHaveType(t, TYPE_STEEL)) {
-            BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
-            if (cp) { cp->popup = 1; cp->condition = CONDITION_POISON; cp->value = MakeConditionPermanent(); cp->targetIndex = tid; BattleHandler_PopWork(flow, cp); }
+        bb2_check_effective_contact(flow, (u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE), monId)) {
+        u32 count = (u32)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_COUNT);
+        for (u32 i = 0; i < count; i++) {
+            u8 tid = (u8)BattleEventVar_GetValue(BATTLE_EVAR_TARGET_1 + i);
+            BattleMon *t = GetBattleMon(flow, tid);
+            if (t && !IsFainted(t) && !CheckCondition(t, CONDITION_POISON) &&
+                !DoesMonHaveType(t, TYPE_POISON) && !DoesMonHaveType(t, TYPE_STEEL) &&
+                BattleRandom(100) < 30u) {
+                BattleHandlerAddConditionParam *cp = BattleHandler_PushWork(flow, BATTLE_HANDLER_ADD_CONDITION, monId);
+                if (cp) { cp->popup = 1; cp->condition = CONDITION_POISON; cp->value = MakeConditionPermanent(); cp->targetIndex = tid; BattleHandler_PopWork(flow, cp); }
+            }
         }
     }
 }
 static const BattleEventHandlerEntry sAbStunShock[] = {
-    { BATTLE_EVENT_MOVE_POWER,         ab_stun_shock_pow },
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, ab_stun_shock_poison },
+    { BATTLE_EVENT_MOVE_POWER, ab_stun_shock_pow },
+    { 0x83,                    ab_stun_shock_poison },
 };
 
 static void ab_one_blow_pow(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -3542,8 +3780,8 @@ static void ab_soul_engine_self_drop(BattleEventItem *item, BattleServerFlow *fl
     }
 }
 static const BattleEventHandlerEntry sAbSoulEngine[] = {
-    { BATTLE_EVENT_DAMAGE_PROCESS_END, ab_ko_stat_boost },
-    { BATTLE_EVENT_CHECK_STAT_CHANGE,  ab_soul_engine_self_drop },
+    { 0x83,                           ab_ko_stat_boost },
+    { BATTLE_EVENT_CHECK_STAT_CHANGE, ab_soul_engine_self_drop },
 };
 
 static void ab_underdog(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -3671,18 +3909,26 @@ static const BattleEventHandlerEntry sAbMarker[] = {
 
 /* --- Final 5 Species-Specific Gen 8-9 Abilities (100% 164/164 Coverage) --- */
 
+static void ab_gulp_missile_trigger(BattleServerFlow *flow, u8 monId, u16 mid) {
+    if (mid == 57u /* Surf */ || mid == 291u /* Dive */) {
+        BattleMon *m = GetBattleMon(flow, monId);
+        if (m && !m->core.transformed && m->core.species == 865u /* Cramorant */ && m->form == 0u && !IsFainted(m)) {
+            u8 dstForm = (m->core.hp > m->core.maxHP / 2u) ? 1u /* Gulping */ : 2u /* Gorging */;
+            BattleHandlerChangeFormParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_FORM, monId);
+            if (p) { p->popup = 1; p->monIndex = monId; p->form = dstForm; BattleHandler_PopWork(flow, p); }
+        }
+    }
+}
 static void ab_gulp_missile_move(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)work;
     if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId) {
-        u16 mid = (u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE);
-        if (mid == 57u /* Surf */ || mid == 291u /* Dive */) {
-            BattleMon *m = GetBattleMon(flow, monId);
-            if (m && !m->core.transformed && m->core.species == 865u /* Cramorant */ && m->form == 0u && !IsFainted(m)) {
-                u8 dstForm = (m->core.hp > m->core.maxHP / 2u) ? 1u /* Gulping */ : 2u /* Gorging */;
-                BattleHandlerChangeFormParam *p = BattleHandler_PushWork(flow, BATTLE_HANDLER_CHANGE_FORM, monId);
-                if (p) { p->popup = 1; p->monIndex = monId; p->form = dstForm; BattleHandler_PopWork(flow, p); }
-            }
-        }
+        ab_gulp_missile_trigger(flow, monId, (u16)BattleEventVar_GetValue(BATTLE_EVAR_MOVE));
+    }
+}
+static void ab_gulp_missile_dive_charge(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
+    (void)item; (void)work;
+    if (BattleEventVar_GetValue(BATTLE_EVAR_ATTACKER) == monId && flow && flow->moveParam) {
+        ab_gulp_missile_trigger(flow, monId, flow->moveParam->move);
     }
 }
 static void ab_gulp_missile_hit(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
@@ -3712,7 +3958,8 @@ static void ab_gulp_missile_hit(BattleEventItem *item, BattleServerFlow *flow, u
     }
 }
 static const BattleEventHandlerEntry sAbGulpMissile[] = {
-    { BATTLE_EVENT_AFTER_MOVE,      ab_gulp_missile_move },
+    { BATTLE_EVENT_CHARGE_START,    ab_gulp_missile_dive_charge },
+    { 0x84,                         ab_gulp_missile_move },
     { BATTLE_EVENT_DAMAGE_REACTION, ab_gulp_missile_hit },
 };
 
@@ -3942,8 +4189,9 @@ BattleEventItem *bb2_ability_add_extra_item_gen69(BattleMon *mon, u16 ability, u
     case 227u: /* Psychic Surge */
     case 228u: /* Misty Surge */
     case 229u: /* Grassy Surge */
-    case 269u: /* Seed Sower */
         tbl = sAbSurge; cnt = NELEMS(sAbSurge); break;
+    case 269u: /* Seed Sower */
+        tbl = sAbSeedSower; cnt = NELEMS(sAbSeedSower); break;
     case 234u: /* Intrepid Sword */
     case 235u: /* Dauntless Shield */
         tbl = sAbEntryStatBoost; cnt = NELEMS(sAbEntryStatBoost); break;
@@ -3968,6 +4216,7 @@ BattleEventItem *bb2_ability_add_extra_item_gen69(BattleMon *mon, u16 ability, u
     case 293u: /* Supreme Overlord */
         tbl = sAbSupremeOverlord; cnt = NELEMS(sAbSupremeOverlord); break;
     case 220u: /* Soul-Heart */
+        tbl = sAbSoulHeart; cnt = NELEMS(sAbSoulHeart); break;
     case 224u: /* Beast Boost */
     case 264u: /* Chilling Neigh */
     case 265u: /* Grim Neigh */
