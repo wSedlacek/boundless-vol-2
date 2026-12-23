@@ -5,6 +5,7 @@
 #include "struct_decls.h"
 #include "gfl/heap/heap.h"
 #include "nitro/fx.h"
+#include "bb2_species_ids.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -15,7 +16,6 @@ extern "C" {
  * ============================================================================ */
 
 void bb2_wordset_number_4digit(WordSet *ws, u32 bufId, s32 num, u32 digits, u32 padMode, BOOL halfWidth);
-u16 bb2_dex_get_display_number(u16 internalSpecies);
 void bb2_wordset_dex_number(WordSet *ws, u32 bufId, s32 num, u32 digits, u32 padMode, BOOL halfWidth);
 
 /* Unified 162-slot Pokédex form-slot table */
@@ -23,7 +23,6 @@ s32 bb2_dex_form_slot(u16 species, u16 form);
 u32 bb2_dex_category_msg_id(u16 species, u16 form, u32 stockMsgId);
 u32 bb2_dex_entry_msg_id(u16 species, u16 form, u32 stockMsgId);
 u32 bb2_dex_habitat_file_id(u16 species, u16 form);
-u16 bb2_dex_nat_order_species(u32 natIndex1Based);
 
 /* ============================================================================
  * Dynamic Move Type Resolution (ov207, ov258, ov287, ov288, ov322)

@@ -35,7 +35,7 @@
     onSelect: (value: Value) => void;
   } = $props();
   const edition = $derived(kind === 'edition');
-  const mobile = new MediaQuery('(max-width: 720px)');
+  const mobile = new MediaQuery('(max-width: 760px)');
 </script>
 
 {#snippet details(option: Option)}

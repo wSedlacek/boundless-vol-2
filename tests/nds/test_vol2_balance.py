@@ -14,7 +14,7 @@ from pathlib import Path
 
 from tools.vol2.team_design import combinations_for, review
 from tools.vol2.vol2_balance import Audit, activation_path, first_encounter_odds, priority_defense, independent_count, search_cost, team_plan
-from tools.vol2.vol2_lib import VOL2_DATA_DIR, ability_item_issue, item_issue, bb2_dex_habitat_file_id, get_personal_entry_idx, challenge_team
+from tools.vol2.vol2_lib import VOL2_DATA_DIR, ability_item_issue, item_issue, bb2_dex_habitat_file_id, personal_index_for, challenge_team
 from tools.vol2.vol2_checkpoints import area_roll, campaign, check_lesson, check_routes, coverage, route_access
 from tools.vol2.validate_vol2 import apply_route_proposal
 from tools.vol2.vol2_journey import check_partners, route_density, damage_model, hit_count, check_tactic, PLAYS
@@ -31,7 +31,7 @@ class BalanceTests(unittest.TestCase):
 
     def test_progression_rejects_late_missing_and_displaced_moves(self):
         from tools.vol2.vol2_progression import check_windows, check_guide_sets
-        lut = SimpleNamespace(species_id=lambda name: 1, move_id=lambda name: 1)
+        lut = SimpleNamespace(rom_species=lambda name: 1, move_id=lambda name: 1)
         policy = dict(moves=[[156, 'Example', 'Kick', 9]], evolutions=[], setters=[])
         ms = dict(boss='Gym', verification_level=13, answers=[],
                   ceilings=dict(Easy=None, Normal=[13], Challenge=[14]))
@@ -225,14 +225,14 @@ class BalanceTests(unittest.TestCase):
         base = bytearray(60)
         narc = SimpleNamespace(files=[None, base])
         base[32] = 2
-        self.assertEqual(get_personal_entry_idx(narc, 1, 1), 1)
+        self.assertEqual(personal_index_for(narc, 1, 1), 1)
         for invalid in (-1, 2, 255):
             with self.assertRaises(ValueError):
-                get_personal_entry_idx(narc, 1, invalid)
+                personal_index_for(narc, 1, invalid)
 
     def test_direct_capture_requires_verified_form_moves_and_ability(self):
-        slot = SimpleNamespace(sid=42, form=0, high=22, pct=100)
-        audit = SimpleNamespace(name=lambda sid, form: 'Golbat' if not form else 'Golbat:1')
+        slot = SimpleNamespace(rom_species=42, form=0, high=22, pct=100)
+        audit = SimpleNamespace(name=lambda rom_species, form: 'Golbat' if not form else 'Golbat:1')
         plan = dict(tier=1, unverified=[], available_seasons=['spring'], recruit='Zubat',
                     ready_level=24, ability_required=True, ability_slots=[0])
         def roll():
@@ -266,17 +266,17 @@ class BalanceTests(unittest.TestCase):
     def test_campaign_rejects_shared_floors_and_lost_counter(self):
         windows = [dict(gym=tid, grass=[1, 2], min_areas=2, min_coverage_pct=40,
                         min_after_loss_pct=10, min_campaign_pct=40) for tid in (156, 157, 154)]
-        slot = SimpleNamespace(method='grass', season='all', split=0, high=6, pct=100, sid=1, form=0)
+        slot = SimpleNamespace(method='grass', season='all', split=0, high=6, pct=100, rom_species=1, form=0)
         answer = dict(tier=1, unverified=[], available_seasons=['spring'], recruit='Riolu',
                       ready_level=13, ability_required=True, ability_slots=[0])
         audit = SimpleNamespace(zones={1: {'Ranch'}, 2: {'Ranch'}}, catches={1: [slot], 2: [slot]},
-                                name=lambda sid, form: 'Riolu' if sid == 1 else 'Patrat',
+                                name=lambda rom_species, form: 'Riolu' if rom_species == 1 else 'Patrat',
                                 rows={'20a': [], '21': [], '13d': [
                                     dict(trainer=w['gym'], answers=[answer]) for w in windows]})
         with self.assertRaisesRegex(ValueError, 'Law 20a: duplicate'):
             campaign(audit, windows)
         audit.zones[2] = {'Route 19'}
-        audit.catches[2] = [SimpleNamespace(**{**vars(slot), 'sid': 2})]
+        audit.catches[2] = [SimpleNamespace(**{**vars(slot), 'rom_species': 2})]
         with self.assertRaisesRegex(ValueError, 'Law 21: tr_156 spring after_loss'):
             campaign(audit, windows)
 
@@ -357,12 +357,12 @@ class BalanceTests(unittest.TestCase):
     def test_advice_uses_actual_mega_and_tm_bits(self):
         self.assertEqual(multiplier('Water', ['Ground', 'Rock']), 4)
         names = ['Gardevoir', 'Metagross', 'Togekiss', 'Jellicent']
-        lut = SimpleNamespace(species_names=names, species_id=names.index, item_id=lambda _: 7)
+        lut = SimpleNamespace(species_names=names, rom_species=names.index, item_id=lambda _: 7)
         trainers = {41: dict(pokemon=[dict(species='Gardevoir', item='Gardevoirite'), dict(species='Metagross')])}
         spec = dict(key='test', normal_tid=41, gimmick='', strategies=[])
         def verify(signature):
             validate_battle_advice(spec, dict(signature=signature), trainers, lut, {(0, 7): 1},
-                                   {61: dict(mid=261, move='Will-O-Wisp')}, lambda sid, mid: sid == 3)
+                                   {61: dict(mid=261, move='Will-O-Wisp')}, lambda rom_species, mid: rom_species == 3)
         verify('Mega Gardevoir')
         with self.assertRaisesRegex(ValueError, 'unavailable Megas'):
             verify('Tough Claws Mega Metagross')

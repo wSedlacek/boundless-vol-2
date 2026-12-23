@@ -1,4 +1,5 @@
 #include "bb2_ow_encounters.h"
+#include "bb2_species_ids.h"
 #include "bb2_battle.h"
 #include "bb2_collection.h"
 #include "bb2_compat.h"
@@ -37,7 +38,6 @@
 #include <string.h>
 #ifdef __3DS__
 #include <nitro_port_otel.h>
-extern uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
 extern u64 svcGetSystemTick(void);
 /* 1 DS field tick = 2 V-blanks = 2 * 560,190 DS cycles; 3DS ARM11 tick runs at 8x DS clock. */
 #define OW_ARM11_TICKS_PER_FIELD_TICK  8963040ull
@@ -1474,14 +1474,14 @@ GameEvent *bb2_ow_enc_check_for_event(void *work_ctx, GameSystem *gsys, Field *f
 #ifdef __3DS__
             {
                 NitroOtelAttr attrs[4];
-                uint16_t sp = LiveSyncExt_NormalizeSpecies(params[0].species);
-                NitroOtel_AttrInt(&attrs[0], "game.pokemon.species", (int64_t)sp);
+                uint16_t nationalDex = bb2_rom_species_to_national_dex(params[0].species);
+                NitroOtel_AttrInt(&attrs[0], "game.pokemon.species", (int64_t)nationalDex);
                 NitroOtel_AttrInt(&attrs[1], "game.pokemon.level", (int64_t)params[0].level);
                 NitroOtel_AttrInt(&attrs[2], "game.zone.id", (int64_t)sOwState.zoneId);
                 NitroOtel_AttrInt(&attrs[3], "game.encounter.type", (int64_t)targetEncType);
                 NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_TRACE, "game.encounter", attrs, 4u,
                                         "overworld pokemon spawned species=%u lv=%u zone=%u",
-                                        (unsigned)sp, (unsigned)params[0].level, (unsigned)sOwState.zoneId);
+                                        (unsigned)nationalDex, (unsigned)params[0].level, (unsigned)sOwState.zoneId);
             }
 #endif
         }

@@ -4,29 +4,16 @@ import { Effect } from 'effect';
 import { parallel, prefetch } from './tasks';
 import { openWhereMapTarget, parseWhereMapAttr, upgradeWhereMapLinks } from './where-map';
 import { isElement, isHtmlElement, isNode, isSvgElement } from './dom-guards';
-import {
-  TYPES,
-  TCOL,
-  TYPE_EFF,
-  MON_IMG,
-  TR_SPR_IMG,
-  ITEM_ICONS,
-  getMapImg,
-  getShinyImg,
-  trkKeyForTid,
-  esc,
-  tpill,
-  catImg,
-} from './assets';
+import { TYPES, TCOL, TYPE_EFF, MON_IMG, ITEM_ICONS, getShinyImg, trkKeyForTid, esc, tpill, catImg } from './assets';
 import {
   MAPS_META,
   MOVES,
   ITEMS_DB,
   ABILITIES_DB,
   DEX,
-  DEX_BY_I,
+  DEX_BY_PERSONAL_INDEX,
   DEX_BY_NAME,
-  DEX_BY_DEXNUM,
+  DEX_BY_NATIONAL_DEX,
   PF_DATA,
   dexReady,
   trMonsReady,
@@ -35,18 +22,23 @@ import {
   getIdMapSync,
   getTrainers,
   getTrainerMons,
-  getBossByPidx,
   prefetchSectionChunk,
   onDexIdxReady,
   onDexReady,
 } from './data';
-import { TRK, saveTrk, isTrk, appState, showGuideToast, hideGuideToast } from './state.svelte';
+import { TRK, saveTrk, isTrk, appState, showGuideToast } from './state.svelte';
 import { loadTutors, getTutorsSync, loadWildHeld, getWildHeldSync } from './extras-data';
 import { resolveToolPageId } from './page-routes';
 import { handleEditorialPlaybookPlanClick, handleEditorialPlaybookTabClick } from './guide';
 import { handleEditorialBossTabClick } from './guide/editorial';
 import { createEngineContext, isHtmlImageElement } from './guide/engine-context';
-import type { GuideDomRoot, GuideWindow, StaticEncounterOpts, StubbedCalcFn } from './guide/engine-context';
+import type {
+  AtlasActions,
+  GuideDomRoot,
+  GuideWindow,
+  StaticEncounterOpts,
+  StubbedCalcFn,
+} from './guide/engine-context';
 import {
   _prewarmDexAssets,
   _prewarmDexPage1Sprites,
@@ -55,16 +47,13 @@ import {
   initTypeChart,
   pinTooltipHtml,
   routeGateTooltipHtml,
-  scrollFormBar,
   selectNatureCell,
-  viewForAnchor,
 } from './guide/engine-renderers';
 import { createVirtualizerController } from './guide/engine-virtualizer';
 import { createScrollController } from './guide/engine-scroll';
 import { createAtlasController } from './guide/engine-atlas';
 import { createModalShellController } from './guide/engine-modal-shell';
-import { createModalDexController } from './guide/engine-modal-dex';
-import { createModalCatalogController } from './guide/engine-modal-catalog';
+import { createLazySheets } from './guide/engine-lazy-sheets';
 import {
   _gmSwitchTrkTab,
   askResetAllTrk,
@@ -82,7 +71,7 @@ import {
 } from './guide/engine-preferences';
 import { registerRouteHandler } from './route-bridge';
 import { currentRoute } from './router';
-import { closeAllTopMenus, createJourneyController, toggleRefMenu } from './guide/engine-journey';
+import { closeAllTopMenus, createJourneyController } from './guide/engine-journey';
 
 let _profileLoader: () => Promise<void> = async () => {};
 export function setProfileLoader(fn: () => Promise<void>): void {
@@ -147,8 +136,7 @@ export function mountGuideEngine(): void {
   const scroll = createScrollController(ctx);
   const atlas = createAtlasController(ctx);
   const modalShell = createModalShellController(ctx);
-  const modalDex = createModalDexController(ctx);
-  const modalCatalog = createModalCatalogController(ctx);
+  const { modalDex, modalCatalog } = createLazySheets(ctx);
   const tracker = createTrackerController(ctx);
   const preferences = createPreferencesController(ctx);
   const journey = createJourneyController(ctx);
@@ -499,55 +487,12 @@ export function mountGuideEngine(): void {
   );
 
   // Expose interactive API on window for static chapter HTML onclick handlers & Svelte components
-  Object.assign(window, {
-    MAPS_META,
-    MOVES,
-    ITEMS_DB,
-    ABILITIES_DB,
-    DEX,
-    DEX_BY_I,
-    DEX_BY_NAME,
-    DEX_BY_DEXNUM,
-    MON_IMG,
-    TR_SPR_IMG,
-    ITEM_ICONS,
-    TYPES,
-    TCOL,
-    TYPE_EFF,
-    PF_DATA,
-    TRK,
-    saveTrk,
-    isTrk,
-    esc,
-    tpill,
-    catImg,
-    trkKeyForTid,
-    getMapImg,
-    getShinyImg,
-    getTrainers,
-    getTrainerMons,
-    getBossByPidx,
-    observeLazyImgs: virtualizer.observeLazyImgs,
-    hydrateImgsNow: virtualizer.hydrateImgsNow,
-    hydrateSection: scroll.hydrateSection,
-    hydrateDetails: scroll.hydrateDetails,
-    ensureTargetHydrated: scroll.ensureTargetHydrated,
-    ensureTargetHydratedAsync: scroll.ensureTargetHydratedAsync,
-    scrollToAnchor: scroll.scrollToAnchor,
-    syncHeaderOffsetVar: scroll.syncHeaderOffsetVar,
-    syncScrollEdgeFades: modalShell.syncScrollEdgeFades,
+  const atlasActions: AtlasActions = {
     showAtlasTip: atlas.showAtlasTip,
     moveAtlasTip: atlas.moveAtlasTip,
     hideAtlasTip: atlas.hideAtlasTip,
-    pinTooltipHtml,
-    routeGateTooltipHtml,
     getActiveMapPins: atlas.getActiveMapPins,
-    layoutAtlasViewport: atlas.layoutAtlasViewport,
-    unobserveViewport: atlas.unobserveViewport,
     setAtlasVariant: atlas.setAtlasVariant,
-    toggleAtlasLabels: atlas.toggleAtlasLabels,
-    toggleAtlasLayer: atlas.toggleAtlasLayer,
-    openMapLayerMenu: atlas.openMapLayerMenu,
     closeMapLayerMenu: atlas.closeMapLayerMenu,
     setMapLayer: atlas.setMapLayer,
     hiZonePin: atlas.hiZonePin,
@@ -564,12 +509,35 @@ export function mountGuideEngine(): void {
     exitInteriorMap: atlas.exitInteriorMap,
     hiModalPin: atlas.hiModalPin,
     scrollToMapTrainer: atlas.scrollToMapTrainer,
-    scrollToMapBattleEvent: atlas.scrollToMapBattleEvent,
     jumpToAtlasPin: atlas.jumpToAtlasPin,
     jumpToRouteGate: atlas.jumpToRouteGate,
-    __bb2UpgradeRouteGates: atlas.upgradeRouteGates,
     scrollToMapTarget: atlas.scrollToMapTarget,
-    scrollToMapZone: atlas.scrollToMapZone,
+    layoutAtlasViewport: atlas.layoutAtlasViewport,
+    openMapLayerMenu: atlas.openMapLayerMenu,
+    unobserveViewport: atlas.unobserveViewport,
+  };
+  Object.assign(window, atlasActions, {
+    MAPS_META,
+    ITEM_ICONS,
+    PF_DATA,
+    TRK,
+    isTrk,
+    esc,
+    tpill,
+    catImg,
+    trkKeyForTid,
+    getShinyImg,
+    getTrainers,
+    getTrainerMons,
+    observeLazyImgs: virtualizer.observeLazyImgs,
+    hydrateImgsNow: virtualizer.hydrateImgsNow,
+    hydrateSection: scroll.hydrateSection,
+    ensureTargetHydrated: scroll.ensureTargetHydrated,
+    scrollToAnchor: scroll.scrollToAnchor,
+    syncScrollEdgeFades: modalShell.syncScrollEdgeFades,
+    pinTooltipHtml,
+    routeGateTooltipHtml,
+    __bb2UpgradeRouteGates: atlas.upgradeRouteGates,
     switchSeason: preferences.switchSeason,
     applyGuideSeason: preferences.applyGuideSeason,
     switchLocalVar,
@@ -590,22 +558,20 @@ export function mountGuideEngine(): void {
     switchTrainerModalDiff: modalCatalog.switchTrainerModalDiff,
     openDexModal: modalDex.openDexModal,
     openStaticEncounterModal: modalDex.openStaticEncounterModal,
-    openStaticFromAtlasPin: modalDex.openStaticFromAtlasPin,
     openTradeMonFromEl: modalDex.openTradeMonFromEl,
     openItemModal: modalCatalog.openItemModal,
     openMoveModal: modalCatalog.openMoveModal,
     openAbilityModal: modalCatalog.openAbilityModal,
     observePendingModal: modalShell.observePendingModal,
     closeGuideModal: modalShell.closeGuideModal,
-    closeAllModals: modalShell.closeAllModals,
     guideModalBack: modalShell.guideModalBack,
-    scrollFormBar,
     switchDexMvTab: modalDex.switchDexMvTab,
     toggleDexModalShiny: modalDex.toggleDexModalShiny,
     _gmFilterList: modalCatalog.gmFilterList,
     _gmSwitchCompTab: modalCatalog.gmSwitchCompTab,
     _gmSwitchTrkTab,
     jumpToGuideAnchor: modalShell.jumpToGuideAnchor,
+    holdMapScroll: modalShell.holdMapScroll,
     jumpToTrainerInGuide: modalCatalog.jumpToTrainerInGuide,
     openTrackerModal: tracker.openTrackerModal,
     setTrkHideDone: tracker.setTrkHideDone,
@@ -617,11 +583,9 @@ export function mountGuideEngine(): void {
     askResetAllTrk,
     cancelResetAllTrk,
     confirmResetAllTrk: tracker.confirmResetAllTrk,
-    resetAllTrk: tracker.resetAllTrk,
     updateTrackerBtn: tracker.updateTrackerBtn,
     toggleBossBadge: tracker.toggleBossBadge,
     showGuideToast,
-    hideGuideToast,
     setDifficulty: preferences.setDifficulty,
     applyDiffScaling: preferences.applyDiffScaling,
     syncDiffBtns: preferences.syncDiffBtns,
@@ -639,15 +603,11 @@ export function mountGuideEngine(): void {
     },
     closeAllTopMenus,
     toggleTopMenu: journey.toggleTopMenu,
-    toggleRefMenu,
     closeRefMenu: journey.closeRefMenu,
-    viewForAnchor,
     setGuideView: journey.setGuideView,
     toggleDexView: journey.toggleDexView,
     toggleProfileView: journey.toggleProfileView,
     togglePatcherView: journey.togglePatcherView,
-    toggleCreditsView: journey.toggleCreditsView,
-    toggleFeaturesView: journey.toggleFeaturesView,
     __bb2EnsureMethodology: ensureMethodologyLoaded,
     __bb2EnsureCredits: ensureCreditsLoaded,
     toggleTheme: preferences.toggleTheme,
@@ -661,9 +621,9 @@ export function mountGuideEngine(): void {
     __bb2GetProfileDeps: () => ({
       PF_DATA,
       DEX,
-      DEX_BY_I,
+      DEX_BY_PERSONAL_INDEX,
       DEX_BY_NAME,
-      DEX_BY_DEXNUM,
+      DEX_BY_NATIONAL_DEX,
       MON_IMG,
       ITEM_ICONS,
       MOVES,
@@ -760,6 +720,7 @@ export function mountGuideEngine(): void {
   }
 
   const warm = (): void => {
+    prefetch(modalDex.ready);
     if (
       journey.isGuideStarted() &&
       document.documentElement.dataset['diff'] &&

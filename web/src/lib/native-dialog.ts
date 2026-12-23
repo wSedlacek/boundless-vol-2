@@ -111,6 +111,13 @@ export const dismissDialog = (dialog: DialogSurface, finish: () => void, immedia
 const isDialogElement = (el: NativeDialogLike): el is DialogElementLike =>
   typeof el.showModal === 'function' && typeof el.close === 'function' && 'open' in el;
 
+/** Tell the toast host that a dialog opened, so it can move into the top layer with it. */
+export function announceDialog(): void {
+  if (typeof document !== 'undefined') {
+    document.dispatchEvent?.(new Event('guide:dialog-open'));
+  }
+}
+
 /** Open a native <dialog> in the top layer (with a hidden= fallback). */
 export const openNativeDialog = (el: NativeDialogLike | null | undefined): void => {
   if (!el) {
@@ -143,6 +150,7 @@ export const openNativeDialog = (el: NativeDialogLike | null | undefined): void 
       } catch {
         el.setAttribute?.('open', '');
       }
+      announceDialog();
     }
 
     presentDialog(el);

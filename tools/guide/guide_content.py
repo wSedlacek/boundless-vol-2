@@ -640,7 +640,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     'ch-1': [
         {
             'after_stage': '1.1', 'order': 10,
-            'species_id': 495, 'form': 0, 'evo_sid': 497, 'evo_fm': 0,
+            'rom_species': 495, 'form': 0, 'evo_rom_species': 497, 'evo_fm': 0,
             'level': 5, 'badge': 'STARTER CHOICE #1 · ASPERTIA LOOKOUT',
             'giver': 'Bianca · Aspertia Lookout',
             'when': 'Start of Chapter 1',
@@ -659,7 +659,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
         },
         {
             'after_stage': '1.1', 'order': 10,
-            'species_id': 498, 'form': 0, 'evo_sid': 500, 'evo_fm': 0,
+            'rom_species': 498, 'form': 0, 'evo_rom_species': 500, 'evo_fm': 0,
             'level': 5, 'badge': 'STARTER CHOICE #2 · ASPERTIA LOOKOUT',
             'giver': 'Bianca · Aspertia Lookout',
             'when': 'Start of Chapter 1',
@@ -675,7 +675,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
         },
         {
             'after_stage': '1.1', 'order': 10,
-            'species_id': 501, 'form': 0, 'evo_sid': 503, 'evo_fm': 0,
+            'rom_species': 501, 'form': 0, 'evo_rom_species': 503, 'evo_fm': 0,
             'level': 5, 'badge': 'STARTER CHOICE #3 · ASPERTIA LOOKOUT',
             'giver': 'Bianca · Aspertia Lookout',
             'when': 'Start of Chapter 1',
@@ -696,7 +696,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     'ch-2': [
         {
             'placement': 'post_gym', 'after_stage': '2.4', 'order': 10,
-            'species_id': 25, 'form': 1, 'evo_sid': 25, 'evo_fm': 1,
+            'rom_species': 25, 'form': 1, 'evo_rom_species': 25, 'evo_fm': 1,
             'level': 20, 'badge': 'STUDIO REWARD GIFT · POKÉSTAR STUDIOS',
             'giver': 'Stu Deeoh · Pokéstar Studios',
             'when': 'After Roxie & your first film',
@@ -721,7 +721,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     ],
     'ch-6': [
         {
-            'species_id': 585, 'form': 0, 'evo_sid': 586, 'evo_fm': 0,
+            'rom_species': 585, 'form': 0, 'evo_rom_species': 586, 'evo_fm': 0,
             'level': 33, 'badge': 'SEASONAL GIFT · ROUTE 6 RESEARCH LAB · HOLDS MIRACLE SEED',
             'giver': 'Researcher · Route 6 Season Lab',
             'when': 'On arrival · matches the season',
@@ -741,7 +741,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     ],
     'ch-10': [
         {
-            'species_id': 1069, 'form': 0, 'evo_sid': 962, 'evo_fm': 0,
+            'rom_species': 1069, 'form': 0, 'evo_rom_species': 962, 'evo_fm': 0,
             'level': 62, 'badge': 'POSTGAME CHAMPION GIFT · FLOCCESY TOWN (ALDER’S HOUSE)',
             'giver': 'Alder · Floccesy Town',
             'when': 'Postgame · after Champion Alder',
@@ -756,7 +756,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'key_tms': ['TM08 Bulk Up', 'TM31 Brick Break', 'TM80 Rock Slide', 'TM89 U-turn', 'TM94 Rock Smash', 'TM52 Focus Blast'],
         },
         {
-            'species_id': 133, 'form': 0, 'evo_sid': 133, 'evo_fm': 0,
+            'rom_species': 133, 'form': 0, 'evo_rom_species': 133, 'evo_fm': 0,
             'level': 64, 'badge': 'POSTGAME CHAMPION GIFT · CASTELIA CITY · HOLDS SOOTHE BELL',
             'giver': 'Amanita · Castelia Street 3F',
             'when': 'Postgame · after Hall of Fame',
@@ -777,7 +777,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'key_tms': ['TM30 Shadow Ball', 'TM29 Psychic', 'TM53 Energy Ball', 'TM105 Dazzling Gleam', 'TM13 Ice Beam', 'TM35 Flamethrower'],
         },
         {
-            'species_id': 490, 'form': 0, 'evo_sid': 490, 'evo_fm': 0,
+            'rom_species': 490, 'form': 0, 'evo_rom_species': 490, 'evo_fm': 0,
             'level': 1, 'badge': 'POSTGAME MYTHICAL GIFT EGG · HUMILAU CITY',
             'giver': 'Ranger Kate · Humilau Boardwalk',
             'when': 'Postgame · after Hall of Fame',
@@ -798,7 +798,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'key_tms': ['TM55 Scald', 'TM13 Ice Beam', 'TM53 Energy Ball', 'TM18 Rain Dance', 'TM105 Dazzling Gleam', 'TM29 Psychic'],
         },
         {
-            'species_id': 25, 'form': 7, 'evo_sid': 25, 'evo_fm': 7,
+            'rom_species': 25, 'form': 7, 'evo_rom_species': 25, 'evo_fm': 7,
             'level': 50, 'badge': 'POSTGAME TOURNAMENT REWARD · DRIFTVEIL PWT',
             'giver': 'Poké Fan · PWT Lobby',
             'when': 'Postgame · PWT Heroes Tournament',
@@ -816,7 +816,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'key_tms': ['TM24 Thunderbolt', 'TM72 Volt Switch', 'TM86 Grass Knot', 'TM17 Protect', 'TM73 Thunder Wave'],
         },
         {
-            'species_id': 1052, 'form': 0, 'evo_sid': 1001, 'evo_fm': 0,
+            'rom_species': 1052, 'form': 0, 'evo_rom_species': 1001, 'evo_fm': 0,
             'level': 5, 'badge': 'COSMIC STORY GIFT · NUVEMA TOWN & P2 LAB',
             'giver': 'Juniper’s Lab · Nuvema Town',
             'when': 'Postgame · after Dreamyard',
@@ -835,7 +835,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'key_tms': ['TM26 Earthquake', 'TM29 Psychic', 'TM30 Shadow Ball', 'TM13 Ice Beam', 'TM24 Thunderbolt', 'TM35 Flamethrower'],
         },
         {
-            'species_id': 1041, 'form': 0, 'evo_sid': 1042, 'evo_fm': 0,
+            'rom_species': 1041, 'form': 0, 'evo_rom_species': 1042, 'evo_fm': 0,
             'level': 40, 'badge': 'ULTRA BEAST GIFT · GIANT CHASM (AFTER 5 ULTRA SPACE RUNS)',
             'giver': 'Soliera · Giant Chasm Crater',
             'when': 'After 5 Ultra Wormhole runs',
@@ -856,7 +856,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'key_tms': ['TM36 Sludge Bomb', 'TM59 Dragon Pulse', 'TM35 Flamethrower', 'TM24 Thunderbolt', 'TM89 U-turn', 'TM97 Dark Pulse'],
         },
         {
-            'species_id': 443, 'form': 0, 'evo_sid': 445, 'evo_fm': 0,
+            'rom_species': 443, 'form': 0, 'evo_rom_species': 445, 'evo_fm': 0,
             'level': 1, 'shiny': True, 'badge': 'BENGA’S REWARD GIFTS · FLOCCESY TOWN',
             'giver': 'Benga · Alder’s House',
             'when': 'After Benga atop Black Tower',
@@ -879,7 +879,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     ],
     'ch-12': [
         {
-            'species_id': 133, 'form': 0, 'evo_sid': 197, 'evo_fm': 0,
+            'rom_species': 133, 'form': 0, 'evo_rom_species': 197, 'evo_fm': 0,
             'level': 66, 'badge': 'JOHTO CLASSIC GIFT · GOLDENROD CITY',
             'giver': 'Bill · Goldenrod City',
             'when': 'After meeting Bill in Ecruteak',
@@ -902,7 +902,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
     ],
     'ch-13': [
         {
-            'species_id': 717, 'form': 5, 'evo_sid': 717, 'evo_fm': 6, 'after_stage': '13.2', 'order': 30,
+            'rom_species': 717, 'form': 5, 'evo_rom_species': 717, 'evo_fm': 6, 'after_stage': '13.2', 'order': 30,
             'level': 90, 'badge': 'BELL TOWER CLIMAX GIFT · ECRUTEAK CITY',
             'giver': 'AZ · Ecruteak Courtyard',
             'when': 'After the Bell Tower Ho-Oh event',
@@ -923,7 +923,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'key_tms': ['TM105 Dazzling Gleam', 'TM29 Psychic', 'TM53 Energy Ball', 'TM04 Calm Mind', 'TM17 Protect', 'TM16 Light Screen'],
         },
         {
-            'species_id': 236, 'form': 0, 'evo_sid': 106, 'evo_fm': 0, 'after_stage': '13.3', 'order': 20,
+            'rom_species': 236, 'form': 0, 'evo_rom_species': 106, 'evo_fm': 0, 'after_stage': '13.3', 'order': 20,
             'level': 19, 'badge': 'MARTIAL ARTS GIFT · MT. MORTAR DEPTHS (REQUIRES HM07 WATERFALL)',
             'giver': 'Kiyo · Mt. Mortar',
             'when': 'After HM07 Waterfall',
@@ -942,7 +942,7 @@ CHAPTER_GIFT_PAGES: dict[str, list[dict]] = {
             'key_tms': ['TM31 Brick Break', 'TM80 Rock Slide', 'TM26 Earthquake', 'TM08 Bulk Up', 'TM71 Stone Edge', 'TM52 Focus Blast'],
         },
         {
-            'species_id': 147, 'form': 0, 'evo_sid': 149, 'evo_fm': 0,
+            'rom_species': 147, 'form': 0, 'evo_rom_species': 149, 'evo_fm': 0,
             'level': 29, 'badge': 'DRAGON MASTER’S TRIAL GIFT · DRAGON’S DEN',
             'giver': 'Dragon Elder · Dragon’s Den',
             'when': 'After beating Clair',

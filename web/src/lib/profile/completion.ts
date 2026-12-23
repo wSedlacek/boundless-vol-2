@@ -21,7 +21,7 @@ export function completionGroups(ctx: ProfileRuntimeCtx, caught: Set<number>) {
   for (const [, name, anchor, seasons] of data.zoneDex ?? []) {
     const area = MAPS_META[anchor.replace(/^zone-/, '')]?.t || name;
     for (const id of new Set(seasons.flat())) {
-      const p = ctx.dexBaseById.get(id);
+      const p = ctx.dexBaseByNationalDex.get(id);
       if (p && !p.m && !p.nt) {
         wild.add(id);
         add(area, 'mon:' + p.i, p.n, 'data-dex="' + p.i + '"', caught.has(id));

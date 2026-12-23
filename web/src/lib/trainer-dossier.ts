@@ -1,3 +1,4 @@
+import { genderSigns } from './gender-signs';
 import type { DexEntry, Difficulty, GymBadgeMeta, TrainerMon, TrainerRec } from './types';
 
 export const STAT_LABELS = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'] as const;
@@ -35,9 +36,7 @@ export function getFormatMeta(rawFormat: string | undefined, isMajorBoss = false
 }
 
 export function sanitizeTrainerLabel(s: string | undefined): string {
-  return String(s || '')
-    .replaceAll('\u246d', '♂')
-    .replaceAll('\u246e', '♀');
+  return genderSigns(String(s || ''));
 }
 
 export function dexKicker(
@@ -77,9 +76,7 @@ export function dexKicker(
 }
 
 export function cleanTrainerName(rawName: string | undefined): string {
-  return String(rawName || '')
-    .replaceAll('\u246d', '♂')
-    .replaceAll('\u246e', '♀')
+  return genderSigns(String(rawName || ''))
     .replace(/\s*\((?:Normal|Challenge)\)\s*$/i, '')
     .trim();
 }

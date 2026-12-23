@@ -15,7 +15,7 @@
     species?: DexEntry | undefined;
     dossier?: {
       name: string;
-      dexId: number;
+      personalIndex: number;
       media: string;
       types: readonly string[];
       abilityKey: string;
@@ -27,16 +27,20 @@
       lvDelta: number;
     };
 
+    build: {
+      level: number;
+      moves: readonly (number | BattleMove)[];
+      ability?: string | undefined;
+      nature?: string | null | undefined;
+      item?: string | undefined;
+      stats?: readonly number[] | undefined;
+      /** Index of the stat the nature raises. */
+      up?: number | undefined;
+      /** Index of the stat the nature lowers. */
+      down?: number | undefined;
+      shiny?: boolean;
+    };
     fallback?: number;
-    level: number;
-    moves: readonly (number | BattleMove)[];
-    ability?: string;
-    nature?: string | null | undefined;
-    item?: string | undefined;
-    stats?: readonly number[] | undefined;
-    up?: number | undefined;
-    down?: number | undefined;
-    shiny?: boolean;
     lead?: boolean;
     ace?: boolean;
     partyKey?: string | undefined;
@@ -48,22 +52,15 @@
     wide = false,
     dossier,
     species,
+    build,
     fallback,
-    level,
-    moves,
-    ability,
-    nature,
-    item,
-    stats,
-    up,
-    down,
-    shiny,
     lead,
     ace,
     partyKey,
     mode,
     inspect,
   }: Props = $props();
+  const { level, moves, ability, nature, item, stats, up, down, shiny } = $derived(build);
   const types = $derived(species?.t ?? []);
   const defense = $derived(computeMonDefense(types, ability, TYPES, TYPE_EFF));
   const sprite = $derived(species && ((shiny && getShinyImg(species.s)) || MON_IMG[species.s]));
@@ -89,11 +86,11 @@
         type="button"
         class="v2-mc-hdr is-interactive w-full border-0 bg-transparent p-0 text-left cursor-pointer"
         data-trmon={partyKey || undefined}
-        data-dex={partyKey || !dossier?.dexId ? undefined : dossier.dexId}
+        data-dex={partyKey || !dossier?.personalIndex ? undefined : dossier.personalIndex}
         data-card-mode={mode}
         aria-haspopup="dialog"
         aria-label="View {name} at level {level}"
-        disabled={!species && !partyKey && !dossier?.dexId}
+        disabled={!species && !partyKey && !dossier?.personalIndex}
         onclick={inspect && species ? () => species && inspect?.(species.i) : undefined}
       >
         {#if dossier}
@@ -115,8 +112,8 @@
           <span class="v2-mc-name-row flex items-center gap-1.5 min-w-0">
             <span
               class="v2-mc-name"
-              data-dex={dossier?.dexId || undefined}
-              title={dossier?.dexId ? 'Open ' + name + ' Pokédex entry' : undefined}
+              data-dex={dossier?.personalIndex || undefined}
+              title={dossier?.personalIndex ? 'Open ' + name + ' Pokédex entry' : undefined}
             >
               {name}
             </span>

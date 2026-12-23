@@ -1,3 +1,5 @@
+import { upgradeEncounterMoves } from './engine-encounter-moves';
+import { guideWindow } from './guide-window';
 import { STORAGE_KEYS, readStored, writeStored } from '../storage';
 import { aspertiaText } from './aspertia';
 import { firstJourneyEncounter } from '../legendary-encounters';
@@ -2496,7 +2498,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
             const host = document.createElement('div');
             host.style.display = 'contents';
             host.setAttribute(isGym ? 'data-gym-synced-trainers' : 'data-synced-warps', '1');
-            atlasSections.set(host, { title: isGym ? 'Trainers' : 'Exits & Connections', entries });
+            atlasSections.set(host, { kind: tone, entries });
             if (isGym) {
               keyEl.prepend(host);
               const chips = card.querySelector('.rs-chips');
@@ -2530,7 +2532,7 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
       return;
     }
     _upgradeEditorialSpreads(root);
-    ctx.modalCatalog.upgradeEncounterMoves(root);
+    upgradeEncounterMoves(root);
     upgradeStaticRoutes(root, renderStaticCard).catch(() => {
       /* Atlas key wiring is best-effort; map pins still jump via jumpToAtlasPin. */
     });
@@ -3796,12 +3798,12 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     _peersUnsub = livePeers.subscribe((peers) => {
       _syncLivePlayerPins(getLiveLocationSnapshot(), peers);
     });
-    (window as any).centerAtlasOnLivePlayer = () => {
+    guideWindow().centerAtlasOnLivePlayer = () => {
       const loc = getLiveLocationSnapshot();
       const mb = document.querySelector<HTMLElement>('#atlas-modal-body');
       const primaryKey = pickPrimaryAtlasMapKey(loc.zoneId, loc.pos, getMapBoundsSync(), MAPS_META);
       if (!primaryKey) {
-        (window as any).openWorldMapModal?.();
+        guideWindow().openWorldMapModal?.();
         return;
       }
       if (mb?.dataset['zid'] === primaryKey) {

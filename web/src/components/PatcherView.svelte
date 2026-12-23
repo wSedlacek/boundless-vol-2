@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../styles/views/patcher.css';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import PatcherHeader from './PatcherHeader.svelte';
@@ -507,8 +508,8 @@
 
     const { saveFile, romFile: droppedRom, patchFile, unknownFiles } = classifyDroppedFiles(files);
 
-    if (saveFile && typeof (window as any).__bb2HandleDroppedFiles === 'function') {
-      (window as any).__bb2HandleDroppedFiles([saveFile]);
+    if (saveFile && window.__bb2HandleDroppedFiles) {
+      window.__bb2HandleDroppedFiles([saveFile]);
     }
 
     if (patchFile) {

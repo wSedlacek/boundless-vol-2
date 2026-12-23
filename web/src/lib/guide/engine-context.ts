@@ -1,5 +1,4 @@
 import { STORAGE_KEYS } from '../storage';
-import type { Effect } from 'effect';
 import type { createGuidePages } from '../guide-pages';
 import type { VBlockCardSpec } from '../guide-skeletons';
 import type { loadRomAnimation } from '../assets';
@@ -157,7 +156,6 @@ export interface ScrollAnchorOpts {
   isBoot?: boolean;
   openingReady?: boolean;
   landingReady?: boolean;
-  originChapterIndex?: number | null;
   flashClass?: string;
   flash?: boolean;
   noFlash?: boolean;
@@ -184,7 +182,6 @@ export interface HydrateOpts {
   viewport?: boolean;
   current?: () => boolean;
   fromDrain?: boolean;
-  intent?: boolean;
 }
 
 export interface VBlockMountOpts {
@@ -194,7 +191,6 @@ export interface VBlockMountOpts {
   sync?: boolean;
   viewport?: boolean;
   current?: () => boolean;
-  intent?: boolean;
 }
 
 export interface VBlockPack {
@@ -249,12 +245,12 @@ export interface StaticEncounterOpts {
   kind?: string;
   title?: string;
   cat?: string;
-  hint?: string;
+  hint?: string | undefined;
   note?: string;
   extra?: string;
   zid?: number;
   pinIdx?: number;
-  anchor?: string;
+  anchor?: string | undefined;
   anchorsTried?: boolean;
   guideGift?: boolean;
   isEgg?: boolean;
@@ -345,7 +341,7 @@ export interface GuideWindow extends Window {
   applyDiffScaling?: (root: GuideDomRoot) => void;
   applyGuideSeason?: (root: GuideDomRoot) => void;
   calcLoadTrainerMon?: StubbedCalcFn;
-  closeUniversalSearch?: (opts?: { animate?: boolean }) => void;
+  closeUniversalSearch?: (opts?: { restoreScroll?: boolean }) => void;
   closeWorldMapModal?: (opts?: { animate?: boolean }) => void;
   filterWildHeld?: (inp?: HTMLInputElement | string | null) => void;
   hydrateGiftChoices?: () => void;
@@ -554,15 +550,9 @@ export interface ScrollController {
   cancelAnchorAdjust: () => void;
   jumpToPageEnd: () => void;
   hydrateSection: (sec: HTMLElement | null | undefined, opts?: HydrateOpts) => Promise<boolean>;
-  reserveChapter: (
-    sec: HTMLElement | null | undefined,
-    reservations?: Map<HTMLElement, { height: string; overflow: string }>,
-  ) => void;
-  releaseChapters: () => void;
-  ensureTargetHydratedAsync: (id: string, jumpToken?: number) => Promise<HTMLElement | null>;
+  ensureTargetHydratedAsync: (id: string) => Promise<HTMLElement | null>;
   hydrateDetails: (det: Element | null | undefined) => boolean;
   ensureTargetHydrated: (id: string, milestone?: boolean) => HTMLElement | null;
-  prepareGuideLanding: (resolveY: () => number | null, current: () => boolean) => Effect.Effect<number | null>;
   selectGuidePage: (id: string, target?: Element | null, opts?: ScrollAnchorOpts) => boolean;
   scrollToAnchor: (targetOrId: string | Element | null | undefined, opts?: ScrollAnchorOpts) => boolean;
   boot: () => void;
@@ -628,12 +618,51 @@ export interface AtlasController {
   boot: () => void;
 }
 
+/** Atlas actions on `window`, for generated markup and components. The engine must publish every one. */
+export type AtlasActions = Pick<
+  AtlasController,
+  | 'showAtlasTip'
+  | 'moveAtlasTip'
+  | 'hideAtlasTip'
+  | 'getActiveMapPins'
+  | 'setAtlasVariant'
+  | 'closeMapLayerMenu'
+  | 'setMapLayer'
+  | 'hiZonePin'
+  | 'hiCastelia'
+  | 'toggleCasteliaZoom'
+  | 'stepAtlasZoom'
+  | 'setAtlasZoomPct'
+  | 'fitAtlasZoom'
+  | 'toggleModalAtlasLabels'
+  | 'openAtlasZoomByZid'
+  | 'openAtlasScene'
+  | 'closeAtlasZoom'
+  | 'openInteriorMap'
+  | 'exitInteriorMap'
+  | 'hiModalPin'
+  | 'scrollToMapTrainer'
+  | 'jumpToAtlasPin'
+  | 'jumpToRouteGate'
+  | 'scrollToMapTarget'
+  | 'layoutAtlasViewport'
+  | 'openMapLayerMenu'
+  | 'unobserveViewport'
+>;
+
 export interface ModalShellController {
   cancelPendingModal: () => void;
   observePendingModal: (settled: () => void) => (() => void) | undefined;
   prepareModal: (
     open: () => void,
-    opts?: { indexOnly?: boolean; trainers?: boolean; sprites?: boolean; extras?: boolean; anchors?: boolean },
+    opts?: {
+      indexOnly?: boolean;
+      trainers?: boolean;
+      sprites?: boolean;
+      extras?: boolean;
+      anchors?: boolean;
+      sheets?: boolean;
+    },
   ) => void;
   discardEncounter: () => void;
   prepareEncounter: (chip: HTMLElement) => void;
@@ -653,11 +682,14 @@ export interface ModalShellController {
   updateOneScrollEdge: (el: HTMLElement | null | undefined) => void;
   syncScrollEdgeFades: (root?: GuideDomRoot | null) => void;
   jumpToGuideAnchor: (anchorId: string) => void;
+  holdMapScroll: () => () => void;
   ensureTargetVisibleInRef: (targetId: string) => void;
   boot: () => void;
 }
 
 export interface ModalDexController {
+  /** Resolves once the detail sheets can render. */
+  ready: () => Promise<void>;
   renderDexSheet: (
     rawP: DexEntry,
     tm: ScaledTrainerMon | null | undefined,
@@ -669,12 +701,12 @@ export interface ModalDexController {
   stopDexRomAnim: () => void;
   toggleDexModalShiny: (btn: HTMLElement | null | undefined) => void;
   toggleDexEditorialArt: (edArtToggle: HTMLElement) => void;
-  openStaticEncounterModal: (pidx: number, opts?: StaticEncounterOpts, restoreScroll?: number) => void;
+  openStaticEncounterModal: (personalIndex: number, opts?: StaticEncounterOpts, restoreScroll?: number) => void;
   openStaticFromAtlasPin: (zid: number | string, pinIdx: number, restoreScroll?: number) => void;
   openStaticFromLegCard: (card: HTMLElement | null | undefined) => void;
   openTradeMonFromEl: (el: HTMLElement | null | undefined, restoreScroll?: number, triedExtras?: boolean) => void;
   openDexModal: (
-    pidx: number,
+    personalIndex: number,
     trMonKey?: string,
     restoreScroll?: number,
     customMon?: ScaledTrainerMon | null,
@@ -687,7 +719,6 @@ export interface ModalDexController {
 export interface ModalCatalogController {
   jumpToTrainerInGuide: (anchorId: string, isZone: boolean) => void;
   switchTrainerModalDiff: (mode: string) => void;
-  upgradeEncounterMoves: (root: GuideDomRoot) => void;
   openTrainerModal: (
     tid: string | number,
     highlightTmk?: string,

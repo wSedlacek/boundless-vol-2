@@ -18,7 +18,7 @@ import GiftCard from '../components/guide/GiftCard.svelte';
 import type { GuideWindow } from './engine-context';
 import BacktrackingLink from '../components/guide/BacktrackingLink.svelte';
 import AtlasKeyRow from '../components/guide/AtlasKeyRow.svelte';
-import type { AtlasController } from './engine-context';
+import type { AtlasActions } from './engine-context';
 import { attachTrainerFilters, trainerGridSelector } from '../components/guide/trainer-filters';
 import AtlasKeySection from '../components/guide/AtlasKeySection.svelte';
 import { atlasSections } from './atlas-key';
@@ -360,7 +360,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       ) {
         return;
       }
-      const atlas = window as Window & Partial<AtlasController>;
+      const atlas = window as Window & Partial<AtlasActions>;
       const entry: AtlasKeyEntry = {
         key: code,
         code,
@@ -392,7 +392,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       if (!label || !zone || !index || !mapPin || !track) {
         return;
       }
-      const atlas = window as Window & Partial<AtlasController>;
+      const atlas = window as Window & Partial<AtlasActions>;
       const entry: AtlasKeyEntry = {
         key: mapPin,
         label,

@@ -73,7 +73,7 @@ export interface ManualPartyMon {
   maxHp?: number;
   egg?: boolean;
   slot?: number;
-  pidx?: number;
+  personalIndex?: number;
 }
 
 export function trainerKey(profile: Pick<ProfileState, 'trainer' | 'tid' | 'sid'>): string {
@@ -110,7 +110,7 @@ export interface ProfileState extends SaveProgress {
 }
 
 export interface CalcEnemySlot {
-  pidx: number;
+  personalIndex: number;
   name: string;
   lv: number;
   nat: number;
@@ -152,6 +152,7 @@ export interface ComboOptions {
 }
 
 export interface ShinyHuntHistoryEntry {
+  /** personalIndex. Saved in localStorage under this name. */
   pidx: number;
   name: string;
   count: number;
@@ -160,6 +161,7 @@ export interface ShinyHuntHistoryEntry {
 }
 
 export interface ShinyHuntState {
+  /** personalIndex. Saved in localStorage under this name. */
   targetPidx: number;
   count: number;
   method: number;
@@ -171,9 +173,9 @@ export interface ShinyHuntState {
 export interface ProfileEngineDeps {
   PF_DATA: PfData;
   DEX: Array<DexEntry>;
-  DEX_BY_I: Record<number, DexEntry>;
+  DEX_BY_PERSONAL_INDEX: Record<number, DexEntry>;
   DEX_BY_NAME?: Record<string, DexEntry>;
-  DEX_BY_DEXNUM: Record<number, Array<DexEntry>>;
+  DEX_BY_NATIONAL_DEX: Record<number, Array<DexEntry>>;
   MON_IMG: Record<string, string>;
   ITEM_ICONS?: Record<string, string>;
   MOVES: Record<number, MoveRow>;
@@ -337,7 +339,7 @@ export interface ShinyVaultController {
   getSh: () => ShinyHuntState;
   saveSh: () => void;
   shRender: () => void;
-  setShinyTargetCombo: (pidx: number) => void;
+  setShinyTargetCombo: (personalIndex: number) => void;
   mountShinyControls: () => void;
   onVisibilityHidden: () => void;
   onVisibilityVisible: () => void;
@@ -392,7 +394,7 @@ interface ProfileIndexSets {
 export interface ProfileRuntimeCtx {
   readonly deps: ProfileEngineDeps;
   readonly dexBySf: Map<string, DexEntry>;
-  readonly dexBaseById: Map<number, DexEntry>;
+  readonly dexBaseByNationalDex: Map<number, DexEntry>;
   readonly altFormCats: Record<
     'alolan' | 'galarian' | 'hisuian' | 'paldean' | 'mega' | 'gmax' | 'other',
     Array<DexEntry>
@@ -433,8 +435,8 @@ export interface ProfileRuntimeCtx {
   addJournal: (icon: string, text: string) => void;
   pfToast: (msg: string, kind?: string) => void;
 
-  normBb2InternalSpecies: (raw: number | string | null | undefined) => number;
-  normWireSpecies: (raw: number | string | null | undefined) => number;
+  romSpeciesToNationalDex: (raw: number | string | null | undefined) => number;
+  wireSpeciesToNationalDex: (raw: number | string | null | undefined) => number;
   parseBb2Save: (buf: ArrayBuffer | Uint8Array) => ParsedSave;
 
   pfMountCombo: (host: HTMLElement | null, opts: ComboOptions) => ComboHandle | null;
@@ -464,7 +466,7 @@ declare global {
     closeGuideModal?: () => void;
     setGuideSeason?: (season: number) => void;
     trkKeyForTid?: (tid: number) => string | null;
-    __bb2HandleDroppedFiles?: (files: FileList | Array<File>) => boolean;
+    __bb2HandleDroppedFiles?: (files: Array<File>) => Promise<void>;
     _shFloatUpdate?: (() => void) | null;
     BB2Profile?: {
       getState: () => ProfileState;
@@ -531,6 +533,27 @@ declare global {
     ucOpenGiftDetails?: (giftId: string | number) => void;
     ucLoadGts?: () => Promise<void>;
     ucRenderGts?: () => void;
+    pfDashSetGen?: (gen: number) => void;
+    pfDashSetFilter?: (filter: 'all' | 'caught' | 'missing' | 'shiny') => void;
+    pfLivingDexPickFile?: (input: HTMLInputElement) => Promise<void>;
+    pfLivingDexAnalyze?: () => void;
+    pfLivingDexSelectBox?: (bi: number) => void;
+    pfLivingDexDownloadBackup?: () => void;
+    pfLivingDexExport?: () => void;
+    shStartBind?: (kind: 'key' | 'pad') => void;
+    shClearBind?: (kind: 'key' | 'pad') => void;
+    shResumePaused?: (personalIndex: number) => void;
+    shDropPaused?: (personalIndex: number) => void;
+    pfOpenObsOverlay?: () => void;
+    pfCopyObsOverlayUrl?: () => Promise<void>;
+    pfSetObsLayout?: (key: 'layout' | 'dir', value: string) => void;
+    pfExportTrainerCardPng?: () => void;
+    pfDownloadEnhancedCardPng?: () => Promise<void>;
+    pfCloseShareModal?: () => void;
+    pfShareOpt?: (key: 'name' | 'id', value: boolean) => void;
+    pfShareClearFavs?: () => void;
+    pfShareToggleFav?: (key: string) => void;
+    pfLoadFacilityTrainerIntoCalc?: (venueId: string, trainerId: string) => void;
     pfJumpLiveZone?: () => void;
     pfOpenLiveMap?: () => void;
     pfOpenLiveBattleModal?: () => void;
@@ -540,7 +563,7 @@ declare global {
     pfClearSyncedData?: () => void;
     pfSetTeamMode?: (mode: string) => void;
     pfAddManualPartyMon?: () => void;
-    pfAddManualPartyByIdx?: (pidx: number) => void;
+    pfAddManualPartyByIdx?: (personalIndex: number) => void;
     pfRemoveManualPartyMon?: (idx: number) => void;
     pfCopySyncedToPlanner?: () => void;
     pfFocusPlannerAdder?: () => void;
@@ -561,7 +584,7 @@ declare global {
     CALC_SET?: (side: 'a' | 'b', prop: string, val: string | number) => void;
     CALC_SET_ARR?: (side: 'a' | 'b', prop: 'ivs' | 'evs' | 'stages', idx: number, val: string | number) => void;
     calcClearFightLog?: () => void;
-    calcSetMon?: (side: 'a' | 'b', pidx: string | number) => void;
+    calcSetMon?: (side: 'a' | 'b', personalIndex: string | number) => void;
     calcSelectMove?: (side: 'a' | 'b', mid: number) => void;
     calcApplyEvPreset?: (side: 'a' | 'b', preset: string) => void;
     calcLoadPartySlot?: (slotIdx: number, side?: 'a' | 'b') => void;
@@ -575,7 +598,7 @@ declare global {
     calcFollow?: (on: boolean) => void;
     calcBench?: (slot: number) => void;
     calcRun?: () => void;
-    shSelectTarget?: (pidx: number) => void;
+    shSelectTarget?: (personalIndex: number) => void;
     shStep?: (delta: number) => void;
     shPromptEditCount?: () => void;
     shUpdateOdds?: () => void;
@@ -793,7 +816,7 @@ export function wireSaveDrop(el: Element | null, onFile: (file: File) => Promise
     if (saveFile) {
       void onFile(saveFile).then(() => {
         if (otherFiles.length > 0 && typeof window.__bb2HandleDroppedFiles === 'function') {
-          window.__bb2HandleDroppedFiles(otherFiles);
+          void window.__bb2HandleDroppedFiles(otherFiles);
         }
       });
       return;
@@ -802,7 +825,7 @@ export function wireSaveDrop(el: Element | null, onFile: (file: File) => Promise
       files.some((f) => /\.(nds|dsi|srl|vcdiff|xdelta|delta|patch|gz)$/i.test(f.name || '')) &&
       typeof window.__bb2HandleDroppedFiles === 'function'
     ) {
-      window.__bb2HandleDroppedFiles(files);
+      void window.__bb2HandleDroppedFiles(files);
       return;
     }
     if (files[0]) {
@@ -868,7 +891,7 @@ export function parseHexBitmap(hex: string | null | undefined, startId: number, 
 export function createComboBoxFactory(
   deps: ProfileEngineDeps,
 ): (host: HTMLElement | null, opts: ComboOptions) => ComboHandle | null {
-  const { DEX, DEX_BY_I, MON_IMG, MOVES, TYPES, esc, tpill, catImg, getTrainerMons, getScaledMon } = deps;
+  const { DEX, DEX_BY_PERSONAL_INDEX, MON_IMG, MOVES, TYPES, esc, tpill, catImg, getTrainerMons, getScaledMon } = deps;
 
   let _comboSpeciesCache: Array<ComboItem> | null = null;
   let _comboSpeciesLen = -1;
@@ -939,7 +962,7 @@ export function createComboBoxFactory(
       if (raw?.i === null || raw?.i === undefined) {
         continue;
       }
-      const p = DEX_BY_I[raw.i];
+      const p = DEX_BY_PERSONAL_INDEX[raw.i];
       if (!p) {
         continue;
       }

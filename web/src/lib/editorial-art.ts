@@ -255,7 +255,7 @@ export type EditorialArtSlug =
 
 export interface EditorialArtEntry {
   readonly slug: EditorialArtSlug;
-  readonly dexId: number;
+  readonly nationalDex: number;
   readonly name: string;
   readonly alt: string;
   readonly accentHue: number;
@@ -380,10 +380,16 @@ export const RIVAL_STARTER_MATCHUPS: Readonly<Record<'snivy' | 'tepig' | 'oshawo
   },
 };
 
-function entry(slug: EditorialArtSlug, dexId: number, name: string, alt: string, accentHue: number): EditorialArtEntry {
+function entry(
+  slug: EditorialArtSlug,
+  nationalDex: number,
+  name: string,
+  alt: string,
+  accentHue: number,
+): EditorialArtEntry {
   return {
     slug,
-    dexId,
+    nationalDex,
     name,
     alt,
     accentHue,
@@ -692,7 +698,7 @@ export const BOSS_ACE_ART: Readonly<Record<string, EditorialArtEntry>> = {
   cyrus: EDITORIAL_ART_CATALOG.giratina,
 };
 
-export const DEX_EDITORIAL_ART: Readonly<Record<number, EditorialArtEntry>> = {
+export const ART_BY_NATIONAL_DEX: Readonly<Record<number, EditorialArtEntry>> = {
   1: EDITORIAL_ART_CATALOG.bulbasaur,
   3: EDITORIAL_ART_CATALOG.venusaur,
   4: EDITORIAL_ART_CATALOG.charmander,

@@ -11,7 +11,7 @@
 </script>
 
 <div
-  class={['pf-pane mx-auto w-full max-w-[1200px]! px-4.5 pt-0.5 mb-7 max-[720px]:px-2.5 max-[720px]:mb-4', { active }]}
+  class={['pf-pane mx-auto w-full max-w-[1200px]! px-4.5 pt-0.5 mb-7 max-tablet:px-2.5 max-tablet:mb-4', { active }]}
   data-pfpane={page}
   hidden={!active}
   inert={!active}

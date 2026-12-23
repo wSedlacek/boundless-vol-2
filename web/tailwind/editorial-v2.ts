@@ -35,10 +35,6 @@ export default [
     ':root',
     '[--gym:#d97706] [--gym-ink:#92400e] [--gym-wash:color-mix(in_oklch,_var(--gym)_11%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_38%,_var(--border))] [--v2-diff-ch-bg:#fff1f2] [--v2-diff-ch-border:#f43f5e] [--v2-diff-ch-fg:#9f1239] [--v2-diff-nm-bg:#eff6ff] [--v2-diff-nm-border:#3b82f6] [--v2-diff-nm-fg:#1d4ed8] [--v2-diff-ez-bg:var(--success-bg)] [--v2-diff-ez-border:var(--success-border)] [--v2-diff-ez-fg:var(--success-fg)]',
   ],
-  [
-    'html[data-theme="dark"]',
-    '[--gym:var(--primary)] [--gym-ink:color-mix(in_oklch,_var(--gym)_86%,_var(--foreground))] [--gym-wash:color-mix(in_oklch,_var(--gym)_15%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_44%,_var(--border))] [--v2-diff-ch-bg:rgba(239,68,68,.15)] [--v2-diff-ch-border:rgba(248,113,113,.50)] [--v2-diff-ch-fg:#fecaca] [--v2-diff-nm-bg:rgba(59,130,246,.13)] [--v2-diff-nm-border:rgba(96,165,250,.42)] [--v2-diff-nm-fg:#bfdbfe] [--v2-diff-ez-bg:rgba(16,185,129,.13)] [--v2-diff-ez-border:rgba(52,211,153,.48)] [--v2-diff-ez-fg:#a7f3d0]',
-  ],
 
   // Shared V2 typography primitives, paper grain overlay, and 18 type tags
   [
@@ -74,10 +70,13 @@ export default [
   ['.v2-folio-id strong', '[color:var(--gym-ink,_var(--milestone-fg))]'],
   ['.v2-folio-rule', 'w-3.5 h-0.5 shrink-0 [background:var(--gym,_var(--primary))]'],
   ['.v2-ctrls', 'flex items-center gap-1.5 flex-wrap'],
-  ['.v2-seg', 'inline-flex bg-surface-elevated border border-border rounded-[4px]! p-0.5 gap-0.5'],
+  [
+    '.v2-seg',
+    '[display:inline-flex]! [align-items:center]! [height:var(--control-h,_28px)]! [padding:2px]! [gap:2px]! [border:1px_solid_var(--border)]! [background:var(--background)]! [box-shadow:none]! rounded-[4px]!',
+  ],
   [
     '.v2-seg button',
-    'appearance-none border-0 bg-transparent text-muted-foreground [font-family:var(--font-mono)] text-[9.5px] font-bold leading-none py-[5px] px-2 rounded-[3px]! cursor-pointer tracking-[0.03em] whitespace-nowrap',
+    'appearance-none bg-transparent text-muted-foreground font-bold leading-none py-[5px] px-2 rounded-[3px]! cursor-pointer tracking-[0.03em] whitespace-nowrap',
   ],
   ['.v2-seg button:hover', 'text-foreground'],
   [
@@ -97,7 +96,7 @@ export default [
   ['.v2-boss-spread', 'grid grid-cols-1'],
   [
     '.v2-spine',
-    'hidden [writing-mode:vertical-rl] rotate-180 items-center justify-between gap-4 [padding:14px_2px]! box-border! w-full! min-w-0! self-stretch! h-0! min-h-full! overflow-hidden! relative z-2 bg-card [border-left:1px_solid_var(--border)] [font-family:var(--font-mono)] text-[8.5px] font-semibold tracking-[0.16em] uppercase text-muted-foreground select-none',
+    'hidden [writing-mode:vertical-rl] rotate-180 items-center justify-between gap-4 [padding:14px_2px]! box-border! w-full! min-w-0! self-stretch! h-0! min-h-full! overflow-hidden! relative z-2 bg-card [border-left:1px_solid_var(--border)] [font-family:var(--font-mono)] text-[9px] font-semibold tracking-[0.16em] uppercase text-muted-foreground select-none',
   ],
   ['.v2-spine > span, .v2-spine > strong', 'whitespace-nowrap'],
   ['.v2-spine > span', 'shrink-0'],
@@ -175,7 +174,7 @@ export default [
   ['.v2-brief-cols > div', 'bg-background py-3 px-3.5 flex flex-col gap-1.5 min-w-0'],
   [
     '.v2-brief-cols strong',
-    'block [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase [color:var(--gym-ink,_var(--milestone-fg))] m-0',
+    'block [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase [color:var(--gym-ink,_var(--milestone-fg))] m-0',
   ],
   ['.v2-brief-val', 'text-[10.5px] leading-[1.5] text-muted-foreground min-w-0'],
   ['.v2-brief-val .ui-ic', 'inline-block align-[-0.14em] mr-1 shrink-0'],
@@ -186,11 +185,11 @@ export default [
   ['.v2-scout-hdr', 'flex items-center justify-between gap-1.5 whitespace-nowrap'],
   [
     '.v2-scout-kicker',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase text-muted-foreground',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase text-muted-foreground',
   ],
   [
     '.v2-cap-stamp',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.06em] uppercase py-[3px] px-[7px] rounded-[4px] [background:var(--v2-diff-ch-bg)] border [border-color:var(--v2-diff-ch-border)] [color:var(--v2-diff-ch-fg)] whitespace-nowrap',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.06em] uppercase py-[3px] px-[7px] rounded-[4px] [background:var(--v2-diff-ch-bg)] border [border-color:var(--v2-diff-ch-border)] [color:var(--v2-diff-ch-fg)] whitespace-nowrap',
   ],
   [
     '.v2-cap-stamp.is-normal',
@@ -234,7 +233,7 @@ export default [
   ['.v2-speed-sec', 'flex flex-col gap-1.5 pt-2.5 border-t border-border'],
   [
     '.v2-speed-hdr',
-    'flex items-center justify-between gap-2 [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase text-muted-foreground',
+    'flex items-center justify-between gap-2 [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase text-muted-foreground',
   ],
   ['.v2-speed-hdr strong', 'text-foreground font-bold tracking-[0.06em] truncate'],
 
@@ -257,7 +256,7 @@ export default [
 
   // Desktop vs Mobile 3-tab switcher for V2 Boss Spreads
   [
-    '@media (min-width: 780px)',
+    '@media (min-width: 761px)',
     [
       ['.v2-plate .ed-boss-tabs.is-mobile-only', 'hidden!'],
       [
@@ -270,7 +269,7 @@ export default [
   ['.v2-mode-panes', 'flex flex-col flex-1 min-h-0'],
   ['.v2-mode-pane:not([hidden])', 'flex flex-col flex-1 min-h-0'],
   [
-    '@media (max-width: 779px)',
+    '@media (max-width: 760px)',
     [
       [
         '.v2-plate .ed-boss-tabs.is-mobile-only',
@@ -291,7 +290,7 @@ export default [
   ['.v2-boss-right', 'flex flex-col bg-background min-w-0'],
   [
     '.v2-roster-bar',
-    'flex items-center justify-between gap-2 py-2 px-3 border-b border-border bg-card [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase text-muted-foreground flex-nowrap min-w-0',
+    'flex items-center justify-between gap-2 py-2 px-3 border-b border-border bg-card [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase text-muted-foreground flex-nowrap min-w-0',
   ],
   ['.v2-roster-bar > :first-child', 'min-w-0 truncate'],
   ['.v2-roster-acts', 'inline-flex items-center gap-2 shrink-0'],
@@ -302,7 +301,7 @@ export default [
   ['.v2-mc-right-pane', 'flex flex-col min-w-0 w-full'],
   [
     '.v2-mc-mv-hdr',
-    'hidden items-center justify-between gap-2 pb-1 mb-0.5 border-b border-border [font-family:var(--font-mono)] text-[8px] font-bold tracking-[0.12em] uppercase text-muted-foreground',
+    'hidden items-center justify-between gap-2 pb-1 mb-0.5 border-b border-border [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase text-muted-foreground',
   ],
   [
     '.v2-roster-summary-cell, .v2-mb-scout-cell, .v2-scout-card',
@@ -321,8 +320,8 @@ export default [
   ['.v2-rs-prof-sec', 'flex flex-col gap-2 px-3.5 py-2.5 min-w-0'],
   ['.v2-rs-split-bar', 'flex w-full h-1.5 rounded-[2px] overflow-hidden bg-[var(--surface-elevated)] gap-[1px]'],
   ['.v2-rs-split-bar .is-phy', 'block h-full bg-[#ea580c]'],
-  ['.v2-rs-split-bar .is-spc', 'block h-full bg-[#2563eb]'],
-  ['.v2-rs-split-bar .is-sta', 'block h-full bg-[#71717a]'],
+  ['.v2-rs-split-bar .is-spc', 'block h-full bg-blue-600'],
+  ['.v2-rs-split-bar .is-sta', 'block h-full bg-zinc-500'],
   [
     '.v2-rs-split-leg',
     'flex items-center flex-wrap gap-x-3.5 gap-y-1 [font-family:var(--font-mono)] text-[10px] font-semibold text-muted-foreground tabular-nums',
@@ -331,8 +330,8 @@ export default [
   ['.v2-rs-split-it b', 'text-foreground font-bold'],
   ['.v2-rs-split-it i', 'inline-block size-2 rounded-[2px] shrink-0'],
   ['.v2-rs-split-it i.is-phy', 'bg-[#ea580c]'],
-  ['.v2-rs-split-it i.is-spc', 'bg-[#2563eb]'],
-  ['.v2-rs-split-it i.is-sta', 'bg-[#71717a]'],
+  ['.v2-rs-split-it i.is-spc', 'bg-blue-600'],
+  ['.v2-rs-split-it i.is-sta', 'bg-zinc-500'],
   ['.v2-rs-cov-grid', 'flex flex-wrap items-center gap-1.5 min-w-0'],
   [
     '.v2-rs-cov-chip',
@@ -349,7 +348,7 @@ export default [
 
   [
     '.v2-rs-k',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase text-muted-foreground leading-none',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase text-muted-foreground leading-none',
   ],
   ['.v2-rs-pills', 'flex flex-col gap-0 flex-1'],
   [
@@ -373,7 +372,7 @@ export default [
     '@container (max-width: 379px)',
     [
       ['.v2-rs-wk-row', 'grid-cols-[auto_minmax(0,_1fr)]! gap-x-2.5! gap-y-2! py-2!'],
-      ['.v2-rs-wk-row > :is(.v2-tp, .t-img)', '[grid-column:1] [grid-row:1]'],
+      ['.v2-rs-wk-row > :is( .t-img)', '[grid-column:1] [grid-row:1]'],
       ['.v2-rs-wk-row > .v2-rs-ratio-wrap', '[grid-column:2] [grid-row:1] justify-self-end'],
       ['.v2-rs-wk-row > .v2-rs-wk-mons', '[grid-column:1_/_-1]! [grid-row:2]'],
       ['.v2-rs-brief', 'grid-cols-1!'],
@@ -409,27 +408,24 @@ export default [
   ['.v2-mc-hdr', 'grid grid-cols-[44px_minmax(0,_1fr)] items-center gap-2 min-h-[44px]'],
 
   [
-    '.v2-mc-hdr.is-interactive:not(:has(.ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .v2-mc-media',
+    '.v2-mc-hdr.is-interactive:not(:has( [data-ed-calc]:hover, button:hover)):hover .v2-mc-media',
     'border-primary/60 bg-surface-elevated',
   ],
+  ['.v2-mc-hdr.is-interactive:not(:has( [data-ed-calc]:hover, button:hover)):hover .v2-mc-name', 'text-milestone-fg'],
   [
-    '.v2-mc-hdr.is-interactive:not(:has(.ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .v2-mc-name',
-    'text-milestone-fg',
-  ],
-  [
-    '.v2-mc-hdr.is-interactive:not(:has(.ed-calc-btn:active, [data-ed-calc]:active, button:active)):active .v2-mc-media, .v2-mc-hdr.is-interactive:not(:has(.ed-calc-btn:active, [data-ed-calc]:active, button:active)):active .v2-mc-name',
+    '.v2-mc-hdr.is-interactive:not(:has( [data-ed-calc]:active, button:active)):active .v2-mc-media, .v2-mc-hdr.is-interactive:not(:has( [data-ed-calc]:active, button:active)):active .v2-mc-name',
     'opacity-80',
   ],
   ['.v2-mc-media', 'w-11 h-11 rounded-[4px] border border-border bg-background grid place-items-center shrink-0'],
   ['.v2-mc-media img', 'w-[38px] h-[38px] object-contain'],
   ['.v2-mc-media img.px', '[image-rendering:pixelated]'],
   ['.v2-mc-name-row', 'flex items-center gap-1 min-w-0'],
-  ['.v2-mc-name', 'text-[13.5px] font-bold text-foreground whitespace-nowrap truncate leading-tight'],
+  ['.v2-mc-name', 'text-[13.5px] font-bold text-foreground truncate leading-tight'],
   ['.v2-mc-types', 'flex gap-[3px] mt-[3px] flex-wrap'],
 
   [
     '.v2-role',
-    '[font-family:var(--font-mono)] text-[7.5px] font-bold tracking-[0.06em] uppercase py-[1.5px] px-1 rounded-[2px] leading-none',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.06em] uppercase py-[1.5px] px-1 rounded-[2px] leading-none',
   ],
   ['.v2-role.is-lead', '[background:var(--info-bg)] [color:var(--info-fg)]'],
   [
@@ -464,7 +460,7 @@ export default [
     'grid grid-cols-6 bg-[var(--border)] gap-px border border-border [font-family:var(--font-mono)] self-start w-full',
   ],
   ['.v2-st', 'bg-background py-0.5 px-px text-center leading-[1.1]'],
-  ['.v2-st span', 'block text-[7px] font-bold text-muted-foreground'],
+  ['.v2-st span', 'block text-[9px] font-bold text-muted-foreground'],
   ['.v2-st strong', 'text-[9.5px] font-bold text-foreground tabular-nums'],
   ['.v2-st.up', '[background:color-mix(in_oklch,_var(--destructive)_16%,_var(--background))]'],
   ['.v2-st.up span, .v2-st.up strong', 'text-destructive'],
@@ -474,7 +470,7 @@ export default [
   ['.v2-mc-weak', 'flex items-center gap-1.5 pt-0.5 min-w-0 flex-wrap'],
   [
     '.v2-mc-wk-lbl',
-    '[font-family:var(--font-mono)] text-[8px] font-bold tracking-[0.1em] uppercase text-muted-foreground shrink-0',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.1em] uppercase text-muted-foreground shrink-0',
   ],
   ['.v2-mc-wk-pills', 'flex items-center flex-wrap gap-1 min-w-0'],
   [
@@ -483,10 +479,10 @@ export default [
   ],
   [
     '.v2-mc-wk-4x',
-    '[font-family:var(--font-mono)] text-[8px] font-extrabold text-rose-900 leading-none px-[3px] tabular-nums',
+    '[font-family:var(--font-mono)] text-[9px] font-extrabold text-rose-900 leading-none px-[3px] tabular-nums',
   ],
   ['html[data-theme="dark"] .v2-mc-wk-4x', 'text-rose-300'],
-  ['.v2-mc-wk-none', '[font-family:var(--font-mono)] text-[8.5px] text-muted-foreground'],
+  ['.v2-mc-wk-none', '[font-family:var(--font-mono)] text-[9px] text-muted-foreground'],
 
   ['.v2-mc-moves', 'flex flex-col self-start w-full text-[11px]'],
   [
@@ -506,7 +502,7 @@ export default [
   ['.v2-mv-nm.stab::after', 'content-["_★"] [color:var(--gym-ink,_var(--milestone-fg))] text-[9px]'],
   [
     '.v2-mv-cat',
-    '[font-family:var(--font-mono)] text-[8px] font-bold tracking-[0.06em] uppercase text-muted-foreground leading-none shrink-0',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.06em] uppercase text-muted-foreground leading-none shrink-0',
   ],
   ['.v2-mv-cat.is-phy', 'text-rose-700'],
   ['html[data-theme="dark"] .v2-mv-cat.is-phy', 'text-rose-400'],
@@ -530,7 +526,7 @@ export default [
       ['.v2-mon-cell > .v2-mc-grid .v2-mc-hdr', 'grid-cols-[52px_minmax(0,_1fr)_auto]! min-h-[52px]!'],
       ['.v2-mon-cell > .v2-mc-grid .v2-mc-media', 'w-[52px]! h-[52px]!'],
       ['.v2-mon-cell > .v2-mc-grid .v2-mc-media img', 'w-[46px]! h-[46px]!'],
-      ['.v2-mon-cell > .v2-mc-grid .v2-mc-name', 'text-[14.5px]!'],
+      ['.v2-mon-cell > .v2-mc-grid .v2-mc-name', 'text-[14px]!'],
       ['.v2-mon-cell > .v2-mc-grid .v2-mc-moves', 'text-[11.5px]'],
       ['.v2-mon-cell > .v2-mc-grid .v2-mv', 'py-[5px]!'],
     ],
@@ -553,7 +549,7 @@ export default [
   ],
   [
     '.v2-pb-meta',
-    '[font-family:var(--font-mono)] text-[8.5px] tracking-[0.12em] uppercase text-muted-foreground whitespace-nowrap shrink-0',
+    '[font-family:var(--font-mono)] text-[9px] tracking-[0.12em] uppercase text-muted-foreground whitespace-nowrap shrink-0',
   ],
   ['.v2-pb-pane[hidden]', 'hidden!'],
   ['.v2-pb-dossier', 'p-3.5 flex flex-col gap-2.5 text-[11.5px] leading-[1.52] [color:var(--body-ink)] bg-background'],
@@ -579,7 +575,7 @@ export default [
   ],
   [
     '.v2-ptag',
-    'ml-auto [font-family:var(--font-mono)] text-[8.5px] text-muted-foreground uppercase tracking-[0.06em] whitespace-nowrap shrink-0',
+    'ml-auto [font-family:var(--font-mono)] text-[9px] text-muted-foreground uppercase tracking-[0.06em] whitespace-nowrap shrink-0',
   ],
   [
     '.v2-pb-panel',
@@ -630,7 +626,7 @@ export default [
   ],
   [
     '.v2-counter-card :is(a, .clk-inline, [data-dex], [data-ab-link], [data-move-link], [data-item-link], [data-guide-jump])',
-    'no-underline! [border-bottom:0]! [text-decoration:none]! shadow-none!',
+    '[border-bottom:0]! [text-decoration:none]! shadow-none!',
   ],
   ['.v2-cc-top', 'flex items-center gap-2.5 min-w-0 w-full'],
   [
@@ -711,7 +707,7 @@ export default [
   ],
   [
     '.v2-num-meta',
-    '[writing-mode:vertical-rl] rotate-180 [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.16em] uppercase text-muted-foreground',
+    '[writing-mode:vertical-rl] rotate-180 [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.16em] uppercase text-muted-foreground',
   ],
   ['.v2-ch-main', 'pt-4 px-[18px] pb-3.5 relative overflow-hidden'],
   [
@@ -776,16 +772,16 @@ export default [
       ],
       [
         '.v2-transit-rail',
-        'flex! flex-nowrap! items-start! gap-0! overflow-x-auto! [-webkit-overflow-scrolling:touch] [scrollbar-width:none] pt-3 px-4 pb-2.5',
+        'flex! flex-nowrap! items-start! gap-0! overflow-x-auto! [-webkit-overflow-scrolling:touch] [scrollbar-width:none]',
       ],
       ['.v2-transit-rail::-webkit-scrollbar', 'hidden'],
-      ['.v2-stop', 'shrink-0 min-w-max'],
+      ['.v2-stop', 'shrink-0'],
       ['.v2-stop:not(:last-child)', 'grow'],
       ['.v2-stop:last-child', 'pr-0'],
     ],
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.ch-banner.v2-ch-plate', 'p-0! gap-0! mb-3!'],
       ['.v2-ch-grid', 'grid-cols-1!'],
@@ -830,10 +826,10 @@ export default [
   ],
   [
     '.v2-stop-num',
-    '[font-family:var(--font-mono)] text-[8px] leading-[11px] text-muted-foreground font-bold uppercase shrink-0',
+    '[font-family:var(--font-mono)] text-[9px] leading-[11px] text-muted-foreground font-bold uppercase shrink-0',
   ],
-  ['.v2-stop-prog', 'text-[8px] leading-[11px] h-[11px] whitespace-nowrap shrink-0'],
-  ['.v2-stop-name', 'text-[10px] font-bold text-foreground whitespace-nowrap truncate max-w-full'],
+  ['.v2-stop-prog', 'text-[9px] leading-[11px] h-[11px] whitespace-nowrap shrink-0'],
+  ['.v2-stop-name', 'text-[10px] font-bold text-foreground truncate max-w-full'],
   ['.v2-stop.is-boss .v2-stop-name', 'text-milestone-fg'],
 
   // 2B. V2 Legendary Climax Spread (02-chapter-legendary-v2)
@@ -935,7 +931,7 @@ export default [
   ['.v2-leg-kicker::before', 'content-[""] w-4 h-0.5 bg-legendary-border'],
   [
     '.v2-leg-pill',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.08em] uppercase py-[3px] px-2 rounded-[4px] [border:1px_solid_color-mix(in_oklch,_var(--legendary-border)_50%,_var(--border))] [background:color-mix(in_oklch,_var(--legendary-border)_16%,_var(--background))] text-legendary-fg whitespace-nowrap',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.08em] uppercase py-[3px] px-2 rounded-[4px] [border:1px_solid_color-mix(in_oklch,_var(--legendary-border)_50%,_var(--border))] [background:color-mix(in_oklch,_var(--legendary-border)_16%,_var(--background))] text-legendary-fg whitespace-nowrap',
   ],
   [
     '.v2-leg-title',
@@ -971,7 +967,7 @@ export default [
   ['.v2-tele-big em', 'not-italic [color:var(--info-fg)]'],
   [
     '.v2-tele-k',
-    'mt-[3px] [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.09em] uppercase text-muted-foreground leading-[1.35] whitespace-normal break-words [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden',
+    'mt-[3px] [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.09em] uppercase text-muted-foreground leading-[1.35] whitespace-normal break-words [display:-webkit-box] [-webkit-line-clamp:2] [-webkit-box-orient:vertical] overflow-hidden',
   ],
 
   // 3. V2 Route Cartographic Folio (03-route-folio-v2)
@@ -1079,7 +1075,7 @@ export default [
         'border-b-0! h-full! [box-shadow:inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]!',
       ],
       [
-        '.v2-route-folio .rs-body.v2-rf-top:not(.rs-body-pano):not(.v2-rf-stacked) > .atlas-key .ak-rows:has(> .ak-row:nth-child(4)) > .ak-row:is(.v2-gate-row, :has(> .ak-gate-btn), :has(> .ak-interior-btn), :has(> .v2-gate-in-btn))',
+        '.v2-route-folio .rs-body.v2-rf-top:not(.rs-body-pano):not(.v2-rf-stacked) > .atlas-key .ak-rows:has(> .ak-row:nth-child(4)) > .ak-row:is(.v2-gate-row, :has(> .ak-gate-btn), :has(> .v2-gate-in-btn))',
         'col-span-full! [box-shadow:inset_2px_0_0_var(--primary),inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]!',
       ],
       [
@@ -1096,7 +1092,7 @@ export default [
   ['.v2-map-stage img', '[image-rendering:pixelated] block'],
   [
     '.v2-map-stamp',
-    'self-start mb-2 [background:rgba(9,9,11,.88)] [border:1px_solid_rgba(255,255,255,.16)] text-[#fafafa] py-[3px] px-[7px] [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase [backdrop-filter:blur(6px)] pointer-events-none',
+    'self-start mb-2 [background:rgba(9,9,11,.88)] [border:1px_solid_rgba(255,255,255,.16)] text-zinc-50 py-[3px] px-[7px] [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase [backdrop-filter:blur(6px)] pointer-events-none',
   ],
 
   // Sleek Obsidian Ringed Map Pins (1:1 match 03-route-folio-v2)
@@ -1104,31 +1100,24 @@ export default [
     '.v2-route-folio .atlas-pin',
     '[font-family:var(--font-mono)]! text-[9px]! font-bold! leading-none! rounded-full! min-w-[21px]! h-[21px]! py-0! px-[5px]! [background:rgba(9,9,11,.92)]! [border-width:1.5px]! [border-style:solid]! [box-shadow:0_2px_8px_rgba(0,0,0,.78)]!',
   ],
-  ['.v2-route-folio .ap-event, .v2-route-folio .ap-item', 'border-[#fbbf24]! text-[#fbbf24]!'],
+  ['.v2-route-folio .ap-event, .v2-route-folio .ap-item', 'border-amber-400! text-amber-400!'],
   ['.v2-route-folio .ap-special', 'border-[#f472b6]! text-[#fbcfe8]! [background-image:none]!'],
   ['.v2-route-folio .ap-trainer', 'border-[#fb7185]! text-[#fecaca]!'],
-  ['.v2-route-folio .ap-hidden, .v2-route-folio .ap-interior', 'border-[#38bdf8]! text-[#bae6fd]!'],
-  ['.v2-route-folio .ap-later', 'border-[#38bdf8]! [border-style:dashed]! text-[#bae6fd]!'],
+  ['.v2-route-folio .ap-hidden, .v2-route-folio .ap-interior', 'border-sky-400! text-sky-200!'],
+  ['.v2-route-folio .ap-later', 'border-sky-400! [border-style:dashed]! text-sky-200!'],
   ['.v2-route-folio .ap-grotto, .v2-route-folio .ap-postgame', 'border-[#a78bfa]! text-[#ddd6fe]!'],
   [
     '.v2-route-folio .ap-warp',
-    'w-[var(--warp-w,_22px)]! h-[var(--warp-h,_22px)]! min-w-[22px]! min-h-[22px]! p-0! grid! place-items-center! rounded-[4px]! border-[#34d399]! text-[#a7f3d0]!',
+    'w-[var(--warp-w,_22px)]! h-[var(--warp-h,_22px)]! min-w-[22px]! min-h-[22px]! p-0! grid! place-items-center! rounded-[4px]! border-emerald-400! text-emerald-200!',
   ],
-  [
-    '.v2-pin',
-    'absolute -translate-x-1/2 -translate-y-1/2 min-w-[22px] h-[22px] py-0 px-[5px] rounded-full bg-[#09090b] border-2 border-primary text-[#fbbf24] [font-family:var(--font-mono)] text-[9px] font-bold leading-none grid place-items-center [box-shadow:0_4px_12px_rgba(0,0,0,.7)] cursor-pointer [transition:transform_140ms]',
-  ],
-  ['.v2-pin.is-item', 'border-[#38bdf8] text-[#bae6fd]'],
-  ['.v2-pin.is-trainer', 'border-[#fb7185] text-[#fecaca]'],
-  ['.v2-pin.active, .v2-pin:hover', '[transform:translate(-50%,_-50%)_scale(1.18)] z-5'],
 
   [
-    '.v2-route-folio .atlas-layer-btn, .v2-route-folio .atlas-filter-btn, .v2-route-folio .atlas-pin-toggle',
-    'w-7! h-7! p-0! rounded-[4px]! [border:1px_solid_#27272a]! [background:rgba(9,_9,_11,_0.92)]! text-zinc-200! shadow-none! [backdrop-filter:none]! opacity-100!',
+    '.v2-route-folio .atlas-layer-btn',
+    'w-7! h-7! p-0! rounded-[4px]! [border:1px_solid_var(--color-zinc-800)]! [background:rgba(9,_9,_11,_0.92)]! text-zinc-200! shadow-none! [backdrop-filter:none]! opacity-100!',
   ],
   [
-    '.v2-route-folio .atlas-layer-btn:hover, .v2-route-folio .atlas-layer-btn.is-on, .v2-route-folio .atlas-filter-btn:hover, .v2-route-folio .atlas-filter-btn.is-on, .v2-route-folio .atlas-pin-toggle:hover, .v2-route-folio .atlas-pin-toggle.is-on',
-    '[background:#18181b]! border-primary! text-primary!',
+    '.v2-route-folio .atlas-layer-btn:hover, .v2-route-folio .atlas-layer-btn.is-on',
+    '[background:var(--color-zinc-900)]! border-primary! text-primary!',
   ],
 
   [
@@ -1152,17 +1141,14 @@ export default [
   ['.v2-route-folio .ak-hdr-pg', 'text-legendary-fg! [box-shadow:inset_3px_0_0_var(--legendary-border)]'],
   [
     '.v2-band-hdr',
-    'py-[7px] px-3 border-b border-border bg-card [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.14em] uppercase text-muted-foreground flex items-center justify-start! gap-2! m-0! w-full! rounded-none! box-border',
+    'py-[7px] px-3 border-b border-border bg-card [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.14em] uppercase text-muted-foreground flex items-center justify-start! gap-2! m-0! w-full! rounded-none! box-border',
   ],
-  [
-    '.v2-band-hdr > :is(.enc-mcnt, .v2-band-meta, .ak-cnt, .rs-tr-cnt, .enc-cnt)',
-    'ml-auto! shrink-0! whitespace-nowrap!',
-  ],
+  ['.v2-band-hdr > :is(.enc-mcnt, .rs-tr-cnt)', 'ml-auto! shrink-0! whitespace-nowrap!'],
   [
     '.v2-route-folio .ak-row',
     'w-full! max-w-full! box-border! border-0! border-b! border-border! rounded-none! m-0! min-h-0! last:border-b-0!',
   ],
-  ['html[data-theme] .v2-route-folio .atlas-key .ak-row:not(.v2-gate-row)', 'min-h-0!'],
+  ['html[data-theme] .v2-route-folio .atlas-key .ak-row:not(.v2-gate-row)', 'items-center! min-h-0!'],
   [
     '.v2-route-folio .cm-stage + .atlas-key .ak-sec, #zone-32 .atlas-key .ak-sec',
     'grid! grid-cols-1! sm:grid-cols-2! gap-px! bg-[var(--border)]! items-stretch! m-0! p-0! border-0!',
@@ -1177,19 +1163,19 @@ export default [
   ],
   ['html[data-theme="dark"] .v2-route-folio .ak-row:hover', 'bg-card! border-border!'],
   [
-    '.v2-route-folio .ak-row.v2-gate-row, .v2-route-folio .ak-row:has(> .ak-gate-btn), .v2-route-folio .ak-row:has(> .ak-interior-btn), .v2-route-folio .ak-row:has(> .v2-gate-in-btn)',
+    '.v2-route-folio .ak-row.v2-gate-row, .v2-route-folio .ak-row:has(> .ak-gate-btn), .v2-route-folio .ak-row:has(> .v2-gate-in-btn)',
     'py-2! px-3! min-h-0! m-0! h-full! [background:color-mix(in_oklch,_var(--primary)_4%,_var(--background))]! [box-shadow:inset_2px_0_0_var(--primary)]! flex! flex-nowrap! items-center! justify-between! gap-2!',
   ],
   [
-    '.v2-route-folio .ak-row.v2-gate-row > .ak-code, .v2-route-folio .ak-row:has(> .ak-gate-btn) > .ak-code, .v2-route-folio .ak-row:has(> .ak-interior-btn) > .ak-code, .v2-route-folio .ak-row:has(> .v2-gate-in-btn) > .ak-code',
+    '.v2-route-folio .ak-row.v2-gate-row > .ak-code, .v2-route-folio .ak-row:has(> .ak-gate-btn) > .ak-code, .v2-route-folio .ak-row:has(> .v2-gate-in-btn) > .ak-code',
     'shrink-0! self-center! mt-0!',
   ],
   [
-    '.v2-route-folio .ak-row.v2-gate-row > div, .v2-route-folio .ak-row:has(> .ak-gate-btn) > div, .v2-route-folio .ak-row:has(> .ak-interior-btn) > div, .v2-route-folio .ak-row:has(> .v2-gate-in-btn) > div',
+    '.v2-route-folio .ak-row.v2-gate-row > div, .v2-route-folio .ak-row:has(> .ak-gate-btn) > div, .v2-route-folio .ak-row:has(> .v2-gate-in-btn) > div',
     'flex-1! min-w-0! overflow-hidden! [overflow-wrap:break-word]! [word-break:normal]!',
   ],
   [
-    '.v2-route-folio .ak-row.v2-gate-row > :is(.ak-gate-btn, .ak-interior-btn, .v2-gate-in-btn), .v2-route-folio .ak-row:has(> .ak-gate-btn) > .ak-gate-btn, .v2-route-folio .ak-row:has(> .ak-interior-btn) > .ak-interior-btn',
+    '.v2-route-folio .ak-row.v2-gate-row > :is(.ak-gate-btn, .v2-gate-in-btn), .v2-route-folio .ak-row:has(> .ak-gate-btn) > .ak-gate-btn',
     'ml-1! mt-0! h-6! min-h-[24px]! py-0! px-2! shrink-0! self-center! whitespace-nowrap!',
   ],
   [
@@ -1231,7 +1217,7 @@ export default [
         'border-b-0! h-full! [box-shadow:inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]!',
       ],
       [
-        '.v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row.v2-gate-row, .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .ak-gate-btn), .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .ak-interior-btn), .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .v2-gate-in-btn)',
+        '.v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row.v2-gate-row, .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .ak-gate-btn), .v2-route-folio .rs-body.v2-rf-stacked > .atlas-key .ak-rows > .ak-row:has(> .v2-gate-in-btn)',
         '[box-shadow:inset_2px_0_0_var(--primary),inset_-1px_0_0_var(--border),inset_0_-1px_0_var(--border)]!',
       ],
       [
@@ -1246,14 +1232,17 @@ export default [
     'inline-flex! items-center! justify-center! min-w-[26px]! h-[20px]! py-0! px-1! rounded-[3px]! [font-family:var(--font-mono)]! text-[10px]! font-extrabold! leading-none! tracking-[0.02em]! tabular-nums! shrink-0! box-border!',
   ],
   ['.v2-route-folio .ak-code svg, .atlas-key .ak-code svg, .v2-code-pill svg', 'w-3! h-3! block! m-0! shrink-0!'],
-  ['.v2-code-pill', '[background:#fef3c7]! [color:#78350f]! [border:1px_solid_#d97706]!'],
+  [
+    '.v2-code-pill',
+    '[background:var(--color-amber-100)]! [color:var(--color-amber-900)]! [border:1px_solid_var(--color-amber-600)]!',
+  ],
   [
     'html[data-theme="dark"] .v2-route-folio .ak-code.v2-code-pill, html[data-theme="dark"] .v2-code-pill',
-    '[background:#1c1917]! [color:#fde68a]! [border-color:rgba(251,191,36,.45)]!',
+    '[background:#1c1917]! [color:var(--color-amber-200)]! [border-color:rgba(251,191,36,.45)]!',
   ],
 
   [
-    '.v2-gl-inside, .v2-route-folio .ak-gate-btn, .v2-route-folio .ak-interior-btn',
+    '.v2-gl-inside, .v2-route-folio .ak-gate-btn',
     'appearance-none! w-auto! inline-flex! items-center! justify-center! gap-1.5! self-center! shrink-0! h-6! min-h-[24px]! py-0! px-2! rounded-[4px]! border! border-border! bg-surface-elevated! text-foreground! [font-family:var(--font-mono)]! text-[10px]! font-bold! leading-none! whitespace-nowrap! cursor-pointer! shadow-none! transition-colors! hover:border-primary! hover:text-milestone-fg!',
   ],
   [
@@ -1423,7 +1412,7 @@ export default [
     '.v2-route-folio .enc-rate.enc-rate-ultra, .area-card .enc-rate.enc-rate-ultra',
     'bg-transparent! border-0! p-0! text-[#be123c]!',
   ],
-  ['html[data-theme="dark"] .enc-rate.enc-rate-ultra', 'bg-transparent! border-0! p-0! text-[#fbbf24]!'],
+  ['html[data-theme="dark"] .enc-rate.enc-rate-ultra', 'bg-transparent! border-0! p-0! text-amber-400!'],
   [
     '.v2-enc-r2, .v2-route-folio .enc-row2, .area-card .enc-row2',
     'flex! items-center! justify-between! flex-wrap! gap-x-1.5! gap-y-0.5! text-[10px]! text-muted-foreground! min-w-0!',
@@ -1434,19 +1423,19 @@ export default [
   ],
   [
     '.tag-season',
-    'bg-transparent! border! border-border! rounded-[3px]! text-muted-foreground! [font-family:var(--font-mono)]! text-[8.5px]! font-bold! tracking-[0.1em]! uppercase! py-0.5! px-1.5!',
+    'bg-transparent! border! border-border! rounded-[3px]! text-muted-foreground! [font-family:var(--font-mono)]! text-[9px]! font-bold! tracking-[0.1em]! uppercase! py-0.5! px-1.5!',
   ],
   ['.st-bar', 'flex! items-stretch! gap-0! p-0! m-0! border-0! border-b! border-border! bg-card! rounded-none!'],
   [
-    '.st-btn, .s-tab, .season-tab, .enc-season-btn, html[data-theme="dark"] .st-btn',
+    '.st-btn, html[data-theme="dark"] .st-btn',
     'flex-1! h-[34px]! min-h-[34px]! py-0! px-2! rounded-none! border-0! border-r! border-border! last:border-r-0! border-b-2! border-b-transparent! bg-transparent! text-muted-foreground! [font-family:var(--font-mono)]! text-[10px]! font-bold! uppercase! tracking-[0.1em]! cursor-pointer! shadow-none! transition-colors',
   ],
   [
-    '.st-btn:hover, .s-tab:hover, .season-tab:hover, .enc-season-btn:hover, html[data-theme="dark"] .st-btn:hover',
+    '.st-btn:hover, html[data-theme="dark"] .st-btn:hover',
     'bg-[var(--surface-elevated)]! text-foreground! border-border!',
   ],
   [
-    '.st-btn.active, .st-btn[aria-selected="true"], html[data-theme="dark"] .st-btn.active, .s-tab.active, .s-tab[aria-selected="true"], .season-tab.active, .season-tab[aria-selected="true"], .enc-season-btn.active, .enc-season-btn[aria-selected="true"]',
+    '.st-btn.active, .st-btn[aria-selected="true"], html[data-theme="dark"] .st-btn.active',
     'bg-[var(--surface-elevated)]! text-foreground! border-border! border-b-2! [border-bottom-color:var(--primary)]! shadow-none!',
   ],
 
@@ -1476,7 +1465,7 @@ export default [
   ['.rt-mon-top > .rt-types, .rt-mon-top > .v2-rt-types', 'inline-flex! items-center! gap-1! ml-0! shrink-0'],
   [
     '.rt-type',
-    'inline-flex! items-center! justify-center! text-[8px]! font-bold! tracking-[0.06em]! uppercase! py-[2px]! px-[4px]! rounded-[3px]! text-white! leading-none! whitespace-nowrap',
+    'inline-flex! items-center! justify-center! text-[9px]! font-bold! tracking-[0.06em]! uppercase! py-[2px]! px-[4px]! rounded-[3px]! text-white! leading-none! whitespace-nowrap',
   ],
   ['.v2-rt-item, .rt-ab [data-item-link]', 'text-milestone-fg! font-semibold! whitespace-nowrap'],
   [
@@ -1538,7 +1527,7 @@ export default [
     'flex! flex-col! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
   ],
   [
-    '.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill',
+    '.tough-badge',
     'inline-flex! items-center! gap-1! py-0.5! px-1.5! rounded-[3px]! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! leading-[1.2]! uppercase! tracking-[0.06em]! bg-[var(--surface-elevated)]! border! border-border! [border-left:2px_solid_var(--primary)]! text-foreground! whitespace-nowrap',
   ],
   [
@@ -1605,7 +1594,7 @@ export default [
   ],
   [
     '.v2-st-seg button[data-st="oshawott"][aria-pressed="true"]',
-    '[background:rgba(59,130,246,.16)] text-[#1d4ed8] [box-shadow:inset_0_0_0_1px_rgba(29,78,216,.4)]',
+    '[background:rgba(59,130,246,.16)] text-blue-700 [box-shadow:inset_0_0_0_1px_rgba(29,78,216,.4)]',
   ],
   [
     'html[data-theme="dark"] .v2-st-seg button[data-st="snivy"][aria-pressed="true"]',
@@ -1617,7 +1606,7 @@ export default [
   ],
   [
     'html[data-theme="dark"] .v2-st-seg button[data-st="oshawott"][aria-pressed="true"]',
-    '[background:rgba(59,130,246,.22)] text-[#60a5fa] [box-shadow:inset_0_0_0_1px_rgba(96,165,250,.5)]',
+    '[background:rgba(59,130,246,.22)] text-blue-400 [box-shadow:inset_0_0_0_1px_rgba(96,165,250,.5)]',
   ],
   ['.v2-st-seg button[aria-pressed="true"]:not([data-st])', 'bg-primary text-primary-foreground'],
 
@@ -1657,7 +1646,7 @@ export default [
   ['.v2-corner-you.is-tag-corner', 'pb-0!'],
   [
     '.v2-corner-tag',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.14em] uppercase [color:var(--v2-starter)]',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.14em] uppercase [color:var(--v2-starter)]',
   ],
   [
     '.v2-you-title',
@@ -1695,7 +1684,7 @@ export default [
   ['.v2-rival-head-top', 'flex items-center justify-end gap-2 flex-wrap mb-1'],
   [
     '.v2-rival-kicker',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.14em] uppercase [color:var(--crimson)]',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.14em] uppercase [color:var(--crimson)]',
   ],
   [
     '.v2-rival-title',
@@ -1742,7 +1731,7 @@ export default [
   ['.v2-tag-opp-mon.is-lead-a', 'mb-0.5 relative z-4'],
   ['.v2-tag-opp-mon.is-lead-b', 'relative z-5'],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.v2-folio-bar', 'flex! flex-wrap! items-center! justify-between! gap-x-2! gap-y-2! py-2! px-3!'],
       ['.v2-plate .v2-folio-bar.card-stk-hdr .stk-swap', 'basis-0!'],
@@ -1776,7 +1765,7 @@ export default [
         '[grid-column:2]! [grid-row:1]! relative z-4 pt-3 pr-3.5 pb-1 pl-2 items-end text-right flex flex-col',
       ],
       ['.v2-rival-head-top', 'flex-col-reverse items-end gap-1 mb-1'],
-      ['.v2-match-pill', 'text-[8.5px]! py-0.5! px-1.5!'],
+      ['.v2-match-pill', 'text-[9px]! py-0.5! px-1.5!'],
       ['.v2-rival-title', 'text-[clamp(18px,_5cqi,_22px)]! mt-0.5! mb-0.5! leading-[1.02]!'],
       ['.v2-rival-sub', 'text-[9px]! leading-[1.3]!'],
       [
@@ -1819,8 +1808,8 @@ export default [
       ['.v2-arena-right-slash', '[clip-path:polygon(46%_0,_100%_0,_100%_100%,_40%_100%)]!'],
       ['.v2-arena-speedlines', '[clip-path:polygon(46%_0,_100%_0,_100%_100%,_40%_100%)]!'],
       ['.v2-arena-seam', '[clip-path:polygon(46%_0,_calc(46%_+_2px)_0,_calc(40%_+_2px)_100%,_40%_100%)]!'],
-      ['.v2-rival-kicker', 'text-[7.5px]! tracking-[0.08em]!'],
-      ['.v2-rival-sub', 'text-[8px]!'],
+      ['.v2-rival-kicker', 'text-[9px]! tracking-[0.08em]!'],
+      ['.v2-rival-sub', 'text-[9px]!'],
     ],
   ],
   ['.v2-duel-ledger', 'relative z-5 grid grid-cols-3 bg-[var(--border)] gap-px border-t border-border'],
@@ -1828,7 +1817,7 @@ export default [
   ['.v2-dl-cell', 'bg-card py-2.5 px-3.5'],
   [
     '.v2-dl-k',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.12em] uppercase text-muted-foreground mb-[3px]',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.12em] uppercase text-muted-foreground mb-[3px]',
   ],
   ['.v2-dl-v', 'text-[11.5px] font-bold text-foreground leading-[1.35]'],
   ['.v2-dl-sub', 'text-[10px] text-muted-foreground mt-0.5'],
@@ -1928,7 +1917,7 @@ export default [
     '@container (max-width: 520px)',
     [
       ['.v2-mb-art', 'max-w-[75%]! max-h-[196px]! [margin:0_auto_10px]!'],
-      ['.v2-mb-sprite-pedestal', 'float-none mx-auto mb-2.5 flex w-fit'],
+      ['.v2-mb-sprite-pedestal', 'mx-auto w-fit'],
     ],
   ],
   ['.v2-mb-art.is-ace-art', 'w-[128px]! h-[128px]! [margin:0_12px_4px_0]!'],
@@ -1944,7 +1933,7 @@ export default [
   ['.v2-mb-ledger > div', 'bg-background py-2.5 px-3.5 text-[10.5px] leading-[1.48] text-muted-foreground min-w-0'],
   [
     '.v2-mb-ledger > div strong',
-    'block [font-family:var(--font-mono)] text-[8.5px] tracking-[0.12em] uppercase [color:var(--gym-ink,_var(--milestone-fg))] mb-[3px]',
+    'block [font-family:var(--font-mono)] text-[9px] tracking-[0.12em] uppercase [color:var(--gym-ink,_var(--milestone-fg))] mb-[3px]',
   ],
   [
     '@container (max-width: 520px)',
@@ -1959,12 +1948,12 @@ export default [
   ['.v2-mb-roster-title', 'inline-flex items-center gap-2 min-w-0 flex-wrap'],
   [
     '.v2-mb-fmt',
-    '[font-family:var(--font-mono)] text-[8px] font-bold tracking-[0.08em] py-0.5 px-1.5 rounded-[3px] border border-border bg-background text-muted-foreground shrink-0',
+    '[font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.08em] py-0.5 px-1.5 rounded-[3px] border border-border bg-background text-muted-foreground shrink-0',
   ],
   ['.v2-mb-scout-inline', 'inline-flex items-center gap-2 flex-wrap pl-1 border-l border-border'],
   [
     '.v2-mb-scout-tag',
-    'inline-flex items-center gap-1 [font-family:var(--font-mono)] text-[8.5px] font-bold tracking-[0.08em] uppercase text-muted-foreground whitespace-nowrap',
+    'inline-flex items-center gap-1 [font-family:var(--font-mono)] text-[9px] font-bold tracking-[0.08em] uppercase text-muted-foreground whitespace-nowrap',
   ],
   ['.v2-mb-scout-tag strong, .v2-mb-scout-ratio', 'text-foreground tabular-nums'],
 
@@ -1983,7 +1972,7 @@ export default [
   ],
   [
     '.v2-area-card .area-id, .area-card .area-id',
-    '[font-family:var(--font-mono)] text-[8.5px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
+    '[font-family:var(--font-mono)] text-[9px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
   ],
   ['.v2-area-card .enc-method', 'm-0! p-0! border-0!'],
   [
@@ -1996,27 +1985,24 @@ export default [
   ],
   ['.v2-rt-lead-cb', 'mr-1.5 shrink-0'],
   [
-    '.gym-lead-card, .gym-tr-box, html[data-theme="dark"] .gym-lead-card, html[data-theme="dark"] .gym-tr-box',
+    '.gym-lead-card, html[data-theme="dark"] .gym-lead-card',
     'bg-background! text-foreground! border! border-border! [border-top:2px_solid_var(--gym,_var(--primary))]! rounded-[6px]! p-0! my-3! overflow-hidden! shadow-none!',
   ],
   [
-    '.gym-lead-card > .gym-lead-hdr, .gym-tr-box > .gym-lead-hdr, html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr',
+    '.gym-lead-card > .gym-lead-hdr, html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr',
     'relative! top-0! m-0! py-2.5! px-3.5! bg-card! border-b! border-border! [font-family:var(--font-mono)]! text-[10px]! font-bold! tracking-[0.12em]! uppercase! text-foreground! flex! items-center! gap-2! shadow-none!',
   ],
   [
-    '.gym-lead-card > .gym-lead-note, .gym-tr-box > .gym-lead-note',
+    '.gym-lead-card > .gym-lead-note',
     'm-0! rounded-none! border-0! border-b! border-border! bg-card/60! py-2! px-3.5! text-[11.5px]! text-muted-foreground!',
   ],
   [
-    '.gym-lead-card > .rs-tr-grid, .gym-tr-box > .rs-tr-grid',
+    '.gym-lead-card > .rs-tr-grid',
     'block! [column-count:auto]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
   ],
+  ['.gym-lead-card > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))', 'lg:[column-count:auto]!'],
   [
-    '.gym-lead-card > .rs-tr-grid:not(:has(> .rt-card:nth-child(2))), .gym-tr-box > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))',
-    'lg:[column-count:auto]!',
-  ],
-  [
-    '.gym-lead-card > .rs-tr-grid > .rt-card, .gym-tr-box > .rs-tr-grid > .rt-card',
+    '.gym-lead-card > .rs-tr-grid > .rt-card',
     'flex! flex-col! w-full! [margin:12px_0_0]! first:mt-0! [break-inside:avoid]! [-webkit-column-break-inside:avoid]! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
   ],
   [
@@ -2043,7 +2029,7 @@ export default [
     'bg-card! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! p-0! shadow-none! overflow-hidden flex! flex-col! gap-0!',
   ],
   [
-    '.v2-route-folio .rt-card, .gym-lead-card .rt-card, .gym-tr-box .rt-card, .rs-tr-wrap .rt-card, .rt-details .rt-card',
+    '.v2-route-folio .rt-card, .gym-lead-card .rt-card, .rs-tr-wrap .rt-card, .rt-details .rt-card',
     'flex! flex-col! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! p-0! shadow-none! bg-card! overflow-hidden!',
   ],
   [
@@ -2083,11 +2069,11 @@ export default [
     '[border-color:rgba(56,189,248,.36)]! [background:rgba(56,189,248,.1)]! text-sky-300!',
   ],
   [
-    '.rt-hdr :is(.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill).v2-tr-hdr-badge',
+    '.rt-hdr :is(.tough-badge).v2-tr-hdr-badge',
     '[border:1px_solid_rgba(180,83,9,.36)]! [background:rgba(180,83,9,.08)]! text-amber-800!',
   ],
   [
-    'html[data-theme="dark"] .rt-hdr :is(.tough-badge, .rt-chal-tag, .rt-warn-pill, .chal-warn-pill).v2-tr-hdr-badge',
+    'html[data-theme="dark"] .rt-hdr :is(.tough-badge).v2-tr-hdr-badge',
     '[border-color:rgba(245,158,11,.36)]! [background:rgba(245,158,11,.1)]! text-amber-300!',
   ],
   ['.rt-hdr .tough-badge.v2-tr-hdr-badge::before', 'hidden! [content:none]!'],
@@ -2115,7 +2101,7 @@ export default [
       ['.v2-tr-note', 'py-[3px]! px-2.5! text-[10px]! leading-[1.28]!'],
     ],
   ],
-  ['.rt-party, .rt-mons, .rt-card.v2-tr-entry .rt-party', 'flex! flex-col! gap-0! p-0! m-0!'],
+  ['.rt-party, .rt-card.v2-tr-entry .rt-party', 'flex! flex-col! gap-0! p-0! m-0!'],
   [
     '.rt-mon, html[data-theme="dark"] .rt-mon',
     'rounded-none! border-0! border-b! [border-bottom-color:color-mix(in_oklch,_var(--border)_55%,_transparent)]! last:border-b-0! bg-transparent! py-2! px-3! m-0! shadow-none! flex! items-start! gap-2.5!',
@@ -2127,7 +2113,7 @@ export default [
   ['.v2-rt-mon-card', '[container-type:inline-size]'],
   ['.v2-rt-hdr .rt-mon-top > b', 'text-[14px]! font-bold! text-foreground! leading-tight! transition-colors'],
   [
-    '.v2-rt-mon-card:not(:has(.ed-calc-btn:hover, [data-ed-calc]:hover, button:hover, [data-ab-link]:hover, [data-item-link]:hover, [data-move-link]:hover)):hover .rt-mon-top > b',
+    '.v2-rt-mon-card:not(:has( [data-ed-calc]:hover, button:hover, [data-ab-link]:hover, [data-item-link]:hover, [data-move-link]:hover)):hover .rt-mon-top > b',
     'text-milestone-fg!',
   ],
   ['.v2-rt-meta', 'min-h-[24px]! py-1!'],
@@ -2160,7 +2146,7 @@ export default [
     'h-auto! max-h-none!',
   ],
   [
-    '@media (min-width: 881px)',
+    '@media (min-width: 901px)',
     [
       [
         '.ed-specimen-plate .gp-col-right > .gp-ls-shell:not(.is-compact-ls)',
@@ -2297,11 +2283,6 @@ export default [
     'm-0! mt-1.5! pt-2! border-t! border-border! text-[10.5px]! text-muted-foreground! leading-snug!',
   ],
 
-  [
-    '.tm-bag, html[data-theme="dark"] .tm-bag',
-    'grid! grid-cols-[repeat(auto-fill,_minmax(min(100%,_180px),_1fr))]! gap-0! p-0! bg-card! border! border-border! rounded-none! overflow-x-hidden! max-h-[320px] overflow-y-auto [scrollbar-width:thin] overscroll-none',
-  ],
-
   ['.ed-specimen-plate .gp-sbox', 'bg-card! border-border! rounded-none!'],
   [
     '.ed-specimen-plate .gp-srow',
@@ -2324,7 +2305,7 @@ export default [
   ['.ed-specimen-plate .gp-strack', 'rounded-[1px]! h-1! bg-[var(--surface-elevated)]! [background-image:none]!'],
   ['.ed-specimen-plate .gp-sfill', 'rounded-[1px]! h-full!'],
   [
-    '.v2-gp-subpanel, .gp-evo-box, .gp-cosplay-box, .gp-tips-box, .gp-tips, html[data-theme="dark"] .gp-evo-box, html[data-theme="dark"] .gp-cosplay-box, html[data-theme="dark"] .gp-tips-box, html[data-theme="dark"] .gp-tips',
+    '.v2-gp-subpanel, .gp-evo-box, .gp-tips, html[data-theme="dark"] .gp-evo-box, html[data-theme="dark"] .gp-tips',
     'bg-background! bg-none! border-0! border-t! border-border! rounded-none! shadow-none! py-3! px-4! m-0!',
   ],
   [
@@ -2400,20 +2381,14 @@ export default [
     '.sidebar-box.mart-box > .sb-title, .v2-mart-shelf > .sb-title',
     'relative! top-0! m-0! py-2.5! px-3.5! bg-card! border-b! border-border! [font-family:var(--font-mono)]! text-[9.5px]! font-bold! tracking-[0.14em]! uppercase! text-foreground! shadow-none!',
   ],
+  ['.mart-subs', 'flex! flex-col! gap-0! p-0! m-0! divide-y divide-border'],
+  ['.mart-sub', 'w-full! p-0! m-0! bg-background! border-0! border-b! border-border! last:border-b-0!'],
   [
-    '.mart-subs, .v2-mart-shelf .mart-grid:has(> .mart-col), .mart-box .mart-grid:has(> .mart-col)',
-    'flex! flex-col! gap-0! p-0! m-0! divide-y divide-border',
-  ],
-  [
-    '.mart-sub, .v2-mart-shelf .mart-col, .mart-box .mart-col',
-    'w-full! p-0! m-0! bg-background! border-0! border-b! border-border! last:border-b-0!',
-  ],
-  [
-    '.mart-sub-hdr, .v2-mart-shelf .mart-col-hdr, .mart-box .mart-col-hdr',
+    '.mart-sub-hdr',
     'm-0! py-2! px-3.5! bg-card/70! border-b! border-border! [font-family:var(--font-mono)]! text-[9px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
   ],
   [
-    '.mart-sub > .mart-grid, .v2-mart-shelf .mart-items, .mart-box .mart-items',
+    '.mart-sub > .mart-grid',
     'grid! grid-cols-[repeat(auto-fill,_minmax(185px,_1fr))]! bg-[var(--border)]! gap-px! p-0! m-0! border-0!',
   ],
   [
@@ -2440,7 +2415,7 @@ export default [
   ],
   [
     '.cp-box, .cp-box.cp-clown, .cp-box.cp-gym, html[data-theme="dark"] .cp-box, html[data-theme="dark"] .cp-clown, html[data-theme="dark"] .cp-gym',
-    'bg-card! bg-none! [background-image:none]! border! border-border! rounded-[6px]! p-0! overflow-hidden! shadow-none! [color:var(--body-ink)]! flex! flex-col!',
+    'bg-card! [background-image:none]! border! border-border! rounded-[6px]! p-0! overflow-hidden! shadow-none! [color:var(--body-ink)]! flex! flex-col!',
   ],
   [
     '.cp-hdr, .cp-clown > .cp-hdr, .cp-gym > .cp-hdr, html[data-theme="dark"] .cp-hdr, html[data-theme="dark"] .cp-clown > .cp-hdr, html[data-theme="dark"] .cp-gym > .cp-hdr',
@@ -2473,9 +2448,12 @@ export default [
   ['.wt-loc', '[font-family:var(--font-mono)]! text-[10px]! font-bold! text-muted-foreground!'],
   [
     '.wt-tag',
-    '[font-family:var(--font-mono)]! text-[8.5px]! font-bold! tracking-[0.08em]! uppercase! bg-background! text-foreground! border! border-border! rounded-[3px]! py-0.5! px-2!',
+    '[font-family:var(--font-mono)]! text-[9px]! font-bold! tracking-[0.08em]! uppercase! bg-background! text-foreground! border! border-border! rounded-[3px]! py-0.5! px-2!',
   ],
-  ['.wt-stage h4', '[font-family:var(--font-display)]! text-[16px]! font-bold! text-foreground! tracking-[-0.015em]!'],
+  [
+    '.wt-stage h4',
+    '[margin:0_0_6px] [font-family:var(--font-display)]! text-[16px]! font-bold! text-foreground! tracking-[-0.015em]!',
+  ],
   ['#view-guide .wt-stage p, .wt-stage p', 'max-w-none! text-[12.5px]! leading-[1.58]! [color:var(--body-ink)]!'],
   [
     '.v2-stage-grid',
@@ -2488,7 +2466,7 @@ export default [
   ['.v2-stage-item.is-span', 'sm:col-span-2'],
   [
     '.v2-stage-idx',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold text-milestone-fg tabular-nums shrink-0 mt-[2px] select-none',
+    '[font-family:var(--font-mono)] text-[9px] font-bold text-milestone-fg tabular-nums shrink-0 mt-[2px] select-none',
   ],
   ['.v2-stage-txt', 'min-w-0'],
   ['.v2-stage-txt b, .v2-stage-txt strong', 'text-foreground font-semibold'],
@@ -2545,7 +2523,7 @@ export default [
   // Keep inline Row 2 Journey Bar dots and track synced on narrow desktop / tablet (761px..1020px),
   // overriding legacy base-topbar @media (max-width: 960px) inside the same Tailwind cascade layer.
   [
-    '@media (max-width: 1020px) and (min-width: 761px)',
+    '@media (max-width: 1080px) and (min-width: 761px)',
     [
       ['#site-header #journey-sc', 'max-w-[1472px]! px-3! h-10! flex! items-center! justify-end!'],
       ['#site-header #journey-bar', 'mr-[144px]! w-auto! h-auto! pointer-events-auto!'],
@@ -2568,13 +2546,10 @@ export default [
 
   // Final-cascade WCAG AA contrast guarantees across Light and Dark themes
 
-  [
-    'html[data-theme="dark"] :is(.cred-meta, .cred-meta-lbl, .cred-roster-row dt, .feat-meta, .feat-meta-lbl, .feat-base-step-hint, .feat-roster-row dt)',
-    'text-zinc-400!',
-  ],
+  ['html[data-theme="dark"] :is( .cred-roster-row dt)', 'text-zinc-400!'],
   [
     '.atlas-pin.collected',
-    'opacity-100! [filter:none]! [background:#18181b]! [border-color:#71717a]! [color:#d4d4d8]!',
+    'opacity-100! [filter:none]! [background:var(--color-zinc-900)]! [border-color:var(--color-zinc-500)]! [color:var(--color-zinc-300)]!',
   ],
   ['.atlas-pin.collected .ui-ic', 'text-current!'],
   [
@@ -2589,7 +2564,7 @@ export default [
   ['html[data-theme="light"] .atlas-note-bar a', 'text-[#3730a3]!'],
   [
     'html[data-theme="light"] .ch-banner:not(.v2-ch-plate)',
-    '[background:linear-gradient(135deg,_#0f172a_0%,_#1e293b_100%)]! [background-color:#0f172a]!',
+    '[background:linear-gradient(135deg,_#0f172a_0%,_#1e293b_100%)]! [background-color:var(--color-slate-900)]!',
   ],
   ['html[data-theme="dark"] .ch-banner:not(.v2-ch-plate)', '[background-color:#0c0c0f]!'],
   ['.ch-banner h2 .ui-ic', 'text-amber-300!'],
@@ -2597,9 +2572,14 @@ export default [
   ['.gp-topbar .gp-kicker, .gp-banner .gp-kicker', 'text-amber-100!'],
   ['.gp-topbar .stk-ttl-txt', 'text-zinc-50!'],
   ['.gp-topbar .stk-swap > :is(.stk-kicker, .stk-ttl)', '[transition:none]!'],
-  ['.toc-pin-dot, .pin-dot', '[background:color-mix(in_srgb,_var(--pin-c,_#2563eb)_55%,_#09090b)]! text-white!'],
-  ['.toc-pin-dot.toc-sweep-dot', '[background:#075985]! text-white!'],
+  [
+    '.toc-pin-dot, .pin-dot',
+    '[background:color-mix(in_srgb,_var(--pin-c,_var(--color-blue-600))_55%,_var(--color-zinc-950))]! text-white!',
+  ],
+  ['.toc-pin-dot.toc-sweep-dot', '[background:var(--color-sky-800)]! text-white!'],
   ['.toc-pin-dot .ui-ic', 'text-white!'],
-  ['.toc-mini-badge', '[background:color-mix(in_srgb,_var(--mb-c,_#334155)_58%,_#09090b)]! text-white!'],
-  ['.btt-btn.show', 'opacity-100! [transition:none]!'],
+  [
+    '.toc-mini-badge',
+    '[background:color-mix(in_srgb,_var(--mb-c,_var(--color-slate-700))_58%,_var(--color-zinc-950))]! text-white!',
+  ],
 ] satisfies CssRuleList;

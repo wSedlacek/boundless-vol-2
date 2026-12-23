@@ -342,7 +342,7 @@
     caption="Battle AI decision rules across Easy, Normal and Challenge modes"
     class="ai-matrix w-full border-collapse text-left text-sm"
   >
-    <thead>
+    <thead class="max-sm:sr-only">
       <tr
         class="border-b border-border bg-[var(--background)]/60 font-mono text-[11px] font-bold tracking-[0.06em] uppercase text-muted-foreground"
       >
@@ -352,13 +352,25 @@
         <th scope="col" class="px-4 py-3">Challenge</th>
       </tr>
     </thead>
-    <tbody class="divide-y divide-border">
+    <tbody class="divide-y divide-border max-sm:block">
       {#each aiMatrix as row (row.capability)}
-        <tr class={row.capability.startsWith('Can it see') ? 'bg-[var(--surface-elevated)]/50 font-semibold' : ''}>
-          <th scope="row" class="px-4 py-3 font-bold text-foreground">{row.capability}</th>
-          <td class="px-4 py-3 text-muted-foreground">{row.easy}</td>
-          <td class="px-4 py-3 text-muted-foreground">{row.normal}</td>
-          <td class="px-4 py-3 text-muted-foreground">{row.challenge}</td>
+        <tr
+          class={[
+            'max-sm:grid max-sm:gap-2 max-sm:px-4 max-sm:py-3',
+            row.capability.startsWith('Can it see') && 'bg-[var(--surface-elevated)]/50 font-semibold',
+          ]}
+        >
+          <th scope="row" class="px-4 py-3 font-bold text-foreground max-sm:p-0">{row.capability}</th>
+          {#each [['Easy', row.easy], ['Normal', row.normal], ['Challenge', row.challenge]] as [mode, rule] (mode)}
+            <td
+              class="px-4 py-3 text-muted-foreground max-sm:grid max-sm:grid-cols-[5rem_minmax(0,1fr)] max-sm:gap-3 max-sm:p-0"
+            >
+              <span class="font-mono text-[11px] leading-5 font-bold tracking-[0.06em] uppercase sm:hidden">
+                {mode}
+              </span>
+              {rule}
+            </td>
+          {/each}
         </tr>
       {/each}
     </tbody>

@@ -14,6 +14,7 @@ interface Vol3SpeciesMeta {
   readonly d: number;
   readonly abilities: ReadonlyArray<string>;
   readonly i: number;
+  /** personalIndex */
   readonly pidx: number;
   readonly s: string;
   readonly t: ReadonlyArray<string>;
@@ -406,7 +407,8 @@ export function buildVol3RosterMons(roster: Vol3BossRoster, diff: Difficulty): R
     return {
       trMonKey: roster.tid === undefined ? '' : `${act1TrainerId(roster.tid)}:${keySlot}`,
       slotIdx: idx,
-      dexId: meta?.i ?? 0,
+      personalIndex: meta?.i ?? 0,
+      nationalDex: meta?.d ?? 0,
       monKey: meta?.s ?? '',
       name: mon.species,
       lv,

@@ -1,11 +1,13 @@
+import { genderSigns } from '../gender-signs';
 import { upgradeTrackerActionPill } from '../components/guide/action-pill';
 import { battleHeader, dossierButton, starterSwitch, syncStarterSwitch } from '../components/guide/battle-header';
 import { STAT_LABELS as TRADE_BASE_STAT_LABELS } from '../components/guide/stats';
 import { BLANK_GIF, TR_SPR_IMG, TYPES, TYPE_EFF, esc, typeIconHtml } from '../assets';
-import { DEX_BY_I, DEX_IDX, ensureDexIndexLoaded, onDexIdxReady } from '../data';
+import { DEX_BY_PERSONAL_INDEX, DEX_IDX, ensureDexIndexLoaded, onDexIdxReady } from '../data';
+import { personalIndexToNationalDex } from '../species-ids';
 import { isElement, isHtmlElement } from '../dom-guards';
 import {
-  DEX_EDITORIAL_ART,
+  ART_BY_NATIONAL_DEX,
   EDITORIAL_ART_CATALOG,
   TRAINER_PORTRAIT_ART,
   getEditorialArtUrl,
@@ -76,10 +78,8 @@ function collectNodes<T extends Element>(root: ParentNode, selector: string): Ar
 }
 
 function cleanText(raw: string | null | undefined): string {
-  return String(raw ?? '')
+  return genderSigns(String(raw ?? ''))
     .replaceAll('\u00a0', ' ')
-    .replaceAll('\u246d', '♂')
-    .replaceAll('\u246e', '♀')
     .replaceAll(/\s+/g, ' ')
     .trim();
 }
@@ -127,8 +127,8 @@ function lookupMonEditorialArt(mon: V2RosterMon | undefined): EditorialArtEntry 
   if (!mon) {
     return undefined;
   }
-  if (mon.dexId > 0 && DEX_EDITORIAL_ART[mon.dexId]) {
-    return DEX_EDITORIAL_ART[mon.dexId];
+  if (ART_BY_NATIONAL_DEX[mon.nationalDex]) {
+    return ART_BY_NATIONAL_DEX[mon.nationalDex];
   }
   const slug = mon.name
     .toLowerCase()
@@ -156,7 +156,7 @@ function lookupCatalogByText(raw: string): EditorialArtEntry | undefined {
 }
 
 function resolveChoiceOptionArt(opt: HTMLElement): EditorialArtEntry | undefined {
-  // choicePidx is a ROM slot, which can differ from the National Dex number.
+  // data-choice-pidx is a personalIndex, not a National Dex number.
   const valRaw = (opt.dataset['choiceVal'] || '').trim().toLowerCase();
   if (valRaw && Object.hasOwn(EDITORIAL_ART_CATALOG, valRaw)) {
     return EDITORIAL_ART_CATALOG[valRaw as keyof typeof EDITORIAL_ART_CATALOG];
@@ -170,9 +170,9 @@ function resolveSpecimenArt(card: HTMLElement): EditorialArtEntry | undefined {
   const preferredHero = card.classList.contains('is-trade') ? heroes.at(-1) : heroes[0];
   const dexRaw = preferredHero?.dataset['dex'];
   if (dexRaw) {
-    const dexId = Number(dexRaw);
-    if (Number.isFinite(dexId) && DEX_EDITORIAL_ART[dexId]) {
-      return DEX_EDITORIAL_ART[dexId];
+    const art = ART_BY_NATIONAL_DEX[personalIndexToNationalDex(Number(dexRaw), DEX_BY_PERSONAL_INDEX)];
+    if (art) {
+      return art;
     }
   }
   const titleText = card.querySelector('.gp-banner h3, .stk-ttl-txt')?.textContent || '';
@@ -580,15 +580,15 @@ function upgradeTradePlate(card: HTMLElement): void {
   }
 }
 
-function lookupTradeDexEntry(dexId: number): DexEntry | undefined {
-  if (!Number.isFinite(dexId) || dexId <= 0) {
+function lookupTradeDexEntry(personalIndex: number): DexEntry | undefined {
+  if (!Number.isFinite(personalIndex) || personalIndex <= 0) {
     return undefined;
   }
-  return DEX_BY_I[dexId] ?? DEX_IDX.find((entry) => entry.i === dexId);
+  return DEX_BY_PERSONAL_INDEX[personalIndex] ?? DEX_IDX.find((entry) => entry.i === personalIndex);
 }
 
-function populateAppendixTradeStatsBox(sbox: HTMLElement, dexId: number): boolean {
-  const entry = lookupTradeDexEntry(dexId);
+function populateAppendixTradeStatsBox(sbox: HTMLElement, personalIndex: number): boolean {
+  const entry = lookupTradeDexEntry(personalIndex);
   const stats = entry?.bs?.length ? entry.bs : entry?.st?.slice(0, 6);
   const loaded = Boolean(entry && stats?.length);
   const bst = loaded && stats ? stats.reduce((sum, v) => sum + (Number(v) || 0), 0) : 0;
@@ -628,7 +628,7 @@ function populateAppendixTradeStatsBox(sbox: HTMLElement, dexId: number): boolea
 
 /** Upgrades Appendix F .trc-card plates to match the walkthrough .v2-trade-plate specimen design. */
 export function upgradeAppendixTradeCards(root: ParentNode): void {
-  const pendingStats: Array<{ sbox: HTMLElement; dexId: number }> = [];
+  const pendingStats: Array<{ sbox: HTMLElement; personalIndex: number }> = [];
 
   collectNodes<HTMLElement>(root, 'article.trc-card').forEach((card) => {
     if (card.dataset['v2TradeUpgraded'] === '1') {
@@ -658,7 +658,7 @@ export function upgradeAppendixTradeCards(root: ParentNode): void {
 
     const recvName = cleanText(recvEl.querySelector('.nw b')?.textContent) || 'Pokémon';
     const lvStr = cleanText(recvEl.dataset['tradeLv']);
-    const dexId = Number(recvEl.dataset['dex'] || 0);
+    const personalIndex = Number(recvEl.dataset['dex'] || 0);
     const natText = cleanText(recvEl.dataset['tradeNat']);
     const abLinkEl = specsEl?.querySelector<HTMLElement>('[data-ab-link]') ?? null;
     const abFallback = cleanText(recvEl.dataset['tradeAb']);
@@ -850,8 +850,8 @@ export function upgradeAppendixTradeCards(root: ParentNode): void {
 
     const sbox = doc.createElement('div');
     sbox.className = 'gp-sbox';
-    if (!populateAppendixTradeStatsBox(sbox, dexId)) {
-      pendingStats.push({ sbox, dexId });
+    if (!populateAppendixTradeStatsBox(sbox, personalIndex)) {
+      pendingStats.push({ sbox, personalIndex });
     }
     colRight.append(sbox);
 
@@ -888,7 +888,7 @@ export function upgradeAppendixTradeCards(root: ParentNode): void {
     void ensureDexIndexLoaded();
     onDexIdxReady(() => {
       for (const item of pendingStats) {
-        populateAppendixTradeStatsBox(item.sbox, item.dexId);
+        populateAppendixTradeStatsBox(item.sbox, item.personalIndex);
       }
     });
   }
@@ -1888,9 +1888,7 @@ function upgradeMiniBossPlates(root: ParentNode, ctx?: EditorialHydrationContext
     const location = cleanText(card.querySelector('.mb-loc')?.textContent);
     const kickerRaw = cleanText(card.querySelector('.mb-kind-pill')?.textContent) || 'BOUNDLESS ENCOUNTER';
     const hasStarterBranch = Boolean(card.querySelector('.stvar-wrap'));
-    const rawDescHtml = (card.querySelector<HTMLElement>('.mb-desc')?.innerHTML.trim() || '')
-      .replaceAll('\u246d', '♂')
-      .replaceAll('\u246e', '♀');
+    const rawDescHtml = genderSigns(card.querySelector<HTMLElement>('.mb-desc')?.innerHTML.trim() || '');
     const descHtml = cleanMiniBossDescHtml(rawDescHtml, hasStarterBranch);
 
     const statCells = [...card.querySelectorAll<HTMLElement>('.mb-stats-bar .mp-stat-cell')];

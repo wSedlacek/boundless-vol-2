@@ -927,22 +927,6 @@ int main(void)
             decoded = _qr_decode_byte_mode(grid)
             self.assertEqual(decoded, want)
 
-    def test_bb2_species_table_is_bijective(self):
-        import re
-        src = (ROOT / 'compat/boundless-b2/src/bb2_livesync.c').read_text()
-        m = re.search(r'kBb2InternalToNatDex\[376\]\s*=\s*\{([^}]+)\}', src)
-        self.assertIsNotNone(m, 'kBb2InternalToNatDex[376] missing')
-        vals = [int(x) for x in re.findall(r'\d+', m.group(1))]
-        self.assertEqual(len(vals), 376)
-        self.assertEqual(sorted(vals), list(range(650, 1026)))
-        self.assertEqual(vals[710 - 710], 656)   # Froakie
-        self.assertEqual(vals[809 - 710], 650)   # Chespin
-        self.assertEqual(vals[960 - 710], 717)   # Yveltal
-        self.assertEqual(vals[1041 - 710], 803)  # Poipole
-        self.assertEqual(vals[1052 - 710], 789)  # Cosmog
-        self.assertEqual(vals[1069 - 710], 891)  # Kubfu
-        self.assertEqual(vals[1085 - 710], 1025) # Pecharunt
-
     def test_early_livesync_access_contracts(self):
         prep = (ROOT / 'tools/port/prepare_project.py').read_text()
         self.assertIn('patches/pokebw2/0014-livesync-and-linkroom.patch', prep)

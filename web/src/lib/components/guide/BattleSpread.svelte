@@ -1,6 +1,8 @@
 <script lang="ts">
   import { releaseRosters } from '$lib/guide/editorial-bosses';
   import { untrack } from 'svelte';
+  import { ensureCoreLoaded } from '$lib/data';
+  import { linkifyRewardItemsInDom } from '$lib/guide/editorial';
   import { syncRivalStarterV2 } from '$lib/guide/editorial-rivals';
   import { NUVEMA_STARTER, nuvemaStarter, rivalBranches, starterRosterIndex } from '$lib/vol3-starters';
   import SegmentedControl from '$lib/components/layout/SegmentedControl.svelte';
@@ -30,6 +32,7 @@
         }
       });
     }
+    void ensureCoreLoaded().then(() => linkifyRewardItemsInDom(host));
     return () => releaseRosters(host);
   }
 </script>

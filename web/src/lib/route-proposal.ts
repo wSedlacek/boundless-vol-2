@@ -147,7 +147,7 @@ const spec = (entry: DexEntry) => ({ id: entry.d, name: entry.n, types: entry.t,
 
 export function preview(mon: Member, p: DexEntry, target: DexEntry, moves: Record<string, unknown[]>) {
   const side = (entry: DexEntry, ability: string, item = ''): CalcSideState => ({
-    pidx: entry.i,
+    personalIndex: entry.i,
     lv: mon.level,
     nat: 0,
     item: key(item),

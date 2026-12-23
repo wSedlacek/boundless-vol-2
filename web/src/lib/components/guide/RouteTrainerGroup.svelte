@@ -8,21 +8,31 @@
     title,
     anchorId,
     trainerCode,
+    gym = false,
+    onhover,
   }: {
     trainers: readonly Vol3WorldTrainer[];
     title: string;
     anchorId: string;
     trainerCode?: (tr: Vol3WorldTrainer) => string;
+    gym?: boolean;
+    onhover?: (code: string | null) => void;
   } = $props();
 </script>
 
-<div class="rs-tr-hdr v2-band-hdr v2-mono">
-  <UiIcon icon="icon-[lucide--swords]" tone="ui-ic-red" />
-  <span>{title}</span>
-  <span class="rs-tr-cnt">{`${trainers.length} Trainers`}</span>
-</div>
+{#if gym}
+  <div class="gym-lead-hdr">
+    <svg class="ui-ic" aria-hidden="true"><use href="#ic-landmark" /></svg>
+    {`${title} Trainers (${trainers.length})`}
+  </div>
+{:else}
+  <div class="rs-tr-hdr v2-band-hdr v2-mono">
+    <UiIcon icon="icon-[lucide--swords]" tone="ui-ic-red" />
+    {`Route Trainers — ${title} (${trainers.length} ${trainers.length === 1 ? 'Trainer' : 'Trainers'}${onhover ? ' · Hover to highlight on map' : ''})`}
+  </div>
+{/if}
 <div class="rs-tr-grid v2-tr-rows" {@attach attachTrainerFilters}>
   {#each trainers as tr, i (tr.tid)}
-    <RouteTrainer {tr} code={trainerCode?.(tr) ?? `T${i + 1}`} {anchorId} />
+    <RouteTrainer {tr} code={trainerCode?.(tr) ?? `T${i + 1}`} {anchorId} {onhover} />
   {/each}
 </div>

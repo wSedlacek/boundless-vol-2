@@ -66,7 +66,7 @@
   }
 
   .dex-stat-ledger .dex-ms span {
-    font-size: 7.5px;
+    font-size: 9px;
     letter-spacing: 0.04em;
     color: var(--muted-foreground);
   }

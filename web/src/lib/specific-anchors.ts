@@ -1,3 +1,4 @@
+import { genderSigns } from './gender-signs';
 /**
  * Resolves shop, hidden grotto, TM/HM, legendary, mega stone, trade, tutor,
  * and facility references to their exact DOM anchor IDs inside the dedicated
@@ -530,9 +531,7 @@ interface TrainerAnchorEntry {
 }
 
 function normTrainerName(raw: string): string {
-  return String(raw || '')
-    .replaceAll('⑭', '♂')
-    .replaceAll('⑮', '♀')
+  return genderSigns(String(raw || ''))
     .replaceAll(/\s+/g, ' ')
     .trim()
     .toLowerCase();

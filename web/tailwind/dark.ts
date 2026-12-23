@@ -23,15 +23,12 @@ const MINUS_SVG_DARK =
 export default [
   [
     'html[data-theme="dark"]',
-    'scheme-dark [--page-bg:#050507] [--background:#09090b] [--paper:#09090b] [--card:#111114] [--popover:#111114] [--surface-elevated:#18181b] [--bg-soft:#18181b] [--secondary:#202024] [--secondary-foreground:#fafafa] [--border:#232327] [--line:#232327] [--input:#27272a] [--foreground:#fafafa] [--ink:#fafafa] [--body-ink:#e4e4e7] [--muted:#a1a1aa] [--muted-foreground:#a1a1aa] [--primary:#fbbf24] [--primary-foreground:#09090b] [--primary-text:var(--milestone-fg)] [--accent:#38bdf8] [--accent-foreground:#09090b] [--destructive:#fb7185] [--destructive-foreground:#09090b] [--backdrop:rgb(0_0_0_/_80%)] [--navy:#fafafa] [--hdr-fade:#09090b] [--crimson:#fb7185] [--success-bg:#052e16] [--success-border:#10b981] [--success-fg:#6ee7b7] [--warning-bg:#2e1805] [--warning-border:#f59e0b] [--warning-fg:#fde68a] [--info-bg:#072235] [--info-border:#38bdf8] [--info-fg:#bae6fd] [--violet-bg:#1f0e3d] [--violet-border:#a855f7] [--violet-fg:#e9d5ff] [--teal-bg:#052928] [--teal-border:#2dd4bf] [--teal-fg:#99f6e4] [--milestone-bg:#1a1407] [--milestone-border:#f59e0b] [--milestone-fg:#fcd34d] [--legendary-bg:#180d2e] [--legendary-border:#a855f7] [--legendary-fg:#e9d5ff]',
+    'scheme-dark [--page-bg:#050507] [--background:#09090b] [--paper:#09090b] [--card:#111114] [--popover:#111114] [--surface-elevated:#18181b] [--bg-soft:#18181b] [--secondary:#202024] [--secondary-foreground:#fafafa] [--border:#232327] [--line:#232327] [--input:#27272a] [--foreground:#fafafa] [--ink:#fafafa] [--body-ink:#e4e4e7] [--muted:#a1a1aa] [--muted-foreground:#a1a1aa] [--primary:#fbbf24] [--primary-foreground:#09090b] [--primary-text:var(--milestone-fg)] [--accent:#38bdf8] [--accent-foreground:#09090b] [--destructive:#fb7185] [--destructive-foreground:#09090b] [--backdrop:rgb(0_0_0_/_80%)] [--navy:#fafafa] [--hdr-fade:#09090b] [--crimson:#fb7185] [--success-bg:#052e16] [--success-border:#10b981] [--success-fg:#6ee7b7] [--warning-bg:#2e1805] [--warning-border:#f59e0b] [--warning-fg:#fde68a] [--info-bg:#072235] [--info-border:#38bdf8] [--info-fg:#bae6fd] [--violet-bg:#1f0e3d] [--violet-border:#a855f7] [--violet-fg:#e9d5ff] [--teal-bg:#052928] [--teal-border:#2dd4bf] [--teal-fg:#99f6e4] [--milestone-bg:#1a1407] [--milestone-border:#f59e0b] [--milestone-fg:#fcd34d] [--legendary-bg:#180d2e] [--legendary-border:#a855f7] [--legendary-fg:#e9d5ff] [--gym:var(--primary)] [--gym-ink:color-mix(in_oklch,_var(--gym)_86%,_var(--foreground))] [--gym-wash:color-mix(in_oklch,_var(--gym)_15%,_var(--background))] [--gym-rule:color-mix(in_oklch,_var(--gym)_44%,_var(--border))] [--v2-diff-ch-bg:rgba(239,68,68,.15)] [--v2-diff-ch-border:rgba(248,113,113,.50)] [--v2-diff-ch-fg:#fecaca] [--v2-diff-nm-bg:rgba(59,130,246,.13)] [--v2-diff-nm-border:rgba(96,165,250,.42)] [--v2-diff-nm-fg:#bfdbfe] [--v2-diff-ez-bg:rgba(16,185,129,.13)] [--v2-diff-ez-border:rgba(52,211,153,.48)] [--v2-diff-ez-fg:#a7f3d0]',
   ],
 
   // Desktop gutters stay deep obsidian; the guide canvas (paper/page-shell) matches theme-color.
   ['html[data-theme="dark"] body', 'text-zinc-100'],
-  [
-    'html[data-theme="dark"] .page-shell',
-    'bg-background [border-left:1px_solid_#18181b] [border-right:1px_solid_#18181b] [box-shadow:none]',
-  ],
+  ['html[data-theme="dark"] .page-shell', 'bg-background [box-shadow:none]'],
   ['html[data-theme="dark"] .site-header::before', '[background:color-mix(in_srgb,_var(--card)_95%,_transparent)]'],
   ['html[data-theme="dark"] .topbar', 'text-zinc-50 [border-bottom-color:var(--border)] [box-shadow:none]'],
   ['html[data-theme="dark"] .journey-dock', '[border-bottom-color:var(--border)]'],
@@ -99,10 +96,7 @@ export default [
   ['html[data-theme="dark"] .tb-ref-hdr', 'text-zinc-400'],
   ['html[data-theme="dark"] .tb-ref-item', 'bg-transparent border-0 text-zinc-200'],
   ['html[data-theme="dark"] .tb-ref-item:hover', 'bg-[var(--surface-elevated)] text-zinc-50'],
-  [
-    'html[data-theme="dark"] .tb-ref-item.is-cur',
-    'bg-[var(--surface-elevated)] text-zinc-50 [box-shadow:inset_2px_0_0_var(--primary)]',
-  ],
+  ['html[data-theme="dark"] .tb-ref-item.is-cur', '[box-shadow:inset_2px_0_0_var(--primary)]'],
   [
     'html[data-theme="dark"] .tb-ref-item:hover .ui-ic, html[data-theme="dark"] .tb-ref-item.is-cur .ui-ic',
     'text-primary!',
@@ -171,7 +165,7 @@ export default [
   ['html[data-theme="dark"] .j-tip b', 'text-foreground font-bold'],
   [
     'html[data-theme="dark"] .cover',
-    '[background:radial-gradient(circle_at_80%_18%,_rgba(251,191,36,.18)_0%,_transparent_40%),_radial-gradient(circle_at_80%_18%,_#181511_0%,_#09090b_54%,_#050507_100%)] [border-bottom-color:#f59e0b]',
+    '[background:radial-gradient(circle_at_80%_18%,_rgba(251,191,36,.18)_0%,_transparent_40%),_radial-gradient(circle_at_80%_18%,_#181511_0%,_#09090b_54%,_#050507_100%)] [border-bottom-color:var(--color-amber-500)]',
   ],
   [
     'html[data-theme="dark"] .cover::before',
@@ -241,10 +235,7 @@ export default [
     'html[data-theme="dark"] .ts-hdr',
     '[background:linear-gradient(90deg,_#18181b_0%,_#111114_100%)]! [border-bottom:1px_solid_var(--border)] text-zinc-50',
   ],
-  [
-    'html[data-theme="dark"] .tr-hdr',
-    '[background:linear-gradient(90deg,_#18181b_0%,_#111114_100%)] [border-bottom:1px_solid_var(--border)] text-zinc-50',
-  ],
+
   [
     'html[data-theme="dark"] .gp-banner, html[data-theme="dark"] .gp-topbar',
     '[background:linear-gradient(135deg,_#052e16_0%,_#09090b_100%)]',
@@ -304,8 +295,11 @@ export default [
   ['html[data-theme="dark"] .mp-stat-lbl', 'text-zinc-400'],
   ['html[data-theme="dark"] .mp-stat-val', 'text-zinc-50'],
   ['html[data-theme="dark"] .mp-stat-cap .mp-stat-val', 'text-amber-400'],
-  ['html[data-theme="dark"] .mp-quote', 'bg-[var(--surface-elevated)] [border-left-color:#fbbf24] text-zinc-200'],
-  ['html[data-theme="dark"] .mp-badge-medal', '[background:rgba(9,9,11,.65)] [border-color:rgba(251,191,36,.34)]'],
+  [
+    'html[data-theme="dark"] .mp-quote',
+    'bg-[var(--surface-elevated)] [border-left-color:var(--color-amber-400)] text-zinc-200',
+  ],
+  ['html[data-theme="dark"] .mp-badge-medal', '[background:rgba(9,9,11,.65)]'],
   ['html[data-theme="dark"] .mp-badge-kicker', 'text-amber-200'],
   ['html[data-theme="dark"] .mp-badge-nm', 'text-zinc-50'],
   ['html[data-theme="dark"] .mp-meta-line', 'text-zinc-300'],
@@ -329,9 +323,7 @@ export default [
   ['html[data-theme="dark"] .atlas-box', 'bg-transparent [border:0] text-zinc-50'],
   ['html[data-theme="dark"] .atlas-stack', 'bg-transparent'],
   ['html[data-theme="dark"] .atlas-viewport', 'bg-[#050507] border-[var(--border)]'],
-  ['html[data-theme="dark"] .atlas-hdr', 'bg-none bg-[var(--card)] border-[var(--border)] text-zinc-50'],
-  ['html[data-theme="dark"] .atlas-ttl', 'text-zinc-50'],
-  ['html[data-theme="dark"] .atlas-cnt', 'text-zinc-400'],
+
   ['html[data-theme="dark"] .atlas-jumpbar', 'bg-[var(--background)] border-[var(--border)]'],
   ['html[data-theme="dark"] .aj-lbl', 'text-zinc-400'],
   ['html[data-theme="dark"] .atlas-jump', 'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-200'],
@@ -355,14 +347,13 @@ export default [
     '[background:var(--teal-bg)] [color:var(--teal-fg)] [border-color:var(--teal-border)]',
   ],
   ['html[data-theme="dark"] .mt-gr', '[background:var(--violet-bg)] [color:var(--violet-fg)]'],
-  ['html[data-theme="dark"] .atlas-map-name', 'text-zinc-50'],
-  ['html[data-theme="dark"] .atlas-map-sub', 'text-zinc-400'],
+
   ['html[data-theme="dark"] .bt-item-row .ak-txt', 'text-zinc-100'],
   ['html[data-theme="dark"] .atlas-key', 'bg-[var(--background)] text-zinc-100 border-[var(--border)]'],
   ['html[data-theme="dark"] .ak-hdr', 'text-zinc-400 [border-bottom-color:var(--border)]'],
   ['html[data-theme="dark"] .ak-row:hover', '[background:rgba(56,189,248,.14)] [border-color:rgba(56,189,248,.4)]'],
   ['html[data-theme="dark"] .ak-sub', 'text-zinc-400'],
-  ['html[data-theme="dark"] .ak-empty', 'text-zinc-400'],
+
   ['html[data-theme="dark"] .ak-link', 'text-sky-300'],
   ['html[data-theme="dark"] .ak-link:hover', 'text-amber-300'],
   ['html[data-theme="dark"] .ak-sec-later', '[background:var(--teal-bg)] [border-color:var(--teal-border)]'],
@@ -391,13 +382,10 @@ export default [
     'html[data-theme="dark"] .atlas-modal-inner',
     'border-[var(--border)] bg-[var(--card)] [box-shadow:0_28px_80px_rgba(0,0,0,.85)]',
   ],
-  [
-    'html[data-theme="dark"] .atlas-modal-body',
-    '[background:radial-gradient(ellipse_at_50%_40%,_var(--surface-elevated)_0%,_var(--background)_100%)]',
-  ],
+
   ['html[data-theme="dark"] .atlas-modal-hdr', 'bg-[var(--card)] [border-bottom-color:var(--border)] text-zinc-50'],
   ['html[data-theme="dark"] .atlas-zoom-tools', '[border-top-color:var(--border)]'],
-  ['@media (max-width: 860px)', [['html[data-theme="dark"] .atlas-zoom-tools', 'bg-[var(--background)]']]],
+  ['@media (max-width: 900px)', [['html[data-theme="dark"] .atlas-zoom-tools', 'bg-[var(--background)]']]],
   ['html[data-theme="dark"] .atlas-modal-vars', 'bg-[var(--background)] [border-top-color:var(--border)]'],
   ['html[data-theme="dark"] .atlas-modal-ttl-wrap b', 'text-zinc-50'],
   ['html[data-theme="dark"] .atlas-modal-sub', 'text-zinc-400'],
@@ -432,16 +420,10 @@ export default [
   ['html[data-theme="dark"] .gm-close:hover', 'bg-[var(--secondary)] border-primary text-zinc-50'],
   [
     'html[data-theme="dark"] .trk-dash-top',
-    '[background:linear-gradient(135deg,_#052e16_0%,_#09090b_100%)] text-emerald-50 [border-color:rgba(16,185,129,.42)] [box-shadow:0_4px_14px_rgba(5,46,22,.28)]',
+    '[background:linear-gradient(135deg,_#052e16_0%,_#09090b_100%)] [border-color:rgba(16,185,129,.42)]',
   ],
-  ['html[data-theme="dark"] .trk-dash-eyebrow', 'text-emerald-200'],
-  ['html[data-theme="dark"] .trk-dash-title', 'text-emerald-50'],
-  ['html[data-theme="dark"] .trk-dash-pct', 'text-white'],
-  ['html[data-theme="dark"] .trk-dash-pct-sub', 'text-emerald-200'],
-  [
-    'html[data-theme="dark"] .trk-bar',
-    '[background:rgba(255,255,255,.14)] [box-shadow:inset_0_1px_2px_rgba(0,0,0,.32)]',
-  ],
+
+  ['html[data-theme="dark"] .trk-bar', '[background:rgba(255,255,255,.14)]'],
   [
     'html[data-theme="dark"] .trk-bar-fill',
     '[background:linear-gradient(90deg,_#10b981_0%,_#34d399_60%,_#6ee7b7_100%)]',
@@ -495,10 +477,13 @@ export default [
   ['html[data-theme="dark"] .ctl-sec h2', 'text-zinc-50'],
   ['html[data-theme="dark"] .ctl-lead', 'text-zinc-400'],
   ['html[data-theme="dark"] .ctl-card', 'bg-[var(--card)] border-[var(--border)] [border-top:0]'],
-  ['html[data-theme="dark"] .ctl-card-hdr', 'bg-[var(--card)] [border-top-color:var(--ctl-c,_#38bdf8)]'],
+  ['html[data-theme="dark"] .ctl-card-hdr', 'bg-[var(--card)] [border-top-color:var(--ctl-c,_var(--color-sky-400))]'],
   ['html[data-theme="dark"] .ctl-card-hdr.is-stuck', '[border-bottom-color:var(--border)]'],
   ['html[data-theme="dark"] .ctl-card-ttl', 'text-zinc-50'],
-  ['html[data-theme="dark"] .ctl-kbd', 'bg-[var(--surface-elevated)] text-amber-400 [border:1px_solid_#3f3f46]'],
+  [
+    'html[data-theme="dark"] .ctl-kbd',
+    'bg-[var(--surface-elevated)] text-amber-400 [border:1px_solid_var(--color-zinc-700)]',
+  ],
   ['html[data-theme="dark"] .ctl-list', 'text-zinc-300'],
   ['html[data-theme="dark"] .ctl-list b', 'text-zinc-50'],
   ['html[data-theme="dark"] .opt-panel', 'bg-[var(--card)] border-[var(--border)]'],
@@ -511,7 +496,7 @@ export default [
   ['html[data-theme="dark"] .opt-cols', 'bg-[var(--border)]'],
   ['html[data-theme="dark"] .opt-col', 'bg-[var(--background)]'],
   ['html[data-theme="dark"] .opt-col-ttl', 'text-zinc-400 [border-bottom-color:var(--border)]'],
-  ['html[data-theme="dark"] .opt-row', '[border-bottom-color:#18181b]'],
+  ['html[data-theme="dark"] .opt-row', '[border-bottom-color:var(--color-zinc-900)]'],
   ['html[data-theme="dark"] .opt-name', 'text-zinc-50'],
   ['html[data-theme="dark"] .opt-desc', 'text-zinc-300'],
   ['html[data-theme="dark"] .opt-badge', '[background:var(--info-bg)] [color:var(--info-fg)]'],
@@ -519,7 +504,7 @@ export default [
   ['html[data-theme="dark"] .opt-badge-hot', '[background:var(--warning-bg)] [color:var(--warning-fg)]'],
   [
     'html[data-theme="dark"] .ki-tip-card',
-    '[background:linear-gradient(180deg,_#1a1407_0%,_#111114_100%)] border-[#3f3218] [border-left-color:#fbbf24] [box-shadow:none]',
+    '[background:linear-gradient(180deg,_#1a1407_0%,_#111114_100%)] border-[#3f3218] [border-left-color:var(--color-amber-400)] [box-shadow:none]',
   ],
   ['html[data-theme="dark"] .ki-tip-ico', '[background:rgba(251,191,36,.12)] [border-color:rgba(251,191,36,.35)]'],
   ['html[data-theme="dark"] .ki-tip-meta', '[border-bottom-color:rgba(251,191,36,.18)]'],
@@ -601,11 +586,10 @@ export default [
     'html[data-theme="dark"] .wt-num',
     'bg-[var(--surface-elevated)] text-amber-400 [border:1px_solid_rgba(251,191,36,.42)]',
   ],
-  ['html[data-theme="dark"] .wt-stage', '[border-left-color:#fbbf24]'],
 
   // Cards, Boxes & Elevated Surfaces (Pure Monotone Obsidian)
   [
-    'html[data-theme="dark"] .sidebar-box, html[data-theme="dark"] .lead-prose, html[data-theme="dark"] .area-card, html[data-theme="dark"] .rt-details, html[data-theme="dark"] .rt-card, html[data-theme="dark"] .boss-spread, html[data-theme="dark"] .boss-spread.milestone-page, html[data-theme="dark"] .mb-card, html[data-theme="dark"] .grotto-card, html[data-theme="dark"] .leg-dex-card, html[data-theme="dark"] .trc-card, html[data-theme="dark"] .ki-card, html[data-theme="dark"] .mart-dir-card, html[data-theme="dark"] .dex-card, html[data-theme="dark"] .wt-stage, html[data-theme="dark"] .gift-page, html[data-theme="dark"] .tr-card, html[data-theme="dark"] .sd-card, html[data-theme="dark"] .ts-card',
+    'html[data-theme="dark"] .sidebar-box, html[data-theme="dark"] .lead-prose, html[data-theme="dark"] .area-card, html[data-theme="dark"] .rt-details, html[data-theme="dark"] .rt-card, html[data-theme="dark"] .boss-spread, html[data-theme="dark"] .boss-spread.milestone-page, html[data-theme="dark"] .mb-card, html[data-theme="dark"] .grotto-card, html[data-theme="dark"] .leg-dex-card, html[data-theme="dark"] .trc-card, html[data-theme="dark"] .ki-card, html[data-theme="dark"] .mart-dir-card, html[data-theme="dark"] .dex-card, html[data-theme="dark"] .wt-stage, html[data-theme="dark"] .gift-page, html[data-theme="dark"] .sd-card, html[data-theme="dark"] .ts-card',
     'bg-[var(--card)] border-[var(--border)] text-zinc-200',
   ],
   [
@@ -631,7 +615,7 @@ export default [
     'text-zinc-400',
   ],
   [
-    'html[data-theme="dark"] .ms-hdr, html[data-theme="dark"] .mb-desc, html[data-theme="dark"] .mb-loc, html[data-theme="dark"] .wt-stage p, html[data-theme="dark"] .sd-story, html[data-theme="dark"] .sd-bul, html[data-theme="dark"] .ts-p, html[data-theme="dark"] .ts-ul, html[data-theme="dark"] .mp-d-text, html[data-theme="dark"] .mp-gimmick-line, html[data-theme="dark"] .sol-src, html[data-theme="dark"] .sol-mvs, html[data-theme="dark"] .sol-role, html[data-theme="dark"] .tr-specs, html[data-theme="dark"] .dex-abs, html[data-theme="dark"] .dex-desc-snip, html[data-theme="dark"] .mv-bp, html[data-theme="dark"] .it-zone, html[data-theme="dark"] .tm-src, html[data-theme="dark"] .bp-sub, html[data-theme="dark"] .mon-meta, html[data-theme="dark"] .rt-ab, html[data-theme="dark"] .rt-mvs',
+    'html[data-theme="dark"] .ms-hdr, html[data-theme="dark"] .mb-desc, html[data-theme="dark"] .mb-loc, html[data-theme="dark"] .wt-stage p, html[data-theme="dark"] .sd-story, html[data-theme="dark"] .sd-bul, html[data-theme="dark"] .ts-p, html[data-theme="dark"] .ts-ul, html[data-theme="dark"] .mp-d-text, html[data-theme="dark"] .mp-gimmick-line, html[data-theme="dark"] .sol-src, html[data-theme="dark"] .sol-mvs, html[data-theme="dark"] .sol-role, html[data-theme="dark"] .dex-abs, html[data-theme="dark"] .dex-desc-snip, html[data-theme="dark"] .mv-bp, html[data-theme="dark"] .it-zone, html[data-theme="dark"] .tm-src, html[data-theme="dark"] .bp-sub, html[data-theme="dark"] .mon-meta, html[data-theme="dark"] .rt-ab, html[data-theme="dark"] .rt-mvs',
     'text-zinc-300',
   ],
   [
@@ -642,7 +626,7 @@ export default [
     'html[data-theme="dark"] .pr-new, html[data-theme="dark"] .mart-item em, html[data-theme="dark"] .mart-dir-pr',
     'text-[#4ade80]',
   ],
-  ['html[data-theme="dark"] .tr-arrow, html[data-theme="dark"] .trc-arr', 'text-amber-400'],
+  ['html[data-theme="dark"] .trc-arr', 'text-amber-400'],
 
   ['html[data-theme="dark"] .enc-sp, html[data-theme="dark"] .bt-rod-top', 'text-zinc-50'],
   [
@@ -656,7 +640,7 @@ export default [
   ['html[data-theme="dark"] .enc-rate-ultra', 'bg-[#3b0a18] text-[#fda4af] border-[#f43f5e]'],
   [
     'html[data-theme="dark"] .enc-defer-bar, html[data-theme="dark"] .bt-toolkit',
-    'bg-[var(--card)] border-[var(--border)] [border-left:3px_solid_#38bdf8] text-zinc-200',
+    'bg-[var(--card)] border-[var(--border)] [border-left:3px_solid_var(--color-sky-400)] text-zinc-200',
   ],
   ['html[data-theme="dark"] .bt-toolkit span', 'bg-zinc-950 border-[var(--border)] text-zinc-100'],
   [
@@ -667,7 +651,7 @@ export default [
     'html[data-theme="dark"] .enc-defer-link:hover, html[data-theme="dark"] .bt-orig-link:hover',
     'bg-amber-400 text-zinc-950',
   ],
-  ['html[data-theme="dark"] .enc-mhdr', '[background:#18181b]! text-zinc-100'],
+  ['html[data-theme="dark"] .enc-mhdr', '[background:var(--color-zinc-900)]! text-zinc-100'],
   ['html[data-theme="dark"] .enc-mhdr[style*="dcfce7"]', '[background:#072613]!'],
   ['html[data-theme="dark"] .enc-mhdr[style*="bbf7d0"]', '[background:#083322]!'],
   ['html[data-theme="dark"] .enc-mhdr[style*="fef9c3"]', '[background:#2d1d04]!'],
@@ -676,7 +660,7 @@ export default [
   ['html[data-theme="dark"] .enc-mhdr[style*="ccfbf1"]', '[background:#062827]!'],
   ['html[data-theme="dark"] .enc-mhdr[style*="e0e7ff"]', '[background:#181433]!'],
   ['html[data-theme="dark"] .enc-mhdr[style*="ede9fe"]', '[background:#24103a]!'],
-  ['html[data-theme="dark"] .enc-badge', '[background:#09090b]!'],
+  ['html[data-theme="dark"] .enc-badge', '[background:var(--color-zinc-950)]!'],
   [
     'html[data-theme="dark"] .enc-badge[style*="15803d"], html[data-theme="dark"] .enc-badge[style*="166534"]',
     '[color:#86efac]! [border-color:#22c55e]!',
@@ -693,7 +677,7 @@ export default [
 
   // Nested Inset Panels (Deep Obsidian Near-Black)
   [
-    'html[data-theme="dark"] .mon-card, html[data-theme="dark"] .rt-mon, html[data-theme="dark"] .mart-item, html[data-theme="dark"] .mart-dir-item, html[data-theme="dark"] .enc-chip, html[data-theme="dark"] .bt-rod-card, html[data-theme="dark"] .area-deferred, html[data-theme="dark"] .gr-it, html[data-theme="dark"] .sol-mon, html[data-theme="dark"] .mp-dossier-card, html[data-theme="dark"] .mp-gimmick-line, html[data-theme="dark"] .gp-hero, html[data-theme="dark"] .gp-sbox, html[data-theme="dark"] .tr-swap, html[data-theme="dark"] .trc-swap, html[data-theme="dark"] .trc-note, html[data-theme="dark"] .ki-req, html[data-theme="dark"] .ts-subcard, html[data-theme="dark"] .ts-pill-box, html[data-theme="dark"] .dex-entry-bar, html[data-theme="dark"] .dex-spr-box, html[data-theme="dark"] .dex-ms, html[data-theme="dark"] .dex-form-bar, html[data-theme="dark"] .bp-eff-box, html[data-theme="dark"] .evo-sec, html[data-theme="dark"] .evo-node, html[data-theme="dark"] .gm-mon-chip, html[data-theme="dark"] .gm-loc-chip',
+    'html[data-theme="dark"] .mon-card, html[data-theme="dark"] .rt-mon, html[data-theme="dark"] .mart-item, html[data-theme="dark"] .mart-dir-item, html[data-theme="dark"] .enc-chip, html[data-theme="dark"] .bt-rod-card, html[data-theme="dark"] .area-deferred, html[data-theme="dark"] .gr-it, html[data-theme="dark"] .sol-mon, html[data-theme="dark"] .mp-dossier-card, html[data-theme="dark"] .mp-gimmick-line, html[data-theme="dark"] .gp-hero, html[data-theme="dark"] .gp-sbox, html[data-theme="dark"] .trc-swap, html[data-theme="dark"] .trc-note, html[data-theme="dark"] .ki-req, html[data-theme="dark"] .ts-subcard, html[data-theme="dark"] .ts-pill-box, html[data-theme="dark"] .dex-entry-bar, html[data-theme="dark"] .dex-spr-box, html[data-theme="dark"] .dex-ms, html[data-theme="dark"] .bp-eff-box, html[data-theme="dark"] .evo-sec, html[data-theme="dark"] .evo-node, html[data-theme="dark"] .gm-mon-chip, html[data-theme="dark"] .gm-loc-chip',
     'bg-none bg-[var(--background)] border-[var(--border)] text-zinc-200',
   ],
   ['html[data-theme="dark"] .bp-infobox', 'bg-[var(--border)] border-[var(--border)]'],
@@ -747,7 +731,7 @@ export default [
     'text-zinc-400',
   ],
   ['html[data-theme="dark"] .mcb-bst', 'bg-zinc-900 border-zinc-700 text-zinc-50'],
-  ['html[data-theme="dark"] .mcb-track', 'bg-zinc-800'],
+
   ['html[data-theme="dark"] .mcb-stab', 'bg-amber-950 border-amber-500 text-amber-200'],
   ['html[data-theme="dark"] .mcb-mu-w, html[data-theme="dark"] .mcb-mu-4x b', 'text-[#f87171]'],
   ['html[data-theme="dark"] .mcb-mu-i, html[data-theme="dark"] .mcb-mu-0x b', 'text-[#a5b4fc]'],
@@ -775,7 +759,7 @@ export default [
     'html[data-theme="dark"] .trc-specs, html[data-theme="dark"] .trc-note, html[data-theme="dark"] .ki-where, html[data-theme="dark"] .mart-dir-sub, html[data-theme="dark"] .mart-dir-mv',
     'text-zinc-400',
   ],
-  ['html[data-theme="dark"] .mart-dir-hdr', '[border-bottom-color:#27272a]'],
+  ['html[data-theme="dark"] .mart-dir-hdr', '[border-bottom-color:var(--color-zinc-800)]'],
   ['html[data-theme="dark"] .mart-dir-cnt', 'bg-zinc-900 border-zinc-800 text-zinc-300'],
   ['html[data-theme="dark"] .mart-dir-map', 'bg-blue-950 border-blue-900 text-blue-200'],
   ['html[data-theme="dark"] .mart-dir-map:hover', 'bg-blue-900 border-blue-500'],
@@ -787,16 +771,16 @@ export default [
   ['html[data-theme="dark"] .trc-any-badge', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
 
   ['html[data-theme="dark"] .pill', '[border-color:rgba(255,255,255,.16)]'],
-  ['html[data-theme="dark"] .pill[style*="dbeafe"]', '[background:#172554]! text-blue-200!'],
+  ['html[data-theme="dark"] .pill[style*="dbeafe"]', '[background:var(--color-blue-950)]! text-blue-200!'],
   ['html[data-theme="dark"] .pill[style*="dcfce7"]', '[background:#14532d]! [color:#bbf7d0]!'],
-  ['html[data-theme="dark"] .pill[style*="fef3c7"]', '[background:#451a03]! text-amber-200!'],
+  ['html[data-theme="dark"] .pill[style*="fef3c7"]', '[background:var(--color-amber-950)]! text-amber-200!'],
   ['html[data-theme="dark"] .pill[style*="ede9fe"]', '[background:#3b0764]! [color:#e9d5ff]!'],
   ['html[data-theme="dark"] .pill[style*="fce7f3"]', '[background:#500724]! [color:#fbcfe8]!'],
   ['html[data-theme="dark"] .pill[style*="ccfbf1"]', '[background:#134e4a]! [color:#99f6e4]!'],
   ['html[data-theme="dark"] .pill[style*="fee2e2"]', '[background:#450a0a]! [color:#fecaca]!'],
   [
     'html[data-theme="dark"] .pill[style*="e2e8f0"], html[data-theme="dark"] .pill[style*="f1f5f9"]',
-    '[background:#27272a]! text-zinc-100!',
+    '[background:var(--color-zinc-800)]! text-zinc-100!',
   ],
   [
     'html[data-theme="dark"] .mon-stats, html[data-theme="dark"] .ms-cell, html[data-theme="dark"] .rt-spr, html[data-theme="dark"] .dex-spr, html[data-theme="dark"] .gp-hero-spr, html[data-theme="dark"] .gp-evo-spr',
@@ -824,23 +808,11 @@ export default [
   ['html[data-theme="dark"] .rs-enc-hdr', 'text-zinc-50'],
   ['html[data-theme="dark"] .rs-tr-hdr', 'text-[#fca5a5]'],
   ['html[data-theme="dark"] .area-beat-stack', 'bg-[var(--background)] text-zinc-200 [border-top-color:var(--border)]'],
-  ['html[data-theme="dark"] .castelia-puzzles', 'bg-[var(--background)] [border-top-color:var(--border)]'],
-  [
-    'html[data-theme="dark"] .cp-clown',
-    '[background:linear-gradient(180deg,_#1f0e3d_0%,_#111114_100%)] border-[#a855f7]',
-  ],
-  ['html[data-theme="dark"] .cp-clown > .cp-hdr', 'bg-[#1f0e3d] [border-bottom-color:rgba(216,180,254,.2)]'],
-  [
-    'html[data-theme="dark"] .cp-gym',
-    '[background:linear-gradient(180deg,_#052e16_0%,_#111114_100%)] border-[#10b981]',
-  ],
-  ['html[data-theme="dark"] .cp-gym > .cp-hdr', 'bg-[#052e16] [border-bottom-color:rgba(134,239,172,.2)]'],
-  [
-    'html[data-theme="dark"] .sc-card',
-    '[background:linear-gradient(180deg,_#18181b_0%,_#111114_100%)] border-[var(--border)]',
-  ],
-  ['html[data-theme="dark"] .sc-hdr', 'bg-[var(--surface-elevated)]'],
-  ['html[data-theme="dark"] .sc-hdr.is-stuck', '[border-bottom-color:var(--border)]'],
+
+  ['html[data-theme="dark"] .cp-clown', '[background:linear-gradient(180deg,_#1f0e3d_0%,_#111114_100%)]'],
+
+  ['html[data-theme="dark"] .cp-gym', '[background:linear-gradient(180deg,_#052e16_0%,_#111114_100%)]'],
+
   [
     'html[data-theme="dark"] .wt-tag',
     '[background:var(--warning-bg)] [color:var(--warning-fg)] [border-color:var(--warning-border)]',
@@ -853,35 +825,32 @@ export default [
     'html[data-theme="dark"] .bt-hm-tag',
     '[background:var(--info-bg)] [color:var(--info-fg)] [border-color:var(--info-border)]',
   ],
-  ['html[data-theme="dark"] .boss-portrait', 'bg-[var(--surface-elevated)] border-[var(--border)]'],
+
   [
     'html[data-theme="dark"] .dex-spr.shiny-on',
     '[background:linear-gradient(135deg,_#2e1805_0%,_#1a1407_100%)] border-amber-500',
   ],
   ['html[data-theme="dark"] .gen-bar', 'bg-zinc-800'],
-  [
-    'html[data-theme="dark"] .rt-sum-meta, html[data-theme="dark"] .boss-gimmick, html[data-theme="dark"] .count-lbl',
-    'text-zinc-400',
-  ],
+  ['html[data-theme="dark"] .rt-sum-meta, html[data-theme="dark"] .count-lbl', 'text-zinc-400'],
   ['html[data-theme="dark"] .rt-summary', 'bg-[var(--surface-elevated)] text-zinc-50'],
   ['html[data-theme="dark"] .rt-summary:hover', 'bg-[var(--secondary)]'],
   ['html[data-theme="dark"] .rt-controls', 'bg-[var(--background)] [border-top-color:var(--border)]'],
 
   // Accented Callouts, Mega Cards & Tinted Surfaces (Popping Highlights on Obsidian)
   [
-    'html[data-theme="dark"] .brief-box, html[data-theme="dark"] .ts-callout, html[data-theme="dark"] .gp-tips, html[data-theme="dark"] .tr-note, html[data-theme="dark"] .bp-eff-ab, html[data-theme="dark"] .mp-diff-strip',
-    'bg-[var(--card)] border-[var(--border)] [border-left-color:#f59e0b] text-zinc-200',
+    'html[data-theme="dark"] .brief-box, html[data-theme="dark"] .ts-callout, html[data-theme="dark"] .gp-tips, html[data-theme="dark"] .bp-eff-ab, html[data-theme="dark"] .mp-diff-strip',
+    'bg-[var(--card)] border-[var(--border)] [border-left-color:var(--color-amber-500)] text-zinc-200',
   ],
   ['html[data-theme="dark"] .ts-callout > b, html[data-theme="dark"] .brief-box > b', 'text-amber-400'],
   [
     'html[data-theme="dark"] .ts-tip-note',
-    'bg-[var(--card)] border-[var(--border)] [border-left-color:#f59e0b] text-zinc-200',
+    'bg-[var(--card)] border-[var(--border)] [border-left-color:var(--color-amber-500)] text-zinc-200',
   ],
   ['html[data-theme="dark"] .ts-tip-note b', 'text-amber-400'],
   ['html[data-theme="dark"] .gp-tip-ul', 'text-zinc-200'],
   ['html[data-theme="dark"] .gp-tips-sum', 'text-zinc-100'],
-  ['html[data-theme="dark"] .gp-tip-grid', '[border-top-color:#27272a]'],
-  ['html[data-theme="dark"] .gp-tip-col + .gp-tip-col', '[border-left-color:#27272a]'],
+  ['html[data-theme="dark"] .gp-tip-grid', '[border-top-color:var(--color-zinc-800)]'],
+  ['html[data-theme="dark"] .gp-tip-col + .gp-tip-col', '[border-left-color:var(--color-zinc-800)]'],
   ['html[data-theme="dark"] .gp-tip-lbl', 'text-amber-400'],
   ['html[data-theme="dark"] .gp-tip-col p', 'text-zinc-300'],
   ['html[data-theme="dark"] .gp-ab-line', 'text-zinc-300'],
@@ -890,13 +859,9 @@ export default [
   ['html[data-theme="dark"] .gp-mega-ab', 'text-amber-200'],
   ['html[data-theme="dark"] .gp-mega-stone', '[background:rgba(245,158,11,.14)] border-amber-600 text-amber-300'],
   ['html[data-theme="dark"] .gp-mega-bst', 'text-zinc-200'],
-  ['html[data-theme="dark"] .gp-evo-box', 'bg-[#06211e] border-[#0d9488]'],
-  ['html[data-theme="dark"] .gp-evo-tab', 'bg-[#0d1616] border-[#115e59] text-[#99f6e4]'],
-  ['html[data-theme="dark"] .gp-evo-tab:hover', 'bg-[#134e4a] border-[#2dd4bf] text-[#f0fdfa]'],
-  [
-    'html[data-theme="dark"] .gp-evo-tab.active',
-    'bg-[#0d9488] border-[#5eead4] text-white [box-shadow:0_2px_8px_rgba(45,212,191,.35)]',
-  ],
+
+  ['html[data-theme="dark"] .gp-evo-tab:hover', 'border-[#2dd4bf]'],
+  ['html[data-theme="dark"] .gp-evo-tab.active', 'border-[#5eead4]'],
   ['html[data-theme="dark"] .gp-evo-meth', 'bg-[#134e4a] text-[#99f6e4] border-[#2dd4bf]'],
   ['html[data-theme="dark"] .sol-box', 'bg-[#0a0f0c] border-[#166534] text-zinc-200'],
   ['html[data-theme="dark"] .sol-hdr, html[data-theme="dark"] .sol-subhdr', 'text-[#4ade80]'],
@@ -906,7 +871,7 @@ export default [
   ['html[data-theme="dark"] .sol-role', 'text-zinc-400'],
   [
     'html[data-theme="dark"] .sol-prep',
-    'bg-[var(--card)] border-[var(--border)] [border-left:3px_solid_#fbbf24] text-zinc-200',
+    'bg-[var(--card)] border-[var(--border)] [border-left:3px_solid_var(--color-amber-400)] text-zinc-200',
   ],
   [
     'html[data-theme="dark"] .sol-gimmick',
@@ -914,9 +879,12 @@ export default [
   ],
   [
     'html[data-theme="dark"] .sol-gameplan',
-    '[background:var(--success-bg)] [border-color:var(--success-border)] [border-left:3px_solid_#10b981] [color:var(--success-fg)]',
+    '[background:var(--success-bg)] [border-color:var(--success-border)] [border-left:3px_solid_var(--color-emerald-500)] [color:var(--success-fg)]',
   ],
-  ['html[data-theme="dark"] .sol-plan-card', 'bg-[var(--card)] border-[var(--border)] [border-top-color:#10b981]'],
+  [
+    'html[data-theme="dark"] .sol-plan-card',
+    'bg-[var(--card)] border-[var(--border)] [border-top-color:var(--color-emerald-500)]',
+  ],
   ['html[data-theme="dark"] .sol-num', 'bg-[var(--success-bg)] border-[var(--success-border)] text-emerald-200'],
   ['html[data-theme="dark"] .sol-plan-ttl', 'text-zinc-50'],
   [
@@ -933,12 +901,15 @@ export default [
   ['html[data-theme="dark"] .sol-lbl-exec', 'text-[#4ade80]'],
   ['html[data-theme="dark"] .sol-step-txt', 'text-zinc-300'],
   ['html[data-theme="dark"] .sol-link', 'text-zinc-100 [text-decoration-color:rgba(251,191,36,.44)]'],
-  ['html[data-theme="dark"] .sol-link:hover', 'text-amber-200! [text-decoration-color:#fbbf24]'],
+  ['html[data-theme="dark"] .sol-link:hover', 'text-amber-200! [text-decoration-color:var(--color-amber-400)]'],
   ['html[data-theme="dark"] .sol-link-loc', '[text-decoration-color:rgba(52,211,153,.5)]'],
-  ['html[data-theme="dark"] .sol-link-loc:hover', 'text-emerald-300! [text-decoration-color:#34d399]'],
+  ['html[data-theme="dark"] .sol-link-loc:hover', 'text-emerald-300! [text-decoration-color:var(--color-emerald-400)]'],
   ['html[data-theme="dark"] .where-map-link', '[text-decoration-color:rgba(52,211,153,.55)]'],
-  ['html[data-theme="dark"] .where-map-link:hover', 'text-emerald-300! [text-decoration-color:#34d399]'],
-  ['html[data-theme="dark"] .where-map-link:focus-visible', '[outline-color:#34d399]'],
+  [
+    'html[data-theme="dark"] .where-map-link:hover',
+    'text-emerald-300! [text-decoration-color:var(--color-emerald-400)]',
+  ],
+  ['html[data-theme="dark"] .where-map-link:focus-visible', '[outline-color:var(--color-emerald-400)]'],
   [
     'html[data-theme="dark"] .sol-box[style*="fffbeb"], html[data-theme="dark"] .wt-secrets, html[data-theme="dark"] .sd-tip, html[data-theme="dark"] .mp-mega-strip, html[data-theme="dark"] .gp-mega-banner',
     '[background:#1c1406]! border-amber-600! text-amber-100!',
@@ -990,12 +961,10 @@ export default [
   ['html[data-theme="dark"] .evo-conn', 'text-amber-400'],
   ['html[data-theme="dark"] .evo-conn.mega-conn', 'text-amber-500'],
   ['html[data-theme="dark"] .evo-branches', '[border-left-color:var(--border)]'],
-  ['html[data-theme="dark"] .gym-lead-card', 'bg-[#1d1208] border-[#ea580c] text-[#ffedd5]'],
+
   ['html[data-theme="dark"] .gym-lead-hdr', 'text-[#fb923c]'],
   ['html[data-theme="dark"] .gym-lead-note', 'bg-[#2b1907] border-amber-500 text-amber-200'],
-  ['html[data-theme="dark"] .cp-box', 'bg-[var(--card)] border-[var(--border)] text-zinc-200'],
-  ['html[data-theme="dark"] .cp-hdr', 'text-amber-400'],
-  ['html[data-theme="dark"] .cp-steps', 'text-zinc-300'],
+
   ['html[data-theme="dark"] .dex-tm-box', 'bg-none bg-transparent [border-bottom-color:var(--border)]'],
   ['html[data-theme="dark"] .dex-tm-bar', 'bg-[var(--surface-elevated)] [border-bottom-color:var(--border)]'],
   ['html[data-theme="dark"] .dex-tm-bar-ttl', 'text-zinc-400'],
@@ -1088,7 +1057,7 @@ export default [
   ['html[data-theme="dark"] .gm-seg-btn:hover', 'text-zinc-50 bg-transparent!'],
   [
     'html[data-theme="dark"] .gm-seg-btn.active',
-    'bg-transparent! text-zinc-50! [border-bottom-color:var(--primary,_#fbbf24)]! [box-shadow:none]!',
+    'bg-transparent! text-zinc-50! [border-bottom-color:var(--primary,_var(--color-amber-400))]! [box-shadow:none]!',
   ],
   ['html[data-theme="dark"] .gm-seg-btn.active span', 'bg-transparent! text-amber-400'],
   ['html[data-theme="dark"] .gm-search-inp', 'bg-[var(--background)] border-[var(--border)] text-zinc-50'],
@@ -1120,15 +1089,14 @@ export default [
   ['html[data-theme="dark"] .gm-loc-name', 'text-zinc-100'],
   ['html[data-theme="dark"] .gm-loc-sub', 'text-zinc-400'],
   ['html[data-theme="dark"] .gm-loc-qty', 'bg-[var(--surface-elevated)] border-[var(--border)] text-zinc-300'],
-  ['html[data-theme="dark"] .gm-loc-arrow', 'text-zinc-400'],
-  ['html[data-theme="dark"] .gm-loc-row.is-link:hover .gm-loc-arrow', 'text-amber-400'],
+
   [
     'html[data-theme="dark"] .gm-loc-badge.is-mart',
-    'bg-[var(--surface-elevated)]! border-[var(--border)]! [border-left:2px_solid_#10b981]! text-zinc-300!',
+    'bg-[var(--surface-elevated)]! border-[var(--border)]! [border-left:2px_solid_var(--color-emerald-500)]! text-zinc-300!',
   ],
   [
     'html[data-theme="dark"] .gm-loc-badge.is-pickup',
-    'bg-[var(--surface-elevated)]! border-[var(--border)]! [border-left:2px_solid_#38bdf8]! text-zinc-300!',
+    'bg-[var(--surface-elevated)]! border-[var(--border)]! [border-left:2px_solid_var(--color-sky-400)]! text-zinc-300!',
   ],
   [
     'html[data-theme="dark"] .gm-loc-badge.is-hidden',
@@ -1140,11 +1108,11 @@ export default [
   ],
   [
     'html[data-theme="dark"] .gm-loc-badge.is-special',
-    'bg-[var(--surface-elevated)]! border-[var(--border)]! [border-left:2px_solid_#f59e0b]! text-zinc-300!',
+    'bg-[var(--surface-elevated)]! border-[var(--border)]! [border-left:2px_solid_var(--color-amber-500)]! text-zinc-300!',
   ],
   [
     'html[data-theme="dark"] .gm-loc-badge.is-world',
-    'bg-[var(--surface-elevated)]! border-[var(--border)]! [border-left:2px_solid_#71717a]! text-zinc-300!',
+    'bg-[var(--surface-elevated)]! border-[var(--border)]! [border-left:2px_solid_var(--color-zinc-500)]! text-zinc-300!',
   ],
   ['html[data-theme="dark"] .gm-item-ped', 'bg-[var(--background)] border-[var(--border)]'],
   [
@@ -1177,7 +1145,7 @@ export default [
   ['html[data-theme="dark"] .data-tbl tr:nth-child(even)', 'bg-[var(--background)]'],
   ['html[data-theme="dark"] .bp-stat-tbl tr.tot-row td', 'bg-[var(--background)] [border-top-color:var(--border)]'],
   [
-    'html[data-theme="dark"] .ls-wrap, html[data-theme="dark"] .gp-ls-wrap, html[data-theme="dark"] .dex-sheet .gm-chip-wrap.is-scroll-box, html[data-theme="dark"] .dex-sheet .tm-bag.is-scroll-box',
+    'html[data-theme="dark"] .ls-wrap, html[data-theme="dark"] .gp-ls-wrap',
     'border-[var(--border)] bg-[var(--background)]',
   ],
   [
@@ -1199,7 +1167,7 @@ export default [
   ],
   ['html[data-theme="dark"] .stage-cell.stage-max', 'bg-[#06381d] border-emerald-500'],
   ['html[data-theme="dark"] .ls-new', 'bg-[var(--milestone-bg)]'],
-  ['html[data-theme="dark"] .sbar-track, html[data-theme="dark"] .gp-strack', 'bg-[var(--border)]'],
+
   ['html[data-theme="dark"] .tc-wrap', 'bg-zinc-950 border-[var(--border)]'],
   ['html[data-theme="dark"] .tc-tbl', 'bg-[var(--card)] border-[var(--border)]'],
   [
@@ -1207,17 +1175,20 @@ export default [
     'bg-zinc-950',
   ],
   ['html[data-theme="dark"] .tc-tbl th, html[data-theme="dark"] .tc-tbl td', 'border-[var(--border)]'],
-  ['html[data-theme="dark"] .tc-2x', 'bg-[#052e16] text-[#6ee7b7]'],
+  ['html[data-theme="dark"] .tc-2x', 'bg-[#052e16] text-emerald-300'],
   ['html[data-theme="dark"] .tc-half', 'bg-[#450a0a] text-[#fca5a5]'],
   ['html[data-theme="dark"] .tc-0x', 'bg-[#050507] text-zinc-50'],
   ['html[data-theme="dark"] .tc-1x', 'text-zinc-500'],
-  ['html[data-theme="dark"] .tc-hi', '[outline:2px_solid_#fbbf24] [outline-offset:-2px] [filter:brightness(1.18)]'],
+  [
+    'html[data-theme="dark"] .tc-hi',
+    '[outline:2px_solid_var(--color-amber-400)] [outline-offset:-2px] [filter:brightness(1.18)]',
+  ],
   ['html[data-theme="dark"] .nat-shell', 'bg-[var(--card)] border-[var(--border)]'],
   ['html[data-theme="dark"] .nat-matrix', 'bg-[var(--border)]'],
   ['html[data-theme="dark"] .nat-corner', 'bg-[var(--card)]'],
   ['html[data-theme="dark"] .nat-ax-up', 'text-[#f87171]'],
   ['html[data-theme="dark"] .nat-ax-dn', 'text-sky-400'],
-  ['html[data-theme="dark"] .nat-col-h', 'bg-[var(--card)] text-sky-300 [border-top-color:#38bdf8]'],
+  ['html[data-theme="dark"] .nat-col-h', 'bg-[var(--card)] text-sky-300 [border-top-color:var(--color-sky-400)]'],
   ['html[data-theme="dark"] .nat-row-h', 'bg-[var(--card)] text-[#fca5a5] [border-left-color:#f87171]'],
   ['html[data-theme="dark"] .nat-cell', 'bg-none bg-[var(--background)] text-zinc-300'],
   ['html[data-theme="dark"] .nat-cell:hover', 'bg-none bg-[var(--surface-elevated)]'],
@@ -1268,19 +1239,7 @@ export default [
     'html[data-theme="dark"] .filter-bar input, html[data-theme="dark"] .filter-bar select, html[data-theme="dark"] .rt-search, html[data-theme="dark"] .rt-fmt-sel, html[data-theme="dark"] .pill-toggle',
     'bg-none bg-[var(--card)] text-zinc-200 border-[var(--border)] [box-shadow:inset_0_1px_0_rgba(255,255,255,.04)]',
   ],
-  [
-    'html[data-theme="dark"] .filter-bar input:focus, html[data-theme="dark"] .filter-bar select:focus',
-    'border-zinc-600 [box-shadow:0_0_0_3px_rgba(251,191,36,.16)]',
-  ],
-  ['html[data-theme="dark"] .pill-toggle:hover', 'bg-none bg-[var(--surface-elevated)] border-zinc-600 text-zinc-50'],
-  [
-    'html[data-theme="dark"] .pill-toggle.active',
-    'bg-none bg-primary text-primary-foreground border-amber-300 [box-shadow:none]',
-  ],
-  [
-    'html[data-theme="dark"] .st-btn.active',
-    'bg-[var(--surface-elevated)] text-foreground border-border [border-bottom-color:var(--primary)]',
-  ],
+
   [
     'html[data-theme="dark"] .clk-link:hover, html[data-theme="dark"] .clk-row:hover, html[data-theme="dark"] .gm-mon-chip:hover',
     '[background:var(--surface-elevated)]! border-amber-400!',
@@ -1374,10 +1333,7 @@ export default [
   ],
   ['html[data-theme="dark"] .trm-card', 'bg-none bg-[var(--card)] border-[var(--border)] [box-shadow:none]'],
   ['html[data-theme="dark"] .trm-card:hover', 'bg-[var(--card)] border-[var(--border)] [box-shadow:none]'],
-  [
-    'html[data-theme="dark"] .trm-card:focus-visible',
-    'outline-none! border-primary [box-shadow:inset_2px_0_0_var(--primary)]',
-  ],
+  ['html[data-theme="dark"] .trm-card:focus-visible', 'outline-none! border-primary'],
   [
     'html[data-theme="dark"] .trm-card.trm-card-ace',
     'border-[var(--border)] [background:linear-gradient(180deg,_color-mix(in_srgb,_var(--primary)_7%,_var(--card))_0%,_var(--card)_56px)] [box-shadow:inset_0_2px_0_var(--primary)]',
@@ -1487,7 +1443,7 @@ export default [
   ['html[data-theme="dark"] .trm-foot-kbd', 'text-zinc-500'],
   [
     'html[data-theme="dark"] .trm-foot-kbd kbd',
-    'bg-[var(--surface-elevated)] border-[var(--input)] text-zinc-300 [box-shadow:0_1px_0_#27272a]',
+    'bg-[var(--surface-elevated)] border-[var(--input)] text-zinc-300 [box-shadow:0_1px_0_var(--color-zinc-800)]',
   ],
   [
     'html[data-theme="dark"] .clk-card:not(.rt-mon):hover',
@@ -1546,27 +1502,24 @@ export default [
     'html[data-theme="dark"] [style*="color:#b45309"], html[data-theme="dark"] [style*="color:#854d0e"], html[data-theme="dark"] [style*="color:#92400e"], html[data-theme="dark"] [style*="color:#78350f"], html[data-theme="dark"] [style*="color:#451a03"], html[data-theme="dark"] [style*="color:#a16207"]',
     'text-amber-400!',
   ],
-  ['html[data-theme="dark"] .pill[style*="background:#e2e8f0"]', '[background:#27272a]! text-zinc-50!'],
+  ['html[data-theme="dark"] .pill[style*="background:#e2e8f0"]', '[background:var(--color-zinc-800)]! text-zinc-50!'],
   ['html[data-theme="dark"] .pill[style*="background:#fef3c7"]', '[background:#3b1d05]! text-amber-200!'],
-  ['html[data-theme="dark"] .pill[style*="background:#dbeafe"]', '[background:#172554]! text-blue-200!'],
+  ['html[data-theme="dark"] .pill[style*="background:#dbeafe"]', '[background:var(--color-blue-950)]! text-blue-200!'],
   ['html[data-theme="dark"] .pill[style*="background:#dcfce7"]', '[background:#14532d]! [color:#bbf7d0]!'],
   ['html[data-theme="dark"] .pill[style*="background:#ccfbf1"]', '[background:#134e4a]! [color:#5eead4]!'],
   ['html[data-theme="dark"] .pill[style*="background:#ede9fe"]', '[background:#3b0764]! [color:#e9d5ff]!'],
   ['html[data-theme="dark"] .retype-tag', 'bg-[#500724] text-[#fbcfe8]'],
-  ['html[data-theme="dark"] .retype-tag[style*="f59e0b"]', '[background:#f59e0b]! text-zinc-950!'],
-  ['html[data-theme="dark"] .fmt-pill[style*="f1f5f9"]', '[background:#27272a]! text-zinc-200!'],
-  ['html[data-theme="dark"] .fmt-pill[style*="dbeafe"]', '[background:#172554]! text-blue-200!'],
+  ['html[data-theme="dark"] .retype-tag[style*="f59e0b"]', '[background:var(--color-amber-500)]! text-zinc-950!'],
+  ['html[data-theme="dark"] .fmt-pill[style*="f1f5f9"]', '[background:var(--color-zinc-800)]! text-zinc-200!'],
+  ['html[data-theme="dark"] .fmt-pill[style*="dbeafe"]', '[background:var(--color-blue-950)]! text-blue-200!'],
   ['html[data-theme="dark"] .fmt-pill[style*="ede9fe"]', '[background:#4c1d95]! [color:#ddd6fe]!'],
   ['html[data-theme="dark"] .fmt-pill[style*="fce7f3"]', '[background:#831843]! [color:#fbcfe8]!'],
-  ['html[data-theme="dark"] .tr-ms', 'text-zinc-950!'],
+
   [
     'html[data-theme="dark"] .gr-hdr',
     '[background:linear-gradient(90deg,_#052e16_0%,_#111114_100%)] [border-bottom:1px_solid_var(--border)]',
   ],
-  [
-    'html[data-theme="dark"] .gr-badge',
-    '[background:var(--success-bg)] [border-color:var(--success-border)] [color:var(--success-fg)]',
-  ],
+
   ['html[data-theme="dark"] .gr-loc', 'text-zinc-50'],
   [
     'html[data-theme="dark"] .gr-lv',
@@ -1601,29 +1554,29 @@ export default [
   // Expanded invisible hit area (zero layout shift; >=40x40px on all cards & coarse/mobile touch pointers)
   [`${checkbox}::before`, '[content:""] absolute -inset-1.5 rounded-[inherit]'],
   [
-    ':is(.dex-card, .rt-card, .leg-dex-card, .trc-card, .ki-card, .sec-card, .grotto-card, .tr-card, .gift-page) .trk-cb::before, .dex-card [data-slot="checkbox"]::before',
+    ':is(.dex-card, .rt-card, .leg-dex-card, .trc-card, .ki-card, .sec-card, .grotto-card, .gift-page) .trk-cb::before, .dex-card [data-slot="checkbox"]::before',
     '[inset:-11px]',
   ],
-  ['@media (pointer: coarse), (max-width: 720px)', [[`${checkbox}::before`, '[inset:-11px]']]],
+  ['@media (pointer: coarse), (max-width: 760px)', [[`${checkbox}::before`, '[inset:-11px]']]],
   [
     `${checkbox}:where(:enabled):not(:checked):not([aria-checked="true"]):hover`,
     '[border-color:var(--success-border)] [background-color:color-mix(in_oklch,_var(--success-border)_14%,_transparent)] [box-shadow:0_0_0_3px_color-mix(in_oklch,_var(--success-border)_16%,_transparent)]',
   ],
   // Tactile press on the checkbox disc ONLY (never scaling parent cards)
   [`${checkbox}:where(:enabled):active`, '[transform:scale(.92)] [transition-duration:90ms]'],
-  [checked, 'bg-[#10b981] border-[#10b981] [box-shadow:0_0_0_2px_color-mix(in_oklch,_#10b981_20%,_transparent)]'],
+  [checked, 'bg-emerald-500 border-emerald-500 [box-shadow:0_0_0_2px_color-mix(in_oklch,_#10b981_20%,_transparent)]'],
   [
     mixed,
-    'border-[#10b981] [background-color:color-mix(in_oklch,_#10b981_22%,_transparent)] [box-shadow:0_0_0_2px_color-mix(in_oklch,_#10b981_16%,_transparent)]',
+    'border-emerald-500 [background-color:color-mix(in_oklch,_#10b981_22%,_transparent)] [box-shadow:0_0_0_2px_color-mix(in_oklch,_#10b981_16%,_transparent)]',
   ],
   // Native <input type="checkbox"> uses inline SVG background-image (100% reliable on iOS Safari / WebKit where input::after does not render).
   [
     `${nativeCheckbox}:checked`,
-    `bg-[#10b981]! border-[#10b981]! [background-image:${CHECK_SVG_WHITE}]! bg-no-repeat! bg-center! [background-size:11px_11px]!`,
+    `bg-emerald-500! border-emerald-500! [background-image:${CHECK_SVG_WHITE}]! bg-no-repeat! bg-center! [background-size:11px_11px]!`,
   ],
   [
     `${nativeCheckbox}:indeterminate`,
-    `border-[#10b981]! [background-image:${MINUS_SVG_EMERALD}]! bg-no-repeat! bg-center! [background-size:11px_11px]!`,
+    `border-emerald-500! [background-image:${MINUS_SVG_EMERALD}]! bg-no-repeat! bg-center! [background-size:11px_11px]!`,
   ],
   [`${nativeCheckbox}::after`, 'hidden! [content:none]!'],
   // Bits UI [data-slot="checkbox"] (<button>) keeps its mounted ::after checkmark for smooth transitions.
@@ -1674,7 +1627,10 @@ export default [
     '[outline:1.5px_solid_color-mix(in_srgb,_var(--primary)_72%,_transparent)]! [outline-offset:2px]!',
   ],
   // UI filter checkboxes inside .pf-chip-toggle / .pf-check-lbl: distinct rounded-[4px] squares (Completion vs Filter)
-  [filterCheckbox, 'w-3.5 h-3.5 rounded-[4px] [border:1.6px_solid_#a1a1aa] bg-transparent [box-shadow:none]'],
+  [
+    filterCheckbox,
+    'w-3.5 h-3.5 rounded-[4px] [border:1.6px_solid_var(--color-zinc-400)] bg-transparent [box-shadow:none]',
+  ],
   [`html[data-theme="dark"] ${filterCheckbox}`, 'border-zinc-600 bg-transparent'],
   [
     `${filterCheckbox}:where(:enabled):not(:checked):not([aria-checked="true"]):hover`,
@@ -1717,16 +1673,16 @@ export default [
   ],
   ['.trk-enc-cb', '[margin:0]'],
   [
-    '.gp-banner .trk-cb, .gp-topbar .trk-cb, .sd-hdr .trk-cb, .tr-hdr .trk-cb, .gr-hdr .trk-cb',
+    '.gp-banner .trk-cb, .gp-topbar .trk-cb, .sd-hdr .trk-cb, .gr-hdr .trk-cb',
     '[border-color:color-mix(in_srgb,_#ffffff_58%,_transparent)] bg-transparent',
   ],
   [
-    '.gp-banner .trk-cb:not(:checked):hover, .gp-topbar .trk-cb:not(:checked):hover, .sd-hdr .trk-cb:not(:checked):hover, .tr-hdr .trk-cb:not(:checked):hover, .gr-hdr .trk-cb:not(:checked):hover',
+    '.gp-banner .trk-cb:not(:checked):hover, .gp-topbar .trk-cb:not(:checked):hover, .sd-hdr .trk-cb:not(:checked):hover, .gr-hdr .trk-cb:not(:checked):hover',
     '[border-color:var(--success-border)] [background-color:color-mix(in_oklch,_var(--success-border)_18%,_transparent)]',
   ],
   [
-    '.gp-banner .trk-cb:checked, .gp-topbar .trk-cb:checked, .sd-hdr .trk-cb:checked, .sd-topbar .trk-cb:checked, .tr-hdr .trk-cb:checked, .gr-hdr .trk-cb:checked, .mp-hero .trk-cb:checked, .mp-topbar .trk-cb:checked',
-    'bg-[#10b981] border-[#10b981]',
+    '.gp-banner .trk-cb:checked, .gp-topbar .trk-cb:checked, .sd-hdr .trk-cb:checked, .sd-topbar .trk-cb:checked, .gr-hdr .trk-cb:checked, .mp-hero .trk-cb:checked, .mp-topbar .trk-cb:checked',
+    'bg-emerald-500 border-emerald-500',
   ],
   // Rule 2 — Archetype A: ALWAYS LEADING-EDGE (FAR LEFT) in a locked 20px vertical-center gutter
   ['.trk-obj-lbl', 'flex items-start justify-start gap-2.5 w-full cursor-pointer'],
@@ -1789,7 +1745,7 @@ export default [
   // List Rows: smooth opacity 0.64, line-through title, crisp 2px emerald left accent, 0.0px height shift
   [
     '.ak-row.trk-done, .chk-list li.trk-done, .mart-item.trk-done, .gr-it.trk-done',
-    '[opacity:.64] [box-shadow:inset_2px_0_0_var(--success-border)] [transition:opacity_.18s_ease,_box-shadow_.18s_ease]',
+    '[box-shadow:inset_2px_0_0_var(--success-border)] [transition:opacity_.18s_ease,_box-shadow_.18s_ease]',
   ],
   [
     '.ak-row.trk-done b, .ak-row.trk-done .ak-link, .chk-list li.trk-done > span, .chk-list li.trk-done label > span, .mart-item.trk-done b, .gr-it.trk-done b',
@@ -1800,34 +1756,34 @@ export default [
     '[background:color-mix(in_oklch,_var(--success-border)_6%,_var(--card))]! [border-color:color-mix(in_oklch,_var(--success-border)_50%,_var(--border))]! [box-shadow:inset_2px_0_0_var(--success-border)]',
   ],
   ['.enc-chip.trk-done b, .enc-chip.trk-done .enc-sp', '[color:var(--success-fg)]'],
-  ['.data-tbl tr.trk-done', '[opacity:.64]'],
+
   ['.data-tbl tr.trk-done td', '[background:color-mix(in_oklch,_var(--success-border)_4%,_transparent)]'],
   ['.data-tbl tr.trk-done td:first-child', '[box-shadow:inset_2px_0_0_var(--success-border)]'],
   // Cards & Spreads: 100% legible text/stats/moves + crisp emerald hairline border + 4% emerald surface wash
   [
-    '.dex-card.trk-done, .rt-card.trk-done, .grotto-card.trk-done, .tr-card.trk-done, .leg-dex-card.trk-done, .trc-card.trk-done, .ki-card.trk-done, .sec-card.trk-done, .ev-beat-card.trk-done, .boss-spread.trk-done, .gift-page.trk-done, .mb-card.trk-done, .sd-card.trk-done, .mode-block.trk-done',
+    '.dex-card.trk-done, .rt-card.trk-done, .grotto-card.trk-done, .leg-dex-card.trk-done, .trc-card.trk-done, .ki-card.trk-done, .sec-card.trk-done, .ev-beat-card.trk-done, .boss-spread.trk-done, .gift-page.trk-done, .mb-card.trk-done, .sd-card.trk-done, .mode-block.trk-done',
     'opacity-100 [border-color:color-mix(in_oklch,_var(--success-border)_45%,_var(--border))]! [background-image:linear-gradient(0deg,_color-mix(in_oklch,_var(--success-border)_4%,_transparent),_color-mix(in_oklch,_var(--success-border)_4%,_transparent))] [box-shadow:inset_0_0_0_1px_color-mix(in_oklch,_var(--success-border)_22%,_transparent)]',
   ],
-  ['.atlas-pin.collected', '[opacity:.34]! [filter:grayscale(.65)]'],
+
   [
     '.atlas-pin.collected::after',
     "[content:'✓'] absolute top-[-6px] right-[-6px] w-[13px] h-[13px] rounded-[50%] bg-emerald-500 text-white text-[9px] font-black flex items-center justify-center [border:1.5px_solid_#fff] [box-shadow:0_1px_3px_rgba(0,0,0,.4)]",
   ],
   [
-    'html.trk-hide-done .ak-row.trk-done, html.trk-hide-done .chk-list li.trk-done, html.trk-hide-done .data-tbl tbody tr.trk-done, html.trk-hide-done .leg-dex-card.trk-done, html.trk-hide-done .trc-card.trk-done, html.trk-hide-done .ki-card.trk-done, html.trk-hide-done .rt-card.trk-done, html.trk-hide-done .sec-card.trk-done, html.trk-hide-done .ev-beat-card.trk-done, html.trk-hide-done .gift-page.trk-done, html.trk-hide-done .grotto-card.trk-done, html.trk-hide-done .tr-card.trk-done',
+    'html.trk-hide-done .ak-row.trk-done, html.trk-hide-done .chk-list li.trk-done, html.trk-hide-done .data-tbl tbody tr.trk-done, html.trk-hide-done .leg-dex-card.trk-done, html.trk-hide-done .trc-card.trk-done, html.trk-hide-done .ki-card.trk-done, html.trk-hide-done .rt-card.trk-done, html.trk-hide-done .sec-card.trk-done, html.trk-hide-done .ev-beat-card.trk-done, html.trk-hide-done .gift-page.trk-done, html.trk-hide-done .grotto-card.trk-done',
     'hidden!',
   ],
   [
     '.tracker-btn',
-    'inline-flex items-center justify-center gap-[5px] h-7.5 box-border leading-[1] m-0 py-0 px-2.5 rounded-[8px] [border:1px_solid_#10b981] bg-emerald-50 text-emerald-800 text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap shrink-0 [transition:background_.14s,_border-color_.14s,_color_.14s]',
+    'inline-flex items-center justify-center gap-[5px] h-7.5 box-border leading-[1] m-0 py-0 px-2.5 rounded-[8px] [border:1px_solid_var(--color-emerald-500)] bg-emerald-50 text-emerald-800 text-[11.5px] font-extrabold cursor-pointer whitespace-nowrap shrink-0 [transition:background_.14s,_border-color_.14s,_color_.14s]',
   ],
-  ['.tracker-btn .ui-ic', 'text-current'],
+
   ['.tracker-btn:hover', 'bg-emerald-100 text-emerald-900 border-emerald-600'],
   [
     'html[data-theme="dark"] .tracker-btn',
     '[border-color:var(--success-border)] [background:var(--success-bg)] [color:var(--success-fg)]',
   ],
-  ['html[data-theme="dark"] .tracker-btn .ui-ic', 'text-current'],
+
   ['html[data-theme="dark"] .tracker-btn:hover', 'bg-emerald-800 text-white border-emerald-300'],
   ['html[data-diff="easy"] .diff-pane.diff-challenge, html[data-diff="normal"] .diff-pane.diff-challenge', 'hidden!'],
   ['html[data-diff="challenge"] .diff-pane.diff-normal', 'hidden!'],
@@ -1918,19 +1874,14 @@ export default [
     'html[data-starter="snivy"] .stvar-pane.stvar-snivy, html[data-starter="tepig"] .stvar-pane.stvar-tepig, html[data-starter="oshawott"] .stvar-pane.stvar-oshawott',
     'visible opacity-100 pointer-events-auto z-2 [transition:opacity_.2s_ease]',
   ],
-  [
-    '.var-sw-bar',
-    'flex items-center justify-between gap-2 flex-wrap py-2 px-2.5 mb-2.5 rounded-[6px] bg-[var(--surface-elevated)] [border:1px_solid_var(--border)]',
-  ],
-  ['.var-sw-lbl', 'text-[11.5px] font-extrabold text-zinc-700'],
-  ['.var-sw-btns', 'inline-flex gap-1.5 flex-nowrap'],
+  ['.var-sw-bar', 'py-2 px-2.5 [border:1px_solid_var(--border)]'],
+
   [
     '.lvar-btn',
-    '[border:1.5px_solid_var(--border)] [background:linear-gradient(180deg,_#ffffff_0%,_#f4f4f5_100%)] text-zinc-800 text-[11.5px] font-extrabold py-[5px] px-3 rounded-full cursor-pointer whitespace-nowrap [box-shadow:0_1px_2px_rgba(9,9,11,.06)] [transition:transform_.14s,_border-color_.14s,_background_.14s,_color_.14s,_box-shadow_.14s]',
+    '[border:1.5px_solid_var(--border)] [background:linear-gradient(180deg,_#ffffff_0%,_#f4f4f5_100%)] [transition:transform_.14s,_border-color_.14s,_background_.14s,_color_.14s,_box-shadow_.14s]',
   ],
-  ['.lvar-btn:hover', 'border-sky-600 text-sky-700 bg-none bg-sky-50 [box-shadow:0_3px_8px_rgba(2,132,199,.14)]'],
 
-  ['.lvar-btn.active', 'bg-none bg-sky-50 border-sky-500 text-sky-700 [box-shadow:0_1px_4px_rgba(2,132,199,.16)]'],
+  ['.lvar-btn.active', 'border-sky-500'],
   ['.lvar-pane', 'hidden'],
   ['.lvar-pane.active', 'block'],
   ['.sd-rival-ms', '[box-shadow:0_8px_24px_rgba(9,9,11,.13)]'],
@@ -1942,10 +1893,7 @@ export default [
     '.route-spread > .rs-hdr, .rs-main-sec > .rs-hdr',
     'sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-16 [transition:box-shadow_.16s_ease]',
   ],
-  [
-    '.area-card > .area-hdr',
-    'sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 bg-card [margin:-12px_-14px_9px] [padding:9px_14px_7px] [transition:box-shadow_.16s_ease]',
-  ],
+  ['.area-card > .area-hdr', 'z-18 [padding:9px_14px_7px] [transition:box-shadow_.16s_ease]'],
   ['html[data-theme="dark"] .area-card > .area-hdr', 'bg-[var(--card)]'],
   [
     '.rs-enc-wrap .area-card > .area-hdr',
@@ -1955,20 +1903,20 @@ export default [
   ['.bt-rod-card .area-card > .area-hdr', '[margin:0_0_9px] py-1.5 px-0'],
   [
     '.gym-lead-card > .gym-lead-hdr',
-    'sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-19 bg-[#fff7ed] [margin:-11px_-14px_8px] py-2 px-3.5 [border-bottom:1px_solid_rgba(234,88,12,.22)] [transition:box-shadow_.16s_ease]',
+    'z-19 [border-bottom:1px_solid_rgba(234,88,12,.22)] [transition:box-shadow_.16s_ease]',
   ],
-  ['html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr', 'bg-[#1d1208] [border-bottom-color:rgba(234,88,12,.38)]'],
+
   [
-    '.card-stk-hdr.is-stuck, .route-spread > .rs-hdr.is-stuck, .rs-main-sec > .rs-hdr.is-stuck, .area-card > .area-hdr.is-stuck, .gym-lead-card > .gym-lead-hdr.is-stuck, .ctl-card > .ctl-card-hdr.is-stuck, .opt-panel > .opt-panel-hdr.is-stuck, .toc-panel > .toc-panel-hdr.is-stuck, .map-card > .map-hdr.is-stuck, .sidebar-box > .sb-title.is-stuck, .ts-card > .ts-hdr.is-stuck, .grotto-card > .gr-hdr.is-stuck, .tr-card > .tr-hdr.is-stuck, .wr-card > .wr-hdr.is-stuck, .cp-box > .cp-hdr.is-stuck, .wt-secrets > .wt-sec-hdr.is-stuck, .sc-card > .sc-hdr.is-stuck, .pf-card > .pf-card-hdr.is-stuck, .ref-parity-card > .rp-hdr.is-stuck',
+    '.card-stk-hdr.is-stuck, .route-spread > .rs-hdr.is-stuck, .rs-main-sec > .rs-hdr.is-stuck, .area-card > .area-hdr.is-stuck, .gym-lead-card > .gym-lead-hdr.is-stuck, .ctl-card > .ctl-card-hdr.is-stuck, .opt-panel > .opt-panel-hdr.is-stuck, .toc-panel > .toc-panel-hdr.is-stuck, .map-card > .map-hdr.is-stuck, .sidebar-box > .sb-title.is-stuck, .ts-card > .ts-hdr.is-stuck, .grotto-card > .gr-hdr.is-stuck, .wr-card > .wr-hdr.is-stuck, .cp-box > .cp-hdr.is-stuck, .wt-secrets > .wt-sec-hdr.is-stuck, .pf-card > .pf-card-hdr.is-stuck, .ref-parity-card > .rp-hdr.is-stuck',
     '[box-shadow:0_4px_14px_rgba(9,9,11,.12)]',
   ],
   [
-    'html[data-theme="dark"] .card-stk-hdr.is-stuck, html[data-theme="dark"] .route-spread > .rs-hdr.is-stuck, html[data-theme="dark"] .rs-main-sec > .rs-hdr.is-stuck, html[data-theme="dark"] .area-card > .area-hdr.is-stuck, html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr.is-stuck, html[data-theme="dark"] .ctl-card > .ctl-card-hdr.is-stuck, html[data-theme="dark"] .opt-panel > .opt-panel-hdr.is-stuck, html[data-theme="dark"] .toc-panel > .toc-panel-hdr.is-stuck, html[data-theme="dark"] .map-card > .map-hdr.is-stuck, html[data-theme="dark"] .sidebar-box > .sb-title.is-stuck, html[data-theme="dark"] .ts-card > .ts-hdr.is-stuck, html[data-theme="dark"] .grotto-card > .gr-hdr.is-stuck, html[data-theme="dark"] .tr-card > .tr-hdr.is-stuck, html[data-theme="dark"] .wr-card > .wr-hdr.is-stuck, html[data-theme="dark"] .cp-box > .cp-hdr.is-stuck, html[data-theme="dark"] .wt-secrets > .wt-sec-hdr.is-stuck, html[data-theme="dark"] .sc-card > .sc-hdr.is-stuck, html[data-theme="dark"] .pf-card > .pf-card-hdr.is-stuck, html[data-theme="dark"] .ref-parity-card > .rp-hdr.is-stuck',
+    'html[data-theme="dark"] .card-stk-hdr.is-stuck, html[data-theme="dark"] .route-spread > .rs-hdr.is-stuck, html[data-theme="dark"] .rs-main-sec > .rs-hdr.is-stuck, html[data-theme="dark"] .area-card > .area-hdr.is-stuck, html[data-theme="dark"] .gym-lead-card > .gym-lead-hdr.is-stuck, html[data-theme="dark"] .ctl-card > .ctl-card-hdr.is-stuck, html[data-theme="dark"] .opt-panel > .opt-panel-hdr.is-stuck, html[data-theme="dark"] .toc-panel > .toc-panel-hdr.is-stuck, html[data-theme="dark"] .map-card > .map-hdr.is-stuck, html[data-theme="dark"] .sidebar-box > .sb-title.is-stuck, html[data-theme="dark"] .ts-card > .ts-hdr.is-stuck, html[data-theme="dark"] .grotto-card > .gr-hdr.is-stuck, html[data-theme="dark"] .wr-card > .wr-hdr.is-stuck, html[data-theme="dark"] .cp-box > .cp-hdr.is-stuck, html[data-theme="dark"] .wt-secrets > .wt-sec-hdr.is-stuck, html[data-theme="dark"] .pf-card > .pf-card-hdr.is-stuck, html[data-theme="dark"] .ref-parity-card > .rp-hdr.is-stuck',
     '[box-shadow:0_4px_16px_rgba(0,0,0,.68),_inset_0_-1px_0_var(--border)]',
   ],
   ['html[data-theme="dark"] .sidebar-box > .sb-title', 'bg-[var(--card)]'],
   ['html[data-theme="dark"] .wr-card > .wr-hdr', 'bg-[var(--card)] [border-bottom-color:var(--border)]'],
-  ['html[data-theme="dark"] .wt-secrets > .wt-sec-hdr', 'bg-[var(--milestone-bg)] [border-bottom-color:#78350f]'],
+
   // Keep the original card surface until its title docks. Only the
   // background becomes translucent, never the controls or title.
   [
@@ -1983,19 +1931,19 @@ export default [
       ['.gift-page.is-trade .gp-topbar', '[--section-accent:#6d28d9]'],
       ['.gr-hdr', '[--section-accent:#065f46]'],
       ['#ts-shiny .ts-hdr', '[--section-accent:#92400e]'],
-      ['.tr-hdr', '[--section-accent:#1d4ed8]'],
+
       ['.gym-lead-hdr, .wt-sec-hdr', '[--glass-tint:color-mix(in_srgb,_#f59e0b_13%,_var(--card))]'],
       [
-        'html body :is(.gp-topbar,.gr-hdr,.tr-hdr,.ts-hdr).is-stuck',
-        '[background:linear-gradient(115deg,_color-mix(in_srgb,_var(--section-accent,_#18181b)_88%,_var(--card)),_rgba(9,9,11,.94)_92%)]! [backdrop-filter:blur(18px)_saturate(1.25)] [box-shadow:inset_0_-1px_rgba(255,255,255,.10),0_4px_14px_rgba(0,0,0,.28)] text-white',
+        'html body :is(.gp-topbar,.gr-hdr,.ts-hdr).is-stuck',
+        '[background:linear-gradient(115deg,_color-mix(in_srgb,_var(--section-accent,_var(--color-zinc-900))_88%,_var(--card)),_rgba(9,9,11,.94)_92%)]! [backdrop-filter:blur(18px)_saturate(1.25)] [box-shadow:inset_0_-1px_rgba(255,255,255,.10),0_4px_14px_rgba(0,0,0,.28)] text-white',
       ],
       [
         '@media (prefers-reduced-transparency: reduce), (forced-colors: active)',
         [
           ['html body .is-stuck', '[background:var(--card)]! backdrop-filter-none'],
           [
-            'html body :is(.sd-topbar,.gp-topbar,.gr-hdr,.tr-hdr,.ts-hdr).is-stuck',
-            '[background:var(--section-accent,_#18181b)]! backdrop-filter-none',
+            'html body :is(.sd-topbar,.gp-topbar,.gr-hdr,.ts-hdr).is-stuck',
+            '[background:var(--section-accent,_var(--color-zinc-900))]! backdrop-filter-none',
           ],
         ],
       ],
@@ -2066,9 +2014,4 @@ export default [
   ],
 
   // Dark Mode Editorial Strategy Guide Primitives (Obsidian Glow & Framing)
-
-  [
-    'html[data-theme="dark"] .ed-scouting-bar',
-    'bg-[var(--surface-elevated)] border-[var(--border)] [box-shadow:inset_0_1px_0_rgba(255,255,255,.04)]',
-  ],
 ] satisfies CssRuleList;

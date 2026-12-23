@@ -22,10 +22,7 @@ export default [
     'html[data-theme="dark"] .gr-badge',
     '[background:var(--success-bg)] [border-color:var(--success-border)] [color:var(--success-fg)]',
   ],
-  [
-    'html[data-theme="dark"] .pf-pill.is-ok',
-    '[background:var(--success-bg)] [border-color:var(--success-border)] [color:var(--success-fg)]',
-  ],
+  ['html[data-theme="dark"] .pf-pill.is-ok', '[background:var(--success-bg)]'],
   [
     'html[data-theme="dark"] .sh-caught-btn',
     '[background:var(--success-bg)] [border-color:var(--success-border)] [color:var(--success-fg)]',
@@ -58,9 +55,9 @@ export default [
 
   // Opaque fallback fills for gradient heroes so contrast audits never read transparent
   ['html[data-theme="light"] .cover', '[background-color:#fcfcfa]!'],
-  ['html[data-theme="dark"] .cover', '[background-color:#09090b]!'],
-  ['html[data-theme="light"] :is(.gp-banner, .gp-topbar)', '[background-color:#0f172a]!'],
-  ['html[data-theme="dark"] :is(.gp-banner, .gp-topbar)', '[background-color:#09090b]!'],
+  ['html[data-theme="dark"] .cover', '[background-color:var(--color-zinc-950)]!'],
+  ['html[data-theme="light"] :is(.gp-banner, .gp-topbar)', '[background-color:var(--color-slate-900)]!'],
+  ['html[data-theme="dark"] :is(.gp-banner, .gp-topbar)', '[background-color:var(--color-zinc-950)]!'],
 
   // WCAG AA icon and text contrast guarantees across Light and Dark surfaces
   ['html[data-theme="light"] .ui-ic-gold', 'text-amber-700!'],
@@ -74,7 +71,6 @@ export default [
   ['html[data-theme="light"] :is(#to-top, .btt-btn)', '[background-color:#ffffff] text-slate-900'],
   ['html[data-theme="dark"] :is(#to-top, .btt-btn)', 'bg-[var(--card)] text-zinc-50'],
 
-  ['.gm-loc-arrow', 'text-slate-600!'],
   ['html[data-theme="dark"] .gm-loc-arrow', 'text-zinc-400!'],
   ['.gm-price-old', 'opacity-100! text-slate-600!'],
   ['html[data-theme="dark"] .gm-price-old', 'opacity-100! text-zinc-300!'],
@@ -95,7 +91,7 @@ export default [
   ['html[data-theme="dark"] :is(.ft-colophon, .ft-bottom-right a)', 'text-zinc-400!'],
   ['html[data-theme="light"] .wm-kpi > span', 'text-slate-600!'],
   ['.toc-pin-dot .ui-ic, html[data-theme="light"] .toc-pin-dot .ui-ic', 'text-white!'],
-  ['html[data-theme="light"] :is(.rt-id, .fac-rt-sub, .bp-stat-tbl .tot-row td)', 'text-slate-600!'],
+  ['html[data-theme="light"] :is(.rt-id, .bp-stat-tbl .tot-row td)', 'text-slate-600!'],
   ['html[data-theme="dark"] .dex-mv-tab > span', 'text-zinc-400!'],
   ['html[data-theme="dark"] .dex-mv-tab.active > span', 'text-amber-300!'],
   [
@@ -103,7 +99,7 @@ export default [
     'bg-surface-elevated! text-milestone-fg! border! border-border! rounded-[3px]! [font-family:var(--font-mono)]! text-[10.5px]! font-bold! tracking-[0.04em]! py-0.5! px-1.5! leading-[1.2]!',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [['.trm-mv', 'grid-cols-[3px_minmax(0,_1fr)_36px_30px_34px]! gap-1.5 py-[5px] px-2.5 text-[11px]']],
   ],
 ] satisfies CssRuleList;

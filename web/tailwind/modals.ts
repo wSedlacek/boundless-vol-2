@@ -6,10 +6,13 @@ export default [
   // Global Clickable Guide Links & Unified Interactive Encyclopedia Modal
   ['.clk-link, .clk-card, .clk-row, .clk-inline', 'cursor-pointer'],
   ['.clk-inline[data-ab-link]', 'whitespace-nowrap'],
-  ['.clk-link:hover', 'border-blue-600! [background:#eff6ff]!'],
+  ['.clk-link:hover', 'border-blue-600! [background:var(--color-blue-50)]!'],
   ['.clk-card:not(.rt-mon):hover', 'border-blue-600! [box-shadow:0_3px_10px_rgba(37,99,235,.14)]'],
-  ['.clk-row:hover', '[background:#eff6ff]!'],
-  ['li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover', 'border-blue-300! [background:#eff6ff]!'],
+  ['.clk-row:hover', '[background:var(--color-blue-50)]!'],
+  [
+    'li.clk-row:hover, .mv-row.clk-row:hover, .mcb-mv.clk-row:hover',
+    'border-blue-300! [background:var(--color-blue-50)]!',
+  ],
   [
     '@media (hover: hover)',
     [
@@ -23,13 +26,13 @@ export default [
   // Colored chips keep their own contrast-checked text color in every state; no text selection on long-press
   [
     '.clk-inline[style*="background"]',
-    '[-webkit-user-select:none] select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]',
+    'select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent]',
   ],
 
   [
     '.guide-modal',
     // Edge gutter lives on dialog.guide-modal (higher specificity) in base-topbar.
-    'fixed inset-0 z-2200 hidden items-center justify-center bg-transparent [contain:strict] overscroll-none',
+    'fixed inset-0 z-dialog hidden items-center justify-center bg-transparent [contain:strict] overscroll-none',
   ],
   ['.guide-modal.is-open, .guide-modal[open]', 'flex'],
   ['dialog.guide-modal[data-preparing]:not([open])', 'flex invisible pointer-events-none'],
@@ -127,7 +130,7 @@ export default [
   ['.gm-meta-pill.is-muted', 'text-muted-foreground!'],
   ['.gm-mega-nm', 'text-[15px] font-black [margin:1px_0_3px] text-foreground'],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       [
         '.guide-modal[data-mtype="move"] .gm-shell, .guide-modal[data-mtype="item"] .gm-shell, .guide-modal[data-mtype="ab"] .gm-shell',
@@ -160,17 +163,10 @@ export default [
     '.guide-modal .trk-action-pill:focus, .guide-modal .trk-action-pill:focus-within:not(:has(> input.trk-cb:focus-visible)), .guide-modal .dex-hero-chk:focus, .guide-modal .trm-hero-cb:focus',
     'outline-none!',
   ],
-  [
-    'label.trk-action-pill:has(> input.trk-cb:focus-visible)',
-    '[outline:1.5px_solid_color-mix(in_srgb,_var(--accent)_75%,_transparent)]! [outline-offset:2px]!',
-  ],
-  [
-    'html[data-theme="dark"] label.trk-action-pill:has(> input.trk-cb:focus-visible)',
-    '[outline:1.5px_solid_color-mix(in_srgb,_var(--primary)_72%,_transparent)]! [outline-offset:2px]!',
-  ],
+
   [
     '.modal-x-btn',
-    'inline-flex items-center justify-center w-7! h-7! p-0 rounded-[6px]! shrink-0 cursor-pointer [box-shadow:none]! [transition:background_.15s,_border-color_.15s,_color_.15s]',
+    '[border:1px_solid_var(--border)]! [background:var(--surface-elevated)]! [color:var(--muted-foreground)]! inline-flex items-center justify-center w-7! h-7! p-0 rounded-[6px]! shrink-0 cursor-pointer [box-shadow:none]! [transition:background_.15s,_border-color_.15s,_color_.15s]',
   ],
 
   ['.gm-effect-txt', 'text-[13px] text-muted-foreground leading-[1.55] m-0'],
@@ -196,7 +192,7 @@ export default [
   ['.gm-mon-tile[hidden], .gm-loc-chip[hidden], .gm-loc-row[hidden], .gm-empty-state[hidden]', 'hidden!'],
   ['.gm-mon-tile:hover', 'bg-[var(--surface-elevated)]!'],
   ['.gm-mon-tile-info', 'min-w-0 flex-1 flex flex-col gap-0.5'],
-  ['.gm-mon-tile-nm', 'text-[12.5px] font-semibold text-foreground whitespace-nowrap truncate leading-snug min-w-0'],
+  ['.gm-mon-tile-nm', 'text-[12.5px] font-semibold text-foreground truncate leading-snug min-w-0'],
   [
     '.gm-lv-tag',
     'shrink-0 ml-auto [font-family:var(--font-mono)]! text-[10px]! font-semibold! tabular-nums py-0.5 px-1.5 rounded-[4px]! whitespace-nowrap bg-[var(--background)]! text-muted-foreground! border! border-border! [box-shadow:none]!',
@@ -218,14 +214,14 @@ export default [
     '.gm-loc-badge',
     'inline-flex items-center justify-start! gap-1 w-[74px]! h-5! py-0 px-2! rounded-[3px]! shrink-0 [font-family:var(--font-mono)]! text-[9px]! font-bold! uppercase! tracking-[0.06em]! leading-none border! border-border! bg-[var(--surface-elevated)]! text-muted-foreground! [box-shadow:none]!',
   ],
-  ['.gm-loc-badge .ui-ic', 'w-[10.5px] h-[10.5px] text-current'],
+  ['.gm-loc-badge .ui-ic', 'w-[10.5px] h-[10.5px]'],
   [
     '.gm-loc-badge.is-mart',
-    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_#10b981]! text-muted-foreground!',
+    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_var(--color-emerald-500)]! text-muted-foreground!',
   ],
   [
     '.gm-loc-badge.is-pickup',
-    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_#38bdf8]! text-muted-foreground!',
+    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_var(--color-sky-400)]! text-muted-foreground!',
   ],
   [
     '.gm-loc-badge.is-hidden',
@@ -237,18 +233,18 @@ export default [
   ],
   [
     '.gm-loc-badge.is-special',
-    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_#f59e0b]! text-muted-foreground!',
+    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_var(--color-amber-500)]! text-muted-foreground!',
   ],
   [
     '.gm-loc-badge.is-world',
-    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_#71717a]! text-muted-foreground!',
+    'bg-[var(--surface-elevated)]! border-border! [border-left:2px_solid_var(--color-zinc-500)]! text-muted-foreground!',
   ],
   [
     '.gm-loc-name',
     'text-[12.5px] font-bold text-foreground leading-[1.3] whitespace-normal text-pretty [overflow-wrap:anywhere]',
   ],
   ['.gm-loc-right', 'inline-flex items-center gap-1.5 shrink-0'],
-  ['.gm-loc-arrow', 'text-muted-foreground opacity-55 shrink-0 [transition:color_.14s,_transform_.14s,_opacity_.14s]'],
+  ['.gm-loc-arrow', 'opacity-55 shrink-0 [transition:color_.14s,_transform_.14s,_opacity_.14s] text-slate-600!'],
   [
     '.gm-loc-row.is-link:hover .gm-loc-arrow, html[data-theme="dark"] .gm-loc-row.is-link:hover .gm-loc-arrow',
     'text-milestone-fg! opacity-100! translate-x-0.5',
@@ -287,7 +283,7 @@ export default [
   ],
   ['.dex-tm-status.is-ended', 'bg-[var(--card)]! text-muted-foreground! border-border!'],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.dex-tm-box', '[grid-column:1_/_-1] m-0! rounded-none!'],
       ['.dex-tm-bar', 'flex-wrap items-center gap-y-1 gap-x-1.5 py-1.5! px-3!'],
@@ -308,7 +304,7 @@ export default [
       ['.dex-tm-loadout', 'grid-cols-[repeat(2,_minmax(0,_1fr))]'],
       ['.dex-tm-chip', 'py-1.5! px-3! gap-px text-[11px] leading-[1.25]'],
       ['.dex-tm-chip.dex-tm-ab-cell', '[grid-column:1_/_-1]'],
-      ['.dex-tm-lbl', 'text-[8px] mb-0 tracking-[.05em]'],
+      ['.dex-tm-lbl', 'text-[9px] mb-0 tracking-[.05em]'],
       ['.dex-tm-desc', 'text-[10px] leading-[1.3] mt-0 whitespace-normal overflow-visible text-clip'],
       ['.dex-tm-dist-row', 'whitespace-normal overflow-visible text-clip leading-[1.3]'],
       ['.dex-tm-note', 'py-1 px-3 text-[10.5px] leading-[1.35] whitespace-normal overflow-visible text-clip'],
@@ -323,15 +319,12 @@ export default [
   // Appendix G & H  -  Secrets, Ultra Warp Ride, Battle Venues & Wii Utilities
   ['.sec-grid', 'flex flex-wrap gap-2.5 mb-4.5 items-stretch'],
   ['.sec-grid > *', 'flex-[1_1_340px] min-w-0'],
-  [
-    '.sec-card',
-    'bg-slate-50 [border:1.5px_solid_#cbd5e1] rounded-[8px] py-2.5 px-3 cursor-pointer [transition:border-color_.14s,_transform_.12s]',
-  ],
+  ['.sec-card', 'bg-slate-50 [border:1.5px_solid_var(--color-slate-300)] rounded-[8px] py-2.5 px-3 cursor-pointer'],
   ['.sec-card:hover', 'border-amber-500'],
   ['.sec-card-top', 'flex items-start gap-2.5'],
   [
     '.sec-spr',
-    'w-14 h-14 object-contain [image-rendering:pixelated] [background:linear-gradient(135deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1px_solid_#fcd34d] rounded-[8px] shrink-0',
+    'w-14 h-14 object-contain [image-rendering:pixelated] [background:linear-gradient(135deg,_#fffbeb_0%,_#fef3c7_100%)] [border:1px_solid_var(--color-amber-300)] rounded-[8px] shrink-0',
   ],
   ['.sec-card-meta', 'flex-auto min-w-0'],
   ['.sec-card-hdr', 'flex items-start gap-1.5 flex-wrap min-w-0 mb-[3px] text-[13.5px] text-slate-900'],
@@ -342,16 +335,19 @@ export default [
   ['@media (max-width: 480px)', [['.sec-spr', 'w-[56px] h-[56px]']]],
   [
     '.sec-needs',
-    'text-[10px] font-extrabold py-px px-[7px] rounded-full bg-amber-100 text-amber-800 [border:1px_solid_#fcd34d] whitespace-nowrap shrink-0',
+    'text-[10px] font-extrabold py-px px-[7px] rounded-full bg-amber-100 text-amber-800 [border:1px_solid_var(--color-amber-300)] whitespace-nowrap shrink-0',
   ],
   ['.sec-needs.sec-story', 'bg-blue-100 text-blue-700 border-blue-300'],
   ['.sec-where', 'text-[12px] font-bold text-sky-700 mb-0.5'],
   ['.sec-trig', 'text-[11.5px] text-slate-700 leading-[1.4]'],
   ['.wr-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_420px),_1fr))] gap-3 mb-4.5'],
-  ['.wr-card', 'bg-slate-50 [border:1px_solid_#cbd5e1] rounded-[8px] [padding:0_14px_12px] overflow-clip'],
+  [
+    '.wr-card',
+    'bg-slate-50 [border:1px_solid_var(--color-slate-300)] rounded-[8px] [padding:0_14px_12px] overflow-clip',
+  ],
   [
     '.wr-hdr',
-    'flex justify-between items-center gap-2 flex-nowrap [margin:0_-14px_8px] [padding:10px_14px_7px] text-[14px] bg-slate-50 [border-bottom:1px_solid_#e2e8f0] sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease]',
+    'flex justify-between items-center gap-2 flex-nowrap [margin:0_-14px_8px] [padding:10px_14px_7px] text-[14px] bg-slate-50 [border-bottom:1px_solid_var(--color-slate-200)] sticky top-[calc(var(--topbar-h,_96px)_-_1px)] z-18 [transition:box-shadow_.16s_ease]',
   ],
   ['.wr-hdr b', 'shrink-0 whitespace-nowrap'],
   ['.wr-hdr span', 'text-[11.5px] font-bold text-slate-500 min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
@@ -360,13 +356,13 @@ export default [
   ['.wr-chips', 'flex flex-wrap gap-[5px]'],
   [
     '.wr-chip',
-    'inline-flex items-center gap-1 bg-white [border:1px_solid_#cbd5e1] rounded-[6px] [padding:2px_7px_2px_3px] text-[11px] font-bold text-slate-900',
+    'inline-flex items-center gap-1 bg-white [border:1px_solid_var(--color-slate-300)] rounded-[6px] [padding:2px_7px_2px_3px] text-[11px] font-bold text-slate-900',
   ],
   ['.wr-chip img', 'w-5.5 h-5.5 object-contain [image-rendering:pixelated]'],
   ['.ven-grid', 'flex flex-wrap gap-2.5 mb-4 items-stretch'],
   [
     '.ven-card',
-    'flex-[1_1_265px] min-w-0 bg-slate-50 [border:1px_solid_#cbd5e1] [border-left:4px_solid_#2563eb] rounded-[8px] py-2.5 px-3',
+    'flex-[1_1_265px] min-w-0 bg-slate-50 [border:1px_solid_var(--color-slate-300)] [border-left:4px_solid_var(--color-blue-600)] rounded-[8px] py-2.5 px-3',
   ],
   ['.ven-hdr', 'flex justify-between items-center gap-2 flex-nowrap text-[13.5px] text-slate-900 mb-[3px]'],
   ['.ven-hdr b', 'flex-auto min-w-0 whitespace-nowrap overflow-hidden text-ellipsis'],
@@ -376,12 +372,12 @@ export default [
   ],
   ['.ven-when', 'text-[11px] font-extrabold text-amber-700 mb-1'],
   ['.ven-desc', 'm-0 text-[12px] text-slate-700 leading-[1.45]'],
-  ['.wii-box', 'bg-slate-50 [border:1px_solid_#cbd5e1] rounded-[8px] py-2.5 px-3.5'],
+  ['.wii-box', 'bg-slate-50 [border:1px_solid_var(--color-slate-300)] rounded-[8px] py-2.5 px-3.5'],
   ['.wii-box summary', 'list-none text-[13px] font-black text-slate-900 cursor-pointer'],
   ['.wii-grid', 'grid grid-cols-[repeat(auto-fit,_minmax(min(100%,_260px),_1fr))] gap-2 mt-2.5'],
   [
     '.wii-item',
-    'bg-white [border:1px_solid_#e2e8f0] rounded-[6px] py-[7px] px-2.5 text-[11.5px] text-slate-700 flex flex-col gap-0.5',
+    'bg-white [border:1px_solid_var(--color-slate-200)] rounded-[6px] py-[7px] px-2.5 text-[11.5px] text-slate-700 flex flex-col gap-0.5',
   ],
   ['.wii-item b', 'text-slate-900 text-[12px]'],
   [
@@ -403,7 +399,7 @@ export default [
   ],
   [
     '.gm-title',
-    'text-[16.5px] font-black text-foreground tracking-[-.015em] leading-[1.22] whitespace-nowrap overflow-hidden text-ellipsis',
+    'text-[16px] font-black text-foreground tracking-[-.015em] leading-[1.22] whitespace-nowrap overflow-hidden text-ellipsis',
   ],
   [
     '.gm-close',
@@ -415,14 +411,14 @@ export default [
     '.gm-body',
     '[padding:18px_20px_22px] overflow-y-auto overflow-x-hidden overscroll-none flex-auto min-h-0 text-slate-900',
   ],
-  ['.gm-foot', 'hidden shrink-0 [border-top:1px_solid_#cbd5e1] bg-slate-50 touch-none overscroll-none'],
+  ['.gm-foot', 'hidden shrink-0 [border-top:1px_solid_var(--color-slate-300)] bg-slate-50 touch-none overscroll-none'],
   ['.gm-foot.has-foot', 'block'],
   ['.gm-foot .bp-infobox', '[border:0] rounded-none'],
   ['.gm-foot .bp-cell', 'py-[7px] px-3.5'],
   ['.gm-foot .trk-actions', 'py-2.5 px-4 min-h-0'],
   ['html[data-theme="dark"] .gm-foot', '[border-top-color:var(--border)] bg-[var(--background)]'],
   [
-    '@media (max-width: 840px)',
+    '@media (max-width: 900px)',
     [
       ['.guide-modal[data-mtype="dex"] .gm-shell', 'h-auto max-h-[100%] overflow-hidden'],
       ['.guide-modal[data-mtype="dex"] .gm-main', 'block overflow-y-auto overflow-x-hidden overscroll-none'],
@@ -443,13 +439,10 @@ export default [
     'flex flex-wrap content-start gap-1.5 max-h-[240px] overflow-y-auto overflow-x-hidden p-2 [scrollbar-width:thin] overscroll-none',
   ],
   ['.gm-list-shell .gm-chip-wrap', 'flex-auto min-h-0 max-h-[none]! overflow-y-auto p-2.5'],
-  [
-    '.dex-sheet .gm-chip-wrap.is-scroll-box, .dex-sheet .tm-bag.is-scroll-box',
-    'bg-slate-50 [border:1px_solid_#e2e8f0] rounded-[8px] p-2 [scrollbar-width:thin] overscroll-none',
-  ],
+
   [
     '.gm-mon-chip',
-    'inline-flex items-center gap-[5px] bg-white [border:1px_solid_#cbd5e1] rounded-[6px] [padding:3px_8px_3px_4px] text-[11.5px] font-bold cursor-pointer max-w-full box-border overflow-hidden',
+    'inline-flex items-center gap-[5px] bg-white [border:1px_solid_var(--color-slate-300)] rounded-[6px] [padding:3px_8px_3px_4px] text-[11.5px] font-bold cursor-pointer max-w-full box-border overflow-hidden',
   ],
   ['.gm-mon-chip:hover', 'border-blue-600 bg-blue-50'],
   ['.gm-mon-chip img', 'w-6.5 h-6.5 object-contain [image-rendering:pixelated] shrink-0'],
@@ -466,11 +459,11 @@ export default [
   // Trainer Dossier Modal (.trm-*)  -  Obsidian v2 Swiss Hairline Layout
   [
     '.trm-diff-seg',
-    'inline-flex items-stretch h-7 p-0.5 gap-0.5 rounded-[6px]! bg-[var(--background)]! border! border-border! box-border',
+    '[display:inline-flex]! [align-items:stretch]! [height:var(--control-h,_28px)]! [min-height:var(--control-h,_28px)]! [padding:2px]! [gap:2px]! [border:1px_solid_var(--border)]! [background:var(--background)]! [box-shadow:none]! [box-sizing:border-box]! rounded-[6px]! bg-[var(--background)]! border! border-border!',
   ],
   [
     '.trm-diff-btn',
-    'inline-flex items-center justify-center h-full min-h-0 py-0 px-3 [border:1px_solid_transparent] rounded-[4px]! bg-transparent text-muted-foreground [font-family:var(--font-mono)]! text-[11px]! font-semibold! uppercase! tracking-[0.06em]! leading-none cursor-pointer whitespace-nowrap [box-shadow:none]! [transition:background_.13s,_color_.13s,_border-color_.13s]',
+    'py-0 px-3 rounded-[4px]! bg-transparent text-muted-foreground [font-family:var(--font-mono)]! text-[11px]! font-semibold! uppercase! tracking-[0.06em]! leading-none cursor-pointer whitespace-nowrap [box-shadow:none]! [transition:background_.13s,_color_.13s,_border-color_.13s]',
   ],
   ['.trm-diff-btn:hover', 'text-foreground'],
   [
@@ -528,7 +521,7 @@ export default [
   // Space holder at ±0 (Normal): keeps the KPI row identical across difficulties
   ['.trm-delta-pill.is-zero', 'invisible [border:1px_solid_transparent]'],
   ['.trm-kpi .trm-delta-pill', 'ml-[3px] tabular-nums'],
-  ['.trm-hero-cb', 'ml-auto self-center shrink-0 m-0'],
+  ['.trm-hero-cb', 'self-center shrink-0 m-0'],
 
   // Unified Walkthrough / Guide Jump Button (Modals & Cards)
   [
@@ -566,7 +559,7 @@ export default [
   ],
 
   // Comfortable touch target for full-size jump buttons on phones (every modal)
-  ['@media (max-width: 720px)', [['.gm-walk-btn:not(.is-sm)', 'h-8 py-0 px-3 text-[12px]']]],
+  ['@media (max-width: 760px)', [['.gm-walk-btn:not(.is-sm)', 'h-8 py-0 px-3 text-[12px]']]],
 
   // Tactical Scouting Bar
   ['.trm-scout-l', 'flex items-center gap-2 flex-wrap min-w-0'],
@@ -578,7 +571,7 @@ export default [
   ['.trm-scout-chip.is-quad', 'bg-[var(--card)]! border-border! [border-left:2px_solid_var(--destructive)]!'],
   [
     '.trm-scout-4x',
-    '[font-family:var(--font-mono)] text-[8.5px] font-bold leading-[1] py-[1px] px-1 rounded-[2px] bg-[var(--surface-elevated)] text-destructive border border-border',
+    '[font-family:var(--font-mono)] text-[9px] font-bold leading-[1] py-[1px] px-1 rounded-[2px] bg-[var(--surface-elevated)] text-destructive border border-border',
   ],
   ['.trm-scout-r', 'flex items-center gap-1.5 flex-wrap'],
   [
@@ -603,10 +596,7 @@ export default [
     'relative overflow-hidden bg-none bg-[var(--card)] border border-border rounded-[6px] [padding:9px_11px_8px] flex flex-col gap-[6.5px] min-w-0 cursor-pointer [box-shadow:none] [contain:layout_style] [transition:background_.13s,_border-color_.13s]',
   ],
   ['.trm-card:hover', 'border-border [box-shadow:none]'],
-  [
-    '.trm-card:focus-visible',
-    'outline-none! [outline-offset:0]! border-primary [box-shadow:inset_2px_0_0_var(--primary)]',
-  ],
+  ['.trm-card:focus-visible', 'outline-none! [outline-offset:0]! border-primary'],
   [
     '.trm-card.trm-card-ace',
     'border-border [background:linear-gradient(180deg,_color-mix(in_srgb,_var(--primary)_7%,_var(--card))_0%,_var(--card)_56px)] [box-shadow:inset_0_2px_0_var(--primary)]',
@@ -648,7 +638,7 @@ export default [
   ],
   [
     '.trm-badge',
-    'inline-flex items-center gap-[3px] shrink-0 h-4.5 py-0 px-1.5 rounded-[4px]! [font-family:var(--font-mono)]! text-[8.5px]! font-semibold! tracking-[.06em]! uppercase whitespace-nowrap border! border-border! bg-[var(--surface-elevated)]! [box-shadow:none]!',
+    'inline-flex items-center gap-[3px] shrink-0 h-4.5 py-0 px-1.5 rounded-[4px]! [font-family:var(--font-mono)]! text-[9px]! font-semibold! tracking-[.06em]! uppercase whitespace-nowrap border! border-border! bg-[var(--surface-elevated)]! [box-shadow:none]!',
   ],
   ['.trm-badge .ui-ic', 'w-2.5 h-2.5'],
   ['.trm-badge-ace', 'bg-[var(--surface-elevated)]! [color:var(--milestone-fg)]! border-border!'],
@@ -678,7 +668,7 @@ export default [
   ['.trm-st-val', 'text-[11.5px] font-bold text-foreground'],
   ['.trm-st-cell.is-plus .trm-st-lbl, .trm-st-cell.is-plus .trm-st-val', 'text-destructive'],
   ['.trm-st-cell.is-minus .trm-st-lbl, .trm-st-cell.is-minus .trm-st-val', '[color:var(--info-fg)]'],
-  ['.trm-st-ev', 'text-[8px] font-bold [color:var(--success-fg)] leading-[1.1] min-h-[9px]'],
+  ['.trm-st-ev', 'text-[9px] font-bold [color:var(--success-fg)] leading-[1.1] min-h-[9px]'],
   ['.trm-st-ev.is-empty', 'invisible'],
 
   // Unified Hairline Loadout Bar
@@ -724,10 +714,10 @@ export default [
   ['.trm-foot-hint .ui-ic', 'w-[13px] h-[13px] shrink-0'],
   [
     '.trm-foot-kbd kbd',
-    'inline-flex items-center justify-center min-w-6 h-[19px] py-0 px-[5px] rounded-[5px] bg-white [border:1px_solid_#cbd5e1] text-slate-700 [font:inherit] text-[9.5px] font-extrabold [box-shadow:0_1px_0_#cbd5e1]',
+    'inline-flex items-center justify-center min-w-6 h-[19px] py-0 px-[5px] rounded-[5px] bg-white [border:1px_solid_var(--color-slate-300)] text-slate-700 [font:inherit] text-[9.5px] font-extrabold [box-shadow:0_1px_0_var(--color-slate-300)]',
   ],
   [
-    '@media (max-width: 780px), (max-height: 600px)',
+    '@media (max-width: 760px), (max-height: 600px)',
     [
       ['.guide-modal[data-mtype="tr"] .gm-body', 'overflow-y-auto block'],
       ['.trm-head', '[padding:11px_12px_10px] [border-bottom:0] bg-transparent'],
@@ -735,7 +725,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 780px)',
+    '@media (max-width: 760px)',
     [
       ['.trm-team', 'grid-cols-[minmax(0,_1fr)]'],
       ['.trm-card.trm-card-span', 'grid-cols-[minmax(0,_1fr)]! gap-px!'],
@@ -749,7 +739,7 @@ export default [
   ],
   [
     '.gm-loc-chip',
-    'inline-flex items-center flex-wrap gap-y-1 gap-x-[5px] max-w-full bg-white [border:1px_solid_#cbd5e1] rounded-[6px] py-[3px] px-2 text-[11px] leading-[1.32] text-slate-900 [transition:border-color_.14s,_background_.14s,_transform_.12s]',
+    'inline-flex items-center flex-wrap gap-y-1 gap-x-[5px] max-w-full bg-white [border:1px_solid_var(--color-slate-300)] rounded-[6px] py-[3px] px-2 text-[11px] leading-[1.32] text-slate-900 [transition:border-color_.14s,_background_.14s,_transform_.12s]',
   ],
   ['.gm-loc-chip.gm-loc-link', 'cursor-pointer'],
   ['.gm-loc-chip.gm-loc-link:hover', 'border-blue-600 bg-blue-50'],
@@ -765,8 +755,8 @@ export default [
   ],
   ['.sbar-fill, .gp-sfill, .mcb-fill', 'h-full! rounded-[1px]! block'],
   ['.sbar-fill.tier-lo, .gp-sfill.tier-lo, .mcb-fill.tier-lo', '[background:#e11d48]!'],
-  ['.sbar-fill.tier-md, .gp-sfill.tier-md, .mcb-fill.tier-md', '[background:#d97706]!'],
-  ['.sbar-fill.tier-hi, .gp-sfill.tier-hi, .mcb-fill.tier-hi', '[background:#10b981]!'],
+  ['.sbar-fill.tier-md, .gp-sfill.tier-md, .mcb-fill.tier-md', '[background:var(--color-amber-600)]!'],
+  ['.sbar-fill.tier-hi, .gp-sfill.tier-hi, .mcb-fill.tier-hi', '[background:var(--color-emerald-500)]!'],
   ['.sbar-fill.tier-god, .gp-sfill.tier-god, .mcb-fill.tier-god', '[background:var(--primary)]!'],
   [
     ':is(.sbar-fill, .gp-sfill, .mcb-fill):is([style*="#dc2626" i], [style*="#ef4444" i], [style*="rgb(220, 38, 38)"], [style*="rgb(239, 68, 68)"])',
@@ -774,22 +764,18 @@ export default [
   ],
   [
     ':is(.sbar-fill, .gp-sfill, .mcb-fill):is([style*="#ea580c" i], [style*="#f97316" i], [style*="#ca8a04" i], [style*="#eab308" i], [style*="rgb(234, 88, 12)"], [style*="rgb(249, 115, 22)"], [style*="rgb(202, 138, 4)"], [style*="rgb(234, 179, 8)"])',
-    '[background:#d97706]!',
+    '[background:var(--color-amber-600)]!',
   ],
   [
     ':is(.sbar-fill, .gp-sfill, .mcb-fill):is([style*="#16a34a" i], [style*="#22c55e" i], [style*="rgb(22, 163, 74)"], [style*="rgb(34, 197, 94)"])',
-    '[background:#10b981]!',
+    '[background:var(--color-emerald-500)]!',
   ],
   [
     ':is(.sbar-fill, .gp-sfill, .mcb-fill):is([style*="#059669" i], [style*="#14b8a6" i], [style*="#38bdf8" i], [style*="rgb(5, 150, 105)"], [style*="rgb(20, 184, 166)"], [style*="rgb(56, 189, 248)"])',
     '[background:var(--primary)]!',
   ],
   // Blend interior & atlas modal map stage to theme surface (never a harsh pitch-black slab)
-  ['.atlas-modal-inner.is-interior .atlas-modal-body, .atlas-modal-body', 'bg-[var(--surface-elevated)]'],
-  [
-    'html[data-theme="dark"] .atlas-modal-inner.is-interior .atlas-modal-body, html[data-theme="dark"] .atlas-modal-body',
-    '[background:radial-gradient(ellipse_at_50%_40%,_var(--surface-elevated)_0%,_var(--background)_100%)]',
-  ],
+
   ['.ls-tbl', 'w-full border-collapse text-[11.5px] table-fixed'],
   [
     '.ls-tbl:not(.ls-tbl-mvs) th, .ls-tbl:not(.ls-tbl-mvs) td',
@@ -807,7 +793,7 @@ export default [
     'inline-block max-w-full box-border overflow-hidden text-ellipsis align-middle',
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       [
         '#guide-modal .ls-tbl:not(.ls-tbl-mvs) th:nth-child(1), #guide-modal .ls-tbl:not(.ls-tbl-mvs) td:nth-child(1):not([colspan])',
@@ -853,18 +839,17 @@ export default [
   ['.ls-tbl.ls-tbl-mvs th:nth-child(4), .ls-tbl.ls-tbl-mvs td:nth-child(4)', 'w-9.5 text-right tabular-nums'],
   ['.ls-tbl.ls-tbl-mvs th:nth-child(5), .ls-tbl.ls-tbl-mvs td:nth-child(5)', 'w-12 text-right tabular-nums'],
   ['.ls-tbl.ls-tbl-mvs th:nth-child(6), .ls-tbl.ls-tbl-mvs td:nth-child(6)', 'w-8.5 text-right tabular-nums'],
-  ['.ls-wrap', 'max-h-[290px] overflow-y-auto overflow-x-hidden [border:1px_solid_#e2e8f0] rounded-[6px]'],
+  [
+    '.ls-wrap',
+    'max-h-[290px] overflow-y-auto overflow-x-hidden [border:1px_solid_var(--color-slate-200)] rounded-[6px]',
+  ],
   ['.ls-tbl thead, .ls-tbl th', 'bg-slate-100 text-slate-900'],
   ['.ls-tbl th', 'py-[5px] px-1.5 text-[10px] text-left'],
-  ['.ls-tbl td', 'py-1 px-1.5 [border-bottom:1px_solid_#f1f5f9]'],
+  ['.ls-tbl td', 'py-1 px-1.5 [border-bottom:1px_solid_var(--color-slate-100)]'],
   ['.ls-tbl td.dex-mv-empty', 'whitespace-normal text-center py-6.5 px-3.5'],
   ['.ls-tbl tr:last-child td', '[border-bottom:0]'],
   ['.ls-new', 'bg-[#fefce8]'],
-  [
-    '.tm-bag',
-    'flex flex-wrap content-start gap-1.5 max-h-[320px] overflow-y-auto py-2 px-2.5 [border:1px_solid_var(--border)] rounded-[4px] bg-[var(--background)] [scrollbar-width:thin] overscroll-none',
-  ],
-  ['html[data-theme="dark"] .tm-bag', 'border-[var(--border)] bg-[var(--background)]'],
+
   // Sleek monotone obsidian hairline TM chips with 3px left type accent stripe (beats legacy inline bg overrides)
 
   // Pokédex Modal: Flush Swiss Hairline Obsidian Bands (Zero Nested Rounded Cards, Zero Left-Column Scroll)
@@ -1020,7 +1005,7 @@ export default [
     'text-[10px] font-medium text-muted-foreground!',
   ],
   [
-    '@media (max-height: 760px) and (min-width: 841px)',
+    '@media (max-height: 760px) and (min-width: 901px)',
     [
       ['dialog.guide-modal[data-mtype="dex"]', '[padding-block:10px]!'],
       ['#guide-modal[data-mtype="dex"] .gm-hdr', 'py-2!'],
@@ -1036,7 +1021,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 840px)',
+    '@media (max-width: 900px)',
     [
       ['#guide-modal .dex-cols', 'grid-cols-[minmax(0,_1fr)]! min-h-0!'],
       ['#guide-modal .dex-col-r-inner', 'static! inset-auto!'],
@@ -1126,15 +1111,15 @@ export default [
   ['#guide-modal[data-mtype="tr"] .trm-mon-nm', 'min-h-[20px]'],
   ['#guide-modal[data-mtype="tr"] .trm-mon-sub', 'gap-y-1'],
   [
-    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, .ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover',
+    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover',
     '[background:color-mix(in_srgb,_var(--surface-elevated)_68%,_var(--card))]!',
   ],
   [
-    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, .ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .trm-mon-ped',
+    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .trm-mon-ped',
     '[border-color:color-mix(in_oklch,_var(--primary)_55%,_var(--border))]!',
   ],
   [
-    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, .ed-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .trm-mon-nm',
+    '#guide-modal[data-mtype="tr"] .trm-card-top:not(:has(.trm-calc-btn:hover, [data-ed-calc]:hover, button:hover)):hover .trm-mon-nm',
     'text-milestone-fg!',
   ],
   [
@@ -1179,7 +1164,7 @@ export default [
     'rounded-none! border-0! [border-bottom:1px_solid_var(--border)]! m-0! py-2 px-3.5 text-[11.5px] leading-[1.4]',
   ],
   [
-    '@media (max-width: 780px)',
+    '@media (max-width: 760px)',
     [
       ['#guide-modal[data-mtype="tr"] .trm-team-scroll', 'p-2.5!'],
       ['#guide-modal[data-mtype="tr"] .trm-team', 'gap-2.5!'],

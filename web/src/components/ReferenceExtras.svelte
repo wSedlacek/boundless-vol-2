@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import TeamMemberCard from '$lib/components/guide/TeamMemberCard.svelte';
@@ -31,7 +32,7 @@
   import * as Table from '$lib/components/ui/table';
   import { loadFacilities, loadTutors } from '$lib/extras-data';
   import type { TutorMoveEntry } from '$lib/extras-data';
-  import { loadCore, loadDex, DEX_BY_I } from '../lib/data';
+  import { loadCore, loadDex, DEX_BY_PERSONAL_INDEX } from '../lib/data';
   import { TYPES, loadSpritePack } from '../lib/assets';
   import { appState } from '../lib/state.svelte';
   import { tick } from 'svelte';
@@ -75,8 +76,6 @@
   let activeVenueId = $state('subway');
   let facQuery = $state('');
   let pendingSubtarget = $state('');
-
-  const w = () => window as any;
 
   async function applySubtarget(rawId: string): Promise<void> {
     const id = (rawId || '').replace(/^#/, '');
@@ -149,9 +148,7 @@
       void applySubtarget(sub);
     }
 
-    if (typeof w()._refreshJourneyBar === 'function') {
-      requestAnimationFrame(() => w()._refreshJourneyBar());
-    }
+    requestAnimationFrame(() => guideWindow()._refreshJourneyBar?.());
   }).pipe(
     Effect.catch((error) => {
       const stale = isLikelyDynamicImportError(error as LazyErrorInput);
@@ -189,7 +186,7 @@
       move,
       nameLower: move.name.toLowerCase(),
       locationLower: move.location.toLowerCase(),
-      compatLower: move.compat.map((pidx) => (DEX_BY_I[pidx]?.n || '').toLowerCase()),
+      compatLower: move.compat.map((personalIndex) => (DEX_BY_PERSONAL_INDEX[personalIndex]?.n || '').toLowerCase()),
     }));
   });
 
@@ -242,16 +239,12 @@
       .trim();
   }
 
-  function openMon(pidx: number): void {
-    if (typeof w().openDexModal === 'function') {
-      w().openDexModal(pidx);
-    }
+  function openMon(personalIndex: number): void {
+    guideWindow().openDexModal?.(personalIndex);
   }
 
   function openMove(mid: number): void {
-    if (typeof w().openMoveModal === 'function') {
-      w().openMoveModal(mid);
-    }
+    guideWindow().openMoveModal?.(mid);
   }
 
   function facComputedStats(base: readonly number[] | undefined, lv: number, nature: string | undefined) {
@@ -306,10 +299,10 @@
         <span>Shard Farming Guide</span>
       </div>
       <!-- Trailing item spans 2 cols on 2-col and 3-col grids so 5 sources leave zero orphan hole. -->
-      <div class="ref-shard-grid grid grid-cols-1 gap-px bg-border min-[520px]:grid-cols-2 min-[900px]:grid-cols-3">
+      <div class="ref-shard-grid grid grid-cols-1 gap-px bg-border min-[561px]:grid-cols-2 min-[900px]:grid-cols-3">
         {#each tutorsData.shardSources as src, idx (src.method)}
           {@const isTrailing = idx === tutorsData.shardSources.length - 1 && tutorsData.shardSources.length % 3 === 2}
-          <div class={['ref-shard-item bg-card p-3', { 'min-[520px]:col-span-2 min-[900px]:col-span-2': isTrailing }]}>
+          <div class={['ref-shard-item bg-card p-3', { 'min-[561px]:col-span-2 min-[900px]:col-span-2': isTrailing }]}>
             <b class="text-foreground text-[12px] font-bold">{src.method}</b>
             <span class="text-muted-foreground text-[11.5px] leading-snug">{src.detail}</span>
           </div>
@@ -577,7 +570,7 @@
                           <div class="py-2 text-xs leading-relaxed">
                             <b>{name}</b> <span class="text-muted-foreground font-mono">#{tid}</span>
                             <div class="text-muted-foreground">
-                              {ids.map((id) => DEX_BY_I[id]?.n ?? '#' + id).join(', ')}
+                              {ids.map((id) => DEX_BY_PERSONAL_INDEX[id]?.n ?? '#' + id).join(', ')}
                             </div>
                           </div>
                         {/each}
@@ -586,18 +579,20 @@
                   {/if}
                   <div class="rt-party fac-party-grid grid grid-cols-1 gap-px bg-[var(--border)]">
                     {#each tr.mons as m, mi (`${tr.id}-${mi}-${m.i}`)}
-                      {@const p = DEX_BY_I[m.i]}
+                      {@const p = DEX_BY_PERSONAL_INDEX[m.i]}
                       {@const stats = facComputedStats(p?.st, m.lv, m.nat)}
                       <TeamMemberCard
                         species={p}
                         fallback={m.sp}
-                        level={m.lv}
-                        moves={m.mvs}
-                        nature={m.nat || null}
-                        item={m.it}
-                        stats={stats.values}
-                        up={stats.up}
-                        down={stats.down}
+                        build={{
+                          level: m.lv,
+                          moves: m.mvs,
+                          nature: m.nat || null,
+                          item: m.it,
+                          stats: stats.values,
+                          up: stats.up,
+                          down: stats.down,
+                        }}
                         inspect={openMon}
                       />
                     {/each}

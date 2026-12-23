@@ -28,7 +28,7 @@
       // Open + close for every popover (header menus included).
       'floating-panel outline-hidden',
       header
-        ? 'static! flex! flex-col box-border max-h-(--bits-popover-content-available-height)! overflow-y-auto! z-[1200]!'
+        ? 'static! flex! flex-col box-border max-h-(--bits-popover-content-available-height)! overflow-y-auto! z-(--z-index-menu)!'
         : 'bg-popover text-popover-foreground ring-foreground/10 flex flex-col gap-2.5 rounded-lg p-2.5 text-sm shadow-md ring-1 z-50 w-72 origin-(--bits-popover-content-transform-origin)',
       className,
     )}

@@ -16,7 +16,7 @@ export default [
   ['.mp-id-row.mp-id-has-badge', 'grid-cols-[auto_minmax(0,_1fr)_auto]'],
   [
     '.mp-badge-medal',
-    'inline-flex items-center gap-2.5 [padding:8px_13px_8px_10px] rounded-[10px] bg-amber-50 [border:1px_solid_#fcd34d] shrink-0',
+    'inline-flex items-center gap-2.5 [padding:8px_13px_8px_10px] rounded-[10px] bg-amber-50 [border:1px_solid_var(--color-amber-300)] shrink-0',
   ],
   [
     '.mp-badge-art-wrap',
@@ -44,7 +44,7 @@ export default [
   ['.bo-info', 'min-w-0 flex flex-col gap-0.5'],
   [
     '.badge-obtain-bar .bo-kicker',
-    '[font-family:var(--font-mono)]! text-[8.5px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
+    '[font-family:var(--font-mono)]! text-[9px]! font-bold! tracking-[0.12em]! uppercase! text-muted-foreground!',
   ],
   ['.badge-obtain-bar.is-earned .bo-kicker', 'text-success!'],
   [
@@ -182,7 +182,7 @@ export default [
   ],
   ['html[data-theme="dark"] .tbc-ldr', 'text-muted-foreground'],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.mp-id-row.mp-id-has-badge', 'grid-cols-[auto_minmax(0,_1fr)]'],
       ['.mp-badge-medal', '[grid-column:1_/_-1] justify-start py-[7px] px-2.5'],
@@ -216,10 +216,10 @@ export default [
   ],
   ['.trk-cat-card:hover', 'bg-[var(--surface-elevated)] [box-shadow:inset_2px_0_0_var(--primary)]'],
   ['.trk-cat-bar', 'h-[4px] bg-[var(--border)] rounded-[1px] overflow-hidden mt-2'],
-  ['.trk-cat-fill', 'h-full bg-[#10b981] [background-image:none] rounded-[1px] [transition:width_.25s_ease]'],
-  ['.trk-cat-fill.is-gold', 'bg-[#f59e0b] [background-image:none]'],
+  ['.trk-cat-fill', 'h-full bg-emerald-500 [background-image:none] rounded-[1px] [transition:width_.25s_ease]'],
+  ['.trk-cat-fill.is-gold', 'bg-amber-500 [background-image:none]'],
   ['.trk-cat-fill.is-purple', 'bg-[#a855f7] [background-image:none]'],
-  ['.trk-cat-fill.is-blue', 'bg-[#38bdf8] [background-image:none]'],
+  ['.trk-cat-fill.is-blue', 'bg-sky-400 [background-image:none]'],
   ['.trk-tab-pane', 'hidden'],
   ['.trk-tab-pane.active', 'block'],
   ['.trk-dash-meta', 'flex items-center gap-2 flex-wrap'],
@@ -234,7 +234,7 @@ export default [
   ],
   [
     '.trk-dash-title',
-    '[font-family:var(--font-display)] [font-variation-settings:"opsz"_48,_"wght"_800,_"SOFT"_0,_"WONK"_0] text-[16.5px] font-extrabold mt-0.5 text-foreground',
+    '[font-family:var(--font-display)] [font-variation-settings:"opsz"_48,_"wght"_800,_"SOFT"_0,_"WONK"_0] text-[16px] font-extrabold mt-0.5 text-foreground',
   ],
   [
     '.trk-dash-pct',
@@ -243,12 +243,12 @@ export default [
   ['.trk-dash-pct-sub', 'text-[12px] text-muted-foreground font-semibold tabular-nums'],
   ['.trk-dash-top .ui-ic', 'text-current'],
   ['.trk-bar', 'h-[4px] bg-[var(--border)] rounded-[1px] overflow-hidden mt-2.5 [box-shadow:none]'],
-  ['.trk-bar-fill', 'h-full bg-[#10b981] [background-image:none] rounded-[1px] [transition:width_.3s_ease]'],
+  ['.trk-bar-fill', 'h-full bg-emerald-500 [background-image:none] rounded-[1px] [transition:width_.3s_ease]'],
   [
     '.trk-sync-pill',
     'inline-flex items-center gap-1.5 h-6 px-2.5 py-0 rounded-[4px] bg-[var(--surface-elevated)] border border-border text-foreground [font-family:var(--font-sans)] text-[11px] font-semibold leading-none cursor-pointer whitespace-nowrap [box-shadow:none] [transition:background-color_120ms_ease-out,_border-color_120ms_ease-out,_color_120ms_ease-out]',
   ],
-  ['.trk-sync-pill .ui-ic', 'text-current'],
+
   ['.trk-sync-pill:hover', 'border-primary text-milestone-fg bg-[var(--secondary)]'],
   [
     '.trk-dex-break',
@@ -274,10 +274,10 @@ export default [
     '[font-family:var(--font-mono)] text-[10.5px] font-bold text-foreground tabular-nums',
   ],
   ['.trk-bk-bar', 'h-[4px] bg-[var(--border)] rounded-[1px] overflow-hidden mt-1'],
-  ['.trk-bk-fill', 'h-full bg-[#10b981] [background-image:none] rounded-[1px] [transition:width_.25s_ease]'],
-  ['.trk-bk-fill.is-gold', 'bg-[#f59e0b] [background-image:none]'],
+  ['.trk-bk-fill', 'h-full bg-emerald-500 [background-image:none] rounded-[1px] [transition:width_.25s_ease]'],
+  ['.trk-bk-fill.is-gold', 'bg-amber-500 [background-image:none]'],
   ['.trk-bk-fill.is-purple', 'bg-[#a855f7] [background-image:none]'],
-  ['.trk-bk-fill.is-blue', 'bg-[#38bdf8] [background-image:none]'],
+  ['.trk-bk-fill.is-blue', 'bg-sky-400 [background-image:none]'],
   [
     '.trk-bk-subhdr',
     '[font-family:var(--font-mono)] text-[9px] font-bold uppercase tracking-[0.08em] text-muted-foreground mt-3 mb-1.5 pt-2.5 [border-top:1px_solid_var(--border)]',
@@ -336,7 +336,7 @@ export default [
   ['html[data-theme="dark"] .trk-dash-pct', 'text-foreground'],
   ['html[data-theme="dark"] .trk-dash-pct-sub', 'text-muted-foreground'],
   ['html[data-theme="dark"] .trk-bar', 'bg-[var(--border)] [box-shadow:none]'],
-  ['html[data-theme="dark"] .trk-bar-fill', 'bg-[#10b981] [background-image:none]'],
+  ['html[data-theme="dark"] .trk-bar-fill', 'bg-emerald-500 [background-image:none]'],
   ['html[data-theme="dark"] .trk-cat-card', 'bg-none bg-[var(--card)] border-0 [box-shadow:none]'],
   [
     'html[data-theme="dark"] .trk-cat-card:hover',

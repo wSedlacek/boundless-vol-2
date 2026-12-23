@@ -15,11 +15,10 @@ const darkDialogGlass = glassSurfaces.map((selector) => `html[data-theme="dark"]
 export default [
   [
     ':root',
-    '[--page-bg:#f4f3ef] [--background:#fcfcfa] [--paper:#fcfcfa] [--card:#ffffff] [--popover:#ffffff] [--surface-elevated:#f4f4f5] [--bg-soft:#f4f4f5] [--secondary:#e4e4e7] [--secondary-foreground:#18181b] [--border:#e4e4e7] [--line:#e4e4e7] [--input:#e4e4e7] [--foreground:#09090b] [--ink:#09090b] [--body-ink:#27272a] [--muted:#52525b] [--muted-foreground:#52525b] [--primary:#fbbf24] [--primary-foreground:#09090b] [--primary-text:var(--milestone-fg)] [--accent:#0284c7] [--accent-foreground:#ffffff] [--destructive:#be123c] [--destructive-foreground:#ffffff] [--backdrop:rgb(9_9_11_/_62%)] [--gold:#d97706] [--crimson:#be123c] [--navy:#09090b] [--hdr-fade:#09090b] [--radius:10px] [--success-bg:#ecfdf5] [--success-border:#10b981] [--success-fg:#065f46] [--warning-bg:#fffbeb] [--warning-border:#d97706] [--warning-fg:#92400e] [--info-bg:#f0f9ff] [--info-border:#0284c7] [--info-fg:#075985] [--violet-bg:#f5f3ff] [--violet-border:#7c3aed] [--violet-fg:#5b21b6] [--teal-bg:#f0fdfa] [--teal-border:#0d9488] [--teal-fg:#115e59] [--milestone-bg:#fffbeb] [--milestone-border:#d97706] [--milestone-fg:#92400e] [--legendary-bg:#f5f3ff] [--legendary-border:#7c3aed] [--legendary-fg:#5b21b6]',
+    '[--page-bg:#f4f3ef] [--background:#fcfcfa] [--paper:#fcfcfa] [--card:#ffffff] [--popover:#ffffff] [--surface-elevated:#f4f4f5] [--bg-soft:#f4f4f5] [--secondary:#e4e4e7] [--secondary-foreground:#18181b] [--border:#e4e4e7] [--line:#e4e4e7] [--input:#e4e4e7] [--foreground:#09090b] [--ink:#09090b] [--body-ink:#27272a] [--muted:#52525b] [--muted-foreground:#52525b] [--primary:#fbbf24] [--primary-foreground:#09090b] [--primary-text:var(--milestone-fg)] [--accent:#0284c7] [--accent-foreground:#ffffff] [--destructive:#be123c] [--destructive-foreground:#ffffff] [--backdrop:rgb(9_9_11_/_62%)] [--gold:#d97706] [--crimson:#be123c] [--navy:#09090b] [--hdr-fade:#09090b] [--radius:10px] [--success-bg:#ecfdf5] [--success-border:#10b981] [--success-fg:#065f46] [--warning-bg:#fffbeb] [--warning-border:#d97706] [--warning-fg:#92400e] [--info-bg:#f0f9ff] [--info-border:#0284c7] [--info-fg:#075985] [--violet-bg:#f5f3ff] [--violet-border:#7c3aed] [--violet-fg:#5b21b6] [--teal-bg:#f0fdfa] [--teal-border:#0d9488] [--teal-fg:#115e59] [--milestone-bg:#fffbeb] [--milestone-border:#d97706] [--milestone-fg:#92400e] [--legendary-bg:#f5f3ff] [--legendary-border:#7c3aed] [--legendary-fg:#5b21b6] [--nav-h:48px] [--qx-h:40px] [--journey-h:0px] [--topbar-h:88px] [--hdr-offset:100px] [--scroll-bot-pad:52px]',
   ],
   ['html, html[data-theme="light"]', 'scheme-light'],
-  // The root canvas shows through the gutters while Chromium repaints scrolling tiles.
-  ['html[data-theme="dark"]', '[--page-bg:#000] scheme-dark'],
+
   ['*', 'box-border'],
   // Nested links only know the exact fill after their chapter has been measured.
   ['html[data-pending-progress]:is([data-ssr-hash],[data-boot-hash]) #journey-fill', 'invisible'],
@@ -27,7 +26,7 @@ export default [
   ['html.no-trans, html.no-trans *', 'transition-none!'],
   [
     'html',
-    'h-full [background:var(--page-bg)] overscroll-y-none [scrollbar-gutter:stable] [interpolate-size:allow-keywords] [scrollbar-color:color-mix(in_srgb,_var(--gold)_55%,_transparent)_transparent]',
+    'h-full [background:var(--page-bg)] overscroll-y-none [scrollbar-gutter:stable] [interpolate-size:allow-keywords] [scrollbar-color:color-mix(in_srgb,_var(--gold)_55%,_transparent)_transparent] [scroll-padding-top:var(--hdr-offset,_100px)] [scroll-padding-bottom:var(--scroll-bot-pad,_52px)] [-webkit-tap-highlight-color:transparent]',
   ],
   // Body scroll lock while World Map / search / guide / atlas modals are open.
   ['html.modal-open', 'overflow-hidden overscroll-none'],
@@ -61,41 +60,44 @@ export default [
   ],
   [
     '.skip-to-content:focus, .skip-to-content:focus-visible',
-    'fixed left-3 top-3 z-3000 w-auto h-auto m-0 py-2 px-3 overflow-visible [clip:auto] rounded-lg bg-primary text-primary-foreground text-sm font-bold no-underline',
+    'fixed left-3 top-3 z-alert w-auto h-auto m-0 py-2 px-3 overflow-visible [clip:auto] rounded-lg bg-primary text-primary-foreground text-sm font-bold no-underline',
   ],
   ['button, input, select', '[font-family:inherit]'],
   [
     ':where(body :focus-visible:not([tabindex="-1"]):not(.us-input):not(.rp-search):not([data-slot="checkbox"]):not([type="checkbox"]):not(.diff-card):not(.gp-choice-opt):not(.tb-ref-item):not(.v2-mv-btn):not(.v2-meta-link):not(.v2-mc-hdr), body [role="option"]:focus-visible)',
-    '[outline:3px_solid_#0284c7]! [outline-offset:2px]! [box-shadow:0_0_0_2px_var(--card)] scroll-my-2',
+    '[outline:3px_solid_var(--color-sky-600)]! [outline-offset:2px]! [box-shadow:0_0_0_2px_var(--card)] scroll-my-2',
   ],
   [
     ':where(html[data-theme="dark"] body :focus-visible:not([tabindex="-1"]):not(.us-input):not(.rp-search):not([data-slot="checkbox"]):not([type="checkbox"]):not(.diff-card):not(.gp-choice-opt):not(.tb-ref-item):not(.v2-mv-btn):not(.v2-meta-link):not(.v2-mc-hdr), .site-header :focus-visible:not(.rp-search):not(.tb-ref-item))',
-    '[outline-color:#fbbf24]! [box-shadow:0_0_0_2px_#09090b]',
+    '[outline-color:var(--color-amber-400)]! [box-shadow:0_0_0_2px_var(--color-zinc-950)]',
   ],
   // Dense list/table rows clip the global 3px outline into a single edge. Use an inset bar + wash instead.
   [
     '.trm-mv:focus-visible, .mcb-mv:focus-visible, .mv-row:focus-visible, .clk-row:focus-visible, .gm-mon-chip:focus-visible, .gm-mon-tile:focus-visible, .enc-chip:focus-visible, .ak-row:focus-visible, .sol-mon:focus-visible, .gr-it:focus-visible, .mart-item:focus-visible, .mart-dir-item:focus-visible, .gm-loc-row:focus-visible, .gm-loc-chip:focus-visible, .trm-slot.is-link:focus-visible, .pf-pmon-mv:focus-visible, .uc-gift-mv:focus-visible, .dex-card[role="button"]:focus-visible, .pf-pmon:focus-visible, .pf-cmp-card:focus-visible, .trm-card:focus-visible, .us-row:focus-visible, .toc-ch-row:focus-visible',
-    'outline-none! [outline-offset:0]! [box-shadow:inset_3px_0_0_#0284c7]! bg-sky-50 border-sky-300 scroll-my-1',
+    'outline-none! [outline-offset:0]! [box-shadow:inset_3px_0_0_var(--color-sky-600)]! bg-sky-50 border-sky-300 scroll-my-1',
   ],
   [
     'html[data-theme="dark"] .trm-mv:focus-visible, html[data-theme="dark"] .mcb-mv:focus-visible, html[data-theme="dark"] .mv-row:focus-visible, html[data-theme="dark"] .clk-row:focus-visible, html[data-theme="dark"] .gm-mon-chip:focus-visible, html[data-theme="dark"] .gm-mon-tile:focus-visible, html[data-theme="dark"] .enc-chip:focus-visible, html[data-theme="dark"] .ak-row:focus-visible, html[data-theme="dark"] .sol-mon:focus-visible, html[data-theme="dark"] .gr-it:focus-visible, html[data-theme="dark"] .mart-item:focus-visible, html[data-theme="dark"] .mart-dir-item:focus-visible, html[data-theme="dark"] .gm-loc-row:focus-visible, html[data-theme="dark"] .gm-loc-chip:focus-visible, html[data-theme="dark"] .trm-slot.is-link:focus-visible, html[data-theme="dark"] .pf-pmon-mv:focus-visible, html[data-theme="dark"] .uc-gift-mv:focus-visible, html[data-theme="dark"] .dex-card[role="button"]:focus-visible, html[data-theme="dark"] .pf-pmon:focus-visible, html[data-theme="dark"] .pf-cmp-card:focus-visible, html[data-theme="dark"] .trm-card:focus-visible, html[data-theme="dark"] .us-row:focus-visible, html[data-theme="dark"] .toc-ch-row:focus-visible',
-    'outline-none! [outline-offset:0]! [box-shadow:inset_3px_0_0_#fbbf24]! bg-[var(--surface-elevated)]! border-amber-400/70!',
+    'outline-none! [outline-offset:0]! [box-shadow:inset_3px_0_0_var(--color-amber-400)]! bg-[var(--surface-elevated)]! border-amber-400/70!',
   ],
   // Flush hairline grid cells live inside overflow-hidden containers; draw a full 4-sided inset ring inside the padding box.
   [
     '.tbc-slot:focus-visible, .trk-cat-card:focus-visible, .gr-mon:focus-visible, .ki-card:focus-visible, .wm-static:focus-visible, .wm-boss-link:focus-visible, .v2-tr-entry:focus-visible, .wt-sec-card:focus-visible, .trc-give:focus-visible, .trc-recv:focus-visible, .rt-mon:focus-visible, .nat-cell:focus-visible',
-    'outline-none! [outline-offset:0]! [box-shadow:inset_0_0_0_2px_#0284c7]! scroll-my-1',
+    'outline-none! [outline-offset:0]! [box-shadow:inset_0_0_0_2px_var(--color-sky-600)]! scroll-my-1',
   ],
   [
     'html[data-theme="dark"] .tbc-slot:focus-visible, html[data-theme="dark"] .trk-cat-card:focus-visible, html[data-theme="dark"] .gr-mon:focus-visible, html[data-theme="dark"] .ki-card:focus-visible, html[data-theme="dark"] .wm-static:focus-visible, html[data-theme="dark"] .wm-boss-link:focus-visible, html[data-theme="dark"] .v2-tr-entry:focus-visible, html[data-theme="dark"] .wt-sec-card:focus-visible, html[data-theme="dark"] .trc-give:focus-visible, html[data-theme="dark"] .trc-recv:focus-visible, html[data-theme="dark"] .rt-mon:focus-visible, html[data-theme="dark"] .nat-cell:focus-visible',
-    'outline-none! [outline-offset:0]! [box-shadow:inset_0_0_0_2px_#fbbf24]!',
+    'outline-none! [outline-offset:0]! [box-shadow:inset_0_0_0_2px_var(--color-amber-400)]!',
   ],
   [
     'html[data-theme="dark"] .trm-mv:focus-visible .trm-mv-txt, html[data-theme="dark"] .mcb-mv:focus-visible .mcb-mv-nm, html[data-theme="dark"] .mv-row:focus-visible .mv-nm',
     'text-amber-400',
   ],
-  ['tr.clk-row:focus-visible > td:first-child', '[box-shadow:inset_3px_0_0_#0284c7]'],
-  ['html[data-theme="dark"] tr.clk-row:focus-visible > td:first-child', '[box-shadow:inset_3px_0_0_#fbbf24]'],
+  ['tr.clk-row:focus-visible > td:first-child', '[box-shadow:inset_3px_0_0_var(--color-sky-600)]'],
+  [
+    'html[data-theme="dark"] tr.clk-row:focus-visible > td:first-child',
+    '[box-shadow:inset_3px_0_0_var(--color-amber-400)]',
+  ],
   [
     'dialog.guide-modal, dialog.atlas-modal, dialog.qr-modal',
     // Never edge-to-edge: padding beats the UA dialog box. Pin height to --modal-vh
@@ -130,7 +132,7 @@ export default [
   ],
   [
     '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
-    'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_88px)_-_var(--guide-nav-space,_0px))] flex flex-col min-w-0',
+    'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_88px)_-_var(--guide-nav-space,_0px))] flex flex-col min-w-0 pb-10',
   ],
   ['#vol2-dex', 'flex-[1_0_auto] flex flex-col [border-bottom:0]'],
   ['#view-ref .appendix:last-child', '[border-bottom:0]'],
@@ -163,24 +165,15 @@ export default [
     'min-w-0',
   ],
 
-  // Sticky 2-Row Publication Masthead (48px Row 1 + 40px Row 2 = 88px Total Desktop Height)
-  [
-    ':root',
-    '[--nav-h:48px] [--qx-h:40px] [--journey-h:0px] [--topbar-h:88px] [--hdr-offset:100px] [--scroll-bot-pad:52px]',
-  ],
   ['html:not([data-view="guide"])', '[--journey-h:0px] [--topbar-h:88px] [--hdr-offset:100px]'],
-  ['html', '[scroll-padding-top:var(--hdr-offset,_100px)] [scroll-padding-bottom:var(--scroll-bot-pad,_52px)]'],
+
   [
-    '[id], .milestone-page, #vol-profile, #vol-patcher, #vol-credits, #vol-features, .atlas-card, .sd-card, .gift-page, .ref-parity-card, .pf-card',
+    '[id], .milestone-page, #vol-profile, #vol-patcher, #vol-credits, #vol-features, .sd-card, .gift-page, .ref-parity-card, .pf-card',
     '[scroll-margin-top:var(--hdr-offset,_100px)] [scroll-margin-bottom:var(--scroll-bot-pad,_52px)]',
   ],
   [
     '.chapter, .toc-section, .diff-sec, .ctl-sec, .handbook, .appendix, .ts-section, #trainers-school, #type-chart-sec, #vol-ref, #vol2-dex',
     '[scroll-margin-top:calc(var(--topbar-h,_88px)_-_14px)] [scroll-margin-bottom:var(--scroll-bot-pad,_52px)]',
-  ],
-  [
-    '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
-    'pb-10',
   ],
 
   // Reserve height independently of the viewport-only skeleton DOM. Switching
@@ -192,7 +185,7 @@ export default [
   // Keep image geometry without painting a second placeholder over the card or map preview.
   ['img.img-shimmer', 'bg-transparent text-transparent'],
   // Both the boot shell and the live header keep these nodes mounted for progress updates.
-  ['html:not([data-view="guide"]) :is(.tb-tracker-wrap, #journey-dock)', 'hidden!'],
+  ['html:not([data-view="guide"]) :is( #journey-dock)', 'hidden!'],
   [
     'html[data-view="guide"] #view-ref, html[data-view="guide"] #view-dex, html[data-view="guide"] #view-profile, html[data-view="guide"] #view-patcher, html[data-view="guide"] #view-credits, html[data-view="guide"] #view-features',
     'hidden!',
@@ -238,7 +231,7 @@ export default [
     'hidden!',
   ],
   ['.dex-view-hdr', 'flex items-start justify-between gap-3 flex-wrap mb-1.5'],
-  ['.site-header', 'fixed top-0 left-0 right-0 z-60 w-full flex flex-col overscroll-none'],
+  ['.site-header', 'fixed top-0 left-0 right-0 z-header w-full flex flex-col overscroll-none'],
   // One continuous surface. Filtering the header itself would trap fixed descendants.
   [
     '.site-header::before',
@@ -371,10 +364,7 @@ export default [
   ['.tb-ref-item .ui-ic', 'size-3.5 shrink-0 text-muted-foreground! transition-colors'],
   ['.tb-ref-item:hover', 'bg-[var(--surface-elevated)] text-foreground'],
   ['.tb-ref-item:hover .ui-ic, .tb-ref-item.is-cur .ui-ic', 'text-milestone-fg!'],
-  [
-    '.tb-ref-item.is-cur',
-    'bg-[var(--surface-elevated)] text-foreground font-semibold [box-shadow:inset_2px_0_0_var(--primary)]',
-  ],
+  ['.tb-ref-item.is-cur', 'font-semibold [box-shadow:inset_2px_0_0_var(--primary)]'],
   ['.tb-menu-list', 'flex flex-col gap-1.5'],
   [
     '.tb-opt',
@@ -388,7 +378,7 @@ export default [
 
   ['.tb-opt-badge', 'w-7.5 h-7.5 rounded-[6px] shrink-0 inline-flex items-center justify-center text-[14px]'],
   ['.tb-opt-badge-easy', 'bg-[#dcfce7] [border:1px_solid_#86efac]'],
-  ['.tb-opt-badge-norm', 'bg-blue-100 [border:1px_solid_#93c5fd]'],
+  ['.tb-opt-badge-norm', 'bg-blue-100 [border:1px_solid_var(--color-blue-300)]'],
   ['.tb-opt-badge-chal', 'bg-[#fee2e2] [border:1px_solid_#fca5a5]'],
   ['.tb-opt-main', 'flex flex-col min-w-0 flex-auto leading-[1.25]'],
   ['.tb-opt-main b', 'text-[12px] font-extrabold text-foreground'],
@@ -440,7 +430,7 @@ export default [
   ],
   [
     '.j-dot',
-    'w-[var(--j-dot-size)] h-[var(--j-dot-size)] rounded-[50%] mt-0 bg-card [border:1.5px_solid_#a1a1aa] shrink-0 transition-none',
+    'w-[var(--j-dot-size)] h-[var(--j-dot-size)] rounded-[50%] mt-0 bg-card [border:1.5px_solid_var(--color-zinc-400)] shrink-0 transition-none',
   ],
   ['.j-lbl', 'hidden'],
   ['.j-step.passed .j-dot', 'bg-amber-500 border-amber-600'],
@@ -506,7 +496,7 @@ export default [
       ['.tb-search-btn', '[padding:0_7px_0_8px] text-[11px] gap-[5px]'],
       ['.tb-ref-long', 'hidden'],
       ['.tb-ref-short', 'inline'],
-      ['.tracker-btn', 'py-0 px-2 text-[11px] min-w-[52px]'],
+
       ['.tb-live-battle', 'max-w-[120px] py-0 px-[7px] text-[10.5px] gap-1'],
       ['.topbar-row1:has(.tb-live-battle:not([hidden])) .topbar-brand > span', 'hidden'],
     ],
@@ -517,7 +507,6 @@ export default [
       ['.topbar-row1', 'grid-cols-[minmax(0,_1fr)_minmax(170px,_240px)_minmax(0,_1fr)] gap-1.5'],
       ['.tb-search-kbd', 'hidden'],
       ['.tb-live-battle', 'max-w-[104px]'],
-      ['.tracker-btn', 'py-0 px-[7px] text-[10.5px] min-w-12.5'],
     ],
   ],
   [
@@ -525,34 +514,28 @@ export default [
     [
       ['.topbar-brand-full', 'hidden'],
       ['.tb-link-hide-sm', 'hidden'],
-      ['.j-lbl', 'text-[8px]'],
+      ['.j-lbl', 'text-[9px]'],
     ],
   ],
   ['.tb-prof-btn', 'relative w-7.5 min-w-7.5 h-7.5 p-0 gap-0'],
-  ['.theme-btn', 'min-w-18 justify-center'],
+  ['.theme-btn', 'min-w-18'],
   [
     '.tracker-btn',
-    'relative overflow-hidden inline-flex items-center justify-center gap-[5px] h-7.5 min-w-[56px] py-0 px-[9px] rounded-[6px] [background:color-mix(in_oklch,_#10b981_13%,_var(--surface-elevated))] [border:1px_solid_color-mix(in_oklch,_#10b981_44%,_var(--border))] text-[#064e3b] [font-family:var(--font-mono)] text-[10.5px] font-extrabold tabular-nums leading-none whitespace-nowrap cursor-pointer [box-shadow:none] [transition:background-color_.14s_ease,_border-color_.14s_ease,_color_.14s_ease]',
+    'relative overflow-hidden min-w-[56px] [background:color-mix(in_oklch,_#10b981_13%,_var(--surface-elevated))] [font-family:var(--font-mono)] tabular-nums [box-shadow:none]',
   ],
   [
     '.tracker-btn::after',
-    "[content:''] absolute left-0 bottom-0 h-[2px] [width:var(--trk-pct,_0%)] max-w-full bg-[#10b981] pointer-events-none [transition:width_.22s_ease]",
+    "[content:''] absolute left-0 bottom-0 h-[2px] [width:var(--trk-pct,_0%)] max-w-full bg-emerald-500 pointer-events-none [transition:width_.22s_ease]",
   ],
-  ['.tracker-btn .ui-ic', 'w-[13px] h-[13px] shrink-0 text-[#059669]'],
+  ['.tracker-btn .ui-ic', 'w-[13px] h-[13px] shrink-0'],
   ['.tracker-btn .trk-pct-lbl', 'leading-none whitespace-nowrap'],
-  [
-    '.tracker-btn:hover',
-    '[background:color-mix(in_oklch,_#10b981_20%,_var(--card))] [border-color:color-mix(in_oklch,_#10b981_62%,_var(--border))] text-[#064e3b]',
-  ],
-  [
-    'html[data-theme="dark"] .tracker-btn',
-    '[background:color-mix(in_oklch,_#10b981_13%,_var(--surface-elevated))] [border-color:color-mix(in_oklch,_#10b981_44%,_var(--border))] text-[#ecfdf5]',
-  ],
-  ['html[data-theme="dark"] .tracker-btn::after', 'bg-[#34d399]'],
-  ['html[data-theme="dark"] .tracker-btn .ui-ic', 'text-[#34d399]'],
+  ['.tracker-btn:hover', '[background:color-mix(in_oklch,_#10b981_20%,_var(--card))]'],
+
+  ['html[data-theme="dark"] .tracker-btn::after', 'bg-emerald-400'],
+
   [
     'html[data-theme="dark"] .tracker-btn:hover',
-    '[background:color-mix(in_oklch,_#10b981_22%,_var(--surface-elevated))] [border-color:color-mix(in_oklch,_#34d399_65%,_var(--border))] text-white',
+    '[background:color-mix(in_oklch,_#10b981_22%,_var(--surface-elevated))]',
   ],
   [
     '@media (max-width: 940px)',
@@ -575,10 +558,10 @@ export default [
   // Floating LiveSync Status Pill (visible only while 3DS LiveSync is connected). Default above the fold  -  bottom docking is fine-pointer only (see end of rule).
   [
     '.ls-live-bar',
-    'fixed top-[calc(var(--topbar-h,_128px)_+_8px)] bottom-auto left-4 z-860 flex items-center gap-2.5 flex-wrap max-w-[calc(100%_-_104px)] py-[7px] px-3 rounded-[8px] [background:rgba(255,255,255,.97)] text-foreground [border:1.5px_solid_#10b981] [box-shadow:0_10px_28px_rgba(9,9,11,.16)] text-[12px] font-bold',
+    'fixed top-[calc(var(--topbar-h,_128px)_+_8px)] bottom-auto left-4 z-sync-bar flex items-center gap-2.5 flex-wrap max-w-[calc(100%_-_104px)] py-[7px] px-3 rounded-[8px] [background:rgba(255,255,255,.97)] text-foreground [border:1.5px_solid_var(--color-emerald-500)] [box-shadow:0_10px_28px_rgba(9,9,11,.16)] text-[12px] font-bold',
   ],
   ['.ls-live-bar[hidden]', 'hidden!'],
-  ['body.ls-bar-open', '[--toast-gap:64px]'],
+
   ['@media (hover: hover) and (pointer: fine)', [['.ls-live-bar', 'top-auto bottom-3.5']]],
   [
     '.ls-live-btn',
@@ -633,7 +616,6 @@ export default [
     },
   ],
   ['.ls-battle-hi', '[animation:lsBattlePulse_1.8s_ease-out_1] [scroll-margin-top:var(--hdr-offset,_126px)]'],
-  ['.ls-wild-hi', 'relative outline-none! [outline-offset:0]!'],
 
   // Keep the inset inside the measured nav height, including in regular Safari tabs.
   ['.site-header .topbar', 'pt-[env(safe-area-inset-top,_0px)]'],
@@ -692,36 +674,14 @@ export default [
 
   // Trainer Profile & LiveSync Skeleton Loader (exact layout geometry matching .pf-shell, zero shift)
   ['.pf-skel', 'w-full max-w-[1200px] box-border [margin:12px_auto_28px] py-0 px-4.5'],
-  [
-    '.pf-skel-tabs',
-    'flex gap-1.5 p-[5px] rounded-[8px] mb-3.5 bg-card [border:1px_solid_var(--border)] overflow-hidden',
-  ],
-  ['.pf-skel-hero', 'rounded-[8px] py-4 px-4.5 mb-3.5 bg-card [border:1px_solid_var(--border)]'],
-  ['.pf-skel-hero-txt', 'flex-1 flex flex-col gap-[7px]'],
-  ['.pf-skel-grid', 'grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-3.5'],
-  ['.pf-sk', 'rounded-[6px] bg-foreground/6'],
-  ['.pf-sk-tab', 'w-[122px] h-8 rounded-[6px] shrink-0'],
-  ['.pf-sk-av', 'w-11.5 h-11.5 rounded-[6px] shrink-0'],
-  ['.pf-sk-hs', 'w-[320px] max-w-[85%] h-3'],
-  ['.pf-sk-ct', 'w-[160px] h-4.5'],
-  ['.pf-sk-btn', 'h-12.5 rounded-[6px]'],
-  ['.pf-sk-row', 'h-10 rounded-[6px]'],
 
-  [
-    'html[data-theme="dark"] .pf-skel-tabs, html[data-theme="dark"] .pf-skel-card, html[data-theme="dark"] .pf-skel-hero',
-    'bg-[var(--card)] border-[var(--border)]',
-  ],
+  ['.pf-sk', 'rounded-[6px] bg-foreground/6'],
+
   [
     'html[data-theme="dark"] .pf-sk',
     '[background:linear-gradient(90deg,_rgba(255,255,255,.04)_25%,_rgba(255,255,255,.09)_50%,_rgba(255,255,255,.04)_75%)] [background-size:200%_100%]',
   ],
-  [
-    '@media (max-width: 820px)',
-    [
-      ['.pf-skel', '[padding:14px_12px_30px]'],
-      ['.pf-skel-grid', 'grid-cols-[1fr]'],
-    ],
-  ],
+  ['@media (max-width: 820px)', [['.pf-skel', '[padding:14px_12px_30px]']]],
   [
     '.sec-chunk-loading',
     'sticky top-[calc(var(--topbar-h,_96px)_+_28px)] w-[fit-content] my-7 mx-auto py-2.5 px-4.5 rounded-full [border:1px_solid_var(--border)] [background:var(--card)] [color:var(--muted-foreground)] text-[12.5px] font-extrabold tracking-[.02em] [box-shadow:0_6px_20px_rgba(9,9,11,.10)]',
@@ -743,7 +703,7 @@ export default [
   ['.global-drop-badge.is-rom', '[background:rgba(14,_165,_233,_.16)] text-sky-700'],
   [
     'html[data-theme="dark"] .global-drop-overlay',
-    '[background:rgba(0,_0,_0,_.52)] [box-shadow:inset_0_0_0_3px_#38bdf8]',
+    '[background:rgba(0,_0,_0,_.52)] [box-shadow:inset_0_0_0_3px_var(--color-sky-400)]',
   ],
   [
     'html[data-theme="dark"] .global-drop-card',
@@ -765,12 +725,6 @@ export default [
   // Unbreakable inline segments (e.g. "Ace Lv 17", "Items ON"): wrap only at separators
   ['.dseg', 'whitespace-nowrap'],
 
-  // Editorial Strategy Guide Layout Primitives
-
-  [
-    '.ed-scouting-bar',
-    'flex items-center justify-between gap-2.5 flex-wrap py-2 px-3 mb-3 rounded-[10px] [background:var(--surface-elevated)] [border:1px_solid_var(--border)] text-[11.5px] leading-[1.35]',
-  ],
   ['.ed-scout-group', 'inline-flex items-center gap-1.5 flex-wrap min-w-0'],
   [
     '.ed-scout-lbl',
@@ -807,7 +761,7 @@ export default [
   // Full-span trigger-area warp badges (all ROM warps, borders & route gates) scale with --warp-w / --warp-h.
   [
     '#view-guide .atlas-pin.ap-warp:is(.is-span-warp,.is-wide-warp,.is-tall-warp), #atlas-modal .atlas-pin.ap-warp:is(.is-span-warp,.is-wide-warp,.is-tall-warp)',
-    'w-[var(--warp-w,_22px)]! min-w-[22px]! h-[var(--warp-h,_22px)]! min-h-[22px]! p-0! rounded-[5px]! [background:color-mix(in_oklch,_#064e3b_68%,_transparent)]! [border:1.5px_solid_#6ee7b7]! [box-shadow:0_1px_6px_rgba(0,0,0,.55),inset_0_0_0_1px_rgba(110,231,183,.18)]!',
+    'w-[var(--warp-w,_22px)]! min-w-[22px]! h-[var(--warp-h,_22px)]! min-h-[22px]! p-0! rounded-[5px]! [background:color-mix(in_oklch,_#064e3b_68%,_transparent)]! [border:1.5px_solid_var(--color-emerald-300)]! [box-shadow:0_1px_6px_rgba(0,0,0,.55),inset_0_0_0_1px_rgba(110,231,183,.18)]!',
   ],
   [
     '#view-guide .atlas-pin.ap-warp:is(.is-span-warp,.is-wide-warp,.is-tall-warp):is(:hover,.hi), #atlas-modal .atlas-pin.ap-warp:is(.is-span-warp,.is-wide-warp,.is-tall-warp):is(:hover,.hi)',

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import '../styles/views/search.css';
+  import { guideWindow } from '$lib/guide/guide-window';
   import CategoryIcon from '$lib/components/guide/CategoryIcon.svelte';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import { campaignTrainers } from '$lib/guide/battle-records';
@@ -104,7 +106,7 @@
     }
   }
 
-  const mobile = new MediaQuery('(max-width: 720px)');
+  const mobile = new MediaQuery('(max-width: 760px)');
 
   function lockMobileViewport() {
     if (_bodyLocked) {
@@ -144,8 +146,6 @@
     _bodyLocked = false;
     unlockBodyScroll(restoreScroll);
   }
-
-  const w = () => window as any;
 
   const CAT_LABEL_KEYS: Record<ConcreteSearchCategory, string> = {
     pokemon: 'search.cat.pokemon',
@@ -264,7 +264,7 @@
     open = true;
     activeIdx = 0;
     recent = loadRecentSearches();
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
     loading = !coreReady || (!dexIdxReady && !dexReady);
     await tick();
     syncVisualViewportVars();
@@ -378,53 +378,51 @@
       closeSearch({ restoreScroll: !navigatesPage });
     }
 
-    if (typeof w().closeWorldMapModal === 'function') {
-      w().closeWorldMapModal();
-    }
+    guideWindow().closeWorldMapModal?.();
 
     switch (act.kind) {
       case 'dex': {
-        w().openDexModal?.(Number(act.id));
+        guideWindow().openDexModal?.(Number(act.id));
         break;
       }
 
       case 'move': {
-        w().openMoveModal?.(Number(act.id));
+        guideWindow().openMoveModal?.(Number(act.id));
         break;
       }
 
       case 'item': {
-        w().openItemModal?.(String(act.id));
+        guideWindow().openItemModal?.(String(act.id));
         break;
       }
 
       case 'ability': {
-        w().openAbilityModal?.(String(act.id));
+        guideWindow().openAbilityModal?.(String(act.id));
         break;
       }
 
       case 'trainer': {
         const rawTid = String(act.id || '');
         const resolved = resolveDifficultyTid(rawTid, appState.diff, getTrainers());
-        w().openTrainerModal?.(resolved);
+        guideWindow().openTrainerModal?.(resolved);
         break;
       }
 
       case 'anchor': {
         if (act.anchor) {
-          w().jumpToGuideAnchor?.(act.anchor);
+          guideWindow().jumpToGuideAnchor?.(act.anchor);
         }
         break;
       }
 
       case 'view': {
-        w().closeGuideModal?.();
+        guideWindow().closeGuideModal?.();
 
         if (act.view) {
           if (act.view === 'profile' && act.profileTab) {
-            w().setGuideView?.('profile', resolveToolPageId(act.profileTab));
+            guideWindow().setGuideView?.('profile', resolveToolPageId(act.profileTab));
           } else {
-            w().setGuideView?.(act.view);
+            guideWindow().setGuideView?.(act.view);
           }
         }
 
@@ -432,20 +430,20 @@
       }
 
       case 'worldmap': {
-        w().closeGuideModal?.();
-        w().openWorldMapModal?.();
+        guideWindow().closeGuideModal?.();
+        guideWindow().openWorldMapModal?.();
         break;
       }
 
       case 'tracker': {
-        w().openTrackerModal?.();
+        guideWindow().openTrackerModal?.();
         break;
       }
     }
 
     if (open) {
       openingDetail = true;
-      stopDetail = w().observePendingModal(() => {
+      stopDetail = guideWindow().observePendingModal?.(() => {
         stopDetail = undefined;
         openingDetail = false;
         if (document.querySelector('#guide-modal[open]')) {
@@ -460,12 +458,10 @@
     recent = pushRecentSearch(item);
     closeSearch();
 
-    if (typeof w().closeWorldMapModal === 'function') {
-      w().closeWorldMapModal();
-    }
+    guideWindow().closeWorldMapModal?.();
 
-    w().closeGuideModal?.();
-    w().openAtlasZoomByZid?.(zid, '');
+    guideWindow().closeGuideModal?.();
+    guideWindow().openAtlasZoomByZid?.(zid, '');
   }
 
   function jumpToTrainerWalkthrough(anchor: string, item: SearchEntry, ev: MouseEvent) {
@@ -473,11 +469,9 @@
     recent = pushRecentSearch(item);
     closeSearch({ restoreScroll: false });
 
-    if (typeof w().closeWorldMapModal === 'function') {
-      w().closeWorldMapModal();
-    }
+    guideWindow().closeWorldMapModal?.();
 
-    w().jumpToGuideAnchor?.(anchor);
+    guideWindow().jumpToGuideAnchor?.(anchor);
   }
 
   function handleInputKeydown(e: KeyboardEvent) {
@@ -612,9 +606,9 @@
         rebuildIndex();
       }
     });
-    w().openUniversalSearch = openSearch;
-    w().closeUniversalSearch = closeSearch;
-    w().toggleUniversalSearch = toggleSearch;
+    guideWindow().openUniversalSearch = openSearch;
+    guideWindow().closeUniversalSearch = closeSearch;
+    guideWindow().toggleUniversalSearch = toggleSearch;
 
     return () => {
       cancelDetail();
@@ -747,7 +741,7 @@
       class="us-head flex items-center gap-2 py-2.5 px-3.5 border-b border-border bg-card shrink-0"
     >
       <span
-        class="us-head-ic inline-flex shrink-0 items-center justify-center text-primary [&_.ui-ic]:size-[17px] [@media(max-width:720px)]:[&_.ui-ic]:size-[19px]"
+        class="us-head-ic inline-flex shrink-0 items-center justify-center text-primary [&_.ui-ic]:size-[17px] max-tablet:[&_.ui-ic]:size-[19px]"
         aria-hidden="true"
       >
         {#if openingDetail}
@@ -766,7 +760,7 @@
         aria-activedescendant={visibleList[activeIdx] ? `guide-result-${activeIdx}` : undefined}
         inputmode="search"
         enterkeyhint="search"
-        class="us-input h-7 min-w-0 flex-auto border-0 bg-transparent dark:bg-transparent [font-family:inherit] text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground outline-none! focus-visible:outline-none! focus-visible:ring-0 focus-visible:shadow-none [&::-webkit-search-cancel-button]:appearance-none [@media(max-width:720px)]:h-9 [@media(max-width:720px)]:text-base"
+        class="us-input h-7 min-w-0 flex-auto border-0 bg-transparent dark:bg-transparent [font-family:inherit] text-sm font-semibold text-foreground placeholder:font-medium placeholder:text-muted-foreground outline-none! focus-visible:outline-none! focus-visible:ring-0 focus-visible:shadow-none [&::-webkit-search-cancel-button]:appearance-none max-tablet:h-9 max-tablet:text-base"
         value={query}
         oninput={(e) => {
           cancelDetail();
@@ -816,13 +810,13 @@
         variant="ghost"
         size="auto"
         type="button"
-        class="us-esc-btn h-7 shrink-0 cursor-pointer rounded-[6px] border border-solid border-border bg-surface-elevated px-2.5 py-0 font-mono text-[10px] font-bold leading-none text-muted-foreground hover:bg-secondary hover:border-primary hover:text-foreground [@media(max-width:720px)]:h-8 [@media(max-width:720px)]:rounded-[6px] [@media(max-width:720px)]:px-3 [@media(max-width:720px)]:font-sans [@media(max-width:720px)]:text-xs [@media(max-width:720px)]:font-semibold touch-manipulation"
+        class="us-esc-btn h-7 shrink-0 cursor-pointer rounded-[6px] border border-solid border-border bg-surface-elevated px-2.5 py-0 font-mono text-[10px] font-bold leading-none text-muted-foreground hover:bg-secondary hover:border-primary hover:text-foreground max-tablet:h-8 max-tablet:rounded-[6px] max-tablet:px-3 max-tablet:font-sans max-tablet:text-xs max-tablet:font-semibold touch-manipulation"
         onclick={() => closeSearch()}
         aria-label={t('search.cancel', 'Close')}
         title={`${t('search.cancel', 'Close')} (Esc)`}
       >
-        <span class="us-esc-desk [@media(max-width:720px)]:hidden">Esc</span>
-        <span class="us-esc-mob hidden [@media(max-width:720px)]:inline">
+        <span class="us-esc-desk max-tablet:hidden">Esc</span>
+        <span class="us-esc-mob hidden max-tablet:inline">
           {t('search.cancel', 'Cancel')}
         </span>
       </Button>
@@ -856,7 +850,7 @@
         {/each}
       </RadioGroup.Root>
     {:else}
-      <div class="us-cats h-[39px] [@media(max-width:720px)]:h-[51px] text-xs text-muted-foreground">
+      <div class="us-cats h-[39px] max-tablet:h-[51px] text-xs text-muted-foreground">
         {#each ['Eevee', 'TM26', 'Elesa', 'Route 4'] as example (example)}
           <Button variant="outline" size="auto" class="us-cat-pill" onclick={() => setExampleQuery(example)}>
             {example}
@@ -1116,7 +1110,7 @@
     box-shadow: none !important;
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     :global(.us-modal) {
       border-radius: 0 !important;
     }

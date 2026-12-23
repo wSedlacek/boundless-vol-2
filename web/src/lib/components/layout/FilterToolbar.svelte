@@ -51,7 +51,7 @@
   </RadioGroup.Root>
   {#if count}
     <span
-      class="shrink-0 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground tabular-nums max-[520px]:hidden lg:ml-auto"
+      class="shrink-0 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-muted-foreground tabular-nums max-[560px]:hidden lg:ml-auto"
       aria-live="polite"
     >
       {count}
@@ -100,7 +100,7 @@
     padding-inline: 9px !important;
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: 1080px) {
     .ed-ref-toolbar {
       padding: 8px;
       gap: 8px;

@@ -68,19 +68,27 @@ export const loadPatchManifest = Effect.gen(function* readManifest() {
   return data;
 });
 
+type SaveFilePickerWindow = Window & {
+  showSaveFilePicker?: (options: {
+    suggestedName: string;
+    types: Array<{ description: string; accept: Record<string, string[]> }>;
+  }) => Promise<FileSystemFileHandle>;
+};
+
 export function supportsSaveFilePicker(): boolean {
-  return typeof window !== 'undefined' && typeof (window as any).showSaveFilePicker === 'function';
+  return typeof window !== 'undefined' && 'showSaveFilePicker' in window;
 }
 
 export async function promptSaveFileHandle(suggestedName: string): Promise<FileSystemFileHandle | null> {
-  if (!supportsSaveFilePicker()) {
+  const picker = (window as SaveFilePickerWindow).showSaveFilePicker;
+  if (!picker) {
     return null;
   }
 
   const ext = suggestedName.endsWith('.nds') ? '.nds' : '.cia';
   const desc = ext === '.cia' ? 'Nintendo 3DS CIA Package' : 'Nintendo DS ROM';
 
-  return (window as any).showSaveFilePicker({
+  return picker.call(window, {
     suggestedName,
     types: [{ description: desc, accept: { 'application/octet-stream': [ext] } }],
   });

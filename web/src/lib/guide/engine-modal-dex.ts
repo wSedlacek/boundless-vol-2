@@ -45,14 +45,14 @@ import {
   EVO_EDGES,
   EVO_PARENTS,
   DEX,
-  DEX_BY_I,
+  DEX_BY_PERSONAL_INDEX,
   DEX_BY_NAME,
-  DEX_BY_DEXNUM,
+  DEX_BY_NATIONAL_DEX,
   coreReady,
   dexReady,
   trMonsReady,
   getIdMapSync,
-  getBossByPidx,
+  getBossesByPersonalIndex,
 } from '../data';
 import { isTrk } from '../state.svelte';
 import { getTutorsSync, getWildHeldSync } from '../extras-data';
@@ -154,7 +154,7 @@ function renderDexFlavor(formRaw: DexEntry): string {
   return catLine + descLine;
 }
 
-export function createModalDexController(ctx: GuideEngineContext): ModalDexController {
+export function createModalDexController(ctx: GuideEngineContext): Omit<ModalDexController, 'ready'> {
   const mstate = ctx.modalState;
   const EGG_GROUPS = [
     ' - ',
@@ -350,7 +350,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       !tm && bstDelta !== 0
         ? `${p.ob}${bstArrowHtml}<b>${p.st?.[6] ?? 0}</b> <span style="color:${bstDelta > 0 ? '#15803d' : '#dc2626'}">(${bstDelta > 0 ? '+' : ''}${bstDelta})</span>`
         : `<b>${bstVal}</b>`;
-    const siblings = DEX_BY_DEXNUM[p.d] || [];
+    const siblings = DEX_BY_NATIONAL_DEX[p.d] || [];
     const forms: DexEntry[] = [rawP, ...siblings.filter((form) => form.i !== p.i)];
     const retypePill = formSlot(
       forms.map((form) =>
@@ -452,7 +452,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     } else {
       const pars: DexEntry[] = [];
       for (const pi of EVO_PARENTS[p.i] || []) {
-        const par = DEX_BY_I[pi];
+        const par = DEX_BY_PERSONAL_INDEX[pi];
         if (par) {
           pars.push(par);
         }
@@ -467,21 +467,21 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
 
     // Notable Trainer Appearances (compact shortened chips inside 📍 Find tab)
     // A trainer fielding Mega Scizor still fields Scizor: fold Mega-form appearances into the base species' list
-    const _bossByPidx = getBossByPidx();
+    const bossesByPersonalIndex = getBossesByPersonalIndex();
     const _megaIds = new Set<number>();
     for (const e of EVO_EDGES[String(p.i)] || []) {
-      if (e[3] && DEX_BY_I[e[0]]) {
+      if (e[3] && DEX_BY_PERSONAL_INDEX[e[0]]) {
         _megaIds.add(e[0]);
       }
     }
     const trApps = [
-      ...(_bossByPidx[p.i] || []),
-      ...(_megaIds.size > 0 ? [..._megaIds].flatMap((mi) => _bossByPidx[mi] || []) : []),
+      ...(bossesByPersonalIndex[p.i] || []),
+      ...(_megaIds.size > 0 ? [..._megaIds].flatMap((mi) => bossesByPersonalIndex[mi] || []) : []),
     ]
       .sort((a, b) => (b[6] || 0) - (a[6] || 0) || a[3] - b[3])
       .slice(0, 24);
     const _megaTmks = new Set(
-      _megaIds.size > 0 ? [..._megaIds].flatMap((mi) => (_bossByPidx[mi] || []).map((a) => a[0])) : [],
+      _megaIds.size > 0 ? [..._megaIds].flatMap((mi) => (bossesByPersonalIndex[mi] || []).map((a) => a[0])) : [],
     );
     const trAppHtml =
       trApps.length > 0
@@ -753,7 +753,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       ...(p.tm || []).map((b) => TM_STD[b]).filter((v): v is NonNullable<typeof v> => Boolean(v)),
       ...(p.xt || []).map((b) => TM_EXT[Number(b)]).filter((v): v is NonNullable<typeof v> => Boolean(v)),
     ];
-    const mvCols = window.innerWidth <= 720 ? 6 : 7;
+    const mvCols = window.innerWidth <= 760 ? 6 : 7;
     const tmRows = () =>
       tmEntries.length > 0
         ? tmEntries
@@ -1113,7 +1113,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
           headBar && paneKey ? headBar.querySelector<HTMLTableElement>(`[data-mv-head="${paneKey}"]`) : null;
         const row = headTbl?.tHead?.rows[0] || tbl?.tHead?.rows[0];
         if (!row) {
-          return paneKey === 'act' ? (window.innerWidth <= 720 ? 5 : 6) : window.innerWidth <= 720 ? 6 : 7;
+          return paneKey === 'act' ? (window.innerWidth <= 760 ? 5 : 6) : window.innerWidth <= 760 ? 6 : 7;
         }
         const vis = [...row.cells].filter((c) => getComputedStyle(c).display !== 'none').length;
         return vis || row.cells.length || 7;
@@ -1370,17 +1370,17 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     _applyDexHeroSprite(sprBtn, nextShiny);
   }
 
-  function openStaticEncounterModal(pidx: number, opts?: StaticEncounterOpts, restoreScroll?: number): void {
+  function openStaticEncounterModal(personalIndex: number, opts?: StaticEncounterOpts, restoreScroll?: number): void {
     if (!coreReady || !dexReady || (!getIdMapSync() && !opts?.anchorsTried)) {
       ctx.modalShell.prepareModal(
         () => {
-          openStaticEncounterModal(pidx, { ...opts, anchorsTried: true }, restoreScroll);
+          openStaticEncounterModal(personalIndex, { ...opts, anchorsTried: true }, restoreScroll);
         },
         { anchors: true, extras: true },
       );
       return;
     }
-    const p = DEX_BY_I[pidx];
+    const p = DEX_BY_PERSONAL_INDEX[personalIndex];
     if (!p) {
       return;
     }
@@ -1440,7 +1440,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     const actions = choices
       .map(
         ({ id, level }) =>
-          `<button type="button" class="gm-walk-btn" data-static-id="${id}" data-level="${level}" data-zone="${esc(zone)}">${esc(DEX_BY_I[id]?.n || '')} · Lv ${level}</button>`,
+          `<button type="button" class="gm-walk-btn" data-static-id="${id}" data-level="${level}" data-zone="${esc(zone)}">${esc(DEX_BY_PERSONAL_INDEX[id]?.n || '')} · Lv ${level}</button>`,
       )
       .join('');
     const label = ctx.atlas.getActiveMapPins(zid)?.[pinIdx]?.l || '';
@@ -1451,7 +1451,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
         ]
           .map((name) => {
             const monId = DEX_BY_NAME[name];
-            return `<button type="button" class="gm-walk-btn" data-dex="${monId ?? ''}">${esc((monId !== undefined ? DEX_BY_I[monId]?.n : undefined) || name)}</button>`;
+            return `<button type="button" class="gm-walk-btn" data-dex="${monId ?? ''}">${esc((monId !== undefined ? DEX_BY_PERSONAL_INDEX[monId]?.n : undefined) || name)}</button>`;
           })
           .join('')}`
       : esc(label);
@@ -1505,18 +1505,18 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     const name = (m?.[1] || lbl.replace(/^(?:Static|Gift)\s*:\s*/i, '')).trim();
     const lv = m && m[2] ? Number(m[2]) : 0;
     const nk = normalizeKey(name);
-    let pidx = (DEX_BY_NAME && (DEX_BY_NAME[nk] || DEX_BY_NAME[name] || DEX_BY_NAME[name.toLowerCase()])) || 0;
-    if (!pidx) {
+    let personalIndex = (DEX_BY_NAME && (DEX_BY_NAME[nk] || DEX_BY_NAME[name] || DEX_BY_NAME[name.toLowerCase()])) || 0;
+    if (!personalIndex) {
       const hit = (DEX || []).find((d) => d.n === name || String(d.n).toLowerCase() === name.toLowerCase());
       if (hit) {
-        pidx = hit.i;
+        personalIndex = hit.i;
       }
     }
-    if (!pidx) {
+    if (!personalIndex) {
       return;
     }
     openStaticEncounterModal(
-      pidx,
+      personalIndex,
       {
         lv,
         zone: cleanPin(p.s || '') || undefined,
@@ -1533,8 +1533,8 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     if (!card) {
       return;
     }
-    const pidx = Number(card.dataset['dex']);
-    if (!pidx) {
+    const personalIndex = Number(card.dataset['dex']);
+    if (!personalIndex) {
       return;
     }
     let lv = Number(card.dataset['staticLv']);
@@ -1563,7 +1563,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       card.querySelector('.dex-desc-snip')?.textContent ||
       ''
     ).trim();
-    openStaticEncounterModal(pidx, {
+    openStaticEncounterModal(personalIndex, {
       lv,
       zone,
       cat,
@@ -1581,8 +1581,8 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     if (!el) {
       return;
     }
-    const pidx = Number(el.dataset['dex']);
-    if (!pidx) {
+    const personalIndex = Number(el.dataset['dex']);
+    if (!personalIndex) {
       return;
     }
     if (!coreReady || !dexReady) {
@@ -1594,7 +1594,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       );
       return;
     }
-    const p = DEX_BY_I[pidx];
+    const p = DEX_BY_PERSONAL_INDEX[personalIndex];
     if (!p) {
       return;
     }
@@ -1642,7 +1642,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
   }
 
   function openDexModal(
-    pidx: number,
+    personalIndex: number,
     trMonKey?: string,
     restoreScroll?: number,
     customMon?: ScaledTrainerMon | null,
@@ -1655,7 +1655,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     if (!coreReady || !dexReady || (needTrainers && !trMonsReady) || needExtras) {
       ctx.modalShell.prepareModal(
         () => {
-          openDexModal(pidx, trMonKey, restoreScroll, customMon, true, cardMode, shiny);
+          openDexModal(personalIndex, trMonKey, restoreScroll, customMon, true, cardMode, shiny);
         },
         {
           trainers: needTrainers,
@@ -1677,9 +1677,9 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
       tm._tmk = trMonKey;
     }
     const p =
-      (pidx !== undefined && pidx !== null ? DEX_BY_I[pidx] : null) ||
-      (tm ? DEX_BY_I[tm.i] : null) ||
-      (pidx === undefined && !trMonKey && !tm ? (DEX[0] ?? null) : null);
+      (personalIndex !== undefined && personalIndex !== null ? DEX_BY_PERSONAL_INDEX[personalIndex] : null) ||
+      (tm ? DEX_BY_PERSONAL_INDEX[tm.i] : null) ||
+      (personalIndex === undefined && !trMonKey && !tm ? (DEX[0] ?? null) : null);
     if (!p) {
       return;
     }
@@ -1735,7 +1735,7 @@ export function createModalDexController(ctx: GuideEngineContext): ModalDexContr
     const dexCaught = isTrk(`mon:${p.i}`);
     const hdrCatchHtml = p.m || p.nt ? '' : trackerActionPill('mon:' + p.i, dexCaught, 'Caught');
     const hdrEncounterHtml = sheet.encounterAnchor
-      ? `<button type="button" class="gm-walk-btn is-sm" data-guide-jump="${esc(sheet.encounterAnchor)}" title="Jump to encounter (J)" aria-label="Jump to encounter"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Encounter</span><kbd class="trk-kbd max-[720px]:hidden" aria-hidden="true">J</kbd></button>`
+      ? `<button type="button" class="gm-walk-btn is-sm" data-guide-jump="${esc(sheet.encounterAnchor)}" title="Jump to encounter (J)" aria-label="Jump to encounter"><svg class="ui-ic" aria-hidden="true"><use href="#ic-target"/></svg><span>Encounter</span><kbd class="trk-kbd max-tablet:hidden" aria-hidden="true">J</kbd></button>`
       : '';
     const dexNavHtml = `${renderDexNavBars(p, tm)}${hdrEncounterHtml}${hdrCatchHtml}`;
     const prepared = ctx.modalShell.showGuideModal(

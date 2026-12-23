@@ -9,11 +9,11 @@
  */
 
 #include "bb2_mega.h"
+#include "bb2_species_ids.h"
 #include "bb2_battle.h"
 #include "bb2_mega_pokedex.h"
 #ifdef __3DS__
 #include <nitro_port_otel.h>
-extern uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
 #endif
 
 #include "battle/battle_action.h"
@@ -714,16 +714,16 @@ static void bb2_mega_apply_transform(BattleServerFlow *flow, BattleMon *mon, con
 #ifdef __3DS__
     {
         NitroOtelAttr attrs[6];
-        uint16_t sp = LiveSyncExt_NormalizeSpecies((uint16_t)mon->core.species);
+        uint16_t nationalDex = bb2_rom_species_to_national_dex((uint16_t)mon->core.species);
         NitroOtel_AttrInt(&attrs[0], "game.battle.mon_id", (int64_t)monId);
-        NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)sp);
+        NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)nationalDex);
         NitroOtel_AttrInt(&attrs[2], "game.pokemon.form_prev", (int64_t)oldForm);
         NitroOtel_AttrInt(&attrs[3], "game.pokemon.form", (int64_t)e->dstForm);
         NitroOtel_AttrInt(&attrs[4], "game.battle.ability_id", (int64_t)e->ability);
         NitroOtel_AttrInt(&attrs[5], "game.battle.item_id", (int64_t)heldItem);
         NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_INFO, "battle.mega", attrs, 6u,
                                 "mega transform mon=%u species=%u form=%u->%u ability=%u item=%u",
-                                (unsigned)monId, (unsigned)sp, (unsigned)oldForm, (unsigned)e->dstForm,
+                                (unsigned)monId, (unsigned)nationalDex, (unsigned)oldForm, (unsigned)e->dstForm,
                                 (unsigned)e->ability, (unsigned)heldItem);
     }
 #endif

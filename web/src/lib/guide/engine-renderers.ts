@@ -36,7 +36,7 @@ import {
   EVO_EDGES,
   EVO_PARENTS,
   DEX_IDX,
-  DEX_BY_I,
+  DEX_BY_PERSONAL_INDEX,
   coreReady,
   dexIdxReady,
   dexReady,
@@ -157,7 +157,7 @@ export function renderTeamCards(
       const slotBadge =
         tm.kind === 'static'
           ? ''
-          : `<span class="trm-slot-num absolute top-0 left-0 z-1 py-0.5 px-[4.5px] [border-bottom-right-radius:3px] bg-[var(--card)] border-r border-b border-border font-mono text-[7.5px] font-bold tracking-[.06em] leading-[1] text-muted-foreground tabular-nums" title="${idx === 0 && mons.length > 1 ? 'Lead Pokémon' : isAce ? 'Ace Pokémon' : `Team Slot #${idx + 1}`}">${idx === 0 && mons.length > 1 ? 'LEAD' : `#${idx + 1}`}</span>`;
+          : `<span class="trm-slot-num absolute top-0 left-0 z-1 py-0.5 px-[4.5px] [border-bottom-right-radius:3px] bg-[var(--card)] border-r border-b border-border font-mono text-[9px] font-bold tracking-[.06em] leading-[1] text-muted-foreground tabular-nums" title="${idx === 0 && mons.length > 1 ? 'Lead Pokémon' : isAce ? 'Ace Pokémon' : `Team Slot #${idx + 1}`}">${idx === 0 && mons.length > 1 ? 'LEAD' : `#${idx + 1}`}</span>`;
 
       const gBadge = formatGenderBadgeHtml(
         tm.gender ?? tm.g,
@@ -190,7 +190,7 @@ export function renderTeamCards(
 
 // Team cards and Mega Stone previews only need stats, types and the sprite key.
 export function summaryFor(id: number | string): DexEntry | undefined {
-  return DEX_BY_I[Number(id)] ?? DEX_IDX.find((entry) => entry.i === Number(id));
+  return DEX_BY_PERSONAL_INDEX[Number(id)] ?? DEX_IDX.find((entry) => entry.i === Number(id));
 }
 
 export function trainerParty(tr: TrainerRec, mode?: string): GuideTeamMember[] {
@@ -558,13 +558,13 @@ export function formatGenderHtml(gr: number): string {
   );
 }
 
-function renderEvoNodeHtml(pidx: number, curI: number, edge: EvoEdge | null, showBase: boolean): string {
-  const mon = DEX_BY_I[pidx];
+function renderEvoNodeHtml(personalIndex: number, curI: number, edge: EvoEdge | null, showBase: boolean): string {
+  const mon = DEX_BY_PERSONAL_INDEX[personalIndex];
   if (!mon) {
     return '';
   }
   const spr = MON_IMG[mon.s] || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  const curCls = pidx === curI ? ' evo-cur' : '';
+  const curCls = personalIndex === curI ? ' evo-cur' : '';
   const megaCls = mon.m ? ' evo-mega' : '';
   const numTag = mon.m ? 'MEGA' : `#${String(mon.d).padStart(3, '0')}`;
   let reqHtml = '';
@@ -611,17 +611,17 @@ function renderEvoConnHtml(edge: EvoEdge | undefined): string {
   return `<div class="evo-conn${isMega ? ' mega-conn' : ''}" aria-hidden="true"><span class="ui-ic icon-[lucide--arrow-right] size-3.5" aria-hidden="true"></span></div>`;
 }
 
-export function _hasEvoFamily(pidx: number): boolean {
+export function _hasEvoFamily(personalIndex: number): boolean {
   const roots = new Set<number>();
   const seenUp = new Set<number>();
-  const stack: number[] = [pidx];
+  const stack: number[] = [personalIndex];
   while (stack.length > 0) {
     const cur = stack.pop();
     if (cur === undefined || seenUp.has(cur)) {
       continue;
     }
     seenUp.add(cur);
-    const pars = (EVO_PARENTS[cur] || []).filter((x) => DEX_BY_I[x]);
+    const pars = (EVO_PARENTS[cur] || []).filter((x) => DEX_BY_PERSONAL_INDEX[x]);
     if (pars.length === 0) {
       roots.add(cur);
     } else {
@@ -743,7 +743,7 @@ export function renderStaticCard(
   zone: string,
   marker: string,
 ): string {
-  const p = DEX_BY_I[id];
+  const p = DEX_BY_PERSONAL_INDEX[id];
   if (!p) {
     return '';
   }
@@ -1068,13 +1068,15 @@ export function pinTooltipHtml(p: GuideMapPin | null | undefined, zid?: number |
   }`;
 }
 
-function renderEvoSubtree(pidx: number, curI: number, visited: Set<number>, inEdge: EvoEdge | null): string {
-  if (visited.has(pidx) || !DEX_BY_I[pidx]) {
+function renderEvoSubtree(personalIndex: number, curI: number, visited: Set<number>, inEdge: EvoEdge | null): string {
+  if (visited.has(personalIndex) || !DEX_BY_PERSONAL_INDEX[personalIndex]) {
     return '';
   }
-  visited.add(pidx);
-  const nodeHtml = renderEvoNodeHtml(pidx, curI, inEdge || null, !inEdge);
-  const edges = (EVO_EDGES[String(pidx)] || []).filter((e) => DEX_BY_I[e[0]] && !visited.has(e[0]));
+  visited.add(personalIndex);
+  const nodeHtml = renderEvoNodeHtml(personalIndex, curI, inEdge || null, !inEdge);
+  const edges = (EVO_EDGES[String(personalIndex)] || []).filter(
+    (e) => DEX_BY_PERSONAL_INDEX[e[0]] && !visited.has(e[0]),
+  );
   if (edges.length === 0) {
     return nodeHtml;
   }
@@ -1082,7 +1084,7 @@ function renderEvoSubtree(pidx: number, curI: number, visited: Set<number>, inEd
     return nodeHtml + renderEvoConnHtml(edges[0]) + renderEvoSubtree(edges[0][0], curI, visited, edges[0]);
   }
   const allLeaf = edges.every(
-    (e) => !(EVO_EDGES[String(e[0])] || []).some((ce) => DEX_BY_I[ce[0]] && !visited.has(ce[0])),
+    (e) => !(EVO_EDGES[String(e[0])] || []).some((ce) => DEX_BY_PERSONAL_INDEX[ce[0]] && !visited.has(ce[0])),
   );
   const isWide = edges.length >= 4 && allLeaf;
   const wideCls = isWide ? ' wide' : '';
@@ -1163,18 +1165,18 @@ export function getStickyHeaderOffset(el?: Element | null): number {
   return computeStickyHeaderOffset(getTopbarHeight(), el ?? null);
 }
 
-export function renderEvoChain(pidx: number): string {
+export function renderEvoChain(personalIndex: number): string {
   // Walk up EVO_PARENTS to find root ancestor(s) of this evolutionary line
   const roots = new Set<number>();
   const seenUp = new Set<number>();
-  const stack: number[] = [pidx];
+  const stack: number[] = [personalIndex];
   while (stack.length > 0) {
     const cur = stack.pop();
     if (cur === undefined || seenUp.has(cur)) {
       continue;
     }
     seenUp.add(cur);
-    const pars = (EVO_PARENTS[cur] || []).filter((x) => DEX_BY_I[x]);
+    const pars = (EVO_PARENTS[cur] || []).filter((x) => DEX_BY_PERSONAL_INDEX[x]);
     if (pars.length === 0) {
       roots.add(cur);
     } else {
@@ -1186,11 +1188,11 @@ export function renderEvoChain(pidx: number): string {
     return (
       `<div class="evo-sec dex-full">` +
       `<div class="evo-sec-hdr text-[11.5px] font-black text-slate-900 uppercase tracking-[.04em] mb-[9px] flex justify-between items-center gap-2 flex-wrap"><span>🧬 Evolution Chain</span><span class="text-[10.5px] text-slate-600 dark:text-zinc-300 font-bold">Single-stage Pokémon  -  does not evolve</span></div>` +
-      `<div class="evo-tree">${renderEvoNodeHtml(pidx, pidx, null, false)}</div></div>`
+      `<div class="evo-tree">${renderEvoNodeHtml(personalIndex, personalIndex, null, false)}</div></div>`
     );
   }
   const treesHtml = `<div class="evo-roots flex flex-wrap items-center gap-y-2.5 gap-x-4.5">${Array.from(roots)
-    .map((r) => `<div class="evo-tree">${renderEvoSubtree(r, pidx, new Set(), null)}</div>`)
+    .map((r) => `<div class="evo-tree">${renderEvoSubtree(r, personalIndex, new Set(), null)}</div>`)
     .join('')}</div>`;
   return (
     `<div class="evo-sec dex-full">` +

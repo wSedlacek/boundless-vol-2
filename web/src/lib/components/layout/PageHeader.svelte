@@ -68,7 +68,7 @@
       class={[
         `${prefix}-sub`,
         'ed-dir-sub m-0 mt-1.5 max-w-[74ch] text-[13.5px] font-normal text-muted-foreground leading-[1.55]',
-        { 'max-[721px]:hidden': compact },
+        { 'max-tablet:hidden': compact },
       ]}
     >
       {@render description()}

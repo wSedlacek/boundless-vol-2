@@ -5,7 +5,7 @@ import { battleHeader, dossierButton, starterSwitch, syncStarterSwitch } from '.
 import { BLANK_GIF, MON_IMG, TR_SPR_IMG, TYPES, TYPE_EFF, esc, typeIconHtml } from '../assets';
 import { isElement, isHtmlElement } from '../dom-guards';
 import {
-  DEX_EDITORIAL_ART,
+  ART_BY_NATIONAL_DEX,
   EDITORIAL_ART_CATALOG,
   TRAINER_PORTRAIT_ART,
   getEditorialArtUrl,
@@ -289,8 +289,8 @@ function lookupEditorialArtByMon(mon: V2RosterMon | undefined): EditorialArtEntr
   if (!mon) {
     return undefined;
   }
-  if (mon.dexId > 0 && DEX_EDITORIAL_ART[mon.dexId]) {
-    return DEX_EDITORIAL_ART[mon.dexId];
+  if (ART_BY_NATIONAL_DEX[mon.nationalDex]) {
+    return ART_BY_NATIONAL_DEX[mon.nationalDex];
   }
   const cleanName = mon.name
     .toLowerCase()
@@ -594,7 +594,7 @@ function resolveTagAllyLead(
   }
   if (!chosenStarter) {
     const monKey = '559_f0';
-    const scraggyArt = DEX_EDITORIAL_ART[559];
+    const scraggyArt = ART_BY_NATIONAL_DEX[559];
     if (scraggyArt) {
       return {
         name: 'Scraggy',
@@ -638,7 +638,7 @@ function resolveTagAllyLead(
           'base' | 'mid' | 'final',
           {
             readonly name: string;
-            readonly dexId: number;
+            readonly nationalDex: number;
             readonly monKey: string;
             readonly artSlug?: EditorialArtSlug;
           }
@@ -647,24 +647,24 @@ function resolveTagAllyLead(
     >
   > = {
     snivy: {
-      base: { name: 'Tepig', dexId: 498, monKey: '498_f0', artSlug: 'tepig' },
-      mid: { name: 'Pignite', dexId: 499, monKey: '499_f0' },
-      final: { name: 'Emboar', dexId: 500, monKey: '500_f0', artSlug: 'emboar' },
+      base: { name: 'Tepig', nationalDex: 498, monKey: '498_f0', artSlug: 'tepig' },
+      mid: { name: 'Pignite', nationalDex: 499, monKey: '499_f0' },
+      final: { name: 'Emboar', nationalDex: 500, monKey: '500_f0', artSlug: 'emboar' },
     },
     tepig: {
-      base: { name: 'Oshawott', dexId: 501, monKey: '501_f0', artSlug: 'oshawott' },
-      mid: { name: 'Dewott', dexId: 502, monKey: '502_f0' },
-      final: { name: 'Samurott', dexId: 503, monKey: '503_f0', artSlug: 'samurott' },
+      base: { name: 'Oshawott', nationalDex: 501, monKey: '501_f0', artSlug: 'oshawott' },
+      mid: { name: 'Dewott', nationalDex: 502, monKey: '502_f0' },
+      final: { name: 'Samurott', nationalDex: 503, monKey: '503_f0', artSlug: 'samurott' },
     },
     oshawott: {
-      base: { name: 'Snivy', dexId: 495, monKey: '495_f0', artSlug: 'snivy' },
-      mid: { name: 'Servine', dexId: 496, monKey: '496_f0' },
-      final: { name: 'Serperior', dexId: 497, monKey: '497_f0', artSlug: 'serperior' },
+      base: { name: 'Snivy', nationalDex: 495, monKey: '495_f0', artSlug: 'snivy' },
+      mid: { name: 'Servine', nationalDex: 496, monKey: '496_f0' },
+      final: { name: 'Serperior', nationalDex: 497, monKey: '497_f0', artSlug: 'serperior' },
     },
   };
 
   const entry = hughStarterMap[chosenStarter][stage];
-  const resolvedSlug = entry.artSlug ?? DEX_EDITORIAL_ART[entry.dexId]?.slug;
+  const resolvedSlug = entry.artSlug ?? ART_BY_NATIONAL_DEX[entry.nationalDex]?.slug;
   if (resolvedSlug) {
     return {
       name: entry.name,

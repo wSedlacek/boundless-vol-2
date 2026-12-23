@@ -1,5 +1,5 @@
 @layer theme, base, components, utilities;
-@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/opsz.css';
 @import '@fontsource-variable/fraunces/full-italic.css';
 @import '@fontsource-variable/instrument-sans/wdth.css';
 @import '@fontsource-variable/instrument-sans/wdth-italic.css';
@@ -92,12 +92,34 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-xl: calc(var(--radius) + 2px);
   --shadow-none: none;
+  /* Phone layouts stop at 760px, in `max-width: 760px` queries and in JS. */
+  --breakpoint-tablet: 761px;
   --shadow-popover: var(--shadow-popover);
   --shadow-modal: var(--shadow-modal);
 }
 
 /* Preserve the original Boundless palette across all Tailwind layers. */
 @theme static {
+  /* Page-level layers, lowest first. Smaller z values stay local to a component. */
+  --z-index-to-top: 55;
+  --z-index-header: 60;
+  --z-index-app-prompt: 95;
+  --z-index-sync-bar: 860;
+  --z-index-tab-bar: 900;
+  --z-index-drop-zone: 980;
+  --z-index-menu: 1200;
+  --z-index-chapter-index: 1250;
+  --z-index-map-menu: 1300;
+  --z-index-mobile-menu: 2000;
+  --z-index-atlas: 2150;
+  --z-index-dialog: 2200;
+  --z-index-search: 2350;
+  --z-index-dialog-menu: 2400;
+  --z-index-alert: 3000;
+  --z-index-tooltip: 9999;
+  --z-index-confetti: 100000;
+  --z-index-toast: 1000000;
+
   --color-slate-50: #f8fafc;
   --color-slate-100: #f1f5f9;
   --color-slate-200: #e2e8f0;
@@ -393,7 +415,7 @@ html[data-theme='dark'] {
 }
 
 @layer base {
-  @media (max-width: 520px) {
+  @media (max-width: 560px) {
     .rs-main-sec .v2-rf-id > .v2-rf-title {
       flex-basis: 100% !important;
     }

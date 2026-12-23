@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { Button } from '$lib/components/ui/button';
   import { Separator } from '$lib/components/ui/separator';
@@ -8,28 +9,24 @@
 
   const lang = $derived(getLang());
 
-  const w = () => window as any;
-
   // Footer is the single home for the guide’s About pages; every other page lives in the header / tab bar.
   function goView(view: 'methodology' | 'credits' | 'features', target?: string) {
-    if (typeof w().setGuideView === 'function') {
-      w().setGuideView(view, target);
-    }
+    guideWindow().setGuideView?.(view, target);
   }
 
   function prewarmMethodology() {
-    if (typeof w().__bb2EnsureMethodology === 'function') {
-      w()
-        .__bb2EnsureMethodology()
-        .catch?.(() => {});
+    if (guideWindow().__bb2EnsureMethodology) {
+      guideWindow()
+        .__bb2EnsureMethodology?.()
+        .catch(() => {});
     }
   }
 
   function prewarmCredits() {
-    if (typeof w().__bb2EnsureCredits === 'function') {
-      w()
-        .__bb2EnsureCredits()
-        .catch?.(() => {});
+    if (guideWindow().__bb2EnsureCredits) {
+      guideWindow()
+        .__bb2EnsureCredits?.()
+        .catch(() => {});
     }
   }
 </script>

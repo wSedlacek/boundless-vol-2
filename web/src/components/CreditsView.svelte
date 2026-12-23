@@ -1,4 +1,5 @@
 <script lang="ts">
+  import '../styles/views/credits.css';
   import { REPOSITORY, REPOSITORY_URL } from '$lib/repository';
   import CreditsHeader from './CreditsHeader.svelte';
   import { followGuideLink, jumpToSection } from '$lib/page-jump';
@@ -293,7 +294,7 @@
                       <div class="cred-card-top">
                         <div class="min-w-0 flex-auto">
                           <h3
-                            class="cred-card-name m-0 text-[14.5px] font-bold text-foreground leading-snug tracking-tight text-balance"
+                            class="cred-card-name m-0 text-[14px] font-bold text-foreground leading-snug tracking-tight text-balance"
                           >
                             {entry.name}
                           </h3>

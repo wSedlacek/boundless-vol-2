@@ -1,6 +1,7 @@
 import { lockBodyScroll, unlockBodyScroll } from './modal-scroll';
 import { createFocusTrap } from 'focus-trap';
 import { isHtmlElement } from './dom-guards';
+import { announceDialog } from './native-dialog';
 
 // Keep the map's document-level Escape handler from cancelling native dialog dismissal.
 function containEscape(event: KeyboardEvent) {
@@ -28,6 +29,7 @@ export function showGuideDialog(dialog: HTMLDialogElement): () => void {
   } else {
     release = openStandalone(dialog);
   }
+  announceDialog();
   return () => {
     dialog.close();
     release?.();

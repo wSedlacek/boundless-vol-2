@@ -214,7 +214,7 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(css).toContain('.gm-main flex-auto min-h-0 flex flex-col overflow-hidden overscroll-none');
     expect(css).toContain('.gm-body [padding:18px_20px_22px] overflow-y-auto overflow-x-hidden overscroll-none');
     expect(css).toContain(
-      '.gm-foot hidden shrink-0 [border-top:1px_solid_#cbd5e1] bg-slate-50 touch-none overscroll-none',
+      '.gm-foot hidden shrink-0 [border-top:1px_solid_var(--color-slate-300)] bg-slate-50 touch-none overscroll-none',
     );
     expect(css).toContain(
       '.guide-modal[data-mtype="dex"] .gm-main block overflow-y-auto overflow-x-hidden overscroll-none',
@@ -301,10 +301,10 @@ describe('modal-scroll boundary & overscroll guard', () => {
     const baseCss = utilityList(baseRules);
     const toast = readFileSync(resolve(import.meta.dirname, '../src/components/Toast.svelte'), 'utf8');
     const darkCss = utilityList(darkRules);
-    const indexHtml = readFileSync(resolve(import.meta.dirname, '../index.html'), 'utf8');
+    const bootHead = readFileSync(resolve(import.meta.dirname, '../src/boot/head.ts'), 'utf8');
 
     // Touch / unknown pointers: never dock FABs, toasts, or LiveSync to the bottom edge.
-    expect(mobileCss).toContain('@media (max-width: 720px), (hover: none) and (pointer: coarse)');
+    expect(mobileCss).toContain('@media (max-width: 760px), (hover: none) and (pointer: coarse)');
     expect(mobileCss).toContain('.btt-btn hidden!');
     expect(baseCss).toContain('top-[calc(var(--topbar-h,_128px)_+_8px)] bottom-auto');
     expect(toast).toContain('calc(var(--topbar-h, 128px) + var(--toast-gap, 10px))');
@@ -314,15 +314,15 @@ describe('modal-scroll boundary & overscroll guard', () => {
     expect(toast).toContain('(hover: hover) and (pointer: fine)');
 
     // Desktop gutters keep the same black backing through boot and scrolling.
-    expect(indexHtml).toContain("style.backgroundColor = eff === 'dark' ? '#000' : '#eae6dc'");
-    expect(baseCss).toContain('[--page-bg:#000]');
+    expect(bootHead).toContain("style.backgroundColor = theme === 'dark' ? '#000' : '#eae6dc'");
+    expect(darkCss).toContain('[--page-bg:#050507]');
     expect(mobileCss).toContain('[--page-bg:#09090b]');
     // Dark canvas == theme-color (#09090b) so a solid Safari bar cannot drift off-canvas.
     expect(darkCss).toContain('[--paper:#09090b]');
     expect(darkCss).toContain('html[data-theme="dark"] .page-shell bg-background');
     expect(mobileCss).toContain('html[data-theme="dark"] body bg-zinc-950');
     expect(darkCss).not.toMatch(/--paper:#070709/);
-    expect(indexHtml).toContain("mtc.setAttribute('content', eff === 'dark' ? '#09090b' : '#eae6dc')");
-    expect(indexHtml).not.toContain('#070709');
+    expect(bootHead).toContain("setAttribute('content', theme === 'dark' ? '#09090b' : '#eae6dc')");
+    expect(bootHead).not.toContain('#070709');
   });
 });

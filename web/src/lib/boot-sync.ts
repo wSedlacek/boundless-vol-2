@@ -39,7 +39,7 @@ export function prepareBootIntroHtml(rawHtml: string) {
 
   const dRaw = document.documentElement.dataset['diff'];
   const d = dRaw === 'easy' || dRaw === 'challenge' ? dRaw : 'normal';
-  const isMob = Boolean(window.matchMedia && window.matchMedia('(max-width: 720px)').matches);
+  const isMob = Boolean(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
   const cards = [...root.querySelectorAll<HTMLElement>('.diff-card[data-diff-card]')];
   cards.forEach((card) => {
     const on = card.dataset['diffCard'] === d;

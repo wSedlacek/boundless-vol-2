@@ -10,6 +10,7 @@ import struct
 from collections import defaultdict
 
 from tools.guide.guide_constants import js_str_attr
+from tools.species_ids import ROM_SPECIES_EXT_FIRST, SpeciesIds
 
 
 # Exact National Dex Special Pokémon categories (Gen 1–9)
@@ -157,7 +158,7 @@ def build_profile_datasets(
     dex_json_records: list[dict],
     mega_form_by_sp_item: dict,
     read_personal,
-    get_personal_entry_idx,
+    personal_index_for,
     norm_key,
     item_img_tag,
     mon_img_tag,
@@ -212,15 +213,7 @@ def build_profile_datasets(
         if ez_m >= 0 and m.get('title'):
             enc_to_rom_name[ez_m] = m['title']
 
-    # Build exact 1:1 bijection between BB2 internal species IDs (1..649, 710..1085) and National Dex IDs (1..1025)
-    # up front so zoneDex, enc_zones_by_sp (wild held items), megaStones, and save-sync all share National Dex IDs.
-    sid_to_nat: dict[int, int] = {i: i for i in range(1, 650)}
-    for rec_d in (dex_json_records or []):
-        rs_i = int(rec_d.get('i') or 0)
-        nd_d = int(rec_d.get('d') or 0)
-        fm_d = int(rec_d.get('f') or 0)
-        if fm_d == 0 and rs_i > 0 and nd_d > 0:
-            sid_to_nat[rs_i] = nd_d
+    species_ids = SpeciesIds.load()
 
     # 2. Zone Recommender dataset: decode directly from compiled a/1/2/7 using active rate bytes & real season count
     n127 = ndspy.narc.NARC(rom_rx.files[rom_rx.filenames.idOf('a/1/2/7')])
@@ -240,7 +233,6 @@ def build_profile_datasets(
             enc_to_zid[ez] = int(m['zid'])
     pf_zone_dex: list[list] = []
     enc_zones_by_sp: dict[int, list[tuple[str, str]]] = defaultdict(list)
-    n_sp_max = len(lut.species_names)
     for loc in enc_all:
         eid = int(loc['enc_id'])
         if eid >= len(n127.files):
@@ -257,7 +249,7 @@ def build_profile_datasets(
         zid_m = enc_to_zid.get(eid)
         anc = f'zone-{zid_m}' if zid_m is not None else f'enc-card-{eid}'
         season_sets: list[list[int]] = []
-        union_sids: set[int] = set()
+        all_seasons: set[int] = set()
         for s_idx in range(4):
             b = min(s_idx, n_s - 1) * 232
             s_ids: set[int] = set()
@@ -266,17 +258,17 @@ def build_profile_datasets(
                     continue
                 for k in range(sl_cnt):
                     sp_raw = struct.unpack_from('<H', raw_e, b + sl_off + k * 4)[0]
-                    sid_w = sp_raw & 0x7FF
-                    nat_w = sid_to_nat.get(sid_w, 0) if 1 <= sid_w < n_sp_max else 0
-                    if 1 <= nat_w <= 1025:
-                        s_ids.add(nat_w)
-                        union_sids.add(nat_w)
+                    rom_species_w = sp_raw & 0x7FF
+                    if rom_species_w in species_ids:
+                        national_dex = species_ids.to_national_dex(rom_species_w)
+                        s_ids.add(national_dex)
+                        all_seasons.add(national_dex)
             season_sets.append(sorted(s_ids))
-        if union_sids:
+        if all_seasons:
             pf_zone_dex.append([eid, znm, anc, season_sets])
-            for sw in union_sids:
-                if len(enc_zones_by_sp[sw]) < 6:
-                    enc_zones_by_sp[sw].append((znm, anc))
+            for national_dex in all_seasons:
+                if len(enc_zones_by_sp[national_dex]) < 6:
+                    enc_zones_by_sp[national_dex].append((znm, anc))
 
     # 3. Item ID -> [name, norm_key] & Mega/G-Max Stone ID -> [speciesId, formIdx, isGmax, stoneName]
     pf_items_by_id: dict[str, list[str]] = {}
@@ -285,16 +277,15 @@ def build_profile_datasets(
         if inm and inm not in ('???', '-----', '-'):
             pf_items_by_id[str(iid)] = [inm, norm_key(inm)]
 
-    pidx_by_sp_fm = {(r['d'], r['f']): r for r in dex_json_records}
+    record_by_national_form = {(r['d'], r['f']): r for r in dex_json_records}
     pf_mega_stones: dict[str, list] = {}
-    for (sid_m, iid_m), fm_m in mega_form_by_sp_item.items():
-        nat_m = sid_to_nat.get(int(sid_m), 0)
-        assert 1 <= nat_m <= 1025, f'Mega stone {iid_m} internal sid {sid_m} missing National Dex mapping'
-        rec_m = pidx_by_sp_fm.get((nat_m, int(fm_m)))
+    for (rom_species_m, iid_m), fm_m in mega_form_by_sp_item.items():
+        national_dex_m = species_ids.to_national_dex(int(rom_species_m))
+        rec_m = record_by_national_form.get((national_dex_m, int(fm_m)))
         disp_m = rec_m['n'] if rec_m else ''
         snm = lut.item_names[iid_m] if 0 <= iid_m < len(lut.item_names) else f'Item #{iid_m}'
         is_gmax = 1 if (snm.endswith(' G') or disp_m.endswith(' G') or 'G-Max' in disp_m or 'Gigantamax' in disp_m) else 0
-        pf_mega_stones[str(int(iid_m))] = [nat_m, int(fm_m), is_gmax, snm]
+        pf_mega_stones[str(int(iid_m))] = [national_dex_m, int(fm_m), is_gmax, snm]
 
     # 4. Ability ID -> Name list
     pf_abilities = [(nm or '').strip() for nm in lut.ability_names]
@@ -304,14 +295,14 @@ def build_profile_datasets(
     for r in dex_json_records:
         if r['f'] != 0 or r['m']:
             continue
-        sid_h = int(r['d'])
-        zones_h = enc_zones_by_sp.get(sid_h)
+        national_dex_h = int(r['d'])
+        zones_h = enc_zones_by_sp.get(national_dex_h)
         if not zones_h:
             continue
-        pidx_h = int(r['i'])
-        if pidx_h >= len(n016_rx.files):
+        personal_index_h = int(r['i'])
+        if personal_index_h >= len(n016_rx.files):
             continue
-        raw_p_h = bytes(n016_rx.files[pidx_h])
+        raw_p_h = bytes(n016_rx.files[personal_index_h])
         if len(raw_p_h) < 18:
             continue
         i1, i2, i3 = struct.unpack_from('<HHH', raw_p_h, 12)
@@ -326,7 +317,7 @@ def build_profile_datasets(
             if i3 > 0:
                 slots_found[i3] = max(slots_found.get(i3, 0), 1)
         for item_id_h, pct_h in slots_found.items():
-            wh_by_item[item_id_h].append((pidx_h, sid_h, r['n'], pct_h, zones_h))
+            wh_by_item[item_id_h].append((personal_index_h, national_dex_h, r['n'], pct_h, zones_h))
 
     wh_rows_html: list[str] = []
     for item_id_h in sorted(wh_by_item.keys(), key=lambda k: (lut.item_names[k] if k < len(lut.item_names) else '').lower()):
@@ -337,14 +328,14 @@ def build_profile_datasets(
         referenced_items_norm.add(ik_h)
         holders = sorted(wh_by_item[item_id_h], key=lambda x: (-x[3], x[1]))
         holder_chips = []
-        for pidx_h, sid_h, mnm_h, pct_h, zones_h in holders[:8]:
+        for personal_index_h, national_dex_h, mnm_h, pct_h, zones_h in holders[:8]:
             ce_txt = '60%' if pct_h == 50 else ('20%' if pct_h == 5 else ('5%' if pct_h == 1 else '100%'))
             z_links = ', '.join(
                 f'<a class="wh-zlink" href="#{html.escape(za)}">{html.escape(zn)}</a>'
                 for zn, za in zones_h[:2]
             )
             holder_chips.append(
-                f'<span class="wh-mon-chip" data-dex="{pidx_h}">'
+                f'<span class="wh-mon-chip" data-dex="{personal_index_h}">'
                 f'<b>{html.escape(mnm_h)}</b> <span class="wh-pct" title="With Compound Eyes: {ce_txt}">{pct_h}%</span>'
                 f'<span class="wh-zwrap"> ({z_links})</span></span>'
             )
@@ -433,7 +424,7 @@ def build_profile_datasets(
             if nk_i and nk_i not in item_norm_to_id:
                 item_norm_to_id[nk_i] = iid
 
-    # Map normalized species display names -> (natDexId, formIdx) using the already-built sid_to_nat bijection
+    # Map normalized species display names -> (national_dex, formIdx) 
     name_norm_to_sf: dict[str, tuple[int, int]] = {}
     for rec_d in (dex_json_records or []):
         nd_d = int(rec_d.get('d') or 0)
@@ -459,12 +450,10 @@ def build_profile_datasets(
         ('hisuianzorua', (570, 1)),
     ):
         name_norm_to_sf[_alias_nm] = _alias_sf
-    for rsid_s in range(710, min(1086, len(lut.species_names))):
-        if rsid_s in sid_to_nat:
-            nk_r = norm_key(lut.species_names[rsid_s])
-            if nk_r and nk_r not in name_norm_to_sf:
-                name_norm_to_sf[nk_r] = (sid_to_nat[rsid_s], 0)
-    sid_to_nat_arr = [int(sid_to_nat.get(710 + k, 0)) for k in range(376)]
+    for rom_species_s in species_ids:
+        nk_r = norm_key(lut.species_names[rom_species_s])
+        if rom_species_s >= ROM_SPECIES_EXT_FIRST and nk_r:
+            name_norm_to_sf.setdefault(nk_r, (species_ids.to_national_dex(rom_species_s), 0))
 
     flag_to_trk: dict[str, list[list[str]]] = defaultdict(list)
     var_to_trk: dict[str, list[list]] = defaultdict(list)  # varId -> [[minVal, trk, label], ...]
@@ -819,11 +808,9 @@ def build_profile_datasets(
         if tk.startswith('leg:'):
             m_leg = re.match(r'^leg:(\d+)_(\d+)_', tk)
             if m_leg:
-                rsid_l, lfm = int(m_leg.group(1)), int(m_leg.group(2))
-                nat_l = sid_to_nat.get(rsid_l, rsid_l if 1 <= rsid_l <= 1025 else 0)
-                if nat_l > 0:
-                    sp_nm_l = lut.species_names[rsid_l] if rsid_l < len(lut.species_names) else f'#{nat_l}'
-                    _add_pair(sp_to_trk, f'{nat_l}-{lfm}' if lfm else str(nat_l), tk, sp_nm_l)
+                rom_species_l, lfm = int(m_leg.group(1)), int(m_leg.group(2))
+                national_dex = species_ids.to_national_dex(rom_species_l)
+                _add_pair(sp_to_trk, f'{national_dex}-{lfm}' if lfm else str(national_dex), tk, lut.species_names[rom_species_l])
         elif tk.startswith('gift:'):
             if tk == 'gift:choice:unova-starter':
                 starter_trk.append([tk, 'Unova Starter Gift'])
@@ -974,7 +961,7 @@ def build_profile_datasets(
         'itemsById': pf_items_by_id,
         'megaStones': pf_mega_stones,
         'abilities': pf_abilities,
-        'sidToNat': sid_to_nat_arr,
+        'sidToNat': species_ids.ext_national_dex,
         'special': {
             'legend': sorted(LEGENDARY_IDS),
             'mythical': sorted(MYTHICAL_IDS),

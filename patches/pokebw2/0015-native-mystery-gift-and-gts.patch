@@ -65,7 +65,7 @@ index 4d60a8127f..e86c5854c3 100644
      }
 diff --git a/include/system/online_game.h b/include/system/online_game.h
 new file mode 100644
-index 0000000000..051146a718
+index 0000000000..527ad5897e
 --- /dev/null
 +++ b/include/system/online_game.h
 @@ -0,0 +1,30 @@
@@ -81,7 +81,7 @@ index 0000000000..051146a718
 +
 +/* Weak Boundless capability hooks (overridden in compat/boundless-b2/src/bb2_online.c). */
 +u16 OnlineExt_MaxSpecies(void);
-+u16 OnlineExt_ResolveSpecies(u16 species);
++u16 OnlineExt_NationalDexToRomSpecies(u16 nationalDex);
 +u16 OnlineExt_MaxItem(void);
 +u16 OnlineExt_MaxMove(void);
 +
@@ -546,7 +546,7 @@ index d536f2c6eb..79f99c2ba4 100644
              ret = MysteryNet_GetRecvData(work->net, &work->recv, sizeof(work->recv));
              if (ret == MYSTERY_NET_RECV_OK) {
 diff --git a/src/app/unova_link/unova_link_cygnus_flow.c b/src/app/unova_link/unova_link_cygnus_flow.c
-index 217579efe0..4240ee2d54 100644
+index 217579efe0..d1f086be57 100644
 --- a/src/app/unova_link/unova_link_cygnus_flow.c
 +++ b/src/app/unova_link/unova_link_cygnus_flow.c
 @@ -42,6 +42,11 @@
@@ -674,7 +674,7 @@ index 217579efe0..4240ee2d54 100644
          form = words[i] >> 8;
          sex = words[i];
 +#if defined(SDK_PORT_3DS)
-+        species = OnlineExt_ResolveSpecies(species);
++        species = OnlineExt_NationalDexToRomSpecies(species);
 +        if (species > 0 && species <= OnlineExt_MaxSpecies()) {
 +            PersonalData *pd = PML_PersonalLoad(species, 0, heapId);
 +            u32 sr = PML_PersonalGetParam(pd, PERSONAL_SEX_RATIO);
@@ -818,7 +818,7 @@ index fe1d00d60d..878a93e1e8 100644
      return FALSE;
 diff --git a/src/system/online_game.c b/src/system/online_game.c
 new file mode 100644
-index 0000000000..8e5aba4501
+index 0000000000..e26219c54d
 --- /dev/null
 +++ b/src/system/online_game.c
 @@ -0,0 +1,295 @@
@@ -848,8 +848,8 @@ index 0000000000..8e5aba4501
 +    return 649u;
 +}
 +
-+__attribute__((weak)) u16 OnlineExt_ResolveSpecies(u16 species) {
-+    return species;
++__attribute__((weak)) u16 OnlineExt_NationalDexToRomSpecies(u16 nationalDex) {
++    return nationalDex;
 +}
 +
 +__attribute__((weak)) u16 OnlineExt_MaxItem(void) {
@@ -944,7 +944,7 @@ index 0000000000..8e5aba4501
 +            for (i = 0; i < 4u; i++) {
 +                p->moves[i] = gift->moves[i];
 +            }
-+            p->species = OnlineExt_ResolveSpecies(gift->species);
++            p->species = OnlineExt_NationalDexToRomSpecies(gift->species);
 +            p->form = gift->form;
 +            p->language = gift->language; /* 0 = match receiver, 1 = JPN (Masuda), etc. */
 +            p->nickname[0] = 0xFFFFu;

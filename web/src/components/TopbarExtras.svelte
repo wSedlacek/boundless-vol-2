@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import BrandEmblem from '$lib/components/layout/BrandEmblem.svelte';
   import { STORAGE_KEYS, readStored } from '../lib/storage';
   import TopbarShortcut from '$lib/components/layout/TopbarShortcut.svelte';
@@ -22,7 +23,7 @@
   import * as Popover from '$lib/components/ui/popover';
 
   interface MiniPartyMon {
-    pidx: number;
+    personalIndex: number;
     name: string;
     level: number;
     gender?: number;
@@ -196,8 +197,6 @@
     }
   }
 
-  const w = () => window as any;
-
   function onSummary(ev: Event) {
     const { detail } = ev as CustomEvent<MiniProfileSummary>;
 
@@ -214,20 +213,16 @@
 
   function openWalkthrough() {
     closePopovers();
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
 
-    if (typeof w().setGuideView === 'function') {
-      w().setGuideView('guide', appState.view === 'guide' ? 'top' : undefined);
-    }
+    guideWindow().setGuideView?.('guide', appState.view === 'guide' ? 'top' : undefined);
   }
 
   function openProfile(pageId: ToolPageId) {
     closePopovers();
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
 
-    if (typeof w().setGuideView === 'function') {
-      w().setGuideView('profile', pageId);
-    }
+    guideWindow().setGuideView?.('profile', pageId);
   }
 
   const aboutPages = [
@@ -256,51 +251,45 @@
 
   function openInfoPage(view: (typeof aboutPages)[number]['view']) {
     closePopovers();
-    w().closeAllTopMenus?.();
-    if (typeof w().setGuideView === 'function') {
-      w().setGuideView(view);
-    }
+    guideWindow().closeAllTopMenus?.();
+    guideWindow().setGuideView?.(view);
   }
 
   function selectEdition(ed: 'vol2' | 'vol3') {
     closePopovers();
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
     void setGuideEdition(ed);
   }
 
   function openPatcher() {
     closePopovers();
-    w().closeAllTopMenus?.();
+    guideWindow().closeAllTopMenus?.();
 
-    if (typeof w().togglePatcherView === 'function') {
-      w().togglePatcherView();
-    } else if (typeof w().setGuideView === 'function') {
-      w().setGuideView('patcher');
+    if (guideWindow().togglePatcherView) {
+      guideWindow().togglePatcherView?.();
+    } else {
+      guideWindow().setGuideView?.('patcher');
     }
   }
 
   function selectTheme(mode: 'system' | 'light' | 'dark') {
-    if (typeof w().setThemeMode === 'function') {
-      w().setThemeMode(mode);
-    }
+    guideWindow().setThemeMode?.(mode);
   }
 
   function openRefPage(pageId: string) {
     appState.refOpen = false;
     closePopovers();
-    w().closeAllTopMenus?.();
-    if (typeof w().setGuideView === 'function') {
-      w().setGuideView('ref', pageId);
-    }
+    guideWindow().closeAllTopMenus?.();
+    guideWindow().setGuideView?.('ref', pageId);
   }
 
   function openWorldMap() {
     closePopovers();
-    w().closeAllTopMenus?.();
-    if (typeof w().openWorldMapModal === 'function') {
-      w().openWorldMapModal();
-    } else if (typeof w().setGuideView === 'function') {
-      w().setGuideView('map');
+    guideWindow().closeAllTopMenus?.();
+    if (guideWindow().openWorldMapModal) {
+      guideWindow().openWorldMapModal?.();
+    } else {
+      guideWindow().setGuideView?.('map');
     }
   }
 
@@ -361,10 +350,10 @@
               class="qx-tp-slot relative"
               onclick={() => {
                 closePopovers();
-                if (typeof w().pfOpenPartyMonDetails === 'function') {
-                  w().pfOpenPartyMonDetails(slot);
+                if (guideWindow().pfOpenPartyMonDetails) {
+                  guideWindow().pfOpenPartyMonDetails?.(slot);
                 } else {
-                  w().openDexModal?.(mon.pidx);
+                  guideWindow().openDexModal?.(mon.personalIndex);
                 }
               }}
               title="Inspect {mon.name}{formatGenderSuffix(mon.gender)} (Lv {mon.level})"
@@ -455,7 +444,7 @@
         <span class="qx-tab-short">{t('search.cat.section', 'Guide')}</span>
       </Button>
 
-      <TopbarShortcut target="dex" onclick={() => w().toggleDexView?.()} />
+      <TopbarShortcut target="dex" onclick={() => guideWindow().toggleDexView?.()} />
       <Button
         variant="ghost"
         size="auto"
@@ -1024,12 +1013,12 @@
   }
 
   :global(#site-header:has(.qx-mob-fullscreen)) {
-    z-index: 2000 !important;
+    z-index: var(--z-index-mobile-menu) !important;
   }
   :global(.qx-mob-fullscreen) {
     position: fixed !important;
     inset: 0 !important;
-    z-index: 2000 !important;
+    z-index: var(--z-index-mobile-menu) !important;
     width: 100vw !important;
     height: 100dvh !important;
     max-width: none !important;

@@ -1,7 +1,7 @@
 """Export the same trilogy sets used by the game into the guide's trainer slots."""
 import json
 
-from tools.vol2.vol2_lib import challenge_team, get_personal_entry_idx
+from tools.vol2.vol2_lib import challenge_team, personal_index_for
 from tools.vol3.teams import DATA, campaign_trainers
 
 
@@ -17,12 +17,12 @@ def export_teams(lookup, personal, mega_forms, mega_abilities, spread, gender):
     records = {}
     for tid, trainer in teams.items():
         for slot, mon in enumerate(trainer['pokemon']):
-            sid = lookup.species_id(mon['species'])
+            rom_species = lookup.rom_species(mon['species'])
             form = mon.get('form', 0)
             item = mon.get('item') or ''
-            pair = sid, lookup.item_id(item) if item else 0
-            idx = get_personal_entry_idx(personal, sid, mega_forms.get(pair, form))
-            stats = spread(tid, slot, mon, sid, form, item)
+            pair = rom_species, lookup.item_id(item) if item else 0
+            idx = personal_index_for(personal, rom_species, mega_forms.get(pair, form))
+            stats = spread(tid, slot, mon, rom_species, form, item)
             row = dict(i=idx, lv=mon['level'], g=gender(tid, slot, idx),
                        ab=mega_abilities.get(pair, mon.get('ability', '')), it=item,
                        mvs=[lookup.move_id(m) for m in mon['moves']], bs=stats['bases'],
@@ -30,7 +30,7 @@ def export_teams(lookup, personal, mega_forms, mega_abilities, spread, gender):
                        nat=stats['nature'], pi=stats['plus_i'], mi=stats['minus_i'],
                        iv=stats['ivs'], ev=stats['evs'], sh=int(stats['is_shiny']))
             if stats['is_mega']:
-                row['preMegaSpe'] = personal.files[get_personal_entry_idx(personal, sid, form)][3]
+                row['preMegaSpe'] = personal.files[personal_index_for(personal, rom_species, form)][3]
             if trainer.get('challenge') and tid == trainer['id']:
                 alt = trainer['challenge']['sets'][slot]
                 row['challenge'] = dict(it=alt['item'] or '', mvs=[lookup.move_id(m) for m in alt['moves']])

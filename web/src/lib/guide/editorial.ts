@@ -4,7 +4,7 @@ import { esc } from '../assets';
 import { ITEMS_DB, MOVES } from '../data';
 import { isElement } from '../dom-guards';
 import {
-  DEX_EDITORIAL_ART,
+  ART_BY_NATIONAL_DEX,
   RIVAL_STARTER_MATCHUPS,
   TRAINER_PORTRAIT_ART,
   getEditorialArtUrl,
@@ -63,12 +63,12 @@ export interface EditorialScoutingContext {
 
 export function resolveDexEditorialArt(p: { readonly d?: number; readonly s?: string }): EditorialArtEntry | undefined {
   if (p.s === '646_f2') {
-    return DEX_EDITORIAL_ART[10_022];
+    return ART_BY_NATIONAL_DEX[10_022];
   }
   if (p.s === '646_f1') {
-    return DEX_EDITORIAL_ART[10_023];
+    return ART_BY_NATIONAL_DEX[10_023];
   }
-  return typeof p.d === 'number' ? DEX_EDITORIAL_ART[p.d] : undefined;
+  return typeof p.d === 'number' ? ART_BY_NATIONAL_DEX[p.d] : undefined;
 }
 
 export function buildDexEditorialArtToggleHtml(art: EditorialArtEntry | undefined): string {

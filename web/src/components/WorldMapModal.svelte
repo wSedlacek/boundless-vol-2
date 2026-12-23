@@ -1,4 +1,6 @@
 <script lang="ts">
+  import '../styles/views/map.css';
+  import { guideWindow } from '$lib/guide/guide-window';
   import CloseButton from '$lib/components/ui/button/close-button.svelte';
   import MapStaticList from '$lib/components/guide/MapStaticList.svelte';
   import { staticUnlock } from '$lib/guide/static-unlock';
@@ -66,7 +68,7 @@
   const isPage = $derived(mode === 'page');
 
   // Phones get the /map page instead of the modal
-  const MOBILE_MQ = '(max-width: 720px)';
+  const MOBILE_MQ = '(max-width: 760px)';
 
   let modalOpen = $state(false);
   const open = $derived(isPage ? appState.view === 'map' : modalOpen);
@@ -163,8 +165,6 @@
     };
   };
 
-  const w = () => window as any;
-
   let viewportLocked = false;
 
   function openMap(initialRegion?: GuideMap) {
@@ -187,7 +187,7 @@
         appState.mapRegion = initialRegion;
       }
 
-      w().setGuideView?.('map');
+      guideWindow().setGuideView?.('map');
 
       return;
     }
@@ -321,11 +321,13 @@
     }
   }
 
+  $effect(() => (modalContentEl ? guideWindow().holdMapScroll?.() : undefined));
+
   onMount(() => {
     if (!isPage) {
-      w().openWorldMapModal = openMap;
+      guideWindow().openWorldMapModal = openMap;
       // A guide jump needs its own scroll position before the next paint.
-      w().closeWorldMapModal = () => {
+      guideWindow().closeWorldMapModal = () => {
         closeMap();
         releaseMapViewport();
       };
@@ -371,7 +373,7 @@
 
   function getCaughtSpeciesSet(): Set<number> {
     void appState.trkVersion;
-    const pfApi = w().BB2Profile;
+    const pfApi = guideWindow().BB2Profile;
 
     if (pfApi && typeof pfApi.getProgressBreakdown === 'function') {
       const pb = pfApi.getProgressBreakdown();
@@ -406,7 +408,7 @@
         if (bw1) {
           return isTrk(trainerProgressEntry(tid).key);
         }
-        const tk = typeof w().trkKeyForTid === 'function' ? w().trkKeyForTid(Number(tid)) : `tr:${tid}`;
+        const tk = guideWindow().trkKeyForTid?.(Number(tid)) ?? `tr:${tid}`;
 
         return isTrk(tk) || isTrk(`tr:${tid}`);
       }).length + battles.filter((entry) => isTrk(entry.track)).length;
@@ -463,7 +465,7 @@
   );
 
   function openStatic(st: MapStatic) {
-    const api = w();
+    const api = guideWindow();
     const title = st.legendary ? 'Legendary Static' : 'Static Encounter';
     if (typeof api.openStaticEncounterModal === 'function') {
       api.openStaticEncounterModal(st.i, {
@@ -572,10 +574,10 @@
     const meta = MAPS_META[key];
     closeMap();
     releaseMapViewport();
-    if (meta?.int && typeof w().openInteriorMap === 'function') {
-      w().openInteriorMap(Number(key));
-    } else if (typeof w().openAtlasZoomByZid === 'function') {
-      w().openAtlasZoomByZid(Number(key), '');
+    if (meta?.int && guideWindow().openInteriorMap) {
+      guideWindow().openInteriorMap?.(Number(key));
+    } else {
+      guideWindow().openAtlasZoomByZid?.(Number(key), '');
     }
   }
 
@@ -665,7 +667,7 @@
     closeMap();
     releaseMapViewport();
 
-    w().jumpToGuideAnchor?.(anchor);
+    guideWindow().jumpToGuideAnchor?.(anchor);
   }
 
   // ── In-game Town Map hit grid + red selected state ─────────────────────────
@@ -1399,7 +1401,7 @@
       onclick={(e) => {
         e.stopPropagation();
         if (selectedNode?.id === rp.node.id) {
-          w().lsFocusPeerOnMap?.(rp.peer.id);
+          guideWindow().lsFocusPeerOnMap?.(rp.peer.id);
         } else {
           selectNode(rp.node);
         }
@@ -1472,10 +1474,10 @@
     class="wm-hdr flex flex-row items-center justify-between gap-4 shrink-0 h-[48px] min-h-[48px] px-4 border-b border-border bg-card"
   >
     <div class="wm-hdr-left flex items-center self-stretch gap-3 min-w-0">
-      <h2 class="wm-hdr-title shrink-0 m-0 max-[720px]:sr-only" id="wm-title">
+      <h2 class="wm-hdr-title shrink-0 m-0 max-tablet:sr-only" id="wm-title">
         {t('map.titleShort', 'World Map')}
       </h2>
-      <span class="wm-hdr-sep h-4 w-px bg-border shrink-0 max-[720px]:hidden" aria-hidden="true"></span>
+      <span class="wm-hdr-sep h-4 w-px bg-border shrink-0 max-tablet:hidden" aria-hidden="true"></span>
       <div
         class={[
           'wm-hdr-tabs-wrap flex items-stretch self-stretch',
@@ -1555,7 +1557,7 @@
   {/if}
   <div class={['wm-body', { 'opacity-0': preparing, 'transition-opacity': !preparing }]} inert={preparing}>
     <!-- Left Atlas Stage -->
-    <div class="flex flex-col min-h-0 min-w-0 [@media(max-width:720px)]:contents">
+    <div class="flex flex-col min-h-0 min-w-0 max-tablet:contents">
       <div
         class="wm-stage relative isolate overflow-hidden flex flex-1 flex-col min-h-0 min-w-0 bg-[#050507]"
         style:--wm-ar={STAGE_AR}
@@ -1962,7 +1964,7 @@
                     type="button"
                     class="wm-here-badge wm-peer-badge"
                     style:--pin-color={rp.peer.color}
-                    onclick={() => w().lsFocusPeerOnMap?.(rp.peer.id)}
+                    onclick={() => guideWindow().lsFocusPeerOnMap?.(rp.peer.id)}
                     title="Open zoomed map for {rp.peer.label}"
                   >
                     <i aria-hidden="true"></i>
@@ -2968,7 +2970,7 @@
     }
 
     :global(.wm-dr-hdr h3) {
-      font-size: 15.5px !important;
+      font-size: 15px !important;
       line-height: 1.2 !important;
     }
 
@@ -2991,7 +2993,7 @@
     }
 
     :global(.wm-kpi span) {
-      font-size: 8.5px !important;
+      font-size: 9px !important;
       letter-spacing: 0.06em !important;
     }
 
@@ -3015,7 +3017,7 @@
     }
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     :global(.wm-modal .wm-walk-btn[data-kbd]::after) {
       display: none !important;
       content: none !important;

@@ -2,7 +2,7 @@ import { pathForRoute, parseLocation } from '../src/lib/router';
 import { utilityList } from './tailwind';
 import baseRules from '../tailwind/base-topbar.ts';
 import mobRules from '../tailwind/mobile.ts';
-import cssRules from '../tailwind/credits.ts';
+import { rules as cssRules } from '../tailwind/views/credits.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'bun:test';
@@ -269,7 +269,7 @@ describe('Credits & Attributions completeness', () => {
     const layoutSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/routes/layout.svelte'), 'utf8');
     const footerSvelte = fs.readFileSync(path.join(WEB_ROOT, 'src/components/Footer.svelte'), 'utf8');
     const guideEngine = readGuideEngineSource();
-    const indexHtml = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf8');
+    const bootHead = fs.readFileSync(path.join(WEB_ROOT, 'src/boot/head.ts'), 'utf8');
     const mainTs = fs.readFileSync(path.join(WEB_ROOT, 'src/main.ts'), 'utf8');
     const baseCss = utilityList(baseRules);
     const mobCss = utilityList(mobRules);
@@ -282,8 +282,7 @@ describe('Credits & Attributions completeness', () => {
     expect(guideEngine).toContain("id.startsWith('credits-')");
     expect(guideEngine).toContain("next === 'credits'");
     expect(guideEngine).toContain('currentRoute()');
-    expect(indexHtml).not.toContain("h === 'vol-credits'");
-    expect(indexHtml).toContain("pathHead === 'credits'");
+    expect(bootHead).toMatch(/PAGES = new Set\(\[.*'credits'/);
     expect(mainTs).toContain('currentRoute()');
     expect(pathForRoute({ view: 'credits' })).toBe('/credits');
     expect(parseLocation({ pathname: '/credits', hash: '', search: '' }).view).toBe('credits');

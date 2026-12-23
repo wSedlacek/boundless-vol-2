@@ -552,7 +552,7 @@ int main(void)
         self.assertIn('form: 2,', gift_block)
         self.assertIn('ability_type: 0,', gift_block)
 
-        # 2. Boundless OnlineExt_ResolveSpecies & OnlineExt_MaxSpecies host compile check
+        # 2. Boundless OnlineExt_NationalDexToRomSpecies & OnlineExt_MaxSpecies host compile check
         bb2_src_dir = ROOT / 'compat/boundless-b2/src'
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
@@ -562,27 +562,27 @@ int main(void)
 #include <stdint.h>
 
 extern uint16_t OnlineExt_MaxSpecies(void);
-extern uint16_t OnlineExt_ResolveSpecies(uint16_t species);
-extern uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
+extern uint16_t OnlineExt_NationalDexToRomSpecies(uint16_t species);
+extern uint16_t LiveSyncExt_RomSpeciesToNationalDex(uint16_t species);
 
 int main(void)
 {
     assert(OnlineExt_MaxSpecies() == 1085u);
-    assert(OnlineExt_ResolveSpecies(1u) == 1u);
-    assert(OnlineExt_ResolveSpecies(494u) == 494u);
-    assert(OnlineExt_ResolveSpecies(649u) == 649u);
+    assert(OnlineExt_NationalDexToRomSpecies(1u) == 1u);
+    assert(OnlineExt_NationalDexToRomSpecies(494u) == 494u);
+    assert(OnlineExt_NationalDexToRomSpecies(649u) == 649u);
     /* Greninja (NatDex 658) -> Boundless internal 712 */
-    assert(OnlineExt_ResolveSpecies(658u) == 712u);
+    assert(OnlineExt_NationalDexToRomSpecies(658u) == 712u);
     /* Hoopa (NatDex 720) -> Boundless internal 1065 */
-    assert(OnlineExt_ResolveSpecies(720u) == 1065u);
+    assert(OnlineExt_NationalDexToRomSpecies(720u) == 1065u);
     /* Pecharunt (NatDex 1025) -> Boundless internal 1085 */
-    assert(OnlineExt_ResolveSpecies(1025u) == 1085u);
+    assert(OnlineExt_NationalDexToRomSpecies(1025u) == 1085u);
 
     /* Full 1:1 round-trip over all 376 Gen 6-9 species */
     for (uint16_t nat = 650u; nat <= 1025u; nat++) {
-        uint16_t internal = OnlineExt_ResolveSpecies(nat);
+        uint16_t internal = OnlineExt_NationalDexToRomSpecies(nat);
         assert(internal >= 710u && internal <= 1085u);
-        assert(LiveSyncExt_NormalizeSpecies(internal) == nat);
+        assert(LiveSyncExt_RomSpeciesToNationalDex(internal) == nat);
     }
     return 0;
 }
@@ -613,7 +613,8 @@ uint32_t bb2_get_load_generation(void) { return 0; }
             binary = tmp / 'bb2_online_test'
             subprocess.run(
                 ['cc', '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror',
-                 f'-I{INC}', f'-I{bb2_src_dir}',
+                 f'-I{INC}', f'-I{bb2_src_dir}', f'-I{ROOT / "shared"}',
+                 str(bb2_src_dir / 'bb2_species_ids.c'),
                  str(bb2_src_dir / 'bb2_online.c'),
                  str(bb2_src_dir / 'bb2_livesync.c'),
                  str(stub), str(harness), '-o', str(binary)],

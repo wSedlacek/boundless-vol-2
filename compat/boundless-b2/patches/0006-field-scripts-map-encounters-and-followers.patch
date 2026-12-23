@@ -2761,7 +2761,7 @@ index 9b1304ce97..94dc7fb11f 100644
 +    return FALSE;
  }
 diff --git a/src/field/script/script_command_leaves.c b/src/field/script/script_command_leaves.c
-index 966bed256f..6d3a5cd9f5 100644
+index 966bed256f..ce8d4a1ecb 100644
 --- a/src/field/script/script_command_leaves.c
 +++ b/src/field/script/script_command_leaves.c
 @@ -7,6 +7,9 @@
@@ -2792,7 +2792,7 @@ index 966bed256f..6d3a5cd9f5 100644
          }
 -        if (species > SPECIES_GENESECT) {
 +        if (species > SPECIES_GENESECT &&
-+            !(species >= BB2_EXT_SPECIES_FIRST && species <= BB2_EXT_SPECIES_LAST)) {
++            !rom_species_is_extended(species)) {
              pkm->base.contentBuffer.chunks[0].rawData[0x16] = 0xff;
              pkm->base.contentBuffer.chunks[0].rawData[0x17] = 0xff;
          }

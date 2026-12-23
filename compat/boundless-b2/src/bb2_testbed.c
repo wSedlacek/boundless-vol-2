@@ -7,6 +7,7 @@
  */
 
 #include "bb2_testbed.h"
+#include "bb2_species_ids.h"
 
 #if defined(PORT_DEBUG) && PORT_DEBUG
 
@@ -53,8 +54,6 @@
 #include "bb2_pml.h"
 
 extern GameSystem *GSYS_GetActive(void);
-extern uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
-extern uint16_t bb2_natdex_to_internal_species(uint16_t natdex);
 extern uint8_t LiveSyncExt_GetJohtoBadgeMask(void);
 extern uint8_t LiveSyncExt_GetJohtoLeague(void);
 extern void NitroPort_CardFlush(void);
@@ -191,7 +190,7 @@ enum {
 };
 
 typedef struct TbMonSpec {
-    u16 species;      /* internal species ID */
+    u16 species;      /* romSpecies */
     u8 level;
     u8 form;
     int ability;      /* -1 = default */
@@ -252,11 +251,11 @@ static TbPendingFieldAction sPendingField;
  * Helpers: Species, Status, Style, Pokemon Builder
  * ========================================================================== */
 
-static u16 tb_resolve_species(int rawSpecies, int isInternal)
+static u16 tb_resolve_rom_species(int number, int isRomSpecies)
 {
-    if (rawSpecies <= 0) return 1;
-    if (isInternal) return (u16)rawSpecies;
-    return bb2_natdex_to_internal_species((u16)rawSpecies);
+    if (number <= 0) return 1;
+    if (isRomSpecies) return (u16)number;
+    return bb2_national_dex_to_rom_species((u16)number);
 }
 
 static u32 tb_parse_style(const char *s)
@@ -320,15 +319,15 @@ static void tb_init_mon_spec(TbMonSpec *m)
 static int tb_parse_mon_spec(const char *json, TbMonSpec *m)
 {
     int iv = 0;
-    int internalFlag = 0;
+    int isRomSpecies = 0;
     char sbuf[32] = "";
     char arr[256] = "";
 
     tb_init_mon_spec(m);
     if (json == NULL) return 0;
-    NitroTestbed_JsonGetBool(json, "internal_species", &internalFlag);
+    NitroTestbed_JsonGetBool(json, "internal_species", &isRomSpecies);
     if (NitroTestbed_JsonGetInt(json, "species", &iv)) {
-        m->species = tb_resolve_species(iv, internalFlag);
+        m->species = tb_resolve_rom_species(iv, isRomSpecies);
     }
     if (NitroTestbed_JsonGetInt(json, "level", &iv)) {
         if (iv < 1) iv = 1;
@@ -509,8 +508,8 @@ static void tb_write_party_mon_json(JsonBuf *jb, PartyPkm *pkm, int slot)
 {
     BoxPkm *bp = PokemonParty_GetBoxPkm(pkm);
     BOOL wasEnc = PML_PkmDecrypt(bp);
-    u16 rawSp = (u16)PML_PkmGetParam(bp, PKM_PARAM_SPECIES, NULL);
-    u16 natSp = LiveSyncExt_NormalizeSpecies(rawSp);
+    u16 romSpecies = (u16)PML_PkmGetParam(bp, PKM_PARAM_SPECIES, NULL);
+    u16 nationalDex = bb2_rom_species_to_national_dex(romSpecies);
     u16 nameRaw[16];
     char nick[32];
 
@@ -522,7 +521,7 @@ static void tb_write_party_mon_json(JsonBuf *jb, PartyPkm *pkm, int slot)
                   "\"level\":%u,\"hp\":%u,\"max_hp\":%u,\"status\":%u,"
                   "\"ability\":%u,\"held_item\":%u,\"nature\":%u,\"shiny\":%s,\"egg\":%s,"
                   "\"gender\":%u,\"exp\":%lu,\"friendship\":%u,\"nickname\":",
-              slot, (unsigned)natSp, (unsigned)rawSp,
+              slot, (unsigned)nationalDex, (unsigned)romSpecies,
               (unsigned)PML_PkmGetParam(bp, PKM_PARAM_FORM, NULL),
               (unsigned)PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL),
               (unsigned)PokemonParty_GetParam(pkm, PKM_PARAM_HP, NULL),
@@ -600,7 +599,7 @@ static int tb_bmon_status_code(const BattleMon *bm)
 static void tb_write_battle_mon_json(JsonBuf *jb, const BattleMon *bm)
 {
     int i, firstCond = 1, firstMove = 1, firstDmg = 1;
-    u16 natSp = LiveSyncExt_NormalizeSpecies(bm->core.species);
+    u16 nationalDex = bb2_rom_species_to_national_dex(bm->core.species);
     int st = tb_bmon_status_code(bm);
 
     jb_printf(jb, "{\"mon_id\":%u,\"species\":%u,\"internal_species\":%u,\"form\":%u,"
@@ -610,7 +609,7 @@ static void tb_write_battle_mon_json(JsonBuf *jb, const BattleMon *bm)
                   "\"turns_on_field\":%u,\"previous_move_used\":%u,\"substitute_hp\":%u,"
                   "\"stats\":{\"atk\":%u,\"def\":%u,\"spa\":%u,\"spd\":%u,\"spe\":%u},"
                   "\"stat_stages\":{\"atk\":%d,\"def\":%d,\"spa\":%d,\"spd\":%d,\"spe\":%d,\"acc\":%d,\"eva\":%d},",
-              (unsigned)bm->core.monId, (unsigned)natSp, (unsigned)bm->core.species,
+              (unsigned)bm->core.monId, (unsigned)nationalDex, (unsigned)bm->core.species,
               (unsigned)bm->form, (unsigned)bm->core.level,
               bm->core.appeared ? "true" : "false",
               (unsigned)bm->core.hp, (unsigned)bm->core.maxHP,
@@ -866,7 +865,7 @@ static int tb_cmd_party_set(const char *paramsJson, char *outJson, size_t outCap
         slot = (int)PokemonParty_GetPkmCount(party) - 1;
     }
     snprintf(outJson, outCap, "{\"slot\":%d,\"species\":%u,\"level\":%u,\"party_count\":%lu}",
-             slot, (unsigned)LiveSyncExt_NormalizeSpecies(spec.species),
+             slot, (unsigned)bb2_rom_species_to_national_dex(spec.species),
              (unsigned)spec.level, (unsigned long)PokemonParty_GetPkmCount(party));
     return 0;
 }
@@ -974,7 +973,7 @@ static int tb_cmd_battle_trigger(const char *paramsJson, char *outJson, size_t o
             int lv2 = sPendingField.foes[0].level;
             int fm2 = 0;
             tb_init_mon_spec(&sPendingField.foes[1]);
-            sPendingField.foes[1].species = tb_resolve_species(iv, 0);
+            sPendingField.foes[1].species = tb_resolve_rom_species(iv, 0);
             if (NitroTestbed_JsonGetInt(paramsJson, "level2", &lv2)) sPendingField.foes[1].level = (u8)lv2;
             if (NitroTestbed_JsonGetInt(paramsJson, "form2", &fm2)) sPendingField.foes[1].form = (u8)fm2;
             sPendingField.foeCount = 2;
@@ -983,7 +982,7 @@ static int tb_cmd_battle_trigger(const char *paramsJson, char *outJson, size_t o
     }
     sPendingField.kind = TB_FIELD_ACT_BATTLE_WILD;
     snprintf(outJson, outCap, "{\"queued\":true,\"mode\":\"wild\",\"species\":%u,\"level\":%u,\"foe_count\":%d}",
-             (unsigned)LiveSyncExt_NormalizeSpecies(sPendingField.foes[0].species),
+             (unsigned)bb2_rom_species_to_national_dex(sPendingField.foes[0].species),
              (unsigned)sPendingField.foes[0].level, sPendingField.foeCount);
     return 0;
 }
@@ -1666,7 +1665,7 @@ void BB2_TestbedOnBattleCommand(u16 cmd, const u32 *args, u16 monSpecies, u16 mo
              (unsigned long)(args ? args[0] : 0u),
              (unsigned long)(args ? args[1] : 0u),
              (unsigned long)(args ? args[2] : 0u),
-             (unsigned)LiveSyncExt_NormalizeSpecies(monSpecies),
+             (unsigned)bb2_rom_species_to_national_dex(monSpecies),
              (unsigned)monHp, (unsigned)monMaxHp, (unsigned)monLevel);
     NitroPort_TestbedEmitEvent("battle_command", data);
 }

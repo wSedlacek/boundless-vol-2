@@ -13,26 +13,23 @@
   import { atlasStamp } from './atlas-frame';
   import type { AtlasFrame } from './atlas-frame';
   import AtlasLayerButton from './AtlasLayerButton.svelte';
-  import type { AtlasController } from '$lib/guide/engine-context';
+  import type { AtlasActions } from '$lib/guide/engine-context';
   let {
-    frame,
-    mapUrl,
-    mapKey,
-    displayName,
-    subtitle,
-    folioNum,
+    map,
     pins,
     layerTabs,
     hasPins,
     swapped = false,
     registerViewer,
   }: {
-    frame: AtlasFrame | undefined;
-    mapUrl: string;
-    mapKey: string;
-    displayName: string;
-    subtitle: string;
-    folioNum: string;
+    map: {
+      key: string;
+      url: string;
+      frame: AtlasFrame | undefined;
+      name: string;
+      subtitle: string;
+      folio: string;
+    };
     pins: Snippet;
     layerTabs: Snippet;
     hasPins: boolean;
@@ -40,13 +37,14 @@
     registerViewer?: (open: () => void) => void | (() => void);
   } = $props();
   const uid = $props.id();
-  const showRoutes = $derived(hasGymOverlay(mapKey));
-  const atlas = window as Window & Partial<AtlasController>;
+  const folio = $derived(map.folio);
+  const showRoutes = $derived(hasGymOverlay(map.key));
+  const atlas = window as Window & Partial<AtlasActions>;
   let ownsViewer = false;
   let stageEl: HTMLElement | undefined;
   function mountStage(stage: HTMLElement) {
     stageEl = stage;
-    const stop = atlasStamp(stage, folioNum);
+    const stop = atlasStamp(stage, folio);
     return () => {
       stageEl = undefined;
       stop();
@@ -81,7 +79,7 @@
     };
   }
   export function openRoom(title: string, url: string) {
-    atlas.openAtlasScene?.(title, displayName, (body) => {
+    atlas.openAtlasScene?.(title, map.name, (body) => {
       const viewport = document.createElement('div');
       viewport.className = 'atlas-viewport';
       const image = new Image();
@@ -100,7 +98,7 @@
     });
   }
   function openMapZoom(viewport: Snippet): void {
-    atlas.openAtlasScene?.(displayName, subtitle, (body, variants) => {
+    atlas.openAtlasScene?.(map.name, map.subtitle, (body, variants) => {
       const view = mount(SnippetHost, { target: body, props: { children: viewport } });
       const tabs = mount(SnippetHost, { target: variants, props: { children: layerTabs } });
       ownsViewer = true;
@@ -118,28 +116,28 @@
   {@attach mountStage}
   {@attach () => registerViewer?.(() => openMapZoom(zoomMap))}
 >
-  {#key mapUrl}
+  {#key map.url}
     <div
-      class={['v3-atlas-vp', { 'is-layer-swap': swapped }]}
+      class={['atlas-frame', { 'is-layer-swap': swapped }]}
       data-atlas-layout
-      style:--mw={frame ? frame.width + 'px' : undefined}
-      style:--mar={frame ? frame.width / frame.height : undefined}
+      style:--mw={map.frame ? map.frame.width + 'px' : undefined}
+      style:--mar={map.frame ? map.frame.width / map.frame.height : undefined}
       {@attach placePins}
     >
       {#if hasPins}<AtlasLayerButton />{/if}
       <button
         type="button"
-        class="v3-atlas-img-btn"
+        class="atlas-zoom-btn"
         onclick={() => openMapZoom(zoomMap)}
-        aria-label={`Open zoomed map for ${displayName}`}
+        aria-label={`Open zoomed map for ${map.name}`}
         title="Click map to inspect zoomed 3D view"
       >
         <img
           class="atlas-img ed-pixel-sprite"
-          width={frame?.width}
-          height={frame?.height}
-          src={mapUrl}
-          alt={`${displayName} 3D overworld map`}
+          width={map.frame?.width}
+          height={map.frame?.height}
+          src={map.url}
+          alt={`${map.name} 3D overworld map`}
           loading="lazy"
           decoding={swapped ? 'sync' : 'async'}
         />
@@ -148,23 +146,23 @@
       {@render pins()}
     </div>
     {#if showRoutes}
-      {@html buildGymLegendHtml(mapKey)}
+      {@html buildGymLegendHtml(map.key)}
     {/if}
   {/key}
 </div>
 {#snippet routes(mode: string)}
-  {#if mapKey === '317'}
+  {#if map.key === '317'}
     <canvas class="route-shore" width="321" height="366" aria-hidden="true" {@attach routeOneShore}></canvas>
   {/if}
-  {#if showRoutes && frame}
-    {@html buildGymOverlaySvgHtml(mapKey, frame.width, frame.height, uid + mode)}
+  {#if showRoutes && map.frame}
+    {@html buildGymOverlaySvgHtml(map.key, map.frame.width, map.frame.height, uid + mode)}
   {/if}
 {/snippet}
 {#snippet zoomMap()}
   <div class="atlas-stage-shell">
-    {#key mapUrl}
+    {#key map.url}
       <div class="atlas-viewport" {@attach placePins}>
-        <img class="atlas-img" src={mapUrl} alt={displayName} onload={() => atlas.fitAtlasZoom?.()} draggable="false" />
+        <img class="atlas-img" src={map.url} alt={map.name} onload={() => atlas.fitAtlasZoom?.()} draggable="false" />
         {@render routes('zoom')}
         {@render pins()}
       </div>
@@ -182,7 +180,7 @@
     pointer-events: none;
   }
 
-  .v3-atlas-vp {
+  .atlas-frame {
     position: relative;
     display: inline-block;
     max-width: 100%;
@@ -200,12 +198,12 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .v3-atlas-vp.is-layer-swap {
+    .atlas-frame.is-layer-swap {
       animation: atlas-layer-in 150ms cubic-bezier(0.22, 0.7, 0.2, 1);
     }
   }
 
-  .v3-atlas-img-btn {
+  .atlas-zoom-btn {
     display: block;
     width: 100%;
     padding: 0;

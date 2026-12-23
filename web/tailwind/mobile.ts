@@ -19,10 +19,10 @@ export default [
   // Subtle Floating Back-to-Top Button  -  default OFF the bottom edge so iOS Safari keeps its Liquid Glass URL bar. Fine-pointer desktops re-enable bottom docking.
   [
     '.btt-btn',
-    'fixed right-[max(16px,_env(safe-area-inset-right))] top-[calc(var(--topbar-h,_128px)_+_10px)] bottom-auto z-55 hidden items-center justify-center gap-[5px] h-8.5 py-0 px-[13px] rounded-full leading-[1] [-webkit-appearance:none] appearance-none box-border [background:rgba(255,255,255,.95)] text-slate-900 [border:1.5px_solid_#cbd5e1] text-[12px] font-black cursor-pointer [backdrop-filter:blur(8px)] [box-shadow:0_6px_18px_rgba(15,23,42,.14)] opacity-0 invisible pointer-events-none [transform:translateY(-10px)] [transition:opacity_.2s_ease,_transform_.2s_ease,_visibility_.2s_ease,_background_.15s_ease,_color_.15s_ease]',
+    'fixed right-[max(16px,_env(safe-area-inset-right))] top-[calc(var(--topbar-h,_128px)_+_10px)] bottom-auto z-to-top hidden items-center justify-center gap-[5px] h-8.5 py-0 px-[13px] rounded-full leading-[1] [-webkit-appearance:none] appearance-none box-border [background:rgba(255,255,255,.95)] text-slate-900 [border:1.5px_solid_var(--color-slate-300)] text-[12px] font-black cursor-pointer [backdrop-filter:blur(8px)] [box-shadow:0_6px_18px_rgba(15,23,42,.14)] opacity-0 invisible pointer-events-none [transform:translateY(-10px)] [transition:opacity_.2s_ease,_transform_.2s_ease,_visibility_.2s_ease,_background_.15s_ease,_color_.15s_ease]',
   ],
   ['.btt-btn svg', 'block shrink-0'],
-  ['.btt-btn.show', 'opacity-90 visible pointer-events-auto [transform:translateY(0)]'],
+  ['.btt-btn.show', 'visible pointer-events-auto [transform:translateY(0)] opacity-100! [transition:none]!'],
   ['.btt-btn:hover', 'opacity-100 bg-amber-400 text-slate-900 border-amber-500'],
   [
     '@media (hover: hover) and (pointer: fine)',
@@ -43,7 +43,7 @@ export default [
       ],
       ['.btt-btn', '[backdrop-filter:none]'],
       ['.cover, .toc-section, .handbook, .ts-section, .chapter, .appendix, .footer', 'pl-5.5 pr-5.5'],
-      ['.milestone-page, .atlas-card', '[scroll-margin-top:var(--hdr-offset,_139px)]'],
+      ['.milestone-page', '[scroll-margin-top:var(--hdr-offset,_139px)]'],
       [
         '.chapter, .toc-section, .diff-sec, .ctl-sec, .handbook, .appendix, .ts-section, #trainers-school, #type-chart-sec, #vol-ref, #vol2-dex',
         '[scroll-margin-top:calc(var(--topbar-h,_127px)_-_14px)]',
@@ -60,10 +60,13 @@ export default [
         'html:not([data-view="guide"])',
         '[--nav-h:52px] [--qx-h:0px] [--journey-h:0px] [--topbar-h:52px] [--hdr-offset:64px]',
       ],
-      ['body', 'bg-background'],
+      [
+        'body',
+        'bg-background [--guide-nav-space:calc(56px_+_env(safe-area-inset-bottom))] pb-[var(--guide-nav-space)]',
+      ],
       ['html[data-theme="dark"]', '[--page-bg:#09090b]'],
       ['html[data-theme="dark"] body', 'bg-zinc-950'],
-      ['.page-shell', '[box-shadow:none] [border-left:0] [border-right:0]'],
+      ['.page-shell', '[box-shadow:none] [border-left:0]! [border-right:0]!'],
       ['.cover', 'px-3.5 pt-5 pb-[18px]'],
       ['.cover-badge', 'px-2.5 py-1 text-[9.5px] tracking-[.06em]'],
       ['.cover h1', 'text-[clamp(19.5px,5.2vw,28px)] leading-[1.16]'],
@@ -128,7 +131,7 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 350px)',
+    '@media (max-width: 360px)',
     [
       ['.topbar-brand', 'text-[11.5px]'],
       ['.cover h1', 'text-[clamp(16px,5.15vw,18px)]'],
@@ -140,17 +143,17 @@ export default [
     ],
   ],
   [
-    '@media (max-width: 720px)',
+    '@media (max-width: 760px)',
     [
       ['.mb-kind-pill', 'whitespace-normal max-w-full leading-[1.3]'],
       ['.bp-stat-tbl', 'text-[10px]'],
-      ['.bp-stat-tbl th', 'py-1 px-1 text-[8.5px]'],
+      ['.bp-stat-tbl th', 'py-1 px-1 text-[9px]'],
       ['.bp-stat-tbl td', 'py-[3px] px-1'],
       ['.bp-stat-tbl td.st-act', 'text-[11px]'],
       ['.bp-stat-tbl tr.tot-row td', 'whitespace-normal'],
       ['.lazy-sec', 'min-h-[var(--sec-h-m,_var(--sec-h-d,_30000px))]'],
       [
-        '.milestone-page, .atlas-card, .rt-card, .mb-card, .boss-spread, .route-spread, .area-card',
+        '.milestone-page, .rt-card, .mb-card, .boss-spread, .route-spread, .area-card',
         '[scroll-margin-top:var(--hdr-offset,_150px)]',
       ],
       [
@@ -163,7 +166,7 @@ export default [
       ],
 
       // Sections & Cover
-      ['.page-shell', '[border-left:0]! [border-right:0]!'],
+
       ['.toc-section, .diff-sec, .ctl-sec, .handbook, .ts-section, .chapter, .appendix', '[padding:18px_10px_22px]'],
       ['.toc-section h2, .diff-sec h2, .ctl-sec h2, .handbook h2, .appendix h2', 'text-[20px]!'],
       ['.diff-sec-hdr', 'flex-col! items-stretch! gap-2.5! w-full! max-w-none!'],
@@ -202,7 +205,7 @@ export default [
       ['.ft-main', 'grid-cols-[1fr] gap-4.5'],
       ['.ft-title', 'text-[14px]'],
       ['.ft-desc', 'text-[12px]'],
-      ['.ft-disclaimer', 'py-[9px] px-2.5 text-[10.8px]'],
+      ['.ft-disclaimer', 'py-[9px] px-2.5 text-[11px]'],
       ['.ft-bottom', 'flex-col items-start gap-1.5 pt-3'],
 
       // Table of Contents
@@ -226,8 +229,7 @@ export default [
 
       // 3D Route & Dungeon Atlas  -  Flatten Nested Boxes on Mobile for Max Width & Clarity
       ['.atlas-box', '[border:0]! rounded-none [background:transparent]! [box-shadow:none] overflow-visible'],
-      ['.atlas-hdr', 'py-2.5 px-3 gap-2 rounded-[8px_8px_0_0]'],
-      ['.atlas-filters', 'w-full flex-wrap overflow-x-visible gap-1 pb-0'],
+
       ['.atlas-jumpbar', 'flex-wrap overflow-x-visible gap-y-[5px] gap-x-1.5 py-2 px-2.5 rounded-[0_0_8px_8px] mb-3'],
       ['.aj-lbl', '[flex-basis:100%] text-[9.5px] [margin:0_0_2px] leading-[1.2]'],
       ['.atlas-jump', 'whitespace-nowrap max-w-full py-1 px-2 text-[11px]'],
@@ -253,48 +255,44 @@ export default [
       ['.atlas-key', 'max-h-[340px] py-[9px] px-2.5'],
       ['.rs-enc-wrap, .rs-tr-wrap, .area-beat-stack, .castelia-puzzles', '[padding:10px_8px_12px]'],
       ['.rs-enc-wrap .area-card', '[border:0]! rounded-none [background:transparent]! [box-shadow:none] p-0 m-0'],
-      ['.rs-enc-wrap .area-card + .area-card', 'mt-3 pt-2.5 [border-top:1px_solid_#cbd5e1]!'],
-      ['html[data-theme="dark"] .rs-enc-wrap .area-card + .area-card', '[border-top-color:#27272a]!'],
+      ['.rs-enc-wrap .area-card + .area-card', 'mt-3 pt-2.5 [border-top:1px_solid_var(--color-slate-300)]!'],
+      ['html[data-theme="dark"] .rs-enc-wrap .area-card + .area-card', '[border-top-color:var(--color-zinc-800)]!'],
       ['.rs-enc-wrap .area-hdr', '[margin:0_0_6px] [padding:0_0_6px] [border-bottom:0] [background:transparent]!'],
-      ['.rt-card', 'py-2 px-2.5 rounded-md'],
-      ['.rs-tr-wrap .rt-card', '[border:0]! rounded-none [background:transparent]! [box-shadow:none] py-2.5 px-0'],
+      ['.rt-card', 'py-2 px-2.5'],
+      ['.rs-tr-wrap .rt-card', '[border:0]! [background:transparent]! py-2.5 px-0'],
       ['.rs-tr-wrap .rt-hdr', '[border-bottom:0] pb-0 mb-1'],
       ['.rs-tr-grid', 'gap-0'],
-      ['.rs-tr-wrap .rt-card + .rt-card', 'pt-2.5 [border-top:1px_solid_#e2e8f0]!'],
+      ['.rs-tr-wrap .rt-card + .rt-card', 'pt-2.5 [border-top:1px_solid_var(--color-slate-200)]!'],
       ['html[data-theme="dark"] .rs-tr-wrap .rt-card + .rt-card', '[border-top-color:var(--border)]!'],
-      ['.rs-tr-wrap .rt-card.trk-done', '[border-left:3px_solid_#10b981]! pl-2.5'],
+      ['.rs-tr-wrap .rt-card.trk-done', '[border-left:3px_solid_var(--color-emerald-500)]! pl-2.5'],
       [
         '.rs-tr-wrap .rt-card.trk-done + .rt-card, .rs-tr-wrap .rt-card + .rt-card.trk-done',
-        '[border-top:1px_solid_#e2e8f0]!',
+        '[border-top:1px_solid_var(--color-slate-200)]!',
       ],
       [
         'html[data-theme="dark"] .rs-tr-wrap .rt-card.trk-done + .rt-card, html[data-theme="dark"] .rs-tr-wrap .rt-card + .rt-card.trk-done',
         '[border-top-color:var(--border)]!',
       ],
-      ['.rt-party', 'flex flex-col gap-0 mt-0'],
-      ['.rt-mon', '[border:0]! [border-top:1px_solid_#e2e8f0]! rounded-none [background:transparent]! py-1.5 px-0.5'],
+
+      ['.rt-mon', '[border:0]! [border-top:1px_solid_var(--color-slate-200)]! [background:transparent]!'],
       ['html[data-theme="dark"] .rt-mon', '[border-top-color:var(--border)]!'],
       ['.area-beat-stack', 'gap-2.5'],
       [
         '.area-beat-stack .wt-stage',
-        '[border:0]! [border-left:3px_solid_#d97706]! rounded-none [background:transparent]! [padding:4px_0_4px_10px] [box-shadow:none]',
+        '[border:0]! [border-left:3px_solid_var(--color-amber-600)]! rounded-none [background:transparent]! [padding:4px_0_4px_10px] [box-shadow:none]',
       ],
-      ['html[data-theme="dark"] .area-beat-stack .wt-stage', '[border-left-color:#fbbf24]!'],
-      [
-        '.atlas-var-bar',
-        'flex-nowrap overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] py-[7px] px-2.5',
-      ],
+      ['html[data-theme="dark"] .area-beat-stack .wt-stage', '[border-left-color:var(--color-amber-400)]!'],
+      ['.atlas-var-bar', 'overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] py-[7px] px-2.5'],
       ['.atlas-var-bar::-webkit-scrollbar', 'hidden'],
       ['.atlas-note-bar', 'py-2 px-[11px] text-[11.5px]'],
 
       // Walkthrough, Story Dossiers, Mini-Boss & Milestone Boss Spreads
-      ['.wt-stage', 'py-2.5 px-[11px]'],
+
       ['.wt-sec-card, .ven-card, .grotto-card, .sec-grid > *', '[flex-basis:100%]!'],
-      ['.wt-stage h4', 'text-[14px]'],
-      ['.wt-stage p', 'text-[12.5px]'],
+
       ['.wt-tag', 'ml-0'],
       ['.wt-loc', 'whitespace-normal overflow-visible [text-overflow:clip] leading-[1.3]'],
-      ['.tr-loc', 'whitespace-normal overflow-visible [text-overflow:clip] leading-[1.3]'],
+
       ['.sd-hdr', '[padding:8px_12px_11px] gap-2'],
       ['.sd-topbar', '[padding:7px_12px_7px] gap-1.5'],
       [
@@ -345,7 +343,7 @@ export default [
       ['.mp-meta-line', 'text-[11px]'],
       ['.mp-stat-cell', 'py-1.5 px-2.5'],
       ['.mp-stat-cap', 'min-w-19.5'],
-      ['.mp-stat-lbl', 'text-[8.5px]'],
+      ['.mp-stat-lbl', 'text-[9px]'],
       ['.mp-stat-val', 'text-[11.5px]'],
       ['.mp-stat-cap .mp-stat-val', 'text-[13.5px]'],
       ['.mp-quote', 'text-[11.5px] py-1.5 px-2.5'],
@@ -358,7 +356,7 @@ export default [
       ['.gp-topbar', '[padding:7px_11px_7px]'],
       ['.stk-ttl-txt', 'text-[12.5px]'],
       ['.gp-kicker', 'text-[9.5px] leading-[1.28] whitespace-normal overflow-visible [text-overflow:clip]'],
-      ['.gp-banner h3', 'text-[15.5px] [margin:3px_0_2px]'],
+      ['.gp-banner h3', 'text-[15px] [margin:3px_0_2px]'],
       ['.gp-claim', 'text-[11px] leading-[1.32]'],
       ['.gp-choice-bar-wrap', '[padding:9px_10px_11px]'],
       ['.gp-choice-bar', 'grid-cols-[repeat(var(--gp-ch-n,_3),_minmax(0,_1fr))] gap-1.5'],
@@ -377,17 +375,17 @@ export default [
       ['.gp-grid', 'py-2.5 px-2.5 gap-3'],
       ['.gp-hero', 'py-[9px] px-2.5 gap-2.5 flex-wrap'],
       ['.gp-hero-spr', 'w-17.5 h-17.5'],
-      ['.gp-hero-nm', 'text-[15.5px]'],
+      ['.gp-hero-nm', 'text-[15px]'],
       ['.gp-srow', 'grid-cols-[28px_54px_1fr] gap-[5px] text-[10.5px]'],
-      ['.tr-hdr', 'py-2 px-2.5 text-[11.5px]'],
+
       ['.gr-hdr', 'py-2 px-2.5 gap-1.5'],
       ['.gr-loot-grid', 'grid-cols-[1fr]'],
       ['.gr-mons', 'gap-1.5'],
       ['.gr-mon-spr', 'w-10 h-10'],
-      ['.tr-body', 'py-[9px] px-2.5'],
-      ['.tr-swap, .trc-swap', 'grid-cols-[1fr] gap-[5px] py-[7px] px-2'],
-      ['.tr-arrow, .trc-arr', 'text-center text-[15px] leading-[1]'],
-      ['.tr-side, .trc-give, .trc-recv', 'py-[5px] px-2 w-full'],
+
+      ['.trc-swap', 'grid-cols-[1fr] gap-[5px] py-[7px] px-2'],
+      ['.trc-arr', 'text-center text-[15px] leading-[1]'],
+      ['.trc-give, .trc-recv', 'py-[5px] px-2 w-full'],
 
       // Trainer's School
       ['.ts-hdr', 'py-[9px] px-3 text-[13.5px]'],
@@ -400,9 +398,9 @@ export default [
 
       // Filter Bars & Inputs (16px prevents iOS Safari focus zoom)
       ['input[type="search"], input[type="text"], select, textarea', 'text-[16px]'],
-      ['.filter-bar', 'gap-1.5'],
-      ['.filter-bar input', 'min-w-0 w-full flex-[1_1_100%] text-[16px] py-0 px-[11px] h-9'],
-      ['.filter-bar select', 'flex-[1_1_130px] min-w-0 text-[16px] py-0 px-2.5 h-9'],
+
+      ['.filter-bar input', 'min-w-0 w-full flex-[1_1_100%] py-0'],
+      ['.filter-bar select', 'flex-[1_1_130px] min-w-0 py-0'],
       ['.dex-filter-bar', 'gap-[7px] mb-[11px] w-full max-w-full min-w-0'],
       ['.dex-fb-top', 'grid grid-cols-[minmax(0,_1fr)_auto_auto] gap-1.5 w-full'],
       ['.dex-fb-top input', '[grid-column:1_/_-1] w-full min-w-0'],
@@ -414,14 +412,13 @@ export default [
       ['.dex-chip-sc', 'w-full max-w-full min-w-0 m-0'],
       ['.dex-chip-rail', 'grid grid-cols-3 max-[360px]:grid-cols-2 gap-1.5 w-full'],
       ['.dex-chip-rail .pill-toggle', 'min-h-8.5 h-auto py-1 px-1.5 text-[11.5px] whitespace-normal leading-tight'],
-      ['.rt-search', 'min-w-0 w-full text-[16px]'],
-      ['.rt-fmt-sel', 'w-full text-[16px]'],
-      ['.pill-toggle', 'h-8 py-0 px-2.5 text-[11.5px]'],
+      ['.rt-search', 'min-w-0 w-full'],
+      ['.rt-fmt-sel', 'w-full'],
+      ['.pill-toggle', 'py-0'],
       ['.count-lbl', 'w-full ml-0 text-left text-[11px]'],
-      ['.st-bar', 'gap-1'],
-      ['.st-btn', 'py-1.5 px-1 text-[10.5px]'],
-      ['.var-sw-bar', 'py-2 px-2.5 gap-1.5'],
-      ['.lvar-btn', 'py-[5px] px-2.5 text-[11px]'],
+
+      ['.var-sw-bar', 'py-2 px-2.5'],
+
       ['.stvar-empty', 'py-3.5 px-2.5'],
       ['.stvar-pick-grid', 'gap-2'],
       ['.stvar-pick-card', 'py-2 px-1.5 gap-1'],
@@ -440,10 +437,9 @@ export default [
       ['.ls-tbl td', 'py-1 px-[3px]'],
       ['.ls-tbl .t-img, .ls-tbl .t-img-sm', 'w-auto! max-w-full! h-[15px]! px-[3px]! gap-[1.5px]!'],
       ['.ls-tbl .t-img::before, .ls-tbl .t-img-sm::before', 'size-[8px]!'],
-      ['.ls-tbl .t-img::after, .ls-tbl .t-img-sm::after', 'text-[7px]! tracking-[0.02em]!'],
-      ['.ls-tbl .cat-img, .ls-tbl .cat-img-sm', 'w-auto! max-w-full! h-[15px]! px-[3.5px]! gap-[1.5px]!'],
-      ['.ls-tbl .cat-img::before, .ls-tbl .cat-img-sm::before', 'size-[8.5px]!'],
-      ['.ls-tbl .cat-img::after, .ls-tbl .cat-img-sm::after', 'text-[7px]! tracking-[0.02em]!'],
+      ['.ls-tbl .t-img::after, .ls-tbl .t-img-sm::after', 'text-[9px]! tracking-[0.02em]!'],
+      ['.ls-tbl .cat-img, .ls-tbl .cat-img-sm', 'w-auto! max-w-full!'],
+
       [
         '.ls-tbl:not(.ls-tbl-mvs) th:nth-child(1), .ls-tbl:not(.ls-tbl-mvs) td:nth-child(1):not([colspan])',
         'w-[38px]! min-w-[38px]! max-w-[38px]! pl-[5px] pr-0.5 overflow-hidden text-ellipsis',
@@ -499,7 +495,7 @@ export default [
       ['#tm-tbl tbody, #mv-tbl tbody', 'flex flex-col gap-2'],
       [
         '#tm-tbl tbody tr, #mv-tbl tbody tr',
-        'grid items-center gap-y-2 gap-x-1.5 py-[9px] px-[11px] [border:1px_solid_#cbd5e1] rounded-[8px] bg-white',
+        'grid items-center gap-y-2 gap-x-1.5 py-[9px] px-[11px] [border:1px_solid_var(--color-slate-300)] rounded-[8px] bg-white',
       ],
       [
         'html[data-theme="dark"] #tm-tbl tbody tr, html[data-theme="dark"] #mv-tbl tbody tr',
@@ -524,14 +520,14 @@ export default [
       ['#tm-tbl td:nth-child(8)::before', '[content:"PP_"] opacity-62 font-bold'],
       [
         '#tm-tbl td:nth-child(10)',
-        'order-4 col-span-full text-[11.5px] pt-[5px] mt-px [border-top:1px_dashed_#cbd5e1]',
+        'order-4 col-span-full text-[11.5px] pt-[5px] mt-px [border-top:1px_dashed_var(--color-slate-300)]',
       ],
-      ['html[data-theme="dark"] #tm-tbl td:nth-child(10)', '[border-top-color:#27272a]'],
+      ['html[data-theme="dark"] #tm-tbl td:nth-child(10)', '[border-top-color:var(--color-zinc-800)]'],
       ['#mv-tbl tbody tr', 'grid-cols-[minmax(0,1fr)_max-content_max-content_auto_auto_auto]'],
       ['#mv-tbl td:first-child', 'min-w-0 text-[13px] [overflow-wrap:anywhere]'],
       ['#mv-tbl td:nth-child(n+4):nth-child(-n+6)', 'text-[11px] tabular-nums'],
       [
-        '@media (max-width: 379px)',
+        '@media (max-width: 380px)',
         [
           ['#mv-tbl tbody tr', 'grid-cols-[max-content_max-content_minmax(0,1fr)_auto_auto_auto]'],
           ['#mv-tbl td:first-child', 'col-span-full'],
@@ -541,8 +537,11 @@ export default [
       ['#mv-tbl td:nth-child(4)::before', '[content:"BP_"] opacity-62 font-bold'],
       ['#mv-tbl td:nth-child(5)::before', '[content:"Acc_"] opacity-62 font-bold'],
       ['#mv-tbl td:nth-child(6)::before', '[content:"PP_"] opacity-62 font-bold'],
-      ['#mv-tbl td:nth-child(7)', 'col-span-full text-[11.5px] pt-[5px] mt-px [border-top:1px_dashed_#cbd5e1]'],
-      ['html[data-theme="dark"] #mv-tbl td:nth-child(7)', '[border-top-color:#27272a]'],
+      [
+        '#mv-tbl td:nth-child(7)',
+        'col-span-full text-[11.5px] pt-[5px] mt-px [border-top:1px_dashed_var(--color-slate-300)]',
+      ],
+      ['html[data-theme="dark"] #mv-tbl td:nth-child(7)', '[border-top-color:var(--color-zinc-800)]'],
       ['.mart-dir-card', 'py-2.5 px-2.5 gap-2'],
       ['.mart-dir-hdr', 'flex-nowrap items-center gap-1.5'],
       ['.mart-dir-hdr-l', 'flex-col gap-[5px]'],
@@ -565,26 +564,26 @@ export default [
       ],
       ['.atlas-modal-inner', 'w-full h-full max-h-full rounded-[8px]'],
       ['.atlas-modal-inner.is-interior', 'w-full min-w-0 max-w-full h-full'],
-      ['.gm-shell', 'rounded-[8px]'],
+
       ['.gm-hdr', 'py-[11px] px-3 gap-[9px]'],
       ['.gm-kicker', 'whitespace-nowrap overflow-hidden text-ellipsis leading-[1.2]'],
       ['.gm-title', 'text-[15px] whitespace-nowrap overflow-hidden text-ellipsis'],
       ['.gm-back', 'min-h-9 h-9 [padding:0_10px_0_7px] text-[12px]'],
-      ['.modal-x-btn', 'min-w-9 min-h-9 w-9 h-9'],
+      ['.modal-x-btn', 'min-w-9 min-h-9'],
       ['.gm-body', '[padding:14px_13px_18px]'],
       ['.guide-modal[data-mtype="tr"] .gm-body', 'p-0'],
-      ['.trm-diff-seg', 'w-full h-8! items-stretch!'],
-      ['.trm-diff-btn', 'flex-[1_1_0] text-center h-full! min-h-0! px-2!'],
+      ['.trm-diff-seg', '[width:100%]! h-8! items-stretch!'],
+      ['.trm-diff-btn', 'text-center h-full! min-h-0! px-2!'],
       ['.trm-scout', 'py-2 px-2.5 gap-[7px]'],
       ['.trm-card', '[padding:10px_10px_9px] gap-[7px]'],
       ['.trm-mon-ped', 'w-12.5 h-12.5'],
       ['.trm-mon-spr', 'w-11 h-11'],
       ['.trm-calc-btn span', 'hidden'],
       ['.trm-calc-btn', 'min-w-9 min-h-9 w-9 h-9 p-0'],
-      ['.trm-mv', 'grid-cols-[18px_minmax(0,_1fr)_26px_30px_32px] gap-[5px] py-[5px] px-[7px] text-[11px]'],
+
       ['.gm-modal-foot', 'py-[7px] px-3 text-[10.5px]'],
       ['.gm-loc-row', 'gap-2.5 min-h-[40px] py-1.5 px-3'],
-      ['.gm-loc-badge', 'w-[66px]! px-1.5! text-[8.5px]!'],
+      ['.gm-loc-badge', 'w-[66px]! px-1.5! text-[9px]!'],
       ['.gm-loc-name', 'text-[12px] leading-[1.25] line-clamp-1'],
       ['.gm-loc-sub', 'text-[10.5px] leading-[1.25]'],
       ['.dex-entry-bar', 'p-2.5 gap-y-2.5 gap-x-[11px]'],
@@ -626,7 +625,7 @@ export default [
 
   // Mobile & Touch Viewports: keep floating chrome off the bottom edge (defaults already top-docked; this tightens insets and permanently hides the back-to-top pill on phones).
   [
-    '@media (max-width: 720px), (hover: none) and (pointer: coarse)',
+    '@media (max-width: 760px), (hover: none) and (pointer: coarse)',
     [
       ['.btt-btn', 'hidden!'],
       ['.pwa-fab-stack', 'right-[max(10px,_env(safe-area-inset-right))]'],
@@ -664,7 +663,7 @@ export default [
     [
       [
         '.mob-bnav',
-        'fixed left-0 right-0 bottom-0 z-900 grid grid-cols-[repeat(5,_minmax(0,_1fr))] items-center gap-x-1 [padding:4px_max(8px,_env(safe-area-inset-right))_calc(4px_+_env(safe-area-inset-bottom))_max(8px,_env(safe-area-inset-left))] [background:color-mix(in_srgb,_var(--card)_95%,_transparent)] [border-top:1px_solid_color-mix(in_srgb,_var(--border)_85%,_transparent)] [box-shadow:0_-6px_18px_rgba(15,_23,_42,_0.08),_inset_0_1px_0_rgba(255,255,255,.65)] [backdrop-filter:blur(16px)_saturate(1.2)]',
+        'fixed left-0 right-0 bottom-0 z-tab-bar grid grid-cols-[repeat(5,_minmax(0,_1fr))] items-center gap-x-1 [padding:4px_max(8px,_env(safe-area-inset-right))_calc(4px_+_env(safe-area-inset-bottom))_max(8px,_env(safe-area-inset-left))] [background:color-mix(in_srgb,_var(--card)_95%,_transparent)] [border-top:1px_solid_color-mix(in_srgb,_var(--border)_85%,_transparent)] [box-shadow:0_-6px_18px_rgba(15,_23,_42,_0.08),_inset_0_1px_0_rgba(255,255,255,.65)] [backdrop-filter:blur(16px)_saturate(1.2)]',
       ],
       [
         '.mob-bnav-btn',
@@ -673,7 +672,7 @@ export default [
       ['.mob-bnav-btn .ui-ic', 'w-[19px] h-[19px]'],
       ['.mob-bnav-btn.active', 'text-milestone-fg [background:color-mix(in_oklch,_var(--primary)_14%,_transparent)]'],
       ['.mob-bnav-btn:focus-visible', '[outline:2px_solid_var(--accent)] [outline-offset:-2px]'],
-      ['body', '[--guide-nav-space:calc(56px_+_env(safe-area-inset-bottom))] pb-[var(--guide-nav-space)]'],
+
       // Bottom nav space already lives on body; drop the desktop footer clearance on mobile views.
       [
         '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
@@ -708,10 +707,10 @@ export default [
         'pt-0! border-0! max-w-none! shadow-none! bg-white! text-black!',
       ],
       [
-        'html[data-theme="dark"] :is(.route-spread, .boss-spread, .tr-card, .dex-card, .sd-card, .ev-beat-card, .area-card, .rt-card, .wt-stage, .sidebar-box, .ts-card, .pf-card, .data-tbl, .ls-tbl)',
+        'html[data-theme="dark"] :is(.route-spread, .boss-spread, .dex-card, .sd-card, .ev-beat-card, .area-card, .rt-card, .wt-stage, .sidebar-box, .ts-card, .pf-card, .data-tbl, .ls-tbl)',
         'bg-white! text-black! border-slate-300! shadow-none!',
       ],
-      ['.route-spread, .boss-spread, .tr-card, .dex-card, .sd-card, .ev-beat-card', 'break-inside-avoid'],
+      ['.route-spread, .boss-spread, .dex-card, .sd-card, .ev-beat-card', 'break-inside-avoid'],
     ],
   ],
 ] satisfies CssRuleList;

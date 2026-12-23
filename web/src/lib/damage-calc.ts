@@ -48,7 +48,7 @@ export interface CalcMonSpec {
 }
 
 export interface CalcSideState {
-  pidx: number;
+  personalIndex: number;
   lv: number;
   nat: number;
   item: string;
@@ -95,7 +95,7 @@ export interface SwitchInRankEntry {
   slotIndex: number;
   name: string;
   level: number;
-  pidx: number;
+  personalIndex: number;
   fainted: boolean;
   active: boolean;
   aiScore: number;
@@ -2438,7 +2438,7 @@ export function rankGen5SwitchIn(
     mon: CalcMonSpec;
     side: CalcSideState;
     moves: CalcMoveInfo[];
-    pidx: number;
+    personalIndex: number;
     fainted?: boolean;
     active?: boolean;
   }>,
@@ -2509,7 +2509,7 @@ export function rankGen5SwitchIn(
       slotIndex: idx,
       name: slot.mon.name,
       level: candidate.lv,
-      pidx: slot.pidx,
+      personalIndex: slot.personalIndex,
       fainted: Boolean(slot.fainted),
       active: Boolean(slot.active),
       aiScore: Math.max(0, bestScore),

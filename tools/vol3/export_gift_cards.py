@@ -1,6 +1,7 @@
-"""Act I input adapter for the strategy guide's gift, choice and trade renderers."""
+"""Act I input adapter for the strategy guide's gift, static, choice and trade renderers."""
 import json
 from pathlib import Path
+from urllib.parse import quote
 
 import ndspy.narc
 import ndspy.rom
@@ -8,6 +9,29 @@ import ndspy.rom
 from tools.workspace import find_vanilla_black1
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def static_cards(lut, render_gift):
+    """Legendary and static encounters that Act I opens, on the same page as every other chapter's."""
+    world = json.loads((ROOT / 'web/src/lib/vol3-trainers.json').read_text())
+    maps = {pin['th']: pin['map'] for area in (*world['areaPins'].values(), *world['landmarks'].values())
+            for pin in area['pins'] if pin['k'] == 'static'}
+    cards = {}
+    for st in json.loads((ROOT / 'data/vol3/statics.json').read_text())['linked_statics']:
+        if st['requires_bw1_clear']:
+            continue
+        name = st['species']
+        rom_species = lut.rom_species(name)
+        location = st['bw1_location'].replace(' - BW1 Exclusive', '')
+        anchor = 'vol3-static-' + quote(name, safe="!~*'()")
+        cards[anchor] = render_gift({
+            'kind': 'static', 'auto': True, 'anchor': anchor, 'chapter_zone': maps[anchor], 'story': st['note'],
+            'rom_species': rom_species, 'form': 0, 'evo_rom_species': rom_species, 'level': st['bw1_level'],
+            'giver': location, 'headline': name, 'badge': f'STATIC ENCOUNTER · {location.upper()}',
+            'when': f"vol3.bw1StoryBadgeTag {st['min_badges']}+)", 'availability': st['note'],
+            'nature': 'Any Nature (0–31 IVs)', 'track': f'mon:{rom_species}',
+        })
+    return cards
 
 
 def export_cards(lut, decode_trade, render_trade, render_gift, render_choice, starters):
@@ -21,7 +45,7 @@ def export_cards(lut, decode_trade, render_trade, render_gift, render_choice, st
         for gift in gifts:
             anchor = gift['id']
             if anchor == 'v3-gf-starter':
-                if [lut.species_names[g['species_id']] for g in starters] != gift['species']:
+                if [lut.species_names[g['rom_species']] for g in starters] != gift['species']:
                     raise ValueError('The two Unova starter pools disagree')
                 options = [
                     dict(g, chapter_zone=gift['zone'], giver=gift['location'], level=gift['level'],
@@ -51,8 +75,8 @@ def export_cards(lut, decode_trade, render_trade, render_gift, render_choice, st
                 parts.append({
                     'chapter_zone': gift['zone'],
                     'track': 'ev:' + anchor if len(gift['species']) == 1 else None,
-                    'anchor': anchor, 'species_id': lut.species_id(name), 'form': 0,
-                    'evo_sid': build['evolution'], 'level': gift['level'], 'giver': gift['location'],
+                    'anchor': anchor, 'rom_species': lut.rom_species(name), 'form': 0,
+                    'evo_rom_species': build['evolution'], 'level': gift['level'], 'giver': gift['location'],
                     'headline': gift['title'], 'badge': 'Gift Pokémon · ' + gift['location'],
                     'when': gift['when'], 'summary': gift['detail'], 'nature': build['nature'],
                     'ability_tip': build['ability_tip'], 'matchups': build['matchups'],
@@ -61,13 +85,14 @@ def export_cards(lut, decode_trade, render_trade, render_gift, render_choice, st
                 cards[anchor] = render_choice(anchor, parts, title=gift['title'], hint=gift['detail'], anchor=anchor)
             else:
                 cards[anchor] = render_gift(parts[0])
+    cards.update(static_cards(lut, render_gift))
     from tools.vol3.aspertia import PARTNERS
     options = []
-    for name, sid, final, nature, strategy, synergy, matchup in PARTNERS:
-        if lut.species_id(name) != sid:
+    for name, rom_species, final, nature, strategy, synergy, matchup in PARTNERS:
+        if lut.rom_species(name) != rom_species:
             raise ValueError(f'Unexpected starter ID for {name}')
-        options.append(dict(chapter_zone=427, species_id=sid, level=5, form=0,
-                            evo_sid=lut.species_id(final), giver='Bianca · Aspertia Lookout',
+        options.append(dict(chapter_zone=427, rom_species=rom_species, level=5, form=0,
+                            evo_rom_species=lut.rom_species(final), giver='Bianca · Aspertia Lookout',
                             headline=name, badge='Starter', when='Aspertia Lookout', summary=strategy,
                             nature=nature, ability_tip=synergy, matchups=matchup))
     cards['v3-aspertia'] = render_choice('v3-aspertia', options, starter_location='Aspertia Lookout',

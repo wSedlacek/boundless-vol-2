@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { preferInnermostTarget } from '../tailwind/guide.ts';
+import { preferInnermostTarget } from '../tailwind/rules.ts';
 
-const src = readFileSync(resolve(import.meta.dirname, '../tailwind/guide.ts'), 'utf8');
+const src = ['guide', 'rules']
+  .map((name) => readFileSync(resolve(import.meta.dirname, `../tailwind/${name}.ts`), 'utf8'))
+  .join('\n');
 const baseSrc = readFileSync(resolve(import.meta.dirname, '../tailwind/base-topbar.ts'), 'utf8');
 const enhSrc = readFileSync(resolve(import.meta.dirname, '../tailwind/enhancements.ts'), 'utf8');
 
@@ -90,9 +92,9 @@ describe('compact trainer row feedback', () => {
     const walkthrough = readFileSync(resolve(import.meta.dirname, '../tailwind/walkthrough-dex.ts'), 'utf8');
     const mobile = readFileSync(resolve(import.meta.dirname, '../tailwind/mobile.ts'), 'utf8');
     expect(mobile).toContain('[background:transparent]!');
-    expect(walkthrough).toContain("['.rt-mon.clk-card:hover', '[background:#f8fafc]!']");
+    expect(walkthrough).toContain("['.rt-mon.clk-card:hover', '[background:var(--color-slate-50)]!']");
     expect(walkthrough).toContain("['html[data-theme=\"dark\"] .rt-mon.clk-card:hover', '[background:#141418]!']");
-    expect(walkthrough).toContain("['.rt-mon.clk-card:active', '[background:#f8fafc]!']");
+    expect(walkthrough).toContain("['.rt-mon.clk-card:active', '[background:var(--color-slate-50)]!']");
     expect(walkthrough).toContain("['html[data-theme=\"dark\"] .rt-mon.clk-card:active', '[background:#141418]!']");
   });
 });

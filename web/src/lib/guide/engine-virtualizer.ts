@@ -1139,7 +1139,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       return;
     }
     const vh = window.innerHeight || 900;
-    const isNarrow = window.innerWidth <= 768;
+    const isNarrow = window.innerWidth <= 760;
     const evictMargin = appState.view === 'guide' ? readingMargin + 200 : isNarrow ? blockMargin + 200 : 7800;
     // Phase 1: Pure layout reads (zero writes  -  avoids N forced reflows!)
     const toEvict: Array<[HTMLElement, number, VBlockCardSpec[] | null]> = [];
@@ -1265,7 +1265,6 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       rectBefore.top < innerHeight &&
       !state.isBootHydrating &&
       !state.isAnchorScrolling &&
-      !opts?.intent &&
       el.closest('#view-guide');
     if (
       arriving ||
@@ -1360,7 +1359,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       if (typeof ctx.modalShell.syncScrollEdgeFades === 'function') {
         ctx.modalShell.syncScrollEdgeFades(el);
       }
-      if (!opts?.intent && !state.isFastScrolling && ctx.win._refreshJourneyBar) {
+      if (!state.isFastScrolling && ctx.win._refreshJourneyBar) {
         ctx.win._refreshJourneyBar();
       }
       _schedEvictVBlocks();

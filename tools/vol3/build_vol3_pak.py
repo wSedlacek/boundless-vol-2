@@ -878,17 +878,17 @@ def check_milestone_sources(rom, base, final):
     # The later campaigns inherit named sources, including unevolved recruits.
     # Follow evolution edges backwards so a replacement on another route cannot mask a loss.
     parents = {}
-    for sid, raw in enumerate(ndspy.narc.NARC(rom.getFileByName("a/0/1/9")).files):
+    for rom_species, raw in enumerate(ndspy.narc.NARC(rom.getFileByName("a/0/1/9")).files):
         for method, _, target in struct.iter_unpack("<HHH", raw):
             if method:
-                parents.setdefault(target & 2047, set()).add(sid)
+                parents.setdefault(target & 2047, set()).add(rom_species)
     later = json.loads((ROOT / "data/vol2/curriculum.json").read_text())["milestones"]
     for milestone in later:
         for answer in milestone["intended_solutions"]:
             eid = answer["source_enc_id"]
             if eid is None or base[eid] == final[eid]:
                 continue
-            target = lookup.species_id(answer["species"].split(":")[0])
+            target = lookup.rom_species(answer["species"].split(":")[0])
             family = {target}
             pending = [target]
             while pending:
@@ -910,8 +910,8 @@ def check_milestone_sources(rom, base, final):
             name = answer["species"]
             slots = routes[answer["enc_id"]]["grass_slots"]
             level = min(s["min_lv"] for s in slots if s["name"] == name)
-            sid = lookup.species_id(name)
-            learned = [(move, lv) for move, lv in struct.iter_unpack("<HH", learnsets[sid]) if lv <= m["cap"]]
+            rom_species = lookup.rom_species(name)
+            learned = [(move, lv) for move, lv in struct.iter_unpack("<HH", learnsets[rom_species]) if lv <= m["cap"]]
             known = [move for move, lv in learned if lv <= level][-4:]
             known.extend(move for move, lv in learned if lv > level)
             for move in answer["moves"]:

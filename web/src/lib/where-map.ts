@@ -9,7 +9,9 @@ import { MAPS_META, ensureCoreLoaded } from './data';
 import { t } from './i18n';
 import { ZONE_TO_GROTTO_IDS } from './specific-anchors';
 
-type WhereMapTarget = Readonly<{ mode: 'interior' | 'atlas' | 'chapter'; zid: number }>;
+type WhereMapTarget =
+  | Readonly<{ mode: 'interior' | 'atlas'; zid: number }>
+  | Readonly<{ mode: 'chapter'; zid: string }>;
 
 /** Curated overworld NPC trade buildings  -  prefer interior when the guide has one. */
 export const TRADE_WHERE_MAP: Readonly<Record<string, WhereMapTarget>> = {
@@ -237,7 +239,11 @@ export const resolveWhereMapTarget = (locText: string): WhereMapTarget | null =>
 
 export const parseWhereMapAttr = (attr: string | null | undefined): WhereMapTarget | null => {
   const raw = String(attr || '').trim();
-  const m = /^(interior|atlas|chapter):(\d+)$/u.exec(raw);
+  const chapterMap = /^chapter:(\w+)$/u.exec(raw)?.[1];
+  if (chapterMap) {
+    return { mode: 'chapter', zid: chapterMap };
+  }
+  const m = /^(interior|atlas):(\d+)$/u.exec(raw);
 
   if (!m) {
     return null;
@@ -254,9 +260,9 @@ type Openers = Readonly<{
 }>;
 
 // Mounted chapter maps own the floor switch, overlay pins and zoomed view.
-const chapterMaps = new Map<number, () => void>();
+const chapterMaps = new Map<string, () => void>();
 
-export function registerChapterMap(zone: number, open: () => void) {
+export function registerChapterMap(zone: string, open: () => void) {
   chapterMaps.set(zone, open);
   return () => {
     if (chapterMaps.get(zone) === open) {

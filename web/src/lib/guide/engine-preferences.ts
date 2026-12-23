@@ -1,3 +1,4 @@
+import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { STORAGE_KEYS, readStored, removeStored, writeStored } from '../storage';
 import { aspertia, aspertiaSlot } from './aspertia';
 import { syncMachineDirectory } from '../components/guide/machine-directory';
@@ -250,7 +251,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
         replaceUiEmojisInNode(frag);
         target.append(frag);
         tpl.remove();
-        ctx.modalCatalog.upgradeEncounterMoves(target);
+        upgradeEncounterMoves(target);
         upgradeWhereMapLinks(target).catch(() => {});
         ctx.virtualizer.hydrateImgsNow(target);
         ctx.tracker.syncTrkRoot(target);
@@ -633,7 +634,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
       btn.setAttribute('aria-checked', on ? 'true' : 'false');
     });
     const diffCards = [...document.querySelectorAll('.diff-card[data-diff-card]')].filter(isHtmlElement);
-    const isMobDiff = Boolean(window.matchMedia && window.matchMedia('(max-width: 720px)').matches);
+    const isMobDiff = Boolean(window.matchMedia && window.matchMedia('(max-width: 760px)').matches);
     diffCards.forEach((card) => {
       const on = card.dataset['diffCard'] === d;
       const wasOn = card.classList.contains('active');
@@ -809,23 +810,23 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     const prevVal = appState.giftChoices[group] || '';
     const nextVal = Object.hasOwn(options, value) ? value : '';
     const trkKey = `gift:choice:${group}`;
-    const prevPidx = options[prevVal];
-    if (prevPidx && prevVal !== nextVal && TRK[`mon:${prevPidx}`]) {
+    const prevPersonalIndex = options[prevVal];
+    if (prevPersonalIndex && prevVal !== nextVal && TRK[`mon:${prevPersonalIndex}`]) {
       const claimedElsewhere = Object.entries(appState.giftChoices).some(
         ([key, choice]) => key !== group && choice === prevVal,
       );
       if (!claimedElsewhere) {
-        delete TRK[`mon:${prevPidx}`];
-        syncTrkKey(`mon:${prevPidx}`);
+        delete TRK[`mon:${prevPersonalIndex}`];
+        syncTrkKey(`mon:${prevPersonalIndex}`);
       }
     }
     if (nextVal) {
       appState.giftChoices[group] = nextVal;
       TRK[trkKey] = 1;
-      const nextPidx = options[nextVal];
-      if (nextPidx) {
-        TRK[`mon:${nextPidx}`] = 1;
-        syncTrkKey(`mon:${nextPidx}`);
+      const nextPersonalIndex = options[nextVal];
+      if (nextPersonalIndex) {
+        TRK[`mon:${nextPersonalIndex}`] = 1;
+        syncTrkKey(`mon:${nextPersonalIndex}`);
       }
     } else {
       delete appState.giftChoices[group];
@@ -1026,7 +1027,7 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
     syncDiffBtns();
     applyDiffScaling(document);
     if (window.matchMedia) {
-      const _mqDiff = window.matchMedia('(max-width: 720px)');
+      const _mqDiff = window.matchMedia('(max-width: 760px)');
       if (_mqDiff.addEventListener) {
         _mqDiff.addEventListener('change', () => {
           syncDiffBtns();

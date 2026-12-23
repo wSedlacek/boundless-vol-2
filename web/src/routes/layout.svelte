@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import type { GuideMap } from '$lib/guide/act-map';
   import {
+    importLiveSyncBar,
     importProfile,
     importPatcher,
     importMethodology,
@@ -22,7 +24,6 @@
   import MobileBottomNav from '../components/MobileBottomNav.svelte';
   import WalkthroughView from '../components/WalkthroughView.svelte';
   import ReferenceView from '../components/ReferenceView.svelte';
-  import LiveSyncBar from '../components/LiveSyncBar.svelte';
   import Footer from '../components/Footer.svelte';
   import PatcherSkeleton from '../components/PatcherSkeleton.svelte';
   import DirectoryHeader from '../components/DirectoryHeader.svelte';
@@ -59,6 +60,7 @@
     isActive: isActive('profile'),
     onError: () => handleProfileFailure(),
   });
+  const liveBar = new LazyView(importLiveSyncBar, { isActive: () => !appState.profileLoaded });
   const patcher = new LazyView(importPatcher, { isActive: isActive('patcher') });
   const methodology = new LazyView(importMethodology, { isActive: isActive('methodology') });
   const credits = new LazyView(importCredits, { isActive: isActive('credits') });
@@ -140,6 +142,7 @@
       // Callers only wait for the attempt to finish, so a failure resolves too.
       profileReady = new Promise((resolve) => {
         settleProfile = resolve;
+        void liveBar.load();
         void profile.load();
       });
     }
@@ -196,7 +199,7 @@
     }
 
     const { saveFile, romFile, patchFile } = classifyDroppedFiles(files);
-    const w = window as any;
+    const w = guideWindow();
 
     if (!saveFile && !romFile && !patchFile) {
       showGuideToast('Drop a .sav / .dsv / .srm save file or a .nds ROM / .vcdiff.gz patch file.', 'err');
@@ -249,6 +252,7 @@
   };
 
   const prewarm = () => {
+    void liveBar.preload();
     void profile.preload();
   };
 
@@ -316,7 +320,7 @@
   };
 
   const openWorldMapStub = (initialRegion?: GuideMap) => {
-    const w = window as any;
+    const w = guideWindow();
 
     if (appState.view === 'map') {
       if (initialRegion) {
@@ -332,7 +336,7 @@
       return;
     }
 
-    if (window.matchMedia?.('(max-width: 720px)').matches) {
+    if (window.matchMedia?.('(max-width: 760px)').matches) {
       if (initialRegion) {
         appState.mapRegion = initialRegion;
       }
@@ -362,7 +366,7 @@
   };
 
   const openUniversalSearchStub = (initialQuery?: string) => {
-    const w = window as any;
+    const w = guideWindow();
     pendingSearchOpen = { query: initialQuery };
 
     void search.load().then(async () => {
@@ -426,7 +430,7 @@
   };
 
   onMount(() => {
-    const w = window as any;
+    const w = guideWindow();
 
     if (typeof w.openWorldMapModal !== 'function') {
       w.openWorldMapModal = openWorldMapStub;
@@ -544,7 +548,9 @@
   <LazyViewPanel id="view-dex" view={dex} active={appState.view === 'dex'} label="Loading National Pokédex" cards>
     {#snippet children(View)}<View />{/snippet}
   </LazyViewPanel>
-  <LiveSyncBar />
+  {#if liveBar.component}
+    <liveBar.component />
+  {/if}
   <div id="view-profile" hidden={appState.view !== 'profile'}>
     {#if appState.view === 'profile'}<ToolHeader />{/if}
     {#if profile.component}
@@ -636,7 +642,7 @@
 
 {#if globalDragActive}
   <div
-    class="global-drop-overlay fixed inset-0 z-980 pointer-events-none flex items-end justify-center [padding:24px_16px_max(28px,_env(safe-area-inset-bottom))] [background:rgba(15,_23,_42,_.24)] [box-shadow:inset_0_0_0_3px_#0ea5e9] [backdrop-filter:blur(1.5px)]"
+    class="global-drop-overlay fixed inset-0 z-drop-zone pointer-events-none flex items-end justify-center [padding:24px_16px_max(28px,_env(safe-area-inset-bottom))] [background:rgba(15,_23,_42,_.24)] [box-shadow:inset_0_0_0_3px_#0ea5e9] [backdrop-filter:blur(1.5px)]"
     aria-hidden="true"
   >
     <div class="global-drop-card">

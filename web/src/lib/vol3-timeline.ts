@@ -252,6 +252,17 @@ export function buildChapterTimeline(ch: Vol3Act1ChapterSpec): readonly Timeline
   return items;
 }
 
+const STOP_CODES = [
+  [/^(?:ELITE FOUR|POSTGAME GAUNTLET)\b/u, 'E4'],
+  [/^TRUE CHAMPION\b/u, 'CHAMP'],
+  [/^ACT I (?:CLIMAX|FINAL BOSS)\b/u, 'CASTLE'],
+] as const;
+
+function battleStopCode(kicker = '') {
+  const gym = /^GYM #(\d+)/u.exec(kicker)?.[1];
+  return gym ? 'GYM ' + gym : (STOP_CODES.find(([pattern]) => pattern.test(kicker))?.[1] ?? 'VS');
+}
+
 export function chapterStops(timeline: readonly TimelineItem[]) {
   const stops: { id: string; label: string; code: string; isBoss: boolean; mapId?: string }[] = [];
   for (const item of timeline) {
@@ -280,7 +291,7 @@ export function chapterStops(timeline: readonly TimelineItem[]) {
       stops.push({
         id: bossAnchorId(item.boss.name),
         label: info?.displayName ?? cleanVol3DisplayName(item.boss.name),
-        code: item.kind === 'boss' ? 'BOSS' : 'VS',
+        code: battleStopCode(info?.kicker),
         isBoss: true,
       });
     }

@@ -12,7 +12,7 @@ import ndspy.rom
 
 from tools.vol2.vol2_lib import (
     BASE_VOL1_ROM, VOL2_DATA_DIR, UNOVA_BADGE_CAPS, CAPPED_BOSS_ACE_BONUS_TIDS, BB2Lookup,
-    get_personal_entry_idx, write_personal,
+    personal_index_for, write_personal,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -53,14 +53,14 @@ class ExpModel:
             sp_cfg = json.loads(sp_path.read_text(encoding='utf-8'))
             for spec in sp_cfg.get('species', []):
                 try:
-                    sid = self.lut.species_id(spec['species'])
-                    pidx = get_personal_entry_idx(self.personal, sid, int(spec.get('form', 0)))
-                    self.personal.files[pidx] = write_personal(bytes(self.personal.files[pidx]), spec, self.lut)
+                    rom_species = self.lut.rom_species(spec['species'])
+                    personal_index = personal_index_for(self.personal, rom_species, int(spec.get('form', 0)))
+                    self.personal.files[personal_index] = write_personal(bytes(self.personal.files[personal_index]), spec, self.lut)
                 except Exception:
                     continue
 
     def _personal(self, species: str, form: int = 0) -> bytes:
-        idx = get_personal_entry_idx(self.personal, self.lut.species_id(species), form)
+        idx = personal_index_for(self.personal, self.lut.rom_species(species), form)
         return bytes(self.personal.files[idx])
 
     def growth_total(self, species: str, level: int, form: int = 0) -> int:

@@ -293,7 +293,7 @@
       padding: 0;
     }
   }
-  @media (max-width: 800px) {
+  @media (max-width: 900px) {
     .chart {
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;

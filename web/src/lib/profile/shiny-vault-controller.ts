@@ -63,7 +63,7 @@ function fmtShTime(sec: number): string {
 }
 
 export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultController {
-  const { DEX, DEX_BY_I, MON_IMG, esc, getShinyImg } = ctx.deps;
+  const { DEX, DEX_BY_PERSONAL_INDEX, MON_IMG, esc, getShinyImg } = ctx.deps;
   const PF = ctx.pf;
 
   const SH: ShinyHuntState = {
@@ -122,7 +122,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
 
   function shRender(): void {
     syncShElapsed();
-    const p = DEX_BY_I[SH.targetPidx] || DEX[0];
+    const p = DEX_BY_PERSONAL_INDEX[SH.targetPidx] || DEX[0];
     if (!p) {
       return;
     }
@@ -218,7 +218,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
         SH.history.length > 0
           ? SH.history
               .map((h, idx) => {
-                const hp = h.pidx ? DEX_BY_I[h.pidx] : null;
+                const hp = h.pidx ? DEX_BY_PERSONAL_INDEX[h.pidx] : null;
                 const hSpr = hp ? (typeof getShinyImg === 'function' ? getShinyImg(hp.s) : MON_IMG[hp.s]) || '' : '';
                 return (
                   `<div class="pf-journal-item sh-log-item">` +
@@ -359,7 +359,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
   };
 
   window.shMarkCaught = function shMarkCaught(): void {
-    const p = DEX_BY_I[SH.targetPidx] || DEX[0];
+    const p = DEX_BY_PERSONAL_INDEX[SH.targetPidx] || DEX[0];
     const mName = SH_METHOD_NAMES[SH.method] || 'Wild';
     SH.history.unshift({
       pidx: p ? p.i : 0,
@@ -393,7 +393,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
     if (!profileChecks['sh-autols-cb']) {
       return;
     }
-    const p = DEX_BY_I[SH.targetPidx];
+    const p = DEX_BY_PERSONAL_INDEX[SH.targetPidx];
     if (!p) {
       return;
     }
@@ -403,7 +403,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
   }
 
   function shOnLiveShinyCaught(speciesId: number): void {
-    const p = DEX_BY_I[SH.targetPidx];
+    const p = DEX_BY_PERSONAL_INDEX[SH.targetPidx];
     if (p && p.d === speciesId && SH.count > 0) {
       window.shMarkCaught?.();
     }
@@ -416,7 +416,7 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
         window._shFloatUpdate = null;
         return;
       }
-      const p = DEX_BY_I[SH.targetPidx] || DEX[0];
+      const p = DEX_BY_PERSONAL_INDEX[SH.targetPidx] || DEX[0];
       if (p) {
         els.img.src = (typeof getShinyImg === 'function' ? getShinyImg(p.s) : MON_IMG[p.s]) || '';
         els.name.textContent = p.n;
@@ -596,9 +596,9 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
         mode: 'species',
         value: String(SH.targetPidx),
         placeholder: 'Search Shiny target Pokémon…',
-        onSelect: (pidx) => {
-          if (pidx) {
-            window.shSelectTarget?.(Number(pidx));
+        onSelect: (personalIndex) => {
+          if (personalIndex) {
+            window.shSelectTarget?.(Number(personalIndex));
           }
         },
       });
@@ -614,8 +614,8 @@ export function createShinyVaultController(ctx: ProfileRuntimeCtx): ShinyVaultCo
     getSh: () => SH,
     saveSh,
     shRender,
-    setShinyTargetCombo: (pidx: number) => {
-      _shTargetCombo?.setValue(String(pidx));
+    setShinyTargetCombo: (personalIndex: number) => {
+      _shTargetCombo?.setValue(String(personalIndex));
     },
     mountShinyControls,
     onVisibilityHidden: () => {

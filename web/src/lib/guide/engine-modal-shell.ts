@@ -1,11 +1,11 @@
 import { Effect, Fiber } from 'effect';
 import { isVol3WalkthroughAnchor } from '../router';
 import { scrollBehavior } from '../guide-motion';
-import { optional, parallel } from '../tasks';
+import { load, optional, parallel } from '../tasks';
 import { isElement, isHtmlInputElement } from '../dom-guards';
 import { loadSpritePack, replaceUiEmojis } from '../assets';
 import {
-  DEX_BY_I,
+  DEX_BY_PERSONAL_INDEX,
   loadCore,
   loadDexIndex,
   loadDex,
@@ -73,10 +73,14 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
       sprites = false,
       extras = false,
       anchors = false,
-    }: { indexOnly?: boolean; trainers?: boolean; sprites?: boolean; extras?: boolean; anchors?: boolean } = {},
+      sheets = false,
+    }: Parameters<ModalShellController['prepareModal']>[1] = {},
   ): void {
     cancelPendingModal();
     const jobs: Array<Effect.Effect<any, any, never>> = [loadCore, indexOnly ? loadDexIndex : loadDex];
+    if (sheets) {
+      jobs.push(load(ctx.modalDex.ready));
+    }
     if (anchors) {
       jobs.push(optional(ensureIdMapLoaded));
     }
@@ -153,11 +157,17 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
           return;
         }
         try {
-          await Promise.all([ensureCoreLoaded(), ensureDexLoaded(), ensureTutorsLoaded(), ensureWildHeldLoaded()]);
+          await Promise.all([
+            ensureCoreLoaded(),
+            ensureDexLoaded(),
+            ensureTutorsLoaded(),
+            ensureWildHeldLoaded(),
+            ctx.modalDex.ready(),
+          ]);
         } catch {
           return;
         }
-        const mon = DEX_BY_I[Number(id)];
+        const mon = DEX_BY_PERSONAL_INDEX[Number(id)];
         if (!current() || !mon) {
           return;
         }
@@ -682,6 +692,18 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     _wmRestoreTimers.push(window.setTimeout(apply, 60), window.setTimeout(apply, 220));
   }
 
+  /** Hold the guide's scroll position while the map dialog is mounted. */
+  function holdMapScroll(): () => void {
+    _wmModalWasPresent = true;
+    mstate.wmClosingForJump = false;
+    _clearWmRestoreTimers();
+    mstate.wmSavedScrollY ??= _wmLastSafeScrollY;
+    return () => {
+      _wmModalWasPresent = false;
+      _restoreWmScroll();
+    };
+  }
+
   function jumpToGuideAnchor(anchorId: string): void {
     if (!anchorId) {
       return;
@@ -857,24 +879,6 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => {
       window.addEventListener(ev, _clearWmRestoreTimers, { passive: true });
     });
-
-    if (typeof MutationObserver !== 'undefined' && document.body) {
-      const _wmScrollObs = new MutationObserver(() => {
-        const present = Boolean(document.querySelector('.wm-modal:not(.wm-page), .wm-backdrop'));
-        if (present && !_wmModalWasPresent) {
-          _wmModalWasPresent = true;
-          mstate.wmClosingForJump = false;
-          _clearWmRestoreTimers();
-          if (mstate.wmSavedScrollY === null) {
-            mstate.wmSavedScrollY = _wmLastSafeScrollY;
-          }
-        } else if (!present && _wmModalWasPresent) {
-          _wmModalWasPresent = false;
-          _restoreWmScroll();
-        }
-      });
-      _wmScrollObs.observe(document.body, { childList: true, subtree: true });
-    }
   }
 
   return {
@@ -890,6 +894,7 @@ export function createModalShellController(ctx: GuideEngineContext): ModalShellC
     updateOneScrollEdge: _updateOneScrollEdge,
     syncScrollEdgeFades,
     jumpToGuideAnchor,
+    holdMapScroll,
     ensureTargetVisibleInRef: _ensureTargetVisibleInRef,
     boot,
   };

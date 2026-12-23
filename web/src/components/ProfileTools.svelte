@@ -2204,7 +2204,7 @@
   description={confirmation.current?.message ?? ''}
   confirmText={confirmation.current?.action ?? 'Confirm'}
   cancelText="Cancel"
-  class="z-[3001] box-border max-w-[min(92vw,26rem)]! bg-card text-foreground"
+  class="z-[calc(var(--z-index-alert)+1)] box-border max-w-[min(92vw,26rem)]! bg-card text-foreground"
   onConfirm={() => {
     confirmation.current?.accept();
     confirmation.current = null;

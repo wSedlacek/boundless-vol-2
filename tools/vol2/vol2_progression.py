@@ -13,7 +13,7 @@ from ndspy.rom import NintendoDSRom
 
 from tools.vol2.planner_windows import WINDOWS
 from tools.vol2.vol2_checkpoints import area_roll
-from tools.vol2.vol2_lib import get_personal_entry_idx, read_levelup_moves
+from tools.vol2.vol2_lib import personal_index_for, read_levelup_moves
 from tools.vol2.vol2_preparation import SEASONS, capture_moves
 
 
@@ -149,7 +149,7 @@ def check_learnsets(lut, personal, sets, additions):
     for edit in additions:
         species = edit['species']
         form = edit.get('form', 0)
-        idx = get_personal_entry_idx(personal, lut.species_id(species), form)
+        idx = personal_index_for(personal, lut.rom_species(species), form)
         raw = sets.files[idx]
         for entry in edit.get('add_moves', []):
             move, level = entry['move'], entry['level']
@@ -171,7 +171,7 @@ def check_windows(milestones, policy, lut, sets, evolutions, trainers):
                 if option['source'] != 'level' and not re.fullmatch(r'TM[0-9]+', option['source']):
                     raise ValueError(f"{ms['boss']} cannot rely on {option['source']} for {option['move']}")
     for gym, species, move, level in policy['moves']:
-        raw = sets.files[lut.species_id(species)]
+        raw = sets.files[lut.rom_species(species)]
         mid = lut.move_id(move)
         if mid in read_levelup_moves(raw, level - 1) or mid not in read_levelup_moves(raw, level):
             raise ValueError(f'{species} must first learn {move} at Lv {level}')
@@ -181,8 +181,8 @@ def check_windows(milestones, policy, lut, sets, evolutions, trainers):
                 raise ValueError(f'{species} needs {move} in the latest four by {mode} tr_{gym} cap {cap}')
     for gym, mode, species, target, level in policy['evolutions']:
         cap = min(milestones[gym]['ceilings'][mode])
-        raw = evolutions.files[lut.species_id(species)]
-        if level > cap or (4, level, lut.species_id(target)) not in struct.iter_unpack('<HHH', raw):
+        raw = evolutions.files[lut.rom_species(species)]
+        if level > cap or (4, level, lut.rom_species(target)) not in struct.iter_unpack('<HHH', raw):
             raise ValueError(f'{species} must evolve into {target} at {level} by {mode} tr_{gym} cap {cap}')
     for tid, move, minimum in policy['setters']:
         if sum(move in mon['moves'] for mon in trainers[tid]['pokemon']) < minimum:

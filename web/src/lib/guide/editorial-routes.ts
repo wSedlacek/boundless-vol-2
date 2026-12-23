@@ -1,3 +1,4 @@
+import { genderSigns } from '../gender-signs';
 import { routeMetadata, weaknessList } from '../components/guide/battle-details';
 import { MOVE_CAT_INDEX, battleMoveContent, moveButtonClass, moveHeading } from '../components/guide/battle-moves';
 import { resolveFolioIndex, atlasStamp, stackAtlasKey, layoutRouteDetails } from '../components/guide/atlas-frame';
@@ -8,8 +9,8 @@ import { renderBattleStats } from '../components/guide/stats';
 import { TYPE_EFF, TYPES, typeIconHtml } from '../assets';
 import {
   DEX,
-  DEX_BY_DEXNUM,
-  DEX_BY_I,
+  DEX_BY_NATIONAL_DEX,
+  DEX_BY_PERSONAL_INDEX,
   DEX_BY_NAME,
   DEX_IDX,
   MOVES,
@@ -104,8 +105,10 @@ interface DexEntryLike {
 interface RuntimeProfileDepsLike {
   readonly MOVES?: Readonly<Record<string | number, MoveEntryLike | undefined>>;
   readonly DEX?: ReadonlyArray<DexEntryLike>;
-  readonly DEX_BY_DEXNUM?: Readonly<Record<string | number, DexEntryLike | ReadonlyArray<DexEntryLike> | undefined>>;
-  readonly DEX_BY_I?: Readonly<Record<string | number, DexEntryLike | undefined>>;
+  readonly DEX_BY_NATIONAL_DEX?: Readonly<
+    Record<string | number, DexEntryLike | ReadonlyArray<DexEntryLike> | undefined>
+  >;
+  readonly DEX_BY_PERSONAL_INDEX?: Readonly<Record<string | number, DexEntryLike | undefined>>;
   readonly DEX_BY_NAME?: Readonly<Record<string, number | undefined>>;
 }
 
@@ -142,8 +145,8 @@ function getRuntimeDeps(): RuntimeProfileDepsLike {
   return {
     MOVES,
     DEX,
-    DEX_BY_I,
-    DEX_BY_DEXNUM,
+    DEX_BY_PERSONAL_INDEX,
+    DEX_BY_NATIONAL_DEX,
     DEX_BY_NAME,
   };
 }
@@ -243,15 +246,14 @@ function resolveDexEntry(
   monName: string,
   deps: RuntimeProfileDepsLike | undefined,
 ): DexEntryLike | null {
-  const dexRaw = monSpriteKey.split('_')[0] || '';
-  const dexNum = Number.parseInt(dexRaw, 10);
+  const romSpecies = Number.parseInt(monSpriteKey, 10);
 
-  if (Number.isFinite(dexNum) && deps) {
-    const byI = deps.DEX_BY_I?.[dexNum];
-    if (byI && (!monSpriteKey || !byI.s || byI.s === monSpriteKey)) {
-      return byI;
+  if (Number.isFinite(romSpecies) && deps) {
+    const baseForm = deps.DEX_BY_PERSONAL_INDEX?.[romSpecies];
+    if (baseForm && (!baseForm.s || baseForm.s === monSpriteKey)) {
+      return baseForm;
     }
-    const byDex = deps.DEX_BY_DEXNUM?.[dexNum];
+    const byDex = baseForm?.d === undefined ? undefined : deps.DEX_BY_NATIONAL_DEX?.[baseForm.d];
     if (Array.isArray(byDex)) {
       const list = byDex as ReadonlyArray<DexEntryLike>;
       const exact = monSpriteKey ? list.find((e) => e.s === monSpriteKey) : undefined;
@@ -262,8 +264,8 @@ function resolveDexEntry(
     } else if (byDex && typeof byDex === 'object' && ('t' in byDex || 'bs' in byDex)) {
       return byDex;
     }
-    if (byI) {
-      return byI;
+    if (baseForm) {
+      return baseForm;
     }
   }
 
@@ -271,7 +273,7 @@ function resolveDexEntry(
   if (lowerName && deps?.DEX_BY_NAME) {
     const nameIdx = deps.DEX_BY_NAME[lowerName];
     if (typeof nameIdx === 'number') {
-      const byNameEntry = deps.DEX_BY_I?.[nameIdx];
+      const byNameEntry = deps.DEX_BY_PERSONAL_INDEX?.[nameIdx];
       if (byNameEntry) {
         return byNameEntry;
       }
@@ -289,8 +291,8 @@ function resolveDexEntry(
         return bySprite;
       }
     }
-    if (Number.isFinite(dexNum)) {
-      const byNum = list.find((e) => e.i === dexNum || e.d === dexNum);
+    if (Number.isFinite(romSpecies)) {
+      const byNum = list.find((e) => e.i === romSpecies);
       if (byNum) {
         return byNum;
       }
@@ -472,12 +474,10 @@ const UNICODE_ARROW_ANY_RE = /[\u2190-\u2199\u21c4\u21d0-\u21d4\u2794\u279c-\u27
 const UNICODE_BIDI_ARROW_RE = /\s*[\u2194\u21c4\u21d4]\s*/gu;
 
 function stripTextArrows(raw: string): string {
-  return raw
+  return genderSigns(raw)
     .replaceAll(UNICODE_BIDI_ARROW_RE, ' · ')
     .replaceAll(UNICODE_ARROW_ANY_RE, '')
     .replaceAll(/(?:^|\s)->(?:\s|$)/g, ' ')
-    .replaceAll('\u246d', '♂')
-    .replaceAll('\u246e', '♀')
     .replaceAll(/\s{2,}/g, ' ');
 }
 
@@ -1555,7 +1555,7 @@ export function upgradeRouteTrainerCardV2(card: HTMLElement): void {
   if (rtNameEl) {
     rtNameEl.classList.add('v2-tr-who');
     if (rtNameEl.textContent && /[\u246d\u246e]/.test(rtNameEl.textContent)) {
-      rtNameEl.innerHTML = rtNameEl.innerHTML.replaceAll('\u246d', '♂').replaceAll('\u246e', '♀');
+      rtNameEl.innerHTML = genderSigns(rtNameEl.innerHTML);
     }
   }
   const fmtPill = card.querySelector<HTMLElement>('.rt-hdr .fmt-pill');

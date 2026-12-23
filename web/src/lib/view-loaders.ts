@@ -10,9 +10,13 @@ export function importCredits() {
 export function importPatcher() {
   return import('../components/PatcherView.svelte');
 }
+export function importLiveSyncBar() {
+  return import('../components/LiveSyncBar.svelte');
+}
 export async function importProfile() {
-  // A synced Vol. III save names Act 1 trainers before the edition switches.
-  const [view] = await Promise.all([import('../components/ProfileView.svelte'), loadActOne()]);
+  // A synced Vol. III save names Act 1 trainers before the edition switches,
+  // and a restored connection writes to the live bar as soon as the profile starts.
+  const [view] = await Promise.all([import('../components/ProfileView.svelte'), loadActOne(), importLiveSyncBar()]);
   return view;
 }
 export function importWorldMap() {

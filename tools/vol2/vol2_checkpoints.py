@@ -102,7 +102,7 @@ def area_roll(audit, pool, split, season, gyms):
     """Map each species/form and regular ability roll to the gyms it can answer."""
     result = Counter()
     for slot in pool:
-        name = audit.name(slot.sid, slot.form)
+        name = audit.name(slot.rom_species, slot.form)
         for ability in (0, 1):
             mask = 0
             for i in range(split, len(gyms)):

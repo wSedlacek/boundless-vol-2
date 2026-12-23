@@ -211,7 +211,7 @@ describe('Features page completeness', () => {
     const featuresView = fs.readFileSync(path.join(WEB_ROOT, 'src/components/FeaturesView.svelte'), 'utf8');
     const featuresHeader = fs.readFileSync(path.join(WEB_ROOT, 'src/components/FeaturesHeader.svelte'), 'utf8');
     const guideEngine = readGuideEngineSource();
-    const indexHtml = fs.readFileSync(path.join(WEB_ROOT, 'index.html'), 'utf8');
+    const bootHead = fs.readFileSync(path.join(WEB_ROOT, 'src/boot/head.ts'), 'utf8');
     const mainTs = fs.readFileSync(path.join(WEB_ROOT, 'src/main.ts'), 'utf8');
     const baseCss = utilityList(baseRules);
     const mobCss = utilityList(mobRules);
@@ -237,8 +237,7 @@ describe('Features page completeness', () => {
     expect(layoutSvelte).not.toContain('id="view-vol3"');
     expect(topbarExtras).not.toContain('id="tb-features-btn"');
     expect(guideEngine).not.toContain('tb-features-btn');
-    expect(indexHtml).not.toContain("h === 'vol-features'");
-    expect(indexHtml).toContain("pathHead === 'features'");
+    expect(bootHead).toMatch(/PAGES = new Set\(\[.*'features'/);
     expect(mainTs).toContain('currentRoute()');
     expect(pathForRoute({ view: 'features' })).toBe('/features');
     expect(parseLocation({ pathname: '/features', hash: '', search: '' }).view).toBe('features');

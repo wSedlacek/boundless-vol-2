@@ -31,7 +31,7 @@ from tools.vol2.vol2_lib import (
     BB2Lookup,
     ability_item_issue,
     decode_gen5_text,
-    get_personal_entry_idx,
+    personal_index_for,
     norm_key,
     patch_evolution_levels,
     patch_learnset,
@@ -112,18 +112,18 @@ def main() -> None:
 
     sp_cfg = json.loads((VOL2_DIR / 'balance_species.json').read_text())
     for s in sp_cfg.get('species', []):
-        sid = lut.species_id(s['species'])
-        pidx = get_personal_entry_idx(n016, sid, int(s.get('form', 0)))
-        n016.files[pidx] = write_personal(bytes(n016.files[pidx]), s, lut)
+        rom_species = lut.rom_species(s['species'])
+        personal_index = personal_index_for(n016, rom_species, int(s.get('form', 0)))
+        n016.files[personal_index] = write_personal(bytes(n016.files[personal_index]), s, lut)
 
     for e in sp_cfg.get('evolutions', []):
-        sid = lut.species_id(e['species'])
-        tgt = lut.species_id(e['target']) if 'target' in e else None
-        n019.files[sid] = patch_evolution_levels(bytes(n019.files[sid]), int(e['new_level']), tgt, replace_method=e.get('replace_method'))
+        rom_species = lut.rom_species(e['species'])
+        tgt = lut.rom_species(e['target']) if 'target' in e else None
+        n019.files[rom_species] = patch_evolution_levels(bytes(n019.files[rom_species]), int(e['new_level']), tgt, replace_method=e.get('replace_method'))
 
     for ls in json.loads((VOL2_DIR / 'balance_learnsets.json').read_text()).get('learnsets', []):
-        sid = lut.species_id(ls['species'])
-        lidx = get_personal_entry_idx(n016, sid, int(ls.get('form', 0)))
+        rom_species = lut.rom_species(ls['species'])
+        lidx = personal_index_for(n016, rom_species, int(ls.get('form', 0)))
         n018.files[lidx] = patch_learnset(bytes(n018.files[lidx]), ls['add_moves'], lut)
 
     # Pre-decode patched move stats from a/0/2/1
@@ -145,16 +145,16 @@ def main() -> None:
     # - late_evo:  sp_id -> target_id for stone/friendship/trade evolutions on Lv >= 50 non-Preschooler trainers
     level_evo: dict[int, tuple[int, int]] = {}
     late_evo: dict[int, int] = {}
-    for sid, raw in enumerate(n019.files):
+    for rom_species, raw in enumerate(n019.files):
         for slot in range(len(raw) // 6):
             method, param, target = struct.unpack_from('<HHH', raw, slot * 6)
             tgt_id = target & 0x7FF
             if not (1 <= tgt_id < len(lut.species_names)):
                 continue
-            if method == 4 and 1 <= param <= 100 and sid not in level_evo:
-                level_evo[sid] = (param, tgt_id)
-            elif method in (1, 2, 3, 5, 6, 7, 8, 17, 18, 19, 20, 21) and sid not in late_evo:
-                late_evo[sid] = tgt_id
+            if method == 4 and 1 <= param <= 100 and rom_species not in level_evo:
+                level_evo[rom_species] = (param, tgt_id)
+            elif method in (1, 2, 3, 5, 6, 7, 8, 17, 18, 19, 20, 21) and rom_species not in late_evo:
+                late_evo[rom_species] = tgt_id
 
     # Load BB2 TM/Tutor/Egg movepools from research SQLite for mid/late coverage depth
     tm_pool_by_sp: dict[str, set[int]] = defaultdict(set)
@@ -184,13 +184,13 @@ def main() -> None:
     johto_band: dict[int, tuple[int, int]] = {}
 
     # Pre-cache level-up learnsets per (personal_idx, max_lv)
-    def get_lu(pidx: int, max_lv: int) -> set[int]:
-        if pidx < len(n018.files):
-            return read_levelup_moves(bytes(n018.files[pidx]), max_level=max_lv)
+    def get_lu(personal_index: int, max_lv: int) -> set[int]:
+        if personal_index < len(n018.files):
+            return read_levelup_moves(bytes(n018.files[personal_index]), max_level=max_lv)
         return set()
 
     def pick_moves(sp_id: int, form: int, lv: int, pdata: dict, ab_name: str, existing_moves: list[int]) -> list[str]:
-        pidx = get_personal_entry_idx(n016, sp_id, form)
+        personal_index = personal_index_for(n016, sp_id, form)
         sp_name = lut.species_names[sp_id]
         ab_nk = norm_key(ab_name)
 
@@ -199,15 +199,15 @@ def main() -> None:
         # - Lv 16..23: Level-up moves at Lv <= lv + 2 (still zero high-BP TM nukes)
         # - Lv >= 24: Level-up moves at Lv <= lv + 2 + legal TM/Tutor coverage scaled by BP
         if lv <= 15:
-            cands: set[int] = set(get_lu(pidx, lv))
+            cands: set[int] = set(get_lu(personal_index, lv))
         elif lv <= 23:
-            cands = set(get_lu(pidx, lv + 2))
+            cands = set(get_lu(personal_index, lv + 2))
             for mid in existing_moves:
                 if mid in move_meta and move_meta[mid]['nk'] not in AVOID_MOVES:
-                    if mid in get_lu(pidx, lv + 2) or mid in tm_pool_by_sp.get(norm_key(sp_name), ()):
+                    if mid in get_lu(personal_index, lv + 2) or mid in tm_pool_by_sp.get(norm_key(sp_name), ()):
                         cands.add(mid)
         else:
-            cands = set(get_lu(pidx, lv + 2))
+            cands = set(get_lu(personal_index, lv + 2))
             for mid in existing_moves:
                 if mid in move_meta and move_meta[mid]['nk'] not in AVOID_MOVES:
                     cands.add(mid)
@@ -237,9 +237,9 @@ def main() -> None:
         has_capped_atk = any(move_meta[mid]['cat'] != 0 and move_meta[mid]['bp'] > 0 for mid in capped)
         cands = capped if has_capped_atk else raw_cands
         if not cands:
-            cands = {mid for mid in get_lu(pidx, lv) if mid in move_meta}
+            cands = {mid for mid in get_lu(personal_index, lv) if mid in move_meta}
         if not cands:
-            cands = {mid for mid in get_lu(pidx, 100) if mid in move_meta}
+            cands = {mid for mid in get_lu(personal_index, 100) if mid in move_meta}
 
         atk, spa = pdata['atk'], pdata['spa']
         t1, t2 = pdata['type1'], pdata['type2']
@@ -396,8 +396,8 @@ def main() -> None:
                         evolved_mons += 1
                     else:
                         break
-            pidx = get_personal_entry_idx(n016, sp, form)
-            pdata = read_personal(bytes(n016.files[pidx]))
+            personal_index = personal_index_for(n016, sp, form)
+            pdata = read_personal(bytes(n016.files[personal_index]))
             # Pick Slot 1 or Slot 2 powerhouse ability deterministically
             a1, a2 = pdata['ability1'], pdata['ability2']
             pick_ab_id = a2 if (a2 and a2 != a1 and ((tid + idx) % 2 == 1)) else a1

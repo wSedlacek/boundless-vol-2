@@ -17,13 +17,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from research.scripts.ingest_nds_roms import ENC_SLOTS, TYPES
+from tools.species_ids import SpeciesIds
 from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM,
     VOL2_DATA_DIR,
     BB2Lookup,
-    build_sid_nat_dex_maps,
     decode_evo_target,
-    get_personal_entry_idx,
+    personal_index_for,
     law8z_kit_for_learnset,
     law8z_mega_battle_context,
     norm_key,
@@ -85,10 +85,10 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         n021_vol2.files[mid] = write_move(bytes(n021_vol2.files[mid]), m, lut)
 
     for s in sp_cfg['species']:
-        sid = lut.species_id(s['species'])
+        rom_species = lut.rom_species(s['species'])
         fm = int(s.get('form', 0))
-        pidx = get_personal_entry_idx(n016_vol2, sid, fm)
-        n016_vol2.files[pidx] = write_personal(bytes(n016_vol2.files[pidx]), s, lut)
+        personal_index = personal_index_for(n016_vol2, rom_species, fm)
+        n016_vol2.files[personal_index] = write_personal(bytes(n016_vol2.files[personal_index]), s, lut)
 
     for ov in marts_cfg.get('item_prices', []):
         iid = lut.item_id(ov['item'])
@@ -102,13 +102,12 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     _van_sp = _van_db.get('species', {})
     _van_mv = _van_db.get('moves', {})
     _TYPE_IDX = {t: i for i, t in enumerate(TYPES)}
-    sid_to_nat, _ = build_sid_nat_dex_maps(lut, ROOT)
+    species_ids = SpeciesIds.load()
 
-    def _van_personal(sid: int, fm: int, fallback: dict) -> tuple[dict, str]:
-        nat = sid_to_nat.get(sid, sid)
-        rec = _van_sp.get(f'{nat}:{fm}')
+    def _van_personal(rom_species: int, fm: int, fallback: dict) -> tuple[dict, str]:
+        rec = _van_sp.get(f'{species_ids.to_national_dex(rom_species)}:{fm}')
         if not rec:
-            return fallback, ('Black 2' if sid <= 649 and fm == 0 else 'Base Game')
+            return fallback, ('Black 2' if rom_species <= 649 and fm == 0 else 'Base Game')
         return {
             'hp': rec['hp'], 'atk': rec['atk'], 'def': rec['def'],
             'spa': rec['spa'], 'spd': rec['spd'], 'spe': rec['spe'], 'bst': rec['bst'],
@@ -123,13 +122,13 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     nerf_rows = []
     all_sp_rows = []
     for s in sp_cfg['species']:
-        sid = lut.species_id(s['species'])
+        rom_species = lut.rom_species(s['species'])
         fm = int(s.get('form', 0))
-        pidx = get_personal_entry_idx(n016_base, sid, fm)
-        b_bb2 = read_personal(bytes(n016_base.files[pidx]))
-        b, b_game = _van_personal(sid, fm, b_bb2)
-        r = read_personal(bytes(n016_vol2.files[pidx]))
-        nm = lut.species_names[sid] + (f' (Form {fm})' if fm else '')
+        personal_index = personal_index_for(n016_base, rom_species, fm)
+        b_bb2 = read_personal(bytes(n016_base.files[personal_index]))
+        b, b_game = _van_personal(rom_species, fm, b_bb2)
+        r = read_personal(bytes(n016_vol2.files[personal_index]))
+        nm = lut.species_names[rom_species] + (f' (Form {fm})' if fm else '')
         bt, rt = fmt_type(b['type1'], b['type2']), fmt_type(r['type1'], r['type2'])
         dbst = r['bst'] - b['bst']
         a1 = lut.ability_names[r['ability1']]
@@ -139,11 +138,11 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         if ah and ah != '--':
             ab_str += f' *(HA: {ah})*'
         stats_str = f"{r['hp']}/{r['atk']}/{r['def']}/{r['spa']}/{r['spd']}/{r['spe']}"
-        all_sp_rows.append((sid, fm, nm, bt, rt, b['bst'], r['bst'], dbst, stats_str, ab_str, b_game))
+        all_sp_rows.append((rom_species, fm, nm, bt, rt, b['bst'], r['bst'], dbst, stats_str, ab_str, b_game))
         if fm == 0 and {b['type1'], b['type2']} != {r['type1'], r['type2']}:
-            retype_rows.append((sid, nm, f'{bt} ({b_game})', rt, r['bst'], ab_str, s.get('note', '')))
+            retype_rows.append((rom_species, nm, f'{bt} ({b_game})', rt, r['bst'], ab_str, s.get('note', '')))
         if dbst < 0:
-            nerf_rows.append((sid, fm, nm, b['bst'], r['bst'], dbst, stats_str, s.get('note', '')))
+            nerf_rows.append((rom_species, fm, nm, b['bst'], r['bst'], dbst, stats_str, s.get('note', '')))
 
     all_sp_rows.sort(key=lambda x: (x[0], x[1]))
     retype_rows.sort(key=lambda x: x[0])
@@ -151,15 +150,15 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
 
     # Compute exact live FE non-legendary BST distribution directly from compiled personal data
     fe_base_bsts, fe_vol2_bsts = [], []
-    for sid in range(1, min(len(lut.species_names), len(n016_vol2.files))):
-        if 650 <= sid <= 699 or not lut.species_names[sid] or lut.species_names[sid].startswith('-'):
+    for rom_species in range(1, min(len(lut.species_names), len(n016_vol2.files))):
+        if 650 <= rom_species <= 699 or not lut.species_names[rom_species] or lut.species_names[rom_species].startswith('-'):
             continue
-        ef = n019_base.files[sid] if sid < len(n019_base.files) else b''
+        ef = n019_base.files[rom_species] if rom_species < len(n019_base.files) else b''
         has_evo = any(struct.unpack_from('<HHH', ef, o)[0] != 0 and struct.unpack_from('<HHH', ef, o)[2] != 0 for o in range(0, len(ef) - 5, 6))
         if has_evo:
             continue
-        pb = read_personal(bytes(n016_base.files[sid]))
-        pr = read_personal(bytes(n016_vol2.files[sid]))
+        pb = read_personal(bytes(n016_base.files[rom_species]))
+        pr = read_personal(bytes(n016_vol2.files[rom_species]))
         if pb['bst'] >= 570:
             continue
         fe_base_bsts.append(pb['bst'])
@@ -186,8 +185,8 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '| # | Pokémon | Vanilla Type | Vol. II Type | BST | Vol. II Abilities | Design Rationale |',
         '|---:|---|---|---|---:|---|---|',
     ]
-    for sid, nm, bt, rt, bst, ab_str, note in retype_rows:
-        pk_lines.append(f'| {sid} | **{nm}** | {bt} | **{rt}** | {bst} | {ab_str} | {note} |')
+    for rom_species, nm, bt, rt, bst, ab_str, note in retype_rows:
+        pk_lines.append(f'| {rom_species} | **{nm}** | {bt} | **{rt}** | {bst} | {ab_str} | {note} |')
 
     pk_lines += [
         '',
@@ -196,7 +195,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '| Pokémon | Old BST | New BST | ΔBST | New Stats (HP/Atk/Def/SpA/SpD/Spe) | Rationale |',
         '|---|---:|---:|---:|---|---|',
     ]
-    for _sid, _fm, nm, bbst, rbst, dbst, st, note in nerf_rows:
+    for _rom_species, _fm, nm, bbst, rbst, dbst, st, note in nerf_rows:
         pk_lines.append(f'| **{nm}** | {bbst} | **{rbst}** | {dbst:+d} | `{st}` | {note} |')
 
     pk_lines += [
@@ -216,10 +215,10 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '| # | Pokémon | Baseline | Type | BST (Δ) | Stats (HP/Atk/Def/SpA/SpD/Spe) | Abilities |',
         '|---:|---|---|---|---:|---|---|',
     ]
-    for sid, _fm, nm, bt, rt, bbst, rbst, dbst, st, ab_str, b_game in all_sp_rows:
+    for rom_species, _fm, nm, bt, rt, bbst, rbst, dbst, st, ab_str, b_game in all_sp_rows:
         t_disp = f'**{rt}** *(was {bt})*' if bt != rt else rt
         d_disp = f'{rbst} ({dbst:+d})' if dbst != 0 else f'{rbst}'
-        pk_lines.append(f'| {sid} | {nm} | {b_game} | {t_disp} | {d_disp} | `{st}` | {ab_str} |')
+        pk_lines.append(f'| {rom_species} | {nm} | {b_game} | {t_disp} | {d_disp} | `{st}` | {ab_str} |')
 
     (out_dir / 'POKEMON_CHANGES.md').write_text('\n'.join(pk_lines) + '\n', encoding='utf-8')
 
@@ -286,10 +285,10 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     ]
     mega_ovrs = sp_cfg.get('mega_overrides', [])
     law8z_battle_ctx = law8z_mega_battle_context(n016_vol2, n065_base, lut, mega_ovrs, n016_base=n016_base)
-    for ls in sorted(ls_cfg['learnsets'], key=lambda x: (lut.species_id(x['species']), int(x.get('form', 0)))):
-        sid = lut.species_id(ls['species'])
+    for ls in sorted(ls_cfg['learnsets'], key=lambda x: (lut.rom_species(x['species']), int(x.get('form', 0)))):
+        rom_species = lut.rom_species(ls['species'])
         fm = int(ls.get('form', 0))
-        lidx = get_personal_entry_idx(n016_vol2, sid, fm)
+        lidx = personal_index_for(n016_vol2, rom_species, fm)
         p_raw = n016_vol2.files[lidx]
         mtypes = (p_raw[6], p_raw[7]) if len(p_raw) >= 8 else None
         mon_kit = law8z_kit_for_learnset(
@@ -321,7 +320,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '| Pokémon | Added Compatible TMs |',
         '|---|---|',
     ]
-    for te in sorted(tm_adds, key=lambda x: (lut.species_id(x['species']), int(x.get('form', 0)))):
+    for te in sorted(tm_adds, key=lambda x: (lut.rom_species(x['species']), int(x.get('form', 0)))):
         fm = int(te.get('form', 0))
         flbl = f" (F{fm})" if fm else ''
         mv_lines.append(f"| **{te['species']}{flbl}** | {', '.join(te['add_tms'])} |")
@@ -336,7 +335,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '| Pokémon | Added Extended TMs (`a/0/2/5[1687]`) |',
         '|---|---|',
     ]
-    for te in sorted(ext_tm_adds, key=lambda x: (lut.species_id(x['species']), int(x.get('form', 0)))):
+    for te in sorted(ext_tm_adds, key=lambda x: (lut.rom_species(x['species']), int(x.get('form', 0)))):
         fm = int(te.get('form', 0))
         flbl = f" (F{fm})" if fm else ''
         mv_lines.append(f"| **{te['species']}{flbl}** | {', '.join(te['add_tms'])} |")
@@ -568,33 +567,33 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         pref = REGIONAL_PREFIX.get((sp_i, fm_i))
         return f'{pref}{nm}' if pref else f'{nm} (F{fm_i})'
 
-    pidx_to_sf: dict[int, tuple[int, int]] = {}
-    for sid_e in range(1, min(len(lut.species_names), len(n016_base.files))):
-        if 650 <= sid_e <= 699 or not lut.species_names[sid_e] or lut.species_names[sid_e].startswith('-'):
+    species_form_by_personal_index: dict[int, tuple[int, int]] = {}
+    for rom_species_e in range(1, min(len(lut.species_names), len(n016_base.files))):
+        if 650 <= rom_species_e <= 699 or not lut.species_names[rom_species_e] or lut.species_names[rom_species_e].startswith('-'):
             continue
-        pidx_to_sf[sid_e] = (sid_e, 0)
-        raw_p = bytes(n016_base.files[sid_e])
+        species_form_by_personal_index[rom_species_e] = (rom_species_e, 0)
+        raw_p = bytes(n016_base.files[rom_species_e])
         if len(raw_p) >= 34:
             ft = struct.unpack_from('<H', raw_p, 28)[0]
             fc = raw_p[32]
             if ft > 0 and fc > 1:
                 for fm_e in range(1, fc):
                     idx_e = ft + fm_e - 1
-                    if idx_e < len(n016_base.files) and (sid_e, fm_e) not in COSMETIC_SKIP:
-                        pidx_to_sf[idx_e] = (sid_e, fm_e)
+                    if idx_e < len(n016_base.files) and (rom_species_e, fm_e) not in COSMETIC_SKIP:
+                        species_form_by_personal_index[idx_e] = (rom_species_e, fm_e)
 
     linking_cord_iid = lut.item_id('Linking Cord')
     evo_items_by_iid: dict[int, list[tuple[int, str]]] = {}
-    for pidx_e, (sid_e, fm_e) in sorted(pidx_to_sf.items()):
-        if pidx_e >= len(n019_base.files):
+    for personal_index_e, (rom_species_e, fm_e) in sorted(species_form_by_personal_index.items()):
+        if personal_index_e >= len(n019_base.files):
             continue
-        ef = bytes(n019_base.files[pidx_e])
+        ef = bytes(n019_base.files[personal_index_e])
         for o_e in range(0, len(ef) - 5, 6):
             em, ep, tw = struct.unpack_from('<HHH', ef, o_e)
             if tw == 0:
                 continue
-            tsid, eff_tfm = decode_evo_target(tw, fm_e, n016_base)
-            if not (1 <= tsid < len(lut.species_names)):
+            target_rom_species, eff_tfm = decode_evo_target(tw, fm_e, n016_base)
+            if not (1 <= target_rom_species < len(lut.species_names)):
                 continue
             if em in (5, 7):
                 item_key = linking_cord_iid
@@ -602,9 +601,9 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
                 item_key = ep
             else:
                 continue
-            spl_w = earliest_wild_split.get((sid_e, fm_e), 99)
+            spl_w = earliest_wild_split.get((rom_species_e, fm_e), 99)
             spl_tag = f' [S{spl_w}]' if spl_w < 99 else ''
-            lbl = f"{_fmt_sp_form(sid_e, fm_e)}→{_fmt_sp_form(tsid, eff_tfm)}{spl_tag}"
+            lbl = f"{_fmt_sp_form(rom_species_e, fm_e)}→{_fmt_sp_form(target_rom_species, eff_tfm)}{spl_tag}"
             evo_items_by_iid.setdefault(item_key, []).append((spl_w, lbl))
 
     im_lines += [

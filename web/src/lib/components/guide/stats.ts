@@ -40,7 +40,7 @@ export function detailedBattleStats(
           const evHtml = `<span class="trm-st-ev${ev > 0 ? '' : ' is-empty'}"${ev > 0 ? '' : ' aria-hidden="true"'}>${ev > 0 ? `+${ev}` : '&nbsp;'}</span>`;
           return (
             `<div class="trm-st-cell${cls}" title="${lbl}: ${val} (Base ${bs} · IV ${iv} · EV ${ev})">` +
-            `<span class="trm-st-lbl font-mono text-[8px] font-bold uppercase tracking-[.05em] text-muted-foreground">${lbl}${arrow}</span>` +
+            `<span class="trm-st-lbl font-mono text-[9px] font-bold uppercase tracking-[.05em] text-muted-foreground">${lbl}${arrow}</span>` +
             `<span class="trm-st-val${tm.kind === 'static' ? ' text-[10px]! tracking-tight' : ''}">${val}</span>${
               evHtml
             }</div>`

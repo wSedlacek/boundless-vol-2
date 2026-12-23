@@ -1,8 +1,8 @@
 diff --git a/port/game/src/bb2_nuzlocke.c b/port/game/src/bb2_nuzlocke.c
-index 623721718c..931a158924 100644
+index eddd76907e..0dddc0a88f 100644
 --- a/port/game/src/bb2_nuzlocke.c
 +++ b/port/game/src/bb2_nuzlocke.c
-@@ -21,6 +21,7 @@
+@@ -22,6 +22,7 @@
  #include "system/save_data/save_data_save_control.h"
  #include "system/save_data/save_data_trainer_data.h"
  #include "system/zone/zone_data.h"

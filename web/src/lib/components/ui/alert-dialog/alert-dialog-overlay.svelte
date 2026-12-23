@@ -9,7 +9,7 @@
   bind:ref
   data-slot="alert-dialog-overlay"
   class={cn(
-    'dialog-glass bg-slate-950/60 z-[3000]! supports-backdrop-filter:[backdrop-filter:blur(12px)_saturate(1.25)] fixed inset-0 z-50',
+    'dialog-glass bg-slate-950/60 z-(--z-index-alert)! supports-backdrop-filter:[backdrop-filter:blur(12px)_saturate(1.25)] fixed inset-0 z-50',
     className,
   )}
   {...restProps}

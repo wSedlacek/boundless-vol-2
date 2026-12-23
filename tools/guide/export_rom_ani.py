@@ -129,14 +129,14 @@ def main() -> None:
     al4 = load_al4_form_sprite_table(rom.arm9)
 
     targets: dict[str, int] = {}
-    # Gen 6-9 base species (sid 710..1085)
-    for sid in range(710, 1086):
-        bidx = 15065 + (sid - 710) * 20
+    # Gen 6-9 base species (rom_species 710..1085)
+    for rom_species in range(710, 1086):
+        bidx = 15065 + (rom_species - 710) * 20
         if bidx + 19 < len(n004.files):
-            targets[f'{sid}_f0'] = bidx
+            targets[f'{rom_species}_f0'] = bidx
     # All 307 AL[4] Mega / Regional / Alt forms
-    for (sid, fm), bidx in sorted(al4.items()):
-        targets[f'{sid}_f{fm}'] = bidx
+    for (rom_species, fm), bidx in sorted(al4.items()):
+        targets[f'{rom_species}_f{fm}'] = bidx
 
     index: dict[str, list[int]] = {}
     blobs: list[bytes] = []

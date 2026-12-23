@@ -20,7 +20,6 @@ import { ACT_ONE_BADGES } from '../act-one-index';
 import { trainerDetails } from './battle-records';
 import { normalizeKey } from '../text-utils';
 import { canonicalTrainerId, trainerStages } from '../level-caps-data';
-import { scrollBehavior } from '../guide-motion';
 import { isElement, isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import type { DexEntry, Difficulty } from '../types';
 import {
@@ -69,10 +68,9 @@ import {
   computeTeamScouting,
 } from '../trainer-dossier';
 import { actOnePortrait, TRAINER_PORTRAIT_ART, getTrainerArtUrl, resolveTrainerArtSlug } from '../editorial-art';
-import { enableKeyboardAction, encounterIndex, trainerProgress } from './engine-context';
+import { trainerProgress } from './engine-context';
 import type {
   GuideDexEntry,
-  GuideDomRoot,
   GuideEngineContext,
   GuideMapMeta,
   ModalCatalogController,
@@ -87,7 +85,6 @@ import {
   _wordBoundIn,
   _wordBoundPrefix,
   getScaledMon,
-  renderBattleMove,
   renderTeamCards,
   sanitizeTrainerLabel,
   summaryFor,
@@ -99,7 +96,9 @@ function machineAction(machine: string) {
   return key ? trackerActionPill(key, isTrk(key), 'Obtained') : '';
 }
 
-export function createModalCatalogController(ctx: GuideEngineContext): ModalCatalogController {
+export function createModalCatalogController(
+  ctx: GuideEngineContext,
+): Omit<ModalCatalogController, 'jumpToTrainerInGuide'> {
   const mstate = ctx.modalState;
   const _MOVE_LEARNERS_CACHE: Record<
     string,
@@ -284,19 +283,6 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
     return '';
   }
 
-  function jumpToTrainerInGuide(anchorId: string, isZone: boolean): void {
-    ctx.modalShell.closeGuideModal({ animate: false });
-    if (!anchorId) {
-      return;
-    }
-    ctx.scroll.scrollToAnchor(anchorId, {
-      behavior: scrollBehavior(),
-      centerIfSmall: !isZone,
-      flashClass: isZone ? 'warp-jump-hi' : 'tr-jump-hi',
-      updateHash: true,
-    });
-  }
-
   function switchTrainerModalDiff(mode: string): void {
     const d: Difficulty = mode === 'easy' || mode === 'challenge' ? mode : 'normal';
     const cur = mstate.gmHistory.at(-1);
@@ -319,50 +305,6 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
     const nextTid = resolveDifficultyTid(String(cur.tid), d, getTrainers());
     mstate.gmHistory.pop();
     openTrainerModal(nextTid, cur.hi || '', st, true);
-  }
-
-  const ENCOUNTER_MOVE_LABEL: Record<string, string> = {
-    static: 'Encounter moves',
-    trade: 'Trade moves',
-    gift: 'Gift moves',
-  };
-
-  function upgradeEncounterMoves(root: GuideDomRoot): void {
-    const { cards, moves } = encounterIndex;
-    for (const hero of root.querySelectorAll<HTMLElement>(
-      '.gp-hero[data-dex], .trc-recv[data-dex], .tr-get[data-dex]',
-    )) {
-      const level = Number(
-        hero.dataset['tradeLv'] || /\d+/u.exec(hero.querySelector('.gp-lv-pill')?.textContent || '')?.[0],
-      );
-      if (!level) {
-        continue;
-      }
-      const host = hero.closest('.trc-swap, .tr-swap') || hero;
-      const hostScope = hero.closest('.gp-choice-pane, .trc-card, .gift-page');
-      if (
-        host.nextElementSibling?.classList.contains('encounter-moves') ||
-        hostScope?.querySelector('.encounter-moves')
-      ) {
-        continue;
-      }
-      const page = hero.closest('.gift-page');
-      const trade = !page || page.classList.contains('is-trade');
-      const kind = trade ? 'trade' : page.classList.contains('is-static') ? 'static' : 'gift';
-      enableKeyboardAction(hero);
-      hero.dataset['encounterLevel'] = String(level);
-      hero.dataset['encounterKind'] = kind;
-      const card = cards[`${hero.dataset['dex']}:${level}`];
-      if (!card?.ids.length) {
-        continue;
-      }
-      const rows = card.ids.map((id) => renderBattleMove(id, moves[id], card.types)).join('');
-      const label = ENCOUNTER_MOVE_LABEL[kind] || 'Gift moves';
-      host.insertAdjacentHTML(
-        'afterend',
-        `<div class="encounter-moves mb-3 min-w-0 overflow-hidden rounded-lg border border-solid border-border bg-card"><div class="flex items-center justify-between gap-2 border-b border-border bg-muted/50 px-2.5 py-1.5 text-xs font-bold text-foreground"><span>${label} · Lv ${level}</span><span class="flex gap-3 text-[10px] text-muted-foreground"><span>Power</span><span>Acc.</span></span></div>${rows}</div>`,
-      );
-    }
   }
 
   function openTrainerModal(
@@ -568,15 +510,15 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
         : resolveTrainerArtSlug(displayName) || resolveTrainerArtSlug(String(tr.n || ''));
     const artEntry = artSlug ? TRAINER_PORTRAIT_ART[artSlug] : undefined;
     const trainerPortraitHtml = artEntry
-      ? `<div class="trm-portrait-stage pointer-events-none select-none absolute inset-y-0 right-0 max-[720px]:hidden z-0 w-[184px] pr-3 flex items-start justify-end overflow-hidden" aria-hidden="true">` +
+      ? `<div class="trm-portrait-stage pointer-events-none select-none absolute inset-y-0 right-0 max-tablet:hidden z-0 w-[184px] pr-3 flex items-start justify-end overflow-hidden" aria-hidden="true">` +
         `<div class="ed-halftone is-right absolute inset-0 opacity-24 text-[var(--trm-accent,_var(--primary))]"></div>` +
         `<img class="relative z-1 h-[132px] w-auto max-w-none object-contain object-top mt-1 opacity-90 [-webkit-mask-image:linear-gradient(to_bottom,_black_66%,_transparent_100%)] [mask-image:linear-gradient(to_bottom,_black_66%,_transparent_100%)] [filter:drop-shadow(0_6px_12px_rgba(9,9,11,.24))]" src="${esc(getTrainerArtUrl(artEntry.slug))}" alt="" width="${artEntry.width}" height="${artEntry.height}" decoding="async">` +
         `</div>`
       : '';
 
     const diffBarHtml = scouting.hasDiffScaling
-      ? `<div class="trm-diff-bar flex items-center justify-between gap-2 px-4 py-1.5 max-[720px]:px-3 bg-[var(--background)] border-b border-border">` +
-        `<span class="trm-diff-lbl font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground max-[720px]:hidden">Difficulty</span>` +
+      ? `<div class="trm-diff-bar flex items-center justify-between gap-2 px-4 py-1.5 max-tablet:px-3 bg-[var(--background)] border-b border-border">` +
+        `<span class="trm-diff-lbl font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground max-tablet:hidden">Difficulty</span>` +
         `${navHtml}</div>`
       : '';
 
@@ -588,7 +530,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
       (sprUri
         ? `<div class="trm-ped relative z-10 w-15 h-15 rounded-[6px] shrink-0 bg-[var(--background)] border border-border flex items-center justify-center"><img class="trm-spr ed-pixel-sprite" src="${sprUri}" width="54" height="54" decoding="sync" alt="${esc(displayName)}"></div>`
         : '') +
-      `<div class="trm-info relative z-10 flex-[1_1_260px] min-w-0 flex flex-col gap-1.5${artEntry ? ' min-[721px]:pr-[140px]' : ''}">` +
+      `<div class="trm-info relative z-10 flex-[1_1_260px] min-w-0 flex flex-col gap-1.5${artEntry ? ' tablet:pr-[140px]' : ''}">` +
       `<div class="trm-hero-top">${badgeHtml}<span class="trm-tag trm-fmt-tag ${fmtMeta.cls}">${esc(fmtMeta.label)}</span>${locLine}</div>` +
       `<div class="trm-kpi-row flex items-center gap-[9px] flex-wrap min-h-4.5 font-mono text-[11px] text-muted-foreground font-semibold tabular-nums">${kpiItems}</div>${progressHtml}` +
       `</div></div>${scoutHtml}</div>` +
@@ -855,7 +797,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
     if (!it) {
       return;
     }
-    const [nm, prRx, prBs, desc, srcs, tmMid, megaPidx] = it;
+    const [nm, prRx, prBs, desc, srcs, tmMid, megaPersonalIndex] = it;
     const ic = ITEM_ICONS[ik]
       ? `<div class="gm-item-ped w-13 h-13 rounded-[6px] shrink-0 bg-[var(--background)] border border-border flex items-center justify-center"><img src="${ITEM_ICONS[ik]}" alt="${esc(nm)}" decoding="sync"></div>`
       : '';
@@ -866,7 +808,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
           : `<span class="gm-meta-pill is-price">₽${prRx.toLocaleString()}</span>`
         : '<span class="gm-meta-pill is-muted">World / Event Only</span>';
     let extraHtml = '';
-    const mp = megaPidx && summaryFor(megaPidx);
+    const mp = megaPersonalIndex && summaryFor(megaPersonalIndex);
     if (mp) {
       const mUri = MON_IMG[mp.s] || '';
       extraHtml +=
@@ -1147,9 +1089,7 @@ export function createModalCatalogController(ctx: GuideEngineContext): ModalCata
   // Global Click Delegation: click ANY Pokémon, Trainer Mon, Item, Move, or Ability anywhere in the guide!
 
   return {
-    jumpToTrainerInGuide,
     switchTrainerModalDiff,
-    upgradeEncounterMoves,
     openTrainerModal,
     gmFilterList: _gmFilterList,
     gmSwitchCompTab: _gmSwitchCompTab,

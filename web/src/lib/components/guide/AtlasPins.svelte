@@ -4,7 +4,7 @@
   import { MAPS_META } from '$lib/data';
   import { atlasPinPresentation, atlasPinRecords } from '$lib/guide/engine-atlas';
   import { pinTooltipHtml } from '$lib/guide/engine-renderers';
-  import type { AtlasController, GuideMapPin } from '$lib/guide/engine-context';
+  import type { AtlasActions, GuideMapPin } from '$lib/guide/engine-context';
 
   let {
     zid,
@@ -22,7 +22,7 @@
     onActivate: (event: MouseEvent, pin: Pin) => void;
   } = $props();
 
-  const atlas = window as Window & Partial<AtlasController>;
+  const atlas = window as Window & Partial<AtlasActions>;
   function isCollected(track: string | undefined) {
     void appState.trkVersion;
     return track !== undefined && isPinTrackerDone({ key: track }, TRK);

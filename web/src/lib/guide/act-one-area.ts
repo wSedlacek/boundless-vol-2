@@ -34,8 +34,7 @@ export function actOneArea(
   const rows = available.map(({ item, code, hidden, label, npcGift }): AtlasKeyEntry => ({
     key: code,
     code,
-    label: item.qty > 1 ? item.qty + 'x ' + label : label,
-    tag: npcGift ? 'NPC' : undefined,
+    label: (item.qty > 1 ? item.qty + 'x ' : '') + label + (npcGift ? ' (NPC)' : ''),
     track: pickupKey(displayName, item, hidden ? rawHidden : rawItems),
     itemKey: item.itemKey,
     tone: hidden ? 'hidden' : 'item',

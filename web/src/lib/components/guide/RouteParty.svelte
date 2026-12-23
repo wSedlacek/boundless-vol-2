@@ -6,7 +6,7 @@
   import { getScaledMon } from '$lib/guide/trainer-scaling';
   import { actOne } from '$lib/act-one';
   import type { Vol3WorldTrainer } from '$lib/vol3-walkthrough';
-  import { DEX_IDX, DEX_BY_I, getTrainerMons } from '$lib/data';
+  import { DEX_IDX, DEX_BY_PERSONAL_INDEX, getTrainerMons } from '$lib/data';
   import BattleRoster from './BattleRoster.svelte';
 
   let { tid, trainer, keys }: { tid: number; trainer?: Vol3WorldTrainer; keys?: string[] } = $props();
@@ -22,7 +22,7 @@
               throw new Error('Missing trainer slot ' + k);
             }
             const tm = getScaledMon(raw, diff);
-            const p = DEX_BY_I[tm.i] ?? DEX_IDX.find((entry) => entry.i === tm.i);
+            const p = DEX_BY_PERSONAL_INDEX[tm.i] ?? DEX_IDX.find((entry) => entry.i === tm.i);
             return { k, tm, p };
           }),
           { types: TYPES },

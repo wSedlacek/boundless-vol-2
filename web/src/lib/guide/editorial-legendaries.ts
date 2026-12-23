@@ -1,9 +1,11 @@
 import { upgradeTrackerActionPill } from '../components/guide/action-pill';
+import { DEX_BY_PERSONAL_INDEX } from '../data';
 import { isLegendaryDex } from '../map-statics';
+import { personalIndexToNationalDex } from '../species-ids';
 import { TCOL, TYPE_EFF, TYPES, esc } from '../assets';
 import { isElement } from '../dom-guards';
 import {
-  DEX_EDITORIAL_ART,
+  ART_BY_NATIONAL_DEX,
   EDITORIAL_ART_CATALOG,
   getEditorialArtUrl,
   getEditorialArtWrapPolygon,
@@ -214,12 +216,7 @@ function lookupCatalogSlug(slug: string): EditorialArtEntry | undefined {
   return EDITORIAL_ART_CATALOG[slug as EditorialArtSlug];
 }
 
-function resolveLegendaryArt(
-  dexNum: number,
-  spriteKey: string,
-  titleText: string,
-  nationalDexNum = Number.NaN,
-): EditorialArtEntry | undefined {
+function resolveLegendaryArt(nationalDex: number, spriteKey: string, titleText: string): EditorialArtEntry | undefined {
   if (spriteKey === '646_f2' || /kyurem[-\s]*black|black\s+kyurem/i.test(titleText)) {
     return EDITORIAL_ART_CATALOG['kyurem-black'];
   }
@@ -269,12 +266,8 @@ function resolveLegendaryArt(
     return byBaseName;
   }
 
-  if (Number.isFinite(dexNum) && dexNum > 0 && DEX_EDITORIAL_ART[dexNum]) {
-    return DEX_EDITORIAL_ART[dexNum];
-  }
-
-  if (Number.isFinite(nationalDexNum) && nationalDexNum > 0 && DEX_EDITORIAL_ART[nationalDexNum]) {
-    return DEX_EDITORIAL_ART[nationalDexNum];
+  if (ART_BY_NATIONAL_DEX[nationalDex]) {
+    return ART_BY_NATIONAL_DEX[nationalDex];
   }
 
   const words = baseTitle.split(/\s+/).filter(Boolean);
@@ -526,10 +519,11 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
   card.dataset['edV2Legend'] = '1';
 
   const doc = card.ownerDocument;
-  const dexNum = Number.parseInt(card.dataset['dex'] || '', 10);
-  const dexNumDisplay =
-    card.querySelector('.dex-num')?.textContent?.trim() || (Number.isFinite(dexNum) ? `#${dexNum}` : '');
-  const nationalDexNum = Number.parseInt(dexNumDisplay.replaceAll(/\D+/g, ''), 10);
+  const printedDex = card.querySelector('.dex-num')?.textContent?.trim() || '';
+  const nationalDex =
+    Number.parseInt(printedDex.replaceAll(/\D+/g, ''), 10) ||
+    personalIndexToNationalDex(Number(card.dataset['dex']), DEX_BY_PERSONAL_INDEX);
+  const nationalDexLabel = printedDex || (nationalDex ? `#${nationalDex}` : '');
   const sprImg = card.querySelector<HTMLImageElement>('img.dex-spr');
   const spriteKey = sprImg?.dataset['mon'] || '';
   const modeBadge = card.querySelector<HTMLElement>('.leg-mode-badge');
@@ -538,7 +532,7 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
   const speciesName =
     extractCleanSpeciesName(nmClone?.textContent || card.querySelector('.dex-nm')?.textContent || '') || 'Legendary';
 
-  const art = resolveLegendaryArt(dexNum, spriteKey, speciesName, nationalDexNum);
+  const art = resolveLegendaryArt(nationalDex, spriteKey, speciesName);
   const dossier = art ? LEGENDARY_DOSSIERS[art.slug] : undefined;
 
   const lvNum =
@@ -636,7 +630,7 @@ function upgradeLegendaryDirectoryCard(card: HTMLElement): void {
     : '';
   const pillLabel =
     (card.dataset['staticStory'] ? undefined : dossier?.pill) ??
-    `${staticCat.toUpperCase()}${dexNumDisplay ? ` · ${dexNumDisplay}` : ''}`;
+    `${staticCat.toUpperCase()}${nationalDexLabel ? ` · ${nationalDexLabel}` : ''}`;
 
   const statsCardHtml =
     statPairs.length > 0
@@ -734,10 +728,10 @@ function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
   }
 
   const hero = card.querySelector<HTMLElement>('.gp-hero[data-dex]');
-  const dexFromHero = Number.parseInt(hero?.dataset['dex'] || '', 10);
+  const heroPersonalIndex = Number.parseInt(hero?.dataset['dex'] || '', 10);
   const idMatch = /^static-(\d+)-/.exec(card.id || '');
-  const dexNum = Number.isFinite(dexFromHero)
-    ? dexFromHero
+  const personalIndex = Number.isFinite(heroPersonalIndex)
+    ? heroPersonalIndex
     : idMatch?.[1]
       ? Number.parseInt(idMatch[1], 10)
       : Number.NaN;
@@ -747,8 +741,12 @@ function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
     card.querySelector('.stk-ttl-txt')?.textContent?.trim() ||
     '';
 
-  const art = resolveLegendaryArt(dexNum, spriteKey, titleText);
-  if (!art || (!isLegendaryDex(art.dexId) && !LEGENDARY_DOSSIERS[art.slug])) {
+  const art = resolveLegendaryArt(
+    personalIndexToNationalDex(personalIndex, DEX_BY_PERSONAL_INDEX),
+    spriteKey,
+    titleText,
+  );
+  if (!art || (!isLegendaryDex(art.nationalDex) && !LEGENDARY_DOSSIERS[art.slug])) {
     return;
   }
 
@@ -786,7 +784,14 @@ function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
   const wrapPolygon = getEditorialArtWrapPolygon(art.slug, 'right');
   const artStyleAttr = wrapPolygon ? ` style="shape-outside:${wrapPolygon};shape-margin:12px"` : '';
 
+  const localStory = card.dataset['staticStory'];
+  for (const summary of card.querySelectorAll('.gp-tips-sum')) {
+    if (summary.textContent.trim() === localStory) {
+      summary.remove();
+    }
+  }
   const storyText =
+    localStory ??
     dossier?.story ??
     `A high-stakes static encounter with ${art.name} awaits at ${whereText}. Prepare status infliction, False Swipe, and Dusk or Timer Balls before engaging.`;
   const tipText =
@@ -808,7 +813,7 @@ function upgradeLegendaryStaticMilestone(card: HTMLElement): void {
     '<div class="v2-leg-inner">' +
     '<div class="v2-leg-hdr">' +
     `<span class="v2-leg-kicker v2-mono">${esc(`LEGENDARY CLIMAX · ${whereText.toUpperCase()}`)}</span>` +
-    `<span class="v2-leg-pill v2-mono">${esc(dossier?.pill ?? 'STATIC LEGENDARY')}</span>` +
+    `<span class="v2-leg-pill v2-mono">${esc((localStory ? undefined : dossier?.pill) ?? 'STATIC LEGENDARY')}</span>` +
     '</div>' +
     `<h3 class="v2-leg-title">${esc(titleText || art.name)}</h3>` +
     `<p class="v2-leg-sub v2-mono">${esc(subParts.join(' · '))}</p>` +

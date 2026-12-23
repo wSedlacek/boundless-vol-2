@@ -83,15 +83,15 @@ class ChaseRuleTests(unittest.TestCase):
         ]:
             cases.append(f'    check({BY_DEX[dex]["sid"]}u, {level}u, {lead}u, {repel}u, {neutral_pid}u, {want});')
         # Also verify PID noise, higher-tier base aggression decay + nonzero floor, and Repel override across PIDs
-        shy_sid = BY_DEX[133]['sid']
-        ter_sid = BY_DEX[509]['sid']
-        agg_sid = BY_DEX[510]['sid']
-        fer_sid = BY_DEX[130]['sid']
-        calm_sid = BY_DEX[143]['sid']
+        shy_rom_species = BY_DEX[133]['sid']
+        ter_rom_species = BY_DEX[509]['sid']
+        agg_rom_species = BY_DEX[510]['sid']
+        fer_rom_species = BY_DEX[130]['sid']
+        calm_rom_species = BY_DEX[143]['sid']
         noise_check = f'''
     int flee_cnt = 0, calm_cnt = 0;
     for (uint32_t p = 1u; p <= 256u; ++p) {{
-        int32_t r = eval({shy_sid}u, 20u, 20u, 0u, p);
+        int32_t r = eval({shy_rom_species}u, 20u, 20u, 0u, p);
         if (r < 0) flee_cnt++; else if (r == 0) calm_cnt++;
     }}
     if (flee_cnt == 0 || calm_cnt == 0) {{
@@ -99,41 +99,41 @@ class ChaseRuleTests(unittest.TestCase):
         exit(1);
     }}
     // Higher-tier base aggression: strictly fewer chasers as level gap grows, never hits 0 even at Lv1 vs Lv100.
-    int agg_10 = count_chase({agg_sid}u, 20u, 30u, 0u, 4096u);
-    int agg_25 = count_chase({agg_sid}u, 20u, 45u, 0u, 4096u);
-    int agg_50 = count_chase({agg_sid}u, 20u, 70u, 0u, 4096u);
-    int agg_99 = count_chase({agg_sid}u,  1u, 100u, 0u, 4096u);
+    int agg_10 = count_chase({agg_rom_species}u, 20u, 30u, 0u, 4096u);
+    int agg_25 = count_chase({agg_rom_species}u, 20u, 45u, 0u, 4096u);
+    int agg_50 = count_chase({agg_rom_species}u, 20u, 70u, 0u, 4096u);
+    int agg_99 = count_chase({agg_rom_species}u,  1u, 100u, 0u, 4096u);
     if (!(agg_10 > agg_25 && agg_25 > agg_50 && agg_50 > agg_99 && agg_99 > 0)) {{
         printf("expected strictly decreasing nonzero aggressive chase counts: %d %d %d %d\\n", agg_10, agg_25, agg_50, agg_99);
         exit(1);
     }}
-    int fer_20 = count_chase({fer_sid}u, 20u, 40u, 0u, 4096u);
-    int fer_40 = count_chase({fer_sid}u, 20u, 60u, 0u, 4096u);
-    int fer_60 = count_chase({fer_sid}u, 20u, 80u, 0u, 4096u);
-    int fer_99 = count_chase({fer_sid}u,  1u, 100u, 0u, 4096u);
+    int fer_20 = count_chase({fer_rom_species}u, 20u, 40u, 0u, 4096u);
+    int fer_40 = count_chase({fer_rom_species}u, 20u, 60u, 0u, 4096u);
+    int fer_60 = count_chase({fer_rom_species}u, 20u, 80u, 0u, 4096u);
+    int fer_99 = count_chase({fer_rom_species}u,  1u, 100u, 0u, 4096u);
     if (!(fer_20 > fer_40 && fer_40 > fer_60 && fer_60 > fer_99 && fer_99 > agg_99)) {{
         printf("expected strictly decreasing nonzero ferocious chase counts > aggressive: %d %d %d %d (agg_99=%d)\\n",
                fer_20, fer_40, fer_60, fer_99, agg_99);
         exit(1);
     }}
     // Territorial stays 0% chase when heavily outleveled (base floor is higher tiers only).
-    if (count_chase({ter_sid}u, 20u, 40u, 0u, 4096u) != 0) {{
+    if (count_chase({ter_rom_species}u, 20u, 40u, 0u, 4096u) != 0) {{
         printf("expected territorial to stop chasing at +20 levels\\n");
         exit(1);
     }}
     // Repel ON: zero lower-level spawns chase (even ferocious across all PIDs), and all lower-level spawns flee.
-    const uint32_t repel_sids[5] = {{ {shy_sid}u, {calm_sid}u, {ter_sid}u, {agg_sid}u, {fer_sid}u }};
+    const uint32_t repel_rom_species[5] = {{ {shy_rom_species}u, {calm_rom_species}u, {ter_rom_species}u, {agg_rom_species}u, {fer_rom_species}u }};
     for (int t = 0; t < 5; ++t) {{
         for (uint32_t p = 1u; p <= 512u; ++p) {{
-            int32_t r_low = eval(repel_sids[t], 19u, 20u, 1u, p);
+            int32_t r_low = eval(repel_rom_species[t], 19u, 20u, 1u, p);
             if (r_low >= 0) {{
-                printf("expected Repel to force flee for sid=%u L19 vs L20 pid=%u, got %d\\n", repel_sids[t], p, r_low);
+                printf("expected Repel to force flee for rom_species=%u L19 vs L20 pid=%u, got %d\\n", repel_rom_species[t], p, r_low);
                 exit(1);
             }}
-            int32_t r_eq_on  = eval(repel_sids[t], 20u, 20u, 1u, p);
-            int32_t r_eq_off = eval(repel_sids[t], 20u, 20u, 0u, p);
+            int32_t r_eq_on  = eval(repel_rom_species[t], 20u, 20u, 1u, p);
+            int32_t r_eq_off = eval(repel_rom_species[t], 20u, 20u, 0u, p);
             if (r_eq_on != r_eq_off) {{
-                printf("expected Repel to leave equal-level sid=%u untouched: %d vs %d\\n", repel_sids[t], r_eq_on, r_eq_off);
+                printf("expected Repel to leave equal-level rom_species=%u untouched: %d vs %d\\n", repel_rom_species[t], r_eq_on, r_eq_off);
                 exit(1);
             }}
         }}
@@ -152,12 +152,12 @@ class ChaseRuleTests(unittest.TestCase):
     uint8_t fast_flee = ow_move_pace(0u, 95u + OW_RUN_SPEED_BONUS, 0x3000u, 1u, 0u, &wk);
     if (wk != 16u || fast_flee != 4u) {{ printf("fast flee %u/%u\\n", wk, fast_flee); exit(1); }}
     // Running makes borderline shy/wary mons flee and borderline territorial mons chase.
-    if (eval_run({shy_sid}u, 20u, 20u, 0u, {neutral_pid}u, 0u) != 0 ||
-        eval_run({shy_sid}u, 20u, 20u, 0u, {neutral_pid}u, 1u) >= 0) {{
+    if (eval_run({shy_rom_species}u, 20u, 20u, 0u, {neutral_pid}u, 0u) != 0 ||
+        eval_run({shy_rom_species}u, 20u, 20u, 0u, {neutral_pid}u, 1u) >= 0) {{
         printf("expected running to spook equal-level shy mon\\n"); exit(1);
     }}
-    if (eval_run({ter_sid}u, 20u, 25u, 0u, {neutral_pid}u, 0u) != 0 ||
-        eval_run({ter_sid}u, 20u, 25u, 0u, {neutral_pid}u, 1u) <= 0) {{
+    if (eval_run({ter_rom_species}u, 20u, 25u, 0u, {neutral_pid}u, 0u) != 0 ||
+        eval_run({ter_rom_species}u, 20u, 25u, 0u, {neutral_pid}u, 1u) <= 0) {{
         printf("expected running to provoke borderline territorial mon\\n"); exit(1);
     }}
 '''

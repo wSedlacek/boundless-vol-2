@@ -1,4 +1,6 @@
 <script lang="ts">
+  import '../styles/views/profile.css';
+  import { guideWindow } from '$lib/guide/guide-window';
   import EffectTask from './EffectTask.svelte';
   import { Cause, Effect, Exit } from 'effect';
   import { parallel } from '$lib/tasks';
@@ -100,12 +102,9 @@
   ];
 
   let isIndex = $derived(appState.activeToolPage === 'all');
-  const w = () => window as any;
 
   function openToolPage(pageId: ToolPageId) {
-    if (typeof w().setGuideView === 'function') {
-      w().setGuideView('profile', pageId);
-    }
+    guideWindow().setGuideView?.('profile', pageId);
   }
 
   const loadProfileData = Effect.all([loadCore, loadDex, loadTrMons, loadPfData], parallel);
@@ -143,7 +142,7 @@
     }
 
     yield* Effect.promise(tick);
-    const deps = typeof w().__bb2GetProfileDeps === 'function' ? w().__bb2GetProfileDeps() : null;
+    const deps = guideWindow().__bb2GetProfileDeps ? guideWindow().__bb2GetProfileDeps?.() : null;
 
     if (deps) {
       initProfileEngine(deps);
@@ -175,18 +174,18 @@
 
     const page = appState.activeToolPage;
     untrack(() => {
-      w().refreshToolPage?.(page);
+      guideWindow().refreshToolPage?.(page);
     });
 
     return () => {
       confirmation.current = null;
       // Tracker / completion lives in the shared guide modal  -  never leave it open
       // Over Pokédex or other outer pages when leaving a tool route.
-      w().closeGuideModal?.();
-      w().pfCloseShareModal?.();
-      w().ucCloseSettings?.();
-      w().ucCloseProfileModal?.();
-      w().lsCloseQrScanner?.();
+      guideWindow().closeGuideModal?.();
+      guideWindow().pfCloseShareModal?.();
+      guideWindow().ucCloseSettings?.();
+      guideWindow().ucCloseProfileModal?.();
+      guideWindow().lsCloseQrScanner?.();
     };
   });
 </script>
@@ -196,7 +195,7 @@
 {#if appState.profileLoaded}
   {#if isIndex}
     <nav
-      class="tools-index flex flex-col gap-6 w-full max-w-[1200px] box-border [margin:6px_auto_28px] max-[760px]:mb-4 py-0 px-4.5"
+      class="tools-index flex flex-col gap-6 w-full max-w-[1200px] box-border [margin:6px_auto_28px] max-tablet:mb-4 py-0 px-4.5"
       aria-label="All tools"
       {@attach observeGuideIcons}
     >
@@ -234,7 +233,7 @@
                 onclick={(e) => {
                   e.preventDefault();
                   if (card.id === 'patcher') {
-                    w().setGuideView?.('patcher');
+                    guideWindow().setGuideView?.('patcher');
                   } else {
                     openToolPage(card.id);
                   }

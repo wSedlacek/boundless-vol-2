@@ -1,3 +1,4 @@
+import { guideWindow } from './guide/guide-window';
 import { STORAGE_KEYS, readStored, writeStored } from './storage';
 import { downloadBytes, downloadUrl } from './download';
 import { profileButton } from './components/ui/button/profile-button';
@@ -110,17 +111,17 @@ interface ProfileEnhCtx {
   saveSH: () => void;
   shStep: (delta: number) => void;
   shRender: () => void;
-  setShinyTargetCombo?: (pidx: number) => void;
+  setShinyTargetCombo?: (personalIndex: number) => void;
   getLastSaveBytes: () => Uint8Array | null;
   getLastSaveName: () => string;
   getActiveParty: () => Array<any>;
   getMergedCaughtSet: () => Set<number>;
   dexLookup: (sp: number, fm: number) => any;
-  normSid: (raw: number) => number;
+  romSpeciesToNationalDex: (raw: number) => number;
   PF_DATA: any;
   DEX: Array<any>;
-  DEX_BY_I: Record<number, DexEntry>;
-  DEX_BY_DEXNUM: Record<number, Array<DexEntry>>;
+  DEX_BY_PERSONAL_INDEX: Record<number, DexEntry>;
+  DEX_BY_NATIONAL_DEX: Record<number, Array<DexEntry>>;
   MOVES: Record<string, MoveRow>;
   TYPES: Array<string>;
   TYPE_EFF: Array<number>[];
@@ -136,7 +137,7 @@ interface ProfileEnhCtx {
   onLoadEnemyTeam?: (
     label: string,
     slots: Array<{
-      pidx: number;
+      personalIndex: number;
       name: string;
       lv: number;
       nat: number;
@@ -250,7 +251,8 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   notifyTopbarSummary: () => void;
   loadFacilityTrainerIntoCalc: (venueId: string, trainerId: string) => void;
 } {
-  const w = window as any;
+  const w = guideWindow();
+  const trkKeyFn = (tid: number): string => w.trkKeyForTid?.(tid) ?? `tr:${tid}`;
 
   // 1. ON-PAGE PROFILE DASHBOARD (Badge case, Living Dex, Per-Gen Dex, Smart Forms)
   let dashGen = 1;
@@ -452,7 +454,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     const genMons: Array<{ d: number; p: any; isCaught: boolean; isShiny: boolean; isProv: boolean }> = [];
 
     for (let d = genRow[2]; d <= genRow[3]; d++) {
-      const forms = ctx.DEX_BY_DEXNUM[d];
+      const forms = ctx.DEX_BY_NATIONAL_DEX[d];
       const p = forms?.[0];
 
       if (!p) {
@@ -516,8 +518,6 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     };
 
     // Completion KPIs
-    const trkKeyFn: (tid: number) => string =
-      typeof w.trkKeyForTid === 'function' ? w.trkKeyForTid : (tid: number) => `tr:${tid}`;
 
     const {
       keys: defeatedTrKeys,
@@ -585,7 +585,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       `<span class="inline-flex items-center gap-0.5 font-mono text-[11px] font-bold text-milestone-fg">Open tracker <span class="icon-[lucide--chevron-right] size-3.5 shrink-0" aria-hidden="true"></span></span>` +
       `</span>` +
       `</button>` +
-      `<div class="grid grid-cols-2 min-[760px]:grid-cols-3 gap-px bg-[var(--border)] border-b border-border">` +
+      `<div class="grid grid-cols-2 tablet:grid-cols-3 gap-px bg-[var(--border)] border-b border-border">` +
       `${progressCard('pokeball', ctx.esc(t('pf.nationalDex')), caught.size, `${dexPct}% caught <span class="whitespace-nowrap">· ${seen.size.toLocaleString()} seen</span>`, 1025, 'boxes')}` +
       `${progressCard('box', ctx.esc(t('pf.livingDex')), living.size, `${livingPct}% · ${ctx.esc(t('pf.partyAndPC'))}`, 1025, 'boxes')}` +
       `${progressCard('sparkle', 'Shiny Dex', shinies.size, provShinies.size ? `${provShinies.size} pending save sync` : 'Verified in Party + PC', undefined, 'team')}` +
@@ -704,12 +704,12 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   let ldPlan: LivingDexPlan | null = null;
   let ldPreviewBox = 0;
 
-  function permanentRegionalFormsList(): Array<{ natDex: number; form: number }> {
-    const out: Array<{ natDex: number; form: number }> = [];
+  function permanentRegionalFormsList(): Array<{ nationalDex: number; form: number }> {
+    const out: Array<{ nationalDex: number; form: number }> = [];
 
     for (const p of ctx.DEX) {
       if (p.f > 0 && !p.m && /(Alolan|Galarian|Hisuian|Paldean)/i.test(p.n || '')) {
-        out.push({ natDex: Number(p.d), form: Number(p.f) });
+        out.push({ nationalDex: Number(p.d), form: Number(p.f) });
       }
     }
 
@@ -834,7 +834,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     }
 
     try {
-      ldPlan = planLivingDexSort(bytes, ctx.normSid, permanentRegionalFormsList());
+      ldPlan = planLivingDexSort(bytes, ctx.romSpeciesToNationalDex, permanentRegionalFormsList());
       ldPreviewBox = 0;
       renderLivingDexPanel();
       ctx.pfToast(
@@ -908,12 +908,12 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       }
 
       const slots = (tr.mons || []).map((m: FacilityMon) => {
-        const p = ctx.DEX_BY_I[m.i] || ctx.dexLookup(m.sp, m.fm) || ctx.DEX[0];
+        const p = ctx.DEX_BY_PERSONAL_INDEX[m.i] || ctx.dexLookup(m.sp, m.fm) || ctx.DEX[0];
         const natIdx = findNatureId(m.nat);
         const ivVal = m.iv ?? 31;
 
         return {
-          pidx: p.i,
+          personalIndex: p.i,
           name: p.n,
           lv: m.lv || 50,
           nat: natIdx,
@@ -949,6 +949,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     keyCode: string;
     keyLabel: string;
     padBtn: number | null;
+    /** `pidx` is a personalIndex, saved in localStorage under that name. */
     paused: Array<{ pidx: number; name: string; count: number; updatedAt: string }>;
   }
 
@@ -1098,10 +1099,10 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   const origSelectTarget = w.shSelectTarget;
   w.shSelectTarget = (nextVal: any) => {
     const SH = ctx.getSH();
-    const nextPidx = Number(nextVal);
+    const nextPersonalIndex = Number(nextVal);
 
-    if (SH.targetPidx !== nextPidx && SH.count > 0) {
-      const curMon = ctx.DEX_BY_I[SH.targetPidx];
+    if (SH.targetPidx !== nextPersonalIndex && SH.count > 0) {
+      const curMon = ctx.DEX_BY_PERSONAL_INDEX[SH.targetPidx];
       shPro.paused = shPro.paused.filter((x) => x.pidx !== SH.targetPidx);
       shPro.paused.unshift({
         pidx: SH.targetPidx,
@@ -1115,16 +1116,16 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     }
 
     // Check if next target was paused  -  resume it automatically!
-    const existing = shPro.paused.find((x) => x.pidx === nextPidx);
+    const existing = shPro.paused.find((x) => x.pidx === nextPersonalIndex);
 
     if (existing) {
       SH.count = existing.count;
-      shPro.paused = shPro.paused.filter((x) => x.pidx !== nextPidx);
+      shPro.paused = shPro.paused.filter((x) => x.pidx !== nextPersonalIndex);
       saveShPro();
     }
 
     if (typeof origSelectTarget === 'function') {
-      origSelectTarget(nextPidx);
+      origSelectTarget(nextPersonalIndex);
     }
 
     renderShinyPro();
@@ -1134,7 +1135,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
   const origMarkCaught = w.shMarkCaught;
   w.shMarkCaught = () => {
     const SH = ctx.getSH();
-    const p = ctx.DEX_BY_I[SH.targetPidx];
+    const p = ctx.DEX_BY_PERSONAL_INDEX[SH.targetPidx];
 
     if (typeof origMarkCaught === 'function') {
       origMarkCaught();
@@ -1269,14 +1270,14 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     renderShinyPro();
   };
 
-  w.shResumePaused = (pidx: number) => {
-    ctx.setShinyTargetCombo?.(pidx);
-    w.shSelectTarget(pidx);
+  w.shResumePaused = (personalIndex: number) => {
+    ctx.setShinyTargetCombo?.(personalIndex);
+    w.shSelectTarget?.(personalIndex);
     ctx.shRender();
   };
 
-  w.shDropPaused = (pidx: number) => {
-    shPro.paused = shPro.paused.filter((x) => x.pidx !== pidx);
+  w.shDropPaused = (personalIndex: number) => {
+    shPro.paused = shPro.paused.filter((x) => x.pidx !== personalIndex);
     saveShPro();
     renderShinyPro();
   };
@@ -1463,7 +1464,8 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
     const modal = document.querySelector<HTMLElement>('#pf-share-modal');
 
     if (!modal) {
-      return w.pfDownloadEnhancedCardPng();
+      void w.pfDownloadEnhancedCardPng?.();
+      return;
     }
 
     renderShareCardModal();
@@ -1659,7 +1661,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       dataUrl,
       `bb2-trainer-card-${(shareShowName ? PF.trainer || 'trainer' : 'trainer').replaceAll(/[^a-z0-9_-]/gi, '')}.png`,
     );
-    w.pfCloseShareModal();
+    w.pfCloseShareModal?.();
   };
 
   // 7. BROADCAST LIVE SUMMARY TO PERSISTENT MINI-PROFILE & MINI-TEAM TOPBAR
@@ -1674,7 +1676,7 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
         const p = ctx.dexLookup(m.species, m.form);
 
         return {
-          pidx: p?.i || 1,
+          personalIndex: p?.i || 1,
           name: m.nickname || p?.n || `#${m.species}`,
           level: m.level || 50,
           gender: m.egg ? 2 : normalizeMonGender(m.gender),

@@ -152,16 +152,12 @@ static const BGSystemVRAMConfig kDexNavVRAMConfig = {
  * Pokédex Display Number, Entry Message ID & Egg Move Table Helpers
  * ============================================================================ */
 
-static inline bool bb2_dex_is_ext_species(u16 sp) {
-    return (sp >= 710u && sp <= 1085u);
-}
-
-static u16 bb2_dex_get_display_number(u16 species) {
-    if (bb2_dex_is_ext_species(species)) {
-        const u16 *tbl = (const u16 *)BB2_AL4_EXT_DISP_NUM_TABLE;
-        return (u16)(tbl[species - 710u] & 0x3FFFu);
+static u16 rom_species_to_national_dex(u16 romSpecies) {
+    if (rom_species_is_extended(romSpecies)) {
+        const u16 *meta = (const u16 *)AL4_EXT_SPECIES_META;
+        return (u16)(meta[romSpecies - ROM_SPECIES_EXT_FIRST] & EXT_SPECIES_META_DEX_MASK);
     }
-    return species;
+    return romSpecies;
 }
 
 typedef struct {
@@ -215,7 +211,7 @@ static u32 bb2_dex_entry_msg_id(u16 species, u8 form) {
             break;
         }
     }
-    if (bb2_dex_is_ext_species(species)) {
+    if (rom_species_is_extended(species)) {
         return (u32)species + 23u;
     }
     return (u32)species;
@@ -544,12 +540,12 @@ static void dexnav_app_redraw_top(DexNavAppWork *w) {
 
     /* Right White Pokédex Detail Card */
     if (e->caught || e->seen) {
-        u16 disp_num = bb2_dex_get_display_number(e->species);
-        if (disp_num == 0u) disp_num = e->species;
+        u16 national_dex = rom_species_to_national_dex(e->species);
+        if (national_dex == 0u) national_dex = e->species;
         p = dn_append_str(buf, end, "#");
-        dn_append_u32_pad3(p, end, disp_num);
+        dn_append_u32_pad3(p, end, national_dex);
         dn_draw_ascii(bmp, w->font, w->str_buf, 144, 35, buf, DEX_COL_DARK);
-        dn_draw_msg_id(bmp, w->font, w->str_buf, (disp_num >= 1000u) ? 184 : 178, 35,
+        dn_draw_msg_id(bmp, w->font, w->str_buf, (national_dex >= 1000u) ? 184 : 178, 35,
                        TEXT_BANK_SPECIES_NAMES, e->species, DEX_COL_DARK, w->heap_id);
     } else {
         dn_draw_ascii(bmp, w->font, w->str_buf, 144, 35, "#???  ???", DEX_COL_DARK);

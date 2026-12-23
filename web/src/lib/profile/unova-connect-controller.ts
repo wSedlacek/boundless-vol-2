@@ -324,7 +324,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
       }
     });
     const activeBtn = act as HTMLElement | null;
-    if (activeBtn && window.innerWidth <= 720 && typeof activeBtn.scrollIntoView === 'function') {
+    if (activeBtn && window.innerWidth <= 760 && typeof activeBtn.scrollIntoView === 'function') {
       try {
         activeBtn.scrollIntoView({ behavior: scrollBehavior(), inline: 'center', block: 'nearest' });
       } catch {
@@ -1024,7 +1024,7 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
             .map(
               (lb, si) =>
                 `<div class="uc-gift-stat bg-card py-1 px-0.5 text-center">` +
-                `<span class="block font-mono text-[8px] font-bold uppercase tracking-[0.04em] text-muted-foreground leading-none">${lb}</span>` +
+                `<span class="block font-mono text-[9px] font-bold uppercase tracking-[0.04em] text-muted-foreground leading-none">${lb}</span>` +
                 `<b class="block font-mono text-[11px] font-bold text-foreground tabular-nums leading-tight mt-0.5">${p.st?.[si] ?? ''}</b>` +
                 `</div>`,
             )

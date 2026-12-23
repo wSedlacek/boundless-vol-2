@@ -224,7 +224,7 @@ export const auditProfileRoutes = async (profile: Page): Promise<Locator> => {
   // Slow first open: Trainer Profile must never flash LiveSync controls.
   const release = await holdProfileData(profile);
   await profile.goto('/tools/profile');
-  await profile.locator('.pf-skel').waitFor();
+  await profile.locator('.pf-skel').filter({ visible: true }).first().waitFor();
   // Tool bindings persist across visits. Hidden, inert nodes can be mounted
   // while the requested profile is loading, but must never paint or take focus.
   const exposed = await profile

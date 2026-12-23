@@ -17,6 +17,20 @@ Shared vocabulary across `boundless-vol-2`. Cross-surface rules belong in [NDS �
 | Handoff contract | `build/handoff.json` emitted by `tools/nds/emit_handoff.py`; records verified clean NDS ROM hashes, executable diffs, and xdelta chains for 3DS CIA packaging. |
 | Local extension | Untracked, private build overlay under gitignored `patches/local/` (e.g., `LOCAL_3D_BGS=1`). Never committed and never allowed in public releases. |
 
+## Species numbers
+
+Three different numbers identify a Pokémon. Name every variable after the one it holds; never call it just `id`, `sid` or `dex`.
+
+| Term | Meaning |
+| --- | --- |
+| National Dex number (`nationalDex`, `national_dex`) | The public number, 1–1025. Used for display, on the LiveSync wire and in online trades. |
+| ROM species (`romSpecies`, `rom_species`) | The species ID in the ROM and in saves: 1–649, then 710–1085. Equal to the National number only up to 649. Generation 6–9 IDs are **not** in National order (710 is Froakie, #656), so subtracting an offset is always wrong. |
+| Personal index (`personalIndex`, `personal_index`) | Row in the personal table (`a/0/1/6`). Every form has its own row; a base form's row equals its ROM species. |
+
+Convert with `bb2_rom_species_to_national_dex()` / `bb2_national_dex_to_rom_species()` (3DS), `SpeciesIds` in `tools/species_ids.py`, or `web/src/lib/species-ids.ts`. Range constants live in `shared/species_ids.h`.
+
+Some stored keys predate these names and keep their spelling: `species_id`, `rom_sid` and the keys of `sidToNat` hold ROM species, `pidx` and `DexEntry.i` hold personal indexes, and `DexEntry.d` holds the National number.
+
 ## Native New 3DS port
 
 | Term | Meaning |

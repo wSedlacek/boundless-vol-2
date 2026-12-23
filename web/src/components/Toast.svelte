@@ -28,17 +28,14 @@
       }
     };
 
-    const obs = new MutationObserver(syncHost);
-    obs.observe(document.body, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ['open'],
-    });
+    const events = new AbortController();
+    document.addEventListener('guide:dialog-open', syncHost, { signal: events.signal });
+    // "close" does not bubble.
+    document.addEventListener('close', syncHost, { capture: true, signal: events.signal });
     syncHost();
 
     return () => {
-      obs.disconnect();
+      events.abort();
       if (homeParent && host.parentElement !== homeParent) {
         homeParent.insertBefore(host, anchor.nextSibling);
       }
@@ -88,7 +85,7 @@
   .toast-top-layer {
     position: fixed;
     inset: 0;
-    z-index: 999999999;
+    z-index: var(--z-index-toast);
     width: 100vw;
     height: 100vh;
     max-width: none;

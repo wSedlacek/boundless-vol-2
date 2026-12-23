@@ -34,7 +34,7 @@
       {@const { key, area } = entry}
       {#if tab === 'wild' && area.methodEntries.length}
         <div class="rs-enc-wrap">
-          <AreaEncounters methodEntries={area.methodEntries} />
+          <AreaEncounters title={area.displayName} methodEntries={area.methodEntries} />
         </div>
       {:else if tab === 'trainers' && area.trainers.length}
         <div class="rs-tr-wrap">
@@ -47,7 +47,7 @@
         </div>
       {:else if tab === 'items' && area.rows.length}
         <div class="atlas-key">
-          <AtlasKeySection title={area.displayName} entries={area.rows} />
+          <AtlasKeySection kind="item" title={area.displayName} entries={area.rows} />
         </div>
       {/if}
     {:else if tab === 'items'}

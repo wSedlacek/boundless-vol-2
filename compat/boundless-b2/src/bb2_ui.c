@@ -1,6 +1,7 @@
 #include "bb2_ui.h"
 #include "bb2_compat.h"
 #include "bb2_ext_save.h"
+#include "bb2_species_ids.h"
 #include "bb2_overworld.h"
 #include "bb2_pml.h"
 
@@ -37,18 +38,9 @@ void bb2_wordset_number_4digit(WordSet *ws, u32 bufId, s32 num, u32 digits, u32 
     WordSetNumber(ws, bufId, num, digits, padMode, halfWidth);
 }
 
-u16 bb2_dex_get_display_number(u16 internalSpecies) {
-    if (bb2_dex_is_ext_species(internalSpecies)) {
-        return (u16)(bb2_al4_u16(0x02206922u + (u32)(internalSpecies - 710u) * 2u) & 0x3FFFu);
-    }
-    return internalSpecies;
-}
-
-void bb2_wordset_dex_number(WordSet *ws, u32 bufId, s32 num, u32 digits, u32 padMode, BOOL halfWidth) {
-    if (num >= 710 && num <= 1085) {
-        num = (s32)bb2_dex_get_display_number((u16)num);
-    }
-    bb2_wordset_number_4digit(ws, bufId, num, digits, padMode, halfWidth);
+void bb2_wordset_dex_number(WordSet *ws, u32 bufId, s32 romSpecies, u32 digits, u32 padMode, BOOL halfWidth) {
+    s32 nationalDex = (s32)bb2_rom_species_to_national_dex((u16)romSpecies);
+    bb2_wordset_number_4digit(ws, bufId, nationalDex, digits, padMode, halfWidth);
 }
 
 typedef struct {
@@ -59,7 +51,7 @@ typedef struct {
 } Bb2DexFormRun;
 
 static const Bb2DexFormRun sBb2DexFormRuns[84] = {
-    /* Slots 0..70: stock species (< 710) */
+    /* Slots 0..70: stock species */
     {  19, 1,  1,   0 }, {  20, 1,  1,   1 }, {  25, 1, 14,   2 }, {  26, 1,  1,  16 },
     {  27, 1,  1,  17 }, {  28, 1,  1,  18 }, {  37, 1,  1,  19 }, {  38, 1,  1,  20 },
     {  50, 1,  1,  21 }, {  51, 1,  1,  22 }, {  52, 1,  2,  23 }, {  53, 1,  1,  25 },
@@ -74,7 +66,7 @@ static const Bb2DexFormRun sBb2DexFormRuns[84] = {
     { 493, 17, 1,  60 }, { 503, 1,  1,  61 }, { 549, 1,  1,  62 }, { 550, 2,  1,  63 },
     { 554, 1,  1,  64 }, { 555, 2,  1,  65 }, { 562, 1,  1,  66 }, { 570, 1,  1,  67 },
     { 571, 1,  1,  68 }, { 618, 1,  1,  69 }, { 628, 1,  1,  70 },
-    /* Slots 71..161: extended species (710..1085) */
+    /* Slots 71..161: extended species */
     { 712, 2,  1,  71 }, { 716, 1,  4,  72 }, { 717, 1,  5,  76 }, { 718, 1,  4,  81 },
     { 723, 1,  1,  85 }, { 724, 1,  2,  86 }, { 761, 1,  1,  88 }, { 830, 1,  1,  89 },
     { 868, 1,  1,  90 }, { 875, 1,  1,  91 }, { 876, 1,  1,  92 }, { 877, 1,  1,  93 },
@@ -106,7 +98,7 @@ u32 bb2_dex_category_msg_id(u16 species, u16 form, u32 stockMsgId) {
     if (slot >= 0) {
         return (u32)(1026 + slot);
     }
-    if (bb2_dex_is_ext_species(species)) {
+    if (rom_species_is_extended(species)) {
         return (stockMsgId >= 60u) ? (stockMsgId - 60u) : stockMsgId;
     }
     return stockMsgId;
@@ -120,7 +112,7 @@ u32 bb2_dex_entry_msg_id(u16 species, u16 form, u32 stockMsgId) {
     if (slot >= 0) {
         return (u32)(1109 + slot);
     }
-    if (bb2_dex_is_ext_species(species)) {
+    if (rom_species_is_extended(species)) {
         return (u32)species + 23u;
     }
     return stockMsgId;
@@ -132,13 +124,6 @@ u32 bb2_dex_habitat_file_id(u16 species, u16 form) {
         return (u32)(1086 + slot);
     }
     return (u32)species;
-}
-
-u16 bb2_dex_nat_order_species(u32 natIndex1Based) {
-    if (natIndex1Based >= 650u && natIndex1Based <= 1025u) {
-        return bb2_al4_u16(0x02201038u + (natIndex1Based - 650u) * 2u);
-    }
-    return (u16)natIndex1Based;
 }
 
 /* ============================================================================
@@ -359,7 +344,7 @@ BOOL bb2_multicell_get_party_pkm_offset(PartyPkm *pkm, u32 dir, fx32 x, fx32 z, 
             break;
         }
     }
-    if (!bb2_dex_is_ext_species(species) && match == NULL) {
+    if (!rom_species_is_extended(species) && match == NULL) {
         return FALSE;
     }
     if (match != NULL) {
@@ -367,7 +352,7 @@ BOOL bb2_multicell_get_party_pkm_offset(PartyPkm *pkm, u32 dir, fx32 x, fx32 z, 
         *outDy = (s8)match[13];
         return TRUE;
     }
-    const s8 *ofs = (const s8 *)bb2_al4_ptr(0x02206632u + (u32)(species - 710u) * 2u, 2u);
+    const s8 *ofs = (const s8 *)bb2_al4_ptr(0x02206632u + (u32)(species - ROM_SPECIES_EXT_FIRST) * 2u, 2u);
     if (ofs != NULL) {
         *outDx = ofs[0];
         *outDy = ofs[1];

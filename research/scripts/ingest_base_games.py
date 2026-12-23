@@ -96,33 +96,33 @@ def ingest_vanilla_black_2(con: sqlite3.Connection) -> tuple[dict, dict]:
     n016 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
     b2_species: dict[str, dict] = {}
     sp_rows = []
-    # Map personal index -> (dex_no, form_idx)
-    pidx_to_sp: dict[int, tuple[int, int]] = {}
-    for sid in range(1, min(650, len(n016.files))):
-        raw = bytes(n016.files[sid])
+    # personal_index -> (rom_species, form). Vanilla Black 2 stops at 649, so rom_species is also the National number.
+    species_by_personal_index: dict[int, tuple[int, int]] = {}
+    for rom_species in range(1, min(650, len(n016.files))):
+        raw = bytes(n016.files[rom_species])
         if len(raw) < 32:
             continue
-        pidx_to_sp[sid] = (sid, 0)
+        species_by_personal_index[rom_species] = (rom_species, 0)
         form_cnt = raw[0x20]
         fbase = struct.unpack_from('<H', raw, 0x1C)[0]
         if fbase > 0 and form_cnt > 1:
             for fm in range(1, form_cnt):
                 if fbase + fm - 1 < len(n016.files):
-                    pidx_to_sp[fbase + fm - 1] = (sid, fm)
+                    species_by_personal_index[fbase + fm - 1] = (rom_species, fm)
 
     seen_sp_keys = set()
-    for pidx, (sid, fm) in sorted(pidx_to_sp.items()):
-        raw = bytes(n016.files[pidx])
+    for personal_index, (rom_species, fm) in sorted(species_by_personal_index.items()):
+        raw = bytes(n016.files[personal_index])
         if len(raw) < 28:
             continue
         p = parse_personal(raw, ab_names, is_bb2=False)
-        nm = safe_get(sp_names, sid, 'Sp#')
+        nm = safe_get(sp_names, rom_species, 'Sp#')
         fnm = '' if fm == 0 else f'Form {fm}'
         if (nm, fnm) in seen_sp_keys:
             continue
         seen_sp_keys.add((nm, fnm))
         sp_rows.append((
-            hid, sid, nm, fnm,
+            hid, rom_species, nm, fnm,
             p['type1'], p['type1'], p['type2'], p['type2'],
             p['hp'], p['hp'], p['atk'], p['atk'], p['def'], p['def'],
             p['spa'], p['spa'], p['spd'], p['spd'], p['spe'], p['spe'],
@@ -130,8 +130,8 @@ def ingest_vanilla_black_2(con: sqlite3.Connection) -> tuple[dict, dict]:
             p['abil1'], p['abil1'], p['abil2'], p['abil2'], p['ha'], p['ha'],
             None, json.dumps(['vanilla_base']), 'Vanilla Black 2 retail stats',
         ))
-        b2_species[f'{sid}:{fm}'] = {
-            'dex': sid, 'form': fm, 'name': nm, 'base_game': 'Black 2', 'gen': 5,
+        b2_species[f'{rom_species}:{fm}'] = {
+            'dex': rom_species, 'form': fm, 'name': nm, 'base_game': 'Black 2', 'gen': 5,
             'type1': p['type1'], 'type2': p['type2'],
             'hp': p['hp'], 'atk': p['atk'], 'def': p['def'],
             'spa': p['spa'], 'spd': p['spd'], 'spe': p['spe'], 'bst': p['bst'],
@@ -185,11 +185,11 @@ def ingest_vanilla_black_2(con: sqlite3.Connection) -> tuple[dict, dict]:
     # 3. Level-up learnsets (a/0/1/8)
     n018 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/8')])
     ls_rows = []
-    for pidx, (sid, fm) in sorted(pidx_to_sp.items()):
-        if pidx >= len(n018.files):
+    for personal_index, (rom_species, fm) in sorted(species_by_personal_index.items()):
+        if personal_index >= len(n018.files):
             continue
-        raw = bytes(n018.files[pidx])
-        nm = safe_get(sp_names, sid, 'Sp#')
+        raw = bytes(n018.files[personal_index])
+        nm = safe_get(sp_names, rom_species, 'Sp#')
         fnm = '' if fm == 0 else f'Form {fm}'
         for o in range(0, len(raw) - 3, 4):
             mid, lv = struct.unpack_from('<HH', raw, o)
@@ -207,9 +207,9 @@ def ingest_vanilla_black_2(con: sqlite3.Connection) -> tuple[dict, dict]:
     # 4. Evolutions (a/0/1/9)
     n019 = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/9')])
     evo_rows = []
-    for sid in range(1, min(650, len(n019.files))):
-        raw = bytes(n019.files[sid])
-        from_nm = safe_get(sp_names, sid, 'Sp#')
+    for rom_species in range(1, min(650, len(n019.files))):
+        raw = bytes(n019.files[rom_species])
+        from_nm = safe_get(sp_names, rom_species, 'Sp#')
         for o in range(0, len(raw) - 5, 6):
             meth, param, target = struct.unpack_from('<HHH', raw, o)
             if meth == 0 or target == 0 or target >= 650:
@@ -418,7 +418,7 @@ def ingest_pokeapi_gen6_to_9_base_games(con: sqlite3.Connection) -> tuple[dict, 
 
     # Classify each PokeAPI pokemon entry into its debut generation (6..9)
     # Regional forms & Megas debut in their own generation even if base species is Gen 1–5!
-    def form_debut_gen(ident: str, sp_id: int, is_default: bool) -> int:
+    def form_debut_gen(ident: str, national_dex: int, is_default: bool) -> int:
         if '-mega' in ident or '-primal' in ident:
             return 6
         if '-alola' in ident or '-totem' in ident:
@@ -427,18 +427,18 @@ def ingest_pokeapi_gen6_to_9_base_games(con: sqlite3.Connection) -> tuple[dict, 
             return 8
         if '-paldea' in ident or '-bloodmoon' in ident:
             return 9
-        return sp_gen.get(sp_id, 9)
+        return sp_gen.get(national_dex, 9)
 
     native_species_by_key: dict[str, dict] = {}
     rows_by_gen: dict[int, list] = defaultdict(list)
 
     for pid, pinfo in sorted(pkm_rows.items()):
-        sid = pinfo['species_id']
+        national_dex = pinfo['species_id']
         ident = pinfo['identifier']
         is_def = pinfo['is_default']
         if '-totem' in ident or '-cap' in ident or '-cosplay' in ident or '-gmax' in ident or '-starter' in ident:
             continue
-        g = form_debut_gen(ident, sid, is_def)
+        g = form_debut_gen(ident, national_dex, is_def)
         if g < 6 or g > 9:
             continue
         st = stats_by_pkm.get(pid, {})
@@ -453,13 +453,13 @@ def ingest_pokeapi_gen6_to_9_base_games(con: sqlite3.Connection) -> tuple[dict, 
         a1 = ab.get(1, '')
         a2 = ab.get(2, '')
         ha = ab.get(3, '')
-        sp_nm = sp_names.get(sid, ident.title())
+        sp_nm = sp_names.get(national_dex, ident.title())
         form_nm = '' if is_def else ident.replace(sp_nm.lower().replace(' ', '-'), '', 1).lstrip('-')
         if not is_def and not form_nm:
             form_nm = ident
 
         rows_by_gen[g].append((
-            hids[g], sid, sp_nm, form_nm,
+            hids[g], national_dex, sp_nm, form_nm,
             t1, t1, t2, t2,
             hp, hp, atk, atk, df, df, spa, spa, spd, spd, spe, spe, bst, bst,
             a1, a1, a2, a2, ha, ha,
@@ -467,14 +467,14 @@ def ingest_pokeapi_gen6_to_9_base_games(con: sqlite3.Connection) -> tuple[dict, 
         ))
         # Store by normalized key for fast lookup
         rec = {
-            'dex': sid, 'name': sp_nm, 'form_slug': form_nm, 'identifier': ident,
+            'dex': national_dex, 'name': sp_nm, 'form_slug': form_nm, 'identifier': ident,
             'base_game': gen_specs[g][2], 'gen': g,
             'type1': t1, 'type2': t2,
             'hp': hp, 'atk': atk, 'def': df, 'spa': spa, 'spd': spd, 'spe': spe, 'bst': bst,
             'ability1': a1, 'ability2': a2, 'ability_hidden': ha,
         }
         if is_def:
-            native_species_by_key[f'{sid}:0'] = rec
+            native_species_by_key[f'{national_dex}:0'] = rec
         native_species_by_key[f'ident:{ident}'] = rec
 
     for g, rlist in rows_by_gen.items():
@@ -572,8 +572,8 @@ def ingest_vanilla_platinum_and_emerald_summary(con: sqlite3.Connection) -> None
             'version': 'USA Rev 1 Retail',
         })
         rows = []
-        for sid in range(1, min(494, len(n_pers.files))):
-            raw = bytes(n_pers.files[sid])
+        for national_dex in range(1, min(494, len(n_pers.files))):
+            raw = bytes(n_pers.files[national_dex])
             if len(raw) < 25:
                 continue
             hp, atk, df, spe, spa, spd = struct.unpack_from('<6B', raw, 0)
@@ -582,9 +582,9 @@ def ingest_vanilla_platinum_and_emerald_summary(con: sqlite3.Connection) -> None
             a1 = ab_names.get(raw[22], '') if raw[22] else ''
             a2 = ab_names.get(raw[23], '') if raw[23] else ''
             bst = hp + atk + df + spa + spd + spe
-            nm = sp_names.get(sid, f'Sp#{sid}')
+            nm = sp_names.get(national_dex, f'Sp#{national_dex}')
             rows.append((
-                hid, sid, nm, '', t1, t1, t2, t2,
+                hid, national_dex, nm, '', t1, t1, t2, t2,
                 hp, hp, atk, atk, df, df, spa, spa, spd, spd, spe, spe, bst, bst,
                 a1, a1, a2, a2, '', '', None, json.dumps(['vanilla_base']), 'Vanilla Platinum retail stats',
             ))

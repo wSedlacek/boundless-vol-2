@@ -11,7 +11,7 @@ export async function loadGiftCard(id: string) {
   if (!html) {
     return null;
   }
-  const localized = html.replaceAll(/vol3\.starter\.[a-z]+/gu, (key) => esc(t(key)));
+  const localized = html.replaceAll(/vol3\.(?:starter\.[a-z]+|bw1StoryBadgeTag)/gu, (key) => esc(t(key)));
   return parseCard(localized).querySelector<HTMLElement>('article.gift-page');
 }
 

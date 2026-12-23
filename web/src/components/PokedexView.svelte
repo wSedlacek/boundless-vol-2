@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { guideWindow } from '$lib/guide/guide-window';
   import TypeIcon from '$lib/components/guide/TypeIcon.svelte';
   import PageHeader from '$lib/components/layout/PageHeader.svelte';
   import SearchField from '$lib/components/layout/SearchField.svelte';
@@ -43,7 +44,7 @@
 
   const DEX_BOOT_SKEL_SLOTS = Array.from({ length: 12 }, (_, i) => i);
 
-  const compact = new MediaQuery('(max-width: 720px)');
+  const compact = new MediaQuery('(max-width: 760px)');
   const FIRST_PAINT_COUNT = 16;
 
   // WebKit updates every descendant when a native dialog makes the page inert.
@@ -249,7 +250,7 @@
     }
 
     saveTrk();
-    const w = window as any;
+    const w = guideWindow();
 
     if (typeof w.syncTrkKey === 'function') {
       w.syncTrkKey(k);
@@ -443,7 +444,7 @@
           <Select.Content
             id="dex-type-pop"
             align="end"
-            class="z-[2400] w-[min(18rem,92vw)] border border-solid border-border p-1.5 shadow-xl"
+            class="z-(--z-index-dialog-menu) w-[min(18rem,92vw)] border border-solid border-border p-1.5 shadow-xl"
           >
             <Select.Item class="dex-type-opt dex-type-all" value="-1" label="All 18 Types" />
             <div class="grid grid-cols-2 gap-1 mt-1">
@@ -556,7 +557,7 @@
         </div>
       </div>
       <span
-        class="count-lbl inline-flex items-center justify-end max-[720px]:justify-start h-5 leading-5 whitespace-nowrap font-mono text-[11px] font-bold tracking-[0.04em] text-muted-foreground ml-auto w-[min(100%,16rem)] text-right max-[720px]:text-left tabular-nums"
+        class="count-lbl inline-flex items-center justify-end max-tablet:justify-start h-5 leading-5 whitespace-nowrap font-mono text-[11px] font-bold tracking-[0.04em] text-muted-foreground ml-auto w-[min(100%,16rem)] text-right max-tablet:text-left tabular-nums"
         id="dex-cnt"
         aria-live="polite"
       >

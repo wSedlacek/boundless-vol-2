@@ -144,7 +144,6 @@ const pop = (duration = '280ms', delay = '0ms'): string =>
   `[animation:guide-pop_${duration}_cubic-bezier(.16,.84,.32,1)_${delay}_both]`;
 
 export const motion = [
-  ['html', '[-webkit-tap-highlight-color:transparent]'],
   ['.dialog-glass[data-state=closed], .dialog-panel[data-state=closed]', 'pointer-events-none'],
 
   [
@@ -221,7 +220,6 @@ export const motion = [
         ],
       ],
 
-      ['.pf-bar-fill', 'relative overflow-hidden'],
       [
         '.pf-bar-fill::after',
         [

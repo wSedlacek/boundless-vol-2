@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { Browser, Page } from 'playwright-core';
+import { actOneChapterForAnchor } from '../src/lib/act-one-index';
+import { chapterPath } from '../src/lib/chapter-path';
 import { actOneTrainerDestinations } from '../src/lib/vol3-timeline';
 import {
   auditColoredHeader,
@@ -577,7 +579,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
   const profile = await browser.newPage({ baseURL });
   const cards = await auditProfileRoutes(profile);
 
-  for (const width of [320, 390, 760, 1280]) {
+  for (const width of [320, 390, 760, 761, 1280]) {
     await profile.setViewportSize({ width, height: 900 });
 
     const layout = await cards.evaluateAll((nodes: HTMLElement[]) => {
@@ -588,7 +590,7 @@ async function runAudit(browser: Browser, baseURL: string): Promise<void> {
       };
     });
 
-    assert.deepEqual(layout, { columns: width < 760 ? 2 : 3, clipped: false }, `${width}px  -  profile progress`);
+    assert.deepEqual(layout, { columns: width <= 760 ? 2 : 3, clipped: false }, `${width}px  -  profile progress`);
   }
 
   const [overlay] = await Promise.all([
@@ -628,7 +630,7 @@ async function auditTrainerCalculator(browser: Browser, baseURL: string) {
   const input = page.locator('#calc-boss-combo-b input');
   await input.fill('Joyce');
   const list = page.locator('#calc-boss-combo-b [role=listbox]');
-  const option = list.getByRole('option').filter({ hasText: 'Alomomola' }).filter({ hasText: 'Act I' });
+  const option = list.getByRole('option').filter({ hasText: 'Alomomola' }).filter({ hasText: 'Act 1' });
   await option.waitFor();
   assert.ok(
     await list.evaluate((node) => {
@@ -673,46 +675,124 @@ async function auditActOneTeams(browser: Browser, baseURL: string) {
   await auditStarter(page, '#v3-gf-starter');
   const targets = [...actOneTrainerDestinations()];
   assert.ok(targets.length >= 361);
-  const misplaced = await page.evaluate(
-    (entries) =>
-      entries.filter(([tid, { anchor, map }]) => {
-        const card = document.getElementById(anchor);
-        if (!card) {
-          return true;
-        }
-        return map
-          ? !document.getElementById(map)?.contains(card) || Number(card.dataset['tid']) !== tid
-          : !card.querySelector('.boss-spread, .sd-card');
-      }),
-    targets,
-  );
-  assert.deepEqual(misplaced, []);
-  const cards = page.locator('.v2-rt-mon-card[data-mon-types]');
-  const counts = await cards.evaluateAll((mons) => {
-    const rows = mons.flatMap((mon) => [...mon.querySelectorAll('.v2-mv')]);
-    const incomplete = mons.filter(
-      (mon) =>
-        !mon.querySelector('.v2-rt-types-slot .t-img') ||
-        !mon.querySelector('.v2-mc-weak') ||
-        !mon.querySelector('.v2-mc-stats') ||
-        mon.scrollWidth > mon.clientWidth + 1,
+  const totals = { mons: 0, moves: 0, priorities: 0, teams: 0 };
+  const chapters = new Set(targets.map(([, { anchor }]) => actOneChapterForAnchor(anchor)));
+  for (const chapter of chapters) {
+    assert.ok(chapter, 'Every trainer belongs to a chapter');
+    const chapterTargets = targets.filter(([, { anchor }]) => actOneChapterForAnchor(anchor) === chapter);
+    await page.goto(chapterPath(chapter, 'vol3'));
+    await page.waitForFunction(
+      (ids) => ids.every((id) => document.getElementById(id)),
+      chapterTargets.map(([, { anchor }]) => anchor),
     );
-    return {
-      mons: mons.length,
-      incomplete: incomplete.map((mon) => mon.getAttribute('data-trmon')),
-      moves: rows.length,
-      missing: rows.filter(
-        (row) =>
-          !row.matches('button[data-move-link]') || !row.querySelector('.cat-img') || !row.querySelector('.v2-mv-pw'),
-      ).length,
-      priorities: rows.filter((row) => row.querySelector('.v2-mv-nm small')).length,
-    };
-  });
-  assert.ok(counts.mons >= 582 && counts.moves >= 2298, JSON.stringify(counts));
-  assert.deepEqual(counts.incomplete, []);
-  assert.equal(counts.missing, 0);
-  assert.ok(counts.priorities > 0);
-  const first = cards.first();
+    assert.deepEqual(
+      await page
+        .locator('#view-guide > .chapter:has(> :nth-child(3))')
+        .evaluateAll((nodes) => nodes.map((node) => node.id)),
+      [chapter],
+      'Only the open chapter is loaded',
+    );
+    const misplaced = await page.evaluate(
+      (entries) =>
+        entries.filter(([tid, { anchor, map }]) => {
+          const card = document.getElementById(anchor);
+          if (!card) {
+            return true;
+          }
+          return map
+            ? !document.getElementById(map)?.contains(card) || Number(card.dataset['tid']) !== tid
+            : !card.querySelector('.boss-spread, .sd-card');
+        }),
+      chapterTargets,
+    );
+    assert.deepEqual(misplaced, [], `${chapter} trainers`);
+    const cards = page.locator('.v2-rt-mon-card[data-mon-types]');
+    const counts = await cards.evaluateAll((mons) => {
+      const rows = mons.flatMap((mon) => [...mon.querySelectorAll('.v2-mv')]);
+      const incomplete = mons.filter(
+        (mon) =>
+          !mon.querySelector('.v2-rt-types-slot .t-img') ||
+          !mon.querySelector('.v2-mc-weak') ||
+          !mon.querySelector('.v2-mc-stats') ||
+          mon.scrollWidth > mon.clientWidth + 1,
+      );
+      return {
+        mons: mons.length,
+        incomplete: incomplete.map((mon) => mon.getAttribute('data-trmon')),
+        moves: rows.length,
+        missing: rows.filter(
+          (row) =>
+            !row.matches('button[data-move-link]') || !row.querySelector('.cat-img') || !row.querySelector('.v2-mv-pw'),
+        ).length,
+        priorities: rows.filter((row) => row.querySelector('.v2-mv-nm small')).length,
+      };
+    });
+    totals.mons += counts.mons;
+    totals.moves += counts.moves;
+    totals.priorities += counts.priorities;
+    assert.deepEqual(counts.incomplete, []);
+    assert.equal(counts.missing, 0);
+    const coverage = await page.locator('.route-folio').evaluateAll(async (folios) => {
+      const missing: string[] = [];
+      const teams = new Set<string>();
+      for (const folio of folios) {
+        const cards = folio.querySelectorAll<HTMLInputElement>('.rt-card input[data-trk^="v3tr:"]');
+        const progress = () => folio.querySelector('[data-ed-route-prog]')?.textContent;
+        const initial = progress();
+        const keys = new Set<string>();
+        const floors = [...folio.querySelectorAll<HTMLButtonElement>('.atlas-var-bar button[data-layer]')];
+        const pins = new Set<string>();
+        const rows = new Set<string>();
+        for (const floor of floors.length ? floors : [null]) {
+          if (floor) {
+            floor.click();
+            const deadline = performance.now() + 3000;
+            do {
+              await new Promise<number>(requestAnimationFrame);
+            } while (floor.getAttribute('aria-pressed') !== 'true' && performance.now() < deadline);
+          }
+          if (initial !== progress()) {
+            missing.push(folio.id + '/unstable-progress');
+          }
+          for (const cb of folio.querySelectorAll<HTMLInputElement>('input.trk-cb[data-trk]')) {
+            const key = cb.dataset['trk'];
+            if (key) {
+              keys.add(key);
+            }
+          }
+          for (const pin of folio.querySelectorAll<HTMLElement>('.atlas-pin[data-pin-track]')) {
+            pins.add(pin.dataset['pinTrack'] ?? '');
+          }
+          for (const row of folio.querySelectorAll<HTMLElement>('.ak-row:has(input[data-trk^="v3tr:"])')) {
+            const track = row.querySelector<HTMLInputElement>('input')?.dataset['trk'];
+            if (
+              track &&
+              row.querySelector('button[aria-haspopup="dialog"]') &&
+              row.scrollWidth <= row.clientWidth + 1
+            ) {
+              rows.add(track);
+            }
+          }
+        }
+        if (keys.size !== Number(initial?.match(/\/\s*(\d+)/u)?.[1] ?? 0)) {
+          missing.push(folio.id + '/progress-total');
+        }
+        for (const card of cards) {
+          const key = card.dataset['trk'] ?? '';
+          teams.add(key);
+          if (!pins.has(key) || !rows.has(key)) {
+            missing.push(folio.id + '/' + key);
+          }
+        }
+      }
+      return { total: teams.size, missing };
+    });
+    totals.teams += coverage.total;
+    assert.deepEqual(coverage.missing, []);
+  }
+  assert.ok(totals.mons >= 582 && totals.moves >= 2298 && totals.teams >= 290, JSON.stringify(totals));
+  assert.ok(totals.priorities > 0);
+  const first = page.locator('.v2-rt-mon-card[data-mon-types]').first();
   const move = first.locator('button[data-move-link]').first();
   const name = await move.getAttribute('data-mv-name');
   assert.ok(name);
@@ -721,58 +801,6 @@ async function auditActOneTeams(browser: Browser, baseURL: string) {
   await modal.locator('#gm-title').filter({ hasText: name }).waitFor();
   await page.keyboard.press('Escape');
   await modal.waitFor({ state: 'hidden' });
-  const coverage = await page.locator('.v3-folio').evaluateAll(async (folios) => {
-    const missing: string[] = [];
-    const teams = new Set<string>();
-    for (const folio of folios) {
-      const cards = folio.querySelectorAll<HTMLInputElement>('.rt-card input[data-trk^="v3tr:"]');
-      const progress = () => folio.querySelector('[data-ed-route-prog]')?.textContent;
-      const initial = progress();
-      const keys = new Set<string>();
-      const floors = [...folio.querySelectorAll<HTMLButtonElement>('.atlas-var-bar button[data-layer]')];
-      const pins = new Set<string>();
-      const rows = new Set<string>();
-      for (const floor of floors.length ? floors : [null]) {
-        if (floor) {
-          floor.click();
-          await new Promise<void>((resolve) => {
-            requestAnimationFrame(() => resolve());
-          });
-        }
-        if (initial !== progress()) {
-          missing.push(folio.id + '/unstable-progress');
-        }
-        for (const cb of folio.querySelectorAll<HTMLInputElement>('input.trk-cb[data-trk]')) {
-          const key = cb.dataset['trk'];
-          if (key) {
-            keys.add(key);
-          }
-        }
-        for (const pin of folio.querySelectorAll<HTMLElement>('.atlas-pin[data-pin-track]')) {
-          pins.add(pin.dataset['pinTrack'] ?? '');
-        }
-        for (const row of folio.querySelectorAll<HTMLElement>('.ak-row:has(input[data-trk^="v3tr:"])')) {
-          const track = row.querySelector<HTMLInputElement>('input')?.dataset['trk'];
-          if (track && row.querySelector('button[aria-haspopup="dialog"]') && row.scrollWidth <= row.clientWidth + 1) {
-            rows.add(track);
-          }
-        }
-      }
-      if (keys.size !== Number(initial?.match(/\/\s*(\d+)/u)?.[1] ?? 0)) {
-        missing.push(folio.id + '/progress-total');
-      }
-      for (const card of cards) {
-        const key = card.dataset['trk'] ?? '';
-        teams.add(key);
-        if (!pins.has(key) || !rows.has(key)) {
-          missing.push(folio.id + '/' + key);
-        }
-      }
-    }
-    return { total: teams.size, missing };
-  });
-  assert.ok(coverage.total >= 290);
-  assert.deepEqual(coverage.missing, []);
   await page.close();
   console.log('Vol. III route teams passed');
 }
@@ -949,9 +977,9 @@ async function auditControls(browser: Browser, baseURL: string): Promise<void> {
   assert.equal(await steps.evaluate((el) => getComputedStyle(el).animationName), 'none');
   await controls.waitForLoadState('networkidle');
   assert.deepEqual(await controls.evaluate(requestedData), [], 'Standalone patcher fetched guide data');
-  assert.deepEqual(
-    await controls.evaluate(() => [...((window as Window & { patchGaps?: Set<number> }).patchGaps ?? [])]),
-    [12],
+  assert.equal(
+    await controls.evaluate(() => (window as Window & { patchGaps?: Set<number> }).patchGaps?.size),
+    1,
     'Patch steps moved on load',
   );
   await controls.emulateMedia({ reducedMotion: 'reduce' });

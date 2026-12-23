@@ -1,4 +1,5 @@
 #include "bb2_nuzlocke.h"
+#include "bb2_species_ids.h"
 #include "bb2_collection.h"
 #include "bb2_compat.h"
 
@@ -25,7 +26,6 @@
 #include <stddef.h>
 #ifdef __3DS__
 #include <nitro_port_otel.h>
-extern uint16_t LiveSyncExt_NormalizeSpecies(uint16_t species);
 #endif
 
 /* AL[6] constant table & UTF-16 string addresses (r27 base + dynamic delta for r29.1+) */
@@ -386,15 +386,15 @@ void bb2_nuzlocke_on_battle_return(void *party_ptr)
 #ifdef __3DS__
                 {
                     NitroOtelAttr attrs[3];
-                    uint16_t sp = LiveSyncExt_NormalizeSpecies(
+                    uint16_t nationalDex = bb2_rom_species_to_national_dex(
                         (uint16_t)PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL));
                     uint8_t lv = (uint8_t)PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
                     NitroOtel_AttrInt(&attrs[0], "game.party.slot", (int64_t)i);
-                    NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)sp);
+                    NitroOtel_AttrInt(&attrs[1], "game.pokemon.species", (int64_t)nationalDex);
                     NitroOtel_AttrInt(&attrs[2], "game.pokemon.level", (int64_t)lv);
                     NitroPort_OtelLogAttrsF(NITRO_OTEL_SEV_WARN, "game.nuzlocke", attrs, 3u,
                                             "nuzlocke pokemon died slot=%u species=%u lv=%u",
-                                            (unsigned)i, (unsigned)sp, (unsigned)lv);
+                                            (unsigned)i, (unsigned)nationalDex, (unsigned)lv);
                 }
 #endif
             }

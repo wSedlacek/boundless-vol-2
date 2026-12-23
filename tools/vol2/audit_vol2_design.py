@@ -16,7 +16,7 @@ from tools.vol2.vol2_balance import SEASONS, pools
 from tools.vol2.vol2_items import audit_items, bp_stock, collect_sources
 from tools.vol2.vol2_lib import (
     BB2Lookup, VOL2_DATA_DIR, TYPES, ZoneHMAnalyzer,
-    BATTLE_FACILITY_NARCS, facility_ability_item_issue, facility_progress, item_issue, norm_key, get_personal_entry_idx,
+    BATTLE_FACILITY_NARCS, facility_ability_item_issue, facility_progress, item_issue, norm_key, personal_index_for,
 )
 
 
@@ -49,7 +49,7 @@ def window_screen(laws, personal, lut):
                                                        absent=sorted(set(SEASONS) - seasons)))
             stated = re.match(r'([A-Za-z]+(?:/[A-Za-z]+)?) answer\b', sol.get('role', ''))
             if stated:
-                idx = get_personal_entry_idx(personal, lut.species_id(sol['species']), sol.get('form', 0))
+                idx = personal_index_for(personal, lut.rom_species(sol['species']), sol.get('form', 0))
                 actual = sorted({TYPES[t] for t in personal.files[idx][6:8]})
                 if sorted(stated[1].split('/')) != actual:
                     row['role_type_review'].append([sol['species'], stated[1], actual])
@@ -85,7 +85,7 @@ def facility_context(narc, lut, personal):
                     or len(names) != sum(bool(m) for m in ids)):
                 raise ValueError(f'Invalid final facility set {path}[{i}]')
             if path == 'a/2/1/1' and sp:
-                raw_p = personal.files[get_personal_entry_idx(personal, sp, form)]
+                raw_p = personal.files[personal_index_for(personal, sp, form)]
                 subway[i] = sp, item, names, set(raw_p[6:8])
 
     # Each ordered pair is a possible attacker and partner in a shared pool.
