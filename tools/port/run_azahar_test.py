@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 import fcntl
@@ -19,6 +20,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -161,6 +163,41 @@ AZAHAR_CUSTOM_OVERHEAD_GLOBAL_UPDATES: dict[str, dict[str, str]] = {
 
 _ACTIVE_GUARDS: list[subprocess.Popen] = []
 _GUARDS_BY_PID: dict[int, subprocess.Popen] = {}
+_ACTIVE_PIDS: set[int] = set()
+_ACTIVE_SANDBOX_DIRS: set[Path] = set()
+_CLEANUP_REGISTERED = False
+
+
+def _cleanup_on_exit() -> None:
+    """Tear down any Azahar instances and disposable sandboxes owned by this process."""
+    for pid in list(_ACTIVE_PIDS):
+        try:
+            close_instance(pid)
+        except Exception:
+            pass
+    try:
+        stop_guards()
+    except Exception:
+        pass
+    for root in list(_ACTIVE_SANDBOX_DIRS):
+        _ACTIVE_SANDBOX_DIRS.discard(root)
+        try:
+            shutil.rmtree(root, ignore_errors=True)
+        except Exception:
+            pass
+
+
+def _ensure_cleanup_handlers() -> None:
+    global _CLEANUP_REGISTERED
+    if not _CLEANUP_REGISTERED:
+        atexit.register(_cleanup_on_exit)
+        _CLEANUP_REGISTERED = True
+    if threading.current_thread() is threading.main_thread():
+        try:
+            if signal.getsignal(signal.SIGTERM) is signal.SIG_DFL:
+                signal.signal(signal.SIGTERM, interrupted)
+        except (ValueError, OSError):
+            pass
 
 
 _SWIFT_LAUNCH_GUARD = r'''
@@ -262,19 +299,49 @@ if mode == "visible" {
 }
 
 var stopRequested = false
+var parentDied = false
+let parentPid = getppid()
 signal(SIGTERM, SIG_IGN)
 signal(SIGINT, SIG_IGN)
+signal(SIGHUP, SIG_IGN)
 let termSource = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
 termSource.setEventHandler { stopRequested = true }
 termSource.resume()
 let intSource = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
 intSource.setEventHandler { stopRequested = true }
 intSource.resume()
+let hupSource = DispatchSource.makeSignalSource(signal: SIGHUP, queue: .main)
+hupSource.setEventHandler { stopRequested = true }
+hupSource.resume()
+
+// If launched with a stdin pipe from the parent harness, EOF fires immediately
+// when the parent exits or is SIGKILL'd so Azahar is never left orphaned.
+var stdinSource: DispatchSourceRead? = nil
+var st = stat()
+if fstat(STDIN_FILENO, &st) == 0 && (st.st_mode & S_IFMT) == S_IFIFO {
+    let src = DispatchSource.makeReadSource(fileDescriptor: STDIN_FILENO, queue: .main)
+    src.setEventHandler {
+        var buf = [UInt8](repeating: 0, count: 64)
+        let n = Darwin.read(STDIN_FILENO, &buf, buf.count)
+        if n <= 0 {
+            parentDied = true
+            stopRequested = true
+            src.cancel()
+        }
+    }
+    src.resume()
+    stdinSource = src
+}
 
 let start = Date()
 while !stopRequested && !app.isTerminated && kill(pid, 0) == 0 {
+    if getppid() != parentPid || (parentPid > 1 && kill(parentPid, 0) != 0) {
+        parentDied = true
+        stopRequested = true
+        break
+    }
     let elapsed = Date().timeIntervalSince(start)
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: elapsed < 2.0 ? 0.02 : 0.5))
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: elapsed < 2.0 ? 0.02 : 0.25))
     if mode == "hidden" {
         let onScreen = (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? [])
             .filter {
@@ -289,6 +356,11 @@ while !stopRequested && !app.isTerminated && kill(pid, 0) == 0 {
     }
 }
 
+if (parentDied || stopRequested) && !app.isTerminated && kill(pid, 0) == 0 {
+    _ = kill(pid, SIGKILL)
+}
+
+stdinSource?.cancel()
 for obs in observers { nc.removeObserver(obs) }
 '''
 
@@ -936,6 +1008,7 @@ def azahar_sandbox(
     keep: bool | None = None,
 ):
     """Context manager that creates a per-run isolated Azahar sandbox and removes it on exit."""
+    _ensure_cleanup_handlers()
     keep_dir = bool(keep) if keep is not None else os.environ.get('POKEBW_KEEP_SANDBOX') == '1'
     sb = prepare_azahar_sandbox(
         root=root,
@@ -952,14 +1025,22 @@ def azahar_sandbox(
         window_scale=window_scale,
         config_overrides=config_overrides,
     )
+    if not keep_dir:
+        _ACTIVE_SANDBOX_DIRS.add(sb.root)
     try:
         yield sb
     finally:
         if not keep_dir:
+            _ACTIVE_SANDBOX_DIRS.discard(sb.root)
             shutil.rmtree(sb.root, ignore_errors=True)
 
 
 def _terminate_guard_proc(proc: subprocess.Popen) -> None:
+    if proc.stdin is not None:
+        try:
+            proc.stdin.close()
+        except OSError:
+            pass
     if proc.poll() is not None:
         return
     try:
@@ -1022,6 +1103,7 @@ def close_instance(pid: int | None) -> None:
     """Close only the specific Azahar instance identified by pid without disturbing sibling runs."""
     if pid is None:
         return
+    _ACTIVE_PIDS.discard(pid)
     stop_guard(pid)
     if not pid_alive(pid):
         return
@@ -1078,6 +1160,7 @@ def launch_azahar(
     env: dict[str, str] | None = None,
 ) -> int:
     """Launch Azahar in hidden (zero-window), background-window, or visible mode and return its PID."""
+    _ensure_cleanup_handlers()
     mode = resolve_window_mode(window_mode=window_mode)
     debug = ['-g', str(gdb_port)] if gdb_port else []
     app_args = [*debug, str(binary)]
@@ -1096,6 +1179,7 @@ def launch_azahar(
     )
     proc = subprocess.Popen(
         guard_cmd,
+        stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -1115,6 +1199,7 @@ def launch_azahar(
         except subprocess.TimeoutExpired:
             _terminate_guard_proc(proc)
     else:
+        _ACTIVE_PIDS.add(pid)
         _ACTIVE_GUARDS.append(proc)
         _GUARDS_BY_PID[pid] = proc
     return pid

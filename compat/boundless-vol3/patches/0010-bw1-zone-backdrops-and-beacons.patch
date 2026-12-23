@@ -1,5 +1,5 @@
 diff --git a/port/game/src/bb2_collection.c b/port/game/src/bb2_collection.c
-index 0b06fc09d5..51be52e8b7 100644
+index 15acade0b4..62311830aa 100644
 --- a/port/game/src/bb2_collection.c
 +++ b/port/game/src/bb2_collection.c
 @@ -28,6 +28,7 @@
@@ -10,7 +10,7 @@ index 0b06fc09d5..51be52e8b7 100644
  
  #include <string.h>
  
-@@ -705,6 +706,7 @@ void bb2_battle_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
+@@ -707,6 +708,7 @@ void bb2_battle_resolve_def_3d_bg(const void *bgTableBytes, u32 tableSize,
      u8 fieldId = *ioFieldId;
      u8 fieldSeason = *ioFieldSeason;
      u8 stageId = *ioStageId;

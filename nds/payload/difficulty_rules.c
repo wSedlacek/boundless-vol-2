@@ -287,11 +287,12 @@ void c_hook_trainer_party_difficulty(uint32_t trainerId, void* pokeParty, uint32
 }
 
 // Default Collection option flags for uninitialized saves:
-// - 0x1F00 (bit 11 = 1 -> 3D BACKDROPS OFF by default) for Definitive 3D backgrounds.
-// - Patched to 0x1700 (bit 11 = 0 -> 3D BACKDROPS ON by default) when BOUNDLESS_LOCAL_EXTENSION
+// - 0x1F21 (BATTLE INFO + HARDLOCKED + FAST BATTLES ON, bit 11 = 1 -> 3D BACKDROPS OFF)
+//   for Definitive 3D backgrounds.
+// - Patched to 0x1721 (bit 11 = 0 -> 3D BACKDROPS ON by default) when BOUNDLESS_LOCAL_EXTENSION
 //   overrides the 3D backgrounds.
 __attribute__((used))
-const uint32_t BB2_DEFAULT_OPT_FLAGS = 0x1F00u;
+const uint32_t BB2_DEFAULT_OPT_FLAGS = 0x1F21u;
 
 // Replaces Collection AL[6] @ 0x02232088 (Collection_GetOptionFlags):
 // - Uninitialized saves default to BB2_DEFAULT_OPT_FLAGS (BATTLE INFO + SHINY SPARKLE/DEXNAV/ODDS ON;

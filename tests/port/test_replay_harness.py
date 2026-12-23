@@ -525,6 +525,31 @@ class ReplayHarnessTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 2, msg=proc.stderr)
             self.assertIn('usage: guard', proc.stderr)
+            self.assertIn('kill(pid, SIGKILL)', run_azahar_test._SWIFT_LAUNCH_GUARD)
+            self.assertIn('getppid()', run_azahar_test._SWIFT_LAUNCH_GUARD)
+
+    def test_cleanup_on_exit_closes_tracked_pids_and_sandboxes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sb_dir = Path(tmp) / 'sb-test'
+            sb_dir.mkdir()
+            (sb_dir / 'marker.txt').write_text('x', encoding='utf-8')
+            closed: list[int] = []
+            run_azahar_test._ACTIVE_PIDS.add(999999)
+            run_azahar_test._ACTIVE_SANDBOX_DIRS.add(sb_dir)
+            orig_close = run_azahar_test.close_instance
+            try:
+                def fake_close(pid):
+                    run_azahar_test._ACTIVE_PIDS.discard(pid)
+                    closed.append(pid)
+
+                run_azahar_test.close_instance = fake_close
+                run_azahar_test._cleanup_on_exit()
+            finally:
+                run_azahar_test.close_instance = orig_close
+                run_azahar_test._ACTIVE_PIDS.discard(999999)
+                run_azahar_test._ACTIVE_SANDBOX_DIRS.discard(sb_dir)
+            self.assertEqual(closed, [999999])
+            self.assertFalse(sb_dir.exists())
 
 
 if __name__ == '__main__':

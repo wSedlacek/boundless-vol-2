@@ -250,6 +250,30 @@ class TestSaveFactory(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<HH", buf, 0x8E), (180, 220))
         self.assertEqual(struct.unpack_from("<H", buf, 0x92)[0], 190)
 
+    def test_fast_battles_and_instant_ui_toggle_independently_with_speed_master(self):
+        raw = _make_synthetic_boundless_1m()
+        cfg_off = save_factory.BB2_MAIN_OFFSET + save_factory.BB2_BLOCKS[save_factory.BLK_TRAINER][0]
+
+        def _opts(save_bytes: bytes) -> int:
+            pad2 = struct.unpack_from("<H", save_bytes, cfg_off + 2)[0]
+            self.assertEqual(pad2 & 7, 1)
+            return (pad2 >> 3) & 0x1FFF
+
+        p_ui_only, _ = save_factory.apply_conditions(raw, {"instant_ui": True, "fast_battles": False})
+        self.assertEqual(_opts(p_ui_only) & 0x003F, 0x000F)  # master + instant text/HP/EXP, fast battles OFF
+
+        p_default_touched, _ = save_factory.apply_conditions(raw, {"battle_info": True})
+        self.assertEqual(_opts(p_default_touched) & 0x003F, 0x0021)  # Fast Battles defaults ON (master + bit 5), Instant UI OFF
+
+        p_both, _ = save_factory.apply_conditions(p_ui_only, {"fast_battles": True})
+        self.assertEqual(_opts(p_both) & 0x003F, 0x002F)  # master + instant UI + fast battles ON, overworld OFF
+
+        p_fast_only, _ = save_factory.apply_conditions(p_both, {"instant_ui": False})
+        self.assertEqual(_opts(p_fast_only) & 0x003F, 0x0021)  # master + fast battles ON only
+
+        p_neither, _ = save_factory.apply_conditions(p_fast_only, {"fast_battles": False})
+        self.assertEqual(_opts(p_neither) & 0x003F, 0x0000)  # master cleared when both are OFF
+
 
 if __name__ == "__main__":
     unittest.main()
