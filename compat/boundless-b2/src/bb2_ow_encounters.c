@@ -82,6 +82,7 @@ typedef struct {
     u8 aggroState;
     u8 aggroWait;
     u8 baseSpe;
+    u8 cornered; /* ran out of escape routes and turned to fight */
     OwPursuit pursuit;
     OwCombatant self; /* sized up once per spawn */
 } OwEncSlotMotion;
@@ -599,6 +600,7 @@ static void ow_size_up(PartyPkm *mon, u32 level, OwCombatant *out)
     out->power = ow_stat_power(sum, level);
     out->type[0] = (u8)PokemonParty_GetParam(mon, PKM_PARAM_TYPE1, NULL);
     out->type[1] = (u8)PokemonParty_GetParam(mon, PKM_PARAM_TYPE2, NULL);
+    out->ability = (u16)PokemonParty_GetParam(mon, PKM_PARAM_ABILITY, NULL);
     PokemonParty_EncryptPkm(mon, wasEncrypted);
 }
 
@@ -737,41 +739,15 @@ GameEvent *bb2_ow_enc_intercept_random_battle(GameSystem *gsys, Field *field, Ba
 
 static const u8 s_ow_tier_give_up[7]    = { 2u, 2u, 1u, 1u, 1u, 3u, 5u };
 static const u8 s_ow_tier_search_min[7] = { 0u, 0u, 0u, 0u, 64u, 96u, 144u };
-static const s8 s_ow_tier_spe_bias[7]   = { 8, 0, -8, 0, -10, 0, 12 };
 
 static const s8 s_ow_dx[4] = { 0, 0, -1, 1 };
 static const s8 s_ow_dz[4] = { -1, 1, 0, 0 };
 
-static u8 ow_move_pace(u32 tier, u32 baseSpe, u32 h, u32 tick, BOOL chasing, u16 *outWalkCmd)
+static u8 ow_step_pace(u32 tier, u32 speed, u32 h, u32 tick, BOOL chasing, u16 *outWalkCmd)
 {
-    static const u8 kChase[6][3] = {
-        { 135u, ACTION_COMMAND_WALK_2F, 2u },
-        { 118u, ACTION_COMMAND_WALK_2F, 0u },
-        { 104u, ACTION_COMMAND_WALK_4F, 5u },
-        {  82u, ACTION_COMMAND_WALK_4F, 6u },
-        {  58u, ACTION_COMMAND_WALK_4F, 7u },
-        {  38u, ACTION_COMMAND_WALK_8F, 8u },
-    };
-    static const u8 kFlee[4][3] = {
-        { 125u, ACTION_COMMAND_WALK_4F, 4u },
-        { 105u, ACTION_COMMAND_WALK_4F, 5u },
-        {  75u, ACTION_COMMAND_WALK_4F, 6u },
-        {  45u, ACTION_COMMAND_WALK_4F, 7u },
-    };
-    s32 eff = (s32)baseSpe + (s32)s_ow_tier_spe_bias[tier] + ((s32)((h >> 12) & 7u) - 3);
-    const u8 (*tbl)[3] = chasing ? kChase : kFlee;
-    u32 n = chasing ? 6u : 4u;
-    u16 wk = ACTION_COMMAND_WALK_8F;
-    u8 wait = 9u;
-    for (u32 k = 0u; k < n; ++k) {
-        if (eff >= (s32)tbl[k][0]) {
-            wk = tbl[k][1];
-            wait = tbl[k][2] ? tbl[k][2] : (u8)(2u + (tick & 1u));
-            break;
-        }
-    }
-    *outWalkCmd = wk;
-    if (!chasing && ((tick ^ h) & 3u) == 0u) wait++;
+    uint32_t stride = OW_STRIDE_RUN;
+    u8 wait = (u8)ow_move_pace(tier, speed, h, tick, chasing ? 1u : 0u, &stride);
+    *outWalkCmd = stride == OW_STRIDE_DASH ? ACTION_COMMAND_WALK_2F : ACTION_COMMAND_WALK_4F;
     return wait;
 }
 
@@ -862,24 +838,28 @@ static int ow_chase_direction(const OwEncMapCtx *ctx, OwEncSlot *slot, FieldActo
     return -1;
 }
 
-static int ow_flee_direction(const OwEncMapCtx *ctx, OwEncSlot *slot, FieldActor *follower, u32 seed)
+typedef struct {
+    const OwEncMapCtx *ctx;
+    const OwEncSlot *slot;
+} OwFleeTiles;
+
+static uint32_t ow_flee_tile_ok(void *user, int32_t x, int32_t z)
 {
-    s32 mx = slot->gridX, mz = slot->gridZ;
-    s32 px = ctx->playerActor->gPos.x, pz = ctx->playerActor->gPos.z;
-    s32 bestSq = (mx - px) * (mx - px) + (mz - pz) * (mz - pz);
-    int bestDir = -1;
-    for (u32 k = 0u; k < 4u; ++k) {
-        u32 d = (k + seed) & 3u;
-        s32 nx = mx + s_ow_dx[d];
-        s32 nz = mz + s_ow_dz[d];
-        s32 nSq = (nx - px) * (nx - px) + (nz - pz) * (nz - pz);
-        if (nSq <= bestSq) continue;
-        if (follower && nx == follower->gPos.x && nz == follower->gPos.z) continue;
-        if (!ow_tile_step_ok(ctx, slot, nx, nz)) continue;
-        bestSq = nSq;
-        bestDir = (int)d;
+    const OwFleeTiles *t = (const OwFleeTiles *)user;
+    return ow_tile_step_ok(t->ctx, t->slot, x, z) ? 1u : 0u;
+}
+
+/* Plan an escape route away from the player and follower (ow_flee_plan). */
+static u32 ow_flee_direction(const OwEncMapCtx *ctx, OwEncSlot *slot, FieldActor *follower, u32 seed)
+{
+    OwFleeTiles tiles = { ctx, slot };
+    s16 threat[4] = { ctx->playerActor->gPos.x, ctx->playerActor->gPos.z, 0, 0 };
+    if (follower) {
+        threat[2] = follower->gPos.x;
+        threat[3] = follower->gPos.z;
     }
-    return bestDir;
+    return ow_flee_plan(slot->gridX, slot->gridZ, threat, follower ? 2u : 1u, seed,
+                        ow_flee_tile_ok, &tiles);
 }
 
 static void ow_halt_slot_on_tile(OwEncSlot *slot, u32 slotIdx, s16 tx, s16 ty, s16 tz, u16 faceDir)
@@ -971,6 +951,9 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 leadLevel
     u32 faceDir = (u32)(GetActorFaceDirection(s->actor) & 3u);
     u32 sameLayer = (player->gPos.y == s->gridY) ? 1u : 0u;
     u32 onTerrain = (terrain == (int)s->encType) ? 1u : 0u;
+    if (m->aggroState != OW_AGGRO_CHASING || repelled) m->cornered = 0u;
+    react = ow_cornered_react(react, m->cornered);
+    onTerrain |= m->cornered;
     u32 aware = (m->aggroState != OW_AGGRO_IDLE && m->aggroState != OW_AGGRO_SEARCHING) ? 1u : 0u;
     u32 sensed = (aware != 0u || ow_can_detect(dx, dz, faceDir, 4, running) != 0u) ? 1u : 0u;
     u32 pursued = ow_pursuit_step(&m->pursuit, player->gPos.x, player->gPos.z,
@@ -1019,11 +1002,19 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 leadLevel
         ow_init_map_ctx(&ctx, field, player);
         if (!ctx.g3dMapper || !ctx.encSys || !ctx.mapMatrix || !ctx.eventData) return FALSE;
         u16 walkCmd = ACTION_COMMAND_WALK_4F;
-        u8 stepWait = ow_move_pace(tier,
+        u8 stepWait = ow_step_pace(tier,
                                    m->baseSpe + pursued * OW_PURSUIT_SPEED_BONUS + running * OW_RUN_SPEED_BONUS,
                                    h, tick, FALSE, &walkCmd);
-        int dir = ow_flee_direction(&ctx, s, follower, h >> 12);
-        if (dir >= 0) ow_step_actor(s, m, dir, walkCmd);
+        u32 dir = ow_flee_direction(&ctx, s, follower, h >> 12);
+        if (dir == OW_FLEE_TRAPPED && !repelled) {
+            m->cornered = 1u;
+            m->aggroState = OW_AGGRO_CHASING;
+            m->aggroWait = (u8)OW_CORNERED_WINDUP_TICKS;
+            bb2_ow_emotion_set(i, field, s->actor, OW_MARK_ANGRY);
+            FieldActor_SetActionCommand(s->actor, ow_dir_toward(s->actor, player));
+            return FALSE;
+        }
+        if (dir < 4u) ow_step_actor(s, m, (int)dir, walkCmd);
         m->aggroWait = stepWait;
         return FALSE;
     }
@@ -1050,7 +1041,7 @@ static BOOL ow_react_tick(Field *field, FieldActor *player, u32 i, u32 leadLevel
     ow_init_map_ctx(&ctx, field, player);
     if (!ctx.g3dMapper || !ctx.encSys || !ctx.mapMatrix || !ctx.eventData) return FALSE;
     u16 walkCmd = ACTION_COMMAND_WALK_4F;
-    u8 stepWait = ow_move_pace(tier,
+    u8 stepWait = ow_step_pace(tier,
                                m->baseSpe + pursued * OW_PURSUIT_SPEED_BONUS + running * OW_RUN_SPEED_BONUS,
                                h, tick, TRUE, &walkCmd);
     int dir = ow_chase_direction(&ctx, s, follower);

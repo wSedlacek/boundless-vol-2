@@ -196,6 +196,7 @@ static struct {
     OwCombatant wild[OW_SLOT_COUNT]; // sized up once per spawn
     uint32_t leadLevel;
     uint8_t  runTimer;
+    uint16_t cornered;               // bit i: slot i ran out of escape routes and turned to fight
 } s_ow_aggro;
 
 __attribute__((noinline))
@@ -209,39 +210,8 @@ static inline uint8_t* ow_move(uint32_t i) { return (uint8_t*)(OW_MOVE_BASE + i 
 // Pursuit tenacity & effort scaled by temperament (territorial -> aggressive -> ferocious):
 //   give_up:    extra tiles beyond sight before dropping chase/flee
 //   search_min: base '?' searching ticks after losing sight (+0..49 PID jitter)
-//   spe_bias:   effective Base Speed bonus from temperament effort/panic
 static const uint8_t s_ow_tier_give_up[7]    = { 2u, 2u, 1u, 1u, 1u, 3u, 5u };
 static const uint8_t s_ow_tier_search_min[7] = { 0u, 0u, 0u, 0u, 64u, 96u, 144u };
-static const int8_t  s_ow_tier_spe_bias[7]   = { 8, 0, -8, 0, -10, 0, 12 };
-
-// Compute movement stride (`*outWalkKind`: 12=8-tick walk, 16=4-tick run, 20=2-tick bike blitz)
-// and minimum field ticks between step starts (player walk=8, player run=4, bike=2).
-// Normal chasers move at 5..9 ticks/tile (outrunnable); fast/ferocious mons hit 2..2.5 ticks/tile
-// (strictly faster than player running so they cannot be outrun in a straight line).
-static uint8_t ow_move_pace(uint32_t tier, uint32_t baseSpe, uint32_t h, uint32_t frame,
-                            uint32_t chasing, uint32_t* outWalkKind) {
-    static const uint8_t kChase[6][3] = {
-        { 135u, 20u, 2u }, { 118u, 20u, 0u }, { 104u, 16u, 5u },
-        {  82u, 16u, 6u }, {  58u, 16u, 7u }, {  38u, 12u, 8u },
-    };
-    static const uint8_t kFlee[4][3] = {
-        { 125u, 16u, 4u }, { 105u, 16u, 5u }, { 75u, 16u, 6u }, { 45u, 16u, 7u },
-    };
-    int32_t eff = (int32_t)baseSpe + (int32_t)s_ow_tier_spe_bias[tier] + ((int32_t)((h >> 12) & 7u) - 3);
-    const uint8_t (*tbl)[3] = chasing ? kChase : kFlee;
-    uint32_t n = chasing ? 6u : 4u;
-    uint8_t wk = 12u, wait = 9u;
-    for (uint32_t k = 0u; k < n; ++k) {
-        if (eff >= (int32_t)tbl[k][0]) {
-            wk = tbl[k][1];
-            wait = tbl[k][2] ? tbl[k][2] : (uint8_t)(2u + (frame & 1u));
-            break;
-        }
-    }
-    *outWalkKind = wk;
-    if (!chasing && ((frame ^ h) & 3u) == 0u) wait++;
-    return wait;
-}
 
 static inline uint32_t ow_pid_hash(const uint8_t* slot) {
     uint32_t h = *(const uint32_t*)(slot + 0x1Cu);
@@ -258,13 +228,14 @@ static void* ow_lead(void* gameSys) {
     return B2_PokeParty_GetPkm(party, k < 6u ? k : 0u);
 }
 
-// Params 0xA1..0xA6 are the six battle stats, 0xAE/0xAF the types.
+// Params 0xA1..0xA6 are the six battle stats, 0xAE/0xAF the types, 0x0A the (BB2 16-bit) ability.
 __attribute__((noinline))
 static void ow_size_up(void* mon, uint32_t level, OwCombatant* out) {
     uint32_t sum = 0u, wasEncrypted = B2_OW_PokePara_Decrypt_FN(mon);
     for (uint32_t p = 0xA1u; p <= 0xA6u; ++p) sum += B2_PokePara_GetParam(mon, p, 0u);
     out->power = ow_stat_power(sum, level);
     for (uint32_t k = 0u; k < 2u; ++k) out->type[k] = (uint8_t)B2_PokePara_GetParam(mon, 0xAEu + k, 0u);
+    out->ability = (uint16_t)B2_PokePara_GetParam(mon, 0x0Au, 0u);
     B2_OW_PokePara_Encrypt_FN(mon, wasEncrypted);
 }
 
@@ -420,30 +391,31 @@ static uint32_t ow_path_dir(uint8_t* slot, const uint8_t* actor, void* mmdlSys, 
     return 0xFFu;
 }
 
-// Pick a legal neighbor tile on the spawn's terrain that strictly increases squared
-// distance from the player (avoiding the follower), using `seed` to break ties naturally.
+typedef struct {
+    uint8_t* slot;
+    const uint8_t* actor;
+    void* mmdlSys;
+    const uint32_t* ctx;
+    const uint8_t* pm;
+} OwFleeTiles;
+
+static uint32_t ow_flee_tile_ok(void* user, int32_t x, int32_t z) {
+    const OwFleeTiles* t = (const OwFleeTiles*)user;
+    return ow_tile_ok(t->slot, t->actor, t->mmdlSys, t->ctx, (void*)t->pm, x, z);
+}
+
+// Plan an escape route away from the player and follower (ow_flee_plan).
 __attribute__((noinline))
 static uint32_t ow_flee_dir(uint8_t* slot, const uint8_t* actor, void* mmdlSys, const uint32_t* ctx,
                             const uint8_t* pm, const uint8_t* follower, uint32_t seed) {
-    int32_t mx = *(const int16_t*)(actor + 0x3Cu);
-    int32_t mz = *(const int16_t*)(actor + 0x40u);
-    int32_t px = *(const int16_t*)(pm + 0x3Cu);
-    int32_t pz = *(const int16_t*)(pm + 0x40u);
-    int32_t bestSq = (mx - px) * (mx - px) + (mz - pz) * (mz - pz);
-    uint32_t bestDir = 0xFFu;
-
-    for (uint32_t k = 0u; k < 4u; ++k) {
-        uint32_t d = (k + seed) & 3u;
-        int32_t nx = mx + s_ow_dx[d];
-        int32_t nz = mz + s_ow_dz[d];
-        int32_t nSq = (nx - px) * (nx - px) + (nz - pz) * (nz - pz);
-        if (nSq <= bestSq) continue;
-        if (follower && ow_grid_dist(nx, nz, follower) == 0) continue;
-        if (!ow_tile_ok(slot, actor, mmdlSys, ctx, (void*)pm, nx, nz)) continue;
-        bestSq = nSq;
-        bestDir = d;
+    OwFleeTiles tiles = { slot, actor, mmdlSys, ctx, pm };
+    int16_t threat[4] = { *(const int16_t*)(pm + 0x3Cu), *(const int16_t*)(pm + 0x40u), 0, 0 };
+    if (follower) {
+        threat[2] = *(const int16_t*)(follower + 0x3Cu);
+        threat[3] = *(const int16_t*)(follower + 0x40u);
     }
-    return bestDir;
+    return ow_flee_plan(*(const int16_t*)(actor + 0x3Cu), *(const int16_t*)(actor + 0x40u),
+                        threat, follower ? 2u : 1u, seed, ow_flee_tile_ok, &tiles);
 }
 
 // Terrain behavior under the player only when both grid destination and world position match.
@@ -644,8 +616,14 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         uint32_t sameLayer = (*(const uint16_t*)((const uint8_t*)actor + 0x3Eu) == py) ? 1u : 0u;
         uint32_t onTerrain = (playerBehavior == *(const uint16_t*)(slot + 0x16u)) ? 1u : 0u;
         uint32_t wildLevel = *(const uint16_t*)(slot + 0x14u);
+        uint32_t repelled = (repelActive != 0u && wildLevel < leadLevel) ? 1u : 0u;
         int32_t react = ow_reaction(tier, h, ow_threat_gap(OW_TYPE_CHART, wildLevel, &s_ow_aggro.wild[i], &lead),
-                                    repelActive != 0u && wildLevel < leadLevel, running);
+                                    repelled, running);
+        uint32_t bit = 1u << i;
+        if (st != OW_AGGRO_CHASING || repelled) s_ow_aggro.cornered &= (uint16_t)~bit;
+        uint32_t cornered = (s_ow_aggro.cornered & bit) ? 1u : 0u;
+        react = ow_cornered_react(react, cornered);
+        onTerrain |= cornered;
         uint32_t aware = (st != OW_AGGRO_IDLE && st != OW_AGGRO_SEARCHING) ? 1u : 0u;
         uint32_t sensed = (aware != 0u || ow_can_detect(dx, dz, faceDir, 4, running) != 0u) ? 1u : 0u;
         uint32_t pursued = ow_pursuit_step(pursuit, px, pz, mx, mz, sameLayer && sensed && (onTerrain || react < 0));
@@ -700,14 +678,23 @@ static void ow_aggro_tick(uint32_t gameSys, uint32_t fieldMap) {
         if (ctx[3] == 0u || ctx[4] == 0u) return;
 
         uint32_t chasing = (act == OW_REACT_ACT_CHASE) ? 1u : 0u;
-        uint32_t walkKind = 16u;
-        uint8_t stepWait = ow_move_pace(tier,
+        uint32_t stride = OW_STRIDE_RUN;
+        uint8_t stepWait = (uint8_t)ow_move_pace(tier,
                                         s_ow_aggro.baseSpe[i] + pursued * OW_PURSUIT_SPEED_BONUS + running * OW_RUN_SPEED_BONUS,
-                                        h, frame, chasing, &walkKind);
+                                        h, frame, chasing, &stride);
+        uint32_t walkKind = stride == OW_STRIDE_DASH ? 20u : 16u;   // WalkCode 2-tick / 4-tick strides
         uint32_t dir = chasing
             ? ow_path_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower)
             : ow_flee_dir(slot, (const uint8_t*)actor, mmdlSys, ctx, pm, follower, h >> 12);
-        if (dir != 0xFFu) ow_step_actor(mv, actor, mx, mz, dir, walkKind);
+        if (dir == OW_FLEE_TRAPPED && !repelled) {
+            s_ow_aggro.cornered |= (uint16_t)bit;
+            s_ow_aggro.state[i] = (uint8_t)(tagBits | OW_AGGRO_CHASING);
+            s_ow_aggro.wait[i] = (uint8_t)OW_CORNERED_WINDUP_TICKS;
+            ow_aggro_mark(i, fieldMap, actor, OW_MARK_ANGRY);
+            ow_try_set_acmd(actor, ow_dir_toward((const uint8_t*)actor, pm));
+            continue;
+        }
+        if (dir < 4u) ow_step_actor(mv, actor, mx, mz, dir, walkKind);
         s_ow_aggro.wait[i] = stepWait;
     }
 }
@@ -779,10 +766,13 @@ static uint32_t ow_pounce_check(uint8_t* slot, const uint8_t* frame, uint32_t i)
     // Wild Pokémon must visibly face the player (or follower) before starting combat.
     if (*(const uint16_t*)((const uint8_t*)actor + 0x18u) != ow_dir_toward((const uint8_t*)actor, tgt)) return 0u;
 
-    // The player may have just stepped out of the grass since the last chase update.
-    uint32_t ctx[5];
-    BB2_OW_MAP_CTX_INIT_FN(ctx, *(void* const*)(frame + 0x58u), (void*)pm);
-    if (ctx[0] == 0u || ow_player_behavior(ctx, pm) != *(const uint16_t*)(slot + 0x16u)) return 0u;
+    // The player may have just stepped out of the grass since the last chase update; a cornered
+    // Pokémon lashes out at them anyway.
+    if ((s_ow_aggro.cornered & (1u << i)) == 0u) {
+        uint32_t ctx[5];
+        BB2_OW_MAP_CTX_INIT_FN(ctx, *(void* const*)(frame + 0x58u), (void*)pm);
+        if (ctx[0] == 0u || ow_player_behavior(ctx, pm) != *(const uint16_t*)(slot + 0x16u)) return 0u;
+    }
 
     ow_combat_start_mark(slot, frame, 0u);
     return 1u;

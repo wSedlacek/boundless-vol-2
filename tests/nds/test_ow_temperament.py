@@ -138,19 +138,38 @@ class ChaseRuleTests(unittest.TestCase):
             }}
         }}
     }}
-    // Verify chase speed & temperament scaling (neutral PID jitter: ((h>>12)&7)==3 -> 0x3000)
-    uint32_t wk = 0;
-    uint8_t slow_t = ow_move_pace(5u, 20u, 0x3000u, 0u, 1u, &wk);
-    if (wk != 12u || slow_t != 9u) {{ printf("slow pace %u/%u\\n", wk, slow_t); exit(1); }}
-    uint8_t norm_t = ow_move_pace(5u, 75u, 0x3000u, 0u, 1u, &wk);
-    if (wk != 16u || norm_t != 7u) {{ printf("norm pace %u/%u\\n", wk, norm_t); exit(1); }}
-    uint8_t fast_t = ow_move_pace(5u, 125u, 0x3000u, 0u, 1u, &wk);
-    if (wk != 20u || fast_t != 2u) {{ printf("fast pace %u/%u\\n", wk, fast_t); exit(1); }}
-    uint8_t fer_t  = ow_move_pace(6u, 112u, 0x3000u, 0u, 1u, &wk);
-    uint8_t ter_t  = ow_move_pace(4u, 112u, 0x3000u, 0u, 1u, &wk);
-    if (fer_t >= ter_t) {{ printf("ferocious should chase harder than territorial: %u vs %u\\n", fer_t, ter_t); exit(1); }}
-    uint8_t fast_flee = ow_move_pace(0u, 95u + OW_RUN_SPEED_BONUS, 0x3000u, 1u, 0u, &wk);
-    if (wk != 16u || fast_flee != 4u) {{ printf("fast flee %u/%u\\n", wk, fast_flee); exit(1); }}
+    // Chase/flee pace: bell-curve ranked Base Speed between fixed limits (ticks per tile summed
+    // over the 4-step dither): never bike speed (2), never as slow as walking (8).
+    for (uint32_t chasing = 0u; chasing < 2u; ++chasing) {{
+        for (uint32_t tier = 0u; tier < 7u; ++tier) {{
+            uint32_t prev = 1000u;
+            for (uint32_t spe = 0u; spe <= 400u; spe += 5u) {{
+                uint32_t sum = 0u;
+                for (uint32_t frame = 0u; frame < 4u; ++frame) {{
+                    uint32_t stride = 9u;
+                    uint32_t w = ow_move_pace(tier, spe, 0x3000u, frame, chasing, &stride);
+                    if (w < 3u || w > 7u || stride != (w < 4u ? OW_STRIDE_DASH : OW_STRIDE_RUN)) {{
+                        printf("pace %u stride %u out of range (tier %u spe %u)\\n", w, stride, tier, spe); exit(1);
+                    }}
+                    sum += w;
+                }}
+                if (sum > prev) {{ printf("pace not monotonic at tier %u spe %u\\n", tier, spe); exit(1); }}
+                prev = sum;
+            }}
+        }}
+    }}
+    uint32_t st = 0u, slow = 0u, fast = 0u, mid = 0u, fer = 0u, ter = 0u;
+    for (uint32_t frame = 0u; frame < 4u; ++frame) {{
+        slow += ow_move_pace(2u, 3u, 0u, frame, 0u, &st);
+        fast += ow_move_pace(6u, 255u, 0x7000u, frame, 1u, &st);
+        mid  += ow_move_pace(3u, 65u, 0x3000u, frame, 1u, &st);
+        fer  += ow_move_pace(6u, 100u, 0x3000u, frame, 1u, &st);
+        ter  += ow_move_pace(4u, 100u, 0x3000u, frame, 1u, &st);
+    }}
+    if (slow >= 32u) {{ printf("slowest fleer should outpace a walking player: %u/4\\n", slow); exit(1); }}
+    if (fast <= 8u || fast >= 16u) {{ printf("fastest chaser should sit between run and bike: %u/4\\n", fast); exit(1); }}
+    if (mid < 18u || mid > 24u) {{ printf("median chaser should be mid-range: %u/4\\n", mid); exit(1); }}
+    if (fer >= ter) {{ printf("ferocious should chase harder than territorial: %u vs %u\\n", fer, ter); exit(1); }}
     // Running makes borderline shy/wary mons flee and borderline territorial mons chase.
     if (eval_run({shy_rom_species}u, 20u, 20u, 0u, {neutral_pid}u, 0u) != 0 ||
         eval_run({shy_rom_species}u, 20u, 20u, 0u, {neutral_pid}u, 1u) >= 0) {{
@@ -163,12 +182,12 @@ class ChaseRuleTests(unittest.TestCase):
 '''
         program = ('#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n'
                    f'#include "{ROOT / "shared" / "ow_interact.h"}"\n' + rule + r'''
-enum { NORMAL, GHOST = 7, FIRE = 9, WATER = 10, GRASS = 11 };
+enum { NORMAL, FIGHTING, GROUND = 4, GHOST = 7, FIRE = 9, WATER = 10, GRASS = 11, ELECTRIC = 12 };
 /* The only matchups used below: 0 immune, 2 resisted, 4 neutral, 8 super effective. */
 static uint8_t chart[18 * 18];
 static void init_chart(void) {
     for (int i = 0; i < 18 * 18; ++i) chart[i] = 4;
-    chart[NORMAL * 18 + GHOST] = chart[GHOST * 18 + NORMAL] = 0;
+    chart[NORMAL * 18 + GHOST] = chart[GHOST * 18 + NORMAL] = chart[FIGHTING * 18 + GHOST] = 0;
     chart[WATER * 18 + FIRE] = chart[FIRE * 18 + GRASS] = chart[GRASS * 18 + WATER] = 8;
     chart[FIRE * 18 + WATER] = chart[GRASS * 18 + FIRE] = chart[WATER * 18 + GRASS] = 2;
     chart[WATER * 18 + WATER] = chart[FIRE * 18 + FIRE] = chart[GRASS * 18 + GRASS] = 2;
@@ -176,7 +195,11 @@ static void init_chart(void) {
 /* A Pokémon whose six stats all come from `base` (31 IVs, no EVs). */
 static OwCombatant mon(uint32_t level, uint32_t base, uint32_t t1, uint32_t t2) {
     uint32_t each = (2u * base + 31u) * level / 100u;
-    OwCombatant c = { ow_stat_power(6u * each + level + 35u, level), { (uint8_t)t1, (uint8_t)t2 } };
+    OwCombatant c = { ow_stat_power(6u * each + level + 35u, level), { (uint8_t)t1, (uint8_t)t2 }, 0 };
+    return c;
+}
+static OwCombatant with(OwCombatant c, uint16_t ability) {
+    c.ability = ability;
     return c;
 }
 static int32_t gap(uint32_t level, OwCombatant wild, OwCombatant lead) {
@@ -186,8 +209,8 @@ static int32_t gap(uint32_t level, OwCombatant wild, OwCombatant lead) {
 static int32_t eval_run(uint32_t species, uint32_t level, uint32_t lead, uint32_t repel, uint32_t pid, uint32_t running) {
     uint8_t slot[0x20] __attribute__((aligned(4))) = {0};
     *(uint32_t *)(slot + 0x1C) = pid;
-    OwCombatant own = { (uint16_t)(level * 10u), { NORMAL, NORMAL } };
-    OwCombatant foe = { (uint16_t)(lead * 10u), { NORMAL, NORMAL } };
+    OwCombatant own = { (uint16_t)(level * 10u), { NORMAL, NORMAL }, 0 };
+    OwCombatant foe = { (uint16_t)(lead * 10u), { NORMAL, NORMAL }, 0 };
     return ow_reaction(ow_species_temperament(species), ow_pid_hash(slot), gap(level, own, foe),
                        repel && level < lead, running);
 }
@@ -212,8 +235,28 @@ static void check_matchups(void) {
     chart[WATER * 18 + NORMAL] = 8;
     expect("4x scares more", gap(40, mon(40, 80, FIRE, NORMAL), mon(40, 80, WATER, WATER)) < scared);
     chart[WATER * 18 + NORMAL] = 4;
+    /* Abilities change how a type lands, both on the wild Pokémon and on the lead. */
+    OwCombatant water = mon(40, 80, WATER, WATER), fire = mon(40, 80, FIRE, FIRE);
+    OwCombatant plain = mon(40, 80, NORMAL, NORMAL), ghost = mon(40, 80, GHOST, GHOST);
+    expect("mirror is even", gap(40, water, water) == 0);
+    expect("Water Absorb lead scares Water", gap(40, water, with(water, 11)) <= -5);
+    expect("Water Absorb wild stands up to Water", gap(40, with(water, 11), water) >= 5);
+    expect("Storm Drain", gap(40, water, with(water, 114)) == gap(40, water, with(water, 11)));
+    expect("Dry Skin blocks Water", gap(40, water, with(plain, 87)) < gap(40, water, plain));
+    expect("Dry Skin fears Fire", gap(40, fire, with(plain, 87)) > gap(40, fire, plain));
+    expect("Flash Fire", gap(40, fire, with(plain, 18)) < gap(40, fire, plain));
+    expect("Volt Absorb", gap(40, mon(40, 80, ELECTRIC, ELECTRIC), with(plain, 10)) < 0);
+    expect("Levitate", gap(40, mon(40, 80, GROUND, GROUND), with(plain, 26)) < 0);
+    expect("Eelevate", gap(40, mon(40, 80, GROUND, GROUND), with(plain, 312)) < 0);
+    expect("Thick Fat", gap(40, fire, with(plain, 47)) < gap(40, fire, plain));
+    expect("Wonder Guard shrugs off neutral hits", gap(40, plain, with(plain, 25)) < 0);
+    expect("Wonder Guard still fears weaknesses", gap(40, water, with(fire, 25)) == bold);
+    expect("Mold Breaker ignores Water Absorb", gap(40, with(water, 104), with(water, 11)) == 0);
+    expect("Scrappy hits Ghosts", gap(40, with(plain, 113), ghost) > gap(40, plain, ghost));
+    expect("Mind's Eye hits Ghosts", gap(40, with(plain, 299), ghost) == gap(40, with(plain, 113), ghost));
+    expect("unrelated ability changes nothing", gap(40, water, with(water, 22)) == 0);
     /* No lead and extreme gaps stay finite. */
-    OwCombatant none = { 0, { 0, 0 } };
+    OwCombatant none = { 0, { 0, 0 }, 0 };
     expect("no lead", gap(20, mon(20, 80, NORMAL, NORMAL), none) == 20);
     expect("hopeless", gap(2, mon(2, 20, FIRE, FIRE), mon(100, 150, WATER, WATER)) < -100);
     for (uint32_t h = 0; h < 4096u; ++h)
@@ -560,6 +603,91 @@ int main(void) {{
                            input=program, text=True, check=True)
             subprocess.run([exe], check=True)
 
+    def test_flee_plan_avoids_dead_ends(self):
+        program = f'''#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "{ROOT / 'shared' / 'ow_interact.h'}"
+typedef struct {{ const char *const *rows; int32_t h; }} Map;
+static uint32_t open_tile(void *user, int32_t x, int32_t z) {{
+    const Map *m = (const Map *)user;
+    if (z < 0 || z >= m->h || x < 0) return 0u;
+    for (int32_t i = 0; i <= x; ++i) if (!m->rows[z][i]) return 0u;
+    return m->rows[z][x] != '#';
+}}
+static uint32_t plan(const char *const *rows, int32_t h, int32_t mx, int32_t mz,
+                     int32_t px, int32_t pz, uint32_t seed) {{
+    Map m = {{ rows, h }};
+    int16_t threat[2] = {{ (int16_t)px, (int16_t)pz }};
+    return ow_flee_plan(mx, mz, threat, 1u, seed, open_tile, &m);
+}}
+static void expect(const char *name, int ok) {{
+    if (!ok) {{ printf("FAIL %s\\n", name); exit(1); }}
+}}
+int main(void) {{
+    /* Straight away from the player runs into a dead-end strip; the neck leads to open ground. */
+    static const char *const pocket[] = {{
+        "###############",
+        "###.......#####",
+        "###.......#####",
+        "###.......#####",
+        "######.########",
+        "#.....M......##",
+        "###############",
+    }};
+    for (uint32_t seed = 0u; seed < 4u; ++seed)
+        expect("takes the neck, not the dead end", plan(pocket, 7, 6, 5, 1, 5, seed) == 0u);
+    /* Open ground: anything but toward the player. */
+    static const char *const field[] = {{
+        ".....................", ".....................", ".....................",
+        ".....................", ".....................", ".....................",
+        ".....................", ".....................", ".....................",
+        ".....................", ".....................", ".....................",
+        ".....................", ".....................", ".....................",
+        ".....................", ".....................", ".....................",
+        ".....................", ".....................", ".....................",
+    }};
+    for (uint32_t seed = 0u; seed < 4u; ++seed) {{
+        uint32_t d = plan(field, 21, 10, 10, 8, 10, seed);
+        expect("flees in the open", d < 4u && d != 2u);
+    }}
+    /* Slides along a wall it backed into instead of freezing, and never toward the player. */
+    static const char *const wall[] = {{
+        "...........",
+        "...........",
+        "...........",
+        "###########",
+    }};
+    for (uint32_t seed = 0u; seed < 4u; ++seed) {{
+        uint32_t d = plan(wall, 4, 5, 2, 5, 0, seed);
+        expect("slides along the wall", d == 2u || d == 3u);
+    }}
+    /* Cut off in a corner: report it so the Pokémon can turn and fight. */
+    static const char *const corner[] = {{
+        "######",
+        "#....#",
+        "#....#",
+        "#....#",
+        "######",
+    }};
+    expect("cornered is trapped", plan(corner, 5, 1, 1, 2, 2, 0u) == OW_FLEE_TRAPPED);
+    expect("far corner with the player at a distance just waits", plan(corner, 5, 1, 1, 4, 3, 0u) == 0xFFu);
+    /* A lone tile is only a trap once the player closes in. */
+    static const char *const lone[] = {{ "###", "#.#", "###" }};
+    expect("lone tile, player far", plan(lone, 3, 1, 1, 1, 5, 0u) == 0xFFu);
+    expect("lone tile, player close", plan(lone, 3, 1, 1, 1, 3, 0u) == OW_FLEE_TRAPPED);
+    expect("cornered fights", ow_cornered_react(-4, 1u) == 4);
+    expect("not cornered still flees", ow_cornered_react(-4, 0u) == -4);
+    expect("calm stays calm", ow_cornered_react(0, 1u) == 0);
+    return 0;
+}}
+'''
+        with tempfile.TemporaryDirectory() as directory:
+            exe = Path(directory) / 'flee'
+            subprocess.run(['cc', '-I', ROOT / 'nds/include', '-std=c11', '-Wall', '-Wextra', '-Werror',
+                            '-x', 'c', '-', '-o', exe], input=program, text=True, check=True)
+            subprocess.run([exe], check=True)
+
     def test_nds_and_3ds_share_ow_interact_header(self):
         nds_src = (ROOT / 'nds' / 'payload' / 'overworld_qol.c').read_text(encoding='utf-8')
         ctr_src = (ROOT / 'compat' / 'boundless-b2' / 'src' / 'bb2_ow_encounters.c').read_text(encoding='utf-8')
@@ -576,6 +704,7 @@ int main(void) {{
             self.assertIn('ow_threat_step(', src, label)
             self.assertIn('ow_reaction(', src, label)
             self.assertIn('ow_threat_gap(', src, label)
+            self.assertIn('->ability = ', src, label)
             self.assertIn('ow_can_detect(', src, label)
             self.assertIn('ow_run_noise_step(', src, label)
         self.assertIn('ow_real_tick_step(', ctr_src)
