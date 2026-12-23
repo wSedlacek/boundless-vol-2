@@ -81,16 +81,24 @@ int main(void) {
     stamp = 8;
     assert(!NitroPort_FieldEffectHoldShown(0, 0, 0, 0));
     assert(clears == 2);
-    /* Building entry switches to a BG2-only zoom after the door is freed. */
+    /* Building entry switches to a BG2-only zoom after the door is detached. */
     NitroPort_SetFieldEffect(2);
+    sCaptureWide = 0;
+    stamp = 100;
     NitroPort_HoldBuildingCapture();
-    assert(!NitroPort_FieldEffectHold());
-    sCaptureWide = 1;
-    NitroPort_HoldBuildingCapture();
+    assert(NitroPort_FieldEffectHold() && NitroPort_FieldEffectDoorHold());
     assert(NitroPort_FieldEffectHoldShown(1, 813, 0, 1));
     assert(NitroPort_FieldEffectHoldShown(0, 0, 0, 0));
     assert(!NitroPort_FieldEffectHoldShown(0, 0, 1, 0));
+    assert(!NitroPort_FieldEffectDoorHold());
     assert(!NitroPort_FieldEffectHoldShown(1, 814, 0, 1));
+    /* Bounded age prevents a cancelled transition from stranding door hold. */
+    stamp = UINT32_MAX - 3;
+    NitroPort_HoldBuildingCapture();
+    assert(NitroPort_FieldEffectDoorHold());
+    stamp = 8;
+    assert(!NitroPort_FieldEffectHoldShown(1, 815, 0, 1));
+    assert(!NitroPort_FieldEffectDoorHold());
     NitroPort_HoldBuildingCapture();
     NitroPort_SetFieldEffect(0);
     assert(!NitroPort_FieldEffectHoldShown(0, 0, 0, 0));

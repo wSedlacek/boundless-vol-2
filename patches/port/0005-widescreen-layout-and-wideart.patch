@@ -1,5 +1,5 @@
 diff --git a/port/nitro/include/nitro_port_wide.h b/port/nitro/include/nitro_port_wide.h
-index 0f39ea0c42..29feb8cefa 100644
+index 0f39ea0c42..e2ea9c32cd 100644
 --- a/port/nitro/include/nitro_port_wide.h
 +++ b/port/nitro/include/nitro_port_wide.h
 @@ -27,6 +27,33 @@ extern "C" {
@@ -128,13 +128,14 @@ index 0f39ea0c42..29feb8cefa 100644
  /* The wider screen: how many DS pixels it adds each side (32 for the
   * remaster's upper screen: 400 pixels at 1.25 times the DS's size; 0 for
   * the DS's screen). The game reads it (patches/pokeplatinum/0013: the
-@@ -264,6 +325,15 @@ void NitroPort_EngineABeside(int *x, int *top);
+@@ -264,6 +325,16 @@ void NitroPort_EngineABeside(int *x, int *top);
   * The game's thread. */
  void NitroPort_SetFieldEffect(int on);
  int NitroPort_FieldEffect(void);
 +void NitroPort_SetFieldEffectDim(int on);
 +int NitroPort_FieldEffectDim(void);
 +void NitroPort_HoldBuildingCapture(void);
++int NitroPort_FieldEffectDoorHold(void);
 +/* Full-screen capture hold through cut-in RomFS load (cleared at START_SCENE). */
 +void NitroPort_SetFieldEffectHold(int on);
 +int NitroPort_FieldEffectHold(void);
@@ -144,7 +145,7 @@ index 0f39ea0c42..29feb8cefa 100644
  /* (BW2: src/ov148, src/ov149) The encounter effects draw a capture of the
   * screen as a 3D texture. On the wider field the capture's 256 columns hold
   * the whole wider view (the 3D's clip x scaled to fit it,
-@@ -308,9 +378,119 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split);
+@@ -308,9 +379,119 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split);
  
  /* (port_overlay.c) Whether the overlay of that name is loaded. */
  int NitroPort_OverlayLoadedNamed(const char *name);
@@ -277,7 +278,7 @@ index 5bc258f913..3fb438ca95 100644
   * <NitroPort_WidePictureName>.png, any size up to 320 x 192, transparent
   * where alpha < 128): its pixels (RGB555 | 0x8000, 0 transparent), only
 diff --git a/port/nitro/src/port_wide.c b/port/nitro/src/port_wide.c
-index ee3c416b8a..20056176ab 100644
+index ee3c416b8a..23b2fbb3bc 100644
 --- a/port/nitro/src/port_wide.c
 +++ b/port/nitro/src/port_wide.c
 @@ -8,7 +8,9 @@
@@ -930,7 +931,7 @@ index ee3c416b8a..20056176ab 100644
          /* (the 3D's view the DS's from the next scene on, asked for on the
           * game's thread as the effect starts: main_3ds.c's WideDecide asks
           * for it a frame later. Not set at once: a scene half in either
-@@ -633,7 +988,81 @@ void NitroPort_SetFieldEffect(int on)
+@@ -633,7 +988,87 @@ void NitroPort_SetFieldEffect(int on)
  
  int NitroPort_FieldEffect(void)
  {
@@ -950,9 +951,13 @@ index ee3c416b8a..20056176ab 100644
 +
 +void NitroPort_HoldBuildingCapture(void)
 +{
-+    if (__atomic_load_n(&sCaptureWide, __ATOMIC_ACQUIRE)) {
-+        __atomic_store_n(&sFieldEffectHold, FIELD_HOLD_DOOR, __ATOMIC_RELEASE);
-+    }
++    __atomic_store_n(&sFieldRestoreStamp, NitroPort_Gx3dStamp(), __ATOMIC_RELEASE);
++    __atomic_store_n(&sFieldEffectHold, FIELD_HOLD_DOOR, __ATOMIC_RELEASE);
++}
++
++int NitroPort_FieldEffectDoorHold(void)
++{
++    return __atomic_load_n(&sFieldEffectHold, __ATOMIC_ACQUIRE) == FIELD_HOLD_DOOR;
 +}
 +
 +void NitroPort_SetFieldEffectHold(int on)
@@ -978,9 +983,11 @@ index ee3c416b8a..20056176ab 100644
 +{
 +    int hold = NitroPort_FieldEffectHold();
 +    if (hold == FIELD_HOLD_DOOR) {
-+        /* The live field can already show the closed door. The zoom uses
-+         * BG2 alone, so waiting for a newer 3D scene would stall it. */
-+        if (!captureReady) {
++        /* The live field can still render before BG2 publishes. The zoom uses
++         * BG2 alone, so waiting for a newer 3D scene would stall it; bound by
++         * age so a cancelled transition can never strand the held capture. */
++        uint32_t age = NitroPort_Gx3dStamp() - __atomic_load_n(&sFieldRestoreStamp, __ATOMIC_ACQUIRE);
++        if (!captureReady && age < 12u) {
 +            return 1;
 +        }
 +        __atomic_compare_exchange_n(&sFieldEffectHold, &hold, 0, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
@@ -1013,7 +1020,7 @@ index ee3c416b8a..20056176ab 100644
  }
  
  void NitroPort_SetCaptureWide(int wide)
-@@ -643,7 +1072,8 @@ void NitroPort_SetCaptureWide(int wide)
+@@ -643,7 +1078,8 @@ void NitroPort_SetCaptureWide(int wide)
  
  int NitroPort_FieldEffectStretched(void)
  {
@@ -1023,7 +1030,7 @@ index ee3c416b8a..20056176ab 100644
  }
  
  void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
-@@ -652,8 +1082,8 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
+@@ -652,8 +1088,8 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
  
      split->top = 0;
      split->stretch = 0;
@@ -1034,7 +1041,7 @@ index ee3c416b8a..20056176ab 100644
          /* (a battle's start: the DS's picture, stretched by the compositor
           * over the 3D at the screen's size) */
          split->width = 256;
-@@ -677,7 +1107,7 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
+@@ -677,7 +1113,7 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
      for (bg = 0; bg < 4; bg++) {
          split->clip[bg] = 1;
      }
@@ -1043,7 +1050,7 @@ index ee3c416b8a..20056176ab 100644
          int laidOut;
  
          /* (not a screen laid out in parts while the battle's loaded: the
-@@ -723,3 +1153,551 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split)
+@@ -723,3 +1159,551 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split)
      }
      split->anchorWindows = 1;
  }
