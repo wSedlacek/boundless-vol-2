@@ -1993,7 +1993,7 @@ static const BattleEventHandlerEntry s_handlersAssaultVest[] = {
 static void bb2_handler_safety_goggles_weather(BattleEventItem *item, BattleServerFlow *flow, u8 monId, s32 *work) {
     (void)item; (void)flow; (void)work;
     if ((u8)BattleEventVar_GetValue(BATTLE_EVAR_MON) == monId) {
-        BattleEventVar_RewriteValue(BATTLE_EVAR_NO_EFFECT_FLAG, 1);
+        BattleEventVar_RewriteValue(BATTLE_EVAR_FAIL_FLAG, 1);
     }
 }
 
