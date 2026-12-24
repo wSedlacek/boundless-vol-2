@@ -192,7 +192,7 @@ index 2f18e4b226..ac0ec0cfa9 100644
                                    uint64_t (*ticks)(void), uint64_t t[7]);
  #endif
 diff --git a/port/nitro/src/port_gx3d.c b/port/nitro/src/port_gx3d.c
-index 8b61e6d9e0..b170f2d6a1 100644
+index 8b61e6d9e0..ba9f503fc5 100644
 --- a/port/nitro/src/port_gx3d.c
 +++ b/port/nitro/src/port_gx3d.c
 @@ -23,6 +23,7 @@
@@ -1848,10 +1848,11 @@ index 8b61e6d9e0..b170f2d6a1 100644
  static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
  {
      const PolyRecord *P=sRec[sRecBuild^1u],*C=sRec[sRecBuild];
-@@ -2035,6 +2759,64 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
+@@ -2035,7 +2759,81 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
          sMidMatched=0;sMidPolygons=n;sPrevMotionValid=0;
          return 0;
      }
+-    {
 +    /* Fast path for stationary 3D scenes (e.g. X-Menu open or standing still):
 +     * when every visible polygon matches the previous scene in place, bypass
 +     * O(N) matching/vanished_area work and copy the staged triangles directly. */
@@ -1910,10 +1911,27 @@ index 8b61e6d9e0..b170f2d6a1 100644
 +    }
 +    sMidSame[sBuilding]=0;
 +    sSceneSamePrev[sBuilding]=0;
-     {
++    if(NitroPort_FieldEffect() && NitroPort_OverlayLoadedNamed("ov150")){
++        /* The capture grid emits tiles in row order. Backface culling removes
++         * rotating tiles, so matching by draw order can slide a whole row by
++         * half a tile. Each tile keeps its own rectangle in the capture. */
++        unsigned i=0;
++        sMotionValid=sPrevMotionValid=sClipMotionValid=0;
++        sMidMatched=0;
++        for(j=0;j<n;j++){
++            const int32_t *uv=C[j].st[0];
++            while(i<m && (P[i].st[0][1]<uv[1] ||
++                  (P[i].st[0][1]==uv[1] && P[i].st[0][0]<uv[0])))i++;
++            if(i<m && P[i].sig==C[j].sig && same_st(&P[i],&C[j])){
++                sMatch[j]=(int32_t)i++;
++                sMidMatched++;
++            }else sMatch[j]=-1;
++        }
++    }else{
          uint64_t t0=sOps.ticks?sOps.ticks(sOps.context):0;
          sMidMatched=match_records(sTag[sRecBuild^1u],sPos[sRecBuild^1u],P,m,sTag[sRecBuild],sPos[sRecBuild],C,n,sMatch);
-@@ -2050,6 +2832,9 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
+         sClipMotionValid=sMidMatched*2u>=n && clip_motion(sTag[sRecBuild^1u],sTag[sRecBuild],n,sMatch,sClipMotion);
+@@ -2050,6 +2848,9 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
      /* (the view's size changed between them: no in-between, its clip
       * spaces aren't the same) */
      if(sLastBgOfsValid && (now->screen_width!=sLastWidth || now->screen_height!=sLastHeight)){sPrevMotionValid=0;return 0;}
@@ -1923,7 +1941,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      sMid->count=0;sMid->dropped=0;sMid->shadow_count=0;sMid->shadow_triangles=NULL;
      sMid->serial=now->serial;sMid->swap_param=now->swap_param;
      sMid->screen_width=now->screen_width;
-@@ -2057,6 +2842,7 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
+@@ -2057,6 +2858,7 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
      memcpy(sMid->projection,now->projection,sizeof(sMid->projection));
      sMid->stamp=now->stamp;
      sMid->stamp_before=sLastBgOfsValid?sLastStamp:now->stamp;
@@ -1931,7 +1949,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      sMid->swap_seq=now->swap_seq;
      sMid->swap_seq_before=sLastBgOfsValid?sLastSeq:now->swap_seq;
      sMid->disp3dcnt=now->disp3dcnt;
-@@ -2086,23 +2872,53 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
+@@ -2086,23 +2888,53 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
              uint32_t soft=0;
              if(sMatch[j]>=0){
                  const PolyRecord *p=&P[sMatch[j]];
@@ -1992,7 +2010,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
              sReplaySoft=soft;
              if(!mid)memcpy(clip,c->clip,sizeof(clip));
              if(sMatch[j]<0 && c->onScreen && sClipMotionValid){
-@@ -2113,15 +2929,10 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
+@@ -2113,15 +2945,10 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
                      for(q=0;q<4;q++)clip[k][q]=static_halfway(c->clip[k][q],sClipMotion[q],-1);
                  }
              }else if(sMatch[j]<0 && c->onScreen && sMotionValid && (sMotionX!=0.0f || sMotionY!=0.0f)){
@@ -2011,7 +2029,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                  }
              }
              if(mid && c->screenOk && P[sMatch[j]].screenOk &&
-@@ -2131,26 +2942,21 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
+@@ -2131,26 +2958,21 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
              sReplaySoft=0;
          }
          if(sMotionValid && (sMotionX!=0.0f || sMotionY!=0.0f) && sPUsed){
@@ -2043,7 +2061,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                      }
                      all&=outcode(full);
                  }
-@@ -2160,8 +2966,8 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
+@@ -2160,8 +2982,8 @@ static int make_mid_scene(NitroGx3dScene *now,NitroGx3dScene *sMid)
                      memcpy(clip[k],p->clip[k],sizeof(clip[k]));
                      if(sClipMotionValid)for(q=0;q<4;q++)clip[k][q]=static_halfway(p->clip[k][q],sClipMotion[q],1);
                      else{
@@ -2054,7 +2072,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                      }
                  }
                  replay_polygon(p,clip);
-@@ -2199,6 +3005,8 @@ static void interp_mid(NitroGx3dScene *now)
+@@ -2199,6 +3021,8 @@ static void interp_mid(NitroGx3dScene *now)
      if(sInterp && sThreaded && !sOps.keep_every_scene &&
         (int32_t)(__atomic_load_n(&sSwapsQueued,__ATOMIC_RELAXED)-sSwapsDone)>=2){
          sMidOk[sBuilding]=0;
@@ -2063,7 +2081,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          __atomic_store_n(&sMidsLeftOut,sMidsLeftOut+1u,__ATOMIC_RELAXED);
          return;
      }
-@@ -2208,20 +3016,55 @@ static void interp_mid(NitroGx3dScene *now)
+@@ -2208,20 +3032,55 @@ static void interp_mid(NitroGx3dScene *now)
       * stripes, or gone, a second at a time, on the console 2026-11-29.
       * The battle at the game's 30 scenes a second, as on the DS.
       * PORT_INTERP_BATTLE=1: with them) */
@@ -2125,7 +2143,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  }
  void NitroPort_Gx3dMidWork(uint64_t *ticks,uint64_t *matchTicks,uint32_t *leftOut)
  {
-@@ -2234,6 +3077,8 @@ void NitroPort_Gx3dMidWork(uint64_t *ticks,uint64_t *matchTicks,uint32_t *leftOu
+@@ -2234,6 +3093,8 @@ void NitroPort_Gx3dMidWork(uint64_t *ticks,uint64_t *matchTicks,uint32_t *leftOu
  static void interp_swap(void)
  {
      int wanted=__atomic_load_n(&sInterpWanted,__ATOMIC_ACQUIRE),i;
@@ -2134,7 +2152,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      if(wanted && (!sRec[0] || !sPos[1] || !sMids[2])){
          if(!sRec[0])sRec[0]=malloc(MAX_RECORDS*sizeof(PolyRecord));
          if(!sRec[1])sRec[1]=malloc(MAX_RECORDS*sizeof(PolyRecord));
-@@ -2279,6 +3124,21 @@ const NitroGx3dScene *NitroPort_Gx3dMidOf(const NitroGx3dScene *scene)
+@@ -2279,6 +3140,21 @@ const NitroGx3dScene *NitroPort_Gx3dMidOf(const NitroGx3dScene *scene)
      for(i=0;i<3;i++)if(scene==&sScenes[i])return sMidOk[i]?sMids[i]:NULL;
      return NULL;
  }
@@ -2156,7 +2174,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  
  /* ------------------------------------------------ the second stage (STAGE_B)
   * With a second thread (NitroPort_Gx3dStartStageB), the geometry thread
-@@ -2321,12 +3181,12 @@ static int sSwapByStageB;   /* (execute: the SWAP_BUFFERS just handed to the sec
+@@ -2321,12 +3197,12 @@ static int sSwapByStageB;   /* (execute: the SWAP_BUFFERS just handed to the sec
   * read the scene as it's finished). */
  static inline int stageb_pipe(void)
  {
@@ -2171,7 +2189,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  /* (the geometry thread) Until the second stage has caught up so far: the
   * jobs before 'job' done. Without a thread of its own (the replay), done
   * here. */
-@@ -2369,6 +3229,7 @@ static void stageb_queue(unsigned kind,GeoVertex *p0,GeoVertex *p1,GeoVertex *p2
+@@ -2369,6 +3245,7 @@ static void stageb_queue(unsigned kind,GeoVertex *p0,GeoVertex *p1,GeoVertex *p2
      j->p[0]=p0;j->p[1]=p1;j->p[2]=p2;j->p[3]=p3;
      /* (the polygon context, pc_take's, straight into the job) */
      j->pc.attr=s.attr;j->pc.texparam=s.texparam;j->pc.plttbase=s.plttbase;
@@ -2179,7 +2197,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      j->pc.front=sPolygonFront;
      j->pc.viewport[0]=s.viewport[0];j->pc.viewport[1]=s.viewport[1];
      j->pc.viewport[2]=s.viewport[2];j->pc.viewport[3]=s.viewport[3];
-@@ -2480,11 +3341,173 @@ static inline GeoVertex *vring_next(void)
+@@ -2480,11 +3357,173 @@ static inline GeoVertex *vring_next(void)
      }
      return &sVring[sVHead++&(VRING-1u)];
  }
@@ -2354,7 +2372,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  {
      begin_polygon();
      stage_triangle(p0,p1,p2);
-@@ -2492,18 +3515,30 @@ static inline __attribute__((always_inline)) void stage_polygon(unsigned kind,Ge
+@@ -2492,18 +3531,30 @@ static inline __attribute__((always_inline)) void stage_polygon(unsigned kind,Ge
      end_polygon(newVertices);
      if(sInterp)record_polygon(p0,p1,p2,kind?p3:NULL);
  }
@@ -2395,7 +2413,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          stageb_queue(kind,p0,p1,p2,p3,newVertices);
          return;
      }
-@@ -2731,6 +3766,7 @@ static void gpu_emit(unsigned kind,GeoVertex *p0,GeoVertex *p1,GeoVertex *p2,Geo
+@@ -2731,6 +3782,7 @@ static void gpu_emit(unsigned kind,GeoVertex *p0,GeoVertex *p1,GeoVertex *p2,Geo
          j=&sJobs[sJobWrite&(PJOBS-1u)];
          j->p[0]=p0;j->p[1]=p1;j->p[2]=p2;j->p[3]=p3;
          j->pc.attr=attr;j->pc.texparam=s.texparam;j->pc.plttbase=s.plttbase;
@@ -2403,7 +2421,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          j->pc.front=sPolygonFront;
          j->pc.viewport[0]=s.viewport[0];j->pc.viewport[1]=s.viewport[1];
          j->pc.viewport[2]=s.viewport[2];j->pc.viewport[3]=s.viewport[3];
-@@ -2743,7 +3779,7 @@ static void gpu_emit(unsigned kind,GeoVertex *p0,GeoVertex *p1,GeoVertex *p2,Geo
+@@ -2743,7 +3795,7 @@ static void gpu_emit(unsigned kind,GeoVertex *p0,GeoVertex *p1,GeoVertex *p2,Geo
      {
          const GeoVertex *p[4]={p0,p1,p2,p3};
          PolyCtx pc;
@@ -2412,7 +2430,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          pc.viewport[0]=s.viewport[0];pc.viewport[1]=s.viewport[1];pc.viewport[2]=s.viewport[2];pc.viewport[3]=s.viewport[3];
          gpu_stage(kind,p,&pc);
      }
-@@ -2773,10 +3809,18 @@ static inline __attribute__((always_inline)) void emit_any(unsigned kind,GeoVert
+@@ -2773,10 +3825,18 @@ static inline __attribute__((always_inline)) void emit_any(unsigned kind,GeoVert
      emit_polygon(kind,p0,p1,p2,p3,newVertices);
  }
  
@@ -2433,7 +2451,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      int n=s.nverts,slot;
      if(!s.inBegin)return;
      /* Built where it's kept (no copying): a triangle strip's third and
-@@ -2786,8 +3830,7 @@ static void submit_vertex(void)
+@@ -2786,8 +3846,7 @@ static void submit_vertex(void)
      if(__builtin_expect(NitroPort_Gx3dGpuVertices!=0 || sGpuRun,0))gpu_run_check();
      /* (the ring only with the second stage: else the four places, as the
       * polygon being built never needs more) */
@@ -2443,7 +2461,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  #ifdef GX3D_CENSUS
      {
          /* (the replay's census, gx3d_replay.c: what the GPU's own vertex
-@@ -2798,51 +3841,61 @@ static void submit_vertex(void)
+@@ -2798,51 +3857,61 @@ static void submit_vertex(void)
  #endif
      ensure_clip(&s);
      {
@@ -2530,7 +2548,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                  emit_any(0,sVtx[0],sVtx[1],sVtx[2],NULL,3);
              }else sDiag.polygons++;
              n=0;
-@@ -2852,7 +3905,8 @@ static void submit_vertex(void)
+@@ -2852,7 +3921,8 @@ static void submit_vertex(void)
          if(n==4){
              if(!polygon_hidden(sVtx[0]->outside|sVtx[1]->outside|sVtx[2]->outside|sVtx[3]->outside,
                                 sVtx[0]->outside&sVtx[1]->outside&sVtx[2]->outside&sVtx[3]->outside)){
@@ -2540,7 +2558,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                  emit_any(1,sVtx[0],sVtx[1],sVtx[2],sVtx[3],4);
              }else sDiag.polygons++;
              n=0;
-@@ -2873,7 +3927,8 @@ static void submit_vertex(void)
+@@ -2873,7 +3943,8 @@ static void submit_vertex(void)
              GeoVertex *second=(n&1)?older:newer;
              if(!polygon_hidden(first->outside|second->outside|vp->outside,
                                 first->outside&second->outside&vp->outside)){
@@ -2550,7 +2568,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                  emit_any(0,first,second,vp,NULL,n==2?3:1);
              }else sDiag.polygons++;
              s.stripOld=s.stripNew;s.stripNew=slot;n++;
-@@ -2888,7 +3943,8 @@ static void submit_vertex(void)
+@@ -2888,7 +3959,8 @@ static void submit_vertex(void)
              GeoVertex *v2=sVtx[(s.quadBase+2)&3],*v3=sVtx[(s.quadBase+3)&3];
              if(!polygon_hidden(v0->outside|v1->outside|v2->outside|v3->outside,
                                 v0->outside&v1->outside&v2->outside&v3->outside)){
@@ -2560,7 +2578,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                  /* (staged as v0 v1 v3, then v0 v3 v2) The first quad of a
                   * strip brings 4 vertices, later ones 2. */
                  emit_any(1,v0,v1,v3,v2,s.stripStarted?2:4);
-@@ -2956,11 +4012,26 @@ static void matrix_command(GeoState *g,unsigned op,const uint32_t *p)
+@@ -2956,11 +4028,26 @@ static void matrix_command(GeoState *g,unsigned op,const uint32_t *p)
      note_matrix_source(g,op,p);
      switch(op){
      case 0x10:g->mode=p[0]&3;return;
@@ -2590,7 +2608,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      /* Scale (never the vector matrix) and translation: only the rows they
       * change worked out. */
      case 0x1b:scale_rows(selected(g),p);break;
-@@ -2969,10 +4040,8 @@ static void matrix_command(GeoState *g,unsigned op,const uint32_t *p)
+@@ -2969,10 +4056,8 @@ static void matrix_command(GeoState *g,unsigned op,const uint32_t *p)
          break;
      default:return;
      }
@@ -2603,7 +2621,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  }
  /* GXSTAT from an engine's state: the box test result, the stack levels
   * and overflow. */
-@@ -2999,7 +4068,7 @@ static void test_command(GeoState *g,unsigned op,const uint32_t *p)
+@@ -2999,7 +4084,7 @@ static void test_command(GeoState *g,unsigned op,const uint32_t *p)
           * only when all eight corners are outside the same clip plane.
           * This is conservative for frustum edges, as the DS box test is. */
          int32_t origin[3], size[3], clip[4];
@@ -2612,7 +2630,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          origin[0]=signbits(p[0],16);
          origin[1]=signbits(p[0]>>16,16);
          origin[2]=signbits(p[1],16);
-@@ -3018,16 +4087,17 @@ static void test_command(GeoState *g,unsigned op,const uint32_t *p)
+@@ -3018,16 +4103,17 @@ static void test_command(GeoState *g,unsigned op,const uint32_t *p)
                          (int64_t)origin[2]*g->xf.a[8+j]+g->xfTrans[j];
                  for(i=0;i<3;i++)edge[i][j]=(int64_t)size[i]*g->xf.a[i*4+j];
              }
@@ -2632,7 +2650,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
              /* Outside only the view's sides: in reach of the shadows? The
               * box's corners against x and y of BOX_GUARD w instead. */
              int64_t base[4],edge[3][4];
-@@ -3128,7 +4198,7 @@ static void sec_push_slow(int section)
+@@ -3128,7 +4214,7 @@ static void sec_push_slow(int section)
      uint64_t t;
  
      if (sSecOn < 0) {
@@ -2641,7 +2659,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          sSecOn = v != NULL ? (atoi(v) == 2 ? 2 : 1) : 0;
      }
      if (sSecOn != 1) {
-@@ -3165,6 +4235,7 @@ static void sec_pop_slow(void)
+@@ -3165,6 +4251,7 @@ static void sec_pop_slow(void)
  
  static void sec_scene_log(void)
  {
@@ -2649,7 +2667,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      static const char *const names[6] = {"mtx", "verts", "light", "tris", "swap", "other"};
      const double call = NitroPortPlatform_TicksToMs(353);   /* (one clock call) */
      int k;
-@@ -3191,17 +4262,19 @@ static void sec_scene_log(void)
+@@ -3191,17 +4278,19 @@ static void sec_scene_log(void)
              NitroPort_Log("[gxsec] %s %.2f ms (net %.2f) %u",
                            names[k], NitroPortPlatform_TicksToMs(sSecSum[k]),
                            NitroPortPlatform_TicksToMs(sSecSum[k]) - (double)sSecIntervals[k] * call,
@@ -2671,7 +2689,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      if(sTraceLeft>0 && ((op>=0x10u && op<=0x1cu)||op==0x40u||op==0x41u||op==0x50u||op==0x60u)){
          int mode=s.mode;
          NitroPort_Log("[gxtr] op %02x p %08lx mode %d pv %d pj %d tex %d err %d left %d",
-@@ -3231,6 +4304,7 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3231,6 +4320,7 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
          }
          sTraceLeft--;
      }
@@ -2679,7 +2697,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      if(op>=0x10u && op<=0x1cu){
          int before=s.stackError;
          sec_push(SEC_MTX);
-@@ -3239,10 +4313,16 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3239,10 +4329,16 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
              else if(op==0x15u||op==0x16u||op==0x17u)sDiag.projLoads++;
              else if(op>=0x18u && op<=0x1au)sDiag.projMults++;
          }
@@ -2700,7 +2718,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          if(s.stackError&&!before)sDiag.stackErrors++;
          if(sTraceLeft>0 && op>=0x15u && op<=0x1cu){
              const Matrix *m=&s.proj;
-@@ -3262,7 +4342,9 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3262,7 +4358,9 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
      switch(op){
      case 0x20:s.rgb=p[0]&0x7FFF;s.rgbPending=0;{
          static unsigned sCols;
@@ -2710,7 +2728,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          sCols++;
          break;
      }
-@@ -3295,7 +4377,9 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3295,7 +4393,9 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
          if(p[0]&(1u<<15))s.rgb=s.diffuse;
          {
              static unsigned sMats;
@@ -2720,7 +2738,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
              sMats++;
          }
          break;
-@@ -3319,8 +4403,12 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3319,8 +4419,12 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
      }
      case 0x33:settle_lighting();s.lightColor[(p[0]>>30)&3]=p[0]&0x7FFF;sLightCache.dirty=1;forget_normals();break;
      case 0x34:settle_lighting();memcpy(s.shininess,p,sizeof(s.shininess));forget_normals();break;
@@ -2735,7 +2753,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          if(s.attr!=s.pendingAttr)s.runSerial++;
          s.attr=s.pendingAttr;
          break;
-@@ -3334,12 +4422,15 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3334,12 +4438,15 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
              Gx3dCensusScene(p[0]);
          }
  #endif
@@ -2751,7 +2769,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
              interp_swap();
              if(++sDiag.scenes>=120)diag_log();
              sec_scene_log();
-@@ -3348,6 +4439,8 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3348,6 +4455,8 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
          stageb_drain();   /* (the scene whole before it's finished) */
          ts=NitroPortPlatform_Ticks();
          sListOrdinal=0;sListScenes++;   /* (skip_hidden_worth: the next scene's lists) */
@@ -2760,7 +2778,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          int next=-1;
          uint32_t serial=0;
          NitroGx3dScene *scene=&sScenes[sBuilding];
-@@ -3370,11 +4463,13 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3370,11 +4479,13 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
          }else{
              scene->stamp=NitroPort_Gx3dStamp();
              scene->swap_seq=__atomic_add_fetch(&sSwapsMade,1u,__ATOMIC_RELEASE);
@@ -2774,7 +2792,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          scene->swap_seq_before=scene->swap_seq;
          /* Which SWAP_BUFFERS it is (with the geometry thread, counting
           * them as the game's thread does: NitroPort_Gx3dEarlierSceneUnread). */
-@@ -3384,9 +4479,13 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3384,9 +4495,13 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
          sLastStamp=scene->stamp;
          sLastSeq=scene->swap_seq;
          sLastWidth=scene->screen_width;sLastHeight=scene->screen_height;
@@ -2788,7 +2806,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
              sSameChain=1;
              sDisplayed=sBuilding;
              sBuilding=(unsigned)next;
-@@ -3398,10 +4497,20 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3398,10 +4513,20 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
          }else{
              /* Keep the newest image and reuse this building slot on the
               * exceptionally slow consumer path; never stall the game. */
@@ -2809,7 +2827,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          s.frameVertices=0;s.framePolygons=0;
          if(++sDiag.scenes>=120)diag_log();
          __atomic_store_n(&sSwapTicksOwn,sSwapTicksOwn+(NitroPortPlatform_Ticks()-ts),__ATOMIC_RELAXED);
-@@ -3445,7 +4554,7 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
+@@ -3445,7 +4570,7 @@ static inline __attribute__((always_inline)) void execute(unsigned op,const uint
   * on the screen stands for it (NitroPort_Gx3dSameAs). */
  #define RING_SAME  (1u<<17)
  /* Words written before the thread is told: fewer, larger hand-overs. */
@@ -2818,7 +2836,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  static uint32_t sRing[RING_WORDS];
  static uint32_t sRingWrite, sRingRead;     /* shared: words written / done */
  static uint32_t sWriteLocal, sWritePublished; /* the game's thread's */
-@@ -3461,6 +4570,9 @@ static NitroGx3dThreadOps sOps;
+@@ -3461,6 +4586,9 @@ static NitroGx3dThreadOps sOps;
  /* Scenes (SWAP_BUFFERS) handed on / finished, and left out. */
  static uint32_t sSwapsQueued, sSwapsDone, sSwapsSkipped;
  static int sSkipScene;
@@ -2828,7 +2846,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  /* A scene the same as the one before, word for word (the 3D registers
   * too, not its time), while a battle's start plays in the field
   * (NitroPort_FieldEffect): the field stands still, its 3D made again and
-@@ -3625,24 +4737,31 @@ uint32_t NitroPort_Gx3dBehindLeftOut(void)
+@@ -3625,24 +4753,31 @@ uint32_t NitroPort_Gx3dBehindLeftOut(void)
  {
      return sBehindLeftOut;   /* (the game's thread's own) */
  }
@@ -2866,7 +2884,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          sSkipScene=1;
          sSameLeftOut++;
      }
-@@ -3657,11 +4776,12 @@ static void swap_queued(void)
+@@ -3657,11 +4792,12 @@ static void swap_queued(void)
              sFrameApartRun=0;
              if(++sTwoApartRun>=8u){sTwoApartRun=8u;sEveryFrame=0;}
          }
@@ -2880,7 +2898,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      /* (left out, and the same as the one before: whatever the reason) */
      sSkipSame=sSkipScene && sSameScene;
      sLastSceneHash=sSceneHash;
-@@ -3754,6 +4874,7 @@ static void produce(unsigned op,const uint32_t *p)
+@@ -3754,6 +4890,7 @@ static void produce(unsigned op,const uint32_t *p)
      /* A scene the thread can't keep up with is left out (its vertices and
       * normals aren't worked out, and it isn't shown): the game keeps its
       * speed, and the sound its time, whatever the 3D costs. */
@@ -2888,7 +2906,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      if(sSkipScene && ((op>=0x21u && op<=0x28u && op!=0x22u) || op==0x50u))
          flags=RING_SKIP|(sSkipSame?RING_SAME:0u);
      if(op==0x50u)swap_noted();
-@@ -3762,7 +4883,7 @@ static void produce(unsigned op,const uint32_t *p)
+@@ -3762,7 +4899,7 @@ static void produce(unsigned op,const uint32_t *p)
  }
  /* A command on the thread; skip: its scene is left out (2: as the same
   * as the one before). */
@@ -2897,7 +2915,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  {
      if(skip){
          if(op==0x21u){
-@@ -3774,9 +4895,13 @@ static inline __attribute__((always_inline)) void work_op(unsigned op,const uint
+@@ -3774,9 +4911,13 @@ static inline __attribute__((always_inline)) void work_op(unsigned op,const uint
              set_geo_position(op,p);
              return;
          }
@@ -2914,7 +2932,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          }
          if(op==0x50u){
              if(skip==2 && sThreaded && sSameChain){
-@@ -3800,6 +4925,15 @@ static inline __attribute__((always_inline)) void work_op(unsigned op,const uint
+@@ -3800,6 +4941,15 @@ static inline __attribute__((always_inline)) void work_op(unsigned op,const uint
              /* (left out for the thread's time: the scene on the screen is
               * older than the one before this) */
              if(skip!=2)sSameChain=0;
@@ -2930,7 +2948,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
              /* Nothing published: the scene being built starts again. */
              stageb_drain();
              sScenes[sBuilding].count=0;
-@@ -3981,7 +5115,7 @@ static int skip_hidden_vertices(StreamCursor *sc)
+@@ -3981,7 +5131,7 @@ static int skip_hidden_vertices(StreamCursor *sc)
      /* Texture coordinates from normals or vertices: done as usual. */
      if(mode>=2u)return 0;
      /* The vertices' bounding box, where they end, and what they leave. */
@@ -2939,7 +2957,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      v.xyz[0]=s.coord[0];v.xyz[1]=s.coord[1];v.xyz[2]=s.coord[2];
      for(;;){
          /* Through the block of packets it's in (most of the way). */
-@@ -4046,6 +5180,13 @@ found:
+@@ -4046,6 +5196,13 @@ found:
                  if(!(c[0]-SHADOW_GUARD*c[3]>=margin))outside&=~2u;
                  if(!(c[1]+SHADOW_GUARD*c[3]<-margin))outside&=~4u;
                  if(!(c[1]-SHADOW_GUARD*c[3]>=margin))outside&=~8u;
@@ -2953,7 +2971,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
              }else{
                  if(!(c[0]+c[3]<0))outside&=~1u;
                  if(!(c[0]-c[3]>=4096))outside&=~2u;
-@@ -4054,12 +5195,13 @@ found:
+@@ -4054,12 +5211,13 @@ found:
              }
              if(!(c[2]+c[3]<0))outside&=~16u;
              if(!(c[2]-c[3]>=4096))outside&=~32u;
@@ -2970,7 +2988,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      /* Hidden: what the commands leave behind, without the vertices (each
       * command only sets state; the last one of each kind is what stays). */
      s.coord[0]=xyz[0];s.coord[1]=xyz[1];s.coord[2]=xyz[2];
-@@ -4106,11 +5248,13 @@ static inline int skip_hidden_worth(void)
+@@ -4106,11 +5264,13 @@ static inline int skip_hidden_worth(void)
  {
      unsigned k=sListOrdinal;
      if(NitroPort_Gx3dHiddenAlwaysLook || k>=HIDDEN_LISTS)return 1;
@@ -2985,7 +3003,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      if(k<HIDDEN_LISTS){
          if(skipped)sHiddenLast[k>>3]|=(uint8_t)(1u<<(k&7u));
          else sHiddenLast[k>>3]&=(uint8_t)~(1u<<(k&7u));
-@@ -4131,10 +5275,367 @@ static uint32_t sResumeI,sResumeWord;
+@@ -4131,10 +5291,367 @@ static uint32_t sResumeI,sResumeWord;
   * aren't looked at. After a BEGIN_VTXS, vertices all out of the view are
   * passed over (skip_hidden_vertices), maybe into later entries: returns
   * the entry to go on with. */
@@ -3353,7 +3371,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      for(;;){
          if(!word){
              if(i>=count)break;
-@@ -4149,10 +5650,18 @@ static uint32_t work_packets(uint32_t r,uint32_t end,uint32_t i,uint32_t word)
+@@ -4149,10 +5666,18 @@ static uint32_t work_packets(uint32_t r,uint32_t end,uint32_t i,uint32_t word)
              case 0x00:break;
              case 0x20:s.rgb=p[0]&0x7FFF;s.rgbPending=0;i++;break;
              case 0x21:{
@@ -3376,7 +3394,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                  i++;
                  break;
              }
-@@ -4171,20 +5680,32 @@ static uint32_t work_packets(uint32_t r,uint32_t end,uint32_t i,uint32_t word)
+@@ -4171,20 +5696,32 @@ static uint32_t work_packets(uint32_t r,uint32_t end,uint32_t i,uint32_t word)
              }
              case 0x23:
                  s.coord[0]=signbits(p[0],16);s.coord[1]=signbits(p[0]>>16,16);s.coord[2]=signbits(p[1],16);
@@ -3416,7 +3434,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                  i++;
                  sc.r=r;sc.end=end;sc.single=0;
                  sc.c.w=w;sc.c.count=count;sc.c.i=i;sc.c.word=word;
-@@ -4203,6 +5724,15 @@ static uint32_t work_packets(uint32_t r,uint32_t end,uint32_t i,uint32_t word)
+@@ -4203,6 +5740,15 @@ static uint32_t work_packets(uint32_t r,uint32_t end,uint32_t i,uint32_t word)
                          return sc.r;
                      }
                      i=sc.c.i;word=sc.c.word;
@@ -3432,7 +3450,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                  }
                  break;
              }
-@@ -4233,16 +5763,80 @@ static uint32_t work(uint32_t r,uint32_t end)
+@@ -4233,16 +5779,80 @@ static uint32_t work(uint32_t r,uint32_t end)
      }
      sResume=0;
      if(op==OP_PACKETS){
@@ -3519,7 +3537,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
              }
          }
          return r+2u+count;
-@@ -4269,15 +5863,23 @@ static void stageb_finish_scene(const SwapJob *j)
+@@ -4269,15 +5879,23 @@ static void stageb_finish_scene(const SwapJob *j)
      memcpy(scene->regs3d,j->regs3d,NITRO_GX3D_REGS_SIZE);
      memcpy(scene->bg_ofs,j->bgOfs,sizeof(scene->bg_ofs));
      scene->stamp_before=scene->stamp;
@@ -3543,7 +3561,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
          sSameChain=1;
          sDisplayed=sBuilding;
          sBuilding=(unsigned)next;
-@@ -4287,9 +5889,17 @@ static void stageb_finish_scene(const SwapJob *j)
+@@ -4287,9 +5905,17 @@ static void stageb_finish_scene(const SwapJob *j)
          sScenes[sBuilding].dropped=0;gpu_reset_scene(&sScenes[sBuilding]);
          NitroPort_Gx3dScenePublished();
      }else{
@@ -3561,7 +3579,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      __atomic_store_n(&sSwapsDone,sSwapsDone+1u,__ATOMIC_RELEASE);
  }
  /* (the second stage, pipelined) work_op's scene left out, its scene's part. */
-@@ -4310,6 +5920,13 @@ static void stageb_skip_scene(const SwapJob *j)
+@@ -4310,6 +5936,13 @@ static void stageb_skip_scene(const SwapJob *j)
          }
      }
      if(j->skip!=2)sSameChain=0;
@@ -3575,7 +3593,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      sScenes[sBuilding].count=0;
      sScenes[sBuilding].shadow_count=0;
      sScenes[sBuilding].dropped=0;gpu_reset_scene(&sScenes[sBuilding]);
-@@ -4384,13 +6001,31 @@ void NitroPort_Gx3dStopThread(void)
+@@ -4384,13 +6017,31 @@ void NitroPort_Gx3dStopThread(void)
      stageb_drain();
      sThreaded=0;
      sResults=&s;    /* the same matrices as the shadow's */
@@ -3608,7 +3626,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  int NitroPort_Gx3dEarlierSceneUnread(void)
  {
      uint32_t last,unread;
-@@ -4471,6 +6106,10 @@ void NitroPort_Gx3dStereoFlat(int on)
+@@ -4471,6 +6122,10 @@ void NitroPort_Gx3dStereoFlat(int on)
      if(sThreaded)enqueue(OP_STEREO_FLAT,&p,1,0);
      else s.stereoFlat=p?NITRO_GX3D_ATTR_STEREO_FLAT:0u;
  }
@@ -3619,7 +3637,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
  void NitroPort_Gx3dRequestWideView(int screenWidth)
  {
      __atomic_store_n(&sWideWant,screenWidth,__ATOMIC_RELAXED);
-@@ -4530,12 +6169,13 @@ void NitroPort_Gx3dReset(void)
+@@ -4530,12 +6185,13 @@ void NitroPort_Gx3dReset(void)
      NitroPort_MailboxInit(&sMailbox);
      sBuilding=0;sDisplayed=1;sSerial=0;
      sGpuRun=0;sGpuRunOpen=0;
@@ -3634,7 +3652,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      s.rgb=0x7fff;s.diffuse=0x7fff;s.attr=(3u<<6)|(31u<<16);
      s.pendingAttr=s.attr;
      s.boxVisible=1;s.ready=1;
-@@ -4545,7 +6185,7 @@ void NitroPort_Gx3dReset(void)
+@@ -4545,7 +6201,7 @@ void NitroPort_Gx3dReset(void)
          for(i=0;i<4;i++)s.lightHalf[i][2]=-4096/2; /* light vectors (0,0,0) */
      }
      sShadow=s;
@@ -3643,7 +3661,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
      refresh_status(sResults);
  }
  static void initialize(void){if(!s.ready)NitroPort_Gx3dReset();}
-@@ -4653,6 +6293,7 @@ static void fifo_words(const uint32_t *words,size_t count)
+@@ -4653,6 +6309,7 @@ static void fifo_words(const uint32_t *words,size_t count)
                  int swapped;
                  size_t n=scan_packets(words,count,&swapped);
                  if(n){
@@ -3651,7 +3669,7 @@ index 8b61e6d9e0..b170f2d6a1 100644
                      if(swapped)swap_noted();
                      enqueue_packets(words,(uint32_t)n,sSkipScene?RING_SKIP|(sSkipSame?RING_SAME:0u):0u);
                      words+=n;count-=n;
-@@ -5375,23 +7016,13 @@ void NitroPort_Gx3dSyncResults(void)
+@@ -5375,23 +7032,13 @@ void NitroPort_Gx3dSyncResults(void)
  {
      RECORD(5,NULL,0);
      initialize();
