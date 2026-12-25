@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "title": "Boundless Black 2 Vol. III — 24 Gym Leaders Thematic Arc Ledger",
+  "design_principle": "Every Gym Leader across Act I (BW1), Act II (BW2), and Act III (Stalled HGSS Johto) has a human struggle tied to Vol. III's core themes (Truth & Ideals coexisting, chosen trust over coercion, healing what broke). Protagonists remain completely voiceless—never acknowledged as silent—yet positively affect every Leader simply by showing up, listening, and standing by their Pokémon. Most beats land via crisp 1–2 line surgical patches inside existing Gym/town encounters, plus select overworld payoffs.",
+  "acts": {
+    "act1_bw1": [
+      {
+        "gym": 1,
+        "leaders": [
+          "Cilan",
+          "Chili",
+          "Cress"
+        ],
+        "city": "Striaton City",
+        "theme_link": "Three brothers arguing over whose single style is right; Hilbert's balanced bond shows all three perspectives belong at one table (first microcosm of refusing a forced split).",
+        "protagonist_impact": "Stops them trying to out-argue each other and makes them proud to host as a trio.",
+        "payoff": "Sets up their tight unity when they step down to open the Striaton Restaurant together in Act II."
+      },
+      {
+        "gym": 2,
+        "leaders": [
+          "Lenora"
+        ],
+        "city": "Nacrene City",
+        "theme_link": "Torn between preserving ancient Truth (museum records) and trusting living Trainers to write new history.",
+        "protagonist_impact": "Hilbert's earnest curiosity convinces her living bonds matter as much as fossils.",
+        "payoff": "Entrusts Hilbert with the Light or Dark Stone (matching 0x41F0) at Nacrene Museum."
+      },
+      {
+        "gym": 3,
+        "leaders": [
+          "Burgh"
+        ],
+        "city": "Castelia City",
+        "theme_link": "Creative block triggered by Team Plasma stealing Bianca's Munna in his city.",
+        "protagonist_impact": "Watching Hilbert calmly rescue Munna restores Burgh's faith that people and Pokémon still create beauty together.",
+        "payoff": "Recognizes that same quiet steadiness in Rosa two years later in Act II."
+      },
+      {
+        "gym": 4,
+        "leaders": [
+          "Elesa"
+        ],
+        "city": "Nimbasa City",
+        "theme_link": "Poised star bridging glamorous public 'ideals' and plain personal 'truth'—already candid when standing up for Bianca against her father.",
+        "protagonist_impact": "Hilbert's calm loyalty beside Bianca reinforces Elesa's conviction that honesty outshines spectacle.",
+        "payoff": "Reinvention into outspoken Act II mentor who advises Rosa on Hugh's anger."
+      },
+      {
+        "gym": 5,
+        "leaders": [
+          "Clay"
+        ],
+        "city": "Driftveil City",
+        "theme_link": "Hard-nosed pragmatism ('Truth is what pays the bills') skeptical of idealistic kids and Plasma alike.",
+        "protagonist_impact": "Hilbert's quiet grit at Cold Storage earns Clay's genuine respect for actions over speeches.",
+        "payoff": "Explains why Clay agrees to let Rood's reformed Old Plasma shelter in Driftveil two years later."
+      },
+      {
+        "gym": 6,
+        "leaders": [
+          "Skyla"
+        ],
+        "city": "Mistralton City",
+        "theme_link": "Chasing thrills solo in the sky until Hilbert climbs Celestial Tower and battles with steady trust.",
+        "protagonist_impact": "Reminds Skyla that flying high means having people on the ground you come back for.",
+        "payoff": "Trusts Rosa enough in Act II to fly her straight toward the unnatural frost in northeastern Unova."
+      },
+      {
+        "gym": 7,
+        "leaders": [
+          "Brycen"
+        ],
+        "city": "Icirrus City",
+        "theme_link": "Retired actor hiding in the cold after an old injury, convinced his best days are behind him.",
+        "protagonist_impact": "Hilbert's fearless climb into Dragonspiral Tower pulls Brycen back into standing up for others.",
+        "payoff": "Returns to the spotlight at Pokéstar Studios in Act II."
+      },
+      {
+        "gym": 8,
+        "leaders": [
+          "Drayden"
+        ],
+        "city": "Opelucid City",
+        "theme_link": "Sole Opelucid Gym Leader in Pokémon Black, bearing Unova's split-dragon history alone while mentoring young Iris.",
+        "protagonist_impact": "Hilbert's steady resolve gives Drayden the faith to pass Unova's future—and the Championship—to Iris.",
+        "payoff": "Gym Leaders rally at N's Castle (S1-05) and Iris steps up as Champion during Opelucid's freeze (S2-03B)."
+      }
+    ],
+    "act2_bw2": [
+      {
+        "gym": 1,
+        "leaders": [
+          "Cheren"
+        ],
+        "city": "Aspertia City",
+        "theme_link": "Brand-new Gym Leader terrified he doesn't measure up to his old friend from two years ago (plus branch-aware F05 dragon disagreement).",
+        "protagonist_impact": "Battling Rosa reminds Cheren that guiding new Trainers is its own real strength.",
+        "payoff": "Steady tactical anchor for Unova's defense at Opelucid and Rebuilding Unova (S3-11)."
+      },
+      {
+        "gym": 2,
+        "leaders": [
+          "Roxie"
+        ],
+        "city": "Virbank City",
+        "theme_link": "Clashing with her father over duty ('truth') vs. his Pokéstar acting dream ('ideals').",
+        "protagonist_impact": "Rosa's fearless energy helps Roxie realize her dad can chase a dream without abandoning his roots.",
+        "payoff": "Turns up ready to back Rosa and Iris when Neo Plasma threatens Unova."
+      },
+      {
+        "gym": 3,
+        "leaders": [
+          "Burgh"
+        ],
+        "city": "Castelia City",
+        "theme_link": "Artistic continuity across two years—recognizing Hilbert's calm echoed in Rosa without asking Rosa to copy him.",
+        "protagonist_impact": "Reassures Rosa early that her own colors belong on Unova's canvas.",
+        "payoff": "Joins the Unova rebuilding effort in S3-11."
+      },
+      {
+        "gym": 4,
+        "leaders": [
+          "Elesa"
+        ],
+        "city": "Nimbasa City",
+        "theme_link": "Spotting Hugh's tunnel-vision anger before it consumes him.",
+        "protagonist_impact": "Gently reminds Rosa that fighting for someone you love outlasts fighting against someone you hate.",
+        "payoff": "Foreshadows Hugh making peace with N and Old Plasma in S3-11."
+      },
+      {
+        "gym": 5,
+        "leaders": [
+          "Clay"
+        ],
+        "city": "Driftveil City",
+        "theme_link": "Grumbling over letting Rood's reformed Old Plasma shelter in his town ('I don't trust speeches—I trust what I see').",
+        "protagonist_impact": "Watching Rosa and Old Plasma stand together convinces Clay giving repentant people a second chance was right.",
+        "payoff": "Backs Rood's evacuation and Unova's rebuilding."
+      },
+      {
+        "gym": 6,
+        "leaders": [
+          "Skyla"
+        ],
+        "city": "Mistralton City",
+        "theme_link": "Watching strange frost clouds gather over the northeast while people still go about their day.",
+        "protagonist_impact": "Rosa's calm grit gives Skyla the confidence to fly her straight toward the storm.",
+        "payoff": "Supports Unova's defense when Opelucid freezes."
+      },
+      {
+        "gym": 7,
+        "leaders": [
+          "Drayden"
+        ],
+        "city": "Opelucid City",
+        "theme_link": "Passing the torch as Champion Iris steps in front of him during the freeze ('I'm the Champion now. You get them out. I'll hold the ship.').",
+        "protagonist_impact": "Sees Hilbert's quiet legacy carried forward in both Iris and Rosa, entrusting Rosa with stopping Ghetsis.",
+        "payoff": "Stands proudly beside Iris in Rebuilding Unova (S3-11)."
+      },
+      {
+        "gym": 8,
+        "leaders": [
+          "Marlon"
+        ],
+        "city": "Humilau City",
+        "theme_link": "Refusing to let Neo Plasma's fear turn Humilau bitter ('Water doesn't pick Truth or Ideals—it just keeps moving').",
+        "protagonist_impact": "Grounds Rosa with calm perspective right before the Plasma Frigate and Giant Chasm fracture.",
+        "payoff": "Echoes the final synthesis of refusing the forced split."
+      }
+    ],
+    "act3_stalled_johto": [
+      {
+        "gym": 1,
+        "cap": 15,
+        "leaders": [
+          "Chuck"
+        ],
+        "city": "Cianwood City",
+        "occupation_phase": "phase1_unease",
+        "theme_link": "Boisterous, impatient to help Olivine across the rough strait—pure martial energy contrasting with Jasmine's quiet vigil.",
+        "protagonist_impact": "Thrilled by Rosa taking the Olivine dock boat with a fresh Lv. 5 partner; fires up her fighting spirit and hands over Amphy's medicine.",
+        "payoff": "Re-lights Olivine Lighthouse and proves Rosa can still help others even after losing her Act II team."
+      },
+      {
+        "gym": 2,
+        "cap": 20,
+        "leaders": [
+          "Jasmine"
+        ],
+        "city": "Olivine City",
+        "occupation_phase": "phase1_unease",
+        "theme_link": "Exhausted keeping vigil beside sick Amphy in the dark lighthouse—direct emotional mirror to Rosa losing her Act II team.",
+        "protagonist_impact": "Healing Amphy and relighting the tower lifts Jasmine's despair and restores Rosa's own confidence.",
+        "payoff": "Olivine shines again even as Rocket's shadow creeps north."
+      },
+      {
+        "gym": 3,
+        "cap": 25,
+        "leaders": [
+          "Morty"
+        ],
+        "city": "Ecruteak City",
+        "occupation_phase": "phase1_unease",
+        "theme_link": "Calm, faithful mystic worried the Kimono Girls' split reflects a deeper disharmony across Johto.",
+        "protagonist_impact": "Rosa's calm battle alongside N affirms Morty's faith that legends answer quiet sincerity rather than force.",
+        "payoff": "Echoes Unova's trust-vs-coercion theme."
+      },
+      {
+        "gym": 4,
+        "cap": 31,
+        "leaders": [
+          "Falkner"
+        ],
+        "city": "Violet City",
+        "occupation_phase": "phase2_patrols",
+        "theme_link": "Over-drilling his birds under his father's shadow ('Dad never lost in this room') while Rocket scouts prowl outside town.",
+        "protagonist_impact": "Rosa's gentle trust in her team helps Falkner let his birds breathe and lead as himself.",
+        "payoff": "Contrasts directly with Silver's Clash #1 at Sprout Tower ('Father says only strength matters')."
+      },
+      {
+        "gym": 5,
+        "cap": 36,
+        "leaders": [
+          "Bugsy"
+        ],
+        "city": "Azalea Town",
+        "occupation_phase": "phase2_patrols",
+        "theme_link": "Eager young field researcher balancing bright curiosity with protecting Azalea while Rocket patrols Slowpoke Well and Kurt is hurt.",
+        "protagonist_impact": "Fascinated by Rosa's fresh partner; clearing Slowpoke Well frees Bugsy to keep studying and earns Kurt's Voice of the Forest lore.",
+        "payoff": "Leads straight into Ilex Forest Shrine's on-screen Celebi Pokédex reaction (spotted by Silver!)."
+      },
+      {
+        "gym": 6,
+        "cap": 42,
+        "leaders": [
+          "Whitney"
+        ],
+        "city": "Goldenrod City",
+        "occupation_phase": "phase2_patrols",
+        "theme_link": "Loud, fiery, and furious at patrolling Rocket Grunts ruining Goldenrod's vibe—a high-energy tonal reset before Phase 3.",
+        "protagonist_impact": "Her stubborn refusal to let Rocket scare her off gives Rosa a jolt of fearless momentum right before Radio Tower 6F.",
+        "payoff": "Opens the momentum up to Radio Tower 6F where Colress & N connect Giant Chasm to Celebi."
+      },
+      {
+        "gym": 7,
+        "cap": 48,
+        "leaders": [
+          "Pryce"
+        ],
+        "city": "Mahogany Town",
+        "occupation_phase": "phase3_full_occupation",
+        "theme_link": "Serene, unshakable winter elder standing calm and dignified amid Mahogany's Rocket checkpoints.",
+        "protagonist_impact": "Recognizes quiet endurance in Rosa's newly raised Johto team, affirming that storms—and occupations—always pass.",
+        "payoff": "Proves winter—and Rocket's grip—doesn't last forever."
+      },
+      {
+        "gym": 8,
+        "cap": 55,
+        "leaders": [
+          "Clair"
+        ],
+        "city": "Blackthorn City",
+        "occupation_phase": "phase3_full_occupation",
+        "theme_link": "Hardened Blackthorn into a strict prove-yourself stronghold while Team Rocket marches through her mountain terraces trying to breach Dragon's Den.",
+        "protagonist_impact": "Defeating Rocket patrols mid-city and beating Clair with a trust-built team humbles Clair into opening Dragon's Den.",
+        "payoff": "Unlocks Dragon's Den Hilbert reunion + Vault #1 restoration, arming Rosa to break Giovanni & Silver's siege at Ilex Forest Shrine (S3-08A)."
+      }
+    ]
+  }
+}

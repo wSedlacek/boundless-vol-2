@@ -265,7 +265,7 @@ ci-3ds: ## ROM-free 3DS checks
 		tests.port.test_save_abi_layout tests.port.test_save_image tests.port.test_save_editor_converter \
 		tests.port.test_vol2_ai_policy tests.port.test_replay_clock tests.port.test_species_ids \
 		tests.port.test_replay_frames tests.port.test_rom_hack_recipe tests.port.test_release_safety \
-		tests.port.test_unified_testbed tests.port.test_manic_testbed tests.port.test_testbed_remote tests.port.test_vol3_compat
+		tests.port.test_unified_testbed tests.port.test_manic_testbed tests.port.test_testbed_remote tests.port.test_vol3_compat tests.port.test_hgss_to_bw2_map tests.port.test_vol3_story_scripts tests.port.test_johto_option_a_trainers tests.port.test_vol3_dragon_branching tests.port.test_vol3_act2_and_gyms tests.port.test_vol3_johto_siege tests.port.test_cinematic_director
 	$(PYTHON) tools/port/build_cia.py --validate-only
 
 test-3ds-host: check-port-patches ## Every 3DS host test (needs bootstrap)

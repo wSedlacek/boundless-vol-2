@@ -54,11 +54,15 @@ static void vol3_fill_strbuf_ascii(StringBuf *sb, const char *text)
     if (text == NULL) {
         return;
     }
-    for (const char *p = text; *p != '\0'; p++) {
-        if (*p == '\n') {
+    for (const u8 *p = (const u8 *)text; *p != 0u; p++) {
+        if (*p == (u8)'\n') {
             GFL_StringBufAppend(sb, CHAR_NEWLINE);
+        } else if ((*p & 0xE0u) == 0xC0u && (p[1] & 0xC0u) == 0x80u) {
+            u16 cp = (u16)(((u16)(p[0] & 0x1Fu) << 6) | (u16)(p[1] & 0x3Fu));
+            GFL_StringBufAppend(sb, cp);
+            p++;
         } else {
-            GFL_StringBufAppend(sb, (u16)(u8)(*p));
+            GFL_StringBufAppend(sb, (u16)(*p));
         }
     }
 }

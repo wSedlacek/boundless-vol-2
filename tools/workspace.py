@@ -53,6 +53,12 @@ _B1_FILENAMES = (
     "black.nds",
     "black1.nds",
 )
+_W1_FILENAMES = (
+    "Pokémon White (USA, Europe).nds",
+    "Poke\u0301mon White (USA, Europe).nds",
+    "white.nds",
+    "white1.nds",
+)
 
 
 def sha256_file(path: str | Path) -> str:
@@ -339,6 +345,10 @@ def find_vanilla_white2(explicit: str | Path | None = None) -> Path | None:
 
 def find_vanilla_black1(explicit: str | Path | None = None) -> Path | None:
     return _find_vanilla_rom(explicit, "BLACK1_ROM", _B1_FILENAMES)
+
+
+def find_vanilla_white1(explicit: str | Path | None = None) -> Path | None:
+    return _find_vanilla_rom(explicit, "WHITE1_ROM", _W1_FILENAMES)
 
 
 def find_boundless_black2(explicit: str | Path | None = None) -> Path | None:

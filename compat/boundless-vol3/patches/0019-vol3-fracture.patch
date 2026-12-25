@@ -1,0 +1,381 @@
+diff --git a/include/system/game/game_event.h b/include/system/game/game_event.h
+index 3db8defd36..19593ecd9a 100644
+--- a/include/system/game/game_event.h
++++ b/include/system/game/game_event.h
+@@ -37,6 +37,8 @@ GameSystem *GameEvent_GetGameSystem(GameEvent *event);
+ u32 *GameEvent_GetStatePtr(GameEvent *event);
+ // Frees the event and runs next in its place: next returns to the event that called this one
+ void GameEvent_Replace(GameEvent *event, GameEvent *next);
++// Frees the active event and its parent chain, replacing them with next (parent == NULL)
++void GameEvent_AbortChainTo(GameSystem *gsys, GameEvent *next);
+ // The event that goes on when this one is done, or NULL
+ GameEvent *GameEvent_GetReturnEvent(GameEvent *event);
+ // Runs the current event, and the ones it returns to while they ask for it. Whether the last event ended
+diff --git a/src/battle/client/client.c b/src/battle/client/client.c
+index c846a1309c..79c7465fa2 100644
+--- a/src/battle/client/client.c
++++ b/src/battle/client/client.c
+@@ -5,6 +5,7 @@
+ #include "bb2_mega.h"
+ #include "bb2_battle_ext.h"
+ #include "bb2_pml.h"
++#include "vol3_fracture.h"
+ #include "battle/ai/ai_trainer_ai.h"
+ #include "battle/battle_action.h"
+ #include "battle/battle_field.h"
+@@ -4683,6 +4684,10 @@ static BOOL BattleClient_ExitTrainerBattle(BattleClient *client, s32 *seq) {
+     BattleScriptedRules *rules;
+     u32 score;
+ 
++    if (vol3_fracture_is_lockout_active()) {
++        return vol3_fracture_run_lockout_client(client->mainModule, client->viewCore, seq);
++    }
++
+     switch (*seq) {
+     case EXIT_TRAINER_SEQUENCE_INIT:
+         if (GetStudioMode(client->mainModule) == BTL_STUDIO_MODE_NONE) {
+diff --git a/src/battle/server/server.c b/src/battle/server/server.c
+index 15ea3f33e4..5eb95bdade 100644
+--- a/src/battle/server/server.c
++++ b/src/battle/server/server.c
+@@ -22,6 +22,7 @@
+ #include "system/net/net_game_beacon.h"
+ #include "system/net/net_game_comm.h"
+ #include "system/sound/sound_system.h"
++#include "vol3_fracture.h"
+ 
+ // The steps of BattleServer_ProcStart: send the setup, run the battle's start, then send its first commands and wait
+ // for the clients to take them
+@@ -194,6 +195,7 @@ void BattleServer_SetSelectActionProc(BattleServer *server) {
+ BOOL BattleServer_ProcStart(BattleServer *server, int *seq) {
+     switch (*seq) {
+     case BATTLE_SERVER_START_SEQUENCE_SETUP_VIEW:
++        vol3_fracture_reset_battle_lockout();
+         BattleServer_BroadcastCommand(server, BATTLE_ACTION_COMMAND_SETUP_VIEW);
+         (*seq)++;
+     case BATTLE_SERVER_START_SEQUENCE_WAIT_SETUP_VIEW:
+@@ -711,6 +713,9 @@ BOOL BattleServer_ProcTrainerEnd(BattleServer *server, int *seq) {
+         }
+         break;
+     case BATTLE_SERVER_EXIT_SEQUENCE_END:
++        if (vol3_fracture_is_lockout_active()) {
++            return TRUE;
++        }
+         BattleServer_SetProc(server, BattleServer_ProcWaitExit);
+         break;
+     }
+diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
+index df68379f80..3364f0c131 100644
+--- a/src/battle/server/server_flow.c
++++ b/src/battle/server/server_flow.c
+@@ -5,6 +5,7 @@
+ #include "bb2_mega.h"
+ #include "bb2_battle_ext.h"
+ #include "vol3_campaign.h"
++#include "vol3_fracture.h"
+ #include "battle/battle_action.h"
+ #include "battle/battle_action_order.h"
+ #include "battle/battle_display.h"
+@@ -430,6 +431,9 @@ BOOL ServerControl_CheckMatchup(BattleServerFlow *flow) {
+     u8 side;
+     u32 alive;
+ 
++    if (vol3_fracture_is_lockout_active()) {
++        return TRUE;
++    }
+     hasMons[0] = hasMons[1] = 0;
+     for (i = 0; i < 4; i++) {
+         if (DoesClientExist(flow->mainModule, i)) {
+@@ -3486,6 +3490,9 @@ u32 ServerEvent_CheckEndure(BattleServerFlow *flow, BattleMon *attacker, BattleM
+     if (hp > *damage) {
+         return 0;
+     }
++    if (vol3_fracture_check_lethal_lockout(flow->mainModule, flow->pokemonCon, target, damage)) {
++        return 0;
++    }
+     BattleEventVar_Push(0x19ef);
+     BattleEventVar_SetConstValue(BATTLE_EVAR_ATTACKER, GetMonID(attacker));
+     BattleEventVar_SetConstValue(BATTLE_EVAR_DEFENDER, GetMonID(target));
+@@ -3882,6 +3889,7 @@ BOOL ServerControl_CheckSimpleDamageEnabled(BattleServerFlow *flow, BattleMon *m
+ 
+ static u32 ServerControl_SimpleDamageCore_Stock(BattleServerFlow *flow, BattleMon *mon, u16 damage,
+                                                 BattleHandlerString *string) {
++    (void)vol3_fracture_check_lethal_lockout(flow->mainModule, flow->pokemonCon, mon, &damage);
+     s32 change = -(s32)damage;
+     if (change != 0) {
+         ServerDisplay_SimpleHP(flow, mon, change, TRUE);
+diff --git a/src/battle/server/server_flow_sub.c b/src/battle/server/server_flow_sub.c
+index e276804cca..be97c75e15 100644
+--- a/src/battle/server/server_flow_sub.c
++++ b/src/battle/server/server_flow_sub.c
+@@ -1,6 +1,7 @@
+ #include "types.h"
+ #include "bb2_battle.h"
+ #include "bb2_nuzlocke.h"
++#include "vol3_fracture.h"
+ #include "battle/battle_event.h"
+ #include "battle/battle_handler.h"
+ #include "battle/battle_main.h"
+@@ -1749,6 +1750,9 @@ u32 CalculationBattleResult(BattleServerFlow *flow) {
+     s32 outcome;
+     u8 monSide;
+ 
++    if (vol3_fracture_is_lockout_active()) {
++        return BATTLE_RESULT_DEFEAT;
++    }
+     alive[0] = alive[1] = 0;
+     total[0] = total[1] = 0;
+     for (i = 0; i < 4; i++) {
+diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
+index 18877c3578..72e87e1163 100644
+--- a/src/field/event/event_battle.c
++++ b/src/field/event/event_battle.c
+@@ -19,6 +19,7 @@
+ #include "field/encounter/encounter.h"
+ #include "field/encounter/encounter_event_wild_battle.h"
+ #include "vol3_campaign.h"
++#include "vol3_fracture.h"
+ #include "vol3_save_timeskip.h"
+ #include "field/encounter/encounter_pokemon_set.h"
+ #include "field/event/event_battle.h"
+@@ -485,6 +486,16 @@ static GameEventReturnCode EventBattleCall_Callback(GameEvent *event, u32 *state
+         break;
+     case BATTLE_CALL_STEP_BATTLE_RETURN:
+         bb2_capswap_reset();
++        if (vol3_fracture_should_trigger_after_battle(gameData, work->setup)) {
++            FieldStatus_SetBusyFlag(GameData_GetFieldStatus(gameData), FIELD_STATUS_BUSY_NONE);
++            CommPlayerSupport_EndBattle(GameData_GetCommPlayerSupport(gameData));
++            EventBattleCall_ReleaseBattleSetup(work);
++            GameEvent_AbortChainTo(gsys, vol3_fracture_create_exit_event(gsys));
++            return GAMEEVENT_CONTINUE;
++        }
++        if (vol3_fracture_should_trigger_return1_after_battle(gameData, work->setup)) {
++            (void)vol3_fracture_on_return1_victory(gameData);
++        }
+         if (work->setup->studioMode == BTL_STUDIO_MODE_NONE) {
+             work->battleReturnParam.setup = work->setup;
+             work->battleReturnParam.gameData = gameData;
+diff --git a/src/field/script/script_command_proc_field.c b/src/field/script/script_command_proc_field.c
+index b1bb0744b7..15995e1542 100644
+--- a/src/field/script/script_command_proc_field.c
++++ b/src/field/script/script_command_proc_field.c
+@@ -33,6 +33,7 @@
+ #include "constants/flags.h"
+ #include "system/game/game_event_work.h"
+ #include "vol3_campaign.h"
++#include "vol3_fracture.h"
+ #include "vol3_save_timeskip.h"
+ 
+ // What the PC Box's callback stores its result from
+@@ -93,8 +94,14 @@ BOOL ScriptCommand_ProcField_CallPC(VM *vm, FieldScriptEnv *env) {
+     param->gameData = gameData;
+     param->boxes = GameData_GetBoxSaveAccessor(gameData);
+     param->party = GameData_GetParty(gameData);
+-    /* Milestone 3: Post-Game Legacy Box retrieval into PC after BW2 Champion is cleared. */
+-    if (!vol3_is_bw1_era() && EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED)) {
++    /* Vault #2 fallback retry if PC was full on Return #1 victory, and Vault #1 claim on Hilbert reunion / Post-Game. */
++    if (!vol3_is_bw1_era() &&
++        vol3_save_get_campaign_stage() >= VOL3_STAGE_RETURN1_CLEARED &&
++        vol3_save_is_act2_fracture_vault_active()) {
++        (void)vol3_fracture_restore_vault2(gameData, param->boxes);
++    }
++    if (!vol3_is_bw1_era() &&
++        (vol3_vault1_is_claimable() || EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED))) {
+         (void)vol3_campaign_deposit_legacy_box_to_pc(gameData, param->boxes);
+     }
+     param->bag = GameData_GetBag(gameData);
+diff --git a/src/field/script/script_command_vm.c b/src/field/script/script_command_vm.c
+index a6926ce251..ba08599259 100644
+--- a/src/field/script/script_command_vm.c
++++ b/src/field/script/script_command_vm.c
+@@ -8,6 +8,7 @@
+ #include "types.h"
+ #include "constants/flags.h"
+ #include "field/script/script_supervisor.h"
++#include "vol3_fracture.h"
+ #include "vol3_save_timeskip.h"
+ #include "constants/field_script.h"
+ #include "entralink/entralink_entree_scripts.h"
+@@ -1088,11 +1089,14 @@ BOOL ScriptCommand_Vm_VMStackPush(VM *vm, FieldScriptEnv *env) {
+     return FALSE;
+ }
+ 
++static BOOL vol3_handle_work_write(FieldScriptEnv *env, u16 *ptr, u16 val);
++
+ BOOL ScriptCommand_Vm_VMStackPop(VM *vm, FieldScriptEnv *env) {
+     u32 value = VM_StackPop(vm);
++    u16 *dst = ScriptReadVar(vm, env);
+ 
+-    *ScriptReadVar(vm, env) = value;
+-    return FALSE;
++    *dst = (u16)value;
++    return vol3_handle_work_write(env, dst, (u16)value);
+ }
+ 
+ BOOL ScriptCommand_Vm_VMStackDiscard(VM *vm, FieldScriptEnv *env) {
+@@ -1329,7 +1333,7 @@ BOOL ScriptCommand_Vm_WorkAdd(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value += operand;
+-    return FALSE;
++    return vol3_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkSub(VM *vm, FieldScriptEnv *env) {
+@@ -1337,7 +1341,7 @@ BOOL ScriptCommand_Vm_WorkSub(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value -= operand;
+-    return FALSE;
++    return vol3_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkMul(VM *vm, FieldScriptEnv *env) {
+@@ -1345,7 +1349,7 @@ BOOL ScriptCommand_Vm_WorkMul(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value *= operand;
+-    return FALSE;
++    return vol3_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkDiv(VM *vm, FieldScriptEnv *env) {
+@@ -1353,7 +1357,7 @@ BOOL ScriptCommand_Vm_WorkDiv(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value /= operand;
+-    return FALSE;
++    return vol3_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkMod(VM *vm, FieldScriptEnv *env) {
+@@ -1361,7 +1365,7 @@ BOOL ScriptCommand_Vm_WorkMod(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value %= operand;
+-    return FALSE;
++    return vol3_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkAnd(VM *vm, FieldScriptEnv *env) {
+@@ -1369,7 +1373,7 @@ BOOL ScriptCommand_Vm_WorkAnd(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value &= operand;
+-    return FALSE;
++    return vol3_handle_work_write(env, value, *value);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkOr(VM *vm, FieldScriptEnv *env) {
+@@ -1377,29 +1381,58 @@ BOOL ScriptCommand_Vm_WorkOr(VM *vm, FieldScriptEnv *env) {
+     u16 operand = ScriptReadAny(vm, env);
+ 
+     *value |= operand;
+-    return FALSE;
++    return vol3_handle_work_write(env, value, *value);
++}
++
++static BOOL vol3_handle_work_write(FieldScriptEnv *env, u16 *ptr, u16 val) {
++    u16 workId = vol3_story_work_id_from_ptr(ptr);
++
++    switch (workId) {
++    case VOL3_WORK_CAMPAIGN_STAGE:
++        vol3_save_set_campaign_stage((u8)val);
++        *ptr = (u16)vol3_save_get_campaign_stage();
++        return FALSE;
++    case VOL3_WORK_IDEOLOGY_CHOICE:
++        vol3_save_set_ideology_choice((u8)val);
++        *ptr = (u16)vol3_save_get_ideology_choice();
++        return FALSE;
++    case VOL3_WORK_STORY_ACTION: {
++        bool chained = false;
++        u16 res = vol3_story_execute_action_ex(FieldScriptEnv_GetGameSystem(env), val, &chained);
++        *ptr = res;
++        return chained ? TRUE : FALSE;
++    }
++    case VOL3_BW1_WORK_IDEOLOGY:
++        vol3_sync_bw1_ideology_from_work(val);
++        return FALSE;
++    default:
++        return FALSE;
++    }
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkSetConst(VM *vm, FieldScriptEnv *env) {
+     u16 *value = ScriptReadVar(vm, env);
++    u16 val = VM_Read16(vm);
+ 
+-    *value = VM_Read16(vm);
+-    return FALSE;
++    *value = val;
++    return vol3_handle_work_write(env, value, val);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkGet(VM *vm, FieldScriptEnv *env) {
+     u16 *dst = ScriptReadVar(vm, env);
+     u16 *src = ScriptReadVar(vm, env);
++    u16 val = *src;
+ 
+-    *dst = *src;
+-    return FALSE;
++    *dst = val;
++    return vol3_handle_work_write(env, dst, val);
+ }
+ 
+ BOOL ScriptCommand_Vm_WorkSet(VM *vm, FieldScriptEnv *env) {
+     u16 *value = ScriptReadVar(vm, env);
++    u16 val = ScriptReadAny(vm, env);
+ 
+-    *value = ScriptReadAny(vm, env);
+-    return FALSE;
++    *value = val;
++    return vol3_handle_work_write(env, value, val);
+ }
+ 
+ BOOL ScriptCommand_Vm_ActorsPauseAll(VM *vm, FieldScriptEnv *env) {
+diff --git a/src/system/game/game_event.c b/src/system/game/game_event.c
+index c721b15f19..b1e7357566 100644
+--- a/src/system/game/game_event.c
++++ b/src/system/game/game_event.c
+@@ -113,6 +113,19 @@ void GameEvent_Replace(GameEvent *event, GameEvent *next) {
+     GSYS_SetNowEvent(gsys, next);
+ }
+ 
++void GameEvent_AbortChainTo(GameSystem *gsys, GameEvent *next) {
++    GameEvent *cur = GSYS_GetNowEvent(gsys);
++    while (cur != NULL) {
++        GameEvent *parent = cur->parent;
++        GameEvent_Free(cur);
++        cur = parent;
++    }
++    if (next != NULL) {
++        next->parent = NULL;
++    }
++    GSYS_SetNowEvent(gsys, next);
++}
++
+ void GameEvent_ChainNext(GameEvent *event, GameEvent *next) {
+     next->parent = event;
+     GSYS_SetNowEvent(event->gsys, next);
+diff --git a/src/system/ui/ui_word_set.c b/src/system/ui/ui_word_set.c
+index d2a35e9844..0de69c9482 100644
+--- a/src/system/ui/ui_word_set.c
++++ b/src/system/ui/ui_word_set.c
+@@ -23,6 +23,7 @@
+ #include "system/ui/ui_string_tool.h"
+ #include "system/ui/ui_word_set.h"
+ #include "tournament/world_tournament/world_tournament.h"
++#include "vol3_campaign.h"
+ 
+ // Word sets: buffers of words that a message's word set commands are replaced by, such as names of Pokémon, items
+ // and moves, and numbers. Each buffer has a few attributes besides its string, one of which adds a layout command
+@@ -439,6 +440,9 @@ void GFL_WordSetFormatStringBuffer(WordSet *wordSet, StringBuf *dest, const Stri
+         if (*str == commandChar) {
+             if (GFL_StringCommandIsWordSet(str)) {
+                 u32 i = GFL_WordSetGetCommandParameter(str, 0);
++                if ((i == 6u || i == 7u) && i < wordSet->count && GFL_StringBufGetCharCount(wordSet->bufs[i].stringBuffer) == 0u) {
++                    vol3_campaign_fill_wordset_slot(wordSet, i);
++                }
+                 WordSetBuf *buf = &wordSet->bufs[i];
+ 
+                 if (buf->attr.addLayoutCommand) {

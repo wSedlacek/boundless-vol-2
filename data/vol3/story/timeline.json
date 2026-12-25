@@ -1,0 +1,1192 @@
+{
+  "schema_version": 2,
+  "title": "Boundless Black 2 Vol. III — Pre-Postgame Story Timeline",
+  "scene_modes": {
+    "baseline": "Unchanged canonical BW1/BW2/HGSS scene kept in the timeline strictly for character memory & continuity. Zero script modifications allowed.",
+    "modify": "Surgical modification to an existing canonical scene. Requires an upfront modification_charter (narrative_purpose, change_budget, max_new_dialogue_beats, anchor, must_preserve). Never rewrite or bloat existing scripts without clear narrative cause.",
+    "new": "Original Vol. III scene staged fresh on a collision-verified map."
+  },
+  "scenes": [
+    {
+      "id": "S1-01",
+      "order": 1,
+      "act": "act1",
+      "scene_mode": "baseline",
+      "title": "Nuvema Town Opening & Act I Pokédex",
+      "era": "bw1",
+      "zone_id": 396,
+      "vol3_zone_id": 1676,
+      "location_name": "Nuvema Town — Juniper's Lab",
+      "cast": [
+        "hilbert",
+        "cheren",
+        "bianca",
+        "juniper"
+      ],
+      "stage_notes": "Unchanged canonical BW1 opening: Prof. Juniper hands Hilbert his original Act I Pokédex (Dex1) — the scratched unit that later surfaces in Rosa's hands in Act III.",
+      "offscreen_before": [],
+      "required_outcomes": [
+        "Establish Hilbert's Act I Pokédex provenance (OT Hilbert) without altering vanilla BW1 opening."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "vanilla_bw1"
+    },
+    {
+      "id": "S1-02",
+      "order": 2,
+      "act": "act1",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Plant the Act I Truth-or-Ideals choice (D03 / F01, which dynamically assigns Reshiram vs. Zekrom in Act I and Black vs. White Kyurem in Act II) and subtle Pokémon echo (F02) inside N's real Accumula Plaza encounter—without disturbing Ghetsis's rally, Cheren's reactions, N's battle, or N's departure.",
+        "change_budget": "minimal_insertion",
+        "max_new_dialogue_beats": 2,
+        "anchor": {
+          "script_id": 794,
+          "text_bank": 436,
+          "inspect_range": [
+            20,
+            31
+          ],
+          "battle_offset": "0x0CE4",
+          "default_anchor": "Immediately after N's post-battle line txt[29] (@0x0D0F) — or before tr=64 (@0x0CE4) if the ensemble decides pre-battle lands better."
+        },
+        "must_preserve": [
+          "Ghetsis's entire Accumula Plaza speech (txt[1..20]) and crowd reactions (txt[21..22])",
+          "N's introduction, Cheren's 'you talk too fast', and N's Pokédex critique (txt[23..28])",
+          "The battle with N (tr=64) and N's post-battle declaration (txt[29])",
+          "Cheren's post-scene reaction (txt[30]) and N's canonical exit",
+          "Hilbert stays 100% voiceless (chooses via menu / nod only)"
+        ]
+      },
+      "title": "Accumula Plaza — Truth or Ideals",
+      "era": "bw1",
+      "zone_id": 397,
+      "vol3_zone_id": 1677,
+      "location_name": "Accumula Town Plaza",
+      "default_camera": [
+        785,
+        656
+      ],
+      "cast": [
+        "hilbert",
+        "n",
+        "cheren"
+      ],
+      "stage_notes": "Existing canonical Accumula Plaza scene: lower cobblestone square (x=785..788, y=0) facing west up stone steps (x=784) toward Ghetsis's raised dais (x=778..783, y=16). Keep existing blocking intact; insert only N's brief Truth/Ideals question + reply.",
+      "offscreen_before": [
+        {
+          "character": "n",
+          "event": "Watched Ghetsis address the Accumula crowd while listening to the townspeople's Pokémon, searching for a Trainer whose Pokémon genuinely loves them."
+        },
+        {
+          "character": "hilbert",
+          "event": "Walked north from Nuvema Town through Route 1 with his new starter and Pokédex."
+        }
+      ],
+      "required_outcomes": [
+        "Insert only 1 question + 1 branch-specific reply around N's existing Accumula encounter.",
+        "Menu writes 1 (Truth) or 2 (Ideals) to VOL3_BW1_WORK_IDEOLOGY (0x41F0); N tests Hilbert's Truth against his own dream of liberation, or tests Hilbert's Ideals against the harsh truth ahead.",
+        "Dynamic dragon assignment: 1 (Truth) -> Hilbert Reshiram / N Zekrom / Act II Black Kyurem; 2 (Ideals) -> Hilbert Zekrom / N Reshiram / Act II White Kyurem. (In Order 2, Act II rolls a 50/50 Black 2 vs. White 2 coin flip at game creation; if Act I later contradicts it, that contradiction is part of the fractured-timeline plot.)",
+        "N notices Hilbert's Pokémon answered before Hilbert even nodded (F01/F02); Hilbert stays voiceless without anyone drawing attention to it."
+      ],
+      "foreshadowing": [
+        "F01",
+        "F02"
+      ],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_accumula_ideology_choice"
+    },
+    {
+      "id": "S1-03",
+      "order": 3,
+      "act": "act1",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Drop subtle F03 foreshadowing (town plaque vs. old books disagreeing on Unova's dragon) inside N's existing Nimbasa Ferris Wheel exit line so it reads as ordinary N philosophy on Act I play and clicks into place in Act III.",
+        "change_budget": "single_line_patch",
+        "max_new_dialogue_beats": 1,
+        "anchor": {
+          "script_id": 128,
+          "text_bank": 69,
+          "inspect_range": [
+            0,
+            14
+          ],
+          "default_anchor": "In-place refinement of txt[7] right after N's Ferris Wheel battle (tr=89)."
+        },
+        "must_preserve": [
+          "The entire Ferris Wheel ride, N's 'collections of elegant formulas', and Team Plasma King reveal (txt[0..6])",
+          "N's battle (tr=89) and existing movement/departure blocking"
+        ]
+      },
+      "title": "Nimbasa Ferris Wheel — Fractured Legends",
+      "era": "bw1",
+      "zone_id": 64,
+      "vol3_zone_id": 1344,
+      "location_name": "Nimbasa City — Ferris Wheel Plaza",
+      "cast": [
+        "hilbert",
+        "n"
+      ],
+      "stage_notes": "Existing Rondez-View Ferris Wheel plaza scene; zero blocking changes — single surgical dialogue update at txt[7].",
+      "offscreen_before": [
+        {
+          "character": "n",
+          "event": "Studied Unova's Original Dragon chronicles on the road to Nimbasa, irritated by how every human account tries to erase whichever half of the split it fears."
+        }
+      ],
+      "required_outcomes": [
+        "Deliver canon-faithful F03 foreshadowing (one dragon split into two, yet chronicles try to erase whichever half they fear) in txt[7] without rewriting surrounding Ferris Wheel lines."
+      ],
+      "foreshadowing": [
+        "F03"
+      ],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_foreshadowing_dialogue"
+    },
+    {
+      "id": "S1-04",
+      "order": 4,
+      "act": "act1",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Plant N noticing the Pokédex corner scratch (chronologically earned after Wellspring Cave, Relic Castle, and Chargestone Cave!) + a quiet, voiceless-safe F02/F08 Pokédex-echo beat into txt[27], followed by unaffiliated young Colress logging the 0.8-second spike ('You hear them. I measure them.').",
+        "change_budget": "single_line_patch",
+        "max_new_dialogue_beats": 1,
+        "anchor": {
+          "script_id": 214,
+          "text_bank": 112,
+          "inspect_range": [
+            20,
+            30
+          ],
+          "default_anchor": "In-place refinement of txt[27] during N's existing Mistralton conversation."
+        },
+        "must_preserve": [
+          "N's existing Mistralton speech about Pokémon never telling lies (txt[21..26])",
+          "All existing Mistralton blocking and NPC behavior"
+        ]
+      },
+      "title": "Mistralton City — The Corner Scratch & 0.8s Resonance",
+      "era": "bw1",
+      "zone_id": 107,
+      "vol3_zone_id": 1387,
+      "location_name": "Mistralton City",
+      "cast": [
+        "hilbert",
+        "n",
+        "colress"
+      ],
+      "stage_notes": "Existing Mistralton City encounter; surgical update at txt[27] plus optional brief independent young Colress cameo measuring the 0.8-second Pokédex resonance anomaly ('You hear them. I measure them. We'll see who hears more.').",
+      "offscreen_before": [
+        {
+          "character": "hilbert",
+          "event": "Claimed the Ancient Key Stone in Relic Castle and crossed Chargestone Cave, where N questioned Pokédex categorization."
+        },
+        {
+          "character": "colress",
+          "event": "Travels Unova as an unaffiliated young researcher testing portable bond-resonance analyzers, with no Team Plasma ties yet."
+        }
+      ],
+      "required_outcomes": [
+        "N notices the corner scratch on Hilbert's Pokédex (paying off Bianca's S2-01 'He dropped it in caves' line!) and hears Hilbert's Pokémon staring at it as if hearing another Trainer through it.",
+        "Establish young Colress logging the exact 0.8-second Pokédex resonance anomaly and starting his N-Colress rivalry (paying off in S2-03 & S3-09)."
+      ],
+      "foreshadowing": [
+        "F02",
+        "F08"
+      ],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_foreshadowing_dialogue"
+    },
+    {
+      "id": "S1-05",
+      "order": 5,
+      "act": "act1",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Pay off Hilbert's Accumula choice (0x41F0) dynamically across Dragonspiral Tower, Nacrene Museum (Light vs. Dark Stone), and N's Castle (Reshiram vs. Zekrom) while preserving canonical climax staging, sealing Vault #1 + Dex1 on HOF clear, and returning cleanly to Title Screen.",
+        "change_budget": "targeted_beat",
+        "max_new_dialogue_beats": 1,
+        "anchor": {
+          "script_id": 556,
+          "text_bank": 301,
+          "inspect_range": [
+            0,
+            30
+          ],
+          "default_anchor": "Branch-aware dragon/stone swap reading VOL3_BW1_WORK_IDEOLOGY (0x41F0); Act I still ends cleanly at N's Castle (no mandatory post-climax Sage Hunt)."
+        },
+        "must_preserve": [
+          "Canonical N's Castle dialogue, farewell, and Ghetsis battle (Cap 58)",
+          "Act I ends here -> seals Vault #1 + Dex1 -> saves & returns to Title Screen (Continue -> Act II or Order 2 Act III)"
+        ]
+      },
+      "title": "N's Castle Climax — Chosen Dragon & Vault #1 Sealed",
+      "era": "bw1",
+      "zone_id": 278,
+      "vol3_zone_id": 1558,
+      "location_name": "N's Castle — Throne Room",
+      "cast": [
+        "hilbert",
+        "n",
+        "ghetsis"
+      ],
+      "stage_notes": "Canonical BW1 climax (Cap 58) with Reshiram/Zekrom assigned by 0x41F0 (1=Truth: Hilbert Reshiram / N Zekrom; 2=Ideals: Hilbert Zekrom / N Reshiram). C runtime seals Vault #1, snapshots Dex1, and returns cleanly to Title Screen on HOF clear. (Looker's Sage Hunt—where Zinzolin escapes and Looker lets Rood go—stays in BW1 Postgame rather than blocking Act I's ending.)",
+      "offscreen_before": [
+        {
+          "character": "n",
+          "event": "Awakened the opposing legendary dragon at Dragonspiral Tower and raised N's Castle around the Pokémon League."
+        }
+      ],
+      "required_outcomes": [
+        "Honor 0x41F0 branch for Light/Dark Stone and Reshiram/Zekrom assignment without altering N's canonical farewell.",
+        "Seal Hilbert's BW1 PC into Vault #1 (V3PC), snapshot Dex1, and return to Title Screen to press Continue."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "compat/boundless-vol3/src/vol3_dragon_branch.c + compat/boundless-vol3/src/vol3_campaign.c"
+    },
+    {
+      "id": "S2-01",
+      "order": 6,
+      "act": "act2",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Establish the Act II hand-me-down Pokédex anchor: Bianca warmly hands Rosa her close friend's tuned-up, corner-scratched Pokédex—NEVER wiped, carrying Hilbert's Act I entries directly into Act II as a tangible gameplay link—so Giant Chasm's Owner ID lock is physically grounded and explains why only Rosa was targeted.",
+        "change_budget": "single_line_patch",
+        "max_new_dialogue_beats": 1,
+        "anchor": {
+          "script_id": 854,
+          "text_bank": 169,
+          "inspect_range": [
+            45,
+            52
+          ],
+          "default_anchor": "Single-line update on txt[48] in tools/vol3/aspertia.py."
+        },
+        "must_preserve": [
+          "Vanilla BW2 Aspertia Overlook staging, starter selection, and Hugh's introduction"
+        ]
+      },
+      "title": "Aspertia Overlook — Bianca's Friend's Scratched Pokédex",
+      "era": "bw2",
+      "zone_id": 427,
+      "vol3_zone_id": 427,
+      "location_name": "Aspertia City Overlook",
+      "default_camera": [
+        36,
+        709
+      ],
+      "cast": [
+        "rosa",
+        "bianca",
+        "hugh"
+      ],
+      "stage_notes": "Existing BW2 Aspertia Overlook opening (36, 709, y_fx=589824). Keep vanilla blocking intact; Bianca hands Rosa her close friend's tuned-up, corner-scratched Pokédex with his Unova research intact (Pokédex never resets across acts or orders).",
+      "offscreen_before": [
+        {
+          "character": "hilbert",
+          "event": "Left his corner-scratched Unova Pokédex with Prof. Juniper after N's Castle before departing quietly on his own journey to search for answers about the Original Dragon's split."
+        },
+        {
+          "character": "bianca",
+          "event": "Traveled to Aspertia City on Prof. Juniper's behalf carrying her close friend's tuned-up, corner-scratched Pokédex for a new Trainer to build on."
+        }
+      ],
+      "required_outcomes": [
+        "Hand Rosa Hilbert's unwiped, corner-scratched Pokédex (preserving Act I entries in Order 1; Pokédex never resets across acts)."
+      ],
+      "foreshadowing": [
+        "F10"
+      ],
+      "implemented_in": "tools/vol3/aspertia.py"
+    },
+    {
+      "id": "S2-01A",
+      "order": 7,
+      "act": "act2",
+      "scene_mode": "new",
+      "title": "Aspertia City — Hugh's Family",
+      "era": "bw2",
+      "zone_id": 427,
+      "vol3_zone_id": 427,
+      "location_name": "Aspertia City — Hugh's Home",
+      "cast": [
+        "rosa",
+        "hugh",
+        "hugh_sister",
+        "hugh_mom"
+      ],
+      "stage_notes": "Brief, purely grounded human moment before leaving Aspertia (no weather/time glitch): Hugh's little sister still waits for the Purrloin stolen five years ago; Hugh swears to bring her back while his Mom quietly worries his anger will swallow him whole.",
+      "offscreen_before": [
+        {
+          "character": "hugh",
+          "event": "Swore to his little sister he would take back her stolen Purrloin from Team Plasma."
+        }
+      ],
+      "required_outcomes": [
+        "Establish Hugh's sincere, grounded devotion to his little sister without any orphan weather anomaly."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_act2_and_gyms.py::patch_act2_story_scenes"
+    },
+    {
+      "id": "S2-02",
+      "order": 8,
+      "act": "act2",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Plant canon-faithful F05 (Cheren and Bianca stood at N's Castle two years ago yet couldn't agree on which dragon their friend rode vs. N) inside Cheren's existing post-Gym encouragement — working cleanly in both Order 1 and Order 2.",
+        "change_budget": "single_line_patch",
+        "max_new_dialogue_beats": 1,
+        "anchor": {
+          "script_id": 978,
+          "text_bank": 171,
+          "inspect_range": [
+            8,
+            16
+          ],
+          "default_anchor": "In-place refinement of txt[11] after awarding the Basic Badge."
+        },
+        "must_preserve": [
+          "Cheren's Gym battle, Basic Badge ceremony, and TM83 gift",
+          "All existing Aspertia Gym blocking"
+        ]
+      },
+      "title": "Aspertia Gym — Two-Year Dragon Disagreement",
+      "era": "bw2",
+      "zone_id": 489,
+      "vol3_zone_id": 489,
+      "location_name": "Aspertia City Gym",
+      "cast": [
+        "rosa",
+        "cheren"
+      ],
+      "stage_notes": "Existing Aspertia Gym arena; zero blocking changes — single surgical dialogue update at txt[11].",
+      "offscreen_before": [
+        {
+          "character": "cheren",
+          "event": "Talked with Bianca the previous evening; both stood at N's Castle yet remembered opposite assignments for which dragon their friend vs. N rode."
+        }
+      ],
+      "required_outcomes": [
+        "Deliver canon-accurate, branch-aware F05 witness-contradiction foreshadowing in txt[11] (Cheren remembers the opposite dragon from Act I's 0x41F0 pick while Bianca swears the real one) that works in both Order 1 and Order 2."
+      ],
+      "foreshadowing": [
+        "F05"
+      ],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_foreshadowing_dialogue"
+    },
+    {
+      "id": "S2-03",
+      "order": 9,
+      "act": "act2",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Plant F06 (Colress noticing a second Trainer's 0.8-second resonance clinging to Rosa's refurbished Pokédex circuitry and recalling the identical spike a green-haired fellow brushed off in Mistralton).",
+        "change_budget": "single_line_patch",
+        "max_new_dialogue_beats": 1,
+        "anchor": {
+          "script_id": 652,
+          "text_bank": 525,
+          "inspect_range": [
+            5,
+            14
+          ],
+          "default_anchor": "In-place refinement of txt[9] right after Colress's Route 4 battle."
+        },
+        "must_preserve": [
+          "Colress's Crustle demonstration, introduction, Route 4 battle, and departure"
+        ]
+      },
+      "title": "Route 4 — Colress's Pokédex Resonance Readout",
+      "era": "bw2",
+      "zone_id": 326,
+      "vol3_zone_id": 326,
+      "location_name": "Route 4 Desert Road",
+      "cast": [
+        "rosa",
+        "colress"
+      ],
+      "stage_notes": "Existing Route 4 road scene; zero blocking changes — single surgical dialogue update at txt[9].",
+      "offscreen_before": [
+        {
+          "character": "colress",
+          "event": "Calibrated his portable potential-measuring analyzer along Route 4 while testing wild Crustle and passing Trainers."
+        }
+      ],
+      "required_outcomes": [
+        "Deliver subtle F06 0.8-second Pokédex-resonance foreshadowing in txt[9] linking Mistralton (S1-04) straight to Twist #2 (S3-09)."
+      ],
+      "foreshadowing": [
+        "F06"
+      ],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_foreshadowing_dialogue"
+    },
+    {
+      "id": "S2-03A",
+      "order": 10,
+      "act": "act2",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Deepen Driftveil's Old Plasma vs. Neo Plasma divide: Rood explains Looker let reformed members go to return stolen Pokémon while Zinzolin escaped, a former member returns a stolen Sewaddle ('No. It fixes this one.'), and Hugh confronts N directly.",
+        "change_budget": "targeted_beat",
+        "max_new_dialogue_beats": 2,
+        "anchor": {
+          "script_id": 0,
+          "text_bank": 0,
+          "inspect_range": [
+            0,
+            20
+          ],
+          "default_anchor": "Surgical addition inside Driftveil City / Rood's House encounter."
+        },
+        "must_preserve": [
+          "Rood's shelter for abandoned Pokémon and Hugh's sincere conflict over Team Plasma"
+        ]
+      },
+      "title": "Driftveil City — Old Plasma, Rood & Hugh Confronts N",
+      "era": "bw2",
+      "zone_id": 104,
+      "vol3_zone_id": 104,
+      "location_name": "Driftveil City — Rood's House",
+      "cast": [
+        "rosa",
+        "hugh",
+        "n",
+        "rood",
+        "clay",
+        "old_plasma"
+      ],
+      "stage_notes": "Compact turning point inside Driftveil: distinguishes repentant Old Plasma (led by Rood after Looker let him go to return stolen Pokémon) from Zinzolin/Ghetsis's Neo Plasma, and lets N own his guilt to Hugh ('Not knowing is no excuse. I won't ask you to forgive me. Let me help find her.').",
+      "offscreen_before": [
+        {
+          "character": "rood",
+          "event": "Released by Looker after Act I to lead reformed Team Plasma members returning stolen Pokémon across Unova while Zinzolin slipped away."
+        }
+      ],
+      "required_outcomes": [
+        "Show Old Plasma genuinely making amends ('No. It fixes this one.') and establish Zinzolin's escape.",
+        "N owns responsibility to Hugh without demanding forgiveness."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_act2_and_gyms.py::patch_act2_story_scenes"
+    },
+    {
+      "id": "S2-03B",
+      "order": 11,
+      "act": "act2",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Show Champion Iris stepping up beside Drayden during Opelucid's freeze ('I'm the Champion now. You get them out. I'll hold the ship.') so her leadership in the S3-11 epilogue feels earned.",
+        "change_budget": "single_line_patch",
+        "max_new_dialogue_beats": 1,
+        "anchor": {
+          "script_id": 0,
+          "text_bank": 0,
+          "inspect_range": [
+            0,
+            20
+          ],
+          "default_anchor": "Brief surgical beat during Opelucid City's freeze."
+        },
+        "must_preserve": [
+          "Drayden's defense of Opelucid and the DNA Splicers theft"
+        ]
+      },
+      "title": "Opelucid City — Iris Steps Up",
+      "era": "bw2",
+      "zone_id": 120,
+      "vol3_zone_id": 120,
+      "location_name": "Opelucid City",
+      "cast": [
+        "rosa",
+        "hugh",
+        "iris",
+        "drayden",
+        "zinzolin"
+      ],
+      "stage_notes": "Brief Champion Iris moment during the Opelucid attack, establishing her growth since Act I.",
+      "offscreen_before": [
+        {
+          "character": "iris",
+          "event": "Trained under Drayden and earned the title of Unova Champion."
+        }
+      ],
+      "required_outcomes": [
+        "Establish Iris's Champion leadership before the League and S3-11 epilogue."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_act2_and_gyms.py::patch_act2_story_scenes"
+    },
+    {
+      "id": "S2-03C",
+      "order": 12,
+      "act": "act2",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Deliver Colress's turning point on the Plasma Frigate: Ghetsis leaves his safety findings unread, and N confronts Colress ('...They're screaming. Measure that.' / '...I did. That is what bothers me.'), earning Colress's Act III alliance.",
+        "change_budget": "targeted_beat",
+        "max_new_dialogue_beats": 2,
+        "anchor": {
+          "script_id": 1110,
+          "text_bank": 356,
+          "inspect_range": [
+            0,
+            25
+          ],
+          "default_anchor": "Surgical expansion right around Colress tr=344 on Plasma Frigate (z=555)."
+        },
+        "must_preserve": [
+          "Colress's Plasma Frigate battle (tr=344) and Hugh recovering his sister's Liepard"
+        ]
+      },
+      "title": "Plasma Frigate — N & Colress ('Measure That')",
+      "era": "bw2",
+      "zone_id": 555,
+      "vol3_zone_id": 555,
+      "location_name": "Plasma Frigate — Colress's Lab",
+      "cast": [
+        "rosa",
+        "hugh",
+        "n",
+        "colress"
+      ],
+      "stage_notes": "Pays off the N-Colress rivalry started in Mistralton (S1-04) and Route 4 (S2-03). Colress admits he measured the captive Pokémon's distress and it genuinely disturbs him, pushing him to break with Ghetsis.",
+      "offscreen_before": [
+        {
+          "character": "colress",
+          "event": "Handed Ghetsis his safety report on the Kyurem resonance amplifier; Ghetsis left it unopened."
+        }
+      ],
+      "required_outcomes": [
+        "Deliver the N-Colress turning point ('...They're screaming. Measure that.' / '...I did. That is what bothers me.').",
+        "Earn Colress's Act III technical cooperation cleanly."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_act2_and_gyms.py::patch_act2_story_scenes"
+    },
+    {
+      "id": "S2-04",
+      "order": 13,
+      "act": "act2",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Interrupt Ghetsis's Giant Chasm climax (tr=345) at the exact moment Rosa wins so Kyurem's overloaded fusion latches onto Hilbert's old Pokédex in her pocket, fractures her Trainer-ID link, seals Vault #2, and returns cleanly to Title Screen.",
+        "change_budget": "hook_only",
+        "max_new_dialogue_beats": 1,
+        "anchor": {
+          "script_id": 1208,
+          "text_bank": 294,
+          "inspect_range": [
+            0,
+            30
+          ],
+          "battle_offset": "0x08EE",
+          "default_anchor": "C runtime hook inside vol3_fracture.c on Ghetsis tr=345 final KO; preserve the entire canonical N rescue & Fused Kyurem sequence untouched."
+        },
+        "must_preserve": [
+          "N's rescue, Kyurem's forced fusion, Fused Kyurem battle, and Ghetsis's pre-battle monologue",
+          "Non-lethal fracture (zero Nuzlocke death marks)"
+        ]
+      },
+      "title": "Giant Chasm Cave — The Fracture",
+      "era": "bw2",
+      "zone_id": 604,
+      "vol3_zone_id": 604,
+      "location_name": "Giant Chasm — Kyurem's Cave",
+      "cast": [
+        "rosa",
+        "n",
+        "ghetsis"
+      ],
+      "stage_notes": "Existing Giant Chasm Cave climax. Keep all vanilla N/Kyurem/Ghetsis blocking intact; C hook aborts victory resolution cleanly on Ghetsis tr=345 KO.",
+      "offscreen_before": [
+        {
+          "character": "colress",
+          "event": "Lost control of his Plasma Frigate resonance amplifier when Ghetsis routed it straight into Kyurem's chamber."
+        },
+        {
+          "character": "n",
+          "event": "Sensed Kyurem's distress from afar and flew back to Unova just in time to shield Rosa."
+        }
+      ],
+      "required_outcomes": [
+        "Honor Act II dragon version (Order 1: derived from 0x41F0 Truth->Black 2 / Ideals->White 2; Order 2: 50/50 Black 2 vs. White 2 coin flip rolled at game creation) and Ghetsis's father-son rejection ('I had a tool, and it broke.').",
+        "Atomically seal Rosa's Act II Party + PC + Dex2 into Vault #2 (0x180000); N's dragon breaks Plasma's weapon so Ghetsis retreats.",
+        "Keep the unified Pokédex 100% intact (never reset in either order) while locking the Pokédex Owner ID / PC storage link to Hilbert's ID; advance to Act III (Order 1) or return to Title Screen -> mandatory Act I (Order 2, keeping the Pokédex intact without ever explaining why in dialogue)."
+      ],
+      "foreshadowing": [
+        "F09"
+      ],
+      "implemented_in": "compat/boundless-vol3/src/vol3_fracture.c + compat/boundless-vol3/src/vol3_dragon_branch.c"
+    },
+    {
+      "id": "S3-01",
+      "order": 14,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Aspertia House Wake-Up & Pokédex Glitch",
+      "era": "bw2",
+      "zone_id": 428,
+      "vol3_zone_id": 428,
+      "location_name": "Aspertia City — Rosa's House",
+      "default_camera": [
+        4,
+        6
+      ],
+      "cast": [
+        "rosa",
+        "mom"
+      ],
+      "stage_notes": "Cozy single-floor home interior. Mom stands by the table; Rosa walks down after collapsing pale into bed. Bag is empty; Pokédex flickers on with someone else's Unova logs.",
+      "offscreen_before": [
+        {
+          "character": "mom",
+          "event": "Watched Rosa stumble through the front door white as a sheet and go straight to bed; spoke briefly with a rattled Bianca who went to wait up at the overlook."
+        },
+        {
+          "character": "bianca",
+          "event": "Received urgent lab telemetry from Prof. Juniper about a Pokédex serial mismatch and hurried to Aspertia Overlook with three Lv 5 starter Pokémon."
+        }
+      ],
+      "required_outcomes": [
+        "Mom sends Rosa up to Aspertia Overlook to meet Bianca (white actor balloon).",
+        "Black narration box reveals empty Poké Ball pocket and flickering foreign Pokédex logs (F10).",
+        "Unhide Act III Overlook Bianca (0x3E25=0)."
+      ],
+      "foreshadowing": [
+        "F10"
+      ],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_aspertia_act3_house"
+    },
+    {
+      "id": "S3-02",
+      "order": 15,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Aspertia Overlook — Bianca Checks Owner ID Lock & Fresh Start",
+      "era": "bw2",
+      "zone_id": 427,
+      "vol3_zone_id": 427,
+      "location_name": "Aspertia City Overlook",
+      "default_camera": [
+        36,
+        709
+      ],
+      "cast": [
+        "rosa",
+        "bianca"
+      ],
+      "stage_notes": "Iconic cliff balcony (36, 709, y_fx=589824) overlooking Unova's horizon — direct visual echo of Act II's opening. Bianca faces north, turns south with '!' when Rosa approaches closely to show the Pokédex.",
+      "offscreen_before": [
+        {
+          "character": "bianca",
+          "event": "Spoke with Prof. Juniper; a Castelia harbor clerk reported a boy matching Hilbert sailed for Olivine City, and a tall green-haired guy was just asking about Hilbert at the pier."
+        },
+        {
+          "character": "hilbert",
+          "event": "Noticed Unova's historical records diverging from his lived Act I memories, boarded the Castelia ferry to Olivine City in Johto, and began investigating quietly."
+        },
+        {
+          "character": "n",
+          "event": "Heard Pokémon across Unova echoing contradicting stories after Giant Chasm; traced Hilbert's ferry departure to Castelia Pier."
+        }
+      ],
+      "required_outcomes": [
+        "Bianca confirms every Dex entry is still intact beside Hilbert's while the Owner ID / PC storage lock snapped back to Hilbert's ID.",
+        "Offer Lv 5 Grookey (985), Fennekin (812), or Popplio (982) via GivePokemon.",
+        "Write VOL3_WORK_STORY_ACTION = 1, set VOL3_FLAG_ACT3_OPENING_DONE (0x3E20), direct Rosa to Castelia Pier & mention the green-haired guy asking about Hilbert."
+      ],
+      "foreshadowing": [
+        "F10"
+      ],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_aspertia_act3_city"
+    },
+    {
+      "id": "S3-03",
+      "order": 16,
+      "act": "act3",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Repurpose Base BB2's built-in Castelia Pier N-escort actor (uid=3, scr=6) so N recognizes Hilbert's scratched Pokédex and invites Rosa to sail to Olivine together during Act III (instead of requiring post-HOF work 0x5039==5).",
+        "change_budget": "targeted_beat",
+        "max_new_dialogue_beats": 2,
+        "anchor": {
+          "script_id": 72,
+          "text_bank": 43,
+          "inspect_range": [
+            0,
+            22
+          ],
+          "default_anchor": "Replace N's talk script scr=6 (@0x053E) while preserving Castelia Pier's rail layout and sailor ferry menu (scr=3)."
+        },
+        "must_preserve": [
+          "Existing Castelia Pier rail positions for N (uid=3) and the ferry attendant (uid=4)",
+          "Normal ferry warp mechanics to Olivine Harbor (z=1025)"
+        ]
+      },
+      "title": "Castelia Pier — Partnering Up with N",
+      "era": "bw2",
+      "zone_id": 36,
+      "vol3_zone_id": 36,
+      "location_name": "Castelia City — Prime Pier",
+      "cast": [
+        "rosa",
+        "n"
+      ],
+      "stage_notes": "Rail pier overlooking the docked Olivine ferry and Castelia Bay. N (uid=3) stands beside the ferry attendant (uid=4). Close inspection as N spots the corner scratch on Hilbert's Pokédex ('!').",
+      "offscreen_before": [
+        {
+          "character": "n",
+          "event": "Questioned the Castelia harbor clerk and confirmed a boy in a red cap boarded the Olivine ferry; waited on the pier before deciding to sail across."
+        }
+      ],
+      "required_outcomes": [
+        "N recognizes the corner scratch on Hilbert's Pokédex.",
+        "N proposes sailing to Olivine City together to cover twice the ground.",
+        "Ferry to Olivine Harbor (z=1025) is unlocked."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_castelia_ferry_gate"
+    },
+    {
+      "id": "S3-04",
+      "order": 17,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Olivine Harbor — A Dark Lighthouse & Selective Stalled Johto",
+      "era": "bw2",
+      "zone_id": 1025,
+      "vol3_zone_id": 1025,
+      "location_name": "Olivine Harbor Pier",
+      "default_camera": [
+        60,
+        55
+      ],
+      "cast": [
+        "rosa",
+        "n",
+        "chuck",
+        "jasmine"
+      ],
+      "stage_notes": "Selective Stalled Johto opening: Olivine's lighthouse is dark because Amphy is STILL sick (NOT dead!) and nobody crossed to Cianwood yet—giving Rosa an immediate, earnest reason to take the Olivine dock boat to Cianwood (Gym #1, boisterous Chuck), heal Amphy, light the tower, and earn Jasmine's Badge (Gym #2) while N tracks Hilbert inland to Ecruteak.",
+      "offscreen_before": [
+        {
+          "character": "n",
+          "event": "Crossed the sea alongside Rosa and spoke briefly with the dock sailor who noted the dark lighthouse and saw a red-capped Unova boy head north."
+        },
+        {
+          "character": "hilbert",
+          "event": "Stepped off an earlier Unova ferry asking about twin dragon legends, checked the map to Ecruteak, and headed north."
+        }
+      ],
+      "required_outcomes": [
+        "Establish the 'Stalled HGSS Johto' tone (no Ethan/Lyra, so Johto's HGSS problems lingered unresolved for Rosa to heal—earnest, never grimdark).",
+        "N directs Rosa to cross to Cianwood (Gym #1) for Amphy's medicine, light Olivine Lighthouse (Gym #2), and rebuild through Johto's 8 Gyms while he tracks inland to Ecruteak.",
+        "N walks completely off the left edge of the widescreen pier (11 tiles) and despawns (0x3F60=1, 0x3E2C=1, 0x3E21=1)."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_olivine_harbor_clue + tools/vol3/story_johto_siege.py::patch_olivine_cianwood_boat"
+    },
+    {
+      "id": "S3-05",
+      "order": 18,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Burned Tower 1F — Stalled Rites & N Rendezvous #1",
+      "era": "bw2",
+      "zone_id": 1092,
+      "vol3_zone_id": 1092,
+      "location_name": "Ecruteak City — Burned Tower 1F",
+      "default_camera": [
+        23,
+        32
+      ],
+      "cast": [
+        "rosa",
+        "n",
+        "eusine",
+        "morty"
+      ],
+      "stage_notes": "Charred central pit (x=19..27, z=22..30). Selective Stalled Johto tone: Morty wears himself down trying to force Ho-Oh to return and the Kimono Girls are split ('It can hear you. It just won't answer.'). N stands dead-center on the south rim (23, 31), relays Eusine's radio-static lead toward Goldenrod (no premature Ilex mention!), and sends Rosa through Violet & Azalea.",
+      "offscreen_before": [
+        {
+          "character": "hilbert",
+          "event": "Overheard Unova travelers arguing over which dragon chose him vs. N, studied Burned Tower's ashes, then headed south toward Goldenrod when static hissed over Eusine's radio."
+        },
+        {
+          "character": "n",
+          "event": "Spoke with Eusine and the Ecruteak sages about the conflicting Unova dragon tales and tracked the radio static south toward Goldenrod."
+        }
+      ],
+      "required_outcomes": [
+        "Show Ecruteak's stalled HGSS arc (weary Morty, split Kimono Girls) echoing Unova's trust-vs-force theme.",
+        "N reacts with '!' when Rosa walks up, relays Hilbert's Burned Tower visit and the radio static lead toward Goldenrod, and sends Rosa through Violet (Gym #4) and Azalea (Gym #5).",
+        "N walks straight south out the front entrance WARP[0] (23, 34) and despawns (0x3E29=1, 0x3E2D=1, 0x3E22=1)."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_ecruteak_and_burned_tower_clue"
+    },
+    {
+      "id": "S3-05A",
+      "order": 19,
+      "act": "act3",
+      "scene_mode": "modify",
+      "modification_charter": {
+        "narrative_purpose": "Selective Stalled Johto beats in Violet (Falkner over-drilling under his father's shadow; Silver clash #1 obsessed with raw strength) and Azalea/Ilex Forest (helping injured Kurt clear lingering HGSS Rocket stragglers from Slowpoke Well -> Kurt shares Voice of the Forest lore -> Hilbert's fractured Pokédex startles Celebi out of Ilex Shrine on-screen).",
+        "change_budget": "targeted_beat",
+        "max_new_dialogue_beats": 2,
+        "anchor": {
+          "script_id": 1523,
+          "text_bank": 793,
+          "inspect_range": [
+            28,
+            30
+          ],
+          "default_anchor": "Surgical lines in Violet/Azalea + Ilex Shrine txt[28..29] first-visit Celebi Pokédex reaction."
+        },
+        "must_preserve": [
+          "HGSS / Heartfelt-Gold maps, Olivine-first Gym caps (Violet 31, Azalea 36), and earnest tone (no dead/mutilated Pokémon or Rocket takeover)"
+        ]
+      },
+      "title": "Violet, Azalea & Ilex Forest — Patrols, Silver Clash #1 & Celebi's Reaction",
+      "era": "bw2",
+      "zone_id": 1120,
+      "vol3_zone_id": 1120,
+      "location_name": "Violet City, Azalea Town & Ilex Forest Shrine",
+      "cast": [
+        "rosa",
+        "silver",
+        "kurt",
+        "celebi",
+        "falkner",
+        "bugsy",
+        "rocket_grunt"
+      ],
+      "stage_notes": "Phase 2 Rocket Escalation (Gyms #4 Falkner 31 & #5 Bugsy 36). N is NOT in Violet or Azalea—Rosa faces Silver (Clash #1, Sprout Tower) alone as Giovanni's groomed enforcer ('Father says only strength matters'), saving N's father-son callout for Giovanni's face at S3-08A. Giovanni's Rocket cells already patrol Azalea and Slowpoke Well hunting local shrine intel (whose inscription mentions mental time travel). Helping injured Kurt clear the well earns his Voice of the Forest lore—and on the unavoidable main path past Ilex Shrine, Hilbert's fractured Pokédex hums and startles Celebi out on-screen, witnessed by Silver who reports Celebi straight to Giovanni (triggering Phase 3 full occupation).",
+      "offscreen_before": [
+        {
+          "character": "kurt",
+          "event": "Hurt his back trying to drive Team Rocket Grunts out of Slowpoke Well alone."
+        },
+        {
+          "character": "silver",
+          "event": "Groomed by Giovanni in Ethan's absence into a cold enforcer convinced only raw strength matters; scouts Johto's shrines on Giovanni's orders."
+        }
+      ],
+      "required_outcomes": [
+        "Deliver Falkner & eager Bugsy Gym Leader beats plus solo Silver Clash #1 (no N lecture yet).",
+        "Stage patrolling Rocket Grunts mid-town in Azalea + adapted town NPC dialogue.",
+        "Trigger unavoidable on-screen Ilex Shrine Celebi reaction to Hilbert's fractured Pokédex—witnessed by Silver, triggering Giovanni's Phase 3 occupation."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_johto_siege.py::patch_s3_05a_escalation"
+    },
+    {
+      "id": "S3-06",
+      "order": 20,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Goldenrod City & Radio Tower 6F — Street Patrols, Colress & N's Realization",
+      "era": "bw2",
+      "zone_id": 1194,
+      "vol3_zone_id": 1194,
+      "location_name": "Goldenrod City & Radio Tower 6F Observation Deck",
+      "default_camera": [
+        26,
+        13
+      ],
+      "cast": [
+        "rosa",
+        "colress",
+        "n",
+        "whitney",
+        "rocket_grunt"
+      ],
+      "stage_notes": "Phase 2->3 Escalation (Gym #6 Whitney 42): patrolling Rocket Grunts march down Goldenrod's avenues challenging Trainers mid-city while fiery, stubborn Whitney refuses to let Rocket ruin her city and rallies Rosa with loud optimism. Atop 6F, Colress (24,11) proves Kyurem's lock cannot be undone from the present, and N (27,13) hears about Ilex Shrine's green glow directly from Rosa's Pokémon—connecting it to Kurt's Voice of the Forest legend he heard passing through Azalea!",
+      "offscreen_before": [
+        {
+          "character": "colress",
+          "event": "Traced Kyurem's lingering resonance wave across the sea to Goldenrod's transmitter and proved the Giant Chasm lock cannot be undone from the present."
+        },
+        {
+          "character": "hilbert",
+          "event": "Tracked the same radio static to 6F yesterday without knowing about Giant Chasm, then headed east through Mahogany and Ice Path toward Blackthorn's Dragon's Den."
+        },
+        {
+          "character": "rosa",
+          "event": "Passed through Azalea Town (where Kurt's lore names Ilex Shrine as the Voice of the Forest's) and Ilex Forest on the road to Goldenrod, where Hilbert's fractured Pokédex hummed and startled Celebi out of the shrine."
+        }
+      ],
+      "required_outcomes": [
+        "Stage Goldenrod street Rocket patrols + adapted NPCs + fiery, defiant Whitney Gym beat.",
+        "Colress explains Kyurem's forced-fusion resonance latched onto Hilbert's old Pokédex—and delivers the dead-end diagnosis that it can only be stopped inside Giant Chasm before the core blew.",
+        "N reads the Ilex Shrine Celebi glow directly from Rosa's Pokémon, connects it to Kurt's Voice of the Forest legend, realizes Celebi opens living memories in the mind, and directs Rosa east to Blackthorn's Dragon's Den (8 Johto Badges required).",
+        "N walks straight south down the walkable East Walkway (8 tiles) and despawns (0x3E2A=1, 0x3E2E=1, 0x3E23=1)."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_radio_tower_signal_clue"
+    },
+    {
+      "id": "S3-06A",
+      "order": 21,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Occupied Mahogany & Blackthorn — Street Patrols, Pryce & Clair",
+      "era": "bw2",
+      "zone_id": 1055,
+      "vol3_zone_id": 1055,
+      "location_name": "Mahogany Town & Blackthorn City",
+      "cast": [
+        "rosa",
+        "pryce",
+        "clair",
+        "rocket_grunt"
+      ],
+      "stage_notes": "Phase 3 Full Team Rocket Occupation (Gyms #7 stoic Pryce 48 & #8 hardened Clair 55). After Silver reports Celebi waking at Ilex Shrine, marching Team Rocket Grunts and Executives occupy Mahogany and Blackthorn with mid-city challenges while adapted NPCs react to the siege. Hilbert passed through the day before and is already inside Dragon's Den—as Rosa enters past Clair's 8-Badge gate, retreating Rocket Grunts & Executive Proton (1205/1206/1207) whisper that a red-capped Unova Champion just wiped out their whole squad!",
+      "offscreen_before": [
+        {
+          "character": "giovanni",
+          "event": "Deployed Team Rocket across Mahogany and Blackthorn to lock down eastern Johto's strong Trainers while seizing Ilex Forest Shrine."
+        }
+      ],
+      "required_outcomes": [
+        "Stage marching mid-city Rocket patrols + adapted town NPC dialogue in Mahogany and Blackthorn.",
+        "Deliver Pryce's and Clair's Gym Leader thematic arcs, opening Dragon's Den upon earning Badge #8."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_johto_siege.py::patch_s3_06a_rocket_occupation"
+    },
+    {
+      "id": "S3-07",
+      "order": 22,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Dragon's Den Cavern — Hilbert Reunion & Vault #1",
+      "era": "bw2",
+      "zone_id": 1182,
+      "vol3_zone_id": 1182,
+      "location_name": "Dragon's Den — Dragon Shrine Deck",
+      "default_camera": [
+        29,
+        41
+      ],
+      "cast": [
+        "rosa",
+        "hilbert",
+        "n"
+      ],
+      "stage_notes": "Elevated red-railed Shrine deck (h=32, x=25..31, z=40..44) over swirling cavern water, stone stele BG[3] at (31, 41), northern stone bridge at x=28 (z=36..39). After breaking through occupied Blackthorn and earning Clair's 8th Badge, Rosa meets Hilbert here: Hilbert recognizes his corner-scratched Pokédex, N runs down the bridge ('...Two years, Hilbert. ...It says you missed me.'), Hilbert gently pushes his Pokédex back to Rosa, N fills Hilbert in on Giant Chasm & Ilex Shrine, and Vault #1 restores immediately!",
+      "offscreen_before": [
+        {
+          "character": "giovanni",
+          "event": "Learned from Silver that Ilex Forest's Celebi Shrine is stirring; deployed Team Rocket across Mahogany, Blackthorn, and Azalea/Ilex to lock down Johto's strong Trainers while he seizes the shrine to send his own mind back 3 years."
+        },
+        {
+          "character": "hilbert",
+          "event": "Crossed Ice Path into Blackthorn to consult the dragon clan's elders about Unova's split Original Dragon, unaware of what just happened at Giant Chasm."
+        },
+        {
+          "character": "n",
+          "event": "Raced ahead from Goldenrod Radio Tower to Blackthorn and crossed the northern shrine bridge right on cue."
+        }
+      ],
+      "required_outcomes": [
+        "Both Hilbert and Rosa stay voiceless without any character or narrator acknowledging or calling attention to their silence.",
+        "Warm reunion beat: Hilbert recognizes his corner-scratched Pokédex ('!'), N runs down bridge ('...Two years, Hilbert. ...It says you missed me.'), Rosa holds out his Pokédex and Hilbert gently pushes it back to her, then N fills Hilbert in on Giant Chasm and Ilex Shrine's mental-only time travel before heading west to Ilex Forest.",
+        "Write VOL3_WORK_STORY_ACTION = 2 (stage -> ACT3_HILBERT_FOUND, restoring Vault #1 Hilbert's Act I team immediately into the PC), set VOL3_FLAG_HILBERT_REUNITED (0x3E24)."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_dragons_den_hilbert_reunion"
+    },
+    {
+      "id": "S3-08A",
+      "order": 23,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Ilex Forest Siege — Groomed Silver & Giovanni Gate Celebi",
+      "era": "bw2",
+      "zone_id": 1120,
+      "vol3_zone_id": 1120,
+      "location_name": "Ilex Forest — Occupied Paths & Celebi Shrine Clearing",
+      "default_camera": [
+        48,
+        88
+      ],
+      "cast": [
+        "rosa",
+        "hilbert",
+        "n",
+        "silver",
+        "giovanni",
+        "celebi",
+        "rocket_grunt"
+      ],
+      "stage_notes": "Climax of Johto's Team Rocket occupation & direct HGSS Celebi-event callback. Returning to Ilex Forest after Dragon's Den (with Vault #1 restored!), Rosa fights past marching Rocket sentries right up to the mossy shrine—where Giovanni and Groomed Silver block Celebi. Giovanni wants Celebi to send his own mind back 3 years to undo Team Rocket's defeat by Red. N calls out Giovanni's father-son leash (mirroring Ghetsis/N). Gate Battle #1: Groomed Silver (Cap 55) -> breaks Giovanni's spell ('...Mine obey me. Yours want to.'). Gate Battle #2: Giovanni (Cap 55-56, disgusted: 'Useless. Just like three years ago.') -> defeats Giovanni cleanly, lifting Rocket's occupation across Johto, freeing Silver to start over honestly, and earning Celebi's willing trust for Return #1!",
+      "offscreen_before": [
+        {
+          "character": "giovanni",
+          "event": "Cordoned off Ilex Forest Shrine with Silver and Rocket sentries to force Celebi out and rewind his own defeat 3 years ago."
+        }
+      ],
+      "required_outcomes": [
+        "Gate Celebi Return #1 behind defeating Rocket sentries -> Groomed Silver (Clash #2, Cap 55) -> Giovanni (Cap 55-56) at Ilex Shrine.",
+        "N calls out Giovanni grooming Silver ('You call him your son, yet his Pokémon flinch at your name. I know that leash.').",
+        "Silver breaks free from Giovanni ('...Mine obey me. Yours want to.') and Rocket's city occupation clears across Johto.",
+        "Celebi emerges willingly in gratitude to open S3-08 Return #1."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_johto_siege.py::patch_s3_08a_ilex_siege"
+    },
+    {
+      "id": "S3-08",
+      "order": 24,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Ilex Forest Shrine — Return #1 Departure to Giant Chasm",
+      "era": "bw2",
+      "zone_id": 1120,
+      "vol3_zone_id": 1120,
+      "location_name": "Ilex Forest — Celebi Shrine Clearing",
+      "default_camera": [
+        48,
+        88
+      ],
+      "cast": [
+        "rosa",
+        "hilbert",
+        "n",
+        "celebi"
+      ],
+      "stage_notes": "Mossy wooden Celebi Shrine centered at (48, 87) inside a quiet 5-tile pine clearing (x=46..50, z=87..91). Symmetrical semicircle: Rosa (48,88), Hilbert (46,89 -> steps up to 46,88), N (50,88) with 1-tile breathing room; all three turn north together toward the shrine on YES.",
+      "offscreen_before": [
+        {
+          "character": "n",
+          "event": "Arrived ahead at Ilex Forest Shrine and calmed Celebi so it could listen to both protagonists' living memories."
+        },
+        {
+          "character": "hilbert",
+          "event": "Traveled silently west with Rosa from Blackthorn to Ilex Forest."
+        }
+      ],
+      "required_outcomes": [
+        "Confirm Celebi's Living-Memory rule (never physical—opens the echoing memory of Giant Chasm inside Rosa's mind, where every Pokémon bonded to her mind fights beside her).",
+        "Yes/No prompt -> on YES write VOL3_WORK_STORY_ACTION = 3 opening Giant Chasm Cave (z=604); victory restores Vault #2 and auto-snaps Rosa straight back to Ilex Shrine (z=1120)."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_ilex_forest_shrine"
+    },
+    {
+      "id": "S3-09",
+      "order": 25,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Return #1 Giant Chasm & Twist #2 at Ilex Shrine",
+      "era": "bw2",
+      "zone_id": 1120,
+      "vol3_zone_id": 1120,
+      "location_name": "Ilex Forest — Celebi Shrine Clearing (Post-Return #1)",
+      "default_camera": [
+        48,
+        88
+      ],
+      "cast": [
+        "rosa",
+        "hilbert",
+        "n",
+        "colress",
+        "celebi"
+      ],
+      "stage_notes": "Same symmetrical Ilex Shrine clearing, now with Present N (uid=26 at 50,88), Colress (uid=27 at 50,89) holding the Giant Chasm resonance trace, and Hilbert (uid=28 at 46,89) ready to send his mind back to Accumula Plaza.",
+      "offscreen_before": [
+        {
+          "character": "rosa",
+          "event": "Defeated Ghetsis (tr=345) cleanly inside the Living Memory of Giant Chasm—restoring Vault #2 to the PC, confirming Ghetsis snapped and was carried off by the Shadow Triad, and snapping straight back to Ilex Shrine."
+        },
+        {
+          "character": "colress",
+          "event": "Pulled the core resonance trace and realized with awe that the 0.8-second spike he logged in Mistralton (S1-04) and Route 4 (S2-03) was Return #1's own recoil arriving from the future (F11)."
+        }
+      ],
+      "required_outcomes": [
+        "Colress (beside Present N and Hilbert) closes Ghetsis's fate and reveals Twist #2: the 0.8-second Mistralton/Route 4 spike was Return #1's recoil hitting Accumula Plaza—locking history in a broken war loop (including any Order 2 Black/White contradiction) and pinning Celebi in the rift. The goal of Return #2 is to erase that polarized Act I dragon-war campaign before it begins.",
+        "Since Celebi only opens places you lived yourself, ONLY Hilbert's mind can return to Accumula Plaza and refuse the split.",
+        "Yes/No prompt -> on YES write VOL3_WORK_STORY_ACTION = 4 sending Hilbert's mind directly back to his Act I self on BW1 Accumula Plaza (z=1677, 787, 656, facing WEST)."
+      ],
+      "foreshadowing": [
+        "F11"
+      ],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_ilex_forest_shrine"
+    },
+    {
+      "id": "S3-10",
+      "order": 26,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Return #2 Accumula Plaza — Hilbert Refuses the Split & True Ending",
+      "era": "bw1",
+      "zone_id": 397,
+      "vol3_zone_id": 1677,
+      "location_name": "Accumula Town Plaza (Two Years Ago)",
+      "default_camera": [
+        785,
+        656
+      ],
+      "cast": [
+        "hilbert",
+        "n"
+      ],
+      "stage_notes": "Historic Accumula Plaza cobblestones: strictly mental time travel, so ONLY Hilbert's mind leaps back into his own Act I body (`ACTOR_UID_PLAYER` at 787, 656 facing WEST toward the stone steps x=784 and speech terrace x=778..783) with zero duplicate Hilbert or physical Rosa. Young N spawns up on the terrace (782, 656) facing EAST, walks 3 tiles east down the steps to (785, 656) leaving a 2-tile confrontation gap with '!'. On 'Refuse the split', Hilbert shakes his head firmly, N pops '!' -> '...' realization, then walks west up the steps and north off-screen.",
+      "offscreen_before": [
+        {
+          "character": "n",
+          "event": "Two years earlier in Accumula Plaza, just finished confronting Hilbert after Ghetsis's speech — suddenly senses two Trainers' bonds resonating through Hilbert's Pokémon as Kyurem's backward recoil hits."
+        }
+      ],
+      "required_outcomes": [
+        "Young N hears Rosa's Pokémon echoing alongside Hilbert's through the Pokédex and demands Truth alone vs. Ideals alone.",
+        "Picking Truth or Ideals alone warns that re-picking either side re-arms the broken war loop and loops the prompt.",
+        "Refuse the split -> Young N realizes Truth and Ideals don't have to erase each other and walks away from Ghetsis's dragon-war formula on day one—erasing the polarized Act I campaign at its root while Hilbert & Rosa's lived bonds, teams (Vault #1 + Vault #2 + Johto), and unbroken Pokédex survive into the healed Present.",
+        "Write VOL3_WORK_STORY_ACTION = 5 (preserving 0x41F0 untouched), save cleanly in BW2 Present Ilex Shrine with Celebi Open-Era Travel unlocked, and return to Title Screen."
+      ],
+      "foreshadowing": [
+        "F01",
+        "F02",
+        "F11"
+      ],
+      "implemented_in": "tools/vol3/story_scripts.py::patch_accumula_ideology_choice"
+    },
+    {
+      "id": "S3-11",
+      "order": 27,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Retired Epilogue Slot (Superseded by S3-10 Accumula Return #2 Finale)",
+      "era": "bw2",
+      "zone_id": 119,
+      "vol3_zone_id": 119,
+      "location_name": "Opelucid City / Present Unova",
+      "cast": [
+        "rosa",
+        "hilbert",
+        "iris",
+        "hugh",
+        "n",
+        "rood",
+        "drayden",
+        "old_plasma"
+      ],
+      "stage_notes": "Retired: Accumula Return #2 (S3-10) is the true finale, saving as Hilbert in BW1 Accumula Town and returning cleanly to the Title Screen. Revisiting Ilex Shrine in Stage 6 shows a single calm reflection.",
+      "offscreen_before": [
+        {
+          "character": "iris",
+          "event": "Organized Unova's Gym Leaders, townsfolk, and Rood's reformed Old Plasma to clear the remaining ice from Opelucid and Unova."
+        }
+      ],
+      "required_outcomes": [
+        "Close the Hugh-N and Iris-Drayden Act II arcs warmly before returning to Title Screen -> Continue for Postgame."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "retired (tools/vol3/story_scripts.py::ILEX_SHRINE_TRUE_ENDING_TEXT)",
+      "status": "retired"
+    }
+  ]
+}

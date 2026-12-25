@@ -1,20 +1,27 @@
 diff --git a/src/app/pokemon_select/pokemon_select.c b/src/app/pokemon_select/pokemon_select.c
-index e516c5f05a..0b888c967e 100644
+index e516c5f05a..4cc83eb638 100644
 --- a/src/app/pokemon_select/pokemon_select.c
 +++ b/src/app/pokemon_select/pokemon_select.c
-@@ -379,6 +379,11 @@ static const PokemonSelectCursorPosition sPokemonSelectCursorPositions[POKEMON_S
+@@ -379,6 +379,18 @@ static const PokemonSelectCursorPosition sPokemonSelectCursorPositions[POKEMON_S
  static const u16 sPokemonSelectSpecies[POKEMON_SELECT_POKEMON_COUNT] = { SPECIES_SNIVY, SPECIES_TEPIG,
                                                                           SPECIES_OSHAWOTT };
  
 +static u16 Vol3PartnerSpecies(u32 slot) {
 +    static const u16 aspertia[] = { SPECIES_CHIKORITA, SPECIES_TORCHIC, 710 };
-+    return vol3_is_bw1_era() ? sPokemonSelectSpecies[slot] : aspertia[slot];
++    static const u16 act3[] = { 985, 812, 982 }; /* Grookey, Fennekin, Popplio */
++    if (vol3_is_bw1_era()) {
++        return sPokemonSelectSpecies[slot];
++    }
++    if (vol3_save_get_state()->campaign_stage >= VOL3_STAGE_ACT3_JOHTO) {
++        return act3[slot];
++    }
++    return aspertia[slot];
 +}
 +
  static const G3DSceneAnimationSetup sPokemonSelectBallAnimations[] = { { 5, 0 }, { 6, 0 } };
  
  static const u32 sPokemonSelectTypeMessages[POKEMON_SELECT_POKEMON_COUNT] = {
-@@ -852,7 +857,7 @@ static void PokemonSelectPokemon_Load(PokemonSelectWork *work) {
+@@ -852,7 +864,7 @@ static void PokemonSelectPokemon_Load(PokemonSelectWork *work) {
  
      pokemonArc = MakePokemonGraphicArcHandle(work->heapId);
      for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
@@ -23,7 +30,49 @@ index e516c5f05a..0b888c967e 100644
  
          work->pokemon[i].res[0].chars =
              PokemonGraphic_LoadCellActorChars(pokemonArc, species, 0, 0, FALSE, 0, FALSE, 0, 1, work->heapId);
-@@ -1507,7 +1512,7 @@ static void PokemonSelectText_PrintType(PokemonSelectWork *work, s32 ball) {
+@@ -878,14 +890,21 @@ static void PokemonSelectPokemon_Load(PokemonSelectWork *work) {
+         CellActor_SetVisible(work->pokemon[i].cellActor[0], FALSE);
+     }
+ 
+-    arc = GFL_ArcSystemCreateFileHandle(ARCID_PSEL, work->heapId);
+-    for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
+-        work->pokemon[i].res[1].chars =
+-            CellActorSystem_LoadChars(arc, sPokemonSelectPokemonFiles[i].chars, FALSE, 1, work->heapId);
+-        work->pokemon[i].res[1].cellAnim = CellActorSystem_LoadCellAnims(
+-            arc, sPokemonSelectPokemonFiles[i].cell, sPokemonSelectPokemonFiles[i].anim, work->heapId);
++    if (vol3_is_bw1_era()) {
++        arc = GFL_ArcSystemCreateFileHandle(ARCID_PSEL, work->heapId);
++        for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
++            work->pokemon[i].res[1].chars =
++                CellActorSystem_LoadChars(arc, sPokemonSelectPokemonFiles[i].chars, FALSE, 1, work->heapId);
++            work->pokemon[i].res[1].cellAnim = CellActorSystem_LoadCellAnims(
++                arc, sPokemonSelectPokemonFiles[i].cell, sPokemonSelectPokemonFiles[i].anim, work->heapId);
++        }
++        GFL_ArcToolFree(arc);
++    } else {
++        for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
++            work->pokemon[i].res[1].chars = work->pokemon[i].res[0].chars;
++            work->pokemon[i].res[1].cellAnim = work->pokemon[i].res[0].cellAnim;
++        }
+     }
+-    GFL_ArcToolFree(arc);
+ 
+     for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
+         CellActorSetupEx setup;
+@@ -925,8 +944,10 @@ static void PokemonSelectPokemon_Unload(PokemonSelectWork *work) {
+     for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
+         for (j = 0; j < 2; j++) {
+             CellActor_Delete(work->pokemon[i].cellActor[j]);
+-            CellActorSystem_FreeCellAnims(work->pokemon[i].res[j].cellAnim);
+-            CellActorSystem_FreeChars(work->pokemon[i].res[j].chars);
++            if (j == 0 || vol3_is_bw1_era()) {
++                CellActorSystem_FreeCellAnims(work->pokemon[i].res[j].cellAnim);
++                CellActorSystem_FreeChars(work->pokemon[i].res[j].chars);
++            }
+             // The scaled picture uses the still one's palette
+             if (j != 1) {
+                 CellActorSystem_FreePltt(work->pokemon[i].res[j].pltt);
+@@ -1507,7 +1528,7 @@ static void PokemonSelectText_PrintType(PokemonSelectWork *work, s32 ball) {
      wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
      src = GFL_MessageDataLoadStringBufferNew(work->messageData, sPokemonSelectTypeMessages[ball]);
      str = GFL_StringBufCreate(64, work->heapId);
@@ -32,7 +81,66 @@ index e516c5f05a..0b888c967e 100644
      GFL_WordSetFormatStringBuffer(wordSet, str, src);
      GFL_StringBufFree(src);
      GFL_WordSetSystemFree(wordSet);
-@@ -2142,7 +2147,7 @@ static s32 PokemonSelectSequence_Main(PokemonSelectWork *work, s32 *step) {
+@@ -1625,22 +1646,45 @@ static void PokemonSelect_SplitColor(u16 color, u16 *r, u16 *g, u16 *b) {
+ #define POKEMON_SELECT_BLEND(from, to, step) (((from) * (16 - (step)) + (to) * (step)) / 16)
+ 
+ static void PokemonSelectPokemonPalette_Load(PokemonSelectWork *work) {
+-    ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_PSEL, work->heapId);
+     u8 i;
+ 
+-    for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
+-        NNSG2dPaletteData *palette;
+-        void *normal;
+-        void *dark;
+-
+-        normal = GFL_G2DIOReadNCLRArc(arc, sPokemonSelectPokemonFiles[i].pltt, &palette, work->heapId);
+-        MI_CpuCopy8(palette->pRawData, work->pokemon[i].paletteNormal, sizeof(work->pokemon[i].paletteNormal));
+-        GFL_HeapFree(normal);
+-        dark = GFL_G2DIOReadNCLRArc(arc, sPokemonSelectPokemonFiles[i].plttDark, &palette, work->heapId);
+-        MI_CpuCopy8(palette->pRawData, work->pokemon[i].paletteDark, sizeof(work->pokemon[i].paletteDark));
+-        GFL_HeapFree(dark);
++    if (vol3_is_bw1_era()) {
++        ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_PSEL, work->heapId);
++        for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
++            NNSG2dPaletteData *palette;
++            void *normal;
++            void *dark;
++
++            normal = GFL_G2DIOReadNCLRArc(arc, sPokemonSelectPokemonFiles[i].pltt, &palette, work->heapId);
++            MI_CpuCopy8(palette->pRawData, work->pokemon[i].paletteNormal, sizeof(work->pokemon[i].paletteNormal));
++            GFL_HeapFree(normal);
++            dark = GFL_G2DIOReadNCLRArc(arc, sPokemonSelectPokemonFiles[i].plttDark, &palette, work->heapId);
++            MI_CpuCopy8(palette->pRawData, work->pokemon[i].paletteDark, sizeof(work->pokemon[i].paletteDark));
++            GFL_HeapFree(dark);
++        }
++        GFL_ArcToolFree(arc);
++    } else {
++        ArcTool *pokemonArc = MakePokemonGraphicArcHandle(work->heapId);
++        for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
++            NNSG2dPaletteData *palette;
++            u32 species = Vol3PartnerSpecies(i);
++            u32 plttId = GetPokemonPaletteDataNumber(GetPokemonGraphicsARCID(), species, 0, 0, FALSE, 0, FALSE);
++            void *normal = GFL_G2DIOReadNCLRArc(pokemonArc, plttId, &palette, work->heapId);
++            u32 j;
++
++            MI_CpuCopy8(palette->pRawData, work->pokemon[i].paletteNormal, sizeof(work->pokemon[i].paletteNormal));
++            GFL_HeapFree(normal);
++            work->pokemon[i].paletteDark[0] = work->pokemon[i].paletteNormal[0];
++            for (j = 1; j < 16; j++) {
++                u16 c = work->pokemon[i].paletteNormal[j];
++                u16 r = (c & 0x1fu) / 8u;
++                u16 g = ((c >> 5) & 0x1fu) / 8u;
++                u16 b = ((c >> 10) & 0x1fu) / 8u;
++                work->pokemon[i].paletteDark[j] = (u16)(r | (g << 5) | (b << 10));
++            }
++        }
++        GFL_ArcToolFree(pokemonArc);
+     }
+-    GFL_ArcToolFree(arc);
+ 
+     for (i = 0; i < POKEMON_SELECT_POKEMON_COUNT; i++) {
+         work->pokemon[i].paletteState = POKEMON_SELECT_PALETTE_DARK;
+@@ -2142,7 +2186,7 @@ static s32 PokemonSelectSequence_Main(PokemonSelectWork *work, s32 *step) {
      } else if (work->pokemonArrived) {
          work->bgRequest |= POKEMON_SELECT_BG_REQUEST_SUB_ON;
          PokemonSelectText_PrintType(work, work->choice);

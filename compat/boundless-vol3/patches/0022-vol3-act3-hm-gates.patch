@@ -1,0 +1,84 @@
+From: Boundless Vol. 3 <boundless@pokebw.dev>
+Subject: [PATCH 22/22] Enforce Act III progressive HM lockdown across field moves, Bag shortcuts, and scripts
+
+Blocks Cut/Fly/Surf/Strength/Waterfall/Dive in Act III until the corresponding
+Johto Gym Badge restores each HM, closing both Bag-HM and party-move loopholes.
+---
+ src/field/event/event_hm_event.c          | 4 ++++
+ src/field/map/map_event.c                 | 4 ++++
+ src/field/script/script_command_pokemon.c | 7 +++++++
+ 3 files changed, 15 insertions(+)
+
+diff --git a/src/field/event/event_hm_event.c b/src/field/event/event_hm_event.c
+--- a/src/field/event/event_hm_event.c
++++ b/src/field/event/event_hm_event.c
+@@ -6,6 +6,7 @@
+ #include "app/party_list/party_list.h"
+ #include "constants/moves.h"
+ #include "vol3_campaign.h"
++#include "vol3_fracture.h"
+ #include "constants/obj_codes.h"
+ #include "field/actor/actor.h"
+ #include "field/beacon/beacon_game_beacon_set.h"
+@@ -145,6 +146,9 @@ const HiddenEventSpec HM_EVENTS_RUINS[HM_EVENT_COUNT] = {
+ };
+ 
+ u32 CheckAllowHMEvent(u32 kind, PlayerActionPossibilities *context) {
++    if (context != NULL && !vol3_act3_hm_event_allowed(GSYS_GetGameData(context->gsys), kind)) {
++        return PARTY_LIST_HM_CHECK_BADGE_REQUIRED;
++    }
+     HiddenCheckFunction check = GetHMEventCheckFunction(context, kind);
+     if (check == NULL) {
+         return TRUE;
+diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
+--- a/src/field/map/map_event.c
++++ b/src/field/map/map_event.c
+@@ -18,6 +18,7 @@
+ #include "field/event/event_hm_event.h"
+ #include "system/save_data/save_data_bag.h"
+ #include "bb2_overworld.h"
++#include "vol3_fracture.h"
+ #include "field/actor/actor.h"
+ #include "field/actor/actor_push.h"
+ #include "field/actor/actor_util.h"
+@@ -1664,6 +1665,9 @@ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
+     PokemonParty *party;
+     int i;
+ 
++    if (!vol3_act3_hm_move_allowed(gameData, move)) {
++        return PARTY_SIZE;
++    }
+     party = GameData_GetParty(gameData);
+     count = PokemonParty_GetPkmCount(party);
+     for (i = 0; i < count; i++) {
+diff --git a/src/field/script/script_command_pokemon.c b/src/field/script/script_command_pokemon.c
+--- a/src/field/script/script_command_pokemon.c
++++ b/src/field/script/script_command_pokemon.c
+@@ -2,6 +2,7 @@
+ // Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0). swan gives sWifiLocation, sStatsList and
+ // sIVSet one byte after each table, and calls sIVSet's second column iv_val
+ #include "types.h"
++#include "vol3_fracture.h"
+ #include "bb2_nuzlocke.h"
+ #include "constants/places.h"
+ #include "constants/pokemon.h"
+@@ -399,6 +400,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMove(VM *vm, FieldScriptEnv *env) {
+     PartyPkm *pkm;
+ 
+     *result = FALSE;
++    if (!vol3_act3_hm_move_allowed(FieldScriptEnv_GetGameData(env), move)) {
++        return FALSE;
++    }
+     if (CheckGetPartyPokemon(env, index, &pkm) == TRUE) {
+         if (CheckPokemonMoveLearned_NonEgg(pkm, move) == TRUE) {
+             *result = TRUE;
+@@ -413,6 +417,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMoveAny(VM *vm, FieldScriptEnv *env) {
+     int count = PokemonParty_GetPkmCount(party);
+ 
+     *result = 6;
++    if (!vol3_act3_hm_move_allowed(FieldScriptEnv_GetGameData(env), move)) {
++        return FALSE;
++    }
+     for (i = 0; i < count; i++) {
+         PartyPkm *pkm = PokemonParty_GetPkm(party, i);
+         if (CheckPokemonMoveLearned_NonEgg(pkm, move) == TRUE) {

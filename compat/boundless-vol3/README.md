@@ -17,3 +17,4 @@ Put new behavior in `src/vol3_*.c` and keep a patch to the hook that calls it. T
 | `0007`, `0013`, `0017` | Pokédex and Town Map: habitats, areas, regional habitats |
 | `0009`, `0011`, `0012`, `0016` | Act I systems: followers, hidden items and Nuzlocke areas, badge case, Celebi protection |
 | `0018` | Engine hooks for the Act I gym puzzles in `src/vol3_bw1_gyms.c` |
+| `0019` | Giant Chasm Ghetsis Mid-Battle Fracture, Vault #2, and Act I ideology work sync in `src/vol3_fracture.c` |

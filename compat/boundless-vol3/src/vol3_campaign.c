@@ -1,4 +1,5 @@
 #include "vol3_campaign.h"
+#include "vol3_fracture.h"
 #include "vol3_save_timeskip.h"
 #include "vol3_ui_events.h"
 #include "constants/arc.h"
@@ -24,6 +25,7 @@
 #include "demo/title/title_game_start.h"
 #include "gfl/save/save_backup_system.h"
 #include "nitro/mi.h"
+#include "nitro/os.h"
 #include "nitro/rtc.h"
 #include "pml/pml_pokemon_party.h"
 #include "pml/pml_pokemon_personal.h"
@@ -39,12 +41,14 @@
 #include "system/player/player_my_status.h"
 #include "system/save_data/save_data_bag.h"
 #include "system/save_data/save_data_box.h"
+#include "system/save_data/save_data_pokedex.h"
 #include "system/save_data/save_data_save_control.h"
 #include "system/save_data/save_data_trainer_game_info.h"
 #include "system/save_data/save_data_trainer_data.h"
 #include "system/zone/zone_data.h"
 #include "system/sound/sound_system.h"
 #include "system/ui/ui_key_info.h"
+#include "system/ui/ui_word_set.h"
 
 #include <string.h>
 
@@ -77,6 +81,17 @@ void vol3_campaign_select_new_game_era(uint8_t era)
 {
     vol3_save_start_campaign();
     vol3_set_active_era(era);
+    vol3_save_set_campaign_stage(era == VOL3_ERA_BW1 ? VOL3_STAGE_ACT1 : VOL3_STAGE_ACT2);
+    if (era == VOL3_ERA_BW2) {
+        /* Order 2 (Act II first): 50/50 coin flip decides Black 2 vs. White 2 at game creation. */
+        u64 tick = OS_GetTick();
+        uint32_t entropy = (uint32_t)(tick ^ (tick >> 17) ^ (tick >> 33));
+        uint8_t dragon = vol3_save_roll_act2_dragon_coinflip(entropy);
+        NitroPort_Log("[vol3] Order 2 Act II dragon coin flip: %s\n",
+                      dragon == VOL3_ACT2_DRAGON_WHITE2 ? "White 2 (White Kyurem)" : "Black 2 (Black Kyurem)");
+    } else {
+        vol3_save_set_act2_dragon_version(VOL3_ACT2_DRAGON_UNSET);
+    }
     NitroPort_Log("[vol3] New Game era selected: %s (start_zone=%u)\n",
                   era == VOL3_ERA_BW1 ? "BW1 Prologue" : "BW2 Story",
                   era == VOL3_ERA_BW1 ? (unsigned)VOL3_BW1_START_ZONE : 0u);
@@ -316,7 +331,8 @@ bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, siz
 
 void vol3_campaign_on_bw1_hof_clear(GameData *gameData)
 {
-    if (gameData == NULL || !vol3_is_bw1_era() || vol3_reunited()) {
+    if (gameData == NULL || !vol3_is_bw1_era() || vol3_reunited() ||
+        vol3_save_get_campaign_stage() >= VOL3_STAGE_ACT3_JOHTO) {
         return;
     }
     PlayerInfo *playerInfo = GetGameDataPlayerInfo(gameData);
@@ -326,6 +342,10 @@ void vol3_campaign_on_bw1_hof_clear(GameData *gameData)
     u16 *starterPtr = (eventWork != NULL) ? EventWork_GetWorkPtr(eventWork, EVENT_WORK_STARTER) : NULL;
     u8 starter = (starterPtr != NULL) ? (u8)(*starterPtr) : 0u;
 
+    PokemonDexSave *dex = GameData_GetPokedex(gameData);
+    if (dex != NULL) {
+        (void)vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT1, dex, (uint32_t)sizeof(*dex));
+    }
     vol3_save_mark_bw1_completed(gender, starter, bw1Name);
 }
 
@@ -348,15 +368,15 @@ enum { VOL3_BW1_WORK_EAST_GATE = 0x40D0 };
 void vol3_travel_to_era(GameSystem *gsys, u16 zone)
 {
     GameData *gd = GSYS_GetGameData(gsys);
-    if (!vol3_reunited() || vol3_is_bw1_era() == VOL3_IS_BW1_ZONE(zone)) return;
+    if (!gd || !vol3_can_cross_era_to_zone(zone)) return;
     EventWork *ew = GameData_GetEventWork(gd);
-    vol3_cross_time(ew, vol3_is_bw1_era() ? 0 : bb2_get_level_cap(0xffu));
+    vol3_cross_time(ew, vol3_is_bw1_era() ? 0 : (u8)vol3_get_effective_level_cap(0xffu));
     if (vol3_is_bw1_era()) {
         EventWork_FlagSet(ew, EVENT_FLAG_FIELD_MENU_HAS_POKEMON);
         EventWork_FlagSet(ew, EVENT_FLAG_FIELD_MENU_HAS_POKEDEX);
         /* Saves from before the Act I ending ran this kept the road past Opelucid shut. The script only
          * opens it on the first clear, so forget the flag that earlier trips set by hand. */
-        if (*EventWork_GetWorkPtr(ew, VOL3_BW1_WORK_EAST_GATE) == 0) {
+        if (vol3_reunited() && *EventWork_GetWorkPtr(ew, VOL3_BW1_WORK_EAST_GATE) == 0) {
             EventWork_FlagReset(ew, EVENT_FLAG_GAME_CLEARED);
             FieldScript_CallPlayerPostHOFSetup(gsys, 4);
         }
@@ -379,7 +399,7 @@ bool vol3_can_travel(GameData *gd)
 
 bool vol3_prepare_partner(GameData *gd)
 {
-    if (!gd || !vol3_reunited()) return false;
+    if (!gd || !vol3_can_switch_trainer()) return false;
     const Vol3SaveState *st = vol3_save_get_state();
     if (st->header_flags & VOL3_HDR_FLAG_PARTNER) return true;
     if (!st->vault_mon_count && vol3_legacy_box_has_unclaimed_team()) {
@@ -389,17 +409,24 @@ bool vol3_prepare_partner(GameData *gd)
     /* Older reunion saves retained Hilbert's name and isolated flags but not
      * his original ID. Never interpret an old party mirror as EventWork. */
     PlayerInfo partner = *GetGameDataPlayerInfo(gd);
-    copyTrainerName(&partner, st->bw1_player_name);
+    if (st->bw1_player_name[0] != 0u && st->bw1_player_name[0] != 0xFFFFu) {
+        copyTrainerName(&partner, st->bw1_player_name);
+    } else {
+        static const u16 kDefaultHilbert[8] = {'H', 'i', 'l', 'b', 'e', 'r', 't', 0xFFFFu};
+        copyTrainerName(&partner, kDefaultHilbert);
+    }
     setTrainerGender(&partner, 0);
     vol3_set_partner(&partner);
-    EventWork empty = {0};
-    vol3_store_events(&empty);
+    if (!vol3_is_bw1_era() && st->campaign_stage < VOL3_STAGE_ACT3_JOHTO) {
+        EventWork empty = {0};
+        vol3_store_events(&empty);
+    }
     return true;
 }
 
-void vol3_switch_trainer(GameSystem *gsys)
+static void vol3_switch_trainer_impl(GameSystem *gsys, bool redraw_now)
 {
-    if (!gsys) return;
+    if (!gsys || !vol3_can_switch_trainer()) return;
     GameData *gd = GSYS_GetGameData(gsys);
     if (!vol3_prepare_partner(gd)) return;
     Field *field = GSYS_GetField(gsys);
@@ -407,7 +434,30 @@ void vol3_switch_trainer(GameSystem *gsys)
     vol3_swap_partner(info);
     *SaveControl_GetPlayerInfo(GameData_GetSaveControl(gd)) = *info;
     vol3_campaign_apply_era_protagonist();
-    Vol3_SetPlayerSex(Field_GetPlayer(field), getTrainerGender(info));
+    if (redraw_now && field != NULL) {
+        Vol3_SetPlayerSex(Field_GetPlayer(field), getTrainerGender(info));
+    }
+}
+
+void vol3_switch_trainer(GameSystem *gsys)
+{
+    vol3_switch_trainer_impl(gsys, true);
+}
+
+void vol3_ensure_playing_character(GameSystem *gsys, bool want_hilbert)
+{
+    if (!gsys || !vol3_can_switch_trainer()) return;
+    if (vol3_playing_hilbert() != want_hilbert) {
+        vol3_switch_trainer_impl(gsys, true);
+    }
+}
+
+void vol3_ensure_playing_character_for_warp(GameSystem *gsys, bool want_hilbert)
+{
+    if (!gsys || !vol3_can_switch_trainer()) return;
+    if (vol3_playing_hilbert() != want_hilbert) {
+        vol3_switch_trainer_impl(gsys, false);
+    }
 }
 
 static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
@@ -456,6 +506,12 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
         }
     }
     if (!vol3_vault_write_commit(wr)) return false;
+    {
+        PokemonDexSave *dex = getPokedexSaveAddress(save);
+        if (dex != NULL) {
+            (void)vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT1, dex, (uint32_t)sizeof(*dex));
+        }
+    }
     vaulted_total = vol3_save_get_state()->vault_mon_count;
     vol3_timeskip_archive_bw1_team(&raw_mons[0][0], count, 0, starter, bw1Name);
     if (!vaulted_total) return false;
@@ -468,8 +524,14 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
 
 bool vol3_campaign_prepare_continue(SaveControl *save)
 {
+    vol3_campaign_apply_era_protagonist();
     const Vol3SaveState *st = vol3_save_get_state();
-    if (vol3_reunited() || !vol3_is_bw1_era() || !st->bw1_completed) return true;
+    if (vol3_reunited() || !vol3_is_bw1_era() || !st->bw1_completed ||
+        st->campaign_stage >= VOL3_STAGE_ACT3_JOHTO ||
+        (st->bw2_intro_pending != VOL3_SCENE_TWO_YEARS_LATER &&
+         st->bw2_intro_pending != VOL3_SCENE_RETURN)) {
+        return true;
+    }
     BoxSaveAccessor *boxes = BoxSaveAccessor_Create(HEAPID_USER, save);
     if (!boxes) return false;
     bool ok = archive_team(save, boxes);
@@ -489,6 +551,7 @@ void vol3_campaign_reset_other_daily(EventWork *live)
 }
 
 static bool sRedSavePending;
+static bool sBadEndingErasePending;
 static bool sReturnToTitle;
 static u16 sSaveFailedZone; /* 0 unless the last ending save failed there */
 
@@ -511,27 +574,46 @@ static GameEventReturnCode final_save(GameEvent *event, u32 *state, void *data)
     GameData *gameData = GSYS_GetGameData(gsys);
     (void)data;
     if (*state == 0) {
-        GameData_StartSave(gameData);
+        /* Fade smoothly to black ONCE before saving so the scene never flashes back before Title Screen. */
+        GFL_SoundBGMFadeOut(30);
+        GameEvent_ChainNext(event, CallFieldMapEntranceOutTransitionDefault(
+            gsys, GSYS_GetField(gsys), FIELD_TRANSITION_FADE_BLACK, 0));
         *state = 1;
         return GAMEEVENT_CONTINUE;
     }
     if (*state == 1) {
-        int result = GameData_UpdateSave(gameData);
-        if (result == SAVE_RESULT_NG) {
-            sRedSavePending = true;
-            sSaveFailedZone = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
-            vol3_ui_queue_announcement(SEQ_ME_KEYITEM, "Save failed.", "The game will try again when\nyou leave this area.");
-            return GAMEEVENT_DONE;
+        GFL_SoundBGMStopImmediate();
+        if (vol3_save_get_campaign_stage() == VOL3_STAGE_TRUE_ENDING) {
+            vol3_prepare_true_ending_continue_spawn(gsys, gameData);
         }
-        if (result != SAVE_RESULT_OK) return GAMEEVENT_CONTINUE;
-        sReturnToTitle = true;
-        GFL_SoundBGMFadeOut(30);
-        GameEvent_ChainNext(event, CallFieldMapEntranceOutTransitionDefault(
-            gsys, GSYS_GetField(gsys), FIELD_TRANSITION_FADE_BLACK, 0));
+        GameData_StartSave(gameData);
         *state = 2;
         return GAMEEVENT_CONTINUE;
     }
     if (*state == 2) {
+        int result = SAVE_RESULT_CONTINUE;
+        /* Step up to 32 RAM-batched flash chunks per tick so the 2 MiB ending save finishes in ~0.5s. */
+        for (int step = 0; step < 32; ++step) {
+            if (GFL_SoundIsLoadThreadRunning() == TRUE) {
+                return GAMEEVENT_CONTINUE;
+            }
+            result = GameData_UpdateSave(gameData);
+            if (result == SAVE_RESULT_OK || result == SAVE_RESULT_NG) {
+                break;
+            }
+        }
+        if (result == SAVE_RESULT_NG) {
+            NitroPort_Log("[vol3] final_save failed (SAVE_RESULT_NG)\n");
+            sRedSavePending = true;
+            sSaveFailedZone = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
+            GameEvent_ChainNext(event, CallFieldMapEntranceInTransition(
+                gsys, GSYS_GetField(gsys), FIELD_TRANSITION_FADE_BLACK, 0, 1, 0, 0));
+            vol3_ui_queue_announcement(SEQ_ME_KEYITEM, "Save failed.", "The game will try again when\nyou leave this area.");
+            return GAMEEVENT_DONE;
+        }
+        if (result != SAVE_RESULT_OK) return GAMEEVENT_CONTINUE;
+        NitroPort_Log("[vol3] final_save complete on black -> closing field to Title Screen\n");
+        sReturnToTitle = true;
         GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, GSYS_GetField(gsys)));
         *state = 3;
         return GAMEEVENT_CONTINUE;
@@ -539,8 +621,66 @@ static GameEventReturnCode final_save(GameEvent *event, u32 *state, void *data)
     return GAMEEVENT_DONE;
 }
 
+static GameEventReturnCode bad_ending_erase(GameEvent *event, u32 *state, void *data)
+{
+    GameSystem *gsys = GameEvent_GetGameSystem(event);
+    GameData *gameData = GSYS_GetGameData(gsys);
+    (void)data;
+    if (*state == 0) {
+        /* Fade cleanly to black once with zero flash back. */
+        GFL_SoundBGMFadeOut(30);
+        GameEvent_ChainNext(event, CallFieldMapEntranceOutTransitionDefault(
+            gsys, GSYS_GetField(gsys), FIELD_TRANSITION_FADE_BLACK, 0));
+        *state = 1;
+        return GAMEEVENT_CONTINUE;
+    }
+    if (*state == 1) {
+        GFL_SoundBGMStopImmediate();
+        SaveControl *save = (gameData != NULL) ? GameData_GetSaveControl(gameData) : NULL;
+        if (save != NULL) {
+            SaveControl_Erase(save);
+            /* SaveControl_Erase only clears SaveData->dataExists; reset SaveControl's
+             * cached flags too since we return to Title Screen without OS_ResetSystem. */
+            save->dataExists = FALSE;
+            save->newGame = TRUE;
+            save->loadNotClean = TRUE;
+            save->wasIntroSave = FALSE;
+            save->errors = 0;
+        }
+        vol3_save_reset_all();
+        NitroPort_Log("[vol3] Return #2 bad ending: entire 2 MiB save erased -> returning to Title Screen\n");
+        sReturnToTitle = true;
+        GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, GSYS_GetField(gsys)));
+        *state = 2;
+        return GAMEEVENT_CONTINUE;
+    }
+    return GAMEEVENT_DONE;
+}
+
+void vol3_campaign_request_final_save(void)
+{
+    sSaveFailedZone = 0;
+    sRedSavePending = true;
+}
+
+void vol3_campaign_request_bad_ending_erase(void)
+{
+    sBadEndingErasePending = true;
+}
+
 void vol3_campaign_check_final_save(GameSystem *gsys, GameData *gameData)
 {
+    if (gameData != NULL && !GSYS_CheckNowEvent(gsys)) {
+        vol3_act3_sync_hms(gameData, true);
+    }
+    if (sBadEndingErasePending && gameData && !GSYS_CheckNowEvent(gsys)) {
+        GameEvent *ev = GameEvent_Create(gsys, NULL, bad_ending_erase, 0);
+        if (ev) {
+            sBadEndingErasePending = false;
+            GSYS_SetNowEvent(gsys, ev);
+        }
+        return;
+    }
     if (!sRedSavePending || !gameData || GSYS_CheckNowEvent(gsys) ||
         SaveControl_IsNewGameOverSave(GameData_GetSaveControl(gameData))) return;
     if (sSaveFailedZone && sSaveFailedZone == PlayerState_GetZoneID(GameData_GetPlayerState(gameData))) return;
@@ -554,7 +694,13 @@ void vol3_campaign_check_final_save(GameSystem *gsys, GameData *gameData)
 
 u16 vol3_campaign_deposit_legacy_box_to_pc(GameData *gameData, BoxSaveAccessor *boxes)
 {
-    if (gameData == NULL || boxes == NULL || vol3_is_bw1_era() || !vol3_legacy_box_has_unclaimed_team()) {
+    return vol3_campaign_deposit_legacy_box_to_pc_ex(gameData, boxes, true);
+}
+
+u16 vol3_campaign_deposit_legacy_box_to_pc_ex(GameData *gameData, BoxSaveAccessor *boxes, bool announce)
+{
+    if (gameData == NULL || boxes == NULL || (vol3_is_bw1_era() && !vol3_save_is_true_ending()) ||
+        !vol3_vault1_is_claimable() || !vol3_legacy_box_has_unclaimed_team()) {
         return 0u;
     }
     u16 deposited = 0u;
@@ -614,22 +760,28 @@ u16 vol3_campaign_deposit_legacy_box_to_pc(GameData *gameData, BoxSaveAccessor *
     }
 
     if (stones_pending) {
-        vol3_ui_queue_announcement(SEQ_ME_ITEM, "Mega Stones remain in the vault.",
-                                   "Make room in your Bag and reopen the PC.");
+        if (announce) {
+            vol3_ui_queue_announcement(SEQ_ME_ITEM, "Some Mega Stones couldn't fit.",
+                                       "Make room in your Bag and\ncheck the PC again.");
+        }
     } else if (all_claimed && (deposited > 0u || vol3_save_get_bw1_mega_stone_count() > 0u)) {
         vol3_legacy_box_mark_claimed();
-        vol3_ui_queue_announcement(
-            SEQ_ME_KEYITEM,
-            "The two Trainers open the\nvault together.",
-            "Check the PC for your team\nand the Bag for Mega Stones!");
-        NitroPort_Log("[vol3] Legacy PC Vault Reunion: restored %u BW1 Pokemon + %u Mega Stones\n",
+        if (announce) {
+            vol3_ui_queue_announcement(
+                SEQ_ME_KEYITEM,
+                "Both Trainers' teams are\ntogether again!",
+                "Check the PC for your Pok\xC3\xA9mon\nand the Bag for Mega Stones.");
+        }
+        NitroPort_Log("[vol3] Legacy PC Reunion: restored %u BW1 Pokemon + %u Mega Stones\n",
                       (unsigned)deposited, (unsigned)vol3_save_get_bw1_mega_stone_count());
     } else if (!all_claimed) {
-        vol3_ui_queue_announcement(
-            SEQ_ME_ITEM,
-            "Your PC Boxes filled up during\nthe Legacy Vault transfer!",
-            "The other Pokemon stay safe\nin the Vault until space opens.");
-        NitroPort_Log("[vol3] Legacy PC Vault partial deposit: %u restored, more remain safely in V3PC\n",
+        if (announce) {
+            vol3_ui_queue_announcement(
+                SEQ_ME_ITEM,
+                "Your PC Boxes filled up before\nevery Pok\xC3\xA9mon arrived.",
+                "The rest stay safe until you\nfree up Box space.");
+        }
+        NitroPort_Log("[vol3] Legacy PC partial deposit: %u restored, more remain safely in V3PC\n",
                       (unsigned)deposited);
     }
     return deposited;
@@ -848,9 +1000,45 @@ void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx)
                   (unsigned)badge_idx, (unsigned)stone);
 }
 
+static uint8_t vol3_count_johto_badges(EventWork *ew)
+{
+    if (ew == NULL) {
+        return 0u;
+    }
+    uint8_t jb = 0u;
+    for (u16 f = 0x3F62u; f <= 0x3F69u; ++f) {
+        if (EventWork_FlagGet(ew, f)) {
+            ++jb;
+        }
+    }
+    return jb;
+}
+
 u32 vol3_get_effective_level_cap(u32 bw2_badge_mask)
 {
     if (!vol3_is_bw1_era()) {
+        uint8_t stage = vol3_save_get_campaign_stage();
+        if (stage >= VOL3_STAGE_ACT3_JOHTO) {
+            if (bb2_battle_get_difficulty_mode() == 0u) {
+                return 0u; /* Easy Mode disables level caps in all acts */
+            }
+            u16 over = bb2_get_level_cap_override();
+            if (over > 99u) {
+                return 0u;
+            }
+            SaveControl *sc = SaveControl_GetInstance();
+            EventWork *ew = (sc != NULL) ? getConstDataBlock(sc) : NULL;
+            uint8_t jb = vol3_count_johto_badges(ew);
+            uint16_t *vr_done = bb2_event_work_get_work_ptr(0x5182u);
+            bool johto_vr_done = (vr_done != NULL && *vr_done != 0u);
+            bool johto_hof_done = (ew != NULL && EventWork_FlagGet(ew, 0x352Bu));
+            bool red_defeated = (ew != NULL && EventWork_FlagGet(ew, VOL3_RED_DEFEATED));
+            u32 cap = vol3_compute_act3_level_cap(stage, jb, johto_vr_done, johto_hof_done, red_defeated);
+            if (over > cap) {
+                cap = over;
+            }
+            return cap;
+        }
         return bb2_get_level_cap(bw2_badge_mask);
     }
     if (bb2_battle_get_difficulty_mode() == 0u) {
@@ -909,16 +1097,117 @@ u32 vol3_apply_level_cap_and_get_level(BattleMon *mon, u32 *expInOut)
 
 BOOL vol3_party_is_level_capped_for_candy(PartyPkm *pkm)
 {
-    if (!vol3_is_bw1_era()) {
-        return bb2_party_is_level_capped_for_candy(pkm);
-    }
     if (pkm == NULL) {
         return FALSE;
     }
-    u32 cap = vol3_get_effective_level_cap(0u);
+    u32 badgeMask = 0u;
+    if (!vol3_is_bw1_era()) {
+        GameData *gd = (GameData *)bb2_get_cached_game_data();
+        if (gd != NULL) {
+            TrainerCardSave *tc = getTrainerCardDataBlkAddress(gd);
+            if (tc != NULL) {
+                badgeMask = ((const u32 *)tc)[1];
+            }
+        }
+    }
+    u32 cap = vol3_get_effective_level_cap(badgeMask);
     if (cap == 0u || cap >= 100u) {
         return FALSE;
     }
     u32 lvl = PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
     return (lvl >= cap) ? TRUE : FALSE;
+}
+
+static bool vol3_copy_u16_name_if_valid(const u16 *src, u16 out_u16[8])
+{
+    if (src == NULL) return false;
+    if (src[0] == 0u || src[0] == 0xFFFFu) return false;
+    size_t i = 0u;
+    for (; i < 7u; ++i) {
+        u16 ch = src[i];
+        if (ch == 0u || ch == 0xFFFFu) break;
+        out_u16[i] = ch;
+    }
+    if (i == 0u) return false;
+    out_u16[i] = 0xFFFFu;
+    return true;
+}
+
+static void vol3_copy_ascii_name_u16(const char *ascii, u16 out_u16[8])
+{
+    size_t i = 0u;
+    for (; i < 7u && ascii[i] != '\0'; ++i) {
+        out_u16[i] = (u16)(u8)ascii[i];
+    }
+    out_u16[i] = 0xFFFFu;
+}
+
+void vol3_campaign_get_protagonist_name_u16(bool hilbert, u16 out_u16[8])
+{
+    extern GameSystem *GSYS_GetActive(void);
+    GameSystem *gsys = GSYS_GetActive();
+    GameData *gd = (gsys != NULL) ? GSYS_GetGameData(gsys) : NULL;
+    PlayerInfo *live = (gd != NULL) ? GetGameDataPlayerInfo(gd) : NULL;
+    const Vol3SaveState *st = vol3_save_get_state();
+    bool live_is_hilbert = vol3_playing_hilbert();
+
+    if (hilbert) {
+        if (live_is_hilbert && live != NULL && vol3_copy_u16_name_if_valid(GetPlayerName(live), out_u16)) {
+            return;
+        }
+        if ((st->header_flags & VOL3_HDR_FLAG_PARTNER) != 0u) {
+            PlayerInfo partner_copy;
+            memcpy(&partner_copy, st->partner, sizeof(partner_copy));
+            if (vol3_copy_u16_name_if_valid(GetPlayerName(&partner_copy), out_u16)) {
+                return;
+            }
+        }
+        if (vol3_copy_u16_name_if_valid(st->bw1_player_name, out_u16)) {
+            return;
+        }
+        vol3_copy_ascii_name_u16("Hilbert", out_u16);
+        return;
+    }
+
+    if (!live_is_hilbert && live != NULL && vol3_copy_u16_name_if_valid(GetPlayerName(live), out_u16)) {
+        return;
+    }
+    if ((st->header_flags & VOL3_HDR_FLAG_PARTNER) != 0u) {
+        PlayerInfo partner_copy;
+        memcpy(&partner_copy, st->partner, sizeof(partner_copy));
+        if (vol3_copy_u16_name_if_valid(GetPlayerName(&partner_copy), out_u16)) {
+            return;
+        }
+    }
+    vol3_copy_ascii_name_u16("Rosa", out_u16);
+}
+
+void vol3_campaign_get_protagonist_name_utf8(bool hilbert, char out_utf8[24])
+{
+    u16 raw[8];
+    vol3_campaign_get_protagonist_name_u16(hilbert, raw);
+    size_t pos = 0u;
+    for (size_t i = 0u; i < 7u && raw[i] != 0u && raw[i] != 0xFFFFu; ++i) {
+        u16 ch = raw[i];
+        if (ch < 0x80u && pos + 1u < 24u) {
+            out_utf8[pos++] = (char)ch;
+        } else if (ch < 0x800u && pos + 2u < 24u) {
+            out_utf8[pos++] = (char)(0xC0u | (ch >> 6));
+            out_utf8[pos++] = (char)(0x80u | (ch & 0x3Fu));
+        }
+    }
+    out_utf8[pos] = '\0';
+    if (pos == 0u) {
+        strcpy(out_utf8, hilbert ? "Hilbert" : "Rosa");
+    }
+}
+
+void vol3_campaign_fill_wordset_slot(WordSet *wordSet, u32 index)
+{
+    if (wordSet == NULL || (index != 6u && index != 7u)) {
+        return;
+    }
+    u16 name[8];
+    vol3_campaign_get_protagonist_name_u16(index == 6u, name);
+    GFL_WordSetLoadString(wordSet, index, name);
 }

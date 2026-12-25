@@ -14,27 +14,19 @@ class Guest:
     lines: tuple[str, str, str]
 
 
-# The four unused trainer slots immediately before the relocated trainer bank.
+# Lore-grounded Act I visitors only: each adult Gym Leader has an explicit,
+# in-character reason to visit that exact Unova landmark (Valerie from Kalos for
+# Elesa's Nimbasa show; Clemont from Lumiose City to study Chargestone Cave).
 GUESTS = {
-    1340: Guest("Tierno", 820, 8321, 319, 752, 634, (
-        "I'm Tierno! Can you keep up with\nmy dance team?",
-        "Whoa! I missed a step!",
-        "Spinda never dances the same way\ntwice. I love that!",
-    )),
-    1341: Guest("Valerie", 823, 8323, 158, 47, 39, (
-        "See the patterns in the sand?\nMy Sylveon made those.",
+    1341: Guest("Valerie", 823, 8323, 385, 15, 32, (
+        "I came from Kalos for Elesa's show,\nthen wandered into this quiet wood.",
         "Such graceful footwork!",
-        "I think I'll sew that pattern\ninto my next dress.",
+        "The light through these leaves will\nmake a lovely pattern for a gown.",
     )),
-    1342: Guest("Clemont", 868, 8331, 331, 138, 377, (
-        "I'm measuring how much power\nHeliolisk can store. Care to help?",
+    1342: Guest("Clemont", 868, 8331, 331, 121, 365, (
+        "I traveled from Lumiose City to\nstudy Chargestone Cave's current!",
         "My meter went off the scale!",
-        "Next time I'll bring a bigger meter.",
-    )),
-    1343: Guest("Korrina", 869, 8329, 337, 111, 250, (
-        "I left my skates at the foot of\nthe hill. Let's train together!",
-        "You knocked me off balance!",
-        "Hawlucha can land on a rail.\nI'm still working on it!",
+        "Even back in Kalos, I've never\nseen magnetic stones like these.",
     )),
 }
 

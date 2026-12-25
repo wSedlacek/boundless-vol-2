@@ -38,7 +38,9 @@ def lookout_script(raw: bytes) -> bytes:
 
 def lookout_dialogue(raw: bytes) -> bytes:
     return patch_gen5_dialogue_table(raw, {
-        48: "Bianca: And here's your Pokédex!\\nIt used to belong to a friend of mine.[PAGE]"
-            "We traveled all over Unova together.\\nThat's why some pages are filled in![PAGE]"
-            "I wonder what you'll add to it!",
+        48: "Bianca: And here's your very own\nPokédex![PAGE]"
+            "Prof. Juniper tuned up an old one\nfrom a close friend of mine two[SCROLL]"
+            "years ago![PAGE]"
+            "Mind the little scratch on the\ncorner! He dropped it in caves.[PAGE]"
+            "Go add your own journey right\nalongside his!",
     })

@@ -15,7 +15,7 @@ description: >-
 ## Quick Health Check
 
 ```sh
-# Check .venv, LLVM/clang, xdelta3, vanilla ROMs, libretro core, handoff.json & the native 3DS toolchain
+# Check proto/uv + CPython, LLVM/clang, xdelta3, vanilla ROMs, libretro core, handoff.json & the native 3DS toolchain
 make doctor
 ```
 
@@ -57,7 +57,7 @@ make release-web-local        # also replaces chunks in web/public/patcher/relea
 ## Granular Targets
 
 ```sh
-make setup             # Create .venv with the Python dependencies
+make setup             # Warm the uv + pinned CPython dependency cache (no .venv)
 make base-roms         # Patch local vanilla Black 2 & White 2 -> roms/boundless_black2.nds
 make payload           # Compile nds/payload + nds/overlays + shared -> build/nds/*.bin
 make rom               # Build Vol. I ROM (build/nds/bb2_vol1.nds)

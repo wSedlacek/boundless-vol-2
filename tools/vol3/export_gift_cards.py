@@ -97,7 +97,7 @@ def export_cards(lut, decode_trade, render_trade, render_gift, render_choice, st
                             nature=nature, ability_tip=synergy, matchups=matchup))
     cards['v3-aspertia'] = render_choice('v3-aspertia', options, starter_location='Aspertia Lookout',
         title='Choose Your Partner at Aspertia Lookout', anchor='gift-choice-unova-starter',
-        hint='Bianca brings three partners from Johto, Hoenn and Kalos. The Pokédex belonged to her friend, so you’ll find some pages already filled in.')
+        hint='Bianca brings three partners from Johto, Hoenn and Kalos, along with your own brand-new Pokédex from Professor Juniper’s lab.')
     target = ROOT / 'web/src/lib/vol3-gifts.json'
     target.write_text(json.dumps(cards, ensure_ascii=False, indent=2) + '\n')
     print(f'Wrote {len(cards)} cards to {target}')

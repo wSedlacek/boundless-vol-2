@@ -29,7 +29,7 @@ make test-vol2
 make vol2 verify-vol2 handoff
 
 # Regenerate player-facing Markdown guides in docs/vol2/ and verify docs
-PYTHONPATH=. .venv/bin/python3 tools/vol2/generate_vol2_docs.py
+PYTHONPATH=. uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/vol2/generate_vol2_docs.py
 # After rebuilding the ROM and guide, verify all forms and milestone windows.
 make verify-docs audit-progression
 ```
@@ -43,8 +43,8 @@ Act I has its own specs. Acts II and III overlay Vol. II, so check Vol. III afte
 make validate-vol3
 
 # Refresh the guide's trilogy data in web/src/lib/
-PYTHONPATH=. .venv/bin/python3 tools/vol3/export_teams.py
-PYTHONPATH=. .venv/bin/python3 tools/vol3/export_vol3_guide_data.py
+PYTHONPATH=. uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/vol3/export_teams.py
+PYTHONPATH=. uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/vol3/export_vol3_guide_data.py
 
 # Rebuild the game
 make 3ds-vol3

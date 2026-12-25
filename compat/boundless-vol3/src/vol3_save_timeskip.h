@@ -25,6 +25,7 @@ extern "C" {
  *   0x0FC000..0x0FDFFF : V3BW Metadata Slot A (8 KiB, SHA-256 + commit marker)
  *   0x0FE000..0x0FFFFF : V3BW Metadata Slot B (8 KiB, SHA-256 + commit marker)
  *   0x100000..0x13FFFF : V3PC Full Legacy PC Vault Slot A (256 KiB, up to 1208 BoxPkm)
+ *                        (0x130000..0x130FFF: Act I Pokédex Snapshot, 0x131000..0x131FFF: Act II Pokédex Snapshot)
  *   0x140000..0x17FFFF : V3PC Full Legacy PC Vault Slot B (256 KiB)
  *   0x180000..0x1FFFFF : Rosa during memories (digest at 0x1FFFE0)
  */
@@ -43,6 +44,22 @@ extern "C" {
 #define VOL3_VAULT_COMMIT_OFFSET    0x03FFF0u
 #define VOL3_VAULT_HEADER_SIZE      64u
 
+/* Separate Act I & Act II Pokédex snapshots in Vault Slot A's unused headroom (0x128200..0x13FFEF). */
+#define VOL3_DEX_SLOT_ACT1          0u
+#define VOL3_DEX_SLOT_ACT2          1u
+#define VOL3_DEX_SLOT_COUNT         2u
+#define VOL3_DEX_SLOT_ACT1_OFFSET   0x130000u
+#define VOL3_DEX_SLOT_ACT2_OFFSET   0x131000u
+#define VOL3_DEX_SNAPSHOT_SLOT_SIZE 0x001000u
+#define VOL3_DEX_HEADER_SIZE        64u
+#define VOL3_DEX_MAX_PAYLOAD_SIZE   (VOL3_DEX_SNAPSHOT_SLOT_SIZE - VOL3_DEX_HEADER_SIZE)
+#define VOL3_STOCK_DEX_BYTES        0x04DCu
+
+/* Bit flags stored in Vol3SaveState.dex_snapshot_flags. */
+#define VOL3_DEX_FLAG_ACT1_SAVED     (1u << 0)
+#define VOL3_DEX_FLAG_ACT2_SAVED     (1u << 1)
+#define VOL3_DEX_FLAG_HILBERT_ACTIVE (1u << 2)
+
 /* Header progression bit flags stored in Vol3SaveState.header_flags (zero ABI change). */
 #define VOL3_HDR_FLAG_BW1_E4_CLEARED    (1u << 0)
 #define VOL3_HDR_FLAG_BW1_LIBERTY_PASS  (1u << 1)
@@ -55,19 +72,52 @@ extern "C" {
 /* Trainer 834's defeat flag. 0x0AFA only hides Red until midnight. */
 #define VOL3_RED_DEFEATED 0x3211u
 #define VOL3_HDR_FLAG_IRIS_CLEARED (1u << 7)
+/* Act II dragon version (Black 2 / Black Kyurem vs. White 2 / White Kyurem) in header_flags bits 10..11.
+ * Order 1 derives from Act I's 0x41F0 choice; Order 2 rolls a 50/50 coin flip at game creation. */
+#define VOL3_HDR_ACT2_DRAGON_SHIFT      10u
+#define VOL3_HDR_ACT2_DRAGON_MASK       (0x3u << VOL3_HDR_ACT2_DRAGON_SHIFT)
+
+enum Vol3Act2DragonVersion {
+    VOL3_ACT2_DRAGON_UNSET  = 0,
+    VOL3_ACT2_DRAGON_BLACK2 = 1, /* Black Kyurem / Zekrom (matches Act I Truth) */
+    VOL3_ACT2_DRAGON_WHITE2 = 2  /* White Kyurem / Reshiram (matches Act I Ideals) */
+};
 
 enum Vol3Scene {
     VOL3_SCENE_NONE,
     VOL3_SCENE_TWO_YEARS_LATER,
     VOL3_SCENE_MEMORIES,
     VOL3_SCENE_RETURN,
-    VOL3_SCENE_MEETING
+    VOL3_SCENE_MEETING,
+    VOL3_SCENE_ACT3_WAKE
+};
+
+enum Vol3CampaignStage {
+    VOL3_STAGE_ACT1 = 0,
+    VOL3_STAGE_ACT2 = 1,
+    VOL3_STAGE_ACT2_FRACTURED = 2,
+    VOL3_STAGE_ACT3_JOHTO = 3,
+    VOL3_STAGE_ACT3_HILBERT_FOUND = 4,
+    VOL3_STAGE_RETURN1_CLEARED = 5,
+    VOL3_STAGE_TRUE_ENDING = 6
+};
+
+enum Vol3IdeologyChoice {
+    VOL3_IDEOLOGY_UNSET = 0,
+    VOL3_IDEOLOGY_TRUTH = 1,
+    VOL3_IDEOLOGY_IDEALS = 2,
+    VOL3_IDEOLOGY_NEGATED = 3
 };
 
 void vol3_save_after_iris(void);
 bool vol3_save_take_reunion(void);
 bool vol3_checkpoint_campaign(void *data, uint32_t size, bool restore);
+bool vol3_checkpoint_snapshot_rosa(void *data, uint32_t size);
+void vol3_checkpoint_reset_ext_for_bw1(void);
+uint32_t vol3_checkpoint_extra_size(void);
 bool vol3_rosa_checkpoint(void *data, uint32_t size, void *extra, uint32_t extra_size, bool restore);
+bool vol3_rosa_checkpoint_verify(uint32_t size, uint32_t extra_size);
+bool vol3_rosa_checkpoint_read_slice(uint32_t offset, void *dst, uint32_t len);
 
 #define VOL3_HDR_FLAG_E4_ALL_MASK       (VOL3_HDR_FLAG_E4_SHAUNTAL | VOL3_HDR_FLAG_E4_GRIMSLEY | \
                                          VOL3_HDR_FLAG_E4_MARSHAL | VOL3_HDR_FLAG_E4_CAITLIN)
@@ -87,6 +137,11 @@ typedef struct {
     uint8_t  bw1_mega_ring_claimed;                             /* 1 after Relic Castle Ancient Key Stone */
     uint16_t bw1_player_name[VOL3_PLAYER_NAME_MAX];             /* UTF-16LE Gen 5 name */
     uint32_t memory_link_flags;                                 /* Unlocked Memory Link events */
+    /* Occupies the 4-byte alignment gap before caught_statics (offset 60..63); preserves sha256 offset 2948. */
+    uint8_t  campaign_stage;                                    /* Vol3CampaignStage (0..6) */
+    uint8_t  bw1_ideology_choice;                               /* Vol3IdeologyChoice (0..3) */
+    uint8_t  act2_fracture_vault_active;                        /* 1 while Rosa's Act II team is vaulted */
+    uint8_t  dex_snapshot_flags;                                /* VOL3_DEX_FLAG_* bitmask */
     uint64_t caught_statics;                                    /* Cross-era deduplicated static bitmask */
     uint8_t  bw1_mega_stone_count;                              /* Vaulted BW1 Mega Stones (0..16) */
     uint8_t  vault_unlocked;                                    /* 1 after BW2 Champion Iris Reunion */
@@ -122,6 +177,17 @@ typedef struct {
     uint8_t  pad[8];
 } Vol3VaultHeader;
 
+typedef struct {
+    uint8_t  magic[4];      /* "V3DX" */
+    uint16_t version;       /* 1 */
+    uint8_t  slot_id;       /* VOL3_DEX_SLOT_ACT1 or VOL3_DEX_SLOT_ACT2 */
+    uint8_t  reserved_u8;
+    uint32_t payload_size;  /* Snapshot byte count (0x4DC for stock PokemonDexSave) */
+    uint32_t reserved_u32;
+    uint8_t  sha256[32];    /* SHA-256 over payload_size bytes */
+    uint8_t  pad[16];
+} Vol3DexSnapshotHeader;
+
 typedef bool (*Vol3FlashReadFn)(uint32_t addr, void *dst, uint32_t len);
 typedef bool (*Vol3FlashWriteFn)(uint32_t addr, const void *src, uint32_t len);
 
@@ -149,6 +215,37 @@ Vol3FlashWriteFn vol3_save_get_flash_write(void);
 uint8_t vol3_get_active_era(void);
 void vol3_set_active_era(uint8_t era);
 bool vol3_is_bw1_era(void);
+
+/* Vol. III Story State Machine, Act I Truth/Ideals choice, and Option A cap helper. */
+uint8_t vol3_save_get_campaign_stage(void);
+void vol3_save_set_campaign_stage(uint8_t stage);
+uint8_t vol3_save_get_ideology_choice(void);
+void vol3_save_set_ideology_choice(uint8_t choice);
+void vol3_sync_bw1_ideology_from_work(uint16_t val);
+bool vol3_save_is_act2_fracture_vault_active(void);
+void vol3_save_set_act2_fracture_vault_active(bool active);
+uint8_t vol3_save_get_dex_snapshot_flags(void);
+void vol3_save_set_hilbert_dex_active(bool active);
+uint8_t vol3_save_get_act2_dragon_version(void);
+void vol3_save_set_act2_dragon_version(uint8_t version);
+uint8_t vol3_save_roll_act2_dragon_coinflip(uint32_t entropy);
+bool vol3_save_has_dragon_paradox(void);
+void vol3_save_set_pending_scene(uint8_t scene);
+bool vol3_save_is_act3_fresh_johto(void);
+bool vol3_save_is_true_ending(void);
+uint16_t vol3_save_get_story_action_result(void);
+void vol3_save_set_story_action_result(uint16_t result);
+void vol3_save_request_vault_claim(void);
+bool vol3_can_cross_era_to_zone(uint16_t zone);
+uint16_t vol3_story_work_id_from_ptr(const uint16_t *ptr);
+uint32_t vol3_compute_act3_level_cap(uint8_t campaign_stage, uint8_t johto_badges,
+                                     bool johto_vr_done, bool johto_hof_done, bool red_defeated);
+
+/* Separate Act I & Act II Pokédex snapshots in 2 MiB flash (0x130000..0x131FFF). */
+bool vol3_dex_snapshot_save(uint8_t slot_id, const void *dex_buf, uint32_t dex_size);
+bool vol3_dex_snapshot_load(uint8_t slot_id, void *dex_buf, uint32_t dex_size);
+bool vol3_dex_snapshot_exists(uint8_t slot_id);
+bool vol3_dex_merge_into(void *dst_dex_buf, const void *src_dex_buf, uint32_t dex_size);
 
 bool vol3_save_is_bw2_intro_pending(void);
 void vol3_save_clear_bw2_intro_pending(void);
@@ -184,6 +281,8 @@ uint8_t vol3_bw1_badge_count(void);
 
 const Vol3SaveState *vol3_save_get_state(void);
 bool vol3_reunited(void);
+bool vol3_can_switch_trainer(void);
+bool vol3_vault1_is_claimable(void);
 bool vol3_playing_hilbert(void);
 void vol3_set_partner(const void *info);
 void vol3_swap_partner(void *info);

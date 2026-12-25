@@ -1,0 +1,103 @@
+{
+  "scene_id": "S1-02",
+  "title": "Accumula Plaza — Truth or Ideals",
+  "summary": "Immediately after N's canonical post-battle line txt[29] in Accumula Plaza, N halts mid-turn with '...', notices Hilbert's starter's unwavering voice, asks whether Hilbert puts faith in Truth or Ideals (writing 1 or 2 to work 0x41F0), and remarks quietly that Hilbert's Pokémon answered before Hilbert even nodded—almost like it had heard that choice before—before executing his unmodified exit into Cheren's vanilla txt[30].",
+  "modification_plan": {
+    "narrative_purpose": "Plant the Act I Truth-or-Ideals choice (D03 / F01, which also assigns Reshiram vs. Zekrom across Act I & II) and the subtle Pokémon echo (F02) inside N's real Accumula Plaza encounter—without disturbing Ghetsis's rally, Cheren's reactions, N's battle, or N's departure.",
+    "scope": "minimal_insertion",
+    "anchor_description": "Immediately after N's canonical post-battle line txt[29] (@0x0D0F) in BW1 scr=794, directly before N's unmodified north/west exit walk into Cheren's txt[30] (@0x0D39).",
+    "preserved_elements": [
+      "Ghetsis's entire Accumula Plaza speech (txt[1..20]) and crowd reactions (txt[21..22])",
+      "N's introduction, Cheren's 'you talk too fast', and N's Pokédex critique (txt[23..28])",
+      "The battle with N (tr=64 @0x0CE4) and N's post-battle declaration (txt[29] @0x0D0F)",
+      "N's canonical north/west plaza exit and Cheren's post-scene reaction (txt[30] @0x0D39)",
+      "All existing Accumula Plaza actor coordinates and blocking; zero Narrator black boxes"
+    ]
+  },
+  "director_plan": {
+    "zone_id": 1677,
+    "era": "bw1",
+    "backdrop_summary": "Lower Accumula cobblestone square (x=785..788, y=0) east of the stone steps (x=784) leading up to Ghetsis's empty raised speech terrace (x=778..783, y=16). Canonical positions preserved untouched.",
+    "proximity_notes": "Keep canonical face-to-face proximity on the cobblestones after tr=64; zero extra footsteps so N's unmodified exit path runs cleanly. Subtle '...' emote on N after txt[29] closes.",
+    "actors": {
+      "hilbert": {
+        "x": 785,
+        "z": 655,
+        "dir": "UP",
+        "preserved": true
+      },
+      "n": {
+        "uid": 11,
+        "x": 785,
+        "z": 654,
+        "dir": "DOWN",
+        "preserved": true
+      },
+      "cheren": {
+        "uid": 10,
+        "x": 785,
+        "z": 658,
+        "dir": "UP",
+        "preserved": true
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "emote",
+      "actor": "n",
+      "actor_uid": 11,
+      "emote": "MOV_ELLIPSIS",
+      "edit_op": "insert_after",
+      "target_msg_id": 29,
+      "note": "Brief ~15-20f pause after txt[29] closes as N halts mid-turn catching the starter's voice."
+    },
+    {
+      "kind": "dialogue",
+      "speaker": "n",
+      "actor_uid": 11,
+      "edit_op": "insert_after",
+      "target_msg_id": 29,
+      "text": "N: ...Wait. Your Pokémon...\nEven after a battle, its voice[SCROLL]hasn't changed at all. ...Odd.[PAGE]Tell me... If you were going to\nchange this world, what would[SCROLL]you put your faith in?[PAGE]The truth of how it really is...\nOr ideals of what it ought to be?"
+    },
+    {
+      "kind": "choice",
+      "options": [
+        "Truth",
+        "Ideals"
+      ],
+      "writes_work": "0x41F0",
+      "edit_op": "insert_after",
+      "target_msg_id": 29,
+      "hilbert_physical": {
+        "truth": "Returns N's gaze steadily, taps Pokédex, gives one sharp grounded nod.",
+        "ideals": "Glances toward open road beyond Accumula Plaza, gives bright unshaken nod."
+      }
+    },
+    {
+      "kind": "dialogue",
+      "speaker": "n",
+      "actor_uid": 11,
+      "branch_group": "post_choice_reply",
+      "branch": "truth",
+      "edit_op": "insert_after",
+      "target_msg_id": 29,
+      "text": "...Truth? Good. Then don't look\naway from what Poké Balls do.[PAGE]Your Pokémon answered the same\nway a moment before you did...[PAGE]Almost like it's heard that\nchoice from you before.[PAGE]Show me a truth strong enough to\nstand against my dream."
+    },
+    {
+      "kind": "dialogue",
+      "speaker": "n",
+      "actor_uid": 11,
+      "branch_group": "post_choice_reply",
+      "branch": "ideals",
+      "edit_op": "insert_after",
+      "target_msg_id": 29,
+      "text": "...Ideals? You think you can\nreshape this world too?[PAGE]Your Pokémon echoed that same\nanswer a moment before you did...[PAGE]Almost like it's heard that\nchoice from you before.[PAGE]Let's see if your ideal survives\nthe truth waiting ahead."
+    }
+  ],
+  "character_updates": {
+    "n": "Unsettled and fascinated that Hilbert's Pokémon stays completely devoted even after a battle—and somehow echoed his answer before he even nodded, as if it already knew his mind by heart. Heading down Unova's roads to listen to more Pokémon and work out the formula behind that bond.",
+    "hilbert": "Left with a strange chill—unlike Ghetsis's polished speech, N genuinely believed he could hear Pokémon and seemed startled when Hilbert's partner stood by him without hesitation. Checks his partner's Poké Ball once, steadies his cap, and heads down Route 2 after Cheren toward Striaton City.",
+    "cheren": "Found N's rapid-fire talk and bizarre Truth-or-Ideals question unsettling even after brushing it off aloud in txt[30]. Headed straight for Route 2 and Striaton City to train, fill the Pokédex, and earn his first Gym Badge."
+  }
+}

@@ -1,56 +1,309 @@
 {
   "schema": 1,
-  "description": "Boundless Vol. 3 Fixed Point 1: Unified 3-Act Level Cap & Reunion Curve across Act I (BW1 Unova), Act II (BW2 Unova 2 Years Later), and Act III (Johto & Mt. Silver).",
+  "description": "Boundless Vol. 3 Fixed Point 1: Option A ('Triple Convergence') 3-Act Level Cap & Reunion Curve across Act I (BW1 Unova), Act II (BW2 Unova 2 Years Later), Act III (Fresh-Start Johto & Return #1 Giant Chasm), and Postgame (BW2 League, BW1 Postgame, Indigo Plateau & Mt. Silver).",
   "acts": {
     "act1_bw1_unova": {
       "era": "bw1",
       "protagonist": "Hilbert",
       "start_level": 5,
       "climax_cap": 58,
-      "bw1_badge_caps": [15, 21, 25, 30, 35, 40, 44, 48, 55],
+      "bw1_badge_caps": [
+        15,
+        21,
+        25,
+        30,
+        35,
+        40,
+        44,
+        48,
+        55
+      ],
       "bw1_climax_cap": 58,
       "bw1_postgame_cap": 75,
       "windows": [
-        { "key": "bw1_0", "badges": 0, "cap": 15, "party_size_normal": 3, "party_size_challenge": 4, "boss": "Striaton Trio (Cilan/Chili/Cress)", "trainer_ids": [11, 12, 13] },
-        { "key": "bw1_1", "badges": 1, "cap": 21, "party_size_normal": 3, "party_size_challenge": 4, "boss": "Leader Lenora", "trainer_ids": [21] },
-        { "key": "bw1_2", "badges": 2, "cap": 25, "party_size_normal": 4, "party_size_challenge": 5, "boss": "Leader Burgh (BW1)", "trainer_ids": [22] },
-        { "key": "bw1_3", "badges": 3, "cap": 30, "party_size_normal": 4, "party_size_challenge": 5, "boss": "Leader Elesa (BW1)", "trainer_ids": [23] },
-        { "key": "bw1_4", "badges": 4, "cap": 35, "party_size_normal": 5, "party_size_challenge": 6, "boss": "Leader Clay (BW1)", "trainer_ids": [24] },
-        { "key": "bw1_5", "badges": 5, "cap": 40, "party_size_normal": 5, "party_size_challenge": 6, "boss": "Leader Skyla (BW1)", "trainer_ids": [25] },
-        { "key": "bw1_6", "badges": 6, "cap": 44, "party_size_normal": 5, "party_size_challenge": 6, "boss": "Leader Brycen", "trainer_ids": [131] },
-        { "key": "bw1_7", "badges": 7, "cap": 48, "party_size_normal": 6, "party_size_challenge": 6, "boss": "Leader Drayden / Iris (BW1)", "trainer_ids": [132, 133] },
-        { "key": "bw1_8a", "badges": 8, "cap": 55, "party_size_normal": 5, "party_size_challenge": 6, "boss": "BW1 Elite Four (Shauntal/Grimsley/Marshal/Caitlin)", "trainer_ids": [228, 229, 230, 231] },
-        { "key": "bw1_8b", "badges": 8, "cap": 58, "party_size_normal": 6, "party_size_challenge": 6, "boss": "N & Ghetsis (N's Castle Climax)", "trainer_ids": [586, 587, 232] }
+        {
+          "key": "bw1_0",
+          "badges": 0,
+          "cap": 15,
+          "party_size_normal": 3,
+          "party_size_challenge": 4,
+          "boss": "Striaton Trio (Cilan/Chili/Cress)",
+          "trainer_ids": [
+            11,
+            12,
+            13
+          ]
+        },
+        {
+          "key": "bw1_1",
+          "badges": 1,
+          "cap": 21,
+          "party_size_normal": 3,
+          "party_size_challenge": 4,
+          "boss": "Leader Lenora",
+          "trainer_ids": [
+            21
+          ]
+        },
+        {
+          "key": "bw1_2",
+          "badges": 2,
+          "cap": 25,
+          "party_size_normal": 4,
+          "party_size_challenge": 5,
+          "boss": "Leader Burgh (BW1)",
+          "trainer_ids": [
+            22
+          ]
+        },
+        {
+          "key": "bw1_3",
+          "badges": 3,
+          "cap": 30,
+          "party_size_normal": 4,
+          "party_size_challenge": 5,
+          "boss": "Leader Elesa (BW1)",
+          "trainer_ids": [
+            23
+          ]
+        },
+        {
+          "key": "bw1_4",
+          "badges": 4,
+          "cap": 35,
+          "party_size_normal": 5,
+          "party_size_challenge": 6,
+          "boss": "Leader Clay (BW1)",
+          "trainer_ids": [
+            24
+          ]
+        },
+        {
+          "key": "bw1_5",
+          "badges": 5,
+          "cap": 40,
+          "party_size_normal": 5,
+          "party_size_challenge": 6,
+          "boss": "Leader Skyla (BW1)",
+          "trainer_ids": [
+            25
+          ]
+        },
+        {
+          "key": "bw1_6",
+          "badges": 6,
+          "cap": 44,
+          "party_size_normal": 5,
+          "party_size_challenge": 6,
+          "boss": "Leader Brycen",
+          "trainer_ids": [
+            131
+          ]
+        },
+        {
+          "key": "bw1_7",
+          "badges": 7,
+          "cap": 48,
+          "party_size_normal": 6,
+          "party_size_challenge": 6,
+          "boss": "Leader Drayden / Iris (BW1)",
+          "trainer_ids": [
+            132,
+            133
+          ]
+        },
+        {
+          "key": "bw1_8a",
+          "badges": 8,
+          "cap": 55,
+          "party_size_normal": 5,
+          "party_size_challenge": 6,
+          "boss": "BW1 Elite Four (Shauntal/Grimsley/Marshal/Caitlin)",
+          "trainer_ids": [
+            228,
+            229,
+            230,
+            231
+          ]
+        },
+        {
+          "key": "bw1_8b",
+          "badges": 8,
+          "cap": 58,
+          "party_size_normal": 6,
+          "party_size_challenge": 6,
+          "boss": "N & Ghetsis (N's Castle Climax)",
+          "trainer_ids": [
+            586,
+            587,
+            232
+          ]
+        }
       ]
     },
     "timeskip_transition": {
-      "vault_policy": "Seal entire BW1 Party (up to 6 mons) + all occupied BW1 PC Boxes into the native 2 MiB save.sav Legacy Vault; preserve unified Pokedex, Config, and Nuzlocke settings; reset active Party, active PC, BW2 story flags, Bag, and Cash (3000) for Nate/Rosa Lv 5 start.",
-      "reunion_trigger": "Defeat BW2 Champion Iris (Cap 62) -> unlock Legacy Vault into PC + merge BW1 Mega Stones before sailing to Olivine City (Cap 66).",
-      "reunion_level_delta": "BW1 HoF team (~Lv 56-58) enters Johto (Cap 66) within 4 levels of BW2 Champions (Lv 62)."
+      "vault_policy": "Act I -> Act II seals Hilbert's BW1 Party (up to 6 mons) + all occupied BW1 PC Boxes into Vault #1 in the native 2 MiB save.sav while preserving Hilbert's Act I Pokedex separately; Rosa starts fresh at Lv 5 with her own blank Act II Pokedex, fresh Party, active PC, Bag, and Cash (3000) under Memory Link. Act II -> Act III (Giant Chasm Fracture) seals Rosa's Act II roster and Act II Pokedex into Vault #2, launching Fresh-Start Johto at Lv 5 with Hilbert's real Act I Pokedex in hand.",
+      "reunion_trigger": "Earn all 8 Johto Badges (Cap 55) -> Return #1 at Giant Chasm (Cap 57) reconciles Vault #1, Vault #2, and the separated Act I & Act II Pokedexes for the True Ending / Postgame ladder (Champion Iris Cap 62 -> BW1 Postgame Cap 75 -> Johto Victory Road Cap 82 -> Indigo Plateau Cap 86 -> Mt. Silver Red Cap 95).",
+      "reunion_level_delta": "Triple Convergence: Hilbert's Act I HoF squad (Cap 58), Rosa's Act II Giant Chasm squad (Cap 57), and Rosa's Act III Johto squad (Cap 55 -> 57) converge within 1-3 levels at Return #1 before entering Postgame (Champion Iris Cap 62) together."
     },
     "act2_bw2_unova": {
       "era": "bw2",
       "protagonist": "Rosa",
       "start_level": 5,
-      "climax_cap": 62,
+      "climax_cap": 57,
+      "postgame_league_cap": 62,
       "windows": [
-        { "key": "bw2_0", "badges": 0, "cap": 13, "boss": "Cheren" },
-        { "key": "bw2_1", "badges": 1, "cap": 18, "boss": "Roxie" },
-        { "key": "bw2_2", "badges": 2, "cap": 24, "boss": "Burgh (BW2)" },
-        { "key": "bw2_3", "badges": 3, "cap": 30, "boss": "Elesa (BW2)" },
-        { "key": "bw2_4", "badges": 4, "cap": 35, "boss": "Clay (BW2)" },
-        { "key": "bw2_5", "badges": 5, "cap": 41, "boss": "Skyla (BW2)" },
-        { "key": "bw2_6", "badges": 6, "cap": 47, "boss": "Drayden (BW2)" },
-        { "key": "bw2_7", "badges": 7, "cap": 52, "boss": "Marlon" },
-        { "key": "bw2_8a", "badges": 8, "cap": 57, "boss": "Colress & Ghetsis (BW2)" },
-        { "key": "bw2_8b", "badges": 8, "cap": 62, "boss": "Champion Iris" }
+        {
+          "key": "bw2_0",
+          "badges": 0,
+          "cap": 13,
+          "boss": "Cheren"
+        },
+        {
+          "key": "bw2_1",
+          "badges": 1,
+          "cap": 18,
+          "boss": "Roxie"
+        },
+        {
+          "key": "bw2_2",
+          "badges": 2,
+          "cap": 24,
+          "boss": "Burgh (BW2)"
+        },
+        {
+          "key": "bw2_3",
+          "badges": 3,
+          "cap": 30,
+          "boss": "Elesa (BW2)"
+        },
+        {
+          "key": "bw2_4",
+          "badges": 4,
+          "cap": 35,
+          "boss": "Clay (BW2)"
+        },
+        {
+          "key": "bw2_5",
+          "badges": 5,
+          "cap": 41,
+          "boss": "Skyla (BW2)"
+        },
+        {
+          "key": "bw2_6",
+          "badges": 6,
+          "cap": 47,
+          "boss": "Drayden (BW2)"
+        },
+        {
+          "key": "bw2_7",
+          "badges": 7,
+          "cap": 52,
+          "boss": "Marlon"
+        },
+        {
+          "key": "bw2_8a",
+          "badges": 8,
+          "cap": 57,
+          "boss": "Colress & Ghetsis (Giant Chasm Fracture)"
+        },
+        {
+          "key": "bw2_8b",
+          "badges": 8,
+          "cap": 62,
+          "boss": "Champion Iris (Postgame / Post-Return #1)",
+          "stage": "postgame_post_return_1"
+        }
       ]
     },
     "act3_johto": {
-      "era": "bw2_postgame",
-      "start_cap": 66,
-      "climax_cap": 95,
-      "stage_caps": [66, 68, 70, 72, 74, 76, 78, 80, 87, 90, 95]
+      "era": "johto_fresh_start",
+      "progression_order": "olivine_first",
+      "protagonist": "Rosa (Holding Hilbert's Act I Pokedex)",
+      "act3_starters": [
+        "Grookey",
+        "Fennekin",
+        "Popplio"
+      ],
+      "start_level": 5,
+      "start_cap": 24,
+      "climax_cap": 62,
+      "stage_caps": [
+        24,
+        29,
+        34,
+        39,
+        44,
+        49,
+        54,
+        59,
+        62
+      ],
+      "stages": [
+        {
+          "key": "johto_0",
+          "badges": 0,
+          "cap": 24,
+          "boss": "Leader Chuck (Cianwood Gym)"
+        },
+        {
+          "key": "johto_1",
+          "badges": 1,
+          "cap": 29,
+          "boss": "Leader Jasmine (Olivine Gym)"
+        },
+        {
+          "key": "johto_2",
+          "badges": 2,
+          "cap": 34,
+          "boss": "Leader Morty (Ecruteak Gym)"
+        },
+        {
+          "key": "johto_3",
+          "badges": 3,
+          "cap": 39,
+          "boss": "Leader Falkner (Violet Gym) & Silver #1"
+        },
+        {
+          "key": "johto_4",
+          "badges": 4,
+          "cap": 44,
+          "boss": "Leader Bugsy (Azalea Gym)"
+        },
+        {
+          "key": "johto_5",
+          "badges": 5,
+          "cap": 49,
+          "boss": "Leader Whitney (Goldenrod Gym)"
+        },
+        {
+          "key": "johto_6",
+          "badges": 6,
+          "cap": 54,
+          "boss": "Leader Pryce (Mahogany Gym)"
+        },
+        {
+          "key": "johto_7",
+          "badges": 7,
+          "cap": 59,
+          "boss": "Leader Clair (Blackthorn Gym) & Silver #2"
+        },
+        {
+          "key": "johto_8",
+          "badges": 8,
+          "cap": 62,
+          "boss": "Return #1 (Giant Chasm Convergence)"
+        }
+      ],
+      "postgame_caps": {
+        "bw2_league_iris": 67,
+        "bw1_postgame": 75,
+        "johto_victory_road": 82,
+        "johto_indigo_plateau": 86,
+        "mt_silver_red": 95
+      },
+      "prologue_eastern_unova_cap": 18,
+      "return1_cap": 67
     }
   }
 }

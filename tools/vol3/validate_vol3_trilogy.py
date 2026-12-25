@@ -9,7 +9,7 @@ Verifies all 10 Fixed Points across data/vol3/*.json and compat/boundless-vol3/s
   4. Cross-Era Static Deduplication Parity (statics.json == vol3_save_timeskip.c)
   5. Complete 112-Table BW1 Ecology (<=10 species/route, >=5% floor, 0 Climate Law 10a violations, 9 BW1 Starters, >=50 unique areas)
   6. Act II BW2 Ecological Succession Overlay (13 routes across grass & dark grass, Graveler preserved, >=5% floor)
-  7. Act III Johto Trilogy Retabling (24 routes incl. Perrserker & Cursola) + 24 Vault Reunion Boss Escalations
+  7. Act III Johto Trilogy Retabling (24 Option A Fresh-Start routes incl. Perrserker & Cursola) + 20 Act III Story & Postgame Pinnacle Boss Escalations
   8. 24 Shared BW1 <-> BW2 Unova Ecological Succession Routes (familiar anchors + migrated out + newcomers)
   9. Gen 1-5 family and static source coverage (649/649)
  10. Gen 6-9 and National manifest coverage (376/376 Gen 6-9 = 1,025/1,025 Total!)
@@ -144,6 +144,67 @@ def validate_all() -> list[str]:
         if c_caps != expected_caps:
             errors.append(f"vol3_campaign.c kBw1BadgeCaps {c_caps} != level_curve.json {expected_caps}")
 
+    # Option A ("Triple Convergence") Act III Fresh-Start Johto curve & postgame ladder
+    act3 = lc["acts"]["act3_johto"]
+    expected_act3_caps = [24, 29, 34, 39, 44, 49, 54, 59, 62]
+    expected_act3_starters = ["Grookey", "Fennekin", "Popplio"]
+    expected_olivine_gym_order = [
+        ("Chuck", 24),
+        ("Jasmine", 29),
+        ("Morty", 34),
+        ("Falkner", 39),
+        ("Bugsy", 44),
+        ("Whitney", 49),
+        ("Pryce", 54),
+        ("Clair", 59),
+    ]
+    expected_postgame_caps = {
+        "bw2_league_iris": 67,
+        "bw1_postgame": 75,
+        "johto_victory_road": 82,
+        "johto_indigo_plateau": 86,
+        "mt_silver_red": 95,
+    }
+    if act3.get("start_level") != 5 or act3.get("start_cap") != 24 or act3.get("climax_cap") != 62:
+        errors.append(
+            f"act3_johto bounds mismatch: start_level={act3.get('start_level')}, "
+            f"start_cap={act3.get('start_cap')}, climax_cap={act3.get('climax_cap')}"
+        )
+    if act3.get("act3_starters") != expected_act3_starters:
+        errors.append(f"act3_johto act3_starters {act3.get('act3_starters')} != {expected_act3_starters}")
+    if act3.get("stage_caps") != expected_act3_caps:
+        errors.append(f"act3_johto stage_caps {act3.get('stage_caps')} != {expected_act3_caps}")
+    act3_stages = act3.get("stages", [])
+    if len(act3_stages) != len(expected_act3_caps):
+        errors.append(f"act3_johto stages count {len(act3_stages)} != {len(expected_act3_caps)}")
+    else:
+        for idx, (leader_name, cap) in enumerate(expected_olivine_gym_order):
+            st_row = act3_stages[idx]
+            if st_row.get("cap") != cap or leader_name not in str(st_row.get("boss", "")):
+                errors.append(
+                    f"act3_johto stage {idx} must match Olivine-first {leader_name} (Cap {cap}), got {st_row}"
+                )
+        if act3_stages[8].get("cap") != 62 or "Giant Chasm" not in str(act3_stages[8].get("boss", "")):
+            errors.append(f"act3_johto stage 8 must be Return #1 Giant Chasm (Cap 62), got {act3_stages[8]}")
+    opt_a_trainers_path = VOL3_DATA / "johto_option_a_trainers.json"
+    if opt_a_trainers_path.is_file():
+        opt_a = json.loads(opt_a_trainers_path.read_text(encoding="utf-8"))
+        opt_a_order = [(g["name"], int(g["cap"])) for g in opt_a.get("gym_leaders", [])]
+        if opt_a_order != expected_olivine_gym_order:
+            errors.append(
+                f"johto_option_a_trainers.json gym order {opt_a_order} != Olivine-first {expected_olivine_gym_order}"
+            )
+    if act3.get("postgame_caps") != expected_postgame_caps:
+        errors.append(f"act3_johto postgame_caps {act3.get('postgame_caps')} != {expected_postgame_caps}")
+    save_c = (VOL3_SRC / "vol3_save_timeskip.c").read_text(encoding="utf-8")
+    m_johto = re.search(r"kOptionAJohtoCaps\[8\]\s*=\s*\{([^}]+)\}", save_c)
+    if not m_johto:
+        errors.append("Missing kOptionAJohtoCaps[8] in vol3_save_timeskip.c")
+    else:
+        c_jcaps = [int(x.strip().rstrip("uU")) for x in m_johto.group(1).split(",")]
+        if c_jcaps != expected_act3_caps[:8]:
+            errors.append(f"vol3_save_timeskip.c kOptionAJohtoCaps {c_jcaps} != level_curve.json {expected_act3_caps[:8]}")
+
     # 2. Zero-Overlap Boss Mega Aces / Stones across BW1, BW2, Johto
     bw1_stones = {r["item_name"] for r in ms["bw1_boss_mega_rewards"]}
     bw2_stones = set(ms["bw2_boss_mega_stones_reserved"])
@@ -250,9 +311,9 @@ def validate_all() -> list[str]:
             errors.append(
                 f"Static bit {bit} ({entry['species']}) C mismatch: C={c_statics.get(bit)} JSON={(sp_id, hex(f1), hex(f2), exp_mb, exp_rc)}"
             )
-        if entry["stage"] == "bw2_postgame":
+        if entry["stage"] in ("bw2_postgame", "suppressed_vol3"):
             if f1 in c_shrines:
-                errors.append(f"Rosa's static {entry['species']} has an unreachable Act I shrine")
+                errors.append(f"Static {entry['species']} ({entry['stage']}) should not have an Act I shrine")
         elif not is_native:
             expected_shrine = (
                 int(entry["bw1_zone"]),
@@ -360,26 +421,63 @@ def validate_all() -> list[str]:
     if "Graveler" not in ov_species:
         errors.append("BW2 overlay must preserve Graveler on Twist Mountain (Standalone BW2 Dex protection)")
 
-    # 7. Act III Johto Retabling (24 routes + 24 Vault Reunion boss escalations)
+    # 7. Act III Johto Retabling (24 Option A Olivine-first Fresh-Start routes + 20 Story/Postgame Pinnacle bosses)
     jh_routes = jh.get("routes", [])
     jh_bosses = jh.get("boss_escalations", [])
     jh_by_id = {int(r["enc_id"]): r for r in jh_routes}
+    olivine_route_bands: dict[int, tuple[int, int]] = {
+        # 1. Chuck (Cianwood, Cap 24)
+        183: (16, 22), 184: (16, 22), 214: (16, 22),
+        # 2. Jasmine (Olivine, Cap 29)
+        160: (21, 26), 159: (21, 26),
+        # 3. Morty (Ecruteak, Cap 34)
+        157: (26, 31), 171: (26, 31),
+        # 4. Falkner (Violet + Silver #1, Cap 39)
+        156: (31, 36), 173: (31, 36), 150: (31, 36), 149: (31, 36), 148: (31, 36), 161: (31, 36),
+        # 5. Bugsy (Azalea, Cap 44)
+        152: (37, 42), 175: (37, 42), 153: (37, 42), 178: (37, 42),
+        # 6. Whitney (Goldenrod, Cap 49)
+        154: (43, 47), 155: (43, 47),
+        # 7. Pryce (Mahogany, Cap 54)
+        163: (47, 51), 164: (47, 51),
+        # 8. Clair (Blackthorn + Silver #2, Cap 59)
+        166: (51, 56), 208: (51, 56), 182: (51, 56),
+    }
     if len(jh_routes) < 24:
         errors.append(f"Expected >=24 Act III Johto retabled routes, got {len(jh_routes)}")
-    if len(jh_bosses) < 24:
-        errors.append(f"Expected >=24 Act III Johto Vault Reunion bosses, got {len(jh_bosses)}")
+    if set(jh_by_id) != set(olivine_route_bands):
+        errors.append(
+            f"Johto overlay enc_ids mismatch: missing={sorted(set(olivine_route_bands) - set(jh_by_id))}, "
+            f"extra={sorted(set(jh_by_id) - set(olivine_route_bands))}"
+        )
+    if len(jh_bosses) != 20:
+        errors.append(f"Expected 20 Act III Johto Story/Postgame Pinnacle bosses, got {len(jh_bosses)}")
+    excluded_boss_tids = {1235, 1236, 1254, 1255}
+    for b in jh_bosses:
+        tid = int(b["tid"])
+        if tid in excluded_boss_tids:
+            errors.append(f"Excluded Base BB2 boss tid {tid} ({b.get('name')}) must not appear in boss_escalations")
+        if b.get("stage") not in ("act3_story", "postgame_pinnacle"):
+            errors.append(f"Johto boss tid {tid} ({b.get('name')}) has invalid stage={b.get('stage')}")
     jh_species: set[str] = set()
     for r in jh_routes:
+        eid = int(r["enc_id"])
+        band_lo, band_hi = olivine_route_bands.get(eid, (5, 50))
         by_sp: dict[str, int] = {}
         for s in r.get("grass_slots", []):
             nm = s["name"]
             jh_species.add(nm)
             by_sp[nm] = by_sp.get(nm, 0) + GRASS_WEIGHTS[int(s["slot"])]
+            if not (band_lo <= int(s["min_lv"]) <= int(s["max_lv"]) <= band_hi):
+                errors.append(
+                    f"Johto Option A Olivine-first route enc_id {eid} ({r['name']}) slot {s['slot']} "
+                    f"out of Lv {band_lo}-{band_hi} band ({s['min_lv']}-{s['max_lv']})"
+                )
         if len(by_sp) > 10:
-            errors.append(f"Johto overlay enc_id {r['enc_id']} exceeds 10 species ({len(by_sp)})")
+            errors.append(f"Johto overlay enc_id {eid} exceeds 10 species ({len(by_sp)})")
         for nm, pct in by_sp.items():
             if pct < 5:
-                errors.append(f"Johto overlay enc_id {r['enc_id']} {nm} below 5% floor ({pct}%)")
+                errors.append(f"Johto overlay enc_id {eid} {nm} below 5% floor ({pct}%)")
     for req_sp in ("Perrserker", "Cursola"):
         if req_sp not in jh_species:
             errors.append(f"Act III Johto overlay missing {req_sp} (required for 1,025/1,025 Gen 1-9 completion)")
@@ -444,12 +542,14 @@ def validate_all() -> list[str]:
     exclusive = st["era_exclusive_statics"]
     first = {entry["species"]: entry["species_id"] for entry in exclusive["bw1_exclusive"]}
     expected_first = {row["species"]: row["species_id"] for row in st["linked_statics"]
-                      if row["stage"] != "bw2_postgame" and row["species"] not in ("Musharna", "Volcarona")}
+                      if row["stage"] not in ("bw2_postgame", "suppressed_vol3") and row["species"] not in ("Musharna", "Volcarona")}
     if first != expected_first or len(first) != len(exclusive["bw1_exclusive"]):
         errors.append("Act I legend ownership disagrees with the static encounter table")
     rosa = {row["species"]: row for row in exclusive["bw2_exclusive"]}
     battles = json.loads((ROOT / "data/vol2/trades_gifts.json").read_text())["static_patches"]
     for row in st["linked_statics"]:
+        if row["stage"] == "suppressed_vol3":
+            continue
         if not row["requires_bw1_clear"] or row.get("native_bw1_event", True):
             continue
         name = row["species"]
@@ -459,7 +559,7 @@ def validate_all() -> list[str]:
                 not any(b["species"] == name and b["opcode"] == 372 for b in battles)):
             errors.append(f"No inherited static battle for {name}")
     for name, act in leg_g15.items():
-        if act not in ("Act I", "Act II", "Act III") or (act == "Act I") != (name in first):
+        if act not in ("Act I", "Act II", "Act III", "Kanto Postgame") or (act == "Act I") != (name in first):
             errors.append(f"Ambiguous or inconsistent legendary encounter for {name}: {act}")
     if first.get("Reshiram") != 643 or leg_g15.get("Zekrom") != "Act II":
         errors.append("Reshiram belongs to N's Castle and Zekrom to Dragonspiral Tower")
@@ -498,7 +598,7 @@ def main() -> int:
     print(
         "[PASS] Boundless Vol. 3 Trilogy Doctrine validated "
         "(10/10 Fixed Points green: 1,025 unique species catalogued, 56 boss rosters, "
-        "112 BW1 + 13 BW2 + 24 Johto routes, 24 Johto bosses)."
+        "112 BW1 + 13 BW2 + 24 Option A Johto routes, 20 Johto bosses)."
     )
     return 0
 

@@ -132,7 +132,7 @@ def _collapse_slots(slots: list[dict], weights: list[int], dex_by_name: dict[str
     return sorted(agg.values(), key=lambda x: (-x["rate"], x["species"]))
 
 
-def export_guide_data() -> dict:
+def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
     lc = json.loads((VOL3_DATA / "level_curve.json").read_text(encoding="utf-8"))
     cur = json.loads((VOL3_DATA / "curriculum.json").read_text(encoding="utf-8"))
     ms = json.loads((VOL3_DATA / "mega_stones.json").read_text(encoding="utf-8"))
@@ -394,6 +394,7 @@ def export_guide_data() -> dict:
             "name": _clean_copy(b["name"]),
             "levelDelta": int(b["level_delta"]),
             "evTier": str(b["ev_tier"]),
+            "stage": str(b.get("stage", "act3_story")),
             "training": reunion_profiles(int(b["tid"])),
         }
         for b in jh["boss_escalations"]
@@ -717,11 +718,11 @@ def export_guide_data() -> dict:
         "areaPins": area_pins_by_area,
         "landmarks": landmark_world,
     }
-    TRAINERS_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    trainers_out_path.parent.mkdir(parents=True, exist_ok=True)
     tr_text = json.dumps(trainers_payload, separators=(",", ":"), ensure_ascii=False)
-    TRAINERS_OUT_PATH.write_text(tr_text + "\n", encoding="utf-8")
+    trainers_out_path.write_text(tr_text + "\n", encoding="utf-8")
     print(
-        f"Wrote {TRAINERS_OUT_PATH} ({len(tr_text) / 1024:.1f} KiB) - "
+        f"Wrote {trainers_out_path} ({len(tr_text) / 1024:.1f} KiB) - "
         f"{sum(len(v) for v in route_trainers_by_area.values())} route trainers, "
         f"{sum(len(v['pins']) for v in area_pins_by_area.values())} route map pins, "
         f"{sum(len(v['trainers']) for v in landmark_world.values())} gym/city trainers, "
@@ -772,16 +773,16 @@ def export_guide_data() -> dict:
         {
             "id": "act2_timeskip",
             "act": "Act II",
-            "title": "2-Year Timeskip & Memory Link",
+            "title": "Two Years Later & Separate Pokédexes",
             "when": "Act II Start",
-            "detail": "Your 40 BW1 PC Boxes, party, Day Care, and Mega Stones lock safely into V3PC. Start fresh as Nate or Rosa with Memory Link active.",
+            "detail": "Your Act I party, PC Boxes, Day Care, Mega Stones, and Pokédex archive safely into Vault #1. Start Act II fresh at Lv 5 as Rosa with her own blank Pokédex and Memory Link active.",
         },
         {
             "id": "act3_reunion",
             "act": "Act III",
-            "title": "Full PC Vault Reunion & Johto Escalation",
-            "when": "After Champion Iris",
-            "detail": "Defeat Champion Iris to unlock V3PC and merge your BW1 roster and Mega Stones into your PC for 24 retabled Johto routes, 24 escalated bosses, and Red on Mt. Silver.",
+            "title": "Fresh-Start Johto & Triple Convergence",
+            "when": "After Giant Chasm (Cap 57)",
+            "detail": "Begin a fresh Lv 5 Johto journey across 24 re-curved routes and 8 Gyms (Cap 15 -> 55) leading into the Cap 57 convergence, reconciling your vaults and opening the Postgame ladder through Champion Iris (Cap 62), BW1 Postgame (Cap 75), Indigo Plateau (Cap 86), and Red on Mt. Silver (Cap 95).",
         },
     ]
 
@@ -823,17 +824,29 @@ def export_guide_data() -> dict:
                 "id": "act2",
                 "title": "Act II - BW2 Unova (2 Years Later)",
                 "protagonist": "Rosa",
-                "levelRange": "Lv 5 -> 62",
+                "levelRange": "Lv 5 -> 57 (Postgame Iris 62)",
                 "caps": act2_caps,
-                "highlight": "Opt-In Timeskip seals all 40 BW1 PC Boxes, Day Care, and Mega Stones into V3PC and activates Memory Link; 24 shared Unova routes shift through 2-year ecological succession.",
+                "highlight": "Act I's team, PC Boxes, Mega Stones, and Pokédex archive safely into Vault #1 with Memory Link active; Rosa begins fresh with her own blank Pokédex across 24 shared Unova routes reshaped by 2-year ecological succession.",
             },
             {
                 "id": "act3",
-                "title": "Act III - Johto & Mt. Silver (Vault Reunion)",
-                "protagonist": "Rosa + Legacy Vault",
-                "levelRange": "Lv 66 -> 95",
+                "title": "Act III - Fresh-Start Johto & Postgame Convergence",
+                "protagonist": "Rosa",
+                "levelRange": "Lv 5 -> 57 (Postgame 62 -> 95)",
+                "progressionOrder": str(act3_lc.get("progression_order", "olivine_first")),
+                "starters": list(act3_lc.get("act3_starters", [])),
                 "caps": act3_caps,
-                "highlight": "Defeating Champion Iris unlocks V3PC zero-loss Vault Reunion for 24 retabled Johto routes (completing 1,025/1,025 Gen 1-9), 24 escalated bosses (+2/+3, 508 EV TR3D), and Red atop Mt. Silver.",
+                "stages": [
+                    {
+                        "key": str(s["key"]),
+                        "badges": int(s["badges"]),
+                        "cap": int(s["cap"]),
+                        "boss": _clean_copy(str(s["boss"])),
+                    }
+                    for s in act3_lc.get("stages", [])
+                ],
+                "postgameCaps": dict(act3_lc["postgame_caps"]),
+                "highlight": "A fresh Lv 5 Olivine-first Johto journey across 24 re-curved routes and 8 Gyms (Chuck -> Jasmine -> Morty -> Falkner -> Bugsy -> Whitney -> Pryce -> Clair, Cap 15 -> 55) converging at Cap 57, completing 1,025/1,025 Gen 1-9 obtainability and unlocking the Postgame ladder (Champion Iris Cap 62, BW1 Postgame Cap 75, Indigo Plateau Cap 86, and Red atop Mt. Silver at Cap 95).",
             },
         ],
         "milestones": story_milestones,

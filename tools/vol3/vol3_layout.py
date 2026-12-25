@@ -29,6 +29,15 @@ VOL3_BW1_OW_GFX_BASE = 4000        # BB2 has 3966 OW gfx; BW1 adds 764 -> 4000..
 VOL3_BW1_OBJ_CODE_BASE = 10000     # Strictly above BB2 max obj_code (~8845), dense 10000 + bw1_idx
 VOL3_BW1_ACTOR_TABLE_BASE = 1664   # BB2 has 1651 FieldActorConfig entries; BW1 adds 799 -> 1664..2462
 VOL3_BW1_ACTOR_COUNT_MAX = 896     # Upper bound for dense BW1 objCode range (10000..10895)
+# Unremapped Rosa companion sprite slot (outside a/0/4/8 209..226 so bb2_bw1_remap_file never swaps Rosa -> Hilda)
+ROSA_COMPANION_OW_TEX_ID = 3999
+CELEBI_OW_TEX_ID = 1641   # 0x0669: Celebi (species 251) follower OW texture in a/0/4/8
+WEAVILE_OW_TEX_ID = 2083  # 0x0823: Weavile (species 461) follower OW texture in a/0/4/8
+SNEASEL_OW_TEX_ID = 1565  # 0x061D: Sneasel (species 215) follower OW texture in a/0/4/8
+VOL3_SNEASEL_OBJ_CODE = VOL3_BW1_OBJ_CODE_BASE + VOL3_BW1_ACTOR_COUNT_MAX - 4         # 10892
+VOL3_WEAVILE_OBJ_CODE = VOL3_BW1_OBJ_CODE_BASE + VOL3_BW1_ACTOR_COUNT_MAX - 3         # 10893
+VOL3_CELEBI_OBJ_CODE = VOL3_BW1_OBJ_CODE_BASE + VOL3_BW1_ACTOR_COUNT_MAX - 2          # 10894
+VOL3_ROSA_COMPANION_OBJ_CODE = VOL3_BW1_OBJ_CODE_BASE + VOL3_BW1_ACTOR_COUNT_MAX - 1  # 10895
 VOL3_BW1_ENTITY_BASE = 896         # BB2 has 881 entity files; BW1 adds 428 -> 896..1323
 VOL3_BW1_SCRIPT_FILE_BASE = 1856   # BB2 has 1819 script files; BW1 adds 899 -> 1856..2754
 VOL3_BW1_TEXT_BANK_BASE = 960      # BB2 has 941 text banks; BW1 adds 472 -> 960..1431

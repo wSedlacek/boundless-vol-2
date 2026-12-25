@@ -35,6 +35,8 @@ void vol3_toggle_time_map(void);
 void vol3_travel_to_era(GameSystem *gsys, u16 zone);
 bool vol3_prepare_partner(GameData *gd);
 void vol3_switch_trainer(GameSystem *gsys);
+void vol3_ensure_playing_character(GameSystem *gsys, bool want_hilbert);
+void vol3_ensure_playing_character_for_warp(GameSystem *gsys, bool want_hilbert);
 bool vol3_campaign_load_new_game_spawn(ZoneSpawnInfo *spawn);
 
 /* Context-aware runtime ID relocation while active_era == VOL3_ERA_BW1. */
@@ -63,11 +65,17 @@ bool vol3_compat_verify_romfs(const char *compat_version_txt, char *err_buf, siz
 void vol3_campaign_on_bw1_hof_clear(GameData *gameData);
 bool vol3_campaign_prepare_continue(SaveControl *save);
 void vol3_campaign_check_final_save(GameSystem *gsys, GameData *gameData);
+void vol3_campaign_request_final_save(void);
+void vol3_campaign_request_bad_ending_erase(void);
 void vol3_campaign_red_defeated(void);
 /* Midnight clears the visible era's daily flags. This clears the other era's. */
 void vol3_campaign_reset_other_daily(EventWork *live);
 bool vol3_campaign_return_to_title(void);
 u16 vol3_campaign_deposit_legacy_box_to_pc(GameData *gameData, BoxSaveAccessor *boxes);
+u16 vol3_campaign_deposit_legacy_box_to_pc_ex(GameData *gameData, BoxSaveAccessor *boxes, bool announce);
+void vol3_campaign_get_protagonist_name_u16(bool hilbert, u16 out_u16[8]);
+void vol3_campaign_get_protagonist_name_utf8(bool hilbert, char out_utf8[24]);
+void vol3_campaign_fill_wordset_slot(WordSet *wordSet, u32 index);
 void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx);
 void vol3_campaign_on_bw1_trainer_defeated(GameData *gameData, u16 trainerId);
 

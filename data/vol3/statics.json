@@ -101,7 +101,7 @@
       "native_bw1_event": true,
       "bw1_flag": "0x0321",
       "bw2_zone": 604,
-      "bw2_flag": "0x0375",
+      "bw2_flag": "0x03EC",
       "note": "Look for Kyurem in Giant Chasm after defeating Ghetsis."
     },
     {
@@ -143,7 +143,7 @@
       "species": "Tapu Lele",
       "species_id": 961,
       "primary_era": "bw1",
-      "stage": "bw1_story",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1665,
       "bw1_location": "Lostlorn Forest",
       "bw1_x": 15,
@@ -165,7 +165,7 @@
       "species": "Articuno",
       "species_id": 144,
       "primary_era": "bw1",
-      "stage": "bw1_story",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1473,
       "bw1_location": "Cold Storage (Interior Freezer - BW1 Exclusive)",
       "bw1_x": 3,
@@ -187,7 +187,7 @@
       "species": "Zapdos",
       "species_id": 145,
       "primary_era": "bw1",
-      "stage": "bw1_story",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1477,
       "bw1_location": "Chargestone Cave B2F",
       "bw1_x": 8,
@@ -209,7 +209,7 @@
       "species": "Spectrier",
       "species_id": 959,
       "primary_era": "bw1",
-      "stage": "bw1_story",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1618,
       "bw1_location": "Celestial Tower 1F",
       "bw1_x": 15,
@@ -245,7 +245,7 @@
       "bw1_flag": "0x0B0C",
       "bw2_zone": 614,
       "bw2_flag": "0x30DB",
-      "note": "Keldeo waits in the Moor of Icirrus after you beat Brycen.",
+      "note": "Appears in the Moor of Icirrus once you have caught Cobalion, Terrakion, and Virizion.",
       "bw1_y_fx": 98304
     },
     {
@@ -253,7 +253,7 @@
       "species": "Ogerpon",
       "species_id": 1051,
       "primary_era": "bw1",
-      "stage": "bw1_story",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1635,
       "bw1_location": "Route 10 (Badge Gate Road - BW1 Exclusive)",
       "bw1_x": 435,
@@ -275,7 +275,7 @@
       "species": "Tapu Koko",
       "species_id": 1012,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1440,
       "bw1_location": "Relic Castle 1F",
       "bw1_x": 19,
@@ -297,7 +297,7 @@
       "species": "Ting-Lu",
       "species_id": 1015,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1438,
       "bw1_location": "Desert Resort Inner",
       "bw1_x": 79,
@@ -319,7 +319,7 @@
       "species": "Celebi",
       "species_id": 251,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1435,
       "bw1_location": "Pinwheel Forest Inner",
       "bw1_x": 76,
@@ -341,7 +341,7 @@
       "species": "Zeraora",
       "species_id": 1032,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1605,
       "bw1_location": "Wellspring Cave B1F",
       "bw1_x": 18,
@@ -363,7 +363,7 @@
       "species": "Regieleki",
       "species_id": 1070,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1476,
       "bw1_location": "Chargestone Cave B1F",
       "bw1_x": 39,
@@ -385,7 +385,7 @@
       "species": "Glastrier",
       "species_id": 972,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1483,
       "bw1_location": "Twist Mountain (Lowest Chamber)",
       "bw1_x": 18,
@@ -407,7 +407,7 @@
       "species": "Wo-Chien",
       "species_id": 1014,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1626,
       "bw1_location": "Moor of Icirrus (South Marsh)",
       "bw1_x": 30,
@@ -429,7 +429,7 @@
       "species": "Regidrago",
       "species_id": 1071,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1488,
       "bw1_location": "Dragonspiral Tower 3F",
       "bw1_x": 14,
@@ -451,7 +451,7 @@
       "species": "Jirachi",
       "species_id": 385,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1622,
       "bw1_location": "Celestial Tower Roof",
       "bw1_x": 16,
@@ -495,7 +495,7 @@
       "species": "Diancie",
       "species_id": 967,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1632,
       "bw1_location": "Challenger's Cave 1F (BW1 Exclusive)",
       "bw1_x": 12,
@@ -509,7 +509,7 @@
       "bw1_flag": "0x0B18",
       "bw2_zone": 593,
       "bw2_flag": "0x31A0",
-      "note": "Search the first floor of Challenger’s Cave for Diancie.",
+      "note": "Search the first floor of Challenger\u2019s Cave for Diancie.",
       "bw1_y_fx": 0
     },
     {
@@ -517,7 +517,7 @@
       "species": "Marshadow",
       "species_id": 971,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1633,
       "bw1_location": "Challenger's Cave B1F (BW1 Exclusive)",
       "bw1_x": 11,
@@ -531,7 +531,7 @@
       "bw1_flag": "0x0B19",
       "bw2_zone": 633,
       "bw2_flag": "0x3183",
-      "note": "Go down to B1F of Challenger’s Cave to find Marshadow.",
+      "note": "Go down to B1F of Challenger\u2019s Cave to find Marshadow.",
       "bw1_y_fx": 0
     },
     {
@@ -605,7 +605,7 @@
       "species": "Tapu Bulu",
       "species_id": 969,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1656,
       "bw1_location": "Abundant Shrine",
       "bw1_x": 30,
@@ -627,7 +627,7 @@
       "species": "Enamorus",
       "species_id": 1030,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1654,
       "bw1_location": "Route 14",
       "bw1_x": 687,
@@ -649,7 +649,7 @@
       "species": "Tapu Fini",
       "species_id": 966,
       "primary_era": "bw2",
-      "stage": "bw2_postgame",
+      "stage": "suppressed_vol3",
       "bw1_zone": 1525,
       "bw1_location": "Abyssal Ruins 1F",
       "bw1_x": 80,
@@ -681,7 +681,7 @@
       "bw1_flag": "0x0294",
       "bw2_zone": 213,
       "bw2_flag": "0x0000",
-      "note": "Use the Light Stone in N’s throne room to awaken Reshiram. N’s Zekrom will meet your successor at Dragonspiral Tower."
+      "note": "Use the Light Stone in N\u2019s throne room to awaken Reshiram. N\u2019s Zekrom will meet your successor at Dragonspiral Tower."
     }
   ],
   "era_exclusive_statics": {
@@ -711,28 +711,8 @@
         "species_id": 645
       },
       {
-        "species": "Tapu Lele",
-        "species_id": 961
-      },
-      {
-        "species": "Articuno",
-        "species_id": 144
-      },
-      {
-        "species": "Zapdos",
-        "species_id": 145
-      },
-      {
-        "species": "Spectrier",
-        "species_id": 959
-      },
-      {
         "species": "Keldeo",
         "species_id": 647
-      },
-      {
-        "species": "Ogerpon",
-        "species_id": 1051
       },
       {
         "species": "Reshiram",
@@ -745,7 +725,7 @@
         "species_id": 644,
         "bw2_zone": 213,
         "bw2_flag": "0x029B",
-        "note": "Take N’s Dark Stone to Dragonspiral Tower to awaken Zekrom."
+        "note": "Take N\u2019s Dark Stone to Dragonspiral Tower to awaken Zekrom."
       },
       {
         "species": "Latios & Latias / Regirock, Regice, Registeel & Regigigas / Uxie, Mesprit & Azelf",

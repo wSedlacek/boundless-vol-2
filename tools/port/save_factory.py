@@ -274,6 +274,8 @@ def _patch_party_block(
             _, blocks = _pk5_decrypt_blocks(buf, mon_off)
             blk_a = blocks["A"]
             blk_b = blocks["B"]
+            blk_c = blocks["C"]
+            blk_d = blocks["D"]
             core_changed = False
 
             if "species" in slot_spec:
@@ -333,6 +335,25 @@ def _patch_party_block(
             if "nature" in slot_spec:
                 blk_b[0x19] = int(slot_spec["nature"]) % 25
                 slot_notes.append(f"nature={slot_spec['nature']}")
+                core_changed = True
+            if "nickname" in slot_spec:
+                nick = str(slot_spec["nickname"])[:10]
+                words = [ord(ch) for ch in nick] + [0xFFFF] * (11 - len(nick))
+                for i, w in enumerate(words):
+                    struct.pack_into("<H", blk_c, i * 2, w)
+                blk_b[0x13] |= 0x80
+                core_changed = True
+            if "ot_name" in slot_spec:
+                ot = str(slot_spec["ot_name"])[:7]
+                words = [ord(ch) for ch in ot] + [0xFFFF] * (8 - len(ot))
+                for i, w in enumerate(words):
+                    struct.pack_into("<H", blk_d, i * 2, w)
+                core_changed = True
+            if "ot_gender" in slot_spec:
+                if int(slot_spec["ot_gender"]):
+                    blk_d[0x1C] |= 0x80
+                else:
+                    blk_d[0x1C] &= 0x7F
                 core_changed = True
 
             if core_changed:

@@ -37,6 +37,8 @@ class TestVol3Compat(unittest.TestCase):
         self.assertIn("port/game/src/vol3_bw1_statics.c", v3["files"].values())
         self.assertIn("port/game/src/vol3_save_timeskip.c", v3["files"].values())
         self.assertIn("port/game/src/vol3_campaign.c", v3["files"].values())
+        self.assertIn("port/game/src/vol3_fracture.c", v3["files"].values())
+        self.assertIn("compat/boundless-vol3/patches/0019-vol3-fracture.patch", v3["post_patches"])
 
     def test_python_c_layout_parity(self):
         hdr = (ROOT / "compat/boundless-vol3/src/vol3_bw1_offsets.h").read_text(encoding="utf-8")
@@ -200,18 +202,41 @@ int main(int argc, char **argv) {
     assert(vol3_static_is_flag_suppressed(0x6289u, true));   /* Relocated BW1 query also works */
     assert(vol3_static_is_flag_suppressed(0x032Au, false)); /* Terrakion belongs to the first journey even if skipped */
 
-    /* Progression-gated BW1 spread statics: Articuno (Badge 5, Cold Storage) & Diancie (BW1 Postgame, Challengers Cave) */
-    assert(vol3_static_is_flag_suppressed(0x6B09u, true));  /* Articuno hidden at 0 badges */
-    assert(vol3_static_is_flag_suppressed(0x6B18u, true));  /* Diancie hidden before BW1 HoF clear */
-    assert(vol3_static_is_flag_suppressed(0x3109u, false)); /* Articuno stays in Cold Storage even if uncaught */
-    for (uint8_t b = 0u; b < 5u; b++) {
+    /* Curated Act I statics: Kanto & non-Unova shrines suppressed; Keldeo requires 7 badges + all 3 Swords! */
+    assert(vol3_static_is_flag_suppressed(0x6B09u, true));  /* Articuno permanently suppressed in Act I */
+    assert(vol3_static_is_flag_suppressed(0x6B08u, true));  /* Tapu Lele permanently suppressed in Act I */
+    assert(vol3_static_is_flag_suppressed(0x6B18u, true));  /* Diancie hidden in Act I */
+    assert(vol3_static_is_flag_suppressed(0x3109u, false)); /* Kanto Articuno reserved for Kanto postgame */
+    assert(vol3_static_is_flag_suppressed(0x3174u, false)); /* Kanto Mewtwo reserved for Kanto postgame */
+    assert(vol3_static_is_flag_suppressed(0x3150u, false)); /* Pinwheel Celebi suppressed (Ilex Shrine only) */
+    assert(vol3_static_is_flag_suppressed(0x3FEFu, false)); /* Johto Paradox Iron Boulder suppressed */
+    assert(vol3_static_is_flag_suppressed(0x316Au, false)); /* Champion Leon permanently removed */
+    assert(vol3_static_is_flag_suppressed(0x3E60u, false)); /* Champion Diantha permanently removed */
+    assert(vol3_static_is_flag_suppressed(0x3FD2u, false)); /* Raikou gated to Postgame */
+    assert(vol3_static_is_flag_suppressed(0x3FD9u, false)); /* Ho-Oh gated to Postgame */
+
+    /* Keldeo (0x6B0C) stays hidden at 7 badges until Terrakion + Virizion are also caught (Cobalion already bit 0). */
+    for (uint8_t b = 0u; b < 7u; b++) {
         vol3_bw1_badge_set(b);
     }
-    assert(!vol3_static_is_flag_suppressed(0x6B09u, true)); /* Articuno unlocks in Cold Storage at Badge 5! */
-    assert(vol3_static_is_flag_suppressed(0x6B18u, true));  /* Diancie still hidden until BW1 HoF clear */
-    vol3_static_on_flag_set(0x6B09u, true);                 /* Catch Articuno in BW1 Cold Storage */
-    assert(vol3_static_is_flag_suppressed(0x6B09u, true));  /* Despawns in BW1 */
-    assert(vol3_static_is_flag_suppressed(0x3109u, false)); /* Suppresses BW2 Giant Chasm Articuno duplicate! */
+    assert(vol3_static_is_flag_suppressed(0x6B0Cu, true));  /* Missing Terrakion & Virizion */
+    vol3_static_on_species_captured(639u, 0u, true);        /* Terrakion (bit 1) */
+    assert(vol3_static_is_flag_suppressed(0x6B0Cu, true));  /* Still missing Virizion */
+    vol3_static_on_species_captured(640u, 0u, true);        /* Virizion (bit 2) */
+    assert(!vol3_static_is_flag_suppressed(0x6B0Cu, true)); /* Keldeo unlocks in Moor of Icirrus! */
+    vol3_static_on_flag_set(0x6B0Cu, true);                 /* Catch Keldeo */
+    assert(vol3_static_is_flag_suppressed(0x6B0Cu, true));  /* Despawns in BW1 */
+    assert(vol3_static_is_flag_suppressed(0x30DBu, false)); /* Suppresses BW2 Pledge Grove Keldeo duplicate! */
+
+    /* Postgame unlocks Johto Legends cleanly while keeping out-of-lore cameos & Kanto-reserved statics hidden. */
+    vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    assert(vol3_static_is_flag_suppressed(0x316Au, false));  /* Leon permanently removed in Vol. III */
+    assert(vol3_static_is_flag_suppressed(0x3E60u, false));  /* Diantha permanently removed in Vol. III */
+    assert(vol3_static_is_flag_suppressed(0x3FC1u, false));  /* Team Flare permanently removed in Vol. III */
+    assert(!vol3_static_is_flag_suppressed(0x3FD2u, false)); /* Raikou unlocked in Postgame */
+    assert(!vol3_static_is_flag_suppressed(0x3FD9u, false)); /* Ho-Oh unlocked in Postgame */
+    assert(vol3_static_is_flag_suppressed(0x3109u, false));  /* Articuno stays reserved for Kanto! */
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT1);
 
     /* Ending save keeps the outgoing era until Continue & header flags */
     uint16_t name[VOL3_PLAYER_NAME_MAX] = { 'H', 'i', 'l', 'b', 'e', 'r', 't', 0 };
@@ -435,7 +460,7 @@ int main(int argc, char **argv) {
             save_path = tdir / "vol3_ext.bin"
             linked = json.loads((ROOT / "data/vol3/statics.json").read_text())["linked_statics"]
             inherited = [row for row in linked if row["stage"] == "bw2_postgame"]
-            self.assertEqual(len(inherited), 18)
+            self.assertEqual(len(inherited), 4)
             checks = "\n".join(
                 f'assert(!vol3_static_is_flag_suppressed({row["bw2_flag"]}u, false));'
                 for row in inherited
@@ -457,6 +482,1111 @@ int main(int argc, char **argv) {
             ]
             subprocess.run(cmd, check=True)
             subprocess.run([str(bin_path), str(save_path)], check=True)
+
+    def test_vol3_story_stage_dex_snapshots_and_option_a_caps_c_host(self):
+        harness = r"""
+#include <assert.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include "vol3_save_timeskip.h"
+
+static uint8_t binding[32] = { 0x11, 0x22, 0x33, 0x44 };
+static uint8_t sMockFlash[VOL3_SAVE_TOTAL_BYTES];
+
+static bool mock_flash_read(uint32_t addr, void *dst, uint32_t len) {
+    if (addr + len > sizeof(sMockFlash)) return false;
+    memcpy(dst, sMockFlash + addr, len);
+    return true;
+}
+
+static bool mock_flash_write(uint32_t addr, const void *src, uint32_t len) {
+    if (addr + len > sizeof(sMockFlash)) return false;
+    memcpy(sMockFlash + addr, src, len);
+    return true;
+}
+
+int main(void) {
+    /* ABI invariant: Vol3SaveState sha256 stays at byte offset 2948. */
+    assert(offsetof(Vol3SaveState, sha256) == 2948u);
+
+    vol3_save_set_flash_io(mock_flash_read, mock_flash_write);
+    memset(sMockFlash, 0xFF, sizeof(sMockFlash));
+    vol3_save_reset_all();
+
+    /* 1. CampaignStage & IdeologyChoice state machine + flash round-trip. */
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT1);
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_UNSET);
+    assert(!vol3_save_is_act3_fresh_johto());
+    assert(!vol3_save_is_true_ending());
+    assert(!vol3_reunited());
+
+    /* Out-of-range values are ignored cleanly. */
+    vol3_save_set_campaign_stage(99u);
+    vol3_save_set_ideology_choice(99u);
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT1);
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_UNSET);
+
+    vol3_save_set_ideology_choice(VOL3_IDEOLOGY_TRUTH);
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT2_FRACTURED);
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_TRUTH);
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT2_FRACTURED);
+    assert(!vol3_save_is_act3_fresh_johto());
+    assert(!vol3_save_is_true_ending());
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_TRUTH);
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT2_FRACTURED);
+
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_JOHTO);
+    assert(vol3_save_is_act3_fresh_johto());
+    assert(!vol3_save_is_true_ending());
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_HILBERT_FOUND);
+    assert(vol3_save_is_act3_fresh_johto());
+    assert(!vol3_save_is_true_ending());
+
+    /* New progression requires VOL3_STAGE_TRUE_ENDING for vol3_reunited(). */
+    uint16_t name[VOL3_PLAYER_NAME_MAX] = { 'H', 'i', 'l', 'b', 'e', 'r', 't', 0 };
+    vol3_save_mark_bw1_completed(0u, 1u, name);
+    vol3_save_clear_bw2_intro_pending();
+    vol3_save_after_iris();
+    vol3_save_clear_bw2_intro_pending();
+    (void)vol3_save_take_reunion();
+    vol3_save_set_campaign_stage(VOL3_STAGE_RETURN1_CLEARED);
+    assert(!vol3_save_is_act3_fresh_johto());
+    assert(!vol3_save_is_true_ending());
+    assert(!vol3_reunited());
+
+    vol3_save_set_ideology_choice(VOL3_IDEOLOGY_NEGATED);
+    vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    assert(vol3_save_is_true_ending());
+    assert(vol3_reunited());
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_TRUE_ENDING);
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_NEGATED);
+    assert(vol3_save_is_true_ending());
+    assert(vol3_reunited());
+
+    /* 2. Separate Act I & Act II Pokédex snapshots + SHA-256 verification + corruption rejection. */
+    assert(!vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT1));
+    assert(!vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT2));
+
+    uint8_t act1_dex[VOL3_STOCK_DEX_BYTES];
+    uint8_t act2_dex[VOL3_STOCK_DEX_BYTES];
+    uint8_t out_dex[VOL3_STOCK_DEX_BYTES];
+    memset(act1_dex, 0, sizeof(act1_dex));
+    memset(act2_dex, 0, sizeof(act2_dex));
+
+    uint32_t magic = 0xbeefcafeu;
+    memcpy(act1_dex, &magic, 4u);
+    memcpy(act2_dex, &magic, 4u);
+    /* Act I: nationalObtained=0, habitatListEnabled=1, given=1, lastSpecies=495 */
+    uint32_t flags1 = (1u << 1) | (1u << 2) | (495u << 12);
+    /* Act II: nationalObtained=1, habitatListEnabled=0, given=1, mode=1, lastSpecies=646 */
+    uint32_t flags2 = (1u << 0) | (1u << 2) | (1u << 10) | (646u << 12);
+    memcpy(act1_dex + 4u, &flags1, 4u);
+    memcpy(act2_dex + 4u, &flags2, 4u);
+    act1_dex[0x008u] = 0x0Fu; /* caught species bits 0..3 */
+    act2_dex[0x008u] = 0xF0u; /* caught species bits 4..7 */
+    act1_dex[0x05Cu] = 0x0Fu; /* seen male */
+    act2_dex[0x05Cu] = 0xF0u; /* seen male */
+    /* shown: bit 0 set in kind 1 (female) for act2, kind 0 (male) for act1 -> act2's choice must win for bit 0,
+     * while bit 1 (absent in act2) copies from act1! */
+    act1_dex[0x1ACu + 0u] = 0x03u;              /* kind 0: bits 0,1 */
+    act2_dex[0x1ACu + 0x54u + 0u] = 0x01u;      /* kind 1: bit 0 */
+    act1_dex[0x2FCu] = 0x05u;                   /* seenForms */
+    act2_dex[0x2FCu] = 0x0Au;
+    act1_dex[0x328u] = 0x11u;                   /* languages */
+    act2_dex[0x328u] = 0x22u;
+    uint32_t spinda1 = 0x12345678u;
+    memcpy(act1_dex + 0x4D8u, &spinda1, 4u);
+
+    assert(vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT1, act1_dex, sizeof(act1_dex)));
+    assert(vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT2, act2_dex, sizeof(act2_dex)));
+    assert(vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT1));
+    assert(vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT2));
+    assert((vol3_save_get_state()->dex_snapshot_flags &
+            (VOL3_DEX_FLAG_ACT1_SAVED | VOL3_DEX_FLAG_ACT2_SAVED)) ==
+           (VOL3_DEX_FLAG_ACT1_SAVED | VOL3_DEX_FLAG_ACT2_SAVED));
+
+    memset(out_dex, 0, sizeof(out_dex));
+    assert(vol3_dex_snapshot_load(VOL3_DEX_SLOT_ACT1, out_dex, sizeof(out_dex)));
+    assert(memcmp(out_dex, act1_dex, sizeof(act1_dex)) == 0);
+    assert(vol3_dex_snapshot_load(VOL3_DEX_SLOT_ACT2, out_dex, sizeof(out_dex)));
+    assert(memcmp(out_dex, act2_dex, sizeof(act2_dex)) == 0);
+
+    /* Payload bitflip must fail SHA-256 without clobbering caller buffer. */
+    sMockFlash[VOL3_DEX_SLOT_ACT1_OFFSET + VOL3_DEX_HEADER_SIZE + 12u] ^= 0x01u;
+    assert(!vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT1));
+    memset(out_dex, 0xCC, sizeof(out_dex));
+    assert(!vol3_dex_snapshot_load(VOL3_DEX_SLOT_ACT1, out_dex, sizeof(out_dex)));
+    assert(out_dex[0] == 0xCCu && out_dex[VOL3_STOCK_DEX_BYTES - 1u] == 0xCCu);
+    sMockFlash[VOL3_DEX_SLOT_ACT1_OFFSET + VOL3_DEX_HEADER_SIZE + 12u] ^= 0x01u;
+    assert(vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT1));
+
+    /* True Ending merge verification. */
+    uint8_t merged[VOL3_STOCK_DEX_BYTES];
+    memcpy(merged, act2_dex, sizeof(merged));
+    assert(vol3_dex_merge_into(merged, act1_dex, sizeof(merged)));
+    uint32_t mflags = 0u;
+    memcpy(&mflags, merged + 4u, 4u);
+    assert((mflags & 0x3u) == 0x3u);                    /* nationalObtained | habitatListEnabled */
+    assert(((mflags >> 10) & 0x3u) == 1u);              /* dst mode preserved */
+    assert(((mflags >> 12) & 0x7FFu) == 646u);          /* dst lastSpecies preserved */
+    assert(merged[0x008u] == 0xFFu);                    /* caught OR'd */
+    assert(merged[0x05Cu] == 0xFFu);                    /* seen OR'd */
+    assert(merged[0x1ACu + 0u] == 0x02u);               /* bit 1 copied from act1, bit 0 NOT duplicated */
+    assert(merged[0x1ACu + 0x54u + 0u] == 0x01u);       /* bit 0 preserved from act2 */
+    assert(merged[0x2FCu] == 0x0Fu);                    /* seenForms OR'd */
+    assert(merged[0x328u] == 0x33u);                    /* languages OR'd */
+    uint32_t mspinda = 0u;
+    memcpy(&mspinda, merged + 0x4D8u, 4u);
+    assert(mspinda == spinda1);                         /* empty dst spinda filled from src */
+
+    /* 3. Zero-overlap verification against max-capacity 1,208-mon V3PC Vault (both banks) + Rosa checkpoint. */
+    uint8_t mon136[VOL3_BOX_MON_RAW_BYTES];
+    for (int bank = 0; bank < 2; ++bank) {
+        assert(vol3_vault_write_begin(mock_flash_write));
+        for (uint16_t i = 0u; i < VOL3_VAULT_MAX_MONS; ++i) {
+            memset(mon136, (uint8_t)((i + (uint16_t)bank) & 0xFFu), sizeof(mon136));
+            assert(vol3_vault_write_mon(mock_flash_write, mon136));
+        }
+        assert(vol3_vault_write_commit(mock_flash_write));
+    }
+    uint8_t rosa_blocks[8192];
+    uint8_t rosa_extra[1024];
+    memset(rosa_blocks, 0xA5, sizeof(rosa_blocks));
+    memset(rosa_extra, 0x5A, sizeof(rosa_extra));
+    assert(vol3_rosa_checkpoint(rosa_blocks, sizeof(rosa_blocks), rosa_extra, sizeof(rosa_extra), false));
+
+    /* Both Dex snapshots must remain completely untouched after max V3PC Vault + Rosa checkpoint writes. */
+    assert(vol3_dex_snapshot_load(VOL3_DEX_SLOT_ACT1, out_dex, sizeof(out_dex)));
+    assert(memcmp(out_dex, act1_dex, sizeof(act1_dex)) == 0);
+    assert(vol3_dex_snapshot_load(VOL3_DEX_SLOT_ACT2, out_dex, sizeof(out_dex)));
+    assert(memcmp(out_dex, act2_dex, sizeof(act2_dex)) == 0);
+
+    /* Re-saving both Dex snapshots must leave V3PC Vault + Rosa checkpoint completely intact. */
+    assert(vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT1, act1_dex, sizeof(act1_dex)));
+    assert(vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT2, act2_dex, sizeof(act2_dex)));
+    assert(vol3_vault_read_begin(mock_flash_read) == VOL3_VAULT_MAX_MONS);
+    assert(vol3_vault_read_mon(mock_flash_read, VOL3_VAULT_MAX_MONS - 1u, mon136));
+    assert(mon136[0] == (uint8_t)((VOL3_VAULT_MAX_MONS - 1u + 1u) & 0xFFu));
+    memset(rosa_blocks, 0, sizeof(rosa_blocks));
+    memset(rosa_extra, 0, sizeof(rosa_extra));
+    assert(vol3_rosa_checkpoint(rosa_blocks, sizeof(rosa_blocks), rosa_extra, sizeof(rosa_extra), true));
+    assert(rosa_blocks[0] == 0xA5u && rosa_extra[1023] == 0x5Au);
+
+    /* Erase invalidates both Dex snapshots. */
+    assert(vol3_save_erase_from_flash(mock_flash_write));
+    assert(!vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT1));
+    assert(!vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT2));
+
+    /* 4. Option A Act III level cap progression. */
+    assert(vol3_compute_act3_level_cap(VOL3_STAGE_ACT1, 0u, false, false, false) == 0u);
+    assert(vol3_compute_act3_level_cap(VOL3_STAGE_ACT2, 0u, false, false, false) == 0u);
+    assert(vol3_compute_act3_level_cap(VOL3_STAGE_ACT2_FRACTURED, 0u, false, false, false) == 0u);
+
+    static const uint32_t kExpectedJohto[9] = { 24u, 29u, 34u, 39u, 44u, 49u, 54u, 59u, 62u };
+    for (uint8_t b = 0u; b <= 8u; ++b) {
+        assert(vol3_compute_act3_level_cap(VOL3_STAGE_ACT3_JOHTO, b, false, false, false) == kExpectedJohto[b]);
+        assert(vol3_compute_act3_level_cap(VOL3_STAGE_ACT3_HILBERT_FOUND, b, false, false, false) == kExpectedJohto[b]);
+    }
+    assert(vol3_compute_act3_level_cap(VOL3_STAGE_RETURN1_CLEARED, 8u, false, false, false) == 67u);
+    assert(vol3_compute_act3_level_cap(VOL3_STAGE_TRUE_ENDING, 8u, false, false, false) == 82u);
+    assert(vol3_compute_act3_level_cap(VOL3_STAGE_TRUE_ENDING, 8u, true, false, false) == 86u);
+    assert(vol3_compute_act3_level_cap(VOL3_STAGE_TRUE_ENDING, 8u, true, true, false) == 95u);
+    assert(vol3_compute_act3_level_cap(VOL3_STAGE_TRUE_ENDING, 8u, true, true, true) == 100u);
+
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            main_c = tdir / "test_vol3_stage1.c"
+            bin_path = tdir / "test_vol3_stage1"
+            main_c.write_text(harness, encoding="utf-8")
+            cmd = [
+                "cc",
+                "-std=c11",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                f"-I{ROOT / 'compat/boundless-vol3/src'}",
+                f"-I{ROOT / 'compat/boundless-b2/src'}",
+                str(main_c),
+                str(ROOT / "compat/boundless-vol3/src/vol3_save_timeskip.c"),
+                str(ROOT / "compat/boundless-b2/src/bb2_sha256.c"),
+                "-o",
+                str(bin_path),
+            ]
+            subprocess.run(cmd, check=True)
+            subprocess.run([str(bin_path)], check=True)
+
+    def test_vol3_fracture_dual_order_vault2_and_ideology_c_host(self):
+        harness = r"""
+#include <assert.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include "vol3_fracture.h"
+
+static uint8_t binding[32] = { 0xA1, 0xB2, 0xC3, 0xD4 };
+static uint8_t sMockFlash[VOL3_SAVE_TOTAL_BYTES];
+
+static bool mock_flash_read(uint32_t addr, void *dst, uint32_t len) {
+    if (addr + len > sizeof(sMockFlash)) return false;
+    memcpy(dst, sMockFlash + addr, len);
+    return true;
+}
+
+static bool mock_flash_write(uint32_t addr, const void *src, uint32_t len) {
+    if (addr + len > sizeof(sMockFlash)) return false;
+    memcpy(sMockFlash + addr, src, len);
+    return true;
+}
+
+/* Mock save block layout for Rosa's Act II checkpoint (Party + Day Care + 40 PC Boxes). */
+enum {
+    MOCK_PARTY_COUNT_OFF = 64u,
+    MOCK_PARTY_MONS_OFF  = 68u,
+    MOCK_DAYCARE_OFF     = 2048u,
+    MOCK_DC_SLOT_STRIDE  = 244u,
+    MOCK_BOXES_BASE_OFF  = 4096u,
+    MOCK_BOX_COUNT       = 40u,
+    MOCK_SLOTS_PER_BOX   = 30u,
+    MOCK_TRAY_BYTES      = MOCK_SLOTS_PER_BOX * VOL3_BOX_MON_RAW_BYTES,
+    MOCK_SAVE_SIZE       = MOCK_BOXES_BASE_OFF + (MOCK_BOX_COUNT * MOCK_TRAY_BYTES),
+    MOCK_EXTRA_SIZE      = 512u
+};
+
+static uint8_t sMockRosaSave[MOCK_SAVE_SIZE];
+static uint8_t sMockRosaExtra[MOCK_EXTRA_SIZE];
+static uint32_t sMockTrayOffsets[MOCK_BOX_COUNT];
+
+typedef struct {
+    uint8_t slots[64][VOL3_BOX_MON_RAW_BYTES];
+    uint16_t count;
+    uint16_t capacity;
+} MockLivePc;
+
+static bool mock_is_occupied(const uint8_t mon[VOL3_BOX_MON_RAW_BYTES], void *ctx) {
+    (void)ctx;
+    return mon[0] != 0u || mon[1] != 0u;
+}
+
+static bool mock_insert_mon(const uint8_t mon[VOL3_BOX_MON_RAW_BYTES], void *ctx) {
+    MockLivePc *pc = (MockLivePc *)ctx;
+    if (pc->count >= pc->capacity) {
+        return false;
+    }
+    memcpy(pc->slots[pc->count++], mon, VOL3_BOX_MON_RAW_BYTES);
+    return true;
+}
+
+static void make_mon(uint8_t out[VOL3_BOX_MON_RAW_BYTES], uint8_t tag, uint8_t seq) {
+    memset(out, tag, VOL3_BOX_MON_RAW_BYTES);
+    out[0] = tag;
+    out[1] = seq;
+    out[135] = (uint8_t)(tag ^ seq);
+}
+
+static void init_mock_layout(Vol3Vault2Layout *layout) {
+    for (uint32_t t = 0u; t < MOCK_BOX_COUNT; ++t) {
+        sMockTrayOffsets[t] = MOCK_BOXES_BASE_OFF + (t * MOCK_TRAY_BYTES);
+    }
+    memset(layout, 0, sizeof(*layout));
+    layout->save_size = MOCK_SAVE_SIZE;
+    layout->extra_size = MOCK_EXTRA_SIZE;
+    layout->party_count_offset = MOCK_PARTY_COUNT_OFF;
+    layout->party_mons_offset = MOCK_PARTY_MONS_OFF;
+    layout->party_mon_stride = VOL3_PARTY_MON_RAW_BYTES;
+    layout->box_tray_count = MOCK_BOX_COUNT;
+    layout->box_tray_offsets = sMockTrayOffsets;
+    layout->box_slots_per_tray = MOCK_SLOTS_PER_BOX;
+    layout->has_daycare = true;
+    layout->daycare_used_offsets[0] = MOCK_DAYCARE_OFF;
+    layout->daycare_pkm_offsets[0] = MOCK_DAYCARE_OFF + 4u;
+    layout->daycare_used_offsets[1] = MOCK_DAYCARE_OFF + MOCK_DC_SLOT_STRIDE;
+    layout->daycare_pkm_offsets[1] = MOCK_DAYCARE_OFF + MOCK_DC_SLOT_STRIDE + 4u;
+}
+
+static void populate_mock_rosa_act2_save(void) {
+    memset(sMockRosaSave, 0, sizeof(sMockRosaSave));
+    memset(sMockRosaExtra, 0x3C, sizeof(sMockRosaExtra));
+    sMockRosaSave[0] = 0x5Au; /* Act II world state marker */
+    sMockRosaExtra[MOCK_EXTRA_SIZE - 1u] = 0xC3u;
+
+    /* 3 Act II Party mons */
+    int32_t party_count = 3;
+    memcpy(sMockRosaSave + MOCK_PARTY_COUNT_OFF, &party_count, sizeof(party_count));
+    for (uint8_t i = 0u; i < 3u; ++i) {
+        uint8_t mon[VOL3_BOX_MON_RAW_BYTES];
+        make_mon(mon, 0x10u, (uint8_t)(i + 1u));
+        memcpy(sMockRosaSave + MOCK_PARTY_MONS_OFF + (i * VOL3_PARTY_MON_RAW_BYTES), mon, sizeof(mon));
+    }
+    /* 1 Day Care mon in slot 1 */
+    uint32_t dc_used = 1u;
+    memcpy(sMockRosaSave + MOCK_DAYCARE_OFF + MOCK_DC_SLOT_STRIDE, &dc_used, sizeof(dc_used));
+    {
+        uint8_t mon[VOL3_BOX_MON_RAW_BYTES];
+        make_mon(mon, 0x20u, 1u);
+        memcpy(sMockRosaSave + MOCK_DAYCARE_OFF + MOCK_DC_SLOT_STRIDE + 4u, mon, sizeof(mon));
+    }
+    /* 4 PC Box mons including extended Box 35 (> 24 stock boxes!) */
+    const uint32_t trays[4] = { 0u, 7u, 23u, 35u };
+    const uint32_t slots[4] = { 0u, 14u, 29u, 5u };
+    for (uint8_t i = 0u; i < 4u; ++i) {
+        uint8_t mon[VOL3_BOX_MON_RAW_BYTES];
+        make_mon(mon, 0x30u, (uint8_t)(i + 1u));
+        uint32_t off = sMockTrayOffsets[trays[i]] + (slots[i] * VOL3_BOX_MON_RAW_BYTES);
+        memcpy(sMockRosaSave + off, mon, sizeof(mon));
+    }
+}
+
+static void init_dex(uint8_t dex[VOL3_STOCK_DEX_BYTES], uint8_t caught_mask, uint8_t seen_mask) {
+    memset(dex, 0, VOL3_STOCK_DEX_BYTES);
+    uint32_t magic = 0xbeefcafeu;
+    uint32_t flags = (1u << 2);
+    memcpy(dex, &magic, 4u);
+    memcpy(dex + 4u, &flags, 4u);
+    dex[0x008u] = caught_mask;
+    dex[0x05Cu] = seen_mask;
+    dex[0x1ACu] = seen_mask;
+}
+
+int main(void) {
+    Vol3Vault2Layout layout;
+    init_mock_layout(&layout);
+
+    vol3_save_set_flash_io(mock_flash_read, mock_flash_write);
+    memset(sMockFlash, 0xFF, sizeof(sMockFlash));
+    vol3_save_reset_all();
+
+    /* === 1. Trigger gating: NEVER fires on defeat, wrong trainer, wrong zone, BW1 era, or non-Act2 stage === */
+    vol3_set_active_era(VOL3_ERA_BW2);
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT2);
+    assert(!vol3_fracture_should_trigger_for_state(345u, 604u, false)); /* Real loss retries normally! */
+    assert(!vol3_fracture_should_trigger_for_state(344u, 604u, true));  /* Wrong trainer */
+    assert(!vol3_fracture_should_trigger_for_state(345u, 605u, true));  /* Wrong zone */
+    assert(vol3_fracture_should_trigger_for_state(345u, 604u, true));   /* Exact Act II Ghetsis win */
+
+    /* Mid-battle lethal clamp: Ghetsis's LAST mon survives at 1 HP and never faints! */
+    uint16_t dmg = 200u;
+    assert(!vol3_fracture_check_lethal_lockout_core(345u, 604u, true, 2u, 120, &dmg)); /* Not last mon */
+    assert(dmg == 200u);
+    assert(!vol3_fracture_check_lethal_lockout_core(345u, 604u, false, 1u, 120, &dmg)); /* Player mon */
+    assert(dmg == 200u);
+    dmg = 80u;
+    assert(!vol3_fracture_check_lethal_lockout_core(345u, 604u, true, 1u, 120, &dmg)); /* Non-lethal hit */
+    assert(dmg == 80u);
+    dmg = 200u;
+    assert(vol3_fracture_check_lethal_lockout_core(345u, 604u, true, 1u, 120, &dmg));  /* Lethal hit on last mon! */
+    assert(dmg == 119u); /* Clamped so enemy survives at 1 HP */
+    dmg = 50u;
+    assert(vol3_fracture_check_lethal_lockout_core(345u, 604u, true, 1u, 1, &dmg));    /* Multi-hit safety at 1 HP */
+    assert(dmg == 0u);
+
+    vol3_set_active_era(VOL3_ERA_BW1);
+    assert(!vol3_fracture_should_trigger_for_state(345u, 604u, true));  /* Never in BW1 era */
+    vol3_set_active_era(VOL3_ERA_BW2);
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_HILBERT_FOUND);
+    assert(!vol3_fracture_should_trigger_for_state(345u, 604u, true));  /* Return #1 resolves cleanly! */
+    dmg = 200u;
+    assert(!vol3_fracture_check_lethal_lockout_core(345u, 604u, true, 1u, 120, &dmg)); /* Return #1 lets Ghetsis faint! */
+    assert(dmg == 200u);
+
+    /* === 2. Order 1: Act I (Hilbert) -> Act II (Rosa) -> Fracture -> Title -> Act III -> Vault #2 Restore === */
+    vol3_save_reset_all();
+    vol3_set_active_era(VOL3_ERA_BW1);
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT1);
+
+    /* Accumula Town ideology choice via VOL3_BW1_WORK_IDEOLOGY (0x41F0) */
+    vol3_sync_bw1_ideology_from_work(VOL3_IDEOLOGY_TRUTH);
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_TRUTH);
+    uint16_t *ideo_work = vol3_event_work_get_work_ptr(VOL3_BW1_WORK_IDEOLOGY);
+    assert(ideo_work != NULL && *ideo_work == VOL3_IDEOLOGY_TRUTH);
+
+    uint8_t dex1[VOL3_STOCK_DEX_BYTES];
+    uint8_t dex2[VOL3_STOCK_DEX_BYTES];
+    uint8_t live_dex[VOL3_STOCK_DEX_BYTES];
+    init_dex(dex1, 0x03u, 0x07u);
+    init_dex(dex2, 0x0Cu, 0x1Cu);
+
+    uint16_t hname[VOL3_PLAYER_NAME_MAX] = { 'H', 'i', 'l', 'b', 'e', 'r', 't', 0 };
+    assert(vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT1, dex1, sizeof(dex1)));
+    vol3_save_mark_bw1_completed(0u, 0u, hname);
+    assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_TWO_YEARS_LATER);
+    uint8_t fake_bw1[VOL3_PARTY_MON_RAW_BYTES];
+    memset(fake_bw1, 0x77, sizeof(fake_bw1));
+    vol3_timeskip_archive_bw1_team(fake_bw1, 1u, 0u, 0u, hname);
+    assert(!vol3_is_bw1_era());
+    vol3_save_clear_bw2_intro_pending();
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT2);
+
+    /* Rosa plays Act II with Dex2 and beats Ghetsis (tr=345, z=604) */
+    populate_mock_rosa_act2_save();
+    memcpy(live_dex, dex2, sizeof(live_dex));
+    bool clear_roster = false, aspertia_spawn = false;
+    assert(vol3_fracture_apply_transition_core(
+        sMockRosaSave, sizeof(sMockRosaSave), sMockRosaExtra, sizeof(sMockRosaExtra),
+        live_dex, sizeof(live_dex), &clear_roster, &aspertia_spawn));
+    assert(clear_roster && aspertia_spawn);
+    assert(vol3_save_is_act2_fracture_vault_active());
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_JOHTO);
+    assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_ACT3_WAKE);
+    assert((vol3_save_get_dex_snapshot_flags() & VOL3_DEX_FLAG_HILBERT_ACTIVE) != 0u);
+    assert(live_dex[0x008u] == (0x03u | 0x0Cu)); /* Pokédex never resets: Dex1 | Dex2 preserved! */
+    assert(vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT2));
+
+    /* Persist to flash, reload, and clear VOL3_SCENE_ACT3_WAKE on Continue */
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_save_is_act2_fracture_vault_active());
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_JOHTO);
+    assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_ACT3_WAKE);
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_TRUTH);
+    vol3_save_clear_bw2_intro_pending();
+    assert(!vol3_save_take_reunion());
+    assert(!vol3_reunited());
+
+    /* Act III Johto: Rosa catches 3 Johto mons + marks Johto species 0x20 in live_dex */
+    MockLivePc live_pc;
+    memset(&live_pc, 0, sizeof(live_pc));
+    live_pc.capacity = 64u;
+    for (uint8_t i = 0u; i < 3u; ++i) {
+        uint8_t jmon[VOL3_BOX_MON_RAW_BYTES];
+        make_mon(jmon, 0x90u, (uint8_t)(i + 1u));
+        assert(mock_insert_mon(jmon, &live_pc));
+    }
+    live_dex[0x008u] |= 0x20u;
+    live_dex[0x05Cu] |= 0x20u;
+
+    /* Vault #2 corruption check must fail closed without altering state or live PC! */
+    sMockFlash[VOL3_SAVE_TOTAL_BYTES - 1u] ^= 0x80u;
+    uint16_t restored = 0u;
+    assert(!vol3_fracture_restore_vault2_core(
+        &layout, live_dex, sizeof(live_dex), mock_is_occupied, mock_insert_mon, &live_pc, &restored));
+    assert(restored == 0u && live_pc.count == 3u);
+    assert(vol3_save_is_act2_fracture_vault_active());
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_JOHTO);
+    sMockFlash[VOL3_SAVE_TOTAL_BYTES - 1u] ^= 0x80u;
+
+    /* Valid Return #1 Vault #2 restoration: non-destructive + Dex2 merge + stage advance! */
+    uint16_t count_preview = 0u;
+    assert(vol3_fracture_count_vault2_mons_core(&layout, mock_is_occupied, NULL, &count_preview));
+    assert(count_preview == 8u);
+    assert(vol3_fracture_restore_vault2_core(
+        &layout, live_dex, sizeof(live_dex), mock_is_occupied, mock_insert_mon, &live_pc, &restored));
+    assert(restored == 8u);
+    assert(live_pc.count == 11u); /* 3 Johto mons preserved + 8 Act II mons appended */
+    for (uint8_t i = 0u; i < 3u; ++i) {
+        assert(live_pc.slots[i][0] == 0x90u && live_pc.slots[i][1] == (uint8_t)(i + 1u));
+    }
+    assert(live_pc.slots[3][0] == 0x10u && live_pc.slots[3][1] == 1u);   /* Act II Party[0] */
+    assert(live_pc.slots[5][0] == 0x10u && live_pc.slots[5][1] == 3u);   /* Act II Party[2] */
+    assert(live_pc.slots[6][0] == 0x20u && live_pc.slots[6][1] == 1u);   /* Act II DayCare[1] */
+    assert(live_pc.slots[7][0] == 0x30u && live_pc.slots[7][1] == 1u);   /* Act II Box 0 */
+    assert(live_pc.slots[10][0] == 0x30u && live_pc.slots[10][1] == 4u); /* Act II Ext Box 35 */
+    assert(live_dex[0x008u] == (0x03u | 0x20u | 0x0Cu));                 /* Dex1 | Johto | Dex2 */
+    assert(!vol3_save_is_act2_fracture_vault_active());
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_RETURN1_CLEARED);
+
+    /* Bug A1 regression: Postgame stage 6 must never be downgraded back to 5 */
+    vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    vol3_save_set_act2_fracture_vault_active(true);
+    assert(vol3_fracture_restore_vault2_core(
+        &layout, live_dex, sizeof(live_dex), mock_is_occupied, mock_insert_mon, &live_pc, &restored));
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_TRUE_ENDING);
+    vol3_save_set_campaign_stage(VOL3_STAGE_RETURN1_CLEARED);
+
+    /* === 3. Order 2: Act II (Rosa) -> Fracture -> Title -> Act I (Hilbert) -> Title -> Act III === */
+    memset(sMockFlash, 0xFF, sizeof(sMockFlash));
+    vol3_save_reset_all();
+    vol3_set_active_era(VOL3_ERA_BW2);
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT2);
+    assert(vol3_save_get_state()->bw1_completed == 0u);
+
+    populate_mock_rosa_act2_save();
+    memcpy(live_dex, dex2, sizeof(live_dex));
+    clear_roster = true;
+    aspertia_spawn = true;
+    assert(vol3_fracture_apply_transition_core(
+        sMockRosaSave, sizeof(sMockRosaSave), sMockRosaExtra, sizeof(sMockRosaExtra),
+        live_dex, sizeof(live_dex), &clear_roster, &aspertia_spawn));
+    assert(!clear_roster && !aspertia_spawn);
+    assert(vol3_save_is_act2_fracture_vault_active());
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT2_FRACTURED);
+    assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_MEMORIES);
+    assert(vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT2));
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+
+    /* Continue (VOL3_SCENE_MEMORIES) -> launch Hilbert Act I with blank Dex1, keeping 0x180000 intact */
+    assert(vol3_rosa_checkpoint_verify(sizeof(sMockRosaSave), sizeof(sMockRosaExtra)));
+    vol3_save_clear_bw2_intro_pending();
+    vol3_set_active_era(VOL3_ERA_BW1);
+
+    /* Hilbert sets Ideals directly through BW1 EventWork 0x41F0 */
+    uint16_t *wptr = vol3_event_work_get_work_ptr(VOL3_BW1_WORK_IDEOLOGY);
+    assert(wptr != NULL);
+    *wptr = VOL3_IDEOLOGY_IDEALS;
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_IDEALS);
+
+    /* Hilbert finishes Act I -> must queue VOL3_SCENE_RETURN (not VOL3_SCENE_TWO_YEARS_LATER) */
+    vol3_save_mark_bw1_completed(0u, 2u, hname);
+    assert(vol3_save_get_state()->bw1_completed == 1u);
+    assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_RETURN);
+    vol3_timeskip_archive_bw1_team(fake_bw1, 1u, 0u, 2u, hname);
+    assert(!vol3_is_bw1_era());
+    assert(vol3_save_get_state()->bw2_intro_pending == VOL3_SCENE_RETURN);
+
+    /* Continue (VOL3_SCENE_RETURN) -> restore Rosa 0x180000 non-destructively + swap Dex1 + Act III */
+    uint8_t restored_save[MOCK_SAVE_SIZE];
+    uint8_t restored_extra[MOCK_EXTRA_SIZE];
+    memset(restored_save, 0, sizeof(restored_save));
+    memset(restored_extra, 0, sizeof(restored_extra));
+    memcpy(live_dex, dex1, sizeof(live_dex)); /* Starts as Hilbert's live BW1 Dex1 */
+
+    assert(vol3_fracture_apply_return_from_act1_core(
+        restored_save, sizeof(restored_save), restored_extra, sizeof(restored_extra),
+        live_dex, sizeof(live_dex), &clear_roster, &aspertia_spawn));
+    assert(clear_roster && aspertia_spawn);
+    assert(restored_save[0] == 0x5Au && restored_extra[MOCK_EXTRA_SIZE - 1u] == 0xC3u);
+    assert(vol3_save_is_act2_fracture_vault_active()); /* Vault #2 NOT erased! */
+    assert(vol3_rosa_checkpoint_verify(sizeof(sMockRosaSave), sizeof(sMockRosaExtra)));
+    assert(vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT1));
+    assert(live_dex[0x008u] == (0x03u | 0x0Cu)); /* Pokédex never resets: Dex1 | Dex2 preserved! */
+    assert((vol3_save_get_dex_snapshot_flags() & VOL3_DEX_FLAG_HILBERT_ACTIVE) != 0u);
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_JOHTO);
+    vol3_save_clear_bw2_intro_pending();
+    assert(!vol3_save_take_reunion()); /* Vault #1 stays sealed until True Ending! */
+    assert(!vol3_reunited());
+
+    /* Verify Order 2 Act II dragon coin flip + contradiction paradox + flash persistence */
+    uint8_t seen_b2 = 0u, seen_w2 = 0u;
+    for (uint32_t seed = 0u; seed < 32u; ++seed) {
+        uint8_t rolled = vol3_save_roll_act2_dragon_coinflip(seed);
+        if (rolled == VOL3_ACT2_DRAGON_BLACK2) seen_b2 = 1u;
+        if (rolled == VOL3_ACT2_DRAGON_WHITE2) seen_w2 = 1u;
+    }
+    assert(seen_b2 && seen_w2);
+    /* Lock Order 2 Act II to Black 2 while Act I picked Ideals -> dragon paradox is true! */
+    vol3_save_set_act2_dragon_version(VOL3_ACT2_DRAGON_BLACK2);
+    assert(vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_BLACK2);
+    assert(vol3_save_has_dragon_paradox());
+    /* Lock to White 2 matching Act I Ideals -> no paradox */
+    vol3_save_set_act2_dragon_version(VOL3_ACT2_DRAGON_WHITE2);
+    assert(!vol3_save_has_dragon_paradox());
+    /* Negate ideology on Return #2 & verify flash persistence (dragon lock persists!) */
+    vol3_save_set_act2_dragon_version(VOL3_ACT2_DRAGON_BLACK2);
+    vol3_sync_bw1_ideology_from_work(VOL3_IDEOLOGY_NEGATED);
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_NEGATED);
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_NEGATED);
+    assert(vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_BLACK2);
+    assert(vol3_save_is_act2_fracture_vault_active());
+    assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_JOHTO);
+
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            main_c = tdir / "test_vol3_fracture.c"
+            bin_path = tdir / "test_vol3_fracture"
+            main_c.write_text(harness, encoding="utf-8")
+            cmd = [
+                "cc",
+                "-std=c11",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-DBB2_HOST_TEST",
+                f"-I{ROOT / 'compat/boundless-vol3/src'}",
+                f"-I{ROOT / 'compat/boundless-b2/src'}",
+                str(main_c),
+                str(ROOT / "compat/boundless-vol3/src/vol3_save_timeskip.c"),
+                str(ROOT / "compat/boundless-vol3/src/vol3_fracture.c"),
+                str(ROOT / "compat/boundless-b2/src/bb2_sha256.c"),
+                "-o",
+                str(bin_path),
+            ]
+            subprocess.run(cmd, check=True)
+            subprocess.run([str(bin_path)], check=True)
+
+    def test_vol3_full_story_runtime_dual_orders_c_host(self):
+        harness = r"""
+#include <assert.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include "vol3_fracture.h"
+
+static uint8_t binding[32] = { 0x55, 0x66, 0x77, 0x88 };
+static uint8_t sMockFlash[VOL3_SAVE_TOTAL_BYTES];
+
+static bool mock_flash_read(uint32_t addr, void *dst, uint32_t len) {
+    if (addr + len > sizeof(sMockFlash)) return false;
+    memcpy(dst, sMockFlash + addr, len);
+    return true;
+}
+
+static bool mock_flash_write(uint32_t addr, const void *src, uint32_t len) {
+    if (addr + len > sizeof(sMockFlash)) return false;
+    memcpy(sMockFlash + addr, src, len);
+    return true;
+}
+
+enum {
+    MOCK_PARTY_COUNT_OFF = 64u,
+    MOCK_PARTY_MONS_OFF  = 68u,
+    MOCK_DAYCARE_OFF     = 2048u,
+    MOCK_DC_SLOT_STRIDE  = 244u,
+    MOCK_BOXES_BASE_OFF  = 4096u,
+    MOCK_BOX_COUNT       = 40u,
+    MOCK_SLOTS_PER_BOX   = 30u,
+    MOCK_TRAY_BYTES      = MOCK_SLOTS_PER_BOX * VOL3_BOX_MON_RAW_BYTES,
+    MOCK_SAVE_SIZE       = MOCK_BOXES_BASE_OFF + (MOCK_BOX_COUNT * MOCK_TRAY_BYTES),
+    MOCK_EXTRA_SIZE      = 512u
+};
+
+static uint8_t sMockRosaSave[MOCK_SAVE_SIZE];
+static uint8_t sMockRosaExtra[MOCK_EXTRA_SIZE];
+static uint32_t sMockTrayOffsets[MOCK_BOX_COUNT];
+
+typedef struct {
+    uint8_t slots[64][VOL3_BOX_MON_RAW_BYTES];
+    uint16_t count;
+    uint16_t capacity;
+} MockLivePc;
+
+static bool mock_is_occupied(const uint8_t mon[VOL3_BOX_MON_RAW_BYTES], void *ctx) {
+    (void)ctx;
+    return mon[0] != 0u || mon[1] != 0u;
+}
+
+static bool mock_insert_mon(const uint8_t mon[VOL3_BOX_MON_RAW_BYTES], void *ctx) {
+    MockLivePc *pc = (MockLivePc *)ctx;
+    if (pc->count >= pc->capacity) {
+        return false;
+    }
+    memcpy(pc->slots[pc->count++], mon, VOL3_BOX_MON_RAW_BYTES);
+    return true;
+}
+
+static void make_mon(uint8_t out[VOL3_BOX_MON_RAW_BYTES], uint8_t tag, uint8_t seq) {
+    memset(out, tag, VOL3_BOX_MON_RAW_BYTES);
+    out[0] = tag;
+    out[1] = seq;
+    out[135] = (uint8_t)(tag ^ seq);
+}
+
+static void init_mock_layout(Vol3Vault2Layout *layout) {
+    for (uint32_t t = 0u; t < MOCK_BOX_COUNT; ++t) {
+        sMockTrayOffsets[t] = MOCK_BOXES_BASE_OFF + (t * MOCK_TRAY_BYTES);
+    }
+    memset(layout, 0, sizeof(*layout));
+    layout->save_size = MOCK_SAVE_SIZE;
+    layout->extra_size = MOCK_EXTRA_SIZE;
+    layout->party_count_offset = MOCK_PARTY_COUNT_OFF;
+    layout->party_mons_offset = MOCK_PARTY_MONS_OFF;
+    layout->party_mon_stride = VOL3_PARTY_MON_RAW_BYTES;
+    layout->box_tray_count = MOCK_BOX_COUNT;
+    layout->box_tray_offsets = sMockTrayOffsets;
+    layout->box_slots_per_tray = MOCK_SLOTS_PER_BOX;
+    layout->has_daycare = true;
+    layout->daycare_used_offsets[0] = MOCK_DAYCARE_OFF;
+    layout->daycare_pkm_offsets[0] = MOCK_DAYCARE_OFF + 4u;
+    layout->daycare_used_offsets[1] = MOCK_DAYCARE_OFF + MOCK_DC_SLOT_STRIDE;
+    layout->daycare_pkm_offsets[1] = MOCK_DAYCARE_OFF + MOCK_DC_SLOT_STRIDE + 4u;
+}
+
+static void populate_mock_rosa_act2_save(void) {
+    memset(sMockRosaSave, 0, sizeof(sMockRosaSave));
+    memset(sMockRosaExtra, 0x3Cu, sizeof(sMockRosaExtra));
+    sMockRosaSave[0] = 0x5Au;
+    sMockRosaExtra[MOCK_EXTRA_SIZE - 1u] = 0xC3u;
+
+    /* 3 Act II Party mons (tag 0x10) */
+    int32_t party_count = 3;
+    memcpy(sMockRosaSave + MOCK_PARTY_COUNT_OFF, &party_count, sizeof(party_count));
+    for (uint8_t i = 0u; i < 3u; ++i) {
+        uint8_t mon[VOL3_BOX_MON_RAW_BYTES];
+        make_mon(mon, 0x10u, (uint8_t)(i + 1u));
+        memcpy(sMockRosaSave + MOCK_PARTY_MONS_OFF + (i * VOL3_PARTY_MON_RAW_BYTES), mon, sizeof(mon));
+    }
+    /* 1 Act II Day Care mon (tag 0x20) */
+    uint32_t dc_used = 1u;
+    memcpy(sMockRosaSave + MOCK_DAYCARE_OFF + MOCK_DC_SLOT_STRIDE, &dc_used, sizeof(dc_used));
+    {
+        uint8_t mon[VOL3_BOX_MON_RAW_BYTES];
+        make_mon(mon, 0x20u, 1u);
+        memcpy(sMockRosaSave + MOCK_DAYCARE_OFF + MOCK_DC_SLOT_STRIDE + 4u, mon, sizeof(mon));
+    }
+    /* 4 Act II PC Box mons (tag 0x30) including extended Box 35 */
+    const uint32_t trays[4] = { 0u, 7u, 23u, 35u };
+    const uint32_t slots[4] = { 0u, 14u, 29u, 5u };
+    for (uint8_t i = 0u; i < 4u; ++i) {
+        uint8_t mon[VOL3_BOX_MON_RAW_BYTES];
+        make_mon(mon, 0x30u, (uint8_t)(i + 1u));
+        uint32_t off = sMockTrayOffsets[trays[i]] + (slots[i] * VOL3_BOX_MON_RAW_BYTES);
+        memcpy(sMockRosaSave + off, mon, sizeof(mon));
+    }
+}
+
+static void archive_hilbert_vault1_5_mons(const uint16_t *hname, uint8_t starter) {
+    assert(vol3_vault_write_begin(mock_flash_write));
+    for (uint8_t i = 0u; i < 5u; ++i) {
+        uint8_t hmon[VOL3_BOX_MON_RAW_BYTES];
+        make_mon(hmon, 0x70u, (uint8_t)(i + 1u));
+        assert(vol3_vault_write_mon(mock_flash_write, hmon));
+    }
+    assert(vol3_vault_write_commit(mock_flash_write));
+    assert(vol3_save_get_state()->vault_mon_count == 5u);
+
+    uint8_t hof_raw[VOL3_PARTY_MON_RAW_BYTES];
+    memset(hof_raw, 0x70, sizeof(hof_raw));
+    vol3_timeskip_archive_bw1_team(hof_raw, 1u, 0u, starter, hname);
+    uint8_t bw1_events[1246];
+    memset(bw1_events, 0x11, sizeof(bw1_events));
+    vol3_store_events(bw1_events);
+    uint8_t partner[32];
+    memset(partner, 0x22, sizeof(partner));
+    vol3_set_partner(partner);
+}
+
+static void claim_vault1_into_pc(MockLivePc *pc) {
+    assert(vol3_reunited());
+    assert(vol3_legacy_box_has_unclaimed_team());
+    uint16_t count = vol3_vault_read_begin(mock_flash_read);
+    assert(count == 5u);
+    for (uint16_t i = 0u; i < count; ++i) {
+        uint8_t got[VOL3_BOX_MON_RAW_BYTES];
+        assert(vol3_vault_read_mon(mock_flash_read, i, got));
+        assert(mock_insert_mon(got, pc));
+    }
+    vol3_save_set_vault_claimed_count(count);
+    vol3_legacy_box_mark_claimed();
+    assert(!vol3_legacy_box_has_unclaimed_team());
+}
+
+static void init_dex(uint8_t dex[VOL3_STOCK_DEX_BYTES], uint8_t caught_mask, uint8_t seen_mask) {
+    memset(dex, 0, VOL3_STOCK_DEX_BYTES);
+    uint32_t magic = 0xbeefcafeu;
+    uint32_t flags = (1u << 2);
+    memcpy(dex, &magic, 4u);
+    memcpy(dex + 4u, &flags, 4u);
+    dex[0x008u] = caught_mask;
+    dex[0x05Cu] = seen_mask;
+    dex[0x1ACu] = seen_mask;
+}
+
+static uint16_t read_vwork(uint16_t id) {
+    uint16_t *p = vol3_event_work_get_work_ptr(id);
+    assert(p != NULL);
+    assert(vol3_story_work_id_from_ptr(p) == id);
+    return *p;
+}
+
+static uint16_t write_vwork(uint16_t id, uint16_t val, uint8_t *live_dex, uint16_t *out_warp) {
+    uint16_t *p = vol3_event_work_get_work_ptr(id);
+    assert(p != NULL);
+    uint16_t mapped = vol3_story_work_id_from_ptr(p);
+    assert(mapped == id);
+    uint16_t res = vol3_story_write_virtual_work_core(mapped, val, live_dex, VOL3_STOCK_DEX_BYTES, out_warp);
+    *p = res;
+    return res;
+}
+
+static void run_act3_to_true_ending(
+    const Vol3Vault2Layout *layout,
+    uint8_t live_dex[VOL3_STOCK_DEX_BYTES],
+    uint8_t johto_dex_bit,
+    uint8_t expected_initial_ideology)
+{
+    uint16_t warp = 0u;
+    assert(!vol3_is_bw1_era());
+    assert(!vol3_reunited());
+    assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_ACT3_JOHTO);
+    assert(read_vwork(VOL3_WORK_IDEOLOGY_CHOICE) == expected_initial_ideology);
+    assert(!vol3_can_cross_era_to_zone(VOL3_BW1_ACCUMULA_ZONE));
+    assert(!vol3_can_cross_era_to_zone(VOL3_BW1_NUVEMA_EXT_ZONE));
+
+    /* Premature Return #1, Return #2, and True Ending actions must fail closed. */
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_RETURN1_GIANT_CHASM, live_dex, &warp) == 0u);
+    assert(warp == 0u && read_vwork(VOL3_WORK_STORY_ACTION) == 0u);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_RETURN2_ACCUMULA, live_dex, &warp) == 0u);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_TRUE_ENDING, live_dex, &warp) == 0u);
+    assert(!vol3_reunited());
+
+    /* Act III footing + fresh Johto team (4 mons, tag 0x90) + Johto Pokédex entries */
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_ACT3_FOOTING, live_dex, &warp) == 1u);
+    assert(read_vwork(VOL3_WORK_STORY_ACTION) == 1u);
+
+    MockLivePc live_pc;
+    memset(&live_pc, 0, sizeof(live_pc));
+    live_pc.capacity = 64u;
+    for (uint8_t i = 0u; i < 4u; ++i) {
+        uint8_t jmon[VOL3_BOX_MON_RAW_BYTES];
+        make_mon(jmon, 0x90u, (uint8_t)(i + 1u));
+        assert(mock_insert_mon(jmon, &live_pc));
+    }
+    live_dex[0x008u] |= johto_dex_bit;
+    live_dex[0x05Cu] |= johto_dex_bit;
+    live_dex[0x1ACu] |= johto_dex_bit;
+
+    /* Dragon's Den: Hilbert Reunion -> ACT3_HILBERT_FOUND (Vault #1 + Select switching unlocked; Open Celebi STILL locked!) */
+    assert(!vol3_vault1_is_claimable());
+    assert(!vol3_can_switch_trainer());
+    assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 0u);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_HILBERT_REUNITED, live_dex, &warp) == 1u);
+    assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_ACT3_HILBERT_FOUND);
+    assert(vol3_vault1_is_claimable());
+    assert(vol3_can_switch_trainer());
+    assert(!vol3_playing_hilbert());
+    assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 0u);
+    /* Verify Select-menu trainer switching toggles vol3_playing_hilbert() & VOL3_WORK_PLAYING_HILBERT cleanly at stage 4 */
+    {
+        uint8_t rosa_info[32], hilbert_info[32];
+        memset(rosa_info, 0x11, sizeof(rosa_info));
+        memset(hilbert_info, 0x22, sizeof(hilbert_info));
+        vol3_set_partner(hilbert_info);
+        vol3_swap_partner(rosa_info);
+        assert(vol3_playing_hilbert());
+        assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 1u);
+        vol3_swap_partner(rosa_info);
+        assert(!vol3_playing_hilbert());
+        assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 0u);
+    }
+    assert(!vol3_reunited());
+    assert(!vol3_can_cross_era_to_zone(VOL3_BW1_ACCUMULA_ZONE));
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_HILBERT_REUNITED, live_dex, &warp) == 0u);
+
+    /* Ilex Shrine Return #1: constrained warp into Giant Chasm (z=604) */
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_RETURN1_GIANT_CHASM, live_dex, &warp) == 1u);
+    assert(warp == VOL3_GIANT_CHASM_CAVE_ZONE_ID);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_RETURN2_ACCUMULA, live_dex, &warp) == 0u);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_TRUE_ENDING, live_dex, &warp) == 0u);
+
+    /* Giant Chasm Return #1 Ghetsis (tr=345, z=604): Act II fracture does NOT fire; Return #1 DOES fire on win! */
+    assert(!vol3_fracture_should_trigger_for_state(345u, 604u, true));
+    assert(!vol3_fracture_should_trigger_return1_for_state(345u, 604u, false));
+    assert(vol3_fracture_should_trigger_return1_for_state(345u, 604u, true));
+
+    uint16_t restored = 0u;
+    assert(vol3_fracture_restore_vault2_core(
+        layout, live_dex, VOL3_STOCK_DEX_BYTES, mock_is_occupied, mock_insert_mon, &live_pc, &restored));
+    assert(restored == 8u);
+    assert(live_pc.count == 12u); /* 4 Johto + 8 Act II Rosa mons */
+    assert(!vol3_save_is_act2_fracture_vault_active());
+    assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_RETURN1_CLEARED);
+    assert(!vol3_reunited()); /* Still locked during RETURN1_CLEARED! */
+
+    /* Constrained Return #2 Celebi warp: ONLY Accumula Town (1677) allowed into BW1! */
+    assert(vol3_can_cross_era_to_zone(VOL3_BW1_ACCUMULA_ZONE));
+    assert(!vol3_can_cross_era_to_zone(VOL3_BW1_NUVEMA_EXT_ZONE));
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_RETURN2_ACCUMULA, live_dex, &warp) == 1u);
+    assert(warp == VOL3_BW1_ACCUMULA_ZONE);
+    assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_RETURN1_CLEARED);
+
+    uint8_t bw2_events[1246];
+    memset(bw2_events, 0x33, sizeof(bw2_events));
+    vol3_cross_time(bw2_events, 62u);
+    assert(vol3_is_bw1_era());
+    assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_RETURN1_CLEARED);
+    assert(!vol3_can_switch_trainer()); /* Locked to Hilbert during constrained Return #2 */
+    assert(vol3_playing_hilbert());
+    assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 1u);
+    assert(vol3_can_cross_era_to_zone(427u)); /* Clean return to BW2 allowed */
+    assert(!vol3_reunited());
+
+    /* Return #2 Accumula Binary Negation -> TRUE_ENDING reconciliation! */
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_TRUE_ENDING, live_dex, &warp) == 1u);
+    assert(read_vwork(VOL3_WORK_IDEOLOGY_CHOICE) == VOL3_IDEOLOGY_NEGATED);
+    assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_TRUE_ENDING);
+    assert(vol3_reunited());
+    assert((vol3_save_get_dex_snapshot_flags() & VOL3_DEX_FLAG_HILBERT_ACTIVE) == 0u);
+    assert(live_dex[0x008u] == (uint8_t)(0x03u | 0x0Cu | johto_dex_bit)); /* Dex1 | Dex2 | Johto */
+    assert(live_dex[0x05Cu] == (uint8_t)(0x07u | 0x1Cu | johto_dex_bit));
+
+    /* Return to present (BW2 era), verify open-era Celebi travel + claim Vault #1 (5 Hilbert mons)! */
+    assert(vol3_can_cross_era_to_zone(427u));
+    vol3_cross_time(bw2_events, 0u);
+    assert(!vol3_is_bw1_era());
+    assert(vol3_can_cross_era_to_zone(VOL3_BW1_NUVEMA_EXT_ZONE));
+    assert(vol3_save_take_reunion());
+    claim_vault1_into_pc(&live_pc);
+
+    /* Zero Pokemon lost across all 3 acts: 4 Johto + 8 Act II + 5 Act I = 17 mons! */
+    assert(live_pc.count == 17u);
+    uint8_t count_act1 = 0u, count_act2_party = 0u, count_act2_dc = 0u, count_act2_pc = 0u, count_johto = 0u;
+    for (uint16_t i = 0u; i < live_pc.count; ++i) {
+        switch (live_pc.slots[i][0]) {
+        case 0x70u: count_act1++; break;
+        case 0x10u: count_act2_party++; break;
+        case 0x20u: count_act2_dc++; break;
+        case 0x30u: count_act2_pc++; break;
+        case 0x90u: count_johto++; break;
+        default: assert(0 && "Unexpected mon tag");
+        }
+    }
+    assert(count_act1 == 5u);
+    assert(count_act2_party == 3u);
+    assert(count_act2_dc == 1u);
+    assert(count_act2_pc == 4u);
+    assert(count_johto == 4u);
+
+    /* Flash persistence check after True Ending */
+    assert(vol3_save_write_to_flash(mock_flash_write, binding));
+    vol3_save_reset_all();
+    assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
+    assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_TRUE_ENDING);
+
+    /* Act III progressive HM lockdown & Johto Badge restoration policy */
+    /* Act I & Act II & True Ending: all 6 HMs unrestricted */
+    for (uint16_t hm = 420u; hm <= 425u; ++hm) {
+        assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT1, true, hm, 0u));
+        assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT2, false, hm, 0u));
+        assert(vol3_act3_hm_allowed_core(VOL3_STAGE_TRUE_ENDING, false, hm, 0u));
+        /* Act III start with 0 Johto Badges: ALL 6 HMs blocked */
+        assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, hm, 0u));
+    }
+    /* Chuck Storm (bit 4) -> HM02 Fly (421) only */
+    assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 421u, (1u << 4)));
+    assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 422u, (1u << 4)));
+    /* Morty Fog (bit 3) -> HM03 Surf (422) */
+    assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 422u, (1u << 3)));
+    /* Falkner Zephyr (bit 0) -> HM04 Strength (423) */
+    assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 423u, (1u << 0)));
+    /* Bugsy Hive (bit 1) -> HM01 Cut (420) */
+    assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 420u, (1u << 1)));
+    /* Clair Rising (bit 7) -> HM05 Waterfall (424) + HM06 Dive (425) */
+    assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 424u, (1u << 7)));
+    assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 425u, (1u << 7)));
+    assert(read_vwork(VOL3_WORK_IDEOLOGY_CHOICE) == VOL3_IDEOLOGY_NEGATED);
+    assert(vol3_reunited());
+}
+
+int main(void) {
+    Vol3Vault2Layout layout;
+    init_mock_layout(&layout);
+
+    uint8_t dex1[VOL3_STOCK_DEX_BYTES];
+    uint8_t dex2[VOL3_STOCK_DEX_BYTES];
+    uint8_t live_dex[VOL3_STOCK_DEX_BYTES];
+    init_dex(dex1, 0x03u, 0x07u);
+    init_dex(dex2, 0x0Cu, 0x1Cu);
+    uint16_t hname[VOL3_PLAYER_NAME_MAX] = { 'H', 'i', 'l', 'b', 'e', 'r', 't', 0 };
+
+    /* ========================================================================
+     * ORDER 1: Hilbert -> Rosa -> Fracture -> Johto -> Hilbert Reunited
+     *          -> Return #1 Vault #2 Restore -> Return #2 Negation -> True Ending
+     * ======================================================================== */
+    vol3_save_set_flash_io(mock_flash_read, mock_flash_write);
+    memset(sMockFlash, 0xFF, sizeof(sMockFlash));
+    vol3_save_reset_all();
+    vol3_set_active_era(VOL3_ERA_BW1);
+    assert(write_vwork(VOL3_WORK_CAMPAIGN_STAGE, VOL3_STAGE_ACT1, live_dex, NULL) == VOL3_STAGE_ACT1);
+    assert(write_vwork(VOL3_WORK_IDEOLOGY_CHOICE, VOL3_IDEOLOGY_TRUTH, live_dex, NULL) == VOL3_IDEOLOGY_TRUTH);
+    assert(!vol3_reunited());
+
+    assert(vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT1, dex1, sizeof(dex1)));
+    vol3_save_mark_bw1_completed(0u, 0u, hname);
+    archive_hilbert_vault1_5_mons(hname, 0u);
+    vol3_save_clear_bw2_intro_pending();
+    assert(write_vwork(VOL3_WORK_CAMPAIGN_STAGE, VOL3_STAGE_ACT2, live_dex, NULL) == VOL3_STAGE_ACT2);
+    assert(!vol3_reunited());
+
+    populate_mock_rosa_act2_save();
+    memcpy(live_dex, dex2, sizeof(live_dex));
+    bool clear_roster = false, aspertia_spawn = false;
+    assert(vol3_fracture_should_trigger_for_state(345u, 604u, true));
+    assert(vol3_fracture_apply_transition_core(
+        sMockRosaSave, sizeof(sMockRosaSave), sMockRosaExtra, sizeof(sMockRosaExtra),
+        live_dex, sizeof(live_dex), &clear_roster, &aspertia_spawn));
+    assert(clear_roster && aspertia_spawn);
+    assert(live_dex[0x008u] == (0x03u | 0x0Cu));
+    vol3_save_clear_bw2_intro_pending();
+
+    run_act3_to_true_ending(&layout, live_dex, 0x20u, VOL3_IDEOLOGY_TRUTH);
+
+    /* ========================================================================
+     * ORDER 2: Rosa -> Fracture -> Hilbert -> Johto -> Hilbert Reunited
+     *          -> Return #1 Vault #2 Restore -> Return #2 Negation -> True Ending
+     * ======================================================================== */
+    memset(sMockFlash, 0xFF, sizeof(sMockFlash));
+    vol3_save_reset_all();
+    vol3_set_active_era(VOL3_ERA_BW2);
+    assert(write_vwork(VOL3_WORK_CAMPAIGN_STAGE, VOL3_STAGE_ACT2, live_dex, NULL) == VOL3_STAGE_ACT2);
+    assert(!vol3_reunited());
+
+    populate_mock_rosa_act2_save();
+    memcpy(live_dex, dex2, sizeof(live_dex));
+    assert(vol3_fracture_apply_transition_core(
+        sMockRosaSave, sizeof(sMockRosaSave), sMockRosaExtra, sizeof(sMockRosaExtra),
+        live_dex, sizeof(live_dex), &clear_roster, &aspertia_spawn));
+    assert(!clear_roster && !aspertia_spawn);
+    assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_ACT2_FRACTURED);
+    assert(!vol3_reunited());
+    vol3_save_clear_bw2_intro_pending();
+
+    /* Hilbert Act I flashback via VOL3_SCENE_MEMORIES */
+    vol3_set_active_era(VOL3_ERA_BW1);
+    assert(write_vwork(VOL3_WORK_IDEOLOGY_CHOICE, VOL3_IDEOLOGY_IDEALS, live_dex, NULL) == VOL3_IDEOLOGY_IDEALS);
+    assert(!vol3_reunited());
+    vol3_save_mark_bw1_completed(0u, 2u, hname);
+    archive_hilbert_vault1_5_mons(hname, 2u);
+    assert(!vol3_is_bw1_era());
+    assert(!vol3_reunited());
+
+    /* Return from Act I -> non-destructive Rosa world restore + Dex1 swap -> Act III */
+    uint8_t restored_save[MOCK_SAVE_SIZE];
+    uint8_t restored_extra[MOCK_EXTRA_SIZE];
+    memset(restored_save, 0, sizeof(restored_save));
+    memset(restored_extra, 0, sizeof(restored_extra));
+    memcpy(live_dex, dex1, sizeof(live_dex));
+    assert(vol3_fracture_apply_return_from_act1_core(
+        restored_save, sizeof(restored_save), restored_extra, sizeof(restored_extra),
+        live_dex, sizeof(live_dex), &clear_roster, &aspertia_spawn));
+    assert(clear_roster && aspertia_spawn);
+    assert(live_dex[0x008u] == (0x03u | 0x0Cu));
+    vol3_save_clear_bw2_intro_pending();
+
+    run_act3_to_true_ending(&layout, live_dex, 0x40u, VOL3_IDEOLOGY_IDEALS);
+
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as td:
+            tdir = Path(td)
+            main_c = tdir / "test_vol3_story_runtime.c"
+            bin_path = tdir / "test_vol3_story_runtime"
+            main_c.write_text(harness, encoding="utf-8")
+            cmd = [
+                "cc",
+                "-std=c11",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                "-DBB2_HOST_TEST",
+                f"-I{ROOT / 'compat/boundless-vol3/src'}",
+                f"-I{ROOT / 'compat/boundless-b2/src'}",
+                str(main_c),
+                str(ROOT / "compat/boundless-vol3/src/vol3_save_timeskip.c"),
+                str(ROOT / "compat/boundless-vol3/src/vol3_fracture.c"),
+                str(ROOT / "compat/boundless-b2/src/bb2_sha256.c"),
+                "-o",
+                str(bin_path),
+            ]
+            subprocess.run(cmd, check=True)
+            subprocess.run([str(bin_path)], check=True)
 
     def test_boss_training_follows_damaging_moves(self):
         salamence = (95, 135, 80, 100, 110, 80)
@@ -524,7 +1654,7 @@ int main(int argc, char **argv) {
         self.assertEqual(tr["bw1_level_caps"], sorted(tr["bw1_level_caps"]))
         self.assertGreaterEqual(len(tr["boss_overrides"]), 56)
         self.assertEqual(len(jh["routes"]), 24)
-        self.assertEqual(len(jh["boss_escalations"]), 24)
+        self.assertEqual(len(jh["boss_escalations"]), 20)
 
 
 if __name__ == "__main__":

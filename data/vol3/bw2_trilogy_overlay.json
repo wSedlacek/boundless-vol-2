@@ -1468,6 +1468,2696 @@
           "max_lv": 45
         }
       ]
+    },
+    {
+      "bw2_encounter_id": 8,
+      "name": "Pinwheel Forest (Inner) - Act III Prologue",
+      "note": "Vol. III Act III Eastern Unova Prologue (Lv 8-11, devolved from Vol. II)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 540,
+          "name": "Sewaddle",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 1,
+          "species": 285,
+          "name": "Shroomish",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 2,
+          "species": 548,
+          "name": "Petilil",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 3,
+          "species": 985,
+          "name": "Grookey",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 4,
+          "species": 730,
+          "name": "Pawmi",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 5,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 6,
+          "species": 570,
+          "name": "Zorua",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 7,
+          "species": 1057,
+          "name": "BruteBonnt",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 8,
+          "species": 977,
+          "name": "Rowlet",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 9,
+          "species": 540,
+          "name": "Sewaddle",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 10,
+          "species": 977,
+          "name": "Rowlet",
+          "min_lv": 8,
+          "max_lv": 11
+        },
+        {
+          "slot": 11,
+          "species": 540,
+          "name": "Sewaddle",
+          "min_lv": 8,
+          "max_lv": 11
+        }
+      ],
+      "dark_grass_slots": [
+        {
+          "slot": 0,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 1,
+          "species": 285,
+          "name": "Shroomish",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 2,
+          "species": 548,
+          "name": "Petilil",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 3,
+          "species": 985,
+          "name": "Grookey",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 4,
+          "species": 730,
+          "name": "Pawmi",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 5,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 6,
+          "species": 843,
+          "name": "Noibat",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 7,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 8,
+          "species": 548,
+          "name": "Petilil",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 9,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 10,
+          "species": 548,
+          "name": "Petilil",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 11,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        }
+      ],
+      "rustling_slots": [
+        {
+          "slot": 0,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 1,
+          "species": 285,
+          "name": "Shroomish",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 2,
+          "species": 548,
+          "name": "Petilil",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 3,
+          "species": 985,
+          "name": "Grookey",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 4,
+          "species": 730,
+          "name": "Pawmi",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 5,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 6,
+          "species": 531,
+          "name": "Audino",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 7,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 8,
+          "species": 548,
+          "name": "Petilil",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 9,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 10,
+          "species": 548,
+          "name": "Petilil",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 11,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 9,
+      "name": "Pinwheel Forest (Outer) - Act III Prologue",
+      "note": "Vol. III Act III Eastern Unova Prologue (Lv 9-12, devolved from Vol. II)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 540,
+          "name": "Sewaddle",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 1,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 2,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 3,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 4,
+          "species": 546,
+          "name": "Cottonee",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 5,
+          "species": 287,
+          "name": "Slakoth",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 6,
+          "species": 546,
+          "name": "Cottonee",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 7,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 8,
+          "species": 898,
+          "name": "Bounsweet",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 9,
+          "species": 540,
+          "name": "Sewaddle",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 10,
+          "species": 898,
+          "name": "Bounsweet",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 11,
+          "species": 540,
+          "name": "Sewaddle",
+          "min_lv": 9,
+          "max_lv": 12
+        }
+      ],
+      "dark_grass_slots": [
+        {
+          "slot": 0,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 1,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 2,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 3,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 4,
+          "species": 546,
+          "name": "Cottonee",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 5,
+          "species": 287,
+          "name": "Slakoth",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 6,
+          "species": 898,
+          "name": "Bounsweet",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 7,
+          "species": 898,
+          "name": "Bounsweet",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 8,
+          "species": 273,
+          "name": "Seedot",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 9,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 10,
+          "species": 273,
+          "name": "Seedot",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 11,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 10,
+          "max_lv": 13
+        }
+      ],
+      "rustling_slots": [
+        {
+          "slot": 0,
+          "species": 546,
+          "name": "Cottonee",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 1,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 2,
+          "species": 542,
+          "name": "Leavanny",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 3,
+          "species": 543,
+          "name": "Venipede",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 4,
+          "species": 546,
+          "name": "Cottonee",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 5,
+          "species": 287,
+          "name": "Slakoth",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 6,
+          "species": 838,
+          "name": "Fomantis",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 7,
+          "species": 838,
+          "name": "Fomantis",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 8,
+          "species": 898,
+          "name": "Bounsweet",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 9,
+          "species": 540,
+          "name": "Sewaddle",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 10,
+          "species": 898,
+          "name": "Bounsweet",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 11,
+          "species": 540,
+          "name": "Sewaddle",
+          "min_lv": 10,
+          "max_lv": 13
+        }
+      ],
+      "surf_slots": [
+        {
+          "slot": 0,
+          "species": 741,
+          "name": "Wimpod",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 1,
+          "species": 741,
+          "name": "Wimpod",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 2,
+          "species": 739,
+          "name": "Dewpider",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 3,
+          "species": 298,
+          "name": "Azurill",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 4,
+          "species": 298,
+          "name": "Azurill",
+          "min_lv": 9,
+          "max_lv": 12
+        }
+      ],
+      "rippling_surf_slots": [
+        {
+          "slot": 0,
+          "species": 741,
+          "name": "Wimpod",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 1,
+          "species": 739,
+          "name": "Dewpider",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 2,
+          "species": 298,
+          "name": "Azurill",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 3,
+          "species": 90,
+          "name": "Shellder",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 4,
+          "species": 90,
+          "name": "Shellder",
+          "min_lv": 9,
+          "max_lv": 12
+        }
+      ],
+      "super_rod_slots": [
+        {
+          "slot": 0,
+          "species": 741,
+          "name": "Wimpod",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 1,
+          "species": 741,
+          "name": "Wimpod",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 2,
+          "species": 745,
+          "name": "Arrokuda",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 3,
+          "species": 118,
+          "name": "Goldeen",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 4,
+          "species": 118,
+          "name": "Goldeen",
+          "min_lv": 9,
+          "max_lv": 12
+        }
+      ],
+      "rippling_rod_slots": [
+        {
+          "slot": 0,
+          "species": 741,
+          "name": "Wimpod",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 1,
+          "species": 741,
+          "name": "Wimpod",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 2,
+          "species": 745,
+          "name": "Arrokuda",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 3,
+          "species": 745,
+          "name": "Arrokuda",
+          "min_lv": 9,
+          "max_lv": 12
+        },
+        {
+          "slot": 4,
+          "species": 745,
+          "name": "Arrokuda",
+          "min_lv": 9,
+          "max_lv": 12
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 101,
+      "name": "Route 3 - Act III Prologue",
+      "note": "Vol. III Act III Eastern Unova Prologue (Lv 10-13, devolved from Vol. II)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 1,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 2,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 3,
+          "species": 504,
+          "name": "Patrat",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 4,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 5,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 6,
+          "species": 504,
+          "name": "Patrat",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 7,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 8,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 9,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 10,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 11,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 10,
+          "max_lv": 13
+        }
+      ],
+      "dark_grass_slots": [
+        {
+          "slot": 0,
+          "species": 128,
+          "name": "Tauros",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 1,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 2,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 3,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 4,
+          "species": 509,
+          "name": "Purrloin",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 5,
+          "species": 128,
+          "name": "Tauros",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 6,
+          "species": 128,
+          "name": "Tauros",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 7,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 8,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 9,
+          "species": 509,
+          "name": "Purrloin",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 10,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 11,
+          "species": 509,
+          "name": "Purrloin",
+          "min_lv": 11,
+          "max_lv": 14
+        }
+      ],
+      "rustling_slots": [
+        {
+          "slot": 0,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 1,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 2,
+          "species": 522,
+          "name": "Blitzle",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 3,
+          "species": 519,
+          "name": "Pidove",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 4,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 5,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 6,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 7,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 8,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 9,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 10,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 11,
+          "species": 241,
+          "name": "Miltank",
+          "min_lv": 11,
+          "max_lv": 14
+        }
+      ],
+      "surf_slots": [
+        {
+          "slot": 0,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 10,
+          "max_lv": 13,
+          "form": 1
+        },
+        {
+          "slot": 2,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 3,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 4,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 10,
+          "max_lv": 13
+        }
+      ],
+      "rippling_surf_slots": [
+        {
+          "slot": 0,
+          "species": 341,
+          "name": "Corphish",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 1,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 2,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 3,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 4,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 10,
+          "max_lv": 13
+        }
+      ],
+      "super_rod_slots": [
+        {
+          "slot": 0,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 1,
+          "species": 739,
+          "name": "Dewpider",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 2,
+          "species": 739,
+          "name": "Dewpider",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 3,
+          "species": 739,
+          "name": "Dewpider",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 4,
+          "species": 739,
+          "name": "Dewpider",
+          "min_lv": 10,
+          "max_lv": 13
+        }
+      ],
+      "rippling_rod_slots": [
+        {
+          "slot": 0,
+          "species": 118,
+          "name": "Goldeen",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 1,
+          "species": 739,
+          "name": "Dewpider",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 2,
+          "species": 739,
+          "name": "Dewpider",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 3,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 10,
+          "max_lv": 13
+        },
+        {
+          "slot": 4,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 10,
+          "max_lv": 13
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 102,
+      "name": "Wellspring Cave 1F - Act III Prologue",
+      "note": "Vol. III Act III Eastern Unova Prologue (Lv 11-14, devolved from Vol. II)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 1,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 2,
+          "species": 529,
+          "name": "Drilbur",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 3,
+          "species": 529,
+          "name": "Drilbur",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 4,
+          "species": 74,
+          "name": "Geodude",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 5,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 6,
+          "species": 302,
+          "name": "Sableye",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 7,
+          "species": 879,
+          "name": "Carbink",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 8,
+          "species": 299,
+          "name": "Nosepass",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 9,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 10,
+          "species": 299,
+          "name": "Nosepass",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 11,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 11,
+          "max_lv": 14
+        }
+      ],
+      "rustling_slots": [
+        {
+          "slot": 0,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 1,
+          "species": 529,
+          "name": "Drilbur",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 2,
+          "species": 527,
+          "name": "Woobat",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 3,
+          "species": 529,
+          "name": "Drilbur",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 4,
+          "species": 74,
+          "name": "Geodude",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 5,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 6,
+          "species": 60,
+          "name": "Poliwag",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 7,
+          "species": 879,
+          "name": "Carbink",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 8,
+          "species": 299,
+          "name": "Nosepass",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 9,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 10,
+          "species": 299,
+          "name": "Nosepass",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 11,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 12,
+          "max_lv": 15
+        }
+      ],
+      "surf_slots": [
+        {
+          "slot": 0,
+          "species": 60,
+          "name": "Poliwag",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 2,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 11,
+          "max_lv": 14,
+          "form": 1
+        },
+        {
+          "slot": 3,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 4,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 11,
+          "max_lv": 14
+        }
+      ],
+      "rippling_surf_slots": [
+        {
+          "slot": 0,
+          "species": 737,
+          "name": "Skrelp",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 1,
+          "species": 149,
+          "name": "Dragonite",
+          "min_lv": 11,
+          "max_lv": 14,
+          "form": 1
+        },
+        {
+          "slot": 2,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 3,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 4,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 11,
+          "max_lv": 14
+        }
+      ],
+      "super_rod_slots": [
+        {
+          "slot": 0,
+          "species": 60,
+          "name": "Poliwag",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 2,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 11,
+          "max_lv": 14,
+          "form": 1
+        },
+        {
+          "slot": 3,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 4,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 11,
+          "max_lv": 14
+        }
+      ],
+      "rippling_rod_slots": [
+        {
+          "slot": 0,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 11,
+          "max_lv": 14,
+          "form": 1
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 2,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 3,
+          "species": 116,
+          "name": "Horsea",
+          "min_lv": 11,
+          "max_lv": 14
+        },
+        {
+          "slot": 4,
+          "species": 116,
+          "name": "Horsea",
+          "min_lv": 11,
+          "max_lv": 14
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 103,
+      "name": "Wellspring Cave B1F - Act III Prologue",
+      "note": "Vol. III Act III Eastern Unova Prologue (Lv 12-15, devolved from Vol. II)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 1,
+          "species": 529,
+          "name": "Drilbur",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 2,
+          "species": 302,
+          "name": "Sableye",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 3,
+          "species": 879,
+          "name": "Carbink",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 4,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 12,
+          "max_lv": 15,
+          "form": 1
+        },
+        {
+          "slot": 5,
+          "species": 632,
+          "name": "Durant",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 6,
+          "species": 527,
+          "name": "Woobat",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 7,
+          "species": 529,
+          "name": "Drilbur",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 8,
+          "species": 879,
+          "name": "Carbink",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 9,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 12,
+          "max_lv": 15,
+          "form": 1
+        },
+        {
+          "slot": 10,
+          "species": 879,
+          "name": "Carbink",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 11,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 12,
+          "max_lv": 15,
+          "form": 1
+        }
+      ],
+      "rustling_slots": [
+        {
+          "slot": 0,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 1,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 2,
+          "species": 529,
+          "name": "Drilbur",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 3,
+          "species": 529,
+          "name": "Drilbur",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 4,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 13,
+          "max_lv": 16,
+          "form": 1
+        },
+        {
+          "slot": 5,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 6,
+          "species": 60,
+          "name": "Poliwag",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 7,
+          "species": 879,
+          "name": "Carbink",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 8,
+          "species": 302,
+          "name": "Sableye",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 9,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 10,
+          "species": 302,
+          "name": "Sableye",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 11,
+          "species": 524,
+          "name": "Roggenrola",
+          "min_lv": 13,
+          "max_lv": 16
+        }
+      ],
+      "surf_slots": [
+        {
+          "slot": 0,
+          "species": 60,
+          "name": "Poliwag",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 2,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15,
+          "form": 1
+        },
+        {
+          "slot": 3,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 4,
+          "species": 194,
+          "name": "Wooper",
+          "min_lv": 12,
+          "max_lv": 15
+        }
+      ],
+      "rippling_surf_slots": [
+        {
+          "slot": 0,
+          "species": 60,
+          "name": "Poliwag",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 1,
+          "species": 149,
+          "name": "Dragonite",
+          "min_lv": 12,
+          "max_lv": 15,
+          "form": 1
+        },
+        {
+          "slot": 2,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 3,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 4,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 12,
+          "max_lv": 15
+        }
+      ],
+      "super_rod_slots": [
+        {
+          "slot": 0,
+          "species": 60,
+          "name": "Poliwag",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 2,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15,
+          "form": 1
+        },
+        {
+          "slot": 3,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 4,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15
+        }
+      ],
+      "rippling_rod_slots": [
+        {
+          "slot": 0,
+          "species": 138,
+          "name": "Omanyte",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15,
+          "form": 1
+        },
+        {
+          "slot": 2,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 3,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 4,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 12,
+          "max_lv": 15
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 6,
+      "name": "Dreamyard (Exterior) - Act III Prologue",
+      "note": "Vol. III Act III Eastern Unova Prologue (Lv 12-15, devolved from Vol. II)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 561,
+          "name": "Sigilyph",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 1,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 2,
+          "species": 531,
+          "name": "Audino",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 3,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 4,
+          "species": 561,
+          "name": "Sigilyph",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 5,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 6,
+          "species": 531,
+          "name": "Audino",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 7,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 8,
+          "species": 979,
+          "name": "Litten",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 9,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 10,
+          "species": 979,
+          "name": "Litten",
+          "min_lv": 12,
+          "max_lv": 15
+        },
+        {
+          "slot": 11,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 12,
+          "max_lv": 15
+        }
+      ],
+      "dark_grass_slots": [
+        {
+          "slot": 0,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 1,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 2,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 3,
+          "species": 175,
+          "name": "Togepi",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 4,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 5,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 6,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 7,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 8,
+          "species": 561,
+          "name": "Sigilyph",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 9,
+          "species": 175,
+          "name": "Togepi",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 10,
+          "species": 561,
+          "name": "Sigilyph",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 11,
+          "species": 175,
+          "name": "Togepi",
+          "min_lv": 13,
+          "max_lv": 16
+        }
+      ],
+      "rustling_slots": [
+        {
+          "slot": 0,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 1,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 2,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 3,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 4,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 5,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 6,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 7,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 8,
+          "species": 561,
+          "name": "Sigilyph",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 9,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 10,
+          "species": 561,
+          "name": "Sigilyph",
+          "min_lv": 13,
+          "max_lv": 16
+        },
+        {
+          "slot": 11,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 13,
+          "max_lv": 16
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 7,
+      "name": "Dreamyard (Basement) - Act III Prologue",
+      "note": "Vol. III Act III Eastern Unova Prologue (Lv 13-16, devolved from Vol. II)",
+      "dark_grass_slots": [
+        {
+          "slot": 0,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 1,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 2,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 3,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 4,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 5,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 6,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 7,
+          "species": 877,
+          "name": "Indeedee",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 8,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 9,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 10,
+          "species": 888,
+          "name": "Dottler",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 11,
+          "species": 64,
+          "name": "Kadabra",
+          "min_lv": 14,
+          "max_lv": 17
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 100,
+      "name": "Route 2 - Act III Prologue",
+      "note": "Vol. III Act III Eastern Unova Prologue (Lv 14-17, devolved from Vol. II)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 1,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 2,
+          "species": 504,
+          "name": "Patrat",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 3,
+          "species": 206,
+          "name": "Dunsparce",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 4,
+          "species": 206,
+          "name": "Dunsparce",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 5,
+          "species": 16,
+          "name": "Pidgey",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 6,
+          "species": 190,
+          "name": "Aipom",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 7,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 8,
+          "species": 979,
+          "name": "Litten",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 9,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 10,
+          "species": 979,
+          "name": "Litten",
+          "min_lv": 14,
+          "max_lv": 17
+        },
+        {
+          "slot": 11,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 14,
+          "max_lv": 17
+        }
+      ],
+      "rustling_slots": [
+        {
+          "slot": 0,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 1,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 2,
+          "species": 504,
+          "name": "Patrat",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 3,
+          "species": 206,
+          "name": "Dunsparce",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 4,
+          "species": 206,
+          "name": "Dunsparce",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 5,
+          "species": 17,
+          "name": "Pidgeotto",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 6,
+          "species": 531,
+          "name": "Audino",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 7,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 8,
+          "species": 979,
+          "name": "Litten",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 9,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 10,
+          "species": 979,
+          "name": "Litten",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 11,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 15,
+          "max_lv": 18
+        }
+      ]
+    },
+    {
+      "bw2_encounter_id": 99,
+      "name": "Route 1 - Act III Prologue",
+      "note": "Vol. III Act III Eastern Unova Prologue (Lv 15-18, devolved from Vol. II)",
+      "grass_slots": [
+        {
+          "slot": 0,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 1,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 2,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 3,
+          "species": 773,
+          "name": "Yamper",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 4,
+          "species": 764,
+          "name": "Fidough",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 5,
+          "species": 723,
+          "name": "Rockruff",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 6,
+          "species": 262,
+          "name": "Mightyena",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 7,
+          "species": 723,
+          "name": "Rockruff",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 8,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 9,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 10,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 11,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 15,
+          "max_lv": 18
+        }
+      ],
+      "dark_grass_slots": [
+        {
+          "slot": 0,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 1,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 2,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 3,
+          "species": 773,
+          "name": "Yamper",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 4,
+          "species": 764,
+          "name": "Fidough",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 5,
+          "species": 723,
+          "name": "Rockruff",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 6,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 7,
+          "species": 723,
+          "name": "Rockruff",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 8,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 9,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 10,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 11,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        }
+      ],
+      "rustling_slots": [
+        {
+          "slot": 0,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 1,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 2,
+          "species": 915,
+          "name": "Furfrou",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 3,
+          "species": 773,
+          "name": "Yamper",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 4,
+          "species": 764,
+          "name": "Fidough",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 5,
+          "species": 723,
+          "name": "Rockruff",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 6,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 7,
+          "species": 723,
+          "name": "Rockruff",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 8,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 9,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 10,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        },
+        {
+          "slot": 11,
+          "species": 507,
+          "name": "Herdier",
+          "min_lv": 16,
+          "max_lv": 19
+        }
+      ],
+      "surf_slots": [
+        {
+          "slot": 0,
+          "species": 138,
+          "name": "Omanyte",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 2,
+          "species": 184,
+          "name": "Azumarill",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 3,
+          "species": 184,
+          "name": "Azumarill",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 4,
+          "species": 184,
+          "name": "Azumarill",
+          "min_lv": 15,
+          "max_lv": 18
+        }
+      ],
+      "rippling_surf_slots": [
+        {
+          "slot": 0,
+          "species": 138,
+          "name": "Omanyte",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 2,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 3,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 4,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 15,
+          "max_lv": 18
+        }
+      ],
+      "super_rod_slots": [
+        {
+          "slot": 0,
+          "species": 745,
+          "name": "Arrokuda",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 2,
+          "species": 821,
+          "name": "Mareanie",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 3,
+          "species": 821,
+          "name": "Mareanie",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 4,
+          "species": 821,
+          "name": "Mareanie",
+          "min_lv": 15,
+          "max_lv": 18
+        }
+      ],
+      "rippling_rod_slots": [
+        {
+          "slot": 0,
+          "species": 745,
+          "name": "Arrokuda",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 1,
+          "species": 550,
+          "name": "Basculin",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 2,
+          "species": 821,
+          "name": "Mareanie",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 3,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 15,
+          "max_lv": 18
+        },
+        {
+          "slot": 4,
+          "species": 147,
+          "name": "Dratini",
+          "min_lv": 15,
+          "max_lv": 18
+        }
+      ]
     }
   ]
 }

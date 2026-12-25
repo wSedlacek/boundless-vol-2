@@ -82,6 +82,22 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 #define VOL3_BW1_TOWNMAP_PLACE_COUNT 61u
 #define VOL3_BW1_AREA_FILE_BASE     1247u
 #define VOL3_BW1_WORK_BADGE_DATE    0x41E8u /* 8 works: packed (year << 9 | month << 5 | day) per Act I badge */
+#define VOL3_BW1_WORK_IDEOLOGY      0x41F0u /* Act I Truth(1)/Ideals(2)/Negated(3) choice */
+
+/* Virtual Vol. III story work IDs intercepted cleanly in EventWork / script_command_vm.c. */
+#define VOL3_WORK_CAMPAIGN_STAGE    0x51F0u /* R/W: Vol3CampaignStage (0..6) */
+#define VOL3_WORK_IDEOLOGY_CHOICE   0x51F1u /* R/W: Vol3IdeologyChoice (0..3) */
+#define VOL3_WORK_STORY_ACTION      0x51F2u /* R: last result; W: dispatch VOL3_STORY_ACT_* */
+#define VOL3_WORK_PLAYING_HILBERT   0x51F3u /* R: 1 when active protagonist is Hilbert, 0 for Rosa */
+#define VOL3_WORK_DRAGON_PARADOX    0x51F4u /* R: 1 when Order 2 Act II dragon contradicts Act I pick */
+#define VOL3_WORK_BW1_IDEOLOGY      0x51F5u /* R: Act I original dragon pick (1=Truth, 2=Ideals, 0=unset) */
+
+#define VOL3_STORY_ACT_ACT3_FOOTING        1u
+#define VOL3_STORY_ACT_HILBERT_REUNITED    2u
+#define VOL3_STORY_ACT_RETURN1_GIANT_CHASM 3u
+#define VOL3_STORY_ACT_RETURN2_ACCUMULA    4u
+#define VOL3_STORY_ACT_TRUE_ENDING         5u
+#define VOL3_STORY_ACT_BAD_ENDING_ERASE    6u
 
 /* Key BW1 raw zone IDs -> relocated Vol. 3 Zone IDs. */
 #define VOL3_BW1_RAW_STRIATON_CITY      6u
@@ -95,6 +111,7 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 
 #define VOL3_BW1_START_ZONE         (VOL3_BW1_ZONE_BASE + VOL3_BW1_RAW_PLAYER_HOUSE_2F) /* 1671 */
 #define VOL3_BW1_NUVEMA_EXT_ZONE    (VOL3_BW1_ZONE_BASE + VOL3_BW1_RAW_NUVEMA_TOWN)     /* 1669 */
+#define VOL3_BW1_ACCUMULA_ZONE      (VOL3_BW1_ZONE_BASE + VOL3_BW1_RAW_ACCUMULA_TOWN)   /* 1677 */
 
 #define VOL3_IS_BW1_ZONE(z) \
     (((uint32_t)(z)) >= VOL3_BW1_ZONE_BASE && \

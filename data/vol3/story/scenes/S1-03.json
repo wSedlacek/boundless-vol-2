@@ -1,0 +1,37 @@
+{
+  "scene_id": "S1-03",
+  "title": "Nimbasa Ferris Wheel — Fractured Legends",
+  "act": "act1",
+  "era": "bw1",
+  "zone_id": 64,
+  "vol3_zone_id": 1344,
+  "scene_mode": "modify",
+  "modification_plan": {
+    "narrative_purpose": "Drop canon-faithful F03 foreshadowing (one Original Dragon split into two, yet every chronicle tries to erase whichever half it fears) inside N's existing post-battle txt[7] so it fits BW1 Twin Heroes lore cleanly and pays off in Act III's refusal of the forced split.",
+    "scope": "single_line_patch",
+    "anchor_description": "In-place replacement of txt[7] in a/0/0/3[69] (called by ActorMsg at 0x03CC in BW1 scr=128 immediately after tr=89 defeat and right before N's 1-tile step at 0x03DA -> 0x01D3 cut-in -> txt[8]).",
+    "preserved_elements": [
+      "Entire Rondez-View Ferris Wheel ride, 'collections of elegant formulas', and Team Plasma King reveal (txt[0..6])",
+      "Battle with N (tr=89 @0x0394)",
+      "Exact opening ('N: You're quite strong.') and closing bridge ('But I have a future that I must change. And, for that future...') into 0x03DA step, 0x01D3 cut-in, PlainMsg txt[8], glance-back txt[9], and 7-tile exit"
+    ]
+  },
+  "director_plan": {
+    "backdrop_summary": "Existing Rondez-View Ferris Wheel amusement park plaza (Nimbasa City East, z=1344, height=14). Zero blocking or movement edits; preserves canonical face-to-face post-battle pause before N turns away into txt[8].",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "speaker": "n",
+      "actor_uid": 4,
+      "edit_op": "replace_entry",
+      "target_msg_id": 7,
+      "text": "N: You're quite strong.\n...People never add up cleanly.[SCROLL]Even Unova's legends fracture.[PAGE]One dragon split into two, yet\nevery chronicle tries to erase[SCROLL]whichever half it fears.[PAGE]But I have a future that I must\nchange. And, for that future...[PAGE]"
+    }
+  ],
+  "character_updates": {
+    "n": "Hilbert beat me again beneath the Ferris Wheel and his Pokémon still trust him completely. Even Unova's own dragon chronicles try to erase whichever half of the split they fear. Now that he knows I'm Team Plasma's King, I'm pushing onward to defeat the Champion and prove the future Pokémon deserve.",
+    "hilbert": "Learning that N is Team Plasma's King turns a strange roadside encounter into a direct race to the Pokémon League, though N's remark about chronicles trying to erase half of Unova's split dragon lingers behind the challenge. Hilbert steadies his grip on his bag strap and heads back into Nimbasa City for the Bolt Badge."
+  }
+}

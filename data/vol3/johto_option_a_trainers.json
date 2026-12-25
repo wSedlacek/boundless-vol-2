@@ -1,0 +1,2815 @@
+{
+  "schema": 1,
+  "description": "Boundless Vol. III Act III Option A (Fresh-Start Johto, Lv 6-55) curated Gym Leaders, Silver #1/#2 rivals, and per-zone route/gym trainer scaling rules aligned to Base BB2's ROM-verified Olivine-arrival progression order.",
+  "progression_order_note": "In Base BB2, the Castelia ferry lands at Olivine Harbor (z=1025) with Olivine Gym closed (Amphy quest) and Route 39 closed for construction, forcing Chuck -> Jasmine -> Morty -> Falkner -> Bugsy -> Whitney -> Pryce -> Clair before Route 26 Gate (z=1206) opens Indigo Plateau.",
+  "option_a_gym_caps": [
+    24,
+    29,
+    34,
+    39,
+    44,
+    49,
+    54,
+    59
+  ],
+  "excluded_trainers": {
+    "team_flare": [
+      1109,
+      1110,
+      1111,
+      1112,
+      1146,
+      1147,
+      1168,
+      1169,
+      1170,
+      1171,
+      1172,
+      1173,
+      1174,
+      1175,
+      1176,
+      1177,
+      1178,
+      1179,
+      1181,
+      1182,
+      1214,
+      1215,
+      1216,
+      1217,
+      1218,
+      1219,
+      1220,
+      1222,
+      1224,
+      1225,
+      1226,
+      1227,
+      1228,
+      1229,
+      1232,
+      1233,
+      1234,
+      1235,
+      1236
+    ],
+    "bell_tower_protagonists": [
+      1254,
+      1255
+    ]
+  },
+  "postgame_pinnacle_untouched": {
+    "johto_victory_road_routes": [
+      1187,
+      1188,
+      1189,
+      1190,
+      1191,
+      1192,
+      1193,
+      1194,
+      1195,
+      1196,
+      1197,
+      1198
+    ],
+    "johto_pinnacle_bosses": [
+      1260,
+      1237,
+      1238,
+      1239,
+      1242,
+      1243,
+      1261,
+      1262,
+      1267,
+      1268,
+      1269,
+      1270,
+      1271
+    ],
+    "external_postgame_bosses": [
+      456,
+      582,
+      834
+    ]
+  },
+  "gym_leaders": [
+    {
+      "id": 1059,
+      "gym_order": 1,
+      "cap": 24,
+      "name": "Chuck",
+      "city": "Cianwood City",
+      "zone_id": 1087,
+      "badge": "Storm Badge",
+      "badge_flag": "0x3F66",
+      "battle_format": "Single",
+      "default_ivs": 180,
+      "challenge_party_id": 933,
+      "pokemon": [
+        {
+          "species": "Machop",
+          "level": 22,
+          "ability": "No Guard",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Low Sweep",
+            "Revenge",
+            "Rock Tomb",
+            "Bulk Up"
+          ]
+        },
+        {
+          "species": "Meditite",
+          "level": 23,
+          "ability": "Pure Power",
+          "ability_slot": 1,
+          "item": "Oran Berry",
+          "moves": [
+            "Force Palm",
+            "Confusion",
+            "Fake Out",
+            "Detect"
+          ]
+        },
+        {
+          "species": "Heracross",
+          "level": 24,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Brick Break",
+            "Bug Bite",
+            "Aerial Ace",
+            "Bulk Up"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Machop",
+          "level": 23,
+          "ability": "No Guard",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Low Sweep",
+            "Revenge",
+            "Rock Tomb",
+            "Bulk Up"
+          ]
+        },
+        {
+          "species": "Croagunk",
+          "level": 23,
+          "ability": "Dry Skin",
+          "ability_slot": 1,
+          "item": "Oran Berry",
+          "moves": [
+            "Fake Out",
+            "Revenge",
+            "Venoshock",
+            "Mud-Slap"
+          ]
+        },
+        {
+          "species": "Meditite",
+          "level": 24,
+          "ability": "Pure Power",
+          "ability_slot": 1,
+          "item": "Oran Berry",
+          "moves": [
+            "Force Palm",
+            "Confusion",
+            "Fake Out",
+            "Detect"
+          ]
+        },
+        {
+          "species": "Heracross",
+          "level": 25,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Brick Break",
+            "Bug Bite",
+            "Aerial Ace",
+            "Bulk Up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1061,
+      "gym_order": 2,
+      "cap": 29,
+      "name": "Jasmine",
+      "city": "Olivine City",
+      "zone_id": 1076,
+      "badge": "Mineral Badge",
+      "badge_flag": "0x3F67",
+      "battle_format": "Single",
+      "default_ivs": 190,
+      "challenge_party_id": 934,
+      "pokemon": [
+        {
+          "species": "Magnemite",
+          "level": 27,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "item": "Eviolite",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Thunder Wave",
+            "Tri Attack"
+          ]
+        },
+        {
+          "species": "Aron",
+          "level": 27,
+          "ability": "Rock Head",
+          "ability_slot": 1,
+          "item": "Hard Stone",
+          "moves": [
+            "Metal Claw",
+            "Rock Tomb",
+            "Headbutt",
+            "Protect"
+          ]
+        },
+        {
+          "species": "Bronzor",
+          "level": 28,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Oran Berry",
+          "moves": [
+            "Extrasensory",
+            "Gyro Ball",
+            "Confuse Ray",
+            "Hypnosis"
+          ]
+        },
+        {
+          "species": "Steelix",
+          "level": 29,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Iron Tail",
+            "Dig",
+            "Rock Slide",
+            "Screech"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Magnemite",
+          "level": 28,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "item": "Eviolite",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Thunder Wave",
+            "Tri Attack"
+          ]
+        },
+        {
+          "species": "Aron",
+          "level": 28,
+          "ability": "Rock Head",
+          "ability_slot": 1,
+          "item": "Hard Stone",
+          "moves": [
+            "Metal Claw",
+            "Rock Tomb",
+            "Headbutt",
+            "Stealth Rock"
+          ]
+        },
+        {
+          "species": "Honedge",
+          "level": 29,
+          "ability": "No Guard",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Shadow Sneak",
+            "Aerial Ace",
+            "Metal Sound",
+            "Fury Cutter"
+          ]
+        },
+        {
+          "species": "Bronzor",
+          "level": 29,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Extrasensory",
+            "Gyro Ball",
+            "Confuse Ray",
+            "Light Screen"
+          ]
+        },
+        {
+          "species": "Steelix",
+          "level": 30,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Iron Tail",
+            "Dig",
+            "Rock Slide",
+            "Screech"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1070,
+      "gym_order": 3,
+      "cap": 34,
+      "name": "Morty",
+      "city": "Ecruteak City",
+      "zone_id": 1098,
+      "badge": "Fog Badge",
+      "badge_flag": "0x3F65",
+      "battle_format": "Single",
+      "default_ivs": 200,
+      "challenge_party_id": 935,
+      "pokemon": [
+        {
+          "species": "Drifloon",
+          "level": 32,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Hex",
+            "Ominous Wind",
+            "Will-O-Wisp",
+            "Gust"
+          ]
+        },
+        {
+          "species": "Misdreavus",
+          "level": 32,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Spell Tag",
+          "moves": [
+            "Hex",
+            "Psybeam",
+            "Confuse Ray",
+            "Pain Split"
+          ]
+        },
+        {
+          "species": "Phantump",
+          "level": 33,
+          "ability": "Natural Cure",
+          "ability_slot": 2,
+          "item": "Miracle Seed",
+          "moves": [
+            "Horn Leech",
+            "Shadow Claw",
+            "Will-O-Wisp",
+            "Leech Seed"
+          ]
+        },
+        {
+          "species": "Gengar",
+          "level": 34,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Shadow Ball",
+            "Sludge Bomb",
+            "Hypnosis",
+            "Energy Ball"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Drifloon",
+          "level": 33,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Hex",
+            "Ominous Wind",
+            "Will-O-Wisp",
+            "Tailwind"
+          ]
+        },
+        {
+          "species": "Yamask",
+          "level": 33,
+          "ability": "Mummy",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Will-O-Wisp",
+            "Hex",
+            "Night Shade",
+            "Protect"
+          ]
+        },
+        {
+          "species": "Misdreavus",
+          "level": 33,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Spell Tag",
+          "moves": [
+            "Hex",
+            "Psybeam",
+            "Confuse Ray",
+            "Pain Split"
+          ]
+        },
+        {
+          "species": "Phantump",
+          "level": 34,
+          "ability": "Natural Cure",
+          "ability_slot": 2,
+          "item": "Miracle Seed",
+          "moves": [
+            "Horn Leech",
+            "Shadow Claw",
+            "Will-O-Wisp",
+            "Leech Seed"
+          ]
+        },
+        {
+          "species": "Gengar",
+          "level": 35,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Shadow Ball",
+            "Sludge Bomb",
+            "Hypnosis",
+            "Energy Ball"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1086,
+      "gym_order": 4,
+      "cap": 39,
+      "name": "Falkner",
+      "city": "Violet City",
+      "zone_id": 1111,
+      "badge": "Zephyr Badge",
+      "badge_flag": "0x3F62",
+      "battle_format": "Single",
+      "default_ivs": 210,
+      "challenge_party_id": 936,
+      "pokemon": [
+        {
+          "species": "Corvisquire",
+          "level": 36,
+          "ability": "Mirror Armor",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Pluck",
+            "Hone Claws",
+            "Taunt",
+            "Steel Wing"
+          ]
+        },
+        {
+          "species": "Gligar",
+          "level": 37,
+          "ability": "Poison Heal",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Aerial Ace",
+            "Bulldoze",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Togetic",
+          "level": 37,
+          "ability": "Serene Grace",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Air Slash",
+            "Draining Kiss",
+            "Ancient Power",
+            "Tailwind"
+          ]
+        },
+        {
+          "species": "Staraptor",
+          "level": 38,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Silk Scarf",
+          "moves": [
+            "Brave Bird",
+            "Close Combat",
+            "Quick Attack",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Pidgeot",
+          "level": 39,
+          "ability": "No Guard",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Air Slash",
+            "Return",
+            "Roost",
+            "U-turn"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Corvisquire",
+          "level": 37,
+          "ability": "Mirror Armor",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Pluck",
+            "Hone Claws",
+            "Taunt",
+            "Steel Wing"
+          ]
+        },
+        {
+          "species": "Gligar",
+          "level": 38,
+          "ability": "Poison Heal",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Aerial Ace",
+            "Bulldoze",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Togetic",
+          "level": 38,
+          "ability": "Serene Grace",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Air Slash",
+            "Draining Kiss",
+            "Ancient Power",
+            "Tailwind"
+          ]
+        },
+        {
+          "species": "Murkrow",
+          "level": 38,
+          "ability": "Super Luck",
+          "ability_slot": 2,
+          "item": "Scope Lens",
+          "moves": [
+            "Pluck",
+            "Sucker Punch",
+            "Tailwind",
+            "Feather Dance"
+          ]
+        },
+        {
+          "species": "Staraptor",
+          "level": 39,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Brave Bird",
+            "Close Combat",
+            "Quick Attack",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Pidgeot",
+          "level": 40,
+          "ability": "No Guard",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Air Slash",
+            "Return",
+            "Roost",
+            "U-turn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1108,
+      "gym_order": 5,
+      "cap": 44,
+      "name": "Bugsy",
+      "city": "Azalea Town",
+      "zone_id": 1126,
+      "badge": "Hive Badge",
+      "badge_flag": "0x3F63",
+      "battle_format": "Single",
+      "default_ivs": 220,
+      "challenge_party_id": 937,
+      "pokemon": [
+        {
+          "species": "Araquanid",
+          "level": 42,
+          "ability": "Water Bubble",
+          "ability_slot": 1,
+          "item": "Mystic Water",
+          "moves": [
+            "Sticky Web",
+            "Liquidation",
+            "Bug Bite",
+            "Mirror Coat"
+          ]
+        },
+        {
+          "species": "Yanmega",
+          "level": 42,
+          "ability": "Speed Boost",
+          "ability_slot": 1,
+          "item": "Wise Glasses",
+          "moves": [
+            "Bug Buzz",
+            "Air Slash",
+            "Ancient Power",
+            "Protect"
+          ]
+        },
+        {
+          "species": "Heracross",
+          "level": 43,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "item": "Black Belt",
+          "moves": [
+            "Pin Missile",
+            "Brick Break",
+            "Aerial Ace",
+            "Rock Tomb"
+          ]
+        },
+        {
+          "species": "Golisopod",
+          "level": 43,
+          "ability": "Emergency Exit",
+          "ability_slot": 3,
+          "item": "Sitrus Berry",
+          "moves": [
+            "First Impression",
+            "Razor Shell",
+            "Bug Bite",
+            "Brick Break"
+          ]
+        },
+        {
+          "species": "Scizor",
+          "level": 44,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Bullet Punch",
+            "X-Scissor",
+            "Aerial Ace",
+            "Swords Dance"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Araquanid",
+          "level": 43,
+          "ability": "Water Bubble",
+          "ability_slot": 1,
+          "item": "Mystic Water",
+          "moves": [
+            "Sticky Web",
+            "Liquidation",
+            "Leech Life",
+            "Mirror Coat"
+          ]
+        },
+        {
+          "species": "Yanmega",
+          "level": 43,
+          "ability": "Speed Boost",
+          "ability_slot": 1,
+          "item": "Wise Glasses",
+          "moves": [
+            "Bug Buzz",
+            "Air Slash",
+            "Giga Drain",
+            "Protect"
+          ]
+        },
+        {
+          "species": "Leavanny",
+          "level": 43,
+          "ability": "Chlorophyll",
+          "ability_slot": 2,
+          "item": "Miracle Seed",
+          "moves": [
+            "Leaf Blade",
+            "X-Scissor",
+            "Shadow Claw",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Heracross",
+          "level": 44,
+          "ability": "Moxie",
+          "ability_slot": 2,
+          "item": "Black Belt",
+          "moves": [
+            "Pin Missile",
+            "Brick Break",
+            "Aerial Ace",
+            "Rock Slide"
+          ]
+        },
+        {
+          "species": "Golisopod",
+          "level": 44,
+          "ability": "Emergency Exit",
+          "ability_slot": 3,
+          "item": "Sitrus Berry",
+          "moves": [
+            "First Impression",
+            "Liquidation",
+            "Leech Life",
+            "Brick Break"
+          ]
+        },
+        {
+          "species": "Scizor",
+          "level": 45,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Bullet Punch",
+            "X-Scissor",
+            "Aerial Ace",
+            "Swords Dance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1141,
+      "gym_order": 6,
+      "cap": 49,
+      "name": "Whitney",
+      "city": "Goldenrod City",
+      "zone_id": 1146,
+      "badge": "Plain Badge",
+      "badge_flag": "0x3F64",
+      "battle_format": "Single",
+      "default_ivs": 230,
+      "challenge_party_id": 939,
+      "pokemon": [
+        {
+          "species": "Farigiraf",
+          "level": 47,
+          "ability": "Armor Tail",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Hyper Voice",
+            "Psychic",
+            "Nasty Plot",
+            "Energy Ball"
+          ]
+        },
+        {
+          "species": "Clefable",
+          "level": 47,
+          "ability": "Magic Guard",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Moonblast",
+            "Flamethrower",
+            "Calm Mind",
+            "Moonlight"
+          ]
+        },
+        {
+          "species": "Bewear",
+          "level": 48,
+          "ability": "Fluffy",
+          "ability_slot": 1,
+          "item": "Rocky Helmet",
+          "moves": [
+            "Drain Punch",
+            "Body Slam",
+            "Ice Punch",
+            "Bulk Up"
+          ]
+        },
+        {
+          "species": "Lopunny",
+          "level": 48,
+          "ability": "Limber",
+          "ability_slot": 3,
+          "item": "Silk Scarf",
+          "moves": [
+            "Return",
+            "Jump Kick",
+            "Fake Out",
+            "Ice Punch"
+          ]
+        },
+        {
+          "species": "Miltank",
+          "level": 49,
+          "ability": "Scrappy",
+          "ability_slot": 2,
+          "item": "Leftovers",
+          "moves": [
+            "Body Slam",
+            "Bulldoze",
+            "Milk Drink",
+            "Curse"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Farigiraf",
+          "level": 48,
+          "ability": "Armor Tail",
+          "ability_slot": 1,
+          "item": "Expert Belt",
+          "moves": [
+            "Hyper Voice",
+            "Psychic",
+            "Nasty Plot",
+            "Energy Ball"
+          ]
+        },
+        {
+          "species": "Clefable",
+          "level": 48,
+          "ability": "Magic Guard",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Moonblast",
+            "Flamethrower",
+            "Calm Mind",
+            "Moonlight"
+          ]
+        },
+        {
+          "species": "Lickilicky",
+          "level": 48,
+          "ability": "Cloud Nine",
+          "ability_slot": 2,
+          "item": "Chople Berry",
+          "moves": [
+            "Body Slam",
+            "Knock Off",
+            "Power Whip",
+            "Protect"
+          ]
+        },
+        {
+          "species": "Bewear",
+          "level": 49,
+          "ability": "Fluffy",
+          "ability_slot": 1,
+          "item": "Rocky Helmet",
+          "moves": [
+            "Drain Punch",
+            "Double-Edge",
+            "Ice Punch",
+            "Bulk Up"
+          ]
+        },
+        {
+          "species": "Lopunny",
+          "level": 49,
+          "ability": "Limber",
+          "ability_slot": 3,
+          "item": "Silk Scarf",
+          "moves": [
+            "Return",
+            "Jump Kick",
+            "Fake Out",
+            "Ice Punch"
+          ]
+        },
+        {
+          "species": "Miltank",
+          "level": 50,
+          "ability": "Scrappy",
+          "ability_slot": 2,
+          "item": "Leftovers",
+          "moves": [
+            "Body Slam",
+            "Earthquake",
+            "Milk Drink",
+            "Stealth Rock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1153,
+      "gym_order": 7,
+      "cap": 54,
+      "name": "Pryce",
+      "city": "Mahogany Town",
+      "zone_id": 1164,
+      "badge": "Glacier Badge",
+      "badge_flag": "0x3F68",
+      "battle_format": "Single",
+      "default_ivs": 240,
+      "challenge_party_id": 938,
+      "pokemon": [
+        {
+          "species": "Abomasnow",
+          "level": 51,
+          "ability": "Snow Warning",
+          "ability_slot": 1,
+          "item": "Light Clay",
+          "moves": [
+            "Blizzard",
+            "Giga Drain",
+            "Ice Shard",
+            "Aurora Veil"
+          ]
+        },
+        {
+          "species": "Dewgong",
+          "level": 52,
+          "ability": "Thick Fat",
+          "ability_slot": 2,
+          "item": "Leftovers",
+          "moves": [
+            "Surf",
+            "Ice Beam",
+            "Aqua Jet",
+            "Encore"
+          ]
+        },
+        {
+          "species": "Cloyster",
+          "level": 52,
+          "ability": "Skill Link",
+          "ability_slot": 1,
+          "item": "White Herb",
+          "moves": [
+            "Icicle Spear",
+            "Rock Blast",
+            "Razor Shell",
+            "Shell Smash"
+          ]
+        },
+        {
+          "species": "Froslass",
+          "level": 52,
+          "ability": "Cursed Body",
+          "ability_slot": 2,
+          "item": "Spell Tag",
+          "moves": [
+            "Shadow Ball",
+            "Blizzard",
+            "Will-O-Wisp",
+            "Destiny Bond"
+          ]
+        },
+        {
+          "species": "Weavile",
+          "level": 53,
+          "ability": "Technician",
+          "ability_slot": 1,
+          "item": "Never-Melt Ice",
+          "moves": [
+            "Icicle Crash",
+            "Night Slash",
+            "Ice Shard",
+            "Brick Break"
+          ]
+        },
+        {
+          "species": "Mamoswine",
+          "level": 54,
+          "ability": "Thick Fat",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Icicle Crash",
+            "Earthquake",
+            "Ice Shard",
+            "Stone Edge"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Abomasnow",
+          "level": 52,
+          "ability": "Snow Warning",
+          "ability_slot": 1,
+          "item": "Light Clay",
+          "moves": [
+            "Blizzard",
+            "Giga Drain",
+            "Ice Shard",
+            "Aurora Veil"
+          ]
+        },
+        {
+          "species": "Dewgong",
+          "level": 53,
+          "ability": "Thick Fat",
+          "ability_slot": 2,
+          "item": "Leftovers",
+          "moves": [
+            "Surf",
+            "Ice Beam",
+            "Aqua Jet",
+            "Encore"
+          ]
+        },
+        {
+          "species": "Cloyster",
+          "level": 53,
+          "ability": "Skill Link",
+          "ability_slot": 1,
+          "item": "Focus Sash",
+          "moves": [
+            "Icicle Spear",
+            "Rock Blast",
+            "Razor Shell",
+            "Shell Smash"
+          ]
+        },
+        {
+          "species": "Froslass",
+          "level": 53,
+          "ability": "Cursed Body",
+          "ability_slot": 2,
+          "item": "Focus Sash",
+          "moves": [
+            "Shadow Ball",
+            "Blizzard",
+            "Will-O-Wisp",
+            "Destiny Bond"
+          ]
+        },
+        {
+          "species": "Weavile",
+          "level": 54,
+          "ability": "Technician",
+          "ability_slot": 1,
+          "item": "Life Orb",
+          "moves": [
+            "Icicle Crash",
+            "Knock Off",
+            "Ice Shard",
+            "Low Kick"
+          ]
+        },
+        {
+          "species": "Mamoswine",
+          "level": 55,
+          "ability": "Thick Fat",
+          "ability_slot": 1,
+          "item": "Life Orb",
+          "moves": [
+            "Icicle Crash",
+            "Earthquake",
+            "Ice Shard",
+            "Stone Edge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1213,
+      "gym_order": 8,
+      "cap": 59,
+      "name": "Clair",
+      "city": "Blackthorn City",
+      "zone_id": 1172,
+      "badge": "Rising Badge",
+      "badge_flag": "0x3F69",
+      "battle_format": "Single",
+      "default_ivs": 255,
+      "challenge_party_id": 940,
+      "pokemon": [
+        {
+          "species": "Gyarados",
+          "level": 56,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Wacan Berry",
+          "moves": [
+            "Waterfall",
+            "Crunch",
+            "Ice Fang",
+            "Dragon Dance"
+          ]
+        },
+        {
+          "species": "Flygon",
+          "level": 56,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Soft Sand",
+          "moves": [
+            "Earthquake",
+            "Dragon Claw",
+            "U-turn",
+            "Rock Slide"
+          ]
+        },
+        {
+          "species": "Altaria",
+          "level": 57,
+          "ability": "Natural Cure",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Dragon Pulse",
+            "Moonblast",
+            "Flamethrower",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Noivern",
+          "level": 57,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Wise Glasses",
+          "moves": [
+            "Hurricane",
+            "Dragon Pulse",
+            "Flamethrower",
+            "U-turn"
+          ]
+        },
+        {
+          "species": "Haxorus",
+          "level": 58,
+          "ability": "Mold Breaker",
+          "ability_slot": 1,
+          "item": "Lum Berry",
+          "moves": [
+            "Dragon Claw",
+            "Earthquake",
+            "Poison Jab",
+            "Dragon Dance"
+          ]
+        },
+        {
+          "species": "Kingdra",
+          "level": 59,
+          "ability": "Sniper",
+          "ability_slot": 2,
+          "item": "Scope Lens",
+          "moves": [
+            "Hydro Pump",
+            "Dragon Pulse",
+            "Ice Beam",
+            "Focus Energy"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Gyarados",
+          "level": 57,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Wacan Berry",
+          "moves": [
+            "Waterfall",
+            "Crunch",
+            "Ice Fang",
+            "Dragon Dance"
+          ]
+        },
+        {
+          "species": "Flygon",
+          "level": 57,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Choice Scarf",
+          "moves": [
+            "Earthquake",
+            "Dragon Claw",
+            "U-turn",
+            "Stone Edge"
+          ]
+        },
+        {
+          "species": "Altaria",
+          "level": 58,
+          "ability": "Natural Cure",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Dragon Pulse",
+            "Moonblast",
+            "Flamethrower",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Noivern",
+          "level": 58,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Life Orb",
+          "moves": [
+            "Hurricane",
+            "Dragon Pulse",
+            "Flamethrower",
+            "U-turn"
+          ]
+        },
+        {
+          "species": "Haxorus",
+          "level": 59,
+          "ability": "Mold Breaker",
+          "ability_slot": 1,
+          "item": "Lum Berry",
+          "moves": [
+            "Dragon Claw",
+            "Earthquake",
+            "Poison Jab",
+            "Dragon Dance"
+          ]
+        },
+        {
+          "species": "Kingdra",
+          "level": 60,
+          "ability": "Sniper",
+          "ability_slot": 2,
+          "item": "Scope Lens",
+          "moves": [
+            "Hydro Pump",
+            "Draco Meteor",
+            "Ice Beam",
+            "Focus Energy"
+          ]
+        }
+      ]
+    }
+  ],
+  "rivals": [
+    {
+      "id": 1083,
+      "gym_order": 4,
+      "cap": 39,
+      "name": "Silver #1",
+      "location": "Sprout Tower 3F",
+      "zone_id": 1109,
+      "battle_format": "Single",
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Sneasel",
+          "level": 35,
+          "ability": "Technician",
+          "ability_slot": 1,
+          "item": "Never-Melt Ice",
+          "moves": [
+            "Ice Shard",
+            "Bite",
+            "Quick Attack",
+            "Taunt"
+          ]
+        },
+        {
+          "species": "Golbat",
+          "level": 35,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Poison Barb",
+          "moves": [
+            "Wing Attack",
+            "Poison Fang",
+            "Bite",
+            "Confuse Ray"
+          ]
+        },
+        {
+          "species": "Kadabra",
+          "level": 36,
+          "ability": "Magic Guard",
+          "ability_slot": 1,
+          "item": "TwistedSpoon",
+          "moves": [
+            "Psybeam",
+            "Shock Wave",
+            "Recover",
+            "Reflect"
+          ]
+        },
+        {
+          "species": "Feraligatr",
+          "level": 37,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Waterfall",
+            "Ice Fang",
+            "Crunch",
+            "Agility"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1244,
+      "gym_order": 8,
+      "cap": 62,
+      "name": "Silver #2",
+      "location": "Ilex Forest Shrine Siege",
+      "zone_id": 1120,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Weavile",
+          "level": 59,
+          "ability": "Technician",
+          "ability_slot": 1,
+          "item": "Focus Sash",
+          "moves": [
+            "Icicle Crash",
+            "Knock Off",
+            "Ice Shard",
+            "Low Kick"
+          ]
+        },
+        {
+          "species": "Crobat",
+          "level": 59,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Acrobatics",
+            "Cross Poison",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Alakazam",
+          "level": 59,
+          "ability": "Magic Guard",
+          "ability_slot": 1,
+          "item": "TwistedSpoon",
+          "moves": [
+            "Psychic",
+            "Focus Blast",
+            "Shadow Ball",
+            "Energy Ball"
+          ]
+        },
+        {
+          "species": "Magnezone",
+          "level": 60,
+          "ability": "Magnet Pull",
+          "ability_slot": 1,
+          "item": "Air Balloon",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Volt Switch",
+            "Tri Attack"
+          ]
+        },
+        {
+          "species": "Feraligatr",
+          "level": 61,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "item": "Life Orb",
+          "moves": [
+            "Liquidation",
+            "Ice Punch",
+            "Crunch",
+            "Dragon Dance"
+          ]
+        }
+      ]
+    }
+  ],
+  "story_bosses": [
+    {
+      "id": 1245,
+      "gym_order": 7,
+      "cap": 54,
+      "is_boss": false,
+      "name": "Mahogany Rocket Patrol #1",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Occupied Mahogany Town",
+      "zone_id": 1051,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Golbat",
+          "level": 50,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Acrobatics",
+            "Poison Fang",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Arbok",
+          "level": 50,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Gunk Shot",
+            "Crunch",
+            "Earthquake",
+            "Glare"
+          ]
+        },
+        {
+          "species": "Houndoom",
+          "level": 51,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "item": "Charcoal",
+          "moves": [
+            "Flamethrower",
+            "Dark Pulse",
+            "Nasty Plot",
+            "Sucker Punch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1246,
+      "gym_order": 7,
+      "cap": 54,
+      "is_boss": false,
+      "name": "Mahogany Rocket Patrol #2",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Occupied Mahogany Town",
+      "zone_id": 1051,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Weezing",
+          "level": 50,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Sludge Bomb",
+            "Flamethrower",
+            "Will-O-Wisp",
+            "Pain Split"
+          ]
+        },
+        {
+          "species": "Skuntank",
+          "level": 51,
+          "ability": "Aftermath",
+          "ability_slot": 1,
+          "item": "Black Glasses",
+          "moves": [
+            "Night Slash",
+            "Poison Jab",
+            "Sucker Punch",
+            "Flamethrower"
+          ]
+        },
+        {
+          "species": "Honchkrow",
+          "level": 52,
+          "ability": "Moxie",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Brave Bird",
+            "Sucker Punch",
+            "Night Slash",
+            "Roost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1205,
+      "gym_order": 8,
+      "cap": 59,
+      "is_boss": false,
+      "name": "Blackthorn Rocket Patrol",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Occupied Blackthorn City",
+      "zone_id": 1055,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 225,
+      "pokemon": [
+        {
+          "species": "Drapion",
+          "level": 54,
+          "ability": "Sniper",
+          "ability_slot": 1,
+          "item": "Scope Lens",
+          "moves": [
+            "Cross Poison",
+            "Night Slash",
+            "Earthquake",
+            "Ice Fang"
+          ]
+        },
+        {
+          "species": "Scrafty",
+          "level": 55,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Ice Punch",
+            "Bulk Up"
+          ]
+        },
+        {
+          "species": "Toxicroak",
+          "level": 56,
+          "ability": "Dry Skin",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Drain Punch",
+            "Gunk Shot",
+            "Sucker Punch",
+            "Swords Dance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1207,
+      "gym_order": 8,
+      "cap": 59,
+      "is_boss": true,
+      "name": "Executive Proton",
+      "trainer_name": "Proton",
+      "trainer_class": 437,
+      "location": "Occupied Blackthorn City (Dragon's Den Gate)",
+      "zone_id": 1055,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 245,
+      "pokemon": [
+        {
+          "species": "Weezing",
+          "level": 56,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Sludge Bomb",
+            "Flamethrower",
+            "Will-O-Wisp",
+            "Toxic Spikes"
+          ]
+        },
+        {
+          "species": "Houndoom",
+          "level": 56,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "item": "Focus Sash",
+          "moves": [
+            "Flamethrower",
+            "Dark Pulse",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ]
+        },
+        {
+          "species": "Overqwil",
+          "level": 57,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Barb Barrage",
+            "Crunch",
+            "Liquidation",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Honchkrow",
+          "level": 57,
+          "ability": "Moxie",
+          "ability_slot": 1,
+          "item": "Life Orb",
+          "moves": [
+            "Brave Bird",
+            "Sucker Punch",
+            "Superpower",
+            "Heat Wave"
+          ]
+        },
+        {
+          "species": "Crobat",
+          "level": 58,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "U-turn",
+            "Roost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1247,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Ilex Siege Rocket Sentry #1",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Ilex Forest Shrine Siege",
+      "zone_id": 1120,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "pokemon": [
+        {
+          "species": "Skuntank",
+          "level": 57,
+          "ability": "Aftermath",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Poison Jab",
+            "Sucker Punch",
+            "Crunch",
+            "Flamethrower"
+          ]
+        },
+        {
+          "species": "Houndoom",
+          "level": 57,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "item": "Charcoal",
+          "moves": [
+            "Flamethrower",
+            "Dark Pulse",
+            "Will-O-Wisp",
+            "Sucker Punch"
+          ]
+        },
+        {
+          "species": "Honchkrow",
+          "level": 58,
+          "ability": "Moxie",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Brave Bird",
+            "Night Slash",
+            "Sucker Punch",
+            "Superpower"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1248,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Ilex Siege Rocket Sentry #2",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Ilex Forest Shrine Siege",
+      "zone_id": 1120,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "pokemon": [
+        {
+          "species": "Weezing",
+          "level": 57,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Sludge Bomb",
+            "Thunderbolt",
+            "Flamethrower",
+            "Will-O-Wisp"
+          ]
+        },
+        {
+          "species": "Drapion",
+          "level": 57,
+          "ability": "Battle Armor",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Cross Poison",
+            "Crunch",
+            "Earthquake",
+            "Knock Off"
+          ]
+        },
+        {
+          "species": "Muk",
+          "level": 58,
+          "ability": "Poison Touch",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Gunk Shot",
+            "Shadow Sneak",
+            "Drain Punch",
+            "Ice Punch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1249,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": true,
+      "name": "Team Rocket Boss Giovanni",
+      "trainer_name": "Giovanni",
+      "trainer_class": 274,
+      "location": "Ilex Forest Shrine Siege Climax",
+      "zone_id": 1120,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "pokemon": [
+        {
+          "species": "Persian",
+          "level": 59,
+          "ability": "Technician",
+          "ability_slot": 1,
+          "item": "Silk Scarf",
+          "moves": [
+            "Fake Out",
+            "Return",
+            "U-turn",
+            "Taunt"
+          ]
+        },
+        {
+          "species": "Honchkrow",
+          "level": 60,
+          "ability": "Moxie",
+          "ability_slot": 1,
+          "item": "Black Glasses",
+          "moves": [
+            "Brave Bird",
+            "Sucker Punch",
+            "Superpower",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Nidoqueen",
+          "level": 60,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Earth Power",
+            "Sludge Wave",
+            "Ice Beam",
+            "Stealth Rock"
+          ]
+        },
+        {
+          "species": "Nidoking",
+          "level": 61,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "item": "Life Orb",
+          "moves": [
+            "Earth Power",
+            "Sludge Wave",
+            "Flamethrower",
+            "Thunderbolt"
+          ]
+        },
+        {
+          "species": "Kangaskhan",
+          "level": 61,
+          "ability": "Scrappy",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Fake Out",
+            "Return",
+            "Drain Punch",
+            "Crunch"
+          ]
+        },
+        {
+          "species": "Rhyperior",
+          "level": 62,
+          "ability": "Solid Rock",
+          "ability_slot": 1,
+          "item": "Assault Vest",
+          "moves": [
+            "Earthquake",
+            "Stone Edge",
+            "Megahorn",
+            "Ice Punch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1272,
+      "gym_order": 0,
+      "cap": 18,
+      "is_boss": false,
+      "name": "Pinwheel Neo Plasma Straggler",
+      "trainer_name": "Grunt",
+      "trainer_class": 187,
+      "location": "Pinwheel Forest (Act III Prologue)",
+      "zone_id": 154,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 140,
+      "pokemon": [
+        {
+          "species": "Purrloin",
+          "level": 11,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "item": "Oran Berry",
+          "moves": [
+            "Scratch",
+            "Pursuit",
+            "Sand Attack",
+            "Fury Swipes"
+          ]
+        },
+        {
+          "species": "Sandile",
+          "level": 12,
+          "ability": "Intimidate",
+          "ability_slot": 0,
+          "item": "Oran Berry",
+          "moves": [
+            "Bite",
+            "Sand Tomb",
+            "Leer",
+            "Rage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1273,
+      "gym_order": 5,
+      "cap": 44,
+      "is_boss": false,
+      "name": "Azalea Neo Plasma Defector",
+      "trainer_name": "Grunt",
+      "trainer_class": 188,
+      "location": "Azalea Town Slowpoke Well",
+      "zone_id": 1038,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 200,
+      "pokemon": [
+        {
+          "species": "Liepard",
+          "level": 41,
+          "ability": "Prankster",
+          "ability_slot": 1,
+          "item": "Black Glasses",
+          "moves": [
+            "Night Slash",
+            "Fake Out",
+            "U-turn",
+            "Thunder Wave"
+          ]
+        },
+        {
+          "species": "Garbodor",
+          "level": 41,
+          "ability": "Aftermath",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Sludge Bomb",
+            "Body Slam",
+            "Toxic Spikes",
+            "Drain Punch"
+          ]
+        },
+        {
+          "species": "Krookodile",
+          "level": 42,
+          "ability": "Intimidate",
+          "ability_slot": 0,
+          "item": "Soft Sand",
+          "moves": [
+            "Earthquake",
+            "Crunch",
+            "Rock Slide",
+            "Brick Break"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1274,
+      "gym_order": 7,
+      "cap": 54,
+      "is_boss": false,
+      "name": "Ice Path Neo Plasma Veteran",
+      "trainer_name": "Grunt",
+      "trainer_class": 187,
+      "location": "Ice Path 1F",
+      "zone_id": 1238,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 225,
+      "pokemon": [
+        {
+          "species": "Cryogonal",
+          "level": 52,
+          "ability": "Levitate",
+          "ability_slot": 0,
+          "item": "Never-Melt Ice",
+          "moves": [
+            "Freeze-Dry",
+            "Flash Cannon",
+            "Recover",
+            "Reflect"
+          ]
+        },
+        {
+          "species": "Weavile",
+          "level": 53,
+          "ability": "Pressure",
+          "ability_slot": 0,
+          "item": "Expert Belt",
+          "moves": [
+            "Icicle Crash",
+            "Night Slash",
+            "Low Kick",
+            "Ice Shard"
+          ]
+        },
+        {
+          "species": "Bisharp",
+          "level": 54,
+          "ability": "Defiant",
+          "ability_slot": 0,
+          "item": "Metal Coat",
+          "moves": [
+            "Iron Head",
+            "Sucker Punch",
+            "Night Slash",
+            "Swords Dance"
+          ]
+        }
+      ]
+    }
+  ],
+  "route_and_gym_zones": [
+    {
+      "key": "olivine_city",
+      "name": "Olivine City",
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 16,
+      "max_lv": 18,
+      "trainer_ids": [
+        1044
+      ]
+    },
+    {
+      "key": "olivine_lighthouse_lower",
+      "name": "Olivine Lighthouse 2F-3F",
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 16,
+      "max_lv": 18,
+      "trainer_ids": [
+        1035,
+        1036,
+        1037,
+        1038,
+        1039
+      ]
+    },
+    {
+      "key": "olivine_lighthouse_upper",
+      "name": "Olivine Lighthouse 4F-5F",
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 18,
+      "max_lv": 20,
+      "trainer_ids": [
+        1040,
+        1041,
+        1042,
+        1043
+      ]
+    },
+    {
+      "key": "route_39",
+      "name": "Route 39",
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 18,
+      "max_lv": 20,
+      "trainer_ids": [
+        1012,
+        1032,
+        1033,
+        1034
+      ]
+    },
+    {
+      "key": "route_40",
+      "name": "Route 40",
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 19,
+      "max_lv": 21,
+      "trainer_ids": [
+        1028,
+        1029,
+        1030,
+        1031
+      ]
+    },
+    {
+      "key": "route_41",
+      "name": "Route 41",
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 20,
+      "max_lv": 22,
+      "trainer_ids": [
+        1045,
+        1046,
+        1047,
+        1048,
+        1049,
+        1050,
+        1051,
+        1052,
+        1053,
+        1054
+      ]
+    },
+    {
+      "key": "cianwood_city_eusine",
+      "name": "Cianwood City (Eusine)",
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 21,
+      "max_lv": 23,
+      "trainer_ids": [
+        1060
+      ]
+    },
+    {
+      "key": "cianwood_gym",
+      "name": "Cianwood Gym",
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 21,
+      "max_lv": 23,
+      "trainer_ids": [
+        1055,
+        1056,
+        1057,
+        1058
+      ]
+    },
+    {
+      "key": "route_47",
+      "name": "Route 47 (Post-Chuck Training Approach)",
+      "gym_order": 2,
+      "split_cap": 29,
+      "min_lv": 24,
+      "max_lv": 27,
+      "trainer_ids": [
+        1263,
+        1264,
+        1265,
+        1266
+      ]
+    },
+    {
+      "key": "route_38",
+      "name": "Route 38",
+      "gym_order": 3,
+      "split_cap": 34,
+      "min_lv": 28,
+      "max_lv": 31,
+      "trainer_ids": [
+        1015,
+        1062,
+        1063,
+        1064,
+        1065,
+        1202
+      ]
+    },
+    {
+      "key": "burned_tower",
+      "name": "Burned Tower",
+      "gym_order": 3,
+      "split_cap": 34,
+      "min_lv": 29,
+      "max_lv": 31,
+      "trainer_ids": [
+        1071,
+        1072
+      ]
+    },
+    {
+      "key": "ecruteak_dance_theater_grunt",
+      "name": "Ecruteak Dance Theater (Opening Grunt)",
+      "gym_order": 3,
+      "split_cap": 34,
+      "min_lv": 29,
+      "max_lv": 31,
+      "trainer_ids": [
+        1073
+      ]
+    },
+    {
+      "key": "ecruteak_gym",
+      "name": "Ecruteak Gym",
+      "gym_order": 3,
+      "split_cap": 34,
+      "min_lv": 30,
+      "max_lv": 32,
+      "trainer_ids": [
+        1066,
+        1067,
+        1068,
+        1069
+      ]
+    },
+    {
+      "key": "route_37",
+      "name": "Route 37",
+      "gym_order": 4,
+      "split_cap": 39,
+      "min_lv": 32,
+      "max_lv": 34,
+      "trainer_ids": [
+        1011,
+        1013,
+        1014,
+        1074
+      ]
+    },
+    {
+      "key": "route_31",
+      "name": "Route 31",
+      "gym_order": 4,
+      "split_cap": 39,
+      "min_lv": 33,
+      "max_lv": 35,
+      "trainer_ids": [
+        1082
+      ]
+    },
+    {
+      "key": "route_30",
+      "name": "Route 30",
+      "gym_order": 4,
+      "split_cap": 39,
+      "min_lv": 33,
+      "max_lv": 36,
+      "trainer_ids": [
+        1000,
+        1001,
+        1186
+      ]
+    },
+    {
+      "key": "route_29",
+      "name": "Route 29",
+      "gym_order": 4,
+      "split_cap": 39,
+      "min_lv": 33,
+      "max_lv": 36,
+      "trainer_ids": [
+        1203,
+        1204
+      ]
+    },
+    {
+      "key": "ruins_of_alph",
+      "name": "Ruins of Alph",
+      "gym_order": 4,
+      "split_cap": 39,
+      "min_lv": 34,
+      "max_lv": 36,
+      "trainer_ids": [
+        1017
+      ]
+    },
+    {
+      "key": "route_46",
+      "name": "Route 46",
+      "gym_order": 4,
+      "split_cap": 39,
+      "min_lv": 34,
+      "max_lv": 37,
+      "trainer_ids": [
+        1016,
+        1240,
+        1241
+      ]
+    },
+    {
+      "key": "sprout_tower",
+      "name": "Sprout Tower",
+      "gym_order": 4,
+      "split_cap": 39,
+      "min_lv": 34,
+      "max_lv": 37,
+      "trainer_ids": [
+        1075,
+        1076,
+        1077,
+        1078,
+        1079,
+        1080,
+        1081
+      ]
+    },
+    {
+      "key": "violet_gym",
+      "name": "Violet Gym",
+      "gym_order": 4,
+      "split_cap": 39,
+      "min_lv": 35,
+      "max_lv": 37,
+      "trainer_ids": [
+        1084,
+        1085
+      ]
+    },
+    {
+      "key": "route_32",
+      "name": "Route 32",
+      "gym_order": 5,
+      "split_cap": 44,
+      "min_lv": 38,
+      "max_lv": 41,
+      "trainer_ids": [
+        1002,
+        1003,
+        1004,
+        1005,
+        1087,
+        1088,
+        1089,
+        1090
+      ]
+    },
+    {
+      "key": "union_cave",
+      "name": "Union Cave",
+      "gym_order": 5,
+      "split_cap": 44,
+      "min_lv": 39,
+      "max_lv": 42,
+      "trainer_ids": [
+        1092,
+        1093,
+        1094,
+        1095,
+        1096,
+        1097,
+        1098,
+        1099,
+        1100,
+        1101,
+        1102,
+        1103
+      ]
+    },
+    {
+      "key": "route_33",
+      "name": "Route 33",
+      "gym_order": 5,
+      "split_cap": 44,
+      "min_lv": 40,
+      "max_lv": 42,
+      "trainer_ids": [
+        1091
+      ]
+    },
+    {
+      "key": "azalea_gym",
+      "name": "Azalea Gym",
+      "gym_order": 5,
+      "split_cap": 44,
+      "min_lv": 41,
+      "max_lv": 43,
+      "trainer_ids": [
+        1104,
+        1105,
+        1106,
+        1107
+      ]
+    },
+    {
+      "key": "ilex_forest",
+      "name": "Ilex Forest",
+      "gym_order": 6,
+      "split_cap": 49,
+      "min_lv": 42,
+      "max_lv": 45,
+      "trainer_ids": [
+        1113,
+        1114,
+        1115,
+        1116,
+        1117
+      ]
+    },
+    {
+      "key": "route_34",
+      "name": "Route 34",
+      "gym_order": 6,
+      "split_cap": 49,
+      "min_lv": 43,
+      "max_lv": 46,
+      "trainer_ids": [
+        1006,
+        1007,
+        1008,
+        1118,
+        1119,
+        1120,
+        1121,
+        1122,
+        1123
+      ]
+    },
+    {
+      "key": "goldenrod_underground",
+      "name": "Goldenrod Underground",
+      "gym_order": 6,
+      "split_cap": 49,
+      "min_lv": 44,
+      "max_lv": 46,
+      "trainer_ids": [
+        1142,
+        1143,
+        1144,
+        1145
+      ]
+    },
+    {
+      "key": "route_35",
+      "name": "Route 35",
+      "gym_order": 6,
+      "split_cap": 49,
+      "min_lv": 44,
+      "max_lv": 47,
+      "trainer_ids": [
+        1009,
+        1124,
+        1125,
+        1126,
+        1127,
+        1128,
+        1129,
+        1130,
+        1131
+      ]
+    },
+    {
+      "key": "national_park",
+      "name": "National Park",
+      "gym_order": 6,
+      "split_cap": 49,
+      "min_lv": 45,
+      "max_lv": 47,
+      "trainer_ids": [
+        1133,
+        1134,
+        1135,
+        1136
+      ]
+    },
+    {
+      "key": "route_36",
+      "name": "Route 36",
+      "gym_order": 6,
+      "split_cap": 49,
+      "min_lv": 45,
+      "max_lv": 47,
+      "trainer_ids": [
+        1010,
+        1132
+      ]
+    },
+    {
+      "key": "goldenrod_radio_scientists",
+      "name": "Goldenrod Radio Tower (Non-Flare Scientists)",
+      "gym_order": 6,
+      "split_cap": 49,
+      "min_lv": 45,
+      "max_lv": 47,
+      "trainer_ids": [
+        1221,
+        1223,
+        1230,
+        1231
+      ]
+    },
+    {
+      "key": "goldenrod_gym",
+      "name": "Goldenrod Gym",
+      "gym_order": 6,
+      "split_cap": 49,
+      "min_lv": 46,
+      "max_lv": 48,
+      "trainer_ids": [
+        1137,
+        1138,
+        1139,
+        1140
+      ]
+    },
+    {
+      "key": "route_42",
+      "name": "Route 42",
+      "gym_order": 7,
+      "split_cap": 54,
+      "min_lv": 47,
+      "max_lv": 50,
+      "trainer_ids": [
+        1018,
+        1154,
+        1155
+      ]
+    },
+    {
+      "key": "mt_mortar",
+      "name": "Mt. Mortar",
+      "gym_order": 7,
+      "split_cap": 54,
+      "min_lv": 48,
+      "max_lv": 52,
+      "trainer_ids": [
+        1256,
+        1257,
+        1258,
+        1259
+      ]
+    },
+    {
+      "key": "route_43",
+      "name": "Route 43",
+      "gym_order": 7,
+      "split_cap": 54,
+      "min_lv": 48,
+      "max_lv": 51,
+      "trainer_ids": [
+        1019,
+        1156,
+        1157,
+        1158,
+        1159,
+        1160
+      ]
+    },
+    {
+      "key": "lake_of_rage",
+      "name": "Lake of Rage",
+      "gym_order": 7,
+      "split_cap": 54,
+      "min_lv": 49,
+      "max_lv": 52,
+      "trainer_ids": [
+        1020,
+        1021,
+        1022,
+        1023
+      ]
+    },
+    {
+      "key": "mahogany_hq_ally",
+      "name": "Mahogany Underground (Non-Flare Ally)",
+      "gym_order": 7,
+      "split_cap": 54,
+      "min_lv": 50,
+      "max_lv": 52,
+      "trainer_ids": [
+        1180
+      ]
+    },
+    {
+      "key": "mahogany_gym",
+      "name": "Mahogany Gym",
+      "gym_order": 7,
+      "split_cap": 54,
+      "min_lv": 51,
+      "max_lv": 53,
+      "trainer_ids": [
+        1148,
+        1149,
+        1150,
+        1151,
+        1152
+      ]
+    },
+    {
+      "key": "route_44",
+      "name": "Route 44",
+      "gym_order": 8,
+      "split_cap": 59,
+      "min_lv": 51,
+      "max_lv": 54,
+      "trainer_ids": [
+        1024,
+        1025,
+        1026,
+        1027,
+        1183,
+        1184,
+        1185
+      ]
+    },
+    {
+      "key": "route_45",
+      "name": "Route 45",
+      "gym_order": 8,
+      "split_cap": 59,
+      "min_lv": 52,
+      "max_lv": 55,
+      "trainer_ids": [
+        1161,
+        1162,
+        1163,
+        1164,
+        1165,
+        1166,
+        1167
+      ]
+    },
+    {
+      "key": "blackthorn_city_and_gym",
+      "name": "Blackthorn City & Gym",
+      "gym_order": 8,
+      "split_cap": 59,
+      "min_lv": 54,
+      "max_lv": 57,
+      "trainer_ids": [
+        1208,
+        1209,
+        1210,
+        1211,
+        1212
+      ]
+    },
+    {
+      "key": "dragons_den",
+      "name": "Dragon's Den",
+      "gym_order": 8,
+      "split_cap": 59,
+      "min_lv": 55,
+      "max_lv": 58,
+      "trainer_ids": [
+        1199,
+        1200,
+        1201,
+        1206
+      ]
+    },
+    {
+      "key": "ecruteak_climax_and_bell_tower",
+      "name": "Ecruteak Dance Theater Climax & Bell Tower",
+      "gym_order": 8,
+      "split_cap": 59,
+      "min_lv": 55,
+      "max_lv": 58,
+      "trainer_ids": [
+        1250,
+        1251,
+        1252,
+        1253
+      ]
+    },
+    {
+      "key": "east_unova_pinwheel_inner",
+      "name": "Pinwheel Forest Inner (Act III Prologue)",
+      "gym_order": 0,
+      "split_cap": 18,
+      "min_lv": 8,
+      "max_lv": 11,
+      "trainer_ids": [
+        639,
+        640,
+        641,
+        642,
+        643,
+        644,
+        645,
+        646,
+        647,
+        648,
+        649,
+        650,
+        651,
+        790,
+        791,
+        792,
+        793
+      ]
+    },
+    {
+      "key": "east_unova_pinwheel_outer",
+      "name": "Pinwheel Forest Outer (Act III Prologue)",
+      "gym_order": 0,
+      "split_cap": 18,
+      "min_lv": 10,
+      "max_lv": 12,
+      "trainer_ids": [
+        633,
+        634,
+        635,
+        636,
+        637,
+        638
+      ]
+    },
+    {
+      "key": "east_unova_route_3",
+      "name": "Route 3 (Act III Prologue)",
+      "gym_order": 0,
+      "split_cap": 18,
+      "min_lv": 11,
+      "max_lv": 13,
+      "trainer_ids": [
+        337,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        753
+      ]
+    },
+    {
+      "key": "east_unova_wellspring",
+      "name": "Wellspring Cave (Act III Prologue)",
+      "gym_order": 0,
+      "split_cap": 18,
+      "min_lv": 12,
+      "max_lv": 14,
+      "trainer_ids": [
+        42,
+        674,
+        675,
+        676,
+        677,
+        678
+      ]
+    },
+    {
+      "key": "east_unova_dreamyard",
+      "name": "Dreamyard (Act III Prologue)",
+      "gym_order": 0,
+      "split_cap": 18,
+      "min_lv": 13,
+      "max_lv": 15,
+      "trainer_ids": [
+        593,
+        739,
+        740,
+        741,
+        742,
+        743,
+        744,
+        838,
+        839,
+        840,
+        841,
+        842,
+        843
+      ]
+    },
+    {
+      "key": "east_unova_route_2",
+      "name": "Route 2 (Act III Prologue)",
+      "gym_order": 0,
+      "split_cap": 18,
+      "min_lv": 14,
+      "max_lv": 16,
+      "trainer_ids": [
+        401,
+        402,
+        403,
+        404,
+        407,
+        408
+      ]
+    },
+    {
+      "key": "east_unova_route_1",
+      "name": "Route 1 (Act III Prologue)",
+      "gym_order": 0,
+      "split_cap": 18,
+      "min_lv": 16,
+      "max_lv": 17,
+      "trainer_ids": [
+        405,
+        406,
+        409,
+        410,
+        411,
+        412
+      ]
+    }
+  ]
+}

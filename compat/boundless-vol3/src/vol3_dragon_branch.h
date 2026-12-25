@@ -1,0 +1,94 @@
+#ifndef VOL3_DRAGON_BRANCH_H
+#define VOL3_DRAGON_BRANCH_H
+
+#include <stdbool.h>
+#include <stdint.h>
+
+#include "vol3_save_timeskip.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Verified species, form, item, trainer, and 3D demo IDs for dynamic dragon branching. */
+#define VOL3_SPECIES_RESHIRAM         643u
+#define VOL3_SPECIES_ZEKROM           644u
+#define VOL3_SPECIES_KYUREM           646u
+
+#define VOL3_KYUREM_FORM_NORMAL       0u
+#define VOL3_KYUREM_FORM_WHITE        1u /* White Kyurem (White 2 / Act I Ideals) */
+#define VOL3_KYUREM_FORM_BLACK        2u /* Black Kyurem (Black 2 / Act I Truth)  */
+
+#define VOL3_ITEM_LIGHT_STONE         616u
+#define VOL3_ITEM_DARK_STONE          617u
+
+#define VOL3_BW1_RAW_TRAINER_N_BLACK  586u
+#define VOL3_BW1_RAW_TRAINER_N_WHITE  587u
+#define VOL3_BW1_TRAINER_N_BLACK      (VOL3_BW1_TRAINER_BASE + VOL3_BW1_RAW_TRAINER_N_BLACK) /* 1930: Zekrom */
+#define VOL3_BW1_TRAINER_N_WHITE      (VOL3_BW1_TRAINER_BASE + VOL3_BW1_RAW_TRAINER_N_WHITE) /* 1931: Reshiram */
+
+#define VOL3_BW2_TRAINER_N_BLACK2     5u /* BW2 N's Castle N with Zekrom   */
+#define VOL3_BW2_TRAINER_N_WHITE2     6u /* BW2 N's Castle N with Reshiram */
+
+#define VOL3_DEMO3D_BW1_RESHIRAM      8u  /* BW2 retained BW1 Legend Born B (Reshiram) */
+#define VOL3_DEMO3D_BW1_ZEKROM        9u  /* BW2 retained BW1 Legend Born W (Zekrom)   */
+#define VOL3_DEMO3D_BW2_N_ZEKROM      17u /* Giant Chasm N arrives on Zekrom           */
+#define VOL3_DEMO3D_BW2_FUSE_BLACK1   18u /* Giant Chasm Kyurem absorbs Zekrom part 1  */
+#define VOL3_DEMO3D_BW2_FUSE_BLACK2   19u /* Giant Chasm Black Kyurem fusion complete  */
+#define VOL3_DEMO3D_BW2_N_RESHIRAM    20u /* Giant Chasm N arrives on Reshiram         */
+#define VOL3_DEMO3D_BW2_FUSE_WHITE1   21u /* Giant Chasm Kyurem absorbs Reshiram pt 1  */
+#define VOL3_DEMO3D_BW2_FUSE_WHITE2   22u /* Giant Chasm White Kyurem fusion complete  */
+
+/* Act I dynamic Tao Dragon branching (reads 0x41F0 first, preserved across Return #2). */
+uint8_t  vol3_dragon_get_act1_ideology(void);
+uint16_t vol3_dragon_get_act1_player_species(void);
+uint16_t vol3_dragon_get_act1_n_species(void);
+uint16_t vol3_dragon_get_act1_stone_item(void);
+uint16_t vol3_dragon_get_act1_n_trainer_id(void);
+
+/* Act II dynamic Kyurem / N dragon branching (driven by vol3_save_get_act2_dragon_version()). */
+uint8_t  vol3_dragon_get_act2_kyurem_form(void);
+uint16_t vol3_dragon_get_act2_n_species(void);
+uint16_t vol3_dragon_get_act2_n_trainer_id(void);
+uint16_t vol3_dragon_get_act2_stone_item(void);
+
+/* Era-aware runtime resolvers wired into static battles, trainers, items, party swaps, cries, and 3D demos. */
+uint16_t vol3_dragon_get_version_dragon_species(bool is_bw1_era);
+void     vol3_dragon_resolve_wild_encounter(uint16_t *species, uint8_t *form, bool is_bw1_era);
+uint16_t vol3_dragon_resolve_trainer_id(uint16_t trainer_id, bool is_bw1_era);
+uint16_t vol3_dragon_resolve_trainer_party_species(uint16_t trainer_id, uint16_t species, bool is_bw1_era);
+uint16_t vol3_dragon_resolve_item_id(uint16_t item_id, bool is_bw1_era);
+uint16_t vol3_dragon_resolve_demo3d_id(uint16_t demo_id, bool is_bw1_era);
+
+/* BW1-only 3D badge cut-in slots appended to a/1/1/8 by build_vol3_pak.py. */
+#define VOL3_CUTIN_BW1_TRIO_MALE      178u
+#define VOL3_CUTIN_BW1_FREEZE_MALE    179u
+#define VOL3_CUTIN_BW1_TRIO_FEMALE    180u
+#define VOL3_CUTIN_BW1_FREEZE_FEMALE  181u
+
+/* Translate BW1 PlayFieldEffect IDs (badges M/F, Pokedex M/F, Fly, items) to BW2 a/1/1/8 IDs. */
+uint16_t vol3_resolve_bw1_field_effect_id(uint16_t effect_id, bool is_bw1_era);
+
+/* Route-aware 4-way Title Screen selector (Black 2 / White 2 / Black 1 / White 1).
+ * 3D assets live in a/1/5/8 (B2=446..453, W2=454..461, B1=600..607, W1=608..615).
+ * 2D logo/BG banks live in a/0/2/6 at stride 15 (0=B2, 15=W2, 30=B1, 45=W1). */
+#define VOL3_BW1_TITLE_3D_BASE       600u
+#define VOL3_TITLE_2D_BANK_STRIDE    15u
+#define VOL3_BGM_BW1_OPENING         3018u /* SEQ_BGM_E_OPENING appended by merge_bw1_bgm_into_sdat() */
+
+enum Vol3TitleScreen {
+    VOL3_TITLE_BLACK2 = 0, /* Black Kyurem (Act II/III Black 2 route or fresh boot) */
+    VOL3_TITLE_WHITE2 = 1, /* White Kyurem (Act II/III White 2 route)               */
+    VOL3_TITLE_BLACK1 = 2, /* Reshiram     (Act I Truth route or pre-Accumula)      */
+    VOL3_TITLE_WHITE1 = 3  /* Zekrom       (Act I Ideals route)                     */
+};
+
+uint8_t  vol3_dragon_get_title_screen(void);
+bool     vol3_dragon_is_white_title(void);
+bool     vol3_dragon_is_bw1_title(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* VOL3_DRAGON_BRANCH_H */

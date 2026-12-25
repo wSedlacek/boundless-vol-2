@@ -53,11 +53,11 @@ Run many headless battles simultaneously across CPU cores with live `BattleMon` 
 
 ```sh
 # List and run declarative move/ability battle cases in parallel (tests/replays/battle_cases.json)
-.venv/bin/python3 tools/nds/battle_lab.py list
+uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/nds/battle_lab.py list
 make test-battles BATTLE_FLAGS="--workers 8"
 
 # Run K rapid parallel trials for any move + ability + item interaction
-.venv/bin/python3 tools/nds/battle_lab.py quick \
+uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/nds/battle_lab.py quick \
   --move 409 --ability 89 --foe-hp 500 --repeat 8 --workers 8
 ```
 

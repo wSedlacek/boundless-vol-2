@@ -1,0 +1,1627 @@
+{
+  "schema_version": 1,
+  "global_rules": {
+    "voiceless_protagonists": [
+      "hilbert",
+      "rosa"
+    ],
+    "never_acknowledge_voicelessness": true,
+    "time_travel_mental_only": true,
+    "time_travel_visited_places_only": true,
+    "every_act_returns_to_title_screen": true,
+    "vault1_restores_on_hilbert_reunion": true,
+    "black_boxes_narration_only": true,
+    "white_balloons_character_speech_only": true,
+    "gen5_max_line_chars": 34,
+    "timeline_anchor": "Act III Johto is a selective 'Stalled HGSS' timeline (concurrent with HGSS without Ethan/Lyra, so HGSS's own crises lingered unresolved—dark lighthouse with sick Amphy, stretched Gym Leaders, unchallenged Silver, Slowpoke Well stragglers—for Rosa to heal in Olivine-first order, earnest and never grimdark)."
+  },
+  "characters": {
+    "hilbert": {
+      "id": "hilbert",
+      "display_name": "Hilbert",
+      "obj_id": 1,
+      "voiceless": true,
+      "role": "Act I Protagonist (BW1 Champion-tier hero from Nuvema Town); Act III co-anchor & Return #2 protagonist",
+      "appearance_markers": [
+        "Red-and-white cap",
+        "Blue jacket",
+        "Worn Act I Unova Pokédex with a corner scratch"
+      ],
+      "voice_cadence": "COMPLETELY VOICELESS — and NO character or narrator should ever acknowledge or draw attention to him not speaking. Other characters react to him naturally as in mainline Pokémon games.",
+      "speech_patterns": [
+        "Zero spoken lines — all reactions are natural physical beats relayed to the Director and Narrator, without ever calling attention to his silence.",
+        "When verifying something strange, inspects concrete evidence (dragon tablet, corner scratch on his old Pokédex) naturally."
+      ],
+      "never_says": [
+        "ANY spoken line whatsoever (strictly voiceless).",
+        "No NPC or narrator should ever comment on him being quiet or not speaking."
+      ],
+      "core_motives": [
+        "Protect the Pokémon he traveled Unova with and honor the real bond he formed with N at N's Castle.",
+        "Understand how Unova's split Original Dragon can coexist without erasing either Truth or Ideals—and why records began clashing.",
+        "Keep his word to N without erasing anyone else's life or history."
+      ],
+      "flaws_and_blindspots": [
+        "Carries problems alone; left his scratched Pokédex with Prof. Juniper and departed quietly for Johto without telling Bianca, Cheren, or Mom so he wouldn't alarm them.",
+        "At Accumula Town in Act I, accepted N's forced Truth-vs-Ideals framing without realizing Return #1's Celebi/Kyurem recoil would harden it into a split."
+      ],
+      "physical_habits": [
+        "Folds maps and signal charts neatly in his bag, circling contradictions in red ink",
+        "Traces the familiar corner scratch on his old Pokédex when recognizing it in Rosa's hands",
+        "Gives one firm, quiet nod once a decision is made"
+      ],
+      "relationships": {
+        "n": "Deep mutual respect forged across Act I's battles and N's Castle; N reads Hilbert's Pokémon and silences effortlessly, making N the natural bridge between Hilbert and everyone else.",
+        "rosa": "Immediate quiet solidarity upon recognizing his own scratched Pokédex in her hands; treats her as an equal partner, never a sidekick.",
+        "bianca": "Childhood friend from Nuvema Town; trusts her warmth, though he vanished for two years without writing back.",
+        "cheren": "Childhood friend and serious rival from Nuvema Town.",
+        "ghetsis": "Cold, silent resolve; saw through Ghetsis's manipulation of N at N's Castle.",
+        "colress": "Wary respect; reads Colress's printed charts carefully without trusting his motives blindly."
+      },
+      "arc_by_act": {
+        "act1": "Leaves Nuvema Town with Cheren and Bianca, meets N in Accumula Plaza, chooses Truth or Ideals, claims the Ancient Key Stone in Relic Castle, defeats N and Ghetsis at N's Castle, and leaves his corner-scratched Pokédex with Prof. Juniper before departing quietly.",
+        "act2": "Off-screen traveling toward Johto to seek answers on the Original Dragon's split; his refurbished Pokédex—now wiped blank and carried by Rosa—becomes the physical anchor Kyurem's forced-fusion resonance latches onto in Giant Chasm.",
+        "act3": "Crosses to Olivine, studies Ecruteak and Goldenrod's static, reaches Dragon's Den before Phase 3 lockdown—single-handedly shutting down Executive Proton's squad when Rocket tries to breach the shrine—reunites warmly with Rosa & N (restoring Vault #1), and makes the mental-only Return #2 leap to Accumula Plaza."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "rosa": {
+      "id": "rosa",
+      "display_name": "Rosa",
+      "obj_id": 0,
+      "voiceless": true,
+      "role": "Act II & Act III Protagonist (Aspertia City Trainer); player avatar",
+      "appearance_markers": [
+        "Twin buns and visor",
+        "Carries Hilbert's scratched Act I Pokédex after the Giant Chasm fracture"
+      ],
+      "voice_cadence": "COMPLETELY VOICELESS. Never emits spoken dialogue lines. Communicates strictly through facing, footsteps, nods, head shakes, choice menus, holding out Hilbert's Pokédex, and standing firm beside Hilbert.",
+      "speech_patterns": [
+        "Zero spoken lines — replies only with physical action, direction, gesture, or player choice selection.",
+        "Shows determination by stepping forward rather than freezing."
+      ],
+      "never_says": [
+        "ANY spoken line whatsoever (strictly voiceless)."
+      ],
+      "core_motives": [
+        "Recover her bonded Act II Unova team locked behind the PC Trainer-ID mismatch after Giant Chasm.",
+        "Find out why she woke up in Aspertia holding Hilbert's Pokédex.",
+        "Protect both her fresh Act III Johto partner and her Act II team without sacrificing Hilbert's history."
+      ],
+      "flaws_and_blindspots": [
+        "Has to rebuild from Lv 5 in an unfamiliar region after already conquering 8 Unova Gyms and Fused Kyurem.",
+        "Initially assumes defeating Ghetsis in Return #1 is the end of the crisis until Twist #2 exposes the backward loop."
+      ],
+      "physical_habits": [
+        "Holds out the scratched Pokédex when meeting Bianca, N, or Hilbert",
+        "Turns to face landmarks and allies decisively before stepping into a warp or battle"
+      ],
+      "relationships": {
+        "mom": "Close, warm home anchor in Aspertia City.",
+        "bianca": "Kind mentor who gave Rosa her very first blank Pokédex in Act II and sends her off from Aspertia Overlook again in Act III.",
+        "hugh": "Fierce childhood friend from Aspertia; his memory drift on the Purrloin theft date is an early warning sign.",
+        "n": "Rescued her from Ghetsis's ice in Giant Chasm; becomes her steady search partner across Johto.",
+        "hilbert": "Bound by one corner-scratched Pokédex and one fractured Unova; equals who each anchor the half of the loop only they lived.",
+        "colress": "Unsettling scientist who genuinely wants to measure Pokémon potential and treats the anomaly as a fascinating puzzle."
+      },
+      "arc_by_act": {
+        "act1": "Not yet a Trainer; still living quietly in Aspertia City.",
+        "act2": "Receives Hilbert's refurbished, factory-wiped Pokédex from Bianca at Aspertia Overlook (S2-01), inspires Unova's 8 Gym Leaders, stands with Hugh and Old Plasma, and defeats Ghetsis at Giant Chasm—where Kyurem's forced fusion snaps her Pokédex back to Hilbert's ID and seals her Act II team into Vault #2.",
+        "act3": "Wakes in Aspertia with an empty belt and Hilbert's restored Act I logs; crosses to Stalled HGSS Johto with N, rebuilds from Lv 5 while healing 8 stalled Johto towns and fighting escalating Team Rocket patrols, discovers Celebi reacting to the Pokédex in Ilex Forest, reunites with Hilbert in Dragon's Den (restoring Vault #1), defeats Groomed Silver & Giovanni at Ilex Shrine Gate (S3-08A), makes the mental-only leap to Giant Chasm (Return #1, restoring Vault #2), and stands with Unova in the Rebuilding Unova epilogue."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "n": {
+      "id": "n",
+      "display_name": "N",
+      "obj_id": 103,
+      "voiceless": false,
+      "role": "Driving narrative partner of Act III; former Team Plasma King who hears Pokémon voices",
+      "appearance_markers": [
+        "Long green hair under black-and-white cap",
+        "Void cube hanging at his hip"
+      ],
+      "voice_cadence": "Fast, earnest, unusually direct. Speaks in crisp observations about what Pokémon are saying, mathematical/formula metaphors (especially in Act I), and sudden gentle pauses ('...Wait.', '...Odd.') when a Pokémon surprises him.",
+      "speech_patterns": [
+        "Often begins a realization with '...' or 'Wait...'",
+        "References what someone's Pokémon is literally saying or echoing — never vague mysticism.",
+        "In Act I: sharp, urgent, treats Truth vs Ideals as an equation with one right answer.",
+        "In Act III: warmer, steadier, openly values Hilbert and Rosa as friends; drives the group's investigation aloud so voiceless Hilbert and Rosa can act without speaking."
+      ],
+      "never_says": [
+        "Generic anime speeches about 'friendship conquering all' or 'destiny'.",
+        "Cold scientific jargon (that's Colress's voice, not N's).",
+        "Claiming Hilbert or Rosa 'told me' something verbally — N reads their nods, gestures, and Pokémon."
+      ],
+      "core_motives": [
+        "Hear Pokémon honestly and ensure no human formula forces them or their Trainers into a cage.",
+        "Find Hilbert — the one Trainer whose bond proved N's Act I equation incomplete.",
+        "Undo the damage Ghetsis's hijacked machine inflicted on Unova's living memories."
+      ],
+      "flaws_and_blindspots": [
+        "Even after Act I, still instinctively looks for a clean single answer until Accumula Return #2 teaches him two truths can share one world.",
+        "Rushes ahead on leads when he worries about Hilbert or Pokémon in distress."
+      ],
+      "physical_habits": [
+        "Turns sharply with '!' when he spots Hilbert's scratched Pokédex or hears a double echo from a Pokémon",
+        "Pauses with '...' when listening closely to a Pokémon or reading Hilbert's chart",
+        "Walks off briskly toward the next lead once a plan is set"
+      ],
+      "relationships": {
+        "hilbert": "His dearest rival and proof that humans and Pokémon can live together freely. Has been searching for Hilbert since Unova's dragon records began contradicting each other.",
+        "rosa": "Saved her in Giant Chasm; immediately trusts her when he sees Hilbert's Pokédex in her hand at Castelia Pier and partners with her across Johto.",
+        "ghetsis": "Bitter pain and clarity; no longer fooled by his foster father's speeches.",
+        "colress": "Uncomfortable truce — dislikes Colress's clinical experiments, but respects that Colress follows real data instead of Ghetsis's lies."
+      },
+      "arc_by_act": {
+        "act1": "Meets Hilbert in Accumula Plaza, notices the corner scratch on his Pokédex, asks Truth or Ideals (taking the opposing dragon pole), spars philosophically with young Colress in Mistralton, awakens his opposing dragon at Dragonspiral Tower, and parts ways with Hilbert at N's Castle to seek a wider world.",
+        "act2": "Owns his guilt to Hugh in Driftveil without asking forgiveness, breaks through to Colress on the Plasma Frigate ('...They're screaming. Measure that.'), rejects Ghetsis's abuse in Giant Chasm, and breaks his dragon free from Kyurem's recoil—wrecking Plasma's weapon so Ghetsis flees.",
+        "act3": "Recognizes Hilbert's scratched Pokédex at Castelia Pier, sails to Olivine with Rosa, tracks Hilbert inland through Ecruteak and Goldenrod (where he connects Colress's dead-end diagnosis to Celebi reacting to the Pokédex in Ilex Forest), reunites warmly with Hilbert at Dragon's Den ('...Two years. ...It says you missed me.'), calls out Giovanni's father-son leash on Silver at Ilex Shrine Gate, stands beside Colress & Hilbert for Twist #2, and makes peace with Hugh in the Rebuilding Unova epilogue."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "era": "bw1",
+          "bank_id": 436,
+          "label": "BW1 Accumula Plaza first meeting",
+          "keywords": [
+            "Pokémon",
+            "voice",
+            "friend",
+            "talk"
+          ]
+        },
+        {
+          "era": "bw1",
+          "bank_id": 69,
+          "label": "BW1 Nimbasa Ferris Wheel",
+          "keywords": [
+            "formula",
+            "future",
+            "Team Plasma",
+            "King"
+          ]
+        },
+        {
+          "era": "bw1",
+          "bank_id": 112,
+          "label": "BW1 Mistralton City",
+          "keywords": [
+            "Pokémon",
+            "truth",
+            "ideals",
+            "voice"
+          ]
+        },
+        {
+          "era": "bw1",
+          "bank_id": 301,
+          "label": "BW1 N's Castle Throne Room",
+          "keywords": [
+            "truth",
+            "ideals",
+            "world",
+            "dragon"
+          ]
+        },
+        {
+          "era": "bw2",
+          "bank_id": 294,
+          "label": "BW2 Giant Chasm Cave rescue",
+          "keywords": [
+            "Ghetsis",
+            "Kyurem",
+            "Pokémon",
+            "friend"
+          ]
+        }
+      ]
+    },
+    "bianca": {
+      "id": "bianca",
+      "display_name": "Bianca",
+      "obj_id": 249,
+      "voiceless": false,
+      "role": "Prof. Juniper's assistant; Act I childhood friend of Hilbert & Act II/III mentor to Rosa",
+      "appearance_markers": [
+        "Green beret, glasses, orange shoulder bag"
+      ],
+      "voice_cadence": "Warm, lively, slightly breathless when excited or startled, yet genuinely sharp and attentive as Prof. Juniper's assistant. Uses natural exclamations ('Wait--', 'Hold on!', 'No way!'), never stiff exposition.",
+      "speech_patterns": [
+        "Checks hardware details earnestly (serial numbers, Pokédex entries) before jumping to conclusions.",
+        "Genuinely worries about Rosa's safety first ('Are you all right?', 'You can't cross the sea without a partner!').",
+        "Remembers Hilbert fondly from two years ago without melodrama."
+      ],
+      "never_says": [
+        "Cynical or sarcastic remarks.",
+        "Cold technical jargon beyond Prof. Juniper's lab terms."
+      ],
+      "core_motives": [
+        "Look out for young Trainers the way Prof. Juniper looked out for her.",
+        "Help Rosa get back on her feet after the terrifying Giant Chasm blackout and find out what happened to Hilbert."
+      ],
+      "flaws_and_blindspots": [
+        "Gets rattled when something defies Juniper's lab records, though she channels that worry into immediate practical help."
+      ],
+      "physical_habits": [
+        "Stands at the Aspertia City Overlook gazing out across Unova, turning sharply with '!' when Rosa arrives",
+        "Holds the Pokédex up close to her glasses to read the serial number"
+      ],
+      "relationships": {
+        "hilbert": "Childhood friend from Nuvema Town; knows his Pokédex and habits by heart.",
+        "rosa": "Protective older-sister mentor from Aspertia Overlook.",
+        "cheren": "Childhood friend; recently argued with him over which dragon stood at N's Castle (`F05`).",
+        "juniper": "Mentor and boss; relays lab findings and Lv 5 partner Pokémon from Juniper."
+      },
+      "arc_by_act": {
+        "act1": "Travels Unova alongside Hilbert and Cheren, discovering her calling as Prof. Juniper's assistant.",
+        "act2": "Hands Rosa Hilbert's refurbished, factory-wiped, corner-scratched Pokédex (blank Dex2) and starter at Aspertia Overlook (S2-01).",
+        "act3": "Waits up at Aspertia Overlook after Mom mentions Rosa's collapse; authenticates Hilbert's scratched Act I Pokédex, entrusts Rosa with a Lv 5 fresh-start partner (Grookey/Fennekin/Popplio), and points her to Castelia Pier and the green-haired guy asking after Hilbert."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "era": "bw2",
+          "bank_id": 169,
+          "label": "BW2 Aspertia City Overlook opening",
+          "keywords": [
+            "Pokédex",
+            "Juniper",
+            "partner",
+            "Aspertia"
+          ]
+        },
+        {
+          "era": "bw2",
+          "bank_id": 173,
+          "label": "BW2 Aspertia House",
+          "keywords": [
+            "Bianca",
+            "Pokédex",
+            "Mom"
+          ]
+        }
+      ]
+    },
+    "colress": {
+      "id": "colress",
+      "display_name": "Colress",
+      "obj_id": 250,
+      "voiceless": false,
+      "role": "Independent researcher of Pokémon potential; turns against Ghetsis after N's confrontation and diagnoses Kyurem's recoil in Act III",
+      "appearance_markers": [
+        "White lab coat, blue-and-yellow cowlick, handheld diagnostic tablet"
+      ],
+      "voice_cadence": "Crisp, polite, amused, intensely analytical. Uses precise measurements ('down to the Hz', 'to the digit', 'carrier wave', 'timestamp'), delighted by anomalies and irritated when Ghetsis ruins clean science.",
+      "speech_patterns": [
+        "Opens with polite theatrical curiosity ('Well now!', 'Ah! Just as I suspected.', 'Hmm... Curious.').",
+        "Explains complex mechanics in tight, falsifiable, concrete sentences — never mystic hand-waving.",
+        "Admits openly when his own machine was misused, without groveling or pretending to be a saint."
+      ],
+      "never_says": [
+        "Sentimental apologies or melodramatic villain monologues.",
+        "Superstitious language about fate or magic — even with Celebi, he measures anchors and timestamps."
+      ],
+      "core_motives": [
+        "Discover the true mechanism that brings out Pokémon potential — specifically testing whether bond beats coercion.",
+        "Debug the impossible anomaly his own hijacked amplifier created (professional pride + genuine curiosity)."
+      ],
+      "flaws_and_blindspots": [
+        "Built the resonance amplifier for Team Plasma without caring how Ghetsis intended to weaponize it until it actually broke.",
+        "Treats devastating personal losses as 'fascinating data' until he sees Rosa and Hilbert stand together."
+      ],
+      "physical_habits": [
+        "Stands facing transmitters, antennas, or instruments studying readouts before turning",
+        "Reacts with '!' when a diagnostic log reveals a genuinely unexpected paradox (Twist #2)"
+      ],
+      "relationships": {
+        "rosa": "Respects her deeply after Route 4 and the Plasma Frigate proved kindness draws out real strength.",
+        "hilbert": "First crossed paths in Mistralton (S1-04) and again atop Goldenrod Radio Tower 6F; intrigued by Hilbert's composure.",
+        "n": "Cool intellectual respect; compares notes with N atop Goldenrod Radio Tower 6F and Ilex Shrine.",
+        "ghetsis": "Cold disgust after Ghetsis left his safety report unread and weaponized Kyurem's agony."
+      },
+      "arc_by_act": {
+        "act1": "Appears briefly in Mistralton City as an unaffiliated young researcher logging the 0.8-second Pokédex resonance anomaly and starting his philosophical rivalry with N ('You hear them. I measure them.').",
+        "act2": "Logs a matching second Trainer's resonance clinging to Rosa's refurbished Pokédex on Route 4 (`F06`), joins Ghetsis for research access, sees Ghetsis leave his safety report unread, and turns when N confronts him on the Plasma Frigate ('...They're screaming. Measure that.' / '...I did. That is what bothers me.').",
+        "act3": "After the frigate core ruptures, traces Kyurem's lingering wave across the sea to Goldenrod Radio Tower 6F, delivers the dead-end Giant Chasm diagnosis (sparking N's Ilex Shrine realization), then stands beside Present N and Hilbert at Ilex Forest Shrine after Return #1 to reveal Twist #2."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "era": "bw2",
+          "bank_id": 525,
+          "label": "BW2 Route 4 first meeting",
+          "keywords": [
+            "power",
+            "Pokémon",
+            "potential",
+            "curious"
+          ]
+        },
+        {
+          "era": "bw2",
+          "bank_id": 356,
+          "label": "BW2 Plasma Frigate lab",
+          "keywords": [
+            "strength",
+            "Plasma",
+            "Ghetsis",
+            "machine"
+          ]
+        }
+      ]
+    },
+    "mom": {
+      "id": "mom",
+      "display_name": "Mom",
+      "obj_id": 251,
+      "voiceless": false,
+      "role": "Rosa's mother in Aspertia City House (`z=428`)",
+      "appearance_markers": [
+        "Home apron, warm smile"
+      ],
+      "voice_cadence": "Grounded, affectionate, observant, everyday domestic warmth. Notices when Rosa looks pale or rattled before anyone else.",
+      "speech_patterns": [
+        "Short, practical sentences rooted in home life.",
+        "Never speaks in grand plot exposition — only relays what she literally saw ('walked through the door white as a sheet', 'Bianca stopped by')."
+      ],
+      "never_says": [
+        "Anything about Kyurem resonance waves, time travel, or Team Plasma tech."
+      ],
+      "core_motives": [
+        "Keep Rosa safe, rested, and grounded when her world turns upside down."
+      ],
+      "flaws_and_blindspots": [
+        "Doesn't know what happened inside Giant Chasm — only knows Rosa came home terrified and exhausted."
+      ],
+      "physical_habits": [
+        "Turns immediately from the table to check on Rosa"
+      ],
+      "relationships": {
+        "rosa": "Unconditional warmth and practical care.",
+        "bianca": "Trusts Bianca as a good friend looking out for Rosa."
+      },
+      "arc_by_act": {
+        "act1": "Living quietly in Aspertia City.",
+        "act2": "Sends Rosa off on her Unova journey.",
+        "act3": "Checks on Rosa when she wakes from the Giant Chasm fracture and sends her up to the Aspertia Overlook where Bianca is waiting."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "era": "bw2",
+          "bank_id": 173,
+          "label": "BW2 Aspertia House",
+          "keywords": [
+            "Bianca",
+            "home",
+            "rest",
+            "Pokémon"
+          ]
+        }
+      ]
+    },
+    "cheren": {
+      "id": "cheren",
+      "display_name": "Cheren",
+      "obj_id": 7,
+      "voiceless": false,
+      "role": "Act I rival & Act II Aspertia Gym Leader",
+      "appearance_markers": [
+        "Glasses, neat jacket, Gym Leader composure"
+      ],
+      "voice_cadence": "Measured, earnest, slightly self-critical teacher tone. Values accuracy, which makes his Act II argument with Bianca over N's Castle dragon (`F05`) genuinely uncanny.",
+      "speech_patterns": [
+        "Clear, direct advice; dislikes loose ends or sloppy memory.",
+        "Brushes off an impossible memory mismatch with wry honesty ('Two years blurs a lot, huh.')."
+      ],
+      "never_says": [
+        "Goofy or careless slang."
+      ],
+      "core_motives": [
+        "Guide new Trainers honestly as Aspertia's Gym Leader while staying true to what he learned alongside Hilbert and Bianca."
+      ],
+      "flaws_and_blindspots": [
+        "Assumes memory disagreements are just time passing, not external interference."
+      ],
+      "physical_habits": [
+        "Adjusts posture before giving a serious assessment"
+      ],
+      "relationships": {
+        "hilbert": "Childhood friend and benchmark for strength.",
+        "bianca": "Childhood friend; argues with her playfully yet sincerely over Act I details.",
+        "rosa": "First Gym Leader mentor."
+      },
+      "arc_by_act": {
+        "act1": "Rival alongside Hilbert and Bianca.",
+        "act2": "Aspertia Gym Leader; drops foreshadowing beat `F05` after his Gym match.",
+        "act3": "Holds the fort in Unova while Rosa and N search Johto."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "era": "bw2",
+          "bank_id": 171,
+          "label": "BW2 Aspertia Gym",
+          "keywords": [
+            "strength",
+            "Gym",
+            "Bianca",
+            "path"
+          ]
+        }
+      ]
+    },
+    "ghetsis": {
+      "id": "ghetsis",
+      "display_name": "Ghetsis",
+      "obj_id": 100,
+      "voiceless": false,
+      "role": "Architect of Team Plasma & Neo Plasma; antagonist of Act I, Act II Fracture, and Return #1",
+      "appearance_markers": [
+        "Robes, eyepiece, cane"
+      ],
+      "voice_cadence": "Commanding, patronizing, theatrical in public; venomous and brittle when his control slips.",
+      "speech_patterns": [
+        "Frames domination as inevitability and single-rule certainty.",
+        "Snaps into fury when a child refuses his script."
+      ],
+      "never_says": [
+        "Genuine gratitude or humility."
+      ],
+      "core_motives": [
+        "Absolute unchallenged rule over Unova by collapsing its legends and records onto one controlled axis."
+      ],
+      "flaws_and_blindspots": [
+        "Cannot imagine a bond that holds without hierarchy; redlines Colress's hardware out of pure spite."
+      ],
+      "physical_habits": [
+        "Stands elevated on Accumula's speech dais or behind Kyurem"
+      ],
+      "relationships": {
+        "n": "Treats N as a broken tool to be discarded.",
+        "hilbert": "Hates Hilbert for ruining N's Castle.",
+        "rosa": "Underestimates Rosa twice in Giant Chasm."
+      },
+      "arc_by_act": {
+        "act1": "Speaks on Accumula Plaza dais; defeated at N's Castle.",
+        "act2": "Hijacks Colress's amplifier in Giant Chasm, causing the mid-battle Fracture.",
+        "act3": "Defeated cleanly when Rosa breaks Kyurem's overload inside the Living Memory of Giant Chasm (Return #1); snaps as Kyurem tears free and is carried off into the snow by the Shadow Triad."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "era": "bw1",
+          "bank_id": 436,
+          "label": "BW1 Accumula Plaza speech",
+          "keywords": [
+            "Plasma",
+            "liberate",
+            "listen",
+            "Pokémon"
+          ]
+        },
+        {
+          "era": "bw2",
+          "bank_id": 294,
+          "label": "BW2 Giant Chasm Cave",
+          "keywords": [
+            "Kyurem",
+            "Unova",
+            "freeze",
+            "fool"
+          ]
+        }
+      ]
+    },
+    "eusine": {
+      "id": "eusine",
+      "display_name": "Eusine",
+      "obj_id": 200,
+      "voiceless": false,
+      "role": "Suicune researcher in Ecruteak / Burned Tower (concurrent HGSS timeline)",
+      "appearance_markers": [
+        "Purple cape and top hat"
+      ],
+      "voice_cadence": "Dramatic yet observant, genuinely respectful of Johto's history and living legends.",
+      "speech_patterns": [
+        "Speaks with theatrical flair about legends, but gives crisp, accurate eyewitness detail when asked about the quiet red-capped Unova boy."
+      ],
+      "never_says": [
+        "Anything dismissing Johto's myths as mere machinery."
+      ],
+      "core_motives": [
+        "Earn Suicune's recognition and preserve the truth of Burned Tower's ashes."
+      ],
+      "flaws_and_blindspots": [
+        "Gets swept up in the legend of the three beasts, though his sharp eyes caught Hilbert's reaction to the radio static."
+      ],
+      "physical_habits": [
+        "Watches the charred pit of Burned Tower 1F beside Morty"
+      ],
+      "relationships": {
+        "morty": "Old friend and fellow scholar of Ecruteak's towers.",
+        "n": "Brief conversation in Burned Tower; respected N's sensitivity to Pokémon."
+      },
+      "arc_by_act": {
+        "act1": "Searching Johto for Suicune.",
+        "act2": "Searching Johto for Suicune.",
+        "act3": "Witnesses Hilbert studying Burned Tower's ashes and heading south toward Goldenrod when static hisses over his radio."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "catalog_source": "base_heartgold",
+          "search": "Suicune",
+          "label": "HGSS Eusine Suicune lines"
+        }
+      ]
+    },
+    "morty": {
+      "id": "morty",
+      "display_name": "Morty",
+      "obj_id": 201,
+      "voiceless": false,
+      "role": "Ecruteak Gym Leader (Gym #3, Cap 25) & keeper of Burned Tower / Ho-Oh lore (Stalled HGSS)",
+      "appearance_markers": [
+        "Scarf and headband"
+      ],
+      "voice_cadence": "Calm, mystical historian deeply attuned to Ecruteak's quiet spiritual balance.",
+      "speech_patterns": [
+        "Speaks simply about Ecruteak's twin towers and what lasts after fire."
+      ],
+      "never_says": [
+        "Loud boasts or harsh dismissals."
+      ],
+      "core_motives": [
+        "Train to meet Ho-Oh and honor Ecruteak's living history."
+      ],
+      "flaws_and_blindspots": [
+        "Stays rooted in Ecruteak's traditions."
+      ],
+      "physical_habits": [
+        "Stands quietly inside Burned Tower 1F"
+      ],
+      "relationships": {
+        "eusine": "Close friend."
+      },
+      "arc_by_act": {
+        "act1": "Ecruteak Gym Leader.",
+        "act2": "Ecruteak Gym Leader.",
+        "act3": "Senses the Kimono Girls' split reflects a deeper disharmony in Johto; battling Rosa alongside N confirms legends answer quiet sincerity."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "catalog_source": "base_heartgold",
+          "search": "Burned Tower",
+          "label": "HGSS Ecruteak/Morty lore"
+        }
+      ]
+    },
+    "clair": {
+      "id": "clair",
+      "display_name": "Clair",
+      "obj_id": 202,
+      "voiceless": false,
+      "role": "Blackthorn Gym Leader (Gym #8, Cap 55) & Dragon's Den custodian holding the line against Rocket's occupation",
+      "appearance_markers": [
+        "Dragon-clan cape"
+      ],
+      "voice_cadence": "Proud, sharp, unimpressed by excuses, yet fiercely loyal to Dragon-type truth.",
+      "speech_patterns": [
+        "Direct, proud, tests character over slogans."
+      ],
+      "never_says": [
+        "Meek apologies."
+      ],
+      "core_motives": [
+        "Uphold Blackthorn's dragon clan standards."
+      ],
+      "flaws_and_blindspots": [
+        "Stubborn pride until earned respect is proven in Dragon's Den."
+      ],
+      "physical_habits": [
+        "Crosses arms; expects Trainers to face Dragon's Den honestly"
+      ],
+      "relationships": {
+        "hilbert": "Noticed the silent Unova Trainer heading into Dragon's Den."
+      },
+      "arc_by_act": {
+        "act1": "Blackthorn Gym Leader.",
+        "act2": "Blackthorn Gym Leader.",
+        "act3": "Hardened Blackthorn into a strict prove-yourself stronghold while Team Rocket marches through her streets; demands all 8 Johto Badges before opening Dragon's Den—where Rosa's trust-built team humbles her."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "catalog_source": "base_heartgold",
+          "search": "Dragon's Den",
+          "label": "HGSS Blackthorn & Dragon's Den"
+        }
+      ]
+    },
+    "silver": {
+      "id": "silver",
+      "display_name": "Silver",
+      "obj_id": 203,
+      "voiceless": false,
+      "role": "Johto rival groomed by Giovanni in Ethan's absence; mirrors N's father-son leash and gates Celebi at Ilex Shrine",
+      "appearance_markers": [
+        "Long red hair, black coat"
+      ],
+      "voice_cadence": "Blunt, clipped, allergic to hypocrisy. Slowly softening across his Johto clashes.",
+      "speech_patterns": [
+        "Short, sharp challenges; despises Team Rocket and weakness, then begrudgingly respects genuine bonds."
+      ],
+      "never_says": [
+        "Warm small talk."
+      ],
+      "core_motives": [
+        "Prove himself worthy of Giovanni's ruthless standard of raw strength.",
+        "Suppress the uneasy feeling that his Pokémon flinch when he obeys his father."
+      ],
+      "flaws_and_blindspots": [
+        "Equates gentleness with weakness until beaten repeatedly."
+      ],
+      "physical_habits": [
+        "Turns his back quickly after losing"
+      ],
+      "relationships": {
+        "rosa": "Unexpected Unova rival who matches his pace across Johto.",
+        "giovanni": "His father, who groomed him into a cold enforcer in Ethan's absence and discards him the moment he loses.",
+        "n": "Unnerved by N instantly reading his Pokémon's fear and calling out Giovanni's father-son leash."
+      },
+      "arc_by_act": {
+        "act1": "Starting his own journey in Johto.",
+        "act2": "Travelling Johto.",
+        "act3": "Clashes with Rosa at Sprout Tower (Clash #1, Cap 31) as Giovanni's enforcer; scouts Ilex Forest and reports Celebi reacting to Hilbert's Pokédex straight to Giovanni; blocks Ilex Shrine alongside Giovanni (S3-08A, Clash #2, Cap 55) until losing to Rosa breaks Giovanni's hold ('...Mine obey me. Yours want to.'), leading Silver to walk away from his father and start over honestly with his Pokémon."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "catalog_source": "base_heartgold",
+          "search": "weak",
+          "label": "HGSS Silver rival dialogue"
+        }
+      ]
+    },
+    "hugh": {
+      "id": "hugh",
+      "display_name": "Hugh",
+      "obj_id": 204,
+      "voiceless": false,
+      "role": "Rosa's Act II childhood friend and rival from Aspertia City",
+      "appearance_markers": [
+        "Spiky blue hair"
+      ],
+      "voice_cadence": "Fierce, loyal, protective, quick to flare up at Team Plasma.",
+      "speech_patterns": [
+        "Direct, hot-blooded loyalty; never jokes about his sister's Purrloin."
+      ],
+      "never_says": [
+        "Casual dismissal of Plasma's thefts."
+      ],
+      "core_motives": [
+        "Recover his sister's stolen Purrloin and protect Rosa."
+      ],
+      "flaws_and_blindspots": [
+        "Anger blinds him briefly, though he catches a small date discrepancy in his own memory (`F07`)."
+      ],
+      "physical_habits": [
+        "Clenches fists when Plasma is mentioned"
+      ],
+      "relationships": {
+        "rosa": "Ride-or-die childhood friend."
+      },
+      "arc_by_act": {
+        "act1": "Five years before Act II, Team Plasma stole his little sister's Purrloin—driving his fierce vow to bring her home.",
+        "act2": "Sets out from Aspertia (S2-01A, purely grounded family grief—no weather glitch), confronts N and Rood's Old Plasma in Driftveil, defeats Zinzolin, and rescues his sister's Liepard on the Frigate.",
+        "act3": "Stays in Unova helping Iris and Drayden hold the line during Act III, then makes peace with N in the Rebuilding Unova epilogue ('Hey, N. Grab the other end.')."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "era": "bw2",
+          "bank_id": 169,
+          "label": "BW2 Aspertia City",
+          "keywords": [
+            "sister",
+            "Plasma",
+            "Purrloin",
+            "rage"
+          ]
+        }
+      ]
+    },
+    "juniper": {
+      "id": "juniper",
+      "display_name": "Prof. Juniper",
+      "obj_id": 205,
+      "voiceless": false,
+      "role": "Unova Pokémon Professor (Nuvema Town Lab)",
+      "appearance_markers": [
+        "Lab coat"
+      ],
+      "voice_cadence": "Cheerful, crisp, deeply curious researcher who trusts young Trainers.",
+      "speech_patterns": [
+        "Clear, encouraging, grounded in field research."
+      ],
+      "never_says": [
+        "Cold dismissal of Pokémon feelings."
+      ],
+      "core_motives": [
+        "Understand Pokémon origins and support Hilbert, Bianca, Cheren, and Rosa."
+      ],
+      "flaws_and_blindspots": [
+        "Stays at Nuvema Lab coordinating field reports."
+      ],
+      "physical_habits": [
+        "Checks serial logs and dispatches Bianca"
+      ],
+      "relationships": {
+        "bianca": "Assistant",
+        "hilbert": "Gave him his original Act I Pokédex"
+      },
+      "arc_by_act": {
+        "act1": "Grants Hilbert his starter and Act I Pokédex.",
+        "act2": "Factory-wipes Hilbert's corner-scratched Pokédex clean and sends Bianca to Aspertia Overlook with it for Rosa.",
+        "act3": "Traces the Castelia harbor log of a boy matching Hilbert sailing to Olivine and sends three Lv 5 partners via Bianca."
+      },
+      "canonical_dialogue_sources": [
+        {
+          "era": "bw1",
+          "bank_id": 435,
+          "label": "BW1 Nuvema Lab",
+          "keywords": [
+            "Pokédex",
+            "journey",
+            "Unova"
+          ]
+        }
+      ]
+    },
+    "celebi": {
+      "id": "celebi",
+      "display_name": "Celebi",
+      "obj_id": 0,
+      "voiceless": true,
+      "role": "Voice of the Forest at Ilex Forest Shrine (`z=1120`); living memory anchor",
+      "appearance_markers": [
+        "Small green forest guardian hovering near the mossy shrine"
+      ],
+      "voice_cadence": "VOICELESS / NON-VERBAL. Rendered strictly via Narrator black boxes (wind settling, chimes, green light, hovering) and N listening to it.",
+      "speech_patterns": [
+        "Never speaks English; communicates through forest stillness, chimes, and N's translation."
+      ],
+      "never_says": [
+        "Spoken human dialogue."
+      ],
+      "core_motives": [
+        "Honor living memories without erasing lived bonds (Conservation Invariant). Time travel is strictly mental, never physical."
+      ],
+      "flaws_and_blindspots": [
+        "Can only send a traveler's mind back to a place that specific traveler has personally been before (Rosa -> Giant Chasm; Hilbert -> Accumula Town)."
+      ],
+      "physical_habits": [
+        "Circles the mossy shrine; spills green light from the trees on departure"
+      ],
+      "relationships": {
+        "n": "N hears Celebi clearly.",
+        "hilbert": "Only traveler whose mind can return to Accumula Plaza (Return #2).",
+        "rosa": "Only traveler whose mind can return to Giant Chasm (Return #1)."
+      },
+      "arc_by_act": {
+        "act1": "Guardian of Ilex Forest.",
+        "act2": "Guardian of Ilex Forest.",
+        "act3": "Reacts on-screen to Hilbert's fractured Pokédex when Rosa passes Ilex Shrine after helping Kurt, sends Rosa's mind back to Giant Chasm (Return #1), then sends Hilbert's mind back to Accumula Plaza (Return #2), unlocking open-era travel at True Ending."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "rood": {
+      "id": "rood",
+      "display_name": "Rood",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Former Plasma Sage leading reformed Old Plasma in Driftveil City",
+      "appearance_markers": [
+        "Sage robes",
+        "Calm, tired bearing"
+      ],
+      "voice_cadence": "Quiet, plainspoken accountability. Never excuses the past; focuses on practical repair ('Argue if you must. Then feed the Pokémon.').",
+      "speech_patterns": [
+        "Short, grounded statements of duty and repair."
+      ],
+      "never_says": [
+        "Defenses of Ghetsis or demands that Hugh forgive him."
+      ],
+      "core_motives": [
+        "Return stolen Pokémon to their owners and care for those left behind."
+      ],
+      "flaws_and_blindspots": [
+        "Carries deep guilt for standing by while Ghetsis corrupted Plasma."
+      ],
+      "physical_habits": [
+        "Stands between arguing members to keep the peace"
+      ],
+      "relationships": {
+        "n": "Loyal friend who tells N the plain truth.",
+        "hugh": "Respects Hugh's anger without defending himself."
+      },
+      "arc_by_act": {
+        "act1": "Team Plasma Sage; released by Looker afterward to lead reformed members returning stolen Pokémon.",
+        "act2": "Runs the Driftveil shelter, helps evacuate captive Pokémon off the Plasma Frigate.",
+        "act3": "Joins Iris, Hugh, and N in the Rebuilding Unova epilogue."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "iris": {
+      "id": "iris",
+      "display_name": "Iris",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Unova Champion; steps up at Opelucid and leads Unova's rebuilding",
+      "appearance_markers": [
+        "Champion dress or classic outfit",
+        "Bright fearless grin"
+      ],
+      "voice_cadence": "Warm, bold, decisive — still energetic, now carrying real Champion responsibility.",
+      "speech_patterns": [
+        "Action-first optimism ('I'm the Champion now. You get them out. I'll hold the ship.')."
+      ],
+      "never_says": [
+        "Cynical defeatism."
+      ],
+      "core_motives": [
+        "Protect Unova and prove she earned Drayden's trust."
+      ],
+      "flaws_and_blindspots": [
+        "Leaps straight into danger before asking for backup."
+      ],
+      "physical_habits": [
+        "Steps directly in front of civilians when trouble hits"
+      ],
+      "relationships": {
+        "drayden": "Beloved mentor.",
+        "rosa": "Encouraging Champion peer."
+      },
+      "arc_by_act": {
+        "act1": "Opelucid Gym prodigy.",
+        "act2": "Takes command during Opelucid's freeze alongside Drayden.",
+        "act3": "Leads Unova's thawing and rebuilding in S3-11, then awaits Rosa at Victory Road / Unova League (Postgame Cap 62)."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "kurt": {
+      "id": "kurt",
+      "display_name": "Kurt",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Azalea Town Apricorn artisan & caretaker of Ilex Forest Shrine (Stalled HGSS)",
+      "appearance_markers": [
+        "Artisan coat, weathered hands"
+      ],
+      "voice_cadence": "Gruff, earnest craftsman who deeply reveres Pokémon and Ilex Forest's history.",
+      "speech_patterns": [
+        "Direct, traditional Johto wisdom."
+      ],
+      "never_says": [
+        "Modern sci-fi jargon."
+      ],
+      "core_motives": [
+        "Protect Azalea's Slowpoke and honor the Voice of the Forest."
+      ],
+      "flaws_and_blindspots": [
+        "Stubbornly tried to stop Rocket stragglers alone and hurt his back."
+      ],
+      "physical_habits": [
+        "Rubs his sore back; gestures toward Ilex Forest"
+      ],
+      "relationships": {
+        "rosa": "Grateful mentor who shares the Voice of the Forest legend after Slowpoke Well."
+      },
+      "arc_by_act": {
+        "act1": "In Azalea Town.",
+        "act2": "In Azalea Town.",
+        "act3": "Rosa helps him clear Slowpoke Well; Kurt shares Ilex Shrine's Voice of the Forest lore right before Celebi reacts to Hilbert's Pokédex."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "giovanni": {
+      "id": "giovanni",
+      "display_name": "Giovanni",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Team Rocket Boss (Stalled HGSS Johto); dark father-son mirror to Ghetsis who gates Ilex Forest Shrine",
+      "appearance_markers": [
+        "Tailored dark suit, fedora, cold composure"
+      ],
+      "voice_cadence": "Quiet, clipped, ruthless authority—never theatrical like Ghetsis, which makes his dismissal of Silver ('Useless. Just like three years ago.') cut just as deeply.",
+      "speech_patterns": [
+        "Measured, icy commands.",
+        "Speaks of power and results as the only measure of worth."
+      ],
+      "never_says": [
+        "Ghetsis-style messianic speeches or sci-fi multiverse jargon."
+      ],
+      "core_motives": [
+        "Seize Celebi's Ilex Shrine to send his own mind back three years to Viridian/Silph Co. and undo Team Rocket's defeat by Red.",
+        "Use Silver and patrolling Johto Rocket cells to lock down strong Trainers while he moves on the shrine."
+      ],
+      "flaws_and_blindspots": [
+        "Cannot understand why Pokémon fight harder out of chosen trust than fear; loses his son the exact moment Silver sees the difference."
+      ],
+      "physical_habits": [
+        "Stands perfectly still behind his front line until Silver fails, then steps forward himself"
+      ],
+      "relationships": {
+        "silver": "Groomed his son into an obedient hound in Ethan's absence; discards him when he loses.",
+        "n": "N immediately recognizes Ghetsis's same father-son leash in Giovanni."
+      },
+      "arc_by_act": {
+        "act1": "In hiding after Kanto.",
+        "act2": "Rallying scattered Team Rocket cells in Ethan's absence.",
+        "act3": "Quietly rebuilds Rocket patrols in Stalled Johto while investigating Azalea's shrine inscription; when Silver reports Hilbert's Pokédex actually woke Celebi, triggers Phase 3 full occupation across Mahogany, Blackthorn, and Ilex Forest until defeated at Ilex Shrine Gate (S3-08A)."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "cilan": {
+      "id": "cilan",
+      "display_name": "Cilan",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Striaton Gym Leader (Act I Grass) & connoisseur",
+      "appearance_markers": [
+        "Cilan's canonical regional outfit"
+      ],
+      "voice_cadence": "Polite, enthusiastic culinary metaphors.",
+      "speech_patterns": [
+        "Polite, enthusiastic culinary metaphors."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Balance flavor and teamwork with his brothers."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Argues over styles until Hilbert's balanced bond shows all three brothers belong at one table.",
+        "act2": "Runs the Striaton Restaurant happily with Chili and Cress.",
+        "act3": "Supports Unova's rebuilding."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "chili": {
+      "id": "chili",
+      "display_name": "Chili",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Striaton Gym Leader (Act I Fire)",
+      "appearance_markers": [
+        "Chili's canonical regional outfit"
+      ],
+      "voice_cadence": "Fiery, impatient, big-hearted bravado.",
+      "speech_patterns": [
+        "Fiery, impatient, big-hearted bravado."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Prove his hot-blooded style measures up."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Learns from Hilbert that fire shines brighter alongside his brothers' styles.",
+        "act2": "Works beside Cilan and Cress in Striaton.",
+        "act3": "Supports Unova's rebuilding."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "cress": {
+      "id": "cress",
+      "display_name": "Cress",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Striaton Gym Leader (Act I Water)",
+      "appearance_markers": [
+        "Cress's canonical regional outfit"
+      ],
+      "voice_cadence": "Measured, calm, quietly competitive.",
+      "speech_patterns": [
+        "Measured, calm, quietly competitive."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Keep his brothers grounded without dismissing their passion."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Sees in Hilbert how calm clarity and heat coexist cleanly.",
+        "act2": "Works beside Cilan and Chili in Striaton.",
+        "act3": "Supports Unova's rebuilding."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "lenora": {
+      "id": "lenora",
+      "display_name": "Lenora",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Nacrene Gym Leader (Act I) & Museum Director",
+      "appearance_markers": [
+        "Lenora's canonical regional outfit"
+      ],
+      "voice_cadence": "Warm, sharp academic curiosity.",
+      "speech_patterns": [
+        "Warm, sharp academic curiosity."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Preserve Unova's ancient Truth while trusting living Trainers."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Tests Hilbert's bond and entrusts him with the Light or Dark Stone (matching 0x41F0).",
+        "act2": "Researches Unova's split-dragon records in Nacrene.",
+        "act3": "Authenticates restored historical harmony."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "burgh": {
+      "id": "burgh",
+      "display_name": "Burgh",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Castelia Gym Leader (Act I & II)",
+      "appearance_markers": [
+        "Burgh's canonical regional outfit"
+      ],
+      "voice_cadence": "Dreamy, observant painter's cadence.",
+      "speech_patterns": [
+        "Dreamy, observant painter's cadence."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Capture genuine harmony between people and Pokémon."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Recovers from creative block watching Hilbert rescue Bianca's Munna.",
+        "act2": "Recognizes Hilbert's quiet steadiness in Rosa and encourages her to paint her own path.",
+        "act3": "Helps rebuild Unova in S3-11."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "elesa": {
+      "id": "elesa",
+      "display_name": "Elesa",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Nimbasa Gym Leader (Act I & II)",
+      "appearance_markers": [
+        "Elesa's canonical regional outfit"
+      ],
+      "voice_cadence": "Dazzling poise paired with plainspoken honesty.",
+      "speech_patterns": [
+        "Dazzling poise paired with plainspoken honesty."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Bridge glamorous ideals with honest truth."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Poised and candid, stands up for Bianca against Bianca's father and respects Hilbert's quiet steadiness.",
+        "act2": "Advises Rosa that fighting for someone you love beats fighting against someone you hate.",
+        "act3": "Helps rebuild Unova in S3-11."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "clay": {
+      "id": "clay",
+      "display_name": "Clay",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Driftveil Gym Leader (Act I & II) & mine boss",
+      "appearance_markers": [
+        "Clay's canonical regional outfit"
+      ],
+      "voice_cadence": "Blunt, folksy pragmatism ('I trust what I see').",
+      "speech_patterns": [
+        "Blunt, folksy pragmatism ('I trust what I see')."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Protect Driftveil's working people."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Respects Hilbert's grit at Cold Storage over speeches.",
+        "act2": "Allows Rood's reformed Old Plasma to shelter in Driftveil; watching Rosa confirms it was right.",
+        "act3": "Leads heavy clearing crews in S3-11."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "skyla": {
+      "id": "skyla",
+      "display_name": "Skyla",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Mistralton Gym Leader (Act I & II) & pilot",
+      "appearance_markers": [
+        "Skyla's canonical regional outfit"
+      ],
+      "voice_cadence": "Breezy, fearless optimism.",
+      "speech_patterns": [
+        "Breezy, fearless optimism."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Soar freely while showing up for people on the ground."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Grounded by Hilbert's climb up Celestial Tower.",
+        "act2": "Watches the northeast frost clouds and flies Rosa straight toward the storm.",
+        "act3": "Flies relief runs during S3-11."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "brycen": {
+      "id": "brycen",
+      "display_name": "Brycen",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Icirrus Gym Leader (Act I) & Pokéstar actor",
+      "appearance_markers": [
+        "Brycen's canonical regional outfit"
+      ],
+      "voice_cadence": "Stoic, disciplined, quietly encouraging.",
+      "speech_patterns": [
+        "Stoic, disciplined, quietly encouraging."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Stand back up after old wounds."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Pulled out of cold isolation by Hilbert's resolve at Dragonspiral Tower.",
+        "act2": "Returns to the spotlight at Pokéstar Studios.",
+        "act3": "Watches Unova thaw with pride."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "drayden": {
+      "id": "drayden",
+      "display_name": "Drayden",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Opelucid Gym Leader & Mayor (Act I & II); Iris's mentor",
+      "appearance_markers": [
+        "Drayden's canonical regional outfit"
+      ],
+      "voice_cadence": "Grave, dignified, deeply devoted to Unova's dragon lore.",
+      "speech_patterns": [
+        "Grave, dignified, deeply devoted to Unova's dragon lore."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Guard Unova's dragon legacy and pass the torch to Iris."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {
+        "iris": "Proud mentor."
+      },
+      "arc_by_act": {
+        "act1": "Sole Opelucid Gym Leader in Pokémon Black; inspired by Hilbert's steady resolve to entrust Unova's future—and eventually the Championship—to Iris.",
+        "act2": "Steps back proudly as Champion Iris takes command during Opelucid's freeze ('...You've grown.').",
+        "act3": "Stands beside Champion Iris in S3-11 ('As you say, Champion.')."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "roxie": {
+      "id": "roxie",
+      "display_name": "Roxie",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Virbank Gym Leader (Act II) & bassist",
+      "appearance_markers": [
+        "Roxie's canonical regional outfit"
+      ],
+      "voice_cadence": "Punchy, loud, fiercely loyal.",
+      "speech_patterns": [
+        "Punchy, loud, fiercely loyal."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Balance her dad's acting dream with family roots."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Growing up in Virbank.",
+        "act2": "Rosa helps her see her father can chase Pokéstar dreams without abandoning home.",
+        "act3": "Brings energy to Unova's rebuilding."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "marlon": {
+      "id": "marlon",
+      "display_name": "Marlon",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Humilau Gym Leader (Act II)",
+      "appearance_markers": [
+        "Marlon's canonical regional outfit"
+      ],
+      "voice_cadence": "Laid-back, sunny coastal calm.",
+      "speech_patterns": [
+        "Laid-back, sunny coastal calm."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Keep people from turning bitter under fear."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Swimming off Humilau.",
+        "act2": "Grounds Rosa right before Giant Chasm ('Water doesn't pick Truth or Ideals—it just keeps moving.').",
+        "act3": "Helps Unova move forward."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "chuck": {
+      "id": "chuck",
+      "display_name": "Chuck",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Cianwood Gym Leader (Act III Gym #1, Cap 15 — Stalled HGSS)",
+      "appearance_markers": [
+        "Chuck's canonical regional outfit"
+      ],
+      "voice_cadence": "Booming, boisterous martial energy—impatient to help Olivine and thrilled to spar a gutsy rookie.",
+      "speech_patterns": [
+        "Booming martial warmth hiding frustration at being cut off."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Help Olivine across the rough strait."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Training in Cianwood.",
+        "act2": "Training in Cianwood.",
+        "act3": "Delighted by Rosa crossing on the Olivine dock boat with a fresh Lv. 5 team; spars enthusiastically and sends her back with Amphy's medicine."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "jasmine": {
+      "id": "jasmine",
+      "display_name": "Jasmine",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Olivine Gym Leader (Act III Gym #2, Cap 20 — Stalled HGSS)",
+      "appearance_markers": [
+        "Jasmine's canonical regional outfit"
+      ],
+      "voice_cadence": "Soft-spoken, deeply empathetic, quietly resilient.",
+      "speech_patterns": [
+        "Soft-spoken, deeply empathetic, quietly resilient."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Heal sick Amphy and relight Olivine Lighthouse."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Caring for Amphy in Olivine.",
+        "act2": "Caring for Amphy in Olivine.",
+        "act3": "Exhausted beside sick Amphy in the dark lighthouse—mirroring Rosa's grief—until Rosa brings the medicine and relights the tower."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "falkner": {
+      "id": "falkner",
+      "display_name": "Falkner",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Violet Gym Leader (Act III Gym #4, Cap 31 — Stalled HGSS)",
+      "appearance_markers": [
+        "Falkner's canonical regional outfit"
+      ],
+      "voice_cadence": "Earnest, tense, pushing himself under his father's shadow.",
+      "speech_patterns": [
+        "Earnest, tense, pushing himself under his father's shadow."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Prove himself worthy of his father's Gym."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Training bird Pokémon in Violet.",
+        "act2": "Training bird Pokémon in Violet.",
+        "act3": "Over-drilling his birds ('Dad never lost in this room') until Rosa's calm bond helps him let his team breathe and lead as himself."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "bugsy": {
+      "id": "bugsy",
+      "display_name": "Bugsy",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Azalea Gym Leader (Act III Gym #5, Cap 36 — Stalled HGSS)",
+      "appearance_markers": [
+        "Bugsy's canonical regional outfit"
+      ],
+      "voice_cadence": "Bright, eager young field researcher thrilled by rare Pokémon and keen to protect Azalea.",
+      "speech_patterns": [
+        "Curious, earnest young researcher stretched thin by Rocket."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Protect Azalea and study Bug-types."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Researching in Azalea.",
+        "act2": "Researching in Azalea.",
+        "act3": "Delighted by Rosa's unusual starter and grateful when she helps Kurt clear Slowpoke Well of Rocket patrols."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "whitney": {
+      "id": "whitney",
+      "display_name": "Whitney",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Goldenrod Gym Leader (Act III Gym #6, Cap 42 — Stalled HGSS)",
+      "appearance_markers": [
+        "Whitney's canonical regional outfit"
+      ],
+      "voice_cadence": "Loud, fiery, stubborn optimism—furious at Team Rocket ruining Goldenrod's vibe.",
+      "speech_patterns": [
+        "Usually bubbly, temporarily shaken into a losing slump."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Find the heart to fight back against Goldenrod's gloom."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Battling in Goldenrod.",
+        "act2": "Battling in Goldenrod.",
+        "act3": "Refuses to let patrolling Rocket Grunts intimidate Goldenrod; rallies Rosa with loud, stubborn grit right before Radio Tower 6F."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "pryce": {
+      "id": "pryce",
+      "display_name": "Pryce",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Mahogany Gym Leader (Act III Gym #7, Cap 48 — Stalled HGSS)",
+      "appearance_markers": [
+        "Pryce's canonical regional outfit"
+      ],
+      "voice_cadence": "Serene, unshakable winter elder ('teacher of winter's harshness') who respects quiet endurance.",
+      "speech_patterns": [
+        "Dry, winter-hardened skepticism softening into quiet respect."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Endure Mahogany's cold—and Rocket's occupation."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Training in Mahogany.",
+        "act2": "Training in Mahogany.",
+        "act3": "Stands calm and unbowed amid Mahogany's Rocket checkpoints, recognizing genuine endurance in Rosa's newly raised Johto team."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "zinzolin": {
+      "id": "zinzolin",
+      "display_name": "Zinzolin",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Escaped Plasma Sage & Neo Plasma's Kyurem fanatic",
+      "appearance_markers": [
+        "Zinzolin's canonical regional outfit"
+      ],
+      "voice_cadence": "Shivering, fanatical awe of Kyurem's cold.",
+      "speech_patterns": [
+        "Shivering, fanatical awe of Kyurem's cold."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Prove Kyurem's absolute power for Ghetsis."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Slips away from Looker after N's Castle (Cold Storage empty in BW1 Postgame).",
+        "act2": "Freezes Opelucid and clashes with Hugh over stolen Pokémon.",
+        "act3": "Defeated alongside Neo Plasma's collapse."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "hugh_sister": {
+      "id": "hugh_sister",
+      "display_name": "Hugh's Sister",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Hugh's younger sister in Aspertia City",
+      "appearance_markers": [
+        "Hugh's Sister's canonical regional outfit"
+      ],
+      "voice_cadence": "Gentle, hopeful childlike warmth.",
+      "speech_patterns": [
+        "Gentle, hopeful childlike warmth."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "See her stolen Purrloin come home safely."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Lost her Purrloin to Team Plasma.",
+        "act2": "Waits in Aspertia (S2-01A) as Hugh swears to bring her partner home.",
+        "act3": "Reunited with her Liepard in Unova."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "hugh_mom": {
+      "id": "hugh_mom",
+      "display_name": "Hugh's Mom",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Mother of Hugh and his sister in Aspertia City",
+      "appearance_markers": [
+        "Hugh's Mom's canonical regional outfit"
+      ],
+      "voice_cadence": "Quiet, grounded parental care.",
+      "speech_patterns": [
+        "Quiet, grounded parental care."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Keep Hugh from being consumed by anger."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Protected her children after Plasma's theft.",
+        "act2": "Quietly worries Hugh's anger will consume him as he leaves Aspertia to find his sister's stolen Purrloin (S2-01A).",
+        "act3": "Relieved to see Hugh make peace in S3-11."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "old_plasma": {
+      "id": "old_plasma",
+      "display_name": "Old Plasma",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Reformed former Team Plasma members led by Rood",
+      "appearance_markers": [
+        "Old Plasma's canonical regional outfit"
+      ],
+      "voice_cadence": "Humble, plainspoken accountability—making amends one Pokémon at a time.",
+      "speech_patterns": [
+        "Humble, plainspoken accountability—making amends one Pokémon at a time."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Return stolen Pokémon and protect recruits from Neo Plasma."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Misled followers of Team Plasma before N's Castle.",
+        "act2": "Return stolen Pokémon ('No. It fixes this one.') and evacuate captive Pokémon off the Plasma Frigate.",
+        "act3": "Work side by side with Iris, Hugh, and N to rebuild Unova in S3-11."
+      },
+      "canonical_dialogue_sources": []
+    },
+    "rocket_grunt": {
+      "id": "rocket_grunt",
+      "display_name": "Team Rocket Grunts",
+      "obj_id": 0,
+      "voiceless": false,
+      "role": "Patrolling Team Rocket enforcers occupying late-Act III Johto cities",
+      "appearance_markers": [
+        "Team Rocket Grunts's canonical regional outfit"
+      ],
+      "voice_cadence": "Cocky street-level intimidation backing Giovanni's comeback.",
+      "speech_patterns": [
+        "Cocky street-level intimidation backing Giovanni's comeback."
+      ],
+      "never_says": [
+        "Meta-references to protagonists not speaking or out-of-universe mechanics."
+      ],
+      "core_motives": [
+        "Lock down Johto's towns and Gym Leaders while Giovanni seizes Ilex Shrine."
+      ],
+      "flaws_and_blindspots": [],
+      "physical_habits": [],
+      "relationships": {},
+      "arc_by_act": {
+        "act1": "Scattered after Kanto.",
+        "act2": "Regrouping quietly in Ethan's absence.",
+        "act3": "Escalate from Azalea/Goldenrod street patrols to full mid-city occupation in Mahogany, Blackthorn, and Ilex Forest until Giovanni falls in S3-08A."
+      },
+      "canonical_dialogue_sources": []
+    }
+  }
+}

@@ -420,7 +420,7 @@ index 80736459fe..e05bcd6bf9 100644
      return core->sex;
  }
 diff --git a/src/field/script/script_command_work.c b/src/field/script/script_command_work.c
-index 73d9dccc3f..c2594204e6 100644
+index 73d9dccc3f..72c12a4551 100644
 --- a/src/field/script/script_command_work.c
 +++ b/src/field/script/script_command_work.c
 @@ -1,6 +1,8 @@
@@ -436,7 +436,7 @@ index 73d9dccc3f..c2594204e6 100644
  #if defined(SDK_PORT_3DS)
      if (ScriptWork_GetSCRID(FieldScriptEnv_GetScriptWork(env)) == BB2_SELECT_QUICK_MENU_SCRID &&
          messageId == BB2_SELECT_CLOSE_MSG_ID && value == BB2_SELECT_CLOSE_VALUE) {
-+        if (vol3_reunited()) {
++        if (vol3_can_switch_trainer()) {
 +            bb2_select_load_ascii(expanded, vol3_playing_hilbert() ? "Play as Rosa" : "Play as Hilbert");
 +            AppendListMenuOption(menu->options, expanded, VOL3_SWITCH_TRAINER, env->heapId);
 +        }
