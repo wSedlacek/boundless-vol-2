@@ -429,11 +429,13 @@ export function getTrainers(): Record<string, TrainerRec> {
     const names = new Map(DEX_IDX.map((p) => [p.i, p.n]));
     trilogyTrainers = {};
     for (const [id, trainer] of Object.entries(_trainersCache)) {
-      const terms = trainer.k.flatMap((key) => {
+      const presentKeys = trainer.k.filter((key) => Boolean(_trMonsCache[key]));
+      const keys = presentKeys.length > 0 ? presentKeys : trainer.k;
+      const terms = keys.flatMap((key) => {
         const m = _trMonsCache[key];
         return m ? [names.get(m.i), m.ab, m.it, ...m.mvs.map((mid) => MOVES[mid]?.[0])] : [];
       });
-      trilogyTrainers[id] = { ...trainer, loadouts: terms.filter(Boolean).join(' ') };
+      trilogyTrainers[id] = { ...trainer, k: keys, loadouts: terms.filter(Boolean).join(' ') };
     }
   }
   return trilogyTrainers;

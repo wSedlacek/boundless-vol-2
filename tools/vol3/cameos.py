@@ -1,6 +1,12 @@
-"""Optional first meetings. The later story battles retain their own flags."""
+"""Optional Act I cameo meetings, loaded from `data/vol3/story/cameos.json` (single source of truth)."""
+from __future__ import annotations
+
 from dataclasses import dataclass
 import struct
+
+from tools.vol3.story_dialogue import STORY_DATA_DIR, load_story_json
+
+CAMEOS_JSON_PATH = STORY_DATA_DIR / "cameos.json"
 
 
 @dataclass(frozen=True)
@@ -14,21 +20,26 @@ class Guest:
     lines: tuple[str, str, str]
 
 
-# Lore-grounded Act I visitors only: each adult Gym Leader has an explicit,
-# in-character reason to visit that exact Unova landmark (Valerie from Kalos for
-# Elesa's Nimbasa show; Clemont from Lumiose City to study Chargestone Cave).
-GUESTS = {
-    1341: Guest("Valerie", 823, 8323, 385, 15, 32, (
-        "I came from Kalos for Elesa's show,\nthen wandered into this quiet wood.",
-        "Such graceful footwork!",
-        "The light through these leaves will\nmake a lovely pattern for a gown.",
-    )),
-    1342: Guest("Clemont", 868, 8331, 331, 121, 365, (
-        "I traveled from Lumiose City to\nstudy Chargestone Cave's current!",
-        "My meter went off the scale!",
-        "Even back in Kalos, I've never\nseen magnetic stones like these.",
-    )),
-}
+def _load_guests() -> dict[int, Guest]:
+    doc = load_story_json("cameos.json")
+    out: dict[int, Guest] = {}
+    for entry in doc["guests"]:
+        lines = tuple(entry["lines"])
+        if len(lines) != 3:
+            raise ValueError(f"Guest {entry['name']} must have exactly 3 dialogue lines")
+        out[int(entry["trainer_id"])] = Guest(
+            name=str(entry["name"]),
+            source=int(entry["source"]),
+            model=int(entry["model"]),
+            zone=int(entry["zone"]),
+            x=int(entry["x"]),
+            z=int(entry["z"]),
+            lines=(lines[0], lines[1], lines[2]),
+        )
+    return out
+
+
+GUESTS: dict[int, Guest] = _load_guests()
 
 
 def place_guests(entities, zones, zone_struct):

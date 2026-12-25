@@ -420,7 +420,7 @@ index 80736459fe..e05bcd6bf9 100644
      return core->sex;
  }
 diff --git a/src/field/script/script_command_work.c b/src/field/script/script_command_work.c
-index 73d9dccc3f..72c12a4551 100644
+index 73d9dccc3f..c6dbe35525 100644
 --- a/src/field/script/script_command_work.c
 +++ b/src/field/script/script_command_work.c
 @@ -1,6 +1,8 @@
@@ -432,18 +432,23 @@ index 73d9dccc3f..72c12a4551 100644
  #include "constants/script_text_banks.h"
  #include "field/actor/actor.h"
  #include "field/actor/actor_action_command.h"
-@@ -268,6 +270,10 @@ void AddItemToListMenu(FieldScriptEnv *env, u32 messageId, u32 descriptionId, u3
+@@ -268,6 +270,15 @@ void AddItemToListMenu(FieldScriptEnv *env, u32 messageId, u32 descriptionId, u3
  #if defined(SDK_PORT_3DS)
      if (ScriptWork_GetSCRID(FieldScriptEnv_GetScriptWork(env)) == BB2_SELECT_QUICK_MENU_SCRID &&
          messageId == BB2_SELECT_CLOSE_MSG_ID && value == BB2_SELECT_CLOSE_VALUE) {
 +        if (vol3_can_switch_trainer()) {
-+            bb2_select_load_ascii(expanded, vol3_playing_hilbert() ? "Play as Rosa" : "Play as Hilbert");
++            u16 target_name[8];
++            vol3_campaign_get_protagonist_name_u16(!vol3_playing_hilbert(), target_name);
++            bb2_select_load_ascii(expanded, "Play as ");
++            for (u32 k = 0u; k < 8u && target_name[k] != 0xFFFFu && target_name[k] != 0u; ++k) {
++                GFL_StringBufAppend(expanded, target_name[k]);
++            }
 +            AppendListMenuOption(menu->options, expanded, VOL3_SWITCH_TRAINER, env->heapId);
 +        }
          int autoFastFwd = NitroPort_Option(NITRO_OPT_AUTO_FAST_FORWARD) != 0;
          bb2_select_load_ascii(expanded,
                                autoFastFwd ? "Auto FF: ON" : "Auto FF: OFF");
-@@ -364,6 +370,11 @@ BOOL FieldScriptEnv_UpdateListMenu(FieldScriptEnv *env) {
+@@ -364,6 +375,11 @@ BOOL FieldScriptEnv_UpdateListMenu(FieldScriptEnv *env) {
          return FALSE;
      }
  #if defined(SDK_PORT_3DS)

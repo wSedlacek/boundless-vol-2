@@ -25,7 +25,6 @@ Wires all new Act III pacing & progression scenes on top of `story_scripts.py` a
 from __future__ import annotations
 
 import struct
-from typing import Callable
 
 from tools.story.cinematic_director import (
     BGM_BW1_EMOTION,
@@ -37,14 +36,14 @@ from tools.story.cinematic_director import (
     SHOT_STANDARD,
     SHOT_WIDE,
     face_cmd,
-    hop_in_place_cmd,
     walk_cmd,
 )
+from tools.vol3.story_dialogue import SCENES_DIR, load_all_scene_strings, load_story_json
 from tools.vol3.story_johto_siege import (
     OBJ_ROCKET_GRUNT,
     OBJ_SILVER,
     SiegeScriptBuilder,
-    VOL3_FLAG_BLACKTHORN_PATROL_DONE,
+    VOL3_FLAG_BLACKTHORN_PROTON_DONE,
     VOL3_FLAG_ILEX_CELEBI_SEEN,
     VOL3_FLAG_KURT_LORE_HEARD,
     VOL3_FLAG_SILVER_SPROUT_DONE,
@@ -55,7 +54,6 @@ from tools.vol3.story_johto_siege import (
 )
 from tools.vol3.story_scripts import (
     CMP_EQ,
-    CMP_GE,
     CMP_LT,
     CMP_NE,
     DIR_DOWN,
@@ -66,7 +64,6 @@ from tools.vol3.story_scripts import (
     MOV_WAIT_8F,
     OBJ_COLRESS,
     OBJ_N,
-    STAGE_ACT3_HILBERT_FOUND,
     STAGE_ACT3_JOHTO,
     STAGE_TRUE_ENDING,
     VOL3_FLAG_AZALEA_HANDOFF_DONE,
@@ -103,7 +100,13 @@ from tools.vol3.story_scripts import (
 ZONE_SKYARROW_GATE_W = 252
 SKYARROW_GATE_SCR = 504
 SKYARROW_GATE_INIT = 505
+SKYARROW_GATE_ENT = 398
 FLAG_SKYARROW_GATE_OPEN = 0x0329
+
+ZONE_UNION_CAVE_1F = 1113
+UNION_CAVE_1F_SCR = 1509
+UNION_CAVE_1F_TXT = 786
+UNION_CAVE_1F_ENT = 726
 
 ZONE_PINWHEEL_OUTER = 154
 PINWHEEL_OUTER_SCR = 308
@@ -266,474 +269,81 @@ def _emit_heal_sequence(sb: SiegeScriptBuilder) -> None:
 
 
 # ---------------------------------------------------------------------------
-# In-Universe Dialogue (<= 34 chars/line, ZERO dashes, in-character voices)
+# In-Universe Dialogue & Static Scales loaded from data/vol3/story/scenes/*.json & world_building.json
 # ---------------------------------------------------------------------------
 
-# S3-02A: Pinwheel Forest Outer (z=154)
-PINWHEEL_PLASMA_INTRO_TEXT = (
-    "Plasma Grunt: Hold it! Nobody\n"
-    "crosses toward Nacrene while[SCROLL]"
-    "we're clearing our dead drop.[PAGE]"
-    "Colress took his wave rig and\n"
-    "sailed off to Johto without us,[SCROLL]"
-    "saying our work here was finished.[PAGE]"
-    "Fine by me. Buyers in black coats\n"
-    "across the sea are paying well for[SCROLL]"
-    "Ghetsis's old frequency charts.[PAGE]"
-    "You heard too much, kid. Hand over\n"
-    "that Pok\u00e9dex and stay quiet!"
+ACT3_EXPANSION_SCENES_DIR = SCENES_DIR
+_WORLD_DOC = load_story_json("world_building.json")
+_EXP_STRINGS: dict[str, str] = load_all_scene_strings()
+CHASM_DEFEAT_GHETSIS_1_TEXT: str = _EXP_STRINGS['CHASM_DEFEAT_GHETSIS_1_TEXT']
+CHASM_DEFEAT_N_REACT_TEXT: str = _EXP_STRINGS['CHASM_DEFEAT_N_REACT_TEXT']
+CHASM_DEFEAT_TRIAD_TEXT: str = _EXP_STRINGS['CHASM_DEFEAT_TRIAD_TEXT']
+CHASM_DEFEAT_GHETSIS_2_TEXT: str = _EXP_STRINGS['CHASM_DEFEAT_GHETSIS_2_TEXT']
+CHASM_DEFEAT_N_AFTER_TEXT: str = _EXP_STRINGS['CHASM_DEFEAT_N_AFTER_TEXT']
+PINWHEEL_PLASMA_INTRO_TEXT: str = _EXP_STRINGS['PINWHEEL_PLASMA_INTRO_TEXT']
+PINWHEEL_PLASMA_POST_TEXT: str = _EXP_STRINGS['PINWHEEL_PLASMA_POST_TEXT']
+HILBERT_MOM_ACT3_INTRO_TEXT: str = _EXP_STRINGS['HILBERT_MOM_ACT3_INTRO_TEXT']
+HILBERT_MOM_ACT3_LIFT_TEXT: str = _EXP_STRINGS['HILBERT_MOM_ACT3_LIFT_TEXT']
+HILBERT_MOM_ACT3_LIFT_YES_TEXT: str = _EXP_STRINGS['HILBERT_MOM_ACT3_LIFT_YES_TEXT']
+HILBERT_MOM_ACT3_LIFT_NO_TEXT: str = _EXP_STRINGS['HILBERT_MOM_ACT3_LIFT_NO_TEXT']
+HILBERT_MOM_ACT3_REPEAT_TEXT: str = _EXP_STRINGS['HILBERT_MOM_ACT3_REPEAT_TEXT']
+HILBERT_MOM_ACT3_REPEAT_LIFT_TEXT: str = _EXP_STRINGS['HILBERT_MOM_ACT3_REPEAT_LIFT_TEXT']
+ACCUMULA_ACT3_CALLBACK_TEXT: str = _EXP_STRINGS['ACCUMULA_ACT3_CALLBACK_TEXT']
+CIANWOOD_COLRESS_TEXT: str = _EXP_STRINGS['CIANWOOD_COLRESS_TEXT']
+OLIVINE_PLAZA_N_TEXT: str = _EXP_STRINGS['OLIVINE_PLAZA_N_TEXT']
+VIOLET_N_TEXT: str = _EXP_STRINGS['VIOLET_N_TEXT']
+AZALEA_SCOUT_LINE1_TEXT: str = _EXP_STRINGS['AZALEA_SCOUT_LINE1_TEXT']
+AZALEA_DEFECTOR_LINE1_TEXT: str = _EXP_STRINGS['AZALEA_DEFECTOR_LINE1_TEXT']
+AZALEA_SCOUT_LINE2_TEXT: str = _EXP_STRINGS['AZALEA_SCOUT_LINE2_TEXT']
+AZALEA_DEFECTOR_BATTLE_TEXT: str = _EXP_STRINGS['AZALEA_DEFECTOR_BATTLE_TEXT']
+AZALEA_DEFECTOR_POST_TEXT: str = _EXP_STRINGS['AZALEA_DEFECTOR_POST_TEXT']
+LAKE_OF_RAGE_SILVER1_TEXT: str = _EXP_STRINGS['LAKE_OF_RAGE_SILVER1_TEXT']
+LAKE_OF_RAGE_N1_TEXT: str = _EXP_STRINGS['LAKE_OF_RAGE_N1_TEXT']
+LAKE_OF_RAGE_SILVER2_TEXT: str = _EXP_STRINGS['LAKE_OF_RAGE_SILVER2_TEXT']
+LAKE_OF_RAGE_N2_TEXT: str = _EXP_STRINGS['LAKE_OF_RAGE_N2_TEXT']
+LAKE_OF_RAGE_SILVER3_TEXT: str = _EXP_STRINGS['LAKE_OF_RAGE_SILVER3_TEXT']
+LAKE_OF_RAGE_N_AFTER_TEXT: str = _EXP_STRINGS['LAKE_OF_RAGE_N_AFTER_TEXT']
+ICE_PATH_COLRESS1_TEXT: str = _EXP_STRINGS['ICE_PATH_COLRESS1_TEXT']
+ICE_PATH_VETERAN1_TEXT: str = _EXP_STRINGS['ICE_PATH_VETERAN1_TEXT']
+ICE_PATH_COLRESS2_TEXT: str = _EXP_STRINGS['ICE_PATH_COLRESS2_TEXT']
+ICE_PATH_POST_TEXT: str = _EXP_STRINGS['ICE_PATH_POST_TEXT']
+ICE_PATH_COLRESS_OUTRO_TEXT: str = _EXP_STRINGS['ICE_PATH_COLRESS_OUTRO_TEXT']
+DEN_ELDER_NEED_CLAIR_TEXT: str = _EXP_STRINGS['DEN_ELDER_NEED_CLAIR_TEXT']
+DEN_ELDER_NEED_RADIO_TEXT: str = _EXP_STRINGS['DEN_ELDER_NEED_RADIO_TEXT']
+DEN_ELDER_NEED_ILEX_TEXT: str = _EXP_STRINGS['DEN_ELDER_NEED_ILEX_TEXT']
+DEN_ELDER_OPEN_TEXT: str = _EXP_STRINGS['DEN_ELDER_OPEN_TEXT']
+GATE_ROUTE39_BLOCK_TEXT: str = _EXP_STRINGS['GATE_ROUTE39_BLOCK_TEXT']
+GATE_VIOLET_WEST_BLOCK_TEXT: str = _EXP_STRINGS['GATE_VIOLET_WEST_BLOCK_TEXT']
+GATE_ROUTE35_BACKDOOR_TEXT: str = _EXP_STRINGS['GATE_ROUTE35_BACKDOOR_TEXT']
+GATE_ROUTE32_BLOCK_TEXT: str = _EXP_STRINGS['GATE_ROUTE32_BLOCK_TEXT']
+GATE_ILEX_SOUTH_BLOCK_TEXT: str = _EXP_STRINGS['GATE_ILEX_SOUTH_BLOCK_TEXT']
+GATE_ROUTE42_BLOCK_TEXT: str = _EXP_STRINGS['GATE_ROUTE42_BLOCK_TEXT']
+GATE_MAHOGANY_EAST_BLOCK_TEXT: str = _EXP_STRINGS['GATE_MAHOGANY_EAST_BLOCK_TEXT']
+
+ALL_EXPANSION_DIALOGUE: tuple[tuple[str, str], ...] = tuple(
+    (k, _EXP_STRINGS[k])
+    for k in (
+        "CHASM_DEFEAT_GHETSIS_1_TEXT", "CHASM_DEFEAT_N_REACT_TEXT", "CHASM_DEFEAT_TRIAD_TEXT",
+        "CHASM_DEFEAT_GHETSIS_2_TEXT", "CHASM_DEFEAT_N_AFTER_TEXT", "PINWHEEL_PLASMA_INTRO_TEXT",
+        "PINWHEEL_PLASMA_POST_TEXT", "HILBERT_MOM_ACT3_INTRO_TEXT", "HILBERT_MOM_ACT3_LIFT_TEXT",
+        "HILBERT_MOM_ACT3_LIFT_YES_TEXT", "HILBERT_MOM_ACT3_LIFT_NO_TEXT",
+        "HILBERT_MOM_ACT3_REPEAT_TEXT", "HILBERT_MOM_ACT3_REPEAT_LIFT_TEXT",
+        "ACCUMULA_ACT3_CALLBACK_TEXT", "CIANWOOD_COLRESS_TEXT", "OLIVINE_PLAZA_N_TEXT",
+        "VIOLET_N_TEXT", "AZALEA_SCOUT_LINE1_TEXT", "AZALEA_DEFECTOR_LINE1_TEXT",
+        "AZALEA_SCOUT_LINE2_TEXT", "AZALEA_DEFECTOR_BATTLE_TEXT", "AZALEA_DEFECTOR_POST_TEXT",
+        "LAKE_OF_RAGE_SILVER1_TEXT", "LAKE_OF_RAGE_N1_TEXT", "LAKE_OF_RAGE_SILVER2_TEXT",
+        "LAKE_OF_RAGE_N2_TEXT", "LAKE_OF_RAGE_SILVER3_TEXT", "LAKE_OF_RAGE_N_AFTER_TEXT",
+        "ICE_PATH_COLRESS1_TEXT", "ICE_PATH_VETERAN1_TEXT", "ICE_PATH_COLRESS2_TEXT",
+        "ICE_PATH_POST_TEXT", "ICE_PATH_COLRESS_OUTRO_TEXT", "DEN_ELDER_NEED_CLAIR_TEXT",
+        "DEN_ELDER_NEED_RADIO_TEXT", "DEN_ELDER_NEED_ILEX_TEXT", "DEN_ELDER_OPEN_TEXT",
+        "GATE_ROUTE39_BLOCK_TEXT", "GATE_VIOLET_WEST_BLOCK_TEXT", "GATE_ROUTE35_BACKDOOR_TEXT",
+        "GATE_ROUTE32_BLOCK_TEXT", "GATE_ILEX_SOUTH_BLOCK_TEXT", "GATE_ROUTE42_BLOCK_TEXT",
+        "GATE_MAHOGANY_EAST_BLOCK_TEXT",
+    )
 )
-
-PINWHEEL_PLASMA_POST_TEXT = (
-    "Plasma Grunt: Tch! Lost to a kid\n"
-    "with a freshly hatched team?[PAGE]"
-    "Forget this crate! Grab the backup\n"
-    "drives! The Johto contact won't[SCROLL]"
-    "wait around forever!"
-)
-
-# S3-02B: Hilbert's House 1F (z=390)
-HILBERT_MOM_ACT3_INTRO_TEXT = (
-    "[HILBERT]'s Mom: Welcome home,\n"
-    "sweetheart! You finally came back![PAGE]"
-    "Oh... oh my! I'm so sorry! For a\n"
-    "second I thought you were [HILBERT]![SCROLL]"
-    "Wait. That Pok\u00e9dex in your hand.[SCROLL]"
-    "That tiny nick on the corner...[PAGE]"
-    "Bianca sent you all the way out to\n"
-    "Nuvema to ask where he went?[SCROLL]"
-    "Come inside and catch your breath,[SCROLL]"
-    "dear. You're actually in luck.[PAGE]"
-    "After everything at that castle\n"
-    "two years ago, the house stayed[SCROLL]"
-    "quiet for such a long time.[PAGE]"
-    "Then just last week, [HILBERT]\n"
-    "walked right through that door![SCROLL]"
-    "He only stayed one evening. He[SCROLL]"
-    "packed his heavy coat from his old[SCROLL]"
-    "bedroom and checked his supplies.[PAGE]"
-    "He told me he found a trail older\n"
-    "than Unova's legends, and he just[SCROLL]"
-    "left for Johto last week![PAGE]"
-    "He booked a boat out of Castelia\n"
-    "Pier straight for Olivine City.[SCROLL]"
-    "He promised to write once he found[SCROLL]"
-    "what he was searching for.[PAGE]"
-    "If you hurry back to Castelia Pier\n"
-    "and charter a boat across the sea,[SCROLL]"
-    "you can still catch up to him![PAGE]"
-    "Look at your poor partner, coming\n"
-    "all the way past Pinwheel Forest.[SCROLL]"
-    "Let me rest your team first."
-)
-
-HILBERT_MOM_ACT3_LIFT_TEXT = (
-    "[HILBERT]'s Mom: There. Much\n"
-    "better! If you find [HILBERT] out[SCROLL]"
-    "in Johto, tell him dinner's ready.[PAGE]"
-    "A neighbor's delivery truck is\n"
-    "heading right back across Skyarrow[SCROLL]"
-    "Bridge to Castelia City.[PAGE]"
-    "Would you like a ride straight\n"
-    "back to Castelia's pier gate?"
-)
-
-HILBERT_MOM_ACT3_LIFT_YES_TEXT = (
-    "[HILBERT]'s Mom: Wonderful! Hop in\n"
-    "the cab and travel safe, [ROSA]."
-)
-
-HILBERT_MOM_ACT3_LIFT_NO_TEXT = (
-    "[HILBERT]'s Mom: Take all the time\n"
-    "you need around Nuvema Town.[PAGE]"
-    "Come talk to me whenever you want\n"
-    "a rest or a lift back to Castelia!"
-)
-
-HILBERT_MOM_ACT3_REPEAT_TEXT = (
-    "[HILBERT]'s Mom: Back already,\n"
-    "[ROSA]? Let your Pok\u00e9mon rest a[SCROLL]"
-    "moment first."
-)
-
-HILBERT_MOM_ACT3_REPEAT_LIFT_TEXT = (
-    "[HILBERT]'s Mom: Would you like a\n"
-    "lift back to Castelia City's pier?"
-)
-
-# BW2 Accumula Plaza ambient callback (z=397, scr=3)
-ACCUMULA_ACT3_CALLBACK_TEXT = (
-    "Two years ago, a boy from Nuvema\n"
-    "stood right on this plaza arguing[SCROLL]"
-    "with a tall man in a green cap.[PAGE]"
-    "People still talk about how quiet\n"
-    "the crowd went when those two[SCROLL]"
-    "stared each other down."
-)
-
-# S3-04A: Cianwood Beach (z=1079)
-CIANWOOD_COLRESS_TEXT = (
-    "Colress: Fascinating! Even across\n"
-    "the Whirl Islands, my handheld rig[SCROLL]"
-    "still catches Unova's resonance.[PAGE]"
-    "Ah, [ROSA]. Still carrying that\n"
-    "locked Pok\u00e9dex, I see.[PAGE]"
-    "My telemetry followed [HILBERT]'s\n"
-    "older trace past Olivine Harbor[SCROLL]"
-    "and straight east toward Ecruteak.[PAGE]"
-    "One caution, however. Former Team\n"
-    "Plasma deserters have been trading[SCROLL]"
-    "Unova schematics along this coast.[PAGE]"
-    "Their buyers wear black uniforms\n"
-    "marked with a crimson R. I dislike[SCROLL]"
-    "seeing my theories misused.[PAGE]"
-    "Build your new partner's strength\n"
-    "here in Cianwood. We will cross[SCROLL]"
-    "paths once I narrow the trace."
-)
-
-# S3-04B: Olivine City Plaza (z=1024, post-Chuck Storm Badge)
-OLIVINE_PLAZA_N_TEXT = (
-    "N: [ROSA]. You made it back from\n"
-    "Cianwood with the Storm Badge.[PAGE]"
-    "While you were across the strait,\n"
-    "I checked the lighthouse and the[SCROLL]"
-    "docks. Jasmine is tending Amphy.[PAGE]"
-    "No one at the harbor saw [HILBERT]\n"
-    "linger here, but a sailor saw a[SCROLL]"
-    "red-haired boy on the north road.[PAGE]"
-    "He was arguing with black-suited\n"
-    "men about an ancient dragon hiding[SCROLL]"
-    "somewhere near Ecruteak.[PAGE]"
-    "I'm heading north through Route 38\n"
-    "ahead of you. Challenge Jasmine[SCROLL]"
-    "when you're ready, then meet me."
-)
-
-# S3-05B: Violet City Sprout Approach (z=1034)
-VIOLET_N_TEXT = (
-    "N: [ROSA], wait a moment. I just\n"
-    "watched that red-haired Trainer[SCROLL]"
-    "storm straight into Sprout Tower.[PAGE]"
-    "He told the elders that gentleness\n"
-    "makes Pok\u00e9mon weak, and climbed[SCROLL]"
-    "to the top floor alone.[PAGE]"
-    "Something about the way he spoke\n"
-    "bothered me. He sounded desperate[SCROLL]"
-    "to prove himself to someone.[PAGE]"
-    "Go up and check on the elders.\n"
-    "I heard rumors of black uniforms[SCROLL]"
-    "south near Azalea Town.[PAGE]"
-    "An old Pok\u00e9 Ball craftsman named\n"
-    "Kurt lives there. I'll warn him."
-)
-
-# S3-05C: Azalea Town Slowpoke Well Road (z=1038)
-AZALEA_SCOUT_LINE1_TEXT = (
-    "Rocket Scout: Is this the Unova\n"
-    "frequency module? Boss Giovanni[SCROLL]"
-    "has no patience for junk."
-)
-
-AZALEA_DEFECTOR_LINE1_TEXT = (
-    "Plasma Defector: Tuned straight\n"
-    "from Colress's Giant Chasm logs.[SCROLL]"
-    "Point it at Ilex Forest's shrine."
-)
-
-AZALEA_SCOUT_LINE2_TEXT = (
-    "Rocket Scout: Good. Once the Boss\n"
-    "locks that shrine down, Johto's[SCROLL]"
-    "time spirit is ours... Wait![PAGE]"
-    "Someone's watching! Hold her off\n"
-    "while I run this back to Mahogany!"
-)
-
-AZALEA_DEFECTOR_BATTLE_TEXT = (
-    "Plasma Defector: You again? Always\n"
-    "meddling in business you barely[SCROLL]"
-    "understand. I'll buy him time!"
-)
-
-AZALEA_DEFECTOR_POST_TEXT = (
-    "Plasma Defector: Too late, kid.\n"
-    "The scanner's already on its way[SCROLL]"
-    "to Team Rocket's boss.[PAGE]"
-    "Go cry to the old man in Azalea\n"
-    "all you want. I'm out of here!"
-)
-
-# S3-06B: Lake of Rage South Shore (z=1053)
-LAKE_OF_RAGE_SILVER1_TEXT = (
-    "Silver: Stay out of my way, green\n"
-    "hair! Team Rocket is running radio[SCROLL]"
-    "gear out of Mahogany right now."
-)
-
-LAKE_OF_RAGE_N1_TEXT = (
-    "N: You're shaking with anger, yet\n"
-    "you keep chasing them alone.[PAGE]"
-    "Why do you care so much about\n"
-    "proving you're stronger than them?"
-)
-
-LAKE_OF_RAGE_SILVER2_TEXT = (
-    "Silver: Shut up! You don't know\n"
-    "anything about me, or who runs[SCROLL]"
-    "Team Rocket!"
-)
-
-LAKE_OF_RAGE_N2_TEXT = (
-    "N: Maybe I don't know his name.\n"
-    "I know the voice of a boy trying[SCROLL]"
-    "to outgrow a father's shadow.[PAGE]"
-    "Someone taught you that ruthless\n"
-    "strength is all that matters."
-)
-
-LAKE_OF_RAGE_SILVER3_TEXT = (
-    "Silver: ...! Don't talk to me like\n"
-    "you know my life! And [ROSA],[SCROLL]"
-    "don't follow me!"
-)
-
-LAKE_OF_RAGE_N_AFTER_TEXT = (
-    "N: He flinched the instant I said\n"
-    "the word father.[PAGE]"
-    "I grew up inside a castle built to\n"
-    "twist every word I heard. When I[SCROLL]"
-    "see someone locked in that cage,[SCROLL]"
-    "it's hard to look away.[PAGE]"
-    "Team Rocket is tightening its grip\n"
-    "on Mahogany and Blackthorn. I'll[SCROLL]"
-    "keep tracking [HILBERT] south."
-)
-
-# S3-06C: Ice Path 1F Entrance (z=1238)
-ICE_PATH_COLRESS1_TEXT = (
-    "Colress: Ah, right on schedule,\n"
-    "[ROSA]! Look at this frost scan.[PAGE]"
-    "My sensors finally triangulated\n"
-    "[HILBERT]'s signature. He is just[SCROLL]"
-    "beyond Ice Path, in Dragon's Den."
-)
-
-ICE_PATH_VETERAN1_TEXT = (
-    "Plasma Veteran: Step away from the\n"
-    "scanner, Colress! Team Rocket paid[SCROLL]"
-    "well for that exact coordinate!"
-)
-
-ICE_PATH_COLRESS2_TEXT = (
-    "Colress: How tedious. [ROSA],\n"
-    "show him why mercenaries make[SCROLL]"
-    "poor scientists."
-)
-
-ICE_PATH_POST_TEXT = (
-    "Plasma Veteran: Curse you both!\n"
-    "Executive Proton already sealed[SCROLL]"
-    "Blackthorn City ahead of you!"
-)
-
-ICE_PATH_COLRESS_OUTRO_TEXT = (
-    "Colress: There you have it. Team\n"
-    "Rocket's Executive Proton holds[SCROLL]"
-    "Blackthorn City past this cavern.[PAGE]"
-    "Drive him out, finish Johto's\n"
-    "trials, and reach [HILBERT] inside[SCROLL]"
-    "Dragon's Den.[PAGE]"
-    "I'll take the lower cavern ahead\n"
-    "and trace the wave back to Ilex.[SCROLL]"
-    "Until then, keep growing stronger."
-)
-
-# Step 5: Blackthorn Dragon's Den Elder Gate (z=1055)
-DEN_ELDER_NEED_CLAIR_TEXT = (
-    "Elder: Dragon's Den opens only to\n"
-    "Trainers who have earned Clair's[SCROLL]"
-    "Rising Badge and all eight Johto[SCROLL]"
-    "Gym Badges.[PAGE]"
-    "The quiet visitor waiting inside\n"
-    "the shrine asked that you prove[SCROLL]"
-    "your new team across Johto first."
-)
-
-DEN_ELDER_NEED_RADIO_TEXT = (
-    "Elder: You hold all eight Badges,\n"
-    "yet word came from Goldenrod City.[PAGE]"
-    "Strange signals still echo from\n"
-    "the top of Goldenrod Radio Tower.[SCROLL]"
-    "Investigate that tower first."
-)
-
-DEN_ELDER_NEED_ILEX_TEXT = (
-    "Elder: One duty remains before you\n"
-    "enter Dragon's Den, young Trainer.[PAGE]"
-    "Visit the small wooden shrine deep\n"
-    "inside Ilex Forest near Azalea.[SCROLL]"
-    "Then return to the shrine here."
-)
-
-DEN_ELDER_OPEN_TEXT = (
-    "Elder: You have earned every Johto\n"
-    "Badge and followed every trail.[PAGE]"
-    "The visitor from Unova awaits you\n"
-    "inside Dragon's Den. Go on ahead."
-)
-
-
-# Sequence-Break Area Gate Dialogue (<= 34 chars/line, 100% in-universe)
-GATE_ROUTE39_BLOCK_TEXT = (
-    "Farmer: Whoa there! My Miltank\n"
-    "won't budge while Olivine's[SCROLL]"
-    "lighthouse stays dark.[PAGE]"
-    "Sail across to Cianwood for Chuck,\n"
-    "then earn Jasmine's Mineral Badge[SCROLL]"
-    "before heading north to Ecruteak!"
-)
-
-GATE_VIOLET_WEST_BLOCK_TEXT = (
-    "Officer: Hold up! Strange reports\n"
-    "were reported back at Burned Tower[SCROLL]"
-    "in Ecruteak City.[PAGE]"
-    "See Burned Tower and earn Morty's\n"
-    "Fog Badge before heading east to[SCROLL]"
-    "Violet City."
-)
-
-GATE_ROUTE35_BACKDOOR_TEXT = (
-    "Officer: The south gate into\n"
-    "Goldenrod City is closed while[SCROLL]"
-    "rangers check Ilex Forest.[PAGE]"
-    "Travel south through Violet City\n"
-    "and Azalea Town to visit Ilex[SCROLL]"
-    "Forest's shrine first."
-)
-
-GATE_ROUTE32_BLOCK_TEXT = (
-    "Ranger: Hold up! A red-haired\n"
-    "Trainer just stormed up Sprout[SCROLL]"
-    "Tower back in Violet City.[PAGE]"
-    "Check Sprout Tower and earn\n"
-    "Falkner's Zephyr Badge before[SCROLL]"
-    "heading south down Route 32!"
-)
-
-GATE_ILEX_SOUTH_BLOCK_TEXT = (
-    "Officer: Thick saplings block the\n"
-    "western trail, and strange men in[SCROLL]"
-    "black were just seen in Azalea.[PAGE]"
-    "Speak with Kurt and earn Bugsy's\n"
-    "Hive Badge for Cut clearance[SCROLL]"
-    "before entering Ilex Forest."
-)
-
-GATE_ROUTE42_BLOCK_TEXT = (
-    "Officer: Route 42 east toward\n"
-    "Mahogany Town is sealed off while[SCROLL]"
-    "we trace odd radio signals.[PAGE]"
-    "Investigate Goldenrod's Radio\n"
-    "Tower first. Once that signal is[SCROLL]"
-    "tracked, we'll open the east road."
-)
-
-GATE_MAHOGANY_EAST_BLOCK_TEXT = (
-    "Wait up! Something's stirring up\n"
-    "Lake of Rage north of town, and[SCROLL]"
-    "the road to Ice Path is iced over.[PAGE]"
-    "See Lake of Rage and earn Pryce's\n"
-    "Glacier Badge before heading east[SCROLL]"
-    "onto Route 44!"
-)
-
-# S2-06B: Giant Chasm Cave (z=604) Post-Battle Defeat Cutscene (<= 34 chars/line, ZERO protagonist actions)
-CHASM_DEFEAT_GHETSIS_1_TEXT = (
-    "Ghetsis: Look at your belt. Six\n"
-    "cold Pok\u00e9 Balls, and not a single[SCROLL]"
-    "one answers to your name.[PAGE]"
-    "Professor Juniper handed you\n"
-    "another Trainer's Pok\u00e9dex, and[SCROLL]"
-    "Kyurem's surge just sealed it."
-)
-
-CHASM_DEFEAT_N_REACT_TEXT = (
-    "N: Ghetsis! What did you do to her\n"
-    "Pok\u00e9 Balls?! I can't hear a single[SCROLL]"
-    "one of her Pok\u00e9mon inside!"
-)
-
-CHASM_DEFEAT_TRIAD_TEXT = (
-    "Shadow Triad: Every capsule on her\n"
-    "belt is sealed, Lord Ghetsis.[SCROLL]"
-    "Her PC storage link is locked out[SCROLL]"
-    "under the same name as well."
-)
-
-CHASM_DEFEAT_GHETSIS_2_TEXT = (
-    "Ghetsis: Then we have already won.\n"
-    "Leave them both with nothing and[SCROLL]"
-    "signal the Plasma Frigate.[PAGE]"
-    "Unova's last hope just lost every\n"
-    "Pok\u00e9mon she ever raised.[SCROLL]"
-    "Stand there in the cold and watch[SCROLL]"
-    "Unova fall to Team Plasma."
-)
-
-CHASM_DEFEAT_N_AFTER_TEXT = (
-    "N: ...That Pok\u00e9dex. The name\n"
-    "locked into it belonged to the[SCROLL]"
-    "Trainer I met two years ago.[PAGE]"
-    "Head back to Aspertia, Rosa. I'll\n"
-    "find a way to break this lock.[SCROLL]"
-    "I promise you that."
-)
-
-ALL_EXPANSION_DIALOGUE: tuple[tuple[str, str], ...] = (
-    ("CHASM_DEFEAT_GHETSIS_1_TEXT", CHASM_DEFEAT_GHETSIS_1_TEXT),
-    ("CHASM_DEFEAT_N_REACT_TEXT", CHASM_DEFEAT_N_REACT_TEXT),
-    ("CHASM_DEFEAT_TRIAD_TEXT", CHASM_DEFEAT_TRIAD_TEXT),
-    ("CHASM_DEFEAT_GHETSIS_2_TEXT", CHASM_DEFEAT_GHETSIS_2_TEXT),
-    ("CHASM_DEFEAT_N_AFTER_TEXT", CHASM_DEFEAT_N_AFTER_TEXT),
-    ("PINWHEEL_PLASMA_INTRO_TEXT", PINWHEEL_PLASMA_INTRO_TEXT),
-    ("PINWHEEL_PLASMA_POST_TEXT", PINWHEEL_PLASMA_POST_TEXT),
-    ("HILBERT_MOM_ACT3_INTRO_TEXT", HILBERT_MOM_ACT3_INTRO_TEXT),
-    ("HILBERT_MOM_ACT3_LIFT_TEXT", HILBERT_MOM_ACT3_LIFT_TEXT),
-    ("HILBERT_MOM_ACT3_LIFT_YES_TEXT", HILBERT_MOM_ACT3_LIFT_YES_TEXT),
-    ("HILBERT_MOM_ACT3_LIFT_NO_TEXT", HILBERT_MOM_ACT3_LIFT_NO_TEXT),
-    ("HILBERT_MOM_ACT3_REPEAT_TEXT", HILBERT_MOM_ACT3_REPEAT_TEXT),
-    ("HILBERT_MOM_ACT3_REPEAT_LIFT_TEXT", HILBERT_MOM_ACT3_REPEAT_LIFT_TEXT),
-    ("ACCUMULA_ACT3_CALLBACK_TEXT", ACCUMULA_ACT3_CALLBACK_TEXT),
-    ("CIANWOOD_COLRESS_TEXT", CIANWOOD_COLRESS_TEXT),
-    ("OLIVINE_PLAZA_N_TEXT", OLIVINE_PLAZA_N_TEXT),
-    ("VIOLET_N_TEXT", VIOLET_N_TEXT),
-    ("AZALEA_SCOUT_LINE1_TEXT", AZALEA_SCOUT_LINE1_TEXT),
-    ("AZALEA_DEFECTOR_LINE1_TEXT", AZALEA_DEFECTOR_LINE1_TEXT),
-    ("AZALEA_SCOUT_LINE2_TEXT", AZALEA_SCOUT_LINE2_TEXT),
-    ("AZALEA_DEFECTOR_BATTLE_TEXT", AZALEA_DEFECTOR_BATTLE_TEXT),
-    ("AZALEA_DEFECTOR_POST_TEXT", AZALEA_DEFECTOR_POST_TEXT),
-    ("LAKE_OF_RAGE_SILVER1_TEXT", LAKE_OF_RAGE_SILVER1_TEXT),
-    ("LAKE_OF_RAGE_N1_TEXT", LAKE_OF_RAGE_N1_TEXT),
-    ("LAKE_OF_RAGE_SILVER2_TEXT", LAKE_OF_RAGE_SILVER2_TEXT),
-    ("LAKE_OF_RAGE_N2_TEXT", LAKE_OF_RAGE_N2_TEXT),
-    ("LAKE_OF_RAGE_SILVER3_TEXT", LAKE_OF_RAGE_SILVER3_TEXT),
-    ("LAKE_OF_RAGE_N_AFTER_TEXT", LAKE_OF_RAGE_N_AFTER_TEXT),
-    ("ICE_PATH_COLRESS1_TEXT", ICE_PATH_COLRESS1_TEXT),
-    ("ICE_PATH_VETERAN1_TEXT", ICE_PATH_VETERAN1_TEXT),
-    ("ICE_PATH_COLRESS2_TEXT", ICE_PATH_COLRESS2_TEXT),
-    ("ICE_PATH_POST_TEXT", ICE_PATH_POST_TEXT),
-    ("ICE_PATH_COLRESS_OUTRO_TEXT", ICE_PATH_COLRESS_OUTRO_TEXT),
-    ("DEN_ELDER_NEED_CLAIR_TEXT", DEN_ELDER_NEED_CLAIR_TEXT),
-    ("DEN_ELDER_NEED_RADIO_TEXT", DEN_ELDER_NEED_RADIO_TEXT),
-    ("DEN_ELDER_NEED_ILEX_TEXT", DEN_ELDER_NEED_ILEX_TEXT),
-    ("DEN_ELDER_OPEN_TEXT", DEN_ELDER_OPEN_TEXT),
-    ("GATE_ROUTE39_BLOCK_TEXT", GATE_ROUTE39_BLOCK_TEXT),
-    ("GATE_VIOLET_WEST_BLOCK_TEXT", GATE_VIOLET_WEST_BLOCK_TEXT),
-    ("GATE_ROUTE35_BACKDOOR_TEXT", GATE_ROUTE35_BACKDOOR_TEXT),
-    ("GATE_ROUTE32_BLOCK_TEXT", GATE_ROUTE32_BLOCK_TEXT),
-    ("GATE_ILEX_SOUTH_BLOCK_TEXT", GATE_ILEX_SOUTH_BLOCK_TEXT),
-    ("GATE_ROUTE42_BLOCK_TEXT", GATE_ROUTE42_BLOCK_TEXT),
-    ("GATE_MAHOGANY_EAST_BLOCK_TEXT", GATE_MAHOGANY_EAST_BLOCK_TEXT),
+JOHTO_STATIC_SCALES: tuple[tuple[int, int, int, int, int], ...] = tuple(
+    (int(e["script_id"]), int(e["offset"]), int(e["species_id"]), int(e["old_level"]), int(e["new_level"]))
+    for e in _WORLD_DOC["johto_static_scales"]
 )
 
 
@@ -742,7 +352,10 @@ ALL_EXPANSION_DIALOGUE: tuple[tuple[str, str], ...] = (
 # ---------------------------------------------------------------------------
 
 
-def patch_skyarrow_gate_unlock(vol2_scripts: list[bytes]) -> dict:
+def patch_skyarrow_gate_unlock(
+    vol2_scripts: list[bytes],
+    vol2_entities: list[bytes] | None = None,
+) -> dict:
     """Ensure Castelia Skyarrow Gate (`z=252`) clears blocker `0x0329` during Act III."""
     def _init_body(sb: SiegeScriptBuilder) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
@@ -756,7 +369,14 @@ def patch_skyarrow_gate_unlock(vol2_scripts: list[bytes]) -> dict:
         _init_body,
     )
     # Type 2 zone-load init table: (type=2, script_entry), terminated by (0, 0).
-    vol2_scripts[SKYARROW_GATE_INIT] = struct.pack("<HHHH", 2, init_entry, 0, 0)
+    # Write both a/0/5/6[505] AND the embedded entity init trailer in a/1/2/6[398]
+    # (the engine reads GetZoneInitScriptPointer from the entity trailer).
+    init_trailer = struct.pack("<HHHH", 2, init_entry, 0, 0)
+    vol2_scripts[SKYARROW_GATE_INIT] = init_trailer
+    if vol2_entities is not None and SKYARROW_GATE_ENT < len(vol2_entities):
+        eb = vol2_entities[SKYARROW_GATE_ENT]
+        body_sz = struct.unpack_from("<I", eb, 0)[0]
+        vol2_entities[SKYARROW_GATE_ENT] = eb[: 4 + body_sz] + init_trailer
     return {"zone": ZONE_SKYARROW_GATE_W, "init_entry": init_entry, "offset": f"0x{init_off:04X}"}
 
 
@@ -793,6 +413,9 @@ def patch_pinwheel_plasma_ambush(
 
     def _scene_body(sb: SiegeScriptBuilder) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
+        sb.jump_if(CMP_NE, "exit")
+        sb.flag_get(VOL3_FLAG_ACT3_OPENING_DONE, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_NE, "exit")
         sb.flag_get(VOL3_FLAG_PINWHEEL_PLASMA_DONE, 0x8010)
         sb.work_cmp_const(0x8010, 1)
@@ -831,6 +454,8 @@ def patch_pinwheel_plasma_ambush(
         sb.label("lose")
         sb.camera_release(8)
         sb.bgm_pop(12, 12)
+        sb.finish_all()
+        sb.actors_unpause()
         sb.call_trainer_lose()
         sb.label("exit")
         sb.halt()
@@ -1088,9 +713,6 @@ def patch_cianwood_colress_scene(
         sb.flag_set(VOL3_FLAG_HIDE_CIANWOOD_COLRESS)
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
         sb.jump_if(CMP_NE, "orig")
-        sb.flag_get(VOL3_FLAG_N_SEEN_OLIVINE, 0x8010)
-        sb.work_cmp_const(0x8010, 1)
-        sb.jump_if(CMP_NE, "orig")
         sb.flag_get(VOL3_FLAG_CIANWOOD_COLRESS_SEEN, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "orig")
@@ -1301,6 +923,12 @@ def patch_violet_n_scene(
     def _scene_body(sb: SiegeScriptBuilder) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
         sb.jump_if(CMP_NE, "exit")
+        sb.flag_get(VOL3_FLAG_N_SEEN_BT, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
+        sb.jump_if(CMP_NE, "exit")
+        sb.flag_get(FLAG_BADGE_FOG, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
+        sb.jump_if(CMP_NE, "exit")
         sb.flag_get(VOL3_FLAG_VIOLET_N_SEEN, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
@@ -1404,6 +1032,12 @@ def patch_azalea_plasma_rocket_handoff(
     def _scene_body(sb: SiegeScriptBuilder) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
         sb.jump_if(CMP_NE, "exit")
+        sb.flag_get(VOL3_FLAG_SILVER_SPROUT_DONE, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
+        sb.jump_if(CMP_NE, "exit")
+        sb.flag_get(FLAG_BADGE_ZEPHYR, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
+        sb.jump_if(CMP_NE, "exit")
         sb.flag_get(VOL3_FLAG_AZALEA_HANDOFF_DONE, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
@@ -1447,6 +1081,8 @@ def patch_azalea_plasma_rocket_handoff(
         sb.label("lose")
         sb.camera_release(8)
         sb.bgm_pop(12, 12)
+        sb.finish_all()
+        sb.actors_unpause()
         sb.call_trainer_lose()
         sb.label("exit")
         sb.halt()
@@ -1544,6 +1180,9 @@ def patch_lake_of_rage_n_silver_scene(
 
     def _scene_body(sb: SiegeScriptBuilder) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
+        sb.jump_if(CMP_NE, "exit")
+        sb.flag_get(VOL3_FLAG_N_SEEN_RADIO, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_NE, "exit")
         sb.flag_get(VOL3_FLAG_LAKE_OF_RAGE_SEEN, 0x8010)
         sb.work_cmp_const(0x8010, 1)
@@ -1691,6 +1330,12 @@ def patch_ice_path_colress_ambush(
     def _scene_body(sb: SiegeScriptBuilder) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
         sb.jump_if(CMP_NE, "exit")
+        sb.flag_get(VOL3_FLAG_LAKE_OF_RAGE_SEEN, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
+        sb.jump_if(CMP_NE, "exit")
+        sb.flag_get(FLAG_BADGE_GLACIER, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
+        sb.jump_if(CMP_NE, "exit")
         sb.flag_get(VOL3_FLAG_ICE_PATH_AMBUSH_DONE, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
@@ -1747,6 +1392,8 @@ def patch_ice_path_colress_ambush(
         sb.label("lose")
         sb.camera_release(8)
         sb.bgm_pop(12, 12)
+        sb.finish_all()
+        sb.actors_unpause()
         sb.call_trainer_lose()
         sb.label("exit")
         sb.halt()
@@ -1872,7 +1519,7 @@ def patch_blackthorn_dragons_den_gate(
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
         sb.jump_if(CMP_NE, "orig")
         # Before Proton is beaten, keep Rocket Grunt uid=6 (`0x3FB6 = 0`) blocking the cave
-        sb.flag_get(VOL3_FLAG_BLACKTHORN_PATROL_DONE, 0x8010)
+        sb.flag_get(VOL3_FLAG_BLACKTHORN_PROTON_DONE, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_NE, "keep_rocket_block")
         # Proton beaten: clear Rocket Grunt, check if all 8 Badges + Radio + Ilex are complete
@@ -2068,7 +1715,14 @@ def patch_johto_area_gates(
             zone_id=ZONE_ROUTE_32, scr_id=ROUTE_32_SCR, txt_id=ROUTE_32_TXT, ent_id=ROUTE_32_ENT,
             msg_text=GATE_ROUTE32_BLOCK_TEXT,
             required_flags=(VOL3_FLAG_SILVER_SPROUT_DONE, FLAG_BADGE_ZEPHYR),
-            trg_x=59, trg_z=113, trg_w=2, trg_h=1, push_dir=DIR_UP, speaker_uid=9, y_px=32,
+            trg_x=59, trg_z=114, trg_w=2, trg_h=1, push_dir=DIR_UP, speaker_uid=9, y_px=32,
+        ),
+        "union_cave_1f_to_route33": _install_pushback_gate(
+            vol2_scripts, vol2_texts, vol2_entities,
+            zone_id=ZONE_UNION_CAVE_1F, scr_id=UNION_CAVE_1F_SCR, txt_id=UNION_CAVE_1F_TXT, ent_id=UNION_CAVE_1F_ENT,
+            msg_text=GATE_ROUTE32_BLOCK_TEXT,
+            required_flags=(VOL3_FLAG_SILVER_SPROUT_DONE, FLAG_BADGE_ZEPHYR),
+            trg_x=26, trg_z=93, trg_w=3, trg_h=1, push_dir=DIR_UP, speaker_uid=None,
         ),
         "ilex_south_gate_azalea_to_ilex": _install_pushback_gate(
             vol2_scripts, vol2_texts, vol2_entities,
@@ -2089,7 +1743,7 @@ def patch_johto_area_gates(
             zone_id=ZONE_MAHOGANY_TOWN, scr_id=MAHOGANY_SCR, txt_id=MAHOGANY_TXT, ent_id=MAHOGANY_ENT,
             msg_text=GATE_MAHOGANY_EAST_BLOCK_TEXT,
             required_flags=(VOL3_FLAG_LAKE_OF_RAGE_SEEN, FLAG_BADGE_GLACIER),
-            trg_x=156, trg_z=48, trg_w=1, trg_h=2, push_dir=DIR_LEFT, speaker_uid=0, y_px=48,
+            trg_x=156, trg_z=48, trg_w=1, trg_h=2, push_dir=DIR_LEFT, speaker_uid=None, y_px=48,
         ),
     }
 
@@ -2101,7 +1755,7 @@ def patch_vol3_cameo_and_static_curation(
     """Vol. III-only cameo postgame gates (Diantha, Lyra) and Act III Johto static level scaling.
 
     Leaves data/vol2/ untouched:
-      - Village Bridge Diantha (z=350, ent=519, uid=18) receives hide flag 0x3E55 (Postgame-only).
+      - Village Bridge Diantha (z=350, ent=519, uid=18) receives hide flag 0x3E60 (Postgame-only).
       - Ilex Forest Lyra (scr=1523 entry 31) and Route 34 Lyra (scr=1483 entry 17) gate on stage >= 6.
       - Grounded Act III Johto world statics scale to fit Act III's Lv 24..59 Johto curve:
         Sudowoodo Lv 34, Union Cave Lapras Lv 44, Rocket HQ Electrodes/Traps Lv 48, Red Gyarados Lv 52.
@@ -2136,42 +1790,17 @@ def patch_vol3_cameo_and_static_curation(
 
     # 2b. Permanently disable out-of-lore cameo events in Vol. III:
     #   - Bell Tower Hilbert/Hilda clones (z=1216, scr=1715 entry 4; conflicts with co-protagonist Hilbert!)
-    #   - Johto Team Flare / Lysandre (z=1194, scr=1671 entries 3 & 10)
+    #   - Johto Team Flare / Lysandre (z=1194, scr=1671 entry 10; note entry 3 is Vol. III Colress!)
     #   - P2 Lab Solgaleo gift (z=239, scr=478 entry 12; P2 Lab belongs to Genesect!)
     def _disable_event_wrap(sb: SiegeScriptBuilder, _old_off: int) -> None:
         sb.halt()
 
     vol2_scripts[1715], _ = wrap_script_entry(vol2_scripts[1715], 4, _disable_event_wrap)
-    vol2_scripts[1671], _ = wrap_script_entry(vol2_scripts[1671], 3, _disable_event_wrap)
     vol2_scripts[1671], _ = wrap_script_entry(vol2_scripts[1671], 10, _disable_event_wrap)
     vol2_scripts[478], _ = wrap_script_entry(vol2_scripts[478], 12, _disable_event_wrap)
 
-    # 3. Scale Act III grounded Johto world statics (verified byte-exact opcode 372 <op, species, level>)
-    johto_static_scales: tuple[tuple[int, int, int, int, int], ...] = (
-        (1367, 238, 185, 70, 34),   # Route 36 Sudowoodo -> Lv 34
-        (1513, 154, 131, 70, 44),   # Union Cave Lapras -> Lv 44
-        (1603, 785, 101, 70, 48),   # Rocket HQ Electrode #1 -> Lv 48
-        (1603, 908, 101, 70, 48),   # Rocket HQ Electrode #2 -> Lv 48
-        (1603, 1031, 101, 70, 48),  # Rocket HQ Electrode #3 -> Lv 48
-        (1389, 293, 130, 74, 52),   # Lake of Rage Red Gyarados -> Lv 52
-        # Rocket HQ B1F Trap Floor (16 traps -> Lv 48)
-        (1601, 3864, 110, 70, 48),
-        (1601, 3954, 101, 70, 48),
-        (1601, 4044, 76, 70, 48),
-        (1601, 4134, 101, 70, 48),
-        (1601, 4224, 76, 70, 48),
-        (1601, 4314, 101, 70, 48),
-        (1601, 4404, 101, 70, 48),
-        (1601, 4494, 110, 70, 48),
-        (1601, 4584, 110, 70, 48),
-        (1601, 4674, 76, 70, 48),
-        (1601, 4764, 76, 70, 48),
-        (1601, 4854, 110, 70, 48),
-        (1601, 4944, 101, 70, 48),
-        (1601, 5034, 101, 70, 48),
-        (1601, 5124, 110, 70, 48),
-        (1601, 5214, 76, 70, 48),
-    )
+    # 3. Scale Act III grounded Johto world statics from data/vol3/story/act3_expansion.json
+    johto_static_scales = JOHTO_STATIC_SCALES
     scaled_count = 0
     for scr_id, off, exp_sp, old_lv, new_lv in johto_static_scales:
         buf = bytearray(vol2_scripts[scr_id])
@@ -2184,11 +1813,20 @@ def patch_vol3_cameo_and_static_curation(
         vol2_scripts[scr_id] = bytes(buf)
         scaled_count += 1
 
+    # 3b. Rescale Goldenrod City Bill's Eevee gift (scr=1551, off=190, op=268, sp=133) Lv 66 -> Lv 42 (Whitney Cap 49)
+    bill_buf = bytearray(vol2_scripts[1551])
+    b_op, _b_rv, b_sp, _b_it, _b_lv = struct.unpack_from("<5H", bill_buf, 190)
+    if b_op != 268 or b_sp != 133:
+        raise ValueError(f"Bill Eevee gift mismatch scr=1551 off=190: got op={b_op} sp={b_sp}")
+    struct.pack_into("<H", bill_buf, 198, 42)
+    vol2_scripts[1551] = bytes(bill_buf)
+
     return {
         "diantha_suppressed_flag": "0x3E60",
         "lyra_ilex_offset": f"0x{lyra_ilex_off:04X}",
         "lyra_route34_offset": f"0x{lyra_r34_off:04X}",
         "johto_statics_scaled": scaled_count,
+        "bill_eevee_level": 42,
     }
 
 
@@ -2204,6 +1842,9 @@ CHASM_VANILLA_N_UID = 4
 CHASM_DEFEAT_TRIAD_L_UID = 12
 CHASM_DEFEAT_TRIAD_R_UID = 13
 OBJ_SHADOW_TRIAD = 182   # 0xB6 Shadow Triad (Opelucid / Plasma Frigate)
+VOL3_WORK_STORY_ACTION = 0x51F2
+VOL3_ACT_CHASM_DRAGON_SURGE = 7
+VOL3_ACT_CHASM_CELEBI_LEAF = 8
 
 
 def patch_giant_chasm_defeat_scene(
@@ -2291,6 +1932,9 @@ def patch_giant_chasm_defeat_scene(
         sb.actor_msg(m_g2, CHASM_VANILLA_GHETSIS_UID)
         sb.last_key_wait()
         sb.actor_msg_close()
+        # Beat 4B (Panel 08): N's freed dragon roars & fires route-aware Zekrom bolt / Reshiram flare surge
+        # right after Ghetsis's text box closes (zero dialogue behind the flash!), forcing Plasma north!
+        sb.work_set_const(VOL3_WORK_STORY_ACTION, VOL3_ACT_CHASM_DRAGON_SURGE)
         # Beat 5: Ghetsis walks straight UP between the two Triad (x=16), then Triad march UP behind him out of frame
         sb.actor_move(CHASM_VANILLA_GHETSIS_UID, (walk_cmd(DIR_UP, 6),))
         sb.actor_move_wait()
@@ -2302,15 +1946,16 @@ def patch_giant_chasm_defeat_scene(
         sb.actor_delete(CHASM_DEFEAT_TRIAD_L_UID)
         sb.actor_delete(CHASM_DEFEAT_TRIAD_R_UID)
         sb.flag_set(VOL3_FLAG_HIDE_CHASM_DEFEAT_CAST)
-        # Beat 6: Music fades out; N steps from (16, 17) straight UP 1 to (16, 16) facing LEFT at Rosa (15, 16)
+        # Beat 6 (Panel 10): Music fades out; subtle emerald Celebi leaf drifts across Giant Chasm as N steps beside Rosa
         sb.bgm_pop(25, 25)
+        sb.work_set_const(VOL3_WORK_STORY_ACTION, VOL3_ACT_CHASM_CELEBI_LEAF)
         sb.actor_move(CHASM_VANILLA_N_UID, (walk_cmd(DIR_UP, 1), face_cmd(DIR_LEFT)))
         sb.actor_move_wait()
         sb.actor_msg(m_n2, CHASM_VANILLA_N_UID)
         sb.last_key_wait()
         sb.actor_msg_close()
         # Linger in quiet chill; keep camera locked (zero snap!) while C vol3_fracture_exit_callback fades to black
-        sb.sleep(30)
+        sb.sleep(45)
         sb.finish_all()
         sb.actors_unpause()
         sb.halt()
@@ -2372,7 +2017,7 @@ def apply_vol3_act3_expansion(
     return {
         "cameo_and_static_curation": patch_vol3_cameo_and_static_curation(vol2_scripts, vol2_entities),
         "s2_06b_giant_chasm_defeat": patch_giant_chasm_defeat_scene(vol2_scripts, vol2_texts, vol2_entities),
-        "skyarrow_gate": patch_skyarrow_gate_unlock(vol2_scripts),
+        "skyarrow_gate": patch_skyarrow_gate_unlock(vol2_scripts, vol2_entities),
         "s3_02a_pinwheel_plasma": patch_pinwheel_plasma_ambush(vol2_scripts, vol2_texts, vol2_entities),
         "s3_02b_hilbert_mom": patch_hilbert_mom_prologue(vol2_scripts, vol2_texts, vol2_entities),
         "accumula_callback": patch_accumula_act3_callback(vol2_scripts, vol2_texts),

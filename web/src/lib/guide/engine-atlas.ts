@@ -2,7 +2,12 @@ import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { guideWindow } from './guide-window';
 import { STORAGE_KEYS, readStored, writeStored } from '../storage';
 import { aspertiaText } from './aspertia';
-import { firstJourneyEncounter } from '../legendary-encounters';
+import {
+  firstJourneyEncounter,
+  isVol3SuppressedStatic,
+  staticAnchorKey,
+  VOL3_POSTGAME_JOHTO_STATIC_KEYS,
+} from '../legendary-encounters';
 import { prepareAtlasChange } from './atlas-options';
 import { showGuideDialog } from '../guide-dialog';
 import { mount, unmount } from 'svelte';
@@ -1588,12 +1593,17 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     const mapMeta = MAPS_META[String(zid)];
     const pinsHtml = (pinsList || [])
       .map((p, idx) => {
-        if (
-          p.k === 'static' &&
-          firstJourneyEncounter(p.ea ?? '') &&
-          document.documentElement.dataset['edition'] === 'vol3'
-        ) {
-          return '';
+        if (p.k === 'static' && document.documentElement.dataset['edition'] === 'vol3') {
+          const anchor = p.ea ?? '';
+          const key = staticAnchorKey(anchor);
+          const isAct3View = Boolean(document.querySelector(`.v3-a3-zone-slot #zone-${zid}`));
+          if (
+            firstJourneyEncounter(anchor) ||
+            isVol3SuppressedStatic(anchor) ||
+            (isAct3View && key && VOL3_POSTGAME_JOHTO_STATIC_KEYS.has(key))
+          ) {
+            return '';
+          }
         }
         const warning = p.k === 'trainer' && battleTrainer(String(p.id))?.tough;
         const gate = resolveRouteGatePin(Number(zid), p, routeGateMaps);

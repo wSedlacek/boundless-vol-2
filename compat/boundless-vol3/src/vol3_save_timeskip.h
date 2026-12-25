@@ -281,6 +281,7 @@ uint8_t vol3_bw1_badge_count(void);
 
 const Vol3SaveState *vol3_save_get_state(void);
 bool vol3_reunited(void);
+bool vol3_can_switch_trainer_in_zone(uint16_t zone_id);
 bool vol3_can_switch_trainer(void);
 bool vol3_vault1_is_claimable(void);
 bool vol3_playing_hilbert(void);

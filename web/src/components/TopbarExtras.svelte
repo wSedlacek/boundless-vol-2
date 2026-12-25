@@ -908,7 +908,7 @@
           />
           <div class="flex flex-col min-w-0">
             <span class="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              Boundless Black 2 · Vol. II
+              {appState.edition === 'vol3' ? 'Boundless Black & White 2 · Vol. III' : 'Boundless Black 2 · Vol. II'}
             </span>
             <span class="font-display text-[17px] font-extrabold leading-tight text-foreground truncate">
               Guide Menu

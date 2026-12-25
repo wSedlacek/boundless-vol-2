@@ -1,0 +1,838 @@
+diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
+index 7277d2c7a1..bb88293dd8 100644
+--- a/src/app/dowsing/dowsing.c
++++ b/src/app/dowsing/dowsing.c
+@@ -32,6 +32,7 @@
+ #include "system/ui/ui_palette_anim.h"
+ #include "system/zone/zone_data.h"
+ #include "vol3_bw1_hidden_items.h"
++#include "vol3_dragon_branch.h"
+ #include "vol3_bw1_offsets.h"
+ 
+ // The Dowsing MCHN's touch screen, named after the ROM's "dowsing.c". Every frame it looks for the closest hidden item
+@@ -42,11 +43,7 @@
+ #define ZONE_NONE 0xffff
+ 
+ // The other version's Route 4, whose hidden items are left out of the search
+-#ifdef BLACK2
+-#define ZONE_OTHER_ROUTE_4 ZONE_ROUTE_4_16
+-#else
+-#define ZONE_OTHER_ROUTE_4 ZONE_ROUTE_4
+-#endif
++#define ZONE_OTHER_ROUTE_4 (vol3_dragon_is_act2_white2() ? ZONE_ROUTE_4 : ZONE_ROUTE_4_16)
+ 
+ // What the search found: nothing or a hidden item
+ typedef enum {
+diff --git a/src/app/town_map/town_map_util.c b/src/app/town_map/town_map_util.c
+index d4daae59f2..42b92e56fd 100644
+--- a/src/app/town_map/town_map_util.c
++++ b/src/app/town_map/town_map_util.c
+@@ -12,6 +12,7 @@
+ #include "system/save_data/save_data_unity_tower.h"
+ #include "system/ui/ui_key_info.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_dragon_branch.h"
+ #include "vol3_bw1_offsets.h"
+ #include "vol3_save_timeskip.h"
+ 
+@@ -45,17 +46,11 @@ u16 TownMap_GetMapZone(GameData *gameData, u16 zoneId) {
+             getHollowNumber(getHollow_RivalData(GameData_GetSaveControl(gameData))), HIDDEN_HOLLOW_ENTRANCE_ZONE));
+     }
+     if (parent == ZONE_WHITE_TREEHOLLOW || IsZoneBlackCityOrWhiteForestLobby(parent)) {
+-#ifdef BLACK2
+-        if (KeyInfo_GetCityKey(getKeyInfoSaveBlk(GameData_GetSaveControl(gameData))) == 0) {
+-            return ZONE_BLACK_CITY;
++        u32 switched = KeyInfo_GetCityKey(getKeyInfoSaveBlk(GameData_GetSaveControl(gameData)));
++        if (!vol3_dragon_is_act2_white2()) {
++            return switched ? ZONE_WHITE_FOREST : ZONE_BLACK_CITY;
+         }
+-        return ZONE_WHITE_FOREST;
+-#else
+-        if (KeyInfo_GetCityKey(getKeyInfoSaveBlk(GameData_GetSaveControl(gameData))) == 0) {
+-            return ZONE_WHITE_FOREST;
+-        }
+-        return ZONE_BLACK_CITY;
+-#endif
++        return switched ? ZONE_BLACK_CITY : ZONE_WHITE_FOREST;
+     }
+     return parent;
+ }
+diff --git a/src/app/trainer_card/trainer_card_system.c b/src/app/trainer_card/trainer_card_system.c
+index 803d6ec9b7..e459f3bea8 100644
+--- a/src/app/trainer_card/trainer_card_system.c
++++ b/src/app/trainer_card/trainer_card_system.c
+@@ -33,6 +33,7 @@
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/save_data/save_data_world_tournament.h"
+ #include "system/system_easy_chat.h"
++#include "vol3_dragon_branch.h"
+ 
+ // The steps of the proc, which runs the screens one after another
+ enum {
+@@ -447,11 +448,7 @@ void TrainerCardData_Fill(TrainerCardData *data, GameData *gameData, BOOL isSnap
+     data->trainerId = getIDAsUInt(playerInfo);
+     data->money = getCash(card);
+     data->badges = 0;
+-#ifdef BLACK2
+-    data->version = VERSION_BLACK2;
+-#else
+-    data->version = VERSION_WHITE2;
+-#endif
++    data->version = vol3_dragon_get_active_version(vol3_is_bw1_era());
+     for (i = 0, bit = 1; i < 8; bit <<= 1, i++) {
+         if (isBadgeObtained(card, i) == TRUE) {
+             data->badges |= bit;
+diff --git a/src/demo/demo_3d/demo_3d_command.c b/src/demo/demo_3d/demo_3d_command.c
+index 84921059b9..77a0875f3f 100644
+--- a/src/demo/demo_3d/demo_3d_command.c
++++ b/src/demo/demo_3d/demo_3d_command.c
+@@ -18,6 +18,7 @@
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "system/game/game_version.h"
++#include "vol3_dragon_branch.h"
+ #include "system/sound/sound_system.h"
+ #include "system/ui/ui_bmp_window_frame.h"
+ #include "system/ui/ui_brightness.h"
+@@ -628,7 +629,7 @@ static void Demo3DCommand_FreeMessage(Demo3DMessage *work) {
+ // DEMO3D_TELOP_ANY_VERSION, its palette, characters and screen, the frames it stays, and the frames it fades in and out
+ // in
+ static void Demo3DCommand_Telop(Demo3DCommandSystem *sys, Demo3DEngine *engine, s32 *params) {
+-    if (params[0] == DEMO3D_TELOP_ANY_VERSION || params[0] == game_version) {
++    if (params[0] == DEMO3D_TELOP_ANY_VERSION || params[0] == (s32)vol3_dragon_get_active_version(vol3_is_bw1_era())) {
+         s32 frames = Demo3DCommand_ConvFrames(sys, params[4]);
+         s32 fadeInFrames = Demo3DCommand_ConvFrames(sys, params[5]);
+         s32 fadeOutFrames = Demo3DCommand_ConvFrames(sys, params[6]);
+diff --git a/src/demo/ending/ending_game_clear_save.c b/src/demo/ending/ending_game_clear_save.c
+index 42d87c118e..42b15553d8 100644
+--- a/src/demo/ending/ending_game_clear_save.c
++++ b/src/demo/ending/ending_game_clear_save.c
+@@ -25,6 +25,7 @@
+ #include "system/game/game_rtc.h"
+ #include "system/game/game_system.h"
+ #include "system/game/game_version.h"
++#include "vol3_dragon_branch.h"
+ #include "system/save_data/save_data_hall_of_fame.h"
+ #include "system/save_data/save_data_save_control.h"
+ #include "system/sound/sound_system.h"
+@@ -140,7 +141,7 @@ static BOOL GameClearSave_Main(GameProc *proc, u32 *state, void *param, void *wo
+     case STATE_START_FADE_IN:
+         reg_G2_BLDCNT = 0;
+         GX_SetVisiblePlane(GX_PLANEMASK_BG0);
+-        if (getGameVersion() == VERSION_BLACK2) {
++        if (!vol3_dragon_is_active_white(vol3_is_bw1_era())) {
+             u16 black[1] = { 0 };
+ 
+             GXS_LoadBGPltt(black, 0, 2);
+@@ -243,7 +244,7 @@ static BOOL GameClearSave_Main(GameProc *proc, u32 *state, void *param, void *wo
+         save->waitFrames++;
+         break;
+     case STATE_START_FADE_OUT:
+-        if (getGameVersion() == VERSION_BLACK2) {
++        if (!vol3_dragon_is_active_white(vol3_is_bw1_era())) {
+             GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 0);
+         } else {
+             GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, 0, 16, 0);
+@@ -341,7 +342,7 @@ static void GameClearSave_InitBGs(HeapID heapId) {
+     GFL_BGSystemSetLCDConfig(&sLCDConfig);
+     GFL_BGSystemCreateBG(0, &sBGSetup, BGMODE_TEXT);
+     GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 7, 0, 0x1a0, 0x20, heapId);
+-    if (getGameVersion() == VERSION_WHITE2) {
++    if (vol3_dragon_is_active_white(vol3_is_bw1_era())) {
+         GFL_BGSystemResetStdPalette(0, 0xffff);
+     } else {
+         GFL_BGSystemResetStdPalette(0, 0);
+diff --git a/src/demo/ending/ending_staff_roll_main.c b/src/demo/ending/ending_staff_roll_main.c
+index 68fd46f9cc..9ab1275845 100644
+--- a/src/demo/ending/ending_staff_roll_main.c
++++ b/src/demo/ending/ending_staff_roll_main.c
+@@ -30,6 +30,7 @@
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_wipe.h"
++#include "vol3_dragon_branch.h"
+ #if defined(SDK_PORT_3DS)
+ #include "port_wide_layout.h"
+ 
+@@ -46,30 +47,18 @@ static const short sStaffRollWideMain[][8] = {
+ // the pictures of the player's journey between them, all read from a list in the end archive. The names are ours
+ 
+ // Black 2's credits are on black and White 2's on white, and each version has its own pictures and actor
+-#ifdef BLACK2
+-#define BACKGROUND_COLOR GX_RGB(0, 0, 0)
+-#define WIPE_COLOR WIPE_COLOR_BLACK
++#define STAFF_ROLL_IS_WHITE() (vol3_dragon_is_act2_white2())
++#define BACKGROUND_COLOR (STAFF_ROLL_IS_WHITE() ? 0xffffu : GX_RGB(0, 0, 0))
++#define WIPE_COLOR (STAFF_ROLL_IS_WHITE() ? WIPE_COLOR_WHITE : WIPE_COLOR_BLACK)
+ // A master brightness or brightness blend toward the background color
+-#define FADE_BRIGHTNESS(value) (-(value))
+-#define COPYRIGHT_PALETTE 1
+-#define ACTOR_PALETTE_FILE 6
+-#define ACTOR_CHAR_FILE 7
+-#define ACTOR_CELL_FILE 8
+-#define ACTOR_ANIM_FILE 9
+-#define LAST_PICTURE_FILE 10
+-#define PICTURE_VERSION_OFFSET 0
+-#else
+-#define BACKGROUND_COLOR 0xffff
+-#define WIPE_COLOR WIPE_COLOR_WHITE
+-#define FADE_BRIGHTNESS(value) (value)
+-#define COPYRIGHT_PALETTE 2
+-#define ACTOR_PALETTE_FILE 13
+-#define ACTOR_CHAR_FILE 14
+-#define ACTOR_CELL_FILE 15
+-#define ACTOR_ANIM_FILE 16
+-#define LAST_PICTURE_FILE 17
+-#define PICTURE_VERSION_OFFSET 6
+-#endif
++#define FADE_BRIGHTNESS(value) (STAFF_ROLL_IS_WHITE() ? (value) : (-(value)))
++#define COPYRIGHT_PALETTE (STAFF_ROLL_IS_WHITE() ? 2u : 1u)
++#define ACTOR_PALETTE_FILE (STAFF_ROLL_IS_WHITE() ? 13u : 6u)
++#define ACTOR_CHAR_FILE (STAFF_ROLL_IS_WHITE() ? 14u : 7u)
++#define ACTOR_CELL_FILE (STAFF_ROLL_IS_WHITE() ? 15u : 8u)
++#define ACTOR_ANIM_FILE (STAFF_ROLL_IS_WHITE() ? 16u : 9u)
++#define LAST_PICTURE_FILE (STAFF_ROLL_IS_WHITE() ? 17u : 10u)
++#define PICTURE_VERSION_OFFSET (STAFF_ROLL_IS_WHITE() ? 6u : 0u)
+ 
+ // The bitmaps the pairs of lines are drawn into ahead of time
+ #define LINE_BITMAP_MAX 64
+@@ -331,12 +320,13 @@ static BOOL StaffRollCommand_LastPicture(StaffRollWork *work, StaffRollLine *lin
+ 
+ const GameProcFunctions STAFF_ROLL_PROC_FUNCTIONS = { StaffRoll_Init, StaffRoll_Main, StaffRoll_Exit };
+ 
+-static const u16 sLineColors[8] = {
+-#ifdef BLACK2
++static const u16 sLineColorsBlack2[8] = {
+     PRINT_COLOR(1, 2, 0),  PRINT_COLOR(3, 4, 0),   PRINT_COLOR(5, 6, 0),   PRINT_COLOR(7, 8, 0),
+-#else
++    PRINT_COLOR(9, 10, 0), PRINT_COLOR(11, 12, 0), PRINT_COLOR(13, 14, 0), 0,
++};
++
++static const u16 sLineColorsWhite2[8] = {
+     PRINT_COLOR(5, 6, 0),  PRINT_COLOR(7, 8, 0),   PRINT_COLOR(5, 6, 0),   PRINT_COLOR(7, 8, 0),
+-#endif
+     PRINT_COLOR(9, 10, 0), PRINT_COLOR(11, 12, 0), PRINT_COLOR(13, 14, 0), 0,
+ };
+ 
+@@ -723,10 +713,14 @@ static void StaffRoll_FreeBG(void) {
+ // Loads the logo and the palettes of the text
+ static void StaffRoll_LoadGraphics(ArcTool *arc) {
+     ArcTool *title = GFL_ArcSystemCreateFileHandle(ARCID_TITLE, HEAPID_TAIL(HEAPID_STAFF_ROLL));
++    u16 bank2d = (u16)(vol3_dragon_get_title_screen() * VOL3_TITLE_2D_BANK_STRIDE);
++    if (GFL_ArcSystemGetDataMax(ARCID_TITLE) < (u32)(bank2d + VOL3_TITLE_2D_BANK_STRIDE)) {
++        bank2d = 0u;
++    }
+ 
+-    GFL_G2DIOLoadArcNCLRDefault(title, 2, PALTYPE_MAIN_BG_EX, 0x6000, 0, HEAPID_STAFF_ROLL);
+-    GFL_BGSystemLoadArcNCGRStatic(title, 0, 3, 0, 0, TRUE, HEAPID_STAFF_ROLL);
+-    loadBGScreenToVramByFileNoReserveNegAlign(title, 1, 3, 0, 0, TRUE, HEAPID_STAFF_ROLL);
++    GFL_G2DIOLoadArcNCLRDefault(title, bank2d + 2u, PALTYPE_MAIN_BG_EX, 0x6000, 0, HEAPID_STAFF_ROLL);
++    GFL_BGSystemLoadArcNCGRStatic(title, bank2d + 0u, 3, 0, 0, TRUE, HEAPID_STAFF_ROLL);
++    loadBGScreenToVramByFileNoReserveNegAlign(title, bank2d + 1u, 3, 0, 0, TRUE, HEAPID_STAFF_ROLL);
+     GFL_ArcToolFree(title);
+     GFL_G2DIOLoadArcNCLRDefault(arc, 20, PALTYPE_MAIN_BG, 0x1e0, 0x20, HEAPID_STAFF_ROLL);
+     GFL_G2DIOLoadArcNCLRDefault(arc, 20, PALTYPE_SUB_BG, 0x1e0, 0x20, HEAPID_STAFF_ROLL);
+@@ -1004,7 +998,8 @@ static void StaffRoll_DrawLine(StaffRollWork *data, StaffRollLine *line, GFLBitm
+ 
+         x = line->x + line->offset - width / 2;
+     }
+-    GFL_TextRendererDrawToBitmapEx(bitmap, x, y, data->stringBuffer, data->fonts[line->font], sLineColors[line->color]);
++    const u16 *lineColors = STAFF_ROLL_IS_WHITE() ? sLineColorsWhite2 : sLineColorsBlack2;
++    GFL_TextRendererDrawToBitmapEx(bitmap, x, y, data->stringBuffer, data->fonts[line->font], lineColors[line->color]);
+ }
+ 
+ // Draws a line below the bottom screen
+@@ -1447,11 +1442,7 @@ static BOOL StaffRollCommand_Yield(StaffRollWork *data, StaffRollLine *line) {
+ }
+ 
+ static BOOL StaffRollCommand_LineAt(StaffRollWork *data, StaffRollLine *line) {
+-#ifdef BLACK2
+-    line += line->arg;
+-#else
+-    line += line->arg + 1;
+-#endif
++    line += STAFF_ROLL_IS_WHITE() ? (line->arg + 1) : line->arg;
+     StaffRoll_DrawLineBelow(data, line);
+     data->waitFrames = line->wait;
+     data->state = ROLL_WAIT;
+diff --git a/src/demo/ending/ending_the_end.c b/src/demo/ending/ending_the_end.c
+index 4d0a7faa68..fa358e5aab 100644
+--- a/src/demo/ending/ending_the_end.c
++++ b/src/demo/ending/ending_the_end.c
+@@ -13,6 +13,7 @@
+ #include "gfl/task/task_tcb.h"
+ #include "nitro/gx.h"
+ #include "system/game/game_version.h"
++#include "vol3_dragon_branch.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_print_system.h"
+ 
+@@ -90,7 +91,7 @@ static BOOL TheEnd_Init(GameProc *proc, u32 *state, void *param, void *data) {
+     GFL_BGSystemSetBGPriority(2, 0);
+     work->vblankTask = GFL_VBlankTCBAdd(TheEnd_VBlank, work, 1);
+     TheEnd_LoadGraphics(work);
+-    if (getGameVersion() == VERSION_WHITE2) {
++    if (vol3_dragon_is_active_white(vol3_is_bw1_era())) {
+         GXS_LoadBGPltt(color, 0, 2);
+     }
+     TheEnd_Fade(16, 0, 0);
+@@ -176,7 +177,7 @@ static void TheEnd_LoadGraphics(TheEndWork *data) {
+     GFL_G2DIOLoadArcNCLRDefault(arc, 2, PALTYPE_MAIN_BG, 0, 0, data->heapId);
+     GFL_BGSystemLoadArcNCGRStatic(arc, 3, BG_PICTURE, 0, 0, FALSE, data->heapId);
+     loadBGScreenToVramByFileNoReserveNegAlign(arc, 5, BG_PICTURE, 0, 0, FALSE, data->heapId);
+-    if (getGameVersion() == VERSION_WHITE2) {
++    if (vol3_dragon_is_active_white(vol3_is_bw1_era())) {
+         GFL_BGSystemSetScriptPaletteNumber(BG_PICTURE, 0, 0, 32, 24, 1);
+     }
+     GFL_ArcToolFree(arc);
+@@ -190,7 +191,7 @@ static void TheEnd_Unused(TheEndWork *data) {
+ 
+ // Fades both screens, to black in Black 2 and to white in White 2
+ static void TheEnd_Fade(int start, int end, int slowness) {
+-    if (getGameVersion() == VERSION_BLACK2) {
++    if (!vol3_dragon_is_active_white(vol3_is_bw1_era())) {
+         GFL_FadeSet(FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, start, end, slowness);
+     } else {
+         GFL_FadeSet(FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE, start, end, slowness);
+diff --git a/src/entralink/entralink_intrude_work.c b/src/entralink/entralink_intrude_work.c
+index 44bb11a9ea..bd19a3823b 100644
+--- a/src/entralink/entralink_intrude_work.c
++++ b/src/entralink/entralink_intrude_work.c
+@@ -5,6 +5,7 @@
+ #include "system/game/game_data.h"
+ #include "system/game/game_system.h"
+ #include "system/net/net_game_comm.h"
++#include "vol3_dragon_branch.h"
+ 
+ BOOL Intrude_CanBootGameComm(GameSystem *gsys) {
+     GameCommSystem *commSystem = GSYS_GetGameCommSystem(gsys);
+@@ -26,11 +27,8 @@ void *Intrude_GetCommWork(GameCommSystem *commSystem) {
+ }
+ 
+ u32 getGameOrigin(GameCommSystem *commSystem) {
+-#ifdef BLACK2
+-    return VERSION_BLACK2;
+-#else
+-    return VERSION_WHITE2;
+-#endif
++    (void)commSystem;
++    return vol3_dragon_get_active_version(vol3_is_bw1_era());
+ }
+ 
+ u8 getSeasonFromPlayerData(GameCommSystem *commSystem) {
+diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
+index 0d2e529fac..78d59267c9 100644
+--- a/src/field/event/event_game_clear.c
++++ b/src/field/event/event_game_clear.c
+@@ -24,6 +24,7 @@
+ #include "system/game/game_field_event.h"
+ #include "system/game/game_system.h"
+ #include "system/game/game_version.h"
++#include "vol3_dragon_branch.h"
+ #include "system/net/net_game_comm.h"
+ #include "system/player/player_medal_box.h"
+ #include "system/save_data/save_data_save_control.h"
+@@ -211,11 +212,7 @@ GameEvent *EventGameClear_Create(GameSystem *gsys, u32 repeat) {
+     SetGameClearStaffRollParam(work);
+     work->unovaLinkParam.gameData = gameData;
+     work->unovaLinkParam.mode = UNOVA_LINK_MODE_GAME_CLEAR;
+-#ifdef BLACK2
+-    work->unovaLinkParam.key = KEY_SYSTEM_KEY_CHALLENGE;
+-#else
+-    work->unovaLinkParam.key = KEY_SYSTEM_KEY_EASY;
+-#endif
++    work->unovaLinkParam.key = vol3_dragon_is_act2_white2() ? KEY_SYSTEM_KEY_EASY : KEY_SYSTEM_KEY_CHALLENGE;
+     SetGameClearStatusSequence(work);
+     {
+         u16 *altFlag = EventWork_GetWorkPtr(GameData_GetEventWork(work->gameData), 0x517B);
+@@ -318,13 +315,7 @@ void SetGameClearStatusSequence(GameClearWork *work) {
+ }
+ 
+ u32 EventGameClear_Get3DDemoID(void) {
+-    switch (getGameVersion()) {
+-    default:
+-    case VERSION_WHITE2:
+-        return 7;
+-    case VERSION_BLACK2:
+-        return 6;
+-    }
++    return vol3_dragon_is_act2_white2() ? VOL3_DEMO3D_EPILOGUE_W : VOL3_DEMO3D_EPILOGUE_B;
+ }
+ 
+ void EventGameClear_NextState(GameClearWork *work, u32 *state) {
+diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
+index 9d54c7bd3e..8c355273b8 100644
+--- a/src/field/event/event_map_change.c
++++ b/src/field/event/event_map_change.c
+@@ -17,6 +17,7 @@
+ #include "field/event/event_map_change.h"
+ #include "bb2_overworld.h"
+ #include "vol3_campaign.h"
++#include "vol3_dragon_branch.h"
+ #include "vol3_save_timeskip.h"
+ 
+ static GameEventReturnCode BB2_InstantDoneEvent_Callback(GameEvent *event, u32 *state, void *data) {
+@@ -1814,7 +1815,7 @@ void FieldMapControl_LoadZone(GameSystem *gsys, u16 zoneId) {
+     SetAllowVersionSpecificArea(VERSION_AREA_2, FALSE);
+     if (GameData_IsMapReplaceEventSet(gameData, 0)) {
+         SetAllowVersionSpecificArea(VERSION_AREA_2, TRUE);
+-        SetAllowVersionSpecificArea(VERSION_AREA_OWN, TRUE);
++        SetAllowVersionSpecificArea(vol3_dragon_is_act2_white2() ? VERSION_AREA_WHITE2 : VERSION_AREA_BLACK2, TRUE);
+     }
+ }
+ 
+@@ -2040,19 +2041,11 @@ void CityState_InitFromSave(CityState *state, PlayerInfo *player, SaveControl *s
+     u32 switched = KeyInfo_GetCityKey(getKeyInfoSaveBlk(save));
+ 
+     state->initialized = TRUE;
+-#ifdef BLACK2
+-    if (!switched) {
+-        state->city = CITY_BLACK_CITY;
++    if (!vol3_dragon_is_act2_white2()) {
++        state->city = switched ? CITY_WHITE_FOREST : CITY_BLACK_CITY;
+     } else {
+-        state->city = CITY_WHITE_FOREST;
++        state->city = switched ? CITY_BLACK_CITY : CITY_WHITE_FOREST;
+     }
+-#else
+-    if (!switched) {
+-        state->city = CITY_WHITE_FOREST;
+-    } else {
+-        state->city = CITY_BLACK_CITY;
+-    }
+-#endif
+ }
+ 
+ BOOL CityState_IsCityValid(CityState *state) {
+diff --git a/src/field/gimmick/gimmick_dragonspiral_tower_9.c b/src/field/gimmick/gimmick_dragonspiral_tower_9.c
+index 683e5c9c04..201e173963 100644
+--- a/src/field/gimmick/gimmick_dragonspiral_tower_9.c
++++ b/src/field/gimmick/gimmick_dragonspiral_tower_9.c
+@@ -13,6 +13,7 @@
+ #include "system/game/game_system.h"
+ #include "system/game/game_version.h"
+ #include "system/sound/sound_system.h"
++#include "vol3_dragon_branch.h"
+ 
+ #define GIMMICK_WORK_ID 1
+ 
+@@ -87,7 +88,9 @@ void GimmickDT9_Setup(Field *field) {
+     work->fadeWait = 0;
+     {
+         u16 *stoneWork = bb2_event_work_get_work_ptr(0x507Fu);
+-        if (stoneWork != NULL && *stoneWork == 1u) {
++        bool useLightStone = (stoneWork != NULL && *stoneWork == 1u) ||
++                             (vol3_dragon_resolve_item_id(VOL3_ITEM_DARK_STONE, vol3_is_bw1_era()) == VOL3_ITEM_LIGHT_STONE);
++        if (useLightStone) {
+             LoadFieldExpandObjData(expObj, &sSceneSetupWhite2, 0);
+         } else {
+             LoadFieldExpandObjData(expObj, &sSceneSetupBlack2, 0);
+diff --git a/src/field/gimmick/gimmick_gate.c b/src/field/gimmick/gimmick_gate.c
+index aad196097b..6e313efda7 100644
+--- a/src/field/gimmick/gimmick_gate.c
++++ b/src/field/gimmick/gimmick_gate.c
+@@ -7,6 +7,7 @@
+ #include "constants/version.h"
+ #include "constants/zones.h"
+ #include "vol3_campaign.h"
++#include "vol3_dragon_branch.h"
+ #include "field/encounter/encounter.h"
+ #include "field/event/event_one_time_gifts.h"
+ #include "field/gimmick/gimmick_gate.h"
+@@ -422,7 +423,7 @@ void GimmickGate_LoadZoneData(GimmickGateWork *work) {
+         if (temp.zoneId != zone) {
+             continue;
+         }
+-        if (temp.version != GIMMICK_GATE_VERSION_ANY && temp.version != getGameVersion()) {
++        if (temp.version != GIMMICK_GATE_VERSION_ANY && temp.version != vol3_dragon_get_active_version(false)) {
+             continue;
+         }
+         if (zone == ZONE_BLACK_GATE || zone == ZONE_BLACK_GATE_GATE) {
+@@ -1125,7 +1126,7 @@ void GimmickGate_GetRoamerZones(GimmickGateWork *work, GimmickGateZoneList *list
+     save = SaveControl_GetEncounterSave(GameData_GetSaveControl(work->gameData));
+     GimmickGateZoneList_Clear(list);
+     if (EncounterSave_HasActiveEntry(save)) {
+-        version = getGameVersion();
++        version = vol3_dragon_get_active_version(false);
+         switch (version) {
+         case VERSION_WHITE2:
+             slot = 0;
+diff --git a/src/field/gimmick/gimmick_giant_chasm_6.c b/src/field/gimmick/gimmick_giant_chasm_6.c
+index 321158bc77..6c2b40f638 100644
+--- a/src/field/gimmick/gimmick_giant_chasm_6.c
++++ b/src/field/gimmick/gimmick_giant_chasm_6.c
+@@ -10,6 +10,7 @@
+ #include "nitro/fx.h"
+ #include "system/game/game_system.h"
+ #include "system/sound/sound_system.h"
++#include "vol3_dragon_branch.h"
+ 
+ #define GIMMICK_WORK_ID 1
+ 
+@@ -60,21 +61,23 @@ static const G3DSceneAnimationSetup sModel0Animations[] = { { 1, 0 }, { 2, 0 } }
+ static const G3DSceneAnimationSetup sModel1Animations[] = { { 4, 0 }, { 5, 0 } };
+ static const G3DSceneAnimationSetup sModel2Animations[] = { { 7, 0 }, { 8, 0 } };
+ 
+-// White 2's archive has one member fewer ahead of two of the files
+-static const G3DSceneResourceSetup sResources[12] = {
++// White 2 selects Reshiram swoop textures (8, 12); Black 2 selects Zekrom swoop textures (9, 13).
++static const G3DSceneResourceSetup sResourcesWhite2[12] = {
+     { ARCID_GIMMICK_GIANT_CHASM_6, 0, 0 },  { ARCID_GIMMICK_GIANT_CHASM_6, 1, 0 },
+     { ARCID_GIMMICK_GIANT_CHASM_6, 2, 0 },  { ARCID_GIMMICK_GIANT_CHASM_6, 3, 0 },
+-#ifdef WHITE2
+     { ARCID_GIMMICK_GIANT_CHASM_6, 4, 0 },  { ARCID_GIMMICK_GIANT_CHASM_6, 5, 0 },
+     { ARCID_GIMMICK_GIANT_CHASM_6, 10, 0 }, { ARCID_GIMMICK_GIANT_CHASM_6, 11, 0 },
+     { ARCID_GIMMICK_GIANT_CHASM_6, 12, 0 }, { ARCID_GIMMICK_GIANT_CHASM_6, 6, 0 },
+     { ARCID_GIMMICK_GIANT_CHASM_6, 7, 0 },  { ARCID_GIMMICK_GIANT_CHASM_6, 8, 0 },
+-#else
++};
++
++static const G3DSceneResourceSetup sResourcesBlack2[12] = {
++    { ARCID_GIMMICK_GIANT_CHASM_6, 0, 0 },  { ARCID_GIMMICK_GIANT_CHASM_6, 1, 0 },
++    { ARCID_GIMMICK_GIANT_CHASM_6, 2, 0 },  { ARCID_GIMMICK_GIANT_CHASM_6, 3, 0 },
+     { ARCID_GIMMICK_GIANT_CHASM_6, 4, 0 },  { ARCID_GIMMICK_GIANT_CHASM_6, 5, 0 },
+     { ARCID_GIMMICK_GIANT_CHASM_6, 10, 0 }, { ARCID_GIMMICK_GIANT_CHASM_6, 11, 0 },
+     { ARCID_GIMMICK_GIANT_CHASM_6, 13, 0 }, { ARCID_GIMMICK_GIANT_CHASM_6, 6, 0 },
+     { ARCID_GIMMICK_GIANT_CHASM_6, 7, 0 },  { ARCID_GIMMICK_GIANT_CHASM_6, 9, 0 },
+-#endif
+ };
+ 
+ static const G3DSceneActorSetup sActors[MODEL_COUNT] = {
+@@ -84,7 +87,8 @@ static const G3DSceneActorSetup sActors[MODEL_COUNT] = {
+     { 9, 0, 9, 0, sModel3Animations, NELEMS(sModel3Animations) },
+ };
+ 
+-static const G3DSceneSetup sSceneSetup = { sResources, NELEMS(sResources), sActors, NELEMS(sActors) };
++static const G3DSceneSetup sSceneSetupWhite2 = { sResourcesWhite2, NELEMS(sResourcesWhite2), sActors, NELEMS(sActors) };
++static const G3DSceneSetup sSceneSetupBlack2 = { sResourcesBlack2, NELEMS(sResourcesBlack2), sActors, NELEMS(sActors) };
+ 
+ static const int sAnimationCounts[MODEL_COUNT] = { 2, 2, 2, 2 };
+ 
+@@ -233,7 +237,7 @@ static inline void GimmickGC6_InitModel(GiantChasm6Work *work, u16 model, fx32 x
+     }
+ }
+ static void GimmickGC6_Init(GiantChasm6Work *work) {
+-    LoadFieldExpandObjData(work->expObj, &sSceneSetup, 0);
++    LoadFieldExpandObjData(work->expObj, vol3_dragon_is_act2_white2() ? &sSceneSetupWhite2 : &sSceneSetupBlack2, 0);
+     GimmickGC6_InitModel(work, MODEL_0, FX32_CONST(256), FX32_CONST(256));
+     GimmickGC6_InitModel(work, MODEL_1, FX32_CONST(256), FX32_CONST(256));
+     GimmickGC6_InitModel(work, MODEL_2, FX32_CONST(248), FX32_CONST(312));
+diff --git a/src/field/gimmick/gimmick_obj_electronic_board.c b/src/field/gimmick/gimmick_obj_electronic_board.c
+index 13e9d0b2c1..77d9953220 100644
+--- a/src/field/gimmick/gimmick_obj_electronic_board.c
++++ b/src/field/gimmick/gimmick_obj_electronic_board.c
+@@ -16,6 +16,7 @@
+ #include "gfl/text/text_string_buffer.h"
+ #include "nitro/fx.h"
+ #include "system/game/game_version.h"
++#include "vol3_dragon_branch.h"
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_print_system.h"
+ #include "system/zone/zone_data.h"
+@@ -403,7 +404,7 @@ BOOL GimmickGateBoardEntry_MatchesVersion(GimmickGateBoardEntry *entry) {
+     if (entry->version == GIMMICK_GATE_VERSION_ANY) {
+         return TRUE;
+     }
+-    if (entry->version == getGameVersion()) {
++    if (entry->version == vol3_dragon_get_active_version(false)) {
+         return TRUE;
+     }
+     return FALSE;
+diff --git a/src/field/gimmick/gimmick_plasma_frigate.c b/src/field/gimmick/gimmick_plasma_frigate.c
+index 736423efdf..d7ebe42571 100644
+--- a/src/field/gimmick/gimmick_plasma_frigate.c
++++ b/src/field/gimmick/gimmick_plasma_frigate.c
+@@ -16,6 +16,7 @@
+ #include "system/game/game_event.h"
+ #include "system/game/game_event_work.h"
+ #include "system/game/game_system.h"
++#include "vol3_dragon_branch.h"
+ #include "system/sound/sound_system.h"
+ 
+ #define GIMMICK_WORK_ID 1
+@@ -433,21 +434,13 @@ static void GimmickPlasmaFrigate_ShowSavedState(PlasmaFrigateWork *work) {
+ 
+ // Fills the panels in with their starting states
+ static void GimmickPlasmaFrigate_InitPanels(PlasmaFrigateWork *work) {
+-    u8 panelOn[PANEL_COUNT] = { 0 };
+-#ifdef BLACK2
+-    u8 startingOn[PANEL_COUNT] = { 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1 };
+-#else
+-    u8 startingOn[PANEL_COUNT] = { 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1 };
+-#endif
++    static const u8 startingOnBlack2[PANEL_COUNT] = { 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1 };
++    static const u8 startingOnWhite2[PANEL_COUNT] = { 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1 };
++    const u8 *startingOn = vol3_dragon_is_act2_white2() ? startingOnWhite2 : startingOnBlack2;
+     int i;
+ 
+-    MI_CpuCopy8(startingOn, panelOn, sizeof(panelOn));
+     for (i = 0; i < PANEL_COUNT; i++) {
+-        if (panelOn[i] == 0) {
+-            work->panelOn[i] = FALSE;
+-        } else {
+-            work->panelOn[i] = TRUE;
+-        }
++        work->panelOn[i] = (startingOn[i] != 0) ? TRUE : FALSE;
+     }
+ }
+ 
+@@ -505,9 +498,9 @@ static void GimmickPlasmaFrigate_Init(PlasmaFrigateWork *work) {
+     for (i = 0; i < SWITCH_COUNT; i++) {
+         model = MODEL_GROUP_B + i;
+         GimmickPlasmaFrigate_InitModel(work->expObj, model, NELEMS(sSwitchAnimations), groupBPositions[i]);
+-#ifdef BLACK2
+-        FieldExpObj_SetActorHidden(work->expObj, 0, model, TRUE);
+-#endif
++        if (!vol3_dragon_is_act2_white2()) {
++            FieldExpObj_SetActorHidden(work->expObj, 0, model, TRUE);
++        }
+     }
+     for (i = 0; i < PANEL_COUNT; i++) {
+         model = MODEL_PANEL + i;
+diff --git a/src/field/gimmick/gimmick_plasma_frigate_deck.c b/src/field/gimmick/gimmick_plasma_frigate_deck.c
+index 710071e227..b79dc2cb3e 100644
+--- a/src/field/gimmick/gimmick_plasma_frigate_deck.c
++++ b/src/field/gimmick/gimmick_plasma_frigate_deck.c
+@@ -7,6 +7,7 @@
+ #include "gfl/gfl_calculation_tool.h"
+ #include "nitro/fx.h"
+ #include "system/game/game_system.h"
++#include "vol3_dragon_branch.h"
+ 
+ // Overlay 118 has no name string. It is gimmick 45 of overlay 36's table, which only zone 552 uses: the Plasma
+ // Frigate's deck, where the player boards the ship and fights its grunts with Cheren. The name is a guess. It places
+@@ -63,17 +64,17 @@ static void PlasmaFrigateDeck_LoadObjects(PlasmaFrigateDeckGimmickWork *work) {
+         u16 rotations[2] = { 0 };
+ 
+         // The two versions swap the models' places and which of them is turned around
+-#ifdef BLACK2
+-        VEC_Set(&positions[0], FX32_CONST(296), 0, FX32_CONST(312));
+-        VEC_Set(&positions[1], FX32_CONST(296), 0, FX32_CONST(664));
+-        rotations[0] = 0;
+-        rotations[1] = 0x8000;
+-#else
+-        VEC_Set(&positions[0], FX32_CONST(296), 0, FX32_CONST(664));
+-        VEC_Set(&positions[1], FX32_CONST(296), 0, FX32_CONST(312));
+-        rotations[0] = 0x8000;
+-        rotations[1] = 0;
+-#endif
++        if (!vol3_dragon_is_act2_white2()) {
++            VEC_Set(&positions[0], FX32_CONST(296), 0, FX32_CONST(312));
++            VEC_Set(&positions[1], FX32_CONST(296), 0, FX32_CONST(664));
++            rotations[0] = 0;
++            rotations[1] = 0x8000;
++        } else {
++            VEC_Set(&positions[0], FX32_CONST(296), 0, FX32_CONST(664));
++            VEC_Set(&positions[1], FX32_CONST(296), 0, FX32_CONST(312));
++            rotations[0] = 0x8000;
++            rotations[1] = 0;
++        }
+         for (i = 0; i < 2; i++) {
+             matrix = FieldExpObj_GetActorMatrixPtr(work->system, 0, i);
+             VEC_Set(&matrix->translation, positions[i].x, positions[i].y, positions[i].z);
+diff --git a/src/field/gimmick/gimmick_plasma_frigate_lights.c b/src/field/gimmick/gimmick_plasma_frigate_lights.c
+index d57cb09f1f..11ba90432a 100644
+--- a/src/field/gimmick/gimmick_plasma_frigate_lights.c
++++ b/src/field/gimmick/gimmick_plasma_frigate_lights.c
+@@ -9,6 +9,7 @@
+ #include "nitro/fx.h"
+ #include "system/game/game_system.h"
+ #include "system/sound/sound_system.h"
++#include "vol3_dragon_branch.h"
+ 
+ #define GIMMICK_WORK_ID 1
+ 
+@@ -118,9 +119,9 @@ static void PlasmaFrigateLights_LoadScene(PlasmaFrigateLightsWork *work) {
+     for (i = 0; i < SWITCH_COUNT; i++) {
+         model = MODEL_SWITCH + i;
+         PlasmaFrigateLights_InitModel(work->expObj, model, NELEMS(sSwitchAnimations), switchPositions[i]);
+-#ifdef WHITE2
+-        FieldExpObj_SetActorHidden(work->expObj, 0, model, TRUE);
+-#endif
++        if (vol3_dragon_is_act2_white2()) {
++            FieldExpObj_SetActorHidden(work->expObj, 0, model, TRUE);
++        }
+     }
+     VecFx32 lightPositions[4] = {
+         { FX32_CONST(184), FX32_CONST(0), FX32_CONST(112) },
+diff --git a/src/field/script/script_command_game_state.c b/src/field/script/script_command_game_state.c
+index cc05e2099d..aaa936424c 100644
+--- a/src/field/script/script_command_game_state.c
++++ b/src/field/script/script_command_game_state.c
+@@ -41,15 +41,7 @@
+ 
+ BOOL ScriptCommand_GameState_GameGetVersion(VM *vm, FieldScriptEnv *env) {
+     u16 *value = ScriptReadVar(vm, env);
+-    if (vol3_is_bw1_era()) {
+-        *value = VERSION_BLACK;
+-        return FALSE;
+-    }
+-#if defined(BLACK2)
+-    *value = VERSION_BLACK2;
+-#else
+-    *value = VERSION_WHITE2;
+-#endif
++    *value = vol3_dragon_get_active_version(vol3_is_bw1_era());
+     return FALSE;
+ }
+ 
+diff --git a/src/field/script/script_command_message.c b/src/field/script/script_command_message.c
+index 5f2f6e7d75..44ba3a6be4 100644
+--- a/src/field/script/script_command_message.c
++++ b/src/field/script/script_command_message.c
+@@ -37,6 +37,7 @@
+ #include "system/ui/ui_gf_font.h"
+ #include "system/ui/ui_time_icon.h"
+ #include "system/ui/ui_word_set.h"
++#include "vol3_dragon_branch.h"
+ #include "text/script/global_common.h"
+ 
+ // The rows of the system and info windows at the top and the bottom of the screen
+@@ -584,11 +585,7 @@ BOOL ScriptCommand_Message_ActorMessageGendered(VM *vm, FieldScriptEnv *env) {
+ }
+ 
+ BOOL ScriptCommand_Message_ActorMessageVersioned(VM *vm, FieldScriptEnv *env) {
+-#ifdef BLACK2
+-    return CallFieldActorMessageDisplaySelect(vm, env, TRUE);
+-#else
+-    return CallFieldActorMessageDisplaySelect(vm, env, FALSE);
+-#endif
++    return CallFieldActorMessageDisplaySelect(vm, env, vol3_dragon_is_active_white(vol3_is_bw1_era()) ? FALSE : TRUE);
+ }
+ 
+ BOOL ScriptCommand_Message_ActorMessageClose(VM *vm, FieldScriptEnv *env) {
+diff --git a/src/field/script/script_command_word.c b/src/field/script/script_command_word.c
+index 049c2c8688..83a14797c6 100644
+--- a/src/field/script/script_command_word.c
++++ b/src/field/script/script_command_word.c
+@@ -286,11 +286,7 @@ BOOL ScriptCommand_Word_WordSetMedalRank(VM *vm, FieldScriptEnv *env) {
+     WordSet *wordSet = ScriptWork_GetWordSet(FieldScriptEnv_GetScriptWork(env));
+     u8 index = VM_Read8(vm);
+ 
+-#ifdef BLACK2
+-    loadMedalRankToStringBuffer(wordSet, index, ScriptReadAny(vm, env), 23);
+-#else
+-    loadMedalRankToStringBuffer(wordSet, index, ScriptReadAny(vm, env), 22);
+-#endif
++    loadMedalRankToStringBuffer(wordSet, index, ScriptReadAny(vm, env), vol3_dragon_is_act2_white2() ? 22 : 23);
+     return FALSE;
+ }
+ 
+diff --git a/src/system/game/game_data.c b/src/system/game/game_data.c
+index b3dfa67297..8e1018767d 100644
+--- a/src/system/game/game_data.c
++++ b/src/system/game/game_data.c
+@@ -44,6 +44,7 @@
+ #include "system/ui/ui_key_info.h"
+ #include "system/ui/ui_shortcut_util.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_dragon_branch.h"
+ #include "system/zone/zone_field_status.h"
+ #include "system/zone/zone_season.h"
+ #include "bb2_pml.h"
+@@ -353,17 +354,11 @@ u16 GetReturnLocationIdx(GameData *gameData) {
+     u16 respawnLocation = *PlayerSave_GetReturnZoneIDPtr(gameData->playerSave);
+ 
+     if (respawnLocation == RETURN_LOCATION_BLACK_CITY || respawnLocation == RETURN_LOCATION_WHITE_FOREST) {
+-#ifdef BLACK2
+-        if (KeyInfo_GetCityKey(getKeyInfoSaveBlk(GameData_GetSaveControl(gameData))) == 0) {
+-            return RETURN_LOCATION_BLACK_CITY;
++        u32 switched = KeyInfo_GetCityKey(getKeyInfoSaveBlk(GameData_GetSaveControl(gameData)));
++        if (!vol3_dragon_is_act2_white2()) {
++            return switched ? RETURN_LOCATION_WHITE_FOREST : RETURN_LOCATION_BLACK_CITY;
+         }
+-        return RETURN_LOCATION_WHITE_FOREST;
+-#else
+-        if (KeyInfo_GetCityKey(getKeyInfoSaveBlk(GameData_GetSaveControl(gameData))) == 0) {
+-            return RETURN_LOCATION_WHITE_FOREST;
+-        }
+-        return RETURN_LOCATION_BLACK_CITY;
+-#endif
++        return switched ? RETURN_LOCATION_BLACK_CITY : RETURN_LOCATION_WHITE_FOREST;
+     }
+     return respawnLocation;
+ }
+diff --git a/src/system/zone/zone_data.c b/src/system/zone/zone_data.c
+index ba7bc3a37b..bd449af456 100644
+--- a/src/system/zone/zone_data.c
++++ b/src/system/zone/zone_data.c
+@@ -18,6 +18,7 @@
+ #include "system/zone/zone_season.h"
+ #include "bb2_jukebox.h"
+ #include "vol3_campaign.h"
++#include "vol3_dragon_branch.h"
+ 
+ // The zone headers and the tables of the zones that the code treats specially. One header is loaded at a time, from
+ // the zone data archive, and kept until another zone's is asked for. Black City and White Forest, their gates and
+@@ -34,12 +35,8 @@
+ // The area the Desert Resort has in White 2
+ #define AREA_DESERT_JOIN_AVENUE_WHITE2 250
+ 
+-// The name of the gates of Black City and White Forest in this version
+-#ifdef BLACK2
+-#define PLACE_OWN_GATE PLACE_BLACK_GATE
+-#else
+-#define PLACE_OWN_GATE PLACE_WHITE_GATE
+-#endif
++// The name of the gates of Black City and White Forest in the active Act II route
++#define PLACE_OWN_GATE (vol3_dragon_is_act2_white2() ? PLACE_WHITE_GATE : PLACE_BLACK_GATE)
+ 
+ #define ZONE_LIGHT_NONE 0x0fffffff
+ 
+@@ -288,6 +285,9 @@ static u16 GetVersionedMapChangeZoneNumber(u16 zoneId) {
+     int i;
+ 
+     zoneId = vol3_relocate_bw1_zone_if_needed(zoneId);
++    if (!vol3_is_bw1_era() && vol3_dragon_is_act2_white2() && zoneId == ZONE_ROUTE_4) {
++        return ZONE_ROUTE_4_16;
++    }
+     for (i = 0; i < VERSION_SPECIFIC_COUNT; i++) {
+         if (g_ZoneDataSystem->allowVersionSpecificZone[i] && zoneId == VERSION_SPECIFIC_ZONES[i].from) {
+             return VERSION_SPECIFIC_ZONES[i].to;
+@@ -345,11 +345,9 @@ u16 ZoneData_GetAreaID(u16 zoneId) {
+         }
+     }
+ 
+-#ifdef WHITE2
+-    if (zoneId == ZONE_DESERT_RESORT) {
++    if (!vol3_is_bw1_era() && vol3_dragon_is_act2_white2() && zoneId == ZONE_DESERT_RESORT) {
+         areaId = AREA_DESERT_JOIN_AVENUE_WHITE2;
+     }
+-#endif
+     return areaId;
+ }
+ 
+@@ -431,11 +429,9 @@ u16 DecideZoneHeaderBGMID(u16 zoneId, u8 season) {
+         break;
+     }
+ 
+-#ifdef WHITE2
+-    if (bgmId == SEQ_BGM_C_08_B) {
++    if (vol3_dragon_is_active_white(vol3_is_bw1_era()) && bgmId == SEQ_BGM_C_08_B) {
+         bgmId = SEQ_BGM_C_08_W;
+     }
+-#endif
+     return (u16)bb2_jukebox_decide_zone_bgm(bgmId);
+ }
+ 
+diff --git a/src/system/zone/zone_weather.c b/src/system/zone/zone_weather.c
+index 02e1d55e62..5bf990abdc 100644
+--- a/src/system/zone/zone_weather.c
++++ b/src/system/zone/zone_weather.c
+@@ -10,6 +10,7 @@
+ #include "system/game/game_event_work.h"
+ #include "system/game/game_system.h"
+ #include "system/game/game_version.h"
++#include "vol3_dragon_branch.h"
+ #include "system/zone/zone_data.h"
+ #include "system/zone/zone_season.h"
+ 
+@@ -124,7 +125,7 @@ static u32 GetRoute7WeatherIfApplicable(GameSystem *gsys, GameData *gameData, u3
+     EventWork *eventWork = GameData_GetEventWork(gameData);
+ 
+     if (zoneId == ZONE_ROUTE_7 && EventWork_FlagGet(eventWork, FLAG_ROUTE_7_WEATHER)) {
+-        if (getGameVersion() == VERSION_BLACK2) {
++        if (!vol3_dragon_is_active_white(vol3_is_bw1_era())) {
+             return 7;
+         }
+         return 6;

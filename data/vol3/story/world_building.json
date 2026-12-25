@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "description": "Single source of truth for Vol. III non-scene world-building data: Johto ambient townsfolk dialogue, area progression gates, HGSS catalog references, and Act III Johto static level scales.",
+  "strings": {
+    "JOHTO_OLIVINE_SS_AQUA_FALLBACK": "Fast ships skim right over the\nbay when the water lays flat.",
+    "JOHTO_OLIVINE_FERRY_SAILOR_TEXT": "Fog sat heavy on the strait all\nmorning. Still calm out there.[PAGE]Your Unova ferry docked right on\nschedule, though. Good captain on[SCROLL]that boat.",
+    "JOHTO_OLIVINE_REDCAP_SAILOR_TEXT": "You came in from Unova, right?\nAnother traveler did too.[PAGE]He checked the harbor signpost for\nEcruteak and took off at a jog.",
+    "JOHTO_CIANWOOD_COAST_TEXT": "Water around the Whirl Islands is\nusually rough. Dead calm today.[PAGE]A researcher in a white coat stood\nscanning the waves by the shore,[SCROLL]then headed north up the beach.",
+    "JOHTO_AZALEA_KURT_BALLS_FALLBACK": "Kurt still carves Poké Balls out\nof Apricorns by hand. Beats store[SCROLL]stock half the time.",
+    "JOHTO_AZALEA_SLOWPOKE_BACK_FALLBACK": "Slowpoke are back lounging by the\nwell. Quiet town again.",
+    "JOHTO_AZALEA_SHRINE_HUM_TEXT": "Rocket grunts were poking around\nSlowpoke Well, and poor Kurt hurt[SCROLL]his back chasing them off alone.[PAGE]Kurt says Ilex Forest's shrine\nhonors the Voice of the Forest.[PAGE]Weird thing: locals say the shrine\nhas been humming all week.",
+    "JOHTO_SLOWPOKE_WELL_CALM_TEXT": "Slowpoke: ...Yawn?[PAGE]... ... ...Yawn!",
+    "JOHTO_GOLDENROD_WHITNEY_FALLBACK": "Whitney ran right past me headed\nfor the Radio Tower quiz again.",
+    "JOHTO_GOLDENROD_STATIC_LOCAL_TEXT": "Team Rocket Grunts have been\nmarching right down our avenues![PAGE]And past midnight, my radio spits\nshort static bursts on the Unova[SCROLL]channels. What is going on?",
+    "JOHTO_RADIO_1F_RECEPTION_TEXT": "Keep your voice down. Rocket\nscouts were casing the lobby![SCROLL]Night shift logged odd static on[SCROLL]Unova frequencies all week.[PAGE]A researcher in white went up to\nthe 6F deck to look at the dish.",
+    "JOHTO_RADIO_2F_LULLABY_FALLBACK": "Radio lullabies make wild Pokémon\ndrowsy out in the tall grass.",
+    "JOHTO_RADIO_2F_STAFF_TEXT": "Welcome to 2F! Buena's mailbags\nare piled sky-high today.[PAGE]Only snag is our shortwave tuner.\nEvery night around two, static[SCROLL]clobbers the Unova relay band.",
+    "JOHTO_MAHOGANY_SHORE_UNEASE_TEXT": "Rocket Grunts marched into town\nyesterday and blocked the square![PAGE]Stay healed up before walking past\ntheir patrols. Even Pryce is[SCROLL]holding his ground inside the Gym.",
+    "JOHTO_MAHOGANY_REDCAP_LOCAL_TEXT": "A Trainer from Unova passed right\nthrough town yesterday.[PAGE]Picked up warm gear at the mart\nand headed east toward Ice Path[SCROLL]and Blackthorn.",
+    "JOHTO_LAKE_OF_RAGE_SIGN_TEXT": "Lake of Rage\nAlso Known As Gyarados Lake[PAGE]A fresh notice is pinned below:\n'Waters calm again. Watch for[SCROLL]strong currents along the north.'",
+    "JOHTO_LAKE_OF_RAGE_GURU_FALLBACK": "Old stories say rampaging Gyarados\ncarved this whole crater lake.",
+    "JOHTO_BLACKTHORN_CLAN_FALLBACK": "Only Trainers acknowledged by the\nDragon Clan may walk these steps.",
+    "JOHTO_BLACKTHORN_ICEPATH_NPC_TEXT": "Team Rocket set up checkpoints\nright below Clair's Gym steps![PAGE]Another Unova Trainer pushed right\npast them yesterday and headed[SCROLL]into Dragon's Den.",
+    "JOHTO_BLACKTHORN_ELDER_TEXT": "Elder: A young Trainer from Unova\ncame asking after twin dragons.[PAGE]He left for the shrine inside the\ncavern. Clair can open the gate.",
+    "JOHTO_DRAGON_SHRINE_OLD_MAN_TEXT": "Elder: Two dragons born from one\ncannot be mended by erasing half.[SCROLL]Another Unova youth stood right[SCROLL]here asking the same question.[PAGE]Go outside by the cavern shore.\nHe is waiting by the shrine rail.",
+    "GATE_ROUTE39_BLOCK_TEXT": "Farmer: Whoa there! My Miltank\nwon't budge while Olivine's[SCROLL]lighthouse stays dark.[PAGE]Sail across to Cianwood for Chuck,\nthen earn Jasmine's Mineral Badge[SCROLL]before heading north to Ecruteak!",
+    "GATE_VIOLET_WEST_BLOCK_TEXT": "Officer: Hold up! Strange rumors\njust came in from Burned Tower in[SCROLL]Ecruteak City.[PAGE]See Burned Tower and earn Morty's\nFog Badge before heading east to[SCROLL]Violet City.",
+    "GATE_ROUTE35_BACKDOOR_TEXT": "Officer: The north gate into\nGoldenrod City is closed while[SCROLL]rangers check Ilex Forest.[PAGE]Travel south through Violet City\nand Azalea Town to visit Ilex[SCROLL]Forest's shrine first.",
+    "GATE_ROUTE32_BLOCK_TEXT": "Ranger: Hold up! A red-haired\nTrainer just stormed up Sprout[SCROLL]Tower back in Violet City.[PAGE]Check Sprout Tower and earn\nFalkner's Zephyr Badge before[SCROLL]heading south down Route 32!",
+    "GATE_ILEX_SOUTH_BLOCK_TEXT": "Officer: Thick saplings block the\nwestern trail, and strange men in[SCROLL]black were just seen in Azalea.[PAGE]Speak with Kurt and earn Bugsy's\nHive Badge for Cut clearance[SCROLL]before entering Ilex Forest.",
+    "GATE_ROUTE42_BLOCK_TEXT": "Officer: Route 42 east toward\nMahogany Town is sealed off while[SCROLL]we trace odd radio signals.[PAGE]Investigate Goldenrod's Radio\nTower first. Once that signal is[SCROLL]tracked, we'll open the east road.",
+    "GATE_MAHOGANY_EAST_BLOCK_TEXT": "Officer: Wait up! Something's\nstirring up Lake of Rage north of[SCROLL]town, and Ice Path is iced over.[PAGE]See Lake of Rage and earn Pryce's\nGlacier Badge before heading east[SCROLL]onto Route 44!"
+  },
+  "johto_world_dialogue_keys": {
+    "olivine_ferry_sailor": "JOHTO_OLIVINE_FERRY_SAILOR_TEXT",
+    "olivine_redcap_sailor": "JOHTO_OLIVINE_REDCAP_SAILOR_TEXT",
+    "cianwood_coast": "JOHTO_CIANWOOD_COAST_TEXT",
+    "azalea_shrine_hum": "JOHTO_AZALEA_SHRINE_HUM_TEXT",
+    "slowpoke_well_calm": "JOHTO_SLOWPOKE_WELL_CALM_TEXT",
+    "goldenrod_static_local": "JOHTO_GOLDENROD_STATIC_LOCAL_TEXT",
+    "radio_1f_reception": "JOHTO_RADIO_1F_RECEPTION_TEXT",
+    "radio_2f_staff": "JOHTO_RADIO_2F_STAFF_TEXT",
+    "mahogany_shore_unease": "JOHTO_MAHOGANY_SHORE_UNEASE_TEXT",
+    "mahogany_redcap_local": "JOHTO_MAHOGANY_REDCAP_LOCAL_TEXT",
+    "lake_of_rage_sign": "JOHTO_LAKE_OF_RAGE_SIGN_TEXT",
+    "blackthorn_icepath": "JOHTO_BLACKTHORN_ICEPATH_NPC_TEXT",
+    "blackthorn_elder": "JOHTO_BLACKTHORN_ELDER_TEXT"
+  },
+  "johto_catalog_refs": [
+    {
+      "key": "olivine_ss_aqua",
+      "source_slug": "base_heartgold",
+      "bank_id": 255,
+      "entry_id": 1,
+      "fallback_key": "JOHTO_OLIVINE_SS_AQUA_FALLBACK"
+    },
+    {
+      "key": "azalea_kurt_balls",
+      "source_slug": "base_heartgold",
+      "bank_id": 381,
+      "entry_id": 11,
+      "fallback_key": "JOHTO_AZALEA_KURT_BALLS_FALLBACK"
+    },
+    {
+      "key": "azalea_slowpoke_back",
+      "source_slug": "base_heartgold",
+      "bank_id": 564,
+      "entry_id": 14,
+      "fallback_key": "JOHTO_AZALEA_SLOWPOKE_BACK_FALLBACK"
+    },
+    {
+      "key": "goldenrod_whitney_radio",
+      "source_slug": "base_heartgold",
+      "bank_id": 581,
+      "entry_id": 28,
+      "fallback_key": "JOHTO_GOLDENROD_WHITNEY_FALLBACK"
+    },
+    {
+      "key": "radio_2f_lullaby",
+      "source_slug": "base_heartgold",
+      "bank_id": 388,
+      "entry_id": 12,
+      "fallback_key": "JOHTO_RADIO_2F_LULLABY_FALLBACK"
+    },
+    {
+      "key": "lake_of_rage_gyarados",
+      "source_slug": "base_heartgold",
+      "bank_id": 620,
+      "entry_id": 14,
+      "fallback_key": "JOHTO_LAKE_OF_RAGE_GURU_FALLBACK"
+    },
+    {
+      "key": "blackthorn_dragon_clan",
+      "source_slug": "base_heartgold",
+      "bank_id": 633,
+      "entry_id": 0,
+      "fallback_key": "JOHTO_BLACKTHORN_CLAN_FALLBACK"
+    }
+  ],
+  "siege_catalog_refs": [
+    {
+      "key": "proton_hgss_boast",
+      "source_slug": "base_heartgold",
+      "bank_id": 91,
+      "entry_id": 1,
+      "fallback_key": "BLACKTHORN_PROTON_PRE_TEXT"
+    },
+    {
+      "key": "ilex_hgss_shrine",
+      "source_slug": "base_heartgold",
+      "bank_id": 115,
+      "entry_id": 28,
+      "fallback_key": "ILEX_S305A_CELEBI_NARRATE_TEXT"
+    },
+    {
+      "key": "azalea_hgss_kurt",
+      "source_slug": "base_heartgold",
+      "bank_id": 564,
+      "entry_id": 7,
+      "fallback_key": "KURT_ACT3_LORE_TEXT"
+    }
+  ],
+  "johto_static_scales": [
+    {
+      "name": "Route 36 Sudowoodo",
+      "script_id": 1367,
+      "offset": 238,
+      "species_id": 185,
+      "old_level": 70,
+      "new_level": 34
+    },
+    {
+      "name": "Union Cave Lapras",
+      "script_id": 1513,
+      "offset": 154,
+      "species_id": 131,
+      "old_level": 70,
+      "new_level": 44
+    },
+    {
+      "name": "Rocket HQ Electrode #1",
+      "script_id": 1603,
+      "offset": 785,
+      "species_id": 101,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ Electrode #2",
+      "script_id": 1603,
+      "offset": 908,
+      "species_id": 101,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ Electrode #3",
+      "script_id": 1603,
+      "offset": 1031,
+      "species_id": 101,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Lake of Rage Red Gyarados",
+      "script_id": 1389,
+      "offset": 293,
+      "species_id": 130,
+      "old_level": 74,
+      "new_level": 52
+    },
+    {
+      "name": "Rocket HQ B1F Trap #1",
+      "script_id": 1601,
+      "offset": 3864,
+      "species_id": 110,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #2",
+      "script_id": 1601,
+      "offset": 3954,
+      "species_id": 101,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #3",
+      "script_id": 1601,
+      "offset": 4044,
+      "species_id": 76,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #4",
+      "script_id": 1601,
+      "offset": 4134,
+      "species_id": 101,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #5",
+      "script_id": 1601,
+      "offset": 4224,
+      "species_id": 76,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #6",
+      "script_id": 1601,
+      "offset": 4314,
+      "species_id": 101,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #7",
+      "script_id": 1601,
+      "offset": 4404,
+      "species_id": 101,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #8",
+      "script_id": 1601,
+      "offset": 4494,
+      "species_id": 110,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #9",
+      "script_id": 1601,
+      "offset": 4584,
+      "species_id": 110,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #10",
+      "script_id": 1601,
+      "offset": 4674,
+      "species_id": 76,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #11",
+      "script_id": 1601,
+      "offset": 4764,
+      "species_id": 76,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #12",
+      "script_id": 1601,
+      "offset": 4854,
+      "species_id": 110,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #13",
+      "script_id": 1601,
+      "offset": 4944,
+      "species_id": 101,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #14",
+      "script_id": 1601,
+      "offset": 5034,
+      "species_id": 101,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #15",
+      "script_id": 1601,
+      "offset": 5124,
+      "species_id": 110,
+      "old_level": 70,
+      "new_level": 48
+    },
+    {
+      "name": "Rocket HQ B1F Trap #16",
+      "script_id": 1601,
+      "offset": 5214,
+      "species_id": 76,
+      "old_level": 70,
+      "new_level": 48
+    }
+  ]
+}

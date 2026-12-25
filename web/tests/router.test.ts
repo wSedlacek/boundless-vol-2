@@ -24,7 +24,10 @@ describe('router: pathname routes', () => {
         ...Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)),
       ];
       if (edition === 'vol3') {
-        ids.push(...Array.from({ length: 9 }, (_, i) => 'v3-ch-' + (i + 1)));
+        ids.push(
+          ...Array.from({ length: 9 }, (_, i) => 'v3-ch-' + (i + 1)),
+          ...Array.from({ length: 9 }, (_, i) => 'v3-a3-' + (i + 1)),
+        );
       }
       for (const anchor of ids) {
         const route = { view: 'guide', edition, anchor } as const;
@@ -70,7 +73,10 @@ describe('router: pathname routes', () => {
         ...Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)),
       ];
       if (volume === 'vol3') {
-        pages.push(...Array.from({ length: 8 }, (_, i) => 'bw1-' + (i + 1)));
+        pages.push(
+          ...Array.from({ length: 8 }, (_, i) => 'bw1-' + (i + 1)),
+          ...Array.from({ length: 9 }, (_, i) => 'act3-' + (i + 1)),
+        );
       }
       for (const page of pages) {
         const pathname = '/guide/' + volume + '/' + page;

@@ -1,0 +1,59 @@
+{
+  "scene_id": "S3-02B",
+  "title": "Nuvema Town: Hilbert's Mom & Accumula Callback",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 390,
+  "scene_mode": "new",
+  "summary": "Hilbert's Mom reveals Hilbert left for Johto's Olivine harbor a week ago, heals Rosa's team, and offers a lift back to Castelia Gate.",
+  "director_plan": {
+    "backdrop_summary": "Hilbert's House 1F in Nuvema Town (BW2 zone 390) and Accumula Plaza (BW2 zone 397).",
+    "actors": {
+      "rosa": {
+        "zone": 390
+      },
+      "hilbert_mom": {
+        "zone": 390
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "HILBERT_MOM_ACT3_INTRO_TEXT",
+      "speaker": "hilbert_mom",
+      "text": "[HILBERT]'s Mom: Welcome home,\nsweetheart! Oh... oh my![PAGE]I'm so sorry, dear! For a second I\nthought you were [HILBERT]! Wait,[SCROLL]you must be [ROSA]. Bianca called[SCROLL]ahead to say you were coming![PAGE]You're actually in luck. After two\nquiet years, [HILBERT] walked[SCROLL]right through that door last week![PAGE]He packed his heavy coat from his\nroom, said he was following an old[SCROLL]dragon trail, and booked a boat[SCROLL]from Castelia Pier for Olivine.[PAGE]If you hurry back to Castelia Pier\nand charter a boat to Johto, you[SCROLL]can still catch up to him![PAGE]Look at your poor partner, walking\nso far past Pinwheel Forest.[SCROLL]Let me rest your team first."
+    },
+    {
+      "kind": "narration",
+      "key": "HILBERT_MOM_ACT3_LIFT_TEXT",
+      "text": "[HILBERT]'s Mom: There. Much\nbetter! If you find [HILBERT] out[SCROLL]in Johto, tell him dinner's ready.[PAGE]A neighbor's delivery truck is\nheading right back across Skyarrow[SCROLL]Bridge to Castelia City.[PAGE]Would you like a ride straight\nback to Castelia's pier gate?"
+    },
+    {
+      "kind": "narration",
+      "key": "HILBERT_MOM_ACT3_LIFT_YES_TEXT",
+      "text": "[HILBERT]'s Mom: Wonderful! Hop in\nthe cab and travel safe, [ROSA]."
+    },
+    {
+      "kind": "narration",
+      "key": "HILBERT_MOM_ACT3_LIFT_NO_TEXT",
+      "text": "[HILBERT]'s Mom: Take all the time\nyou need around Nuvema Town.[PAGE]Come talk to me whenever you want\na rest or a lift back to Castelia!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "HILBERT_MOM_ACT3_REPEAT_TEXT",
+      "speaker": "hilbert_mom",
+      "text": "[HILBERT]'s Mom: Back already,\n[ROSA]? Let your Pokémon rest a[SCROLL]moment first."
+    },
+    {
+      "kind": "narration",
+      "key": "HILBERT_MOM_ACT3_REPEAT_LIFT_TEXT",
+      "text": "[HILBERT]'s Mom: Would you like a\nlift back to Castelia City's pier?"
+    },
+    {
+      "kind": "narration",
+      "key": "ACCUMULA_ACT3_CALLBACK_TEXT",
+      "text": "Two years ago, a boy from Nuvema\nstood right on this plaza arguing[SCROLL]with a tall man in a green cap.[PAGE]People still talk about how quiet\nthe crowd went when those two[SCROLL]stared each other down."
+    }
+  ]
+}

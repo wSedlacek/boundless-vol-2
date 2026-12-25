@@ -65,7 +65,7 @@ index 15ea3f33e4..5eb95bdade 100644
          break;
      }
 diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
-index df68379f80..3364f0c131 100644
+index df68379f80..6b6e2361eb 100644
 --- a/src/battle/server/server_flow.c
 +++ b/src/battle/server/server_flow.c
 @@ -5,6 +5,7 @@
@@ -104,6 +104,16 @@ index df68379f80..3364f0c131 100644
      s32 change = -(s32)damage;
      if (change != 0) {
          ServerDisplay_SimpleHP(flow, mon, change, TRUE);
+@@ -8697,6 +8705,9 @@ u8 BattleHandler_Faint(BattleServerFlow *handler, BattleHandlerFaintParam *param
+     if (DoesBattleMonExist(&handler->positionPokemon, param->monIndex)) {
+         mon = GetPokemonParam(handler->pokemonCon, param->monIndex);
+         if (!IsFainted(mon) || param->force) {
++            if (vol3_fracture_check_faint_lockout(handler->mainModule, handler->pokemonCon, mon)) {
++                return FALSE;
++            }
+             BattleHandler_SetString(handler, &param->string);
+             ServerControl_FaintPokemon(handler, mon);
+             return TRUE;
 diff --git a/src/battle/server/server_flow_sub.c b/src/battle/server/server_flow_sub.c
 index e276804cca..be97c75e15 100644
 --- a/src/battle/server/server_flow_sub.c
@@ -156,7 +166,7 @@ index 18877c3578..72e87e1163 100644
              work->battleReturnParam.setup = work->setup;
              work->battleReturnParam.gameData = gameData;
 diff --git a/src/field/script/script_command_proc_field.c b/src/field/script/script_command_proc_field.c
-index b1bb0744b7..15995e1542 100644
+index b1bb0744b7..0a9257ae0a 100644
 --- a/src/field/script/script_command_proc_field.c
 +++ b/src/field/script/script_command_proc_field.c
 @@ -33,6 +33,7 @@
@@ -174,12 +184,12 @@ index b1bb0744b7..15995e1542 100644
 -    /* Milestone 3: Post-Game Legacy Box retrieval into PC after BW2 Champion is cleared. */
 -    if (!vol3_is_bw1_era() && EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED)) {
 +    /* Vault #2 fallback retry if PC was full on Return #1 victory, and Vault #1 claim on Hilbert reunion / Post-Game. */
-+    if (!vol3_is_bw1_era() &&
++    if ((!vol3_is_bw1_era() || vol3_save_is_true_ending()) &&
 +        vol3_save_get_campaign_stage() >= VOL3_STAGE_RETURN1_CLEARED &&
 +        vol3_save_is_act2_fracture_vault_active()) {
 +        (void)vol3_fracture_restore_vault2(gameData, param->boxes);
 +    }
-+    if (!vol3_is_bw1_era() &&
++    if ((!vol3_is_bw1_era() || vol3_save_is_true_ending()) &&
 +        (vol3_vault1_is_claimable() || EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED))) {
          (void)vol3_campaign_deposit_legacy_box_to_pc(gameData, param->boxes);
      }

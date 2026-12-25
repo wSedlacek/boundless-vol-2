@@ -736,8 +736,8 @@
         "note": "BW2-exclusive Unova dungeons (Reversal Mountain & Clay Tunnel) and deep sea."
       },
       {
-        "species": "Cresselia & Darkrai / Dialga, Palkia & Giratina / Ultra Beasts, Solgaleo, Lunala & Necrozma",
-        "note": "Act II Strange House, Team Galactic / Distortion World, and Ultra Space quests."
+        "species": "Cresselia & Darkrai / Dialga, Palkia & Giratina",
+        "note": "Act II Strange House and Sinnoh legend encounters (P2 Lab belongs to Genesect)."
       },
       {
         "species": "Chi-Yu (Lentimas) / Hoopa (Relic Passage) / Magearna (Plasma Frigate) / Zacian, Zamazenta & Calyrex / Mewtwo, Shaymin, Mew, Manaphy, Kubfu, Zarude & Eternatus",
@@ -754,12 +754,6 @@
         "species_id": 1015,
         "bw2_zone": 158,
         "bw2_flag": "0x3185"
-      },
-      {
-        "species": "Celebi",
-        "species_id": 251,
-        "bw2_zone": 156,
-        "bw2_flag": "0x3150"
       },
       {
         "species": "Zeraora",
@@ -854,16 +848,8 @@
     ],
     "johto_exclusive": [
       {
-        "species": "Lugia & Ho-Oh / Raikou, Entei & Suicune / Rayquaza & Deoxys / Arceus (Sinjoh Ruins)",
-        "note": "Act III Johto legendary quests and Sinjoh Ruins pinnacle."
-      },
-      {
-        "species": "Xerneas, Yveltal, Volcanion, Zygarde & Eternal Floette / Galarian Birds",
-        "note": "Act III Johto Team Flare and regional legendary encounters."
-      },
-      {
-        "species": "Okidogi, Munkidori, Fezandipiti & Pecharunt / Paradox Beasts & Swords / Koraidon, Miraidon, Chien-Pao & Terapagos",
-        "note": "Act III Johto & Mt. Silver endgame legendary encounters."
+        "species": "Lugia & Ho-Oh / Raikou, Entei & Suicune / Celebi (Ilex Shrine) / Arceus (Sinjoh Ruins)",
+        "note": "Act III Johto legendary quests and Sinjoh Ruins pinnacle (Kanto legends reserved for postgame Kanto)."
       }
     ]
   }

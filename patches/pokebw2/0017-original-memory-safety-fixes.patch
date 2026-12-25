@@ -397,7 +397,7 @@ index fd1de4fff8..02c2963d2c 100644
          GFL_HeapFree(task);
          GFL_TCBRemove(tcb);
 diff --git a/src/battle/view/view_upper_screen.c b/src/battle/view/view_upper_screen.c
-index dfdf78e2ad..502c3b273b 100644
+index 8910075680..76a2eae279 100644
 --- a/src/battle/view/view_upper_screen.c
 +++ b/src/battle/view/view_upper_screen.c
 @@ -2793,7 +2793,7 @@ static void BattleViewUpperScreen_InitGauges(BattleViewUpperScreen *upperScreen)

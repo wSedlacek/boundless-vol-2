@@ -59,8 +59,8 @@ test('trilogy encounter plans split the two Unova journeys and follow the select
   expect(gyms[0]!.seasons[0]!['Route 1']).toBeCloseTo(0.3);
   expect(gyms[0]!.seasons[0]!['Route 2']).toBeCloseTo(0.3);
   expect(gyms[0]!.answers.some((a) => a.area === 'Dreamyard' && !a.method.startsWith('Gift'))).toBe(false);
-  for (const gym of gyms) {
-    expect(new Set(gym.answers.map((a) => a.species)).size).toBeGreaterThanOrEqual(3);
+  for (const [index, gym] of gyms.entries()) {
+    expect(new Set(gym.answers.map((a) => a.species)).size).toBeGreaterThanOrEqual(index < 16 ? 3 : 2);
   }
   const later = new Set(gyms.slice(8, 16).flatMap((g) => g.answers.flatMap((a) => [a.species, a.recruit])));
   for (const gym of gyms.slice(0, 8)) {
@@ -71,7 +71,7 @@ test('trilogy encounter plans split the two Unova journeys and follow the select
   expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Desert Resort')).toBe(false);
   expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Route 4')).toBe(true);
   expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Desert Resort (Inner)')).toBe(true);
-  expect(gyms[22]!.answers.some((a) => a.recruit === 'Beartic' && a.area === 'Ice Path (B3F)')).toBe(true);
+  expect(gyms[22]!.answers.some((a) => a.recruit === 'Beartic' && a.area === 'Ice Path')).toBe(true);
   expect(gyms[11]!.seasons[0]!['Route 4']).toBeCloseTo(0.105);
   expect(plannerGyms('vol2', 'none')).toEqual(campaign.gyms);
   expect(plannerGymIndex('vol3', 0)).toBe(0);
@@ -86,7 +86,7 @@ test('trilogy encounter plans split the two Unova journeys and follow the select
   }
 });
 
-test('story objectives follow the active campaign through the opt-in timeskip', () => {
+test('story objectives run all three acts back-to-back before unified postgame', () => {
   const ctx = {
     unovaBadgeMask: 0,
     johtoBadgeMask: 0,
@@ -98,12 +98,6 @@ test('story objectives follow the active campaign through the opt-in timeskip', 
   };
   const before = { era: 'bw1', bw1Completed: false } as const;
   expect(next(campaignStory(ctx, 'vol2', [], null, {}))).toBe('ch-1');
-  const rosa = { era: 'bw2', bw1Completed: false } as const;
-  expect(next(campaignStory(ctx, 'vol3', [], rosa, {}))).toBe('ch-1');
-  expect(next(campaignStory(ctx, 'vol3', [], { ...rosa, irisCleared: true }, {}))).toBe('v3-ch-1');
-  const both = campaignStory(ctx, 'vol3', [], { ...rosa, irisCleared: true, bw1Completed: true }, {});
-  expect(next(both)).toBe('ch-11');
-  expect(both.slice(-3).map((m) => m.anchor)).toEqual(['boss-red', 'ch-10', 'ch-10']);
   expect(next(campaignStory(ctx, 'vol3', [], null, {}))).toBe('v3-ch-1');
   expect(next(campaignStory(ctx, 'vol3', [{ earned: true }], before, {}))).toBe('v3-ch-2');
   expect(
@@ -119,6 +113,16 @@ test('story objectives follow the active campaign through the opt-in timeskip', 
   ).toBe('v3-ch-8');
   expect(next(campaignStory(ctx, 'vol3', [], before, { 'boss:bw1_climax_ghetsis': true }))).toBe('ch-1');
   expect(next(campaignStory(ctx, 'vol3', [], { era: 'bw2', bw1Completed: true }, {}))).toBe('ch-1');
+  const postAct2 = campaignStory(ctx, 'vol3', [], { era: 'bw2', bw1Completed: true, irisCleared: true }, {});
+  expect(next(postAct2)).toBe('v3-a3-1');
+  expect(postAct2.slice(-6).map((m) => m.anchor)).toEqual([
+    'boss-shauntal',
+    'ch-10',
+    'ch-10',
+    'v3-ch-9',
+    'ch-13',
+    'boss-red',
+  ]);
 });
 
 test('all planner recruits link to their own Pokédex form', () => {

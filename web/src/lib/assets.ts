@@ -922,11 +922,7 @@ function hydrateMissingItemIcons(root: Node): void {
   }
   for (const el of targets) {
     const key = el.getAttribute('data-item-link') ?? '';
-    if (
-      !Object.hasOwn(STATIC_ITEM_ICONS, key) ||
-      el.classList.contains('atlas-pin') ||
-      el.querySelector('img.it-ic, img[data-item]')
-    ) {
+    if (!Object.hasOwn(STATIC_ITEM_ICONS, key) || el.classList.contains('atlas-pin') || el.querySelector('img')) {
       continue;
     }
     const src = ITEM_ICONS[key];

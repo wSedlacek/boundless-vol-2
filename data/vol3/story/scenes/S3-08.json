@@ -1,0 +1,93 @@
+{
+  "scene_id": "S3-08",
+  "title": "Ilex Forest Shrine: Return #1 Departure to Giant Chasm",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1120,
+  "scene_mode": "new",
+  "summary": "Ilex Forest Shrine (z=1120). Talking to the shrine triggers Celebi's time jump back to Giant Chasm (z=604) with the player's Act III team intact and no Poké Ball lockout.",
+  "director_plan": {
+    "backdrop_summary": "Ilex Forest Shrine clearing prepared for Return #1 to Giant Chasm (BW2 zone 1120).",
+    "actors": {
+      "rosa": {
+        "zone": 1120
+      },
+      "hilbert": {
+        "zone": 1120
+      },
+      "n": {
+        "zone": 1120
+      },
+      "colress": {
+        "zone": 1120
+      },
+      "celebi": {
+        "zone": 1120
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_INSCRIPTION_TEXT",
+      "text": "Ilex Forest Shrine...\nThe weathered inscription honors[SCROLL]the forest's protector.[PAGE]It reads: Time answers those who\nreturn to where they stood."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_CELEBI_TEXT",
+      "speaker": "colress",
+      "text": "A faint chime lingers beneath the\ntimber eaves of the shrine.[PAGE]Leaves stir overhead where the\ngreen guardian vanished."
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_RETURN1_NARRATE_TEXT",
+      "text": "Soft emerald light gathers around\nthe wooden shrine."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN1_PROMPT_TEXT",
+      "speaker": "n",
+      "text": "N: Your Johto partners will stand\nbeside you in Giant Chasm.[PAGE]Stop Ghetsis before Kyurem's surge\nseals your team away."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN1_CONFIRM_TEXT",
+      "speaker": "colress",
+      "text": "Step back to Giant Chasm now?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN1_DEPART_TEXT",
+      "speaker": "colress",
+      "text": "Celebi chimes once. Bright light\ncarries you back to Giant Chasm!"
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_RETURN1_NARRATE_HILBERT_TEXT",
+      "text": "Soft emerald light gathers around\nthe wooden shrine."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN1_PROMPT_HILBERT_TEXT",
+      "speaker": "n",
+      "text": "N: Only [ROSA] stood in Giant\nChasm. The Johto partners will[SCROLL]stand beside her there.[PAGE]She has to stop Ghetsis before\nKyurem's surge seals her team."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN1_CONFIRM_HILBERT_TEXT",
+      "speaker": "colress",
+      "text": "Send [ROSA] back to Giant Chasm?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN1_DEPART_HILBERT_TEXT",
+      "speaker": "colress",
+      "text": "Emerald light gathers around the\nweathered shrine.[PAGE]Celebi chimes once, carrying\n[ROSA] back to Giant Chasm!"
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_WAIT_TEXT",
+      "text": "Celebi drifts back into the boughs\nand waits until you are ready."
+    }
+  ]
+}

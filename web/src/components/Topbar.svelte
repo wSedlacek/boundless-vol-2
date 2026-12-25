@@ -415,7 +415,7 @@
           class="topbar-brand masthead-wordmark"
           data-no-press
           title={appState.edition === 'vol3'
-            ? 'Boundless Black 2 Vol. III Trilogy · Back to Top of Strategy Guide'
+            ? 'Boundless Black & White 2 Vol. III Trilogy · Back to Top of Strategy Guide'
             : 'Boundless Black 2 Vol. II · Back to Top of Strategy Guide'}
           onclick={goGuideTop}
         >

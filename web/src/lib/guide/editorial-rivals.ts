@@ -198,7 +198,7 @@ function buildStarterPickerGateHtml(data: ExtractedRivalCard): string {
     .join('');
 
   return (
-    '<div class="v2-starter-gate [grid-area:stack] z-20 bg-background flex flex-col items-center justify-center p-5 sm:p-6 gap-4 text-center" data-v2-starter-gate="1">' +
+    '<div class="v2-starter-gate col-start-1 row-start-1 z-20 bg-background flex flex-col items-center justify-center p-5 sm:p-6 gap-4 text-center" data-v2-starter-gate="1">' +
     '<div class="flex flex-col items-center gap-1.5 max-w-[46ch]">' +
     `<span class="font-mono text-[9px] font-bold uppercase tracking-[0.14em] text-milestone-fg">SELECT YOUR STARTER · ${esc(data.displayTitle.toUpperCase())}</span>` +
     '<h3 class="m-0 [font-family:var(--font-display)] text-[22px] sm:text-[26px] font-extrabold tracking-[-0.025em] leading-[1.1] text-foreground">Which starter did you pick?</h3>' +
@@ -1606,8 +1606,8 @@ export function renderRivalSpreadV2(
 
   const isStarterLocked = hasStarterSwitch && chosenStarter === null;
   const stageBodyCls = isStarterLocked
-    ? 'v2-rival-stage-body [grid-area:stack] flex flex-col invisible pointer-events-none select-none'
-    : 'v2-rival-stage-body [grid-area:stack] flex flex-col';
+    ? 'v2-rival-stage-body col-start-1 row-start-1 min-w-0 flex flex-col invisible pointer-events-none select-none'
+    : 'v2-rival-stage-body col-start-1 row-start-1 min-w-0 flex flex-col';
   const stageBodyAria = isStarterLocked ? ' aria-hidden="true"' : '';
   const starterGateHtml = hasStarterSwitch ? buildStarterPickerGateHtml(data) : '';
 
@@ -1616,7 +1616,7 @@ export function renderRivalSpreadV2(
   wrapper.className = 'v2-rival-shell';
   wrapper.innerHTML =
     battleHeader(data.displayTitle, data.kickerLead, data.kickerSub, starterSegHtml + dossierBtnHtml, 'rival') +
-    '<div class="v2-rival-stack grid [grid-template-areas:\'stack\'] relative">' +
+    '<div class="v2-rival-stack grid grid-cols-1 relative">' +
     `<div class="${stageBodyCls}" data-v2-rival-stage-body="1"${stageBodyAria}>` +
     '<section class="v2-arena">' +
     '<div class="v2-arena-left-bg" aria-hidden="true"></div>' +

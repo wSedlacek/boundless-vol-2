@@ -949,7 +949,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Stealth Rock / Struggle Bug escalation (Mega Scolipede Ace)",
             "roster": [
                 mon("Dwebble", 23, "Berry Juice", ["Stealth Rock", "Rock Blast", "Bug Bite", "Struggle Bug"], 1, iv=170),
-                mon("Swadloon", 24, "Eviolite", ["String Shot", "Razor Leaf", "Struggle Bug", "Protect"], 3, iv=170),
+                mon("Ribombee", 24, "Focus Sash", ["Pollen Puff", "Draining Kiss", "Struggle Bug", "Stun Spore"], 1, iv=175),
                 mon("Leavanny", 24, "Occa Berry", ["Razor Leaf", "Struggle Bug", "Aerial Ace", "Swords Dance"], 2, iv=185),
                 mon("Scolipede", 26, "Scolipite", ["Bug Bite", "Venoshock", "Bulldoze", "Protect"], 3, iv=200),
             ],
@@ -960,7 +960,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Encore, burns and Hex (Mega Manectric Ace)",
             "roster": [
                 mon("Emolga", 28, "Charti Berry", ["Thunder Wave", "Acrobatics", "Encore", "Light Screen"], 3, iv=185),
-                mon("Rotom", 29, "Sitrus Berry", ["Discharge", "Hex", "Will-O-Wisp", "Confuse Ray"], 1, iv=195),
+                mon("Toxtricity", 29, "Sitrus Berry", ["Overdrive", "Sludge Bomb", "Volt Switch", "Snarl"], 1, iv=195),
                 mon("Zebstrika", 29, "Shuca Berry", ["Pursuit", "Flame Charge", "Spark", "Quick Attack"], 1, iv=195),
                 mon("Manectric", 31, "Manectite", ["Thunder Wave", "Thunderbolt", "Flamethrower", "Snarl"], 2, iv=215),
             ],
@@ -971,7 +971,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Reflect & Trick Room Ground wallbreaking (Mega Camerupt Ace)",
             "roster": [
                 mon("Krokorok", 33, "Focus Sash", ["Taunt", "Crunch", "Bulldoze", "Rock Tomb"], 1, iv=200),
-                mon("Palpitoad", 34, "Rindo Berry", ["Scald", "Earth Power", "Sludge Wave", "Protect"], 3, iv=200),
+                mon("Mudsdale", 34, "Sitrus Berry", ["High Horsepower", "Body Press", "Heavy Slam", "Rock Slide"], 1, iv=205),
                 mon("Claydol", 34, "Light Clay", ["Trick Room", "Earth Power", "Psyshock", "Reflect"], 1, iv=205),
                 mon("Excadrill", 35, "Soft Sand", ["Drill Run", "Iron Head", "Rock Slide", "Swords Dance"], 1, iv=215),
                 mon("Camerupt", 36, "Cameruptite", ["Earth Power", "Lava Plume", "Flash Cannon", "AncientPower"], 2, iv=225),
@@ -983,7 +983,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Item removal, Spikes and Acrobatics (Mega Aerodactyl Ace)",
             "roster": [
                 mon("Swoobat", 38, "Focus Sash", ["Knock Off", "Air Slash", "Psychic", "Taunt"], 3, iv=205),
-                mon("Swanna", 39, "Wacan Berry", ["Scald", "Hurricane", "Ice Beam", "Roost"], 3, iv=210),
+                mon("Talonflame", 39, "Charti Berry", ["Acrobatics", "Flame Charge", "U-turn", "Roost"], 1, iv=215),
                 mon("Archeops", 39, "Flying Gem", ["Acrobatics", "Rock Slide", "U-turn", "Crunch"], 1, iv=215),
                 mon("Skarmory", 40, "Rocky Helmet", ["Spikes", "Brave Bird", "Iron Head", "Roost"], 2, iv=215),
                 mon("Aerodactyl", 41, "Aerodactylite", ["Stone Edge", "Aerial Ace", "Crunch", "Fire Fang"], 1, iv=230),
@@ -995,7 +995,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Reflect / Freeze-Dry & Blizzard speed traps (Mega Froslass Ace)",
             "roster": [
                 mon("Vanilluxe", 42, "Icy Rock", ["Blizzard", "Freeze-Dry", "Flash Cannon", "Mirror Coat"], 2, iv=215),
-                mon("Cryogonal", 43, "Light Clay", ["Freeze-Dry", "Flash Cannon", "Reflect", "Recover"], 1, iv=220),
+                mon("Cetitan", 43, "Sitrus Berry", ["Ice Spinner", "Liquidation", "Earthquake", "Ice Shard"], 2, iv=225),
                 mon("Weavile", 43, "Focus Sash", ["Icicle Crash", "Night Slash", "Ice Shard", "Low Kick"], 1, iv=225),
                 mon("Beartic", 44, "Sitrus Berry", ["Icicle Crash", "Superpower", "Aqua Jet", "Swords Dance"], 2, iv=225),
                 mon("Froslass", 45, "Froslassite", ["Blizzard", "Shadow Ball", "Thunderbolt", "Destiny Bond"], 3, iv=235),
@@ -1008,7 +1008,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Druddigon", 46, "Rocky Helmet", ["Stealth Rock", "Dragon Claw", "Sucker Punch", "Glare"], 1, iv=225),
                 mon("Flygon", 47, "Yache Berry", ["Earthquake", "Dragon Claw", "U-turn", "Rock Slide"], 1, iv=225),
-                mon("Kingdra", 47, "Scope Lens", ["Surf", "Dragon Pulse", "Ice Beam", "Focus Energy"], 2, iv=230),
+                mon("Archaludon", 47, "Assault Vest", ["Flash Cannon", "Dragon Pulse", "Body Press", "Thunderbolt"], 1, iv=230),
                 mon("Hydreigon", 48, "Haban Berry", ["Dark Pulse", "Dragon Pulse", "Flamethrower", "Flash Cannon"], 1, iv=235),
                 mon("Haxorus", 48, "Lum Berry", ["Dragon Tail", "Outrage", "Earthquake", "Poison Jab"], 2, iv=235),
                 mon("Ampharos", 49, "Ampharosite", ["Dragon Pulse", "Thunderbolt", "Power Gem", "Focus Blast"], 1, iv=245),
@@ -1020,7 +1020,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Druddigon", 46, "Rocky Helmet", ["Stealth Rock", "Dragon Claw", "Sucker Punch", "Glare"], 1, iv=225),
                 mon("Altaria", 47, "Yache Berry", ["Dragon Pulse", "Moonblast", "Flamethrower", "Roost"], 1, iv=225),
-                mon("Flygon", 47, "Life Orb", ["Earthquake", "Dragon Claw", "U-turn", "Rock Slide"], 1, iv=230),
+                mon("Goodra", 47, "Assault Vest", ["Dragon Pulse", "Flamethrower", "Thunderbolt", "Sludge Bomb"], 1, iv=230),
                 mon("Hydreigon", 48, "Haban Berry", ["Dark Pulse", "Dragon Pulse", "Flamethrower", "Flash Cannon"], 1, iv=235),
                 mon("Haxorus", 48, "Lum Berry", ["Dragon Tail", "Outrage", "Earthquake", "Poison Jab"], 2, iv=235),
                 mon("Ampharos", 49, "Ampharosite", ["Dragon Pulse", "Thunderbolt", "Power Gem", "Focus Blast"], 1, iv=245),
@@ -1033,7 +1033,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Cofagrigus", 54, "Leftovers", ["Will-O-Wisp", "Hex", "Body Press", "Protect"], 1, iv=240),
                 mon("Jellicent", 54, "Sitrus Berry", ["Scald", "Shadow Ball", "Ice Beam", "Recover"], 1, iv=240),
-                mon("Drifblim", 55, "Sitrus Berry", ["Calm Mind", "Shadow Ball", "Air Slash", "Will-O-Wisp"], 2, iv=240),
+                mon("Ceruledge", 55, "Focus Sash", ["Bitter Blade", "Shadow Claw", "Close Combat", "Shadow Sneak"], 1, iv=245),
                 mon("Chandelure", 55, "Choice Scarf", ["Shadow Ball", "Fire Blast", "Energy Ball", "Trick"], 1, iv=245),
                 mon("Golurk", 56, "Golurkite", ["Poltergeist", "Earthquake", "Ice Punch", "Drain Punch"], 1, iv=250),
             ],
@@ -1045,7 +1045,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
                 mon("Liepard", 54, "Focus Sash", ["Fake Out", "Foul Play", "Thunder Wave", "U-turn"], 3, iv=240),
                 mon("Scrafty", 54, "Lum Berry", ["Dragon Dance", "Drain Punch", "Crunch", "Ice Punch"], 3, iv=240),
                 mon("Krookodile", 55, "Choice Scarf", ["Earthquake", "Crunch", "Stone Edge", "Close Combat"], 1, iv=245),
-                mon("Bisharp", 55, "Life Orb", ["Swords Dance", "Sucker Punch", "Iron Head", "Low Kick"], 1, iv=245),
+                mon("Kingambit", 55, "Life Orb", ["Swords Dance", "Kowtow Cleave", "Sucker Punch", "Iron Head"], 1, iv=245),
                 mon("Sharpedo", 56, "Sharpedonite", ["Protect", "Waterfall", "Crunch", "Ice Fang"], 3, iv=250),
             ],
         },
@@ -1054,7 +1054,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Storm Throw and priority Fighting sweeper (Mega Gallade Ace)",
             "roster": [
                 mon("Throh", 54, "Leftovers", ["Bulk Up", "Storm Throw", "Knock Off", "Stone Edge"], 1, iv=240),
-                mon("Sawk", 54, "Focus Sash", ["Close Combat", "Stone Edge", "Poison Jab", "Knock Off"], 1, iv=240),
+                mon("Annihilape", 54, "Leftovers", ["Bulk Up", "Rage Fist", "Drain Punch", "Taunt"], 1, iv=245),
                 mon("Mienshao", 55, "Life Orb", ["Fake Out", "Hi Jump Kick", "U-turn", "Stone Edge"], 2, iv=245),
                 mon("Conkeldurr", 55, "Flame Orb", ["Drain Punch", "Mach Punch", "Knock Off", "Ice Punch"], 1, iv=245),
                 mon("Gallade", 56, "Galladite", ["Swords Dance", "Close Combat", "Psycho Cut", "Shadow Sneak"], 3, iv=250),
@@ -1067,7 +1067,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
                 mon("Musharna", 54, "Leftovers", ["Trick Room", "Psyshock", "Moonblast", "Moonlight"], 2, iv=240),
                 mon("Reuniclus", 54, "Life Orb", ["Psychic", "Focus Blast", "Shadow Ball", "Recover"], 2, iv=240),
                 mon("Sigilyph", 55, "Flame Orb", ["Cosmic Power", "Stored Power", "Air Slash", "Roost"], 2, iv=245),
-                mon("Gothitelle", 55, "Choice Specs", ["Psychic", "Thunderbolt", "Energy Ball", "Shadow Ball"], 2, iv=245),
+                mon("Hatterene", 55, "Leftovers", ["Calm Mind", "Psyshock", "Dazzling Gleam", "Mystical Fire"], 1, iv=245),
                 mon("Audino", 56, "Audinite", ["Protect", "Dazzling Gleam", "Flamethrower", "Wish"], 2, iv=250),
             ],
         },
@@ -1102,9 +1102,9 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Act I Final Exam: Toxic and Hex into Mega Tyranitar Ace",
             "roster": [
                 mon("Cofagrigus", 57, "Leftovers", ["Toxic", "Hex", "Protect", "Body Press"], 1, iv=255),
-                mon("Bouffalant", 57, "Choice Band", ["Head Charge", "Earthquake", "Wild Charge", "Megahorn"], 1, iv=255),
+                mon("Ursaluna", 57, "Flame Orb", ["Headlong Rush", "Facade", "Drain Punch", "Protect"], 1, iv=255),
                 mon("Seismitoad", 57, "Sitrus Berry", ["Stealth Rock", "Scald", "Earth Power", "Sludge Wave"], 3, iv=255),
-                mon("Bisharp", 58, "Focus Sash", ["Swords Dance", "Sucker Punch", "Iron Head", "Low Kick"], 1, iv=255),
+                mon("Kingambit", 58, "Focus Sash", ["Swords Dance", "Kowtow Cleave", "Sucker Punch", "Iron Head"], 1, iv=255),
                 mon("Eelektross", 58, "Expert Belt", ["Thunderbolt", "Flamethrower", "Giga Drain", "Drain Punch"], 1, iv=255),
                 mon("Tyranitar", 59, "Tyranitarite", ["Dragon Dance", "Crunch", "Stone Edge", "Earthquake"], 1, iv=255),
             ],
@@ -1117,7 +1117,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
                 mon("Cofagrigus", 72, "Leftovers", ["Will-O-Wisp", "Hex", "Body Press", "Pain Split"], 1, iv=255),
                 mon("Jellicent", 72, "Sitrus Berry", ["Scald", "Shadow Ball", "Ice Beam", "Recover"], 1, iv=255),
                 mon("Froslass", 73, "Focus Sash", ["Blizzard", "Shadow Ball", "Thunderbolt", "Spikes"], 3, iv=255),
-                mon("Drifblim", 73, "Sitrus Berry", ["Calm Mind", "Shadow Ball", "Air Slash", "Will-O-Wisp"], 2, iv=255),
+                mon("Ceruledge", 73, "Focus Sash", ["Bitter Blade", "Shadow Claw", "Close Combat", "Shadow Sneak"], 1, iv=255),
                 mon("Chandelure", 73, "Choice Scarf", ["Shadow Ball", "Fire Blast", "Energy Ball", "Trick"], 1, iv=255),
                 mon("Golurk", 74, "Golurkite", ["Poltergeist", "Earthquake", "Ice Punch", "Drain Punch"], 1, iv=255),
             ],
@@ -1128,7 +1128,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Breloom", 72, "Focus Sash", ["Spore", "Bullet Seed", "Mach Punch", "Rock Tomb"], 3, iv=255),
                 mon("Throh", 72, "Leftovers", ["Bulk Up", "Storm Throw", "Knock Off", "Stone Edge"], 1, iv=255),
-                mon("Sawk", 73, "Choice Band", ["Close Combat", "Stone Edge", "Poison Jab", "Knock Off"], 1, iv=255),
+                mon("Annihilape", 73, "Leftovers", ["Bulk Up", "Rage Fist", "Drain Punch", "Taunt"], 1, iv=255),
                 mon("Toxicroak", 73, "Life Orb", ["Swords Dance", "Drain Punch", "Gunk Shot", "Sucker Punch"], 2, iv=255),
                 mon("Conkeldurr", 73, "Flame Orb", ["Drain Punch", "Mach Punch", "Knock Off", "Ice Punch"], 1, iv=255),
                 mon("Gallade", 74, "Galladite", ["Swords Dance", "Close Combat", "Psycho Cut", "Shadow Sneak"], 3, iv=255),
@@ -1140,9 +1140,9 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Liepard", 72, "Focus Sash", ["Fake Out", "Foul Play", "Thunder Wave", "U-turn"], 3, iv=255),
                 mon("Scrafty", 72, "Lum Berry", ["Dragon Dance", "Drain Punch", "Crunch", "Ice Punch"], 3, iv=255),
-                mon("Drapion", 73, "Scope Lens", ["Cross Poison", "Night Slash", "Earthquake", "Swords Dance"], 2, iv=255),
+                mon("Grimmsnarl", 73, "Light Clay", ["Spirit Break", "Sucker Punch", "Reflect", "Light Screen"], 1, iv=255),
                 mon("Krookodile", 73, "Choice Scarf", ["Earthquake", "Crunch", "Stone Edge", "Close Combat"], 1, iv=255),
-                mon("Bisharp", 73, "Life Orb", ["Swords Dance", "Sucker Punch", "Iron Head", "Low Kick"], 1, iv=255),
+                mon("Kingambit", 73, "Life Orb", ["Swords Dance", "Kowtow Cleave", "Sucker Punch", "Iron Head"], 1, iv=255),
                 mon("Sharpedo", 74, "Sharpedonite", ["Protect", "Waterfall", "Crunch", "Ice Fang"], 3, iv=255),
             ],
         },
@@ -1152,7 +1152,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Musharna", 72, "Leftovers", ["Calm Mind", "Psyshock", "Moonblast", "Moonlight"], 2, iv=255),
                 mon("Sigilyph", 72, "Flame Orb", ["Cosmic Power", "Stored Power", "Air Slash", "Roost"], 2, iv=255),
-                mon("Bronzong", 73, "Light Clay", ["Stealth Rock", "Gyro Ball", "Earthquake", "Reflect"], 1, iv=255),
+                mon("Armarouge", 73, "Focus Sash", ["Armor Cannon", "Psyshock", "Energy Ball", "Calm Mind"], 1, iv=255),
                 mon("Reuniclus", 73, "Life Orb", ["Psychic", "Focus Blast", "Shadow Ball", "Recover"], 2, iv=255),
                 mon("Metagross", 73, "Assault Vest", ["Meteor Mash", "Zen Headbutt", "Earthquake", "Bullet Punch"], 1, iv=255),
                 mon("Audino", 74, "Audinite", ["Calm Mind", "Dazzling Gleam", "Flamethrower", "Wish"], 2, iv=255),
@@ -1164,7 +1164,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Accelgor", 74, "Focus Sash", ["Bug Buzz", "Focus Blast", "Energy Ball", "Encore"], 3, iv=255),
                 mon("Bouffalant", 74, "Choice Band", ["Head Charge", "Earthquake", "Wild Charge", "Megahorn"], 1, iv=255),
-                mon("Druddigon", 75, "Rocky Helmet", ["Outrage", "Earthquake", "Sucker Punch", "Glare"], 1, iv=255),
+                mon("Baxcalibur", 75, "NeverMeltIce", ["Icicle Crash", "Glaive Rush", "Earthquake", "Ice Shard"], 1, iv=255),
                 mon("Vanilluxe", 75, "Choice Specs", ["Blizzard", "Freeze-Dry", "Flash Cannon", "Signal Beam"], 2, iv=255),
                 mon("Escavalier", 75, "Assault Vest", ["Megahorn", "Iron Head", "Drill Run", "Knock Off"], 3, iv=255),
                 mon("Volcarona", 76, "Lum Berry", ["Quiver Dance", "Fiery Dance", "Bug Buzz", "Giga Drain"], 1, iv=255),

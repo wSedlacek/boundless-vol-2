@@ -120,6 +120,9 @@ def _personal_index_to_species_form(n016_files: list[bytes]) -> dict[int, tuple[
         mapping[sid] = (sid, 0)
         form_base = struct.unpack_from("<H", raw, 28)[0]
         form_cnt = raw[32]
+        # Skip Base BB2's dummy container slot (sid=709, form_cnt=231) whose form table spans Gen 9/Hisui species IDs.
+        if sid == 709 or form_cnt > 35:
+            continue
         if form_base > sid and form_cnt > 1:
             for fm in range(1, form_cnt):
                 idx = form_base + fm - 1
@@ -164,6 +167,88 @@ def build_reverse_evolution_map(
     return pre_evo
 
 
+# Deterministic type-matched non-starter, non-pseudo base-stage pool (BST <= 360) for early-route
+# high-BST / Paradox / Legendary single-stage species that cannot de-evolve below Lv 25.
+EARLY_BASE_POOL_BY_TYPE: dict[int, tuple[int, ...]] = {
+    0: (506, 504, 725, 16),   # Normal: Lillipup, Patrat, Skwovet, Pidgey
+    1: (532, 296, 56, 66),    # Fighting: Timburr, Makuhita, Mankey, Machop
+    2: (519, 755, 396, 16),   # Flying: Pidove, Rookidee, Starly, Pidgey
+    3: (543, 23, 88, 109),    # Poison: Venipede, Ekans, Grimer, Koffing
+    4: (529, 194, 104, 551),  # Ground: Drilbur, Wooper, Cubone, Sandile
+    5: (524, 74, 798, 723),   # Rock: Roggenrola, Geodude, Nacli, Rockruff
+    6: (540, 595, 739, 543),  # Bug: Sewaddle, Joltik, Dewpider, Venipede
+    7: (607, 355, 92, 353),   # Ghost: Litwick, Duskull, Gastly, Shuppet
+    8: (304, 81, 436, 599),   # Steel: Aron, Magnemite, Bronzor, Klink
+    9: (58, 228, 37, 322),    # Fire: Growlithe, Houndour, Vulpix, Numel
+    10: (60, 535, 116, 341),  # Water: Poliwag, Tympole, Horsea, Corphish
+    11: (548, 285, 546, 273), # Grass: Petilil, Shroomish, Cottonee, Seedot
+    12: (730, 522, 179, 773), # Electric: Pawmi, Blitzle, Mareep, Yamper
+    13: (517, 63, 867, 280),  # Psychic: Munna, Abra, Espurr, Ralts
+    14: (363, 220, 361, 582), # Ice: Spheal, Swinub, Snorunt, Vanillite
+    15: (843, 610, 882, 333), # Dragon: Noibat, Axew, Applin, Swablu
+    16: (509, 261, 570, 551), # Dark: Purrloin, Poochyena, Zorua, Sandile
+    17: (764, 175, 280, 546), # Fairy: Fidough, Togepi, Ralts, Cottonee
+}
+
+# Type-matched non-legendary evolved pool for replacing Legendaries/Paradoxes on mid/late route trainers (Lv >= 40).
+LATE_NON_LEGENDARY_POOL_BY_TYPE: dict[int, tuple[int, ...]] = {
+    0: (508, 143, 398, 18),   # Normal: Stoutland, Snorlax, Staraptor, Pidgeot
+    1: (534, 297, 68, 448),   # Fighting: Conkeldurr, Hariyama, Machamp, Lucario
+    2: (398, 469, 430, 169),  # Flying: Staraptor, Yanmega, Honchkrow, Crobat
+    3: (545, 169, 454, 110),  # Poison: Scolipede, Crobat, Toxicroak, Weezing
+    4: (530, 330, 553, 472),  # Ground: Excadrill, Flygon, Krookodile, Gliscor
+    5: (526, 208, 464, 227),  # Rock: Gigalith, Steelix, Rhyperior, Skarmory
+    6: (545, 596, 212, 214),  # Bug: Scolipede, Galvantula, Scizor, Heracross
+    7: (609, 429, 94, 477),   # Ghost: Chandelure, Mismagius, Gengar, Dusknoir
+    8: (462, 212, 208, 306),  # Steel: Magnezone, Scizor, Steelix, Aggron
+    9: (59, 229, 609, 323),   # Fire: Arcanine, Houndoom, Chandelure, Camerupt
+    10: (130, 230, 342, 537), # Water: Gyarados, Kingdra, Crawdaunt, Seismitoad
+    11: (549, 286, 407, 465), # Grass: Lilligant, Breloom, Roserade, Tangrowth
+    12: (604, 462, 181, 466), # Electric: Eelektross, Magnezone, Ampharos, Electivire
+    13: (65, 282, 475, 579),  # Psychic: Alakazam, Gardevoir, Gallade, Reuniclus
+    14: (473, 461, 478, 365), # Ice: Mamoswine, Weavile, Froslass, Walrein
+    15: (330, 612, 230, 844), # Dragon: Flygon, Haxorus, Kingdra, Noivern
+    16: (553, 461, 229, 430), # Dark: Krookodile, Weavile, Houndoom, Honchkrow
+    17: (282, 468, 184, 36),  # Fairy: Gardevoir, Togekiss, Azumarill, Clefable
+}
+
+# Fallback Legendary/Mythical/Paradox IDs always banned from regular Act III route/gym trainers even in ROM-free tests.
+DEFAULT_BANNED_ROUTE_SPECIES_IDS: frozenset[int] = frozenset({
+    144, 145, 146, 150, 151,
+    243, 244, 245, 249, 250, 251,
+    377, 378, 379, 380, 381, 382, 383, 384, 385, 386,
+    480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493,
+    494, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649,
+    1069,  # Kubfu
+})
+
+_PARADOX_NAMES = frozenset({
+    "Great Tusk", "ScreamTail", "BruteBonnt", "FluttrMane", "SlithrWing", "SandyShcks",
+    "RoarngMoon", "WalkingWak", "GougingFir", "RagingBolt",
+    "IronTreads", "IronBundle", "Iron Hands", "IronJuglis", "Iron Moth", "IronThorns",
+    "IronValint", "IronLeaves", "IronBouldr", "Iron Crown",
+})
+
+
+def build_banned_route_species_ids(lookup: BB2Lookup) -> frozenset[int]:
+    """Return every Legendary, Mythical, Ultra Beast, and Paradox species ID in the ROM."""
+    manifest_path = ROOT / "data" / "vol3" / "trilogy_dex_manifest.json"
+    banned_names = set(_PARADOX_NAMES)
+    if manifest_path.is_file():
+        dm = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for key in ("legendary_and_mythical_acts", "gen6_to_9_legendary_shrines"):
+            val = dm.get(key, {})
+            if isinstance(val, dict):
+                banned_names.update(val.keys())
+            elif isinstance(val, list):
+                banned_names.update(str(x) for x in val)
+    out = set(DEFAULT_BANNED_ROUTE_SPECIES_IDS)
+    for idx, nm in enumerate(lookup.species_names):
+        if nm in banned_names:
+            out.add(idx)
+    return frozenset(out)
+
+
 def deevolve_species_for_level(
     species_id: int,
     form: int,
@@ -175,6 +260,8 @@ def deevolve_species_for_level(
     visited = {(sp, fm)}
     for _ in range(4):
         parent = pre_evo.get((sp, fm))
+        if parent is None and fm != 0:
+            parent = pre_evo.get((sp, 0))
         if parent is None:
             break
         src_sp, src_form, threshold = parent
@@ -184,6 +271,37 @@ def deevolve_species_for_level(
             break
         visited.add((src_sp, src_form))
         sp, fm = src_sp, src_form
+    return sp, fm
+
+
+def _downtier_high_bst_early_species(
+    sp: int,
+    fm: int,
+    level: int,
+    n016: ndspy.narc.NARC,
+    sp_stats: dict[int, Stats],
+    seed: int,
+    banned_species: frozenset[int] = DEFAULT_BANNED_ROUTE_SPECIES_IDS,
+) -> tuple[int, int]:
+    """Ban Legendaries/Mythicals/Paradoxes at any Act III route level, and downtier early high-BST mons."""
+    force_swap = sp in banned_species
+    if not force_swap and (level > 25 or len(n016.files) < 1000):
+        return sp, fm
+    bst_cap = 380 if level <= 15 else 440
+    try:
+        p_idx = personal_index_for(n016, sp, fm)
+    except (IndexError, ValueError):
+        p_idx = sp
+    stats = sp_stats.get(p_idx) or sp_stats.get(sp)
+    if not force_swap and (not stats or sum(stats) < bst_cap):
+        return sp, fm
+    pdata = read_personal(bytes(n016.files[p_idx])) if p_idx < len(n016.files) else None
+    type_id = int(pdata["type1"]) if pdata else 0
+    pool_map = LATE_NON_LEGENDARY_POOL_BY_TYPE if level >= 40 else EARLY_BASE_POOL_BY_TYPE
+    pool = pool_map.get(type_id, pool_map[0])
+    chosen = pool[seed % len(pool)]
+    if chosen < len(n016.files):
+        return chosen, 0
     return sp, fm
 
 
@@ -326,6 +444,8 @@ def scale_route_trainer_binary(
     n018_files: list[bytes],
     moves_files: list[bytes],
     sp_stats: dict[int, Stats],
+    tid_seed: int = 0,
+    banned_species: frozenset[int] = DEFAULT_BANNED_ROUTE_SPECIES_IDS,
 ) -> tuple[bytes, bytes, list[tuple[int, int]], list[set[int]], int]:
     """Scale levels, de-evolve over-leveled species, and rebuild level-legal moves."""
     if len(trdata) < 4:
@@ -336,6 +456,15 @@ def scale_route_trainer_binary(
     stride = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt)
     if stride is None or count == 0 or len(trpoke) < count * stride:
         return bytes(out_d), trpoke, [], [], 0
+
+    # Cap party sizes on early Act III Prologue routes (Lv <= 15) so starting at Lv 5 feels authentic.
+    if split_cap <= 18 and target_max <= 15:
+        max_party = 2 if target_max <= 10 else 3
+        if out_d[2] == 1:  # Double battle requires >= 2 mons
+            max_party = max(2, max_party)
+        if count > max_party:
+            count = max_party
+            out_d[3] = count
 
     orig_levels = [
         struct.unpack_from("<H", trpoke, i * stride + 2)[0]
@@ -364,6 +493,9 @@ def scale_route_trainer_binary(
         is_ace = i == count - 1
 
         sp, fm = deevolve_species_for_level(orig_sp, orig_fm, new_lv, pre_evo)
+        sp, fm = _downtier_high_bst_early_species(
+            sp, fm, new_lv, n016, sp_stats, tid_seed + i, banned_species=banned_species
+        )
         if (sp, fm) != (orig_sp, orig_fm):
             deevolved_count += 1
             ab_byte = _clamp_ability_byte(ab_byte, sp, fm, n016)
@@ -502,6 +634,7 @@ def apply_johto_option_a_trainers(
 
     sp_stats = personal_stats(n016.files)
     pre_evo = build_reverse_evolution_map(n016.files, n019.files)
+    banned_route_species = build_banned_route_species_ids(lookup)
 
     has_tr3d = len(trp_files) > 0 and bytes(trp_files[-1]).startswith(b"TR3D")
     tr3d_buf = bytearray(trp_files[-1]) if has_tr3d else None
@@ -628,8 +761,25 @@ def apply_johto_option_a_trainers(
                 out_of_band.append(f"Rival {rival['name']} ({tid}) species {sp} over-evolved for Lv {lv}")
 
         if tr3d_buf is not None:
-            blk = build_tr3d_trainer_block(sp_stats, mons, is_boss=True, is_johto_boss=False, categories=cats)
-            write_tr3d(tid, blk)
+            blk = bytearray(
+                build_tr3d_trainer_block(sp_stats, mons, is_boss=True, is_johto_boss=False, categories=cats)
+            )
+            ch_src = tr3d_challenge_source(tid) or int(rival.get("challenge_party_id", 0))
+            if ch_src and rival.get("challenge_pokemon"):
+                ensure_trainer_slot(ch_src)
+                ch_hdr, ch_party, ch_mons, ch_cats = _encode_curated_trainer(
+                    trd_files[tid], rival, rival["challenge_pokemon"], lookup, n016, n021.files
+                )
+                trd_files[ch_src] = ch_hdr
+                trp_files[ch_src] = ch_party
+                alt_blk = build_tr3d_trainer_block(
+                    sp_stats, ch_mons, is_boss=True, is_johto_boss=False, categories=ch_cats
+                )
+                write_tr3d(ch_src, alt_blk)
+                blk[192:] = alt_blk[192:]
+                struct.pack_into("<H", blk, 206, ch_src)
+                challenge_updated += 1
+            write_tr3d(tid, bytes(blk))
 
         rival_summaries.append({
             "id": tid,
@@ -669,14 +819,32 @@ def apply_johto_option_a_trainers(
             trainer_name_overrides[tid] = str(sboss["trainer_name"])
 
         if tr3d_buf is not None:
-            blk = build_tr3d_trainer_block(
-                sp_stats,
-                mons,
-                is_boss=bool(sboss.get("is_boss", True)),
-                is_johto_boss=False,
-                categories=cats,
+            is_b = bool(sboss.get("is_boss", True))
+            blk = bytearray(
+                build_tr3d_trainer_block(
+                    sp_stats,
+                    mons,
+                    is_boss=is_b,
+                    is_johto_boss=False,
+                    categories=cats,
+                )
             )
-            write_tr3d(tid, blk)
+            ch_src = tr3d_challenge_source(tid) or int(sboss.get("challenge_party_id", 0))
+            if ch_src and sboss.get("challenge_pokemon"):
+                ensure_trainer_slot(ch_src)
+                ch_hdr, ch_party, ch_mons, ch_cats = _encode_curated_trainer(
+                    trd_files[tid], sboss, sboss["challenge_pokemon"], lookup, n016, n021.files
+                )
+                trd_files[ch_src] = ch_hdr
+                trp_files[ch_src] = ch_party
+                alt_blk = build_tr3d_trainer_block(
+                    sp_stats, ch_mons, is_boss=is_b, is_johto_boss=False, categories=ch_cats
+                )
+                write_tr3d(ch_src, alt_blk)
+                blk[192:] = alt_blk[192:]
+                struct.pack_into("<H", blk, 206, ch_src)
+                challenge_updated += 1
+            write_tr3d(tid, bytes(blk))
 
         story_boss_summaries.append({
             "id": tid,
@@ -720,6 +888,8 @@ def apply_johto_option_a_trainers(
                 n018_files=n018.files,
                 moves_files=n021.files,
                 sp_stats=sp_stats,
+                tid_seed=tid,
+                banned_species=banned_route_species,
             )
             trd_files[tid] = new_d
             trp_files[tid] = new_p
@@ -757,6 +927,7 @@ def apply_johto_option_a_trainers(
                         n018_files=n018.files,
                         moves_files=n021.files,
                         sp_stats=sp_stats,
+                        tid_seed=ch_src,
                     )
                     trd_files[ch_src] = ch_d
                     trp_files[ch_src] = ch_p

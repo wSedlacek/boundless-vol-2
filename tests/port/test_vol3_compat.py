@@ -997,12 +997,30 @@ int main(void) {
     assert(!vol3_save_is_act2_fracture_vault_active());
     assert(vol3_save_get_campaign_stage() == VOL3_STAGE_RETURN1_CLEARED);
 
-    /* Bug A1 regression: Postgame stage 6 must never be downgraded back to 5 */
+    /* Bug A1 & C5 regression: Postgame stage 6 must never be downgraded back to 5,
+     * AND True Ending in BW1 era must still flush any pending Vault #2 mons! */
     vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    vol3_set_active_era(VOL3_ERA_BW1);
     vol3_save_set_act2_fracture_vault_active(true);
     assert(vol3_fracture_restore_vault2_core(
         &layout, live_dex, sizeof(live_dex), mock_is_occupied, mock_insert_mon, &live_pc, &restored));
     assert(vol3_save_get_campaign_stage() == VOL3_STAGE_TRUE_ENDING);
+    assert(!vol3_save_is_act2_fracture_vault_active());
+    /* H3/H4 regression: SELECT trainer switching blocked in Ilex/Giant Chasm/Accumula pre-True-Ending,
+     * allowed in normal Johto zones and everywhere once True Ending is reached. */
+    vol3_set_active_era(VOL3_ERA_BW2);
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_HILBERT_FOUND);
+    assert(vol3_can_switch_trainer_in_zone(1055u));
+    assert(!vol3_can_switch_trainer_in_zone(1120u));
+    assert(!vol3_can_switch_trainer_in_zone(604u));
+    assert(!vol3_can_switch_trainer_in_zone(1677u));
+    vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    assert(vol3_can_switch_trainer_in_zone(1120u));
+    /* C3 regression: Perish Song / Destiny Bond faint lockout guards Ghetsis's final mon in Act II. */
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT2);
+    assert(vol3_fracture_check_faint_lockout_core(345u, 604u, true, 1u));
+    assert(!vol3_fracture_check_faint_lockout_core(345u, 604u, true, 2u));
+    assert(!vol3_fracture_check_faint_lockout_core(345u, 604u, false, 1u));
     vol3_save_set_campaign_stage(VOL3_STAGE_RETURN1_CLEARED);
 
     /* === 3. Order 2: Act II (Rosa) -> Fracture -> Title -> Act I (Hilbert) -> Title -> Act III === */
@@ -1653,7 +1671,7 @@ int main(void) {
         self.assertEqual(len(tr["bw1_level_caps"]), 9)
         self.assertEqual(tr["bw1_level_caps"], sorted(tr["bw1_level_caps"]))
         self.assertGreaterEqual(len(tr["boss_overrides"]), 56)
-        self.assertEqual(len(jh["routes"]), 24)
+        self.assertEqual(len(jh["routes"]), 62)
         self.assertEqual(len(jh["boss_escalations"]), 20)
 
 

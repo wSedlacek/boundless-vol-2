@@ -58,6 +58,7 @@ from tools.vol3.story_scripts import (  # noqa: E402
     BW1_NIMBASA_FERRIS_TXT,
     BW2_ASPERTIA_GYM_TXT,
     BW2_ROUTE4_TXT,
+    BW2_ROUTE4_W2_TXT,
     CASTELIA_PIER_SCR,
     DRAGONS_DEN_ENT,
     DRAGONS_DEN_HILBERT_UID,
@@ -1453,6 +1454,7 @@ class TestFullApplyVol3StoryScripts(unittest.TestCase):
         bw1_texts[BW1_MISTRALTON_TXT] = _make_text_bank([f"Mistralton {i}" for i in range(30)])
         vol2_texts[BW2_ASPERTIA_GYM_TXT] = _make_text_bank([f"Gym {i}" for i in range(24)])
         vol2_texts[BW2_ROUTE4_TXT] = _make_text_bank([f"Route4 {i}" for i in range(20)])
+        vol2_texts[BW2_ROUTE4_W2_TXT] = _make_text_bank([f"Route4W2 {i}" for i in range(20)])
 
         vol2_scripts[ASPERTIA_HOUSE_SCR], vol2_texts[ASPERTIA_HOUSE_TXT] = _make_synthetic_aspertia_house()
         vol2_scripts[ASPERTIA_CITY_SCR], vol2_texts[ASPERTIA_CITY_TXT] = _make_synthetic_aspertia_city()
@@ -1529,7 +1531,7 @@ class TestFullApplyVol3StoryScripts(unittest.TestCase):
             vol2_scripts[scr_id] = _make_script(base + max_entry * 16 + 16, entries, patches)
 
         summary = apply_vol3_story_scripts(vol2_scripts, vol2_texts, vol2_entities, bw1_scripts, bw1_texts)
-        self.assertEqual(summary["foreshadowing"]["beats_patched"], 4)
+        self.assertEqual(summary["foreshadowing"]["beats_patched"], 5)
         self.assertEqual(summary["johto_cleanup"]["zones_patched"], len(JOHTO_CLEANUP_SPECS))
         self.assertGreater(summary["johto_cleanup"]["total_removed_npcs"], 80)
         self.assertEqual(summary["johto_world_building"]["hooks_patched"], len(JOHTO_WORLD_BUILDING_SPECS))

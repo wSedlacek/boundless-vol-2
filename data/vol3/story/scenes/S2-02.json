@@ -1,0 +1,43 @@
+{
+  "scene_id": "S2-02",
+  "title": "Aspertia Gym: Two-Year Dragon Memory",
+  "act": "act2",
+  "era": "bw2",
+  "zone_id": 489,
+  "scene_mode": "modify",
+  "summary": "Existing Aspertia Gym arena; single surgical dialogue update at txt[11] with normal and Order 2 paradox branches.",
+  "director_plan": {
+    "backdrop_summary": "Aspertia Gym battle court (BW2 zone 489).",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "BW2_ASPERTIA_CHEREN_FORESHADOW",
+      "speaker": "cheren",
+      "branch_group": "cheren_dragon",
+      "branch": "normal",
+      "edit_op": "insert_after",
+      "target_msg_id": 11,
+      "text": "Cheren: Decide your own path from\nhere. Your Pokémon have your back.[PAGE]Funny thing, though... Bianca and\nI both stood at N's Castle two[SCROLL]years ago.[PAGE]Yesterday we realized we couldn't\neven agree on which dragon our[SCROLL]friend rode, or which chose N![SCROLL]Two years blurs a lot, I guess."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BW2_ASPERTIA_CHEREN_PARADOX_TEXT",
+      "speaker": "cheren",
+      "branch_group": "cheren_dragon",
+      "branch": "paradox",
+      "edit_op": "insert_after",
+      "target_msg_id": 11,
+      "text": "Cheren: Decide your own path from\nhere. Your Pokémon have your back.[PAGE]Odd thing, though... I could have\nsworn our friend stood with the[SCROLL]opposite dragon at N's Castle.[PAGE]Bianca insists I'm misremembering.\nMaybe two years plays tricks."
+    }
+  ],
+  "modification_plan": {
+    "narrative_purpose": "Plant Cheren's two-year dragon memory (or Order 2 paradox beat) inside Aspertia Gym.",
+    "scope": "single_line_patch",
+    "anchor_description": "BW2 Aspertia Gym Cheren script hook",
+    "preserved_elements": [
+      "Cheren Gym battle and Basic Badge handoff"
+    ]
+  }
+}

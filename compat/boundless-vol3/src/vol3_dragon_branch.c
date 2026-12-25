@@ -24,6 +24,11 @@ uint8_t vol3_dragon_get_act1_ideology(void)
     return VOL3_IDEOLOGY_TRUTH;
 }
 
+bool vol3_dragon_is_act1_white(void)
+{
+    return vol3_dragon_get_act1_ideology() == VOL3_IDEOLOGY_IDEALS;
+}
+
 uint16_t vol3_dragon_get_act1_player_species(void)
 {
     return (vol3_dragon_get_act1_ideology() == VOL3_IDEOLOGY_IDEALS)
@@ -52,6 +57,11 @@ uint16_t vol3_dragon_get_act1_n_trainer_id(void)
                : (uint16_t)VOL3_BW1_TRAINER_N_BLACK;
 }
 
+bool vol3_dragon_is_act2_white2(void)
+{
+    return vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_WHITE2;
+}
+
 uint8_t vol3_dragon_get_act2_kyurem_form(void)
 {
     return (vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_WHITE2)
@@ -78,6 +88,19 @@ uint16_t vol3_dragon_get_act2_stone_item(void)
     return (vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_WHITE2)
                ? VOL3_ITEM_LIGHT_STONE
                : VOL3_ITEM_DARK_STONE;
+}
+
+bool vol3_dragon_is_active_white(bool is_bw1_era)
+{
+    return is_bw1_era ? vol3_dragon_is_act1_white() : vol3_dragon_is_act2_white2();
+}
+
+uint8_t vol3_dragon_get_active_version(bool is_bw1_era)
+{
+    if (is_bw1_era) {
+        return vol3_dragon_is_act1_white() ? (uint8_t)VOL3_VERSION_WHITE : (uint8_t)VOL3_VERSION_BLACK;
+    }
+    return vol3_dragon_is_act2_white2() ? (uint8_t)VOL3_VERSION_WHITE2 : (uint8_t)VOL3_VERSION_BLACK2;
 }
 
 uint16_t vol3_dragon_get_version_dragon_species(bool is_bw1_era)
@@ -157,18 +180,25 @@ uint16_t vol3_dragon_resolve_item_id(uint16_t item_id, bool is_bw1_era)
 uint16_t vol3_dragon_resolve_demo3d_id(uint16_t demo_id, bool is_bw1_era)
 {
     if (is_bw1_era) {
-        if (vol3_dragon_get_act1_ideology() == VOL3_IDEOLOGY_IDEALS) {
-            if (demo_id == VOL3_DEMO3D_BW1_RESHIRAM) {
-                return VOL3_DEMO3D_BW1_ZEKROM;
-            }
-            if (demo_id == VOL3_DEMO3D_BW1_ZEKROM) {
-                return VOL3_DEMO3D_BW1_RESHIRAM;
-            }
+        /* BW1 N's Castle (scr=556) calls demo 8 (remapped to 6) for both versions; branch epilogue dragon here.
+         * Dragonspiral (scr=426) and N's Castle (scr=556) already branch 8 vs 9 via GameGetVersion. */
+        if (demo_id == VOL3_DEMO3D_EPILOGUE_B || demo_id == VOL3_DEMO3D_EPILOGUE_W) {
+            return vol3_dragon_is_act1_white() ? VOL3_DEMO3D_EPILOGUE_W : VOL3_DEMO3D_EPILOGUE_B;
         }
         return demo_id;
     }
-    bool white2 = (vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_WHITE2);
+    bool white2 = vol3_dragon_is_act2_white2();
     switch (demo_id) {
+    case VOL3_DEMO3D_EPILOGUE_B:
+    case VOL3_DEMO3D_EPILOGUE_W:
+        return white2 ? VOL3_DEMO3D_EPILOGUE_W : VOL3_DEMO3D_EPILOGUE_B;
+    case VOL3_DEMO3D_BW1_RESHIRAM:
+    case VOL3_DEMO3D_BW1_ZEKROM:
+        /* BW2 Dragonspiral Tower summit: White 2 awakens Reshiram (8), Black 2 awakens Zekrom (9). */
+        return white2 ? VOL3_DEMO3D_BW1_RESHIRAM : VOL3_DEMO3D_BW1_ZEKROM;
+    case VOL3_DEMO3D_BW2_OPELUCID_B2:
+    case VOL3_DEMO3D_BW2_OPELUCID_W2:
+        return white2 ? VOL3_DEMO3D_BW2_OPELUCID_W2 : VOL3_DEMO3D_BW2_OPELUCID_B2;
     case VOL3_DEMO3D_BW2_N_ZEKROM:
     case VOL3_DEMO3D_BW2_N_RESHIRAM:
         return white2 ? VOL3_DEMO3D_BW2_N_RESHIRAM : VOL3_DEMO3D_BW2_N_ZEKROM;

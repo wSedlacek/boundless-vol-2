@@ -1,5 +1,16 @@
+diff --git a/include/system/game/game_boot_proc.h b/include/system/game/game_boot_proc.h
+index 6dc7beef90..34df890808 100644
+--- a/include/system/game/game_boot_proc.h
++++ b/include/system/game/game_boot_proc.h
+@@ -7,5 +7,6 @@
+ // The first process of the game, which runs the boot screens, the demos and the title screen in turn, and again
+ // when the title screen times out. Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ extern const GameProcFunctions EVENT_TITLE_FUNCS;
++void GameBootProc_ResetFullBoot(void);
+ 
+ #endif // POKEBW2_SYSTEM_GAME_GAME_BOOT_PROC_H
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index 34aa0face2..da75fff895 100644
+index 34aa0face2..7d50553205 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
 @@ -10,6 +10,8 @@
@@ -7,7 +18,7 @@ index 34aa0face2..da75fff895 100644
  #include "demo/title/title_game_start.h"
  #include "vol3_campaign.h"
 +#include "vol3_fracture.h"
-+#include "demo/title/title.h"
++#include "system/game/game_boot_proc.h"
  #include "constants/pokemon.h"
  #include "gfl/save/save_backup_system.h"
  #include "system/save_data/save_data_pokedex.h"
@@ -58,7 +69,7 @@ index 34aa0face2..da75fff895 100644
 +    if ((loaded != SAVE_LOAD_RESULT_OK && loaded != SAVE_LOAD_RESULT_OK_PARTIAL) ||
 +        !vol3_campaign_prepare_continue(save)) {
 +        GFL_ProcReleaseSubsystem(proc);
-+        GCTX_ProcManagerReplaceProc(OVERLAY_ID(162), &TITLE_PROC_FUNCTIONS, NULL);
++        GameBootProc_ResetFullBoot();
 +        return TRUE;
 +    }
      if (vol3_save_is_bw2_intro_pending()) {
@@ -202,6 +213,21 @@ index 54fe0e7724..a6926ce251 100644
      return FALSE;
  }
  
+diff --git a/src/system/game/game_boot_proc.c b/src/system/game/game_boot_proc.c
+index 9aff1cef15..ca74f1b27f 100644
+--- a/src/system/game/game_boot_proc.c
++++ b/src/system/game/game_boot_proc.c
+@@ -26,6 +26,10 @@ const GameProcFunctions EVENT_TITLE_FUNCS = {
+ static BootScreensParam sBootScreensParam;
+ static CDemoParam sCDemoParam;
+ 
++void GameBootProc_ResetFullBoot(void) {
++    sBootScreensParam.skipLogos = FALSE;
++}
++
+ static BOOL StartMenuEventInit(GameProc *proc, u32 *state, void *param, void *work) {
+     return TRUE;
+ }
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
 index 02b72a71fe..2146c94123 100644
 --- a/src/system/game/game_event_work.c
@@ -231,7 +257,7 @@ index 02b72a71fe..2146c94123 100644
  }
  
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index 52080cfca8..3410c3848e 100644
+index 52080cfca8..dee81f26c8 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -29,7 +29,8 @@
@@ -240,22 +266,24 @@ index 52080cfca8..3410c3848e 100644
  #include "system/zone/zone_data.h"
 -#include "vol3_save_timeskip.h"
 +#include "vol3_campaign.h"
-+#include "demo/title/title.h"
++#include "system/game/game_boot_proc.h"
  
  // The game system: the process that runs the game from the title screen's choice on, and the accessors of what it
  // owns. The file's name is a guess, from the GameSystem and GSYS names: the ROM has no string for it. The functions'
-@@ -213,9 +214,12 @@ static BOOL GameSystem_End(GameProc *proc, u32 *state, void *param, void *work)
+@@ -213,9 +214,14 @@ static BOOL GameSystem_End(GameProc *proc, u32 *state, void *param, void *work)
          NitroPort_SpeedHold(128u, 1);
      }
  #endif
 -    if (vol3_save_is_bw2_intro_pending()) {
 +    if (vol3_campaign_return_to_title()) {
-+        /* Stock only leaves through a reset. Continue loads overlay 35 again and halts if it is still in place. */
++        /* Stock only leaves through a reset. Continue loads overlay 35 again and halts if it is still in place.
++         * Returning TRUE without ReplaceProc pops back to root EVENT_TITLE_FUNCS at state 0, performing an
++         * in-process soft reset through boot logos, copyright, Game Freak logo, opening intro FMV, and Title. */
 +        GFL_OvlUnload(OVERLAY_ID(35));
 +        g_GameSystem = NULL;
          GFL_SoundBGMStopImmediate();
 -        GameStart_NewGame();
-+        GCTX_ProcManagerReplaceProc(OVERLAY_ID(162), &TITLE_PROC_FUNCTIONS, NULL);
++        GameBootProc_ResetFullBoot();
          return TRUE;
      }
      OS_ResetSystem(0);

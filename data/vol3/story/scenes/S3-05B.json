@@ -1,0 +1,29 @@
+{
+  "scene_id": "S3-05B",
+  "title": "Violet City: N Outside Sprout Tower",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1034,
+  "scene_mode": "new",
+  "summary": "Outside Sprout Tower, N warns Rosa that a red-haired Team Rocket enforcer just headed inside.",
+  "director_plan": {
+    "backdrop_summary": "Violet City north path outside Sprout Tower (BW2 zone 1034).",
+    "actors": {
+      "rosa": {
+        "zone": 1034
+      },
+      "n": {
+        "uid": 9,
+        "zone": 1034
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "VIOLET_N_TEXT",
+      "speaker": "n",
+      "text": "N: [ROSA], wait a moment. I just\nwatched that red-haired Trainer[SCROLL]storm straight into Sprout Tower.[PAGE]He told the elders that gentleness\nmakes Pokémon weak, and climbed[SCROLL]to the top floor alone.[PAGE]Something about how he spoke\nbothered me. He sounded desperate[SCROLL]to prove himself to someone.[PAGE]Go up and check on the elders.\nI heard rumors of black uniforms[SCROLL]south near Azalea Town.[PAGE]An old Poké Ball craftsman named\nKurt lives there. I'll warn him."
+    }
+  ]
+}

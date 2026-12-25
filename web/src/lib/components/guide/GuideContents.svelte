@@ -16,14 +16,16 @@
       {
         name: 'Unova',
         game: 'Black & White',
+        actLabel: 'Act I',
         art: 'reshiram',
         region: 'bw1' as const,
         tone: '#e66a54',
-        links: stops.filter((s) => chapterAct(s.sec ?? '') === 'I'),
+        links: stops.filter((s) => chapterAct(s.sec ?? '') === 'I' && !(trilogy && isPostgame(s.sec))),
       },
       {
         name: 'Unova',
-        game: 'Black 2',
+        game: trilogy ? 'Black & White 2' : 'Black 2',
+        actLabel: 'Act II',
         art: 'kyurem-black',
         region: 'unova' as const,
         tone: '#339aca',
@@ -31,13 +33,41 @@
       },
       {
         name: 'Johto',
-        game: 'Mt. Silver',
+        game: trilogy ? 'HeartGold & SoulSilver' : 'Mt. Silver',
+        actLabel: 'Act III',
         art: 'ho-oh',
         region: 'johto' as const,
         tone: '#da981d',
-        links: stops.filter((s) => chapterAct(s.sec ?? '') === 'III' || (trilogy && isPostgame(s.sec))),
+        links: stops.filter((s) => chapterAct(s.sec ?? '') === 'III' && !(trilogy && isPostgame(s.sec))),
       },
     ].filter((s) => s.links.length),
+  );
+  const postgameGroups = $derived(
+    trilogy
+      ? [
+          {
+            id: 'pg-act2',
+            eyebrow: 'Unova · Present Era',
+            title: 'League & Rematches',
+            tone: '#339aca',
+            links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'II'),
+          },
+          {
+            id: 'pg-act1',
+            eyebrow: 'Unova · Two Years Earlier',
+            title: 'Eastern Unova & Alder',
+            tone: '#e66a54',
+            links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'I'),
+          },
+          {
+            id: 'pg-act3',
+            eyebrow: 'Johto & Kanto Border',
+            title: 'Indigo Plateau & Mt. Silver',
+            tone: '#da981d',
+            links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'III'),
+          },
+        ].filter((g) => g.links.length)
+      : [],
   );
 </script>
 
@@ -51,26 +81,15 @@
           <div class="region">
             <div>
               <small>
-                {trilogy ? 'Act ' + chapterAct(section.links[0]?.sec ?? '') : '0' + (index + 1)} · {section.game}
+                {trilogy ? section.actLabel : '0' + (index + 1)} · {section.game}
               </small>
               <h3>{section.name}</h3>
             </div>
             <img src={getEditorialArtUrl(section.art)} width="104" height="104" loading="lazy" alt="" />
           </div>
-          <ActMap
-            region={section.region}
-            game={section.game}
-            links={section.links.filter((step) => !trilogy || !isPostgame(step.sec))}
-          />
+          <ActMap region={section.region} game={section.game} links={section.links} />
           {#each section.links as step (step.sec)}
             {@const title = step.title ?? step.tip}
-            {#if trilogy && step.sec === 'v3-ch-9'}
-              <div class="toc-panel-hdr">{t('vol3.both')}</div>
-            {:else if trilogy && step.sec === 'ch-11'}
-              <div class="toc-panel-hdr">{t('vol3.johto')}</div>
-            {:else if trilogy && step.sec === 'unova-backtracking'}
-              <div class="toc-panel-hdr">Postgame</div>
-            {/if}
             <a
               aria-label={title}
               {title}
@@ -79,7 +98,7 @@
               data-pin={step.sec}
             >
               <span class="number">{chapterNumber(step.sec) ?? '◆'}</span>
-              <span class="chapter-title">{chapterName(step.sec) ?? title}</span>
+              <span class="chapter-title">{chapterName(step.sec, trilogy) ?? title}</span>
               <small>{step.level?.replaceAll(' / ', '/')}</small>
               <UiIcon icon="icon-[lucide--chevron-right]" class="size-3.5 text-muted-foreground" />
             </a>
@@ -94,6 +113,39 @@
       </div>
     {/each}
   </div>
+  {#if trilogy && postgameGroups.length}
+    <div class="postgame-band" aria-labelledby="toc-postgame-title">
+      <div class="postgame-hdr">
+        <div>
+          <small>{t('vol3.both')}</small>
+          <h3 id="toc-postgame-title">{t('vol3.postgameBandTitle')}</h3>
+        </div>
+        <p>{t('vol3.postgameBandSub')}</p>
+      </div>
+      <div class="chapters postgame-grid" style:--columns={postgameGroups.length}>
+        {#each postgameGroups as group (group.id)}
+          <nav style:--tone={group.tone} aria-label={group.title}>
+            <div class="toc-panel-hdr">{group.eyebrow} · {group.title}</div>
+            {#each group.links as step (step.sec)}
+              {@const title = step.title ?? step.tip}
+              <a
+                aria-label={title}
+                {title}
+                href={chapterPath(step.sec, appState.edition)}
+                data-guide-page={step.sec}
+                data-pin={step.sec}
+              >
+                <span class="number">{chapterNumber(step.sec) ?? '◆'}</span>
+                <span class="chapter-title">{chapterName(step.sec, trilogy) ?? title}</span>
+                <small>{step.level?.replaceAll(' / ', '/')}</small>
+                <UiIcon icon="icon-[lucide--chevron-right]" class="size-3.5 text-muted-foreground" />
+              </a>
+            {/each}
+          </nav>
+        {/each}
+      </div>
+    </div>
+  {/if}
   {@html references}
 </section>
 
@@ -107,6 +159,38 @@
   }
   .chapters {
     margin-block: 1.25rem;
+  }
+  .postgame-band {
+    margin-block: 1.5rem 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .postgame-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .postgame-hdr small {
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+  }
+  .postgame-hdr h3 {
+    font: 800 1.4rem/1.15 var(--font-display, serif);
+    margin: 2px 0 0;
+    letter-spacing: -0.025em;
+    color: var(--foreground);
+  }
+  .postgame-hdr p {
+    margin: 0;
+    max-width: 44rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+  .postgame-grid {
+    margin-block: 0;
   }
   .column :global(.toc-panel) {
     margin: 0;

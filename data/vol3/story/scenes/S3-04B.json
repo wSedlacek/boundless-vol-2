@@ -1,0 +1,29 @@
+{
+  "scene_id": "S3-04B",
+  "title": "Olivine City Plaza: N Crossing North",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1024,
+  "scene_mode": "new",
+  "summary": "After the Storm Badge, N crosses Olivine Plaza heading inland toward Ecruteak and Violet.",
+  "director_plan": {
+    "backdrop_summary": "Olivine City central plaza north road (BW2 zone 1024).",
+    "actors": {
+      "rosa": {
+        "zone": 1024
+      },
+      "n": {
+        "uid": 12,
+        "zone": 1024
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "OLIVINE_PLAZA_N_TEXT",
+      "speaker": "n",
+      "text": "N: [ROSA]. You made it back from\nCianwood with the Storm Badge.[PAGE]While you were across the strait,\nI checked the lighthouse and the[SCROLL]docks. Jasmine is tending Amphy.[PAGE]No one at the harbor saw [HILBERT]\nlinger here, but a sailor saw a[SCROLL]red-haired boy on the north road.[PAGE]He was barking orders at men in\nblack uniforms about some trail[SCROLL]near Ecruteak.[PAGE]I'm heading north through Route 38\nahead of you. Challenge Jasmine[SCROLL]when you're ready, then meet me."
+    }
+  ]
+}

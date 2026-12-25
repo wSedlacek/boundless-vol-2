@@ -1,0 +1,29 @@
+{
+  "scene_id": "S3-04A",
+  "title": "Cianwood Beach: Colress's Seaward Scan",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1079,
+  "scene_mode": "new",
+  "summary": "Colress scans the seaward distortion off Cianwood Beach and notes Neo Plasma hardware trading hands with Team Rocket.",
+  "director_plan": {
+    "backdrop_summary": "Cianwood City southern beach overlook (BW2 zone 1079).",
+    "actors": {
+      "rosa": {
+        "zone": 1079
+      },
+      "colress": {
+        "uid": 9,
+        "zone": 1079
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "CIANWOOD_COLRESS_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Remarkable! Even across\nthe Whirl Islands, my handheld rig[SCROLL]still catches Unova's signal.[PAGE]Ah, [ROSA]. Still carrying that\nlocked Pokédex, I see.[PAGE]My readings followed [HILBERT]'s\nolder trace past Olivine Harbor[SCROLL]and north toward Ecruteak.[PAGE]One caution, however. Former Team\nPlasma deserters have been trading[SCROLL]Unova schematics along this coast.[PAGE]Their buyers wear black uniforms\nmarked with a crimson R. I dislike[SCROLL]seeing my work misused.[PAGE]Build your new partner's strength\nhere in Cianwood. We will cross[SCROLL]paths once I narrow the trace."
+    }
+  ]
+}

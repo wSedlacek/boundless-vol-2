@@ -21,7 +21,7 @@
       key: 'vol3',
       label: 'Vol. III · 3-Act curve',
       caption:
-        'Vol. III adds Act I (Black 1 Unova, Lv 15 to 58) ahead of Vol. II’s two-year timeskip. Defeating N and Ghetsis seals your Act I roster in the Legacy Vault so Act II starts fresh at Lv 5 for Cheren (13) through Iris (62), then reunites both teams for Johto (66 to 95).',
+        'Vol. III runs all three main stories back-to-back: Act I (BW1 Unova, 15 to 58, storing Hilbert’s team safely across the timeskip), Act II (BW2 Unova, 13 to 57 through Giant Chasm’s Fracture, temporarily locking Rosa’s team away), and Act III (fresh-start Eastern Unova Prologue at 18 and Olivine-first Johto from Chuck 24 through Clair 59 and Return #1 at 62), before unlocking Post Game (Iris 67, Alder 75, Lance 86, and Red 95).',
     },
   ] as const;
 
@@ -335,7 +335,7 @@
           viewBox="0 0 {chartW} {chartH}"
           class="h-auto w-full min-w-[560px]"
           role="img"
-          aria-label="Vol. III 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, Legacy Vault timeskip reset, Act II Black 2 Unova from Cheren at 13 to Iris at 62, and Act III Johto from Chuck at 66 to Red at 95."
+          aria-label="Vol. III 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, timeskip fresh start, Act II Black 2 Unova from Cheren at 13 to Giant Chasm at 57, Act III Johto from Chuck at 24 to Giovanni at 62, and Post-Game from Iris at 67 to Red at 95."
         >
           {@render gridlines([0, 20, 40, 60, 80, 100], yLevel)}
 
@@ -351,7 +351,7 @@
             stroke-dasharray="4 3"
           />
 
-          <!-- Act I / Act II Timeskip Vault divider -->
+          <!-- Act I / Act II Timeskip divider -->
           <line
             x1={(xTri(act1Stops.length - 1) + xTri(act1Stops.length)) / 2}
             y1={padT - 12}
@@ -361,7 +361,7 @@
             stroke-width="1.5"
             stroke-dasharray="4 3"
           />
-          <!-- Act II / Act III Johto Vault Reunion divider -->
+          <!-- Act II / Act III Johto Reunion divider -->
           <line
             x1={(xTri(act1Stops.length + johtoStart - 1) + xTri(act1Stops.length + johtoStart)) / 2}
             y1={padT - 12}
@@ -441,7 +441,7 @@
             <line x1="0" y1="-4" x2="18" y2="-4" stroke="var(--violet-border)" stroke-width="2.5" />
             <text x="24" y="0" fill="var(--foreground)">Act I (BW1 · 8 Badges + N/Ghetsis)</text>
             <line x1="252" y1="-4" x2="270" y2="-4" stroke="#0ea5e9" stroke-width="2.5" />
-            <text x="276" y="0" fill="var(--foreground)">Acts II &amp; III (BW2 + Johto Vault Reunion)</text>
+            <text x="276" y="0" fill="var(--foreground)">Acts II &amp; III (BW2 + Johto Convergence)</text>
           </g>
         </svg>
       {/if}

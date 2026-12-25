@@ -149,6 +149,10 @@ void vol3_save_reset_all(void)
     sVol3Save.active_era = VOL3_ERA_BW2;
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
     sVol3SaveReady = true;
+#if defined(SDK_PORT_3DS)
+    extern void vol3_act3_reset_hm_sync_cache(void);
+    vol3_act3_reset_hm_sync_cache();
+#endif
 }
 
 void vol3_save_start_campaign(void)
@@ -197,6 +201,10 @@ bool vol3_save_deserialize(const uint8_t *buf, size_t len)
     }
     sVol3Save = tmp;
     sVol3SaveReady = true;
+#if defined(SDK_PORT_3DS)
+    extern void vol3_act3_reset_hm_sync_cache(void);
+    vol3_act3_reset_hm_sync_cache();
+#endif
     return true;
 }
 
@@ -1049,9 +1057,16 @@ bool vol3_vault1_is_claimable(void)
             sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND);
 }
 
-bool vol3_can_switch_trainer(void)
+bool vol3_can_switch_trainer_in_zone(uint16_t zone_id)
 {
     if (!sVol3SaveReady || sVol3Save.bw2_intro_pending != 0u) {
+        return false;
+    }
+    /* Block protagonist switching inside pre-ending climax zones where the other protagonist
+     * stands on-stage as a cutscene NPC (Ilex Forest z=1120) or only one protagonist is present
+     * (Return #1 Giant Chasm z=604, Return #2 Accumula Plaza z=1677). */
+    if (sVol3Save.campaign_stage < VOL3_STAGE_TRUE_ENDING &&
+        (zone_id == 1120u || zone_id == 604u || zone_id == 1677u)) {
         return false;
     }
     if (vol3_reunited()) {
@@ -1060,6 +1075,16 @@ bool vol3_can_switch_trainer(void)
     /* Unlocked in present-era Unova/Johto as soon as Hilbert is found in Dragon's Den (stage >= 4).
      * During constrained BW1 Return #2 (stage < TRUE_ENDING in BW1 era), control stays locked to Hilbert. */
     return sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND && !vol3_is_bw1_era();
+}
+
+bool vol3_can_switch_trainer(void)
+{
+    uint16_t zone_id = 0u;
+#if defined(SDK_PORT_3DS)
+    extern uint16_t vol3_fracture_get_active_zone_id(void);
+    zone_id = vol3_fracture_get_active_zone_id();
+#endif
+    return vol3_can_switch_trainer_in_zone(zone_id);
 }
 
 bool vol3_playing_hilbert(void)
@@ -1202,6 +1227,7 @@ static const uint16_t kVol3SuppressedBw2Flags[] = {
     /* Out-of-lore cameos removed in Vol. III (Leon, Diantha, Johto Team Flare, P2 Lab Alola event) */
     0x316Au, 0x3E60u,
     0x3FC1u, 0x3FC2u, 0x3FC3u, 0x3FC4u, 0x3FC5u, 0x3FD0u, 0x3FD1u,
+    0x3F7Au, 0x3FB2u, 0x35B7u, /* Team Flare Slowpoke Well, Mahogany HQ, and Goldenrod Radio Tower grunts */
     0x311Bu, 0x311Cu, 0x311Du, 0x311Eu, 0x311Fu, 0x3120u, 0x3121u, 0x3128u,
 };
 

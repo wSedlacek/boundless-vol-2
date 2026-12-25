@@ -1,0 +1,40 @@
+{
+  "scene_id": "S3-05",
+  "title": "Ecruteak City & Burned Tower 1F: N Rendezvous",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1092,
+  "scene_mode": "new",
+  "summary": "Ecruteak City and Burned Tower 1F (z=1092). Gym #3 Morty (Cap 34) struggles with stalled Ho-Oh rites while N shares new leads pointing toward Violet, Azalea, and Goldenrod.",
+  "director_plan": {
+    "backdrop_summary": "Ecruteak City plaza and Burned Tower 1F charred floor (BW2 zone 1092).",
+    "actors": {
+      "rosa": {
+        "zone": 1092
+      },
+      "n": {
+        "zone": 1092
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "ECRUTEAK_CLUE_TEXT",
+      "speaker": "sage",
+      "text": "Sage: Two Unova travelers argued\nby the Burned Tower this week.[PAGE]One swore their hero rode truth's\ndragon and N rode ideals. The[SCROLL]other swore it was reversed.[PAGE]A Unova boy in a red cap stood\nlistening quietly, then stepped[SCROLL]straight into the Burned Tower."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BURNED_TOWER_N_TEXT",
+      "speaker": "n",
+      "text": "N: We meet again. Standing in\nthese ashes... I can see why[SCROLL][HILBERT] stopped here.[PAGE]I spoke with Eusine outside. Even\nUnova travelers here can't agree[SCROLL]which dragon chose [HILBERT] and[SCROLL]which chose me.[PAGE]That never sat right with me.\n[HILBERT] headed south when odd[SCROLL]static hit Eusine's radio.[PAGE]I'll follow those radio reports\ndown to Goldenrod. Keep walking[SCROLL]your own road through Johto."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BURNED_TOWER_CLUE_TEXT",
+      "speaker": "eusine",
+      "text": "Eusine: Looking for a Unova boy?\nHe stood right by these ashes,[SCROLL]studying the charred pillars.[PAGE]Then static hissed over my radio,\nand he took off toward Goldenrod."
+    }
+  ]
+}

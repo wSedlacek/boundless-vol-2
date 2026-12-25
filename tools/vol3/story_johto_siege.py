@@ -43,7 +43,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.story.cinematic_director import (  # noqa: E402
-    BGM_BW1_EMOTION,
     BGM_BW2_GHETSIS,
     BGM_BW2_RIVAL_HUGH,
     SHOT_CLOSEUP,
@@ -56,7 +55,12 @@ from tools.story.cinematic_director import (  # noqa: E402
     walk_cmd,
 )
 from tools.vol3.field_events import entry_offset, script_entries  # noqa: E402
-from tools.vol3.story_dialogue import CatalogDialogueRef  # noqa: E402
+from tools.vol3.story_dialogue import (  # noqa: E402
+    SCENES_DIR,
+    CatalogDialogueRef,
+    load_all_scene_strings,
+    load_story_json,
+)
 from tools.vol3.story_scripts import (  # noqa: E402
     ACTOR_UID_PLAYER,
     CMP_EQ,
@@ -88,38 +92,23 @@ from tools.vol3.story_scripts import (  # noqa: E402
     VOL3_WORK_PLAYING_HILBERT,
     MOV_ELLIPSIS,
     MOV_EXMARK,
-    MOV_FACE_DOWN,
-    MOV_FACE_LEFT,
-    MOV_FACE_RIGHT,
-    MOV_FACE_UP,
-    MOV_STAY_WALK_DOWN_8F,
-    MOV_STAY_WALK_LEFT_8F,
-    MOV_STAY_WALK_RIGHT_8F,
-    MOV_STAY_WALK_UP_8F,
     MOV_WAIT_8F,
     MOV_WAIT_16F,
-    MOV_WALK_DOWN_8F,
-    MOV_WALK_LEFT_8F,
-    MOV_WALK_RIGHT_8F,
-    MOV_WALK_UP_8F,
     OLIVINE_HARBOR_SCR,
     OLIVINE_HARBOR_TXT,
-    OP_JUMP,
     STAGE_ACT3_HILBERT_FOUND,
     STAGE_ACT3_JOHTO,
     STAGE_TRUE_ENDING,
-    TRIGGER_SIZE,
     VOL3_WORK_CAMPAIGN_STAGE,
-    ScriptBuilder,
     _align4,
     _append_texts,
     _set_entry_offset,
     _validate_gen5_line_budget,
     append_npc_to_entity_table,
-    build_entity_table,
+    append_trigger_to_entity_table,
     locate_johto_catalog_db,
     make_npc_record,
-    parse_entity_table,
+    make_trigger_record,
     resolve_catalog_dialogue,
 )
 
@@ -155,6 +144,7 @@ VOL3_FLAG_EPILOGUE_SEEN = 0x3E3D
 VOL3_FLAG_HIDE_GOLDENROD_ROCKETS = 0x3E44
 VOL3_FLAG_GOLDENROD_PATROL1_DONE = 0x3E45
 VOL3_FLAG_GOLDENROD_PATROL2_DONE = 0x3E46
+VOL3_FLAG_BLACKTHORN_PROTON_DONE = 0x3E33
 
 ALL_SIEGE_FLAGS: dict[str, int] = {
     "VOL3_FLAG_SILVER_SPROUT_DONE": VOL3_FLAG_SILVER_SPROUT_DONE,
@@ -165,6 +155,7 @@ ALL_SIEGE_FLAGS: dict[str, int] = {
     "VOL3_FLAG_MAHOGANY_GRUNT2_DONE": VOL3_FLAG_MAHOGANY_GRUNT2_DONE,
     "VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS": VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS,
     "VOL3_FLAG_BLACKTHORN_PATROL_DONE": VOL3_FLAG_BLACKTHORN_PATROL_DONE,
+    "VOL3_FLAG_BLACKTHORN_PROTON_DONE": VOL3_FLAG_BLACKTHORN_PROTON_DONE,
     "VOL3_FLAG_HIDE_ILEX_SIEGE": VOL3_FLAG_HIDE_ILEX_SIEGE,
     "VOL3_FLAG_ILEX_SENTRY1_DONE": VOL3_FLAG_ILEX_SENTRY1_DONE,
     "VOL3_FLAG_ILEX_SENTRY2_DONE": VOL3_FLAG_ILEX_SENTRY2_DONE,
@@ -439,505 +430,106 @@ CIANWOOD_BOAT_POS = (62, 243, 0)                # y=0 east beach, blocked=False
 CIANWOOD_LANDING = (61, 0, 243, DIR_LEFT)       # (x, y_grid, z, dir)
 
 # ---------------------------------------------------------------------------
-# Hand-Crafted Gen 5 Dialogue Copy (strictly <= 34 chars/line, voiceless-safe)
+# Gen 5 Dialogue Copy loaded from data/vol3/story/scenes/*.json (SSOT)
 # ---------------------------------------------------------------------------
 
-# 1. Olivine <-> Cianwood Dock Boat
-BOAT_OLIVINE_PROMPT_TEXT = (
-    "Sailor: Choppy water today, but my\n"
-    "cutter still crosses to Cianwood.[SCROLL]"
-    "Need to fetch Amphy's medicine[SCROLL]"
-    "from the pharmacy across the bay?[PAGE]"
-    "Hop aboard and I'll run you over\n"
-    "to Cianwood City right now!"
-)
-BOAT_OLIVINE_DEPART_TEXT = (
-    "Sailor: Cast off! Hang tight,\n"
-    "Cianwood's shore is just ahead!"
-)
-BOAT_OLIVINE_STAY_TEXT = (
-    "Sailor: My boat stays moored right\n"
-    "here whenever you want to sail."
-)
-BOAT_CIANWOOD_PROMPT_TEXT = (
-    "Sailor: Heading back across the\n"
-    "strait to Olivine City?[PAGE]"
-    "My cutter's fueled and ready to\n"
-    "sail whenever you say the word!"
-)
-BOAT_CIANWOOD_DEPART_TEXT = (
-    "Sailor: All aboard! Setting course\n"
-    "straight back for Olivine's dock!"
-)
-BOAT_CIANWOOD_STAY_TEXT = (
-    "Sailor: Take your time in town.\n"
-    "I'll be waiting right on the sand."
-)
+JOHTO_SIEGE_SCENES_DIR = SCENES_DIR
+_WORLD_DOC = load_story_json("world_building.json")
+_SIEGE_STRINGS: dict[str, str] = load_all_scene_strings()
+BOAT_OLIVINE_PROMPT_TEXT: str = _SIEGE_STRINGS['BOAT_OLIVINE_PROMPT_TEXT']
+BOAT_OLIVINE_DEPART_TEXT: str = _SIEGE_STRINGS['BOAT_OLIVINE_DEPART_TEXT']
+BOAT_OLIVINE_STAY_TEXT: str = _SIEGE_STRINGS['BOAT_OLIVINE_STAY_TEXT']
+BOAT_CIANWOOD_PROMPT_TEXT: str = _SIEGE_STRINGS['BOAT_CIANWOOD_PROMPT_TEXT']
+BOAT_CIANWOOD_DEPART_TEXT: str = _SIEGE_STRINGS['BOAT_CIANWOOD_DEPART_TEXT']
+BOAT_CIANWOOD_STAY_TEXT: str = _SIEGE_STRINGS['BOAT_CIANWOOD_STAY_TEXT']
+SILVER_SPROUT_PRE_TEXT: str = _SIEGE_STRINGS['SILVER_SPROUT_PRE_TEXT']
+SILVER_SPROUT_POST_TEXT: str = _SIEGE_STRINGS['SILVER_SPROUT_POST_TEXT']
+KURT_ACT3_LORE_TEXT: str = _SIEGE_STRINGS['KURT_ACT3_LORE_TEXT']
+KURT_ACT3_REPEAT_TEXT: str = _SIEGE_STRINGS['KURT_ACT3_REPEAT_TEXT']
+AZALEA_PATROL_NPC_TEXT: str = _SIEGE_STRINGS['AZALEA_PATROL_NPC_TEXT']
+ILEX_S305A_CELEBI_NARRATE_TEXT: str = _SIEGE_STRINGS['ILEX_S305A_CELEBI_NARRATE_TEXT']
+ILEX_S305A_SILVER_SPOT_TEXT: str = _SIEGE_STRINGS['ILEX_S305A_SILVER_SPOT_TEXT']
+MAHOGANY_GRUNT1_PRE_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT1_PRE_TEXT']
+MAHOGANY_GRUNT1_POST_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT1_POST_TEXT']
+MAHOGANY_GRUNT1_DONE_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT1_DONE_TEXT']
+MAHOGANY_GRUNT2_PRE_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT2_PRE_TEXT']
+MAHOGANY_GRUNT2_POST_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT2_POST_TEXT']
+MAHOGANY_GRUNT2_DONE_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT2_DONE_TEXT']
+MAHOGANY_TOWN_OCCUPIED_TEXT: str = _SIEGE_STRINGS['MAHOGANY_TOWN_OCCUPIED_TEXT']
+MAHOGANY_TOWN_LIBERATED_TEXT: str = _SIEGE_STRINGS['MAHOGANY_TOWN_LIBERATED_TEXT']
+BLACKTHORN_PATROL_PRE_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PATROL_PRE_TEXT']
+BLACKTHORN_PATROL_POST_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PATROL_POST_TEXT']
+BLACKTHORN_PATROL_DONE_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PATROL_DONE_TEXT']
+BLACKTHORN_PROTON_PRE_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PROTON_PRE_TEXT']
+BLACKTHORN_PROTON_POST_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PROTON_POST_TEXT']
+BLACKTHORN_PROTON_DONE_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PROTON_DONE_TEXT']
+BLACKTHORN_DEN_GRUNT1_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_DEN_GRUNT1_TEXT']
+BLACKTHORN_DEN_GRUNT2_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_DEN_GRUNT2_TEXT']
+BLACKTHORN_TOWN_OCCUPIED_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_TOWN_OCCUPIED_TEXT']
+BLACKTHORN_TOWN_LIBERATED_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_TOWN_LIBERATED_TEXT']
+ILEX_SENTRY1_PRE_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY1_PRE_TEXT']
+ILEX_SENTRY1_POST_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY1_POST_TEXT']
+ILEX_SENTRY1_DONE_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY1_DONE_TEXT']
+ILEX_SENTRY2_PRE_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY2_PRE_TEXT']
+ILEX_SENTRY2_POST_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY2_POST_TEXT']
+ILEX_SENTRY2_DONE_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY2_DONE_TEXT']
+ILEX_SIEGE_INTRO_GIOVANNI_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_INTRO_GIOVANNI_TEXT']
+ILEX_SIEGE_N_CALLOUT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_N_CALLOUT_TEXT']
+ILEX_SIEGE_N_HOLD_LINE_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_N_HOLD_LINE_TEXT']
+ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT']
+ILEX_SIEGE_GIOVANNI_ORDER_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_GIOVANNI_ORDER_TEXT']
+ILEX_SIEGE_SILVER_PRE_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_SILVER_PRE_TEXT']
+ILEX_SIEGE_SILVER_BREAK_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_SILVER_BREAK_TEXT']
+ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT']
+ILEX_SIEGE_GIOVANNI_DISCARD_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_GIOVANNI_DISCARD_TEXT']
+ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT']
+ILEX_SIEGE_SILVER_FREE_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_SILVER_FREE_TEXT']
+ILEX_SIEGE_CELEBI_CLEAR_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_CELEBI_CLEAR_TEXT']
+ILEX_SIEGE_COLRESS_READING_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_COLRESS_READING_TEXT']
+ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT']
+GOLDENROD_PATROL1_PRE_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL1_PRE_TEXT']
+GOLDENROD_PATROL1_POST_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL1_POST_TEXT']
+GOLDENROD_PATROL1_DONE_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL1_DONE_TEXT']
+GOLDENROD_PATROL2_PRE_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL2_PRE_TEXT']
+GOLDENROD_PATROL2_POST_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL2_POST_TEXT']
+GOLDENROD_PATROL2_DONE_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL2_DONE_TEXT']
 
-# 2. S3-05A: Violet / Sprout Tower Silver Clash #1 (N is NOT present here)
-SILVER_SPROUT_PRE_TEXT = (
-    "Silver: So you're the Trainer\n"
-    "from Unova who beat Falkner.[SCROLL]"
-    "These sages waste their breath on[SCROLL]"
-    "trust and gentleness. Weak.[PAGE]"
-    "My father taught me one rule:\n"
-    "only raw strength lasts.[SCROLL]"
-    "Let's see how fast your soft[SCROLL]"
-    "little team breaks."
-)
-SILVER_SPROUT_POST_TEXT = (
-    "Silver: ...Tch. Lucky break.\n"
-    "Don't let one win go to your head.[PAGE]"
-    "Father has bigger plans for Johto\n"
-    "than this wooden tower. Stay out[SCROLL]"
-    "of my way next time."
-)
-
-# 2b. S3-05A: Azalea Town & Kurt's House — Injured/Thankful Kurt + Voice of the Forest Lore
-KURT_ACT3_LORE_TEXT = (
-    "Kurt: Oof... Easy on my back.\n"
-    "Those black-suited Rockets came[SCROLL]"
-    "prowling around Slowpoke Well.[PAGE]"
-    "I tried chasing them off alone and\n"
-    "took a spill. Thank you for[SCROLL]"
-    "keeping the well safe for us![PAGE]"
-    "Wait, you're heading west through\n"
-    "Ilex Forest next, aren't you?[PAGE]"
-    "Keep an eye on the old shrine\n"
-    "along the main path. It honors the[SCROLL]"
-    "Voice of the Forest.[PAGE]"
-    "Old Azalea lore says it watches\n"
-    "over the paths of time itself,[SCROLL]"
-    "and lately it's been humming."
-)
-KURT_ACT3_REPEAT_TEXT = (
-    "Kurt: My back's on the mend.\n"
-    "Watch out for Rocket scouts west[SCROLL]"
-    "of town, and check Ilex's shrine."
-)
-AZALEA_PATROL_NPC_TEXT = (
-    "Team Rocket Grunts have been\n"
-    "sniffing around Slowpoke Well and[SCROLL]"
-    "the gate into Ilex Forest.[PAGE]"
-    "Poor Kurt threw out his back\n"
-    "trying to run them off alone.[SCROLL]"
-    "Check on him at his house!"
-)
-
-# 2c. S3-05A: Ilex Forest Shrine Unavoidable Path Beat (Celebi startled, Silver reports to Giovanni)
-ILEX_S305A_CELEBI_NARRATE_TEXT = (
-    "The scratched Pokédex in your bag\n"
-    "hums sharply by the timber shrine![PAGE]"
-    "Green light bursts from the eaves\n"
-    "as a tiny winged Pokémon darts[SCROLL]"
-    "into the trees and vanishes!"
-)
-ILEX_S305A_SILVER_SPOT_TEXT = (
-    "Silver: ...! That green light...\n"
-    "It came straight out of the shrine[SCROLL]"
-    "when your Dex hummed.[PAGE]"
-    "So the old man in Azalea wasn't\n"
-    "talking nonsense about the forest.[PAGE]"
-    "Father needs to know about this\n"
-    "now. Enjoy your head start while[SCROLL]"
-    "you still have one."
-)
-
-# 3. S3-06A: Phase 3 Occupied Mahogany & Blackthorn
-MAHOGANY_GRUNT1_PRE_TEXT = (
-    "Grunt: Hold it right there, kid!\n"
-    "Mahogany Town is under Team Rocket[SCROLL]"
-    "lockdown on the Boss's orders![PAGE]"
-    "No hotshot Trainers leave town\n"
-    "while our crew moves on Ilex!"
-)
-MAHOGANY_GRUNT1_POST_TEXT = (
-    "Grunt: Ugh... You're tougher than\n"
-    "you look! Don't think Pryce's Gym[SCROLL]"
-    "is gonna save this town!"
-)
-MAHOGANY_GRUNT1_DONE_TEXT = (
-    "Grunt: Keep walking, kid. I'm not\n"
-    "getting flattened a second time."
-)
-
-MAHOGANY_GRUNT2_PRE_TEXT = (
-    "Grunt: Hey! Where do you think\n"
-    "you're heading, east to Ice Path?[PAGE]"
-    "Orders came right from Giovanni:\n"
-    "pin down every Trainer in eastern[SCROLL]"
-    "Johto! Battle me right now!"
-)
-MAHOGANY_GRUNT2_POST_TEXT = (
-    "Grunt: Gah! Another Unova kid\n"
-    "wrecking our perimeter... Proton's[SCROLL]"
-    "gonna have a fit!"
-)
-MAHOGANY_GRUNT2_DONE_TEXT = (
-    "Grunt: Go freeze in Ice Path for\n"
-    "all I care. I'm staying put."
-)
-
-MAHOGANY_TOWN_OCCUPIED_TEXT = (
-    "Black-suited Rockets rolled into\n"
-    "town overnight and set up street[SCROLL]"
-    "checkpoints everywhere.[PAGE]"
-    "Pryce hasn't budged an inch inside\n"
-    "his Gym, though. Winter elders[SCROLL]"
-    "don't rattle easily."
-)
-MAHOGANY_TOWN_LIBERATED_TEXT = (
-    "The Rocket checkpoints packed up\n"
-    "and cleared out of Mahogany![PAGE]"
-    "Just like Pryce said, every bitter\n"
-    "storm passes eventually."
-)
-
-BLACKTHORN_PATROL_PRE_TEXT = (
-    "Grunt: Stop! Team Rocket's got\n"
-    "Blackthorn sealed tight![PAGE]"
-    "Clair's busy guarding her Gym, and\n"
-    "you aren't stepping one foot near[SCROLL]"
-    "Dragon's Den!"
-)
-BLACKTHORN_PATROL_POST_TEXT = (
-    "Grunt: No way! First that Unova\n"
-    "Trainer up at the den, and now[SCROLL]"
-    "you?!"
-)
-BLACKTHORN_PATROL_DONE_TEXT = (
-    "Grunt: Forget this... I'm waiting\n"
-    "for the pull-out signal."
-)
-
-BLACKTHORN_PROTON_PRE_TEXT = (
-    "Proton: Tch... Don't stare at me!\n"
-    "I'm Proton, cruelest Executive in[SCROLL]"
-    "Team Rocket![PAGE]"
-    "We had Dragon's Den locked down\n"
-    "until some Unova kid tore right[SCROLL]"
-    "through my whole squad inside the[SCROLL]"
-    "cavern![PAGE]"
-    "Now another Unova kid walks right\n"
-    "onto our turf? You're paying for[SCROLL]"
-    "my bad mood right here!"
-)
-BLACKTHORN_PROTON_POST_TEXT = (
-    "Proton: Grr... Two Unova monsters\n"
-    "in two days?! Unbelievable![PAGE]"
-    "Laugh while you can! The Boss and\n"
-    "his kid already sealed off Ilex[SCROLL]"
-    "Forest's shrine. Pull back, men!"
-)
-BLACKTHORN_PROTON_DONE_TEXT = (
-    "Proton: We're pulling out to Ilex.\n"
-    "Let Giovanni deal with you kids."
-)
-
-BLACKTHORN_DEN_GRUNT1_TEXT = (
-    "Grunt: Keep your voice down... Did\n"
-    "you see that Trainer from Unova[SCROLL]"
-    "head into Dragon's Den?[PAGE]"
-    "He wiped out Proton's entire squad\n"
-    "single-handed! If you're going in[SCROLL]"
-    "after him, I'm not stopping you!"
-)
-BLACKTHORN_DEN_GRUNT2_TEXT = (
-    "Grunt: Proton's furious, and half\n"
-    "our crew is limping back down the[SCROLL]"
-    "hill from Dragon's Den.[PAGE]"
-    "They say that Trainer is still\n"
-    "waiting down by the Dragon Shrine."
-)
-
-BLACKTHORN_TOWN_OCCUPIED_TEXT = (
-    "Team Rocket marched right up our\n"
-    "mountain roads! Clair locked her[SCROLL]"
-    "jaw and held the Gym anyway.[PAGE]"
-    "Earn her Rising Badge and push\n"
-    "past them into Dragon's Den!"
-)
-BLACKTHORN_TOWN_LIBERATED_TEXT = (
-    "Not a Rocket uniform left in\n"
-    "Blackthorn! Even Clair cracked a[SCROLL]"
-    "proud smile when they fled."
-)
-
-# 4. S3-08A: Ilex Forest Siege Gate (Sentries -> Groomed Silver Clash #2 -> Giovanni + Present N)
-ILEX_SENTRY1_PRE_TEXT = (
-    "Grunt: Halt! Nobody enters Ilex\n"
-    "Shrine while Boss Giovanni is[SCROLL]"
-    "calling out the forest guardian!"
-)
-ILEX_SENTRY1_POST_TEXT = (
-    "Grunt: Argh! Boss! They broke\n"
-    "straight through the west line!"
-)
-ILEX_SENTRY1_DONE_TEXT = (
-    "Grunt: Step past if you dare...\n"
-    "Silver and the Boss are waiting."
-)
-
-ILEX_SENTRY2_PRE_TEXT = (
-    "Grunt: Not another step! This\n"
-    "clearing belongs to Team Rocket[SCROLL]"
-    "tonight!"
-)
-ILEX_SENTRY2_POST_TEXT = (
-    "Grunt: Tough luck for me... Good\n"
-    "luck getting past the Boss!"
-)
-ILEX_SENTRY2_DONE_TEXT = (
-    "Grunt: I'm done. Take it up with\n"
-    "Giovanni yourself."
-)
-
-ILEX_SIEGE_INTRO_GIOVANNI_TEXT = (
-    "Giovanni: So you are the Trainer\n"
-    "whose Pokédex woke this shrine.[PAGE]"
-    "The inscription is plain enough:\n"
-    "the forest guardian carries you[SCROLL]"
-    "back to moments you lived.[PAGE]"
-    "Three years ago in Kanto, a child\n"
-    "cost me everything I built.[PAGE]"
-    "Once that creature carries me\n"
-    "back to Viridian, Team Rocket will[SCROLL]"
-    "never fall at all."
-)
-ILEX_SIEGE_N_CALLOUT_TEXT = (
-    "N: ...Stop. Look at the Weavile\n"
-    "standing right beside him.[PAGE]"
-    "You call him your son, and his own\n"
-    "partner still flinches every time[SCROLL]"
-    "you say his name.[PAGE]"
-    "I know that leash, Giovanni. My\n"
-    "foster father raised me on one[SCROLL]"
-    "just like it, calling a son a tool[SCROLL]"
-    "until the moment he broke.[PAGE]"
-    "Forcing Celebi won't rewrite who\n"
-    "you are. It only drags everyone[SCROLL]"
-    "under your shadow!"
-)
-ILEX_SIEGE_N_HOLD_LINE_TEXT = (
-    "N: [HILBERT] and I will hold off\n"
-    "the Grunts along the treeline![SCROLL]"
-    "Take Silver on, head to head!"
-)
-ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT = (
-    "N: [ROSA] and I will hold off the\n"
-    "Grunts along the treeline![SCROLL]"
-    "Take Silver on, head to head!"
-)
-ILEX_SIEGE_GIOVANNI_ORDER_TEXT = (
-    "Giovanni: Spare me the sermon.\n"
-    "Silver, clear these children away[SCROLL]"
-    "from the shrine. Now."
-)
-ILEX_SIEGE_SILVER_PRE_TEXT = (
-    "Silver: Stay out of this! Father\n"
-    "made me stronger than anyone in[SCROLL]"
-    "Johto![PAGE]"
-    "I'll crush your team right here\n"
-    "and prove strength is all that[SCROLL]"
-    "counts!"
-)
-ILEX_SIEGE_SILVER_BREAK_TEXT = (
-    "Silver: ...No. How did I lose\n"
-    "again?! Look at your Pokémon...[SCROLL]"
-    "...Mine obey me. Yours want to."
-)
-ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT = (
-    "Silver: ...No. Even at full power,\n"
-    "I still fell short?[PAGE]"
-    "Look at your Pokémon... Mine obey\n"
-    "me. Yours fight by choice."
-)
-ILEX_SIEGE_GIOVANNI_DISCARD_TEXT = (
-    "Giovanni: Useless. Just like three\n"
-    "years ago.[PAGE]"
-    "Step aside, boy. If I want this\n"
-    "shrine opened, I will take it[SCROLL]"
-    "myself!"
-)
-ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT = (
-    "Giovanni: ...Hmph. Bested by a\n"
-    "child's stubborn trust yet again.[SCROLL]"
-    "Very well. There is no profit in[SCROLL]"
-    "wasting resources on a lost field.[PAGE]"
-    "All units, fall back from Johto.\n"
-    "We are finished here."
-)
-ILEX_SIEGE_SILVER_FREE_TEXT = (
-    "Silver: ...He really didn't even\n"
-    "look back.[PAGE]"
-    "Fine. I'm done chasing his shadow.\n"
-    "I'm starting over with my Pokémon,[SCROLL]"
-    "for real this time.[PAGE]"
-    "Take care of whatever you came to\n"
-    "this shrine for. Next time we[SCROLL]"
-    "battle, it'll be on my own terms."
-)
-ILEX_SIEGE_CELEBI_CLEAR_TEXT = (
-    "Team Rocket's grip lifts across\n"
-    "Johto as Giovanni's crew flees.[PAGE]"
-    "Celebi chimes once before the\n"
-    "shrine, washing the air in light."
-)
-ILEX_SIEGE_COLRESS_READING_TEXT = (
-    "Colress: Fascinating! My sensors\n"
-    "tracked that burst straight here![PAGE]"
-    "The shrine's resonance matches the\n"
-    "exact harmonic from Giant Chasm.[PAGE]"
-    "If [ROSA] steps back and breaks\n"
-    "Ghetsis's overload before Kyurem[SCROLL]"
-    "fires, her team will be freed.[PAGE]"
-    "Touch the shrine whenever you are\n"
-    "ready to make the jump."
-)
-ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT = (
-    "Colress: Fascinating! My sensors\n"
-    "tracked that burst straight here![PAGE]"
-    "The shrine's resonance matches the\n"
-    "exact harmonic from Giant Chasm.[PAGE]"
-    "If [ROSA] steps back and breaks\n"
-    "Ghetsis's overload before Kyurem[SCROLL]"
-    "fires, her team will be freed.[PAGE]"
-    "Touch the shrine whenever you and\n"
-    "[ROSA] are ready for the jump."
-)
-GOLDENROD_PATROL1_PRE_TEXT = (
-    "Grunt: Hey! Radio Tower's under\n"
-    "Rocket watch on Boss's orders![PAGE]"
-    "Think you can waltz down Goldenrod\n"
-    "Avenue? Battle me first!"
-)
-GOLDENROD_PATROL1_POST_TEXT = (
-    "Grunt: Ugh, Whitney's bad enough,\n"
-    "now Unova Trainers too?!"
-)
-GOLDENROD_PATROL1_DONE_TEXT = (
-    "Grunt: Move along, kid. I'm just\n"
-    "holding this corner till sunset."
-)
-GOLDENROD_PATROL2_PRE_TEXT = (
-    "Grunt: Hold it! Nobody crosses\n"
-    "past Radio Tower without a check![PAGE]"
-    "The Boss wants this whole strip\n"
-    "clear. Show me what you've got!"
-)
-GOLDENROD_PATROL2_POST_TEXT = (
-    "Grunt: Tsk... Strong team. Fine,\n"
-    "take the street! I'm done!"
-)
-GOLDENROD_PATROL2_DONE_TEXT = (
-    "Grunt: Go bother Proton up east\n"
-    "if you want another fight."
-)
-
-# 5. S3-11: Post-Finale Calm Ilex Shrine Reflection (Accumula Return #2 is the true finale)
-EPILOGUE_NARRATION_OPEN_TEXT = (
-    "A cool breeze stirs the tall\n"
-    "cedars above Ilex Forest."
-)
-EPILOGUE_IRIS_DRAYDEN_TEXT = (
-    "The mossy shrine stands calm and\n"
-    "unbroken beneath the green canopy."
-)
-EPILOGUE_HUGH_N_TEXT = (
-    "Somewhere high in the branches,\n"
-    "Celebi chimes once, soft and free."
-)
-EPILOGUE_CLOSING_NARRATE_TEXT = (
-    "Truth and ideals stand side by\n"
-    "side, neither erased, both earned[SCROLL]"
-    "by the bonds that carried you on.[PAGE]"
-    "Unova and Johto lie open before\n"
-    "you under one clear sky."
-)
-
-# Clean-room HGSS catalog reference pointers (optional enrichment when SQLite exists)
 JOHTO_SIEGE_CATALOG_REFS: dict[str, CatalogDialogueRef] = {
-    "proton_hgss_boast": CatalogDialogueRef(
-        key="proton_hgss_boast",
-        source_slug="base_heartgold",
-        bank_id=91,
-        entry_id=1,
-        fallback_text=BLACKTHORN_PROTON_PRE_TEXT,
-    ),
-    "ilex_hgss_shrine": CatalogDialogueRef(
-        key="ilex_hgss_shrine",
-        source_slug="base_heartgold",
-        bank_id=115,
-        entry_id=28,
-        fallback_text=ILEX_S305A_CELEBI_NARRATE_TEXT,
-    ),
-    "azalea_hgss_kurt": CatalogDialogueRef(
-        key="azalea_hgss_kurt",
-        source_slug="base_heartgold",
-        bank_id=564,
-        entry_id=7,
-        fallback_text=KURT_ACT3_LORE_TEXT,
-    ),
+    entry["key"]: CatalogDialogueRef(
+        key=entry["key"],
+        source_slug=entry["source_slug"],
+        bank_id=int(entry["bank_id"]),
+        entry_id=int(entry["entry_id"]),
+        fallback_text=_SIEGE_STRINGS[entry["fallback_key"]],
+    )
+    for entry in _WORLD_DOC["siege_catalog_refs"]
 }
 
-ALL_SIEGE_DIALOGUE_STRINGS: tuple[tuple[str, str], ...] = (
-    ("BOAT_OLIVINE_PROMPT_TEXT", BOAT_OLIVINE_PROMPT_TEXT),
-    ("BOAT_OLIVINE_DEPART_TEXT", BOAT_OLIVINE_DEPART_TEXT),
-    ("BOAT_OLIVINE_STAY_TEXT", BOAT_OLIVINE_STAY_TEXT),
-    ("BOAT_CIANWOOD_PROMPT_TEXT", BOAT_CIANWOOD_PROMPT_TEXT),
-    ("BOAT_CIANWOOD_DEPART_TEXT", BOAT_CIANWOOD_DEPART_TEXT),
-    ("BOAT_CIANWOOD_STAY_TEXT", BOAT_CIANWOOD_STAY_TEXT),
-    ("SILVER_SPROUT_PRE_TEXT", SILVER_SPROUT_PRE_TEXT),
-    ("SILVER_SPROUT_POST_TEXT", SILVER_SPROUT_POST_TEXT),
-    ("KURT_ACT3_LORE_TEXT", KURT_ACT3_LORE_TEXT),
-    ("KURT_ACT3_REPEAT_TEXT", KURT_ACT3_REPEAT_TEXT),
-    ("AZALEA_PATROL_NPC_TEXT", AZALEA_PATROL_NPC_TEXT),
-    ("ILEX_S305A_CELEBI_NARRATE_TEXT", ILEX_S305A_CELEBI_NARRATE_TEXT),
-    ("ILEX_S305A_SILVER_SPOT_TEXT", ILEX_S305A_SILVER_SPOT_TEXT),
-    ("MAHOGANY_GRUNT1_PRE_TEXT", MAHOGANY_GRUNT1_PRE_TEXT),
-    ("MAHOGANY_GRUNT1_POST_TEXT", MAHOGANY_GRUNT1_POST_TEXT),
-    ("MAHOGANY_GRUNT1_DONE_TEXT", MAHOGANY_GRUNT1_DONE_TEXT),
-    ("MAHOGANY_GRUNT2_PRE_TEXT", MAHOGANY_GRUNT2_PRE_TEXT),
-    ("MAHOGANY_GRUNT2_POST_TEXT", MAHOGANY_GRUNT2_POST_TEXT),
-    ("MAHOGANY_GRUNT2_DONE_TEXT", MAHOGANY_GRUNT2_DONE_TEXT),
-    ("MAHOGANY_TOWN_OCCUPIED_TEXT", MAHOGANY_TOWN_OCCUPIED_TEXT),
-    ("MAHOGANY_TOWN_LIBERATED_TEXT", MAHOGANY_TOWN_LIBERATED_TEXT),
-    ("BLACKTHORN_PATROL_PRE_TEXT", BLACKTHORN_PATROL_PRE_TEXT),
-    ("BLACKTHORN_PATROL_POST_TEXT", BLACKTHORN_PATROL_POST_TEXT),
-    ("BLACKTHORN_PATROL_DONE_TEXT", BLACKTHORN_PATROL_DONE_TEXT),
-    ("BLACKTHORN_PROTON_PRE_TEXT", BLACKTHORN_PROTON_PRE_TEXT),
-    ("BLACKTHORN_PROTON_POST_TEXT", BLACKTHORN_PROTON_POST_TEXT),
-    ("BLACKTHORN_PROTON_DONE_TEXT", BLACKTHORN_PROTON_DONE_TEXT),
-    ("BLACKTHORN_DEN_GRUNT1_TEXT", BLACKTHORN_DEN_GRUNT1_TEXT),
-    ("BLACKTHORN_DEN_GRUNT2_TEXT", BLACKTHORN_DEN_GRUNT2_TEXT),
-    ("BLACKTHORN_TOWN_OCCUPIED_TEXT", BLACKTHORN_TOWN_OCCUPIED_TEXT),
-    ("BLACKTHORN_TOWN_LIBERATED_TEXT", BLACKTHORN_TOWN_LIBERATED_TEXT),
-    ("ILEX_SENTRY1_PRE_TEXT", ILEX_SENTRY1_PRE_TEXT),
-    ("ILEX_SENTRY1_POST_TEXT", ILEX_SENTRY1_POST_TEXT),
-    ("ILEX_SENTRY1_DONE_TEXT", ILEX_SENTRY1_DONE_TEXT),
-    ("ILEX_SENTRY2_PRE_TEXT", ILEX_SENTRY2_PRE_TEXT),
-    ("ILEX_SENTRY2_POST_TEXT", ILEX_SENTRY2_POST_TEXT),
-    ("ILEX_SENTRY2_DONE_TEXT", ILEX_SENTRY2_DONE_TEXT),
-    ("ILEX_SIEGE_INTRO_GIOVANNI_TEXT", ILEX_SIEGE_INTRO_GIOVANNI_TEXT),
-    ("ILEX_SIEGE_N_CALLOUT_TEXT", ILEX_SIEGE_N_CALLOUT_TEXT),
-    ("ILEX_SIEGE_N_HOLD_LINE_TEXT", ILEX_SIEGE_N_HOLD_LINE_TEXT),
-    ("ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT", ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT),
-    ("ILEX_SIEGE_GIOVANNI_ORDER_TEXT", ILEX_SIEGE_GIOVANNI_ORDER_TEXT),
-    ("ILEX_SIEGE_SILVER_PRE_TEXT", ILEX_SIEGE_SILVER_PRE_TEXT),
-    ("ILEX_SIEGE_SILVER_BREAK_TEXT", ILEX_SIEGE_SILVER_BREAK_TEXT),
-    ("ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT", ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT),
-    ("ILEX_SIEGE_GIOVANNI_DISCARD_TEXT", ILEX_SIEGE_GIOVANNI_DISCARD_TEXT),
-    ("ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT", ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT),
-    ("ILEX_SIEGE_SILVER_FREE_TEXT", ILEX_SIEGE_SILVER_FREE_TEXT),
-    ("ILEX_SIEGE_CELEBI_CLEAR_TEXT", ILEX_SIEGE_CELEBI_CLEAR_TEXT),
-    ("ILEX_SIEGE_COLRESS_READING_TEXT", ILEX_SIEGE_COLRESS_READING_TEXT),
-    ("ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT", ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT),
-    ("GOLDENROD_PATROL1_PRE_TEXT", GOLDENROD_PATROL1_PRE_TEXT),
-    ("GOLDENROD_PATROL1_POST_TEXT", GOLDENROD_PATROL1_POST_TEXT),
-    ("GOLDENROD_PATROL1_DONE_TEXT", GOLDENROD_PATROL1_DONE_TEXT),
-    ("GOLDENROD_PATROL2_PRE_TEXT", GOLDENROD_PATROL2_PRE_TEXT),
-    ("GOLDENROD_PATROL2_POST_TEXT", GOLDENROD_PATROL2_POST_TEXT),
-    ("GOLDENROD_PATROL2_DONE_TEXT", GOLDENROD_PATROL2_DONE_TEXT),
+ALL_SIEGE_DIALOGUE_STRINGS: tuple[tuple[str, str], ...] = tuple(
+    (k, _SIEGE_STRINGS[k])
+    for k in (
+        "BOAT_OLIVINE_PROMPT_TEXT", "BOAT_OLIVINE_DEPART_TEXT", "BOAT_OLIVINE_STAY_TEXT",
+        "BOAT_CIANWOOD_PROMPT_TEXT", "BOAT_CIANWOOD_DEPART_TEXT", "BOAT_CIANWOOD_STAY_TEXT",
+        "SILVER_SPROUT_PRE_TEXT", "SILVER_SPROUT_POST_TEXT", "KURT_ACT3_LORE_TEXT",
+        "KURT_ACT3_REPEAT_TEXT", "AZALEA_PATROL_NPC_TEXT", "ILEX_S305A_CELEBI_NARRATE_TEXT",
+        "ILEX_S305A_SILVER_SPOT_TEXT", "MAHOGANY_GRUNT1_PRE_TEXT", "MAHOGANY_GRUNT1_POST_TEXT",
+        "MAHOGANY_GRUNT1_DONE_TEXT", "MAHOGANY_GRUNT2_PRE_TEXT", "MAHOGANY_GRUNT2_POST_TEXT",
+        "MAHOGANY_GRUNT2_DONE_TEXT", "MAHOGANY_TOWN_OCCUPIED_TEXT", "MAHOGANY_TOWN_LIBERATED_TEXT",
+        "BLACKTHORN_PATROL_PRE_TEXT", "BLACKTHORN_PATROL_POST_TEXT", "BLACKTHORN_PATROL_DONE_TEXT",
+        "BLACKTHORN_PROTON_PRE_TEXT", "BLACKTHORN_PROTON_POST_TEXT", "BLACKTHORN_PROTON_DONE_TEXT",
+        "BLACKTHORN_DEN_GRUNT1_TEXT", "BLACKTHORN_DEN_GRUNT2_TEXT", "BLACKTHORN_TOWN_OCCUPIED_TEXT",
+        "BLACKTHORN_TOWN_LIBERATED_TEXT", "ILEX_SENTRY1_PRE_TEXT", "ILEX_SENTRY1_POST_TEXT",
+        "ILEX_SENTRY1_DONE_TEXT", "ILEX_SENTRY2_PRE_TEXT", "ILEX_SENTRY2_POST_TEXT",
+        "ILEX_SENTRY2_DONE_TEXT", "ILEX_SIEGE_INTRO_GIOVANNI_TEXT", "ILEX_SIEGE_N_CALLOUT_TEXT",
+        "ILEX_SIEGE_N_HOLD_LINE_TEXT", "ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT",
+        "ILEX_SIEGE_GIOVANNI_ORDER_TEXT", "ILEX_SIEGE_SILVER_PRE_TEXT",
+        "ILEX_SIEGE_SILVER_BREAK_TEXT", "ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT",
+        "ILEX_SIEGE_GIOVANNI_DISCARD_TEXT", "ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT",
+        "ILEX_SIEGE_SILVER_FREE_TEXT", "ILEX_SIEGE_CELEBI_CLEAR_TEXT",
+        "ILEX_SIEGE_COLRESS_READING_TEXT", "ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT",
+        "GOLDENROD_PATROL1_PRE_TEXT", "GOLDENROD_PATROL1_POST_TEXT", "GOLDENROD_PATROL1_DONE_TEXT",
+        "GOLDENROD_PATROL2_PRE_TEXT", "GOLDENROD_PATROL2_POST_TEXT", "GOLDENROD_PATROL2_DONE_TEXT",
+    )
 )
 
 # ---------------------------------------------------------------------------
@@ -972,45 +564,6 @@ class SiegeScriptBuilder(CinematicScriptBuilder):
         self.work_cmp_const(0x8010, 1)
         self.jump_if(CMP_NE, lose_label)
         self.trainer_battle_end()
-
-
-def make_trigger_record(
-    *,
-    scr_id: int,
-    expected_val: int,
-    work_id: int,
-    x: int,
-    z: int,
-    width: int = 1,
-    height: int = 1,
-    y_px: int = 0,
-) -> bytes:
-    """Build a 22-byte Gen 5 `a/1/2/6` `ZoneTrigger` record."""
-    rec = struct.pack(
-        "<11H",
-        scr_id,
-        expected_val,
-        work_id,
-        0,       # type = normal
-        0,       # is_rail = FALSE
-        x,
-        z,
-        width,
-        height,
-        y_px,
-        0,
-    )
-    assert len(rec) == TRIGGER_SIZE
-    return rec
-
-
-def append_trigger_to_entity_table(blob: bytes, trg_rec: bytes) -> bytes:
-    """Append a 22-byte trigger record to an entity table, preserving all other sections."""
-    if len(trg_rec) != TRIGGER_SIZE:
-        raise ValueError(f"Trigger record must be {TRIGGER_SIZE} bytes, got {len(trg_rec)}")
-    parsed = parse_entity_table(blob)
-    parsed["triggers"].append(trg_rec)
-    return build_entity_table(parsed)
 
 
 def append_script_entry(
@@ -1311,6 +864,11 @@ def patch_s3_05a_mid_act_escalation(
         sb.halt()
 
         sb.label("silver_lost")
+        sb.bgm_pop(16, 16)
+        sb.camera_release(1)
+        sb.follower_release()
+        sb.finish_all()
+        sb.actors_unpause()
         sb.call_trainer_lose()
         sb.halt()
 
@@ -1752,7 +1310,7 @@ def patch_s3_06a_occupied_cities(
         sb.actors_pause()
         sb.se_play()
         sb.face_player()
-        sb.flag_get(FLAG_BLACKTHORN_DEN_GRUNT, 0x8010)
+        sb.flag_get(VOL3_FLAG_BLACKTHORN_PROTON_DONE, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "proton_done")
         sb.camera_take_control()
@@ -1767,6 +1325,7 @@ def patch_s3_06a_occupied_cities(
         sb.parent_actor_msg(bt_pro_post)
         sb.last_key_wait()
         sb.actor_msg_close()
+        sb.flag_set(VOL3_FLAG_BLACKTHORN_PROTON_DONE)
         sb.flag_set(FLAG_BLACKTHORN_DEN_GRUNT)
         sb.bgm_pop(20, 20)
         sb.camera_release(16)
@@ -1801,7 +1360,7 @@ def patch_s3_06a_occupied_cities(
         sb.flag_get(VOL3_FLAG_ILEX_CELEBI_SEEN, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_NE, "go_old")
-        sb.flag_get(VOL3_FLAG_BLACKTHORN_PATROL_DONE, 0x8010)
+        sb.flag_get(VOL3_FLAG_BLACKTHORN_PROTON_DONE, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "go_old")
         sb.flag_get(VOL3_FLAG_ILEX_SIEGE_CLEARED, 0x8010)
@@ -1823,7 +1382,7 @@ def patch_s3_06a_occupied_cities(
     def _make_den_grunt_wrapper(msg_id: int) -> Callable[[SiegeScriptBuilder, int], None]:
         def _wrap(sb: SiegeScriptBuilder, old_off: int) -> None:
             sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
-            sb.jump_if(CMP_LT, "vanilla")
+            sb.jump_if(CMP_NE, "vanilla")
             sb.actors_pause()
             sb.se_play()
             sb.face_player()

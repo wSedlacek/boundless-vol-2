@@ -291,7 +291,7 @@
       "accent": "#a855f7",
       "artSlug": "volcarona",
       "badgeBossKey": "bw1_post_alder",
-      "guidance": "Travel back with Celebi, explore eastern Unova, and challenge Alder.",
+      "guidance": "Continue as Hilbert after the finale, explore eastern Unova, and challenge Champion Alder.",
       "stops": [
         { "id": "vol3-bt-rod-Route%201%20(BW1)", "label": "Route 1 · Super Rod", "isBoss": false },
         { "id": "vol3-bt-rod-Striaton%20City%20(Waters)", "label": "Striaton City · Super Rod", "isBoss": false },
@@ -1624,58 +1624,13 @@
       "note": "Visit the Abundant Shrine to meet Landorus."
     },
     {
-      "speciesId": 961,
-      "species": "Tapu Lele",
-      "location": "Lostlorn Forest",
-      "level": 35,
-      "minBadges": 4,
-      "requiresBw1Clear": false,
-      "note": "After beating Elesa, head east to find Tapu Lele in the Lostlorn Forest clearing."
-    },
-    {
-      "speciesId": 144,
-      "species": "Articuno",
-      "location": "Cold Storage (Interior Freezer - BW1 Exclusive)",
-      "level": 40,
-      "minBadges": 5,
-      "requiresBw1Clear": false,
-      "note": "Once Clay gives you the Quake Badge, return to the freezer at Cold Storage."
-    },
-    {
-      "speciesId": 145,
-      "species": "Zapdos",
-      "location": "Chargestone Cave B2F",
-      "level": 44,
-      "minBadges": 6,
-      "requiresBw1Clear": false,
-      "note": "After beating Skyla, return to B2F of Chargestone Cave for Zapdos."
-    },
-    {
-      "speciesId": 959,
-      "species": "Spectrier",
-      "location": "Celestial Tower 1F",
-      "level": 45,
-      "minBadges": 6,
-      "requiresBw1Clear": false,
-      "note": "Look for Spectrier on the first floor of Celestial Tower after defeating Skyla."
-    },
-    {
       "speciesId": 647,
       "species": "Keldeo",
       "location": "Moor of Icirrus (Swords of Justice Shrine)",
       "level": 46,
       "minBadges": 7,
       "requiresBw1Clear": false,
-      "note": "Keldeo waits in the Moor of Icirrus after you beat Brycen."
-    },
-    {
-      "speciesId": 1051,
-      "species": "Ogerpon",
-      "location": "Route 10 (Badge Gate Road - BW1 Exclusive)",
-      "level": 48,
-      "minBadges": 8,
-      "requiresBw1Clear": false,
-      "note": "With eight badges, check the grass east of the Badge Gates on Route 10."
+      "note": "Appears in the Moor of Icirrus once you have caught Cobalion, Terrakion, and Virizion."
     },
     {
       "speciesId": 643,
@@ -1689,5 +1644,5 @@
   ],
   "starters": ["Bulbasaur", "Charmander", "Squirtle", "Treecko", "Torchic", "Mudkip", "Oshawott", "Tepig", "Snivy"],
   "starterForms": { "snivy": 495, "tepig": 498, "oshawott": 501 },
-  "guestBase": 1340
+  "guestBase": 1341
 }

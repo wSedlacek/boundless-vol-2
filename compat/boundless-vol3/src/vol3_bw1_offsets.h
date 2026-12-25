@@ -98,6 +98,10 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 #define VOL3_STORY_ACT_RETURN2_ACCUMULA    4u
 #define VOL3_STORY_ACT_TRUE_ENDING         5u
 #define VOL3_STORY_ACT_BAD_ENDING_ERASE    6u
+#define VOL3_STORY_ACT_CHASM_DRAGON_SURGE  7u
+#define VOL3_STORY_ACT_CHASM_CELEBI_LEAF   8u
+
+#define VOL3_BW1_HILBERT_FRONT_SPRITE_SLOT (VOL3_BW1_FRONT_SPRITE_BASE + 7u)
 
 /* Key BW1 raw zone IDs -> relocated Vol. 3 Zone IDs. */
 #define VOL3_BW1_RAW_STRIATON_CITY      6u

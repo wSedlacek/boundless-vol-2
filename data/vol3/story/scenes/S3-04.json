@@ -1,0 +1,73 @@
+{
+  "scene_id": "S3-04",
+  "title": "Olivine Harbor: Dark Lighthouse & Cianwood Boat",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1025,
+  "scene_mode": "new",
+  "summary": "Olivine Harbor (z=1025), Olivine City dock (z=1024), and Cianwood beach (z=1079). Olivine's lighthouse is dark with sick Amphy; N and Rosa split up to search Johto, and a harbor sailor ferries Rosa across to Cianwood City for Gym #1 (Chuck, Cap 24) before Surf is unlocked.",
+  "director_plan": {
+    "backdrop_summary": "Olivine Harbor (z=1025), Olivine City dock (z=1024), and Cianwood east beach (z=1079).",
+    "actors": {
+      "rosa": {
+        "zone": 1025
+      },
+      "n": {
+        "zone": 1025
+      },
+      "sailor": {
+        "zone": 1025
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "OLIVINE_HARBOR_N_TEXT",
+      "speaker": "n",
+      "text": "N: The lighthouse above the harbor\nhas gone dark. Dockhands say the[SCROLL]Ampharos up top has fallen ill.[PAGE]I'll follow [HILBERT]'s trail\ninland toward Ecruteak.[PAGE]Take your time with your new\npartner, and cross to Cianwood if[SCROLL]you can help them.[PAGE]You'll need a team that truly\ntrusts you before we catch up to[SCROLL]him. I'll find you down the road."
+    },
+    {
+      "kind": "dialogue",
+      "key": "OLIVINE_HARBOR_CLUE_TEXT",
+      "speaker": "sailor",
+      "text": "Sailor: A Trainer from Unova?\nSure, a boy in a red cap stepped[SCROLL]off the ferry a few days back.[PAGE]He studied the harbor board for\nEcruteak and headed north."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BOAT_OLIVINE_PROMPT_TEXT",
+      "speaker": "sailor",
+      "text": "Sailor: Choppy water today, but my\ncutter still crosses to Cianwood.[SCROLL]Need to fetch Amphy's medicine[SCROLL]from the pharmacy across the bay?[PAGE]Hop aboard and I'll run you over\nto Cianwood City right now!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BOAT_OLIVINE_DEPART_TEXT",
+      "speaker": "sailor",
+      "text": "Sailor: Cast off! Hang tight,\nCianwood's shore is just ahead!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BOAT_OLIVINE_STAY_TEXT",
+      "speaker": "sailor",
+      "text": "Sailor: My boat stays moored right\nhere whenever you want to sail."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BOAT_CIANWOOD_PROMPT_TEXT",
+      "speaker": "sailor",
+      "text": "Sailor: Heading back across the\nstrait to Olivine City?[PAGE]My cutter's fueled and ready to\nsail whenever you say the word!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BOAT_CIANWOOD_DEPART_TEXT",
+      "speaker": "sailor",
+      "text": "Sailor: All aboard! Setting course\nstraight back for Olivine's dock!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BOAT_CIANWOOD_STAY_TEXT",
+      "speaker": "sailor",
+      "text": "Sailor: Take your time in town.\nI'll be waiting right on the sand."
+    }
+  ]
+}

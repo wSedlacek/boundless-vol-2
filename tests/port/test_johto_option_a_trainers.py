@@ -372,6 +372,33 @@ class TestJohtoScalingMath(unittest.TestCase):
         self.assertEqual((lv1, sp1, fm1, ab1 >> 4, it1), (12, 1, 0, 1, ORAN_BERRY_ID))
         self.assertNotIn(4, mvs1)
 
+    def test_dummy_slot_709_ignored_and_legendaries_banned_on_routes(self) -> None:
+        from tools.vol3.johto_trainers import (
+            EARLY_BASE_POOL_BY_TYPE,
+            _downtier_high_bst_early_species,
+            _personal_index_to_species_form,
+        )
+
+        # Ensure no starter or pseudo-legendary sneaks into EARLY_BASE_POOL_BY_TYPE
+        all_early = {sp for pool in EARLY_BASE_POOL_BY_TYPE.values() for sp in pool}
+        for banned in (979, 147, 443):
+            self.assertNotIn(banned, all_early)
+
+        # Dummy container slot 709 (form_cnt=231) must never claim Gen 9 indices
+        files = [_make_personal_record() for _ in range(1030)]
+        files[709] = _make_personal_record(form_base=999, form_cnt=231)
+        mapping = _personal_index_to_species_form(files)
+        self.assertEqual(mapping[1027], (1027, 0))
+        self.assertEqual(mapping[1028], (1028, 0))
+
+        # Legendaries (Thundurus 642, Latios 381) must be swapped out even at Lv 47 / Lv 55
+        n016 = SimpleNamespace(files=files)
+        sp_stats = {i: (70, 70, 70, 70, 70, 70) for i in range(1030)}
+        sp_t, _ = _downtier_high_bst_early_species(642, 0, 47, n016, sp_stats, 1221)
+        sp_l, _ = _downtier_high_bst_early_species(381, 0, 55, n016, sp_stats, 1201)
+        self.assertNotEqual(sp_t, 642)
+        self.assertNotEqual(sp_l, 381)
+
 
 if __name__ == "__main__":
     unittest.main()

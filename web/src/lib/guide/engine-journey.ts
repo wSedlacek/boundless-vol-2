@@ -169,7 +169,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       const requested =
         route.view === 'guide' && route.edition === appState.edition
           ? (route.page ?? route.anchor)
-          : appState.edition === 'vol2' && guide.dataset['milestone']?.startsWith('v3-ch-')
+          : appState.edition === 'vol2' && guide.dataset['milestone']?.startsWith('v3-')
             ? 'ch-1'
             : undefined;
       sstate.guidePages = createGuidePages(guide, appState.edition, requested);

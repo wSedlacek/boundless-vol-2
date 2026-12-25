@@ -1,0 +1,68 @@
+{
+  "scene_id": "S3-02",
+  "title": "Aspertia Overlook: Fresh Start & Nuvema Lead",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 427,
+  "scene_mode": "new",
+  "summary": "Aspertia Overlook terrace (z=427). Bianca gives Rosa a fresh Lv. 5 partner (Grookey, Fennekin, or Popplio using the Act II Poké Ball selection) and sends her east across Skyarrow Bridge to ask Hilbert's Mom in Nuvema Town where Hilbert went.",
+  "director_plan": {
+    "backdrop_summary": "Aspertia Overlook terrace (z=427) with Bianca, the Act II starter Poké Ball tray (Grookey/Fennekin/Popplio), and the lead sending Rosa to Hilbert's Mom in Nuvema Town.",
+    "actors": {
+      "rosa": {
+        "zone": 427
+      },
+      "bianca": {
+        "zone": 427
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "BIANCA_ACT3_AUTH_TEXT",
+      "speaker": "bianca",
+      "text": "Bianca: There you are! Are you\nokay? Wait, let me see your Dex![PAGE]All your entries are still right\nin here beside [HILBERT]'s...[SCROLL]Wait... the registered owner[SCROLL]flipped back to his name![PAGE]Your whole team is locked inside\nhis Storage System! No wonder you[SCROLL]couldn't reach them![PAGE]You can't head out looking for him\nwithout a partner! Juniper sent[SCROLL]three young partners. Pick one!"
+    },
+    {
+      "kind": "choice",
+      "option_keys": [
+        "BIANCA_STARTER_GROOKEY",
+        "BIANCA_STARTER_FENNEKIN",
+        "BIANCA_STARTER_POPPLIO"
+      ],
+      "options": [
+        "Grookey",
+        "Fennekin",
+        "Popplio"
+      ]
+    },
+    {
+      "kind": "narration",
+      "key": "BIANCA_GOT_GROOKEY_TEXT",
+      "text": "You received Grookey from Bianca!\nIt taps its stick eagerly."
+    },
+    {
+      "kind": "narration",
+      "key": "BIANCA_GOT_FENNEKIN_TEXT",
+      "text": "You received Fennekin from Bianca!\nWarm air puffs from its ears."
+    },
+    {
+      "kind": "narration",
+      "key": "BIANCA_GOT_POPPLIO_TEXT",
+      "text": "You received Popplio from Bianca!\nIt bounces a tiny water bubble."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BIANCA_ACT3_SENDOFF_TEXT",
+      "speaker": "bianca",
+      "text": "Bianca: Great pick! Take good care\nof each other out there, okay?[PAGE]Skyarrow Bridge just opened east\nof Castelia City. Follow it east[SCROLL]to Nuvema Town.[PAGE]Go ask [HILBERT]'s mom where he\nwent! Nobody in Unova has heard[SCROLL]from him in ages, so if he stopped[SCROLL]by home at all, she'll know.[PAGE]Stay safe through Pinwheel Forest,\nand track him down so you can get[SCROLL]your team unlocked!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BIANCA_ACT3_REMINDER_TEXT",
+      "speaker": "bianca",
+      "text": "Bianca: Cross Skyarrow Bridge east\nfrom Castelia to reach Nuvema.[PAGE][HILBERT]'s mom still lives in\ntheir old house there. She'll[SCROLL]know where he headed!"
+    }
+  ]
+}

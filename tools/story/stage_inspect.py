@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.vol3.story_scripts import BG_SIZE, NPC_SIZE, TRIGGER_SIZE, WARP_SIZE, parse_entity_table  # noqa: E402
+from tools.vol3.story_scripts import parse_entity_table  # noqa: E402
 from tools.workspace import find_boundless_black2, find_vanilla_black1  # noqa: E402
 
 ZONE_RECORD_SIZE = 48

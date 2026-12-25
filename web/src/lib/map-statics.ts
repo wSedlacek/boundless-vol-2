@@ -1,4 +1,10 @@
 import { FIRST_JOURNEY } from './act-one-index';
+import {
+  isVol3SuppressedDexId,
+  isVol3SuppressedStatic,
+  staticAnchorKey,
+  VOL3_ACT3_STATIC_LEVELS,
+} from './legendary-encounters';
 /**
  * Static and legendary encounters per World Map node, resolved from Pokédex `lc` entries
  * (excluding off-map areas like Distortion World and Ultra Space).
@@ -116,11 +122,15 @@ export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<Map
   const byNode = new Map<string, Array<MapStatic>>();
 
   for (const p of DEX as Array<any>) {
-    if (trilogy && FIRST_JOURNEY.has(p.i)) {
+    if (trilogy && (FIRST_JOURNEY.has(p.i) || isVol3SuppressedDexId(p.i))) {
       continue;
     }
     for (const raw of (p.lc as Array<string> | undefined) || []) {
-      const head = (String(raw).split('||')[0] ?? '').trim();
+      const rawStr = String(raw);
+      if (trilogy && isVol3SuppressedStatic(rawStr)) {
+        continue;
+      }
+      const head = (rawStr.split('||')[0] ?? '').trim();
       const m = STATIC_RE.exec(head);
 
       if (!m) {
@@ -133,7 +143,9 @@ export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<Map
         continue;
       }
 
-      const lv = (/Lv\.?\s*([\d–-]+)/i.exec(m[2] ?? '') || [])[1] || '';
+      const key = staticAnchorKey(rawStr);
+      const act3Lv = trilogy && key ? VOL3_ACT3_STATIC_LEVELS[key] : undefined;
+      const lv = act3Lv !== undefined ? String(act3Lv) : (/Lv\.?\s*([\d–-]+)/i.exec(m[2] ?? '') || [])[1] || '';
       const list = byNode.get(nodeId) ?? [];
 
       if (list.some((s) => s.i === p.i && s.lv === lv && s.place === (m[1] ?? '').trim())) {

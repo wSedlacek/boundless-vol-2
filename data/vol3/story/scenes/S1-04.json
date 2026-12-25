@@ -1,13 +1,13 @@
 {
   "scene_id": "S1-04",
-  "title": "Mistralton City — Another Trainer's Hands",
+  "title": "Mistralton City: Familiar Bond",
   "act": "act1",
   "era": "bw1",
   "zone_id": 107,
   "vol3_zone_id": 1387,
   "scene_mode": "modify",
   "modification_plan": {
-    "narrative_purpose": "Plant N noticing the Pokédex corner scratch (chronologically earned after Wellspring Cave, Relic Castle, and Chargestone Cave!) + a quiet, voiceless-safe F02/F08 Pokédex-echo beat into N's existing Mistralton City dialogue (txt[27]), followed by unaffiliated young Colress logging the 0.8-second spike.",
+    "narrative_purpose": "Plant a subtle familiarity beat inside N's existing Mistralton City dialogue (txt[27]) that pays off after Return #2.",
     "scope": "single_line_patch",
     "anchor_description": "In-place replacement of txt[27] in a/0/0/3[112] (called by ActorMsg at 0x00FD in BW1 scr=214 right after N's canonical pace/turn following txt[26] and directly before vanilla txt[28]).",
     "preserved_elements": [
@@ -27,11 +27,13 @@
       "actor_uid": 13,
       "edit_op": "replace_entry",
       "target_msg_id": 27,
-      "text": "...Wait. That corner scratch on\nyour Pokédex... Your Pokémon is[SCROLL]staring at it as if it hears[SCROLL]another Trainer through it...[PAGE]No... I'm distracted. Forget it.[PAGE]Changing the world without force.\nIf you use force to control[SCROLL]people, they will only resist.[PAGE]And if they resist, innocent\nPokémon will get hurt fighting[SCROLL]for foolish Trainers.[PAGE]You understand. Pokémon are not\njust tools for people to use![PAGE]"
+      "text": "My vision is to change the world\nwithout force. Force only makes[SCROLL]people resist, and innocent[SCROLL]Pokémon pay the price.[PAGE]Still... standing across from you\nfeels strangely familiar. As if a[SCROLL]bond like yours already tested my[SCROLL]formula once before.[PAGE]You understand. Pokémon are not\njust tools for people to use![PAGE]",
+      "key": "BW1_MISTRALTON_N_FORESHADOW"
     }
   ],
   "character_updates": {
-    "n": "Listening to Hilbert's Pokémon outside Mistralton Gym confirmed how genuinely he and his partner care for each other—making the thought of separating them ache a little, even as I try to brush off the strange way his Pokémon stared at his Pokédex as if remembering another Trainer's hands. I'm setting that distraction aside and moving onward to awaken the legendary Dragon-type Pokémon and change the world without force.",
-    "hilbert": "N's quiet admission that parting loving Trainers from their Pokémon breaks his heart proves he is not cruel, only dangerously certain—and Ghetsis's hunt for the Light Stone and Dark Stone raises the stakes far beyond a Gym challenge. Glancing once down at his scratched Pokédex after N's odd remark, Hilbert pockets his Jet Badge and heads toward Twist Mountain."
-  }
+    "n": "Admits that separating caring Trainers from their Pokémon breaks his heart a little, and notes that standing across from Hilbert feels strangely familiar before leaving to awaken the legendary dragon.",
+    "hilbert": "Hears N out outside Mistralton Gym before continuing toward Twist Mountain."
+  },
+  "summary": "Existing Mistralton City encounter outside Mistralton Gym; single surgical dialogue update at txt[27] where N remarks that standing across from Hilbert feels strangely familiar."
 }

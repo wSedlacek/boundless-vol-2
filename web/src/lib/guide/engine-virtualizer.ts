@@ -1254,7 +1254,15 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     preparedCards.delete(el);
     prepareQueue.delete(el);
     const fragment = prepared?.html === htmlStr ? prepared.fragment : parseCard(htmlStr);
-    if (htmlStr.includes('static-') || htmlStr.includes('leg-dex-card') || htmlStr.includes('Dragonspiral')) {
+    if (
+      htmlStr.includes('static-') ||
+      htmlStr.includes('leg-dex-card') ||
+      htmlStr.includes('Dragonspiral') ||
+      htmlStr.includes('Ultra Space') ||
+      htmlStr.includes('Galarian Moltres') ||
+      htmlStr.includes('Iron Leaves') ||
+      htmlStr.includes('Boundless Black 2 Vol. II')
+    ) {
       el.dataset['encounterEdition'] = appState.edition;
     }
     _prehydrateFragment(fragment, el.dataset['vbSec']);

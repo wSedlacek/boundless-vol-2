@@ -81,7 +81,7 @@
     "act1ChallengeAdditions": 13,
     "act1Encounters": 112,
     "act1Solutions": 42,
-    "johtoEscalations": 24,
+    "johtoEscalations": 20,
     "act1Gyms": {
       "leaders": [
         "Striaton",
@@ -186,7 +186,7 @@
         93.2,
         22.5,
         37.9,
-        17.1,
+        17.7,
         14.7,
         7.5
       ],
@@ -195,7 +195,7 @@
         95.1,
         25.7,
         37.5,
-        16.8,
+        17.4,
         15.1,
         6.9
       ]
@@ -208,7 +208,7 @@
     "vol2Sturdy": 76,
     "vol3Trainers": 1187,
     "vol3Pokemon": 3393,
-    "vol3FocusSash": 82
+    "vol3FocusSash": 85
   },
   "routes": [
     {
@@ -422,10 +422,10 @@
       "values": [
         4.7,
         94.2,
-        21.4,
-        38.6,
-        19.2,
-        13.3,
+        20.6,
+        39.4,
+        20.0,
+        13.6,
         9.2
       ]
     },
@@ -434,10 +434,10 @@
       "values": [
         5.0,
         95.8,
-        23.6,
-        38.5,
-        18.8,
-        13.9,
+        22.8,
+        39.3,
+        19.6,
+        14.1,
         9.2
       ]
     },

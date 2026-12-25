@@ -49,6 +49,11 @@ bool vol3_fracture_check_lethal_lockout_core(
     uint32_t enemy_alive_count,
     int32_t target_hp,
     uint16_t *io_damage);
+bool vol3_fracture_check_faint_lockout_core(
+    uint16_t trainer_id,
+    uint16_t zone_id,
+    bool target_is_enemy,
+    uint32_t enemy_alive_count);
 
 bool vol3_fracture_apply_transition_core(
     void *rosa_blocks, uint32_t rosa_blocks_size,
@@ -95,8 +100,11 @@ uint16_t vol3_story_write_virtual_work_core(
 
 #if !defined(BB2_HOST_TEST)
 void vol3_fracture_reset_battle_lockout(void);
+uint16_t vol3_fracture_get_active_zone_id(void);
 bool vol3_fracture_check_lethal_lockout(
     BattleMainModule *mainModule, BattlePokemonCon *pokemonCon, BattleMon *target, u16 *damage);
+bool vol3_fracture_check_faint_lockout(
+    BattleMainModule *mainModule, BattlePokemonCon *pokemonCon, BattleMon *target);
 bool vol3_fracture_is_lockout_active(void);
 BOOL vol3_fracture_run_lockout_client(BattleMainModule *mainModule, BattleViewCore *viewCore, s32 *seq);
 bool vol3_fracture_should_trigger_after_battle(GameData *gameData, const BattleSetup *setup);
@@ -106,7 +114,9 @@ bool vol3_fracture_on_return1_victory(GameData *gameData);
 void vol3_fracture_check_return1_warp(GameSystem *gsys, GameData *gameData);
 void vol3_prepare_true_ending_continue_spawn(GameSystem *gsys, GameData *gameData);
 void vol3_act3_vault_hms(SaveControl *save);
+void vol3_act3_reset_hm_sync_cache(void);
 void vol3_act3_sync_hms(GameData *gameData, bool announce);
+bool vol3_act3_hm_item_allowed(GameData *gameData, u16 item_id);
 bool vol3_act3_hm_event_allowed(GameData *gameData, u32 hm_event_kind);
 bool vol3_act3_hm_move_allowed(GameData *gameData, u16 move_id);
 GameEvent *vol3_fracture_create_exit_event(GameSystem *gsys);

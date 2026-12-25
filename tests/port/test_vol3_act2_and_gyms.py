@@ -20,7 +20,6 @@ from tools.vol3.story_act2_and_gyms import (  # noqa: E402
     JOHTO_GYM_PATCHES,
     MAX_GEN5_LINE_CHARS,
     S2_01A_WEATHER_GLITCH_PATTERNS,
-    VOICELESS_ACK_PATTERNS,
     apply_act2_and_gym_story_patches,
     split_gen5_lines,
     validate_all_act2_and_gym_dialogue,

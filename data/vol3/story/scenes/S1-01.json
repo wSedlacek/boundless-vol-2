@@ -1,0 +1,9 @@
+{
+  "scene_id": "S1-01",
+  "title": "Nuvema Town Opening & Act I Pokédex",
+  "act": "act1",
+  "era": "bw1",
+  "zone_id": 396,
+  "no_changes": true,
+  "summary": "Unchanged canonical BW1 opening: Prof. Juniper hands Hilbert his original Pokédex. The Pokédex never resets across acts."
+}

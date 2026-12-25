@@ -1,0 +1,31 @@
+{
+  "scene_id": "S3-03",
+  "title": "Castelia Pier: Partnering Up with N",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 36,
+  "scene_mode": "modify",
+  "summary": "Castelia Prime Pier (z=36). After hearing from Hilbert's Mom that Hilbert left for Johto's Olivine harbor a week ago, Rosa meets N at the pier and N agrees to sail to Johto together to search for Hilbert.",
+  "director_plan": {
+    "backdrop_summary": "Castelia City Prime Pier boardwalk (BW2 zone 36).",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "CASTELIA_PIER_N_TEXT",
+      "speaker": "n",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "N: [ROSA]. You made it back from\nNuvema Town with a new partner.[PAGE]Bianca called ahead after you left\nAspertia. She said [HILBERT]'s[SCROLL]mother told you he sailed out of[SCROLL]this very pier for Johto![PAGE]Two years of following cold rumors\nacross Unova, and he stood right[SCROLL]here on these boards last week.[PAGE]When my dragon broke free at Giant\nChasm, Kyurem's surge locked your[SCROLL]team behind his old Pokédex.[PAGE]If you're chartering a boat to\nOlivine City, let me come along.[PAGE]I still owe him an honest answer\nfrom my castle, and you deserve[SCROLL]your team back.[PAGE]Speak with the captain at the\ngangplank. We'll search Johto for[SCROLL][HILBERT] together."
+    }
+  ],
+  "modification_plan": {
+    "narrative_purpose": "Add N's Act III departure briefing at Castelia Pier before sailing to Olivine Harbor.",
+    "scope": "targeted_beat",
+    "anchor_description": "Castelia Prime Pier (z=36) Act III N script hook",
+    "preserved_elements": [
+      "Existing BW2 pier sailors and ferry warp"
+    ]
+  }
+}

@@ -1,4 +1,4 @@
-import { firstJourneyEncounter } from './legendary-encounters';
+import { firstJourneyEncounter, isVol3SuppressedStatic } from './legendary-encounters';
 import { aspertia } from './guide/aspertia';
 import {
   VOL3_HILBERT_CHAPTERS,
@@ -25,14 +25,16 @@ type GiftLocation = Pick<Vol3GiftOrTrade, 'location' | 'level' | 'id' | 'title'>
 
 export const trilogyMethods: ReadonlyMap<number, Vol3Bw2Route['methods']> = new Map<number, Vol3Bw2Route['methods']>([
   ...VOL3_BW2_ROUTES.map(({ encId, methods }) => [encId, methods] as const),
-  ...VOL3_JOHTO_ROUTES.map(({ encId, entries }) => [encId, { Grass: entries }] as const),
+  ...VOL3_JOHTO_ROUTES.map(({ encId, methods }) => [encId, methods] as const),
 ]);
 
 export function keepBaseLocation(raw: string): boolean {
-  if (firstJourneyEncounter(raw) || raw.endsWith('#gift-choice-unova-starter')) {
+  if (firstJourneyEncounter(raw) || isVol3SuppressedStatic(raw) || raw.endsWith('#gift-choice-unova-starter')) {
     return false;
   }
-  const match = / — (Dark Grass|Grass) [0-9]+%.*#enc-card-(\d+)$/.exec(raw);
+  const match = / — (Dark Grass|Grass|Shimmer|Surf|Ripple Surf|Super Rod|Ripple Rod) [0-9]+%.*#enc-card-(\d+)$/.exec(
+    raw,
+  );
   return !match || !trilogyMethods.get(Number(match[2]))?.[match[1] ?? ''];
 }
 
@@ -171,14 +173,16 @@ function ensureSpeciesIndex(): Map<string, Vol3SpeciesSummary> {
   }
 
   for (const route of VOL3_JOHTO_ROUTES) {
-    for (const entry of route.entries) {
-      getBucket(entry.species).johtoWild.push({
-        area: route.name,
-        encId: route.encId,
-        rate: entry.rate,
-        minLv: entry.minLv,
-        maxLv: entry.maxLv,
-      });
+    for (const entries of Object.values(route.methods)) {
+      for (const entry of entries) {
+        getBucket(entry.species).johtoWild.push({
+          area: route.name,
+          encId: route.encId,
+          rate: entry.rate,
+          minLv: entry.minLv,
+          maxLv: entry.maxLv,
+        });
+      }
     }
   }
 
@@ -266,11 +270,18 @@ export function buildVol3SearchRecords(): Array<Vol3SearchRecord> {
     }
   }
   for (const route of VOL3_JOHTO_ROUTES) {
+    const allSpecies = [
+      ...new Set(
+        Object.values(route.methods)
+          .flat()
+          .map((entry) => entry.species),
+      ),
+    ];
     out.push({
       uid: `vol3:johto:${route.encId}`,
       title: cleanVol3DisplayName(route.name),
       subtitle: 'Vol. 3 Act 3 · Johto',
-      keywords: `vol3 johto ${route.name} ${route.entries.map((entry) => entry.species).join(' ')}`,
+      keywords: `vol3 johto ${route.name} ${allSpecies.join(' ')}`,
       codes: ['vol3', 'johto'],
       anchor: `enc-card-${route.encId}`,
       boost: 16,

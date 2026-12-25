@@ -43,6 +43,7 @@
 #include "system/sound/sound_system.h"
 #include "system/zone/zone_data.h"
 #include "vol3_campaign.h"
+#include "vol3_fracture_ui.h"
 #include "vol3_ui_events.h"
 
 #ifdef SDK_PORT_3DS
@@ -96,6 +97,18 @@ bool vol3_fracture_check_lethal_lockout_core(
     /* Clamp damage so Ghetsis's final Pokemon survives at 1 HP and never faints. */
     *io_damage = (target_hp > 1) ? (uint16_t)(target_hp - 1) : 0u;
     return true;
+}
+
+bool vol3_fracture_check_faint_lockout_core(
+    uint16_t trainer_id,
+    uint16_t zone_id,
+    bool target_is_enemy,
+    uint32_t enemy_alive_count)
+{
+    if (!target_is_enemy || enemy_alive_count != 1u) {
+        return false;
+    }
+    return vol3_fracture_should_trigger_for_state(trainer_id, zone_id, true);
 }
 
 bool vol3_fracture_apply_transition_core(
@@ -313,7 +326,7 @@ bool vol3_fracture_restore_vault2_core(
     if (out_restored_count != NULL) {
         *out_restored_count = 0u;
     }
-    if (vol3_is_bw1_era() || !vol3_save_is_act2_fracture_vault_active()) {
+    if ((vol3_is_bw1_era() && !vol3_save_is_true_ending()) || !vol3_save_is_act2_fracture_vault_active()) {
         return false;
     }
     if (layout == NULL || is_occupied == NULL || insert_mon == NULL) {
@@ -412,6 +425,10 @@ uint16_t vol3_story_execute_action_core(
     case VOL3_STORY_ACT_BAD_ENDING_ERASE:
         res = (vol3_save_get_campaign_stage() == VOL3_STAGE_RETURN1_CLEARED) ? 1u : 0u;
         break;
+    case VOL3_STORY_ACT_CHASM_DRAGON_SURGE:
+    case VOL3_STORY_ACT_CHASM_CELEBI_LEAF:
+        res = 1u;
+        break;
     default:
         break;
     }
@@ -489,7 +506,7 @@ static bool vol3_setup_is_ghetsis(const BattleSetup *setup)
            setup->trainers[1]->trainerId == VOL3_GHETSIS_GIANT_CHASM_TRAINER_ID;
 }
 
-static u16 vol3_get_active_zone_id(void)
+uint16_t vol3_fracture_get_active_zone_id(void)
 {
     extern GameSystem *GSYS_GetActive(void);
     GameSystem *gsys = GSYS_GetActive();
@@ -502,6 +519,11 @@ static u16 vol3_get_active_zone_id(void)
     }
     PlayerState *ps = GameData_GetPlayerState(gd);
     return (ps != NULL) ? PlayerState_GetZoneID(ps) : 0u;
+}
+
+static u16 vol3_get_active_zone_id(void)
+{
+    return vol3_fracture_get_active_zone_id();
 }
 
 static bool sFractureLockoutActive = false;
@@ -577,6 +599,40 @@ bool vol3_fracture_check_lethal_lockout(
     return false;
 }
 
+bool vol3_fracture_check_faint_lockout(
+    BattleMainModule *mainModule, BattlePokemonCon *pokemonCon, BattleMon *target)
+{
+    if (mainModule == NULL || pokemonCon == NULL || target == NULL) {
+        return false;
+    }
+    BattleSetup *setup = GetBattleSetup(mainModule);
+    if (!vol3_setup_is_ghetsis(setup)) {
+        return false;
+    }
+    u8 playerSide = GetClientSide(mainModule, GetPlayerClientID(mainModule));
+    u8 targetSide = GetSideFromMonID(GetMonID(target));
+    bool targetIsEnemy = (targetSide != playerSide);
+    u32 enemyAlive = 0u;
+    for (u32 cid = 0u; cid < 4u; ++cid) {
+        if (DoesClientExist(mainModule, cid) && GetClientSide(mainModule, (u8)cid) != playerSide) {
+            BattleParty *party = GetPartyData(pokemonCon, cid);
+            if (party != NULL) {
+                enemyAlive += GetAlivePartyCount(party);
+            }
+        }
+    }
+    if (vol3_fracture_check_faint_lockout_core(
+            setup->trainers[1]->trainerId,
+            vol3_get_active_zone_id(),
+            targetIsEnemy,
+            enemyAlive)) {
+        sFractureLockoutActive = true;
+        NitroPort_Log("[vol3] Giant Chasm mid-battle lockout triggered on direct faint effect (Perish Song/Destiny Bond)\n");
+        return true;
+    }
+    return false;
+}
+
 enum {
     VOL3_LOCKOUT_SEQ_INIT = 0,
     VOL3_LOCKOUT_SEQ_WAIT_PULSE_MSG,
@@ -614,7 +670,7 @@ BOOL vol3_fracture_run_lockout_client(BattleMainModule *mainModule, BattleViewCo
         BattleViewEffect_StartPaletteFade(BATTLE_VIEW_EFFECT_FADE_STAGE_FIELD, 0, 10, 2, 0x7F50u);
         vol3_lockout_start_msg(
             viewCore,
-            "Wait! A freezing shockwave tore\nout of the chamber!");
+            "Ghetsis's cane surged! A freezing\nshockwave tore across the cave!");
         *seq = VOL3_LOCKOUT_SEQ_WAIT_PULSE_MSG;
         break;
     case VOL3_LOCKOUT_SEQ_WAIT_PULSE_MSG:
@@ -634,8 +690,17 @@ BOOL vol3_fracture_run_lockout_client(BattleMainModule *mainModule, BattleViewCo
     case VOL3_LOCKOUT_SEQ_WAIT_GLACIATE:
         if (BattleViewCore_WaitMoveEffect(viewCore)) {
             u8 playerPos = BattlePositionToViewPosition(mainModule, 0);
-            BattleViewCore_StartPositionEffect(viewCore, playerPos, BATTLE_VIEW_EFFECT_FREEZE);
-            *seq = VOL3_LOCKOUT_SEQ_WAIT_FREEZE;
+            BattleMon *activeMon = BattleViewCore_GetMonAtViewPosition(viewCore, playerPos);
+            if (activeMon != NULL && !IsFainted(activeMon)) {
+                BattleViewCore_StartPositionEffect(viewCore, playerPos, BATTLE_VIEW_EFFECT_FREEZE);
+                *seq = VOL3_LOCKOUT_SEQ_WAIT_FREEZE;
+            } else {
+                BattleViewEffect_StartPaletteFade(BATTLE_VIEW_EFFECT_FADE_STAGE_FIELD, 10, 7, 2, 0x3908u);
+                vol3_lockout_start_msg(
+                    viewCore,
+                    "Your Pok\xC3\xA9" "dex shrieked and locked\nevery Pok\xC3\xA9 Ball on your belt!");
+                *seq = VOL3_LOCKOUT_SEQ_WAIT_LOCK_MSG_1;
+            }
         }
         break;
     case VOL3_LOCKOUT_SEQ_WAIT_FREEZE:
@@ -674,7 +739,7 @@ BOOL vol3_fracture_run_lockout_client(BattleMainModule *mainModule, BattleViewCo
         if (!BattleViewEffect_IsBusy()) {
             vol3_lockout_start_msg(
                 viewCore,
-                "Ghetsis: Hear that click? That\nsecondhand Pok\xC3\xA9" "dex just sealed\nevery Pok\xC3\xA9 Ball you carry.");
+                "Ghetsis: Hear that click? Your old\nPok\xC3\xA9" "dex just sealed every Ball!");
             *seq = VOL3_LOCKOUT_SEQ_WAIT_TAUNT_1;
         }
         break;
@@ -682,7 +747,7 @@ BOOL vol3_fracture_run_lockout_client(BattleMainModule *mainModule, BattleViewCo
         if (BattleViewCore_WaitMessage(viewCore)) {
             vol3_lockout_start_msg(
                 viewCore,
-                "Ghetsis: Without a single\nPok\xC3\xA9mon left to answer you,\nthis battle is already mine.");
+                "Ghetsis: Not a single Pok\xC3\xA9mon can\nanswer you now. This bout is mine.");
             *seq = VOL3_LOCKOUT_SEQ_WAIT_TAUNT_2;
         }
         break;
@@ -718,7 +783,10 @@ bool vol3_fracture_should_trigger_after_battle(GameData *gameData, const BattleS
 {
     bool wasLockout = sFractureLockoutActive;
     vol3_fracture_reset_battle_lockout();
-    if (!wasLockout || gameData == NULL || !vol3_setup_is_ghetsis(setup)) {
+    if (gameData == NULL || !vol3_setup_is_ghetsis(setup)) {
+        return false;
+    }
+    if (!wasLockout && setup->result != BATTLE_RESULT_VICTORY) {
         return false;
     }
     PlayerState *ps = GameData_GetPlayerState(gameData);
@@ -908,29 +976,35 @@ static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *st
             EventWork_FlagSet(ew, VOL3_FLAG_HIDE_CHASM_DEFEAT_CAST);
         }
         GFL_SoundBGMStopImmediate();
-        GameEvent_ChainNext(event, EventFieldOpen_CreateHeadless(gsys));
+        GameEvent_ChainNext(event, vol3_fracture_ui_create_lockout_event(gsys));
         *state = 1u;
         return GAMEEVENT_CONTINUE;
     }
     if (*state == 1u) {
+        GameEvent_ChainNext(event, EventFieldOpen_CreateHeadless(gsys));
+        *state = 2u;
+        return GAMEEVENT_CONTINUE;
+    }
+    if (*state == 2u) {
         Field *field = GSYS_GetField(gsys);
         if (field != NULL) {
             GameEvent_ChainNext(
                 event,
                 CallFieldMapEntranceInTransition(gsys, field, FIELD_TRANSITION_FADE_BLACK, 0, 1, 0, 0));
         }
-        *state = 2u;
-        return GAMEEVENT_CONTINUE;
-    }
-    if (*state == 2u) {
-        GameEvent_ChainNext(
-            event,
-            EventScriptCall_Create(gsys, VOL3_GIANT_CHASM_DEFEAT_SCR_ID, NULL, HEAPID_GAME_EVENT));
         *state = 3u;
         return GAMEEVENT_CONTINUE;
     }
     if (*state == 3u) {
-        /* Fade smoothly to black ONCE before saving so the cavern never flashes back before Title Screen. */
+        GameEvent_ChainNext(
+            event,
+            EventScriptCall_Create(gsys, VOL3_GIANT_CHASM_DEFEAT_SCR_ID, NULL, HEAPID_GAME_EVENT));
+        *state = 4u;
+        return GAMEEVENT_CONTINUE;
+    }
+    if (*state == 4u) {
+        /* Stop Celebi leaf overlay cleanly, then fade smoothly to black ONCE before the Pokédex Snap. */
+        vol3_fracture_ui_stop_celebi_leaf();
         GFL_SoundBGMFadeOut(30);
         Field *field = GSYS_GetField(gsys);
         if (field != NULL) {
@@ -938,10 +1012,17 @@ static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *st
                 event,
                 CallFieldMapEntranceOutTransitionDefault(gsys, field, FIELD_TRANSITION_FADE_BLACK, 0));
         }
-        *state = 4u;
+        *state = 5u;
         return GAMEEVENT_CONTINUE;
     }
-    if (*state == 4u) {
+    if (*state == 5u) {
+        /* Panel 11: Red Pokédex Hardware Shutter + frost cracks + DS scanline glitch -> hard power-cut black. */
+        GFL_SoundBGMStopImmediate();
+        GameEvent_ChainNext(event, vol3_fracture_ui_create_snap_event(gsys));
+        *state = 6u;
+        return GAMEEVENT_CONTINUE;
+    }
+    if (*state == 6u) {
         /* Now pure black: restore temp follower flag, seal Vault #2 + vault HMs + set Act III spawn,
          * and save silently while holding black. */
         EventWork *ew = (gameData != NULL) ? GameData_GetEventWork(gameData) : NULL;
@@ -956,10 +1037,10 @@ static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *st
         GFL_SoundBGMStopImmediate();
         (void)vol3_fracture_execute(gameData);
         GameData_StartSave(gameData);
-        *state = 5u;
+        *state = 7u;
         return GAMEEVENT_CONTINUE;
     }
-    if (*state == 5u) {
+    if (*state == 7u) {
         int result = SAVE_RESULT_CONTINUE;
         for (int step = 0; step < 32; ++step) {
             if (GFL_SoundIsLoadThreadRunning() == TRUE) {
@@ -984,7 +1065,7 @@ static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *st
         if (field != NULL) {
             GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, field));
         }
-        *state = 6u;
+        *state = 8u;
         return GAMEEVENT_CONTINUE;
     }
     /* Returning GAMEEVENT_DONE with parent==NULL exits GameSystem cleanly to Title Screen. */
@@ -1218,6 +1299,11 @@ void vol3_act3_vault_hms(SaveControl *save)
 
 static uint16_t sLastHmSyncKey = 0xFFFFu;
 
+void vol3_act3_reset_hm_sync_cache(void)
+{
+    sLastHmSyncKey = 0xFFFFu;
+}
+
 void vol3_act3_sync_hms(GameData *gameData, bool announce)
 {
     if (gameData == NULL || (vol3_is_bw1_era() && !vol3_save_is_true_ending())) {
@@ -1235,9 +1321,7 @@ void vol3_act3_sync_hms(GameData *gameData, bool announce)
     uint8_t bmask = vol3_read_johto_badge_mask(ew);
     uint16_t key = (uint16_t)(((uint16_t)stage << 8) | bmask);
     bool first_load = (sLastHmSyncKey == 0xFFFFu);
-    if (announce && key == sLastHmSyncKey) {
-        return;
-    }
+    bool key_unchanged = (announce && key == sLastHmSyncKey);
     sLastHmSyncKey = key;
 
     typedef struct {
@@ -1246,8 +1330,8 @@ void vol3_act3_sync_hms(GameData *gameData, bool announce)
         const char *body;
     } HmSpec;
     static const HmSpec kSpecs[6] = {
-        { ITEM_HM02, "HM02 Fly restored!",       "The Storm Badge restored your\nFly clearance across visited towns." },
-        { ITEM_HM03, "HM03 Surf restored!",      "The Fog Badge restored your\nSurf clearance across Johto waters." },
+        { ITEM_HM02, "HM02 Fly restored!",       "The Storm Badge restored your\nFly clearance for visited towns." },
+        { ITEM_HM03, "HM03 Surf restored!",      "The Fog Badge restored your\nSurf clearance on Johto waters." },
         { ITEM_HM04, "HM04 Strength restored!",  "The Zephyr Badge restored your\nStrength clearance for boulders." },
         { ITEM_HM01, "HM01 Cut restored!",       "The Hive Badge restored your\nCut clearance for Ilex Forest." },
         { ITEM_HM05, "HM05 Waterfall restored!", "The Rising Badge restored your\nWaterfall and Dive clearances." },
@@ -1259,13 +1343,22 @@ void vol3_act3_sync_hms(GameData *gameData, bool announce)
         bool has = (BagSave_CheckAmount(bag, kSpecs[i].item, 1u, HEAPID_GAME_EVENT) == TRUE);
         if (!allow && has) {
             (void)BagSave_SubItem(bag, kSpecs[i].item, 1u, HEAPID_GAME_EVENT);
-        } else if (allow && !has) {
+        } else if (!key_unchanged && allow && !has) {
             (void)BagSave_AddItem(bag, kSpecs[i].item, 1u, HEAPID_GAME_EVENT);
             if (announce && !first_load && stage < VOL3_STAGE_TRUE_ENDING && kSpecs[i].title != NULL) {
                 vol3_ui_queue_announcement(SEQ_ME_KEYITEM, kSpecs[i].title, kSpecs[i].body);
             }
         }
     }
+}
+
+bool vol3_act3_hm_item_allowed(GameData *gameData, u16 item_id)
+{
+    if (gameData == NULL || item_id < ITEM_HM01 || item_id > ITEM_HM06) {
+        return true;
+    }
+    uint8_t bmask = vol3_read_johto_badge_mask(GameData_GetEventWork(gameData));
+    return vol3_act3_hm_allowed_core(vol3_save_get_campaign_stage(), vol3_is_bw1_era(), item_id, bmask);
 }
 
 bool vol3_act3_hm_event_allowed(GameData *gameData, u32 hm_event_kind)
@@ -1358,6 +1451,7 @@ void vol3_prepare_true_ending_continue_spawn(GameSystem *gsys, GameData *gameDat
         (void)vol3_fracture_restore_vault2(gameData, boxes);
     }
     vol3_act3_sync_hms(gameData, false);
+    (void)vol3_prepare_partner(gameData);
     SaveControl *save = GameData_GetSaveControl(gameData);
     if (save != NULL) {
         VecFx32 bedroom_pos;
@@ -1456,6 +1550,13 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
                 if (chasmWork != NULL) {
                     *chasmWork = 3u; /* Ready Ghetsis tr=345 trigger in Giant Chasm Cave (z=604). */
                 }
+                /* Restore Ghetsis, N, and the freed dragon (S2-06B hides Ghetsis via 0x0375). */
+                EventWork_FlagReset(ew, 0x0375u); /* Ghetsis visible */
+                EventWork_FlagReset(ew, 0x0376u); /* N visible */
+                EventWork_FlagReset(ew, 0x0378u); /* Freed dragon visible */
+                EventWork_FlagSet(ew, 0x0379u);   /* Fused Kyurem hidden */
+                EventWork_FlagSet(ew, 0x03C8u);   /* Shadow Triad hidden */
+                EventWork_FlagSet(ew, 0x03C9u);   /* Colress hidden */
             }
             GameEvent *ev = EventMapChangeTimeTravel_Create(gsys, warp_zone);
             if (ev != NULL) {
@@ -1523,21 +1624,40 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
 
     case VOL3_STORY_ACT_TRUE_ENDING:
         if (gsys != NULL && gameData != NULL) {
-            /* One-way Return #2 finale: reconcile both eras, ensure control is back on Hilbert in
-             * Act I era, and set the Continue spawn to Hilbert's BW1 bedroom (z=1671, (5, 6), DOWN).
-             * Pressing Continue after Act III loads as Hilbert in his bedroom with all teams unlocked. */
-            vol3_prepare_true_ending_continue_spawn(gsys, gameData);
-            (void)vol3_prepare_partner(gameData);
             /* Queue top-level final_save via vol3_campaign_check_final_save() so EventScript
-             * finishes cleanly first, then fades once to black, saves silently, closes Field, and enters Title Screen. */
+             * finishes cleanly first, fades once to black, and then runs
+             * vol3_prepare_true_ending_continue_spawn() once on black before saving & Title Screen. */
             vol3_campaign_request_final_save();
         }
-        NitroPort_Log("[vol3] Story Action 5: Return #2 True Ending -> Continue spawn set to Hilbert in BW1 bedroom, saving & Title Screen\n");
+        NitroPort_Log("[vol3] Story Action 5: Return #2 True Ending -> queuing fade-to-black save & Title Screen\n");
         break;
 
     case VOL3_STORY_ACT_BAD_ENDING_ERASE:
         vol3_campaign_request_bad_ending_erase();
         NitroPort_Log("[vol3] Story Action 6: Return #2 bad ending (Truth/Ideals chosen) -> queuing save erase & Title Screen\n");
+        break;
+
+    case VOL3_STORY_ACT_CHASM_DRAGON_SURGE:
+        if (gsys != NULL) {
+            GameEvent *ev = vol3_fracture_ui_create_dragon_surge_event(gsys);
+            if (ev != NULL) {
+                GameEvent *now = GSYS_GetNowEvent(gsys);
+                if (now != NULL) {
+                    GameEvent_ChainNext(now, ev);
+                } else {
+                    GSYS_SetNowEvent(gsys, ev);
+                }
+                if (out_chained_event != NULL) {
+                    *out_chained_event = true;
+                }
+            }
+            NitroPort_Log("[vol3] Story Action 7: Giant Chasm route-aware dragon roar & surge\n");
+        }
+        break;
+
+    case VOL3_STORY_ACT_CHASM_CELEBI_LEAF:
+        vol3_fracture_ui_start_celebi_leaf(gsys);
+        NitroPort_Log("[vol3] Story Action 8: Giant Chasm drifting emerald Celebi leaf started\n");
         break;
 
     default:

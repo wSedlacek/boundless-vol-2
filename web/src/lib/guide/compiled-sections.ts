@@ -5,6 +5,8 @@ import { chapterAct, isPostgame } from './chapter-names';
 import RouteParty from '../components/guide/RouteParty.svelte';
 import {
   coreReady,
+  DEX_BY_PERSONAL_INDEX,
+  DEX_IDX,
   ensureCoreLoaded,
   ensureDexIndexLoaded,
   ensureTrMonsLoaded,
@@ -62,6 +64,7 @@ function encounterId(method: Element) {
 export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   if (
     !section.id.startsWith('ch-') &&
+    !section.id.startsWith('v3-a3-') &&
     section.id !== 'unova-backtracking' &&
     !section.hasAttribute('data-encounter-zone')
   ) {
@@ -131,12 +134,21 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   const atlasSelector = `${buildingRow},${trainerRow},${pickupRow},[data-synced-warps],[data-gym-synced-trainers],${trainerGridSelector}`;
   const gift = 'article.gift-page:not([data-guide-gift])';
   const starter = '#gift-choice-unova-starter[data-choice-group="unova-starter"]';
+  const vol3HiddenSelector = '#sd-tr-1254,#sd-tr-1235,#mb-tr-1225,#mb-tr-859,#ev-1120-e4,#ev-1040-e1';
   const selector =
     [heading, atlasSelector, eventSelector, objectives, stageSelector, gift, routeParty].join(',') +
-    (trilogy ? ',.v2-ch-plate' : '') +
+    (trilogy ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,${vol3HiddenSelector}` : '') +
     ',.enc-method,.enc-defer-bar:not([data-return-link])';
   function attachBlock(host: HTMLElement) {
     if (mounted.has(host)) {
+      return;
+    }
+    if (trilogy && host.matches(vol3HiddenSelector)) {
+      const prevHidden = host.hidden;
+      host.hidden = true;
+      mounted.set(host, () => {
+        host.hidden = prevHidden;
+      });
       return;
     }
     if (host.matches(heading)) {
@@ -172,8 +184,17 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       if (mounted.has(card)) {
         return;
       }
+      const lvBadge = card.querySelector<HTMLElement>('.rt-id[data-lv-b]');
+      const oldLvB = lvBadge?.dataset['lvB'];
+      const oldLvText = lvBadge?.textContent ?? null;
       mounted.set(card, () => {
         card.dataset['q'] = q;
+        if (lvBadge && oldLvB !== undefined) {
+          lvBadge.dataset['lvB'] = oldLvB;
+        }
+        if (lvBadge && oldLvText !== null) {
+          lvBadge.textContent = oldLvText;
+        }
       });
       void Promise.all([ensureCoreLoaded(), ensureDexIndexLoaded(), ensureTrMonsLoaded()])
         .then(() => {
@@ -183,6 +204,14 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
           const trainer = getTrainers()[tid];
           if (!trainer?.k.length || !trainer.k.every((key) => getTrainerMons()[key])) {
             return;
+          }
+          if (trilogy && lvBadge) {
+            const trMons = getTrainerMons();
+            const maxLv = Math.max(...trainer.k.map((key) => trMons[key]?.lv ?? 0));
+            if (maxLv > 0) {
+              lvBadge.dataset['lvB'] = String(maxLv);
+              lvBadge.textContent = (lvBadge.dataset['lvP'] ?? 'Lv ') + String(maxLv);
+            }
           }
           card.dataset['q'] = [q, trainer.n, trainer.f, trainer.r, trainer.loadouts].join(' ').toLowerCase();
           replaceBlock(host, (target, anchor) =>
@@ -195,39 +224,128 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
     if (host.matches('.v2-ch-plate')) {
       const kicker = host.querySelector('.v2-ch-kicker');
       const spine = host.querySelector('.v2-num-meta');
+      const titleEl = host.querySelector('.v2-ch-title');
+      const lead = host.querySelector('.lead-prose');
+      const cap = host.querySelector('.v2-ch-cap-tag');
       const chapter = Number(section.id.slice(3));
       if (!kicker || !spine || !chapter) {
         return;
       }
       const original = kicker.textContent;
       const volume = spine.textContent;
+      const oldTitle = titleEl?.innerHTML;
+      const oldLead = lead?.innerHTML;
+      const oldCap = cap?.textContent;
       const act = isPostgame(section.id) ? 'POSTGAME' : 'ACT ' + chapterAct(section.id);
       const region = chapter >= 11 ? 'JOHTO' : 'UNOVA';
       const detail = original
         .replace(/^CHAPTER\s+\d+\s*·?\s*/iu, '')
         .replace(/\s*·\s*JOHTO ACT I{1,3}$/iu, '')
-        .replace(/JOHTO · JOHTO APEX$/iu, 'JOHTO · APEX');
+        .replace(/JOHTO · JOHTO APEX$/iu, 'JOHTO · APEX')
+        .replace(/GIANT CHASM & LEAGUE/iu, 'GIANT CHASM');
       kicker.textContent = [act, 'CH. ' + String(chapter).padStart(2, '0'), detail].filter(Boolean).join(' · ');
       spine.textContent = region + ' · ' + act;
-      const lead = chapter === 10 ? host.querySelector('.lead-prose') : null;
-      const cap = chapter === 10 ? host.querySelector('.v2-ch-cap-tag') : null;
-      const oldLead = lead?.innerHTML;
-      const oldCap = cap?.textContent;
-      if (lead) {
-        lead.textContent =
-          'After beating Red on Mt. Silver, choose Continue at the title screen. Return to Unova for N’s Castle, the eastern routes, legendary hunts and League rematches.';
+      const hiddenStops: Array<{ el: HTMLElement; prev: HTMLElement['hidden'] }> = [];
+      if (chapter === 9) {
+        for (const stop of host.querySelectorAll<HTMLElement>(
+          'a[href="#zone-475"],a[href="#zone-573"],a[href="#boss-iris"]',
+        )) {
+          hiddenStops.push({ el: stop, prev: stop.hidden });
+          stop.hidden = true;
+        }
       }
-      if (cap) {
-        cap.textContent = 'POSTGAME';
+      const vol3PlateOverrides: Readonly<
+        Record<number, { title?: string; cap: string; lead: string; spine?: string }>
+      > = {
+        9: {
+          title: 'Giant Chasm <em>&amp; the Fracture</em>',
+          cap: 'CAP 57',
+          lead: 'Board the Plasma Frigate, face Black or White Kyurem inside Giant Chasm, and battle Ghetsis at Cap 57. Mid-battle, Ghetsis’s cane triggers the Pokédex Owner-ID Fracture, temporarily locking Rosa’s Act II party and PC boxes away (kept safe until you return here later) and launching Act III in Aspertia City. Victory Road and Champion Iris unlock in Post-Game after the Convergence.',
+        },
+        10: {
+          cap: 'POSTGAME · CAP 67',
+          lead: 'After Return #2 in Accumula Town, choose Continue to reload as Hilbert in Nuvema Town with all three teams, full PC storage from every act, SELECT character switching, and Celebi Time Travel unlocked. Clear Champion Iris (Cap 67), explore N’s Castle and Dragonspiral Tower, and sweep Unova’s eastern routes, legendaries, and League rematches.',
+        },
+        11: {
+          title: 'Prologue <em>&amp; West Johto</em>',
+          spine: 'UNOVA / JOHTO · ACT III',
+          cap: 'CAP 18 / 24 / 29 / 34',
+          lead: 'Wake up in Aspertia City at Lv 5 with Grookey, Fennekin, or Popplio. Follow Bianca through the Eastern Unova Prologue (Cap 18: Pinwheel Forest, Hilbert’s Mom in Nuvema Town, and N at Castelia Pier), sail to Olivine Harbor, and clear Chuck (Cap 24), Jasmine (Cap 29), and Morty (Cap 34) as HMs unlock badge by badge alongside N, Silver, Colress, Rocket, and Plasma encounters.',
+        },
+        12: {
+          title: 'East Johto <em>&amp; Convergence</em>',
+          cap: 'CAP 39 / 44 / 49 / 54 / 59 / 62',
+          lead: 'Cross Johto through Falkner (Cap 39, Silver Clash #1), Bugsy (Cap 44), Whitney (Cap 49), Pryce (Cap 54), and Clair (Cap 59). Reunite with Hilbert in Dragon’s Den to unlock SELECT character switching and reclaim Hilbert’s Act I Pokémon, break the Ilex Forest Shrine Siege against Silver and Boss Giovanni, then complete Return #1 at Giant Chasm (reclaiming Rosa’s Act II Pokémon) and Return #2 at Accumula Plaza.',
+        },
+        13: {
+          cap: 'POSTGAME · CAP 82 / 86 / 95',
+          lead: 'Indigo Plateau and Mt. Silver open as the Act III Post-Game summit after the three-act story concludes. Climb Johto Victory Road (Cap 82), defeat the Indigo Elite Four and Champion Lance (Cap 86), then ascend Mt. Silver to challenge Red at Cap 95.',
+        },
+      };
+      const override = vol3PlateOverrides[chapter];
+      if (override) {
+        if (override.spine) {
+          spine.textContent = override.spine;
+        }
+        if (override.title && titleEl) {
+          titleEl.innerHTML = override.title;
+        }
+        if (lead) {
+          lead.textContent = override.lead;
+        }
+        if (cap) {
+          cap.textContent = override.cap;
+        }
       }
       mounted.set(host, () => {
         kicker.textContent = original;
         spine.textContent = volume;
-        if (lead && oldLead) {
+        if (titleEl && oldTitle !== undefined) {
+          titleEl.innerHTML = oldTitle;
+        }
+        if (lead && oldLead !== undefined) {
           lead.innerHTML = oldLead;
         }
-        if (cap && oldCap) {
+        if (cap && oldCap !== undefined) {
           cap.textContent = oldCap;
+        }
+        for (const { el, prev } of hiddenStops) {
+          el.hidden = prev;
+        }
+      });
+      return;
+    }
+    if (trilogy && section.id === 'ch-9' && host.matches('.ch-bento > .mart-box')) {
+      const prevHidden = host.hidden;
+      host.hidden = true;
+      mounted.set(host, () => {
+        host.hidden = prevHidden;
+      });
+      return;
+    }
+    if (trilogy && section.id === 'ch-9' && host.matches('.ch-bento > .item-box')) {
+      const hiddenItems: Array<{ el: HTMLElement; prev: HTMLElement['hidden'] }> = [];
+      const itemTitle = host.querySelector<HTMLElement>('.sb-title');
+      const oldItemTitle = itemTitle?.textContent ?? null;
+      let kept = 0;
+      for (const li of host.querySelectorAll<HTMLElement>('li')) {
+        const txt = li.textContent ?? '';
+        if ((txt.includes('Route') && txt.includes('23')) || txt.includes('Victory Road')) {
+          hiddenItems.push({ el: li, prev: li.hidden });
+          li.hidden = true;
+        } else {
+          kept += 1;
+        }
+      }
+      if (itemTitle && oldItemTitle) {
+        itemTitle.textContent = oldItemTitle.replace(/\(\d+\)/u, `(${kept})`);
+      }
+      mounted.set(host, () => {
+        for (const { el, prev } of hiddenItems) {
+          el.hidden = prev;
+        }
+        if (itemTitle && oldItemTitle !== null) {
+          itemTitle.textContent = oldItemTitle;
         }
       });
       return;
@@ -249,6 +367,15 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         title: text('h4'),
         body: '',
       };
+      // Hide Vol. II's Team Flare Radio Tower takeover stage in Vol. III (Team Flare is removed in Vol. III).
+      if (trilogy && section.id === 'ch-13' && stage.code === 'STAGE 13.1') {
+        const prevHidden = host.hidden;
+        host.hidden = true;
+        mounted.set(host, () => {
+          host.hidden = prevHidden;
+        });
+        return;
+      }
       if (!stage.code || !stage.title || host.querySelector(':scope > :not(.wt-stage-hdr,h4,p,.v2-stage-grid)')) {
         return;
       }
@@ -301,10 +428,11 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       ) {
         return;
       }
-      const entries = rows.map((row) => row.querySelector('span')?.textContent ?? '');
-      if (entries.some((entry) => !entry)) {
+      const allEntries = rows.map((row) => row.querySelector('span')?.textContent ?? '');
+      if (allEntries.some((entry) => !entry)) {
         return;
       }
+      const entries = trilogy && section.id === 'ch-9' ? allEntries.slice(0, 1) : allEntries;
       const title = host.querySelector('.sb-title')?.cloneNode(true) as HTMLElement | undefined;
       title?.querySelectorAll('[data-ed-chk-prog],svg').forEach((el) => el.remove());
       replaceBlock(host, (target, anchor) =>
@@ -392,6 +520,35 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       if (!label || !zone || !index || !mapPin || !track) {
         return;
       }
+      let detail = host.querySelector('.ak-sub')?.textContent?.trim();
+      if (trilogy && tid) {
+        const tidNum = Number(tid);
+        if (!coreReady) {
+          void Promise.all([ensureCoreLoaded(), ensureDexIndexLoaded(), ensureTrMonsLoaded()]).then(() => {
+            if (!disposed && section.contains(host)) {
+              attachBlock(host);
+            }
+          });
+          return;
+        }
+        const trainer = getTrainers()[tidNum];
+        const trMons = getTrainerMons();
+        if (trainer?.k.length) {
+          const parts = trainer.k
+            .map((key) => {
+              const mon = trMons[key];
+              if (!mon) {
+                return '';
+              }
+              const name = DEX_BY_PERSONAL_INDEX[mon.i]?.n ?? DEX_IDX.find((d) => d.i === mon.i)?.n ?? '';
+              return name ? `${name} Lv${mon.lv}` : `Lv${mon.lv}`;
+            })
+            .filter(Boolean);
+          if (parts.length) {
+            detail = `${trainer.f} · ${parts.join(', ')}`;
+          }
+        }
+      }
       const atlas = window as Window & Partial<AtlasActions>;
       const entry: AtlasKeyEntry = {
         key: mapPin,
@@ -401,7 +558,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         itemKey,
         tone: tid ? 'trainer' : number.startsWith('H') ? 'hidden' : 'item',
         code: number,
-        detail: host.querySelector('.ak-sub')?.textContent?.trim(),
+        detail,
         activate: tid ? () => atlas.scrollToMapTrainer?.(zone, tid) : undefined,
         highlight: (on: boolean) => atlas.hiZonePin?.(zone, index, on),
       };

@@ -62,6 +62,13 @@ void NitroPort_TitleHdUnload(void);
 int NitroPort_TitleHdAcquire(void **texDataOut, int *logoVisOut, int *psVisOut,
                              int *psXOut, int *psYOut, int *psWOut, int *psHOut);
 
+/* Dynamic native 400x240 RGBA8 (0xRRGGBBAA) top-screen cutscene overlay.
+ * Double-buffered and composited with hardware alpha blending through the
+ * same top-screen PICA200 pass as TitleHd when TitleHd is inactive. */
+int  NitroPort_CutsceneOverlayBegin(void);
+void NitroPort_CutsceneOverlayPresent(const uint32_t *rgba400x240);
+void NitroPort_CutsceneOverlayEnd(void);
+
 /* Platform hooks provided by resident main_3ds.c. */
 const char *NitroPort_DataDir(void);
 void NitroPort_WakeGpu(void);

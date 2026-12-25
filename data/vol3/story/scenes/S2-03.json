@@ -1,0 +1,31 @@
+{
+  "scene_id": "S2-03",
+  "title": "Route 4: Colress's Pokédex Readout",
+  "act": "act2",
+  "era": "bw2",
+  "zone_id": 326,
+  "scene_mode": "modify",
+  "summary": "Existing Route 4 encounter; single surgical dialogue update at txt[9] noting the anomalous resonance in Rosa's Pokédex.",
+  "director_plan": {
+    "backdrop_summary": "Route 4 desert road outside Castelia (BW2 zone 326).",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "BW2_ROUTE4_COLRESS_FORESHADOW",
+      "speaker": "colress",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "Colress: Ah! Just as I suspected.\nKindness draws out real power.[PAGE]Hmm... Curious. My analyzer caught\na second Trainer's signature[SCROLL]clinging to your Pokédex.[PAGE]I caught a faint pulse like it\nonce near Driftveil. Probably just[SCROLL]sensor drift.[PAGE]No matter! You are the Trainer I\nwanted to meet."
+    }
+  ],
+  "modification_plan": {
+    "narrative_purpose": "Insert Colress's Pokédex resonance readout on Route 4.",
+    "scope": "single_line_patch",
+    "anchor_description": "BW2 Route 4 Colress encounter hook",
+    "preserved_elements": [
+      "Colress battle and Route 4 Crustle clearing"
+    ]
+  }
+}

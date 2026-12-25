@@ -1,9 +1,9 @@
 {
   "scene_id": "S1-02",
-  "title": "Accumula Plaza — Truth or Ideals",
-  "summary": "Immediately after N's canonical post-battle line txt[29] in Accumula Plaza, N halts mid-turn with '...', notices Hilbert's starter's unwavering voice, asks whether Hilbert puts faith in Truth or Ideals (writing 1 or 2 to work 0x41F0), and remarks quietly that Hilbert's Pokémon answered before Hilbert even nodded—almost like it had heard that choice before—before executing his unmodified exit into Cheren's vanilla txt[30].",
+  "title": "Accumula Plaza: Truth or Ideals",
+  "summary": "Existing canonical Accumula Plaza scene (x=785..788, y=0) after N's battle tr=64 and txt[29]. N asks whether Hilbert puts faith in Truth or Ideals (writing 1 or 2 to work 0x41F0), responds with a branch-specific reflection, and walks off via his canonical exit.",
   "modification_plan": {
-    "narrative_purpose": "Plant the Act I Truth-or-Ideals choice (D03 / F01, which also assigns Reshiram vs. Zekrom across Act I & II) and the subtle Pokémon echo (F02) inside N's real Accumula Plaza encounter—without disturbing Ghetsis's rally, Cheren's reactions, N's battle, or N's departure.",
+    "narrative_purpose": "Plant the Act I Truth-or-Ideals choice (work 0x41F0, assigning Reshiram vs. Zekrom across Act I and Act II) directly inside N's Accumula Plaza encounter without disturbing Ghetsis's rally, Cheren's reactions, N's battle, or N's departure.",
     "scope": "minimal_insertion",
     "anchor_description": "Immediately after N's canonical post-battle line txt[29] (@0x0D0F) in BW1 scr=794, directly before N's unmodified north/west exit walk into Cheren's txt[30] (@0x0D39).",
     "preserved_elements": [
@@ -58,7 +58,8 @@
       "actor_uid": 11,
       "edit_op": "insert_after",
       "target_msg_id": 29,
-      "text": "N: ...Wait. Your Pokémon...\nEven after a battle, its voice[SCROLL]hasn't changed at all. ...Odd.[PAGE]Tell me... If you were going to\nchange this world, what would[SCROLL]you put your faith in?[PAGE]The truth of how it really is...\nOr ideals of what it ought to be?"
+      "text": "...Wait. Your Pokémon...\nEven after a battle, its voice[SCROLL]hasn't changed at all. ...Odd.[PAGE]Tell me... If you were going to\nchange this world, what would[SCROLL]you put your faith in?[PAGE]The truth of how it really is...\nOr ideals of what it ought to be?",
+      "key": "ACCUMULA_QUESTION_TEXT"
     },
     {
       "kind": "choice",
@@ -69,10 +70,10 @@
       "writes_work": "0x41F0",
       "edit_op": "insert_after",
       "target_msg_id": 29,
-      "hilbert_physical": {
-        "truth": "Returns N's gaze steadily, taps Pokédex, gives one sharp grounded nod.",
-        "ideals": "Glances toward open road beyond Accumula Plaza, gives bright unshaken nod."
-      }
+      "option_keys": [
+        "ACCUMULA_CHOICE_TRUTH",
+        "ACCUMULA_CHOICE_IDEALS"
+      ]
     },
     {
       "kind": "dialogue",
@@ -82,7 +83,8 @@
       "branch": "truth",
       "edit_op": "insert_after",
       "target_msg_id": 29,
-      "text": "...Truth? Good. Then don't look\naway from what Poké Balls do.[PAGE]Your Pokémon answered the same\nway a moment before you did...[PAGE]Almost like it's heard that\nchoice from you before.[PAGE]Show me a truth strong enough to\nstand against my dream."
+      "text": "...Truth? Good. Then don't look\naway from what Poké Balls do.[PAGE]Your Pokémon answered the same\nway a moment before you did...[SCROLL]Almost like it's heard that[SCROLL]choice from you before.[PAGE]Show me a truth strong enough to\nstand against my dream.",
+      "key": "ACCUMULA_REPLY_TRUTH"
     },
     {
       "kind": "dialogue",
@@ -92,12 +94,13 @@
       "branch": "ideals",
       "edit_op": "insert_after",
       "target_msg_id": 29,
-      "text": "...Ideals? You think you can\nreshape this world too?[PAGE]Your Pokémon echoed that same\nanswer a moment before you did...[PAGE]Almost like it's heard that\nchoice from you before.[PAGE]Let's see if your ideal survives\nthe truth waiting ahead."
+      "text": "...Ideals? You think you can\nreshape this world too?[PAGE]Your Pokémon echoed that same\nanswer a moment before you did...[SCROLL]Almost like it's heard that[SCROLL]choice from you before.[PAGE]Let's see if your ideal survives\nthe truth waiting ahead.",
+      "key": "ACCUMULA_REPLY_IDEALS"
     }
   ],
   "character_updates": {
-    "n": "Unsettled and fascinated that Hilbert's Pokémon stays completely devoted even after a battle—and somehow echoed his answer before he even nodded, as if it already knew his mind by heart. Heading down Unova's roads to listen to more Pokémon and work out the formula behind that bond.",
-    "hilbert": "Left with a strange chill—unlike Ghetsis's polished speech, N genuinely believed he could hear Pokémon and seemed startled when Hilbert's partner stood by him without hesitation. Checks his partner's Poké Ball once, steadies his cap, and heads down Route 2 after Cheren toward Striaton City.",
-    "cheren": "Found N's rapid-fire talk and bizarre Truth-or-Ideals question unsettling even after brushing it off aloud in txt[30]. Headed straight for Route 2 and Striaton City to train, fill the Pokédex, and earn his first Gym Badge."
+    "n": "Intrigued by Hilbert's answer to his Truth-or-Ideals question after the battle. Heads down Unova's roads to test his conviction.",
+    "hilbert": "Leaves Accumula Plaza after answering N's question and heads north onto Route 2 toward Striaton City.",
+    "cheren": "Unsettled by N's abrupt Truth-or-Ideals question even after brushing it off in txt[30]; heads for Route 2 and Striaton City."
   }
 }

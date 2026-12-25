@@ -1,0 +1,31 @@
+{
+  "scene_id": "S2-01",
+  "title": "Aspertia Overlook: Hilbert's Scratched Pokédex",
+  "act": "act2",
+  "era": "bw2",
+  "zone_id": 427,
+  "scene_mode": "modify",
+  "summary": "Existing BW2 Aspertia Overlook opening (36, 709). Bianca hands Rosa her close friend's tuned-up, corner-scratched Pokédex (preserving Act I entries in Order 1; Pokédex never resets).",
+  "modification_plan": {
+    "narrative_purpose": "Reframe Bianca's Pokédex handoff on Aspertia Overlook as Juniper tuning up Hilbert's scratched Pokédex from two years ago.",
+    "scope": "single_line_patch",
+    "anchor_description": "In-place replacement of txt[48] in Aspertia Lookout text bank via tools/vol3/aspertia.py::lookout_dialogue.",
+    "preserved_elements": [
+      "Starter selection flow, Hugh introduction, and Aspertia Overlook blocking"
+    ]
+  },
+  "director_plan": {
+    "backdrop_summary": "Aspertia Overlook terrace (BW2 zone 427). Canonical blocking untouched.",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "ASPERTIA_BIANCA_POKEDEX_HANDOFF",
+      "speaker": "bianca",
+      "edit_op": "replace_entry",
+      "target_msg_id": 48,
+      "text": "Bianca: And here's your very own\nPokédex![PAGE]Prof. Juniper tuned up an old one\nfrom a close friend of mine two[SCROLL]years ago![PAGE]Mind the little scratch on the\ncorner! He dropped it in caves.[PAGE]Go add your own journey right\nalongside his!"
+    }
+  ]
+}

@@ -136,7 +136,7 @@ index 7edf3a3ce5..90d1735231 100644
          break;
      }
 diff --git a/src/demo/intro/intro_message.c b/src/demo/intro/intro_message.c
-index 235b51d6c4..078b20710a 100644
+index 235b51d6c4..83a890fecb 100644
 --- a/src/demo/intro/intro_message.c
 +++ b/src/demo/intro/intro_message.c
 @@ -127,6 +127,26 @@ void IntroMessage_Update(IntroMessage *msg) {
@@ -147,20 +147,20 @@ index 235b51d6c4..078b20710a 100644
 +    "Two years later...\nAspertia City, at dawn.",
 +    "A girl races up the steps.\nWhat is her name?",
 +    "Her rival is waiting.\nWhat is his name?",
-+    "At the League gates, a boy\nin a red cap waves to her.",
-+    "He opens a worn journal.\nA photo slips out.",
-+    "She knows that bedroom.\nShe asks how it all began.",
++    "At the League gates, a boy\nin a red cap stands waiting.",
++    "A worn journal rests open.\nA faded photo slips free.",
++    "A familiar bedroom waits\ninside the fading snapshot.",
 +    "Two years earlier...\nWhat was the boy's name?",
 +    "His rival knocks twice.\nWhat is his name?",
-+    "Back at the League gates,\nshe hands back the photo.",
-+    "He turns to a blank page.\nShe draws a map of Johto.",
-+    "Together they set off for\ntheir next adventure.",
-+    "She holds up her badges.\nHe shows her his own.",
++    "Back at the League gates,\nthe photo lies between them.",
++    "A blank page waits open.\nA map of Johto rests beside it.",
++    "Two journeys converge on\nthe road ahead.",
++    "Sixteen badges catch the\nmorning sun at the gates.",
 +    "The cavern floor falls away.\nThe battle refuses to close.",
-+    "An empty belt. Your team is gone.\nThe Pok\xC3\xA9" "dex remembers someone else.",
++    "An empty belt. Your team is gone.\nThe Pok\xC3\xA9" "dex knows another owner.",
 +    "Morning light in Aspertia.\nAnother journey waits inside.",
-+    "The cavern breaks in white light.\nThe Pok\xC3\xA9" "dex remembers someone else.",
-+    "Two years earlier, its first owner's\njourney pulls back into focus...",
++    "The cavern breaks in white light.\nThe Pok\xC3\xA9" "dex knows another owner.",
++    "Two years ago, its first owner's\njourney pulls back into focus...",
 +};
 +
  void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame) {

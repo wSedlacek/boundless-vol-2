@@ -398,13 +398,54 @@ def validate_all() -> list[str]:
     if missing_starters:
         errors.append(f"Missing BW1 starters in wild pools: {sorted(missing_starters)}")
 
-    # 6. Act II BW2 Ecological Succession Overlay (13 routes, grass + dark grass, Graveler preserved!)
+    # 6. Act II/III BW2 Ecological Succession & Eastern Unova Prologue Overlay
     ov_by_id = {int(r["bw2_encounter_id"]): r for r in ov["routes"]}
     if len(ov_by_id) < 12:
         errors.append(f"Expected >=12 BW2 succession overlay routes, got {len(ov_by_id)}")
+    ALL_OVERLAY_METHODS = (
+        ("grass_slots", "grass", GRASS_WEIGHTS),
+        ("dark_grass_slots", "dark_grass", GRASS_WEIGHTS),
+        ("rustling_slots", "shimmering_grass", GRASS_WEIGHTS),
+        ("surf_slots", "surf", WATER_WEIGHTS),
+        ("rippling_surf_slots", "rippling_surf", WATER_WEIGHTS),
+        ("super_rod_slots", "super_rod", WATER_WEIGHTS),
+        ("rippling_rod_slots", "rippling_rod", WATER_WEIGHTS),
+    )
+    STARTER_AND_PARADOX_BAN = frozenset({
+        # Gen 1-9 starter families (base, mid, final)
+        "Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard",
+        "Squirtle", "Wartortle", "Blastoise",
+        "Chikorita", "Bayleef", "Meganium", "Cyndaquil", "Quilava", "Typhlosion",
+        "Totodile", "Croconaw", "Feraligatr",
+        "Treecko", "Grovyle", "Sceptile", "Torchic", "Combusken", "Blaziken",
+        "Mudkip", "Marshtomp", "Swampert",
+        "Turtwig", "Grotle", "Torterra", "Chimchar", "Monferno", "Infernape",
+        "Piplup", "Prinplup", "Empoleon",
+        "Snivy", "Servine", "Serperior", "Tepig", "Pignite", "Emboar",
+        "Oshawott", "Dewott", "Samurott",
+        "Chespin", "Quilladin", "Chesnaught", "Fennekin", "Braixen", "Delphox",
+        "Froakie", "Frogadier", "Greninja",
+        "Rowlet", "Dartrix", "Decidueye", "Litten", "Torracat", "Incineroar",
+        "Popplio", "Brionne", "Primarina",
+        "Grookey", "Thwackey", "Rillaboom", "Scorbunny", "Raboot", "Cinderace",
+        "Sobble", "Drizzile", "Inteleon",
+        "Sprigatito", "Floragato", "Meowscarada", "Meowscrada",
+        "Fuecoco", "Crocalor", "Skeledirge", "Quaxly", "Quaxwell", "Quaquaval",
+        # Paradox Pokemon (strictly postgame)
+        "Great Tusk", "ScreamTail", "Scream Tail", "BruteBonnt", "Brute Bonnet",
+        "FluttrMane", "Flutter Mane", "SlithrWing", "Slither Wing", "SandyShcks", "Sandy Shocks",
+        "RoarngMoon", "Roaring Moon", "WalkingWak", "Walking Wake", "GougingFir", "Gouging Fire",
+        "RagingBolt", "Raging Bolt",
+        "IronTreads", "Iron Treads", "IronBundle", "Iron Bundle", "Iron Hands",
+        "IronJuglis", "Iron Jugulis", "Iron Moth", "IronThorns", "Iron Thorns",
+        "IronValint", "Iron Valiant", "IronLeaves", "Iron Leaves", "IronBouldr", "Iron Boulder",
+        "Iron Crown",
+    })
+    ACT3_PROLOGUE_EIDS = frozenset({0, 6, 7, 8, 9, 99, 100, 101, 102, 103})
     ov_species: set[str] = set()
     for r in ov["routes"]:
-        for key in ("grass_slots", "dark_grass_slots"):
+        eid = int(r["bw2_encounter_id"])
+        for key, _mkey, weights in ALL_OVERLAY_METHODS:
             slots = r.get(key, [])
             if not slots:
                 continue
@@ -412,39 +453,53 @@ def validate_all() -> list[str]:
             for s in slots:
                 nm = s["name"]
                 ov_species.add(nm)
-                by_sp[nm] = by_sp.get(nm, 0) + GRASS_WEIGHTS[int(s["slot"])]
+                by_sp[nm] = by_sp.get(nm, 0) + weights[int(s["slot"])]
+                if eid in ACT3_PROLOGUE_EIDS and nm in STARTER_AND_PARADOX_BAN:
+                    errors.append(
+                        f"Act III Prologue eid {eid} ({r['name']}) {key} contains banned starter/Paradox: {nm}"
+                    )
             if len(by_sp) > 10:
-                errors.append(f"BW2 overlay eid {r['bw2_encounter_id']} {key} exceeds 10 species ({len(by_sp)})")
+                errors.append(f"BW2 overlay eid {eid} {key} exceeds 10 species ({len(by_sp)})")
             for nm, pct in by_sp.items():
                 if pct < 5:
-                    errors.append(f"BW2 overlay eid {r['bw2_encounter_id']} {key} {nm} below 5% floor ({pct}%)")
+                    errors.append(f"BW2 overlay eid {eid} {key} {nm} below 5% floor ({pct}%)")
     if "Graveler" not in ov_species:
         errors.append("BW2 overlay must preserve Graveler on Twist Mountain (Standalone BW2 Dex protection)")
 
-    # 7. Act III Johto Retabling (24 Option A Olivine-first Fresh-Start routes + 20 Story/Postgame Pinnacle bosses)
+    # 7. Act III Johto Retabling (56 Option A Olivine-first main-story tables + 6 Postgame Johto tables)
     jh_routes = jh.get("routes", [])
     jh_bosses = jh.get("boss_escalations", [])
     jh_by_id = {int(r["enc_id"]): r for r in jh_routes}
     olivine_route_bands: dict[int, tuple[int, int]] = {
-        # 1. Chuck (Cianwood, Cap 24)
-        183: (16, 22), 184: (16, 22), 214: (16, 22),
-        # 2. Jasmine (Olivine, Cap 29)
-        160: (21, 26), 159: (21, 26),
-        # 3. Morty (Ecruteak, Cap 34)
-        157: (26, 31), 171: (26, 31),
-        # 4. Falkner (Violet + Silver #1, Cap 39)
-        156: (31, 36), 173: (31, 36), 150: (31, 36), 149: (31, 36), 148: (31, 36), 161: (31, 36),
-        # 5. Bugsy (Azalea, Cap 44)
-        152: (37, 42), 175: (37, 42), 153: (37, 42), 178: (37, 42),
-        # 6. Whitney (Goldenrod, Cap 49)
-        154: (43, 47), 155: (43, 47),
-        # 7. Pryce (Mahogany, Cap 54)
-        163: (47, 51), 164: (47, 51),
-        # 8. Clair (Blackthorn + Silver #2, Cap 59)
-        166: (51, 56), 208: (51, 56), 182: (51, 56),
+        # 1. Chuck (Cianwood / Olivine Sea / Route 47-48 / Whirl Islands, Cap 24)
+        147: (16, 22), 168: (16, 22), 169: (16, 22), 170: (16, 22),
+        183: (16, 22), 184: (16, 22), 186: (16, 22),
+        213: (16, 22), 214: (16, 22), 215: (16, 22), 216: (16, 22), 217: (16, 22),
+        # 2. Jasmine / Route 39-38 Transition (Cap 29 -> 34)
+        160: (21, 27), 159: (21, 27),
+        # 3. Morty (Ecruteak / Route 37 / Burned Tower, Cap 34)
+        157: (26, 31), 158: (26, 31), 171: (26, 31), 172: (26, 31),
+        # 4. Falkner (Violet / Route 36, 31, 30, 29, 46 / Sprout Tower / Ruins of Alph / Cherrygrove, Cap 39)
+        148: (31, 36), 149: (31, 36), 150: (31, 36), 151: (31, 36),
+        156: (31, 36), 161: (31, 36), 162: (31, 36), 173: (31, 36),
+        174: (31, 36), 206: (31, 36), 218: (31, 36),
+        # 5. Bugsy (Azalea / Route 32, 33 / Union Cave / Slowpoke Well, Cap 44)
+        152: (37, 42), 153: (37, 42), 175: (37, 42), 176: (37, 42),
+        177: (37, 42), 179: (37, 42), 180: (37, 42),
+        # 6. Whitney (Goldenrod / Ilex Forest / Route 34, 35 / National Park, Cap 49)
+        154: (42, 47), 155: (42, 47), 178: (42, 47), 181: (42, 47),
+        # 7. Pryce (Mahogany / Route 42, 43 / Mt. Mortar / Lake of Rage, Cap 54)
+        163: (47, 52), 164: (47, 52), 165: (47, 52),
+        201: (47, 52), 202: (47, 52), 203: (47, 52),
+        # 8. Clair (Blackthorn / Route 44, 45 / Ice Path / Dark Cave / Dragon's Den, Cap 59)
+        166: (51, 56), 167: (51, 56), 182: (51, 56), 185: (51, 56),
+        204: (51, 56), 205: (51, 56), 208: (51, 56), 209: (51, 56),
+        210: (51, 56), 211: (51, 56),
+        # 9. True Post-Game Johto (Route 27, Tohjo Falls, Victory Road 1F-3F, Route 28)
+        207: (74, 86), 187: (74, 86), 198: (74, 86), 199: (74, 86), 200: (74, 86), 212: (74, 86),
     }
-    if len(jh_routes) < 24:
-        errors.append(f"Expected >=24 Act III Johto retabled routes, got {len(jh_routes)}")
+    if len(jh_routes) < 56:
+        errors.append(f"Expected >=56 Act III/Postgame Johto retabled routes, got {len(jh_routes)}")
     if set(jh_by_id) != set(olivine_route_bands):
         errors.append(
             f"Johto overlay enc_ids mismatch: missing={sorted(set(olivine_route_bands) - set(jh_by_id))}, "
@@ -462,22 +517,31 @@ def validate_all() -> list[str]:
     jh_species: set[str] = set()
     for r in jh_routes:
         eid = int(r["enc_id"])
-        band_lo, band_hi = olivine_route_bands.get(eid, (5, 50))
-        by_sp: dict[str, int] = {}
-        for s in r.get("grass_slots", []):
-            nm = s["name"]
-            jh_species.add(nm)
-            by_sp[nm] = by_sp.get(nm, 0) + GRASS_WEIGHTS[int(s["slot"])]
-            if not (band_lo <= int(s["min_lv"]) <= int(s["max_lv"]) <= band_hi):
-                errors.append(
-                    f"Johto Option A Olivine-first route enc_id {eid} ({r['name']}) slot {s['slot']} "
-                    f"out of Lv {band_lo}-{band_hi} band ({s['min_lv']}-{s['max_lv']})"
-                )
-        if len(by_sp) > 10:
-            errors.append(f"Johto overlay enc_id {eid} exceeds 10 species ({len(by_sp)})")
-        for nm, pct in by_sp.items():
-            if pct < 5:
-                errors.append(f"Johto overlay enc_id {eid} {nm} below 5% floor ({pct}%)")
+        is_pg = bool(r.get("postgame", False))
+        band_lo, band_hi = olivine_route_bands.get(eid, (5, 56))
+        for key, _mkey, weights in ALL_OVERLAY_METHODS:
+            slots = r.get(key, [])
+            if not slots:
+                continue
+            by_sp: dict[str, int] = {}
+            for s in slots:
+                nm = s["name"]
+                jh_species.add(nm)
+                by_sp[nm] = by_sp.get(nm, 0) + weights[int(s["slot"])]
+                if not (band_lo <= int(s["min_lv"]) <= int(s["max_lv"]) <= band_hi):
+                    errors.append(
+                        f"Johto Option A Olivine-first route enc_id {eid} ({r['name']}) {key} slot {s['slot']} "
+                        f"out of Lv {band_lo}-{band_hi} band ({s['min_lv']}-{s['max_lv']})"
+                    )
+                if not is_pg and nm in STARTER_AND_PARADOX_BAN:
+                    errors.append(
+                        f"Act III Johto main-story enc_id {eid} ({r['name']}) {key} contains banned starter/Paradox: {nm}"
+                    )
+            if len(by_sp) > 10:
+                errors.append(f"Johto overlay enc_id {eid} {key} exceeds 10 species ({len(by_sp)})")
+            for nm, pct in by_sp.items():
+                if pct < 5:
+                    errors.append(f"Johto overlay enc_id {eid} {key} {nm} below 5% floor ({pct}%)")
     for req_sp in ("Perrserker", "Cursola"):
         if req_sp not in jh_species:
             errors.append(f"Act III Johto overlay missing {req_sp} (required for 1,025/1,025 Gen 1-9 completion)")
@@ -502,16 +566,16 @@ def validate_all() -> list[str]:
             for key in ("grass_slots", "dark_grass_slots", "rustling_slots") for m in r.get(key, [])}
     west = set()
     future = set()
+    METHOD_TO_OVERLAY_KEY = {mkey: key for key, mkey, _ in ALL_OVERLAY_METHODS}
     trilogy_wild_names = set(all_bw1_species) | jh_species
     for loc in v2_enc["locations"]:
         eid = int(loc["enc_id"])
         for m_key, slots in loc.get("methods", {}).items():
-            if eid in ov_by_id and m_key == "grass":
-                eff = ov_by_id[eid]["grass_slots"]
-            elif eid in ov_by_id and m_key == "dark_grass" and ov_by_id[eid].get("dark_grass_slots"):
-                eff = ov_by_id[eid]["dark_grass_slots"]
-            elif eid in jh_by_id and m_key == "grass":
-                eff = jh_by_id[eid]["grass_slots"]
+            ov_key = METHOD_TO_OVERLAY_KEY.get(m_key, "")
+            if eid in ov_by_id and ov_key and ov_by_id[eid].get(ov_key):
+                eff = ov_by_id[eid][ov_key]
+            elif eid in jh_by_id and ov_key and jh_by_id[eid].get(ov_key):
+                eff = jh_by_id[eid][ov_key]
             else:
                 eff = slots
             for s in eff:
@@ -586,6 +650,77 @@ def validate_all() -> list[str]:
     if total_g15 + total_g69 != 1025:
         errors.append(f"Total Trilogy obtainability {total_g15 + total_g69}/1025 != 1025")
 
+    # 11. Story Scenes & World-Building SSOT Integrity (data/vol3/story/)
+    story_dir = VOL3_DATA / "story"
+    scenes_dir = story_dir / "scenes"
+    tl_path = story_dir / "timeline.json"
+    if not tl_path.is_file():
+        errors.append(f"Missing story timeline: {tl_path}")
+    else:
+        tl_doc = json.loads(tl_path.read_text(encoding="utf-8"))
+        seen_keys: set[str] = set()
+        entries: list[tuple[str, str]] = []
+        for sc in tl_doc.get("scenes", []):
+            sid = sc["id"]
+            sf = scenes_dir / f"{sid}.json"
+            if not sf.is_file():
+                errors.append(f"Missing scene SSOT file for timeline scene {sid}: {sf}")
+                continue
+            sdoc = json.loads(sf.read_text(encoding="utf-8"))
+            for beat in sdoc.get("beats", []):
+                key = beat.get("key")
+                if key:
+                    if key in seen_keys:
+                        errors.append(f"Duplicate scene string key {key!r} in {sf.name}")
+                    seen_keys.add(key)
+                    entries.append((f"{sf.name}:{key}", beat["text"]))
+                for opt_k, opt_v in zip(beat.get("option_keys", []), beat.get("options", [])):
+                    if opt_k in seen_keys:
+                        errors.append(f"Duplicate scene option key {opt_k!r} in {sf.name}")
+                    seen_keys.add(opt_k)
+                    entries.append((f"{sf.name}:{opt_k}", opt_v))
+
+        for fname in ("gym_leaders.json", "world_building.json", "cameos.json"):
+            fp = story_dir / fname
+            if not fp.is_file():
+                errors.append(f"Missing story SSOT file: {fp}")
+                continue
+            doc = json.loads(fp.read_text(encoding="utf-8"))
+            if fname == "world_building.json":
+                for k, v in doc.get("strings", {}).items():
+                    if k in seen_keys:
+                        errors.append(f"Duplicate string key {k!r} in {fname}")
+                    seen_keys.add(k)
+                    entries.append((f"{fname}:{k}", v))
+            elif fname == "gym_leaders.json":
+                dp = doc.get("dialogue_patches", {})
+                for sec in ("bw1_gyms", "bw2_gyms", "johto_gyms"):
+                    entries.extend((f"{fname}:{e['key']}", e["text"]) for e in dp.get(sec, []))
+            elif fname == "cameos.json":
+                for g in doc.get("guests", []):
+                    entries.extend((f"{fname}:{g['name']}[{i}]", ln) for i, ln in enumerate(g.get("lines", [])))
+
+        for label, text in entries:
+            if any(d in text for d in ("--", "\u2014", "\u2013")):
+                errors.append(f"{label}: prohibited dash character")
+            if "[SCROLL]\n" in text or "[PAGE]\n" in text:
+                errors.append(f"{label}: newline immediately after [SCROLL]/[PAGE]")
+            exp = text.replace("[HILBERT]", "1234567").replace("[ROSA]", "1234567")
+            for p_chunk in exp.split("[PAGE]"):
+                for s_chunk in p_chunk.split("[SCROLL]"):
+                    for line in s_chunk.split("\n"):
+                        if len(line) > 34:
+                            errors.append(f"{label}: line exceeds 34 chars ({len(line)}): {line!r}")
+
+        from tools.story.story_bible import check_continuity
+        cc = check_continuity(scenes_dir=scenes_dir)
+        if not cc["ok"]:
+            errors.extend(f"continuity-check: {e}" for e in cc["errors"])
+        if cc["recorded_count"] != cc["total_scenes"]:
+            errors.append(
+                f"continuity-check: only {cc['recorded_count']}/{cc['total_scenes']} timeline scenes recorded in data/vol3/story/scenes/"
+            )
+
     return errors
 
 
@@ -597,8 +732,8 @@ def main() -> int:
         return 1
     print(
         "[PASS] Boundless Vol. 3 Trilogy Doctrine validated "
-        "(10/10 Fixed Points green: 1,025 unique species catalogued, 56 boss rosters, "
-        "112 BW1 + 13 BW2 + 24 Option A Johto routes, 20 Johto bosses)."
+        "(11/11 Fixed Points green: 1,025 unique species catalogued, 56 boss rosters, "
+        "112 BW1 + 13 BW2 + 24 Option A Johto routes, 20 Johto bosses, Story SSOT verified)."
     )
     return 0
 

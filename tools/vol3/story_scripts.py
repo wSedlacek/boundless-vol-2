@@ -108,6 +108,7 @@ from tools.vol3.story_dialogue import (  # noqa: E402
     ILEX_SHRINE_RETURN2_PARADOX_TEXT,
     ILEX_SHRINE_RETURN2_PROMPT_HILBERT_TEXT,
     ILEX_SHRINE_RETURN2_PROMPT_TEXT,
+    ILEX_SHRINE_RETURN2_PUZZLED_HILBERT_TEXT,
     ILEX_SHRINE_RETURN2_PUZZLED_TEXT,
     ILEX_SHRINE_TRUE_ENDING_TEXT,
     ILEX_SHRINE_WAIT_TEXT,
@@ -189,6 +190,7 @@ VOL3_FLAG_HIDE_LAKE_OF_RAGE_SCENE = 0x3E53
 VOL3_FLAG_ICE_PATH_AMBUSH_DONE = 0x3E54
 VOL3_FLAG_HIDE_ICE_PATH_SCENE = 0x3E55
 VOL3_FLAG_HIDE_DEN_ELDER = 0x3E56
+VOL3_FLAG_HIDE_RADIO_COLRESS = 0x3E63
 
 # Vanilla BW2 flags referenced by Vol. III scripts
 EVENT_FLAG_GAME_CLEARED = 0x0960  # Intercepted by StoryFlag() at Castelia Pier (z=36..40)
@@ -227,6 +229,7 @@ BW1_NIMBASA_FERRIS_TXT = 69
 BW1_MISTRALTON_TXT = 112
 BW2_ASPERTIA_GYM_TXT = 171
 BW2_ROUTE4_TXT = 525
+BW2_ROUTE4_W2_TXT = 540
 
 ASPERTIA_HOUSE_SCR = 856
 ASPERTIA_HOUSE_TXT = 173
@@ -1188,6 +1191,7 @@ def patch_foreshadowing_dialogue(vol2_texts: list[bytes], bw1_texts: list[bytes]
         ("F02_Mistralton_N", "bw1", BW1_MISTRALTON_TXT, 27, BW1_MISTRALTON_N_FORESHADOW),
         ("F05_Aspertia_Cheren", "bw2", BW2_ASPERTIA_GYM_TXT, 11, BW2_ASPERTIA_CHEREN_FORESHADOW),
         ("F06_Route4_Colress", "bw2", BW2_ROUTE4_TXT, 9, BW2_ROUTE4_COLRESS_FORESHADOW),
+        ("F06_Route4_W2_Colress", "bw2", BW2_ROUTE4_W2_TXT, 9, BW2_ROUTE4_COLRESS_FORESHADOW),
     ]
     applied = []
     for beat, era, bank_id, msg_id, text in patches:
@@ -1224,7 +1228,6 @@ def patch_aspertia_act3_house(
         SHOT_CLOSEUP,
         CinematicScriptBuilder,
         face_cmd,
-        hop_in_place_cmd,
     )
 
     def _emit_mom_scene(sb: CinematicScriptBuilder) -> None:
@@ -1382,11 +1385,8 @@ def patch_aspertia_act3_city(
 
     from tools.story.cinematic_director import (
         MOV_MUSIC_NOTE,
-        SHOT_CLOSEUP,
-        SHOT_WIDE,
         CinematicScriptBuilder,
         face_cmd,
-        hop_in_place_cmd,
     )
 
     def _bianca_body(sb: CinematicScriptBuilder, fallback: str) -> None:
@@ -1755,6 +1755,7 @@ def patch_ilex_forest_shrine(
             ILEX_SHRINE_RETURN2_CONFIRM_TEXT,
             ILEX_SHRINE_RETURN2_CONFIRM_HILBERT_TEXT,
             ILEX_SHRINE_RETURN2_PARADOX_TEXT,
+            ILEX_SHRINE_RETURN2_PUZZLED_HILBERT_TEXT,
         ),
     )
     (
@@ -1778,6 +1779,7 @@ def patch_ilex_forest_shrine(
         msg_r2_confirm,
         msg_r2_confirm_h,
         msg_r2_paradox,
+        msg_r2_puzzled_h,
     ) = appended_msgs
 
     # 4b. Hook zone-change init `scr=28` (@0x0248: `2300 7d3f 2300 8d31`) to show
@@ -1926,20 +1928,21 @@ def patch_ilex_forest_shrine(
             suffix: str,
             player_is_hilbert: bool,
         ) -> None:
+            puzzled_id = msg_r2_puzzled_h if player_is_hilbert else msg_r2_puzzled
             farewell_id = msg_r2_n_farewell_h if player_is_hilbert else msg_r2_n_farewell
             sb.stage_player(48, 88, DIR_UP, speed=8, axis=0)
             sb.follower_recall()
             sb.camera_take_control()
             sb.camera_pan(48, 87.5, frames=20, distance=SHOT_CLOSEUP)
             sb.bgm_push(BGM_BW1_EMOTION)
-            # Step 5: N, Colress, and Hilbert/Rosa can't figure out why the rift didn't clear!
+            # Step 5: N, Colress, and Hilbert/Rosa can't figure out why Celebi's light won't fade!
             sb.choreograph({
                 ILEX_N_UID: (face_cmd(DIR_LEFT, step_in_place=True), (MOV_ELLIPSIS, 1)),
                 ACTOR_UID_PLAYER: (face_cmd(DIR_RIGHT, step_in_place=True),),
                 companion_uid: (walk_cmd(DIR_UP, 1, speed="walk"), face_cmd(DIR_RIGHT, step_in_place=True)),
             })
             sb.sleep(8)
-            sb.actor_msg(msg_r2_puzzled, ILEX_N_UID)
+            sb.actor_msg(puzzled_id, ILEX_N_UID)
             sb.last_key_wait()
             sb.actor_msg_close()
             # Step 6: Colress traces the real origin to Accumula Plaza two years ago (one-way trip).
@@ -2713,6 +2716,16 @@ def patch_radio_tower_signal_clue(
     n_init_off = _align4(data)
     sb_init = ScriptBuilder()
     sb_init.flag_set(VOL3_FLAG_HIDE_RADIO_N)
+    sb_init.flag_reset(VOL3_FLAG_HIDE_RADIO_COLRESS)
+    sb_init.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
+    sb_init.jump_if(CMP_GE, "rt_hide_colress")
+    sb_init.flag_get(VOL3_FLAG_ICE_PATH_AMBUSH_DONE, 0x8010)
+    sb_init.work_cmp_const(0x8010, 1)
+    sb_init.jump_if(CMP_EQ, "rt_hide_colress")
+    sb_init.jump("rt_check_n")
+    sb_init.label("rt_hide_colress")
+    sb_init.flag_set(VOL3_FLAG_HIDE_RADIO_COLRESS)
+    sb_init.label("rt_check_n")
     sb_init.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
     sb_init.jump_if(CMP_NE, "rt_init_end")
     sb_init.flag_get(VOL3_FLAG_N_SEEN_RADIO, 0x8010)
@@ -2730,7 +2743,7 @@ def patch_radio_tower_signal_clue(
         scr_id=3,
         x=24,
         z=11,
-        flag=0,
+        flag=VOL3_FLAG_HIDE_RADIO_COLRESS,
         direction=DIR_UP,  # Centered on the North Balcony Overlook studying the transmitter
     )
     radio_n_npc = make_npc_record(
@@ -2841,7 +2854,6 @@ def patch_dragons_den_hilbert_reunion(
         SHOT_STANDARD,
         CinematicScriptBuilder,
         face_cmd,
-        hop_in_place_cmd,
         walk_cmd,
     )
 
@@ -3263,7 +3275,7 @@ JOHTO_WORLD_BUILDING_SPECS: tuple[JohtoAmbientHookSpec, ...] = (
         txt_id=711,
         expected_prefix_hex=_AMBIENT_NPC_PREFIX_HEX,
         dialogue_key="azalea_shrine_hum",
-        max_stage=STAGE_ACT3_RETURN1_CLEARED,
+        max_stage=STAGE_ACT3_JOHTO,
     ),
     JohtoAmbientHookSpec(
         key="slowpoke_well_calm",
@@ -3295,7 +3307,7 @@ JOHTO_WORLD_BUILDING_SPECS: tuple[JohtoAmbientHookSpec, ...] = (
         txt_id=713,
         expected_prefix_hex=_AMBIENT_NPC_PREFIX_HEX,
         dialogue_key="goldenrod_static_local",
-        max_stage=STAGE_ACT3_RETURN1_CLEARED,
+        max_stage=STAGE_ACT3_JOHTO,
     ),
     JohtoAmbientHookSpec(
         key="radio_1f_reception",
@@ -3306,7 +3318,7 @@ JOHTO_WORLD_BUILDING_SPECS: tuple[JohtoAmbientHookSpec, ...] = (
         txt_id=818,
         expected_prefix_hex=_AMBIENT_NPC_PREFIX_HEX,
         dialogue_key="radio_1f_reception",
-        max_stage=STAGE_ACT3_RETURN1_CLEARED,
+        max_stage=STAGE_ACT3_JOHTO,
     ),
     JohtoAmbientHookSpec(
         key="radio_2f_lullaby",
@@ -3327,7 +3339,7 @@ JOHTO_WORLD_BUILDING_SPECS: tuple[JohtoAmbientHookSpec, ...] = (
         txt_id=863,
         expected_prefix_hex=_AMBIENT_NPC_PREFIX_HEX,
         dialogue_key="radio_2f_staff",
-        max_stage=STAGE_ACT3_RETURN1_CLEARED,
+        max_stage=STAGE_ACT3_JOHTO,
     ),
     # 4. Mahogany Town (z=1051) & Lake of Rage (z=1053, z=1155) — Late-Act III unease
     JohtoAmbientHookSpec(
@@ -3339,7 +3351,7 @@ JOHTO_WORLD_BUILDING_SPECS: tuple[JohtoAmbientHookSpec, ...] = (
         txt_id=724,
         expected_prefix_hex=_AMBIENT_NPC_PREFIX_HEX,
         dialogue_key="mahogany_shore_unease",
-        max_stage=STAGE_ACT3_RETURN1_CLEARED,
+        max_stage=STAGE_ACT3_JOHTO,
     ),
     JohtoAmbientHookSpec(
         key="mahogany_redcap_local",
@@ -3393,7 +3405,7 @@ JOHTO_WORLD_BUILDING_SPECS: tuple[JohtoAmbientHookSpec, ...] = (
         txt_id=728,
         expected_prefix_hex=_AMBIENT_NPC_PREFIX_HEX,
         dialogue_key="blackthorn_icepath",
-        max_stage=STAGE_ACT3_RETURN1_CLEARED,
+        max_stage=STAGE_ACT3_JOHTO,
     ),
     JohtoAmbientHookSpec(
         key="blackthorn_elder",
@@ -3716,7 +3728,7 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
     """Run all patches in memory against real ROMs and verify every binary invariant."""
     import ndspy.narc
     import ndspy.rom
-    from research.scripts.ingest_nds_roms import decode_gen5_text
+    from tools.vol2.vol2_lib import decode_gen5_text
 
     v2 = ndspy.rom.NintendoDSRom.fromFile(str(vol2_rom_path))
     b1 = ndspy.rom.NintendoDSRom.fromFile(str(bw1_rom_path))
@@ -3784,6 +3796,7 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
     assert decode_gen5_text(bw1_texts[BW1_MISTRALTON_TXT])[27] == _plain(BW1_MISTRALTON_N_FORESHADOW)
     assert decode_gen5_text(vol2_texts[BW2_ASPERTIA_GYM_TXT])[11] == _plain(BW2_ASPERTIA_CHEREN_FORESHADOW)
     assert decode_gen5_text(vol2_texts[BW2_ROUTE4_TXT])[9] == _plain(BW2_ROUTE4_COLRESS_FORESHADOW)
+    assert decode_gen5_text(vol2_texts[BW2_ROUTE4_W2_TXT])[9] == _plain(BW2_ROUTE4_COLRESS_FORESHADOW)
 
     # 4. Verify Aspertia Act III Lv 5 starters (Grookey 985, Fennekin 812, Popplio 982) & action=1.
     asp_scr = vol2_scripts[ASPERTIA_CITY_SCR]

@@ -1,0 +1,57 @@
+{
+  "scene_id": "S3-05C",
+  "title": "Azalea Town: Neo Plasma & Rocket Handoff",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1038,
+  "scene_mode": "new",
+  "summary": "A Neo Plasma defector hands signal hardware to a Rocket scout in Azalea Town; Rosa intercepts and defeats the defector.",
+  "director_plan": {
+    "backdrop_summary": "Azalea Town east clearing near Slowpoke Well (BW2 zone 1038).",
+    "actors": {
+      "rosa": {
+        "zone": 1038
+      },
+      "plasma_defector": {
+        "uid": 17,
+        "zone": 1038
+      },
+      "rocket_scout": {
+        "uid": 18,
+        "zone": 1038
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "AZALEA_SCOUT_LINE1_TEXT",
+      "speaker": "rocket_scout",
+      "text": "Rocket Scout: Is this the Unova\nfrequency module? Boss Giovanni[SCROLL]has no patience for junk."
+    },
+    {
+      "kind": "dialogue",
+      "key": "AZALEA_DEFECTOR_LINE1_TEXT",
+      "speaker": "plasma_defector",
+      "text": "Plasma Defector: Tuned straight\nfrom Colress's Giant Chasm logs.[SCROLL]Point it at Ilex Forest's shrine."
+    },
+    {
+      "kind": "dialogue",
+      "key": "AZALEA_SCOUT_LINE2_TEXT",
+      "speaker": "rocket_scout",
+      "text": "Rocket Scout: Good. Once the Boss\nlocks that shrine down, Johto's[SCROLL]time spirit is ours... Wait![PAGE]Someone's watching! Hold her off\nwhile I run this west to the Boss!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "AZALEA_DEFECTOR_BATTLE_TEXT",
+      "speaker": "plasma_defector",
+      "text": "Plasma Defector: You again? Always\nmeddling in business you barely[SCROLL]understand. I'll buy him time!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "AZALEA_DEFECTOR_POST_TEXT",
+      "speaker": "plasma_defector",
+      "text": "Plasma Defector: Too late, kid.\nThe scanner's already on its way[SCROLL]to Team Rocket's boss.[PAGE]Go cry to the old man in Azalea\nall you want. I'm out of here!"
+    }
+  ]
+}

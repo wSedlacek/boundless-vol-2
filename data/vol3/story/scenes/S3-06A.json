@@ -1,0 +1,159 @@
+{
+  "scene_id": "S3-06A",
+  "title": "Occupied Mahogany & Blackthorn: Rocket Patrols, Proton & Dragon's Den Gate",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1055,
+  "scene_mode": "new",
+  "summary": "Occupied Mahogany Town (z=1051, Gym #7 Pryce Cap 54) and Blackthorn City (z=1055, Gym #8 Clair Cap 59). Rosa clears street Rocket patrols, defeats Executive Proton (tr=1207), and satisfies the Dragon's Den Elder (all 8 Johto Badges, Ilex Celebi seen, Radio Tower 6F visited) to enter Dragon's Den.",
+  "director_plan": {
+    "backdrop_summary": "Occupied Mahogany Town (z=1051) and Blackthorn City / Dragon's Den gate (z=1055).",
+    "actors": {
+      "rosa": {
+        "zone": 1055
+      },
+      "proton": {
+        "uid": 21,
+        "zone": 1055
+      },
+      "den_elder": {
+        "uid": 12,
+        "zone": 1055
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "MAHOGANY_GRUNT1_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Hold it right there, kid!\nMahogany Town is under Team Rocket[SCROLL]lockdown on the Boss's orders![PAGE]No hotshot Trainers leave town\nwhile our crew moves on Ilex!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "MAHOGANY_GRUNT1_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Ugh... You're tougher than\nyou look! Don't think Pryce's Gym[SCROLL]is gonna save this town!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "MAHOGANY_GRUNT1_DONE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Keep walking, kid. I'm not\ngetting flattened a second time."
+    },
+    {
+      "kind": "dialogue",
+      "key": "MAHOGANY_GRUNT2_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Hey! Where do you think\nyou're heading, east to Ice Path?[PAGE]Orders came right from Giovanni:\npin down every Trainer in eastern[SCROLL]Johto! Battle me right now!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "MAHOGANY_GRUNT2_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Gah! Another Unova kid\nwrecking our perimeter... Proton's[SCROLL]gonna have a fit!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "MAHOGANY_GRUNT2_DONE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Go freeze in Ice Path for\nall I care. I'm staying put."
+    },
+    {
+      "kind": "dialogue",
+      "key": "MAHOGANY_TOWN_OCCUPIED_TEXT",
+      "speaker": "rocket_grunt",
+      "text": "Black-suited Rockets rolled into\ntown overnight and set up street[SCROLL]checkpoints everywhere.[PAGE]Pryce hasn't budged an inch inside\nhis Gym, though. Winter elders[SCROLL]don't rattle easily."
+    },
+    {
+      "kind": "dialogue",
+      "key": "MAHOGANY_TOWN_LIBERATED_TEXT",
+      "speaker": "rocket_grunt",
+      "text": "The Rocket checkpoints packed up\nand cleared out of Mahogany![PAGE]Just like Pryce said, every bitter\nstorm passes eventually."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_PATROL_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Stop! Team Rocket's got\nBlackthorn sealed tight![PAGE]Clair's busy guarding her Gym, and\nyou aren't stepping one foot near[SCROLL]Dragon's Den!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_PATROL_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: No way! First that Unova\nTrainer up at the den, and now[SCROLL]you?!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_PATROL_DONE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Forget this... I'm waiting\nfor the pull-out signal."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_PROTON_PRE_TEXT",
+      "speaker": "proton",
+      "text": "Proton: Tch... Don't stare at me!\nI'm Proton, cruelest Executive in[SCROLL]Team Rocket![PAGE]We had Dragon's Den locked down\nuntil some Unova kid tore right[SCROLL]through my whole squad inside the[SCROLL]cavern![PAGE]Now another Unova kid walks right\nonto our turf? You're paying for[SCROLL]my bad mood right here!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_PROTON_POST_TEXT",
+      "speaker": "proton",
+      "text": "Proton: Grr... Two Unova monsters\nin two days?! Unbelievable![PAGE]Laugh while you can! The Boss and\nhis kid already sealed off Ilex[SCROLL]Forest's shrine. Pull back, men!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_PROTON_DONE_TEXT",
+      "speaker": "proton",
+      "text": "Proton: We're pulling out to Ilex.\nLet Giovanni deal with you kids."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_DEN_GRUNT1_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Keep your voice down... Did\nyou see that Trainer from Unova[SCROLL]head into Dragon's Den?[PAGE]He wiped out Proton's entire squad\nsingle-handed! If you're going in[SCROLL]after him, I'm not stopping you!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_DEN_GRUNT2_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Proton's furious, and half\nour crew is limping back down the[SCROLL]hill from Dragon's Den.[PAGE]They say that Trainer is still\nwaiting down by the Dragon Shrine."
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_TOWN_OCCUPIED_TEXT",
+      "speaker": "rocket_grunt",
+      "text": "Team Rocket marched right up our\nmountain roads! Clair locked her[SCROLL]jaw and held the Gym anyway.[PAGE]Earn her Rising Badge and push\npast them into Dragon's Den!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "BLACKTHORN_TOWN_LIBERATED_TEXT",
+      "speaker": "rocket_grunt",
+      "text": "Not a Rocket uniform left in\nBlackthorn! Even Clair cracked a[SCROLL]proud smile when they fled."
+    },
+    {
+      "kind": "dialogue",
+      "key": "DEN_ELDER_NEED_CLAIR_TEXT",
+      "speaker": "elder",
+      "text": "Elder: Dragon's Den opens only to\nTrainers who have earned Clair's[SCROLL]Rising Badge and all eight Johto[SCROLL]Gym Badges.[PAGE]That is the Dragon Clan's law.\nProve your new team across Johto[SCROLL]before stepping into the cavern."
+    },
+    {
+      "kind": "dialogue",
+      "key": "DEN_ELDER_NEED_RADIO_TEXT",
+      "speaker": "elder",
+      "text": "Elder: You hold all eight Badges,\nyet word came from Goldenrod City.[PAGE]Strange signals still echo from\nthe top of Goldenrod Radio Tower.[SCROLL]Investigate that tower first."
+    },
+    {
+      "kind": "dialogue",
+      "key": "DEN_ELDER_NEED_ILEX_TEXT",
+      "speaker": "elder",
+      "text": "Elder: One duty remains before you\nenter Dragon's Den, young Trainer.[PAGE]Visit the small wooden shrine deep\ninside Ilex Forest near Azalea.[SCROLL]Then return to the shrine here."
+    },
+    {
+      "kind": "dialogue",
+      "key": "DEN_ELDER_OPEN_TEXT",
+      "speaker": "elder",
+      "text": "Elder: You have earned every Johto\nBadge and followed every trail.[PAGE]The visitor from Unova awaits you\ninside Dragon's Den. Go on ahead."
+    }
+  ]
+}

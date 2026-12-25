@@ -27,7 +27,9 @@
     "patches/0018-striaton-gym.patch",
     "patches/0019-vol3-fracture.patch",
     "patches/0020-vol3-dragon-branching.patch",
-    "patches/0021-vol3-dynamic-title-screen.patch"
+    "patches/0021-vol3-dynamic-title-screen.patch",
+    "patches/0022-vol3-act3-hm-gates.patch",
+    "patches/0023-vol3-version-exclusive-features.patch"
   ],
   "files": [
     {
@@ -105,6 +107,14 @@
     {
       "src": "src/vol3_fracture.c",
       "dst": "port/game/src/vol3_fracture.c"
+    },
+    {
+      "src": "src/vol3_fracture_ui.h",
+      "dst": "include/vol3_fracture_ui.h"
+    },
+    {
+      "src": "src/vol3_fracture_ui.c",
+      "dst": "port/game/src/vol3_fracture_ui.c"
     },
     {
       "src": "src/vol3_dragon_branch.h",

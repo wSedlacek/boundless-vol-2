@@ -1,6 +1,6 @@
 {
   "scene_id": "S1-03",
-  "title": "Nimbasa Ferris Wheel — Fractured Legends",
+  "title": "Nimbasa Ferris Wheel: Fractured Legends",
   "act": "act1",
   "era": "bw1",
   "zone_id": 64,
@@ -27,11 +27,13 @@
       "actor_uid": 4,
       "edit_op": "replace_entry",
       "target_msg_id": 7,
-      "text": "N: You're quite strong.\n...People never add up cleanly.[SCROLL]Even Unova's legends fracture.[PAGE]One dragon split into two, yet\nevery chronicle tries to erase[SCROLL]whichever half it fears.[PAGE]But I have a future that I must\nchange. And, for that future...[PAGE]"
+      "text": "N: You're quite strong.\n...People never add up cleanly.[SCROLL]Even Unova's legends split apart.[PAGE]One dragon became two, and every\nchronicle tries to erase whichever[SCROLL]half it fears.[PAGE]But I have a future that I must\nchange. And, for that future...[PAGE]",
+      "key": "BW1_NIMBASA_N_FORESHADOW"
     }
   ],
   "character_updates": {
     "n": "Hilbert beat me again beneath the Ferris Wheel and his Pokémon still trust him completely. Even Unova's own dragon chronicles try to erase whichever half of the split they fear. Now that he knows I'm Team Plasma's King, I'm pushing onward to defeat the Champion and prove the future Pokémon deserve.",
     "hilbert": "Learning that N is Team Plasma's King turns a strange roadside encounter into a direct race to the Pokémon League, though N's remark about chronicles trying to erase half of Unova's split dragon lingers behind the challenge. Hilbert steadies his grip on his bag strap and heads back into Nimbasa City for the Bolt Badge."
-  }
+  },
+  "summary": "Existing Rondez-View Ferris Wheel plaza scene; single surgical dialogue update at txt[7] with zero blocking changes."
 }

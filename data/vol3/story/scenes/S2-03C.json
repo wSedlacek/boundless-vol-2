@@ -1,0 +1,63 @@
+{
+  "scene_id": "S2-03C",
+  "title": "Plasma Frigate: Colress's Lab & N",
+  "act": "act2",
+  "era": "bw2",
+  "zone_id": 555,
+  "scene_mode": "modify",
+  "summary": "Surgical dialogue updates at a/0/0/3[356][9] and a/0/0/3[365][19] highlighting Colress's unread safety report and N's turning point.",
+  "director_plan": {
+    "backdrop_summary": "Plasma Frigate command deck & Colress lab (BW2 zone 555). Canonical vanilla positions.",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "S2_03C_frigate_colress_measure",
+      "speaker": "colress",
+      "text": "You have shown me what genuine\ntrust draws out of Pokémon.[PAGE]Earlier, I handed Ghetsis my\nsafety report on Kyurem's amp.[SCROLL]He never even broke the seal.[PAGE]When I ran a test off Driftveil,\nthat Trainer N broke onto our[SCROLL]channel.[PAGE]'...They're screaming,' he said.\n'Measure that.'[SCROLL]...I did. That is what bothers[SCROLL]me. Force breaks its subject.[PAGE]Step on the warp panel across the\nroom to reach Kyurem. Good luck!",
+      "rom_patch": {
+        "category": "act2_scene",
+        "act": "act2",
+        "scene_or_gym": "S2-03C",
+        "speaker": "Colress",
+        "era": "bw2",
+        "zone_id": 555,
+        "script_id": 1110,
+        "text_bank": 356,
+        "msg_id": 9,
+        "trailing_page": false
+      },
+      "edit_op": "replace_entry",
+      "target_msg_id": 9
+    },
+    {
+      "kind": "dialogue",
+      "key": "S2_03C_frigate_grunt_sync",
+      "speaker": "plasma_grunt",
+      "text": "Some green-haired guy jammed our\ncomms during Colress's test.[PAGE]Colress hasn't backed Ghetsis\nsince he checked those readouts.",
+      "rom_patch": {
+        "category": "act2_scene",
+        "act": "act2",
+        "scene_or_gym": "S2-03C",
+        "speaker": "Plasma Grunt",
+        "era": "bw2",
+        "zone_id": 564,
+        "script_id": 1128,
+        "text_bank": 365,
+        "msg_id": 19,
+        "trailing_page": false
+      },
+      "edit_op": "replace_entry",
+      "target_msg_id": 19
+    }
+  ],
+  "modification_plan": {
+    "narrative_purpose": "Plant Colress's unread safety report and N's turning-point confrontation aboard the Plasma Frigate.",
+    "scope": "targeted_beat",
+    "anchor_description": "In-place replacements of txt[9] in a/0/0/3[356] and txt[19] in a/0/0/3[365].",
+    "preserved_elements": [
+      "Plasma Frigate battles and Colress lab choreography"
+    ]
+  }
+}

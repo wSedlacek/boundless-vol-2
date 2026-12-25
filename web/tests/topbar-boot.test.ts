@@ -1,5 +1,5 @@
 import { chapterPath } from '../src/lib/chapter-path';
-import { chapterCaption, chapterChip, chapterNames } from '../src/lib/guide/chapter-names';
+import { chapterCaption, chapterChip, chapterName, chapterNames } from '../src/lib/guide/chapter-names';
 import { utilityList } from './tailwind';
 import baseRules from '../tailwind/base-topbar.ts';
 import mobileRules from '../tailwind/mobile.ts';
@@ -113,25 +113,21 @@ describe('shared guide header', () => {
   test('chapter and zone index tab labels match chapter numbers instead of journey badge counts', () => {
     const topbarSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/Topbar.svelte'), 'utf8');
     for (const id of Object.keys(chapterNames)) {
-      const number = id.match(/ch-(\d+)$/u)?.[1];
+      const number = id.match(/(?:ch|a3)-(\d+)$/u)?.[1];
       if (!number) {
         continue;
       }
-      const act = id.startsWith('v3-') ? 'I' : Number(number) >= 11 ? 'III' : 'II';
+      const act = id.startsWith('v3-ch-') ? 'I' : id.startsWith('v3-a3-') || Number(number) >= 11 ? 'III' : 'II';
       const label = number.padStart(2, '0');
-      const postgame = id === 'ch-10' || id === 'v3-ch-9';
+      const postgame = id === 'ch-10' || id === 'v3-ch-9' || id === 'ch-13';
       expect(chapterChip(id, true)).toBe(postgame ? 'Postgame' : act + '-' + label);
       expect(chapterChip(id, false)).toBe('Ch. ' + label);
       expect(chapterCaption(id, true, 'Cap Lv 30')).toBe(
-        (postgame ? 'Postgame' : 'Act ' + act) +
-          ' · Ch. ' +
-          label +
-          ' · ' +
-          chapterNames[id as keyof typeof chapterNames] +
-          ' (Cap 30)',
+        (postgame ? 'Postgame' : 'Act ' + act) + ' · Ch. ' + label + ' · ' + chapterName(id, true) + ' (Cap 30)',
       );
     }
-    expect(chapterCaption('boss-red', true, 'Lv 95')).toBe('Act III · Mt. Silver & Red (Lv 95)');
+    expect(chapterCaption('boss-red', true, 'Lv 95')).toBe('Postgame · Mt. Silver & Red (Lv 95)');
+    expect(chapterCaption('boss-shauntal', true, 'Cap 67')).toBe('Postgame · Victory Road & the League (Cap 67)');
     expect(chapterCaption('ch-5', false, 'Cap 35')).toBe('Ch. 05 · Driftveil & Clay (Cap 35)');
     expect(topbarSvelte).toContain('label: formatChapterChip(id)');
     expect(topbarSvelte).toContain('<span>Top of {selectedChapterMeta.label}</span>');

@@ -97,6 +97,7 @@ interface Vol3LandmarkWorldData {
 
 interface RawVol3TrainersDataset {
   readonly frames: Readonly<Record<string, AtlasFrame & { asset: string }>>;
+  readonly roomAssets?: Readonly<Record<string, string>>;
   readonly trainerBase: number;
   readonly guestBase: number;
   readonly areas: Readonly<Record<string, ReadonlyArray<Vol3WorldTrainer>>>;
@@ -220,7 +221,8 @@ export interface Vol3Bw2Route {
 interface Vol3JohtoRoute {
   readonly name: string;
   readonly encId: number;
-  readonly entries: ReadonlyArray<Vol3EncounterEntry>;
+  readonly methods: Readonly<Record<string, ReadonlyArray<Vol3EncounterEntry>>>;
+  readonly postgame?: boolean;
 }
 
 interface Vol3JohtoBoss {
@@ -601,7 +603,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
       'Defeat Leader Elesa (Cap Lv 30, Mega Manectric) for the Bolt Badge, TM72 Volt Switch, and Manectite, then visit Lostlorn Forest for Tapu Lele (Lv 35).',
     ],
     highlights: [
-      'Your Mega Stones stay in the vault while Rosa travels through Unova.',
+      'Your Mega Stones stay safely stored while Rosa travels through Unova, returning once the timelines converge.',
       'Baltoy can hit Emolga with AncientPower. Avoid setting up into Encore.',
     ],
     routes: pickRoutes([
@@ -739,17 +741,17 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     badgeBossKey: 'bw1_climax_ghetsis',
     guidance: 'Earn the Legend Badge, defeat the Elite Four, and stop Ghetsis at N’s Castle.',
     leadProse:
-      'Defeat Bianca on Route 8 and cross Tubeline Bridge past Shopping Mall Nine into Opelucid City. Topple Drayden or Iris’s six-Pokemon Dragon squad and Mega Ampharos (Ampharosite), march down Route 10 (home to Ogerpon and Cheren’s final main-story duel), climb Victory Road, sweep the Elite Four at Cap 55, awaken Reshiram inside N’s Castle, and defeat King N and Ghetsis (Mega Tyranitar, Tyranitarite) at Cap 58.',
+      'Defeat Bianca on Route 8 and cross Tubeline Bridge past Shopping Mall Nine into Opelucid City. Topple Drayden (Truth route) or Iris (Ideals route) and Mega Ampharos (Ampharosite), march down Route 10 (home to Cheren’s final main-story duel), climb Victory Road, sweep the Elite Four at Cap 55, awaken Reshiram or Zekrom inside N’s Castle, and defeat King N and Ghetsis (Kingambit, Ursaluna, and Mega Tyranitar, Tyranitarite) at Cap 58.',
     objectives: [
-      'Defeat Bianca on Route 8 and clear Opelucid Gym (Drayden / Iris, Cap Lv 48, Mega Ampharos) for the Legend Badge, Ampharosite, and Juniper’s Master Ball.',
-      'Pass through the Badge Gates on Route 10, catch Lv 48 Ogerpon, and defeat Cheren (Lv 45-47).',
+      'Defeat Bianca on Route 8 and clear Opelucid Gym (Drayden on Truth / Iris on Ideals, Cap Lv 48, Mega Ampharos) for the Legend Badge, Ampharosite, and Juniper’s Master Ball.',
+      'Pass through the Badge Gates on Route 10 and defeat Cheren (Lv 45 to 47).',
       'Climb Victory Road (grabbing TM02 Dragon Claw, TM93 Wild Charge, and optional Lv 48 Terrakion in Trial Chamber).',
       'Clear the Elite Four at Cap Lv 55 (Golurkite, Sharpedonite, Galladite, Audinite) to unlock Cap 58.',
-      'Awaken Lv 50 Reshiram in N’s Castle, defeat King N, and defeat Ghetsis (Lv 59 Mega Tyranitar, Tyranitarite).',
+      'Awaken your route’s Legendary Dragon (Lv 50) in N’s Castle, defeat King N, and defeat Ghetsis (Lv 59 Mega Tyranitar, Tyranitarite) to store Hilbert’s team safely for later and continue two years later.',
     ],
     highlights: [
-      'After Ghetsis falls, wait for the game to save. Choose Continue at the title screen to join Rosa.',
-      'Reshiram joins you at N’s Castle. You can meet Zekrom later at Dragonspiral Tower.',
+      'After Ghetsis falls, wait for the game to save and safely store Hilbert’s team for later. Choose Continue at the title screen to join Rosa two years later.',
+      'Your Truth or Ideals choice in Accumula Town determines whether Reshiram or Zekrom joins you at N’s Castle, and the counterpart dragon awaits in Rosa’s postgame at Dragonspiral Tower.',
     ],
     routes: pickRoutes(CH8_ROUTE_NAMES),
     extraBosses: pickExtras(['bw1_cheren_r10']),
@@ -778,20 +780,20 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     capLabel: 'Cap Lv 75',
     accent: '#a855f7',
     badgeBossKey: 'bw1_post_alder',
-    guidance: 'Travel back with Celebi, explore eastern Unova, and challenge Alder.',
+    guidance: 'Continue as Hilbert after the finale, explore eastern Unova, and challenge Champion Alder.',
     leadProse:
-      'After Hilbert and Rosa meet, Celebi can take you back to the days after Ghetsis fell. The road east of Opelucid City is open at last. Visit Looker for the Super Rod, travel Routes 11–15, then take on the League and Alder. You can go to Johto first and come back whenever you like.',
+      'Once the Johto convergence concludes in Accumula Town, choosing Continue reloads you in Hilbert’s bedroom in Nuvema Town with all three teams, full PC storage from every act, SELECT character switching, and Celebi Time Travel unlocked. Head downstairs to receive the Super Rod from Looker, open the eastern gate of Opelucid City through Routes 11 to 15, and challenge Cynthia, Cheren, Bianca, Morimoto, and Champion Alder at Cap 75.',
     objectives: [
-      'Choose Time Travel from Celebi’s party menu and go to Nuvema Town. Looker is waiting in Hilbert’s house with the Super Rod.',
-      'Leave Opelucid City by the east gate and follow Routes 11–15 to Marvelous Bridge.',
+      'Walk downstairs in Hilbert’s Nuvema Town house (or use Celebi Time Travel to return two years earlier) to claim the Super Rod from Looker.',
+      'Leave Opelucid City by the east gate and follow Routes 11 to 15 to Marvelous Bridge.',
       'Explore Challenger’s Cave, Giant Chasm and P2 Laboratory, and find the six sages for their TMs.',
       'Battle Cynthia in Undella Town, Cheren on Victory Road and Morimoto in Castelia City.',
-      'Beat the Elite Four again and challenge Alder, then visit Bianca in Nuvema Town.',
+      'Beat the Elite Four rematches and challenge Champion Alder (Cap 75), then visit Bianca in Juniper’s Lab.',
     ],
     highlights: [
-      'Wild Pokémon here are Lv 45–66, so the eastern routes suit the same team as West Johto. Save Cynthia, Morimoto, the League and Alder for later. Their teams reach Lv 74–76.',
-      'Your level cap stays the same as in Rosa’s time, up to Lv 75.',
-      'The legendary Pokémon of eastern Unova appear in Rosa’s time, not here.',
+      'Wild Pokémon across eastern Unova range from Lv 45 to 66, while Cynthia, Morimoto, the Elite Four rematches, and Champion Alder scale to Cap Lv 75.',
+      'Use Celebi Time Travel anytime to jump freely between Hilbert’s eastern Unova (Cap 75), Rosa’s Unova League (Champion Iris Cap 67), and Johto’s Indigo Plateau (Cap 86) and Mt. Silver (Red Cap 95).',
+      'The postgame legendary shrines of eastern Unova appear in Rosa’s era rather than here.',
     ],
     routes: pickRoutes(CH9_ROUTE_NAMES),
     extraBosses: pickExtras([

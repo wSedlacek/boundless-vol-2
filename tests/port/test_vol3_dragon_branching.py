@@ -8,6 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_PATH = ROOT / "compat" / "boundless-vol3" / "manifest.json"
 PATCH_PATH = ROOT / "compat" / "boundless-vol3" / "patches" / "0020-vol3-dragon-branching.patch"
+VERSION_PATCH_PATH = ROOT / "compat" / "boundless-vol3" / "patches" / "0023-vol3-version-exclusive-features.patch"
 
 
 class Vol3DragonBranchingTests(unittest.TestCase):
@@ -17,7 +18,28 @@ class Vol3DragonBranchingTests(unittest.TestCase):
         self.assertEqual(file_srcs.get("src/vol3_dragon_branch.h"), "include/vol3_dragon_branch.h")
         self.assertEqual(file_srcs.get("src/vol3_dragon_branch.c"), "port/game/src/vol3_dragon_branch.c")
         self.assertIn("patches/0020-vol3-dragon-branching.patch", manifest["post_patches"])
+        self.assertIn("patches/0023-vol3-version-exclusive-features.patch", manifest["post_patches"])
         self.assertTrue(PATCH_PATH.is_file(), f"Missing tracked patch: {PATCH_PATH}")
+        self.assertTrue(VERSION_PATCH_PATH.is_file(), f"Missing tracked patch: {VERSION_PATCH_PATH}")
+
+        version_patch_text = VERSION_PATCH_PATH.read_text(encoding="utf-8")
+        for expected_file in (
+            "a/src/field/script/script_command_game_state.c",
+            "a/src/field/script/script_command_message.c",
+            "a/src/field/gimmick/gimmick_giant_chasm_6.c",
+            "a/src/field/gimmick/gimmick_dragonspiral_tower_9.c",
+            "a/src/field/gimmick/gimmick_plasma_frigate.c",
+            "a/src/field/gimmick/gimmick_plasma_frigate_deck.c",
+            "a/src/field/gimmick/gimmick_plasma_frigate_lights.c",
+            "a/src/demo/demo_3d/demo_3d_command.c",
+            "a/src/entralink/entralink_intrude_work.c",
+            "a/src/system/zone/zone_data.c",
+            "a/src/field/event/event_map_change.c",
+            "a/src/field/event/event_game_clear.c",
+            "a/src/demo/ending/ending_staff_roll_main.c",
+            "a/src/demo/ending/ending_the_end.c",
+        ):
+            self.assertIn(expected_file, version_patch_text)
 
         patch_text = PATCH_PATH.read_text(encoding="utf-8")
         for expected_file in (
@@ -93,11 +115,17 @@ int main(void) {
     assert(vol3_dragon_resolve_trainer_party_species(1931u, 644u, true) == 644u);
     assert(vol3_dragon_resolve_item_id(616u, true) == 616u);
     assert(vol3_dragon_resolve_item_id(617u, true) == 616u);
+    assert(vol3_dragon_get_active_version(true) == VOL3_VERSION_BLACK);
+    assert(!vol3_dragon_is_active_white(true));
+    assert(vol3_dragon_resolve_demo3d_id(6u, true) == 6u);
+    assert(vol3_dragon_resolve_demo3d_id(7u, true) == 6u);
     assert(vol3_dragon_resolve_demo3d_id(8u, true) == 8u);
     assert(vol3_dragon_resolve_demo3d_id(9u, true) == 9u);
 
     /* Order 1 Truth -> Act II Black 2 resolvers */
     assert(vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_BLACK2);
+    assert(vol3_dragon_get_active_version(false) == VOL3_VERSION_BLACK2);
+    assert(!vol3_dragon_is_active_white(false));
     assert(vol3_dragon_get_act2_kyurem_form() == VOL3_KYUREM_FORM_BLACK);
     assert(vol3_dragon_get_act2_n_species() == VOL3_SPECIES_ZEKROM);
     assert(vol3_dragon_get_act2_n_trainer_id() == VOL3_BW2_TRAINER_N_BLACK2);
@@ -113,6 +141,12 @@ int main(void) {
     assert(vol3_dragon_resolve_trainer_party_species(6u, 644u, false) == 644u);
     assert(vol3_dragon_resolve_item_id(616u, false) == 617u);
     assert(vol3_dragon_resolve_item_id(617u, false) == 617u);
+    assert(vol3_dragon_resolve_demo3d_id(6u, false) == 6u);
+    assert(vol3_dragon_resolve_demo3d_id(7u, false) == 6u);
+    assert(vol3_dragon_resolve_demo3d_id(8u, false) == 9u);
+    assert(vol3_dragon_resolve_demo3d_id(9u, false) == 9u);
+    assert(vol3_dragon_resolve_demo3d_id(14u, false) == 14u);
+    assert(vol3_dragon_resolve_demo3d_id(15u, false) == 14u);
     assert(vol3_dragon_resolve_demo3d_id(17u, false) == 17u);
     assert(vol3_dragon_resolve_demo3d_id(20u, false) == 17u);
     assert(vol3_dragon_resolve_demo3d_id(18u, false) == 18u);
@@ -143,11 +177,18 @@ int main(void) {
     assert(vol3_dragon_resolve_trainer_party_species(1931u, 643u, true) == 643u);
     assert(vol3_dragon_resolve_item_id(616u, true) == 617u);
     assert(vol3_dragon_resolve_item_id(617u, true) == 617u);
-    assert(vol3_dragon_resolve_demo3d_id(8u, true) == 9u);
-    assert(vol3_dragon_resolve_demo3d_id(9u, true) == 8u);
+    assert(vol3_dragon_get_active_version(true) == VOL3_VERSION_WHITE);
+    assert(vol3_dragon_is_active_white(true));
+    assert(vol3_dragon_resolve_demo3d_id(6u, true) == 7u);
+    assert(vol3_dragon_resolve_demo3d_id(7u, true) == 7u);
+    /* BW1 awakening demos 8/9 already branch via GameGetVersion; no double-swap! */
+    assert(vol3_dragon_resolve_demo3d_id(8u, true) == 8u);
+    assert(vol3_dragon_resolve_demo3d_id(9u, true) == 9u);
 
     /* Order 1 Ideals -> Act II White 2 resolvers */
     assert(vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_WHITE2);
+    assert(vol3_dragon_get_active_version(false) == VOL3_VERSION_WHITE2);
+    assert(vol3_dragon_is_active_white(false));
     assert(vol3_dragon_get_act2_kyurem_form() == VOL3_KYUREM_FORM_WHITE);
     assert(vol3_dragon_get_act2_n_species() == VOL3_SPECIES_RESHIRAM);
     assert(vol3_dragon_get_act2_n_trainer_id() == VOL3_BW2_TRAINER_N_WHITE2);
@@ -163,6 +204,12 @@ int main(void) {
     assert(vol3_dragon_resolve_trainer_party_species(6u, 643u, false) == 643u);
     assert(vol3_dragon_resolve_item_id(616u, false) == 616u);
     assert(vol3_dragon_resolve_item_id(617u, false) == 616u);
+    assert(vol3_dragon_resolve_demo3d_id(6u, false) == 7u);
+    assert(vol3_dragon_resolve_demo3d_id(7u, false) == 7u);
+    assert(vol3_dragon_resolve_demo3d_id(8u, false) == 8u);
+    assert(vol3_dragon_resolve_demo3d_id(9u, false) == 8u);
+    assert(vol3_dragon_resolve_demo3d_id(14u, false) == 15u);
+    assert(vol3_dragon_resolve_demo3d_id(15u, false) == 15u);
     assert(vol3_dragon_resolve_demo3d_id(17u, false) == 20u);
     assert(vol3_dragon_resolve_demo3d_id(20u, false) == 20u);
     assert(vol3_dragon_resolve_demo3d_id(18u, false) == 21u);
@@ -258,7 +305,7 @@ int main(void) {
     assert(vol3_dragon_resolve_trainer_party_species(1930u, 571u, true) == 571u);  /* Zoroark untouched */
     assert(vol3_dragon_resolve_item_id(1u, true) == 1u);
     assert(vol3_dragon_resolve_item_id(628u, false) == 628u);
-    assert(vol3_dragon_resolve_demo3d_id(6u, true) == 6u);
+    assert(vol3_dragon_resolve_demo3d_id(1u, true) == 1u);
     assert(vol3_dragon_resolve_demo3d_id(16u, false) == 16u);
 
     /* --- 8. Route-aware 4-way Title Screen selector (B2 / W2 / B1 / W1) --- */

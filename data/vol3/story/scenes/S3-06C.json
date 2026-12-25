@@ -1,0 +1,57 @@
+{
+  "scene_id": "S3-06C",
+  "title": "Ice Path 1F: Colress & Neo Plasma Ambush",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1238,
+  "scene_mode": "new",
+  "summary": "Inside Ice Path 1F, Colress tests Rosa against a Neo Plasma Veteran before Blackthorn.",
+  "director_plan": {
+    "backdrop_summary": "Ice Path 1F frozen chamber (BW2 zone 1238).",
+    "actors": {
+      "rosa": {
+        "zone": 1238
+      },
+      "colress": {
+        "uid": 4,
+        "zone": 1238
+      },
+      "plasma_veteran": {
+        "uid": 5,
+        "zone": 1238
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "ICE_PATH_COLRESS1_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Ah, right on schedule,\n[ROSA]! Look at this frost scan.[PAGE]My readings confirm [HILBERT] is\nstill right where we traced him,[SCROLL]beyond Ice Path in Dragon's Den."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ICE_PATH_VETERAN1_TEXT",
+      "speaker": "plasma_veteran",
+      "text": "Plasma Veteran: Step away from the\nscanner, Colress! Team Rocket paid[SCROLL]well for that exact coordinate!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ICE_PATH_COLRESS2_TEXT",
+      "speaker": "colress",
+      "text": "Colress: How tedious. [ROSA],\nshow him why mercenaries make[SCROLL]poor scientists."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ICE_PATH_POST_TEXT",
+      "speaker": "plasma_veteran",
+      "text": "Plasma Veteran: Curse you both!\nExecutive Proton already sealed[SCROLL]Blackthorn City ahead of you!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ICE_PATH_COLRESS_OUTRO_TEXT",
+      "speaker": "colress",
+      "text": "Colress: There you have it. Team\nRocket's Executive Proton holds[SCROLL]Blackthorn City past this cavern.[PAGE]Drive him out, finish Johto's\ntrials, and reach [HILBERT] inside[SCROLL]Dragon's Den.[PAGE]I'll take the lower cavern ahead\nand trace the wave back to Ilex.[SCROLL]Until then, keep growing stronger."
+    }
+  ]
+}

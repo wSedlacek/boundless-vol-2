@@ -120,6 +120,64 @@ assert AREA_STRUCT.size == 10
 assert ACTOR_STRUCT.size == 28
 
 
+def load_narc(rom: ndspy.rom.NintendoDSRom, path: str) -> list[bytes]:
+    return [bytes(f) for f in ndspy.narc.NARC(rom.files[rom.filenames.idOf(path)]).files]
+
+
+def save_narc(rom: ndspy.rom.NintendoDSRom, path: str, files: list[bytes]) -> int:
+    narc = ndspy.narc.NARC()
+    narc.files = list(files)
+    blob = narc.save()
+    rom.files[rom.filenames.idOf(path)] = blob
+    return len(blob)
+
+
+def read_nds_nitrofs_file(rom_path: Path, rel_path: str) -> bytes:
+    """Read one NitroFS file directly via NDS FNT/FAT seek without loading the full ROM."""
+    parts = [p for p in rel_path.strip("/").split("/") if p]
+    with rom_path.open("rb") as fp:
+        fp.seek(0x40)
+        fnt_off, fnt_size, fat_off, fat_size = struct.unpack("<4I", fp.read(16))
+        fp.seek(fnt_off)
+        fnt = fp.read(fnt_size)
+        dir_id = 0xF000
+        file_id: int | None = None
+        for depth, target in enumerate(parts):
+            want_dir = depth < len(parts) - 1
+            sub_off, cur_fid, _ = struct.unpack_from("<IHH", fnt, (dir_id & 0x0FFF) * 8)
+            pos = sub_off
+            matched = False
+            while pos < len(fnt):
+                hdr = fnt[pos]
+                pos += 1
+                if hdr == 0:
+                    break
+                is_dir = bool(hdr & 0x80)
+                name_len = hdr & 0x7F
+                name = fnt[pos : pos + name_len].decode("latin1")
+                pos += name_len
+                if is_dir:
+                    sub_dir = struct.unpack_from("<H", fnt, pos)[0]
+                    pos += 2
+                    if want_dir and name == target:
+                        dir_id = sub_dir
+                        matched = True
+                        break
+                else:
+                    if not want_dir and name == target:
+                        file_id = cur_fid
+                        matched = True
+                        break
+                    cur_fid += 1
+            if not matched:
+                raise FileNotFoundError(f"{rel_path!r} not found in {rom_path}")
+        assert file_id is not None and (file_id + 1) * 8 <= fat_size
+        fp.seek(fat_off + file_id * 8)
+        start, end = struct.unpack("<II", fp.read(8))
+        fp.seek(start)
+        return fp.read(end - start)
+
+
 def find_bw1_rom() -> Path:
     names = [
         "roms/Pokémon Black (USA, Europe).nds",
@@ -922,6 +980,9 @@ def check_milestone_sources(rom, base, final):
                 parents.setdefault(target & 2047, set()).add(rom_species)
     later = json.loads((ROOT / "data/vol2/curriculum.json").read_text())["milestones"]
     for milestone in later:
+        # Act III Johto is fresh-start Olivine-first and bans wild starters from main-story routes.
+        if milestone.get("region") == "Johto":
+            continue
         for answer in milestone["intended_solutions"]:
             eid = answer["source_enc_id"]
             if eid is None or base[eid] == final[eid]:
@@ -1002,17 +1063,6 @@ def build_vol3_pak(
         f"{len(imported_bgms)} authentic BW1-only BGM tracks appended (IDs {imported_bgms[0][1]}..{imported_bgms[-1][1]}, "
         f"+{(len(merged_sdat) - len(bw2_sdat)) / (1024 * 1024):.2f} MiB)"
     )
-
-    def load_narc(rom: ndspy.rom.NintendoDSRom, path: str) -> list[bytes]:
-        return list(ndspy.narc.NARC(rom.files[rom.filenames.idOf(path)]).files)
-
-    def save_narc(rom: ndspy.rom.NintendoDSRom, path: str, files: list[bytes]) -> int:
-        n = ndspy.narc.NARC()
-        n.files = files
-        blob = n.save()
-        fid = rom.filenames.idOf(path)
-        rom.files[fid] = blob
-        return len(blob)
 
     stats: dict[str, dict] = {}
 
@@ -1208,8 +1258,8 @@ def build_vol3_pak(
     # Keep each eight-file animation together, in GetTrainerSpriteBaseDataID order.
     front_base = VOL3_BW1_FRONT_SPRITE_BASE * 8
     bw1_fronts = load_narc(bw1, "a/0/7/2")
-    # Cheren, Bianca, Elesa, Iris, Plasma grunts (M/F), Ghetsis
-    sprites = (37, 38, 21, 54, 39, 76, 81)
+    # Cheren, Bianca, Elesa, Iris, Plasma grunts (M/F), Ghetsis, Hilbert (slot 0 for Act II Fracture Pokédex UI)
+    sprites = (37, 38, 21, 54, 39, 76, 81, 0)
     extra = [bw1_fronts[slot * 8 + part] for slot in sprites for part in range(8)]
     fronts = pad_and_extend_narc(load_narc(vol2, "a/0/7/1"), front_base, extra)
     stats["a/0/7/1"] = {
@@ -1467,6 +1517,22 @@ def build_vol3_pak(
     for idx, (words, flag) in enumerate(past_names):
         names.append((rekey_gen5_words(words, idx, len(names)), flag))
     sys_txt_v2[37] = pack_gen5_text_bank(names)
+    # Rescale Act III Eastern Unova & Johto in-game trades (a/1/6/3[29..34]) to Act III level bands
+    # so none hand out Lv 62-70 disobedience bombs during the fresh-start Act III progression.
+    # Fields in 108-byte FieldTradeOfferData (<27I): u[3]=level, u[19]=held_item.
+    ACT3_TRADE_SCALES: dict[int, tuple[int, int]] = {
+        29: (14, 251),  # Accumula Ambipom: Lv 14, Silk Scarf
+        30: (14, 248),  # Accumula Alakazam: Lv 14, TwistedSpoon
+        31: (22, 242),  # Olivine Hisuian Electrode: Lv 22, Magnet
+        32: (35, 233),  # Violet Onix: Lv 35, Metal Coat (evolves to Steelix)
+        33: (45, 273),  # Goldenrod Machoke: Lv 45, Flame Orb (evolves to Machamp)
+        34: (54, 244),  # Blackthorn Dodrio: Lv 54, Sharp Beak
+    }
+    for tidx, (new_lv, new_item) in ACT3_TRADE_SCALES.items():
+        u = list(struct.unpack("<27I", trades[tidx]))
+        u[3] = new_lv
+        u[19] = new_item
+        trades[tidx] = struct.pack("<27I", *u)
     save_narc(vol2, "a/1/6/3", trades)
 
     # Trainer names: BB2[382] + pad to VOL3_BW1_TRAINER_BASE + BW1[190]
@@ -1854,7 +1920,7 @@ def build_vol3_pak(
         raise ValueError("Stale field event index. Run tools/vol3/export_field_events.py")
     heights_blob = extract_bw1_height_tables(bw1)
     (out_dir / "vol3_bw1_heights.bin").write_bytes(heights_blob)
-    (out_dir / "vol3_bw1_hidden_items.bin").write_bytes(extract_bw1_hidden_items(bw1, load_narc(bw1, "a/0/5/7")))
+    (out_dir / "vol3_bw1_hidden_items.bin").write_bytes(extract_bw1_hidden_items(bw1, raw_scr_b1))
 
     # Opt-in Heartfelt-Gold retiled Johto map slice (gracefully skipped when upstream cache is absent).
     stats["heartfelt_johto_maps"] = apply_heartfelt_johto_maps(vol2)
@@ -2002,42 +2068,35 @@ def _make_white_2d_title_fallback(dark_bank: list[bytes]) -> list[bytes]:
 
 def pack_vol3_dynamic_title_screens(vol2: ndspy.rom.NintendoDSRom, bw1: ndspy.rom.NintendoDSRom) -> dict:
     """Pack all 4 route-aware Title Screens (B2/W2/B1/W1) into a/1/5/8 and a/0/2/6."""
-    def _load(rom: ndspy.rom.NintendoDSRom, path: str) -> list[bytes]:
-        return [bytes(f) for f in ndspy.narc.NARC(rom.getFileByName(path)).files]
-
-    def _save(rom: ndspy.rom.NintendoDSRom, path: str, files: list[bytes]) -> int:
-        narc = ndspy.narc.NARC()
-        narc.files = list(files)
-        raw = narc.save()
-        rom.setFileByName(path, raw)
-        return len(raw)
+    def _load_title2d(rom_path: Path) -> list[bytes]:
+        return [bytes(f) for f in ndspy.narc.NARC(read_nds_nitrofs_file(rom_path, "a/0/2/6")).files[:15]]
 
     # 1. 3D scenes (a/1/5/8): B2 (446..453) & W2 (454..461) already exist in Black 2;
     #    append BW1 Reshiram (a/1/6/0[226..233]) at 600..607 and Zekrom ([234..241]) at 608..615.
-    demo3d_v2 = _load(vol2, "a/1/5/8")
-    demo3d_b1 = _load(bw1, "a/1/6/0")
+    demo3d_v2 = load_narc(vol2, "a/1/5/8")
+    demo3d_b1 = load_narc(bw1, "a/1/6/0")
     if len(demo3d_v2) > 600:
         raise ValueError(f"Expected a/1/5/8 <= 600 files before Vol. 3 title append, got {len(demo3d_v2)}")
     bw1_title_3d = demo3d_b1[226:242]
     if len(bw1_title_3d) != 16:
         raise ValueError(f"Expected 16 BW1 title 3D files at a/1/6/0[226..241], got {len(bw1_title_3d)}")
     demo3d_out = pad_and_extend_narc(demo3d_v2, 600, bw1_title_3d)
-    demo3d_bytes = _save(vol2, "a/1/5/8", demo3d_out)
+    demo3d_bytes = save_narc(vol2, "a/1/5/8", demo3d_out)
 
     # 2. 2D logos & backdrops (a/0/2/6): 4 banks of 15 files (0=B2, 15=W2, 30=B1, 45=W1).
     # Use vanilla Black 2 logo ("Pokémon Black Version 2") when available so all 4 title screens are uniform.
     b2_vanilla_path = find_vanilla_black2()
     if b2_vanilla_path is not None:
-        t_b2 = _load(ndspy.rom.NintendoDSRom.fromFile(str(b2_vanilla_path)), "a/0/2/6")[:15]
+        t_b2 = _load_title2d(b2_vanilla_path)
         b2_src = b2_vanilla_path.name
     else:
-        t_b2 = _load(vol2, "a/0/2/6")[:15]
+        t_b2 = load_narc(vol2, "a/0/2/6")[:15]
         b2_src = "vol2_rom"
-    t_b1 = _load(bw1, "a/0/2/6")[:15]
+    t_b1 = load_narc(bw1, "a/0/2/6")[:15]
 
     w2_path = find_vanilla_white2()
     if w2_path is not None:
-        t_w2 = _load(ndspy.rom.NintendoDSRom.fromFile(str(w2_path)), "a/0/2/6")[:15]
+        t_w2 = _load_title2d(w2_path)
         w2_src = w2_path.name
     else:
         t_w2 = _make_white_2d_title_fallback(t_b2)
@@ -2045,14 +2104,14 @@ def pack_vol3_dynamic_title_screens(vol2: ndspy.rom.NintendoDSRom, bw1: ndspy.ro
 
     w1_path = find_vanilla_white1()
     if w1_path is not None:
-        t_w1 = _load(ndspy.rom.NintendoDSRom.fromFile(str(w1_path)), "a/0/2/6")[:15]
+        t_w1 = _load_title2d(w1_path)
         w1_src = w1_path.name
     else:
         t_w1 = _make_white_2d_title_fallback(t_b1)
         w1_src = "fallback_light_palette"
 
     title2d_out = t_b2 + t_w2 + t_b1 + t_w1
-    title2d_bytes = _save(vol2, "a/0/2/6", title2d_out)
+    title2d_bytes = save_narc(vol2, "a/0/2/6", title2d_out)
     return {
         "a/1/5/8_total": len(demo3d_out),
         "a/1/5/8_bytes": demo3d_bytes,

@@ -30,8 +30,18 @@ extern "C" {
 #define VOL3_BW2_TRAINER_N_BLACK2     5u /* BW2 N's Castle N with Zekrom   */
 #define VOL3_BW2_TRAINER_N_WHITE2     6u /* BW2 N's Castle N with Reshiram */
 
+/* Game version constants matching constants/version.h (usable from host tests without SDK headers). */
+#define VOL3_VERSION_WHITE            20u
+#define VOL3_VERSION_BLACK            21u
+#define VOL3_VERSION_WHITE2           22u
+#define VOL3_VERSION_BLACK2           23u
+
+#define VOL3_DEMO3D_EPILOGUE_B        6u  /* N departing on Zekrom (Black / Black 2)   */
+#define VOL3_DEMO3D_EPILOGUE_W        7u  /* N departing on Reshiram (White / White 2) */
 #define VOL3_DEMO3D_BW1_RESHIRAM      8u  /* BW2 retained BW1 Legend Born B (Reshiram) */
 #define VOL3_DEMO3D_BW1_ZEKROM        9u  /* BW2 retained BW1 Legend Born W (Zekrom)   */
+#define VOL3_DEMO3D_BW2_OPELUCID_B2   14u /* Opelucid City freeze (Black 2 futuristic) */
+#define VOL3_DEMO3D_BW2_OPELUCID_W2   15u /* Opelucid City freeze (White 2 tradition)  */
 #define VOL3_DEMO3D_BW2_N_ZEKROM      17u /* Giant Chasm N arrives on Zekrom           */
 #define VOL3_DEMO3D_BW2_FUSE_BLACK1   18u /* Giant Chasm Kyurem absorbs Zekrom part 1  */
 #define VOL3_DEMO3D_BW2_FUSE_BLACK2   19u /* Giant Chasm Black Kyurem fusion complete  */
@@ -41,16 +51,22 @@ extern "C" {
 
 /* Act I dynamic Tao Dragon branching (reads 0x41F0 first, preserved across Return #2). */
 uint8_t  vol3_dragon_get_act1_ideology(void);
+bool     vol3_dragon_is_act1_white(void);
 uint16_t vol3_dragon_get_act1_player_species(void);
 uint16_t vol3_dragon_get_act1_n_species(void);
 uint16_t vol3_dragon_get_act1_stone_item(void);
 uint16_t vol3_dragon_get_act1_n_trainer_id(void);
 
 /* Act II dynamic Kyurem / N dragon branching (driven by vol3_save_get_act2_dragon_version()). */
+bool     vol3_dragon_is_act2_white2(void);
 uint8_t  vol3_dragon_get_act2_kyurem_form(void);
 uint16_t vol3_dragon_get_act2_n_species(void);
 uint16_t vol3_dragon_get_act2_n_trainer_id(void);
 uint16_t vol3_dragon_get_act2_stone_item(void);
+
+/* Era-aware active game version (VERSION_BLACK/WHITE in Act I; VERSION_BLACK2/WHITE2 in Act II/III). */
+bool     vol3_dragon_is_active_white(bool is_bw1_era);
+uint8_t  vol3_dragon_get_active_version(bool is_bw1_era);
 
 /* Era-aware runtime resolvers wired into static battles, trainers, items, party swaps, cries, and 3D demos. */
 uint16_t vol3_dragon_get_version_dragon_species(bool is_bw1_era);

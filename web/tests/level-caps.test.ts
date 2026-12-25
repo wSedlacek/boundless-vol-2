@@ -6,15 +6,19 @@ function current({ rows, index }: ReturnType<typeof campaignCaps>) {
 }
 
 describe('level-caps-data', () => {
-  it('follows the active campaign through the Elite Four, castle, postgame and timeskip', () => {
+  it('follows the active campaign through Act I, Act II Fracture, Act III Johto, and unified postgame', () => {
     const actOne = { era: 'bw1', bw1Completed: false, bw1E4Cleared: false } as const;
     expect(current(campaignCaps('vol3', null, 0, 0))).toBe(15);
     expect(current(campaignCaps('vol3', actOne, 8, 0))).toBe(55);
     expect(current(campaignCaps('vol3', { ...actOne, bw1E4Cleared: true }, 8, 0))).toBe(58);
     expect(current(campaignCaps('vol3', { ...actOne, bw1Completed: true }, 8, 0))).toBe(13);
-    expect(current(campaignCaps('vol3', { ...actOne, bw1Completed: true, irisCleared: true }, 8, 0))).toBe(66);
-    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', irisCleared: true }, 8, 10))).toBe(15);
+    expect(current(campaignCaps('vol3', { ...actOne, bw1Completed: true, irisCleared: true }, 8, 0))).toBe(75);
     expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 0))).toBe(13);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 9))).toBe(67);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 10))).toBe(24);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 17))).toBe(59);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 19))).toBe(86);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 20))).toBe(95);
     expect(current(campaignCaps('vol3', null, 8, -1))).toBeUndefined();
     expect(campaignCaps('vol2', actOne, 8, 0).rows).toBe(LEVEL_CAP_ROWS);
   });

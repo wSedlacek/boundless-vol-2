@@ -46,8 +46,6 @@ from tools.vol3.story_johto_siege import (  # noqa: E402
     OBJ_WEAVILE,
     KURT_HOUSE_SCR,
     KURT_HOUSE_TXT,
-    MAHOGANY_GRUNT1_UID,
-    MAHOGANY_GRUNT2_UID,
     MAHOGANY_TOWN_ENT,
     MAHOGANY_TOWN_SCR,
     MAHOGANY_TOWN_TXT,
@@ -83,13 +81,11 @@ from tools.vol3.story_johto_siege import (  # noqa: E402
     TRAINER_SILVER_1,
     TRAINER_SILVER_2,
     VOL3_FLAG_BLACKTHORN_PATROL_DONE,
-    VOL3_FLAG_EPILOGUE_SEEN,
+    VOL3_FLAG_BLACKTHORN_PROTON_DONE,
     VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS,
     VOL3_FLAG_HIDE_ILEX_SIEGE,
     VOL3_FLAG_HIDE_MAHOGANY_ROCKETS,
     VOL3_FLAG_ILEX_CELEBI_SEEN,
-    VOL3_FLAG_ILEX_SENTRY1_DONE,
-    VOL3_FLAG_ILEX_SENTRY2_DONE,
     VOL3_FLAG_ILEX_SIEGE_CLEARED,
     VOL3_FLAG_KURT_LORE_HEARD,
     VOL3_FLAG_MAHOGANY_GRUNT1_DONE,
@@ -106,7 +102,6 @@ from tools.vol3.story_scripts import (  # noqa: E402
     ILEX_FOREST_ENT,
     ILEX_FOREST_SCR,
     ILEX_FOREST_TXT,
-    ILEX_N_UID,
     VOL3_FLAG_HIDE_ILEX_HILBERT,
     VOL3_FLAG_HIDE_ILEX_N,
     MOV_END,
@@ -144,7 +139,6 @@ from tools.vol3.story_scripts import (  # noqa: E402
     STAGE_ACT2,
     STAGE_ACT3_HILBERT_FOUND,
     STAGE_ACT3_JOHTO,
-    STAGE_ACT3_RETURN1_CLEARED,
     STAGE_TRUE_ENDING,
     VOL3_WORK_CAMPAIGN_STAGE,
     apply_vol3_story_scripts,
@@ -714,9 +708,29 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         r_pat = _run_siege_vm(bt_scr, pat_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO})
         self.assertEqual(r_pat["battles"], [TRAINER_BLACKTHORN_GRUNT])
         self.assertEqual(r_pat["flags"].get(VOL3_FLAG_BLACKTHORN_PATROL_DONE), 1)
+        # Beating only the street patrol grunt must NOT despawn Executive Proton!
+        self.assertEqual(
+            _run_siege_vm(
+                bt_scr,
+                bt_init_off,
+                works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
+                flags={VOL3_FLAG_ILEX_CELEBI_SEEN: 1, VOL3_FLAG_BLACKTHORN_PATROL_DONE: 1},
+            )["flags"].get(VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS),
+            0,
+        )
         r_pro = _run_siege_vm(bt_scr, pro_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO})
         self.assertEqual(r_pro["battles"], [TRAINER_PROTON])
+        self.assertEqual(r_pro["flags"].get(VOL3_FLAG_BLACKTHORN_PROTON_DONE), 1)
         self.assertEqual(r_pro["flags"].get(FLAG_BLACKTHORN_DEN_GRUNT), 1)
+        self.assertEqual(
+            _run_siege_vm(
+                bt_scr,
+                bt_init_off,
+                works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
+                flags={VOL3_FLAG_ILEX_CELEBI_SEEN: 1, VOL3_FLAG_BLACKTHORN_PROTON_DONE: 1},
+            )["flags"].get(VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS),
+            1,
+        )
 
         # Verify Proton and Grunt sprites in Blackthorn entity table
         bt_ent = parse_entity_table(self.entities[BLACKTHORN_CITY_ENT])

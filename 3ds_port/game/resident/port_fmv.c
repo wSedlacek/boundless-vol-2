@@ -900,25 +900,141 @@ void NitroPort_TitleHdUnload(void)
     }
 }
 
+/* Double-buffered dynamic 400x240 RGBA8 cutscene overlay (Vol. III fracture / FX). */
+static void *sCutsceneTex[2];
+static volatile int sCutsceneAllocated;
+static volatile int sCutsceneActive;
+static volatile int sCutsceneFront;
+
+static const u8 sMorton8Lut[64] = {
+     0,  1,  4,  5, 16, 17, 20, 21,
+     2,  3,  6,  7, 18, 19, 22, 23,
+     8,  9, 12, 13, 24, 25, 28, 29,
+    10, 11, 14, 15, 26, 27, 30, 31,
+    32, 33, 36, 37, 48, 49, 52, 53,
+    34, 35, 38, 39, 50, 51, 54, 55,
+    40, 41, 44, 45, 56, 57, 60, 61,
+    42, 43, 46, 47, 58, 59, 62, 63,
+};
+
+int NitroPort_CutsceneOverlayBegin(void)
+{
+    if (__atomic_load_n(&sCutsceneAllocated, __ATOMIC_ACQUIRE)) {
+        return 1;
+    }
+    sCutsceneTex[0] = linearAlloc(TITLE_HD_TEX_BYTES);
+    sCutsceneTex[1] = linearAlloc(TITLE_HD_TEX_BYTES);
+    if (!sCutsceneTex[0] || !sCutsceneTex[1]) {
+        if (sCutsceneTex[0]) { linearFree(sCutsceneTex[0]); sCutsceneTex[0] = NULL; }
+        if (sCutsceneTex[1]) { linearFree(sCutsceneTex[1]); sCutsceneTex[1] = NULL; }
+        NitroPort_Log("[cutscene-ovl] linearAlloc(%u x2) failed", (unsigned)TITLE_HD_TEX_BYTES);
+        return 0;
+    }
+    memset(sCutsceneTex[0], 0, TITLE_HD_TEX_BYTES);
+    memset(sCutsceneTex[1], 0, TITLE_HD_TEX_BYTES);
+    GSPGPU_FlushDataCache(sCutsceneTex[0], TITLE_HD_TEX_BYTES);
+    GSPGPU_FlushDataCache(sCutsceneTex[1], TITLE_HD_TEX_BYTES);
+    __atomic_store_n(&sCutsceneFront, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&sCutsceneActive, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&sCutsceneAllocated, 1, __ATOMIC_RELEASE);
+    return 1;
+}
+
+void NitroPort_CutsceneOverlayPresent(const uint32_t *rgba400x240)
+{
+    int back;
+    u32 *dst;
+    int ty, tx, ly, lx;
+
+    if (!rgba400x240 || !__atomic_load_n(&sCutsceneAllocated, __ATOMIC_ACQUIRE)) {
+        return;
+    }
+    back = __atomic_load_n(&sCutsceneFront, __ATOMIC_ACQUIRE) ^ 1;
+    dst = (u32 *)sCutsceneTex[back];
+    if (!dst) {
+        return;
+    }
+    /* Morton-swizzle 400x240 (50x30 8x8 tiles) into 512x256 GPU_RGBA8 (64 tiles/row).
+     * Input words are 0xRRGGBBAA (matching GPU_RGBA8 little-endian bytes [A, B, G, R]). */
+    for (ty = 0; ty < 30; ++ty) {
+        int yBase = ty << 3;
+        u32 *tileRow = dst + (ty * 64 * 64);
+        for (tx = 0; tx < 50; ++tx) {
+            int xBase = tx << 3;
+            u32 *tile = tileRow + (tx * 64);
+            for (ly = 0; ly < 8; ++ly) {
+                const uint32_t *srcRow = rgba400x240 + (yBase + ly) * 400 + xBase;
+                const u8 *lutRow = sMorton8Lut + (ly << 3);
+                for (lx = 0; lx < 8; ++lx) {
+                    tile[lutRow[lx]] = srcRow[lx];
+                }
+            }
+        }
+    }
+    GSPGPU_FlushDataCache(dst, TITLE_HD_TEX_BYTES);
+    __atomic_store_n(&sCutsceneFront, back, __ATOMIC_RELEASE);
+    __atomic_store_n(&sCutsceneActive, 1, __ATOMIC_RELEASE);
+    NitroPort_WakeGpu();
+}
+
+void NitroPort_CutsceneOverlayEnd(void)
+{
+    u64 waitStart;
+    void *b0, *b1;
+
+    __atomic_store_n(&sCutsceneActive, 0, __ATOMIC_RELEASE);
+    if (!__atomic_exchange_n(&sCutsceneAllocated, 0, __ATOMIC_SEQ_CST)) {
+        return;
+    }
+    NitroPort_WakeGpu();
+    waitStart = svcGetSystemTick();
+    while (NitroPort_ComposeGpuBusy() &&
+           svcGetSystemTick() - waitStart < (u64)(SYSCLOCK_ARM11 / 10)) {
+        svcSleepThread(1000000LL);
+    }
+    svcSleepThread(20000000LL);
+    b0 = sCutsceneTex[0];
+    b1 = sCutsceneTex[1];
+    sCutsceneTex[0] = NULL;
+    sCutsceneTex[1] = NULL;
+    if (b0) linearFree(b0);
+    if (b1) linearFree(b1);
+}
+
 int NitroPort_TitleHdAcquire(void **texDataOut, int *logoVisOut, int *psVisOut,
                              int *psXOut, int *psYOut, int *psWOut, int *psHOut)
 {
     int logoVis, psVis;
 
-    if (!__atomic_load_n(&sTitleHdLoaded, __ATOMIC_ACQUIRE) || sTitleHdTex == NULL) {
-        return 0;
+    if (__atomic_load_n(&sTitleHdLoaded, __ATOMIC_ACQUIRE) && sTitleHdTex != NULL) {
+        logoVis = __atomic_load_n(&sTitleHdLogoVis, __ATOMIC_ACQUIRE);
+        psVis = __atomic_load_n(&sTitleHdPsVis, __ATOMIC_ACQUIRE);
+        if (!logoVis && !psVis) {
+            return 0;
+        }
+        if (texDataOut) *texDataOut = sTitleHdTex;
+        if (logoVisOut) *logoVisOut = logoVis;
+        if (psVisOut) *psVisOut = psVis;
+        if (psXOut) *psXOut = sTitleHdPsX;
+        if (psYOut) *psYOut = sTitleHdPsY;
+        if (psWOut) *psWOut = sTitleHdPsW;
+        if (psHOut) *psHOut = sTitleHdPsH;
+        return 1;
     }
-    logoVis = __atomic_load_n(&sTitleHdLogoVis, __ATOMIC_ACQUIRE);
-    psVis = __atomic_load_n(&sTitleHdPsVis, __ATOMIC_ACQUIRE);
-    if (!logoVis && !psVis) {
-        return 0;
+    if (__atomic_load_n(&sCutsceneActive, __ATOMIC_ACQUIRE) &&
+        __atomic_load_n(&sCutsceneAllocated, __ATOMIC_ACQUIRE)) {
+        int front = __atomic_load_n(&sCutsceneFront, __ATOMIC_ACQUIRE);
+        void *tex = sCutsceneTex[front];
+        if (tex != NULL) {
+            if (texDataOut) *texDataOut = tex;
+            if (logoVisOut) *logoVisOut = 1;
+            if (psVisOut) *psVisOut = 0;
+            if (psXOut) *psXOut = 0;
+            if (psYOut) *psYOut = 0;
+            if (psWOut) *psWOut = 0;
+            if (psHOut) *psHOut = 0;
+            return 1;
+        }
     }
-    if (texDataOut) *texDataOut = sTitleHdTex;
-    if (logoVisOut) *logoVisOut = logoVis;
-    if (psVisOut) *psVisOut = psVis;
-    if (psXOut) *psXOut = sTitleHdPsX;
-    if (psYOut) *psYOut = sTitleHdPsY;
-    if (psWOut) *psWOut = sTitleHdPsW;
-    if (psHOut) *psHOut = sTitleHdPsH;
-    return 1;
+    return 0;
 }

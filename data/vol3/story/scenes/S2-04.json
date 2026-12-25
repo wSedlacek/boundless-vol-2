@@ -1,0 +1,63 @@
+{
+  "scene_id": "S2-04",
+  "title": "Giant Chasm Cave: Mid-Battle Lockout & Fracture",
+  "act": "act2",
+  "era": "bw2",
+  "zone_id": 604,
+  "scene_mode": "modify",
+  "summary": "Giant Chasm inner cavern (z=604). Rosa defeats Kyurem to defuse it, then battles Ghetsis (tr=345). Mid-battle, Ghetsis activates his Poké Ball jammer (vol3_fracture_run_lockout_client: animation, taunts, and forced recall of Rosa's active Pokémon), sealing Rosa's team into Vault #2. A post-battle defeat cutscene plays on the cavern floor with Ghetsis, N, and the Shadow Triad before fading to black and soft-resetting through boot logos, intro, and title screen.",
+  "director_plan": {
+    "backdrop_summary": "Giant Chasm inner cavern (BW2 zone 604) where Ghetsis, N, and Kyurem stand.",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_GHETSIS_1_TEXT",
+      "speaker": "ghetsis",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "Ghetsis: Look at your belt. Six\ncold Poké Balls, and not a single[SCROLL]one answers to your name.[PAGE]Professor Juniper handed you\nanother Trainer's Pokédex, and[SCROLL]Kyurem's surge just sealed it."
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_N_REACT_TEXT",
+      "speaker": "n",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "N: Ghetsis! What did you do to her\nPoké Balls?! I can't hear a single[SCROLL]one of her Pokémon inside!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_TRIAD_TEXT",
+      "speaker": "shadow_triad",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "Shadow Triad: Every capsule on her\nbelt is sealed, Lord Ghetsis.[SCROLL]Even the Frigate terminal rejects[SCROLL]her Storage System link."
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_GHETSIS_2_TEXT",
+      "speaker": "ghetsis",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "Ghetsis: Then we have already won.\nLeave them both with nothing and[SCROLL]signal the Plasma Frigate.[PAGE]Unova's last hope just lost every\nPokémon she ever raised.[SCROLL]Stand there in the cold and watch[SCROLL]Unova fall to Team Plasma."
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASM_DEFEAT_N_AFTER_TEXT",
+      "speaker": "n",
+      "edit_op": "insert_after",
+      "target_msg_id": 0,
+      "text": "N: ...That Pokédex. The name\nlocked into it belonged to the[SCROLL]Trainer I met two years ago.[PAGE]Head back to Aspertia, [ROSA].\nI'll find a way to break this[SCROLL]lock. I promise you that."
+    }
+  ],
+  "modification_plan": {
+    "narrative_purpose": "Run the post-lockout Giant Chasm defeat cutscene after Ghetsis jams Rosa's Poké Balls mid-battle and seals Vault #2.",
+    "scope": "targeted_beat",
+    "anchor_description": "BW2 Giant Chasm cave (z=604) post-lockout cutscene wrapper",
+    "preserved_elements": [
+      "Kyurem battle and Ghetsis confrontation setup"
+    ]
+  }
+}

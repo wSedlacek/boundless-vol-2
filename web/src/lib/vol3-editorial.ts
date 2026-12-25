@@ -519,7 +519,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         id: 'v3-ev-ancient-keystone',
         badge: 'DESERT RESORT · VOL. 3 MEGA ORIGIN',
         title: 'The Ancient Key Stone of Relic Castle',
-        body: 'Lenora and Professor Juniper have uncovered the Ancient Key Stone and Scolipite near Relic Castle. Visit them after beating Burgh. Your Mega Stones stay in the vault until you defeat Iris.',
+        body: 'Lenora and Professor Juniper have uncovered the Ancient Key Stone and Scolipite near Relic Castle. Visit them after beating Burgh. Your Mega Stones stay safely stored until your rosters reunite for Post-Game.',
         reward: 'Key Stone + Scolipite',
       },
       {
@@ -1055,10 +1055,10 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
     stages: [
       {
         code: 'STAGE 9.1',
-        location: 'Nuvema Town & Routes 11–15',
-        tag: 'AFTER THE REUNION',
+        location: 'Nuvema Town & Routes 11 to 15',
+        tag: 'TWO YEARS EARLIER',
         title: 'Take the road east of Opelucid City',
-        body: 'Start at Hilbert’s house in Nuvema Town. Looker gives you the Super Rod and asks for help finding the Seven Sages. Travel to Opelucid City, leave by the east gate and cross Village Bridge. Continue through Lacunosa Town to Undella Town, where Cynthia is staying at the villa. Route 14 leads to Abundant Shrine for TM35 Flamethrower and TM92 Trick Room. Finish at Marvelous Bridge.',
+        body: 'Once the Johto convergence ends at Accumula Plaza, choosing Continue reloads you in Hilbert’s bedroom in Nuvema Town with all three teams, full PC storage from every act, and every era unlocked. Head downstairs so Looker can give you the Super Rod and ask for help finding the Seven Sages. Travel to Opelucid City, leave by the east gate and cross Village Bridge. Continue through Lacunosa Town to Undella Town, where Cynthia is staying at the villa. Route 14 leads to Abundant Shrine for TM35 Flamethrower and TM92 Trick Room. Finish at Marvelous Bridge.',
         reward: 'Super Rod (Looker), HM06 Dive (Undella Town), TM35 Flamethrower, TM92 Trick Room',
       },
       {
@@ -1074,7 +1074,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Pokémon League',
         tag: 'CAP LV 75',
         title: 'Face the full Elite Four and Champion Alder',
-        body: 'Cheren is waiting on Victory Road with a Lv 66–68 team. Then challenge the League. Each Elite Four member now has six Pokémon at Lv 72–74, and Alder’s team reaches Lv 76. The game saves after the Hall of Fame and restarts. Choose Continue to wake up in Hilbert’s bedroom, then battle Bianca in Professor Juniper’s lab.',
+        body: 'Cheren is waiting on Victory Road with a Lv 66 to 68 team. Then challenge the League. Each Elite Four member now has six Pokémon at Lv 72 to 74, and Alder’s team reaches Lv 76. The game saves after the Hall of Fame and restarts. Choose Continue to wake up in Hilbert’s bedroom, then battle Bianca in Professor Juniper’s lab.',
         reward: 'Hall of Fame',
       },
     ],

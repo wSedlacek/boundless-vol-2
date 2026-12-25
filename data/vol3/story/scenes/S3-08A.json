@@ -1,0 +1,158 @@
+{
+  "scene_id": "S3-08A",
+  "title": "Ilex Forest Siege: Silver Clash #2, Giovanni & Colress",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1120,
+  "scene_mode": "new",
+  "summary": "Ilex Forest Shrine clearing (z=1120). Rosa/Hilbert arrive with N and their partner behind them, battle Rocket sentries, defeat Silver Clash #2 (tr=1244, Cap 59) and Boss Giovanni (tr=1249, Cap 59), and drive Team Rocket out. Colress arrives, takes a reading at the shrine, and explains how to jump back to Giant Chasm.",
+  "director_plan": {
+    "backdrop_summary": "Ilex Forest Shrine clearing (z=1120). Arrival with N and partner, Rocket sentries, Silver Clash #2 (Cap 59), Boss Giovanni (Cap 59), Rocket retreat, and Colress's shrine reading.",
+    "actors": {
+      "rosa": {
+        "zone": 1120
+      },
+      "hilbert": {
+        "uid": 35,
+        "zone": 1120
+      },
+      "n": {
+        "uid": 34,
+        "zone": 1120
+      },
+      "silver": {
+        "uid": 32,
+        "zone": 1120
+      },
+      "giovanni": {
+        "uid": 33,
+        "zone": 1120
+      },
+      "colress": {
+        "uid": 37,
+        "zone": 1120
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SENTRY1_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Halt! Nobody enters Ilex\nShrine while Boss Giovanni is[SCROLL]calling out the forest guardian!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SENTRY1_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Argh! Boss! They broke\nstraight through the west line!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SENTRY1_DONE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Step past if you dare...\nSilver and the Boss are waiting."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SENTRY2_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Not another step! This\nclearing belongs to Team Rocket[SCROLL]tonight!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SENTRY2_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Tough luck for me... Good\nluck getting past the Boss!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SENTRY2_DONE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: I'm done. Take it up with\nGiovanni yourself."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_INTRO_GIOVANNI_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: So you are the Trainer\nwhose Pokédex woke this shrine.[PAGE]The inscription is plain enough:\nthe forest guardian carries you[SCROLL]back to moments you lived.[PAGE]Three years ago in Kanto, a child\ncost me everything I built.[PAGE]Once that creature carries me\nback to Viridian, Team Rocket will[SCROLL]never fall at all."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_N_CALLOUT_TEXT",
+      "speaker": "n",
+      "text": "N: ...Stop. Look at the Weavile\nbeside your son.[PAGE]It flinches every time you speak.\nI know that leash, Giovanni.[SCROLL]My own father raised me on one.[PAGE]Forcing Celebi won't rewrite who\nyou are. It only drags everyone[SCROLL]under your shadow!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_N_HOLD_LINE_TEXT",
+      "speaker": "n",
+      "text": "N: [HILBERT] and I will hold off\nthe Grunts along the treeline![SCROLL]Take Silver on, head to head!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT",
+      "speaker": "n",
+      "text": "N: [ROSA] and I will hold off the\nGrunts along the treeline![SCROLL]Take Silver on, head to head!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_GIOVANNI_ORDER_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: Spare me the sermon.\nSilver, clear these children away[SCROLL]from the shrine. Now."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_SILVER_PRE_TEXT",
+      "speaker": "silver",
+      "text": "Silver: Stay out of this! Father\nmade me stronger than anyone in[SCROLL]Johto![PAGE]I'll crush your team right here\nand prove strength is all that[SCROLL]counts!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_SILVER_BREAK_TEXT",
+      "speaker": "silver",
+      "text": "Silver: ...No. How did I lose\nagain?! Look at your Pokémon...[SCROLL]...Mine obey me. Yours want to."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT",
+      "speaker": "silver",
+      "text": "Silver: ...No. Even at full power,\nI still fell short?[PAGE]Look at your Pokémon... Mine obey\nme. Yours fight by choice."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_GIOVANNI_DISCARD_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: Useless. Just like three\nyears ago.[PAGE]Step aside, boy. If I want this\nshrine opened, I will take it[SCROLL]myself!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: ...Hmph. Bested by a\nchild's stubborn trust yet again.[SCROLL]Very well. There is no profit in[SCROLL]wasting resources on a lost field.[PAGE]All units, fall back from Johto.\nWe are finished here."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_SILVER_FREE_TEXT",
+      "speaker": "silver",
+      "text": "Silver: ...He really didn't even\nlook back.[PAGE]Fine. I'm done chasing his shadow.\nI'm starting over with my Pokémon,[SCROLL]for real this time.[PAGE]Take care of whatever you came to\nthis shrine for. Next time we[SCROLL]battle, it'll be on my own terms."
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SIEGE_CELEBI_CLEAR_TEXT",
+      "text": "Team Rocket's grip lifts across\nJohto as Giovanni's crew flees.[PAGE]Celebi chimes once before the\nshrine, washing the air in light."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_COLRESS_READING_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Extraordinary! My meter\ntracked that burst straight here![PAGE]The shrine's pulse matches the\nexact surge from Giant Chasm.[PAGE]If you step back and break\nGhetsis's overload before Kyurem[SCROLL]fires, your team will be freed.[PAGE]Touch the shrine whenever you are\nready to make the jump."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Extraordinary! My meter\ntracked that burst straight here![PAGE]The shrine's pulse matches the\nexact surge from Giant Chasm.[PAGE]If [ROSA] steps back and breaks\nGhetsis's overload before Kyurem[SCROLL]fires, her team will be freed.[PAGE]Touch the shrine whenever you and\n[ROSA] are ready for the jump."
+    }
+  ]
+}
