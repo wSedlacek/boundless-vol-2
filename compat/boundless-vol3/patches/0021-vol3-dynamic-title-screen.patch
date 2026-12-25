@@ -119,7 +119,7 @@ index f00143cb4d..0af70d555c 100644
          work->frameState = SCRIPTED_DEMO_MOVIE_DONE;
          return SCRIPTED_DEMO_STATE_MOVIE;
 diff --git a/src/demo/scripted_demo/scripted_demo_main.c b/src/demo/scripted_demo/scripted_demo_main.c
-index 4634d34fe8..c940ce25fc 100644
+index 4634d34fe8..9e019e46db 100644
 --- a/src/demo/scripted_demo/scripted_demo_main.c
 +++ b/src/demo/scripted_demo/scripted_demo_main.c
 @@ -8,6 +8,7 @@
@@ -139,7 +139,7 @@ index 4634d34fe8..c940ce25fc 100644
 +                                                        1,
 +                                                        SCRIPTED_DEMO_COMMAND_WAIT_FADE,
 +                                                        SCRIPTED_DEMO_COMMAND_PLAY_BGM,
-+                                                        VOL3_BGM_BW1_OPENING,
++                                                        SEQ_BGM_TITLE,
 +                                                        SCRIPTED_DEMO_COMMAND_NOP19,
 +                                                        0,
 +                                                        SCRIPTED_DEMO_COMMAND_START_MOVIE,
@@ -165,7 +165,7 @@ index 4634d34fe8..c940ce25fc 100644
      work->scriptCursor = script;
  }
 diff --git a/src/demo/title/title.c b/src/demo/title/title.c
-index 91c101fbe1..07130ff752 100644
+index 91c101fbe1..0a1d080c30 100644
 --- a/src/demo/title/title.c
 +++ b/src/demo/title/title.c
 @@ -1,6 +1,7 @@
@@ -426,7 +426,7 @@ index 91c101fbe1..07130ff752 100644
          work->state = STATE_WAIT_FADE_IN;
 -        GFL_SoundStreamPlay(0);
 +        if (Title_IsBW1()) {
-+            GFL_SoundBGMStop(SEQ_BGM_TITLE);
++            GFL_SoundBGMStop(SEQ_BGM_POKEMON_THEME);
 +        } else {
 +            GFL_SoundStreamPlay(0);
 +        }

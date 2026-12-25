@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index 415d598736..22b63b351d 100644
+index 415d598736..0dbb565ac2 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
 @@ -53,7 +53,38 @@
@@ -2890,10 +2890,10 @@ index 415d598736..22b63b351d 100644
 +        hasQueued = (d->qCount > 0);
 +        LightLock_Unlock(&d->qlock);
 +        bool xbrzA = sRemaster && (d->screens & ENGINE_A) && !drawA && !hasQueued &&
-+                     SpeedHalves() <= 2 && !NitroPort_BattleOverlayLoaded() &&
++                     !NitroPort_BattleOverlayLoaded() &&
 +                     NitroPort_ComposeXbrzReady(0, OnTop(0, d->aOnTop) ? 0 : 1);
 +        bool xbrzB = sRemaster && (d->screens & ENGINE_B) && !drawB && !hasQueued &&
-+                     SpeedHalves() <= 2 && !NitroPort_BattleOverlayLoaded() &&
++                     !NitroPort_BattleOverlayLoaded() &&
 +                     NitroPort_ComposeXbrzReady(1, OnTop(1, d->aOnTop) ? 0 : 1);
 +        /* Drop priority for deferred background xBRZ upgrades (and whenever a
 +         * drawer shares a core with a higher-priority worker). */
