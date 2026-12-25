@@ -352,6 +352,19 @@ int main(int argc, char **argv) {
         assert(got[135] == (uint8_t)((i * 7u) & 0xFFu));
     }
 
+    /* Act I Bag snapshot (V3BG at 0x132000..0x132FFF) round-trip + claim tracking */
+    uint8_t bag_in[2540];
+    uint8_t bag_out[2540];
+    for (size_t i = 0; i < sizeof(bag_in); ++i) bag_in[i] = (uint8_t)((i * 13u + 7u) & 0xFFu);
+    memset(bag_out, 0, sizeof(bag_out));
+    assert(!vol3_bag_snapshot_has_unclaimed());
+    assert(vol3_bag_snapshot_save(bag_in, (uint32_t)sizeof(bag_in)));
+    assert(vol3_bag_snapshot_has_unclaimed());
+    assert(vol3_bag_snapshot_load(bag_out, (uint32_t)sizeof(bag_out)));
+    assert(memcmp(bag_in, bag_out, sizeof(bag_in)) == 0);
+    vol3_bag_snapshot_mark_claimed();
+    assert(!vol3_bag_snapshot_has_unclaimed());
+
     /* Only the matching main bank may recover its previous campaign. */
     sMockFlash[VOL3_FLASH_SLOT_A_OFFSET + 16] ^= 0xFFu;
     vol3_save_reset_all();

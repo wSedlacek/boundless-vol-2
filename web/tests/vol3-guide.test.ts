@@ -79,8 +79,8 @@ import {
 import { vol3AdjustedLevel } from '../src/lib/level-caps-data';
 
 import { journeySteps } from '../src/lib/guide/journey-steps';
-import { VOL3_ACT3_CHAPTERS } from '../src/lib/vol3-act3';
-import { ACT_THREE_CHAPTERS } from '../src/lib/act-three-index';
+import { scrubAct3SpreadElements, VOL3_ACT3_CHAPTERS } from '../src/lib/vol3-act3';
+import { ACT_THREE_CHAPTERS, actThreeChapterForAnchor } from '../src/lib/act-three-index';
 import { VOL3_BOSS_EDITORIAL, VOL3_CHAPTER_EDITORIAL, VOL3_EXTRA_BOSS_META } from '../src/lib/vol3-editorial';
 import { actOneTrainerDestinations, buildChapterTimeline, chapterStops } from '../src/lib/vol3-timeline';
 import { actOneChapterForAnchor, actOneTargetForAnchor } from '../src/lib/act-one-index';
@@ -1592,6 +1592,8 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
       'abomasite',
       'heracronite',
       'gengarite',
+      'golisopite',
+      'sablenite',
       'scizorite',
       'froslassite',
       'aerodactylite',
@@ -1605,5 +1607,69 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
     expect(parseChapter('vol3', 'ch-11')).toBeUndefined();
     expect(parseChapter('vol3', 'ch-12')).toBeUndefined();
     expect(parseChapter('vol2', 'ch-11')).toEqual({ edition: 'vol2', anchor: 'ch-11' });
+  });
+
+  test('Act III Chapter & Zone Index jump points match VOL3_ACT3_CHAPTERS bosses and zones 1-to-1', () => {
+    expect(ACT_THREE_CHAPTERS.length).toBe(VOL3_ACT3_CHAPTERS.length);
+    for (const [idx, chapter] of VOL3_ACT3_CHAPTERS.entries()) {
+      const indexEntry = ACT_THREE_CHAPTERS[idx]!;
+      expect(indexEntry.id).toBe(chapter.id);
+      const expectedStops = chapter.items.flatMap((item) => {
+        if (item.kind === 'boss') {
+          return [{ id: item.meta.anchorId, label: item.meta.displayName, isBoss: true }];
+        }
+        if (item.kind === 'zone') {
+          return [{ id: `v3-a3-${item.zoneId}`, label: item.label, isBoss: false }];
+        }
+        return [];
+      });
+      expect(indexEntry.stops.length).toBeGreaterThan(0);
+      expect(indexEntry.stops).toEqual(expectedStops);
+      for (const stop of indexEntry.stops) {
+        expect(actThreeChapterForAnchor(stop.id)).toBe(chapter.id);
+      }
+    }
+  });
+
+  test('scrubAct3Spread removes Castelia Clown Hunt, Castelia Gym Maze, and suppressed/postgame event cards', () => {
+    const ch3 = JSON.parse(readFileSync('public/chunks/ch-3.ceae706b.json', 'utf8')) as { blocks: string[] };
+    const zone32Html = ch3.blocks.find((b) => b.includes('id="zone-32"')) ?? '';
+    expect(zone32Html).toContain('castelia-puzzles');
+    expect(zone32Html).toContain('Castelia Clown Hunt');
+
+    let removedPuzzles = 0;
+    let removedEvents = 0;
+    let removedPins = 0;
+    const sub = {
+      textContent: 'Virbank City Ferry arrival dock & Harlequin Hunt start on promenade',
+      innerHTML: 'Virbank City Ferry arrival dock &amp; Harlequin Hunt start on promenade',
+    };
+    const fakeRoot = {
+      id: 'zone-32',
+      querySelectorAll<E extends Element = Element>(sel: string): Iterable<E> {
+        const list: unknown[] = sel.includes('.castelia-puzzles')
+          ? [{ remove: () => removedPuzzles++ }]
+          : sel === '.ev-beat-card[id]'
+            ? [
+                { id: 'ev-321-e1', remove: () => removedEvents++ },
+                { id: 'ev-1036-e1', remove: () => removedEvents++ },
+              ]
+            : sel === '.atlas-pin.ap-event,.ak-row'
+              ? [
+                  { textContent: 'E1 Team Skull Roadblock (Hunting Lillie)', remove: () => removedPins++ },
+                  { textContent: 'E1 Violet Gym Check-In', remove: () => removedPins++ },
+                ]
+              : sel === '.ak-sub'
+                ? [sub]
+                : [];
+        // SAFETY: Test stub yields minimal mock elements matching the fields read by scrubAct3Spread.
+        return list as Iterable<E>;
+      },
+    };
+    scrubAct3SpreadElements(fakeRoot);
+    expect(removedPuzzles).toBe(1);
+    expect(removedEvents).toBe(1);
+    expect(removedPins).toBe(1);
+    expect(sub.innerHTML).toBe('Virbank City Ferry arrival dock');
   });
 });

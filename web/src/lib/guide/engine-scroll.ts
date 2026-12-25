@@ -1,6 +1,7 @@
 import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { flushSync } from 'svelte';
 import { actOneTargetForAnchor } from '../act-one-index';
+import { actThreeTargetForAnchor } from '../act-three-index';
 import { revealTrainer } from './filters';
 import { Effect } from 'effect';
 import { anchorScrollBehavior, scrollBehavior } from '../guide-motion';
@@ -1765,7 +1766,10 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     }
     const isBoot = Boolean(o.isBoot || state.isBootHydrating);
     // Only navigation may mount a chapter. Probing an anchor must never unmount the visible page.
-    const owner = curView === 'guide' && state.guidePages && !o.landingReady ? actOneTargetForAnchor(id) : undefined;
+    const owner =
+      curView === 'guide' && state.guidePages && !o.landingReady
+        ? (actOneTargetForAnchor(id) ?? actThreeTargetForAnchor(id))
+        : undefined;
     const section = owner ? document.getElementById(owner.chapter) : null;
     if (section?.id === id && !isBoot && !o.openingReady && isHiddenChapter(section)) {
       const pending = openingArt(section.id);

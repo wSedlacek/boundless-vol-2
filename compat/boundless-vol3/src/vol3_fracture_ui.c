@@ -355,7 +355,7 @@ static bool fui_decode_bg_256x192(u32 arcId, u32 nclrId, u32 ncgrId, u32 nscrId,
 /* Load BW2 Unova Pokedex dark red-grid backdrop (a/1/5/7 [49, 58, 64]) seamlessly tiled to 400x240. */
 static void fui_load_pokedex_grid_bg(void)
 {
-    uint32_t *tmp = (uint32_t *)GFL_HeapAllocate(HEAPID_TAIL(HEAPID_USER), 256u * 192u * 4u, FALSE, "fui_bg", 0);
+    uint32_t *tmp = (uint32_t *)malloc(256u * 192u * 4u);
     if (tmp && fui_decode_bg_256x192(ARCID_POKEDEX_GRA, 49u, 58u, 64u, tmp, false)) {
         /* Center 256x192 horizontally (x=72..327) and vertically (y=24..215), and mirror/tile edges seamlessly. */
         for (int y = 0; y < FUI_H; ++y) {
@@ -378,7 +378,7 @@ static void fui_load_pokedex_grid_bg(void)
             }
         }
     }
-    if (tmp) GFL_HeapFree(tmp);
+    free(tmp);
 }
 
 /* Load BW2 Red Pokedex hardware shutter (a/1/5/7 [4, 12, 40]) into sShutterBuf (transparent color 0). */

@@ -32,6 +32,14 @@
     void loadAct3ZoneChunk(ch.id).then((data) => {
       if (!cancelled) {
         zoneSpreads = data;
+        const hashId = typeof location !== 'undefined' ? location.hash.replace(/^#/, '') : '';
+        if (hashId.startsWith('v3-a3-') && hashId !== ch.id) {
+          requestAnimationFrame(() => {
+            if (!cancelled && document.getElementById(hashId)) {
+              guideWindow().scrollToAnchor?.(hashId, { behavior: 'instant', updateHash: false });
+            }
+          });
+        }
       }
     });
     return () => {
@@ -140,7 +148,11 @@
       {:else if item.kind === 'event'}
         <EventCard event={item.ev} reward={item.ev.reward ?? ''} />
       {:else if item.kind === 'zone'}
-        <div class="v3-a3-zone-slot my-4" {@attach attachZoneHtml(zoneSpreads[item.zoneId])}></div>
+        <div
+          id={`v3-a3-${item.zoneId}`}
+          class="v3-a3-zone-slot my-4 scroll-mt-28"
+          {@attach attachZoneHtml(zoneSpreads[item.zoneId])}
+        ></div>
       {:else if item.kind === 'route'}
         <div class="route-spread area-card my-4" id={`v3-a3-enc-${item.route.encId}`}>
           <div class="rs-hdr">

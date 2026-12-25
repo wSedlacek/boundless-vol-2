@@ -23,9 +23,11 @@ _Static_assert((VOL3_VAULT_SLOT_A_OFFSET + VOL3_VAULT_HEADER_SIZE +
                "Act I Pokédex snapshot must not overlap V3PC Vault Slot A payload");
 _Static_assert((VOL3_DEX_SLOT_ACT1_OFFSET + VOL3_DEX_SNAPSHOT_SLOT_SIZE) <= VOL3_DEX_SLOT_ACT2_OFFSET,
                "Act I and Act II Pokédex snapshots must not overlap");
-_Static_assert((VOL3_DEX_SLOT_ACT2_OFFSET + VOL3_DEX_SNAPSHOT_SLOT_SIZE) <=
+_Static_assert((VOL3_DEX_SLOT_ACT2_OFFSET + VOL3_DEX_SNAPSHOT_SLOT_SIZE) <= VOL3_BAG_SNAPSHOT_ACT1_OFFSET,
+               "Act II Pokédex snapshot and Act I Bag snapshot must not overlap");
+_Static_assert((VOL3_BAG_SNAPSHOT_ACT1_OFFSET + VOL3_BAG_SNAPSHOT_SLOT_SIZE) <=
                (VOL3_VAULT_SLOT_A_OFFSET + VOL3_VAULT_COMMIT_OFFSET),
-               "Act II Pokédex snapshot must stay below V3PC Vault Slot A commit marker");
+               "Act I Bag snapshot must stay below V3PC Vault Slot A commit marker");
 
 static const uint8_t kVol3CommitMarker[VOL3_FLASH_COMMIT_SIZE] = {
     'V', 'O', 'L', '3', '-', 'C', 'O', 'M', 'M', 'I', 'T', '-', 'v', '3', '!', '!'
@@ -308,9 +310,10 @@ bool vol3_save_erase_from_flash(Vol3FlashWriteFn flash_write)
     (void)flash_write(VOL3_VAULT_SLOT_A_OFFSET + VOL3_VAULT_COMMIT_OFFSET, ff, VOL3_FLASH_COMMIT_SIZE);
     (void)flash_write(VOL3_VAULT_SLOT_B_OFFSET, ff, VOL3_VAULT_HEADER_SIZE);
     (void)flash_write(VOL3_VAULT_SLOT_B_OFFSET + VOL3_VAULT_COMMIT_OFFSET, ff, VOL3_FLASH_COMMIT_SIZE);
-    /* Invalidate both Act I & Act II Pokédex snapshot headers. */
+    /* Invalidate both Act I & Act II Pokédex snapshots and the Act I Bag snapshot header. */
     (void)flash_write(VOL3_DEX_SLOT_ACT1_OFFSET, ff, VOL3_DEX_HEADER_SIZE);
     (void)flash_write(VOL3_DEX_SLOT_ACT2_OFFSET, ff, VOL3_DEX_HEADER_SIZE);
+    (void)flash_write(VOL3_BAG_SNAPSHOT_ACT1_OFFSET, ff, VOL3_DEX_HEADER_SIZE);
     return true;
 }
 
@@ -865,6 +868,117 @@ bool vol3_dex_snapshot_exists(uint8_t slot_id)
 {
     Vol3DexSnapshotHeader hdr;
     return vol3_validate_dex_slot(sFlashRead, slot_id, &hdr);
+}
+
+static bool vol3_validate_bag_slot(Vol3FlashReadFn flash_read, Vol3DexSnapshotHeader *out_hdr)
+{
+    if (flash_read == NULL || out_hdr == NULL) {
+        return false;
+    }
+    if (!flash_read(VOL3_BAG_SNAPSHOT_ACT1_OFFSET, out_hdr, (uint32_t)sizeof(*out_hdr))) {
+        return false;
+    }
+    if (out_hdr->magic[0] != 'V' || out_hdr->magic[1] != '3' ||
+        out_hdr->magic[2] != 'B' || out_hdr->magic[3] != 'G' ||
+        out_hdr->version != 1u || out_hdr->slot_id != 0u ||
+        out_hdr->payload_size == 0u || out_hdr->payload_size > VOL3_BAG_MAX_PAYLOAD_SIZE) {
+        return false;
+    }
+    Bb2Sha256Ctx sha;
+    bb2_sha256_init(&sha);
+    uint8_t chunk[256];
+    uint32_t pos = 0u;
+    while (pos < out_hdr->payload_size) {
+        uint32_t n = out_hdr->payload_size - pos;
+        if (n > (uint32_t)sizeof(chunk)) {
+            n = (uint32_t)sizeof(chunk);
+        }
+        if (!flash_read(VOL3_BAG_SNAPSHOT_ACT1_OFFSET + VOL3_DEX_HEADER_SIZE + pos, chunk, n)) {
+            return false;
+        }
+        bb2_sha256_update(&sha, chunk, n);
+        pos += n;
+    }
+    uint8_t digest[32];
+    bb2_sha256_final(&sha, digest);
+    return memcmp(digest, out_hdr->sha256, 32u) == 0;
+}
+
+bool vol3_bag_snapshot_save(const void *bag_buf, uint32_t bag_size)
+{
+    if (bag_buf == NULL || bag_size == 0u || bag_size > VOL3_BAG_MAX_PAYLOAD_SIZE || sFlashWrite == NULL) {
+        return false;
+    }
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    uint8_t blank[VOL3_DEX_HEADER_SIZE];
+    memset(blank, 0xFF, sizeof(blank));
+    if (!sFlashWrite(VOL3_BAG_SNAPSHOT_ACT1_OFFSET, blank, (uint32_t)sizeof(blank))) {
+        return false;
+    }
+    if (!sFlashWrite(VOL3_BAG_SNAPSHOT_ACT1_OFFSET + VOL3_DEX_HEADER_SIZE, bag_buf, bag_size)) {
+        return false;
+    }
+    Vol3DexSnapshotHeader hdr;
+    memset(&hdr, 0, sizeof(hdr));
+    hdr.magic[0] = 'V';
+    hdr.magic[1] = '3';
+    hdr.magic[2] = 'B';
+    hdr.magic[3] = 'G';
+    hdr.version = 1u;
+    hdr.slot_id = 0u;
+    hdr.payload_size = bag_size;
+    Bb2Sha256Ctx sha;
+    bb2_sha256_init(&sha);
+    bb2_sha256_update(&sha, bag_buf, bag_size);
+    bb2_sha256_final(&sha, hdr.sha256);
+
+    if (!sFlashWrite(VOL3_BAG_SNAPSHOT_ACT1_OFFSET, &hdr, (uint32_t)sizeof(hdr))) {
+        return false;
+    }
+    if (sFlashRead != NULL) {
+        Vol3DexSnapshotHeader check;
+        if (!vol3_validate_bag_slot(sFlashRead, &check) ||
+            check.payload_size != bag_size ||
+            memcmp(check.sha256, hdr.sha256, 32u) != 0) {
+            return false;
+        }
+    }
+    sVol3Save.dex_snapshot_flags |= VOL3_DEX_FLAG_ACT1_BAG_SAVED;
+    sVol3Save.dex_snapshot_flags &= (uint8_t)~VOL3_DEX_FLAG_ACT1_BAG_CLAIMED;
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+    return true;
+}
+
+bool vol3_bag_snapshot_load(void *bag_buf, uint32_t bag_size)
+{
+    if (bag_buf == NULL || bag_size == 0u || bag_size > VOL3_BAG_MAX_PAYLOAD_SIZE || sFlashRead == NULL) {
+        return false;
+    }
+    Vol3DexSnapshotHeader hdr;
+    if (!vol3_validate_bag_slot(sFlashRead, &hdr) || hdr.payload_size != bag_size) {
+        return false;
+    }
+    return sFlashRead(VOL3_BAG_SNAPSHOT_ACT1_OFFSET + VOL3_DEX_HEADER_SIZE, bag_buf, bag_size);
+}
+
+bool vol3_bag_snapshot_has_unclaimed(void)
+{
+    if (!sVol3SaveReady) {
+        return false;
+    }
+    return ((sVol3Save.dex_snapshot_flags & VOL3_DEX_FLAG_ACT1_BAG_SAVED) != 0u) &&
+           ((sVol3Save.dex_snapshot_flags & VOL3_DEX_FLAG_ACT1_BAG_CLAIMED) == 0u);
+}
+
+void vol3_bag_snapshot_mark_claimed(void)
+{
+    if (!sVol3SaveReady) {
+        return;
+    }
+    sVol3Save.dex_snapshot_flags |= VOL3_DEX_FLAG_ACT1_BAG_CLAIMED;
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
 }
 
 bool vol3_dex_merge_into(void *dst_dex_buf, const void *src_dex_buf, uint32_t dex_size)

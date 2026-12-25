@@ -80,8 +80,8 @@ The 2 MiB `save.sav` (`0x000000..0x1FFFFF`) holds dual vaults and live/parked er
 | --- | --- | --- |
 | `0x000000..0x0FB2FF` | ~1,004 KiB | Main/backup BW2 saves + `B2DEXEXT` + `B2DEXNAV` (live era save + unwiped Pokédex) |
 | `0x0FC000..0x0FFFFF` | 16 KiB (2x8 KiB) | `V3BW` Metadata Slot A / Slot B (SHA-256 + commit, `campaign_stage`, `binary_choice`, `johto_badges`, dragon coin flip, vault counters) |
-| `0x100000..0x17FFFF` | 512 KiB (2x256 KiB) | `V3PC` Slot A / Slot B (**Vault #1**: Hilbert's Act I party + PC; Slot A headroom stores `V3DX` Pokédex snapshots at `0x130000..0x130FFF` for Act I and `0x131000..0x131FFF` for Act II) |
-| `0x180000..0x1FFFFF` | 512 KiB | `ROSA_BASE` parked save bank (holds Rosa's Act II save + Vault #2, with SHA-256 digest at `0x1FFFE0`) |
+| `0x100000..0x17FFFF` | 512 KiB (2x256 KiB) | `V3PC` Slot A / Slot B (**Vault #1**: Hilbert's Act I party + PC; Slot A headroom stores `V3DX` Pokédex snapshots at `0x130000..0x130FFF` for Act I and `0x131000..0x131FFF` for Act II, plus `V3BG` Act I Bag snapshot at `0x132000..0x132FFF` which dumps all Act I items into the live Bag on Reunion while HM access remains badge-driven) |
+| `0x180000..0x1FFFFF` | 512 KiB | `ROSA_BASE` parked save bank (holds Rosa's Act II save + Vault #2 Pokémon; Act II Bag items stay live into Act III while HM field access resets for Johto badge unlocks, with SHA-256 digest at `0x1FFFE0`) |
 
 ---
 

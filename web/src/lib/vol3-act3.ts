@@ -130,7 +130,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     guidance:
       'Start fresh at Lv 5 with Grookey, Fennekin, or Popplio, track Hilbert’s trail to Nuvema Town, and sail from Castelia Pier with N.',
     leadProse:
-      'After Ghetsis’s cane fractures your Pokédex inside Giant Chasm, your Act II Pokémon and PC boxes are safely set aside behind the fractured Owner ID while you wake up in Aspertia City with Hilbert’s corner-scratched Pokédex in hand and your Bag HMs locked for progressive clearance. Meet Bianca on Aspertia Overlook to pick a Lv 5 starter (Grookey, Fennekin, or Popplio), push east through Pinwheel Forest past Neo Plasma stragglers, visit Hilbert’s Mom in Nuvema Town to learn he sailed for Johto last week, and meet N at Castelia Pier to charter the ferry to Olivine Harbor.',
+      'After Ghetsis’s cane fractures your Pokédex inside Giant Chasm, your Act II Pokémon and PC boxes are safely set aside behind the mismatched Owner ID while your Bag items stay with you, leaving only your HM field access reset until you earn it back through Johto Gym Badges. You wake up in Aspertia City with Hilbert’s corner-scratched Pokédex in hand. Meet Bianca on Aspertia Overlook to pick a Lv 5 starter (Grookey, Fennekin, or Popplio), push east through Pinwheel Forest past Neo Plasma stragglers, visit Hilbert’s Mom in Nuvema Town to learn he sailed for Johto last week, and meet N at Castelia Pier to charter the ferry to Olivine Harbor.',
     objectives: [
       'Wake up in Aspertia City and meet Bianca on the Overlook to choose Grookey, Fennekin, or Popplio at Lv 5.',
       'Cross Pinwheel Forest Outer and clear the Neo Plasma Straggler (Cap Lv 18) blocking the eastern trail.',
@@ -308,7 +308,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     code: 'III-03',
     shortLabel: 'J3',
     numberLabel: 'ACT III · CH. 03',
-    regionKicker: 'OLIVINE LIGHTHOUSE & GYM',
+    regionKicker: 'ROUTE 39, OLIVINE LIGHTHOUSE & GYM',
     title: 'Olivine & Jasmine',
     capLabel: 'Cap Lv 29',
     accent: '#64748b',
@@ -316,22 +316,32 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     artSlug: 'ampharos',
     artAlt: 'Official artwork of Ampharos',
     guidance:
-      'Deliver the SecretPotion at Glitter Lighthouse, defeat Jasmine for the Mineral Badge, and spot N heading north toward Ecruteak.',
+      'Train up on Route 39 past Moomoo Farm, deliver the SecretPotion at Glitter Lighthouse, defeat Jasmine, and spot N heading north in Olivine Plaza.',
     leadProse:
-      'Fly or ferry back to Olivine City with the SecretPotion from Cianwood Pharmacy, climb Glitter Lighthouse to heal Jasmine’s Ampharos, and challenge her Steel-type squad at Cap Lv 29. After earning the Mineral Badge, cross Olivine Plaza as N moves north toward Ecruteak City.',
+      'Fly or ferry back to Olivine City with the SecretPotion from Cianwood Pharmacy. Before challenging Jasmine, you can scout Route 39 north of town (Lv 22 to 25 wilds and Moomoo Farm healing milk; the eastern exit to Route 38 stays blocked until Jasmine falls). Then climb Glitter Lighthouse to heal Ampharos, defeat Jasmine’s Steel-type squad at Cap Lv 29, and catch N moving north toward Ecruteak in Olivine Plaza.',
     objectives: [
+      'Scout Route 39 north of Olivine City and stop by Moomoo Farm to prep Fire, Ground, and Fighting answers for Cap Lv 29.',
       'Deliver Cianwood’s SecretPotion to Jasmine atop Olivine Glitter Lighthouse.',
-      'Defeat Leader Jasmine (Cap Lv 29) inside Olivine Gym for the Mineral Badge.',
+      'Defeat Leader Jasmine (Cap Lv 29) inside Olivine Gym for the Mineral Badge to clear the Route 39 eastern exit.',
       'Catch N crossing north in Olivine Plaza (S3-04B) as both of you trace Hilbert’s path toward Ecruteak.',
     ],
     highlights: [
+      'Route 39 is open before Jasmine (Lv 22 to 25 wilds); the Miltank roadblock on its eastern border clears once you hold both the Storm and Mineral Badges.',
       'Jasmine pairs Eviolite Magnemite and Tinkatuff with Bronzor and Lv 29 Mega Steelix (Steelixite; Challenge Mode adds Eviolite Honedge).',
       'Fire, Ground, and Fighting moves hit her entire core; bring special attackers so Steelix’s high Defense does not stall you out.',
     ],
     items: [
       stageItem({
         code: 'STAGE 3.1',
-        location: 'Olivine City & Glitter Lighthouse',
+        location: 'Route 39 & Moomoo Farm',
+        tag: 'OLIVINE NORTH ROAD',
+        title: 'Train on Route 39 & Stock Moomoo Milk',
+        body: 'Head north from Olivine onto Route 39 for Lv 22 to 25 wild encounters, trainers, and Moomoo Milk supplies before challenging Jasmine. The road east into Route 38 opens right after you claim the Mineral Badge.',
+      }),
+      zoneItem('zone-1046', 'Route 39'),
+      stageItem({
+        code: 'STAGE 3.2',
+        location: 'Glitter Lighthouse & Olivine Gym',
         tag: 'GYM #2 · MINERAL BADGE',
         title: 'Heal Ampharos & Challenge Jasmine',
         body: 'Climb Glitter Lighthouse to hand Jasmine the SecretPotion so the harbor beacon relights, then meet her inside Olivine Gym for Badge #2.',
@@ -369,7 +379,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     code: 'III-04',
     shortLabel: 'J4',
     numberLabel: 'ACT III · CH. 04',
-    regionKicker: 'ROUTES 39 & 38, ECRUTEAK & BURNED TOWER',
+    regionKicker: 'ROUTE 38, ECRUTEAK & BURNED TOWER',
     title: 'Ecruteak & Morty',
     capLabel: 'Cap Lv 34',
     accent: '#7c3aed',
@@ -377,11 +387,11 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     artSlug: 'gengar',
     artAlt: 'Official artwork of Gengar',
     guidance:
-      'Cross Routes 39 and 38 into Ecruteak, rendezvous with N inside Burned Tower 1F, defeat Morty for the Fog Badge, and restore HM03 Surf.',
+      'Cross Route 38 into Ecruteak, rendezvous with N inside Burned Tower 1F, defeat Morty for the Fog Badge, and restore HM03 Surf.',
     leadProse:
-      'Head north past Moomoo Farm on Route 39 and east across Route 38 into Ecruteak City. Explore Burned Tower 1F to rendezvous with N and examine the marks left by a trainer searching the ruins, and scout Route 37 south of town. Then step into Morty’s shadow-floor Gym at Cap Lv 34 to earn the Fog Badge and restore HM03 Surf across Johto’s waterways.',
+      'With both the Storm and Mineral Badges clearing the eastern border past Route 39, push east across Route 38 into Ecruteak City. Explore Burned Tower 1F to rendezvous with N and examine the marks left by a trainer searching the ruins, and scout Route 37 south of town. Then step into Morty’s shadow-floor Gym at Cap Lv 34 to earn the Fog Badge and restore HM03 Surf across Johto’s waterways.',
     objectives: [
-      'Cross Routes 39 and 38 from Olivine to Ecruteak City, stopping at Moomoo Farm for healing milk.',
+      'Cross Route 38 from Route 39 into Ecruteak City once Jasmine’s Mineral Badge clears the road east.',
       'Explore Ecruteak City and enter Burned Tower 1F for your rendezvous with N (S3-05).',
       'Scout Burned Tower 1F and Route 37 for Dark and Ghost counters before challenging Morty.',
       'Defeat Leader Morty (Cap Lv 34) in Ecruteak Gym for the Fog Badge and restored HM03 Surf clearance.',
@@ -393,12 +403,11 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     items: [
       stageItem({
         code: 'STAGE 4.0',
-        location: 'Routes 39 & 38',
+        location: 'Route 38',
         tag: 'INLAND ROAD',
-        title: 'Cross Moomoo Farm & Route 38 Into Ecruteak',
-        body: 'Stop by Moomoo Farm on Route 39 for Moomoo Milk healing supplies, then work east along Route 38 (Lv 26 to 31 trainers) into Ecruteak City.',
+        title: 'Cross Route 38 Into Ecruteak',
+        body: 'With the eastern exit past Route 39 open, work east along Route 38 (Lv 24 to 27 wilds and Lv 26 to 31 trainers) into Ecruteak City.',
       }),
-      zoneItem('zone-1046', 'Route 39'),
       zoneItem('zone-1045', 'Route 38'),
       eventItem({
         id: 'v3-a3-ev-s3-05',
@@ -1129,17 +1138,66 @@ const ACT3_EXCLUDED_TRAINER_IDS = new Set([
   1222, 1224, 1225, 1226, 1227, 1228, 1229, 1232, 1233, 1234, 1235, 1236, 1254, 1255,
 ]);
 
-function scrubAct3Spread(root: HTMLElement): void {
-  for (const el of root.querySelectorAll('.area-beat-stack,.wt-stage')) {
+// Vol. II suppressed (Team Skull, Team Flare, AZ) and Post Game / Act II event cards excluded from Act III spreads.
+const ACT3_EXCLUDED_EVENT_IDS = new Set([
+  'ev-321-e1',
+  'ev-16-e1',
+  'ev-155-e1',
+  'ev-15502-e1',
+  'ev-1038-e1',
+  'ev-1050-e1',
+  'ev-1054-e1',
+  'ev-116802-e1',
+  'ev-1246-e1',
+]);
+
+const ACT3_EXCLUDED_PIN_PATTERNS = [
+  /Team Skull/iu,
+  /Gladion/iu,
+  /Lillie/iu,
+  /Team Flare/iu,
+  /\bAZ’s Warning\b/iu,
+  /\bXerneas\b/iu,
+  /\bCalem\b/iu,
+  /Cheren Partners Up/iu,
+  /Ex-Sage Gorm/iu,
+  /Static Uxie/iu,
+  /Bianca.*Postgame Rematch/iu,
+  /\bEusine\b/iu,
+  /Suicune/iu,
+  /Zinnia/iu,
+  /Dance Theater Rescue/iu,
+];
+
+export interface Act3SpreadRoot {
+  readonly id: string;
+  querySelectorAll<E extends Element = Element>(selectors: string): Iterable<E>;
+}
+
+export function scrubAct3SpreadElements(root: Act3SpreadRoot): void {
+  for (const el of root.querySelectorAll('.area-beat-stack,.wt-stage,.castelia-puzzles,.cp-box')) {
     el.remove();
   }
-  if (root.id === 'zone-427') {
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      if (node.nodeValue?.includes('Snivy')) {
-        node.nodeValue = node.nodeValue
-          .replaceAll('Snivy / Tepig / Oshawott', 'Grookey / Fennekin / Popplio')
-          .replaceAll('Snivy, Tepig, or Oshawott', 'Grookey, Fennekin, or Popplio');
+  for (const ev of root.querySelectorAll<HTMLElement>('.ev-beat-card[id]')) {
+    if (ACT3_EXCLUDED_EVENT_IDS.has(ev.id)) {
+      ev.remove();
+    }
+  }
+  for (const pin of root.querySelectorAll<HTMLElement>('.atlas-pin.ap-event,.ak-row')) {
+    const text = pin.textContent ?? '';
+    if (ACT3_EXCLUDED_PIN_PATTERNS.some((re) => re.test(text))) {
+      pin.remove();
+    }
+  }
+  if (root.id === 'zone-32') {
+    for (const sub of root.querySelectorAll<HTMLElement>('.ak-sub')) {
+      if (/harlequin|clown|opens postgame/iu.test(sub.textContent ?? '')) {
+        sub.innerHTML = sub.innerHTML
+          .replaceAll(/\s*·\s*Talk to Harlequin inside!/giu, '')
+          .replaceAll(/\s*·\s*Harlequin in Lobby \+ /giu, ' · ')
+          .replaceAll(/Bianca gifts Dowsing Machine \+ Harlequin check-in/giu, 'North Gate')
+          .replaceAll(/\s*·\s*Harlequin check-in inside gate\s*·\s*Opens Postgame/giu, ' · Open to Skyarrow Bridge')
+          .replaceAll(/\s*&amp;\s*Harlequin Hunt start on promenade/giu, '');
       }
     }
   }
@@ -1180,6 +1238,20 @@ function scrubAct3Spread(root: HTMLElement): void {
     const m = /scrollToMapTrainer\(\d+,\s*(\d+)\)/u.exec(row.getAttribute('onclick') ?? '');
     if (m && ACT3_EXCLUDED_TRAINER_IDS.has(Number(m[1]))) {
       row.remove();
+    }
+  }
+}
+
+function scrubAct3Spread(root: HTMLElement): void {
+  scrubAct3SpreadElements(root);
+  if (root.id === 'zone-427') {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.nodeValue?.includes('Snivy')) {
+        node.nodeValue = node.nodeValue
+          .replaceAll('Snivy / Tepig / Oshawott', 'Grookey / Fennekin / Popplio')
+          .replaceAll('Snivy, Tepig, or Oshawott', 'Grookey, Fennekin, or Popplio');
+      }
     }
   }
 }
@@ -1289,7 +1361,7 @@ export function buildAct3ChapterPlate(ch: Vol3Act3ChapterSpec, diff: Difficulty)
         {
           href: '#' + item.id,
           code: item.stage.code.replace(/^STAGE\s+/u, ''),
-          label: item.stage.location.slice(0, 16),
+          label: item.stage.location,
           isBoss: false,
         },
       ];

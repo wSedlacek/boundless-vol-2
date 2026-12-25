@@ -25,7 +25,8 @@ extern "C" {
  *   0x0FC000..0x0FDFFF : V3BW Metadata Slot A (8 KiB, SHA-256 + commit marker)
  *   0x0FE000..0x0FFFFF : V3BW Metadata Slot B (8 KiB, SHA-256 + commit marker)
  *   0x100000..0x13FFFF : V3PC Full Legacy PC Vault Slot A (256 KiB, up to 1208 BoxPkm)
- *                        (0x130000..0x130FFF: Act I Pokédex Snapshot, 0x131000..0x131FFF: Act II Pokédex Snapshot)
+ *                        (0x130000..0x130FFF: Act I Pokédex Snapshot, 0x131000..0x131FFF: Act II Pokédex Snapshot,
+ *                         0x132000..0x132FFF: Act I Bag Snapshot)
  *   0x140000..0x17FFFF : V3PC Full Legacy PC Vault Slot B (256 KiB)
  *   0x180000..0x1FFFFF : Rosa during memories (digest at 0x1FFFE0)
  */
@@ -55,10 +56,17 @@ extern "C" {
 #define VOL3_DEX_MAX_PAYLOAD_SIZE   (VOL3_DEX_SNAPSHOT_SLOT_SIZE - VOL3_DEX_HEADER_SIZE)
 #define VOL3_STOCK_DEX_BYTES        0x04DCu
 
+/* Act I Bag snapshot in Vault Slot A headroom (0x132000..0x132FFF, 4 KiB). */
+#define VOL3_BAG_SNAPSHOT_ACT1_OFFSET 0x132000u
+#define VOL3_BAG_SNAPSHOT_SLOT_SIZE   0x001000u
+#define VOL3_BAG_MAX_PAYLOAD_SIZE     (VOL3_BAG_SNAPSHOT_SLOT_SIZE - VOL3_DEX_HEADER_SIZE)
+
 /* Bit flags stored in Vol3SaveState.dex_snapshot_flags. */
-#define VOL3_DEX_FLAG_ACT1_SAVED     (1u << 0)
-#define VOL3_DEX_FLAG_ACT2_SAVED     (1u << 1)
-#define VOL3_DEX_FLAG_HILBERT_ACTIVE (1u << 2)
+#define VOL3_DEX_FLAG_ACT1_SAVED        (1u << 0)
+#define VOL3_DEX_FLAG_ACT2_SAVED        (1u << 1)
+#define VOL3_DEX_FLAG_HILBERT_ACTIVE    (1u << 2)
+#define VOL3_DEX_FLAG_ACT1_BAG_SAVED    (1u << 3)
+#define VOL3_DEX_FLAG_ACT1_BAG_CLAIMED  (1u << 4)
 
 /* Header progression bit flags stored in Vol3SaveState.header_flags (zero ABI change). */
 #define VOL3_HDR_FLAG_BW1_E4_CLEARED    (1u << 0)
@@ -241,11 +249,15 @@ uint16_t vol3_story_work_id_from_ptr(const uint16_t *ptr);
 uint32_t vol3_compute_act3_level_cap(uint8_t campaign_stage, uint8_t johto_badges,
                                      bool johto_vr_done, bool johto_hof_done, bool red_defeated);
 
-/* Separate Act I & Act II Pokédex snapshots in 2 MiB flash (0x130000..0x131FFF). */
+/* Separate Act I & Act II Pokédex snapshots (0x130000..0x131FFF) and Act I Bag snapshot (0x132000..0x132FFF). */
 bool vol3_dex_snapshot_save(uint8_t slot_id, const void *dex_buf, uint32_t dex_size);
 bool vol3_dex_snapshot_load(uint8_t slot_id, void *dex_buf, uint32_t dex_size);
 bool vol3_dex_snapshot_exists(uint8_t slot_id);
 bool vol3_dex_merge_into(void *dst_dex_buf, const void *src_dex_buf, uint32_t dex_size);
+bool vol3_bag_snapshot_save(const void *bag_buf, uint32_t bag_size);
+bool vol3_bag_snapshot_load(void *bag_buf, uint32_t bag_size);
+bool vol3_bag_snapshot_has_unclaimed(void);
+void vol3_bag_snapshot_mark_claimed(void);
 
 bool vol3_save_is_bw2_intro_pending(void);
 void vol3_save_clear_bw2_intro_pending(void);

@@ -4,6 +4,7 @@
 #include "vol3_ui_events.h"
 #include "constants/arc.h"
 #include "constants/flags.h"
+#include "constants/items.h"
 #include "field/map/map.h"
 #include "field/script/script.h"
 #include "field/field_grid.h"
@@ -514,6 +515,10 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
         if (dex != NULL) {
             (void)vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT1, dex, (uint32_t)sizeof(*dex));
         }
+        BagSave *act1Bag = (BagSave *)SaveControl_GetBlockPtr(save, SAVE_BLOCK_BAG);
+        if (act1Bag != NULL) {
+            (void)vol3_bag_snapshot_save(act1Bag, (uint32_t)sizeof(*act1Bag));
+        }
     }
     vaulted_total = vol3_save_get_state()->vault_mon_count;
     vol3_timeskip_archive_bw1_team(&raw_mons[0][0], count, 0, starter, bw1Name);
@@ -774,34 +779,88 @@ u16 vol3_campaign_deposit_legacy_box_to_pc_ex(GameData *gameData, BoxSaveAccesso
         vol3_save_set_vault_claimed_count(i);
     }
 
-    /* Merge all vaulted Act I BW1 Mega Stones into Rosa's Bag on Reunion. */
+    /* Dump all vaulted Act I Bag items directly into the live Bag on Reunion (HM access stays badge-driven). */
     BagSave *bag = GameData_GetBag(gameData);
-    bool stones_pending = bag == NULL && vol3_save_get_bw1_mega_stone_count() != 0u;
+    uint32_t items_restored = 0u;
+    bool stones_pending = bag == NULL && (vol3_save_get_bw1_mega_stone_count() != 0u || vol3_bag_snapshot_has_unclaimed());
+    if (bag != NULL && vol3_bag_snapshot_has_unclaimed()) {
+        BagSave act1Bag;
+        if (vol3_bag_snapshot_load(&act1Bag, (uint32_t)sizeof(act1Bag))) {
+            const BagItem *pockets[5] = {
+                act1Bag.items, act1Bag.medicine, act1Bag.berries, act1Bag.tmsHms, act1Bag.keyItems
+            };
+            const u32 pocketLens[5] = {
+                BAG_ITEMS_MAX, BAG_MEDICINE_MAX, BAG_BERRIES_MAX, BAG_TMS_HMS_MAX, BAG_KEY_ITEMS_MAX
+            };
+            const bool pocketStackable[5] = { true, true, true, false, false };
+            for (u32 p = 0u; p < 5u; ++p) {
+                for (u32 s = 0u; s < pocketLens[p]; ++s) {
+                    u16 item = pockets[p][s].item;
+                    u16 qty = pockets[p][s].count;
+                    if (item == 0u || qty == 0u) {
+                        continue;
+                    }
+                    /* HM access is governed strictly by badge unlocks, not bag restore. */
+                    if (item >= ITEM_HM01 && item <= ITEM_HM06) {
+                        continue;
+                    }
+                    /* Skip story-bound BW1 key items that must not duplicate or re-trigger Act I scripts. */
+                    if (!pocketStackable[p] &&
+                        (item == ITEM_LIGHT_STONE || item == ITEM_DARK_STONE ||
+                         item == ITEM_XTRANSCEIVER_MALE || item == ITEM_XTRANSCEIVER_FEMALE ||
+                         item == ITEM_DNA_SPLICERS_FUSE || item == ITEM_DNA_SPLICERS_SEPARATE)) {
+                        continue;
+                    }
+                    u16 existing = BagSave_GetExistingItemCount(bag, item);
+                    if (pocketStackable[p]) {
+                        if (existing >= BAG_ITEM_COUNT_MAX) {
+                            continue;
+                        }
+                        u16 room = (u16)(BAG_ITEM_COUNT_MAX - existing);
+                        u16 toAdd = (qty < room) ? qty : room;
+                        if (toAdd > 0u && BagSave_AddItem(bag, item, toAdd, HEAPID_USER)) {
+                            items_restored++;
+                        }
+                    } else if (existing == 0u) {
+                        if (BagSave_AddItem(bag, item, 1u, HEAPID_USER)) {
+                            items_restored++;
+                        }
+                    }
+                }
+            }
+            vol3_bag_snapshot_mark_claimed();
+        }
+    }
+    /* Legacy fallback: also ensure all recorded Act I Mega Stones are present in the Bag. */
     if (bag != NULL) {
         uint8_t mcount = vol3_save_get_bw1_mega_stone_count();
         for (uint8_t i = 0u; i < mcount; i++) {
             uint16_t stone = vol3_save_get_bw1_mega_stone(i);
             if (stone != 0u && BagSave_GetExistingItemCount(bag, stone) == 0u) {
-                if (!BagSave_AddItem(bag, stone, 1u, HEAPID_USER)) stones_pending = true;
+                if (!BagSave_AddItem(bag, stone, 1u, HEAPID_USER)) {
+                    stones_pending = true;
+                } else {
+                    items_restored++;
+                }
             }
         }
     }
 
     if (stones_pending) {
         if (announce) {
-            vol3_ui_queue_announcement(SEQ_ME_ITEM, "Some Mega Stones couldn't fit.",
+            vol3_ui_queue_announcement(SEQ_ME_ITEM, "Some items couldn't fit.",
                                        "Make room in your Bag and\ncheck the PC again.");
         }
-    } else if (all_claimed && (deposited > 0u || vol3_save_get_bw1_mega_stone_count() > 0u)) {
+    } else if (all_claimed && (deposited > 0u || items_restored > 0u || vol3_save_get_bw1_mega_stone_count() > 0u)) {
         vol3_legacy_box_mark_claimed();
         if (announce) {
             vol3_ui_queue_announcement(
                 SEQ_ME_KEYITEM,
-                "Both Trainers' teams are\ntogether again!",
-                "Check the PC for your Pok\xC3\xA9mon\nand the Bag for Mega Stones.");
+                "Both Trainers' teams and items\nare together again!",
+                "Check the PC for your Pok\xC3\xA9mon\nand your Bag for your items.");
         }
-        NitroPort_Log("[vol3] Legacy PC Reunion: restored %u BW1 Pokemon + %u Mega Stones\n",
-                      (unsigned)deposited, (unsigned)vol3_save_get_bw1_mega_stone_count());
+        NitroPort_Log("[vol3] Legacy PC Reunion: restored %u BW1 Pokemon + %u Bag items\n",
+                      (unsigned)deposited, (unsigned)items_restored);
     } else if (!all_claimed) {
         if (announce) {
             vol3_ui_queue_announcement(
