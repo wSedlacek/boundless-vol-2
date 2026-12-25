@@ -18,7 +18,7 @@ under strict correctness, save-ABI, GPU-capture, and engine-only presentation co
 | DS hardware layer (OS, memory map, IRQs/timers/DMA, ARM7 services, saves, FS, overlays) | EzequielLuppino's Platinum-derived hardware layer (`port/nitro` @ `1e285ca10`, `v0.7.0`), byte-checked in `3ds_port/nitro` | Hardware/HAL foundation under pokebw2's SDK. Replacement bottom-screen menus and gameplay cheats are excluded. |
 | Sound | NitroSDK ARM7 sound driver (built as `N7_*`) on Platinum's software sound chip | Runs Black 2's ARM9/ARM7 sound protocol on 3DS NDSP. |
 | Renderer, threads, presentation | Platinum3DS's resident PICA200 pipeline (`ff08704cd`) in `3ds_port/game/resident/`, patched via `patches/port/` | Deadline-aligned 4-core New 3DS layout, HD 2D/3D scaling, wide UI/mosaic, exact `-1/W` depth & DS fog, stereoscopic 3D, and 60 fps presentation. |
-| Display capture + VRAM coherence | GPU-backed per-bank PICA200 capture surfaces (`256×512`, `capW = 256|320`) with `NitroCaptureContract` and `FgVramOwner` (§4.6) | Executes Title feedback, 3D demos, Dual-3D cutscenes, door transitions, and wild encounter shatter captures on the GPU with synchronous Mode 0 CPU writeback when required. |
+| Display capture + VRAM coherence | GPU-backed per-bank PICA200 capture surfaces (`256×512`, `capW = 256|320`) with `NitroCaptureContract` and `FgVramOwner` (§4.6) | Executes Title feedback, 3D demos, door transitions, and wild encounter shatter captures on the GPU with synchronous Mode 0 CPU writeback when required. |
 | Verification | Host unit/contract tests (`tests/port/`), `tools/port/check_wide_layout.py`, controlled Azahar runs, and `melonref` comparisons | Deterministic frozen-input renderer checks plus observed input-clock comparisons (§4.2.1, §6). |
 | Repository layout, build, packaging | Makefiles, pack builder (`builder/`), isolated compat packages (`compat/`), and standalone animated 3D-banner CIA pipeline (`tools/port/build_cia.py`, `tools/port/banner3d/`) | Produces `.3dsx` development apps and standalone HOME Menu `.cia` packages locally from the player's own ROM. |
 
@@ -264,14 +264,17 @@ static settle gate (paused in battle). Authentic BW2 ROM glyphs render directly 
 ### 4.6 Display Capture & VRAM Ownership
 
 Black 2 / White 2 relies heavily on `DISPCAPCNT` capture (Title motion blur, 3D demos, map/building enter transitions,
-wild encounter 3D shatter effects, Boss/Gym/HM cut-ins, Dual-3D displays, and `GFL_G3DScreenTexCapture`).
+wild encounter 3D shatter effects, Boss/Gym/HM cut-ins, and `GFL_G3DScreenTexCapture`).
 
 - **GPU execution:** Eligible captures (guarded by `(VRAMCNT & 0x87) == 0x80` LCDC ownership and
   `NitroPort_OnVramClear`) render directly on PICA200 into per-bank `256×512` (`capW = 256` or `320`) RGBA8 surfaces
   (`sGpuCapBanks[0..3]`), tracked by `NitroCaptureContract` and `FgVramOwner`.
-- **Zero-readback GPU consumers:** Display Mode 2 (Title, Dual-3D cutscenes) and A+B feedback stay 100% GPU-resident.
+- **Zero-readback GPU consumers:** Display Mode 2 (Title) and A+B feedback stay 100% GPU-resident.
 - **Synchronous Mode 0 readback:** One-shot Mode 0 captures (encounter transitions, screen textures) drain any prior
   flight, execute `GX_DisplayTransfer` into `sGpuCapReadback`, and unpack to CPU VRAM synchronously (`~0.2 ms`).
+- **Dual-3D needs no capture:** The DS swaps engine A between the screens every frame and captures each picture for the
+  other. POWCNT1 may already be the next scene's when the GPU thread draws one, so each scene carries its own LCD
+  (`NitroGx3dScene.dual_screen`); that LCD alone is drawn, live and full width, and the other keeps its last scene.
 - **Contract:** Capture jobs carry frame epochs, execute ahead of presentation work, and are never dropped.
 
 ### 4.7 Compositor & Presentation

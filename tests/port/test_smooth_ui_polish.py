@@ -1,4 +1,4 @@
-"""Smooth UI polish contracts: speech bubble, 60fps ribbon glide, filter_2d, and wide Dual-3D capture."""
+"""Smooth UI polish contracts: speech bubble, 60fps ribbon glide, and filter_2d."""
 from pathlib import Path
 import subprocess
 import sys
@@ -137,12 +137,7 @@ int main(void) {
     assert(NitroPort_PlaceRibbonMoving() == 0); /* settled */
     NitroPort_PlaceRibbonSetActive(0);
 
-    /* 4. Dual-3D top capture bank state + opening FMV cinema crop state. */
-    assert(NitroPort_Dual3DTopBank() == -1);
-    NitroPort_SetDual3DTopBank(3);
-    assert(NitroPort_Dual3DTopBank() == 3);
-    NitroPort_SetDual3DTopBank(-1);
-    assert(NitroPort_Dual3DTopBank() == -1);
+    /* 4. Opening FMV cinema crop state. */
     {
         int cTop = -1, cBot = -1;
         assert(NitroPort_WideCinemaCrop(&cTop, &cBot) == 0);

@@ -36,10 +36,10 @@ index 59cbdcad58..7cb5224faf 100644
      CommBattleDemoG3dSystem_Free(&graphic->g3d);
      CommBattleDemoCellActor_Free(&graphic->cellActor);
 diff --git a/src/demo/demo_3d/demo_3d_engine.c b/src/demo/demo_3d/demo_3d_engine.c
-index a2d4a9ab4b..5f0687fe0b 100644
+index a2d4a9ab4b..7be17a7008 100644
 --- a/src/demo/demo_3d/demo_3d_engine.c
 +++ b/src/demo/demo_3d/demo_3d_engine.c
-@@ -14,6 +14,11 @@
+@@ -14,6 +14,14 @@
  #include "nitro/gx.h"
  #include "system/game/game_rtc.h"
  #include "system/zone/zone_field_light_status.h"
@@ -47,11 +47,125 @@ index a2d4a9ab4b..5f0687fe0b 100644
 +#include "constants/arc.h"
 +#include "gfl/archive/archive_arc_tool.h"
 +#include "nitro_port_gx3d.h"
++#include "nitro_port_wide.h"
++#include "nnsys/g3d.h"
++#include <string.h>
 +#endif
  
  // What plays a 3D demo, named after the ROM's "demo3d_engine.c": it steps the camera's animation and the models'
  // by the same frames, runs the commands of each frame and draws the models
-@@ -67,7 +72,15 @@ Demo3DEngine *Demo3DEngine_Create(Demo3DGraphic *graphic, Demo3DParam *param, He
+@@ -23,6 +31,110 @@ static void Demo3DEngine_FreeCamera(G3DCamera *camera);
+ static void Demo3DEngine_SetDual3DCamera(Demo3DEngine *engine, G3DCamera *camera);
+ static void Demo3DEngine_Setup3D(Demo3DEngine *engine, Demo3DParam *param, const Demo3DSetup *setup, HeapID heapId);
+ 
++#if defined(SDK_PORT_3DS)
++/* The White and Black flyovers' sky, sea and haze end where the DS's 256
++ * columns do. Their outer edges are moved out for the wide upper screen, each
++ * vertex's S carried on along its row (the textures repeat), so what the DS
++ * shows stays as it is. The single clouds, narrower than MIN_X, are left. */
++#define DEMO3D_BACKDROP_MIN_X 3500
++
++static BOOL Demo3DEngine_IsBackdropModel(const NNSG3dResMdlSet *set) {
++    const NNSG3dResName *name = NNS_G3dGetResNameByIdx(&set->dict, 0);
++
++    return name != NULL && (strncmp(name->name, "ending_w_02", sizeof(name->name)) == 0 ||
++                            strncmp(name->name, "ending_b_02", sizeof(name->name)) == 0);
++}
++
++/* One pass over a shape's display list. Without move it only finds the
++ * leftmost and rightmost vertices ({ x, s } each); else the edges are moved.
++ * FALSE: a command these shapes don't have. */
++static BOOL Demo3DEngine_WalkBackdrop(u32 *dl, u32 words, s32 ends[2][2], BOOL move) {
++    u32 i = 0;
++    s16 *coord = NULL;
++    s32 x = 0;
++
++    while (i < words) {
++        u32 ops = dl[i++];
++
++        for (; ops != 0; ops >>= 8) {
++            u32 *p = &dl[i];
++            BOOL hasX = FALSE;
++
++            switch (ops & 0xFF) {
++            case 0x00: // NOP
++            case 0x41: // END_VTXS
++                continue;
++            case 0x20: // COLOR
++            case 0x40: // BEGIN_VTXS
++                i++;
++                continue;
++            case 0x22: // TEXCOORD
++                coord = (s16 *)p;
++                i++;
++                continue;
++            case 0x23: // VTX_16
++                hasX = TRUE;
++                i += 2;
++                break;
++            case 0x25: // VTX_XY
++                hasX = TRUE;
++                i++;
++                break;
++            case 0x27: // VTX_YZ
++                i++;
++                break;
++            default:
++                return FALSE;
++            }
++            if (coord == NULL || i > words) {
++                return FALSE;
++            }
++            if (hasX) {
++                x = *(s16 *)p;
++            }
++            if (!move) {
++                if (x < ends[0][0]) {
++                    ends[0][0] = x;
++                    ends[0][1] = coord[0];
++                }
++                if (x > ends[1][0]) {
++                    ends[1][0] = x;
++                    ends[1][1] = coord[0];
++                }
++            } else if (x <= -DEMO3D_BACKDROP_MIN_X || x >= DEMO3D_BACKDROP_MIN_X) {
++                coord[0] += (x / 2) * (ends[1][1] - ends[0][1]) / (ends[1][0] - ends[0][0]);
++                if (hasX) {
++                    *(s16 *)p = x + x / 2;
++                }
++            }
++        }
++    }
++    return TRUE;
++}
++
++static void Demo3DEngine_WidenBackdrop(G3DActor *actor) {
++    G3DModel *model = GFL_G3DActorGetMdl(actor);
++    NNSG3dResMdlSet *set = NNS_G3dGetMdlSet(GFL_G3DResourceGetResourceData(GFL_G3DMdlGetMdlResource(model)));
++    NNSG3dResShp *shp;
++    NNSG3dResShpData *data;
++    u32 i;
++
++    if (set == NULL || !Demo3DEngine_IsBackdropModel(set)) {
++        return;
++    }
++    shp = NNS_G3dGetShp(GFL_G3DMdlGetEngineModel(model)->resMdl);
++    for (i = 0; (data = NNS_G3dGetShpDataByIdx(shp, i)) != NULL; i++) {
++        u32 *dl = (u32 *)((u8 *)data + data->ofsDL);
++        s32 ends[2][2] = { { 0, 0 }, { 0, 0 } };
++
++        if (Demo3DEngine_WalkBackdrop(dl, data->sizeDL / 4, ends, FALSE) && ends[0][0] <= -DEMO3D_BACKDROP_MIN_X &&
++            ends[1][0] >= DEMO3D_BACKDROP_MIN_X) {
++            Demo3DEngine_WalkBackdrop(dl, data->sizeDL / 4, ends, TRUE);
++        }
++    }
++}
++#endif
++
+ static const VecFx32 sDemo3DCameraPosition = { 0, 0, 0 };
+ static const VecFx32 sDemo3DCameraUpVector = { 0, FX32_ONE, 0 };
+ static const VecFx32 sDemo3DCameraTarget = { 0, 0, 0 };
+@@ -67,13 +179,26 @@ Demo3DEngine *Demo3DEngine_Create(Demo3DGraphic *graphic, Demo3DParam *param, He
      MTX_Identity33_(&engine->srt.rotation);
      engine->unitCount = Demo3DData_GetUnitCount(engine->demoId);
      engine->scenes = GFL_HeapAllocate(heapId, engine->unitCount * sizeof(u16), TRUE, "demo3d_engine.c", 192);
@@ -67,7 +181,18 @@ index a2d4a9ab4b..5f0687fe0b 100644
      GFL_G3DCurveFrameSet(engine->cameraAnim, FX32_CONST(engine->scene.startFrame));
      engine->g3dManager = GFL_G3DManagerCreate(engine->unitCount * 6, engine->unitCount * 6, heapId);
      sceneSetup = Demo3DData_CreateSceneSetup(heapId);
-@@ -149,10 +162,15 @@ BOOL Demo3DEngine_Main(Demo3DEngine *engine, u32 droppedFrames) {
+     for (i = 0; i < engine->unitCount; i++) {
+         Demo3DData_SetSceneSetup(sceneSetup, &engine->scene, i);
+         engine->scenes[i] = GFL_G3DManagerNewScene(engine->g3dManager, sceneSetup);
++#if defined(SDK_PORT_3DS)
++        if (NitroPort_WideScreenExtra() > 0) {
++            Demo3DEngine_WidenBackdrop(GFL_G3DManagerGetActor(engine->g3dManager, engine->scenes[i]));
++        }
++#endif
+     }
+     Demo3DData_FreeSceneSetup(sceneSetup);
+     for (i = 0; i < engine->unitCount; i++) {
+@@ -149,10 +274,15 @@ BOOL Demo3DEngine_Main(Demo3DEngine *engine, u32 droppedFrames) {
      if (engine->dual3D) {
          Demo3DEngine_SetDual3DCamera(engine, engine->camera);
      }

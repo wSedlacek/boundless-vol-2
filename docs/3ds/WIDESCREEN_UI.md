@@ -39,7 +39,7 @@
      full-width `FillRange`, clean column-wipe end-to-black handling, and no vertical `band_ease` leakage on horizontal
      wipes.
    - **Wide `320×192` GPU Display Capture & Encounter Hold (`port/0007–0009`, `pokebw2/0002`, `pokebw2/0006`):** Wide capture surfaces (`CAP_TEX_H=512`, LCDC-guarded and invalidated on VRAM clear) for Display Mode
-     2 cutscenes, Dual-3D screens, dimmed Boss/Gym/HM 3D cut-ins, smooth 60 fps building/door zoom, and synchronous Mode
+     2 cutscenes, dimmed Boss/Gym/HM 3D cut-ins, smooth 60 fps building/door zoom, and synchronous Mode
      0 wild encounter transitions (`0` pillar frames across 242 60 fps frames).
    - **Widescreen Opening FMV Cinema Crop (`port/0009`, `pokebw2/0004`, `pokebw2/0011`):** Uniform 1:1 crop of BW2's natively 16:10
      (`256×160`) letterboxed opening movie (`ARCID_CDEMO_OPENINGSW`) filling `400×240` edge-to-edge without stretching

@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index e7e5d1446a..6f727c486e 100644
+index 89dc48143d..c2145995f7 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
 @@ -652,6 +652,8 @@ static void MkdirParents(const char *path)
@@ -70,7 +70,7 @@ index e7e5d1446a..6f727c486e 100644
  }
  
  const char *NitroPort_DataDir(void)
-@@ -5919,12 +5973,16 @@ int main(int argc, char **argv)
+@@ -5949,12 +6003,16 @@ int main(int argc, char **argv)
  
      /* Feature 13 / Architecture D7: try the embedded RomFS pack first, then
       * the SD development path. Saves always stay under DATA_DIR. */
