@@ -38,7 +38,7 @@ from tools.port.cia_inputs import write_pak_v2  # noqa: E402
 from tools.nds.build_patch import patch_intro_text  # noqa: E402
 from tools.vol3.field_events import audit_events, map_events  # noqa: E402
 from tools.vol3.cameos import GUESTS, place_guests  # noqa: E402
-from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, reunion_bosses  # noqa: E402
+from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, reunion_bosses, verify_vol2_parties  # noqa: E402
 from tools.vol3.bw1_badge_case import build_badge_case  # noqa: E402
 from tools.vol3.aspertia import lookout_dialogue, lookout_script  # noqa: E402
 from tools.vol3.apply_heartfelt_maps import apply_heartfelt_johto_maps  # noqa: E402
@@ -1043,6 +1043,7 @@ def build_vol3_pak(
 
     print(f"[vol3-pak] Loading Vol. 2 ROM: {vol2_rom_path.name} ({vol2_sha1[:12]}...)")
     vol2 = ndspy.rom.NintendoDSRom.fromFile(str(vol2_rom_path))
+    verify_vol2_parties(load_narc(vol2, "a/0/9/2"))
     bg_mode = battle_bg_mode(bytes(vol2.getFileByName("a/1/5/1")))
     if bg_mode != ("local" if local_3d_bgs else "definitive"):
         raise ValueError(

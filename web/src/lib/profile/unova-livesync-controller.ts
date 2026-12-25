@@ -495,7 +495,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     }
 
     // Vol. III Trilogy snapshot metadata + isolated BW1 flags/works (0x6000+)
-    let vol3: Vol3SaveSummary | null | undefined;
+    let vol3: Vol3SaveSummary | null = null;
     if (s.vol3 && typeof s.vol3 === 'object') {
       const v3 = s.vol3;
       const bw1StarterRaw = typeof v3.bw1Starter === 'string' ? v3.bw1Starter.toLowerCase() : null;
@@ -540,8 +540,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         caughtStaticsLo: Number(v3.caughtStaticsLo ?? 0),
         caughtStaticsHi: Number(v3.caughtStaticsHi ?? 0),
       };
-      void setGuideEdition('vol3');
     }
+    void setGuideEdition(vol3 ? 'vol3' : 'vol2');
 
     // Parse EventWork vars (compact s.vars dict + fallback s.works u16 LE hex arrays)
     const workVars: Record<number, number> = {};
@@ -641,6 +641,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     ctx.setActiveBattle(normalizeLiveBattle(s.activeBattle || s.battle || null, wireSpeciesToNationalDex));
     const snapshotInput: SyncedProfileInput = {
       source: 'livesync',
+      vol3,
+      memoryLink: vol3?.memoryLinkActive ?? true,
       tower: validTower
         ? {
             black: tower.black,
@@ -676,10 +678,6 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       boxes,
       boxesTotal: s.boxesMeta?.total || 40,
     };
-    if (vol3) {
-      snapshotInput.vol3 = vol3;
-      snapshotInput.memoryLink = vol3.memoryLinkActive;
-    }
     applySyncedProfile(snapshotInput, `Synced live 3DS snapshot (${s.trainer?.name || 'Trainer'})`);
     {
       const snapZone = s.zoneId === null || s.zoneId === undefined ? null : Number(s.zoneId);

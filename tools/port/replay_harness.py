@@ -52,10 +52,10 @@ import save_factory  # noqa: E402
 import save_image  # noqa: E402
 import settings_registry  # noqa: E402
 
-SAVE_SIZE_VANILLA = 512 * 1024
-SAVE_SIZE_BOUNDLESS = 1024 * 1024
-SAVE_SIZE_VOL3 = 2048 * 1024
-VALID_SAVE_SIZES = (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS, SAVE_SIZE_VOL3)
+SAVE_SIZE_VANILLA = save_factory.SAVE_SIZE_VANILLA
+SAVE_SIZE_BOUNDLESS = save_factory.SAVE_SIZE_BOUNDLESS
+SAVE_SIZE_VOL3 = save_factory.SAVE_SIZE_VOL3
+VALID_SAVE_SIZES = tuple(save_factory.REPLAY_TARGET_BY_SIZE)
 SHOT_MAGIC = 0x53574250  # "PBWS"
 CLIP_MAGIC = 0x56574250  # "PBWV"
 
@@ -130,11 +130,11 @@ def load_zone_id_map() -> dict[int, str]:
 
 
 def inspect_save_bytes(data: bytes, zone_map: dict[int, str] | None = None) -> dict:
-    """Inspect a 512 KiB retail BW2 or 1 MiB Boundless Black 2 save image."""
+    """Inspect a retail BW2, Boundless Black 2 or Vol. III save image."""
     size = len(data)
     if size not in VALID_SAVE_SIZES:
         raise ValueError(
-            f'unsupported save size {size} bytes (expected {SAVE_SIZE_VANILLA} or {SAVE_SIZE_BOUNDLESS})'
+            f'unsupported save size {size} bytes (expected one of {VALID_SAVE_SIZES})'
         )
     is_blank = all(b == 0xFF for b in data[:4096]) or all(b == 0x00 for b in data[:4096])
     loc_offset = save_image.BLOCKS[28][0] + 0x80
@@ -151,7 +151,7 @@ def inspect_save_bytes(data: bytes, zone_map: dict[int, str] | None = None) -> d
     info: dict = {
         'size_bytes': size,
         'sha256': sha256_bytes(data),
-        'variant_guess': 'boundless-b2-debug' if size == SAVE_SIZE_BOUNDLESS else 'black2-debug',
+        'variant_guess': save_factory.REPLAY_TARGET_BY_SIZE[size],
         'blank': is_blank,
         'zone_id': None if is_blank else zone_id,
         'zone_name': zone_name,
@@ -1136,7 +1136,7 @@ def cmd_saves(args: argparse.Namespace) -> int:
             tmp_sav.write_bytes(out_bytes)
             tags = [t.strip() for t in (args.tags or 'synthetic,factory').split(',') if t.strip()]
             desc = args.desc or f"Factory save from {args.base_save}: {', '.join(summary['applied'][:6])}"
-            variant = args.variant or ('boundless-b2-debug' if summary['schema'] == 'boundless-1m' else 'black2-debug')
+            variant = args.variant or save_factory.REPLAY_TARGET_BY_SIZE[len(out_bytes)]
             entry = add_save_to_collection(
                 tmp_sav,
                 args.id,

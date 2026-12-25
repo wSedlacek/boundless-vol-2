@@ -820,10 +820,12 @@ class CiaRecipeTests(unittest.TestCase):
             }
             with mock.patch.object(build_cia, "find_tool", return_value=Path("/usr/bin/true")), \
                  mock.patch.object(build_cia, "make_banner", side_effect=fake_make_banner), \
+                 mock.patch("tools.workspace.global_store_dir", return_value=cxi_dir), \
                  mock.patch.object(replay_harness.subprocess, "run", side_effect=fake_cxi_run):
                 built_cxi = replay_harness.ensure_debug_cxi(target)
 
-            self.assertEqual(built_cxi, cxi_dir / "boundless-b2-debug.cxi")
+            self.assertEqual(built_cxi.parent, cxi_dir)
+            self.assertRegex(built_cxi.name, r"^boundless-b2-debug-[0-9a-f]{16}\.cxi$")
             self.assertEqual(cxi_banner_seen, [fresh_bnr_bytes])
             self.assertEqual((stale_cia_dir / "boundless-b2.bnr").read_bytes(), legacy_bytes)
             self.assertEqual((cxi_dir / "boundless-b2.bnr").read_bytes(), fresh_bnr_bytes)

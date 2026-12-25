@@ -241,6 +241,10 @@
       "dst": "port/game/src/battle_ai_policy.c"
     },
     {
+      "src": "shared/trainer_difficulty.h",
+      "dst": "include/trainer_difficulty.h"
+    },
+    {
       "src": "shared/battle_ai_strategy.h",
       "dst": "include/battle_ai_strategy.h"
     },

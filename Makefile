@@ -103,7 +103,7 @@ clean: ## Delete build/
 
 ##@ NDS
 .PHONY: nds rom vol2 verify verify-vol2 handoff release xdelta vol2-xdelta
-nds: rom vol2 verify-vol2 $(if $(CIA_3D),,handoff) ## Build and verify Vol. I + Vol. II
+nds: rom verify vol2 verify-vol2 $(if $(CIA_3D),,handoff) ## Build and verify Vol. I + Vol. II
 
 rom: payload ## Build Vol. I
 	@test -n "$(BB2_ROM)" || { echo "ERROR: roms/boundless_black2.nds not found. Run 'make base-roms' first."; exit 1; }
@@ -150,14 +150,17 @@ VALIDATE_VOL2 := $(PYTHON) tools/vol2/validate_vol2.py
 BALANCE_REPORT := --balance-report build/nds/vol2_balance.json
 ITEM_REPORT    := --item-report build/nds/vol2_items.json
 
-validate-vol2: audit-teams ## Check Vol. II data against the doctrine
+validate-vol2: audit-teams-vol2 ## Check Vol. II data against the doctrine
 	$(VALIDATE_VOL2)
 
-validate-vol3: ## Check Vol. III data and native tables against the trilogy rules
+validate-vol3: audit-teams-vol3 ## Check Vol. III data and native tables against the trilogy rules
 	$(PYTHON) tools/vol3/validate_vol3_trilogy.py
 
-audit-teams:
-	$(PYTHON) -m tools.vol2.team_design
+.PHONY: audit-teams-vol2 audit-teams-vol3
+audit-teams: audit-teams-vol2 audit-teams-vol3
+
+audit-teams-vol2 audit-teams-vol3:
+	$(PYTHON) -m tools.vol2.team_design --volume $(@:audit-teams-%=%)
 
 audit-vol2: ## Write the balance report
 	$(VALIDATE_VOL2) $(BALANCE_REPORT)
@@ -165,7 +168,7 @@ audit-vol2: ## Write the balance report
 audit-items: ## Write the item report
 	$(VALIDATE_VOL2) $(ITEM_REPORT)
 
-audit-design: audit-teams ## Write the balance, item and design reports
+audit-design: audit-teams-vol2 ## Write the balance, item and design reports
 	$(VALIDATE_VOL2) $(BALANCE_REPORT) $(ITEM_REPORT)
 	$(PYTHON) tools/vol2/audit_vol2_design.py > build/nds/vol2_design_audit.json.tmp
 	mv build/nds/vol2_design_audit.json.tmp build/nds/vol2_design_audit.json
@@ -176,9 +179,14 @@ audit-progression: audit-vol2 ## Write the progression report
 refresh-progression: ## Accept reviewed progression changes
 	$(VALIDATE_VOL2) --refresh-progression $(BALANCE_REPORT)
 
-verify-docs: ## Check the generated docs and methodology data
-	$(PYTHON) tools/guide/methodology_data.py --check
+.PHONY: verify-vol2-docs verify-methodology
+verify-docs: verify-vol2-docs verify-methodology ## Check the generated docs and methodology data
+
+verify-vol2-docs:
 	$(PYTHON) tools/vol2/verify_docs.py
+
+verify-methodology:
+	$(PYTHON) tools/guide/methodology_data.py --check
 
 ##@ New 3DS
 .PHONY: 3ds 3ds-elf 3ds-debug 3ds-cia 3ds-status install-3ds repackage \
@@ -258,7 +266,7 @@ ci-nds: ## ROM-free NDS and Vol. II checks
 		tests.nds.test_campaign_snapshot tests.nds.test_json tests.nds.test_analyze_tracked_hacks \
 		tests.nds.test_map_pathfinder tests.nds.test_battle_driver tests.nds.test_clean_worktree
 
-ci-3ds: ## ROM-free 3DS checks
+ci-3ds: audit-teams ## ROM-free 3DS checks
 	$(UNITTEST) \
 		tests.port.test_build_guardrails tests.port.test_toolchain tests.port.test_build_policy tests.port.test_demo3d_opt \
 		tests.port.test_import_ezequiel tests.port.test_jukebox tests.port.test_pack_cache_budget \
@@ -285,7 +293,7 @@ test-fast: validate-vol2 ## Vol. II doctrine and its fast gates
 		$(VOL2_GATES).test_43_distinct_dungeon_land_pools_and_johto_stage_reachability \
 		$(VOL2_GATES).test_44_mart_prices_catch_rates_hygiene_and_belly_drum_hp
 
-test-vol2: audit-teams vol2-abilities ## Every Vol. II gate
+test-vol2: audit-teams-vol2 vol2-abilities ## Every Vol. II gate
 	$(UNITTEST) tests.nds.test_vol2_balance tests.nds.test_campaign_snapshot tests.nds.test_vol2_gates
 
 test-nds: ## Headless NDS smoke scenarios

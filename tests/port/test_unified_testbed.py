@@ -20,6 +20,12 @@ import testbed  # noqa: E402
 
 
 class UnifiedTestbedTests(unittest.TestCase):
+    def test_save_size_selects_matching_replay_target(self):
+        for name in ('black2-debug', 'boundless-b2-debug', 'boundless-vol3-debug'):
+            size = replay_harness.TARGETS[name]['expected_save_size']
+            meta = replay_harness.inspect_save_bytes(bytes(size), {0: 'blank'})
+            self.assertEqual(meta['variant_guess'], name)
+
     def test_single_unified_scenarios_file_and_aliases(self):
         self.assertTrue(testbed.SCENARIOS_PATH.is_file())
         self.assertFalse(

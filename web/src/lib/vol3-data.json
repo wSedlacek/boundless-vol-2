@@ -7580,9 +7580,9 @@
     "Electroweb": { "id": "527", "t": "Electric", "c": "SPC", "bp": 65 },
     "Encore": { "id": "227", "t": "Normal", "c": "STA", "bp": 0 },
     "Overdrive": { "id": "786", "t": "Electric", "c": "SPC", "bp": 80 },
-    "Snarl": { "id": "555", "t": "Dark", "c": "SPC", "bp": 65 },
     "Spark": { "id": "209", "t": "Electric", "c": "PHY", "bp": 75 },
     "Scald": { "id": "503", "t": "Water", "c": "SPC", "bp": 80 },
+    "Snarl": { "id": "555", "t": "Dark", "c": "SPC", "bp": 65 },
     "Needle Arm": { "id": "302", "t": "Grass", "c": "PHY", "bp": 90 },
     "Aqua Tail": { "id": "401", "t": "Water", "c": "PHY", "bp": 100 },
     "High Horsepower": { "id": "667", "t": "Ground", "c": "PHY", "bp": 95 },
@@ -17009,7 +17009,7 @@
               "item": "Sitrus Berry",
               "itemKey": "sitrusberry",
               "ability": "Punk Rock",
-              "moves": ["Overdrive", "Sludge Bomb", "Volt Switch", "Snarl"],
+              "moves": ["Overdrive", "Sludge Bomb", "Volt Switch", "Hex"],
               "training": {
                 "easy": [15, 14, 0, 0, 0, 32, 0, 32],
                 "normal": [15, 22, 0, 0, 0, 80, 0, 80],
@@ -21268,7 +21268,7 @@
               "item": "Leftovers",
               "itemKey": "leftovers",
               "ability": "Magic Bounce",
-              "moves": ["Calm Mind", "Psyshock", "Moonblast", "Moonlight"],
+              "moves": ["Calm Mind", "Psyshock", "Reflect", "Moonlight"],
               "training": {
                 "easy": [15, 22, 90, 0, 0, 90, 0, 0],
                 "normal": [15, 30, 210, 0, 0, 210, 0, 0],
