@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "description": "Boundless Vol. III Act III Option A (Fresh-Start Johto, Lv 6-62) curated Gym Leaders, Silver #1/#2 rivals, and per-zone route/gym trainer scaling rules aligned to Base BB2's ROM-verified Olivine-arrival progression order.",
-  "progression_order_note": "In Base BB2, the Castelia ferry lands at Olivine Harbor (z=1025) with Olivine Gym closed (Amphy quest) and Route 39 closed for construction, forcing Chuck -> Jasmine -> Morty -> Falkner -> Bugsy -> Whitney -> Pryce -> Clair before Route 26 Gate (z=1206) opens Indigo Plateau.",
+  "description": "Boundless Vol. III Act III Option A (Fresh-Start Johto, Lv 6-62) curated Gym Leaders, Silver #1/#2 rivals, story bosses, and per-zone route/gym trainer scaling rules aligned to Option A's Mainland-First progression order (Morty -> Chuck -> Jasmine -> Falkner -> Bugsy -> Whitney -> Pryce -> Clair).",
+  "progression_order_note": "Option A Mainland-First Johto order: ferry arrives at Olivine Harbor with HMs vaulted; Route 39 -> Route 38 -> Ecruteak (#1 Morty Cap 24, Fog Badge -> HM03 Surf + Sablenite) -> Route 40/41 -> Cianwood (#2 Chuck Cap 29, Storm Badge -> HM02 Fly + Heracronite) -> Olivine Lighthouse & Gym (#3 Jasmine Cap 34, Mineral Badge -> Steelixite) -> Violet (#4 Falkner Cap 39, Zephyr Badge -> HM04 Strength + Pidgeotite) -> Azalea (#5 Bugsy Cap 44, Hive Badge -> HM01 Cut + Golisopite) -> Goldenrod (#6 Whitney Cap 49, Plain Badge -> Lopunnite) -> Mahogany (#7 Pryce Cap 54, Glacier Badge -> Abomasite) -> Blackthorn (#8 Clair Cap 59, Rising Badge -> HM05 Waterfall & HM06 Dive + Gyaradosite).",
   "option_a_gym_caps": [
     24,
     29,
@@ -97,266 +97,24 @@
   },
   "gym_leaders": [
     {
-      "id": 1059,
+      "id": 1070,
       "gym_order": 1,
       "cap": 24,
-      "name": "Chuck",
-      "city": "Cianwood City",
-      "zone_id": 1087,
-      "badge": "Storm Badge",
-      "badge_flag": "0x3F66",
-      "battle_format": "Single",
-      "default_ivs": 180,
-      "challenge_party_id": 933,
-      "pokemon": [
-        {
-          "species": "Pancham",
-          "ability": "Iron Fist",
-          "item": "Oran Berry",
-          "moves": [
-            "Arm Thrust",
-            "Karate Chop",
-            "Work Up",
-            "Crunch"
-          ],
-          "level": 22,
-          "ability_slot": 1
-        },
-        {
-          "species": "Meditite",
-          "level": 23,
-          "ability": "Pure Power",
-          "ability_slot": 1,
-          "item": "Oran Berry",
-          "moves": [
-            "Force Palm",
-            "Confusion",
-            "Fake Out",
-            "Detect"
-          ]
-        },
-        {
-          "species": "Heracross",
-          "level": 24,
-          "ability": "Guts",
-          "ability_slot": 1,
-          "item": "Heracronite",
-          "moves": [
-            "Brick Break",
-            "Bug Bite",
-            "Aerial Ace",
-            "Bulk Up"
-          ]
-        }
-      ],
-      "challenge_pokemon": [
-        {
-          "species": "Pancham",
-          "ability": "Iron Fist",
-          "item": "Eviolite",
-          "moves": [
-            "Drain Punch",
-            "Crunch",
-            "Work Up",
-            "Bullet Punch"
-          ],
-          "level": 23,
-          "ability_slot": 1
-        },
-        {
-          "species": "Croagunk",
-          "level": 23,
-          "ability": "Dry Skin",
-          "ability_slot": 1,
-          "item": "Oran Berry",
-          "moves": [
-            "Fake Out",
-            "Revenge",
-            "Venoshock",
-            "Mud-Slap"
-          ]
-        },
-        {
-          "species": "Meditite",
-          "level": 24,
-          "ability": "Pure Power",
-          "ability_slot": 1,
-          "item": "Oran Berry",
-          "moves": [
-            "Force Palm",
-            "Confusion",
-            "Fake Out",
-            "Detect"
-          ]
-        },
-        {
-          "species": "Heracross",
-          "level": 25,
-          "ability": "Guts",
-          "ability_slot": 1,
-          "item": "Heracronite",
-          "moves": [
-            "Brick Break",
-            "Bug Bite",
-            "Aerial Ace",
-            "Bulk Up"
-          ]
-        }
-      ]
-    },
-    {
-      "id": 1061,
-      "gym_order": 2,
-      "cap": 29,
-      "name": "Jasmine",
-      "city": "Olivine City",
-      "zone_id": 1076,
-      "badge": "Mineral Badge",
-      "badge_flag": "0x3F67",
-      "battle_format": "Single",
-      "default_ivs": 190,
-      "challenge_party_id": 934,
-      "pokemon": [
-        {
-          "species": "Magnemite",
-          "level": 27,
-          "ability": "Sturdy",
-          "ability_slot": 3,
-          "item": "Eviolite",
-          "moves": [
-            "Thunderbolt",
-            "Flash Cannon",
-            "Thunder Wave",
-            "Tri Attack"
-          ]
-        },
-        {
-          "species": "Tinkatuff",
-          "ability": "Mold Breaker",
-          "item": "Sitrus Berry",
-          "moves": [
-            "Play Rough",
-            "Flash Cannon",
-            "Fake Out",
-            "Knock Off"
-          ],
-          "level": 27,
-          "ability_slot": 1
-        },
-        {
-          "species": "Bronzor",
-          "level": 28,
-          "ability": "Levitate",
-          "ability_slot": 1,
-          "item": "Oran Berry",
-          "moves": [
-            "Extrasensory",
-            "Gyro Ball",
-            "Confuse Ray",
-            "Hypnosis"
-          ]
-        },
-        {
-          "species": "Steelix",
-          "level": 29,
-          "ability": "Intimidate",
-          "ability_slot": 1,
-          "item": "Steelixite",
-          "moves": [
-            "Iron Tail",
-            "Dig",
-            "Rock Slide",
-            "Screech"
-          ]
-        }
-      ],
-      "challenge_pokemon": [
-        {
-          "species": "Magnemite",
-          "level": 28,
-          "ability": "Sturdy",
-          "ability_slot": 3,
-          "item": "Eviolite",
-          "moves": [
-            "Thunderbolt",
-            "Flash Cannon",
-            "Thunder Wave",
-            "Tri Attack"
-          ]
-        },
-        {
-          "species": "Tinkatuff",
-          "ability": "Mold Breaker",
-          "item": "Eviolite",
-          "moves": [
-            "Play Rough",
-            "Iron Head",
-            "Fake Out",
-            "Knock Off"
-          ],
-          "level": 28,
-          "ability_slot": 1
-        },
-        {
-          "species": "Honedge",
-          "level": 29,
-          "ability": "No Guard",
-          "ability_slot": 1,
-          "item": "Eviolite",
-          "moves": [
-            "Shadow Sneak",
-            "Aerial Ace",
-            "Metal Sound",
-            "Fury Cutter"
-          ]
-        },
-        {
-          "species": "Bronzor",
-          "level": 29,
-          "ability": "Levitate",
-          "ability_slot": 1,
-          "item": "Sitrus Berry",
-          "moves": [
-            "Extrasensory",
-            "Gyro Ball",
-            "Confuse Ray",
-            "Light Screen"
-          ]
-        },
-        {
-          "species": "Steelix",
-          "level": 30,
-          "ability": "Intimidate",
-          "ability_slot": 1,
-          "item": "Steelixite",
-          "moves": [
-            "Iron Tail",
-            "Dig",
-            "Rock Slide",
-            "Screech"
-          ]
-        }
-      ]
-    },
-    {
-      "id": 1070,
-      "gym_order": 3,
-      "cap": 34,
       "name": "Morty",
       "city": "Ecruteak City",
       "zone_id": 1098,
       "badge": "Fog Badge",
       "badge_flag": "0x3F65",
       "battle_format": "Single",
-      "default_ivs": 200,
+      "default_ivs": 180,
       "challenge_party_id": 935,
       "pokemon": [
         {
           "species": "Drifloon",
-          "level": 32,
+          "level": 22,
           "ability": "Unburden",
           "ability_slot": 1,
-          "item": "Sitrus Berry",
+          "item": "Oran Berry",
           "moves": [
             "Hex",
             "Ominous Wind",
@@ -366,7 +124,7 @@
         },
         {
           "species": "Misdreavus",
-          "level": 32,
+          "level": 23,
           "ability": "Levitate",
           "ability_slot": 1,
           "item": "Spell Tag",
@@ -379,7 +137,7 @@
         },
         {
           "species": "Sableye",
-          "level": 33,
+          "level": 24,
           "ability": "Prankster",
           "ability_slot": 1,
           "item": "Sablenite",
@@ -389,25 +147,12 @@
             "Will-O-Wisp",
             "Recover"
           ]
-        },
-        {
-          "species": "Gengar",
-          "level": 34,
-          "ability": "Levitate",
-          "ability_slot": 1,
-          "item": "Black Sludge",
-          "moves": [
-            "Shadow Ball",
-            "Sludge Bomb",
-            "Hypnosis",
-            "Energy Ball"
-          ]
         }
       ],
       "challenge_pokemon": [
         {
           "species": "Drifloon",
-          "level": 33,
+          "level": 23,
           "ability": "Unburden",
           "ability_slot": 1,
           "item": "Sitrus Berry",
@@ -420,7 +165,7 @@
         },
         {
           "species": "Yamask",
-          "level": 33,
+          "level": 23,
           "ability": "Mummy",
           "ability_slot": 1,
           "item": "Eviolite",
@@ -433,7 +178,7 @@
         },
         {
           "species": "Misdreavus",
-          "level": 33,
+          "level": 24,
           "ability": "Levitate",
           "ability_slot": 1,
           "item": "Spell Tag",
@@ -446,7 +191,7 @@
         },
         {
           "species": "Sableye",
-          "level": 34,
+          "level": 25,
           "ability": "Prankster",
           "ability_slot": 1,
           "item": "Sablenite",
@@ -456,18 +201,273 @@
             "Will-O-Wisp",
             "Recover"
           ]
+        }
+      ]
+    },
+    {
+      "id": 1059,
+      "gym_order": 2,
+      "cap": 29,
+      "name": "Chuck",
+      "city": "Cianwood City",
+      "zone_id": 1087,
+      "badge": "Storm Badge",
+      "badge_flag": "0x3F66",
+      "battle_format": "Single",
+      "default_ivs": 190,
+      "challenge_party_id": 933,
+      "pokemon": [
+        {
+          "species": "Meditite",
+          "level": 27,
+          "ability": "Pure Power",
+          "ability_slot": 1,
+          "item": "Oran Berry",
+          "moves": [
+            "Force Palm",
+            "Confusion",
+            "Fake Out",
+            "Detect"
+          ]
         },
         {
-          "species": "Gengar",
-          "level": 35,
+          "species": "Pancham",
+          "level": 27,
+          "ability": "Iron Fist",
+          "ability_slot": 1,
+          "item": "Black Belt",
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Work Up",
+            "Bullet Punch"
+          ]
+        },
+        {
+          "species": "Machoke",
+          "level": 28,
+          "ability": "No Guard",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Cross Chop",
+            "Rock Slide",
+            "Knock Off",
+            "Bulk Up"
+          ]
+        },
+        {
+          "species": "Heracross",
+          "level": 29,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "item": "Heracronite",
+          "moves": [
+            "Brick Break",
+            "Bug Bite",
+            "Aerial Ace",
+            "Bulk Up"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Meditite",
+          "level": 28,
+          "ability": "Pure Power",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Force Palm",
+            "Zen Headbutt",
+            "Fake Out",
+            "Detect"
+          ]
+        },
+        {
+          "species": "Croagunk",
+          "level": 28,
+          "ability": "Dry Skin",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Fake Out",
+            "Revenge",
+            "Venoshock",
+            "Sucker Punch"
+          ]
+        },
+        {
+          "species": "Pancham",
+          "level": 28,
+          "ability": "Iron Fist",
+          "ability_slot": 1,
+          "item": "Black Belt",
+          "moves": [
+            "Drain Punch",
+            "Crunch",
+            "Work Up",
+            "Bullet Punch"
+          ]
+        },
+        {
+          "species": "Machoke",
+          "level": 29,
+          "ability": "No Guard",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Cross Chop",
+            "Rock Slide",
+            "Knock Off",
+            "Bulk Up"
+          ]
+        },
+        {
+          "species": "Heracross",
+          "level": 30,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "item": "Heracronite",
+          "moves": [
+            "Brick Break",
+            "Pin Missile",
+            "Aerial Ace",
+            "Bulk Up"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1061,
+      "gym_order": 3,
+      "cap": 34,
+      "name": "Jasmine",
+      "city": "Olivine City",
+      "zone_id": 1076,
+      "badge": "Mineral Badge",
+      "badge_flag": "0x3F67",
+      "battle_format": "Single",
+      "default_ivs": 200,
+      "challenge_party_id": 934,
+      "pokemon": [
+        {
+          "species": "Magneton",
+          "level": 31,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "item": "Magnet",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Thunder Wave",
+            "Tri Attack"
+          ]
+        },
+        {
+          "species": "Tinkatuff",
+          "level": 32,
+          "ability": "Mold Breaker",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Play Rough",
+            "Iron Head",
+            "Fake Out",
+            "Knock Off"
+          ]
+        },
+        {
+          "species": "Bronzor",
+          "level": 32,
           "ability": "Levitate",
           "ability_slot": 1,
-          "item": "Life Orb",
+          "item": "Eviolite",
           "moves": [
-            "Shadow Ball",
-            "Sludge Bomb",
-            "Hypnosis",
-            "Energy Ball"
+            "Extrasensory",
+            "Gyro Ball",
+            "Confuse Ray",
+            "Hypnosis"
+          ]
+        },
+        {
+          "species": "Steelix",
+          "level": 34,
+          "ability": "Sturdy",
+          "ability_slot": 1,
+          "item": "Steelixite",
+          "moves": [
+            "Iron Tail",
+            "Dig",
+            "Rock Slide",
+            "Screech"
+          ]
+        }
+      ],
+      "challenge_pokemon": [
+        {
+          "species": "Magneton",
+          "level": 32,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "item": "Magnet",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Thunder Wave",
+            "Tri Attack"
+          ]
+        },
+        {
+          "species": "Tinkatuff",
+          "level": 33,
+          "ability": "Mold Breaker",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Play Rough",
+            "Iron Head",
+            "Fake Out",
+            "Knock Off"
+          ]
+        },
+        {
+          "species": "Honedge",
+          "level": 33,
+          "ability": "No Guard",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Shadow Sneak",
+            "Iron Head",
+            "Aerial Ace",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Bronzor",
+          "level": 34,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Light Clay",
+          "moves": [
+            "Extrasensory",
+            "Gyro Ball",
+            "Reflect",
+            "Light Screen"
+          ]
+        },
+        {
+          "species": "Steelix",
+          "level": 35,
+          "ability": "Sturdy",
+          "ability_slot": 1,
+          "item": "Steelixite",
+          "moves": [
+            "Iron Tail",
+            "Earthquake",
+            "Rock Slide",
+            "Curse"
           ]
         }
       ]
@@ -501,8 +501,8 @@
         {
           "species": "Gligar",
           "level": 37,
-          "ability": "Poison Heal",
-          "ability_slot": 1,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
           "item": "Eviolite",
           "moves": [
             "Aerial Ace",
@@ -540,7 +540,7 @@
         {
           "species": "Pidgeot",
           "level": 39,
-          "ability": "No Guard",
+          "ability": "Gale Wings",
           "ability_slot": 1,
           "item": "Pidgeotite",
           "moves": [
@@ -568,8 +568,8 @@
         {
           "species": "Gligar",
           "level": 38,
-          "ability": "Poison Heal",
-          "ability_slot": 1,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
           "item": "Eviolite",
           "moves": [
             "Aerial Ace",
@@ -581,7 +581,7 @@
         {
           "species": "Talonflame",
           "ability": "Gale Wings",
-          "item": "Sharp Beak",
+          "item": "Charcoal",
           "moves": [
             "Brave Bird",
             "Flare Blitz",
@@ -620,7 +620,7 @@
         {
           "species": "Pidgeot",
           "level": 40,
-          "ability": "No Guard",
+          "ability": "Gale Wings",
           "ability_slot": 1,
           "item": "Pidgeotite",
           "moves": [
@@ -700,7 +700,7 @@
         {
           "species": "Scizor",
           "level": 44,
-          "ability": "Sharpness",
+          "ability": "Technician",
           "ability_slot": 1,
           "item": "Metal Coat",
           "moves": [
@@ -741,8 +741,8 @@
         {
           "species": "Leavanny",
           "level": 43,
-          "ability": "Chlorophyll",
-          "ability_slot": 2,
+          "ability": "Sharpness",
+          "ability_slot": 1,
           "item": "Miracle Seed",
           "moves": [
             "Leaf Blade",
@@ -780,7 +780,7 @@
         {
           "species": "Scizor",
           "level": 45,
-          "ability": "Sharpness",
+          "ability": "Technician",
           "ability_slot": 1,
           "item": "Life Orb",
           "moves": [
@@ -862,7 +862,7 @@
           "level": 49,
           "ability": "Scrappy",
           "ability_slot": 2,
-          "item": "Leftovers",
+          "item": "Silk Scarf",
           "moves": [
             "Body Slam",
             "Bulldoze",
@@ -942,7 +942,7 @@
           "level": 50,
           "ability": "Scrappy",
           "ability_slot": 2,
-          "item": "Leftovers",
+          "item": "Lum Berry",
           "moves": [
             "Body Slam",
             "Earthquake",
@@ -1035,7 +1035,7 @@
           "level": 54,
           "ability": "Thick Fat",
           "ability_slot": 1,
-          "item": "Sitrus Berry",
+          "item": "Soft Sand",
           "moves": [
             "Icicle Crash",
             "Earthquake",
@@ -1061,7 +1061,7 @@
         {
           "species": "Cetitan",
           "ability": "Slush Rush",
-          "item": "Life Orb",
+          "item": "Assault Vest",
           "moves": [
             "Icicle Crash",
             "Liquidation",
@@ -1115,7 +1115,7 @@
           "level": 55,
           "ability": "Thick Fat",
           "ability_slot": 1,
-          "item": "Life Orb",
+          "item": "Soft Sand",
           "moves": [
             "Icicle Crash",
             "Earthquake",
@@ -1451,7 +1451,7 @@
           "ability_slot": 1,
           "item": "Sharp Beak",
           "moves": [
-            "Acrobatics",
+            "Brave Bird",
             "Cross Poison",
             "U-turn",
             "Roost"
@@ -1653,7 +1653,7 @@
           "species": "Skuntank",
           "level": 51,
           "ability": "Aftermath",
-          "ability_slot": 1,
+          "ability_slot": 2,
           "item": "Black Glasses",
           "moves": [
             "Night Slash",
@@ -1778,7 +1778,7 @@
           "level": 57,
           "ability": "Intimidate",
           "ability_slot": 1,
-          "item": "Black Sludge",
+          "item": "Poison Barb",
           "moves": [
             "Barb Barrage",
             "Crunch",
@@ -1845,7 +1845,7 @@
           "level": 59,
           "ability": "Intimidate",
           "ability_slot": 1,
-          "item": "Black Sludge",
+          "item": "Black Glasses",
           "moves": [
             "Barb Barrage",
             "Crunch",
@@ -1899,7 +1899,7 @@
           "species": "Skuntank",
           "level": 57,
           "ability": "Aftermath",
-          "ability_slot": 1,
+          "ability_slot": 2,
           "item": "Black Sludge",
           "moves": [
             "Poison Jab",
@@ -1967,7 +1967,7 @@
           "species": "Drapion",
           "level": 57,
           "ability": "Battle Armor",
-          "ability_slot": 1,
+          "ability_slot": 3,
           "item": "Sitrus Berry",
           "moves": [
             "Cross Poison",
@@ -2024,7 +2024,7 @@
           "level": 60,
           "ability": "Moxie",
           "ability_slot": 1,
-          "item": "Black Glasses",
+          "item": "Sharp Beak",
           "moves": [
             "Brave Bird",
             "Sucker Punch",
@@ -2035,7 +2035,7 @@
         {
           "species": "Kingambit",
           "ability": "Defiant",
-          "item": "BlackGlasses",
+          "item": "Black Glasses",
           "moves": [
             "Kowtow Cleave",
             "Sucker Punch",
@@ -2104,7 +2104,7 @@
           "level": 62,
           "ability": "Moxie",
           "ability_slot": 1,
-          "item": "Life Orb",
+          "item": "Sharp Beak",
           "moves": [
             "Brave Bird",
             "Sucker Punch",
@@ -2115,7 +2115,7 @@
         {
           "species": "Kingambit",
           "ability": "Defiant",
-          "item": "Life Orb",
+          "item": "Black Glasses",
           "moves": [
             "Kowtow Cleave",
             "Sucker Punch",
@@ -2184,7 +2184,7 @@
           "species": "Purrloin",
           "level": 8,
           "ability": "Unburden",
-          "ability_slot": 1,
+          "ability_slot": 2,
           "item": "Oran Berry",
           "moves": [
             "Scratch",
@@ -2197,7 +2197,7 @@
           "species": "Sandile",
           "level": 9,
           "ability": "Intimidate",
-          "ability_slot": 0,
+          "ability_slot": 1,
           "item": "Oran Berry",
           "moves": [
             "Bite",
@@ -2239,7 +2239,7 @@
           "species": "Garbodor",
           "level": 41,
           "ability": "Aftermath",
-          "ability_slot": 1,
+          "ability_slot": 2,
           "item": "Black Sludge",
           "moves": [
             "Sludge Bomb",
@@ -2252,7 +2252,7 @@
           "species": "Krookodile",
           "level": 42,
           "ability": "Intimidate",
-          "ability_slot": 0,
+          "ability_slot": 1,
           "item": "Soft Sand",
           "moves": [
             "Earthquake",
@@ -2281,7 +2281,7 @@
           "species": "Cryogonal",
           "level": 54,
           "ability": "Levitate",
-          "ability_slot": 0,
+          "ability_slot": 1,
           "item": "Never-Melt Ice",
           "moves": [
             "Freeze-Dry",
@@ -2293,8 +2293,8 @@
         {
           "species": "Weavile",
           "level": 55,
-          "ability": "Pressure",
-          "ability_slot": 0,
+          "ability": "Technician",
+          "ability_slot": 1,
           "item": "Expert Belt",
           "moves": [
             "Icicle Crash",
@@ -2325,8 +2325,8 @@
       "name": "Olivine City",
       "gym_order": 1,
       "split_cap": 24,
-      "min_lv": 15,
-      "max_lv": 17,
+      "min_lv": 18,
+      "max_lv": 19,
       "trainer_ids": [
         1044
       ]
@@ -2334,10 +2334,10 @@
     {
       "key": "olivine_lighthouse_lower",
       "name": "Olivine Lighthouse 2F-3F",
-      "gym_order": 1,
-      "split_cap": 24,
-      "min_lv": 16,
-      "max_lv": 18,
+      "gym_order": 3,
+      "split_cap": 34,
+      "min_lv": 29,
+      "max_lv": 31,
       "trainer_ids": [
         1035,
         1036,
@@ -2349,10 +2349,10 @@
     {
       "key": "olivine_lighthouse_upper",
       "name": "Olivine Lighthouse 4F-5F",
-      "gym_order": 1,
-      "split_cap": 24,
-      "min_lv": 18,
-      "max_lv": 20,
+      "gym_order": 3,
+      "split_cap": 34,
+      "min_lv": 31,
+      "max_lv": 33,
       "trainer_ids": [
         1040,
         1041,
@@ -2363,10 +2363,10 @@
     {
       "key": "route_39",
       "name": "Route 39",
-      "gym_order": 3,
-      "split_cap": 34,
-      "min_lv": 26,
-      "max_lv": 29,
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 19,
+      "max_lv": 20,
       "trainer_ids": [
         1012,
         1032,
@@ -2377,10 +2377,10 @@
     {
       "key": "route_40",
       "name": "Route 40",
-      "gym_order": 1,
-      "split_cap": 24,
-      "min_lv": 17,
-      "max_lv": 19,
+      "gym_order": 2,
+      "split_cap": 29,
+      "min_lv": 24,
+      "max_lv": 26,
       "trainer_ids": [
         1028,
         1029,
@@ -2391,10 +2391,10 @@
     {
       "key": "route_41",
       "name": "Route 41",
-      "gym_order": 1,
-      "split_cap": 24,
-      "min_lv": 19,
-      "max_lv": 21,
+      "gym_order": 2,
+      "split_cap": 29,
+      "min_lv": 25,
+      "max_lv": 27,
       "trainer_ids": [
         1045,
         1046,
@@ -2411,10 +2411,10 @@
     {
       "key": "cianwood_city_eusine",
       "name": "Cianwood City (Eusine)",
-      "gym_order": 1,
-      "split_cap": 24,
-      "min_lv": 20,
-      "max_lv": 22,
+      "gym_order": 2,
+      "split_cap": 29,
+      "min_lv": 26,
+      "max_lv": 28,
       "trainer_ids": [
         1060
       ]
@@ -2422,10 +2422,10 @@
     {
       "key": "cianwood_gym",
       "name": "Cianwood Gym",
-      "gym_order": 1,
-      "split_cap": 24,
-      "min_lv": 20,
-      "max_lv": 22,
+      "gym_order": 2,
+      "split_cap": 29,
+      "min_lv": 26,
+      "max_lv": 28,
       "trainer_ids": [
         1055,
         1056,
@@ -2436,10 +2436,10 @@
     {
       "key": "route_47",
       "name": "Route 47 (West Cianwood Training Approach)",
-      "gym_order": 1,
-      "split_cap": 24,
-      "min_lv": 18,
-      "max_lv": 21,
+      "gym_order": 2,
+      "split_cap": 29,
+      "min_lv": 25,
+      "max_lv": 27,
       "trainer_ids": [
         1263,
         1264,
@@ -2450,10 +2450,10 @@
     {
       "key": "route_38",
       "name": "Route 38",
-      "gym_order": 3,
-      "split_cap": 34,
-      "min_lv": 28,
-      "max_lv": 31,
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 19,
+      "max_lv": 21,
       "trainer_ids": [
         1015,
         1062,
@@ -2466,10 +2466,10 @@
     {
       "key": "burned_tower",
       "name": "Burned Tower",
-      "gym_order": 3,
-      "split_cap": 34,
-      "min_lv": 29,
-      "max_lv": 31,
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 20,
+      "max_lv": 22,
       "trainer_ids": [
         1071,
         1072
@@ -2478,10 +2478,10 @@
     {
       "key": "ecruteak_dance_theater_grunt",
       "name": "Ecruteak Dance Theater (Opening Grunt)",
-      "gym_order": 3,
-      "split_cap": 34,
-      "min_lv": 29,
-      "max_lv": 31,
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 20,
+      "max_lv": 22,
       "trainer_ids": [
         1073
       ]
@@ -2489,10 +2489,10 @@
     {
       "key": "ecruteak_gym",
       "name": "Ecruteak Gym",
-      "gym_order": 3,
-      "split_cap": 34,
-      "min_lv": 30,
-      "max_lv": 32,
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 21,
+      "max_lv": 23,
       "trainer_ids": [
         1066,
         1067,
@@ -2503,10 +2503,10 @@
     {
       "key": "route_37",
       "name": "Route 37",
-      "gym_order": 3,
-      "split_cap": 34,
-      "min_lv": 28,
-      "max_lv": 31,
+      "gym_order": 1,
+      "split_cap": 24,
+      "min_lv": 20,
+      "max_lv": 22,
       "trainer_ids": [
         1011,
         1013,

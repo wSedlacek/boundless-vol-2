@@ -12,7 +12,7 @@ Wires all new Act III pacing & progression scenes on top of `story_scripts.py` a
 
   6 New Johto Landmark Story Scenes:
     - `S3-04A` (`z=1079` Cianwood Beach): Colress scanning the seaward surge & Plasma-Rocket trade.
-    - `S3-04B` (`z=1024` Olivine City Plaza): N crossing north after Chuck (Storm Badge `0x3F66`).
+    - `S3-04B` (`z=1024` Olivine City Plaza): N crossing north after Jasmine (Mineral Badge `0x3F67`).
     - `S3-05B` (`z=1034` Violet City): N outside Sprout Tower warning of Silver heading upstairs.
     - `S3-05C` (`z=1038` Azalea Town): Neo Plasma Defector x Rocket Scout handoff (`tid=1331`, Lv. 42).
     - `S3-06B` (`z=1053` Lake of Rage): N & Silver face-to-face clash over Team Rocket & fathers.
@@ -836,7 +836,7 @@ def patch_olivine_plaza_n_scene(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-04B: Olivine City Plaza (`z=1024`) N check-in after Chuck (Storm Badge `0x3F66`)."""
+    """S3-04B: Olivine City Plaza (`z=1024`) N check-in after Jasmine (Mineral Badge `0x3F67`)."""
     vol2_texts[OLIVINE_TXT], (m_n,) = _append_texts(vol2_texts[OLIVINE_TXT], (OLIVINE_PLAZA_N_TEXT,))
 
     def _init_wrap(sb: SiegeScriptBuilder, old_off: int) -> None:
@@ -846,7 +846,7 @@ def patch_olivine_plaza_n_scene(
         sb.flag_get(VOL3_FLAG_N_SEEN_OLIVINE, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_NE, "orig")
-        sb.flag_get(FLAG_BADGE_STORM, 0x8010)
+        sb.flag_get(FLAG_BADGE_MINERAL, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_NE, "orig")
         sb.flag_get(VOL3_FLAG_OLIVINE_PLAZA_N_SEEN, 0x8010)
@@ -865,7 +865,7 @@ def patch_olivine_plaza_n_scene(
     def _scene_body(sb: SiegeScriptBuilder) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
         sb.jump_if(CMP_NE, "exit")
-        sb.flag_get(FLAG_BADGE_STORM, 0x8010)
+        sb.flag_get(FLAG_BADGE_MINERAL, 0x8010)
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_NE, "exit")
         sb.flag_get(VOL3_FLAG_N_SEEN_OLIVINE, 0x8010)
@@ -1710,23 +1710,16 @@ def patch_johto_area_gates(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """Seal all 6 Johto walking sequence-break chokepoints during Act III (`stage == 3` only)."""
-    # 1. Route 39 -> Route 38 (`z=1046`): keep existing Miltank/Farmer blocker (`0x3F61`) until Chuck + Jasmine!
+    """Seal Johto walking sequence-break chokepoints for Mainland-first Act III order."""
+    # 1. Route 39 -> Route 38 (`z=1046`): clear Miltank/Farmer blocker (`0x3F61 = 1`) immediately in Act III
+    #    (stage >= STAGE_ACT3_JOHTO) so the player walks north Olivine -> Route 39 -> Route 38 -> Ecruteak (#1 Morty)
+    #    with 0 HMs.
     vol2_texts[ROUTE_39_TXT], (m_r39,) = _append_texts(vol2_texts[ROUTE_39_TXT], (GATE_ROUTE39_BLOCK_TEXT,))
 
     def _r39_init_wrap(sb: SiegeScriptBuilder, old_off: int) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
-        sb.jump_if(CMP_NE, "orig")
-        sb.flag_get(FLAG_BADGE_STORM, 0x8010)
-        sb.work_cmp_const(0x8010, 1)
-        sb.jump_if(CMP_NE, "keep_block")
-        sb.flag_get(FLAG_BADGE_MINERAL, 0x8010)
-        sb.work_cmp_const(0x8010, 1)
-        sb.jump_if(CMP_NE, "keep_block")
+        sb.jump_if(CMP_LT, "orig")
         sb.flag_set(FLAG_ROUTE39_MILTANK_CLEAR)
-        sb.jump("orig")
-        sb.label("keep_block")
-        sb.flag_reset(FLAG_ROUTE39_MILTANK_CLEAR)
         sb.label("orig")
         sb.jump_abs(old_off)
 
@@ -1767,14 +1760,14 @@ def patch_johto_area_gates(
             vol2_scripts, vol2_texts, vol2_entities,
             zone_id=ZONE_VIOLET_WEST_GATE, scr_id=VIOLET_WEST_GATE_SCR, txt_id=VIOLET_WEST_GATE_TXT, ent_id=VIOLET_WEST_GATE_ENT,
             msg_text=GATE_VIOLET_WEST_BLOCK_TEXT,
-            required_flags=(VOL3_FLAG_N_SEEN_BT, FLAG_BADGE_FOG),
+            required_flags=(VOL3_FLAG_N_SEEN_BT, FLAG_BADGE_FOG, FLAG_BADGE_STORM, FLAG_BADGE_MINERAL),
             trg_x=13, trg_z=4, trg_w=1, trg_h=3, push_dir=DIR_LEFT, speaker_uid=0,
         ),
         "route35_gate_backdoor_to_goldenrod": _install_pushback_gate(
             vol2_scripts, vol2_texts, vol2_entities,
             zone_id=ZONE_ROUTE_35_GATE, scr_id=ROUTE_35_GATE_SCR, txt_id=ROUTE_35_GATE_TXT, ent_id=ROUTE_35_GATE_ENT,
             msg_text=GATE_ROUTE35_BACKDOOR_TEXT,
-            required_flags=(VOL3_FLAG_ILEX_CELEBI_SEEN,),
+            required_flags=(VOL3_FLAG_ILEX_CELEBI_SEEN, FLAG_BADGE_HIVE),
             trg_x=4, trg_z=12, trg_w=3, trg_h=1, push_dir=DIR_UP, speaker_uid=0,
         ),
         "route32_violet_to_azalea": _install_pushback_gate(
@@ -1802,7 +1795,15 @@ def patch_johto_area_gates(
             vol2_scripts, vol2_texts, vol2_entities,
             zone_id=ZONE_ROUTE_42_GATE, scr_id=ROUTE_42_GATE_SCR, txt_id=ROUTE_42_GATE_TXT, ent_id=ROUTE_42_GATE_ENT,
             msg_text=GATE_ROUTE42_BLOCK_TEXT,
-            required_flags=(VOL3_FLAG_N_SEEN_RADIO, FLAG_BADGE_PLAIN),
+            required_flags=(
+                VOL3_FLAG_N_SEEN_RADIO,
+                FLAG_BADGE_FOG,
+                FLAG_BADGE_STORM,
+                FLAG_BADGE_MINERAL,
+                FLAG_BADGE_ZEPHYR,
+                FLAG_BADGE_HIVE,
+                FLAG_BADGE_PLAIN,
+            ),
             trg_x=13, trg_z=4, trg_w=1, trg_h=3, push_dir=DIR_LEFT, speaker_uid=0,
         ),
         "mahogany_east_to_route44_icepath": _install_pushback_gate(

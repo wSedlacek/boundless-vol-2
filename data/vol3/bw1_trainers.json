@@ -129,8 +129,8 @@
         "species": 322,
         "species_name": "Numel",
         "level": 13,
-        "item": 155,
-        "item_name": "Oran Berry",
+        "item": 249,
+        "item_name": "Charcoal",
         "moves": [
           52,
           341,
@@ -194,7 +194,7 @@
             "Protect"
           ],
           "iv_byte": 130,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 511,
@@ -222,8 +222,8 @@
         "species": 546,
         "species_name": "Cottonee",
         "level": 13,
-        "item": 155,
-        "item_name": "Oran Berry",
+        "item": 239,
+        "item_name": "Miracle Seed",
         "moves": [
           72,
           78,
@@ -287,7 +287,7 @@
             "Round"
           ],
           "iv_byte": 130,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 515,
@@ -315,8 +315,8 @@
         "species": 278,
         "species_name": "Wingull",
         "level": 13,
-        "item": 155,
-        "item_name": "Oran Berry",
+        "item": 243,
+        "item_name": "Mystic Water",
         "moves": [
           55,
           17,
@@ -408,8 +408,8 @@
         "species": 585,
         "species_name": "Deerling",
         "level": 19,
-        "item": 155,
-        "item_name": "Oran Berry",
+        "item": 251,
+        "item_name": "Silk Scarf",
         "moves": [
           24,
           73,
@@ -423,7 +423,7 @@
           "Take Down"
         ],
         "iv_byte": 210,
-        "ability_slot": 1
+        "ability_slot": 2
       }
     },
     {
@@ -494,7 +494,7 @@
             "Swords Dance"
           ],
           "iv_byte": 185,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 545,
@@ -743,7 +743,7 @@
             "Swords Dance"
           ],
           "iv_byte": 215,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 323,
@@ -857,7 +857,7 @@
             "Crunch"
           ],
           "iv_byte": 215,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 227,
@@ -899,7 +899,7 @@
             "Fire Fang"
           ],
           "iv_byte": 230,
-          "ability_slot": 1
+          "ability_slot": 2
         }
       ],
       "challenge_addition": {
@@ -950,7 +950,7 @@
             "Mirror Coat"
           ],
           "iv_byte": 215,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 955,
@@ -998,8 +998,8 @@
           "species": 614,
           "species_name": "Beartic",
           "level": 44,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 246,
+          "item_name": "NeverMeltIce",
           "moves": [
             556,
             276,
@@ -1631,8 +1631,8 @@
           "species": 1010,
           "species_name": "Annihilape",
           "level": 54,
-          "item": 234,
-          "item_name": "Leftovers",
+          "item": 540,
+          "item_name": "Rocky Helmet",
           "moves": [
             339,
             889,
@@ -1808,8 +1808,8 @@
           "species": 842,
           "species_name": "Hatterene",
           "level": 55,
-          "item": 234,
-          "item_name": "Leftovers",
+          "item": 267,
+          "item_name": "Wise Glasses",
           "moves": [
             347,
             473,
@@ -1895,7 +1895,7 @@
             "Aqua Jet"
           ],
           "iv_byte": 250,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 567,
@@ -1916,7 +1916,7 @@
             "U-turn"
           ],
           "iv_byte": 250,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 584,
@@ -2030,7 +2030,7 @@
             "Aqua Jet"
           ],
           "iv_byte": 250,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 567,
@@ -2051,7 +2051,7 @@
             "U-turn"
           ],
           "iv_byte": 250,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 584,
@@ -2342,14 +2342,14 @@
             "Spikes"
           ],
           "iv_byte": 255,
-          "ability_slot": 3
+          "ability_slot": 1
         },
         {
           "species": 833,
           "species_name": "Ceruledge",
           "level": 73,
-          "item": 275,
-          "item_name": "Focus Sash",
+          "item": 270,
+          "item_name": "Life Orb",
           "moves": [
             891,
             421,
@@ -2462,8 +2462,8 @@
           "species": 1010,
           "species_name": "Annihilape",
           "level": 73,
-          "item": 234,
-          "item_name": "Leftovers",
+          "item": 540,
+          "item_name": "Rocky Helmet",
           "moves": [
             339,
             889,
@@ -3080,7 +3080,7 @@
             "Stone Edge"
           ],
           "iv_byte": 255,
-          "ability_slot": 3
+          "ability_slot": 1
         }
       ]
     },
@@ -3158,8 +3158,8 @@
           "species": 512,
           "species_name": "Simisage",
           "level": 75,
-          "item": 275,
-          "item_name": "Focus Sash",
+          "item": 556,
+          "item_name": "Flying Gem",
           "moves": [
             437,
             276,
@@ -3294,14 +3294,14 @@
             "Round"
           ],
           "iv_byte": 135,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 532,
           "species_name": "Timburr",
           "level": 16,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 241,
+          "item_name": "Black Belt",
           "moves": [
             67,
             88,
@@ -3534,8 +3534,8 @@
           "species": 510,
           "species_name": "Liepard",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 240,
+          "item_name": "BlackGlasses",
           "moves": [
             252,
             228,
@@ -3626,8 +3626,8 @@
           "species": 510,
           "species_name": "Liepard",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 240,
+          "item_name": "BlackGlasses",
           "moves": [
             252,
             228,
@@ -3718,8 +3718,8 @@
           "species": 510,
           "species_name": "Liepard",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 240,
+          "item_name": "BlackGlasses",
           "moves": [
             252,
             228,
@@ -4707,13 +4707,13 @@
             437,
             276,
             157,
-            512
+            242
           ],
           "move_names": [
             "Leaf Storm",
             "Superpower",
             "Rock Slide",
-            "Acrobatics"
+            "Crunch"
           ],
           "iv_byte": 250,
           "ability_slot": 3
@@ -5124,8 +5124,8 @@
           "species": 502,
           "species_name": "Dewott",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 243,
+          "item_name": "Mystic Water",
           "moves": [
             352,
             279,
@@ -5195,19 +5195,19 @@
           "species": 496,
           "species_name": "Servine",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 239,
+          "item_name": "Miracle Seed",
           "moves": [
             536,
             72,
             73,
-            489
+            74
           ],
           "move_names": [
             "Leaf Tornado",
             "Mega Drain",
             "Leech Seed",
-            "Coil"
+            "Growth"
           ],
           "iv_byte": 160,
           "ability_slot": 3
@@ -5266,8 +5266,8 @@
           "species": 499,
           "species_name": "Pignite",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 249,
+          "item_name": "Charcoal",
           "moves": [
             488,
             292,
@@ -5342,13 +5342,13 @@
           "moves": [
             252,
             409,
-            512,
+            157,
             369
           ],
           "move_names": [
             "Fake Out",
             "Drain Punch",
-            "Acrobatics",
+            "Rock Slide",
             "U-turn"
           ],
           "iv_byte": 190,
@@ -5358,8 +5358,8 @@
           "species": 502,
           "species_name": "Dewott",
           "level": 30,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 243,
+          "item_name": "Mystic Water",
           "moves": [
             503,
             58,
@@ -5434,13 +5434,13 @@
           "moves": [
             252,
             409,
-            512,
+            157,
             369
           ],
           "move_names": [
             "Fake Out",
             "Drain Punch",
-            "Acrobatics",
+            "Rock Slide",
             "U-turn"
           ],
           "iv_byte": 190,
@@ -5450,8 +5450,8 @@
           "species": 496,
           "species_name": "Servine",
           "level": 30,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 239,
+          "item_name": "Miracle Seed",
           "moves": [
             202,
             348,
@@ -5526,13 +5526,13 @@
           "moves": [
             252,
             409,
-            512,
+            157,
             369
           ],
           "move_names": [
             "Fake Out",
             "Drain Punch",
-            "Acrobatics",
+            "Rock Slide",
             "U-turn"
           ],
           "iv_byte": 190,
@@ -5542,8 +5542,8 @@
           "species": 499,
           "species_name": "Pignite",
           "level": 30,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 249,
+          "item_name": "Charcoal",
           "moves": [
             53,
             280,
@@ -5910,8 +5910,8 @@
           "species": 508,
           "species_name": "Stoutland",
           "level": 64,
-          "item": 234,
-          "item_name": "Leftovers",
+          "item": 251,
+          "item_name": "Silk Scarf",
           "moves": [
             216,
             242,
@@ -6044,8 +6044,8 @@
           "species": 508,
           "species_name": "Stoutland",
           "level": 64,
-          "item": 234,
-          "item_name": "Leftovers",
+          "item": 251,
+          "item_name": "Silk Scarf",
           "moves": [
             216,
             242,
@@ -6178,8 +6178,8 @@
           "species": 508,
           "species_name": "Stoutland",
           "level": 64,
-          "item": 234,
-          "item_name": "Leftovers",
+          "item": 251,
+          "item_name": "Silk Scarf",
           "moves": [
             216,
             242,

@@ -463,32 +463,68 @@ uint16_t vol3_story_write_virtual_work_core(
     }
 }
 
-/* Pure Act III HM lockdown & progressive Johto Badge restoration policy.
+/* Pure Act III Option A Mainland-First HM lockdown & progressive Johto Badge restoration policy.
  * Bitmask layout: bit i = Johto badge flag (0x3F62 + i):
- *   bit 0 = Zephyr (0x3F62), bit 1 = Hive (0x3F63), bit 2 = Plain (0x3F64),
- *   bit 3 = Fog (0x3F65),    bit 4 = Storm (0x3F66), bit 5 = Mineral (0x3F67),
- *   bit 6 = Glacier (0x3F68), bit 7 = Rising (0x3F69). */
+ *   Gym #1 Morty   (Fog,     0x3F65, bit 3) -> HM03 Surf (422)
+ *   Gym #2 Chuck   (Storm,   0x3F66, bit 4) -> HM02 Fly (421)
+ *   Gym #3 Jasmine (Mineral, 0x3F67, bit 5) -> Route 37 / Violet West Gate (no HM)
+ *   Gym #4 Falkner (Zephyr,  0x3F62, bit 0) -> HM04 Strength (423)
+ *   Gym #5 Bugsy   (Hive,    0x3F63, bit 1) -> HM01 Cut (420)
+ *   Gym #6 Whitney (Plain,   0x3F64, bit 2) -> Route 42 East (no HM)
+ *   Gym #7 Pryce   (Glacier, 0x3F68, bit 6) -> No HM
+ *   Gym #8 Clair   (Rising,  0x3F69, bit 7) -> HM05 Waterfall (424) & HM06 Dive (425) */
 bool vol3_act3_hm_allowed_core(uint8_t stage, bool is_bw1, uint16_t item_id, uint8_t johto_badge_mask)
 {
     if (is_bw1 || stage < VOL3_STAGE_ACT3_JOHTO || stage >= VOL3_STAGE_TRUE_ENDING) {
         return true;
     }
     switch (item_id) {
-    case 420u: /* ITEM_HM01 Cut -> Bugsy (Hive Badge, 0x3F63, bit 1) */
-        return (johto_badge_mask & (1u << 1)) != 0u;
-    case 421u: /* ITEM_HM02 Fly -> Chuck (Storm Badge, 0x3F66, bit 4) */
-        return (johto_badge_mask & (1u << 4)) != 0u;
-    case 422u: /* ITEM_HM03 Surf -> Morty (Fog Badge, 0x3F65, bit 3) */
+    case 422u: /* ITEM_HM03 Surf -> Gym #1 Morty (Fog Badge, 0x3F65, bit 3) */
         return (johto_badge_mask & (1u << 3)) != 0u;
-    case 423u: /* ITEM_HM04 Strength -> Falkner (Zephyr Badge, 0x3F62, bit 0) */
+    case 421u: /* ITEM_HM02 Fly -> Gym #2 Chuck (Storm Badge, 0x3F66, bit 4) */
+        return (johto_badge_mask & (1u << 4)) != 0u;
+    case 423u: /* ITEM_HM04 Strength -> Gym #4 Falkner (Zephyr Badge, 0x3F62, bit 0) */
         return (johto_badge_mask & (1u << 0)) != 0u;
-    case 424u: /* ITEM_HM05 Waterfall -> Clair (Rising Badge, 0x3F69, bit 7) */
+    case 420u: /* ITEM_HM01 Cut -> Gym #5 Bugsy (Hive Badge, 0x3F63, bit 1) */
+        return (johto_badge_mask & (1u << 1)) != 0u;
+    case 424u: /* ITEM_HM05 Waterfall -> Gym #8 Clair (Rising Badge, 0x3F69, bit 7) */
         return (johto_badge_mask & (1u << 7)) != 0u;
-    case 425u: /* ITEM_HM06 Dive -> Clair (Rising Badge, 0x3F69, bit 7) */
+    case 425u: /* ITEM_HM06 Dive -> Gym #8 Clair (Rising Badge, 0x3F69, bit 7) */
         return (johto_badge_mask & (1u << 7)) != 0u;
     default:
         return true;
     }
+}
+
+typedef struct {
+    uint8_t     badge_bit;
+    uint16_t    item_id;
+    const char *title;
+    const char *body;
+} Vol3JohtoMegaReward;
+
+/* Option A Mainland-First Act III Johto Gym Mega Stone rewards (chronological order).
+ * Bit i corresponds to Johto badge flag (0x3F62 + i). */
+static const Vol3JohtoMegaReward kJohtoMegaRewards[8] = {
+    { 3u, 671u, "Sablenite received!",   "Morty entrusted you with Sablenite\nfor your Fog Badge victory!" },
+    { 4u, 663u, "Heracronite received!", "Chuck entrusted you with Heracronite\nfor your Storm Badge victory!" },
+    { 5u, 678u, "Steelixite received!",  "Jasmine gave you Steelixite\nfor your Mineral Badge victory!" },
+    { 0u, 679u, "Pidgeotite received!",  "Falkner gave you Pidgeotite\nfor your Zephyr Badge victory!" },
+    { 1u, 725u, "Golisopite received!",  "Bugsy entrusted you with Golisopite\nfor your Hive Badge victory!" },
+    { 2u, 683u, "Lopunnite received!",   "Whitney gave you Lopunnite\nfor your Plain Badge victory!" },
+    { 6u, 657u, "Abomasite received!",   "Pryce entrusted you with Abomasite\nfor your Glacier Badge victory!" },
+    { 7u, 659u, "Gyaradosite received!", "Clair gave you Gyaradosite\nfor your Rising Badge victory!" },
+};
+
+uint16_t vol3_act3_johto_badge_mega_stone(uint8_t badge_bit);
+uint16_t vol3_act3_johto_badge_mega_stone(uint8_t badge_bit)
+{
+    for (size_t i = 0u; i < (sizeof(kJohtoMegaRewards) / sizeof(kJohtoMegaRewards[0])); ++i) {
+        if (kJohtoMegaRewards[i].badge_bit == badge_bit) {
+            return kJohtoMegaRewards[i].item_id;
+        }
+    }
+    return 0u;
 }
 
 #if !defined(BB2_HOST_TEST)
@@ -1321,25 +1357,33 @@ void vol3_act3_sync_hms(GameData *gameData, bool announce)
     if (stage < VOL3_STAGE_ACT3_JOHTO) {
         return;
     }
+    bool in_bw1 = vol3_is_bw1_era();
+    if (in_bw1 && announce) {
+        return;
+    }
     EventWork *ew = GameData_GetEventWork(gameData);
     BagSave *bag = GameData_GetBag(gameData);
     if (ew == NULL || bag == NULL) {
         return;
     }
-    uint8_t bmask = vol3_read_johto_badge_mask(ew);
+    uint8_t bmask = in_bw1 ? 0u : vol3_read_johto_badge_mask(ew);
     uint16_t key = (uint16_t)(((uint16_t)stage << 8) | bmask);
     bool first_load = (sLastHmSyncKey == 0xFFFFu);
-    bool key_unchanged = (announce && key == sLastHmSyncKey);
-    sLastHmSyncKey = key;
+    uint8_t prev_bmask = first_load ? 0u : (uint8_t)(sLastHmSyncKey & 0xFFu);
+    bool key_unchanged = !in_bw1 && (announce && key == sLastHmSyncKey);
+    if (!in_bw1) {
+        sLastHmSyncKey = key;
+    }
 
     typedef struct {
         u16 item;
         const char *title;
         const char *body;
     } HmSpec;
+    /* Option A Mainland-First chronological HM restoration order. */
     static const HmSpec kSpecs[6] = {
-        { ITEM_HM02, "HM02 Fly restored!",       "The Storm Badge restored your\nFly clearance for visited towns." },
         { ITEM_HM03, "HM03 Surf restored!",      "The Fog Badge restored your\nSurf clearance on Johto waters." },
+        { ITEM_HM02, "HM02 Fly restored!",       "The Storm Badge restored your\nFly clearance for visited towns." },
         { ITEM_HM04, "HM04 Strength restored!",  "The Zephyr Badge restored your\nStrength clearance for boulders." },
         { ITEM_HM01, "HM01 Cut restored!",       "The Hive Badge restored your\nCut clearance for Ilex Forest." },
         { ITEM_HM05, "HM05 Waterfall restored!", "The Rising Badge restored your\nWaterfall and Dive clearances." },
@@ -1355,6 +1399,26 @@ void vol3_act3_sync_hms(GameData *gameData, bool announce)
             (void)BagSave_AddItem(bag, kSpecs[i].item, 1u, HEAPID_GAME_EVENT);
             if (announce && !first_load && stage < VOL3_STAGE_TRUE_ENDING && kSpecs[i].title != NULL) {
                 vol3_ui_queue_announcement(SEQ_ME_KEYITEM, kSpecs[i].title, kSpecs[i].body);
+            }
+        }
+    }
+
+    if (!in_bw1 && !key_unchanged) {
+        uint8_t check_mask = first_load ? bmask : (uint8_t)(bmask & (uint8_t)~prev_bmask);
+        for (u32 i = 0u; i < 8u; ++i) {
+            uint8_t bit = kJohtoMegaRewards[i].badge_bit;
+            u16 item_id = kJohtoMegaRewards[i].item_id;
+            if ((check_mask & (1u << bit)) != 0u && BagSave_GetExistingItemCount(bag, item_id) == 0u) {
+                if (BagSave_AddItem(bag, item_id, 1u, HEAPID_GAME_EVENT)) {
+                    if (announce && !first_load) {
+                        vol3_ui_queue_announcement(
+                            SEQ_ME_ITEM,
+                            kJohtoMegaRewards[i].title,
+                            kJohtoMegaRewards[i].body);
+                    }
+                    NitroPort_Log("[vol3] Act III Johto Badge bit %u awarded Mega Stone item %u\n",
+                                  (unsigned)bit, (unsigned)item_id);
+                }
             }
         }
     }

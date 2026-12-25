@@ -50,52 +50,14 @@ export const ACT_THREE_CHAPTERS: ReadonlyArray<ActThreeIndexItem> = [
     chNum: '02',
     code: 'III-02',
     shortLabel: 'J2',
-    title: 'Cianwood & Chuck',
-    capLabel: 'Cap 24',
-    accent: '#ea580c',
-    guidance:
-      'Cross from Olivine Harbor to Cianwood City, meet Colress on the beach, and defeat Chuck to restore HM02 Fly.',
-    stops: [
-      { id: 'v3-a3-zone-1024', label: 'Olivine City', isBoss: false },
-      { id: 'v3-a3-zone-1061', label: 'Route 40', isBoss: false },
-      { id: 'v3-a3-zone-1080', label: 'Route 41', isBoss: false },
-      { id: 'v3-a3-zone-1079', label: 'Cianwood City', isBoss: false },
-      { id: 'v3-a3-zone-1246', label: 'Route 47', isBoss: false },
-      { id: 'v3-a3-zone-1247', label: 'Cliff Cave', isBoss: false },
-      { id: 'v3-a3-zone-1228', label: 'Route 48', isBoss: false },
-      { id: 'v3-a3-zone-1250', label: 'Whirl Islands', isBoss: false },
-      { id: 'v3-a3-zone-1087', label: 'Cianwood City Gym', isBoss: false },
-      { id: 'v3-a3-boss-chuck', label: 'Chuck', isBoss: true },
-    ],
-  },
-  {
-    id: 'v3-a3-3',
-    chNum: '03',
-    code: 'III-03',
-    shortLabel: 'J3',
-    title: 'Olivine & Jasmine',
-    capLabel: 'Cap 29',
-    accent: '#64748b',
-    guidance:
-      'Scout Route 39 and Moomoo Farm, deliver the SecretPotion at Glitter Lighthouse, defeat Jasmine, and spot N heading north in Olivine Plaza.',
-    stops: [
-      { id: 'v3-a3-zone-1046', label: 'Route 39', isBoss: false },
-      { id: 'v3-a3-zone-1062', label: 'Olivine Lighthouse', isBoss: false },
-      { id: 'v3-a3-zone-1076', label: 'Olivine City Gym', isBoss: false },
-      { id: 'v3-a3-boss-jasmine', label: 'Jasmine', isBoss: true },
-    ],
-  },
-  {
-    id: 'v3-a3-4',
-    chNum: '04',
-    code: 'III-04',
-    shortLabel: 'J4',
     title: 'Ecruteak & Morty',
-    capLabel: 'Cap 34',
+    capLabel: 'Cap 24',
     accent: '#7c3aed',
     guidance:
-      'Cross Route 38 into Ecruteak, rendezvous with N inside Burned Tower 1F, and defeat Morty for the Fog Badge to restore HM03 Surf.',
+      'Head north from Olivine across Routes 39 and 38 into Ecruteak, meet N inside Burned Tower 1F, and defeat Morty for Sablenite and HM03 Surf.',
     stops: [
+      { id: 'v3-a3-zone-1024', label: 'Olivine City', isBoss: false },
+      { id: 'v3-a3-zone-1046', label: 'Route 39', isBoss: false },
       { id: 'v3-a3-zone-1045', label: 'Route 38', isBoss: false },
       { id: 'v3-a3-zone-1044', label: 'Ecruteak City', isBoss: false },
       { id: 'v3-a3-zone-1092', label: 'Burned Tower 1F', isBoss: false },
@@ -103,6 +65,44 @@ export const ACT_THREE_CHAPTERS: ReadonlyArray<ActThreeIndexItem> = [
       { id: 'v3-a3-zone-1043', label: 'Route 37', isBoss: false },
       { id: 'v3-a3-zone-1098', label: 'Ecruteak City Gym', isBoss: false },
       { id: 'v3-a3-boss-morty', label: 'Morty', isBoss: true },
+    ],
+  },
+  {
+    id: 'v3-a3-3',
+    chNum: '03',
+    code: 'III-03',
+    shortLabel: 'J3',
+    title: 'Cianwood & Chuck',
+    capLabel: 'Cap 29',
+    accent: '#ea580c',
+    guidance:
+      'Surf west across Routes 40 and 41 to Cianwood City, meet Colress on the beach, and defeat Chuck for Heracronite and HM02 Fly.',
+    stops: [
+      { id: 'v3-a3-zone-1061', label: 'Route 40', isBoss: false },
+      { id: 'v3-a3-zone-1080', label: 'Route 41', isBoss: false },
+      { id: 'v3-a3-zone-1079', label: 'Cianwood City', isBoss: false },
+      { id: 'v3-a3-zone-1246', label: 'Route 47', isBoss: false },
+      { id: 'v3-a3-zone-1247', label: 'Cliff Cave', isBoss: false },
+      { id: 'v3-a3-zone-1228', label: 'Route 48', isBoss: false },
+      { id: 'v3-a3-zone-1087', label: 'Cianwood City Gym', isBoss: false },
+      { id: 'v3-a3-boss-chuck', label: 'Chuck', isBoss: true },
+    ],
+  },
+  {
+    id: 'v3-a3-4',
+    chNum: '04',
+    code: 'III-04',
+    shortLabel: 'J4',
+    title: 'Olivine & Jasmine',
+    capLabel: 'Cap 34',
+    accent: '#64748b',
+    guidance:
+      'Explore Whirl Islands, deliver the SecretPotion at Glitter Lighthouse, defeat Jasmine for Steelixite, and spot N heading east toward Violet.',
+    stops: [
+      { id: 'v3-a3-zone-1250', label: 'Whirl Islands', isBoss: false },
+      { id: 'v3-a3-zone-1062', label: 'Olivine Lighthouse', isBoss: false },
+      { id: 'v3-a3-zone-1076', label: 'Olivine City Gym', isBoss: false },
+      { id: 'v3-a3-boss-jasmine', label: 'Jasmine', isBoss: true },
     ],
   },
   {
@@ -243,6 +243,27 @@ const ACT_THREE_ANCHOR_OWNER: ReadonlyMap<string, string> = new Map(
     ...chapter.stops.map((stop) => [stop.id, chapter.id] as const),
   ]),
 );
+
+const ACT_THREE_ZONE_ANCHOR: ReadonlyMap<string, { readonly id: string; readonly chapter: string }> = new Map(
+  ACT_THREE_CHAPTERS.flatMap((chapter) =>
+    chapter.stops
+      .filter((stop) => stop.id.startsWith('v3-a3-zone-'))
+      .map((stop) => [stop.id.slice('v3-a3-'.length), { id: stop.id, chapter: chapter.id }] as const),
+  ),
+);
+
+export function resolveActThreeZoneAnchor(zoneId: string, activeChapterId?: string): string | undefined {
+  const hit = ACT_THREE_ZONE_ANCHOR.get(zoneId);
+  if (!hit) {
+    return undefined;
+  }
+  // Johto chapters (v3-a3-2..9) replace Vol. II's ch-11/ch-12 in Vol. III, so Johto zone-* always maps to Act III.
+  // Eastern Unova prologue zones (v3-a3-1) also exist in Act II (ch-1..ch-10), so remap them only from Act III pages.
+  if (hit.chapter !== 'v3-a3-1' || activeChapterId?.startsWith('v3-a3-')) {
+    return hit.id;
+  }
+  return undefined;
+}
 
 export function actThreeTargetForAnchor(id: string): { chapter: string; block?: number } | undefined {
   if (!id.startsWith('v3-a3-')) {

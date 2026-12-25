@@ -9,6 +9,7 @@ import { binary, json } from './requests';
 import { normalizeKey, esc } from './text-utils';
 import { isElement, isTextNode } from './dom-guards';
 import rawMeta from '../generated/meta.json';
+import { VOL3_RETILED_MAP_KEYS } from './vol3-retiled-maps';
 import abilitycapsule from '../assets/items/abilitycapsule.svg';
 import abilitypatch from '../assets/items/abilitypatch.svg';
 import assaultvest from '../assets/items/assaultvest.svg';
@@ -392,10 +393,27 @@ export function getSpriteNetworkUrl(grp: 'mon' | 'shiny' | 'tr' | 'items', key: 
   return s ? `${BASE}${grp}/${s}.webp` : '';
 }
 
-export function getMapImg(k: string | number): string {
+export function resolveMapAssetKey(k: string | number, edition?: 'vol2' | 'vol3'): string {
   const s = String(k || '');
+  if (!s) {
+    return '';
+  }
+  const activeEdition =
+    edition ??
+    (typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3' ? 'vol3' : 'vol2');
+  if (activeEdition === 'vol3' && VOL3_RETILED_MAP_KEYS.has(s)) {
+    const retiled = `v3_${s}`;
+    if (MAP_KEY_SET.has(retiled)) {
+      return retiled;
+    }
+  }
+  return s;
+}
 
-  return MAP_KEY_SET.has(s) ? `${BASE}maps/${s}.webp` : '';
+export function getMapImg(k: string | number, edition?: 'vol2' | 'vol3'): string {
+  const assetKey = resolveMapAssetKey(k, edition);
+
+  return MAP_KEY_SET.has(assetKey) ? `${BASE}maps/${assetKey}.webp` : '';
 }
 
 // Keep a bounded adaptive ring of pre-decoded 3D map Images so Safari keeps them hot in GPU/RAM
@@ -419,8 +437,8 @@ function _getMaxDecodedMaps(): number {
   return 20;
 }
 
-export function preloadMapImg(k: string | number): void {
-  const s = String(k || '');
+export function preloadMapImg(k: string | number, edition?: 'vol2' | 'vol3'): void {
+  const s = resolveMapAssetKey(k, edition);
 
   if (!s || !MAP_KEY_SET.has(s) || _preloadedMapKeys.has(s)) {
     return;

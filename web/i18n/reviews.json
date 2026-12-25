@@ -6329,6 +6329,32 @@
       "targetHash": "612984a00400165e5ab3cd47a8fa80afede4581603fd23534164f22b4e27d8dc"
     }
   },
+  "text/1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134",
+      "status": "approved",
+      "targetHash": "01c02decae69322b416c268981457d0912419a8043fa691b6d1b67ee7bf35be6"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134",
+      "status": "approved",
+      "targetHash": "c69e7344ad3733c5ca5fd2dc97c46f026d94f0aa12b038a54954b7b3159ace6c"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134",
+      "status": "approved",
+      "targetHash": "b19fbce5e4bc2fe62ccf7b96f67d108fedd212f462f1eb08a55c0b8a155e50de"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134",
+      "status": "approved",
+      "targetHash": "b5d1633e5620ac22e43bb1322942b567b81e76c33283b2b11b726a6c29037e98"
+    }
+  },
   "text/14736a2eb9f4159f4b6b86f192c3c222243fd9659aadf2ecc0139e3d72bed85c": {
     "es": {
       "reviewer": "Antigravity",

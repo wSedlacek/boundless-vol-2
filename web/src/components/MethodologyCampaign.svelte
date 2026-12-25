@@ -21,7 +21,7 @@
       key: 'vol3',
       label: 'Vol. III · 3-Act curve',
       caption:
-        'Vol. III runs all three main stories back-to-back: Act I (BW1 Unova, 15 to 58, storing Hilbert’s team safely across the timeskip), Act II (BW2 Unova, 13 to 57 through Giant Chasm’s Fracture, temporarily locking Rosa’s team away), and Act III (fresh-start Eastern Unova Prologue at 18 and Olivine-first Johto from Chuck 24 through Clair 59 and Return #1 at 62), before unlocking Post Game (Iris 67, Alder 75, Lance 86, and Red 95).',
+        'Vol. III runs all three main stories back-to-back: Act I (BW1 Unova, 15 to 58, storing Hilbert’s team safely across the timeskip), Act II (BW2 Unova, 13 to 57 through Giant Chasm’s Fracture, temporarily locking Rosa’s team away), and Act III (fresh-start Eastern Unova Prologue at 18 and Mainland-first Johto from Morty 24 through Clair 59 and Return #1 at 62), before unlocking Post Game (Iris 67, Alder 75, Lance 86, and Red 95).',
     },
   ] as const;
 
@@ -34,9 +34,9 @@
     .map((s) => ({ name: s.name, cap: s.cap, act: 'act2' as const, pinnacle: s.name === 'Ghetsis' }));
   const act3TriStops = [
     { name: 'Prologue', cap: 18, act: 'act3' as const, pinnacle: false },
-    { name: 'Chuck', cap: 24, act: 'act3' as const, pinnacle: false },
-    { name: 'Jasmine', cap: 29, act: 'act3' as const, pinnacle: false },
-    { name: 'Morty', cap: 34, act: 'act3' as const, pinnacle: false },
+    { name: 'Morty', cap: 24, act: 'act3' as const, pinnacle: false },
+    { name: 'Chuck', cap: 29, act: 'act3' as const, pinnacle: false },
+    { name: 'Jasmine', cap: 34, act: 'act3' as const, pinnacle: false },
     { name: 'Falkner', cap: 39, act: 'act3' as const, pinnacle: false },
     { name: 'Bugsy', cap: 44, act: 'act3' as const, pinnacle: false },
     { name: 'Whitney', cap: 49, act: 'act3' as const, pinnacle: false },
@@ -366,7 +366,7 @@
           viewBox="0 0 {chartW} {chartH}"
           class="h-auto w-full min-w-[560px]"
           role="img"
-          aria-label="Vol. III 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, timeskip fresh start, Act II Black 2 Unova from Cheren at 13 to Giant Chasm at 57, Act III Johto from Prologue at 18 and Chuck at 24 to Return #1 at 62, and Post Game from Iris at 67 to Red at 95."
+          aria-label="Vol. III 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, timeskip fresh start, Act II Black 2 Unova from Cheren at 13 to Giant Chasm at 57, Act III Johto from Prologue at 18 and Morty at 24 to Return #1 at 62, and Post Game from Iris at 67 to Red at 95."
         >
           {@render gridlines([0, 20, 40, 60, 80, 100], yLevel)}
 

@@ -167,7 +167,7 @@ export const LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   },
 ];
 
-/** Vol. 3 Act III (Fresh-Start Eastern Unova Prologue, Olivine-First Johto & Convergence) caps. */
+/** Vol. 3 Act III (Fresh-Start Eastern Unova Prologue, Mainland-First Johto & Convergence) caps. */
 export const VOL3_ACT3_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   {
     id: 'v3-prologue',
@@ -179,27 +179,27 @@ export const VOL3_ACT3_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
     challengeAce: 20,
   },
   {
-    id: 'v3-chuck',
+    id: 'v3-morty',
     region: 'Johto',
-    label: 'Chuck (Cianwood)',
+    label: 'Morty (Ecruteak)',
     normal: 24,
     challenge: 24,
     normalAce: 25,
     challengeAce: 26,
   },
   {
-    id: 'v3-jasmine',
+    id: 'v3-chuck',
     region: 'Johto',
-    label: 'Jasmine (Olivine)',
+    label: 'Chuck (Cianwood)',
     normal: 29,
     challenge: 29,
     normalAce: 30,
     challengeAce: 31,
   },
   {
-    id: 'v3-morty',
+    id: 'v3-jasmine',
     region: 'Johto',
-    label: 'Morty (Ecruteak)',
+    label: 'Jasmine (Olivine)',
     normal: 34,
     challenge: 34,
     normalAce: 35,
@@ -399,7 +399,7 @@ export function campaignCaps(
     return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-iris') };
   }
   if (laterIndex >= 10 && laterIndex <= 17) {
-    // Johto badge stages 0..7 map to Chuck (1) .. Clair (8) inside VOL3_ACT3_LEVEL_CAP_ROWS
+    // Johto badge stages 0..7 map to Morty (1) .. Clair (8) inside VOL3_ACT3_LEVEL_CAP_ROWS
     return { rows: trilogyCaps, index: act3Offset + 1 + (laterIndex - 10) };
   }
   if (laterIndex === 18) {

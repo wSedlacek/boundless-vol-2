@@ -47,21 +47,21 @@
       ? [
           {
             id: 'pg-act2',
-            eyebrow: 'Unova · Present Era',
+            eyebrow: 'Unova · Black & White 2',
             title: 'League & Rematches',
             tone: '#339aca',
             links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'II'),
           },
           {
             id: 'pg-act1',
-            eyebrow: 'Unova · Two Years Earlier',
+            eyebrow: 'Unova · Black & White',
             title: 'Eastern Unova & Alder',
             tone: '#e66a54',
             links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'I'),
           },
           {
             id: 'pg-act3',
-            eyebrow: 'Johto & Kanto Border',
+            eyebrow: 'Johto · HeartGold & SoulSilver',
             title: 'Indigo Plateau & Mt. Silver',
             tone: '#da981d',
             links: stops.filter((s) => isPostgame(s.sec) && chapterAct(s.sec) === 'III'),

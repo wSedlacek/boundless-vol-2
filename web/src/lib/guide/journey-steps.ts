@@ -116,11 +116,22 @@ export function journeySteps(edition: GuideEdition): ParsedMilestone[] {
     const act1Story = actOneSteps.slice(0, ACT_ONE_STORY_CHAPTERS.length);
     const act1Postgame = actOneSteps.slice(ACT_ONE_STORY_CHAPTERS.length);
     const act2Story = baseSteps.filter((step) => !isPostgame(step.sec) && step.sec !== 'ch-11' && step.sec !== 'ch-12');
+    const ACT3_JOURNEY_BOSS: Readonly<Record<string, string>> = {
+      'v3-a3-1': 'v3a3_1330',
+      'v3-a3-2': 'morty',
+      'v3-a3-3': 'chuck',
+      'v3-a3-4': 'jasmine',
+      'v3-a3-5': 'falkner',
+      'v3-a3-6': 'bugsy',
+      'v3-a3-7': 'whitney',
+      'v3-a3-8': 'pryce',
+      'v3-a3-9': 'clair',
+    };
     const act3Story: ParsedMilestone[] = ACT_THREE_CHAPTERS.map((chapter) => ({
       sec: chapter.id,
       className: 'j-step',
       fallbackSec: undefined,
-      boss: undefined,
+      boss: ACT3_JOURNEY_BOSS[chapter.id],
       color: chapter.accent,
       title: chapter.title,
       tip: chapter.title,

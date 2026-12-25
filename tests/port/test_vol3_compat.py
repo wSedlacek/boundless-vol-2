@@ -1495,7 +1495,7 @@ static void run_act3_to_true_ending(
         assert(vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_WHITE2);
     }
 
-    /* Act III progressive HM lockdown & Johto Badge restoration policy */
+    /* Act III Option A Mainland-First progressive HM lockdown & Johto Badge restoration policy */
     /* Act I & Act II & True Ending: all 6 HMs unrestricted */
     for (uint16_t hm = 420u; hm <= 425u; ++hm) {
         assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT1, true, hm, 0u));
@@ -1504,18 +1504,53 @@ static void run_act3_to_true_ending(
         /* Act III start with 0 Johto Badges: ALL 6 HMs blocked */
         assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, hm, 0u));
     }
-    /* Chuck Storm (bit 4) -> HM02 Fly (421) only */
+    /* Gym #1 Morty (Fog, bit 3) -> HM03 Surf (422) only */
+    assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 422u, (1u << 3)));
+    assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 421u, (1u << 3)));
+    /* Gym #2 Chuck (Storm, bit 4) -> HM02 Fly (421) only */
     assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 421u, (1u << 4)));
     assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 422u, (1u << 4)));
-    /* Morty Fog (bit 3) -> HM03 Surf (422) */
-    assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 422u, (1u << 3)));
-    /* Falkner Zephyr (bit 0) -> HM04 Strength (423) */
+    /* Gym #3 Jasmine (Mineral, bit 5) -> no HM */
+    for (uint16_t hm = 420u; hm <= 425u; ++hm) {
+        assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, hm, (1u << 5)));
+    }
+    /* Gym #4 Falkner (Zephyr, bit 0) -> HM04 Strength (423) only */
     assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 423u, (1u << 0)));
-    /* Bugsy Hive (bit 1) -> HM01 Cut (420) */
+    assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 420u, (1u << 0)));
+    /* Gym #5 Bugsy (Hive, bit 1) -> HM01 Cut (420) only */
     assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 420u, (1u << 1)));
-    /* Clair Rising (bit 7) -> HM05 Waterfall (424) + HM06 Dive (425) */
+    assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 423u, (1u << 1)));
+    /* Gym #6 Whitney (Plain, bit 2) & Gym #7 Pryce (Glacier, bit 6) -> no HM */
+    for (uint16_t hm = 420u; hm <= 425u; ++hm) {
+        assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, hm, (1u << 2)));
+        assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, hm, (1u << 6)));
+    }
+    /* Gym #8 Clair (Rising, bit 7) -> HM05 Waterfall (424) + HM06 Dive (425) */
     assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 424u, (1u << 7)));
     assert(vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 425u, (1u << 7)));
+    assert(!vol3_act3_hm_allowed_core(VOL3_STAGE_ACT3_JOHTO, false, 422u, (1u << 7)));
+
+    /* Act III Johto Gym Mega Stone rewards: exact verified ROM item IDs with zero duplicates */
+    {
+        extern uint16_t vol3_act3_johto_badge_mega_stone(uint8_t badge_bit);
+        assert(vol3_act3_johto_badge_mega_stone(3u) == 671u); /* Morty   -> Sablenite */
+        assert(vol3_act3_johto_badge_mega_stone(4u) == 663u); /* Chuck   -> Heracronite */
+        assert(vol3_act3_johto_badge_mega_stone(5u) == 678u); /* Jasmine -> Steelixite */
+        assert(vol3_act3_johto_badge_mega_stone(0u) == 679u); /* Falkner -> Pidgeotite */
+        assert(vol3_act3_johto_badge_mega_stone(1u) == 725u); /* Bugsy   -> Golisopite */
+        assert(vol3_act3_johto_badge_mega_stone(2u) == 683u); /* Whitney -> Lopunnite */
+        assert(vol3_act3_johto_badge_mega_stone(6u) == 657u); /* Pryce   -> Abomasite */
+        assert(vol3_act3_johto_badge_mega_stone(7u) == 659u); /* Clair   -> Gyaradosite */
+        assert(vol3_act3_johto_badge_mega_stone(8u) == 0u);
+        uint16_t stones[8];
+        for (uint8_t b = 0u; b < 8u; ++b) {
+            stones[b] = vol3_act3_johto_badge_mega_stone(b);
+            assert(stones[b] != 0u);
+            for (uint8_t prev = 0u; prev < b; ++prev) {
+                assert(stones[b] != stones[prev]);
+            }
+        }
+    }
     assert(read_vwork(VOL3_WORK_IDEOLOGY_CHOICE) == VOL3_IDEOLOGY_NEGATED);
     assert(vol3_reunited());
 }
@@ -1699,7 +1734,7 @@ int main(void) {
         self.assertEqual(len(tr["bw1_level_caps"]), 9)
         self.assertEqual(tr["bw1_level_caps"], sorted(tr["bw1_level_caps"]))
         self.assertGreaterEqual(len(tr["boss_overrides"]), 56)
-        self.assertEqual(len(jh["routes"]), 62)
+        self.assertEqual(len(jh["routes"]), 63)
         self.assertEqual(len(jh["boss_escalations"]), 20)
 
 

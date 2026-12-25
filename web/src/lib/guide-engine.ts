@@ -596,6 +596,7 @@ export function mountGuideEngine(): void {
     claimGiftChoice: preferences.claimGiftChoice,
     hydrateGiftChoices: preferences.hydrateGiftChoices,
     mountGuideCard(root: HTMLElement) {
+      atlas.insertGymLayouts(root);
       atlas.upgradeAtlasChrome(root);
       tracker.syncTrkRoot(root);
       virtualizer.observeLazyImgs(root);

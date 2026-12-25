@@ -1133,6 +1133,10 @@ BW2_PROP_MAX_RESOURCE_ID = 511
 # HGSS animation-only particle meshes (`wind` in New Bark, `hw_kemuri` chimney smoke in Azalea)
 # that have no BCA animation when placed as static BW2 props.
 SKIP_STATIC_BLD_MODEL_IDS: frozenset[int] = frozenset({28, 100})
+# Full static building shells whose Base BB2 `sec2` prop at the same `(x, z)` is only
+# a small animated sub-part (Mart signboard, Lighthouse beacon halo, or Cafe front door)
+# because Base BB2 baked the building body into its terrain BMD0.
+ALWAYS_INJECT_STATIC_BLD_MODEL_IDS: frozenset[int] = frozenset({1, 39, 63, 110, 118})
 
 _TEX0_HEADER = struct.Struct("<4sIIHHHHIIHHHHIIIHHHHI")
 _NITRO_TEX_BITS: dict[int, int] = {1: 8, 2: 2, 3: 4, 4: 8, 5: 2, 6: 8, 7: 16}
@@ -1835,6 +1839,7 @@ def filter_new_hgss_blds(
     *,
     tol: float = 0.35,
     skip_model_ids: frozenset[int] = SKIP_STATIC_BLD_MODEL_IDS,
+    always_inject_model_ids: frozenset[int] = ALWAYS_INJECT_STATIC_BLD_MODEL_IDS,
 ) -> list[BldRecord]:
     """Filter HGSS `.bld` records to static buildings not already covered by Base BB2 `sec2` props.
 
@@ -1845,6 +1850,9 @@ def filter_new_hgss_blds(
     out: list[BldRecord] = []
     for rec in bld_records:
         if rec.model_id in skip_model_ids:
+            continue
+        if rec.model_id in always_inject_model_ids:
+            out.append(rec)
             continue
         gx = chunk_cx * CHUNK_TILES + rec.x
         gz = chunk_cy * CHUNK_TILES + rec.z

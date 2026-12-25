@@ -20,6 +20,7 @@ import {
   trainerStats,
 } from './vol3-walkthrough';
 import { vol3AdjustedLevel } from './level-caps-data';
+import { ACT3_BOSS_BY_TID } from './vol3-sync';
 import type { Vol3BossMon, Vol3BossRoster, Vol3ExtraBoss, Vol3GymBoss } from './vol3-walkthrough';
 import type { Vol3Act3BossData, Vol3Act3BossMeta } from './vol3-act3';
 
@@ -235,9 +236,11 @@ export function mountAct3Battle(host: HTMLElement, meta: Vol3Act3BossMeta, data:
   const input = document.createElement('input');
   input.className = 'trk-cb';
   input.type = 'checkbox';
+  const syncEntry = ACT3_BOSS_BY_TID.get(data.tid);
   const key = 'boss:v3a3_' + data.tid;
+  const canonicalKey = syncEntry?.canonicalSlug ? 'boss:' + syncEntry.canonicalSlug : '';
   input.dataset['trk'] = key;
-  input.checked = !!TRK[key];
+  input.checked = Boolean(TRK[key] || (canonicalKey && TRK[canonicalKey]));
   label.append(input);
   card.append(label);
   const ctx = _editorialScoutingCtx(false, diff);
@@ -245,7 +248,8 @@ export function mountAct3Battle(host: HTMLElement, meta: Vol3Act3BossMeta, data:
   const normalMons = buildAct3RosterMons(data.mons, 'normal', data.tid);
   const easyMons = buildAct3RosterMons(data.mons, 'easy', data.tid);
   const chalSource = data.challengeMons ?? data.mons;
-  const challengeMons = buildAct3RosterMons(chalSource, 'challenge', data.tid);
+  const chalTid = data.chalTid ?? data.tid;
+  const challengeMons = buildAct3RosterMons(chalSource, 'challenge', chalTid);
 
   if (data.kind === 'gym' || data.tid === 1249 || data.tid === 1207) {
     card.className = 'boss-spread milestone-page';
@@ -253,8 +257,9 @@ export function mountAct3Battle(host: HTMLElement, meta: Vol3Act3BossMeta, data:
     renderBossSpreadV2(
       card,
       {
+        rosterAdvice: true,
         bossId: meta.anchorId,
-        bossSlug: meta.anchorId,
+        bossSlug: syncEntry?.canonicalSlug ?? meta.anchorId,
         name: meta.displayName,
         subtitle: meta.location,
         location: meta.location,
@@ -264,17 +269,17 @@ export function mountAct3Battle(host: HTMLElement, meta: Vol3Act3BossMeta, data:
         gymAccent: meta.gymAccent,
         trainerSlug: meta.trainerSlug,
         primaryTid: String(data.tid),
-        chalTid: '',
+        chalTid: data.chalTid ? String(data.chalTid) : '',
         easyTid: '',
         normalCap: data.cap,
         challengeCap: data.cap,
         easyCap: 0,
         rewardHtml: esc(meta.rewardText ?? ''),
-        quote: '',
+        quote: meta.quote ?? '',
         storyDeckHtml: esc(meta.storyDeck),
         storyExtraHtml: esc(meta.tip),
-        arenaBriefHtml: '',
-        dossierFullHtml: '',
+        arenaBriefHtml: esc(meta.arenaBrief ?? ''),
+        dossierFullHtml: meta.dossierLore ? `<p>${esc(meta.dossierLore)}</p>` : '',
         plans: [],
         domRosters: rosters,
         hydratedRosters: rosters,
@@ -297,7 +302,7 @@ export function mountAct3Battle(host: HTMLElement, meta: Vol3Act3BossMeta, data:
         kickerSub: meta.location,
         subtitle: meta.location,
         storyHtml: esc(meta.storyDeck),
-        bulletTexts: [],
+        bulletTexts: meta.quote ? [meta.quote] : [],
         tipText: meta.tip,
         winCondition: '',
         trainerSlugs: [meta.trainerSlug],

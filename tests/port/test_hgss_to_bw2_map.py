@@ -1022,6 +1022,13 @@ class TestHgssToBw2Map(unittest.TestCase):
         kept = conv.filter_new_hgss_blds([door_border, wind_fx, house], 4, 3, bb2_global)
         self.assertEqual([r.model_id for r in kept], [21])
 
+        # Static buildings whose Base BB2 sec2 prop at the same (x, z) is only a sign/beacon/door
+        # (Poké Marts 1/39/63, Glitter Lighthouse 110, Olivine Café 118) must NEVER be dropped.
+        for bld_id in (1, 39, 63, 110, 118):
+            rec_bld = conv.BldRecord(bld_id, 0.5, 1.0, 17.61, 0, 0, 0, 1.0, 1.0, 1.0)
+            kept_bld = conv.filter_new_hgss_blds([rec_bld], 4, 3, bb2_global)
+            self.assertEqual([r.model_id for r in kept_bld], [bld_id])
+
     def test_apply_heartfelt_4slot_seasonal_and_building_injection(self) -> None:
         import json
         import ndspy.narc  # type: ignore[import-untyped]

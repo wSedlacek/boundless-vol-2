@@ -50,8 +50,8 @@ def check_ecology(files, routes):
         raise ValueError('Excessive Unova overlap')
     if len(east - b - c) < 20:
         raise ValueError('Too few eastern opening species unique to Act I')
-    if not {427, 428}.isdisjoint(b | c) or 427 not in species([BASE + 77], True):
-        raise ValueError('Buneary must remain an Act I recruit')
+    if not {427, 428}.isdisjoint(b) or 427 not in species([BASE + 77], True):
+        raise ValueError('Buneary must remain an Act I Unova recruit (and may pair with Whitney Lopunnite in Act III Johto)')
     return dict(wild=[len(a), len(b), len(c)], exclusive=[len(a-b-c), len(b-a-c), len(c-a-b)],
                 union=len(a | b | c), shared=len(a & b & c))
 

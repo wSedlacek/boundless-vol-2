@@ -783,7 +783,7 @@
       "order": 19,
       "act": "act3",
       "scene_mode": "new",
-      "title": "Olivine Harbor: Dark Lighthouse & Cianwood Boat",
+      "title": "Olivine Harbor: Dark Lighthouse & Road to Ecruteak",
       "era": "bw2",
       "zone_id": 1025,
       "vol3_zone_id": 1025,
@@ -795,10 +795,11 @@
       "cast": [
         "rosa",
         "n",
+        "morty",
         "chuck",
         "jasmine"
       ],
-      "stage_notes": "Olivine Harbor (z=1025), Olivine City dock (z=1024), and Cianwood beach (z=1079). Olivine's lighthouse is dark with sick Amphy; N and Rosa split up to search Johto, and a harbor sailor ferries Rosa across to Cianwood City for Gym #1 (Chuck, Cap 24) before Surf is unlocked.",
+      "stage_notes": "Olivine Harbor (z=1025). Olivine's lighthouse is dark with sick Amphy and the western sea route to Cianwood is cut off until Surf clearance returns; Route 39 opens immediately so Rosa walks north through Route 39 and Route 38 to Ecruteak City for Gym #1 (Morty, Cap 24, restoring HM03 Surf) with 0 HMs.",
       "offscreen_before": [
         {
           "character": "n",
@@ -810,63 +811,14 @@
         }
       ],
       "required_outcomes": [
-        "Establish Stalled Johto (dark lighthouse, missing Johto champion) and split up with N to search Johto.",
-        "Unlock the Olivine-Cianwood boat shuttle for Gym #1 Chuck (Cap 24) and Gym #2 Jasmine (Cap 29)."
+        "Establish Stalled Johto (dark lighthouse, cut-off western sea crossing) and split up with N to head north to Ecruteak City (Gym #1 Morty, Cap 24, restoring HM03 Surf)."
       ],
       "foreshadowing": [],
-      "implemented_in": "tools/vol3/story_scripts.py::patch_olivine_harbor_clue + tools/vol3/story_johto_siege.py::patch_olivine_cianwood_boat"
-    },
-    {
-      "id": "S3-04A",
-      "act": "act3",
-      "scene_mode": "new",
-      "title": "Cianwood Beach: Colress's Seaward Scan",
-      "era": "bw2",
-      "zone_id": 1079,
-      "vol3_zone_id": 1079,
-      "location_name": "Cianwood City",
-      "cast": [
-        "rosa",
-        "colress"
-      ],
-      "stage_notes": "Colress scans the seaward distortion off Cianwood Beach and notes Neo Plasma hardware trading hands with Team Rocket.",
-      "offscreen_before": {},
-      "required_outcomes": [
-        "Set VOL3_FLAG_CIANWOOD_COLRESS_SEEN"
-      ],
-      "foreshadowing": [
-        "Neo Plasma and Team Rocket hardware exchange"
-      ],
-      "implemented_in": "tools/vol3/story_act3_expansion.py",
-      "order": 20
-    },
-    {
-      "id": "S3-04B",
-      "act": "act3",
-      "scene_mode": "new",
-      "title": "Olivine City Plaza: N Crossing North",
-      "era": "bw2",
-      "zone_id": 1024,
-      "vol3_zone_id": 1024,
-      "location_name": "Olivine City",
-      "cast": [
-        "rosa",
-        "n"
-      ],
-      "stage_notes": "After the Storm Badge, N crosses Olivine Plaza heading inland toward Ecruteak and Violet.",
-      "offscreen_before": {},
-      "required_outcomes": [
-        "Set VOL3_FLAG_OLIVINE_PLAZA_N_SEEN"
-      ],
-      "foreshadowing": [
-        "N is actively searching northern Johto in parallel with Rosa"
-      ],
-      "implemented_in": "tools/vol3/story_act3_expansion.py",
-      "order": 21
+      "implemented_in": "tools/vol3/story_scripts.py::patch_olivine_harbor_clue"
     },
     {
       "id": "S3-05",
-      "order": 22,
+      "order": 20,
       "act": "act3",
       "scene_mode": "new",
       "title": "Ecruteak City & Burned Tower 1F: N Rendezvous",
@@ -884,7 +836,7 @@
         "eusine",
         "morty"
       ],
-      "stage_notes": "Ecruteak City and Burned Tower 1F (z=1092). Gym #3 Morty (Cap 34) struggles with stalled Ho-Oh rites while N shares new leads pointing toward Violet, Azalea, and Goldenrod.",
+      "stage_notes": "Ecruteak City and Burned Tower 1F (z=1092). Gym #1 Morty (Cap 24, restoring HM03 Surf) struggles with stalled Ho-Oh rites while N shares new leads pointing toward Violet, Azalea, and Goldenrod.",
       "offscreen_before": [
         {
           "character": "hilbert",
@@ -896,10 +848,58 @@
         }
       ],
       "required_outcomes": [
-        "Update N's search trail across central Johto around Gym #3 Morty (Cap 34)."
+        "Update N's search trail across central Johto around Gym #1 Morty (Cap 24, restoring HM03 Surf)."
       ],
       "foreshadowing": [],
       "implemented_in": "tools/vol3/story_scripts.py::patch_ecruteak_and_burned_tower_clue"
+    },
+    {
+      "id": "S3-04A",
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Cianwood Beach: Colress's Seaward Scan",
+      "era": "bw2",
+      "zone_id": 1079,
+      "vol3_zone_id": 1079,
+      "location_name": "Cianwood City",
+      "cast": [
+        "rosa",
+        "colress"
+      ],
+      "stage_notes": "After Morty restores HM03 Surf, Rosa surfs across the strait to Cianwood (Gym #2 Chuck, Cap 29, restoring HM02 Fly), where Colress scans the seaward distortion off Cianwood Beach and notes Neo Plasma hardware trading hands with Team Rocket.",
+      "offscreen_before": {},
+      "required_outcomes": [
+        "Set VOL3_FLAG_CIANWOOD_COLRESS_SEEN"
+      ],
+      "foreshadowing": [
+        "Neo Plasma and Team Rocket hardware exchange"
+      ],
+      "implemented_in": "tools/vol3/story_act3_expansion.py",
+      "order": 21
+    },
+    {
+      "id": "S3-04B",
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Olivine City Plaza: N Crossing North",
+      "era": "bw2",
+      "zone_id": 1024,
+      "vol3_zone_id": 1024,
+      "location_name": "Olivine City",
+      "cast": [
+        "rosa",
+        "n"
+      ],
+      "stage_notes": "After earning Jasmine's Mineral Badge (Gym #3, Cap 34) and relighting Olivine Lighthouse, N meets Rosa in Olivine Plaza as she heads east past Ecruteak toward Violet City.",
+      "offscreen_before": {},
+      "required_outcomes": [
+        "Set VOL3_FLAG_OLIVINE_PLAZA_N_SEEN"
+      ],
+      "foreshadowing": [
+        "N is actively searching eastern Johto toward Violet City in parallel with Rosa"
+      ],
+      "implemented_in": "tools/vol3/story_act3_expansion.py",
+      "order": 22
     },
     {
       "id": "S3-05B",

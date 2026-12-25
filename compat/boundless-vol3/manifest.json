@@ -123,6 +123,10 @@
     {
       "src": "src/vol3_dragon_branch.c",
       "dst": "port/game/src/vol3_dragon_branch.c"
+    },
+    {
+      "src": "src/vol3_livesync.c",
+      "dst": "port/game/src/vol3_livesync.c"
     }
   ]
 }

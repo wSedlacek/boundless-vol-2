@@ -174,37 +174,45 @@
         "gym": 1,
         "cap": 24,
         "leaders": [
-          "Chuck"
+          "Morty"
         ],
-        "city": "Cianwood City",
+        "city": "Ecruteak City",
+        "hm_restore": "HM03 Surf",
+        "mega_ace": "Mega Sableye",
+        "mega_stone_reward": "Sablenite",
         "occupation_phase": "phase1_unease",
-        "theme_link": "Boisterous, impatient to help Olivine across the rough strait, pure martial energy contrasting with Jasmine's quiet vigil.",
-        "protagonist_impact": "Thrilled by Rosa taking the Olivine dock boat right off the Olivine ferry after the eastern Unova prologue (Cap 24); fires up her fighting spirit and hands over Amphy's medicine.",
-        "payoff": "Re-lights Olivine Lighthouse and proves Rosa can still help others even after losing her Act II team."
+        "theme_link": "Calm, faithful mystic worried the Kimono Girls' split reflects a deeper disharmony across Johto.",
+        "protagonist_impact": "First Johto test after walking north from Olivine Harbor through Route 39 and Route 38 (Cap 24, 0 HMs); Rosa's calm battle alongside N affirms Morty's faith that legends answer quiet sincerity rather than force, restoring HM03 Surf.",
+        "payoff": "Unlocks Surf to cross the western strait for Amphy's medicine and echoes Unova's trust-vs-coercion theme."
       },
       {
         "gym": 2,
         "cap": 29,
         "leaders": [
-          "Jasmine"
+          "Chuck"
         ],
-        "city": "Olivine City",
+        "city": "Cianwood City",
+        "hm_restore": "HM02 Fly",
+        "mega_ace": "Mega Heracross",
+        "mega_stone_reward": "Heracronite",
         "occupation_phase": "phase1_unease",
-        "theme_link": "Exhausted keeping vigil beside sick Amphy in the dark lighthouse, direct emotional mirror to Rosa losing her Act II team.",
-        "protagonist_impact": "Healing Amphy and relighting the tower lifts Jasmine's despair and restores Rosa's own confidence.",
-        "payoff": "Olivine shines again even as Rocket's shadow creeps north."
+        "theme_link": "Boisterous, impatient to help Olivine across the rough strait, pure martial energy contrasting with Jasmine's quiet vigil.",
+        "protagonist_impact": "Thrilled by Rosa surfing across the rough strait from Olivine after Ecruteak (Cap 29); fires up her fighting spirit, restores HM02 Fly, and sends her back with Amphy's medicine.",
+        "payoff": "Re-lights Olivine Lighthouse and proves Rosa can still help others even after losing her Act II team."
       },
       {
         "gym": 3,
         "cap": 34,
         "leaders": [
-          "Morty"
+          "Jasmine"
         ],
-        "city": "Ecruteak City",
+        "city": "Olivine City",
+        "mega_ace": "Mega Steelix",
+        "mega_stone_reward": "Steelixite",
         "occupation_phase": "phase1_unease",
-        "theme_link": "Calm, faithful mystic worried the Kimono Girls' split reflects a deeper disharmony across Johto.",
-        "protagonist_impact": "Rosa's calm battle alongside N affirms Morty's faith that legends answer quiet sincerity rather than force.",
-        "payoff": "Echoes Unova's trust-vs-coercion theme."
+        "theme_link": "Exhausted keeping vigil beside sick Amphy in the dark lighthouse, direct emotional mirror to Rosa losing her Act II team.",
+        "protagonist_impact": "Healing Amphy and relighting the tower lifts Jasmine's despair and restores Rosa's own confidence (Cap 34), clearing the western circuit so the road east from Ecruteak to Violet opens.",
+        "payoff": "Olivine shines again even as Rocket's shadow creeps east toward Violet City."
       },
       {
         "gym": 4,
@@ -213,9 +221,12 @@
           "Falkner"
         ],
         "city": "Violet City",
+        "hm_restore": "HM04 Strength",
+        "mega_ace": "Mega Pidgeot",
+        "mega_stone_reward": "Pidgeotite",
         "occupation_phase": "phase2_patrols",
         "theme_link": "Over-drilling his birds under his father's shadow ('Dad never lost in this room') while Rocket scouts prowl outside town.",
-        "protagonist_impact": "Rosa's gentle trust in her team helps Falkner let his birds breathe and lead as himself.",
+        "protagonist_impact": "Rosa's gentle trust in her team helps Falkner let his birds breathe and lead as himself, restoring HM04 Strength.",
         "payoff": "Contrasts directly with Silver's Clash #1 at Sprout Tower ('Father says only strength matters')."
       },
       {
@@ -225,9 +236,12 @@
           "Bugsy"
         ],
         "city": "Azalea Town",
+        "hm_restore": "HM01 Cut",
+        "mega_ace": "Mega Golisopod",
+        "mega_stone_reward": "Golisopite",
         "occupation_phase": "phase2_patrols",
         "theme_link": "Eager young field researcher balancing bright curiosity with protecting Azalea while Rocket patrols Slowpoke Well and Kurt is hurt.",
-        "protagonist_impact": "Fascinated by Rosa's fresh partner; clearing Slowpoke Well frees Bugsy to keep studying and earns Kurt's Voice of the Forest lore.",
+        "protagonist_impact": "Fascinated by Rosa's fresh partner; clearing Slowpoke Well frees Bugsy to keep studying, restores HM01 Cut, and earns Kurt's Voice of the Forest lore.",
         "payoff": "Leads straight into Ilex Forest Shrine's on-screen Celebi Pokédex reaction (spotted by Silver!)."
       },
       {
@@ -237,6 +251,8 @@
           "Whitney"
         ],
         "city": "Goldenrod City",
+        "mega_ace": "Mega Lopunny",
+        "mega_stone_reward": "Lopunnite",
         "occupation_phase": "phase2_patrols",
         "theme_link": "Loud, fiery, and furious at patrolling Rocket Grunts ruining Goldenrod's vibe, a high-energy tonal reset before Phase 3.",
         "protagonist_impact": "Her stubborn refusal to let Rocket scare her off gives Rosa a jolt of fearless momentum right before Radio Tower 6F.",
@@ -249,6 +265,8 @@
           "Pryce"
         ],
         "city": "Mahogany Town",
+        "mega_ace": "Mega Abomasnow",
+        "mega_stone_reward": "Abomasite",
         "occupation_phase": "phase3_full_occupation",
         "theme_link": "Serene, unshakable winter elder standing calm and dignified amid Mahogany's Rocket checkpoints.",
         "protagonist_impact": "Recognizes quiet endurance in Rosa's newly raised Johto team, affirming that storms, and occupations, always pass.",
@@ -261,9 +279,12 @@
           "Clair"
         ],
         "city": "Blackthorn City",
+        "hm_restore": "HM05 Waterfall / HM06 Dive",
+        "mega_ace": "Mega Gyarados",
+        "mega_stone_reward": "Gyaradosite",
         "occupation_phase": "phase3_full_occupation",
         "theme_link": "Hardened Blackthorn into a strict prove-yourself stronghold while Team Rocket marches through her mountain terraces trying to breach Dragon's Den.",
-        "protagonist_impact": "Defeating Rocket patrols mid-city and beating Clair with a trust-built team humbles Clair into opening Dragon's Den.",
+        "protagonist_impact": "Defeating Rocket patrols mid-city and beating Clair with a trust-built team humbles Clair into opening Dragon's Den and restoring Waterfall and Dive.",
         "payoff": "Unlocks Dragon's Den Hilbert reunion + Vault #1 restoration, arming Rosa to break Giovanni & Silver's siege at Ilex Forest Shrine (S3-08A)."
       }
     ]
@@ -527,94 +548,10 @@
     ],
     "johto_gyms": [
       {
-        "key": "JOHTO_G1_cianwood_chuck_pre",
+        "key": "JOHTO_G1_ecruteak_morty_pre",
         "category": "johto_gym",
         "act": "act3",
         "scene_or_gym": "JOHTO_G1",
-        "speaker": "Chuck",
-        "era": "bw2",
-        "zone_id": 1087,
-        "script_id": 1457,
-        "text_bank": 760,
-        "msg_id": 0,
-        "trailing_page": false,
-        "text": "Chuck: Ooomph! Stopping my falls\njust as I hit my stride?![PAGE]You took the harbor cutter with a\nbrand-new partner just to fetch[SCROLL]Amphy's medicine?![PAGE]Wahahah! Now THAT'S the spirit!\nCome at me!"
-      },
-      {
-        "key": "JOHTO_G1_cianwood_chuck_victory",
-        "category": "johto_gym",
-        "act": "act3",
-        "scene_or_gym": "JOHTO_G1",
-        "speaker": "Chuck",
-        "era": "bw2",
-        "zone_id": 1087,
-        "script_id": 1457,
-        "text_bank": 760,
-        "msg_id": 1,
-        "trailing_page": true,
-        "text": "Chuck: Wahahah! I lost? How about\nthat![PAGE]Crossing rough water with a fresh\nteam takes grit! Take this[SCROLL]Storm Badge, you earned it![PAGE]"
-      },
-      {
-        "key": "JOHTO_G1_cianwood_chuck_post",
-        "category": "johto_gym",
-        "act": "act3",
-        "scene_or_gym": "JOHTO_G1",
-        "speaker": "Chuck",
-        "era": "bw2",
-        "zone_id": 1087,
-        "script_id": 1457,
-        "text_bank": 760,
-        "msg_id": 6,
-        "trailing_page": false,
-        "text": "Chuck: Wahahah! Good to see you\nback in Cianwood![PAGE]Me? I'm training under the falls\nevery day till we spar again!"
-      },
-      {
-        "key": "JOHTO_G2_olivine_jasmine_pre",
-        "category": "johto_gym",
-        "act": "act3",
-        "scene_or_gym": "JOHTO_G2",
-        "speaker": "Jasmine",
-        "era": "bw2",
-        "zone_id": 1076,
-        "script_id": 1435,
-        "text_bank": 749,
-        "msg_id": 2,
-        "trailing_page": false,
-        "text": "Jasmine: Thank you again for\nbringing Amphy's medicine...[PAGE]After so many dark nights up in\nthat tower, seeing the beam shine[SCROLL]again means everything.[PAGE]I am Jasmine, user of the...clang!\nSteel type! Let us begin."
-      },
-      {
-        "key": "JOHTO_G2_olivine_jasmine_victory",
-        "category": "johto_gym",
-        "act": "act3",
-        "scene_or_gym": "JOHTO_G2",
-        "speaker": "Jasmine",
-        "era": "bw2",
-        "zone_id": 1076,
-        "script_id": 1435,
-        "text_bank": 749,
-        "msg_id": 3,
-        "trailing_page": true,
-        "text": "Jasmine: ...Such a young team,\nand still you beat my Steel types.[PAGE]When you helped Amphy, I knew\nnothing could break your heart.[SCROLL]Please take the Mineral Badge.[PAGE]"
-      },
-      {
-        "key": "JOHTO_G2_olivine_jasmine_post",
-        "category": "johto_gym",
-        "act": "act3",
-        "scene_or_gym": "JOHTO_G2",
-        "speaker": "Jasmine",
-        "era": "bw2",
-        "zone_id": 1076,
-        "script_id": 1435,
-        "text_bank": 749,
-        "msg_id": 8,
-        "trailing_page": false,
-        "text": "Jasmine: Olivine's light is back.\nPlease stay safe heading inland."
-      },
-      {
-        "key": "JOHTO_G3_ecruteak_morty_pre",
-        "category": "johto_gym",
-        "act": "act3",
-        "scene_or_gym": "JOHTO_G3",
         "speaker": "Morty",
         "era": "bw2",
         "zone_id": 1098,
@@ -625,10 +562,10 @@
         "text": "Morty: Welcome to Ecruteak,\ntraveler from across the sea.[SCROLL]Even the Kimono Girls sense an[SCROLL]unsettled rift in Johto's air.[PAGE]We train to stand worthy before\nHo-Oh. Show me what you see!"
       },
       {
-        "key": "JOHTO_G3_ecruteak_morty_victory",
+        "key": "JOHTO_G1_ecruteak_morty_victory",
         "category": "johto_gym",
         "act": "act3",
-        "scene_or_gym": "JOHTO_G3",
+        "scene_or_gym": "JOHTO_G1",
         "speaker": "Morty",
         "era": "bw2",
         "zone_id": 1098,
@@ -639,10 +576,10 @@
         "text": "Morty: ...Incredible. Legends\nnever answer loud boasts or fear.[PAGE]Whatever brought you to Ecruteak,\nyour bond rings true.[SCROLL]Take the Fog Badge.[PAGE]"
       },
       {
-        "key": "JOHTO_G3_ecruteak_morty_post",
+        "key": "JOHTO_G1_ecruteak_morty_post",
         "category": "johto_gym",
         "act": "act3",
-        "scene_or_gym": "JOHTO_G3",
+        "scene_or_gym": "JOHTO_G1",
         "speaker": "Morty",
         "era": "bw2",
         "zone_id": 1098,
@@ -651,6 +588,90 @@
         "msg_id": 6,
         "trailing_page": false,
         "text": "Morty: The Kimono Girls say the\nair will clear in time. Safe[SCROLL]travels, friend."
+      },
+      {
+        "key": "JOHTO_G2_cianwood_chuck_pre",
+        "category": "johto_gym",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G2",
+        "speaker": "Chuck",
+        "era": "bw2",
+        "zone_id": 1087,
+        "script_id": 1457,
+        "text_bank": 760,
+        "msg_id": 0,
+        "trailing_page": false,
+        "text": "Chuck: Ooomph! Stopping my falls\njust as I hit my stride?![PAGE]You surfed across the rough strait\nwith a young team just to fetch[SCROLL]Amphy's medicine?![PAGE]Wahahah! Now THAT'S the spirit!\nCome at me!"
+      },
+      {
+        "key": "JOHTO_G2_cianwood_chuck_victory",
+        "category": "johto_gym",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G2",
+        "speaker": "Chuck",
+        "era": "bw2",
+        "zone_id": 1087,
+        "script_id": 1457,
+        "text_bank": 760,
+        "msg_id": 1,
+        "trailing_page": true,
+        "text": "Chuck: Wahahah! I lost? How about\nthat![PAGE]Crossing rough water with a fresh\nteam takes grit! Take this[SCROLL]Storm Badge, you earned it![PAGE]"
+      },
+      {
+        "key": "JOHTO_G2_cianwood_chuck_post",
+        "category": "johto_gym",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G2",
+        "speaker": "Chuck",
+        "era": "bw2",
+        "zone_id": 1087,
+        "script_id": 1457,
+        "text_bank": 760,
+        "msg_id": 6,
+        "trailing_page": false,
+        "text": "Chuck: Wahahah! Good to see you\nback in Cianwood![PAGE]Me? I'm training under the falls\nevery day till we spar again!"
+      },
+      {
+        "key": "JOHTO_G3_olivine_jasmine_pre",
+        "category": "johto_gym",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G3",
+        "speaker": "Jasmine",
+        "era": "bw2",
+        "zone_id": 1076,
+        "script_id": 1435,
+        "text_bank": 749,
+        "msg_id": 2,
+        "trailing_page": false,
+        "text": "Jasmine: Thank you again for\nbringing Amphy's medicine...[PAGE]After so many dark nights up in\nthat tower, seeing the beam shine[SCROLL]again means everything.[PAGE]I am Jasmine, user of the...clang!\nSteel type! Let us begin."
+      },
+      {
+        "key": "JOHTO_G3_olivine_jasmine_victory",
+        "category": "johto_gym",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G3",
+        "speaker": "Jasmine",
+        "era": "bw2",
+        "zone_id": 1076,
+        "script_id": 1435,
+        "text_bank": 749,
+        "msg_id": 3,
+        "trailing_page": true,
+        "text": "Jasmine: ...Such a young team,\nand still you beat my Steel types.[PAGE]When you helped Amphy, I knew\nnothing could break your heart.[SCROLL]Please take the Mineral Badge.[PAGE]"
+      },
+      {
+        "key": "JOHTO_G3_olivine_jasmine_post",
+        "category": "johto_gym",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G3",
+        "speaker": "Jasmine",
+        "era": "bw2",
+        "zone_id": 1076,
+        "script_id": 1435,
+        "text_bank": 749,
+        "msg_id": 8,
+        "trailing_page": false,
+        "text": "Jasmine: Olivine's light is back.\nPlease stay safe heading inland."
       },
       {
         "key": "JOHTO_G4_violet_falkner_pre",

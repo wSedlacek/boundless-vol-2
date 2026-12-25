@@ -40,6 +40,7 @@ import { grottoMapTarget } from '../where-map';
 import { isElement, isHtmlElement, isNode, replaceElementWithHtml } from '../dom-guards';
 import type { Difficulty, MapMeta } from '../types';
 import { ITEM_ICONS, getMapImg, replaceUiEmojis, esc } from '../assets';
+import { resolveActThreeZoneAnchor } from '../act-three-index';
 import {
   MAPS_META,
   coreReady,
@@ -49,6 +50,7 @@ import {
   ensureCoreLoaded,
   ensureDexIndexLoaded,
   ensureTrMonsLoaded,
+  getIdMapSync,
 } from '../data';
 import { TRK, appState } from '../state.svelte';
 import { ensureMapBoundsLoaded, getMapBoundsSync } from '../extras-data';
@@ -3656,8 +3658,23 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
         // World Map may already be closed.
       }
     }
+    if (appState.edition === 'vol3' && targetId.startsWith('zone-')) {
+      const activePage = document.querySelector<HTMLElement>('#view-guide')?.dataset['milestone'];
+      const remapped = resolveActThreeZoneAnchor(targetId, activePage);
+      if (remapped) {
+        targetId = remapped;
+      } else {
+        const vol2Ch = getIdMapSync()?.[targetId];
+        const zid = targetId.slice('zone-'.length);
+        if ((vol2Ch === 'ch-11' || vol2Ch === 'ch-12') && MAPS_META[zid]) {
+          openInteriorMap(Number(zid));
+          return;
+        }
+      }
+    }
     const isBlock =
       targetId.startsWith('zone-') ||
+      targetId.startsWith('v3-a3-') ||
       targetId.startsWith('ch-') ||
       targetId.startsWith('app-') ||
       targetId.startsWith('boss-') ||

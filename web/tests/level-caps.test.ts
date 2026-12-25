@@ -21,7 +21,12 @@ describe('level-caps-data', () => {
     expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 20))).toBe(95);
     // Act III campaignStage progression mirrors vol3_compute_act3_level_cap()
     expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 2 }, 8, 9, 0))).toBe(18);
-    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 3 }, 8, 9, 0))).toBe(24);
+    const act3Gym0 = campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 3 }, 8, 9, 0);
+    const act3Gym1 = campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 3 }, 8, 9, 1);
+    const act3Gym2 = campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 3 }, 8, 9, 2);
+    expect(act3Gym0.rows[act3Gym0.index]).toMatchObject({ id: 'v3-morty', normal: 24 });
+    expect(act3Gym1.rows[act3Gym1.index]).toMatchObject({ id: 'v3-chuck', normal: 29 });
+    expect(act3Gym2.rows[act3Gym2.index]).toMatchObject({ id: 'v3-jasmine', normal: 34 });
     expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 3 }, 8, 9, 3))).toBe(39);
     expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 4 }, 8, 9, 7))).toBe(59);
     expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 4 }, 8, 9, 8))).toBe(62);

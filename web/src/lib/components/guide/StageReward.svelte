@@ -3,8 +3,8 @@
   import { machineProgressKey } from '$lib/guide/campaign-progress';
   import ProgressPill from './ProgressPill.svelte';
   import { Button } from '$lib/components/ui/button';
-  let { machine }: { machine: { key: string; area: string } } = $props();
-  const track = $derived(machineProgressKey(machine.key, appState.edition));
+  let { machine, scope }: { machine: { key: string; area: string }; scope?: 'act1' | 'act3' | undefined } = $props();
+  const track = $derived(machineProgressKey(machine.key, appState.edition, scope));
 </script>
 
 <div class="stage-reward flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">

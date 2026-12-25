@@ -8,6 +8,7 @@ import { renderChapterPlate } from './guide/editorial-chapters';
 
 export interface Vol3Act3BossData {
   readonly tid: number;
+  readonly chalTid?: number;
   readonly kind: 'gym' | 'rival' | 'story';
   readonly gymOrder: number;
   readonly cap: number;
@@ -48,6 +49,9 @@ export interface Vol3Act3BossMeta {
   readonly gymAccent: string;
   readonly badgeName?: string;
   readonly rewardText?: string;
+  readonly quote?: string;
+  readonly arenaBrief?: string;
+  readonly dossierLore?: string;
   readonly storyDeck: string;
   readonly tip: string;
 }
@@ -223,82 +227,87 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     code: 'III-02',
     shortLabel: 'J2',
     numberLabel: 'ACT III · CH. 02',
-    regionKicker: 'OLIVINE HARBOR & CIANWOOD',
-    title: 'Cianwood & Chuck',
+    regionKicker: 'OLIVINE HARBOR, ROUTES 39/38 & ECRUTEAK',
+    title: 'Ecruteak & Morty',
     capLabel: 'Cap Lv 24',
-    accent: '#ea580c',
-    badgeSlug: 'storm',
-    artSlug: 'lucario',
-    artAlt: 'Official artwork of Lucario',
+    accent: '#7c3aed',
+    badgeSlug: 'fog',
+    artSlug: 'gengar',
+    artAlt: 'Official artwork of Gengar',
     guidance:
-      'Arrive in Olivine Harbor, cross to Cianwood City, meet Colress on the beach, and earn the Storm Badge from Chuck to restore HM02 Fly.',
+      'Arrive at Olivine Harbor with Surf locked, push north across Routes 39 and 38 into Ecruteak, meet N inside Burned Tower 1F, and defeat Morty for the Fog Badge, Sablenite, and restored HM03 Surf.',
     leadProse:
-      'The ferry docks at Olivine Harbor under a dark Lighthouse. With Jasmine tending Ampharos upstairs, N suggests taking the Cianwood boat first while he sweeps the western sea lanes. Explore Routes 47, 48, and Whirl Islands 1F to build a Cap Lv 24 squad, run into Colress running seaward Pokédex scans on Cianwood Beach, and defeat Leader Chuck for your first Johto Badge and HM02 Fly clearance.',
+      'The ferry docks at Olivine Harbor under a dark Lighthouse while HM03 Surf stays locked behind your first Johto Gym clearance. Head north overland through Route 39 past Moomoo Farm and east across Route 38 into Ecruteak City. Rendezvous with N inside Burned Tower 1F, scout Burned Tower B1F and Route 37 for Dark and Fairy coverage, and defeat Leader Morty at Cap Lv 24 for the Fog Badge, Sablenite, and restored HM03 Surf so you can cross the western sea to Cianwood.',
     objectives: [
-      'Dock at Olivine Harbor, learn the Lighthouse is dark, and board the Cianwood crossing.',
-      'Scout Routes 47, 48, and Whirl Islands 1F for Flying, Psychic, and Fairy answers before Cianwood Gym.',
-      'Watch Colress run his seaward energy readout on Cianwood Beach (S3-04A).',
-      'Defeat Leader Chuck (Cap Lv 24) in Cianwood Gym for the Storm Badge and restored HM02 Fly clearance.',
+      'Dock at Olivine Harbor (S3-04), note the dark Lighthouse and locked Surf access, and head north overland toward Ecruteak.',
+      'Scout Route 39, Route 38, Burned Tower, and Route 37 for Dark, Normal, and Fairy answers before challenging Ecruteak Gym.',
+      'Rendezvous with N inside Burned Tower 1F (S3-05) to compare notes on Hilbert’s trail through Johto.',
+      'Defeat Leader Morty (Cap Lv 24) in Ecruteak Gym for the Fog Badge, Sablenite, and restored HM03 Surf clearance.',
     ],
     highlights: [
-      'Beating Chuck restores HM02 Fly so you can fast-travel back to visited Johto towns.',
-      'Chuck’s Normal team caps at Lv 24 Mega Heracross (Heracronite, Skill Link); Challenge Mode adds Croagunk and Eviolite Pancham.',
-      'Stop by the Cianwood Pharmacy to pick up the SecretPotion for Olivine Lighthouse before heading back east.',
+      'Beating Morty awards Sablenite and restores HM03 Surf so you can cross Routes 40 and 41 to Cianwood City.',
+      'Morty’s Cap Lv 24 Ghost roster pairs Drifloon and Spell Tag Misdreavus with Mega Sableye (Sablenite; Challenge Mode adds Eviolite Yamask).',
+      'Stop by Moomoo Farm on Route 39 on the way north to stock healing Moomoo Milk for your fresh Act III squad.',
     ],
     items: [
       eventItem({
         id: 'v3-a3-ev-s3-04',
         code: 'S3-04',
         badge: 'OLIVINE HARBOR · ARRIVAL',
-        title: 'Dark Lighthouse & Cianwood Boat',
-        body: 'Olivine’s Lighthouse beacon is out and Jasmine cannot leave Ampharos. N heads out to search the coast while you take the crossing to Cianwood City to challenge Chuck first.',
+        title: 'Dark Lighthouse & Inland Route North',
+        body: 'Olivine’s Lighthouse beacon is out and Jasmine cannot leave Ampharos. With HM03 Surf still locked until you earn your first Johto clearance, N heads inland to trace Hilbert’s trail while you follow Routes 39 and 38 north to Ecruteak City.',
       }),
       zoneItem('zone-1024', 'Olivine City'),
-      zoneItem('zone-1061', 'Route 40'),
-      zoneItem('zone-1080', 'Route 41'),
-      zoneItem('zone-1079', 'Cianwood City'),
       stageItem({
         code: 'STAGE 2.1',
-        location: 'Routes 47, 48 & Whirl Islands 1F',
-        tag: 'CIANWOOD APPROACH',
-        title: 'Build Your Western Sea Roster',
-        body: 'Cianwood’s cliffs and tidal caverns hold freshly retabled Gen 1 to 9 species tuned to Lv 16 to 22. Grab Flying, Psychic, or Fairy coverage here to handle Chuck’s Pancham, Meditite, and Heracross.',
+        location: 'Routes 39 & 38, Burned Tower & Route 37',
+        tag: 'MAINLAND APPROACH',
+        title: 'Build Your Mainland Squad Around Ecruteak',
+        body: 'Follow Route 39 past Moomoo Farm and push east along Route 38 into Ecruteak City. Explore Burned Tower and dip south onto Route 37 for Dark, Normal, and Fairy recruits before stepping onto Morty’s shadow bridge.',
       }),
-      zoneItem('zone-1246', 'Route 47'),
-      zoneItem('zone-1247', 'Cliff Cave'),
-      zoneItem('zone-1228', 'Route 48'),
-      zoneItem('zone-1250', 'Whirl Islands'),
+      zoneItem('zone-1046', 'Route 39'),
+      zoneItem('zone-1045', 'Route 38'),
       eventItem({
-        id: 'v3-a3-ev-s3-04a',
-        code: 'S3-04A',
-        badge: 'CIANWOOD BEACH · COLRESS SCAN',
-        title: 'Colress’s Seaward Scan',
-        body: 'Colress stands along Cianwood Beach taking anomalous readings from across the strait, tracing the same Pokédex signal that fractured in Giant Chasm.',
+        id: 'v3-a3-ev-s3-05',
+        code: 'S3-05',
+        badge: 'ECRUTEAK CITY & BURNED TOWER 1F',
+        title: 'N Rendezvous in the Burned Tower',
+        body: 'N meets you in Ecruteak and inside Burned Tower 1F as you examine the clues left behind and plan how to reopen the sea lanes toward Cianwood and Olivine.',
       }),
+      zoneItem('zone-1044', 'Ecruteak City'),
+      zoneItem('zone-1092', 'Burned Tower 1F'),
+      zoneItem('zone-1093', 'Burned Tower B1F'),
+      zoneItem('zone-1043', 'Route 37'),
       stageItem({
         code: 'STAGE 2.2',
-        location: 'Cianwood City Gym',
-        tag: 'GYM #1 · HM02 FLY',
-        title: 'Defeat Chuck & Restore HM02 Fly',
-        body: 'Shut off the waterfall mechanism inside Cianwood Gym and challenge Leader Chuck. Claiming the Storm Badge lifts your cap to Lv 29 and restores HM02 Fly.',
-        reward: 'Storm Badge, HM02 Fly Restored, SecretPotion (Cianwood Pharmacy)',
-        machine: { key: 'hm02', area: 'Cianwood Gym · Storm Badge' },
+        location: 'Ecruteak City Gym',
+        tag: 'GYM #1 · HM03 SURF',
+        title: 'Defeat Morty & Restore HM03 Surf',
+        body: 'Follow the lit tile path through Ecruteak Gym to reach Leader Morty. Claiming the Fog Badge lifts your cap to Lv 29, awards Sablenite, and restores HM03 Surf.',
+        reward: 'Fog Badge, HM03 Surf Restored, Sablenite',
+        machine: { key: 'hm03', area: 'Ecruteak Gym · Fog Badge' },
       }),
-      zoneItem('zone-1087', 'Cianwood City Gym'),
+      zoneItem('zone-1098', 'Ecruteak City Gym'),
       bossItem({
-        tid: 1059,
-        anchorId: 'v3-a3-boss-chuck',
-        displayName: 'Chuck',
-        kicker: 'JOHTO GYM #01 · CIANWOOD CITY',
-        location: 'Cianwood City Gym',
-        trainerSlug: 'chuck',
-        typeLabel: 'Fighting',
-        gymAccent: '#ea580c',
-        badgeName: 'Storm Badge',
-        rewardText: 'Storm Badge · Restores HM02 Fly',
+        tid: 1070,
+        anchorId: 'v3-a3-boss-morty',
+        displayName: 'Morty',
+        kicker: 'JOHTO GYM #01 · ECRUTEAK CITY',
+        location: 'Ecruteak City Gym',
+        trainerSlug: 'morty',
+        typeLabel: 'Ghost',
+        gymAccent: '#7c3aed',
+        badgeName: 'Fog Badge',
+        rewardText: 'Fog Badge · Restores HM03 Surf · Sablenite',
+        quote:
+          'Legends never answer noise or force. Step onto the shadow floor and show me what your heart still holds.',
+        arenaBrief:
+          'Follow the lit stepping stones through Ecruteak Gym’s pitch-dark hall; stepping off the narrow path drops you back to the entrance.',
+        dossierLore:
+          'Ecruteak’s mystic Seer has kept quiet vigil over the Burned and Bell Towers for years, watching the city’s harmony fray as the Kimono Girls drift apart and unfamiliar trainers pass through from Unova. Facing your rebuilt team alongside N’s search convinces Morty that quiet sincerity still moves people and Pokémon alike. His Cap Lv 24 Ghost squad pairs Drifloon and Spell Tag Misdreavus with Mega Sableye (Sablenite), rewarding Fairy and Normal pivots and restoring HM03 Surf so you can cross the western sea.',
         storyDeck:
-          'Chuck opens Johto’s Olivine-first gauntlet with Pure Power Meditite, Iron Fist Pancham, and Mega Heracross (Heracronite).',
-        tip: 'Flying and Fairy moves punish Mega Heracross cleanly before Skill Link multi-hit moves tear through your squad. Watch for Fake Out from Meditite (and Croagunk on Challenge Mode).',
+          'Morty opens Johto’s Mainland-first gauntlet at Cap Lv 24 with Drifloon, Spell Tag Misdreavus, and Mega Sableye (Sablenite).',
+        tip: 'Fairy-type attacks break Mega Sableye cleanly without triggering Magic Bounce, and Normal-type pivots soak Ghost STAB while you clear Drifloon and Misdreavus (plus Eviolite Yamask on Challenge Mode).',
       }),
     ],
   },
@@ -308,68 +317,79 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     code: 'III-03',
     shortLabel: 'J3',
     numberLabel: 'ACT III · CH. 03',
-    regionKicker: 'ROUTE 39, OLIVINE LIGHTHOUSE & GYM',
-    title: 'Olivine & Jasmine',
+    regionKicker: 'ROUTES 40/41, CIANWOOD & CLIFF CAVE',
+    title: 'Cianwood & Chuck',
     capLabel: 'Cap Lv 29',
-    accent: '#64748b',
-    badgeSlug: 'mineral',
-    artSlug: 'ampharos',
-    artAlt: 'Official artwork of Ampharos',
+    accent: '#ea580c',
+    badgeSlug: 'storm',
+    artSlug: 'lucario',
+    artAlt: 'Official artwork of Lucario',
     guidance:
-      'Train up on Route 39 past Moomoo Farm, deliver the SecretPotion at Glitter Lighthouse, defeat Jasmine, and spot N heading north in Olivine Plaza.',
+      'Surf west from Olivine across Routes 40 and 41 to Cianwood City, meet Colress on the beach, defeat Chuck for the Storm Badge, Heracronite, and HM02 Fly, and pick up the SecretPotion.',
     leadProse:
-      'Fly or ferry back to Olivine City with the SecretPotion from Cianwood Pharmacy. Before challenging Jasmine, you can scout Route 39 north of town (Lv 22 to 25 wilds and Moomoo Farm healing milk; the eastern exit to Route 38 stays blocked until Jasmine falls). Then climb Glitter Lighthouse to heal Ampharos, defeat Jasmine’s Steel-type squad at Cap Lv 29, and catch N moving north toward Ecruteak in Olivine Plaza.',
+      'With HM03 Surf restored by Morty’s Fog Badge, return to Olivine’s western shoreline and Surf across Routes 40 and 41 to Cianwood City. Scout Route 47, Cliff Cave, and Route 48 to round out a Cap Lv 29 squad, watch Colress run seaward Pokédex scans on Cianwood Beach (S3-04A), and defeat Leader Chuck for the Storm Badge, Heracronite, and restored HM02 Fly before collecting the SecretPotion from Cianwood Pharmacy.',
     objectives: [
-      'Scout Route 39 north of Olivine City and stop by Moomoo Farm to prep Fire, Ground, and Fighting answers for Cap Lv 29.',
-      'Deliver Cianwood’s SecretPotion to Jasmine atop Olivine Glitter Lighthouse.',
-      'Defeat Leader Jasmine (Cap Lv 29) inside Olivine Gym for the Mineral Badge to clear the Route 39 eastern exit.',
-      'Catch N crossing north in Olivine Plaza (S3-04B) as both of you trace Hilbert’s path toward Ecruteak.',
+      'Use restored HM03 Surf from Olivine to cross Routes 40 and 41 into Cianwood City.',
+      'Scout Route 47, Cliff Cave, and Route 48 for Flying, Psychic, and Fairy answers before Cianwood Gym.',
+      'Watch Colress run his seaward energy readout on Cianwood Beach (S3-04A).',
+      'Defeat Leader Chuck (Cap Lv 29) in Cianwood Gym for the Storm Badge, Heracronite, and restored HM02 Fly, then grab the SecretPotion.',
     ],
     highlights: [
-      'Route 39 is open before Jasmine (Lv 22 to 25 wilds); the Miltank roadblock on its eastern border clears once you hold both the Storm and Mineral Badges.',
-      'Jasmine pairs Eviolite Magnemite and Tinkatuff with Bronzor and Lv 29 Mega Steelix (Steelixite; Challenge Mode adds Eviolite Honedge).',
-      'Fire, Ground, and Fighting moves hit her entire core; bring special attackers so Steelix’s high Defense does not stall you out.',
+      'Beating Chuck awards Heracronite and restores HM02 Fly so you can fast-travel back to Olivine and Ecruteak.',
+      'Chuck’s Cap Lv 29 Fighting roster pairs Meditite, Black Belt Pancham, and Sitrus Berry Machoke with Mega Heracross (Heracronite, Skill Link; Challenge Mode adds Black Sludge Croagunk).',
+      'Stop by the Cianwood Pharmacy before flying back east so you have the SecretPotion ready for Olivine Lighthouse.',
     ],
     items: [
       stageItem({
         code: 'STAGE 3.1',
-        location: 'Route 39 & Moomoo Farm',
-        tag: 'OLIVINE NORTH ROAD',
-        title: 'Train on Route 39 & Stock Moomoo Milk',
-        body: 'Head north from Olivine onto Route 39 for Lv 22 to 25 wild encounters, trainers, and Moomoo Milk supplies before challenging Jasmine. The road east into Route 38 opens right after you claim the Mineral Badge.',
+        location: 'Routes 40, 41, 47, Cliff Cave & Route 48',
+        tag: 'WESTERN SEA CROSSING',
+        title: 'Surf to Cianwood & Scout the Western Cliffs',
+        body: 'Surf southwest from Olivine across Routes 40 and 41 into Cianwood City, then explore Route 47, Cliff Cave, and Route 48 for Flying, Psychic, and Fairy coverage tuned for Cap Lv 29.',
       }),
-      zoneItem('zone-1046', 'Route 39'),
+      zoneItem('zone-1061', 'Route 40'),
+      zoneItem('zone-1080', 'Route 41'),
+      zoneItem('zone-1079', 'Cianwood City'),
+      zoneItem('zone-1246', 'Route 47'),
+      zoneItem('zone-1247', 'Cliff Cave'),
+      zoneItem('zone-1228', 'Route 48'),
+      eventItem({
+        id: 'v3-a3-ev-s3-04a',
+        code: 'S3-04A',
+        badge: 'CIANWOOD BEACH · COLRESS SCAN',
+        title: 'Colress’s Seaward Scan',
+        body: 'Colress stands along Cianwood Beach taking anomalous readings from across the strait, tracing the same Pokédex signal that fractured in Giant Chasm.',
+      }),
       stageItem({
         code: 'STAGE 3.2',
-        location: 'Glitter Lighthouse & Olivine Gym',
-        tag: 'GYM #2 · MINERAL BADGE',
-        title: 'Heal Ampharos & Challenge Jasmine',
-        body: 'Climb Glitter Lighthouse to hand Jasmine the SecretPotion so the harbor beacon relights, then meet her inside Olivine Gym for Badge #2.',
-        reward: 'Mineral Badge (Cap Lv 34)',
+        location: 'Cianwood City Gym',
+        tag: 'GYM #2 · HM02 FLY',
+        title: 'Defeat Chuck & Restore HM02 Fly',
+        body: 'Shut off the waterfall mechanism inside Cianwood Gym and challenge Leader Chuck at Cap Lv 29. Claiming the Storm Badge lifts your cap to Lv 34, awards Heracronite, and restores HM02 Fly.',
+        reward: 'Storm Badge, HM02 Fly Restored, Heracronite, SecretPotion (Cianwood Pharmacy)',
+        machine: { key: 'hm02', area: 'Cianwood Gym · Storm Badge' },
       }),
-      zoneItem('zone-1062', 'Olivine Lighthouse'),
-      zoneItem('zone-1076', 'Olivine City Gym'),
+      zoneItem('zone-1087', 'Cianwood City Gym'),
       bossItem({
-        tid: 1061,
-        anchorId: 'v3-a3-boss-jasmine',
-        displayName: 'Jasmine',
-        kicker: 'JOHTO GYM #02 · OLIVINE CITY',
-        location: 'Olivine City Gym',
-        trainerSlug: 'jasmine',
-        typeLabel: 'Steel',
-        gymAccent: '#64748b',
-        badgeName: 'Mineral Badge',
-        rewardText: 'Mineral Badge',
+        tid: 1059,
+        anchorId: 'v3-a3-boss-chuck',
+        displayName: 'Chuck',
+        kicker: 'JOHTO GYM #02 · CIANWOOD CITY',
+        location: 'Cianwood City Gym',
+        trainerSlug: 'chuck',
+        typeLabel: 'Fighting',
+        gymAccent: '#ea580c',
+        badgeName: 'Storm Badge',
+        rewardText: 'Storm Badge · Restores HM02 Fly · Heracronite',
+        quote:
+          'You surfed the western strait just to fetch medicine for Olivine? Good! Show me that grit under the waterfall!',
+        arenaBrief:
+          'Climb the twin stairways and hit the red wheel valve at the top of Cianwood Gym to shut off the waterfall blocking Chuck’s training mat.',
+        dossierLore:
+          'Cianwood’s boisterous martial-arts master has been chomping at the bit to help Olivine across the rough strait while the lighthouse beacon sits dark. Where Jasmine’s vigil is quiet and worn thin, Chuck answers trouble with thunderous optimism and hard sparring. Seeing you cross Routes 40 and 41 with a brand-new squad fires him up: his Cap Lv 29 roster layers Pure Power Meditite, Black Belt Pancham, and Sitrus Berry Machoke ahead of Skill Link Mega Heracross, awarding Heracronite and restoring HM02 Fly for the trip back to Olivine.',
         storyDeck:
-          'Jasmine tests your special-attacking coverage with Eviolite Magnemite, Tinkatuff, Bronzor, and Mega Steelix (Steelixite).',
-        tip: 'Special Fire and Ground attacks melt Magnemite, Bronzor, and Steelix without bouncing off Steelix’s Defense. Watch Tinkatuff’s Fairy typing.',
-      }),
-      eventItem({
-        id: 'v3-a3-ev-s3-04b',
-        code: 'S3-04B',
-        badge: 'OLIVINE CITY PLAZA',
-        title: 'N Crossing North Toward Ecruteak',
-        body: 'In Olivine Plaza, you spot N continuing north on Hilbert’s trail toward Ecruteak’s historic towers.',
+          'Chuck tests your western sea squad at Cap Lv 29 with Pure Power Meditite, Black Belt Pancham, Machoke, and Mega Heracross (Heracronite).',
+        tip: 'Flying and Fairy moves punish Mega Heracross cleanly before Skill Link multi-hit attacks tear through your squad. Watch for Fake Out from Meditite (and Black Sludge Croagunk on Challenge Mode).',
       }),
     ],
   },
@@ -379,78 +399,74 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     code: 'III-04',
     shortLabel: 'J4',
     numberLabel: 'ACT III · CH. 04',
-    regionKicker: 'ROUTE 38, ECRUTEAK & BURNED TOWER',
-    title: 'Ecruteak & Morty',
+    regionKicker: 'WHIRL ISLANDS, OLIVINE LIGHTHOUSE & GYM',
+    title: 'Olivine & Jasmine',
     capLabel: 'Cap Lv 34',
-    accent: '#7c3aed',
-    badgeSlug: 'fog',
-    artSlug: 'gengar',
-    artAlt: 'Official artwork of Gengar',
+    accent: '#64748b',
+    badgeSlug: 'mineral',
+    artSlug: 'ampharos',
+    artAlt: 'Official artwork of Ampharos',
     guidance:
-      'Cross Route 38 into Ecruteak, rendezvous with N inside Burned Tower 1F, defeat Morty for the Fog Badge, and restore HM03 Surf.',
+      'Scout Whirl Islands on the way back east, deliver the SecretPotion at Glitter Lighthouse, defeat Jasmine for the Mineral Badge and Steelixite, and spot N heading east past Ecruteak toward Violet.',
     leadProse:
-      'With both the Storm and Mineral Badges clearing the eastern border past Route 39, push east across Route 38 into Ecruteak City. Explore Burned Tower 1F to rendezvous with N and examine the marks left by a trainer searching the ruins, and scout Route 37 south of town. Then step into Morty’s shadow-floor Gym at Cap Lv 34 to earn the Fog Badge and restore HM03 Surf across Johto’s waterways.',
+      'With HM03 Surf and HM02 Fly both restored and Cianwood Pharmacy’s SecretPotion in your Bag, explore Whirl Islands for Water and Ground coverage before flying back to Olivine City. Climb Glitter Lighthouse to heal Ampharos, defeat Jasmine’s Cap Lv 34 Steel-type squad for the Mineral Badge and Steelixite, and catch N in Olivine Plaza heading east past Ecruteak toward Violet City.',
     objectives: [
-      'Cross Route 38 from Route 39 into Ecruteak City once Jasmine’s Mineral Badge clears the road east.',
-      'Explore Ecruteak City and enter Burned Tower 1F for your rendezvous with N (S3-05).',
-      'Scout Burned Tower 1F and Route 37 for Dark and Ghost counters before challenging Morty.',
-      'Defeat Leader Morty (Cap Lv 34) in Ecruteak Gym for the Fog Badge and restored HM03 Surf clearance.',
+      'Explore Whirl Islands off Route 41 if you want extra Water, Ice, or Ground catches before returning to Olivine.',
+      'Deliver Cianwood’s SecretPotion to Jasmine atop Olivine Glitter Lighthouse to relight the harbor beacon.',
+      'Defeat Leader Jasmine (Cap Lv 34) inside Olivine Gym for the Mineral Badge and Steelixite.',
+      'Catch N in Olivine City Plaza (S3-04B) heading east past Ecruteak toward Violet City.',
     ],
     highlights: [
-      'Defeating Morty restores HM03 Surf, opening Johto’s lakes and coastal shortcuts.',
-      'Morty’s Ghost roster combines Drifloon, Spell Tag Misdreavus, Mega Sableye (Sablenite), and Lv 34 Gengar (Challenge Mode adds Eviolite Yamask).',
+      'Beating Jasmine awards Steelixite and lifts your level cap to Lv 39 for the eastern push into Violet City.',
+      'Jasmine anchors Olivine Gym at Cap Lv 34 with Magnet Magneton, Tinkatuff, Eviolite Bronzor, and Mega Steelix (Steelixite; Challenge Mode adds Eviolite Honedge).',
+      'Special Fire, Ground, and Water attacks melt through her high-Defense Steel core without bouncing off Mega Steelix.',
     ],
     items: [
       stageItem({
-        code: 'STAGE 4.0',
-        location: 'Route 38',
-        tag: 'INLAND ROAD',
-        title: 'Cross Route 38 Into Ecruteak',
-        body: 'With the eastern exit past Route 39 open, work east along Route 38 (Lv 24 to 27 wilds and Lv 26 to 31 trainers) into Ecruteak City.',
-      }),
-      zoneItem('zone-1045', 'Route 38'),
-      eventItem({
-        id: 'v3-a3-ev-s3-05',
-        code: 'S3-05',
-        badge: 'ECRUTEAK CITY & BURNED TOWER 1F',
-        title: 'N Rendezvous in the Burned Tower',
-        body: 'N meets you in Ecruteak and inside Burned Tower 1F as you compare leads on Hilbert’s route eastward toward Violet City and the southern forests.',
-      }),
-      zoneItem('zone-1044', 'Ecruteak City'),
-      stageItem({
         code: 'STAGE 4.1',
-        location: 'Burned Tower 1F & Route 37',
-        tag: 'RUINS & ORCHARD',
-        title: 'Scout Ghost & Dark Answers Around Ecruteak',
-        body: 'Clear Burned Tower 1F and dip south onto Route 37 for Dark, Normal, and Ghost recruits before stepping onto Morty’s invisible bridge.',
+        location: 'Whirl Islands & SecretPotion Return',
+        tag: 'SEA CAVERN & RETURN',
+        title: 'Scout Whirl Islands & Fly Back to Olivine',
+        body: 'Dip into Whirl Islands off Route 41 for extra Water or Ground teammates, then Fly back to Olivine City with the SecretPotion from Cianwood Pharmacy.',
       }),
-      zoneItem('zone-1092', 'Burned Tower 1F'),
-      zoneItem('zone-1093', 'Burned Tower B1F'),
-      zoneItem('zone-1043', 'Route 37'),
+      zoneItem('zone-1250', 'Whirl Islands'),
       stageItem({
         code: 'STAGE 4.2',
-        location: 'Ecruteak City Gym',
-        tag: 'GYM #3 · HM03 SURF',
-        title: 'Defeat Morty & Restore HM03 Surf',
-        body: 'Follow the lit tile path through Ecruteak Gym to reach Morty. Claiming the Fog Badge lifts your cap to Lv 39 and restores HM03 Surf.',
-        reward: 'Fog Badge, HM03 Surf Restored',
-        machine: { key: 'hm03', area: 'Ecruteak Gym · Fog Badge' },
+        location: 'Glitter Lighthouse & Olivine Gym',
+        tag: 'GYM #3 · MINERAL BADGE',
+        title: 'Heal Ampharos & Challenge Jasmine',
+        body: 'Climb Glitter Lighthouse to hand Jasmine the SecretPotion so the harbor beacon relights, then meet her inside Olivine Gym for Badge #3 and Steelixite.',
+        reward: 'Mineral Badge, Steelixite (Cap Lv 39)',
       }),
-      zoneItem('zone-1098', 'Ecruteak City Gym'),
+      zoneItem('zone-1062', 'Olivine Lighthouse'),
+      zoneItem('zone-1076', 'Olivine City Gym'),
       bossItem({
-        tid: 1070,
-        anchorId: 'v3-a3-boss-morty',
-        displayName: 'Morty',
-        kicker: 'JOHTO GYM #03 · ECRUTEAK CITY',
-        location: 'Ecruteak City Gym',
-        trainerSlug: 'morty',
-        typeLabel: 'Ghost',
-        gymAccent: '#7c3aed',
-        badgeName: 'Fog Badge',
-        rewardText: 'Fog Badge · Restores HM03 Surf',
+        tid: 1061,
+        anchorId: 'v3-a3-boss-jasmine',
+        displayName: 'Jasmine',
+        kicker: 'JOHTO GYM #03 · OLIVINE CITY',
+        location: 'Olivine City Gym',
+        trainerSlug: 'jasmine',
+        typeLabel: 'Steel',
+        gymAccent: '#64748b',
+        badgeName: 'Mineral Badge',
+        rewardText: 'Mineral Badge · Steelixite',
+        quote:
+          'Amphy is shining again because you did not turn away. Now let me honor that kindness with my full strength.',
+        arenaBrief:
+          'Deliver the SecretPotion to Amphy atop Glitter Lighthouse first; once the beacon is lit, Jasmine returns to Olivine Gym’s straight steel hall with no trainer gauntlet.',
+        dossierLore:
+          'For weeks Jasmine refused to leave sick Amphy’s side at the top of the darkened Glitter Lighthouse, bearing the weight of an entire harbor alone. Her vigil mirrors the loss you carried out of Giant Chasm, and bringing the SecretPotion back from Cianwood restores both the lighthouse beam and Jasmine’s resolve. Back inside Olivine Gym, she fields Magneton, Tinkatuff, Eviolite Bronzor, and Mega Steelix (Steelixite) at Cap Lv 34, opening the mainland road east toward Violet City once defeated.',
         storyDeck:
-          'Morty runs a tricky Ghost quartet led by Drifloon, Misdreavus, Mega Sableye (Sablenite), and Gengar.',
-        tip: 'Fairy-type attackers break Mega Sableye’s Magic Bounce wall cleanly, while fast Dark or Ground hits punish Gengar before it sweeps. Watch out for Yamask’s bulk on Challenge Mode.',
+          'Jasmine tests your special-attacking coverage at Cap Lv 34 with Magneton, Tinkatuff, Eviolite Bronzor, and Mega Steelix (Steelixite).',
+        tip: 'Special Fire, Ground, and Water attacks melt Magneton, Bronzor, and Mega Steelix without bouncing off Steelix’s massive Defense. Watch for Tinkatuff’s Fairy coverage and Eviolite Honedge on Challenge Mode.',
+      }),
+      eventItem({
+        id: 'v3-a3-ev-s3-04b',
+        code: 'S3-04B',
+        badge: 'OLIVINE CITY PLAZA',
+        title: 'N Heading East Toward Violet',
+        body: 'In Olivine Plaza, you catch sight of N heading east past Ecruteak toward Violet City on Hilbert’s trail.',
       }),
     ],
   },
@@ -478,7 +494,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
       'Defeat Leader Falkner (Cap Lv 39) in Violet Gym for the Zephyr Badge and restored HM04 Strength clearance.',
     ],
     highlights: [
-      'Beating Falkner restores HM04 Strength so you can push heavy boulders in Johto’s caves.',
+      'Beating Falkner awards Pidgeotite and restores HM04 Strength so you can push heavy boulders in Johto’s caves.',
       'Silver #1 fields Sneasel, Golbat, Magic Guard Kadabra, and Mega Feraligatr (Feraligite) at Cap Lv 39.',
       'Falkner scales up to a five-Pokémon Flying squad featuring Eviolite Gligar, Talonflame, Staraptor, and Mega Pidgeot (Pidgeotite; plus Murkrow on Challenge Mode).',
     ],
@@ -511,8 +527,10 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         trainerSlug: 'silver',
         typeLabel: 'Mixed / Feraligatr',
         gymAccent: '#dc2626',
+        quote:
+          'My father says only strength decides who keeps what they have. If your team cannot hold this floor, get out of my way.',
         storyDeck:
-          'Silver intercepts you atop Sprout Tower with Technician Sneasel, Infiltrator Golbat, Magic Guard Kadabra, and Mega Feraligatr (Feraligite).',
+          'Still trapped under Giovanni’s cold creed of raw power, Silver corners you atop Sprout Tower 3F to prove a rebuilt Unova team cannot survive Johto. He leads with Technician Sneasel, Infiltrator Golbat, and Magic Guard Kadabra before unleashing Mega Feraligatr (Feraligite).',
         tip: 'Keep a sturdy Grass or Electric check healthy for Agility / Dragon Dance Feraligatr, and watch for Focus Sash on Challenge Mode Sneasel.',
       }),
       stageItem({
@@ -535,8 +553,8 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         location: 'Violet City Gym',
         tag: 'GYM #4 · HM04 STRENGTH',
         title: 'Defeat Falkner & Restore HM04 Strength',
-        body: 'Ride Violet Gym’s skyway lift to face Falkner. Winning the Zephyr Badge lifts your cap to Lv 44 and restores HM04 Strength.',
-        reward: 'Zephyr Badge, HM04 Strength Restored',
+        body: 'Ride Violet Gym’s skyway lift to face Falkner. Winning the Zephyr Badge lifts your cap to Lv 44, awards Pidgeotite, and restores HM04 Strength.',
+        reward: 'Zephyr Badge, HM04 Strength Restored, Pidgeotite',
         machine: { key: 'hm04', area: 'Violet Gym · Zephyr Badge' },
       }),
       zoneItem('zone-1110', 'Violet Gym Entrance'),
@@ -551,7 +569,13 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         typeLabel: 'Flying',
         gymAccent: '#0284c7',
         badgeName: 'Zephyr Badge',
-        rewardText: 'Zephyr Badge · Restores HM04 Strength',
+        rewardText: 'Zephyr Badge · Restores HM04 Strength · Pidgeotite',
+        quote:
+          'My father never lost a match on this skyway, so I drilled every wingbeat until it hurt. Maybe it is time I trusted my birds to fly.',
+        arenaBrief:
+          'Step onto Violet Gym’s entrance platform lift to ride up to the suspended skywalk above the rafters and cross past Falkner’s Bird Keepers.',
+        dossierLore:
+          'Inheriting Violet City Gym under his father’s shadow has driven Falkner to over-drill his birds while Team Rocket scouts begin testing Johto’s outer roads. Standing in direct contrast to Silver’s harsh clash atop Sprout Tower, battling your patient, trust-built squad reminds Falkner that leadership comes from letting partners breathe instead of gripping the reins too tightly. His Cap Lv 39 roster pairs Corvisquire, Eviolite Gligar, Charti Berry Talonflame, and Staraptor with No Guard Mega Pidgeot, awarding Pidgeotite and restoring HM04 Strength.',
         storyDeck:
           'Falkner brings Corvisquire, Eviolite Gligar, Charti Berry Talonflame, Staraptor, and Mega Pidgeot (Pidgeotite).',
         tip: 'Ice moves crush Gligar while Electric checks handle Corvisquire, Staraptor, and Pidgeot. Charti Berry softens the first Rock hit on Talonflame.',
@@ -582,7 +606,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
       'Defeat Leader Bugsy (Cap Lv 44) in Azalea Gym for the Hive Badge and restored HM01 Cut clearance.',
     ],
     highlights: [
-      'Beating Bugsy restores HM01 Cut so you can clear the saplings blocking Ilex Forest into Goldenrod.',
+      'Beating Bugsy awards Golisopite and restores HM01 Cut so you can clear the saplings blocking Ilex Forest into Goldenrod.',
       'Bugsy’s Bug-type roster hits hard with Araquanid, Yanmega, Heracross, Mega Golisopod (Golisopite), and Scizor (plus Leavanny on Challenge Mode).',
     ],
     items: [
@@ -633,8 +657,8 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         location: 'Azalea Town Gym',
         tag: 'GYM #5 · HM01 CUT',
         title: 'Defeat Bugsy & Restore HM01 Cut',
-        body: 'Ride the Spinarak webs across Azalea Gym to reach Bugsy. Winning the Hive Badge lifts your cap to Lv 49 and restores HM01 Cut for Ilex Forest.',
-        reward: 'Hive Badge, HM01 Cut Restored',
+        body: 'Ride the Spinarak webs across Azalea Gym to reach Bugsy. Winning the Hive Badge lifts your cap to Lv 49, awards Golisopite, and restores HM01 Cut for Ilex Forest.',
+        reward: 'Hive Badge, HM01 Cut Restored, Golisopite',
         machine: { key: 'hm01', area: 'Azalea Gym · Hive Badge' },
       }),
       zoneItem('zone-1125', 'Azalea Gym Entrance'),
@@ -649,7 +673,13 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         typeLabel: 'Bug',
         gymAccent: '#16a34a',
         badgeName: 'Hive Badge',
-        rewardText: 'Hive Badge · Restores HM01 Cut',
+        rewardText: 'Hive Badge · Restores HM01 Cut · Golisopite',
+        quote:
+          'Bug Pokémon adapt faster than anyone expects. After what happened at Slowpoke Well, Azalea needs that adaptability more than ever!',
+        arenaBrief:
+          'Ride the mechanical Spinarak gondolas across Azalea Gym’s web rails and flip the colored floor levers to steer your track toward Bugsy’s perch.',
+        dossierLore:
+          'Azalea Town’s young Bug-type researcher balances wide-eyed field curiosity with a fierce sense of duty whenever outsiders threaten his town. With Kurt injured and Neo Plasma trading contraband to Team Rocket outside Slowpoke Well, clearing the well lets Bugsy put his notebook back down and test your fast-rising Act III squad at full speed. His Cap Lv 44 team stacks Araquanid, Yanmega, Heracross, Mega Golisopod (Golisopite), and Scizor, restoring HM01 Cut so you can open Ilex Forest.',
         storyDeck:
           'Bugsy commands a five-Pokémon Bug squad: Araquanid, Yanmega, Heracross, Mega Golisopod (Golisopite), and Scizor.',
         tip: 'Flying, Rock, and Electric moves cover Araquanid, Yanmega, Heracross, and Mega Golisopod, while Fire shuts down Scizor’s Technician Bullet Punch.',
@@ -680,6 +710,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
       'Investigate Rocket patrols in Goldenrod and ascend Radio Tower 6F to meet Colress and N (S3-06).',
     ],
     highlights: [
+      'Beating Whitney awards Lopunnite alongside the Plain Badge and lifts your cap to Lv 54 for eastern Johto.',
       'Whitney’s Cap Lv 49 roster pairs Farigiraf, Leftovers Clefable, Rocky Helmet Bewear, and Mega Lopunny (Lopunnite) with Leftovers Miltank (plus Chople Berry Lickilicky on Challenge Mode).',
       'Special Fighting or Steel coverage avoids Rocky Helmet recoil on Bewear and breaks Clefable and Miltank cleanly.',
     ],
@@ -702,8 +733,8 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         location: 'Goldenrod City Gym',
         tag: 'GYM #6 · PLAIN BADGE',
         title: 'Break Through Whitney’s Normal-Type Core',
-        body: 'Navigate Goldenrod Gym’s Clefairy floor to face Whitney at Cap Lv 49 and claim the Plain Badge.',
-        reward: 'Plain Badge (Cap Lv 54)',
+        body: 'Navigate Goldenrod Gym’s Clefairy floor to face Whitney at Cap Lv 49 and claim the Plain Badge and Lopunnite.',
+        reward: 'Plain Badge, Lopunnite (Cap Lv 54)',
       }),
       zoneItem('zone-1146', 'Goldenrod City Gym'),
       bossItem({
@@ -716,7 +747,13 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         typeLabel: 'Normal / Fairy',
         gymAccent: '#ec4899',
         badgeName: 'Plain Badge',
-        rewardText: 'Plain Badge',
+        rewardText: 'Plain Badge · Lopunnite',
+        quote:
+          'Team Rocket thinks they can march around Goldenrod and scare everybody indoors? Not in my city! Let’s show them some real energy!',
+        arenaBrief:
+          'Weave around Goldenrod Gym’s Clefairy-shaped tile gallery past Whitney’s Lass and Beauty trainers to reach the central arena.',
+        dossierLore:
+          'Loud, fiery, and flatly unwilling to let Team Rocket patrols dampen Goldenrod City’s spirit, Whitney brings an infectious jolt of defiance right before the eastern occupation intensifies. Behind her bright banter sits one of Johto’s most punishingly bulky Normal/Fairy cores: Farigiraf, Leftovers Clefable, Rocky Helmet Bewear, Scrappy Mega Lopunny (Lopunnite), and Leftovers Miltank at Cap Lv 49. Clearing her Gym opens your climb up Radio Tower 6F to meet Colress and N.',
         storyDeck:
           'Whitney anchors Goldenrod with Farigiraf, Leftovers Clefable, Rocky Helmet Bewear, Mega Lopunny (Lopunnite), and Leftovers Miltank.',
         tip: 'Bring a Steel or Poison check for Clefable and a special attacker or burn user to neutralize Bewear and Miltank without eating Rocky Helmet chip.',
@@ -755,7 +792,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     ],
     highlights: [
       'Pryce fields a full six-Pokémon Snow team: Mega Abomasnow (Abomasite), Cetitan, Frosmoth, Froslass, Weavile, and Mamoswine.',
-      'Beating Pryce opens Route 44 and Ice Path toward Blackthorn City at Cap Lv 59.',
+      'Beating Pryce awards Abomasite and opens Route 44 and Ice Path toward Blackthorn City at Cap Lv 59.',
     ],
     items: [
       zoneItem('zone-1050', 'Route 42'),
@@ -808,8 +845,8 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         location: 'Mahogany Town Gym',
         tag: 'GYM #7 · GLACIER BADGE',
         title: 'Shatter Pryce’s Snow Team',
-        body: 'Slide across Mahogany Gym’s ice sheets and defeat Pryce’s six-Pokémon squad at Cap Lv 54 to claim the Glacier Badge.',
-        reward: 'Glacier Badge (Cap Lv 59)',
+        body: 'Slide across Mahogany Gym’s ice sheets and defeat Pryce’s six-Pokémon squad at Cap Lv 54 to claim the Glacier Badge and Abomasite.',
+        reward: 'Glacier Badge, Abomasite (Cap Lv 59)',
       }),
       zoneItem('zone-1162', 'Mahogany Gym Room 1'),
       zoneItem('zone-1163', 'Mahogany Gym Room 2'),
@@ -824,7 +861,13 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         typeLabel: 'Ice',
         gymAccent: '#06b6d4',
         badgeName: 'Glacier Badge',
-        rewardText: 'Glacier Badge',
+        rewardText: 'Glacier Badge · Abomasite',
+        quote:
+          'I have lived through harsher winters than Team Rocket. Show me the warmth that carried your Pokémon this far.',
+        arenaBrief:
+          'Push the snowballs and slide across Mahogany Gym’s three frozen chambers, using ice blocks as backstops to reach Pryce’s frost throne.',
+        dossierLore:
+          'Even with Team Rocket checkpoints choking Mahogany Town and their signal stirring Lake of Rage to the north, the Willow of Winter remains completely unshaken. Decades of hard seasons taught Pryce that no storm lasts forever and that steady bonds outlive any occupation. Recognizing the quiet endurance in the team you built from scratch across Johto, he tests you at Cap Lv 54 with a full six-Pokémon Snow roster led by Mega Abomasnow (Abomasite), Cetitan, Frosmoth, Froslass, Weavile, and Mamoswine.',
         storyDeck:
           'Pryce sets snow pressure with Mega Abomasnow (Abomasite), Cetitan, Frosmoth, Froslass, Weavile, and Mamoswine.',
         tip: 'Fire, Fighting, Steel, and Rock leads break through Pryce’s snow core quickly. Bring weather override or priority if Mega Abomasnow and Focus Sash Frosmoth try to set up.',
@@ -857,6 +900,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
       'Complete Return #1 at Giant Chasm (defeat Ghetsis with your Act III squad to reclaim Rosa’s Act II Pokémon) and Return #2 in Accumula Plaza (refuse the split) to unlock the Post Game.',
     ],
     highlights: [
+      'Beating Clair awards Gyaradosite and restores HM05 Waterfall and HM06 Dive before you step into Dragon’s Den.',
       'Reuniting with Hilbert in Dragon’s Den permanently unlocks SELECT character switching between Rosa and Hilbert and restores Hilbert’s Act I party and PC boxes.',
       'Boss Giovanni anchors the Ilex Forest Siege at Cap Lv 62 with Flame Orb Ursaluna, Moxie Honchkrow, Defiant Kingambit, Sheer Force Nidoking, Mega Kangaskhan (Kangaskhanite), and Assault Vest Rhyperior.',
       'After Return #2 in Accumula Plaza fades to black and saves, choose Continue to reload as Hilbert in his Nuvema Town bedroom with all three teams, full PC storage from every act, SELECT switching, and Celebi Time Travel unlocked for all three acts’ post-games.',
@@ -929,6 +973,13 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         trainerSlug: 'proton',
         typeLabel: 'Poison / Dark',
         gymAccent: '#334155',
+        rewardText: 'Clears Dragon’s Den Gate Blockade',
+        quote:
+          'Boss Giovanni wants the sanctuary sealed until the shrine operation is finished. Nobody crosses this bridge.',
+        arenaBrief:
+          'Clear the Blackthorn Rocket Patrol in the northern square first, then confront Proton directly outside the entrance to Dragon’s Den.',
+        dossierLore:
+          'Team Rocket’s most ruthless field executive has locked down Blackthorn’s upper terraces to keep you and N from reaching the Unova trainer sheltering inside Dragon’s Den. While Rocket’s main force prepares to converge on Ilex Forest Shrine, Proton holds the northern gate with a fast, high-pressure Poison/Dark core: Weezing, Mega Houndoom (Houndoominite), Overqwil, Life Orb Honchkrow, and Crobat at Cap Lv 59.',
         storyDeck:
           'Proton blocks Dragon’s Den with Weezing, Mega Houndoom (Houndoominite), Overqwil, Life Orb Honchkrow, and Crobat.',
         tip: 'Electric, Rock, and Ground moves break Proton’s Poison/Flying core; pack priority or a bulky Water or Rock check for Mega Houndoom.',
@@ -938,8 +989,8 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         location: 'Blackthorn City Gym',
         tag: 'GYM #8 · HM05 WATERFALL & HM06 DIVE',
         title: 'Defeat Clair & Restore Waterfall and Dive',
-        body: 'Push the lava-pit boulders across Blackthorn Gym and defeat Clair’s six-Pokémon Dragon squad at Cap Lv 59. Winning the Rising Badge restores both HM05 Waterfall and HM06 Dive and opens Dragon’s Den.',
-        reward: 'Rising Badge, HM05 Waterfall & HM06 Dive Restored',
+        body: 'Push the lava-pit boulders across Blackthorn Gym and defeat Clair’s six-Pokémon Dragon squad at Cap Lv 59. Winning the Rising Badge awards Gyaradosite, restores both HM05 Waterfall and HM06 Dive, and opens Dragon’s Den.',
+        reward: 'Rising Badge, HM05 Waterfall & HM06 Dive Restored, Gyaradosite',
         machine: { key: 'hm05', area: 'Blackthorn Gym · Rising Badge' },
       }),
       zoneItem('zone-1172', 'Blackthorn City Gym'),
@@ -953,7 +1004,13 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         typeLabel: 'Dragon',
         gymAccent: '#4f46e5',
         badgeName: 'Rising Badge',
-        rewardText: 'Rising Badge · Restores HM05 Waterfall & HM06 Dive',
+        rewardText: 'Rising Badge · Restores HM05 Waterfall & HM06 Dive · Gyaradosite',
+        quote:
+          'Team Rocket thinks they can force open Dragon’s Den, and you expect me to step aside? Prove you can stand beside Dragons first!',
+        arenaBrief:
+          'Ride and rotate the floating stone platforms across Blackthorn Gym’s lava chasm to bridge each gap toward Clair’s dais.',
+        dossierLore:
+          'Proud guardian of Blackthorn’s Dragon clan, Clair has turned her mountain city into an unyielding proving ground while Team Rocket troops press against Dragon’s Den. Watching you break Proton’s blockade and then defeat her Cap Lv 59 Dragon gauntlet (Mega Gyarados, Flygon, Assault Vest Archaludon, Noivern, Lum Berry Haxorus, and Scope Lens Kingdra) earns her genuine respect. She awards the Rising Badge and Gyaradosite, restores HM05 Waterfall and HM06 Dive, and opens the waters of Dragon’s Den for your reunion with Hilbert.',
         storyDeck:
           'Clair anchors Blackthorn with Mega Gyarados (Gyaradosite), Flygon, Assault Vest Archaludon, Noivern, Lum Berry Haxorus, and Scope Lens Kingdra.',
         tip: 'Fairy and Dragon answers handle Haxorus, Noivern, and Kingdra, while Fighting or Ground moves crack Assault Vest Archaludon.',
@@ -1025,8 +1082,10 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         trainerSlug: 'silver',
         typeLabel: 'Mixed / Feraligatr',
         gymAccent: '#dc2626',
+        quote:
+          'I followed you all the way from Sprout Tower to Lake of Rage to see if your way actually beats his. Do not hold back now.',
         storyDeck:
-          'Silver pushes your team at the shrine with Focus Sash Weavile, Crobat, Alakazam, Air Balloon Magnezone, and Mega Feraligatr (Feraligite).',
+          'Standing at the threshold of Giovanni’s siege in Ilex Forest, Silver puts everything he learned watching you and N on the line. His Cap Lv 61 squad brings Focus Sash Weavile, Crobat, Alakazam, Air Balloon Magnezone, and Sheer Force Mega Feraligatr (Feraligite).',
         tip: 'Pop Air Balloon on Magnezone before clicking Ground moves, and keep priority or bulk ready for Weavile and Sheer Force Feraligatr.',
       }),
       bossItem({
@@ -1038,6 +1097,13 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         trainerSlug: 'giovanni',
         typeLabel: 'Ground / Dark / Steel',
         gymAccent: '#991b1b',
+        rewardText: 'Breaks the Ilex Siege · Unlocks Return #1 & Return #2',
+        quote:
+          'Time itself bends to whoever is strong enough to seize it. Step aside, or watch your precious bonds break here.',
+        arenaBrief:
+          'Fight straight through Rocket Sentries #1 and #2 and Silver #2 inside Ilex Forest’s clearing; heal between clashes before stepping up to the shrine.',
+        dossierLore:
+          'Drawn out of hiding by the temporal pulse radiating from Ilex Forest Shrine and Neo Plasma’s stolen tech, Giovanni has mobilized Team Rocket across eastern Johto to claim Celebi’s power for himself. Standing between you and the Return to Giant Chasm, he commands a ruthless Cap Lv 62 climax roster: Flame Orb Ursaluna, Moxie Honchkrow, Defiant Kingambit, Sheer Force Nidoking, Parental Bond Mega Kangaskhan (Kangaskhanite), and Assault Vest Rhyperior. Breaking his siege in front of Silver, N, and Hilbert frees the shrine and opens the final bridge back to Unova.',
         storyDeck:
           'Giovanni commands the full Rocket climax team: Flame Orb Ursaluna, Moxie Honchkrow, Defiant Kingambit, Sheer Force Nidoking, Mega Kangaskhan (Kangaskhanite), and Assault Vest Rhyperior.',
         tip: 'Fighting and Water attackers carry huge value against Ursaluna, Kingambit, Kangaskhan, and Rhyperior. Avoid triggering Defiant on Kingambit with Intimidate.',
@@ -1084,9 +1150,9 @@ interface CompiledChunkPayload {
 
 const ACT3_ZONE_SOURCES: Readonly<Record<string, ReadonlyArray<string>>> = {
   'v3-a3-1': ['ch-1', 'ch-3', 'ch-10'],
-  'v3-a3-2': ['ch-11', 'ch-12', 'ch-13'],
-  'v3-a3-3': ['ch-11'],
-  'v3-a3-4': ['ch-11', 'ch-12'],
+  'v3-a3-2': ['ch-11', 'ch-12'],
+  'v3-a3-3': ['ch-11', 'ch-12'],
+  'v3-a3-4': ['ch-11', 'ch-13'],
   'v3-a3-5': ['ch-11', 'ch-12'],
   'v3-a3-6': ['ch-12'],
   'v3-a3-7': ['ch-12'],
@@ -1259,18 +1325,20 @@ function scrubAct3Spread(root: HTMLElement): void {
 function extractZoneSpreadsFromBlock(html: string, target: Record<string, string>): void {
   const tpl = document.createElement('template');
   tpl.innerHTML = html;
+  // Extract gym layout slots BEFORE scrubAct3Spread strips .area-beat-stack containers that wrap them.
+  for (const gym of tpl.content.querySelectorAll<HTMLElement>('[id^="zone-"][data-gym-layout]')) {
+    if (gym.id && !(gym.id in target)) {
+      const clone = gym.cloneNode(true) as HTMLElement;
+      scrubAct3Spread(clone);
+      const next = gym.nextElementSibling;
+      const leadHtml = next?.classList.contains('gym-lead-card') ? next.outerHTML : '';
+      target[gym.id] = clone.outerHTML + leadHtml;
+    }
+  }
   for (const spread of tpl.content.querySelectorAll<HTMLElement>('article.route-spread[id^="zone-"]')) {
     if (spread.id && !(spread.id in target)) {
       scrubAct3Spread(spread);
       target[spread.id] = spread.outerHTML;
-    }
-  }
-  for (const gym of tpl.content.querySelectorAll<HTMLElement>('[id^="zone-"][data-gym-layout]')) {
-    if (gym.id && !(gym.id in target)) {
-      scrubAct3Spread(gym);
-      const next = gym.nextElementSibling;
-      const leadHtml = next?.classList.contains('gym-lead-card') ? next.outerHTML : '';
-      target[gym.id] = gym.outerHTML + leadHtml;
     }
   }
 }

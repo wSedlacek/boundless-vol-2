@@ -5,7 +5,7 @@
   "era": "bw2",
   "zone_id": 1024,
   "scene_mode": "new",
-  "summary": "After the Storm Badge, N crosses Olivine Plaza heading inland toward Ecruteak and Violet.",
+  "summary": "After earning Jasmine's Mineral Badge (Gym #3) and relighting Olivine Lighthouse, N meets Rosa in Olivine Plaza as she heads east past Ecruteak toward Violet City.",
   "director_plan": {
     "backdrop_summary": "Olivine City central plaza north road (BW2 zone 1024).",
     "actors": {
@@ -23,7 +23,7 @@
       "kind": "dialogue",
       "key": "OLIVINE_PLAZA_N_TEXT",
       "speaker": "n",
-      "text": "N: [ROSA]. You made it back from\nCianwood with the Storm Badge.[PAGE]While you were across the strait,\nI checked the lighthouse and the[SCROLL]docks. Jasmine is tending Amphy.[PAGE]No one at the harbor saw [HILBERT]\nlinger here, but a sailor saw a[SCROLL]red-haired boy on the north road.[PAGE]He was barking orders at men in\nblack uniforms about some trail[SCROLL]near Ecruteak.[PAGE]I'm heading north through Route 38\nahead of you. Challenge Jasmine[SCROLL]when you're ready, then meet me."
+      "text": "N: [ROSA]. The lighthouse shines\nagain, and you earned Jasmine's[SCROLL]Mineral Badge.[PAGE]Amphy's voice sounds bright up in\nthe tower now. Thank you for[SCROLL]helping them across the strait.[PAGE]While you were at sea, I watched a\nred-haired boy bark orders at men[SCROLL]in black uniforms near Ecruteak.[PAGE]They marched east past Ecruteak\ntoward Violet City's Sprout Tower.[PAGE]The eastern road from Ecruteak is\nclear now. I'm heading to Violet[SCROLL]ahead of you. Meet me there."
     }
   ]
 }

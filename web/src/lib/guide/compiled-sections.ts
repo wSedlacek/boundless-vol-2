@@ -170,11 +170,24 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   const selector =
     [heading, atlasSelector, eventSelector, objectives, stageSelector, gift, routeParty].join(',') +
     (trilogy
-      ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,.wt-sec-card > div,${vol3HiddenSelector}`
+      ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,.wt-sec-card > div,.area-card[id^="enc-card-"] > .area-hdr > .area-title,${vol3HiddenSelector}`
       : '') +
     ',.enc-method,.enc-defer-bar:not([data-return-link])';
   function attachBlock(host: HTMLElement) {
     if (mounted.has(host)) {
+      return;
+    }
+    if (trilogy && host.matches('.area-card[id^="enc-card-"] > .area-hdr > .area-title')) {
+      const card = host.closest('.area-card');
+      const id = card?.id ? Number(card.id.replace(/^(?:wm-)?enc-card-/, '')) : Number.NaN;
+      const renamed = Number.isFinite(id) ? actOne()?.trilogyRouteNames.get(id) : undefined;
+      if (renamed && host.textContent !== renamed) {
+        const oldTitle = host.textContent ?? '';
+        host.textContent = renamed;
+        mounted.set(host, () => {
+          host.textContent = oldTitle;
+        });
+      }
       return;
     }
     if (trilogy && host.matches(vol3HiddenSelector)) {

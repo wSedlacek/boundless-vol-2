@@ -1,7 +1,7 @@
 import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { flushSync } from 'svelte';
 import { actOneTargetForAnchor } from '../act-one-index';
-import { actThreeTargetForAnchor } from '../act-three-index';
+import { actThreeTargetForAnchor, resolveActThreeZoneAnchor } from '../act-three-index';
 import { revealTrainer } from './filters';
 import { Effect } from 'effect';
 import { anchorScrollBehavior, scrollBehavior } from '../guide-motion';
@@ -1600,7 +1600,18 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
 
   function scrollToAnchor(targetOrId: string | Element | null | undefined, opts?: ScrollAnchorOpts): boolean {
     const o = opts || {};
-    const id = typeof targetOrId === 'string' ? targetOrId.replace(/^#/, '') : targetOrId?.id ? targetOrId.id : '';
+    let id =
+      typeof targetOrId === 'string' ? targetOrId.replace(/^#/, '') : targetOrId?.id ? targetOrId.id : (o.page ?? '');
+    if (appState.edition === 'vol3' && id.startsWith('zone-')) {
+      const activePage = document.querySelector<HTMLElement>('#view-guide')?.dataset['milestone'];
+      const remapped = resolveActThreeZoneAnchor(id, activePage);
+      if (remapped) {
+        id = remapped;
+        if (typeof targetOrId === 'string') {
+          targetOrId = remapped;
+        }
+      }
+    }
     const curView = document.documentElement.dataset['view'] || 'guide';
     const targetView = viewForAnchor(id);
     if (targetView === 'dex') {
@@ -1904,6 +1915,18 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       if (!section && curView === 'guide' && state.guidePages && !o.landingReady) {
         pageSwitched = selectGuidePage(id, el, o);
       }
+      const tailPageHost = el.closest('section.chapter, section.appendix');
+      if (
+        (o.forceTop || o.milestone) &&
+        curView === 'guide' &&
+        tailPageHost &&
+        document.querySelector('#view-guide')?.hasAttribute('data-page-battles')
+      ) {
+        const tailFirst = tailPageHost.querySelector<HTMLElement>(':scope > [data-page-tail-first]');
+        if (tailFirst) {
+          el = tailFirst;
+        }
+      }
       revealTrainer(el);
       // Open any enclosing <details> (e.g., route trainers or collapsed sections)
       let p = el.parentElement;
@@ -1937,6 +1960,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
           const landingOpts: ScrollAnchorOpts = pageSwitched
             ? { ...o, landingReady: true, behavior: 'instant' }
             : { ...o, landingReady: true };
+          if (!landingOpts.page && id) {
+            landingOpts.page = id;
+          }
           // A distant warp target is still offscreen while its neighbors load.
           // Keep eviction from removing it before the scroll can commit.
           state.pendingLandingToken = token;

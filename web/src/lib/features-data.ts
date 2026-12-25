@@ -1082,7 +1082,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol3-journeys',
             blurb: 'Travel Unova two years later through Giant Chasm, then start fresh at Lv 5 for Johto.',
             details:
-              'After Ghetsis triggers the Pokédex Fracture and locks Rosa’s Act II team away until you return, begin Act III in Aspertia City with Grookey, Fennekin, or Popplio, cross Olivine-first Johto across 8 Gyms, reunite with Hilbert in Dragon’s Den, break the Ilex Forest Siege, and complete Return #1 and Return #2.',
+              'After Ghetsis triggers the Pokédex Fracture and locks Rosa’s Act II team away until you return, begin Act III in Aspertia City with Grookey, Fennekin, or Popplio, cross Mainland-first Johto across 8 Gyms, reunite with Hilbert in Dragon’s Den, break the Ilex Forest Siege, and complete Return #1 and Return #2.',
           },
         ],
       },

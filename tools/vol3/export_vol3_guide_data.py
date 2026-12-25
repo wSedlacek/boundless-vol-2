@@ -490,9 +490,11 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             normal_mons = _serialize_act3_team(entry["pokemon"], is_boss=is_boss)
             chal_raw = entry.get("challenge_pokemon")
             chal_mons = _serialize_act3_team(chal_raw, is_boss=is_boss) if chal_raw else None
+            chal_tid = int(entry["challenge_party_id"]) if entry.get("challenge_party_id") else None
             act3_bosses.append(
                 {
                     "tid": int(entry["id"]),
+                    **({"chalTid": chal_tid} if chal_tid else {}),
                     "kind": kind,
                     "gymOrder": int(entry.get("gym_order", 0)),
                     "cap": int(entry.get("cap", 0)),
@@ -911,7 +913,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             "act": "Act III",
             "title": "Eastern Unova Prologue, Johto & Convergence",
             "when": "After Giant Chasm (Cap 57)",
-            "detail": "Begin fresh at Lv 5 (Grookey, Fennekin, or Popplio) through the Eastern Unova Prologue (Cap 18: Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Olivine-first Johto across 24 routes and 8 Gyms (Cap 24 -> 59), reuniting with Hilbert (unlocking SELECT switching and Hilbert's earlier team) and clearing Ilex Siege and Return #1/#2 into Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red on Mt. Silver at Cap 95).",
+            "detail": "Begin fresh at Lv 5 (Grookey, Fennekin, or Popplio) through the Eastern Unova Prologue (Cap 18: Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Cap 24 -> 59), reuniting with Hilbert (unlocking SELECT switching and Hilbert's earlier team) and clearing Ilex Siege and Return #1/#2 into Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red on Mt. Silver at Cap 95).",
         },
     ]
 
@@ -968,7 +970,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
                 "title": "Act III - Eastern Unova Prologue, Johto & Convergence",
                 "protagonist": "Rosa & Hilbert",
                 "levelRange": "Lv 5 -> 62 (Postgame 67 -> 95)",
-                "progressionOrder": str(act3_lc.get("progression_order", "olivine_first")),
+                "progressionOrder": str(act3_lc.get("progression_order", "mainland_first")),
                 "starters": list(act3_lc.get("act3_starters", [])),
                 "caps": act3_caps,
                 "stages": [
@@ -981,7 +983,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
                     for s in act3_lc.get("stages", [])
                 ],
                 "postgameCaps": dict(act3_lc["postgame_caps"]),
-                "highlight": "Eastern Unova Prologue (Lv 5 -> Cap 18: Bianca, Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Olivine-first Johto across 24 routes and 8 Gyms (Chuck 24 -> Jasmine 29 -> Morty 34 -> Falkner 39 -> Bugsy 44 -> Whitney 49 -> Pryce 54 -> Clair 59), reuniting with Hilbert (SELECT switching and Hilbert's earlier team), clearing Ilex Siege and Return #1/#2, completing 1,025/1,025 Gen 1-9 obtainability, and unlocking Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red atop Mt. Silver at Cap 95).",
+                "highlight": "Eastern Unova Prologue (Lv 5 -> Cap 18: Bianca, Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Morty 24 -> Chuck 29 -> Jasmine 34 -> Falkner 39 -> Bugsy 44 -> Whitney 49 -> Pryce 54 -> Clair 59), reuniting with Hilbert (SELECT switching and Hilbert's earlier team), clearing Ilex Siege and Return #1/#2, completing 1,025/1,025 Gen 1-9 obtainability, and unlocking Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red atop Mt. Silver at Cap 95).",
             },
         ],
         "milestones": story_milestones,
@@ -1087,18 +1089,28 @@ def _sync_act3_parties_from_rom() -> int:
 
     spec = load_johto_option_a_spec()
     touched: set[int] = set()
+    meta_fallback: dict[int, dict[str, str]] = {}
     for g in spec["gym_leaders"]:
         touched.add(int(g["id"]))
+        meta_fallback[int(g["id"])] = {"tr": str(g["name"]), "md": "Normal", "f": "SINGLE"}
         if g.get("challenge_party_id"):
-            touched.add(int(g["challenge_party_id"]))
+            ctid = int(g["challenge_party_id"])
+            touched.add(ctid)
+            meta_fallback[ctid] = {"tr": str(g["name"]), "md": "Challenge", "f": "SINGLE"}
     for r in spec["rivals"]:
         touched.add(int(r["id"]))
+        meta_fallback[int(r["id"])] = {"tr": str(r["name"]), "md": "Normal", "f": "SINGLE"}
         if r.get("challenge_party_id"):
-            touched.add(int(r["challenge_party_id"]))
+            ctid = int(r["challenge_party_id"])
+            touched.add(ctid)
+            meta_fallback[ctid] = {"tr": str(r["name"]), "md": "Challenge", "f": "SINGLE"}
     for s in spec.get("story_bosses", []):
         touched.add(int(s["id"]))
+        meta_fallback[int(s["id"])] = {"tr": str(s["name"]), "md": "Normal", "f": "SINGLE"}
         if s.get("challenge_party_id"):
-            touched.add(int(s["challenge_party_id"]))
+            ctid = int(s["challenge_party_id"])
+            touched.add(ctid)
+            meta_fallback[ctid] = {"tr": str(s["name"]), "md": "Challenge", "f": "SINGLE"}
     for z in spec["route_and_gym_zones"]:
         for tid in z["trainer_ids"]:
             touched.add(int(tid))
@@ -1138,7 +1150,9 @@ def _sync_act3_parties_from_rom() -> int:
                 existing_meta = records[f"{tid}:{s}"]
                 break
         if existing_meta is None:
-            continue  # New Vol. III-only story trainer (e.g. 1330-1332), rendered via act3Bosses
+            existing_meta = meta_fallback.get(tid)
+        if existing_meta is None:
+            continue
 
         d, p = trd[tid], trp[tid]
         fmt, cnt = d[0], d[3]

@@ -1,4 +1,5 @@
 import type { GuideEdition } from '../state.svelte';
+import { ACT3_ALIAS_BOSS_KEYS, VOL3_BOSS_KEY_ALIASES } from '../vol3-sync';
 export const FORBIDDEN_TRACKER_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
 
 export type TrackerCategoryKey = 'mp' | 'ki' | 'tm' | 'gr' | 'gift' | 'trade' | 'leg' | 'boss' | 'obj' | 'tr';
@@ -133,6 +134,12 @@ export function computeTrackerStats(
   for (const key of Object.keys(trk)) {
     if (!trk[key]) {
       continue;
+    }
+    if (ACT3_ALIAS_BOSS_KEYS.has(key)) {
+      const canonical = VOL3_BOSS_KEY_ALIASES.get(key);
+      if (!campaign?.active || (canonical && trk[canonical])) {
+        continue;
+      }
     }
     const category = campaign?.keys.get(key);
     if (category) {

@@ -7,7 +7,8 @@ import { canonicalTrainerId, trainerLevel } from '../level-caps-data';
 import { upgradeWhereMapLinks } from '../where-map';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import type { Difficulty, Starter, ThemeMode } from '../types';
-import { META, MON_IMG, replaceUiEmojisInNode, esc } from '../assets';
+import { META, MON_IMG, getMapImg, replaceUiEmojisInNode, esc } from '../assets';
+import { VOL3_RETILED_MAP_KEYS } from '../vol3-retiled-maps';
 import { resetEditionRefSection } from '../legendary-encounters';
 import { renderBattleStats } from '../components/guide/stats';
 import { battleMon } from './battle-records';
@@ -1013,6 +1014,15 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
         if (block.dataset['encounterEdition'] !== appState.edition) {
           ctx.virtualizer.evictVBlock(block);
           void ctx.virtualizer.mountVBlock(block, { force: true });
+        }
+      }
+      for (const img of document.querySelectorAll<HTMLImageElement>('img[data-map]')) {
+        const mk = img.dataset['map'];
+        if (mk && VOL3_RETILED_MAP_KEYS.has(mk)) {
+          const nextSrc = getMapImg(mk, appState.edition);
+          if (nextSrc && img.getAttribute('src') !== nextSrc) {
+            img.src = nextSrc;
+          }
         }
       }
       const directory = document.getElementById('app-tms');

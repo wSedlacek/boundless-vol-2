@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import { untrack } from 'svelte';
   import { fromStore } from 'svelte/store';
-  import { BASE } from '$lib/assets';
+  import { BASE, getMapImg } from '$lib/assets';
   import { ensureCoreLoaded } from '$lib/data';
   import { activeActChapter } from '$lib/guide-pages';
   import { attachGuideSections } from '$lib/guide/compiled-sections';
@@ -82,7 +82,7 @@
       const zid = img.dataset['map'];
       if (zid && !img.dataset['hyd']) {
         img.dataset['hyd'] = '1';
-        img.src = `${BASE}maps/${zid}.webp`;
+        img.src = getMapImg(zid, 'vol3') || `${BASE}maps/${zid}.webp`;
         img.classList.remove('img-shimmer');
       }
     }
@@ -97,7 +97,7 @@
         for (const img of node.querySelectorAll<HTMLImageElement>('img[data-map]')) {
           const zid = img.dataset['map'];
           if (zid && img.src.startsWith('data:')) {
-            img.src = `${BASE}maps/${zid}.webp`;
+            img.src = getMapImg(zid, 'vol3') || `${BASE}maps/${zid}.webp`;
             img.classList.remove('img-shimmer');
           }
         }
@@ -144,7 +144,7 @@
 
     {#each ch.items as item (item.key)}
       {#if item.kind === 'stage'}
-        <WalkthroughStage stage={item.stage} id={item.id} />
+        <WalkthroughStage stage={item.stage} id={item.id} machineScope="act3" />
       {:else if item.kind === 'event'}
         <EventCard event={item.ev} reward={item.ev.reward ?? ''} />
       {:else if item.kind === 'zone'}

@@ -1851,6 +1851,60 @@ int NitroLiveSync_WriteSnapshotJson(NitroLiveSyncWriteFn writeFn, void *ctx, uin
           (unsigned long)(s->xtransceiverCompletedMask & 0xFFFFFFu),
           (unsigned)(s->fieldTradedMask & 0x0Fu));
 
+    /* Vol. III Trilogy state (only emitted when running boundless-vol3) */
+    if (s->hasVol3) {
+        const char *bw1Sname = starter_name(s->vol3Bw1Starter);
+        j_fmt(&j,
+              ",\"vol3\":{\"version\":%u,\"generation\":%llu,\"era\":\"%s\","
+              "\"bw1Started\":%s,\"bw1Completed\":%s,\"campaignStage\":%u,"
+              "\"ideologyChoice\":%u,\"irisCleared\":%s,\"bw1BadgeMask\":%u,\"bw1Starter\":",
+              (unsigned)s->vol3Version, (unsigned long long)s->vol3Generation,
+              s->vol3Era == 1u ? "bw1" : "bw2",
+              s->vol3Bw1Started ? "true" : "false",
+              s->vol3Bw1Completed ? "true" : "false",
+              (unsigned)s->vol3CampaignStage,
+              (unsigned)s->vol3IdeologyChoice,
+              s->vol3IrisCleared ? "true" : "false",
+              (unsigned)s->vol3Bw1BadgeMask);
+        if (bw1Sname != NULL) {
+            j_str(&j, bw1Sname);
+        } else {
+            j_lit(&j, "null");
+        }
+        j_fmt(&j,
+              ",\"bw1MegaRingClaimed\":%s,\"bw1LibertyPassClaimed\":%s,"
+              "\"bw1E4Cleared\":%s,\"bw1MegaStoneCount\":%u,\"bw1MegaStones\":[",
+              s->vol3Bw1MegaRingClaimed ? "true" : "false",
+              s->vol3Bw1LibertyPassClaimed ? "true" : "false",
+              s->vol3Bw1E4Cleared ? "true" : "false",
+              (unsigned)s->vol3Bw1MegaStoneCount);
+        for (i = 0; i < s->vol3Bw1MegaStoneCount && i < 16u; i++) {
+            if (i > 0) j_raw(&j, ",", 1);
+            j_fmt(&j, "%u", (unsigned)s->vol3Bw1MegaStones[i]);
+        }
+        j_lit(&j, "],\"bw1PlayerName\":");
+        j_str(&j, s->vol3Bw1PlayerName);
+        j_fmt(&j,
+              ",\"memoryLinkActive\":%s,\"vaultUnlocked\":%s,"
+              "\"vaultMonCount\":%u,\"vaultClaimedCount\":%u,"
+              "\"act2FractureVaultActive\":%s,\"dexSnapshotFlags\":%u,"
+              "\"caughtStaticsLo\":%lu,\"caughtStaticsHi\":%lu,\"bw1FlagsHex\":",
+              s->vol3MemoryLinkActive ? "true" : "false",
+              s->vol3VaultUnlocked ? "true" : "false",
+              (unsigned)s->vol3VaultMonCount,
+              (unsigned)s->vol3VaultClaimedCount,
+              s->vol3Act2FractureVaultActive ? "true" : "false",
+              (unsigned)s->vol3DexSnapshotFlags,
+              (unsigned long)(s->vol3CaughtStatics & 0xFFFFFFFFu),
+              (unsigned long)((s->vol3CaughtStatics >> 32) & 0xFFFFFFFFu));
+        j_hex(&j, s->vol3Bw1Flags,
+              s->vol3Bw1FlagsLen <= sizeof(s->vol3Bw1Flags) ? s->vol3Bw1FlagsLen : sizeof(s->vol3Bw1Flags));
+        j_lit(&j, ",\"bw1WorksHex\":");
+        j_hex_u16_le(&j, s->vol3Bw1Works,
+                     s->vol3Bw1WorksCount <= 512u ? s->vol3Bw1WorksCount : 512u);
+        j_raw(&j, "}", 1);
+    }
+
     j_raw(&j, "}", 1);
     return j.err;
 }

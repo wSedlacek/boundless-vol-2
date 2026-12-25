@@ -28,6 +28,23 @@ export const trilogyMethods: ReadonlyMap<number, Vol3Bw2Route['methods']> = new 
   ...VOL3_JOHTO_ROUTES.map(({ encId, methods }) => [encId, methods] as const),
 ]);
 
+function formatTrilogyRouteTitle(name: string, region: 'unova' | 'johto', postgame?: boolean): string {
+  const base = cleanVol3DisplayName(name)
+    .replace(/\s*-\s*Act III Prologue$/i, '')
+    .trim();
+  if (region === 'johto') {
+    return postgame ? `${base} (Postgame)` : `${base} (Johto)`;
+  }
+  return base;
+}
+
+export const trilogyRouteNames: ReadonlyMap<number, string> = new Map<number, string>([
+  ...VOL3_BW2_ROUTES.map(({ encId, name }) => [encId, formatTrilogyRouteTitle(name, 'unova')] as const),
+  ...VOL3_JOHTO_ROUTES.map(
+    ({ encId, name, postgame }) => [encId, formatTrilogyRouteTitle(name, 'johto', postgame)] as const,
+  ),
+]);
+
 export function keepBaseLocation(raw: string): boolean {
   if (firstJourneyEncounter(raw) || isVol3SuppressedStatic(raw) || raw.endsWith('#gift-choice-unova-starter')) {
     return false;

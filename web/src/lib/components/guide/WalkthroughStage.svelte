@@ -5,6 +5,7 @@
     stage,
     id,
     detail,
+    machineScope,
   }: {
     id: string;
     stage: {
@@ -17,6 +18,7 @@
       machine?: { key: string; area: string };
     };
     detail?: HTMLElement | undefined;
+    machineScope?: 'act1' | 'act3' | undefined;
   } = $props();
 </script>
 
@@ -45,6 +47,6 @@
     </p>
   {/if}
   {#if stage.machine}
-    <StageReward machine={stage.machine} />
+    <StageReward machine={stage.machine} scope={machineScope} />
   {/if}
 </div>

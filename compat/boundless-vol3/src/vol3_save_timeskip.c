@@ -730,6 +730,8 @@ uint16_t vol3_story_work_id_from_ptr(const uint16_t *ptr)
 uint32_t vol3_compute_act3_level_cap(uint8_t campaign_stage, uint8_t johto_badges,
                                      bool johto_vr_done, bool johto_hof_done, bool red_defeated)
 {
+    /* Option A Mainland-First Johto Gym caps:
+     * Morty(24), Chuck(29), Jasmine(34), Falkner(39), Bugsy(44), Whitney(49), Pryce(54), Clair(59). */
     static const uint8_t kOptionAJohtoCaps[8] = {
         24u, 29u, 34u, 39u, 44u, 49u, 54u, 59u
     };

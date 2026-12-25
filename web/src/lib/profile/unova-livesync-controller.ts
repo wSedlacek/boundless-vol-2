@@ -1,6 +1,15 @@
 import { readStored, writeStored } from '../storage';
 import { downloadBytes } from '../download';
+import { setGuideEdition } from '../state.svelte';
 import { setNuvemaStarter } from '../vol3-starters';
+import {
+  VOL3_BW1_FLAG_BASE,
+  VOL3_BW1_WORK_BASE,
+  VOL3_WORK_CAMPAIGN_STAGE,
+  VOL3_WORK_IDEOLOGY_CHOICE,
+  evaluateVol3Progress,
+  resolveVol3TrainerSync,
+} from '../vol3-sync';
 import { badgeAtBit } from '../components/guide/badges';
 import { trainerProgressEntry, battleTrainer } from '../guide/battle-records';
 import { Effect } from 'effect';
@@ -52,7 +61,7 @@ import {
   normalizeWireMon,
 } from './battle-wire';
 import { trainerIdFromFlag } from './save-parser';
-import type { LiveBattleOpponent, LiveBattleState, ParsedMon, StoredBox } from './save-parser';
+import type { LiveBattleOpponent, LiveBattleState, ParsedMon, StoredBox, Vol3SaveSummary } from './save-parser';
 import {
   LS_HOST_KEY,
   LS_PEERS_KEY,
@@ -485,6 +494,55 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       parseHexBitmap(s.flags.regionalExtraHex, 0x44_00, 512).forEach(addFlagBit);
     }
 
+    // Vol. III Trilogy snapshot metadata + isolated BW1 flags/works (0x6000+)
+    let vol3: Vol3SaveSummary | null | undefined;
+    if (s.vol3 && typeof s.vol3 === 'object') {
+      const v3 = s.vol3;
+      const bw1StarterRaw = typeof v3.bw1Starter === 'string' ? v3.bw1Starter.toLowerCase() : null;
+      const bw1Starter =
+        bw1StarterRaw === 'snivy' || bw1StarterRaw === 'tepig' || bw1StarterRaw === 'oshawott' ? bw1StarterRaw : null;
+      const bw1MegaStones: Array<number> = Array.isArray(v3.bw1MegaStones)
+        ? (v3.bw1MegaStones as Array<unknown>).map(Number).filter((n) => Number.isInteger(n) && n > 0)
+        : [];
+      for (const iid of bw1MegaStones) {
+        items.add(iid);
+        const ms = megaStones[String(iid)];
+        if (ms) {
+          forms.add(ms[0] + '-' + ms[1]);
+        }
+      }
+      if (v3.bw1FlagsHex) {
+        parseHexBitmap(v3.bw1FlagsHex, VOL3_BW1_FLAG_BASE, 3072).forEach(addFlagBit);
+      }
+      vol3 = {
+        version: Number(v3.version ?? 3),
+        generation: Number(v3.generation ?? 0),
+        era: v3.era === 'bw1' ? 'bw1' : 'bw2',
+        bw1Started: Boolean(v3.bw1Started),
+        bw1Completed: Boolean(v3.bw1Completed),
+        campaignStage: Number(v3.campaignStage ?? 0),
+        ideologyChoice: Number(v3.ideologyChoice ?? 0),
+        irisCleared: Boolean(v3.irisCleared),
+        bw1BadgeMask: Number(v3.bw1BadgeMask ?? 0),
+        bw1Starter,
+        bw1MegaRingClaimed: Boolean(v3.bw1MegaRingClaimed),
+        bw1LibertyPassClaimed: Boolean(v3.bw1LibertyPassClaimed),
+        bw1E4Cleared: Boolean(v3.bw1E4Cleared),
+        bw1MegaStoneCount: Number(v3.bw1MegaStoneCount ?? bw1MegaStones.length),
+        bw1MegaStones,
+        bw1PlayerName: typeof v3.bw1PlayerName === 'string' ? v3.bw1PlayerName : '',
+        memoryLinkActive: Boolean(v3.memoryLinkActive),
+        vaultUnlocked: Boolean(v3.vaultUnlocked),
+        vaultMonCount: Number(v3.vaultMonCount ?? 0),
+        vaultClaimedCount: Number(v3.vaultClaimedCount ?? 0),
+        act2FractureVaultActive: Boolean(v3.act2FractureVaultActive),
+        dexSnapshotFlags: Number(v3.dexSnapshotFlags ?? 0),
+        caughtStaticsLo: Number(v3.caughtStaticsLo ?? 0),
+        caughtStaticsHi: Number(v3.caughtStaticsHi ?? 0),
+      };
+      void setGuideEdition('vol3');
+    }
+
     // Parse EventWork vars (compact s.vars dict + fallback s.works u16 LE hex arrays)
     const workVars: Record<number, number> = {};
     const parseWorkHex = (hex: string | null | undefined, baseId: number): void => {
@@ -507,10 +565,19 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       parseWorkHex(s.works.regionalHex, 0x51_00);
       parseWorkHex(s.works.highHex, 0x50_80);
     }
+    if (s.vol3?.bw1WorksHex) {
+      parseWorkHex(s.vol3.bw1WorksHex, VOL3_BW1_WORK_BASE);
+    }
     if (s.vars && typeof s.vars === 'object') {
       for (const [k, v] of Object.entries(s.vars)) {
         workVars[Number(k)] = Number(v);
       }
+    }
+    if (vol3?.campaignStage !== undefined && vol3.campaignStage > 0) {
+      workVars[VOL3_WORK_CAMPAIGN_STAGE] = vol3.campaignStage;
+    }
+    if (vol3?.ideologyChoice !== undefined && vol3.ideologyChoice > 0) {
+      workVars[VOL3_WORK_IDEOLOGY_CHOICE] = vol3.ideologyChoice;
     }
 
     // Hidden Grottos (s.grottos.visitedMask + currentGrottoId)
@@ -572,46 +639,48 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       run.flags.every(Number.isInteger);
     updateWorld(s.timeOfDay, s.location?.zoneId === s.zoneId ? s.location?.weather : undefined, false);
     ctx.setActiveBattle(normalizeLiveBattle(s.activeBattle || s.battle || null, wireSpeciesToNationalDex));
-    applySyncedProfile(
-      {
-        source: 'livesync',
-        tower: validTower
-          ? {
-              black: tower.black,
-              white: tower.white,
-              run: validRun ? { floor: run.floor, room: run.room, flags: run.flags } : null,
-            }
-          : null,
-        trainer: s.trainer?.name || 'Trainer',
-        tid: s.trainer?.tid ?? 0,
-        sid: s.trainer?.sid ?? 0,
-        gender: s.trainer?.gender ?? 0,
-        playSeconds: s.trainer?.playSeconds ?? 0,
-        difficulty: s.difficulty || null,
-        starter: s.starter || null,
-        zoneId: s.zoneId === null || s.zoneId === undefined ? null : s.zoneId,
-        season: s.season === null || s.season === undefined ? null : s.season,
-        unovaBadgeMask: s.badges?.unovaMask ?? 0,
-        johtoBadgeMask: s.badges?.johtoMask ?? 0,
-        firstLeague: Boolean(s.badges?.firstLeague),
-        johtoLeague: Boolean(s.badges?.johtoLeague),
-        caughtIds: [...caught].sort((a, b) => a - b),
-        seenIds: [...seen].sort((a, b) => a - b),
-        shinySpeciesIds: [...shiny].sort((a, b) => a - b),
-        ownedForms: [...forms],
-        ownedItemIds: [...items],
-        bagItems,
-        trainerWins: [...trWins],
-        activeFlags: [...activeFlags],
-        workVars,
-        grottoVisitedMask,
-        completedTradeIds: [...completedTradeIds],
-        party: normalizedParty,
-        boxes,
-        boxesTotal: s.boxesMeta?.total || 40,
-      },
-      `Synced live 3DS snapshot (${s.trainer?.name || 'Trainer'})`,
-    );
+    const snapshotInput: SyncedProfileInput = {
+      source: 'livesync',
+      tower: validTower
+        ? {
+            black: tower.black,
+            white: tower.white,
+            run: validRun ? { floor: run.floor, room: run.room, flags: run.flags } : null,
+          }
+        : null,
+      trainer: s.trainer?.name || 'Trainer',
+      tid: s.trainer?.tid ?? 0,
+      sid: s.trainer?.sid ?? 0,
+      gender: s.trainer?.gender ?? 0,
+      playSeconds: s.trainer?.playSeconds ?? 0,
+      difficulty: s.difficulty || null,
+      starter: s.starter || null,
+      zoneId: s.zoneId === null || s.zoneId === undefined ? null : s.zoneId,
+      season: s.season === null || s.season === undefined ? null : s.season,
+      unovaBadgeMask: s.badges?.unovaMask ?? 0,
+      johtoBadgeMask: s.badges?.johtoMask ?? 0,
+      firstLeague: Boolean(s.badges?.firstLeague),
+      johtoLeague: Boolean(s.badges?.johtoLeague),
+      caughtIds: [...caught].sort((a, b) => a - b),
+      seenIds: [...seen].sort((a, b) => a - b),
+      shinySpeciesIds: [...shiny].sort((a, b) => a - b),
+      ownedForms: [...forms],
+      ownedItemIds: [...items],
+      bagItems,
+      trainerWins: [...trWins],
+      activeFlags: [...activeFlags],
+      workVars,
+      grottoVisitedMask,
+      completedTradeIds: [...completedTradeIds],
+      party: normalizedParty,
+      boxes,
+      boxesTotal: s.boxesMeta?.total || 40,
+    };
+    if (vol3) {
+      snapshotInput.vol3 = vol3;
+      snapshotInput.memoryLink = vol3.memoryLinkActive;
+    }
+    applySyncedProfile(snapshotInput, `Synced live 3DS snapshot (${s.trainer?.name || 'Trainer'})`);
     {
       const snapZone = s.zoneId === null || s.zoneId === undefined ? null : Number(s.zoneId);
       const zEntry = snapZone !== null ? (PF_DATA.zones || {})[String(snapZone)] : undefined;
@@ -711,6 +780,21 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     }
     if (runStory) {
       pfSyncStoryEventsFromProgress(added, labels);
+    }
+    if (runSpecial || runObj || runStory) {
+      for (const [tk, lbl] of evaluateVol3Progress({
+        vol3: PF.vol3,
+        activeFlags: ctx.indexSets.flags,
+        workVars: PF.workVars || {},
+        trainerWins: ctx.indexSets.trainerWins,
+        visitedZones: ctx.indexSets.visitedZones,
+        zoneId: PF.zoneId,
+        johtoBadgeMask: PF.johtoBadgeMask || 0,
+        ownedItemIds: ctx.indexSets.ownedItems,
+        caughtIds: ctx.indexSets.caught,
+      })) {
+        pfMarkTrk(tk, lbl, added, labels);
+      }
     }
 
     if (added.length > 0) {
@@ -913,11 +997,18 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         break;
       }
       case 'flag_changed': {
-        const fid = Number(msg.flagId || 0);
+        const rawFid = Number(msg.flagId || 0);
+        // Normalize raw Act I (BW1) flags into the isolated 0x6000..0x6BFF bank so they never collide with Act II.
+        const fid = PF.vol3?.era === 'bw1' && rawFid >= 0x00_64 && rawFid < 3072 ? VOL3_BW1_FLAG_BASE + rawFid : rawFid;
         if (fid > 0 && msg.value) {
           pfAddUnique('activeFlags', ctx.indexSets.flags, fid);
           _lsBurst.dirtyPanels.add('zones');
           pfMarkPairList((sync.flagToTrk || {})[String(fid)], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
+          if (fid >= 0x3f_62 && fid <= 0x3f_69) {
+            PF.johtoBadgeMask = (PF.johtoBadgeMask || 0) | (1 << (fid - 0x3f_62));
+            _lsBurst.dirtyPanels.add('header');
+            _lsBurst.dirtyPanels.add('topbar');
+          }
           if (fid >= 2640 && fid <= 2659) {
             const gid = fid - 2640;
             PF.grottoVisitedMask = ((PF.grottoVisitedMask || 0) | (1 << gid)) >>> 0;
@@ -927,10 +1018,16 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           if (tid > 0) {
             pfAddUnique('trainerWins', ctx.indexSets.trainerWins, tid);
             _lsBurst.dirtyPanels.add('trainers');
+            const v3Tr = resolveVol3TrainerSync(tid);
+            if (v3Tr) {
+              for (const [tk, lbl] of v3Tr.keys) {
+                pfMarkTrk(tk, lbl, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
+              }
+            }
             const bInfo = (sync.tidToBoss || {})[String(tid)];
             if (bInfo) {
               pfMarkTrk(`boss:${bInfo[0]}`, bInfo[1], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
-            } else {
+            } else if (!v3Tr) {
               const { key, label } = trainerProgressEntry(tid);
               pfMarkTrk(key, label, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
             }
@@ -956,13 +1053,25 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       }
       case 'work_changed':
       case 'var_changed': {
-        const vid = Number(msg.varId === null || msg.varId === undefined ? msg.workId || 0 : msg.varId);
+        const rawVid = Number(msg.varId === null || msg.varId === undefined ? msg.workId || 0 : msg.varId);
+        const vid =
+          PF.vol3?.era === 'bw1' && rawVid >= 0x40_20 && rawVid < 0x42_00
+            ? VOL3_BW1_WORK_BASE + (rawVid - 0x40_00)
+            : rawVid;
         const val = Number(msg.value || 0);
         if (vid > 0) {
           if (!PF.workVars || typeof PF.workVars !== 'object') {
             PF.workVars = {};
           }
           PF.workVars[vid] = val;
+          if (vid === VOL3_WORK_CAMPAIGN_STAGE && PF.vol3) {
+            PF.vol3 = { ...PF.vol3, campaignStage: val };
+            _lsBurst.syncObjectives = true;
+            _lsBurst.syncStoryEvents = true;
+          } else if (vid === VOL3_WORK_IDEOLOGY_CHOICE && PF.vol3) {
+            PF.vol3 = { ...PF.vol3, ideologyChoice: val };
+            _lsBurst.syncStoryEvents = true;
+          }
           pfEvalWorkVar(vid, val, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
           // Xtransceiver Yancy/Curtis counter (0x4189)
           if (vid === 0x41_89) {
@@ -1151,10 +1260,16 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           for (const trId of msg.trainers as Array<number>) {
             if (trId > 0) {
               pfAddUnique('trainerWins', ctx.indexSets.trainerWins, trId);
+              const v3Tr = resolveVol3TrainerSync(trId);
+              if (v3Tr) {
+                for (const [tk, lbl] of v3Tr.keys) {
+                  pfMarkTrk(tk, lbl, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
+                }
+              }
               const bInfo = (sync.tidToBoss || {})[String(trId)];
               if (bInfo) {
                 pfMarkTrk('boss:' + bInfo[0], bInfo[1], _lsBurst.newlyAdded, _lsBurst.newlyLabels);
-              } else {
+              } else if (!v3Tr) {
                 const { key, label } = trainerProgressEntry(trId);
                 pfMarkTrk(key, label, _lsBurst.newlyAdded, _lsBurst.newlyLabels);
               }
@@ -1169,6 +1284,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
             }
           }
           _lsBurst.syncObjectives = true;
+          _lsBurst.syncStoryEvents = true;
           _lsBurst.dirtyPanels.add('kpis');
           _lsBurst.dirtyPanels.add('trainers');
           _lsBurst.dirtyPanels.add('dashboard');
@@ -1268,6 +1384,7 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           if (_lsBurst.newlyAdded.length > prevAdded && !_lsBurst.toastMsg) {
             _lsBurst.toastMsg = `Picked up ${inm}  -  checked off!`;
           }
+          _lsBurst.syncStoryEvents = true;
           _lsBurst.journalEntries.push(['🎒', `Obtained ${inm}${delta > 1 ? ' ×' + delta : ''}`]);
           _lsBurst.dirtyPanels.add('kpis');
           _lsBurst.dirtyPanels.add('dashboard');

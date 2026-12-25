@@ -1202,6 +1202,12 @@ export function renderEvoChain(personalIndex: number): string {
 }
 
 export function _computeAnchorY(el: Element, opts?: ScrollAnchorOpts): number {
+  if (
+    (opts?.forceTop || opts?.milestone) &&
+    (el.hasAttribute('data-page-tail-first') || el.matches('section.chapter'))
+  ) {
+    return 0;
+  }
   const hdr = getStickyHeaderOffset(el);
   const botPad = getScrollBottomPad();
   const vh = window.innerHeight || 900;

@@ -13,7 +13,7 @@
     "black_boxes_narration_only": true,
     "white_balloons_character_speech_only": true,
     "gen5_max_line_chars": 34,
-    "timeline_anchor": "Act III Johto is a selective 'Stalled HGSS' timeline (concurrent with HGSS without Ethan/Lyra, so HGSS's own crises lingered unresolved, dark lighthouse with sick Amphy, stretched Gym Leaders, unchallenged Silver, Slowpoke Well stragglers, for Rosa to heal in Olivine-first order, earnest and never grimdark)."
+    "timeline_anchor": "Act III Johto is a selective 'Stalled HGSS' timeline (concurrent with HGSS without Ethan/Lyra, so HGSS's own crises lingered unresolved, dark lighthouse with sick Amphy, stretched Gym Leaders, unchallenged Silver, Slowpoke Well stragglers, for Rosa to heal in Mainland-first order from Olivine Harbor north to Ecruteak, earnest and never grimdark)."
   },
   "characters": {
     "hilbert": {
@@ -225,7 +225,7 @@
       "appearance_markers": [
         "Green beret, glasses, orange shoulder bag"
       ],
-      "voice_cadence": "Warm, lively, slightly breathless when excited or startled, yet genuinely sharp and attentive as Prof. Juniper's assistant. Uses natural exclamations ('Wait--', 'Hold on!', 'No way!'), never stiff exposition.",
+      "voice_cadence": "Warm, lively, slightly breathless when excited or startled, yet genuinely sharp and attentive as Prof. Juniper's assistant. Uses natural exclamations ('Wait...', 'Hold on!', 'No way!'), never stiff exposition.",
       "speech_patterns": [
         "Checks hardware details earnestly (serial numbers, Pokédex entries) before jumping to conclusions.",
         "Genuinely worries about Rosa's safety first ('Are you all right?', 'You can't cross the sea without a partner!').",
@@ -555,7 +555,7 @@
       "display_name": "Morty",
       "obj_id": 201,
       "voiceless": false,
-      "role": "Ecruteak Gym Leader (Gym #3, Cap 34) & keeper of Burned Tower / Ho-Oh lore (Stalled HGSS)",
+      "role": "Ecruteak Gym Leader (Gym #1, Cap 24, restores HM03 Surf) & keeper of Burned Tower / Ho-Oh lore (Stalled HGSS)",
       "appearance_markers": [
         "Scarf and headband"
       ],
@@ -1309,7 +1309,7 @@
       "display_name": "Chuck",
       "obj_id": 0,
       "voiceless": false,
-      "role": "Cianwood Gym Leader (Act III Gym #1, Cap 24: Stalled HGSS)",
+      "role": "Cianwood Gym Leader (Act III Gym #2, Cap 29, restores HM02 Fly: Stalled HGSS)",
       "appearance_markers": [
         "Chuck's canonical regional outfit"
       ],
@@ -1329,7 +1329,7 @@
       "arc_by_act": {
         "act1": "Training in Cianwood.",
         "act2": "Training in Cianwood.",
-        "act3": "Delighted by Rosa crossing on the Olivine dock boat with a fresh Lv. 5 team; spars enthusiastically and sends her back with Amphy's medicine."
+        "act3": "Delighted by Rosa surfing across the rough strait from Olivine after earning Surf in Ecruteak; spars enthusiastically, restores Fly, and sends her back with Amphy's medicine."
       },
       "canonical_dialogue_sources": []
     },
@@ -1338,7 +1338,7 @@
       "display_name": "Jasmine",
       "obj_id": 0,
       "voiceless": false,
-      "role": "Olivine Gym Leader (Act III Gym #2, Cap 29: Stalled HGSS)",
+      "role": "Olivine Gym Leader (Act III Gym #3, Cap 34: Stalled HGSS)",
       "appearance_markers": [
         "Jasmine's canonical regional outfit"
       ],

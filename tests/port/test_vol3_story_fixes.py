@@ -27,7 +27,13 @@ from tools.vol3.story_act3_expansion import (
     AZALEA_ENT,
     AZALEA_SCR,
     AZALEA_TXT,
+    FLAG_BADGE_FOG,
+    FLAG_BADGE_HIVE,
+    FLAG_BADGE_MINERAL,
     FLAG_BADGE_PLAIN,
+    FLAG_BADGE_STORM,
+    FLAG_BADGE_ZEPHYR,
+    FLAG_ROUTE39_MILTANK_CLEAR,
     ICE_PATH_ENT,
     ICE_PATH_SCR,
     ICE_PATH_TXT,
@@ -40,6 +46,10 @@ from tools.vol3.story_act3_expansion import (
     NEW_BARK_ENT,
     NEW_BARK_SCR,
     NEW_BARK_TXT,
+    OLIVINE_ENT,
+    OLIVINE_INIT_ENTRY,
+    OLIVINE_SCR,
+    OLIVINE_TXT,
     PINWHEEL_OUTER_ENT,
     PINWHEEL_OUTER_SCR,
     PINWHEEL_OUTER_TXT,
@@ -49,6 +59,7 @@ from tools.vol3.story_act3_expansion import (
     ROUTE_35_GATE_ENT,
     ROUTE_35_GATE_SCR,
     ROUTE_35_GATE_TXT,
+    ROUTE_39_INIT_ENTRY,
     ROUTE_39_SCR,
     ROUTE_39_TXT,
     ROUTE_42_GATE_ENT,
@@ -69,6 +80,7 @@ from tools.vol3.story_act3_expansion import (
     patch_azalea_plasma_rocket_handoff,
     patch_ice_path_colress_ambush,
     patch_johto_area_gates,
+    patch_olivine_plaza_n_scene,
     patch_pinwheel_plasma_ambush,
     patch_skyarrow_gate_unlock,
 )
@@ -105,9 +117,12 @@ from tools.vol3.story_scripts import (
     STAGE_ACT3_JOHTO,
     STAGE_ACT3_RETURN1_CLEARED,
     STAGE_TRUE_ENDING,
+    VOL3_FLAG_HIDE_OLIVINE_PLAZA_N,
     VOL3_FLAG_HILBERT_MOM_SEEN,
+    VOL3_FLAG_N_SEEN_BT,
     VOL3_FLAG_N_SEEN_OLIVINE,
     VOL3_FLAG_N_SEEN_RADIO,
+    VOL3_FLAG_OLIVINE_PLAZA_N_SEEN,
     VOL3_WORK_CAMPAIGN_STAGE,
     VOL3_WORK_DRAGON_PARADOX,
     VOL3_WORK_PLAYING_HILBERT,
@@ -171,7 +186,7 @@ class TestAct3ExpansionFixes(unittest.TestCase):
         self.assertIn(struct.pack("<HH", OP_TRAINER_BATTLE, 1331), vol2_scripts[AZALEA_SCR])
         self.assertIn(struct.pack("<HH", OP_TRAINER_BATTLE, 1332), vol2_scripts[ICE_PATH_SCR])
 
-    def test_route42_requires_plain_badge_and_new_bark_blocks_until_true_ending(self):
+    def test_mainland_first_johto_gates_and_olivine_plaza_n_trigger(self):
         vol2_scripts = [b""] * 1800
         vol2_texts = [b""] * 950
         vol2_entities = [b""] * 900
@@ -193,31 +208,100 @@ class TestAct3ExpansionFixes(unittest.TestCase):
 
         report = patch_johto_area_gates(vol2_scripts, vol2_texts, vol2_entities)
 
-        # Route 42 gate must require BOTH Radio Tower AND Whitney's Plain Badge
-        r42_info = report["route42_gate_ecruteak_to_mahogany"]
-        self.assertIn(hex(FLAG_BADGE_PLAIN), r42_info["required_flags"])
-        self.assertIn(hex(VOL3_FLAG_N_SEEN_RADIO), r42_info["required_flags"])
-        r42_pc = entry_offset(vol2_scripts[ROUTE_42_GATE_SCR], r42_info["entry"] - 1)
-        # Radio seen but Plain Badge missing -> blocked (message shown + pushback movement)
-        r42_no_badge = _run_mini_vm(
-            vol2_scripts[ROUTE_42_GATE_SCR],
-            r42_pc,
-            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
-            flags={VOL3_FLAG_N_SEEN_RADIO: 1, FLAG_BADGE_PLAIN: 0},
+        # 1. Route 39 Miltank/Farmer blocker clears immediately on Stage 3+ (0 badges/HMs) so player walks to Ecruteak (#1 Morty)
+        r39_init_pc = entry_offset(vol2_scripts[ROUTE_39_SCR], ROUTE_39_INIT_ENTRY - 1)
+        r39_act2 = _run_mini_vm(
+            vol2_scripts[ROUTE_39_SCR],
+            r39_init_pc,
+            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT2},
+            flags={FLAG_ROUTE39_MILTANK_CLEAR: 0},
         )
-        self.assertEqual(len(r42_no_badge["shown_msgs"]), 1)
-        self.assertEqual(len(r42_no_badge["movements"]), 1)
-        # Both flags set -> allowed
+        self.assertEqual(r39_act2["flags"][FLAG_ROUTE39_MILTANK_CLEAR], 0)
+        for stage in (STAGE_ACT3_JOHTO, STAGE_ACT3_HILBERT_FOUND, STAGE_ACT3_RETURN1_CLEARED, STAGE_TRUE_ENDING):
+            r39_open = _run_mini_vm(
+                vol2_scripts[ROUTE_39_SCR],
+                r39_init_pc,
+                works={VOL3_WORK_CAMPAIGN_STAGE: stage},
+                flags={FLAG_ROUTE39_MILTANK_CLEAR: 0},
+            )
+            self.assertEqual(
+                r39_open["flags"][FLAG_ROUTE39_MILTANK_CLEAR],
+                1,
+                f"Route 39 must clear Miltank blocker on stage {stage}",
+            )
+
+        # 2. Violet West Gate requires Burned Tower N + Fog (Morty) + Storm (Chuck) + Mineral (Jasmine)
+        vw_info = report["violet_west_gate_ecruteak_to_violet"]
+        for req in (VOL3_FLAG_N_SEEN_BT, FLAG_BADGE_FOG, FLAG_BADGE_STORM, FLAG_BADGE_MINERAL):
+            self.assertIn(hex(req), vw_info["required_flags"])
+        vw_pc = entry_offset(vol2_scripts[VIOLET_WEST_GATE_SCR], vw_info["entry"] - 1)
+        vw_all = {
+            VOL3_FLAG_N_SEEN_BT: 1,
+            FLAG_BADGE_FOG: 1,
+            FLAG_BADGE_STORM: 1,
+            FLAG_BADGE_MINERAL: 1,
+        }
+        for missing in (VOL3_FLAG_N_SEEN_BT, FLAG_BADGE_FOG, FLAG_BADGE_STORM, FLAG_BADGE_MINERAL):
+            flags = dict(vw_all)
+            flags[missing] = 0
+            blocked = _run_mini_vm(
+                vol2_scripts[VIOLET_WEST_GATE_SCR],
+                vw_pc,
+                works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
+                flags=flags,
+            )
+            self.assertEqual(len(blocked["shown_msgs"]), 1, f"Violet West Gate should block without {hex(missing)}")
+            self.assertEqual(len(blocked["movements"]), 1)
+        vw_ok = _run_mini_vm(
+            vol2_scripts[VIOLET_WEST_GATE_SCR],
+            vw_pc,
+            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
+            flags=vw_all,
+        )
+        self.assertEqual(vw_ok["shown_msgs"], [])
+        self.assertEqual(vw_ok["movements"], [])
+
+        # 3. Route 32 (Zephyr), Route 35 Gate (Hive), and Ilex South Gate (Hive) match Mainland-first order
+        self.assertIn(hex(FLAG_BADGE_ZEPHYR), report["route32_violet_to_azalea"]["required_flags"])
+        self.assertIn(hex(FLAG_BADGE_HIVE), report["route35_gate_backdoor_to_goldenrod"]["required_flags"])
+        self.assertIn(hex(FLAG_BADGE_HIVE), report["ilex_south_gate_azalea_to_ilex"]["required_flags"])
+
+        # 4. Route 42 gate must require Radio Tower AND all 6 pre-Pryce badges (Fog..Plain)
+        r42_info = report["route42_gate_ecruteak_to_mahogany"]
+        r42_reqs = (
+            VOL3_FLAG_N_SEEN_RADIO,
+            FLAG_BADGE_FOG,
+            FLAG_BADGE_STORM,
+            FLAG_BADGE_MINERAL,
+            FLAG_BADGE_ZEPHYR,
+            FLAG_BADGE_HIVE,
+            FLAG_BADGE_PLAIN,
+        )
+        for req in r42_reqs:
+            self.assertIn(hex(req), r42_info["required_flags"])
+        r42_pc = entry_offset(vol2_scripts[ROUTE_42_GATE_SCR], r42_info["entry"] - 1)
+        r42_all = {req: 1 for req in r42_reqs}
+        for missing in r42_reqs:
+            flags = dict(r42_all)
+            flags[missing] = 0
+            r42_blocked = _run_mini_vm(
+                vol2_scripts[ROUTE_42_GATE_SCR],
+                r42_pc,
+                works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
+                flags=flags,
+            )
+            self.assertEqual(len(r42_blocked["shown_msgs"]), 1, f"Route 42 should block without {hex(missing)}")
+            self.assertEqual(len(r42_blocked["movements"]), 1)
         r42_ok = _run_mini_vm(
             vol2_scripts[ROUTE_42_GATE_SCR],
             r42_pc,
             works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
-            flags={VOL3_FLAG_N_SEEN_RADIO: 1, FLAG_BADGE_PLAIN: 1},
+            flags=r42_all,
         )
         self.assertEqual(r42_ok["shown_msgs"], [])
         self.assertEqual(r42_ok["movements"], [])
 
-        # New Bark east shore gate blocks Stages 3, 4, and 5; allows Act II and Postgame (Stage 6)
+        # 5. New Bark east shore gate blocks Stages 3, 4, and 5; allows Act II and Postgame (Stage 6)
         nb_info = report["new_bark_east_to_route27_postgame"]
         nb_pc = entry_offset(vol2_scripts[NEW_BARK_SCR], nb_info["entry"] - 1)
         for blocked_stage in (STAGE_ACT3_JOHTO, STAGE_ACT3_HILBERT_FOUND, STAGE_ACT3_RETURN1_CLEARED):
@@ -243,6 +327,59 @@ class TestAct3ExpansionFixes(unittest.TestCase):
             {struct.unpack_from("<H", t, 2)[0] for t in nb_trigs},
             {STAGE_ACT3_JOHTO, STAGE_ACT3_HILBERT_FOUND, STAGE_ACT3_RETURN1_CLEARED},
         )
+
+        # 6. S3-04B (Olivine City Plaza N check-in) triggers on Mineral Badge (0x3F67), NOT Storm Badge alone
+        vol2_scripts[OLIVINE_SCR] = _simple_script(24)
+        vol2_texts[OLIVINE_TXT] = _make_text_bank([f"O{i}" for i in range(10)])
+        vol2_entities[OLIVINE_ENT] = _make_entity([0, 1])
+        ol_info = patch_olivine_plaza_n_scene(vol2_scripts, vol2_texts, vol2_entities)
+        ol_init_pc = entry_offset(vol2_scripts[OLIVINE_SCR], OLIVINE_INIT_ENTRY - 1)
+        ol_scene_pc = entry_offset(vol2_scripts[OLIVINE_SCR], ol_info["scene_entry"] - 1)
+
+        storm_only_flags = {
+            VOL3_FLAG_N_SEEN_OLIVINE: 1,
+            FLAG_BADGE_STORM: 1,
+            FLAG_BADGE_MINERAL: 0,
+            VOL3_FLAG_OLIVINE_PLAZA_N_SEEN: 0,
+        }
+        ol_init_storm = _run_mini_vm(
+            vol2_scripts[OLIVINE_SCR],
+            ol_init_pc,
+            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
+            flags=storm_only_flags,
+        )
+        self.assertEqual(ol_init_storm["flags"][VOL3_FLAG_HIDE_OLIVINE_PLAZA_N], 1)
+        ol_scene_storm = _run_mini_vm(
+            vol2_scripts[OLIVINE_SCR],
+            ol_scene_pc,
+            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
+            flags=storm_only_flags,
+        )
+        self.assertEqual(ol_scene_storm["shown_msgs"], [])
+        self.assertEqual(ol_scene_storm["flags"][VOL3_FLAG_OLIVINE_PLAZA_N_SEEN], 0)
+
+        mineral_flags = {
+            VOL3_FLAG_N_SEEN_OLIVINE: 1,
+            FLAG_BADGE_STORM: 1,
+            FLAG_BADGE_MINERAL: 1,
+            VOL3_FLAG_OLIVINE_PLAZA_N_SEEN: 0,
+        }
+        ol_init_mineral = _run_mini_vm(
+            vol2_scripts[OLIVINE_SCR],
+            ol_init_pc,
+            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
+            flags=mineral_flags,
+        )
+        self.assertEqual(ol_init_mineral["flags"][VOL3_FLAG_HIDE_OLIVINE_PLAZA_N], 0)
+        ol_scene_mineral = _run_mini_vm(
+            vol2_scripts[OLIVINE_SCR],
+            ol_scene_pc,
+            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO},
+            flags=mineral_flags,
+        )
+        self.assertEqual(len(ol_scene_mineral["shown_msgs"]), 1)
+        self.assertEqual(ol_scene_mineral["flags"][VOL3_FLAG_OLIVINE_PLAZA_N_SEEN], 1)
+        self.assertEqual(ol_scene_mineral["flags"][VOL3_FLAG_HIDE_OLIVINE_PLAZA_N], 1)
 
     def test_skyarrow_gate_preserves_existing_init_trailer_and_fails_closed(self):
         vol2_scripts = [b""] * 600

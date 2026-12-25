@@ -4,12 +4,13 @@ import type { GuideEdition } from './state.svelte';
 import type { Vol3SaveSummary } from './profile/save-parser';
 import { ACT_ONE_STORY_CHAPTERS } from './act-one-index';
 import { ACT_THREE_CHAPTERS } from './act-three-index';
+import { ACT3_MAINLAND_BADGE_BITS, VOL3_WORK_CAMPAIGN_STAGE } from './vol3-sync';
 
 export function campaignStory(
   context: Parameters<StoryMilestone['isDone']>[0],
   edition: GuideEdition,
   badges: readonly { earned: boolean }[],
-  save: Pick<Vol3SaveSummary, 'era' | 'bw1Completed' | 'irisCleared'> | null | undefined,
+  save: Pick<Vol3SaveSummary, 'era' | 'bw1Completed' | 'irisCleared' | 'campaignStage'> | null | undefined,
   tracker: Readonly<Record<string, number | boolean>>,
 ) {
   const later = STORY_MILESTONES.map(({ isDone, ...entry }) => ({ ...entry, done: isDone(context) }));
@@ -18,6 +19,7 @@ export function campaignStory(
   }
   const iris = Boolean(save?.irisCleared || context.firstLeague || tracker['boss:iris']);
   const act1Done = Boolean(save?.bw1Completed || tracker['boss:bw1_climax_ghetsis']);
+  const stage = Math.max(save?.campaignStage ?? 0, Number(context.workVars[VOL3_WORK_CAMPAIGN_STAGE] ?? 0));
   const act1Story = ACT_ONE_STORY_CHAPTERS.map((ch, index) => ({
     id: ch.id,
     anchor: ch.id,
@@ -32,9 +34,9 @@ export function campaignStory(
     .map((m) => ({
       ...m,
       region: 'Act II · Unova',
-      done: iris || (save?.era !== 'bw1' && m.done),
+      done: iris || stage >= 3 || (save?.era !== 'bw1' && m.done),
       guidance:
-        m.id === 'st-chasm'
+        m.id === 'st-plasma'
           ? 'Board the Plasma Frigate and face Kyurem and Ghetsis in Giant Chasm to trigger the Fracture and launch Act III.'
           : m.guidance,
     }));
@@ -46,11 +48,17 @@ export function campaignStory(
     title: ch.title,
     guidance: ch.guidance,
     done:
-      index > 0 && index <= 8
-        ? Boolean(context.johtoBadgeMask & (1 << ([4, 5, 3, 0, 1, 2, 6, 7][index - 1] ?? 0)))
-        : index === 0
-          ? context.johtoBadgeMask !== 0
-          : false,
+      index === 0
+        ? context.johtoBadgeMask !== 0 ||
+          stage >= 4 ||
+          context.activeFlags.has(0x3e_47) ||
+          context.activeFlags.has(0x3e_21) ||
+          context.activeFlags.has(0x3e_2c)
+        : index === 8
+          ? stage >= 6 || (Boolean(context.johtoBadgeMask & 0x80) && context.activeFlags.has(0x3e_3c))
+          : index > 0 && index < 8
+            ? Boolean(context.johtoBadgeMask & (1 << (ACT3_MAINLAND_BADGE_BITS[index - 1] ?? 0)))
+            : false,
   }));
   const act3League = later
     .filter((m) => m.region === 'Johto' && m.anchor === 'ch-13')

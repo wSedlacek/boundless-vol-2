@@ -58,11 +58,29 @@ uint16_t LiveSyncExt_RomSpeciesToNationalDex(uint16_t romSpecies)
     return bb2_rom_species_to_national_dex(romSpecies);
 }
 
+/* Weak Vol. III extension hooks overridden by compat/boundless-vol3/src/vol3_livesync.c. */
+__attribute__((weak)) void LiveSyncExt_FillVol3Snapshot(void *gameData, NitroLiveSyncSnapshot *out)
+{
+    (void)gameData;
+    (void)out;
+}
+
+__attribute__((weak)) void LiveSyncExt_DiffVol3(void)
+{
+}
+
+__attribute__((weak)) void LiveSyncExt_OnVol3FlagNotified(uint16_t flagId, uint8_t value)
+{
+    (void)flagId;
+    (void)value;
+}
+
 void LiveSyncExt_OnFlagNotified(uint16_t flagId, uint8_t value)
 {
     uint8_t *dst = NULL;
     uint32_t bit = 0;
 
+    LiveSyncExt_OnVol3FlagNotified(flagId, value);
     if (!sExtShadowInit) {
         return;
     }
@@ -220,6 +238,8 @@ void LiveSyncExt_FillSnapshot(void *gameData, NitroLiveSyncSnapshot *out)
             out->highWorks[i] = rd16_le(p + i * 2u);
         }
     }
+
+    LiveSyncExt_FillVol3Snapshot(gameData, out);
 }
 
 static void bb2_diff_flag_bank(const uint8_t *cur, uint8_t *shadow, uint32_t bytes, uint16_t baseFlag)
@@ -356,4 +376,5 @@ void LiveSyncExt_DiffWorks(void)
     bb2_diff_flag_bank(evnt, sShadowExtFlags, 128u, 0x3000u);
     bb2_diff_flag_bank(rgnf, sShadowRgnFlags, 384u, 0x3400u);
     bb2_diff_flag_bank(rgnv + 0x200u, sShadowRgnExtraFlags, 64u, 0x4400u);
+    LiveSyncExt_DiffVol3();
 }

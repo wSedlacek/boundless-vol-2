@@ -401,6 +401,40 @@ int main(void)
     assert(NitroLiveSync_WriteSnapshotJson(buf_write, &b, 2, "deadbeef", &snap) == 0);
     print_buf("SNAP", &b);
 
+    /* 4b2. Snapshot with Vol. III trilogy payload */
+    snap.hasVol3 = 1;
+    snap.vol3Version = 3;
+    snap.vol3Generation = 42;
+    snap.vol3Era = 0;
+    snap.vol3Bw1Started = 1;
+    snap.vol3Bw1Completed = 1;
+    snap.vol3CampaignStage = 3;
+    snap.vol3IdeologyChoice = 1;
+    snap.vol3IrisCleared = 0;
+    snap.vol3Bw1BadgeMask = 0xFF;
+    snap.vol3Bw1Starter = 2;
+    snap.vol3Bw1MegaRingClaimed = 1;
+    snap.vol3Bw1LibertyPassClaimed = 1;
+    snap.vol3Bw1E4Cleared = 1;
+    snap.vol3Bw1MegaStoneCount = 2;
+    snap.vol3Bw1MegaStones[0] = 698;
+    snap.vol3Bw1MegaStones[1] = 665;
+    strcpy(snap.vol3Bw1PlayerName, "Hilbert");
+    snap.vol3MemoryLinkActive = 1;
+    snap.vol3VaultUnlocked = 0;
+    snap.vol3VaultMonCount = 24;
+    snap.vol3VaultClaimedCount = 0;
+    snap.vol3Act2FractureVaultActive = 1;
+    snap.vol3DexSnapshotFlags = 0x0B;
+    snap.vol3CaughtStatics = 0x0000000200000005ULL;
+    snap.vol3Bw1FlagsLen = 4;
+    snap.vol3Bw1Flags[0] = 0x03;
+    snap.vol3Bw1WorksCount = 2;
+    snap.vol3Bw1Works[0] = 0x0001;
+    snap.vol3Bw1Works[1] = 0x002A;
+    assert(NitroLiveSync_WriteSnapshotJson(buf_write, &b, 20, "deadbeef", &snap) == 0);
+    print_buf("SNAP_VOL3", &b);
+
     /* 4c. Compact battle_start + delta battle_update */
     NitroLiveSyncBattleInfo bStart, bNext;
     memset(&bStart, 0, sizeof(bStart));
@@ -910,6 +944,31 @@ int main(void)
 
         snap = parsed['SNAP']
         self.assertEqual(snap['ownedSummary']['shinies'][0]['gender'], 1)
+        self.assertNotIn('vol3', snap)
+
+        v3 = parsed['SNAP_VOL3']['vol3']
+        self.assertEqual(v3['version'], 3)
+        self.assertEqual(v3['generation'], 42)
+        self.assertEqual(v3['era'], 'bw2')
+        self.assertTrue(v3['bw1Started'])
+        self.assertTrue(v3['bw1Completed'])
+        self.assertEqual(v3['campaignStage'], 3)
+        self.assertEqual(v3['ideologyChoice'], 1)
+        self.assertFalse(v3['irisCleared'])
+        self.assertEqual(v3['bw1BadgeMask'], 255)
+        self.assertEqual(v3['bw1Starter'], 'oshawott')
+        self.assertTrue(v3['bw1MegaRingClaimed'])
+        self.assertTrue(v3['bw1LibertyPassClaimed'])
+        self.assertTrue(v3['bw1E4Cleared'])
+        self.assertEqual(v3['bw1MegaStones'], [698, 665])
+        self.assertEqual(v3['bw1PlayerName'], 'Hilbert')
+        self.assertTrue(v3['memoryLinkActive'])
+        self.assertTrue(v3['act2FractureVaultActive'])
+        self.assertEqual(v3['vaultMonCount'], 24)
+        self.assertEqual(v3['caughtStaticsLo'], 5)
+        self.assertEqual(v3['caughtStaticsHi'], 2)
+        self.assertEqual(v3['bw1FlagsHex'], '03000000')
+        self.assertEqual(v3['bw1WorksHex'], '01002a00')
 
     def test_qr_codes_decode_and_pass_rs_and_bch(self):
         expected = [

@@ -97,6 +97,19 @@ class TestJohtoOptionASpec(unittest.TestCase):
         self.assertEqual(len(gyms), 8)
         self.assertEqual([g["gym_order"] for g in gyms], list(range(1, 9)))
         self.assertEqual([g["cap"] for g in gyms], EXPECTED_OPTION_A_CAPS)
+        self.assertEqual(
+            [(g["name"], g["id"], g["cap"]) for g in gyms],
+            [
+                ("Morty", 1070, 24),
+                ("Chuck", 1059, 29),
+                ("Jasmine", 1061, 34),
+                ("Falkner", 1086, 39),
+                ("Bugsy", 1108, 44),
+                ("Whitney", 1141, 49),
+                ("Pryce", 1153, 54),
+                ("Clair", 1213, 59),
+            ],
+        )
 
         prev_size = 0
         for gym in gyms:
@@ -317,12 +330,28 @@ class TestJohtoOptionASpec(unittest.TestCase):
                             self.assertIn(it, johto_stones)
                             used_stones.setdefault(tid, set()).add(it)
 
-        self.assertEqual(used_stones[1153], {"Abomasite"})
         self.assertEqual(used_stones[1070], {"Sablenite"})
+        self.assertEqual(used_stones[1059], {"Heracronite"})
+        self.assertEqual(used_stones[1061], {"Steelixite"})
+        self.assertEqual(used_stones[1086], {"Pidgeotite"})
         self.assertEqual(used_stones[1108], {"Golisopite"})
+        self.assertEqual(used_stones[1141], {"Lopunnite"})
+        self.assertEqual(used_stones[1153], {"Abomasite"})
+        self.assertEqual(used_stones[1213], {"Gyaradosite"})
         self.assertEqual(used_stones[1249], {"Kangaskhanite"})
         self.assertEqual(used_stones[1083], {"Feraligite"})
         self.assertEqual(used_stones[1244], {"Feraligite"})
+
+        # Verify johto_boss_mega_rewards matches all 8 Gyms 1-to-1 with unique Mega Stones
+        rewards = ms["johto_boss_mega_rewards"]
+        self.assertEqual(len(rewards), 8)
+        self.assertEqual(len({r["item_name"] for r in rewards}), 8)
+        gyms_by_id = {g["id"]: g for g in self.spec["gym_leaders"]}
+        for r in rewards:
+            g = gyms_by_id[r["trainer_id"]]
+            self.assertEqual(g["gym_order"], r["gym_order"])
+            self.assertEqual(g["badge_flag"], r["badge_flag"])
+            self.assertEqual(used_stones[r["trainer_id"]], {r["item_name"]})
 
 
 class TestJohtoScalingMath(unittest.TestCase):

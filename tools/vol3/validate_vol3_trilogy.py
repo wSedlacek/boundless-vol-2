@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,7 +28,14 @@ if str(ROOT) not in sys.path:
 VOL3_DATA = ROOT / "data" / "vol3"
 VOL3_SRC = ROOT / "compat" / "boundless-vol3" / "src"
 
-from tools.vol2.vol2_lib import canonical_species_name, norm_key  # noqa: E402
+from tools.vol2.vol2_lib import (  # noqa: E402
+    BANNED_ITEMS,
+    BANNED_MOVES,
+    ability_item_issue,
+    canonical_species_name,
+    item_issue,
+    norm_key,
+)
 
 _NON_MEGA_ITE_ITEMS = frozenset({"Eviolite", "Black Augurite"})
 _GENDERED_SPECIES_SIDS = {
@@ -76,6 +84,233 @@ COLD_ZONES = {
     "Giant Chasm Exterior & Caves (BW1)",
     "Giant Chasm Crater & Kyurem Cave (BW1)",
 }
+
+# Vol. III Doctrine Law 14 & Law 15b anti-synergy tables (ROM-free, synced with validate_vol2.py)
+_BANNED_ITEMS_NK = frozenset(norm_key(x) for x in BANNED_ITEMS)
+_BANNED_MOVES_NK = frozenset(norm_key(x) for x in BANNED_MOVES)
+_LOCK_MOVES_NK = frozenset(norm_key(x) for x in (
+    "Outrage", "Thrash", "Petal Dance", "Giga Impact", "Hyper Beam",
+    "Blast Burn", "Frenzy Plant", "Hydro Cannon", "Rock Wrecker",
+    "Roar of Time", "Eternabeam", "Meteor Assault", "Prismatic Laser",
+))
+_FILL50_MOVES_NK = frozenset(norm_key(x) for x in (
+    "Tackle", "Scratch", "Pound", "Growl", "Tail Whip", "Leer", "String Shot",
+    "Splash", "Defense Curl", "Harden", "Withdraw", "Sand Attack", "Smokescreen",
+    "Water Gun", "Ember", "Vine Whip", "ThunderShock", "Gust", "Peck",
+    "Quick Attack", "Bite", "Confusion", "Mud-Slap", "Astonish", "Lick",
+    "Smog", "Poison Sting", "Fury Swipes", "Fury Attack", "DoubleSlap",
+    "Comet Punch", "Bind", "Wrap", "Constrict", "Clamp", "Whirlpool",
+    "Fire Spin", "Sand Tomb",
+))
+_WEATHER_DEP_ABS_NK = frozenset(norm_key(x) for x in (
+    "Chlorophyll", "Solar Power", "Leaf Guard", "Harvest",
+    "Swift Swim", "Rain Dish", "Sand Rush", "Sand Force", "Sand Veil",
+    "Slush Rush", "Ice Body", "Snow Cloak",
+))
+_WEATHER_SETTERS_NK = frozenset(norm_key(x) for x in (
+    "Drought", "Drizzle", "Sand Stream", "Snow Warning", "Orichalcum Pulse",
+    "Sunny Day", "Rain Dance", "Sandstorm", "Hail", "Snowscape", "Chilly Reception",
+))
+_RECOIL_MOVES_NK = frozenset(norm_key(x) for x in (
+    "Brave Bird", "Flare Blitz", "Head Smash", "Double-Edge", "Wild Charge",
+    "Wood Hammer", "Wave Crash", "Volt Tackle", "Head Charge", "Submission",
+    "Take Down", "Jump Kick", "Hi Jump Kick", "High Jump Kick", "Light of Ruin",
+))
+_SETUP_MOVES_NK = frozenset(norm_key(x) for x in (
+    "Swords Dance", "Nasty Plot", "Dragon Dance", "Calm Mind", "Bulk Up",
+    "Quiver Dance", "Shell Smash", "Shift Gear", "Coil", "Curse", "Work Up",
+    "Agility", "Rock Polish", "Autotomize", "Iron Defense", "Amnesia",
+    "Acid Armor", "Cotton Guard", "Barrier", "Cosmic Power", "Stockpile",
+    "Tail Glow", "Growth", "Hone Claws", "Howl", "Meditate", "Focus Energy",
+    "Victory Dance", "Tidy Up", "No Retreat", "Clangorous Soul", "Acupressure",
+    "Belly Drum", "Geomancy", "Charge Beam", "Flame Charge", "Power-Up Punch",
+    "Trailblaze",
+))
+_PHYS_SETUP_NK = frozenset(norm_key(x) for x in (
+    "Swords Dance", "Dragon Dance", "Bulk Up", "Coil", "Belly Drum",
+    "Hone Claws", "Shift Gear", "Victory Dance", "Tidy Up", "Howl",
+))
+_SPEC_SETUP_NK = frozenset(norm_key(x) for x in (
+    "Nasty Plot", "Calm Mind", "Quiver Dance", "Tail Glow", "Geomancy", "Take Heart",
+))
+_SG_FLINCH_NK = frozenset(norm_key(x) for x in ("Air Slash", "Iron Head", "Rock Slide", "Zen Headbutt"))
+_SCREEN_MOVES_NK = frozenset(norm_key(x) for x in ("Reflect", "Light Screen", "Aurora Veil"))
+_DOUBLES_ONLY_ABS_NK = frozenset({"friendguard", "telepathy"})
+
+
+def _load_romfree_battle_metadata() -> tuple[dict[str, str], dict[str, tuple[str, str, str]]]:
+    """Load ROM-free move categories and effective Vol. II species abilities from tracked snapshots."""
+    vb_path = ROOT / "research" / "snapshots" / "vanilla_base_baseline.json"
+    vb = json.loads(vb_path.read_text(encoding="utf-8"))
+    move_cats: dict[str, str] = {}
+    for mv in vb.get("moves", {}).values():
+        nm = str(mv.get("name", ""))
+        cat = str(mv.get("category", ""))
+        if nm and cat:
+            move_cats[norm_key(nm)] = cat
+    bm_path = ROOT / "data" / "vol2" / "balance_moves.json"
+    if bm_path.is_file():
+        bm = json.loads(bm_path.read_text(encoding="utf-8"))
+        for mv in bm.get("moves", []):
+            nm = str(mv.get("move", ""))
+            if nm and mv.get("category"):
+                move_cats[norm_key(nm)] = str(mv["category"])
+
+    sp_abs: dict[str, tuple[str, str, str]] = {}
+    for key, row in vb.get("species", {}).items():
+        if not key.endswith(":0"):
+            continue
+        nm = canonical_species_name(str(row.get("name", "")))
+        if nm:
+            sp_abs[norm_key(nm)] = (
+                str(row.get("ability1", "")),
+                str(row.get("ability2", "")),
+                str(row.get("ability_hidden", "")),
+            )
+    bs_path = ROOT / "data" / "vol2" / "balance_species.json"
+    if bs_path.is_file():
+        bs = json.loads(bs_path.read_text(encoding="utf-8"))
+        for row in bs.get("species", []):
+            if int(row.get("form", 0)) != 0:
+                continue
+            nk = norm_key(canonical_species_name(str(row.get("species", ""))))
+            cur = list(sp_abs.get(nk, ("", "", "")))
+            if "ability1" in row:
+                cur[0] = str(row["ability1"] or "")
+            if "ability2" in row:
+                cur[1] = str(row["ability2"] or "")
+            if "ability_hidden" in row:
+                cur[2] = str(row["ability_hidden"] or "")
+            sp_abs[nk] = (cur[0], cur[1], cur[2])
+    return move_cats, sp_abs
+
+
+def _resolve_mon_ability(
+    species_name: str,
+    declared_ability: str | None,
+    ability_slot: int,
+    sp_abs: dict[str, tuple[str, str, str]],
+) -> str:
+    if declared_ability:
+        return declared_ability
+    slots = sp_abs.get(norm_key(canonical_species_name(species_name)))
+    if not slots:
+        return ""
+    idx = max(0, min(2, ability_slot - 1))
+    return slots[idx] or slots[0]
+
+
+def _audit_trainer_roster_doctrine(
+    label: str,
+    mons: list[dict],
+    *,
+    is_boss: bool,
+    battle_format: str,
+    move_cats: dict[str, str],
+    sp_abs: dict[str, tuple[str, str, str]],
+    known_stones: set[str],
+    errors: list[str],
+) -> None:
+    """Enforce Doctrine Laws 14, 15a, 15b on a single trainer party (Normal or Challenge)."""
+    if not mons:
+        errors.append(f"[Law 15a Moveset] {label} has empty roster")
+        return
+
+    resolved: list[tuple[str, int, str, str, list[str]]] = []
+    for m in mons:
+        sp = str(m.get("species_name") or m.get("species") or "")
+        lv = int(m["level"])
+        ab_slot = int(m.get("ability_slot", 0))
+        if ab_slot not in (1, 2, 3):
+            errors.append(f"[Law 15a Ability Slot] {label} {sp} has non-deterministic ability_slot={ab_slot}")
+        ab = _resolve_mon_ability(sp, m.get("ability"), ab_slot, sp_abs)
+        raw_item = str(m.get("item_name") if "item_name" in m else (m.get("item") or "")).strip()
+        if raw_item.lower() == "none":
+            raw_item = ""
+        mvs = [str(mv).strip() for mv in (m.get("move_names") if "move_names" in m else m.get("moves", [])) if str(mv).strip()]
+        resolved.append((sp, lv, ab, raw_item, mvs))
+
+    # Law 15b: Boss Duplicate Held Item Gate
+    if is_boss:
+        it_counts = Counter(norm_key(it) for _, _, _, it, _ in resolved if it)
+        for it_nk, cnt in sorted(it_counts.items()):
+            if cnt > 1:
+                errors.append(f"[Law 15b Boss Dup Item] {label} carries duplicate held item {it_nk!r} x{cnt}")
+
+    team_mvs_nk = {norm_key(mv) for *_, mvs in resolved for mv in mvs}
+    team_abs_nk = {norm_key(ab) for _, _, ab, _, _ in resolved if ab}
+    team_its = {it for _, _, _, it, _ in resolved if it}
+    has_weather = bool((team_mvs_nk | team_abs_nk) & _WEATHER_SETTERS_NK) or ("Charizardite Y" in team_its)
+    is_singles = str(battle_format).lower() in ("0", "single", "singles")
+
+    for sp, lv, ab, raw_item, mvs in resolved:
+        it_nk = norm_key(raw_item)
+        ab_nk = norm_key(ab)
+        mvs_nk = [norm_key(mv) for mv in mvs]
+        mset_nk = set(mvs_nk)
+
+        # Law 14: Zero banned RNG-robbery items & OHKO/evasion moves
+        if it_nk in _BANNED_ITEMS_NK:
+            errors.append(f"[Law 14 Banned Item] {label} {sp} holds banned item {raw_item!r}")
+        for mv, mv_nk in zip(mvs, mvs_nk):
+            if mv_nk in _BANNED_MOVES_NK:
+                errors.append(f"[Law 14 Banned Move] {label} {sp} knows banned move {mv!r}")
+
+        # Law 15a: Moveset completeness & zero duplicate moves
+        min_mvs = 2 if lv <= 5 else 3
+        if len(mvs) < min_mvs:
+            errors.append(f"[Law 15a Moveset] {label} {sp} has {len(mvs)} moves (<{min_mvs})")
+        if len(mset_nk) != len(mvs):
+            errors.append(f"[Law 15b Duplicate Move] {label} {sp} has duplicate moves {mvs}")
+
+        # Law 15b: AI anti-synergies
+        if len(mset_nk & _LOCK_MOVES_NK) >= 2:
+            errors.append(f"[Law 15b Double-Lock] {label} {sp} carries 2+ locking moves: {sorted(mset_nk & _LOCK_MOVES_NK)}")
+        if lv >= 50 and (mset_nk & _FILL50_MOVES_NK):
+            errors.append(f"[Law 15b Lv50 Filler] {label} Lv{lv} {sp} carries filler move(s): {sorted(mset_nk & _FILL50_MOVES_NK)}")
+        if it_nk == "lightclay" and not (mset_nk & _SCREEN_MOVES_NK):
+            errors.append(f"[Law 15b Dead Light Clay] {label} {sp} holds Light Clay with 0 screen moves")
+        if ab_nk == "prankster" and not any(move_cats.get(mk) == "Status" for mk in mset_nk):
+            errors.append(f"[Law 15b Dead Prankster] {label} {sp} has Prankster with 0 status moves")
+        if ab_nk == "rockhead" and lv >= 15 and not (mset_nk & _RECOIL_MOVES_NK):
+            errors.append(f"[Law 15b Dead Rock Head] {label} {sp} has Rock Head with 0 recoil moves")
+        if ab_nk == "simple" and not (mset_nk & _SETUP_MOVES_NK):
+            errors.append(f"[Law 15b Dead Simple] {label} {sp} has Simple with 0 setup moves")
+        if ab_nk == "noguard" and "dynamicpunch" in mset_nk:
+            errors.append(f"[Law 15b Guaranteed Confusion] {label} {sp} pairs No Guard + DynamicPunch")
+        if ab_nk == "serenegrace" and (mset_nk & _SG_FLINCH_NK):
+            errors.append(f"[Law 15b Serene Grace Flinch] {label} {sp} pairs Serene Grace + {sorted(mset_nk & _SG_FLINCH_NK)}")
+        if ab_nk in _WEATHER_DEP_ABS_NK and not has_weather and not _is_mega_stone_name(raw_item, known_stones):
+            errors.append(f"[Law 15b Inert Weather] {label} {sp} has inert {ab} without team weather setter")
+        if ab_nk in ("poisonheal", "toxicboost") and it_nk != "toxicorb":
+            errors.append(f"[Law 15b Dead {ab}] {label} {sp} has {ab} without Toxic Orb (holds {raw_item!r})")
+        if ab_nk == "quickfeet" and it_nk not in ("toxicorb", "flameorb"):
+            errors.append(f"[Law 15b Dead Quick Feet] {label} {sp} has Quick Feet without Toxic/Flame Orb")
+        if is_singles and ab_nk in _DOUBLES_ONLY_ABS_NK:
+            errors.append(f"[Law 15b Dead Singles {ab}] {label} {sp} has Doubles-only {ab} in Single battle")
+        if "acrobatics" in mset_nk and it_nk and not it_nk.endswith("berry") and not it_nk.endswith("gem"):
+            errors.append(f"[Law 15b Acrobatics Item] {label} {sp} pairs Acrobatics with permanent item {raw_item!r}")
+
+        cats = [move_cats[mk] for mk in mset_nk if mk in move_cats]
+        n_phys = sum(1 for c in cats if c == "Physical")
+        n_spec = sum(1 for c in cats if c == "Special")
+        if (mset_nk & _PHYS_SETUP_NK) and n_phys == 0 and n_spec > 0:
+            errors.append(f"[Law 15b Backwards Setup] {label} {sp} has Physical setup with 0 Physical attacks: {mvs}")
+        if (mset_nk & _SPEC_SETUP_NK) and n_spec == 0 and n_phys > 0:
+            errors.append(f"[Law 15b Backwards Setup] {label} {sp} has Special setup with 0 Special attacks: {mvs}")
+        if it_nk == "assaultvest" and any(c == "Status" for c in cats):
+            errors.append(f"[Law 15b Assault Vest] {label} {sp} holds Assault Vest with a Status move")
+        if it_nk in ("choiceband", "muscleband") and cats and n_phys == 0:
+            errors.append(f"[Law 15b Dead {raw_item}] {label} {sp} holds {raw_item} with 0 Physical moves")
+        if it_nk in ("choicespecs", "wiseglasses") and cats and n_spec == 0:
+            errors.append(f"[Law 15b Dead {raw_item}] {label} {sp} holds {raw_item} with 0 Special moves")
+
+        ab_it_err = ability_item_issue(ab, raw_item, mvs)
+        if ab_it_err:
+            errors.append(f"[Law 15b Ability/Item] {label} {sp} ({ab} + {raw_item}): {ab_it_err}")
+        it_err = item_issue(it_nk, mset_nk)
+        if it_err:
+            errors.append(f"[Law 15b Item Purpose] {label} {sp} ({raw_item}): {it_err}")
 
 
 def check_milestones(milestones, routes, bosses, teams):
@@ -183,19 +418,29 @@ def validate_all() -> list[str]:
         if c_caps != expected_caps:
             errors.append(f"vol3_campaign.c kBw1BadgeCaps {c_caps} != level_curve.json {expected_caps}")
 
-    # Option A ("Triple Convergence") Act III Fresh-Start Johto curve & postgame ladder
+    # Option A ("Triple Convergence") Act III Fresh-Start Johto curve (Mainland-First) & postgame ladder
     act3 = lc["acts"]["act3_johto"]
     expected_act3_caps = [24, 29, 34, 39, 44, 49, 54, 59, 62]
     expected_act3_starters = ["Grookey", "Fennekin", "Popplio"]
-    expected_olivine_gym_order = [
-        ("Chuck", 24),
-        ("Jasmine", 29),
-        ("Morty", 34),
+    expected_mainland_gym_order = [
+        ("Morty", 24),
+        ("Chuck", 29),
+        ("Jasmine", 34),
         ("Falkner", 39),
         ("Bugsy", 44),
         ("Whitney", 49),
         ("Pryce", 54),
         ("Clair", 59),
+    ]
+    expected_johto_mega_rewards = [
+        (1, 1070, "0x3F65", 3, "Sableye", 671, "Sablenite"),
+        (2, 1059, "0x3F66", 4, "Heracross", 663, "Heracronite"),
+        (3, 1061, "0x3F67", 5, "Steelix", 678, "Steelixite"),
+        (4, 1086, "0x3F62", 0, "Pidgeot", 679, "Pidgeotite"),
+        (5, 1108, "0x3F63", 1, "Golisopod", 725, "Golisopite"),
+        (6, 1141, "0x3F64", 2, "Lopunny", 683, "Lopunnite"),
+        (7, 1153, "0x3F68", 6, "Abomasnow", 657, "Abomasite"),
+        (8, 1213, "0x3F69", 7, "Gyarados", 659, "Gyaradosite"),
     ]
     expected_postgame_caps = {
         "bw2_league_iris": 67,
@@ -204,6 +449,8 @@ def validate_all() -> list[str]:
         "johto_indigo_plateau": 86,
         "mt_silver_red": 95,
     }
+    if act3.get("progression_order") != "mainland_first":
+        errors.append(f"act3_johto progression_order must be 'mainland_first', got {act3.get('progression_order')!r}")
     if act3.get("start_level") != 5 or act3.get("start_cap") != 24 or act3.get("climax_cap") != 62:
         errors.append(
             f"act3_johto bounds mismatch: start_level={act3.get('start_level')}, "
@@ -217,21 +464,24 @@ def validate_all() -> list[str]:
     if len(act3_stages) != len(expected_act3_caps):
         errors.append(f"act3_johto stages count {len(act3_stages)} != {len(expected_act3_caps)}")
     else:
-        for idx, (leader_name, cap) in enumerate(expected_olivine_gym_order):
+        for idx, (leader_name, cap) in enumerate(expected_mainland_gym_order):
             st_row = act3_stages[idx]
             if st_row.get("cap") != cap or leader_name not in str(st_row.get("boss", "")):
                 errors.append(
-                    f"act3_johto stage {idx} must match Olivine-first {leader_name} (Cap {cap}), got {st_row}"
+                    f"act3_johto stage {idx} must match Mainland-First {leader_name} (Cap {cap}), got {st_row}"
                 )
         if act3_stages[8].get("cap") != 62 or "Giant Chasm" not in str(act3_stages[8].get("boss", "")):
             errors.append(f"act3_johto stage 8 must be Return #1 Giant Chasm (Cap 62), got {act3_stages[8]}")
     opt_a_trainers_path = VOL3_DATA / "johto_option_a_trainers.json"
-    if opt_a_trainers_path.is_file():
+    opt_a: dict = {}
+    if not opt_a_trainers_path.is_file():
+        errors.append(f"Missing {opt_a_trainers_path}")
+    else:
         opt_a = json.loads(opt_a_trainers_path.read_text(encoding="utf-8"))
         opt_a_order = [(g["name"], int(g["cap"])) for g in opt_a.get("gym_leaders", [])]
-        if opt_a_order != expected_olivine_gym_order:
+        if opt_a_order != expected_mainland_gym_order:
             errors.append(
-                f"johto_option_a_trainers.json gym order {opt_a_order} != Olivine-first {expected_olivine_gym_order}"
+                f"johto_option_a_trainers.json gym order {opt_a_order} != Mainland-First {expected_mainland_gym_order}"
             )
     if act3.get("postgame_caps") != expected_postgame_caps:
         errors.append(f"act3_johto postgame_caps {act3.get('postgame_caps')} != {expected_postgame_caps}")
@@ -244,7 +494,56 @@ def validate_all() -> list[str]:
         if c_jcaps != expected_act3_caps[:8]:
             errors.append(f"vol3_save_timeskip.c kOptionAJohtoCaps {c_jcaps} != level_curve.json {expected_act3_caps[:8]}")
 
-    # 2. Zero-Overlap Boss Mega Aces / Stones across BW1, BW2, Johto
+    # Option A Mainland-First HM Unlock DAG & kJohtoMegaRewards C-vs-JSON sync (vol3_fracture.c)
+    fracture_c = (VOL3_SRC / "vol3_fracture.c").read_text(encoding="utf-8")
+    m_hm_fn = re.search(r"vol3_act3_hm_allowed_core\([^)]*\)\s*\{(.*?)\n\}", fracture_c, re.S)
+    if not m_hm_fn:
+        errors.append("Missing vol3_act3_hm_allowed_core() in vol3_fracture.c")
+    else:
+        hm_bits = {
+            int(item_id): int(bit)
+            for item_id, bit in re.findall(
+                r"case\s+(\d+)u\s*:.*?1u\s*<<\s*(\d+)", m_hm_fn.group(1), re.S
+            )
+        }
+        expected_hm_bits = {
+            422: 3,  # HM03 Surf -> Fog Badge (Morty #1, before Chuck #2)
+            421: 4,  # HM02 Fly -> Storm Badge (Chuck #2, before Jasmine #3)
+            423: 0,  # HM04 Strength -> Zephyr Badge (Falkner #4, before Ice Path)
+            420: 1,  # HM01 Cut -> Hive Badge (Bugsy #5, before Ilex/Whitney #6)
+            424: 7,  # HM05 Waterfall -> Rising Badge (Clair #8)
+            425: 7,  # HM06 Dive -> Rising Badge (Clair #8)
+        }
+        if hm_bits != expected_hm_bits:
+            errors.append(
+                f"vol3_fracture.c HM unlock DAG mismatch: C={hm_bits} != Mainland-First {expected_hm_bits}"
+            )
+        badge_bit_to_order = {row[3]: row[0] for row in expected_johto_mega_rewards}
+        if not (
+            badge_bit_to_order[hm_bits.get(422, -1)] < 2  # Surf before Chuck #2
+            and badge_bit_to_order[hm_bits.get(421, -1)] < 3  # Fly before Jasmine #3
+            and badge_bit_to_order[hm_bits.get(423, -1)] < 8  # Strength before Ice Path / Clair #8
+            and badge_bit_to_order[hm_bits.get(420, -1)] < 6  # Cut before Ilex / Whitney #6
+            and badge_bit_to_order[hm_bits.get(424, -1)] == 8  # Waterfall at Clair #8
+            and badge_bit_to_order[hm_bits.get(425, -1)] == 8  # Dive at Clair #8
+        ):
+            errors.append("Option A Mainland-First HM Unlock DAG ordering violated")
+
+    m_jmega = re.search(r"kJohtoMegaRewards\[\d*\]\s*=\s*\{(.*?)\n\};", fracture_c, re.S)
+    if not m_jmega:
+        errors.append("Missing kJohtoMegaRewards in vol3_fracture.c")
+    else:
+        c_jmega = [
+            (int(bit), int(iid))
+            for bit, iid in re.findall(r"\{\s*(\d+)u\s*,\s*(\d+)u\s*,", m_jmega.group(1))
+        ]
+        exp_c_jmega = [(row[3], row[5]) for row in expected_johto_mega_rewards]
+        if c_jmega != exp_c_jmega:
+            errors.append(
+                f"vol3_fracture.c kJohtoMegaRewards {c_jmega} != mega_stones.json Mainland-First {exp_c_jmega}"
+            )
+
+    # 2. Law 8a: Zero-Overlap Boss Mega Aces / Stones across BW1, BW2, Johto + Act III Reward Loop
     bw1_stones = {r["item_name"] for r in ms["bw1_boss_mega_rewards"]}
     bw2_stones = set(ms["bw2_boss_mega_stones_reserved"])
     johto_stones = set(ms["johto_boss_mega_stones_reserved"])
@@ -255,7 +554,56 @@ def validate_all() -> list[str]:
     if bw2_stones & johto_stones:
         errors.append(f"BW2/Johto boss Mega Stone overlap: {sorted(bw2_stones & johto_stones)}")
     all_known_stones = bw1_stones | bw2_stones | johto_stones
-    if opt_a_trainers_path.is_file():
+
+    jh_rewards = ms.get("johto_boss_mega_rewards", [])
+    actual_jh_rewards = [
+        (
+            int(r["gym_order"]),
+            int(r["trainer_id"]),
+            str(r["badge_flag"]),
+            int(r["badge_bit"]),
+            str(r["species"]),
+            int(r["item_id"]),
+            str(r["item_name"]),
+        )
+        for r in jh_rewards
+    ]
+    if actual_jh_rewards != expected_johto_mega_rewards:
+        errors.append(
+            f"[Law 8a] mega_stones.json johto_boss_mega_rewards mismatch: "
+            f"actual={actual_jh_rewards} != expected={expected_johto_mega_rewards}"
+        )
+    jh_reward_stones = [r["item_name"] for r in jh_rewards]
+    if len(set(jh_reward_stones)) != 8:
+        errors.append(f"[Law 8a] johto_boss_mega_rewards stones must be 8 unique items, got {jh_reward_stones}")
+    for st_nm in jh_reward_stones:
+        if st_nm not in johto_stones:
+            errors.append(f"[Law 8a] johto_boss_mega_rewards stone {st_nm!r} missing from johto_boss_mega_stones_reserved")
+
+    if opt_a:
+        jh_reward_by_tid = {int(r["trainer_id"]): r for r in jh_rewards}
+        for gym in opt_a.get("gym_leaders", []):
+            gtid = int(gym["id"])
+            rew = jh_reward_by_tid.get(gtid)
+            if rew is None:
+                errors.append(f"[Law 8a] Act III Gym {gym['name']} ({gtid}) missing from johto_boss_mega_rewards")
+                continue
+            if int(gym["gym_order"]) != int(rew["gym_order"]) or str(gym["badge_flag"]) != str(rew["badge_flag"]):
+                errors.append(
+                    f"[Law 8a] Act III Gym {gym['name']} ({gtid}) order/flag mismatch vs mega_stones.json"
+                )
+            for pkey in ("pokemon", "challenge_pokemon"):
+                party = gym.get(pkey, [])
+                matching = [
+                    m for m in party
+                    if str(m.get("item", "")) == rew["item_name"]
+                    and norm_key(str(m.get("species", ""))) == norm_key(rew["species"])
+                ]
+                if not matching:
+                    errors.append(
+                        f"[Law 8a] Act III Gym {gym['name']} ({gtid}) {pkey} missing "
+                        f"{rew['species']} @ {rew['item_name']}"
+                    )
         for sec in ("gym_leaders", "rivals", "story_bosses"):
             for entry in opt_a.get(sec, []):
                 for pkey in ("pokemon", "challenge_pokemon"):
@@ -277,9 +625,11 @@ def validate_all() -> list[str]:
                                 f"missing from mega_stones.json johto_boss_mega_stones_reserved"
                             )
 
-    # 3. Complete 56 Handcrafted BW1 Boss/Rival Rosters (0 ability_slot==0, 4 moves, ai_flags==7)
+    # 3. Complete 56 Handcrafted BW1 Boss/Rival Rosters + Act I & Act III Doctrine Laws 14, 15a, 15b, 3e, 16
+    move_cats, sp_abs = _load_romfree_battle_metadata()
     tr_by_id = {int(b["bw1_trainer_id"]): b for b in tr["boss_overrides"]}
     for window in act1["windows"]:
+        wcap = int(window["cap"])
         for tid in window["trainer_ids"]:
             boss = tr_by_id.get(tid, {})
             roster = boss.get("roster", [])
@@ -290,8 +640,14 @@ def validate_all() -> list[str]:
             if count + bool(extra) != window["party_size_challenge"] or count + bool(extra) != min(count + 1, 6):
                 errors.append(f"Act I trainer {tid} has an invalid Challenge roster")
             if extra and (extra["species"] in {m["species"] for m in roster}
-                          or not 1 <= extra["level"] <= window["cap"]):
+                          or not 1 <= extra["level"] <= wcap):
                 errors.append(f"Act I trainer {tid} has a duplicate or overlevelled Challenge addition")
+            if roster:
+                lvs = [int(m["level"]) for m in roster]
+                if max(lvs) > wcap + 1:
+                    errors.append(f"[Law 16 Level Cap] Act I tr_{tid} ({boss.get('name')}) max Lv {max(lvs)} > cap+1 ({wcap + 1})")
+                if len(lvs) >= 2 and lvs[-1] < max(lvs[:-1]):
+                    errors.append(f"[Law 16 Ace Spotlight] Act I tr_{tid} ({boss.get('name')}) final slot Lv {lvs[-1]} < {max(lvs[:-1])}")
     if len(tr_by_id) < 56:
         errors.append(f"Expected >=56 handcrafted BW1 boss/rival rosters, got {len(tr_by_id)}")
     for b in tr["boss_overrides"]:
@@ -308,6 +664,90 @@ def validate_all() -> list[str]:
             ab_slot = int(p.get("ability_slot", 0))
             if ab_slot not in (1, 2, 3):
                 errors.append(f"Trainer {tid} {p.get('species_name')} has non-deterministic ability_slot={ab_slot}")
+        _audit_trainer_roster_doctrine(
+            f"Act I tr_{tid} ({b.get('name')}) [Normal]",
+            roster,
+            is_boss=True,
+            battle_format="Single",
+            move_cats=move_cats,
+            sp_abs=sp_abs,
+            known_stones=all_known_stones,
+            errors=errors,
+        )
+        if "challenge_addition" in b:
+            _audit_trainer_roster_doctrine(
+                f"Act I tr_{tid} ({b.get('name')}) [Challenge]",
+                roster + [b["challenge_addition"]],
+                is_boss=True,
+                battle_format="Single",
+                move_cats=move_cats,
+                sp_abs=sp_abs,
+                known_stones=all_known_stones,
+                errors=errors,
+            )
+
+    # Act III curated bosses (Gyms, Rivals, Story Bosses): Laws 14, 15a, 15b, 3e, 16
+    if opt_a:
+        for sec in ("gym_leaders", "rivals", "story_bosses"):
+            for entry in opt_a.get(sec, []):
+                etid = int(entry["id"])
+                ename = str(entry.get("name", "?"))
+                ecap = int(entry["cap"])
+                bf = str(entry.get("battle_format", "Single"))
+                is_boss = sec in ("gym_leaders", "rivals") or bool(entry.get("is_boss", True))
+                norm_party = entry.get("pokemon", [])
+                ch_party = entry.get("challenge_pokemon")
+
+                _audit_trainer_roster_doctrine(
+                    f"Act III {sec} tr_{etid} ({ename}) [Normal]",
+                    norm_party,
+                    is_boss=is_boss,
+                    battle_format=bf,
+                    move_cats=move_cats,
+                    sp_abs=sp_abs,
+                    known_stones=all_known_stones,
+                    errors=errors,
+                )
+                lvs = [int(m["level"]) for m in norm_party]
+                if lvs:
+                    if sec == "gym_leaders":
+                        if max(lvs) != ecap:
+                            errors.append(f"[Law 16 Level Cap] Act III Gym {ename} ({etid}) Normal max Lv {max(lvs)} != cap {ecap}")
+                    elif max(lvs) > ecap:
+                        errors.append(f"[Law 16 Level Cap] Act III {sec} {ename} ({etid}) Normal max Lv {max(lvs)} > cap {ecap}")
+                    if len(lvs) >= 2 and lvs[-1] < max(lvs[:-1]):
+                        errors.append(f"[Law 16 Ace Spotlight] Act III {sec} {ename} ({etid}) Normal final slot Lv {lvs[-1]} < {max(lvs[:-1])}")
+
+                if ch_party is not None:
+                    _audit_trainer_roster_doctrine(
+                        f"Act III {sec} tr_{etid} ({ename}) [Challenge]",
+                        ch_party,
+                        is_boss=is_boss,
+                        battle_format=bf,
+                        move_cats=move_cats,
+                        sp_abs=sp_abs,
+                        known_stones=all_known_stones,
+                        errors=errors,
+                    )
+                    if ch_party == norm_party:
+                        errors.append(f"[Law 3e Challenge Diff] Act III {sec} {ename} ({etid}) Challenge roster identical to Normal")
+                    ch_lvs = [int(m["level"]) for m in ch_party]
+                    if ch_lvs:
+                        if sec == "gym_leaders" and max(ch_lvs) not in (ecap, ecap + 1):
+                            errors.append(f"[Law 16 Level Cap] Act III Gym {ename} ({etid}) Challenge max Lv {max(ch_lvs)} not in ({ecap}, {ecap + 1})")
+                        if len(ch_lvs) >= 2 and ch_lvs[-1] < max(ch_lvs[:-1]):
+                            errors.append(f"[Law 16 Ace Spotlight] Act III {sec} {ename} ({etid}) Challenge final slot Lv {ch_lvs[-1]} < {max(ch_lvs[:-1])}")
+                    ch_by_sp = {norm_key(str(m["species"])): m for m in ch_party}
+                    for nm_mon in norm_party:
+                        nm_sp = norm_key(str(nm_mon["species"]))
+                        nm_it = str(nm_mon.get("item") or "").strip()
+                        ch_mon = ch_by_sp.get(nm_sp)
+                        if ch_mon is not None:
+                            ch_it = str(ch_mon.get("item") or "").strip()
+                            if nm_it and not ch_it:
+                                errors.append(f"[Law 15b Challenge Item Drop] Act III {ename} ({etid}) {nm_mon['species']} drops Normal item {nm_it!r}")
+                            if _is_mega_stone_name(nm_it, all_known_stones) and not _is_mega_stone_name(ch_it, all_known_stones):
+                                errors.append(f"[Law 15b Challenge Mega Drop] Act III {ename} ({etid}) {nm_mon['species']} drops Mega Stone {nm_it!r}")
 
     errors.extend(check_milestones(cur["milestones"], enc["routes"], tr_by_id, milestone_teams))
     for milestone in cur["milestones"]:
@@ -410,6 +850,23 @@ def validate_all() -> list[str]:
 
     rom_sid_by_name = _load_rom_species_by_name()
 
+    # Load trilogy_dex_manifest early for Law 8b evolutionary family checks & Legendary/Mythical wild bans
+    dex_manifest = json.loads((VOL3_DATA / "trilogy_dex_manifest.json").read_text(encoding="utf-8"))
+    family_members_by_nk: dict[str, set[str]] = {}
+    for fk in ("non_legendary_families", "gen6_to_9_non_legendary_families"):
+        for fam in dex_manifest.get(fk, []):
+            fam_nks = {norm_key(canonical_species_name(s)) for s in fam}
+            for s in fam_nks:
+                family_members_by_nk[s] = fam_nks
+    g69_legs = dex_manifest.get("gen6_to_9_legendary_shrines", [])
+    LEGENDARY_WILD_BAN_NK = frozenset(
+        norm_key(canonical_species_name(str(nm)))
+        for nm in (
+            list(dex_manifest.get("legendary_and_mythical_acts", {}).keys())
+            + (list(g69_legs.keys()) if isinstance(g69_legs, dict) else list(g69_legs))
+        )
+    )
+
     all_bw1_species: set[str] = set()
     for r in routes:
         split = int(r.get("split", 8))
@@ -435,6 +892,8 @@ def validate_all() -> list[str]:
                         f"BW1 eid {r['bw1_encounter_id']} {key} slot {s['slot']}: "
                         f"species={s['species']} mismatches name={nm!r} (expected rom_sid={exp_sid})"
                     )
+                if "Postgame" not in area_name and norm_key(canonical_species_name(nm)) in LEGENDARY_WILD_BAN_NK:
+                    errors.append(f"[Law 9a Legendary Wild] BW1 eid {r['bw1_encounter_id']} ({area_name}) {key} contains legendary {nm}")
                 all_bw1_species.add(nm)
                 by_sp[nm] = by_sp.get(nm, 0) + weights[int(s["slot"])]
                 if nm in COLD_ONLY_SPECIES and area_name not in COLD_ZONES:
@@ -447,22 +906,26 @@ def validate_all() -> list[str]:
                 if pct < 5:
                     errors.append(f"BW1 eid {r['bw1_encounter_id']} {key} {nm} below 5% floor ({pct}%)")
 
+    # Law 8b (Act I): Every Act I Mega Stone reward has an evolutionary family member catchable at split <= unlock_split.
     # The Super Rod arrives after the League. Surf unlocks after the sixth gym.
-    partners = {
-        "Scolipede": "Venipede", "Manectric": "Electrike", "Camerupt": "Camerupt",
-        "Aerodactyl": "Aerodactyl", "Froslass": "Froslass", "Ampharos": "Mareep",
-        "Golurk": "Golett", "Sharpedo": "Carvanha", "Gallade": "Ralts",
-        "Audino": "Audino", "Tyranitar": "Larvitar",
-    }
     for reward in ms["bw1_boss_mega_rewards"]:
-        badge = reward["bw1_badge_idx"]
-        partner = partners.get(reward["species"])
+        badge = int(reward["bw1_badge_idx"])
+        sp_nk = norm_key(canonical_species_name(str(reward["species"])))
+        fam_nks = family_members_by_nk.get(sp_nk, {sp_nk})
         methods = ["grass_slots", "dark_grass_slots", "rustling_slots"]
         if badge >= 6:
             methods.extend(["surf_slots", "rippling_surf_slots"])
-        if not any(slot["name"] == partner for route in routes if route["split"] <= badge
-                   and "Postgame" not in route["name"] for method in methods for slot in route.get(method, [])):
-            errors.append(f"No pre-reward recruit for {reward['item_name']}")
+        if not any(
+            norm_key(canonical_species_name(slot["name"])) in fam_nks
+            for route in routes
+            if int(route["split"]) <= badge and "Postgame" not in route["name"]
+            for method in methods
+            for slot in route.get(method, [])
+        ):
+            errors.append(
+                f"[Law 8b Act I Mega Pairing] No pre-reward evolutionary family member for "
+                f"{reward['item_name']} ({reward['species']}) at split <= {badge}"
+            )
 
     expected_starters = set(enc.get("bw1_starters", []))
     missing_starters = expected_starters - all_bw1_species
@@ -535,6 +998,10 @@ def validate_all() -> list[str]:
                     errors.append(
                         f"Act III Prologue eid {eid} ({r['name']}) {key} contains banned starter/Paradox: {nm}"
                     )
+                if norm_key(canonical_species_name(nm)) in LEGENDARY_WILD_BAN_NK:
+                    errors.append(
+                        f"[Law 9a Legendary Wild] BW2 overlay eid {eid} ({r['name']}) {key} contains legendary: {nm}"
+                    )
             if len(by_sp) > 10:
                 errors.append(f"BW2 overlay eid {eid} {key} exceeds 10 species ({len(by_sp)})")
             for nm, pct in by_sp.items():
@@ -543,45 +1010,132 @@ def validate_all() -> list[str]:
     if "Graveler" not in ov_species:
         errors.append("BW2 overlay must preserve Graveler on Twist Mountain (Standalone BW2 Dex protection)")
 
-    # 7. Act III Johto Retabling (56 Option A Olivine-first main-story tables + 6 Postgame Johto tables)
+    # 7. Act III Johto Retabling (56 Option A Mainland-First main-story tables + 7 Postgame Johto tables)
+    # Every enc_id below is anchored to its actual ROM a/0/1/2 zone header (never Vol. II's mislabeled names).
     jh_routes = jh.get("routes", [])
     jh_bosses = jh.get("boss_escalations", [])
     jh_by_id = {int(r["enc_id"]): r for r in jh_routes}
-    olivine_route_bands: dict[int, tuple[int, int]] = {
-        # 1. Chuck (Cianwood / Olivine Sea / Route 47-48 / Whirl Islands, Cap 24)
-        147: (16, 22), 168: (16, 22), 169: (16, 22), 170: (16, 22),
-        183: (16, 22), 184: (16, 22), 186: (16, 22),
-        213: (16, 22), 214: (16, 22), 215: (16, 22), 216: (16, 22), 217: (16, 22),
-        # 2. Jasmine / Route 39-38 Transition (Cap 29 -> 34)
-        160: (21, 27), 159: (21, 27),
-        # 3. Morty (Ecruteak / Route 37 / Burned Tower, Cap 34)
-        157: (26, 31), 158: (26, 31), 171: (26, 31), 172: (26, 31),
-        # 4. Falkner (Violet / Route 36, 31, 30, 29, 46 / Sprout Tower / Ruins of Alph / Cherrygrove, Cap 39)
-        148: (31, 36), 149: (31, 36), 150: (31, 36), 151: (31, 36),
-        156: (31, 36), 161: (31, 36), 162: (31, 36), 173: (31, 36),
-        174: (31, 36), 206: (31, 36), 218: (31, 36),
-        # 5. Bugsy (Azalea / Route 32, 33 / Union Cave / Slowpoke Well, Cap 44)
-        152: (37, 42), 153: (37, 42), 175: (37, 42), 176: (37, 42),
-        177: (37, 42), 179: (37, 42), 180: (37, 42),
-        # 6. Whitney (Goldenrod / Ilex Forest / Route 34, 35 / National Park, Cap 49)
-        154: (42, 47), 155: (42, 47), 178: (42, 47), 181: (42, 47),
-        # 7. Pryce (Mahogany / Route 42, 43 / Mt. Mortar / Lake of Rage, Cap 54)
-        163: (47, 52), 164: (47, 52), 165: (47, 52),
-        201: (47, 52), 202: (47, 52), 203: (47, 52),
-        # 8. Clair (Blackthorn / Route 44, 45 / Ice Path / Dark Cave / Dragon's Den, Cap 59)
-        166: (51, 56), 167: (51, 56), 182: (51, 56), 185: (51, 56),
-        204: (51, 56), 205: (51, 56), 208: (51, 56), 209: (51, 56),
-        210: (51, 56), 211: (51, 56),
-        # 9. True Post-Game Johto (Route 27, Tohjo Falls, Victory Road 1F-3F, Route 28)
-        207: (74, 86), 187: (74, 86), 198: (74, 86), 199: (74, 86), 200: (74, 86), 212: (74, 86),
+    ROM_JOHTO_ENC_ZONES: dict[int, tuple[int, str]] = {
+        147: (1024, "Olivine"),
+        148: (1027, "Route 29"),
+        149: (1032, "Route 30"),
+        150: (1033, "Route 31"),
+        151: (1034, "Violet City"),
+        152: (1036, "Route 32"),
+        153: (1037, "Route 33"),
+        154: (1039, "Route 34"),
+        155: (1041, "Route 35"),
+        156: (1042, "Route 36"),
+        157: (1043, "Route 37"),
+        158: (1044, "Ecruteak City"),
+        159: (1045, "Route 38"),
+        160: (1046, "Route 39"),
+        161: (1048, "Route 46"),
+        162: (1049, "Ruins of Alph"),
+        163: (1050, "Route 42"),
+        164: (1052, "Route 43"),
+        165: (1053, "Lake of Rage"),
+        166: (1054, "Route 44"),
+        167: (1055, "Blackthorn City"),
+        168: (1061, "Route 40"),
+        169: (1079, "Cianwood"),
+        170: (1080, "Route 41"),
+        171: (1092, "Burned Tower"),
+        172: (1093, "Burned Tower"),
+        173: (1108, "Sprout Tower"),
+        174: (1109, "Sprout Tower"),
+        175: (1113, "Union Cave"),
+        176: (1114, "Union Cave"),
+        177: (1115, "Union Cave"),
+        178: (1120, "Ilex Forest"),
+        179: (1123, "Slowpoke Well"),
+        180: (1124, "Slowpoke Well"),
+        181: (1129, "National Park"),
+        182: (1168, "Route 45"),
+        183: (1178, "Route 27"),
+        184: (1179, "Route 26"),
+        185: (1182, "Dragon's Den"),
+        186: (1184, "Cliff Edge Gate"),
+        187: (1204, "Mt. Mortar"),
+        197: (1218, "Tohjo Falls"),
+        198: (1219, "Victory Road"),
+        199: (1220, "Victory Road"),
+        200: (1221, "Victory Road"),
+        201: (1222, "Mt. Mortar"),
+        202: (1223, "Mt. Mortar"),
+        203: (1224, "Mt. Mortar"),
+        204: (1225, "Dark Cave"),
+        205: (1227, "Dark Cave"),
+        206: (1228, "Route 48"),
+        207: (1234, "Route 28"),
+        208: (1238, "Ice Path"),
+        209: (1239, "Ice Path"),
+        210: (1240, "Ice Path"),
+        211: (1241, "Ice Path"),
+        212: (1246, "Route 47"),
+        213: (1247, "Cliff Cave"),
+        214: (1249, "Whirl Islands"),
+        215: (1250, "Whirl Islands"),
+        216: (1251, "Whirl Islands"),
+        217: (1252, "Whirl Islands"),
+        218: (1257, "Ruins of Alph"),
     }
-    if len(jh_routes) < 56:
-        errors.append(f"Expected >=56 Act III/Postgame Johto retabled routes, got {len(jh_routes)}")
-    if set(jh_by_id) != set(olivine_route_bands):
+    mainland_route_bands: dict[int, tuple[int, int, int]] = {
+        # (split_num, min_lv, max_lv)
+        # 1. Morty (Route 39, Route 38, Ecruteak / Burned Tower / Route 37, Cap 24)
+        157: (1, 16, 22), 158: (1, 16, 22), 159: (1, 16, 22), 160: (1, 16, 22),
+        171: (1, 16, 22), 172: (1, 16, 22),
+        # 2. Chuck (Olivine Harbor, Route 40/41 Sea, Cianwood Beach, Route 47 [212] / Route 48 [206], Cliff Cave/Gate, Cap 29)
+        147: (2, 22, 27), 168: (2, 22, 27), 169: (2, 22, 27), 170: (2, 22, 27),
+        186: (2, 22, 27), 206: (2, 22, 27), 212: (2, 22, 27), 213: (2, 22, 27),
+        # 3. Jasmine (Whirl Islands 1F/Main/B1F/Deep, Cap 34)
+        214: (3, 26, 30), 215: (3, 26, 30), 216: (3, 26, 30), 217: (3, 26, 30),
+        # 4. Falkner (Violet / Route 36, 31, 30, 29, 46 / Sprout Tower / Ruins of Alph, Cap 39)
+        148: (4, 31, 36), 149: (4, 31, 36), 150: (4, 31, 36), 151: (4, 31, 36),
+        156: (4, 31, 36), 161: (4, 31, 36), 162: (4, 31, 36), 173: (4, 31, 36),
+        174: (4, 31, 36), 218: (4, 31, 36),
+        # 5. Bugsy (Azalea / Route 32, 33 / Union Cave / Slowpoke Well, Cap 44)
+        152: (5, 37, 42), 153: (5, 37, 42), 175: (5, 37, 42), 176: (5, 37, 42),
+        177: (5, 37, 42), 179: (5, 37, 42), 180: (5, 37, 42),
+        # 6. Whitney (Goldenrod / Ilex Forest / Route 34, 35 / National Park, Cap 49)
+        154: (6, 42, 47), 155: (6, 42, 47), 178: (6, 42, 47), 181: (6, 42, 47),
+        # 7. Pryce (Mahogany / Route 42, 43 / Mt. Mortar Main/1F/2F[187]/B1F / Lake of Rage, Cap 54)
+        163: (7, 47, 52), 164: (7, 47, 52), 165: (7, 47, 52),
+        187: (7, 47, 52), 201: (7, 47, 52), 202: (7, 47, 52), 203: (7, 47, 52),
+        # 8. Clair (Blackthorn / Route 44, 45 / Ice Path / Dark Cave / Dragon's Den, Cap 59)
+        166: (8, 51, 56), 167: (8, 51, 56), 182: (8, 51, 56), 185: (8, 51, 56),
+        204: (8, 51, 56), 205: (8, 51, 56), 208: (8, 51, 56), 209: (8, 51, 56),
+        210: (8, 51, 56), 211: (8, 51, 56),
+        # 9. True Post-Game Johto (Route 27 [183], Route 26 [184], Tohjo Falls [197], Victory Road 1F-3F [198-200], Route 28 [207])
+        183: (9, 74, 86), 184: (9, 74, 86), 197: (9, 74, 86),
+        198: (9, 74, 86), 199: (9, 74, 86), 200: (9, 74, 86), 207: (9, 74, 86),
+    }
+    if len(jh_routes) != 63:
+        errors.append(f"Expected 63 Act III/Postgame Johto retabled routes, got {len(jh_routes)}")
+    if set(jh_by_id) != set(mainland_route_bands):
         errors.append(
-            f"Johto overlay enc_ids mismatch: missing={sorted(set(olivine_route_bands) - set(jh_by_id))}, "
-            f"extra={sorted(set(jh_by_id) - set(olivine_route_bands))}"
+            f"Johto overlay enc_ids mismatch: missing={sorted(set(mainland_route_bands) - set(jh_by_id))}, "
+            f"extra={sorted(set(jh_by_id) - set(mainland_route_bands))}"
         )
+    if set(ROM_JOHTO_ENC_ZONES) != set(mainland_route_bands):
+        errors.append("ROM_JOHTO_ENC_ZONES keys drifted from mainland_route_bands")
+    # If the built Vol. II ROM is available locally, verify ROM_JOHTO_ENC_ZONES directly against a/0/1/2.
+    try:
+        import struct as _struct
+        import ndspy.narc as _narc
+        import ndspy.rom as _rom
+        from tools import workspace as _ws
+        _v2_rom = _ws.vol2_rom(local_3d_bgs=False)
+        if _v2_rom and _v2_rom.is_file():
+            _zraw = _narc.NARC(_rom.NintendoDSRom.fromFile(str(_v2_rom)).getFileByName("a/0/1/2")).files[0]
+            for _eid, (_zid, _expected_place) in ROM_JOHTO_ENC_ZONES.items():
+                _actual_eid = _struct.unpack_from("<H", _zraw, _zid * 48 + 20)[0] & 0x1FFF
+                if _actual_eid != _eid:
+                    errors.append(
+                        f"ROM a/0/1/2 drift: zone {_zid} ({_expected_place}) has enc_id={_actual_eid}, expected {_eid}"
+                    )
+    except Exception:
+        pass
     if len(jh_bosses) != 20:
         errors.append(f"Expected 20 Act III Johto Story/Postgame Pinnacle bosses, got {len(jh_bosses)}")
     excluded_boss_tids = {1235, 1236, 1254, 1255}
@@ -592,10 +1146,21 @@ def validate_all() -> list[str]:
         if b.get("stage") not in ("act3_story", "postgame_pinnacle"):
             errors.append(f"Johto boss tid {tid} ({b.get('name')}) has invalid stage={b.get('stage')}")
     jh_species: set[str] = set()
+    jh_species_by_split: dict[int, set[str]] = {}
     for r in jh_routes:
         eid = int(r["enc_id"])
         is_pg = bool(r.get("postgame", False))
-        band_lo, band_hi = olivine_route_bands.get(eid, (5, 56))
+        split_num, band_lo, band_hi = mainland_route_bands.get(eid, (9, 5, 56))
+        if is_pg != (split_num == 9):
+            errors.append(
+                f"Johto overlay enc_id {eid} ({r['name']}): postgame={is_pg} contradicts split={split_num}"
+            )
+        if eid in ROM_JOHTO_ENC_ZONES:
+            _zid, _expected_place = ROM_JOHTO_ENC_ZONES[eid]
+            if norm_key(_expected_place) not in norm_key(str(r["name"])):
+                errors.append(
+                    f"Johto overlay enc_id {eid} ({r['name']!r}) does not match ROM zone {_zid} ({_expected_place!r})"
+                )
         for key, _mkey, weights in ALL_OVERLAY_METHODS:
             slots = r.get(key, [])
             if not slots:
@@ -610,15 +1175,19 @@ def validate_all() -> list[str]:
                         f"species={s['species']} mismatches name={nm!r} (expected rom_sid={exp_sid})"
                     )
                 jh_species.add(nm)
+                if not is_pg:
+                    # Surf unlocks after Morty (Split 1 -> usable from Split 2 onward)
+                    eff_split = max(split_num, 2) if key in ("surf_slots", "rippling_surf_slots") else split_num
+                    jh_species_by_split.setdefault(eff_split, set()).add(norm_key(canonical_species_name(nm)))
                 by_sp[nm] = by_sp.get(nm, 0) + weights[int(s["slot"])]
                 if not (band_lo <= int(s["min_lv"]) <= int(s["max_lv"]) <= band_hi):
                     errors.append(
-                        f"Johto Option A Olivine-first route enc_id {eid} ({r['name']}) {key} slot {s['slot']} "
+                        f"Johto Option A Mainland-First route enc_id {eid} ({r['name']}) {key} slot {s['slot']} "
                         f"out of Lv {band_lo}-{band_hi} band ({s['min_lv']}-{s['max_lv']})"
                     )
-                if not is_pg and nm in STARTER_AND_PARADOX_BAN:
+                if not is_pg and (nm in STARTER_AND_PARADOX_BAN or norm_key(canonical_species_name(nm)) in LEGENDARY_WILD_BAN_NK):
                     errors.append(
-                        f"Act III Johto main-story enc_id {eid} ({r['name']}) {key} contains banned starter/Paradox: {nm}"
+                        f"Act III Johto main-story enc_id {eid} ({r['name']}) {key} contains banned starter/legendary/Paradox: {nm}"
                     )
             if len(by_sp) > 10:
                 errors.append(f"Johto overlay enc_id {eid} {key} exceeds 10 species ({len(by_sp)})")
@@ -629,8 +1198,19 @@ def validate_all() -> list[str]:
         if req_sp not in jh_species:
             errors.append(f"Act III Johto overlay missing {req_sp} (required for 1,025/1,025 Gen 1-9 completion)")
 
+    # Law 8b (Act III): Every Act III Gym Mega Stone reward has an evolutionary family member catchable at split <= gym_order
+    for reward in jh_rewards:
+        unlock_split = int(reward["gym_order"])
+        sp_nk = norm_key(canonical_species_name(str(reward["species"])))
+        fam_nks = family_members_by_nk.get(sp_nk, {sp_nk})
+        avail_by_split = set().union(*(jh_species_by_split.get(s, set()) for s in range(1, unlock_split + 1)))
+        if not (fam_nks & avail_by_split):
+            errors.append(
+                f"[Law 8b Act III Mega Pairing] No pre-reward evolutionary family member for "
+                f"{reward['item_name']} ({reward['species']}) at Johto split <= {unlock_split}"
+            )
+
     # 8. 24 Shared BW1 <-> BW2 Unova Ecological Succession Routes
-    dex_manifest = json.loads((VOL3_DATA / "trilogy_dex_manifest.json").read_text(encoding="utf-8"))
     v2_enc = json.loads((ROOT / "data" / "vol2" / "encounters.json").read_text(encoding="utf-8"))
     succession = dex_manifest.get("shared_route_succession", [])
     if len(succession) < 24:
@@ -649,10 +1229,12 @@ def validate_all() -> list[str]:
             for key in ("grass_slots", "dark_grass_slots", "rustling_slots") for m in r.get(key, [])}
     west = set()
     future = set()
+    future_unova = set()
     METHOD_TO_OVERLAY_KEY = {mkey: key for key, mkey, _ in ALL_OVERLAY_METHODS}
     trilogy_wild_names = set(all_bw1_species) | jh_species
     for loc in v2_enc["locations"]:
         eid = int(loc["enc_id"])
+        is_johto_eid = (137 <= eid <= 144) or (147 <= eid <= 218)
         for m_key, slots in loc.get("methods", {}).items():
             ov_key = METHOD_TO_OVERLAY_KEY.get(m_key, "")
             if eid in ov_by_id and ov_key and ov_by_id[eid].get(ov_key):
@@ -664,6 +1246,8 @@ def validate_all() -> list[str]:
             for s in eff:
                 name = str(s.get("name") or s["species"])
                 future.add(name)
+                if not is_johto_eid:
+                    future_unova.add(name)
                 trilogy_wild_names.add(name)
                 if eid in (128, 129) and m_key in ("grass", "dark_grass", "shimmering_grass"):
                     west.add(name)
@@ -671,8 +1255,8 @@ def validate_all() -> list[str]:
     if not east or not west or east & west:
         errors.append(f"Opening grass pools must be distinct: {sorted(east & west)}")
     route_one = next((r for r in routes if r["bw1_encounter_id"] == 77), {})
-    if "Buneary" not in {m["name"] for m in route_one.get("rustling_slots", [])} or {"Buneary", "Lopunny"} & (future | jh_species):
-        errors.append("Preserve the Route 1 Buneary family as an Act I exclusive")
+    if "Buneary" not in {m["name"] for m in route_one.get("rustling_slots", [])} or {"Buneary", "Lopunny"} & future_unova:
+        errors.append("Preserve the Route 1 Buneary family as an Act I Unova exclusive (excluded from Act II Unova)")
     if len(east - future - jh_species) < 20:
         errors.append("Keep at least 20 Act I wild exclusives in the eastern opening areas")
     if len(all_bw1_species - future - jh_species) < 80:

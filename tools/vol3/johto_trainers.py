@@ -3,8 +3,8 @@
 
 Re-curves Act III Johto Gym Leaders (8), Silver #1/#2 (2), story bosses, and Act III Johto route/gym
 trainers to the Option A Fresh-Start Johto level caps [24, 29, 34, 39, 44, 49, 54, 59]
-using Base BB2's ROM-verified Olivine-arrival progression order:
-  Chuck (24) -> Jasmine (29) -> Morty (34) -> Falkner (39) ->
+using Option A's Mainland-First progression order:
+  Morty (24) -> Chuck (29) -> Jasmine (34) -> Falkner (39) ->
   Bugsy (44) -> Whitney (49) -> Pryce (54) -> Clair (59)
 
 Explicitly leaves:
@@ -1052,7 +1052,7 @@ def main() -> int:
         f"{summary['excluded_untouched_count']} excluded (39 Team Flare + 2 Bell Tower Hilda/Hilbert), "
         f"{summary['postgame_untouched_count']} postgame pinnacle (incl. Route 26/27, E4+Lance, Silver #3, Cynthia, Alder, Red)"
     )
-    print("\nOption A Johto Gym Leader Progression (Olivine Arrival Order):")
+    print("\nOption A Johto Gym Leader Progression (Mainland-First Order):")
     for g in summary["gym_leaders"]:
         print(
             f"  Gym {g['gym_order']}: {g['name']:8s} (tr={g['id']}) @ {g['city']:15s} "

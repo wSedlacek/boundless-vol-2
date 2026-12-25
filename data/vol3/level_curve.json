@@ -218,7 +218,7 @@
     },
     "act3_johto": {
       "era": "johto_fresh_start",
-      "progression_order": "olivine_first",
+      "progression_order": "mainland_first",
       "protagonist": "Rosa (Holding Hilbert's Act I Pokedex)",
       "act3_starters": [
         "Grookey",
@@ -244,19 +244,19 @@
           "key": "johto_0",
           "badges": 0,
           "cap": 24,
-          "boss": "Leader Chuck (Cianwood Gym)"
+          "boss": "Leader Morty (Ecruteak Gym)"
         },
         {
           "key": "johto_1",
           "badges": 1,
           "cap": 29,
-          "boss": "Leader Jasmine (Olivine Gym)"
+          "boss": "Leader Chuck (Cianwood Gym)"
         },
         {
           "key": "johto_2",
           "badges": 2,
           "cap": 34,
-          "boss": "Leader Morty (Ecruteak Gym)"
+          "boss": "Leader Jasmine (Olivine Gym)"
         },
         {
           "key": "johto_3",
