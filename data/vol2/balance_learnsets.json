@@ -628,7 +628,8 @@
         }
       ],
       "remove_moves": [
-        "Spark"
+        "Spark",
+        "Thunderclap"
       ]
     },
     {
@@ -960,6 +961,9 @@
           "level": 58,
           "move": "Heat Wave"
         }
+      ],
+      "remove_moves": [
+        "Lovely Kiss"
       ]
     },
     {
@@ -977,6 +981,9 @@
           "level": 58,
           "move": "Heat Wave"
         }
+      ],
+      "remove_moves": [
+        "Lovely Kiss"
       ]
     },
     {
@@ -4342,6 +4349,9 @@
           "level": 58,
           "move": "Heat Wave"
         }
+      ],
+      "remove_moves": [
+        "Lovely Kiss"
       ]
     },
     {
@@ -5587,11 +5597,10 @@
         {
           "level": 43,
           "move": "Play Rough"
-        },
-        {
-          "level": 40,
-          "move": "Bonemerang"
         }
+      ],
+      "remove_moves": [
+        "Bonemerang"
       ]
     },
     {
@@ -5608,11 +5617,10 @@
         {
           "level": 47,
           "move": "Play Rough"
-        },
-        {
-          "level": 40,
-          "move": "Bonemerang"
         }
+      ],
+      "remove_moves": [
+        "Bonemerang"
       ]
     },
     {
@@ -6245,10 +6253,6 @@
       "species": "Zigzagoon",
       "add_moves": [
         {
-          "level": 22,
-          "move": "Zing Zap"
-        },
-        {
           "level": 37,
           "move": "Crush Claw"
         }
@@ -6257,10 +6261,6 @@
     {
       "species": "Linoone",
       "add_moves": [
-        {
-          "level": 26,
-          "move": "Zing Zap"
-        },
         {
           "level": 41,
           "move": "Crush Claw"
@@ -7162,10 +7162,6 @@
         {
           "level": 12,
           "move": "Spark"
-        },
-        {
-          "level": 31,
-          "move": "Zing Zap"
         },
         {
           "level": 32,
@@ -8364,6 +8360,9 @@
           "level": 42,
           "move": "Freeze-Dry"
         }
+      ],
+      "remove_moves": [
+        "Lovely Kiss"
       ]
     },
     {
@@ -8863,6 +8862,9 @@
           "level": 58,
           "move": "Steel Beam"
         }
+      ],
+      "remove_moves": [
+        "Make It Rain"
       ]
     },
     {
@@ -9089,6 +9091,9 @@
           "level": 55,
           "move": "Double-Edge"
         }
+      ],
+      "remove_moves": [
+        "Zing Zap"
       ]
     },
     {
@@ -10746,6 +10751,10 @@
         {
           "level": 58,
           "move": "Double-Edge"
+        },
+        {
+          "level": 56,
+          "move": "Mountain Gale"
         }
       ]
     },
@@ -12024,10 +12033,6 @@
           "move": "Flame Charge"
         },
         {
-          "level": 36,
-          "move": "Zing Zap"
-        },
-        {
           "level": 38,
           "move": "Blaze Kick"
         },
@@ -12057,17 +12062,20 @@
           "move": "Flare Blitz"
         },
         {
-          "level": 40,
-          "move": "Zing Zap"
-        },
-        {
           "level": 42,
           "move": "Blaze Kick"
         },
         {
           "level": 46,
           "move": "High Horsepower"
+        },
+        {
+          "level": 60,
+          "move": "Volt Tackle"
         }
+      ],
+      "remove_moves": [
+        "Bolt Strike"
       ]
     },
     {
@@ -12449,6 +12457,9 @@
           "level": 42,
           "move": "Silk Trap"
         }
+      ],
+      "remove_moves": [
+        "Victory Dance"
       ]
     },
     {
@@ -13613,10 +13624,6 @@
           "move": "Spark"
         },
         {
-          "level": 19,
-          "move": "Zing Zap"
-        },
-        {
           "level": 28,
           "move": "Wild Charge"
         },
@@ -13638,10 +13645,6 @@
           "move": "Spark"
         },
         {
-          "level": 19,
-          "move": "Zing Zap"
-        },
-        {
           "level": 26,
           "move": "Iron Head"
         },
@@ -13661,10 +13664,6 @@
         {
           "level": 16,
           "move": "Spark"
-        },
-        {
-          "level": 23,
-          "move": "Zing Zap"
         },
         {
           "level": 30,
@@ -14535,6 +14534,10 @@
         {
           "level": 7,
           "move": "Low Sweep"
+        },
+        {
+          "level": 45,
+          "move": "Accelerock"
         }
       ]
     },
@@ -14557,6 +14560,10 @@
         {
           "level": 44,
           "move": "Air Slash"
+        },
+        {
+          "level": 52,
+          "move": "Thunderclap"
         }
       ]
     },
@@ -15285,6 +15292,10 @@
         {
           "level": 40,
           "move": "Trick Room"
+        },
+        {
+          "level": 46,
+          "move": "Lovely Kiss"
         }
       ]
     },
@@ -15322,7 +15333,14 @@
         {
           "level": 9,
           "move": "Draining Kiss"
+        },
+        {
+          "level": 46,
+          "move": "Lovely Kiss"
         }
+      ],
+      "remove_moves": [
+        "Flail"
       ]
     },
     {
@@ -17408,6 +17426,10 @@
         {
           "level": 46,
           "move": "Triple Axel"
+        },
+        {
+          "level": 52,
+          "move": "Victory Dance"
         }
       ]
     },
@@ -17690,6 +17712,10 @@
         {
           "level": 12,
           "move": "Swift"
+        },
+        {
+          "level": 48,
+          "move": "Lumina Crash"
         }
       ]
     },
@@ -18055,7 +18081,10 @@
         }
       ],
       "reason": "Packed-form evolution inheritance",
-      "form": 1
+      "form": 1,
+      "remove_moves": [
+        "PrecipiceBlades"
+      ]
     },
     {
       "species": "Typhlosion",
@@ -19110,7 +19139,10 @@
           "move": "Rapid Spin"
         }
       ],
-      "form": 1
+      "form": 1,
+      "remove_moves": [
+        "Accelerock"
+      ]
     },
     {
       "species": "Darmanitan",
@@ -20641,6 +20673,48 @@
         {
           "level": 26,
           "move": "Icicle Crash"
+        }
+      ]
+    },
+    {
+      "species": "Cetitan",
+      "add_moves": [
+        {
+          "level": 72,
+          "move": "Mountain Gale"
+        }
+      ]
+    },
+    {
+      "species": "ScreamTail",
+      "add_moves": [
+        {
+          "level": 52,
+          "move": "Lumina Crash"
+        }
+      ],
+      "remove_moves": [
+        "Take Down"
+      ]
+    },
+    {
+      "species": "IronThorns",
+      "add_moves": [
+        {
+          "level": 60,
+          "move": "Double Shock"
+        }
+      ],
+      "remove_moves": [
+        "Fusion Bolt"
+      ]
+    },
+    {
+      "species": "Cetoddle",
+      "add_moves": [
+        {
+          "level": 72,
+          "move": "Mountain Gale"
         }
       ]
     }
