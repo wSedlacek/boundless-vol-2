@@ -1304,6 +1304,89 @@ def build_fast_pokecenter_script(orig_1231: bytes) -> bytes:
     return bytes(buf)
 
 
+BLACKOUT_FOLLOWER_SCRIPT_IDX = 1230
+
+HEAL_FOLLOWER_RECALL_SCRIPT_IDXS = (
+    124, 240, 522, 644, 656, 672, 688, 776, 780, 856, 880,
+    890, 952, 1054, 1152, 1162, 1239, 1280, 1281, 1603, 1653, 1747,
+)
+
+# Exact overworld party-heal bytecode sequences shared across BW2 (a/0/5/6) and BW1 (a/0/5/7).
+_FOLLOWER_HEAL_PATTERNS = (
+    # FadeEx(3,0,16,2); FadeExWait; PokemonPartyRecoverAll; MEPlay(0x514); MEWait; FadeEx(3,16,0,2); FadeExWait
+    bytes.fromhex('b3000300000010000200b4000401a9001405aa00b3000300100000000200b400'),
+    # FadeEx(3,0,16,2); FadeExWait; ActorMessageClose; MEPlay(0x514); MEWait; PokemonPartyRecoverAll; FadeEx(3,16,0,2); FadeExWait
+    bytes.fromhex('b3000300000010000200b4003e00a9001405aa000401b3000300100000000200b400'),
+    # SEPlay(0x56f); SEWait; PokemonPartyRecoverAll
+    bytes.fromhex('a6006f05a8000401'),
+    # PokemonPartyRecoverAll; SEPlay(0x56f); SEWait
+    bytes.fromhex('0401a6006f05a800'),
+)
+
+
+def patch_blackout_follower_recall(orig: bytes) -> bytes:
+    """Keep the follower in its Poké Ball during Pokémon Center blackout recovery
+    (BB2 a/0/5/6[1230] and BW1 a/0/5/7[854]): PokemonPartyRecoverAll runs at 0x0072 before
+    PokecenPlayHealingSequence at 0x015A, so wrap 0x0060..0x0111 with v5004 push/set/pop."""
+    exp_sub = bytes.fromhex('270021800200')  # WorkSub(0x8021, 2)
+    exp_clr = bytes.fromhex('280020800000')  # WorkSetConst(0x8020, 0)
+    assert orig[0x0060:0x0066] == exp_sub, f'Unexpected blackout script@0x0060: {orig[0x0060:0x0066].hex()}'
+    assert orig[0x0111:0x0117] == exp_clr, f'Unexpected blackout script@0x0111: {orig[0x0111:0x0117].hex()}'
+    out = bytearray(orig)
+    if len(out) & 1:
+        out.append(0)
+    push_off = len(out)
+    out.extend(struct.pack('<HHHHH', 0x0009, 0x5004, 0x0028, 0x5004, 1))
+    out.extend(exp_sub)
+    out.extend(struct.pack('<H', 0x0005))  # VMReturn
+    pop_off = len(out)
+    out.extend(struct.pack('<HH', 0x000A, 0x5004))
+    out.extend(exp_clr)
+    out.extend(struct.pack('<H', 0x0005))  # VMReturn
+    out[0x0060:0x0066] = struct.pack('<Hi', 0x0004, push_off - 0x0066)
+    out[0x0111:0x0117] = struct.pack('<Hi', 0x0004, pop_off - 0x0117)
+    return bytes(out)
+
+
+def patch_heal_follower_recall(orig: bytes) -> bytes:
+    """Zero-shift detour wrapping overworld fade/chime party heals (Mom, Doctors, Nurses,
+    healing beds, rest houses, NPC healers) so the follower returns to its Poké Ball before
+    healing and pops back out afterward while preserving any prior EventWork 0x5004 state."""
+    out = bytearray(orig)
+    orig_len = len(orig)
+    patched = False
+    for pat in _FOLLOWER_HEAL_PATTERNS:
+        pos = 0
+        pat_len = len(pat)
+        while True:
+            idx = out.find(pat, pos, orig_len)
+            if idx < 0:
+                break
+            if len(out) & 1:
+                out.append(0)
+            helper_off = len(out)
+            # Push v5004; if v5004 == 0, set v5004 = 1 and wait 8 frames for recall VFX;
+            # run original heal sequence; pop v5004; return.
+            out.extend(struct.pack('<HH', 0x0009, 0x5004))        # VMStackPush(0x5004)
+            out.extend(struct.pack('<HHH', 0x0019, 0x5004, 0))    # WorkCmpConst(0x5004, 0)
+            out.extend(struct.pack('<HBi', 0x001F, 5, 10))        # VMJumpIf(CMP_NE, +10)
+            out.extend(struct.pack('<HHH', 0x0028, 0x5004, 1))    # WorkSetConst(0x5004, 1)
+            out.extend(struct.pack('<HH', 0x0003, 8))             # VMSleep(8)
+            out.extend(pat)
+            out.extend(struct.pack('<HH', 0x000A, 0x5004))        # VMStackPop(0x5004)
+            out.extend(struct.pack('<H', 0x0005))                 # VMReturn
+            call_bytes = struct.pack('<Hi', 0x0004, helper_off - (idx + 6))
+            if pat_len >= 12:
+                jump_over = struct.pack('<Hi', 0x001E, pat_len - 12)
+                out[idx:idx + pat_len] = call_bytes + jump_over + b'\x00' * (pat_len - 12)
+            else:
+                out[idx:idx + pat_len] = call_bytes + b'\x00' * (pat_len - 6)
+            patched = True
+            pos = idx + pat_len
+    assert patched, 'Expected at least one overworld heal sequence to patch'
+    return bytes(out)
+
+
 def remove_mom_key_gift(orig_856: bytes) -> bytes:
     """Drop the Easy/Challenge Key gift and difficulty picker Mom adds before you leave home
     (a/0/5/6[856] @ 0x0308..0x0363): difficulty is chosen on New Game and locked to the save.
@@ -2777,6 +2860,9 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n056_bb.files[1244] = build_select_quick_menu_script(bytes(n056_bb.files[1244]))
     n056_bb.files[856] = build_wii_cheat_menu_script(remove_mom_key_gift(bytes(n056_bb.files[856])))
     n056_bb.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_bb.files[FAST_POKECENTER_SCRIPT_IDX]))
+    n056_bb.files[BLACKOUT_FOLLOWER_SCRIPT_IDX] = patch_blackout_follower_recall(bytes(n056_bb.files[BLACKOUT_FOLLOWER_SCRIPT_IDX]))
+    for heal_idx in HEAL_FOLLOWER_RECALL_SCRIPT_IDXS:
+        n056_bb.files[heal_idx] = patch_heal_follower_recall(bytes(n056_bb.files[heal_idx]))
     n056_bb.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX] = patch_goldenrod_radio_tower_script(
         bytes(n056_bb.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX])
     )
@@ -2784,6 +2870,7 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     print(f'  Patched SELECT Quick Menu: a/0/5/6[1244] (+script 10091, {len(n056_bb.files[1244])} B) & a/0/0/3[479] (+{len(SELECT_MENU_TEXT_ENTRIES)} lines)')
     print(f'  Patched Home Wii Menu: a/0/5/6[856] (-Mom key gift, +Infinite Repel toggle, {len(n056_bb.files[856])} B) & a/0/0/3[173] (+{len(WII_MENU_TEXT_ENTRIES)} lines)')
     print(f'  Patched Fast Pokémon Center: a/0/5/6[{FAST_POKECENTER_SCRIPT_IDX}] Nurse heals instantly (no greeting / Yes-No / hand-off / bow)')
+    print(f'  Patched Follower Heal Recall: a/0/5/6[{BLACKOUT_FOLLOWER_SCRIPT_IDX}] blackout + {len(HEAL_FOLLOWER_RECALL_SCRIPT_IDXS)} overworld heal scripts')
     print(f'  Patched Goldenrod Radio Tower 1F: a/0/5/6[{GOLDENROD_RADIO_TOWER_SCRIPT_IDX}] fixed 0x3FBC->0x35BC flag collision & a/0/0/3[170] Tierno typo')
 
     # 6. Native-BW2 DexNav App (a/2/9/6[58] DXNV) & Overworld Radar Panel (a/2/9/6[59] DXNP)
