@@ -330,29 +330,41 @@ index 916741c1b0..8c73bca77c 100644
      RegionalPokedexAwardG3dSystem_Free(&graphic->g3d);
      RegionalPokedexAwardCellActor_Free(&graphic->cellActor);
 diff --git a/src/app/pokedex/pokedex_registration_graphic.c b/src/app/pokedex/pokedex_registration_graphic.c
-index 3ac67f585d..3243a373a6 100644
+index 3ac67f585d..7e0bf0df55 100644
 --- a/src/app/pokedex/pokedex_registration_graphic.c
 +++ b/src/app/pokedex/pokedex_registration_graphic.c
-@@ -11,6 +11,37 @@
+@@ -11,6 +11,49 @@
  #include "nitro/gx.h"
  #include "system/ui/ui_gf_font.h"
  
 +#if defined(SDK_PORT_3DS)
 +#include "port_wide_layout.h"
 +
-+/* Pokédex registration across remaster screens: left margin filled from
-+ * column 0; panels and sprites moved +32. Same edge rule as habitat. */
++/* Pokédex registration across remaster screens: extend full-width header,
++ * viewport frame, and description panel edge-to-edge while keeping the card,
++ * footprint box, centered text, sprites, and nickname glow aligned. */
 +static const short sPokedexRegistrationWideMain[][8] = {
 +    /* The entry's red-grid/gray backplate is periodic; its cards are not. */
 +    WIDE_SHOW(WIDE_BG(0), 0, 512, 0, 256, 0),
-+    /* Keep the entire information/footprint card centered. Only the plain
-+     * title-bar middle expands between its intact outer ends. */
++    /* Top title bar expands across the full 320px width; its centered text stays centered. */
 +    WIDE_MOVE(WIDE_BG(2), 0, 24, 0, 128, -32),
 +    WIDE_MOVE(WIDE_BG(2), 0, 24, 128, 256, 32),
 +    WIDE_FILL(WIDE_BG(2), 0, 24, 96, 160, 128),
-+    WIDE_MOVE(WIDE_BG(2), 24, 512, 0, 256, 0),
-+    WIDE_MOVE(WIDE_BG(3), 0, 24, 0, 256, -32),
-+    WIDE_MOVE(WIDE_BG(3), 24, 512, 0, 256, 0),
++    /* Dock the left viewport ruler (cols 0..7) to the left edge and extend the
++     * plain gray flanges/borders across both margins while keeping the card and
++     * footprint box intact and centered. */
++    WIDE_MOVE(WIDE_BG(2), 24, 128, 0, 8, -32),
++    WIDE_FILL(WIDE_BG(2), 24, 128, -24, 8, 8),
++    WIDE_MOVE(WIDE_BG(2), 24, 128, 8, 256, 0),
++    WIDE_FILL(WIDE_BG(2), 24, 128, 256, 288, 255),
++    /* Extend the bottom description bar edge-to-edge, docking its left accent
++     * tab (cols 0..63) to the left edge while keeping the info card's lower edge
++     * (cols 125..250, rows 128..134) aligned with the card above. */
++    WIDE_MOVE(WIDE_BG(2), 128, 512, 0, 64, -32),
++    WIDE_FILL(WIDE_BG(2), 128, 512, 32, 64, 64),
++    WIDE_MOVE(WIDE_BG(2), 128, 512, 64, 256, 0),
++    WIDE_FILL(WIDE_BG(2), 128, 512, 256, 288, 255),
++    WIDE_MOVE(WIDE_BG(3), 0, 512, 0, 256, 0),
 +    /* The nickname cover is a centered glow on an otherwise plain teal field. */
 +    WIDE_FILL(WIDE_BG(1), 0, 512, -32, 0, 0),
 +    WIDE_FILL(WIDE_BG(1), 0, 512, 256, 288, 255),
@@ -371,7 +383,7 @@ index 3ac67f585d..3243a373a6 100644
  // The BGs and the cell actor system of the Pokédex registration
  
  #define BG_COUNT 4
-@@ -103,10 +134,18 @@ PokedexRegistrationGraphic *PokedexRegistrationGraphic_Create(u32 layout, HeapID
+@@ -103,10 +146,18 @@ PokedexRegistrationGraphic *PokedexRegistrationGraphic_Create(u32 layout, HeapID
      PokedexRegistrationBG_Init(&graphic->bg, heapId);
      PokedexRegistrationCellActor_Init(&graphic->cellActor, &sPokedexRegistrationVRAMConfig, heapId);
      graphic->vblankTask = GFL_VBlankTCBAdd(PokedexRegistrationGraphic_VBlank, graphic, 0);

@@ -63,15 +63,28 @@ static int source_at(const Engine *e, int bg, int y, int x) {
 }
 int main(void) {
     Engine e=engine(sPokedexRegistrationWideMain,NELEMS(sPokedexRegistrationWideMain));
-    // The title is one complete bitmap; body/description and footprint card stay centered.
-    for(int x=16;x<240;x++) assert(source_at(&e,3,12,x)==x);
-    for(int y=24;y<192;y++) for(int x=0;x<256;x++) {
+    // Centered title and body/description text stay aligned across all rows.
+    for(int y=0;y<192;y++) for(int x=0;x<256;x++) {
         assert(source_at(&e,3,y,x+32)==x);
-        assert(source_at(&e,2,y,x+32)==x);
     }
     // Header ends reach both edges; added space comes from its plain middle.
     for(int x=0;x<128;x++) assert(source_at(&e,2,8,x)==x);
+    for(int x=128;x<192;x++) assert(source_at(&e,2,8,x)==128);
     for(int x=128;x<256;x++) assert(source_at(&e,2,8,x+64)==x);
+    // Middle band: left ruler docks at canvas 0..7, flanges extend across both margins, card stays centered.
+    for(int y=24;y<128;y++) {
+        for(int x=0;x<8;x++) assert(source_at(&e,2,y,x)==x);
+        for(int x=8;x<40;x++) assert(source_at(&e,2,y,x)==8);
+        for(int x=8;x<256;x++) assert(source_at(&e,2,y,x+32)==x);
+        for(int x=288;x<320;x++) assert(source_at(&e,2,y,x)==255);
+    }
+    // Bottom description bar reaches both edges; its left accent tab docks left while the card bottom stays centered.
+    for(int y=128;y<192;y++) {
+        for(int x=0;x<64;x++) assert(source_at(&e,2,y,x)==x);
+        for(int x=64;x<96;x++) assert(source_at(&e,2,y,x)==64);
+        for(int x=64;x<256;x++) assert(source_at(&e,2,y,x+32)==x);
+        for(int x=288;x<320;x++) assert(source_at(&e,2,y,x)==255);
+    }
     // Cover glow is unchanged. Only the plain teal edges extend.
     for(int x=0;x<256;x++) assert(source_at(&e,1,80,x+32)==x);
     for(int x=0;x<32;x++) assert(source_at(&e,1,80,x)==0);
