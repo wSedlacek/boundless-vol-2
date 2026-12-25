@@ -90,7 +90,6 @@ uint16_t vol3_resolve_bw1_field_effect_id(uint16_t effect_id, bool is_bw1_era);
  * 2D logo/BG banks live in a/0/2/6 at stride 15 (0=B2, 15=W2, 30=B1, 45=W1). */
 #define VOL3_BW1_TITLE_3D_BASE       600u
 #define VOL3_TITLE_2D_BANK_STRIDE    15u
-#define VOL3_BGM_BW1_OPENING         3018u /* SEQ_BGM_E_OPENING appended by merge_bw1_bgm_into_sdat() */
 
 enum Vol3TitleScreen {
     VOL3_TITLE_BLACK2 = 0, /* Black Kyurem (Act II/III Black 2 route or fresh boot) */

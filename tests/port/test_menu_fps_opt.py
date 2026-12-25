@@ -137,14 +137,16 @@ int main(void) {
     auto_fps60(ms_to_ticks(12.4), 0, DRAWN_FULL, 1, 0, 0);
     assert(sFps60[0].level == DRAWN_FULL);
 
-    /* A previous 30 Hz fallback should retry at plain resolution on release. */
+    /* A 30 Hz fallback keeps the same supersampling across ZL and release. */
     sFps60[0].level = 0;
+    sFps60[0].level30 = DRAWN_HALF;
     sFlightFastForward = 1;
-    auto_fps60(ms_to_ticks(18.6), 0, DRAWN_PLAIN, 0, 0, 0);
+    for (i = 0; i < 120; i++) {
+        auto_fps60(ms_to_ticks(38.0), 0, DRAWN_HALF, 1, 0, 0);
+        assert(fps60_drawn(0, 0) == DRAWN_HALF);
+    }
     sFlightFastForward = 0;
-    assert(sFps60[0].level == DRAWN_PLAIN);
-    auto_fps60(ms_to_ticks(5.2), 0, DRAWN_PLAIN, 1, 0, 0);
-    assert(sFps60[0].level == DRAWN_PLAIN);
+    assert(sFps60[0].level == 0 && fps60_drawn(0, 0) == DRAWN_HALF);
 
     /* A native-size cache hit lets the panorama leave the 30 Hz fallback.
      * Its low cost must not promote SSAA and evict the cached scenery. */
@@ -285,7 +287,7 @@ int main(void) {
         self.assertIn('static void PeekZlFastForward(void)', p0008)
         self.assertIn('gspWaitForVBlank();\n+            ReadPhysicalGameInput();', p0008)
         self.assertIn('sGpuCore == 0 && __atomic_load_n(&sComposing, __ATOMIC_ACQUIRE)', p0008)
-        # Immediate next-VBlank present on hyper speed & native 60 Hz + xBRZ fast-forward skip
+        # Immediate next-VBlank present on hyper speed & native 60 Hz
         self.assertIn('if (timed && screen3d && scene != NULL && (fastFwd || (native60Now && !mid && !sMidBefore)))', p0009)
         self.assertIn('NitroPort_SpeedComposeEvery() > 1', p0009)
 
