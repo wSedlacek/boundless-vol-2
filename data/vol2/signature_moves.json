@@ -95,19 +95,16 @@
     },
     {
       "move": "PrecipiceBlades",
-      "tier": "archetype",
+      "tier": "sacred",
       "owners": [
         {
           "species": "Groudon",
           "all_forms": true
-        },
-        {
-          "species": "Lycanroc",
-          "form": 1
         }
       ],
       "min_accuracy": 90,
-      "note": "Groudon tectonic blades (+ RR/CW2 cross-hack co-owners)"
+      "note": "Groudon tectonic blades",
+      "max_level": 65
     },
     {
       "move": "Dragon Ascent",
@@ -231,7 +228,7 @@
     },
     {
       "move": "Bolt Strike",
-      "tier": "archetype",
+      "tier": "sacred",
       "owners": [
         {
           "species": "Zekrom",
@@ -240,14 +237,11 @@
         {
           "species": "Victini",
           "all_forms": true
-        },
-        {
-          "species": "Zebstrika",
-          "all_forms": true
         }
       ],
       "min_accuracy": 90,
-      "note": "Zekrom ideals thunder (+ Victini event canon) (+ RR/CW2 cross-hack co-owners)"
+      "note": "Zekrom ideals thunder (+ Victini event canon)",
+      "max_level": 65
     },
     {
       "move": "Blue Flare",
@@ -268,7 +262,7 @@
     },
     {
       "move": "Fusion Bolt",
-      "tier": "archetype",
+      "tier": "sacred",
       "owners": [
         {
           "species": "Zekrom",
@@ -281,14 +275,11 @@
         {
           "species": "Victini",
           "all_forms": true
-        },
-        {
-          "species": "IronThorns",
-          "all_forms": true
         }
       ],
       "min_accuracy": 90,
-      "note": "Zekrom / Kyurem-Black fusion (+ RR/CW2 cross-hack co-owners)"
+      "note": "Zekrom / Kyurem-Black fusion (+ Victini event canon)",
+      "max_level": 65
     },
     {
       "move": "Fusion Flare",
@@ -1002,15 +993,15 @@
           "all_forms": true
         },
         {
-          "species": "Raichu",
-          "all_forms": true
-        },
-        {
           "species": "Eelektross",
           "all_forms": true
         },
         {
           "species": "Vikavolt",
+          "all_forms": true
+        },
+        {
+          "species": "Thundurus",
           "all_forms": true
         }
       ],
@@ -1296,7 +1287,7 @@
           "all_forms": true
         },
         {
-          "species": "Leavanny",
+          "species": "Quaquaval",
           "all_forms": true
         }
       ],
@@ -1465,6 +1456,14 @@
         },
         {
           "species": "Glastrier",
+          "all_forms": true
+        },
+        {
+          "species": "Cetitan",
+          "all_forms": true
+        },
+        {
+          "species": "Cetoddle",
           "all_forms": true
         }
       ],
@@ -1748,6 +1747,14 @@
         {
           "species": "Celebi",
           "all_forms": true
+        },
+        {
+          "species": "ScreamTail",
+          "all_forms": true
+        },
+        {
+          "species": "Oranguru",
+          "all_forms": true
         }
       ],
       "min_accuracy": 90,
@@ -1817,19 +1824,16 @@
     },
     {
       "move": "Make It Rain",
-      "tier": "archetype",
+      "tier": "canonical",
       "owners": [
         {
           "species": "Gholdengo",
           "all_forms": true
-        },
-        {
-          "species": "Empoleon",
-          "all_forms": true
         }
       ],
       "min_accuracy": 90,
-      "note": "Gholdengo golden coin storm (+ RR/CW2 cross-hack co-owners)"
+      "note": "Gholdengo golden coin storm",
+      "max_level": 52
     },
     {
       "move": "Glaive Rush",
@@ -2046,14 +2050,6 @@
         {
           "species": "Mandibuzz",
           "all_forms": true
-        },
-        {
-          "species": "Phanpy",
-          "all_forms": true
-        },
-        {
-          "species": "Donphan",
-          "all_forms": true
         }
       ],
       "min_accuracy": 90,
@@ -2086,6 +2082,10 @@
         {
           "species": "Golem",
           "form": 1
+        },
+        {
+          "species": "Zebstrika",
+          "all_forms": true
         }
       ],
       "min_accuracy": 90,
@@ -2891,6 +2891,139 @@
       ],
       "min_accuracy": 90,
       "note": "140 BP Cosmic/Ancient Psychic capstone (Deoxys signature narrowed from 21 -> 10 iconic lines; zero Lv-1 leaks)."
+    },
+    {
+      "move": "King's Shield",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Aegislash",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "note": "Aegislash Stance Change defensive shield"
+    },
+    {
+      "move": "Shadow Bone",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Marowak",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Marowak spirit-bone strike (Alolan Fire/Ghost + Vol. II Kanto Ground/Ghost)"
+    },
+    {
+      "move": "Zing Zap",
+      "tier": "canonical",
+      "owners": [
+        {
+          "species": "Togedemaru",
+          "all_forms": true
+        }
+      ],
+      "max_level": 52,
+      "min_accuracy": 90,
+      "note": "Togedemaru prickly electric roll (spiky anatomy; Pincurchin reworked Special)"
+    },
+    {
+      "move": "Double Shock",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Pawmot",
+          "all_forms": true
+        },
+        {
+          "species": "IronThorns",
+          "all_forms": true
+        }
+      ],
+      "min_accuracy": 90,
+      "note": "Pawmot full-discharge strike (+ dual-type physical Electric co-owner)"
+    },
+    {
+      "move": "Accelerock",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Lycanroc",
+          "form": 0
+        },
+        {
+          "species": "Lycanroc",
+          "form": 2
+        },
+        {
+          "species": "Aerodactyl",
+          "all_forms": true
+        },
+        {
+          "species": "Rampardos",
+          "all_forms": true
+        },
+        {
+          "species": "Terrakion",
+          "all_forms": true
+        },
+        {
+          "species": "Tyrantrum",
+          "all_forms": true
+        },
+        {
+          "species": "Binacle",
+          "all_forms": true
+        },
+        {
+          "species": "Barbaracle",
+          "all_forms": true
+        },
+        {
+          "species": "Kleavor",
+          "all_forms": true
+        },
+        {
+          "species": "IronThorns",
+          "all_forms": true
+        },
+        {
+          "species": "Growlithe",
+          "form": 1
+        },
+        {
+          "species": "Arcanine",
+          "form": 1
+        }
+      ],
+      "min_accuracy": 90,
+      "note": "Lycanroc high-speed rock charge (+ fast/charging Rock archetypes)"
+    },
+    {
+      "move": "Lovely Kiss",
+      "tier": "archetype",
+      "owners": [
+        {
+          "species": "Smoochum",
+          "all_forms": true
+        },
+        {
+          "species": "Jynx",
+          "all_forms": true
+        },
+        {
+          "species": "Aromatisse",
+          "all_forms": true
+        },
+        {
+          "species": "Spritzee",
+          "all_forms": true
+        }
+      ],
+      "note": "Jynx line sleep kiss (+ Aromatisse Trick Room cleric co-owner)"
     }
   ]
 }
