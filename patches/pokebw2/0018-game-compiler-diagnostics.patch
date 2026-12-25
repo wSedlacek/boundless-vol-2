@@ -1611,10 +1611,10 @@ index 7d26314728..bb502bd2a7 100644
      u8 j;
      u8 i;
 diff --git a/src/field/encounter/encounter_field_3d_cutin.c b/src/field/encounter/encounter_field_3d_cutin.c
-index aa59f59ee3..f2c6c8b9b6 100644
+index 5fd01d3019..b6e73f5876 100644
 --- a/src/field/encounter/encounter_field_3d_cutin.c
 +++ b/src/field/encounter/encounter_field_3d_cutin.c
-@@ -770,7 +770,7 @@ static BOOL Field3DCutin_UpdateActor1(Field3DCutin *ci) {
+@@ -777,7 +777,7 @@ static BOOL Field3DCutin_UpdateActor1(Field3DCutin *ci) {
      G3DActor *actor;
      u8 i;
      int count;
@@ -1623,7 +1623,7 @@ index aa59f59ee3..f2c6c8b9b6 100644
  
      if (ci->actor1Enabled == 0) {
          return TRUE;
-@@ -794,7 +794,7 @@ static BOOL Field3DCutin_UpdateActor2(Field3DCutin *ci) {
+@@ -801,7 +801,7 @@ static BOOL Field3DCutin_UpdateActor2(Field3DCutin *ci) {
      G3DActor *actor;
      u8 i;
      int count;

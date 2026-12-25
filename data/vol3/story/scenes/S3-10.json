@@ -1,0 +1,74 @@
+{
+  "scene_id": "S3-10",
+  "title": "Accumula Plaza Return #2: Refusing the Split & True Ending",
+  "act": "act3",
+  "era": "bw1",
+  "zone_id": 397,
+  "scene_mode": "new",
+  "summary": "BW1 Accumula Plaza (z=1677), framed identically to S1-02 with Hilbert, N, and Cheren in their exact positions. Hilbert lands mid-dialogue at N's Truth-or-Ideals question with a new 3rd option refusing the split. Choosing Truth or Ideals displays '...But nothing changed.' and erases the save; choosing the 3rd option leaves N quietly reflective before he walks off screen, fading to black, saving, and soft-resetting through boot/intro/title so Continue loads Hilbert in his Nuvema Town bedroom with all cleared flags intact and every box/team unlocked for postgame.",
+  "director_plan": {
+    "backdrop_summary": "BW1 Accumula Plaza (z=1677) framed identically to S1-02 with Hilbert, N, and Cheren; 3rd option refuses the split, fades to black, saves, and soft-resets into Hilbert's Nuvema Town bedroom.",
+    "actors": {
+      "hilbert": {
+        "x": 786,
+        "z": 658,
+        "dir": "UP"
+      },
+      "n": {
+        "uid": 11,
+        "x": 786,
+        "z": 657,
+        "dir": "DOWN"
+      },
+      "cheren": {
+        "uid": 10,
+        "x": 785,
+        "z": 658,
+        "dir": "UP"
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "ACCUMULA_RETURN2_ARRIVAL_TEXT",
+      "speaker": "n",
+      "text": "...Wait. Your Pokémon...\nEven after a battle, its voice[SCROLL]hasn't changed at all. ...Odd."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ACCUMULA_RETURN2_CHALLENGE_TEXT",
+      "speaker": "n",
+      "text": "Tell me... If you were going to\nchange this world, what would[SCROLL]you put your faith in?[PAGE]The truth of how it really is...\nOr ideals of what it ought to be?"
+    },
+    {
+      "kind": "choice",
+      "option_keys": [
+        "ACCUMULA_RETURN2_OPT_TRUTH",
+        "ACCUMULA_RETURN2_OPT_IDEALS",
+        "ACCUMULA_RETURN2_OPT_NEGATE"
+      ],
+      "options": [
+        "Truth",
+        "Ideals",
+        "Neither"
+      ]
+    },
+    {
+      "kind": "narration",
+      "key": "ACCUMULA_RETURN2_LOOP_WARN_TEXT",
+      "text": "...But nothing changed."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ACCUMULA_RETURN2_N_REALIZE_TEXT",
+      "speaker": "n",
+      "text": "...Neither? Wait.\nYou aren't picking either one?[PAGE]I never even considered that...\nCan a world hold both without[SCROLL]tearing itself apart?[PAGE]...I don't have an answer for\nthat. Not yet.[PAGE]I need to think.\n...Until we meet again."
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_TRUE_ENDING_TEXT",
+      "text": "The cedar shrine rests peacefully\nbeneath the forest canopy.[PAGE]Celebi's soft glow lingers among\nthe leaves above."
+    }
+  ]
+}

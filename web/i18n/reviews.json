@@ -25,6 +25,84 @@
       "targetHash": "d828f23b78e0408ca896db023e2d9a79d27b9f6586fd3def4ed17138fd001c00"
     }
   },
+  "dict/edition.vol3Campaign": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4e4c8569ac6ea6cc917c2ffbaadb146d2b999716f7d91d9c1fcb54102c859084",
+      "status": "approved",
+      "targetHash": "45435afa68ae50a1d3e17325122f5fcb36fefa50375805a0739a8c073e1db1de"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4e4c8569ac6ea6cc917c2ffbaadb146d2b999716f7d91d9c1fcb54102c859084",
+      "status": "approved",
+      "targetHash": "36b0015c9d19e58cd8558c8327e0207723c7dd0e3c627123c89411e7ee0e1fc6"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4e4c8569ac6ea6cc917c2ffbaadb146d2b999716f7d91d9c1fcb54102c859084",
+      "status": "approved",
+      "targetHash": "17bc53bc322669fc9075e77dd4572d4f27eb500aad780a7920064d126406f36f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "4e4c8569ac6ea6cc917c2ffbaadb146d2b999716f7d91d9c1fcb54102c859084",
+      "status": "approved",
+      "targetHash": "e4aaa01b8e0fede442a74ad47bc03724dd4f54fb3e9079170b20f0532e106729"
+    }
+  },
+  "dict/edition.vol3Pitch": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1a4285140edd5843432d4d482c6433410030324413ac01a82492e934c94823af",
+      "status": "approved",
+      "targetHash": "83a89c1389dc4a47a919a0198459b52f61fc426419ad690e8dbf8133a1e49cf6"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1a4285140edd5843432d4d482c6433410030324413ac01a82492e934c94823af",
+      "status": "approved",
+      "targetHash": "3e9e9b7d02ded21748078b66d70ffe1d771f0e36ccdecb10975f38fbf35af0cc"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1a4285140edd5843432d4d482c6433410030324413ac01a82492e934c94823af",
+      "status": "approved",
+      "targetHash": "07ca7c43895a3672c44f83c07ba5f34493cb634a6e663d6437316f6f21846fe4"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1a4285140edd5843432d4d482c6433410030324413ac01a82492e934c94823af",
+      "status": "approved",
+      "targetHash": "4b9911d5d5e902e7df16509838443f4b91ecec47b1034bd7ccfb341e811b2db5"
+    }
+  },
+  "dict/edition.vol3Save": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "389d0f39f57c0fe813537dc565ac1931b13b35398446774864ff3e7554887208",
+      "status": "approved",
+      "targetHash": "2f3263fab8fab2ca6740e6e38e517971613411d04626f53e6d2f0da4c940e4b2"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "389d0f39f57c0fe813537dc565ac1931b13b35398446774864ff3e7554887208",
+      "status": "approved",
+      "targetHash": "8517e09dde6e42f224eb1cefe12e639375275d4e254a809313d30b96cbbe9050"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "389d0f39f57c0fe813537dc565ac1931b13b35398446774864ff3e7554887208",
+      "status": "approved",
+      "targetHash": "d6f2371724e5405f115f4c48eb3d6f85fccf03a4f1124f933e72c6df85f2b68c"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "389d0f39f57c0fe813537dc565ac1931b13b35398446774864ff3e7554887208",
+      "status": "approved",
+      "targetHash": "77ee13fa1efe937495c32bf525473355e3a5eb3d5051deb215769408f11dfe21"
+    }
+  },
   "dict/map.search": {
     "es": {
       "reviewer": "Antigravity",
@@ -209,6 +287,370 @@
       "sourceHash": "ded1d2dc8deebd1391fb06276abd8d905504d6a18a92213cf795eef059f8a7ee",
       "status": "approved",
       "targetHash": "110d181e367dd8ed12745e34f8f134ba0977410ba8471d4be888af74b051b4c4"
+    }
+  },
+  "dict/vol3.act1Continue": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6c88120c84be6d90e9df5dea305b458c56e75d66896f8659212b011230de8a0b",
+      "status": "approved",
+      "targetHash": "386fdcdd59bfa7bf9ab1181f169e5376034cb25ac22d87d29f355797ae85c466"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6c88120c84be6d90e9df5dea305b458c56e75d66896f8659212b011230de8a0b",
+      "status": "approved",
+      "targetHash": "7b06c1a77de20c8c6e4ef52d9dc4134a0fc9e409d570ee7f80bf54d9c9f833dc"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6c88120c84be6d90e9df5dea305b458c56e75d66896f8659212b011230de8a0b",
+      "status": "approved",
+      "targetHash": "e12d1a10db991bedb99a3646c44f7c5c3eb0d6ba947bbeafab0d154e2e8e14b9"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "6c88120c84be6d90e9df5dea305b458c56e75d66896f8659212b011230de8a0b",
+      "status": "approved",
+      "targetHash": "8c899989b50992673da28f6df60b215b124b2abade30d0af509355341d82abe6"
+    }
+  },
+  "dict/vol3.act2Continue": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "520842dd41c20facba4b4d4fbe154dc1fb57e21e605809d9ea087f1be71c867b",
+      "status": "approved",
+      "targetHash": "4204bcf217aad1e03e6fa45d1494c91d418dc80d4ad46ad64a8c9d7cf9c711e7"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "520842dd41c20facba4b4d4fbe154dc1fb57e21e605809d9ea087f1be71c867b",
+      "status": "approved",
+      "targetHash": "6bf3f9ec8357fc9bc6893f1b8d64385d1122bac63efe4bd5dd630c08165c2341"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "520842dd41c20facba4b4d4fbe154dc1fb57e21e605809d9ea087f1be71c867b",
+      "status": "approved",
+      "targetHash": "0991c2043255644890deb75113268f3b5850ee283fb607030807f2dcf9ceb44e"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "520842dd41c20facba4b4d4fbe154dc1fb57e21e605809d9ea087f1be71c867b",
+      "status": "approved",
+      "targetHash": "069eeeb25176dec3a42180665b214009d39f84a2f84d2e7b28e7b9dfae4274bf"
+    }
+  },
+  "dict/vol3.act3Continue": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "abf05d8c723ea698bcaded17955846b5d307b4141f1a14a6c1243dd128c40399",
+      "status": "approved",
+      "targetHash": "459df74833ef847bb5d04e3a8edd55220ec54327f0cb0427fce9a8b248fe2f9b"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "abf05d8c723ea698bcaded17955846b5d307b4141f1a14a6c1243dd128c40399",
+      "status": "approved",
+      "targetHash": "8da30b018da646ec4e0d1a11ef4740c769c4611aedf420e9dc3992bddf38ea68"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "abf05d8c723ea698bcaded17955846b5d307b4141f1a14a6c1243dd128c40399",
+      "status": "approved",
+      "targetHash": "b961ac40502cba3a020a2a776591869f9759a41df987444324518e1aa7e50be3"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "abf05d8c723ea698bcaded17955846b5d307b4141f1a14a6c1243dd128c40399",
+      "status": "approved",
+      "targetHash": "5e20a6a05244f85af29da90c7701aa2e893a3ff96cc8a83889b9f5f3e7d5dc4d"
+    }
+  },
+  "dict/vol3.actContinue": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f2c5c62cafe95777f5c84b34ce5a5117094991cc9ffed4489e1fb02122fe7e43",
+      "status": "approved",
+      "targetHash": "1c2a356baf665bfe3c2ce8835ef8b837a61eaa9eea70ad15d0be0f6d0549ce2a"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f2c5c62cafe95777f5c84b34ce5a5117094991cc9ffed4489e1fb02122fe7e43",
+      "status": "approved",
+      "targetHash": "e5b416065e12884730e370cb0988034d1b8a123df9655741026b7ffd4fa3e28c"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f2c5c62cafe95777f5c84b34ce5a5117094991cc9ffed4489e1fb02122fe7e43",
+      "status": "approved",
+      "targetHash": "6a011f5a077b64dd3ead571702cc1a45098c5540c5e4903f1f027546b1dc0d8b"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "f2c5c62cafe95777f5c84b34ce5a5117094991cc9ffed4489e1fb02122fe7e43",
+      "status": "approved",
+      "targetHash": "ee545ec9b334e6b05a96666711124e1bdeb0fdc6d5c589eaadb6fa34ab6d4343"
+    }
+  },
+  "dict/vol3.both": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1bc77cfe1f01585ae05a763f88d574ec3bbb161fccefa8355f1bcbfae9ee546c",
+      "status": "approved",
+      "targetHash": "8784a1f82cd4206e5c468d94d539bff6929f3441cc47f5686d31d87dcd5c8ff3"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1bc77cfe1f01585ae05a763f88d574ec3bbb161fccefa8355f1bcbfae9ee546c",
+      "status": "approved",
+      "targetHash": "3403fbe989e89f2b64dc6d8aa35ec80eb946474ba16948a358342df67c5d638b"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1bc77cfe1f01585ae05a763f88d574ec3bbb161fccefa8355f1bcbfae9ee546c",
+      "status": "approved",
+      "targetHash": "79d13fbf246bd448af12c951b6aa8d0f128e6ea31e6761a98d0a821a0d70bc00"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1bc77cfe1f01585ae05a763f88d574ec3bbb161fccefa8355f1bcbfae9ee546c",
+      "status": "approved",
+      "targetHash": "2562b14ea74f479c3103c8c53a9a2c04cea79d9b8161d2d4fc64c2f24c499b10"
+    }
+  },
+  "dict/vol3.coverKicker": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "53e07cc4ea6cf0fa82b55f784b2fabe45642e481218fb843e0d67ee01f65a585",
+      "status": "approved",
+      "targetHash": "1e12d1ddf0c35fd5c4e125bd42ac808d4c0badbb46074160eb5dfcf42244f27c"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "53e07cc4ea6cf0fa82b55f784b2fabe45642e481218fb843e0d67ee01f65a585",
+      "status": "approved",
+      "targetHash": "4e1de645b580b49d7d5227c06b8072bb836ecb1a73a4d72666f33412a0335528"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "53e07cc4ea6cf0fa82b55f784b2fabe45642e481218fb843e0d67ee01f65a585",
+      "status": "approved",
+      "targetHash": "b7b39351a4253c98df7d0fe5ecd7f7861a1ff16c9031d8059c209ffb9754e39f"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "53e07cc4ea6cf0fa82b55f784b2fabe45642e481218fb843e0d67ee01f65a585",
+      "status": "approved",
+      "targetHash": "ee1f275b4793e2bb59817ee0302ce8deb60ad317abd2aae8d9ab81e25d238840"
+    }
+  },
+  "dict/vol3.coverSub": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c21cfd33f28be2c12ce25961286c64dfc5b361c382f829df0ea496871f8b2fe9",
+      "status": "approved",
+      "targetHash": "1af269f54e916c3a39b6a8845ca7e2d65f777f13f120f18cafb159bc51e222e1"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c21cfd33f28be2c12ce25961286c64dfc5b361c382f829df0ea496871f8b2fe9",
+      "status": "approved",
+      "targetHash": "09d0537910caf20c9a9c84264e7f2d5255ecb73d74cbe07de50f97881c5ca6a7"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c21cfd33f28be2c12ce25961286c64dfc5b361c382f829df0ea496871f8b2fe9",
+      "status": "approved",
+      "targetHash": "45707b48d477063384e42feed3072c2f2b699fde24c0d9fc58d7a3c54391271e"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "c21cfd33f28be2c12ce25961286c64dfc5b361c382f829df0ea496871f8b2fe9",
+      "status": "approved",
+      "targetHash": "979b2d1cb3c402578619c38679de9566b1e94b69e5da299c0bdb782ffa490bee"
+    }
+  },
+  "dict/vol3.editionVol3Sub": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ed3961cb42d136029de101bb4b94aa1f837aa5a73b157dae865ec465083b5d56",
+      "status": "approved",
+      "targetHash": "2955e6701ba44f5cba21c2129a36a9a82e9fa7851cb9acdc21f5eebd72ac3a1a"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ed3961cb42d136029de101bb4b94aa1f837aa5a73b157dae865ec465083b5d56",
+      "status": "approved",
+      "targetHash": "0fe321900b39317e5d219a84e59199155905f1741ccc7c84c4abaf6d73b10f77"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ed3961cb42d136029de101bb4b94aa1f837aa5a73b157dae865ec465083b5d56",
+      "status": "approved",
+      "targetHash": "97e884993de84c53f43dc058ee4baf4a673de75075856c2eced6ea9d0f56cee9"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "ed3961cb42d136029de101bb4b94aa1f837aa5a73b157dae865ec465083b5d56",
+      "status": "approved",
+      "targetHash": "b49de94187f916bd615f16b11a7f1b469ca17ad86da541b122e68360a15ec59e"
+    }
+  },
+  "dict/vol3.johto": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d0d5e905b9caa0f5a139346b723af9f6db464e7828b99854a6d5e355427214fd",
+      "status": "approved",
+      "targetHash": "52da8966fbffcc6fe9f4b76677441db50e2fe0ff4ff302d68605528edd38b1b3"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d0d5e905b9caa0f5a139346b723af9f6db464e7828b99854a6d5e355427214fd",
+      "status": "approved",
+      "targetHash": "a068ce14039472ac8faed37d7ca1b007fce58509a2315b23fb858ae8d804aa57"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d0d5e905b9caa0f5a139346b723af9f6db464e7828b99854a6d5e355427214fd",
+      "status": "approved",
+      "targetHash": "27ebb85713d696bc5938ad4b0445f42ffaf4c2a9dddcca5f1bd880fa2857298b"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d0d5e905b9caa0f5a139346b723af9f6db464e7828b99854a6d5e355427214fd",
+      "status": "approved",
+      "targetHash": "7ba0008346248d75d0c056731bb82ec8beaa22844f0daada03de64ee761ff876"
+    }
+  },
+  "dict/vol3.postgameBandSub": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d7981556b89edb56ff2f362ee947f63e8488dd7b78b0eebd74e33f6037616ba1",
+      "status": "approved",
+      "targetHash": "051d9bf30db8270b6935e37695946999bb449033ce6ff92ad6656be94c4f4bc2"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d7981556b89edb56ff2f362ee947f63e8488dd7b78b0eebd74e33f6037616ba1",
+      "status": "approved",
+      "targetHash": "c7e1e0632539a6e6469833a5e1350189d000de12040e8f4a46b294437c26b465"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d7981556b89edb56ff2f362ee947f63e8488dd7b78b0eebd74e33f6037616ba1",
+      "status": "approved",
+      "targetHash": "e82814b035b4fd7453c0f89dc15cbdbe699d59f391a2d98c4b76e75f93e3f65c"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "d7981556b89edb56ff2f362ee947f63e8488dd7b78b0eebd74e33f6037616ba1",
+      "status": "approved",
+      "targetHash": "1fd572342dd04ea2ef22d86c70a90681efce469e4e14415f411d48c7d89294e1"
+    }
+  },
+  "dict/vol3.postgameBandTitle": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bb81ddb8a172a8e82ca2df8b2d075b6c78cf552404703da99956687f83c06268",
+      "status": "approved",
+      "targetHash": "28d70b1ec96b05a5d923c58788acb6d251155774482010279ab0bf8aa187c2a9"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bb81ddb8a172a8e82ca2df8b2d075b6c78cf552404703da99956687f83c06268",
+      "status": "approved",
+      "targetHash": "33eb1c7fa30dd7304521df874c619eeb1925f4e26acbb4fe7797711d2cdd69b7"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bb81ddb8a172a8e82ca2df8b2d075b6c78cf552404703da99956687f83c06268",
+      "status": "approved",
+      "targetHash": "01bea4a7b4af16a5277efdbe6459b17d62f8f4b80d9556ea47670323c44f739a"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "bb81ddb8a172a8e82ca2df8b2d075b6c78cf552404703da99956687f83c06268",
+      "status": "approved",
+      "targetHash": "f7fb6dea2c2d8108806d27f7f5d0ade068a7f3fa884d15eb98dc2eae139feacb"
+    }
+  },
+  "dict/vol3.postgameContinue": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8efc4e5859a4f48a2d059c746e7e8b5c3a663d7a8925c000e7711c9dfebed284",
+      "status": "approved",
+      "targetHash": "221715caf686d4c9fff3ac8b33662b4df6d86031b81a051961b02db27768681c"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8efc4e5859a4f48a2d059c746e7e8b5c3a663d7a8925c000e7711c9dfebed284",
+      "status": "approved",
+      "targetHash": "1f65fbc02ad5669d013700d348d40c3c1c4e33edc2f13cc866516602c535706f"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8efc4e5859a4f48a2d059c746e7e8b5c3a663d7a8925c000e7711c9dfebed284",
+      "status": "approved",
+      "targetHash": "21b047391afc4452a39ba570dbddb42681e63fa4f5f3f2c832bfa1c61dd3b218"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "8efc4e5859a4f48a2d059c746e7e8b5c3a663d7a8925c000e7711c9dfebed284",
+      "status": "approved",
+      "targetHash": "ca896eb738f36f1cb18e0f7510650a5e1cae8b8bb7503f4909c0dd143182f709"
+    }
+  },
+  "dict/vol3.startRosa": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "78fadc56740d62357e11fdbe8234893007b2a68e32f6c33c8ac3caa8c1fcfbad",
+      "status": "approved",
+      "targetHash": "5a104a8aef03711d004107956772871e0e6da2397d0badcc417a913e7d2fe8cf"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "78fadc56740d62357e11fdbe8234893007b2a68e32f6c33c8ac3caa8c1fcfbad",
+      "status": "approved",
+      "targetHash": "e9dfed1017c5d960ab17ecb50d32ff8772b3c485425115d2197ac956e5be3a60"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "78fadc56740d62357e11fdbe8234893007b2a68e32f6c33c8ac3caa8c1fcfbad",
+      "status": "approved",
+      "targetHash": "4c140a25ed754dfd2e064689b22aaf4fae69762673a59465629fc18d051116e7"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "78fadc56740d62357e11fdbe8234893007b2a68e32f6c33c8ac3caa8c1fcfbad",
+      "status": "approved",
+      "targetHash": "5ac6d59a9ea27fc333e676bf0eccf8492cd2a1c190a9c8105196d45cf3cecb18"
+    }
+  },
+  "dict/vol3.startWalkthrough": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "31e8815e18f3352ccf7aaf31c8080b24d5b8d154a79fc042f6a2d77d8d6faca5",
+      "status": "approved",
+      "targetHash": "6575ce6c6ddab95d865a349f649461498f04e825f740390daef72387ed9672ac"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "31e8815e18f3352ccf7aaf31c8080b24d5b8d154a79fc042f6a2d77d8d6faca5",
+      "status": "approved",
+      "targetHash": "9a6501417f7b5d8abd96e7a91b7f8d16339e9567131444713c6764f9f67d59d2"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "31e8815e18f3352ccf7aaf31c8080b24d5b8d154a79fc042f6a2d77d8d6faca5",
+      "status": "approved",
+      "targetHash": "aa627b5f37a6977f8bdb0681e5280d9fb3fd2e14a3092bc212b6fba5bd77d702"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "31e8815e18f3352ccf7aaf31c8080b24d5b8d154a79fc042f6a2d77d8d6faca5",
+      "status": "approved",
+      "targetHash": "e8ff130a30c0f72214d5cefcdc63e4e58130f7c44d8238f600b3d301f686fa8b"
     }
   },
   "phrases/+ vol. ii delta": {
@@ -5887,6 +6329,32 @@
       "targetHash": "612984a00400165e5ab3cd47a8fa80afede4581603fd23534164f22b4e27d8dc"
     }
   },
+  "text/1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134",
+      "status": "approved",
+      "targetHash": "01c02decae69322b416c268981457d0912419a8043fa691b6d1b67ee7bf35be6"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134",
+      "status": "approved",
+      "targetHash": "c69e7344ad3733c5ca5fd2dc97c46f026d94f0aa12b038a54954b7b3159ace6c"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134",
+      "status": "approved",
+      "targetHash": "b19fbce5e4bc2fe62ccf7b96f67d108fedd212f462f1eb08a55c0b8a155e50de"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "1472883f87256380ac04283cee4b123a2d01f07ea92e9033a07df8b04d29f134",
+      "status": "approved",
+      "targetHash": "b5d1633e5620ac22e43bb1322942b567b81e76c33283b2b11b726a6c29037e98"
+    }
+  },
   "text/14736a2eb9f4159f4b6b86f192c3c222243fd9659aadf2ecc0139e3d72bed85c": {
     "es": {
       "reviewer": "Antigravity",
@@ -9919,6 +10387,20 @@
       "targetHash": "66e6333f300402852a008c9ed38e7c8bfaf4f27ae80b32fa1a3c817c0d1349bc"
     }
   },
+  "text/29cb5f67b02ea88b5da273dc632beb8c1fedfef2d6af86ced5fb4d80d5614cc1": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "29cb5f67b02ea88b5da273dc632beb8c1fedfef2d6af86ced5fb4d80d5614cc1",
+      "status": "approved",
+      "targetHash": "dbdcc14a114eac6a0e191804c971b719d251c9a757cebb8df0e449d6b1786cad"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "29cb5f67b02ea88b5da273dc632beb8c1fedfef2d6af86ced5fb4d80d5614cc1",
+      "status": "approved",
+      "targetHash": "699e489cb4c387000617fa08386aa4182237faf0996697912ca74526d8e4c7bb"
+    }
+  },
   "text/29d9b8a9aaee6ae3ad4ac5ffaa1a2991100e2d45ebcaf79bb166df4c8bd1e0e6": {
     "es": {
       "reviewer": "Antigravity",
@@ -13339,6 +13821,32 @@
       "targetHash": "69d781c72a4713e5a93182f10ae47a6c0d26295131a9e69ad3b6c119cbf9e55f"
     }
   },
+  "text/39b82162e03cfc50066b69b364255f5b38ad8bad771aca03aa03bee3e6223058": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "39b82162e03cfc50066b69b364255f5b38ad8bad771aca03aa03bee3e6223058",
+      "status": "approved",
+      "targetHash": "8d4c439c72efb59597c3af4be8c94f39a198a3697353fcaa58a8f9dc85e65975"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "39b82162e03cfc50066b69b364255f5b38ad8bad771aca03aa03bee3e6223058",
+      "status": "approved",
+      "targetHash": "5ab59b535c1a3f49abf0a95c9a67aff48596206b492169a5bd0ec7dce8b0bbdf"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "39b82162e03cfc50066b69b364255f5b38ad8bad771aca03aa03bee3e6223058",
+      "status": "approved",
+      "targetHash": "41574909671a5d5775494b0d73661d7f7b734f36416ac95bd0ca31953fa8df81"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "39b82162e03cfc50066b69b364255f5b38ad8bad771aca03aa03bee3e6223058",
+      "status": "approved",
+      "targetHash": "7e92414e73cc56c7f5fdccaa501a3f73081f68219fd99e8aed04356ef5936c68"
+    }
+  },
   "text/39c33dc2375ffc5617f8c3623cc8963505f84015af97c8b1a1e29373e4241ac0": {
     "es": {
       "reviewer": "Antigravity",
@@ -16039,6 +16547,32 @@
       "status": "ai-reviewed",
       "targetHash": "17422b82a7f4d646f512a17179510c019227ae68af93ba631bd730080f5a2836",
       "translator": "gpt-6.3-astra"
+    }
+  },
+  "text/47883a2cf538b16fa5a877923eedecb34bf2c397edab223168fdaf1d4e7e2d7a": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "47883a2cf538b16fa5a877923eedecb34bf2c397edab223168fdaf1d4e7e2d7a",
+      "status": "approved",
+      "targetHash": "3a59a0a665ceb2d136b6f19a464547681cca32bd5359d7d064e749038e7fd34c"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "47883a2cf538b16fa5a877923eedecb34bf2c397edab223168fdaf1d4e7e2d7a",
+      "status": "approved",
+      "targetHash": "2d43d89eb3446bcdfedf7b3baef181221abc46c1592d6e8aadfd9f60f5ba2a6d"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "47883a2cf538b16fa5a877923eedecb34bf2c397edab223168fdaf1d4e7e2d7a",
+      "status": "approved",
+      "targetHash": "72ba322cd3ab8fe10967aca67d659cf3cf3789e9e932d9673e6193de87255c25"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "47883a2cf538b16fa5a877923eedecb34bf2c397edab223168fdaf1d4e7e2d7a",
+      "status": "approved",
+      "targetHash": "c9d07246f35e4bb3f503d273af194af4720f5ea464c0016825646f46bd321354"
     }
   },
   "text/479c718e995faf8658274777a107597b970c280445d97d33702700a0198dd546": {
@@ -25143,6 +25677,32 @@
       "sourceHash": "701b6a321b89894f1d0f7ddaac58abe676134c7ff977bef4656ca42f19e4c0a6",
       "status": "approved",
       "targetHash": "7f48078728991a7f7e6afea8887e66c52729f559891032844101211c99d14eae"
+    }
+  },
+  "text/70312ff9bbf11fcbc2e6fc262803c7c32607ef2efe8f08c8261e4d93b953eae5": {
+    "es": {
+      "reviewer": "Antigravity",
+      "sourceHash": "70312ff9bbf11fcbc2e6fc262803c7c32607ef2efe8f08c8261e4d93b953eae5",
+      "status": "approved",
+      "targetHash": "86d82d99f7f8d0820fbdf5e830ca382afd5c3f8eabcfb5c56dc5081e86962849"
+    },
+    "fr": {
+      "reviewer": "Antigravity",
+      "sourceHash": "70312ff9bbf11fcbc2e6fc262803c7c32607ef2efe8f08c8261e4d93b953eae5",
+      "status": "approved",
+      "targetHash": "13c8db2838c21f5882188c3bae610657188e36fc9e0b4ea78067e76c845e7d08"
+    },
+    "it": {
+      "reviewer": "Antigravity",
+      "sourceHash": "70312ff9bbf11fcbc2e6fc262803c7c32607ef2efe8f08c8261e4d93b953eae5",
+      "status": "approved",
+      "targetHash": "45a9ddc3c5188f3d8d7d089586c075ed4e7d9857d8d168d271f9bf1597cdbe20"
+    },
+    "ja": {
+      "reviewer": "Antigravity",
+      "sourceHash": "70312ff9bbf11fcbc2e6fc262803c7c32607ef2efe8f08c8261e4d93b953eae5",
+      "status": "approved",
+      "targetHash": "4a71d3c7300b43e3ab92ba31883834be6efac7e519b381a6b757f29cc1857358"
     }
   },
   "text/7032a017568d0a7855a28ec9ea4f3f5605e6e091bc8274bd5c1672fa4c0dd08c": {

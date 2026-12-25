@@ -1,0 +1,69 @@
+{
+  "scene_id": "S3-05A",
+  "title": "Sprout Tower, Kurt's House & Ilex Forest: Silver Clash #1 & Celebi",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1120,
+  "scene_mode": "new",
+  "summary": "Sprout Tower 3F (z=1109, Silver Clash #1, Cap 39), Kurt's House (z=1118, Ilex Shrine lore around Gym #4 Falkner Cap 39 & Gym #5 Bugsy Cap 44), and Ilex Forest (z=1120) where Celebi flashes out in green light and Silver witnesses it before bolting to report to Giovanni.",
+  "director_plan": {
+    "backdrop_summary": "Sprout Tower 3F (z=1109), Kurt's House (z=1118), Azalea Town (z=1038), and Ilex Forest (z=1120).",
+    "actors": {
+      "rosa": {
+        "zone": 1109
+      },
+      "silver": {
+        "zone": 1109
+      },
+      "kurt": {
+        "zone": 1118
+      },
+      "celebi": {
+        "zone": 1120
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "SILVER_SPROUT_PRE_TEXT",
+      "speaker": "silver",
+      "text": "Silver: So you're the Trainer\nfrom Unova snooping around Johto.[SCROLL]These sages waste their breath on[SCROLL]trust and gentleness. Weak.[PAGE]My father taught me one rule:\nonly raw strength lasts.[SCROLL]Let's see how fast your soft[SCROLL]little team breaks."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SILVER_SPROUT_POST_TEXT",
+      "speaker": "silver",
+      "text": "Silver: ...Tch. Lucky break.\nDon't let one win go to your head.[PAGE]Father has bigger plans for Johto\nthan this wooden tower. Stay out[SCROLL]of my way next time."
+    },
+    {
+      "kind": "dialogue",
+      "key": "KURT_ACT3_LORE_TEXT",
+      "speaker": "kurt",
+      "text": "Kurt: Oof... Easy on my back.\nThose black-suited Rockets came[SCROLL]prowling around Azalea again.[PAGE]I threw my back out chasing them\noff, so thank you for running[SCROLL]those scouts off our road![PAGE]A green-haired traveler stopped by\nearlier asking about Ilex Forest,[SCROLL]too. Are you headed west next?[PAGE]Keep an eye on the old shrine\nalong the main path. It honors the[SCROLL]Voice of the Forest.[PAGE]Old Azalea lore says it watches\nover the paths of time itself,[SCROLL]and lately it's been humming."
+    },
+    {
+      "kind": "dialogue",
+      "key": "KURT_ACT3_REPEAT_TEXT",
+      "speaker": "kurt",
+      "text": "Kurt: My back's on the mend.\nWatch out for Rocket scouts west[SCROLL]of town, and check Ilex's shrine."
+    },
+    {
+      "kind": "dialogue",
+      "key": "AZALEA_PATROL_NPC_TEXT",
+      "speaker": "townsfolk",
+      "text": "Team Rocket Grunts have been\nsniffing around Slowpoke Well and[SCROLL]the gate into Ilex Forest.[PAGE]Poor Kurt threw out his back\ntrying to run them off alone.[SCROLL]Check on him at his house!"
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_S305A_CELEBI_NARRATE_TEXT",
+      "text": "The scratched Pokédex in your bag\nhums sharply by the timber shrine![PAGE]Green light bursts from the eaves\nas a tiny winged Pokémon darts[SCROLL]into the trees and vanishes!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_S305A_SILVER_SPOT_TEXT",
+      "speaker": "silver",
+      "text": "Silver: ...! That green light...\nIt came straight out of the shrine[SCROLL]when your Dex hummed.[PAGE]So the old man in Azalea wasn't\ntalking nonsense about the forest.[PAGE]Father needs to know about this\nnow. Enjoy your head start while[SCROLL]you still have one."
+    }
+  ]
+}

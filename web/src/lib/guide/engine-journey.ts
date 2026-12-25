@@ -169,7 +169,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       const requested =
         route.view === 'guide' && route.edition === appState.edition
           ? (route.page ?? route.anchor)
-          : appState.edition === 'vol2' && guide.dataset['milestone']?.startsWith('v3-ch-')
+          : appState.edition === 'vol2' && guide.dataset['milestone']?.startsWith('v3-')
             ? 'ch-1'
             : undefined;
       sstate.guidePages = createGuidePages(guide, appState.edition, requested);
@@ -1054,6 +1054,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
             ctx.scroll.scrollToAnchor(targetId, {
               behavior: 'instant',
               centerIfSmall: !isBlock,
+              forceTop: !location.hash,
               isBoot: sstate.isBootHydrating,
             });
           };
@@ -1162,7 +1163,11 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         curView === 'guide' &&
         !(isVol3WalkthroughAnchor(targetId) && appState.edition !== 'vol3')
       ) {
-        ctx.scroll.scrollToAnchor(targetId, { behavior: 'instant', updateHash: false });
+        ctx.scroll.scrollToAnchor(targetId, {
+          behavior: 'instant',
+          forceTop: route.view === 'guide' && !route.anchor,
+          updateHash: false,
+        });
       } else if (
         route.view === 'ref' &&
         targetId &&
@@ -1317,7 +1322,12 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
           id === 'toc' ||
           id === 'trainers-school' ||
           id === 'type-chart-sec';
-        ctx.scroll.scrollToAnchor(id, { behavior: scrollBehavior(), centerIfSmall: !isBlock, updateHash: true });
+        ctx.scroll.scrollToAnchor(id, {
+          behavior: scrollBehavior(),
+          centerIfSmall: !isBlock,
+          forceTop: a.hasAttribute('data-guide-page'),
+          updateHash: true,
+        });
       } else {
         let nextTgt = id;
         if (id === 'view-guide' || id === 'top') {

@@ -32,6 +32,8 @@ export const COVER_KICKER = 'UNOVA & JOHTO · FIELD EDITION';
 
 export const COVER_TITLE_PREFIX = 'Boundless Black\u00a02\u00a0';
 
+export const COVER_TITLE_PREFIX_VOL3 = 'Boundless Black\u00a0&\u00a0White\u00a02\u00a0';
+
 export const COVER_TITLE_HTML =
   'Pokémon Boundless Black&nbsp;2&nbsp;Vol.&nbsp;II<br />Complete Official Strategy Guide';
 

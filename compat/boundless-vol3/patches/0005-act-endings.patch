@@ -1,31 +1,66 @@
+diff --git a/include/system/game/game_boot_proc.h b/include/system/game/game_boot_proc.h
+index 6dc7beef90..34df890808 100644
+--- a/include/system/game/game_boot_proc.h
++++ b/include/system/game/game_boot_proc.h
+@@ -7,5 +7,6 @@
+ // The first process of the game, which runs the boot screens, the demos and the title screen in turn, and again
+ // when the title screen times out. Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
+ extern const GameProcFunctions EVENT_TITLE_FUNCS;
++void GameBootProc_ResetFullBoot(void);
+ 
+ #endif // POKEBW2_SYSTEM_GAME_GAME_BOOT_PROC_H
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index 505cbfc910..363a0066ad 100644
+index 34aa0face2..7d50553205 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
-@@ -10,6 +10,7 @@
+@@ -10,6 +10,8 @@
  #include "demo/title/title_background_save.h"
  #include "demo/title/title_game_start.h"
  #include "vol3_campaign.h"
-+#include "demo/title/title.h"
++#include "vol3_fracture.h"
++#include "system/game/game_boot_proc.h"
  #include "constants/pokemon.h"
  #include "gfl/save/save_backup_system.h"
  #include "system/save_data/save_data_pokedex.h"
-@@ -242,7 +243,13 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -242,7 +244,36 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
      if (vol3_save_is_bw2_intro_pending()) {
          initConfig((const Config *)getTrainerDataBlkAddress(save), work->newConfig);
          const u8 scene = vol3_save_get_state()->bw2_intro_pending;
 -        if (scene == VOL3_SCENE_MEMORIES || scene == VOL3_SCENE_RETURN) {
 +        if (scene == VOL3_SCENE_TWO_YEARS_LATER) {
 +            PokemonDexSave dex = *getPokedexSaveAddress(save);
++            (void)vol3_dex_snapshot_save(VOL3_DEX_SLOT_ACT1, &dex, (u32)sizeof(dex));
 +            u32 savedDiff = GetGameDifficulty(getKeyInfoSaveBlk(save));
 +            initSaveBlkCallbacks(save->sv);
 +            SetGameDifficulty(getKeyInfoSaveBlk(save), savedDiff);
 +            *getPokedexSaveAddress(save) = dex;
++            vol3_save_set_campaign_stage(VOL3_STAGE_ACT2);
++        } else if (scene == VOL3_SCENE_ACT3_WAKE) {
++            /* Order 1 Giant Chasm Fracture already vaulted Rosa's Act II save, preserved Dex, and set z=428. */
++        } else if (scene == VOL3_SCENE_MEMORIES && vol3_save_is_act2_fracture_vault_active()) {
++            u32 size = 0u;
++            (void)SaveData_GetData(save->sv, &size);
++            PokemonDexSave dex = *getPokedexSaveAddress(save);
++            u32 savedDiff = GetGameDifficulty(getKeyInfoSaveBlk(save));
++            if (!vol3_rosa_checkpoint_verify(size, vol3_checkpoint_extra_size())) {
++                OS_ResetSystem(0);
++                return FALSE;
++            }
++            vol3_checkpoint_reset_ext_for_bw1();
++            initSaveBlkCallbacks(save->sv);
++            SetGameDifficulty(getKeyInfoSaveBlk(save), savedDiff);
++            *getPokedexSaveAddress(save) = dex;
++            vol3_set_active_era(VOL3_ERA_BW1);
++        } else if (scene == VOL3_SCENE_RETURN && vol3_save_is_act2_fracture_vault_active()) {
++            if (!vol3_fracture_prepare_act3_return(save)) {
++                OS_ResetSystem(0);
++                return FALSE;
++            }
 +        } else if (scene == VOL3_SCENE_MEMORIES || scene == VOL3_SCENE_RETURN) {
              u32 size;
              void *blocks = SaveData_GetData(save->sv, &size);
              PokemonDexSave dex = *getPokedexSaveAddress(save);
-@@ -498,7 +505,13 @@ static BOOL Continue_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -498,7 +529,13 @@ static BOOL Continue_Exit(GameProc *proc, u32 *state, void *param, void *data) {
  
      gameInfoValues[0] = TrainerGameInfo_GetStartMenuFlags(work->gameInfo);
      gameInfoValues[1] = TrainerGameInfo_GetKeyNotice(work->gameInfo);
@@ -34,14 +69,14 @@ index 505cbfc910..363a0066ad 100644
 +    if ((loaded != SAVE_LOAD_RESULT_OK && loaded != SAVE_LOAD_RESULT_OK_PARTIAL) ||
 +        !vol3_campaign_prepare_continue(save)) {
 +        GFL_ProcReleaseSubsystem(proc);
-+        GCTX_ProcManagerReplaceProc(OVERLAY_ID(162), &TITLE_PROC_FUNCTIONS, NULL);
++        GameBootProc_ResetFullBoot();
 +        return TRUE;
 +    }
      if (vol3_save_is_bw2_intro_pending()) {
          GFL_ProcReleaseSubsystem(proc);
          GameStart_NewGame();
 diff --git a/src/field/encounter/encounter_pokemon_set.c b/src/field/encounter/encounter_pokemon_set.c
-index 3e85ce5358..479f5fd3d7 100644
+index 3e85ce5358..1ffb47644f 100644
 --- a/src/field/encounter/encounter_pokemon_set.c
 +++ b/src/field/encounter/encounter_pokemon_set.c
 @@ -2,6 +2,7 @@
@@ -52,21 +87,23 @@ index 3e85ce5358..479f5fd3d7 100644
  #include "constants/abilities.h"
  #include "constants/flags.h"
  #include "constants/items.h"
-@@ -183,7 +184,7 @@ void CreateEncounterManager(EncounterManager *manager, GameData *gameData, int e
+@@ -183,7 +184,8 @@ void CreateEncounterManager(EncounterManager *manager, GameData *gameData, int e
              manager->compoundEyes = TRUE;
          }
      }
 -    manager->swarmsEnabled = EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED);
-+    manager->swarmsEnabled = EventWork_FlagGet(GameData_GetEventWork(gameData), VOL3_RED_DEFEATED);
++    manager->swarmsEnabled = vol3_save_is_true_ending() ||
++                             EventWork_FlagGet(GameData_GetEventWork(gameData), VOL3_RED_DEFEATED);
      if (bb2_is_infinite_repel_active() || !EncounterSave_IsRepelDepleted(SaveControl_GetEncounterSave(save))) {
          manager->repelActive = TRUE;
      }
-@@ -485,7 +486,7 @@ const SwarmData *getSwarmDataPtr(GameData *gameData) {
+@@ -485,7 +487,8 @@ const SwarmData *getSwarmDataPtr(GameData *gameData) {
      SaveControl *save = GameData_GetSaveControl(gameData);
      u8 location;
  
 -    if (!EventWork_FlagGet(GameData_GetEventWork(gameData), EVENT_FLAG_GAME_CLEARED)) {
-+    if (!EventWork_FlagGet(GameData_GetEventWork(gameData), VOL3_RED_DEFEATED)) {
++    if (!vol3_save_is_true_ending() &&
++        !EventWork_FlagGet(GameData_GetEventWork(gameData), VOL3_RED_DEFEATED)) {
          return NULL;
      }
      location = EncounterSave_GetSwarmLocation(SaveControl_GetEncounterSave(save));
@@ -125,7 +162,7 @@ index 2f6961a8df..0d2e529fac 100644
          work->current = work->states[0];
          return;
 diff --git a/src/field/script/script_command_vm.c b/src/field/script/script_command_vm.c
-index 54fe0e7724..fdaff912f9 100644
+index 54fe0e7724..a6926ce251 100644
 --- a/src/field/script/script_command_vm.c
 +++ b/src/field/script/script_command_vm.c
 @@ -6,6 +6,9 @@
@@ -138,16 +175,22 @@ index 54fe0e7724..fdaff912f9 100644
  #include "constants/field_script.h"
  #include "entralink/entralink_entree_scripts.h"
  #include "entralink/entralink_pdw_postman.h"
-@@ -1129,11 +1132,21 @@ BOOL ScriptCommand_Vm_VMStackDiv(VM *vm, FieldScriptEnv *env) {
+@@ -1129,11 +1132,27 @@ BOOL ScriptCommand_Vm_VMStackDiv(VM *vm, FieldScriptEnv *env) {
      return FALSE;
  }
  
 +static BOOL StoryFlag(FieldScriptEnv *env, EventWork *eventWork, u16 flag) {
-+    if (flag == EVENT_FLAG_GAME_CLEARED && !vol3_is_bw1_era() &&
-+        !EventWork_FlagGet(eventWork, VOL3_RED_DEFEATED)) {
-+        /* The Castelia piers and Johto need Champion status for the ferry and badge quest. */
++    if (flag == EVENT_FLAG_GAME_CLEARED && !vol3_is_bw1_era()) {
++        /* Castelia piers and Johto open once Giant Chasm fractures; Unova postgame waits for True Ending / Red. */
 +        u16 zone = FieldScript_GetZoneIDFromGSystem(FieldScriptEnv_GetGameSystem(env));
-+        if (zone < 1024 && (zone < 36 || zone > 40)) return FALSE;
++        bool is_ferry_or_johto = (zone >= 1024u) || (zone >= 36u && zone <= 40u);
++        if (is_ferry_or_johto) {
++            if (vol3_save_get_campaign_stage() >= VOL3_STAGE_ACT2_FRACTURED) {
++                return TRUE;
++            }
++        } else if (!vol3_save_is_true_ending() && !EventWork_FlagGet(eventWork, VOL3_RED_DEFEATED)) {
++            return FALSE;
++        }
 +    }
 +    return EventWork_FlagGet(eventWork, flag);
 +}
@@ -161,7 +204,7 @@ index 54fe0e7724..fdaff912f9 100644
      return FALSE;
  }
  
-@@ -1301,7 +1314,7 @@ BOOL ScriptCommand_Vm_FlagGet(VM *vm, FieldScriptEnv *env) {
+@@ -1301,7 +1320,7 @@ BOOL ScriptCommand_Vm_FlagGet(VM *vm, FieldScriptEnv *env) {
      u16 flag = ScriptReadAny(vm, env);
      u16 *value = ScriptReadVar(vm, env);
  
@@ -170,6 +213,21 @@ index 54fe0e7724..fdaff912f9 100644
      return FALSE;
  }
  
+diff --git a/src/system/game/game_boot_proc.c b/src/system/game/game_boot_proc.c
+index 9aff1cef15..ca74f1b27f 100644
+--- a/src/system/game/game_boot_proc.c
++++ b/src/system/game/game_boot_proc.c
+@@ -26,6 +26,10 @@ const GameProcFunctions EVENT_TITLE_FUNCS = {
+ static BootScreensParam sBootScreensParam;
+ static CDemoParam sCDemoParam;
+ 
++void GameBootProc_ResetFullBoot(void) {
++    sBootScreensParam.skipLogos = FALSE;
++}
++
+ static BOOL StartMenuEventInit(GameProc *proc, u32 *state, void *param, void *work) {
+     return TRUE;
+ }
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
 index 02b72a71fe..2146c94123 100644
 --- a/src/system/game/game_event_work.c
@@ -199,7 +257,7 @@ index 02b72a71fe..2146c94123 100644
  }
  
 diff --git a/src/system/game/game_system.c b/src/system/game/game_system.c
-index 52080cfca8..3410c3848e 100644
+index 52080cfca8..dee81f26c8 100644
 --- a/src/system/game/game_system.c
 +++ b/src/system/game/game_system.c
 @@ -29,7 +29,8 @@
@@ -208,22 +266,24 @@ index 52080cfca8..3410c3848e 100644
  #include "system/zone/zone_data.h"
 -#include "vol3_save_timeskip.h"
 +#include "vol3_campaign.h"
-+#include "demo/title/title.h"
++#include "system/game/game_boot_proc.h"
  
  // The game system: the process that runs the game from the title screen's choice on, and the accessors of what it
  // owns. The file's name is a guess, from the GameSystem and GSYS names: the ROM has no string for it. The functions'
-@@ -213,9 +214,12 @@ static BOOL GameSystem_End(GameProc *proc, u32 *state, void *param, void *work)
+@@ -213,9 +214,14 @@ static BOOL GameSystem_End(GameProc *proc, u32 *state, void *param, void *work)
          NitroPort_SpeedHold(128u, 1);
      }
  #endif
 -    if (vol3_save_is_bw2_intro_pending()) {
 +    if (vol3_campaign_return_to_title()) {
-+        /* Stock only leaves through a reset. Continue loads overlay 35 again and halts if it is still in place. */
++        /* Stock only leaves through a reset. Continue loads overlay 35 again and halts if it is still in place.
++         * Returning TRUE without ReplaceProc pops back to root EVENT_TITLE_FUNCS at state 0, performing an
++         * in-process soft reset through boot logos, copyright, Game Freak logo, opening intro FMV, and Title. */
 +        GFL_OvlUnload(OVERLAY_ID(35));
 +        g_GameSystem = NULL;
          GFL_SoundBGMStopImmediate();
 -        GameStart_NewGame();
-+        GCTX_ProcManagerReplaceProc(OVERLAY_ID(162), &TITLE_PROC_FUNCTIONS, NULL);
++        GameBootProc_ResetFullBoot();
          return TRUE;
      }
      OS_ResetSystem(0);

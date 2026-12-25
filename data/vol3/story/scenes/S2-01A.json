@@ -1,0 +1,60 @@
+{
+  "scene_id": "S2-01A",
+  "title": "Aspertia City: Hugh's Family",
+  "act": "act2",
+  "era": "bw2",
+  "zone_id": 427,
+  "scene_mode": "new",
+  "summary": "Brief, purely grounded human moment before leaving Aspertia (no weather/time glitch): Hugh's little sister still waits for the Purrloin stolen five years ago; Hugh swears to bring her back while his Mom quietly worries his anger will swallow him whole.",
+  "director_plan": {
+    "backdrop_summary": "Hugh's House 1F/2F in Aspertia City (BW2 zone 427). Canonical vanilla positions.",
+    "actors": {
+      "hugh_mom": {
+        "zone": 427,
+        "preserved": true
+      },
+      "hugh_sister": {
+        "zone": 427,
+        "preserved": true
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "S2_01A_hugh_mom",
+      "speaker": "hughs_mom",
+      "text": "To be honest, I dread seeing my\nson head out chasing Team Plasma.[PAGE]Five years since they stole his\nsister's Purrloin, and he still[SCROLL]carries that hurt every day.[PAGE]I love how fiercely he protects\nher... I just worry that anger[SCROLL]will swallow him whole.",
+      "rom_patch": {
+        "category": "act2_scene",
+        "act": "act2",
+        "scene_or_gym": "S2-01A",
+        "speaker": "Hugh's Mom",
+        "era": "bw2",
+        "zone_id": 429,
+        "script_id": 858,
+        "text_bank": 174,
+        "msg_id": 1,
+        "trailing_page": false
+      }
+    },
+    {
+      "kind": "dialogue",
+      "key": "S2_01A_hugh_sister",
+      "speaker": "hughs_sister",
+      "text": "I still leave a bowl by the door\nfor the Purrloin Grandpa gave me.[SCROLL]Five years is a long time... Big[SCROLL]brother swore he'd bring her home.[PAGE]I just wish he could travel for\nhis own Pokémon too, not just me.",
+      "rom_patch": {
+        "category": "act2_scene",
+        "act": "act2",
+        "scene_or_gym": "S2-01A",
+        "speaker": "Hugh's Sister",
+        "era": "bw2",
+        "zone_id": 430,
+        "script_id": 860,
+        "text_bank": 175,
+        "msg_id": 2,
+        "trailing_page": false
+      }
+    }
+  ]
+}

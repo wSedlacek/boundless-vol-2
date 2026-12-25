@@ -2,6 +2,7 @@
 import struct
 
 from tools.vol2.vol2_lib import patch_gen5_dialogue_table
+from tools.vol3.story_dialogue import load_all_scene_strings
 
 PARTNERS = (
     ('Chikorita', 152, 'Meganium', 'Bold',
@@ -38,7 +39,5 @@ def lookout_script(raw: bytes) -> bytes:
 
 def lookout_dialogue(raw: bytes) -> bytes:
     return patch_gen5_dialogue_table(raw, {
-        48: "Bianca: And here's your Pokédex!\\nIt used to belong to a friend of mine.[PAGE]"
-            "We traveled all over Unova together.\\nThat's why some pages are filled in![PAGE]"
-            "I wonder what you'll add to it!",
+        48: load_all_scene_strings()["ASPERTIA_BIANCA_POKEDEX_HANDOFF"],
     })

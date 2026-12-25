@@ -688,7 +688,7 @@ export function polishAtlasKeyRow(row: HTMLElement | AtlasKeyElementLike, restru
     codeElRef.classList.add('v2-code-pill', 'v2-mono');
     const rawCode = (codeElRef.textContent || '').trim();
     const arrowSvg = resolveCodeArrowSvg(rawCode);
-    if (arrowSvg) {
+    if (arrowSvg && codeElRef.innerHTML !== arrowSvg) {
       codeElRef.innerHTML = arrowSvg;
     }
   }
@@ -749,11 +749,13 @@ export function polishAtlasKeyRow(row: HTMLElement | AtlasKeyElementLike, restru
       row.classList.add('v2-hm-row', 'flex', 'items-center', 'gap-2.5', 'py-2', 'px-3', 'flex-nowrap');
       if (cb) {
         cb.classList.add('shrink-0');
-        row.prepend(cb);
+        if (row.firstElementChild !== cb) {
+          row.prepend(cb);
+        }
       }
       if (codeEl && codeEl.parentElement === row) {
         codeEl.classList.add('shrink-0');
-        if (cb) {
+        if (cb && cb.nextElementSibling !== codeEl) {
           cb.after(codeEl);
         }
       }
@@ -773,8 +775,10 @@ export function polishAtlasKeyRow(row: HTMLElement | AtlasKeyElementLike, restru
       if (!isMultiItem) {
         wrapInlineKeyIcon(textDiv, iconEl);
       }
-      row.prepend(cb);
-      if (codeEl && codeEl.parentElement === row) {
+      if (row.firstElementChild !== cb) {
+        row.prepend(cb);
+      }
+      if (codeEl && codeEl.parentElement === row && row.lastElementChild !== codeEl) {
         row.append(codeEl);
       }
     } else if (textDiv && !isMultiItem) {
@@ -822,6 +826,7 @@ function observeAtlasGateUpgrades(atlasKey: HTMLElement): void {
         polishAtlasKeyRow(row, false);
       }
     } finally {
+      observer.takeRecords();
       polishing = false;
     }
   });

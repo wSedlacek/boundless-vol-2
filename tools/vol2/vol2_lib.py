@@ -2873,6 +2873,12 @@ def encode_gen5_dialogue_codes(text: str) -> list[int]:
         elif text.startswith('[SCROLL]', i):
             codes.extend((0xF000, 0xBE00, 0x0000))
             i += 8
+        elif text.startswith('[HILBERT]', i):
+            codes.extend((0xF000, 0x0100, 0x0001, 0x0006))
+            i += 9
+        elif text.startswith('[ROSA]', i):
+            codes.extend((0xF000, 0x0100, 0x0001, 0x0007))
+            i += 6
         elif text[i] == '\n':
             codes.append(0xFFFE)
             i += 1

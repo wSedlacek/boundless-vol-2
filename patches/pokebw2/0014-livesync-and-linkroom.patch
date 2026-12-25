@@ -743,7 +743,7 @@ index d9f2777ae6..71d79952fb 100644
          GFL_HeapFree(GFL_TCBGetData(work->entries[index].idleTask));
          GFL_TCBRemove(work->entries[index].idleTask);
 diff --git a/src/battle/view/view_upper_screen.c b/src/battle/view/view_upper_screen.c
-index c5897350d0..dfdf78e2ad 100644
+index 884758a01b..8910075680 100644
 --- a/src/battle/view/view_upper_screen.c
 +++ b/src/battle/view/view_upper_screen.c
 @@ -2283,13 +2283,26 @@ static BOOL BattleViewUpperScreen_MoveEffectProc(s32 *seq, void *arg) {

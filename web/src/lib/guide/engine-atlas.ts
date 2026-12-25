@@ -2,7 +2,12 @@ import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { guideWindow } from './guide-window';
 import { STORAGE_KEYS, readStored, writeStored } from '../storage';
 import { aspertiaText } from './aspertia';
-import { firstJourneyEncounter } from '../legendary-encounters';
+import {
+  firstJourneyEncounter,
+  isVol3SuppressedStatic,
+  staticAnchorKey,
+  VOL3_POSTGAME_JOHTO_STATIC_KEYS,
+} from '../legendary-encounters';
 import { prepareAtlasChange } from './atlas-options';
 import { showGuideDialog } from '../guide-dialog';
 import { mount, unmount } from 'svelte';
@@ -35,6 +40,7 @@ import { grottoMapTarget } from '../where-map';
 import { isElement, isHtmlElement, isNode, replaceElementWithHtml } from '../dom-guards';
 import type { Difficulty, MapMeta } from '../types';
 import { ITEM_ICONS, getMapImg, replaceUiEmojis, esc } from '../assets';
+import { resolveActThreeZoneAnchor } from '../act-three-index';
 import {
   MAPS_META,
   coreReady,
@@ -44,6 +50,7 @@ import {
   ensureCoreLoaded,
   ensureDexIndexLoaded,
   ensureTrMonsLoaded,
+  getIdMapSync,
 } from '../data';
 import { TRK, appState } from '../state.svelte';
 import { ensureMapBoundsLoaded, getMapBoundsSync } from '../extras-data';
@@ -1435,7 +1442,11 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     }
     return pins.map((pin) =>
       pin.ea === 'static-643-0'
-        ? { ...pin, ea: 'static-644-0', l: 'Static: Zekrom (Lv 66)', s: 'Dragonspiral Tower' }
+        ? {
+            ...pin,
+            l: 'Static: Reshiram (Lv 66) / Zekrom (Lv 66)',
+            s: 'Dragonspiral Tower · Counterpart Dragon',
+          }
         : pin,
     );
   }
@@ -1588,12 +1599,20 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     const mapMeta = MAPS_META[String(zid)];
     const pinsHtml = (pinsList || [])
       .map((p, idx) => {
-        if (
-          p.k === 'static' &&
-          firstJourneyEncounter(p.ea ?? '') &&
-          document.documentElement.dataset['edition'] === 'vol3'
-        ) {
-          return '';
+        if (p.k === 'static' && document.documentElement.dataset['edition'] === 'vol3') {
+          const anchor = p.ea ?? '';
+          const key = staticAnchorKey(anchor);
+          const isAct3View = Boolean(
+            document.querySelector(`section[id^="v3-a3-"][data-page-active] .v3-a3-zone-slot #zone-${zid}`),
+          );
+          const isCounterpartDragon = String(zid) === '213' && anchor.includes('static-643-0');
+          if (
+            (!isCounterpartDragon && firstJourneyEncounter(anchor)) ||
+            isVol3SuppressedStatic(anchor) ||
+            (isAct3View && key && VOL3_POSTGAME_JOHTO_STATIC_KEYS.has(key))
+          ) {
+            return '';
+          }
         }
         const warning = p.k === 'trainer' && battleTrainer(String(p.id))?.tough;
         const gate = resolveRouteGatePin(Number(zid), p, routeGateMaps);
@@ -3639,8 +3658,23 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
         // World Map may already be closed.
       }
     }
+    if (appState.edition === 'vol3' && targetId.startsWith('zone-')) {
+      const activePage = document.querySelector<HTMLElement>('#view-guide')?.dataset['milestone'];
+      const remapped = resolveActThreeZoneAnchor(targetId, activePage);
+      if (remapped) {
+        targetId = remapped;
+      } else {
+        const vol2Ch = getIdMapSync()?.[targetId];
+        const zid = targetId.slice('zone-'.length);
+        if ((vol2Ch === 'ch-11' || vol2Ch === 'ch-12') && MAPS_META[zid]) {
+          openInteriorMap(Number(zid));
+          return;
+        }
+      }
+    }
     const isBlock =
       targetId.startsWith('zone-') ||
+      targetId.startsWith('v3-a3-') ||
       targetId.startsWith('ch-') ||
       targetId.startsWith('app-') ||
       targetId.startsWith('boss-') ||

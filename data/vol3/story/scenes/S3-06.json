@@ -1,0 +1,79 @@
+{
+  "scene_id": "S3-06",
+  "title": "Goldenrod City & Radio Tower 6F: Rocket Patrols, Colress & N",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1194,
+  "scene_mode": "new",
+  "summary": "Goldenrod City avenues (Rocket patrols around Gym #6 Whitney Cap 49) and Radio Tower 6F (z=1194), where Colress and N trace the signal hardware and point toward Mahogany, Ice Path, and Blackthorn.",
+  "director_plan": {
+    "backdrop_summary": "Goldenrod City avenues and Radio Tower 6F studio (BW2 zone 1194).",
+    "actors": {
+      "rosa": {
+        "zone": 1194
+      },
+      "n": {
+        "zone": 1194
+      },
+      "colress": {
+        "zone": 1194
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "GOLDENROD_PATROL1_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Hey! Radio Tower's under\nRocket watch on Boss's orders![PAGE]Think you can waltz down Goldenrod\nAvenue? Battle me first!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "GOLDENROD_PATROL1_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Ugh, Whitney's bad enough,\nnow Unova Trainers too?!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "GOLDENROD_PATROL1_DONE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Move along, kid. I'm just\nholding this corner till sunset."
+    },
+    {
+      "kind": "dialogue",
+      "key": "GOLDENROD_PATROL2_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Hold it! Nobody crosses\npast Radio Tower without a check![PAGE]The Boss wants this whole strip\nclear. Show me what you've got!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "GOLDENROD_PATROL2_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Tsk... Strong team. Fine,\ntake the street! I'm done!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "GOLDENROD_PATROL2_DONE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Go bother Proton up east\nif you want another fight."
+    },
+    {
+      "kind": "dialogue",
+      "key": "RADIO_TOWER_N_TEXT",
+      "speaker": "n",
+      "text": "N: Colress showed me his wave\nchart. Breaking Ghetsis's lock[SCROLL]means stopping him before it blew.[PAGE]Back in Azalea, Kurt told me about\nan old shrine deep in Ilex Forest.[PAGE]Locals say its guardian answers a\nTrainer who lived that moment, and[SCROLL]Ilex Shrine has hummed all week.[PAGE]If that legend holds, we need\n[HILBERT] with us. Colress traced[SCROLL]him east to Dragon's Den.[PAGE]I'll head toward Blackthorn ahead\nof you. Meet me at Dragon's Den."
+    },
+    {
+      "kind": "dialogue",
+      "key": "RADIO_TOWER_COLRESS_CLUE_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Well now! Fancy meeting\nyou atop Goldenrod's transmitter.[PAGE]After Plasma's core ruptured at\nGiant Chasm, I followed Kyurem's[SCROLL]signal pulse across the sea.[PAGE]When Ghetsis overdrove my splicer,\nKyurem tried to force one single[SCROLL]Dragon Hero bond.[PAGE]It latched onto [HILBERT]'s old\nPokédex in your pocket, sealing[SCROLL]your entire team behind his name.[PAGE]Worse, the core already blew. You\ncannot undo it from today. You'd[SCROLL]have to stop Ghetsis inside Giant[SCROLL]Chasm before it fired![PAGE][HILBERT] tracked this same radio\nstatic up here, then headed east[SCROLL]to Dragon's Den to consult the[SCROLL]elders.[PAGE]Earn Johto's eight Badges so Clair\nopens Dragon's Den for you."
+    },
+    {
+      "kind": "dialogue",
+      "key": "RADIO_TOWER_COLRESS_EARLY_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Goldenrod's antenna is\nold, and its logs hold surprises.[PAGE]Do come back if you notice any\nodd signal interference."
+    }
+  ]
+}

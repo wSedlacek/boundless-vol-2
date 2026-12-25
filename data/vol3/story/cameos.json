@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "description": "Single source of truth for lore-grounded Act I cameo visitors in Vol. III.",
+  "guests": [
+    {
+      "trainer_id": 1341,
+      "name": "Valerie",
+      "source": 823,
+      "model": 8323,
+      "zone": 385,
+      "x": 15,
+      "z": 32,
+      "lines": [
+        "I came from Kalos for Elesa's show\nand wandered into this quiet wood.",
+        "Such graceful footwork!",
+        "Sunlight through these leaves will\nmake a lovely pattern for a gown."
+      ]
+    },
+    {
+      "trainer_id": 1342,
+      "name": "Clemont",
+      "source": 868,
+      "model": 8331,
+      "zone": 331,
+      "x": 121,
+      "z": 365,
+      "lines": [
+        "I traveled from Lumiose City to\nstudy Chargestone Cave's current!",
+        "My meter went off the scale!",
+        "Even back in Kalos, I've never\nseen magnetic stones like these."
+      ]
+    }
+  ]
+}

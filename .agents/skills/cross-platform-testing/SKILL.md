@@ -101,7 +101,7 @@ For rapid move, ability, item, and damage testing across many battles in paralle
 make test-battles BATTLE_FLAGS="--workers 8"
 
 # Run 8 parallel trials of any move/ability/item interaction with live BattleMon RAM telemetry
-.venv/bin/python3 tools/nds/battle_lab.py quick \
+uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/nds/battle_lab.py quick \
   --move 409 --ability 89 --foe-hp 500 --repeat 8 --workers 8
 ```
 

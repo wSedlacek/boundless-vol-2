@@ -1,0 +1,63 @@
+{
+  "scene_id": "S2-03B",
+  "title": "Opelucid City: Champion Iris Steps Up",
+  "act": "act2",
+  "era": "bw2",
+  "zone_id": 120,
+  "scene_mode": "modify",
+  "summary": "Surgical dialogue updates at txt[55,59] during the Opelucid Freeze showing Champion Iris stepping up beside Drayden.",
+  "director_plan": {
+    "backdrop_summary": "Frozen Opelucid City plaza (BW2 zone 120). Canonical vanilla positions.",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "S2_03B_opelucid_iris_steps_up",
+      "speaker": "drayden",
+      "text": "Drayden: Augh! If there were only\ntwo of me! Protecting frozen[SCROLL]Opelucid while they flee...[PAGE]Iris already stepped right in\nfront of me when the ice hit.[PAGE]She said: 'I'm the Champion now.\nYou get them out. I'll hold the[SCROLL]ship.' ...She truly has grown.[PAGE]",
+      "rom_patch": {
+        "category": "act2_scene",
+        "act": "act2",
+        "scene_or_gym": "S2-03B",
+        "speaker": "Drayden",
+        "era": "bw2",
+        "zone_id": 120,
+        "script_id": 240,
+        "text_bank": 139,
+        "msg_id": 55,
+        "trailing_page": true
+      },
+      "edit_op": "replace_entry",
+      "target_msg_id": 55
+    },
+    {
+      "kind": "dialogue",
+      "key": "S2_03B_opelucid_drayden_chase",
+      "speaker": "drayden",
+      "text": "Drayden: Very well. Iris and I\nwill keep Opelucid standing.[PAGE]The chase I leave to you and\nCheren. Just don't be reckless.[PAGE]",
+      "rom_patch": {
+        "category": "act2_scene",
+        "act": "act2",
+        "scene_or_gym": "S2-03B",
+        "speaker": "Drayden",
+        "era": "bw2",
+        "zone_id": 120,
+        "script_id": 240,
+        "text_bank": 139,
+        "msg_id": 59,
+        "trailing_page": true
+      },
+      "edit_op": "replace_entry",
+      "target_msg_id": 59
+    }
+  ],
+  "modification_plan": {
+    "narrative_purpose": "Show Champion Iris stepping up during the Opelucid Freeze alongside Drayden.",
+    "scope": "targeted_beat",
+    "anchor_description": "In-place replacements of txt[55,59] in Opelucid Freeze text bank a/0/0/3[139].",
+    "preserved_elements": [
+      "Zinzolin battle, Shadow Triad heist, and Opelucid Freeze choreography"
+    ]
+  }
+}

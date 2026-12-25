@@ -22,6 +22,7 @@
   import type { GuideEdition } from '../lib/state.svelte';
   import { applyPwaUpdate, promptPwaInstall } from '../lib/pwa';
   import { ACT_ONE_CHAPTERS } from '../lib/act-one-index';
+  import { ACT_THREE_CHAPTERS } from '../lib/act-three-index';
 
   import { journeySteps } from '../lib/guide/journey-steps';
   const activeMilestones = $derived(journeySteps(appState.edition));
@@ -101,7 +102,10 @@
     order: number;
   }
 
-  const actChapter = $derived(ACT_ONE_CHAPTERS.find((c) => c.id === selectedChapterId));
+  const actChapter = $derived(
+    ACT_ONE_CHAPTERS.find((c) => c.id === selectedChapterId) ??
+      ACT_THREE_CHAPTERS.find((c) => c.id === selectedChapterId),
+  );
   let activeChapterItems = $derived.by((): ZoneIndexItem[] => {
     const v3Ch = actChapter;
     if (v3Ch) {
@@ -415,7 +419,7 @@
           class="topbar-brand masthead-wordmark"
           data-no-press
           title={appState.edition === 'vol3'
-            ? 'Boundless Black 2 Vol. III Trilogy · Back to Top of Strategy Guide'
+            ? 'Boundless Black & White 2 Vol. III Trilogy · Back to Top of Strategy Guide'
             : 'Boundless Black 2 Vol. II · Back to Top of Strategy Guide'}
           onclick={goGuideTop}
         >

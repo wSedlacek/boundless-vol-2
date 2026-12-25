@@ -3,18 +3,38 @@ import zones from '../../data/vol3/field_events.json';
 import { guideData } from '../src/lib/vol3-guide-data';
 import { actOneMapEncounters } from '../src/lib/guide/act-one-encounters';
 import { actOnePortrait } from '../src/lib/editorial-art';
-import { BW1_SPRITE_IDS, TR_SPR_IMG } from '../src/lib/assets';
+import { BW1_SPRITE_IDS, ITEM_ICONS, TR_SPR_IMG } from '../src/lib/assets';
+import { parseChapter } from '../src/lib/chapter-path';
+import { staticsByNode } from '../src/lib/map-statics';
+import type { WorldMapNode } from '../src/lib/extras-data';
+import { DEX } from '../src/lib/data';
+import { loadDex } from './fixtures';
 import { campaignItems } from '../src/lib/guide/item-records';
 import { badgeScore, campaignBadgeCounts, badgeBreakdown } from '../src/lib/profile/campaign-badges';
 import { trainerDirectory, filterTrainers } from '../src/lib/profile/trainer-directory';
 import { actOneTrainerRanks } from '../src/lib/vol3-timeline';
 import meta from '../src/generated/meta.json';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { actOneMapLinks, actOneRegion } from '../src/lib/guide/act-one-map';
 import worldMap from '../public/extras/world_map.json';
-import { machineProgressKey, addCampaignTotals, trainerProgressSummary } from '../src/lib/guide/campaign-progress';
+import {
+  VOL3_CAMPAIGN_KEYS,
+  machineProgressKey,
+  addCampaignTotals,
+  trainerProgressSummary,
+} from '../src/lib/guide/campaign-progress';
 import { ACT_ONE_KEYS, ACT_ONE_BADGES, FIRST_JOURNEY } from '../src/lib/act-one-index';
+import {
+  isVol3SuppressedDexId,
+  isVol3SuppressedStatic,
+  resetEditionRefSection,
+  staticAnchorKey,
+  updateLegendaryReferences,
+  VOL3_ACT3_STATIC_LEVELS,
+  VOL3_POSTGAME_JOHTO_STATIC_KEYS,
+  VOL3_SUPPRESSED_STATIC_KEYS,
+} from '../src/lib/legendary-encounters';
 import { actOnePinKey } from '../src/lib/guide/act-one-progress';
 import { badgeProgress, campaignBadgeMasks } from '../src/lib/components/guide/badges';
 import { computeTrackerStats } from '../src/lib/guide/tracker';
@@ -64,6 +84,8 @@ import {
 import { vol3AdjustedLevel } from '../src/lib/level-caps-data';
 
 import { journeySteps } from '../src/lib/guide/journey-steps';
+import { scrubAct3SpreadElements, VOL3_ACT3_CHAPTERS } from '../src/lib/vol3-act3';
+import { ACT_THREE_CHAPTERS, actThreeChapterForAnchor, resolveActThreeZoneAnchor } from '../src/lib/act-three-index';
 import { VOL3_BOSS_EDITORIAL, VOL3_CHAPTER_EDITORIAL, VOL3_EXTRA_BOSS_META } from '../src/lib/vol3-editorial';
 import { actOneTrainerDestinations, buildChapterTimeline, chapterStops } from '../src/lib/vol3-timeline';
 import { actOneChapterForAnchor, actOneTargetForAnchor } from '../src/lib/act-one-index';
@@ -76,11 +98,19 @@ import {
   buildVol3SearchRecords,
   getVol3SpeciesSummary,
   trilogyMethods,
+  trilogyRouteNames,
   keepBaseLocation,
 } from '../src/lib/vol3-lookup';
 import { bossAnchorId, routeAnchorId, staticAnchorId, backtrackAnchor } from '../src/lib/vol3-anchors';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
+
+const normZoneName = (s: string) =>
+  s
+    .replaceAll(/\s*\([^)]*\)/gu, '')
+    .replace(/\s+(?:City|Town|Harbor|Beach|Sea|Waters|Main|Inside|Outside|Inner|Outer|1F|2F|3F|B1F|B2F|B3F)$/iu, '')
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/gu, '');
 
 const retainsEncounter = (method: string, id = 106) =>
   keepBaseLocation(`Route (Main) ${String.fromCharCode(0x20_14)} ${method} 5% · Lv 24–27||||#enc-card-${id}`);
@@ -92,23 +122,67 @@ test('the eager Act 1 index matches the full data (run bun run build:act-one)', 
 });
 
 describe('Vol. 3 Trilogy guide lookup', () => {
-  test('keeps first journey captures out of the later encounter lists', () => {
-    expect(FIRST_JOURNEY.size).toBe(13);
-    expect(keepBaseLocation('Victory Road||||#static-967-0')).toBe(true);
+  test('keeps first journey and suppressed Vol. II statics out of Vol. III encounter lists', () => {
+    expect(FIRST_JOURNEY.size).toBe(8);
+    expect(keepBaseLocation('Dragonspiral Tower||||#static-644-0')).toBe(true);
+    expect(keepBaseLocation('Whirl Islands||||#leg-249-0')).toBe(true);
+    expect(keepBaseLocation('Lake of Rage||||#static-130-0')).toBe(true);
     for (const id of FIRST_JOURNEY.keys()) {
       expect(keepBaseLocation('Location||||#leg-' + id + '-0')).toBe(false);
       expect(keepBaseLocation('Location||||#static-' + id + '-0')).toBe(false);
     }
     expect(FIRST_JOURNEY.get(643)?.level).toBe(50);
-    expect(keepBaseLocation('Dragonspiral Tower||||#static-644-0')).toBe(true);
-    expect(keepBaseLocation('Johto||||#leg-144-1')).toBe(true);
+    // Suppressed Vol. II statics (Kanto classics, Galarian birds, Gen 6-9 / Paradox clutter, Pinwheel Celebi)
+    for (const anchor of [
+      'Wellspring Cave||||#leg-150-0',
+      'Giant Chasm||||#leg-144-0',
+      'Ice Path||||#leg-144-1',
+      'Victory Road||||#static-967-0',
+      'Relic Castle||||#static-1012-0',
+      'Blackthorn City||||#static-1082-0',
+      'Rumination Field||||#static-251-0',
+      'Distortion World||||#leg-487-1',
+      'Ultra Deep Sea||||#leg-1054-0',
+    ]) {
+      expect(isVol3SuppressedStatic(anchor)).toBe(true);
+      expect(keepBaseLocation(anchor)).toBe(false);
+    }
+  });
+
+  test('aligns Vol. III static helper tables and app-legends transforms', () => {
+    expect(staticAnchorKey('Location||||#leg-249-0')).toBe('249-0');
+    expect(staticAnchorKey('Location||||#static-144-1')).toBe('144-1');
+    // Suppressed dex IDs include alt forms (Galarian Birds, Giratina Origin, Zygarde forms)
+    for (const id of [144, 150, 151, 382, 487, 691, 967, 1012, 1082, 1299, 1300, 1301, 1526]) {
+      expect(isVol3SuppressedDexId(id)).toBe(true);
+    }
+    // Active Vol. III statics are never marked suppressed
+    for (const id of [101, 130, 131, 185, 243, 244, 245, 249, 250, 377, 485, 488, 493, 644, 646, 1078, 1084]) {
+      expect(isVol3SuppressedDexId(id)).toBe(false);
+    }
+    expect(VOL3_SUPPRESSED_STATIC_KEYS.has('150-0')).toBe(true);
+    expect(VOL3_SUPPRESSED_STATIC_KEYS.has('644-0')).toBe(false);
+    expect(VOL3_POSTGAME_JOHTO_STATIC_KEYS).toEqual(new Set(['243-0', '244-0', '245-0', '249-0', '250-0', '493-0']));
+    expect(VOL3_ACT3_STATIC_LEVELS).toEqual({ '185-0': 34, '131-0': 44, '101-0': 48, '130-0': 52 });
+    const src = readFileSync(resolve(import.meta.dirname, '../src/lib/legendary-encounters.ts'), 'utf8');
+    expect(src).toContain('Ilex Forest Shrine');
+    expect(src).toContain('Post Game · Two Years Earlier');
+    expect(src).toContain('Post Game · Johto');
+    expect(src).toContain('Post Game · Unova');
+    expect(src).toContain('Post Game · Mt. Silver');
+    expect(src).not.toContain('Search Wellspring Cave for Mewtwo');
+    const pagesSrc = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-pages.ts'), 'utf8');
+    expect(pagesSrc).toContain("edition === 'vol3' && section.id === 'ch-9'");
+    expect(pagesSrc).toContain('.vblock[data-vb="3"]');
+    const namesSrc = readFileSync(resolve(import.meta.dirname, '../src/lib/guide/chapter-names.ts'), 'utf8');
+    expect(namesSrc).toContain("'boss-shauntal': 'Victory Road & the League'");
   });
 
   test('replaces only active encounter methods in the shared chapters and Pokédex', () => {
-    expect(VOL3_BW2_ROUTES).toHaveLength(13);
-    expect(trilogyMethods.size).toBe(37);
+    expect(VOL3_BW2_ROUTES).toHaveLength(23);
+    expect(trilogyMethods.size).toBe(86);
     const methods = [...trilogyMethods.values()].flatMap((route) => Object.values(route));
-    expect(methods).toHaveLength(39);
+    expect(methods).toHaveLength(190);
     for (const entries of methods) {
       expect(entries.reduce((sum, entry) => sum + entry.rate, 0)).toBe(100);
     }
@@ -128,7 +202,7 @@ describe('Vol. 3 Trilogy guide lookup', () => {
     ];
     const reunion = activeZones(zones, 'vol3');
     const wild = mapWildSpecies([148], original, zones, 'vol3');
-    expect(wild).toEqual([18, 162, 164, 189, 206, 810, 918, 925]);
+    expect(wild).toEqual([162, 164, 264, 531, 660, 735, 741, 918]);
     expect(completedZones(reunion, new Set(wild))).toBe(1);
     expect(completedZones(zones, new Set(wild))).toBe(0);
     expect(mapWildSpecies([148, 999], original, zones, 'vol3')).toContain(16);
@@ -137,7 +211,7 @@ describe('Vol. 3 Trilogy guide lookup', () => {
   });
 
   test('decodes all reunion teams by species and difficulty without changing unrelated trainer IDs', () => {
-    expect(VOL3_JOHTO_BOSSES).toHaveLength(24);
+    expect(VOL3_JOHTO_BOSSES).toHaveLength(20);
     for (const boss of VOL3_JOHTO_BOSSES) {
       const species = Object.keys(boss.training);
       expect(species.length).toBeGreaterThan(0);
@@ -279,13 +353,81 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     expect(keys.filter((key) => order.includes(key))).toEqual(order);
   });
 
-  test('visits eastern Unova after the League, before Johto, and leaves Rosa’s postgame for last', () => {
+  test('runs all three acts back-to-back in gym order starting at Ch. 01 and places all postgame chapters at the end', () => {
     const ids = journeySteps('vol3').map((step) => step.sec);
     expect(ids.slice(ids.indexOf('v3-ch-8'), ids.indexOf('v3-ch-8') + 2)).toEqual(['v3-ch-8', 'ch-1']);
-    const league = ids.indexOf('boss-shauntal');
-    expect(ids.slice(league, league + 3)).toEqual(['boss-shauntal', 'v3-ch-9', 'ch-11']);
-    expect(ids.indexOf('ch-10')).toBeGreaterThan(ids.indexOf('boss-red'));
+    expect(ids.slice(ids.indexOf('ch-9'), ids.indexOf('ch-9') + 10)).toEqual([
+      'ch-9',
+      'v3-a3-1',
+      'v3-a3-2',
+      'v3-a3-3',
+      'v3-a3-4',
+      'v3-a3-5',
+      'v3-a3-6',
+      'v3-a3-7',
+      'v3-a3-8',
+      'v3-a3-9',
+    ]);
+    expect(ids.slice(ids.indexOf('v3-a3-9'))).toEqual([
+      'v3-a3-9',
+      'boss-shauntal',
+      'unova-backtracking',
+      'ch-10',
+      'v3-ch-9',
+      'ch-13',
+      'boss-red',
+    ]);
+    expect(ids).not.toContain('ch-11');
+    expect(ids).not.toContain('ch-12');
     expect(journeySteps('vol2').some((step) => step.sec.startsWith('v3-'))).toBe(false);
+  });
+
+  test('organizes all 9 Act III chapters starting at Ch. 01 in Mainland-first gym order with all 24 routes, 82 zone/gym maps and 20 bosses', () => {
+    expect(VOL3_ACT3_CHAPTERS).toHaveLength(9);
+    expect(VOL3_ACT3_CHAPTERS.map((ch) => ch.id)).toEqual(ACT_THREE_CHAPTERS.map((ch) => ch.id));
+    expect(VOL3_ACT3_CHAPTERS.map((ch) => ch.chNum)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+    const gymOrder = VOL3_ACT3_CHAPTERS.flatMap((ch) =>
+      ch.items.flatMap((item) => (item.kind === 'boss' && item.data.kind === 'gym' ? [item.meta.displayName] : [])),
+    );
+    expect(gymOrder).toEqual(['Morty', 'Chuck', 'Jasmine', 'Falkner', 'Bugsy', 'Whitney', 'Pryce', 'Clair']);
+    const bossTids = VOL3_ACT3_CHAPTERS.flatMap((ch) =>
+      ch.items.flatMap((item) => (item.kind === 'boss' ? [item.data.tid] : [])),
+    );
+    expect(new Set(bossTids).size).toBe(20);
+    const zoneIds = VOL3_ACT3_CHAPTERS.flatMap((ch) =>
+      ch.items.flatMap((item) => (item.kind === 'zone' ? [item.zoneId] : [])),
+    );
+    expect(new Set(zoneIds).size).toBe(82);
+    const serialized = JSON.stringify(VOL3_ACT3_CHAPTERS);
+    expect(serialized).not.toContain('--');
+    expect(serialized).not.toContain(String.fromCodePoint(8212));
+    // Never leak internal "Vault #1 / Vault #2 / PC Vault" save jargon into player-facing guide copy
+    const bannedVault = /\b(?:vault\s*#?\s*[12]|pc\s+vaults?|legacy\s+vault)\b/iu;
+    expect(serialized).not.toMatch(bannedVault);
+    expect(JSON.stringify(guideData.acts)).not.toMatch(bannedVault);
+    expect(JSON.stringify(guideData.milestones)).not.toMatch(bannedVault);
+    for (const rel of [
+      '../src/lib/vol3-walkthrough.ts',
+      '../src/lib/vol3-editorial.ts',
+      '../src/lib/guide/compiled-sections.ts',
+      '../src/lib/features-data.ts',
+      '../src/components/MethodologyCampaign.svelte',
+      '../src/lib/i18n.ts',
+    ]) {
+      expect(readFileSync(resolve(import.meta.dirname, rel), 'utf8')).not.toMatch(bannedVault);
+    }
+
+    // Verify Act III Prologue & Johto route trainers in vol3-parties.json are synced to the Act III curve
+    const parties = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../src/lib/vol3-parties.json'), 'utf8'),
+    ) as Record<string, { lv: number }>;
+    expect(parties['639:0']?.lv).toBeLessThanOrEqual(7); // Pinwheel Forest Inner
+    expect(parties['633:0']?.lv).toBeLessThanOrEqual(9); // Pinwheel Forest Outer
+    expect(parties['393:0']?.lv).toBeLessThanOrEqual(10); // Route 3
+    expect(parties['401:0']?.lv).toBeLessThanOrEqual(13); // Route 2
+    expect(parties['405:0']?.lv).toBeLessThanOrEqual(15); // Route 1
+    expect(parties['1012:0']?.lv).toBeLessThanOrEqual(27); // Route 39 (early Johto approach)
+    expect(parties['1028:0']?.lv).toBeLessThanOrEqual(27); // Route 40 (early Johto approach)
   });
 
   test('shows only the legendaries a player can meet on Hilbert’s maps', () => {
@@ -415,9 +557,9 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
   });
 
   test('keeps first meetings on the map with their own trainer progress', () => {
-    const guests = ['Tierno', 'Valerie', 'Clemont', 'Korrina'];
+    const guests = ['Valerie', 'Clemont'];
     for (const [index, name] of guests.entries()) {
-      const tid = 1340 + index;
+      const tid = 1341 + index;
       const locations = Object.entries(VOL3_WORLD_TRAINERS.areas).filter(([, team]) =>
         team.some((trainer) => trainer.tid === tid && trainer.name === name),
       );
@@ -549,7 +691,8 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
         expect(pin.iz).toBeDefined();
         expect(pin.iz).toBeLessThan(427);
         if (existsSync(resolve(PUBLIC_DIR, 'maps/bw1_nimbasa_gym.webp'))) {
-          expect(existsSync(resolve(PUBLIC_DIR, 'maps/bw1_room_' + pin.iz + '.webp'))).toBe(true);
+          const asset = VOL3_WORLD_TRAINERS.roomAssets?.[String(pin.iz)] ?? 'bw1_room_' + pin.iz;
+          expect(existsSync(resolve(PUBLIC_DIR, 'maps/' + asset + '.webp'))).toBe(true);
         }
       }
       if (pin.targetMap) {
@@ -643,10 +786,122 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     expect(serialized).not.toContain(String.fromCodePoint(8592));
   });
 
-  test('covers Act II succession (24 routes) and Act III Johto (24 routes + 24 bosses)', () => {
+  test('covers Act II succession (24 routes) and Act III Johto (63 tables + 20 bosses) with zero main-story starters or Paradoxes', () => {
     expect(VOL3_SUCCESSION_ROUTES).toHaveLength(24);
-    expect(VOL3_JOHTO_ROUTES).toHaveLength(24);
-    expect(VOL3_JOHTO_BOSSES).toHaveLength(24);
+    expect(VOL3_JOHTO_ROUTES).toHaveLength(63);
+    expect(VOL3_JOHTO_BOSSES).toHaveLength(20);
+    const banned = new Set([
+      'Bulbasaur',
+      'Ivysaur',
+      'Venusaur',
+      'Charmander',
+      'Charmeleon',
+      'Charizard',
+      'Squirtle',
+      'Wartortle',
+      'Blastoise',
+      'Chikorita',
+      'Bayleef',
+      'Meganium',
+      'Cyndaquil',
+      'Quilava',
+      'Typhlosion',
+      'Totodile',
+      'Croconaw',
+      'Feraligatr',
+      'Treecko',
+      'Grovyle',
+      'Sceptile',
+      'Torchic',
+      'Combusken',
+      'Blaziken',
+      'Mudkip',
+      'Marshtomp',
+      'Swampert',
+      'Turtwig',
+      'Grotle',
+      'Torterra',
+      'Chimchar',
+      'Monferno',
+      'Infernape',
+      'Piplup',
+      'Prinplup',
+      'Empoleon',
+      'Snivy',
+      'Servine',
+      'Serperior',
+      'Tepig',
+      'Pignite',
+      'Emboar',
+      'Oshawott',
+      'Dewott',
+      'Samurott',
+      'Chespin',
+      'Quilladin',
+      'Chesnaught',
+      'Fennekin',
+      'Braixen',
+      'Delphox',
+      'Froakie',
+      'Frogadier',
+      'Greninja',
+      'Rowlet',
+      'Dartrix',
+      'Decidueye',
+      'Litten',
+      'Torracat',
+      'Incineroar',
+      'Popplio',
+      'Brionne',
+      'Primarina',
+      'Grookey',
+      'Thwackey',
+      'Rillaboom',
+      'Scorbunny',
+      'Raboot',
+      'Cinderace',
+      'Sobble',
+      'Drizzile',
+      'Inteleon',
+      'Sprigatito',
+      'Floragato',
+      'Meowscarada',
+      'Fuecoco',
+      'Crocalor',
+      'Skeledirge',
+      'Quaxly',
+      'Quaxwell',
+      'Quaquaval',
+      'Great Tusk',
+      'Flutter Mane',
+      'Brute Bonnet',
+      'Slither Wing',
+      'Iron Hands',
+      'Iron Bundle',
+      'Iron Jugulis',
+      'Iron Thorns',
+      'Iron Treads',
+      'Roaring Moon',
+      'Iron Valiant',
+    ]);
+    for (const route of VOL3_JOHTO_ROUTES) {
+      if (route.postgame) {
+        continue;
+      }
+      const allEntries = Object.values(route.methods).flat();
+      for (const entry of allEntries) {
+        expect(banned.has(entry.species)).toBe(false);
+      }
+    }
+    const prologueEids = new Set([0, 6, 7, 8, 9, 99, 100, 101, 102, 103]);
+    for (const route of VOL3_BW2_ROUTES) {
+      if (!prologueEids.has(route.encId)) {
+        continue;
+      }
+      for (const entry of Object.values(route.methods).flat()) {
+        expect(banned.has(entry.species)).toBe(false);
+      }
+    }
   });
 
   test('resolves deep-link chapter lookups and difficulty level adjustments', () => {
@@ -850,21 +1105,21 @@ describe('Edition progress', () => {
       dexForms: 1,
     };
     const tracker: Record<string, number> = { 'mon:506': 1, 'tr:12': 1 };
-    for (const key of ACT_ONE_KEYS.keys()) {
+    for (const key of VOL3_CAMPAIGN_KEYS.keys()) {
       tracker[key] = 1;
     }
     for (const edition of ['vol3', 'vol2'] as const) {
       const totals = { ...base };
       addCampaignTotals(totals, edition);
       const stats = computeTrackerStats(tracker, totals, new Map([[506, 506]]), {
-        keys: ACT_ONE_KEYS,
+        keys: VOL3_CAMPAIGN_KEYS,
         active: edition === 'vol3',
       });
-      expect(stats.guideTotal).toBe(edition === 'vol3' ? 772 : 2);
+      expect(stats.guideTotal).toBe(edition === 'vol3' ? 824 : 2);
       expect(stats.guideDone).toBe(stats.guideTotal);
       expect(stats.done.mp).toBe(edition === 'vol3' ? 388 : 0);
       const summary = trainerProgressSummary(edition, 1, [act1TrainerId(7)], tracker);
-      expect(summary.trainersDone).toBe(edition === 'vol3' ? 331 : 1);
+      expect(summary.trainersDone).toBe(edition === 'vol3' ? 341 : 1);
       expect(summary.trainersDone).toBe(summary.trainersTotal);
     }
   });
@@ -951,7 +1206,7 @@ describe('Edition progress', () => {
       }
     }
   });
-  test('Johto badge bits follow the save order even when the guide visits Chuck before Falkner', () => {
+  test('Johto badge bits follow the save order even when the guide visits Morty before Falkner', () => {
     const data = { johtoBadgeSlugs: ['falkner', 'bugsy', 'whitney', 'morty', 'chuck', 'jasmine', 'pryce', 'clair'] };
     for (const edition of ['vol2', 'vol3'] as const) {
       const result = badgeProgress(edition, {}, { johtoBadgeMask: 1 }, data);
@@ -1012,7 +1267,12 @@ test('BW1 map counts each story fight and static encounter once across all acces
     VOL3_ACT1_CHAPTERS.flatMap((c) => c.statics.map((st) => st.species)).sort(),
   );
   expect(new Set([...fights, ...encounters].map((e) => e.anchor)).size).toBe(fights.length + encounters.length);
-  expect(statics.get('bw1_cold_storage')?.map((st) => st.name)).toContain('Articuno');
+  for (const suppressed of ['Tapu Lele', 'Articuno', 'Zapdos', 'Spectrier', 'Ogerpon']) {
+    expect(encounters.map((st) => st.name)).not.toContain(suppressed);
+    expect(guideData.statics.linked.map((st) => st.species)).not.toContain(suppressed);
+  }
+  expect(encounters.map((st) => st.name)).toContain('Cobalion');
+  expect(encounters.map((st) => st.name)).toContain('Keldeo');
   expect(bosses.get('v3-lm-nimbasa')?.map((b) => b.name)).toContain('Elesa');
 });
 
@@ -1190,4 +1450,382 @@ test('Act I Challenge expands thirteen teams without changing their leads or ace
     }
   }
   expect(expanded).toBe(13);
+});
+
+describe('Vol. III edition-toggle, static suppression & Act III ROM parity regressions', () => {
+  test('resetEditionRefSection restores a mutated #app-legends back to .lazy-sec with its original chunkUrl', () => {
+    interface FakeNode {
+      tagName: string;
+      className: string;
+      setAttribute(name: string, value: string): void;
+    }
+    const classes = new Set<string>(['appendix']);
+    const header: FakeNode = { tagName: 'HEADER', className: 'sec-hdr ed-app-masthead', setAttribute: () => {} };
+    let children: Array<FakeNode> = [header];
+    const attrs = new Map<string, string>();
+    const dataset: Record<string, string | undefined> = {};
+    const fakeSec = {
+      classList: {
+        contains: (c: string) => classes.has(c),
+        add: (...tokens: string[]) => {
+          for (const t of tokens) {
+            classes.add(t);
+          }
+        },
+      },
+      dataset,
+      querySelector: (sel: string) => (sel.includes('.sec-hdr') ? header : null),
+      ownerDocument: {
+        createElement: (tag: string): FakeNode => ({
+          tagName: tag.toUpperCase(),
+          className: '',
+          setAttribute: () => {},
+        }),
+      },
+      replaceChildren: (...nodes: Array<FakeNode>) => {
+        children = nodes;
+      },
+      removeAttribute: (name: string) => {
+        attrs.delete(name);
+      },
+    };
+
+    const chunkUrl = meta.refSections.find((s) => s.id === 'app-legends')?.chunkUrl;
+    expect(chunkUrl).toBeTruthy();
+    expect(resetEditionRefSection(fakeSec, chunkUrl)).toBe(true);
+    expect(classes.has('lazy-sec')).toBe(true);
+    expect(dataset['chunk']).toBe(chunkUrl);
+    expect(children).toHaveLength(2);
+    expect(children[0]).toBe(header);
+  });
+
+  test('updateLegendaryReferences skips ch-10 .lead-prose and keeps Dragonspiral Reshiram/Zekrom version-exclusive', () => {
+    const vol2Lead =
+      'Entering the Hall of Fame opens eastern Unova, Ultra Space, the Distortion World, League Round 2 rematches, and the ferry to Johto.';
+    const leadP = {
+      id: '',
+      innerHTML: '',
+      classList: { contains: (c: string) => c === 'lead-prose' },
+      textContent: vol2Lead,
+      getAttribute: () => null,
+      querySelector: () => null,
+      remove: () => {},
+    };
+    let removedReshiram = false;
+    const reshiramArticle = {
+      id: 'static-643-0',
+      textContent: '',
+      innerHTML: '',
+      classList: { contains: () => false },
+      getAttribute: () => null,
+      querySelector: () => null,
+      remove: () => {
+        removedReshiram = true;
+      },
+    };
+    const akLink = { textContent: 'Reshiram (Lv 66)' };
+    const reshiramRow = {
+      id: '',
+      textContent: '',
+      innerHTML: '',
+      classList: { contains: (c: string) => c === 'ak-row' },
+      getAttribute: (a: string) => (a === 'onclick' ? "jump('static-643-0')" : null),
+      querySelector: (s: string) => (s === '.ak-link' ? akLink : null),
+      remove: () => {
+        removedReshiram = true;
+      },
+    };
+    const fakeFrag = {
+      querySelectorAll: (sel: string) => {
+        if (sel.startsWith('p,')) {
+          return [leadP];
+        }
+        if (sel.includes('article[id^="static-"]')) {
+          return [reshiramArticle, reshiramRow];
+        }
+        return [];
+      },
+      querySelector: () => null,
+    };
+
+    updateLegendaryReferences(fakeFrag);
+    expect(leadP.textContent).toBe(vol2Lead);
+    expect(removedReshiram).toBe(false);
+    expect(akLink.textContent).toBe('Reshiram / Zekrom (Lv 66)');
+  });
+
+  test('staticsByNode tracks explicit edition parameter across vol2 -> vol3 -> vol2 switches', () => {
+    const prevDex = DEX.slice();
+    if (DEX.length === 0) {
+      DEX.push(...loadDex());
+    }
+    try {
+      const nodes: Array<WorldMapNode> = worldMap.regions.unova.nodes.map((n) => ({
+        ...n,
+        region: 'unova',
+        type: n.type === 'city' || n.type === 'route' || n.type === 'dungeon' ? n.type : 'landmark',
+      }));
+      const vol2Map = staticsByNode(nodes, 'vol2');
+      const vol3Map = staticsByNode(nodes, 'vol3');
+      const vol2Again = staticsByNode(nodes, 'vol2');
+      const vol2Names = [...vol2Map.values()].flat().map((s) => s.name);
+      const vol3Names = [...vol3Map.values()].flat().map((s) => s.name);
+      const vol2AgainNames = [...vol2Again.values()].flat().map((s) => s.name);
+      expect(vol2Names).toContain('Mewtwo');
+      expect(vol3Names).not.toContain('Mewtwo');
+      expect(vol2AgainNames).toContain('Mewtwo');
+      expect(vol2AgainNames.length).toBe(vol2Names.length);
+    } finally {
+      if (prevDex.length === 0) {
+        DEX.length = 0;
+      }
+    }
+  });
+
+  test('Act III bosses use relocated TIDs, Pryce Mega Abomasnow, ROM-accurate IVs/EVs/Natures, and all Mega Stone icons resolve', () => {
+    const tids = new Set(
+      VOL3_ACT3_CHAPTERS.flatMap((ch) => ch.items.flatMap((it) => (it.kind === 'boss' ? [it.data.tid] : []))),
+    );
+    expect(tids.has(1330)).toBe(true);
+    expect(tids.has(1331)).toBe(true);
+    expect(tids.has(1332)).toBe(true);
+    expect(tids.has(1272)).toBe(false);
+    expect(tids.has(1273)).toBe(false);
+    expect(tids.has(1274)).toBe(false);
+
+    const bosses = VOL3_ACT3_CHAPTERS.flatMap((ch) => ch.items.flatMap((it) => (it.kind === 'boss' ? [it.data] : [])));
+    const chuck = bosses.find((b) => b.name === 'Chuck');
+    const whitney = bosses.find((b) => b.name === 'Whitney');
+    const pryce = bosses.find((b) => b.name === 'Pryce');
+    expect(chuck?.mons.at(-1)?.species).toBe('Mega Heracross');
+    expect(chuck?.mons.at(-1)?.training.normal.slice(0, 2)).toEqual([13, 22]); // Jolly, 22 IV
+    expect(whitney?.mons.find((m) => m.species === 'Mega Lopunny')?.training.normal.slice(0, 2)).toEqual([23, 26]); // Careful, 26 IV
+    expect(pryce?.mons.some((m) => m.species === 'Mega Abomasnow' && m.item === 'Abomasite')).toBe(true);
+
+    for (const stone of [
+      'abomasite',
+      'heracronite',
+      'gengarite',
+      'golisopite',
+      'sablenite',
+      'scizorite',
+      'froslassite',
+      'aerodactylite',
+      'manectite',
+      'galladite',
+      'audinite',
+    ]) {
+      expect(ITEM_ICONS[stone]).toBeTruthy();
+    }
+
+    expect(parseChapter('vol3', 'ch-11')).toBeUndefined();
+    expect(parseChapter('vol3', 'ch-12')).toBeUndefined();
+    expect(parseChapter('vol2', 'ch-11')).toEqual({ edition: 'vol2', anchor: 'ch-11' });
+  });
+
+  test('Act III Chapter & Zone Index jump points match VOL3_ACT3_CHAPTERS bosses and zones 1-to-1', () => {
+    expect(ACT_THREE_CHAPTERS.length).toBe(VOL3_ACT3_CHAPTERS.length);
+    for (const [idx, chapter] of VOL3_ACT3_CHAPTERS.entries()) {
+      const indexEntry = ACT_THREE_CHAPTERS[idx]!;
+      expect(indexEntry.id).toBe(chapter.id);
+      const expectedStops = chapter.items.flatMap((item) => {
+        if (item.kind === 'boss') {
+          return [{ id: item.meta.anchorId, label: item.meta.displayName, isBoss: true }];
+        }
+        if (item.kind === 'zone') {
+          return [{ id: `v3-a3-${item.zoneId}`, label: item.label, isBoss: false }];
+        }
+        return [];
+      });
+      expect(indexEntry.stops.length).toBeGreaterThan(0);
+      expect(indexEntry.stops).toEqual(expectedStops);
+      for (const stop of indexEntry.stops) {
+        expect(actThreeChapterForAnchor(stop.id)).toBe(chapter.id);
+      }
+    }
+  });
+
+  test('scrubAct3Spread removes Castelia Clown Hunt, Castelia Gym Maze, and suppressed/postgame event cards', () => {
+    const ch3 = JSON.parse(readFileSync('public/chunks/ch-3.ceae706b.json', 'utf8')) as { blocks: string[] };
+    const zone32Html = ch3.blocks.find((b) => b.includes('id="zone-32"')) ?? '';
+    expect(zone32Html).toContain('castelia-puzzles');
+    expect(zone32Html).toContain('Castelia Clown Hunt');
+
+    let removedPuzzles = 0;
+    let removedEvents = 0;
+    let removedPins = 0;
+    const sub = {
+      textContent: 'Virbank City Ferry arrival dock & Harlequin Hunt start on promenade',
+      innerHTML: 'Virbank City Ferry arrival dock &amp; Harlequin Hunt start on promenade',
+    };
+    const fakeRoot = {
+      id: 'zone-32',
+      querySelectorAll<E extends Element = Element>(sel: string): Iterable<E> {
+        const list: unknown[] = sel.includes('.castelia-puzzles')
+          ? [{ remove: () => removedPuzzles++ }]
+          : sel === '.ev-beat-card[id]'
+            ? [
+                { id: 'ev-321-e1', remove: () => removedEvents++ },
+                { id: 'ev-1036-e1', remove: () => removedEvents++ },
+              ]
+            : sel === '.atlas-pin.ap-event,.ak-row'
+              ? [
+                  { textContent: 'E1 Team Skull Roadblock (Hunting Lillie)', remove: () => removedPins++ },
+                  { textContent: 'E1 Violet Gym Check-In', remove: () => removedPins++ },
+                ]
+              : sel === '.ak-sub'
+                ? [sub]
+                : [];
+        // SAFETY: Test stub yields minimal mock elements matching the fields read by scrubAct3Spread.
+        return list as Iterable<E>;
+      },
+    };
+    scrubAct3SpreadElements(fakeRoot);
+    expect(removedPuzzles).toBe(1);
+    expect(removedEvents).toBe(1);
+    expect(removedPins).toBe(1);
+    expect(sub.innerHTML).toBe('Virbank City Ferry arrival dock');
+  });
+
+  test('every Act III zone encounter card uses a non-postgame Vol. III table within the chapter level cap', () => {
+    const chunksDir = resolve(PUBLIC_DIR, 'chunks');
+    const zoneHtml = new Map<string, string>();
+    for (const file of readdirSync(chunksDir)) {
+      if (!file.endsWith('.json')) {
+        continue;
+      }
+      const raw = JSON.parse(readFileSync(resolve(chunksDir, file), 'utf8')) as string[] | { blocks?: string[] };
+      const blocks = Array.isArray(raw) ? raw : (raw.blocks ?? []);
+      for (const block of blocks) {
+        for (const match of block.matchAll(
+          /<article class="route-spread" id="(zone-\d+)"[^>]*>([\s\S]*?)<\/article>/gu,
+        )) {
+          const zid = match[1];
+          const body = match[2];
+          if (zid && body && !zoneHtml.has(zid)) {
+            zoneHtml.set(zid, body);
+          }
+        }
+      }
+    }
+    const postgameEncIds = new Set(VOL3_JOHTO_ROUTES.filter((route) => route.postgame).map((route) => route.encId));
+    let checkedCards = 0;
+
+    for (const chapter of VOL3_ACT3_CHAPTERS) {
+      const capMatch = /\d+/u.exec(chapter.capLabel);
+      const chapterCap = Number(capMatch?.[0] ?? 0);
+      expect(chapterCap).toBeGreaterThan(0);
+
+      for (const item of chapter.items) {
+        if (item.kind !== 'zone') {
+          continue;
+        }
+        const body = zoneHtml.get(item.zoneId) ?? '';
+        for (const cardMatch of body.matchAll(
+          /<div class="area-card" id="enc-card-(\d+)"([\s\S]*?)(?=<div class="area-card" id="enc-card-|<\/article>|$)/gu,
+        )) {
+          const encId = Number(cardMatch[1]);
+          const cardHtml = cardMatch[2] ?? '';
+          // Skip deferred Surf/Rod backtracking stubs that render zero live encounter methods on this chapter (e.g. Aspertia Pond).
+          if (!cardHtml.includes('class="enc-method"')) {
+            continue;
+          }
+          checkedCards++;
+          const methods = trilogyMethods.get(encId);
+          expect(
+            methods,
+            `${chapter.id} ${item.zoneId} (${item.label}) enc-card-${encId} missing trilogyMethods`,
+          ).toBeDefined();
+          expect(
+            postgameEncIds.has(encId),
+            `${chapter.id} ${item.zoneId} (${item.label}) enc-card-${encId} must not be postgame`,
+          ).toBe(false);
+          const renamed = trilogyRouteNames.get(encId) ?? '';
+          expect(
+            renamed,
+            `${chapter.id} ${item.zoneId} (${item.label}) enc-card-${encId} missing trilogyRouteNames`,
+          ).not.toBe('');
+          expect(renamed).not.toContain('(Postgame)');
+          // Zone name root (e.g. "Route 47", "Route 48", "Olivine", "Cianwood") must match the renamed table title.
+          const zoneRoot = normZoneName(item.label);
+          const renamedRoot = normZoneName(renamed);
+          expect(
+            renamedRoot.includes(zoneRoot) || zoneRoot.includes(renamedRoot),
+            `${chapter.id} ${item.zoneId} (${item.label}) -> enc-${encId} (${renamed}) mismatch`,
+          ).toBe(true);
+          for (const [methodLabel, entries] of Object.entries(methods ?? {})) {
+            // Surf unlocks from Morty's Fog Badge (Cap 24 -> Cap 29), so Olivine Harbor water (enc-147) uses Split 2's Cap 29.
+            const effectiveCap = chapter.id === 'v3-a3-2' && encId === 147 ? Math.max(chapterCap, 29) : chapterCap;
+            for (const entry of entries) {
+              expect(
+                entry.maxLv,
+                `${chapter.id} ${item.zoneId} (${item.label}) enc-${encId} ${methodLabel} ${entry.species} Lv ${entry.maxLv} exceeds Cap ${effectiveCap}`,
+              ).toBeLessThanOrEqual(effectiveCap);
+            }
+          }
+        }
+      }
+    }
+    expect(checkedCards).toBeGreaterThanOrEqual(45);
+    expect(trilogyRouteNames.get(212)).toBe('Route 47 (Johto)');
+    expect(trilogyRouteNames.get(206)).toBe('Route 48 (Johto)');
+    expect(trilogyRouteNames.get(187)).toBe('Mt. Mortar 2F (Johto)');
+    expect(trilogyRouteNames.get(183)).toBe('Route 27 (Postgame)');
+    expect(trilogyRouteNames.get(184)).toBe('Route 26 (Postgame)');
+    expect(trilogyRouteNames.get(197)).toBe('Tohjo Falls (Postgame)');
+    expect(trilogyRouteNames.get(207)).toBe('Route 28 (Postgame)');
+  });
+
+  test('resolveActThreeZoneAnchor maps Johto warps (and active Act III Unova warps) to Act III chapters', () => {
+    expect(resolveActThreeZoneAnchor('zone-1024', 'v3-a3-4')).toBe('v3-a3-zone-1024');
+    expect(actThreeChapterForAnchor('v3-a3-zone-1024')).toBe('v3-a3-2');
+    expect(resolveActThreeZoneAnchor('zone-1062', 'v3-a3-2')).toBe('v3-a3-zone-1062');
+    expect(resolveActThreeZoneAnchor('zone-1061', 'v3-a3-2')).toBe('v3-a3-zone-1061');
+    expect(resolveActThreeZoneAnchor('zone-1042', 'v3-a3-2')).toBe('v3-a3-zone-1042');
+    expect(resolveActThreeZoneAnchor('zone-1024', 'ch-13')).toBe('v3-a3-zone-1024');
+    // Eastern Unova prologue zones remap when navigating inside Act III, while preserving Act II chapters.
+    expect(resolveActThreeZoneAnchor('zone-32', 'v3-a3-2')).toBe('v3-a3-zone-32');
+    expect(resolveActThreeZoneAnchor('zone-32', 'ch-3')).toBeUndefined();
+    expect(resolveActThreeZoneAnchor('zone-1178', 'v3-a3-5')).toBeUndefined();
+  });
+
+  test('TeamMemberCard name clicks preserve trainer encounter modal and all Act III boss slots exist in vol3-parties', () => {
+    const cardSrc = readFileSync(
+      resolve(import.meta.dirname, '../src/lib/components/guide/TeamMemberCard.svelte'),
+      'utf8',
+    );
+    expect(cardSrc).not.toMatch(/class="v2-mc-name"[^>]*data-dex=/u);
+    const parties = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../src/lib/vol3-parties.json'), 'utf8'),
+    ) as Record<string, { tid: number; lv: number }>;
+    const act3Bosses = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../src/lib/vol3-act3-bosses.json'), 'utf8'),
+    ) as ReadonlyArray<{
+      name: string;
+      tid: number;
+      chalTid?: number;
+      mons: ReadonlyArray<{ species: string }>;
+      challengeMons?: ReadonlyArray<{ species: string }>;
+    }>;
+    for (const boss of act3Bosses) {
+      for (let i = 0; i < boss.mons.length; i++) {
+        expect(parties[`${boss.tid}:${i}`], `${boss.name} normal slot ${boss.tid}:${i}`).toBeDefined();
+      }
+      if (boss.challengeMons) {
+        const chalTid = boss.chalTid ?? boss.tid;
+        for (let i = 0; i < boss.challengeMons.length; i++) {
+          expect(parties[`${chalTid}:${i}`], `${boss.name} challenge slot ${chalTid}:${i}`).toBeDefined();
+        }
+      }
+    }
+    for (const chapter of VOL3_ACT3_CHAPTERS) {
+      for (const item of chapter.items) {
+        if (item.kind === 'boss' && (item.data.kind === 'gym' || item.data.tid === 1207 || item.data.tid === 1249)) {
+          expect(item.meta.quote?.trim(), `${item.meta.displayName} missing quote`).toBeTruthy();
+          expect(item.meta.arenaBrief?.trim(), `${item.meta.displayName} missing arenaBrief`).toBeTruthy();
+          expect(item.meta.dossierLore?.trim(), `${item.meta.displayName} missing dossierLore`).toBeTruthy();
+        }
+      }
+    }
+  });
 });

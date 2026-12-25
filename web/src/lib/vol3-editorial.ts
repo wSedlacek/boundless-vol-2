@@ -490,10 +490,10 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
       {
         code: 'STAGE 4.4',
         location: 'Route 16 & Lostlorn Forest',
-        tag: 'SHRINE DETOUR',
-        title: 'Detour East for Tapu Lele Shrine and Lostlorn Recruits',
-        body: 'With four badges, walk east onto Route 16 and enter Lostlorn Forest. Not only does the grove hold Zorua, Impidimp, Roselia, Hattrem, and Poltchageist, but the clearing now hosts the Lv 35 Tapu Lele shrine. Grab TM95 Snarl from the backpacker before heading west to Route 5.',
-        reward: 'Tapu Lele Shrine (Lv 35), Rare Candy, Leaf Stone',
+        tag: 'SIDE DETOUR',
+        title: 'Detour East for Lostlorn Recruits & TM95 Snarl',
+        body: 'With four badges, walk east onto Route 16 and enter Lostlorn Forest. The grove holds Zorua, Impidimp, Roselia, Hattrem, and Poltchageist; grab TM95 Snarl from the backpacker before heading west to Route 5.',
+        reward: 'TM95 Snarl, Rare Candy, Leaf Stone',
       },
     ],
     events: [
@@ -519,7 +519,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         id: 'v3-ev-ancient-keystone',
         badge: 'DESERT RESORT · VOL. 3 MEGA ORIGIN',
         title: 'The Ancient Key Stone of Relic Castle',
-        body: 'Lenora and Professor Juniper have uncovered the Ancient Key Stone and Scolipite near Relic Castle. Visit them after beating Burgh. Your Mega Stones stay in the vault until you defeat Iris.',
+        body: 'Lenora and Professor Juniper have uncovered the Ancient Key Stone and Scolipite near Relic Castle. Visit them after beating Burgh. Your Mega Stones stay safely stored until your rosters reunite for Post Game.',
         reward: 'Key Stone + Scolipite',
       },
       {
@@ -593,11 +593,11 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
       {
         code: 'STAGE 5.4',
         machine: { key: 'hm02', area: 'Route 6 · Bianca' },
-        location: 'Cold Storage Freezer & Route 6',
-        tag: 'SHRINE + HM02',
-        title: 'Claim Articuno in Cold Storage, Beat Bianca, and Earn HM02 Fly',
-        body: 'Right after Badge 5, walk back inside Cold Storage’s freezer to encounter Lv 40 Articuno. Then exit west to Route 6 where Bianca challenges you (Lv 28-30) and hands over HM02 Fly! Check the Deerling Research Lab on Route 6 for free healing and a Shiny Stone before continuing to Chargestone Cave.',
-        reward: 'Articuno Shrine (Lv 40), HM02 Fly',
+        location: 'Route 6 Gate',
+        tag: 'HM02 FLY',
+        title: 'Beat Bianca on Route 6 and Earn HM02 Fly',
+        body: 'Exit west to Route 6 where Bianca challenges you (Lv 28-30) and hands over HM02 Fly! Check the Deerling Research Lab on Route 6 for free healing and a Shiny Stone before continuing to Chargestone Cave.',
+        reward: 'HM02 Fly, Shiny Stone',
       },
     ],
     events: [
@@ -622,9 +622,9 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
       {
         id: 'v3-ev-cold-storage',
         badge: 'COLD STORAGE · FREEZER',
-        title: 'Zinzolin’s Freezer Hideout & Post-Badge Articuno',
-        body: 'Clay wants Zinzolin in custody before he’ll take your challenge. Search the freezer, then ask the worker outside for TM55 Scald. Come back with five badges to find Lv 40 Articuno.',
-        reward: 'TM55 Scald, Articuno Static (Lv 40, Badge 5+)',
+        title: 'Zinzolin’s Freezer Hideout',
+        body: 'Clay wants Zinzolin in custody before he’ll take your challenge. Search the freezer, then ask the worker outside for TM55 Scald.',
+        reward: 'TM55 Scald',
       },
       {
         id: 'v3-ev-route6-bianca',
@@ -645,12 +645,9 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
       {
         id: 'v3-lm-cold-freezer',
         name: 'Cold Storage Freezer',
-        subtitle: 'Zinzolin’s Hideout & Articuno Shrine',
+        subtitle: 'Zinzolin’s Hideout',
         mapId: 'bw1_cold_storage_freezer',
-        notes: [
-          'Slide across the warehouse ice to flush out Zinzolin and unlock Driftveil Gym.',
-          'Return with 5 Badges to battle Lv 40 Articuno inside the frozen chamber.',
-        ],
+        notes: ['Slide across the warehouse ice to flush out Zinzolin and unlock Driftveil Gym.'],
       },
       {
         id: 'v3-lm-driftveil-gym',
@@ -694,14 +691,6 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         body: 'Catch Zebstrika in the grass on Route 7 before the battle. Launch through Mistralton Gym’s human cannons to reach Skyla’s runway. Her Cap Lv 40 team plays blistering Flying offense: Focus Sash Swoobat, Wacan Berry Swanna, Flying Gem Archeops, Rocky Helmet Skarmory, and Lv 41 Mega Aerodactyl (Tough Claws). Electric, Rock, and Ice attackers with sturdy physical bulk win you the Jet Badge, TM62 Acrobatics, and Aerodactylite.',
         reward: 'Jet Badge, TM62 Acrobatics, Aerodactylite',
       },
-      {
-        code: 'STAGE 6.4',
-        location: 'Chargestone B2F & Celestial Tower 1F',
-        tag: 'DUAL SHRINES',
-        title: 'Badge 6 Shrines: Zapdos & Spectrier',
-        body: 'Before climbing Twist Mountain, Fly back to two newly unlocked Badge 6 Shrines: Lv 44 Zapdos crackles in Chargestone Cave B2F, and Lv 45 Spectrier materializes inside Celestial Tower 1F.',
-        reward: 'Zapdos (Lv 44) & Spectrier (Lv 45) Shrines',
-      },
     ],
     events: [
       {
@@ -739,7 +728,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         id: 'v3-ev-celestial-bell',
         badge: 'CELESTIAL TOWER ROOF · SKYLA EVENT',
         title: 'Ringing the Tower Bell for Skyla',
-        body: 'Climb past Ghost trainers and wild Litwick/Mimikyu to meet Skyla on the roof. Ringing the bell completes her side quest, opens Mistralton Gym, and foreshadows the Lv 70 Jirachi Shrine that answers the same bell after you defeat Ghetsis.',
+        body: 'Climb past Ghost trainers and wild Litwick/Mimikyu to meet Skyla on the roof. Ringing the bell completes her side quest and opens Mistralton Gym.',
         reward: 'Opens Mistralton Gym',
       },
     ],
@@ -794,15 +783,15 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         tag: 'LEGEND AWAKENS',
         title: 'Climb Dragonspiral Tower, Then Descend Into Relic Castle',
         body: 'Immediately after earning the Freeze Badge, climb Dragonspiral Tower north of Icirrus (catching Axew, Dratini, Deino, Gabite, or Golett outside). Reach the 7F summit to witness N awaken Zekrom and vow to await you at the League. Fly back to Desert Resort and descend Relic Castle’s quicksand floors with Cheren and Alder to claim the Light Stone at Nacrene Museum.',
-        reward: 'Light Stone / Dark Stone, Moor of Icirrus Keldeo Shrine (Lv 46)',
+        reward: 'Light Stone / Dark Stone',
       },
       {
         code: 'STAGE 7.4',
         location: 'Route 8, Moor of Icirrus & Tubeline Bridge',
         tag: 'ROAD TO OPELUCID',
-        title: 'Claim Keldeo Shrine, Beat Bianca on Route 8, and Cross Tubeline',
-        body: 'With 7 Badges, detour north into Moor of Icirrus for the Lv 46 Keldeo Shrine and rare Goomy/Clodsire catches. Walk east onto Route 8 where Bianca awaits with a 5-Pokemon Lv 39-41 team, then confront Ghetsis on Tubeline Bridge to open Route 9 and Opelucid City.',
-        reward: 'Keldeo Shrine (Lv 46), TM36 Sludge Bomb, TM42 Facade',
+        title: 'Scout Moor of Icirrus, Beat Bianca on Route 8, and Cross Tubeline',
+        body: 'Detour north into Moor of Icirrus for rare Goomy and Clodsire catches (note the marsh shrine for Lv 46 Keldeo activates later once Cobalion, Virizion, and Terrakion are all caught). Walk east onto Route 8 where Bianca awaits with a 5-Pokemon Lv 39-41 team, then confront Ghetsis on Tubeline Bridge to open Route 9 and Opelucid City.',
+        reward: 'TM36 Sludge Bomb, TM42 Facade',
       },
     ],
     events: [
@@ -875,9 +864,9 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
       },
       {
         id: 'v3-ev-keldeo-moor',
-        badge: 'MOOR OF ICIRRUS · BADGE 7 SHRINE',
+        badge: 'MOOR OF ICIRRUS · SWORDS OF JUSTICE SHRINE',
         title: 'Swords of Justice Shrine: Keldeo',
-        body: 'Step into the northern marsh of Moor of Icirrus once you hold the Freeze Badge to encounter Lv 46 Keldeo. Its Secret Sword coverage shreds both Brycen rematches and the upcoming Opelucid/League gauntlet.',
+        body: 'Once you have caught all three Swords of Justice (Cobalion in Mistralton Cave, Virizion in Rumination Field, and Terrakion in Victory Road), return to the northern marsh of Moor of Icirrus to encounter Lv 46 Keldeo.',
         reward: 'Static Keldeo (Lv 46)',
       },
     ],
@@ -922,17 +911,17 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         code: 'STAGE 8.2',
         location: 'Route 10',
         tag: 'BADGE GATES',
-        title: 'Walk Autumn Route 10, Beat Cheren, and Claim Ogerpon',
-        body: 'Head north onto Route 10. Cheren delivers his final main-story rival duel (Lv 45-47 five-Pokemon team) and hands over Max Revives before you pass through all eight Badge Gates. Explore the grassy eastern clearing for the Lv 48 Ogerpon Shrine before entering Victory Road.',
-        reward: 'Ogerpon Shrine (Lv 48), Dusk Stone, Badge Gate Walk',
+        title: 'Walk Autumn Route 10 & Defeat Cheren',
+        body: 'Head north onto Route 10. Cheren delivers his final main-story rival duel (Lv 45-47 five-Pokemon team) and hands over Max Revives before you pass through all eight Badge Gates toward Victory Road.',
+        reward: 'Max Revives, Dusk Stone, Badge Gate Walk',
       },
       {
         code: 'STAGE 8.3',
         location: 'Victory Road',
         tag: 'FINAL ASCENT',
         title: 'Slide Down Victory Road’s Cliffs & Visit Terrakion',
-        body: 'Climb the cliffs of Victory Road, grabbing TM02 Dragon Claw, TM12 Taunt, TM93 Wild Charge, and late-game pseudo-legendaries like Gabite, Zweilous, Metang, Pupitar, and Corviknight. Optional detour: push the Strength boulder on the western middle floor to reach Trial Chamber for Lv 48 Terrakion before arriving at the Pokemon League.',
-        reward: 'TM02 Dragon Claw, TM93 Wild Charge, Terrakion (Lv 48)',
+        body: 'Climb the cliffs of Victory Road, grabbing TM02 Dragon Claw, TM12 Taunt, TM93 Wild Charge, and late-game pseudo-legendaries like Gabite, Zweilous, Metang, Pupitar, and Corviknight. Optional detour: push the Strength boulder on the western middle floor to reach Trial Chamber for Lv 48 Terrakion. Once Cobalion, Virizion, and Terrakion are all caught, you can also return to Moor of Icirrus for Lv 46 Keldeo.',
+        reward: 'TM02 Dragon Claw, TM93 Wild Charge, Terrakion (Lv 48), Keldeo (Lv 46)',
       },
       {
         code: 'STAGE 8.4',
@@ -995,9 +984,9 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
       {
         id: 'v3-ev-route10-ogerpon',
         badge: 'ROUTE 10 · BADGE GATES',
-        title: 'The Eight Badge Gates & Ogerpon Shrine',
+        title: 'The Eight Badge Gates',
         body: 'Each guard checks a different badge. Listen for a new instrument as you pass through each gate. A rockslide closes this road two years later.',
-        reward: 'Ogerpon (Lv 48 Static)',
+        reward: 'Opens Victory Road',
       },
       {
         id: 'v3-ev-ns-castle-climax',
@@ -1055,10 +1044,10 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
     stages: [
       {
         code: 'STAGE 9.1',
-        location: 'Nuvema Town & Routes 11–15',
-        tag: 'AFTER THE REUNION',
+        location: 'Nuvema Town & Routes 11 to 15',
+        tag: 'TWO YEARS EARLIER',
         title: 'Take the road east of Opelucid City',
-        body: 'Start at Hilbert’s house in Nuvema Town. Looker gives you the Super Rod and asks for help finding the Seven Sages. Travel to Opelucid City, leave by the east gate and cross Village Bridge. Continue through Lacunosa Town to Undella Town, where Cynthia is staying at the villa. Route 14 leads to Abundant Shrine for TM35 Flamethrower and TM92 Trick Room. Finish at Marvelous Bridge.',
+        body: 'Once the Johto convergence ends at Accumula Plaza, choosing Continue reloads you in Hilbert’s bedroom in Nuvema Town with all three teams, full PC storage from every act, and every era unlocked. Head downstairs so Looker can give you the Super Rod and ask for help finding the Seven Sages. Travel to Opelucid City, leave by the east gate and cross Village Bridge. Continue through Lacunosa Town to Undella Town, where Cynthia is staying at the villa. Route 14 leads to Abundant Shrine for TM35 Flamethrower and TM92 Trick Room. Finish at Marvelous Bridge.',
         reward: 'Super Rod (Looker), HM06 Dive (Undella Town), TM35 Flamethrower, TM92 Trick Room',
       },
       {
@@ -1074,7 +1063,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Pokémon League',
         tag: 'CAP LV 75',
         title: 'Face the full Elite Four and Champion Alder',
-        body: 'Cheren is waiting on Victory Road with a Lv 66–68 team. Then challenge the League. Each Elite Four member now has six Pokémon at Lv 72–74, and Alder’s team reaches Lv 76. The game saves after the Hall of Fame and restarts. Choose Continue to wake up in Hilbert’s bedroom, then battle Bianca in Professor Juniper’s lab.',
+        body: 'Cheren is waiting on Victory Road with a Lv 66 to 68 team. Then challenge the League. Each Elite Four member now has six Pokémon at Lv 72 to 74, and Alder’s team reaches Lv 76. The game saves after the Hall of Fame and restarts. Choose Continue to wake up in Hilbert’s bedroom, then battle Bianca in Professor Juniper’s lab.',
         reward: 'Hall of Fame',
       },
     ],

@@ -129,8 +129,8 @@
         "species": 322,
         "species_name": "Numel",
         "level": 13,
-        "item": 155,
-        "item_name": "Oran Berry",
+        "item": 249,
+        "item_name": "Charcoal",
         "moves": [
           52,
           341,
@@ -194,7 +194,7 @@
             "Protect"
           ],
           "iv_byte": 130,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 511,
@@ -222,8 +222,8 @@
         "species": 546,
         "species_name": "Cottonee",
         "level": 13,
-        "item": 155,
-        "item_name": "Oran Berry",
+        "item": 239,
+        "item_name": "Miracle Seed",
         "moves": [
           72,
           78,
@@ -287,7 +287,7 @@
             "Round"
           ],
           "iv_byte": 130,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 515,
@@ -315,8 +315,8 @@
         "species": 278,
         "species_name": "Wingull",
         "level": 13,
-        "item": 155,
-        "item_name": "Oran Berry",
+        "item": 243,
+        "item_name": "Mystic Water",
         "moves": [
           55,
           17,
@@ -408,8 +408,8 @@
         "species": 585,
         "species_name": "Deerling",
         "level": 19,
-        "item": 155,
-        "item_name": "Oran Berry",
+        "item": 251,
+        "item_name": "Silk Scarf",
         "moves": [
           24,
           73,
@@ -423,7 +423,7 @@
           "Take Down"
         ],
         "iv_byte": 210,
-        "ability_slot": 1
+        "ability_slot": 2
       }
     },
     {
@@ -455,25 +455,25 @@
           "ability_slot": 1
         },
         {
-          "species": 541,
-          "species_name": "Swadloon",
+          "species": 722,
+          "species_name": "Ribombee",
           "level": 24,
-          "item": 538,
-          "item_name": "Eviolite",
+          "item": 275,
+          "item_name": "Focus Sash",
           "moves": [
-            81,
-            75,
+            676,
+            577,
             522,
-            182
+            78
           ],
           "move_names": [
-            "String Shot",
-            "Razor Leaf",
+            "Pollen Puff",
+            "Draining Kiss",
             "Struggle Bug",
-            "Protect"
+            "Stun Spore"
           ],
-          "iv_byte": 170,
-          "ability_slot": 3
+          "iv_byte": 175,
+          "ability_slot": 1
         },
         {
           "species": 542,
@@ -494,7 +494,7 @@
             "Swords Dance"
           ],
           "iv_byte": 185,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 545,
@@ -569,22 +569,22 @@
           "ability_slot": 3
         },
         {
-          "species": 479,
-          "species_name": "Rotom",
+          "species": 830,
+          "species_name": "Toxtricity",
           "level": 29,
           "item": 158,
           "item_name": "Sitrus Berry",
           "moves": [
-            435,
-            506,
-            261,
-            109
+            786,
+            188,
+            521,
+            555
           ],
           "move_names": [
-            "Discharge",
-            "Hex",
-            "Will-O-Wisp",
-            "Confuse Ray"
+            "Overdrive",
+            "Sludge Bomb",
+            "Volt Switch",
+            "Snarl"
           ],
           "iv_byte": 195,
           "ability_slot": 1
@@ -683,25 +683,25 @@
           "ability_slot": 1
         },
         {
-          "species": 536,
-          "species_name": "Palpitoad",
+          "species": 754,
+          "species_name": "Mudsdale",
           "level": 34,
-          "item": 187,
-          "item_name": "Rindo Berry",
+          "item": 158,
+          "item_name": "Sitrus Berry",
           "moves": [
-            503,
-            414,
-            482,
-            182
+            667,
+            776,
+            484,
+            157
           ],
           "move_names": [
-            "Scald",
-            "Earth Power",
-            "Sludge Wave",
-            "Protect"
+            "High Horsepower",
+            "Body Press",
+            "Heavy Slam",
+            "Rock Slide"
           ],
-          "iv_byte": 200,
-          "ability_slot": 3
+          "iv_byte": 205,
+          "ability_slot": 1
         },
         {
           "species": 344,
@@ -743,7 +743,7 @@
             "Swords Dance"
           ],
           "iv_byte": 215,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 323,
@@ -818,25 +818,25 @@
           "ability_slot": 3
         },
         {
-          "species": 581,
-          "species_name": "Swanna",
+          "species": 715,
+          "species_name": "Talonflame",
           "level": 39,
-          "item": 186,
-          "item_name": "Wacan Berry",
+          "item": 195,
+          "item_name": "Charti Berry",
           "moves": [
-            503,
-            542,
-            58,
+            512,
+            488,
+            369,
             355
           ],
           "move_names": [
-            "Scald",
-            "Hurricane",
-            "Ice Beam",
+            "Acrobatics",
+            "Flame Charge",
+            "U-turn",
             "Roost"
           ],
-          "iv_byte": 210,
-          "ability_slot": 3
+          "iv_byte": 215,
+          "ability_slot": 1
         },
         {
           "species": 567,
@@ -857,7 +857,7 @@
             "Crunch"
           ],
           "iv_byte": 215,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 227,
@@ -899,7 +899,7 @@
             "Fire Fang"
           ],
           "iv_byte": 230,
-          "ability_slot": 1
+          "ability_slot": 2
         }
       ],
       "challenge_addition": {
@@ -950,28 +950,28 @@
             "Mirror Coat"
           ],
           "iv_byte": 215,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
-          "species": 615,
-          "species_name": "Cryogonal",
+          "species": 955,
+          "species_name": "Cetitan",
           "level": 43,
-          "item": 269,
-          "item_name": "Light Clay",
+          "item": 158,
+          "item_name": "Sitrus Berry",
           "moves": [
-            573,
-            430,
-            115,
-            105
+            861,
+            710,
+            89,
+            420
           ],
           "move_names": [
-            "Freeze-Dry",
-            "Flash Cannon",
-            "Reflect",
-            "Recover"
+            "Ice Spinner",
+            "Liquidation",
+            "Earthquake",
+            "Ice Shard"
           ],
-          "iv_byte": 220,
-          "ability_slot": 1
+          "iv_byte": 225,
+          "ability_slot": 2
         },
         {
           "species": 461,
@@ -998,8 +998,8 @@
           "species": 614,
           "species_name": "Beartic",
           "level": 44,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 246,
+          "item_name": "NeverMeltIce",
           "moves": [
             556,
             276,
@@ -1109,25 +1109,25 @@
           "ability_slot": 1
         },
         {
-          "species": 230,
-          "species_name": "Kingdra",
+          "species": 1020,
+          "species_name": "Archaludon",
           "level": 47,
-          "item": 232,
-          "item_name": "Scope Lens",
+          "item": 813,
+          "item_name": "Assault Vest",
           "moves": [
-            57,
+            430,
             406,
-            58,
-            116
+            776,
+            85
           ],
           "move_names": [
-            "Surf",
+            "Flash Cannon",
             "Dragon Pulse",
-            "Ice Beam",
-            "Focus Energy"
+            "Body Press",
+            "Thunderbolt"
           ],
           "iv_byte": 230,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 635,
@@ -1244,22 +1244,22 @@
           "ability_slot": 1
         },
         {
-          "species": 330,
-          "species_name": "Flygon",
+          "species": 876,
+          "species_name": "Goodra",
           "level": 47,
-          "item": 270,
-          "item_name": "Life Orb",
+          "item": 813,
+          "item_name": "Assault Vest",
           "moves": [
-            89,
-            337,
-            369,
-            157
+            406,
+            53,
+            85,
+            188
           ],
           "move_names": [
-            "Earthquake",
-            "Dragon Claw",
-            "U-turn",
-            "Rock Slide"
+            "Dragon Pulse",
+            "Flamethrower",
+            "Thunderbolt",
+            "Sludge Bomb"
           ],
           "iv_byte": 230,
           "ability_slot": 1
@@ -1379,25 +1379,25 @@
           "ability_slot": 1
         },
         {
-          "species": 426,
-          "species_name": "Drifblim",
+          "species": 833,
+          "species_name": "Ceruledge",
           "level": 55,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 275,
+          "item_name": "Focus Sash",
           "moves": [
-            347,
-            247,
-            403,
-            261
+            891,
+            421,
+            370,
+            425
           ],
           "move_names": [
-            "Calm Mind",
-            "Shadow Ball",
-            "Air Slash",
-            "Will-O-Wisp"
+            "Bitter Blade",
+            "Shadow Claw",
+            "Close Combat",
+            "Shadow Sneak"
           ],
-          "iv_byte": 240,
-          "ability_slot": 2
+          "iv_byte": 245,
+          "ability_slot": 1
         },
         {
           "species": 609,
@@ -1535,22 +1535,22 @@
           "ability_slot": 1
         },
         {
-          "species": 625,
-          "species_name": "Bisharp",
+          "species": 954,
+          "species_name": "Kingambit",
           "level": 55,
           "item": 270,
           "item_name": "Life Orb",
           "moves": [
             14,
+            869,
             389,
-            442,
-            67
+            442
           ],
           "move_names": [
             "Swords Dance",
+            "Kowtow Cleave",
             "Sucker Punch",
-            "Iron Head",
-            "Low Kick"
+            "Iron Head"
           ],
           "iv_byte": 245,
           "ability_slot": 1
@@ -1628,24 +1628,24 @@
           "ability_slot": 1
         },
         {
-          "species": 539,
-          "species_name": "Sawk",
+          "species": 1010,
+          "species_name": "Annihilape",
           "level": 54,
-          "item": 275,
-          "item_name": "Focus Sash",
+          "item": 540,
+          "item_name": "Rocky Helmet",
           "moves": [
-            370,
-            444,
-            398,
-            282
+            339,
+            889,
+            409,
+            269
           ],
           "move_names": [
-            "Close Combat",
-            "Stone Edge",
-            "Poison Jab",
-            "Knock Off"
+            "Bulk Up",
+            "Rage Fist",
+            "Drain Punch",
+            "Taunt"
           ],
-          "iv_byte": 240,
+          "iv_byte": 245,
           "ability_slot": 1
         },
         {
@@ -1805,25 +1805,25 @@
           "ability_slot": 2
         },
         {
-          "species": 576,
-          "species_name": "Gothitelle",
+          "species": 842,
+          "species_name": "Hatterene",
           "level": 55,
-          "item": 297,
-          "item_name": "Choice Specs",
+          "item": 267,
+          "item_name": "Wise Glasses",
           "moves": [
-            94,
-            85,
-            412,
-            247
+            347,
+            473,
+            605,
+            595
           ],
           "move_names": [
-            "Psychic",
-            "Thunderbolt",
-            "Energy Ball",
-            "Shadow Ball"
+            "Calm Mind",
+            "Psyshock",
+            "Dazzling Gleam",
+            "Mystical Fire"
           ],
           "iv_byte": 245,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 531,
@@ -1895,7 +1895,7 @@
             "Aqua Jet"
           ],
           "iv_byte": 250,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 567,
@@ -1916,7 +1916,7 @@
             "U-turn"
           ],
           "iv_byte": 250,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 584,
@@ -2030,7 +2030,7 @@
             "Aqua Jet"
           ],
           "iv_byte": 250,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 567,
@@ -2051,7 +2051,7 @@
             "U-turn"
           ],
           "iv_byte": 250,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 584,
@@ -2168,22 +2168,22 @@
           "ability_slot": 1
         },
         {
-          "species": 626,
-          "species_name": "Bouffalant",
+          "species": 1011,
+          "species_name": "Ursaluna",
           "level": 57,
-          "item": 220,
-          "item_name": "Choice Band",
+          "item": 273,
+          "item_name": "Flame Orb",
           "moves": [
-            543,
-            89,
-            528,
-            224
+            838,
+            263,
+            409,
+            182
           ],
           "move_names": [
-            "Head Charge",
-            "Earthquake",
-            "Wild Charge",
-            "Megahorn"
+            "Headlong Rush",
+            "Facade",
+            "Drain Punch",
+            "Protect"
           ],
           "iv_byte": 255,
           "ability_slot": 1
@@ -2210,22 +2210,22 @@
           "ability_slot": 3
         },
         {
-          "species": 625,
-          "species_name": "Bisharp",
+          "species": 954,
+          "species_name": "Kingambit",
           "level": 58,
           "item": 275,
           "item_name": "Focus Sash",
           "moves": [
             14,
+            869,
             389,
-            442,
-            67
+            442
           ],
           "move_names": [
             "Swords Dance",
+            "Kowtow Cleave",
             "Sucker Punch",
-            "Iron Head",
-            "Low Kick"
+            "Iron Head"
           ],
           "iv_byte": 255,
           "ability_slot": 1
@@ -2342,28 +2342,28 @@
             "Spikes"
           ],
           "iv_byte": 255,
-          "ability_slot": 3
+          "ability_slot": 1
         },
         {
-          "species": 426,
-          "species_name": "Drifblim",
+          "species": 833,
+          "species_name": "Ceruledge",
           "level": 73,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 270,
+          "item_name": "Life Orb",
           "moves": [
-            347,
-            247,
-            403,
-            261
+            891,
+            421,
+            370,
+            425
           ],
           "move_names": [
-            "Calm Mind",
-            "Shadow Ball",
-            "Air Slash",
-            "Will-O-Wisp"
+            "Bitter Blade",
+            "Shadow Claw",
+            "Close Combat",
+            "Shadow Sneak"
           ],
           "iv_byte": 255,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 609,
@@ -2459,22 +2459,22 @@
           "ability_slot": 1
         },
         {
-          "species": 539,
-          "species_name": "Sawk",
+          "species": 1010,
+          "species_name": "Annihilape",
           "level": 73,
-          "item": 220,
-          "item_name": "Choice Band",
+          "item": 540,
+          "item_name": "Rocky Helmet",
           "moves": [
-            370,
-            444,
-            398,
-            282
+            339,
+            889,
+            409,
+            269
           ],
           "move_names": [
-            "Close Combat",
-            "Stone Edge",
-            "Poison Jab",
-            "Knock Off"
+            "Bulk Up",
+            "Rage Fist",
+            "Drain Punch",
+            "Taunt"
           ],
           "iv_byte": 255,
           "ability_slot": 1
@@ -2594,25 +2594,25 @@
           "ability_slot": 3
         },
         {
-          "species": 452,
-          "species_name": "Drapion",
+          "species": 856,
+          "species_name": "Grimmsnarl",
           "level": 73,
-          "item": 232,
-          "item_name": "Scope Lens",
+          "item": 269,
+          "item_name": "Light Clay",
           "moves": [
-            440,
-            400,
-            89,
-            14
+            789,
+            389,
+            115,
+            113
           ],
           "move_names": [
-            "Cross Poison",
-            "Night Slash",
-            "Earthquake",
-            "Swords Dance"
+            "Spirit Break",
+            "Sucker Punch",
+            "Reflect",
+            "Light Screen"
           ],
           "iv_byte": 255,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 553,
@@ -2636,22 +2636,22 @@
           "ability_slot": 1
         },
         {
-          "species": 625,
-          "species_name": "Bisharp",
+          "species": 954,
+          "species_name": "Kingambit",
           "level": 73,
           "item": 270,
           "item_name": "Life Orb",
           "moves": [
             14,
+            869,
             389,
-            442,
-            67
+            442
           ],
           "move_names": [
             "Swords Dance",
+            "Kowtow Cleave",
             "Sucker Punch",
-            "Iron Head",
-            "Low Kick"
+            "Iron Head"
           ],
           "iv_byte": 255,
           "ability_slot": 1
@@ -2729,22 +2729,22 @@
           "ability_slot": 2
         },
         {
-          "species": 437,
-          "species_name": "Bronzong",
+          "species": 832,
+          "species_name": "Armarouge",
           "level": 73,
-          "item": 269,
-          "item_name": "Light Clay",
+          "item": 275,
+          "item_name": "Focus Sash",
           "moves": [
-            446,
-            360,
-            89,
-            115
+            890,
+            473,
+            412,
+            347
           ],
           "move_names": [
-            "Stealth Rock",
-            "Gyro Ball",
-            "Earthquake",
-            "Reflect"
+            "Armor Cannon",
+            "Psyshock",
+            "Energy Ball",
+            "Calm Mind"
           ],
           "iv_byte": 255,
           "ability_slot": 1
@@ -2864,22 +2864,22 @@
           "ability_slot": 1
         },
         {
-          "species": 621,
-          "species_name": "Druddigon",
+          "species": 1005,
+          "species_name": "Baxcalibur",
           "level": 75,
-          "item": 540,
-          "item_name": "Rocky Helmet",
+          "item": 246,
+          "item_name": "NeverMeltIce",
           "moves": [
-            200,
+            556,
+            862,
             89,
-            389,
-            137
+            420
           ],
           "move_names": [
-            "Outrage",
+            "Icicle Crash",
+            "Glaive Rush",
             "Earthquake",
-            "Sucker Punch",
-            "Glare"
+            "Ice Shard"
           ],
           "iv_byte": 255,
           "ability_slot": 1
@@ -3080,7 +3080,7 @@
             "Stone Edge"
           ],
           "iv_byte": 255,
-          "ability_slot": 3
+          "ability_slot": 1
         }
       ]
     },
@@ -3158,8 +3158,8 @@
           "species": 512,
           "species_name": "Simisage",
           "level": 75,
-          "item": 275,
-          "item_name": "Focus Sash",
+          "item": 556,
+          "item_name": "Flying Gem",
           "moves": [
             437,
             276,
@@ -3294,14 +3294,14 @@
             "Round"
           ],
           "iv_byte": 135,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 532,
           "species_name": "Timburr",
           "level": 16,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 241,
+          "item_name": "Black Belt",
           "moves": [
             67,
             88,
@@ -3534,8 +3534,8 @@
           "species": 510,
           "species_name": "Liepard",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 240,
+          "item_name": "BlackGlasses",
           "moves": [
             252,
             228,
@@ -3626,8 +3626,8 @@
           "species": 510,
           "species_name": "Liepard",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 240,
+          "item_name": "BlackGlasses",
           "moves": [
             252,
             228,
@@ -3718,8 +3718,8 @@
           "species": 510,
           "species_name": "Liepard",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 240,
+          "item_name": "BlackGlasses",
           "moves": [
             252,
             228,
@@ -4707,13 +4707,13 @@
             437,
             276,
             157,
-            512
+            242
           ],
           "move_names": [
             "Leaf Storm",
             "Superpower",
             "Rock Slide",
-            "Acrobatics"
+            "Crunch"
           ],
           "iv_byte": 250,
           "ability_slot": 3
@@ -5124,8 +5124,8 @@
           "species": 502,
           "species_name": "Dewott",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 243,
+          "item_name": "Mystic Water",
           "moves": [
             352,
             279,
@@ -5195,19 +5195,19 @@
           "species": 496,
           "species_name": "Servine",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 239,
+          "item_name": "Miracle Seed",
           "moves": [
             536,
             72,
             73,
-            489
+            74
           ],
           "move_names": [
             "Leaf Tornado",
             "Mega Drain",
             "Leech Seed",
-            "Coil"
+            "Growth"
           ],
           "iv_byte": 160,
           "ability_slot": 3
@@ -5266,8 +5266,8 @@
           "species": 499,
           "species_name": "Pignite",
           "level": 20,
-          "item": 155,
-          "item_name": "Oran Berry",
+          "item": 249,
+          "item_name": "Charcoal",
           "moves": [
             488,
             292,
@@ -5342,13 +5342,13 @@
           "moves": [
             252,
             409,
-            512,
+            157,
             369
           ],
           "move_names": [
             "Fake Out",
             "Drain Punch",
-            "Acrobatics",
+            "Rock Slide",
             "U-turn"
           ],
           "iv_byte": 190,
@@ -5358,8 +5358,8 @@
           "species": 502,
           "species_name": "Dewott",
           "level": 30,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 243,
+          "item_name": "Mystic Water",
           "moves": [
             503,
             58,
@@ -5434,13 +5434,13 @@
           "moves": [
             252,
             409,
-            512,
+            157,
             369
           ],
           "move_names": [
             "Fake Out",
             "Drain Punch",
-            "Acrobatics",
+            "Rock Slide",
             "U-turn"
           ],
           "iv_byte": 190,
@@ -5450,8 +5450,8 @@
           "species": 496,
           "species_name": "Servine",
           "level": 30,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 239,
+          "item_name": "Miracle Seed",
           "moves": [
             202,
             348,
@@ -5526,13 +5526,13 @@
           "moves": [
             252,
             409,
-            512,
+            157,
             369
           ],
           "move_names": [
             "Fake Out",
             "Drain Punch",
-            "Acrobatics",
+            "Rock Slide",
             "U-turn"
           ],
           "iv_byte": 190,
@@ -5542,8 +5542,8 @@
           "species": 499,
           "species_name": "Pignite",
           "level": 30,
-          "item": 158,
-          "item_name": "Sitrus Berry",
+          "item": 249,
+          "item_name": "Charcoal",
           "moves": [
             53,
             280,
@@ -5910,8 +5910,8 @@
           "species": 508,
           "species_name": "Stoutland",
           "level": 64,
-          "item": 234,
-          "item_name": "Leftovers",
+          "item": 251,
+          "item_name": "Silk Scarf",
           "moves": [
             216,
             242,
@@ -6044,8 +6044,8 @@
           "species": 508,
           "species_name": "Stoutland",
           "level": 64,
-          "item": 234,
-          "item_name": "Leftovers",
+          "item": 251,
+          "item_name": "Silk Scarf",
           "moves": [
             216,
             242,
@@ -6178,8 +6178,8 @@
           "species": 508,
           "species_name": "Stoutland",
           "level": 64,
-          "item": 234,
-          "item_name": "Leftovers",
+          "item": 251,
+          "item_name": "Silk Scarf",
           "moves": [
             216,
             242,

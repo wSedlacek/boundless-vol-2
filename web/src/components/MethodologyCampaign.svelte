@@ -21,7 +21,7 @@
       key: 'vol3',
       label: 'Vol. III · 3-Act curve',
       caption:
-        'Vol. III adds Act I (Black 1 Unova, Lv 15 to 58) ahead of Vol. II’s two-year timeskip. Defeating N and Ghetsis seals your Act I roster in the Legacy Vault so Act II starts fresh at Lv 5 for Cheren (13) through Iris (62), then reunites both teams for Johto (66 to 95).',
+        'Vol. III runs all three main stories back-to-back: Act I (BW1 Unova, 15 to 58, storing Hilbert’s team safely across the timeskip), Act II (BW2 Unova, 13 to 57 through Giant Chasm’s Fracture, temporarily locking Rosa’s team away), and Act III (fresh-start Eastern Unova Prologue at 18 and Mainland-first Johto from Morty 24 through Clair 59 and Return #1 at 62), before unlocking Post Game (Iris 67, Alder 75, Lance 86, and Red 95).',
     },
   ] as const;
 
@@ -29,10 +29,37 @@
 
   const stops = data.campaign;
   const act1Stops = data.vol3.act1Campaign;
-  const trilogyStops = [
-    ...act1Stops.map((s) => ({ ...s, dynamic: false, pinnacle: s.name === 'N & Ghetsis' })),
-    ...stops.map((s) => ({ name: s.name, cap: s.cap, region: s.region, dynamic: s.dynamic, pinnacle: s.pinnacle })),
+  const act2TriStops = stops
+    .slice(0, 9)
+    .map((s) => ({ name: s.name, cap: s.cap, act: 'act2' as const, pinnacle: s.name === 'Ghetsis' }));
+  const act3TriStops = [
+    { name: 'Prologue', cap: 18, act: 'act3' as const, pinnacle: false },
+    { name: 'Morty', cap: 24, act: 'act3' as const, pinnacle: false },
+    { name: 'Chuck', cap: 29, act: 'act3' as const, pinnacle: false },
+    { name: 'Jasmine', cap: 34, act: 'act3' as const, pinnacle: false },
+    { name: 'Falkner', cap: 39, act: 'act3' as const, pinnacle: false },
+    { name: 'Bugsy', cap: 44, act: 'act3' as const, pinnacle: false },
+    { name: 'Whitney', cap: 49, act: 'act3' as const, pinnacle: false },
+    { name: 'Pryce', cap: 54, act: 'act3' as const, pinnacle: false },
+    { name: 'Clair', cap: 59, act: 'act3' as const, pinnacle: false },
+    { name: 'Return #1', cap: 62, act: 'act3' as const, pinnacle: true },
   ];
+  const postgameTriStops = [
+    { name: 'Iris', cap: 67, act: 'postgame' as const, pinnacle: false },
+    { name: 'Alder', cap: 75, act: 'postgame' as const, pinnacle: false },
+    { name: 'Johto VR', cap: 82, act: 'postgame' as const, pinnacle: false },
+    { name: 'Lance', cap: 86, act: 'postgame' as const, pinnacle: true },
+    { name: 'Red', cap: 95, act: 'postgame' as const, pinnacle: true },
+  ];
+  const trilogyStops = [
+    ...act1Stops.map((s) => ({ name: s.name, cap: s.cap, act: 'act1' as const, pinnacle: s.name === 'N & Ghetsis' })),
+    ...act2TriStops,
+    ...act3TriStops,
+    ...postgameTriStops,
+  ];
+  const triAct2Offset = act1Stops.length;
+  const triAct3Offset = triAct2Offset + act2TriStops.length;
+  const triPostOffset = triAct3Offset + act3TriStops.length;
   const chartW = 760;
   const chartH = 306;
   const padL = 48;
@@ -54,14 +81,18 @@
     .join(' ');
   const levelArea = `${levelPath} L ${xPos(stops.length - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${xPos(0).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
 
-  const act1TriPath = act1Stops
-    .map((s, i) => `${i === 0 ? 'M' : 'L'} ${xTri(i).toFixed(1)} ${yLevel(s.cap).toFixed(1)}`)
-    .join(' ');
-  const act1TriArea = `${act1TriPath} L ${xTri(act1Stops.length - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${xTri(0).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
-  const act23TriPath = stops
-    .map((s, i) => `${i === 0 ? 'M' : 'L'} ${xTri(act1Stops.length + i).toFixed(1)} ${yLevel(s.cap).toFixed(1)}`)
-    .join(' ');
-  const act23TriArea = `${act23TriPath} L ${xTri(trilogyStops.length - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${xTri(act1Stops.length).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+  const triSegment = (start: number, count: number) => {
+    const path = trilogyStops
+      .slice(start, start + count)
+      .map((s, i) => `${i === 0 ? 'M' : 'L'} ${xTri(start + i).toFixed(1)} ${yLevel(s.cap).toFixed(1)}`)
+      .join(' ');
+    const area = `${path} L ${xTri(start + count - 1).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${xTri(start).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+    return { path, area };
+  };
+  const act1Tri = triSegment(0, act1Stops.length);
+  const act2Tri = triSegment(triAct2Offset, act2TriStops.length);
+  const act3Tri = triSegment(triAct3Offset, act3TriStops.length);
+  const postgameTri = triSegment(triPostOffset, postgameTriStops.length);
 
   const evPath = (key: 'easyEv' | 'normalEv' | 'challengeEv') =>
     stops.map((s, i) => `${i === 0 ? 'M' : 'L'} ${xPos(i).toFixed(1)} ${yEv(s[key]).toFixed(1)}`).join(' ');
@@ -71,7 +102,7 @@
   const johtoStart = stops.findIndex((s) => s.region === 'Johto');
 
   const labeledStops = new Set(['Cheren', 'Burgh', 'Clay', 'Drayden', 'Iris', 'Chuck', 'Act II #3', 'Lance', 'Red']);
-  const triLabeled = new Set([0, 4, 7, 9, 10, 14, 19, 20, 24, 28]);
+  const triLabeled = new Set([0, 9, 10, 18, 19, 24, 28, 29, 32, 33]);
 
   const modes = [
     {
@@ -335,80 +366,105 @@
           viewBox="0 0 {chartW} {chartH}"
           class="h-auto w-full min-w-[560px]"
           role="img"
-          aria-label="Vol. III 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, Legacy Vault timeskip reset, Act II Black 2 Unova from Cheren at 13 to Iris at 62, and Act III Johto from Chuck at 66 to Red at 95."
+          aria-label="Vol. III 24-badge three-act level cap curve: Act I Black 1 Unova from Striaton at level 15 to N and Ghetsis at 58, timeskip fresh start, Act II Black 2 Unova from Cheren at 13 to Giant Chasm at 57, Act III Johto from Prologue at 18 and Morty at 24 to Return #1 at 62, and Post Game from Iris at 67 to Red at 95."
         >
           {@render gridlines([0, 20, 40, 60, 80, 100], yLevel)}
 
-          <!-- Dynamic Johto band -->
-          <rect
-            x={xTri(act1Stops.length + act2Start) - 8}
-            y={padT}
-            width={xTri(act1Stops.length + act2End) - xTri(act1Stops.length + act2Start) + 16}
-            height={plotH}
-            rx="4"
-            fill="#f59e0b1c"
-            stroke="#f59e0b66"
-            stroke-dasharray="4 3"
-          />
-
-          <!-- Act I / Act II Timeskip Vault divider -->
+          <!-- Act I / Act II Timeskip divider -->
           <line
-            x1={(xTri(act1Stops.length - 1) + xTri(act1Stops.length)) / 2}
+            x1={(xTri(triAct2Offset - 1) + xTri(triAct2Offset)) / 2}
             y1={padT - 12}
-            x2={(xTri(act1Stops.length - 1) + xTri(act1Stops.length)) / 2}
+            x2={(xTri(triAct2Offset - 1) + xTri(triAct2Offset)) / 2}
             y2={padT + plotH}
             stroke="var(--violet-border)"
             stroke-width="1.5"
             stroke-dasharray="4 3"
           />
-          <!-- Act II / Act III Johto Vault Reunion divider -->
+          <!-- Act II / Act III Fracture divider -->
           <line
-            x1={(xTri(act1Stops.length + johtoStart - 1) + xTri(act1Stops.length + johtoStart)) / 2}
+            x1={(xTri(triAct3Offset - 1) + xTri(triAct3Offset)) / 2}
             y1={padT - 12}
-            x2={(xTri(act1Stops.length + johtoStart - 1) + xTri(act1Stops.length + johtoStart)) / 2}
+            x2={(xTri(triAct3Offset - 1) + xTri(triAct3Offset)) / 2}
             y2={padT + plotH}
-            stroke="var(--muted-foreground)"
-            stroke-dasharray="4 4"
+            stroke="#10b981"
+            stroke-width="1.5"
+            stroke-dasharray="4 3"
+          />
+          <!-- Act III / Post Game Convergence divider -->
+          <line
+            x1={(xTri(triPostOffset - 1) + xTri(triPostOffset)) / 2}
+            y1={padT - 12}
+            x2={(xTri(triPostOffset - 1) + xTri(triPostOffset)) / 2}
+            y2={padT + plotH}
+            stroke="#f59e0b"
+            stroke-width="1.5"
+            stroke-dasharray="4 3"
           />
 
-          <text x={xTri(4.5)} y="16" text-anchor="middle" fill="var(--violet-fg)" font-size="10.5" font-weight="700">
+          <text
+            x={(xTri(0) + xTri(triAct2Offset - 1)) / 2}
+            y="16"
+            text-anchor="middle"
+            fill="var(--violet-fg)"
+            font-size="10"
+            font-weight="700"
+          >
             ACT I · BW1 (15 → 58)
           </text>
           <text
-            x={xTri(14.5)}
+            x={(xTri(triAct2Offset) + xTri(triAct3Offset - 1)) / 2}
             y="16"
             text-anchor="middle"
-            fill="var(--muted-foreground)"
-            font-size="10.5"
+            fill="#0ea5e9"
+            font-size="10"
             font-weight="700"
           >
-            ACT II · BW2 (13 → 62)
+            ACT II · BW2 (13 → 57)
           </text>
           <text
-            x={xTri(24)}
+            x={(xTri(triAct3Offset) + xTri(triPostOffset - 1)) / 2}
             y="16"
             text-anchor="middle"
-            fill="var(--muted-foreground)"
-            font-size="10.5"
+            fill="#10b981"
+            font-size="10"
             font-weight="700"
           >
-            ACT III · JOHTO (66 → 95)
+            ACT III · JOHTO (18 → 62)
+          </text>
+          <text
+            x={(xTri(triPostOffset) + xTri(trilogyStops.length - 1)) / 2}
+            y="16"
+            text-anchor="middle"
+            fill="#f59e0b"
+            font-size="10"
+            font-weight="700"
+          >
+            POST GAME (67 → 95)
           </text>
 
-          <path d={act1TriArea} fill="#7c3aed18" />
-          <path d={act1TriPath} fill="none" stroke="var(--violet-border)" stroke-width="2.5" stroke-linejoin="round" />
-          <path d={act23TriArea} fill="#0ea5e918" />
-          <path d={act23TriPath} fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linejoin="round" />
+          <path d={act1Tri.area} fill="#7c3aed18" />
+          <path d={act1Tri.path} fill="none" stroke="var(--violet-border)" stroke-width="2.5" stroke-linejoin="round" />
+          <path d={act2Tri.area} fill="#0ea5e918" />
+          <path d={act2Tri.path} fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linejoin="round" />
+          <path d={act3Tri.area} fill="#10b98118" />
+          <path d={act3Tri.path} fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" />
+          <path d={postgameTri.area} fill="#f59e0b18" />
+          <path d={postgameTri.path} fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round" />
 
-          {#each trilogyStops as s, i (`${s.region}-${s.name}`)}
+          {#each trilogyStops as s, i (`${s.act}-${s.name}`)}
             {@const cx = xTri(i)}
             {@const cy = yLevel(s.cap)}
-            {@const isAct1 = i < act1Stops.length}
             <circle
               {cx}
               {cy}
               r={s.pinnacle ? 4.5 : 3}
-              fill={isAct1 ? 'var(--violet-border)' : s.dynamic ? '#f59e0b' : s.pinnacle ? '#fbbf24' : '#0ea5e9'}
+              fill={s.act === 'act1'
+                ? 'var(--violet-border)'
+                : s.act === 'act2'
+                  ? '#0ea5e9'
+                  : s.act === 'act3'
+                    ? '#10b981'
+                    : '#f59e0b'}
               stroke="var(--card)"
               stroke-width="1.25"
             />
@@ -432,16 +488,26 @@
                 font-size="9.5"
                 font-weight="600"
               >
-                {s.name === 'N & Ghetsis' ? 'N / Gh.' : s.name}
+                {s.name === 'N & Ghetsis'
+                  ? 'N / Gh.'
+                  : s.name === 'Prologue'
+                    ? 'Prol.'
+                    : s.name === 'Return #1'
+                      ? 'Ret. #1'
+                      : s.name}
               </text>
             {/if}
           {/each}
 
           <g transform="translate({padL}, {chartH - 12})" font-size="10.5" font-weight="650">
-            <line x1="0" y1="-4" x2="18" y2="-4" stroke="var(--violet-border)" stroke-width="2.5" />
-            <text x="24" y="0" fill="var(--foreground)">Act I (BW1 · 8 Badges + N/Ghetsis)</text>
-            <line x1="252" y1="-4" x2="270" y2="-4" stroke="#0ea5e9" stroke-width="2.5" />
-            <text x="276" y="0" fill="var(--foreground)">Acts II &amp; III (BW2 + Johto Vault Reunion)</text>
+            <line x1="0" y1="-4" x2="16" y2="-4" stroke="var(--violet-border)" stroke-width="2.5" />
+            <text x="22" y="0" fill="var(--foreground)">Act I (15 → 58)</text>
+            <line x1="138" y1="-4" x2="154" y2="-4" stroke="#0ea5e9" stroke-width="2.5" />
+            <text x="160" y="0" fill="var(--foreground)">Act II (13 → 57)</text>
+            <line x1="280" y1="-4" x2="296" y2="-4" stroke="#10b981" stroke-width="2.5" />
+            <text x="302" y="0" fill="var(--foreground)">Act III (18 → 62)</text>
+            <line x1="428" y1="-4" x2="444" y2="-4" stroke="#f59e0b" stroke-width="2.5" />
+            <text x="450" y="0" fill="var(--foreground)">Post Game (67 → 95)</text>
           </g>
         </svg>
       {/if}

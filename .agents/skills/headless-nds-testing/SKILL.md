@@ -53,11 +53,11 @@ Run many headless battles simultaneously across CPU cores with live `BattleMon` 
 
 ```sh
 # List and run declarative move/ability battle cases in parallel (tests/replays/battle_cases.json)
-.venv/bin/python3 tools/nds/battle_lab.py list
+uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/nds/battle_lab.py list
 make test-battles BATTLE_FLAGS="--workers 8"
 
 # Run K rapid parallel trials for any move + ability + item interaction
-.venv/bin/python3 tools/nds/battle_lab.py quick \
+uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/nds/battle_lab.py quick \
   --move 409 --ability 89 --foe-hp 500 --repeat 8 --workers 8
 ```
 
@@ -71,8 +71,8 @@ Outputs land under `build/replays/nds/<YYYYMMDD-HHMMSS>-<name>/`:
 For custom RAM assertions, memory dumps (`0x02000000..0x023FFFFF`), or branching UI logic:
 
 ```python
-from tools.headless_nds import HeadlessNDS
-from tools.nds_harness import boot_into_overworld, resolve_rom, resolve_save, sha256_file
+from tools.nds.headless_nds import HeadlessNDS
+from tools.nds.nds_harness import boot_into_overworld, resolve_rom, resolve_save, sha256_file
 
 rom = resolve_rom("vol2")
 _, sav = resolve_save("boundless-route19-starter")
@@ -85,7 +85,7 @@ with HeadlessNDS(rom_path=rom, sav_path=sav) as nds:
 
 ## 3. Critical Gotchas
 
-- **Always rebuild ROM first:** Run `make nds` after editing `src/*.c` or `tools/nds/build_patch.py`. The boot savestate cache automatically invalidates whenever the ROM SHA-256 changes.
+- **Always rebuild ROM first:** Run `make nds` after editing `nds/payload/*.c` or `tools/nds/build_patch.py`. The boot savestate cache automatically invalidates whenever the ROM SHA-256 changes.
 - **Boot Mode (`continue` vs `cgear_no`):**
   - Pre-C-Gear early-game saves (`boundless-route19-starter`): use `"boot": "continue"`.
   - Post-C-Gear saves (`boundless-castelia-double`, `boundless-castelia-gym`): MUST use `"boot": "cgear_no"` (`DOWN -> A -> A` to decline C-Gear), otherwise `melondsds_libretro` hangs waiting on Wi-Fi hardware.

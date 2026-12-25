@@ -40,7 +40,11 @@
             <svg class="ui-ic" aria-hidden="true"><use href="#ic-brand" /></svg>
           </span>
           <div class="ft-brand-titles">
-            <span class="ft-kicker">Pokémon Boundless Black 2 Vol. {appState.edition === 'vol3' ? 'III' : 'II'}</span>
+            <span class="ft-kicker">
+              {appState.edition === 'vol3'
+                ? 'Pokémon Boundless Black & White 2 Vol. III'
+                : 'Pokémon Boundless Black 2 Vol. II'}
+            </span>
             <strong class="ft-title">{t('footer.title')}</strong>
           </div>
         </div>

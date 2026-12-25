@@ -1,0 +1,38 @@
+{
+  "scene_id": "S3-01",
+  "title": "Aspertia House Wake-Up & Route 19 Guard",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 428,
+  "scene_mode": "new",
+  "summary": "Aspertia House 1F (z=428) and Aspertia City Route 19 exit (z=427). Rosa wakes after the Giant Chasm lockout with an empty party and the scratched Pokédex still holding her records; Route 19 guard turns her back until she meets Bianca.",
+  "director_plan": {
+    "backdrop_summary": "Aspertia House 1F (z=428) and Aspertia City Route 19 gate (z=427).",
+    "actors": {
+      "rosa": {
+        "zone": 428
+      },
+      "mom": {
+        "zone": 428
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "ASPERTIA_MOM_WAKEUP_TEXT",
+      "speaker": "mom",
+      "text": "Mom: Oh! You're finally awake!\nYou walked through the door white[SCROLL]as a sheet and went straight to[SCROLL]bed.[PAGE]Bianca stopped by looking for you\na minute ago. She looked rattled.[SCROLL]She's waiting up at the overlook.[SCROLL]Go check in with her, okay?"
+    },
+    {
+      "kind": "narration",
+      "key": "ASPERTIA_POKEDEX_GLITCH_TEXT",
+      "text": "Your belt is completely empty.\nYour team is gone, and the PC[SCROLL]won't open your boxes.[PAGE]Your Pokédex flickers on. Every\nentry is still intact, stamped[SCROLL]under an older owner's name."
+    },
+    {
+      "kind": "narration",
+      "key": "ASPERTIA_ROUTE19_GUARD_TEXT",
+      "text": "Your belt is empty! Head up to the\noverlook and check in with Bianca[SCROLL]before leaving town."
+    }
+  ]
+}

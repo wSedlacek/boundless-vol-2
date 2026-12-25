@@ -9,6 +9,7 @@ import { binary, json } from './requests';
 import { normalizeKey, esc } from './text-utils';
 import { isElement, isTextNode } from './dom-guards';
 import rawMeta from '../generated/meta.json';
+import { VOL3_RETILED_MAP_KEYS } from './vol3-retiled-maps';
 import abilitycapsule from '../assets/items/abilitycapsule.svg';
 import abilitypatch from '../assets/items/abilitypatch.svg';
 import assaultvest from '../assets/items/assaultvest.svg';
@@ -248,11 +249,14 @@ const STATIC_ITEM_ICONS: Readonly<Record<string, string>> = {
   linkingcord: linkingCordIcon,
   abilitycapsule,
   abilitypatch,
+  abomasite: stonegreen,
   absolite: stonepurple,
   absolitez: stonepurple,
+  aerodactylite: stonesteel,
   aggronite: stonesteel,
   ampharosite: stonegold,
   assaultvest,
+  audinite: stonepink,
   baxcalibrite: stonepurple,
   beedrillite: stonegreen,
   bellecostume,
@@ -275,10 +279,14 @@ const STATIC_ITEM_ICONS: Readonly<Record<string, string>> = {
   emboarite: stonered,
   falinksite: stonegold,
   feraligite: stoneblue,
+  froslassite: stoneblue,
+  galladite: stonegreen,
   garbodoriteg: stonegreen,
   gardevoirite: stonepink,
+  gengarite: stonepurple,
   glimmoranite: stonepurple,
   goldbottlecap,
+  golisopite: stoneblue,
   golurkite: stoneblue,
   grassyseed,
   gyaradosite: stoneblue,
@@ -286,6 +294,7 @@ const STATIC_ITEM_ICONS: Readonly<Record<string, string>> = {
   hearthflamemask,
   heatranite: stonered,
   heavydutyboots,
+  heracronite: stoneblue,
   houndoominite: stonered,
   icestone,
   kangaskhanite: stonegold,
@@ -293,6 +302,7 @@ const STATIC_ITEM_ICONS: Readonly<Record<string, string>> = {
   lopunnite: stonepink,
   lucarionitez: stoneblue,
   machampiteg: stonepurple,
+  manectite: stonegold,
   mawilite: stonepink,
   medichamite: stonered,
   meganiumite: stonegreen,
@@ -309,6 +319,7 @@ const STATIC_ITEM_ICONS: Readonly<Record<string, string>> = {
   safetygoggles,
   salamencite: stoneblue,
   sceptilite: stonegreen,
+  scizorite: stonered,
   scolipite: stonepurple,
   sharpedonite: stoneblue,
   skarmorite: stonesteel,
@@ -382,10 +393,27 @@ export function getSpriteNetworkUrl(grp: 'mon' | 'shiny' | 'tr' | 'items', key: 
   return s ? `${BASE}${grp}/${s}.webp` : '';
 }
 
-export function getMapImg(k: string | number): string {
+export function resolveMapAssetKey(k: string | number, edition?: 'vol2' | 'vol3'): string {
   const s = String(k || '');
+  if (!s) {
+    return '';
+  }
+  const activeEdition =
+    edition ??
+    (typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3' ? 'vol3' : 'vol2');
+  if (activeEdition === 'vol3' && VOL3_RETILED_MAP_KEYS.has(s)) {
+    const retiled = `v3_${s}`;
+    if (MAP_KEY_SET.has(retiled)) {
+      return retiled;
+    }
+  }
+  return s;
+}
 
-  return MAP_KEY_SET.has(s) ? `${BASE}maps/${s}.webp` : '';
+export function getMapImg(k: string | number, edition?: 'vol2' | 'vol3'): string {
+  const assetKey = resolveMapAssetKey(k, edition);
+
+  return MAP_KEY_SET.has(assetKey) ? `${BASE}maps/${assetKey}.webp` : '';
 }
 
 // Keep a bounded adaptive ring of pre-decoded 3D map Images so Safari keeps them hot in GPU/RAM
@@ -409,8 +437,8 @@ function _getMaxDecodedMaps(): number {
   return 20;
 }
 
-export function preloadMapImg(k: string | number): void {
-  const s = String(k || '');
+export function preloadMapImg(k: string | number, edition?: 'vol2' | 'vol3'): void {
+  const s = resolveMapAssetKey(k, edition);
 
   if (!s || !MAP_KEY_SET.has(s) || _preloadedMapKeys.has(s)) {
     return;
@@ -922,11 +950,7 @@ function hydrateMissingItemIcons(root: Node): void {
   }
   for (const el of targets) {
     const key = el.getAttribute('data-item-link') ?? '';
-    if (
-      !Object.hasOwn(STATIC_ITEM_ICONS, key) ||
-      el.classList.contains('atlas-pin') ||
-      el.querySelector('img.it-ic, img[data-item]')
-    ) {
+    if (!Object.hasOwn(STATIC_ITEM_ICONS, key) || el.classList.contains('atlas-pin') || el.querySelector('img')) {
       continue;
     }
     const src = ITEM_ICONS[key];

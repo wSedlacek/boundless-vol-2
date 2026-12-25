@@ -774,7 +774,7 @@ index 159973758d..036dc7d76c 100644
      case BTL_STYLE_DOUBLE:
          if (partnerId) {
 diff --git a/src/field/encounter/encounter_field_3d_cutin.c b/src/field/encounter/encounter_field_3d_cutin.c
-index f2c6c8b9b6..726d9c7217 100644
+index b6e73f5876..f1e5b8906e 100644
 --- a/src/field/encounter/encounter_field_3d_cutin.c
 +++ b/src/field/encounter/encounter_field_3d_cutin.c
 @@ -54,6 +54,7 @@ extern void NitroPort_SetFieldEffectHold(int on);
@@ -785,6 +785,15 @@ index f2c6c8b9b6..726d9c7217 100644
  
  // The field effects of the 3D scenes of ARCID_FLD3D_CI_FILE (fld3d_ci.c, after the file name that its allocations
  // pass): the Pokemon's sprite of a field move, the battle cut-ins and Alder's flight, with their particles, sounds and
+@@ -401,7 +402,7 @@ void Field3DCutin_Draw(Field3DCutin *ci) {
+ GameEvent *EventFieldEffect_Create(GameSystem *gsys, Field3DCutin *ci, u8 effectId) {
+     GameEvent *event;
+ 
+-    if (GFL_HeapGetHighestAllocatableSize(HEAPID_FIELD_MAP) < FIELD_EFFECT_HEAP_SIZES[effectId]) {
++    if (effectId < FIELD_EFFECT_COUNT && GFL_HeapGetHighestAllocatableSize(HEAPID_FIELD_MAP) < FIELD_EFFECT_HEAP_SIZES[effectId]) {
+         return NULL;
+     }
+     ci->particleDone = 0;
 @@ -459,7 +460,10 @@ GameEvent *EventFieldEffect_CreateBattleCutin(GameSystem *gsys, Field3DCutin *ci
      u8 header[4];
  
@@ -806,7 +815,7 @@ index f2c6c8b9b6..726d9c7217 100644
      if (header[1] != 0 || header[0] != 0) {
          ci->callback = EventFieldEffectCutinSub_Callback;
      } else {
-@@ -866,7 +870,7 @@ static void EventFieldEffect_LoadGraphics(GameEvent *event, Field3DCutin *ci, Fi
+@@ -873,7 +877,7 @@ static void EventFieldEffect_LoadGraphics(GameEvent *event, Field3DCutin *ci, Fi
      if (scene->animation2Count != 0) {
          ci->actor2Enabled = 1;
      }
@@ -815,7 +824,7 @@ index f2c6c8b9b6..726d9c7217 100644
      if (header[0] != 0) {
          GameEvent_ChainNext(
              event, GameEvent_Create(GameEvent_GetGameSystem(event), event, EventField3DCiBitmapConv_Callback, 0));
-@@ -1434,7 +1438,7 @@ static GameEventReturnCode EventField3DCiBitmapConv_Callback(GameEvent *event, u
+@@ -1441,7 +1445,7 @@ static GameEventReturnCode EventField3DCiBitmapConv_Callback(GameEvent *event, u
      switch (*state) {
      case BITMAP_CONV_STATE_LOAD:
          param->entries =

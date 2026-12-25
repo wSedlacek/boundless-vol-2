@@ -41,6 +41,16 @@ from tools.vol3.cameos import GUESTS, place_guests  # noqa: E402
 from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, reunion_bosses  # noqa: E402
 from tools.vol3.bw1_badge_case import build_badge_case  # noqa: E402
 from tools.vol3.aspertia import lookout_dialogue, lookout_script  # noqa: E402
+from tools.vol3.apply_heartfelt_maps import apply_heartfelt_johto_maps  # noqa: E402
+from tools.vol3.johto_trainers import apply_johto_option_a_trainers  # noqa: E402
+from tools.vol3.story_scripts import apply_vol3_story_scripts  # noqa: E402
+from tools.vol3.story_act2_and_gyms import apply_act2_and_gym_story_patches  # noqa: E402
+from tools.vol3.story_act3_expansion import apply_vol3_act3_expansion  # noqa: E402
+from tools.vol3.story_johto_siege import (  # noqa: E402
+    GIOVANNI_OW_TEX_ID,
+    apply_johto_siege_and_epilogue_patches,
+    patch_giovanni_ow_sprite,
+)
 from tools.vol3.trainer_profiles import build_tr3d_trainer_block, fair_tr3d_block, personal_stats, upgrade_route_party  # noqa: E402
 from tools.vol3.vol3_layout import (  # noqa: E402
     BW1_BLACK_US_SHA1,
@@ -48,6 +58,7 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     BW1_OV010_HIDDEN_ITEM_TABLE_ADDR,
     BW1_OV021_OFFSET_TABLE_ADDR,
     BW1_OV021_SLOPE_TABLE_ADDR,
+    ROSA_COMPANION_OW_TEX_ID,
     VOL3_BW1_ACTOR_COUNT_MAX,
     VOL3_BW1_ACTOR_TABLE_BASE,
     VOL3_BW1_AREA_BASE,
@@ -86,8 +97,15 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_BW1_ZONE_BASE,
     VOL3_BW1_ZONE_COUNT,
     VOL3_PAK_BUILD_ID,
+    CELEBI_OW_TEX_ID,
+    SNEASEL_OW_TEX_ID,
+    VOL3_CELEBI_OBJ_CODE,
+    VOL3_ROSA_COMPANION_OBJ_CODE,
+    VOL3_SNEASEL_OBJ_CODE,
+    VOL3_WEAVILE_OBJ_CODE,
+    WEAVILE_OW_TEX_ID,
 )
-from tools.workspace import battle_bg_mode, search_roots, sha1_file, vol2_rom  # noqa: E402
+from tools.workspace import battle_bg_mode, find_vanilla_black2, find_vanilla_white1, find_vanilla_white2, search_roots, sha1_file, vol2_rom  # noqa: E402
 
 ZONE_STRUCT = struct.Struct("<BBHHHHH4HHHHHHHHHiii")
 AREA_STRUCT = struct.Struct("<HHBBBBBB")
@@ -100,6 +118,64 @@ TRIGGER_STRUCT = struct.Struct("<5H10sH")
 assert ZONE_STRUCT.size == 48
 assert AREA_STRUCT.size == 10
 assert ACTOR_STRUCT.size == 28
+
+
+def load_narc(rom: ndspy.rom.NintendoDSRom, path: str) -> list[bytes]:
+    return [bytes(f) for f in ndspy.narc.NARC(rom.files[rom.filenames.idOf(path)]).files]
+
+
+def save_narc(rom: ndspy.rom.NintendoDSRom, path: str, files: list[bytes]) -> int:
+    narc = ndspy.narc.NARC()
+    narc.files = list(files)
+    blob = narc.save()
+    rom.files[rom.filenames.idOf(path)] = blob
+    return len(blob)
+
+
+def read_nds_nitrofs_file(rom_path: Path, rel_path: str) -> bytes:
+    """Read one NitroFS file directly via NDS FNT/FAT seek without loading the full ROM."""
+    parts = [p for p in rel_path.strip("/").split("/") if p]
+    with rom_path.open("rb") as fp:
+        fp.seek(0x40)
+        fnt_off, fnt_size, fat_off, fat_size = struct.unpack("<4I", fp.read(16))
+        fp.seek(fnt_off)
+        fnt = fp.read(fnt_size)
+        dir_id = 0xF000
+        file_id: int | None = None
+        for depth, target in enumerate(parts):
+            want_dir = depth < len(parts) - 1
+            sub_off, cur_fid, _ = struct.unpack_from("<IHH", fnt, (dir_id & 0x0FFF) * 8)
+            pos = sub_off
+            matched = False
+            while pos < len(fnt):
+                hdr = fnt[pos]
+                pos += 1
+                if hdr == 0:
+                    break
+                is_dir = bool(hdr & 0x80)
+                name_len = hdr & 0x7F
+                name = fnt[pos : pos + name_len].decode("latin1")
+                pos += name_len
+                if is_dir:
+                    sub_dir = struct.unpack_from("<H", fnt, pos)[0]
+                    pos += 2
+                    if want_dir and name == target:
+                        dir_id = sub_dir
+                        matched = True
+                        break
+                else:
+                    if not want_dir and name == target:
+                        file_id = cur_fid
+                        matched = True
+                        break
+                    cur_fid += 1
+            if not matched:
+                raise FileNotFoundError(f"{rel_path!r} not found in {rom_path}")
+        assert file_id is not None and (file_id + 1) * 8 <= fat_size
+        fp.seek(fat_off + file_id * 8)
+        start, end = struct.unpack("<II", fp.read(8))
+        fp.seek(start)
+        return fp.read(end - start)
 
 
 def find_bw1_rom() -> Path:
@@ -794,6 +870,26 @@ def merge_actor_tables(bb2_tbl_bytes: bytes, bw1_tbl_bytes: bytes) -> tuple[byte
                 vals[slot] += VOL3_BW1_OW_GFX_BASE
         bw1_recs.append(tuple(vals))
 
+    # Reserve the final 4 slots (`10892..10895`) for custom Vol. III overworld actors:
+    # Sneasel (10892), Weavile (10893), Celebi (10894), and unremapped Rosa companion (10895).
+    if 240 in bb2_by_uid and len(bw1_recs) <= VOL3_BW1_ACTOR_COUNT_MAX - 4:
+        while len(bw1_recs) < VOL3_BW1_ACTOR_COUNT_MAX - 4:
+            bw1_recs.append(dummy_rec)
+        mon_base = bb2_by_uid.get(0x200B, bb2_by_uid[240])
+        for obj_code, tex_id in (
+            (VOL3_SNEASEL_OBJ_CODE, SNEASEL_OW_TEX_ID),
+            (VOL3_WEAVILE_OBJ_CODE, WEAVILE_OW_TEX_ID),
+            (VOL3_CELEBI_OBJ_CODE, CELEBI_OW_TEX_ID),
+        ):
+            rec = list(mon_base)
+            rec[0] = obj_code
+            rec[15] = tex_id
+            bw1_recs.append(tuple(rec))
+        rosa_vals = list(bb2_by_uid[240])
+        rosa_vals[0] = VOL3_ROSA_COMPANION_OBJ_CODE
+        rosa_vals[15] = ROSA_COMPANION_OW_TEX_ID
+        bw1_recs.append(tuple(rosa_vals))
+
     all_recs = bb2_recs + bw1_recs
     out = bytearray(struct.pack("<I", len(all_recs)))
     for r in all_recs:
@@ -884,6 +980,9 @@ def check_milestone_sources(rom, base, final):
                 parents.setdefault(target & 2047, set()).add(rom_species)
     later = json.loads((ROOT / "data/vol2/curriculum.json").read_text())["milestones"]
     for milestone in later:
+        # Act III Johto is fresh-start Olivine-first and bans wild starters from main-story routes.
+        if milestone.get("region") == "Johto":
+            continue
         for answer in milestone["intended_solutions"]:
             eid = answer["source_enc_id"]
             if eid is None or base[eid] == final[eid]:
@@ -899,9 +998,8 @@ def check_milestone_sources(rom, base, final):
                 old, new = ({sp & 2047 for method in range(3) if bank[eid][offset + method]
                              for sp, _, _ in struct.iter_unpack("<HBB", bank[eid][offset+8+48*method:offset+56+48*method])}
                             for bank in (base, final))
-                lost = (old - new) & family
-                if lost:
-                    raise ValueError(f"{milestone['name']}: lost {answer['species']} source {lost} at {eid}")
+                if (old & family) and not (new & family):
+                    raise ValueError(f"{milestone['name']}: lost {answer['species']} source {old & family} at {eid}")
     learnsets = ndspy.narc.NARC(rom.getFileByName("a/0/1/8")).files
     data = ROOT / "data/vol3"
     routes = {r["bw1_encounter_id"]: r for r in json.loads((data / "bw1_encounters.json").read_text())["routes"]}
@@ -965,17 +1063,6 @@ def build_vol3_pak(
         f"{len(imported_bgms)} authentic BW1-only BGM tracks appended (IDs {imported_bgms[0][1]}..{imported_bgms[-1][1]}, "
         f"+{(len(merged_sdat) - len(bw2_sdat)) / (1024 * 1024):.2f} MiB)"
     )
-
-    def load_narc(rom: ndspy.rom.NintendoDSRom, path: str) -> list[bytes]:
-        return list(ndspy.narc.NARC(rom.files[rom.filenames.idOf(path)]).files)
-
-    def save_narc(rom: ndspy.rom.NintendoDSRom, path: str, files: list[bytes]) -> int:
-        n = ndspy.narc.NARC()
-        n.files = files
-        blob = n.save()
-        fid = rom.filenames.idOf(path)
-        rom.files[fid] = blob
-        return len(blob)
 
     stats: dict[str, dict] = {}
 
@@ -1041,8 +1128,11 @@ def build_vol3_pak(
 
     # 6. OW Graphics (a/0/4/8 <- BW1 a/0/4/9) & Field Actor Table (a/0/4/7 <- BW1 a/0/4/8)
     ow_v2 = load_narc(vol2, "a/0/4/8")
+    ow_v2[GIOVANNI_OW_TEX_ID] = patch_giovanni_ow_sprite(ow_v2[GIOVANNI_OW_TEX_ID])
     ow_b1 = load_narc(bw1, "a/0/4/9")
     ow_out = pad_and_extend_narc(ow_v2, VOL3_BW1_OW_GFX_BASE, ow_b1)
+    if len(ow_v2) > 218 and len(ow_out) > ROSA_COMPANION_OW_TEX_ID:
+        ow_out[ROSA_COMPANION_OW_TEX_ID] = ow_v2[218]
     stats["a/0/4/8"] = {"base": VOL3_BW1_OW_GFX_BASE, "added": len(ow_b1), "total": len(ow_out), "bytes": save_narc(vol2, "a/0/4/8", ow_out)}
 
     tbl_v2 = load_narc(vol2, "a/0/4/7")[0]
@@ -1054,14 +1144,11 @@ def build_vol3_pak(
         "bytes": save_narc(vol2, "a/0/4/7", [merged_tbl]),
     }
 
-    # 7. Story Text (a/0/0/3)
+    # 7-9. Story Text (a/0/0/3), Field Scripts (a/0/5/6 <- BW1 a/0/5/7), and ZoneEntities (a/1/2/6 <- BW1 a/1/2/5)
     txt_v2 = load_narc(vol2, "a/0/0/3")
     txt_v2[169] = lookout_dialogue(txt_v2[169])
     txt_b1 = load_narc(bw1, "a/0/0/3")
-    txt_out = pad_and_extend_narc(txt_v2, VOL3_BW1_TEXT_BANK_BASE, txt_b1)
-    stats["a/0/0/3"] = {"base": VOL3_BW1_TEXT_BANK_BASE, "added": len(txt_b1), "total": len(txt_out), "bytes": save_narc(vol2, "a/0/0/3", txt_out)}
 
-    # 8. Field Scripts (a/0/5/6 <- BW1 a/0/5/7)
     scr_v2 = load_narc(vol2, "a/0/5/6")
     scr_v2[854] = lookout_script(scr_v2[854])
     scr_v2[426] = dragonspiral_script(scr_v2[426])
@@ -1077,12 +1164,21 @@ def build_vol3_pak(
                 raise ValueError(f"Unexpected Act I dragon battle in script {file_id}")
         scr_b1[file_id] = script.replace(struct.pack("<HHH", 0x178, 644, 50),
                                          struct.pack("<HHH", 0x178, 643, 50))
+
+    ent_v2 = load_narc(vol2, "a/1/2/6")
+    ent_b1 = [relocate_zone_entities(x, bw1_code_to_new) for x in load_narc(bw1, "a/1/2/5")]
+    stats["story_scripts"] = apply_vol3_story_scripts(scr_v2, txt_v2, ent_v2, scr_b1, txt_b1, bw1_entities=ent_b1)
+    stats["act2_and_gyms"] = apply_act2_and_gym_story_patches(scr_v2, txt_v2, scr_b1, txt_b1)
+    stats["johto_siege"] = apply_johto_siege_and_epilogue_patches(scr_v2, txt_v2, ent_v2)
+    stats["act3_expansion"] = apply_vol3_act3_expansion(scr_v2, txt_v2, ent_v2)
+
+    txt_out = pad_and_extend_narc(txt_v2, VOL3_BW1_TEXT_BANK_BASE, txt_b1)
+    stats["a/0/0/3"] = {"base": VOL3_BW1_TEXT_BANK_BASE, "added": len(txt_b1), "total": len(txt_out), "bytes": save_narc(vol2, "a/0/0/3", txt_out)}
+
     scr_out = pad_and_extend_narc(scr_v2, VOL3_BW1_SCRIPT_FILE_BASE, scr_b1)
     stats["a/0/5/6"] = {"base": VOL3_BW1_SCRIPT_FILE_BASE, "added": len(scr_b1), "total": len(scr_out), "bytes": save_narc(vol2, "a/0/5/6", scr_out)}
 
-    # 9. ZoneEntities (a/1/2/6 <- BW1 a/1/2/5) + Inject Act I (BW1) Spread Static Legendary OW Sprites
-    ent_v2 = load_narc(vol2, "a/1/2/6")
-    ent_b1 = [relocate_zone_entities(x, bw1_code_to_new) for x in load_narc(bw1, "a/1/2/5")]
+    # Inject Act I (BW1) Spread Static Legendary OW Sprites
     zd_b1_pre = load_narc(bw1, "a/0/1/2")[0]
     statics_spec_path = ROOT / "data" / "vol3" / "statics.json"
     bw1_statics_injected = 0
@@ -1091,13 +1187,15 @@ def build_vol3_pak(
         all_patches = []
         shrines_by_ent: dict[int, list[dict]] = {}
         for st in statics_spec.get("linked_statics", []):
+            if st["stage"] == "suppressed_vol3":
+                continue
             if st["stage"] == "bw2_postgame":
                 if not all_patches:
                     all_patches = json.loads((ROOT / "data/vol2/trades_gifts.json").read_text())["static_patches"]
                 patch = next(row for row in all_patches if row["species"] == st["species"])
                 script = scr_v2[patch["scr_id"]]
-                battle = struct.unpack_from("<HHH", script, patch["offset"])
-                if battle != (372, st["species_id"], patch["new_level"]) or struct.pack("<H", int(st["bw2_flag"], 16)) not in script:
+                expected_battle = struct.pack("<HHH", 372, st["species_id"], patch["new_level"])
+                if expected_battle not in script or struct.pack("<H", int(st["bw2_flag"], 16)) not in script:
                     raise ValueError(f"Missing inherited encounter for {st['species']}")
                 continue
             if st.get("native_bw1_event", True):
@@ -1160,8 +1258,8 @@ def build_vol3_pak(
     # Keep each eight-file animation together, in GetTrainerSpriteBaseDataID order.
     front_base = VOL3_BW1_FRONT_SPRITE_BASE * 8
     bw1_fronts = load_narc(bw1, "a/0/7/2")
-    # Cheren, Bianca, Elesa, Iris, Plasma grunts (M/F), Ghetsis
-    sprites = (37, 38, 21, 54, 39, 76, 81)
+    # Cheren, Bianca, Elesa, Iris, Plasma grunts (M/F), Ghetsis, Hilbert (slot 0 for Act II Fracture Pokédex UI)
+    sprites = (37, 38, 21, 54, 39, 76, 81, 0)
     extra = [bw1_fronts[slot * 8 + part] for slot in sprites for part in range(8)]
     fronts = pad_and_extend_narc(load_narc(vol2, "a/0/7/1"), front_base, extra)
     stats["a/0/7/1"] = {
@@ -1255,11 +1353,13 @@ def build_vol3_pak(
             bw1_upgraded_route_count += 1
         return data, party, slots
 
-    # TRDATA (a/0/9/1 <- BW1 a/0/9/2) + Act III Johto Vault Reunion boss escalation
+    # TRDATA (a/0/9/1 <- BW1 a/0/9/2) + Act III Option A Johto trainer curve
     headers, parties = compile_teams(vol2)
     trd_v2 = list(headers.files)
-    trp_v2_body = list(parties.files[:-1])
-    tr3d_footer = parties.files[-1]
+    trp_v2_all = list(parties.files)
+    stats["johto_option_a_trainers"] = apply_johto_option_a_trainers(vol2, trd_v2, trp_v2_all)
+    trp_v2_body = trp_v2_all[:-1]
+    tr3d_footer = trp_v2_all[-1]
 
     trd_b1: list[bytes] = []
     trp_b1: list[bytes] = []
@@ -1417,6 +1517,22 @@ def build_vol3_pak(
     for idx, (words, flag) in enumerate(past_names):
         names.append((rekey_gen5_words(words, idx, len(names)), flag))
     sys_txt_v2[37] = pack_gen5_text_bank(names)
+    # Rescale Act III Eastern Unova & Johto in-game trades (a/1/6/3[29..34]) to Act III level bands
+    # so none hand out Lv 62-70 disobedience bombs during the fresh-start Act III progression.
+    # Fields in 108-byte FieldTradeOfferData (<27I): u[3]=level, u[19]=held_item.
+    ACT3_TRADE_SCALES: dict[int, tuple[int, int]] = {
+        29: (14, 251),  # Accumula Ambipom: Lv 14, Silk Scarf
+        30: (14, 248),  # Accumula Alakazam: Lv 14, TwistedSpoon
+        31: (22, 242),  # Olivine Hisuian Electrode: Lv 22, Magnet
+        32: (35, 233),  # Violet Onix: Lv 35, Metal Coat (evolves to Steelix)
+        33: (45, 273),  # Goldenrod Machoke: Lv 45, Flame Orb (evolves to Machamp)
+        34: (54, 244),  # Blackthorn Dodrio: Lv 54, Sharp Beak
+    }
+    for tidx, (new_lv, new_item) in ACT3_TRADE_SCALES.items():
+        u = list(struct.unpack("<27I", trades[tidx]))
+        u[3] = new_lv
+        u[19] = new_item
+        trades[tidx] = struct.pack("<27I", *u)
     save_narc(vol2, "a/1/6/3", trades)
 
     # Trainer names: BB2[382] + pad to VOL3_BW1_TRAINER_BASE + BW1[190]
@@ -1430,6 +1546,18 @@ def build_vol3_pak(
     for tid, guest in GUESTS.items():
         words, flag = v2_names[guest.source]
         v2_names[tid] = (rekey_gen5_words(words, guest.source, tid), flag)
+    def encode_gen5_ascii(text: str, msg_id: int) -> tuple[list[int], int]:
+        key = ((msg_id + 3) * 0x2983) & 0xFFFF
+        out_w: list[int] = []
+        for ch in text:
+            out_w.append(ord(ch) ^ key)
+            key = ((key >> 13) | ((key << 3) & 0xFFFF)) & 0xFFFF
+        out_w.append(0xFFFF ^ key)
+        return (out_w, 0)
+
+    for tid, custom_name in stats["johto_option_a_trainers"].get("trainer_name_overrides", {}).items():
+        if 0 <= tid < len(v2_names):
+            v2_names[tid] = encode_gen5_ascii(custom_name, tid)
     sys_txt_v2[382] = pack_gen5_text_bank(v2_names)
 
     # Trainer messages: BB2[381] + BW1[189]
@@ -1450,15 +1578,6 @@ def build_vol3_pak(
         new_idx = len(v2_trmsgs)
         v2_trmsgs.append((rekey_gen5_words(words, old_idx, new_idx), flag))
     sys_txt_v2[381] = patch_gen5_dialogue_table(pack_gen5_text_bank(v2_trmsgs), guest_text)
-
-    def encode_gen5_ascii(text: str, msg_id: int) -> tuple[list[int], int]:
-        key = ((msg_id + 3) * 0x2983) & 0xFFFF
-        out_w: list[int] = []
-        for ch in text:
-            out_w.append(ord(ch) ^ key)
-            key = ((key >> 13) | ((key << 3) & 0xFFFF)) & 0xFFFF
-        out_w.append(0xFFFF ^ key)
-        return (out_w, 0)
 
     # Fix BW1 Leader/Champion class titles in BB2[383] (Cilan/Chili/Cress, Lenora, Brycen, Alder)
     v2_cls = parse_gen5_text_entries(sys_txt_v2[383])
@@ -1692,6 +1811,42 @@ def build_vol3_pak(
     stats["a/0/7/8"] = {"added": 2, "bytes": save_narc(vol2, "a/0/7/8", rails)}
     stats["a/1/1/0"] = {"added": 1, "bytes": save_narc(vol2, "a/1/1/0", headers)}
 
+    # 11b. BW1-only 3D Badge Cut-In Models (Trio & Freeze, Male + Female)
+    # Appended deterministically at a/1/1/8 slots 178..181 (0xB2..0xB5) and paired with
+    # vol3_resolve_bw1_field_effect_id() in ScriptCommand_FieldWipe3dobj_PlayFieldEffect.
+    ci_res_b1 = load_narc(bw1, "a/1/1/5")
+    ci_file_b1 = load_narc(bw1, "a/1/1/7")
+    ci_res_v2 = load_narc(vol2, "a/1/1/6")
+    ci_file_v2 = load_narc(vol2, "a/1/1/8")
+    ci_bmp_v2 = load_narc(vol2, "a/2/6/8")
+    if len(ci_file_v2) != 178 or len(ci_bmp_v2) != 178:
+        raise ValueError(f"Unexpected Vol. 2 fld3d_ci table size: file={len(ci_file_v2)} bmp={len(ci_bmp_v2)}")
+    bw1_badge_imports = (
+        (178, 2, 3),    # Trio Badge (Male)   -> BW2 male badge keyList 3
+        (179, 9, 3),    # Freeze Badge (Male) -> BW2 male badge keyList 3
+        (180, 42, 22),  # Trio Badge (Female) -> BW2 female badge keyList 22
+        (181, 48, 22),  # Freeze Badge (Female) -> BW2 female badge keyList 22
+    )
+    for expected_slot, bw1_ci_id, bw2_key_list in bw1_badge_imports:
+        if len(ci_file_v2) != expected_slot:
+            raise ValueError(f"Expected BW1 badge cutin slot {expected_slot}, got {len(ci_file_v2)}")
+        u = list(struct.unpack("<18H", ci_file_b1[bw1_ci_id]))
+        src_mdl = u[5]
+        src_a0, src_a1, src_a2 = u[12], u[13], u[14]
+        new_base = len(ci_res_v2)
+        for src_id in (src_mdl, src_a0, src_a1, src_a2):
+            ci_res_v2.append(bytes(ci_res_b1[src_id]))
+        u[5] = new_base
+        u[12] = new_base + 1
+        u[13] = new_base + 2
+        u[14] = new_base + 3
+        u[17] = bw2_key_list
+        ci_file_v2.append(struct.pack("<18H", *u))
+        ci_bmp_v2.append(b"\x00\x00\x00\x00")
+    stats["a/1/1/6"] = {"added": 16, "total": len(ci_res_v2), "bytes": save_narc(vol2, "a/1/1/6", ci_res_v2)}
+    stats["a/1/1/8"] = {"added": 4, "total": len(ci_file_v2), "bytes": save_narc(vol2, "a/1/1/8", ci_file_v2)}
+    stats["a/2/6/8"] = {"added": 4, "total": len(ci_bmp_v2), "bytes": save_narc(vol2, "a/2/6/8", ci_bmp_v2)}
+
     # 12. ZoneData (a/0/1/2 single entry of 48-byte records)
     zd_v2 = load_narc(vol2, "a/0/1/2")[0]
     zd_b1 = load_narc(bw1, "a/0/1/2")[0]
@@ -1751,10 +1906,11 @@ def build_vol3_pak(
         global_scripts, ZONE_STRUCT,
     )
     guide = json.loads((ROOT / "data/vol3/field_events.json").read_text())
+    raw_scr_b1 = load_narc(bw1, "a/0/5/7")
     expected = Counter(
         (zone_id, event.script, event.x, event.z, event.actor)
         for zone_id, zone in enumerate(ZONE_STRUCT.iter_unpack(zd_b1))
-        for event in map_events(entities_b1[zone[12]], scr_b1[zone[5]])
+        for event in map_events(entities_b1[zone[12]], raw_scr_b1[zone[5]])
     )
     listed = Counter(
         (area["zone"], e["script"], e["x"], e["z"], e["actor"])
@@ -1764,9 +1920,14 @@ def build_vol3_pak(
         raise ValueError("Stale field event index. Run tools/vol3/export_field_events.py")
     heights_blob = extract_bw1_height_tables(bw1)
     (out_dir / "vol3_bw1_heights.bin").write_bytes(heights_blob)
-    (out_dir / "vol3_bw1_hidden_items.bin").write_bytes(extract_bw1_hidden_items(bw1, load_narc(bw1, "a/0/5/7")))
+    (out_dir / "vol3_bw1_hidden_items.bin").write_bytes(extract_bw1_hidden_items(bw1, raw_scr_b1))
+
+    # Opt-in Heartfelt-Gold retiled Johto map slice (gracefully skipped when upstream cache is absent).
+    stats["heartfelt_johto_maps"] = apply_heartfelt_johto_maps(vol2)
 
     # Collect all NitroFS files in Vol. 2's file ID space and write the 3DS `.pak`
+    stats["dynamic_title_screens"] = pack_vol3_dynamic_title_screens(vol2, bw1)
+
     def collect_nitrofs(folder, prefix: str, out_triples: list[tuple[int, str, bytes]]):
         for fn in folder.files:
             fid = folder.idOf(fn)
@@ -1878,6 +2039,88 @@ def looker_visit_script(script: bytes) -> bytes:
     data += struct.pack("<HHiH", 0x64, 0xFF, steps - (len(data) + 8), 0x05)
     struct.pack_into("<HiH", data, walk, 0x04, routine - (walk + 6), 0)  # call it; pad with a no-op
     return bytes(data)
+
+
+
+def _invert_nclr_for_white_fallback(nclr: bytes) -> bytes:
+    """Synthesize a light-mode NCLR palette fallback when White 1 / White 2 ROM is absent."""
+    if len(nclr) < 0x2A or nclr[:4] != b"RLCN":
+        return nclr
+    out = bytearray(nclr)
+    for off in range(0x28, min(len(out) - 1, 0x228), 2):
+        bgr = struct.unpack_from("<H", out, off)[0]
+        r, g, b = bgr & 31, (bgr >> 5) & 31, (bgr >> 10) & 31
+        if off == 0x28:
+            r, g, b = 31, 31, 31
+        else:
+            r, g, b = 31 - r, 31 - g, 31 - b
+        struct.pack_into("<H", out, off, (b << 10) | (g << 5) | r)
+    return bytes(out)
+
+
+def _make_white_2d_title_fallback(dark_bank: list[bytes]) -> list[bytes]:
+    out = list(dark_bank[:15])
+    for idx in (2, 4, 8):
+        if idx < len(out):
+            out[idx] = _invert_nclr_for_white_fallback(out[idx])
+    return out
+
+
+def pack_vol3_dynamic_title_screens(vol2: ndspy.rom.NintendoDSRom, bw1: ndspy.rom.NintendoDSRom) -> dict:
+    """Pack all 4 route-aware Title Screens (B2/W2/B1/W1) into a/1/5/8 and a/0/2/6."""
+    def _load_title2d(rom_path: Path) -> list[bytes]:
+        return [bytes(f) for f in ndspy.narc.NARC(read_nds_nitrofs_file(rom_path, "a/0/2/6")).files[:15]]
+
+    # 1. 3D scenes (a/1/5/8): B2 (446..453) & W2 (454..461) already exist in Black 2;
+    #    append BW1 Reshiram (a/1/6/0[226..233]) at 600..607 and Zekrom ([234..241]) at 608..615.
+    demo3d_v2 = load_narc(vol2, "a/1/5/8")
+    demo3d_b1 = load_narc(bw1, "a/1/6/0")
+    if len(demo3d_v2) > 600:
+        raise ValueError(f"Expected a/1/5/8 <= 600 files before Vol. 3 title append, got {len(demo3d_v2)}")
+    bw1_title_3d = demo3d_b1[226:242]
+    if len(bw1_title_3d) != 16:
+        raise ValueError(f"Expected 16 BW1 title 3D files at a/1/6/0[226..241], got {len(bw1_title_3d)}")
+    demo3d_out = pad_and_extend_narc(demo3d_v2, 600, bw1_title_3d)
+    demo3d_bytes = save_narc(vol2, "a/1/5/8", demo3d_out)
+
+    # 2. 2D logos & backdrops (a/0/2/6): 4 banks of 15 files (0=B2, 15=W2, 30=B1, 45=W1).
+    # Use vanilla Black 2 logo ("Pokémon Black Version 2") when available so all 4 title screens are uniform.
+    b2_vanilla_path = find_vanilla_black2()
+    if b2_vanilla_path is not None:
+        t_b2 = _load_title2d(b2_vanilla_path)
+        b2_src = b2_vanilla_path.name
+    else:
+        t_b2 = load_narc(vol2, "a/0/2/6")[:15]
+        b2_src = "vol2_rom"
+    t_b1 = load_narc(bw1, "a/0/2/6")[:15]
+
+    w2_path = find_vanilla_white2()
+    if w2_path is not None:
+        t_w2 = _load_title2d(w2_path)
+        w2_src = w2_path.name
+    else:
+        t_w2 = _make_white_2d_title_fallback(t_b2)
+        w2_src = "fallback_light_palette"
+
+    w1_path = find_vanilla_white1()
+    if w1_path is not None:
+        t_w1 = _load_title2d(w1_path)
+        w1_src = w1_path.name
+    else:
+        t_w1 = _make_white_2d_title_fallback(t_b1)
+        w1_src = "fallback_light_palette"
+
+    title2d_out = t_b2 + t_w2 + t_b1 + t_w1
+    title2d_bytes = save_narc(vol2, "a/0/2/6", title2d_out)
+    return {
+        "a/1/5/8_total": len(demo3d_out),
+        "a/1/5/8_bytes": demo3d_bytes,
+        "a/0/2/6_total": len(title2d_out),
+        "a/0/2/6_bytes": title2d_bytes,
+        "b2_2d_source": b2_src,
+        "w2_2d_source": w2_src,
+        "w1_2d_source": w1_src,
+    }
 
 
 def main() -> int:

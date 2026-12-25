@@ -57,11 +57,12 @@ SAVE_SIZE_BOUNDLESS = 1024 * 1024
 SAVE_SIZE_VOL3 = 2048 * 1024
 VALID_SAVE_SIZES = (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS, SAVE_SIZE_VOL3)
 SHOT_MAGIC = 0x53574250  # "PBWS"
+CLIP_MAGIC = 0x56574250  # "PBWV"
 
 REPLAY_CONTROL_FILES = (
     'save.sav', 'start_era.txt', 'input-script.txt', 'shots.txt', 'capture.txt', 'clock.txt',
     'remaster.txt', 'options.txt', 'settings.bin', 'telemetry.otel.jsonl',
-    'telemetry_prev.otel.jsonl', 'capture.raw', 'capture.raw.trace.tsv',
+    'telemetry_prev.otel.jsonl', 'capture.raw', 'capture.raw.trace.tsv', 'clip.raw',
     'testbed.txt', 'testbed_ready.json',
 )
 
@@ -467,6 +468,13 @@ def compile_script_and_shots(steps: list[dict]) -> tuple[str, str, dict[int, str
                 for fr in range(start_f, end_f + 1, step_f):
                     shot_labels.setdefault(fr, f'{prefix}_{idx:03d}')
                     idx += 1
+            elif 'shot_video' in step and 'actions' in step:
+                cfg = step['shot_video']
+                start_f = max(1, frame)
+                walk(step['actions'], inherit_zl=zl)
+                end_f = max(start_f, frame)
+                step_f = max(1, int(cfg.get('step', 1)))
+                shot_lines.append(f'video {start_f} {end_f} {step_f}')
             elif 'repeat' in step and 'actions' in step:
                 for _ in range(int(step['repeat'])):
                     walk(step['actions'], inherit_zl=zl)
@@ -894,6 +902,11 @@ def run_script_scenario(
             error_msg = f'{type(exc).__name__}: {exc}'
         if otel_path.is_file():
             shutil.copy2(otel_path, out_dir / 'telemetry.otel.jsonl')
+        clip_raw_path = None
+        src_clip = replay_dir / 'clip.raw'
+        if src_clip.is_file():
+            clip_raw_path = out_dir / 'clip.raw'
+            shutil.copy2(src_clip, clip_raw_path)
         for raw in sorted(replay_dir.glob('shot_*.raw')):
             m = re.fullmatch(r'shot_(\d+)\.raw', raw.name)
             lbl = shot_labels.get(int(m.group(1))) if m else 'done'
@@ -946,6 +959,7 @@ def run_script_scenario(
         'duration_sec': duration,
         'elapsed_sec': duration,
         'shots': decoded_shots,
+        'clip_raw': str(clip_raw_path) if clip_raw_path else None,
         'sheet': str(sheet_path) if sheet_path else None,
         'telemetry': telemetry,
         'failures': failures,

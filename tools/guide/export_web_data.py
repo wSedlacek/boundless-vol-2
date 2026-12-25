@@ -772,11 +772,26 @@ def export_from_builder(
     pub_dir = web_dir / 'public'
     gen_dir = web_dir / 'src' / 'generated'
 
+    # Preserve Vol. III-only maps (`bw1_*.webp`, `v3_*.webp`) across Vol. II guide rebuilds.
+    preserved_vol3_maps: dict[str, bytes] = {}
+    maps_dir = pub_dir / 'maps'
+    if maps_dir.is_dir():
+        for fp in sorted(maps_dir.glob('*.webp')):
+            if fp.name.startswith(('bw1_', 'v3_')):
+                preserved_vol3_maps[fp.name] = fp.read_bytes()
+    if not preserved_vol3_maps and snapshot_zip.is_file():
+        with zipfile.ZipFile(snapshot_zip, 'r') as zf:
+            for name in zf.namelist():
+                if name.startswith(('public/maps/bw1_', 'public/maps/v3_')) and name.endswith('.webp'):
+                    preserved_vol3_maps[Path(name).name] = zf.read(name)
+
     for sub in ('maps', 'mon', 'shiny', 'tr', 'items', 'ui', 'chunks', 'data', 'icons'):
         p = pub_dir / sub
         if p.exists():
             shutil.rmtree(p)
         p.mkdir(parents=True, exist_ok=True)
+    for fname, blob in preserved_vol3_maps.items():
+        (pub_dir / 'maps' / fname).write_bytes(blob)
     if gen_dir.exists():
         shutil.rmtree(gen_dir)
     (gen_dir / 'ui').mkdir(parents=True, exist_ok=True)
@@ -1046,7 +1061,7 @@ def export_from_builder(
         'gymBadges': payload['gym_badges'],
         'trkTotalsInit': payload['trk_totals_init'],
         'trTidToKey': payload['tr_tid_to_key'],
-        'mapKeys': list(map_img_dict.keys()),
+        'mapKeys': sorted(set(map_img_dict.keys()) | {Path(fn).stem for fn in preserved_vol3_maps if fn.startswith('v3_')}),
         'shinyKeys': list(shiny_img_dict.keys()),
         'monKeys': list(mon_img_dict.keys()),
         'aniKeys': ani_keys,

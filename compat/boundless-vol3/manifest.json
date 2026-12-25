@@ -3,7 +3,7 @@
   "extends": "boundless-b2",
   "version": "3.0.0-alpha1",
   "game": "black2",
-  "description": "3DS-exclusive Boundless Vol. 3 compatibility package (BW1 Optional Prologue + BW2 Redux + Post-Game, layered on boundless-b2)",
+  "description": "3DS-exclusive Boundless Vol. III trilogy compatibility package (Act I BW1 + Act II BW2 + Act III Johto + Post-Game, layered on boundless-b2)",
   "patches": [
     "patches/0001-vol3-core-hooks.patch"
   ],
@@ -24,7 +24,12 @@
     "patches/0015-reunion.patch",
     "patches/0016-protect-celebi.patch",
     "patches/0017-regional-habitats.patch",
-    "patches/0018-striaton-gym.patch"
+    "patches/0018-striaton-gym.patch",
+    "patches/0019-vol3-fracture.patch",
+    "patches/0020-vol3-dragon-branching.patch",
+    "patches/0021-vol3-dynamic-title-screen.patch",
+    "patches/0022-vol3-act3-hm-gates.patch",
+    "patches/0023-vol3-version-exclusive-features.patch"
   ],
   "files": [
     {
@@ -94,6 +99,34 @@
     {
       "src": "src/vol3_bw1_hidden_items.c",
       "dst": "port/game/src/vol3_bw1_hidden_items.c"
+    },
+    {
+      "src": "src/vol3_fracture.h",
+      "dst": "include/vol3_fracture.h"
+    },
+    {
+      "src": "src/vol3_fracture.c",
+      "dst": "port/game/src/vol3_fracture.c"
+    },
+    {
+      "src": "src/vol3_fracture_ui.h",
+      "dst": "include/vol3_fracture_ui.h"
+    },
+    {
+      "src": "src/vol3_fracture_ui.c",
+      "dst": "port/game/src/vol3_fracture_ui.c"
+    },
+    {
+      "src": "src/vol3_dragon_branch.h",
+      "dst": "include/vol3_dragon_branch.h"
+    },
+    {
+      "src": "src/vol3_dragon_branch.c",
+      "dst": "port/game/src/vol3_dragon_branch.c"
+    },
+    {
+      "src": "src/vol3_livesync.c",
+      "dst": "port/game/src/vol3_livesync.c"
     }
   ]
 }

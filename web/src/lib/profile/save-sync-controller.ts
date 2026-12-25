@@ -6,6 +6,8 @@ import { scrollBehavior } from '../guide-motion';
 import { profileChecks } from '../profile-controls.svelte';
 import { advanceShadowTracker, evaluateSpecialRules } from '../save-flags';
 import { updateLiveZone } from '../live-location';
+import { setNuvemaStarter } from '../vol3-starters';
+import { evaluateVol3Progress, resolveVol3TrainerSync } from '../vol3-sync';
 import type { LiveBattleState } from './save-parser';
 import { ALL_PANELS, LS_AF_KEY, getEl, popcount, trainerKey, recordJournal } from './dom-helpers';
 import type { ProfileRuntimeCtx, SaveSyncController, SyncedProfileInput } from './dom-helpers';
@@ -124,8 +126,23 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
   }
 
   function pfSyncChapterObjectives(newlyAdded: Array<string>, newlyLabels?: Array<string>): void {
-    if (PF.vol3?.era === 'bw1') {
-      return;
+    if (PF.vol3) {
+      for (const [tk, lbl] of evaluateVol3Progress({
+        vol3: PF.vol3,
+        activeFlags: ctx.indexSets.flags,
+        workVars: PF.workVars || {},
+        trainerWins: ctx.indexSets.trainerWins,
+        visitedZones: ctx.indexSets.visitedZones,
+        zoneId: PF.zoneId,
+        johtoBadgeMask: PF.johtoBadgeMask || 0,
+        ownedItemIds: ctx.indexSets.ownedItems,
+        caughtIds: ctx.indexSets.caught,
+      })) {
+        pfMarkTrk(tk, lbl, newlyAdded, newlyLabels);
+      }
+      if (PF.vol3.era === 'bw1') {
+        return;
+      }
     }
     const uMask = PF.unovaBadgeMask || 0;
     const uCnt = popcount(uMask);
@@ -287,12 +304,13 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     const zones = PF_DATA.zones || {};
     if (battleMsg.kind === 'trainer' && Array.isArray(battleMsg.trainers) && battleMsg.trainers[0]) {
       const tid = Number(battleMsg.trainers[0]);
+      const v3Tr = PF.vol3 ? resolveVol3TrainerSync(tid) : null;
       const bossInfo = (sync.tidToBoss || {})[String(tid)];
       const tr = trainerDetails(String(tid));
-      const name = bossInfo?.[1] || tr?.n || `Trainer #${tid}`;
+      const name = v3Tr?.label || bossInfo?.[1] || tr?.n || `Trainer #${tid}`;
       const zoneAnchor =
         battleMsg.zoneId === null || battleMsg.zoneId === undefined ? '' : zones[String(battleMsg.zoneId)]?.[1] || '';
-      const targetAnchor = bossInfo?.[2] || tr?.a || (tr?.z ? `zone-${tr.z}` : zoneAnchor);
+      const targetAnchor = v3Tr?.anchorId || bossInfo?.[2] || tr?.a || (tr?.z ? `zone-${tr.z}` : zoneAnchor);
       if (targetAnchor) {
         pfScrollToGuideAnchor(targetAnchor, 'ls-battle-hi', `tr-${tid}`);
         ctx.pfToast(`Battle vs ${name}  -  scrolled to guide!`, 'info');
@@ -521,10 +539,16 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
 
     // 3. Defeated Trainers -> Milestone Bosses, Rivals, Every Guide Trainer & Trainer-linked Story Events
     for (const tid of PF.trainerWins || []) {
+      const v3Tr = resolveVol3TrainerSync(tid);
+      if (v3Tr) {
+        for (const [tk, lbl] of v3Tr.keys) {
+          pfMarkTrk(tk, lbl, newlyAdded, newlyLabels);
+        }
+      }
       const bInfo = (sync.tidToBoss || {})[String(tid)];
       if (bInfo) {
         pfMarkTrk(`boss:${bInfo[0]}`, bInfo[1], newlyAdded, newlyLabels);
-      } else {
+      } else if (!v3Tr) {
         const { key, label } = trainerProgressEntry(tid);
         pfMarkTrk(key, label, newlyAdded, newlyLabels);
       }
@@ -589,10 +613,26 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
     if (PF.vol3?.era !== 'bw1' && PF.starter) {
       pfMarkStarterChosen(PF.starter, newlyAdded, newlyLabels);
     }
+    if (PF.vol3?.bw1Starter) {
+      setNuvemaStarter(PF.vol3.bw1Starter);
+    }
 
-    // 10. Chapter Objectives & Story Events
+    // 10. Chapter Objectives, Story Events & Full Vol. III Act I/III Sync
     pfSyncChapterObjectives(newlyAdded, newlyLabels);
     pfSyncStoryEventsFromProgress(newlyAdded, newlyLabels);
+    for (const [tk, lbl] of evaluateVol3Progress({
+      vol3: PF.vol3,
+      activeFlags: flagSet,
+      workVars: mergedVars,
+      trainerWins: ctx.indexSets.trainerWins,
+      visitedZones: ctx.indexSets.visitedZones,
+      zoneId: PF.zoneId,
+      johtoBadgeMask: PF.johtoBadgeMask || 0,
+      ownedItemIds: ctx.indexSets.ownedItems,
+      caughtIds: ctx.indexSets.caught,
+    })) {
+      pfMarkTrk(tk, lbl, newlyAdded, newlyLabels);
+    }
 
     if (newlyAdded.length > 0) {
       pfCommitTrkUpdates(newlyAdded);

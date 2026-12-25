@@ -552,7 +552,19 @@ export function initProfileEnhancements(ctx: ProfileEnhCtx): {
       redDefeated: flagSet.has(RED_DEFEATED_FLAG),
     });
 
-    const { rows: capTable, index: capIdx } = campaignCaps(appState.edition, PF.vol3, badges.first.earned, laterIndex);
+    let johtoBadgeCount = 0;
+    for (let b = 0; b < 8; b++) {
+      if (jMask & (1 << b)) {
+        johtoBadgeCount++;
+      }
+    }
+    const { rows: capTable, index: capIdx } = campaignCaps(
+      appState.edition,
+      PF.vol3,
+      badges.first.earned,
+      laterIndex,
+      johtoBadgeCount,
+    );
     const capNow = capTable[capIdx]?.[capDiff === 'challenge' ? 'challenge' : 'normal'] ?? 100;
 
     const dexNavHeldCardHtml =

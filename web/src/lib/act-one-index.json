@@ -97,8 +97,7 @@
         { "id": "v3-lm-nimbasa-gym", "label": "Nimbasa Roller Coaster Gym", "isBoss": false },
         { "id": "vol3-boss-Leader%20Elesa%20(BW1%20Nimbasa%20Roller%20Coaster)", "label": "Elesa", "isBoss": true },
         { "id": "vol3-route-Route%2016%20(BW1%20Nimbasa%20East)", "label": "Route 16", "isBoss": false },
-        { "id": "vol3-route-Lostlorn%20Forest%20(BW1)", "label": "Lostlorn Forest", "isBoss": false },
-        { "id": "vol3-static-Tapu%20Lele", "label": "★ Tapu Lele · Lv 35", "isBoss": true }
+        { "id": "vol3-route-Lostlorn%20Forest%20(BW1)", "label": "Lostlorn Forest", "isBoss": false }
       ]
     },
     {
@@ -122,8 +121,7 @@
         { "id": "v3-lm-driftveil-gym", "label": "Driftveil Gym", "isBoss": false },
         { "id": "vol3-boss-Leader%20Clay%20(BW1%20Driftveil%20Gym)", "label": "Clay", "isBoss": true },
         { "id": "vol3-boss-Bianca%20(Driftveil%20Gate)", "label": "Bianca", "isBoss": true },
-        { "id": "vol3-route-Route%206%20(BW1%20Seasonal%20Corridor)", "label": "Route 6", "isBoss": false },
-        { "id": "vol3-static-Articuno", "label": "★ Articuno · Lv 40", "isBoss": true }
+        { "id": "vol3-route-Route%206%20(BW1%20Seasonal%20Corridor)", "label": "Route 6", "isBoss": false }
       ]
     },
     {
@@ -146,9 +144,7 @@
         { "id": "vol3-route-Celestial%20Tower%202F-3F%20(BW1)", "label": "Celestial Tower 2F-3F", "isBoss": false },
         { "id": "vol3-route-Celestial%20Tower%204F-5F%20(BW1)", "label": "Celestial Tower 4F-5F", "isBoss": false },
         { "id": "v3-lm-mistralton-gym", "label": "Mistralton Cannon Gym", "isBoss": false },
-        { "id": "vol3-boss-Leader%20Skyla%20(BW1%20Mistralton%20Cannon%20Gym)", "label": "Skyla", "isBoss": true },
-        { "id": "vol3-static-Zapdos", "label": "★ Zapdos · Lv 44", "isBoss": true },
-        { "id": "vol3-static-Spectrier", "label": "★ Spectrier · Lv 45", "isBoss": true }
+        { "id": "vol3-boss-Leader%20Skyla%20(BW1%20Mistralton%20Cannon%20Gym)", "label": "Skyla", "isBoss": true }
       ]
     },
     {
@@ -223,8 +219,7 @@
         { "id": "vol3-route-Route%208%20(BW1%20Marshland)", "label": "Route 8", "isBoss": false },
         { "id": "vol3-boss-Bianca%20(Route%208)", "label": "Bianca", "isBoss": true },
         { "id": "v3-lm-tubeline", "label": "Tubeline Bridge", "isBoss": false },
-        { "id": "vol3-static-Cobalion", "label": "★ Cobalion · Lv 42", "isBoss": true },
-        { "id": "vol3-static-Keldeo", "label": "★ Keldeo · Lv 46", "isBoss": true }
+        { "id": "vol3-static-Cobalion", "label": "★ Cobalion · Lv 42", "isBoss": true }
       ]
     },
     {
@@ -278,7 +273,7 @@
         { "id": "vol3-boss-Team%20Plasma%20Leader%20Ghetsis%20(N's%20Castle)", "label": "Ghetsis", "isBoss": true },
         { "id": "vol3-static-Terrakion", "label": "★ Terrakion · Lv 48", "isBoss": true },
         { "id": "vol3-static-Virizion", "label": "★ Virizion · Lv 42", "isBoss": true },
-        { "id": "vol3-static-Ogerpon", "label": "★ Ogerpon · Lv 48", "isBoss": true },
+        { "id": "vol3-static-Keldeo", "label": "★ Keldeo · Lv 46", "isBoss": true },
         { "id": "vol3-static-Reshiram", "label": "★ Reshiram · Lv 50", "isBoss": true }
       ]
     },
@@ -291,7 +286,7 @@
       "accent": "#a855f7",
       "artSlug": "volcarona",
       "badgeBossKey": "bw1_post_alder",
-      "guidance": "Travel back with Celebi, explore eastern Unova, and challenge Alder.",
+      "guidance": "Continue as Hilbert after the finale, explore eastern Unova, and challenge Champion Alder.",
       "stops": [
         { "id": "vol3-bt-rod-Route%201%20(BW1)", "label": "Route 1 · Super Rod", "isBoss": false },
         { "id": "vol3-bt-rod-Striaton%20City%20(Waters)", "label": "Striaton City · Super Rod", "isBoss": false },
@@ -500,7 +495,6 @@
     "v3-stage-4-4": "3:18",
     "vol3-route-Route%2016%20(BW1%20Nimbasa%20East)": "3:19",
     "vol3-route-Lostlorn%20Forest%20(BW1)": "3:20",
-    "vol3-static-Tapu%20Lele": "3:21",
     "v3-ch-5": "4",
     "v3-stage-5-1": "4:0",
     "vol3-route-Route%205%20(BW1%20Nimbasa%20West)": "4:1",
@@ -523,7 +517,6 @@
     "v3-ev-route6-bianca": "4:18",
     "vol3-boss-Bianca%20(Driftveil%20Gate)": "4:19",
     "vol3-route-Route%206%20(BW1%20Seasonal%20Corridor)": "4:20",
-    "vol3-static-Articuno": "4:21",
     "v3-ch-6": "5",
     "v3-stage-6-1": "5:0",
     "vol3-route-Chargestone%20Cave%201F%20(BW1)": "5:1",
@@ -545,9 +538,6 @@
     "v3-lm-mistralton-gym": "5:17",
     "vol3-boss-Leader%20Skyla%20(BW1%20Mistralton%20Cannon%20Gym)": "5:18",
     "v3-ev-107-13": "5:19",
-    "v3-stage-6-4": "5:20",
-    "vol3-static-Zapdos": "5:21",
-    "vol3-static-Spectrier": "5:21",
     "v3-ch-7": "6",
     "v3-stage-7-1": "6:0",
     "vol3-boss-Cheren%20(Twist%20Mountain)": "6:1",
@@ -592,7 +582,6 @@
     "v3-lm-tubeline": "6:30",
     "v3-ev-254-12": "6:31",
     "vol3-static-Cobalion": "6:32",
-    "vol3-static-Keldeo": "6:32",
     "v3-ch-8": "7",
     "v3-stage-8-1": "7:0",
     "vol3-route-Route%209%20(BW1%20Shopping%20Mall%20Highway)": "7:1",
@@ -628,7 +617,7 @@
     "vol3-boss-Team%20Plasma%20Leader%20Ghetsis%20(N's%20Castle)": "7:31",
     "vol3-static-Terrakion": "7:32",
     "vol3-static-Virizion": "7:32",
-    "vol3-static-Ogerpon": "7:32",
+    "vol3-static-Keldeo": "7:32",
     "vol3-static-Reshiram": "7:32",
     "v3-ch-9": "8",
     "v3-stage-9-1": "8:0",
@@ -1624,58 +1613,13 @@
       "note": "Visit the Abundant Shrine to meet Landorus."
     },
     {
-      "speciesId": 961,
-      "species": "Tapu Lele",
-      "location": "Lostlorn Forest",
-      "level": 35,
-      "minBadges": 4,
-      "requiresBw1Clear": false,
-      "note": "After beating Elesa, head east to find Tapu Lele in the Lostlorn Forest clearing."
-    },
-    {
-      "speciesId": 144,
-      "species": "Articuno",
-      "location": "Cold Storage (Interior Freezer - BW1 Exclusive)",
-      "level": 40,
-      "minBadges": 5,
-      "requiresBw1Clear": false,
-      "note": "Once Clay gives you the Quake Badge, return to the freezer at Cold Storage."
-    },
-    {
-      "speciesId": 145,
-      "species": "Zapdos",
-      "location": "Chargestone Cave B2F",
-      "level": 44,
-      "minBadges": 6,
-      "requiresBw1Clear": false,
-      "note": "After beating Skyla, return to B2F of Chargestone Cave for Zapdos."
-    },
-    {
-      "speciesId": 959,
-      "species": "Spectrier",
-      "location": "Celestial Tower 1F",
-      "level": 45,
-      "minBadges": 6,
-      "requiresBw1Clear": false,
-      "note": "Look for Spectrier on the first floor of Celestial Tower after defeating Skyla."
-    },
-    {
       "speciesId": 647,
       "species": "Keldeo",
       "location": "Moor of Icirrus (Swords of Justice Shrine)",
       "level": 46,
       "minBadges": 7,
       "requiresBw1Clear": false,
-      "note": "Keldeo waits in the Moor of Icirrus after you beat Brycen."
-    },
-    {
-      "speciesId": 1051,
-      "species": "Ogerpon",
-      "location": "Route 10 (Badge Gate Road - BW1 Exclusive)",
-      "level": 48,
-      "minBadges": 8,
-      "requiresBw1Clear": false,
-      "note": "With eight badges, check the grass east of the Badge Gates on Route 10."
+      "note": "Appears in the Moor of Icirrus once you have caught Cobalion, Terrakion, and Virizion."
     },
     {
       "speciesId": 643,
@@ -1689,5 +1633,5 @@
   ],
   "starters": ["Bulbasaur", "Charmander", "Squirtle", "Treecko", "Torchic", "Mudkip", "Oshawott", "Tepig", "Snivy"],
   "starterForms": { "snivy": 495, "tepig": 498, "oshawott": 501 },
-  "guestBase": 1340
+  "guestBase": 1341
 }

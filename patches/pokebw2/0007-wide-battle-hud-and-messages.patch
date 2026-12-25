@@ -587,7 +587,7 @@ index 56f496fcc6..ea28612f62 100644
  
  // Starts the flash of a pressed button and locks the input until it ends. Returns -1, or index when there are no
 diff --git a/src/battle/view/view_upper_screen.c b/src/battle/view/view_upper_screen.c
-index 7de189f26b..c5897350d0 100644
+index 7de189f26b..884758a01b 100644
 --- a/src/battle/view/view_upper_screen.c
 +++ b/src/battle/view/view_upper_screen.c
 @@ -35,6 +35,52 @@
@@ -604,8 +604,8 @@ index 7de189f26b..c5897350d0 100644
 + * (-32); BG3 (foe ability pop-up on rows 0..255 sliding from the right edge and
 + * right-aligned level-up stat box on rows 256..511) docks right (+32). */
 +static const short sBattleUpperWideMain[][8] = {
-+    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, -32),
-+    WIDE_MOVE(WIDE_BG(3), 0, 512, 0, 256, 32),
++    WIDE_MOVE(WIDE_BG(2) | WIDE_SCREEN_COLUMNS, 0, 256, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(3) | WIDE_SCREEN_COLUMNS, 0, 512, 0, 256, 32),
 +    WIDE_OBJS(0, 192, -128, 384, 0),
 +    WIDE_SHIFT3D(0),
 +};
@@ -614,13 +614,13 @@ index 7de189f26b..c5897350d0 100644
 + * tiled / solid-border; mode 2: 256->320 symmetric fit for centered radial
 + * starbursts, vortices, and perspective grids). */
 +static const short sBattleUpperMoveBgWideMain[][8] = {
-+    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(2) | WIDE_SCREEN_COLUMNS, 0, 256, 0, 256, -32),
 +    WIDE_SHOW(WIDE_BG(3), 0, 512, 0, 256, 0),
 +    WIDE_OBJS(0, 192, -128, 384, 0),
 +    WIDE_SHIFT3D(0),
 +};
 +static const short sBattleUpperMoveBgFitWideMain[][8] = {
-+    WIDE_MOVE(WIDE_BG(2), 0, 256, 0, 256, -32),
++    WIDE_MOVE(WIDE_BG(2) | WIDE_SCREEN_COLUMNS, 0, 256, 0, 256, -32),
 +    WIDE_SHOW(WIDE_BG(3), 0, 512, 0, 256, 1),
 +    WIDE_OBJS(0, 192, -128, 384, 0),
 +    WIDE_SHIFT3D(0),

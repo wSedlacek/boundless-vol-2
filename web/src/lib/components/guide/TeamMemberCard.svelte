@@ -110,11 +110,7 @@
         {/if}
         <span class="v2-mc-id min-w-0">
           <span class="v2-mc-name-row flex items-center gap-1.5 min-w-0">
-            <span
-              class="v2-mc-name"
-              data-dex={dossier?.personalIndex || undefined}
-              title={dossier?.personalIndex ? 'Open ' + name + ' Pokédex entry' : undefined}
-            >
+            <span class="v2-mc-name">
               {name}
             </span>
             <span

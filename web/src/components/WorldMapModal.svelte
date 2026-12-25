@@ -461,7 +461,7 @@
   // Static & legendary encounters per location (from the Pokédex's "⭐ …  -  Static" entries)
   const actOne = $derived(bw1 ? actOneMapEncounters() : null);
   const statics = $derived(
-    actOne?.statics ?? (regData ? staticsByNode(regData.nodes) : new Map<string, MapStatic[]>()),
+    actOne?.statics ?? (regData ? staticsByNode(regData.nodes, appState.edition) : new Map<string, MapStatic[]>()),
   );
 
   function openStatic(st: MapStatic) {

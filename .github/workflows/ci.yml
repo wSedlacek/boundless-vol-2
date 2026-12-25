@@ -191,6 +191,9 @@ jobs:
       - *checkout
       - uses: ./.github/actions/setup-proto
 
+      - name: Install Python test dependencies
+        run: uv pip install --system --python "$(command -v python3)" 'ndspy>=4.1.0'
+
       - name: Run fast 3DS host tests and validate CIA recipe
         run: make ci-3ds SHELL=/bin/bash PYTHON=python3
 

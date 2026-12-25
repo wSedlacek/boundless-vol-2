@@ -1,5 +1,5 @@
 diff --git a/port/game/src/bb2_ext_save.c b/port/game/src/bb2_ext_save.c
-index efd90aa435..f0e6f498fb 100644
+index efd90aa435..3d38dd68ce 100644
 --- a/port/game/src/bb2_ext_save.c
 +++ b/port/game/src/bb2_ext_save.c
 @@ -1,4 +1,5 @@
@@ -42,36 +42,73 @@ index efd90aa435..f0e6f498fb 100644
          sExt.save_phase = 2u;
          /* Fall through into phase 2 */
      }
-@@ -1932,3 +1944,31 @@ const uint8_t *bb2_ext_get_hvar_buf(uint16_t *out_len)
+@@ -1932,3 +1944,68 @@ const uint8_t *bb2_ext_get_hvar_buf(uint16_t *out_len)
      if (out_len != NULL) *out_len = (uint16_t)sizeof(sHvarBuf);
      return sHvarBuf;
  }
 +
-+bool vol3_checkpoint_campaign(void *data, uint32_t size, bool restore)
++static uint8_t sVol3CheckpointExtra[sizeof(sDexNavBuf) + sizeof(sHasTlv) + sizeof(sEvntBuf) +
++    sizeof(sFusnBuf) + sizeof(sTmhmBuf) + sizeof(sRgnfBuf) + sizeof(sRgnvBuf) + sizeof(sHvarBuf)];
++
++uint32_t vol3_checkpoint_extra_size(void)
 +{
-+    static uint8_t extra[sizeof(sDexNavBuf) + sizeof(sHasTlv) + sizeof(sEvntBuf) +
-+        sizeof(sFusnBuf) + sizeof(sTmhmBuf) + sizeof(sRgnfBuf) + sizeof(sRgnvBuf) + sizeof(sHvarBuf)];
-+    uint8_t *cursor = extra;
-+    if (restore && !vol3_rosa_checkpoint(data, size, extra, sizeof(extra), true)) return false;
++    return (uint32_t)sizeof(sVol3CheckpointExtra);
++}
++
++static void vol3_pack_checkpoint_extra(void)
++{
++    uint8_t *cursor = sVol3CheckpointExtra;
 +    for (int i = 1; i < 7; ++i) {
 +        uint32_t len = kTlvSpecs[i].body_size;
-+        if (restore) memcpy(tlv_ram_buf(i), cursor, len);
-+        else memcpy(cursor, tlv_ram_buf(i), len);
++        memcpy(cursor, tlv_ram_buf(i), len);
 +        cursor += len;
 +    }
-+    if (restore) {
-+        memcpy(sDexNavBuf, cursor, sizeof(sDexNavBuf));
-+        memcpy(sHasTlv, cursor + sizeof(sDexNavBuf), sizeof(sHasTlv));
-+    } else {
-+        memcpy(cursor, sDexNavBuf, sizeof(sDexNavBuf));
-+        memcpy(cursor + sizeof(sDexNavBuf), sHasTlv, sizeof(sHasTlv));
-+        if (!vol3_rosa_checkpoint(data, size, extra, sizeof(extra), false)) return false;
-+        bb2_event_work_init_ext();
-+        memset(sFusnBuf, 0, sizeof(sFusnBuf));
-+        memset(sTmhmBuf, 0, sizeof(sTmhmBuf));
++    memcpy(cursor, sDexNavBuf, sizeof(sDexNavBuf));
++    memcpy(cursor + sizeof(sDexNavBuf), sHasTlv, sizeof(sHasTlv));
++}
++
++static void vol3_unpack_checkpoint_extra(void)
++{
++    uint8_t *cursor = sVol3CheckpointExtra;
++    for (int i = 1; i < 7; ++i) {
++        uint32_t len = kTlvSpecs[i].body_size;
++        memcpy(tlv_ram_buf(i), cursor, len);
++        cursor += len;
 +    }
++    memcpy(sDexNavBuf, cursor, sizeof(sDexNavBuf));
++    memcpy(sHasTlv, cursor + sizeof(sDexNavBuf), sizeof(sHasTlv));
 +    sExt.load_generation++;
 +    sTmCachedBag = NULL;
++}
++
++void vol3_checkpoint_reset_ext_for_bw1(void)
++{
++    bb2_event_work_init_ext();
++    memset(sFusnBuf, 0, sizeof(sFusnBuf));
++    memset(sTmhmBuf, 0, sizeof(sTmhmBuf));
++    sExt.load_generation++;
++    sTmCachedBag = NULL;
++}
++
++bool vol3_checkpoint_snapshot_rosa(void *data, uint32_t size)
++{
++    vol3_pack_checkpoint_extra();
++    return vol3_rosa_checkpoint(data, size, sVol3CheckpointExtra, (uint32_t)sizeof(sVol3CheckpointExtra), false);
++}
++
++bool vol3_checkpoint_campaign(void *data, uint32_t size, bool restore)
++{
++    if (restore) {
++        if (!vol3_rosa_checkpoint(data, size, sVol3CheckpointExtra, (uint32_t)sizeof(sVol3CheckpointExtra), true)) {
++            return false;
++        }
++        vol3_unpack_checkpoint_extra();
++        return true;
++    }
++    if (!vol3_checkpoint_snapshot_rosa(data, size)) {
++        return false;
++    }
++    vol3_checkpoint_reset_ext_for_bw1();
 +    return true;
 +}
 diff --git a/src/demo/intro/intro_command.c b/src/demo/intro/intro_command.c
@@ -99,10 +136,10 @@ index 7edf3a3ce5..90d1735231 100644
          break;
      }
 diff --git a/src/demo/intro/intro_message.c b/src/demo/intro/intro_message.c
-index 235b51d6c4..c14dc96ad4 100644
+index 235b51d6c4..83a890fecb 100644
 --- a/src/demo/intro/intro_message.c
 +++ b/src/demo/intro/intro_message.c
-@@ -127,6 +127,21 @@ void IntroMessage_Update(IntroMessage *msg) {
+@@ -127,6 +127,26 @@ void IntroMessage_Update(IntroMessage *msg) {
      PrintQueue_Main(msg->printQueue);
  }
  
@@ -110,36 +147,48 @@ index 235b51d6c4..c14dc96ad4 100644
 +    "Two years later...\nAspertia City, at dawn.",
 +    "A girl races up the steps.\nWhat is her name?",
 +    "Her rival is waiting.\nWhat is his name?",
-+    "At the League gates, a boy\nin a red cap waves to her.",
-+    "He opens a worn journal.\nA photo slips out.",
-+    "She knows that bedroom.\nShe asks how it all began.",
++    "At the League gates, a boy\nin a red cap stands waiting.",
++    "A worn journal rests open.\nA faded photo slips free.",
++    "A familiar bedroom waits\ninside the fading snapshot.",
 +    "Two years earlier...\nWhat was the boy's name?",
 +    "His rival knocks twice.\nWhat is his name?",
-+    "Back at the League gates,\nshe hands back the photo.",
-+    "He turns to a blank page.\nShe draws a map of Johto.",
-+    "Together they set off for\ntheir next adventure.",
-+    "She holds up her badges.\nHe shows her his own.",
++    "Back at the League gates,\nthe photo lies between them.",
++    "A blank page waits open.\nA map of Johto rests beside it.",
++    "Two journeys converge on\nthe road ahead.",
++    "Sixteen badges catch the\nmorning sun at the gates.",
++    "The cavern floor falls away.\nThe battle refuses to close.",
++    "An empty belt. Your team is gone.\nThe Pok\xC3\xA9" "dex knows another owner.",
++    "Morning light in Aspertia.\nAnother journey waits inside.",
++    "The cavern breaks in white light.\nThe Pok\xC3\xA9" "dex knows another owner.",
++    "Two years ago, its first owner's\njourney pulls back into focus...",
 +};
 +
  void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame) {
      s32 wait = TextSpeed_GetCurrentWait();
      BmpWindow *window = msg->window;
-@@ -135,7 +150,12 @@ void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame) {
+@@ -135,7 +155,19 @@ void IntroMessage_Print(IntroMessage *msg, u32 messageId, BOOL frame) {
      GFL_TextRndUpdateColorIndexLUT(1, 2, 15);
      {
          const u16 *nuzStr = bb2_nuzlocke_get_intro_string(messageId);
 -        if (nuzStr != NULL) {
 +        if (messageId >= 100 && messageId < 100 + NELEMS(journeyText)) {
 +            GFL_StringBufClear(msg->stringBuffer);
-+            for (const char *c = journeyText[messageId - 100]; *c; ++c) {
-+                GFL_StringBufAppend(msg->stringBuffer, *c == '\n' ? CHAR_NEWLINE : (u16)*c);
++            for (const u8 *c = (const u8 *)journeyText[messageId - 100]; *c; ++c) {
++                if (*c == (u8)'\n') {
++                    GFL_StringBufAppend(msg->stringBuffer, CHAR_NEWLINE);
++                } else if ((*c & 0xE0u) == 0xC0u && (c[1] & 0xC0u) == 0x80u) {
++                    GFL_StringBufAppend(msg->stringBuffer, (u16)(((u16)(c[0] & 0x1Fu) << 6) | (u16)(c[1] & 0x3Fu)));
++                    ++c;
++                } else {
++                    GFL_StringBufAppend(msg->stringBuffer, (u16)*c);
++                }
 +            }
 +        } else if (nuzStr != NULL) {
              GFL_StringBufLoadString(msg->stringBuffer, nuzStr);
          } else if (messageId == 49u && messageId >= GFL_MessageDataGetLineCount(msg->messageData)) {
              static const u16 kAskStyle[] = {
 diff --git a/src/demo/intro/intro_script.c b/src/demo/intro/intro_script.c
-index 2d130fc52a..69f172746c 100644
+index 2d130fc52a..2943d65b48 100644
 --- a/src/demo/intro/intro_script.c
 +++ b/src/demo/intro/intro_script.c
 @@ -80,6 +80,7 @@ static const IntroCommandEntry sScriptAboutYou[] = {
@@ -229,7 +278,7 @@ index 2d130fc52a..69f172746c 100644
      [INTRO_SCRIPT_NUZLOCKE_ASK] = sScriptNuzlockeAsk,
      [INTRO_SCRIPT_NUZLOCKE_RULES] = sScriptNuzlockeRules,
  };
-@@ -318,41 +282,110 @@ static const IntroCommandEntry sScriptPokemonBw1[] = {
+@@ -318,41 +282,142 @@ static const IntroCommandEntry sScriptPokemonBw1[] = {
      { INTRO_COMMAND_GOTO, { INTRO_SCRIPT_ABOUT_YOU } },
  };
  
@@ -312,6 +361,37 @@ index 2d130fc52a..69f172746c 100644
 +    { INTRO_COMMAND_END },
 +};
 +
++static const IntroCommandEntry sAct3Wake[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
++    { INTRO_COMMAND_BGM_PLAY, { SEQ_BGM_STARTING2 }, TRUE },
++    { INTRO_COMMAND_MESSAGE, { 112, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 113, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 114, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_DONE } },
++    { INTRO_COMMAND_BGM_FADE_OUT, { 30 } },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
++    { INTRO_COMMAND_END },
++};
++
++static const IntroCommandEntry sFractureMemories[] = {
++    { INTRO_COMMAND_CLEAR_MESSAGE },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
++    { INTRO_COMMAND_BGM_PLAY, { SEQ_BGM_STARTING2 }, TRUE },
++    { INTRO_COMMAND_MESSAGE, { 115, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 116, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_MESSAGE, { 106, TRUE } },
++    { INTRO_COMMAND_WAIT_INPUT },
++    { INTRO_COMMAND_SET_RESULT, { INTRO_RESULT_ENTER_NAME } },
++    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 0, 16, 4 } },
++    { INTRO_COMMAND_END },
++};
++
 +static const IntroCommandEntry sFriend[] = {
 +    { INTRO_COMMAND_CLEAR_MESSAGE },
 +    { INTRO_COMMAND_FADE, { FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK, 16, 0, 4 } },
@@ -339,9 +419,10 @@ index 2d130fc52a..69f172746c 100644
 +        if (script == INTRO_SCRIPT_START) {
 +            switch (vol3_save_get_state()->bw2_intro_pending) {
 +            case VOL3_SCENE_TWO_YEARS_LATER: return sLater;
-+            case VOL3_SCENE_MEMORIES: return sMemories;
-+            case VOL3_SCENE_RETURN: return sReturn;
++            case VOL3_SCENE_MEMORIES: return vol3_save_is_act2_fracture_vault_active() ? sFractureMemories : sMemories;
++            case VOL3_SCENE_RETURN: return vol3_save_is_act2_fracture_vault_active() ? sAct3Wake : sReturn;
 +            case VOL3_SCENE_MEETING: return sMeeting;
++            case VOL3_SCENE_ACT3_WAKE: return sAct3Wake;
 +            }
 +        }
 +        if (script == INTRO_SCRIPT_PLAYER_NAMED) return vol3_is_bw1_era() ? sSchoolFriend : sFriend;
@@ -370,7 +451,7 @@ index 2d130fc52a..69f172746c 100644
      return sScripts[script];
  }
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index 8f4d419df3..505cbfc910 100644
+index 8f4d419df3..34aa0face2 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
 @@ -10,6 +10,12 @@
@@ -470,7 +551,7 @@ index 8f4d419df3..505cbfc910 100644
 -    initConfig(work->newConfig, (Config *)getTrainerDataBlkAddress(save));
 -    copyRivalNameIntoHollowBlock(getHollow_RivalData(save), work->rivalName);
 +    const u8 scene = vol3_save_get_state()->bw2_intro_pending;
-+    if (scene == VOL3_SCENE_RETURN || scene == VOL3_SCENE_MEETING) {
++    if (scene == VOL3_SCENE_RETURN || scene == VOL3_SCENE_MEETING || scene == VOL3_SCENE_ACT3_WAKE) {
 +        SaveLocation location;
 +        SaveControl_GetPlayerLocation(save, &location);
 +        procData = GameSystem_CreateProcData(GAME_ENTRYPOINT_FIELD_CONTINUE, location.zoneId,

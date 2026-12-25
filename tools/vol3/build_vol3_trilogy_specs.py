@@ -790,8 +790,11 @@ def build_bw2_trilogy_overlay(nr: BB2Lookup, bst_by_id: dict[int, int]) -> dict:
 
 
 def build_johto_trilogy_overlay(nr: BB2Lookup) -> dict:
-    """Act III (Johto & Mt. Silver) 3-Region Trilogy Retabling (24 iconic Johto locations) +
-    Vault Reunion Boss Escalation (24 Johto major bosses tuned for reunited BW1+BW2 rosters).
+    """Act III (Option A Fresh-Start Johto) 3-Region Trilogy Retabling (24 iconic Johto locations,
+    aligned to Base BB2's ROM-verified Olivine-first Gym progression from Lv 6-13 Chuck through
+    Lv 13-18 Jasmine, Lv 19-24 Morty, Lv 24-29 Falkner, Lv 29-34 Bugsy, Lv 35-40 Whitney,
+    Lv 41-45 Pryce, to Lv 46-50 Clair) + 20 Act III Story & Postgame Pinnacle Boss Escalations
+    (excluding Team Flare Lysandre & Mt. Silver Hilbert/Hilda clones).
     """
     def enc12(pool: list[tuple[str, int, int]]) -> list[dict]:
         out = []
@@ -800,66 +803,80 @@ def build_johto_trilogy_overlay(nr: BB2Lookup) -> dict:
             out.append({"slot": i, "species": rom_species, "name": nr.species_names[rom_species], "min_lv": mn, "max_lv": mx})
         return out
 
-    # 24 curated Act III Johto routes/dungeons leveraging the 3-region encounter budget,
-    # including Perrserker & Cursola so 100% of ALL 1,025 Gen 1-9 species are obtainable!
+    # 24 curated Act III Option A Fresh-Start Johto routes/dungeons aligned to Olivine-first progression:
+    # Chuck (15) -> Jasmine (20) -> Morty (25) -> Falkner (31) -> Bugsy (36) -> Whitney (42) -> Pryce (48) -> Clair (55),
+    # preserving Perrserker & Cursola, Vol. II curriculum family sources, Johto habitat page splits, and 1,025/1,025 Dex!
     johto_routes = [
-        {"enc_id": 148, "name": "Route 29 (Johto — Act III)", "grass_slots": enc12([("Furret",56,60),("Noctowl",56,60),("Jumpluff",56,60),("Grookey",56,60),("Dunsparce",56,60),("Maushold",57,60),("Pidgeot",57,60),("Spidops",57,60)])},
-        {"enc_id": 149, "name": "Route 30 (Johto — Act III)", "grass_slots": enc12([("Orbeetle",56,60),("Florges",56,60),("Honchkrow",56,60),("Unfezant",56,60),("Politoed",57,60),("Ariados",57,60),("Ledian",57,60),("Lokix",57,60)])},
-        {"enc_id": 150, "name": "Route 31 (Johto — Act III)", "grass_slots": enc12([("Leavanny",56,60),("Honchkrow",56,60),("Victreebel",56,60),("Sobble",56,60),("Ledian",57,60),("Smoliv",57,60),("Arboliva",57,60),("Klawf",57,60)])},
-        {"enc_id": 152, "name": "Route 32 (Johto — Act III)", "grass_slots": enc12([("Arbok",57,61),("Exeggutor",57,61),("Chimchar",57,61),("Ampharos",57,61),("Clodsire",58,61),("Quagsire",58,61),("Bellibolt",58,61),("Victreebel",58,61)])},
-        {"enc_id": 153, "name": "Route 33 (Johto — Act III)", "grass_slots": enc12([("Ribombee",57,61),("Fuecoco",57,61),("Heracross",57,61),("Snorlax",57,61),("Forretress",58,61),("Aipom",58,61),("Ambipom",58,61),("Scovillain",58,61)])},
-        {"enc_id": 154, "name": "Route 34 (Johto — Act III)", "grass_slots": enc12([("Alakazam",58,62),("Dedenne",58,62),("Delcatty",58,62),("Ditto",58,62),("Granbull",59,62),("Hypno",59,62),("Sylveon",59,62),("Tinkaton",59,62)])},
-        {"enc_id": 155, "name": "Route 35 (Johto — Act III)", "grass_slots": enc12([("Bewear",58,62),("Combusken",58,62),("Florges",58,62),("Nidoking",58,62),("Nidoqueen",59,62),("Yanmega",59,62),("Noctowl",59,62),("Flamigo",59,62)])},
-        {"enc_id": 156, "name": "Route 36 (Johto — Act III)", "grass_slots": enc12([("Arcanine",58,62),("Florges",58,62),("Grotle",58,62),("Gumshoos",58,62),("Sudowoodo",59,62),("Ninetales",59,62),("Stantler",59,62),("Wyrdeer",59,62)])},
-        {"enc_id": 157, "name": "Route 37 (Johto — Act III)", "grass_slots": enc12([("Arcanine",59,63),("Ariados",59,63),("Cherrim",59,63),("Ledian",59,63),("Wyrdeer",60,63),("Ninetales",60,63),("Noctowl",60,63),("Lurantis",60,63)])},
-        {"enc_id": 159, "name": "Route 38 (Johto — Act III)", "grass_slots": enc12([("Ampharos",59,63),("Chespin",59,63),("Dubwool",59,63),("Farigiraf",59,63),("Tauros",60,63),("Miltank",60,63),("Rapidash",60,63),("Mudsdale",60,63)])},
-        {"enc_id": 160, "name": "Route 39 (Johto — Act III)", "grass_slots": enc12([("Audino",59,63),("Blissey",59,63),("Dodrio",59,63),("Fennekin",59,63),("Miltank",60,63),("Tauros",60,63),("Farigiraf",60,63),("Boltund",60,63)])},
-        {"enc_id": 163, "name": "Route 42 (Johto — Act III)", "grass_slots": enc12([("Ampharos",60,64),("Annihilape",60,64),("Braviary",60,64),("Fearow",60,64),("Primeape",61,64),("Golduck",61,64),("Kilwattrel",61,64),("Barrskewda",61,64)])},
-        {"enc_id": 164, "name": "Route 43 (Johto — Act III)", "grass_slots": enc12([("Ambipom",60,64),("Boltund",60,64),("Farigiraf",60,64),("Heliolisk",60,64),("Venomoth",61,64),("Noctowl",61,64),("Flaaffy",61,64),("Vikavolt",61,64)])},
-        {"enc_id": 166, "name": "Route 44 (Johto — Act III)", "grass_slots": enc12([("Absol",61,65),("Altaria",61,65),("Delibird",61,65),("Farigiraf",61,65),("Tangrowth",62,65),("Lickilicky",62,65),("Weavile",62,65),("Cetitan",62,65)])},
-        {"enc_id": 182, "name": "Route 45 (Johto — Act III)", "grass_slots": enc12([("Bisharp",62,66),("Conkeldurr",62,66),("Donphan",62,66),("Excadrill",62,66),("Gliscor",63,66),("Skarmory",63,66),("Archaludon",63,66),("GreatTusk",63,66)])},
-        {"enc_id": 161, "name": "Route 46 (Johto — Act III)", "grass_slots": enc12([("Donphan",61,65),("Gliscor",61,65),("Marowak",61,65),("Mudsdale",61,65),("Golem",62,65),("Fearow",62,65),("Lycanroc",62,65),("Garganacl",62,65)])},
-        {"enc_id": 183, "name": "Route 47 (Johto — Act III)", "grass_slots": enc12([("Dodrio",61,65),("Grumpig",61,65),("Oricorio",61,65),("Palossand",61,65),("Miltank",62,65),("Ditto",62,65),("Noctowl",62,65),("Flamigo",62,65),("Unfezant",62,65)])},
-        {"enc_id": 184, "name": "Route 48 (Johto — Act III)", "grass_slots": enc12([("Arcanine",61,65),("Bouffalant",61,65),("Dudnsparce",61,65),("Hippowdon",61,65),("Tauros",62,65),("Farigiraf",62,65),("Diggersby",62,65),("Mudsdale",62,65)])},
-        {"enc_id": 173, "name": "Sprout Tower 2F (Johto — Act III)", "grass_slots": enc12([("Victreebel",56,60),("Chimecho",56,60),("Gengar",56,60),("Mismagius",56,60),("Sinistcha",57,60),("Brambleghast",57,60),("Noctowl",57,60),("Bronzong",57,60)])},
-        {"enc_id": 175, "name": "Union Cave 1F (Johto — Act III)", "grass_slots": enc12([("Excadrill",57,61),("Durant",57,61),("Golem",57,61),("Garganacl",57,61),("Perrserker",58,61),("Steelix",58,61),("Quagsire",58,61),("Aggron",58,61)])},
-        {"enc_id": 178, "name": "Ilex Forest (Johto — Act III)", "grass_slots": enc12([("Shiinotic",57,61),("Sirfetch'd",57,61),("Kricketune",57,61),("Trevenant",57,61),("Butterfree",58,61),("Beedrill",58,61),("Orbeetle",58,61),("Meowscrada",58,61)])},
-        {"enc_id": 171, "name": "Burned Tower 1F (Johto — Act III)", "grass_slots": enc12([("Ceruledge",59,63),("Chandelure",59,63),("Dusknoir",59,63),("Cursola",59,63),("Typhlosion",60,63),("Magmortar",60,63),("Weezing",60,63),("Houndoom",60,63)])},
-        {"enc_id": 208, "name": "Ice Path 1F (Johto — Act III)", "grass_slots": enc12([("Baxcalibur",62,66),("Cetitan",62,66),("Cryogonal",62,66),("Mamoswine",62,66),("Frosmoth",63,66),("Weavile",63,66),("Avalugg",63,66),("Arctozolt",63,66)])},
-        {"enc_id": 214, "name": "Whirl Islands 1F (Johto — Act III)", "grass_slots": enc12([("Gigalith",61,65),("Golem",61,65),("Bronzong",61,65),("Gastrodon",61,65),("Cursola",62,65),("Hariyama",62,65),("Absol",62,65),("Chimecho",62,65)])},
+        # 1. Chuck (Cianwood, Cap 15) — Lv 6-13
+        {"enc_id": 183, "name": "Route 47 (Johto — Act III)", "grass_slots": enc12([("Pidove",6,9),("Sentret",6,9),("Pidgey",6,9),("Tarountula",6,9),("Grookey",6,9),("Bunnelby",7,9),("Nymble",7,9),("Yungoos",7,9)])},
+        {"enc_id": 184, "name": "Route 48 (Johto — Act III)", "grass_slots": enc12([("Wooloo",8,11),("Hippopotas",8,11),("Mudbray",8,11),("Skitty",8,11),("Sobble",9,11),("Chespin",9,11),("Smoliv",9,11),("Bramblin",9,11)])},
+        {"enc_id": 214, "name": "Whirl Islands 1F (Johto — Act III)", "grass_slots": enc12([("Wooper",10,13),("Shellos",10,13),("Geodude",10,13),("Bronzor",10,13),("Pyukumuku",11,13)])},
+
+        # 2. Jasmine (Olivine, Cap 20) — Lv 13-18
+        {"enc_id": 160, "name": "Route 39 (Johto — Act III)", "grass_slots": enc12([("Mareep",13,16),("Fennekin",13,16),("Chimchar",13,16),("Aipom",13,16),("Rockruff",14,16),("Capsakid",14,16),("Fomantis",14,16),("Bellsprout",14,16)])},
+        {"enc_id": 159, "name": "Route 38 (Johto — Act III)", "grass_slots": enc12([("Flaaffy",15,18),("Turtwig",15,18),("Fuecoco",15,18),("Sprigatito",15,18),("Morelull",16,18),("Dottler",16,18),("Swadloon",16,18),("Ponyta",16,18)])},
+
+        # 3. Morty (Ecruteak, Cap 25) — Lv 19-24
+        {"enc_id": 157, "name": "Route 37 (Johto — Act III)", "grass_slots": enc12([("Growlithe",19,22),("Ariados",19,22),("Ledian",19,22),("Houndour",19,22),("Sudowoodo",20,22),("Stantler",20,22),("Floragato",20,22),("Grotle",20,22)])},
+        {"enc_id": 171, "name": "Burned Tower 1F (Johto — Act III)", "grass_slots": enc12([("Koffing",21,24),("Quilava",21,24),("Lampent",21,24),("Dusclops",21,24),("Houndour",22,24),("Haunter",22,24),("Misdreavus",22,24),("Litwick",22,24)])},
+
+        # 4. Falkner (Violet + Silver #1, Cap 31) — Lv 24-29
+        {"enc_id": 156, "name": "Route 36 (Johto — Act III)", "grass_slots": enc12([("Growlithe",24,27),("Grotle",24,27),("Braixen",24,27),("Sudowoodo",24,27),("Gumshoos",25,27),("Flaaffy",25,27),("Naclstack",25,27),("Dedenne",25,27)])},
+        {"enc_id": 173, "name": "Sprout Tower 2F (Johto — Act III)", "grass_slots": enc12([("Bellsprout",25,28),("Haunter",25,28),("Bronzor",25,28),("Bramblin",25,28),("Poltchageist",26,28),("Lampent",26,28),("Dusclops",26,28),("Phantump",26,28)])},
+        {"enc_id": 150, "name": "Route 31 (Johto — Act III)", "grass_slots": enc12([("Swadloon",25,28),("Poliwhirl",25,28),("Murkrow",25,28),("Yanma",25,28),("Dunsparce",26,28),("Kadabra",26,28),("Cherrim",26,28),("Drizzile",26,28)])},
+        {"enc_id": 149, "name": "Route 30 (Johto — Act III)", "grass_slots": enc12([("Poliwhirl",25,28),("Butterfree",25,28),("Beedrill",25,28),("Dottler",25,28),("Murkrow",26,28),("Lokix",26,28),("Farfetch'd",26,28),("Quilladin",26,28)])},
+        {"enc_id": 148, "name": "Route 29 (Johto — Act III)", "grass_slots": enc12([("Furret",26,29),("Thwackey",26,29),("Spidops",26,29),("Diggersby",26,29),("Gumshoos",27,29),("Noctowl",27,29),("Audino",27,29),("Oricorio",27,29)])},
+        {"enc_id": 161, "name": "Route 46 (Johto — Act III)", "grass_slots": enc12([("Graveler",26,29),("Marowak",26,29),("Gligar",26,29),("Gurdurr",26,29),("Onix",27,29),("Naclstack",27,29),("Lycanroc",27,29),("Drilbur",27,29)])},
+
+        # 5. Bugsy (Azalea, Cap 36) — Lv 29-34
+        {"enc_id": 152, "name": "Route 32 (Johto — Act III)", "grass_slots": enc12([("Arbok",29,32),("Flaaffy",29,32),("Monferno",29,32),("Quagsire",29,32),("Bellibolt",30,32),("Dunsparce",30,32),("Gastrodon",30,32),("Oricorio",30,32)])},
+        {"enc_id": 175, "name": "Union Cave 1F (Johto — Act III)", "grass_slots": enc12([("Graveler",30,33),("Onix",30,33),("Lairon",30,33),("Naclstack",30,33),("Boldore",31,33),("Quagsire",31,33),("Hariyama",31,33),("Drilbur",31,33)])},
+        {"enc_id": 153, "name": "Route 33 (Johto — Act III)", "grass_slots": enc12([("Forretress",31,34),("Crocalor",31,34),("Ambipom",31,34),("Scovillain",31,34),("Arbok",32,34),("Yanma",32,34),("Lurantis",32,34),("Lycanroc",32,34)])},
+        {"enc_id": 178, "name": "Ilex Forest (Johto — Act III)", "grass_slots": enc12([("Shiinotic",31,34),("Farfetch'd",31,34),("Trevenant",31,34),("Floragato",31,34),("Leavanny",32,34),("Venomoth",32,34),("Lurantis",32,34),("Butterfree",32,34)])},
+
+        # 6. Whitney (Goldenrod, Cap 42) — Lv 35-40
+        {"enc_id": 154, "name": "Route 34 (Johto — Act III)", "grass_slots": enc12([("Kadabra",35,38),("Dedenne",35,38),("Delcatty",35,38),("Ditto",35,38),("Eevee",36,38),("Tinkatuff",36,38),("Grumpig",36,38),("Miltank",36,38)])},
+        {"enc_id": 155, "name": "Route 35 (Johto — Act III)", "grass_slots": enc12([("Combusken",37,40),("Noctowl",37,40),("Floette",37,40),("Poliwrath",37,40),("Klawf",38,40),("Miltank",38,40),("Tauros",38,40),("Girafarig",38,40)])},
+
+        # 7. Pryce (Mahogany, Cap 48) — Lv 41-45
+        {"enc_id": 163, "name": "Route 42 (Johto — Act III)", "grass_slots": enc12([("Ampharos",41,44),("Primeape",41,44),("Braviary",41,44),("Fearow",41,44),("Golduck",42,44),("Kilwattrel",42,44),("Barrskewda",42,44),("Ambipom",42,44)])},
+        {"enc_id": 164, "name": "Route 43 (Johto — Act III)", "grass_slots": enc12([("Dudnsparce",42,45),("Boltund",42,45),("Farigiraf",42,45),("Heliolisk",42,45),("Venomoth",43,45),("Noctowl",43,45),("Dubwool",43,45),("Vikavolt",43,45)])},
+
+        # 8. Clair (Blackthorn + Silver #2, Cap 55) — Lv 46-50
+        {"enc_id": 166, "name": "Route 44 (Johto — Act III)", "grass_slots": enc12([("Absol",46,49),("Altaria",46,49),("Delibird",46,49),("Farigiraf",46,49),("Tangrowth",47,49),("Lickilicky",47,49),("Weavile",47,49),("Mudsdale",47,49)])},
+        {"enc_id": 208, "name": "Ice Path 1F (Johto — Act III)", "grass_slots": enc12([("Arctibax",46,49),("Cetitan",46,49),("Cryogonal",46,49),("Mamoswine",46,49),("Frosmoth",47,49),("Weavile",47,49),("Perrserker",47,49),("Cursola",47,49)])},
+        {"enc_id": 182, "name": "Route 45 (Johto — Act III)", "grass_slots": enc12([("Bisharp",47,50),("Conkeldurr",47,50),("Donphan",47,50),("Excadrill",47,50),("Gliscor",48,50),("Skarmory",48,50),("Duraludon",48,50),("GreatTusk",48,50)])},
     ]
 
-    # Act III Vault Reunion Boss Escalation: strictly aligned to kJohtoReduxCaps (level_delta=0)
-    # with full 31-IV / 508-EV / optimal-Nature Vault Reunion TR3D upgrades across all 24 Johto bosses!
+    # Act III Story (8 Johto Gyms in Olivine-first order + Silver #1/#2) & Postgame Pinnacle
+    # (Silver #3, Indigo Plateau, Mt. Silver Red, Unova/Johto Champions).
+    # Excludes Base BB2 Team Flare Lysandre #1/#2 (1235, 1236) and redundant Mt. Silver Hilda/Hilbert clones (1254, 1255).
     johto_boss_escalation = [
-        {"tid": 1086, "name": "Falkner", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1108, "name": "Bugsy", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1141, "name": "Whitney", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1070, "name": "Morty", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1059, "name": "Chuck", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1061, "name": "Jasmine", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1153, "name": "Pryce", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1213, "name": "Clair", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1083, "name": "Silver #1", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1244, "name": "Silver #2", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1260, "name": "Silver #3", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1235, "name": "Lysandre #1", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1236, "name": "Lysandre #2", "level_delta": 0, "ev_tier": "reunion_boss"},
-        {"tid": 1237, "name": "Will", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 1238, "name": "Koga", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 1239, "name": "Bruno", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 1242, "name": "Karen", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 1243, "name": "Champion Lance", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 834,  "name": "Red (Mt. Silver)", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 1254, "name": "Hilda (Mt. Silver)", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 1255, "name": "Hilbert (Mt. Silver)", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 582,  "name": "Alder", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 456,  "name": "Cynthia (Undella)", "level_delta": 0, "ev_tier": "pinnacle"},
-        {"tid": 1261, "name": "Cynthia (Johto)", "level_delta": 0, "ev_tier": "pinnacle"},
+        {"tid": 1059, "name": "Chuck", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1061, "name": "Jasmine", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1070, "name": "Morty", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1086, "name": "Falkner", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1108, "name": "Bugsy", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1141, "name": "Whitney", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1153, "name": "Pryce", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1213, "name": "Clair", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1083, "name": "Silver #1", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1244, "name": "Silver #2", "level_delta": 0, "ev_tier": "act3_story", "stage": "act3_story"},
+        {"tid": 1260, "name": "Silver #3", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
+        {"tid": 1237, "name": "Will", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
+        {"tid": 1238, "name": "Koga", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
+        {"tid": 1239, "name": "Bruno", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
+        {"tid": 1242, "name": "Karen", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
+        {"tid": 1243, "name": "Champion Lance", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
+        {"tid": 834,  "name": "Red (Mt. Silver)", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
+        {"tid": 582,  "name": "Alder", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
+        {"tid": 456,  "name": "Cynthia (Undella)", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
+        {"tid": 1261, "name": "Cynthia (Johto)", "level_delta": 0, "ev_tier": "pinnacle", "stage": "postgame_pinnacle"},
     ]
     return {
-        "schema": 1,
-        "description": "Boundless Vol. 3 Act III (Johto & Mt. Silver) 24-Route Trilogy Retabling (incl. Perrserker & Cursola for 100% 1,025-species coverage) + 24 Vault Reunion Boss Escalations.",
+        "schema": 2,
+        "description": "Boundless Vol. 3 Act III (Option A Fresh-Start Johto, Olivine-First Progression & Postgame Pinnacle) 24-Route Trilogy Retabling (incl. Perrserker & Cursola for 100% 1,025-species coverage) + 20 Act III Story & Postgame Pinnacle Boss Escalations.",
+        "excluded_base_bb2_bosses": [1235, 1236, 1254, 1255],
         "routes": johto_routes,
         "boss_escalations": johto_boss_escalation,
     }
@@ -932,7 +949,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Stealth Rock / Struggle Bug escalation (Mega Scolipede Ace)",
             "roster": [
                 mon("Dwebble", 23, "Berry Juice", ["Stealth Rock", "Rock Blast", "Bug Bite", "Struggle Bug"], 1, iv=170),
-                mon("Swadloon", 24, "Eviolite", ["String Shot", "Razor Leaf", "Struggle Bug", "Protect"], 3, iv=170),
+                mon("Ribombee", 24, "Focus Sash", ["Pollen Puff", "Draining Kiss", "Struggle Bug", "Stun Spore"], 1, iv=175),
                 mon("Leavanny", 24, "Occa Berry", ["Razor Leaf", "Struggle Bug", "Aerial Ace", "Swords Dance"], 2, iv=185),
                 mon("Scolipede", 26, "Scolipite", ["Bug Bite", "Venoshock", "Bulldoze", "Protect"], 3, iv=200),
             ],
@@ -943,7 +960,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Encore, burns and Hex (Mega Manectric Ace)",
             "roster": [
                 mon("Emolga", 28, "Charti Berry", ["Thunder Wave", "Acrobatics", "Encore", "Light Screen"], 3, iv=185),
-                mon("Rotom", 29, "Sitrus Berry", ["Discharge", "Hex", "Will-O-Wisp", "Confuse Ray"], 1, iv=195),
+                mon("Toxtricity", 29, "Sitrus Berry", ["Overdrive", "Sludge Bomb", "Volt Switch", "Snarl"], 1, iv=195),
                 mon("Zebstrika", 29, "Shuca Berry", ["Pursuit", "Flame Charge", "Spark", "Quick Attack"], 1, iv=195),
                 mon("Manectric", 31, "Manectite", ["Thunder Wave", "Thunderbolt", "Flamethrower", "Snarl"], 2, iv=215),
             ],
@@ -954,7 +971,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Reflect & Trick Room Ground wallbreaking (Mega Camerupt Ace)",
             "roster": [
                 mon("Krokorok", 33, "Focus Sash", ["Taunt", "Crunch", "Bulldoze", "Rock Tomb"], 1, iv=200),
-                mon("Palpitoad", 34, "Rindo Berry", ["Scald", "Earth Power", "Sludge Wave", "Protect"], 3, iv=200),
+                mon("Mudsdale", 34, "Sitrus Berry", ["High Horsepower", "Body Press", "Heavy Slam", "Rock Slide"], 1, iv=205),
                 mon("Claydol", 34, "Light Clay", ["Trick Room", "Earth Power", "Psyshock", "Reflect"], 1, iv=205),
                 mon("Excadrill", 35, "Soft Sand", ["Drill Run", "Iron Head", "Rock Slide", "Swords Dance"], 1, iv=215),
                 mon("Camerupt", 36, "Cameruptite", ["Earth Power", "Lava Plume", "Flash Cannon", "AncientPower"], 2, iv=225),
@@ -966,7 +983,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Item removal, Spikes and Acrobatics (Mega Aerodactyl Ace)",
             "roster": [
                 mon("Swoobat", 38, "Focus Sash", ["Knock Off", "Air Slash", "Psychic", "Taunt"], 3, iv=205),
-                mon("Swanna", 39, "Wacan Berry", ["Scald", "Hurricane", "Ice Beam", "Roost"], 3, iv=210),
+                mon("Talonflame", 39, "Charti Berry", ["Acrobatics", "Flame Charge", "U-turn", "Roost"], 1, iv=215),
                 mon("Archeops", 39, "Flying Gem", ["Acrobatics", "Rock Slide", "U-turn", "Crunch"], 1, iv=215),
                 mon("Skarmory", 40, "Rocky Helmet", ["Spikes", "Brave Bird", "Iron Head", "Roost"], 2, iv=215),
                 mon("Aerodactyl", 41, "Aerodactylite", ["Stone Edge", "Aerial Ace", "Crunch", "Fire Fang"], 1, iv=230),
@@ -978,7 +995,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Reflect / Freeze-Dry & Blizzard speed traps (Mega Froslass Ace)",
             "roster": [
                 mon("Vanilluxe", 42, "Icy Rock", ["Blizzard", "Freeze-Dry", "Flash Cannon", "Mirror Coat"], 2, iv=215),
-                mon("Cryogonal", 43, "Light Clay", ["Freeze-Dry", "Flash Cannon", "Reflect", "Recover"], 1, iv=220),
+                mon("Cetitan", 43, "Sitrus Berry", ["Ice Spinner", "Liquidation", "Earthquake", "Ice Shard"], 2, iv=225),
                 mon("Weavile", 43, "Focus Sash", ["Icicle Crash", "Night Slash", "Ice Shard", "Low Kick"], 1, iv=225),
                 mon("Beartic", 44, "Sitrus Berry", ["Icicle Crash", "Superpower", "Aqua Jet", "Swords Dance"], 2, iv=225),
                 mon("Froslass", 45, "Froslassite", ["Blizzard", "Shadow Ball", "Thunderbolt", "Destiny Bond"], 3, iv=235),
@@ -991,7 +1008,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Druddigon", 46, "Rocky Helmet", ["Stealth Rock", "Dragon Claw", "Sucker Punch", "Glare"], 1, iv=225),
                 mon("Flygon", 47, "Yache Berry", ["Earthquake", "Dragon Claw", "U-turn", "Rock Slide"], 1, iv=225),
-                mon("Kingdra", 47, "Scope Lens", ["Surf", "Dragon Pulse", "Ice Beam", "Focus Energy"], 2, iv=230),
+                mon("Archaludon", 47, "Assault Vest", ["Flash Cannon", "Dragon Pulse", "Body Press", "Thunderbolt"], 1, iv=230),
                 mon("Hydreigon", 48, "Haban Berry", ["Dark Pulse", "Dragon Pulse", "Flamethrower", "Flash Cannon"], 1, iv=235),
                 mon("Haxorus", 48, "Lum Berry", ["Dragon Tail", "Outrage", "Earthquake", "Poison Jab"], 2, iv=235),
                 mon("Ampharos", 49, "Ampharosite", ["Dragon Pulse", "Thunderbolt", "Power Gem", "Focus Blast"], 1, iv=245),
@@ -1003,7 +1020,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Druddigon", 46, "Rocky Helmet", ["Stealth Rock", "Dragon Claw", "Sucker Punch", "Glare"], 1, iv=225),
                 mon("Altaria", 47, "Yache Berry", ["Dragon Pulse", "Moonblast", "Flamethrower", "Roost"], 1, iv=225),
-                mon("Flygon", 47, "Life Orb", ["Earthquake", "Dragon Claw", "U-turn", "Rock Slide"], 1, iv=230),
+                mon("Goodra", 47, "Assault Vest", ["Dragon Pulse", "Flamethrower", "Thunderbolt", "Sludge Bomb"], 1, iv=230),
                 mon("Hydreigon", 48, "Haban Berry", ["Dark Pulse", "Dragon Pulse", "Flamethrower", "Flash Cannon"], 1, iv=235),
                 mon("Haxorus", 48, "Lum Berry", ["Dragon Tail", "Outrage", "Earthquake", "Poison Jab"], 2, iv=235),
                 mon("Ampharos", 49, "Ampharosite", ["Dragon Pulse", "Thunderbolt", "Power Gem", "Focus Blast"], 1, iv=245),
@@ -1016,7 +1033,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Cofagrigus", 54, "Leftovers", ["Will-O-Wisp", "Hex", "Body Press", "Protect"], 1, iv=240),
                 mon("Jellicent", 54, "Sitrus Berry", ["Scald", "Shadow Ball", "Ice Beam", "Recover"], 1, iv=240),
-                mon("Drifblim", 55, "Sitrus Berry", ["Calm Mind", "Shadow Ball", "Air Slash", "Will-O-Wisp"], 2, iv=240),
+                mon("Ceruledge", 55, "Focus Sash", ["Bitter Blade", "Shadow Claw", "Close Combat", "Shadow Sneak"], 1, iv=245),
                 mon("Chandelure", 55, "Choice Scarf", ["Shadow Ball", "Fire Blast", "Energy Ball", "Trick"], 1, iv=245),
                 mon("Golurk", 56, "Golurkite", ["Poltergeist", "Earthquake", "Ice Punch", "Drain Punch"], 1, iv=250),
             ],
@@ -1028,7 +1045,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
                 mon("Liepard", 54, "Focus Sash", ["Fake Out", "Foul Play", "Thunder Wave", "U-turn"], 3, iv=240),
                 mon("Scrafty", 54, "Lum Berry", ["Dragon Dance", "Drain Punch", "Crunch", "Ice Punch"], 3, iv=240),
                 mon("Krookodile", 55, "Choice Scarf", ["Earthquake", "Crunch", "Stone Edge", "Close Combat"], 1, iv=245),
-                mon("Bisharp", 55, "Life Orb", ["Swords Dance", "Sucker Punch", "Iron Head", "Low Kick"], 1, iv=245),
+                mon("Kingambit", 55, "Life Orb", ["Swords Dance", "Kowtow Cleave", "Sucker Punch", "Iron Head"], 1, iv=245),
                 mon("Sharpedo", 56, "Sharpedonite", ["Protect", "Waterfall", "Crunch", "Ice Fang"], 3, iv=250),
             ],
         },
@@ -1037,7 +1054,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Storm Throw and priority Fighting sweeper (Mega Gallade Ace)",
             "roster": [
                 mon("Throh", 54, "Leftovers", ["Bulk Up", "Storm Throw", "Knock Off", "Stone Edge"], 1, iv=240),
-                mon("Sawk", 54, "Focus Sash", ["Close Combat", "Stone Edge", "Poison Jab", "Knock Off"], 1, iv=240),
+                mon("Annihilape", 54, "Leftovers", ["Bulk Up", "Rage Fist", "Drain Punch", "Taunt"], 1, iv=245),
                 mon("Mienshao", 55, "Life Orb", ["Fake Out", "Hi Jump Kick", "U-turn", "Stone Edge"], 2, iv=245),
                 mon("Conkeldurr", 55, "Flame Orb", ["Drain Punch", "Mach Punch", "Knock Off", "Ice Punch"], 1, iv=245),
                 mon("Gallade", 56, "Galladite", ["Swords Dance", "Close Combat", "Psycho Cut", "Shadow Sneak"], 3, iv=250),
@@ -1050,7 +1067,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
                 mon("Musharna", 54, "Leftovers", ["Trick Room", "Psyshock", "Moonblast", "Moonlight"], 2, iv=240),
                 mon("Reuniclus", 54, "Life Orb", ["Psychic", "Focus Blast", "Shadow Ball", "Recover"], 2, iv=240),
                 mon("Sigilyph", 55, "Flame Orb", ["Cosmic Power", "Stored Power", "Air Slash", "Roost"], 2, iv=245),
-                mon("Gothitelle", 55, "Choice Specs", ["Psychic", "Thunderbolt", "Energy Ball", "Shadow Ball"], 2, iv=245),
+                mon("Hatterene", 55, "Leftovers", ["Calm Mind", "Psyshock", "Dazzling Gleam", "Mystical Fire"], 1, iv=245),
                 mon("Audino", 56, "Audinite", ["Protect", "Dazzling Gleam", "Flamethrower", "Wish"], 2, iv=250),
             ],
         },
@@ -1085,9 +1102,9 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "lesson": "Act I Final Exam: Toxic and Hex into Mega Tyranitar Ace",
             "roster": [
                 mon("Cofagrigus", 57, "Leftovers", ["Toxic", "Hex", "Protect", "Body Press"], 1, iv=255),
-                mon("Bouffalant", 57, "Choice Band", ["Head Charge", "Earthquake", "Wild Charge", "Megahorn"], 1, iv=255),
+                mon("Ursaluna", 57, "Flame Orb", ["Headlong Rush", "Facade", "Drain Punch", "Protect"], 1, iv=255),
                 mon("Seismitoad", 57, "Sitrus Berry", ["Stealth Rock", "Scald", "Earth Power", "Sludge Wave"], 3, iv=255),
-                mon("Bisharp", 58, "Focus Sash", ["Swords Dance", "Sucker Punch", "Iron Head", "Low Kick"], 1, iv=255),
+                mon("Kingambit", 58, "Focus Sash", ["Swords Dance", "Kowtow Cleave", "Sucker Punch", "Iron Head"], 1, iv=255),
                 mon("Eelektross", 58, "Expert Belt", ["Thunderbolt", "Flamethrower", "Giga Drain", "Drain Punch"], 1, iv=255),
                 mon("Tyranitar", 59, "Tyranitarite", ["Dragon Dance", "Crunch", "Stone Edge", "Earthquake"], 1, iv=255),
             ],
@@ -1100,7 +1117,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
                 mon("Cofagrigus", 72, "Leftovers", ["Will-O-Wisp", "Hex", "Body Press", "Pain Split"], 1, iv=255),
                 mon("Jellicent", 72, "Sitrus Berry", ["Scald", "Shadow Ball", "Ice Beam", "Recover"], 1, iv=255),
                 mon("Froslass", 73, "Focus Sash", ["Blizzard", "Shadow Ball", "Thunderbolt", "Spikes"], 3, iv=255),
-                mon("Drifblim", 73, "Sitrus Berry", ["Calm Mind", "Shadow Ball", "Air Slash", "Will-O-Wisp"], 2, iv=255),
+                mon("Ceruledge", 73, "Focus Sash", ["Bitter Blade", "Shadow Claw", "Close Combat", "Shadow Sneak"], 1, iv=255),
                 mon("Chandelure", 73, "Choice Scarf", ["Shadow Ball", "Fire Blast", "Energy Ball", "Trick"], 1, iv=255),
                 mon("Golurk", 74, "Golurkite", ["Poltergeist", "Earthquake", "Ice Punch", "Drain Punch"], 1, iv=255),
             ],
@@ -1111,7 +1128,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Breloom", 72, "Focus Sash", ["Spore", "Bullet Seed", "Mach Punch", "Rock Tomb"], 3, iv=255),
                 mon("Throh", 72, "Leftovers", ["Bulk Up", "Storm Throw", "Knock Off", "Stone Edge"], 1, iv=255),
-                mon("Sawk", 73, "Choice Band", ["Close Combat", "Stone Edge", "Poison Jab", "Knock Off"], 1, iv=255),
+                mon("Annihilape", 73, "Leftovers", ["Bulk Up", "Rage Fist", "Drain Punch", "Taunt"], 1, iv=255),
                 mon("Toxicroak", 73, "Life Orb", ["Swords Dance", "Drain Punch", "Gunk Shot", "Sucker Punch"], 2, iv=255),
                 mon("Conkeldurr", 73, "Flame Orb", ["Drain Punch", "Mach Punch", "Knock Off", "Ice Punch"], 1, iv=255),
                 mon("Gallade", 74, "Galladite", ["Swords Dance", "Close Combat", "Psycho Cut", "Shadow Sneak"], 3, iv=255),
@@ -1123,9 +1140,9 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Liepard", 72, "Focus Sash", ["Fake Out", "Foul Play", "Thunder Wave", "U-turn"], 3, iv=255),
                 mon("Scrafty", 72, "Lum Berry", ["Dragon Dance", "Drain Punch", "Crunch", "Ice Punch"], 3, iv=255),
-                mon("Drapion", 73, "Scope Lens", ["Cross Poison", "Night Slash", "Earthquake", "Swords Dance"], 2, iv=255),
+                mon("Grimmsnarl", 73, "Light Clay", ["Spirit Break", "Sucker Punch", "Reflect", "Light Screen"], 1, iv=255),
                 mon("Krookodile", 73, "Choice Scarf", ["Earthquake", "Crunch", "Stone Edge", "Close Combat"], 1, iv=255),
-                mon("Bisharp", 73, "Life Orb", ["Swords Dance", "Sucker Punch", "Iron Head", "Low Kick"], 1, iv=255),
+                mon("Kingambit", 73, "Life Orb", ["Swords Dance", "Kowtow Cleave", "Sucker Punch", "Iron Head"], 1, iv=255),
                 mon("Sharpedo", 74, "Sharpedonite", ["Protect", "Waterfall", "Crunch", "Ice Fang"], 3, iv=255),
             ],
         },
@@ -1135,7 +1152,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Musharna", 72, "Leftovers", ["Calm Mind", "Psyshock", "Moonblast", "Moonlight"], 2, iv=255),
                 mon("Sigilyph", 72, "Flame Orb", ["Cosmic Power", "Stored Power", "Air Slash", "Roost"], 2, iv=255),
-                mon("Bronzong", 73, "Light Clay", ["Stealth Rock", "Gyro Ball", "Earthquake", "Reflect"], 1, iv=255),
+                mon("Armarouge", 73, "Focus Sash", ["Armor Cannon", "Psyshock", "Energy Ball", "Calm Mind"], 1, iv=255),
                 mon("Reuniclus", 73, "Life Orb", ["Psychic", "Focus Blast", "Shadow Ball", "Recover"], 2, iv=255),
                 mon("Metagross", 73, "Assault Vest", ["Meteor Mash", "Zen Headbutt", "Earthquake", "Bullet Punch"], 1, iv=255),
                 mon("Audino", 74, "Audinite", ["Calm Mind", "Dazzling Gleam", "Flamethrower", "Wish"], 2, iv=255),
@@ -1147,7 +1164,7 @@ def build_bw1_trainers(nr: BB2Lookup) -> dict:
             "roster": [
                 mon("Accelgor", 74, "Focus Sash", ["Bug Buzz", "Focus Blast", "Energy Ball", "Encore"], 3, iv=255),
                 mon("Bouffalant", 74, "Choice Band", ["Head Charge", "Earthquake", "Wild Charge", "Megahorn"], 1, iv=255),
-                mon("Druddigon", 75, "Rocky Helmet", ["Outrage", "Earthquake", "Sucker Punch", "Glare"], 1, iv=255),
+                mon("Baxcalibur", 75, "NeverMeltIce", ["Icicle Crash", "Glaive Rush", "Earthquake", "Ice Shard"], 1, iv=255),
                 mon("Vanilluxe", 75, "Choice Specs", ["Blizzard", "Freeze-Dry", "Flash Cannon", "Signal Beam"], 2, iv=255),
                 mon("Escavalier", 75, "Assault Vest", ["Megahorn", "Iron Head", "Drill Run", "Knock Off"], 3, iv=255),
                 mon("Volcarona", 76, "Lum Berry", ["Quiver Dance", "Fiery Dance", "Bug Buzz", "Giga Drain"], 1, iv=255),

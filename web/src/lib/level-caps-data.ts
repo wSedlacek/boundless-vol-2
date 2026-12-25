@@ -167,6 +167,149 @@ export const LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   },
 ];
 
+/** Vol. 3 Act III (Fresh-Start Eastern Unova Prologue, Mainland-First Johto & Convergence) caps. */
+export const VOL3_ACT3_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
+  {
+    id: 'v3-prologue',
+    region: 'Johto',
+    label: 'Eastern Unova Prologue',
+    normal: 18,
+    challenge: 18,
+    normalAce: 19,
+    challengeAce: 20,
+  },
+  {
+    id: 'v3-morty',
+    region: 'Johto',
+    label: 'Morty (Ecruteak)',
+    normal: 24,
+    challenge: 24,
+    normalAce: 25,
+    challengeAce: 26,
+  },
+  {
+    id: 'v3-chuck',
+    region: 'Johto',
+    label: 'Chuck (Cianwood)',
+    normal: 29,
+    challenge: 29,
+    normalAce: 30,
+    challengeAce: 31,
+  },
+  {
+    id: 'v3-jasmine',
+    region: 'Johto',
+    label: 'Jasmine (Olivine)',
+    normal: 34,
+    challenge: 34,
+    normalAce: 35,
+    challengeAce: 37,
+  },
+  {
+    id: 'v3-falkner',
+    region: 'Johto',
+    label: 'Falkner (Violet)',
+    normal: 39,
+    challenge: 39,
+    normalAce: 40,
+    challengeAce: 42,
+  },
+  {
+    id: 'v3-bugsy',
+    region: 'Johto',
+    label: 'Bugsy (Azalea)',
+    normal: 44,
+    challenge: 44,
+    normalAce: 45,
+    challengeAce: 47,
+  },
+  {
+    id: 'v3-whitney',
+    region: 'Johto',
+    label: 'Whitney (Goldenrod)',
+    normal: 49,
+    challenge: 49,
+    normalAce: 50,
+    challengeAce: 52,
+  },
+  {
+    id: 'v3-pryce',
+    region: 'Johto',
+    label: 'Pryce (Mahogany)',
+    normal: 54,
+    challenge: 54,
+    normalAce: 55,
+    challengeAce: 57,
+  },
+  {
+    id: 'v3-clair',
+    region: 'Johto',
+    label: 'Clair & Ilex Siege',
+    normal: 59,
+    challenge: 59,
+    normalAce: 60,
+    challengeAce: 62,
+  },
+  {
+    id: 'v3-return1',
+    region: 'Johto',
+    label: 'Return #1 (Giant Chasm)',
+    normal: 62,
+    challenge: 62,
+    normalAce: 63,
+    challengeAce: 65,
+  },
+];
+
+/** Vol. 3 Post Game ladder across all three acts. */
+export const VOL3_POSTGAME_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
+  {
+    id: 'v3-pg-iris',
+    region: 'Postgame',
+    label: 'Unova League & Iris (Act II)',
+    normal: 67,
+    challenge: 67,
+    normalAce: 68,
+    challengeAce: 71,
+  },
+  {
+    id: 'v3-pg-alder',
+    region: 'Postgame',
+    label: 'Eastern Unova & Alder (Act I)',
+    normal: 75,
+    challenge: 75,
+    normalAce: 76,
+    challengeAce: 78,
+  },
+  {
+    id: 'v3-pg-jvr',
+    region: 'Postgame',
+    label: 'Johto Victory Road (Act III)',
+    normal: 82,
+    challenge: 82,
+    normalAce: 83,
+    challengeAce: 86,
+  },
+  {
+    id: 'v3-pg-lance',
+    region: 'Postgame',
+    label: 'Indigo Plateau & Lance (Act III)',
+    normal: 86,
+    challenge: 86,
+    normalAce: 87,
+    challengeAce: 90,
+  },
+  {
+    id: 'p-red',
+    region: 'Postgame',
+    label: 'Mt. Silver Red (Act III)',
+    normal: 95,
+    challenge: 95,
+    normalAce: 96,
+    challengeAce: 99,
+  },
+];
+
 export function capFor(row: LevelCapRow, diff: CapDifficulty): number | null {
   if (diff === 'easy') {
     return null;
@@ -176,29 +319,96 @@ export function capFor(row: LevelCapRow, diff: CapDifficulty): number | null {
 }
 
 /** Index of the active cap row given badge masks + league flags, or -1 once Red is beaten. */
-const trilogyCaps = [...VOL3_BW1_LEVEL_CAP_ROWS, ...LEVEL_CAP_ROWS];
+const VOL3_ACT2_LEVEL_CAP_ROWS = LEVEL_CAP_ROWS.slice(0, 9);
+const trilogyCaps: ReadonlyArray<LevelCapRow> = [
+  ...VOL3_BW1_LEVEL_CAP_ROWS,
+  ...VOL3_ACT2_LEVEL_CAP_ROWS,
+  ...VOL3_ACT3_LEVEL_CAP_ROWS,
+  ...VOL3_POSTGAME_LEVEL_CAP_ROWS,
+];
 
 export function campaignCaps(
   edition: GuideEdition,
-  save: Pick<Vol3SaveSummary, 'era' | 'bw1Completed' | 'bw1E4Cleared' | 'irisCleared'> | null | undefined,
+  save:
+    | Pick<Vol3SaveSummary, 'era' | 'bw1Completed' | 'bw1E4Cleared' | 'irisCleared' | 'campaignStage'>
+    | null
+    | undefined,
   firstBadges: number,
   laterIndex: number,
+  johtoBadges?: number,
 ) {
   if (edition === 'vol2') {
     return { rows: LEVEL_CAP_ROWS, index: laterIndex };
   }
+  if (laterIndex < 0) {
+    return { rows: trilogyCaps, index: -1 };
+  }
+  const stage = save?.campaignStage;
+  if (save?.era === 'bw1' && !save.bw1Completed) {
+    const index = firstBadges < 8 ? firstBadges : save.bw1E4Cleared ? 9 : 8;
+    return { rows: trilogyCaps, index };
+  }
+  if (!save && laterIndex === 0) {
+    const index = firstBadges < 8 ? firstBadges : 8;
+    return { rows: trilogyCaps, index };
+  }
   if (save?.era === 'bw1' && save.bw1Completed) {
-    const first = save.irisCleared ? 'j-0' : 'u-cheren';
-    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === first) };
+    const targetId = save.irisCleared || (stage !== undefined && stage >= 6) ? 'v3-pg-alder' : 'u-cheren';
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === targetId) };
   }
-  if (save?.era === 'bw2' && save.irisCleared && !save.bw1Completed) {
-    return { rows: trilogyCaps, index: 0 };
+  const act2Offset = VOL3_BW1_LEVEL_CAP_ROWS.length;
+  const act3Offset = act2Offset + VOL3_ACT2_LEVEL_CAP_ROWS.length;
+  // Mirror vol3_compute_act3_level_cap() when campaignStage is present on the save.
+  if (stage === 2) {
+    return { rows: trilogyCaps, index: act3Offset };
   }
-  if (save?.era === 'bw2' || (!save && laterIndex !== 0)) {
-    return { rows: trilogyCaps, index: laterIndex < 0 ? -1 : VOL3_BW1_LEVEL_CAP_ROWS.length + laterIndex };
+  if (stage === 3 || stage === 4) {
+    const jb =
+      johtoBadges !== undefined
+        ? johtoBadges
+        : laterIndex >= 10 && laterIndex <= 17
+          ? laterIndex - 10
+          : laterIndex >= 18
+            ? 8
+            : 0;
+    if (jb < 8) {
+      return { rows: trilogyCaps, index: act3Offset + 1 + jb };
+    }
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-return1') };
   }
-  const index = firstBadges < 8 ? firstBadges : save?.bw1E4Cleared ? 9 : 8;
-  return { rows: trilogyCaps, index };
+  if (stage === 5) {
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-iris') };
+  }
+  if (stage !== undefined && stage >= 6) {
+    if (laterIndex === 18) {
+      return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-jvr') };
+    }
+    if (laterIndex === 19) {
+      return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-lance') };
+    }
+    if (laterIndex >= 20) {
+      return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'p-red') };
+    }
+    const targetId = save?.irisCleared ? 'v3-pg-jvr' : 'v3-pg-iris';
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === targetId) };
+  }
+  if (laterIndex < VOL3_ACT2_LEVEL_CAP_ROWS.length) {
+    return { rows: trilogyCaps, index: act2Offset + laterIndex };
+  }
+  if (laterIndex === 9) {
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-iris') };
+  }
+  if (laterIndex >= 10 && laterIndex <= 17) {
+    // Johto badge stages 0..7 map to Morty (1) .. Clair (8) inside VOL3_ACT3_LEVEL_CAP_ROWS
+    return { rows: trilogyCaps, index: act3Offset + 1 + (laterIndex - 10) };
+  }
+  if (laterIndex === 18) {
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-jvr') };
+  }
+  if (laterIndex === 19) {
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-lance') };
+  }
+  return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'p-red') };
 }
 
 export function activeCapIndex(p: {

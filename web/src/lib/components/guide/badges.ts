@@ -4,6 +4,7 @@ import type { PfData } from '../../types';
 import { GYM_BADGES, esc } from '../../assets';
 import type { GuideEdition } from '../../state.svelte';
 import { ACT_ONE_BADGES } from '../../act-one-index';
+import { ACT3_GYM_BY_SLUG } from '../../vol3-sync';
 import type { GymBadgeMeta } from '../../types';
 
 type Badge = GymBadgeMeta & { anchor?: string };
@@ -34,7 +35,13 @@ export function badgeProgress(
     // Johto's walkthrough order differs from the save's flag order.
     const slots = badges.map((badge, i) => {
       const bit = order ? order.indexOf(badge.boss) : i;
-      return { ...badge, earned: Boolean((bit >= 0 && mask & (1 << bit)) || tracker['boss:' + badge.boss]) };
+      const act3Key = trilogy ? ACT3_GYM_BY_SLUG.get(badge.boss)?.trkKey : undefined;
+      return {
+        ...badge,
+        earned: Boolean(
+          (bit >= 0 && mask & (1 << bit)) || tracker['boss:' + badge.boss] || (act3Key && tracker[act3Key]),
+        ),
+      };
     });
     return { label, slots, earned: slots.filter((b) => b.earned).length };
   }

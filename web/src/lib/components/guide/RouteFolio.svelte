@@ -300,7 +300,8 @@
       (window as Window & Partial<AtlasActions>).scrollToMapTarget?.(target);
     } else if (pin.iz) {
       stage?.closeViewer();
-      stage?.openRoom(pin.l, `${BASE}maps/bw1_room_${pin.iz}.webp`);
+      const asset = VOL3_WORLD_TRAINERS.roomAssets?.[String(pin.iz)] ?? `bw1_room_${pin.iz}`;
+      stage?.openRoom(pin.l, `${BASE}maps/${asset}.webp`);
     }
   }
 </script>

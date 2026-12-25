@@ -1,0 +1,39 @@
+{
+  "scene_id": "S3-02A",
+  "title": "Pinwheel Forest Outer: Neo Plasma Stragglers",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 154,
+  "scene_mode": "new",
+  "summary": "Pinwheel Forest Outer road east of Skyarrow Bridge; Neo Plasma grunts ambush Rosa on Bianca's errand toward Nuvema Town.",
+  "director_plan": {
+    "backdrop_summary": "Pinwheel Forest Outer road (BW2 zone 154) east of Skyarrow Bridge.",
+    "actors": {
+      "rosa": {
+        "zone": 154
+      },
+      "neo_plasma_m": {
+        "uid": 15,
+        "zone": 154
+      },
+      "neo_plasma_f": {
+        "uid": 16,
+        "zone": 154
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "PINWHEEL_PLASMA_INTRO_TEXT",
+      "speaker": "plasma_grunt",
+      "text": "Plasma Grunt: Hold it! Nobody\ncrosses toward Nacrene while[SCROLL]we're clearing our dead drop.[PAGE]Colress took his wave rig and\nsailed off to Johto without us,[SCROLL]saying our work here was finished.[PAGE]Fine by me. Buyers in black coats\nacross the sea are paying well for[SCROLL]Ghetsis's old frequency charts.[PAGE]You heard too much, kid. Hand over\nthat Pokédex and stay quiet!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "PINWHEEL_PLASMA_POST_TEXT",
+      "speaker": "plasma_grunt",
+      "text": "Plasma Grunt: Tch! Lost to a kid\nwith a freshly hatched team?[PAGE]Forget this crate! Grab the backup\ndrives! The Johto contact won't[SCROLL]wait around forever!"
+    }
+  ]
+}

@@ -6,7 +6,6 @@
   import { readIntro } from '$lib/components/guide/intro';
   import type { PreferencesController } from '$lib/guide/engine-context';
   import GuideSection from '$lib/components/guide/GuideSection.svelte';
-  import { chapterName } from '$lib/guide/chapter-names';
   import { guideSections } from '$lib/guide/sections';
   import WalkthroughCover from './WalkthroughCover.svelte';
   import WalkthroughEditionSelector from './WalkthroughEditionSelector.svelte';
@@ -96,40 +95,29 @@
 
   {#if pager}
     {@const page = edition === 'vol3' ? pager.current.id : undefined}
-    {@const actEnd = page === 'v3-ch-8' || page === 'boss-shauntal'}
+    {@const transitionKey =
+      page === 'v3-ch-8'
+        ? 'vol3.act1Continue'
+        : page === 'ch-9'
+          ? 'vol3.act2Continue'
+          : page === 'v3-a3-9'
+            ? 'vol3.act3Continue'
+            : page === 'boss-red'
+              ? 'vol3.postgameContinue'
+              : undefined}
     <nav
       aria-label={t('nav.walkthrough')}
       class="guide-pager grid gap-2 px-4 py-4 sm:grid-cols-2 sm:gap-3 sm:px-8 sm:py-6"
-      class:branches={page === 'toc'}
     >
-      {#if actEnd || page === 'boss-red'}
+      {#if transitionKey}
         <p class="col-span-full text-sm text-muted-foreground">
-          {t(page === 'boss-red' ? 'vol3.postgameContinue' : 'vol3.actContinue')}
+          {t(transitionKey)}
         </p>
       {/if}
       {#if pager.previous}
         {@render chapterLink(pager.previous, 'Previous')}
       {/if}
-      {#if actEnd || page === 'toc'}
-        {#if page !== 'v3-ch-8'}
-          {@render chapterLink(
-            { id: 'v3-ch-1', title: t('vol3.startWalkthrough') },
-            'Next',
-            actEnd ? t('vol3.memories') : undefined,
-          )}
-        {/if}
-        {#if page !== 'boss-shauntal'}
-          {@render chapterLink(
-            { id: 'ch-1', title: t('vol3.startRosa') },
-            'Next',
-            actEnd ? t('vol3.later') : undefined,
-          )}
-        {/if}
-        {#if actEnd}
-          {@render chapterLink({ id: 'v3-ch-9', title: chapterName('v3-ch-9') ?? '' }, 'Next', t('vol3.both'))}
-          {@render chapterLink({ id: 'ch-11', title: t('vol3.johto') }, 'Next', t('vol3.both'))}
-        {/if}
-      {:else if pager.next}
+      {#if pager.next}
         {@render chapterLink(pager.next, 'Next')}
       {/if}
     </nav>
@@ -138,12 +126,6 @@
 </div>
 
 <style>
-  @media (min-width: 640px) {
-    .guide-pager.branches {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
   /* Cover, difficulty cards, TOC, specimen plates, mini-boss plates, checklists & story beats live in
      src/styles/editorial-shell.css (imported by theme.css) so SSR first paint matches 1:1 (0 CLS). */
 

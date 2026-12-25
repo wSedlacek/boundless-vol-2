@@ -3,8 +3,8 @@ import { syncActionPillLabel } from '../components/guide/action-pill';
 import { downloadBlob } from '../download';
 import { modalTabs, trackerAction } from '../components/guide/modal-controls';
 import { badgeCaseHtml, badgeProgress, setBadgeEarned } from '../components/guide/badges';
-import { addCampaignTotals } from './campaign-progress';
-import { ACT_ONE_KEYS } from '../act-one-index';
+import { VOL3_CAMPAIGN_KEYS, addCampaignTotals } from './campaign-progress';
+import { VOL3_BOSS_KEY_ALIASES } from '../vol3-sync';
 import { t } from '../i18n';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import johtoPickups from '../profile/johto-pickups.json';
@@ -74,7 +74,9 @@ export function syncBadgeBars(): void {
     if (!isHtmlElement(bar)) {
       return;
     }
-    const on = Boolean(TRK['boss:' + (bar.dataset['badgeBoss'] || '')]);
+    const key = 'boss:' + (bar.dataset['badgeBoss'] || '');
+    const alias = VOL3_BOSS_KEY_ALIASES.get(key);
+    const on = Boolean(TRK[key] || (alias && TRK[alias]));
     setBadgeEarned(bar, on);
   });
 }
@@ -235,7 +237,9 @@ export function _syncTrkRoot(root: GuideDomRoot | null | undefined): void {
   }
   root.querySelectorAll('.trk-cb[data-trk]').forEach((cb) => {
     if (isHtmlInputElement(cb) && cb.dataset['trk']) {
-      applyTrkToEl(cb, isTrk(cb.dataset['trk']));
+      const k = cb.dataset['trk'];
+      const alias = VOL3_BOSS_KEY_ALIASES.get(k);
+      applyTrkToEl(cb, isTrk(k) || Boolean(alias && isTrk(alias)));
     }
   });
   if (typeof syncTrkGroups === 'function') {
@@ -301,7 +305,7 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     guideTotal: number;
   } {
     return computeTrackerStats(TRK, TRK_TOTALS, trackedSpecies, {
-      keys: ACT_ONE_KEYS,
+      keys: VOL3_CAMPAIGN_KEYS,
       active: appState.edition === 'vol3',
     });
   }
@@ -310,15 +314,25 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
 
   function toggleBossBadge(slug: string): void {
     const key = `boss:${slug}`;
+    const alias = VOL3_BOSS_KEY_ALIASES.get(key);
     const earned = !TRK[key];
     if (earned) {
       TRK[key] = 1;
+      if (alias) {
+        TRK[alias] = 1;
+      }
       globalThis.dispatchEvent(new Event('guide:milestone'));
     } else {
       delete TRK[key];
+      if (alias) {
+        delete TRK[alias];
+      }
     }
     saveTrk();
     syncTrkKey(key);
+    if (alias) {
+      syncTrkKey(alias);
+    }
     if (earned) {
       document.querySelectorAll(`.trk-cb[data-trk="${CSS.escape(key)}"]`).forEach((cb) => {
         if (isHtmlInputElement(cb)) {
@@ -336,7 +350,9 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
     }
     document.querySelectorAll('.j-step[data-boss]').forEach((el) => {
       if (isHtmlElement(el)) {
-        el.classList.toggle('cleared', Boolean(TRK['boss:' + (el.dataset['boss'] || '')]));
+        const key = 'boss:' + (el.dataset['boss'] || '');
+        const alias = VOL3_BOSS_KEY_ALIASES.get(key);
+        el.classList.toggle('cleared', Boolean(TRK[key] || (alias && TRK[alias])));
       }
     });
     syncBadgeBars();
@@ -716,7 +732,9 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
   function hydrateAllTrk(): void {
     document.querySelectorAll('.trk-cb[data-trk]').forEach((cb) => {
       if (isHtmlInputElement(cb) && cb.dataset['trk']) {
-        applyTrkToEl(cb, isTrk(cb.dataset['trk']));
+        const k = cb.dataset['trk'];
+        const alias = VOL3_BOSS_KEY_ALIASES.get(k);
+        applyTrkToEl(cb, isTrk(k) || Boolean(alias && isTrk(alias)));
       }
     });
     syncTrkGroups(document);
@@ -748,6 +766,15 @@ export function createTrackerController(ctx: GuideEngineContext): TrackerControl
         TRK[key] = 1;
       } else {
         delete TRK[key];
+      }
+      const aliasKey = VOL3_BOSS_KEY_ALIASES.get(key);
+      if (aliasKey) {
+        if (on) {
+          TRK[aliasKey] = 1;
+        } else {
+          delete TRK[aliasKey];
+        }
+        syncTrkKey(aliasKey);
       }
       let touchedMon = key.startsWith('mon:');
       if (cb.dataset['trkGroup']) {

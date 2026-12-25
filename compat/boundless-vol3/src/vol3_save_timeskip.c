@@ -10,10 +10,24 @@
 
 _Static_assert(sizeof(Vol3SaveState) <= VOL3_FLASH_COMMIT_OFFSET,
                "Vol3SaveState must fit inside 8 KiB native Vol. 3 flash slot");
+_Static_assert(offsetof(Vol3SaveState, sha256) == 2948u,
+               "Vol3SaveState sha256 offset must stay 2948 for save_factory.py and vol3-binding.ts");
 _Static_assert(sizeof(Vol3VaultHeader) == VOL3_VAULT_HEADER_SIZE,
                "Vol3VaultHeader must be exactly 64 bytes");
 _Static_assert((VOL3_VAULT_HEADER_SIZE + (VOL3_VAULT_MAX_MONS * VOL3_BOX_MON_RAW_BYTES)) <= VOL3_VAULT_COMMIT_OFFSET,
                "Full 40-box + 6-party vault must fit inside 256 KiB V3PC flash slot");
+_Static_assert(sizeof(Vol3DexSnapshotHeader) == VOL3_DEX_HEADER_SIZE,
+               "Vol3DexSnapshotHeader must be exactly 64 bytes");
+_Static_assert((VOL3_VAULT_SLOT_A_OFFSET + VOL3_VAULT_HEADER_SIZE +
+                (VOL3_VAULT_MAX_MONS * VOL3_BOX_MON_RAW_BYTES)) <= VOL3_DEX_SLOT_ACT1_OFFSET,
+               "Act I Pokédex snapshot must not overlap V3PC Vault Slot A payload");
+_Static_assert((VOL3_DEX_SLOT_ACT1_OFFSET + VOL3_DEX_SNAPSHOT_SLOT_SIZE) <= VOL3_DEX_SLOT_ACT2_OFFSET,
+               "Act I and Act II Pokédex snapshots must not overlap");
+_Static_assert((VOL3_DEX_SLOT_ACT2_OFFSET + VOL3_DEX_SNAPSHOT_SLOT_SIZE) <= VOL3_BAG_SNAPSHOT_ACT1_OFFSET,
+               "Act II Pokédex snapshot and Act I Bag snapshot must not overlap");
+_Static_assert((VOL3_BAG_SNAPSHOT_ACT1_OFFSET + VOL3_BAG_SNAPSHOT_SLOT_SIZE) <=
+               (VOL3_VAULT_SLOT_A_OFFSET + VOL3_VAULT_COMMIT_OFFSET),
+               "Act I Bag snapshot must stay below V3PC Vault Slot A commit marker");
 
 static const uint8_t kVol3CommitMarker[VOL3_FLASH_COMMIT_SIZE] = {
     'V', 'O', 'L', '3', '-', 'C', 'O', 'M', 'M', 'I', 'T', '-', 'v', '3', '!', '!'
@@ -41,7 +55,7 @@ static const Vol3LinkedStatic kLinkedStatics[] = {
     {  2u,  640u, 0x028Bu, 0x0321u, 0u, 0u, 0u }, /* Virizion   (BW1 Rumination Fld  <-> BW2 Route 11) */
     {  3u,  637u, 0x032Au, 0x03A0u, 0u, 0u, 1u }, /* Volcarona  (BW1 Relic Castle    <-> BW2 Relic Castle) */
     {  4u,  494u, 0x030Bu, 0x30DAu, 0u, 0u, 0u }, /* Victini    (BW1 Liberty Garden  <-> BW2 Liberty Garden) */
-    {  5u,  646u, 0x0321u, 0x0375u, 0u, 0u, 0u }, /* Kyurem     (BW1 Giant Chasm     <-> BW2 Giant Chasm) */
+    {  5u,  646u, 0x0321u, 0x03ECu, 0u, 0u, 0u }, /* Kyurem     (BW1 Giant Chasm     <-> BW2 Giant Chasm postgame uid=8) */
     {  6u,  518u, 0x02ECu, 0x313Eu, 0u, 0u, 1u }, /* Musharna   (BW1 Dreamyard B1F   <-> BW2 Dreamyard B1F) */
     {  7u,  645u, 0x02EEu, 0x30E0u, 0u, 0u, 0u }, /* Landorus   (BW1 Abundant Shrine <-> BW2 Abundant Shrine) */
     /* Act I BW1 Main-Story spread static shrines (bits 8..13, unlocked by BW1 badge count) */
@@ -77,6 +91,12 @@ static const Vol3LinkedStatic kLinkedStatics[] = {
 static Vol3SaveState sVol3Save;
 static bool sReunion;
 static bool sVol3SaveReady = false;
+static uint16_t sVol3VirtualWorkStage = 0u;
+static uint16_t sVol3VirtualWorkIdeology = 0u;
+static uint16_t sVol3VirtualWorkActionResult = 0u;
+static uint16_t sVol3VirtualWorkPlayingHilbert = 0u;
+static uint16_t sVol3VirtualWorkDragonParadox = 0u;
+static uint16_t sVol3VirtualWorkBw1Ideology = 0u;
 static Vol3FlashReadFn sFlashRead = NULL;
 static Vol3FlashWriteFn sFlashWrite = NULL;
 
@@ -116,6 +136,12 @@ static bool vol3_validate_state(const Vol3SaveState *st)
 void vol3_save_reset_all(void)
 {
     sReunion = false;
+    sVol3VirtualWorkStage = 0u;
+    sVol3VirtualWorkIdeology = 0u;
+    sVol3VirtualWorkActionResult = 0u;
+    sVol3VirtualWorkPlayingHilbert = 0u;
+    sVol3VirtualWorkDragonParadox = 0u;
+    sVol3VirtualWorkBw1Ideology = 0u;
     memset(&sVol3Save, 0, sizeof(sVol3Save));
     sVol3Save.magic[0] = 'V';
     sVol3Save.magic[1] = '3';
@@ -125,13 +151,17 @@ void vol3_save_reset_all(void)
     sVol3Save.active_era = VOL3_ERA_BW2;
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
     sVol3SaveReady = true;
+#if defined(SDK_PORT_3DS)
+    extern void vol3_act3_reset_hm_sync_cache(void);
+    vol3_act3_reset_hm_sync_cache();
+#endif
 }
 
 void vol3_save_start_campaign(void)
 {
     /* The previous slots stay valid until the first successful save. */
-    uint32_t generation = sVol3Save.generation;
-    uint32_t vault_generation = sVol3Save.vault_generation;
+    uint64_t generation = sVol3Save.generation;
+    uint64_t vault_generation = sVol3Save.vault_generation;
     vol3_save_reset_all();
     sVol3Save.generation = generation;
     sVol3Save.vault_generation = vault_generation;
@@ -173,6 +203,10 @@ bool vol3_save_deserialize(const uint8_t *buf, size_t len)
     }
     sVol3Save = tmp;
     sVol3SaveReady = true;
+#if defined(SDK_PORT_3DS)
+    extern void vol3_act3_reset_hm_sync_cache(void);
+    vol3_act3_reset_hm_sync_cache();
+#endif
     return true;
 }
 
@@ -223,6 +257,10 @@ bool vol3_save_load_from_flash(Vol3FlashReadFn read, const uint8_t binding[32], 
     if (!okA && !okB) return false;
     sVol3Save = okB && (!okA || b.generation > a.generation) ? b : a;
     sVol3SaveReady = true;
+#if defined(SDK_PORT_3DS)
+    extern void vol3_act3_reset_hm_sync_cache(void);
+    vol3_act3_reset_hm_sync_cache();
+#endif
     return true;
 }
 
@@ -230,6 +268,12 @@ bool vol3_save_write_to_flash(Vol3FlashWriteFn write, const uint8_t binding[32])
 {
     if (!write || !sFlashRead || !binding || !sVol3SaveReady || sVol3Save.generation == UINT64_MAX)
         return false;
+    if (sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED) {
+        uint16_t w = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
+        if (w >= VOL3_IDEOLOGY_TRUTH && w <= VOL3_IDEOLOGY_NEGATED) {
+            sVol3Save.bw1_ideology_choice = (uint8_t)w;
+        }
+    }
     Vol3SaveState next = sVol3Save;
     next.generation++;
     vol3_compute_sha256(&next, next.sha256);
@@ -266,6 +310,10 @@ bool vol3_save_erase_from_flash(Vol3FlashWriteFn flash_write)
     (void)flash_write(VOL3_VAULT_SLOT_A_OFFSET + VOL3_VAULT_COMMIT_OFFSET, ff, VOL3_FLASH_COMMIT_SIZE);
     (void)flash_write(VOL3_VAULT_SLOT_B_OFFSET, ff, VOL3_VAULT_HEADER_SIZE);
     (void)flash_write(VOL3_VAULT_SLOT_B_OFFSET + VOL3_VAULT_COMMIT_OFFSET, ff, VOL3_FLASH_COMMIT_SIZE);
+    /* Invalidate both Act I & Act II Pokédex snapshots and the Act I Bag snapshot header. */
+    (void)flash_write(VOL3_DEX_SLOT_ACT1_OFFSET, ff, VOL3_DEX_HEADER_SIZE);
+    (void)flash_write(VOL3_DEX_SLOT_ACT2_OFFSET, ff, VOL3_DEX_HEADER_SIZE);
+    (void)flash_write(VOL3_BAG_SNAPSHOT_ACT1_OFFSET, ff, VOL3_DEX_HEADER_SIZE);
     return true;
 }
 
@@ -439,13 +487,585 @@ bool vol3_is_bw1_era(void)
     return vol3_get_active_era() == VOL3_ERA_BW1;
 }
 
+uint8_t vol3_save_get_campaign_stage(void)
+{
+    if (!sVol3SaveReady) {
+        return VOL3_STAGE_ACT1;
+    }
+    return sVol3Save.campaign_stage;
+}
+
+void vol3_save_set_campaign_stage(uint8_t stage)
+{
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    if (stage > VOL3_STAGE_TRUE_ENDING) {
+        return;
+    }
+    sVol3Save.campaign_stage = stage;
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+}
+
+uint8_t vol3_save_get_ideology_choice(void)
+{
+    if (!sVol3SaveReady) {
+        return VOL3_IDEOLOGY_UNSET;
+    }
+    if (sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED) {
+        uint16_t w = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
+        if (w >= VOL3_IDEOLOGY_TRUTH && w <= VOL3_IDEOLOGY_NEGATED &&
+            sVol3Save.bw1_ideology_choice != (uint8_t)w) {
+            sVol3Save.bw1_ideology_choice = (uint8_t)w;
+            vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+        }
+    }
+    return sVol3Save.bw1_ideology_choice;
+}
+
+void vol3_save_set_ideology_choice(uint8_t choice)
+{
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    if (choice > VOL3_IDEOLOGY_NEGATED) {
+        return;
+    }
+    sVol3Save.bw1_ideology_choice = choice;
+    /* Preserve Act I's original Truth/Ideals pick in bw1_works[0x1F0] when True Ending negates ideology. */
+    if (choice != VOL3_IDEOLOGY_NEGATED) {
+        sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u] = (uint16_t)choice;
+    }
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+}
+
+void vol3_sync_bw1_ideology_from_work(uint16_t val)
+{
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u] = val;
+    if (sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED &&
+        val >= VOL3_IDEOLOGY_TRUTH && val <= VOL3_IDEOLOGY_NEGATED) {
+        sVol3Save.bw1_ideology_choice = (uint8_t)val;
+    }
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+}
+
+bool vol3_save_is_act2_fracture_vault_active(void)
+{
+    return sVol3SaveReady && sVol3Save.act2_fracture_vault_active != 0u;
+}
+
+void vol3_save_set_act2_fracture_vault_active(bool active)
+{
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    sVol3Save.act2_fracture_vault_active = active ? 1u : 0u;
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+}
+
+uint8_t vol3_save_get_dex_snapshot_flags(void)
+{
+    return sVol3SaveReady ? sVol3Save.dex_snapshot_flags : 0u;
+}
+
+void vol3_save_set_hilbert_dex_active(bool active)
+{
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    if (active) {
+        sVol3Save.dex_snapshot_flags |= VOL3_DEX_FLAG_HILBERT_ACTIVE;
+    } else {
+        sVol3Save.dex_snapshot_flags &= (uint8_t)~VOL3_DEX_FLAG_HILBERT_ACTIVE;
+    }
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+}
+
+uint8_t vol3_save_get_act2_dragon_version(void)
+{
+    if (!sVol3SaveReady) {
+        return VOL3_ACT2_DRAGON_BLACK2;
+    }
+    uint8_t locked = (uint8_t)((sVol3Save.header_flags & VOL3_HDR_ACT2_DRAGON_MASK) >> VOL3_HDR_ACT2_DRAGON_SHIFT);
+    if (locked == VOL3_ACT2_DRAGON_BLACK2 || locked == VOL3_ACT2_DRAGON_WHITE2) {
+        return locked;
+    }
+    /* Order 1 (or unset legacy save): derive from Act I's 0x41F0 pick (Truth -> Black 2, Ideals -> White 2). */
+    uint16_t raw = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
+    uint8_t pick = (raw == VOL3_IDEOLOGY_TRUTH || raw == VOL3_IDEOLOGY_IDEALS)
+                       ? (uint8_t)raw
+                       : sVol3Save.bw1_ideology_choice;
+    return (pick == VOL3_IDEOLOGY_IDEALS) ? VOL3_ACT2_DRAGON_WHITE2 : VOL3_ACT2_DRAGON_BLACK2;
+}
+
+void vol3_save_set_act2_dragon_version(uint8_t version)
+{
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    if (version > VOL3_ACT2_DRAGON_WHITE2) {
+        return;
+    }
+    sVol3Save.header_flags = (uint16_t)((sVol3Save.header_flags & (uint16_t)~VOL3_HDR_ACT2_DRAGON_MASK) |
+                                        ((uint16_t)version << VOL3_HDR_ACT2_DRAGON_SHIFT));
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+}
+
+uint8_t vol3_save_roll_act2_dragon_coinflip(uint32_t entropy)
+{
+    uint32_t mixed = entropy;
+    mixed ^= mixed >> 16;
+    mixed *= 0x7feb352du;
+    mixed ^= mixed >> 15;
+    mixed *= 0x846ca68bu;
+    mixed ^= mixed >> 16;
+    uint8_t rolled = ((mixed & 1u) != 0u) ? VOL3_ACT2_DRAGON_WHITE2 : VOL3_ACT2_DRAGON_BLACK2;
+    vol3_save_set_act2_dragon_version(rolled);
+    return rolled;
+}
+
+bool vol3_save_has_dragon_paradox(void)
+{
+    if (!sVol3SaveReady) {
+        return false;
+    }
+    uint8_t locked = (uint8_t)((sVol3Save.header_flags & VOL3_HDR_ACT2_DRAGON_MASK) >> VOL3_HDR_ACT2_DRAGON_SHIFT);
+    if (locked != VOL3_ACT2_DRAGON_BLACK2 && locked != VOL3_ACT2_DRAGON_WHITE2) {
+        return false;
+    }
+    uint16_t raw = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
+    uint8_t pick = (raw == VOL3_IDEOLOGY_TRUTH || raw == VOL3_IDEOLOGY_IDEALS)
+                       ? (uint8_t)raw
+                       : sVol3Save.bw1_ideology_choice;
+    if (pick == VOL3_IDEOLOGY_TRUTH) {
+        return locked == VOL3_ACT2_DRAGON_WHITE2;
+    }
+    if (pick == VOL3_IDEOLOGY_IDEALS) {
+        return locked == VOL3_ACT2_DRAGON_BLACK2;
+    }
+    return false;
+}
+
+void vol3_save_set_pending_scene(uint8_t scene)
+{
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    if (scene > VOL3_SCENE_ACT3_WAKE) {
+        return;
+    }
+    sVol3Save.bw2_intro_pending = scene;
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+}
+
+bool vol3_save_is_act3_fresh_johto(void)
+{
+    uint8_t stage = vol3_save_get_campaign_stage();
+    return stage == VOL3_STAGE_ACT3_JOHTO || stage == VOL3_STAGE_ACT3_HILBERT_FOUND;
+}
+
+bool vol3_save_is_true_ending(void)
+{
+    return vol3_save_get_campaign_stage() >= VOL3_STAGE_TRUE_ENDING;
+}
+
+uint16_t vol3_save_get_story_action_result(void)
+{
+    return sVol3VirtualWorkActionResult;
+}
+
+void vol3_save_set_story_action_result(uint16_t result)
+{
+    sVol3VirtualWorkActionResult = result;
+}
+
+void vol3_save_request_vault_claim(void)
+{
+    if (sVol3SaveReady && sVol3Save.campaign_stage >= VOL3_STAGE_TRUE_ENDING) {
+        sReunion = true;
+    }
+}
+
+bool vol3_can_cross_era_to_zone(uint16_t zone)
+{
+    bool target_bw1 = VOL3_IS_BW1_ZONE(zone);
+    if (vol3_is_bw1_era() == target_bw1) {
+        return false;
+    }
+    if (vol3_reunited()) {
+        return true;
+    }
+    if (vol3_save_get_campaign_stage() == VOL3_STAGE_RETURN1_CLEARED) {
+        return !target_bw1 || zone == VOL3_BW1_ACCUMULA_ZONE;
+    }
+    return false;
+}
+
+uint16_t vol3_story_work_id_from_ptr(const uint16_t *ptr)
+{
+    if (ptr == NULL) {
+        return 0u;
+    }
+    if (ptr == &sVol3VirtualWorkStage) {
+        return VOL3_WORK_CAMPAIGN_STAGE;
+    }
+    if (ptr == &sVol3VirtualWorkIdeology) {
+        return VOL3_WORK_IDEOLOGY_CHOICE;
+    }
+    if (ptr == &sVol3VirtualWorkActionResult) {
+        return VOL3_WORK_STORY_ACTION;
+    }
+    if (ptr == &sVol3VirtualWorkPlayingHilbert) {
+        return VOL3_WORK_PLAYING_HILBERT;
+    }
+    if (sVol3SaveReady && ptr == &sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u]) {
+        return VOL3_BW1_WORK_IDEOLOGY;
+    }
+    return 0u;
+}
+
+uint32_t vol3_compute_act3_level_cap(uint8_t campaign_stage, uint8_t johto_badges,
+                                     bool johto_vr_done, bool johto_hof_done, bool red_defeated)
+{
+    /* Option A Mainland-First Johto Gym caps:
+     * Morty(24), Chuck(29), Jasmine(34), Falkner(39), Bugsy(44), Whitney(49), Pryce(54), Clair(59). */
+    static const uint8_t kOptionAJohtoCaps[8] = {
+        24u, 29u, 34u, 39u, 44u, 49u, 54u, 59u
+    };
+    if (campaign_stage == VOL3_STAGE_ACT3_JOHTO || campaign_stage == VOL3_STAGE_ACT3_HILBERT_FOUND) {
+        if (johto_badges < 8u) {
+            return kOptionAJohtoCaps[johto_badges];
+        }
+        return 62u;
+    }
+    if (campaign_stage == VOL3_STAGE_RETURN1_CLEARED) {
+        return 67u;
+    }
+    if (campaign_stage >= VOL3_STAGE_TRUE_ENDING) {
+        if (red_defeated) {
+            return 100u;
+        }
+        if (johto_hof_done) {
+            return 95u;
+        }
+        if (johto_vr_done) {
+            return 86u;
+        }
+        return 82u;
+    }
+    return 0u;
+}
+
+/* ============================================================================
+ * Separate Act I & Act II Pokédex Snapshots (0x130000..0x131FFF)
+ * ============================================================================ */
+
+static uint32_t vol3_dex_slot_base(uint8_t slot_id)
+{
+    return (slot_id == VOL3_DEX_SLOT_ACT1) ? VOL3_DEX_SLOT_ACT1_OFFSET : VOL3_DEX_SLOT_ACT2_OFFSET;
+}
+
+static bool vol3_validate_dex_slot(Vol3FlashReadFn flash_read, uint8_t slot_id, Vol3DexSnapshotHeader *out_hdr)
+{
+    if (flash_read == NULL || out_hdr == NULL || slot_id >= VOL3_DEX_SLOT_COUNT) {
+        return false;
+    }
+    uint32_t base = vol3_dex_slot_base(slot_id);
+    if (!flash_read(base, out_hdr, (uint32_t)sizeof(*out_hdr))) {
+        return false;
+    }
+    if (out_hdr->magic[0] != 'V' || out_hdr->magic[1] != '3' ||
+        out_hdr->magic[2] != 'D' || out_hdr->magic[3] != 'X' ||
+        out_hdr->version != 1u || out_hdr->slot_id != slot_id ||
+        out_hdr->payload_size == 0u || out_hdr->payload_size > VOL3_DEX_MAX_PAYLOAD_SIZE) {
+        return false;
+    }
+    Bb2Sha256Ctx sha;
+    bb2_sha256_init(&sha);
+    uint8_t chunk[256];
+    uint32_t pos = 0u;
+    while (pos < out_hdr->payload_size) {
+        uint32_t n = out_hdr->payload_size - pos;
+        if (n > (uint32_t)sizeof(chunk)) {
+            n = (uint32_t)sizeof(chunk);
+        }
+        if (!flash_read(base + VOL3_DEX_HEADER_SIZE + pos, chunk, n)) {
+            return false;
+        }
+        bb2_sha256_update(&sha, chunk, n);
+        pos += n;
+    }
+    uint8_t digest[32];
+    bb2_sha256_final(&sha, digest);
+    return memcmp(digest, out_hdr->sha256, 32u) == 0;
+}
+
+bool vol3_dex_snapshot_save(uint8_t slot_id, const void *dex_buf, uint32_t dex_size)
+{
+    if (slot_id >= VOL3_DEX_SLOT_COUNT || dex_buf == NULL ||
+        dex_size == 0u || dex_size > VOL3_DEX_MAX_PAYLOAD_SIZE || sFlashWrite == NULL) {
+        return false;
+    }
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    uint32_t base = vol3_dex_slot_base(slot_id);
+    uint8_t blank[VOL3_DEX_HEADER_SIZE];
+    memset(blank, 0xFF, sizeof(blank));
+    if (!sFlashWrite(base, blank, (uint32_t)sizeof(blank))) {
+        return false;
+    }
+    if (!sFlashWrite(base + VOL3_DEX_HEADER_SIZE, dex_buf, dex_size)) {
+        return false;
+    }
+    Vol3DexSnapshotHeader hdr;
+    memset(&hdr, 0, sizeof(hdr));
+    hdr.magic[0] = 'V';
+    hdr.magic[1] = '3';
+    hdr.magic[2] = 'D';
+    hdr.magic[3] = 'X';
+    hdr.version = 1u;
+    hdr.slot_id = slot_id;
+    hdr.payload_size = dex_size;
+    Bb2Sha256Ctx sha;
+    bb2_sha256_init(&sha);
+    bb2_sha256_update(&sha, dex_buf, dex_size);
+    bb2_sha256_final(&sha, hdr.sha256);
+
+    if (!sFlashWrite(base, &hdr, (uint32_t)sizeof(hdr))) {
+        return false;
+    }
+    if (sFlashRead != NULL) {
+        Vol3DexSnapshotHeader check;
+        if (!vol3_validate_dex_slot(sFlashRead, slot_id, &check) ||
+            check.payload_size != dex_size ||
+            memcmp(check.sha256, hdr.sha256, 32u) != 0) {
+            return false;
+        }
+    }
+    sVol3Save.dex_snapshot_flags |= (slot_id == VOL3_DEX_SLOT_ACT1)
+                                        ? VOL3_DEX_FLAG_ACT1_SAVED
+                                        : VOL3_DEX_FLAG_ACT2_SAVED;
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+    return true;
+}
+
+bool vol3_dex_snapshot_load(uint8_t slot_id, void *dex_buf, uint32_t dex_size)
+{
+    if (slot_id >= VOL3_DEX_SLOT_COUNT || dex_buf == NULL ||
+        dex_size == 0u || dex_size > VOL3_DEX_MAX_PAYLOAD_SIZE || sFlashRead == NULL) {
+        return false;
+    }
+    Vol3DexSnapshotHeader hdr;
+    if (!vol3_validate_dex_slot(sFlashRead, slot_id, &hdr) || hdr.payload_size != dex_size) {
+        return false;
+    }
+    return sFlashRead(vol3_dex_slot_base(slot_id) + VOL3_DEX_HEADER_SIZE, dex_buf, dex_size);
+}
+
+bool vol3_dex_snapshot_exists(uint8_t slot_id)
+{
+    Vol3DexSnapshotHeader hdr;
+    return vol3_validate_dex_slot(sFlashRead, slot_id, &hdr);
+}
+
+static bool vol3_validate_bag_slot(Vol3FlashReadFn flash_read, Vol3DexSnapshotHeader *out_hdr)
+{
+    if (flash_read == NULL || out_hdr == NULL) {
+        return false;
+    }
+    if (!flash_read(VOL3_BAG_SNAPSHOT_ACT1_OFFSET, out_hdr, (uint32_t)sizeof(*out_hdr))) {
+        return false;
+    }
+    if (out_hdr->magic[0] != 'V' || out_hdr->magic[1] != '3' ||
+        out_hdr->magic[2] != 'B' || out_hdr->magic[3] != 'G' ||
+        out_hdr->version != 1u || out_hdr->slot_id != 0u ||
+        out_hdr->payload_size == 0u || out_hdr->payload_size > VOL3_BAG_MAX_PAYLOAD_SIZE) {
+        return false;
+    }
+    Bb2Sha256Ctx sha;
+    bb2_sha256_init(&sha);
+    uint8_t chunk[256];
+    uint32_t pos = 0u;
+    while (pos < out_hdr->payload_size) {
+        uint32_t n = out_hdr->payload_size - pos;
+        if (n > (uint32_t)sizeof(chunk)) {
+            n = (uint32_t)sizeof(chunk);
+        }
+        if (!flash_read(VOL3_BAG_SNAPSHOT_ACT1_OFFSET + VOL3_DEX_HEADER_SIZE + pos, chunk, n)) {
+            return false;
+        }
+        bb2_sha256_update(&sha, chunk, n);
+        pos += n;
+    }
+    uint8_t digest[32];
+    bb2_sha256_final(&sha, digest);
+    return memcmp(digest, out_hdr->sha256, 32u) == 0;
+}
+
+bool vol3_bag_snapshot_save(const void *bag_buf, uint32_t bag_size)
+{
+    if (bag_buf == NULL || bag_size == 0u || bag_size > VOL3_BAG_MAX_PAYLOAD_SIZE || sFlashWrite == NULL) {
+        return false;
+    }
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    uint8_t blank[VOL3_DEX_HEADER_SIZE];
+    memset(blank, 0xFF, sizeof(blank));
+    if (!sFlashWrite(VOL3_BAG_SNAPSHOT_ACT1_OFFSET, blank, (uint32_t)sizeof(blank))) {
+        return false;
+    }
+    if (!sFlashWrite(VOL3_BAG_SNAPSHOT_ACT1_OFFSET + VOL3_DEX_HEADER_SIZE, bag_buf, bag_size)) {
+        return false;
+    }
+    Vol3DexSnapshotHeader hdr;
+    memset(&hdr, 0, sizeof(hdr));
+    hdr.magic[0] = 'V';
+    hdr.magic[1] = '3';
+    hdr.magic[2] = 'B';
+    hdr.magic[3] = 'G';
+    hdr.version = 1u;
+    hdr.slot_id = 0u;
+    hdr.payload_size = bag_size;
+    Bb2Sha256Ctx sha;
+    bb2_sha256_init(&sha);
+    bb2_sha256_update(&sha, bag_buf, bag_size);
+    bb2_sha256_final(&sha, hdr.sha256);
+
+    if (!sFlashWrite(VOL3_BAG_SNAPSHOT_ACT1_OFFSET, &hdr, (uint32_t)sizeof(hdr))) {
+        return false;
+    }
+    if (sFlashRead != NULL) {
+        Vol3DexSnapshotHeader check;
+        if (!vol3_validate_bag_slot(sFlashRead, &check) ||
+            check.payload_size != bag_size ||
+            memcmp(check.sha256, hdr.sha256, 32u) != 0) {
+            return false;
+        }
+    }
+    sVol3Save.dex_snapshot_flags |= VOL3_DEX_FLAG_ACT1_BAG_SAVED;
+    sVol3Save.dex_snapshot_flags &= (uint8_t)~VOL3_DEX_FLAG_ACT1_BAG_CLAIMED;
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+    return true;
+}
+
+bool vol3_bag_snapshot_load(void *bag_buf, uint32_t bag_size)
+{
+    if (bag_buf == NULL || bag_size == 0u || bag_size > VOL3_BAG_MAX_PAYLOAD_SIZE || sFlashRead == NULL) {
+        return false;
+    }
+    Vol3DexSnapshotHeader hdr;
+    if (!vol3_validate_bag_slot(sFlashRead, &hdr) || hdr.payload_size != bag_size) {
+        return false;
+    }
+    return sFlashRead(VOL3_BAG_SNAPSHOT_ACT1_OFFSET + VOL3_DEX_HEADER_SIZE, bag_buf, bag_size);
+}
+
+bool vol3_bag_snapshot_has_unclaimed(void)
+{
+    if (!sVol3SaveReady) {
+        return false;
+    }
+    return ((sVol3Save.dex_snapshot_flags & VOL3_DEX_FLAG_ACT1_BAG_SAVED) != 0u) &&
+           ((sVol3Save.dex_snapshot_flags & VOL3_DEX_FLAG_ACT1_BAG_CLAIMED) == 0u);
+}
+
+void vol3_bag_snapshot_mark_claimed(void)
+{
+    if (!sVol3SaveReady) {
+        return;
+    }
+    sVol3Save.dex_snapshot_flags |= VOL3_DEX_FLAG_ACT1_BAG_CLAIMED;
+    vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+}
+
+bool vol3_dex_merge_into(void *dst_dex_buf, const void *src_dex_buf, uint32_t dex_size)
+{
+    /* Matches struct PokemonDexSave (size 0x4DC) in save_data_pokedex.h. */
+    enum {
+        DEX_OFF_MAGIC     = 0x000u,
+        DEX_OFF_FLAGS     = 0x004u,
+        DEX_OFF_CAUGHT    = 0x008u,
+        DEX_SPECIES_BYTES = 0x054u,
+        DEX_OFF_SEEN      = 0x05Cu,
+        DEX_OFF_SHOWN     = 0x1ACu,
+        DEX_OFF_SEEN_FRM  = 0x2FCu,
+        DEX_OFF_SHOWN_FRM = 0x312u,
+        DEX_FORM_BYTES    = 0x00Bu,
+        DEX_OFF_LANG      = 0x328u,
+        DEX_LANG_BYTES    = 0x1B0u,
+        DEX_OFF_SPINDA    = 0x4D8u
+    };
+    if (dst_dex_buf == NULL || src_dex_buf == NULL || dex_size != VOL3_STOCK_DEX_BYTES) {
+        return false;
+    }
+    uint8_t *dst = (uint8_t *)dst_dex_buf;
+    const uint8_t *src = (const uint8_t *)src_dex_buf;
+
+    uint32_t dst_magic = 0u, src_magic = 0u;
+    memcpy(&dst_magic, dst + DEX_OFF_MAGIC, 4u);
+    memcpy(&src_magic, src + DEX_OFF_MAGIC, 4u);
+    if (dst_magic == 0u && src_magic != 0u) {
+        memcpy(dst + DEX_OFF_MAGIC, &src_magic, 4u);
+    }
+
+    uint32_t dst_flags = 0u, src_flags = 0u;
+    memcpy(&dst_flags, dst + DEX_OFF_FLAGS, 4u);
+    memcpy(&src_flags, src + DEX_OFF_FLAGS, 4u);
+    /* Merge nationalObtained (bit 0) and habitatListEnabled (bit 1); fill given (bits 2..9) if unset. */
+    dst_flags |= (src_flags & 0x3u);
+    if ((dst_flags & (0xFFu << 2)) == 0u) {
+        dst_flags |= (src_flags & (0xFFu << 2));
+    }
+    memcpy(dst + DEX_OFF_FLAGS, &dst_flags, 4u);
+
+    for (uint32_t i = 0u; i < DEX_SPECIES_BYTES; i++) {
+        dst[DEX_OFF_CAUGHT + i] |= src[DEX_OFF_CAUGHT + i];
+    }
+    for (uint32_t i = 0u; i < (4u * DEX_SPECIES_BYTES); i++) {
+        dst[DEX_OFF_SEEN + i] |= src[DEX_OFF_SEEN + i];
+    }
+    /* Preserve dst's chosen displayed variant per species; copy src's only where dst has none. */
+    for (uint32_t b = 0u; b < DEX_SPECIES_BYTES; b++) {
+        uint8_t dst_has = (uint8_t)(dst[DEX_OFF_SHOWN + b] |
+                                    dst[DEX_OFF_SHOWN + DEX_SPECIES_BYTES + b] |
+                                    dst[DEX_OFF_SHOWN + (2u * DEX_SPECIES_BYTES) + b] |
+                                    dst[DEX_OFF_SHOWN + (3u * DEX_SPECIES_BYTES) + b]);
+        uint8_t fill = (uint8_t)(~dst_has);
+        for (uint32_t k = 0u; k < 4u; k++) {
+            uint32_t off = DEX_OFF_SHOWN + (k * DEX_SPECIES_BYTES) + b;
+            dst[off] |= (uint8_t)(src[off] & fill);
+        }
+    }
+    for (uint32_t i = 0u; i < (2u * DEX_FORM_BYTES); i++) {
+        dst[DEX_OFF_SEEN_FRM + i] |= src[DEX_OFF_SEEN_FRM + i];
+        dst[DEX_OFF_SHOWN_FRM + i] |= src[DEX_OFF_SHOWN_FRM + i];
+    }
+    for (uint32_t i = 0u; i < DEX_LANG_BYTES; i++) {
+        dst[DEX_OFF_LANG + i] |= src[DEX_OFF_LANG + i];
+    }
+    uint32_t dst_spinda = 0u, src_spinda = 0u;
+    memcpy(&dst_spinda, dst + DEX_OFF_SPINDA, 4u);
+    memcpy(&src_spinda, src + DEX_OFF_SPINDA, 4u);
+    if (dst_spinda == 0u && src_spinda != 0u) {
+        memcpy(dst + DEX_OFF_SPINDA, &src_spinda, 4u);
+    }
+    return true;
+}
+
 void vol3_save_after_iris(void)
 {
     if (vol3_is_bw1_era() || (sVol3Save.header_flags & VOL3_HDR_FLAG_IRIS_CLEARED)) {
         return;
     }
     sVol3Save.header_flags |= VOL3_HDR_FLAG_IRIS_CLEARED;
-    sVol3Save.bw2_intro_pending = sVol3Save.bw1_completed ? VOL3_SCENE_MEETING : VOL3_SCENE_MEMORIES;
+    if (sVol3Save.campaign_stage == VOL3_STAGE_ACT1) {
+        sVol3Save.bw2_intro_pending = sVol3Save.bw1_completed ? VOL3_SCENE_MEETING : VOL3_SCENE_MEMORIES;
+    }
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
 }
 
@@ -489,6 +1109,46 @@ bool vol3_rosa_checkpoint(void *data, uint32_t size, void *extra, uint32_t extra
     return !restore || (sFlashRead(ROSA_BASE, data, size) && sFlashRead(ROSA_BASE + size, extra, extra_size));
 }
 
+bool vol3_rosa_checkpoint_verify(uint32_t size, uint32_t extra_size)
+{
+    uint8_t digest[32], expected[32], chunk[1024];
+    const uint32_t capacity = ROSA_END - ROSA_BASE - (uint32_t)sizeof(digest);
+    if (!size || size > capacity || extra_size > capacity - size || !sFlashRead) {
+        return false;
+    }
+    if (!sFlashRead(ROSA_END - (uint32_t)sizeof(expected), expected, (uint32_t)sizeof(expected))) {
+        return false;
+    }
+    Bb2Sha256Ctx sha;
+    bb2_sha256_init(&sha);
+    bb2_sha256_update(&sha, &size, sizeof(size));
+    for (uint32_t pos = 0u; pos < size + extra_size;) {
+        uint32_t n = (size + extra_size) - pos;
+        if (n > (uint32_t)sizeof(chunk)) {
+            n = (uint32_t)sizeof(chunk);
+        }
+        if (!sFlashRead(ROSA_BASE + pos, chunk, n)) {
+            return false;
+        }
+        bb2_sha256_update(&sha, chunk, n);
+        pos += n;
+    }
+    bb2_sha256_final(&sha, digest);
+    return memcmp(digest, expected, sizeof(digest)) == 0;
+}
+
+bool vol3_rosa_checkpoint_read_slice(uint32_t offset, void *dst, uint32_t len)
+{
+    const uint32_t capacity = ROSA_END - ROSA_BASE - 32u;
+    if (!dst || !sFlashRead || offset > capacity || len > capacity - offset) {
+        return false;
+    }
+    if (len == 0u) {
+        return true;
+    }
+    return sFlashRead(ROSA_BASE + offset, dst, len);
+}
+
 bool vol3_save_is_bw2_intro_pending(void)
 {
     if (!sVol3SaveReady) {
@@ -499,13 +1159,74 @@ bool vol3_save_is_bw2_intro_pending(void)
 
 bool vol3_reunited(void)
 {
-    return sVol3SaveReady && sVol3Save.bw1_completed && !sVol3Save.bw2_intro_pending &&
-           (sVol3Save.header_flags & VOL3_HDR_FLAG_IRIS_CLEARED);
+    if (!sVol3SaveReady || sVol3Save.bw2_intro_pending != 0u) {
+        return false;
+    }
+    if (sVol3Save.campaign_stage >= VOL3_STAGE_TRUE_ENDING) {
+        return true;
+    }
+    if (sVol3Save.campaign_stage == VOL3_STAGE_ACT1) {
+        return sReunion ||
+               (sVol3Save.bw1_completed != 0u &&
+                (sVol3Save.header_flags & VOL3_HDR_FLAG_IRIS_CLEARED) != 0u);
+    }
+    return false;
+}
+
+bool vol3_vault1_is_claimable(void)
+{
+    if (!sVol3SaveReady || sVol3Save.bw2_intro_pending != 0u) {
+        return false;
+    }
+    return vol3_reunited() ||
+           (sVol3Save.bw1_completed != 0u &&
+            sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND);
+}
+
+bool vol3_partner_unlocked(void)
+{
+    if (!sVol3SaveReady || sVol3Save.bw2_intro_pending != 0u) {
+        return false;
+    }
+    if (vol3_reunited()) {
+        return true;
+    }
+    /* Unlocked in present-era Unova/Johto as soon as Hilbert is found in Dragon's Den (stage >= 4).
+     * During constrained BW1 Return #2 (stage < TRUE_ENDING in BW1 era), control stays locked to Hilbert. */
+    return sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND && !vol3_is_bw1_era();
+}
+
+bool vol3_can_switch_trainer_in_zone(uint16_t zone_id)
+{
+    if (!vol3_partner_unlocked()) {
+        return false;
+    }
+    /* Block manual SELECT switching inside pre-ending climax zones where the other protagonist
+     * stands on-stage as a cutscene NPC (Ilex Forest z=1120) or only one protagonist is present
+     * (Return #1 Giant Chasm z=604, Return #2 Accumula Plaza z=1677). */
+    if (sVol3Save.campaign_stage < VOL3_STAGE_TRUE_ENDING &&
+        (zone_id == 1120u || zone_id == 604u || zone_id == 1677u)) {
+        return false;
+    }
+    return true;
+}
+
+bool vol3_can_switch_trainer(void)
+{
+    uint16_t zone_id = 0u;
+#if defined(SDK_PORT_3DS)
+    extern uint16_t vol3_fracture_get_active_zone_id(void);
+    zone_id = vol3_fracture_get_active_zone_id();
+#endif
+    return vol3_can_switch_trainer_in_zone(zone_id);
 }
 
 bool vol3_playing_hilbert(void)
 {
-    return vol3_reunited() ? (sVol3Save.header_flags & VOL3_HDR_FLAG_HILBERT) != 0 : vol3_is_bw1_era();
+    if (vol3_partner_unlocked()) {
+        return (sVol3Save.header_flags & VOL3_HDR_FLAG_HILBERT) != 0u;
+    }
+    return vol3_is_bw1_era();
 }
 
 void vol3_set_partner(const void *info)
@@ -562,8 +1283,11 @@ void vol3_save_clear_bw2_intro_pending(void)
     if (!sVol3SaveReady) {
         vol3_save_reset_all();
     }
-    sReunion = sVol3Save.bw2_intro_pending == VOL3_SCENE_RETURN ||
-               sVol3Save.bw2_intro_pending == VOL3_SCENE_MEETING;
+    bool allow_legacy_reunion = (sVol3Save.campaign_stage == VOL3_STAGE_ACT1) ||
+                                (sVol3Save.campaign_stage >= VOL3_STAGE_TRUE_ENDING);
+    sReunion = allow_legacy_reunion &&
+               (sVol3Save.bw2_intro_pending == VOL3_SCENE_RETURN ||
+                sVol3Save.bw2_intro_pending == VOL3_SCENE_MEETING);
     sVol3Save.bw2_intro_pending = 0u;
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
 }
@@ -612,6 +1336,59 @@ void vol3_static_on_species_captured(uint16_t species_id, uint8_t form, bool is_
     }
 }
 
+/* Vol. III curated overworld static suppression: reserves Kanto classics for the Kanto postgame,
+ * keeps Celebi strictly at Ilex Forest Shrine, and clears Gen 6-9/Paradox/Ultra Beast/Tapu clutter
+ * without modifying Vol. II data. */
+static const uint16_t kVol3SuppressedBw2Flags[] = {
+    /* Kanto-reserved classics + Galarian bird duplicates */
+    0x3109u, 0x30E3u, 0x314Du, 0x3174u, 0x31F0u,
+    0x3FDCu, 0x3FDBu, 0x3FD8u,
+    /* Story-protected Pinwheel Celebi duplicate (Celebi belongs to Ilex Forest Shrine) */
+    0x3150u,
+    /* Unova Gen 6-9 / Ultra Beast / Tapu / out-of-region clutter */
+    0x312Du, 0x312Eu, 0x3132u, 0x3135u, 0x3138u, 0x313Bu,
+    0x319Au, 0x314Eu, 0x3185u, 0x317Eu, 0x317Fu, 0x3180u,
+    0x3158u, 0x317Cu, 0x3182u, 0x3187u, 0x3181u, 0x3184u,
+    0x318Bu, 0x317Bu, 0x317Du, 0x3186u, 0x319Du, 0x3196u,
+    0x3173u, 0x31A0u, 0x3189u, 0x3183u, 0x31B9u, 0x30ECu,
+    0x3199u, 0x3177u, 0x30E1u, 0x3144u, 0x314Au, 0x30F4u,
+    0x3154u,
+    /* Johto Paradox / Gen 6-9 / out-of-region clutter */
+    0x3FEFu, 0x3FEEu, 0x3FF1u, 0x3FF2u, 0x3FC9u, 0x3FECu,
+    0x3FEBu, 0x3FEDu, 0x3FF0u, 0x3FA8u, 0x3FD3u, 0x3FEAu,
+    0x3FDEu, 0x3FDDu, 0x3FF9u, 0x3FF7u, 0x3FE0u, 0x3FF4u,
+    0x3FF3u,
+    /* Out-of-lore cameos removed in Vol. III (Leon, Diantha, Johto Team Flare, Kalos AZ, Alola/Ultra Space, Galactic/Distortion World) */
+    0x316Au, 0x3E60u,
+    0x3FC1u, 0x3FC2u, 0x3FC3u, 0x3FC4u, 0x3FC5u, 0x3FD0u, 0x3FD1u,
+    0x3F7Au, 0x3FB2u, 0x35B7u, /* Team Flare Slowpoke Well, Mahogany HQ, and Goldenrod Radio Tower grunts */
+    0x3FE1u, 0x3FE2u, 0x3FE3u, /* Ecruteak City AZ & Eternal Floette */
+    0x310Eu, 0x310Fu, 0x3110u, 0x3112u, 0x3114u, 0x3115u, 0x3116u, 0x3117u, 0x3118u,
+    0x311Bu, 0x311Cu, 0x311Du, 0x311Eu, 0x311Fu, 0x3120u, 0x3121u, 0x3122u, 0x3123u,
+    0x3124u, 0x3125u, 0x3126u, 0x3127u, 0x3128u, 0x3129u, 0x312Au, 0x312Bu, 0x312Cu, 0x3130u, /* Alola / Ultra Space arc & Cosmog/Poipole */
+    0x30E6u, 0x30E7u, 0x30EBu, 0x313Fu, 0x3151u, 0x3152u, 0x3153u, 0x3155u, /* Team Galactic & Distortion World Cyrus */
+};
+
+/* High-level Johto Legends gated cleanly to Postgame (stage >= 6). */
+static const uint16_t kVol3PostgameOnlyBw2Flags[] = {
+    0x3FD2u, /* Raikou */
+    0x3FDFu, /* Entei */
+    0x36A1u, /* Suicune */
+    0x3FD9u, /* Ho-Oh */
+    0x3643u, /* Lugia */
+    0x3FE4u, 0x36DCu, 0x3FE9u, /* Sinjoh Ruins Arceus */
+};
+
+static bool vol3_u16_in_list(uint16_t val, const uint16_t *arr, size_t count)
+{
+    for (size_t i = 0u; i < count; ++i) {
+        if (arr[i] == val) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool vol3_static_is_flag_suppressed(uint16_t flag, bool is_bw1_era)
 {
     if (!sVol3SaveReady) {
@@ -620,6 +1397,20 @@ bool vol3_static_is_flag_suppressed(uint16_t flag, bool is_bw1_era)
     uint16_t norm = flag;
     if (is_bw1_era && norm >= VOL3_BW1_FLAG_BASE && norm < (VOL3_BW1_FLAG_BASE + VOL3_BW1_FLAG_COUNT)) {
         norm = (uint16_t)(norm - VOL3_BW1_FLAG_BASE);
+    }
+    if (!is_bw1_era) {
+        if (vol3_u16_in_list(norm, kVol3SuppressedBw2Flags, sizeof(kVol3SuppressedBw2Flags) / sizeof(kVol3SuppressedBw2Flags[0]))) {
+            return true;
+        }
+        if (sVol3Save.campaign_stage < VOL3_STAGE_TRUE_ENDING &&
+            vol3_u16_in_list(norm, kVol3PostgameOnlyBw2Flags, sizeof(kVol3PostgameOnlyBw2Flags) / sizeof(kVol3PostgameOnlyBw2Flags[0]))) {
+            return true;
+        }
+    } else {
+        /* Removed non-Unova / Kanto Act I shrine flags (bits 8, 9, 10, 11, 13). */
+        if (norm == 0x0B08u || norm == 0x0B09u || norm == 0x0B0Au || norm == 0x0B0Bu || norm == 0x0B0Du) {
+            return true;
+        }
     }
     for (size_t i = 0u; i < (sizeof(kLinkedStatics) / sizeof(kLinkedStatics[0])); i++) {
         uint16_t target = is_bw1_era ? kLinkedStatics[i].bw1_flag : kLinkedStatics[i].bw2_flag;
@@ -636,6 +1427,10 @@ bool vol3_static_is_flag_suppressed(uint16_t flag, bool is_bw1_era)
                     return true;
                 }
                 if (kLinkedStatics[i].bw1_min_badges != 0u && vol3_bw1_badge_count() < kLinkedStatics[i].bw1_min_badges) {
+                    return true;
+                }
+                /* Keldeo (bit 12, Moor of Icirrus) requires all three Swords of Justice (bits 0..2). */
+                if (kLinkedStatics[i].bit == 12u && (sVol3Save.caught_statics & 0x7ull) != 0x7ull) {
                     return true;
                 }
             }
@@ -711,8 +1506,11 @@ void vol3_save_mark_bw1_completed(uint8_t gender, uint8_t starter, const uint16_
     if (!sVol3SaveReady) {
         vol3_save_reset_all();
     }
+    bool returning_to_rosa = (sVol3Save.header_flags & VOL3_HDR_FLAG_IRIS_CLEARED) != 0u ||
+                             sVol3Save.act2_fracture_vault_active != 0u ||
+                             sVol3Save.campaign_stage == VOL3_STAGE_ACT2_FRACTURED;
     sVol3Save.bw1_completed = 1u;
-    sVol3Save.bw2_intro_pending = (sVol3Save.header_flags & VOL3_HDR_FLAG_IRIS_CLEARED)
+    sVol3Save.bw2_intro_pending = returning_to_rosa
         ? VOL3_SCENE_RETURN : VOL3_SCENE_TWO_YEARS_LATER;
     sVol3Save.bw1_gender = gender;
     sVol3Save.bw1_starter = starter;
@@ -803,6 +1601,34 @@ uint16_t *vol3_event_work_get_work_ptr(uint16_t work)
     if (!sVol3SaveReady) {
         vol3_save_reset_all();
     }
+    if (work == VOL3_WORK_CAMPAIGN_STAGE) {
+        sVol3VirtualWorkStage = (uint16_t)vol3_save_get_campaign_stage();
+        return &sVol3VirtualWorkStage;
+    }
+    if (work == VOL3_WORK_IDEOLOGY_CHOICE) {
+        sVol3VirtualWorkIdeology = (uint16_t)vol3_save_get_ideology_choice();
+        return &sVol3VirtualWorkIdeology;
+    }
+    if (work == VOL3_WORK_STORY_ACTION) {
+        return &sVol3VirtualWorkActionResult;
+    }
+    if (work == VOL3_WORK_PLAYING_HILBERT) {
+        sVol3VirtualWorkPlayingHilbert = vol3_playing_hilbert() ? 1u : 0u;
+        return &sVol3VirtualWorkPlayingHilbert;
+    }
+    if (work == VOL3_WORK_DRAGON_PARADOX) {
+        sVol3VirtualWorkDragonParadox = vol3_save_has_dragon_paradox() ? 1u : 0u;
+        return &sVol3VirtualWorkDragonParadox;
+    }
+    if (work == VOL3_WORK_BW1_IDEOLOGY) {
+        uint16_t raw = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
+        if (raw != VOL3_IDEOLOGY_TRUTH && raw != VOL3_IDEOLOGY_IDEALS) {
+            uint8_t cur = vol3_save_get_ideology_choice();
+            raw = (cur == VOL3_IDEOLOGY_TRUTH || cur == VOL3_IDEOLOGY_IDEALS) ? (uint16_t)cur : 0u;
+        }
+        sVol3VirtualWorkBw1Ideology = raw;
+        return &sVol3VirtualWorkBw1Ideology;
+    }
     if (work >= VOL3_BW1_WORK_BASE && work < (VOL3_BW1_WORK_BASE + VOL3_BW1_WORK_COUNT)) {
         return &sVol3Save.bw1_works[work - VOL3_BW1_WORK_BASE];
     }
@@ -874,8 +1700,11 @@ void vol3_timeskip_archive_bw1_team(const uint8_t *raw_mons, uint8_t count,
             sVol3Save.bw1_player_name[i] = player_name_u16[i];
         }
     }
+    bool returning_to_rosa = (sVol3Save.header_flags & VOL3_HDR_FLAG_IRIS_CLEARED) != 0u ||
+                             sVol3Save.act2_fracture_vault_active != 0u ||
+                             sVol3Save.campaign_stage == VOL3_STAGE_ACT2_FRACTURED;
     sVol3Save.bw1_completed = 1u;
-    sVol3Save.bw2_intro_pending = (sVol3Save.header_flags & VOL3_HDR_FLAG_IRIS_CLEARED)
+    sVol3Save.bw2_intro_pending = returning_to_rosa
         ? VOL3_SCENE_RETURN : VOL3_SCENE_TWO_YEARS_LATER;
     sVol3Save.memory_link_flags = 0xFFFFFFFFu;
     sVol3Save.active_era = VOL3_ERA_BW2;

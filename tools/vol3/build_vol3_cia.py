@@ -30,8 +30,8 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_COMPAT_VERSION,
     VOL3_PAK_BUILD_ID,
 )
-from tools.port import build_cia, build_texcache, remaster_intro_video  # noqa: E402
-from tools.workspace import main_repo_root, sha1_file, sha256_file  # noqa: E402
+from tools.port import build_cia, build_texcache, build_title_hd, remaster_intro_video  # noqa: E402
+from tools.workspace import find_vanilla_black1, find_vanilla_white2, main_repo_root, sha1_file, sha256_file  # noqa: E402
 
 # Matches SAVE_BYTES in compat/boundless-vol3/patches/0001-vol3-core-hooks.patch.
 VOL3_SAVE_BYTES = 2 * 1024 * 1024
@@ -46,7 +46,14 @@ def _load_compat_stage_hook():
     return mod
 
 
-def stage_vol3_romfs(pak_path: Path, vol2_rom: Path, vol3_cia_dir: Path) -> Path:
+def stage_vol3_romfs(
+    pak_path: Path,
+    vol2_rom: Path,
+    vol3_cia_dir: Path,
+    *,
+    bw1_rom: Path | None = None,
+    white2_rom: Path | None = None,
+) -> Path:
     romfs_dir = vol3_cia_dir / "romfs"
     if romfs_dir.exists():
         shutil.rmtree(romfs_dir)
@@ -63,10 +70,28 @@ def stage_vol3_romfs(pak_path: Path, vol2_rom: Path, vol3_cia_dir: Path) -> Path
     # 2. Boundless autoload tables from the same Vol. 2 ROM the pak was built on
     _load_compat_stage_hook().stage_extra_romfs(vol2_rom.read_bytes(), romfs_dir)
 
-    # 3. 60 FPS HD intro FMVs and the pre-xBRZ texture cache, both from the Vol. 3 pak
+    # 3. 60 FPS HD intro FMVs (Black 2, White 2, BW1 N's Coronation, and Game Freak logo) + pre-xBRZ texture cache
     for movie_key, spec in remaster_intro_video.MOVIES.items():
         narc_bytes = remaster_intro_video.read_narc_from_pak(pak_path, manifest, spec["narc_path"])
         remaster_intro_video.remaster_movie(movie_key, narc_bytes, romfs_dir / "fmv" / spec["out_name"])
+
+    bw1_src = bw1_rom if (bw1_rom is not None and bw1_rom.is_file()) else find_vanilla_black1()
+    if bw1_src is not None and bw1_src.is_file():
+        spec_bw1 = remaster_intro_video.EXTRA_MOVIES["opening_bw1"]
+        narc_bw1 = remaster_intro_video.read_narc_from_nds(bw1_src, spec_bw1["narc_path"])
+        remaster_intro_video.remaster_movie("opening_bw1", narc_bw1, romfs_dir / "fmv" / spec_bw1["out_name"])
+    else:
+        print("[vol3-cia] Black 1 ROM not found; opening_bw1.m1v omitted (falls back to opening.m1v)")
+
+    w2_src = white2_rom if (white2_rom is not None and white2_rom.is_file()) else find_vanilla_white2()
+    if w2_src is not None and w2_src.is_file():
+        spec_w2 = remaster_intro_video.EXTRA_MOVIES["opening_w2"]
+        narc_w2 = remaster_intro_video.read_narc_from_nds(w2_src, spec_w2["narc_path"])
+        remaster_intro_video.remaster_movie("opening_w2", narc_w2, romfs_dir / "fmv" / spec_w2["out_name"])
+    else:
+        print("[vol3-cia] White 2 ROM not found; opening_w2.m1v omitted (falls back to opening.m1v)")
+
+    build_title_hd.stage_title_hd_assets(pak_path, manifest, romfs_dir / "title")
     build_texcache.build_or_stage_texcache(pak_path, manifest, romfs_dir / "texcache.bin")
 
     # 4. Copy Vol. 3's exact matching manifest.json, rom_sha1.txt, BW1 terrain heights & hidden items
@@ -114,12 +139,13 @@ def main() -> int:
             f"ELF local_3d_bgs={elf_report.get('local_3d_bgs')!r}. Rebuild with one LOCAL_3D_BGS setting."
         )
     vol2_rom = Path(pak_meta["vol2_rom"])
+    bw1_rom = Path(pak_meta["bw1_rom"]) if pak_meta.get("bw1_rom") else None
     if sha1_file(vol2_rom) != pak_meta["vol2_sha1"]:
         raise RuntimeError(f"{vol2_rom} changed since the Vol. 3 pak was built; run `make 3ds-vol3-pak` again")
 
     cia_dir = args.output_dir.resolve()
     cia_dir.mkdir(parents=True, exist_ok=True)
-    romfs_dir = stage_vol3_romfs(args.pak.resolve(), vol2_rom, cia_dir)
+    romfs_dir = stage_vol3_romfs(args.pak.resolve(), vol2_rom, cia_dir, bw1_rom=bw1_rom)
 
     meta = {
         "schema": 1,

@@ -192,7 +192,7 @@ index 4ed9137419..74b188d1d7 100644
      }
      return GAMEEVENT_CONTINUE;
 diff --git a/src/field/encounter/encounter_field_3d_cutin.c b/src/field/encounter/encounter_field_3d_cutin.c
-index 4bdfc966d3..aa59f59ee3 100644
+index 4bdfc966d3..5fd01d3019 100644
 --- a/src/field/encounter/encounter_field_3d_cutin.c
 +++ b/src/field/encounter/encounter_field_3d_cutin.c
 @@ -2,6 +2,13 @@
@@ -285,7 +285,7 @@ index 4bdfc966d3..aa59f59ee3 100644
          }
          (*state)++;
          break;
-@@ -642,8 +686,16 @@ static GameEventReturnCode EventFieldEffect_Callback(GameEvent *event, u32 *stat
+@@ -642,8 +686,23 @@ static GameEventReturnCode EventFieldEffect_Callback(GameEvent *event, u32 *stat
              CheckSetActorFaceDirection(player, 1);
              Field_SetEffectRunningFlag(field, FALSE);
          } else {
@@ -293,8 +293,15 @@ index 4bdfc966d3..aa59f59ee3 100644
 +            /* DS blanks BG0 to white for FadeInWhiteTop; that fade is skipped on
 +             * 3DS, so a solid white clear here is a full-screen flash (ZL makes
 +             * one composed frame obvious between the item cut-in and receive text).
-+             * Hold the field capture until WAIT_RESTORE clears FieldEffect. */
-+            NitroPort_SetFieldEffectHold(TRUE);
++             * Hold the field capture until WAIT_RESTORE clears FieldEffect, but
++             * never for battle cut-ins or already-faded screens (holding the
++             * unfaded capture suppresses MASTER_BRIGHT and flashes the overworld
++             * right before battle). */
++            if (ci->control != EventFieldEffectCutinSub_ControlEffect && GX_GetMasterBrightness() == 0) {
++                NitroPort_SetFieldEffectHold(TRUE);
++            } else {
++                GFL_BGSystemSetBGEnabled(0, 0);
++            }
 +#else
              GFL_BGSystemSetBGEnabled(0, 0);
              G3X_SetClearColor(0, 0x1f, 0x7fff, 0, 0);
@@ -302,7 +309,7 @@ index 4bdfc966d3..aa59f59ee3 100644
          }
          FieldFog_SetEnabled(Field_GetFog(field), data->scene.fogEnabled);
          (*state)++;
-@@ -669,6 +721,9 @@ static GameEventReturnCode EventFieldEffect_Callback(GameEvent *event, u32 *stat
+@@ -669,6 +728,9 @@ static GameEventReturnCode EventFieldEffect_Callback(GameEvent *event, u32 *stat
          MessageBGPrinter_RequestSystemFrame(messageBGSystem);
          reg_G2_BG2CNT = (reg_G2_BG2CNT & 0x43) | 0x1f18;
          GFL_BGSystemClearBG(2);
@@ -312,7 +319,7 @@ index 4bdfc966d3..aa59f59ee3 100644
          Field3DCutin_RestoreBGPriorities(ci);
          Field3DCutin_RestoreScreenDisplayA(ci);
          Field_SetEffectRunningFlag(field, FALSE);
-@@ -1528,7 +1583,7 @@ GameEvent *EventFieldEffect_CreateAlderFly(GameSystem *gsys, Field3DCutin *ci, u
+@@ -1528,7 +1590,7 @@ GameEvent *EventFieldEffect_CreateAlderFly(GameSystem *gsys, Field3DCutin *ci, u
  
  static void EventFieldEffect_DimCaptureColor(void) {
      u32 banks = GX_ResetBankForBG();

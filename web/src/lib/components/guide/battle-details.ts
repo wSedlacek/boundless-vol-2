@@ -32,7 +32,7 @@ function attributeDetails(kind: Attribute, name: string, lookup?: string) {
 function itemImage(key: string, mega?: boolean) {
   const icon = ITEM_ICONS[key];
   if (icon) {
-    return `<img class="trm-item-ic size-[15px] [image-rendering:pixelated] shrink-0" src="${esc(icon)}" width="15" height="15" alt="">`;
+    return `<img class="trm-item-ic size-[15px] [image-rendering:pixelated] shrink-0" data-item="${esc(key)}" src="${esc(icon)}" width="15" height="15" alt="">`;
   }
   return mega === undefined
     ? ''

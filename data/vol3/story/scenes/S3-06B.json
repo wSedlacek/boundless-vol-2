@@ -1,0 +1,63 @@
+{
+  "scene_id": "S3-06B",
+  "title": "Lake of Rage: N & Silver Clash",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1053,
+  "scene_mode": "new",
+  "summary": "At Lake of Rage, N confronts Silver face-to-face about fathers who weaponize loyalty.",
+  "director_plan": {
+    "backdrop_summary": "Lake of Rage southern shoreline (BW2 zone 1053).",
+    "actors": {
+      "rosa": {
+        "zone": 1053
+      },
+      "n": {
+        "uid": 12,
+        "zone": 1053
+      },
+      "silver": {
+        "uid": 13,
+        "zone": 1053
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "LAKE_OF_RAGE_SILVER1_TEXT",
+      "speaker": "silver",
+      "text": "Silver: Stay out of my way, green\nhair! Our radio rig in Mahogany[SCROLL]isn't for outsiders to meddle in."
+    },
+    {
+      "kind": "dialogue",
+      "key": "LAKE_OF_RAGE_N1_TEXT",
+      "speaker": "n",
+      "text": "N: You give orders like a Rocket\ncommander, but your voice tightens[SCROLL]every time you mention your Boss.[PAGE]Why push so hard to prove you're\nruthless enough for him?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "LAKE_OF_RAGE_SILVER2_TEXT",
+      "speaker": "silver",
+      "text": "Silver: Shut up! You don't know\nanything about me, or what Father[SCROLL]expects of Team Rocket!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "LAKE_OF_RAGE_N2_TEXT",
+      "speaker": "n",
+      "text": "N: Maybe I don't know his name.\nI know the voice of a boy trying[SCROLL]to outgrow a father's shadow.[PAGE]Someone taught you that ruthless\nstrength is all that matters."
+    },
+    {
+      "kind": "dialogue",
+      "key": "LAKE_OF_RAGE_SILVER3_TEXT",
+      "speaker": "silver",
+      "text": "Silver: ...! Don't talk to me like\nyou know my life! And you two,[SCROLL]stay out of our way!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "LAKE_OF_RAGE_N_AFTER_TEXT",
+      "speaker": "n",
+      "text": "N: He flinched the instant I said\nthe word father.[PAGE]I grew up inside a castle built to\ntwist every word I heard. When I[SCROLL]see someone locked in that cage,[SCROLL]it's hard to look away.[PAGE]Team Rocket is tightening its grip\non Mahogany and Blackthorn. I'll[SCROLL]keep tracking [HILBERT] east."
+    }
+  ]
+}

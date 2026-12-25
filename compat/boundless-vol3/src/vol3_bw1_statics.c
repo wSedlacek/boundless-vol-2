@@ -32,16 +32,11 @@ typedef struct {
     u16 bw1Flag;
 } Vol3Bw1StaticShrine;
 
-/* Exact parity with data/vol3/statics.json (bits 8..13) & build_vol3_pak.py injected OW NPCs.
- * The other linked statics (stage bw2_postgame) belong to Rosa and have no Act I NPC.
- * Every (x, z, yFx32) is ROM-verified flat walkable ground with >=2 same-height walkable neighbors. */
+/* Exact parity with data/vol3/statics.json (bit 12) & build_vol3_pak.py injected OW NPCs.
+ * Act I keeps authentic Unova legends only; Keldeo appears in Moor of Icirrus once all three
+ * Swords of Justice are caught. Non-Unova / Kanto shrines are suppressed cleanly in Vol. III. */
 static const Vol3Bw1StaticShrine kBw1Shrines[] = {
-    { 1665u,  15,  32,       0,  961u, 35u, 0u, 0x0B08u }, /* Tapu Lele  (Lostlorn Forest) */
-    { 1473u,   3,  14,       0,  144u, 40u, 0u, 0x0B09u }, /* Articuno   (Cold Storage Freezer) */
-    { 1477u,   8,   7,       0,  145u, 44u, 0u, 0x0B0Au }, /* Zapdos     (Chargestone Cave B2F) */
-    { 1618u,  15,  22,       0,  959u, 45u, 0u, 0x0B0Bu }, /* Spectrier  (Celestial Tower 1F) */
-    { 1626u,  26,  40,   98304,  647u, 46u, 0u, 0x0B0Cu }, /* Keldeo     (Moor of Icirrus, +1.5) */
-    { 1635u, 435, 118,       0, 1051u, 48u, 0u, 0x0B0Du }, /* Ogerpon    (Route 10) */
+    { 1626u,  26,  40,   98304,  647u, 46u, 0u, 0x0B0Cu }, /* Keldeo (Moor of Icirrus, +1.5) */
 };
 
 typedef struct {

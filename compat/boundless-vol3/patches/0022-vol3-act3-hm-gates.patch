@@ -1,0 +1,130 @@
+diff --git a/src/field/event/event_hm_event.c b/src/field/event/event_hm_event.c
+index ff9c60b762..1bf36373be 100644
+--- a/src/field/event/event_hm_event.c
++++ b/src/field/event/event_hm_event.c
+@@ -6,6 +6,7 @@
+ #include "app/party_list/party_list.h"
+ #include "constants/moves.h"
+ #include "vol3_campaign.h"
++#include "vol3_fracture.h"
+ #include "constants/obj_codes.h"
+ #include "field/actor/actor.h"
+ #include "field/beacon/beacon_game_beacon_set.h"
+@@ -145,6 +146,9 @@ const HiddenEventSpec HM_EVENTS_RUINS[HM_EVENT_COUNT] = {
+ };
+ 
+ u32 CheckAllowHMEvent(u32 kind, PlayerActionPossibilities *context) {
++    if (context != NULL && !vol3_act3_hm_event_allowed(GSYS_GetGameData(context->gsys), kind)) {
++        return PARTY_LIST_HM_CHECK_BADGE_REQUIRED;
++    }
+     HiddenCheckFunction check = GetHMEventCheckFunction(context, kind);
+     if (check == NULL) {
+         return TRUE;
+diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
+index 771fe8c53d..2d34f9c102 100644
+--- a/src/field/event/event_proc_link.c
++++ b/src/field/event/event_proc_link.c
+@@ -1,6 +1,7 @@
+ // The ROM names this file event_field_proclink.c.
+ #include "types.h"
+ #include "vol3_campaign.h"
++#include "vol3_fracture.h"
+ #include "constants/zones.h"
+ #include "app/bag/bag.h"
+ #include "app/battle_recorder/battle_recorder.h"
+@@ -907,6 +908,7 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+     } else if (work->input->appId == FIELD_APP_PARTY_LIST) {
+         param->mode = TOWNMAP_MODE_FLY;
+     } else if (EventFly_Check(&work->action) == 0 &&
++               vol3_act3_hm_event_allowed(gameData, HM_EVENT_FLY) &&
+                BagSave_CheckAmount(GameData_GetBag(GSYS_GetGameData(param->gsys)), ITEM_HM02, 1, HEAPID_GAME_EVENT)) {
+         param->mode = TOWNMAP_MODE_FLY;
+     } else {
+diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
+index a2242e3e27..deb05715d9 100644
+--- a/src/field/map/map_event.c
++++ b/src/field/map/map_event.c
+@@ -18,6 +18,7 @@
+ #include "field/event/event_hm_event.h"
+ #include "system/save_data/save_data_bag.h"
+ #include "bb2_overworld.h"
++#include "vol3_fracture.h"
+ #include "bb2_collection.h"
+ #include "bb2_ow_encounters.h"
+ #include "bb2_testbed.h"
+@@ -1665,6 +1666,9 @@ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
+     PokemonParty *party;
+     int i;
+ 
++    if (!vol3_act3_hm_move_allowed(gameData, move)) {
++        return PARTY_SIZE;
++    }
+     party = GameData_GetParty(gameData);
+     count = PokemonParty_GetPkmCount(party);
+     for (i = 0; i < count; i++) {
+diff --git a/src/field/script/script_command_item.c b/src/field/script/script_command_item.c
+index c577801b4f..5d8f81e326 100644
+--- a/src/field/script/script_command_item.c
++++ b/src/field/script/script_command_item.c
+@@ -10,6 +10,7 @@
+ #include "system/game/game_vm.h"
+ #include "system/save_data/save_data_bag.h"
+ #include "vol3_dragon_branch.h"
++#include "vol3_fracture.h"
+ 
+ static u16 isMoveMachine(u16 item);
+ 
+@@ -53,6 +54,10 @@ BOOL ScriptCommand_Item_ItemCheckAmount(VM *vm, FieldScriptEnv *env) {
+     u16 count = ScriptReadAny(vm, env);
+     u16 *result = ScriptReadVar(vm, env);
+ 
++    if (!vol3_act3_hm_item_allowed(FieldScriptEnv_GetGameData(env), item)) {
++        *result = FALSE;
++        return FALSE;
++    }
+     *result = BagSave_CheckAmount(bag, item, count, heapId);
+     return FALSE;
+ }
+@@ -63,6 +68,10 @@ BOOL ScriptCommand_Item_ItemGetCount(VM *vm, FieldScriptEnv *env) {
+     u16 item = vol3_dragon_resolve_item_id(ScriptReadAny(vm, env), vol3_is_bw1_era());
+     u16 *result = ScriptReadVar(vm, env);
+ 
++    if (!vol3_act3_hm_item_allowed(FieldScriptEnv_GetGameData(env), item)) {
++        *result = 0;
++        return FALSE;
++    }
+     *result = BagSave_GetItemCountByID(bag, item, heapId);
+     return FALSE;
+ }
+diff --git a/src/field/script/script_command_pokemon.c b/src/field/script/script_command_pokemon.c
+index 7dae9fe6fd..cecc3b8584 100644
+--- a/src/field/script/script_command_pokemon.c
++++ b/src/field/script/script_command_pokemon.c
+@@ -2,6 +2,7 @@
+ // Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0). swan gives sWifiLocation, sStatsList and
+ // sIVSet one byte after each table, and calls sIVSet's second column iv_val
+ #include "types.h"
++#include "vol3_fracture.h"
+ #include "bb2_nuzlocke.h"
+ #include "constants/places.h"
+ #include "constants/pokemon.h"
+@@ -401,6 +402,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMove(VM *vm, FieldScriptEnv *env) {
+     PartyPkm *pkm;
+ 
+     *result = FALSE;
++    if (!vol3_act3_hm_move_allowed(FieldScriptEnv_GetGameData(env), move)) {
++        return FALSE;
++    }
+     if (CheckGetPartyPokemon(env, index, &pkm) == TRUE) {
+         if (CheckPokemonMoveLearned_NonEgg(pkm, move) == TRUE) {
+             *result = TRUE;
+@@ -417,6 +421,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMoveAny(VM *vm, FieldScriptEnv *env) {
+     int count = PokemonParty_GetPkmCount(party);
+ 
+     *result = 6;
++    if (!vol3_act3_hm_move_allowed(FieldScriptEnv_GetGameData(env), move)) {
++        return FALSE;
++    }
+     for (i = 0; i < count; i++) {
+         PartyPkm *pkm = PokemonParty_GetPkm(party, i);
+         if (CheckPokemonMoveLearned_NonEgg(pkm, move) == TRUE) {

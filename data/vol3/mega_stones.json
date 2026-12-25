@@ -36,9 +36,20 @@
     "Starminite", "Metagrossite", "Scraftinite", "Malamarite", "Chandelurite",
     "Gengarite", "Absolite", "Lucarionite", "Gardevoirite", "Salamencite", "Banettite"
   ],
+  "johto_boss_mega_rewards": [
+    { "gym_order": 1, "milestone": "johto_gym1_morty",   "trainer_id": 1070, "badge_flag": "0x3F65", "badge_bit": 3, "species": "Sableye",   "item_id": 671, "item_name": "Sablenite" },
+    { "gym_order": 2, "milestone": "johto_gym2_chuck",   "trainer_id": 1059, "badge_flag": "0x3F66", "badge_bit": 4, "species": "Heracross", "item_id": 663, "item_name": "Heracronite" },
+    { "gym_order": 3, "milestone": "johto_gym3_jasmine", "trainer_id": 1061, "badge_flag": "0x3F67", "badge_bit": 5, "species": "Steelix",   "item_id": 678, "item_name": "Steelixite" },
+    { "gym_order": 4, "milestone": "johto_gym4_falkner", "trainer_id": 1086, "badge_flag": "0x3F62", "badge_bit": 0, "species": "Pidgeot",   "item_id": 679, "item_name": "Pidgeotite" },
+    { "gym_order": 5, "milestone": "johto_gym5_bugsy",   "trainer_id": 1108, "badge_flag": "0x3F63", "badge_bit": 1, "species": "Golisopod", "item_id": 725, "item_name": "Golisopite" },
+    { "gym_order": 6, "milestone": "johto_gym6_whitney", "trainer_id": 1141, "badge_flag": "0x3F64", "badge_bit": 2, "species": "Lopunny",   "item_id": 683, "item_name": "Lopunnite" },
+    { "gym_order": 7, "milestone": "johto_gym7_pryce",   "trainer_id": 1153, "badge_flag": "0x3F68", "badge_bit": 6, "species": "Abomasnow", "item_id": 657, "item_name": "Abomasite" },
+    { "gym_order": 8, "milestone": "johto_gym8_clair",   "trainer_id": 1213, "badge_flag": "0x3F69", "badge_bit": 7, "species": "Gyarados",  "item_id": 659, "item_name": "Gyaradosite" }
+  ],
   "johto_boss_mega_stones_reserved": [
     "Medichamite", "Steelixite", "Pidgeotite", "Heracronite", "Lopunnite",
     "Abomasite", "Dragalgite", "Slowbronite", "Beedrillite", "Houndoominite",
-    "Gyaradosite", "Charizardite Y", "Alakazite", "Garchompite", "Pinsirite", "Emboarite"
+    "Gyaradosite", "Charizardite Y", "Alakazite", "Garchompite", "Pinsirite", "Emboarite",
+    "Sablenite", "Golisopite", "Kangaskhanite", "Feraligite"
   ]
 }

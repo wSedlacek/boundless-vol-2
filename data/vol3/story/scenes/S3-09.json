@@ -1,0 +1,93 @@
+{
+  "scene_id": "S3-09",
+  "title": "Ilex Forest Shrine: Return #1 Aftermath & One-Way Return #2",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1120,
+  "scene_mode": "new",
+  "summary": "After defeating Ghetsis in Giant Chasm and finishing the standard BW2 post-battle cutscenes, the player is pulled back to Ilex Shrine (z=1120). Colress, N, and Hilbert cannot figure out why the fracture remained until Colress pinpoints Accumula Plaza; N and Hilbert exchange their final words before this one-way jump.",
+  "director_plan": {
+    "backdrop_summary": "Ilex Forest Shrine clearing after Return #1 Giant Chasm victory fails to heal the fracture (BW2 zone 1120).",
+    "actors": {
+      "rosa": {
+        "zone": 1120
+      },
+      "hilbert": {
+        "zone": 1120
+      },
+      "n": {
+        "zone": 1120
+      },
+      "colress": {
+        "zone": 1120
+      },
+      "celebi": {
+        "zone": 1120
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_PUZZLED_TEXT",
+      "speaker": "n",
+      "text": "N: Wait... Your Unova team is\nfree, but Celebi's light around[SCROLL]the shrine still refuses to fade.[PAGE]Stopping Ghetsis didn't calm it.\nWhy is the shrine still calling?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_PUZZLED_HILBERT_TEXT",
+      "speaker": "n",
+      "text": "N: Wait... [ROSA]'s Unova team is\nfree, but Celebi's light around[SCROLL]the shrine still refuses to fade.[PAGE]Stopping Ghetsis didn't calm it.\nWhy is the shrine still calling?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_PROMPT_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Hold on! Look at the\nreading from Giant Chasm![PAGE]Stopping Ghetsis freed your team\nbecause Kyurem didn't make this[SCROLL]fracture. It only pried open an[SCROLL]older fault line![PAGE]The split between truth and ideals\nstarted two years ago in Accumula[SCROLL]Plaza, the hour [HILBERT] and N[SCROLL]chose opposite poles![PAGE]Only [HILBERT] stood in Accumula\nPlaza that day... and this jump is[SCROLL]one-way. Once he shifts that hour,[SCROLL]he won't snap back here."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_PARADOX_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Look at these records,\ntoo! Even Unova's own memory of[SCROLL]which dragon rose doesn't match.[PAGE]That contradiction proves the\nfracture began in Accumula Plaza!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_N_FAREWELL_TEXT",
+      "speaker": "n",
+      "text": "N: Then this is goodbye on this\nside of the road, [HILBERT].[PAGE]Thank you, [ROSA], for leading us\nback together across the sea.[PAGE]Two years ago, I cornered you in\nAccumula Plaza and demanded you[SCROLL]pick one half of a broken world.[PAGE]Don't accept my question this\ntime. Show the boy I was that[SCROLL]neither half has to be erased.[PAGE]Take care of Unova for me...\nmy friend."
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_RETURN2_CONFIRM_TEXT",
+      "text": "Send [HILBERT] back to Accumula?"
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_RETURN2_DEPART_TEXT",
+      "text": "Emerald light wraps the clearing\nin a hush.[PAGE]Celebi chimes once and carries\n[HILBERT] two years back in time!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_PROMPT_HILBERT_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Hold on! Look at the\nreading from Giant Chasm![PAGE]Stopping Ghetsis freed [ROSA]'s\nteam because Kyurem only pried[SCROLL]open an older fault line![PAGE]The split between truth and ideals\nstarted two years ago in Accumula[SCROLL]Plaza, the hour you and N chose[SCROLL]opposite poles![PAGE]Only you stood in Accumula Plaza\nthat day... and this jump is[SCROLL]one-way. Once you shift that hour,[SCROLL]there is no snapping back here."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_N_FAREWELL_HILBERT_TEXT",
+      "speaker": "n",
+      "text": "N: Then this is goodbye on this\nside of the road, [HILBERT].[PAGE]Two years ago, I cornered you in\nAccumula Plaza and demanded you[SCROLL]pick one half of a broken world.[PAGE]Don't accept my question this\ntime. Show the boy I was that[SCROLL]neither half has to be erased.[PAGE]Take care of Unova for me...\nmy friend."
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_RETURN2_CONFIRM_HILBERT_TEXT",
+      "text": "Step back to Accumula Town now?"
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_RETURN2_DEPART_HILBERT_TEXT",
+      "text": "Emerald light washes over the\nweathered shrine.[PAGE]Celebi chimes once and carries you\ntwo years back to Accumula Town!"
+    }
+  ]
+}

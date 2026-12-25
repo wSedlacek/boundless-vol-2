@@ -17,17 +17,25 @@ export interface Vol3SaveSummary {
   readonly era: 'bw1' | 'bw2';
   readonly bw1Started: boolean;
   readonly bw1Completed: boolean;
+  readonly campaignStage?: number;
+  readonly ideologyChoice?: number;
   readonly irisCleared?: boolean;
   readonly bw1BadgeMask: number;
+  readonly bw1Starter?: Starter | null;
   readonly bw1MegaRingClaimed: boolean;
   readonly bw1LibertyPassClaimed: boolean;
   readonly bw1E4Cleared: boolean;
   readonly bw1MegaStoneCount: number;
+  readonly bw1MegaStones?: ReadonlyArray<number>;
   readonly bw1PlayerName: string;
   readonly memoryLinkActive: boolean;
   readonly vaultUnlocked: boolean;
   readonly vaultMonCount: number;
   readonly vaultClaimedCount: number;
+  readonly act2FractureVaultActive?: boolean;
+  readonly dexSnapshotFlags?: number;
+  readonly caughtStaticsLo?: number;
+  readonly caughtStaticsHi?: number;
 }
 
 export const NAT_NAMES: ReadonlyArray<string> = NATURE_LIST;
@@ -241,6 +249,10 @@ export function trainerIdFromFlag(fid: number): number {
   if (fid >= 0x44_00 && fid <= 0x45_ff) {
     return fid - 0x40_18;
   }
+  // Vol. III isolated Act I (BW1) trainer defeat flags: 0x6000 + 0x05F0 + rawBw1Tid -> 1344 + rawBw1Tid.
+  if (fid >= 0x65_f0 && fid < 0x65_f0 + 616) {
+    return 1344 + (fid - 0x65_f0);
+  }
   return 0;
 }
 
@@ -260,7 +272,11 @@ export function stripDesmumeFooter(buf: ArrayBuffer | Uint8Array): Uint8Array | 
   return null;
 }
 
-export function parseVol3Metadata(a: Uint8Array, v: DataView, slot: number): Vol3SaveSummary | null {
+function parseVol3Slot(
+  a: Uint8Array,
+  v: DataView,
+  slot: number,
+): { readonly summary: Vol3SaveSummary; readonly offset: number } | null {
   if (a.length < VOL3_SAVE_SIZE) {
     return null;
   }
@@ -285,32 +301,69 @@ export function parseVol3Metadata(a: Uint8Array, v: DataView, slot: number): Vol
   const bw1Started = Boolean(a[bestOff + 17]);
   const bw1Completed = Boolean(a[bestOff + 18]);
   const bw1BadgeMask = a[bestOff + 20] ?? 0;
+  const rawBw1Starter = a[bestOff + 21] ?? 255;
+  const bw1Starter: Starter | null =
+    bw1Started && rawBw1Starter === 0
+      ? 'snivy'
+      : bw1Started && rawBw1Starter === 1
+        ? 'tepig'
+        : bw1Started && rawBw1Starter === 2
+          ? 'oshawott'
+          : null;
   const bw1MegaRingClaimed = Boolean(a[bestOff + 23]);
   const bw1PlayerName = readU16Str(v, bestOff + 24, 16);
   const memoryLinkFlags = v.getUint32(bestOff + 56, true);
-  const bw1MegaStoneCount = a[bestOff + 72] ?? 0;
+  const campaignStage = a[bestOff + 60] ?? 0;
+  const ideologyChoice = a[bestOff + 61] ?? 0;
+  const act2FractureVaultActive = Boolean(a[bestOff + 62]);
+  const dexSnapshotFlags = a[bestOff + 63] ?? 0;
+  const caughtStaticsLo = v.getUint32(bestOff + 64, true);
+  const caughtStaticsHi = v.getUint32(bestOff + 68, true);
+  const bw1MegaStoneCount = Math.min(16, a[bestOff + 72] ?? 0);
   const vaultUnlocked = Boolean(a[bestOff + 73]);
   const vaultMonCount = v.getUint16(bestOff + 74, true);
+  const bw1MegaStones: Array<number> = [];
+  for (let i = 0; i < bw1MegaStoneCount; i++) {
+    const iid = v.getUint16(bestOff + 88 + i * 2, true);
+    if (iid > 0) {
+      bw1MegaStones.push(iid);
+    }
+  }
   const vaultClaimedCount = v.getUint16(bestOff + 1530, true);
 
   return {
-    version,
-    generation: Number(bestGen),
-    era: activeEra === 1 ? 'bw1' : 'bw2',
-    bw1Started,
-    bw1Completed,
-    irisCleared: Boolean(headerFlags & 128),
-    bw1BadgeMask,
-    bw1MegaRingClaimed,
-    bw1LibertyPassClaimed: Boolean(headerFlags & (1 << 1)),
-    bw1E4Cleared: Boolean(headerFlags & (1 << 0)),
-    bw1MegaStoneCount,
-    bw1PlayerName,
-    memoryLinkActive: activeEra === 0 && bw1Completed && memoryLinkFlags !== 0,
-    vaultUnlocked,
-    vaultMonCount,
-    vaultClaimedCount,
+    offset: bestOff,
+    summary: {
+      version,
+      generation: Number(bestGen),
+      era: activeEra === 1 ? 'bw1' : 'bw2',
+      bw1Started,
+      bw1Completed,
+      campaignStage,
+      ideologyChoice,
+      irisCleared: Boolean(headerFlags & 128),
+      bw1BadgeMask,
+      bw1Starter,
+      bw1MegaRingClaimed,
+      bw1LibertyPassClaimed: Boolean(headerFlags & (1 << 1)),
+      bw1E4Cleared: Boolean(headerFlags & (1 << 0)),
+      bw1MegaStoneCount,
+      bw1MegaStones,
+      bw1PlayerName,
+      memoryLinkActive: activeEra === 0 && bw1Completed && memoryLinkFlags !== 0,
+      vaultUnlocked,
+      vaultMonCount,
+      vaultClaimedCount,
+      act2FractureVaultActive,
+      dexSnapshotFlags,
+      caughtStaticsLo,
+      caughtStaticsHi,
+    },
   };
+}
+
+export function parseVol3Metadata(a: Uint8Array, v: DataView, slot: number): Vol3SaveSummary | null {
+  return parseVol3Slot(a, v, slot)?.summary ?? null;
 }
 
 export function decodePk5(
@@ -911,12 +964,62 @@ export function parseBb2Save(buf: ArrayBuffer | Uint8Array, options: SaveParseOp
   const shadowPpUp = activeFlags.has(0x05_2b);
   const schoolComplete = activeFlags.has(0x30_90);
 
-  const vol3 = parseVol3Metadata(a, v, slot.offset);
+  const vol3Slot = parseVol3Slot(a, v, slot.offset);
+  const vol3 = vol3Slot?.summary ?? null;
   if (a.length === VOL3_SAVE_SIZE && !vol3) {
     throw new SaveParseError({
       reason: 'dex-block',
       message: options.dexBlockError ?? 'No matching campaign metadata.',
     });
+  }
+  if (vol3Slot && vol3) {
+    const vOff = vol3Slot.offset;
+    // Isolated Act I (BW1) flags (384B at +120 -> 0x6000..0x6BFF) & works (512*u16 at +504 -> 0x6000..0x61FF)
+    for (let bit = 0; bit < 3072; bit++) {
+      if ((a[vOff + 120 + (bit >>> 3)] ?? 0) & (1 << (bit & 7))) {
+        const fid = 0x60_00 + bit;
+        activeFlags.add(fid);
+        const trId = trainerIdFromFlag(fid);
+        if (trId) {
+          trainerWins.add(trId);
+        }
+      }
+    }
+    for (let wi = 0; wi < 512; wi++) {
+      const wv = u16(vOff + 504 + wi * 2);
+      if (wv) {
+        workVars[0x60_00 + wi] = wv;
+      }
+    }
+    if (vol3.campaignStage !== undefined && vol3.campaignStage > 0) {
+      workVars[0x51_f0] = vol3.campaignStage;
+    }
+    if (vol3.ideologyChoice !== undefined && vol3.ideologyChoice > 0) {
+      workVars[0x51_f1] = vol3.ideologyChoice;
+    }
+    for (const iid of vol3.bw1MegaStones ?? []) {
+      ownedItems.add(iid);
+      const ms = megaStones[String(iid)];
+      if (ms) {
+        formsSet.add(`${ms[0]}-${ms[1]}`);
+      }
+    }
+    // Act I vaulted Bag snapshot (V3BG at 0x132000, header 64B + raw BagSave payload)
+    if (a.length >= 0x13_30_00 && readAscii(a, 0x13_20_00, 4) === 'V3BG') {
+      const bagSz = Math.min(0x9_ec, u32(0x13_20_08));
+      const bo = 0x13_20_40;
+      for (let off = 0; off + 4 <= bagSz; off += 4) {
+        const iid = u16(bo + off);
+        const qty = u16(bo + off + 2);
+        if (iid > 0 && iid < 1536 && qty > 0 && qty <= 999) {
+          ownedItems.add(iid);
+          const ms = megaStones[String(iid)];
+          if (ms) {
+            formsSet.add(`${ms[0]}-${ms[1]}`);
+          }
+        }
+      }
+    }
   }
   const effectiveUnovaBadgeMask = vol3 && vol3.era === 'bw1' ? vol3.bw1BadgeMask : unovaBadgeMask;
 

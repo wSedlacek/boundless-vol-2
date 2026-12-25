@@ -2,6 +2,7 @@
 #include "vol3_bw1_offsets.h"
 #include "vol3_bw1_statics.h"
 #include "vol3_campaign.h"
+#include "vol3_fracture.h"
 #include "vol3_save_timeskip.h"
 #include "vol3_ui_events.h"
 
@@ -649,6 +650,7 @@ void vol3_bw1_gyms_tick(Field *field)
 
     vol3_ui_events_tick(field);
     vol3_campaign_check_final_save(gsys, gd);
+    vol3_fracture_check_return1_warp(gsys, gd);
     if (!vol3_is_bw1_era()) {
         if (gd && vol3_save_take_reunion()) {
             (void)vol3_campaign_deposit_legacy_box_to_pc(gd, GameData_GetBoxSaveAccessor(gd));

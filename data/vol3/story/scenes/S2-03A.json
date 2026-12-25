@@ -1,0 +1,83 @@
+{
+  "scene_id": "S2-03A",
+  "title": "Driftveil City: Old Plasma, Rood & Hugh Confronts N",
+  "act": "act2",
+  "era": "bw2",
+  "zone_id": 104,
+  "scene_mode": "modify",
+  "summary": "Surgical dialogue updates at txt[2,7,24] inside Rood's House distinguishing repentant Old Plasma from Neo Plasma and grounding N's accountability to Hugh.",
+  "director_plan": {
+    "backdrop_summary": "Rood's House in Driftveil City (BW2 zone 104). Canonical vanilla positions.",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "S2_03A_rood_old_plasma",
+      "speaker": "rood",
+      "text": "Rood: More accurately, we are\nformer members of Team Plasma.[PAGE]After N's Castle, Looker let us\ngo so we could return every[SCROLL]stolen Pokémon we could find.[PAGE]Zinzolin slipped away and joined\nGhetsis's new crew. We stayed[SCROLL]behind to mend what we broke.[PAGE]And you are?[PAGE]",
+      "rom_patch": {
+        "category": "act2_scene",
+        "act": "act2",
+        "scene_or_gym": "S2-03A",
+        "speaker": "Rood",
+        "era": "bw2",
+        "zone_id": 104,
+        "script_id": 208,
+        "text_bank": 123,
+        "msg_id": 2,
+        "trailing_page": true
+      },
+      "edit_op": "replace_entry",
+      "target_msg_id": 2
+    },
+    {
+      "kind": "dialogue",
+      "key": "S2_03A_rood_n_accountability",
+      "speaker": "rood",
+      "text": "Rood: Your sister's Purrloin is\nnot here. Neo Plasma likely still[SCROLL]has her.[PAGE]Before N left, he heard about\nwhat was taken in his name.[PAGE]He told us: 'Not knowing is no\nexcuse. I won't ask you to forgive[SCROLL]me. Let me help find her.'[PAGE]Our words won't erase your pain.\nOnly returning her will.[PAGE]",
+      "rom_patch": {
+        "category": "act2_scene",
+        "act": "act2",
+        "scene_or_gym": "S2-03A",
+        "speaker": "Rood",
+        "era": "bw2",
+        "zone_id": 104,
+        "script_id": 208,
+        "text_bank": 123,
+        "msg_id": 7,
+        "trailing_page": true
+      },
+      "edit_op": "replace_entry",
+      "target_msg_id": 7
+    },
+    {
+      "kind": "dialogue",
+      "key": "S2_03A_old_plasma_sewaddle",
+      "speaker": "old_plasma",
+      "text": "Yesterday I brought a stolen\nSewaddle back to a girl in town.[SCROLL]She looked at me and asked if[SCROLL]that fixed two years of hurt.[PAGE]I told her the truth: 'No.\nIt fixes this one.'[SCROLL]Then I came back here to feed the[SCROLL]rest until we find their homes.",
+      "rom_patch": {
+        "category": "act2_scene",
+        "act": "act2",
+        "scene_or_gym": "S2-03A",
+        "speaker": "Old Plasma",
+        "era": "bw2",
+        "zone_id": 104,
+        "script_id": 208,
+        "text_bank": 123,
+        "msg_id": 24,
+        "trailing_page": false
+      },
+      "edit_op": "replace_entry",
+      "target_msg_id": 24
+    }
+  ],
+  "modification_plan": {
+    "narrative_purpose": "Ground Rood's House in Driftveil with Looker's release of Old Plasma, Zinzolin's split, and N's accountability to Hugh.",
+    "scope": "targeted_beat",
+    "anchor_description": "In-place replacements of txt[2,7,24] in Driftveil Rood's House text bank a/0/0/3[123].",
+    "preserved_elements": [
+      "Rood battle, Zorua gift, and all Driftveil blocking"
+    ]
+  }
+}

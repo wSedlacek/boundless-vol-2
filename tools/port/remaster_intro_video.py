@@ -45,6 +45,7 @@ from tools.workspace import global_store_dir, shared_dirs, stage_file  # noqa: E
 TOOLS_DIR = ROOT / "build" / "fmv-tools"
 CACHE_DIR = ROOT / "build" / "fmv-cache"
 PIPELINE_VERSION = "v1-rife46-esrgan2x-400x240-60fps-m1v-q2"
+PIPELINE_FALLBACK_VERSION = "v1-lanczos4x-400x240-60fps-m1v-q2"
 
 MOVIES = {
     "opening": {
@@ -65,6 +66,28 @@ MOVIES = {
         "qscale": 2,
     },
 }
+
+EXTRA_MOVIES = {
+    "opening_w2": {
+        "narc_path": "a/2/2/2",
+        "frame_count": 626,
+        "crop_box": (0, 16, 256, 176),
+        "mode": "cinema",
+        "out_name": "opening_w2.m1v",
+        "qscale": 2,
+    },
+    "opening_bw1": {
+        "narc_path": "a/1/3/4",
+        "frame_count": 670,
+        # BW1 N's Coronation renders active art in rows 0..169 (rows 170..191 repeat row 169).
+        "crop_box": (0, 0, 256, 168),
+        "mode": "cinema",
+        "out_name": "opening_bw1.m1v",
+        "qscale": 2,
+    },
+}
+
+ALL_MOVIES = {**MOVIES, **EXTRA_MOVIES}
 
 
 def decompress_lz(data: bytes) -> bytes:
@@ -317,33 +340,43 @@ def remaster_movie(
     rife_model: str = "rife-v4.6",
     inspect_dir: Path | None = None,
 ) -> Path:
-    spec = MOVIES[movie_key]
+    spec = ALL_MOVIES[movie_key]
     narc_sha = hashlib.sha256(narc_bytes).hexdigest()
-    cache_key = hashlib.sha256(
+    rife_cache_key = hashlib.sha256(
         f"{PIPELINE_VERSION}:{movie_key}:{narc_sha}:mode={spec['mode']}:esrgan={use_esrgan}:model={rife_model}:q={spec['qscale']}".encode()
     ).hexdigest()[:16]
-    cache_name = f"{movie_key}-{cache_key}.m1v"
+    rife_cache_name = f"{movie_key}-{rife_cache_key}.m1v"
+    fallback_cache_key = hashlib.sha256(
+        f"{PIPELINE_FALLBACK_VERSION}:{movie_key}:{narc_sha}:mode={spec['mode']}:q={spec['qscale']}".encode()
+    ).hexdigest()[:16]
+    fallback_cache_name = f"{movie_key}-{fallback_cache_key}.m1v"
     store_dir = global_store_dir("fmv")
-    cached = store_dir / cache_name
+
+    rife_exe = find_tool("rife-ncnn-vulkan", "rife")
     if not force and inspect_dir is None:
+        # Always prefer a pre-rendered RIFE+ESRGAN cache hit when available.
         for cache_dir in (store_dir, *shared_dirs(CACHE_DIR, "build/fmv-cache")):
-            hit = cache_dir / cache_name
+            hit = cache_dir / rife_cache_name
             if hit.is_file():
                 stage_file(hit, out_path)
                 print(f"[fmv] {movie_key}: cache hit ({hit.stat().st_size / 1024:.0f} KB) -> {out_path}")
                 return out_path
+        if rife_exe is None:
+            for cache_dir in (store_dir, *shared_dirs(CACHE_DIR, "build/fmv-cache")):
+                hit = cache_dir / fallback_cache_name
+                if hit.is_file():
+                    stage_file(hit, out_path)
+                    print(f"[fmv] {movie_key}: cache hit ({hit.stat().st_size / 1024:.0f} KB) -> {out_path}")
+                    return out_path
 
-    rife_exe = find_tool("rife-ncnn-vulkan", "rife")
-    if rife_exe is None:
-        raise FileNotFoundError(
-            f"rife-ncnn-vulkan not found under {TOOLS_DIR / 'rife'} or PATH"
-        )
+    cached = store_dir / (rife_cache_name if rife_exe is not None else fallback_cache_name)
     esrgan_exe = find_tool("realesrgan-ncnn-vulkan", "realesrgan") if use_esrgan else None
 
     print(f"[fmv] {movie_key}: extracting {spec['frame_count']} DS RGB555 frames from {spec['narc_path']}...")
     frames = extract_narc_frames(narc_bytes, spec["frame_count"], spec["crop_box"])
-    cuts = detect_scene_cuts(frames)
-    print(f"[fmv] {movie_key}: detected {len(cuts)} scene cuts: {sorted(cuts)}")
+    cuts = detect_scene_cuts(frames) if rife_exe is not None else set()
+    if rife_exe is not None:
+        print(f"[fmv] {movie_key}: detected {len(cuts)} scene cuts: {sorted(cuts)}")
 
     with tempfile.TemporaryDirectory(prefix=f"fmv-{movie_key}-") as tmp:
         tmp_dir = Path(tmp)
@@ -367,48 +400,49 @@ def remaster_movie(
                 img.resize((img.width * 2, img.height * 2), Image.Resampling.LANCZOS).save(up_dir / f"{idx:06d}.png")
             key_dir = up_dir
 
-        # Split frames into continuous segments [seg_start .. seg_end] separated by cuts.
-        segments: list[tuple[int, int]] = []
-        seg_start = 0
-        for cut_idx in sorted(cuts):
-            segments.append((seg_start, cut_idx))
-            seg_start = cut_idx + 1
-        segments.append((seg_start, len(frames) - 1))
-
-        # Generate exact 4 frames per input frame -> 60.000 fps matching 15.000 fps duration!
-        # Within a segment of K keyframes [a .. b] (K = b - a + 1):
-        #   - If K == 1: hold that single frame for 4 output frames.
-        #   - If K >= 2: RIFE generates 4*(K-1) + 1 frames covering [a .. b] inclusive
-        #     (endpoints aligned with original keyframes at stride 4), then hold the
-        #     segment's final frame b for 3 more frames before the cut (total = 4*K frames).
-        out_idx = 0
-        print(f"[fmv] {movie_key}: interpolating {len(segments)} scene segments 4x (15->60 fps) with {rife_model}...")
-        for seg_no, (a, b) in enumerate(segments):
-            k = b - a + 1
-            if k == 1:
-                src = key_dir / f"{a:06d}.png"
+        if rife_exe is None:
+            # Clean 4x frame cadence fallback (exact 15 -> 60 fps audio sync) when RIFE is absent.
+            print(f"[fmv] {movie_key}: RIFE not found; using clean 4x Lanczos 60 fps cadence...")
+            out_idx = 0
+            for idx in range(len(frames)):
+                src = key_dir / f"{idx:06d}.png"
                 for _ in range(4):
                     os.link(src, out60_dir / f"{out_idx:06d}.png")
                     out_idx += 1
-                continue
+        else:
+            # Split frames into continuous segments [seg_start .. seg_end] separated by cuts.
+            segments: list[tuple[int, int]] = []
+            seg_start = 0
+            for cut_idx in sorted(cuts):
+                segments.append((seg_start, cut_idx))
+                seg_start = cut_idx + 1
+            segments.append((seg_start, len(frames) - 1))
 
-            seg_in = tmp_dir / f"seg_{seg_no}_in"
-            seg_out = tmp_dir / f"seg_{seg_no}_out"
-            seg_in.mkdir()
-            for local_i, orig_i in enumerate(range(a, b + 1)):
-                os.link(key_dir / f"{orig_i:06d}.png", seg_in / f"{local_i + 1:06d}.png")
+            out_idx = 0
+            print(f"[fmv] {movie_key}: interpolating {len(segments)} scene segments 4x (15->60 fps) with {rife_model}...")
+            for seg_no, (a, b) in enumerate(segments):
+                k = b - a + 1
+                if k == 1:
+                    src = key_dir / f"{a:06d}.png"
+                    for _ in range(4):
+                        os.link(src, out60_dir / f"{out_idx:06d}.png")
+                        out_idx += 1
+                    continue
 
-            # rife-ncnn-vulkan -i dir -n (4*K) aligns keyframes at 1, 5, 9, ...,
-            # generates 3 intermediate frames (t=0.25, 0.5, 0.75) per interval,
-            # and holds the segment's final keyframe across its 4-frame slot.
-            n_rife = 4 * k
-            run_rife_segment(seg_in, seg_out, n_rife, rife_exe, model_name=rife_model)
-            rife_files = sorted(seg_out.glob("*.png"))
-            if len(rife_files) != n_rife:
-                raise RuntimeError(f"RIFE produced {len(rife_files)} frames for segment {seg_no}, expected {n_rife}")
-            for rf in rife_files:
-                os.link(rf, out60_dir / f"{out_idx:06d}.png")
-                out_idx += 1
+                seg_in = tmp_dir / f"seg_{seg_no}_in"
+                seg_out = tmp_dir / f"seg_{seg_no}_out"
+                seg_in.mkdir()
+                for local_i, orig_i in enumerate(range(a, b + 1)):
+                    os.link(key_dir / f"{orig_i:06d}.png", seg_in / f"{local_i + 1:06d}.png")
+
+                n_rife = 4 * k
+                run_rife_segment(seg_in, seg_out, n_rife, rife_exe, model_name=rife_model)
+                rife_files = sorted(seg_out.glob("*.png"))
+                if len(rife_files) != n_rife:
+                    raise RuntimeError(f"RIFE produced {len(rife_files)} frames for segment {seg_no}, expected {n_rife}")
+                for rf in rife_files:
+                    os.link(rf, out60_dir / f"{out_idx:06d}.png")
+                    out_idx += 1
 
         expected_total = len(frames) * 4
         if out_idx != expected_total:
@@ -447,7 +481,7 @@ def main() -> int:
     src.add_argument("--rom", type=Path, help="Input Nintendo DS .nds ROM")
     parser.add_argument("--manifest", type=Path, default=None, help="manifest.json matching --pak")
     parser.add_argument("--out-dir", type=Path, required=True, help="Output directory for opening.m1v / gflogo.m1v")
-    parser.add_argument("--movies", nargs="+", choices=list(MOVIES.keys()), default=["opening", "gflogo"])
+    parser.add_argument("--movies", nargs="+", choices=list(ALL_MOVIES.keys()), default=["opening", "gflogo"])
     parser.add_argument("--force", action="store_true", help="Ignore build/fmv-cache and regenerate")
     parser.add_argument("--no-esrgan", action="store_true", help="Skip Real-ESRGAN 2x and use Lanczos")
     parser.add_argument("--rife-model", default="rife-v4.6", help="RIFE model folder name (default: rife-v4.6)")
@@ -461,12 +495,12 @@ def main() -> int:
             parser.error(f"Missing manifest.json next to {args.pak}; pass --manifest")
 
     for movie_key in args.movies:
-        narc_path = MOVIES[movie_key]["narc_path"]
+        narc_path = ALL_MOVIES[movie_key]["narc_path"]
         if args.pak is not None:
             narc_bytes = read_narc_from_pak(args.pak, manifest, narc_path)
         else:
             narc_bytes = read_narc_from_nds(args.rom, narc_path)
-        out_path = args.out_dir / MOVIES[movie_key]["out_name"]
+        out_path = args.out_dir / ALL_MOVIES[movie_key]["out_name"]
         remaster_movie(
             movie_key,
             narc_bytes,

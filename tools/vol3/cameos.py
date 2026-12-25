@@ -1,6 +1,12 @@
-"""Optional first meetings. The later story battles retain their own flags."""
+"""Optional Act I cameo meetings, loaded from `data/vol3/story/cameos.json` (single source of truth)."""
+from __future__ import annotations
+
 from dataclasses import dataclass
 import struct
+
+from tools.vol3.story_dialogue import STORY_DATA_DIR, load_story_json
+
+CAMEOS_JSON_PATH = STORY_DATA_DIR / "cameos.json"
 
 
 @dataclass(frozen=True)
@@ -14,29 +20,26 @@ class Guest:
     lines: tuple[str, str, str]
 
 
-# The four unused trainer slots immediately before the relocated trainer bank.
-GUESTS = {
-    1340: Guest("Tierno", 820, 8321, 319, 752, 634, (
-        "I'm Tierno! Can you keep up with\nmy dance team?",
-        "Whoa! I missed a step!",
-        "Spinda never dances the same way\ntwice. I love that!",
-    )),
-    1341: Guest("Valerie", 823, 8323, 158, 47, 39, (
-        "See the patterns in the sand?\nMy Sylveon made those.",
-        "Such graceful footwork!",
-        "I think I'll sew that pattern\ninto my next dress.",
-    )),
-    1342: Guest("Clemont", 868, 8331, 331, 138, 377, (
-        "I'm measuring how much power\nHeliolisk can store. Care to help?",
-        "My meter went off the scale!",
-        "Next time I'll bring a bigger meter.",
-    )),
-    1343: Guest("Korrina", 869, 8329, 337, 111, 250, (
-        "I left my skates at the foot of\nthe hill. Let's train together!",
-        "You knocked me off balance!",
-        "Hawlucha can land on a rail.\nI'm still working on it!",
-    )),
-}
+def _load_guests() -> dict[int, Guest]:
+    doc = load_story_json("cameos.json")
+    out: dict[int, Guest] = {}
+    for entry in doc["guests"]:
+        lines = tuple(entry["lines"])
+        if len(lines) != 3:
+            raise ValueError(f"Guest {entry['name']} must have exactly 3 dialogue lines")
+        out[int(entry["trainer_id"])] = Guest(
+            name=str(entry["name"]),
+            source=int(entry["source"]),
+            model=int(entry["model"]),
+            zone=int(entry["zone"]),
+            x=int(entry["x"]),
+            z=int(entry["z"]),
+            lines=(lines[0], lines[1], lines[2]),
+        )
+    return out
+
+
+GUESTS: dict[int, Guest] = _load_guests()
 
 
 def place_guests(entities, zones, zone_struct):

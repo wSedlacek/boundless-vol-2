@@ -680,6 +680,85 @@ const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
     varMin: 3,
     varMax: 10,
   },
+
+  // Vol. III Act III Story Bosses & Rocket / Neo Plasma Encounters
+  {
+    id: 'vol3-pinwheel-plasma',
+    label: 'Pinwheel Neo Plasma Straggler',
+    category: 'evil',
+    flag: 0x3e_48,
+    trkKeys: ['boss:v3a3_1330'],
+  },
+  {
+    id: 'vol3-silver-sprout',
+    label: 'Silver #1 (Sprout Tower 3F)',
+    category: 'johto',
+    flag: 0x3e_30,
+    trkKeys: ['boss:v3a3_1083', 'boss:silver-1'],
+  },
+  {
+    id: 'vol3-azalea-plasma',
+    label: 'Azalea Neo Plasma Defector',
+    category: 'evil',
+    flag: 0x3e_50,
+    trkKeys: ['boss:v3a3_1331'],
+  },
+  {
+    id: 'vol3-mahogany-rocket-1',
+    label: 'Mahogany Rocket Patrol #1',
+    category: 'johto',
+    flag: 0x3e_35,
+    trkKeys: ['boss:v3a3_1245'],
+  },
+  {
+    id: 'vol3-mahogany-rocket-2',
+    label: 'Mahogany Rocket Patrol #2',
+    category: 'johto',
+    flag: 0x3e_36,
+    trkKeys: ['boss:v3a3_1246'],
+  },
+  {
+    id: 'vol3-icepath-plasma',
+    label: 'Ice Path Neo Plasma Veteran',
+    category: 'evil',
+    flag: 0x3e_54,
+    trkKeys: ['boss:v3a3_1332'],
+  },
+  {
+    id: 'vol3-blackthorn-rocket',
+    label: 'Blackthorn Rocket Patrol',
+    category: 'johto',
+    flag: 0x3e_38,
+    trkKeys: ['boss:v3a3_1205'],
+  },
+  {
+    id: 'vol3-proton',
+    label: 'Executive Proton (Dragon’s Den Gate)',
+    category: 'johto',
+    flag: 0x3e_33,
+    trkKeys: ['boss:v3a3_1207'],
+  },
+  {
+    id: 'vol3-ilex-sentry-1',
+    label: 'Ilex Siege Rocket Sentry #1',
+    category: 'johto',
+    flag: 0x3e_3a,
+    trkKeys: ['boss:v3a3_1247'],
+  },
+  {
+    id: 'vol3-ilex-sentry-2',
+    label: 'Ilex Siege Rocket Sentry #2',
+    category: 'johto',
+    flag: 0x3e_3b,
+    trkKeys: ['boss:v3a3_1248'],
+  },
+  {
+    id: 'vol3-ilex-siege-giovanni',
+    label: 'Team Rocket Boss Giovanni (Ilex Forest Shrine)',
+    category: 'johto',
+    flag: 0x3e_3c,
+    trkKeys: ['boss:v3a3_1244', 'boss:silver-2', 'boss:v3a3_1249'],
+  },
 ];
 
 // 5. BB2-Extended Item Pickup Flags & Unique Reward WorkVars (77 rules)

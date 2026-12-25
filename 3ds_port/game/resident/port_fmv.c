@@ -284,14 +284,31 @@ static void fmv_decode_thread(void *unused)
 
 static FILE *open_fmv_file(int demoId, char *pathOut, size_t pathCap, size_t *sizeOut)
 {
-    const char *name = (demoId == 0) ? "gflogo.m1v" : "opening.m1v";
+    const char *primary = "opening.m1v";
+    const char *fallback = NULL;
     const char *dataDir = NitroPort_DataDir();
-    char candidates[2][256];
+    char candidates[4][256];
     int i, count = 0;
 
-    snprintf(candidates[count++], sizeof(candidates[0]), "romfs:/fmv/%s", name);
+    if (demoId == NITRO_FMV_DEMO_GFLOGO) {
+        primary = "gflogo.m1v";
+    } else if (demoId == NITRO_FMV_DEMO_OPENING_W2) {
+        primary = "opening_w2.m1v";
+        fallback = "opening.m1v";
+    } else if (demoId == NITRO_FMV_DEMO_OPENING_BW1) {
+        primary = "opening_bw1.m1v";
+        fallback = "opening.m1v";
+    }
+
+    snprintf(candidates[count++], sizeof(candidates[0]), "romfs:/fmv/%s", primary);
     if (dataDir != NULL && dataDir[0] != '\0') {
-        snprintf(candidates[count++], sizeof(candidates[0]), "%.200s/fmv/%s", dataDir, name);
+        snprintf(candidates[count++], sizeof(candidates[0]), "%.200s/fmv/%s", dataDir, primary);
+    }
+    if (fallback != NULL) {
+        snprintf(candidates[count++], sizeof(candidates[0]), "romfs:/fmv/%s", fallback);
+        if (dataDir != NULL && dataDir[0] != '\0') {
+            snprintf(candidates[count++], sizeof(candidates[0]), "%.200s/fmv/%s", dataDir, fallback);
+        }
     }
 
     for (i = 0; i < count; i++) {
@@ -732,4 +749,326 @@ void NitroPort_FmvReleaseFrame(void)
     /* Slot lifetime is protected by FMV_MAX_QUEUED = FMV_RING_SLOTS - 2
      * (displayed + previously displayed slots are never overwritten until
      * rotated out and freed by NitroPort_FmvStop after GPU settle). */
+}
+
+/* =========================================================================
+ * Native 400x240 PICA200 GPU_RGBA8 HD Title Logo + PRESS START overlay
+ * ========================================================================= */
+
+enum {
+    TITLE_HD_TEX_W = 512,
+    TITLE_HD_TEX_H = 256,
+    TITLE_HD_TEX_BYTES = TITLE_HD_TEX_W * TITLE_HD_TEX_H * 4,
+};
+
+typedef struct {
+    char magic[4];
+    uint16_t version;
+    uint16_t psX;
+    uint16_t psY;
+    uint16_t psW;
+    uint16_t psH;
+    uint16_t flags;
+} TitleHdHeader;
+
+static void *sTitleHdTex;
+static volatile int sTitleHdLoaded;
+static volatile int sTitleHdLogoVis;
+static volatile int sTitleHdPsVis;
+static int sTitleHdPsX;
+static int sTitleHdPsY;
+static int sTitleHdPsW;
+static int sTitleHdPsH;
+
+static FILE *open_title_hd_file(int variant, char *openedPath, size_t cap)
+{
+    static const char *const kNames[4] = {
+        "logo_b2.bin",
+        "logo_w2.bin",
+        "logo_b1.bin",
+        "logo_w1.bin",
+    };
+    const char *name = (variant >= 0 && variant < 4) ? kNames[variant] : kNames[0];
+    const char *dataDir = NitroPort_DataDir();
+    char path[256];
+    FILE *f;
+
+    snprintf(path, sizeof(path), "romfs:/title/%s", name);
+    f = fopen(path, "rb");
+    if (f) {
+        if (openedPath && cap) {
+            snprintf(openedPath, cap, "%s", path);
+        }
+        return f;
+    }
+    if (dataDir && dataDir[0]) {
+        snprintf(path, sizeof(path), "%s/title/%s", dataDir, name);
+        f = fopen(path, "rb");
+        if (f) {
+            if (openedPath && cap) {
+                snprintf(openedPath, cap, "%s", path);
+            }
+            return f;
+        }
+    }
+    return NULL;
+}
+
+int NitroPort_TitleHdLoad(int variant)
+{
+    char path[256];
+    TitleHdHeader hdr;
+    void *buf;
+    FILE *f;
+
+    NitroPort_TitleHdUnload();
+
+    f = open_title_hd_file(variant, path, sizeof(path));
+    if (!f) {
+        return 0;
+    }
+    if (fread(&hdr, 1, sizeof(hdr), f) != sizeof(hdr) ||
+        memcmp(hdr.magic, "TLHD", 4) != 0 ||
+        hdr.version != 1u ||
+        hdr.psW > 112u || hdr.psH > 240u) {
+        fclose(f);
+        NitroPort_Log("[title-hd] invalid header in %s", path);
+        return 0;
+    }
+
+    buf = linearAlloc(TITLE_HD_TEX_BYTES);
+    if (!buf) {
+        fclose(f);
+        NitroPort_Log("[title-hd] linearAlloc(%u) failed for %s", (unsigned)TITLE_HD_TEX_BYTES, path);
+        return 0;
+    }
+    if (fread(buf, 1, TITLE_HD_TEX_BYTES, f) != (size_t)TITLE_HD_TEX_BYTES) {
+        fclose(f);
+        linearFree(buf);
+        NitroPort_Log("[title-hd] truncated payload in %s", path);
+        return 0;
+    }
+    fclose(f);
+
+    GSPGPU_FlushDataCache(buf, TITLE_HD_TEX_BYTES);
+    sTitleHdTex = buf;
+    sTitleHdPsX = (int)hdr.psX;
+    sTitleHdPsY = (int)hdr.psY;
+    sTitleHdPsW = (int)hdr.psW;
+    sTitleHdPsH = (int)hdr.psH;
+    __atomic_store_n(&sTitleHdLogoVis, 1, __ATOMIC_RELEASE);
+    __atomic_store_n(&sTitleHdPsVis, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&sTitleHdLoaded, 1, __ATOMIC_RELEASE);
+    NitroPort_WakeGpu();
+    NitroPort_Log("[title-hd] loaded native 400x240 overlay %s (variant=%d, ps=%dx%d@%d,%d)",
+                  path, variant, sTitleHdPsW, sTitleHdPsH, sTitleHdPsX, sTitleHdPsY);
+    return 1;
+}
+
+void NitroPort_TitleHdSetVisible(int logoVisible, int pressStartVisible)
+{
+    if (!__atomic_load_n(&sTitleHdLoaded, __ATOMIC_ACQUIRE)) {
+        return;
+    }
+    __atomic_store_n(&sTitleHdLogoVis, logoVisible ? 1 : 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&sTitleHdPsVis, pressStartVisible ? 1 : 0, __ATOMIC_RELEASE);
+}
+
+void NitroPort_TitleHdUnload(void)
+{
+    void *buf;
+    u64 waitStart;
+
+    if (!__atomic_exchange_n(&sTitleHdLoaded, 0, __ATOMIC_SEQ_CST)) {
+        return;
+    }
+    __atomic_store_n(&sTitleHdLogoVis, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&sTitleHdPsVis, 0, __ATOMIC_RELEASE);
+    NitroPort_WakeGpu();
+
+    waitStart = svcGetSystemTick();
+    while (NitroPort_ComposeGpuBusy() &&
+           svcGetSystemTick() - waitStart < (u64)(SYSCLOCK_ARM11 / 10)) {
+        svcSleepThread(1000000LL);
+    }
+    svcSleepThread(20000000LL);
+
+    buf = sTitleHdTex;
+    sTitleHdTex = NULL;
+    if (buf) {
+        linearFree(buf);
+    }
+}
+
+/* Triple-buffered dynamic 400x240 RGBA8 cutscene overlay (Vol. III fracture / FX). */
+static void *sCutsceneTex[3];
+static volatile int sCutsceneAllocated;
+static volatile int sCutsceneActive;
+static volatile int sCutsceneFront;
+static volatile uint32_t sCutsceneSerial;
+
+static const u8 sMorton8Lut[64] = {
+     0,  1,  4,  5, 16, 17, 20, 21,
+     2,  3,  6,  7, 18, 19, 22, 23,
+     8,  9, 12, 13, 24, 25, 28, 29,
+    10, 11, 14, 15, 26, 27, 30, 31,
+    32, 33, 36, 37, 48, 49, 52, 53,
+    34, 35, 38, 39, 50, 51, 54, 55,
+    40, 41, 44, 45, 56, 57, 60, 61,
+    42, 43, 46, 47, 58, 59, 62, 63,
+};
+
+int NitroPort_CutsceneOverlayBegin(void)
+{
+    int i;
+
+    if (__atomic_load_n(&sCutsceneAllocated, __ATOMIC_ACQUIRE)) {
+        return 1;
+    }
+    for (i = 0; i < 3; ++i) {
+        sCutsceneTex[i] = linearAlloc(TITLE_HD_TEX_BYTES);
+        if (!sCutsceneTex[i]) {
+            int j;
+            for (j = 0; j < i; ++j) {
+                linearFree(sCutsceneTex[j]);
+                sCutsceneTex[j] = NULL;
+            }
+            NitroPort_Log("[cutscene-ovl] linearAlloc(%u x3) failed", (unsigned)TITLE_HD_TEX_BYTES);
+            return 0;
+        }
+    }
+    for (i = 0; i < 3; ++i) {
+        memset(sCutsceneTex[i], 0, TITLE_HD_TEX_BYTES);
+        GSPGPU_FlushDataCache(sCutsceneTex[i], TITLE_HD_TEX_BYTES);
+    }
+    __atomic_store_n(&sCutsceneFront, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&sCutsceneActive, 0, __ATOMIC_RELEASE);
+    __atomic_store_n(&sCutsceneAllocated, 1, __ATOMIC_RELEASE);
+    return 1;
+}
+
+void NitroPort_CutsceneOverlayPresent(const uint32_t *rgba400x240)
+{
+    int next;
+    u32 *dst;
+    uint32_t ser;
+    int ty, tx, ly, lx;
+
+    if (!rgba400x240 || !__atomic_load_n(&sCutsceneAllocated, __ATOMIC_ACQUIRE)) {
+        return;
+    }
+    next = (__atomic_load_n(&sCutsceneFront, __ATOMIC_ACQUIRE) + 1) % 3;
+    dst = (u32 *)sCutsceneTex[next];
+    if (!dst) {
+        return;
+    }
+    /* Morton-swizzle 400x240 (50x30 8x8 tiles) into 512x256 GPU_RGBA8 (64 tiles/row).
+     * Input words are 0xRRGGBBAA (matching GPU_RGBA8 little-endian bytes [A, B, G, R]). */
+    for (ty = 0; ty < 30; ++ty) {
+        int yBase = ty << 3;
+        u32 *tileRow = dst + (ty * 64 * 64);
+        for (tx = 0; tx < 50; ++tx) {
+            int xBase = tx << 3;
+            u32 *tile = tileRow + (tx * 64);
+            for (ly = 0; ly < 8; ++ly) {
+                const uint32_t *srcRow = rgba400x240 + (yBase + ly) * 400 + xBase;
+                const u8 *lutRow = sMorton8Lut + (ly << 3);
+                for (lx = 0; lx < 8; ++lx) {
+                    tile[lutRow[lx]] = srcRow[lx];
+                }
+            }
+        }
+    }
+    GSPGPU_FlushDataCache(dst, TITLE_HD_TEX_BYTES);
+    __atomic_store_n(&sCutsceneFront, next, __ATOMIC_RELEASE);
+    __atomic_store_n(&sCutsceneActive, 1, __ATOMIC_RELEASE);
+    ser = __atomic_load_n(&sCutsceneSerial, __ATOMIC_RELAXED) + 1u;
+    if (ser == 0u) {
+        ser = 1u;
+    }
+    __atomic_store_n(&sCutsceneSerial, ser, __ATOMIC_RELEASE);
+    NitroPort_WakeGpu();
+}
+
+void NitroPort_CutsceneOverlayEnd(void)
+{
+    u64 waitStart;
+    void *bufs[3];
+    int i;
+
+    __atomic_store_n(&sCutsceneActive, 0, __ATOMIC_RELEASE);
+    if (!__atomic_exchange_n(&sCutsceneAllocated, 0, __ATOMIC_SEQ_CST)) {
+        return;
+    }
+    NitroPort_WakeGpu();
+    waitStart = svcGetSystemTick();
+    while (NitroPort_ComposeGpuBusy() &&
+           svcGetSystemTick() - waitStart < (u64)(SYSCLOCK_ARM11 / 10)) {
+        svcSleepThread(1000000LL);
+    }
+    svcSleepThread(20000000LL);
+    for (i = 0; i < 3; ++i) {
+        bufs[i] = sCutsceneTex[i];
+        sCutsceneTex[i] = NULL;
+    }
+    for (i = 0; i < 3; ++i) {
+        if (bufs[i]) {
+            linearFree(bufs[i]);
+        }
+    }
+}
+
+uint32_t NitroPort_CutsceneOverlaySerial(void)
+{
+    if (!__atomic_load_n(&sCutsceneActive, __ATOMIC_ACQUIRE) ||
+        !__atomic_load_n(&sCutsceneAllocated, __ATOMIC_ACQUIRE)) {
+        return 0u;
+    }
+    return __atomic_load_n(&sCutsceneSerial, __ATOMIC_ACQUIRE);
+}
+
+int NitroPort_CutsceneOverlayAcquire(void **texDataOut)
+{
+    int front;
+    void *tex;
+
+    if (!__atomic_load_n(&sCutsceneActive, __ATOMIC_ACQUIRE) ||
+        !__atomic_load_n(&sCutsceneAllocated, __ATOMIC_ACQUIRE)) {
+        return 0;
+    }
+    front = __atomic_load_n(&sCutsceneFront, __ATOMIC_ACQUIRE);
+    if (front < 0 || front >= 3) {
+        return 0;
+    }
+    tex = sCutsceneTex[front];
+    if (!tex) {
+        return 0;
+    }
+    if (texDataOut) {
+        *texDataOut = tex;
+    }
+    return 1;
+}
+
+int NitroPort_TitleHdAcquire(void **texDataOut, int *logoVisOut, int *psVisOut,
+                             int *psXOut, int *psYOut, int *psWOut, int *psHOut)
+{
+    int logoVis, psVis;
+
+    if (__atomic_load_n(&sTitleHdLoaded, __ATOMIC_ACQUIRE) && sTitleHdTex != NULL) {
+        logoVis = __atomic_load_n(&sTitleHdLogoVis, __ATOMIC_ACQUIRE);
+        psVis = __atomic_load_n(&sTitleHdPsVis, __ATOMIC_ACQUIRE);
+        if (!logoVis && !psVis) {
+            return 0;
+        }
+        if (texDataOut) *texDataOut = sTitleHdTex;
+        if (logoVisOut) *logoVisOut = logoVis;
+        if (psVisOut) *psVisOut = psVis;
+        if (psXOut) *psXOut = sTitleHdPsX;
+        if (psYOut) *psYOut = sTitleHdPsY;
+        if (psWOut) *psWOut = sTitleHdPsW;
+        if (psHOut) *psHOut = sTitleHdPsH;
+        return 1;
+    }
+    return 0;
 }

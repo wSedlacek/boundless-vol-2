@@ -1,0 +1,39 @@
+{
+  "scene_id": "S1-04",
+  "title": "Mistralton City: Familiar Bond",
+  "act": "act1",
+  "era": "bw1",
+  "zone_id": 107,
+  "vol3_zone_id": 1387,
+  "scene_mode": "modify",
+  "modification_plan": {
+    "narrative_purpose": "Plant a subtle familiarity beat inside N's existing Mistralton City dialogue (txt[27]) that pays off after Return #2.",
+    "scope": "single_line_patch",
+    "anchor_description": "In-place replacement of txt[27] in a/0/0/3[112] (called by ActorMsg at 0x00FD in BW1 scr=214 right after N's canonical pace/turn following txt[26] and directly before vanilla txt[28]).",
+    "preserved_elements": [
+      "N's entire Mistralton conversation about Pokémon never telling lies, Hilbert's Nuvema Town background, and Ghetsis's Light/Dark Stone search (txt[21..26])",
+      "N's canonical pace/turn choreography around txt[27] and exact closing premise into verbatim txt[28] ('As a result... Pokémon and Trainers who care about one another, like you and your Pokémon, will be separated. And that does break my heart a little.')",
+      "No 'N: ' prefix on txt[27] (matching vanilla txt[22..28]) and trailing [PAGE] key-wait"
+    ]
+  },
+  "director_plan": {
+    "backdrop_summary": "Open concrete sidewalk/tarmac directly outside Mistralton Gym (WARP[2] at 78,268). Hilbert at (78,269), N (uid=13) two tiles west at (76,269) facing right. Zero blocking or bytecode edits.",
+    "actors": {}
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "speaker": "n",
+      "actor_uid": 13,
+      "edit_op": "replace_entry",
+      "target_msg_id": 27,
+      "text": "My vision is to change the world\nwithout force. Force only makes[SCROLL]people resist, and innocent[SCROLL]Pokémon pay the price.[PAGE]Still... standing across from you\nfeels strangely familiar. As if a[SCROLL]bond like yours already tested my[SCROLL]formula once before.[PAGE]You understand. Pokémon are not\njust tools for people to use![PAGE]",
+      "key": "BW1_MISTRALTON_N_FORESHADOW"
+    }
+  ],
+  "character_updates": {
+    "n": "Admits that separating caring Trainers from their Pokémon breaks his heart a little, and notes that standing across from Hilbert feels strangely familiar before leaving to awaken the legendary dragon.",
+    "hilbert": "Hears N out outside Mistralton Gym before continuing toward Twist Mountain."
+  },
+  "summary": "Existing Mistralton City encounter outside Mistralton Gym; single surgical dialogue update at txt[27] where N remarks that standing across from Hilbert feels strangely familiar."
+}

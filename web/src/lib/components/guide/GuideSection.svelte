@@ -3,17 +3,26 @@
   import { attachGuideSections } from '$lib/guide/compiled-sections';
   import ChapterList from './ChapterList.svelte';
   import ViewLoadError from '../../../components/ViewLoadError.svelte';
-  import { actOneChapter, loadActOne } from '$lib/act-one';
+  import { actOneChapter, actThreeChapter, loadActOne } from '$lib/act-one';
 
   let { section }: { section: GuideSection } = $props();
   let attempt = $state(0);
   let visits = $state(0);
-  const request = $derived({ attempt, chapter: loadActOne().then(actOneChapter) });
-  const Loaded = $derived(section.actOne ? actOneChapter() : undefined);
+  const request = $derived({
+    attempt,
+    chapter: loadActOne().then(() => (section.actThree ? actThreeChapter() : actOneChapter())),
+  });
+  const Loaded = $derived(section.actOne ? actOneChapter() : section.actThree ? actThreeChapter() : undefined);
+
+  const onLeave = () => visits++;
 
   function attachSection(node: HTMLElement) {
-    node.addEventListener('guideleave', () => visits++, { once: true });
-    return attachGuideSections(node, section.trilogy);
+    node.addEventListener('guideleave', onLeave, { once: true });
+    const dispose = attachGuideSections(node, section.trilogy);
+    return () => {
+      node.removeEventListener('guideleave', onLeave);
+      dispose();
+    };
   }
 </script>
 
@@ -24,9 +33,11 @@
 
 {#if Loaded}
   <Loaded {section} {intro} />
-{:else if section.actOne}
+{:else if section.actOne || section.actThree}
   {#await request.chapter then Chapter}
-    <Chapter {section} {intro} />
+    {#if Chapter}
+      <Chapter {section} {intro} />
+    {/if}
   {:catch}
     <section id={section.id} class={section.className} style={section.style || undefined}>
       <ViewLoadError onRetry={() => attempt++} />

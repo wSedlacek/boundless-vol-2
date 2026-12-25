@@ -24,8 +24,7 @@ cd "$BOUNDLESS_DIR"
 
 # 1. Unpack committed guide snapshot into web/src/generated & web/public/data (fast, no ROM needed)
 if [ ! -f web/src/generated/meta.json ]; then
-  PY=".venv/bin/python3"; [ -x "$PY" ] || PY="python3"
-  "$PY" tools/guide/export_web_data.py --unpack --web web
+  uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/guide/export_web_data.py --unpack --web web
 fi
 
 # 2. Install Bun dependencies if missing
