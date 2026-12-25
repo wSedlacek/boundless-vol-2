@@ -35,7 +35,11 @@ import ndspy.narc  # noqa: E402
 import ndspy.rom  # noqa: E402
 
 from tools.port.cia_inputs import write_pak_v2  # noqa: E402
-from tools.nds.build_patch import patch_intro_text  # noqa: E402
+from tools.nds.build_patch import (  # noqa: E402
+    patch_blackout_follower_recall,
+    patch_heal_follower_recall,
+    patch_intro_text,
+)
 from tools.vol3.field_events import audit_events, map_events  # noqa: E402
 from tools.vol3.cameos import GUESTS, place_guests  # noqa: E402
 from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, reunion_bosses, verify_vol2_parties  # noqa: E402
@@ -1185,7 +1189,10 @@ def build_vol3_pak(
     scr_v2[426] = dragonspiral_script(scr_v2[426])
     scr_b1 = load_narc(bw1, "a/0/5/7")
     scr_b1[780] = looker_visit_script(scr_b1[780])
+    scr_b1[854] = patch_blackout_follower_recall(scr_b1[854])
     scr_b1[855] = fast_pokecenter_script(scr_b1[855])
+    for heal_idx in BW1_HEAL_FOLLOWER_RECALL_SCRIPT_IDXS:
+        scr_b1[heal_idx] = patch_heal_follower_recall(scr_b1[heal_idx])
     # N's Castle and the fallback tower battle must give the same partner
     # regardless of which version the host engine reports to the old scripts.
     for file_id in (426, 556):
@@ -2037,8 +2044,13 @@ def dragonspiral_script(script: bytes) -> bytes:
     return bytes(data)
 
 
+BW1_HEAL_FOLLOWER_RECALL_SCRIPT_IDXS = (
+    472, 522, 534, 644, 654, 672, 688, 776, 780, 863,
+)
+
+
 def fast_pokecenter_script(script: bytes) -> bytes:
-    """Give BW1's shared nurse (2100) the same one-press heal as Black 2."""
+    """Give BW1's shared nurse (2100) the same one-press heal and follower recall as Black 2."""
     # These in-place branches depend on the exact layout of Black's a/0/5/7[855].
     if hashlib.sha256(script).hexdigest() != "759cc0fcab91929cf1cd384c981ca00cfc82a14e65258a334d4fa24e5e8a51b6":
         raise ValueError("Unexpected Act I Pokémon Center script")
@@ -2048,10 +2060,15 @@ def fast_pokecenter_script(script: bytes) -> bytes:
         struct.pack_into("<Hi", data, at, 0x1E, target - (at + 6))
 
     jump(0x05E, 0x105)  # Skip greeting and prompt, keep work 0x407B update.
-    jump(0x11E, 0x144)  # Go straight to the machine, party recovery and visit record.
+    # Recall follower into its ball (matching BB2 a/0/5/6[1231] @ 0x040A), then heal.
+    data[0x11E:0x128] = struct.pack("<HHHHH", 0x0009, 0x5004, 0x0028, 0x5004, 1)
+    jump(0x128, 0x144)  # Go straight to the machine, party recovery and visit record.
     jump(0x152, 0x166)  # Skip hand-back and keep the one-time Pokérus check.
     struct.pack_into("<Hi", data, 0x1A5, 0x04, 0x290 - 0x1AB)  # Call farewell without the bow.
-    jump(0x1AB, 0x1C1)
+    jump(0x1AB, 0x1B5)
+    # Both Pokérus (0x19F -> 0x1B5) and normal farewell (0x1AB -> 0x1B5) restore work 0x5004.
+    data[0x1B5:0x1B9] = struct.pack("<HH", 0x000A, 0x5004)
+    jump(0x1B9, 0x1C1)
     return bytes(data)
 
 

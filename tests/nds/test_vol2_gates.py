@@ -1505,6 +1505,12 @@ class TestVol2Gates(unittest.TestCase):
         self.assertEqual(_rel_target(0x0448, 0x001E), 0x045C)  # -> Pokérus check
         self.assertEqual(_rel_target(0x049B, 0x0004), 0x0590)  # single farewell line
         self.assertEqual(_rel_target(0x04A1, 0x001E), 0x04AB)
+        # 6. Follower returns to its Poké Ball on blackout (1230) and overworld healers (Mom 856, Doctors/Nurses 1239)
+        for heal_idx in (856, 1230, 1239):
+            sc_h = bytes(n056.files[heal_idx])
+            self.assertIn(struct.pack('<HH', 0x0009, 0x5004), sc_h, f'a/0/5/6[{heal_idx}] missing v5004 push')
+            self.assertIn(struct.pack('<HHH', 0x0028, 0x5004, 1), sc_h, f'a/0/5/6[{heal_idx}] missing v5004 recall')
+            self.assertIn(struct.pack('<HH', 0x000A, 0x5004), sc_h, f'a/0/5/6[{heal_idx}] missing v5004 pop')
 
     def test_30_3ds_backport_parity(self):
         """Verify 3DS-backported Battle Info upgrades, DexNav uncaught search, and OW 0xE000 actor save exclusion."""

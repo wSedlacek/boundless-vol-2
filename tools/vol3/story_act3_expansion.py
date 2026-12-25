@@ -266,7 +266,12 @@ OP_FADE_WAIT = 0x00B4
 
 
 def _emit_heal_sequence(sb: SiegeScriptBuilder) -> None:
-    """Fade out, heal party (`0x0104`), play recovery jingle, and fade back in."""
+    """Recall follower into its ball, fade out, heal party (`0x0104`), play recovery jingle, and fade back in."""
+    sb.emit(struct.pack("<HH", 0x0009, 0x5004))            # VMStackPush(0x5004)
+    sb.emit(struct.pack("<HHH", 0x0019, 0x5004, 0))        # WorkCmpConst(0x5004, 0)
+    sb.emit(struct.pack("<HBi", 0x001F, 5, 10))            # VMJumpIf(CMP_NE, +10)
+    sb.emit(struct.pack("<HHH", 0x0028, 0x5004, 1))        # WorkSetConst(0x5004, 1)
+    sb.emit(struct.pack("<HH", 0x0003, 8))                 # VMSleep(8)
     sb.emit(struct.pack("<HHHHH", OP_FADE_SET, 3, 0, 16, 2))
     sb.emit(struct.pack("<H", OP_FADE_WAIT))
     sb.emit(struct.pack("<H", OP_POKE_HEAL_ALL))
@@ -274,6 +279,7 @@ def _emit_heal_sequence(sb: SiegeScriptBuilder) -> None:
     sb.emit(struct.pack("<H", OP_ME_WAIT))
     sb.emit(struct.pack("<HHHHH", OP_FADE_SET, 3, 16, 0, 2))
     sb.emit(struct.pack("<H", OP_FADE_WAIT))
+    sb.emit(struct.pack("<HH", 0x000A, 0x5004))            # VMStackPop(0x5004)
 
 
 # ---------------------------------------------------------------------------

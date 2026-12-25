@@ -29,6 +29,8 @@ from tools.nds.build_patch import (
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
     build_select_quick_menu_script, build_wii_cheat_menu_script, remove_mom_key_gift,
     FAST_POKECENTER_SCRIPT_IDX, build_fast_pokecenter_script,
+    BLACKOUT_FOLLOWER_SCRIPT_IDX, HEAL_FOLLOWER_RECALL_SCRIPT_IDXS,
+    patch_blackout_follower_recall, patch_heal_follower_recall,
     load_dexnav_binaries, patch_pokedex_navbar_sprites, patch_mega_evolve_button,
     build_intro_white2_skin_bmds, build_intro_bw1_style_bmds,
     build_bw1_trainer_card_assets, build_bw1_mini_sprite_assets,
@@ -660,15 +662,23 @@ def main():
     n056_col = ndspy.narc.NARC(r_col.files[f_col['a/0/5/6']])
     expected_1244 = build_select_quick_menu_script(bytes(n056_col.files[1244]))
     assert bytes(n056_enh.files[1244]) == expected_1244, 'a/0/5/6[1244] SELECT Quick Menu script 10091 mismatch!'
-    expected_856 = build_wii_cheat_menu_script(remove_mom_key_gift(bytes(n056_col.files[856])))
-    assert bytes(n056_enh.files[856]) == expected_856, 'a/0/5/6[856] Home Wii Cheat Menu script mismatch!'
+    expected_856 = patch_heal_follower_recall(build_wii_cheat_menu_script(remove_mom_key_gift(bytes(n056_col.files[856]))))
+    assert bytes(n056_enh.files[856]) == expected_856, 'a/0/5/6[856] Home Wii Cheat Menu / Mom heal script mismatch!'
     expected_1231 = build_fast_pokecenter_script(bytes(n056_col.files[FAST_POKECENTER_SCRIPT_IDX]))
     assert bytes(n056_enh.files[FAST_POKECENTER_SCRIPT_IDX]) == expected_1231, 'a/0/5/6[1231] Fast Pokémon Center Nurse script mismatch!'
+    expected_1230 = patch_blackout_follower_recall(bytes(n056_col.files[BLACKOUT_FOLLOWER_SCRIPT_IDX]))
+    assert bytes(n056_enh.files[BLACKOUT_FOLLOWER_SCRIPT_IDX]) == expected_1230, 'a/0/5/6[1230] Blackout follower recall script mismatch!'
     expected_1573 = patch_goldenrod_radio_tower_script(bytes(n056_col.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX]))
     assert bytes(n056_enh.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX]) == expected_1573, 'a/0/5/6[1573] Goldenrod Radio Tower 1F flag fix mismatch!'
     if not with_vol2:
+        for heal_idx in HEAL_FOLLOWER_RECALL_SCRIPT_IDXS:
+            if heal_idx == 856:
+                continue
+            expected_heal = patch_heal_follower_recall(bytes(n056_col.files[heal_idx]))
+            assert bytes(n056_enh.files[heal_idx]) == expected_heal, f'a/0/5/6[{heal_idx}] Follower heal recall script mismatch!'
+        allowed_056 = {1244, 856, FAST_POKECENTER_SCRIPT_IDX, BLACKOUT_FOLLOWER_SCRIPT_IDX, GOLDENROD_RADIO_TOWER_SCRIPT_IDX, *HEAL_FOLLOWER_RECALL_SCRIPT_IDXS}
         for idx in range(len(n056_enh.files)):
-            if idx not in (1244, 856, FAST_POKECENTER_SCRIPT_IDX, GOLDENROD_RADIO_TOWER_SCRIPT_IDX):
+            if idx not in allowed_056:
                 assert bytes(n056_enh.files[idx]) == bytes(n056_col.files[idx]), f'Unintended a/0/5/6[{idx}] change!'
 
     # Verify a/0/0/2 text banks (Vol. I has zero Definitive move/TM edits; Vol. II merges Definitive moves + Vol. II text)
@@ -862,6 +872,9 @@ def main():
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
         n056_exp.files[856] = build_wii_cheat_menu_script(remove_mom_key_gift(bytes(n056_exp.files[856])))
         n056_exp.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]))
+        n056_exp.files[BLACKOUT_FOLLOWER_SCRIPT_IDX] = patch_blackout_follower_recall(bytes(n056_exp.files[BLACKOUT_FOLLOWER_SCRIPT_IDX]))
+        for heal_idx in HEAL_FOLLOWER_RECALL_SCRIPT_IDXS:
+            n056_exp.files[heal_idx] = patch_heal_follower_recall(bytes(n056_exp.files[heal_idx]))
         n056_exp.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX] = patch_goldenrod_radio_tower_script(
             bytes(n056_exp.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX])
         )
@@ -1107,8 +1120,9 @@ def main():
             elif fn == 'a/1/2/6':
                 assert n_rx.files == actors.files, 'Vol. II field actor mismatch'
             elif fn == 'a/0/5/6':
+                extended_056 = {1244, 856, 890, 1132, BLACKOUT_FOLLOWER_SCRIPT_IDX, *HEAL_FOLLOWER_RECALL_SCRIPT_IDXS}
                 for idx in range(len(n_rx.files)):
-                    if idx not in (1244, 856, 890, 1132):
+                    if idx not in extended_056:
                         assert len(n_rx.files[idx]) == len(n_ref.files[idx]), f'Vol. II a/0/5/6[{idx}] script byte-length drift!'
                     assert bytes(n_rx.files[idx]) == bytes(n056_exp.files[idx]), f'Vol. II a/0/5/6[{idx}] overworld/reward script mismatch!'
                 # Independent hardcoded byte check for Infinite Repel removal in Xtransceiver script a/0/5/6[1286]
