@@ -1255,14 +1255,14 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             blurb:
               'Hold ZL for 4× overworld and battle speed with continuous audio and automatic 1× in menus and FMVs.',
             details:
-              'A brief VHS ripple marks the moment you press ZL. Subtle tracking lines stay near the edges while you fast-forward. Release ZL to return to normal speed. Menus, fishing bite prompts and the opening sequence stay at 1×.',
+              'A small FF indicator appears in the corner while you fast-forward, and the picture keeps its full quality. Release ZL to return to normal speed. Menus, fishing bite prompts and the opening sequence stay at 1×.',
             media: {
               id: 'media-3ds-zl-ff',
               kind: 'clip',
               aspect: '3ds-wide',
-              title: 'ZL 4× Fast-Forward with VHS Tracking',
+              title: 'ZL 4× Fast-Forward',
               capturePrompt:
-                'Run through Nimbasa City at normal speed, hold ZL to show the VHS tracking effect at 4×, then release it and keep running at 1×.',
+                'Run through Nimbasa City at normal speed, hold ZL to run at 4× with the FF indicator showing, then release it and keep running at 1×.',
               platforms: 'New 3DS',
               src: '/media/features/media-3ds-zl-ff.mp4',
             },
