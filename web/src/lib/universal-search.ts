@@ -396,6 +396,7 @@ function wordScore(text: string, token: string, exact: number, prefix: number, s
 
 /** Curated static sections & companion tools so every guide area is instantly discoverable. */
 function buildStaticGuideEntries(
+  edition: GuideEdition,
   guideSections: GuideMeta['guideSections'] = [],
   refSections: GuideMeta['refSections'] = [],
 ): Array<SearchEntry> {
@@ -625,32 +626,34 @@ function buildStaticGuideEntries(
     boost: 23,
     action: { kind: 'view', view: 'features' },
   });
-  pushSection({
-    uid: 'sec:vol3',
-    title: 'Boundless Vol. 3: 3-Act Trilogy Walkthrough (Act 1 + Act 2 + Johto)',
-    subtitle: 'Hilbert’s journey, Rosa’s journey two years later, and their reunion in Johto',
-    badge: 'Vol. 3',
-    badgeTone: 'emerald',
-    keywords:
-      'vol3 volume 3 trilogy bw1 black 1 hilbert hilda timeskip legacy vault pc boxes desert resort ancient key stone scolipite ecological succession route diffs burgh elesa clay skyla brycen drayden ghetsis reshiram 3ds exclusive',
-    codes: ['vol3', 'bw1', 'trilogy'],
-    iconId: 'sparkle',
-    boost: 23,
-    action: { kind: 'view', view: 'guide', anchor: 'v3-ch-1' },
-  });
-  for (const v3 of buildVol3SearchRecords()) {
+  if (edition === 'vol3') {
     pushSection({
-      uid: v3.uid,
-      title: v3.title,
-      subtitle: v3.subtitle,
+      uid: 'sec:vol3',
+      title: 'Boundless Vol. 3: 3-Act Trilogy Walkthrough (Act 1 + Act 2 + Johto)',
+      subtitle: 'Hilbert’s journey, Rosa’s journey two years later, and their reunion in Johto',
       badge: 'Vol. 3',
       badgeTone: 'emerald',
-      keywords: v3.keywords,
-      codes: [...v3.codes],
+      keywords:
+        'vol3 volume 3 trilogy bw1 black 1 hilbert hilda timeskip legacy vault pc boxes desert resort ancient key stone scolipite ecological succession route diffs burgh elesa clay skyla brycen drayden ghetsis reshiram 3ds exclusive',
+      codes: ['vol3', 'bw1', 'trilogy'],
       iconId: 'sparkle',
-      boost: v3.boost,
-      action: { kind: 'anchor', anchor: v3.anchor },
+      boost: 23,
+      action: { kind: 'view', view: 'guide', anchor: 'v3-ch-1' },
     });
+    for (const v3 of buildVol3SearchRecords()) {
+      pushSection({
+        uid: v3.uid,
+        title: v3.title,
+        subtitle: v3.subtitle,
+        badge: 'Vol. 3',
+        badgeTone: 'emerald',
+        keywords: v3.keywords,
+        codes: [...v3.codes],
+        iconId: 'sparkle',
+        boost: v3.boost,
+        action: { kind: 'anchor', anchor: v3.anchor },
+      });
+    }
   }
   pushSection({
     uid: 'sec:methodology',
@@ -1073,7 +1076,7 @@ export function buildUniversalSearchIndex(input: SearchBuildInput): Array<Search
   }
 
   // 1. Guide Sections & Companion Tools
-  entries.push(...buildStaticGuideEntries(input.guideSections, input.refSections));
+  entries.push(...buildStaticGuideEntries(input.edition ?? 'vol2', input.guideSections, input.refSections));
 
   // 2. Pokémon (DEX_IDX or DEX)
   for (const p of input.dexList || []) {

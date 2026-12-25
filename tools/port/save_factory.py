@@ -42,6 +42,12 @@ from tools.workspace import resolve_shared_dir, resolve_upstream_dir  # noqa: E4
 
 SAVE_SIZE_VANILLA = 512 * 1024
 SAVE_SIZE_BOUNDLESS = 1024 * 1024
+SAVE_SIZE_VOL3 = 2 * SAVE_SIZE_BOUNDLESS
+REPLAY_TARGET_BY_SIZE = {
+    SAVE_SIZE_VANILLA: "black2-debug",
+    SAVE_SIZE_BOUNDLESS: "boundless-b2-debug",
+    SAVE_SIZE_VOL3: "boundless-vol3-debug",
+}
 
 # Boundless 1 MiB geometry (matches compat/boundless-b2/src/bb2_ext_save.h)
 BB2_MAIN_OFFSET = 0x000000
@@ -709,10 +715,9 @@ def merge_conditions(conditions: dict) -> dict:
 def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
     """Return `(patched_save_bytes, summary_report)` without mutating inputs."""
     size = len(raw_save)
-    save_size_vol3 = 2048 * 1024
-    if size not in (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS, save_size_vol3):
+    if size not in (SAVE_SIZE_VANILLA, SAVE_SIZE_BOUNDLESS, SAVE_SIZE_VOL3):
         raise ValueError(f"Unsupported save size {size} (expected 512 KiB, 1 MiB, or 2 MiB)")
-    is_boundless = size in (SAVE_SIZE_BOUNDLESS, save_size_vol3)
+    is_boundless = size in (SAVE_SIZE_BOUNDLESS, SAVE_SIZE_VOL3)
     cond = merge_conditions(conditions)
 
     buf = bytearray(raw_save)
@@ -877,7 +882,7 @@ def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
     settings_bin = settings_registry.encode_settings_bin(port_settings) if port_settings else None
     options_text = settings_registry.encode_options_text_overlay(port_settings) if port_settings else None
     summary = {
-        "schema": "boundless-vol3" if size == save_size_vol3 else "boundless-1m" if is_boundless else "bw2-vanilla-512k",
+        "schema": "boundless-vol3" if size == SAVE_SIZE_VOL3 else "boundless-1m" if is_boundless else "bw2-vanilla-512k",
         "size_bytes": len(out_bytes),
         "sha256": hashlib.sha256(out_bytes).hexdigest(),
         "modified_blocks": sorted(modified_blocks),
@@ -1055,7 +1060,7 @@ def main() -> int:
             tmp_path.write_bytes(out_bytes)
         desc = args.description or f"Factory save from {args.base_save}: {', '.join(summary['applied'][:6])}"
         tags = [t.strip() for t in args.tags.split(",") if t.strip()]
-        variant = "boundless-b2-debug" if summary["schema"] == "boundless-1m" else "black2-debug"
+        variant = REPLAY_TARGET_BY_SIZE[len(out_bytes)]
         replay_harness.cmd_saves_add_programmatic(
             slug=args.register,
             src_path=tmp_path,

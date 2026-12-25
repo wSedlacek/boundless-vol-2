@@ -1,5 +1,6 @@
 #include "bw2_addrs.h"
 #include "difficulty_picker.h"
+#include "trainer_difficulty.h"
 
 BW2_THUMB(B2_BattleClient_LoadAIItems, fn_void_ptr);
 BW2_THUMB(B2_BattleSetup_GetBattleType, fn_u32_ptr);
@@ -37,10 +38,9 @@ static uint16_t s_tr3d_count = 0xFFFFu; // 0xFFFF=unknown, 0=Vol. I, 1272=Vol. I
 
 static uint32_t bb2_get_tr3d_count(void) {
     if (s_tr3d_count == 0xFFFFu) {
-        uint32_t hdr[4];
-        hdr[0] = 0u; hdr[1] = 0u;
+        uint32_t hdr[4] = {0};
         B2_ArcSys_ReadDataOffset(hdr, 0x5Cu, 1329u, 0u, 16u);
-        s_tr3d_count = (uint16_t)((hdr[0] == 0x44335254u) ? ((hdr[1] >> 16) & 0xFFFFu) : 0u);
+        s_tr3d_count = bb2_tr3d_count(hdr);
     }
     return (uint32_t)s_tr3d_count;
 }

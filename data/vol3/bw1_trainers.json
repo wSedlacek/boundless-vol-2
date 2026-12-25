@@ -578,13 +578,13 @@
             786,
             188,
             521,
-            555
+            506
           ],
           "move_names": [
             "Overdrive",
             "Sludge Bomb",
             "Volt Switch",
-            "Snarl"
+            "Hex"
           ],
           "iv_byte": 195,
           "ability_slot": 1
@@ -2695,13 +2695,13 @@
           "moves": [
             347,
             473,
-            585,
+            115,
             236
           ],
           "move_names": [
             "Calm Mind",
             "Psyshock",
-            "Moonblast",
+            "Reflect",
             "Moonlight"
           ],
           "iv_byte": 255,

@@ -27,6 +27,8 @@ static inline uint32_t rd32(const uint8_t *p)
 #define AL4_AREA_SEASONS_TABLE 0x022168A8u /* 485 * 1B */
 #define AL4_AREA_SEASONS_COUNT 485u
 
+#include "constants/arc.h"
+#include "trainer_difficulty.h"
 #include "gfl/archive/archive_arc_tool.h"
 
 static bool sDrawingFieldBillboards;
@@ -321,10 +323,14 @@ uint32_t bb2_compute_auto_form(uint16_t species, uint32_t pid, uint32_t sex, uin
 }
 
 bool bb2_is_vol2(void) {
-    extern uint16_t PML_MoveGetBasePower(uint16_t move);
     static int sVol2Detect = -1;
     if (sVol2Detect < 0) {
-        sVol2Detect = (PML_MoveGetBasePower(15u) == 65u && PML_MoveGetBasePower(249u) == 60u) ? 1 : 0;
+        uint32_t files = GFL_ArcSystemGetDataMax(ARCID_TRPOKE);
+        if (files == 0u) return false;
+        uint32_t hdr[4] = {0};
+        GFL_ArcSystemReadRange(hdr, ARCID_TRPOKE, files - 1u, 0u, sizeof(hdr));
+        if (hdr[0] == 0u) return false;
+        sVol2Detect = bb2_tr3d_count(hdr) > 0u;
     }
     return sVol2Detect > 0;
 }

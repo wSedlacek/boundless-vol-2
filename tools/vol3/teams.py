@@ -7,7 +7,7 @@ import ndspy.narc
 
 from tools.vol3.trainer_profiles import build_tr3d_trainer_block, personal_stats
 from tools.vol2.vol2_lib import (
-    BB2Lookup, TR3D_FILE_IDX, encode_trainer, sync_boss_trainer_overrides,
+    BB2Lookup, TR3D_FILE_IDX, TR3D_MAGIC, TR3D_STRIDE, TR3D_TRAINER_COUNT, encode_trainer, sync_boss_trainer_overrides,
 )
 
 DATA = Path(__file__).resolve().parents[2] / 'data'
@@ -68,17 +68,23 @@ def campaign_trainers():
     return result
 
 
+def verify_vol2_parties(files):
+    header = struct.pack('<4sHHII', TR3D_MAGIC, 1, TR3D_TRAINER_COUNT, TR3D_STRIDE, 0)
+    if (len(files) != TR3D_FILE_IDX + 1 or files[-1][:16] != header
+            or len(files[-1]) != 16 + TR3D_TRAINER_COUNT * TR3D_STRIDE):
+        raise ValueError('Expected a compiled Vol. II trainer archive with a complete TR3D table')
+
+
 def compile_teams(rom):
     """Rebuild both NARCs, including alternate parties and slot-specific EVs."""
     def archive(path):
         return ndspy.narc.NARC(rom.getFileByName(path))
 
     headers, parties = archive('a/0/9/1'), archive('a/0/9/2')
+    verify_vol2_parties(parties.files)
     personal = archive('a/0/1/6')
     lookup = BB2Lookup(rom)
     trainers = campaign_trainers()
-    if len(parties.files) != TR3D_FILE_IDX + 1 or not parties.files[-1].startswith(b'TR3D'):
-        raise ValueError('Expected a compiled Vol. II trainer archive')
     reunion = reunion_bosses()
     for tid, trainer in trainers.items():
         old = headers.files[tid]

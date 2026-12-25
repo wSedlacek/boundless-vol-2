@@ -19,6 +19,15 @@ from tools.vol3 import trainer_profiles, vol3_layout  # noqa: E402
 
 
 class TestVol3Compat(unittest.TestCase):
+    def test_trilogy_requires_complete_vol2_trainer_table(self):
+        from tools.vol3.teams import verify_vol2_parties
+
+        files = [b''] * 1329
+        for count, body in ((0, b''), (1272, bytes(288))):
+            with self.assertRaisesRegex(ValueError, 'Vol. II'):
+                verify_vol2_parties(files + [struct.pack('<4sHHII', b'TR3D', 1, count, 288, 0) + body])
+        verify_vol2_parties(files + [struct.pack('<4sHHII', b'TR3D', 1, 1272, 288, 0) + bytes(1272 * 288)])
+
     def test_compat_extends_boundless_b2(self):
         b2 = load_compat_manifest("boundless-b2")
         v3 = load_compat_manifest("boundless-vol3")

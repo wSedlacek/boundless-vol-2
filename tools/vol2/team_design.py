@@ -1,12 +1,15 @@
 """Review combinations in authored trainer parties without building a ROM."""
+import argparse
 import json
 from collections import Counter
 from itertools import combinations
+from pathlib import Path
 
 from research.scripts.synergy_and_story_study import HAZARD_MOVES, PIVOT_MOVES, SCREEN_MOVES, SETUP_MOVES
 from tools.vol2.vol2_lib import ability_item_issue, challenge_team, item_issue, norm_key
 from tools.vol2.vol2_preparation import ALLY_ONLY, TAG_PARTNERS, TRICK_ROOM_SPEED_CEILING
-from tools.vol3.teams import DATA, campaign_trainers
+
+DATA = Path(__file__).resolve().parents[2] / "data"
 
 
 TAG_TRAINERS = set(TAG_PARTNERS) | set(TAG_PARTNERS.values())
@@ -141,25 +144,35 @@ def opening_teams():
     return normal, additions
 
 
-def audit():
-    base = {t['id']: t for region in ('unova', 'johto', 'routes')
-            for t in json.loads((DATA / 'vol2' / f'trainers_{region}.json').read_text())['trainers']
-            if t['role'] != 'unused_placeholder'}
+def audit(volume=None):
     failures = []
-    for volume, trainers, plans in [('II', base, VOLUME_II), ('III', campaign_trainers(), VOLUME_III)]:
+
+    def check(label, trainers, plans):
         counts, errors = review(trainers, BOTH | plans)
-        print(f'Vol. {volume} · {len(trainers)} trainers plus Challenge variants')
+        print(f'Vol. {label} · {len(trainers)} trainers plus Challenge variants')
         for play, count in sorted(counts.items()):
             print(f'  {count:4}  {play}')
-        failures.extend(f'Vol. {volume} {error}' for error in errors)
-    normal, additions = opening_teams()
-    opening_plans = {23: 'status before Hex', 566: 'screen before setup'}
-    print(f'Vol. III Act I · {len(normal)} handcrafted teams plus {len(additions)} Challenge variants')
-    _, errors = review(normal, opening_plans, additions)
-    failures.extend(f'Vol. III Act I {error}' for error in errors)
+        failures.extend(f'Vol. {label} {error}' for error in errors)
+
+    if volume in (None, 'vol2'):
+        base = {t['id']: t for region in ('unova', 'johto', 'routes')
+                for t in json.loads((DATA / 'vol2' / f'trainers_{region}.json').read_text())['trainers']
+                if t['role'] != 'unused_placeholder'}
+        check('II', base, VOLUME_II)
+    if volume in (None, 'vol3'):
+        from tools.vol3.teams import campaign_trainers
+
+        check('III', campaign_trainers(), VOLUME_III)
+        normal, additions = opening_teams()
+        opening_plans = {23: 'status before Hex', 566: 'screen before setup'}
+        print(f'Vol. III Act I · {len(normal)} handcrafted teams plus {len(additions)} Challenge variants')
+        _, errors = review(normal, opening_plans, additions)
+        failures.extend(f'Vol. III Act I {error}' for error in errors)
     if failures:
         raise ValueError('\n'.join(failures))
 
 
 if __name__ == '__main__':
-    audit()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--volume', choices=('vol2', 'vol3'))
+    audit(parser.parse_args().volume)

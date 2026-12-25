@@ -88,7 +88,8 @@ class BoundlessVol1Vol2Tests(unittest.TestCase):
         self.assertIn("AL4_EXTRA_TMHM_TABLE_V11 0x0221417Au", ext_c)
 
         pml_c = (ROOT / "compat/boundless-b2/src/bb2_pml.c").read_text()
-        self.assertIn("PML_MoveGetBasePower(15u) == 65u && PML_MoveGetBasePower(249u) == 60u", pml_c)
+        self.assertIn("bb2_tr3d_count(hdr)", pml_c)
+        self.assertIn("bb2_tr3d_count(hdr)", (ROOT / "nds/payload/difficulty_rules.c").read_text())
         self.assertIn("AL4_BOSS_TR_NUM         57u", pml_c)
 
         p0004 = (ROOT / "compat/boundless-b2/patches/0004-arm9-pml-species-sprites-evo.patch").read_text()

@@ -355,8 +355,10 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       tid: next.tid ?? PF.tid,
       sid: next.sid ?? PF.sid,
     });
-    const switching = Boolean(next.source && previous !== current);
-    if (switching) {
+    const trainerChanged = Boolean(next.source && previous !== current);
+    const campaignChanged = next.vol3 !== undefined && Boolean(next.vol3) !== Boolean(PF.vol3);
+    const switching = trainerChanged || campaignChanged;
+    if (trainerChanged) {
       const journals = (PF.journals ??= {});
       if (PF.journal.length) {
         journals[previous] = PF.journal;
@@ -391,8 +393,8 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
       playSeconds: next.playSeconds === null || next.playSeconds === undefined ? PF.playSeconds : next.playSeconds,
       money: next.money === null || next.money === undefined ? PF.money : next.money,
       difficulty: next.difficulty || PF.difficulty,
-      starter: next.starter || PF.starter,
-      zoneId: next.zoneId === null || next.zoneId === undefined ? PF.zoneId : next.zoneId,
+      starter: next.starter || (campaignChanged ? null : PF.starter),
+      zoneId: next.zoneId ?? (campaignChanged ? null : PF.zoneId),
       season: next.season === null || next.season === undefined ? PF.season : next.season,
       unovaBadgeMask:
         next.unovaBadgeMask === null || next.unovaBadgeMask === undefined ? PF.unovaBadgeMask : next.unovaBadgeMask,
@@ -423,7 +425,7 @@ export function createSaveSyncController(ctx: ProfileRuntimeCtx): SaveSyncContro
         next.schoolComplete === null || next.schoolComplete === undefined
           ? Boolean(PF.schoolComplete)
           : Boolean(next.schoolComplete),
-      memoryLink: next.memoryLink === null || next.memoryLink === undefined ? PF.memoryLink : Boolean(next.memoryLink),
+      memoryLink: next.memoryLink ?? (campaignChanged ? true : PF.memoryLink),
       vol3: next.vol3 === undefined ? PF.vol3 : next.vol3,
     });
     ctx.pfRebuildIndexSets();
