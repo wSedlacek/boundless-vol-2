@@ -1021,6 +1021,36 @@ def check_milestone_sources(rom, base, final):
                 raise ValueError(f"Trainer {boss['bw1_trainer_id']} move IDs disagree with the guide")
 
 
+def normalize_bw1_trainer_nmar(blob: bytes) -> bytes:
+    """Reorder a BW1 trainer front-sprite NMAR (a/0/7/2 part 5) to BW2's convention.
+
+    BW1 puts the static pre-intro pose at seq 0, the battle-start animation at
+    seq 1, and an optional post-battle static pose at seq 2 (Bianca). BW2 plays
+    seq 0 on battle start (`trainer_appear`) and forces seq 1 on slide-in after
+    defeat (`client.c` + `TrainerMove`).
+    """
+    if len(blob) < 0x28 or blob[:4] != b"RAMN" or blob[16:20] != b"KNBA":
+        raise ValueError("Expected RAMN/KNBA NMAR blob for BW1 trainer front sprite")
+    num_seq = struct.unpack_from("<H", blob, 24)[0]
+    if num_seq < 2:
+        return blob
+    seq_off = struct.unpack_from("<I", blob, 28)[0]
+    seq_base = 24 + seq_off
+    end = seq_base + num_seq * 16
+    if end > len(blob):
+        raise ValueError(f"Truncated NMAR sequence table ({end} > {len(blob)})")
+    seqs = [blob[seq_base + i * 16 : seq_base + (i + 1) * 16] for i in range(num_seq)]
+    out = bytearray(blob)
+    intro = seqs[1]
+    post_battle = seqs[2] if num_seq >= 3 else seqs[0]
+    out[seq_base : seq_base + 16] = intro
+    out[seq_base + 16 : seq_base + 32] = post_battle
+    if num_seq >= 3:
+        # `trainer_slide_in` plays seq 2 right before `TrainerMove` sets seq 1.
+        out[seq_base + 32 : seq_base + 48] = post_battle
+    return bytes(out)
+
+
 def build_vol3_pak(
     vol2_rom_path: Path,
     bw1_rom_path: Path,
@@ -1261,7 +1291,13 @@ def build_vol3_pak(
     bw1_fronts = load_narc(bw1, "a/0/7/2")
     # Cheren, Bianca, Elesa, Iris, Plasma grunts (M/F), Ghetsis, Hilbert (slot 0 for Act II Fracture Pokédex UI)
     sprites = (37, 38, 21, 54, 39, 76, 81, 0)
-    extra = [bw1_fronts[slot * 8 + part] for slot in sprites for part in range(8)]
+    extra = [
+        normalize_bw1_trainer_nmar(bw1_fronts[slot * 8 + part])
+        if part == 5
+        else bw1_fronts[slot * 8 + part]
+        for slot in sprites
+        for part in range(8)
+    ]
     fronts = pad_and_extend_narc(load_narc(vol2, "a/0/7/1"), front_base, extra)
     stats["a/0/7/1"] = {
         "base": front_base, "added": len(extra), "total": len(fronts),

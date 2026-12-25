@@ -1746,6 +1746,56 @@ int main(void) {
         self.assertEqual(len(jh["routes"]), 63)
         self.assertEqual(len(jh["boss_escalations"]), 20)
 
+    def test_normalize_bw1_trainer_nmar(self):
+        from tools.vol3.build_vol3_pak import normalize_bw1_trainer_nmar
+
+        def make_nmar(seqs: list[tuple[int, int, int]]) -> bytes:
+            # seqs: list of (mode, mc_idx, duration)
+            num_seq = len(seqs)
+            seq_off = 0x18
+            frame_off = seq_off + num_seq * 16
+            res_off = frame_off + num_seq * 8
+            knba_body = bytearray(struct.pack("<HHIII", num_seq, num_seq, seq_off, frame_off, res_off))
+            knba_body += bytes(8)
+            for i, (mode, _, _) in enumerate(seqs):
+                knba_body += struct.pack("<HHIIi", 1, 0, 0x20000, mode, i * 8)
+            for i, (_, _, dur) in enumerate(seqs):
+                knba_body += struct.pack("<IHH", i * 4, dur, 0xBEEF)
+            for _, mc_idx, _ in seqs:
+                knba_body += struct.pack("<HH", mc_idx, 0)
+            knba = struct.pack("<4sI", b"KNBA", 8 + len(knba_body)) + bytes(knba_body)
+            hdr = struct.pack("<4sHHIHH", b"RAMN", 0xFFFE, 1, 16 + len(knba), 16, 1)
+            return hdr + knba
+
+        def read_seqs(blob: bytes) -> list[tuple[int, int, int]]:
+            num_seq = struct.unpack_from("<H", blob, 24)[0]
+            seq_off, frame_off, res_off = struct.unpack_from("<III", blob, 28)
+            out = []
+            for i in range(num_seq):
+                _, _, _, mode, foff = struct.unpack_from("<HHIIi", blob, 24 + seq_off + i * 16)
+                r_off, dur, _ = struct.unpack_from("<IHH", blob, 24 + frame_off + foff)
+                mc_idx = struct.unpack_from("<H", blob, 24 + res_off + r_off)[0]
+                out.append((mode, mc_idx, dur))
+            return out
+
+        # 1-sequence static BW1 sprites stay untouched.
+        static_blob = make_nmar([(2, 0, 4)])
+        self.assertEqual(normalize_bw1_trainer_nmar(static_blob), static_blob)
+
+        # 2-sequence BW1 sprite (Cheren): swap seq 0 (static) <-> seq 1 (intro).
+        cheren = make_nmar([(2, 0, 4), (1, 1, 164)])
+        self.assertEqual(read_seqs(normalize_bw1_trainer_nmar(cheren)), [(1, 1, 164), (2, 0, 4)])
+
+        # 3-sequence BW1 sprite (Bianca): seq 0 = intro, seq 1 & seq 2 = post-battle static.
+        bianca = make_nmar([(2, 0, 4), (1, 1, 164), (2, 2, 4)])
+        self.assertEqual(
+            read_seqs(normalize_bw1_trainer_nmar(bianca)),
+            [(1, 1, 164), (2, 2, 4), (2, 2, 4)],
+        )
+
+        with self.assertRaises(ValueError):
+            normalize_bw1_trainer_nmar(b"NOT_NMAR" + bytes(40))
+
 
 if __name__ == "__main__":
     unittest.main()
