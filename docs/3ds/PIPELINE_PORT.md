@@ -41,7 +41,7 @@ Black 2 and White 2 run on Platinum3DS's resident GPU-composed display pipeline 
   - Executes eligible `DISPCAPCNT` captures (guarded by `(VRAMCNT & 0x87) == 0x80` LCDC ownership and
     `NitroPort_OnVramClear` invalidation) directly on PICA200 into per-bank `256×512` (`capW = 256` or `320`) RGBA8
     surfaces (`sGpuCapBanks[0..3]`), tracked by `NitroCaptureContract` and `FgVramOwner`.
-  - Display Mode 2 and A+B feedback (Title screen, 3D motion-blur demos, Dual-3D cutscenes) stay 100% GPU-resident with
+  - Display Mode 2 and A+B feedback (Title screen, 3D motion-blur demos) stay 100% GPU-resident with
     zero CPU readback.
   - One-shot Mode 0 captures (wild encounter 3D shatter transitions, door transitions, screen textures) drain any prior
     flight, run `GX_DisplayTransfer` into `sGpuCapReadback`, and complete CPU VRAM Bank unpack synchronously (~0.2 ms)

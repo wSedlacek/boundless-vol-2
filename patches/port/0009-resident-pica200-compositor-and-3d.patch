@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/port_compose_pica.c b/port/game/resident/port_compose_pica.c
-index 7bf3559281..bae4f7ccb7 100644
+index 7bf3559281..bbba53249f 100644
 --- a/port/game/resident/port_compose_pica.c
 +++ b/port/game/resident/port_compose_pica.c
 @@ -47,14 +47,25 @@
@@ -3559,7 +3559,7 @@ index 7bf3559281..bae4f7ccb7 100644
              f->sinceDown = 0;
              NitroPort_Log("[compose] 60 frames a second, %s: on again, the 3D drawn %s (frames take the GPU %.1f ms "
                            "drawn %s, about %.1f %s)", sSliderName[stereo], sDrawnName[f->level], ms,
-@@ -2547,945 +4919,2430 @@ static int stereo_for(float slider, int aOnTop)
+@@ -2547,1812 +4919,4894 @@ static int stereo_for(float slider, int aOnTop)
  
  int NitroPort_ComposeWantsMid(float slider, int aOnTop)
  {
@@ -4517,12 +4517,6 @@ index 7bf3559281..bae4f7ccb7 100644
 +        return bank;
      }
 -    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
-+    if (isTop && !info->has3d && sConfig.wide) {
-+        int dualBank = NitroPort_Dual3DTopBank();
-+        if (dualBank >= 0 && cap_gpu_bank_ready_internal(dualBank) && sGpuCapBanks[dualBank].capW > DS_W) {
-+            return dualBank;
-+        }
-+    }
 +    return -1;
  }
  
@@ -4708,6 +4702,35 @@ index 7bf3559281..bae4f7ccb7 100644
 -        float uB = uA + (float)(DS_W * up->texScale) / (float)up->texW;
 -        float vT = 1.0f, vB = 1.0f - (float)(DS_H * up->texScale) / (float)up->texH;
 -        int mode = (sPanelUp->info.masterBright >> 14) & 3, factor = sPanelUp->info.masterBright & 31;
+-
+-        if (sConfig.flipV) {
+-            float t = vT;
+-
+-            vT = vB;
+-            vB = t;
+-        }
+-        make_texture(&sPanelUpTex, sPanelUp->under, GPU_RGB565, up->texW, up->texH, linear, GPU_CLAMP_TO_EDGE);
+-        C3D_TexBind(0, &sPanelUpTex);
+-        for (i = 0; i < n; i++) {
+-            if (pieces[i].from == NITRO_LOWERMENU_FROM_UPPER) {
+-                panel_piece_quad(&pieces[i], x0, x1, uA, uB, vT, (vT - vB) / (float)DS_H);
+-            }
+-        }
+-        /* (its master brightness, over its rows) */
+-        factor = factor > 16 ? 16 : factor;
+-        if (factor && (mode == 1 || mode == 2)) {
+-            quad_combiner(0);
+-            C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
+-            for (i = 0; i < n; i++) {
+-                if (pieces[i].from == NITRO_LOWERMENU_FROM_UPPER) {
+-                    quad(x0, NITRO_LOWERMENU_PANEL_Y0 + (float)pieces[i].y * k, x1,
+-                         NITRO_LOWERMENU_PANEL_Y0 + (float)(pieces[i].y + pieces[i].rows) * k, 0.0f, 0, 0, 0, 0,
+-                         (mode == 1 ? 0xFFFFFF00u : 0x00000000u) | ((u32)factor * 255u / 16u));
+-                }
+-            }
+-            C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
+-            quad_combiner(1);
+-        }
 +    if (!sGpuCapBanks[bank].valid || sGpuCapBanks[bank].color == NULL) {
 +        return 1;
 +    }
@@ -4737,53 +4760,7 @@ index 7bf3559281..bae4f7ccb7 100644
 +    sFlight = 1;
 +    if (sGxQueue[sFlightQueue].numEntries > 0) {
 +        gxCmdQueueRun(&sGxQueue[sFlightQueue]);
-+    } else {
-+        __atomic_add_fetch(&sGpuDone, 1u, __ATOMIC_ACQ_REL);
-+        sGpuDoneTick = sGpuRunTick;
-+    }
-+    sGxRecording ^= 1;
-+    GX_BindQueue(&sGxQueue[sGxRecording]);
-+    flight_finish(1);
-+    GSPGPU_InvalidateDataCache(sGpuCapReadback, (u32)(CAP_TEX_W * CAP_TEX_H * 2u));
-+    cap_gpu_unpack_to_cpu(bank, sGpuCapBanks[bank].lastVramCnt, sGpuCapBanks[bank].lastMode);
-+    ctx->downloadedMask |= 1u << bank;
-+    return 1;
-+}
- 
--        if (sConfig.flipV) {
--            float t = vT;
-+static uint64_t cap_hash_pic(const uint16_t *pic)
-+{
-+    const uint32_t *w = (const uint32_t *)pic;
-+    uint64_t h = UINT64_C(14695981039346656037);
-+    int i;
- 
--            vT = vB;
--            vB = t;
--        }
--        make_texture(&sPanelUpTex, sPanelUp->under, GPU_RGB565, up->texW, up->texH, linear, GPU_CLAMP_TO_EDGE);
--        C3D_TexBind(0, &sPanelUpTex);
--        for (i = 0; i < n; i++) {
--            if (pieces[i].from == NITRO_LOWERMENU_FROM_UPPER) {
--                panel_piece_quad(&pieces[i], x0, x1, uA, uB, vT, (vT - vB) / (float)DS_H);
--            }
--        }
--        /* (its master brightness, over its rows) */
--        factor = factor > 16 ? 16 : factor;
--        if (factor && (mode == 1 || mode == 2)) {
--            quad_combiner(0);
--            C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
--            for (i = 0; i < n; i++) {
--                if (pieces[i].from == NITRO_LOWERMENU_FROM_UPPER) {
--                    quad(x0, NITRO_LOWERMENU_PANEL_Y0 + (float)pieces[i].y * k, x1,
--                         NITRO_LOWERMENU_PANEL_Y0 + (float)(pieces[i].y + pieces[i].rows) * k, 0.0f, 0, 0, 0, 0,
--                         (mode == 1 ? 0xFFFFFF00u : 0x00000000u) | ((u32)factor * 255u / 16u));
--                }
--            }
--            C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
--            quad_combiner(1);
--        }
--    } else {
+     } else {
 -        /* (no picture of it yet: black) */
 -        quad_combiner(0);
 -        for (i = 0; i < n; i++) {
@@ -4794,45 +4771,47 @@ index 7bf3559281..bae4f7ccb7 100644
 -            }
 -        }
 -        quad_combiner(1);
-+    for (i = 0; i < (DS_W * DS_H) / 2; i += 4) {
-+        h ^= (uint64_t)w[i];
-+        h *= UINT64_C(1099511628211);
++        __atomic_add_fetch(&sGpuDone, 1u, __ATOMIC_ACQ_REL);
++        sGpuDoneTick = sGpuRunTick;
      }
 -    /* The sides: the outer pixel column each side, then the one inside it. */
 -    quad_combiner(0);
 -    for (i = 0; i < sPanelRunCount; i++) {
 -        const NitroLowerPanelRun *r = &sPanelRuns[i];
 -        float ya = NITRO_LOWERMENU_PANEL_Y0 + (float)r->y * k, yb = NITRO_LOWERMENU_PANEL_Y0 + (float)(r->y + r->rows) * k;
-+    return h;
++    sGxRecording ^= 1;
++    GX_BindQueue(&sGxQueue[sGxRecording]);
++    flight_finish(1);
++    GSPGPU_InvalidateDataCache(sGpuCapReadback, (u32)(CAP_TEX_W * CAP_TEX_H * 2u));
++    cap_gpu_unpack_to_cpu(bank, sGpuCapBanks[bank].lastVramCnt, sGpuCapBanks[bank].lastMode);
++    ctx->downloadedMask |= 1u << bank;
++    return 1;
 +}
  
 -        for (side = 0; side < 2; side++) {
 -            unsigned short c = side == 0 ? r->sides : r->sidesIn;
-+static int cap_uniform_5551(const uint16_t *pic, u32 *clearRgba)
++static uint64_t cap_hash_pic(const uint16_t *pic)
 +{
 +    const uint32_t *w = (const uint32_t *)pic;
-+    uint32_t first = (uint32_t)pic[0] | ((uint32_t)pic[0] << 16);
-+    uint16_t c;
++    uint64_t h = UINT64_C(14695981039346656037);
 +    int i;
  
 -            if (c & 0x8000u) {
 -                quad(x0 + (float)side, ya, x0 + (float)side + 1.0f, yb, 0.0f, 0, 0, 0, 0, rgba_of_side(c));
 -                quad(x1 - (float)side - 1.0f, ya, x1 - (float)side, yb, 0.0f, 0, 0, 0, 0, rgba_of_side(c));
 -            }
-+    for (i = 0; i < (DS_W * DS_H) / 2; i++) {
-+        if (w[i] != first) {
-+            return 0;
-         }
+-        }
++    for (i = 0; i < (DS_W * DS_H) / 2; i += 4) {
++        h ^= (uint64_t)w[i];
++        h *= UINT64_C(1099511628211);
      }
 -    quad_combiner(1);
-+    c = pic[0];
-+    *clearRgba = (c & 0x8000u) ? rgba_of(c & 0x7FFFu, 255u) : 0u;
-+    return 1;
++    return h;
  }
  
 -static void draw_menu(const Screen *scr, const LayerSet *set, float u1, float vTop, float vBottom, int linear,
 -                      const NitroGx3dScene *scene3d, C3D_FrameBuf *fb)
-+static void cap_pack_ds_to_rgba5551(const uint16_t *src, uint16_t *tiledDst)
++static int cap_uniform_5551(const uint16_t *pic, u32 *clearRgba)
  {
 -    const float k = (float)NITRO_LOWERMENU_PANEL_H / (float)NITRO_LOWERMENU_CANVAS_H;
 -    float x0 = NITRO_LOWERMENU_PANEL_X0, x1 = x0 + NITRO_LOWERMENU_PANEL_W, y0 = NITRO_LOWERMENU_PANEL_Y0;
@@ -4840,37 +4819,19 @@ index 7bf3559281..bae4f7ccb7 100644
 -    float yEnd = y0 + NITRO_LOWERMENU_PANEL_H;
 -    float row = (vTop - vBottom) / (float)DS_H;   /* a DS row, in v */
 -    float vRow0 = vTop - 0.5f * row, vRowLast = vBottom + 0.5f * row;
-+    int i;
- 
+-
 -    float mTop = 1.0f, mBottom = 1.0f - (float)NITRO_LOWERMENU_H / MENU_TEX_H;
 -    float pTop = 1.0f, pBottom = 1.0f - (float)NITRO_LOWERMENU_PANEL_H / MAP_TEX_H;
-+    for (i = 0; i < DS_W * DS_H; i++) {
-+        uint16_t c = src[i];
-+        sGpuCapPackTmp[i] = (c & 0x8000u)
-+                                ? (uint16_t)(((c & 31u) << 11) | (((c >> 5) & 31u) << 6) |
-+                                             (((c >> 10) & 31u) << 1) | 1u)
-+                                : 0u;
-+    }
-+    NitroPort_Tile16(sGpuCapPackTmp, DS_W, DS_H, tiledDst, CAP_2D_TEX_W);
-+    GSPGPU_FlushDataCache(tiledDst, (u32)(CAP_2D_TEX_W * DS_H * 2u));
-+}
- 
+-
 -    if (sConfig.flipV) {   /* (as the DS's pictures: see the flip setting) */
 -        float t = mTop;
-+static int cap_bank_needs_cpu_writeback(unsigned bank, const uint8_t *io, const NitroCapturePlan *plan)
-+{
-+    uint8_t vramcnt = io[0x240u + bank];
-+    uint8_t mst = vramcnt & 7u;
- 
+-
 -        mTop = mBottom;
 -        mBottom = t;
 -        t = pTop;
 -        pTop = pBottom;
 -        pBottom = t;
-+    /* BG/OBJ/Texture/Sub-BG mappings have CPU-side readers: queue async writeback. */
-+    if ((vramcnt & 0x80u) != 0u && mst != 0u) {
-+        return 1;
-     }
+-    }
 -    menu_texture();
 -    make_texture(&sMenuTex, sMenuTexData[sMenuTexCur], GPU_RGB565, MENU_TEX_W, MENU_TEX_H, 0, GPU_CLAMP_TO_EDGE);
 -    C3D_TexBind(0, &sMenuTex);
@@ -4884,66 +4845,12 @@ index 7bf3559281..bae4f7ccb7 100644
 -            C3D_TexBind(0, &sMapTex);
 -            quad(x0, y0, x1, yEnd, 0.0f, 0, pTop, (float)NITRO_LOWERMENU_PANEL_W / MAP_TEX_W, pBottom, 0xFFFFFFFFu);
 -        }
-+    /* One-shot Mode 0 captures while NOT in Display Mode 2 (transitions, encounter
-+     * effects, dual-3D, screen textures) are consumed/remapped on CPU next V-blank.
-+     * Display Mode 2 and A+B feedback (Title, 3D demo blur) stay 100% GPU-resident. */
-+    if (plan->display_mode != 2 && plan->mode == 0u) {
-+        return 1;
-+    }
-+    return 0;
-+}
-+
-+static void smooth_size(int mode);
-+
-+/* Resolve into the spent depth buffer, then pad each 240-pixel row to
-+ * the rotated bank's 256-pixel stride. The linear copy already satisfies
-+ * CPU readback, so only the visible rows need to be tiled for the GPU. */
-+static void smooth_capture(void *bank)
-+{
-+    u32 in = GX_BUFFER_DIM(SMOOTH_W, SMOOTH_H);
-+    u32 out = GX_BUFFER_DIM(CAP_TEX_W, TOP_W);
-+    u32 offset = (CAP_TEX_H - TOP_W) * CAP_TEX_W;
-+    u32 *rows = (u32 *)(sGpuCapReadback + offset);
-+    u32 *dst = (u32 *)((u16 *)bank + offset);
-+
-+    prof_split("field capture", 1);
-+    GX_DisplayTransfer((u32 *)sSmoothColor, in, (u32 *)sSmoothDepth, in,
-+                       GX_TRANSFER_IN_FORMAT(TOP_TRANSFER_FMT) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGB5A1) |
-+                       GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_XY));
-+    /* GX copy widths and gaps are in 16-byte units (eight RGB5A1 pixels). */
-+    GX_TextureCopy((u32 *)sSmoothDepth, GX_BUFFER_DIM(SCREEN_H / 8, 0), rows,
-+                   GX_BUFFER_DIM(SCREEN_H / 8, (CAP_TEX_W - SCREEN_H) / 8),
-+                   SCREEN_H * TOP_W * 2u, GX_TRANSFER_RAW_COPY(1));
-+    GX_DisplayTransfer(rows, out, dst, out, GPU_CAP_TRANSFER_FLAGS | GX_TRANSFER_OUT_TILED(1));
-+}
-+
-+static u32 rgba5551_of_rgba8(u32 rgba)
-+{
-+    u32 r = (rgba >> 27) & 31u;
-+    u32 g = (rgba >> 19) & 31u;
-+    u32 b = (rgba >> 11) & 31u;
-+    u32 a = (rgba & 0xFFu) != 0u ? 1u : 0u;
-+
-+    return (r << 11) | (g << 6) | (b << 1) | a;
-+}
-+
-+static void cap_draw_src_a(C3D_FrameBuf *dstFb, const C3D_Mtx *capPixels, int capW, int rasterW,
-+                           const NitroCapturePlan *plan, const NitroGx3dScene *scene, int picUniform,
-+                           u32 picClearRgba, uint16_t *picTexData)
-+{
-+    uint16_t rearColor = 0;
-+    unsigned rearAlpha = 0;
-+    u32 clearColor;
-+
-+    if (scene != NULL) {
-+        NitroPort_PicaRearPlane(&rearColor, &rearAlpha);
-+    }
-+    if (plan->src_a_is_3d) {
-+        clearColor = rearAlpha ? rgba_of(rearColor, rearAlpha * 255u / 31u) : 0u;
-     } else {
+-    } else {
 -        PicaRect rect3d;
-+        clearColor = picUniform ? picClearRgba : 0u;
-+    }
++    const uint32_t *w = (const uint32_t *)pic;
++    uint32_t first = (uint32_t)pic[0] | ((uint32_t)pic[0] << 16);
++    uint16_t c;
++    int i;
  
 -        make_texture(&sUnderTex, set->under, GPU_RGB565, scr->texW, scr->texH, linear, GPU_CLAMP_TO_EDGE);
 -        C3D_TexBind(0, &sUnderTex);
@@ -4969,64 +4876,19 @@ index 7bf3559281..bae4f7ccb7 100644
 -         * lower screen's) */
 -        if (scene3d != NULL && sPanelRunCount == 0) {
 -            draw_menu_3d(scr, set, scene3d, fb, &rect3d, u1, vTop, vBottom, linear);
--        }
-+    int smooth = dstFb == (C3D_FrameBuf *)sSmoothFb;
-+    int height = smooth ? SMOOTH_W : rasterW == TOP_W ? SCREEN_H : DS_H;
-+    int width = smooth ? SMOOTH_H : rasterW;
-+    C3D_FrameBufClear(dstFb, C3D_CLEAR_ALL, smooth ? rgba8_to_rgb565(clearColor) : rgba5551_of_rgba8(clearColor),
-+                      0xFFFFFFFFu);
-+    C3D_SetFrameBuf(dstFb);
-+    C3D_SetViewport(0, 0, height, width);
-+    C3D_SetScissor(GPU_SCISSOR_DISABLE, 0, 0, 0, 0);
-+    if (!plan->src_a_is_3d && !picUniform && picTexData != NULL) {
-+        float xOff = (float)(capW - DS_W) * 0.5f;
-+        NitroPort_PicaSetView(capPixels, 0.0f, 1.0f);
-+        C3D_CullFace(GPU_CULL_NONE);
-+        C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
-+        C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
-+        C3D_AlphaTest(false, GPU_ALWAYS, 0);
-+        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
-+        C3D_FogGasMode(GPU_NO_FOG, GPU_PLAIN_DENSITY, false);
-+        make_texture(&sGpuCapUploadTex, picTexData, GPU_RGBA5551, CAP_2D_TEX_W, CAP_2D_TEX_H, 0, GPU_CLAMP_TO_EDGE);
-+        C3D_TexBind(0, &sGpuCapUploadTex);
-+        quad_combiner(1);
-+        quad(xOff, 0.0f, xOff + (float)DS_W, (float)DS_H, 0.0f, 0.0f, 1.0f, 1.0f,
-+             1.0f - (float)DS_H / (float)CAP_2D_TEX_H, 0xFFFFFFFFu);
++    for (i = 0; i < (DS_W * DS_H) / 2; i++) {
++        if (w[i] != first) {
++            return 0;
+         }
      }
 -    if (sMenuFade > 0) {
 -        quad_combiner(0);
-+    if (!plan->src_a_is_3d && scene != NULL && rearAlpha > 0u) {
-+        NitroPort_PicaSetView(capPixels, 0.0f, 1.0f);
-+        C3D_CullFace(GPU_CULL_NONE);
-+        C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
-+        C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
-+        C3D_AlphaTest(false, GPU_ALWAYS, 0);
-         C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
+-        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
 -        quad(x0, y0, x1, yEnd, 0.0f, 0, 0, 0, 0, (u32)(sMenuFade > 16 ? 16 : sMenuFade) * 255u / 16u);
-+        C3D_FogGasMode(GPU_NO_FOG, GPU_PLAIN_DENSITY, false);
-+        quad_combiner(0);
-+        quad(0.0f, 0.0f, (float)capW, (float)DS_H, -1.0f, 0, 0, 0, 0, rgba_of(rearColor, rearAlpha * 255u / 31u));
-+    }
-+    if (scene != NULL) {
-+        PicaView view;
-+        float halfW = (scene->screen_width > 256u ? (float)scene->screen_width : 256.0f) * 0.5f;
-+        float halfH = (scene->screen_height > 192u ? (float)scene->screen_height : 192.0f) * 0.5f;
-+        float cx = (float)capW * 0.5f;
-+
-+        memset(&view, 0, sizeof(view));
-+        view.fb = dstFb;
-+        view.screenWidth = capW;
-+        view.screenHeight = DS_H;
-+        view.rect.x0 = cx - halfW;
-+        view.rect.x1 = cx + halfW;
-+        view.rect.y0 = 96.0f - halfH;
-+        view.rect.y1 = 96.0f + halfH;
-+        view.part = PICA_DRAW_ALL;
-+        view.convergence = 1.0f;
-+        view.viewWidth = height;
-+        view.viewHeight = width;
-+        NitroPort_PicaDrawScene(&view);
-     }
+-    }
++    c = pic[0];
++    *clearRgba = (c & 0x8000u) ? rgba_of(c & 0x7FFFu, 255u) : 0u;
++    return 1;
  }
  
 -/* One screen (one eye of it), into its render target. */
@@ -5055,27 +4917,253 @@ index 7bf3559281..bae4f7ccb7 100644
 -
 -#define BAND_TRAIL 20.0f   /* (lines: how far behind the game's edge an edge goes) */
 -#define BAND_SPEED 6.0f    /* (lines a V-blank: the game's own, about, as the map's first steps come) */
-+static int sCapFusedOpen;
-+static int sCapFlushingFused;
- 
+-
 -/* One edge, a V-blank on: towards the game's (want, always further out:
 - * the band opening) at about the game's speed, a little faster when
 - * further behind than BAND_TRAIL, slower when nearer; never past it, never
 - * back. (out: -1 the top edge, going up; 1 the bottom one.) */
 -static void band_edge_step(float *at, float *v, float want, int out)
-+static void cap_flush_fused_open(void)
++static void cap_pack_ds_to_rgba5551(const uint16_t *src, uint16_t *tiledDst)
  {
 -    float behind = (want - *at) * (float)out, step;
-+    u32 mark;
++    int i;
  
 -    *v = *v * 0.75f + (BAND_SPEED + (behind - BAND_TRAIL) / 8.0f) * 0.25f;
 -    step = *v < 1.0f ? 1.0f : *v > 16.0f ? 16.0f : *v;
 -    if (step > behind) {
 -        step = behind > 0.0f ? behind : 0.0f;
++    for (i = 0; i < DS_W * DS_H; i++) {
++        uint16_t c = src[i];
++        sGpuCapPackTmp[i] = (c & 0x8000u)
++                                ? (uint16_t)(((c & 31u) << 11) | (((c >> 5) & 31u) << 6) |
++                                             (((c >> 10) & 31u) << 1) | 1u)
++                                : 0u;
+     }
+-    *at += step * (float)out;
++    NitroPort_Tile16(sGpuCapPackTmp, DS_W, DS_H, tiledDst, CAP_2D_TEX_W);
++    GSPGPU_FlushDataCache(tiledDst, (u32)(CAP_2D_TEX_W * DS_H * 2u));
+ }
+ 
+-/* A band's lines as drawn in a frame (*top, *bottom: where the game has
+- * them in; drawn: eased). Opening, driven by the V-blanks rather than the
+- * game's steps: right after the map changes the game's steps come
+- * unevenly (19 to 26 a second, 2 or 3 V-blanks each, a log of 2026-10-31),
+- * and a band eased once a step, each step 16 lines on, jumped. So each
+- * edge goes on every V-blank at about the game's speed, trailing its edge
+- * by about BAND_TRAIL lines (a step and a bit): a step that comes late
+- * doesn't stop it. (The upper screen is drawn again each V-blank for it
+- * while it moves: band_moving.) New, or closing: as the game has it. */
+-static void band_ease(int *top, int *bottom, int rows)
++static int cap_bank_needs_cpu_writeback(unsigned bank, const uint8_t *io, const NitroCapturePlan *plan)
+ {
+-    float t = (float)*top, b = (float)*bottom;
+-    int32_t frames = (int32_t)(sDrawTarget - sBand.vblank);
+-    int fresh = !sBand.on || frames > 30 || frames < -30;
++    uint8_t vramcnt = io[0x240u + bank];
++    uint8_t mst = vramcnt & 7u;
+ 
+-    if (!fresh && frames <= 0) {
+-        *top = (int)(sBand.top + 0.5f);   /* (the same V-blank's, or one before: as it is) */
+-        *bottom = (int)(sBand.bottom + 0.5f);
+-        return;
++    /* BG/OBJ/Texture/Sub-BG mappings have CPU-side readers: queue async writeback. */
++    if ((vramcnt & 0x80u) != 0u && mst != 0u) {
++        return 1;
+     }
+-    if (fresh || t > sBand.top + 0.5f || b < sBand.bottom - 0.5f) {
+-        float mid = (t + b) * 0.5f;
+-
+-        /* (new: opening from a narrow band (less than half the picture),
+-         * from a little more closed than the game's, its speed the game's;
+-         * else, or closing, as the game has it: a band standing still (the
+-         * picture framed) isn't eased) */
+-        int trail = fresh && b - t < (float)rows * 0.5f;
+-
+-        sBand.top = trail ? (t + BAND_TRAIL < mid ? t + BAND_TRAIL : mid) : t;
+-        sBand.bottom = trail ? (b - BAND_TRAIL > mid ? b - BAND_TRAIL : mid) : b;
+-        sBand.vTop = sBand.vBottom = BAND_SPEED;
+-    } else {
+-        for (; frames > 0; frames--) {
+-            band_edge_step(&sBand.top, &sBand.vTop, t, -1);
+-            band_edge_step(&sBand.bottom, &sBand.vBottom, b, 1);
+-        }
++    /* One-shot Mode 0 captures while NOT in Display Mode 2 (transitions, encounter
++     * effects, dual-3D, screen textures) are consumed/remapped on CPU next V-blank.
++     * Display Mode 2 and A+B feedback (Title, 3D demo blur) stay 100% GPU-resident. */
++    if (plan->display_mode != 2 && plan->mode == 0u) {
++        return 1;
+     }
+-    sBand.on = 1;
+-    sBand.rows = rows;
+-    sBand.wantTop = *top;
+-    sBand.wantBottom = *bottom;
+-    sBand.vblank = sDrawTarget;
+-    *top = (int)(sBand.top + 0.5f);
+-    *bottom = (int)(sBand.bottom + 0.5f);
++    return 0;
+ }
+ 
+-/* Whether a band was drawn in the last half second, short of the whole
+- * picture. */
+-static int band_open(void)
++static void smooth_size(int mode);
++
++/* Resolve into the spent depth buffer, then pad each 240-pixel row to
++ * the rotated bank's 256-pixel stride. The linear copy already satisfies
++ * CPU readback, so only the visible rows need to be tiled for the GPU. */
++static void smooth_capture(void *bank)
+ {
+-    u32 now = __atomic_load_n(&sVBlanks, __ATOMIC_RELAXED);
++    u32 in = GX_BUFFER_DIM(SMOOTH_W, SMOOTH_H);
++    u32 out = GX_BUFFER_DIM(CAP_TEX_W, TOP_W);
++    u32 offset = (CAP_TEX_H - TOP_W) * CAP_TEX_W;
++    u32 *rows = (u32 *)(sGpuCapReadback + offset);
++    u32 *dst = (u32 *)((u16 *)bank + offset);
+ 
+-    return sBand.on && (int32_t)(now - sBand.vblank) <= 30 &&
+-           (sBand.top > 0.5f || sBand.bottom < (float)sBand.rows - 0.5f);
++    prof_split("field capture", 1);
++    GX_DisplayTransfer((u32 *)sSmoothColor, in, (u32 *)sSmoothDepth, in,
++                       GX_TRANSFER_IN_FORMAT(TOP_TRANSFER_FMT) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGB5A1) |
++                       GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_XY));
++    /* GX copy widths and gaps are in 16-byte units (eight RGB5A1 pixels). */
++    GX_TextureCopy((u32 *)sSmoothDepth, GX_BUFFER_DIM(SCREEN_H / 8, 0), rows,
++                   GX_BUFFER_DIM(SCREEN_H / 8, (CAP_TEX_W - SCREEN_H) / 8),
++                   SCREEN_H * TOP_W * 2u, GX_TRANSFER_RAW_COPY(1));
++    GX_DisplayTransfer(rows, out, dst, out, GPU_CAP_TRANSFER_FLAGS | GX_TRANSFER_OUT_TILED(1));
+ }
+ 
+-/* Whether a band is opening still (band_open, and behind the game's: as
+- * the game had it when last drawn, or the whole picture where the game's
+- * band is over): the upper screen's drawn again each V-blank. (A band
+- * standing still, caught up: not.) */
+-static int band_moving(void)
++static u32 rgba5551_of_rgba8(u32 rgba)
+ {
+-    return band_open() &&
+-           (sBand.top > (float)sBand.wantTop + 0.5f || sBand.bottom < (float)sBand.wantBottom - 0.5f);
++    u32 r = (rgba >> 27) & 31u;
++    u32 g = (rgba >> 19) & 31u;
++    u32 b = (rgba >> 11) & 31u;
++    u32 a = (rgba & 0xFFu) != 0u ? 1u : 0u;
++
++    return (r << 11) | (g << 6) | (b << 1) | a;
+ }
+ 
+-/* Whether the frame the DS shows a scene in is noted at all. */
+-static int frame_noted(uint32_t seq, uint32_t stamp)
++static void cap_draw_src_a(C3D_FrameBuf *dstFb, const C3D_Mtx *capPixels, int capW, int rasterW,
++                           const NitroCapturePlan *plan, const NitroGx3dScene *scene, int picUniform,
++                           u32 picClearRgba, uint16_t *picTexData)
+ {
+-    int found;
++    uint16_t rearColor = 0;
++    unsigned rearAlpha = 0;
++    u32 clearColor;
+ 
+-    LightLock_Lock(&sObjPlacesLock);
+-    found = frame_note_of(seq, stamp);
+-    LightLock_Unlock(&sObjPlacesLock);
+-    return found >= 0;
+-}
++    if (scene != NULL) {
++        NitroPort_PicaRearPlane(&rearColor, &rearAlpha);
++    }
++    if (plan->src_a_is_3d) {
++        clearColor = rearAlpha ? rgba_of(rearColor, rearAlpha * 255u / 31u) : 0u;
++    } else {
++        clearColor = picUniform ? picClearRgba : 0u;
++    }
+ 
+-/* (a band of lines, ComposeLayers.gpuCircle 2) Its columns, as noted
+- * (gpuCircleX: left | right << 16, 0 all of them), on a canvas columns
+- * wide. */
+-static void band_columns(int packed, int columns, int *left, int *right)
+-{
+-    *left = packed == 0 ? 0 : packed & 0xFFFF;
+-    *right = packed == 0 ? columns : (packed >> 16) & 0xFFFF;
++    int smooth = dstFb == (C3D_FrameBuf *)sSmoothFb;
++    int height = smooth ? SMOOTH_W : rasterW == TOP_W ? SCREEN_H : DS_H;
++    int width = smooth ? SMOOTH_H : rasterW;
++    C3D_FrameBufClear(dstFb, C3D_CLEAR_ALL, smooth ? rgba8_to_rgb565(clearColor) : rgba5551_of_rgba8(clearColor),
++                      0xFFFFFFFFu);
++    C3D_SetFrameBuf(dstFb);
++    C3D_SetViewport(0, 0, height, width);
++    C3D_SetScissor(GPU_SCISSOR_DISABLE, 0, 0, 0, 0);
++    if (!plan->src_a_is_3d && !picUniform && picTexData != NULL) {
++        float xOff = (float)(capW - DS_W) * 0.5f;
++        NitroPort_PicaSetView(capPixels, 0.0f, 1.0f);
++        C3D_CullFace(GPU_CULL_NONE);
++        C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
++        C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
++        C3D_AlphaTest(false, GPU_ALWAYS, 0);
++        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
++        C3D_FogGasMode(GPU_NO_FOG, GPU_PLAIN_DENSITY, false);
++        make_texture(&sGpuCapUploadTex, picTexData, GPU_RGBA5551, CAP_2D_TEX_W, CAP_2D_TEX_H, 0, GPU_CLAMP_TO_EDGE);
++        C3D_TexBind(0, &sGpuCapUploadTex);
++        quad_combiner(1);
++        quad(xOff, 0.0f, xOff + (float)DS_W, (float)DS_H, 0.0f, 0.0f, 1.0f, 1.0f,
++             1.0f - (float)DS_H / (float)CAP_2D_TEX_H, 0xFFFFFFFFu);
++    }
++    if (!plan->src_a_is_3d && scene != NULL && rearAlpha > 0u) {
++        NitroPort_PicaSetView(capPixels, 0.0f, 1.0f);
++        C3D_CullFace(GPU_CULL_NONE);
++        C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
++        C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
++        C3D_AlphaTest(false, GPU_ALWAYS, 0);
++        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
++        C3D_FogGasMode(GPU_NO_FOG, GPU_PLAIN_DENSITY, false);
++        quad_combiner(0);
++        quad(0.0f, 0.0f, (float)capW, (float)DS_H, -1.0f, 0, 0, 0, 0, rgba_of(rearColor, rearAlpha * 255u / 31u));
++    }
++    if (scene != NULL) {
++        PicaView view;
++        float halfW = (scene->screen_width > 256u ? (float)scene->screen_width : 256.0f) * 0.5f;
++        float halfH = (scene->screen_height > 192u ? (float)scene->screen_height : 192.0f) * 0.5f;
++        float cx = (float)capW * 0.5f;
++
++        memset(&view, 0, sizeof(view));
++        view.fb = dstFb;
++        view.screenWidth = capW;
++        view.screenHeight = DS_H;
++        view.rect.x0 = cx - halfW;
++        view.rect.x1 = cx + halfW;
++        view.rect.y0 = 96.0f - halfH;
++        view.rect.y1 = 96.0f + halfH;
++        view.part = PICA_DRAW_ALL;
++        view.convergence = 1.0f;
++        view.viewWidth = height;
++        view.viewHeight = width;
++        NitroPort_PicaDrawScene(&view);
++    }
+ }
+ 
+-/* (a band of lines) Halfway between two bands' columns (packed as noted).
+- * One of them empty (aEmpty, bEmpty: its lines none, the screen shown
+- * nowhere, as the gate's wipe starts, black): as none of the other's
+- * columns, from the edge the other's are from (else the first step went
+- * from all the columns, the screen shown halfway across at once). */
+-static int band_columns_halfway(int a, int aEmpty, int b, int bEmpty, int columns)
++static int sCapFusedOpen;
++static int sCapFlushingFused;
++
++static void cap_flush_fused_open(void)
+ {
+-    int la, ra, lb, rb, l, r;
++    u32 mark;
+ 
+-    band_columns(a, columns, &la, &ra);
+-    band_columns(b, columns, &lb, &rb);
+-    if (aEmpty && !bEmpty) {
+-        la = ra = lb == 0 ? 0 : columns;
+-    } else if (bEmpty && !aEmpty) {
+-        lb = rb = la == 0 ? 0 : columns;
 +    if (!sCapFusedOpen || sCapFlushingFused) {
 +        return;
      }
--    *at += step * (float)out;
+-    l = (la + lb) / 2;
+-    r = (ra + rb + 1) / 2;
+-    return l <= 0 && r >= columns ? 0 : l | (r << 16);
 +    sCapFlushingFused = 1;
 +    sCapFusedOpen = 0;
 +    if (sQuadVertices > 0) {
@@ -5105,41 +5193,29 @@ index 7bf3559281..bae4f7ccb7 100644
 +    sCapFlushingFused = 0;
  }
  
--/* A band's lines as drawn in a frame (*top, *bottom: where the game has
-- * them in; drawn: eased). Opening, driven by the V-blanks rather than the
-- * game's steps: right after the map changes the game's steps come
-- * unevenly (19 to 26 a second, 2 or 3 V-blanks each, a log of 2026-10-31),
-- * and a band eased once a step, each step 16 lines on, jumped. So each
-- * edge goes on every V-blank at about the game's speed, trailing its edge
-- * by about BAND_TRAIL lines (a step and a bit): a step that comes late
-- * doesn't stop it. (The upper screen is drawn again each V-blank for it
-- * while it moves: band_moving.) New, or closing: as the game has it. */
--static void band_ease(int *top, int *bottom, int rows)
+-/* A band drawn: the backdrop above its first line (y) and from the line
+- * after its last (r) on, over the picture (pic, sx its columns' width, sy
+- * its lines' height); and beside its columns (columns: gpuCircleX's, packed
+- * as noted; 0 all of them: the gate's wipe from one side). */
+-static void draw_band(const PicaRect *pic, float sx, float sy, int y, int r, int columns, u32 rgba)
 +static void cap_gpu_reclaim_idle(void)
  {
--    float t = (float)*top, b = (float)*bottom;
--    int32_t frames = (int32_t)(sDrawTarget - sBand.vblank);
--    int fresh = !sBand.on || frames > 30 || frames < -30;
+-    float top = pic->y0 + (float)y * sy, bottom = pic->y0 + (float)r * sy, t;
+-    int cols = (int)((pic->x1 - pic->x0) / sx + 0.5f), left, right;
 +    static u32 sIdleFrames = 0;
 +    int anyVram, b;
  
--    if (!fresh && frames <= 0) {
--        *top = (int)(sBand.top + 0.5f);   /* (the same V-blank's, or one before: as it is) */
--        *bottom = (int)(sBand.bottom + 0.5f);
+-    if (sConfig.flipV) {
+-        t = top;
+-        top = pic->y0 + pic->y1 - bottom;
+-        bottom = pic->y0 + pic->y1 - t;
 +    if (sCapFusedOpen || sCapInFlight || sGpuCapAsyncBank >= 0 ||
 +        NitroPort_FieldEffect() ||
 +        __atomic_load_n(&sGpuCapOwnedMask, __ATOMIC_ACQUIRE) != 0u) {
 +        sIdleFrames = 0;
-         return;
++        return;
      }
--    if (fresh || t > sBand.top + 0.5f || b < sBand.bottom - 0.5f) {
--        float mid = (t + b) * 0.5f;
--
--        /* (new: opening from a narrow band (less than half the picture),
--         * from a little more closed than the game's, its speed the game's;
--         * else, or closing, as the game has it: a band standing still (the
--         * picture framed) isn't eased) */
--        int trail = fresh && b - t < (float)rows * 0.5f;
+-    if (sQuadVertices + 24 > MAX_QUAD_VERTICES) {
 +    anyVram = sGpuCapDepthInVram || sGpuCapSrcA.inVram || sGpuCapPingPong.inVram;
 +    for (b = 0; b < 4; b++) {
 +        if (sGpuCapBanks[b].inVram && !sGpuCapBanks[b].valid) {
@@ -5148,11 +5224,17 @@ index 7bf3559281..bae4f7ccb7 100644
 +    }
 +    if (!anyVram) {
 +        sIdleFrames = 0;
-+        return;
-+    }
+         return;
+     }
+-    quad_combiner(0);
+-    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
+-    if (top > pic->y0) {
+-        quad(pic->x0, pic->y0, pic->x1, top, 0.0f, 0, 0, 0, 0, rgba);
 +    if (++sIdleFrames < 60u) {
 +        return;
-+    }
+     }
+-    if (bottom < pic->y1) {
+-        quad(pic->x0, bottom > pic->y0 ? bottom : pic->y0, pic->x1, pic->y1, 0.0f, 0, 0, 0, 0, rgba);
 +    /* Return idle slots so the next capture can take VRAM slots first.
 +     * With a complete pool every surface already has a dedicated slot.
 +     * Keep those bindings and avoid a GPU synchronization. */
@@ -5220,15 +5302,14 @@ index 7bf3559281..bae4f7ccb7 100644
 +    needWriteback = cap_bank_needs_cpu_writeback(plan.dest_bank, io, &plan);
 +    if (needWriteback && !cap_gpu_ensure_readback()) {
 +        return 0;
-+    }
+     }
+-    band_columns(columns, cols, &left, &right);
+-    if (bottom > top && (left > 0 || right < cols)) {
+-        float x0 = pic->x0 + (float)left * sx, x1 = pic->x0 + (float)right * sx;
+-        float t0 = top > pic->y0 ? top : pic->y0, t1 = bottom < pic->y1 ? bottom : pic->y1;
  
--        sBand.top = trail ? (t + BAND_TRAIL < mid ? t + BAND_TRAIL : mid) : t;
--        sBand.bottom = trail ? (b - BAND_TRAIL > mid ? b - BAND_TRAIL : mid) : b;
--        sBand.vTop = sBand.vBottom = BAND_SPEED;
--    } else {
--        for (; frames > 0; frames--) {
--            band_edge_step(&sBand.top, &sBand.vTop, t, -1);
--            band_edge_step(&sBand.bottom, &sBand.vBottom, b, 1);
+-        if (x1 < x0) {
+-            x1 = x0;
 +    contract = nitro_capture_contract_shared();
 +    if (plan.needs_src_b) {
 +        uint8_t srcVramCnt = io[0x240u + plan.src_b_bank];
@@ -5251,7 +5332,9 @@ index 7bf3559281..bae4f7ccb7 100644
 +            }
 +        } else if (!sGpuCapBanks[plan.src_b_bank].valid) {
 +            uploadSrcB = 1;
-+        }
+         }
+-        if (x0 > pic->x0) {
+-            quad(pic->x0, t0, x0 < pic->x1 ? x0 : pic->x1, t1, 0.0f, 0, 0, 0, 0, rgba);
 +        if (uploadSrcB) {
 +            if (!cap_gpu_ensure_srcb_upload()) {
 +                return 0;
@@ -5261,21 +5344,10 @@ index 7bf3559281..bae4f7ccb7 100644
 +            cap_pack_ds_to_rgba5551((const uint16_t *)NitroPort_VramBankHome((int)plan.src_b_bank),
 +                                    sGpuCapSrcBUpload);
          }
-     }
--    sBand.on = 1;
--    sBand.rows = rows;
--    sBand.wantTop = *top;
--    sBand.wantBottom = *bottom;
--    sBand.vblank = sDrawTarget;
--    *top = (int)(sBand.top + 0.5f);
--    *bottom = (int)(sBand.bottom + 0.5f);
--}
- 
--/* Whether a band was drawn in the last half second, short of the whole
-- * picture. */
--static int band_open(void)
--{
--    u32 now = __atomic_load_n(&sVBlanks, __ATOMIC_RELAXED);
+-        if (x1 < pic->x1) {
+-            quad(x1 > pic->x0 ? x1 : pic->x0, t0, pic->x1, t1, 0.0f, 0, 0, 0, 0, rgba);
++    }
++
 +    if (plan.needs_src_a && scene != NULL &&
 +        (!sScenePrepared || sceneSerial * 2u != sPreparedScene)) {
 +        NitroPort_PicaPrepareScene(scene, NULL);
@@ -5295,23 +5367,23 @@ index 7bf3559281..bae4f7ccb7 100644
 +            }
 +            sGpuCap2dSlot = slot;
 +            picTexData = sGpuCap2dTex[slot];
-+        }
-+    }
- 
--    return sBand.on && (int32_t)(now - sBand.vblank) <= 30 &&
--           (sBand.top > 0.5f || sBand.bottom < (float)sBand.rows - 0.5f);
+         }
+     }
+-    NitroPort_PicaProfileMark("the band of lines");
 -}
+ 
+-/* A band still opening (band_open) where the picture has none: the
+- * game's band done and its windows off, the 2D's drawer with a picture
+- * without them already, the band drawn trailing behind the game's still
+- * goes on to the whole picture (else the last lines of it went at once). */
+-static void draw_band_tail(const PicaRect *pic, float sy)
+-{
+-    int rows = (int)((pic->y1 - pic->y0) / sy + 0.5f), y = 0, r = rows;
 +    directSrcA = (plan.mode == 0u || ((plan.mode == 2u || plan.mode == 3u) && plan.eva == 16u && plan.evb == 0u));
  
--/* Whether a band is opening still (band_open, and behind the game's: as
-- * the game had it when last drawn, or the whole picture where the game's
-- * band is over): the upper screen's drawn again each V-blank. (A band
-- * standing still, caught up: not.) */
--static int band_moving(void)
--{
--    return band_open() &&
--           (sBand.top > (float)sBand.wantTop + 0.5f || sBand.bottom < (float)sBand.wantBottom - 0.5f);
--}
+-    if (!band_open() || rows != sBand.rows) {
+-        sBand.on = 0;
+-        return;
 +    {
 +        int capW = (sConfig.wide && scene != NULL && scene->screen_width > DS_W) ? (int)scene->screen_width : DS_W;
 +        if (capW > 320) capW = 320;
@@ -5439,37 +5511,23 @@ index 7bf3559281..bae4f7ccb7 100644
 +                memcpy(sGpuCapPingPong.fb, tmpFb, sizeof(tmpFb));
 +            }
 +        }
-+    }
- 
--/* Whether the frame the DS shows a scene in is noted at all. */
--static int frame_noted(uint32_t seq, uint32_t stamp)
--{
--    int found;
+     }
+-    band_ease(&y, &r, rows);
+-    draw_band(pic, 1.0f, sy, y, r, 0, sBand.rgba);
++
 +    if (needWriteback) {
 +        if (sQuadVertices > 0) {
 +            GSPGPU_FlushDataCache(sQuads, (u32)(sQuadVertices * sizeof(NitroGx3dGpuVertex)));
 +        }
 +        mark = NitroPort_PicaFrameClose();
- 
--    LightLock_Lock(&sObjPlacesLock);
--    found = frame_note_of(seq, stamp);
--    LightLock_Unlock(&sObjPlacesLock);
--    return found >= 0;
--}
++
 +        /* Queue GPU->CPU writeback into THIS flight's command queue when a CPU
 +         * consumer expects VRAM bytes (e.g. Mode 0 encounter captures). */
 +        if (!resolved) {
 +            GX_DisplayTransfer((u32 *)sGpuCapBanks[plan.dest_bank].color, GX_BUFFER_DIM(CAP_TEX_W, CAP_TEX_H),
 +                               (u32 *)sGpuCapReadback, GX_BUFFER_DIM(CAP_TEX_W, CAP_TEX_H), GPU_CAP_TRANSFER_FLAGS);
 +        }
- 
--/* (a band of lines, ComposeLayers.gpuCircle 2) Its columns, as noted
-- * (gpuCircleX: left | right << 16, 0 all of them), on a canvas columns
-- * wide. */
--static void band_columns(int packed, int columns, int *left, int *right)
--{
--    *left = packed == 0 ? 0 : packed & 0xFFFF;
--    *right = packed == 0 ? columns : (packed >> 16) & 0xFFFF;
++
 +        /* Drain any PREVIOUS flight BEFORE arming sGpuCapAsyncBank for THIS flight;
 +         * otherwise flight_finish(1) would immediately unpack the old/empty readback
 +         * buffer into VRAM and clear sGpuCapAsyncBank before gxCmdQueueRun even runs! */
@@ -5531,30 +5589,20 @@ index 7bf3559281..bae4f7ccb7 100644
 +    return 1;
  }
  
--/* (a band of lines) Halfway between two bands' columns (packed as noted).
-- * One of them empty (aEmpty, bEmpty: its lines none, the screen shown
-- * nowhere, as the gate's wipe starts, black): as none of the other's
-- * columns, from the edge the other's are from (else the first step went
-- * from all the columns, the screen shown halfway across at once). */
--static int band_columns_halfway(int a, int aEmpty, int b, int bEmpty, int columns)
+-/* Whether a frame (its SWAP_BUFFERS count and stamp) is noted with engine
+- * A's master brightness all black. */
+-static int frame_black(uint32_t seq, uint32_t stamp)
 +int NitroPort_ComposeCaptureSyncBankToCpu(unsigned bank)
  {
--    int la, ra, lb, rb, l, r;
+-    uint32_t noted;
+-    int v = 0, kind = 0;
 +    NitroCaptureContract *contract;
 +    int ok = 1;
  
--    band_columns(a, columns, &la, &ra);
--    band_columns(b, columns, &lb, &rb);
--    if (aEmpty && !bEmpty) {
--        la = ra = lb == 0 ? 0 : columns;
--    } else if (bEmpty && !aEmpty) {
--        lb = rb = la == 0 ? 0 : columns;
+-    return bright_of(seq, stamp, &v, &noted, &kind) && v <= -16;
 +    if (bank >= 4u) {
 +        return 0;
-     }
--    l = (la + lb) / 2;
--    r = (ra + rb + 1) / 2;
--    return l <= 0 && r >= columns ? 0 : l | (r << 16);
++    }
 +    cap_gpu_drain_cpu_writes();
 +    if (sGpuCapAsyncBank == (int)bank) {
 +        flight_finish(1);
@@ -5570,115 +5618,6 @@ index 7bf3559281..bae4f7ccb7 100644
 +    return ok;
  }
  
--/* A band drawn: the backdrop above its first line (y) and from the line
-- * after its last (r) on, over the picture (pic, sx its columns' width, sy
-- * its lines' height); and beside its columns (columns: gpuCircleX's, packed
-- * as noted; 0 all of them: the gate's wipe from one side). */
--static void draw_band(const PicaRect *pic, float sx, float sy, int y, int r, int columns, u32 rgba)
-+int NitroPort_ComposeCaptureSyncAllToCpu(void)
- {
--    float top = pic->y0 + (float)y * sy, bottom = pic->y0 + (float)r * sy, t;
--    int cols = (int)((pic->x1 - pic->x0) / sx + 0.5f), left, right;
-+    NitroCaptureContract *contract;
-+    int ok = 1;
- 
--    if (sConfig.flipV) {
--        t = top;
--        top = pic->y0 + pic->y1 - bottom;
--        bottom = pic->y0 + pic->y1 - t;
--    }
--    if (sQuadVertices + 24 > MAX_QUAD_VERTICES) {
--        return;
-+    cap_gpu_drain_cpu_writes();
-+    if (sGpuCapAsyncBank >= 0) {
-+        flight_finish(1);
-     }
--    quad_combiner(0);
--    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
--    if (top > pic->y0) {
--        quad(pic->x0, pic->y0, pic->x1, top, 0.0f, 0, 0, 0, 0, rgba);
-+    contract = nitro_capture_contract_shared();
-+    if (contract != NULL && nitro_capture_contract_gpu_dirty_mask(contract) != 0u) {
-+        ok = nitro_capture_contract_barrier(contract);
-     }
--    if (bottom < pic->y1) {
--        quad(pic->x0, bottom > pic->y0 ? bottom : pic->y0, pic->x1, pic->y1, 0.0f, 0, 0, 0, 0, rgba);
-+    cap_gpu_refresh_owned_mask();
-+    return ok;
-+}
-+
-+void NitroPort_ComposeCaptureNoteCpuWrite(unsigned bank)
-+{
-+    if (bank < 4u) {
-+        __atomic_fetch_or(&sGpuCapCpuDirtyMask, 1u << bank, __ATOMIC_RELEASE);
-     }
--    band_columns(columns, cols, &left, &right);
--    if (bottom > top && (left > 0 || right < cols)) {
--        float x0 = pic->x0 + (float)left * sx, x1 = pic->x0 + (float)right * sx;
--        float t0 = top > pic->y0 ? top : pic->y0, t1 = bottom < pic->y1 ? bottom : pic->y1;
-+}
- 
--        if (x1 < x0) {
--            x1 = x0;
--        }
--        if (x0 > pic->x0) {
--            quad(pic->x0, t0, x0 < pic->x1 ? x0 : pic->x1, t1, 0.0f, 0, 0, 0, 0, rgba);
--        }
--        if (x1 < pic->x1) {
--            quad(x1 > pic->x0 ? x1 : pic->x0, t0, pic->x1, t1, 0.0f, 0, 0, 0, 0, rgba);
--        }
-+int NitroPort_ComposeCaptureBankGpuOwned(unsigned bank)
-+{
-+    if (bank >= 4u) {
-+        return 0;
-     }
--    NitroPort_PicaProfileMark("the band of lines");
-+    if ((__atomic_load_n(&sGpuCapCpuDirtyMask, __ATOMIC_ACQUIRE) & (1u << bank)) != 0u) {
-+        return 0;
-+    }
-+    return (__atomic_load_n(&sGpuCapOwnedMask, __ATOMIC_ACQUIRE) & (1u << bank)) != 0u;
- }
- 
--/* A band still opening (band_open) where the picture has none: the
-- * game's band done and its windows off, the 2D's drawer with a picture
-- * without them already, the band drawn trailing behind the game's still
-- * goes on to the whole picture (else the last lines of it went at once). */
--static void draw_band_tail(const PicaRect *pic, float sy)
-+void NitroPort_ComposeNoteVramDisplay(uint32_t stamp, int bank)
- {
--    int rows = (int)((pic->y1 - pic->y0) / sy + 0.5f), y = 0, r = rows;
-+    unsigned slot;
- 
--    if (!band_open() || rows != sBand.rows) {
--        sBand.on = 0;
--        return;
-+    if (bank < -1 || bank > 3) {
-+        bank = -1;
-     }
--    band_ease(&y, &r, rows);
--    draw_band(pic, 1.0f, sy, y, r, 0, sBand.rgba);
-+    LightLock_Lock(&sVramDispLock);
-+    slot = sVramDispNext++ % VRAM_DISP_KEPT;
-+    sVramDispNotes[slot].stamp = stamp;
-+    sVramDispNotes[slot].bank = bank;
-+    sVramDispNotes[slot].valid = 1;
-+    LightLock_Unlock(&sVramDispLock);
- }
- 
--/* Whether a frame (its SWAP_BUFFERS count and stamp) is noted with engine
-- * A's master brightness all black. */
--static int frame_black(uint32_t seq, uint32_t stamp)
-+static void gpu_finished(gxCmdQueue_s *queue)
- {
--    uint32_t noted;
--    int v = 0, kind = 0;
--
--    return bright_of(seq, stamp, &v, &noted, &kind) && v <= -16;
-+    (void)queue;
-+    sGpuDoneTick = svcGetSystemTick();
-+    __atomic_add_fetch(&sGpuDone, 1u, __ATOMIC_ACQ_REL);
- }
- 
 -/* A band of columns where the picture has none (the gate's wipe: its
 - * window off, the picture already without it): in the in-between frame
 - * after its last step, its columns halfway to all of them, as its other
@@ -5688,22 +5627,19 @@ index 7bf3559281..bae4f7ccb7 100644
 - * draw_circle_mask has them (else the whole screen for a frame, then the
 - * band again). Only from the frames' notes, so both eyes alike. */
 -static void draw_columns_tail(const NitroGx3dScene *scene, const PicaRect *pic, float sx, float sy)
-+/* The frame the GPU has, once drawn (block: waiting for it): its queue
-+ * stopped and emptied (the next frame's, after this one's turn), its 2D
-+ * let go, its textures free to change, its GPU time and [gpu] report. */
-+static void flight_finish(int block)
++int NitroPort_ComposeCaptureSyncAllToCpu(void)
  {
 -    uint32_t seqB = 0, stampB = 0, noted;
 -    int ax = 0, ay = 0, ar = 0, bx = 0, by = 0, br = 0, ka, kb, before;
 -    int cols = (int)((pic->x1 - pic->x0) / sx + 0.5f);
-+    gxCmdQueue_s *q;
++    NitroCaptureContract *contract;
++    int ok = 1;
  
 -    if (scene == NULL) {
-+    if (block && sCapFusedOpen && !sCapFlushingFused) {
-+        cap_flush_fused_open();
-+    }
-+    if (!sFlight) {
-         return;
+-        return;
++    cap_gpu_drain_cpu_writes();
++    if (sGpuCapAsyncBank >= 0) {
++        flight_finish(1);
      }
 -    ka = circle_of(scene->swap_seq, scene->stamp, &ax, &ay, &ar, &noted);
 -    before = frame_before(scene, &seqB, &stampB);
@@ -5712,14 +5648,143 @@ index 7bf3559281..bae4f7ccb7 100644
 -        int x = kb == 2                                          ? band_columns_halfway(ax, 0, bx, by >= br, cols)
 -                : kb == 0 && before && frame_black(seqB, stampB) ? band_columns_halfway(ax, 0, 0, 1, cols)
 -                                                                 : ax;
-+    if ((int32_t)(__atomic_load_n(&sGpuDone, __ATOMIC_ACQUIRE) - sGpuSubmitted) < 0) {
-+        u64 t;
- 
+-
 -        draw_band(pic, sx, sy, ay, ar, x, sBand.rgba);
 -    } else if (ka == 0 && kb == 2 && bx != 0 && by < br && frame_noted(scene->swap_seq, scene->stamp)) {
 -        draw_band(pic, sx, sy, by, br, band_columns_halfway(0, 0, bx, 0, cols), sBand.rgba);
--    }
--}
++    contract = nitro_capture_contract_shared();
++    if (contract != NULL && nitro_capture_contract_gpu_dirty_mask(contract) != 0u) {
++        ok = nitro_capture_contract_barrier(contract);
+     }
++    cap_gpu_refresh_owned_mask();
++    return ok;
+ }
+ 
+-/* (draw_circle_mask) The last circle or band noted for a frame drawn: its
+- * kind (1 a circle, 2 a band of lines), middle and radius. */
+-static int sLastCircle, sLastCircleX, sLastCircleY, sLastCircleR;
+-/* (draw_circle_mask) The circle last drawn: when (a V-blank), where. */
+-static int sCircleDrawnValid, sCircleDrawnX, sCircleDrawnY, sCircleDrawnR;
+-static u32 sCircleDrawnAt;
+-/* (draw_circle_mask) A band with columns (the gate's wipe) as drawn in a
+- * frame: the compose it was drawn in (NitroPort_ComposeFrame's call: both
+- * eyes, and only them; a frame composed again, a picture published, works
+- * it out anew) and the scene (its frame and the frame before), its lines,
+- * columns and colour. The other eye draws it as it is: drawing it changes
+- * the band's state (sBand), which would take the other eye another way. */
+-static struct {
+-    int valid, y, r, x;
+-    uint32_t compose, seq, stamp, seqBefore, stampBefore;
+-    u32 rgba;
+-} sColsDrawn;
++void NitroPort_ComposeCaptureNoteCpuWrite(unsigned bank)
++{
++    if (bank < 4u) {
++        __atomic_fetch_or(&sGpuCapCpuDirtyMask, 1u << bank, __ATOMIC_RELEASE);
++    }
++}
+ 
+-static int cols_drawn_key(const NitroGx3dScene *scene)
++int NitroPort_ComposeCaptureBankGpuOwned(unsigned bank)
+ {
+-    return sColsDrawn.valid && sColsDrawn.compose == sComposedFrames &&
+-           sColsDrawn.seq == (scene != NULL ? scene->swap_seq : 0u) &&
+-           sColsDrawn.stamp == (scene != NULL ? scene->stamp : 0u) &&
+-           sColsDrawn.seqBefore == (scene != NULL ? scene->swap_seq_before : 0u) &&
+-           sColsDrawn.stampBefore == (scene != NULL ? scene->stamp_before : 0u);
++    if (bank >= 4u) {
++        return 0;
++    }
++    if ((__atomic_load_n(&sGpuCapCpuDirtyMask, __ATOMIC_ACQUIRE) & (1u << bank)) != 0u) {
++        return 0;
++    }
++    return (__atomic_load_n(&sGpuCapOwnedMask, __ATOMIC_ACQUIRE) & (1u << bank)) != 0u;
+ }
+ 
+-static void draw_circle_mask(const ComposeLayers *info, const NitroGx3dScene *scene, const PicaRect *pic, float sx,
+-                             float sy)
++void NitroPort_ComposeNoteVramDisplay(uint32_t stamp, int bank)
+ {
+-    int x = info->gpuCircleX, y = info->gpuCircleY, r = info->gpuCircleR, ax, ay, ar, bx, by, br, i, k;
+-    int kind = info->gpuCircle;   /* (1 a circle, 2 a band of lines) */
+-    uint32_t noted;
+-    float cx, cy, inner, outer;
+-    u32 rgba = rgba_of((uint16_t)info->gpuCircleColor, 255);
+-    extern u32 gpuCmdBufSize, gpuCmdBufOffset;
++    unsigned slot;
+ 
+-    if (kind == 2 && cols_drawn_key(scene)) {
+-        draw_band(pic, sx, sy, sColsDrawn.y, sColsDrawn.r, sColsDrawn.x, sColsDrawn.rgba);   /* (the other eye) */
+-        return;
++    if (bank < -1 || bank > 3) {
++        bank = -1;
+     }
++    LightLock_Lock(&sVramDispLock);
++    slot = sVramDispNext++ % VRAM_DISP_KEPT;
++    sVramDispNotes[slot].stamp = stamp;
++    sVramDispNotes[slot].bank = bank;
++    sVramDispNotes[slot].valid = 1;
++    LightLock_Unlock(&sVramDispLock);
++}
+ 
+-    /* (any picture of the circle fade goes with any circle: drawn as inside
+-     * the circle all over, it isn't drawn again as the circle changes; so
+-     * the picture's own circle is the one it had when it was last drawn,
+-     * steps behind. Where the frame's isn't noted as one (the game's last
+-     * step of a circle fade turns it off, its window still on: the
+-     * in-between frame after it went back to the picture's, twice the
+-     * size for a frame, a simulation of 2026-10-31), the frame before's,
+-     * else the last one noted.) */
+-    /* (a band of lines within a second of a circle drawn is the circle
+-     * fade's end (going into Eterna Forest: the circle closed, an empty
+-     * band, 120-120): as the picture has it, all black, not eased as an
+-     * opening band. Eased, a strip of the forest showed across the screen
+-     * for the fade's last frame; drawn as the circle last drawn instead,
+-     * the circle stood still at its end rather than closing, 2026-11-01.) */
+-    if (kind == 2 && sCircleDrawnValid &&
+-        (int32_t)(__atomic_load_n(&sVBlanks, __ATOMIC_RELAXED) - sCircleDrawnAt) <= 60) {
+-        draw_band(pic, sx, sy, info->gpuCircleY, info->gpuCircleR, info->gpuCircleX, rgba);
++static void gpu_finished(gxCmdQueue_s *queue)
++{
++    (void)queue;
++    sGpuDoneTick = svcGetSystemTick();
++    __atomic_add_fetch(&sGpuDone, 1u, __ATOMIC_ACQ_REL);
++}
++
++/* The frame the GPU has, once drawn (block: waiting for it): its queue
++ * stopped and emptied (the next frame's, after this one's turn), its 2D
++ * let go, its textures free to change, its GPU time and [gpu] report. */
++static void flight_finish(int block)
++{
++    gxCmdQueue_s *q;
++
++    if (block && sCapFusedOpen && !sCapFlushingFused) {
++        cap_flush_fused_open();
++    }
++    if (!sFlight) {
+         return;
+-    } else {
+-        uint32_t seqB, stampB;
+-        int ka = scene != NULL ? circle_of(scene->swap_seq, scene->stamp, &ax, &ay, &ar, &noted) : 0;
+-        int before = scene != NULL && frame_before(scene, &seqB, &stampB);
+-        int kb = before ? circle_of(seqB, stampB, &bx, &by, &br, &noted) : 0;
++    }
++    if ((int32_t)(__atomic_load_n(&sGpuDone, __ATOMIC_ACQUIRE) - sGpuSubmitted) < 0) {
++        u64 t;
+ 
+-        /* (a band's picture is drawn whole: the frame noted with no band,
+-         * the window off as the band ends, it's the picture as it is. Else,
+-         * the 2D's drawer still on the last band's picture, the band stood
+-         * at its last noted lines till the next picture: the outside framed
+-         * in black for a sixth of a second after the door's band opened,
+-         * then the frame gone at once, a video of 2026-10-31) */
+-        if (info->gpuCircle == 2 && ka != 2 && scene != NULL && frame_noted(scene->swap_seq, scene->stamp)) {
+-            /* (a band just drawn going on to the whole picture, its last
+-             * steps eased as the rest: the game's own went 40 lines at
+-             * once each side) */
+-            int rowsAll = (int)((pic->y1 - pic->y0) / sy + 0.5f);
+-            u32 now = __atomic_load_n(&sVBlanks, __ATOMIC_RELAXED);
+-            int recent = sBand.on && (int32_t)(now - sBand.vblank) <= 30;
 +        if (!block) {
 +            return;
 +        }
@@ -5729,20 +5794,74 @@ index 7bf3559281..bae4f7ccb7 100644
 +            gxCmdQueue_s *fq = &sGxQueue[sFlightQueue];
 +            u64 since = svcGetSystemTick();
  
--/* (draw_circle_mask) The last circle or band noted for a frame drawn: its
-- * kind (1 a circle, 2 a band of lines), middle and radius. */
--static int sLastCircle, sLastCircleX, sLastCircleY, sLastCircleR;
--/* (draw_circle_mask) The circle last drawn: when (a V-blank), where. */
--static int sCircleDrawnValid, sCircleDrawnX, sCircleDrawnY, sCircleDrawnR;
+-            if (recent && !band_open()) {
+-                /* (over, and opened all the way; but for a wipe from one
+-                 * side, whose last step is halfway in an in-between frame
+-                 * as the others are) */
+-                if (kb == 2 && bx != 0 && by < br) {
+-                    draw_band(pic, sx, sy, by, br,
+-                              band_columns_halfway(0, 0, bx, 0, (int)((pic->x1 - pic->x0) / sx + 0.5f)), rgba);
+-                }
+-                return;
 +            gxCmdQueueWait(fq, -1);
 +            /* (the callback comes a moment after the queue's end) */
 +            while ((int32_t)(__atomic_load_n(&sGpuDone, __ATOMIC_ACQUIRE) - sGpuSubmitted) < 0 &&
 +                   svcGetSystemTick() - since < SYSCLOCK_ARM11 / 5) {
 +                svcSleepThread(50000LL);
-+            }
+             }
+-            if (!recent) {
+-                /* (no band drawn lately, none in the frame before: a band
+-                 * starting, its picture here before a note of it (the
+-                 * lines noted late): as the picture has it, rather than
+-                 * the whole picture at once; its columns too, the gate's
+-                 * wipe's first step) */
+-                if (info->gpuCircleX != 0 && frame_black(scene->swap_seq, scene->stamp)) {
+-                    /* (the frame black, the picture ahead of it with the
+-                     * wipe's first step: none of it shown yet, black; not
+-                     * its columns at the picture's brightness, then
+-                     * halfway back in the in-between frame after. As it
+-                     * is, the band's state left alone: not a band of lines
+-                     * opening from the middle) */
+-                    int mid = (info->gpuCircleY + info->gpuCircleR) / 2;
+-
+-                    draw_band(pic, sx, sy, mid, mid, 0, rgba_of(0, 255));
+-                    return;
+-                }
+-                ka = 2;
+-                kb = 0;
+-                ax = info->gpuCircleX;
+-                ay = info->gpuCircleY;
+-                ar = info->gpuCircleR;
+-            } else {
+-                /* (its columns too: from the frame before's, where that had
+-                 * the band, to all of them; the gate's wipe's last step) */
+-                bx = kb == 2 ? bx : 0;
+-                ka = kb = 2;
+-                ax = 0;
+-                ay = by = 0;
+-                ar = br = rowsAll;
 +            if ((int32_t)(__atomic_load_n(&sGpuDone, __ATOMIC_ACQUIRE) - sGpuSubmitted) >= 0) {
 +                break;
-+            }
+             }
+-        }
+-        if (ka == info->gpuCircle) {
+-            x = ax, y = ay, r = ar;
+-            if (kb == info->gpuCircle && kind == 2 && ((ax != 0 && ay < ar) || (bx != 0 && by < br))) {
+-                /* (a band of columns, the gate's wipe: on every line, so
+-                 * its lines the one with columns'; an empty band before
+-                 * it (the screen black as the wipe starts) as none of its
+-                 * columns, not the lines in the middle opening) */
+-                x = band_columns_halfway(ax, ay >= ar, bx, by >= br, (int)((pic->x1 - pic->x0) / sx + 0.5f));
+-                y = ax != 0 && ay < ar ? ay : by;
+-                r = ax != 0 && ay < ar ? ar : br;
+-            } else if (kb == info->gpuCircle) {
+-                x = (bx + ax) / 2, y = (by + ay) / 2, r = (br + ar) / 2;
+-            } else if (kind == 2 && kb == 0 && before && ax != 0 && ay < ar && frame_black(seqB, stampB)) {
+-                /* (the frame before no band but black, its brightness:
+-                 * the gate's wipe starting, its first step's window on
+-                 * with the screen still black. As an empty band before it:
+-                 * its first step halfway too, not its columns at once) */
+-                x = band_columns_halfway(ax, 0, 0, 1, (int)((pic->x1 - pic->x0) / sx + 0.5f));
 +            /* Not running, not finished (stopped from outside: the HOME
 +             * menu's coming): run on from where it is. */
 +            NitroPort_Log("[compose] a frame's GPU queue stopped at %u of %u: run again", (unsigned)fq->curEntry,
@@ -5751,12 +5870,43 @@ index 7bf3559281..bae4f7ccb7 100644
 +                __atomic_add_fetch(&sGpuDone, 1u, __ATOMIC_ACQ_REL);   /* (all of it was done) */
 +                sGpuDoneTick = svcGetSystemTick();
 +                break;
-+            }
+             }
+-            sLastCircle = ka, sLastCircleX = ax, sLastCircleY = ay, sLastCircleR = ar;
+-        } else if (kb == info->gpuCircle) {
+-            x = bx, y = by, r = br;
+-        } else if (sLastCircle == info->gpuCircle && (kind != 2 || (sLastCircleX == 0 && info->gpuCircleX == 0))) {
+-            /* (a band's: of lines only; one of columns, the gate's wipe,
+-             * as the picture has it: not one kept from before, a wipe the
+-             * other way, nor for a building's door) */
+-            x = sLastCircleX, y = sLastCircleY, r = sLastCircleR;
 +            fq->curEntry = fq->lastEntry;   /* (what was sent but not done, sent again) */
 +            gxCmdQueueRun(fq);
-+        }
+         }
 +        sWaitTicks += svcGetSystemTick() - t;
-+    }
+     }
+-    if (kind == 2) {
+-        /* A band of lines (walking out of a building): the backdrop above
+-         * and below it, its edges halfway in the in-between frames (the
+-         * game's band 32 lines taller every other frame: 16 each frame),
+-         * and opening, eased by the V-blank (band_ease). A band of columns
+-         * (the gate's wipe) isn't: its lines, every line, as they are (and
+-         * the band after it, the window off, not a band opening still). */
+-        if (x != 0) {
+-            sBand.on = 0;
+-        }
+-        band_ease(&y, &r, (int)((pic->y1 - pic->y0) / sy + 0.5f));
+-        sBand.rgba = rgba;
+-        draw_band(pic, sx, sy, y, r, x, rgba);
+-        if (x != 0 || info->gpuCircleX != 0) {
+-            sColsDrawn.valid = 1;
+-            sColsDrawn.compose = sComposedFrames;
+-            sColsDrawn.seq = scene != NULL ? scene->swap_seq : 0u;
+-            sColsDrawn.stamp = scene != NULL ? scene->stamp : 0u;
+-            sColsDrawn.seqBefore = scene != NULL ? scene->swap_seq_before : 0u;
+-            sColsDrawn.stampBefore = scene != NULL ? scene->stamp_before : 0u;
+-            sColsDrawn.y = y, sColsDrawn.r = r, sColsDrawn.x = x, sColsDrawn.rgba = rgba;
+-        }
+-        return;
 +    q = &sGxQueue[sFlightQueue];
 +    gxCmdQueueStop(q);
 +    gxCmdQueueClear(q);
@@ -5766,15 +5916,27 @@ index 7bf3559281..bae4f7ccb7 100644
 +        GSPGPU_InvalidateDataCache(sCapLinear, (u32)(CAP_TW * CAP_TH * 4u));
 +        sCapInFlight = 0;
 +        sCapReady = 1;
-+    }
+     }
+-    if (sQuadVertices + 6 * CIRCLE_SEGMENTS > MAX_QUAD_VERTICES || gpuCmdBufSize - gpuCmdBufOffset < 1024u) {
+-        return;
 +    if (sGpuCapAsyncBank >= 0) {
 +        cap_finish_async_writeback();
-+    }
+     }
+-    cx = pic->x0 + (float)x * sx;
+-    cy = pic->y0 + (float)y * sy;
+-    if (sConfig.flipV) {
+-        cy = pic->y0 + pic->y1 - cy;
 +    sLastGpuTicks = sGpuDoneTick - sGpuRunTick;
 +    /* (not a frame with an H-blank effect's runs: see LINE_RUNS_MAX) */
 +    if (sFlightStereo && sFlightEdgesWanted && sFlightRuns <= 1) {
 +        auto_outlines(sLastGpuTicks, sFlightEdges);
-+    }
+     }
+-    inner = (float)(r < 0 ? 0 : r) * sx;
+-    outer = inner + 2000.0f;
+-    for (i = 0; i < CIRCLE_SEGMENTS; i++) {
+-        static const int corner[6] = { 0, 1, 2, 2, 1, 3 };   /* (inner a, outer a, inner b; inner b, outer a, outer b) */
+-        float a0 = (float)i * (2.0f * 3.14159265f / CIRCLE_SEGMENTS), a1 = (float)(i + 1) * (2.0f * 3.14159265f / CIRCLE_SEGMENTS);
+-        float px[4], py[4];
 +    if (sFlight3D && sFlightRuns <= 1) {
 +        sLastReal3dGpuTicks = sLastGpuTicks;
 +        auto_fps60(sLastGpuTicks, sFlightState, sFlightDrawn, sFlightSmoothable, sFlightNative60, sFlightWide800);
@@ -5790,7 +5952,13 @@ index 7bf3559281..bae4f7ccb7 100644
 +        sProfFlightOn = 0;
 +    }
 +}
-+
+ 
+-        px[0] = cx + inner * cosf(a0), py[0] = cy + inner * sinf(a0) * (sy / sx);
+-        px[1] = cx + outer * cosf(a0), py[1] = cy + outer * sinf(a0);
+-        px[2] = cx + inner * cosf(a1), py[2] = cy + inner * sinf(a1) * (sy / sx);
+-        px[3] = cx + outer * cosf(a1), py[3] = cy + outer * sinf(a1);
+-        for (k = 0; k < 6; k++) {
+-            NitroGx3dGpuVertex *v = &sQuads[sQuadVertices + i * 6 + k];
 +/* (Black 2: the display capture; the display thread) The 3D of scene, as
 + * the DS's own 256x192 view shows it, at once: a frame of its own for the
 + * GPU (the display's frames come a fixed lag after the game's, too late
@@ -5801,16 +5969,37 @@ index 7bf3559281..bae4f7ccb7 100644
 +const uint32_t *NitroPort_ComposeCaptureNow(const NitroGx3dScene *scene, uint32_t sceneSerial)
 +{
 +    u32 mark;
-+
+ 
+-            v->position[0] = px[corner[k]];
+-            v->position[1] = py[corner[k]];
+-            v->position[2] = 0.0f;
+-            v->position[3] = 1.0f;
+-            v->color[0] = (uint8_t)(rgba >> 24);
+-            v->color[1] = (uint8_t)(rgba >> 16);
+-            v->color[2] = (uint8_t)(rgba >> 8);
+-            v->color[3] = (uint8_t)rgba;
+-            v->uv[0] = 0.0f;
+-            v->uv[1] = 0.0f;
+-        }
 +    if (!sReady || scene == NULL || !cap_make()) {
 +        return NULL;
-+    }
+     }
+-    quad_combiner(0);
+-    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
+-    NitroPort_PicaBindVertices(sQuads);
+-    C3D_DrawArrays(GPU_TRIANGLES, sQuadVertices, 6 * CIRCLE_SEGMENTS);
+-    sQuadVertices += 6 * CIRCLE_SEGMENTS;
+-    {
+-        sCircleDrawnValid = 1;
+-        sCircleDrawnAt = __atomic_load_n(&sVBlanks, __ATOMIC_RELAXED);
+-        sCircleDrawnX = x, sCircleDrawnY = y, sCircleDrawnR = r;
 +    flight_finish(1);
 +    if (!sScenePrepared || sceneSerial * 2u != sPreparedScene) {
 +        NitroPort_PicaPrepareScene(scene, NULL);
 +        sScenePrepared = 1;
 +        sPreparedScene = sceneSerial * 2u;
-+    }
+     }
+-    NitroPort_PicaProfileMark("the circle fade");
 +    NitroPort_PicaFrameOpen();
 +    sCapWant = 1;
 +    sCapInFlight = 0;
@@ -5844,19 +6033,44 @@ index 7bf3559281..bae4f7ccb7 100644
 +    }
 +    sCapReady = 0;
 +    return sCapLinear;
-+}
-+
+ }
+ 
+-/* (draw_screen, 5) One BG in a band of lines (ComposeLayers.gpuCircle 3:
+- * the HM cut-in's band, BG3, opening and closing 5 to 13 lines each side a
+- * step, every other frame; drawn in the picture, it opened and closed 30
+- * times a second): the picture has it all over, alone in front of the 3D,
+- * and it's shown in the band's lines only, as the game had them in the
+- * frame the DS shows the scene in, halfway to that from the frame before
+- * in an in-between frame (as the picture has them where they aren't
+- * noted): its first line and the line after its last (*y, *r). */
+-/* (bg_band_rows) The band as drawn: its lines (in fractions of a line),
+- * each edge's speed closing (lines a V-blank), the game's lines it was last
+- * drawn for, and the V-blank that frame shows at. */
+-static struct {
+-    int on, wantY, wantR;
+-    float y, r, vTop, vBottom;
+-    uint32_t vblank;
+-} sBgBand;
 +/* (port_gx3d_pica.c: a texture the GPU may be reading is to change) */
 +static void flight_wait(void)
 +{
 +    flight_finish(1);
 +}
-+
+ 
+-static void bg_band_rows(const ComposeLayers *info, const NitroGx3dScene *scene, int *y, int *r, int *left,
+-                         int *right)
 +int NitroPort_ComposeGpuBusy(void)
-+{
+ {
+-    int ax, ay, ar, bx, by, br, ka, kb, ty, tr;
+-    uint32_t noted, seqB, stampB;
+-    int32_t frames;
 +    return sReady && (int32_t)(__atomic_load_n(&sGpuDone, __ATOMIC_ACQUIRE) - sGpuSubmitted) < 0;
 +}
-+
+ 
+-    ty = info->gpuCircleY;
+-    tr = info->gpuCircleR;
+-    /* (its columns: the noted x's two halves, NitroPort_Render2DCircleNow;
+-     * halfway too. The cut-in's stripe slides on from the right, 64 of the
 +/* The layer textures, described for the GPU. */
 +static C3D_Tex sUnderTex, sUnderTexLin, sOverTex, sOverTexLin, sPanelUpTex, sFmvTex;
 +
@@ -6740,17 +6954,14 @@ index 7bf3559281..bae4f7ccb7 100644
 +static int sLastCircle, sLastCircleX, sLastCircleY, sLastCircleR;
 +/* (draw_circle_mask) The circle last drawn: when (a V-blank), where. */
 +static int sCircleDrawnValid, sCircleDrawnX, sCircleDrawnY, sCircleDrawnR;
- static u32 sCircleDrawnAt;
- /* (draw_circle_mask) A band with columns (the gate's wipe) as drawn in a
-  * frame: the compose it was drawn in (NitroPort_ComposeFrame's call: both
-@@ -3494,865 +7351,2468 @@ static u32 sCircleDrawnAt;
-  * columns and colour. The other eye draws it as it is: drawing it changes
-  * the band's state (sBand), which would take the other eye another way. */
- static struct {
--    int valid, y, r, x;
--    uint32_t compose, seq, stamp, seqBefore, stampBefore;
--    u32 rgba;
--} sColsDrawn;
++static u32 sCircleDrawnAt;
++/* (draw_circle_mask) A band with columns (the gate's wipe) as drawn in a
++ * frame: the compose it was drawn in (NitroPort_ComposeFrame's call: both
++ * eyes, and only them; a frame composed again, a picture published, works
++ * it out anew) and the scene (its frame and the frame before), its lines,
++ * columns and colour. The other eye draws it as it is: drawing it changes
++ * the band's state (sBand), which would take the other eye another way. */
++static struct {
 +    int valid, y, r, x;
 +    uint32_t compose, seq, stamp, seqBefore, stampBefore;
 +    u32 rgba;
@@ -7028,11 +7239,19 @@ index 7bf3559281..bae4f7ccb7 100644
 +    tr = info->gpuCircleR;
 +    /* (its columns: the noted x's two halves, NitroPort_Render2DCircleNow;
 +     * halfway too. The cut-in's stripe slides on from the right, 64 of the
-+     * DS's columns a step, before it opens: in the picture, it went whole
-+     * every step, the forest's fog the 2D's then, 2026-11-03) */
-+    *left = info->gpuCircleX;
-+    *right = info->gpuCircleRight;
-+    if (scene != NULL) {
+      * DS's columns a step, before it opens: in the picture, it went whole
+      * every step, the forest's fog the 2D's then, 2026-11-03) */
+     *left = info->gpuCircleX;
+     *right = info->gpuCircleRight;
+     if (scene != NULL) {
+-        ka = circle_of(scene->swap_seq, scene->stamp, &ax, &ay, &ar, &noted);
+-        kb = frame_before(scene, &seqB, &stampB) ? circle_of(seqB, stampB, &bx, &by, &br, &noted) : 0;
+-        if (ka == 3) {
+-            ty = ay, tr = ar;
+-            *left = ax & 0xFFFF, *right = (int)((unsigned)ax >> 16);
+-            if (kb == 3) {
+-                ty = (by + ay) / 2, tr = (br + ar) / 2;
+-                *left = ((bx & 0xFFFF) + *left) / 2, *right = ((int)((unsigned)bx >> 16) + *right) / 2;
 +        ka = circle_of(scene->swap_seq, scene->stamp, &ax, &ay, &ar, &noted);
 +        kb = frame_before(scene, &seqB, &stampB) ? circle_of(seqB, stampB, &bx, &by, &br, &noted) : 0;
 +        if (ka == 3) {
@@ -7241,8 +7460,7 @@ index 7bf3559281..bae4f7ccb7 100644
 +        "a run of lines at a time: no texture for it (memory)",
 +        "a run of lines at a time: no room in the frame's quads or commands",
 +    };
- 
--static int cols_drawn_key(const NitroGx3dScene *scene)
++
 +    if (why != sSliceWhy && sSliceTold < SLICE_TOLD_MAX) {
 +        sSliceTold++;
 +        NitroPort_Log("[compose] an H-blank effect's 3D (%d runs of lines) drawn %s", runs, text[why]);
@@ -7262,12 +7480,7 @@ index 7bf3559281..bae4f7ccb7 100644
 +/* The picture's own lines (its scrolls, its windows: all of each line
 + * without them left out). */
 +static void lines_of_picture(const ComposeLayers *info, SliceLines *out)
- {
--    return sColsDrawn.valid && sColsDrawn.compose == sComposedFrames &&
--           sColsDrawn.seq == (scene != NULL ? scene->swap_seq : 0u) &&
--           sColsDrawn.stamp == (scene != NULL ? scene->stamp : 0u) &&
--           sColsDrawn.seqBefore == (scene != NULL ? scene->swap_seq_before : 0u) &&
--           sColsDrawn.stampBefore == (scene != NULL ? scene->stamp_before : 0u);
++{
 +    int y;
 +
 +    for (y = 0; y < DS_H; y++) {
@@ -7275,10 +7488,8 @@ index 7bf3559281..bae4f7ccb7 100644
 +        out->lo[y] = info->gpuSpansOn ? (float)info->spanLo[y] : 0.0f;
 +        out->hi[y] = info->gpuSpansOn ? (float)info->spanHi[y] : (float)DS_W;
 +    }
- }
- 
--static void draw_circle_mask(const ComposeLayers *info, const NitroGx3dScene *scene, const PicaRect *pic, float sx,
--                             float sy)
++}
++
 +/* The lines an H-blank effect whose windows the compositor draws
 + * (ComposeLayers.gpuSpansOn: a battle's start's slices) is drawn with:
 + * those of the frame the DS shows the scene in, halfway from the frame
@@ -7286,47 +7497,21 @@ index 7bf3559281..bae4f7ccb7 100644
 + * at 60 the slices and their edges move each frame, as the 3D does);
 + * the picture's own when they aren't known. Whether from the frames'. */
 +static int lines_shown(const ComposeLayers *info, const NitroGx3dScene *scene, SliceLines *out)
- {
--    int x = info->gpuCircleX, y = info->gpuCircleY, r = info->gpuCircleR, ax, ay, ar, bx, by, br, i, k;
--    int kind = info->gpuCircle;   /* (1 a circle, 2 a band of lines) */
--    uint32_t noted;
--    float cx, cy, inner, outer;
--    u32 rgba = rgba_of((uint16_t)info->gpuCircleColor, 255);
--    extern u32 gpuCmdBufSize, gpuCmdBufOffset;
++{
 +    static NitroLineSpans before, after;
 +    uint32_t seqB, stampB;
- 
--    if (kind == 2 && cols_drawn_key(scene)) {
--        draw_band(pic, sx, sy, sColsDrawn.y, sColsDrawn.r, sColsDrawn.x, sColsDrawn.rgba);   /* (the other eye) */
--        return;
++
 +    if (!info->gpuSpansOn || !info->scroll3dLines || scene == NULL ||
 +        !lines_note_of(scene->swap_seq, scene->stamp, &after) || !after.on) {
 +        lines_of_picture(info, out);
 +        return 0;
-     }
++    }
 +    NitroPort_LineSpansHalfway(frame_before(scene, &seqB, &stampB) && lines_note_of(seqB, stampB, &before) ? &before
 +                                                                                                        : NULL,
 +                               &after, out->scroll, out->lo, out->hi);
 +    return 1;
 +}
- 
--    /* (any picture of the circle fade goes with any circle: drawn as inside
--     * the circle all over, it isn't drawn again as the circle changes; so
--     * the picture's own circle is the one it had when it was last drawn,
--     * steps behind. Where the frame's isn't noted as one (the game's last
--     * step of a circle fade turns it off, its window still on: the
--     * in-between frame after it went back to the picture's, twice the
--     * size for a frame, a simulation of 2026-10-31), the frame before's,
--     * else the last one noted.) */
--    /* (a band of lines within a second of a circle drawn is the circle
--     * fade's end (going into Eterna Forest: the circle closed, an empty
--     * band, 120-120): as the picture has it, all black, not eased as an
--     * opening band. Eased, a strip of the forest showed across the screen
--     * for the fade's last frame; drawn as the circle last drawn instead,
--     * the circle stood still at its end rather than closing, 2026-11-01.) */
--    if (kind == 2 && sCircleDrawnValid &&
--        (int32_t)(__atomic_load_n(&sVBlanks, __ATOMIC_RELAXED) - sCircleDrawnAt) <= 60) {
--        draw_band(pic, sx, sy, info->gpuCircleY, info->gpuCircleR, info->gpuCircleX, rgba);
++
 +/* (draw_screen, 5d) An H-blank effect's windows left out of the picture
 + * (ComposeLayers.gpuSpansOn): the backdrop over each line where they show
 + * nothing, in front of the layers, on the lines its 3D is drawn with (the
@@ -7342,66 +7527,40 @@ index 7bf3559281..bae4f7ccb7 100644
 +    int side, y, end, k, vertices = 0;
 +
 +    if (gpuCmdBufSize - gpuCmdBufOffset < 1024u) {
-         return;
--    } else {
--        uint32_t seqB, stampB;
--        int ka = scene != NULL ? circle_of(scene->swap_seq, scene->stamp, &ax, &ay, &ar, &noted) : 0;
--        int before = scene != NULL && frame_before(scene, &seqB, &stampB);
--        int kb = before ? circle_of(seqB, stampB, &bx, &by, &br, &noted) : 0;
++        return;
 +    }
 +    for (side = 0; side < 2; side++) {
 +        for (y = 0; y < DS_H; y = end) {
 +            /* (the edge's screen pixels: whole ones, as the slices move) */
 +            float e = side == 0 ? floorf(sl->lo[y] * sx + 0.5f) : floorf(sl->hi[y] * sx + 0.5f);
 +            float x0 = side == 0 ? pic->x0 : pic->x0 + e, x1 = side == 0 ? pic->x0 + e : pic->x1, y0, y1;
- 
--        /* (a band's picture is drawn whole: the frame noted with no band,
--         * the window off as the band ends, it's the picture as it is. Else,
--         * the 2D's drawer still on the last band's picture, the band stood
--         * at its last noted lines till the next picture: the outside framed
--         * in black for a sixth of a second after the door's band opened,
--         * then the frame gone at once, a video of 2026-10-31) */
--        if (info->gpuCircle == 2 && ka != 2 && scene != NULL && frame_noted(scene->swap_seq, scene->stamp)) {
--            /* (a band just drawn going on to the whole picture, its last
--             * steps eased as the rest: the game's own went 40 lines at
--             * once each side) */
--            int rowsAll = (int)((pic->y1 - pic->y0) / sy + 0.5f);
--            u32 now = __atomic_load_n(&sVBlanks, __ATOMIC_RELAXED);
--            int recent = sBand.on && (int32_t)(now - sBand.vblank) <= 30;
++
 +            if (sl->hi[y] <= sl->lo[y]) {
 +                x0 = pic->x0;   /* (nothing shown: the whole line, once) */
 +                x1 = side == 0 ? pic->x1 : pic->x0;
-+            }
+             }
+-        } else if (kb == 3) {
+-            ty = by, tr = br;
+-            *left = bx & 0xFFFF, *right = (int)((unsigned)bx >> 16);
+-        } else if (sBgBand.on && (int32_t)(sDrawTarget - sBgBand.vblank) <= 30 && sBgBand.r - sBgBand.y < (float)(tr - ty) &&
+-                   frame_band_kind(scene->swap_seq, scene->stamp) == 0) {
+-            /* (the frame noted with no band, the cut-in over, and the
+-             * picture older, its band wider than the one last drawn (the
+-             * 2D's drawer behind in a heavy scene: Route 215's top, in the
+-             * rain; the sprites handed over alone keep the picture's
+-             * lines): none of it, closed where it was closing. Else the
+-             * cut-in opened all the way again for its last frames,
+-             * 2026-11-05) */
+-            int mid = (int)((sBgBand.y + sBgBand.r) * 0.5f + 0.5f);
 +            for (end = y + 1; end < DS_H; end++) {
 +                int emptyY = sl->hi[y] <= sl->lo[y], emptyE = sl->hi[end] <= sl->lo[end];
  
--            if (recent && !band_open()) {
--                /* (over, and opened all the way; but for a wipe from one
--                 * side, whose last step is halfway in an in-between frame
--                 * as the others are) */
--                if (kb == 2 && bx != 0 && by < br) {
--                    draw_band(pic, sx, sy, by, br,
--                              band_columns_halfway(0, 0, bx, 0, (int)((pic->x1 - pic->x0) / sx + 0.5f)), rgba);
+-            ty = tr = mid;
 +                if (emptyY != emptyE ||
 +                    (!emptyY && (side == 0 ? sl->lo[end] != sl->lo[y] : sl->hi[end] != sl->hi[y]))) {
 +                    break;
-                 }
--                return;
-             }
--            if (!recent) {
--                /* (no band drawn lately, none in the frame before: a band
--                 * starting, its picture here before a note of it (the
--                 * lines noted late): as the picture has it, rather than
--                 * the whole picture at once; its columns too, the gate's
--                 * wipe's first step) */
--                if (info->gpuCircleX != 0 && frame_black(scene->swap_seq, scene->stamp)) {
--                    /* (the frame black, the picture ahead of it with the
--                     * wipe's first step: none of it shown yet, black; not
--                     * its columns at the picture's brightness, then
--                     * halfway back in the in-between frame after. As it
--                     * is, the band's state left alone: not a band of lines
--                     * opening from the middle) */
--                    int mid = (info->gpuCircleY + info->gpuCircleR) / 2;
++                }
++            }
 +            if (x1 <= x0) {
 +                continue;
 +            }
@@ -7416,56 +7575,13 @@ index 7bf3559281..bae4f7ccb7 100644
 +            }
 +            if (sConfig.flipV) {
 +                float t = y0;
- 
--                    draw_band(pic, sx, sy, mid, mid, 0, rgba_of(0, 255));
--                    return;
--                }
--                ka = 2;
--                kb = 0;
--                ax = info->gpuCircleX;
--                ay = info->gpuCircleY;
--                ar = info->gpuCircleR;
--            } else {
--                /* (its columns too: from the frame before's, where that had
--                 * the band, to all of them; the gate's wipe's last step) */
--                bx = kb == 2 ? bx : 0;
--                ka = kb = 2;
--                ax = 0;
--                ay = by = 0;
--                ar = br = rowsAll;
++
 +                y0 = pic->y0 + pic->y1 - y1;
 +                y1 = pic->y0 + pic->y1 - t;
-             }
--        }
--        if (ka == info->gpuCircle) {
--            x = ax, y = ay, r = ar;
--            if (kb == info->gpuCircle && kind == 2 && ((ax != 0 && ay < ar) || (bx != 0 && by < br))) {
--                /* (a band of columns, the gate's wipe: on every line, so
--                 * its lines the one with columns'; an empty band before
--                 * it (the screen black as the wipe starts) as none of its
--                 * columns, not the lines in the middle opening) */
--                x = band_columns_halfway(ax, ay >= ar, bx, by >= br, (int)((pic->x1 - pic->x0) / sx + 0.5f));
--                y = ax != 0 && ay < ar ? ay : by;
--                r = ax != 0 && ay < ar ? ar : br;
--            } else if (kb == info->gpuCircle) {
--                x = (bx + ax) / 2, y = (by + ay) / 2, r = (br + ar) / 2;
--            } else if (kind == 2 && kb == 0 && before && ax != 0 && ay < ar && frame_black(seqB, stampB)) {
--                /* (the frame before no band but black, its brightness:
--                 * the gate's wipe starting, its first step's window on
--                 * with the screen still black. As an empty band before it:
--                 * its first step halfway too, not its columns at once) */
--                x = band_columns_halfway(ax, 0, 0, 1, (int)((pic->x1 - pic->x0) / sx + 0.5f));
++            }
 +            if (y1 <= y0) {
 +                continue;
-             }
--            sLastCircle = ka, sLastCircleX = ax, sLastCircleY = ay, sLastCircleR = ar;
--        } else if (kb == info->gpuCircle) {
--            x = bx, y = by, r = br;
--        } else if (sLastCircle == info->gpuCircle && (kind != 2 || (sLastCircleX == 0 && info->gpuCircleX == 0))) {
--            /* (a band's: of lines only; one of columns, the gate's wipe,
--             * as the picture has it: not one kept from before, a wipe the
--             * other way, nor for a building's door) */
--            x = sLastCircleX, y = sLastCircleY, r = sLastCircleR;
++            }
 +            for (k = 0; k < 6; k++) {
 +                NitroGx3dGpuVertex *v = &sQuads[sQuadVertices + vertices + k];
 +
@@ -7481,8 +7597,27 @@ index 7bf3559281..bae4f7ccb7 100644
 +                v->uv[1] = 0.0f;
 +            }
 +            vertices += 6;
-+        }
-+    }
+         }
+     }
+-    /* (closing, then held: the cut-in's band stops 16 lines tall and the
+-     * game keeps it so 4 steps, its rings then the backdrop alone, before
+-     * it goes; after the steady close it looked like a stop, a video of
+-     * 2026-11-01. Held after closing, it goes on closing at its last
+-     * speed, never opening again while the game holds it; moved, it's as
+-     * the game has it) */
+-    frames = (int32_t)(sDrawTarget - sBgBand.vblank);
+-    if (!sBgBand.on || frames > 30 || frames < -30) {
+-        sBgBand.on = 1;
+-        sBgBand.y = (float)ty, sBgBand.r = (float)tr;
+-        sBgBand.vTop = sBgBand.vBottom = 0.0f;
+-        frames = 1;   /* (noted below) */
+-    } else if (frames > 0) {
+-        if (ty != sBgBand.wantY || tr != sBgBand.wantR) {
+-            sBgBand.vTop = (float)(ty - sBgBand.wantY) / (float)frames;
+-            sBgBand.vBottom = (float)(sBgBand.wantR - tr) / (float)frames;
+-            sBgBand.y = (float)ty, sBgBand.r = (float)tr;
+-        } else if (sBgBand.vTop > 0.0f || sBgBand.vBottom > 0.0f) {
+-            float mid = (sBgBand.y + sBgBand.r) * 0.5f;
 +    if (vertices > 0) {
 +        quad_combiner(0);
 +        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
@@ -7541,54 +7676,19 @@ index 7bf3559281..bae4f7ccb7 100644
 +            lines[n].y1 = (short)(y + 1);
 +            lines[n].scroll = sl->scroll[y];
 +            n++;
-         }
-     }
--    if (kind == 2) {
--        /* A band of lines (walking out of a building): the backdrop above
--         * and below it, its edges halfway in the in-between frames (the
--         * game's band 32 lines taller every other frame: 16 each frame),
--         * and opening, eased by the V-blank (band_ease). A band of columns
--         * (the gate's wipe) isn't: its lines, every line, as they are (and
--         * the band after it, the window off, not a band opening still). */
--        if (x != 0) {
--            sBand.on = 0;
--        }
--        band_ease(&y, &r, (int)((pic->y1 - pic->y0) / sy + 0.5f));
--        sBand.rgba = rgba;
--        draw_band(pic, sx, sy, y, r, x, rgba);
--        if (x != 0 || info->gpuCircleX != 0) {
--            sColsDrawn.valid = 1;
--            sColsDrawn.compose = sComposedFrames;
--            sColsDrawn.seq = scene != NULL ? scene->swap_seq : 0u;
--            sColsDrawn.stamp = scene != NULL ? scene->stamp : 0u;
--            sColsDrawn.seqBefore = scene != NULL ? scene->swap_seq_before : 0u;
--            sColsDrawn.stampBefore = scene != NULL ? scene->stamp_before : 0u;
--            sColsDrawn.y = y, sColsDrawn.r = r, sColsDrawn.x = x, sColsDrawn.rgba = rgba;
--        }
--        return;
++        }
++    }
 +    if (n < 2) {
 +        return 0;   /* (no runs: not an effect) */
-     }
--    if (sQuadVertices + 6 * CIRCLE_SEGMENTS > MAX_QUAD_VERTICES || gpuCmdBufSize - gpuCmdBufOffset < 1024u) {
--        return;
++    }
 +    if (scr != &sScreens[0] || scr->width > SLICE_TEX_H) {
 +        slices_why(1, n);
 +        return 0;
-     }
--    cx = pic->x0 + (float)x * sx;
--    cy = pic->y0 + (float)y * sy;
--    if (sConfig.flipV) {
--        cy = pic->y0 + pic->y1 - cy;
++    }
 +    if (base->x0 < -0.5f || base->x1 > W + 0.5f) {
 +        slices_why(3, n);
 +        return 0;
-     }
--    inner = (float)(r < 0 ? 0 : r) * sx;
--    outer = inner + 2000.0f;
--    for (i = 0; i < CIRCLE_SEGMENTS; i++) {
--        static const int corner[6] = { 0, 1, 2, 2, 1, 3 };   /* (inner a, outer a, inner b; inner b, outer a, outer b) */
--        float a0 = (float)i * (2.0f * 3.14159265f / CIRCLE_SEGMENTS), a1 = (float)(i + 1) * (2.0f * 3.14159265f / CIRCLE_SEGMENTS);
--        float px[4], py[4];
++    }
 +    if (view.part != PICA_DRAW_ALL) {
 +        slices_why(4, n);
 +        return 0;
@@ -7623,11 +7723,7 @@ index 7bf3559281..bae4f7ccb7 100644
 +         * between two, where the GPU's nearest could take either) */
 +        float dx = floorf(-lines[r].scroll * sx3 + 0.5f);
 +        float x0 = base->x0 + dx, x1 = base->x1 + dx, y0, y1;
- 
--        px[0] = cx + inner * cosf(a0), py[0] = cy + inner * sinf(a0) * (sy / sx);
--        px[1] = cx + outer * cosf(a0), py[1] = cy + outer * sinf(a0);
--        px[2] = cx + inner * cosf(a1), py[2] = cy + inner * sinf(a1) * (sy / sx);
--        px[3] = cx + outer * cosf(a1), py[3] = cy + outer * sinf(a1);
++
 +        y0 = lines[r].y0 == 0 ? 0.0f : (float)(u32)((float)(lines[r].y0 + top) * scale + 0.5f);
 +        y1 = lines[r].y1 >= DS_H ? (float)SCREEN_H : (float)(u32)((float)(lines[r].y1 + top) * scale + 0.5f);
 +        if (x0 < 0.0f) {
@@ -7642,38 +7738,20 @@ index 7bf3559281..bae4f7ccb7 100644
 +        if (x1 <= x0 || y1 <= y0) {
 +            continue;
 +        }
-         for (k = 0; k < 6; k++) {
--            NitroGx3dGpuVertex *v = &sQuads[sQuadVertices + i * 6 + k];
++        for (k = 0; k < 6; k++) {
 +            NitroGx3dGpuVertex *v = &sSliceVerts[sSliceVertices + vertices + k];
 +            float x = corner[k][0] ? x1 : x0, y = corner[k][1] ? y1 : y0;
- 
--            v->position[0] = px[corner[k]];
--            v->position[1] = py[corner[k]];
++
 +            v->position[0] = x;
 +            v->position[1] = y;
-             v->position[2] = 0.0f;
-             v->position[3] = 1.0f;
--            v->color[0] = (uint8_t)(rgba >> 24);
--            v->color[1] = (uint8_t)(rgba >> 16);
--            v->color[2] = (uint8_t)(rgba >> 8);
--            v->color[3] = (uint8_t)rgba;
--            v->uv[0] = 0.0f;
--            v->uv[1] = 0.0f;
++            v->position[2] = 0.0f;
++            v->position[3] = 1.0f;
 +            v->color[0] = v->color[1] = v->color[2] = v->color[3] = 255;
 +            v->uv[0] = ((float)SCREEN_H - y) / (float)SLICE_TEX_W;
 +            v->uv[1] = (W - (x - dx)) / (float)SLICE_TEX_H;
-         }
++        }
 +        vertices += 6;
-     }
--    quad_combiner(0);
--    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ZERO, GPU_ONE, GPU_ZERO);
--    NitroPort_PicaBindVertices(sQuads);
--    C3D_DrawArrays(GPU_TRIANGLES, sQuadVertices, 6 * CIRCLE_SEGMENTS);
--    sQuadVertices += 6 * CIRCLE_SEGMENTS;
--    {
--        sCircleDrawnValid = 1;
--        sCircleDrawnAt = __atomic_load_n(&sVBlanks, __ATOMIC_RELAXED);
--        sCircleDrawnX = x, sCircleDrawnY = y, sCircleDrawnR = r;
++    }
 +    /* 1. The 3D into the texture, unscrolled: the texture's depth/stencil
 +     * and colour filled first (the colour behind the 3D, or alpha 0), a
 +     * fill queued after what's drawn so far (the cut). */
@@ -7693,65 +7771,7 @@ index 7bf3559281..bae4f7ccb7 100644
 +        quad_combiner(0);
 +        C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_SRC_ALPHA, GPU_ONE_MINUS_SRC_ALPHA, GPU_ONE, GPU_ZERO);
 +        quad(base->x0, base->y0, base->x1, base->y1, -1.0f, 0, 0, 0, 0, rgba_of(rearColor, rearAlpha * 255u / 31u));
-     }
--    NitroPort_PicaProfileMark("the circle fade");
--}
--
--/* (draw_screen, 5) One BG in a band of lines (ComposeLayers.gpuCircle 3:
-- * the HM cut-in's band, BG3, opening and closing 5 to 13 lines each side a
-- * step, every other frame; drawn in the picture, it opened and closed 30
-- * times a second): the picture has it all over, alone in front of the 3D,
-- * and it's shown in the band's lines only, as the game had them in the
-- * frame the DS shows the scene in, halfway to that from the frame before
-- * in an in-between frame (as the picture has them where they aren't
-- * noted): its first line and the line after its last (*y, *r). */
--/* (bg_band_rows) The band as drawn: its lines (in fractions of a line),
-- * each edge's speed closing (lines a V-blank), the game's lines it was last
-- * drawn for, and the V-blank that frame shows at. */
--static struct {
--    int on, wantY, wantR;
--    float y, r, vTop, vBottom;
--    uint32_t vblank;
--} sBgBand;
--
--static void bg_band_rows(const ComposeLayers *info, const NitroGx3dScene *scene, int *y, int *r, int *left,
--                         int *right)
--{
--    int ax, ay, ar, bx, by, br, ka, kb, ty, tr;
--    uint32_t noted, seqB, stampB;
--    int32_t frames;
--
--    ty = info->gpuCircleY;
--    tr = info->gpuCircleR;
--    /* (its columns: the noted x's two halves, NitroPort_Render2DCircleNow;
--     * halfway too. The cut-in's stripe slides on from the right, 64 of the
--     * DS's columns a step, before it opens: in the picture, it went whole
--     * every step, the forest's fog the 2D's then, 2026-11-03) */
--    *left = info->gpuCircleX;
--    *right = info->gpuCircleRight;
--    if (scene != NULL) {
--        ka = circle_of(scene->swap_seq, scene->stamp, &ax, &ay, &ar, &noted);
--        kb = frame_before(scene, &seqB, &stampB) ? circle_of(seqB, stampB, &bx, &by, &br, &noted) : 0;
--        if (ka == 3) {
--            ty = ay, tr = ar;
--            *left = ax & 0xFFFF, *right = (int)((unsigned)ax >> 16);
--            if (kb == 3) {
--                ty = (by + ay) / 2, tr = (br + ar) / 2;
--                *left = ((bx & 0xFFFF) + *left) / 2, *right = ((int)((unsigned)bx >> 16) + *right) / 2;
--            }
--        } else if (kb == 3) {
--            ty = by, tr = br;
--            *left = bx & 0xFFFF, *right = (int)((unsigned)bx >> 16);
--        } else if (sBgBand.on && (int32_t)(sDrawTarget - sBgBand.vblank) <= 30 && sBgBand.r - sBgBand.y < (float)(tr - ty) &&
--                   frame_band_kind(scene->swap_seq, scene->stamp) == 0) {
--            /* (the frame noted with no band, the cut-in over, and the
--             * picture older, its band wider than the one last drawn (the
--             * 2D's drawer behind in a heavy scene: Route 215's top, in the
--             * rain; the sprites handed over alone keep the picture's
--             * lines): none of it, closed where it was closing. Else the
--             * cut-in opened all the way again for its last frames,
--             * 2026-11-05) */
--            int mid = (int)((sBgBand.y + sBgBand.r) * 0.5f + 0.5f);
++    }
 +    view.fb = tfb;
 +    for (dir = 0; dir < 4; dir++) {
 +        view.edgeFb[dir] = NULL;
@@ -7764,33 +7784,12 @@ index 7bf3559281..bae4f7ccb7 100644
 +    view.band = 0;
 +    {
 +        u32 before = gpuCmdBufSize - gpuCmdBufOffset;
- 
--            ty = tr = mid;
++
 +        NitroPort_PicaDrawScene(&view);
 +        /* (the whole scene's, as the first run's below) */
 +        if (before > gpuCmdBufSize - gpuCmdBufOffset) {
 +            sSceneWords = before - (gpuCmdBufSize - gpuCmdBufOffset);
-         }
--    }
--    /* (closing, then held: the cut-in's band stops 16 lines tall and the
--     * game keeps it so 4 steps, its rings then the backdrop alone, before
--     * it goes; after the steady close it looked like a stop, a video of
--     * 2026-11-01. Held after closing, it goes on closing at its last
--     * speed, never opening again while the game holds it; moved, it's as
--     * the game has it) */
--    frames = (int32_t)(sDrawTarget - sBgBand.vblank);
--    if (!sBgBand.on || frames > 30 || frames < -30) {
--        sBgBand.on = 1;
--        sBgBand.y = (float)ty, sBgBand.r = (float)tr;
--        sBgBand.vTop = sBgBand.vBottom = 0.0f;
--        frames = 1;   /* (noted below) */
--    } else if (frames > 0) {
--        if (ty != sBgBand.wantY || tr != sBgBand.wantR) {
--            sBgBand.vTop = (float)(ty - sBgBand.wantY) / (float)frames;
--            sBgBand.vBottom = (float)(sBgBand.wantR - tr) / (float)frames;
--            sBgBand.y = (float)ty, sBgBand.r = (float)tr;
--        } else if (sBgBand.vTop > 0.0f || sBgBand.vBottom > 0.0f) {
--            float mid = (sBgBand.y + sBgBand.r) * 0.5f;
++        }
 +    }
 +    NitroPort_PicaProfileMark("the 3D into the slices' texture");
 +    /* 2. The runs from it onto the screen (switching back writes the
@@ -8135,22 +8134,21 @@ index 7bf3559281..bae4f7ccb7 100644
 +                               const PicaRect *pic, float scale, int canvasW)
  {
 -    int y;
--
++    int texChanged = 0;
++    uint32_t seqB, stampB;
++    int isMid = (scene != NULL && frame_before(scene, &seqB, &stampB));
+ 
 -    for (y = 0; y < DS_H; y++) {
 -        out->scroll[y] = (float)scroll_signed(info->scroll3dLine[y] & 0x1FF);
 -        out->lo[y] = info->gpuSpansOn ? (float)info->spanLo[y] : 0.0f;
 -        out->hi[y] = info->gpuSpansOn ? (float)info->spanHi[y] : (float)DS_W;
-+    int texChanged = 0;
-+    uint32_t seqB, stampB;
-+    int isMid = (scene != NULL && frame_before(scene, &seqB, &stampB));
-+
 +    if (scr != &sScreens[0] || !sPlaceRibbonTexBuf || canvasW <= DS_W || info == NULL || info->displayOff ||
 +        !info->has3d || info->stretch || sMenuNow) {
 +        return;
 +    }
 +    if (!NitroPort_PlaceRibbonSnapshot(&sPlaceRibbonSnap, sPlaceRibbonSeq, &texChanged)) {
 +        return;
-     }
++    }
 +    if (texChanged) {
 +        NitroPort_Tile16(sPlaceRibbonSnap.pixels, NITRO_PLACE_RIBBON_TEX_W, NITRO_PLACE_RIBBON_TEX_H,
 +                         (uint16_t *)sPlaceRibbonTexBuf, NITRO_PLACE_RIBBON_TEX_W);
@@ -8171,7 +8169,7 @@ index 7bf3559281..bae4f7ccb7 100644
 +                           ? 0.5f * ((float)sPlaceRibbonSnap.prevBotOffY + (float)sPlaceRibbonSnap.botOffY)
 +                           : (float)sPlaceRibbonSnap.botOffY;
 +        draw_place_ribbon_wedge(pic, scale, canvasW, 1, 183.0f + botOff, 167.0f + botOff);
-+    }
+     }
 +    quad_combiner(1);
 +    C3D_AlphaBlend(GPU_BLEND_ADD, GPU_BLEND_ADD, GPU_ONE, GPU_ONE_MINUS_SRC_ALPHA,
 +                   GPU_ONE, GPU_ONE_MINUS_SRC_ALPHA);
@@ -9930,7 +9928,7 @@ index 7bf3559281..bae4f7ccb7 100644
      int has3d = info != NULL && !info->displayOff && info->has3d && scene != NULL;
      /* (the field at the DS's pixel size: a pixel a pixel, its rows all
       * drawn from, the DS's line 0 at row top) */
-@@ -4382,7 +9842,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4382,7 +9836,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
      C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
      C3D_StencilTest(false, GPU_ALWAYS, 0, 0xFF, 0xFF);
      C3D_AlphaTest(false, GPU_ALWAYS, 0);
@@ -9939,7 +9937,7 @@ index 7bf3559281..bae4f7ccb7 100644
      C3D_FogGasMode(GPU_NO_FOG, GPU_PLAIN_DENSITY, false);
      if (info == NULL || info->displayOff) {
          /* Nothing published yet, or the engine is off: black. */
-@@ -4390,6 +9850,17 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4390,6 +9844,17 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          quad(0, 0, (float)scr->width, SCREEN_H, 0.0f, 0, 0, 0, 0, 0x000000FFu);
          return;
      }
@@ -9957,7 +9955,7 @@ index 7bf3559281..bae4f7ccb7 100644
      /* The texture coordinates of the picture's corners: its top row is
       * texture row 0, at v = 1 (the PICA reads row height - 1 - t). */
      u1 = (float)(canvasW * set->texScale) / (float)scr->texW;
-@@ -4410,6 +9881,114 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4410,6 +9875,114 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          NitroPort_PicaProfileMark("the 2D");
          return;
      }
@@ -10072,7 +10070,7 @@ index 7bf3559281..bae4f7ccb7 100644
      /* Beside a picture narrower than the screen (the DS's width on the
       * upper screen without the wide setting): its backdrop colour. */
      if (pic.x0 > 0.5f) {
-@@ -4417,11 +9996,111 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4417,11 +9990,111 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          quad(0, 0, (float)scr->width, SCREEN_H, 0.0f, 0, 0, 0, 0, rgba_of((uint16_t)info->backdrop, 255));
      }
      /* 1. The picture behind the 3D (all one colour: the clear did it). */
@@ -10189,7 +10187,7 @@ index 7bf3559281..bae4f7ccb7 100644
      }
      if (scr == &sScreens[0]) {
          sSignShown = -1;   /* (the sign's BG, drawn below: step 5a) */
-@@ -4441,8 +10120,14 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4441,8 +10114,14 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
           * screen's height: 1.25 for the DS's 192 lines, 1 for the field's
           * 240 at the DS's pixel size) */
          float s3 = (float)SCREEN_H / (float)(scene->screen_height > DS_H ? scene->screen_height : DS_H);
@@ -10206,7 +10204,7 @@ index 7bf3559281..bae4f7ccb7 100644
              /* (a battle's start on the wider field: the whole screen, as
               * the stretched picture over it) */
              base.x0 = 0.0f;
-@@ -4469,6 +10154,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4469,6 +10148,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          }
          rect3d = base;
          NitroPort_PicaRearPlane(&rearColor, &rearAlpha);
@@ -10214,7 +10212,7 @@ index 7bf3559281..bae4f7ccb7 100644
          view.fb = fb;
          for (eyeDir = 0; eyeDir < 4; eyeDir++) {
              view.edgeFb[eyeDir] = edges ? (C3D_FrameBuf *)scr->edgeFb[eye][eyeDir] : NULL;
-@@ -4477,8 +10163,9 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4477,8 +10157,9 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          view.screenHeight = SCREEN_H;
          view.stereo = stereo;
          view.convergence = sConfig.convergence > 0.0f ? sConfig.convergence : sSceneConvergence;
@@ -10225,7 +10223,7 @@ index 7bf3559281..bae4f7ccb7 100644
          view.scissor = 0;
          view.band = 0;
          view.viewWidth = 0;
-@@ -4493,16 +10180,20 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4493,16 +10174,20 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          }
          sliced = info->scroll3dLines && !edges &&
                   draw_slices(scr, eye, set, &sLinesShown, &view, &pic, &base,
@@ -10248,7 +10246,7 @@ index 7bf3559281..bae4f7ccb7 100644
  
              rect3d.x0 = base.x0 - (float)runs[r].scroll * sx3;
              rect3d.x1 = base.x1 - (float)runs[r].scroll * sx3;
-@@ -4535,13 +10226,39 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4535,13 +10220,39 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
                  view.scissorRect[3] = (u32)scr->width * sx;
                  C3D_SetScissor(GPU_SCISSOR_NORMAL, view.scissorRect[0], view.scissorRect[1], view.scissorRect[2],
                                 view.scissorRect[3]);
@@ -10291,7 +10289,7 @@ index 7bf3559281..bae4f7ccb7 100644
              }
              /* 3. The polygons (their commands counted, the first run's). */
              view.rect = rect3d;
-@@ -4550,7 +10267,16 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4550,7 +10261,16 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
                  extern u32 gpuCmdBufSize, gpuCmdBufOffset;
                  u32 before = gpuCmdBufSize - gpuCmdBufOffset;
  
@@ -10309,7 +10307,7 @@ index 7bf3559281..bae4f7ccb7 100644
                  /* (the whole scene's: a run draws only its rows' triangles) */
                  if (!view.again && !view.band && view.part == PICA_DRAW_ALL &&
                      before > gpuCmdBufSize - gpuCmdBufOffset) {
-@@ -4573,26 +10299,45 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4573,26 +10293,45 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
                  tint_3d(info, &rows);
              }
          }
@@ -10359,7 +10357,7 @@ index 7bf3559281..bae4f7ccb7 100644
              tint_3d(info, &rect3d);   /* (draw_slices': over its quads) */
          }
          /* 4b. A BG drawn here, in front of the 3D and behind the rest (the
-@@ -4680,13 +10425,36 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4680,13 +10419,36 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
                  quad(bx0, by0, bx1, by1, 0.0f, 0, 0, 0, 0, rgba_of((uint16_t)info->gpuCircleColor, 255));
              }
          }
@@ -10397,7 +10395,7 @@ index 7bf3559281..bae4f7ccb7 100644
          if (!set->overEmpty && set->overTop < set->overBottom && bandR > bandY && bandRt > bandL) {
              /* (only the rows with anything in them; all of them flipped) */
              int first = sConfig.flipV ? 0 : set->overTop, bottom = sConfig.flipV ? rows : set->overBottom;
-@@ -4699,14 +10467,81 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4699,14 +10461,81 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
              float v0 = vTop + (vBottom - vTop) * (float)first / (float)rows;
              float v1 = vTop + (vBottom - vTop) * (float)bottom / (float)rows;
  
@@ -10484,7 +10482,7 @@ index 7bf3559281..bae4f7ccb7 100644
              }
          }
          /* 5d. An H-blank effect's windows (ComposeLayers.gpuSpansOn: a
-@@ -4720,7 +10555,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4720,7 +10549,7 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
          /* (a weather's sprites behind the place name sign: drawn under it,
           * as the DS has them; 5b) */
          if (info->gpuObjsUnderSign) {
@@ -10493,7 +10491,7 @@ index 7bf3559281..bae4f7ccb7 100644
          }
          /* 5a. A band of a BG drawn here, in front of the rest (the place
           * name sign: ComposeLayers.gpuSign), moved up by the BG's vertical
-@@ -4797,43 +10632,73 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
+@@ -4797,43 +10626,73 @@ static void draw_screen(Screen *scr, int eye, const LayerSet *set, const NitroGx
           * (gpuObjsUnderSign) before it, above, and behind the layer in
           * front of the 3D (gpuObjsUnder) before that layer, in 5. */
          if (!info->gpuObjsUnderSign) {
@@ -10511,13 +10509,13 @@ index 7bf3559281..bae4f7ccb7 100644
      if (info->gpuCircle == 0 && has3d) {
 -        draw_columns_tail(scene, &pic, scale, (pic.y1 - pic.y0) / (float)rows);
 +        draw_columns_tail(info, scene, &pic, scale, (pic.y1 - pic.y0) / (float)rows);
-+    }
+     }
 +    /* 5d. Smooth 60 FPS GPU battle selection cursor on the lower screen
 +     * (the picture under it copied out first: sLowerBase). */
 +    if (scr == &sScreens[1] && sLowerBaseWant) {
 +        NitroPort_PicaCut("the lower screen");
 +        GX_RequestDma((u32 *)fb->colorBuf, (u32 *)sLowerBase, sLowerBaseBytes);
-     }
++    }
 +    draw_battle_cursor(scr, info, &pic, scale);
 +    /* 5e. Lightweight VHS tape fast-forward overlay (edge tracking bands, VCR OSD). */
 +    draw_speed_effect_tape(scr, stereo);
@@ -10581,7 +10579,7 @@ index 7bf3559281..bae4f7ccb7 100644
          for (k = 0; k < 3; k++) {
              union {
                  float f;
-@@ -4841,59 +10706,141 @@ static float scene_convergence(const NitroGx3dScene *scene)
+@@ -4841,59 +10700,141 @@ static float scene_convergence(const NitroGx3dScene *scene)
              } w;
              int32_t bin;
  
@@ -10616,16 +10614,16 @@ index 7bf3559281..bae4f7ccb7 100644
 +
 +        if (c == 0u) {
 +            continue;
-         }
--        if (seen <= total - total / 20u - 1u && seen + hist[b] > total - total / 20u - 1u) {
--            hi = (uint32_t)b;
++        }
 +        if (seen <= loRank && seen + c > loRank) {
 +            loPos = (float)b + ((float)(loRank - seen) + 0.5f) / (float)c;
          }
--        seen += hist[b];
+-        if (seen <= total - total / 20u - 1u && seen + hist[b] > total - total / 20u - 1u) {
+-            hi = (uint32_t)b;
 +        if (seen <= hiRank && seen + c > hiRank) {
 +            hiPos = (float)b + ((float)(hiRank - seen) + 0.5f) / (float)c;
-+        }
+         }
+-        seen += hist[b];
 +        seen += c;
 +    }
 +    /* Exact inverse of bin = (w.u >> 18) - (127 << 5): w = (1 + mant/32) * 2^oct,
@@ -10750,7 +10748,7 @@ index 7bf3559281..bae4f7ccb7 100644
  }
  
  /* The newest set's publish order (0: none). */
-@@ -4919,7 +10866,7 @@ static uint32_t newest_seq(const Screen *scr)
+@@ -4919,7 +10860,7 @@ static uint32_t newest_seq(const Screen *scr)
   * write it). Under sSetLock. */
  static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d, int mid)
  {
@@ -10759,7 +10757,7 @@ index 7bf3559281..bae4f7ccb7 100644
      int i;
  
      for (i = 0; i < SETS; i++) {
-@@ -4931,6 +10878,9 @@ static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d
+@@ -4931,6 +10872,9 @@ static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d
          if (oldest == NULL || c->seq < oldest->seq) {
              oldest = c;
          }
@@ -10769,7 +10767,7 @@ index 7bf3559281..bae4f7ccb7 100644
          if (syncTo3d && scene != NULL && c->info.has3d &&
              (int32_t)(c->info.stamp - (scene->stamp + (mid ? 0u : 1u))) > 0) {
              continue;   /* newer 2D than this scene goes with */
-@@ -4939,6 +10889,15 @@ static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d
+@@ -4939,6 +10883,15 @@ static LayerSet *pick_set(Screen *scr, const NitroGx3dScene *scene, int syncTo3d
              best = c;
          }
      }
@@ -10785,7 +10783,7 @@ index 7bf3559281..bae4f7ccb7 100644
      if (best == NULL) {
          best = oldest;
      }
-@@ -4969,20 +10928,29 @@ static int free_lcd_buffer(const Screen *scr)
+@@ -4969,20 +10922,29 @@ static int free_lcd_buffer(const Screen *scr)
  
  /* The smooth 3D's framebuffer cleared (a memory fill, queued): the depth,
   * and the colour when the picture behind the 3D is all one colour. */
@@ -10821,7 +10819,7 @@ index 7bf3559281..bae4f7ccb7 100644
      }
  }
  
-@@ -4995,10 +10963,24 @@ static void smooth_size(int half)
+@@ -4995,10 +10957,24 @@ static void smooth_size(int half)
   * (queued after the drawing). */
  static void smooth_out(Screen *scr, int buf, int eye)
  {
@@ -10848,7 +10846,7 @@ index 7bf3559281..bae4f7ccb7 100644
  }
  
  /* The upper screen's format to itself: tiled, each 2x2 (2x1) averaged,
-@@ -5025,10 +11007,11 @@ static void smooth_down(Screen *scr, int eye, int edges)
+@@ -5025,10 +11001,11 @@ static void smooth_down(Screen *scr, int eye, int edges)
      C3D_FrameBuf *fb = (C3D_FrameBuf *)sSmoothFb;
      u32 *temp = (u32 *)fb->depthBuf;
      u32 dim = GX_BUFFER_DIM(SCREEN_H, TOP_W);
@@ -10863,7 +10861,7 @@ index 7bf3559281..bae4f7ccb7 100644
      GX_DisplayTransfer(temp, dim, (u32 *)scr->target[eye]->frameBuf.colorBuf, dim, SMOOTH_TILE_FLAGS);
      if (edges) {
          fill_edge_buffers(scr, sEdgeClearNow, sEdgeCopiesNow);
-@@ -5065,6 +11048,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5065,6 +11042,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      int s, drawn = 0, stereoNow, need[2] = { 0, 0 }, timed = 0, edges = 0, lcdBuf[2] = { -1, -1 }, top3d = 0;
      int edgesWanted = 0, smoothable = 0, drawnAs = DRAWN_PLAIN, smooth3d;
      int underCleared[2] = { 0, 0 };
@@ -10873,7 +10871,7 @@ index 7bf3559281..bae4f7ccb7 100644
      int menu[2] = { 0, 0 };            /* (the lower screen as the menu) */
      int has3dOf[2] = { 0, 0 };         /* (each screen's 3D, as decided: in the menu's panel too) */
      int keptBlack = 0;                 /* (the upper screen kept, but drawn again: black) */
-@@ -5086,6 +11072,20 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5086,6 +11066,20 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      if (!sReady) {
          return 0;
      }
@@ -10894,7 +10892,7 @@ index 7bf3559281..bae4f7ccb7 100644
      /* An in-between frame for the 2D's fades alone (mid 2: no in-between
       * scene, the scene's own 3D): once the scene's frame is noted, and
       * only if a fade, circle or band changed since the last scene shown;
-@@ -5141,10 +11141,52 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5141,18 +11135,65 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          sSeenAt = startVBlank;
          sSeenValid = 1;
      }
@@ -10947,7 +10945,21 @@ index 7bf3559281..bae4f7ccb7 100644
      LightLock_Lock(&sSetLock);
      LightLock_Lock(&sPresentLock);
      for (s = 0; s < 2; s++) {
-@@ -5270,15 +11312,71 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+         Screen *scr = &sScreens[s];
+         int screen3d = (s == 0) == (aOnTop != 0);   /* engine A's screen: the 3D's */
+-        LayerSet *set = pick_set(scr, scene, screen3d, mid);
++        LayerSet *set;
+         int has3d, newFrame3d;
+ 
++        if (!screen3d && scene != NULL && scene->dual_screen != NITRO_GX3D_DUAL_OFF &&
++            NitroPort_Gx3dDualScreen() != NITRO_GX3D_DUAL_OFF) {
++            continue;   /* (dual 3D: this LCD keeps its own last scene) */
++        }
++        set = pick_set(scr, scene, screen3d, mid);
+         if (set == NULL) {
+             continue;   /* nothing to show yet */
+         }
+@@ -5270,15 +11311,71 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
           * for a later frame, a battle's start's scenes left out as the same:
           * main_3ds.c) */
          newFrame3d = sceneSerial != scr->shownScene || (scene != NULL && scene->swap_seq != scr->shownSwap3d);
@@ -11028,7 +11040,7 @@ index 7bf3559281..bae4f7ccb7 100644
          /* (the last: a band opening, the scene shown already and nothing
           * of the screen's waiting for its V-blank, drawn again for the next
           * V-blank, its band on; queued after a frame still to show, it
-@@ -5291,17 +11389,23 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5291,17 +11388,23 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
           * by turns, an in-between frame left out for each new picture, 5
           * to 15 a second (a log of 2026-10-30: the people in Eterna
           * seemed to shake as the player walked). */
@@ -11059,7 +11071,7 @@ index 7bf3559281..bae4f7ccb7 100644
              sSceneWaitingSerial = sceneSerial;
          }
          /* An in-between scene whose V-blank has come (its scene's turn
-@@ -5342,9 +11446,107 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5342,9 +11445,107 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              top3d = has3d;
          }
      }
@@ -11167,7 +11179,7 @@ index 7bf3559281..bae4f7ccb7 100644
          return drawn;   /* (nothing drawn: why, if a frame was wanted) */
      }
      /* (when it will show, as far as known now: band_ease's time) */
-@@ -5358,43 +11560,95 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5358,43 +11559,95 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      }
      NitroPort_PicaTextureStats(&texBefore, &texels, &texTicksBefore);
      NitroPort_PicaDrawStats(&drawTicksBefore, &drawCallsBefore);
@@ -11290,7 +11302,7 @@ index 7bf3559281..bae4f7ccb7 100644
      /* With the 3D slider up (each eye drawn: the outlines twice), only
       * with `edges3d on`. */
      /* (wanted with the slider up: for auto_outlines) */
-@@ -5403,24 +11657,130 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5403,24 +11656,130 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          edges = 0;
      }
      /* The smooth 3D (sSmoothFb): on the upper screen when the 3D is
@@ -11427,7 +11439,7 @@ index 7bf3559281..bae4f7ccb7 100644
      /* The left and right edge buffers copied from the screen's own
       * (NitroPort_PicaEdgeCopies): its stencil then the rear plane's ID where
       * nothing is drawn, as theirs. */
-@@ -5432,15 +11792,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5432,15 +11791,15 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      for (s = 0; s < 2; s++) {
          int eye, screen3d = (s == 0) == (aOnTop != 0);
  
@@ -11446,7 +11458,7 @@ index 7bf3559281..bae4f7ccb7 100644
              smooth_clear(sets[s], underCleared[s]);
              if (sSmoothSplit) {
                  /* (the screen's own framebuffers (an eye each): their
-@@ -5455,19 +11815,33 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5455,19 +11814,33 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
              continue;
          }
@@ -11484,7 +11496,7 @@ index 7bf3559281..bae4f7ccb7 100644
      for (s = 0; s < 2; s++) {
          Screen *scr = &sScreens[s];
          int screen3d = (s == 0) == (aOnTop != 0);
-@@ -5476,17 +11850,24 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5476,17 +11849,24 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          if (!need[s]) {
              continue;
          }
@@ -11514,7 +11526,7 @@ index 7bf3559281..bae4f7ccb7 100644
                      smooth_out(scr, lcdBuf[s], 0);
                  }
                  smooth_clear(sets[s], underCleared[s]);
-@@ -5496,9 +11877,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5496,9 +11876,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  prof_split("the left eye's end", 1);
                  fill_edge_buffers(scr, edgeClear, copies);
              }
@@ -11526,7 +11538,7 @@ index 7bf3559281..bae4f7ccb7 100644
          } else {
              sMenuNow = menu[s];
              sMenu3dNow = has3dOf[s];
-@@ -5506,13 +11887,29 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5506,13 +11886,29 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              if (!(s == 1 && menu[s] && sMenuPanel != NITRO_LOWERMENU_PANEL_MAP)) {
                  sPanelRunCount = s == 1 ? 0 : sPanelRunCount;   /* (as usual) */
              }
@@ -11557,7 +11569,7 @@ index 7bf3559281..bae4f7ccb7 100644
          __atomic_store_n(&scr->shownMenu, menu[s], __ATOMIC_RELEASE);
          scr->shownMenuSerial = menuSerial;
          scr->shownMapSerial = s == 1 && menu[s] && sMenuPanel == NITRO_LOWERMENU_PANEL_MAP ? sMapTexSerial : mapSerial;
-@@ -5534,10 +11931,38 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5534,10 +11930,38 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
          }
          scr->shownSlider = slider;
@@ -11598,7 +11610,7 @@ index 7bf3559281..bae4f7ccb7 100644
      if (sSliceVertices > 0) {
          GSPGPU_FlushDataCache(sSliceVerts, (u32)(sSliceVertices * sizeof(NitroGx3dGpuVertex)));
      }
-@@ -5554,8 +11979,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5554,8 +11978,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              if (!(drawn & (1 << s))) {
                  continue;
              }
@@ -11617,7 +11629,7 @@ index 7bf3559281..bae4f7ccb7 100644
                      if (!stereoNow || eye == 1) {
                          smooth_out(scr, lcdBuf[s], eye);   /* (the left eye's went after it was drawn) */
                      }
-@@ -5563,7 +11997,7 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5563,7 +11996,7 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  }
                  GX_DisplayTransfer((u32 *)scr->target[eye]->frameBuf.colorBuf, GX_BUFFER_DIM(SCREEN_H, scr->width),
                                     (u32 *)scr->lcd[lcdBuf[s]][eye], GX_BUFFER_DIM(SCREEN_H, scr->width),
@@ -11626,7 +11638,7 @@ index 7bf3559281..bae4f7ccb7 100644
              }
          }
          gpuStart = svcGetSystemTick();
-@@ -5575,11 +12009,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5575,11 +12008,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          sFlightQueue = sGxRecording;
          sFlightMark = mark;
          sFlightStereo = stereoNow;
@@ -11644,7 +11656,7 @@ index 7bf3559281..bae4f7ccb7 100644
          sFlightEdgesWanted = edgesWanted;
          sFlightEdges = edges;
          if (stereoNow && edges) {
-@@ -5641,26 +12080,39 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5641,26 +12079,39 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
      NitroPort_PicaDrawStats(&drawTicksAfter, &drawCallsAfter);
      {
          /* A frame that took the display thread more than two V-blanks:
@@ -11694,7 +11706,7 @@ index 7bf3559281..bae4f7ccb7 100644
          Screen *scr = &sScreens[s];
          int screen3d = (s == 0) == (aOnTop != 0);
          u32 target = vblanks + 1u;
-@@ -5669,18 +12121,87 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5669,18 +12120,87 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          if (!(drawn & (1 << s))) {
              continue;
          }
@@ -11786,7 +11798,7 @@ index 7bf3559281..bae4f7ccb7 100644
                  /* Late: it would show at its scene's V-blank (or after),
                   * and be skipped for it: a step of 30 a second. More lag
                   * from now on, as for a late scene (the scene itself, a
-@@ -5690,56 +12211,76 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5690,56 +12210,76 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              }
              sMidFrames++;
              sMidBefore = 1;
@@ -11885,7 +11897,7 @@ index 7bf3559281..bae4f7ccb7 100644
                      sHitchFrame = sFrames;
                      sHitchQuiet = 0;
                  } else {
-@@ -5748,14 +12289,24 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5748,14 +12288,24 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
              } else {
                  /* Lowered after a long while of frames with a V-blank to
                   * spare, in a row (one without resets the count); with an
@@ -11914,7 +11926,7 @@ index 7bf3559281..bae4f7ccb7 100644
                      sLag--;
                      sOnTime = 0;
                      sLoweredRecently = 1;
-@@ -5763,6 +12314,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5763,6 +12313,17 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
                  }
                  target = slack > 6 ? vblanks + 1u + 6u : wanted;   /* (a stamp from before a pause) */
              }
@@ -11932,7 +11944,7 @@ index 7bf3559281..bae4f7ccb7 100644
          }
          if (scr->npending >= PENDING_MAX) {
              /* (can't happen: a free buffer was found above) */
-@@ -5773,8 +12335,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+@@ -5773,8 +12334,16 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
          p = &scr->pending[scr->npending++];
          p->buf = lcdBuf[s];
          p->target = target;
@@ -11950,7 +11962,7 @@ index 7bf3559281..bae4f7ccb7 100644
      }
      LightLock_Unlock(&sPresentLock);
      return drawn;
-@@ -5800,4 +12370,39 @@ void NitroPort_ComposeStats(ComposeStats *stats)
+@@ -5800,4 +12369,39 @@ void NitroPort_ComposeStats(ComposeStats *stats)
      stats->midFrames = sMidFrames;
      stats->midLate = sMidLate;
  }

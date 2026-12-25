@@ -1,5 +1,5 @@
 diff --git a/port/nitro/include/nitro_port_wide.h b/port/nitro/include/nitro_port_wide.h
-index 0f39ea0c42..e2ea9c32cd 100644
+index 0f39ea0c42..4468acdac3 100644
 --- a/port/nitro/include/nitro_port_wide.h
 +++ b/port/nitro/include/nitro_port_wide.h
 @@ -27,6 +27,33 @@ extern "C" {
@@ -145,7 +145,7 @@ index 0f39ea0c42..e2ea9c32cd 100644
  /* (BW2: src/ov148, src/ov149) The encounter effects draw a capture of the
   * screen as a 3D texture. On the wider field the capture's 256 columns hold
   * the whole wider view (the 3D's clip x scaled to fit it,
-@@ -308,9 +379,119 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split);
+@@ -308,9 +379,115 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split);
  
  /* (port_overlay.c) Whether the overlay of that name is loaded. */
  int NitroPort_OverlayLoadedNamed(const char *name);
@@ -222,10 +222,6 @@ index 0f39ea0c42..e2ea9c32cd 100644
 +void NitroPort_SpeechBubbleClear(const void *window);
 +int NitroPort_SpeechBubbleGet(int engine, uint32_t dispcnt, NitroSpeechBubbleState *out);
 +
-+/* Dual-3D top-screen GPU capture bank (0..3 = VRAM A..D, -1 = inactive). */
-+void NitroPort_SetDual3DTopBank(int bank);
-+int NitroPort_Dual3DTopBank(void);
-+
 +/* Uniform 1:1 cinema-crop presentation for letterboxed 256x192 FMV movies
 + * (e.g. BW2 opening movie's 256x160 active band inside 16px top/bottom bars):
 + * zooms the canonical 256px width uniformly to fill 400x240 without stretching
@@ -278,7 +274,7 @@ index 5bc258f913..3fb438ca95 100644
   * <NitroPort_WidePictureName>.png, any size up to 320 x 192, transparent
   * where alpha < 128): its pixels (RGB555 | 0x8000, 0 transparent), only
 diff --git a/port/nitro/src/port_wide.c b/port/nitro/src/port_wide.c
-index ee3c416b8a..23b2fbb3bc 100644
+index ee3c416b8a..434e6caa5d 100644
 --- a/port/nitro/src/port_wide.c
 +++ b/port/nitro/src/port_wide.c
 @@ -8,7 +8,9 @@
@@ -345,8 +341,7 @@ index ee3c416b8a..23b2fbb3bc 100644
 +}
 +
 +int NitroPort_WideDialogueEnabled(const void *window)
- {
--    const uint8_t *w;
++{
 +    int enabled = 0;
 +
 +    if (256 + 2 * sWideExtra != NITRO_WIDE_DIALOGUE_CANVAS || !window) {
@@ -355,22 +350,17 @@ index ee3c416b8a..23b2fbb3bc 100644
 +    lock();
 +    for (int i = 0; i < sCount; i++) {
 +        const Tracked *t = &sTable[i];
- 
--    if (t->ghost) {
--        return t->overlays == NitroPort_OverlaySerial();
++
 +        if (t->window == window) {
 +            enabled = t->frame == 3 && t->left == 1 && t->width == 30 &&
 +                      t->height * 8 == NITRO_WIDE_DIALOGUE_HEIGHT;
 +            break;
 +        }
-     }
--    w = (const uint8_t *)t->window + sizeof(void *);
++    }
 +    unlock();
 +    return enabled;
 +}
- 
--    return w[0] == t->bgLayer && w[1] == t->left && w[2] == t->top && w[3] == t->width &&
--           w[4] == t->height;
++
 +void NitroPort_PublishWideDialogue(const void *window, const uint8_t *pixels, uint8_t palette, uint8_t background)
 +{
 +    lock();
@@ -422,7 +412,8 @@ index ee3c416b8a..23b2fbb3bc 100644
 +
 +void NitroPort_PublishWideSurface(const void *window, const uint8_t *pixels, int x0, int width, int height,
 +                                  uint8_t palette, uint8_t background)
-+{
+ {
+-    const uint8_t *w;
 +    if (!window || !pixels || x0 < 0 || width <= 0 || width > NITRO_WIDE_SURFACE_MAX_WIDTH || (width & 7) != 0 ||
 +        height <= 0 || height > NITRO_WIDE_SURFACE_MAX_HEIGHT || (height & 7) != 0 ||
 +        x0 + width > NITRO_WIDE_DIALOGUE_CANVAS) {
@@ -445,12 +436,15 @@ index ee3c416b8a..23b2fbb3bc 100644
 +    }
 +    unlock();
 +}
-+
+ 
+-    if (t->ghost) {
+-        return t->overlays == NitroPort_OverlaySerial();
 +void NitroPort_ClearWideSurface(const void *window)
 +{
 +    if (!window) {
 +        return;
-+    }
+     }
+-    w = (const uint8_t *)t->window + sizeof(void *);
 +    lock();
 +    int slot = surface_slot(window);
 +    if (slot >= 0) {
@@ -459,7 +453,9 @@ index ee3c416b8a..23b2fbb3bc 100644
 +    }
 +    unlock();
 +}
-+
+ 
+-    return w[0] == t->bgLayer && w[1] == t->left && w[2] == t->top && w[3] == t->width &&
+-           w[4] == t->height;
 +/* Windows are opaque identities. The shared BmpWindow constructor, geometry
 + * setters and destructor report their lifecycle under this registry's lock.
 + * Never inspect game memory from a drawing thread: a freed/reused window or
@@ -1050,7 +1046,7 @@ index ee3c416b8a..23b2fbb3bc 100644
          int laidOut;
  
          /* (not a screen laid out in parts while the battle's loaded: the
-@@ -723,3 +1159,551 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split)
+@@ -723,3 +1159,539 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split)
      }
      split->anchorWindows = 1;
  }
@@ -1386,18 +1382,6 @@ index ee3c416b8a..23b2fbb3bc 100644
 +    }
 +    unlock();
 +    return out->active != 0;
-+}
-+
-+static volatile int sDual3DTopBank = -1;
-+
-+void NitroPort_SetDual3DTopBank(int bank)
-+{
-+    __atomic_store_n(&sDual3DTopBank, (bank >= 0 && bank < 4) ? bank : -1, __ATOMIC_RELEASE);
-+}
-+
-+int NitroPort_Dual3DTopBank(void)
-+{
-+    return __atomic_load_n(&sDual3DTopBank, __ATOMIC_ACQUIRE);
 +}
 +
 +static volatile int sCinemaCropTop;

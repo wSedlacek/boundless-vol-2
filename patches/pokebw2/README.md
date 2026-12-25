@@ -16,7 +16,7 @@ cartridge-compatible saves remain intact).
    `src/gfl/`, `src/system/`, `src/pml/`, `src/app/name_input/`) — Core ARM9 runtime hooks
    (`NitroPort_VBlankWorkDone`, `NitroPort_GameFrameMainDone`), save-block `_Static_assert` ABI checks,
    `GFL_ArcToolKeepInMemory()` PakKeep pinning, `MultiCellSprite` atomic 1-VBlank/2-VBlank loading & round-robin VRAM
-   slot allocation, wide Dual-3D capture wiring, top-right wide `WmIcon`, default QWERTY Name Input keyboard (keeping
+   slot allocation, live wide Dual-3D (no capture), top-right wide `WmIcon`, default QWERTY Name Input keyboard (keeping
    Game Sync ID on `KEYBOARD_TYPE_UPPERCASE`), and upstream QoL/WFC bugfixes.
 3. **`0003-wide-layout-header-and-options-menu.patch`** (`include/port_wide_layout.h`, `src/app/config/`) — Shared
    widescreen layout macro header (`WIDE_LAYOUT`, `WIDE_SHOW`, `WIDE_MOVE`, `WIDE_FILL`, `WIDE_COPY`, `WIDE_OBJS`,
