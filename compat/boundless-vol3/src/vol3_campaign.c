@@ -397,9 +397,11 @@ bool vol3_can_travel(GameData *gd)
     return false;
 }
 
+extern bool vol3_partner_unlocked(void);
+
 bool vol3_prepare_partner(GameData *gd)
 {
-    if (!gd || !vol3_can_switch_trainer()) return false;
+    if (!gd || !vol3_partner_unlocked()) return false;
     const Vol3SaveState *st = vol3_save_get_state();
     if (st->header_flags & VOL3_HDR_FLAG_PARTNER) return true;
     if (!st->vault_mon_count && vol3_legacy_box_has_unclaimed_team()) {
@@ -426,7 +428,7 @@ bool vol3_prepare_partner(GameData *gd)
 
 static void vol3_switch_trainer_impl(GameSystem *gsys, bool redraw_now)
 {
-    if (!gsys || !vol3_can_switch_trainer()) return;
+    if (!gsys || !vol3_partner_unlocked()) return;
     GameData *gd = GSYS_GetGameData(gsys);
     if (!vol3_prepare_partner(gd)) return;
     Field *field = GSYS_GetField(gsys);
@@ -441,12 +443,13 @@ static void vol3_switch_trainer_impl(GameSystem *gsys, bool redraw_now)
 
 void vol3_switch_trainer(GameSystem *gsys)
 {
+    if (!gsys || !vol3_can_switch_trainer()) return;
     vol3_switch_trainer_impl(gsys, true);
 }
 
 void vol3_ensure_playing_character(GameSystem *gsys, bool want_hilbert)
 {
-    if (!gsys || !vol3_can_switch_trainer()) return;
+    if (!gsys || !vol3_partner_unlocked()) return;
     if (vol3_playing_hilbert() != want_hilbert) {
         vol3_switch_trainer_impl(gsys, true);
     }
@@ -454,7 +457,7 @@ void vol3_ensure_playing_character(GameSystem *gsys, bool want_hilbert)
 
 void vol3_ensure_playing_character_for_warp(GameSystem *gsys, bool want_hilbert)
 {
-    if (!gsys || !vol3_can_switch_trainer()) return;
+    if (!gsys || !vol3_partner_unlocked()) return;
     if (vol3_playing_hilbert() != want_hilbert) {
         vol3_switch_trainer_impl(gsys, false);
     }
@@ -554,6 +557,8 @@ static bool sRedSavePending;
 static bool sBadEndingErasePending;
 static bool sReturnToTitle;
 static u16 sSaveFailedZone; /* 0 unless the last ending save failed there */
+static u8 sFinalSaveRetries;
+static bool sTrueEndingSpawnPrepared;
 
 void vol3_campaign_red_defeated(void)
 {
@@ -575,6 +580,7 @@ static GameEventReturnCode final_save(GameEvent *event, u32 *state, void *data)
     (void)data;
     if (*state == 0) {
         /* Fade smoothly to black ONCE before saving so the scene never flashes back before Title Screen. */
+        sFinalSaveRetries = 0u;
         GFL_SoundBGMFadeOut(30);
         GameEvent_ChainNext(event, CallFieldMapEntranceOutTransitionDefault(
             gsys, GSYS_GetField(gsys), FIELD_TRANSITION_FADE_BLACK, 0));
@@ -583,8 +589,9 @@ static GameEventReturnCode final_save(GameEvent *event, u32 *state, void *data)
     }
     if (*state == 1) {
         GFL_SoundBGMStopImmediate();
-        if (vol3_save_get_campaign_stage() == VOL3_STAGE_TRUE_ENDING) {
+        if (vol3_save_get_campaign_stage() == VOL3_STAGE_TRUE_ENDING && !sTrueEndingSpawnPrepared) {
             vol3_prepare_true_ending_continue_spawn(gsys, gameData);
+            sTrueEndingSpawnPrepared = true;
         }
         GameData_StartSave(gameData);
         *state = 2;
@@ -603,7 +610,20 @@ static GameEventReturnCode final_save(GameEvent *event, u32 *state, void *data)
             }
         }
         if (result == SAVE_RESULT_NG) {
-            NitroPort_Log("[vol3] final_save failed (SAVE_RESULT_NG)\n");
+            if (sFinalSaveRetries < 3u) {
+                sFinalSaveRetries++;
+                NitroPort_Log("[vol3] final_save retry %u/3 on black\n", (unsigned)sFinalSaveRetries);
+                GameData_StartSave(gameData);
+                return GAMEEVENT_CONTINUE;
+            }
+            NitroPort_Log("[vol3] final_save failed after 3 retries (SAVE_RESULT_NG)\n");
+            if (sTrueEndingSpawnPrepared) {
+                sTrueEndingSpawnPrepared = false;
+                sReturnToTitle = true;
+                GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, GSYS_GetField(gsys)));
+                *state = 3;
+                return GAMEEVENT_CONTINUE;
+            }
             sRedSavePending = true;
             sSaveFailedZone = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
             GameEvent_ChainNext(event, CallFieldMapEntranceInTransition(
@@ -612,6 +632,7 @@ static GameEventReturnCode final_save(GameEvent *event, u32 *state, void *data)
             return GAMEEVENT_DONE;
         }
         if (result != SAVE_RESULT_OK) return GAMEEVENT_CONTINUE;
+        sTrueEndingSpawnPrepared = false;
         NitroPort_Log("[vol3] final_save complete on black -> closing field to Title Screen\n");
         sReturnToTitle = true;
         GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, GSYS_GetField(gsys)));
@@ -648,6 +669,11 @@ static GameEventReturnCode bad_ending_erase(GameEvent *event, u32 *state, void *
             save->errors = 0;
         }
         vol3_save_reset_all();
+        sRedSavePending = false;
+        sSaveFailedZone = 0u;
+        sFinalSaveRetries = 0u;
+        sTrueEndingSpawnPrepared = false;
+        vol3_close_time_map();
         NitroPort_Log("[vol3] Return #2 bad ending: entire 2 MiB save erased -> returning to Title Screen\n");
         sReturnToTitle = true;
         GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, GSYS_GetField(gsys)));
@@ -660,6 +686,8 @@ static GameEventReturnCode bad_ending_erase(GameEvent *event, u32 *state, void *
 void vol3_campaign_request_final_save(void)
 {
     sSaveFailedZone = 0;
+    sFinalSaveRetries = 0u;
+    sTrueEndingSpawnPrepared = false;
     sRedSavePending = true;
 }
 
@@ -1155,7 +1183,7 @@ void vol3_campaign_get_protagonist_name_u16(bool hilbert, u16 out_u16[8])
         if (live_is_hilbert && live != NULL && vol3_copy_u16_name_if_valid(GetPlayerName(live), out_u16)) {
             return;
         }
-        if ((st->header_flags & VOL3_HDR_FLAG_PARTNER) != 0u) {
+        if (!live_is_hilbert && (st->header_flags & VOL3_HDR_FLAG_PARTNER) != 0u) {
             PlayerInfo partner_copy;
             memcpy(&partner_copy, st->partner, sizeof(partner_copy));
             if (vol3_copy_u16_name_if_valid(GetPlayerName(&partner_copy), out_u16)) {
@@ -1172,7 +1200,7 @@ void vol3_campaign_get_protagonist_name_u16(bool hilbert, u16 out_u16[8])
     if (!live_is_hilbert && live != NULL && vol3_copy_u16_name_if_valid(GetPlayerName(live), out_u16)) {
         return;
     }
-    if ((st->header_flags & VOL3_HDR_FLAG_PARTNER) != 0u) {
+    if (live_is_hilbert && (st->header_flags & VOL3_HDR_FLAG_PARTNER) != 0u) {
         PlayerInfo partner_copy;
         memcpy(&partner_copy, st->partner, sizeof(partner_copy));
         if (vol3_copy_u16_name_if_valid(GetPlayerName(&partner_copy), out_u16)) {

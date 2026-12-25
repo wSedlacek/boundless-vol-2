@@ -170,7 +170,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
       zoneItem('zone-15502', 'Pinwheel Forest Inner (West)'),
       zoneItem('zone-154', 'Pinwheel Forest Outer'),
       bossItem({
-        tid: 1272,
+        tid: 1330,
         anchorId: 'v3-a3-boss-pinwheel-plasma',
         displayName: 'Pinwheel Neo Plasma Straggler',
         kicker: 'ACT III PROLOGUE · PINWHEEL FOREST',
@@ -388,7 +388,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     ],
     highlights: [
       'Defeating Morty restores HM03 Surf, opening Johto’s lakes and coastal shortcuts.',
-      'Morty’s Ghost roster combines Drifloon, Spell Tag Misdreavus, Phantump, and Lv 34 Mega Gengar (Gengarite; Challenge Mode adds Eviolite Yamask).',
+      'Morty’s Ghost roster combines Drifloon, Spell Tag Misdreavus, Mega Sableye (Sablenite), and Lv 34 Gengar (Challenge Mode adds Eviolite Yamask).',
     ],
     items: [
       stageItem({
@@ -440,8 +440,8 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         badgeName: 'Fog Badge',
         rewardText: 'Fog Badge · Restores HM03 Surf',
         storyDeck:
-          'Morty runs a fast Ghost quartet led by Drifloon, Misdreavus, Phantump, and Mega Gengar (Gengarite).',
-        tip: 'Fast Dark-type attackers and priority Shadow Sneak or Sucker Punch shut down Shadow Tag Mega Gengar before it traps and sweeps. Watch out for Yamask’s bulk on Challenge Mode.',
+          'Morty runs a tricky Ghost quartet led by Drifloon, Misdreavus, Mega Sableye (Sablenite), and Gengar.',
+        tip: 'Fairy-type attackers break Mega Sableye’s Magic Bounce wall cleanly, while fast Dark or Ground hits punish Gengar before it sweeps. Watch out for Yamask’s bulk on Challenge Mode.',
       }),
     ],
   },
@@ -574,7 +574,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     ],
     highlights: [
       'Beating Bugsy restores HM01 Cut so you can clear the saplings blocking Ilex Forest into Goldenrod.',
-      'Bugsy’s Bug-type roster hits hard with Araquanid, Yanmega, Heracross, Golisopod, and Mega Scizor (Scizorite; plus Leavanny on Challenge Mode).',
+      'Bugsy’s Bug-type roster hits hard with Araquanid, Yanmega, Heracross, Mega Golisopod (Golisopite), and Scizor (plus Leavanny on Challenge Mode).',
     ],
     items: [
       stageItem({
@@ -600,7 +600,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         body: 'Near Slowpoke Well you intercept a Neo Plasma defector transferring stolen tech to Team Rocket scouts, confirming both syndicates are converging on Johto.',
       }),
       bossItem({
-        tid: 1273,
+        tid: 1331,
         anchorId: 'v3-a3-boss-azalea-plasma',
         displayName: 'Azalea Neo Plasma Defector',
         kicker: 'ACT III STORY · AZALEA TOWN',
@@ -642,8 +642,8 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         badgeName: 'Hive Badge',
         rewardText: 'Hive Badge · Restores HM01 Cut',
         storyDeck:
-          'Bugsy commands a five-Pokémon Bug squad: Araquanid, Yanmega, Heracross, Golisopod, and Mega Scizor (Scizorite).',
-        tip: 'Flying, Rock, and Electric moves cover Araquanid, Yanmega, Heracross, and Golisopod, while Fire shuts down Mega Scizor’s Technician Bullet Punch.',
+          'Bugsy commands a five-Pokémon Bug squad: Araquanid, Yanmega, Heracross, Mega Golisopod (Golisopite), and Scizor.',
+        tip: 'Flying, Rock, and Electric moves cover Araquanid, Yanmega, Heracross, and Mega Golisopod, while Fire shuts down Scizor’s Technician Bullet Punch.',
       }),
     ],
   },
@@ -745,7 +745,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
       'Defeat Leader Pryce (Cap Lv 54) in Mahogany Gym for the Glacier Badge.',
     ],
     highlights: [
-      'Pryce fields a full six-Pokémon Snow team: Light Clay Abomasnow, Cetitan, Frosmoth, Mega Froslass (Froslassite), Weavile, and Mamoswine.',
+      'Pryce fields a full six-Pokémon Snow team: Mega Abomasnow (Abomasite), Cetitan, Frosmoth, Froslass, Weavile, and Mamoswine.',
       'Beating Pryce opens Route 44 and Ice Path toward Blackthorn City at Cap Lv 59.',
     ],
     items: [
@@ -817,8 +817,8 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         badgeName: 'Glacier Badge',
         rewardText: 'Glacier Badge',
         storyDeck:
-          'Pryce sets Aurora Veil snow pressure with Abomasnow, Cetitan, Frosmoth, Mega Froslass (Froslassite), Weavile, and Mamoswine.',
-        tip: 'Fire, Fighting, Steel, and Rock leads break through Aurora Veil quickly. Bring Brick Break or weather override if Challenge Mode’s Focus Sash Frosmoth and Froslass slow you down.',
+          'Pryce sets snow pressure with Mega Abomasnow (Abomasite), Cetitan, Frosmoth, Froslass, Weavile, and Mamoswine.',
+        tip: 'Fire, Fighting, Steel, and Rock leads break through Pryce’s snow core quickly. Bring weather override or priority if Mega Abomasnow and Focus Sash Frosmoth try to set up.',
       }),
     ],
   },
@@ -871,7 +871,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         body: 'Inside Ice Path 1F, Colress tracks the convergence pulse toward Blackthorn’s Dragon’s Den while a Neo Plasma Veteran tests your team.',
       }),
       bossItem({
-        tid: 1274,
+        tid: 1332,
         anchorId: 'v3-a3-boss-icepath-plasma',
         displayName: 'Ice Path Neo Plasma Veteran',
         kicker: 'ACT III STORY · ICE PATH 1F',
@@ -922,7 +922,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         gymAccent: '#334155',
         storyDeck:
           'Proton blocks Dragon’s Den with Weezing, Mega Houndoom (Houndoominite), Overqwil, Life Orb Honchkrow, and Crobat.',
-        tip: 'Electric, Rock, and Ground moves break Proton’s Poison/Flying core; pack priority for Focus Sash Houndoom.',
+        tip: 'Electric, Rock, and Ground moves break Proton’s Poison/Flying core; pack priority or a bulky Water or Rock check for Mega Houndoom.',
       }),
       stageItem({
         code: 'STAGE 9.2',
@@ -1133,6 +1133,16 @@ function scrubAct3Spread(root: HTMLElement): void {
   for (const el of root.querySelectorAll('.area-beat-stack,.wt-stage')) {
     el.remove();
   }
+  if (root.id === 'zone-427') {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.nodeValue?.includes('Snivy')) {
+        node.nodeValue = node.nodeValue
+          .replaceAll('Snivy / Tepig / Oshawott', 'Grookey / Fennekin / Popplio')
+          .replaceAll('Snivy, Tepig, or Oshawott', 'Grookey, Fennekin, or Popplio');
+      }
+    }
+  }
   for (const gift of root.querySelectorAll<HTMLElement>('article.gift-page')) {
     const id = gift.id || gift.dataset['choiceGroup'] || '';
     if (!ACT3_ALLOWED_GIFT_IDS.has(id)) {
@@ -1205,6 +1215,7 @@ function loadSourceSectionZones(sourceId: string): Promise<Record<string, string
   const req = fetch(`${BASE}${chunkUrl}`)
     .then(async (res) => {
       if (!res.ok) {
+        sourceZoneSpreadCache.delete(sourceId);
         return {};
       }
       const payload = (await res.json()) as CompiledChunkPayload;
@@ -1228,7 +1239,10 @@ function loadSourceSectionZones(sourceId: string): Promise<Record<string, string
       }
       return spreads;
     })
-    .catch(() => ({}));
+    .catch(() => {
+      sourceZoneSpreadCache.delete(sourceId);
+      return {};
+    });
   sourceZoneSpreadCache.set(sourceId, req);
   return req;
 }
@@ -1243,6 +1257,9 @@ export function loadAct3ZoneChunk(chapterId: string): Promise<Record<string, str
     const merged: Record<string, string> = {};
     for (const group of groups) {
       Object.assign(merged, group);
+    }
+    if (sources.length > 0 && Object.keys(merged).length === 0) {
+      act3ZoneChunkCache.delete(chapterId);
     }
     return merged;
   });

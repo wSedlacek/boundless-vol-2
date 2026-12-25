@@ -16,13 +16,10 @@ import { readGuideEngineSource } from './fixtures';
 describe('router: pathname routes', () => {
   test('chapter URLs preserve their edition and nested destinations', () => {
     for (const edition of ['vol2', 'vol3'] as const) {
-      const ids = [
-        'toc',
-        'boss-red',
-        'boss-shauntal',
-        'unova-backtracking',
-        ...Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)),
-      ];
+      const sharedChapters = Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)).filter(
+        (id) => edition !== 'vol3' || (id !== 'ch-11' && id !== 'ch-12'),
+      );
+      const ids = ['toc', 'boss-red', 'boss-shauntal', 'unova-backtracking', ...sharedChapters];
       if (edition === 'vol3') {
         ids.push(
           ...Array.from({ length: 9 }, (_, i) => 'v3-ch-' + (i + 1)),
@@ -65,13 +62,10 @@ describe('router: pathname routes', () => {
 
   test('chapter links round-trip with an explicit edition and an in-page target', () => {
     for (const volume of ['vol2', 'vol3']) {
-      const pages = [
-        'toc',
-        'unova-backtracking',
-        'boss-shauntal',
-        'boss-red',
-        ...Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)),
-      ];
+      const sharedPages = Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)).filter(
+        (id) => volume !== 'vol3' || (id !== 'ch-11' && id !== 'ch-12'),
+      );
+      const pages = ['toc', 'unova-backtracking', 'boss-shauntal', 'boss-red', ...sharedPages];
       if (volume === 'vol3') {
         pages.push(
           ...Array.from({ length: 8 }, (_, i) => 'bw1-' + (i + 1)),

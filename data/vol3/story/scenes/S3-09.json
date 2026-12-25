@@ -58,16 +58,14 @@
       "text": "N: Then this is goodbye on this\nside of the road, [HILBERT].[PAGE]Thank you, [ROSA], for leading us\nback together across the sea.[PAGE]Two years ago, I cornered you in\nAccumula Plaza and demanded you[SCROLL]pick one half of a broken world.[PAGE]Don't accept my question this\ntime. Show the boy I was that[SCROLL]neither half has to be erased.[PAGE]Take care of Unova for me...\nmy friend."
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ILEX_SHRINE_RETURN2_CONFIRM_TEXT",
-      "speaker": "colress",
       "text": "Send [HILBERT] back to Accumula?"
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ILEX_SHRINE_RETURN2_DEPART_TEXT",
-      "speaker": "colress",
-      "text": "Emerald light wraps the clearing\nin a hush.[PAGE]Celebi chimes once, carrying\n[HILBERT] two years back in time!"
+      "text": "Emerald light wraps the clearing\nin a hush.[PAGE]Celebi chimes once and carries\n[HILBERT] two years back in time!"
     },
     {
       "kind": "dialogue",
@@ -82,16 +80,14 @@
       "text": "N: Then this is goodbye on this\nside of the road, [HILBERT].[PAGE]Two years ago, I cornered you in\nAccumula Plaza and demanded you[SCROLL]pick one half of a broken world.[PAGE]Don't accept my question this\ntime. Show the boy I was that[SCROLL]neither half has to be erased.[PAGE]Take care of Unova for me...\nmy friend."
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ILEX_SHRINE_RETURN2_CONFIRM_HILBERT_TEXT",
-      "speaker": "colress",
       "text": "Step back to Accumula Town now?"
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ILEX_SHRINE_RETURN2_DEPART_HILBERT_TEXT",
-      "speaker": "colress",
-      "text": "Emerald light washes over the\nweathered shrine.[PAGE]Celebi chimes once, carrying you\nback two years to Accumula Town!"
+      "text": "Emerald light washes over the\nweathered shrine.[PAGE]Celebi chimes once and carries you\ntwo years back to Accumula Town!"
     }
   ]
 }

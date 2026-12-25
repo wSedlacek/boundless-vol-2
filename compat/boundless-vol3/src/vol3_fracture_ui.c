@@ -2,6 +2,7 @@
 
 #if !defined(BB2_HOST_TEST)
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "constants/arc.h"
@@ -30,15 +31,59 @@ static void NitroPort_Log(const char *fmt, ...) { (void)fmt; }
 
 #define FUI_W 400
 #define FUI_H 240
+#define FUI_FRAME_BYTES   ((size_t)(FUI_W * FUI_H) * sizeof(uint32_t))
+#define FUI_SHUTTER_BYTES ((size_t)(256u * 192u) * sizeof(uint32_t))
+#define FUI_HILBERT_BYTES ((size_t)(80u * 80u))
 
-/* Static buffers in New 3DS app .bss to keep DS HEAPID_USER untouched. */
-static uint32_t sFrameBuf[FUI_W * FUI_H];
-static uint32_t sBgBuf[FUI_W * FUI_H];
-static uint32_t sShutterBuf[256 * 192];
-static uint8_t  sHilbertIdx[80 * 80];
-static uint32_t sHilbertPal[16];
-static bool     sHilbertLoaded;
-static bool     sShutterLoaded;
+/* Transiently heap-allocated during active cutscenes to avoid pinning ~971 KiB in .bss. */
+static uint32_t *sFrameBuf;
+static uint32_t *sBgBuf;
+static uint32_t *sShutterBuf;
+static uint8_t  *sHilbertIdx;
+static uint32_t  sHilbertPal[16];
+static bool      sHilbertLoaded;
+static bool      sShutterLoaded;
+
+static void fui_free_buffers(void)
+{
+    free(sFrameBuf);   sFrameBuf = NULL;
+    free(sBgBuf);      sBgBuf = NULL;
+    free(sShutterBuf); sShutterBuf = NULL;
+    free(sHilbertIdx); sHilbertIdx = NULL;
+    sHilbertLoaded = false;
+    sShutterLoaded = false;
+}
+
+static bool fui_alloc_buffers(bool needBg, bool needShutter, bool needHilbert)
+{
+    fui_free_buffers();
+    sFrameBuf = (uint32_t *)malloc(FUI_FRAME_BYTES);
+    if (sFrameBuf == NULL) {
+        return false;
+    }
+    if (needBg) {
+        sBgBuf = (uint32_t *)malloc(FUI_FRAME_BYTES);
+        if (sBgBuf == NULL) {
+            fui_free_buffers();
+            return false;
+        }
+    }
+    if (needShutter) {
+        sShutterBuf = (uint32_t *)malloc(FUI_SHUTTER_BYTES);
+        if (sShutterBuf == NULL) {
+            fui_free_buffers();
+            return false;
+        }
+    }
+    if (needHilbert) {
+        sHilbertIdx = (uint8_t *)malloc(FUI_HILBERT_BYTES);
+        if (sHilbertIdx == NULL) {
+            fui_free_buffers();
+            return false;
+        }
+    }
+    return true;
+}
 
 static inline uint32_t fui_rgba(uint32_t r, uint32_t g, uint32_t b, uint32_t a)
 {
@@ -492,7 +537,7 @@ static void fui_apply_glitch_pass(uint32_t seed, int intensity)
 }
 
 /* ============================================================================
- * STAGE 1: PANELS 03-04 — POKEDEX OWNER-ID LOCKOUT CLOSE-UP
+ * STAGE 1: PANELS 03-04: POKEDEX OWNER LOCKOUT CLOSE-UP
  * ============================================================================ */
 
 typedef struct {
@@ -504,7 +549,7 @@ typedef struct {
 static void fui_render_lockout_frame(const FractureLockoutWork *w)
 {
     int f = w->frame;
-    memcpy(sFrameBuf, sBgBuf, sizeof(sFrameBuf));
+    memcpy(sFrameBuf, sBgBuf, FUI_FRAME_BYTES);
 
     /* Darken backdrop slightly & frame with authentic BW2 Pokedex crimson bezel. */
     fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(8, 12, 22, 130));
@@ -560,17 +605,17 @@ static void fui_render_lockout_frame(const FractureLockoutWork *w)
     fui_fill_rect(146, 66, 230, 1, fui_rgba(55, 130, 165, 220));
 
     char lineBuf[40];
-    memcpy(lineBuf, "REG. ID :  ", 12);
+    memcpy(lineBuf, "OWNER   :  ", 12);
     strncpy(lineBuf + 11, w->hilbertName, 16);
     lineBuf[27] = '\0';
     fui_draw_text(148, 76, lineBuf, fui_rgba(245, 250, 255, 255), fui_rgba(0, 0, 0, 220));
     fui_draw_text(148, 94, "ORIGIN  :  NUVEMA (2 YRS AGO)", fui_rgba(150, 188, 212, 255), fui_rgba(0, 0, 0, 220));
-    fui_draw_text(148, 112, "PC LINK :  ID MISMATCH", fui_rgba(255, 86, 94, 255), fui_rgba(0, 0, 0, 220));
+    fui_draw_text(148, 112, "PC LINK :  OWNER MISMATCH", fui_rgba(255, 86, 94, 255), fui_rgba(0, 0, 0, 220));
 
     /* Crimson ACCESS DENIED warning strip */
     fui_fill_rect(146, 132, 230, 24, fui_rgba(92, 16, 24, 245));
     fui_draw_rect_border(146, 132, 230, 24, 1, fui_rgba(240, 62, 72, 255));
-    fui_draw_text(177, 141, "ACCESS DENIED: VAULT SEALED", fui_rgba(255, 220, 222, 255), fui_rgba(30, 0, 0, 220));
+    fui_draw_text(177, 141, "ACCESS DENIED: BOXES LOCKED", fui_rgba(255, 220, 222, 255), fui_rgba(30, 0, 0, 220));
 
     /* Bottom Belt Capsules tray (6 Gen 5 Poke Balls locking one-by-one) */
     fui_fill_rect(14, 174, 372, 54, fui_rgba(10, 16, 26, 242));
@@ -612,7 +657,11 @@ static GameEventReturnCode vol3_fracture_lockout_cb(GameEvent *event, u32 *state
     if (*state == 0u) {
         memset(w, 0, sizeof(*w));
         fui_get_hilbert_name(w->hilbertName);
+        if (!fui_alloc_buffers(true, false, true)) {
+            return GAMEEVENT_DONE;
+        }
         if (!NitroPort_CutsceneOverlayBegin()) {
+            fui_free_buffers();
             return GAMEEVENT_DONE;
         }
         fui_load_pokedex_grid_bg();
@@ -637,6 +686,7 @@ static GameEventReturnCode vol3_fracture_lockout_cb(GameEvent *event, u32 *state
 
     if (w->frame >= 315) {
         NitroPort_CutsceneOverlayEnd();
+        fui_free_buffers();
         return GAMEEVENT_DONE;
     }
     return GAMEEVENT_CONTINUE;
@@ -648,7 +698,7 @@ GameEvent *vol3_fracture_ui_create_lockout_event(GameSystem *gsys)
 }
 
 /* ============================================================================
- * STAGE 2: PANEL 08 — IN-CAVERN DRAGON ROAR & ROUTE-AWARE BOLT / FLARE SURGE
+ * STAGE 2: PANEL 08: IN-CAVERN DRAGON ROAR & ROUTE-AWARE BOLT / FLARE SURGE
  * ============================================================================ */
 
 typedef struct {
@@ -679,7 +729,7 @@ static void fui_render_bolt(int x0, int y0, int x1, int y1, uint32_t seed, int t
 static void fui_render_dragon_surge_frame(const FractureDragonSurgeWork *w)
 {
     int f = w->frame;
-    memset(sFrameBuf, 0, sizeof(sFrameBuf));
+    memset(sFrameBuf, 0, FUI_FRAME_BYTES);
 
     /* Envelope: rapid ramp 0..14, roaring peak 14..78, smooth dissipate 78..119 */
     int env = 255;
@@ -758,7 +808,11 @@ static GameEventReturnCode vol3_fracture_dragon_surge_cb(GameEvent *event, u32 *
     if (*state == 0u) {
         memset(w, 0, sizeof(*w));
         w->isWhite2 = vol3_dragon_is_act2_white2();
+        if (!fui_alloc_buffers(false, false, false)) {
+            return GAMEEVENT_DONE;
+        }
         if (!NitroPort_CutsceneOverlayBegin()) {
+            fui_free_buffers();
             return GAMEEVENT_DONE;
         }
         /* Play route-accurate freed dragon roar + surge SFX! */
@@ -778,6 +832,7 @@ static GameEventReturnCode vol3_fracture_dragon_surge_cb(GameEvent *event, u32 *
 
     if (w->frame >= 120) {
         NitroPort_CutsceneOverlayEnd();
+        fui_free_buffers();
         return GAMEEVENT_DONE;
     }
     return GAMEEVENT_CONTINUE;
@@ -789,7 +844,7 @@ GameEvent *vol3_fracture_ui_create_dragon_surge_event(GameSystem *gsys)
 }
 
 /* ============================================================================
- * STAGE 3: PANEL 10 — SUBTLE DRIFTING EMERALD CELEBI LEAF & SPARKLES
+ * STAGE 3: PANEL 10: SUBTLE DRIFTING EMERALD CELEBI LEAF & SPARKLES
  * ============================================================================ */
 
 static volatile bool sCelebiLeafActive;
@@ -812,8 +867,7 @@ static const uint8_t sLeafSprite[10][10] = {
 static BOOL vol3_celebi_leaf_task(void *data)
 {
     (void)data;
-    if (!sCelebiLeafActive) {
-        NitroPort_CutsceneOverlayEnd();
+    if (!sCelebiLeafActive || sFrameBuf == NULL) {
         return TRUE;
     }
 
@@ -826,7 +880,7 @@ static BOOL vol3_celebi_leaf_task(void *data)
     int sway = (swayPhase < 0 ? -swayPhase : swayPhase) - 16;
     lx += sway / 2;
 
-    memset(sFrameBuf, 0, sizeof(sFrameBuf));
+    memset(sFrameBuf, 0, FUI_FRAME_BYTES);
 
     /* Draw 10x10 emerald leaf if on-screen */
     if (lx > -16 && lx < FUI_W + 16 && ly > -16 && ly < FUI_H + 16) {
@@ -865,13 +919,25 @@ void vol3_fracture_ui_start_celebi_leaf(GameSystem *gsys)
     if (field == NULL) {
         return;
     }
+    FieldTaskManager *mgr = Field_GetTaskManager(field);
+    if (mgr == NULL) {
+        return;
+    }
+    if (!fui_alloc_buffers(false, false, false)) {
+        return;
+    }
     if (!NitroPort_CutsceneOverlayBegin()) {
+        fui_free_buffers();
+        return;
+    }
+    FieldTask *task = FieldTask_Create(Field_GetHeapID(field), 4u, vol3_celebi_leaf_task);
+    if (task == NULL) {
+        NitroPort_CutsceneOverlayEnd();
+        fui_free_buffers();
         return;
     }
     sCelebiLeafFrame = 0;
     sCelebiLeafActive = true;
-    FieldTaskManager *mgr = Field_GetTaskManager(field);
-    FieldTask *task = FieldTask_Create(Field_GetHeapID(field), 4u, vol3_celebi_leaf_task);
     FieldTaskManager_AddTask(mgr, task, 0);
 }
 
@@ -882,10 +948,11 @@ void vol3_fracture_ui_stop_celebi_leaf(void)
     }
     sCelebiLeafActive = false;
     NitroPort_CutsceneOverlayEnd();
+    fui_free_buffers();
 }
 
 /* ============================================================================
- * STAGE 4: PANEL 11 — POKEDEX SHUTTER FRACTURE SNAP -> HARD POWER-CUT BLACK
+ * STAGE 4: PANEL 11: POKEDEX SHUTTER FRACTURE SNAP -> HARD POWER-CUT BLACK
  * ============================================================================ */
 
 typedef struct {
@@ -913,13 +980,13 @@ static void fui_render_snap_frame(const FractureSnapWork *w)
 
     /* Frames >= 152: INSTANT HARD POWER-CUT TO PURE PITCH BLACK (dead silence). */
     if (f >= 152) {
-        memset(sFrameBuf, 0, sizeof(sFrameBuf));
+        memset(sFrameBuf, 0, FUI_FRAME_BYTES);
         fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(0, 0, 0, 255));
         return;
     }
 
     /* Base: Real BW2 Red-Grid Pokedex backdrop + crimson bezel */
-    memcpy(sFrameBuf, sBgBuf, sizeof(sFrameBuf));
+    memcpy(sFrameBuf, sBgBuf, FUI_FRAME_BYTES);
     fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(32, 4, 8, 90));
     fui_draw_rect_border(4, 4, FUI_W - 8, FUI_H - 8, 3, fui_rgba(182, 24, 34, 255));
 
@@ -969,7 +1036,11 @@ static GameEventReturnCode vol3_fracture_snap_cb(GameEvent *event, u32 *state, v
     FractureSnapWork *w = (FractureSnapWork *)data;
     if (*state == 0u) {
         memset(w, 0, sizeof(*w));
+        if (!fui_alloc_buffers(true, true, false)) {
+            return GAMEEVENT_DONE;
+        }
         if (!NitroPort_CutsceneOverlayBegin()) {
+            fui_free_buffers();
             return GAMEEVENT_DONE;
         }
         fui_load_pokedex_grid_bg();
@@ -996,6 +1067,7 @@ static GameEventReturnCode vol3_fracture_snap_cb(GameEvent *event, u32 *state, v
 
     if (w->frame >= 210) {
         NitroPort_CutsceneOverlayEnd();
+        fui_free_buffers();
         return GAMEEVENT_DONE;
     }
     return GAMEEVENT_CONTINUE;

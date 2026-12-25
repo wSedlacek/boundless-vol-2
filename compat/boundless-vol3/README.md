@@ -12,9 +12,13 @@ Put new behavior in `src/vol3_*.c` and keep a patch to the hook that calls it. T
 | Patches | Area |
 | --- | --- |
 | `0001`, `0002` | Hooks the rest of Vol. III builds on: maps, scripts, trainers, menus, battle |
-| `0003`–`0005`, `0015` | Story: Aspertia's start, protagonist journeys, act endings, reunion |
+| `0003` to `0005`, `0015` | Story: Aspertia's start, protagonist journeys, act endings, reunion |
 | `0006`, `0008`, `0010`, `0014` | Act I presentation: capture demo, Xtransceiver calls, backdrops and beacons, route gates |
 | `0007`, `0013`, `0017` | Pokédex and Town Map: habitats, areas, regional habitats |
 | `0009`, `0011`, `0012`, `0016` | Act I systems: followers, hidden items and Nuzlocke areas, badge case, Celebi protection |
 | `0018` | Engine hooks for the Act I gym puzzles in `src/vol3_bw1_gyms.c` |
 | `0019` | Giant Chasm Ghetsis Mid-Battle Fracture, Vault #2, and Act I ideology work sync in `src/vol3_fracture.c` |
+| `0020` | Dragon branching (Act I Truth/Ideals and Act II Black 2/White 2 route) in `src/vol3_dragon_branch.c` |
+| `0021` | Dynamic 4-version Title Screen (Black 1, White 1, Black 2, White 2) |
+| `0022` | Act III HM lockdown and progressive Johto Badge HM restoration |
+| `0023` | Dynamic Black 2 / White 2 version-exclusive world, gimmick, and ending features |

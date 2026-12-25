@@ -61,13 +61,13 @@
       "kind": "dialogue",
       "key": "RADIO_TOWER_N_TEXT",
       "speaker": "n",
-      "text": "N: Colress just showed me his wave\nchart. He thinks we can't undo[SCROLL]Kyurem's lock from today.[PAGE]We would have to stop Ghetsis\ninside Giant Chasm before it blew.[PAGE]Passing through Azalea, Kurt told\nme about an old shrine deep in[SCROLL]Ilex Forest.[PAGE]People call its guardian the Voice\nof the Forest. Locals say it[SCROLL]answers a Trainer who lived that[SCROLL]moment, and the shrine has been[SCROLL]humming all week.[PAGE]If that legend holds, we need\n[HILBERT] with us. Colress traced[SCROLL]him east to Dragon's Den.[PAGE]I'll head toward Blackthorn ahead\nof you. Meet me at the shrine."
+      "text": "N: Colress showed me his wave\nchart. Breaking Ghetsis's lock[SCROLL]means stopping him before it blew.[PAGE]Back in Azalea, Kurt told me about\nan old shrine deep in Ilex Forest.[PAGE]Locals say its guardian answers a\nTrainer who lived that moment, and[SCROLL]Ilex Shrine has hummed all week.[PAGE]If that legend holds, we need\n[HILBERT] with us. Colress traced[SCROLL]him east to Dragon's Den.[PAGE]I'll head toward Blackthorn ahead\nof you. Meet me at Dragon's Den."
     },
     {
       "kind": "dialogue",
       "key": "RADIO_TOWER_COLRESS_CLUE_TEXT",
       "speaker": "colress",
-      "text": "Colress: Well now! Fancy meeting\nyou atop Goldenrod's transmitter.[PAGE]After Plasma's core ruptured at\nGiant Chasm, I followed Kyurem's[SCROLL]signal pulse across the sea.[PAGE]When Ghetsis overdrove my splicer,\nKyurem tried to force one single[SCROLL]Dragon Hero bond.[PAGE]It latched onto [HILBERT]'s old\nPokédex in your pocket, sealing[SCROLL]your entire team behind his name.[PAGE]Worse, the core already blew. You\ncannot undo it from today. You'd[SCROLL]have to stop Ghetsis inside Giant[SCROLL]Chasm before it fired![PAGE]Another Unova Trainer tracked this\nsame radio static up here, then[SCROLL]left east for Dragon's Den to ask[SCROLL]the elders.[PAGE]Earn Johto's eight Badges so Clair\ngrants you entry to the shrine."
+      "text": "Colress: Well now! Fancy meeting\nyou atop Goldenrod's transmitter.[PAGE]After Plasma's core ruptured at\nGiant Chasm, I followed Kyurem's[SCROLL]signal pulse across the sea.[PAGE]When Ghetsis overdrove my splicer,\nKyurem tried to force one single[SCROLL]Dragon Hero bond.[PAGE]It latched onto [HILBERT]'s old\nPokédex in your pocket, sealing[SCROLL]your entire team behind his name.[PAGE]Worse, the core already blew. You\ncannot undo it from today. You'd[SCROLL]have to stop Ghetsis inside Giant[SCROLL]Chasm before it fired![PAGE][HILBERT] tracked this same radio\nstatic up here, then headed east[SCROLL]to Dragon's Den to consult the[SCROLL]elders.[PAGE]Earn Johto's eight Badges so Clair\nopens Dragon's Den for you."
     },
     {
       "kind": "dialogue",

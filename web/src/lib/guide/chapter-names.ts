@@ -37,8 +37,6 @@ export const chapterNames = {
 
 const trilogyChapterNames: Readonly<Partial<Record<keyof typeof chapterNames, string>>> = {
   'ch-9': 'Giant Chasm & the Fracture',
-  'ch-11': 'Prologue & West Johto',
-  'ch-12': 'East Johto & Convergence',
   'boss-shauntal': 'Victory Road & the League',
 };
 
@@ -81,14 +79,14 @@ export function chapterChip(id: string, trilogy: boolean) {
     return 'Index';
   }
   if (trilogy && isPostgame(id)) {
-    return 'Postgame';
+    return 'Post Game';
   }
   return trilogy ? chapterAct(id) + '-' + number : 'Ch. ' + number;
 }
 
 export function chapterCaption(id: string, trilogy: boolean, level: string) {
   const number = chapterNumber(id);
-  const prefix = trilogy && isPostgame(id) ? 'Postgame' : trilogy ? 'Act ' + chapterAct(id) : '';
+  const prefix = trilogy && isPostgame(id) ? 'Post Game' : trilogy ? 'Act ' + chapterAct(id) : '';
   const heading = [prefix, number ? 'Ch. ' + number : '', chapterName(id, trilogy)].filter(Boolean).join(' · ');
   return level ? heading + ' (' + level.replace(/^Cap Lv /u, 'Cap ') + ')' : heading;
 }

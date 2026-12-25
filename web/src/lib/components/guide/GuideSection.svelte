@@ -14,9 +14,15 @@
   });
   const Loaded = $derived(section.actOne ? actOneChapter() : section.actThree ? actThreeChapter() : undefined);
 
+  const onLeave = () => visits++;
+
   function attachSection(node: HTMLElement) {
-    node.addEventListener('guideleave', () => visits++, { once: true });
-    return attachGuideSections(node, section.trilogy);
+    node.addEventListener('guideleave', onLeave, { once: true });
+    const dispose = attachGuideSections(node, section.trilogy);
+    return () => {
+      node.removeEventListener('guideleave', onLeave);
+      dispose();
+    };
   }
 </script>
 

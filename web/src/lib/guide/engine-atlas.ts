@@ -1440,7 +1440,11 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
     }
     return pins.map((pin) =>
       pin.ea === 'static-643-0'
-        ? { ...pin, ea: 'static-644-0', l: 'Static: Zekrom (Lv 66)', s: 'Dragonspiral Tower' }
+        ? {
+            ...pin,
+            l: 'Static: Reshiram (Lv 66) / Zekrom (Lv 66)',
+            s: 'Dragonspiral Tower · Counterpart Dragon',
+          }
         : pin,
     );
   }
@@ -1596,9 +1600,12 @@ export function createAtlasController(ctx: GuideEngineContext): AtlasController 
         if (p.k === 'static' && document.documentElement.dataset['edition'] === 'vol3') {
           const anchor = p.ea ?? '';
           const key = staticAnchorKey(anchor);
-          const isAct3View = Boolean(document.querySelector(`.v3-a3-zone-slot #zone-${zid}`));
+          const isAct3View = Boolean(
+            document.querySelector(`section[id^="v3-a3-"][data-page-active] .v3-a3-zone-slot #zone-${zid}`),
+          );
+          const isCounterpartDragon = String(zid) === '213' && anchor.includes('static-643-0');
           if (
-            firstJourneyEncounter(anchor) ||
+            (!isCounterpartDragon && firstJourneyEncounter(anchor)) ||
             isVol3SuppressedStatic(anchor) ||
             (isAct3View && key && VOL3_POSTGAME_JOHTO_STATIC_KEYS.has(key))
           ) {

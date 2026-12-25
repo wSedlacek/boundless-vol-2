@@ -14,6 +14,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.vol3.johto_trainers import (  # noqa: E402
+    CHALLENGE_PARTY_MAX_ID,
+    CHALLENGE_PARTY_MIN_ID,
+    LEGACY_BOSS_OVERRIDE_MAX_ID,
+    LEGACY_BOSS_OVERRIDE_MIN_ID,
     MEGA_STONE_MIN_ID,
     ORAN_BERRY_ID,
     SITRUS_BERRY_ID,
@@ -243,6 +247,83 @@ class TestJohtoOptionASpec(unittest.TestCase):
         johto_covered = (gym_ids | rival_ids | story_boss_ids | route_ids | excluded | postgame) & set(range(1000, 1272))
         self.assertEqual(johto_covered, set(range(1000, 1272)))
 
+    def test_trainer_and_challenge_ids_avoid_legacy_boss_bank_and_fit_native_range(self) -> None:
+        banned_legacy_bank = set(range(LEGACY_BOSS_OVERRIDE_MIN_ID, LEGACY_BOSS_OVERRIDE_MAX_ID + 1))
+        self.assertTrue(set(range(1272, 1327)) <= banned_legacy_bank)
+
+        all_written_tids: set[int] = set()
+        challenge_ids: list[int] = []
+        curated_by_id: dict[int, dict] = {}
+        for sec in ("gym_leaders", "rivals", "story_bosses"):
+            for entry in self.spec.get(sec, []):
+                tid = int(entry["id"])
+                curated_by_id[tid] = entry
+                self.assertNotIn(
+                    tid,
+                    banned_legacy_bank,
+                    f"{sec} trainer {tid} ({entry['name']}) collides with legacy boss override bank 1272..1329",
+                )
+                all_written_tids.add(tid)
+                if "challenge_party_id" in entry:
+                    ch_id = int(entry["challenge_party_id"])
+                    self.assertNotIn(
+                        ch_id,
+                        banned_legacy_bank,
+                        f"{sec} challenge_party_id {ch_id} ({entry['name']}) collides with legacy boss bank",
+                    )
+                    self.assertTrue(
+                        CHALLENGE_PARTY_MIN_ID <= ch_id <= CHALLENGE_PARTY_MAX_ID,
+                        f"{sec} challenge_party_id {ch_id} ({entry['name']}) outside native 871..999 range",
+                    )
+                    challenge_ids.append(ch_id)
+
+        for zone in self.spec["route_and_gym_zones"]:
+            for tid in zone["trainer_ids"]:
+                self.assertNotIn(int(tid), banned_legacy_bank)
+                all_written_tids.add(int(tid))
+
+        self.assertEqual(len(challenge_ids), len(set(challenge_ids)), "Duplicate challenge_party_id in Option A spec")
+        self.assertEqual(set(challenge_ids) & all_written_tids, set(), "challenge_party_id collides with regular trainer ID")
+
+        # Verify relocated story trainers (1330..1332) and Challenge party IDs (990..993)
+        self.assertTrue({1330, 1331, 1332} <= set(curated_by_id.keys()))
+        self.assertEqual(curated_by_id[1083]["challenge_party_id"], 990)
+        self.assertEqual(curated_by_id[1244]["challenge_party_id"], 991)
+        self.assertEqual(curated_by_id[1207]["challenge_party_id"], 992)
+        self.assertEqual(curated_by_id[1249]["challenge_party_id"], 993)
+
+    def test_johto_boss_mega_stones_zero_overlap_with_bw1_and_bw2(self) -> None:
+        ms = json.loads((ROOT / "data" / "vol3" / "mega_stones.json").read_text(encoding="utf-8"))
+        bw1_stones = {r["item_name"] for r in ms["bw1_boss_mega_rewards"]}
+        bw2_stones = set(ms["bw2_boss_mega_stones_reserved"])
+        johto_stones = set(ms["johto_boss_mega_stones_reserved"])
+        self.assertEqual(bw1_stones & bw2_stones, set())
+        self.assertEqual(bw1_stones & johto_stones, set())
+        self.assertEqual(bw2_stones & johto_stones, set())
+
+        used_stones: dict[int, set[str]] = {}
+        for sec in ("gym_leaders", "rivals", "story_bosses"):
+            for entry in self.spec.get(sec, []):
+                tid = int(entry["id"])
+                for pkey in ("pokemon", "challenge_pokemon"):
+                    for mon in entry.get(pkey, []):
+                        it = str(mon.get("item", ""))
+                        if it in (bw1_stones | bw2_stones | johto_stones) or (
+                            it.endswith(("ite", "ite X", "ite Y", "ite Z", "ite G"))
+                            and it not in ("Eviolite", "Black Augurite")
+                        ):
+                            self.assertNotIn(it, bw1_stones)
+                            self.assertNotIn(it, bw2_stones)
+                            self.assertIn(it, johto_stones)
+                            used_stones.setdefault(tid, set()).add(it)
+
+        self.assertEqual(used_stones[1153], {"Abomasite"})
+        self.assertEqual(used_stones[1070], {"Sablenite"})
+        self.assertEqual(used_stones[1108], {"Golisopite"})
+        self.assertEqual(used_stones[1249], {"Kangaskhanite"})
+        self.assertEqual(used_stones[1083], {"Feraligite"})
+        self.assertEqual(used_stones[1244], {"Feraligite"})
+
 
 class TestJohtoScalingMath(unittest.TestCase):
     def test_rescale_party_levels(self) -> None:
@@ -398,6 +479,30 @@ class TestJohtoScalingMath(unittest.TestCase):
         sp_l, _ = _downtier_high_bst_early_species(381, 0, 55, n016, sp_stats, 1201)
         self.assertNotEqual(sp_t, 642)
         self.assertNotEqual(sp_l, 381)
+
+        # Custom banned_species (e.g. Gen 6-9 Legendaries/Paradoxes) must be filtered by scale_route_trainer_binary
+        moves = [_make_move(0, 0), _make_move(1, 50), _make_move(2, 50)]
+        n018_files = [_make_learnset([(1, 1), (5, 2)]) for _ in range(1030)]
+        trd = bytearray(20)
+        trd[0] = 3
+        trd[3] = 1
+        trp = struct.pack("<BBHHHHHHHH", 200, (1 << 4), 75, 1020, 0, 0, 1, 2, 0, 0)
+        _, _, mons, _, deev = scale_route_trainer_binary(
+            bytes(trd),
+            trp,
+            target_min=48,
+            target_max=50,
+            split_cap=54,
+            pre_evo={},
+            n016=n016,
+            n018_files=n018_files,
+            moves_files=moves,
+            sp_stats=sp_stats,
+            tid_seed=999,
+            banned_species=frozenset({1020}),
+        )
+        self.assertEqual(deev, 1)
+        self.assertNotEqual(mons[0][0], 1020)
 
 
 if __name__ == "__main__":

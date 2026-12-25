@@ -10,14 +10,14 @@
     "backdrop_summary": "BW1 Accumula Plaza (z=1677) framed identically to S1-02 with Hilbert, N, and Cheren; 3rd option refuses the split, fades to black, saves, and soft-resets into Hilbert's Nuvema Town bedroom.",
     "actors": {
       "hilbert": {
-        "x": 785,
-        "z": 655,
+        "x": 786,
+        "z": 658,
         "dir": "UP"
       },
       "n": {
         "uid": 11,
-        "x": 785,
-        "z": 654,
+        "x": 786,
+        "z": 657,
         "dir": "DOWN"
       },
       "cheren": {
@@ -30,8 +30,9 @@
   },
   "beats": [
     {
-      "kind": "narration",
+      "kind": "dialogue",
       "key": "ACCUMULA_RETURN2_ARRIVAL_TEXT",
+      "speaker": "n",
       "text": "...Wait. Your Pokémon...\nEven after a battle, its voice[SCROLL]hasn't changed at all. ...Odd."
     },
     {
@@ -48,9 +49,9 @@
         "ACCUMULA_RETURN2_OPT_NEGATE"
       ],
       "options": [
-        "Truth alone",
-        "Ideals alone",
-        "Neither alone"
+        "Truth",
+        "Ideals",
+        "Neither"
       ]
     },
     {
@@ -59,20 +60,10 @@
       "text": "...But nothing changed."
     },
     {
-      "kind": "narration",
-      "key": "ACCUMULA_RETURN2_REFUSAL_TEXT",
-      "text": "Accumula Plaza falls quiet."
-    },
-    {
       "kind": "dialogue",
       "key": "ACCUMULA_RETURN2_N_REALIZE_TEXT",
       "speaker": "n",
       "text": "...Neither? Wait.\nYou aren't picking either one?[PAGE]I never even considered that...\nCan a world hold both without[SCROLL]tearing itself apart?[PAGE]...I don't have an answer for\nthat. Not yet.[PAGE]I need to think.\n...Until we meet again."
-    },
-    {
-      "kind": "narration",
-      "key": "ACCUMULA_RETURN2_NEGATED_TEXT",
-      "text": "Warm light settles softly over\nAccumula Plaza. The split between[SCROLL]truth and ideals is gone.[PAGE]Both journeys live on together,\nwaiting under one open sky."
     },
     {
       "kind": "narration",

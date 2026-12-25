@@ -7,7 +7,8 @@ import { canonicalTrainerId, trainerLevel } from '../level-caps-data';
 import { upgradeWhereMapLinks } from '../where-map';
 import { isHtmlElement, isHtmlInputElement } from '../dom-guards';
 import type { Difficulty, Starter, ThemeMode } from '../types';
-import { MON_IMG, replaceUiEmojisInNode, esc } from '../assets';
+import { META, MON_IMG, replaceUiEmojisInNode, esc } from '../assets';
+import { resetEditionRefSection } from '../legendary-encounters';
 import { renderBattleStats } from '../components/guide/stats';
 import { battleMon } from './battle-records';
 import { trMonsReady, ensureTrMonsLoaded, ensureCoreLoaded, ensureDexIndexLoaded } from '../data';
@@ -1019,6 +1020,13 @@ export function createPreferencesController(ctx: GuideEngineContext): Preference
         syncMachineDirectory(directory, appState.edition);
         filterTable(directory.querySelector<HTMLInputElement>('.filter-bar input'), 'tm-tbl', true);
       }
+      const legendsChunkUrl = META.refSections.find((sec) => sec.id === 'app-legends')?.chunkUrl;
+      queueMicrotask(() => {
+        const legends = document.getElementById('app-legends');
+        if (resetEditionRefSection(legends, legendsChunkUrl) && legends && !legends.hidden && appState.view === 'ref') {
+          void ctx.scroll.hydrateSection(legends, { skipAnchor: true, force: true }).catch(() => {});
+        }
+      });
       _bossScoutingCache.clear();
       void Promise.all([ensureCoreLoaded(), ensureDexIndexLoaded(), ensureTrMonsLoaded()])
         .then(() => applyDiffScaling(document))

@@ -25,18 +25,21 @@
       "text": "[HILBERT]'s Mom: Welcome home,\nsweetheart! Oh... oh my![PAGE]I'm so sorry, dear! For a second I\nthought you were [HILBERT]! Wait,[SCROLL]you must be [ROSA]. Bianca called[SCROLL]ahead to say you were coming![PAGE]You're actually in luck. After two\nquiet years, [HILBERT] walked[SCROLL]right through that door last week![PAGE]He packed his heavy coat from his\nroom, said he was following an old[SCROLL]dragon trail, and booked a boat[SCROLL]from Castelia Pier for Olivine.[PAGE]If you hurry back to Castelia Pier\nand charter a boat to Johto, you[SCROLL]can still catch up to him![PAGE]Look at your poor partner, walking\nso far past Pinwheel Forest.[SCROLL]Let me rest your team first."
     },
     {
-      "kind": "narration",
+      "kind": "dialogue",
       "key": "HILBERT_MOM_ACT3_LIFT_TEXT",
+      "speaker": "hilbert_mom",
       "text": "[HILBERT]'s Mom: There. Much\nbetter! If you find [HILBERT] out[SCROLL]in Johto, tell him dinner's ready.[PAGE]A neighbor's delivery truck is\nheading right back across Skyarrow[SCROLL]Bridge to Castelia City.[PAGE]Would you like a ride straight\nback to Castelia's pier gate?"
     },
     {
-      "kind": "narration",
+      "kind": "dialogue",
       "key": "HILBERT_MOM_ACT3_LIFT_YES_TEXT",
+      "speaker": "hilbert_mom",
       "text": "[HILBERT]'s Mom: Wonderful! Hop in\nthe cab and travel safe, [ROSA]."
     },
     {
-      "kind": "narration",
+      "kind": "dialogue",
       "key": "HILBERT_MOM_ACT3_LIFT_NO_TEXT",
+      "speaker": "hilbert_mom",
       "text": "[HILBERT]'s Mom: Take all the time\nyou need around Nuvema Town.[PAGE]Come talk to me whenever you want\na rest or a lift back to Castelia!"
     },
     {
@@ -46,13 +49,15 @@
       "text": "[HILBERT]'s Mom: Back already,\n[ROSA]? Let your Pokémon rest a[SCROLL]moment first."
     },
     {
-      "kind": "narration",
+      "kind": "dialogue",
       "key": "HILBERT_MOM_ACT3_REPEAT_LIFT_TEXT",
+      "speaker": "hilbert_mom",
       "text": "[HILBERT]'s Mom: Would you like a\nlift back to Castelia City's pier?"
     },
     {
-      "kind": "narration",
+      "kind": "dialogue",
       "key": "ACCUMULA_ACT3_CALLBACK_TEXT",
+      "speaker": "townsfolk",
       "text": "Two years ago, a boy from Nuvema\nstood right on this plaza arguing[SCROLL]with a tall man in a green cap.[PAGE]People still talk about how quiet\nthe crowd went when those two[SCROLL]stared each other down."
     }
   ]

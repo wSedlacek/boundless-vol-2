@@ -30,9 +30,8 @@
       "text": "Your belt is completely empty.\nYour team is gone, and the PC[SCROLL]won't open your boxes.[PAGE]Your Pokédex flickers on. Every\nentry is still intact, stamped[SCROLL]under an older owner's name."
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ASPERTIA_ROUTE19_GUARD_TEXT",
-      "speaker": "mom",
       "text": "Your belt is empty! Head up to the\noverlook and check in with Bianca[SCROLL]before leaving town."
     }
   ]

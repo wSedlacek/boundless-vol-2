@@ -25,7 +25,7 @@
       "kind": "dialogue",
       "key": "OLIVINE_HARBOR_N_TEXT",
       "speaker": "n",
-      "text": "N: The lighthouse above the harbor\nhas gone dark. Dockhands say the[SCROLL]Ampharos up top has fallen ill.[PAGE]I'll follow [HILBERT]'s trail\ninland toward Ecruteak.[PAGE]Take your time with your new\npartner, and cross to Cianwood if[SCROLL]you can help them.[PAGE]You'll need a team that truly\ntrusts you before we catch up to[SCROLL]him. I'll find you down the road."
+      "text": "N: The lighthouse above the harbor\nhas gone dark. Dockhands say the[SCROLL]Ampharos up top has fallen ill.[PAGE]I'll check the lighthouse and the\ndocks for [HILBERT]'s trail first.[PAGE]Take your time with your new\npartner, and cross to Cianwood if[SCROLL]you can help them.[PAGE]You'll need a team that truly\ntrusts you before we catch up to[SCROLL]him. I'll find you down the road."
     },
     {
       "kind": "dialogue",

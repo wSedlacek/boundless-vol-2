@@ -158,8 +158,8 @@ void vol3_save_reset_all(void)
 void vol3_save_start_campaign(void)
 {
     /* The previous slots stay valid until the first successful save. */
-    uint32_t generation = sVol3Save.generation;
-    uint32_t vault_generation = sVol3Save.vault_generation;
+    uint64_t generation = sVol3Save.generation;
+    uint64_t vault_generation = sVol3Save.vault_generation;
     vol3_save_reset_all();
     sVol3Save.generation = generation;
     sVol3Save.vault_generation = vault_generation;
@@ -255,6 +255,10 @@ bool vol3_save_load_from_flash(Vol3FlashReadFn read, const uint8_t binding[32], 
     if (!okA && !okB) return false;
     sVol3Save = okB && (!okA || b.generation > a.generation) ? b : a;
     sVol3SaveReady = true;
+#if defined(SDK_PORT_3DS)
+    extern void vol3_act3_reset_hm_sync_cache(void);
+    vol3_act3_reset_hm_sync_cache();
+#endif
     return true;
 }
 
@@ -262,7 +266,7 @@ bool vol3_save_write_to_flash(Vol3FlashWriteFn write, const uint8_t binding[32])
 {
     if (!write || !sFlashRead || !binding || !sVol3SaveReady || sVol3Save.generation == UINT64_MAX)
         return false;
-    {
+    if (sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED) {
         uint16_t w = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
         if (w >= VOL3_IDEOLOGY_TRUTH && w <= VOL3_IDEOLOGY_NEGATED) {
             sVol3Save.bw1_ideology_choice = (uint8_t)w;
@@ -505,11 +509,13 @@ uint8_t vol3_save_get_ideology_choice(void)
     if (!sVol3SaveReady) {
         return VOL3_IDEOLOGY_UNSET;
     }
-    uint16_t w = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
-    if (w >= VOL3_IDEOLOGY_TRUTH && w <= VOL3_IDEOLOGY_NEGATED &&
-        sVol3Save.bw1_ideology_choice != (uint8_t)w) {
-        sVol3Save.bw1_ideology_choice = (uint8_t)w;
-        vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+    if (sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED) {
+        uint16_t w = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
+        if (w >= VOL3_IDEOLOGY_TRUTH && w <= VOL3_IDEOLOGY_NEGATED &&
+            sVol3Save.bw1_ideology_choice != (uint8_t)w) {
+            sVol3Save.bw1_ideology_choice = (uint8_t)w;
+            vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
+        }
     }
     return sVol3Save.bw1_ideology_choice;
 }
@@ -523,7 +529,10 @@ void vol3_save_set_ideology_choice(uint8_t choice)
         return;
     }
     sVol3Save.bw1_ideology_choice = choice;
-    sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u] = (uint16_t)choice;
+    /* Preserve Act I's original Truth/Ideals pick in bw1_works[0x1F0] when True Ending negates ideology. */
+    if (choice != VOL3_IDEOLOGY_NEGATED) {
+        sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u] = (uint16_t)choice;
+    }
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
 }
 
@@ -533,7 +542,8 @@ void vol3_sync_bw1_ideology_from_work(uint16_t val)
         vol3_save_reset_all();
     }
     sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u] = val;
-    if (val >= VOL3_IDEOLOGY_TRUTH && val <= VOL3_IDEOLOGY_NEGATED) {
+    if (sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED &&
+        val >= VOL3_IDEOLOGY_TRUTH && val <= VOL3_IDEOLOGY_NEGATED) {
         sVol3Save.bw1_ideology_choice = (uint8_t)val;
     }
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
@@ -1057,16 +1067,9 @@ bool vol3_vault1_is_claimable(void)
             sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND);
 }
 
-bool vol3_can_switch_trainer_in_zone(uint16_t zone_id)
+bool vol3_partner_unlocked(void)
 {
     if (!sVol3SaveReady || sVol3Save.bw2_intro_pending != 0u) {
-        return false;
-    }
-    /* Block protagonist switching inside pre-ending climax zones where the other protagonist
-     * stands on-stage as a cutscene NPC (Ilex Forest z=1120) or only one protagonist is present
-     * (Return #1 Giant Chasm z=604, Return #2 Accumula Plaza z=1677). */
-    if (sVol3Save.campaign_stage < VOL3_STAGE_TRUE_ENDING &&
-        (zone_id == 1120u || zone_id == 604u || zone_id == 1677u)) {
         return false;
     }
     if (vol3_reunited()) {
@@ -1075,6 +1078,21 @@ bool vol3_can_switch_trainer_in_zone(uint16_t zone_id)
     /* Unlocked in present-era Unova/Johto as soon as Hilbert is found in Dragon's Den (stage >= 4).
      * During constrained BW1 Return #2 (stage < TRUE_ENDING in BW1 era), control stays locked to Hilbert. */
     return sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND && !vol3_is_bw1_era();
+}
+
+bool vol3_can_switch_trainer_in_zone(uint16_t zone_id)
+{
+    if (!vol3_partner_unlocked()) {
+        return false;
+    }
+    /* Block manual SELECT switching inside pre-ending climax zones where the other protagonist
+     * stands on-stage as a cutscene NPC (Ilex Forest z=1120) or only one protagonist is present
+     * (Return #1 Giant Chasm z=604, Return #2 Accumula Plaza z=1677). */
+    if (sVol3Save.campaign_stage < VOL3_STAGE_TRUE_ENDING &&
+        (zone_id == 1120u || zone_id == 604u || zone_id == 1677u)) {
+        return false;
+    }
+    return true;
 }
 
 bool vol3_can_switch_trainer(void)
@@ -1089,7 +1107,7 @@ bool vol3_can_switch_trainer(void)
 
 bool vol3_playing_hilbert(void)
 {
-    if (vol3_can_switch_trainer()) {
+    if (vol3_partner_unlocked()) {
         return (sVol3Save.header_flags & VOL3_HDR_FLAG_HILBERT) != 0u;
     }
     return vol3_is_bw1_era();

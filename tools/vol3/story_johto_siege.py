@@ -4,10 +4,10 @@
 Composes cleanly AFTER `tools/vol3/story_scripts.py::apply_vol3_story_scripts()` on the
 Vol. II NARC file lists (`vol2_scripts`, `vol2_texts`, `vol2_entities`), implementing:
   1. Olivine <-> Cianwood Lv. 5 Dock Boat (`z=1025` Olivine Harbor, `z=1024` Olivine City,
-     `z=1079` Cianwood City) so Act III Lv. 5 players can sail directly to Cianwood for
-     Gym #1 (Chuck, Cap 15) without Surf and return anytime.
+     `z=1079` Cianwood City) so Act III players can sail directly to Cianwood for
+     Gym #1 (Chuck, Cap 24) without Surf and return anytime.
   2. `S3-05A` Mid-Act Escalation:
-     - Violet / Sprout Tower 3F (`z=1109`): solo Silver Clash #1 (`tr=1083`, Cap 31) as
+     - Violet / Sprout Tower 3F (`z=1109`): solo Silver Clash #1 (`tr=1083`, Cap 39) as
        Giovanni's groomed enforcer (N is NOT present here).
      - Azalea Town (`z=1038`) & Kurt's House (`z=1118`): injured/thankful Kurt sharing
        Ilex Forest's Voice of the Forest lore + Azalea patrol reaction.
@@ -22,13 +22,13 @@ Vol. II NARC file lists (`vol2_scripts`, `vol2_texts`, `vol2_entities`), impleme
   4. `S3-08A` Ilex Forest Siege Gate (`z=1120`, gating Celebi's Return #1 Shrine):
      - Active while `VOL3_WORK_CAMPAIGN_STAGE == STAGE_ACT3_HILBERT_FOUND (4)` and until
        `VOL3_FLAG_ILEX_SIEGE_CLEARED (0x3E3C)` is set.
-     - Rocket sentries (`tr=1247`/`1248`) -> Groomed Silver Clash #2 (`tr=1244`, Cap 55) ->
+     - Rocket sentries (`tr=1247`/`1248`) -> Groomed Silver Clash #2 (`tr=1244`, Cap 59) ->
        Giovanni boss fight (`TRAINER_GIOVANNI_ILEX = 1249`), with Present N calling out
        Giovanni's father-son leash face-to-face before Silver breaks free and Celebi opens
        `S3-08` Return #1.
-  5. `S3-11` True Ending Epilogue ("Rebuilding Unova"):
-     - Warm epilogue beat wired to Ilex Forest Shrine (`z=1120`) on `STAGE_TRUE_ENDING (6)`
-       closing Champion Iris, Drayden, Rood, Hugh, and N's arcs cleanly once before postgame.
+     - Route 34 South Gate (`z=1127`) turns back northern approaches during Stage 4 until
+       the siege clears so players enter through the Azalea southern clearing trigger.
+  5. Retired `S3-11` shim: Accumula Return #2 (`S3-10`) is the true finale.
 """
 from __future__ import annotations
 
@@ -389,18 +389,23 @@ OBJ_KURT = 8696        # Verified in Kurt's House (`z=1118`)
 OBJ_PROTON = 8733      # Verified in Dragon Shrine (`z=1183`)
 
 # Verified Option A Johto Trainer IDs (`data/vol3/johto_option_a_trainers.json`)
-TRAINER_SILVER_1 = 1083          # Sprout Tower 3F Clash #1 (Cap 31)
-TRAINER_BLACKTHORN_GRUNT = 1205  # Blackthorn Street Rocket Grunt (Cap 55)
-TRAINER_DRAGONSDEN_GRUNT = 1206  # Dragon's Den Rocket Grunt (Cap 55)
-TRAINER_PROTON = 1207            # Executive Proton (Cap 55)
-TRAINER_SILVER_2 = 1244          # Ilex Shrine Groomed Silver Clash #2 (Cap 55)
-TRAINER_MAHOGANY_GRUNT_1 = 1245  # Mahogany Street Rocket Patrol #1 (Cap 55)
-TRAINER_MAHOGANY_GRUNT_2 = 1246  # Mahogany Street Rocket Patrol #2 (Cap 55)
-TRAINER_ILEX_SENTRY_1 = 1247     # Ilex Siege Rocket Sentry #1 (Cap 55)
-TRAINER_ILEX_SENTRY_2 = 1248     # Ilex Siege Rocket Sentry #2 (Cap 55)
-# Option A Cap-55 Rocket Boss slot (Banette/Electivire/Hydreigon); points at a single
-# constant so a dedicated Giovanni `a/0/9/1` record can swap in with a 1-line edit.
+TRAINER_SILVER_1 = 1083          # Sprout Tower 3F Clash #1 (Cap 39)
+TRAINER_BLACKTHORN_GRUNT = 1205  # Blackthorn Street Rocket Grunt (Cap 59)
+TRAINER_DRAGONSDEN_GRUNT = 1206  # Dragon's Den Rocket Grunt (Cap 59)
+TRAINER_PROTON = 1207            # Executive Proton (Cap 59)
+TRAINER_SILVER_2 = 1244          # Ilex Shrine Groomed Silver Clash #2 (Cap 59)
+TRAINER_MAHOGANY_GRUNT_1 = 1245  # Mahogany Street Rocket Patrol #1 (Cap 54)
+TRAINER_MAHOGANY_GRUNT_2 = 1246  # Mahogany Street Rocket Patrol #2 (Cap 54)
+TRAINER_ILEX_SENTRY_1 = 1247     # Ilex Siege Rocket Sentry #1 (Cap 59)
+TRAINER_ILEX_SENTRY_2 = 1248     # Ilex Siege Rocket Sentry #2 (Cap 59)
+# Option A Cap-59 Rocket Boss slot; points at a single constant for Giovanni's `a/0/9/1` record.
 TRAINER_GIOVANNI_ILEX = 1249
+
+# Route 34 South Gate (Ilex Forest North Gate, z=1127)
+ZONE_ILEX_GATE_N = 1127
+ILEX_GATE_N_SCR = 1537
+ILEX_GATE_N_TXT = 800
+ILEX_GATE_N_ENT = 740
 
 # New NPC UIDs (verified zero collisions with vanilla BB2 & `story_scripts.py`)
 OLIVINE_HARBOR_BOAT_UID = 10
@@ -529,6 +534,7 @@ ALL_SIEGE_DIALOGUE_STRINGS: tuple[tuple[str, str], ...] = tuple(
         "ILEX_SIEGE_COLRESS_READING_TEXT", "ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT",
         "GOLDENROD_PATROL1_PRE_TEXT", "GOLDENROD_PATROL1_POST_TEXT", "GOLDENROD_PATROL1_DONE_TEXT",
         "GOLDENROD_PATROL2_PRE_TEXT", "GOLDENROD_PATROL2_POST_TEXT", "GOLDENROD_PATROL2_DONE_TEXT",
+        "GATE_ILEX_NORTH_SIEGE_BLOCK_TEXT",
     )
 )
 
@@ -2044,30 +2050,65 @@ def patch_s3_08a_ilex_siege_gate(
         sb.flash_white(hold_frames=2)
         sb.actor_delete(ILEX_CELEBI_UID)
 
-        # 9. Step 3: Colress arrives from off-screen up the southern forest trail (48,97 -> 49,89),
-        #    takes a reading, then hands off seamlessly to permanent interactive ILEX_COLRESS_UID!
-        sb.camera_pan(48.5, 89.5, frames=18, distance=SHOT_STANDARD)
+        # 9. Step 3: Colress arrives from off-screen up the southern forest trail (48,97 -> 49,91)
+        #    for direct face-to-face eye contact with the player (48,91), then steps up to (49,89)
+        #    and hands off seamlessly to permanent interactive ILEX_COLRESS_UID!
+        sb.camera_pan(48.5, 90.0, frames=18, distance=SHOT_STANDARD)
         sb.actor_new(48, 97, DIR_UP, ILEX_SIEGE_COLRESS_UID, OBJ_COLRESS, 0)
+        sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
+        sb.jump_if(CMP_EQ, "colress_arrive_h")
         sb.choreograph({
             ILEX_SIEGE_COLRESS_UID: (
                 walk_cmd(DIR_UP, 5, speed="jog"),
                 walk_cmd(DIR_RIGHT, 1, speed="jog"),
-                walk_cmd(DIR_UP, 3, speed="jog"),
+                walk_cmd(DIR_UP, 1, speed="jog"),
                 face_cmd(DIR_LEFT, step_in_place=True),
                 (MOV_EXMARK, 1),
             ),
             ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_RIGHT)),
             ILEX_N_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
+            ILEX_HILBERT_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_RIGHT)),
         })
-        sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
-        sb.jump_if(CMP_EQ, "colress_read_h")
         sb.actor_msg(msg_colress_read, ILEX_SIEGE_COLRESS_UID)
         sb.jump("colress_read_done")
-        sb.label("colress_read_h")
+        sb.label("colress_arrive_h")
+        sb.choreograph({
+            ILEX_SIEGE_COLRESS_UID: (
+                walk_cmd(DIR_UP, 5, speed="jog"),
+                walk_cmd(DIR_RIGHT, 1, speed="jog"),
+                walk_cmd(DIR_UP, 1, speed="jog"),
+                face_cmd(DIR_LEFT, step_in_place=True),
+                (MOV_EXMARK, 1),
+            ),
+            ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_RIGHT)),
+            ILEX_N_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
+            ILEX_ROSA_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_RIGHT)),
+        })
         sb.actor_msg(msg_colress_read_h, ILEX_SIEGE_COLRESS_UID)
         sb.label("colress_read_done")
         sb.last_key_wait()
         sb.actor_msg_close()
+        sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
+        sb.jump_if(CMP_EQ, "colress_step_h")
+        sb.choreograph({
+            ILEX_SIEGE_COLRESS_UID: (
+                walk_cmd(DIR_UP, 2, speed="walk"),
+                face_cmd(DIR_UP, step_in_place=True),
+            ),
+            ACTOR_UID_PLAYER: (face_cmd(DIR_UP),),
+            ILEX_HILBERT_UID: (face_cmd(DIR_UP),),
+        })
+        sb.jump("colress_step_done")
+        sb.label("colress_step_h")
+        sb.choreograph({
+            ILEX_SIEGE_COLRESS_UID: (
+                walk_cmd(DIR_UP, 2, speed="walk"),
+                face_cmd(DIR_UP, step_in_place=True),
+            ),
+            ACTOR_UID_PLAYER: (face_cmd(DIR_UP),),
+            ILEX_ROSA_UID: (face_cmd(DIR_UP),),
+        })
+        sb.label("colress_step_done")
         sb.actor_delete(ILEX_SIEGE_COLRESS_UID)
         sb.flag_reset(VOL3_FLAG_HIDE_ILEX_COLRESS)
         sb.actor_add(ILEX_COLRESS_UID)
@@ -2213,6 +2254,59 @@ def patch_s3_08a_ilex_siege_gate(
         ),
     )
 
+    # 6. Gate Route 34 South Gate (Ilex North Gate, z=1127) during Stage 4 while siege is uncleared
+    #    so flying to Goldenrod and walking south never enters behind the Shrine/Rocket blockade.
+    north_gate_entry = None
+    north_gate_off = None
+    if (
+        ILEX_GATE_N_SCR < len(vol2_scripts)
+        and vol2_scripts[ILEX_GATE_N_SCR]
+        and ILEX_GATE_N_TXT < len(vol2_texts)
+        and vol2_texts[ILEX_GATE_N_TXT]
+        and ILEX_GATE_N_ENT < len(vol2_entities)
+        and vol2_entities[ILEX_GATE_N_ENT]
+    ):
+        gate_block_text = _SIEGE_STRINGS["GATE_ILEX_NORTH_SIEGE_BLOCK_TEXT"]
+        vol2_texts[ILEX_GATE_N_TXT], (msg_north_block,) = _append_texts(
+            vol2_texts[ILEX_GATE_N_TXT], (gate_block_text,)
+        )
+
+        def _north_gate_body(sb: SiegeScriptBuilder) -> None:
+            sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
+            sb.jump_if(CMP_NE, "allow_north")
+            sb.flag_get(VOL3_FLAG_ILEX_SIEGE_CLEARED, 0x8010)
+            sb.work_cmp_const(0x8010, 1)
+            sb.jump_if(CMP_EQ, "allow_north")
+            sb.actors_pause()
+            sb.se_play()
+            sb.actor_msg(msg_north_block, 0)
+            sb.last_key_wait()
+            sb.actor_msg_close()
+            sb.actor_move(ACTOR_UID_PLAYER, (walk_cmd(DIR_UP, 1),))
+            sb.actor_move_wait()
+            sb.finish_all()
+            sb.actors_unpause()
+            sb.label("allow_north")
+            sb.halt()
+
+        vol2_scripts[ILEX_GATE_N_SCR], north_gate_entry, north_gate_off = append_script_entry(
+            vol2_scripts[ILEX_GATE_N_SCR],
+            _north_gate_body,
+        )
+        vol2_entities[ILEX_GATE_N_ENT] = append_trigger_to_entity_table(
+            vol2_entities[ILEX_GATE_N_ENT],
+            make_trigger_record(
+                scr_id=north_gate_entry,
+                expected_val=STAGE_ACT3_HILBERT_FOUND,
+                work_id=VOL3_WORK_CAMPAIGN_STAGE,
+                x=4,
+                z=13,
+                width=3,
+                height=1,
+                y_px=0,
+            ),
+        )
+
     return {
         "zone_id": ZONE_ILEX_FOREST,
         "script_id": ILEX_FOREST_SCR,
@@ -2220,6 +2314,7 @@ def patch_s3_08a_ilex_siege_gate(
         "entity_id": ILEX_FOREST_ENT,
         "siege_script_entry": siege_scr,
         "sentry_script_entries": [sentry1_scr, sentry2_scr],
+        "north_gate_entry": north_gate_entry,
         "siege_uids": [ILEX_SENTRY1_UID, ILEX_SENTRY2_UID, ILEX_SILVER_SIEGE_UID, ILEX_GIOVANNI_UID, ILEX_WEAVILE_UID],
         "trainers": {
             "sentry1": TRAINER_ILEX_SENTRY_1,
@@ -2239,6 +2334,7 @@ def patch_s3_08a_ilex_siege_gate(
             "sentry1": f"0x{sentry1_off:04X}",
             "sentry2": f"0x{sentry2_off:04X}",
             "siege": f"0x{siege_off:04X}",
+            "north_gate": f"0x{north_gate_off:04X}" if north_gate_off is not None else None,
         },
         "appended_msgs": siege_msgs,
     }

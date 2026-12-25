@@ -5,7 +5,7 @@ Wires all new Act III pacing & progression scenes on top of `story_scripts.py` a
 
   Eastern Unova Prologue (Lv. 5 -> Lv. 18):
     - `z=252` Castelia Skyarrow Gate: clears blocker flag `0x0329` during Act III.
-    - `S3-02A` (`z=154` Pinwheel Forest Outer): Neo Plasma Stragglers ambush (`tid=1272`, Lv. 12).
+    - `S3-02A` (`z=154` Pinwheel Forest Outer): Neo Plasma Stragglers ambush (`tid=1330`, Lv. 12).
     - `S3-02B` (`z=390` Hilbert's House 1F): Hilbert's Mom reveals Olivine ferry clue, heals team,
       sets `VOL3_FLAG_HILBERT_MOM_SEEN` (`0x3E47`), and offers optional lift to Castelia Gate.
     - `z=397` BW2 Accumula Plaza: subtle Act III townsfolk callback to Hilbert & N two years ago.
@@ -14,9 +14,9 @@ Wires all new Act III pacing & progression scenes on top of `story_scripts.py` a
     - `S3-04A` (`z=1079` Cianwood Beach): Colress scanning the seaward surge & Plasma-Rocket trade.
     - `S3-04B` (`z=1024` Olivine City Plaza): N crossing north after Chuck (Storm Badge `0x3F66`).
     - `S3-05B` (`z=1034` Violet City): N outside Sprout Tower warning of Silver heading upstairs.
-    - `S3-05C` (`z=1038` Azalea Town): Neo Plasma Defector x Rocket Scout handoff (`tid=1273`, Lv. 42).
+    - `S3-05C` (`z=1038` Azalea Town): Neo Plasma Defector x Rocket Scout handoff (`tid=1331`, Lv. 42).
     - `S3-06B` (`z=1053` Lake of Rage): N & Silver face-to-face clash over Team Rocket & fathers.
-    - `S3-06C` (`z=1238` Ice Path 1F): Colress + Neo Plasma Veteran ambush (`tid=1274`, Lv. 55).
+    - `S3-06C` (`z=1238` Ice Path 1F): Colress + Neo Plasma Veteran ambush (`tid=1332`, Lv. 55).
 
   Sequence-Break Gates:
     - `z=1055` Blackthorn City Dragon's Den entrance (`uid=6` Rocket Grunt until Proton beaten,
@@ -54,6 +54,7 @@ from tools.vol3.story_johto_siege import (
 )
 from tools.vol3.story_scripts import (
     CMP_EQ,
+    CMP_GE,
     CMP_LT,
     CMP_NE,
     DIR_DOWN,
@@ -64,7 +65,9 @@ from tools.vol3.story_scripts import (
     MOV_WAIT_8F,
     OBJ_COLRESS,
     OBJ_N,
+    STAGE_ACT3_HILBERT_FOUND,
     STAGE_ACT3_JOHTO,
+    STAGE_ACT3_RETURN1_CLEARED,
     STAGE_TRUE_ENDING,
     VOL3_FLAG_AZALEA_HANDOFF_DONE,
     VOL3_FLAG_CIANWOOD_COLRESS_SEEN,
@@ -224,15 +227,20 @@ MAHOGANY_SCR = 1385
 MAHOGANY_TXT = 724
 MAHOGANY_ENT = 664
 
+ZONE_NEW_BARK_TOWN = 1028
+NEW_BARK_SCR = 1339
+NEW_BARK_TXT = 701
+NEW_BARK_ENT = 641
+
 # Verified BW2 Overworld Models
 OBJ_NEO_PLASMA_M = 293
 OBJ_NEO_PLASMA_F = 294
 OBJ_BLACKTHORN_ELDER = 8669
 
-# New Curated Story Trainers (johto_option_a_trainers.json)
-TRAINER_PINWHEEL_PLASMA = 1272
-TRAINER_AZALEA_DEFECTOR = 1273
-TRAINER_ICE_PATH_VETERAN = 1274
+# New Curated Story Trainers (johto_option_a_trainers.json; placed at 1330..1332 outside legacy 1272..1326)
+TRAINER_PINWHEEL_PLASMA = 1330
+TRAINER_AZALEA_DEFECTOR = 1331
+TRAINER_ICE_PATH_VETERAN = 1332
 
 # Actor UIDs (strictly after existing + story_johto_siege NPCs)
 PINWHEEL_PLASMA_M_UID = 15
@@ -319,6 +327,7 @@ GATE_ROUTE32_BLOCK_TEXT: str = _EXP_STRINGS['GATE_ROUTE32_BLOCK_TEXT']
 GATE_ILEX_SOUTH_BLOCK_TEXT: str = _EXP_STRINGS['GATE_ILEX_SOUTH_BLOCK_TEXT']
 GATE_ROUTE42_BLOCK_TEXT: str = _EXP_STRINGS['GATE_ROUTE42_BLOCK_TEXT']
 GATE_MAHOGANY_EAST_BLOCK_TEXT: str = _EXP_STRINGS['GATE_MAHOGANY_EAST_BLOCK_TEXT']
+GATE_NEW_BARK_EAST_BLOCK_TEXT: str = _EXP_STRINGS['GATE_NEW_BARK_EAST_BLOCK_TEXT']
 
 ALL_EXPANSION_DIALOGUE: tuple[tuple[str, str], ...] = tuple(
     (k, _EXP_STRINGS[k])
@@ -338,7 +347,7 @@ ALL_EXPANSION_DIALOGUE: tuple[tuple[str, str], ...] = tuple(
         "DEN_ELDER_NEED_RADIO_TEXT", "DEN_ELDER_NEED_ILEX_TEXT", "DEN_ELDER_OPEN_TEXT",
         "GATE_ROUTE39_BLOCK_TEXT", "GATE_VIOLET_WEST_BLOCK_TEXT", "GATE_ROUTE35_BACKDOOR_TEXT",
         "GATE_ROUTE32_BLOCK_TEXT", "GATE_ILEX_SOUTH_BLOCK_TEXT", "GATE_ROUTE42_BLOCK_TEXT",
-        "GATE_MAHOGANY_EAST_BLOCK_TEXT",
+        "GATE_MAHOGANY_EAST_BLOCK_TEXT", "GATE_NEW_BARK_EAST_BLOCK_TEXT",
     )
 )
 JOHTO_STATIC_SCALES: tuple[tuple[int, int, int, int, int], ...] = tuple(
@@ -350,6 +359,33 @@ JOHTO_STATIC_SCALES: tuple[tuple[int, int, int, int, int], ...] = tuple(
 # ---------------------------------------------------------------------------
 # Patch Builders
 # ---------------------------------------------------------------------------
+
+
+def _append_type2_init_trailer(existing: bytes, init_entry: int, label: str) -> bytes:
+    """Append a Type 2 `(2, init_entry)` entry to a BW2 zone-init trailer without clobbering existing entries."""
+    if not existing or existing in (b"\x00\x00", b"\x00\x00\x00\x00"):
+        return struct.pack("<HHHH", 2, init_entry, 0, 0)
+    entries: list[tuple[int, int]] = []
+    pos = 0
+    found_term = False
+    while pos + 2 <= len(existing):
+        kind = struct.unpack_from("<H", existing, pos)[0]
+        if kind == 0:
+            found_term = True
+            break
+        if kind not in (2, 3, 4) or pos + 4 > len(existing):
+            raise ValueError(f"{label}: unsupported or malformed existing init trailer {existing.hex()}")
+        scr = struct.unpack_from("<H", existing, pos + 2)[0]
+        entries.append((kind, scr))
+        pos += 4
+    if not found_term:
+        raise ValueError(f"{label}: unterminated existing init trailer {existing.hex()}")
+    entries.append((2, init_entry))
+    out = bytearray()
+    for kind, scr in entries:
+        out.extend(struct.pack("<HH", kind, scr))
+    out.extend(struct.pack("<HH", 0, 0))
+    return bytes(out)
 
 
 def patch_skyarrow_gate_unlock(
@@ -368,15 +404,20 @@ def patch_skyarrow_gate_unlock(
         vol2_scripts[SKYARROW_GATE_SCR],
         _init_body,
     )
-    # Type 2 zone-load init table: (type=2, script_entry), terminated by (0, 0).
+    # Type 2 zone-load init table: preserve any existing entries and append (2, init_entry).
     # Write both a/0/5/6[505] AND the embedded entity init trailer in a/1/2/6[398]
     # (the engine reads GetZoneInitScriptPointer from the entity trailer).
-    init_trailer = struct.pack("<HHHH", 2, init_entry, 0, 0)
-    vol2_scripts[SKYARROW_GATE_INIT] = init_trailer
+    vol2_scripts[SKYARROW_GATE_INIT] = _append_type2_init_trailer(
+        vol2_scripts[SKYARROW_GATE_INIT], init_entry, "Skyarrow Gate init a/0/5/6[505]"
+    )
     if vol2_entities is not None and SKYARROW_GATE_ENT < len(vol2_entities):
         eb = vol2_entities[SKYARROW_GATE_ENT]
         body_sz = struct.unpack_from("<I", eb, 0)[0]
-        vol2_entities[SKYARROW_GATE_ENT] = eb[: 4 + body_sz] + init_trailer
+        existing_trailer = eb[4 + body_sz :]
+        new_trailer = _append_type2_init_trailer(
+            existing_trailer, init_entry, "Skyarrow Gate entity trailer a/1/2/6[398]"
+        )
+        vol2_entities[SKYARROW_GATE_ENT] = eb[: 4 + body_sz] + new_trailer
     return {"zone": ZONE_SKYARROW_GATE_W, "init_entry": init_entry, "offset": f"0x{init_off:04X}"}
 
 
@@ -385,7 +426,7 @@ def patch_pinwheel_plasma_ambush(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-02A: Pinwheel Forest Outer (`z=154`) Neo Plasma Stragglers ambush (`tid=1272`, Lv. 12)."""
+    """S3-02A: Pinwheel Forest Outer (`z=154`) Neo Plasma Stragglers ambush (`tid=1330`, Lv. 12)."""
     vol2_texts[PINWHEEL_OUTER_TXT], (m_intro, m_post) = _append_texts(
         vol2_texts[PINWHEEL_OUTER_TXT],
         (PINWHEEL_PLASMA_INTRO_TEXT, PINWHEEL_PLASMA_POST_TEXT),
@@ -576,6 +617,7 @@ def patch_hilbert_mom_prologue(
         sb.actor_msg(m_yes, 0)
         sb.last_key_wait()
         sb.actor_msg_close()
+        sb.camera_release(0)
         sb.bgm_pop(12, 12)
         # Drop cleanly inside Castelia's Skyarrow Gatehouse (flat grid, 4 steps from Castelia Pier)
         sb.map_change_warp(ZONE_SKYARROW_GATE_W, 6, 9, DIR_LEFT)
@@ -994,7 +1036,7 @@ def patch_azalea_plasma_rocket_handoff(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-05C: Azalea Town (`z=1038`) Neo Plasma Defector x Rocket Scout handoff (`tid=1273`, Lv. 42)."""
+    """S3-05C: Azalea Town (`z=1038`) Neo Plasma Defector x Rocket Scout handoff (`tid=1331`, Lv. 42)."""
     vol2_texts[AZALEA_TXT], (m_s1, m_d1, m_s2, m_battle, m_post) = _append_texts(
         vol2_texts[AZALEA_TXT],
         (
@@ -1292,7 +1334,7 @@ def patch_ice_path_colress_ambush(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-06C: Ice Path 1F (`z=1238`) Colress + Neo Plasma Veteran ambush (`tid=1274`, Lv. 55)."""
+    """S3-06C: Ice Path 1F (`z=1238`) Colress + Neo Plasma Veteran ambush (`tid=1332`, Lv. 55)."""
     vol2_texts[ICE_PATH_TXT], (m_c1, m_v1, m_c2, m_post, m_outro) = _append_texts(
         vol2_texts[ICE_PATH_TXT],
         (
@@ -1350,14 +1392,22 @@ def patch_ice_path_colress_ambush(
         sb.actor_msg(m_c1, ICE_PATH_COLRESS_UID)
         sb.last_key_wait()
         sb.actor_msg_close()
-        sb.actor_move(ICE_PATH_VETERAN_UID, (face_cmd(DIR_DOWN, step_in_place=True),))
-        sb.actor_move_wait()
+        # Veteran steps up to (11,54) facing RIGHT directly at Colress (12,54) while yelling at him.
+        sb.choreograph({
+            ICE_PATH_VETERAN_UID: (walk_cmd(DIR_UP, 1), face_cmd(DIR_RIGHT, step_in_place=True)),
+            ICE_PATH_COLRESS_UID: (face_cmd(DIR_LEFT),),
+        })
         sb.actor_msg(m_v1, ICE_PATH_VETERAN_UID)
         sb.last_key_wait()
         sb.actor_msg_close()
+        sb.actor_move(ICE_PATH_COLRESS_UID, (face_cmd(DIR_DOWN),))
+        sb.actor_move_wait()
         sb.actor_msg(m_c2, ICE_PATH_COLRESS_UID)
         sb.last_key_wait()
         sb.actor_msg_close()
+        # Veteran steps back down to (11,55) facing Rosa (11,56) for battle.
+        sb.actor_move(ICE_PATH_VETERAN_UID, (walk_cmd(DIR_DOWN, 1), face_cmd(DIR_DOWN, step_in_place=True)))
+        sb.actor_move_wait()
         sb.run_trainer_battle(TRAINER_ICE_PATH_VETERAN, "lose")
         sb.camera_pan(11.5, 55.2, y_fx=0, frames=12, distance=SHOT_STANDARD)
         sb.actor_msg(m_post, ICE_PATH_VETERAN_UID)
@@ -1458,9 +1508,9 @@ def patch_blackthorn_dragons_den_gate(
 ) -> dict:
     """Step 5: Sequence-break lock on Blackthorn Dragon's Den entrance (`z=1055`, `(96, 37)`).
 
-    - While Proton has not been defeated (`0x3E38 == 0`), existing Rocket Grunt `uid=6`
+    - While Proton has not been defeated (`0x3E33 == 0`), existing Rocket Grunt `uid=6`
       (`flag=0x3FB6`) blocks `(96, 37)`.
-    - After Proton is defeated (`0x3E38 == 1`), `uid=6` disappears (`0x3FB6 = 1`) and
+    - After Proton is defeated (`0x3E33 == 1`), `uid=6` disappears (`0x3FB6 = 1`) and
       Blackthorn Dragon Elder `uid=12` (`flag=VOL3_FLAG_HIDE_DEN_ELDER`) guards `(96, 37)`
       until ALL 8 Johto Badges (`0x3F62..0x3F69`) + Radio Tower 6F (`0x3E2E`) +
       Ilex Forest Celebi (`0x3E32`) are completed!
@@ -1590,18 +1640,27 @@ def _install_pushback_gate(
     push_dir: int,
     speaker_uid: int | None = None,
     y_px: int = 0,
+    trigger_stages: tuple[int, ...] = (STAGE_ACT3_JOHTO,),
+    min_open_stage: int | None = None,
 ) -> dict:
-    """Install a clean Act III-only sequence-break turnback trigger (100% dormant in Act II & Stage 4+)."""
+    """Install a clean Act III sequence-break turnback trigger (dormant once unlocked)."""
     vol2_texts[txt_id], (msg_id,) = _append_texts(vol2_texts[txt_id], (msg_text,))
 
     def _gate_body(sb: SiegeScriptBuilder) -> None:
-        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
-        sb.jump_if(CMP_NE, "allow")
-        for req_f in required_flags:
-            sb.flag_get(req_f, 0x8010)
-            sb.work_cmp_const(0x8010, 1)
-            sb.jump_if(CMP_NE, "blocked")
-        sb.jump("allow")
+        if min_open_stage is not None:
+            sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
+            sb.jump_if(CMP_LT, "allow")
+            sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, min_open_stage)
+            sb.jump_if(CMP_GE, "allow")
+        else:
+            sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
+            sb.jump_if(CMP_NE, "allow")
+        if required_flags:
+            for req_f in required_flags:
+                sb.flag_get(req_f, 0x8010)
+                sb.work_cmp_const(0x8010, 1)
+                sb.jump_if(CMP_NE, "blocked")
+            sb.jump("allow")
         sb.label("blocked")
         sb.actors_pause()
         sb.se_play()
@@ -1622,20 +1681,28 @@ def _install_pushback_gate(
         sb.halt()
 
     vol2_scripts[scr_id], gate_entry, gate_off = append_script_entry(vol2_scripts[scr_id], _gate_body)
-    vol2_entities[ent_id] = append_trigger_to_entity_table(
-        vol2_entities[ent_id],
-        make_trigger_record(
-            scr_id=gate_entry,
-            expected_val=STAGE_ACT3_JOHTO,
-            work_id=VOL3_WORK_CAMPAIGN_STAGE,
-            x=trg_x,
-            z=trg_z,
-            width=trg_w,
-            height=trg_h,
-            y_px=y_px,
-        ),
-    )
-    return {"zone": zone_id, "entry": gate_entry, "offset": f"0x{gate_off:04X}", "required_flags": [hex(f) for f in required_flags]}
+    for stg in trigger_stages:
+        vol2_entities[ent_id] = append_trigger_to_entity_table(
+            vol2_entities[ent_id],
+            make_trigger_record(
+                scr_id=gate_entry,
+                expected_val=stg,
+                work_id=VOL3_WORK_CAMPAIGN_STAGE,
+                x=trg_x,
+                z=trg_z,
+                width=trg_w,
+                height=trg_h,
+                y_px=y_px,
+            ),
+        )
+    return {
+        "zone": zone_id,
+        "entry": gate_entry,
+        "offset": f"0x{gate_off:04X}",
+        "required_flags": [hex(f) for f in required_flags],
+        "trigger_stages": list(trigger_stages),
+        "min_open_stage": min_open_stage,
+    }
 
 
 def patch_johto_area_gates(
@@ -1735,7 +1802,7 @@ def patch_johto_area_gates(
             vol2_scripts, vol2_texts, vol2_entities,
             zone_id=ZONE_ROUTE_42_GATE, scr_id=ROUTE_42_GATE_SCR, txt_id=ROUTE_42_GATE_TXT, ent_id=ROUTE_42_GATE_ENT,
             msg_text=GATE_ROUTE42_BLOCK_TEXT,
-            required_flags=(VOL3_FLAG_N_SEEN_RADIO,),
+            required_flags=(VOL3_FLAG_N_SEEN_RADIO, FLAG_BADGE_PLAIN),
             trg_x=13, trg_z=4, trg_w=1, trg_h=3, push_dir=DIR_LEFT, speaker_uid=0,
         ),
         "mahogany_east_to_route44_icepath": _install_pushback_gate(
@@ -1744,6 +1811,15 @@ def patch_johto_area_gates(
             msg_text=GATE_MAHOGANY_EAST_BLOCK_TEXT,
             required_flags=(VOL3_FLAG_LAKE_OF_RAGE_SEEN, FLAG_BADGE_GLACIER),
             trg_x=156, trg_z=48, trg_w=1, trg_h=2, push_dir=DIR_LEFT, speaker_uid=None, y_px=48,
+        ),
+        "new_bark_east_to_route27_postgame": _install_pushback_gate(
+            vol2_scripts, vol2_texts, vol2_entities,
+            zone_id=ZONE_NEW_BARK_TOWN, scr_id=NEW_BARK_SCR, txt_id=NEW_BARK_TXT, ent_id=NEW_BARK_ENT,
+            msg_text=GATE_NEW_BARK_EAST_BLOCK_TEXT,
+            required_flags=(),
+            trg_x=220, trg_z=239, trg_w=1, trg_h=4, push_dir=DIR_LEFT, speaker_uid=None, y_px=0,
+            trigger_stages=(STAGE_ACT3_JOHTO, STAGE_ACT3_HILBERT_FOUND, STAGE_ACT3_RETURN1_CLEARED),
+            min_open_stage=STAGE_TRUE_ENDING,
         ),
     }
 
@@ -1803,7 +1879,8 @@ def patch_vol3_cameo_and_static_curation(
     vol2_scripts[304], _ = wrap_script_entry(vol2_scripts[304], 11, _disable_event_wrap)
     vol2_scripts[74], _ = wrap_script_entry(vol2_scripts[74], 5, _disable_event_wrap)
 
-    # 3. Scale Act III grounded Johto world statics from data/vol3/story/act3_expansion.json
+    # 3. Scale Act III grounded Johto world statics from data/vol3/story/world_building.json
+    #    (Must run BEFORE patch_lake_of_rage_n_silver_scene appends an entry to scr=1389.)
     johto_static_scales = JOHTO_STATIC_SCALES
     scaled_count = 0
     for scr_id, off, exp_sp, old_lv, new_lv in johto_static_scales:
@@ -1856,7 +1933,7 @@ def patch_giant_chasm_defeat_scene(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S2-06B: Giant Chasm Cave (`z=604`) post-battle defeat cutscene after Ghetsis's mid-battle lockout.
+    """S2-04: Giant Chasm Cave (`z=604`) post-battle defeat cutscene after Ghetsis's mid-battle lockout.
 
     Runs directly from the exact canonical positions where everyone stood when Ghetsis's battle
     (`tid=345`) started right after Black/White Kyurem defused:

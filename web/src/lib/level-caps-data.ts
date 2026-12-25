@@ -261,7 +261,7 @@ export const VOL3_ACT3_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   },
 ];
 
-/** Vol. 3 Unified Post-Game ladder across all three acts. */
+/** Vol. 3 Post Game ladder across all three acts. */
 export const VOL3_POSTGAME_LEVEL_CAP_ROWS: ReadonlyArray<LevelCapRow> = [
   {
     id: 'v3-pg-iris',
@@ -329,9 +329,13 @@ const trilogyCaps: ReadonlyArray<LevelCapRow> = [
 
 export function campaignCaps(
   edition: GuideEdition,
-  save: Pick<Vol3SaveSummary, 'era' | 'bw1Completed' | 'bw1E4Cleared' | 'irisCleared'> | null | undefined,
+  save:
+    | Pick<Vol3SaveSummary, 'era' | 'bw1Completed' | 'bw1E4Cleared' | 'irisCleared' | 'campaignStage'>
+    | null
+    | undefined,
   firstBadges: number,
   laterIndex: number,
+  johtoBadges?: number,
 ) {
   if (edition === 'vol2') {
     return { rows: LEVEL_CAP_ROWS, index: laterIndex };
@@ -339,6 +343,7 @@ export function campaignCaps(
   if (laterIndex < 0) {
     return { rows: trilogyCaps, index: -1 };
   }
+  const stage = save?.campaignStage;
   if (save?.era === 'bw1' && !save.bw1Completed) {
     const index = firstBadges < 8 ? firstBadges : save.bw1E4Cleared ? 9 : 8;
     return { rows: trilogyCaps, index };
@@ -348,17 +353,51 @@ export function campaignCaps(
     return { rows: trilogyCaps, index };
   }
   if (save?.era === 'bw1' && save.bw1Completed) {
-    const targetId = save.irisCleared ? 'v3-pg-alder' : 'u-cheren';
+    const targetId = save.irisCleared || (stage !== undefined && stage >= 6) ? 'v3-pg-alder' : 'u-cheren';
     return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === targetId) };
   }
   const act2Offset = VOL3_BW1_LEVEL_CAP_ROWS.length;
+  const act3Offset = act2Offset + VOL3_ACT2_LEVEL_CAP_ROWS.length;
+  // Mirror vol3_compute_act3_level_cap() when campaignStage is present on the save.
+  if (stage === 2) {
+    return { rows: trilogyCaps, index: act3Offset };
+  }
+  if (stage === 3 || stage === 4) {
+    const jb =
+      johtoBadges !== undefined
+        ? johtoBadges
+        : laterIndex >= 10 && laterIndex <= 17
+          ? laterIndex - 10
+          : laterIndex >= 18
+            ? 8
+            : 0;
+    if (jb < 8) {
+      return { rows: trilogyCaps, index: act3Offset + 1 + jb };
+    }
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-return1') };
+  }
+  if (stage === 5) {
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-iris') };
+  }
+  if (stage !== undefined && stage >= 6) {
+    if (laterIndex === 18) {
+      return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-jvr') };
+    }
+    if (laterIndex === 19) {
+      return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-lance') };
+    }
+    if (laterIndex >= 20) {
+      return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'p-red') };
+    }
+    const targetId = save?.irisCleared ? 'v3-pg-jvr' : 'v3-pg-iris';
+    return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === targetId) };
+  }
   if (laterIndex < VOL3_ACT2_LEVEL_CAP_ROWS.length) {
     return { rows: trilogyCaps, index: act2Offset + laterIndex };
   }
   if (laterIndex === 9) {
     return { rows: trilogyCaps, index: trilogyCaps.findIndex((row) => row.id === 'v3-pg-iris') };
   }
-  const act3Offset = act2Offset + VOL3_ACT2_LEVEL_CAP_ROWS.length;
   if (laterIndex >= 10 && laterIndex <= 17) {
     // Johto badge stages 0..7 map to Chuck (1) .. Clair (8) inside VOL3_ACT3_LEVEL_CAP_ROWS
     return { rows: trilogyCaps, index: act3Offset + 1 + (laterIndex - 10) };

@@ -26,27 +26,15 @@
   "beats": [
     {
       "kind": "dialogue",
-      "key": "DRAGONS_DEN_HILBERT_REUNION_TEXT",
-      "speaker": "n",
-      "text": "Quick footsteps echo along the\nstone walkway behind the shrine."
-    },
-    {
-      "kind": "dialogue",
       "key": "DRAGONS_DEN_N_ARRIVE_TEXT",
       "speaker": "n",
-      "text": "N: ...It really is you.[PAGE]Two years, [HILBERT]. Every ruin,\nevery harbor, every cold rumor of[SCROLL]a Trainer from Nuvema Town.[PAGE]After my castle fell, I flew off\nthinking I could outrun everything[SCROLL]Ghetsis built me to be.[PAGE]It took months just to admit I\nwalked away and left you holding[SCROLL]the pieces of Unova alone.[PAGE]When your mother told [ROSA] you\nsailed from Castelia last week, I[SCROLL]half expected this shrine to be[SCROLL]empty when we finally arrived.[PAGE]Look at you. You never gave up the\nsearch either. You came all this[SCROLL]way to learn why the original[SCROLL]dragon ever tore itself in two."
-    },
-    {
-      "kind": "dialogue",
-      "key": "DRAGONS_DEN_HILBERT_CHART_TEXT",
-      "speaker": "n",
-      "text": "The cavern falls quiet for a long\nmoment above the dark water."
+      "text": "N: ...It really is you. Two years,\n[HILBERT].[PAGE]After my castle fell, I flew off\nthinking I could outrun everything[SCROLL]Ghetsis built me to be.[PAGE]It took months just to admit I\nleft you holding Unova's pieces.[SCROLL]I'm glad you're still standing."
     },
     {
       "kind": "dialogue",
       "key": "DRAGONS_DEN_N_PLAN_TEXT",
       "speaker": "n",
-      "text": "N: Look at that scratched Pokédex\nbetween the two of you.[PAGE]Juniper passed your old Dex on to\n[ROSA], and now both of your[SCROLL]journeys share the same knot.[PAGE]Ghetsis's overload at Giant Chasm\nsealed [ROSA]'s whole team behind[SCROLL]your old name.[PAGE]I finally understand what you\ntried to show me in Unova. Truth[SCROLL]and ideals were never meant to[SCROLL]erase each other.[PAGE]Worse, Team Rocket and Colress\ntracked that same wave straight to[SCROLL]Ilex Forest's wooden shrine.[PAGE]Colress thinks that shrine can\ncarry a Trainer back to a place[SCROLL]they once stood. If we want to[SCROLL]break Ghetsis's lock, neither of[SCROLL]us can walk into Ilex alone.[PAGE]This time we go as one party.\nTravel together, [ROSA] and[SCROLL][HILBERT]. I'll scout ahead and[SCROLL]meet you at Ilex Forest's shrine."
+      "text": "N: Juniper passed your scratched\nPokédex on to [ROSA]. Now both of[SCROLL]your journeys share the same knot.[PAGE]Ghetsis's overload at Giant Chasm\nsealed [ROSA]'s whole team behind[SCROLL]your name.[PAGE]Team Rocket and Colress tracked\nthat wave straight to Ilex Forest.[SCROLL]Colress says its shrine can carry[SCROLL]us back to stop Ghetsis in time.[PAGE]This time we go together, [ROSA]\nand [HILBERT]. I'll scout ahead[SCROLL]and meet you both at Ilex Shrine."
     },
     {
       "kind": "narration",
@@ -64,9 +52,8 @@
       "text": "Dark water ripples quietly around\nthe Dragon Shrine."
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "DRAGONS_DEN_HILBERT_POST_TEXT",
-      "speaker": "n",
       "text": "The Dragon Shrine stands calm\nbeneath a clear mountain sky."
     },
     {
@@ -80,9 +67,8 @@
       "text": "Dark water ripples quietly around\nthe Dragon Shrine."
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "DRAGONS_DEN_ROSA_POST_TEXT",
-      "speaker": "n",
       "text": "The Dragon Shrine stands calm\nbeneath a clear mountain sky."
     }
   ]

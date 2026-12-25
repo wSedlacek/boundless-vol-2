@@ -33,9 +33,8 @@
       "text": "Ilex Forest Shrine...\nThe weathered inscription honors[SCROLL]the forest's protector.[PAGE]It reads: Time answers those who\nreturn to where they stood."
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ILEX_SHRINE_CELEBI_TEXT",
-      "speaker": "colress",
       "text": "A faint chime lingers beneath the\ntimber eaves of the shrine.[PAGE]Leaves stir overhead where the\ngreen guardian vanished."
     },
     {
@@ -50,15 +49,13 @@
       "text": "N: Your Johto partners will stand\nbeside you in Giant Chasm.[PAGE]Stop Ghetsis before Kyurem's surge\nseals your team away."
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ILEX_SHRINE_RETURN1_CONFIRM_TEXT",
-      "speaker": "colress",
       "text": "Step back to Giant Chasm now?"
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ILEX_SHRINE_RETURN1_DEPART_TEXT",
-      "speaker": "colress",
       "text": "Celebi chimes once. Bright light\ncarries you back to Giant Chasm!"
     },
     {
@@ -73,21 +70,36 @@
       "text": "N: Only [ROSA] stood in Giant\nChasm. The Johto partners will[SCROLL]stand beside her there.[PAGE]She has to stop Ghetsis before\nKyurem's surge seals her team."
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ILEX_SHRINE_RETURN1_CONFIRM_HILBERT_TEXT",
-      "speaker": "colress",
       "text": "Send [ROSA] back to Giant Chasm?"
     },
     {
-      "kind": "dialogue",
+      "kind": "narration",
       "key": "ILEX_SHRINE_RETURN1_DEPART_HILBERT_TEXT",
-      "speaker": "colress",
-      "text": "Emerald light gathers around the\nweathered shrine.[PAGE]Celebi chimes once, carrying\n[ROSA] back to Giant Chasm!"
+      "text": "Emerald light gathers around the\nweathered shrine.[PAGE]Celebi chimes once. Bright light\ncarries [ROSA] to Giant Chasm!"
     },
     {
       "kind": "narration",
       "key": "ILEX_SHRINE_WAIT_TEXT",
       "text": "Celebi drifts back into the boughs\nand waits until you are ready."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_N_TALK_TEXT",
+      "speaker": "n",
+      "text": "N: The shrine is ready whenever\nyou are. Step right up to it when[SCROLL]you're prepared."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_COLRESS_TALK_TEXT",
+      "speaker": "colress",
+      "text": "Colress: My readings are locked on\nthe shrine. Inspect the shrine[SCROLL]when you are ready."
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_COMPANION_TALK_TEXT",
+      "text": "Your partner looks toward the\nwooden shrine, ready when you are."
     }
   ]
 }

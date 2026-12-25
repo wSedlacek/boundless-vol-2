@@ -74,8 +74,6 @@ const VOL3_POSTGAME_ORDER: ReadonlyArray<string> = [
 
 const VOL3_LEVEL_OVERRIDES: Readonly<Record<string, string>> = {
   'ch-9': 'Cap 57',
-  'ch-11': 'Cap 18/34',
-  'ch-12': 'Cap 39/62',
   'boss-shauntal': 'Cap 67',
   'ch-10': 'Cap 67',
   'v3-ch-9': 'Cap 75',

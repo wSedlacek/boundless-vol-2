@@ -167,22 +167,72 @@ export function firstJourneyEncounter(anchor: string) {
   return id ? FIRST_JOURNEY.get(Number(id)) : undefined;
 }
 
-export function updateLegendaryReferences(fragment: DocumentFragment) {
-  const castle = fragment.querySelector('#lvar-5-b2')?.closest('.var-switcher');
-  if (castle) {
-    castle.querySelector('.var-sw-bar')?.remove();
-    castle.querySelector('#lvar-5-w2')?.remove();
+export interface ResettableRefNode {
+  className: string;
+  setAttribute(name: string, value: string): void;
+}
+
+export interface ResettableRefSection<TNode = Element> {
+  readonly classList: Pick<DOMTokenList, 'contains' | 'add'>;
+  readonly dataset: Record<string, string | undefined>;
+  querySelector(selectors: string): TNode | null;
+  readonly ownerDocument: { createElement(tag: string): TNode & ResettableRefNode };
+  replaceChildren(...nodes: Array<TNode>): void;
+  removeAttribute(qualifiedName: string): void;
+}
+
+export function resetEditionRefSection<TNode>(
+  sec: ResettableRefSection<TNode> | null,
+  chunkUrl: string | undefined,
+): boolean {
+  if (!sec || !chunkUrl) {
+    return false;
   }
+  if (sec.classList.contains('lazy-sec') && sec.dataset['chunk'] === chunkUrl) {
+    return true;
+  }
+  const header = sec.querySelector(':scope > .sec-hdr, :scope > .ed-app-masthead');
+  const skel = sec.ownerDocument.createElement('div');
+  skel.className = 'sec-skel';
+  skel.setAttribute('aria-busy', 'true');
+  skel.setAttribute('aria-label', 'Loading reference section');
+  sec.replaceChildren(...(header ? [header, skel] : [skel]));
+  sec.classList.add('lazy-sec');
+  sec.dataset['chunk'] = chunkUrl;
+  delete sec.dataset['chunkLoading'];
+  delete sec.dataset['chunkRetry'];
+  sec.removeAttribute('aria-busy');
+  return true;
+}
+
+export interface LegendaryDomElement {
+  id: string;
+  textContent: string | null;
+  innerHTML: string;
+  readonly dataset?: Record<string, string | undefined>;
+  readonly classList: Pick<DOMTokenList, 'contains'>;
+  getAttribute(name: string): string | null;
+  querySelector(sel: string): { textContent: string | null } | null;
+  remove(): void;
+}
+
+export interface LegendaryDomRoot {
+  querySelector(sel: string): { remove(): void } | null;
+  querySelectorAll(sel: string): Iterable<LegendaryDomElement>;
+}
+
+export function updateLegendaryReferences(fragment: LegendaryDomRoot) {
   for (const paragraph of fragment.querySelectorAll('p, .sd-bul li, .ev-beat-body')) {
+    if (paragraph.classList.contains('lead-prose')) {
+      continue;
+    }
     const text = paragraph.textContent ?? '';
     if (text.includes('Visit Dragonspiral Tower for Reshiram and Zekrom')) {
       paragraph.textContent =
-        'Climb Dragonspiral Tower with N’s Dark Stone to awaken Zekrom, then revisit Giant Chasm for Kyurem. Find Regirock, Regice, and Registeel in the Underground Ruins, then visit Regigigas in Twist Mountain. Track Heatran in Reversal Mountain, Cresselia on Marvelous Bridge, Latias and Latios in the Dreamyard, Uxie, Mesprit, and Azelf across Unova, Tornadus, Thundurus, and Landorus, Meloetta, and Genesect inside P2 Laboratory.';
+        'Climb Dragonspiral Tower with N’s Light or Dark Stone to awaken your counterpart dragon (Reshiram on the Ideals branch, Zekrom on the Truth branch), then revisit Giant Chasm for Kyurem. Find Regirock, Regice, and Registeel in the Underground Ruins, then visit Regigigas in Twist Mountain. Track Heatran in Reversal Mountain, Cresselia on Marvelous Bridge, Latias and Latios in the Dreamyard, Uxie, Mesprit, and Azelf across Unova, Tornadus, Thundurus, and Landorus, Meloetta, and Genesect inside P2 Laboratory.';
     } else if (text.includes('Unlocks Dragonspiral Legendaries')) {
-      paragraph.textContent = 'Climb Dragonspiral Tower with the Dark Stone to awaken Zekrom.';
-    } else if (text.includes('Entering the Hall of Fame opens eastern Unova, Ultra Space, the Distortion World')) {
       paragraph.textContent =
-        'After Act III concludes, eastern Unova, Champion Iris (Cap 67), League Round 2 rematches, Indigo Plateau (Cap 86), and Mt. Silver (Cap 95) all open for Post Game exploration across every era.';
+        'Climb Dragonspiral Tower with N’s Light or Dark Stone to awaken your counterpart dragon (Reshiram or Zekrom).';
     } else if (text.includes('Karate King Kiyo and Galarian Moltres')) {
       paragraph.textContent =
         'With restored HM05 Waterfall, explore deeper into Mt. Mortar to challenge Karate King Kiyo, and revisit Dragon’s Den, Bell Tower, Whirl Islands, and Sinjoh Ruins in Post Game for Johto’s legendary guardians.';
@@ -191,26 +241,17 @@ export function updateLegendaryReferences(fragment: DocumentFragment) {
         'Surf east from New Bark Town onto Route 27, climb Tohjo Falls with Waterfall, and push north along Route 26 into Johto Victory Road (Cap 82) toward Indigo Plateau (Cap 86) and Mt. Silver (Cap 95).';
     } else if (text.includes('final boss fight of Boundless Black 2 Vol. II')) {
       paragraph.textContent = text.replace('Boundless Black 2 Vol. II', 'Boundless Black & White 2 Vol. III');
-    } else if (text.includes('Dragonspiral') || text.includes('Reshiram or Zekrom')) {
-      for (const node of paragraph.childNodes) {
-        if (node.nodeType === Node.TEXT_NODE && node.textContent) {
-          node.textContent = node.textContent
-            .replace('Reshiram or Zekrom', 'Zekrom')
-            .replace('the Light or Dark Stone', 'the Dark Stone')
-            .replace('Dark/Light Stone', 'Dark Stone')
-            .replace(' That also wakes Kyurem in Giant Chasm.', '');
-        }
-      }
     }
   }
-  const ultraBtn = fragment.querySelector<HTMLElement>('[data-lcat="ultra"]');
+  const ultraBtn = fragment.querySelector('[data-lcat="ultra"]');
   if (ultraBtn) {
     ultraBtn.remove();
   }
-  for (const card of fragment.querySelectorAll<HTMLElement>('.leg-dex-card')) {
+  for (const card of fragment.querySelectorAll('.leg-dex-card')) {
     const key = staticAnchorKey(card.id);
-    const dex = Number(card.dataset['dex'] ?? '0');
-    const variant = card.dataset['staticVariant'] ?? '';
+    const dataset = card.dataset ?? {};
+    const dex = Number(dataset['dex'] ?? '0');
+    const variant = dataset['staticVariant'] ?? '';
     if (key && VOL3_SUPPRESSED_STATIC_KEYS.has(key)) {
       card.remove();
       continue;
@@ -223,20 +264,20 @@ export function updateLegendaryReferences(fragment: DocumentFragment) {
       card.remove();
       continue;
     }
-    if (!card.id && dex === 133 && (card.dataset['staticZone'] ?? '').includes('Goldenrod')) {
-      card.dataset['staticLv'] = '42';
-      card.dataset['staticCat'] = 'Act III · Gift';
+    if (!card.id && dex === 133 && (dataset['staticZone'] ?? '').includes('Goldenrod')) {
+      dataset['staticLv'] = '42';
+      dataset['staticCat'] = 'Act III · Gift';
       card.innerHTML = card.innerHTML.replaceAll(/Lv(?:\s|&nbsp;)+\d+/gu, 'Lv&nbsp;42');
       continue;
     }
     if (card.id === 'leg-251-0') {
       const note =
         'Guardian of Ilex Forest Shrine. Unlocks free era time travel between Unova and Johto once Act III concludes.';
-      card.dataset['cat'] = 'johto';
-      card.dataset['staticZone'] = 'Ilex Forest Shrine';
-      card.dataset['staticCat'] = 'Post Game · Johto';
-      card.dataset['staticStory'] = note;
-      card.dataset['q'] = `celebi ilex forest shrine johto post game ${note}`.toLowerCase();
+      dataset['cat'] = 'johto';
+      dataset['staticZone'] = 'Ilex Forest Shrine';
+      dataset['staticCat'] = 'Post Game · Johto';
+      dataset['staticStory'] = note;
+      dataset['q'] = `celebi ilex forest shrine johto post game ${note}`.toLowerCase();
       const detail = card.querySelector('.dex-desc-snip');
       if (detail) {
         detail.textContent = note;
@@ -246,11 +287,11 @@ export function updateLegendaryReferences(fragment: DocumentFragment) {
     const entry = firstJourneyEncounter(card.id);
     if (entry) {
       const gate = entry.requiresBw1Clear ? 'Post Game · Two Years Earlier' : 'Act I · ' + entry.minBadges + ' badges';
-      card.dataset['staticLv'] = String(entry.level);
-      card.dataset['staticZone'] = entry.location;
-      card.dataset['staticCat'] = gate;
-      card.dataset['staticStory'] = entry.note;
-      card.dataset['q'] = [entry.species, entry.location, entry.note].join(' ').toLowerCase();
+      dataset['staticLv'] = String(entry.level);
+      dataset['staticZone'] = entry.location;
+      dataset['staticCat'] = gate;
+      dataset['staticStory'] = entry.note;
+      dataset['q'] = [entry.species, entry.location, entry.note].join(' ').toLowerCase();
       card.innerHTML = card.innerHTML.replaceAll(/Lv(?:\s|&nbsp;)+\d+/gu, `Lv&nbsp;${entry.level}`);
       const detail = card.querySelector('.dex-desc-snip');
       if (detail) {
@@ -259,11 +300,11 @@ export function updateLegendaryReferences(fragment: DocumentFragment) {
       continue;
     }
     if (key && VOL3_POSTGAME_JOHTO_STATIC_KEYS.has(key)) {
-      card.dataset['staticCat'] = 'Post Game · Johto';
+      dataset['staticCat'] = 'Post Game · Johto';
       const detail = card.querySelector('.dex-desc-snip');
       if (key === '493-0') {
         const note = 'Unlocks at Sinjoh Ruins in Post Game after Act III concludes.';
-        card.dataset['staticStory'] = note;
+        dataset['staticStory'] = note;
         if (detail) {
           detail.textContent = note;
         }
@@ -276,14 +317,14 @@ export function updateLegendaryReferences(fragment: DocumentFragment) {
       continue;
     }
     if (key && VOL3_POSTGAME_MTSILVER_STATIC_KEYS.has(key)) {
-      card.dataset['staticCat'] = 'Post Game · Mt. Silver';
+      dataset['staticCat'] = 'Post Game · Mt. Silver';
       continue;
     }
     if (key && VOL3_POSTGAME_UNOVA_STATIC_KEYS.has(key)) {
-      card.dataset['staticCat'] = 'Post Game · Unova';
+      dataset['staticCat'] = 'Post Game · Unova';
     }
   }
-  for (const el of fragment.querySelectorAll<HTMLElement>('.ak-row[onclick*="static-"],article[id^="static-"]')) {
+  for (const el of fragment.querySelectorAll('.ak-row[onclick*="static-"],article[id^="static-"]')) {
     const anchor = el.getAttribute('onclick') ?? el.id;
     if (isVol3SuppressedStatic(anchor)) {
       el.remove();
@@ -292,14 +333,16 @@ export function updateLegendaryReferences(fragment: DocumentFragment) {
     if (!firstJourneyEncounter(anchor)) {
       continue;
     }
-    if (el.classList.contains('ak-row') && anchor.includes('static-643-0')) {
-      el.setAttribute('onclick', anchor.replace('static-643-0', 'static-644-0'));
-      const link = el.querySelector('.ak-link');
-      if (link) {
-        link.textContent = 'Zekrom (Lv 66)';
+    // Dragonspiral Tower awakens Reshiram (White 2 / Ideals) or Zekrom (Black 2 / Truth) in Post Game.
+    if (anchor.includes('static-643-0')) {
+      if (el.classList.contains('ak-row')) {
+        const link = el.querySelector('.ak-link');
+        if (link) {
+          link.textContent = 'Reshiram / Zekrom (Lv 66)';
+        }
       }
-    } else {
-      el.remove();
+      continue;
     }
+    el.remove();
   }
 }

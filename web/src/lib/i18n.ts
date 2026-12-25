@@ -1422,7 +1422,7 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: 'ゲーチスがポケモン図鑑の亀裂を引き起こして第II幕の手持ちが隔離されたら、タイトル画面で「つづきから」を選び、ヒオウギシティで第III幕を始めましょう。',
   },
   'vol3.act3Continue': {
-    en: 'After Return #2 in Accumula Town fades to black and saves, choose Continue to reload as Hilbert in Nuvema Town with all three teams, full PC storage from every act, SELECT switching, and Celebi Time Travel unlocked for Post-Game.',
+    en: 'After Return #2 in Accumula Town fades to black and saves, choose Continue to reload as Hilbert in Nuvema Town with all three teams, full PC storage from every act, SELECT switching, and Celebi Time Travel unlocked for Post Game.',
     fr: 'Après le fondu au noir et la sauvegarde du Retour n°2 à Arabelle, choisissez Continuer pour reprendre Ludwig à Renouet avec les trois équipes, toutes les boîtes PC, SELECT et le Voyage Temporel de Celebi débloqués.',
     it: 'Dopo la dissolvenza e il salvataggio del Ritorno 2 a Quattroventi, scegli Continua per riprendere Alcide a Soffiolieve con tutte e tre le squadre, tutti i box PC, SELECT e il Viaggio nel Tempo di Celebi sbloccati.',
     es: 'Tras el fundido a negro y el guardado del Regreso 2 en Pueblo Terracota, elige Continuar para retomar a Lucho en Pueblo Arcilla con los tres equipos, todas las cajas PC, SELECT y el Viaje en el Tiempo de Celebi desbloqueados.',

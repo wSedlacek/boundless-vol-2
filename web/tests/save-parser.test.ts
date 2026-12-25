@@ -476,6 +476,7 @@ test('parseBb2Save decodes native 2 MiB Boundless Vol. 3 saves with dual-bank V3
     era: 'bw2',
     bw1Started: true,
     bw1Completed: true,
+    campaignStage: 0,
     irisCleared: false,
     bw1BadgeMask: 0xff,
     bw1MegaRingClaimed: true,

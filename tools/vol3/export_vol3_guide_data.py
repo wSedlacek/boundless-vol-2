@@ -74,6 +74,12 @@ def _map_frames(worlds: list[dict]) -> dict:
 
 
 def _norm(text: str) -> str:
+    text = (
+        text.replace("\u2640", "f")
+        .replace("\u246e", "f")
+        .replace("\u2642", "m")
+        .replace("\u246d", "m")
+    )
     ascii_s = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
     return "".join(ch for ch in ascii_s.lower() if ch.isalnum())
 
@@ -428,12 +434,12 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
     ACT3_MEGA_PAIRS = {
         ("Heracross", "Heracronite"),
         ("Steelix", "Steelixite"),
-        ("Gengar", "Gengarite"),
+        ("Sableye", "Sablenite"),
         ("Feraligatr", "Feraligite"),
         ("Pidgeot", "Pidgeotite"),
-        ("Scizor", "Scizorite"),
+        ("Golisopod", "Golisopite"),
         ("Lopunny", "Lopunnite"),
-        ("Froslass", "Froslassite"),
+        ("Abomasnow", "Abomasite"),
         ("Houndoom", "Houndoominite"),
         ("Gyarados", "Gyaradosite"),
         ("Kangaskhan", "Kangaskhanite"),
@@ -449,7 +455,8 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             if it_name == "None":
                 it_name = ""
             is_mega = (base_sp, it_name) in ACT3_MEGA_PAIRS
-            sp = _register_species("Mega " + base_sp) if is_mega else _register_species(base_sp)
+            base_canon = _register_species(base_sp)
+            sp = _register_species("Mega " + base_sp) if is_mega else base_canon
             moves = [_register_move(mv) for mv in p.get("moves", [])]
             move_ids = [int(move_meta[mv]["id"]) for mv in moves if mv in move_meta and move_meta[mv]["id"].isdigit()]
             move_id_sets.append(move_ids)
@@ -459,8 +466,8 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             fallback_ab = abilities[slot] if 0 <= slot < len(abilities) else ""
             ability = fallback_ab if is_mega else str(p.get("ability") or fallback_ab)
             lv = int(p["level"])
-            meta = species_meta[sp]
-            members.append((meta["i"], lv, meta["st"]))
+            base_meta = species_meta[base_canon]
+            members.append((base_meta["i"], lv, base_meta["st"]))
             mons_out.append(
                 {
                     "species": sp,
@@ -471,7 +478,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
                     "moves": moves,
                 }
             )
-        profiles = trainer_profiles(members, johto=True, is_boss=is_boss, sets=move_id_sets)
+        profiles = trainer_profiles(members, johto=False, is_boss=is_boss, sets=move_id_sets)
         for member, profile in zip(mons_out, profiles, strict=True):
             member["training"] = profile
         return mons_out
@@ -686,8 +693,12 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             }
         )
 
+    suppressed_static_anchors: set[str] = set()
     linked_statics = []
     for s in st["linked_statics"]:
+        if s.get("stage") == "suppressed_vol3":
+            suppressed_static_anchors.add("vol3-static-" + quote(str(s["species"]), safe="!~*'()"))
+            continue
         sp = _register_species(s["species"])
         linked_statics.append(
             {
@@ -744,6 +755,8 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
     def _serialize_pins(raw_pins: list[dict]) -> list[dict]:
         out: list[dict] = []
         for p in raw_pins:
+            if p.get("k") == "static" and str(p.get("th") or "") in suppressed_static_anchors:
+                continue
             rec = {
                 "k": p["k"],
                 "c": p["c"],
@@ -1061,12 +1074,12 @@ def _sync_act3_parties_from_rom() -> int:
     ACT3_MEGA_PAIRS = {
         ("Heracross", "Heracronite"),
         ("Steelix", "Steelixite"),
-        ("Gengar", "Gengarite"),
+        ("Sableye", "Sablenite"),
         ("Feraligatr", "Feraligite"),
         ("Pidgeot", "Pidgeotite"),
-        ("Scizor", "Scizorite"),
+        ("Golisopod", "Golisopite"),
         ("Lopunny", "Lopunnite"),
-        ("Froslass", "Froslassite"),
+        ("Abomasnow", "Abomasite"),
         ("Houndoom", "Houndoominite"),
         ("Gyarados", "Gyaradosite"),
         ("Kangaskhan", "Kangaskhanite"),
@@ -1125,7 +1138,7 @@ def _sync_act3_parties_from_rom() -> int:
                 existing_meta = records[f"{tid}:{s}"]
                 break
         if existing_meta is None:
-            continue  # New Vol. III-only story trainer (e.g. 1272-1274), rendered via act3Bosses
+            continue  # New Vol. III-only story trainer (e.g. 1330-1332), rendered via act3Bosses
 
         d, p = trd[tid], trp[tid]
         fmt, cnt = d[0], d[3]

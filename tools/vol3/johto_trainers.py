@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Option A (Fresh-Start Johto, Lv 6-55) trainer compiler & verifier for Boundless Vol. III.
+"""Option A (Fresh-Start Johto, Lv 6-62) trainer compiler & verifier for Boundless Vol. III.
 
-Re-curves Act III Johto Gym Leaders (8), Silver #1/#2 (2), and Act III Johto route/gym
-trainers (196) to the Option A Fresh-Start Johto level caps [15, 20, 25, 31, 36, 42, 48, 55]
+Re-curves Act III Johto Gym Leaders (8), Silver #1/#2 (2), story bosses, and Act III Johto route/gym
+trainers to the Option A Fresh-Start Johto level caps [24, 29, 34, 39, 44, 49, 54, 59]
 using Base BB2's ROM-verified Olivine-arrival progression order:
-  Chuck (15) -> Jasmine (20) -> Morty (25) -> Falkner (31) ->
-  Bugsy (36) -> Whitney (42) -> Pryce (48) -> Clair (55)
+  Chuck (24) -> Jasmine (29) -> Morty (34) -> Falkner (39) ->
+  Bugsy (44) -> Whitney (49) -> Pryce (54) -> Clair (59)
 
 Explicitly leaves:
   - Excluded Base BB2 trainers (39 Team Flare incl. Lysandre #1/#2, Bell Tower Hilda/Hilbert) untouched.
@@ -55,6 +55,13 @@ STONE_OR_TRADE_EVO_METHODS = frozenset({5, 6, 7, 8, 17, 18, 20, 41, 44})
 ORAN_BERRY_ID = 155
 SITRUS_BERRY_ID = 158
 MEGA_STONE_MIN_ID = 640
+
+# a/0/9/2[1272..1328] store legacy Vol. II Boss Nature/IV/EV/Shiny override blobs and 1329 is TR3D.
+# Native TrainerUtil_LoadParty only reads Challenge Mode alternate parties from 871..999.
+LEGACY_BOSS_OVERRIDE_MIN_ID = 1272
+LEGACY_BOSS_OVERRIDE_MAX_ID = 1329
+CHALLENGE_PARTY_MIN_ID = 871
+CHALLENGE_PARTY_MAX_ID = 999
 
 # High-power competitive held items stripped on early/mid Option A route trainers.
 LATE_COMPETITIVE_ITEMS = frozenset({
@@ -648,8 +655,21 @@ def apply_johto_option_a_trainers(
             return 0
         return struct.unpack_from("<H", tr3d_buf, off + 206)[0]
 
+    def validate_writable_tid(tid: int, *, is_challenge: bool = False) -> None:
+        if LEGACY_BOSS_OVERRIDE_MIN_ID <= tid <= LEGACY_BOSS_OVERRIDE_MAX_ID:
+            raise ValueError(
+                f"Trainer/party ID {tid} collides with reserved legacy boss override / TR3D bank "
+                f"({LEGACY_BOSS_OVERRIDE_MIN_ID}..{LEGACY_BOSS_OVERRIDE_MAX_ID})"
+            )
+        if is_challenge and not (CHALLENGE_PARTY_MIN_ID <= tid <= CHALLENGE_PARTY_MAX_ID):
+            raise ValueError(
+                f"Challenge party ID {tid} outside native TrainerUtil_LoadParty range "
+                f"({CHALLENGE_PARTY_MIN_ID}..{CHALLENGE_PARTY_MAX_ID})"
+            )
+
     def ensure_trainer_slot(tid: int) -> None:
         nonlocal tr3d_count
+        validate_writable_tid(tid)
         if tid < len(trd_files):
             return
         pad_d = bytes(20)
@@ -704,9 +724,10 @@ def apply_johto_option_a_trainers(
         cap = int(gym["cap"])
         if max(lvs) > cap + 1 or max(lvs) < cap:
             out_of_band.append(f"Gym {gym['name']} ({tid}) ace Lv {max(lvs)} outside [{cap}, {cap + 1}]")
-        for sp, lv in mons:
-            if deevolve_species_for_level(sp, 0, lv, pre_evo) != (sp, 0):
-                out_of_band.append(f"Gym {gym['name']} ({tid}) species {sp} over-evolved for Lv {lv}")
+        for (sp, lv), mon in zip(mons, gym["pokemon"]):
+            fm = int(mon.get("form", 0))
+            if deevolve_species_for_level(sp, fm, lv, pre_evo) != (sp, fm):
+                out_of_band.append(f"Gym {gym['name']} ({tid}) species {sp} (form {fm}) over-evolved for Lv {lv}")
 
         if tr3d_buf is not None:
             blk = bytearray(
@@ -714,6 +735,7 @@ def apply_johto_option_a_trainers(
             )
             ch_src = tr3d_challenge_source(tid) or int(gym.get("challenge_party_id", 0))
             if ch_src and ch_src < len(trd_files) and gym.get("challenge_pokemon"):
+                validate_writable_tid(ch_src, is_challenge=True)
                 ch_hdr, ch_party, ch_mons, ch_cats = _encode_curated_trainer(
                     trd_files[tid], gym, gym["challenge_pokemon"], lookup, n016, n021.files
                 )
@@ -756,9 +778,10 @@ def apply_johto_option_a_trainers(
         cap = int(rival["cap"])
         if max(lvs) > cap:
             out_of_band.append(f"Rival {rival['name']} ({tid}) ace Lv {max(lvs)} > cap {cap}")
-        for sp, lv in mons:
-            if deevolve_species_for_level(sp, 0, lv, pre_evo) != (sp, 0):
-                out_of_band.append(f"Rival {rival['name']} ({tid}) species {sp} over-evolved for Lv {lv}")
+        for (sp, lv), mon in zip(mons, rival["pokemon"]):
+            fm = int(mon.get("form", 0))
+            if deevolve_species_for_level(sp, fm, lv, pre_evo) != (sp, fm):
+                out_of_band.append(f"Rival {rival['name']} ({tid}) species {sp} (form {fm}) over-evolved for Lv {lv}")
 
         if tr3d_buf is not None:
             blk = bytearray(
@@ -766,6 +789,7 @@ def apply_johto_option_a_trainers(
             )
             ch_src = tr3d_challenge_source(tid) or int(rival.get("challenge_party_id", 0))
             if ch_src and rival.get("challenge_pokemon"):
+                validate_writable_tid(ch_src, is_challenge=True)
                 ensure_trainer_slot(ch_src)
                 ch_hdr, ch_party, ch_mons, ch_cats = _encode_curated_trainer(
                     trd_files[tid], rival, rival["challenge_pokemon"], lookup, n016, n021.files
@@ -811,9 +835,10 @@ def apply_johto_option_a_trainers(
         cap = int(sboss["cap"])
         if max(lvs) > cap:
             out_of_band.append(f"Story battle {sboss['name']} ({tid}) ace Lv {max(lvs)} > cap {cap}")
-        for sp, lv in mons:
-            if deevolve_species_for_level(sp, 0, lv, pre_evo) != (sp, 0):
-                out_of_band.append(f"Story battle {sboss['name']} ({tid}) species {sp} over-evolved for Lv {lv}")
+        for (sp, lv), mon in zip(mons, sboss["pokemon"]):
+            fm = int(mon.get("form", 0))
+            if deevolve_species_for_level(sp, fm, lv, pre_evo) != (sp, fm):
+                out_of_band.append(f"Story battle {sboss['name']} ({tid}) species {sp} (form {fm}) over-evolved for Lv {lv}")
 
         if "trainer_name" in sboss:
             trainer_name_overrides[tid] = str(sboss["trainer_name"])
@@ -831,6 +856,7 @@ def apply_johto_option_a_trainers(
             )
             ch_src = tr3d_challenge_source(tid) or int(sboss.get("challenge_party_id", 0))
             if ch_src and sboss.get("challenge_pokemon"):
+                validate_writable_tid(ch_src, is_challenge=True)
                 ensure_trainer_slot(ch_src)
                 ch_hdr, ch_party, ch_mons, ch_cats = _encode_curated_trainer(
                     trd_files[tid], sboss, sboss["challenge_pokemon"], lookup, n016, n021.files
@@ -916,6 +942,7 @@ def apply_johto_option_a_trainers(
                 )
                 ch_src = tr3d_challenge_source(tid)
                 if ch_src and ch_src < len(trd_files) and len(trd_files[ch_src]) >= 4:
+                    validate_writable_tid(ch_src, is_challenge=True)
                     ch_d, ch_p, ch_mons, ch_cats, ch_deev = scale_route_trainer_binary(
                         trd_files[ch_src],
                         trp_files[ch_src],
@@ -928,6 +955,7 @@ def apply_johto_option_a_trainers(
                         moves_files=n021.files,
                         sp_stats=sp_stats,
                         tid_seed=ch_src,
+                        banned_species=banned_route_species,
                     )
                     trd_files[ch_src] = ch_d
                     trp_files[ch_src] = ch_p

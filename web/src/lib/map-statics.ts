@@ -10,6 +10,7 @@ import {
  * (excluding off-map areas like Distortion World and Ultra Space).
  */
 import { DEX } from './data';
+import type { GuideEdition } from './state.svelte';
 import type { Vol3StaticItem } from './vol3-walkthrough';
 import type { WorldMapNode } from './extras-data';
 
@@ -80,7 +81,7 @@ const ALIASES: Record<string, string> = {
   'mt. silver chamber b': 'mt-silver',
 };
 
-const STATIC_RE = /^⭐\s*(.+?)\s+[ - –]\s+Static\b\s*(.*)$/i;
+const STATIC_RE = /^⭐\s*(.+?)\s+[\u2014\u2013-]\s+Static\b\s*(.*)$/i;
 
 function nameParts(name: string): Array<string> {
   return name
@@ -95,10 +96,13 @@ const cache = new WeakMap<
 >();
 
 /** Node id → static encounters there (legendaries first). Empty until the full dex is loaded. */
-export function staticsByNode(nodes: Array<WorldMapNode>): Map<string, Array<MapStatic>> {
+export function staticsByNode(nodes: Array<WorldMapNode>, edition?: GuideEdition): Map<string, Array<MapStatic>> {
   const cached = cache.get(nodes);
 
-  const trilogy = typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3';
+  const trilogy =
+    edition !== undefined
+      ? edition === 'vol3'
+      : typeof document !== 'undefined' && document.documentElement.dataset['edition'] === 'vol3';
   if (cached?.dexLen === DEX.length && cached.trilogy === trilogy) {
     return cached.byNode;
   }

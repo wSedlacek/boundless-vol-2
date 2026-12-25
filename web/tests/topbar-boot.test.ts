@@ -120,14 +120,14 @@ describe('shared guide header', () => {
       const act = id.startsWith('v3-ch-') ? 'I' : id.startsWith('v3-a3-') || Number(number) >= 11 ? 'III' : 'II';
       const label = number.padStart(2, '0');
       const postgame = id === 'ch-10' || id === 'v3-ch-9' || id === 'ch-13';
-      expect(chapterChip(id, true)).toBe(postgame ? 'Postgame' : act + '-' + label);
+      expect(chapterChip(id, true)).toBe(postgame ? 'Post Game' : act + '-' + label);
       expect(chapterChip(id, false)).toBe('Ch. ' + label);
       expect(chapterCaption(id, true, 'Cap Lv 30')).toBe(
-        (postgame ? 'Postgame' : 'Act ' + act) + ' · Ch. ' + label + ' · ' + chapterName(id, true) + ' (Cap 30)',
+        (postgame ? 'Post Game' : 'Act ' + act) + ' · Ch. ' + label + ' · ' + chapterName(id, true) + ' (Cap 30)',
       );
     }
-    expect(chapterCaption('boss-red', true, 'Lv 95')).toBe('Postgame · Mt. Silver & Red (Lv 95)');
-    expect(chapterCaption('boss-shauntal', true, 'Cap 67')).toBe('Postgame · Victory Road & the League (Cap 67)');
+    expect(chapterCaption('boss-red', true, 'Lv 95')).toBe('Post Game · Mt. Silver & Red (Lv 95)');
+    expect(chapterCaption('boss-shauntal', true, 'Cap 67')).toBe('Post Game · Victory Road & the League (Cap 67)');
     expect(chapterCaption('ch-5', false, 'Cap 35')).toBe('Ch. 05 · Driftveil & Clay (Cap 35)');
     expect(topbarSvelte).toContain('label: formatChapterChip(id)');
     expect(topbarSvelte).toContain('<span>Top of {selectedChapterMeta.label}</span>');

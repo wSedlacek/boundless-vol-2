@@ -28,8 +28,14 @@
     "GATE_ROUTE35_BACKDOOR_TEXT": "Officer: The north gate into\nGoldenrod City is closed while[SCROLL]rangers check Ilex Forest.[PAGE]Travel south through Violet City\nand Azalea Town to visit Ilex[SCROLL]Forest's shrine first.",
     "GATE_ROUTE32_BLOCK_TEXT": "Ranger: Hold up! A red-haired\nTrainer just stormed up Sprout[SCROLL]Tower back in Violet City.[PAGE]Check Sprout Tower and earn\nFalkner's Zephyr Badge before[SCROLL]heading south down Route 32!",
     "GATE_ILEX_SOUTH_BLOCK_TEXT": "Officer: Thick saplings block the\nwestern trail, and strange men in[SCROLL]black were just seen in Azalea.[PAGE]Speak with Kurt and earn Bugsy's\nHive Badge for Cut clearance[SCROLL]before entering Ilex Forest.",
-    "GATE_ROUTE42_BLOCK_TEXT": "Officer: Route 42 east toward\nMahogany Town is sealed off while[SCROLL]we trace odd radio signals.[PAGE]Investigate Goldenrod's Radio\nTower first. Once that signal is[SCROLL]tracked, we'll open the east road.",
-    "GATE_MAHOGANY_EAST_BLOCK_TEXT": "Officer: Wait up! Something's\nstirring up Lake of Rage north of[SCROLL]town, and Ice Path is iced over.[PAGE]See Lake of Rage and earn Pryce's\nGlacier Badge before heading east[SCROLL]onto Route 44!"
+    "GATE_ROUTE42_BLOCK_TEXT": "Officer: Route 42 east is sealed\nwhile we trace odd radio signals.[PAGE]Earn Whitney's Plain Badge and\ncheck Goldenrod Radio Tower first.",
+    "GATE_MAHOGANY_EAST_BLOCK_TEXT": "Officer: Wait up! Something's\nstirring up Lake of Rage north of[SCROLL]town, and Ice Path is iced over.[PAGE]See Lake of Rage and earn Pryce's\nGlacier Badge before heading east[SCROLL]onto Route 44!",
+    "GATE_NEW_BARK_EAST_BLOCK_TEXT": "The eastern current toward Tohjo\nFalls is running far too strong[SCROLL]to cross right now.",
+    "GATE_ILEX_NORTH_SIEGE_BLOCK_TEXT": "Team Rocket has the northern\nforest path sealed tight![PAGE]Try coming up through Ilex Forest\nfrom the Azalea Town gate.",
+    "DRAGONS_DEN_HILBERT_REUNION_TEXT": "Quick footsteps echo along the\nstone walkway behind the shrine.",
+    "DRAGONS_DEN_HILBERT_CHART_TEXT": "The cavern falls quiet for a long\nmoment above the dark water.",
+    "ACCUMULA_RETURN2_REFUSAL_TEXT": "Accumula Plaza falls quiet.",
+    "ACCUMULA_RETURN2_NEGATED_TEXT": "Warm light settles softly over\nAccumula Plaza. The split between[SCROLL]truth and ideals is gone.[PAGE]Both journeys live on together,\nwaiting under one open sky."
   },
   "johto_world_dialogue_keys": {
     "olivine_ferry_sailor": "JOHTO_OLIVINE_FERRY_SAILOR_TEXT",

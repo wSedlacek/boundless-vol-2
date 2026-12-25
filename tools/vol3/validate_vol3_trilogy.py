@@ -22,8 +22,47 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 VOL3_DATA = ROOT / "data" / "vol3"
 VOL3_SRC = ROOT / "compat" / "boundless-vol3" / "src"
+
+from tools.vol2.vol2_lib import canonical_species_name, norm_key  # noqa: E402
+
+_NON_MEGA_ITE_ITEMS = frozenset({"Eviolite", "Black Augurite"})
+_GENDERED_SPECIES_SIDS = {
+    "Nidoran♀": 29,
+    "Nidoran⑮": 29,
+    "Nidoran♂": 32,
+    "Nidoran⑭": 32,
+}
+
+
+def _load_rom_species_by_name() -> dict[str, int]:
+    """Build a fail-closed normalized species name -> ROM species ID map from pokedex_entries.json."""
+    pd = json.loads((ROOT / "data" / "vol2" / "pokedex_entries.json").read_text(encoding="utf-8"))
+    by_norm: dict[str, int] = {}
+    for row in pd.get("species", {}).values():
+        nm = str(row["species_name"])
+        sid = int(row["rom_sid"])
+        if nm in _GENDERED_SPECIES_SIDS:
+            continue
+        by_norm[norm_key(nm)] = sid
+    return by_norm
+
+
+def _resolve_expected_rom_sid(name: str, by_norm: dict[str, int]) -> int | None:
+    if name in _GENDERED_SPECIES_SIDS:
+        return _GENDERED_SPECIES_SIDS[name]
+    return by_norm.get(norm_key(canonical_species_name(name)))
+
+
+def _is_mega_stone_name(item_name: str, known_stones: set[str]) -> bool:
+    if not item_name or item_name in _NON_MEGA_ITE_ITEMS:
+        return False
+    if item_name in known_stones:
+        return True
+    return bool(re.search(r"ite(?:\s+[XYZG])?$", item_name))
 
 GRASS_WEIGHTS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
 WATER_WEIGHTS = [60, 30, 5, 4, 1]
@@ -213,6 +252,30 @@ def validate_all() -> list[str]:
         errors.append(f"BW1/BW2 boss Mega Stone overlap: {sorted(bw1_stones & bw2_stones)}")
     if bw1_stones & johto_stones:
         errors.append(f"BW1/Johto boss Mega Stone overlap: {sorted(bw1_stones & johto_stones)}")
+    if bw2_stones & johto_stones:
+        errors.append(f"BW2/Johto boss Mega Stone overlap: {sorted(bw2_stones & johto_stones)}")
+    all_known_stones = bw1_stones | bw2_stones | johto_stones
+    if opt_a_trainers_path.is_file():
+        for sec in ("gym_leaders", "rivals", "story_bosses"):
+            for entry in opt_a.get(sec, []):
+                for pkey in ("pokemon", "challenge_pokemon"):
+                    for mon in entry.get(pkey, []):
+                        item = str(mon.get("item", ""))
+                        if not _is_mega_stone_name(item, all_known_stones):
+                            continue
+                        if item in bw1_stones:
+                            errors.append(
+                                f"Act III {entry['name']} ({entry['id']}) {pkey} holds BW1 Mega Stone {item}"
+                            )
+                        if item in bw2_stones:
+                            errors.append(
+                                f"Act III {entry['name']} ({entry['id']}) {pkey} holds BW2 Mega Stone {item}"
+                            )
+                        if item not in johto_stones:
+                            errors.append(
+                                f"Act III {entry['name']} ({entry['id']}) {pkey} Mega Stone {item} "
+                                f"missing from mega_stones.json johto_boss_mega_stones_reserved"
+                            )
 
     # 3. Complete 56 Handcrafted BW1 Boss/Rival Rosters (0 ability_slot==0, 4 moves, ai_flags==7)
     tr_by_id = {int(b["bw1_trainer_id"]): b for b in tr["boss_overrides"]}
@@ -345,6 +408,8 @@ def validate_all() -> list[str]:
     if len(unique_area_names) < 50:
         errors.append(f"Expected >=50 distinct BW1 area identities, got {len(unique_area_names)}")
 
+    rom_sid_by_name = _load_rom_species_by_name()
+
     all_bw1_species: set[str] = set()
     for r in routes:
         split = int(r.get("split", 8))
@@ -364,6 +429,12 @@ def validate_all() -> list[str]:
             by_sp: dict[str, int] = {}
             for s in slots:
                 nm = s["name"]
+                exp_sid = _resolve_expected_rom_sid(nm, rom_sid_by_name)
+                if exp_sid is None or int(s["species"]) != exp_sid:
+                    errors.append(
+                        f"BW1 eid {r['bw1_encounter_id']} {key} slot {s['slot']}: "
+                        f"species={s['species']} mismatches name={nm!r} (expected rom_sid={exp_sid})"
+                    )
                 all_bw1_species.add(nm)
                 by_sp[nm] = by_sp.get(nm, 0) + weights[int(s["slot"])]
                 if nm in COLD_ONLY_SPECIES and area_name not in COLD_ZONES:
@@ -452,6 +523,12 @@ def validate_all() -> list[str]:
             by_sp: dict[str, int] = {}
             for s in slots:
                 nm = s["name"]
+                exp_sid = _resolve_expected_rom_sid(nm, rom_sid_by_name)
+                if exp_sid is None or int(s["species"]) != exp_sid:
+                    errors.append(
+                        f"BW2 overlay eid {eid} ({r['name']}) {key} slot {s['slot']}: "
+                        f"species={s['species']} mismatches name={nm!r} (expected rom_sid={exp_sid})"
+                    )
                 ov_species.add(nm)
                 by_sp[nm] = by_sp.get(nm, 0) + weights[int(s["slot"])]
                 if eid in ACT3_PROLOGUE_EIDS and nm in STARTER_AND_PARADOX_BAN:
@@ -526,6 +603,12 @@ def validate_all() -> list[str]:
             by_sp: dict[str, int] = {}
             for s in slots:
                 nm = s["name"]
+                exp_sid = _resolve_expected_rom_sid(nm, rom_sid_by_name)
+                if exp_sid is None or int(s["species"]) != exp_sid:
+                    errors.append(
+                        f"Johto overlay enc_id {eid} ({r['name']}) {key} slot {s['slot']}: "
+                        f"species={s['species']} mismatches name={nm!r} (expected rom_sid={exp_sid})"
+                    )
                 jh_species.add(nm)
                 by_sp[nm] = by_sp.get(nm, 0) + weights[int(s["slot"])]
                 if not (band_lo <= int(s["min_lv"]) <= int(s["max_lv"]) <= band_hi):

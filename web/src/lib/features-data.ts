@@ -219,7 +219,7 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     get vol2() {
       return story('guideMatrix');
     },
-    vol3: '21 Chapters · Two journeys through Unova and one through Johto',
+    vol3: '26 Story Chapters + Post Game · Two journeys through Unova and one through Johto',
     n3ds: 'Wireless C-Gear LiveSync (Direct LAN TLS) into the Guide',
   },
   {
@@ -1109,7 +1109,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             blurb:
               'Switch between Rosa and Hilbert via SELECT after Dragon’s Den, and travel across eras in post-game.',
             details:
-              'After Return #2, reload as Hilbert in Nuvema Town with Celebi Time Travel unlocked to move freely between Act I Post-Game (Alder Cap 75), Act II Post-Game (Iris Cap 67), and Act III Post-Game (Indigo Plateau Cap 86 and Red on Mt. Silver at Cap 95).',
+              'After Return #2, reload as Hilbert in Nuvema Town with Celebi Time Travel unlocked to move freely between Act I Post Game (Alder Cap 75), Act II Post Game (Iris Cap 67), and Act III Post Game (Indigo Plateau Cap 86 and Red on Mt. Silver at Cap 95).',
           },
           {
             id: 'vol3-vault',

@@ -3,7 +3,12 @@ import zones from '../../data/vol3/field_events.json';
 import { guideData } from '../src/lib/vol3-guide-data';
 import { actOneMapEncounters } from '../src/lib/guide/act-one-encounters';
 import { actOnePortrait } from '../src/lib/editorial-art';
-import { BW1_SPRITE_IDS, TR_SPR_IMG } from '../src/lib/assets';
+import { BW1_SPRITE_IDS, ITEM_ICONS, TR_SPR_IMG } from '../src/lib/assets';
+import { parseChapter } from '../src/lib/chapter-path';
+import { staticsByNode } from '../src/lib/map-statics';
+import type { WorldMapNode } from '../src/lib/extras-data';
+import { DEX } from '../src/lib/data';
+import { loadDex } from './fixtures';
 import { campaignItems } from '../src/lib/guide/item-records';
 import { badgeScore, campaignBadgeCounts, badgeBreakdown } from '../src/lib/profile/campaign-badges';
 import { trainerDirectory, filterTrainers } from '../src/lib/profile/trainer-directory';
@@ -18,7 +23,9 @@ import { ACT_ONE_KEYS, ACT_ONE_BADGES, FIRST_JOURNEY } from '../src/lib/act-one-
 import {
   isVol3SuppressedDexId,
   isVol3SuppressedStatic,
+  resetEditionRefSection,
   staticAnchorKey,
+  updateLegendaryReferences,
   VOL3_ACT3_STATIC_LEVELS,
   VOL3_POSTGAME_JOHTO_STATIC_KEYS,
   VOL3_SUPPRESSED_STATIC_KEYS,
@@ -1246,7 +1253,12 @@ test('BW1 map counts each story fight and static encounter once across all acces
     VOL3_ACT1_CHAPTERS.flatMap((c) => c.statics.map((st) => st.species)).sort(),
   );
   expect(new Set([...fights, ...encounters].map((e) => e.anchor)).size).toBe(fights.length + encounters.length);
-  expect(statics.get('bw1_cold_storage')?.map((st) => st.name)).toContain('Articuno');
+  for (const suppressed of ['Tapu Lele', 'Articuno', 'Zapdos', 'Spectrier', 'Ogerpon']) {
+    expect(encounters.map((st) => st.name)).not.toContain(suppressed);
+    expect(guideData.statics.linked.map((st) => st.species)).not.toContain(suppressed);
+  }
+  expect(encounters.map((st) => st.name)).toContain('Cobalion');
+  expect(encounters.map((st) => st.name)).toContain('Keldeo');
   expect(bosses.get('v3-lm-nimbasa')?.map((b) => b.name)).toContain('Elesa');
 });
 
@@ -1424,4 +1436,174 @@ test('Act I Challenge expands thirteen teams without changing their leads or ace
     }
   }
   expect(expanded).toBe(13);
+});
+
+describe('Vol. III edition-toggle, static suppression & Act III ROM parity regressions', () => {
+  test('resetEditionRefSection restores a mutated #app-legends back to .lazy-sec with its original chunkUrl', () => {
+    interface FakeNode {
+      tagName: string;
+      className: string;
+      setAttribute(name: string, value: string): void;
+    }
+    const classes = new Set<string>(['appendix']);
+    const header: FakeNode = { tagName: 'HEADER', className: 'sec-hdr ed-app-masthead', setAttribute: () => {} };
+    let children: Array<FakeNode> = [header];
+    const attrs = new Map<string, string>();
+    const dataset: Record<string, string | undefined> = {};
+    const fakeSec = {
+      classList: {
+        contains: (c: string) => classes.has(c),
+        add: (...tokens: string[]) => {
+          for (const t of tokens) {
+            classes.add(t);
+          }
+        },
+      },
+      dataset,
+      querySelector: (sel: string) => (sel.includes('.sec-hdr') ? header : null),
+      ownerDocument: {
+        createElement: (tag: string): FakeNode => ({
+          tagName: tag.toUpperCase(),
+          className: '',
+          setAttribute: () => {},
+        }),
+      },
+      replaceChildren: (...nodes: Array<FakeNode>) => {
+        children = nodes;
+      },
+      removeAttribute: (name: string) => {
+        attrs.delete(name);
+      },
+    };
+
+    const chunkUrl = meta.refSections.find((s) => s.id === 'app-legends')?.chunkUrl;
+    expect(chunkUrl).toBeTruthy();
+    expect(resetEditionRefSection(fakeSec, chunkUrl)).toBe(true);
+    expect(classes.has('lazy-sec')).toBe(true);
+    expect(dataset['chunk']).toBe(chunkUrl);
+    expect(children).toHaveLength(2);
+    expect(children[0]).toBe(header);
+  });
+
+  test('updateLegendaryReferences skips ch-10 .lead-prose and keeps Dragonspiral Reshiram/Zekrom version-exclusive', () => {
+    const vol2Lead =
+      'Entering the Hall of Fame opens eastern Unova, Ultra Space, the Distortion World, League Round 2 rematches, and the ferry to Johto.';
+    const leadP = {
+      id: '',
+      innerHTML: '',
+      classList: { contains: (c: string) => c === 'lead-prose' },
+      textContent: vol2Lead,
+      getAttribute: () => null,
+      querySelector: () => null,
+      remove: () => {},
+    };
+    let removedReshiram = false;
+    const reshiramArticle = {
+      id: 'static-643-0',
+      textContent: '',
+      innerHTML: '',
+      classList: { contains: () => false },
+      getAttribute: () => null,
+      querySelector: () => null,
+      remove: () => {
+        removedReshiram = true;
+      },
+    };
+    const akLink = { textContent: 'Reshiram (Lv 66)' };
+    const reshiramRow = {
+      id: '',
+      textContent: '',
+      innerHTML: '',
+      classList: { contains: (c: string) => c === 'ak-row' },
+      getAttribute: (a: string) => (a === 'onclick' ? "jump('static-643-0')" : null),
+      querySelector: (s: string) => (s === '.ak-link' ? akLink : null),
+      remove: () => {
+        removedReshiram = true;
+      },
+    };
+    const fakeFrag = {
+      querySelectorAll: (sel: string) => {
+        if (sel.startsWith('p,')) {
+          return [leadP];
+        }
+        if (sel.includes('article[id^="static-"]')) {
+          return [reshiramArticle, reshiramRow];
+        }
+        return [];
+      },
+      querySelector: () => null,
+    };
+
+    updateLegendaryReferences(fakeFrag);
+    expect(leadP.textContent).toBe(vol2Lead);
+    expect(removedReshiram).toBe(false);
+    expect(akLink.textContent).toBe('Reshiram / Zekrom (Lv 66)');
+  });
+
+  test('staticsByNode tracks explicit edition parameter across vol2 -> vol3 -> vol2 switches', () => {
+    const prevDex = DEX.slice();
+    if (DEX.length === 0) {
+      DEX.push(...loadDex());
+    }
+    try {
+      const nodes: Array<WorldMapNode> = worldMap.regions.unova.nodes.map((n) => ({
+        ...n,
+        region: 'unova',
+        type: n.type === 'city' || n.type === 'route' || n.type === 'dungeon' ? n.type : 'landmark',
+      }));
+      const vol2Map = staticsByNode(nodes, 'vol2');
+      const vol3Map = staticsByNode(nodes, 'vol3');
+      const vol2Again = staticsByNode(nodes, 'vol2');
+      const vol2Names = [...vol2Map.values()].flat().map((s) => s.name);
+      const vol3Names = [...vol3Map.values()].flat().map((s) => s.name);
+      const vol2AgainNames = [...vol2Again.values()].flat().map((s) => s.name);
+      expect(vol2Names).toContain('Mewtwo');
+      expect(vol3Names).not.toContain('Mewtwo');
+      expect(vol2AgainNames).toContain('Mewtwo');
+      expect(vol2AgainNames.length).toBe(vol2Names.length);
+    } finally {
+      if (prevDex.length === 0) {
+        DEX.length = 0;
+      }
+    }
+  });
+
+  test('Act III bosses use relocated TIDs, Pryce Mega Abomasnow, ROM-accurate IVs/EVs/Natures, and all Mega Stone icons resolve', () => {
+    const tids = new Set(
+      VOL3_ACT3_CHAPTERS.flatMap((ch) => ch.items.flatMap((it) => (it.kind === 'boss' ? [it.data.tid] : []))),
+    );
+    expect(tids.has(1330)).toBe(true);
+    expect(tids.has(1331)).toBe(true);
+    expect(tids.has(1332)).toBe(true);
+    expect(tids.has(1272)).toBe(false);
+    expect(tids.has(1273)).toBe(false);
+    expect(tids.has(1274)).toBe(false);
+
+    const bosses = VOL3_ACT3_CHAPTERS.flatMap((ch) => ch.items.flatMap((it) => (it.kind === 'boss' ? [it.data] : [])));
+    const chuck = bosses.find((b) => b.name === 'Chuck');
+    const whitney = bosses.find((b) => b.name === 'Whitney');
+    const pryce = bosses.find((b) => b.name === 'Pryce');
+    expect(chuck?.mons.at(-1)?.species).toBe('Mega Heracross');
+    expect(chuck?.mons.at(-1)?.training.normal.slice(0, 2)).toEqual([13, 22]); // Jolly, 22 IV
+    expect(whitney?.mons.find((m) => m.species === 'Mega Lopunny')?.training.normal.slice(0, 2)).toEqual([23, 26]); // Careful, 26 IV
+    expect(pryce?.mons.some((m) => m.species === 'Mega Abomasnow' && m.item === 'Abomasite')).toBe(true);
+
+    for (const stone of [
+      'abomasite',
+      'heracronite',
+      'gengarite',
+      'scizorite',
+      'froslassite',
+      'aerodactylite',
+      'manectite',
+      'galladite',
+      'audinite',
+    ]) {
+      expect(ITEM_ICONS[stone]).toBeTruthy();
+    }
+
+    expect(parseChapter('vol3', 'ch-11')).toBeUndefined();
+    expect(parseChapter('vol3', 'ch-12')).toBeUndefined();
+    expect(parseChapter('vol2', 'ch-11')).toEqual({ edition: 'vol2', anchor: 'ch-11' });
+  });
 });

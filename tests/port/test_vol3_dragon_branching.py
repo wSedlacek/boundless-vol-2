@@ -217,14 +217,14 @@ int main(void) {
     assert(vol3_dragon_resolve_demo3d_id(19u, false) == 22u);
     assert(vol3_dragon_resolve_demo3d_id(22u, false) == 22u);
 
-    /* 4. Return #2 preservation: 0x41F0 intact while bw1_ideology_choice is NEGATED (3). */
+    /* 4. Return #2 preservation: real Act I Ideals -> True Ending NEGATED (3) keeps 0x41F0 intact. */
     vol3_save_reset_all();
+    vol3_sync_bw1_ideology_from_work(VOL3_IDEOLOGY_IDEALS);
     vol3_save_set_ideology_choice(VOL3_IDEOLOGY_NEGATED);
-    /* Write raw 0x41F0 work directly via isolated EventWork pointer without touching bw1_ideology_choice. */
-    uint16_t *w41f0 = vol3_event_work_get_work_ptr(VOL3_BW1_WORK_BASE + (VOL3_BW1_WORK_IDEOLOGY - 0x4000u));
-    assert(w41f0 != NULL);
-    *w41f0 = VOL3_IDEOLOGY_IDEALS;
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_NEGATED);
     assert(vol3_dragon_get_act1_ideology() == VOL3_IDEOLOGY_IDEALS);
+    assert(vol3_dragon_get_active_version(true) == VOL3_VERSION_WHITE);
+    assert(vol3_dragon_get_active_version(false) == VOL3_VERSION_WHITE2);
     assert(vol3_dragon_get_act1_player_species() == VOL3_SPECIES_ZEKROM);
     assert(vol3_dragon_get_act1_n_species() == VOL3_SPECIES_RESHIRAM);
     assert(vol3_dragon_get_act1_stone_item() == VOL3_ITEM_DARK_STONE);

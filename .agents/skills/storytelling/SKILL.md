@@ -53,10 +53,10 @@ For any scene with `N` characters in its cast:
 
 ## Tooling Reference
 
-Always invoke Python via `uv` and proto's pinned CPython (never `.venv`):
+Invoke Python via the project `.venv` (created by `make setup`):
 
 ```bash
-UV_PY="uv run --quiet --no-project --python $(proto -r text bin python) --with-requirements requirements.txt python"
+PY=".venv/bin/python3"
 ```
 
 ### 1. Stage & Map Tooling (`tools/story/stage_inspect.py`)

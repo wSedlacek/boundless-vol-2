@@ -1370,11 +1370,16 @@ static void run_act3_to_true_ending(
     assert(vol3_can_switch_trainer());
     assert(!vol3_playing_hilbert());
     assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 0u);
-    /* Verify Select-menu trainer switching toggles vol3_playing_hilbert() & VOL3_WORK_PLAYING_HILBERT cleanly at stage 4 */
+    /* Verify Select-menu trainer switching toggles vol3_playing_hilbert() & VOL3_WORK_PLAYING_HILBERT cleanly at stage 4,
+     * and that climax zones block manual SELECT while keeping partner system unlocked for Return #1/#2 warps. */
     {
+        extern bool vol3_partner_unlocked(void);
         uint8_t rosa_info[32], hilbert_info[32];
         memset(rosa_info, 0x11, sizeof(rosa_info));
         memset(hilbert_info, 0x22, sizeof(hilbert_info));
+        assert(vol3_partner_unlocked());
+        assert(!vol3_can_switch_trainer_in_zone(1120u));
+        assert(!vol3_can_switch_trainer_in_zone(604u));
         vol3_set_partner(hilbert_info);
         vol3_swap_partner(rosa_info);
         assert(vol3_playing_hilbert());
@@ -1428,6 +1433,10 @@ static void run_act3_to_true_ending(
     /* Return #2 Accumula Binary Negation -> TRUE_ENDING reconciliation! */
     assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_TRUE_ENDING, live_dex, &warp) == 1u);
     assert(read_vwork(VOL3_WORK_IDEOLOGY_CHOICE) == VOL3_IDEOLOGY_NEGATED);
+    /* Act I's original Truth/Ideals pick in bw1_works[0x1F0] MUST survive True Ending negation! */
+    assert(*vol3_event_work_get_work_ptr(VOL3_WORK_BW1_IDEOLOGY) == expected_initial_ideology);
+    assert(vol3_save_get_state()->bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u] == expected_initial_ideology);
+    assert(vol3_save_get_ideology_choice() == VOL3_IDEOLOGY_NEGATED);
     assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_TRUE_ENDING);
     assert(vol3_reunited());
     assert((vol3_save_get_dex_snapshot_flags() & VOL3_DEX_FLAG_HILBERT_ACTIVE) == 0u);
@@ -1466,6 +1475,12 @@ static void run_act3_to_true_ending(
     vol3_save_reset_all();
     assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_TRUE_ENDING);
+    assert(read_vwork(VOL3_WORK_IDEOLOGY_CHOICE) == VOL3_IDEOLOGY_NEGATED);
+    assert(*vol3_event_work_get_work_ptr(VOL3_WORK_BW1_IDEOLOGY) == expected_initial_ideology);
+    if (expected_initial_ideology == VOL3_IDEOLOGY_IDEALS &&
+        ((vol3_save_get_state()->header_flags & VOL3_HDR_ACT2_DRAGON_MASK) >> VOL3_HDR_ACT2_DRAGON_SHIFT) == VOL3_ACT2_DRAGON_UNSET) {
+        assert(vol3_save_get_act2_dragon_version() == VOL3_ACT2_DRAGON_WHITE2);
+    }
 
     /* Act III progressive HM lockdown & Johto Badge restoration policy */
     /* Act I & Act II & True Ending: all 6 HMs unrestricted */

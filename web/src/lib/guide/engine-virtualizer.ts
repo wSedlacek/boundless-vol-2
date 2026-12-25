@@ -212,13 +212,16 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
               node.textContent = node.textContent
                 .replace(
                   'Entering the Hall of Fame opens eastern Unova, Ultra Space, the Distortion World and the ferry to Johto.',
-                  'After Iris, choose Continue from the title screen. Finish both journeys to reach Johto.',
+                  'In Vol. III Post Game (Cap 67), clearing Champion Iris opens eastern Unova’s legendary hunts and League Round 2 rematches.',
                 )
                 .replace(
                   'Hall of Fame · Johto Ferry (Olivine City) Unlocked!',
-                  'Hall of Fame · Continue from the title screen',
+                  'Post Game Hall of Fame · Unova League Champion (Cap 67)',
                 )
-                .replace(/,\s+and note post-Champ Unova rematches[^!]+!/u, '. Return for rematches after beating Red!');
+                .replace(
+                  /,\s+and note post-Champ Unova rematches[^!]+!/u,
+                  ', and use Celebi Time Travel anytime to jump between Unova, Hilbert’s eastern Unova (Cap 75), Indigo Plateau (Cap 86), and Mt. Silver (Cap 95)!',
+                );
             }
           }
         }
@@ -1261,7 +1264,12 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
       htmlStr.includes('Ultra Space') ||
       htmlStr.includes('Galarian Moltres') ||
       htmlStr.includes('Iron Leaves') ||
-      htmlStr.includes('Boundless Black 2 Vol. II')
+      htmlStr.includes('Boundless Black 2 Vol. II') ||
+      htmlStr.includes('zone-427') ||
+      htmlStr.includes('Johto Ferry') ||
+      htmlStr.includes('post-Champ Unova rematches') ||
+      htmlStr.includes('lvar-5-b2') ||
+      htmlStr.includes('Reshiram or Zekrom')
     ) {
       el.dataset['encounterEdition'] = appState.edition;
     }

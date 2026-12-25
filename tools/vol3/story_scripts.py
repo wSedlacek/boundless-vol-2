@@ -53,11 +53,9 @@ from tools.vol3.story_dialogue import (  # noqa: E402
     ACCUMULA_RETURN2_CHALLENGE_TEXT,
     ACCUMULA_RETURN2_LOOP_WARN_TEXT,
     ACCUMULA_RETURN2_N_REALIZE_TEXT,
-    ACCUMULA_RETURN2_NEGATED_TEXT,
     ACCUMULA_RETURN2_OPT_IDEALS,
     ACCUMULA_RETURN2_OPT_NEGATE,
     ACCUMULA_RETURN2_OPT_TRUTH,
-    ACCUMULA_RETURN2_REFUSAL_TEXT,
     ASPERTIA_MOM_WAKEUP_TEXT,
     ASPERTIA_POKEDEX_GLITCH_TEXT,
     ASPERTIA_ROUTE19_GUARD_TEXT,
@@ -75,12 +73,11 @@ from tools.vol3.story_dialogue import (  # noqa: E402
     BW1_MISTRALTON_N_FORESHADOW,
     BW1_NIMBASA_N_FORESHADOW,
     BW2_ASPERTIA_CHEREN_FORESHADOW,
+    BW2_ASPERTIA_CHEREN_PARADOX_TEXT,
     BW2_ROUTE4_COLRESS_FORESHADOW,
     CASTELIA_PIER_N_TEXT,
-    DRAGONS_DEN_HILBERT_CHART_TEXT,
     DRAGONS_DEN_HILBERT_NOD_TEXT,
     DRAGONS_DEN_HILBERT_POST_TEXT,
-    DRAGONS_DEN_HILBERT_REUNION_TEXT,
     DRAGONS_DEN_HILBERT_WAIT_R1_TEXT,
     DRAGONS_DEN_HILBERT_WAIT_R2_TEXT,
     DRAGONS_DEN_N_ARRIVE_TEXT,
@@ -120,7 +117,13 @@ from tools.vol3.story_dialogue import (  # noqa: E402
     RADIO_TOWER_COLRESS_EARLY_TEXT,
     RADIO_TOWER_N_TEXT,
     CatalogDialogueRef,
+    load_all_scene_strings,
 )
+
+_SCENE_STRINGS = load_all_scene_strings()
+ILEX_SHRINE_N_TALK_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_N_TALK_TEXT"]
+ILEX_SHRINE_COLRESS_TALK_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_COLRESS_TALK_TEXT"]
+ILEX_SHRINE_COMPANION_TALK_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_COMPANION_TALK_TEXT"]
 
 # ---------------------------------------------------------------------------
 # Authoritative Vol. III Story Work, Flag, Species, Script, Text & Entity IDs
@@ -227,7 +230,9 @@ BW1_ACCUMULA_POST_MSG_OFF = 0x0D0F
 
 BW1_NIMBASA_FERRIS_TXT = 69
 BW1_MISTRALTON_TXT = 112
+BW2_ASPERTIA_GYM_SCR = 978
 BW2_ASPERTIA_GYM_TXT = 171
+BW2_ASPERTIA_GYM_MSG11_OFF = 0x02F7
 BW2_ROUTE4_TXT = 525
 BW2_ROUTE4_W2_TXT = 540
 
@@ -937,9 +942,7 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
             ACCUMULA_RETURN2_OPT_IDEALS,
             ACCUMULA_RETURN2_OPT_NEGATE,
             ACCUMULA_RETURN2_LOOP_WARN_TEXT,
-            ACCUMULA_RETURN2_REFUSAL_TEXT,
             ACCUMULA_RETURN2_N_REALIZE_TEXT,
-            ACCUMULA_RETURN2_NEGATED_TEXT,
         ),
     )
     (
@@ -954,9 +957,7 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
         msg_r2_ideals,
         msg_r2_negate,
         msg_r2_loop_warn,
-        msg_r2_refusal,
         msg_r2_n_realize,
-        msg_r2_negated,
     ) = appended
 
     data = bytearray(scr_794)
@@ -1026,7 +1027,6 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
         })
         sb_r2.actor_msg(msg_r2_arrival, BW1_ACCUMULA_N_ACTOR)
         sb_r2.last_key_wait()
-        sb_r2.actor_msg_close()
         sb_r2.actor_msg(msg_r2_challenge, BW1_ACCUMULA_N_ACTOR)
         sb_r2.list_menu_top_right(0x8020, y=8)
         sb_r2.list_menu_add(msg_r2_truth, IDEOLOGY_TRUTH)
@@ -1184,8 +1184,12 @@ def patch_accumula_return2_entity_trailer(ent_397: bytes, *, pos_scr_id: int | N
 # ---------------------------------------------------------------------------
 
 
-def patch_foreshadowing_dialogue(vol2_texts: list[bytes], bw1_texts: list[bytes]) -> dict:
-    """Apply four surgical, mundane-at-first foreshadowing beats across Act I and Act II."""
+def patch_foreshadowing_dialogue(
+    vol2_texts: list[bytes],
+    bw1_texts: list[bytes],
+    vol2_scripts: list[bytes] | None = None,
+) -> dict:
+    """Apply surgical foreshadowing beats across Act I and Act II, including Order 2 Cheren paradox."""
     patches = [
         ("F03_Nimbasa_N", "bw1", BW1_NIMBASA_FERRIS_TXT, 7, BW1_NIMBASA_N_FORESHADOW),
         ("F02_Mistralton_N", "bw1", BW1_MISTRALTON_TXT, 27, BW1_MISTRALTON_N_FORESHADOW),
@@ -1202,7 +1206,55 @@ def patch_foreshadowing_dialogue(vol2_texts: list[bytes], bw1_texts: list[bytes]
             raise ValueError(f"Foreshadowing msg_id {msg_id} out of bounds for {era} txt={bank_id}")
         banks[bank_id] = patch_gen5_dialogue_table(banks[bank_id], {msg_id: text})
         applied.append({"beat": beat, "era": era, "text_bank": bank_id, "msg_id": msg_id})
-    return {"beats_patched": len(applied), "beats": applied}
+
+    # Append Order 2 Dragon Paradox variant for Cheren in Aspertia Gym (`txt=171`, `scr=978 @0x02F7`).
+    vol2_texts[BW2_ASPERTIA_GYM_TXT], (msg_paradox,) = _append_texts(
+        vol2_texts[BW2_ASPERTIA_GYM_TXT],
+        (BW2_ASPERTIA_CHEREN_PARADOX_TEXT,),
+    )
+    paradox_routine_off = None
+    if (
+        vol2_scripts is not None
+        and BW2_ASPERTIA_GYM_SCR < len(vol2_scripts)
+        and vol2_scripts[BW2_ASPERTIA_GYM_SCR]
+    ):
+        scr_data = bytearray(vol2_scripts[BW2_ASPERTIA_GYM_SCR])
+        expected_msg11 = struct.pack("<6H", OP_ACTOR_MSG, MSGFILE_SCRIPT, 11, 0, 0, 0)
+        _expect_bytes(
+            scr_data,
+            BW2_ASPERTIA_GYM_MSG11_OFF,
+            expected_msg11,
+            "Aspertia Gym scr=978 Cheren txt[11] ActorMsg",
+        )
+        paradox_routine_off = _align4(scr_data)
+        sb_px = ScriptBuilder()
+        sb_px.work_cmp_const(VOL3_WORK_DRAGON_PARADOX, 1)
+        sb_px.jump_if(CMP_EQ, "cheren_paradox")
+        sb_px.actor_msg(11, 0)
+        sb_px.ret()
+        sb_px.label("cheren_paradox")
+        sb_px.actor_msg(msg_paradox, 0)
+        sb_px.ret()
+        scr_data.extend(sb_px.finalize(paradox_routine_off))
+        call_rel = paradox_routine_off - (BW2_ASPERTIA_GYM_MSG11_OFF + 6)
+        struct.pack_into(
+            "<HiHHH",
+            scr_data,
+            BW2_ASPERTIA_GYM_MSG11_OFF,
+            OP_CALL,
+            call_rel,
+            OP_NOP,
+            OP_NOP,
+            OP_NOP,
+        )
+        vol2_scripts[BW2_ASPERTIA_GYM_SCR] = bytes(scr_data)
+
+    return {
+        "beats_patched": len(applied),
+        "beats": applied,
+        "aspertia_paradox_msg_id": msg_paradox,
+        "aspertia_paradox_routine_offset": f"0x{paradox_routine_off:04X}" if paradox_routine_off is not None else None,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -1331,7 +1383,7 @@ def patch_aspertia_act3_city(
     - Bianca `scr=9`: authenticates Hilbert's Pokédex, offers a Lv 5 fresh-start
       partner (`Grookey` 985, `Fennekin` 812, or `Popplio` 982) via `PokemonPartyAdd`
       (`0x010C`), writes `VOL3_WORK_STORY_ACTION = 1`, sets `0x3E20`, and directs
-      Rosa to the Castelia Pier ferry to Olivine City.
+      Rosa across Skyarrow Bridge to Nuvema Town to ask Hilbert's Mom where he went.
     """
     new_txt, appended = _append_texts(
         txt_169,
@@ -1617,9 +1669,11 @@ def patch_castelia_ferry_gate(
         # Show Castelia Pier N (`uid=3`, `flag=0x3159`) + attendant (`uid=4`) during Act III before Olivine.
         n_init_off = _align4(data)
         sb_init = ScriptBuilder()
+        # Always restore default pier state first so attendant uid=1 never stays vanished across stages.
+        sb_init.flag_set(FLAG_HIDE_CASTELIA_N)
+        sb_init.flag_reset(FLAG_HIDE_CASTELIA_ATTENDANT)
         sb_init.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
         sb_init.jump_if(CMP_NE, "init_done")
-        sb_init.flag_set(FLAG_HIDE_CASTELIA_N)
         sb_init.flag_get(VOL3_FLAG_HILBERT_MOM_SEEN, 0x8010)
         sb_init.work_cmp_const(0x8010, 1)
         sb_init.jump_if(CMP_NE, "init_done")
@@ -1703,7 +1757,7 @@ def patch_ilex_forest_shrine(
         -> writes `VOL3_WORK_STORY_ACTION = 3`.
       - `== 5` (`ACT3_RETURN1_CLEARED`): Twist #2 black-box diagnostic + Yes/No prompt
         to anchor Return #2 to Accumula Town -> writes `VOL3_WORK_STORY_ACTION = 4`.
-      - `>= 6` (`TRUE_ENDING`): calm reflection; open-era travel available via menu.
+      - `>= 6` (`TRUE_ENDING`): calm reflection beneath the cedar shrine.
     """
     data = bytearray(scr_1523)
 
@@ -1756,6 +1810,9 @@ def patch_ilex_forest_shrine(
             ILEX_SHRINE_RETURN2_CONFIRM_HILBERT_TEXT,
             ILEX_SHRINE_RETURN2_PARADOX_TEXT,
             ILEX_SHRINE_RETURN2_PUZZLED_HILBERT_TEXT,
+            ILEX_SHRINE_N_TALK_TEXT,
+            ILEX_SHRINE_COLRESS_TALK_TEXT,
+            ILEX_SHRINE_COMPANION_TALK_TEXT,
         ),
     )
     (
@@ -1780,6 +1837,9 @@ def patch_ilex_forest_shrine(
         msg_r2_confirm_h,
         msg_r2_paradox,
         msg_r2_puzzled_h,
+        msg_n_talk,
+        msg_colress_talk,
+        msg_companion_talk,
     ) = appended_msgs
 
     # 4b. Hook zone-change init `scr=28` (@0x0248: `2300 7d3f 2300 8d31`) to show
@@ -1958,6 +2018,12 @@ def patch_ilex_forest_shrine(
             sb.last_key_wait()
             sb.actor_msg_close()
             sb.label(f"r2_no_paradox_{suffix}")
+            # Step Colress back from (49,88) to (49,89) so N (50,88) and the player (48,88) have a clear eyeline.
+            sb.actor_move(
+                ILEX_COLRESS_UID,
+                (walk_cmd(DIR_DOWN, 1, speed="walk"), face_cmd(DIR_UP, step_in_place=True)),
+            )
+            sb.actor_move_wait()
             # N and Hilbert exchange their quiet last words before the one-way return.
             sb.actor_move(ILEX_N_UID, ((MOV_ELLIPSIS, 1), face_cmd(DIR_LEFT, step_in_place=True)))
             sb.actor_move_wait()
@@ -1997,7 +2063,7 @@ def patch_ilex_forest_shrine(
             sb.choreograph({
                 companion_uid: (walk_cmd(DIR_DOWN, 1, speed="walk"), face_cmd(DIR_UP, step_in_place=True)),
                 ILEX_N_UID: (face_cmd(DIR_UP, step_in_place=True),),
-                ILEX_COLRESS_UID: (walk_cmd(DIR_DOWN, 1, speed="walk"), face_cmd(DIR_UP, step_in_place=True)),
+                ILEX_COLRESS_UID: (face_cmd(DIR_UP, step_in_place=True),),
                 ACTOR_UID_PLAYER: (face_cmd(DIR_UP, step_in_place=True),),
             })
             sb.jump("declined")
@@ -2043,9 +2109,40 @@ def patch_ilex_forest_shrine(
     # 6. Defense-in-depth: halt Sada (`scr=33, 34`) and Calem/Xerneas (`scr=36, 37, 38`) entries.
     patched_scr = halt_script_entries(bytes(data), (33, 34, 36, 37, 38))
 
+    # 6b. Append non-triggering companion talk scripts so talking to N, Colress, or Hilbert/Rosa
+    #     never runs scr=32's stage_player walk through companion tiles; only Shrine BG (48,87) triggers scr=32.
+    def _make_companion_talk(msg_id: int, *, is_narration: bool) -> Callable[[ScriptBuilder], None]:
+        def _body(sb: ScriptBuilder) -> None:
+            sb.actors_pause()
+            sb.se_play()
+            sb.face_player()
+            if is_narration:
+                sb.system_msg(msg_id)
+                sb.last_key_wait()
+                sb.system_msg_close()
+            else:
+                sb.parent_actor_msg(msg_id)
+                sb.last_key_wait()
+                sb.actor_msg_close()
+            sb.finish_all()
+            sb.actors_unpause()
+            sb.halt()
+        return _body
+
+    patched_scr, n_talk_scr, _ = _append_script_entry(
+        patched_scr, _make_companion_talk(msg_n_talk, is_narration=False)
+    )
+    patched_scr, colress_talk_scr, _ = _append_script_entry(
+        patched_scr, _make_companion_talk(msg_colress_talk, is_narration=False)
+    )
+    patched_scr, companion_talk_scr, _ = _append_script_entry(
+        patched_scr, _make_companion_talk(msg_companion_talk, is_narration=True)
+    )
+    shrine_off += 12
+
     # 7. Remove Sada, Paradox beasts, Calem/Serena/Xerneas NPCs and triggers from `ent=733`,
-    #    then append stage-gated N (`uid=26`), Colress (`uid=27`), and silent Hilbert (`uid=28`)
-    #    with natural breathing room around the player at `(48, 88)`.
+    #    then append stage-gated N (`uid=26`), Colress (`uid=27`), and silent Hilbert/Rosa (`uid=28/29`)
+    #    with non-triggering talk scripts so only the Shrine BG (48,87) runs scr=32.
     patched_ent, rm_npcs, rm_trgs = filter_entity_table(
         ent_733,
         remove_npc_uids=ILEX_REMOVED_NPC_UIDS,
@@ -2055,7 +2152,7 @@ def patch_ilex_forest_shrine(
         make_npc_record(
             uid=ILEX_N_UID,
             obj_id=OBJ_N,
-            scr_id=32,
+            scr_id=n_talk_scr,
             x=50,
             z=88,
             flag=VOL3_FLAG_HIDE_ILEX_N,
@@ -2064,7 +2161,7 @@ def patch_ilex_forest_shrine(
         make_npc_record(
             uid=ILEX_COLRESS_UID,
             obj_id=OBJ_COLRESS,
-            scr_id=32,
+            scr_id=colress_talk_scr,
             x=49,
             z=89,
             flag=VOL3_FLAG_HIDE_ILEX_COLRESS,
@@ -2073,7 +2170,7 @@ def patch_ilex_forest_shrine(
         make_npc_record(
             uid=ILEX_HILBERT_UID,
             obj_id=OBJ_HILBERT,
-            scr_id=32,
+            scr_id=companion_talk_scr,
             x=46,
             z=89,
             flag=VOL3_FLAG_HIDE_ILEX_HILBERT,
@@ -2082,7 +2179,7 @@ def patch_ilex_forest_shrine(
         make_npc_record(
             uid=ILEX_ROSA_UID,
             obj_id=OBJ_ROSA_COMPANION,
-            scr_id=32,
+            scr_id=companion_talk_scr,
             x=46,
             z=89,
             flag=VOL3_FLAG_HIDE_ILEX_ROSA,
@@ -2096,6 +2193,11 @@ def patch_ilex_forest_shrine(
         "text_bank": ILEX_FOREST_TXT,
         "entity_id": ILEX_FOREST_ENT,
         "shrine_routine_offset": f"0x{shrine_off:04X}",
+        "companion_talk_entries": {
+            "n": n_talk_scr,
+            "colress": colress_talk_scr,
+            "companion": companion_talk_scr,
+        },
         "appended_msgs": appended_msgs,
         "removed_npcs": rm_npcs,
         "removed_triggers": rm_trgs,
@@ -2367,75 +2469,74 @@ def patch_olivine_harbor_clue(scr_1333: bytes, txt_698: bytes) -> tuple[bytes, b
         "Olivine Harbor scr=1333 entry 5 clue",
     )
 
-    # Wire Olivine Harbor N (`uid=1`, `obj=103`, `flag=0x3F60`, `scr=4`) via `scr=3` init.
+    # Wire Olivine Harbor N (`uid=1`, `obj=103`, `flag=0x3F60`, `scr=4`) via `scr=3` init (fail closed).
     scr3_off = entry_offset(data, 2)
     scr4_off = entry_offset(data, 3)
-    n_init_off = None
-    n_talk_off = None
-    if data[scr3_off : scr3_off + 6] == bytes.fromhex("2300603f0200") and data[scr4_off : scr4_off + 2] == struct.pack("<H", OP_HALT):
-        n_init_off = _align4(data)
-        sb_init = ScriptBuilder()
-        sb_init.flag_set(FLAG_HIDE_OLIVINE_N)
-        sb_init.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
-        sb_init.jump_if(CMP_NE, "ol_init_end")
-        sb_init.flag_get(VOL3_FLAG_N_SEEN_OLIVINE, 0x8010)
-        sb_init.work_cmp_const(0x8010, 1)
-        sb_init.jump_if(CMP_EQ, "ol_init_end")
-        sb_init.flag_reset(FLAG_HIDE_OLIVINE_N)
-        sb_init.label("ol_init_end")
-        sb_init.halt()
-        data.extend(sb_init.finalize(n_init_off))
-        struct.pack_into("<Hi", data, scr3_off, OP_JUMP, n_init_off - (scr3_off + 6))
+    _expect_bytes(data, scr3_off, bytes.fromhex("2300603f0200"), "Olivine Harbor scr=1333 entry 3 N init")
+    _expect_bytes(data, scr4_off, struct.pack("<H", OP_HALT), "Olivine Harbor scr=1333 entry 4 N talk")
+    n_init_off = _align4(data)
+    sb_init = ScriptBuilder()
+    sb_init.flag_set(FLAG_HIDE_OLIVINE_N)
+    sb_init.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
+    sb_init.jump_if(CMP_NE, "ol_init_end")
+    sb_init.flag_get(VOL3_FLAG_N_SEEN_OLIVINE, 0x8010)
+    sb_init.work_cmp_const(0x8010, 1)
+    sb_init.jump_if(CMP_EQ, "ol_init_end")
+    sb_init.flag_reset(FLAG_HIDE_OLIVINE_N)
+    sb_init.label("ol_init_end")
+    sb_init.halt()
+    data.extend(sb_init.finalize(n_init_off))
+    struct.pack_into("<Hi", data, scr3_off, OP_JUMP, n_init_off - (scr3_off + 6))
 
-        from tools.story.cinematic_director import (
-            BGM_BW1_N_EVENT,
-            SHOT_CLOSEUP,
-            SHOT_WIDE,
-            CinematicScriptBuilder,
-            face_cmd,
-            walk_cmd,
-        )
+    from tools.story.cinematic_director import (
+        BGM_BW1_N_EVENT,
+        SHOT_CLOSEUP,
+        SHOT_WIDE,
+        CinematicScriptBuilder,
+        face_cmd,
+        walk_cmd,
+    )
 
-        n_talk_off = _align4(data)
-        sb_n = CinematicScriptBuilder()
-        sb_n.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
-        sb_n.jump_if(CMP_NE, "ol_n_exit")
-        sb_n.actors_pause()
-        sb_n.se_play()
-        sb_n.stage_player(60, 55, DIR_UP, speed=8, axis=0)
-        sb_n.bgm_push(BGM_BW1_N_EVENT)
-        sb_n.camera_take_control()
-        sb_n.camera_pan(60, 52.5, y_fx=65536, frames=22, distance=SHOT_WIDE)
-        sb_n.sleep(8)
-        sb_n.camera_pan(60, 54.5, y_fx=65536, frames=18, distance=SHOT_CLOSEUP)
-        sb_n.actor_move(1, (face_cmd(DIR_DOWN, step_in_place=True), (MOV_EXMARK, 1)))
-        sb_n.actor_move_wait()
-        sb_n.actor_msg(msg_n_olivine, 1)
-        sb_n.last_key_wait()
-        sb_n.actor_msg_close()
-        # N steps south onto the open pier lane (z=56), clearing both Rosa (60,55) and the
-        # Cianwood Ferry Sailor (55,54), then jogs west to x=48 and north into Olivine City's harbor gate (48,47).
-        sb_n.choreograph({
-            1: (
-                walk_cmd(DIR_LEFT, 2, speed="jog"),
-                walk_cmd(DIR_DOWN, 2, speed="jog"),
-                walk_cmd(DIR_LEFT, 10, speed="jog"),
-                walk_cmd(DIR_UP, 8, speed="jog"),
-            ),
-            ACTOR_UID_PLAYER: ((MOV_WAIT_8F, 1), face_cmd(DIR_LEFT)),
-        })
-        sb_n.actor_delete(1)
-        sb_n.flag_set(FLAG_HIDE_OLIVINE_N)
-        sb_n.flag_set(VOL3_FLAG_N_SEEN_OLIVINE)
-        sb_n.flag_set(VOL3_FLAG_CLUE_OLIVINE)
-        sb_n.bgm_pop(20, 20)
-        sb_n.camera_release(20)
-        sb_n.finish_all()
-        sb_n.actors_unpause()
-        sb_n.label("ol_n_exit")
-        sb_n.halt()
-        data.extend(sb_n.finalize(n_talk_off))
-        _set_entry_offset(data, 4, n_talk_off)
+    n_talk_off = _align4(data)
+    sb_n = CinematicScriptBuilder()
+    sb_n.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
+    sb_n.jump_if(CMP_NE, "ol_n_exit")
+    sb_n.actors_pause()
+    sb_n.se_play()
+    sb_n.stage_player(60, 55, DIR_UP, speed=8, axis=0)
+    sb_n.bgm_push(BGM_BW1_N_EVENT)
+    sb_n.camera_take_control()
+    sb_n.camera_pan(60, 52.5, y_fx=65536, frames=22, distance=SHOT_WIDE)
+    sb_n.sleep(8)
+    sb_n.camera_pan(60, 54.5, y_fx=65536, frames=18, distance=SHOT_CLOSEUP)
+    sb_n.actor_move(1, (face_cmd(DIR_DOWN, step_in_place=True), (MOV_EXMARK, 1)))
+    sb_n.actor_move_wait()
+    sb_n.actor_msg(msg_n_olivine, 1)
+    sb_n.last_key_wait()
+    sb_n.actor_msg_close()
+    # N steps south onto the open pier lane (z=56), clearing both Rosa (60,55) and the
+    # Cianwood Ferry Sailor (55,54), then jogs west to x=48 and north into Olivine City's harbor gate (48,47).
+    sb_n.choreograph({
+        1: (
+            walk_cmd(DIR_LEFT, 2, speed="jog"),
+            walk_cmd(DIR_DOWN, 2, speed="jog"),
+            walk_cmd(DIR_LEFT, 10, speed="jog"),
+            walk_cmd(DIR_UP, 8, speed="jog"),
+        ),
+        ACTOR_UID_PLAYER: ((MOV_WAIT_8F, 1), face_cmd(DIR_LEFT)),
+    })
+    sb_n.actor_delete(1)
+    sb_n.flag_set(FLAG_HIDE_OLIVINE_N)
+    sb_n.flag_set(VOL3_FLAG_N_SEEN_OLIVINE)
+    sb_n.flag_set(VOL3_FLAG_CLUE_OLIVINE)
+    sb_n.bgm_pop(20, 20)
+    sb_n.camera_release(20)
+    sb_n.finish_all()
+    sb_n.actors_unpause()
+    sb_n.label("ol_n_exit")
+    sb_n.halt()
+    data.extend(sb_n.finalize(n_talk_off))
+    _set_entry_offset(data, 4, n_talk_off)
 
     return bytes(data), new_txt, {
         "zone_id": 1025,
@@ -2789,9 +2890,7 @@ def patch_dragons_den_hilbert_reunion(
     new_txt, appended = _append_texts(
         txt_855,
         (
-            DRAGONS_DEN_HILBERT_REUNION_TEXT,
             DRAGONS_DEN_N_ARRIVE_TEXT,
-            DRAGONS_DEN_HILBERT_CHART_TEXT,
             DRAGONS_DEN_N_PLAN_TEXT,
             DRAGONS_DEN_HILBERT_NOD_TEXT,
             DRAGONS_DEN_HILBERT_WAIT_R1_TEXT,
@@ -2803,9 +2902,7 @@ def patch_dragons_den_hilbert_reunion(
         ),
     )
     (
-        msg_reunion,
         msg_n_arrive,
-        msg_chart,
         msg_n_plan,
         msg_nod,
         msg_wait_r1,
@@ -2902,8 +2999,8 @@ def patch_dragons_den_hilbert_reunion(
         sb.actor_move(DRAGONS_DEN_HILBERT_UID, (face_cmd(DIR_DOWN),))
         sb.actor_move_wait()
 
-        # 2. N spawns completely off-screen south-west on the stone walkway at (24, 49) (`dz=+8, dx=-6`),
-        #    jogs north around the Dragon Shrine wall to (24, 41) and east to (28, 41) facing RIGHT.
+        # 2. N spawns off-screen south on the western stone walkway at (25, 48) (`dz=+7, dx=-5`),
+        #    jogs north around the Dragon Shrine wall to (25, 41) and east to (28, 41) facing RIGHT.
         sb.flag_reset(VOL3_FLAG_HIDE_DD_N)
         sb.actor_add(DRAGONS_DEN_N_UID)
         sb.bgm_push(BGM_BW1_N_EVENT)
@@ -2969,7 +3066,7 @@ def patch_dragons_den_hilbert_reunion(
         sb.flag_set(VOL3_FLAG_HIDE_DD_HILBERT)
         sb.camera_release(0)
         sb.follower_release()
-        sb.emit(struct.pack("<HH", 0x01A5, 0x01A7))
+        sb.emit(struct.pack("<HH", 0x01A3, 0x01A7))
         sb.work_set_const(VOL3_WORK_STORY_ACTION, ACTION_HILBERT_REUNITED)
         sb.flag_set(VOL3_FLAG_HILBERT_REUNITED)
         sb.finish_all()
@@ -2992,6 +3089,7 @@ def patch_dragons_den_hilbert_reunion(
         sb.jump("hilbert_end")
         sb.label("wait_r2_rosa")
         sb.system_msg(msg_rosa_wait_r2)
+        sb.jump("hilbert_end")
 
         sb.label("reunion_locked")
         sb.system_msg(msg_wait_r1)
@@ -3568,8 +3666,8 @@ def apply_vol3_story_scripts(
             pos_scr_id=r2_pos_scr,
         )
 
-    # 2. Act I & Act II surgical foreshadowing beats (F02/F03/F05/F06)
-    foreshadowing = patch_foreshadowing_dialogue(vol2_texts, bw1_texts)
+    # 2. Act I & Act II surgical foreshadowing beats (F02/F03/F05/F06) + Order 2 Cheren paradox
+    foreshadowing = patch_foreshadowing_dialogue(vol2_texts, bw1_texts, vol2_scripts=vol2_scripts)
 
     # 3. Act III Aspertia Wake-Up & Bianca Pokédex Authentication + Lv 5 Starters
     aspertia_house_ent_in = (
@@ -3761,12 +3859,12 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
 
     report = apply_vol3_story_scripts(vol2_scripts, vol2_texts, vol2_entities, bw1_scripts, bw1_texts)
 
-    # 1. Verify all script entry pointer tables stay 100% intact.
-    assert script_entries(bw1_scripts[BW1_ACCUMULA_SCR]) == orig_entries["bw1_accumula"]
+    # 1. Verify all script entry pointer tables stay intact (accounting for appended entries).
+    assert len(script_entries(bw1_scripts[BW1_ACCUMULA_SCR])) == len(orig_entries["bw1_accumula"]) + 1
     assert len(script_entries(vol2_scripts[ASPERTIA_HOUSE_SCR])) == len(orig_entries["aspertia_house"]) + 1
     assert len(script_entries(vol2_scripts[ASPERTIA_CITY_SCR])) == len(orig_entries["aspertia_city"]) + 1
     assert script_entries(vol2_scripts[CASTELIA_PIER_SCR]) == orig_entries["castelia"]
-    assert script_entries(vol2_scripts[ILEX_FOREST_SCR]) == orig_entries["ilex"]
+    assert len(script_entries(vol2_scripts[ILEX_FOREST_SCR])) == len(orig_entries["ilex"]) + 3
     assert len(script_entries(vol2_scripts[OLIVINE_HARBOR_SCR])) == len(orig_entries["olivine"])
     assert script_entries(vol2_scripts[ECRUTEAK_CITY_SCR]) == orig_entries["ecruteak"]
     assert len(script_entries(vol2_scripts[BURNED_TOWER_1F_SCR])) == len(orig_entries["burned_tower"])
@@ -3775,9 +3873,10 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
 
     # 2. Verify Accumula Act I & Return #2 + init=795 scene trigger.
     acc_scr = bw1_scripts[BW1_ACCUMULA_SCR]
-    op, rel = struct.unpack_from("<Hi", acc_scr, BW1_ACCUMULA_POST_MSG_OFF)
+    acc_hook_off = BW1_ACCUMULA_POST_MSG_OFF + 4
+    op, rel = struct.unpack_from("<Hi", acc_scr, acc_hook_off)
     assert op == OP_CALL
-    routine_off = BW1_ACCUMULA_POST_MSG_OFF + 6 + rel
+    routine_off = acc_hook_off + 6 + rel
     assert routine_off == int(report["accumula_ideology"]["routine_offset"], 16)
     assert struct.pack("<HHH", OP_WORK_SET_CONST, VOL3_BW1_WORK_IDEOLOGY, IDEOLOGY_TRUTH) in acc_scr[routine_off:]
     assert struct.pack("<HHH", OP_WORK_SET_CONST, VOL3_BW1_WORK_IDEOLOGY, IDEOLOGY_IDEALS) in acc_scr[routine_off:]
@@ -3791,10 +3890,12 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
     assert acc_txt[len(orig_accumula_txt) + 2] == ACCUMULA_CHOICE_IDEALS
     assert acc_txt[len(orig_accumula_txt) + 9] == ACCUMULA_RETURN2_OPT_NEGATE
 
-    # 3. Verify Foreshadowing text round-trip.
+    # 3. Verify Foreshadowing text round-trip (including Order 2 Cheren paradox branch).
     assert decode_gen5_text(bw1_texts[BW1_NIMBASA_FERRIS_TXT])[7] == _plain(BW1_NIMBASA_N_FORESHADOW)
     assert decode_gen5_text(bw1_texts[BW1_MISTRALTON_TXT])[27] == _plain(BW1_MISTRALTON_N_FORESHADOW)
-    assert decode_gen5_text(vol2_texts[BW2_ASPERTIA_GYM_TXT])[11] == _plain(BW2_ASPERTIA_CHEREN_FORESHADOW)
+    asp_gym_txt = decode_gen5_text(vol2_texts[BW2_ASPERTIA_GYM_TXT])
+    assert asp_gym_txt[11] == _plain(BW2_ASPERTIA_CHEREN_FORESHADOW)
+    assert asp_gym_txt[report["foreshadowing"]["aspertia_paradox_msg_id"]] == _plain(BW2_ASPERTIA_CHEREN_PARADOX_TEXT)
     assert decode_gen5_text(vol2_texts[BW2_ROUTE4_TXT])[9] == _plain(BW2_ROUTE4_COLRESS_FORESHADOW)
     assert decode_gen5_text(vol2_texts[BW2_ROUTE4_W2_TXT])[9] == _plain(BW2_ROUTE4_COLRESS_FORESHADOW)
 

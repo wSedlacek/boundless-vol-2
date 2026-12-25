@@ -492,7 +492,7 @@
 <svelte:window ononline={onRefOnline} />
 
 <div id="view-ref" {@attach observeGuideIcons} {@attach enhanceReferenceView} hidden={appState.view !== 'ref'}>
-  {#each allRefSections as sec (sec.id)}
+  {#each allRefSections as sec (sec.id === 'app-legends' ? `${sec.id}:${appState.edition}` : sec.id)}
     <section
       id={sec.id}
       class={sec.className}

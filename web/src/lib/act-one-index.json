@@ -97,8 +97,7 @@
         { "id": "v3-lm-nimbasa-gym", "label": "Nimbasa Roller Coaster Gym", "isBoss": false },
         { "id": "vol3-boss-Leader%20Elesa%20(BW1%20Nimbasa%20Roller%20Coaster)", "label": "Elesa", "isBoss": true },
         { "id": "vol3-route-Route%2016%20(BW1%20Nimbasa%20East)", "label": "Route 16", "isBoss": false },
-        { "id": "vol3-route-Lostlorn%20Forest%20(BW1)", "label": "Lostlorn Forest", "isBoss": false },
-        { "id": "vol3-static-Tapu%20Lele", "label": "★ Tapu Lele · Lv 35", "isBoss": true }
+        { "id": "vol3-route-Lostlorn%20Forest%20(BW1)", "label": "Lostlorn Forest", "isBoss": false }
       ]
     },
     {
@@ -122,8 +121,7 @@
         { "id": "v3-lm-driftveil-gym", "label": "Driftveil Gym", "isBoss": false },
         { "id": "vol3-boss-Leader%20Clay%20(BW1%20Driftveil%20Gym)", "label": "Clay", "isBoss": true },
         { "id": "vol3-boss-Bianca%20(Driftveil%20Gate)", "label": "Bianca", "isBoss": true },
-        { "id": "vol3-route-Route%206%20(BW1%20Seasonal%20Corridor)", "label": "Route 6", "isBoss": false },
-        { "id": "vol3-static-Articuno", "label": "★ Articuno · Lv 40", "isBoss": true }
+        { "id": "vol3-route-Route%206%20(BW1%20Seasonal%20Corridor)", "label": "Route 6", "isBoss": false }
       ]
     },
     {
@@ -146,9 +144,7 @@
         { "id": "vol3-route-Celestial%20Tower%202F-3F%20(BW1)", "label": "Celestial Tower 2F-3F", "isBoss": false },
         { "id": "vol3-route-Celestial%20Tower%204F-5F%20(BW1)", "label": "Celestial Tower 4F-5F", "isBoss": false },
         { "id": "v3-lm-mistralton-gym", "label": "Mistralton Cannon Gym", "isBoss": false },
-        { "id": "vol3-boss-Leader%20Skyla%20(BW1%20Mistralton%20Cannon%20Gym)", "label": "Skyla", "isBoss": true },
-        { "id": "vol3-static-Zapdos", "label": "★ Zapdos · Lv 44", "isBoss": true },
-        { "id": "vol3-static-Spectrier", "label": "★ Spectrier · Lv 45", "isBoss": true }
+        { "id": "vol3-boss-Leader%20Skyla%20(BW1%20Mistralton%20Cannon%20Gym)", "label": "Skyla", "isBoss": true }
       ]
     },
     {
@@ -223,8 +219,7 @@
         { "id": "vol3-route-Route%208%20(BW1%20Marshland)", "label": "Route 8", "isBoss": false },
         { "id": "vol3-boss-Bianca%20(Route%208)", "label": "Bianca", "isBoss": true },
         { "id": "v3-lm-tubeline", "label": "Tubeline Bridge", "isBoss": false },
-        { "id": "vol3-static-Cobalion", "label": "★ Cobalion · Lv 42", "isBoss": true },
-        { "id": "vol3-static-Keldeo", "label": "★ Keldeo · Lv 46", "isBoss": true }
+        { "id": "vol3-static-Cobalion", "label": "★ Cobalion · Lv 42", "isBoss": true }
       ]
     },
     {
@@ -278,7 +273,7 @@
         { "id": "vol3-boss-Team%20Plasma%20Leader%20Ghetsis%20(N's%20Castle)", "label": "Ghetsis", "isBoss": true },
         { "id": "vol3-static-Terrakion", "label": "★ Terrakion · Lv 48", "isBoss": true },
         { "id": "vol3-static-Virizion", "label": "★ Virizion · Lv 42", "isBoss": true },
-        { "id": "vol3-static-Ogerpon", "label": "★ Ogerpon · Lv 48", "isBoss": true },
+        { "id": "vol3-static-Keldeo", "label": "★ Keldeo · Lv 46", "isBoss": true },
         { "id": "vol3-static-Reshiram", "label": "★ Reshiram · Lv 50", "isBoss": true }
       ]
     },
@@ -500,7 +495,6 @@
     "v3-stage-4-4": "3:18",
     "vol3-route-Route%2016%20(BW1%20Nimbasa%20East)": "3:19",
     "vol3-route-Lostlorn%20Forest%20(BW1)": "3:20",
-    "vol3-static-Tapu%20Lele": "3:21",
     "v3-ch-5": "4",
     "v3-stage-5-1": "4:0",
     "vol3-route-Route%205%20(BW1%20Nimbasa%20West)": "4:1",
@@ -523,7 +517,6 @@
     "v3-ev-route6-bianca": "4:18",
     "vol3-boss-Bianca%20(Driftveil%20Gate)": "4:19",
     "vol3-route-Route%206%20(BW1%20Seasonal%20Corridor)": "4:20",
-    "vol3-static-Articuno": "4:21",
     "v3-ch-6": "5",
     "v3-stage-6-1": "5:0",
     "vol3-route-Chargestone%20Cave%201F%20(BW1)": "5:1",
@@ -545,9 +538,6 @@
     "v3-lm-mistralton-gym": "5:17",
     "vol3-boss-Leader%20Skyla%20(BW1%20Mistralton%20Cannon%20Gym)": "5:18",
     "v3-ev-107-13": "5:19",
-    "v3-stage-6-4": "5:20",
-    "vol3-static-Zapdos": "5:21",
-    "vol3-static-Spectrier": "5:21",
     "v3-ch-7": "6",
     "v3-stage-7-1": "6:0",
     "vol3-boss-Cheren%20(Twist%20Mountain)": "6:1",
@@ -592,7 +582,6 @@
     "v3-lm-tubeline": "6:30",
     "v3-ev-254-12": "6:31",
     "vol3-static-Cobalion": "6:32",
-    "vol3-static-Keldeo": "6:32",
     "v3-ch-8": "7",
     "v3-stage-8-1": "7:0",
     "vol3-route-Route%209%20(BW1%20Shopping%20Mall%20Highway)": "7:1",
@@ -628,7 +617,7 @@
     "vol3-boss-Team%20Plasma%20Leader%20Ghetsis%20(N's%20Castle)": "7:31",
     "vol3-static-Terrakion": "7:32",
     "vol3-static-Virizion": "7:32",
-    "vol3-static-Ogerpon": "7:32",
+    "vol3-static-Keldeo": "7:32",
     "vol3-static-Reshiram": "7:32",
     "v3-ch-9": "8",
     "v3-stage-9-1": "8:0",

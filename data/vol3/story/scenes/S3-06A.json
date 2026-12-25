@@ -62,13 +62,13 @@
     {
       "kind": "dialogue",
       "key": "MAHOGANY_TOWN_OCCUPIED_TEXT",
-      "speaker": "rocket_grunt",
+      "speaker": "townsfolk",
       "text": "Black-suited Rockets rolled into\ntown overnight and set up street[SCROLL]checkpoints everywhere.[PAGE]Pryce hasn't budged an inch inside\nhis Gym, though. Winter elders[SCROLL]don't rattle easily."
     },
     {
       "kind": "dialogue",
       "key": "MAHOGANY_TOWN_LIBERATED_TEXT",
-      "speaker": "rocket_grunt",
+      "speaker": "townsfolk",
       "text": "The Rocket checkpoints packed up\nand cleared out of Mahogany![PAGE]Just like Pryce said, every bitter\nstorm passes eventually."
     },
     {
@@ -122,13 +122,13 @@
     {
       "kind": "dialogue",
       "key": "BLACKTHORN_TOWN_OCCUPIED_TEXT",
-      "speaker": "rocket_grunt",
+      "speaker": "townsfolk",
       "text": "Team Rocket marched right up our\nmountain roads! Clair locked her[SCROLL]jaw and held the Gym anyway.[PAGE]Earn her Rising Badge and push\npast them into Dragon's Den!"
     },
     {
       "kind": "dialogue",
       "key": "BLACKTHORN_TOWN_LIBERATED_TEXT",
-      "speaker": "rocket_grunt",
+      "speaker": "townsfolk",
       "text": "Not a Rocket uniform left in\nBlackthorn! Even Clair cracked a[SCROLL]proud smile when they fled."
     },
     {
@@ -141,7 +141,7 @@
       "kind": "dialogue",
       "key": "DEN_ELDER_NEED_RADIO_TEXT",
       "speaker": "elder",
-      "text": "Elder: You hold all eight Badges,\nyet word came from Goldenrod City.[PAGE]Strange signals still echo from\nthe top of Goldenrod Radio Tower.[SCROLL]Investigate that tower first."
+      "text": "Elder: You hold all eight Badges,\nbut word came from Goldenrod City.[PAGE]Strange signals still echo from\nthe top of Goldenrod Radio Tower.[SCROLL]Investigate that tower first."
     },
     {
       "kind": "dialogue",

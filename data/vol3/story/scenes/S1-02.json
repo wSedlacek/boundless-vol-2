@@ -21,15 +21,15 @@
     "proximity_notes": "Keep canonical face-to-face proximity on the cobblestones after tr=64; zero extra footsteps so N's unmodified exit path runs cleanly. Subtle '...' emote on N after txt[29] closes.",
     "actors": {
       "hilbert": {
-        "x": 785,
-        "z": 655,
+        "x": 786,
+        "z": 658,
         "dir": "UP",
         "preserved": true
       },
       "n": {
         "uid": 11,
-        "x": 785,
-        "z": 654,
+        "x": 786,
+        "z": 657,
         "dir": "DOWN",
         "preserved": true
       },

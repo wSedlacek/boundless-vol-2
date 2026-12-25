@@ -7,11 +7,13 @@ import {
   coreReady,
   DEX_BY_PERSONAL_INDEX,
   DEX_IDX,
+  dexIdxReady,
   ensureCoreLoaded,
   ensureDexIndexLoaded,
   ensureTrMonsLoaded,
   getTrainerMons,
   getTrainers,
+  trMonsReady,
 } from '../data';
 import WalkthroughStage from '../components/guide/WalkthroughStage.svelte';
 import ChapterList from '../components/guide/ChapterList.svelte';
@@ -134,7 +136,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   const atlasSelector = `${buildingRow},${trainerRow},${pickupRow},[data-synced-warps],[data-gym-synced-trainers],${trainerGridSelector}`;
   const gift = 'article.gift-page:not([data-guide-gift])';
   const starter = '#gift-choice-unova-starter[data-choice-group="unova-starter"]';
-  // Vol. II cameos, Team Flare/AZ, Alola/Ultra Space, and Galactic/Distortion World beats suppressed in Vol. III.
+  // Vol. II cameos, Team Flare/AZ, Alola/Team Skull/Ultra Space, and Galactic/Distortion World beats suppressed in Vol. III.
   const vol3HiddenSelector = [
     '#sd-tr-1254',
     '#sd-tr-1235',
@@ -155,10 +157,21 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
     '#sd-tr-854',
     '#ev-1120-e4',
     '#ev-1040-e1',
+    '#tr-z533-853',
+    '#tr-z516-850',
+    '#tr-z516-851',
+    '#tr-z152-838',
+    '#tr-z152-839',
+    '#tr-z152-843',
+    '#ev-321-e1',
+    '#ev-324-e1',
+    '#ev-389-e1',
   ].join(',');
   const selector =
     [heading, atlasSelector, eventSelector, objectives, stageSelector, gift, routeParty].join(',') +
-    (trilogy ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,${vol3HiddenSelector}` : '') +
+    (trilogy
+      ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,.wt-sec-card > div,${vol3HiddenSelector}`
+      : '') +
     ',.enc-method,.enc-defer-bar:not([data-return-link])';
   function attachBlock(host: HTMLElement) {
     if (mounted.has(host)) {
@@ -170,6 +183,18 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       mounted.set(host, () => {
         host.hidden = prevHidden;
       });
+      return;
+    }
+    if (trilogy && section.id === 'ch-13' && host.matches('.wt-sec-card > div')) {
+      const oldText = host.textContent ?? '';
+      if (oldText.includes('H for secrets and Ultra Space')) {
+        host.textContent = oldText
+          .replace('H for secrets and Ultra Space', 'H for secrets')
+          .replace('Volume 2 Pokédex', 'Pokédex');
+        mounted.set(host, () => {
+          host.textContent = oldText;
+        });
+      }
       return;
     }
     if (host.matches(heading)) {
@@ -257,7 +282,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       const oldTitle = titleEl?.innerHTML;
       const oldLead = lead?.innerHTML;
       const oldCap = cap?.textContent;
-      const act = isPostgame(section.id) ? 'POSTGAME' : 'ACT ' + chapterAct(section.id);
+      const act = isPostgame(section.id) ? 'POST GAME' : 'ACT ' + chapterAct(section.id);
       const region = chapter >= 11 ? 'JOHTO' : 'UNOVA';
       const detail = original
         .replace(/^CHAPTER\s+\d+\s*·?\s*/iu, '')
@@ -281,26 +306,15 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         9: {
           title: 'Giant Chasm <em>&amp; the Fracture</em>',
           cap: 'CAP 57',
-          lead: 'Board the Plasma Frigate, face Black or White Kyurem inside Giant Chasm, and battle Ghetsis at Cap 57. Mid-battle, Ghetsis’s cane triggers the Pokédex Owner-ID Fracture, temporarily locking Rosa’s Act II party and PC boxes away (kept safe until you return here later) and launching Act III in Aspertia City. Victory Road and Champion Iris unlock in Post-Game after the Convergence.',
+          lead: 'Board the Plasma Frigate, face Black or White Kyurem inside Giant Chasm, and battle Ghetsis at Cap 57. Mid-battle, Ghetsis’s cane triggers the Pokédex Owner-ID Fracture, temporarily locking Rosa’s Act II party and PC boxes away (kept safe until you return here later) and launching Act III in Aspertia City. Victory Road and Champion Iris unlock in Post Game after the Convergence.',
         },
         10: {
-          cap: 'POSTGAME · CAP 67',
+          cap: 'POST GAME · CAP 67',
           lead: 'After Return #2 in Accumula Town, choose Continue to reload as Hilbert in Nuvema Town with all three teams, full PC storage from every act, SELECT character switching, and Celebi Time Travel unlocked. Clear Champion Iris (Cap 67), explore N’s Castle and Dragonspiral Tower, and sweep Unova’s eastern routes, legendaries, and League rematches.',
         },
-        11: {
-          title: 'Prologue <em>&amp; West Johto</em>',
-          spine: 'UNOVA / JOHTO · ACT III',
-          cap: 'CAP 18 / 24 / 29 / 34',
-          lead: 'Wake up in Aspertia City at Lv 5 with Grookey, Fennekin, or Popplio. Follow Bianca through the Eastern Unova Prologue (Cap 18: Pinwheel Forest, Hilbert’s Mom in Nuvema Town, and N at Castelia Pier), sail to Olivine Harbor, and clear Chuck (Cap 24), Jasmine (Cap 29), and Morty (Cap 34) as HMs unlock badge by badge alongside N, Silver, Colress, Rocket, and Plasma encounters.',
-        },
-        12: {
-          title: 'East Johto <em>&amp; Convergence</em>',
-          cap: 'CAP 39 / 44 / 49 / 54 / 59 / 62',
-          lead: 'Cross Johto through Falkner (Cap 39, Silver Clash #1), Bugsy (Cap 44), Whitney (Cap 49), Pryce (Cap 54), and Clair (Cap 59). Reunite with Hilbert in Dragon’s Den to unlock SELECT character switching and reclaim Hilbert’s Act I Pokémon, break the Ilex Forest Shrine Siege against Silver and Boss Giovanni, then complete Return #1 at Giant Chasm (reclaiming Rosa’s Act II Pokémon) and Return #2 at Accumula Plaza.',
-        },
         13: {
-          cap: 'POSTGAME · CAP 82 / 86 / 95',
-          lead: 'Indigo Plateau and Mt. Silver open as the Act III Post-Game summit after the three-act story concludes. Climb Johto Victory Road (Cap 82), defeat the Indigo Elite Four and Champion Lance (Cap 86), then ascend Mt. Silver to challenge Red at Cap 95.',
+          cap: 'POST GAME · CAP 82 / 86 / 95',
+          lead: 'Indigo Plateau and Mt. Silver open as the Act III Post Game summit after the three-act story concludes. Climb Johto Victory Road (Cap 82), defeat the Indigo Elite Four and Champion Lance (Cap 86), then ascend Mt. Silver to challenge Red at Cap 95.',
         },
       };
       const override = vol3PlateOverrides[chapter];
@@ -408,7 +422,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         stage.title = 'Explore Eastern Unova & Revisit N’s Castle';
         if (detail) {
           detail.textContent =
-            'Sweep eastern Unova in Post Game: challenge Striaton’s trio, find Latias and Latios in the Dreamyard, meet Uxie and Meloetta in Nacrene, explore N’s Castle and awaken Zekrom at Dragonspiral Tower, and confront Genesect inside P2 Laboratory.';
+            'Sweep eastern Unova in Post Game: challenge Striaton’s trio, find Latias and Latios in the Dreamyard, meet Uxie and Meloetta in Nacrene, explore N’s Castle and awaken Reshiram or Zekrom at Dragonspiral Tower, and confront Genesect inside P2 Laboratory.';
         }
       } else if (trilogy && section.id === 'ch-10' && stage.code === 'STAGE 10.2') {
         stage.location = 'Unova Shrines & Hidden Chambers';
@@ -416,7 +430,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         stage.title = 'Track Unova’s Legendary Guardians';
         if (detail) {
           detail.textContent =
-            'Hunt Unova’s post-game legends: Regirock, Regice, and Registeel in the Underground Ruins, Regigigas in Twist Mountain, Heatran in Reversal Mountain, Cresselia on Marvelous Bridge, Tornadus, Thundurus, and Landorus, plus Kyurem in Giant Chasm.';
+            'Hunt Unova’s Post Game legends: Regirock, Regice, and Registeel in the Underground Ruins, Regigigas in Twist Mountain, Heatran in Reversal Mountain, Cresselia on Marvelous Bridge, Tornadus, Thundurus, and Landorus, plus Kyurem in Giant Chasm.';
         }
       } else if (trilogy && section.id === 'ch-13' && stage.code === 'STAGE 13.4') {
         stage.title = 'Cross Route 27, Tohjo Falls & Johto Victory Road';
@@ -562,7 +576,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       let detail = host.querySelector('.ak-sub')?.textContent?.trim();
       if (trilogy && tid) {
         const tidNum = Number(tid);
-        if (!coreReady) {
+        if (!coreReady || !dexIdxReady || !trMonsReady) {
           void Promise.all([ensureCoreLoaded(), ensureDexIndexLoaded(), ensureTrMonsLoaded()]).then(() => {
             if (!disposed && section.contains(host)) {
               attachBlock(host);

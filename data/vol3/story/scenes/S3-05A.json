@@ -51,7 +51,7 @@
     {
       "kind": "dialogue",
       "key": "AZALEA_PATROL_NPC_TEXT",
-      "speaker": "kurt",
+      "speaker": "townsfolk",
       "text": "Team Rocket Grunts have been\nsniffing around Slowpoke Well and[SCROLL]the gate into Ilex Forest.[PAGE]Poor Kurt threw out his back\ntrying to run them off alone.[SCROLL]Check on him at his house!"
     },
     {

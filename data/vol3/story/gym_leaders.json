@@ -172,7 +172,7 @@
     "act3_stalled_johto": [
       {
         "gym": 1,
-        "cap": 15,
+        "cap": 24,
         "leaders": [
           "Chuck"
         ],
@@ -184,7 +184,7 @@
       },
       {
         "gym": 2,
-        "cap": 20,
+        "cap": 29,
         "leaders": [
           "Jasmine"
         ],
@@ -196,7 +196,7 @@
       },
       {
         "gym": 3,
-        "cap": 25,
+        "cap": 34,
         "leaders": [
           "Morty"
         ],
@@ -208,7 +208,7 @@
       },
       {
         "gym": 4,
-        "cap": 31,
+        "cap": 39,
         "leaders": [
           "Falkner"
         ],
@@ -220,7 +220,7 @@
       },
       {
         "gym": 5,
-        "cap": 36,
+        "cap": 44,
         "leaders": [
           "Bugsy"
         ],
@@ -232,7 +232,7 @@
       },
       {
         "gym": 6,
-        "cap": 42,
+        "cap": 49,
         "leaders": [
           "Whitney"
         ],
@@ -244,7 +244,7 @@
       },
       {
         "gym": 7,
-        "cap": 48,
+        "cap": 54,
         "leaders": [
           "Pryce"
         ],
@@ -256,7 +256,7 @@
       },
       {
         "gym": 8,
-        "cap": 55,
+        "cap": 59,
         "leaders": [
           "Clair"
         ],
@@ -408,7 +408,7 @@
         "text_bank": 126,
         "msg_id": 9,
         "trailing_page": true,
-        "text": "Well fought. Truly.[PAGE]For decades I have kept Opelucid's\nold legends locked in my head.[PAGE]Watching you battle gives me real\nhope for the generation rising[SCROLL]beside Iris.[SCROLL]Accept this Legend Badge.[PAGE]"
+        "text": "Well fought. Truly.[PAGE]For decades I have kept Opelucid's\nold legends locked in my head.[PAGE]Watching you battle gives me fresh\nhope for the generation rising[SCROLL]beside Iris.[SCROLL]Accept this Legend Badge.[PAGE]"
       }
     ],
     "bw2_gyms": [
@@ -552,7 +552,7 @@
         "text_bank": 760,
         "msg_id": 1,
         "trailing_page": true,
-        "text": "Chuck: Wahahah! I lost? How about\nthat![PAGE]Crossing rough water with a fresh\nteam takes real guts! Take this[SCROLL]Storm Badge, you earned it![PAGE]"
+        "text": "Chuck: Wahahah! I lost? How about\nthat![PAGE]Crossing rough water with a fresh\nteam takes grit! Take this[SCROLL]Storm Badge, you earned it![PAGE]"
       },
       {
         "key": "JOHTO_G1_cianwood_chuck_post",
@@ -636,7 +636,7 @@
         "text_bank": 771,
         "msg_id": 1,
         "trailing_page": true,
-        "text": "Morty: ...Incredible. Legends\nnever answer loud boasts or fear.[PAGE]Whatever brought you from across\nthe sea, your bond is real.[SCROLL]Take the Fog Badge.[PAGE]"
+        "text": "Morty: ...Incredible. Legends\nnever answer loud boasts or fear.[PAGE]Whatever brought you to Ecruteak,\nyour bond rings true.[SCROLL]Take the Fog Badge.[PAGE]"
       },
       {
         "key": "JOHTO_G3_ecruteak_morty_post",
@@ -832,7 +832,7 @@
         "text_bank": 845,
         "msg_id": 2,
         "trailing_page": false,
-        "text": "Clair: Team Rocket marches up our\nterraces eyeing Dragon's Den.[PAGE]I locked Blackthorn down tight.\nOnly Trainers with real nerve[SCROLL]step past my door.[PAGE]Johto's Dragon Clan bows to no\none! Meet me at full power!"
+        "text": "Clair: Team Rocket marches up our\nterraces eyeing Dragon's Den.[PAGE]I locked Blackthorn down tight.\nOnly Trainers with true nerve[SCROLL]step past my door.[PAGE]Johto's Dragon Clan bows to no\none! Meet me at full power!"
       },
       {
         "key": "JOHTO_G8_blackthorn_clair_victory",

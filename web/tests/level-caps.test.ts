@@ -19,6 +19,23 @@ describe('level-caps-data', () => {
     expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 17))).toBe(59);
     expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 19))).toBe(86);
     expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2' }, 8, 20))).toBe(95);
+    // Act III campaignStage progression mirrors vol3_compute_act3_level_cap()
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 2 }, 8, 9, 0))).toBe(18);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 3 }, 8, 9, 0))).toBe(24);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 3 }, 8, 9, 3))).toBe(39);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 4 }, 8, 9, 7))).toBe(59);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 4 }, 8, 9, 8))).toBe(62);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 5 }, 8, 9, 8))).toBe(67);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 6 }, 8, 9, 8))).toBe(67);
+    expect(current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 6, irisCleared: true }, 8, 9, 8))).toBe(
+      82,
+    );
+    expect(
+      current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 6, irisCleared: true }, 8, 19, 8)),
+    ).toBe(86);
+    expect(
+      current(campaignCaps('vol3', { ...actOne, era: 'bw2', campaignStage: 6, irisCleared: true }, 8, 20, 8)),
+    ).toBe(95);
     expect(current(campaignCaps('vol3', null, 8, -1))).toBeUndefined();
     expect(campaignCaps('vol2', actOne, 8, 0).rows).toBe(LEVEL_CAP_ROWS);
   });

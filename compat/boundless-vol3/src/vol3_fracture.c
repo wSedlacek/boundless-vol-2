@@ -916,9 +916,7 @@ bool vol3_fracture_execute(GameData *gameData)
 
     if (vol3_save_get_state()->bw1_completed != 0u) {
         /* Order 1: Hilbert already finished Act I -> Act III wake-up in Aspertia House.
-         * Pokédex never resets; merge Act I snapshot defensively and activate Hilbert's Owner ID lock. */
-        vol3_clear_live_roster(save);
-        vol3_act3_vault_hms(save);
+         * Pokédex never resets; merge Act I snapshot BEFORE clearing live roster/HMs. */
         if (vol3_dex_snapshot_exists(VOL3_DEX_SLOT_ACT1)) {
             PokemonDexSave dex1_snap;
             if (!vol3_dex_snapshot_load(VOL3_DEX_SLOT_ACT1, &dex1_snap, (uint32_t)sizeof(dex1_snap)) ||
@@ -926,6 +924,8 @@ bool vol3_fracture_execute(GameData *gameData)
                 return false;
             }
         }
+        vol3_clear_live_roster(save);
+        vol3_act3_vault_hms(save);
         vol3_save_set_hilbert_dex_active(true);
         vol3_set_aspertia_house_spawn(save, gameData);
         vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_JOHTO);
@@ -1035,7 +1035,15 @@ static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *st
         }
         sFractureSaveRetries = 0u;
         GFL_SoundBGMStopImmediate();
-        (void)vol3_fracture_execute(gameData);
+        if (!vol3_fracture_execute(gameData)) {
+            NitroPort_Log("[vol3] Fracture execute failed; skipping save to preserve pre-battle save\n");
+            Field *field = GSYS_GetField(gsys);
+            if (field != NULL) {
+                GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, field));
+            }
+            *state = 8u;
+            return GAMEEVENT_CONTINUE;
+        }
         GameData_StartSave(gameData);
         *state = 7u;
         return GAMEEVENT_CONTINUE;

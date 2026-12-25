@@ -80,7 +80,7 @@ Repeat until the Director signals `CUT`:
     {"kind": "emote", "actor": "hilbert", "actor_uid": 10, "emote": "MOV_EXMARK"},
     {
       "kind": "narration",
-      "text": "The Trainer in the red cap turns\naround--and freezes.[PAGE]His eyes lock onto the Pokédex in\nyour hand."
+      "text": "The Trainer in the red cap turns\naround and freezes.[PAGE]His eyes lock onto the Pokédex in\nyour hand."
     },
     {"kind": "move", "actor": "n", "actor_uid": 11, "moves": [["DOWN", 3]]},
     {

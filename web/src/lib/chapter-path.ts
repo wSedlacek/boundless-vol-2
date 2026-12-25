@@ -17,6 +17,9 @@ export function parseChapter(volume?: string, slug?: string): { edition: GuideEd
     return;
   }
   const id = volume === 'vol3' ? slug.replace(/^bw1-/u, 'v3-ch-').replace(/^act3-/u, 'v3-a3-') : slug;
+  if (volume === 'vol3' && (id === 'ch-11' || id === 'ch-12')) {
+    return undefined;
+  }
   if (isChapter(id) && (volume === 'vol3' || !id.startsWith('v3-'))) {
     return { edition: volume, anchor: id };
   }

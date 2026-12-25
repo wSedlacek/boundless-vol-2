@@ -3,7 +3,7 @@
   "extends": "boundless-b2",
   "version": "3.0.0-alpha1",
   "game": "black2",
-  "description": "3DS-exclusive Boundless Vol. 3 compatibility package (BW1 Optional Prologue + BW2 Redux + Post-Game, layered on boundless-b2)",
+  "description": "3DS-exclusive Boundless Vol. III trilogy compatibility package (Act I BW1 + Act II BW2 + Act III Johto + Post-Game, layered on boundless-b2)",
   "patches": [
     "patches/0001-vol3-core-hooks.patch"
   ],

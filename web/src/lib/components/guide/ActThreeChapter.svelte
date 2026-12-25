@@ -140,7 +140,7 @@
       {:else if item.kind === 'event'}
         <EventCard event={item.ev} reward={item.ev.reward ?? ''} />
       {:else if item.kind === 'zone'}
-        <div class="my-4" {@attach attachZoneHtml(zoneSpreads[item.zoneId])}></div>
+        <div class="v3-a3-zone-slot my-4" {@attach attachZoneHtml(zoneSpreads[item.zoneId])}></div>
       {:else if item.kind === 'route'}
         <div class="route-spread area-card my-4" id={`v3-a3-enc-${item.route.encId}`}>
           <div class="rs-hdr">

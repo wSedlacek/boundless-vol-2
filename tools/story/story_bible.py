@@ -59,7 +59,7 @@ AI_TELL_WORDS = (
 )
 
 SPEAKER_PREFIX_RE = re.compile(
-    r"(?:^|\[PAGE\])\s*(?:Mom|Bianca|N|Colress|Cheren|Ghetsis|Hugh|Eusine|Morty|Clair|Silver|Juniper|Sailor|Sage|Hilbert|Rosa|Slowpoke)\s*:"
+    r"(?:^|\[PAGE\])\s*(?:Mom|Bianca|N|Colress|Cheren|Ghetsis|Hugh|Eusine|Morty|Clair|Silver|Juniper|Sailor|Sage|Hilbert|Rosa|Slowpoke|\[HILBERT\]'s\s+Mom|\[ROSA\]'s\s+Mom|\[HILBERT\]|\[ROSA\])\s*:"
 )
 VOICELESS_SPEECH_CLAIM_RE = re.compile(
     r"\b(?:hilbert|rosa)\s+(?:said|spoke|told|explained|asked|answered|whispered|shouted|replied)\b"
@@ -522,7 +522,7 @@ def validate_scene_payload(
                 )
             if not text.strip():
                 errors.append(f"Beat[{i}]: dialogue beat has empty text")
-            if re.search(r"(?:^|\[PAGE\])\s*(?:Hilbert|Rosa)\s*:", text):
+            if re.search(r"(?:^|\[PAGE\])\s*(?:Hilbert|Rosa|\[HILBERT\]|\[ROSA\])\s*:", text):
                 errors.append(f"Beat[{i}]: VOICELESS VIOLATION — protagonist speech prefix in text")
 
         # 2. Narration-only black boxes invariant
@@ -918,7 +918,7 @@ def lint_compiled_sources(root: Path | None = None) -> list[str]:
         m = banned_meta.search(text)
         if m:
             errors.append(f"{label}: out-of-universe term {m.group(0)!r}")
-        if ", yet " in text.lower():
+        if re.search(r",\s+yet\b", text, re.I):
             errors.append(f"{label}: banned ', yet ' prose crutch")
         m2 = unaccented_poke.search(text)
         if m2:

@@ -17,6 +17,7 @@ export interface Vol3SaveSummary {
   readonly era: 'bw1' | 'bw2';
   readonly bw1Started: boolean;
   readonly bw1Completed: boolean;
+  readonly campaignStage?: number;
   readonly irisCleared?: boolean;
   readonly bw1BadgeMask: number;
   readonly bw1MegaRingClaimed: boolean;
@@ -288,6 +289,7 @@ export function parseVol3Metadata(a: Uint8Array, v: DataView, slot: number): Vol
   const bw1MegaRingClaimed = Boolean(a[bestOff + 23]);
   const bw1PlayerName = readU16Str(v, bestOff + 24, 16);
   const memoryLinkFlags = v.getUint32(bestOff + 56, true);
+  const campaignStage = a[bestOff + 60] ?? 0;
   const bw1MegaStoneCount = a[bestOff + 72] ?? 0;
   const vaultUnlocked = Boolean(a[bestOff + 73]);
   const vaultMonCount = v.getUint16(bestOff + 74, true);
@@ -299,6 +301,7 @@ export function parseVol3Metadata(a: Uint8Array, v: DataView, slot: number): Vol
     era: activeEra === 1 ? 'bw1' : 'bw2',
     bw1Started,
     bw1Completed,
+    campaignStage,
     irisCleared: Boolean(headerFlags & 128),
     bw1BadgeMask,
     bw1MegaRingClaimed,

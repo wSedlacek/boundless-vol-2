@@ -11100,17 +11100,6 @@
           "targetMap": "339",
           "th": "vol3-route-Celestial%20Tower%202F-3F%20(BW1)",
           "h": 11.79
-        },
-        {
-          "k": "static",
-          "c": "★1",
-          "x": 40.36,
-          "y": 68.18,
-          "ax": 40.36,
-          "ay": 68.18,
-          "l": "Static: Spectrier (Lv 45)",
-          "map": "338",
-          "th": "vol3-static-Spectrier"
         }
       ],
       "layers": ["338", "339", "bw1_zone_340"]
@@ -11989,17 +11978,6 @@
           "th": "vol3-route-Chargestone%20Cave%20B1F%20(BW1)",
           "w": 2.57,
           "h": 1.59
-        },
-        {
-          "k": "static",
-          "c": "★1",
-          "x": 29.52,
-          "y": 21.43,
-          "ax": 29.52,
-          "ay": 21.43,
-          "l": "Static: Zapdos (Lv 44)",
-          "map": "197",
-          "th": "vol3-static-Zapdos"
         }
       ],
       "layers": ["197"]
@@ -14060,17 +14038,6 @@
           "l": "Trailer",
           "map": "385",
           "iz": 386
-        },
-        {
-          "k": "static",
-          "c": "★1",
-          "x": 48.47,
-          "y": 50.96,
-          "ax": 48.47,
-          "ay": 50.96,
-          "l": "Static: Tapu Lele (Lv 35)",
-          "map": "385",
-          "th": "vol3-static-Tapu%20Lele"
         }
       ],
       "layers": ["385"]
@@ -16765,17 +16732,6 @@
           "map": "bw1_zone_364",
           "targetMap": "bw1_victory_road",
           "th": "vol3-route-BW1%20Victory%20Road%20Lower%20Caverns"
-        },
-        {
-          "k": "static",
-          "c": "★1",
-          "x": 20.31,
-          "y": 62.5,
-          "ax": 20.31,
-          "ay": 62.5,
-          "l": "Static: Ogerpon (Lv 48)",
-          "map": "bw1_zone_355",
-          "th": "vol3-static-Ogerpon"
         }
       ],
       "layers": [
@@ -23941,17 +23897,6 @@
           "map": "bw1_zone_192",
           "targetMap": "bw1_cold_storage_freezer",
           "th": "v3-lm-cold-freezer"
-        },
-        {
-          "k": "static",
-          "c": "★1",
-          "x": 38.8,
-          "y": 78.12,
-          "ax": 38.8,
-          "ay": 78.12,
-          "l": "Static: Articuno (Lv 40)",
-          "map": "bw1_cold_storage_freezer",
-          "th": "vol3-static-Articuno"
         }
       ],
       "layers": ["bw1_cold_storage_freezer", "bw1_zone_192"],

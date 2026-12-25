@@ -267,7 +267,7 @@ export function mountAct3Battle(host: HTMLElement, meta: Vol3Act3BossMeta, data:
         chalTid: '',
         easyTid: '',
         normalCap: data.cap,
-        challengeCap: data.cap + 2,
+        challengeCap: data.cap,
         easyCap: 0,
         rewardHtml: esc(meta.rewardText ?? ''),
         quote: '',

@@ -793,7 +793,9 @@ function resolvePlayerStarterArt(
   };
 }
 
-function resolveStaticLeftArt(mons: ReadonlyArray<V2RosterMon>): EditorialArtEntry | undefined {
+function resolveStaticLeftArt(
+  mons: ReadonlyArray<V2RosterMon>,
+): { readonly src: string; readonly alt: string; readonly isPixel: boolean; readonly monKey: string } | undefined {
   const ace = mons.find((m) => m.isAce) ?? mons.at(-1);
   for (const mon of mons) {
     if (mon === ace) {
@@ -801,8 +803,17 @@ function resolveStaticLeftArt(mons: ReadonlyArray<V2RosterMon>): EditorialArtEnt
     }
     const art = lookupEditorialArtByMon(mon);
     if (art) {
-      return art;
+      return { src: getEditorialArtUrl(art.slug), alt: art.alt, isPixel: false, monKey: '' };
     }
+  }
+  const lead = mons.find((m) => m !== ace && m.monKey) ?? mons.find((m) => m.monKey);
+  if (lead?.monKey) {
+    return {
+      src: MON_IMG[lead.monKey] || BLANK_GIF,
+      alt: lead.name,
+      isPixel: true,
+      monKey: lead.monKey,
+    };
   }
   return undefined;
 }
@@ -1568,7 +1579,11 @@ export function renderRivalSpreadV2(
     } else {
       const staticLeftArt = resolveStaticLeftArt(mons);
       if (staticLeftArt) {
-        staticLeftArtHtml = `<img class="v2-mon-cut" src="${esc(getEditorialArtUrl(staticLeftArt.slug))}" alt="${esc(staticLeftArt.alt)}" width="116" height="116" loading="lazy" decoding="async" onerror="this.hidden=true">`;
+        if (staticLeftArt.isPixel && staticLeftArt.monKey) {
+          staticLeftArtHtml = `<img class="v2-mon-cut ed-pixel-sprite" src="${esc(staticLeftArt.src)}" data-mon="${esc(staticLeftArt.monKey)}" alt="${esc(staticLeftArt.alt)}" width="96" height="96" loading="lazy" decoding="async" onerror="this.hidden=true">`;
+        } else {
+          staticLeftArtHtml = `<img class="v2-mon-cut" src="${esc(staticLeftArt.src)}" alt="${esc(staticLeftArt.alt)}" width="116" height="116" loading="lazy" decoding="async" onerror="this.hidden=true">`;
+        }
       }
     }
   }

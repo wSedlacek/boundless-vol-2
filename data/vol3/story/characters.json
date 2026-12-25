@@ -107,7 +107,7 @@
       "arc_by_act": {
         "act1": "Not yet a Trainer; still living quietly in Aspertia City.",
         "act2": "Receives Hilbert's refurbished, unwiped Pokédex from Bianca at Aspertia Overlook (S2-01), inspires Unova's 8 Gym Leaders, stands with Hugh and Old Plasma, and defeats Ghetsis at Giant Chasm, where Kyurem's forced fusion snaps her Pokédex back to Hilbert's ID and seals her Act II team into Vault #2.",
-        "act3": "Wakes in Aspertia with an empty belt and Hilbert's restored Act I logs; crosses to Stalled HGSS Johto with N, rebuilds from Lv 5 while healing 8 stalled Johto towns and fighting escalating Team Rocket patrols, discovers Celebi reacting to the Pokédex in Ilex Forest, reunites with Hilbert in Dragon's Den (restoring Vault #1), defeats Groomed Silver & Giovanni at Ilex Shrine Gate (S3-08A), makes the leap to Giant Chasm (Return #1, restoring Vault #2), and stands with Unova in the Return #2 True Ending epilogue."
+        "act3": "Wakes in Aspertia with an empty belt and Hilbert's restored Act I logs; crosses to Stalled HGSS Johto with N, rebuilds from Lv 5 while healing 8 stalled Johto towns and fighting escalating Team Rocket patrols, discovers Celebi reacting to the Pokédex in Ilex Forest, reunites with Hilbert in Dragon's Den (restoring Vault #1), defeats Groomed Silver & Giovanni at Ilex Shrine Gate (S3-08A), and makes the leap to Giant Chasm (Return #1, restoring Vault #2) before Hilbert takes the one-way Return #2 leap to Accumula Plaza."
       },
       "canonical_dialogue_sources": []
     },
@@ -156,7 +156,7 @@
       "arc_by_act": {
         "act1": "Meets Hilbert in Accumula Plaza, notices the corner scratch on his Pokédex, asks Truth or Ideals (taking the opposing dragon pole), spars philosophically with young Colress in Mistralton, awakens his opposing dragon at Dragonspiral Tower, and parts ways with Hilbert at N's Castle to seek a wider world.",
         "act2": "Owns his guilt to Hugh in Driftveil without asking forgiveness, breaks through to Colress on the Plasma Frigate ('...They're screaming. Measure that.'), rejects Ghetsis's abuse in Giant Chasm, and breaks his dragon free from Kyurem's recoil, wrecking Plasma's weapon so Ghetsis flees.",
-        "act3": "Recognizes Hilbert's scratched Pokédex at Castelia Pier, sails to Olivine with Rosa, tracks Hilbert inland through Ecruteak and Goldenrod (where he connects Colress's dead-end diagnosis to Celebi reacting to the Pokédex in Ilex Forest), reunites warmly with Hilbert at Dragon's Den ('...Two years. ...It says you missed me.'), calls out Giovanni's father-son leash on Silver at Ilex Shrine Gate, stands beside Colress & Hilbert for Twist #2, and makes peace with Hugh in the Return #2 True Ending epilogue."
+        "act3": "Recognizes Hilbert's scratched Pokédex at Castelia Pier, sails to Olivine with Rosa, tracks Hilbert inland through Ecruteak and Goldenrod (where he connects Colress's dead-end diagnosis to Celebi reacting to the Pokédex in Ilex Forest), reunites with Hilbert at Dragon's Den, calls out Giovanni's father-son leash on Silver at Ilex Shrine Gate, bids Hilbert farewell before the one-way Return #2 jump at Ilex Shrine, and reflects quietly in Accumula Plaza when Hilbert refuses the Truth-or-Ideals split."
       },
       "canonical_dialogue_sources": [
         {
@@ -555,7 +555,7 @@
       "display_name": "Morty",
       "obj_id": 201,
       "voiceless": false,
-      "role": "Ecruteak Gym Leader (Gym #3, Cap 25) & keeper of Burned Tower / Ho-Oh lore (Stalled HGSS)",
+      "role": "Ecruteak Gym Leader (Gym #3, Cap 34) & keeper of Burned Tower / Ho-Oh lore (Stalled HGSS)",
       "appearance_markers": [
         "Scarf and headband"
       ],
@@ -707,7 +707,7 @@
       "arc_by_act": {
         "act1": "Five years before Act II, Team Plasma stole his little sister's Purrloin, driving his fierce vow to bring her home.",
         "act2": "Sets out from Aspertia (S2-01A, purely grounded family grief, no weather glitch), confronts N and Rood's Old Plasma in Driftveil, defeats Zinzolin, and rescues his sister's Liepard on the Frigate.",
-        "act3": "Stays in Unova helping Iris and Drayden hold the line during Act III, then makes peace with N in the Return #2 True Ending epilogue ('Hey, N. Grab the other end.')."
+        "act3": "Stays in Unova helping Iris and Drayden hold the line during Act III until Return #2 resolves the timeline split in Accumula Plaza."
       },
       "canonical_dialogue_sources": [
         {
@@ -840,7 +840,7 @@
       "arc_by_act": {
         "act1": "Team Plasma Sage; released by Looker afterward to lead reformed members returning stolen Pokémon.",
         "act2": "Runs the Driftveil shelter, helps evacuate captive Pokémon off the Plasma Frigate.",
-        "act3": "Joins Iris, Hugh, and N in the Return #2 True Ending epilogue."
+        "act3": "Holds the line in Opelucid City during Act III until Return #2 restores Unova's timeline."
       },
       "canonical_dialogue_sources": []
     },
@@ -1338,7 +1338,7 @@
       "display_name": "Jasmine",
       "obj_id": 0,
       "voiceless": false,
-      "role": "Olivine Gym Leader (Act III Gym #2, Cap 20: Stalled HGSS)",
+      "role": "Olivine Gym Leader (Act III Gym #2, Cap 29: Stalled HGSS)",
       "appearance_markers": [
         "Jasmine's canonical regional outfit"
       ],
@@ -1396,7 +1396,7 @@
       "display_name": "Bugsy",
       "obj_id": 0,
       "voiceless": false,
-      "role": "Azalea Gym Leader (Act III Gym #5, Cap 36: Stalled HGSS)",
+      "role": "Azalea Gym Leader (Act III Gym #5, Cap 44: Stalled HGSS)",
       "appearance_markers": [
         "Bugsy's canonical regional outfit"
       ],
@@ -1425,7 +1425,7 @@
       "display_name": "Whitney",
       "obj_id": 0,
       "voiceless": false,
-      "role": "Goldenrod Gym Leader (Act III Gym #6, Cap 42: Stalled HGSS)",
+      "role": "Goldenrod Gym Leader (Act III Gym #6, Cap 49: Stalled HGSS)",
       "appearance_markers": [
         "Whitney's canonical regional outfit"
       ],
@@ -1454,7 +1454,7 @@
       "display_name": "Pryce",
       "obj_id": 0,
       "voiceless": false,
-      "role": "Mahogany Gym Leader (Act III Gym #7, Cap 48: Stalled HGSS)",
+      "role": "Mahogany Gym Leader (Act III Gym #7, Cap 54: Stalled HGSS)",
       "appearance_markers": [
         "Pryce's canonical regional outfit"
       ],

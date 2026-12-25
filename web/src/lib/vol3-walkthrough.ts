@@ -595,12 +595,12 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     badgeBossKey: 'bw1_gym4_elesa',
     guidance: 'Collect the Key Stone in the Desert Resort, battle N in Nimbasa City, and earn the Bolt Badge.',
     leadProse:
-      'Lenora and Professor Juniper have made a discovery near Relic Castle. Meet them in the Desert Resort for the Ancient Key Stone and Scolipite, then pick a Cover or Plume Fossil. In Nimbasa, ride the Ferris wheel with N before you face Elesa and her Mega Manectric. Once you have the Bolt Badge, look for Lv 35 Tapu Lele in Lostlorn Forest.',
+      'Lenora and Professor Juniper have made a discovery near Relic Castle. Meet them in the Desert Resort for the Ancient Key Stone and Scolipite, then pick a Cover or Plume Fossil. In Nimbasa, ride the Ferris wheel with N before you face Elesa and her Mega Manectric, then detour east through Route 16 and Lostlorn Forest for TM95 Snarl and fresh recruits.',
     objectives: [
       'Bring three badges to the Desert Resort to collect the Ancient Key Stone and Scolipite for Mega Evolution.',
       'Grab TM39 Rock Tomb in Desert Resort and choose a Cover or Plume Fossil inside Relic Castle Entrance.',
       'Save the Day Care Man for the Bicycle, grab HM04 Strength, and defeat N (Lv 24-25) at the Nimbasa Ferris Wheel.',
-      'Defeat Leader Elesa (Cap Lv 30, Mega Manectric) for the Bolt Badge, TM72 Volt Switch, and Manectite, then visit Lostlorn Forest for Tapu Lele (Lv 35).',
+      'Defeat Leader Elesa (Cap Lv 30, Mega Manectric) for the Bolt Badge, TM72 Volt Switch, and Manectite, then scout Route 16 and Lostlorn Forest.',
     ],
     highlights: [
       'Your Mega Stones stay safely stored while Rosa travels through Unova, returning once the timelines converge.',
@@ -616,7 +616,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     ]),
     extraBosses: pickExtras(['bw1_n_nimbasa']),
     mainBosses: pickBosses(['bw1_gym4_elesa']),
-    statics: pickStatics((s) => s.species === 'Tapu Lele'),
+    statics: [],
     editorial: requireChapterEditorial('v3-ch-4'),
   },
   {
@@ -631,12 +631,12 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     badgeBossKey: 'bw1_gym5_clay',
     guidance: 'Defeat Cheren on Route 5, find Team Plasma in Driftveil City, and earn the Quake Badge.',
     leadProse:
-      'Beat Cheren on Route 5 so Elesa lowers Driftveil Drawbridge, then investigate the Cold Storage warehouses south of Driftveil. Flush Zinzolin out of the freezer, grab TM55 Scald outside, conquer Clay’s Excadrill and Mega Camerupt (Cameruptite), and step back into the freezer at Badge 5+ to challenge Lv 40 Articuno before heading onto Route 6.',
+      'Beat Cheren on Route 5 so Elesa lowers Driftveil Drawbridge, then investigate the Cold Storage warehouses south of Driftveil. Flush Zinzolin out of the freezer, grab TM55 Scald outside, conquer Clay’s Excadrill and Mega Camerupt (Cameruptite), and meet Bianca at the Route 6 gate for HM02 Fly.',
     objectives: [
       'Defeat Cheren on Route 5 and cross Driftveil Drawbridge into Driftveil City.',
       'Explore Cold Storage, grab TM55 Scald, and clear Zinzolin’s freezer hideout.',
       'Defeat Leader Clay (Cap Lv 35, Mega Camerupt) for the Quake Badge and Cameruptite.',
-      'Challenge Articuno (Lv 40, Badge 5+) inside Cold Storage Freezer, then defeat Bianca at Route 6 Gate for HM02 Fly.',
+      'Defeat Bianca at the Route 6 Gate for HM02 Fly and scout the Deerling Research Lab before Chargestone Cave.',
     ],
     highlights: [
       'Clay later builds the Pokémon World Tournament on the site of Cold Storage. Explore the freezer while you can.',
@@ -651,7 +651,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     ]),
     extraBosses: pickExtras(['bw1_cheren_r5', 'bw1_bianca_driftveil']),
     mainBosses: pickBosses(['bw1_gym5_clay']),
-    statics: pickStatics((s) => s.species === 'Articuno'),
+    statics: [],
     editorial: requireChapterEditorial('v3-ch-5'),
   },
   {
@@ -666,16 +666,16 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     badgeBossKey: 'bw1_gym6_skyla',
     guidance: 'Cross Chargestone Cave, ring the bell in Celestial Tower, and earn the Jet Badge.',
     leadProse:
-      'Collect the Lucky Egg from Professor Juniper at Chargestone Cave’s entrance, push magnetic stones past Team Plasma and N (B2F), and emerge into Mistralton City. Scale Celestial Tower on Route 7 to ring the bell for Skyla, weather Mega Aerodactyl inside Mistralton’s cannon Gym to earn Aerodactylite, and unlock both the Zapdos shrine in Chargestone Cave B2F and Spectrier in Celestial Tower 1F.',
+      'Collect the Lucky Egg from Professor Juniper at Chargestone Cave’s entrance, push magnetic stones past Team Plasma and N (B2F), and emerge into Mistralton City. Scale Celestial Tower on Route 7 to ring the bell for Skyla, then weather Mega Aerodactyl inside Mistralton’s cannon Gym to earn the Jet Badge, TM62 Acrobatics, and Aerodactylite.',
     objectives: [
       'Traverse Chargestone Cave 1F-B2F, grab Juniper’s Lucky Egg, and defeat N (Lv 30-31) before the Mistralton exit.',
       'Climb Celestial Tower on Route 7 (grabbing TM61 Will-O-Wisp and TM65 Shadow Claw) and ring the rooftop bell for Skyla.',
       'Defeat Leader Skyla (Cap Lv 40, Mega Aerodactyl) in the Cannon Gym for the Jet Badge, TM62 Acrobatics, and Aerodactylite.',
-      'After Badge 6, return for Zapdos (Lv 44, Chargestone B2F) and Spectrier (Lv 45, Celestial Tower 1F).',
+      'Visit Mistralton’s Move Reminder and collect TM40 Aerial Ace and TM58 Sky Drop before heading north to Twist Mountain.',
     ],
     highlights: [
       'Catch Nosepass and Klang in Chargestone Cave for Skyla. Save Power Gem for Archeops.',
-      'Fly to Mistralton City between shrine visits to heal before heading north to Celestial Tower.',
+      'Use Mistralton’s Move Reminder to pick up key level-up coverage before Twist Mountain.',
     ],
     routes: pickRoutes([
       'Chargestone Cave 1F (BW1)',
@@ -687,7 +687,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     ]),
     extraBosses: pickExtras(['bw1_n_chargestone']),
     mainBosses: pickBosses(['bw1_gym6_skyla']),
-    statics: pickStatics((s) => s.species === 'Zapdos' || s.species === 'Spectrier'),
+    statics: [],
     editorial: requireChapterEditorial('v3-ch-6'),
   },
   {
@@ -702,11 +702,11 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     badgeBossKey: 'bw1_gym7_brycen',
     guidance: 'Cross Twist Mountain, defeat Brycen in Icirrus City, and climb Dragonspiral Tower.',
     leadProse:
-      'Meet Cheren at Twist Mountain’s archway (earning HM03 Surf from Alder right after), wind through the mine shafts into Icirrus City, and slide across Brycen’s Hail & Mega Froslass ice Gym. Claim Keldeo in Moor of Icirrus, climb Dragonspiral Tower as N awakens the Legendary Dragon, and race back to Relic Castle for the counterpart stone.',
+      'Meet Cheren at Twist Mountain’s archway (earning HM03 Surf from Alder right after, which also opens Mistralton Cave for Cobalion), wind through the mine shafts into Icirrus City, and slide across Brycen’s Hail & Mega Froslass ice Gym. Climb Dragonspiral Tower as N awakens the Legendary Dragon, race back to Relic Castle for the counterpart stone, and explore Moor of Icirrus on the road toward Route 8.',
     objectives: [
       'Defeat Cheren (Lv 36-38) at Twist Mountain’s gate, claim HM03 Surf from Alder, and cross into Icirrus City.',
       'Defeat Leader Brycen (Cap Lv 44, Mega Froslass) in Icirrus Gym for the Freeze Badge, TM79 Frost Breath, and Froslassite.',
-      'Explore Moor of Icirrus to encounter the Lv 46 Keldeo Shrine (Badge 7+).',
+      'Surf to Mistralton Cave for Cobalion (Lv 42) and scout Moor of Icirrus (Keldeo appears here later once Cobalion, Virizion, and Terrakion are all caught).',
       'Ascend Dragonspiral Tower for N’s dragon awakening, then dive into Relic Castle and Nacrene Museum for the Light/Dark Stone.',
     ],
     highlights: [
@@ -726,7 +726,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     ]),
     extraBosses: pickExtras(['bw1_cheren_twist', 'bw1_bianca_r8']),
     mainBosses: pickBosses(['bw1_gym7_brycen']),
-    statics: pickStatics((s) => s.species === 'Keldeo' || s.species === 'Cobalion'),
+    statics: pickStatics((s) => s.species === 'Cobalion'),
     editorial: requireChapterEditorial('v3-ch-7'),
   },
   {
@@ -745,7 +745,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     objectives: [
       'Defeat Bianca on Route 8 and clear Opelucid Gym (Drayden on Truth / Iris on Ideals, Cap Lv 48, Mega Ampharos) for the Legend Badge, Ampharosite, and Juniper’s Master Ball.',
       'Pass through the Badge Gates on Route 10 and defeat Cheren (Lv 45 to 47).',
-      'Climb Victory Road (grabbing TM02 Dragon Claw, TM93 Wild Charge, and optional Lv 48 Terrakion in Trial Chamber).',
+      'Climb Victory Road (grabbing TM02 Dragon Claw, TM93 Wild Charge, and optional Lv 48 Terrakion in Trial Chamber). Once Cobalion, Virizion, and Terrakion are all caught, return to Moor of Icirrus for Lv 46 Keldeo.',
       'Clear the Elite Four at Cap Lv 55 (Golurkite, Sharpedonite, Galladite, Audinite) to unlock Cap 58.',
       'Awaken your route’s Legendary Dragon (Lv 50) in N’s Castle, defeat King N, and defeat Ghetsis (Lv 59 Mega Tyranitar, Tyranitarite) to store Hilbert’s team safely for later and continue two years later.',
     ],
@@ -766,7 +766,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     ]),
     statics: pickStatics(
       (s) =>
-        s.species === 'Ogerpon' || s.species === 'Terrakion' || s.species === 'Virizion' || s.species === 'Reshiram',
+        s.species === 'Terrakion' || s.species === 'Virizion' || s.species === 'Keldeo' || s.species === 'Reshiram',
     ),
     editorial: requireChapterEditorial('v3-ch-8'),
   },

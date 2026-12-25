@@ -143,7 +143,7 @@ index 42d87c118e..42b15553d8 100644
      } else {
          GFL_BGSystemResetStdPalette(0, 0);
 diff --git a/src/demo/ending/ending_staff_roll_main.c b/src/demo/ending/ending_staff_roll_main.c
-index 68fd46f9cc..9ab1275845 100644
+index 68fd46f9cc..e91b5743d0 100644
 --- a/src/demo/ending/ending_staff_roll_main.c
 +++ b/src/demo/ending/ending_staff_roll_main.c
 @@ -30,6 +30,7 @@
@@ -161,7 +161,7 @@ index 68fd46f9cc..9ab1275845 100644
 -#ifdef BLACK2
 -#define BACKGROUND_COLOR GX_RGB(0, 0, 0)
 -#define WIPE_COLOR WIPE_COLOR_BLACK
-+#define STAFF_ROLL_IS_WHITE() (vol3_dragon_is_act2_white2())
++#define STAFF_ROLL_IS_WHITE() (vol3_dragon_is_active_white(vol3_is_bw1_era()))
 +#define BACKGROUND_COLOR (STAFF_ROLL_IS_WHITE() ? 0xffffu : GX_RGB(0, 0, 0))
 +#define WIPE_COLOR (STAFF_ROLL_IS_WHITE() ? WIPE_COLOR_WHITE : WIPE_COLOR_BLACK)
  // A master brightness or brightness blend toward the background color

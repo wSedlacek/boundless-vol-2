@@ -877,8 +877,8 @@ class TestAccumulaAct1AndReturn2Patch(unittest.TestCase):
             r2["menu_items"],
             [(45, IDEOLOGY_TRUTH), (46, IDEOLOGY_IDEALS), (47, IDEOLOGY_NEGATED)],
         )
-        # Arrival(43, actor N), Challenge(44, actor N), NRealize(50, actor N) -> fade to black!
-        self.assertEqual(r2["shown_msgs"], [43, 44, 50])
+        # Arrival(43, actor N), Challenge(44, actor N), NRealize(49, actor N) -> fade to black!
+        self.assertEqual(r2["shown_msgs"], [43, 44, 49])
         self.assertEqual(
             [kind for kind, _msg, _act in r2["shown_events"]],
             ["actor", "actor", "actor"],
@@ -906,7 +906,7 @@ class TestAccumulaAct1AndReturn2Patch(unittest.TestCase):
         self.assertEqual(decoded[45], ACCUMULA_RETURN2_OPT_TRUTH)
         self.assertEqual(decoded[46], ACCUMULA_RETURN2_OPT_IDEALS)
         self.assertEqual(decoded[47], ACCUMULA_RETURN2_OPT_NEGATE)
-        self.assertEqual(len(info["return2_msgs"]), 9)
+        self.assertEqual(len(info["return2_msgs"]), 7)
 
     def test_accumula_fails_closed_on_mismatched_signature(self):
         scr, _init, txt = _make_synthetic_accumula()
@@ -1183,31 +1183,31 @@ class TestJohtoInvestigationAndHilbertReunion(unittest.TestCase):
         self.assertGreaterEqual(len(r3["movements"]), 6)
         self.assertEqual(
             r3["shown_msgs"],
-            [info["appended_msgs"][1], info["appended_msgs"][3], info["appended_msgs"][4]],
+            [info["appended_msgs"][0], info["appended_msgs"][1], info["appended_msgs"][2]],
         )
         self.assertEqual(
             r3["shown_events"],
             [
+                ("actor", info["appended_msgs"][0], DRAGONS_DEN_N_UID),
                 ("actor", info["appended_msgs"][1], DRAGONS_DEN_N_UID),
-                ("actor", info["appended_msgs"][3], DRAGONS_DEN_N_UID),
-                ("system", info["appended_msgs"][4], None),
+                ("system", info["appended_msgs"][2], None),
             ],
         )
 
         # Stage 4 -> Wait Return #1 reminder (no action write)
         r4 = _run_mini_vm(p_scr, pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND})
         self.assertNotIn(VOL3_WORK_STORY_ACTION, r4["works"])
-        self.assertEqual(r4["shown_msgs"], [info["appended_msgs"][5]])
+        self.assertEqual(r4["shown_msgs"], [info["appended_msgs"][3]])
 
         # Stage 5 -> Wait Return #2 reminder
         r5 = _run_mini_vm(p_scr, pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED})
         self.assertNotIn(VOL3_WORK_STORY_ACTION, r5["works"])
-        self.assertEqual(r5["shown_msgs"], [info["appended_msgs"][6]])
+        self.assertEqual(r5["shown_msgs"], [info["appended_msgs"][4]])
 
         # Stage 6 -> Post-ending calm line
         r6 = _run_mini_vm(p_scr, pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING})
         self.assertNotIn(VOL3_WORK_STORY_ACTION, r6["works"])
-        self.assertEqual(r6["shown_msgs"], [info["appended_msgs"][7]])
+        self.assertEqual(r6["shown_msgs"], [info["appended_msgs"][5]])
 
 
 class TestIlexShrineStateMachinePatch(unittest.TestCase):
@@ -1321,9 +1321,9 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
         self.assertEqual(s6["shown_msgs"], [info["appended_msgs"][6]])
         self.assertEqual(s6["shown_events"], [("system", info["appended_msgs"][6], None)])
 
-        # Sada arming & Calem init return immediately, halted entries intact
-        self.assertEqual(struct.unpack_from("<H", p_scr, 0x14EC)[0], OP_RETURN)
-        self.assertEqual(struct.unpack_from("<H", p_scr, 0x1870)[0], OP_RETURN)
+        # Sada arming & Calem init return immediately (shifted +12 by 3 appended companion talk entries), halted entries intact
+        self.assertEqual(struct.unpack_from("<H", p_scr, 0x14EC + 12)[0], OP_RETURN)
+        self.assertEqual(struct.unpack_from("<H", p_scr, 0x1870 + 12)[0], OP_RETURN)
         for h in (33, 34, 36, 37, 38):
             self.assertEqual(struct.unpack_from("<H", p_scr, entry_offset(p_scr, h - 1))[0], OP_HALT)
 
