@@ -134,7 +134,28 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   const atlasSelector = `${buildingRow},${trainerRow},${pickupRow},[data-synced-warps],[data-gym-synced-trainers],${trainerGridSelector}`;
   const gift = 'article.gift-page:not([data-guide-gift])';
   const starter = '#gift-choice-unova-starter[data-choice-group="unova-starter"]';
-  const vol3HiddenSelector = '#sd-tr-1254,#sd-tr-1235,#mb-tr-1225,#mb-tr-859,#ev-1120-e4,#ev-1040-e1';
+  // Vol. II cameos, Team Flare/AZ, Alola/Ultra Space, and Galactic/Distortion World beats suppressed in Vol. III.
+  const vol3HiddenSelector = [
+    '#sd-tr-1254',
+    '#sd-tr-1235',
+    '#mb-tr-1225',
+    '#sd-tr-1262',
+    '#gift-717-5',
+    '#mb-tr-857',
+    '#mb-tr-859',
+    '#sd-tr-837',
+    '#mb-tr-844',
+    '#mb-tr-845',
+    '#mb-tr-846',
+    '#sd-tr-848',
+    '#sd-tr-849',
+    '#gift-1052-0',
+    '#gift-1041-0',
+    '#mb-tr-829',
+    '#sd-tr-854',
+    '#ev-1120-e4',
+    '#ev-1040-e1',
+  ].join(',');
   const selector =
     [heading, atlasSelector, eventSelector, objectives, stageSelector, gift, routeParty].join(',') +
     (trilogy ? `,.v2-ch-plate,.ch-bento > .mart-box,.ch-bento > .item-box,${vol3HiddenSelector}` : '') +
@@ -382,6 +403,24 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
       const detail = host.querySelector<HTMLElement>(':scope > p,:scope > .v2-stage-grid')?.cloneNode(true) as
         | HTMLElement
         | undefined;
+      if (trilogy && section.id === 'ch-10' && stage.code === 'STAGE 10.1') {
+        stage.tag = 'POST GAME · EASTERN UNOVA';
+        stage.title = 'Explore Eastern Unova & Revisit N’s Castle';
+        if (detail) {
+          detail.textContent =
+            'Sweep eastern Unova in Post Game: challenge Striaton’s trio, find Latias and Latios in the Dreamyard, meet Uxie and Meloetta in Nacrene, explore N’s Castle and awaken Zekrom at Dragonspiral Tower, and confront Genesect inside P2 Laboratory.';
+        }
+      } else if (trilogy && section.id === 'ch-10' && stage.code === 'STAGE 10.2') {
+        stage.location = 'Unova Shrines & Hidden Chambers';
+        stage.tag = 'POST GAME · LEGENDARY HUNT';
+        stage.title = 'Track Unova’s Legendary Guardians';
+        if (detail) {
+          detail.textContent =
+            'Hunt Unova’s post-game legends: Regirock, Regice, and Registeel in the Underground Ruins, Regigigas in Twist Mountain, Heatran in Reversal Mountain, Cresselia on Marvelous Bridge, Tornadus, Thundurus, and Landorus, plus Kyurem in Giant Chasm.';
+        }
+      } else if (trilogy && section.id === 'ch-13' && stage.code === 'STAGE 13.4') {
+        stage.title = 'Cross Route 27, Tohjo Falls & Johto Victory Road';
+      }
       replaceBlock(host, (target, anchor) =>
         mount(WalkthroughStage, { target, anchor, props: { id: host.id, stage, detail } }),
       );

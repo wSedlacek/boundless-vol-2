@@ -1791,13 +1791,17 @@ def patch_vol3_cameo_and_static_curation(
     # 2b. Permanently disable out-of-lore cameo events in Vol. III:
     #   - Bell Tower Hilbert/Hilda clones (z=1216, scr=1715 entry 4; conflicts with co-protagonist Hilbert!)
     #   - Johto Team Flare / Lysandre (z=1194, scr=1671 entry 10; note entry 3 is Vol. III Colress!)
-    #   - P2 Lab Solgaleo gift (z=239, scr=478 entry 12; P2 Lab belongs to Genesect!)
+    #   - P2 Lab Solgaleo gift & Alola arc walk-in triggers (z=239 scr=478:12, z=6 scr=12:20, z=152 scr=304:11)
+    #   - Castelia Pier Team Galactic / Distortion World walk-in trigger (z=37 scr=74:5)
     def _disable_event_wrap(sb: SiegeScriptBuilder, _old_off: int) -> None:
         sb.halt()
 
     vol2_scripts[1715], _ = wrap_script_entry(vol2_scripts[1715], 4, _disable_event_wrap)
     vol2_scripts[1671], _ = wrap_script_entry(vol2_scripts[1671], 10, _disable_event_wrap)
     vol2_scripts[478], _ = wrap_script_entry(vol2_scripts[478], 12, _disable_event_wrap)
+    vol2_scripts[12], _ = wrap_script_entry(vol2_scripts[12], 20, _disable_event_wrap)
+    vol2_scripts[304], _ = wrap_script_entry(vol2_scripts[304], 11, _disable_event_wrap)
+    vol2_scripts[74], _ = wrap_script_entry(vol2_scripts[74], 5, _disable_event_wrap)
 
     # 3. Scale Act III grounded Johto world statics from data/vol3/story/act3_expansion.json
     johto_static_scales = JOHTO_STATIC_SCALES
