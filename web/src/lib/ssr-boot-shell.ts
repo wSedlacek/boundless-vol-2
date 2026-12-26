@@ -1,9 +1,10 @@
-import { render } from 'svelte/server';
+import { render as renderToString } from 'svelte/server';
+import type { Component } from 'svelte';
 import type { GuideEdition } from './state.svelte';
 import { appState } from './state.svelte';
 import MobileBottomNav from '../components/MobileBottomNav.svelte';
 import Footer from '../components/Footer.svelte';
-import PatcherHeader from '../components/PatcherHeader.svelte';
+import PatcherView from '../components/PatcherView.svelte';
 import Topbar from '../components/Topbar.svelte';
 import WalkthroughEditionSelector from '../components/WalkthroughEditionSelector.svelte';
 import WalkthroughCover from '../components/WalkthroughCover.svelte';
@@ -18,17 +19,22 @@ export interface RenderedBootShell {
   selectorHtml: string;
   mobileNavHtml: string;
   introBody: string;
-  patcherHeaderHtml: string;
+  patcherHtml: string;
   footerHtml: string;
   /** Hero artwork for each Act I chapter, keyed by its route segment. */
   actOneArt: Record<string, string[]>;
+}
+
+// mount() replaces the shell, so it needs none of Svelte's hydration comments.
+function render(component: Component): string {
+  return renderToString(component).body.replaceAll(/<!--.*?-->/gsu, '');
 }
 
 function renderEdition(edition: GuideEdition) {
   const previous = appState.edition;
   try {
     appState.edition = edition;
-    return { header: render(Topbar).body, cover: render(WalkthroughCover).body };
+    return { header: render(Topbar), cover: render(WalkthroughCover) };
   } finally {
     appState.edition = previous;
   }
@@ -40,18 +46,16 @@ function renderEdition(edition: GuideEdition) {
  * without maintaining duplicated HTML templates in vite.config.ts.
  */
 export function renderBootShell(): RenderedBootShell {
-  const patcherHeader = render(PatcherHeader);
-  const footer = render(Footer);
   const { bootIntroHtml } = prepareBootIntroHtml(META.introHtml);
 
   return {
     vol2: renderEdition('vol2'),
     vol3: renderEdition('vol3'),
-    selectorHtml: render(WalkthroughEditionSelector).body,
-    mobileNavHtml: render(MobileBottomNav).body,
+    selectorHtml: render(WalkthroughEditionSelector),
+    mobileNavHtml: render(MobileBottomNav),
     introBody: bootIntroHtml,
-    patcherHeaderHtml: patcherHeader.body,
-    footerHtml: footer.body,
+    patcherHtml: render(PatcherView),
+    footerHtml: render(Footer),
     actOneArt: Object.fromEntries(
       VOL3_HILBERT_CHAPTERS.map(({ id, editorial }) => [
         id.replace('v3-ch-', 'bw1-'),

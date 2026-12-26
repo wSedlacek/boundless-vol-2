@@ -531,18 +531,13 @@
         >
           <span aria-hidden="true" class="tb-ico-svg tb-ico-desk icon-[lucide--ellipsis]"></span>
           <span aria-hidden="true" class="tb-ico-svg tb-ico-mob icon-[lucide--menu]"></span>
-          {#if appState.translating || appState.view === 'patcher'}
-            <span
-              class={[
-                'tb-menu-dot absolute top-[3px] right-[3px] w-1.5 h-1.5 rounded-full bg-amber-500 pointer-events-none',
-                {
-                  'is-busy': appState.translating,
-                  'is-patcher-only': appState.view === 'patcher' && !appState.translating,
-                },
-              ]}
-              aria-hidden="true"
-            ></span>
-          {/if}
+          <span
+            class={[
+              'tb-menu-dot absolute top-[3px] right-[3px] w-1.5 h-1.5 rounded-full bg-amber-500 pointer-events-none',
+              { 'is-busy': appState.translating },
+            ]}
+            aria-hidden="true"
+          ></span>
         </Button>
       </div>
     </div>

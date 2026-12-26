@@ -101,7 +101,7 @@ export default [
       ['.tb-menu-btn', 'w-10 min-w-10 max-w-10 h-10 min-h-10 p-0 gap-0 rounded-[6px] shrink-0 justify-center'],
       ['.tb-menu-btn .tb-ico-desk', 'hidden'],
       ['.tb-menu-btn .tb-ico-mob', 'block w-[18px] h-[18px]'],
-      ['.tb-menu-dot.is-patcher-only', 'block'],
+      ['html[data-view="patcher"] .tb-menu-dot:not(.is-busy)', 'block'],
       ['.tb-dd', 'static flex-initial min-w-0'],
       ['.tb-ref-long', 'hidden'],
       ['.tb-ref-short', 'inline'],

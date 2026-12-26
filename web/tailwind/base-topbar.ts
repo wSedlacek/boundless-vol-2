@@ -318,7 +318,7 @@ export default [
   ['.tb-menu-btn .tb-ico-desk', 'block'],
   ['.tb-menu-btn .tb-ico-mob', 'hidden'],
   ['.tb-menu-dot.is-busy', '[animation:qxPulse_1.1s_ease-in-out_infinite]'],
-  ['.tb-menu-dot.is-patcher-only', 'hidden'],
+  ['.tb-menu-dot:not(.is-busy)', 'hidden'],
   ['.tb-team-btn.is-on, .tb-menu-btn.is-on', 'bg-amber-100 text-amber-800 border-amber-500'],
   ['.topbar-tools', 'flex items-center gap-1.5 shrink-0 flex-nowrap'],
   [

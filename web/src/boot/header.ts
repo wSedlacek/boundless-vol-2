@@ -132,11 +132,16 @@ if (shell) {
   const edition = resolveEdition();
   ds['edition'] = edition;
   unwrap(shell, 'boot-header-' + edition);
-  if (ds['view'] === 'guide') {
+  if (ds['view'] === 'guide' || ds['view'] === 'patcher') {
     unwrap(shell, 'boot-mobile-nav');
   }
   if (ds['view'] === 'patcher') {
     selectTab(shell, '.qx-tab.active', '#tb-tools-btn');
+    selectTab(shell, '.mob-bnav-btn.active', '#mob-bnav-tools');
+    const chapter = shell.querySelector('.tb-mob-ch-lbl');
+    if (chapter) {
+      chapter.textContent = 'Index';
+    }
   }
   if (ds['syncBoot']) {
     selectTab(shell, '.qx-tab', '#tb-prof-btn');

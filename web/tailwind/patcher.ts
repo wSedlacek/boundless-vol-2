@@ -1,10 +1,11 @@
 import type { CssRuleList } from './types.ts';
 
 export default [
-  [
-    'html:not([data-view="patcher"]) .patch-boot, html[data-view="patcher"] #ssr-shell .page-shell > :not(.patch-boot)',
-    'hidden',
-  ],
+  ['html[data-view="patcher"] #ssr-shell .page-shell > :not(.patch-boot, .footer)', 'hidden'],
+  // Match #view-patcher, which replaces this shell.
+  ['.patch-boot', 'w-full min-w-0 flex-[1_0_auto] flex flex-col'],
+  // A file picked before the app mounts would be lost.
+  ['#ssr-shell .patch-dropzone', 'pointer-events-none'],
   ['.patch-wrap', 'w-full overflow-x-clip [margin:12px_auto_28px] py-0 px-4.5 flex flex-col gap-3.5 box-border'],
   // Reserve the form footprint immediately, but skip the placeholder on fast imports.
   ['.patch-skel', 'min-h-[calc(100dvh_-_var(--hdr-offset,118px))]'],
@@ -15,7 +16,7 @@ export default [
   ],
   ['.is-mono', '[font-family:var(--font-mono)] tabular-nums'],
 
-  // Header (shared identically by SSR patch-boot, PatcherSkeleton, and live PatcherView for 0.000 CLS)
+  // Header (shared by PatcherSkeleton and PatcherView for 0.000 CLS)
   ['.patch-top-hdr', '[padding:4px_2px_14px] border-b border-border'],
   ['.patch-top-copy', 'flex-[1_1_460px] min-w-0'],
   [

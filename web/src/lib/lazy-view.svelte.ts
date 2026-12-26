@@ -2,7 +2,9 @@ import type { Component } from 'svelte';
 import { isStaleReloadPending } from './lazy-recovery';
 import { resilientLazyModule } from './tasks';
 
-interface LazyViewOptions {
+interface LazyViewOptions<C> {
+  /** Set when the code arrived before the app mounted. */
+  readonly ready?: C | undefined;
   readonly isActive: () => boolean;
   readonly onError?: (stale: boolean) => void;
 }
@@ -12,10 +14,11 @@ export class LazyView<C extends Component<any>> {
   component = $state.raw<C | null>(null);
   error = $state.raw<{ readonly stale: boolean } | null>(null);
   readonly #module;
-  readonly #options: LazyViewOptions;
+  readonly #options: LazyViewOptions<C>;
 
-  constructor(read: () => Promise<{ default: C }>, options: LazyViewOptions) {
+  constructor(read: () => Promise<{ default: C }>, options: LazyViewOptions<C>) {
     this.#options = options;
+    this.component = options.ready ?? null;
     this.#module = resilientLazyModule(
       read,
       (module) => {

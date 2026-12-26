@@ -15,6 +15,7 @@ import {
 } from './lib/data';
 import { previewChapterCards } from './lib/boot-sync';
 import { META, ensureSpritePackLoaded, ensureMapLqipLoaded } from './lib/assets';
+import { loadBootPatcher } from './lib/view-loaders';
 import { registerNavigator, currentRoute } from './lib/router';
 
 registerNavigator(navigate);
@@ -167,11 +168,24 @@ if (!root) {
   throw new Error(t('error.guideRoot'));
 }
 
-// The static shell stays on screen while a Vol. III reader's chapters load.
+// The static shell stays on screen while a Vol. III reader's chapters or the patcher load.
+const beforeMount: Promise<unknown>[] = [];
 if (appState.edition === 'vol3') {
-  void loadActOne()
-    .catch(() => {})
-    .then(() => start(root));
+  beforeMount.push(loadActOne());
+}
+if (bootRoute.view === 'patcher') {
+  // On a stalled connection, mount anyway so navigation and the retry panel work.
+  beforeMount.push(
+    Promise.race([
+      loadBootPatcher(),
+      new Promise((resolve) => {
+        setTimeout(resolve, 4000);
+      }),
+    ]),
+  );
+}
+if (beforeMount.length) {
+  void Promise.allSettled(beforeMount).then(() => start(root));
 } else {
   start(root);
 }

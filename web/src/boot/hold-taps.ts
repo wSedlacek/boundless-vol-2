@@ -9,7 +9,15 @@ interface HeldTap {
 }
 
 // Generated ids can differ between the shell and the app, so an id is the last choice.
-const NAMES = ['data-guide-page', 'href', 'data-edition', 'data-edition-card', 'data-diff-card', 'id'];
+const NAMES = [
+  'data-guide-page',
+  'href',
+  'data-edition',
+  'data-edition-card',
+  'data-diff-card',
+  'data-patch-control',
+  'id',
+];
 
 const taps: HeldTap[] = [];
 let fallback: number | undefined;

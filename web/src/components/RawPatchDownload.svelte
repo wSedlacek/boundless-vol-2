@@ -62,6 +62,7 @@
 <Button
   variant="outline"
   size="sm"
+  data-patch-control="raw"
   onclick={download}
   disabled={!release || !manifest || (disabled && progress === null)}
 >
