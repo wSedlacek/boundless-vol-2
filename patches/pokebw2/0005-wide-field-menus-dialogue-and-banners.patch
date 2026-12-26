@@ -2974,6 +2974,42 @@ index 6b50630a8b..a0bfe258a8 100644
                                                                 0x128, 0x12b, 0x12e, 0x12f, 0x14d, 0x2f0 };
  
  void SetupTrainerClashSlot(GameEvent *event, int index, const TrainerClashData *data) {
+diff --git a/src/field/weather/weather.c b/src/field/weather/weather.c
+index 1274ca8bb4..792fcd6d32 100644
+--- a/src/field/weather/weather.c
++++ b/src/field/weather/weather.c
+@@ -16,6 +16,9 @@
+ #include "gfl/task/task_gf_overlay.h"
+ #include "gfl/task/task_tcb.h"
+ #include "system/zone/zone_weather.h"
++#if defined(SDK_PORT_3DS)
++#include "nitro_port_wide.h"
++#endif
+ 
+ struct FieldWeather {
+     Field3DBg *layers[2];
+@@ -120,6 +123,9 @@ FieldWeather *FieldWeather_Create(FieldCamera *camera, FieldLight *light, FieldF
+ void FieldWeather_Delete(FieldWeather *weather) {
+     s32 i;
+ 
++#if defined(SDK_PORT_3DS)
++    NitroPort_SetWeatherSprites(FALSE);
++#endif
+     GFL_TCBRemove(weather->tcb);
+     for (i = 0; i < 2; i++) {
+         WeatherTask_Delete(weather->tasks[i]);
+@@ -144,6 +150,11 @@ void FieldWeather_Update(FieldWeather *weather, HeapID heapId) {
+     for (i = 0; i < 2; i++) {
+         WeatherTask_Update(weather->tasks[i], heapId);
+     }
++#if defined(SDK_PORT_3DS)
++    /* Both tasks can emit during a crossfade. Keep particles below the GPU speech bubble. */
++    NitroPort_SetWeatherSprites(WeatherTask_GetParticleCount(weather->tasks[0]) ||
++                                WeatherTask_GetParticleCount(weather->tasks[1]));
++#endif
+ }
+ 
+ void FieldWeather_Draw(FieldWeather *weather) {
 diff --git a/src/field/weather/weather_3d_bg.c b/src/field/weather/weather_3d_bg.c
 index e0ad708397..a95a6ab6a5 100644
 --- a/src/field/weather/weather_3d_bg.c
