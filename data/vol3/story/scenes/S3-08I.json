@@ -1,0 +1,138 @@
+{
+  "scene_id": "S3-08I",
+  "title": "Power Plant Guard Room: Hilbert's Escape",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1269,
+  "scene_mode": "new",
+  "summary": "The locked guard room in the Power Plant (z=1269), played as Hilbert with the team he raised in Johto. His Bag and a Storage System terminal are in the room. He beats the guard, frees N, and gets past the Shadow Triad.",
+  "director_plan": {
+    "backdrop_summary": "The locked guard room in the Power Plant (z=1269), played as Hilbert with the team he raised in Johto. His Bag and a Storage System terminal are in the room. He beats the guard, frees N, and gets past the Shadow Triad.",
+    "actors": {
+      "hilbert": {
+        "zone": 1269
+      },
+      "n": {
+        "zone": 1269
+      },
+      "rocket_grunt": {
+        "zone": 1269
+      },
+      "shadow_triad": {
+        "zone": 1269
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "narration",
+      "key": "ESCAPE_WAKE_TEXT",
+      "text": "The lights are out. Six Poké Balls\nare glowing on the guard's shelf.[PAGE][HILBERT] got his Poké Balls and\nhis Bag back!"
+    },
+    {
+      "kind": "narration",
+      "key": "ESCAPE_HINT_TEXT",
+      "text": "The Storage System terminal in the\ncorner is still running."
+    },
+    {
+      "kind": "narration",
+      "key": "ESCAPE_TERMINAL_TEXT",
+      "text": "A Storage System terminal. Use it?"
+    },
+    {
+      "kind": "narration",
+      "key": "ESCAPE_BED_TEXT",
+      "text": "The beds are made. Rest here for a\nwhile?"
+    },
+    {
+      "kind": "narration",
+      "key": "ESCAPE_RESTED_TEXT",
+      "text": "Your Pokémon are rested!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ESCAPE_GUARD_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Who turned off the... Hey!\nThose were OFF! The Boss said[SCROLL]they'd stay off for good!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ESCAPE_GUARD_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Fine! Take the green-haired\none with you. He asked about my[SCROLL]Koffing for two hours.[PAGE]I'm gonna go sit in the hallway."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ESCAPE_N1_TEXT",
+      "speaker": "n",
+      "text": "N: [HILBERT]! I heard all of them\nwake up at once. They were so[SCROLL]worried about you![PAGE]They're Johto Pokémon, aren't\nthey? The Ampharos says you walked[SCROLL]every road here with them, looking[SCROLL]for anyone who had seen me.[PAGE]...I didn't know that anybody was\nlooking."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ESCAPE_N2_TEXT",
+      "speaker": "n",
+      "text": "N: That machine keeps asking for\nyou by name. It frightens me.[SCROLL]Let's find [ROSA] and leave."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ESCAPE_N_TALK_TEXT",
+      "speaker": "n",
+      "text": "N: I'm ready whenever you are.\nYour Pokémon could use the beds[SCROLL]first, if they're tired."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ESCAPE_TRIAD_PRE_TEXT",
+      "speaker": "shadow_triad",
+      "text": "Shadow Triad: Lord N. Please go\nback to your room."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ESCAPE_N3_TEXT",
+      "speaker": "n",
+      "text": "N: You brought me toys in a room\nlike this one, and you never told[SCROLL]me there were other children[SCROLL]outside.[PAGE]I'm not going back into it."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ESCAPE_TRIAD_POST_TEXT",
+      "speaker": "shadow_triad",
+      "text": "Shadow Triad: ...Ghetsis will ask\nwhy we let you pass.[PAGE]We were slow. That is what I will\ntell him."
+    },
+    {
+      "kind": "narration",
+      "key": "ESCAPE_LOSS_TEXT",
+      "text": "You wake up on one of the beds.\nYour Pokémon are rested."
+    },
+    {
+      "kind": "narration",
+      "key": "ESCAPE_NO_POKEMON_TEXT",
+      "text": "None of your Pokémon can battle.\nOthers are waiting in the Storage[SCROLL]System."
+    },
+    {
+      "kind": "narration",
+      "key": "ESCAPE_BOXES_FULL_TEXT",
+      "text": "There isn't room in the boxes for\neveryone's Pokémon. Release a few[SCROLL]in the Storage System first."
+    },
+    {
+      "kind": "narration",
+      "key": "ESCAPE_UNREADABLE_TEXT",
+      "text": "The save data couldn't be used.\nNothing has changed. Try again."
+    }
+  ],
+  "exits": [
+    {
+      "after": "ESCAPE_GUARD_POST_TEXT",
+      "how": "The guard runs out of the cell.",
+      "through": "the cell door"
+    },
+    {
+      "after": "ESCAPE_TRIAD_POST_TEXT",
+      "how": "The Triad member leaves the cell block."
+    }
+  ],
+  "stays": [
+    {
+      "line": "ESCAPE_N_TALK_TEXT",
+      "why": "N shares the cell and leaves with Hilbert through its door."
+    }
+  ]
+}

@@ -90,15 +90,28 @@ index c88cfc6277..50558fc1ee 100644
      ExpandVecInGridDirection(dir, &pos, FIELD_GRID_SIZE);
      if (GetTileTypeAtPositionByActor(actor, &pos, tileType) == FALSE) {
 diff --git a/src/system/zone/zone_data.c b/src/system/zone/zone_data.c
-index 77281cf608..ba7bc3a37b 100644
+index 77281cf608..0272ccad3a 100644
 --- a/src/system/zone/zone_data.c
 +++ b/src/system/zone/zone_data.c
-@@ -491,6 +491,9 @@ u32 GetRailIDForZone(u16 zoneId) {
+@@ -476,6 +476,11 @@ BOOL GetZoneFlagsEnableEntralinkWarp(u16 zoneId) {
+ }
+ 
+ BOOL IsZonesWithRailsArrayHasZoneID(u16 zoneId) {
++    bool flyByRail;
++
++    if (vol3_bw1_rail_header(GetVersionedMapChangeZoneNumber(zoneId), &flyByRail) != VOL3_RAIL_NONE) {
++        return flyByRail;
++    }
+     return IsZoneIDArrayContainsZoneID(zoneId, ZONES_WITH_RAILS, NELEMS(ZONES_WITH_RAILS));
+ }
+ 
+@@ -491,6 +496,10 @@ u32 GetRailIDForZone(u16 zoneId) {
      u32 i;
  
      zoneId = GetVersionedMapChangeZoneNumber(zoneId);
-+    if (zoneId == 1401) { // Act I Opelucid Gym, appended by build_vol3_pak.py
-+        return 25;
++    if (VOL3_IS_BW1_ZONE(zoneId)) {
++        u32 header = vol3_bw1_rail_header(zoneId, NULL);
++        return header == VOL3_RAIL_NONE ? ZONE_RAIL_NONE : header;
 +    }
      for (i = 0; i < NELEMS(ZONE_RAIL_ASSIGNMENTS); i++) {
          if (zoneId == ZONE_RAIL_ASSIGNMENTS[i].zoneId) {

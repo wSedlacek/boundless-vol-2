@@ -31,6 +31,7 @@ class SmoothUiPolishTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tree = Path(tmp)
             for rel in (
+                'nitro/include/nitro_port_fmv.h',
                 'nitro/include/nitro_port_wide.h',
                 'nitro/include/nitro_port_options.h',
                 'nitro/include/nitro_port_gx3d.h',

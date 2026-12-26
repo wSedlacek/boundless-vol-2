@@ -234,7 +234,7 @@ Every change compiled into **Boundless Black 2 Vol. II** must pass these **23 au
     - **Law 18c (Budget for Consecutive Fights):** Separate optional detours from story milestones, keep tag partners distinct from consecutive opponents, count Johto by destination, cap each area at `2` tough teams, and flag paired fights wiping `> 2/3` of samples after healing.
 19. **Show the Prize and Teach Multi-Battle Formats Cleanly:**
     - **Law 19a (Show the Prize):** Mark every tough team in the guide with its tactic, responses, and victory prize matched to overworld maps, reading header prizes separately from held items.
-    - **Law 19b (Teach Battle Formats):** Introduce Doubles, Triples, and Rotation formats with teams built to use their extra positions, verifying format fidelity against compiled trainer headers and map triggers.
+    - **Law 19b (Teach Battle Formats):** Introduce Doubles, Triples, and Rotation formats with teams built to use their extra positions, verifying format fidelity against compiled trainer headers and map triggers. Give the opposing side of every Double Battle an even number of Pokémon in every mode, so its last one never fights alone. Two Trainers fighting together count as one side.
 
 ### Domain V — Encounter Odds, Simulation & AI Proof (Laws 20–23)
 

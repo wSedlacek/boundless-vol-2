@@ -1,0 +1,215 @@
+{
+  "scene_id": "S3-08G",
+  "title": "Viridian Gym: Kanto's Leaders",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1268,
+  "scene_mode": "new",
+  "summary": "Viridian City Gym (z=1268), once Giovanni's. Blue and Brock shelter people whose Pokémon can't come out. The other Leaders bring news of the Power Plant and Saffron City.",
+  "director_plan": {
+    "backdrop_summary": "Viridian City Gym (z=1268), once Giovanni's. Blue and Brock shelter people whose Pokémon can't come out. The other Leaders bring news of the Power Plant and Saffron City.",
+    "actors": {
+      "rosa": {
+        "zone": 1268
+      },
+      "blue": {
+        "zone": 1268
+      },
+      "brock": {
+        "zone": 1268
+      },
+      "misty": {
+        "zone": 1268
+      },
+      "erika": {
+        "zone": 1268
+      },
+      "janine": {
+        "zone": 1268
+      },
+      "surge": {
+        "zone": 1268
+      },
+      "sabrina": {
+        "zone": 1268
+      },
+      "nurse": {
+        "zone": 1268
+      },
+      "officer": {
+        "zone": 1268
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLUE_ARRIVE_TEXT",
+      "speaker": "blue",
+      "text": "Blue: This was Giovanni's Gym, you\nknow. He left the statues. I keep[SCROLL]meaning to put hats on them.[PAGE]They've got your friends in the\nPower Plant on Route 10. There's a[SCROLL]machine in there that shuts off[SCROLL]every Poké Ball from here to[SCROLL]Lavender Town.[PAGE]Everybody's except yours, so\nyou're our whole team right now.[SCROLL]Sorry about that.[PAGE]Talk to Misty when you're ready to\ngo. Hang on, is that a Unova[SCROLL]Pokédex?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLUE_POKEDEX_TEXT",
+      "speaker": "blue",
+      "text": "Blue: Two different records for\nthe same dragon? Gramps is gonna[SCROLL]want to see that. He'll talk your[SCROLL]ear off, though."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLUE_PLANT_TEXT",
+      "speaker": "blue",
+      "text": "Blue: Misty's the one who knows\nthe river. And hey, eat something[SCROLL]first. Brock made about nine[SCROLL]gallons of stew."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLUE_SILPH_TEXT",
+      "speaker": "blue",
+      "text": "Blue: My Pidgeot came out of its\nBall and sat on my head![SCROLL]Everybody's did. Not the sitting[SCROLL]part.[PAGE]Saffron's still shut, though. So\nthe rest of us are going to stand[SCROLL]at its front gate and make a[SCROLL]racket.[PAGE]While Rocket's busy yelling at us,\nSabrina takes you up the back way.[SCROLL]She's been standing there with her[SCROLL]eyes closed since before you[SCROLL]walked in."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLUE_AFTER_TEXT",
+      "speaker": "blue",
+      "text": "Blue: They walked Giovanni through\nhere in handcuffs, past his own[SCROLL]statues. I should've charged[SCROLL]admission.[PAGE]The Magnet Train's running. Go fix\nyour shrine."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BROCK_TEXT",
+      "speaker": "brock",
+      "text": "Brock: Watch your step, there are\npeople asleep behind the counter.[SCROLL]There's stew, and there are[SCROLL]blankets if you need one.[PAGE]A little boy asked me why his\nPidgey won't come out. I told him[SCROLL]it's having a long nap. I hope[SCROLL]that's right."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BROCK_AWAKE_TEXT",
+      "speaker": "brock",
+      "text": "Brock: The Pidgey came out! It ate\nhis sandwich, and then it ate[SCROLL]mine. I've never been so happy to[SCROLL]go hungry."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_ERIKA_TEXT",
+      "speaker": "erika",
+      "text": "Erika: I sat across from the old\nhideout in Celadon all of[SCROLL]yesterday, with some flower[SCROLL]arranging so nobody would wonder.[PAGE]Not one of them went in. Whatever\nthey're doing, it's in Saffron,[SCROLL]and I'm afraid I used up all my[SCROLL]lilies finding that out."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_JANINE_TEXT",
+      "speaker": "janine",
+      "text": "Janine: I followed one of those\nthree in the masks right up to[SCROLL]Route 10, and then he just wasn't[SCROLL]there![PAGE]Please don't tell my father."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_MISTY_TEXT",
+      "speaker": "misty",
+      "text": "Misty: The front of the Power\nPlant is crawling with Rockets,[SCROLL]but the river goes right past the[SCROLL]back door, and none of them can[SCROLL]swim.[PAGE]I can, and you're getting towed.\nLt. Surge is meeting us there."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_MISTY_GO_TEXT",
+      "text": "Leave for the Power Plant?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_MISTY_WAIT_TEXT",
+      "speaker": "misty",
+      "text": "Misty: Okay, but don't eat a big\nlunch first."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_SABRINA_TEXT",
+      "speaker": "sabrina",
+      "text": "Sabrina: I foresaw Silph falling,\nthree years ago. I told myself[SCROLL]that someone else would come, and[SCROLL]a child did. I should not have[SCROLL]left it to a child.[PAGE]Giovanni is on the top floor\ntonight. I can take the three of[SCROLL]you past the doors, and this time[SCROLL]I will wait for you."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_SABRINA_GO_TEXT",
+      "text": "Leave for Silph Co.?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_SABRINA_WAIT_TEXT",
+      "speaker": "sabrina",
+      "text": "Sabrina: I know. I also knew you\nwould say no the first time."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_SABRINA_EYES_TEXT",
+      "text": "Sabrina's eyes are closed. She\ndoesn't seem to notice you."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_N_TEXT",
+      "speaker": "n",
+      "text": "N: Brock's Onix slept through all\nof it. It wants to know what day[SCROLL]it is."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_NURSE_TEXT",
+      "speaker": "nurse",
+      "text": "Nurse: Let me take your Pokémon\nfor a second. ...There, they're[SCROLL]all rested!"
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_PC_TEXT",
+      "text": "Use the PC next to the nurse's\nbag?"
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_EXIT_TEXT",
+      "text": "Take the boat back to New Bark\nTown?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_NO_POKEMON_TEXT",
+      "speaker": "misty",
+      "text": "Misty: Hold on, none of your\nPokémon are fit to battle! See the[SCROLL]nurse, or use the PC."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_LOSS_TEXT",
+      "text": "You were carried back to the\nshelter. Your Pokémon are rested."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_REST_TEXT",
+      "text": "You sit down for a while. Your\nPokémon are rested."
+    }
+  ],
+  "exits": [
+    {
+      "after": "SHELTER_MISTY_GO_TEXT",
+      "how": "Misty leads Rosa out of the Gym.",
+      "who": "SHELTER_MISTY_TEXT"
+    },
+    {
+      "after": "SHELTER_SABRINA_GO_TEXT",
+      "how": "Sabrina leads Rosa and N out of the Gym.",
+      "who": "SHELTER_SABRINA_TEXT"
+    }
+  ],
+  "stays": [
+    {
+      "line": "SHELTER_BLUE_PLANT_TEXT",
+      "why": "His Gym."
+    },
+    {
+      "line": "SHELTER_NURSE_TEXT",
+      "why": "She looks after the shelter."
+    },
+    {
+      "line": "SHELTER_N_TEXT",
+      "why": "N rests at the shelter until Silph Co."
+    },
+    {
+      "line": "SHELTER_BROCK_TEXT",
+      "why": "Shelters here until the finale."
+    },
+    {
+      "line": "SHELTER_ERIKA_TEXT",
+      "why": "Shelters here until the finale."
+    },
+    {
+      "line": "SHELTER_JANINE_TEXT",
+      "why": "Shelters here until the finale."
+    }
+  ]
+}

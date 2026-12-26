@@ -756,7 +756,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
       'Awaken your route’s Legendary Dragon (Lv 50) in N’s Castle, defeat King N, and defeat Ghetsis (Lv 59 Mega Tyranitar, Tyranitarite) to store Hilbert’s team safely for later and continue two years later.',
     ],
     highlights: [
-      'After Ghetsis falls, wait for the game to save and safely store Hilbert’s team for later. Choose Continue at the title screen to join Rosa two years later.',
+      'After Ghetsis falls, the game saves and stores Hilbert’s team for later, then the credits roll. Choose Continue at the title screen to join Rosa two years later.',
       'Your Truth or Ideals choice in Accumula Town determines whether Reshiram or Zekrom joins you at N’s Castle, and the counterpart dragon awaits in Rosa’s postgame at Dragonspiral Tower.',
     ],
     routes: pickRoutes(CH8_ROUTE_NAMES),

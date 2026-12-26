@@ -36,7 +36,11 @@ from tools.vol3.story_scripts import (  # noqa: E402
     ACTION_ACT3_OPENING_DONE,
     ACTION_CELEBI_RETURN1_WARP,
     ACTION_CELEBI_RETURN2_WARP,
-    ACTION_HILBERT_REUNITED,
+    CHAPTER_JOINED,
+    CHAPTER_KIDNAPPED,
+    CHAPTER_SHRINE_LIT,
+    CHAPTER_SIEGE,
+    CHAPTER_SILPH_DONE,
     ACTION_RETURN2_BAD_ENDING_ERASE,
     ACTION_RETURN2_TRUE_ENDING,
     ASPERTIA_CITY_SCR,
@@ -78,6 +82,7 @@ from tools.vol3.story_scripts import (  # noqa: E402
     VOL3_FLAG_N_SEEN_RADIO,
     VOL3_FLAG_HIDE_ACT3_BIANCA,
     VOL3_FLAG_HIDE_BT_N,
+    VOL3_FLAG_HIDE_DD_HILBERT,
     VOL3_FLAG_HIDE_DD_N,
     VOL3_FLAG_HIDE_ILEX_COLRESS,
     VOL3_FLAG_HIDE_ILEX_HILBERT,
@@ -95,6 +100,8 @@ from tools.vol3.story_scripts import (  # noqa: E402
     ILEX_REMOVED_NPC_UIDS,
     ILEX_REMOVED_TRIGGER_INDICES,
     JOHTO_CLEANUP_SPECS,
+    JOHTO_REWORDED_LINES,
+    _text_entry_count,
     JOHTO_WORLD_BUILDING_SPECS,
     MOV_END,
     MSGFILE_SCRIPT,
@@ -160,6 +167,7 @@ from tools.vol3.story_scripts import (  # noqa: E402
     VOL3_FLAG_CLUE_OLIVINE,
     VOL3_FLAG_CLUE_RADIO,
     VOL3_FLAG_HILBERT_REUNITED,
+    VOL3_WORK_ACT3_CHAPTER,
     VOL3_WORK_CAMPAIGN_STAGE,
     VOL3_WORK_IDEOLOGY_CHOICE,
     VOL3_WORK_STORY_ACTION,
@@ -754,9 +762,10 @@ class TestDialogueQualityAndLineBudget(unittest.TestCase):
             "BIANCA_GOT_GROOKEY_TEXT",
             "BIANCA_GOT_FENNEKIN_TEXT",
             "BIANCA_GOT_POPPLIO_TEXT",
-            "DRAGONS_DEN_HILBERT_REUNION_TEXT",
-            "DRAGONS_DEN_HILBERT_CHART_TEXT",
-            "DRAGONS_DEN_HILBERT_NOD_TEXT",
+            "DRAGONS_DEN_BOXES_TEXT",
+            "DRAGONS_DEN_POKEDEX_TEXT",
+            "DRAGONS_DEN_SNOW_TEXT",
+            "DRAGONS_DEN_LEAVE_TEXT",
             "DRAGONS_DEN_HILBERT_WAIT_R1_TEXT",
             "DRAGONS_DEN_HILBERT_WAIT_R2_TEXT",
             "DRAGONS_DEN_HILBERT_POST_TEXT",
@@ -1155,7 +1164,7 @@ class TestJohtoInvestigationAndHilbertReunion(unittest.TestCase):
         self.assertNotIn(VOL3_FLAG_CLUE_RADIO, rt_early["flags"])
         self.assertEqual(rt_early["shown_msgs"], [rt_info["appended_msgs"][1]])
 
-    def test_dragons_den_hilbert_reunion_writes_action_2_and_handles_all_stages(self):
+    def test_dragons_den_sends_hilbert_and_n_ahead_to_ilex(self):
         scr, txt, ent = _make_synthetic_dragons_den()
         p_scr, _p_txt, p_ent, info = patch_dragons_den_hilbert_reunion(scr, txt, ent)
         parsed = parse_entity_table(p_ent)
@@ -1176,38 +1185,43 @@ class TestJohtoInvestigationAndHilbertReunion(unittest.TestCase):
         dd_prereq_flags[VOL3_FLAG_N_SEEN_RADIO] = 1
         dd_prereq_flags[0x3E32] = 1
         r3 = _run_mini_vm(p_scr, pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO}, flags=dd_prereq_flags)
-        self.assertEqual(r3["works"][VOL3_WORK_STORY_ACTION], ACTION_HILBERT_REUNITED)
+        # Hilbert leaves with N: no party join, so no story action and no stage change.
+        self.assertNotIn(VOL3_WORK_STORY_ACTION, r3["works"])
+        self.assertEqual(r3["works"][VOL3_WORK_CAMPAIGN_STAGE], STAGE_ACT3_JOHTO)
+        self.assertEqual(r3["works"][VOL3_WORK_ACT3_CHAPTER], CHAPTER_SIEGE)
         self.assertEqual(r3["flags"][VOL3_FLAG_HILBERT_REUNITED], 1)
         self.assertEqual(r3["added_actors"], [DRAGONS_DEN_N_UID])
         self.assertEqual(r3["deleted_actors"], [DRAGONS_DEN_N_UID, DRAGONS_DEN_HILBERT_UID])
-        self.assertGreaterEqual(len(r3["movements"]), 6)
+        msgs = info["appended_msgs"]
+        self.assertEqual(r3["shown_msgs"], msgs[:8])
         self.assertEqual(
-            r3["shown_msgs"],
-            [info["appended_msgs"][0], info["appended_msgs"][1], info["appended_msgs"][2]],
+            [m for kind, m, _uid in r3["shown_events"] if kind == "system"],
+            [msgs[2], msgs[3], msgs[4], msgs[7]],
         )
-        self.assertEqual(
-            r3["shown_events"],
-            [
-                ("actor", info["appended_msgs"][0], DRAGONS_DEN_N_UID),
-                ("actor", info["appended_msgs"][1], DRAGONS_DEN_N_UID),
-                ("system", info["appended_msgs"][2], None),
-            ],
+
+        # Coming back to the den afterwards finds neither of them.
+        gone = _run_mini_vm(
+            p_scr,
+            entry_offset(p_scr, 9),
+            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SIEGE},
         )
+        self.assertEqual(gone["flags"][VOL3_FLAG_HIDE_DD_HILBERT], 1)
+        self.assertEqual(gone["flags"][VOL3_FLAG_HIDE_DD_N], 1)
 
         # Stage 4 -> Wait Return #1 reminder (no action write)
         r4 = _run_mini_vm(p_scr, pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND})
         self.assertNotIn(VOL3_WORK_STORY_ACTION, r4["works"])
-        self.assertEqual(r4["shown_msgs"], [info["appended_msgs"][3]])
+        self.assertEqual(r4["shown_msgs"], [info["appended_msgs"][8]])
 
         # Stage 5 -> Wait Return #2 reminder
         r5 = _run_mini_vm(p_scr, pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED})
         self.assertNotIn(VOL3_WORK_STORY_ACTION, r5["works"])
-        self.assertEqual(r5["shown_msgs"], [info["appended_msgs"][4]])
+        self.assertEqual(r5["shown_msgs"], [info["appended_msgs"][9]])
 
         # Stage 6 -> Post-ending calm line
         r6 = _run_mini_vm(p_scr, pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING})
         self.assertNotIn(VOL3_WORK_STORY_ACTION, r6["works"])
-        self.assertEqual(r6["shown_msgs"], [info["appended_msgs"][5]])
+        self.assertEqual(r6["shown_msgs"], [info["appended_msgs"][10]])
 
 
 class TestIlexShrineStateMachinePatch(unittest.TestCase):
@@ -1226,12 +1240,12 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
             (i3["flags"][VOL3_FLAG_HIDE_ILEX_N], i3["flags"][VOL3_FLAG_HIDE_ILEX_COLRESS], i3["flags"][VOL3_FLAG_HIDE_ILEX_HILBERT]),
             (1, 1, 1),
         )
-        i4 = _run_mini_vm(p_scr, init_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND})
+        i4 = _run_mini_vm(p_scr, init_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT})
         self.assertEqual(
             (i4["flags"][VOL3_FLAG_HIDE_ILEX_N], i4["flags"][VOL3_FLAG_HIDE_ILEX_COLRESS], i4["flags"][VOL3_FLAG_HIDE_ILEX_HILBERT]),
             (0, 0, 0),
         )
-        i5 = _run_mini_vm(p_scr, init_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED})
+        i5 = _run_mini_vm(p_scr, init_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT})
         self.assertEqual(
             (i5["flags"][VOL3_FLAG_HIDE_ILEX_N], i5["flags"][VOL3_FLAG_HIDE_ILEX_COLRESS], i5["flags"][VOL3_FLAG_HIDE_ILEX_HILBERT]),
             (0, 0, 0),
@@ -1242,8 +1256,31 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
         self.assertEqual(s3["shown_msgs"], [28, 29])
         self.assertNotIn(VOL3_WORK_STORY_ACTION, s3["works"])
 
+        # After the kidnapping only Colress is there, and the shrine doesn't answer.
+        for stage, chapter in ((STAGE_ACT3_JOHTO, CHAPTER_KIDNAPPED), (STAGE_ACT3_HILBERT_FOUND, CHAPTER_JOINED)):
+            works = {VOL3_WORK_CAMPAIGN_STAGE: stage, VOL3_WORK_ACT3_CHAPTER: chapter}
+            dark_init = _run_mini_vm(p_scr, init_pc, works=dict(works))
+            self.assertEqual(
+                [dark_init["flags"][f] for f in (VOL3_FLAG_HIDE_ILEX_N, VOL3_FLAG_HIDE_ILEX_COLRESS, VOL3_FLAG_HIDE_ILEX_HILBERT)],
+                [1, 0, 1],
+            )
+            dark = _run_mini_vm(p_scr, shrine_pc, works=dict(works))
+            self.assertEqual(dark["shown_msgs"], [info["appended_msgs"][25]])
+            self.assertNotIn(VOL3_WORK_STORY_ACTION, dark["works"])
+
+        # Back from Silph Co., Ho-Oh relights the shrine once, before the usual Return #1 lines.
+        relit = _run_mini_vm(
+            p_scr,
+            shrine_pc,
+            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SILPH_DONE},
+            yes_no_choice=0,
+        )
+        self.assertEqual(relit["shown_msgs"][0], info["appended_msgs"][24])
+        self.assertEqual(relit["works"][VOL3_WORK_ACT3_CHAPTER], CHAPTER_SHRINE_LIT)
+        self.assertEqual(relit["works"][VOL3_WORK_STORY_ACTION], ACTION_CELEBI_RETURN1_WARP)
+
         # Stage 4 + YES (0) -> Narration(0, system) + N Prompt(1, actor) + Confirm(15, system) + Depart(2, system) -> Action 3
-        s4_yes = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND}, yes_no_choice=0)
+        s4_yes = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT}, yes_no_choice=0)
         self.assertEqual(s4_yes["works"][VOL3_WORK_STORY_ACTION], ACTION_CELEBI_RETURN1_WARP)
         self.assertEqual(
             s4_yes["shown_msgs"],
@@ -1260,7 +1297,7 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
         )
 
         # Stage 4 + NO (1) -> Narration(0) + N Prompt(1) + Confirm(15) + Wait(5), no warp
-        s4_no = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND}, yes_no_choice=1)
+        s4_no = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT}, yes_no_choice=1)
         self.assertNotIn(VOL3_WORK_STORY_ACTION, s4_no["works"])
         self.assertEqual(
             s4_no["shown_msgs"],
@@ -1268,7 +1305,7 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
         )
 
         # Stage 5 + YES (0) -> N Puzzled(12) + Colress Prompt(3) + N Farewell(13) + Confirm(17) + Depart(4) -> Action 4
-        s5_yes = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED}, yes_no_choice=0)
+        s5_yes = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT}, yes_no_choice=0)
         self.assertEqual(s5_yes["works"][VOL3_WORK_STORY_ACTION], ACTION_CELEBI_RETURN2_WARP)
         self.assertEqual(
             s5_yes["shown_msgs"],
@@ -1276,6 +1313,8 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
                 info["appended_msgs"][12],
                 info["appended_msgs"][3],
                 info["appended_msgs"][13],
+                info["appended_msgs"][28],
+                info["appended_msgs"][29],
                 info["appended_msgs"][17],
                 info["appended_msgs"][4],
             ],
@@ -1286,6 +1325,8 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
                 ("actor", info["appended_msgs"][12], ILEX_N_UID),
                 ("actor", info["appended_msgs"][3], ILEX_COLRESS_UID),
                 ("actor", info["appended_msgs"][13], ILEX_N_UID),
+                ("actor", info["appended_msgs"][28], ILEX_COLRESS_UID),
+                ("actor", info["appended_msgs"][29], ILEX_N_UID),
                 ("system", info["appended_msgs"][17], None),
                 ("system", info["appended_msgs"][4], None),
             ],
@@ -1295,14 +1336,14 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
         s5_paradox = _run_mini_vm(
             p_scr,
             shrine_pc,
-            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED, 0x51F4: 1},
+            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT, 0x51F4: 1},
             yes_no_choice=0,
         )
         self.assertEqual(s5_paradox["works"][VOL3_WORK_STORY_ACTION], ACTION_CELEBI_RETURN2_WARP)
         self.assertIn(info["appended_msgs"][19], s5_paradox["shown_msgs"])
 
         # Stage 5 + NO (1) -> N Puzzled(12) + Colress Prompt(3) + N Farewell(13) + Confirm(17) + Wait(5), no warp
-        s5_no = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED}, yes_no_choice=1)
+        s5_no = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT}, yes_no_choice=1)
         self.assertNotIn(VOL3_WORK_STORY_ACTION, s5_no["works"])
         self.assertEqual(
             s5_no["shown_msgs"],
@@ -1310,13 +1351,15 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
                 info["appended_msgs"][12],
                 info["appended_msgs"][3],
                 info["appended_msgs"][13],
+                info["appended_msgs"][28],
+                info["appended_msgs"][29],
                 info["appended_msgs"][17],
                 info["appended_msgs"][5],
             ],
         )
 
         # Stage 6 -> True Ending calm reflection (6, system)
-        s6 = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING})
+        s6 = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT})
         self.assertNotIn(VOL3_WORK_STORY_ACTION, s6["works"])
         self.assertEqual(s6["shown_msgs"], [info["appended_msgs"][6]])
         self.assertEqual(s6["shown_events"], [("system", info["appended_msgs"][6], None)])
@@ -1486,18 +1529,34 @@ class TestFullApplyVol3StoryScripts(unittest.TestCase):
                 vol2_texts[wb_spec.txt_id] = _make_text_bank([f"World {wb_spec.txt_id}-{i}" for i in range(10)])
 
         cleanup_scr_ids = {spec.scr_id for spec in JOHTO_CLEANUP_SPECS}
+        for bank, lines in JOHTO_REWORDED_LINES.items():
+            count = max(_text_entry_count(vol2_texts[bank]) if vol2_texts[bank] else 0, max(lines) + 1)
+            vol2_texts[bank] = _make_text_bank([f"Base BB2 {bank}-{i}" for i in range(count)])
+        # Scripts that later story patches hook, so their entry bytes are fixed.
+        clue_prefixes = {
+            ECRUTEAK_CITY_SCR: {15: "2e00a60047057400"},
+            DRAGONS_DEN_SCR: {7: "2e00760211000000", 10: "2300e03f190088510000"},
+        }
         for spec in JOHTO_CLEANUP_SPECS:
+            clues = clue_prefixes.get(spec.scr_id, {})
             wb_entries = [s.entry_num for s in world_by_scr.get(spec.scr_id, ())]
-            max_entry = max(list(spec.halt_entries) + wb_entries, default=1)
+            max_entry = max(
+                list(spec.halt_entries) + wb_entries + list(clues) + [e for e, _ in spec.entry_preludes], default=1
+            )
             max_off = max(
                 [0x100 + max_entry * 0x10]
                 + [at + len(bytes.fromhex(hx)) + 16 for at, hx, _ in spec.jump_patches]
                 + [tgt + 16 for _, _, tgt in spec.jump_patches]
                 + [at + len(bytes.fromhex(hx)) + 16 for at, hx in spec.halt_offsets]
+                + [max(at, resume) + 16 for at, _, _, resume in spec.detours]
             )
             base = max_off + 0x20
             entries = [base + i * 16 for i in range(max_entry)]
-            patches: dict[int, bytes] = {}
+            patches: dict[int, bytes] = {
+                entries[e - 1]: bytes.fromhex(hx) + struct.pack("<H", OP_HALT) for e, hx in clues.items()
+            }
+            for at, hx, _, _ in spec.detours:
+                patches[at] = bytes.fromhex(hx)
             for at, hx, _ in spec.jump_patches:
                 patches[at] = bytes.fromhex(hx)
             for at, hx in spec.halt_offsets:
@@ -1514,7 +1573,9 @@ class TestFullApplyVol3StoryScripts(unittest.TestCase):
                 else:
                     max_uid = max(spec.remove_npc_uids, default=0)
                     keep_uid = 3 if spec.ent_id == BELL_TOWER_SUMMIT_ENT else (max_uid + 10)
-                    uids = sorted(set(spec.remove_npc_uids) | {keep_uid})
+                    uids = sorted(set(spec.remove_npc_uids) | {uid for uid, _, _ in spec.move_npcs} | {keep_uid})
+                if spec.ent_id == DRAGONS_DEN_ENT:
+                    uids = list(range(10))
                 trg_cnt = (max(spec.remove_trigger_indices) + 1) if spec.remove_trigger_indices else 0
                 vol2_entities[spec.ent_id] = _make_entity(uids, trigger_count=trg_cnt)
 
@@ -1535,6 +1596,10 @@ class TestFullApplyVol3StoryScripts(unittest.TestCase):
         self.assertEqual(summary["johto_cleanup"]["zones_patched"], len(JOHTO_CLEANUP_SPECS))
         self.assertGreater(summary["johto_cleanup"]["total_removed_npcs"], 80)
         self.assertEqual(summary["johto_world_building"]["hooks_patched"], len(JOHTO_WORLD_BUILDING_SPECS))
+
+        # Nobody stands on (139, 56), the only tile in front of Pryce's Gym door
+        mahogany = parse_entity_table(vol2_entities[664])
+        self.assertNotIn((139, 56), {struct.unpack_from("<2H", n, 28) for n in mahogany["npcs"]})
 
         # Radio Tower 6F: zero Flare actors 0..8, Colress uid=9 + N uid=10 added, remaining Flare entries halted
         rt6 = parse_entity_table(vol2_entities[RADIO_TOWER_6F_ENT])

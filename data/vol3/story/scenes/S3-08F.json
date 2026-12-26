@@ -1,0 +1,77 @@
+{
+  "scene_id": "S3-08F",
+  "title": "Reception Gate: The Truck",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1206,
+  "scene_mode": "new",
+  "summary": "The gate between Johto and Kanto (z=1206). A jammer the size of a truck covers the whole building. Rosa's Poké Balls flicker and stay lit. Blue has walked over from Viridian City to break the truck with a shovel.",
+  "director_plan": {
+    "backdrop_summary": "The gate between Johto and Kanto (z=1206). A jammer the size of a truck covers the whole building. Rosa's Poké Balls flicker and stay lit. Blue has walked over from Viridian City to break the truck with a shovel.",
+    "actors": {
+      "rosa": {
+        "zone": 1206
+      },
+      "blue": {
+        "zone": 1206
+      },
+      "rocket_grunt": {
+        "zone": 1206
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "GATE_GRUNT_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Don't bother, kid. There's\na jammer parked outside, and it[SCROLL]doesn't need a recording. It's got[SCROLL]a whole truck!"
+    },
+    {
+      "kind": "narration",
+      "key": "GATE_BALLS_FLICKER_TEXT",
+      "text": "[ROSA]'s Poké Balls flicker. They\nstay lit."
+    },
+    {
+      "kind": "dialogue",
+      "key": "GATE_GRUNT_HUH_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: ...Huh. It worked on\neverybody else."
+    },
+    {
+      "kind": "dialogue",
+      "key": "GATE_GRUNT_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Fine! The truck's still\ngot... What was that noise? Was[SCROLL]that my truck?!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "GATE_BLUE_TRUCK_TEXT",
+      "speaker": "blue",
+      "text": "Blue: Yeah, that was your truck."
+    },
+    {
+      "kind": "dialogue",
+      "key": "GATE_BLUE1_TEXT",
+      "speaker": "blue",
+      "text": "Blue: Name's Blue. I'm the Gym\nLeader over in Viridian. My Poké[SCROLL]Balls all conked out an hour ago,[SCROLL]so I had to go at that thing with[SCROLL]a shovel. How come yours still[SCROLL]work?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "GATE_BLUE2_TEXT",
+      "speaker": "blue",
+      "text": "Blue: Ho-Oh? You're serious?\n...Okay. Sure. Nobody tells me[SCROLL]anything.[PAGE]Elm called Gramps, and Gramps\ncalled everybody. Come on. I've[SCROLL]got half of Kanto sleeping in my[SCROLL]Gym."
+    }
+  ],
+  "exits": [
+    {
+      "after": "GATE_BLUE_TRUCK_TEXT",
+      "how": "The Grunt runs around Rosa and out to his truck.",
+      "who": "GATE_GRUNT_POST_TEXT"
+    },
+    {
+      "after": "GATE_BLUE2_TEXT",
+      "how": "Blue leads Rosa through to Kanto."
+    }
+  ]
+}

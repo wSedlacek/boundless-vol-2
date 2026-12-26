@@ -1,0 +1,239 @@
+{
+  "scene_id": "S3-12",
+  "title": "Viridian Gym: The Leaders' Turn",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1268,
+  "scene_mode": "new",
+  "summary": "After the true ending, Blue waits at the Reception Gate (z=1206) and walks the player to Viridian Gym (z=1268). Kanto's eight Leaders battle there in any order, except Blue, who goes last. Each of them remembers something about Red, who is on Mt. Silver.",
+  "director_plan": {
+    "backdrop_summary": "After the true ending, Blue waits at the Reception Gate (z=1206) and walks the player to Viridian Gym (z=1268). Kanto's eight Leaders battle there in any order, except Blue, who goes last. Each of them remembers something about Red, who is on Mt. Silver.",
+    "actors": {
+      "blue": {
+        "zone": 1268
+      },
+      "brock": {
+        "zone": 1268
+      },
+      "misty": {
+        "zone": 1268
+      },
+      "surge": {
+        "zone": 1268
+      },
+      "erika": {
+        "zone": 1268
+      },
+      "janine": {
+        "zone": 1268
+      },
+      "sabrina": {
+        "zone": 1268
+      },
+      "blaine": {
+        "zone": 1268
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "GATE_BLUE_LEADERS_TEXT",
+      "speaker": "blue",
+      "text": "Blue: Hey! The Leaders all got\nbored once their Pokémon were let[SCROLL]out, so they're at my Gym looking[SCROLL]for a battle.[PAGE]Even Blaine came. He says the\nvolcano can do without him for a[SCROLL]day."
+    },
+    {
+      "kind": "narration",
+      "key": "GATE_BLUE_WALK_TEXT",
+      "text": "Walk to Viridian Gym with Blue?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BROCK_MATCH_TEXT",
+      "speaker": "brock",
+      "text": "Brock: The beds are folded up, so\nthere's finally room to battle in[SCROLL]here. My Onix kept hitting his[SCROLL]head on the lamps, though.[PAGE]Shall we?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BROCK_MATCH_WON_TEXT",
+      "speaker": "brock",
+      "text": "Brock: That was good and solid![PAGE]Red battled me with a Pikachu\nonce. I told him it was a terrible[SCROLL]idea, and then he won."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_BROCK_MATCH_ASK_TEXT",
+      "text": "Battle Brock?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_MISTY_MATCH_TEXT",
+      "speaker": "misty",
+      "text": "Misty: I've towed half of your\nfriends up that river, and nobody[SCROLL]offered me a battle! That was[SCROLL]rude, you know."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_MISTY_MATCH_WON_TEXT",
+      "speaker": "misty",
+      "text": "Misty: Fine, you win.[PAGE]Red used to fish off my bridge for\nhours and never catch a thing. I[SCROLL]don't think he minded."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_MISTY_MATCH_ASK_TEXT",
+      "text": "Battle Misty?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_SURGE_MATCH_TEXT",
+      "speaker": "surge",
+      "text": "Surge: Power's been on for weeks,\nkid, and I read every paper before[SCROLL]I sign it now. Every page![PAGE]Come on, let's see what you've\ngot!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_SURGE_MATCH_WON_TEXT",
+      "speaker": "surge",
+      "text": "Surge: Whoo! What a shock![PAGE]There's a ranger on Route 28 who\nsays he sees lights up on Mt.[SCROLL]Silver at night. I told him my[SCROLL]wires don't go that far."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_SURGE_MATCH_ASK_TEXT",
+      "text": "Battle Lt. Surge?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_ERIKA_MATCH_TEXT",
+      "speaker": "erika",
+      "text": "Erika: I replanted the lilies. It\nwas a very long stakeout.[PAGE]Would you like a battle before\ntea?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_ERIKA_MATCH_WON_TEXT",
+      "speaker": "erika",
+      "text": "Erika: I must have dozed off near\nthe end there.[PAGE]Red came through Celadon last\nwinter. He bought sodas for his[SCROLL]Pokémon, left the money on the[SCROLL]counter, and never said hello."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_ERIKA_MATCH_ASK_TEXT",
+      "text": "Battle Erika?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_JANINE_MATCH_TEXT",
+      "speaker": "janine",
+      "text": "Janine: I told my father about the\nmasked man after all, and he made[SCROLL]me run laps around Fuchsia City![PAGE]I've been training since, so watch\nout!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_JANINE_MATCH_WON_TEXT",
+      "speaker": "janine",
+      "text": "Janine: Aw, I thought I had you![PAGE]I tried to follow Red once. I lost\nhim at the bottom of a mountain,[SCROLL]and he wasn't even trying to hide."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_JANINE_MATCH_ASK_TEXT",
+      "text": "Battle Janine?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_SABRINA_MATCH_TEXT",
+      "speaker": "sabrina",
+      "text": "Sabrina: You were about to ask me\nfor a battle. I have seen how it[SCROLL]goes, but I would like to find out[SCROLL]whether I was right."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_SABRINA_MATCH_WON_TEXT",
+      "speaker": "sabrina",
+      "text": "Sabrina: I was wrong. I don't mind\nthat as much as I expected.[PAGE]Red is standing in the snow. He\nhas been there for a long time,[SCROLL]and he isn't unhappy."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_SABRINA_MATCH_ASK_TEXT",
+      "text": "Battle Sabrina?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLAINE_MATCH_TEXT",
+      "speaker": "blaine",
+      "text": "Blaine: Hah! Here's a quiz! What's\nbald, lost its Gym to a volcano,[SCROLL]and came all this way to meet the[SCROLL]kids who beat two Giovannis?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLAINE_MATCH_WON_TEXT",
+      "speaker": "blaine",
+      "text": "Blaine: Burned right down to the\nwick![PAGE]Here's another. Who climbs a\nmountain and never sends a[SCROLL]postcard? Red, that's who! I've[SCROLL]been checking my mailbox for two[SCROLL]years."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_BLAINE_MATCH_ASK_TEXT",
+      "text": "Battle Blaine?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLUE_MATCH_TEXT",
+      "speaker": "blue",
+      "text": "Blue: That's all seven? Okay!\nGiovanni had this Gym before me,[SCROLL]so I've got twice as much winning[SCROLL]to do in it.[PAGE]Ready?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLUE_MATCH_WON_TEXT",
+      "speaker": "blue",
+      "text": "Blue: Aw, man! I was the Champion\nonce, you know. For about as long[SCROLL]as it takes to eat lunch.[PAGE]Red's up on Mt. Silver. Gramps\nwrites to him, and I carry the[SCROLL]letters as far as the gate. If you[SCROLL]go, tell him his mom's worried,[SCROLL]would you?[PAGE]Oh, and Gramps saw your Pokédex\nrecords. Two dragons, one Trainer.[SCROLL]He says both of them are right,[SCROLL]and he hasn't slept since."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_BLUE_MATCH_ASK_TEXT",
+      "text": "Battle Blue?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SHELTER_BLUE_MATCH_WAIT_TEXT",
+      "speaker": "blue",
+      "text": "Blue: Beat the other seven first!\nI'm the one they all want to[SCROLL]watch, so I'm not going early and[SCROLL]spoiling it."
+    },
+    {
+      "kind": "narration",
+      "key": "SHELTER_EXIT_GATE_TEXT",
+      "text": "Go back to the Reception Gate?"
+    }
+  ],
+  "exits": [
+    {
+      "after": "GATE_BLUE_WALK_TEXT",
+      "how": "Blue walks Rosa up the road to his Gym.",
+      "who": "GATE_BLUE_LEADERS_TEXT"
+    }
+  ],
+  "stays": [
+    {
+      "line": "SHELTER_BLUE_MATCH_TEXT",
+      "why": "His Gym."
+    },
+    {
+      "line": "SHELTER_BROCK_MATCH_TEXT",
+      "why": "Here for the rematches."
+    },
+    {
+      "line": "SHELTER_ERIKA_MATCH_TEXT",
+      "why": "Here for the rematches."
+    },
+    {
+      "line": "SHELTER_JANINE_MATCH_TEXT",
+      "why": "Here for the rematches."
+    },
+    {
+      "line": "SHELTER_MISTY_MATCH_TEXT",
+      "why": "Here for the rematches."
+    },
+    {
+      "line": "SHELTER_SABRINA_MATCH_TEXT",
+      "why": "Here for the rematches."
+    },
+    {
+      "line": "SHELTER_SURGE_MATCH_TEXT",
+      "why": "Here for the rematches."
+    },
+    {
+      "line": "SHELTER_BLAINE_MATCH_TEXT",
+      "why": "Here for the rematches."
+    }
+  ]
+}

@@ -1,29 +1,35 @@
 {
   "scene_id": "S3-05B",
-  "title": "Violet City: N Outside Sprout Tower",
+  "title": "Olivine City Plaza: N Crossing North",
   "act": "act3",
   "era": "bw2",
-  "zone_id": 1034,
+  "zone_id": 1024,
   "scene_mode": "new",
-  "summary": "Outside Sprout Tower, N warns Rosa that a red-haired Team Rocket enforcer just headed inside.",
+  "summary": "After earning Jasmine's Mineral Badge (Gym #3) and relighting Olivine Lighthouse, N meets Rosa in Olivine Plaza as she heads east past Ecruteak toward Violet City.",
   "director_plan": {
-    "backdrop_summary": "Violet City north path outside Sprout Tower (BW2 zone 1034).",
+    "backdrop_summary": "Olivine City central plaza north road (BW2 zone 1024).",
     "actors": {
       "rosa": {
-        "zone": 1034
+        "zone": 1024
       },
       "n": {
-        "uid": 9,
-        "zone": 1034
+        "uid": 12,
+        "zone": 1024
       }
     }
   },
   "beats": [
     {
       "kind": "dialogue",
-      "key": "VIOLET_N_TEXT",
+      "key": "OLIVINE_PLAZA_N_TEXT",
       "speaker": "n",
-      "text": "N: [ROSA], wait a moment. I just\nwatched that red-haired Trainer[SCROLL]storm straight into Sprout Tower.[PAGE]He told the elders that gentleness\nmakes Pokémon weak, and climbed[SCROLL]to the top floor alone.[PAGE]Something about how he spoke\nbothered me. He sounded desperate[SCROLL]to prove himself to someone.[PAGE]Go up and check on the elders.\nI heard rumors of black uniforms[SCROLL]south near Azalea Town.[PAGE]An old Poké Ball craftsman named\nKurt lives there. I'll warn him."
+      "text": "N: [ROSA]. The lighthouse shines\nagain, and you earned Jasmine's[SCROLL]Mineral Badge.[PAGE]Amphy's voice sounds bright up in\nthe tower now. Thank you for[SCROLL]helping them across the strait.[PAGE]While you were at sea, I watched a\nred-haired boy bark orders at men[SCROLL]in black uniforms near Ecruteak.[PAGE]They marched east past Ecruteak\ntoward Violet City's Sprout Tower.[PAGE]The eastern road from Ecruteak is\nclear now. I'm heading to Violet[SCROLL]ahead of you. Meet me there."
+    }
+  ],
+  "exits": [
+    {
+      "after": "OLIVINE_PLAZA_N_TEXT",
+      "how": "N heads out of town ahead of Rosa."
     }
   ]
 }

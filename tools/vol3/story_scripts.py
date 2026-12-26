@@ -76,7 +76,6 @@ from tools.vol3.story_dialogue import (  # noqa: E402
     BW2_ASPERTIA_CHEREN_PARADOX_TEXT,
     BW2_ROUTE4_COLRESS_FORESHADOW,
     CASTELIA_PIER_N_TEXT,
-    DRAGONS_DEN_HILBERT_NOD_TEXT,
     DRAGONS_DEN_HILBERT_POST_TEXT,
     DRAGONS_DEN_HILBERT_WAIT_R1_TEXT,
     DRAGONS_DEN_HILBERT_WAIT_R2_TEXT,
@@ -124,6 +123,18 @@ _SCENE_STRINGS = load_all_scene_strings()
 ILEX_SHRINE_N_TALK_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_N_TALK_TEXT"]
 ILEX_SHRINE_COLRESS_TALK_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_COLRESS_TALK_TEXT"]
 ILEX_SHRINE_COMPANION_TALK_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_COMPANION_TALK_TEXT"]
+ILEX_SHRINE_RELIGHT_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_RELIGHT_TEXT"]
+ILEX_SHRINE_DARK_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_DARK_TEXT"]
+ILEX_COLRESS_DARK_TALK_TEXT: str = _SCENE_STRINGS["ILEX_COLRESS_DARK_TALK_TEXT"]
+ILEX_COLRESS_KANTO_TALK_TEXT: str = _SCENE_STRINGS["ILEX_COLRESS_KANTO_TALK_TEXT"]
+ILEX_SHRINE_RETURN2_COLRESS_ASK_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_RETURN2_COLRESS_ASK_TEXT"]
+ILEX_SHRINE_RETURN2_N_ANSWER_TEXT: str = _SCENE_STRINGS["ILEX_SHRINE_RETURN2_N_ANSWER_TEXT"]
+DRAGONS_DEN_BOXES_TEXT: str = _SCENE_STRINGS["DRAGONS_DEN_BOXES_TEXT"]
+DRAGONS_DEN_POKEDEX_TEXT: str = _SCENE_STRINGS["DRAGONS_DEN_POKEDEX_TEXT"]
+DRAGONS_DEN_SNOW_TEXT: str = _SCENE_STRINGS["DRAGONS_DEN_SNOW_TEXT"]
+DRAGONS_DEN_N_HEARD_TEXT: str = _SCENE_STRINGS["DRAGONS_DEN_N_HEARD_TEXT"]
+DRAGONS_DEN_N_CELEBI_TEXT: str = _SCENE_STRINGS["DRAGONS_DEN_N_CELEBI_TEXT"]
+DRAGONS_DEN_LEAVE_TEXT: str = _SCENE_STRINGS["DRAGONS_DEN_LEAVE_TEXT"]
 
 # ---------------------------------------------------------------------------
 # Authoritative Vol. III Story Work, Flag, Species, Script, Text & Entity IDs
@@ -136,6 +147,7 @@ VOL3_WORK_STORY_ACTION = 0x51F2
 VOL3_WORK_PLAYING_HILBERT = 0x51F3
 VOL3_WORK_DRAGON_PARADOX = 0x51F4
 VOL3_WORK_BW1_IDEOLOGY = 0x51F5
+VOL3_WORK_ACT3_CHAPTER = 0x51F6
 
 STAGE_ACT1 = 0
 STAGE_ACT2 = 1
@@ -146,11 +158,27 @@ STAGE_ACT3_RETURN1_CLEARED = 5
 STAGE_TRUE_ENDING = 6
 
 ACTION_ACT3_OPENING_DONE = 1
-ACTION_HILBERT_REUNITED = 2
 ACTION_CELEBI_RETURN1_WARP = 3
 ACTION_CELEBI_RETURN2_WARP = 4
 ACTION_RETURN2_TRUE_ENDING = 5
 ACTION_RETURN2_BAD_ENDING_ERASE = 6
+ACTION_ESCAPE_BEGIN = 9
+ACTION_ESCAPE_JOIN = 10
+ACTION_GAG_ENDING = 11
+ACTION_WALK_THROUGH = 12
+ACTION_STEP_ASHORE = 13
+
+# Mirrors `enum Vol3Act3Chapter` in vol3_save_timeskip.h
+CHAPTER_START = 0
+CHAPTER_SIEGE = 1
+CHAPTER_KIDNAPPED = 2
+CHAPTER_HO_OH = 3
+CHAPTER_KANTO = 4
+CHAPTER_ESCAPE = 5
+CHAPTER_JOINED = 6
+CHAPTER_SAFFRON = 7
+CHAPTER_SILPH_DONE = 8
+CHAPTER_SHRINE_LIT = 9
 
 VOL3_BW1_WORK_IDEOLOGY = 0x41F0  # Verified unused across all 899 BW1 scripts
 IDEOLOGY_TRUTH = 1
@@ -197,6 +225,7 @@ VOL3_FLAG_HIDE_RADIO_COLRESS = 0x3E63
 
 # Vanilla BW2 flags referenced by Vol. III scripts
 EVENT_FLAG_GAME_CLEARED = 0x0960  # Intercepted by StoryFlag() at Castelia Pier (z=36..40)
+FLAG_HIDE_HOUSE_BIANCA = 0x02E3  # Bianca (`uid=1`) in Aspertia Player's House (`z=428`)
 FLAG_HIDE_ASPERTIA_BIANCA = 0x02E6  # Vanilla Overlook Bianca (`uid=2`, `obj=249`) in Aspertia City (`z=427`)
 FLAG_HIDE_CASTELIA_N = 0x3159  # Castelia Pier N (`uid=3`, `obj=103`, `scr=6`) + attendant (`uid=4`)
 FLAG_HIDE_CASTELIA_ATTENDANT = 0x315A  # Castelia Pier default ferry attendant (`uid=1`)
@@ -206,6 +235,9 @@ FLAG_HIDE_OLIVINE_N = 0x3F60  # Olivine Harbor N (`uid=1`, `obj=103`, `scr=4`)
 SPECIES_GROOKEY = 985
 SPECIES_FENNEKIN = 812
 SPECIES_POPPLIO = 982
+SPECIES_HO_OH = 250
+SPECIES_RESHIRAM = 643
+SPECIES_ZEKROM = 644
 ACT3_STARTER_LEVEL = 5
 
 # Verified BB2 Overworld actor model IDs (`a/0/4/7` -> `a/0/4/8`)
@@ -326,6 +358,7 @@ OP_ACTOR_SET_GPOS = 0x006D
 OP_PLAYER_GET_DIR = 0x006E
 OP_FACE_PLAYER = 0x0074
 OP_SE_PLAY = 0x00A6
+OP_SE_STOP = 0x00A7
 OP_LIST_MENU_ADD = 0x00AF
 OP_LIST_MENU_SHOW = 0x00B0
 OP_LIST_MENU_TOP_RIGHT = 0x00B2
@@ -377,6 +410,7 @@ CMP_NE = 5
 
 MSGFILE_SCRIPT = 0x0400
 SE_TALK_CLICK = 0x0547
+SE_POKEDEX_STATIC = 0x0717
 
 
 # ---------------------------------------------------------------------------
@@ -429,6 +463,10 @@ class ScriptBuilder:
 
     def se_play(self, se_id: int = SE_TALK_CLICK) -> None:
         self.emit(struct.pack("<HH", OP_SE_PLAY, se_id))
+
+    def se_stop(self) -> None:
+        """Ends every sound effect this script started. Some repeat for half a minute otherwise."""
+        self.emit(struct.pack("<H", OP_SE_STOP))
 
     def flag_set(self, flag_id: int) -> None:
         self.emit(struct.pack("<HH", OP_FLAG_SET, flag_id))
@@ -1332,6 +1370,14 @@ def patch_aspertia_act3_house(
         "routine_offset": f"0x{routine_off:04X}",
         "appended_msgs": [msg_mom_wakeup, msg_dex_glitch],
     }
+    # Bianca waits at the overlook in Act III, however Act II's flags were left.
+    def _hide_house_bianca(sb: ScriptBuilder) -> None:
+        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
+        sb.jump_if(CMP_LT, "bianca_done")
+        sb.flag_set(FLAG_HIDE_HOUSE_BIANCA)
+        sb.label("bianca_done")
+
+    patched_scr = _prepend_to_entry(patched_scr, 1, _hide_house_bianca)
     if ent_167 is not None:
         def _doorway_body(sb: CinematicScriptBuilder) -> None:
             sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
@@ -1436,6 +1482,7 @@ def patch_aspertia_act3_city(
     )
 
     from tools.story.cinematic_director import (
+        BGM_BIANCA,
         MOV_MUSIC_NOTE,
         CinematicScriptBuilder,
         face_cmd,
@@ -1450,6 +1497,7 @@ def patch_aspertia_act3_city(
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "bianca_done")
 
+        sb.bgm(BGM_BIANCA)
         sb.stage_player(36, 710, DIR_UP, speed=8, axis=0)
         sb.actor_move(
             ASPERTIA_ACT3_BIANCA_UID,
@@ -1500,6 +1548,7 @@ def patch_aspertia_act3_city(
         sb.parent_actor_msg(msg_sendoff)
         sb.last_key_wait()
         sb.actor_msg_close()
+        sb.bgm_end()
         sb.finish_all()
         sb.actors_unpause()
         sb.halt()
@@ -1688,7 +1737,7 @@ def patch_castelia_ferry_gate(
         struct.pack_into("<Hi", data, 0x0470, OP_JUMP, n_init_off - (0x0470 + 6))
 
         # Wire N's talk script (`scr=6`, entry 6 @0x053E) for white-balloon Johto departure dialogue.
-        from tools.story.cinematic_director import BGM_BW1_N_EVENT, CinematicScriptBuilder
+        from tools.story.cinematic_director import BGM_N, CinematicScriptBuilder
 
         scr6_off = entry_offset(data, 5)
         _expect_bytes(data, scr6_off, bytes.fromhex("2e0064000300"), "Castelia Pier scr=72 entry 6 N talk")
@@ -1698,14 +1747,14 @@ def patch_castelia_ferry_gate(
         sb_n.jump_if(CMP_NE, "n_exit")
         sb_n.actors_pause()
         sb_n.se_play()
-        sb_n.bgm_push(BGM_BW1_N_EVENT)
+        sb_n.bgm(BGM_N)
         sb_n.face_player()
         sb_n.actor_move(3, ((MOV_EXMARK, 1), (MOV_WAIT_8F, 1)))
         sb_n.actor_move_wait()
         sb_n.parent_actor_msg(msg_n_pier)
         sb_n.last_key_wait()
         sb_n.actor_msg_close()
-        sb_n.bgm_pop(20, 20)
+        sb_n.bgm_end()
         sb_n.finish_all()
         sb_n.actors_unpause()
         sb_n.label("n_exit")
@@ -1813,6 +1862,12 @@ def patch_ilex_forest_shrine(
             ILEX_SHRINE_N_TALK_TEXT,
             ILEX_SHRINE_COLRESS_TALK_TEXT,
             ILEX_SHRINE_COMPANION_TALK_TEXT,
+            ILEX_SHRINE_RELIGHT_TEXT,
+            ILEX_SHRINE_DARK_TEXT,
+            ILEX_COLRESS_DARK_TALK_TEXT,
+            ILEX_COLRESS_KANTO_TALK_TEXT,
+            ILEX_SHRINE_RETURN2_COLRESS_ASK_TEXT,
+            ILEX_SHRINE_RETURN2_N_ANSWER_TEXT,
         ),
     )
     (
@@ -1840,11 +1895,18 @@ def patch_ilex_forest_shrine(
         msg_n_talk,
         msg_colress_talk,
         msg_companion_talk,
+        msg_relight,
+        msg_dark,
+        msg_colress_dark,
+        msg_colress_kanto,
+        msg_r2_colress_ask,
+        msg_r2_n_answer,
     ) = appended_msgs
 
     # 4b. Hook zone-change init `scr=28` (@0x0248: `2300 7d3f 2300 8d31`) to show
     # stage-gated shrine actors BEFORE MapObject spawn:
-    #   - stage == 4: N (`uid=26`) + silent Hilbert (`uid=28`)
+    #   - chapters 2..6: Colress (`uid=27`) alone with the dark shrine
+    #   - stage == 4, chapter >= 8: N (`uid=26`), Colress + silent Hilbert (`uid=28`)
     #   - stage == 5: Present N (`uid=26`) + Colress (`uid=27`) + silent Hilbert (`uid=28`)
     #   - all other stages: all three hidden
     init28_hook_off = 0x0248
@@ -1861,6 +1923,15 @@ def patch_ilex_forest_shrine(
     sb_init28.jump_if(CMP_LT, "chk_r1_init")
     sb_init28.flag_set(0x3F7C)
     sb_init28.label("chk_r1_init")
+    # Kidnapped to Joined: only Colress keeps watch over the dark shrine.
+    sb_init28.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_KIDNAPPED)
+    sb_init28.jump_if(CMP_LT, "init28_ret")
+    sb_init28.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SAFFRON)
+    sb_init28.jump_if(CMP_EQ, "init28_ret")
+    sb_init28.jump_if(CMP_GT, "chk_r1")
+    sb_init28.flag_reset(VOL3_FLAG_HIDE_ILEX_COLRESS)
+    sb_init28.jump("init28_ret")
+    sb_init28.label("chk_r1")
     sb_init28.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
     sb_init28.jump_if(CMP_NE, "chk_r2")
     sb_init28.flag_reset(VOL3_FLAG_HIDE_ILEX_N)
@@ -1892,7 +1963,9 @@ def patch_ilex_forest_shrine(
 
     # 5. Install stage-aware trampoline on `scr=32` (`@0x13A4`, prefix `2e00 3400 1c00 0200`).
     from tools.story.cinematic_director import (
-        BGM_BW1_EMOTION,
+        BGM_HO_OH,
+        BGM_N_AND_HILBERT,
+        BGM_SNOW,
         OP_FADE_OUT_WHITE_Q,
         OP_FADE_WAIT,
         SHOT_CLOSEUP,
@@ -1904,9 +1977,11 @@ def patch_ilex_forest_shrine(
     )
 
     def _shrine_body(sb: _ShrineBuilder, fallback: str) -> None:
-        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
+        sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_KIDNAPPED)
         sb.jump_if(CMP_LT, fallback)
         sb.actors_pause()
+        sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SILPH_DONE)
+        sb.jump_if(CMP_LT, "shrine_dark")
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
         sb.jump_if(CMP_EQ, "stage_r1")
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_RETURN1_CLEARED)
@@ -1914,6 +1989,12 @@ def patch_ilex_forest_shrine(
 
         # Stage >= 6: True Ending calm reflection (pure narration)
         sb.system_msg(msg_true_ending)
+        sb.last_key_wait()
+        sb.system_msg_close()
+        sb.jump("shrine_end")
+
+        sb.label("shrine_dark")
+        sb.system_msg(msg_dark)
         sb.last_key_wait()
         sb.system_msg_close()
         sb.jump("shrine_end")
@@ -1930,12 +2011,23 @@ def patch_ilex_forest_shrine(
             sb.follower_recall()
             sb.camera_take_control()
             sb.camera_pan(48, 87.5, frames=20, distance=SHOT_CLOSEUP)
-            sb.bgm_push(BGM_BW1_EMOTION)
             sb.choreograph({
                 companion_uid: (walk_cmd(DIR_UP, 1, speed="walk"), face_cmd(DIR_RIGHT, step_in_place=True)),
                 ILEX_N_UID: (face_cmd(DIR_LEFT, step_in_place=True), (MOV_ELLIPSIS, 1)),
             })
             sb.sleep(8)
+            sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SHRINE_LIT)
+            sb.jump_if(CMP_GE, f"shrine_lit_{suffix}")
+            sb.bgm(BGM_HO_OH)
+            sb.pokemon_cry(SPECIES_HO_OH, wait=True)
+            sb.flash_white(hold_frames=8)
+            sb.system_msg(msg_relight)
+            sb.last_key_wait()
+            sb.system_msg_close()
+            sb.pokemon_cry(SPECIES_CELEBI, wait=True)
+            sb.work_set_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SHRINE_LIT)
+            sb.label(f"shrine_lit_{suffix}")
+            sb.bgm(BGM_SNOW, 40)
             sb.system_msg(narr_id)
             sb.last_key_wait()
             sb.system_msg_close()
@@ -1967,7 +2059,6 @@ def patch_ilex_forest_shrine(
             sb.emit(struct.pack("<H", OP_FADE_OUT_WHITE_Q))
             sb.emit(struct.pack("<H", OP_FADE_WAIT))
             sb.actor_delete(ILEX_CELEBI_UID)
-            sb.bgm_pop(16, 16)
             sb.camera_release(1)
             sb.work_set_const(VOL3_WORK_STORY_ACTION, ACTION_CELEBI_RETURN1_WARP)
             sb.jump("shrine_end")
@@ -1994,7 +2085,6 @@ def patch_ilex_forest_shrine(
             sb.follower_recall()
             sb.camera_take_control()
             sb.camera_pan(48, 87.5, frames=20, distance=SHOT_CLOSEUP)
-            sb.bgm_push(BGM_BW1_EMOTION)
             # Step 5: N, Colress, and Hilbert/Rosa can't figure out why Celebi's light won't fade!
             sb.choreograph({
                 ILEX_N_UID: (face_cmd(DIR_LEFT, step_in_place=True), (MOV_ELLIPSIS, 1)),
@@ -2025,11 +2115,28 @@ def patch_ilex_forest_shrine(
             )
             sb.actor_move_wait()
             # N and Hilbert exchange their quiet last words before the one-way return.
+            sb.bgm(BGM_N_AND_HILBERT, 40)
             sb.actor_move(ILEX_N_UID, ((MOV_ELLIPSIS, 1), face_cmd(DIR_LEFT, step_in_place=True)))
             sb.actor_move_wait()
             sb.actor_msg(farewell_id, ILEX_N_UID)
             sb.last_key_wait()
             sb.actor_msg_close()
+            sb.actor_move(
+                ILEX_COLRESS_UID,
+                ((MOV_EXMARK, 1), walk_cmd(DIR_UP, 1, speed="walk"), face_cmd(DIR_RIGHT, step_in_place=True)),
+            )
+            sb.actor_move_wait()
+            sb.actor_msg(msg_r2_colress_ask, ILEX_COLRESS_UID)
+            sb.last_key_wait()
+            sb.actor_msg_close()
+            sb.actor_msg(msg_r2_n_answer, ILEX_N_UID)
+            sb.last_key_wait()
+            sb.actor_msg_close()
+            sb.actor_move(
+                ILEX_COLRESS_UID,
+                (walk_cmd(DIR_DOWN, 1, speed="walk"), face_cmd(DIR_UP, step_in_place=True)),
+            )
+            sb.actor_move_wait()
             # Separate system box for YES/NO confirmation.
             sb.system_msg(confirm_id)
             sb.yes_no(0x8020)
@@ -2054,7 +2161,6 @@ def patch_ilex_forest_shrine(
             sb.emit(struct.pack("<H", OP_FADE_OUT_WHITE_Q))
             sb.emit(struct.pack("<H", OP_FADE_WAIT))
             sb.actor_delete(ILEX_CELEBI_UID)
-            sb.bgm_pop(16, 16)
             sb.camera_release(1)
             sb.work_set_const(VOL3_WORK_STORY_ACTION, ACTION_CELEBI_RETURN2_WARP)
             sb.jump("shrine_end")
@@ -2088,7 +2194,7 @@ def patch_ilex_forest_shrine(
         sb.system_msg(msg_wait)
         sb.last_key_wait()
         sb.system_msg_close()
-        sb.bgm_pop(16, 16)
+        sb.bgm_end()
         sb.camera_release(18)
         sb.follower_release()
 
@@ -2132,9 +2238,30 @@ def patch_ilex_forest_shrine(
     patched_scr, n_talk_scr, _ = _append_script_entry(
         patched_scr, _make_companion_talk(msg_n_talk, is_narration=False)
     )
-    patched_scr, colress_talk_scr, _ = _append_script_entry(
-        patched_scr, _make_companion_talk(msg_colress_talk, is_narration=False)
-    )
+
+    def _colress_talk(sb: ScriptBuilder) -> None:
+        sb.actors_pause()
+        sb.se_play()
+        sb.face_player()
+        sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SILPH_DONE)
+        sb.jump_if(CMP_GE, "lit")
+        sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_HO_OH)
+        sb.jump_if(CMP_GE, "kanto")
+        sb.parent_actor_msg(msg_colress_dark)
+        sb.jump("close")
+        sb.label("kanto")
+        sb.parent_actor_msg(msg_colress_kanto)
+        sb.jump("close")
+        sb.label("lit")
+        sb.parent_actor_msg(msg_colress_talk)
+        sb.label("close")
+        sb.last_key_wait()
+        sb.actor_msg_close()
+        sb.finish_all()
+        sb.actors_unpause()
+        sb.halt()
+
+    patched_scr, colress_talk_scr, _ = _append_script_entry(patched_scr, _colress_talk)
     patched_scr, companion_talk_scr, _ = _append_script_entry(
         patched_scr, _make_companion_talk(msg_companion_talk, is_narration=True)
     )
@@ -2224,9 +2351,197 @@ class ZoneCleanupSpec:
     jump_patches: tuple[tuple[int, str, int], ...] = ()
     # (offset, expected_hex) for in-place VMHalt
     halt_offsets: tuple[tuple[int, str], ...] = ()
+    # (offset, expected_hex, builder, resume_offset) for in-place code replaced by a new routine
+    detours: tuple[tuple[int, str, Callable[["ScriptBuilder"], None], int], ...] = ()
+    # (uid, x, z) for characters who stand where Vol. III needs a clear path
+    move_npcs: tuple[tuple[int, int, int], ...] = ()
+    # (entry, builder) routines that run before an entry's original code
+    entry_preludes: tuple[tuple[int, Callable[["ScriptBuilder"], None]], ...] = ()
+
+
+WORK_LAKE_RADIO = 0x5169  # 1 = red Gyarados beaten, 4 = souvenir shop stairs open
+WORK_HQ_CLEARED = 0x5167
+WORK_HQ_GENERATOR = 0x516F  # 9 = the three Electrode can be fought
+WORK_DRAGON_SHRINE = 0x5175  # 1 = the Master's quiz is available
+
+
+def _open_souvenir_shop_stairs(sb: "ScriptBuilder") -> None:
+    sb.work_cmp_const(WORK_LAKE_RADIO, 1)
+    sb.jump_if(CMP_LT, "stairs_done")
+    sb.work_cmp_const(WORK_LAKE_RADIO, 4)
+    sb.jump_if(CMP_GE, "stairs_done")
+    sb.work_set_const(WORK_LAKE_RADIO, 4)
+    sb.label("stairs_done")
+
+
+def _arm_hq_generator(sb: "ScriptBuilder") -> None:
+    sb.work_cmp_const(WORK_HQ_CLEARED, 1)
+    sb.jump_if(CMP_GE, "generator_done")
+    sb.work_set_const(WORK_HQ_GENERATOR, 9)
+    sb.label("generator_done")
+
+
+def _report_dead_transmitter(sb: "ScriptBuilder") -> None:
+    sb.system_msg(5)
+    sb.last_key_wait()
+    sb.system_msg_close()
+
+
+def _open_dragon_shrine_quiz(sb: "ScriptBuilder") -> None:
+    sb.work_cmp_const(WORK_DRAGON_SHRINE, 0)
+    sb.jump_if(CMP_NE, "quiz_done")
+    sb.work_set_const(WORK_DRAGON_SHRINE, 1)
+    sb.label("quiz_done")
 
 
 JOHTO_CLEANUP_SPECS: tuple[ZoneCleanupSpec, ...] = (
+    ZoneCleanupSpec(
+        zone_id=390,
+        name="Hilbert's House",
+        ent_id=None,
+        scr_id=780,
+        # Mom's talk used to send N to Nuvema Town; he is in Johto with Rosa.
+        jump_patches=((0x02E8, "0900144108000300", 0x0311),),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1024,
+        name="Olivine City",
+        ent_id=637,
+        scr_id=1331,
+        remove_npc_uids=(8,),
+        remove_trigger_indices=(5,),
+        halt_entries=(19,),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1044,
+        name="Ecruteak City",
+        ent_id=657,
+        scr_id=1371,
+        remove_npc_uids=(3, 4),
+        remove_trigger_indices=(3,),
+        halt_entries=(11,),
+        # The south road opens with Morty's Badge instead of N's old Bell Tower tour.
+        jump_patches=((0x0287, "1900075106001f000006000000", 0x0294),),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1094,
+        name="Ecruteak Pagoda Path",
+        ent_id=707,
+        scr_id=1471,
+        remove_npc_uids=(3,),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1096,
+        name="Bell Tower Woods",
+        ent_id=709,
+        scr_id=1475,
+        remove_npc_uids=(0,),
+        remove_trigger_indices=(0,),
+        halt_entries=(1,),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1099,
+        name="Bell Tower Barrier Station",
+        ent_id=712,
+        scr_id=1481,
+        remove_npc_uids=(1,),
+        remove_trigger_indices=(2, 3),
+        halt_entries=(5,),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1211,
+        name="Bell Tower Lower Floor",
+        ent_id=824,
+        scr_id=1705,
+        remove_npc_uids=(2, 3, 4, 5),
+        remove_trigger_indices=(0,),
+        halt_entries=(4,),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1215,
+        name="Bell Tower Upper Floor",
+        ent_id=828,
+        scr_id=1713,
+        remove_npc_uids=(0, 1, 2),
+        remove_trigger_indices=(0,),
+        halt_entries=(2,),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1050,
+        name="Route 42",
+        ent_id=663,
+        scr_id=1383,
+        remove_npc_uids=(5, 6),
+        remove_trigger_indices=(0,),
+        halt_entries=(8,),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1051,
+        name="Mahogany Town",
+        ent_id=664,
+        scr_id=1385,
+        # The RageCandyBar toll is the Hideout's old road block; Vol. III gates this road itself.
+        remove_trigger_indices=(0,),
+        halt_entries=(5,),
+        move_npcs=((2, 141, 57),),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1053,
+        name="Lake of Rage",
+        ent_id=666,
+        scr_id=1389,
+        remove_npc_uids=(7, 8),
+        halt_entries=(7, 8),
+        jump_patches=((0x0158, "2400e4356b0007006b000800", 0x0164),),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1153,
+        name="Mahogany Souvenir Shop",
+        ent_id=766,
+        scr_id=1589,
+        remove_npc_uids=(6, 7),
+        halt_entries=(3,),
+        entry_preludes=((4, _open_souvenir_shop_stairs),),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1055,
+        name="Blackthorn City",
+        ent_id=668,
+        scr_id=1393,
+        # uid 3 guards the Gym door until Clair comes back from the Den, which needs her Badge here.
+        remove_npc_uids=(3,),
+        jump_patches=(
+            # No Radio Tower takeover call after the eighth Badge.
+            (0x0133, "2500693f10801900108001001f0005", 0x0159),
+            # `_blackthorn_init_wrapper` owns the townspeople flags.
+            (0x0188, "24000036230001362300b73f", 0x0190),
+        ),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1172,
+        name="Blackthorn Gym",
+        ent_id=None,
+        scr_id=1627,
+        jump_patches=((0x01E2, "280078510100", 0x01E8),),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1182,
+        name="Dragon's Den",
+        ent_id=795,
+        scr_id=1647,
+        remove_npc_uids=(7,),
+        remove_trigger_indices=(0,),
+    ),
+    ZoneCleanupSpec(
+        zone_id=1183,
+        name="Dragon Shrine",
+        ent_id=796,
+        scr_id=1649,
+        remove_npc_uids=(3, 4, 5, 6),
+        remove_trigger_indices=(0,),
+        halt_entries=(4,),
+        entry_preludes=((5, _open_dragon_shrine_quiz),),
+    ),
     ZoneCleanupSpec(
         zone_id=1038,
         name="Azalea Town",
@@ -2297,6 +2612,9 @@ JOHTO_CLEANUP_SPECS: tuple[ZoneCleanupSpec, ...] = (
         remove_trigger_indices=(0, 1, 2, 3, 4, 5, 6),
         halt_entries=(2, 3, 4, 6, 11, 13, 16, 17),
         halt_offsets=((0x0796, "19006f510800"),),
+        # Calem used to walk in and announce that the transmitter had stopped.
+        detours=((0x04D3, "6400ff0041040000", _report_dead_transmitter, 0x05A6),),
+        entry_preludes=((1, _arm_hq_generator),),
     ),
     ZoneCleanupSpec(
         zone_id=1161,
@@ -2386,6 +2704,53 @@ JOHTO_CLEANUP_SPECS: tuple[ZoneCleanupSpec, ...] = (
 )
 
 
+def _prepend_to_entry(script: bytes, entry_1based: int, build_prelude: Callable[[ScriptBuilder], None]) -> bytes:
+    data = bytearray(script)
+    old_off = entry_offset(data, entry_1based - 1)
+    new_off = _align4(data)
+    sb = ScriptBuilder()
+    build_prelude(sb)
+    sb.jump_abs(old_off)
+    data.extend(sb.finalize(new_off))
+    _set_entry_offset(data, entry_1based, new_off)
+    return bytes(data)
+
+
+def _detour(
+    script: bytes,
+    at: int,
+    expected: bytes,
+    build_detour: Callable[[ScriptBuilder], None],
+    resume: int,
+    label: str,
+) -> bytes:
+    data = bytearray(script)
+    new_off = _align4(data)
+    sb = ScriptBuilder()
+    build_detour(sb)
+    sb.jump_abs(resume)
+    data.extend(sb.finalize(new_off))
+    _patch_jump(data, at, expected, new_off, label)
+    return bytes(data)
+
+
+def move_entity_npcs(blob: bytes, moves: Iterable[tuple[int, int, int]]) -> bytes:
+    """Reposition NPCs by `uid`, keeping every other field."""
+    parsed = parse_entity_table(blob)
+    targets = {uid: (x, z) for uid, x, z in moves}
+    npcs = []
+    for rec in parsed["npcs"]:
+        rec = bytearray(rec)
+        target = targets.pop(struct.unpack_from("<H", rec, 0)[0], None)
+        if target is not None:
+            struct.pack_into("<2H", rec, 28, *target)
+        npcs.append(bytes(rec))
+    if targets:
+        raise ValueError(f"Expected NPC UIDs not present in entity table: {sorted(targets)}")
+    parsed["npcs"] = npcs
+    return build_entity_table(parsed)
+
+
 def apply_zone_cleanup(
     spec: ZoneCleanupSpec,
     vol2_scripts: list[bytes],
@@ -2399,6 +2764,10 @@ def apply_zone_cleanup(
         _expect_bytes(scr_buf, at, bytes.fromhex(expected_hex), f"{spec.name} scr={spec.scr_id}")
         struct.pack_into("<H", scr_buf, at, OP_HALT)
     patched_scr = halt_script_entries(bytes(scr_buf), spec.halt_entries) if spec.halt_entries else bytes(scr_buf)
+    for at, expected_hex, build_detour, resume in spec.detours:
+        patched_scr = _detour(patched_scr, at, bytes.fromhex(expected_hex), build_detour, resume, spec.name)
+    for entry, build_prelude in spec.entry_preludes:
+        patched_scr = _prepend_to_entry(patched_scr, entry, build_prelude)
     vol2_scripts[spec.scr_id] = patched_scr
 
     rm_npcs = 0
@@ -2410,6 +2779,8 @@ def apply_zone_cleanup(
             remove_trigger_indices=spec.remove_trigger_indices,
         )
         vol2_entities[spec.ent_id] = patched_ent
+    if spec.ent_id is not None and spec.move_npcs:
+        vol2_entities[spec.ent_id] = move_entity_npcs(vol2_entities[spec.ent_id], spec.move_npcs)
 
     return {
         "zone_id": spec.zone_id,
@@ -2423,9 +2794,34 @@ def apply_zone_cleanup(
     }
 
 
-def patch_johto_cleanup(vol2_scripts: list[bytes], vol2_entities: list[bytes]) -> dict:
-    """Apply all Johto Team Flare / Lysandre and Bell Tower duplicate-clone cleanups."""
+# Base BB2 lines that name characters or events Vol. III does not have: (text bank, message) -> string key.
+JOHTO_REWORDED_LINES: dict[int, dict[int, str]] = {
+    713: {12: "JOHTO_GOLDENROD_WHITE_COAT_TEXT"},
+    717: {57: "JOHTO_ECRUTEAK_AZ_TEXT"},
+    724: {9: "JOHTO_MAHOGANY_LAKE_RADIO_TEXT"},
+    727: {4: "JOHTO_ROUTE44_AZ_WAVES_TEXT", 5: "JOHTO_ROUTE44_AZ_POWER_TEXT"},
+    773: {
+        7: "JOHTO_THEATER_GRUNT_ERRAND_TEXT",
+        77: "JOHTO_THEATER_CLEAR_BELL_TEXT",
+        78: "JOHTO_THEATER_CLEAR_BELL_TEXT",
+    },
+    826: {5: "JOHTO_MAHOGANY_SHOP_GRUNT_TEXT"},
+    827: {0: "JOHTO_ROUTE43_GATE_GUARD_TEXT"},
+    856: {16: "JOHTO_DRAGON_SHRINE_MASTER_TEXT"},
+}
+
+
+def patch_johto_cleanup(
+    vol2_scripts: list[bytes],
+    vol2_entities: list[bytes],
+    vol2_texts: list[bytes],
+) -> dict:
+    """Remove Base BB2's other Johto campaign wherever it contradicts Vol. III or blocks its route."""
     zones = [apply_zone_cleanup(spec, vol2_scripts, vol2_entities) for spec in JOHTO_CLEANUP_SPECS]
+    for bank, lines in JOHTO_REWORDED_LINES.items():
+        if (last := max(lines)) >= _text_entry_count(vol2_texts[bank]):
+            raise ValueError(f"Text bank {bank} has no message {last}")
+        vol2_texts[bank] = patch_gen5_dialogue_table(vol2_texts[bank], {i: _SCENE_STRINGS[k] for i, k in lines.items()})
     return {
         "zones_patched": len(zones),
         "total_removed_npcs": sum(z["removed_npcs"] for z in zones),
@@ -2489,7 +2885,6 @@ def patch_olivine_harbor_clue(scr_1333: bytes, txt_698: bytes) -> tuple[bytes, b
     struct.pack_into("<Hi", data, scr3_off, OP_JUMP, n_init_off - (scr3_off + 6))
 
     from tools.story.cinematic_director import (
-        BGM_BW1_N_EVENT,
         SHOT_CLOSEUP,
         SHOT_WIDE,
         CinematicScriptBuilder,
@@ -2504,7 +2899,6 @@ def patch_olivine_harbor_clue(scr_1333: bytes, txt_698: bytes) -> tuple[bytes, b
     sb_n.actors_pause()
     sb_n.se_play()
     sb_n.stage_player(60, 55, DIR_UP, speed=8, axis=0)
-    sb_n.bgm_push(BGM_BW1_N_EVENT)
     sb_n.camera_take_control()
     sb_n.camera_pan(60, 52.5, y_fx=65536, frames=22, distance=SHOT_WIDE)
     sb_n.sleep(8)
@@ -2529,7 +2923,6 @@ def patch_olivine_harbor_clue(scr_1333: bytes, txt_698: bytes) -> tuple[bytes, b
     sb_n.flag_set(FLAG_HIDE_OLIVINE_N)
     sb_n.flag_set(VOL3_FLAG_N_SEEN_OLIVINE)
     sb_n.flag_set(VOL3_FLAG_CLUE_OLIVINE)
-    sb_n.bgm_pop(20, 20)
     sb_n.camera_release(20)
     sb_n.finish_all()
     sb_n.actors_unpause()
@@ -2643,7 +3036,6 @@ def patch_ecruteak_and_burned_tower_clue(
             struct.pack_into("<HiH", bt_data, init4_off, OP_JUMP, bt_init_off - (init4_off + 6), OP_NOP)
 
             from tools.story.cinematic_director import (
-                BGM_BW1_N_EVENT,
                 SHOT_CLOSEUP,
                 SHOT_WIDE,
                 CinematicScriptBuilder,
@@ -2660,7 +3052,6 @@ def patch_ecruteak_and_burned_tower_clue(
             # Stage player shoulder-to-shoulder at (24, 31) facing LEFT so N's exit lane
             # south to WARP[0] (23, 34) is 100% clear with zero overlap!
             sb_n.stage_player(24, 31, DIR_LEFT, speed=8, axis=0)
-            sb_n.bgm_push(BGM_BW1_N_EVENT)
             sb_n.camera_take_control()
             sb_n.camera_pan(23, 28, frames=22, distance=SHOT_WIDE)
             sb_n.sleep(8)
@@ -2680,7 +3071,6 @@ def patch_ecruteak_and_burned_tower_clue(
             sb_n.flag_set(VOL3_FLAG_HIDE_BT_N)
             sb_n.flag_set(VOL3_FLAG_N_SEEN_BT)
             sb_n.flag_set(VOL3_FLAG_CLUE_ECRUTEAK)
-            sb_n.bgm_pop(20, 20)
             sb_n.camera_release(20)
             sb_n.finish_all()
             sb_n.actors_unpause()
@@ -2729,7 +3119,6 @@ def patch_radio_tower_signal_clue(
     _expect_bytes(data, scr3_off, struct.pack("<H", OP_HALT), "Radio Tower 6F scr=1671 halted entry 3")
 
     from tools.story.cinematic_director import (
-        BGM_BW1_N_EVENT,
         SHOT_CLOSEUP,
         SHOT_STANDARD,
         CinematicScriptBuilder,
@@ -2780,7 +3169,6 @@ def patch_radio_tower_signal_clue(
     # East Walkway (x=27, z=13..21) clear for N's departure while framing Colress (24, 11) too!
     sb_n.stage_player(26, 13, DIR_RIGHT, speed=8, axis=0)
     sb_n.follower_recall()
-    sb_n.bgm_push(BGM_BW1_N_EVENT)
     sb_n.camera_take_control()
     sb_n.camera_pan(25.5, 12.2, frames=20, distance=SHOT_STANDARD)
     sb_n.choreograph({
@@ -2804,7 +3192,6 @@ def patch_radio_tower_signal_clue(
     sb_n.flag_set(VOL3_FLAG_HIDE_RADIO_N)
     sb_n.flag_set(VOL3_FLAG_N_SEEN_RADIO)
     sb_n.flag_set(VOL3_FLAG_CLUE_RADIO)
-    sb_n.bgm_pop(20, 20)
     sb_n.camera_release(20)
     sb_n.follower_release()
     sb_n.finish_all()
@@ -2892,7 +3279,12 @@ def patch_dragons_den_hilbert_reunion(
         (
             DRAGONS_DEN_N_ARRIVE_TEXT,
             DRAGONS_DEN_N_PLAN_TEXT,
-            DRAGONS_DEN_HILBERT_NOD_TEXT,
+            DRAGONS_DEN_BOXES_TEXT,
+            DRAGONS_DEN_POKEDEX_TEXT,
+            DRAGONS_DEN_SNOW_TEXT,
+            DRAGONS_DEN_N_HEARD_TEXT,
+            DRAGONS_DEN_N_CELEBI_TEXT,
+            DRAGONS_DEN_LEAVE_TEXT,
             DRAGONS_DEN_HILBERT_WAIT_R1_TEXT,
             DRAGONS_DEN_HILBERT_WAIT_R2_TEXT,
             DRAGONS_DEN_HILBERT_POST_TEXT,
@@ -2904,7 +3296,12 @@ def patch_dragons_den_hilbert_reunion(
     (
         msg_n_arrive,
         msg_n_plan,
-        msg_nod,
+        msg_boxes,
+        msg_pokedex,
+        msg_snow,
+        msg_n_heard,
+        msg_n_celebi,
+        msg_leave,
         msg_wait_r1,
         msg_wait_r2,
         msg_post,
@@ -2926,9 +3323,11 @@ def patch_dragons_den_hilbert_reunion(
             sb_init.flag_set(VOL3_FLAG_HIDE_DD_N)
             sb_init.flag_reset(VOL3_FLAG_HIDE_DD_HILBERT)
             sb_init.flag_set(VOL3_FLAG_HIDE_DD_ROSA)
-            sb_init.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
+            sb_init.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
             sb_init.jump_if(CMP_LT, "dd_init_orig")
-            # Once Hilbert joins your party (stage >= 4), he no longer stands in Dragon's Den!
+            sb_init.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_START)
+            sb_init.jump_if(CMP_EQ, "dd_init_orig")
+            # N and Hilbert have left for Ilex Forest.
             sb_init.flag_set(VOL3_FLAG_HIDE_DD_HILBERT)
             sb_init.flag_set(VOL3_FLAG_HIDE_DD_ROSA)
             sb_init.label("dd_init_orig")
@@ -2946,9 +3345,11 @@ def patch_dragons_den_hilbert_reunion(
             )
 
     from tools.story.cinematic_director import (
-        BGM_BW1_N_EVENT,
+        BGM_N_AND_HILBERT,
+        BGM_SNOW,
         SHOT_CLOSEUP,
         SHOT_STANDARD,
+        SPECIES_CELEBI,
         CinematicScriptBuilder,
         face_cmd,
         walk_cmd,
@@ -2976,7 +3377,7 @@ def patch_dragons_den_hilbert_reunion(
 
         sb.label("reunion")
         # Defense-in-depth sequence-break lock: require all 8 Johto Badges + Radio 6F + Ilex Celebi
-        # before reuniting with Hilbert and unlocking Vault #1 (Blackthorn Elder also locks the cave).
+        # before finding Hilbert, who does not join here (Blackthorn Elder also locks the cave).
         for _bf in range(0x3F62, 0x3F6A):
             sb.flag_get(_bf, 0x8010)
             sb.work_cmp_const(0x8010, 1)
@@ -3003,7 +3404,7 @@ def patch_dragons_den_hilbert_reunion(
         #    jogs north around the Dragon Shrine wall to (25, 41) and east to (28, 41) facing RIGHT.
         sb.flag_reset(VOL3_FLAG_HIDE_DD_N)
         sb.actor_add(DRAGONS_DEN_N_UID)
-        sb.bgm_push(BGM_BW1_N_EVENT)
+        sb.bgm(BGM_N_AND_HILBERT)
         sb.choreograph({
             DRAGONS_DEN_HILBERT_UID: (face_cmd(DIR_LEFT),),
             ACTOR_UID_PLAYER: (face_cmd(DIR_LEFT),),
@@ -3028,47 +3429,80 @@ def patch_dragons_den_hilbert_reunion(
         sb.last_key_wait()
         sb.actor_msg_close()
 
-        # 3. N takes a quiet beat looking between Hilbert & Rosa, then unites the trio for Ilex Forest.
+        # 3. N asks Hilbert to try his old Pokédex.
         sb.actor_move(
             DRAGONS_DEN_N_UID,
             ((MOV_ELLIPSIS, 1), face_cmd(DIR_DOWN), (MOV_WAIT_8F, 1), face_cmd(DIR_RIGHT)),
         )
         sb.actor_move_wait()
-        sb.sleep(12)
         sb.actor_msg(msg_n_plan, DRAGONS_DEN_N_UID)
         sb.last_key_wait()
         sb.actor_msg_close()
-        sb.actor_move(DRAGONS_DEN_N_UID, (face_cmd(DIR_RIGHT, step_in_place=True), (MOV_WAIT_8F, 1)))
-        sb.actor_move_wait()
-        sb.sleep(10)
-
-        # 4. N jogs west to (25, 41) and south around the Dragon Shrine wall to (25, 49) off-screen
-        #    before despawning cleanly and restoring Dragon's Den BGM.
-        sb.camera_pan(29.0, 41.0, y_fx=131072, frames=16, distance=SHOT_STANDARD, wait=False)
-        sb.actor_move(DRAGONS_DEN_N_UID, (walk_cmd(DIR_LEFT, 3, speed="jog"), walk_cmd(DIR_DOWN, 7, speed="jog")))
-        sb.actor_move_wait()
-        sb.camera_wait()
-        sb.actor_delete(DRAGONS_DEN_N_UID)
-        sb.flag_set(VOL3_FLAG_HIDE_DD_N)
-        sb.bgm_pop(24, 24)
-
-        # 5. Simple classic RPG party-join notice; quick black fade hides Hilbert cleanly BEFORE Select switching unlocks.
         sb.choreograph({
-            DRAGONS_DEN_HILBERT_UID: (face_cmd(DIR_DOWN),),
+            DRAGONS_DEN_HILBERT_UID: (face_cmd(DIR_DOWN), (MOV_ELLIPSIS, 1)),
             ACTOR_UID_PLAYER: (face_cmd(DIR_UP),),
         })
-        sb.sleep(10)
-        sb.system_msg(msg_nod)
+        for msg_id in (msg_boxes, msg_pokedex):
+            sb.system_msg(msg_id)
+            sb.last_key_wait()
+            sb.system_msg_close()
+        sb.bgm_silence()
+        sb.se_play(SE_POKEDEX_STATIC)
+        sb.camera_shake(amp_y=3, period=2, steps=8, decay_y=1, decay_start=4, decay_interval=1)
+        sb.flash_white(hold_frames=24)
+        sb.se_stop()
+        sb.bgm(BGM_SNOW)
+        sb.system_msg(msg_snow)
         sb.last_key_wait()
         sb.system_msg_close()
-        sb.emit(struct.pack("<HH", 0x01A4, 0x01A7))
+        sb.choreograph({
+            DRAGONS_DEN_N_UID: ((MOV_EXMARK, 1), face_cmd(DIR_RIGHT, step_in_place=True)),
+            ACTOR_UID_PLAYER: (face_cmd(DIR_LEFT),),
+            DRAGONS_DEN_HILBERT_UID: (face_cmd(DIR_LEFT),),
+        })
+        sb.actor_msg(msg_n_heard, DRAGONS_DEN_N_UID)
+        sb.last_key_wait()
+        sb.actor_msg_close()
+
+        # 4. Celebi cries out from Ilex Forest. N's dragon can only carry two.
+        sb.pokemon_cry(SPECIES_CELEBI, wait=True)
+        sb.actor_move(DRAGONS_DEN_N_UID, ((MOV_EXMARK, 1), face_cmd(DIR_DOWN), (MOV_WAIT_16F, 1), face_cmd(DIR_RIGHT)))
+        sb.actor_move_wait()
+        sb.actor_msg(msg_n_celebi, DRAGONS_DEN_N_UID)
+        sb.last_key_wait()
+        sb.actor_msg_close()
+        sb.system_msg(msg_leave)
+        sb.last_key_wait()
+        sb.system_msg_close()
+
+        # 5. Both leave the way N came, around the shrine wall.
+        sb.camera_pan(28.0, 42.0, y_fx=131072, frames=16, distance=SHOT_STANDARD, wait=False)
+        sb.choreograph({
+            DRAGONS_DEN_N_UID: (walk_cmd(DIR_LEFT, 3, speed="jog"), walk_cmd(DIR_DOWN, 7, speed="jog")),
+            DRAGONS_DEN_HILBERT_UID: (
+                (MOV_WAIT_16F, 1),
+                walk_cmd(DIR_LEFT, 5, speed="jog"),
+                walk_cmd(DIR_DOWN, 7, speed="jog"),
+            ),
+            ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT)),
+        })
+        sb.camera_wait()
+        sb.actor_delete(DRAGONS_DEN_N_UID)
         sb.actor_delete(DRAGONS_DEN_HILBERT_UID)
+        sb.flag_set(VOL3_FLAG_HIDE_DD_N)
         sb.flag_set(VOL3_FLAG_HIDE_DD_HILBERT)
-        sb.camera_release(0)
+        sb.work_cmp_const(VOL3_WORK_BW1_IDEOLOGY, IDEOLOGY_TRUTH)
+        sb.jump_if(CMP_EQ, "den_zekrom")
+        sb.pokemon_cry(SPECIES_RESHIRAM, wait=True)
+        sb.jump("den_flown")
+        sb.label("den_zekrom")
+        sb.pokemon_cry(SPECIES_ZEKROM, wait=True)
+        sb.label("den_flown")
+        sb.bgm_end()
+        sb.camera_release(18)
         sb.follower_release()
-        sb.emit(struct.pack("<HH", 0x01A3, 0x01A7))
-        sb.work_set_const(VOL3_WORK_STORY_ACTION, ACTION_HILBERT_REUNITED)
         sb.flag_set(VOL3_FLAG_HILBERT_REUNITED)
+        sb.work_set_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SIEGE)
         sb.finish_all()
         sb.actors_unpause()
         sb.halt()
@@ -3150,7 +3584,7 @@ def patch_dragons_den_hilbert_reunion(
         "entity_id": DRAGONS_DEN_ENT,
         "hilbert_uid": DRAGONS_DEN_HILBERT_UID,
         "n_uid": DRAGONS_DEN_N_UID,
-        "flag_reunited": f"0x{VOL3_FLAG_HILBERT_REUNITED:04X}",
+        "flag_found": f"0x{VOL3_FLAG_HILBERT_REUNITED:04X}",
         "routine_offset": f"0x{routine_off:04X}",
         "appended_msgs": appended,
         "entries": len(script_entries(bytes(data))),
@@ -3721,7 +4155,7 @@ def apply_vol3_story_scripts(
     )
 
     # 6. Johto Team Flare / Lysandre / duplicate-clone cleanup
-    johto = patch_johto_cleanup(vol2_scripts, vol2_entities)
+    johto = patch_johto_cleanup(vol2_scripts, vol2_entities, vol2_texts)
 
     # 7. 5-Stage Johto Investigation (with N Partner Arc) & Dragon's Den Hilbert Reunion
     vol2_scripts[OLIVINE_HARBOR_SCR], vol2_texts[OLIVINE_HARBOR_TXT], clue_olivine = patch_olivine_harbor_clue(
@@ -3947,7 +4381,7 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
     dd_ent = parse_entity_table(vol2_entities[DRAGONS_DEN_ENT])
     dd_uids = {struct.unpack_from("<H", n, 0)[0] for n in dd_ent["npcs"]}
     assert DRAGONS_DEN_HILBERT_UID in dd_uids and DRAGONS_DEN_N_UID in dd_uids
-    assert struct.pack("<HHH", OP_WORK_SET_CONST, VOL3_WORK_STORY_ACTION, ACTION_HILBERT_REUNITED) in vol2_scripts[DRAGONS_DEN_SCR]
+    assert struct.pack("<HHH", OP_WORK_SET_CONST, VOL3_WORK_ACT3_CHAPTER, CHAPTER_SIEGE) in vol2_scripts[DRAGONS_DEN_SCR]
 
     bell_ent = parse_entity_table(vol2_entities[BELL_TOWER_SUMMIT_ENT])
     assert bell_ent["warps"] == orig_bell_warps

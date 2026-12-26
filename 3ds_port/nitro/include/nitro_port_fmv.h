@@ -71,6 +71,29 @@ void     NitroPort_CutsceneOverlayEnd(void);
 uint32_t NitroPort_CutsceneOverlaySerial(void);
 int      NitroPort_CutsceneOverlayAcquire(void **texDataOut);
 
+/* The same overlay for the 320x240 lower screen, independent of the upper one.
+ * stride is the distance between rows of rgba, in pixels. */
+int      NitroPort_CutsceneLowerBegin(void);
+void     NitroPort_CutsceneLowerPresent(const uint32_t *rgba, int stride);
+void     NitroPort_CutsceneLowerEnd(void);
+uint32_t NitroPort_CutsceneLowerSerial(void);
+int      NitroPort_CutsceneLowerAcquire(void **texDataOut);
+
+/* A 400x504 picture that moves with the game's own backgrounds. Each screen shows one part of it (in the strip's
+ * pixels; nothing when w is 0), and that view is kept with each frame the 2D drawer takes. A screen's picture can
+ * reach the display several frames late, so an overlay moved on its own runs ahead of what it is drawn on. */
+typedef struct {
+    float x, y, w, h;
+} NitroCutsceneStripView;
+
+int      NitroPort_CutsceneStripBegin(void);
+void     NitroPort_CutsceneStripPresent(const uint32_t *rgba400x504);
+void     NitroPort_CutsceneStripPlace(int lower, NitroCutsceneStripView view);
+void     NitroPort_CutsceneStripEnd(void);
+NitroCutsceneStripView NitroPort_CutsceneStripPlaced(int lower);
+uint32_t NitroPort_CutsceneStripSerial(void);
+int      NitroPort_CutsceneStripAcquire(void **texDataOut);
+
 /* Platform hooks provided by resident main_3ds.c. */
 const char *NitroPort_DataDir(void);
 void NitroPort_WakeGpu(void);

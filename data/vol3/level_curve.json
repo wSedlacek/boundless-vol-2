@@ -142,9 +142,9 @@
       ]
     },
     "timeskip_transition": {
-      "vault_policy": "Act I -> Act II seals Hilbert's BW1 Party (up to 6 mons) + all occupied BW1 PC Boxes into Vault #1 in the native 2 MiB save.sav while preserving Hilbert's Act I Pokedex separately; Rosa starts fresh at Lv 5 with her own blank Act II Pokedex, fresh Party, active PC, Bag, and Cash (3000) under Memory Link. Act II -> Act III (Giant Chasm Fracture) seals Rosa's Act II roster and Act II Pokedex into Vault #2, launching Fresh-Start Johto at Lv 5 with Hilbert's real Act I Pokedex in hand.",
-      "reunion_trigger": "Earn all 8 Johto Badges (Cap 59) -> Return #1 at Giant Chasm (Cap 62) reconciles Vault #1, Vault #2, and the separated Act I & Act II Pokedexes for the True Ending / Postgame ladder (Champion Iris Cap 67 -> BW1 Postgame Cap 75 -> Johto Victory Road Cap 82 -> Indigo Plateau Cap 86 -> Mt. Silver Red Cap 95).",
-      "reunion_level_delta": "Triple Convergence: Hilbert's Act I HoF squad (Cap 58), Rosa's Act II Giant Chasm squad (Cap 57), and Rosa's Act III Johto squad (Cap 59 -> 62) converge within 5 levels at Return #1 before entering Postgame (Champion Iris Cap 67) together."
+      "vault_policy": "Act I -> Act II (S1-05) seals Hilbert's Party, occupied PC Boxes, Bag, money and Mega Stones into Vault #1 in the native 2 MiB save.sav. Rosa starts at Lv 5 with a fresh Party, PC, Bag and Cash (3000). Act II -> Act III (Giant Chasm, S2-04) seals Rosa's Act II Party and Boxes into Vault #2, and she starts Johto at Lv 5. The Pokedex never resets.",
+      "reunion_trigger": "Vault #1 opens when Hilbert joins Rosa in Kanto's Power Plant (S3-08J, stage 4), along with SELECT. Vault #2 opens when Rosa beats Ghetsis in Return #1 at Giant Chasm (S3-09, stage 5). Clair, Dragon's Den, the Ilex siege and Champion Iris open neither.",
+      "reunion_level_delta": "Hilbert's Act I squad (Cap 58) joins Rosa's Johto squad (Cap 59) at the Power Plant. Rosa's Act II squad (Cap 57) returns after Return #1 (Cap 62), before Champion Iris (Cap 67)."
     },
     "act2_bw2_unova": {
       "era": "bw2",

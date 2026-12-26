@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.story.cinematic_director import (  # noqa: E402
-    BGM_BW1_N_EVENT,
+    BGM_N,
     CAM_PITCH_DEFAULT,
     CAM_YAW_DEFAULT,
     MOV_HOP_LEFT_FACE_RIGHT_8F,
@@ -21,8 +21,9 @@ from tools.story.cinematic_director import (  # noqa: E402
     MOV_WALK_UP_4F,
     MOV_WALK_UP_6F,
     OP_ACTOR_WALK_ROUTE,
+    OP_BGM_CHANGE_MAP_EX,
+    OP_BGM_PLAY,
     OP_BGM_PLAY_PUSH,
-    OP_BGM_POP,
     OP_EVCAMERA_END,
     OP_EVCAMERA_INIT,
     OP_EVCAMERA_MOVE_TO,
@@ -99,10 +100,10 @@ class CinematicDirectorTests(unittest.TestCase):
         sb.camera_take_control()
         sb.camera_pan(48, 88, y_fx=131072, frames=24, distance=SHOT_CLOSEUP)
         sb.camera_shake(amp_y=5, period=2, steps=8, decay_y=1, decay_start=3, decay_interval=1)
-        sb.bgm_push(BGM_BW1_N_EVENT)
+        sb.bgm(BGM_N)
         sb.flash_white(hold_frames=4)
         sb.pokemon_cry(SPECIES_CELEBI, wait=True)
-        sb.bgm_pop(20, 20)
+        sb.bgm_end()
         sb.follower_recall(wait_frames=12)
         sb.follower_release(wait_frames=10)
         sb.camera_release(22)
@@ -131,14 +132,14 @@ class CinematicDirectorTests(unittest.TestCase):
             OP_EVCAMERA_INIT,
             OP_EVCAMERA_UNBIND,
             OP_EVCAMERA_WAIT,
-            OP_BGM_PLAY_PUSH,
+            OP_BGM_PLAY,
             OP_FADE_OUT_WHITE_Q,
             OP_FADE_WAIT,
             OP_VM_SLEEP,
             OP_FADE_IN_WHITE_Q,
             OP_PV_PLAY,
             OP_PV_WAIT,
-            OP_BGM_POP,
+            OP_BGM_CHANGE_MAP_EX,
             OP_EVCAMERA_RETURN,
             OP_EVCAMERA_REBIND,
             OP_EVCAMERA_END,
@@ -291,6 +292,23 @@ class CinematicDirectorTests(unittest.TestCase):
             f"Expected speaker eyeline defect warning, got: {rep.staging_warnings}",
         )
 
+    def test_auditor_rejects_music_that_a_battle_would_forget(self) -> None:
+        sb = CinematicScriptBuilder()
+        sb.emit(struct.pack("<HH", OP_BGM_PLAY_PUSH, BGM_N))
+        sb.halt()
+        rep = audit_script_scene(
+            _MockStageLoader(["." * 20 for _ in range(20)]),
+            scene_id="TEST-BGM",
+            name="Music Test",
+            zone_id=0,
+            script_id=0,
+            entry_num=1,
+            scr_bytes=struct.pack("<IH", 2, 0xFD13) + sb.finalize(6),
+            ent_bytes=b"\x04" + b"\0" * 15,
+            player_start=(8, 11),
+        )
+        self.assertTrue(any("BGM defect" in w for w in rep.staging_warnings), rep.staging_warnings)
+
     def test_case_study_scenes_pass_cinematography_audit_with_zero_defects(self) -> None:
         if find_boundless_black2() is None or find_vanilla_black1() is None:
             self.skipTest("Local ROMs not present in CI")
@@ -300,17 +318,17 @@ class CinematicDirectorTests(unittest.TestCase):
             ("S3-01B", 70),
             ("S3-04", 90),
             ("S3-05", 85),
-            ("S3-05A-ST", 90),
-            ("S3-05A", 95),
+            ("S3-05D", 90),
+            ("S3-05F", 95),
             ("S3-06", 90),
-            ("S3-06A", 70),
+            ("S3-06D", 70),
             ("S3-07", 90),
             ("S3-08A", 95),
-            ("S3-08", 90),
             ("S3-09", 90),
+            ("S3-10", 90),
             ("S3-08A-H", 95),
-            ("S3-08-H", 90),
             ("S3-09-H", 90),
+            ("S3-10-H", 90),
         )
         for sid, min_score in expected_mins:
             rep = reports[sid]

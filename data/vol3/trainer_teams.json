@@ -3011,6 +3011,17 @@
         ]
       },
       {
+        "species": "Lanturn",
+        "level": 63,
+        "ability": "Volt Absorb",
+        "moves": [
+          "Hydro Pump",
+          "Thunderbolt",
+          "Ice Beam",
+          "Volt Switch"
+        ]
+      },
+      {
         "species": "Bellibolt",
         "level": 66,
         "ability": "Electromorphosis",
@@ -3076,6 +3087,17 @@
         ]
       },
       {
+        "species": "Crustle",
+        "level": 63,
+        "ability": "Sturdy",
+        "moves": [
+          "X-Scissor",
+          "Stone Edge",
+          "StompingTantrum",
+          "Stealth Rock"
+        ]
+      },
+      {
         "species": "Scolipede",
         "level": 66,
         "ability": "Speed Boost",
@@ -3110,6 +3132,17 @@
           "Night Slash",
           "Earthquake",
           "Knock Off"
+        ]
+      },
+      {
+        "species": "Scrafty",
+        "level": 64,
+        "ability": "Intimidate",
+        "moves": [
+          "Hi Jump Kick",
+          "Outrage",
+          "Crunch",
+          "Parting Shot"
         ]
       },
       {
@@ -3148,6 +3181,17 @@
           "Drain Punch",
           "Gunk Shot",
           "Iron Tail"
+        ]
+      },
+      {
+        "species": "Conkeldurr",
+        "level": 64,
+        "ability": "Iron Fist",
+        "moves": [
+          "Hammer Arm",
+          "Ice Punch",
+          "Fire Punch",
+          "ThunderPunch"
         ]
       },
       {
@@ -3291,6 +3335,17 @@
         ]
       },
       {
+        "species": "Chandelure",
+        "level": 65,
+        "ability": "Flash Fire",
+        "moves": [
+          "Shadow Ball",
+          "Overheat",
+          "Energy Ball",
+          "Will-O-Wisp"
+        ]
+      },
+      {
         "species": "Houndoom",
         "level": 66,
         "ability": "Flash Fire",
@@ -3380,6 +3435,17 @@
         ]
       },
       {
+        "species": "Leavanny",
+        "level": 63,
+        "ability": "Sharpness",
+        "moves": [
+          "X-Scissor",
+          "Leaf Blade",
+          "Sticky Web",
+          "Sacred Sword"
+        ]
+      },
+      {
         "species": "Lilligant",
         "level": 66,
         "ability": "Own Tempo",
@@ -3415,6 +3481,17 @@
           "Superpower",
           "Wild Charge",
           "Thunder Wave"
+        ]
+      },
+      {
+        "species": "Unfezant",
+        "level": 63,
+        "ability": "Gale Wings",
+        "moves": [
+          "Slash",
+          "Dual Wingbeat",
+          "Night Slash",
+          "Roost"
         ]
       },
       {
@@ -20107,6 +20184,17 @@
         ]
       },
       {
+        "species": "Togekiss",
+        "level": 57,
+        "ability": "Super Luck",
+        "moves": [
+          "Dazzling Gleam",
+          "Air Slash",
+          "Roost",
+          "Thunder Wave"
+        ]
+      },
+      {
         "species": "Noivern",
         "level": 57,
         "ability": "Punk Rock",
@@ -21394,6 +21482,17 @@
           "Leech Seed",
           "Protect",
           "Spikes"
+        ]
+      },
+      {
+        "species": "Buneary",
+        "level": 20,
+        "ability": "Limber",
+        "moves": [
+          "Fake Out",
+          "Drain Punch",
+          "Encore",
+          "Protect"
         ]
       },
       {
@@ -24443,6 +24542,17 @@
           "Water Pulse",
           "Aqua Jet",
           "Wide Guard"
+        ]
+      },
+      {
+        "species": "Audino",
+        "level": 20,
+        "ability": "Regenerator",
+        "moves": [
+          "Disarming Voice",
+          "DoubleSlap",
+          "Refresh",
+          "Light Screen"
         ]
       },
       {
@@ -30243,6 +30353,18 @@
         ]
       },
       {
+        "species": "Emolga",
+        "level": 27,
+        "ability": "Motor Drive",
+        "moves": [
+          "Volt Switch",
+          "Air Slash",
+          "Encore",
+          "Roost"
+        ],
+        "item": "Charti Berry"
+      },
+      {
         "species": "Manectric",
         "level": 28,
         "item": "Manectite",
@@ -31406,6 +31528,18 @@
           "Ice Beam",
           "Helping Hand"
         ]
+      },
+      {
+        "species": "Drednaw",
+        "level": 48,
+        "ability": "Swift Swim",
+        "moves": [
+          "Liquidation",
+          "Close Combat",
+          "Crunch",
+          "Protect"
+        ],
+        "item": "Sitrus Berry"
       },
       {
         "species": "Blastoise",
@@ -34856,6 +34990,17 @@
         ]
       },
       {
+        "species": "Minun",
+        "level": 64,
+        "ability": "Volt Absorb",
+        "moves": [
+          "Thunderbolt",
+          "Ice Beam",
+          "Helping Hand",
+          "Thunder Wave"
+        ]
+      },
+      {
         "species": "Bastiodon",
         "level": 65,
         "moves": [
@@ -34884,6 +35029,15 @@
           "Flare Blitz",
           "Zen Headbutt",
           "Light Screen"
+        ],
+        "item": ""
+      },
+      {
+        "moves": [
+          "Thunderbolt",
+          "Ice Beam",
+          "Helping Hand",
+          "Protect"
         ],
         "item": ""
       },
@@ -36183,6 +36337,17 @@
         ]
       },
       {
+        "species": "Illumise",
+        "level": 70,
+        "ability": "Tinted Lens",
+        "moves": [
+          "Bug Buzz",
+          "Moonblast",
+          "Thunderbolt",
+          "Encore"
+        ]
+      },
+      {
         "species": "Ribombee",
         "level": 71,
         "ability": "Shield Dust",
@@ -36212,6 +36377,15 @@
           "Rock Tomb"
         ],
         "item": "Charti Berry"
+      },
+      {
+        "moves": [
+          "Bug Buzz",
+          "Moonblast",
+          "Encore",
+          "Protect"
+        ],
+        "item": ""
       },
       {
         "moves": [
@@ -36812,6 +36986,17 @@
           "Iron Tail"
         ],
         "item": "Sitrus Berry"
+      },
+      {
+        "species": "Lanturn",
+        "level": 70,
+        "ability": "Volt Absorb",
+        "moves": [
+          "Hydro Pump",
+          "Thunderbolt",
+          "Ice Beam",
+          "Volt Switch"
+        ]
       },
       {
         "species": "Starmie",
@@ -38984,6 +39169,17 @@
         "item": "Sitrus Berry"
       },
       {
+        "species": "Gothitelle",
+        "level": 72,
+        "ability": "Competitive",
+        "moves": [
+          "Psychic",
+          "Dark Pulse",
+          "Energy Ball",
+          "Nasty Plot"
+        ]
+      },
+      {
         "species": "Arcanine",
         "level": 74,
         "ability": "Flash Fire",
@@ -39647,6 +39843,17 @@
         "ability": "Levitate"
       },
       {
+        "species": "Kingdra",
+        "level": 84,
+        "ability": "Sniper",
+        "moves": [
+          "Hydro Pump",
+          "Dragon Pulse",
+          "Ice Beam",
+          "Protect"
+        ]
+      },
+      {
         "species": "Tyrantrum",
         "level": 85,
         "ability": "Rock Head",
@@ -39676,6 +39883,15 @@
           "Recover"
         ],
         "item": "Life Orb"
+      },
+      {
+        "moves": [
+          "Muddy Water",
+          "Draco Meteor",
+          "Ice Beam",
+          "Protect"
+        ],
+        "item": ""
       },
       {
         "moves": [
@@ -41760,6 +41976,17 @@
         "item": "Sitrus Berry"
       },
       {
+        "species": "Weezing",
+        "level": 76,
+        "ability": "Levitate",
+        "moves": [
+          "Sludge Bomb",
+          "Flamethrower",
+          "Toxic Spikes",
+          "Psybeam"
+        ]
+      },
+      {
         "species": "Rhyperior",
         "level": 78,
         "ability": "Solid Rock",
@@ -41825,6 +42052,17 @@
         "item": "Sitrus Berry"
       },
       {
+        "species": "Muk",
+        "level": 76,
+        "ability": "Poison Touch",
+        "moves": [
+          "Gunk Shot",
+          "Toxic Spikes",
+          "Ice Punch",
+          "ThunderPunch"
+        ]
+      },
+      {
         "species": "Magmortar",
         "level": 78,
         "ability": "Mega Launcher",
@@ -41887,6 +42125,17 @@
           "Overheat",
           "Dragon Pulse",
           "Hyper Voice"
+        ]
+      },
+      {
+        "species": "Mandibuzz",
+        "level": 76,
+        "ability": "Overcoat",
+        "moves": [
+          "Foul Play",
+          "Brave Bird",
+          "Taunt",
+          "Double-Edge"
         ]
       },
       {
@@ -42645,6 +42894,17 @@
         "item": "Sitrus Berry"
       },
       {
+        "species": "Mantine",
+        "level": 70,
+        "ability": "Water Absorb",
+        "moves": [
+          "Hydro Pump",
+          "Air Slash",
+          "Ice Beam",
+          "Roost"
+        ]
+      },
+      {
         "species": "Alomomola",
         "level": 71,
         "ability": "Regenerator",
@@ -42674,6 +42934,15 @@
           "Flip Turn"
         ],
         "item": "Lum Berry"
+      },
+      {
+        "moves": [
+          "Hydro Pump",
+          "Air Slash",
+          "Helping Hand",
+          "Protect"
+        ],
+        "item": ""
       },
       {
         "moves": [
@@ -42712,6 +42981,17 @@
         ]
       },
       {
+        "species": "Lucario",
+        "level": 70,
+        "ability": "Inner Focus",
+        "moves": [
+          "Close Combat",
+          "Meteor Mash",
+          "Rock Slide",
+          "Swords Dance"
+        ]
+      },
+      {
         "species": "Togekiss",
         "level": 71,
         "ability": "Super Luck",
@@ -42740,6 +43020,15 @@
           "Metal Claw",
           "Protect",
           "Rock Slide"
+        ],
+        "item": ""
+      },
+      {
+        "moves": [
+          "Close Combat",
+          "Meteor Mash",
+          "Rock Slide",
+          "Protect"
         ],
         "item": ""
       },

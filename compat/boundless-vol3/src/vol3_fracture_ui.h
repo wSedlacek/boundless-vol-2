@@ -29,10 +29,21 @@ GameEvent *vol3_fracture_ui_create_dragon_surge_event(GameSystem *gsys);
 void vol3_fracture_ui_start_celebi_leaf(GameSystem *gsys);
 void vol3_fracture_ui_stop_celebi_leaf(void);
 
-/* Panel 11: Native 400x240 BW2 Red Pokedex hardware shutter + corner scratch
- * + cyan crystalline frost cracks + DS scanline tear -> instant hard cut to
- * pure black right before Vault #2 save & soft reset to Title Screen. */
+/* Panel 11: opens the real Pokedex on both screens, where its glass cracks and the damage runs down
+ * into the ball cover. Ends black. The field must be closed. */
 GameEvent *vol3_fracture_ui_create_snap_event(GameSystem *gsys);
+
+/* The damage over pokedex_open.c's cover: the scratch from Chargestone Cave on, and the cracks from the fracture
+ * until Rosa's vault opens. begin does nothing when the Pokedex is whole, and the rest does nothing without begin. */
+void vol3_dex_cracks_begin(void);
+void vol3_dex_cracks_end(void);
+/* lit: the screens are not fading. slide: DS pixels the cover has moved. zoom: frames of the zoom after it. */
+void vol3_dex_cracks_update(bool lit, int slide, int zoom);
+/* Call right after the cover's own backgrounds move, or the two part by a frame. */
+void vol3_dex_cracks_vblank(void);
+/* While snapping, the Pokedex takes no input. Call snap once a frame until it returns true. */
+bool vol3_dex_cracks_snapping(void);
+bool vol3_dex_cracks_snap(void);
 #endif
 
 #ifdef __cplusplus

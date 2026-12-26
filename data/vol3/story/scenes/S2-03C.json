@@ -15,7 +15,7 @@
       "kind": "dialogue",
       "key": "S2_03C_frigate_colress_measure",
       "speaker": "colress",
-      "text": "You have shown me what genuine\ntrust draws out of Pokémon.[PAGE]Earlier, I handed Ghetsis my\nsafety report on Kyurem's amp.[SCROLL]He never even broke the seal.[PAGE]When I ran a test off Driftveil,\nthat Trainer N broke onto our[SCROLL]channel.[PAGE]'...They're screaming,' he said.\n'Measure that.'[SCROLL]...I did. That is what bothers[SCROLL]me. Force breaks its subject.[PAGE]Step on the warp panel across the\nroom to reach Kyurem. Good luck!",
+      "text": "You have shown me what genuine\ntrust draws out of Pokémon.[PAGE]Earlier, I handed Ghetsis my\nsafety report on Kyurem's amp. He[SCROLL]never even broke the seal.[PAGE]When I ran a test off Driftveil,\nthat Trainer N broke onto our[SCROLL]channel.[PAGE]He said the Pokémon were\nscreaming, and asked whether my[SCROLL]instruments could measure that.[PAGE]They could, as it happens! I\nchecked again and again, and[SCROLL]forcing them only made them[SCROLL]weaker.[PAGE]Step on the warp panel across the\nroom to reach Kyurem. Good luck!",
       "rom_patch": {
         "category": "act2_scene",
         "act": "act2",
@@ -59,5 +59,11 @@
     "preserved_elements": [
       "Plasma Frigate battles and Colress lab choreography"
     ]
-  }
+  },
+  "stays": [
+    {
+      "line": "S2_03C_frigate_grunt_sync",
+      "why": "A crew member at his post on the Frigate, as in Black 2."
+    }
+  ]
 }

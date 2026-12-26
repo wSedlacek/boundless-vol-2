@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import struct
 import sys
@@ -27,6 +28,7 @@ from tools.story.stage_inspect import (  # noqa: E402
     simulate_path,
 )
 from tools.story.story_bible import (  # noqa: E402
+    SCENES_DIR,
     build_character_dossier,
     build_scene_brief,
     check_continuity,
@@ -141,6 +143,25 @@ class TestStageInspect(unittest.TestCase):
 
 
 class TestStoryBibleAndLedger(unittest.TestCase):
+    def test_scene_numbers_follow_play_order(self):
+        scenes = load_timeline()["scenes"]
+        ids = [s["id"] for s in scenes]
+        self.assertEqual([s["order"] for s in scenes], list(range(1, len(ids) + 1)))
+        self.assertEqual(ids, sorted(set(ids)))
+        self.assertEqual({p.stem for p in SCENES_DIR.glob("*.json")}, set(ids))
+        letters: dict[str, str] = {}
+        for sid in ids:
+            letters[sid[:5]] = letters.get(sid[:5], "") + sid[5:]
+        for number, used in letters.items():
+            self.assertEqual(used, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[: len(used)], number)
+        for act in "123":
+            numbers = [int(n[3:]) for n in letters if n[1] == act]
+            self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
+        guide = (ROOT / "web/src/lib/vol3-act3.ts").read_text(encoding="utf-8")
+        codes = re.findall(r"code: '(S3-\w+)'", guide)
+        self.assertEqual(codes, sorted(codes))
+        self.assertLessEqual(set(codes), set(ids))
+
     def test_dossier_time_gates_strictly_with_zero_future_spoilers(self):
         # At S1-02 (Accumula Act I), N must NOT know about Act II/III or Burned Tower/Dragon's Den!
         d_early = build_character_dossier("n", as_of_scene="S1-02", include_rom_samples=False)
@@ -156,11 +177,11 @@ class TestStoryBibleAndLedger(unittest.TestCase):
         self.assertIn("S1-02", past_ids)
         self.assertIn("S3-06", past_ids)
         self.assertNotIn("S3-07", past_ids)
-        self.assertNotIn("S3-08", past_ids)
-        self.assertNotIn("S3-10", past_ids)
+        self.assertNotIn("S3-09", past_ids)
+        self.assertNotIn("S3-11", past_ids)
         off_scenes = [e["before_scene"] for e in d_dd["offscreen_actions_to_date"]]
         self.assertIn("S3-07", off_scenes)
-        self.assertNotIn("S3-08", off_scenes)
+        self.assertNotIn("S3-09", off_scenes)
 
     def test_dossier_pulls_recorded_memories_from_prior_scenes_only(self):
         with tempfile.TemporaryDirectory() as tmpdir:

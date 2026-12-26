@@ -1,0 +1,109 @@
+{
+  "scene_id": "S3-08K",
+  "title": "Silph Co.: The Open Door",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1271,
+  "scene_mode": "new",
+  "summary": "The top floor of Silph Co. (z=1271). Giovanni has used Hilbert's name and Celebi's stolen power to open a way back to the night he lost, three years ago, and he walks through it. Colress and N hold it open for Rosa and Hilbert.",
+  "director_plan": {
+    "backdrop_summary": "The top floor of Silph Co. (z=1271). Giovanni has used Hilbert's name and Celebi's stolen power to open a way back to the night he lost, three years ago, and he walks through it. Colress and N hold it open for Rosa and Hilbert.",
+    "actors": {
+      "rosa": {
+        "zone": 1271
+      },
+      "hilbert": {
+        "zone": 1271
+      },
+      "n": {
+        "zone": 1271
+      },
+      "colress": {
+        "zone": 1271
+      },
+      "sabrina": {
+        "zone": 1271
+      },
+      "giovanni": {
+        "zone": 1271
+      },
+      "rocket_grunt": {
+        "zone": 1271
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "SILPH_GRUNT_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: The Boss said one more\nminute! He's been saying that all[SCROLL]night, but this time I believe[SCROLL]him!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SILPH_GRUNT_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Boss! They're on the floor!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SILPH_GIOVANNI_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: You're late. It opened a\nquarter of an hour ago.[PAGE]I have been standing here trying\nto remember what I was wearing."
+    },
+    {
+      "kind": "narration",
+      "key": "SILPH_DOOR_TEXT",
+      "text": "The far end of the office is\nwhite. Snow hangs in the air there[SCROLL]without falling.[PAGE]Giovanni walks into it and is\ngone."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SILPH_COLRESS_TEXT",
+      "speaker": "colress",
+      "text": "Colress: I took the first train\nthat ran! Don't touch that, N. No,[SCROLL]do touch it. Hold it exactly like[SCROLL]that![PAGE]That's my regulator in there, and\nhe's put it in upside down. It'll[SCROLL]close if we let go, so we won't.[SCROLL]Please don't be long!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SILPH_N_TEXT",
+      "speaker": "n",
+      "text": "N: Celebi is on the other side.\nIt's so tired. Will you bring it[SCROLL]home?"
+    },
+    {
+      "kind": "narration",
+      "key": "SILPH_ENTER_TEXT",
+      "text": "Walk into the light?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "SILPH_HOLD_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Still open! My arms are\nshaking, but that isn't a[SCROLL]scientific problem."
+    },
+    {
+      "kind": "narration",
+      "key": "SILPH_EXIT_TEXT",
+      "text": "Go back to Viridian City with\nSabrina?"
+    },
+    {
+      "kind": "narration",
+      "key": "SILPH_TWO_TEXT",
+      "text": "You'll need two Pokémon that can\nbattle in there."
+    }
+  ],
+  "exits": [
+    {
+      "after": "SILPH_GRUNT_POST_TEXT",
+      "how": "The Grunt runs for the stairs."
+    },
+    {
+      "after": "SILPH_GIOVANNI_TEXT",
+      "how": "Giovanni is taken into the past."
+    }
+  ],
+  "stays": [
+    {
+      "line": "SILPH_COLRESS_TEXT",
+      "why": "Colress has a machine to shut down."
+    }
+  ]
+}

@@ -1,74 +1,105 @@
 {
   "scene_id": "S3-10",
-  "title": "Accumula Plaza Return #2: Refusing the Split & True Ending",
+  "title": "Ilex Forest Shrine: The Second Reading & One-Way Return #2",
   "act": "act3",
-  "era": "bw1",
-  "zone_id": 397,
+  "era": "bw2",
+  "zone_id": 1120,
   "scene_mode": "new",
-  "summary": "BW1 Accumula Plaza (z=1677), framed identically to S1-02 with Hilbert, N, and Cheren in their exact positions. Hilbert lands mid-dialogue at N's Truth-or-Ideals question with a new 3rd option refusing the split. Choosing Truth or Ideals displays '...But nothing changed.' and erases the save; choosing the 3rd option leaves N quietly reflective before he walks off screen, fading to black, saving, and soft-resetting through boot/intro/title so Continue loads Hilbert in his Nuvema Town bedroom with all cleared flags intact and every box/team unlocked for postgame.",
+  "summary": "Back at Ilex Shrine (z=1120) after Giant Chasm. Colress finds an older reading under the first and has no idea what it is. N recognizes the day he met Hilbert in Accumula Town. The trip is one-way for Hilbert, and N asks him not to choose this time.",
   "director_plan": {
-    "backdrop_summary": "BW1 Accumula Plaza (z=1677) framed identically to S1-02 with Hilbert, N, and Cheren; 3rd option refuses the split, fades to black, saves, and soft-resets into Hilbert's Nuvema Town bedroom.",
+    "backdrop_summary": "Ilex Forest Shrine clearing after Return #1 Giant Chasm victory fails to heal the fracture (BW2 zone 1120).",
     "actors": {
+      "rosa": {
+        "zone": 1120
+      },
       "hilbert": {
-        "x": 786,
-        "z": 658,
-        "dir": "UP"
+        "zone": 1120
       },
       "n": {
-        "uid": 11,
-        "x": 786,
-        "z": 657,
-        "dir": "DOWN"
+        "zone": 1120
       },
-      "cheren": {
-        "uid": 10,
-        "x": 785,
-        "z": 658,
-        "dir": "UP"
+      "colress": {
+        "zone": 1120
+      },
+      "celebi": {
+        "zone": 1120
       }
     }
   },
   "beats": [
     {
       "kind": "dialogue",
-      "key": "ACCUMULA_RETURN2_ARRIVAL_TEXT",
+      "key": "ILEX_SHRINE_RETURN2_PUZZLED_TEXT",
       "speaker": "n",
-      "text": "...Wait. Your Pokémon...\nEven after a battle, its voice[SCROLL]hasn't changed at all. ...Odd."
+      "text": "N: Your Pokémon are home, [ROSA]!\nThey're all talking at once![PAGE]But Celebi won't settle. It keeps\nlooking at [HILBERT]."
     },
     {
       "kind": "dialogue",
-      "key": "ACCUMULA_RETURN2_CHALLENGE_TEXT",
+      "key": "ILEX_SHRINE_RETURN2_PUZZLED_HILBERT_TEXT",
       "speaker": "n",
-      "text": "Tell me... If you were going to\nchange this world, what would[SCROLL]you put your faith in?[PAGE]The truth of how it really is...\nOr ideals of what it ought to be?"
-    },
-    {
-      "kind": "choice",
-      "option_keys": [
-        "ACCUMULA_RETURN2_OPT_TRUTH",
-        "ACCUMULA_RETURN2_OPT_IDEALS",
-        "ACCUMULA_RETURN2_OPT_NEGATE"
-      ],
-      "options": [
-        "Truth",
-        "Ideals",
-        "Neither"
-      ]
-    },
-    {
-      "kind": "narration",
-      "key": "ACCUMULA_RETURN2_LOOP_WARN_TEXT",
-      "text": "...But nothing changed."
+      "text": "N: [ROSA]'s Pokémon are home!\nThey're all talking at once![PAGE]But Celebi won't settle. It keeps\nlooking at you, [HILBERT]."
     },
     {
       "kind": "dialogue",
-      "key": "ACCUMULA_RETURN2_N_REALIZE_TEXT",
+      "key": "ILEX_SHRINE_RETURN2_PROMPT_TEXT",
+      "speaker": "colress",
+      "text": "Colress: There's a second reading\nunderneath the first! It isn't an[SCROLL]echo, either. It's older.[PAGE]It's dated two years ago, and\nthere is no machine in it[SCROLL]anywhere. It looks like two people[SCROLL]having an argument.[PAGE]I should warn you that whoever\ngoes back to it won't be pulled[SCROLL]home afterward. There is nothing[SCROLL]at this end to do the pulling."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_PARADOX_TEXT",
+      "speaker": "colress",
+      "text": "Colress: And it would explain\nthese records! Half of Unova says[SCROLL][HILBERT] rode one dragon, and the[SCROLL]other half says he rode the other."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_N_FAREWELL_TEXT",
       "speaker": "n",
-      "text": "...Neither? Wait.\nYou aren't picking either one?[PAGE]I never even considered that...\nCan a world hold both without[SCROLL]tearing itself apart?[PAGE]...I don't have an answer for\nthat. Not yet.[PAGE]I need to think.\n...Until we meet again."
+      "text": "N: ...Two years ago. That's the\nday we met, [HILBERT].[PAGE]I heard your Pokémon talking about\nyou in Accumula, and it frightened[SCROLL]me. I kept asking you to choose,[SCROLL]because I needed one of us to be[SCROLL]wrong.[PAGE]I'll ask you again when you get\nthere. I won't know any better.[SCROLL]Please don't choose.[PAGE]Thank you for finding him,\n[ROSA]. Thank you for finding[SCROLL]both of us."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_COLRESS_ASK_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Oh! I've had this\nanalyzer running the whole time.[PAGE]N, would you tell me what Celebi\nsounds like? I'd rather hear it[SCROLL]from you."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_N_ANSWER_TEXT",
+      "speaker": "n",
+      "text": "N: Right now? It's humming. It\nstarted when you asked."
     },
     {
       "kind": "narration",
-      "key": "ILEX_SHRINE_TRUE_ENDING_TEXT",
-      "text": "The cedar shrine rests peacefully\nbeneath the forest canopy.[PAGE]Celebi's soft glow lingers among\nthe leaves above."
+      "key": "ILEX_SHRINE_RETURN2_CONFIRM_TEXT",
+      "text": "Send [HILBERT] back to Accumula?"
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_RETURN2_DEPART_TEXT",
+      "text": "Emerald light wraps the clearing\nin a hush.[PAGE]Celebi chimes once and carries\n[HILBERT] two years back in time!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_PROMPT_HILBERT_TEXT",
+      "speaker": "colress",
+      "text": "Colress: There's a second reading\nunderneath the first! It isn't an[SCROLL]echo, either. It's older.[PAGE]It's dated two years ago, and\nthere is no machine in it[SCROLL]anywhere. It looks like two people[SCROLL]having an argument.[PAGE]I should warn you that whoever\ngoes back to it won't be pulled[SCROLL]home afterward. There is nothing[SCROLL]at this end to do the pulling."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_N_FAREWELL_HILBERT_TEXT",
+      "speaker": "n",
+      "text": "N: ...Two years ago. That's the\nday we met, [HILBERT].[PAGE]I heard your Pokémon talking about\nyou in Accumula, and it frightened[SCROLL]me. I kept asking you to choose,[SCROLL]because I needed one of us to be[SCROLL]wrong.[PAGE]I'll ask you again when you get\nthere. I won't know any better.[SCROLL]Please don't choose.[PAGE]You walked all over Johto looking\nfor me. I haven't thanked you for[SCROLL]that yet."
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_RETURN2_CONFIRM_HILBERT_TEXT",
+      "text": "Step back to Accumula Town now?"
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SHRINE_RETURN2_DEPART_HILBERT_TEXT",
+      "text": "Emerald light washes over the\nweathered shrine.[PAGE]Celebi chimes once and carries you\ntwo years back to Accumula Town!"
     }
   ]
 }

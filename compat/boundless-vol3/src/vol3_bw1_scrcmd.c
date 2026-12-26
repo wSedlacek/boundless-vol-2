@@ -134,6 +134,15 @@ static BOOL Vol3Bw1_CmdStubU16x3(VM *vm, void *env)
     return FALSE;
 }
 
+static BOOL Vol3Bw1_CmdStubU16x6(VM *vm, void *env)
+{
+    for (int i = 0; i < 6; i++) {
+        (void)VM_Read16(vm);
+    }
+    (void)env;
+    return FALSE;
+}
+
 static BOOL Vol3Bw1_CmdStubU16x8(VM *vm, void *env)
 {
     for (int i = 0; i < 8; i++) {
@@ -491,6 +500,11 @@ static void vol3_bw1_scrcmd_init(void)
     sVol3Bw1CmdTable[0x01E1u] = Vol3Bw1_CmdStub0;             /* 0 args */
     sVol3Bw1CmdTable[0x01E2u] = Vol3Bw1_CmdStubU16x3;         /* 3 u16 (6 bytes) */
     sVol3Bw1CmdTable[0x01E3u] = Vol3Bw1_CmdStub0;             /* 0 args */
+    /* N's Castle farewell effect. Black 2 dropped 0x255..0x257 and reused 0x258's slot. */
+    sVol3Bw1CmdTable[0x0255u] = Vol3Bw1_CmdStubU16x6;         /* 6 any (12 bytes) */
+    sVol3Bw1CmdTable[0x0256u] = Vol3Bw1_CmdStubU16x3;         /* 3 any (6 bytes) */
+    sVol3Bw1CmdTable[0x0257u] = Vol3Bw1_CmdStub0;             /* 0 args */
+    sVol3Bw1CmdTable[0x0258u] = Vol3Bw1_CmdStub0;             /* 0 args */
 
     /* Isolated BW1-only deltas inside Band 1 (exact verified arg counts).
      * Note: BW1 0x00C8 (ov021 @ 0x021C46A4) is ScriptCommand_FieldMove_CallDiving (1 arg), identical to BW2. */

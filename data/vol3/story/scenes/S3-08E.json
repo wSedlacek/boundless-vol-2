@@ -1,0 +1,64 @@
+{
+  "scene_id": "S3-08E",
+  "title": "Tohjo Falls: Giovanni's Hideout",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1218,
+  "scene_mode": "new",
+  "summary": "Tohjo Falls (z=1218). Silver knows the way through because his father used to hide here. Rosa beats the Grunt at the landing, and Silver and Weavile hold off the rest.",
+  "director_plan": {
+    "backdrop_summary": "Tohjo Falls (z=1218). Silver knows the way through because his father used to hide here. Rosa beats the Grunt at the landing, and Silver and Weavile hold off the rest.",
+    "actors": {
+      "rosa": {
+        "zone": 1218
+      },
+      "silver": {
+        "zone": 1218
+      },
+      "weavile": {
+        "zone": 1218
+      },
+      "rocket_grunt": {
+        "zone": 1218
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "TOHJO_SILVER1_TEXT",
+      "speaker": "silver",
+      "text": "Silver: Father used to hide out\nhere, so I can get us through.[SCROLL]He had a radio on that ledge. He[SCROLL]listened to it every night."
+    },
+    {
+      "kind": "dialogue",
+      "key": "TOHJO_GRUNT_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Young master Silver? You're\nnot on the list. ...And she is[SCROLL]definitely on the list!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "TOHJO_GRUNT_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Everybody get down here!\nIt's the girl!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "TOHJO_SILVER2_TEXT",
+      "speaker": "silver",
+      "text": "Silver: There's a gap behind the\nfalls. It comes out by the gate to[SCROLL]Kanto. Weavile and I can keep them[SCROLL]busy.[PAGE]...What? I'm not doing it for you!\nJust get going!"
+    }
+  ],
+  "exits": [
+    {
+      "after": "TOHJO_GRUNT_POST_TEXT",
+      "how": "The Grunt runs out of the cave."
+    }
+  ],
+  "stays": [
+    {
+      "line": "TOHJO_SILVER2_TEXT",
+      "why": "Silver holds the cave against the Rockets while Rosa slips behind the falls."
+    }
+  ]
+}

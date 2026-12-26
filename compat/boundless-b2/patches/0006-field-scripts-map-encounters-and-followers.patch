@@ -2017,7 +2017,7 @@ index dc2e914918..3707508d20 100644
  
  const u8 *InfinityDungeon_GetTrainerClassShares(u16 rank, u8 version) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index 0827f456bc..5b13f69ca1 100644
+index 0827f456bc..c229821d55 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -91,6 +91,12 @@
@@ -2142,12 +2142,12 @@ index 0827f456bc..5b13f69ca1 100644
 +        if (bb2_get_custom_proj_mtx_offset(field->zoneId, &customOffset)) {
 +            fx32 delta = FX_Mul(NNS_G3dGlb.projMtx.m[2][2], (fx32)customOffset);
 +            NNS_G3dGlb.projMtx.m[3][2] -= delta;
-+            NNS_G3dGlb.cmd0 &= ~0x50u;
++            NNS_G3dGlb.flag &= ~(NNS_G3D_GLB_FLAG_INVPROJ_UPTODATE | NNS_G3D_GLB_FLAG_INVCAMERAPROJ_UPTODATE);
 +            NNS_G3dGlbFlushP();
 +            NNS_G3dGeFlushBuffer();
 +            FieldG3DObjSystem_Draw(field->g3DObjSystem);
 +            NNS_G3dGlb.projMtx.m[3][2] += delta;
-+            NNS_G3dGlb.cmd0 &= ~0x50u;
++            NNS_G3dGlb.flag &= ~(NNS_G3D_GLB_FLAG_INVPROJ_UPTODATE | NNS_G3D_GLB_FLAG_INVCAMERAPROJ_UPTODATE);
 +            NNS_G3dGlbFlushP();
 +            NNS_G3dGeFlushBuffer();
 +        } else {
@@ -3445,7 +3445,7 @@ index 11a0e511c7..523b300d51 100644
  static BOOL loadAllItemText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
  static BOOL loadAllPkmNameText(VM *vm, FieldScriptEnv *env, WordSetLoadFunction load);
 diff --git a/src/field/script/script_command_work.c b/src/field/script/script_command_work.c
-index f045c0cb61..73d9dccc3f 100644
+index f045c0cb61..0da8c19633 100644
 --- a/src/field/script/script_command_work.c
 +++ b/src/field/script/script_command_work.c
 @@ -243,11 +243,37 @@ void InitListMenu(FieldScriptEnv *env, u16 x, u16 y, u16 cursor, u16 flags, u32
@@ -3486,7 +3486,7 @@ index f045c0cb61..73d9dccc3f 100644
      if (descriptionId != LIST_MENU_DESCRIPTION_NONE) {
          index = ListMenuCore_GetFirstFreeIndex(menu->options);
          if (index >= 32) {
-@@ -277,6 +303,32 @@ void FieldScriptEnv_ShowListMenu(FieldScriptEnv *env) {
+@@ -277,12 +303,44 @@ void FieldScriptEnv_ShowListMenu(FieldScriptEnv *env) {
          request.rowHeight = 14;
      }
      width = CalculationListMenuWidth(messageBGSystem, menu->options, request.fontSizeX, request.letterSpacing);
@@ -3519,7 +3519,21 @@ index f045c0cb61..73d9dccc3f 100644
      if (menu->align == 1) {
          menu->x -= (u16)width;
      }
-@@ -311,6 +363,29 @@ BOOL FieldScriptEnv_UpdateListMenu(FieldScriptEnv *env) {
+     count = ListMenuCore_GetOptionCount(menu->options);
+-    rows = count > 6 ? 6 : count;
+-    scrolls = count > 6 ? TRUE : FALSE;
++#if defined(SDK_PORT_3DS)
++    // Auto FF and Vol. III's trainer switch take this menu past six rows; eight still clear the message window.
++    if (ScriptWork_GetSCRID(FieldScriptEnv_GetScriptWork(env)) == BB2_SELECT_QUICK_MENU_SCRID && count <= 8) {
++        request.maxShown = count;
++    }
++#endif
++    scrolls = count > request.maxShown ? TRUE : FALSE;
++    rows = scrolls ? request.maxShown : count;
+     height = CalculationListMenuHeight(rows, request.rowHeight, request.lineSpacing, scrolls);
+     ListMenuRequest_Set(&request, ListMenuCore_GetOptionCount(menu->options), menu->x, menu->y, width, height);
+     menu->ui = ListMenuUI_Create(messageBGSystem, &request, menu->options, ListMenu_ShowDescription, env, 0,
+@@ -311,6 +369,29 @@ BOOL FieldScriptEnv_UpdateListMenu(FieldScriptEnv *env) {
      if (result == BMP_MENU_LIST_NULL) {
          return FALSE;
      }

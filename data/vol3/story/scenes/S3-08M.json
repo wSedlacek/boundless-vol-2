@@ -1,0 +1,83 @@
+{
+  "scene_id": "S3-08M",
+  "title": "Silph Co. & the Magnet Train",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1271,
+  "scene_mode": "new",
+  "summary": "Back in the present (z=1271, then Goldenrod Station z=1144). Sabrina arrests Giovanni, Colress stays to take his machine apart, and the others ride the Magnet Train back to Johto with Celebi asleep in N's lap.",
+  "director_plan": {
+    "backdrop_summary": "Back in the present (z=1271, then Goldenrod Station z=1144). Sabrina arrests Giovanni, Colress stays to take his machine apart, and the others ride the Magnet Train back to Johto with Celebi asleep in N's lap.",
+    "actors": {
+      "rosa": {
+        "zone": 1271
+      },
+      "hilbert": {
+        "zone": 1271
+      },
+      "n": {
+        "zone": 1271
+      },
+      "colress": {
+        "zone": 1271
+      },
+      "sabrina": {
+        "zone": 1271
+      },
+      "celebi": {
+        "zone": 1271
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "AFTER_SABRINA_TEXT",
+      "speaker": "sabrina",
+      "text": "Sabrina: Giovanni is sitting on\nthe stairs. He asked me whether[SCROLL]his son had called.[PAGE]I said no. Then I gave him the\ntelephone."
+    },
+    {
+      "kind": "dialogue",
+      "key": "AFTER_COLRESS_TEXT",
+      "speaker": "colress",
+      "text": "Colress: I left all my notes\nbehind on that ship. Anyone could[SCROLL]have picked them up, and look,[SCROLL]someone did![PAGE]I'd like to stay until every last\npiece is in the bin. I'll see you[SCROLL]at the shrine."
+    },
+    {
+      "kind": "dialogue",
+      "key": "AFTER_N_TEXT",
+      "speaker": "n",
+      "text": "N: Celebi wants to go home. It\ncan't light the shrine by itself[SCROLL]anymore, but it says Ho-Oh could."
+    },
+    {
+      "kind": "narration",
+      "key": "TRAIN_RIDE1_TEXT",
+      "text": "The Magnet Train leaves Saffron\nCity at ten past six, nearly[SCROLL]empty."
+    },
+    {
+      "kind": "narration",
+      "key": "TRAIN_RIDE2_TEXT",
+      "text": "N spends the first half hour with\nhis forehead against the window.[SCROLL]Celebi falls asleep in his lap,[SCROLL]and after that he sits very still.[PAGE][HILBERT] buys three lunches from\nthe cart and gives the pickles to[SCROLL]whoever wants them."
+    },
+    {
+      "kind": "dialogue",
+      "key": "TRAIN_N_TEXT",
+      "speaker": "n",
+      "text": "N: I'd never been on a train\nbefore! There was a Rattata two[SCROLL]seats down who rides it every day.[SCROLL]It isn't going anywhere. It just[SCROLL]likes the hum.[PAGE]Let's take Celebi home."
+    }
+  ],
+  "exits": [
+    {
+      "after": "TRAIN_N_TEXT",
+      "how": "N walks on ahead from the station."
+    },
+    {
+      "after": "AFTER_N_TEXT",
+      "how": "N leaves for the train with Rosa and Celebi."
+    },
+    {
+      "after": "AFTER_N_TEXT",
+      "how": "Sabrina walks the party to the train.",
+      "who": "AFTER_SABRINA_TEXT"
+    }
+  ]
+}

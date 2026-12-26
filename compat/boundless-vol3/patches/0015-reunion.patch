@@ -291,10 +291,10 @@ index 3fe995047e..ff9c60b762 100644
      return EventFly_CreateMapChangeEvent(context->gsys, context->field, args->value);
  }
 diff --git a/src/field/event/event_map_change.c b/src/field/event/event_map_change.c
-index fd8b298b00..9d54c7bd3e 100644
+index fd8b298b00..36082690bd 100644
 --- a/src/field/event/event_map_change.c
 +++ b/src/field/event/event_map_change.c
-@@ -1317,11 +1317,16 @@ GameEvent *EventMapChangeDig_Create(GameSystem *gsys) {
+@@ -1317,12 +1317,22 @@ GameEvent *EventMapChangeDig_Create(GameSystem *gsys) {
  
  GameEvent *EventMapChangeTeleport_Create(GameSystem *gsys) {
      u16 returnLocation = GetReturnLocationIdx(GSYS_GetGameData(gsys));
@@ -307,12 +307,18 @@ index fd8b298b00..9d54c7bd3e 100644
  
      InitMapChangeEvent(work, gsys);
 -    LoadZoneSpawnInfoCheckRail(&work->spawn, GetRespawnZoneMainZone(returnLocation));
++    bool past = vol3_is_bw1_era();
 +    vol3_travel_to_era(gsys, zone);
 +    LoadZoneSpawnInfoCheckRail(&work->spawn, zone);
      work->spawn.changeType = ZONE_SPAWN_CHANGE_TYPE_POSITION;
++    if (past != vol3_is_bw1_era()) {
++        /* The remembered exit is in the time just left */
++        GameData_SetEscapeRopeZone(work->gameData, &work->spawn);
++    }
      work->departureTransitionType = WARP_TRANSITION_NONE;
      return event;
-@@ -1540,6 +1545,8 @@ void FieldMapControl_LoadBlackoutZone(GameSystem *gsys) {
+ }
+@@ -1540,6 +1550,8 @@ void FieldMapControl_LoadBlackoutZone(GameSystem *gsys) {
      ZoneSpawnInfo escapeRopeSpawn;
  
      SetupTeleportZoneChange(GetReturnLocationIdx(gameData), &spawn);
@@ -420,7 +426,7 @@ index 80736459fe..e05bcd6bf9 100644
      return core->sex;
  }
 diff --git a/src/field/script/script_command_work.c b/src/field/script/script_command_work.c
-index 73d9dccc3f..c6dbe35525 100644
+index 0da8c19633..8e29c92537 100644
 --- a/src/field/script/script_command_work.c
 +++ b/src/field/script/script_command_work.c
 @@ -1,6 +1,8 @@
@@ -432,23 +438,18 @@ index 73d9dccc3f..c6dbe35525 100644
  #include "constants/script_text_banks.h"
  #include "field/actor/actor.h"
  #include "field/actor/actor_action_command.h"
-@@ -268,6 +270,15 @@ void AddItemToListMenu(FieldScriptEnv *env, u32 messageId, u32 descriptionId, u3
- #if defined(SDK_PORT_3DS)
-     if (ScriptWork_GetSCRID(FieldScriptEnv_GetScriptWork(env)) == BB2_SELECT_QUICK_MENU_SCRID &&
-         messageId == BB2_SELECT_CLOSE_MSG_ID && value == BB2_SELECT_CLOSE_VALUE) {
-+        if (vol3_can_switch_trainer()) {
-+            u16 target_name[8];
-+            vol3_campaign_get_protagonist_name_u16(!vol3_playing_hilbert(), target_name);
-+            bb2_select_load_ascii(expanded, "Play as ");
-+            for (u32 k = 0u; k < 8u && target_name[k] != 0xFFFFu && target_name[k] != 0u; ++k) {
-+                GFL_StringBufAppend(expanded, target_name[k]);
-+            }
-+            AppendListMenuOption(menu->options, expanded, VOL3_SWITCH_TRAINER, env->heapId);
-+        }
-         int autoFastFwd = NitroPort_Option(NITRO_OPT_AUTO_FAST_FORWARD) != 0;
+@@ -272,6 +274,10 @@ void AddItemToListMenu(FieldScriptEnv *env, u32 messageId, u32 descriptionId, u3
          bb2_select_load_ascii(expanded,
                                autoFastFwd ? "Auto FF: ON" : "Auto FF: OFF");
-@@ -364,6 +375,11 @@ BOOL FieldScriptEnv_UpdateListMenu(FieldScriptEnv *env) {
+         AppendListMenuOption(menu->options, expanded, BB2_SELECT_OPT_AUTO_FAST_FORWARD, env->heapId);
++        if (vol3_can_switch_trainer()) {
++            bb2_select_load_ascii(expanded, "Switch Trainer");
++            AppendListMenuOption(menu->options, expanded, VOL3_SWITCH_TRAINER, env->heapId);
++        }
+     }
+ #endif
+     if (descriptionId != LIST_MENU_DESCRIPTION_NONE) {
+@@ -370,6 +376,11 @@ BOOL FieldScriptEnv_UpdateListMenu(FieldScriptEnv *env) {
          return FALSE;
      }
  #if defined(SDK_PORT_3DS)

@@ -17,10 +17,22 @@ extern "C" {
 #endif
 
 #define VOL3_GHETSIS_GIANT_CHASM_TRAINER_ID 345u
+#define VOL3_TRAINER_GIOVANNI_SILPH 1178u
 #define VOL3_GIANT_CHASM_CAVE_ZONE_ID       604u
 #define VOL3_GIANT_CHASM_STORY_WORK_ID      0x4072u
 #define VOL3_ASPERTIA_HOUSE_ZONE_ID         428u
 #define VOL3_ILEX_FOREST_ZONE_ID            1120u
+/* Kanto, added after Johto's zones by tools/vol3/kanto.py (CELL_START and PLANT_ENTRY) */
+#define VOL3_VIRIDIAN_GYM_ZONE_ID           1268u
+#define VOL3_POWER_PLANT_CELLS_ZONE_ID      1269u
+#define VOL3_POWER_PLANT_HALL_ZONE_ID       1270u
+#define VOL3_ESCAPE_START_X                 3
+#define VOL3_ESCAPE_START_Z                 5
+#define VOL3_JOIN_X                         12
+#define VOL3_JOIN_Z                         18
+/* Below N and Ghetsis, in a column the dragon does not block (tools/vol3/build_vol3_pak.py: CODE_LANDINGS) */
+#define VOL3_RETURN1_X                      17
+#define VOL3_RETURN1_Z                      27
 
 /* Pure host-testable Giant Chasm Fracture, Return #1/#2 & Story Action core. */
 typedef bool (*Vol3Vault2IsOccupiedFn)(const uint8_t box_mon_136[VOL3_BOX_MON_RAW_BYTES], void *ctx);
@@ -69,12 +81,7 @@ bool vol3_fracture_apply_return_from_act1_core(
     bool *out_need_clear_live_roster,
     bool *out_need_aspertia_spawn);
 
-bool vol3_fracture_count_vault2_mons_core(
-    const Vol3Vault2Layout *layout,
-    Vol3Vault2IsOccupiedFn is_occupied,
-    void *ctx,
-    uint16_t *out_mon_count);
-
+/* `insert_mon` returns false once the boxes are full: the vault then stays active for another visit. */
 bool vol3_fracture_restore_vault2_core(
     const Vol3Vault2Layout *layout,
     void *live_dex_buf,

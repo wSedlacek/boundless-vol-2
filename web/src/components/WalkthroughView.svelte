@@ -100,7 +100,7 @@
         ? 'vol3.act1Continue'
         : page === 'ch-9'
           ? 'vol3.act2Continue'
-          : page === 'v3-a3-9'
+          : page === 'v3-a3-10'
             ? 'vol3.act3Continue'
             : page === 'boss-red'
               ? 'vol3.postgameContinue'

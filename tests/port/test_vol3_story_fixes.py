@@ -65,6 +65,9 @@ from tools.vol3.story_act3_expansion import (
     ROUTE_42_GATE_ENT,
     ROUTE_42_GATE_SCR,
     ROUTE_42_GATE_TXT,
+    RUINS_EAST_GATE_ENT,
+    RUINS_EAST_GATE_SCR,
+    RUINS_EAST_GATE_TXT,
     SKYARROW_GATE_ENT,
     SKYARROW_GATE_INIT,
     SKYARROW_GATE_SCR,
@@ -89,10 +92,13 @@ from tools.vol3.story_johto_siege import (
     ILEX_GATE_N_SCR,
     ILEX_GATE_N_TXT,
     OP_TRAINER_BATTLE,
-    VOL3_FLAG_ILEX_SIEGE_CLEARED,
     patch_s3_08a_ilex_siege_gate,
 )
 from tools.vol3.story_scripts import (
+    CHAPTER_KIDNAPPED,
+    CHAPTER_SIEGE,
+    CHAPTER_START,
+    VOL3_WORK_ACT3_CHAPTER,
     BW1_MISTRALTON_TXT,
     BW1_NIMBASA_FERRIS_TXT,
     BW2_ASPERTIA_GYM_MSG11_OFF,
@@ -157,11 +163,11 @@ def _make_synthetic_aspertia_gym() -> bytes:
 
 class TestAct3ExpansionFixes(unittest.TestCase):
     def test_story_trainer_ids_relocated_out_of_legacy_boss_bank(self):
-        self.assertEqual(TRAINER_PINWHEEL_PLASMA, 1330)
-        self.assertEqual(TRAINER_AZALEA_DEFECTOR, 1331)
-        self.assertEqual(TRAINER_ICE_PATH_VETERAN, 1332)
+        self.assertEqual(TRAINER_PINWHEEL_PLASMA, 1220)
+        self.assertEqual(TRAINER_AZALEA_DEFECTOR, 1222)
+        self.assertEqual(TRAINER_ICE_PATH_VETERAN, 1224)
         for tid in (TRAINER_PINWHEEL_PLASMA, TRAINER_AZALEA_DEFECTOR, TRAINER_ICE_PATH_VETERAN):
-            self.assertNotIn(tid, range(1272, 1330))
+            self.assertLess(tid, 1272)
 
         vol2_scripts = [b""] * 1800
         vol2_texts = [b""] * 950
@@ -179,12 +185,12 @@ class TestAct3ExpansionFixes(unittest.TestCase):
         r_az = patch_azalea_plasma_rocket_handoff(vol2_scripts, vol2_texts, vol2_entities)
         r_ip = patch_ice_path_colress_ambush(vol2_scripts, vol2_texts, vol2_entities)
 
-        self.assertEqual(r_pw["trainer_id"], 1330)
-        self.assertEqual(r_az["trainer_id"], 1331)
-        self.assertEqual(r_ip["trainer_id"], 1332)
-        self.assertIn(struct.pack("<HH", OP_TRAINER_BATTLE, 1330), vol2_scripts[PINWHEEL_OUTER_SCR])
-        self.assertIn(struct.pack("<HH", OP_TRAINER_BATTLE, 1331), vol2_scripts[AZALEA_SCR])
-        self.assertIn(struct.pack("<HH", OP_TRAINER_BATTLE, 1332), vol2_scripts[ICE_PATH_SCR])
+        self.assertEqual(r_pw["trainer_id"], 1220)
+        self.assertEqual(r_az["trainer_id"], 1222)
+        self.assertEqual(r_ip["trainer_id"], 1224)
+        self.assertIn(struct.pack("<HH", OP_TRAINER_BATTLE, 1220), vol2_scripts[PINWHEEL_OUTER_SCR])
+        self.assertIn(struct.pack("<HH", OP_TRAINER_BATTLE, 1222), vol2_scripts[AZALEA_SCR])
+        self.assertIn(struct.pack("<HH", OP_TRAINER_BATTLE, 1224), vol2_scripts[ICE_PATH_SCR])
 
     def test_mainland_first_johto_gates_and_olivine_plaza_n_trigger(self):
         vol2_scripts = [b""] * 1800
@@ -193,6 +199,7 @@ class TestAct3ExpansionFixes(unittest.TestCase):
         for sid, tid, eid in (
             (ROUTE_39_SCR, ROUTE_39_TXT, None),
             (VIOLET_WEST_GATE_SCR, VIOLET_WEST_GATE_TXT, VIOLET_WEST_GATE_ENT),
+            (RUINS_EAST_GATE_SCR, RUINS_EAST_GATE_TXT, RUINS_EAST_GATE_ENT),
             (ROUTE_35_GATE_SCR, ROUTE_35_GATE_TXT, ROUTE_35_GATE_ENT),
             (ROUTE_32_SCR, ROUTE_32_TXT, ROUTE_32_ENT),
             (UNION_CAVE_1F_SCR, UNION_CAVE_1F_TXT, UNION_CAVE_1F_ENT),
@@ -234,6 +241,8 @@ class TestAct3ExpansionFixes(unittest.TestCase):
         vw_info = report["violet_west_gate_ecruteak_to_violet"]
         for req in (VOL3_FLAG_N_SEEN_BT, FLAG_BADGE_FOG, FLAG_BADGE_STORM, FLAG_BADGE_MINERAL):
             self.assertIn(hex(req), vw_info["required_flags"])
+        # The Ruins of Alph are the other road from Route 36 to Violet
+        self.assertEqual(report["ruins_of_alph_east_gate_to_violet"]["required_flags"], vw_info["required_flags"])
         vw_pc = entry_offset(vol2_scripts[VIOLET_WEST_GATE_SCR], vw_info["entry"] - 1)
         vw_all = {
             VOL3_FLAG_N_SEEN_BT: 1,
@@ -328,7 +337,7 @@ class TestAct3ExpansionFixes(unittest.TestCase):
             {STAGE_ACT3_JOHTO, STAGE_ACT3_HILBERT_FOUND, STAGE_ACT3_RETURN1_CLEARED},
         )
 
-        # 6. S3-04B (Olivine City Plaza N check-in) triggers on Mineral Badge (0x3F67), NOT Storm Badge alone
+        # 6. S3-05B (Olivine City Plaza N check-in) triggers on Mineral Badge (0x3F67), NOT Storm Badge alone
         vol2_scripts[OLIVINE_SCR] = _simple_script(24)
         vol2_texts[OLIVINE_TXT] = _make_text_bank([f"O{i}" for i in range(10)])
         vol2_entities[OLIVINE_ENT] = _make_entity([0, 1])
@@ -442,7 +451,7 @@ class TestCasteliaFerryAndDragonsDenFixes(unittest.TestCase):
             self.assertEqual(res["flags"][FLAG_HIDE_CASTELIA_N], 1, f"N must be hidden in stage {stage}")
             self.assertEqual(res["flags"][FLAG_HIDE_CASTELIA_ATTENDANT], 0, f"Attendant must show in stage {stage}")
 
-    def test_dragons_den_wait_r2_rosa_no_fallthrough_and_black_fade_in(self):
+    def test_dragons_den_wait_r2_rosa_no_fallthrough(self):
         scr, txt, ent = _make_synthetic_dragons_den()
         p_scr, _p_txt, _p_ent, info = patch_dragons_den_hilbert_reunion(scr, txt, ent)
         pc = entry_offset(p_scr, 6)
@@ -456,11 +465,7 @@ class TestCasteliaFerryAndDragonsDenFixes(unittest.TestCase):
                 VOL3_WORK_PLAYING_HILBERT: 1,
             },
         )
-        self.assertEqual(r5_h["shown_msgs"], [info["appended_msgs"][7]])
-
-        # Fade-in after hiding Hilbert must use FadeInBlackQ (0x01A3), NOT FadeInWhiteQ (0x01A5)
-        self.assertIn(struct.pack("<HH", 0x01A3, 0x01A7), p_scr)
-        self.assertNotIn(struct.pack("<HH", 0x01A5, 0x01A7), p_scr)
+        self.assertEqual(r5_h["shown_msgs"], [info["appended_msgs"][12]])
 
 
 class TestIlexShrineAndParadoxAndSiegeFixes(unittest.TestCase):
@@ -539,7 +544,7 @@ class TestIlexShrineAndParadoxAndSiegeFixes(unittest.TestCase):
         with self.assertRaises(ValueError):
             patch_olivine_harbor_clue(bytes(bad), txt)
 
-    def test_ilex_siege_gates_route34_south_gate_during_stage4(self):
+    def test_ilex_siege_gates_route34_south_gate_during_the_siege(self):
         vol2_scripts = [b""] * 1600
         vol2_texts = [b""] * 900
         vol2_entities = [b""] * 800
@@ -556,25 +561,16 @@ class TestIlexShrineAndParadoxAndSiegeFixes(unittest.TestCase):
         self.assertIsNotNone(info["north_gate_entry"])
         gate_pc = entry_offset(vol2_scripts[ILEX_GATE_N_SCR], info["north_gate_entry"] - 1)
 
-        # Stage 4 uncleared -> blocks northern approach & pushes player UP
-        blocked = _run_mini_vm(
-            vol2_scripts[ILEX_GATE_N_SCR],
-            gate_pc,
-            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND},
-            flags={VOL3_FLAG_ILEX_SIEGE_CLEARED: 0},
-        )
+        # During the siege it blocks the northern approach & pushes the player UP
+        blocked = _run_mini_vm(vol2_scripts[ILEX_GATE_N_SCR], gate_pc, works={VOL3_WORK_ACT3_CHAPTER: CHAPTER_SIEGE})
         self.assertEqual(len(blocked["shown_msgs"]), 1)
         self.assertEqual(len(blocked["movements"]), 1)
 
-        # Stage 4 cleared -> allowed
-        cleared = _run_mini_vm(
-            vol2_scripts[ILEX_GATE_N_SCR],
-            gate_pc,
-            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND},
-            flags={VOL3_FLAG_ILEX_SIEGE_CLEARED: 1},
-        )
-        self.assertEqual(cleared["shown_msgs"], [])
-        self.assertEqual(cleared["movements"], [])
+        # Before and after it the gate is open
+        for chapter in (CHAPTER_START, CHAPTER_KIDNAPPED):
+            cleared = _run_mini_vm(vol2_scripts[ILEX_GATE_N_SCR], gate_pc, works={VOL3_WORK_ACT3_CHAPTER: chapter})
+            self.assertEqual(cleared["shown_msgs"], [])
+            self.assertEqual(cleared["movements"], [])
 
     def test_story_bible_catches_bracketed_speaker_prefix_in_narration(self):
         self.assertIsNotNone(SPEAKER_PREFIX_RE.search("[HILBERT]'s Mom: Welcome home!"))

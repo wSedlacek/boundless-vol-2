@@ -27,5 +27,11 @@
     "preserved_elements": [
       "Existing BW2 pier sailors and ferry warp"
     ]
-  }
+  },
+  "stays": [
+    {
+      "line": "CASTELIA_PIER_N_TEXT",
+      "why": "N waits beside the ship until Rosa boards."
+    }
+  ]
 }

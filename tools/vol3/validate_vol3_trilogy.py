@@ -28,7 +28,7 @@ if str(ROOT) not in sys.path:
 VOL3_DATA = ROOT / "data" / "vol3"
 VOL3_SRC = ROOT / "compat" / "boundless-vol3" / "src"
 
-from tools.vol2.team_design import challenge_roster  # noqa: E402
+from tools.vol2.team_design import challenge_roster, odd_double, odd_doubles  # noqa: E402
 from tools.vol3 import build_dex_manifest, team_laws, wild_laws  # noqa: E402
 from tools.vol3.teams import campaign_trainers  # noqa: E402
 from tools.vol2.vol2_lib import (  # noqa: E402
@@ -688,6 +688,18 @@ def validate_all() -> list[str]:
                 known_stones=all_known_stones,
                 errors=errors,
             )
+
+    # Law 19b: a Double Battle needs an even number of opposing Pokémon in every mode
+    errors.extend(f"[Law 19b Even Doubles] {issue}" for issue in odd_doubles(campaign_trainers()))
+    curated = {int(e["id"]): e for sec in ("gym_leaders", "rivals", "story_bosses") for e in (opt_a or {}).get(sec, [])}
+    for tid, entry in curated.items():
+        partner = curated.get(entry.get("paired_with"))
+        if "paired_with" in entry and (partner is None or partner.get("paired_with") != tid):
+            errors.append(f"Act III tr_{tid} ({entry['name']}) has no matching paired_with partner")
+        for party in ("pokemon", "challenge_pokemon"):
+            sides = [{"battle_format": entry.get("battle_format"), "pokemon": e.get(party) or e["pokemon"]} for e in (entry, partner) if e]
+            if odd_double(*sides):
+                errors.append(f"[Law 19b Even Doubles] Act III tr_{tid} ({entry['name']}) has an odd {party} total")
 
     # Act III curated bosses (Gyms, Rivals, Story Bosses): Laws 14, 15a, 15b, 3e, 16
     if opt_a:

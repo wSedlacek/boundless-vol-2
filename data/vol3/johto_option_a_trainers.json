@@ -2167,7 +2167,8 @@
       ]
     },
     {
-      "id": 1330,
+      "id": 1220,
+      "reuses_retired_slot": true,
       "gym_order": 0,
       "cap": 18,
       "is_boss": false,
@@ -2209,7 +2210,8 @@
       ]
     },
     {
-      "id": 1331,
+      "id": 1222,
+      "reuses_retired_slot": true,
       "gym_order": 5,
       "cap": 44,
       "is_boss": false,
@@ -2264,7 +2266,89 @@
       ]
     },
     {
-      "id": 1332,
+      "id": 1225,
+      "reuses_retired_slot": true,
+      "gym_order": 5,
+      "cap": 44,
+      "name": "Silver (Ilex Forest)",
+      "trainer_name": "Silver",
+      "trainer_class": 260,
+      "location": "Ilex Forest Shrine",
+      "zone_id": 1120,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 210,
+      "pokemon": [
+        {
+          "species": "Sneasel",
+          "level": 41,
+          "ability": "Technician",
+          "ability_slot": 1,
+          "item": "Never-Melt Ice",
+          "moves": [
+            "Ice Shard",
+            "Knock Off",
+            "Low Kick",
+            "Taunt"
+          ]
+        },
+        {
+          "species": "Golbat",
+          "level": 41,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Air Cutter",
+            "Poison Fang",
+            "U-turn",
+            "Confuse Ray"
+          ]
+        },
+        {
+          "species": "Magneton",
+          "level": 41,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "item": "Magnet",
+          "moves": [
+            "Discharge",
+            "Flash Cannon",
+            "Tri Attack",
+            "Thunder Wave"
+          ]
+        },
+        {
+          "species": "Kadabra",
+          "level": 42,
+          "ability": "Magic Guard",
+          "ability_slot": 1,
+          "item": "TwistedSpoon",
+          "moves": [
+            "Psychic",
+            "Shock Wave",
+            "Recover",
+            "Reflect"
+          ]
+        },
+        {
+          "species": "Feraligatr",
+          "level": 43,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "item": "Feraligite",
+          "moves": [
+            "Waterfall",
+            "Return",
+            "Crunch",
+            "Agility"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1224,
+      "reuses_retired_slot": true,
       "gym_order": 8,
       "cap": 59,
       "is_boss": false,
@@ -2315,6 +2399,1784 @@
           ],
           "level": 56,
           "ability_slot": 1
+        }
+      ]
+    },
+    {
+      "id": 1214,
+      "reuses_retired_slot": true,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Kimono Girl Zuki",
+      "trainer_name": "Zuki",
+      "trainer_class": 37,
+      "location": "Ecruteak Dance Theater",
+      "zone_id": 1100,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "pokemon": [
+        {
+          "species": "Mismagius",
+          "level": 57,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Spell Tag",
+          "moves": [
+            "Shadow Ball",
+            "Dazzling Gleam",
+            "Mystical Fire",
+            "Will-O-Wisp"
+          ]
+        },
+        {
+          "species": "Ninetales",
+          "level": 58,
+          "ability": "Drought",
+          "ability_slot": 2,
+          "item": "Heat Rock",
+          "moves": [
+            "Flamethrower",
+            "Energy Ball",
+            "Extrasensory",
+            "Nasty Plot"
+          ]
+        },
+        {
+          "species": "Umbreon",
+          "level": 59,
+          "ability": "Synchronize",
+          "ability_slot": 2,
+          "item": "Leftovers",
+          "moves": [
+            "Foul Play",
+            "Moonlight",
+            "Toxic",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1215,
+      "reuses_retired_slot": true,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Kimono Girl Naoko",
+      "trainer_name": "Naoko",
+      "trainer_class": 37,
+      "location": "Ecruteak Dance Theater",
+      "zone_id": 1100,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "pokemon": [
+        {
+          "species": "Xatu",
+          "level": 57,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "item": "Colbur Berry",
+          "moves": [
+            "Psychic",
+            "Heat Wave",
+            "Roost",
+            "Thunder Wave"
+          ]
+        },
+        {
+          "species": "Lopunny",
+          "level": 58,
+          "ability": "Limber",
+          "ability_slot": 3,
+          "item": "Silk Scarf",
+          "moves": [
+            "Return",
+            "Jump Kick",
+            "Fake Out",
+            "Ice Punch"
+          ]
+        },
+        {
+          "species": "Espeon",
+          "level": 59,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "item": "Twisted Spoon",
+          "moves": [
+            "Psychic",
+            "Shadow Ball",
+            "Dazzling Gleam",
+            "Calm Mind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1216,
+      "reuses_retired_slot": true,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Kimono Girl Miki",
+      "trainer_name": "Miki",
+      "trainer_class": 37,
+      "location": "Ecruteak Dance Theater",
+      "zone_id": 1100,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "pokemon": [
+        {
+          "species": "Bellossom",
+          "level": 57,
+          "ability": "Dancer",
+          "ability_slot": 2,
+          "item": "Big Root",
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Moonblast",
+            "Sleep Powder"
+          ]
+        },
+        {
+          "species": "Ambipom",
+          "level": 58,
+          "ability": "Technician",
+          "ability_slot": 1,
+          "item": "Silk Scarf",
+          "moves": [
+            "Fake Out",
+            "Return",
+            "Low Kick",
+            "U-turn"
+          ]
+        },
+        {
+          "species": "Flareon",
+          "level": 59,
+          "ability": "Guts",
+          "ability_slot": 3,
+          "item": "Toxic Orb",
+          "moves": [
+            "Flare Blitz",
+            "Superpower",
+            "Double-Edge",
+            "Facade"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1217,
+      "reuses_retired_slot": true,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Kimono Girl Sayo",
+      "trainer_name": "Sayo",
+      "trainer_class": 37,
+      "location": "Ecruteak Dance Theater",
+      "zone_id": 1100,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "pokemon": [
+        {
+          "species": "Jynx",
+          "level": 57,
+          "ability": "Dry Skin",
+          "ability_slot": 1,
+          "item": "Never-Melt Ice",
+          "moves": [
+            "Ice Beam",
+            "Psychic",
+            "Lovely Kiss",
+            "Focus Blast"
+          ]
+        },
+        {
+          "species": "Milotic",
+          "level": 58,
+          "ability": "Marvel Scale",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Recover",
+            "Dragon Pulse"
+          ]
+        },
+        {
+          "species": "Jolteon",
+          "level": 59,
+          "ability": "Volt Absorb",
+          "ability_slot": 1,
+          "item": "Magnet",
+          "moves": [
+            "Thunderbolt",
+            "Shadow Ball",
+            "Volt Switch",
+            "Signal Beam"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1218,
+      "reuses_retired_slot": true,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Kimono Girl Kuni",
+      "trainer_name": "Kuni",
+      "trainer_class": 37,
+      "location": "Ecruteak Dance Theater",
+      "zone_id": 1100,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "pokemon": [
+        {
+          "species": "Ludicolo",
+          "level": 57,
+          "ability": "Dancer",
+          "ability_slot": 3,
+          "item": "Mystic Water",
+          "moves": [
+            "Giga Drain",
+            "Hydro Pump",
+            "Ice Beam",
+            "Fake Out"
+          ]
+        },
+        {
+          "species": "Medicham",
+          "level": 58,
+          "ability": "Pure Power",
+          "ability_slot": 1,
+          "item": "Expert Belt",
+          "moves": [
+            "Jump Kick",
+            "Zen Headbutt",
+            "Ice Punch",
+            "Bullet Punch"
+          ]
+        },
+        {
+          "species": "Vaporeon",
+          "level": 60,
+          "ability": "Water Absorb",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Wish",
+            "Protect"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1219,
+      "reuses_retired_slot": true,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Bell Tower Rocket Grunt",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Bell Tower Roof",
+      "zone_id": 1216,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "pokemon": [
+        {
+          "species": "Muk",
+          "level": 57,
+          "ability": "Poison Touch",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Gunk Shot",
+            "Ice Punch",
+            "Shadow Sneak",
+            "Protect"
+          ]
+        },
+        {
+          "species": "Magnezone",
+          "level": 58,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "item": "Magnet",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Volt Switch",
+            "Thunder Wave"
+          ]
+        },
+        {
+          "species": "Honchkrow",
+          "level": 59,
+          "ability": "Moxie",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Brave Bird",
+            "Sucker Punch",
+            "Superpower",
+            "Roost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1168,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Route 45 Rocket Patrol",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Route 45",
+      "zone_id": 1168,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Golbat",
+          "level": 57,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Cross Poison",
+            "Brave Bird",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Sandslash",
+          "level": 57,
+          "ability": "Tough Claws",
+          "ability_slot": 2,
+          "item": "Soft Sand",
+          "moves": [
+            "Earthquake",
+            "Rock Slide",
+            "X-Scissor",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Skuntank",
+          "level": 58,
+          "ability": "Aftermath",
+          "ability_slot": 2,
+          "item": "Black Glasses",
+          "moves": [
+            "Crunch",
+            "Poison Jab",
+            "Sucker Punch",
+            "Fire Blast"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1169,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Route 29 Rocket Patrol",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Route 29",
+      "zone_id": 1027,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Electrode",
+          "level": 57,
+          "ability": "Soundproof",
+          "ability_slot": 3,
+          "item": "Magnet",
+          "moves": [
+            "Thunderbolt",
+            "Volt Switch",
+            "Foul Play",
+            "Explosion"
+          ]
+        },
+        {
+          "species": "Arbok",
+          "level": 58,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Gunk Shot",
+            "Crunch",
+            "Aqua Tail",
+            "Coil"
+          ]
+        },
+        {
+          "species": "Golem",
+          "level": 58,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "item": "Hard Stone",
+          "moves": [
+            "Stone Edge",
+            "Earthquake",
+            "Sucker Punch",
+            "Fire Punch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1170,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": true,
+      "name": "Shadow Triad (New Bark Town)",
+      "trainer_name": "Shadow",
+      "trainer_class": 192,
+      "location": "New Bark Town",
+      "zone_id": 1185,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 240,
+      "money": 30,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Accelgor",
+          "level": 58,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "item": "Focus Sash",
+          "moves": [
+            "Bug Buzz",
+            "Focus Blast",
+            "Spikes",
+            "U-turn"
+          ]
+        },
+        {
+          "species": "Absol",
+          "level": 59,
+          "ability": "Super Luck",
+          "ability_slot": 2,
+          "item": "Scope Lens",
+          "moves": [
+            "Night Slash",
+            "Psycho Cut",
+            "Sucker Punch",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Gallade",
+          "level": 59,
+          "ability": "Sharpness",
+          "ability_slot": 1,
+          "item": "Expert Belt",
+          "moves": [
+            "Close Combat",
+            "Psycho Cut",
+            "Stone Edge",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Bisharp",
+          "level": 60,
+          "ability": "Defiant",
+          "ability_slot": 1,
+          "item": "Black Glasses",
+          "moves": [
+            "Iron Head",
+            "Sucker Punch",
+            "Low Kick",
+            "Swords Dance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1171,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Tohjo Falls Rocket Grunt",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Tohjo Falls",
+      "zone_id": 1218,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Qwilfish",
+          "level": 58,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Mystic Water",
+          "moves": [
+            "Waterfall",
+            "Poison Jab",
+            "Spikes",
+            "Toxic Spikes"
+          ]
+        },
+        {
+          "species": "Lanturn",
+          "level": 58,
+          "ability": "Volt Absorb",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Scald",
+            "Thunderbolt",
+            "Ice Beam",
+            "Volt Switch"
+          ]
+        },
+        {
+          "species": "Crobat",
+          "level": 59,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "U-turn",
+            "Roost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1172,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Reception Gate Rocket Driver",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Kanto Reception Gate",
+      "zone_id": 1206,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Magneton",
+          "level": 58,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "item": "Eviolite",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Volt Switch",
+            "Thunder Wave"
+          ]
+        },
+        {
+          "species": "Drapion",
+          "level": 59,
+          "ability": "Battle Armor",
+          "ability_slot": 3,
+          "item": "Black Sludge",
+          "moves": [
+            "Crunch",
+            "Poison Jab",
+            "Earthquake",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Electivire",
+          "level": 59,
+          "ability": "Motor Drive",
+          "ability_slot": 2,
+          "item": "Expert Belt",
+          "moves": [
+            "Wild Charge",
+            "Cross Chop",
+            "Ice Punch",
+            "Earthquake"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1173,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Power Plant Rocket Guard",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Kanto Power Plant",
+      "zone_id": 1270,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Weezing",
+          "level": 58,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Sludge Bomb",
+            "Fire Blast",
+            "Will-O-Wisp",
+            "Pain Split"
+          ]
+        },
+        {
+          "species": "Ampharos",
+          "level": 59,
+          "ability": "Static",
+          "ability_slot": 3,
+          "item": "Leftovers",
+          "moves": [
+            "Thunderbolt",
+            "Power Gem",
+            "Focus Blast",
+            "Volt Switch"
+          ]
+        },
+        {
+          "species": "Tyranitar",
+          "level": 60,
+          "ability": "Sand Stream",
+          "ability_slot": 1,
+          "item": "Smooth Rock",
+          "moves": [
+            "Stone Edge",
+            "Crunch",
+            "Earthquake",
+            "Ice Punch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1174,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Power Plant Cell Guard",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Power Plant Guard Room",
+      "zone_id": 1269,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Raticate",
+          "level": 56,
+          "ability": "Guts",
+          "ability_slot": 1,
+          "item": "Flame Orb",
+          "moves": [
+            "Facade",
+            "Crunch",
+            "U-turn",
+            "Sucker Punch"
+          ]
+        },
+        {
+          "species": "Golbat",
+          "level": 57,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Eviolite",
+          "moves": [
+            "Cross Poison",
+            "Brave Bird",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Weezing",
+          "level": 58,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Sludge Bomb",
+            "Fire Blast",
+            "Will-O-Wisp",
+            "Pain Split"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1175,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": true,
+      "name": "Shadow Triad (Power Plant)",
+      "trainer_name": "Shadow",
+      "trainer_class": 192,
+      "location": "Power Plant Guard Room",
+      "zone_id": 1269,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 240,
+      "money": 30,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Accelgor",
+          "level": 58,
+          "ability": "Unburden",
+          "ability_slot": 1,
+          "item": "Focus Sash",
+          "moves": [
+            "Bug Buzz",
+            "Focus Blast",
+            "Spikes",
+            "U-turn"
+          ]
+        },
+        {
+          "species": "Banette",
+          "level": 58,
+          "ability": "Cursed Body",
+          "ability_slot": 1,
+          "item": "Spell Tag",
+          "moves": [
+            "Shadow Claw",
+            "Sucker Punch",
+            "Knock Off",
+            "Will-O-Wisp"
+          ]
+        },
+        {
+          "species": "Absol",
+          "level": 59,
+          "ability": "Super Luck",
+          "ability_slot": 2,
+          "item": "Scope Lens",
+          "moves": [
+            "Night Slash",
+            "Psycho Cut",
+            "Sucker Punch",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Bisharp",
+          "level": 60,
+          "ability": "Defiant",
+          "ability_slot": 1,
+          "item": "Black Glasses",
+          "moves": [
+            "Iron Head",
+            "Sucker Punch",
+            "Low Kick",
+            "Swords Dance"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1176,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": true,
+      "name": "Executive Proton (Power Plant)",
+      "trainer_name": "Proton",
+      "trainer_class": 437,
+      "location": "Kanto Power Plant",
+      "zone_id": 1270,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 245,
+      "money": 35,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Weezing",
+          "level": 59,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Sludge Bomb",
+            "Fire Blast",
+            "Will-O-Wisp",
+            "Pain Split"
+          ]
+        },
+        {
+          "species": "Houndoom",
+          "level": 60,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "item": "Charcoal",
+          "moves": [
+            "Fire Blast",
+            "Dark Pulse",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ]
+        },
+        {
+          "species": "Rotom",
+          "level": 60,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Thunderbolt",
+            "Shadow Ball",
+            "Volt Switch",
+            "Will-O-Wisp"
+          ]
+        },
+        {
+          "species": "Overqwil",
+          "level": 60,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Mystic Water",
+          "moves": [
+            "Barb Barrage",
+            "Crunch",
+            "Waterfall",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Crobat",
+          "level": 61,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Aerodactyl",
+          "level": 61,
+          "ability": "Rock Head",
+          "ability_slot": 1,
+          "item": "Rock Gem",
+          "moves": [
+            "Head Smash",
+            "Aqua Tail",
+            "Earthquake",
+            "Roost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1177,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": false,
+      "name": "Silph Co. Rocket Grunt",
+      "trainer_name": "Grunt",
+      "trainer_class": 419,
+      "location": "Silph Co. 11F",
+      "zone_id": 1271,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 230,
+      "money": 20,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Porygon2",
+          "level": 59,
+          "ability": "Download",
+          "ability_slot": 2,
+          "item": "Eviolite",
+          "moves": [
+            "Tri Attack",
+            "Ice Beam",
+            "Thunderbolt",
+            "Recover"
+          ]
+        },
+        {
+          "species": "Houndoom",
+          "level": 59,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "item": "Charcoal",
+          "moves": [
+            "Flamethrower",
+            "Dark Pulse",
+            "Sludge Bomb",
+            "Nasty Plot"
+          ]
+        },
+        {
+          "species": "Mamoswine",
+          "level": 60,
+          "ability": "Thick Fat",
+          "ability_slot": 1,
+          "item": "Never-Melt Ice",
+          "moves": [
+            "Earthquake",
+            "Icicle Crash",
+            "Ice Shard",
+            "Stone Edge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1178,
+      "paired_with": 1179,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": true,
+      "name": "Giovanni (Silph Co., today)",
+      "trainer_name": "Giovanni",
+      "trainer_class": 274,
+      "location": "Silph Co., three years ago",
+      "zone_id": 1272,
+      "battle_format": "Double",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "money": 50,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Honchkrow",
+          "level": 61,
+          "ability": "Moxie",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Brave Bird",
+            "Sucker Punch",
+            "Superpower",
+            "Heat Wave"
+          ]
+        },
+        {
+          "species": "Kangaskhan",
+          "level": 61,
+          "ability": "Scrappy",
+          "ability_slot": 1,
+          "item": "Kangaskhanite",
+          "moves": [
+            "Fake Out",
+            "Return",
+            "Drain Punch",
+            "Crunch"
+          ]
+        },
+        {
+          "species": "Rhyperior",
+          "level": 62,
+          "ability": "Solid Rock",
+          "ability_slot": 1,
+          "item": "Assault Vest",
+          "moves": [
+            "Stone Edge",
+            "Megahorn",
+            "Ice Punch",
+            "Fire Punch"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1179,
+      "paired_with": 1178,
+      "gym_order": 8,
+      "cap": 62,
+      "is_boss": true,
+      "name": "Giovanni (Silph Co., three years ago)",
+      "trainer_name": "Giovanni",
+      "trainer_class": 274,
+      "location": "Silph Co., three years ago",
+      "zone_id": 1272,
+      "battle_format": "Double",
+      "ai_flags": 7,
+      "default_ivs": 250,
+      "money": 50,
+      "reuses_retired_slot": true,
+      "pokemon": [
+        {
+          "species": "Persian",
+          "level": 61,
+          "ability": "Technician",
+          "ability_slot": 1,
+          "item": "Silk Scarf",
+          "moves": [
+            "Fake Out",
+            "Return",
+            "Icy Wind",
+            "Taunt"
+          ]
+        },
+        {
+          "species": "Nidoqueen",
+          "level": 61,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "item": "Life Orb",
+          "moves": [
+            "Earth Power",
+            "Sludge Bomb",
+            "Ice Beam",
+            "Thunderbolt"
+          ]
+        },
+        {
+          "species": "Nidoking",
+          "level": 62,
+          "ability": "Sheer Force",
+          "ability_slot": 1,
+          "item": "Expert Belt",
+          "moves": [
+            "Earth Power",
+            "Sludge Wave",
+            "Flamethrower",
+            "Thunderbolt"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1109,
+      "gym_order": 0,
+      "cap": 67,
+      "is_boss": true,
+      "name": "Brock (Viridian Gym)",
+      "trainer_name": "Brock",
+      "trainer_class": 120,
+      "location": "Viridian Gym (Postgame)",
+      "zone_id": 1268,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "money": 120,
+      "reuses_retired_slot": true,
+      "postgame": true,
+      "pokemon": [
+        {
+          "species": "Golem",
+          "level": 64,
+          "ability": "Sturdy",
+          "ability_slot": 3,
+          "item": "Leftovers",
+          "moves": [
+            "Stone Edge",
+            "Earthquake",
+            "Sucker Punch",
+            "Fire Punch"
+          ]
+        },
+        {
+          "species": "Sudowoodo",
+          "level": 64,
+          "ability": "Rock Head",
+          "ability_slot": 2,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Head Smash",
+            "Wood Hammer",
+            "Earthquake",
+            "Sucker Punch"
+          ]
+        },
+        {
+          "species": "Kabutops",
+          "level": 65,
+          "ability": "Sharpness",
+          "ability_slot": 2,
+          "item": "Mystic Water",
+          "moves": [
+            "Aqua Jet",
+            "Stone Edge",
+            "Night Slash",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Tyranitar",
+          "level": 66,
+          "ability": "Sand Stream",
+          "ability_slot": 1,
+          "item": "Smooth Rock",
+          "moves": [
+            "Stone Edge",
+            "Crunch",
+            "Earthquake",
+            "Ice Punch"
+          ]
+        },
+        {
+          "species": "Steelix",
+          "level": 67,
+          "ability": "Sturdy",
+          "ability_slot": 1,
+          "item": "Soft Sand",
+          "moves": [
+            "Iron Tail",
+            "Earthquake",
+            "Rock Slide",
+            "Stealth Rock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1110,
+      "gym_order": 0,
+      "cap": 67,
+      "is_boss": true,
+      "name": "Misty (Viridian Gym)",
+      "trainer_name": "Misty",
+      "trainer_class": 121,
+      "location": "Viridian Gym (Postgame)",
+      "zone_id": 1268,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "money": 120,
+      "reuses_retired_slot": true,
+      "postgame": true,
+      "pokemon": [
+        {
+          "species": "Politoed",
+          "level": 64,
+          "ability": "Drizzle",
+          "ability_slot": 1,
+          "item": "Damp Rock",
+          "moves": [
+            "Scald",
+            "Ice Beam",
+            "Focus Blast",
+            "Encore"
+          ]
+        },
+        {
+          "species": "Quagsire",
+          "level": 64,
+          "ability": "Unaware",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Waterfall",
+            "Earthquake",
+            "Recover",
+            "Toxic"
+          ]
+        },
+        {
+          "species": "Lapras",
+          "level": 65,
+          "ability": "Water Absorb",
+          "ability_slot": 1,
+          "item": "Never-Melt Ice",
+          "moves": [
+            "Surf",
+            "Freeze-Dry",
+            "Thunderbolt",
+            "Ice Shard"
+          ]
+        },
+        {
+          "species": "Gyarados",
+          "level": 66,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Expert Belt",
+          "moves": [
+            "Waterfall",
+            "Crunch",
+            "Ice Fang",
+            "Dragon Dance"
+          ]
+        },
+        {
+          "species": "Starmie",
+          "level": 67,
+          "ability": "Analytic",
+          "ability_slot": 2,
+          "item": "Life Orb",
+          "moves": [
+            "Hydro Pump",
+            "Psychic",
+            "Thunderbolt",
+            "Recover"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1111,
+      "gym_order": 0,
+      "cap": 67,
+      "is_boss": true,
+      "name": "Lt. Surge (Viridian Gym)",
+      "trainer_name": "Surge",
+      "trainer_class": 122,
+      "location": "Viridian Gym (Postgame)",
+      "zone_id": 1268,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "money": 120,
+      "reuses_retired_slot": true,
+      "postgame": true,
+      "pokemon": [
+        {
+          "species": "Electrode",
+          "level": 64,
+          "ability": "Galvanize",
+          "ability_slot": 2,
+          "item": "Focus Sash",
+          "moves": [
+            "Explosion",
+            "Thunderbolt",
+            "Foul Play",
+            "Volt Switch"
+          ]
+        },
+        {
+          "species": "Manectric",
+          "level": 65,
+          "ability": "Lightningrod",
+          "ability_slot": 1,
+          "item": "Magnet",
+          "moves": [
+            "Thunderbolt",
+            "Flamethrower",
+            "Overheat",
+            "Volt Switch"
+          ]
+        },
+        {
+          "species": "Magnezone",
+          "level": 65,
+          "ability": "Magnet Pull",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Thunderbolt",
+            "Flash Cannon",
+            "Volt Switch",
+            "Thunder Wave"
+          ]
+        },
+        {
+          "species": "Electivire",
+          "level": 66,
+          "ability": "Motor Drive",
+          "ability_slot": 2,
+          "item": "Expert Belt",
+          "moves": [
+            "Wild Charge",
+            "Cross Chop",
+            "Ice Punch",
+            "Earthquake"
+          ]
+        },
+        {
+          "species": "Raichu",
+          "level": 67,
+          "ability": "Galvanize",
+          "ability_slot": 3,
+          "item": "Life Orb",
+          "moves": [
+            "Fake Out",
+            "Wild Charge",
+            "Brick Break",
+            "ExtremeSpeed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1112,
+      "gym_order": 0,
+      "cap": 67,
+      "is_boss": true,
+      "name": "Erika (Viridian Gym)",
+      "trainer_name": "Erika",
+      "trainer_class": 123,
+      "location": "Viridian Gym (Postgame)",
+      "zone_id": 1268,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "money": 120,
+      "reuses_retired_slot": true,
+      "postgame": true,
+      "pokemon": [
+        {
+          "species": "Jumpluff",
+          "level": 64,
+          "ability": "Infiltrator",
+          "ability_slot": 2,
+          "item": "Flying Gem",
+          "moves": [
+            "Acrobatics",
+            "Seed Bomb",
+            "Sleep Powder",
+            "U-turn"
+          ]
+        },
+        {
+          "species": "Victreebel",
+          "level": 64,
+          "ability": "Chlorophyll",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Sludge Bomb",
+            "Giga Drain",
+            "Sucker Punch",
+            "Sleep Powder"
+          ]
+        },
+        {
+          "species": "Tangrowth",
+          "level": 65,
+          "ability": "Regenerator",
+          "ability_slot": 1,
+          "item": "Rocky Helmet",
+          "moves": [
+            "Power Whip",
+            "Earthquake",
+            "Knock Off",
+            "Leech Seed"
+          ]
+        },
+        {
+          "species": "Bellossom",
+          "level": 66,
+          "ability": "Chlorophyll",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Giga Drain",
+            "Moonblast",
+            "Sunny Day",
+            "Stun Spore"
+          ]
+        },
+        {
+          "species": "Vileplume",
+          "level": 67,
+          "ability": "Thick Fat",
+          "ability_slot": 3,
+          "item": "Big Root",
+          "moves": [
+            "Giga Drain",
+            "Sludge Bomb",
+            "Moonblast",
+            "Moonlight"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1146,
+      "gym_order": 0,
+      "cap": 67,
+      "is_boss": true,
+      "name": "Janine (Viridian Gym)",
+      "trainer_name": "Janine",
+      "trainer_class": 135,
+      "location": "Viridian Gym (Postgame)",
+      "zone_id": 1268,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "money": 120,
+      "reuses_retired_slot": true,
+      "postgame": true,
+      "pokemon": [
+        {
+          "species": "Ariados",
+          "level": 64,
+          "ability": "Stakeout",
+          "ability_slot": 2,
+          "item": "Focus Sash",
+          "moves": [
+            "X-Scissor",
+            "Poison Jab",
+            "Sucker Punch",
+            "Toxic Spikes"
+          ]
+        },
+        {
+          "species": "Venomoth",
+          "level": 65,
+          "ability": "Tinted Lens",
+          "ability_slot": 1,
+          "item": "Silver Powder",
+          "moves": [
+            "Bug Buzz",
+            "Psychic",
+            "Sleep Powder",
+            "Quiver Dance"
+          ]
+        },
+        {
+          "species": "Weezing",
+          "level": 65,
+          "ability": "Levitate",
+          "ability_slot": 1,
+          "item": "Black Sludge",
+          "moves": [
+            "Sludge Bomb",
+            "Fire Blast",
+            "Will-O-Wisp",
+            "Pain Split"
+          ]
+        },
+        {
+          "species": "Drapion",
+          "level": 66,
+          "ability": "Sniper",
+          "ability_slot": 1,
+          "item": "Scope Lens",
+          "moves": [
+            "Night Slash",
+            "Poison Jab",
+            "Earthquake",
+            "Swords Dance"
+          ]
+        },
+        {
+          "species": "Crobat",
+          "level": 67,
+          "ability": "Infiltrator",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Brave Bird",
+            "Cross Poison",
+            "U-turn",
+            "Roost"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1147,
+      "gym_order": 0,
+      "cap": 67,
+      "is_boss": true,
+      "name": "Sabrina (Viridian Gym)",
+      "trainer_name": "Sabrina",
+      "trainer_class": 124,
+      "location": "Viridian Gym (Postgame)",
+      "zone_id": 1268,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "money": 120,
+      "reuses_retired_slot": true,
+      "postgame": true,
+      "pokemon": [
+        {
+          "species": "Hypno",
+          "level": 64,
+          "ability": "Bad Dreams",
+          "ability_slot": 1,
+          "item": "Leftovers",
+          "moves": [
+            "Hypnosis",
+            "Psychic",
+            "Foul Play",
+            "Nasty Plot"
+          ]
+        },
+        {
+          "species": "Slowking",
+          "level": 65,
+          "ability": "Regenerator",
+          "ability_slot": 1,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Scald",
+            "Psychic",
+            "Slack Off",
+            "Thunder Wave"
+          ]
+        },
+        {
+          "species": "Gardevoir",
+          "level": 65,
+          "ability": "Trace",
+          "ability_slot": 1,
+          "item": "Expert Belt",
+          "moves": [
+            "Psychic",
+            "Moonblast",
+            "Thunderbolt",
+            "Calm Mind"
+          ]
+        },
+        {
+          "species": "Espeon",
+          "level": 66,
+          "ability": "Magic Bounce",
+          "ability_slot": 1,
+          "item": "Twisted Spoon",
+          "moves": [
+            "Psychic",
+            "Shadow Ball",
+            "Dazzling Gleam",
+            "Calm Mind"
+          ]
+        },
+        {
+          "species": "Alakazam",
+          "level": 67,
+          "ability": "Magic Guard",
+          "ability_slot": 1,
+          "item": "Life Orb",
+          "moves": [
+            "Psychic",
+            "Shadow Ball",
+            "Focus Blast",
+            "Recover"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1181,
+      "gym_order": 0,
+      "cap": 67,
+      "is_boss": true,
+      "name": "Blaine (Viridian Gym)",
+      "trainer_name": "Blaine",
+      "trainer_class": 125,
+      "location": "Viridian Gym (Postgame)",
+      "zone_id": 1268,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "money": 120,
+      "reuses_retired_slot": true,
+      "postgame": true,
+      "pokemon": [
+        {
+          "species": "Torkoal",
+          "level": 64,
+          "ability": "Drought",
+          "ability_slot": 1,
+          "item": "Heat Rock",
+          "moves": [
+            "Lava Plume",
+            "Solar Beam",
+            "Stealth Rock",
+            "Yawn"
+          ]
+        },
+        {
+          "species": "Ninetales",
+          "level": 65,
+          "ability": "Flash Fire",
+          "ability_slot": 1,
+          "item": "Charcoal",
+          "moves": [
+            "Flamethrower",
+            "Moonblast",
+            "Will-O-Wisp",
+            "Nasty Plot"
+          ]
+        },
+        {
+          "species": "Rapidash",
+          "level": 65,
+          "ability": "Reckless",
+          "ability_slot": 3,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Flare Blitz",
+            "Wild Charge",
+            "Megahorn",
+            "Play Rough"
+          ]
+        },
+        {
+          "species": "Magmortar",
+          "level": 66,
+          "ability": "Mega Launcher",
+          "ability_slot": 1,
+          "item": "Expert Belt",
+          "moves": [
+            "Fire Blast",
+            "Aura Sphere",
+            "Thunderbolt",
+            "Dark Pulse"
+          ]
+        },
+        {
+          "species": "Arcanine",
+          "level": 67,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Life Orb",
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "ExtremeSpeed",
+            "Wild Charge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 1182,
+      "gym_order": 0,
+      "cap": 75,
+      "is_boss": true,
+      "name": "Blue (Viridian Gym)",
+      "trainer_name": "Blue",
+      "trainer_class": 175,
+      "location": "Viridian Gym (Postgame)",
+      "zone_id": 1268,
+      "battle_format": "Single",
+      "ai_flags": 7,
+      "default_ivs": 255,
+      "money": 120,
+      "reuses_retired_slot": true,
+      "postgame": true,
+      "pokemon": [
+        {
+          "species": "Pidgeot",
+          "level": 72,
+          "ability": "Gale Wings",
+          "ability_slot": 1,
+          "item": "Sharp Beak",
+          "moves": [
+            "Brave Bird",
+            "Heat Wave",
+            "U-turn",
+            "Roost"
+          ]
+        },
+        {
+          "species": "Machamp",
+          "level": 72,
+          "ability": "Guts",
+          "ability_slot": 2,
+          "item": "Black Belt",
+          "moves": [
+            "Close Combat",
+            "Stone Edge",
+            "Ice Punch",
+            "Bullet Punch"
+          ]
+        },
+        {
+          "species": "Exeggutor",
+          "level": 73,
+          "ability": "Psychic Surge",
+          "ability_slot": 3,
+          "item": "Sitrus Berry",
+          "moves": [
+            "Leaf Storm",
+            "Psychic",
+            "Sleep Powder",
+            "Giga Drain"
+          ]
+        },
+        {
+          "species": "Arcanine",
+          "level": 73,
+          "ability": "Intimidate",
+          "ability_slot": 1,
+          "item": "Charcoal",
+          "moves": [
+            "Flare Blitz",
+            "Close Combat",
+            "ExtremeSpeed",
+            "Wild Charge"
+          ]
+        },
+        {
+          "species": "Rhyperior",
+          "level": 74,
+          "ability": "Solid Rock",
+          "ability_slot": 1,
+          "item": "Assault Vest",
+          "moves": [
+            "Stone Edge",
+            "Earthquake",
+            "Megahorn",
+            "Ice Punch"
+          ]
+        },
+        {
+          "species": "Alakazam",
+          "level": 75,
+          "ability": "Magic Guard",
+          "ability_slot": 1,
+          "item": "Alakazite",
+          "moves": [
+            "Psychic",
+            "Shadow Ball",
+            "Focus Blast",
+            "Dazzling Gleam"
+          ]
         }
       ]
     }

@@ -1027,10 +1027,13 @@ int main(void) {
     assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_JOHTO);
     sMockFlash[VOL3_SAVE_TOTAL_BYTES - 1u] ^= 0x80u;
 
+    /* Vault #2 stays shut until Return #1, which only a reunited Rosa can reach. */
+    assert(!vol3_fracture_restore_vault2_core(
+        &layout, live_dex, sizeof(live_dex), mock_is_occupied, mock_insert_mon, &live_pc, &restored));
+    assert(restored == 0u && live_pc.count == 3u && vol3_save_is_act2_fracture_vault_active());
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_HILBERT_FOUND);
+
     /* Valid Return #1 Vault #2 restoration: non-destructive + Dex2 merge + stage advance! */
-    uint16_t count_preview = 0u;
-    assert(vol3_fracture_count_vault2_mons_core(&layout, mock_is_occupied, NULL, &count_preview));
-    assert(count_preview == 8u);
     assert(vol3_fracture_restore_vault2_core(
         &layout, live_dex, sizeof(live_dex), mock_is_occupied, mock_insert_mon, &live_pc, &restored));
     assert(restored == 8u);
@@ -1189,6 +1192,125 @@ int main(void) {
                 str(bin_path),
             ]
             subprocess.run(cmd, check=True)
+            subprocess.run([str(bin_path)], check=True)
+
+    def test_vol3_reunion_c_host(self):
+        harness = r"""
+#include <assert.h>
+#include <string.h>
+#include "vol3_reunion.h"
+
+static uint8_t flash[VOL3_SAVE_TOTAL_BYTES], live[40][VOL3_REUNION_TRAY_BYTES], parked[40][VOL3_REUNION_TRAY_BYTES];
+static bool rd(uint32_t a, void *d, uint32_t n) { memcpy(d, flash + a, n); return a + n <= sizeof(flash); }
+static bool wr(uint32_t a, const void *s, uint32_t n) { memcpy(flash + a, s, n); return a + n <= sizeof(flash); }
+static bool occupied(const uint8_t *m) { return m[0] != 0; }
+static void clear(uint8_t *m) { memset(m, 0, VOL3_BOX_MON_RAW_BYTES); }
+static void put(uint8_t (*b)[VOL3_REUNION_TRAY_BYTES], unsigned slot, uint8_t who, unsigned id)
+{
+    uint8_t *m = b[slot / 30] + slot % 30 * VOL3_BOX_MON_RAW_BYTES;
+    memset(m, who, VOL3_BOX_MON_RAW_BYTES);
+    m[1] = (uint8_t)id; m[2] = (uint8_t)(id >> 8);
+}
+static unsigned seen(uint8_t who, unsigned id)
+{
+    unsigned n = 0;
+    for (unsigned s = 0; s < 1200; ++s) {
+        uint8_t *m = live[s / 30] + s % 30 * VOL3_BOX_MON_RAW_BYTES;
+        n += m[0] == who && m[1] == (uint8_t)id && m[2] == (uint8_t)(id >> 8);
+    }
+    return n;
+}
+/* `gap` spreads a collection out so that it leaves empty slots behind. */
+static uint8_t run(Vol3ReunionBoxes *b, unsigned rosa, unsigned rgap, unsigned his, unsigned hgap, unsigned team)
+{
+    static uint8_t party[6][VOL3_BOX_MON_RAW_BYTES];
+    memset(live, 0, sizeof(live)); memset(parked, 0, sizeof(parked)); memset(b, 0, sizeof(*b));
+    for (unsigned i = 0; i < rosa; ++i) put(parked, i * rgap, 'R', i);
+    for (unsigned i = 0; i < his; ++i) put(live, i * hgap, 'H', i);
+    for (unsigned i = 0; i < team; ++i) { memset(party[i], 'T', sizeof(party[i])); party[i][1] = (uint8_t)i; party[i][2] = 0; }
+    for (unsigned t = 0; t < 40; ++t) b->trays[t] = live[t];
+    b->party = (const uint8_t (*)[VOL3_BOX_MON_RAW_BYTES])party; b->party_count = (uint8_t)team;
+    b->parked = (const uint8_t (*)[VOL3_REUNION_TRAY_BYTES])parked; b->occupied = occupied; b->clear = clear;
+    uint8_t layout = vol3_reunion_merge_boxes(b);
+    if (layout != VOL3_REUNION_FULL) {
+        unsigned total = 0;
+        for (unsigned s = 0; s < 1200; ++s) total += occupied(live[s / 30] + s % 30 * VOL3_BOX_MON_RAW_BYTES);
+        assert(total == rosa + his + team);
+        for (unsigned i = 0; i < rosa; ++i) assert(seen('R', i) == 1);
+        for (unsigned i = 0; i < his; ++i) assert(seen('H', i) == 1);
+        for (unsigned i = 0; i < team; ++i) assert(seen('T', i) == 1);
+    }
+    return layout;
+}
+
+int main(void)
+{
+    static Vol3ReunionBoxes b;
+    /* Rosa's 40 across 4 boxes stay put, his six get box 5, and his own gaps survive in boxes 6..8. */
+    assert(run(&b, 40, 3, 25, 3, 6) == VOL3_REUNION_SEPARATE);
+    assert(b.hilbert_first_tray == 4 && b.hilbert_tray_count == 4);
+    for (unsigned i = 0; i < 40; ++i) assert(live[i * 3 / 30][i * 3 % 30 * VOL3_BOX_MON_RAW_BYTES] == 'R');
+    for (unsigned i = 0; i < 6; ++i) assert(live[4][i * VOL3_BOX_MON_RAW_BYTES] == 'T');
+    for (unsigned i = 0; i < 25; ++i) assert(live[5 + i * 3 / 30][i * 3 % 30 * VOL3_BOX_MON_RAW_BYTES] == 'H');
+    assert(run(&b, 0, 1, 0, 1, 6) == VOL3_REUNION_SEPARATE && b.hilbert_first_tray == 0 && b.hilbert_tray_count == 1);
+    assert(run(&b, 9, 1, 0, 1, 0) == VOL3_REUNION_SEPARATE && b.hilbert_first_tray == VOL3_REUNION_NO_TRAY);
+    /* 20 + 1 + 20 boxes don't fit in 40, but his 599 do without their gaps. */
+    assert(run(&b, 600, 1, 300, 2, 6) == VOL3_REUNION_COMPACT && b.hilbert_first_tray == 20 && b.hilbert_tray_count == 11);
+    assert(live[20][0] == 'T' && live[20][6 * VOL3_BOX_MON_RAW_BYTES] == 'H');
+    /* Rosa has one Pokémon in box 40: only packing everyone fits. */
+    assert(run(&b, 400, 2, 700, 1, 6) == VOL3_REUNION_PACKED && b.hilbert_first_tray == VOL3_REUNION_NO_TRAY);
+    assert(run(&b, 600, 1, 594, 1, 6) == VOL3_REUNION_COMPACT);
+    assert(run(&b, 594, 2, 600, 1, 6) == VOL3_REUNION_PACKED);
+    /* One too many: refused before anything moves. */
+    assert(run(&b, 595, 2, 600, 1, 6) == VOL3_REUNION_FULL);
+    for (unsigned i = 0; i < 600; ++i) assert(live[i / 30][i % 30 * VOL3_BOX_MON_RAW_BYTES] == 'H');
+
+    assert(vol3_reunion_stack_room(0, 5, false) == 5 && vol3_reunion_stack_room(990, 50, false) == 9);
+    assert(vol3_reunion_stack_room(999, 1, false) == 0 && vol3_reunion_stack_room(1000, 1, false) == 0);
+    assert(vol3_reunion_stack_room(0, 3, true) == 1 && vol3_reunion_stack_room(1, 1, true) == 0);
+    assert(vol3_reunion_item_is_unique(641) && !vol3_reunion_item_is_unique(242));
+    assert(vol3_reunion_item_is_dropped(616) && vol3_reunion_item_is_dropped(422) && !vol3_reunion_item_is_dropped(483));
+    assert(vol3_reunion_join_cash(1000, 2000) == 3000 && vol3_reunion_join_cash(9999999, 1) == 9999999);
+    assert(vol3_reunion_join_cash(0xFFFFFFFFu, 0xFFFFFFFFu) == 9999999);
+
+    /* Parking uses the vault slot that does not hold Hilbert's Act I team, and fails closed. */
+    vol3_save_set_flash_io(rd, wr);
+    vol3_save_reset_all();
+    static uint8_t mon[VOL3_BOX_MON_RAW_BYTES] = { 7 }, back[VOL3_BOX_MON_RAW_BYTES], blob[0x2BF00], out[64];
+    for (unsigned gen = 1; gen <= 2; ++gen) {
+        assert(vol3_vault_write_begin(wr) && vol3_vault_write_mon(wr, mon) && vol3_vault_write_commit(wr));
+        memset(blob, 0x40 + (int)gen, sizeof(blob));
+        const Vol3ParkPart parts[2] = { { blob, 100 }, { blob, sizeof(blob) - 100 } };
+        assert(vol3_park_write(parts, 2) && vol3_park_verify(sizeof(blob)) && !vol3_park_verify(sizeof(blob) - 1));
+        assert(vol3_surplus_bag_save(blob, 0x9ec));
+        assert(vol3_vault_read_begin(rd) == 1 && vol3_vault_read_mon(rd, 0, back) && !memcmp(mon, back, sizeof(mon)));
+        assert(vol3_park_verify(sizeof(blob)) && vol3_park_read(sizeof(blob) - 64, out, 64) && out[0] == 0x40 + (int)gen);
+        flash[vol3_save_park_base() + 0x1000] ^= 1;
+        assert(!vol3_park_verify(sizeof(blob)));
+    }
+    const Vol3ParkPart too_big = { blob, VOL3_PARK_PAYLOAD_LIMIT };
+    assert(!vol3_park_write(&too_big, 1));
+
+    /* Saves where Hilbert already joined at Dragon's Den keep going from the lit shrine. */
+    vol3_save_reset_all();
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_HILBERT_FOUND);
+    assert(vol3_save_get_act3_chapter() == VOL3_ACT3_CH_SHRINE_LIT && !vol3_escape_active());
+    vol3_save_reset_all();
+    vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_JOHTO);
+    assert(vol3_save_get_act3_chapter() == VOL3_ACT3_CH_START);
+    return 0;
+}
+"""
+        with tempfile.TemporaryDirectory() as td:
+            main_c, bin_path = Path(td) / "test_vol3_reunion.c", Path(td) / "test_vol3_reunion"
+            main_c.write_text(harness, encoding="utf-8")
+            subprocess.run([
+                "cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined", "-DBB2_HOST_TEST",
+                f"-I{ROOT / 'compat/boundless-vol3/src'}", f"-I{ROOT / 'compat/boundless-b2/src'}", str(main_c),
+                str(ROOT / "compat/boundless-vol3/src/vol3_reunion.c"),
+                str(ROOT / "compat/boundless-vol3/src/vol3_save_timeskip.c"),
+                str(ROOT / "compat/boundless-b2/src/bb2_sha256.c"), "-o", str(bin_path),
+            ], check=True)
             subprocess.run([str(bin_path)], check=True)
 
     def test_vol3_full_story_runtime_dual_orders_c_host(self):
@@ -1412,11 +1534,39 @@ static void run_act3_to_true_ending(
     live_dex[0x05Cu] |= johto_dex_bit;
     live_dex[0x1ACu] |= johto_dex_bit;
 
-    /* Dragon's Den: Hilbert Reunion -> ACT3_HILBERT_FOUND (Vault #1 + Select switching unlocked; Open Celebi STILL locked!) */
+    /* Dragon's Den only sends N and Hilbert ahead to Ilex: he joins after the Power Plant escape. */
+    assert(read_vwork(VOL3_WORK_ACT3_CHAPTER) == VOL3_ACT3_CH_START);
+    assert(write_vwork(VOL3_WORK_ACT3_CHAPTER, VOL3_ACT3_CH_SIEGE, live_dex, &warp) == VOL3_ACT3_CH_SIEGE);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_ESCAPE_BEGIN, live_dex, &warp) == 0u);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_ESCAPE_JOIN, live_dex, &warp) == 0u);
     assert(!vol3_vault1_is_claimable());
     assert(!vol3_can_switch_trainer());
     assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 0u);
-    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_HILBERT_REUNITED, live_dex, &warp) == 1u);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_GAG_ENDING, live_dex, &warp) == 1u);
+    assert(write_vwork(VOL3_WORK_ACT3_CHAPTER, VOL3_ACT3_CH_KIDNAPPED, live_dex, &warp) == VOL3_ACT3_CH_KIDNAPPED);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_GAG_ENDING, live_dex, &warp) == 1u);
+    assert(warp == 0u);
+    assert(write_vwork(VOL3_WORK_ACT3_CHAPTER, VOL3_ACT3_CH_KANTO, live_dex, &warp) == VOL3_ACT3_CH_KANTO);
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_ESCAPE_BEGIN, live_dex, &warp) == 1u);
+    assert(warp == VOL3_POWER_PLANT_CELLS_ZONE_ID);
+    {
+        /* Playing Hilbert again, but alone: no SELECT and no shared vault yet. */
+        uint8_t live_info[32], hilbert_info[32], rosa_info[32];
+        memset(rosa_info, 0x11, sizeof(rosa_info));
+        memset(hilbert_info, 0x22, sizeof(hilbert_info));
+        memcpy(live_info, rosa_info, sizeof(live_info));
+        vol3_set_partner(hilbert_info, 0);
+        vol3_save_reunion()->escape_phase = VOL3_ESCAPE_ACTIVE;
+        (void)vol3_swap_partner(live_info, 0);
+        assert(vol3_playing_hilbert() && !memcmp(live_info, hilbert_info, sizeof(live_info)));
+        assert(!vol3_can_switch_trainer() && !vol3_partner_unlocked() && !vol3_vault1_is_claimable());
+        assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_ESCAPE_JOIN, live_dex, &warp) == 1u);
+        assert(warp == VOL3_POWER_PLANT_HALL_ZONE_ID);
+        (void)vol3_swap_partner(live_info, 0);
+        vol3_save_reunion()->escape_phase = VOL3_ESCAPE_JOINED;
+        vol3_save_set_act3_chapter(VOL3_ACT3_CH_JOINED);
+        vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_HILBERT_FOUND);
+    }
     assert(read_vwork(VOL3_WORK_CAMPAIGN_STAGE) == VOL3_STAGE_ACT3_HILBERT_FOUND);
     assert(vol3_vault1_is_claimable());
     assert(vol3_can_switch_trainer());
@@ -1425,7 +1575,6 @@ static void run_act3_to_true_ending(
     /* Verify Select-menu trainer switching toggles vol3_playing_hilbert() & VOL3_WORK_PLAYING_HILBERT cleanly at stage 4,
      * and that climax zones block manual SELECT while keeping partner system unlocked for Return #1/#2 warps. */
     {
-        extern bool vol3_partner_unlocked(void);
         uint8_t rosa_info[32], hilbert_info[32];
         memset(rosa_info, 0x11, sizeof(rosa_info));
         memset(hilbert_info, 0x22, sizeof(hilbert_info));
@@ -1442,7 +1591,10 @@ static void run_act3_to_true_ending(
     }
     assert(!vol3_reunited());
     assert(!vol3_can_cross_era_to_zone(VOL3_BW1_ACCUMULA_ZONE));
-    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_HILBERT_REUNITED, live_dex, &warp) == 0u);
+
+    /* Celebi can't send anyone back until Ho-Oh has lit the shrine again. */
+    assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_RETURN1_GIANT_CHASM, live_dex, &warp) == 0u);
+    assert(write_vwork(VOL3_WORK_ACT3_CHAPTER, VOL3_ACT3_CH_SHRINE_LIT, live_dex, &warp) == VOL3_ACT3_CH_SHRINE_LIT);
 
     /* Ilex Shrine Return #1: constrained warp into Giant Chasm (z=604) */
     assert(write_vwork(VOL3_WORK_STORY_ACTION, VOL3_STORY_ACT_RETURN1_GIANT_CHASM, live_dex, &warp) == 1u);

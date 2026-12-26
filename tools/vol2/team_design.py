@@ -33,6 +33,33 @@ def set_issues(trainer):
                 yield f"{mon['species']} needs a partner for {move}"
 
 
+# Opposing Trainers the scripts send out together (field commands 0x85 and 0x86).
+OPPOSING_PAIRS = (
+    (342, 356), (374, 375), (376, 377), (494, 495), (494, 496), (495, 496), (704, 705), (732, 733), (347, 797),
+    (798, 799), (835, 836), (844, 845), (846, 847), (1114, 1115), (1116, 1117), (1121, 1122), (1181, 1182),
+    (1245, 1246), (1247, 1248), (1249, 1250),
+)
+
+
+def odd_double(trainer, partner=None):
+    """One side of a Double Battle needs an even total. A pair of Trainers shares that total."""
+    size = len(trainer['pokemon']) + (len(partner['pokemon']) if partner else 0)
+    double = partner is not None or str(trainer.get('battle_format', 'Single')).lower() == 'double'
+    return double and size % 2 == 1
+
+
+def odd_doubles(trainers):
+    """Every Double Battle whose opposing side ends with one Pokémon on its own."""
+    solo = [(t,) for t in trainers.values()]
+    pairs = [(trainers[a], trainers[b]) for a, b in OPPOSING_PAIRS if a in trainers and b in trainers]
+    issues = []
+    for side in solo + pairs:
+        if odd_double(*side):
+            names = ' and '.join(f"tr_{t['id']} {t['name']}" for t in side)
+            issues.append(f"{names}: {sum(len(t['pokemon']) for t in side)} Pokémon in a Double Battle")
+    return issues
+
+
 def combinations_for(trainer):
     """Return possible plays in party order. Never assume the AI takes a particular turn."""
     party = trainer['pokemon']

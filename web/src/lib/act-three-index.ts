@@ -143,7 +143,7 @@ export const ACT_THREE_CHAPTERS: ReadonlyArray<ActThreeIndexItem> = [
     capLabel: 'Cap 44',
     accent: '#16a34a',
     guidance:
-      'Disrupt the Neo Plasma and Rocket handoff at Slowpoke Well, visit Kurt and Ilex Shrine, and beat Bugsy to restore HM01 Cut.',
+      'Disrupt the Neo Plasma and Rocket handoff at Slowpoke Well, visit Kurt, beat Silver at Ilex Shrine, and beat Bugsy to restore HM01 Cut.',
     stops: [
       { id: 'v3-a3-zone-1036', label: 'Route 32', isBoss: false },
       { id: 'v3-a3-zone-103602', label: 'Route 32 South', isBoss: false },
@@ -154,6 +154,7 @@ export const ACT_THREE_CHAPTERS: ReadonlyArray<ActThreeIndexItem> = [
       { id: 'v3-a3-zone-1038', label: 'Azalea Town', isBoss: false },
       { id: 'v3-a3-zone-1123', label: 'Slowpoke Well 1F', isBoss: false },
       { id: 'v3-a3-boss-azalea-plasma', label: 'Azalea Neo Plasma Defector', isBoss: true },
+      { id: 'v3-a3-boss-silver-ilex', label: 'Silver (Ilex Forest)', isBoss: true },
       { id: 'v3-a3-zone-1125', label: 'Azalea Gym Entrance', isBoss: false },
       { id: 'v3-a3-zone-1126', label: 'Azalea Town Gym', isBoss: false },
       { id: 'v3-a3-boss-bugsy', label: 'Bugsy', isBoss: true },
@@ -210,11 +211,10 @@ export const ACT_THREE_CHAPTERS: ReadonlyArray<ActThreeIndexItem> = [
     chNum: '09',
     code: 'III-09',
     shortLabel: 'J9',
-    title: 'Clair, Dragon’s Den & Convergence',
+    title: 'Clair, Dragon’s Den & the Siege',
     capLabel: 'Cap 59/62',
     accent: '#4f46e5',
-    guidance:
-      'Defeat Proton and Clair, reunite with Hilbert in Dragon’s Den, win the Ilex Forest Siege, and complete Return #1 and Return #2.',
+    guidance: 'Defeat Proton and Clair, find Hilbert in Dragon’s Den, and follow him and N to Ilex Forest Shrine.',
     stops: [
       { id: 'v3-a3-zone-1054', label: 'Route 44', isBoss: false },
       { id: 'v3-a3-zone-1238', label: 'Ice Path 1F', isBoss: false },
@@ -233,6 +233,45 @@ export const ACT_THREE_CHAPTERS: ReadonlyArray<ActThreeIndexItem> = [
       { id: 'v3-a3-boss-ilex-sentry-2', label: 'Ilex Siege Rocket Sentry #2', isBoss: true },
       { id: 'v3-a3-boss-silver-2', label: 'Silver #2', isBoss: true },
       { id: 'v3-a3-boss-giovanni', label: 'Team Rocket Boss Giovanni', isBoss: true },
+    ],
+  },
+  {
+    id: 'v3-a3-10',
+    chNum: '10',
+    code: 'III-10',
+    shortLabel: 'J10',
+    title: 'Ho-Oh, Kanto & the Returns',
+    capLabel: 'Cap 62',
+    accent: '#ea580c',
+    guidance:
+      'Catch Ho-Oh, break Hilbert and N out of Kanto’s Power Plant, stop Giovanni at Silph Co., and complete Return #1 and Return #2.',
+    stops: [
+      { id: 'v3-a3-boss-kimono-zuki', label: 'Kimono Girl Zuki', isBoss: true },
+      { id: 'v3-a3-boss-kimono-naoko', label: 'Kimono Girl Naoko', isBoss: true },
+      { id: 'v3-a3-boss-kimono-miki', label: 'Kimono Girl Miki', isBoss: true },
+      { id: 'v3-a3-boss-kimono-sayo', label: 'Kimono Girl Sayo', isBoss: true },
+      { id: 'v3-a3-boss-kimono-kuni', label: 'Kimono Girl Kuni', isBoss: true },
+      { id: 'v3-a3-boss-roof-grunt', label: 'Bell Tower Rocket Grunt', isBoss: true },
+      { id: 'v3-a3-boss-rt45-rocket', label: 'Route 45 Rocket Patrol', isBoss: true },
+      { id: 'v3-a3-boss-rt29-rocket', label: 'Route 29 Rocket Patrol', isBoss: true },
+      { id: 'v3-a3-boss-new-bark-triad', label: 'Shadow Triad (New Bark Town)', isBoss: true },
+      { id: 'v3-a3-boss-tohjo-rocket', label: 'Tohjo Falls Rocket Grunt', isBoss: true },
+      { id: 'v3-a3-boss-gate-driver', label: 'Reception Gate Rocket Driver', isBoss: true },
+      { id: 'v3-a3-boss-plant-guard', label: 'Power Plant Rocket Guard', isBoss: true },
+      { id: 'v3-a3-boss-cell-guard', label: 'Power Plant Cell Guard', isBoss: true },
+      { id: 'v3-a3-boss-plant-triad', label: 'Shadow Triad (Power Plant)', isBoss: true },
+      { id: 'v3-a3-boss-plant-proton', label: 'Executive Proton (Power Plant)', isBoss: true },
+      { id: 'v3-a3-boss-silph-rocket', label: 'Silph Co. Rocket Grunt', isBoss: true },
+      { id: 'v3-a3-boss-giovanni-today', label: 'Giovanni (Silph Co., Today)', isBoss: true },
+      { id: 'v3-a3-boss-giovanni-past', label: 'Giovanni (Silph Co., Three Years Ago)', isBoss: true },
+      { id: 'v3-a3-boss-kanto-brock', label: 'Brock (Viridian Gym)', isBoss: true },
+      { id: 'v3-a3-boss-kanto-misty', label: 'Misty (Viridian Gym)', isBoss: true },
+      { id: 'v3-a3-boss-kanto-lt-surge', label: 'Lt. Surge (Viridian Gym)', isBoss: true },
+      { id: 'v3-a3-boss-kanto-erika', label: 'Erika (Viridian Gym)', isBoss: true },
+      { id: 'v3-a3-boss-kanto-janine', label: 'Janine (Viridian Gym)', isBoss: true },
+      { id: 'v3-a3-boss-kanto-sabrina', label: 'Sabrina (Viridian Gym)', isBoss: true },
+      { id: 'v3-a3-boss-kanto-blaine', label: 'Blaine (Viridian Gym)', isBoss: true },
+      { id: 'v3-a3-boss-kanto-blue', label: 'Blue (Viridian Gym)', isBoss: true },
     ],
   },
 ];
@@ -257,7 +296,7 @@ export function resolveActThreeZoneAnchor(zoneId: string, activeChapterId?: stri
   if (!hit) {
     return undefined;
   }
-  // Johto chapters (v3-a3-2..9) replace Vol. II's ch-11/ch-12 in Vol. III, so Johto zone-* always maps to Act III.
+  // Johto chapters (v3-a3-2..10) replace Vol. II's ch-11/ch-12 in Vol. III, so Johto zone-* always maps to Act III.
   // Eastern Unova prologue zones (v3-a3-1) also exist in Act II (ch-1..ch-10), so remap them only from Act III pages.
   if (hit.chapter !== 'v3-a3-1' || activeChapterId?.startsWith('v3-a3-')) {
     return hit.id;

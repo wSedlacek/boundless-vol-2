@@ -1,3 +1,15 @@
+diff --git a/include/field/event/event_game_clear.h b/include/field/event/event_game_clear.h
+index e28b1535ad..dd8f99e2b0 100644
+--- a/include/field/event/event_game_clear.h
++++ b/include/field/event/event_game_clear.h
+@@ -39,6 +39,7 @@ enum {
+     GAME_CLEAR_STATE_WAIT_BGM,
+     GAME_CLEAR_STATE_END,
+     GAME_CLEAR_STATE_IDLE,
++    GAME_CLEAR_STATE_VOL3_CREDITS,
+ };
+ 
+ struct GameClearWork {
 diff --git a/include/system/game/game_boot_proc.h b/include/system/game/game_boot_proc.h
 index 6dc7beef90..34df890808 100644
 --- a/include/system/game/game_boot_proc.h
@@ -9,6 +21,99 @@ index 6dc7beef90..34df890808 100644
 +void GameBootProc_ResetFullBoot(void);
  
  #endif // POKEBW2_SYSTEM_GAME_GAME_BOOT_PROC_H
+diff --git a/port/game/resident/port_compose_pica.c b/port/game/resident/port_compose_pica.c
+index 58b1b84b1c..5095591fd5 100644
+--- a/port/game/resident/port_compose_pica.c
++++ b/port/game/resident/port_compose_pica.c
+@@ -11360,7 +11360,9 @@ int NitroPort_ComposeFrame(const NitroGx3dScene *scene, uint32_t sceneSerial, in
+     int fastFwd = NitroPort_SpeedComposeEvery() > 1;
+     sComposeFastFwd = fastFwd;
+     sDetailDrawnThisFrame = 0;
+-    int speedFxAlpha = speed_fx_step(fastFwd, startVBlank);
++    extern u32 vol3_campaign_credits_speed(void);
++    /* A gag ending's credits run fast without ZL, so they show the tape too. */
++    int speedFxAlpha = speed_fx_step(fastFwd || vol3_campaign_credits_speed() > 1, startVBlank);
+     sSpeedFxDepthPx = 0.0f;   /* (set again below for a stereo top screen) */
+     stereoNow = stereo_for(slider, aOnTop);
+     /* (before the sets are picked: the newest then is at least as new) */
+diff --git a/src/demo/ending/ending_battle_lose_message.c b/src/demo/ending/ending_battle_lose_message.c
+index 86df20e78d..57b43df272 100644
+--- a/src/demo/ending/ending_battle_lose_message.c
++++ b/src/demo/ending/ending_battle_lose_message.c
+@@ -23,6 +23,7 @@
+ #include "system/ui/ui_print_system.h"
+ #include "system/ui/ui_word_set.h"
+ #include "text/system/battle_lose_message.h"
++#include "vol3_campaign.h"
+ 
+ enum {
+     STATE_SETUP,
+@@ -86,7 +87,9 @@ static BOOL BattleLoseMessage_Main(GameProc *proc, u32 *state, void *param, void
+             GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_BATTLE_LOSE_MESSAGE, msg->heapId);
+         msg->wordSet = GFL_WordSetSystemCreateDefault(msg->heapId);
+         msg->window = BmpWindow_CreateDynamic(0, 2, 7, 27, 15, 13, 1);
+-        if (msg->returnNonLeague == 0) {
++        if (vol3_campaign_boss_loss_message() != VOL3_LOSS_NONE) {
++            BattleLoseMessage_PrintMessage(msg, vol3_campaign_boss_loss_message(), 6, 0);
++        } else if (msg->returnNonLeague == 0) {
+             BattleLoseMessage_PrintMessage(msg, BattleLoseMessage_Text_ScurriedBackHomeProtecting, 6, 0);
+         } else {
+             BattleLoseMessage_PrintMessage(msg, BattleLoseMessage_Text_ScurriedPokemonCenterProtecting, 6, 0);
+diff --git a/src/demo/ending/ending_staff_roll_main.c b/src/demo/ending/ending_staff_roll_main.c
+index 68fd46f9cc..aed10e677d 100644
+--- a/src/demo/ending/ending_staff_roll_main.c
++++ b/src/demo/ending/ending_staff_roll_main.c
+@@ -1,5 +1,7 @@
+ // The ROM names this file staff_roll_main.c.
+ #include "types.h"
++#include "vol3_campaign.h"
++#include "vol3_save_timeskip.h"
+ #include "app/ui/ui_scene.h"
+ #include "constants/arc.h"
+ #include "constants/text_banks.h"
+@@ -252,6 +254,7 @@ typedef struct {
+     u8 unk238;
+     // Runs the credits four times faster, which nothing sets
+     u8 fastForward;
++    u32 stepsLeft;
+     StaffRollLine *lines;
+     u16 lineIndex;
+     s16 waitFrames;
+@@ -368,8 +371,15 @@ static BOOL StaffRoll_Init(GameProc *proc, u32 *state, void *param, void *data)
+ }
+ 
+ static BOOL StaffRoll_Main(GameProc *proc, u32 *state, void *param, void *data) {
+-    if (!StaffRoll_Update(data)) {
+-        return TRUE;
++    StaffRollWork *work = data;
++    u32 speed = vol3_campaign_credits_speed();
++
++    /* A gag ending runs several steps a frame, each one the stock fast forward of four. Only the last draws the actor. */
++    work->fastForward = speed > 1u;
++    for (work->stepsLeft = work->fastForward ? speed / 4u : 1u; work->stepsLeft != 0; work->stepsLeft--) {
++        if (!StaffRoll_Update(work)) {
++            return TRUE;
++        }
+     }
+     return FALSE;
+ }
+@@ -527,10 +537,14 @@ static u32 StaffRollSequence_Roll(StaffRollWork *data) {
+         return StaffRoll_StartWipeOut(data, SEQUENCE_COPYRIGHT);
+     }
+     StaffRoll_Scroll(data);
+-    if (data->param->skippable != TRUE) {
++    /* The pictures show Black 2's story: stock leaves them out of any credits that START can skip.
++     * A gag ending never got that far, so it has none either. */
++    if (!vol3_is_bw1_era() && vol3_campaign_credits_speed() == 1u) {
+         StaffRollPicture_Update(data, &data->picture);
+     }
+-    CellActorSystem_Draw();
++    if (data->stepsLeft == 1) {
++        CellActorSystem_Draw();
++    }
+     return SEQUENCE_ROLL;
+ }
+ 
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
 index ee7660931a..6bef7b6dd9 100644
 --- a/src/demo/title/title_game_start.c
@@ -107,8 +212,32 @@ index 3e85ce5358..1ffb47644f 100644
          return NULL;
      }
      location = EncounterSave_GetSwarmLocation(SaveControl_GetEncounterSave(save));
+diff --git a/src/field/event/event_battle_lose.c b/src/field/event/event_battle_lose.c
+index 06e6f1f0bb..50a7cef6aa 100644
+--- a/src/field/event/event_battle_lose.c
++++ b/src/field/event/event_battle_lose.c
+@@ -11,6 +11,7 @@
+ #include "system/game/game_system.h"
+ #include "system/ui/ui_brightness.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_campaign.h"
+ 
+ // EventBattleLose_Callback's steps: the message and the screen's fade, the blackout, the script, and the end
+ enum {
+@@ -32,6 +33,11 @@ GameEventReturnCode EventBattleLose_Callback(GameEvent *event, u32 *state, void
+         (*state)++;
+         break;
+     case BATTLE_LOSE_STEP_BLACKOUT:
++        if (vol3_campaign_boss_loss_message() != VOL3_LOSS_NONE) {
++            GameEvent_ChainNext(event, vol3_campaign_create_boss_loss_ending(work->gsys));
++            *state = BATTLE_LOSE_STEP_END;
++            break;
++        }
+         BrightnessController_SetScreenBrightness(0, 0x3f, 3);
+         GameEvent_ChainNext(event, EventMapChangeBlackout_CreateExternal(work->gsys));
+         (*state)++;
 diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
-index 2f6961a8df..0d2e529fac 100644
+index 2f6961a8df..cbd857ab3e 100644
 --- a/src/field/event/event_game_clear.c
 +++ b/src/field/event/event_game_clear.c
 @@ -97,16 +97,12 @@ GameEventReturnCode EventGameClear_Callback(GameEvent *event, u32 *state, void *
@@ -131,7 +260,18 @@ index 2f6961a8df..0d2e529fac 100644
          EventGameClear_NextState(work, state);
          break;
      case GAME_CLEAR_STATE_UNOVA_LINK:
-@@ -269,8 +265,8 @@ void SetGameClearStaffRollParam(GameClearWork *work) {
+@@ -192,6 +188,10 @@ GameEventReturnCode EventGameClear_Callback(GameEvent *event, u32 *state, void *
+     case GAME_CLEAR_STATE_END:
+         EventWork_FlagReset(GameData_GetEventWork(gameData), 0x9f8);
+         return GAMEEVENT_DONE;
++    case GAME_CLEAR_STATE_VOL3_CREDITS:
++        GameEvent_ChainNext(event, vol3_campaign_create_credits_event(gsys));
++        EventGameClear_NextState(work, state);
++        break;
+     case GAME_CLEAR_STATE_IDLE:
+         return GAMEEVENT_CONTINUE;
+     }
+@@ -269,8 +269,8 @@ void SetGameClearStaffRollParam(GameClearWork *work) {
  void SetGameClearStatusSequence(GameClearWork *work) {
      unsigned int index = 0;
  
@@ -142,7 +282,7 @@ index 2f6961a8df..0d2e529fac 100644
              GAME_CLEAR_STATE_START,
              GAME_CLEAR_STATE_END_COMM,
              GAME_CLEAR_STATE_WAIT_COMM,
-@@ -280,16 +276,10 @@ void SetGameClearStatusSequence(GameClearWork *work) {
+@@ -280,16 +280,11 @@ void SetGameClearStatusSequence(GameClearWork *work) {
              GAME_CLEAR_STATE_POST_HOF_SETUP,
              GAME_CLEAR_STATE_SAVE,
              GAME_CLEAR_STATE_WAIT,
@@ -152,6 +292,7 @@ index 2f6961a8df..0d2e529fac 100644
 -            GAME_CLEAR_STATE_FADE_OUT_BGM,
 -            GAME_CLEAR_STATE_WAIT_BGM,
 -            GAME_CLEAR_STATE_THE_END,
++            GAME_CLEAR_STATE_VOL3_CREDITS,
              GAME_CLEAR_STATE_END,
          };
 -        for (index = 0; index < 16; index++) {

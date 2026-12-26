@@ -97,7 +97,8 @@ int main(void) {
             binary = root / 'fixture'
             subprocess.run(
                 ['cc', '-std=c99', '-Wall', '-Wextra', '-Werror',
-                 '-I' + str(root / 'port/nitro/include'), str(test), '-o', str(binary)],
+                 '-I' + str(root / 'port/nitro/include'),
+                 '-I' + str(ROOT / '3ds_port/nitro/include'), str(test), '-o', str(binary)],
                 check=True,
             )
             subprocess.run([str(binary)], check=True, timeout=5)

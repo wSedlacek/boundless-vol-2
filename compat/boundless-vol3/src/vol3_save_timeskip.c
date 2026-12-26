@@ -12,6 +12,9 @@ _Static_assert(sizeof(Vol3SaveState) <= VOL3_FLASH_COMMIT_OFFSET,
                "Vol3SaveState must fit inside 8 KiB native Vol. 3 flash slot");
 _Static_assert(offsetof(Vol3SaveState, sha256) == 2948u,
                "Vol3SaveState sha256 offset must stay 2948 for save_factory.py and vol3-binding.ts");
+_Static_assert(offsetof(Vol3SaveState, reunion) == 2812u &&
+               sizeof(((Vol3SaveState *)0)->reunion) <= 2948u - 2812u,
+               "Vol3ReunionState must stay inside the old showcase party's bytes");
 _Static_assert(sizeof(Vol3VaultHeader) == VOL3_VAULT_HEADER_SIZE,
                "Vol3VaultHeader must be exactly 64 bytes");
 _Static_assert((VOL3_VAULT_HEADER_SIZE + (VOL3_VAULT_MAX_MONS * VOL3_BOX_MON_RAW_BYTES)) <= VOL3_VAULT_COMMIT_OFFSET,
@@ -97,6 +100,7 @@ static uint16_t sVol3VirtualWorkActionResult = 0u;
 static uint16_t sVol3VirtualWorkPlayingHilbert = 0u;
 static uint16_t sVol3VirtualWorkDragonParadox = 0u;
 static uint16_t sVol3VirtualWorkBw1Ideology = 0u;
+static uint16_t sVol3VirtualWorkAct3Chapter = 0u;
 static Vol3FlashReadFn sFlashRead = NULL;
 static Vol3FlashWriteFn sFlashWrite = NULL;
 
@@ -721,6 +725,9 @@ uint16_t vol3_story_work_id_from_ptr(const uint16_t *ptr)
     if (ptr == &sVol3VirtualWorkPlayingHilbert) {
         return VOL3_WORK_PLAYING_HILBERT;
     }
+    if (ptr == &sVol3VirtualWorkAct3Chapter) {
+        return VOL3_WORK_ACT3_CHAPTER;
+    }
     if (sVol3SaveReady && ptr == &sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u]) {
         return VOL3_BW1_WORK_IDEOLOGY;
     }
@@ -1191,7 +1198,7 @@ bool vol3_partner_unlocked(void)
     if (vol3_reunited()) {
         return true;
     }
-    /* Unlocked in present-era Unova/Johto as soon as Hilbert is found in Dragon's Den (stage >= 4).
+    /* Unlocked in the present era once Hilbert joins in the Power Plant (stage >= 4).
      * During constrained BW1 Return #2 (stage < TRUE_ENDING in BW1 era), control stays locked to Hilbert. */
     return sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND && !vol3_is_bw1_era();
 }
@@ -1221,9 +1228,60 @@ bool vol3_can_switch_trainer(void)
     return vol3_can_switch_trainer_in_zone(zone_id);
 }
 
+static bool vol3_reunion_state_valid(void)
+{
+    return sVol3SaveReady && memcmp(sVol3Save.reunion.magic, "V3RE", 4u) == 0;
+}
+
+void vol3_save_reset_reunion(void)
+{
+    if (!sVol3SaveReady) {
+        vol3_save_reset_all();
+    }
+    memset(&sVol3Save.reunion, 0, sizeof(sVol3Save.reunion));
+    memcpy(sVol3Save.reunion.magic, "V3RE", 4u);
+}
+
+Vol3ReunionState *vol3_save_reunion(void)
+{
+    if (!vol3_reunion_state_valid()) {
+        /* Saves where Hilbert already joined at Dragon's Den keep him and go on from the lit shrine. */
+        bool joined = sVol3SaveReady && sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND;
+        vol3_save_reset_reunion();
+        if (joined) {
+            sVol3Save.reunion.escape_phase = VOL3_ESCAPE_JOINED;
+            sVol3Save.reunion.chapter = VOL3_ACT3_CH_SHRINE_LIT;
+        }
+    }
+    return &sVol3Save.reunion;
+}
+
+bool vol3_escape_active(void)
+{
+    return vol3_reunion_state_valid() && sVol3Save.reunion.escape_phase == VOL3_ESCAPE_ACTIVE;
+}
+
+uint8_t vol3_save_get_act3_chapter(void)
+{
+    return vol3_save_get_campaign_stage() >= VOL3_STAGE_ACT3_JOHTO ? vol3_save_reunion()->chapter
+                                                                   : (uint8_t)VOL3_ACT3_CH_START;
+}
+
+void vol3_save_set_act3_chapter(uint8_t chapter)
+{
+    if (chapter <= VOL3_ACT3_CH_SHRINE_LIT) {
+        vol3_save_reunion()->chapter = chapter;
+    }
+}
+
+uint32_t vol3_save_park_base(void)
+{
+    return (sVol3Save.vault_generation & 1u) ? VOL3_VAULT_SLOT_A_OFFSET : VOL3_VAULT_SLOT_B_OFFSET;
+}
+
 bool vol3_playing_hilbert(void)
 {
-    if (vol3_partner_unlocked()) {
+    if (vol3_escape_active() || vol3_partner_unlocked()) {
         return (sVol3Save.header_flags & VOL3_HDR_FLAG_HILBERT) != 0u;
     }
     return vol3_is_bw1_era();
@@ -1409,6 +1467,10 @@ bool vol3_static_is_flag_suppressed(uint16_t flag, bool is_bw1_era)
     if (!is_bw1_era) {
         if (vol3_u16_in_list(norm, kVol3SuppressedBw2Flags, sizeof(kVol3SuppressedBw2Flags) / sizeof(kVol3SuppressedBw2Flags[0]))) {
             return true;
+        }
+        /* Ho-Oh is caught during Act III, on the Bell Tower's roof. */
+        if (norm == 0x3FD9u && vol3_save_get_act3_chapter() == VOL3_ACT3_CH_KIDNAPPED) {
+            return false;
         }
         if (sVol3Save.campaign_stage < VOL3_STAGE_TRUE_ENDING &&
             vol3_u16_in_list(norm, kVol3PostgameOnlyBw2Flags, sizeof(kVol3PostgameOnlyBw2Flags) / sizeof(kVol3PostgameOnlyBw2Flags[0]))) {
@@ -1636,6 +1698,10 @@ uint16_t *vol3_event_work_get_work_ptr(uint16_t work)
         }
         sVol3VirtualWorkBw1Ideology = raw;
         return &sVol3VirtualWorkBw1Ideology;
+    }
+    if (work == VOL3_WORK_ACT3_CHAPTER) {
+        sVol3VirtualWorkAct3Chapter = (uint16_t)vol3_save_get_act3_chapter();
+        return &sVol3VirtualWorkAct3Chapter;
     }
     if (work >= VOL3_BW1_WORK_BASE && work < (VOL3_BW1_WORK_BASE + VOL3_BW1_WORK_COUNT)) {
         return &sVol3Save.bw1_works[work - VOL3_BW1_WORK_BASE];

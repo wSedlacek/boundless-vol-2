@@ -35,12 +35,6 @@
     },
     {
       "kind": "dialogue",
-      "key": "GOLDENROD_PATROL1_DONE_TEXT",
-      "speaker": "grunt",
-      "text": "Grunt: Move along, kid. I'm just\nholding this corner till sunset."
-    },
-    {
-      "kind": "dialogue",
       "key": "GOLDENROD_PATROL2_PRE_TEXT",
       "speaker": "grunt",
       "text": "Grunt: Hold it! Nobody crosses\npast Radio Tower without a check![PAGE]The Boss wants this whole strip\nclear. Show me what you've got!"
@@ -53,27 +47,41 @@
     },
     {
       "kind": "dialogue",
-      "key": "GOLDENROD_PATROL2_DONE_TEXT",
-      "speaker": "grunt",
-      "text": "Grunt: Go bother Proton up east\nif you want another fight."
-    },
-    {
-      "kind": "dialogue",
       "key": "RADIO_TOWER_N_TEXT",
       "speaker": "n",
-      "text": "N: Colress showed me his wave\nchart. Breaking Ghetsis's lock[SCROLL]means stopping him before it blew.[PAGE]Back in Azalea, Kurt told me about\nan old shrine deep in Ilex Forest.[PAGE]Locals say its guardian answers a\nTrainer who lived that moment, and[SCROLL]Ilex Shrine has hummed all week.[PAGE]If that legend holds, we need\n[HILBERT] with us. Colress traced[SCROLL]him east to Dragon's Den.[PAGE]I'll head toward Blackthorn ahead\nof you. Meet me at Dragon's Den."
+      "text": "N: Colress has been talking to\nhimself since noon. I think that[SCROLL]machine still frightens him.[PAGE]Back in Azalea, Kurt told me about\na shrine in Ilex Forest. People[SCROLL]say its guardian can take someone[SCROLL]back to a moment they lived[SCROLL]through.[PAGE]It has hummed all week. I could\nhear it from the road, and it[SCROLL]didn't sound happy.[PAGE][HILBERT] went east to Dragon's\nDen. I haven't seen him in two[SCROLL]years. I'm going there now. Will[SCROLL]you come when you can?"
     },
     {
       "kind": "dialogue",
       "key": "RADIO_TOWER_COLRESS_CLUE_TEXT",
       "speaker": "colress",
-      "text": "Colress: Well now! Fancy meeting\nyou atop Goldenrod's transmitter.[PAGE]After Plasma's core ruptured at\nGiant Chasm, I followed Kyurem's[SCROLL]signal pulse across the sea.[PAGE]When Ghetsis overdrove my splicer,\nKyurem tried to force one single[SCROLL]Dragon Hero bond.[PAGE]It latched onto [HILBERT]'s old\nPokédex in your pocket, sealing[SCROLL]your entire team behind his name.[PAGE]Worse, the core already blew. You\ncannot undo it from today. You'd[SCROLL]have to stop Ghetsis inside Giant[SCROLL]Chasm before it fired![PAGE][HILBERT] tracked this same radio\nstatic up here, then headed east[SCROLL]to Dragon's Den to consult the[SCROLL]elders.[PAGE]Earn Johto's eight Badges so Clair\nopens Dragon's Den for you."
+      "text": "Colress: Well now! I didn't expect\nto meet you on top of Goldenrod's[SCROLL]transmitter.[PAGE]That machine on the Frigate was my\ndesign. I did warn Ghetsis what it[SCROLL]would do at full power, but I[SCROLL]never checked whether he'd read[SCROLL]the report.[PAGE]I followed the pulse it made right\nacross the sea. It went[SCROLL]through [HILBERT]'s old Pokédex[SCROLL]first, and that is why your team[SCROLL]is locked under his name.[PAGE]I keep thinking about your\nPokémon. May I see that Pokédex[SCROLL]again? There must be something I[SCROLL]missed.[PAGE]...No. It asks for [HILBERT] every\ntime. It might open for him, since[SCROLL]it knows him. I can't promise that[SCROLL]it will.[PAGE]He was up here after the same\nstatic, and then he went east to[SCROLL]Dragon's Den. Clair only opens it[SCROLL]to Trainers with all eight Badges."
     },
     {
       "kind": "dialogue",
       "key": "RADIO_TOWER_COLRESS_EARLY_TEXT",
       "speaker": "colress",
       "text": "Colress: Goldenrod's antenna is\nold, and its logs hold surprises.[PAGE]Do come back if you notice any\nodd signal interference."
+    }
+  ],
+  "exits": [
+    {
+      "after": "GOLDENROD_PATROL1_POST_TEXT",
+      "how": "The beaten Grunt runs off down the street."
+    },
+    {
+      "after": "GOLDENROD_PATROL2_POST_TEXT",
+      "how": "The beaten Grunt runs off down the street."
+    },
+    {
+      "after": "RADIO_TOWER_N_TEXT",
+      "how": "N goes down the stairs."
+    }
+  ],
+  "stays": [
+    {
+      "line": "RADIO_TOWER_COLRESS_CLUE_TEXT",
+      "why": "He is working on the transmitter."
     }
   ]
 }

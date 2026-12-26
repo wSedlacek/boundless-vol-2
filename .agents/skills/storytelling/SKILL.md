@@ -128,7 +128,7 @@ Read `references/agent-prompts.md` for exact `define_subagent` / `invoke_subagen
 
 1. Run `story_bible.py list-scenes --act <act|all>` to get the ordered scene list.
 2. Define the three subagent types once via `define_subagent`: `story-director`, `story-narrator`, and `story-character` (see `references/agent-prompts.md`).
-3. Play scenes strictly in ascending `order` (`S1-01 -> ... -> S3-10`):
+3. Play scenes strictly in ascending `order` (`S1-01 -> ... -> S3-11`):
    - Before each scene: gather `scene-brief`, `stage_inspect.py map` (+ `snapshot` PNG for key landmarks if not yet inspected), and `dossier <char> --as-of <scene_id>` for each character in `cast`.
    - Spawn `Director` + `Narrator` + any character not yet active (`invoke_subagent`); for characters already spawned earlier in the session, brief them on their new off-screen events & the new scene via `send_message`!
    - Run the **Main-Thread Relay Loop** (`references/scene-protocol.md`) until the Director calls "Cut!" and all `required_outcomes` are satisfied.
@@ -156,3 +156,7 @@ Read `references/agent-prompts.md` for exact `define_subagent` / `invoke_subagen
 8. **Show, Don't Tell in Epilogues:** An epilogue must be a real staged scene with the cast on stage, never a lone player reading summary narration boxes.
 9. **Compiled Dialogue & C-String Lint Gate:** Always run `tools/story/story_bible.py lint-compiled` alongside `tools/story/cinematic_director.py audit` to enforce zero banned dashes (`--`, `—`, `–`), zero out-of-universe meta terms (`Act I/II/III`, `Lv. 5`, `Vault`, `registry`, `ID`, `postgame`, `open-era`), zero `", yet "` prose crutches, and proper acute `é` (`Pokémon`, `Pokédex`) across all Python scripts AND C UI notices.
 10. **Dynamic Protagonist Name Tags & Custom Overworld Pokémon Sprites:** Never hardcode `"Hilbert"` or `"Rosa"` in compiled Gen 5 dialogue — use `[HILBERT]` (WordSet slot 6) and `[ROSA]` (WordSet slot 7), which expand dynamically to the player's custom save names at runtime while staying within the 34-char line budget under 7-char worst-case expansion. When a scene visibly features Celebi (`OBJ_CELEBI = 10894`), Weavile (`OBJ_WEAVILE = 10893`), or Sneasel (`OBJ_SNEASEL = 10892`), spawn the real overworld Pokémon actor instead of narrating an invisible creature.
+11. **Everyone Leaves on Cue:** Decide where each character goes when their part is over, and write it in the scene JSON. Whoever speaks needs one of these, or the pak build fails:
+    - `"exits": [{"after": "GATE_BLUE_TRUCK_TEXT", "who": "GATE_GRUNT_POST_TEXT", "how": "The Grunt runs around Rosa and out to his truck."}]`. The speaker of `after` has to be gone before the next line. `who` names a line of the character leaving when somebody else has the last word. `through` names a doorway that is closer than three tiles.
+    - `"stays": [{"line": "NEW_BARK_ELM_LAB_TEXT", "why": "This is his lab."}]`, for a character with a reason to be there afterwards. Being beaten, or out of things to say, is not a reason.
+    - Stepping aside is not an exit. Walk them off through a door or along an open road, then `actor_delete` them, and keep them gone with a hide flag that the map's init script sets. `tools/vol3/stage_exits.py` follows the compiled scripts to check this.

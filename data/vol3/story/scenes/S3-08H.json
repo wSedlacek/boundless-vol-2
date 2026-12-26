@@ -1,0 +1,69 @@
+{
+  "scene_id": "S3-08H",
+  "title": "Kanto Power Plant: Lights Out",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1270,
+  "scene_mode": "new",
+  "summary": "The Kanto Power Plant (z=1270). Misty brings Rosa in by the river. Rosa beats the guard while Lt. Surge shuts down his own generators. In the dark, the Rainbow Wing's light passes through the wall and wakes Hilbert's Poké Balls.",
+  "director_plan": {
+    "backdrop_summary": "The Kanto Power Plant (z=1270). Misty brings Rosa in by the river. Rosa beats the guard while Lt. Surge shuts down his own generators. In the dark, the Rainbow Wing's light passes through the wall and wakes Hilbert's Poké Balls.",
+    "actors": {
+      "rosa": {
+        "zone": 1270
+      },
+      "misty": {
+        "zone": 1270
+      },
+      "surge": {
+        "zone": 1270
+      },
+      "rocket_grunt": {
+        "zone": 1270
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "PLANT_SURGE1_TEXT",
+      "speaker": "surge",
+      "text": "Surge: Those are my generators,\nkid! I signed the papers myself.[SCROLL]Some guy in a suit told me it was[SCROLL]for the trains![PAGE]There's a breaker behind that\nconsole. It'll take me a minute,[SCROLL]so keep that fella off my back!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "PLANT_GUARD_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Lieutenant Surge? You\nsigned for all this, sir! You[SCROLL]can't just... Hey, who's the kid?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "PLANT_GUARD_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Boss is gonna put me back\non hedges!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "PLANT_SURGE2_TEXT",
+      "speaker": "surge",
+      "text": "Surge: Got it! Cover your eyes!"
+    },
+    {
+      "kind": "narration",
+      "key": "PLANT_DARK_TEXT",
+      "text": "The generators wind down, and the\nlights go out.[PAGE]Orange light shines through the\nseams of [ROSA]'s bag. The[SCROLL]Rainbow Wing is burning again.[PAGE]Somewhere behind the wall, six\nmore lights come on."
+    }
+  ],
+  "exits": [
+    {
+      "after": "PLANT_GUARD_POST_TEXT",
+      "how": "The Grunt runs out of the plant."
+    }
+  ],
+  "stays": [
+    {
+      "line": "PLANT_SURGE2_TEXT",
+      "why": "Surge stays by his generators until they run again."
+    }
+  ]
+}

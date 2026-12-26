@@ -34,5 +34,11 @@
       "key": "ASPERTIA_ROUTE19_GUARD_TEXT",
       "text": "Your belt is empty! Head up to the\noverlook and check in with Bianca[SCROLL]before leaving town."
     }
+  ],
+  "stays": [
+    {
+      "line": "ASPERTIA_MOM_WAKEUP_TEXT",
+      "why": "This is her house."
+    }
   ]
 }

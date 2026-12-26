@@ -19,13 +19,13 @@ export const findings = [
 
 // Match Law 17 in tools/vol2/validate_vol2.py. Keep the full trainer file out of the browser.
 export const regions = [
-  { name: 'Unova', trainers: 740, slots: 1935, items: 132 },
-  { name: 'Johto', trainers: 251, slots: 609, items: 68 },
+  { name: 'Unova', trainers: 740, slots: 1947, items: 134 },
+  { name: 'Johto', trainers: 251, slots: 619, items: 68 },
 ];
 
 export const vol3Regions = [
-  { name: 'Unova', trainers: 740, slots: 1935, items: 565 },
-  { name: 'Johto', trainers: 251, slots: 609, items: 289 },
+  { name: 'Unova', trainers: 740, slots: 1947, items: 567 },
+  { name: 'Johto', trainers: 251, slots: 619, items: 289 },
 ];
 
 export const laws = [

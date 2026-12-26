@@ -60,5 +60,15 @@
       "speaker": "townsfolk",
       "text": "Two years ago, a boy from Nuvema\nstood right on this plaza arguing[SCROLL]with a tall man in a green cap.[PAGE]People still talk about how quiet\nthe crowd went when those two[SCROLL]stared each other down."
     }
+  ],
+  "stays": [
+    {
+      "line": "HILBERT_MOM_ACT3_INTRO_TEXT",
+      "why": "This is her house; she offers the lift again any time."
+    },
+    {
+      "line": "ACCUMULA_ACT3_CALLBACK_TEXT",
+      "why": "Lives in Accumula Town."
+    }
   ]
 }

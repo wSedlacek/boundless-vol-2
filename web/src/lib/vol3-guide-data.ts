@@ -12,7 +12,7 @@ const introductions: Record<string, [string, string]> = {
   ],
   act3: [
     'Act 3 · Johto & Mt. Silver',
-    'After the battle at Giant Chasm, Rosa wakes up in Aspertia City with Hilbert’s Pokédex and picks a new starter. Follow Hilbert’s trail to Johto with N, then take everyone’s teams to face Red on Mt. Silver.',
+    'Rosa starts over in Johto and goes looking for Hilbert. Team Rocket gets to him first, and the search for him runs all the way to Kanto. Red waits on Mt. Silver afterward.',
   ],
 };
 const milestones: Record<string, string> = {
@@ -22,9 +22,9 @@ const milestones: Record<string, string> = {
     'After beating Burgh, collect the Liberty Pass at Liberty Pier and sail to Liberty Garden to find Victini.',
   bw1_e4_climax: 'Defeat the Elite Four to raise your level cap to 58 before facing N and Ghetsis.',
   act2_timeskip:
-    'Rosa starts in Aspertia City. If Hilbert went first, his Pokémon and Mega Stones wait in the vault until Rosa finds him in Johto.',
+    'Rosa starts in Aspertia City. If Hilbert went first, his Pokémon and Mega Stones stay in storage until he joins her at Kanto’s Power Plant.',
   act3_reunion:
-    'After Rosa finds Hilbert in Dragon’s Den, press SELECT to switch between Rosa and Hilbert. Choose Time Travel from Celebi’s party menu anywhere you can Fly. It opens the other era’s map. Press R to switch eras, then pick a visited destination. Your party, boxes and Bag travel with you. Time Travel uses no move slot and never saves automatically. You can box Celebi, but you cannot release it. If you box it in the past, use R on the Town Map to return.',
+    'Hilbert joins Rosa for good at Kanto’s Power Plant. From then on, press SELECT to switch between Rosa and Hilbert. Choose Time Travel from Celebi’s party menu anywhere you can Fly. It opens the other era’s map. Press R to switch eras, then pick a visited destination. Your party, boxes and Bag travel with you. Time Travel uses no move slot and never saves automatically. You can box Celebi, but you cannot release it. If you box it in the past, use R on the Town Map to return.',
 };
 const heroes: Record<string, string> = { act1: 'Hilbert', act2: 'Rosa', act3: 'Rosa & Hilbert' };
 const timing: Record<string, string> = { act2_timeskip: 'Two years later', act3_reunion: 'After beating Clair' };

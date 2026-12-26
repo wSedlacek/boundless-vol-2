@@ -274,10 +274,14 @@ index 5bc258f913..3fb438ca95 100644
   * <NitroPort_WidePictureName>.png, any size up to 320 x 192, transparent
   * where alpha < 128): its pixels (RGB555 | 0x8000, 0 transparent), only
 diff --git a/port/nitro/src/port_wide.c b/port/nitro/src/port_wide.c
-index ee3c416b8a..854f6d55cc 100644
+index ee3c416b8a..f0c81a83a5 100644
 --- a/port/nitro/src/port_wide.c
 +++ b/port/nitro/src/port_wide.c
-@@ -8,7 +8,9 @@
+@@ -5,10 +5,13 @@
+  * The game's thread adds and removes them; the drawing threads read them:
+  * small tables under a spin lock.
+  */
++#include <nitro_port_fmv.h>
  #include <nitro_port_wide.h>
  #include <nitro_port_gx3d.h>
  #include <nitro_port_render2d.h>
@@ -288,7 +292,7 @@ index ee3c416b8a..854f6d55cc 100644
  #include <string.h>
  
  #define MAX_TRACKED 96
-@@ -26,35 +28,167 @@ typedef struct Tracked {
+@@ -26,35 +29,167 @@ typedef struct Tracked {
  
  static Tracked sTable[MAX_TRACKED];
  static int sCount;
@@ -341,8 +345,7 @@ index ee3c416b8a..854f6d55cc 100644
 +}
 +
 +int NitroPort_WideDialogueEnabled(const void *window)
- {
--    const uint8_t *w;
++{
 +    int enabled = 0;
 +
 +    if (256 + 2 * sWideExtra != NITRO_WIDE_DIALOGUE_CANVAS || !window) {
@@ -351,22 +354,17 @@ index ee3c416b8a..854f6d55cc 100644
 +    lock();
 +    for (int i = 0; i < sCount; i++) {
 +        const Tracked *t = &sTable[i];
- 
--    if (t->ghost) {
--        return t->overlays == NitroPort_OverlaySerial();
++
 +        if (t->window == window) {
 +            enabled = t->frame == 3 && t->left == 1 && t->width == 30 &&
 +                      t->height * 8 == NITRO_WIDE_DIALOGUE_HEIGHT;
 +            break;
 +        }
-     }
--    w = (const uint8_t *)t->window + sizeof(void *);
++    }
 +    unlock();
 +    return enabled;
 +}
- 
--    return w[0] == t->bgLayer && w[1] == t->left && w[2] == t->top && w[3] == t->width &&
--           w[4] == t->height;
++
 +void NitroPort_PublishWideDialogue(const void *window, const uint8_t *pixels, uint8_t palette, uint8_t background)
 +{
 +    lock();
@@ -418,7 +416,8 @@ index ee3c416b8a..854f6d55cc 100644
 +
 +void NitroPort_PublishWideSurface(const void *window, const uint8_t *pixels, int x0, int width, int height,
 +                                  uint8_t palette, uint8_t background)
-+{
+ {
+-    const uint8_t *w;
 +    if (!window || !pixels || x0 < 0 || width <= 0 || width > NITRO_WIDE_SURFACE_MAX_WIDTH || (width & 7) != 0 ||
 +        height <= 0 || height > NITRO_WIDE_SURFACE_MAX_HEIGHT || (height & 7) != 0 ||
 +        x0 + width > NITRO_WIDE_DIALOGUE_CANVAS) {
@@ -441,7 +440,9 @@ index ee3c416b8a..854f6d55cc 100644
 +    }
 +    unlock();
 +}
-+
+ 
+-    if (t->ghost) {
+-        return t->overlays == NitroPort_OverlaySerial();
 +void NitroPort_ClearWideSurface(const void *window)
 +{
 +    if (!window) {
@@ -452,10 +453,13 @@ index ee3c416b8a..854f6d55cc 100644
 +    if (slot >= 0) {
 +        sSurfaceOwner[slot] = NULL;
 +        sSerial++;
-+    }
+     }
+-    w = (const uint8_t *)t->window + sizeof(void *);
 +    unlock();
 +}
-+
+ 
+-    return w[0] == t->bgLayer && w[1] == t->left && w[2] == t->top && w[3] == t->width &&
+-           w[4] == t->height;
 +/* Windows are opaque identities. The shared BmpWindow constructor, geometry
 + * setters and destructor report their lifecycle under this registry's lock.
 + * Never inspect game memory from a drawing thread: a freed/reused window or
@@ -467,7 +471,7 @@ index ee3c416b8a..854f6d55cc 100644
  }
  
  void NitroPort_WindowAdded(const void *window, int bgLayer, int left, int top, int width, int height)
-@@ -111,6 +245,41 @@ void NitroPort_WindowAdded(const void *window, int bgLayer, int left, int top, i
+@@ -111,6 +246,41 @@ void NitroPort_WindowAdded(const void *window, int bgLayer, int left, int top, i
      unlock();
  }
  
@@ -509,7 +513,7 @@ index ee3c416b8a..854f6d55cc 100644
  void NitroPort_WindowFramed(const void *window, int frame)
  {
      int i;
-@@ -118,7 +287,16 @@ void NitroPort_WindowFramed(const void *window, int frame)
+@@ -118,7 +288,16 @@ void NitroPort_WindowFramed(const void *window, int frame)
      lock();
      for (i = 0; i < sCount; i++) {
          if (sTable[i].window == window) {
@@ -527,7 +531,7 @@ index ee3c416b8a..854f6d55cc 100644
              break;
          }
      }
-@@ -143,14 +321,20 @@ void NitroPort_WindowAnchor(const void *window, int side, int widthTiles)
+@@ -143,14 +322,20 @@ void NitroPort_WindowAnchor(const void *window, int side, int widthTiles)
  }
  
  void NitroPort_WindowIndicator(const void *window, int on)
@@ -550,7 +554,7 @@ index ee3c416b8a..854f6d55cc 100644
                  sSerial++;
              }
              break;
-@@ -164,6 +348,18 @@ void NitroPort_WindowRemoved(const void *window)
+@@ -164,6 +349,18 @@ void NitroPort_WindowRemoved(const void *window)
      int i;
  
      lock();
@@ -569,7 +573,7 @@ index ee3c416b8a..854f6d55cc 100644
      for (i = 0; i < sCount; i++) {
          if (sTable[i].window == window && !sTable[i].ghost) {
              if (sTable[i].frame == 2) {
-@@ -189,7 +385,21 @@ void NitroPort_WideBgReset(int bgLayer)
+@@ -189,7 +386,21 @@ void NitroPort_WideBgReset(int bgLayer)
      int i;
  
      lock();
@@ -591,7 +595,7 @@ index ee3c416b8a..854f6d55cc 100644
          if (sTable[i].ghost && sTable[i].bgLayer == bgLayer) {
              sTable[i--] = sTable[--sCount];
          }
-@@ -198,7 +408,8 @@ void NitroPort_WideBgReset(int bgLayer)
+@@ -198,7 +409,8 @@ void NitroPort_WideBgReset(int bgLayer)
      unlock();
  }
  
@@ -601,7 +605,7 @@ index ee3c416b8a..854f6d55cc 100644
  {
      int i, n = 0;
      uint8_t layer = (uint8_t)((engine ? 4 : 0) + bg);
-@@ -208,7 +419,22 @@ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
+@@ -208,7 +420,22 @@ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
          const Tracked *t = &sTable[i];
          NitroWideWindow *w = &out[n];
  
@@ -625,7 +629,7 @@ index ee3c416b8a..854f6d55cc 100644
              continue;
          }
          memset(w, 0, sizeof(*w));
-@@ -224,23 +450,38 @@ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
+@@ -224,23 +451,38 @@ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
          }
          {
              /* With its frame: a menu's a tile all round, a text box's 2
@@ -669,7 +673,7 @@ index ee3c416b8a..854f6d55cc 100644
              } else if (byRight && !byLeft) {
                  w->anchor = 1;
              } else if (byLeft && !byRight) {
-@@ -255,6 +496,16 @@ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
+@@ -255,6 +497,16 @@ int NitroPort_WideWindows(int engine, int bg, NitroWideWindow *out, int max)
      return n;
  }
  
@@ -686,7 +690,7 @@ index ee3c416b8a..854f6d55cc 100644
  static int sForcePictures = -1;
  static volatile int sFieldCells;      /* (NitroPort_SetFieldCells) */
  static volatile int sWeatherSprites;  /* (NitroPort_SetWeatherSprites) */
-@@ -275,7 +526,7 @@ int NitroPort_GpuSprites(void)
+@@ -275,7 +527,7 @@ int NitroPort_GpuSprites(void)
                 : __atomic_load_n(&sWeatherSprites, __ATOMIC_ACQUIRE) ? 2
                                                                       : 0;
  
@@ -695,7 +699,7 @@ index ee3c416b8a..854f6d55cc 100644
  }
  
  void NitroPort_WideForcePictures(int mode)
-@@ -291,7 +542,7 @@ int NitroPort_WideCells(void)
+@@ -291,7 +543,7 @@ int NitroPort_WideCells(void)
      int cells;
  
      if (sForcePictures >= 0) {
@@ -704,7 +708,7 @@ index ee3c416b8a..854f6d55cc 100644
      }
      if (__atomic_load_n(&sFieldCells, __ATOMIC_ACQUIRE)) {
          return 1;   /* (a field effect's: the HM cut-in's wind) */
-@@ -302,7 +553,7 @@ int NitroPort_WideCells(void)
+@@ -302,7 +554,7 @@ int NitroPort_WideCells(void)
      /* The pictures' screens, and the battle: its trainers slide off and
       * its balls fly beside the DS's screen (the player went a frame early,
       * half a sprite still showing, 2026-10-26). */
@@ -713,7 +717,7 @@ index ee3c416b8a..854f6d55cc 100644
      __atomic_store_n(&cache, (serial << 1) | (uint32_t)cells, __ATOMIC_RELAXED);
      return cells;
  }
-@@ -326,7 +577,8 @@ int NitroPort_WidePictures(void)
+@@ -326,7 +578,8 @@ int NitroPort_WidePictures(void)
       * movie and the title (game_opening), the opening cutscene (game_start),
       * the credits, the cutscenes. */
      pictures = NitroPort_OverlayLoadedNamed("game_opening") || NitroPort_OverlayLoadedNamed("game_start") ||
@@ -723,7 +727,7 @@ index ee3c416b8a..854f6d55cc 100644
      __atomic_store_n(&cache, (serial << 1) | (uint32_t)pictures, __ATOMIC_RELAXED);
      return pictures;
  }
-@@ -398,9 +650,12 @@ void NitroPort_WideScreenParts(int engine, const short *rows, int count)
+@@ -398,9 +651,12 @@ void NitroPort_WideScreenParts(int engine, const short *rows, int count)
          const short *row = rows + i * 8;
          NitroWidePart *p = &got[n];
  
@@ -737,7 +741,7 @@ index ee3c416b8a..854f6d55cc 100644
          if (row[0] == NITRO_WIDE_CLEAR) {
              if ((row[1] & 0x0F) == 0 || row[6] < 0 || row[6] > 15 || row[7] == 0) {
                  continue;   /* (no BG, no such palette, no colours) */
-@@ -416,7 +671,7 @@ void NitroPort_WideScreenParts(int engine, const short *rows, int count)
+@@ -416,7 +672,7 @@ void NitroPort_WideScreenParts(int engine, const short *rows, int count)
          } else if (row[0] != NITRO_WIDE_SHIFT3D && (row[3] <= row[2] || row[5] <= row[4])) {
              continue;   /* (no lines, or no columns) */
          }
@@ -746,7 +750,7 @@ index ee3c416b8a..854f6d55cc 100644
              continue;   /* (no BGs) */
          }
          p->kind = (uint8_t)row[0];
-@@ -469,9 +724,66 @@ int NitroPort_WideParts(int engine, NitroWidePart *out)
+@@ -469,9 +725,66 @@ int NitroPort_WideParts(int engine, NitroWidePart *out)
      return n;
  }
  
@@ -814,7 +818,7 @@ index ee3c416b8a..854f6d55cc 100644
  static unsigned sRepeating;   /* (NitroPort_RepeatingBg: engine A's BGs, a bit each) */
  
  void NitroPort_RepeatingBg(int bg, int on)
-@@ -486,17 +798,27 @@ void NitroPort_RepeatingBg(int bg, int on)
+@@ -486,17 +799,27 @@ void NitroPort_RepeatingBg(int bg, int on)
  
  int NitroPort_RepeatingBgs(void)
  {
@@ -847,7 +851,7 @@ index ee3c416b8a..854f6d55cc 100644
  }
  
  void NitroPort_SetWideScreen(int extra)
-@@ -535,12 +857,12 @@ static int NitroPort_PixelFieldAnywhere(void)
+@@ -535,12 +858,12 @@ static int NitroPort_PixelFieldAnywhere(void)
      if (c != 0xFFFFFFFFu && (c >> 1) == serial) {
          field = (int)(c & 1);
      } else {
@@ -863,7 +867,7 @@ index ee3c416b8a..854f6d55cc 100644
      }
      lock();
      laidOut = sPartCount[0] > 0;
-@@ -566,9 +888,8 @@ void NitroPort_EngineABeside(int *x, int *top)
+@@ -566,9 +889,8 @@ void NitroPort_EngineABeside(int *x, int *top)
          if (NitroPort_PixelField()) {
              *x = NITRO_PIXEL_FIELD_EXTRA;
              *top = NITRO_PIXEL_FIELD_TOP;
@@ -875,7 +879,7 @@ index ee3c416b8a..854f6d55cc 100644
              *x = sWideExtra;   /* (not a battle's start: stretched, NitroPort_WideLayout) */
          }
      } else if (NitroPort_PixelFieldLower()) {
-@@ -612,15 +933,49 @@ int NitroPort_WideScreenExtra(void)
+@@ -612,15 +934,49 @@ int NitroPort_WideScreenExtra(void)
   * (TextBgSegments, port_render2d.c).
   */
  static volatile int sFieldEffect;
@@ -927,7 +931,7 @@ index ee3c416b8a..854f6d55cc 100644
          /* (the 3D's view the DS's from the next scene on, asked for on the
           * game's thread as the effect starts: main_3ds.c's WideDecide asks
           * for it a frame later. Not set at once: a scene half in either
-@@ -633,7 +988,87 @@ void NitroPort_SetFieldEffect(int on)
+@@ -633,7 +989,87 @@ void NitroPort_SetFieldEffect(int on)
  
  int NitroPort_FieldEffect(void)
  {
@@ -1016,7 +1020,7 @@ index ee3c416b8a..854f6d55cc 100644
  }
  
  void NitroPort_SetCaptureWide(int wide)
-@@ -643,7 +1078,8 @@ void NitroPort_SetCaptureWide(int wide)
+@@ -643,7 +1079,8 @@ void NitroPort_SetCaptureWide(int wide)
  
  int NitroPort_FieldEffectStretched(void)
  {
@@ -1026,7 +1030,7 @@ index ee3c416b8a..854f6d55cc 100644
  }
  
  void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
-@@ -652,8 +1088,8 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
+@@ -652,8 +1089,8 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
  
      split->top = 0;
      split->stretch = 0;
@@ -1037,7 +1041,7 @@ index ee3c416b8a..854f6d55cc 100644
          /* (a battle's start: the DS's picture, stretched by the compositor
           * over the 3D at the screen's size) */
          split->width = 256;
-@@ -677,7 +1113,7 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
+@@ -677,7 +1114,7 @@ void NitroPort_WideLayout(int engine, struct NitroRender2DSplit *split)
      for (bg = 0; bg < 4; bg++) {
          split->clip[bg] = 1;
      }
@@ -1046,7 +1050,7 @@ index ee3c416b8a..854f6d55cc 100644
          int laidOut;
  
          /* (not a screen laid out in parts while the battle's loaded: the
-@@ -723,3 +1159,559 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split)
+@@ -723,3 +1160,583 @@ void NitroPort_WideLayoutLower(int engine, struct NitroRender2DSplit *split)
      }
      split->anchorWindows = 1;
  }
@@ -1605,6 +1609,30 @@ index ee3c416b8a..854f6d55cc 100644
 +{
 +    (void)texDataOut;
 +    return 0;
++}
++__attribute__((weak)) uint32_t NitroPort_CutsceneLowerSerial(void) { return 0u; }
++__attribute__((weak)) int NitroPort_CutsceneLowerAcquire(void **texDataOut)
++{
++    (void)texDataOut;
++    return 0;
++}
++
++__attribute__((weak)) uint32_t NitroPort_CutsceneStripSerial(void)
++{
++    return 0u;
++}
++
++__attribute__((weak)) int NitroPort_CutsceneStripAcquire(void **texDataOut)
++{
++    (void)texDataOut;
++    return 0;
++}
++
++__attribute__((weak)) NitroCutsceneStripView NitroPort_CutsceneStripPlaced(int lower)
++{
++    NitroCutsceneStripView none = { 0.0f, 0.0f, 0.0f, 0.0f };
++    (void)lower;
++    return none;
 +}
 diff --git a/port/nitro/src/port_wideart.c b/port/nitro/src/port_wideart.c
 index 19fcacbfca..3c09a437d9 100644

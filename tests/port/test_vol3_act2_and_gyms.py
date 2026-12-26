@@ -191,12 +191,12 @@ class TestDialogueConstraintsAndCoverage(unittest.TestCase):
 
     def test_key_story_lines_present_in_act2_scenes_and_gyms(self):
         by_key = {s.key: s.text for s in ALL_ACT2_AND_GYM_PATCHES}
-        self.assertIn("No.\nIt fixes this one.", by_key["S2_03A_old_plasma_sewaddle"])
-        self.assertIn("Not knowing is no", by_key["S2_03A_rood_n_accountability"])
-        self.assertIn("I'm the Champion now.", by_key["S2_03B_opelucid_iris_steps_up"])
-        self.assertIn("They're screaming", by_key["S2_03C_frigate_colress_measure"])
-        self.assertIn("Measure that.", by_key["S2_03C_frigate_colress_measure"])
-        self.assertIn("That is what bothers", by_key["S2_03C_frigate_colress_measure"])
+        self.assertIn("stolen\nSewaddle", by_key["S2_03A_old_plasma_sewaddle"])
+        self.assertIn("he should have known", by_key["S2_03A_rood_n_accountability"])
+        self.assertIn("I'm the Champion now,", by_key["S2_03B_opelucid_iris_steps_up"])
+        self.assertIn("were\nscreaming", by_key["S2_03C_frigate_colress_measure"])
+        self.assertIn("instruments could measure", by_key["S2_03C_frigate_colress_measure"])
+        self.assertIn("only made them[SCROLL]weaker", by_key["S2_03C_frigate_colress_measure"])
         self.assertIn("Can't freeze water that keeps", by_key["BW2_G8_humilau_marlon"])
         self.assertFalse(by_key["BW2_G8_humilau_marlon"].startswith("Marlon:"))
 

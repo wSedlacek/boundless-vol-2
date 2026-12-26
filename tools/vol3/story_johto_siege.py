@@ -6,29 +6,28 @@ Vol. II NARC file lists (`vol2_scripts`, `vol2_texts`, `vol2_entities`), impleme
   1. Olivine <-> Cianwood Lv. 5 Dock Boat (`z=1025` Olivine Harbor, `z=1024` Olivine City,
      `z=1079` Cianwood City) so Act III players can sail directly to Cianwood for
      Gym #1 (Chuck, Cap 24) without Surf and return anytime.
-  2. `S3-05A` Mid-Act Escalation:
+  2. `S3-05D` and `S3-05F` Mid-Act Escalation:
      - Violet / Sprout Tower 3F (`z=1109`): solo Silver Clash #1 (`tr=1083`, Cap 39) as
        Giovanni's groomed enforcer (N is NOT present here).
      - Azalea Town (`z=1038`) & Kurt's House (`z=1118`): injured/thankful Kurt sharing
        Ilex Forest's Voice of the Forest lore + Azalea patrol reaction.
      - Ilex Forest (`z=1120`): unavoidable path beat past Ilex Shrine where Hilbert's
        scratched Pokédex hums, startling Celebi out in a burst of green light; Silver
-       witnesses it from the trees and bolts off to report to Giovanni (Phase 3 trigger).
-  3. `S3-06A` Phase 3 Occupied Mahogany (`z=1051`) & Blackthorn (`z=1055`):
+       sees it, battles for the Pokédex (`tr=1225`, Cap 44) and runs to tell Giovanni (Phase 3 trigger).
+  3. Phase 3 Occupied Mahogany (`S3-06A`, `z=1051`) & Blackthorn (`S3-06D`, `z=1055`):
      - Marching mid-city Team Rocket Grunts challenging Rosa (`tr=1245`, `tr=1246`,
        `tr=1205`), adapted town NPCs reacting to occupation vs. liberation, and retreating
        Rocket Grunts + Executive Proton (`tr=1205`/`1206`/`1207`) near Blackthorn /
        Dragon's Den whispering that a red-capped Unova Champion just wiped out their squad.
   4. `S3-08A` Ilex Forest Siege Gate (`z=1120`, gating Celebi's Return #1 Shrine):
-     - Active while `VOL3_WORK_CAMPAIGN_STAGE == STAGE_ACT3_HILBERT_FOUND (4)` and until
-       `VOL3_FLAG_ILEX_SIEGE_CLEARED (0x3E3C)` is set.
+     - Active while `VOL3_WORK_ACT3_CHAPTER == CHAPTER_SIEGE`: N and Hilbert are already there.
      - Rocket sentries (`tr=1247`/`1248`) -> Groomed Silver Clash #2 (`tr=1244`, Cap 59) ->
        Giovanni boss fight (`TRAINER_GIOVANNI_ILEX = 1249`), with Present N calling out
        Giovanni's father-son leash face-to-face before Silver breaks free and Celebi opens
-       `S3-08` Return #1.
+       `S3-09` Return #1.
      - Route 34 South Gate (`z=1127`) turns back northern approaches during Stage 4 until
        the siege clears so players enter through the Azalea southern clearing trigger.
-  5. Retired `S3-11` shim: Accumula Return #2 (`S3-10`) is the true finale.
+  5. Retired epilogue shim: Accumula Return #2 (`S3-11`) is the true finale.
 """
 from __future__ import annotations
 
@@ -36,15 +35,21 @@ from pathlib import Path
 import sqlite3
 import struct
 import sys
-from typing import Callable
+from typing import Callable, NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.story.cinematic_director import (  # noqa: E402
-    BGM_BW2_GHETSIS,
-    BGM_BW2_RIVAL_HUGH,
+    BGM_EMOTION,
+    BGM_GIOVANNI,
+    BGM_ROCKET,
+    BGM_SHADOW_TRIAD,
+    BGM_SILVER,
+    OP_FADE_IN_WHITE_Q,
+    OP_FADE_OUT_WHITE_Q,
+    OP_FADE_WAIT,
     SHOT_CLOSEUP,
     SHOT_STANDARD,
     SPECIES_CELEBI,
@@ -62,6 +67,7 @@ from tools.vol3.story_dialogue import (  # noqa: E402
     load_story_json,
 )
 from tools.vol3.story_scripts import (  # noqa: E402
+    ACTION_GAG_ENDING,
     ACTOR_UID_PLAYER,
     CMP_EQ,
     CMP_GE,
@@ -74,32 +80,28 @@ from tools.vol3.story_scripts import (  # noqa: E402
     ILEX_FOREST_ENT,
     ILEX_FOREST_SCR,
     ILEX_FOREST_TXT,
-    ILEX_HILBERT_UID,
-    ILEX_N_UID,
     ILEX_CELEBI_UID,
     ILEX_COLRESS_UID,
-    ILEX_ROSA_UID,
     OBJ_CELEBI,
     OBJ_COLRESS,
     OBJ_HILBERT,
     OBJ_N,
-    OBJ_ROSA_COMPANION,
     OBJ_WEAVILE,
+    VOL3_FLAG_HIDE_DEN_ELDER,
     VOL3_FLAG_HIDE_ILEX_COLRESS,
-    VOL3_FLAG_HIDE_ILEX_HILBERT,
-    VOL3_FLAG_HIDE_ILEX_N,
-    VOL3_FLAG_HIDE_ILEX_ROSA,
-    VOL3_WORK_PLAYING_HILBERT,
     MOV_ELLIPSIS,
     MOV_EXMARK,
     MOV_WAIT_8F,
     MOV_WAIT_16F,
     OLIVINE_HARBOR_SCR,
     OLIVINE_HARBOR_TXT,
-    STAGE_ACT3_HILBERT_FOUND,
+    CHAPTER_KIDNAPPED,
+    CHAPTER_SIEGE,
+    VOL3_WORK_ACT3_CHAPTER,
     STAGE_ACT3_JOHTO,
     STAGE_TRUE_ENDING,
     VOL3_WORK_CAMPAIGN_STAGE,
+    VOL3_WORK_STORY_ACTION,
     _align4,
     _append_texts,
     _set_entry_offset,
@@ -120,8 +122,11 @@ OP_TRAINER_BATTLE = 0x0085     # <HHHH: (op, trainer1, trainer2, flags)
 OP_CALL_TRAINER_LOSE = 0x008C  # <H: (op) -> EventBattleLose + VM_Halt
 OP_BATTLE_IS_VICTORY = 0x008D  # <HH: (op, dst_var) -> 1 win / 0 defeat
 OP_TRAINER_BATTLE_END = 0x008E # <H: (op) -> fade back into field after win
+OP_FADE_SET = 0x00B3           # <5H: (op, screens, start, end, frames per step)
+OP_FADE_SET_WAIT = 0x00B4
 OP_MAP_CHANGE_WARP = 0x00C2    # <5H: (op, zone_id, x, z, dir) (y=0)
 OP_MAP_CHANGE_CORE = 0x00C4    # <6H: (op, zone_id, x, y, z, dir)
+SCRIPT_LANDINGS: set[tuple[int, int, int]] = set()  # every (zone, x, z) a script warps to; the pak build checks them
 
 # ---------------------------------------------------------------------------
 # Collision-Free Vol. III Johto Siege & Epilogue Flags (0x3E30..0x3E3D)
@@ -170,6 +175,10 @@ ALL_SIEGE_FLAGS: dict[str, int] = {
 FLAG_HIDE_SPROUT_SILVER = 0x35A3
 WORK_SPROUT_SILVER_SCENE = 0x510B
 FLAG_BLACKTHORN_DEN_GRUNT = 0x3FB6
+FLAG_BLACKTHORN_DEN_GRUNT_AFTER = 0x3FB7
+BLACKTHORN_DEN_GRUNT_UID = 6
+BLACKTHORN_DEN_GRUNT_AFTER_UID = 7
+BLACKTHORN_DEN_ELDER_UID = 12
 
 # ---------------------------------------------------------------------------
 # Verified Zone / Script / Text / Entity / OW Model / Trainer IDs
@@ -393,6 +402,7 @@ TRAINER_SILVER_1 = 1083          # Sprout Tower 3F Clash #1 (Cap 39)
 TRAINER_BLACKTHORN_GRUNT = 1205  # Blackthorn Street Rocket Grunt (Cap 59)
 TRAINER_DRAGONSDEN_GRUNT = 1206  # Dragon's Den Rocket Grunt (Cap 59)
 TRAINER_PROTON = 1207            # Executive Proton (Cap 59)
+TRAINER_SILVER_ILEX = 1225       # Ilex Forest, for the Pokédex (Cap 44)
 TRAINER_SILVER_2 = 1244          # Ilex Shrine Groomed Silver Clash #2 (Cap 59)
 TRAINER_MAHOGANY_GRUNT_1 = 1245  # Mahogany Street Rocket Patrol #1 (Cap 54)
 TRAINER_MAHOGANY_GRUNT_2 = 1246  # Mahogany Street Rocket Patrol #2 (Cap 54)
@@ -414,6 +424,7 @@ CIANWOOD_BOAT_UID = 20
 MAHOGANY_GRUNT1_UID = 10
 MAHOGANY_GRUNT2_UID = 11
 BLACKTHORN_PATROL_UID = 20
+PATROL_LOCAL_FLAGS = (80, 81)  # map-local and unused in these three cities
 BLACKTHORN_PROTON_UID = 21
 ILEX_SILVER_SCOUT_UID = 29
 ILEX_SENTRY1_UID = 30
@@ -424,6 +435,10 @@ ILEX_SIEGE_N_UID = 34
 ILEX_SIEGE_HILBERT_UID = 35
 ILEX_SIEGE_COLRESS_UID = 37
 ILEX_WEAVILE_UID = 38
+ILEX_TRIAD1_UID = 39
+ILEX_TRIAD2_UID = 40
+OBJ_SHADOW_TRIAD = 182
+SE_BALLS_OFF = 0x055D
 GOLDENROD_PATROL1_UID = 30
 GOLDENROD_PATROL2_UID = 31
 
@@ -452,19 +467,17 @@ SILVER_SPROUT_POST_TEXT: str = _SIEGE_STRINGS['SILVER_SPROUT_POST_TEXT']
 KURT_ACT3_LORE_TEXT: str = _SIEGE_STRINGS['KURT_ACT3_LORE_TEXT']
 KURT_ACT3_REPEAT_TEXT: str = _SIEGE_STRINGS['KURT_ACT3_REPEAT_TEXT']
 AZALEA_PATROL_NPC_TEXT: str = _SIEGE_STRINGS['AZALEA_PATROL_NPC_TEXT']
-ILEX_S305A_CELEBI_NARRATE_TEXT: str = _SIEGE_STRINGS['ILEX_S305A_CELEBI_NARRATE_TEXT']
-ILEX_S305A_SILVER_SPOT_TEXT: str = _SIEGE_STRINGS['ILEX_S305A_SILVER_SPOT_TEXT']
+ILEX_SPOTTED_CELEBI_NARRATE_TEXT: str = _SIEGE_STRINGS['ILEX_SPOTTED_CELEBI_NARRATE_TEXT']
+ILEX_SPOTTED_SILVER_SPOT_TEXT: str = _SIEGE_STRINGS['ILEX_SPOTTED_SILVER_SPOT_TEXT']
+ILEX_SPOTTED_SILVER_POST_TEXT: str = _SIEGE_STRINGS['ILEX_SPOTTED_SILVER_POST_TEXT']
 MAHOGANY_GRUNT1_PRE_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT1_PRE_TEXT']
 MAHOGANY_GRUNT1_POST_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT1_POST_TEXT']
-MAHOGANY_GRUNT1_DONE_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT1_DONE_TEXT']
 MAHOGANY_GRUNT2_PRE_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT2_PRE_TEXT']
 MAHOGANY_GRUNT2_POST_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT2_POST_TEXT']
-MAHOGANY_GRUNT2_DONE_TEXT: str = _SIEGE_STRINGS['MAHOGANY_GRUNT2_DONE_TEXT']
 MAHOGANY_TOWN_OCCUPIED_TEXT: str = _SIEGE_STRINGS['MAHOGANY_TOWN_OCCUPIED_TEXT']
 MAHOGANY_TOWN_LIBERATED_TEXT: str = _SIEGE_STRINGS['MAHOGANY_TOWN_LIBERATED_TEXT']
 BLACKTHORN_PATROL_PRE_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PATROL_PRE_TEXT']
 BLACKTHORN_PATROL_POST_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PATROL_POST_TEXT']
-BLACKTHORN_PATROL_DONE_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PATROL_DONE_TEXT']
 BLACKTHORN_PROTON_PRE_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PROTON_PRE_TEXT']
 BLACKTHORN_PROTON_POST_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PROTON_POST_TEXT']
 BLACKTHORN_PROTON_DONE_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_PROTON_DONE_TEXT']
@@ -472,32 +485,38 @@ BLACKTHORN_DEN_GRUNT1_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_DEN_GRUNT1_TEXT']
 BLACKTHORN_DEN_GRUNT2_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_DEN_GRUNT2_TEXT']
 BLACKTHORN_TOWN_OCCUPIED_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_TOWN_OCCUPIED_TEXT']
 BLACKTHORN_TOWN_LIBERATED_TEXT: str = _SIEGE_STRINGS['BLACKTHORN_TOWN_LIBERATED_TEXT']
-ILEX_SENTRY1_PRE_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY1_PRE_TEXT']
-ILEX_SENTRY1_POST_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY1_POST_TEXT']
-ILEX_SENTRY1_DONE_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY1_DONE_TEXT']
-ILEX_SENTRY2_PRE_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY2_PRE_TEXT']
-ILEX_SENTRY2_POST_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY2_POST_TEXT']
-ILEX_SENTRY2_DONE_TEXT: str = _SIEGE_STRINGS['ILEX_SENTRY2_DONE_TEXT']
-ILEX_SIEGE_INTRO_GIOVANNI_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_INTRO_GIOVANNI_TEXT']
-ILEX_SIEGE_N_CALLOUT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_N_CALLOUT_TEXT']
-ILEX_SIEGE_N_HOLD_LINE_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_N_HOLD_LINE_TEXT']
-ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT']
-ILEX_SIEGE_GIOVANNI_ORDER_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_GIOVANNI_ORDER_TEXT']
-ILEX_SIEGE_SILVER_PRE_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_SILVER_PRE_TEXT']
-ILEX_SIEGE_SILVER_BREAK_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_SILVER_BREAK_TEXT']
-ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT']
-ILEX_SIEGE_GIOVANNI_DISCARD_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_GIOVANNI_DISCARD_TEXT']
-ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT']
-ILEX_SIEGE_SILVER_FREE_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_SILVER_FREE_TEXT']
-ILEX_SIEGE_CELEBI_CLEAR_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_CELEBI_CLEAR_TEXT']
-ILEX_SIEGE_COLRESS_READING_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_COLRESS_READING_TEXT']
-ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT: str = _SIEGE_STRINGS['ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT']
+ILEX_SIEGE_TEXT_KEYS: tuple[str, ...] = (
+    "ILEX_SENTRY1_PRE_TEXT",
+    "ILEX_SENTRY1_POST_TEXT",
+    "ILEX_SENTRY1_DONE_TEXT",
+    "ILEX_SENTRY2_PRE_TEXT",
+    "ILEX_SENTRY2_POST_TEXT",
+    "ILEX_SENTRY2_DONE_TEXT",
+    "ILEX_SIEGE_N_STANDOFF_TEXT",
+    "ILEX_SIEGE_INTRO_GIOVANNI_TEXT",
+    "ILEX_SIEGE_N_CALLOUT_TEXT",
+    "ILEX_SIEGE_GIOVANNI_ORDER_TEXT",
+    "ILEX_SIEGE_N_HOLD_LINE_TEXT",
+    "ILEX_SIEGE_SILVER_PRE_TEXT",
+    "ILEX_SIEGE_SILVER_BREAK_TEXT",
+    "ILEX_SIEGE_GIOVANNI_DISCARD_TEXT",
+    "ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT",
+    "ILEX_SIEGE_GRUNT_SCANNER_TEXT",
+    "ILEX_SIEGE_GIOVANNI_JAMMER_TEXT",
+    "ILEX_SIEGE_JAMMER_TEXT",
+    "ILEX_SIEGE_N_SILENCED_TEXT",
+    "ILEX_SIEGE_TRIAD_TEXT",
+    "ILEX_SIEGE_GIOVANNI_RECORDING_TEXT",
+    "ILEX_SIEGE_N_TAKEN_TEXT",
+    "ILEX_SIEGE_SHRINE_DARK_TEXT",
+    "ILEX_SIEGE_SILVER_FREE_TEXT",
+    "ILEX_SIEGE_COLRESS_READING_TEXT",
+    "ILEX_SIEGE_COLRESS_HO_OH_TEXT",
+)
 GOLDENROD_PATROL1_PRE_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL1_PRE_TEXT']
 GOLDENROD_PATROL1_POST_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL1_POST_TEXT']
-GOLDENROD_PATROL1_DONE_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL1_DONE_TEXT']
 GOLDENROD_PATROL2_PRE_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL2_PRE_TEXT']
 GOLDENROD_PATROL2_POST_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL2_POST_TEXT']
-GOLDENROD_PATROL2_DONE_TEXT: str = _SIEGE_STRINGS['GOLDENROD_PATROL2_DONE_TEXT']
 
 JOHTO_SIEGE_CATALOG_REFS: dict[str, CatalogDialogueRef] = {
     entry["key"]: CatalogDialogueRef(
@@ -516,24 +535,17 @@ ALL_SIEGE_DIALOGUE_STRINGS: tuple[tuple[str, str], ...] = tuple(
         "BOAT_OLIVINE_PROMPT_TEXT", "BOAT_OLIVINE_DEPART_TEXT", "BOAT_OLIVINE_STAY_TEXT",
         "BOAT_CIANWOOD_PROMPT_TEXT", "BOAT_CIANWOOD_DEPART_TEXT", "BOAT_CIANWOOD_STAY_TEXT",
         "SILVER_SPROUT_PRE_TEXT", "SILVER_SPROUT_POST_TEXT", "KURT_ACT3_LORE_TEXT",
-        "KURT_ACT3_REPEAT_TEXT", "AZALEA_PATROL_NPC_TEXT", "ILEX_S305A_CELEBI_NARRATE_TEXT",
-        "ILEX_S305A_SILVER_SPOT_TEXT", "MAHOGANY_GRUNT1_PRE_TEXT", "MAHOGANY_GRUNT1_POST_TEXT",
-        "MAHOGANY_GRUNT1_DONE_TEXT", "MAHOGANY_GRUNT2_PRE_TEXT", "MAHOGANY_GRUNT2_POST_TEXT",
-        "MAHOGANY_GRUNT2_DONE_TEXT", "MAHOGANY_TOWN_OCCUPIED_TEXT", "MAHOGANY_TOWN_LIBERATED_TEXT",
-        "BLACKTHORN_PATROL_PRE_TEXT", "BLACKTHORN_PATROL_POST_TEXT", "BLACKTHORN_PATROL_DONE_TEXT",
+        "KURT_ACT3_REPEAT_TEXT", "AZALEA_PATROL_NPC_TEXT", "ILEX_SPOTTED_CELEBI_NARRATE_TEXT",
+        "ILEX_SPOTTED_SILVER_SPOT_TEXT", "ILEX_SPOTTED_SILVER_POST_TEXT", "MAHOGANY_GRUNT1_PRE_TEXT", "MAHOGANY_GRUNT1_POST_TEXT",
+        "MAHOGANY_GRUNT2_PRE_TEXT", "MAHOGANY_GRUNT2_POST_TEXT",
+        "MAHOGANY_TOWN_OCCUPIED_TEXT", "MAHOGANY_TOWN_LIBERATED_TEXT",
+        "BLACKTHORN_PATROL_PRE_TEXT", "BLACKTHORN_PATROL_POST_TEXT",
         "BLACKTHORN_PROTON_PRE_TEXT", "BLACKTHORN_PROTON_POST_TEXT", "BLACKTHORN_PROTON_DONE_TEXT",
         "BLACKTHORN_DEN_GRUNT1_TEXT", "BLACKTHORN_DEN_GRUNT2_TEXT", "BLACKTHORN_TOWN_OCCUPIED_TEXT",
-        "BLACKTHORN_TOWN_LIBERATED_TEXT", "ILEX_SENTRY1_PRE_TEXT", "ILEX_SENTRY1_POST_TEXT",
-        "ILEX_SENTRY1_DONE_TEXT", "ILEX_SENTRY2_PRE_TEXT", "ILEX_SENTRY2_POST_TEXT",
-        "ILEX_SENTRY2_DONE_TEXT", "ILEX_SIEGE_INTRO_GIOVANNI_TEXT", "ILEX_SIEGE_N_CALLOUT_TEXT",
-        "ILEX_SIEGE_N_HOLD_LINE_TEXT", "ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT",
-        "ILEX_SIEGE_GIOVANNI_ORDER_TEXT", "ILEX_SIEGE_SILVER_PRE_TEXT",
-        "ILEX_SIEGE_SILVER_BREAK_TEXT", "ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT",
-        "ILEX_SIEGE_GIOVANNI_DISCARD_TEXT", "ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT",
-        "ILEX_SIEGE_SILVER_FREE_TEXT", "ILEX_SIEGE_CELEBI_CLEAR_TEXT",
-        "ILEX_SIEGE_COLRESS_READING_TEXT", "ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT",
-        "GOLDENROD_PATROL1_PRE_TEXT", "GOLDENROD_PATROL1_POST_TEXT", "GOLDENROD_PATROL1_DONE_TEXT",
-        "GOLDENROD_PATROL2_PRE_TEXT", "GOLDENROD_PATROL2_POST_TEXT", "GOLDENROD_PATROL2_DONE_TEXT",
+        "BLACKTHORN_TOWN_LIBERATED_TEXT",
+        *ILEX_SIEGE_TEXT_KEYS,
+        "GOLDENROD_PATROL1_PRE_TEXT", "GOLDENROD_PATROL1_POST_TEXT",
+        "GOLDENROD_PATROL2_PRE_TEXT", "GOLDENROD_PATROL2_POST_TEXT",
         "GATE_ILEX_NORTH_SIEGE_BLOCK_TEXT",
     )
 )
@@ -549,6 +561,37 @@ class SiegeScriptBuilder(CinematicScriptBuilder):
     def trainer_battle(self, trainer_id: int, trainer2: int = 0, flags: int = 0) -> None:
         self.emit(struct.pack("<HHHH", OP_TRAINER_BATTLE, trainer_id, trainer2, flags))
 
+    def say(self, msg_id: int, actor_uid: int) -> None:
+        self.actor_msg(msg_id, actor_uid)
+        self.last_key_wait()
+        self.actor_msg_close()
+
+    def narrate(self, msg_id: int) -> None:
+        self.system_msg(msg_id)
+        self.last_key_wait()
+        self.system_msg_close()
+
+    def confirm(self, msg_id: int, no_label: str) -> None:
+        self.system_msg(msg_id)
+        self.yes_no(0x8020)
+        self.system_msg_close()
+        self.work_cmp_const(0x8020, 0)
+        self.jump_if(CMP_NE, no_label)
+
+    def dim(self, start: int, end: int) -> None:
+        self.emit(struct.pack("<5H", OP_FADE_SET, 3, start, end, 3))
+        self.emit(struct.pack("<H", OP_FADE_SET_WAIT))
+
+    def gag_ending(self, msg_id: int) -> None:
+        """Credits, THE END and a reset without saving."""
+        self.dim(0, 8)
+        self.narrate(msg_id)
+        self.dim(8, 16)
+        self.work_set_const(VOL3_WORK_STORY_ACTION, ACTION_GAG_ENDING)
+        self.finish_all()
+        self.actors_unpause()
+        self.halt()
+
     def call_trainer_lose(self) -> None:
         self.emit(struct.pack("<H", OP_CALL_TRAINER_LOSE))
 
@@ -559,9 +602,11 @@ class SiegeScriptBuilder(CinematicScriptBuilder):
         self.emit(struct.pack("<H", OP_TRAINER_BATTLE_END))
 
     def map_change_warp(self, zone_id: int, x: int, z: int, direction: int) -> None:
+        SCRIPT_LANDINGS.add((zone_id, x, z))
         self.emit(struct.pack("<5H", OP_MAP_CHANGE_WARP, zone_id, x, z, direction))
 
     def map_change_core(self, zone_id: int, x: int, y: int, z: int, direction: int) -> None:
+        SCRIPT_LANDINGS.add((zone_id, x, z))
         self.emit(struct.pack("<6H", OP_MAP_CHANGE_CORE, zone_id, x, y, z, direction))
 
     def run_trainer_battle(self, trainer_id: int, lose_label: str) -> None:
@@ -574,7 +619,8 @@ class SiegeScriptBuilder(CinematicScriptBuilder):
 
 def append_script_entry(
     script_blob: bytes,
-    build_body: Callable[[SiegeScriptBuilder], None],
+    build_body: Callable[..., None],
+    builder: Callable[[], SiegeScriptBuilder] = SiegeScriptBuilder,
 ) -> tuple[bytes, int, int]:
     """Append a new 1-based entry to a Gen 5 field script file without breaking existing entries.
 
@@ -598,7 +644,7 @@ def append_script_entry(
     buf = bytearray(new_hdr)
     buf.extend(script_blob[hdr_end:])  # starts with 0xFD13 sentinel
     routine_off = _align4(buf)
-    sb = SiegeScriptBuilder()
+    sb = builder()
     build_body(sb)
     buf.extend(sb.finalize(routine_off))
 
@@ -609,7 +655,8 @@ def append_script_entry(
 def wrap_script_entry(
     script_blob: bytes,
     entry_num_1based: int,
-    build_wrapper: Callable[[SiegeScriptBuilder, int], None],
+    build_wrapper: Callable[..., None],
+    builder: Callable[[], SiegeScriptBuilder] = SiegeScriptBuilder,
 ) -> tuple[bytes, int]:
     """Wrap an existing 1-based script entry by repointing its header slot to a new routine.
 
@@ -622,7 +669,7 @@ def wrap_script_entry(
     data = bytearray(script_blob)
     old_off = entry_offset(data, entry_num_1based - 1)
     new_off = _align4(data)
-    sb = SiegeScriptBuilder()
+    sb = builder()
     build_wrapper(sb, old_off)
     data.extend(sb.finalize(new_off))
     _set_entry_offset(data, entry_num_1based, new_off)
@@ -806,16 +853,16 @@ def patch_olivine_cianwood_boat(
 
 
 # ---------------------------------------------------------------------------
-# Feature 2: S3-05A — Violet / Azalea / Ilex Forest Mid-Act Escalation
+# Feature 2: S3-05D and S3-05F — Violet / Azalea / Ilex Forest Mid-Act Escalation
 # ---------------------------------------------------------------------------
 
 
-def patch_s3_05a_mid_act_escalation(
+def patch_silver_and_celebi(
     vol2_scripts: list[bytes],
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """Wire S3-05A: Sprout Tower Silver Clash #1, Azalea/Kurt lore, and Ilex Celebi path beat."""
+    """Wire Sprout Tower Silver Clash #1 (S3-05D), then Azalea/Kurt lore and the Ilex Celebi path beat (S3-05F)."""
     # 1. Sprout Tower 3F (`z=1109`, `scr=1501` entry 4): Solo Groomed Silver Clash #1 (NO N!)
     vol2_texts[SPROUT_TOWER_3F_TXT], (msg_silver_pre, msg_silver_post) = _append_texts(
         vol2_texts[SPROUT_TOWER_3F_TXT],
@@ -836,7 +883,7 @@ def patch_s3_05a_mid_act_escalation(
         sb.follower_recall()
         sb.camera_take_control()
         sb.camera_pan(20, 21.5, frames=20, distance=SHOT_CLOSEUP)
-        sb.bgm_push(BGM_BW2_RIVAL_HUGH)
+        sb.bgm(BGM_SILVER)
         sb.actor_move(
             SPROUT_TOWER_SILVER_UID,
             (face_cmd(DIR_DOWN, step_in_place=True), (MOV_EXMARK, 1), walk_cmd(DIR_DOWN, 2, speed="jog")),
@@ -862,7 +909,7 @@ def patch_s3_05a_mid_act_escalation(
         sb.flag_set(FLAG_HIDE_SPROUT_SILVER)
         sb.flag_set(VOL3_FLAG_SILVER_SPROUT_DONE)
         sb.work_set_const(WORK_SPROUT_SILVER_SCENE, 1)
-        sb.bgm_pop(20, 20)
+        sb.bgm_end()
         sb.camera_release(20)
         sb.follower_release()
         sb.finish_all()
@@ -870,7 +917,6 @@ def patch_s3_05a_mid_act_escalation(
         sb.halt()
 
         sb.label("silver_lost")
-        sb.bgm_pop(16, 16)
         sb.camera_release(1)
         sb.follower_release()
         sb.finish_all()
@@ -956,18 +1002,18 @@ def patch_s3_05a_mid_act_escalation(
         _azalea_npc_wrapper,
     )
 
-    # 3. Ilex Forest (`z=1120`): Unavoidable Shrine Path Beat (Celebi startled, Silver bolts to Giovanni)
-    vol2_texts[ILEX_FOREST_TXT], (msg_celebi_flash, msg_silver_spot) = _append_texts(
+    # 3. Ilex Forest (`z=1120`): Unavoidable Shrine Path Beat (Celebi startled, Silver battles for the Pokédex)
+    vol2_texts[ILEX_FOREST_TXT], (msg_celebi_flash, msg_silver_spot, msg_silver_lost) = _append_texts(
         vol2_texts[ILEX_FOREST_TXT],
-        (ILEX_S305A_CELEBI_NARRATE_TEXT, ILEX_S305A_SILVER_SPOT_TEXT),
+        (ILEX_SPOTTED_CELEBI_NARRATE_TEXT, ILEX_SPOTTED_SILVER_SPOT_TEXT, ILEX_SPOTTED_SILVER_POST_TEXT),
     )
 
-    def _ilex_s305a_body(sb: SiegeScriptBuilder) -> None:
+    def _ilex_spotted_body(sb: SiegeScriptBuilder) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_JOHTO)
-        sb.jump_if(CMP_NE, "s305a_exit")
+        sb.jump_if(CMP_NE, "spotted_exit")
         sb.flag_get(VOL3_FLAG_ILEX_CELEBI_SEEN, 0x8010)
         sb.work_cmp_const(0x8010, 1)
-        sb.jump_if(CMP_EQ, "s305a_exit")
+        sb.jump_if(CMP_EQ, "spotted_exit")
 
         sb.actors_pause()
         # 1. Normalize player from any of the 9 trigger tiles onto center clearing (48, 91),
@@ -1001,9 +1047,9 @@ def patch_s3_05a_mid_act_escalation(
         sb.system_msg_close()
 
         # 3. Silver jogs straight up the open southern forest path (48, 98 -> 48, 93) with zero
-        #    pine-canopy occlusion, confronts the player eye-to-eye, then dashes south to report.
+        #    pine-canopy occlusion, demands the Pokédex, and runs to tell Giovanni once he has lost.
         sb.camera_pan(48, 92.5, frames=18, distance=SHOT_STANDARD)
-        sb.bgm_push(BGM_BW2_RIVAL_HUGH)
+        sb.bgm(BGM_SILVER)
         sb.actor_new(48, 98, DIR_UP, ILEX_SILVER_SCOUT_UID, OBJ_SILVER, 0)
         sb.choreograph({
             ILEX_SILVER_SCOUT_UID: (
@@ -1014,33 +1060,43 @@ def patch_s3_05a_mid_act_escalation(
             ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
         })
         sb.sleep(8)
-        sb.actor_msg(msg_silver_spot, ILEX_SILVER_SCOUT_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
+        sb.say(msg_silver_spot, ILEX_SILVER_SCOUT_UID)
+        sb.run_trainer_battle(TRAINER_SILVER_ILEX, "silver_lost")
+        sb.actor_move(ILEX_SILVER_SCOUT_UID, (recoil_cmd(DIR_DOWN, hop=True),))
+        sb.actor_move_wait()
+        sb.say(msg_silver_lost, ILEX_SILVER_SCOUT_UID)
         sb.actor_move(
             ILEX_SILVER_SCOUT_UID,
-            (walk_cmd(DIR_DOWN, 5, speed="dash"),),
+            (walk_cmd(DIR_DOWN, 4, speed="dash"),),
         )
         sb.actor_move_wait()
         sb.actor_delete(ILEX_SILVER_SCOUT_UID)
-        sb.bgm_pop(20, 20)
+        sb.bgm_end()
         sb.camera_release(22)
         sb.follower_release()
         sb.flag_set(VOL3_FLAG_ILEX_CELEBI_SEEN)
         sb.finish_all()
         sb.actors_unpause()
-        sb.label("s305a_exit")
+        sb.label("spotted_exit")
         sb.halt()
 
-    vol2_scripts[ILEX_FOREST_SCR], ilex_s305a_scr, ilex_s305a_off = append_script_entry(
+        sb.label("silver_lost")
+        sb.camera_release(1)
+        sb.follower_release()
+        sb.finish_all()
+        sb.actors_unpause()
+        sb.call_trainer_lose()
+        sb.halt()
+
+    vol2_scripts[ILEX_FOREST_SCR], ilex_spotted_scr, ilex_spotted_off = append_script_entry(
         vol2_scripts[ILEX_FOREST_SCR],
-        _ilex_s305a_body,
+        _ilex_spotted_body,
     )
     # 9-tile-wide unavoidable horizontal trigger at z=92 (x=42..50) right south of the shrine
     vol2_entities[ILEX_FOREST_ENT] = append_trigger_to_entity_table(
         vol2_entities[ILEX_FOREST_ENT],
         make_trigger_record(
-            scr_id=ilex_s305a_scr,
+            scr_id=ilex_spotted_scr,
             expected_val=STAGE_ACT3_JOHTO,
             work_id=VOL3_WORK_CAMPAIGN_STAGE,
             x=42,
@@ -1079,19 +1135,49 @@ def patch_s3_05a_mid_act_escalation(
         "ilex_shrine_path_beat": {
             "zone_id": ZONE_ILEX_FOREST,
             "script_id": ILEX_FOREST_SCR,
-            "entry_num": ilex_s305a_scr,
+            "entry_num": ilex_spotted_scr,
             "text_bank": ILEX_FOREST_TXT,
+            "trainer_id": TRAINER_SILVER_ILEX,
             "flag_seen": f"0x{VOL3_FLAG_ILEX_CELEBI_SEEN:04X}",
-            "routine_offset": f"0x{ilex_s305a_off:04X}",
+            "routine_offset": f"0x{ilex_spotted_off:04X}",
             "trigger_rect": [42, 92, 9, 1],
-            "appended_msgs": [msg_celebi_flash, msg_silver_spot],
+            "appended_msgs": [msg_celebi_flash, msg_silver_spot, msg_silver_lost],
         },
     }
 
 
 # ---------------------------------------------------------------------------
-# Feature 3: S3-06A — Phase 3 Occupied Mahogany (`z=1051`) & Blackthorn (`z=1055`)
+# Feature 3: Phase 3 Occupied Mahogany (S3-06A, `z=1051`) & Blackthorn (S3-06D, `z=1055`)
 # ---------------------------------------------------------------------------
+
+
+class PatrolExit(NamedTuple):
+    """How a beaten patrol leaves, and how he leaves with the player just below him."""
+
+    steps: tuple[tuple[int, int], ...]
+    steps_if_below: tuple[tuple[int, int], ...]
+
+
+def runs_along(direction: int, tiles: int, speed: str = "jog") -> PatrolExit:
+    """Down a tile, clear of anyone beside him, then along the street."""
+    def go(where: int, n: int) -> tuple[int, int]:
+        return walk_cmd(where, n, speed=speed)
+
+    return PatrolExit(
+        (go(DIR_DOWN, 1), go(direction, tiles)),
+        (go(direction, 1), go(DIR_DOWN, 1), go(direction, tiles - 1)),
+    )
+
+
+def show_patrol(sb: SiegeScriptBuilder, local_flag: int, hide_flag: int, done_flag: int) -> None:
+    """On entering the map: hide a patrol whose city is clear, or who has already been beaten."""
+    sb.flag_set(local_flag)
+    for flag in (hide_flag, done_flag):
+        sb.flag_get(flag, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
+        sb.jump_if(CMP_EQ, f"patrol_gone_{local_flag}")
+    sb.flag_reset(local_flag)
+    sb.label(f"patrol_gone_{local_flag}")
 
 
 def _build_street_rocket_battle(
@@ -1101,18 +1187,23 @@ def _build_street_rocket_battle(
     trainer_id: int,
     msg_pre: int,
     msg_post: int,
-    msg_done: int,
-    actor_uid: int | None = None,
+    actor_uid: int,
+    msg_done: int | None = None,
+    leaves: PatrolExit | None = None,
 ) -> None:
+    """A Rocket who is fought by talking to him. He `leaves` when beaten, or has a line for later (`msg_done`)."""
+    if (msg_done is None) == (leaves is None):
+        raise ValueError("A beaten Rocket either leaves or has something left to say")
     sb.actors_pause()
     sb.se_play()
     sb.face_player()
-    sb.flag_get(flag_done, 0x8010)
-    sb.work_cmp_const(0x8010, 1)
-    sb.jump_if(CMP_EQ, "already_beaten")
-    if actor_uid is not None:
-        sb.actor_move(actor_uid, ((MOV_EXMARK, 1),))
-        sb.actor_move_wait()
+    if msg_done is not None:
+        sb.flag_get(flag_done, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
+        sb.jump_if(CMP_EQ, "already_beaten")
+    sb.bgm(BGM_ROCKET)
+    sb.actor_move(actor_uid, ((MOV_EXMARK, 1),))
+    sb.actor_move_wait()
     sb.parent_actor_msg(msg_pre)
     sb.last_key_wait()
     sb.actor_msg_close()
@@ -1121,12 +1212,27 @@ def _build_street_rocket_battle(
     sb.last_key_wait()
     sb.actor_msg_close()
     sb.flag_set(flag_done)
-    sb.jump("end")
-    sb.label("already_beaten")
-    sb.parent_actor_msg(msg_done)
-    sb.last_key_wait()
-    sb.actor_msg_close()
-    sb.label("end")
+    if leaves is not None:
+        sb.follower_recall()
+        sb.player_get_dir(0x8010)
+        sb.work_cmp_const(0x8010, DIR_UP)
+        sb.jump_if(CMP_EQ, "player_below")
+        sb.actor_move(actor_uid, leaves.steps)
+        sb.jump("leaving")
+        sb.label("player_below")
+        sb.actor_move(actor_uid, leaves.steps_if_below)
+        sb.label("leaving")
+        sb.actor_move_wait()
+        sb.actor_delete(actor_uid)
+        sb.follower_release()
+    sb.bgm_end()
+    if msg_done is not None:
+        sb.jump("end")
+        sb.label("already_beaten")
+        sb.parent_actor_msg(msg_done)
+        sb.last_key_wait()
+        sb.actor_msg_close()
+        sb.label("end")
     sb.finish_all()
     sb.actors_unpause()
     sb.halt()
@@ -1135,22 +1241,20 @@ def _build_street_rocket_battle(
     sb.halt()
 
 
-def patch_s3_06a_occupied_cities(
+def patch_occupied_cities(
     vol2_scripts: list[bytes],
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """Wire S3-06A: Phase 3 occupied Mahogany (`z=1051`) & Blackthorn (`z=1055`)."""
+    """Wire Phase 3 occupied Mahogany (S3-06A, `z=1051`) & Blackthorn (S3-06D, `z=1055`)."""
     # --- 1. Mahogany Town (`z=1051`, `scr=1385`, `txt=724`, `ent=664`) ---
     vol2_texts[MAHOGANY_TOWN_TXT], mah_msgs = _append_texts(
         vol2_texts[MAHOGANY_TOWN_TXT],
         (
             MAHOGANY_GRUNT1_PRE_TEXT,
             MAHOGANY_GRUNT1_POST_TEXT,
-            MAHOGANY_GRUNT1_DONE_TEXT,
             MAHOGANY_GRUNT2_PRE_TEXT,
             MAHOGANY_GRUNT2_POST_TEXT,
-            MAHOGANY_GRUNT2_DONE_TEXT,
             MAHOGANY_TOWN_OCCUPIED_TEXT,
             MAHOGANY_TOWN_LIBERATED_TEXT,
         ),
@@ -1158,10 +1262,8 @@ def patch_s3_06a_occupied_cities(
     (
         m_g1_pre,
         m_g1_post,
-        m_g1_done,
         m_g2_pre,
         m_g2_post,
-        m_g2_done,
         m_occ,
         m_lib,
     ) = mah_msgs
@@ -1174,7 +1276,7 @@ def patch_s3_06a_occupied_cities(
             trainer_id=TRAINER_MAHOGANY_GRUNT_1,
             msg_pre=m_g1_pre,
             msg_post=m_g1_post,
-            msg_done=m_g1_done,
+            leaves=runs_along(DIR_LEFT, 10),
             actor_uid=MAHOGANY_GRUNT1_UID,
         ),
     )
@@ -1186,7 +1288,7 @@ def patch_s3_06a_occupied_cities(
             trainer_id=TRAINER_MAHOGANY_GRUNT_2,
             msg_pre=m_g2_pre,
             msg_post=m_g2_post,
-            msg_done=m_g2_done,
+            leaves=runs_along(DIR_RIGHT, 12),
             actor_uid=MAHOGANY_GRUNT2_UID,
         ),
     )
@@ -1205,6 +1307,8 @@ def patch_s3_06a_occupied_cities(
         sb.flag_reset(VOL3_FLAG_HIDE_MAHOGANY_ROCKETS)
         sb.flag_set(0x35E7)  # Keep casual salesman off Main Street while Rockets occupy it
         sb.label("go_old")
+        show_patrol(sb, PATROL_LOCAL_FLAGS[0], VOL3_FLAG_HIDE_MAHOGANY_ROCKETS, VOL3_FLAG_MAHOGANY_GRUNT1_DONE)
+        show_patrol(sb, PATROL_LOCAL_FLAGS[1], VOL3_FLAG_HIDE_MAHOGANY_ROCKETS, VOL3_FLAG_MAHOGANY_GRUNT2_DONE)
         sb.jump_abs(old_off)
 
     vol2_scripts[MAHOGANY_TOWN_SCR], mah_init_off = wrap_script_entry(
@@ -1249,7 +1353,7 @@ def patch_s3_06a_occupied_cities(
             scr_id=mah_g1_scr,
             x=143,
             z=48,
-            flag=VOL3_FLAG_HIDE_MAHOGANY_ROCKETS,
+            flag=PATROL_LOCAL_FLAGS[0],
             direction=DIR_DOWN,
             move_code=5,  # MOVE_CODE_WALK_RANDOM_LEFT_RIGHT: active mid-city street patrol
             area_w=2,
@@ -1263,7 +1367,7 @@ def patch_s3_06a_occupied_cities(
             scr_id=mah_g2_scr,
             x=151,
             z=48,
-            flag=VOL3_FLAG_HIDE_MAHOGANY_ROCKETS,
+            flag=PATROL_LOCAL_FLAGS[1],
             direction=DIR_DOWN,
             move_code=5,  # MOVE_CODE_WALK_RANDOM_LEFT_RIGHT: active east road patrol
             area_w=2,
@@ -1276,7 +1380,6 @@ def patch_s3_06a_occupied_cities(
         (
             BLACKTHORN_PATROL_PRE_TEXT,
             BLACKTHORN_PATROL_POST_TEXT,
-            BLACKTHORN_PATROL_DONE_TEXT,
             BLACKTHORN_PROTON_PRE_TEXT,
             BLACKTHORN_PROTON_POST_TEXT,
             BLACKTHORN_PROTON_DONE_TEXT,
@@ -1289,7 +1392,6 @@ def patch_s3_06a_occupied_cities(
     (
         bt_pat_pre,
         bt_pat_post,
-        bt_pat_done,
         bt_pro_pre,
         bt_pro_post,
         bt_pro_done,
@@ -1307,7 +1409,7 @@ def patch_s3_06a_occupied_cities(
             trainer_id=TRAINER_BLACKTHORN_GRUNT,
             msg_pre=bt_pat_pre,
             msg_post=bt_pat_post,
-            msg_done=bt_pat_done,
+            leaves=runs_along(DIR_LEFT, 12),
             actor_uid=BLACKTHORN_PATROL_UID,
         ),
     )
@@ -1321,7 +1423,7 @@ def patch_s3_06a_occupied_cities(
         sb.jump_if(CMP_EQ, "proton_done")
         sb.camera_take_control()
         sb.camera_pan(96, 58.5, y_fx=393216, frames=16, distance=SHOT_CLOSEUP)
-        sb.bgm_push(BGM_BW2_GHETSIS)
+        sb.bgm(BGM_ROCKET)
         sb.actor_move(BLACKTHORN_PROTON_UID, ((MOV_EXMARK, 1),))
         sb.actor_move_wait()
         sb.parent_actor_msg(bt_pro_pre)
@@ -1333,7 +1435,25 @@ def patch_s3_06a_occupied_cities(
         sb.actor_msg_close()
         sb.flag_set(VOL3_FLAG_BLACKTHORN_PROTON_DONE)
         sb.flag_set(FLAG_BLACKTHORN_DEN_GRUNT)
-        sb.bgm_pop(20, 20)
+        sb.flag_set(VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS)
+        # Hide flags only count when a map loads, so Rocket leaves now. Proton storms off west. His patrol and the
+        # grunt at the Den, whose place the Dragon Clan's elder takes, are both too far away to be seen.
+        sb.player_get_pos(0x8010, 0x8011)
+        sb.work_cmp_const(0x8010, 95)
+        sb.jump_if(CMP_NE, "proton_leaves")
+        sb.actor_move(BLACKTHORN_PROTON_UID, (walk_cmd(DIR_DOWN, 1, speed="jog"),))
+        sb.actor_move_wait()
+        sb.label("proton_leaves")
+        sb.actor_move(BLACKTHORN_PROTON_UID, (walk_cmd(DIR_LEFT, 10, speed="jog"),))
+        sb.actor_move_wait()
+        sb.actor_delete(BLACKTHORN_PROTON_UID)
+        sb.actor_delete(BLACKTHORN_PATROL_UID)
+        sb.actor_delete(BLACKTHORN_DEN_GRUNT_UID)
+        sb.flag_reset(FLAG_BLACKTHORN_DEN_GRUNT_AFTER)
+        sb.actor_add(BLACKTHORN_DEN_GRUNT_AFTER_UID)
+        sb.flag_reset(VOL3_FLAG_HIDE_DEN_ELDER)
+        sb.actor_add(BLACKTHORN_DEN_ELDER_UID)
+        sb.bgm_end()
         sb.camera_release(16)
         sb.jump("proton_end")
         sb.label("proton_done")
@@ -1345,7 +1465,6 @@ def patch_s3_06a_occupied_cities(
         sb.actors_unpause()
         sb.halt()
         sb.label("proton_lost")
-        sb.bgm_pop(16, 16)
         sb.camera_release(1)
         sb.finish_all()
         sb.actors_unpause()
@@ -1376,6 +1495,7 @@ def patch_s3_06a_occupied_cities(
         sb.flag_set(0x3600)  # Keep casual bystanders clear of Executive Proton's occupation
         sb.flag_set(0x3601)
         sb.label("go_old")
+        show_patrol(sb, PATROL_LOCAL_FLAGS[0], VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS, VOL3_FLAG_BLACKTHORN_PATROL_DONE)
         sb.jump_abs(old_off)
 
     vol2_scripts[BLACKTHORN_CITY_SCR], bt_init_off = wrap_script_entry(
@@ -1449,7 +1569,7 @@ def patch_s3_06a_occupied_cities(
             scr_id=bt_patrol_scr,
             x=92,
             z=73,
-            flag=VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS,
+            flag=PATROL_LOCAL_FLAGS[0],
             direction=DIR_DOWN,
             move_code=5,  # MOVE_CODE_WALK_RANDOM_LEFT_RIGHT: active mid-city street patrol
             area_w=3,
@@ -1483,13 +1603,11 @@ def patch_s3_06a_occupied_cities(
             (
                 GOLDENROD_PATROL1_PRE_TEXT,
                 GOLDENROD_PATROL1_POST_TEXT,
-                GOLDENROD_PATROL1_DONE_TEXT,
                 GOLDENROD_PATROL2_PRE_TEXT,
                 GOLDENROD_PATROL2_POST_TEXT,
-                GOLDENROD_PATROL2_DONE_TEXT,
             ),
         )
-        g1_pre, g1_post, g1_done, g2_pre, g2_post, g2_done = gr_msgs
+        g1_pre, g1_post, g2_pre, g2_post = gr_msgs
         vol2_scripts[GOLDENROD_CITY_SCR], gr_p1_scr, gr_p1_off = append_script_entry(
             vol2_scripts[GOLDENROD_CITY_SCR],
             lambda sb: _build_street_rocket_battle(
@@ -1498,7 +1616,7 @@ def patch_s3_06a_occupied_cities(
                 trainer_id=TRAINER_MAHOGANY_GRUNT_1,
                 msg_pre=g1_pre,
                 msg_post=g1_post,
-                msg_done=g1_done,
+                leaves=runs_along(DIR_LEFT, 12),
                 actor_uid=GOLDENROD_PATROL1_UID,
             ),
         )
@@ -1510,7 +1628,7 @@ def patch_s3_06a_occupied_cities(
                 trainer_id=TRAINER_MAHOGANY_GRUNT_2,
                 msg_pre=g2_pre,
                 msg_post=g2_post,
-                msg_done=g2_done,
+                leaves=runs_along(DIR_RIGHT, 12),
                 actor_uid=GOLDENROD_PATROL2_UID,
             ),
         )
@@ -1527,6 +1645,8 @@ def patch_s3_06a_occupied_cities(
             sb.jump_if(CMP_EQ, "go_old")
             sb.flag_reset(VOL3_FLAG_HIDE_GOLDENROD_ROCKETS)
             sb.label("go_old")
+            show_patrol(sb, PATROL_LOCAL_FLAGS[0], VOL3_FLAG_HIDE_GOLDENROD_ROCKETS, VOL3_FLAG_GOLDENROD_PATROL1_DONE)
+            show_patrol(sb, PATROL_LOCAL_FLAGS[1], VOL3_FLAG_HIDE_GOLDENROD_ROCKETS, VOL3_FLAG_GOLDENROD_PATROL2_DONE)
             sb.jump_abs(old_off)
 
         vol2_scripts[GOLDENROD_CITY_SCR], gr_init_off = wrap_script_entry(
@@ -1542,7 +1662,7 @@ def patch_s3_06a_occupied_cities(
                 scr_id=gr_p1_scr,
                 x=87,
                 z=66,
-                flag=VOL3_FLAG_HIDE_GOLDENROD_ROCKETS,
+                flag=PATROL_LOCAL_FLAGS[0],
                 direction=DIR_DOWN,
                 move_code=5,
                 area_w=2,
@@ -1556,7 +1676,7 @@ def patch_s3_06a_occupied_cities(
                 scr_id=gr_p2_scr,
                 x=91,
                 z=63,
-                flag=VOL3_FLAG_HIDE_GOLDENROD_ROCKETS,
+                flag=PATROL_LOCAL_FLAGS[1],
                 direction=DIR_LEFT,
                 move_code=5,
                 area_w=2,
@@ -1629,54 +1749,11 @@ def patch_s3_08a_ilex_siege_gate(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """Gate Celebi's Return #1 Shrine behind Rocket Sentries -> Silver #2 -> Giovanni + N."""
+    """Rosa joins N and Hilbert against Team Rocket at the shrine, and both of them are taken."""
     vol2_texts[ILEX_FOREST_TXT], siege_msgs = _append_texts(
-        vol2_texts[ILEX_FOREST_TXT],
-        (
-            ILEX_SENTRY1_PRE_TEXT,
-            ILEX_SENTRY1_POST_TEXT,
-            ILEX_SENTRY1_DONE_TEXT,
-            ILEX_SENTRY2_PRE_TEXT,
-            ILEX_SENTRY2_POST_TEXT,
-            ILEX_SENTRY2_DONE_TEXT,
-            ILEX_SIEGE_INTRO_GIOVANNI_TEXT,
-            ILEX_SIEGE_N_CALLOUT_TEXT,
-            ILEX_SIEGE_GIOVANNI_ORDER_TEXT,
-            ILEX_SIEGE_SILVER_PRE_TEXT,
-            ILEX_SIEGE_SILVER_BREAK_TEXT,
-            ILEX_SIEGE_GIOVANNI_DISCARD_TEXT,
-            ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT,
-            ILEX_SIEGE_SILVER_FREE_TEXT,
-            ILEX_SIEGE_CELEBI_CLEAR_TEXT,
-            ILEX_SIEGE_COLRESS_READING_TEXT,
-            ILEX_SIEGE_N_HOLD_LINE_TEXT,
-            ILEX_SIEGE_N_HOLD_LINE_HILBERT_TEXT,
-            ILEX_SIEGE_SILVER_BREAK_HILBERT_TEXT,
-            ILEX_SIEGE_COLRESS_READING_HILBERT_TEXT,
-        ),
+        vol2_texts[ILEX_FOREST_TXT], tuple(_SIEGE_STRINGS[k] for k in ILEX_SIEGE_TEXT_KEYS)
     )
-    (
-        msg_s1_pre,
-        msg_s1_post,
-        msg_s1_done,
-        msg_s2_pre,
-        msg_s2_post,
-        msg_s2_done,
-        msg_gio_intro,
-        msg_n_callout,
-        msg_gio_order,
-        msg_sil_pre,
-        msg_sil_break,
-        msg_gio_discard,
-        msg_gio_defeat,
-        msg_sil_free,
-        msg_celebi_clear,
-        msg_colress_read,
-        msg_n_hold,
-        msg_n_hold_h,
-        msg_sil_break_h,
-        msg_colress_read_h,
-    ) = siege_msgs
+    msg = dict(zip(ILEX_SIEGE_TEXT_KEYS, siege_msgs, strict=True))
 
     # 1. Sentry #1 & Sentry #2 individual talk scripts
     vol2_scripts[ILEX_FOREST_SCR], sentry1_scr, sentry1_off = append_script_entry(
@@ -1685,9 +1762,9 @@ def patch_s3_08a_ilex_siege_gate(
             sb,
             flag_done=VOL3_FLAG_ILEX_SENTRY1_DONE,
             trainer_id=TRAINER_ILEX_SENTRY_1,
-            msg_pre=msg_s1_pre,
-            msg_post=msg_s1_post,
-            msg_done=msg_s1_done,
+            msg_pre=msg["ILEX_SENTRY1_PRE_TEXT"],
+            msg_post=msg["ILEX_SENTRY1_POST_TEXT"],
+            msg_done=msg["ILEX_SENTRY1_DONE_TEXT"],
             actor_uid=ILEX_SENTRY1_UID,
         ),
     )
@@ -1697,224 +1774,96 @@ def patch_s3_08a_ilex_siege_gate(
             sb,
             flag_done=VOL3_FLAG_ILEX_SENTRY2_DONE,
             trainer_id=TRAINER_ILEX_SENTRY_2,
-            msg_pre=msg_s2_pre,
-            msg_post=msg_s2_post,
-            msg_done=msg_s2_done,
+            msg_pre=msg["ILEX_SENTRY2_PRE_TEXT"],
+            msg_post=msg["ILEX_SENTRY2_POST_TEXT"],
+            msg_done=msg["ILEX_SENTRY2_DONE_TEXT"],
             actor_uid=ILEX_SENTRY2_UID,
         ),
     )
 
-    # 2. Main Siege Gate Climax (Two-side standoff: Rockets hold north Shrine; N & Hilbert arrive on Rosa's flanks!)
-    from tools.story.cinematic_director import (
-        OP_FADE_IN_WHITE_Q,
-        OP_FADE_OUT_WHITE_Q,
-        OP_FADE_WAIT,
-    )
+    # 2. The siege. Row z=88..90 is Rocket's, row z=91 is N's (49) and Hilbert's (47) with the center
+    #    lane (48) left open for Rosa, and the two sentries wait on the flanks of row z=92.
+    def _fight_sentry(sb: SiegeScriptBuilder, uid: int, n: int, trainer: int, flag: int, step: int, back: int) -> None:
+        sb.flag_get(flag, 0x8010)
+        sb.work_cmp_const(0x8010, 1)
+        sb.jump_if(CMP_EQ, f"sentry{n}_done")
+        steps = 2 if n == 1 else 1
+        sb.choreograph({
+            uid: (walk_cmd(step, steps, speed="jog"), face_cmd(step), (MOV_EXMARK, 1)),
+            ACTOR_UID_PLAYER: ((MOV_WAIT_8F, 1), face_cmd(back)),
+        })
+        sb.say(msg[f"ILEX_SENTRY{n}_PRE_TEXT"], uid)
+        sb.run_trainer_battle(trainer, "siege_lost")
+        sb.actor_move(uid, (recoil_cmd(back, hop=True),))
+        sb.actor_move_wait()
+        sb.say(msg[f"ILEX_SENTRY{n}_POST_TEXT"], uid)
+        if n == 1:
+            sb.actor_move(uid, (walk_cmd(back, 1, speed="walk"), face_cmd(step)))
+            sb.actor_move_wait()
+        sb.flag_set(flag)
+        sb.label(f"sentry{n}_done")
 
     def _siege_climax_body(sb: SiegeScriptBuilder) -> None:
-        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
+        sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SIEGE)
         sb.jump_if(CMP_NE, "siege_exit")
-        sb.flag_get(VOL3_FLAG_ILEX_SIEGE_CLEARED, 0x8010)
-        sb.work_cmp_const(0x8010, 1)
-        sb.jump_if(CMP_EQ, "siege_exit")
 
         sb.actors_pause()
-        # 0. Normalize player onto center lane (48, 91) facing UP, recall follower into its ball,
-        #    then frame Team Rocket's north-side occupation cleanly (only Rockets are visible!).
-        sb.stage_player(48, 91, DIR_UP, speed=8, axis=0)
+        sb.stage_player(48, 92, DIR_UP, speed=8, axis=0)
         sb.follower_recall()
         sb.camera_take_control()
-        sb.camera_pan(48, 89, frames=24, distance=SHOT_STANDARD)
+        sb.camera_pan(48, 89.5, frames=24, distance=SHOT_STANDARD)
+        sb.bgm(BGM_GIOVANNI)
 
-        # 1. Rocket Sentry #1 intercepts from (46,90) -> (46,91) -> (47,91) facing RIGHT,
-        #    recoils back on defeat, and withdraws to the west flank (45,90) facing DOWN.
-        #    On retry after blackout, step already-defeated sentries cleanly to their flank tiles!
-        sb.flag_get(VOL3_FLAG_ILEX_SENTRY1_DONE, 0x8010)
-        sb.work_cmp_const(0x8010, 1)
-        sb.jump_if(CMP_NE, "fight_s1")
-        sb.actor_move(ILEX_SENTRY1_UID, (walk_cmd(DIR_LEFT, 1, speed="walk"), face_cmd(DIR_DOWN)))
+        # The standoff N and Hilbert are already in
+        sb.actor_move(ILEX_SIEGE_N_UID, ((MOV_EXMARK, 1),))
         sb.actor_move_wait()
-        sb.jump("check_s2")
-        sb.label("fight_s1")
-        sb.choreograph({
-            ILEX_SENTRY1_UID: (
-                walk_cmd(DIR_DOWN, 1, speed="jog"),
-                walk_cmd(DIR_RIGHT, 1, speed="jog"),
-                face_cmd(DIR_RIGHT),
-                (MOV_EXMARK, 1),
-            ),
-            ACTOR_UID_PLAYER: (face_cmd(DIR_LEFT),),
-        })
-        sb.actor_msg(msg_s1_pre, ILEX_SENTRY1_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
-        sb.run_trainer_battle(TRAINER_ILEX_SENTRY_1, "siege_lost_early")
-        sb.actor_move(ILEX_SENTRY1_UID, (recoil_cmd(DIR_LEFT, hop=True),))
+        sb.say(msg["ILEX_SIEGE_N_STANDOFF_TEXT"], ILEX_SIEGE_N_UID)
+        sb.actor_move(ILEX_GIOVANNI_UID, (walk_cmd(DIR_DOWN, 1, speed="slow"), face_cmd(DIR_DOWN)))
         sb.actor_move_wait()
-        sb.actor_msg(msg_s1_post, ILEX_SENTRY1_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
-        sb.actor_move(
-            ILEX_SENTRY1_UID,
-            (walk_cmd(DIR_LEFT, 1, speed="walk"), walk_cmd(DIR_UP, 1, speed="walk"), face_cmd(DIR_DOWN)),
-        )
-        sb.actor_move_wait()
-        sb.flag_set(VOL3_FLAG_ILEX_SENTRY1_DONE)
+        sb.say(msg["ILEX_SIEGE_INTRO_GIOVANNI_TEXT"], ILEX_GIOVANNI_UID)
 
-        # 2. Rocket Sentry #2 intercepts from (50,90) -> (50,91) -> (49,91) facing LEFT,
-        #    recoils back on defeat, and withdraws to the east flank (50,89) facing DOWN.
-        sb.label("check_s2")
-        sb.flag_get(VOL3_FLAG_ILEX_SENTRY2_DONE, 0x8010)
-        sb.work_cmp_const(0x8010, 1)
-        sb.jump_if(CMP_NE, "fight_s2")
-        sb.actor_move(ILEX_SENTRY2_UID, (walk_cmd(DIR_UP, 1, speed="walk"), face_cmd(DIR_DOWN)))
-        sb.actor_move_wait()
-        sb.jump("boss_confrontation")
-        sb.label("fight_s2")
-        sb.choreograph({
-            ILEX_SENTRY2_UID: (
-                walk_cmd(DIR_DOWN, 1, speed="jog"),
-                walk_cmd(DIR_LEFT, 1, speed="jog"),
-                face_cmd(DIR_LEFT),
-                (MOV_EXMARK, 1),
-            ),
-            ACTOR_UID_PLAYER: (face_cmd(DIR_RIGHT),),
-        })
-        sb.actor_msg(msg_s2_pre, ILEX_SENTRY2_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
-        sb.run_trainer_battle(TRAINER_ILEX_SENTRY_2, "siege_lost_early")
-        sb.actor_move(ILEX_SENTRY2_UID, (recoil_cmd(DIR_RIGHT, hop=True),))
-        sb.actor_move_wait()
-        sb.actor_msg(msg_s2_post, ILEX_SENTRY2_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
-        sb.actor_move(
-            ILEX_SENTRY2_UID,
-            (walk_cmd(DIR_UP, 2, speed="walk"), face_cmd(DIR_DOWN)),
-        )
-        sb.actor_move_wait()
-        sb.flag_set(VOL3_FLAG_ILEX_SENTRY2_DONE)
+        # Both sentries go for Rosa behind them
+        _fight_sentry(sb, ILEX_SENTRY1_UID, 1, TRAINER_ILEX_SENTRY_1, VOL3_FLAG_ILEX_SENTRY1_DONE, DIR_RIGHT, DIR_LEFT)
+        _fight_sentry(sb, ILEX_SENTRY2_UID, 2, TRAINER_ILEX_SENTRY_2, VOL3_FLAG_ILEX_SENTRY2_DONE, DIR_LEFT, DIR_RIGHT)
 
-        # 3. Giovanni steps slowly forward (48,88)->(48,89) facing DOWN; N & companion follow behind
-        #    the player up the open southern trail (48,97)/(48,98) with zero canopy clipping!
-        sb.label("boss_confrontation")
-        sb.bgm_push(BGM_BW2_GHETSIS)
-        sb.camera_pan(48, 89.5, frames=20, distance=SHOT_STANDARD, wait=False)
-        sb.choreograph({
-            ACTOR_UID_PLAYER: (face_cmd(DIR_UP),),
-            ILEX_GIOVANNI_UID: (walk_cmd(DIR_DOWN, 1, speed="slow"), face_cmd(DIR_DOWN)),
-        })
-        sb.camera_wait()
-        sb.actor_msg(msg_gio_intro, ILEX_GIOVANNI_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
-
-        sb.actor_new(48, 97, DIR_UP, ILEX_SIEGE_N_UID, OBJ_N, 0)
-        sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
-        sb.jump_if(CMP_EQ, "siege_spawn_rosa")
-        sb.actor_new(48, 98, DIR_UP, ILEX_SIEGE_HILBERT_UID, OBJ_HILBERT, 0)
-        sb.jump("siege_spawn_done")
-        sb.label("siege_spawn_rosa")
-        sb.actor_new(48, 98, DIR_UP, ILEX_SIEGE_HILBERT_UID, OBJ_ROSA_COMPANION, 0)
-        sb.label("siege_spawn_done")
-        sb.choreograph({
-            ILEX_SIEGE_N_UID: (
-                walk_cmd(DIR_UP, 5, speed="jog"),
-                walk_cmd(DIR_RIGHT, 1, speed="jog"),
-                walk_cmd(DIR_UP, 1, speed="jog"),
-                face_cmd(DIR_UP, step_in_place=True),
-                (MOV_EXMARK, 1),
-            ),
-            ILEX_SIEGE_HILBERT_UID: (
-                (MOV_WAIT_8F, 1),
-                walk_cmd(DIR_UP, 6, speed="jog"),
-                walk_cmd(DIR_LEFT, 1, speed="jog"),
-                walk_cmd(DIR_UP, 1, speed="jog"),
-                face_cmd(DIR_UP, step_in_place=True),
-            ),
-        })
-        # N steps straight into center lane (48,90) [^] directly eye-to-eye with Giovanni (48,89) [v];
-        # Sentries turn inward and Silver's Weavile (46,89) reacts beside Silver!
         sb.camera_pan(48, 89.5, frames=18, distance=SHOT_CLOSEUP, wait=False)
         sb.choreograph({
-            ILEX_SIEGE_N_UID: (
-                walk_cmd(DIR_UP, 1, speed="walk"),
-                walk_cmd(DIR_LEFT, 1, speed="walk"),
-                face_cmd(DIR_UP, step_in_place=True),
-            ),
-            ILEX_GIOVANNI_UID: (face_cmd(DIR_DOWN),),
-            ILEX_SENTRY1_UID: ((MOV_WAIT_8F, 1), face_cmd(DIR_RIGHT)),
-            ILEX_SENTRY2_UID: ((MOV_WAIT_8F, 1), face_cmd(DIR_LEFT)),
+            ACTOR_UID_PLAYER: (face_cmd(DIR_UP), walk_cmd(DIR_UP, 1, speed="walk")),
+            ILEX_SIEGE_N_UID: ((MOV_WAIT_8F, 1), face_cmd(DIR_LEFT)),
+            ILEX_SIEGE_HILBERT_UID: ((MOV_WAIT_8F, 1), face_cmd(DIR_RIGHT)),
         })
         sb.camera_wait()
-        sb.actor_msg(msg_n_callout, ILEX_SIEGE_N_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
+        sb.say(msg["ILEX_SIEGE_N_HOLD_LINE_TEXT"], ILEX_SIEGE_N_UID)
+        sb.choreograph({
+            ILEX_SIEGE_N_UID: (face_cmd(DIR_UP),),
+            ILEX_SIEGE_HILBERT_UID: (face_cmd(DIR_UP),),
+        })
+        sb.say(msg["ILEX_SIEGE_N_CALLOUT_TEXT"], ILEX_SIEGE_N_UID)
 
-        # Giovanni turns LEFT [<] eye-to-eye with Silver (47,89); Weavile (46,89) visibly flinches!
         sb.choreograph({
             ILEX_GIOVANNI_UID: (face_cmd(DIR_LEFT, step_in_place=True), (MOV_WAIT_8F, 1)),
             ILEX_SILVER_SIEGE_UID: ((MOV_WAIT_8F, 1), face_cmd(DIR_RIGHT)),
             ILEX_WEAVILE_UID: ((MOV_WAIT_8F, 1), hop_in_place_cmd(DIR_DOWN), (MOV_EXMARK, 1)),
         })
-        sb.actor_msg(msg_gio_order, ILEX_GIOVANNI_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
-
-        # 4. N and companion take active flank positions pinning down the Rocket Sentries!
-        sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
-        sb.jump_if(CMP_EQ, "hold_line_h")
-        sb.actor_msg(msg_n_hold, ILEX_SIEGE_N_UID)
-        sb.jump("hold_line_done")
-        sb.label("hold_line_h")
-        sb.actor_msg(msg_n_hold_h, ILEX_SIEGE_N_UID)
-        sb.label("hold_line_done")
-        sb.last_key_wait()
-        sb.actor_msg_close()
-
+        sb.say(msg["ILEX_SIEGE_GIOVANNI_ORDER_TEXT"], ILEX_GIOVANNI_UID)
         sb.choreograph({
-            ILEX_SIEGE_N_UID: (
-                walk_cmd(DIR_RIGHT, 2, speed="jog"),
-                walk_cmd(DIR_DOWN, 1, speed="jog"),
-                face_cmd(DIR_UP),
-            ),
-            ILEX_SIEGE_HILBERT_UID: (
-                walk_cmd(DIR_LEFT, 1, speed="jog"),
-                face_cmd(DIR_UP),
-            ),
             ILEX_SILVER_SIEGE_UID: (
-                (MOV_WAIT_16F, 1),
                 walk_cmd(DIR_DOWN, 1, speed="jog"),
                 walk_cmd(DIR_RIGHT, 1, speed="jog"),
                 face_cmd(DIR_DOWN),
                 (MOV_EXMARK, 1),
             ),
             ILEX_GIOVANNI_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
-            ILEX_SENTRY1_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
-            ILEX_SENTRY2_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
         })
         sb.party_heal()
-        sb.actor_msg(msg_sil_pre, ILEX_SILVER_SIEGE_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
-        sb.run_trainer_battle(TRAINER_SILVER_2, "siege_lost_boss")
-
-        # Silver pauses in disbelief at (48,90) [v]; POV-correct dialogue for Rosa vs Hilbert!
-        sb.actor_move(ILEX_SILVER_SIEGE_UID, ((MOV_ELLIPSIS, 1), (MOV_WAIT_8F, 1)))
+        sb.bgm(BGM_SILVER, 20)
+        sb.say(msg["ILEX_SIEGE_SILVER_PRE_TEXT"], ILEX_SILVER_SIEGE_UID)
+        sb.run_trainer_battle(TRAINER_SILVER_2, "siege_lost")
+        sb.bgm_silence(30)
+        sb.actor_move(ILEX_SILVER_SIEGE_UID, ((MOV_ELLIPSIS, 1), face_cmd(DIR_LEFT), (MOV_WAIT_8F, 1)))
         sb.actor_move_wait()
-        sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
-        sb.jump_if(CMP_EQ, "sil_break_h")
-        sb.actor_msg(msg_sil_break, ILEX_SILVER_SIEGE_UID)
-        sb.jump("sil_break_done")
-        sb.label("sil_break_h")
-        sb.actor_msg(msg_sil_break_h, ILEX_SILVER_SIEGE_UID)
-        sb.label("sil_break_done")
-        sb.last_key_wait()
-        sb.actor_msg_close()
+        sb.say(msg["ILEX_SIEGE_SILVER_BREAK_TEXT"], ILEX_SILVER_SIEGE_UID)
 
-        # 5. Silver withdraws back beside Weavile at (47,89) [>] (never walking through Weavile at 46,89!);
-        #    Giovanni turns LEFT [<] to discard Silver, then steps down to (48,90) [v] for the boss battle!
         sb.choreograph({
             ILEX_SILVER_SIEGE_UID: (
                 walk_cmd(DIR_LEFT, 1, speed="walk"),
@@ -1923,48 +1872,82 @@ def patch_s3_08a_ilex_siege_gate(
             ),
             ILEX_GIOVANNI_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT, step_in_place=True)),
         })
-        sb.actor_msg(msg_gio_discard, ILEX_GIOVANNI_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
+        sb.bgm(BGM_GIOVANNI)
+        sb.say(msg["ILEX_SIEGE_GIOVANNI_DISCARD_TEXT"], ILEX_GIOVANNI_UID)
         sb.actor_move(ILEX_GIOVANNI_UID, (walk_cmd(DIR_DOWN, 1, speed="slow"), face_cmd(DIR_DOWN)))
         sb.actor_move_wait()
         sb.party_heal()
-        sb.run_trainer_battle(TRAINER_GIOVANNI_ILEX, "siege_lost_boss")
+        sb.run_trainer_battle(TRAINER_GIOVANNI_ILEX, "siege_lost")
 
-        sb.actor_msg(msg_gio_defeat, ILEX_GIOVANNI_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
+        # He was playing for time.
+        sb.say(msg["ILEX_SIEGE_GIOVANNI_DEFEAT_TEXT"], ILEX_GIOVANNI_UID)
+        sb.actor_move(ILEX_SENTRY1_UID, ((MOV_EXMARK, 1),))
+        sb.actor_move_wait()
+        sb.say(msg["ILEX_SIEGE_GRUNT_SCANNER_TEXT"], ILEX_SENTRY1_UID)
+        sb.say(msg["ILEX_SIEGE_GIOVANNI_JAMMER_TEXT"], ILEX_GIOVANNI_UID)
+        sb.bgm_silence()
+        sb.se_play(SE_BALLS_OFF)
+        sb.camera_shake(amp_y=4, period=2, steps=6, decay_y=1, decay_start=2, decay_interval=1)
+        sb.narrate(msg["ILEX_SIEGE_JAMMER_TEXT"])
+        sb.choreograph({
+            ILEX_SIEGE_N_UID: ((MOV_EXMARK, 1), face_cmd(DIR_LEFT)),
+            ILEX_SIEGE_HILBERT_UID: (face_cmd(DIR_DOWN), (MOV_ELLIPSIS, 1)),
+        })
+        sb.say(msg["ILEX_SIEGE_N_SILENCED_TEXT"], ILEX_SIEGE_N_UID)
 
-        # 6. Clean collision-verified widescreen retreat: Sentry 1, Giovanni & Sentry 2 retreat west
-        #    along open z=90 -> x=43 -> north up the Goldenrod trail to (43,82) off-screen.
+        sb.emit(struct.pack("<HH", OP_FADE_OUT_WHITE_Q, OP_FADE_WAIT))
+        sb.actor_new(49, 92, DIR_UP, ILEX_TRIAD1_UID, OBJ_SHADOW_TRIAD, 0)
+        sb.actor_new(47, 92, DIR_UP, ILEX_TRIAD2_UID, OBJ_SHADOW_TRIAD, 0)
+        sb.bgm(BGM_SHADOW_TRIAD)
+        sb.emit(struct.pack("<HH", OP_FADE_IN_WHITE_Q, OP_FADE_WAIT))
+        sb.choreograph({
+            ILEX_SIEGE_N_UID: (face_cmd(DIR_DOWN), (MOV_EXMARK, 1)),
+            ILEX_SIEGE_HILBERT_UID: (face_cmd(DIR_DOWN),),
+            ACTOR_UID_PLAYER: (face_cmd(DIR_RIGHT),),
+        })
+        sb.say(msg["ILEX_SIEGE_TRIAD_TEXT"], ILEX_TRIAD1_UID)
+        sb.actor_move(ACTOR_UID_PLAYER, (face_cmd(DIR_UP),))
+        sb.actor_move_wait()
+        sb.say(msg["ILEX_SIEGE_GIOVANNI_RECORDING_TEXT"], ILEX_GIOVANNI_UID)
+        sb.choreograph({
+            ILEX_SIEGE_N_UID: (face_cmd(DIR_LEFT, step_in_place=True),),
+            ACTOR_UID_PLAYER: (face_cmd(DIR_RIGHT),),
+        })
+        sb.say(msg["ILEX_SIEGE_N_TAKEN_TEXT"], ILEX_SIEGE_N_UID)
+        sb.emit(struct.pack("<HH", OP_FADE_OUT_WHITE_Q, OP_FADE_WAIT))
+        for uid in (ILEX_TRIAD1_UID, ILEX_TRIAD2_UID, ILEX_SIEGE_N_UID, ILEX_SIEGE_HILBERT_UID):
+            sb.actor_delete(uid)
+        sb.emit(struct.pack("<HH", OP_FADE_IN_WHITE_Q, OP_FADE_WAIT))
+
+        # Rocket leaves west along z=90, then up the Goldenrod trail (x=43) off-screen.
         sb.camera_pan(48, 89, frames=18, distance=SHOT_STANDARD, wait=False)
         sb.choreograph({
-            ILEX_SENTRY1_UID: (walk_cmd(DIR_LEFT, 2, speed="jog"), walk_cmd(DIR_UP, 8, speed="jog")),
-            ILEX_GIOVANNI_UID: (
-                (MOV_WAIT_8F, 1),
-                walk_cmd(DIR_LEFT, 5, speed="jog"),
-                walk_cmd(DIR_UP, 8, speed="jog"),
+            ILEX_GIOVANNI_UID: (walk_cmd(DIR_LEFT, 5, speed="jog"), walk_cmd(DIR_UP, 8, speed="jog")),
+            ILEX_SENTRY1_UID: (
+                (MOV_WAIT_16F, 1),
+                walk_cmd(DIR_LEFT, 2, speed="jog"),
+                walk_cmd(DIR_UP, 10, speed="jog"),
             ),
             ILEX_SENTRY2_UID: (
                 (MOV_WAIT_16F, 1),
                 walk_cmd(DIR_DOWN, 1, speed="jog"),
                 walk_cmd(DIR_LEFT, 7, speed="jog"),
-                walk_cmd(DIR_UP, 8, speed="jog"),
+                walk_cmd(DIR_UP, 11, speed="jog"),
             ),
             ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT)),
-            ILEX_SIEGE_N_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT)),
-            ILEX_SIEGE_HILBERT_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT)),
         })
         sb.camera_wait()
-        sb.actor_delete(ILEX_GIOVANNI_UID)
-        sb.actor_delete(ILEX_SENTRY1_UID)
-        sb.actor_delete(ILEX_SENTRY2_UID)
-        sb.bgm_pop(24, 24)
-
-        # 7. Quiet pause -> Silver (47,89) steps into center (48,90) [v] while Weavile (46,89)
-        #    steps right and down to (47,90) beside him; Silver breaks free, turns to Weavile,
-        #    and both walk out together as real partners!
+        for uid in (ILEX_GIOVANNI_UID, ILEX_SENTRY1_UID, ILEX_SENTRY2_UID):
+            sb.actor_delete(uid)
+        sb.bgm_silence(40)
+        sb.actor_move(ACTOR_UID_PLAYER, (face_cmd(DIR_UP),))
+        sb.actor_move_wait()
+        sb.pokemon_cry(SPECIES_CELEBI, wait=True)
         sb.sleep(16)
+        sb.narrate(msg["ILEX_SIEGE_SHRINE_DARK_TEXT"])
+        sb.bgm(BGM_EMOTION)
+
+        # Silver
         sb.choreograph({
             ILEX_SILVER_SIEGE_UID: (
                 (MOV_ELLIPSIS, 1),
@@ -1978,17 +1961,8 @@ def patch_s3_08a_ilex_siege_gate(
                 walk_cmd(DIR_DOWN, 1, speed="walk"),
                 face_cmd(DIR_DOWN),
             ),
-            ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_UP)),
-            ILEX_SIEGE_N_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_UP)),
-            ILEX_SIEGE_HILBERT_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_UP)),
         })
-        sb.actor_msg(msg_sil_free, ILEX_SILVER_SIEGE_UID)
-        sb.last_key_wait()
-        sb.actor_msg_close()
-        sb.choreograph({
-            ILEX_SILVER_SIEGE_UID: (face_cmd(DIR_LEFT, step_in_place=True), (MOV_WAIT_8F, 1)),
-            ILEX_WEAVILE_UID: (face_cmd(DIR_RIGHT), hop_in_place_cmd(DIR_RIGHT)),
-        })
+        sb.say(msg["ILEX_SIEGE_SILVER_FREE_TEXT"], ILEX_SILVER_SIEGE_UID)
         sb.choreograph({
             ILEX_WEAVILE_UID: (walk_cmd(DIR_LEFT, 4, speed="walk"), walk_cmd(DIR_UP, 8, speed="walk")),
             ILEX_SILVER_SIEGE_UID: (
@@ -1997,138 +1971,53 @@ def patch_s3_08a_ilex_siege_gate(
                 walk_cmd(DIR_UP, 8, speed="walk"),
             ),
             ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT)),
-            ILEX_SIEGE_N_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT)),
-            ILEX_SIEGE_HILBERT_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_LEFT)),
         })
         sb.actor_delete(ILEX_SILVER_SIEGE_UID)
         sb.actor_delete(ILEX_WEAVILE_UID)
 
-        # 8. Clearing liberated -> companion (46,91) & N (50,91) walk calmly north to their Return #1
-        #    Shrine tiles (46,89 [^] and 50,88 [^]), swap into permanent Shrine entities under Celebi's
-        #    white flash, and Celebi materializes briefly at (48,88) right in front of the shrine!
-        sb.camera_pan(48, 87.5, frames=24, distance=SHOT_CLOSEUP, wait=False)
+        # Colress runs up from Azalea and stays with the shrine.
+        sb.actor_new(48, 98, DIR_UP, ILEX_SIEGE_COLRESS_UID, OBJ_COLRESS, 0)
+        sb.camera_pan(48, 90.5, frames=18, distance=SHOT_STANDARD, wait=False)
         sb.choreograph({
-            ACTOR_UID_PLAYER: (face_cmd(DIR_UP),),
-            ILEX_SIEGE_HILBERT_UID: (
-                walk_cmd(DIR_UP, 2, speed="slow"),
-                face_cmd(DIR_UP),
+            ILEX_SIEGE_COLRESS_UID: (
+                walk_cmd(DIR_UP, 6, speed="jog"),
+                face_cmd(DIR_UP, step_in_place=True),
+                (MOV_EXMARK, 1),
             ),
-            ILEX_SIEGE_N_UID: (
-                walk_cmd(DIR_UP, 3, speed="slow"),
-                face_cmd(DIR_UP),
-            ),
+            ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), (MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
         })
         sb.camera_wait()
-        sb.emit(struct.pack("<H", OP_FADE_OUT_WHITE_Q))
-        sb.emit(struct.pack("<H", OP_FADE_WAIT))
-        sb.actor_delete(ILEX_SIEGE_N_UID)
-        sb.actor_delete(ILEX_SIEGE_HILBERT_UID)
-        sb.flag_reset(VOL3_FLAG_HIDE_ILEX_N)
-        sb.actor_add(ILEX_N_UID)
-        sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
-        sb.jump_if(CMP_EQ, "siege_swap_rosa")
-        sb.flag_reset(VOL3_FLAG_HIDE_ILEX_HILBERT)
-        sb.flag_set(VOL3_FLAG_HIDE_ILEX_ROSA)
-        sb.actor_add(ILEX_HILBERT_UID)
-        sb.jump("siege_swap_done")
-        sb.label("siege_swap_rosa")
-        sb.flag_set(VOL3_FLAG_HIDE_ILEX_HILBERT)
-        sb.flag_reset(VOL3_FLAG_HIDE_ILEX_ROSA)
-        sb.actor_add(ILEX_ROSA_UID)
-        sb.label("siege_swap_done")
-        sb.actor_new(48, 88, DIR_DOWN, ILEX_CELEBI_UID, OBJ_CELEBI, 0)
-        sb.sleep(4)
-        sb.emit(struct.pack("<H", OP_FADE_IN_WHITE_Q))
-        sb.emit(struct.pack("<H", OP_FADE_WAIT))
-        sb.camera_shake(amp_y=4, period=2, steps=6, decay_y=1, decay_start=2, decay_interval=1)
-        sb.pokemon_cry(SPECIES_CELEBI, wait=True)
-        sb.actor_move(ILEX_CELEBI_UID, (hop_in_place_cmd(DIR_DOWN),))
+        sb.say(msg["ILEX_SIEGE_COLRESS_READING_TEXT"], ILEX_SIEGE_COLRESS_UID)
+        sb.actor_move(ILEX_SIEGE_COLRESS_UID, ((MOV_ELLIPSIS, 1), (MOV_EXMARK, 1)))
         sb.actor_move_wait()
-        sb.system_msg(msg_celebi_clear)
-        sb.last_key_wait()
-        sb.system_msg_close()
-        sb.flash_white(hold_frames=2)
-        sb.actor_delete(ILEX_CELEBI_UID)
-
-        # 9. Step 3: Colress arrives from off-screen up the southern forest trail (48,97 -> 49,91)
-        #    for direct face-to-face eye contact with the player (48,91), then steps up to (49,89)
-        #    and hands off seamlessly to permanent interactive ILEX_COLRESS_UID!
-        sb.camera_pan(48.5, 90.0, frames=18, distance=SHOT_STANDARD)
-        sb.actor_new(48, 97, DIR_UP, ILEX_SIEGE_COLRESS_UID, OBJ_COLRESS, 0)
-        sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
-        sb.jump_if(CMP_EQ, "colress_arrive_h")
+        sb.say(msg["ILEX_SIEGE_COLRESS_HO_OH_TEXT"], ILEX_SIEGE_COLRESS_UID)
         sb.choreograph({
             ILEX_SIEGE_COLRESS_UID: (
-                walk_cmd(DIR_UP, 5, speed="jog"),
-                walk_cmd(DIR_RIGHT, 1, speed="jog"),
-                walk_cmd(DIR_UP, 1, speed="jog"),
-                face_cmd(DIR_LEFT, step_in_place=True),
-                (MOV_EXMARK, 1),
+                walk_cmd(DIR_RIGHT, 1, speed="walk"),
+                walk_cmd(DIR_UP, 3, speed="walk"),
+                face_cmd(DIR_UP),
             ),
-            ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_RIGHT)),
-            ILEX_N_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
-            ILEX_HILBERT_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_RIGHT)),
+            ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_UP)),
         })
-        sb.actor_msg(msg_colress_read, ILEX_SIEGE_COLRESS_UID)
-        sb.jump("colress_read_done")
-        sb.label("colress_arrive_h")
-        sb.choreograph({
-            ILEX_SIEGE_COLRESS_UID: (
-                walk_cmd(DIR_UP, 5, speed="jog"),
-                walk_cmd(DIR_RIGHT, 1, speed="jog"),
-                walk_cmd(DIR_UP, 1, speed="jog"),
-                face_cmd(DIR_LEFT, step_in_place=True),
-                (MOV_EXMARK, 1),
-            ),
-            ACTOR_UID_PLAYER: ((MOV_WAIT_16F, 1), face_cmd(DIR_RIGHT)),
-            ILEX_N_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_DOWN)),
-            ILEX_ROSA_UID: ((MOV_WAIT_16F, 1), face_cmd(DIR_RIGHT)),
-        })
-        sb.actor_msg(msg_colress_read_h, ILEX_SIEGE_COLRESS_UID)
-        sb.label("colress_read_done")
-        sb.last_key_wait()
-        sb.actor_msg_close()
-        sb.work_cmp_const(VOL3_WORK_PLAYING_HILBERT, 1)
-        sb.jump_if(CMP_EQ, "colress_step_h")
-        sb.choreograph({
-            ILEX_SIEGE_COLRESS_UID: (
-                walk_cmd(DIR_UP, 2, speed="walk"),
-                face_cmd(DIR_UP, step_in_place=True),
-            ),
-            ACTOR_UID_PLAYER: (face_cmd(DIR_UP),),
-            ILEX_HILBERT_UID: (face_cmd(DIR_UP),),
-        })
-        sb.jump("colress_step_done")
-        sb.label("colress_step_h")
-        sb.choreograph({
-            ILEX_SIEGE_COLRESS_UID: (
-                walk_cmd(DIR_UP, 2, speed="walk"),
-                face_cmd(DIR_UP, step_in_place=True),
-            ),
-            ACTOR_UID_PLAYER: (face_cmd(DIR_UP),),
-            ILEX_ROSA_UID: (face_cmd(DIR_UP),),
-        })
-        sb.label("colress_step_done")
         sb.actor_delete(ILEX_SIEGE_COLRESS_UID)
         sb.flag_reset(VOL3_FLAG_HIDE_ILEX_COLRESS)
         sb.actor_add(ILEX_COLRESS_UID)
-        sb.follower_release()
+        sb.party_heal()
+        sb.bgm_end()
         sb.camera_release(24)
+        sb.follower_release()
         sb.flag_set(VOL3_FLAG_ILEX_SIEGE_CLEARED)
         sb.flag_set(VOL3_FLAG_HIDE_ILEX_SIEGE)
         sb.flag_set(VOL3_FLAG_HIDE_GOLDENROD_ROCKETS)
         sb.flag_set(VOL3_FLAG_HIDE_MAHOGANY_ROCKETS)
         sb.flag_set(VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS)
+        sb.work_set_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_KIDNAPPED)
         sb.finish_all()
         sb.actors_unpause()
         sb.label("siege_exit")
         sb.halt()
 
-        sb.label("siege_lost_boss")
-        sb.bgm_pop(16, 16)
-        sb.actor_delete(ILEX_SIEGE_N_UID)
-        sb.actor_delete(ILEX_SIEGE_HILBERT_UID)
-        sb.label("siege_lost_early")
+        sb.label("siege_lost")
         sb.camera_release(1)
         sb.follower_release()
         sb.finish_all()
@@ -2141,26 +2030,12 @@ def patch_s3_08a_ilex_siege_gate(
         _siege_climax_body,
     )
 
-    # 3. Wrap Ilex init `scr=28` so while stage==4 and siege uncleared:
-    #    - Rocket siege actors are VISIBLE (`VOL3_FLAG_HIDE_ILEX_SIEGE = 0`), AND
-    #    - Post-siege Shrine N/Colress/Hilbert stay HIDDEN so allies never stand backwards inside Rocket lines!
+    # 3. Everyone in the siege shares one hide flag; the shrine's own actors stay hidden until it ends.
     def _ilex_init_siege_wrapper(sb: SiegeScriptBuilder, old_off: int) -> None:
         sb.flag_set(VOL3_FLAG_HIDE_ILEX_SIEGE)
-        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
+        sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SIEGE)
         sb.jump_if(CMP_NE, "to_old_init")
-        sb.flag_get(VOL3_FLAG_ILEX_SIEGE_CLEARED, 0x8010)
-        sb.work_cmp_const(0x8010, 1)
-        sb.jump_if(CMP_EQ, "to_old_init")
         sb.flag_reset(VOL3_FLAG_HIDE_ILEX_SIEGE)
-        sb.flag_set(VOL3_FLAG_HIDE_ILEX_N)
-        sb.flag_set(VOL3_FLAG_HIDE_ILEX_COLRESS)
-        sb.flag_set(VOL3_FLAG_HIDE_ILEX_HILBERT)
-        sb.flag_set(VOL3_FLAG_HIDE_ILEX_ROSA)
-        # Preserve retail Paradox/Sada hide flags without invoking story_scripts's post-siege N/Hilbert unhide.
-        sb.flag_set(0x3F7C)
-        sb.flag_set(0x3F7D)
-        sb.flag_set(0x318D)
-        sb.halt()
         sb.label("to_old_init")
         sb.jump_abs(old_off)
 
@@ -2170,15 +2045,12 @@ def patch_s3_08a_ilex_siege_gate(
         _ilex_init_siege_wrapper,
     )
 
-    # 4. Wrap Ilex Shrine `scr=32` so Return #1 CANNOT fire while siege is uncleared
+    # 4. Reaching the shrine from any other side during the siege starts it too.
     siege_entry_abs = entry_offset(vol2_scripts[ILEX_FOREST_SCR], siege_scr - 1)
 
     def _shrine_siege_guard(sb: SiegeScriptBuilder, old_off: int) -> None:
-        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
+        sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SIEGE)
         sb.jump_if(CMP_NE, "to_shrine")
-        sb.flag_get(VOL3_FLAG_ILEX_SIEGE_CLEARED, 0x8010)
-        sb.work_cmp_const(0x8010, 1)
-        sb.jump_if(CMP_EQ, "to_shrine")
         sb.jump_abs(siege_entry_abs)
         sb.label("to_shrine")
         sb.jump_abs(old_off)
@@ -2189,72 +2061,37 @@ def patch_s3_08a_ilex_siege_gate(
         _shrine_siege_guard,
     )
 
-    # 5. Append siege actors (north-side Rocket blockade facing DOWN; hero row z=91 stays clear!)
-    for npc_rec in (
-        make_npc_record(
-            uid=ILEX_SENTRY1_UID,
-            obj_id=OBJ_ROCKET_GRUNT,
-            scr_id=sentry1_scr,
-            x=46,
-            z=90,
-            flag=VOL3_FLAG_HIDE_ILEX_SIEGE,
-            direction=DIR_DOWN,
-        ),
-        make_npc_record(
-            uid=ILEX_SENTRY2_UID,
-            obj_id=OBJ_ROCKET_GRUNT,
-            scr_id=sentry2_scr,
-            x=50,
-            z=90,
-            flag=VOL3_FLAG_HIDE_ILEX_SIEGE,
-            direction=DIR_DOWN,
-        ),
-        make_npc_record(
-            uid=ILEX_SILVER_SIEGE_UID,
-            obj_id=OBJ_SILVER,
-            scr_id=siege_scr,
-            x=47,
-            z=89,
-            flag=VOL3_FLAG_HIDE_ILEX_SIEGE,
-            direction=DIR_DOWN,
-        ),
-        make_npc_record(
-            uid=ILEX_GIOVANNI_UID,
-            obj_id=OBJ_GIOVANNI,
-            scr_id=siege_scr,
-            x=48,
-            z=88,
-            flag=VOL3_FLAG_HIDE_ILEX_SIEGE,
-            direction=DIR_DOWN,
-        ),
-        make_npc_record(
-            uid=ILEX_WEAVILE_UID,
-            obj_id=OBJ_WEAVILE,
-            scr_id=siege_scr,
-            x=46,
-            z=89,
-            flag=VOL3_FLAG_HIDE_ILEX_SIEGE,
-            direction=DIR_DOWN,
-        ),
+    # 5. The cast, and a trigger across the clearing's south edge
+    for uid, obj, scr, x, z, direction in (
+        (ILEX_SENTRY1_UID, OBJ_ROCKET_GRUNT, sentry1_scr, 45, 92, DIR_RIGHT),
+        (ILEX_SENTRY2_UID, OBJ_ROCKET_GRUNT, sentry2_scr, 50, 92, DIR_LEFT),
+        (ILEX_SILVER_SIEGE_UID, OBJ_SILVER, siege_scr, 47, 89, DIR_DOWN),
+        (ILEX_GIOVANNI_UID, OBJ_GIOVANNI, siege_scr, 48, 88, DIR_DOWN),
+        (ILEX_WEAVILE_UID, OBJ_WEAVILE, siege_scr, 46, 89, DIR_DOWN),
+        (ILEX_SIEGE_N_UID, OBJ_N, siege_scr, 49, 91, DIR_UP),
+        (ILEX_SIEGE_HILBERT_UID, OBJ_HILBERT, siege_scr, 47, 91, DIR_UP),
     ):
-        vol2_entities[ILEX_FOREST_ENT] = append_npc_to_entity_table(vol2_entities[ILEX_FOREST_ENT], npc_rec)
-
-    # Trigger across clearing entrance x=46..50, z=91 when stage == 4
+        vol2_entities[ILEX_FOREST_ENT] = append_npc_to_entity_table(
+            vol2_entities[ILEX_FOREST_ENT],
+            make_npc_record(
+                uid=uid, obj_id=obj, scr_id=scr, x=x, z=z, flag=VOL3_FLAG_HIDE_ILEX_SIEGE, direction=direction
+            ),
+        )
     vol2_entities[ILEX_FOREST_ENT] = append_trigger_to_entity_table(
         vol2_entities[ILEX_FOREST_ENT],
         make_trigger_record(
             scr_id=siege_scr,
-            expected_val=STAGE_ACT3_HILBERT_FOUND,
-            work_id=VOL3_WORK_CAMPAIGN_STAGE,
+            expected_val=CHAPTER_SIEGE,
+            work_id=VOL3_WORK_ACT3_CHAPTER,
             x=46,
-            z=91,
+            z=93,
             width=5,
             height=1,
             y_px=0,
         ),
     )
 
-    # 6. Gate Route 34 South Gate (Ilex North Gate, z=1127) during Stage 4 while siege is uncleared
+    # 6. Gate Route 34 South Gate (Ilex North Gate, z=1127) during the siege
     #    so flying to Goldenrod and walking south never enters behind the Shrine/Rocket blockade.
     north_gate_entry = None
     north_gate_off = None
@@ -2272,11 +2109,8 @@ def patch_s3_08a_ilex_siege_gate(
         )
 
         def _north_gate_body(sb: SiegeScriptBuilder) -> None:
-            sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_HILBERT_FOUND)
+            sb.work_cmp_const(VOL3_WORK_ACT3_CHAPTER, CHAPTER_SIEGE)
             sb.jump_if(CMP_NE, "allow_north")
-            sb.flag_get(VOL3_FLAG_ILEX_SIEGE_CLEARED, 0x8010)
-            sb.work_cmp_const(0x8010, 1)
-            sb.jump_if(CMP_EQ, "allow_north")
             sb.actors_pause()
             sb.se_play()
             sb.actor_msg(msg_north_block, 0)
@@ -2297,8 +2131,8 @@ def patch_s3_08a_ilex_siege_gate(
             vol2_entities[ILEX_GATE_N_ENT],
             make_trigger_record(
                 scr_id=north_gate_entry,
-                expected_val=STAGE_ACT3_HILBERT_FOUND,
-                work_id=VOL3_WORK_CAMPAIGN_STAGE,
+                expected_val=CHAPTER_SIEGE,
+                work_id=VOL3_WORK_ACT3_CHAPTER,
                 x=4,
                 z=13,
                 width=3,
@@ -2341,16 +2175,16 @@ def patch_s3_08a_ilex_siege_gate(
 
 
 # ---------------------------------------------------------------------------
-# Feature 5: S3-11 — True Ending Epilogue ("Rebuilding Unova")
+# Feature 5: Retired True Ending Epilogue ("Rebuilding Unova")
 # ---------------------------------------------------------------------------
 
 
-def patch_s3_11_true_ending_epilogue(
+def patch_retired_epilogue(
     vol2_scripts: list[bytes],
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """Retired S3-11 epilogue shim: Accumula Return #2 (S3-10) is the true finale.
+    """Retired epilogue shim: Accumula Return #2 (S3-11) is the true finale.
 
     Zero dead bytecode or unused text entries are injected into Ilex Forest; Stage 6
     shrine visits use `story_scripts.py`'s single calm reflection line directly.
@@ -2385,7 +2219,7 @@ def apply_johto_siege_and_epilogue_patches(
     *,
     catalog_db_path: Path | None = None,
 ) -> dict:
-    """Apply all Act III Johto dock boat, S3-05A, S3-06A, S3-08A, and S3-11 patches in place.
+    """Apply all Act III Johto dock boat, S3-05D, S3-05F, S3-06A, S3-06D, S3-08A, and retired epilogue patches in place.
 
     Designed to run directly AFTER `tools/vol3/story_scripts.py::apply_vol3_story_scripts()`.
     Updates `vol2_scripts`, `vol2_texts`, and `vol2_entities` in place and returns a
@@ -2406,17 +2240,17 @@ def apply_johto_siege_and_epilogue_patches(
             conn.close()
 
     boat = patch_olivine_cianwood_boat(vol2_scripts, vol2_texts, vol2_entities)
-    s3_05a = patch_s3_05a_mid_act_escalation(vol2_scripts, vol2_texts, vol2_entities)
-    s3_06a = patch_s3_06a_occupied_cities(vol2_scripts, vol2_texts, vol2_entities)
+    silver_and_celebi = patch_silver_and_celebi(vol2_scripts, vol2_texts, vol2_entities)
+    occupied_cities = patch_occupied_cities(vol2_scripts, vol2_texts, vol2_entities)
     s3_08a = patch_s3_08a_ilex_siege_gate(vol2_scripts, vol2_texts, vol2_entities)
-    s3_11 = patch_s3_11_true_ending_epilogue(vol2_scripts, vol2_texts, vol2_entities)
+    retired_epilogue = patch_retired_epilogue(vol2_scripts, vol2_texts, vol2_entities)
 
     return {
         "olivine_cianwood_boat": boat,
-        "s3_05a_mid_act_escalation": s3_05a,
-        "s3_06a_occupied_cities": s3_06a,
+        "silver_and_celebi": silver_and_celebi,
+        "occupied_cities": occupied_cities,
         "s3_08a_ilex_siege_gate": s3_08a,
-        "s3_11_true_ending_epilogue": s3_11,
+        "retired_epilogue": retired_epilogue,
         "flags": {k: f"0x{v:04X}" for k, v in ALL_SIEGE_FLAGS.items()},
         "catalog_refs_verified": catalog_refs_verified,
     }

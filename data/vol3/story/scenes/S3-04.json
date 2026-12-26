@@ -69,5 +69,25 @@
       "speaker": "sailor",
       "text": "Sailor: Take your time in town.\nI'll be waiting right on the sand."
     }
+  ],
+  "exits": [
+    {
+      "after": "OLIVINE_HARBOR_N_TEXT",
+      "how": "N walks up the pier into town."
+    }
+  ],
+  "stays": [
+    {
+      "line": "OLIVINE_HARBOR_CLUE_TEXT",
+      "why": "A dockhand at work."
+    },
+    {
+      "line": "BOAT_OLIVINE_PROMPT_TEXT",
+      "why": "His boat is moored here."
+    },
+    {
+      "line": "BOAT_CIANWOOD_PROMPT_TEXT",
+      "why": "His boat is moored here."
+    }
   ]
 }

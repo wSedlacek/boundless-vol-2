@@ -80,6 +80,7 @@ from tools.vol3.story_johto_siege import (  # noqa: E402
     TRAINER_PROTON,
     TRAINER_SILVER_1,
     TRAINER_SILVER_2,
+    TRAINER_SILVER_ILEX,
     VOL3_FLAG_BLACKTHORN_PATROL_DONE,
     VOL3_FLAG_BLACKTHORN_PROTON_DONE,
     VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS,
@@ -213,6 +214,16 @@ _CMP_LUT = (
     (0, 1, 1),  # 4: >=
     (1, 0, 1),  # 5: !=
 )
+
+
+SIEGE_WORKS = {
+    VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO,
+    story_scripts.VOL3_WORK_ACT3_CHAPTER: story_scripts.CHAPTER_SIEGE,
+}
+RETURN1_WORKS = {
+    VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND,
+    story_scripts.VOL3_WORK_ACT3_CHAPTER: story_scripts.CHAPTER_SHRINE_LIT,
+}
 
 
 def _run_siege_vm(
@@ -581,7 +592,7 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
             by_uid = {struct.unpack_from("<H", r, 0)[0]: struct.unpack_from("<H", r, 2)[0] for r in parsed["npcs"]}
             self.assertEqual(by_uid[uid], OBJ_SAILOR)
 
-    def test_s3_05a_sprout_silver_kurt_and_ilex_celebi_path(self) -> None:
+    def test_sprout_silver_kurt_and_ilex_celebi_path(self) -> None:
         # 1. Sprout Tower 3F Silver Clash #1 (Stage 3)
         sp_scr = self.scripts[SPROUT_TOWER_3F_SCR]
         sp_off = entry_offset(sp_scr, 3)  # entry 4
@@ -606,7 +617,7 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         k_off = entry_offset(k_scr, 0)  # entry 1
         res_k1 = _run_siege_vm(k_scr, k_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO})
         self.assertEqual(res_k1["flags"].get(VOL3_FLAG_KURT_LORE_HEARD), 1)
-        msgs_k = self.report["s3_05a_mid_act_escalation"]["kurt_house"]["appended_msgs"]
+        msgs_k = self.report["silver_and_celebi"]["kurt_house"]["appended_msgs"]
         self.assertEqual(res_k1["shown_events"], [("parent_actor", msgs_k[0], None)])
 
         res_k2 = _run_siege_vm(
@@ -617,9 +628,9 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         )
         self.assertEqual(res_k2["shown_events"], [("parent_actor", msgs_k[1], None)])
 
-        # 3. Ilex Forest unavoidable shrine path beat (Celebi flash + Silver scout)
+        # 3. Ilex Forest unavoidable shrine path beat (Celebi flash + Silver after the Pokédex)
         ilex_scr = self.scripts[ILEX_FOREST_SCR]
-        beat_entry = self.report["s3_05a_mid_act_escalation"]["ilex_shrine_path_beat"]["entry_num"]
+        beat_entry = self.report["silver_and_celebi"]["ilex_shrine_path_beat"]["entry_num"]
         beat_off = entry_offset(ilex_scr, beat_entry - 1)
         res_b1 = _run_siege_vm(ilex_scr, beat_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO})
         self.assertEqual(res_b1["flags"].get(VOL3_FLAG_ILEX_CELEBI_SEEN), 1)
@@ -631,6 +642,14 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         self.assertEqual(res_b1["shown_events"][0][0], "system")
         self.assertEqual(res_b1["shown_events"][1][0], "actor")
         self.assertEqual(res_b1["shown_events"][1][2], ILEX_SILVER_SCOUT_UID)
+        self.assertEqual(res_b1["battles"], [TRAINER_SILVER_ILEX])
+
+        # Losing leaves Silver there for the next try
+        res_lose = _run_siege_vm(
+            ilex_scr, beat_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO}, battle_outcomes=[0]
+        )
+        self.assertTrue(res_lose["lost_called"])
+        self.assertNotIn(VOL3_FLAG_ILEX_CELEBI_SEEN, res_lose["flags"])
 
         # Second crossing halts immediately with zero messages
         res_b2 = _run_siege_vm(
@@ -641,8 +660,8 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         )
         self.assertEqual(res_b2["shown_events"], [])
 
-    def test_s3_06a_occupied_mahogany_and_blackthorn(self) -> None:
-        s6 = self.report["s3_06a_occupied_cities"]
+    def test_occupied_mahogany_and_blackthorn(self) -> None:
+        s6 = self.report["occupied_cities"]
 
         # Mahogany init hides Rockets before Ilex Celebi reveal (no spoilers!) and shows them after
         mah_scr = self.scripts[MAHOGANY_TOWN_SCR]
@@ -661,7 +680,7 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         r_lib = _run_siege_vm(
             mah_scr,
             mah_init_off,
-            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND},
+            works=RETURN1_WORKS,
             flags={VOL3_FLAG_ILEX_SIEGE_CLEARED: 1},
         )
         self.assertEqual(r_lib["flags"].get(VOL3_FLAG_HIDE_MAHOGANY_ROCKETS), 1)
@@ -743,21 +762,18 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         init28_off = entry_offset(ilex_scr, 27)  # entry 28
         shrine32_off = entry_offset(ilex_scr, 31)  # entry 32
 
-        # Init visibility: Rockets visible ONLY on stage == 4 and siege uncleared;
-        # post-siege N & Hilbert stay hidden during the siege so they never stand idle
-        # behind Rocket lines before arriving from the western trail!
+        # Rocket, N and Hilbert are at the shrine only in the siege chapter. The real-ROM test below
+        # covers the shrine's own N and Hilbert, which story_scripts.py hides.
         r_pre = _run_siege_vm(ilex_scr, init28_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_JOHTO})
         self.assertEqual(r_pre["flags"].get(VOL3_FLAG_HIDE_ILEX_SIEGE), 1)
 
-        r_siege_init = _run_siege_vm(ilex_scr, init28_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND})
+        r_siege_init = _run_siege_vm(ilex_scr, init28_off, works=SIEGE_WORKS)
         self.assertEqual(r_siege_init["flags"].get(VOL3_FLAG_HIDE_ILEX_SIEGE), 0)
-        self.assertEqual(r_siege_init["flags"].get(VOL3_FLAG_HIDE_ILEX_N), 1)
-        self.assertEqual(r_siege_init["flags"].get(VOL3_FLAG_HIDE_ILEX_HILBERT), 1)
 
         r_post_init = _run_siege_vm(
             ilex_scr,
             init28_off,
-            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND},
+            works=RETURN1_WORKS,
             flags={VOL3_FLAG_ILEX_SIEGE_CLEARED: 1},
         )
         self.assertEqual(r_post_init["flags"].get(VOL3_FLAG_HIDE_ILEX_SIEGE), 1)
@@ -765,7 +781,7 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         self.assertFalse(r_post_init["flags"].get(VOL3_FLAG_HIDE_ILEX_HILBERT))
 
         # Talking to Shrine `scr=32` while siege uncleared forces full Siege Gate gauntlet!
-        res = _run_siege_vm(ilex_scr, shrine32_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND})
+        res = _run_siege_vm(ilex_scr, shrine32_off, works=SIEGE_WORKS)
         self.assertEqual(
             res["battles"],
             [TRAINER_ILEX_SENTRY_1, TRAINER_ILEX_SENTRY_2, TRAINER_SILVER_2, TRAINER_GIOVANNI_ILEX],
@@ -775,16 +791,11 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         self.assertEqual(res["flags"].get(VOL3_FLAG_HIDE_ILEX_SIEGE), 1)
         self.assertEqual(res["flags"].get(VOL3_FLAG_HIDE_MAHOGANY_ROCKETS), 1)
         self.assertEqual(res["flags"].get(VOL3_FLAG_HIDE_BLACKTHORN_ROCKETS), 1)
-        self.assertEqual(res["flags"].get(VOL3_FLAG_HIDE_ILEX_N), 0)
-        self.assertEqual(res["flags"].get(VOL3_FLAG_HIDE_ILEX_HILBERT), 0)
-        # Siege N (`uid=34`) and Hilbert (`uid=35`) arrive dynamically from the western trail,
-        # flank Rosa, N speaks directly to Giovanni, then both hand off under the white flash!
-        spawned_uids = [a[3] for a in res["spawned_actors"]]
-        self.assertIn(ILEX_SIEGE_N_UID, spawned_uids)
-        self.assertIn(ILEX_SIEGE_HILBERT_UID, spawned_uids)
-        n_actor_events = [ev for ev in res["shown_events"] if ev[0] == "actor" and ev[2] == ILEX_SIEGE_N_UID]
-        self.assertEqual(len(n_actor_events), 2)  # Giovanni callout + tactical hold-the-line callout
-        self.assertIn(ILEX_CELEBI_UID, spawned_uids)
+        self.assertEqual(res["flags"].get(story_scripts.VOL3_FLAG_HIDE_ILEX_COLRESS), 0)
+        # N and Hilbert are taken: the stage stays put, Hilbert doesn't join, and the chapter moves on.
+        self.assertEqual(res["works"][story_scripts.VOL3_WORK_ACT3_CHAPTER], story_scripts.CHAPTER_KIDNAPPED)
+        self.assertEqual(res["works"][VOL3_WORK_CAMPAIGN_STAGE], STAGE_ACT3_JOHTO)
+        self.assertNotIn(story_scripts.VOL3_WORK_STORY_ACTION, res["works"])
         # All siege rockets, Weavile, Celebi, and temporary siege allies despawn cleanly on victory
         for uid in (
             ILEX_SENTRY1_UID,
@@ -792,7 +803,6 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
             ILEX_SILVER_SIEGE_UID,
             ILEX_GIOVANNI_UID,
             ILEX_WEAVILE_UID,
-            ILEX_CELEBI_UID,
             ILEX_SIEGE_N_UID,
             ILEX_SIEGE_HILBERT_UID,
             ILEX_SIEGE_COLRESS_UID,
@@ -803,7 +813,7 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         res_lose = _run_siege_vm(
             ilex_scr,
             shrine32_off,
-            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND},
+            works=SIEGE_WORKS,
             battle_outcomes=[1, 1, 1, 0],
         )
         self.assertTrue(res_lose["lost_called"])
@@ -816,8 +826,8 @@ class TestVol3JohtoSiegeMockVM(unittest.TestCase):
         self.assertEqual(ilex_objs[ILEX_SILVER_SIEGE_UID], OBJ_SILVER)
         self.assertEqual(ilex_objs[ILEX_WEAVILE_UID], OBJ_WEAVILE)
 
-    def test_s3_11_true_ending_epilogue_cleanly_retired(self) -> None:
-        s11 = self.report["s3_11_true_ending_epilogue"]
+    def test_retired_epilogue_cleanly_retired(self) -> None:
+        s11 = self.report["retired_epilogue"]
         self.assertTrue(s11["retired"])
         self.assertIsNone(s11["epilogue_script_entry"])
         self.assertEqual(s11["appended_msgs"], [])
@@ -883,14 +893,14 @@ class TestVol3JohtoSiegeRealRomComposition(unittest.TestCase):
         # 0. Init28 hides N & Hilbert while siege is uncleared, and unhides them once cleared!
         ilex_scr = v2_scr[ILEX_FOREST_SCR]
         init28_off = entry_offset(ilex_scr, 27)
-        r_real_siege_init = _run_siege_vm(ilex_scr, init28_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND})
+        r_real_siege_init = _run_siege_vm(ilex_scr, init28_off, works=SIEGE_WORKS)
         self.assertEqual(r_real_siege_init["flags"].get(VOL3_FLAG_HIDE_ILEX_SIEGE), 0)
         self.assertEqual(r_real_siege_init["flags"].get(VOL3_FLAG_HIDE_ILEX_N), 1)
         self.assertEqual(r_real_siege_init["flags"].get(VOL3_FLAG_HIDE_ILEX_HILBERT), 1)
         r_real_post_init = _run_siege_vm(
             ilex_scr,
             init28_off,
-            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND},
+            works=RETURN1_WORKS,
             flags={VOL3_FLAG_ILEX_SIEGE_CLEARED: 1},
         )
         self.assertEqual(r_real_post_init["flags"].get(VOL3_FLAG_HIDE_ILEX_SIEGE), 1)
@@ -899,32 +909,32 @@ class TestVol3JohtoSiegeRealRomComposition(unittest.TestCase):
 
         # 1. Stage 4 before siege clear -> runs full S3-08A siege gauntlet
         shrine32_off = entry_offset(ilex_scr, 31)
-        res_siege = _run_siege_vm(ilex_scr, shrine32_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND})
+        res_siege = _run_siege_vm(ilex_scr, shrine32_off, works=SIEGE_WORKS)
         self.assertEqual(
             res_siege["battles"],
             [TRAINER_ILEX_SENTRY_1, TRAINER_ILEX_SENTRY_2, TRAINER_SILVER_2, TRAINER_GIOVANNI_ILEX],
         )
         self.assertEqual(res_siege["flags"].get(VOL3_FLAG_ILEX_SIEGE_CLEARED), 1)
 
-        # 2. Stage 4 AFTER siege clear -> falls straight through to story_scripts.py's S3-08 Return #1!
+        # 2. Stage 4 AFTER siege clear -> falls straight through to story_scripts.py's S3-09 Return #1!
         res_r1 = _run_siege_vm(
             ilex_scr,
             shrine32_off,
-            works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_HILBERT_FOUND},
+            works=RETURN1_WORKS,
             flags={VOL3_FLAG_ILEX_SIEGE_CLEARED: 1},
             yes_no_choice=0,
         )
         self.assertEqual(res_r1["works"].get(story_scripts.VOL3_WORK_STORY_ACTION), story_scripts.ACTION_CELEBI_RETURN1_WARP)
 
         # 3. Stage 6 (True Ending) -> falls straight through to story_scripts.py's calm shrine reflection
-        res_ep = _run_siege_vm(ilex_scr, shrine32_off, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING})
+        res_ep = _run_siege_vm(ilex_scr, shrine32_off, works={**RETURN1_WORKS, VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING})
         shown_sys = [m for kind, m, _ in res_ep["shown_events"] if kind == "system"]
         self.assertEqual(len(shown_sys), 1)
 
         # 4. Verify all appended text banks decode cleanly via decode_gen5_text
         ilex_decoded = decode_gen5_text(v2_txt[ILEX_FOREST_TXT])
         siege_msgs = siege_report["s3_08a_ilex_siege_gate"]["appended_msgs"]
-        self.assertIn("Giant Chasm", ilex_decoded[siege_msgs[-1]])
+        self.assertIn("Dance Theater", ilex_decoded[siege_msgs[-1]])
         if siege_report["catalog_refs_verified"]:
             self.assertTrue(all(siege_report["catalog_refs_verified"].values()))
 
