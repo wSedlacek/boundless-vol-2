@@ -1,7 +1,9 @@
 import type { GuideEdition } from './state.svelte';
 
 export function isChapter(id: string) {
-  return /^(?:toc|ch-(?:[1-9]|1[0-3])|v3-ch-[1-9]|v3-a3-[1-9]|unova-backtracking|boss-shauntal|boss-red)$/u.test(id);
+  return /^(?:toc|ch-(?:[1-9]|1[0-3])|v3-ch-[1-9]|v3-a3-(?:[1-9]|10)|unova-backtracking|boss-shauntal|boss-red)$/u.test(
+    id,
+  );
 }
 
 export function chapterPath(id: string, edition: GuideEdition) {

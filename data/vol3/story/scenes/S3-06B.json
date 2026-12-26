@@ -27,7 +27,7 @@
       "kind": "dialogue",
       "key": "LAKE_OF_RAGE_SILVER1_TEXT",
       "speaker": "silver",
-      "text": "Silver: Stay out of my way, green\nhair! Our radio rig in Mahogany[SCROLL]isn't for outsiders to meddle in."
+      "text": "Silver: You again. Relax, I'm not\nhere for your Pokédex. Father says[SCROLL]he's found a better way into that[SCROLL]shrine.[PAGE]And you, green hair! Stay away\nfrom our radio rig in Mahogany. It[SCROLL]isn't for outsiders to meddle in."
     },
     {
       "kind": "dialogue",
@@ -45,7 +45,7 @@
       "kind": "dialogue",
       "key": "LAKE_OF_RAGE_N2_TEXT",
       "speaker": "n",
-      "text": "N: Maybe I don't know his name.\nI know the voice of a boy trying[SCROLL]to outgrow a father's shadow.[PAGE]Someone taught you that ruthless\nstrength is all that matters."
+      "text": "N: Did he tell you that only\nstrength matters?[PAGE]You said that so quickly, as\nthough you had practiced it. I[SCROLL]used to talk about my father like[SCROLL]that."
     },
     {
       "kind": "dialogue",
@@ -58,6 +58,16 @@
       "key": "LAKE_OF_RAGE_N_AFTER_TEXT",
       "speaker": "n",
       "text": "N: He flinched the instant I said\nthe word father.[PAGE]I grew up inside a castle built to\ntwist every word I heard. When I[SCROLL]see someone locked in that cage,[SCROLL]it's hard to look away.[PAGE]Team Rocket is tightening its grip\non Mahogany and Blackthorn. I'll[SCROLL]keep tracking [HILBERT] east."
+    }
+  ],
+  "exits": [
+    {
+      "after": "LAKE_OF_RAGE_SILVER3_TEXT",
+      "how": "Silver storms off."
+    },
+    {
+      "after": "LAKE_OF_RAGE_N_AFTER_TEXT",
+      "how": "N follows him."
     }
   ]
 }

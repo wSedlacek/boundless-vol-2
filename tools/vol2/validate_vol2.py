@@ -32,6 +32,7 @@ if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
 from tools.vol2.vol2_progression import campaign_artifacts, check_learnsets, check_windows, sync_campaign
+from tools.vol2.team_design import odd_doubles
 from tools.vol2.vol2_balance import Audit
 from tools.guide.mart_directory import ROM_MART_DIRECTORY, validate_shop_directory
 from tools.vol2.vol2_checkpoints import campaign, check_routes, route_access
@@ -4792,6 +4793,9 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             if _ff4g not in (2, 3):
                 errors.append(f"[Law 19b Format Fidelity] tr_{_t4g['id']} declares held items but sets format_flag={_ff4g}!")
 
+    # Law 19b (Even Doubles): the last opposing Pokémon never fights alone
+    errors.extend(f'[Law 19b Even Doubles] {issue}' for issue in odd_doubles({t['id']: t for t in all_trainers}))
+
     # Law 9c-ii (Wild Evolution-Level Sanity): forbid evolved wild slots > 5 levels below their level-up evolution threshold
     _evo_req_8p2: dict[tuple[int, int], int] = {}
     _lvl_methods_8p2 = {4, 9, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25, 26, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40}
@@ -4983,6 +4987,8 @@ def apply_route_proposal(routes, proposal):
     minimum = {'Single': 1, 'Double': 2, 'Triple': 3, 'Rotation': 3}[target['battle_format']]
     if not isinstance(party, list) or not minimum <= len(party) <= 5:
         raise ValueError(f"Expected {minimum} to 5 Pokémon for {target['battle_format']}")
+    if target['battle_format'] == 'Double' and len(party) % 2:
+        raise ValueError('A Double Battle needs an even number of Pokémon')
     for mon in party:
         if (not isinstance(mon, dict) or not {'species', 'level', 'moves', 'ability'} <= mon.keys()
                 or mon.keys() - {'species', 'level', 'moves', 'ability', 'form', 'item', 'ivs', 'shiny'}

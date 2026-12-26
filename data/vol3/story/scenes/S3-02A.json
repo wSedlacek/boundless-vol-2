@@ -35,5 +35,11 @@
       "speaker": "plasma_grunt",
       "text": "Plasma Grunt: Tch! Lost to a kid\nwith a freshly hatched team?[PAGE]Forget this crate! Grab the backup\ndrives! The Johto contact won't[SCROLL]wait around forever!"
     }
+  ],
+  "exits": [
+    {
+      "after": "PINWHEEL_PLASMA_POST_TEXT",
+      "how": "Both Grunts run south out of the forest gate path."
+    }
   ]
 }

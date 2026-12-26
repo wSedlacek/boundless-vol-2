@@ -27,7 +27,7 @@
       "kind": "dialogue",
       "key": "ICE_PATH_COLRESS1_TEXT",
       "speaker": "colress",
-      "text": "Colress: Ah, right on schedule,\n[ROSA]! Look at this frost scan.[PAGE]My readings confirm [HILBERT] is\nstill right where we traced him,[SCROLL]beyond Ice Path in Dragon's Den."
+      "text": "Colress: [ROSA]! Come and look at\nthis! This reading came from Ilex[SCROLL]this morning, so why does it say[SCROLL]Giant Chasm?[PAGE]I replaced the clock. I replaced\nthe whole receiver, and it still[SCROLL]says Giant Chasm!"
     },
     {
       "kind": "dialogue",
@@ -51,7 +51,17 @@
       "kind": "dialogue",
       "key": "ICE_PATH_COLRESS_OUTRO_TEXT",
       "speaker": "colress",
-      "text": "Colress: There you have it. Team\nRocket's Executive Proton holds[SCROLL]Blackthorn City past this cavern.[PAGE]Drive him out, finish Johto's\ntrials, and reach [HILBERT] inside[SCROLL]Dragon's Den.[PAGE]I'll take the lower cavern ahead\nand trace the wave back to Ilex.[SCROLL]Until then, keep growing stronger."
+      "text": "Colress: Thank you. He would have\nsold my receiver for train fare.[PAGE][HILBERT] should still be in\nDragon's Den, past Blackthorn.[SCROLL]Executive Proton's men have the[SCROLL]town, so do be careful.[PAGE]I'm taking this down to Ilex to\ncompare it with the shrine itself.[SCROLL]I think that shrine is still[SCROLL]listening to the night your[SCROLL]Pokémon were locked away."
+    }
+  ],
+  "exits": [
+    {
+      "after": "ICE_PATH_POST_TEXT",
+      "how": "The Veteran runs out of the cave."
+    },
+    {
+      "after": "ICE_PATH_COLRESS_OUTRO_TEXT",
+      "how": "Colress leaves with his receiver."
     }
   ]
 }

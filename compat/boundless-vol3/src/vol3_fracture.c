@@ -26,7 +26,10 @@
 #include "constants/pokemon.h"
 #include "constants/sound.h"
 #include "constants/vars.h"
+#include "field/event/event_data.h"
 #include "field/event/event_map_change.h"
+#include "field/map/map.h"
+#include "field/player/player.h"
 #include "field/player/player_state.h"
 #include "gfl/heap/heap.h"
 #include "gfl/save/save_backup_system.h"
@@ -44,6 +47,7 @@
 #include "system/zone/zone_data.h"
 #include "vol3_campaign.h"
 #include "vol3_fracture_ui.h"
+#include "vol3_reunion.h"
 #include "vol3_ui_events.h"
 
 #ifdef SDK_PORT_3DS
@@ -305,15 +309,6 @@ static bool vol3_vault2_scan(
     return true;
 }
 
-bool vol3_fracture_count_vault2_mons_core(
-    const Vol3Vault2Layout *layout,
-    Vol3Vault2IsOccupiedFn is_occupied,
-    void *ctx,
-    uint16_t *out_mon_count)
-{
-    return vol3_vault2_scan(layout, is_occupied, NULL, ctx, out_mon_count);
-}
-
 bool vol3_fracture_restore_vault2_core(
     const Vol3Vault2Layout *layout,
     void *live_dex_buf,
@@ -326,7 +321,8 @@ bool vol3_fracture_restore_vault2_core(
     if (out_restored_count != NULL) {
         *out_restored_count = 0u;
     }
-    if ((vol3_is_bw1_era() && !vol3_save_is_true_ending()) || !vol3_save_is_act2_fracture_vault_active()) {
+    if ((vol3_is_bw1_era() && !vol3_save_is_true_ending()) || !vol3_save_is_act2_fracture_vault_active() ||
+        vol3_save_get_campaign_stage() < VOL3_STAGE_ACT3_HILBERT_FOUND) {
         return false;
     }
     if (layout == NULL || is_occupied == NULL || insert_mon == NULL) {
@@ -396,15 +392,32 @@ uint16_t vol3_story_execute_action_core(
         }
         res = 1u;
         break;
-    case VOL3_STORY_ACT_HILBERT_REUNITED:
-        if (vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_JOHTO) {
-            vol3_save_set_campaign_stage(VOL3_STAGE_ACT3_HILBERT_FOUND);
+    case VOL3_STORY_ACT_ESCAPE_BEGIN:
+        if (!vol3_is_bw1_era() && vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_JOHTO &&
+            vol3_save_get_act3_chapter() == VOL3_ACT3_CH_KANTO) {
+            if (out_warp_zone != NULL) {
+                *out_warp_zone = (uint16_t)VOL3_POWER_PLANT_CELLS_ZONE_ID;
+            }
             res = 1u;
         }
         break;
+    case VOL3_STORY_ACT_ESCAPE_JOIN:
+        if (vol3_escape_active()) {
+            if (out_warp_zone != NULL) {
+                *out_warp_zone = (uint16_t)VOL3_POWER_PLANT_HALL_ZONE_ID;
+            }
+            res = 1u;
+        }
+        break;
+    case VOL3_STORY_ACT_GAG_ENDING:
+    case VOL3_STORY_ACT_WALK_THROUGH:
+    case VOL3_STORY_ACT_STEP_ASHORE:
+        res = 1u;
+        break;
     case VOL3_STORY_ACT_RETURN1_GIANT_CHASM:
         if (!vol3_is_bw1_era() &&
-            vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_HILBERT_FOUND) {
+            vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_HILBERT_FOUND &&
+            vol3_save_get_act3_chapter() == VOL3_ACT3_CH_SHRINE_LIT) {
             if (out_warp_zone != NULL) {
                 *out_warp_zone = (uint16_t)VOL3_GIANT_CHASM_CAVE_ZONE_ID;
             }
@@ -453,6 +466,9 @@ uint16_t vol3_story_write_virtual_work_core(
     case VOL3_WORK_IDEOLOGY_CHOICE:
         vol3_save_set_ideology_choice((uint8_t)val);
         return (uint16_t)vol3_save_get_ideology_choice();
+    case VOL3_WORK_ACT3_CHAPTER:
+        vol3_save_set_act3_chapter((uint8_t)val);
+        return (uint16_t)vol3_save_get_act3_chapter();
     case VOL3_WORK_STORY_ACTION:
         return vol3_story_execute_action_core(val, live_dex_buf, live_dex_size, out_warp_zone);
     case VOL3_BW1_WORK_IDEOLOGY:
@@ -677,6 +693,7 @@ enum {
     VOL3_LOCKOUT_SEQ_WAIT_RECALL,
     VOL3_LOCKOUT_SEQ_WAIT_LOCK_MSG_1,
     VOL3_LOCKOUT_SEQ_WAIT_LOCK_MSG_2,
+    VOL3_LOCKOUT_SEQ_WAIT_SNOW_MSG,
     VOL3_LOCKOUT_SEQ_WAIT_GHETSIS_IN,
     VOL3_LOCKOUT_SEQ_WAIT_TAUNT_1,
     VOL3_LOCKOUT_SEQ_WAIT_TAUNT_2,
@@ -764,6 +781,14 @@ BOOL vol3_fracture_run_lockout_client(BattleMainModule *mainModule, BattleViewCo
         }
         break;
     case VOL3_LOCKOUT_SEQ_WAIT_LOCK_MSG_2:
+        if (BattleViewCore_WaitMessage(viewCore)) {
+            vol3_lockout_start_msg(
+                viewCore,
+                "The snow blowing into the cave\nstopped in midair.");
+            *seq = VOL3_LOCKOUT_SEQ_WAIT_SNOW_MSG;
+        }
+        break;
+    case VOL3_LOCKOUT_SEQ_WAIT_SNOW_MSG:
         if (BattleViewCore_WaitMessage(viewCore)) {
             u8 oppClient = GetPlayerOpponentClientID(mainModule, 0);
             BattleViewEffect_SetTrainer(GetClientTrainerClass(mainModule, oppClient), 9, 0, 0, 0);
@@ -1052,13 +1077,21 @@ static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *st
         return GAMEEVENT_CONTINUE;
     }
     if (*state == 5u) {
-        /* Panel 11: Red Pokédex Hardware Shutter + frost cracks + DS scanline glitch -> hard power-cut black. */
+        /* Panel 11 opens the Pokédex itself, which needs the field's screens and memory. */
         GFL_SoundBGMStopImmediate();
-        GameEvent_ChainNext(event, vol3_fracture_ui_create_snap_event(gsys));
+        Field *field = GSYS_GetField(gsys);
+        if (field != NULL) {
+            GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, field));
+        }
         *state = 6u;
         return GAMEEVENT_CONTINUE;
     }
     if (*state == 6u) {
+        GameEvent_ChainNext(event, vol3_fracture_ui_create_snap_event(gsys));
+        *state = 7u;
+        return GAMEEVENT_CONTINUE;
+    }
+    if (*state == 7u) {
         /* Now pure black: restore temp follower flag, seal Vault #2 + vault HMs + set Act III spawn,
          * and save silently while holding black. */
         EventWork *ew = (gameData != NULL) ? GameData_GetEventWork(gameData) : NULL;
@@ -1073,18 +1106,14 @@ static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *st
         GFL_SoundBGMStopImmediate();
         if (!vol3_fracture_execute(gameData)) {
             NitroPort_Log("[vol3] Fracture execute failed; skipping save to preserve pre-battle save\n");
-            Field *field = GSYS_GetField(gsys);
-            if (field != NULL) {
-                GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, field));
-            }
-            *state = 8u;
+            *state = 10u;
             return GAMEEVENT_CONTINUE;
         }
         GameData_StartSave(gameData);
-        *state = 7u;
+        *state = 8u;
         return GAMEEVENT_CONTINUE;
     }
-    if (*state == 7u) {
+    if (*state == 8u) {
         int result = SAVE_RESULT_CONTINUE;
         for (int step = 0; step < 32; ++step) {
             if (GFL_SoundIsLoadThreadRunning() == TRUE) {
@@ -1101,15 +1130,16 @@ static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *st
                 GameData_StartSave(gameData);
                 return GAMEEVENT_CONTINUE;
             }
-            NitroPort_Log("[vol3] Fracture exit save failed after 3 retries; closing field\n");
+            NitroPort_Log("[vol3] Fracture exit save failed after 3 retries\n");
         } else if (result != SAVE_RESULT_OK) {
             return GAMEEVENT_CONTINUE;
         }
-        Field *field = GSYS_GetField(gsys);
-        if (field != NULL) {
-            GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, field));
-        }
-        *state = 8u;
+        *state = (result == SAVE_RESULT_OK) ? 9u : 10u;
+        return GAMEEVENT_CONTINUE;
+    }
+    if (*state == 9u) {
+        GameEvent_ChainNext(event, vol3_campaign_create_credits_event(gsys));
+        *state = 10u;
         return GAMEEVENT_CONTINUE;
     }
     /* Returning GAMEEVENT_DONE with parent==NULL exits GameSystem cleanly to Title Screen. */
@@ -1162,12 +1192,46 @@ static bool vol3_box_pkm_is_occupied_cb(const uint8_t box_mon_136[VOL3_BOX_MON_R
     return PML_PkmGetParam(&copy, PKM_PARAM_SPECIES, NULL) != 0u;
 }
 
+typedef struct {
+    BoxSaveAccessor *boxes;
+    u32 index;    /* Of the Pokémon being read, in the checkpoint's fixed order */
+    u32 firstTray;
+    u32 inserted;
+    bool full;
+} Vol3Vault2Insert;
+
+/* Fills boxes of their own after the last used one, then any free slot. Pokémon that came back on an
+ * earlier visit are skipped; those that don't fit wait for the next one. */
 static bool vol3_box_pkm_insert_cb(const uint8_t box_mon_136[VOL3_BOX_MON_RAW_BYTES], void *ctx)
 {
-    BoxSaveAccessor *boxes = (BoxSaveAccessor *)ctx;
+    Vol3Vault2Insert *work = ctx;
+    Vol3ReunionState *st = vol3_save_reunion();
+    if (work->index++ < st->vault2_claimed) {
+        return true;
+    }
     BoxPkm copy;
     memcpy(&copy, box_mon_136, sizeof(copy));
-    return BoxSaveAccessor_InsertPkm(boxes, &copy) == TRUE;
+    bool placed = false;
+    for (u32 tray = work->firstTray; tray < BB2_BOX_MAX_TRAY && !placed; ++tray) {
+        vol3_reunion_open_boxes(work->boxes, tray + 1u); /* Inserting into a locked box is a fatal assertion */
+        placed = BoxSaveAccessor_InsertPkmCore(work->boxes, tray, &copy) == TRUE;
+    }
+    if (!placed && BoxSaveAccessor_InsertPkm(work->boxes, &copy) != TRUE) {
+        work->full = true;
+        return false;
+    }
+    st->vault2_claimed++;
+    work->inserted++;
+    return true;
+}
+
+static u32 vol3_first_empty_tray(BoxSaveAccessor *boxes)
+{
+    u32 tray = BB2_BOX_MAX_TRAY;
+    while (tray != 0u && countEmptySlotsInBox(boxes, tray - 1u) == BOX_MAX_POSITION) {
+        --tray;
+    }
+    return tray;
 }
 
 bool vol3_fracture_restore_vault2(GameData *gameData, BoxSaveAccessor *boxes)
@@ -1219,28 +1283,26 @@ bool vol3_fracture_restore_vault2(GameData *gameData, BoxSaveAccessor *boxes)
         }
     }
 
-    /* Pre-check available PC space before inserting anything so Vault #2 restoration is atomic. */
-    uint16_t needed = 0u;
-    if (!vol3_fracture_count_vault2_mons_core(&layout, vol3_box_pkm_is_occupied_cb, NULL, &needed)) {
-        return false;
+    Vol3Vault2Insert work = { boxes, 0u, vol3_first_empty_tray(boxes), 0u, false };
+    PokemonDexSave *dex = GameData_GetPokedex(gameData);
+    bool done = vol3_fracture_restore_vault2_core(&layout, dex, (dex != NULL) ? (uint32_t)sizeof(*dex) : 0u,
+                                                  vol3_box_pkm_is_occupied_cb, vol3_box_pkm_insert_cb, &work, NULL);
+    u32 trays = (work.inserted + BOX_MAX_POSITION - 1u) / BOX_MAX_POSITION;
+    if (trays > BB2_BOX_MAX_TRAY - work.firstTray) {
+        trays = BB2_BOX_MAX_TRAY - work.firstTray;
     }
-    if (BoxSaveAccessor_CountEmptySlots(boxes) < (u32)needed) {
+    vol3_reunion_name_boxes(gameData, false, work.firstTray, trays);
+    if (work.full) {
         vol3_ui_queue_announcement(
             SEQ_ME_ITEM,
-            "Not enough PC Box space to bring\nyour Unova Pok\xC3\xA9mon home.",
-            "Free up space in a PC Box and\ncheck the PC again.");
+            "Your boxes are too full for your\nwhole Unova team.",
+            "The rest are safe. Make room and\ncheck the PC again.");
+    }
+    if (!done) {
         return false;
     }
-
-    uint16_t restored = 0u;
-    PokemonDexSave *dex = GameData_GetPokedex(gameData);
-    if (!vol3_fracture_restore_vault2_core(
-            &layout, dex, (dex != NULL) ? (uint32_t)sizeof(*dex) : 0u,
-            vol3_box_pkm_is_occupied_cb, vol3_box_pkm_insert_cb, boxes, &restored)) {
-        return false;
-    }
-    NitroPort_Log("[vol3] Vault #2 restored cleanly: %u Act II Pokemon returned + Dex2 merged\n",
-                  (unsigned)restored);
+    vol3_save_reunion()->vault2_claimed = 0u;
+    NitroPort_Log("[vol3] Vault #2 restored: %u Act II Pokemon this visit + Dex2 merged\n", (unsigned)work.inserted);
     return true;
 }
 
@@ -1354,7 +1416,8 @@ void vol3_act3_sync_hms(GameData *gameData, bool announce)
         return;
     }
     uint8_t stage = vol3_save_get_campaign_stage();
-    if (stage < VOL3_STAGE_ACT3_JOHTO) {
+    /* Rosa's Johto Badges say nothing about what Hilbert carries during his escape. */
+    if (stage < VOL3_STAGE_ACT3_JOHTO || vol3_escape_active()) {
         return;
     }
     bool in_bw1 = vol3_is_bw1_era();
@@ -1534,6 +1597,37 @@ void vol3_prepare_true_ending_continue_spawn(GameSystem *gsys, GameData *gameDat
     }
 }
 
+/* The same door, camera and walk-in as when the player uses the entrance by hand. */
+static GameEvent *vol3_walk_through_event(GameSystem *gsys)
+{
+    Field *field = GSYS_GetField(gsys);
+    if (field == NULL) {
+        return NULL;
+    }
+    GameData *gameData = GSYS_GetGameData(gsys);
+    EventData *eventData = GameData_GetEventData(gameData);
+    FieldPlayer *player = Field_GetPlayer(field);
+    VecFx32 pos;
+    VecFx32 step;
+    FieldPlayer_GetWPosition(player, &pos);
+    s32 id = GetWarpAtPosition(eventData, &pos);
+    VecFx32 at = pos;
+    if (id == WARP_ID_NONE) {
+        FieldPlayer_GetMoveOffsetInDirection(player, FieldPlayer_GetFaceDirection(player), &step);
+        VEC_MultAdd(FX32_CONST(16), &step, &pos, &at);
+        id = GetWarpAtPosition(eventData, &at);
+    }
+    ZoneWarp *warp = GetZoneWarpByID(eventData, (u16)id);
+    if (warp == NULL) {
+        return NULL;
+    }
+    ZoneSpawnInfo spawn;
+    SetupZoneWarpArrivalGrid(&spawn, Field_GetPlayerStateZoneID(field), (s16)id, 0, 0, pos.x, pos.y, pos.z);
+    SetGameDataOutboundWarpRememberInfo(gameData, &spawn);
+    return EventMapChangeWarp_CreateFromEntity(gsys, field, warp,
+                                               ZoneWarp_CalculationPositionWeightBitsGrid(warp, &at));
+}
+
 u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained_event)
 {
     if (out_chained_event != NULL) {
@@ -1561,54 +1655,36 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
         NitroPort_Log("[vol3] Story Action 1: Act III footing flags confirmed\n");
         break;
 
-    case VOL3_STORY_ACT_HILBERT_REUNITED: {
-        u16 deposited = 0u;
-        if (gameData != NULL && !vol3_is_bw1_era()) {
-            BoxSaveAccessor *boxes = GameData_GetBoxSaveAccessor(gameData);
-            if (boxes != NULL) {
-                deposited = vol3_campaign_deposit_legacy_box_to_pc_ex(gameData, boxes, false);
+    case VOL3_STORY_ACT_ESCAPE_BEGIN:
+    case VOL3_STORY_ACT_ESCAPE_JOIN: {
+        const bool begin = action == VOL3_STORY_ACT_ESCAPE_BEGIN;
+        Field *field = (gsys != NULL) ? GSYS_GetField(gsys) : NULL;
+        bool unreadable = false;
+        if (field == NULL ||
+            !(begin ? vol3_reunion_begin_escape(gameData) : vol3_reunion_join(gameData, &unreadable))) {
+            if (unreadable) {
+                EventWork_FlagSet(GameData_GetEventWork(gameData), VOL3_FLAG_JOIN_UNREADABLE);
+            }
+            vol3_save_set_story_action_result(0u);
+            return 0u;
+        }
+        /* The map change rebuilds the player as the other Trainer. */
+        VecFx32 pos;
+        pos.x = (begin ? VOL3_ESCAPE_START_X : VOL3_JOIN_X) * FX32_ONE * 16 + 8 * FX32_ONE;
+        pos.y = 0;
+        pos.z = (begin ? VOL3_ESCAPE_START_Z : VOL3_JOIN_Z) * FX32_ONE * 16 + 8 * FX32_ONE;
+        GameEvent *ev = EventMapChangeWarp_CreateGrid(gsys, field, warp_zone, &pos, 0u, FALSE);
+        if (ev != NULL) {
+            GameEvent *now = GSYS_GetNowEvent(gsys);
+            if (now != NULL) {
+                GameEvent_ChainNext(now, ev);
+            } else {
+                GSYS_SetNowEvent(gsys, ev);
+            }
+            if (out_chained_event != NULL) {
+                *out_chained_event = true;
             }
         }
-        if (gameData != NULL) {
-            (void)vol3_prepare_partner(gameData);
-        }
-        char p1[128];
-        char hilbert_name[24];
-        vol3_campaign_get_protagonist_name_utf8(true, hilbert_name);
-        if (deposited > 0u) {
-            {
-                const char *suffix = " is traveling with you!\nHis Pok\xC3\xA9mon are in your PC.";
-                size_t nlen = strlen(hilbert_name);
-                size_t slen = strlen(suffix);
-                if (nlen + slen + 1u <= sizeof(p1)) {
-                    memcpy(p1, hilbert_name, nlen);
-                    memcpy(p1 + nlen, suffix, slen + 1u);
-                } else {
-                    memcpy(p1, "Hilbert", 7u);
-                    memcpy(p1 + 7u, suffix, slen + 1u);
-                }
-            }
-        } else if (vol3_legacy_box_has_unclaimed_team()) {
-            {
-                const char *s = " is traveling with you!\nMake PC Box space for his team.";
-                size_t nl = strlen(hilbert_name), sl = strlen(s);
-                if (nl + sl + 1u <= sizeof(p1)) { memcpy(p1, hilbert_name, nl); memcpy(p1 + nl, s, sl + 1u); }
-                else { memcpy(p1, "Hilbert", 7u); memcpy(p1 + 7u, s, sl + 1u); }
-            }
-        } else {
-            {
-                const char *s = " is traveling with you!";
-                size_t nl = strlen(hilbert_name), sl = strlen(s);
-                if (nl + sl + 1u <= sizeof(p1)) { memcpy(p1, hilbert_name, nl); memcpy(p1 + nl, s, sl + 1u); }
-                else { memcpy(p1, "Hilbert", 7u); memcpy(p1 + 7u, s, sl + 1u); }
-            }
-        }
-        vol3_ui_queue_announcement(
-            SEQ_ME_KEYITEM,
-            p1,
-            "Press SELECT to switch Trainers.\nMeet N at Ilex Forest's shrine.");
-        NitroPort_Log("[vol3] Story Action 2: Hilbert reunited -> stage=ACT3_HILBERT_FOUND vault1_deposited=%u\n",
-                      (unsigned)deposited);
         break;
     }
 
@@ -1630,7 +1706,13 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
                 EventWork_FlagSet(ew, 0x03C8u);   /* Shadow Triad hidden */
                 EventWork_FlagSet(ew, 0x03C9u);   /* Colress hidden */
             }
-            GameEvent *ev = EventMapChangeTimeTravel_Create(gsys, warp_zone);
+            GameEvent *ev = NULL;
+            Field *field = GSYS_GetField(gsys);
+            if (field != NULL) {
+                /* The cave's own fly position is inside its wall. */
+                VecFx32 pos = {(VOL3_RETURN1_X << 16) + 0x8000, 0, (VOL3_RETURN1_Z << 16) + 0x8000};
+                ev = EventMapChangeWarp_CreateGrid(gsys, field, warp_zone, &pos, 0u, FALSE);
+            }
             if (ev != NULL) {
                 GameEvent *now = GSYS_GetNowEvent(gsys);
                 if (now != NULL) {
@@ -1674,7 +1756,7 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
                 plaza_pos.x = (786 << 16) + 0x8000;
                 plaza_pos.y = 0;
                 plaza_pos.z = (658 << 16) + 0x8000;
-                ev = EventMapChange_CreateGridDefault(gsys, field, warp_zone, &plaza_pos, 0u);
+                ev = EventMapChangeWarp_CreateGrid(gsys, field, warp_zone, &plaza_pos, 0u, FALSE);
             } else {
                 ev = EventMapChangeTimeTravel_Create(gsys, warp_zone);
             }
@@ -1703,6 +1785,30 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
         }
         NitroPort_Log("[vol3] Story Action 5: Return #2 True Ending -> queuing fade-to-black save & Title Screen\n");
         break;
+
+    case VOL3_STORY_ACT_GAG_ENDING:
+        vol3_campaign_request_gag_ending();
+        break;
+
+    case VOL3_STORY_ACT_STEP_ASHORE:
+        if (gameData != NULL) {
+            SetPlayerSpecialState(GameData_GetPlayerState(gameData), FIELD_PLAYER_EXSTATE_NONE);
+        }
+        break;
+
+    case VOL3_STORY_ACT_WALK_THROUGH: {
+        GameEvent *ev = (gsys != NULL) ? vol3_walk_through_event(gsys) : NULL;
+        GameEvent *now = (ev != NULL) ? GSYS_GetNowEvent(gsys) : NULL;
+        if (now != NULL) {
+            GameEvent_ChainNext(now, ev);
+        } else if (ev != NULL) {
+            GSYS_SetNowEvent(gsys, ev);
+        }
+        if (ev != NULL && out_chained_event != NULL) {
+            *out_chained_event = true;
+        }
+        break;
+    }
 
     case VOL3_STORY_ACT_BAD_ENDING_ERASE:
         vol3_campaign_request_bad_ending_erase();

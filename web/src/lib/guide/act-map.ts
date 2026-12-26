@@ -33,4 +33,5 @@ export const positions: Record<string, [number, number]> = {
   'v3-a3-7': [92, 114],
   'v3-a3-8': [137, 59],
   'v3-a3-9': [173, 59],
+  'v3-a3-10': [101, 59],
 };

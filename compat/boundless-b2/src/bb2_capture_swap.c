@@ -393,7 +393,6 @@ void *bb2_capswap_create_event(void *gsys, void *game_data)
 
 typedef struct {
     GameSystem *gsys;
-    Field *field;
     u16 species;
     u8 level;
     u8 form;
@@ -408,30 +407,29 @@ static GameEventReturnCode static_reroll_callback(GameEvent *event, u32 *state, 
 
     switch (*state) {
     case 0: {
-        EncounterSystem *encSys = Field_GetEncounterSystem(w->field);
+        EncounterSystem *encSys = Field_GetEncounterSystem(GSYS_GetField(w->gsys));
         GameEvent *battle = BB2_EventWildBattleCall_CreateStaticCore(encSys, w->species, w->level, w->form, w->flags);
         GameEvent_ChainNext(event, battle);
         *state = 1;
         return GAMEEVENT_CONTINUE;
     }
 
-    case 1: {
-        u32 result = GameData_GetLastBattleResult(gd);
-        if (result != BATTLE_RESULT_FLEE) {
-            return GAMEEVENT_DONE;
-        }
-        PokemonParty *party = GameData_GetParty(gd);
-        PartyPkm *dummy = (party != NULL && PokemonParty_GetPkmCount(party) > 0) ? PokemonParty_GetPkm(party, 0) : NULL;
-        if (dummy == NULL) {
+    case 1:
+        if (GameData_GetLastBattleResult(gd) != BATTLE_RESULT_FLEE ||
+            PokemonParty_GetPkmCount(GameData_GetParty(gd)) == 0) {
             return GAMEEVENT_DONE;
         }
         MI_CpuFill8(&w->dexParam, 0, sizeof(w->dexParam));
         w->dexParam.mode = 1;
-        w->dexParam.pkm = dummy;
+        w->dexParam.pkm = PokemonParty_GetPkm(GameData_GetParty(gd), 0);
         w->dexParam.boxes = GameData_GetBoxSaveAccessor(gd);
         w->dexParam.gameData = gd;
         sCapSwap.promptMode = BB2_PROMPT_STATIC_REROLL;
-        GSYS_QueueProcAsEvent(event, OVERLAY_POKEDEX_REGISTRATION, &POKEDEX_REGISTRATION_PROC_FUNCTIONS, &w->dexParam);
+        /* The field is open again by now. It has to close for the prompt: on maps with the largest heaps
+         * (Bell Tower's roof) there isn't room for both. */
+        GameEvent_ChainNext(event, EventFieldSubprocessCall_Create(w->gsys, GSYS_GetField(w->gsys),
+                                                                   OVERLAY_POKEDEX_REGISTRATION,
+                                                                   &POKEDEX_REGISTRATION_PROC_FUNCTIONS, &w->dexParam));
 #if defined(SDK_PORT_3DS)
         if (GSYS_GetNowEvent(w->gsys) != NULL) {
             GameEvent_HoldNormalSpeed(GSYS_GetNowEvent(w->gsys));
@@ -439,7 +437,6 @@ static GameEventReturnCode static_reroll_callback(GameEvent *event, u32 *state, 
 #endif
         *state = 2;
         return GAMEEVENT_CONTINUE;
-    }
 
     case 2:
         sCapSwap.promptMode = BB2_PROMPT_NORMAL;
@@ -447,8 +444,8 @@ static GameEventReturnCode static_reroll_callback(GameEvent *event, u32 *state, 
             return GAMEEVENT_DONE;
         }
         /* YES: fade back to field, then wait for A before restarting with a fresh shiny roll */
-        GameEvent_ChainNext(event, CallFieldMapEntranceInTransition(w->gsys, w->field, FIELD_TRANSITION_FADE_BLACK,
-                                                                    0, 1, 0, 0));
+        GameEvent_ChainNext(event, CallFieldMapEntranceInTransition(w->gsys, GSYS_GetField(w->gsys),
+                                                                    FIELD_TRANSITION_FADE_BLACK, 0, 1, 0, 0));
         *state = 3;
         return GAMEEVENT_CONTINUE;
 
@@ -476,7 +473,7 @@ void *bb2_static_reroll_wrap_event(void *gsys, void *field,
     StaticRerollWork *w = (StaticRerollWork *)GameEvent_GetData(ev);
     MI_CpuFill8(w, 0, sizeof(StaticRerollWork));
     w->gsys = (GameSystem *)gsys;
-    w->field = (Field *)field;
+    (void)field;
     w->species = species;
     w->level = level;
     w->form = form;

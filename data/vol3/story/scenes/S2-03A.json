@@ -35,7 +35,7 @@
       "kind": "dialogue",
       "key": "S2_03A_rood_n_accountability",
       "speaker": "rood",
-      "text": "Rood: Your sister's Purrloin is\nnot here. Neo Plasma likely still[SCROLL]has her.[PAGE]Before N left, he heard about\nwhat was taken in his name.[PAGE]He told us: 'Not knowing is no\nexcuse. I won't ask you to forgive[SCROLL]me. Let me help find her.'[PAGE]Our words won't erase your pain.\nOnly returning her will.[PAGE]",
+      "text": "Rood: Your sister's Purrloin is\nnot here. Neo Plasma likely still[SCROLL]has her.[PAGE]Before N left, he heard about what\nwas taken in his name.[PAGE]He said he should have known, and\nthat he would help look for her[SCROLL]himself.[PAGE]We are truly sorry. I know that\nsolves nothing for you while she[SCROLL]is still missing.[PAGE]",
       "rom_patch": {
         "category": "act2_scene",
         "act": "act2",
@@ -55,7 +55,7 @@
       "kind": "dialogue",
       "key": "S2_03A_old_plasma_sewaddle",
       "speaker": "old_plasma",
-      "text": "Yesterday I brought a stolen\nSewaddle back to a girl in town.[SCROLL]She looked at me and asked if[SCROLL]that fixed two years of hurt.[PAGE]I told her the truth: 'No.\nIt fixes this one.'[SCROLL]Then I came back here to feed the[SCROLL]rest until we find their homes.",
+      "text": "Yesterday I brought a stolen\nSewaddle back to a girl in town.[SCROLL]She asked if that made up for the[SCROLL]two years they lost.[PAGE]I had no idea what to tell her, so\nI just kept apologizing. I'm[SCROLL]looking after the rest until we[SCROLL]find their homes.",
       "rom_patch": {
         "category": "act2_scene",
         "act": "act2",
@@ -79,5 +79,11 @@
     "preserved_elements": [
       "Rood battle, Zorua gift, and all Driftveil blocking"
     ]
-  }
+  },
+  "stays": [
+    {
+      "line": "S2_03A_old_plasma_sewaddle",
+      "why": "A resident of the Driftveil house, as in Black 2."
+    }
+  ]
 }

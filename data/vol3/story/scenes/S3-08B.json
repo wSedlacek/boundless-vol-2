@@ -1,0 +1,164 @@
+{
+  "scene_id": "S3-08B",
+  "title": "Ecruteak Dance Theater: Five Kimono Girls",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1100,
+  "scene_mode": "new",
+  "summary": "Ecruteak Dance Theater (z=1100). Morty confirms the story of Ho-Oh's fire. The Kimono Girls look after a wing it left behind, and Rosa battles all five of them for it, with a rest between battles. Morty takes her up Bell Tower.",
+  "director_plan": {
+    "backdrop_summary": "Ecruteak Dance Theater (z=1100). Morty confirms the story of Ho-Oh's fire. The Kimono Girls look after a wing it left behind, and Rosa battles all five of them for it, with a rest between battles. Morty takes her up Bell Tower.",
+    "actors": {
+      "rosa": {
+        "zone": 1100
+      },
+      "morty": {
+        "zone": 1100
+      },
+      "kimono_girl": {
+        "zone": 1100
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "THEATER_MORTY_INTRO_TEXT",
+      "speaker": "morty",
+      "text": "Morty: [ROSA]. Eusine ran here\nfrom Ilex to tell me the shrine[SCROLL]went dark.[PAGE]The fire you're asking about was\nreal. Our tower burned down, and[SCROLL]three Pokémon died inside it.[SCROLL]Ho-Oh came, and they got up again.[PAGE]It hasn't landed in this city\nsince. The Kimono Girls keep a[SCROLL]wing it dropped, and they won't[SCROLL]lend it to anyone they haven't[SCROLL]battled.[PAGE]There are five of them. I lost to\nZuki when I was twelve, and I[SCROLL]still hear about it."
+    },
+    {
+      "kind": "narration",
+      "key": "THEATER_MORTY_READY_TEXT",
+      "text": "Battle all five Kimono Girls? You\ncan rest after each one."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_MORTY_WAIT_TEXT",
+      "speaker": "morty",
+      "text": "Morty: Take your time. They've\nbeen waiting for somebody since[SCROLL]before I was born."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_ZUKI_PRE_TEXT",
+      "speaker": "zuki",
+      "text": "Zuki: I dust the wing every\nmorning. Let me see whether you'd[SCROLL]be careful with it."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_ZUKI_POST_TEXT",
+      "speaker": "zuki",
+      "text": "Zuki: You never once shouted at\nyour Pokémon. Good."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_NAOKO_PRE_TEXT",
+      "speaker": "naoko",
+      "text": "Naoko: I got lost in Ilex Forest\nonce, and something in that shrine[SCROLL]hummed until I found the path. I[SCROLL]want it lit again, so please do[SCROLL]your best!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_NAOKO_POST_TEXT",
+      "speaker": "naoko",
+      "text": "Naoko: Oh, that's a relief. I was\nafraid I'd win."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_MIKI_PRE_TEXT",
+      "speaker": "miki",
+      "text": "Miki: These sandals are new, so\nforgive me if I stumble."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_MIKI_POST_TEXT",
+      "speaker": "miki",
+      "text": "Miki: I didn't stumble at all! I\nlost, but I didn't stumble."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_SAYO_PRE_TEXT",
+      "speaker": "sayo",
+      "text": "Sayo: I once stood stuck on the\nice in Ice Path for an hour until[SCROLL]a boy pushed me. My footing is[SCROLL]much better now."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_SAYO_POST_TEXT",
+      "speaker": "sayo",
+      "text": "Sayo: Pushed again! You were nicer\nabout it."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_KUNI_PRE_TEXT",
+      "speaker": "kuni",
+      "text": "Kuni: A Rocket Grunt pestered me\non this very stage. I've been in[SCROLL]the mood to win something ever[SCROLL]since!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_KUNI_POST_TEXT",
+      "speaker": "kuni",
+      "text": "Kuni: Well, go and beat them for\nme, then."
+    },
+    {
+      "kind": "narration",
+      "key": "THEATER_REST_TEXT",
+      "text": "Morty pours tea for everyone. Your\nPokémon are rested!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_LOSS_TEXT",
+      "speaker": "morty",
+      "text": "Morty: Sit down for a minute. Zuki\nsays that was close, and she[SCROLL]doesn't say it to be kind.[PAGE]Your Pokémon are rested. Talk to\nme when you want to go on."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_WING_TEXT",
+      "speaker": "zuki",
+      "text": "Zuki: Please take the wing. It's\nbeen warm since this morning. We[SCROLL]all thought it was the weather."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_MORTY_CLIMB_TEXT",
+      "speaker": "morty",
+      "text": "Morty: It's warm because Ho-Oh is\nclose. I'll take you up the tower.[SCROLL]It's a lot of stairs, so let's not[SCROLL]talk."
+    },
+    {
+      "kind": "dialogue",
+      "key": "THEATER_MORTY_AGAIN_TEXT",
+      "speaker": "morty",
+      "text": "Morty: The wing is still warm.\nShall we climb the tower again?"
+    },
+    {
+      "kind": "narration",
+      "key": "THEATER_NO_POKEMON_TEXT",
+      "text": "None of your Pokémon can battle.\nYou'll need others from the PC."
+    }
+  ],
+  "exits": [
+    {
+      "after": "THEATER_MORTY_CLIMB_TEXT",
+      "how": "Morty leads Rosa out to the Bell Tower."
+    }
+  ],
+  "stays": [
+    {
+      "line": "THEATER_ZUKI_POST_TEXT",
+      "why": "She works at the theater."
+    },
+    {
+      "line": "THEATER_NAOKO_POST_TEXT",
+      "why": "She works at the theater."
+    },
+    {
+      "line": "THEATER_MIKI_POST_TEXT",
+      "why": "She works at the theater."
+    },
+    {
+      "line": "THEATER_SAYO_POST_TEXT",
+      "why": "She works at the theater."
+    },
+    {
+      "line": "THEATER_KUNI_POST_TEXT",
+      "why": "She works at the theater."
+    }
+  ]
+}

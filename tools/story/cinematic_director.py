@@ -88,6 +88,7 @@ OP_PARTY_RECOVER_ALL = 0x0104      # <H: (op) -> full party HP/PP/status recover
 
 # Audio & Pokémon Cries (`script_command_sound.c`)
 OP_BGM_PLAY = 0x0098               # <HH: (op, bgm_id)
+OP_BGM_CHANGE_MAP = 0x009E         # <H: back to the zone's song
 OP_BGM_PLAY_PUSH = 0x009F          # <HH: (op, bgm_id)
 OP_BGM_WAIT = 0x00A0               # <H
 OP_BGM_PUSH = 0x00A1               # <H
@@ -99,6 +100,8 @@ OP_POKEMON_VOICE_PLAY = 0x023A     # <HHH: (op, species, form)
 OP_FADE_BGM_VOLUME = 0x0240        # <HHH: (op, volume, frames)
 OP_RESTORE_BGM_VOLUME = 0x0241     # <HH: (op, frames)
 OP_BGM_FADE_OUT = 0x0245           # <HH: (op, frames)
+OP_BGM_PLAY_EX = 0x0235            # <HHH: (op, bgm_id, fade_out_frames)
+OP_BGM_CHANGE_MAP_EX = 0x0238      # <HH: (op, fade_out_frames): back to the zone's song
 
 # Screen Fades & Flashes (`script_command_fade.c`)
 OP_FADE_EX = 0x00B3                # <5H: (op, mode, start, end, slowness)
@@ -138,12 +141,23 @@ FOLLOWER_TOGGLE_ACTIVE = 0
 FOLLOWER_TOGGLE_RELEASE = 2       # One-shot re-release with native 3D Pokéball VFX
 FOLLOWER_TOGGLE_TEMP_RECALL = 3   # Zone-scoped recall with native 3D Pokéball VFX (auto-clears on warp/blackout)
 
-# Verified Vol. III SDAT BGM IDs (retail BW2 + merged BW1 tracks)
-BGM_BW1_N_EVENT = 3012             # SEQ_BGM_E_N (BW1 N encounter theme)
-BGM_BW1_EMOTION = 1095             # SEQ_BGM_E_EMOTION
-BGM_BW2_GHETSIS = 1093             # SEQ_BGM_E_NEW_G_CIS (tense villain standoff)
-BGM_BW2_PLASMA = 1266              # SEQ_BGM_E_PLASMA (Rocket/Plasma siege pressure)
-BGM_BW2_RIVAL_HUGH = 1237          # SEQ_BGM_E_HUE (intense rival clash)
+# Vol. III's motifs. A song belongs to a character or to one thread of the plot, and a scene uses it for that
+# only. A quiet meeting keeps the zone's own song, the way BW2 does it.
+BGM_SILENCE = 1001                 # SEQ_BGM_SILENCE_FIELD
+BGM_N_AND_HILBERT = 3012           # BW1's N theme: N and Hilbert in the same scene
+BGM_N = 1091                       # BW2's N theme: N without Hilbert
+BGM_BIANCA = 1088
+BGM_COLRESS = 1238
+BGM_SHADOW_TRIAD = 1239
+BGM_GHETSIS = 1093                 # Ghetsis in person, nobody else
+BGM_PLASMA = 1266                  # Neo Team Plasma
+BGM_ROCKET = 2460                  # Rocket's Grunts and Proton
+BGM_GIOVANNI = 2461                # Rocket Hideout: Giovanni, and the zones Rocket runs in Kanto
+BGM_SILVER = 2477
+BGM_HO_OH = 2435
+BGM_SNOW = 1079                    # Giant Chasm's own song: the frozen Unova heard through the shrine and the door
+BGM_KANTO = 2462
+BGM_EMOTION = 1095                 # one goodbye per act
 SPECIES_CELEBI = 251
 
 # ---------------------------------------------------------------------------
@@ -715,11 +729,23 @@ class CinematicScriptBuilder(ScriptBuilder):
 
     # --- Audio, Cries & Screen Flashes ---
 
-    def bgm_push(self, bgm_id: int) -> None:
-        self.emit(struct.pack("<HH", OP_BGM_PLAY_PUSH, bgm_id & 0xFFFF))
+    def bgm(self, bgm_id: int, fade_out: int = 0) -> None:
+        """Play a song until `bgm_end`, through any battles in between.
 
-    def bgm_pop(self, fade_out: int = 20, fade_in: int = 20) -> None:
-        self.emit(struct.pack("<HHH", OP_BGM_POP, fade_out & 0xFFFF, fade_in & 0xFFFF))
+        The field remembers one song. A battle uses that slot to bring the scene's song back afterwards, so a scene
+        must never fill it itself (BGMPlayPush): the zone's song would come back in the middle of the dialogue.
+        """
+        if fade_out:
+            self.emit(struct.pack("<HHH", OP_BGM_PLAY_EX, bgm_id, fade_out))
+        else:
+            self.emit(struct.pack("<HH", OP_BGM_PLAY, bgm_id))
+
+    def bgm_silence(self, fade_out: int = 0) -> None:
+        self.bgm(BGM_SILENCE, fade_out)
+
+    def bgm_end(self, fade_out: int = 40) -> None:
+        """Back to the zone's own song. Before a warp or a whiteout there is nothing to do: both change it."""
+        self.emit(struct.pack("<HH", OP_BGM_CHANGE_MAP_EX, fade_out))
 
     def pokemon_cry(self, species: int, form: int = 0, *, wait: bool = True) -> None:
         self.emit(struct.pack("<HHH", OP_PV_PLAY, species & 0xFFFF, form & 0xFFFF))
@@ -848,6 +874,8 @@ _OP_SIZES: dict[int, int] = {
     0x008D: 4,   # BATTLE_IS_VICTORY
     0x008E: 2,   # TRAINER_BATTLE_END
     0x0098: 4,   # BGM_PLAY
+    0x00A7: 2,   # SE_STOP
+    0x009E: 2,   # BGM_CHANGE_MAP
     0x009F: 4,   # BGM_PLAY_PUSH
     0x00A0: 2,   # BGM_WAIT
     0x00A1: 2,   # BGM_PUSH
@@ -890,6 +918,8 @@ _OP_SIZES: dict[int, int] = {
     0x01B0: 2,   # BW1_FADE_OUT_WHITE_Q (Band 3 +10)
     0x01B1: 2,   # BW1_FADE_WAIT (Band 3 +10)
     0x023A: 6,   # POKEMON_VOICE_PLAY
+    0x0235: 6,   # BGM_PLAY_EX
+    0x0238: 4,   # BGM_CHANGE_MAP_EX
     0x0240: 6,   # FADE_BGM_VOLUME
     0x0241: 4,   # RESTORE_BGM_VOLUME
     0x0245: 4,   # BGM_FADE_OUT
@@ -951,6 +981,7 @@ def audit_script_scene(
     npc_dirs: dict[int, int] = {}
     all_npcs: dict[int, tuple[int, int]] = {}
     all_npc_dirs: dict[int, int] = {}
+    dead_end_adds: dict[int, str] = {}  # far out of shot: only an entrance once the script moves them
     for npc in ent["npcs"]:
         all_npcs[npc.uid] = (npc.x, npc.z)
         all_npc_dirs[npc.uid] = npc.direction
@@ -990,6 +1021,7 @@ def audit_script_scene(
     cam_unbound = False
     used_shake = False
     used_bgm = False
+    has_battle = False
     used_cry = False
     used_flash = False
     used_sleep = False
@@ -1116,6 +1148,19 @@ def audit_script_scene(
                             )
                             if warn not in report.staging_warnings:
                                 report.staging_warnings.append(warn)
+                    # The player must not stand with their back to whoever is talking.
+                    pvec = DIR_VECTORS.get(actor_dirs.get(ACTOR_UID_PLAYER))
+                    if pvec is not None and speaker_uid != ACTOR_UID_PLAYER:
+                        ahead = pvec[0] * (sx - px) + pvec[1] * (sz_pos - pz)
+                        aside = abs(-pvec[1] * (sx - px) + pvec[0] * (sz_pos - pz))
+                        if ahead < 0 and -ahead >= aside:
+                            warn = (
+                                f"Player sightline defect: player at ({px},{pz}) faces "
+                                f"{_DIR_NAMES.get(actor_dirs[ACTOR_UID_PLAYER], '?')} with their back to speaker "
+                                f"uid={speaker_uid} ({sx},{sz_pos})"
+                            )
+                            if warn not in report.staging_warnings:
+                                report.staging_warnings.append(warn)
                     # 2. Bystander sightline check: flag nearby actors facing strictly away from
                     #    both the active speaker and the player.
                     for other_uid, (ox, oz) in actors.items():
@@ -1163,7 +1208,12 @@ def audit_script_scene(
                     "EvCameraShake (0x0148) called while camera is unbound (NULL bind pointer sends camera to origin)"
                 )
             cam_unbound = False
-        elif op in (OP_BGM_PLAY_PUSH, OP_BGM_PLAY, OP_BGM_POP):
+        elif op == OP_BGM_PLAY_PUSH:
+            report.staging_warnings.append("BGM defect: BGMPlayPush fills the slot a battle restores the song from")
+        elif op == 0x0085:  # OP_TRAINER_BATTLE
+            has_battle = True
+            entered_body = True
+        elif op in (OP_BGM_PLAY, OP_BGM_PLAY_EX):
             used_bgm = True
             entered_body = True
         elif op in (OP_PV_PLAY, OP_POKEMON_VOICE_PLAY):
@@ -1207,6 +1257,8 @@ def audit_script_scene(
             used_player_norm = True
         elif op == OP_ACTOR_WALK_ROUTE:
             uid, dx, dz, _fl, _sp, ax_order = struct.unpack_from("<6H", scr_bytes, pc + 2)
+            if uid in dead_end_adds:
+                report.viewport_violations.append(dead_end_adds.pop(uid))
             used_walk_route = True
             entered_body = True
             if uid == ACTOR_UID_PLAYER:
@@ -1282,9 +1334,9 @@ def audit_script_scene(
                             for k in (-1, 0, 1)
                         )
                         if back_blocked:
-                            report.viewport_violations.append(
-                                f"ActorAdd uid={auid} spawns at dead-end/water edge ({ax},{az})"
-                            )
+                            dead_end_adds[auid] = f"ActorAdd uid={auid} spawns at dead-end/water edge ({ax},{az})"
+                            if abs(ax - cam_cx) < 2 * WIDESCREEN_CLEAR_X and abs(az - cam_cz) < 2 * WIDESCREEN_CLEAR_Z:
+                                report.viewport_violations.append(dead_end_adds.pop(auid))
         elif op == OP_ACTOR_DELETE:
             entered_body = True
             (auid,) = struct.unpack_from("<H", scr_bytes, pc + 2)
@@ -1323,6 +1375,8 @@ def audit_script_scene(
                 earliest_move_block = blk_off
             moves = _read_move_block(scr_bytes, blk_off)
             cur_batch_actors.add(auid)
+            if auid in dead_end_adds:
+                report.viewport_violations.append(dead_end_adds.pop(auid))
             pos = actors.get(auid)
             for code, count in moves:
                 if code in _EXPRESSIVE_ACTIONS:
@@ -1376,7 +1430,7 @@ def audit_script_scene(
         score += 20
     if used_shake or used_flash:
         score += 10
-    if used_bgm or used_cry:
+    if used_bgm or used_cry or not has_battle:  # a quiet meeting keeps the zone's own song
         score += 10
     if used_expressive:
         score += 10
@@ -1547,9 +1601,9 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
     )
 
     inspector = RomStageLoader(era="bw2", rom_path=vol2_rom_path)
-    s305a_entry = siege_summary["s3_05a_mid_act_escalation"]["ilex_shrine_path_beat"]["entry_num"]
+    spotted_entry = siege_summary["silver_and_celebi"]["ilex_shrine_path_beat"]["entry_num"]
     siege_entry = siege_summary["s3_08a_ilex_siege_gate"]["siege_script_entry"]
-    proton_entry = siege_summary["s3_06a_occupied_cities"]["blackthorn_city"]["new_scripts"][1]
+    proton_entry = siege_summary["occupied_cities"]["blackthorn_city"]["new_scripts"][1]
     from tools.vol3.story_scripts import script_entries
     shrine_hdr_shift = (len(script_entries(vol2_scripts[ILEX_FOREST_SCR])) - story_summary["ilex_shrine"]["entries"]) * 4
     shrine_base_off = int(story_summary["ilex_shrine"]["shrine_routine_offset"], 16) + shrine_hdr_shift
@@ -1610,11 +1664,11 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             yes_no_result=1,
         ),
         dict(
-            scene_id="S3-04A",
+            scene_id="S3-05A",
             name="Cianwood Beach: Colress Sea-Surge Telemetry",
             zone_id=1079,
             script_id=CIANWOOD_SCR,
-            entry_num=exp_summary["s3_04a_cianwood_colress"]["scene_entry"],
+            entry_num=exp_summary["s3_05a_cianwood_colress"]["scene_entry"],
             scr_bytes=vol2_scripts[CIANWOOD_SCR],
             ent_bytes=vol2_entities[CIANWOOD_ENT],
             player_start=(59, 244),
@@ -1624,11 +1678,11 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             initial_flags={0x3E2C: 1},
         ),
         dict(
-            scene_id="S3-04B",
+            scene_id="S3-05B",
             name="Olivine City Plaza: N Northbound Check-In",
             zone_id=1024,
             script_id=OLIVINE_SCR,
-            entry_num=exp_summary["s3_04b_olivine_plaza_n"]["scene_entry"],
+            entry_num=exp_summary["s3_05b_olivine_plaza_n"]["scene_entry"],
             scr_bytes=vol2_scripts[OLIVINE_SCR],
             ent_bytes=vol2_entities[OLIVINE_ENT],
             player_start=(151, 141),
@@ -1638,11 +1692,11 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             initial_flags={FLAG_BADGE_STORM: 1, 0x3E2C: 1},
         ),
         dict(
-            scene_id="S3-05B",
+            scene_id="S3-05C",
             name="Violet City: N Sprout Tower Warning",
             zone_id=1034,
             script_id=VIOLET_SCR,
-            entry_num=exp_summary["s3_05b_violet_n"]["scene_entry"],
+            entry_num=exp_summary["s3_05c_violet_n"]["scene_entry"],
             scr_bytes=vol2_scripts[VIOLET_SCR],
             ent_bytes=vol2_entities[VIOLET_ENT],
             player_start=(56, 67),
@@ -1652,11 +1706,11 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             initial_flags={0x3E2D: 1, 0x3F65: 1},
         ),
         dict(
-            scene_id="S3-05C",
+            scene_id="S3-05E",
             name="Azalea Town: Neo Plasma x Rocket Handoff",
             zone_id=1038,
             script_id=AZALEA_SCR,
-            entry_num=exp_summary["s3_05c_azalea_handoff"]["scene_entry"],
+            entry_num=exp_summary["s3_05e_azalea_handoff"]["scene_entry"],
             scr_bytes=vol2_scripts[AZALEA_SCR],
             ent_bytes=vol2_entities[AZALEA_ENT],
             player_start=(75, 47),
@@ -1718,7 +1772,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             parent_actor_uid=BURNED_TOWER_N_UID,
         ),
         dict(
-            scene_id="S3-05A-ST",
+            scene_id="S3-05D",
             name="Sprout Tower 3F: Silver Clash #1",
             zone_id=1109,
             script_id=1501,
@@ -1730,11 +1784,11 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             active_actor_uids={6},
         ),
         dict(
-            scene_id="S3-05A",
-            name="Ilex Forest: Celebi Startle & Silver Ambush",
+            scene_id="S3-05F",
+            name="Ilex Forest: Celebi & Silver",
             zone_id=1120,
             script_id=ILEX_FOREST_SCR,
-            entry_num=s305a_entry,
+            entry_num=spotted_entry,
             scr_bytes=vol2_scripts[ILEX_FOREST_SCR],
             ent_bytes=vol2_entities[ILEX_FOREST_ENT],
             player_start=(46, 92),
@@ -1768,7 +1822,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             initial_flags={**{f: 1 for f in range(0x3F62, 0x3F6A)}, 0x3E2E: 1, 0x3E32: 1},
         ),
         dict(
-            scene_id="S3-06A",
+            scene_id="S3-06D",
             name="Blackthorn City: Rocket Executive Proton",
             zone_id=1055,
             script_id=1393,
@@ -1793,7 +1847,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             target_stage=4,
         ),
         dict(
-            scene_id="S3-08",
+            scene_id="S3-09",
             name="Ilex Forest Shrine: Return #1 Departure",
             zone_id=1120,
             script_id=ILEX_FOREST_SCR,
@@ -1806,7 +1860,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             target_stage=4,
         ),
         dict(
-            scene_id="S3-09",
+            scene_id="S3-10",
             name="Ilex Forest Shrine: Twist #2 & Return #2",
             zone_id=1120,
             script_id=ILEX_FOREST_SCR,
@@ -1833,7 +1887,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             playing_hilbert=1,
         ),
         dict(
-            scene_id="S3-08-H",
+            scene_id="S3-09-H",
             name="Ilex Forest Shrine: Return #1 Departure (Hilbert POV)",
             zone_id=1120,
             script_id=ILEX_FOREST_SCR,
@@ -1847,7 +1901,7 @@ def run_vol3_scene_audit() -> list[SceneAuditReport]:
             playing_hilbert=1,
         ),
         dict(
-            scene_id="S3-09-H",
+            scene_id="S3-10-H",
             name="Ilex Forest Shrine: Twist #2 & Return #2 (Hilbert POV)",
             zone_id=1120,
             script_id=ILEX_FOREST_SCR,

@@ -1,0 +1,40 @@
+{
+  "scene_id": "S3-05D",
+  "title": "Sprout Tower 3F: Silver Clash #1",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1109,
+  "scene_mode": "new",
+  "summary": "Sprout Tower 3F (z=1109). Silver waits above the Sages and battles Rosa (Silver Clash #1, tr=1083, Cap 39) around Gym #4 Falkner.",
+  "director_plan": {
+    "backdrop_summary": "Sprout Tower 3F (z=1109).",
+    "actors": {
+      "rosa": {
+        "zone": 1109
+      },
+      "silver": {
+        "zone": 1109
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "SILVER_SPROUT_PRE_TEXT",
+      "speaker": "silver",
+      "text": "Silver: So you're the Trainer\nfrom Unova snooping around Johto.[SCROLL]These sages waste their breath on[SCROLL]trust and gentleness. Weak.[PAGE]My father taught me one rule:\nonly raw strength lasts.[SCROLL]Let's see how fast your soft[SCROLL]little team breaks."
+    },
+    {
+      "kind": "dialogue",
+      "key": "SILVER_SPROUT_POST_TEXT",
+      "speaker": "silver",
+      "text": "Silver: ...Tch. Lucky break.\nDon't let one win go to your head.[PAGE]Father has bigger plans for Johto\nthan this wooden tower. Stay out[SCROLL]of my way next time."
+    }
+  ],
+  "exits": [
+    {
+      "after": "SILVER_SPROUT_POST_TEXT",
+      "how": "Silver storms down the tower stairs."
+    }
+  ]
+}

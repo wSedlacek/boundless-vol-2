@@ -1,0 +1,79 @@
+{
+  "scene_id": "S3-05F",
+  "title": "Kurt's House & Ilex Forest: Celebi & Silver",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1120,
+  "scene_mode": "new",
+  "summary": "Kurt's House (z=1118) has the Ilex Shrine lore, around Gym #5 Bugsy (Cap 44). In Ilex Forest (z=1120) Celebi flashes out in green light. Silver sees it, battles Rosa for the Pokédex that woke it (tr=1225, Cap 44), loses, and runs to tell Giovanni.",
+  "director_plan": {
+    "backdrop_summary": "Kurt's House (z=1118), Azalea Town (z=1038), and Ilex Forest (z=1120).",
+    "actors": {
+      "rosa": {
+        "zone": 1120
+      },
+      "silver": {
+        "zone": 1120
+      },
+      "kurt": {
+        "zone": 1118
+      },
+      "celebi": {
+        "zone": 1120
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "KURT_ACT3_LORE_TEXT",
+      "speaker": "kurt",
+      "text": "Kurt: Oof... Easy on my back.\nThose black-suited Rockets came[SCROLL]prowling around Azalea again.[PAGE]I threw my back out chasing them\noff, so thank you for running[SCROLL]those scouts off our road![PAGE]A green-haired traveler stopped by\nearlier asking about Ilex Forest,[SCROLL]too. Are you headed west next?[PAGE]Keep an eye on the old shrine\nalong the main path. It honors the[SCROLL]Voice of the Forest.[PAGE]Old Azalea lore says it watches\nover the paths of time itself,[SCROLL]and lately it's been humming."
+    },
+    {
+      "kind": "dialogue",
+      "key": "KURT_ACT3_REPEAT_TEXT",
+      "speaker": "kurt",
+      "text": "Kurt: My back's on the mend.\nWatch out for Rocket scouts west[SCROLL]of town, and check Ilex's shrine."
+    },
+    {
+      "kind": "dialogue",
+      "key": "AZALEA_PATROL_NPC_TEXT",
+      "speaker": "townsfolk",
+      "text": "Team Rocket Grunts have been\nsniffing around Slowpoke Well and[SCROLL]the gate into Ilex Forest.[PAGE]Poor Kurt threw out his back\ntrying to run them off alone.[SCROLL]Check on him at his house!"
+    },
+    {
+      "kind": "narration",
+      "key": "ILEX_SPOTTED_CELEBI_NARRATE_TEXT",
+      "text": "The scratched Pokédex in your bag\nhums sharply by the timber shrine![PAGE]Green light bursts from the eaves\nas a tiny winged Pokémon darts[SCROLL]into the trees and vanishes![PAGE]For one second, snow hangs in the\nair where it had been."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SPOTTED_SILVER_SPOT_TEXT",
+      "speaker": "silver",
+      "text": "Silver: ...! That green light...\nIt came straight out of the shrine[SCROLL]when your Dex hummed.[PAGE]So the old man in Azalea wasn't\ntalking nonsense, and you've been[SCROLL]carrying the thing that wakes it[SCROLL]up![PAGE]Hand over that Pokédex. Father's\nbeen after that shrine all year,[SCROLL]and he's going to have it because[SCROLL]of me."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SPOTTED_SILVER_POST_TEXT",
+      "speaker": "silver",
+      "text": "Silver: No! I had you! One more\nturn and that Pokédex was mine![PAGE]Fine, hang on to it. I saw what\nthat shrine does, and Father needs[SCROLL]to hear it from me before some[SCROLL]Grunt tells him first."
+    }
+  ],
+  "exits": [
+    {
+      "after": "ILEX_SPOTTED_SILVER_POST_TEXT",
+      "how": "Silver runs off through the forest."
+    }
+  ],
+  "stays": [
+    {
+      "line": "KURT_ACT3_LORE_TEXT",
+      "why": "This is his house, and his back hurts."
+    },
+    {
+      "line": "AZALEA_PATROL_NPC_TEXT",
+      "why": "Lives in Azalea Town."
+    }
+  ]
+}

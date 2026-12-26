@@ -1,13 +1,13 @@
 {
   "scene_id": "S3-07",
-  "title": "Dragon's Den Cavern: Hilbert Reunion & Vault #1",
+  "title": "Dragon's Den Cavern: Hilbert Found",
   "act": "act3",
   "era": "bw2",
   "zone_id": 1182,
   "scene_mode": "new",
-  "summary": "Dragon's Den Cavern Shrine deck (z=1182). Rosa finds Hilbert at the Dragon Shrine; N catches up after two years across two regions. Hilbert disappears from the map as he joins Rosa's party (enabling SELECT switching between Rosa and Hilbert across all subsequent scenes) and Vault #1 unlocks into the PC.",
+  "summary": "Dragon's Den Cavern Shrine deck (z=1182). Rosa finds Hilbert, and N catches up with him after two years. Hilbert's own boxes hold only his own Pokémon. His old Pokédex flickers to Rosa's name, one of her Pokémon cries through its speaker, and snow hangs in midair. Celebi calls from Ilex Forest. N's dragon can carry two, so N and Hilbert leave without Rosa. Hilbert does not join the party here.",
   "director_plan": {
-    "backdrop_summary": "Dragon's Den Cavern Shrine deck (z=1182). Rosa meets Hilbert, N arrives after two years searching, Hilbert joins the party (enabling SELECT switching), and Vault #1 unlocks.",
+    "backdrop_summary": "Dragon's Den Cavern Shrine deck (z=1182). Rosa meets Hilbert, N arrives, the Pokédex answers for a moment, and N and Hilbert fly to Ilex.",
     "actors": {
       "rosa": {
         "x": 30,
@@ -28,18 +28,45 @@
       "kind": "dialogue",
       "key": "DRAGONS_DEN_N_ARRIVE_TEXT",
       "speaker": "n",
-      "text": "N: ...It really is you. Two years,\n[HILBERT].[PAGE]After my castle fell, I flew off\nthinking I could outrun everything[SCROLL]Ghetsis built me to be.[PAGE]It took months just to admit I\nleft you holding Unova's pieces.[SCROLL]I'm glad you're still standing."
+      "text": "N: [HILBERT]! It really is you.[PAGE]I've been practicing what to say\nfor two years, and now I can't[SCROLL]remember any of it.[PAGE]I left you alone with everything\nmy father and I had broken. I'm[SCROLL]sorry. I should have told you that[SCROLL]before I flew away."
     },
     {
       "kind": "dialogue",
       "key": "DRAGONS_DEN_N_PLAN_TEXT",
       "speaker": "n",
-      "text": "N: Juniper passed your scratched\nPokédex on to [ROSA]. Now both of[SCROLL]your journeys share the same knot.[PAGE]Ghetsis's overload at Giant Chasm\nsealed [ROSA]'s whole team behind[SCROLL]your name.[PAGE]Team Rocket and Colress tracked\nthat wave straight to Ilex Forest.[SCROLL]Colress says its shrine can carry[SCROLL]us back to stop Ghetsis in time.[PAGE]This time we go together, [ROSA]\nand [HILBERT]. I'll scout ahead[SCROLL]and meet you both at Ilex Shrine."
+      "text": "N: [ROSA] lost her Pokémon at\nGiant Chasm. They're locked away,[SCROLL]and the lock has your name on it.[PAGE]Colress thought your old Pokédex\nmight open for you. Will you try[SCROLL]it?"
     },
     {
       "kind": "narration",
-      "key": "DRAGONS_DEN_HILBERT_NOD_TEXT",
-      "text": "[HILBERT] joined your party!"
+      "key": "DRAGONS_DEN_BOXES_TEXT",
+      "text": "[HILBERT] checks his Storage\nSystem. Every Pokémon in it is one[SCROLL]he caught himself."
+    },
+    {
+      "kind": "narration",
+      "key": "DRAGONS_DEN_POKEDEX_TEXT",
+      "text": "He takes the scratched Pokédex\nnext. The name on the screen[SCROLL]flickers and turns into [ROSA]'s.[PAGE]Something cries out through the\nspeaker!"
+    },
+    {
+      "kind": "narration",
+      "key": "DRAGONS_DEN_SNOW_TEXT",
+      "text": "Snow hangs in the air above the\nDragon Shrine. None of it is[SCROLL]falling.[PAGE]Then it is gone, and the screen\nshows [HILBERT]'s name again."
+    },
+    {
+      "kind": "dialogue",
+      "key": "DRAGONS_DEN_N_HEARD_TEXT",
+      "speaker": "n",
+      "text": "N: I heard one of them, [ROSA]!\nIt was calling for you, and there[SCROLL]was wind all around it. I think[SCROLL]it's still snowing where they are."
+    },
+    {
+      "kind": "dialogue",
+      "key": "DRAGONS_DEN_N_CELEBI_TEXT",
+      "speaker": "n",
+      "text": "N: ...Wait. That's Celebi crying!\nI can hear it from here. There are[SCROLL]so many people around it in Ilex[SCROLL]Forest![PAGE]My friend can carry two of us.\n[ROSA], please come as soon as[SCROLL]your Pokémon have rested!"
+    },
+    {
+      "kind": "narration",
+      "key": "DRAGONS_DEN_LEAVE_TEXT",
+      "text": "[HILBERT] hands the Pokédex back\nto [ROSA] and runs after N."
     },
     {
       "kind": "narration",
@@ -70,6 +97,13 @@
       "kind": "narration",
       "key": "DRAGONS_DEN_ROSA_POST_TEXT",
       "text": "The Dragon Shrine stands calm\nbeneath a clear mountain sky."
+    }
+  ],
+  "exits": [
+    {
+      "after": "DRAGONS_DEN_LEAVE_TEXT",
+      "how": "N runs out of the Den, with Hilbert behind him.",
+      "who": "DRAGONS_DEN_N_CELEBI_TEXT"
     }
   ]
 }

@@ -219,7 +219,7 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     get vol2() {
       return story('guideMatrix');
     },
-    vol3: '26 Story Chapters + Post Game · Two journeys through Unova and one through Johto',
+    vol3: '27 Story Chapters + Post Game · Two journeys through Unova and one through Johto',
     n3ds: 'Wireless C-Gear LiveSync (Direct LAN TLS) into the Guide',
   },
   {
@@ -1095,7 +1095,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol3-journeys',
             blurb: 'Travel Unova two years later through Giant Chasm, then start fresh at Lv 5 for Johto.',
             details:
-              'After Ghetsis triggers the Pokédex Fracture and locks Rosa’s Act II team away until you return, begin Act III in Aspertia City with Grookey, Fennekin, or Popplio, cross Mainland-first Johto across 8 Gyms, reunite with Hilbert in Dragon’s Den, break the Ilex Forest Siege, and complete Return #1 and Return #2.',
+              'After Ghetsis triggers the Pokédex Fracture and locks Rosa’s Act II team away until you return, begin Act III in Aspertia City with Grookey, Fennekin, or Popplio, cross Mainland-first Johto across 8 Gyms, find Hilbert in Dragon’s Den, catch Ho-Oh, rescue him and N from Team Rocket in Kanto, and complete Return #1 and Return #2.',
           },
         ],
       },
@@ -1120,7 +1120,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             layer: 'vol3',
             category: 'vol3-reunion',
             blurb:
-              'Switch between Rosa and Hilbert via SELECT after Dragon’s Den, and travel across eras in post-game.',
+              'Switch between Rosa and Hilbert via SELECT once he joins at Kanto’s Power Plant, and travel across eras in post-game.',
             details:
               'After Return #2, reload as Hilbert in Nuvema Town with Celebi Time Travel unlocked to move freely between Act I Post Game (Alder Cap 75), Act II Post Game (Iris Cap 67), and Act III Post Game (Indigo Plateau Cap 86 and Red on Mt. Silver at Cap 95).',
           },
@@ -1131,7 +1131,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol3-reunion',
             blurb: 'Reunite your Act I, Act II, and Act III teams without losing a single Pokémon.',
             details:
-              'Reclaim Hilbert’s Act I party and PC Boxes in Dragon’s Den and Rosa’s Act II party and PC Boxes at Return #1 in Giant Chasm so every partner and Mega Stone from all three acts can challenge Post Game together.',
+              'Hilbert’s Act I and Johto teams join your PC Boxes when he meets Rosa at Kanto’s Power Plant. Recover Rosa’s Act II party and PC Boxes at Return #1 in Giant Chasm so every partner and Mega Stone from all three acts can challenge Post Game together.',
           },
         ],
       },

@@ -34,6 +34,8 @@ bool vol3_map_can_toggle(void);
 void vol3_enable_map_toggle(void);
 void vol3_toggle_time_map(void);
 void vol3_travel_to_era(GameSystem *gsys, u16 zone);
+void vol3_campaign_restore_act1_partner(GameData *gd);
+void vol3_campaign_swap_trainer(GameData *gd);
 bool vol3_prepare_partner(GameData *gd);
 void vol3_switch_trainer(GameSystem *gsys);
 void vol3_ensure_playing_character(GameSystem *gsys, bool want_hilbert);
@@ -50,6 +52,8 @@ bool vol3_remap_bw1_demo3d_if_needed(u16 *demoIdInOut);
  * allowlist and reactions); VOL3_NO_BB2_ZONE for places Black 2 lacks or leaves unused. Other zones map to themselves. */
 #define VOL3_NO_BB2_ZONE 0xFFFFu
 u32 vol3_bb2_equivalent_zone(u32 zoneId);
+#define VOL3_RAIL_NONE 0xFFFFFFFFu
+u32 vol3_bw1_rail_header(u16 zone, bool *flyByRail);
 /* The zone whose Black 2 3D battle background `zoneId` uses: the equivalent Black 2 zone when both
  * cartridges give the place the same battle background, else `zoneId` itself. */
 u16 vol3_bb2_battle_bg_zone(u16 zoneId);
@@ -68,6 +72,24 @@ bool vol3_campaign_prepare_continue(SaveControl *save);
 void vol3_campaign_check_final_save(GameSystem *gsys, GameData *gameData);
 void vol3_campaign_request_final_save(void);
 void vol3_campaign_request_bad_ending_erase(void);
+/* A joke outcome: the credits and THE END, then a plain reset. Nothing is saved. */
+void vol3_campaign_request_gag_ending(void);
+/* Losing to one of these ends the game that way, after its message in system bank 42. gag_endings.py adds them. */
+enum {
+    VOL3_LOSS_NONE = 0,
+    VOL3_LOSS_N = 4,
+    VOL3_LOSS_GHETSIS_CASTLE,
+    VOL3_LOSS_GHETSIS_CHASM,
+    VOL3_LOSS_GIOVANNI,
+    VOL3_LOSS_GHETSIS_RETURN,
+};
+void vol3_campaign_note_trainer_battle(const BattleSetup *setup);
+void vol3_campaign_override_trainer_bgm(u16 trainerId, u16 *bgm, u16 *winBgm);
+u32 vol3_campaign_boss_loss_message(void);
+u32 vol3_campaign_credits_speed(void);
+GameEvent *vol3_campaign_create_boss_loss_ending(GameSystem *gsys);
+/* The credits, then THE END. Every act ends with it. The field must be closed. START skips the credits. */
+GameEvent *vol3_campaign_create_credits_event(GameSystem *gsys);
 void vol3_campaign_red_defeated(void);
 /* Midnight clears the visible era's daily flags. This clears the other era's. */
 void vol3_campaign_reset_other_daily(EventWork *live);

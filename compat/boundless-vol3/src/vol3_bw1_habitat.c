@@ -16,6 +16,7 @@
 #define VOL3_HABITAT_MAX_PLACES 64
 #define VOL3_HABITAT_MAX_ZONES  256
 #define VOL3_HABITAT_NO_FILE    0xFFu
+#define VOL3_ZONE_BELL_TOWER_ROOF 1216u
 
 _Static_assert(VOL3_BW1_HABITAT_FLAG + VOL3_HABITAT_MAX_PLACES <= VOL3_BW1_NUZLOCKE_FLAG &&
                    VOL3_BW1_NUZLOCKE_FLAG + VOL3_HABITAT_MAX_PLACES <= VOL3_BW1_FLAG_COUNT,
@@ -160,6 +161,11 @@ void vol3_habitat_on_zone_enter(GameData *gameData, u16 zone)
 
 bool vol3_bw1_nuzlocke_area_flag(u16 zone, u16 *outFlag)
 {
+    /* The story can't continue without Ho-Oh, so it doesn't use up the Bell Tower's encounter. */
+    if (zone == VOL3_ZONE_BELL_TOWER_ROOF && vol3_save_get_act3_chapter() == VOL3_ACT3_CH_KIDNAPPED) {
+        *outFlag = 0u;
+        return true;
+    }
     if (!VOL3_IS_BW1_ZONE(zone)) {
         return false;
     }

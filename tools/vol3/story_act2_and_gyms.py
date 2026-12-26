@@ -9,7 +9,7 @@ Applies 43 surgical, ROM-verified dialogue patches across:
        Old Plasma, Zinzolin's escape, Sewaddle return, N's accountability to Hugh).
      - `S2-03B` Opelucid City — Freeze (`txt=139[55,59]`; Champion Iris stepping up).
      - `S2-03C` Plasma Frigate — Colress's Lab (`txt=356[9]`, `txt=365[19]`; unread
-       safety report & N's "Measure that" turning point).
+       safety report & N's question about the screaming Pokémon).
   2. Act I (BW1) — All 8 Gym Leaders (`bw1_texts`, `a/0/0/3`):
      - Striaton Trio (`txt=12[17,18,19]`), Lenora (`txt=24[1]`), Burgh (`txt=34[1]`),
        Elesa (`txt=68[1]`), Clay (`txt=102[1]`), Skyla (`txt=113[1]`),

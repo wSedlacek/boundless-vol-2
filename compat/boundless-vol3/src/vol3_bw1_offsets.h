@@ -84,6 +84,7 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 #define VOL3_JOHTO_PLACES 3u
 #define VOL3_BW1_AREA_FILE_BASE     1247u
 #define VOL3_BW1_WORK_BADGE_DATE    0x41E8u /* 8 works: packed (year << 9 | month << 5 | day) per Act I badge */
+#define VOL3_BW1_WORK_CHARGESTONE   0x409Bu /* 1 once the Shadow Triad's Chargestone Cave scene is over */
 #define VOL3_BW1_WORK_IDEOLOGY      0x41F0u /* Act I Truth(1)/Ideals(2)/Negated(3) choice */
 
 /* Virtual Vol. III story work IDs intercepted cleanly in EventWork / script_command_vm.c. */
@@ -94,14 +95,20 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 #define VOL3_WORK_DRAGON_PARADOX    0x51F4u /* R: 1 when Order 2 Act II dragon contradicts Act I pick */
 #define VOL3_WORK_BW1_IDEOLOGY      0x51F5u /* R: Act I original dragon pick (1=Truth, 2=Ideals, 0=unset) */
 
+#define VOL3_WORK_ACT3_CHAPTER      0x51F6u /* R/W: Vol3Act3Chapter (0..9) */
+
 #define VOL3_STORY_ACT_ACT3_FOOTING        1u
-#define VOL3_STORY_ACT_HILBERT_REUNITED    2u
 #define VOL3_STORY_ACT_RETURN1_GIANT_CHASM 3u
 #define VOL3_STORY_ACT_RETURN2_ACCUMULA    4u
 #define VOL3_STORY_ACT_TRUE_ENDING         5u
 #define VOL3_STORY_ACT_BAD_ENDING_ERASE    6u
 #define VOL3_STORY_ACT_CHASM_DRAGON_SURGE  7u
 #define VOL3_STORY_ACT_CHASM_CELEBI_LEAF   8u
+#define VOL3_STORY_ACT_ESCAPE_BEGIN        9u
+#define VOL3_STORY_ACT_ESCAPE_JOIN         10u
+#define VOL3_STORY_ACT_GAG_ENDING          11u
+#define VOL3_STORY_ACT_WALK_THROUGH        12u /* use the map entrance the player stands on or faces */
+#define VOL3_STORY_ACT_STEP_ASHORE        13u /* on foot from the next map load, so not mid-surf indoors */
 
 #define VOL3_BW1_HILBERT_FRONT_SPRITE_SLOT (VOL3_BW1_FRONT_SPRITE_BASE + 7u)
 

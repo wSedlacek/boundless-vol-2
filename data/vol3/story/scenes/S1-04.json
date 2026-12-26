@@ -7,8 +7,8 @@
   "vol3_zone_id": 1387,
   "scene_mode": "modify",
   "modification_plan": {
-    "narrative_purpose": "Plant a subtle familiarity beat inside N's existing Mistralton City dialogue (txt[27]) that pays off after Return #2.",
-    "scope": "single_line_patch",
+    "narrative_purpose": "Before Mistralton, let the Shadow Triad's grab in Chargestone Cave knock Hilbert's Pokédex out of his hands in front of N, which leaves the corner scratch Bianca mentions in S2-01 and N recognizes in S3-03. Plant a subtle familiarity beat inside N's existing Mistralton City dialogue (txt[27]) that pays off after Return #2. Add one optional NPC by Chargestone Cave: Colress, still a stranger, who met N and wants to hear Pokémon too.",
+    "scope": "targeted_beat",
     "anchor_description": "In-place replacement of txt[27] in a/0/0/3[112] (called by ActorMsg at 0x00FD in BW1 scr=214 right after N's canonical pace/turn following txt[26] and directly before vanilla txt[28]).",
     "preserved_elements": [
       "N's entire Mistralton conversation about Pokémon never telling lies, Hilbert's Nuvema Town background, and Ghetsis's Light/Dark Stone search (txt[21..26])",
@@ -22,6 +22,11 @@
   },
   "beats": [
     {
+      "kind": "narration",
+      "key": "BW1_CHARGESTONE_POKEDEX_TEXT",
+      "text": "Your Pokédex clatters onto the\nrock. One corner is scratched."
+    },
+    {
       "kind": "dialogue",
       "speaker": "n",
       "actor_uid": 13,
@@ -29,11 +34,23 @@
       "target_msg_id": 27,
       "text": "My vision is to change the world\nwithout force. Force only makes[SCROLL]people resist, and innocent[SCROLL]Pokémon pay the price.[PAGE]Still... standing across from you\nfeels strangely familiar. As if a[SCROLL]bond like yours already tested my[SCROLL]formula once before.[PAGE]You understand. Pokémon are not\njust tools for people to use![PAGE]",
       "key": "BW1_MISTRALTON_N_FORESHADOW"
+    },
+    {
+      "kind": "dialogue",
+      "speaker": "colress",
+      "key": "BW1_MISTRALTON_COLRESS_TEXT",
+      "text": "Colress: Excuse me! Did a young\nman with long green hair come out[SCROLL]of the cave after you?[PAGE]I met him in there. He told me he\ncan hear what Pokémon are saying![PAGE]I said, “You can hear them?\nReally? What does it sound like?[SCROLL]No, wait, let me get my notebook!\"[PAGE]It was at the bottom of my bag,\nand when I looked up, he'd gone."
     }
   ],
   "character_updates": {
     "n": "Admits that separating caring Trainers from their Pokémon breaks his heart a little, and notes that standing across from Hilbert feels strangely familiar before leaving to awaken the legendary dragon.",
     "hilbert": "Hears N out outside Mistralton Gym before continuing toward Twist Mountain."
   },
-  "summary": "Existing Mistralton City encounter outside Mistralton Gym; single surgical dialogue update at txt[27] where N remarks that standing across from Hilbert feels strangely familiar."
+  "summary": "Existing Mistralton City encounter outside Mistralton Gym; single surgical dialogue update at txt[27] where N remarks that standing across from Hilbert feels strangely familiar. Colress stands by the mouth of Chargestone Cave looking for the young man he met inside. Just before it, in Chargestone Cave, the Shadow Triad drop Hilbert in front of N and his Pokédex gets its corner scratch.",
+  "stays": [
+    {
+      "line": "BW1_MISTRALTON_COLRESS_TEXT",
+      "why": "He is taking readings at the cave mouth until Act I ends."
+    }
+  ]
 }

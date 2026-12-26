@@ -125,7 +125,7 @@
         ],
         "city": "Nimbasa City",
         "theme_link": "Spotting Hugh's tunnel-vision anger before it consumes him.",
-        "protagonist_impact": "Gently reminds Rosa that fighting for someone you love outlasts fighting against someone you hate.",
+        "protagonist_impact": "Asks Rosa to keep Hugh from losing sight of his little sister while he hunts Team Plasma.",
         "payoff": "Foreshadows Hugh making peace with N and Old Plasma after the crisis."
       },
       {
@@ -134,7 +134,7 @@
           "Clay"
         ],
         "city": "Driftveil City",
-        "theme_link": "Grumbling over letting Rood's reformed Old Plasma shelter in his town ('I don't trust speeches, I trust what I see').",
+        "theme_link": "Grumbling over letting Rood's reformed Old Plasma shelter in his town until he sees how hard they work.",
         "protagonist_impact": "Watching Rosa and Old Plasma stand together convinces Clay giving repentant people a second chance was right.",
         "payoff": "Backs Rood's evacuation and Unova's rebuilding."
       },
@@ -154,7 +154,7 @@
           "Drayden"
         ],
         "city": "Opelucid City",
-        "theme_link": "Passing the torch as Champion Iris steps in front of him during the freeze ('I'm the Champion now. You get them out. I'll hold the ship.').",
+        "theme_link": "Passing the torch as Champion Iris steps in front of him during the freeze and holds off the ship while he evacuates the city.",
         "protagonist_impact": "Sees Hilbert's quiet legacy carried forward in both Iris and Rosa, entrusting Rosa with stopping Ghetsis.",
         "payoff": "Stands proudly beside Iris through Unova's defense."
       },
@@ -285,7 +285,7 @@
         "occupation_phase": "phase3_full_occupation",
         "theme_link": "Hardened Blackthorn into a strict prove-yourself stronghold while Team Rocket marches through her mountain terraces trying to breach Dragon's Den.",
         "protagonist_impact": "Defeating Rocket patrols mid-city and beating Clair with a trust-built team humbles Clair into opening Dragon's Den and restoring Waterfall and Dive.",
-        "payoff": "Unlocks Dragon's Den Hilbert reunion + Vault #1 restoration, arming Rosa to break Giovanni & Silver's siege at Ilex Forest Shrine (S3-08A)."
+        "payoff": "Opens Dragon's Den, where Rosa finds Hilbert (S3-07). He leaves for Ilex Forest without joining her, so no vault opens until the Kanto Power Plant (S3-08J)."
       }
     ]
   },
@@ -317,7 +317,7 @@
         "text_bank": 12,
         "msg_id": 18,
         "trailing_page": true,
-        "text": "Well played. Truly.[PAGE]Chili swings too wild and Cilan\nfusses over garnishes, while you[SCROLL]kept every move crisp and clean.[PAGE]Good service takes all three of\nus. Please take this Trio Badge.[PAGE]"
+        "text": "That was very well played.[PAGE]Chili swings too wild and Cilan\nfusses over garnishes, while you[SCROLL]kept every move crisp and clean.[PAGE]Good service takes all three of\nus. Please take this Trio Badge.[PAGE]"
       },
       {
         "key": "BW1_G1_striaton_cilan",
@@ -373,7 +373,7 @@
         "text_bank": 68,
         "msg_id": 1,
         "trailing_page": true,
-        "text": "My, oh my... What a showstopper![PAGE]Runways run on bright lights and\ngood angles, sure. Standing with[SCROLL]Bianca out there? Different story.[PAGE]A spotlight only works when it\nshows something real.[SCROLL]You earned this Bolt Badge![PAGE]"
+        "text": "My, oh my... What a showstopper![PAGE]I know how to look confident on a\nrunway. Standing up to Bianca's[SCROLL]father took more nerve than that![PAGE]You and your Pokémon were dazzling\nout there. You earned this Bolt[SCROLL]Badge![PAGE]"
       },
       {
         "key": "BW1_G5_driftveil_clay",
@@ -387,7 +387,7 @@
         "text_bank": 102,
         "msg_id": 1,
         "trailing_page": true,
-        "text": "Mrrrmph. Still hate losin'![PAGE]Folks round Unova sure love big\nspeeches lately. Me? I look at[SCROLL]calluses.[PAGE]You showed up at Cold Storage and\ngot the job done. Actions beat[SCROLL]talk. Here, take yer Badge![PAGE]"
+        "text": "Mrrrmph. Still hate losin'![PAGE]Folks round Unova sure love big\nspeeches lately, and I'm plumb[SCROLL]tired of 'em.[PAGE]You showed up at Cold Storage and\ngot the job done without a fuss.[SCROLL]Here, take yer Badge![PAGE]"
       },
       {
         "key": "BW1_G6_mistralton_skyla",
@@ -401,7 +401,7 @@
         "text_bank": 113,
         "msg_id": 1,
         "trailing_page": true,
-        "text": "Woo-hoo! What a rush![PAGE]Flying solo up past the clouds is\na blast, sure. Climbing Celestial[SCROLL]Tower with you hit different.[PAGE]Reminds a pilot why you always\ncheck on the town below.[SCROLL]This Jet Badge is all yours![PAGE]"
+        "text": "Woo-hoo! What a rush![PAGE]I love flying solo up past the\nclouds, but I'm still thinking[SCROLL]about our climb up Celestial[SCROLL]Tower![PAGE]I need to check on the folks down\nbelow more often. This Jet Badge[SCROLL]is all yours![PAGE]"
       },
       {
         "key": "BW1_G7_icirrus_brycen",
@@ -415,7 +415,7 @@
         "text_bank": 119,
         "msg_id": 1,
         "trailing_page": true,
-        "text": "Stout heart. Good form.[PAGE]After my injury, I shut myself up\nin this cold hall.[PAGE]Facing a Trainer who refuses to\nflinch reminds me why we step[SCROLL]back in. Take the Freeze Badge.[PAGE]"
+        "text": "You kept a stout heart to the end.[PAGE]After my injury, I shut myself up\nin this cold hall.[PAGE]Facing a Trainer who refuses to\nflinch reminds me why we step[SCROLL]back in. Take the Freeze Badge.[PAGE]"
       },
       {
         "key": "BW1_G8_opelucid_drayden",
@@ -429,7 +429,7 @@
         "text_bank": 126,
         "msg_id": 9,
         "trailing_page": true,
-        "text": "Well fought. Truly.[PAGE]For decades I have kept Opelucid's\nold legends locked in my head.[PAGE]Watching you battle gives me fresh\nhope for the generation rising[SCROLL]beside Iris.[SCROLL]Accept this Legend Badge.[PAGE]"
+        "text": "You fought superbly.[PAGE]For decades I have kept Opelucid's\nold legends locked in my head.[PAGE]Watching you battle gives me fresh\nhope for the generation rising[SCROLL]beside Iris.[SCROLL]Accept this Legend Badge.[PAGE]"
       }
     ],
     "bw2_gyms": [
@@ -487,7 +487,7 @@
         "text_bank": 73,
         "msg_id": 1,
         "trailing_page": true,
-        "text": "Well... You swept me right off\nmy heels![PAGE]I saw your friend outside. He's\nburning hot over Team Plasma.[PAGE]Just remember: fighting for\nsomeone you love always outlasts[SCROLL]fighting just to get even.[SCROLL]Keep that spark! Take this Badge![PAGE]"
+        "text": "Well... You swept me right off my\nheels![PAGE]I saw your friend outside. He's\nburning hot over Team Plasma.[PAGE]He told me it's all for his little\nsister. Don't let him lose sight[SCROLL]of her, okay?[PAGE]Keep that spark! Take this Badge![PAGE]"
       },
       {
         "key": "BW2_G5_driftveil_clay",
@@ -501,7 +501,7 @@
         "text_bank": 108,
         "msg_id": 1,
         "trailing_page": true,
-        "text": "Phew! Ya pack a wallop, kid![PAGE]Half Driftveil grumbled when I\nlet Rood's crew set up house up[SCROLL]on the hill.[PAGE]I don't buy apologies. I buy\nresults. Watchin' you hear 'em[SCROLL]out tells me I called it right.[SCROLL]Take this Badge![PAGE]"
+        "text": "Phew! Ya pack a wallop, kid![PAGE]Half Driftveil grumbled when I let\nRood's crew set up house up on the[SCROLL]hill.[PAGE]I told 'em to earn their keep, and\nthey've been workin' ever since.[SCROLL]Watchin' you hear 'em out tells me[SCROLL]I called it right.[PAGE]Take this Badge![PAGE]"
       },
       {
         "key": "BW2_G6_mistralton_skyla",
@@ -699,7 +699,7 @@
         "text_bank": 784,
         "msg_id": 1,
         "trailing_page": true,
-        "text": "Falkner: ...For pity's sake! My\ndad's birds... beaten clean.[PAGE]Your Pokémon flew loose because\nthey trust you. I've been holding[SCROLL]mine too tight. Take this Badge![PAGE]"
+        "text": "Falkner: ...For pity's sake! My\ndad's birds... beaten clean.[PAGE]I've drilled them so hard, they\nwait for my signal on every[SCROLL]wingbeat. I should let them enjoy[SCROLL]flying again. Take this Badge![PAGE]"
       },
       {
         "key": "JOHTO_G4_violet_falkner_post",
@@ -867,7 +867,7 @@
         "text_bank": 845,
         "msg_id": 3,
         "trailing_page": true,
-        "text": "Clair: ...Hmph. You broke through\nRocket's patrols and beat me fair.[PAGE]Take the Rising Badge. Dragon's\nDen behind the Gym is open to you.[PAGE]Another Trainer from Unova went\ndown to the shrine earlier.[SCROLL]Go find him. Blackthorn will hold.[PAGE]"
+        "text": "Clair: ...Hmph. You broke through\nRocket's patrols and beat me fair.[PAGE]Take the Rising Badge. Dragon's\nDen behind the Gym is open to you.[PAGE]Another Trainer from Unova went\ndown to the shrine earlier. Well?[SCROLL]Hurry up and find him! We can look[SCROLL]after Blackthorn.[PAGE]"
       },
       {
         "key": "JOHTO_G8_blackthorn_clair_post",

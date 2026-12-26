@@ -916,7 +916,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             "act": "Act III",
             "title": "Eastern Unova Prologue, Johto & Convergence",
             "when": "After Giant Chasm (Cap 57)",
-            "detail": "Begin fresh at Lv 5 (Grookey, Fennekin, or Popplio) through the Eastern Unova Prologue (Cap 18: Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Cap 24 -> 59), reuniting with Hilbert (unlocking SELECT switching and Hilbert's earlier team) and clearing Ilex Siege and Return #1/#2 into Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red on Mt. Silver at Cap 95).",
+            "detail": "Begin fresh at Lv 5 (Grookey, Fennekin, or Popplio) through the Eastern Unova Prologue (Cap 18: Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Cap 24 -> 59), then the Ilex Siege, Ho-Oh and Kanto, where Hilbert joins for good (SELECT switching and his boxes), and Return #1/#2 into Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red on Mt. Silver at Cap 95).",
         },
     ]
 
@@ -986,7 +986,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
                     for s in act3_lc.get("stages", [])
                 ],
                 "postgameCaps": dict(act3_lc["postgame_caps"]),
-                "highlight": "Eastern Unova Prologue (Lv 5 -> Cap 18: Bianca, Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Morty 24 -> Chuck 29 -> Jasmine 34 -> Falkner 39 -> Bugsy 44 -> Whitney 49 -> Pryce 54 -> Clair 59), reuniting with Hilbert (SELECT switching and Hilbert's earlier team), clearing Ilex Siege and Return #1/#2, completing 1,025/1,025 Gen 1-9 obtainability, and unlocking Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red atop Mt. Silver at Cap 95).",
+                "highlight": "Eastern Unova Prologue (Lv 5 -> Cap 18: Bianca, Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Morty 24 -> Chuck 29 -> Jasmine 34 -> Falkner 39 -> Bugsy 44 -> Whitney 49 -> Pryce 54 -> Clair 59), then the Ilex Siege, catching Ho-Oh, crossing to Kanto (Hilbert joins at the Power Plant with SELECT switching, his Act I team, Bag and Mega Stones), Silph Co., Return #1 (Rosa's Act II team comes back) and Return #2, completing 1,025/1,025 Gen 1-9 obtainability, and unlocking Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red atop Mt. Silver at Cap 95).",
             },
         ],
         "milestones": story_milestones,
@@ -1102,6 +1102,7 @@ def _sync_act3_parties_from_rom() -> int:
     spec = load_johto_option_a_spec()
     touched: set[int] = set()
     meta_fallback: dict[int, dict[str, str]] = {}
+    reused: set[int] = set()
     for g in spec["gym_leaders"]:
         touched.add(int(g["id"]))
         meta_fallback[int(g["id"])] = {"tr": str(g["name"]), "md": "Normal", "f": "SINGLE"}
@@ -1118,7 +1119,10 @@ def _sync_act3_parties_from_rom() -> int:
             meta_fallback[ctid] = {"tr": str(r["name"]), "md": "Challenge", "f": "SINGLE"}
     for s in spec.get("story_bosses", []):
         touched.add(int(s["id"]))
-        meta_fallback[int(s["id"])] = {"tr": str(s["name"]), "md": "Normal", "f": "SINGLE"}
+        meta_fallback[int(s["id"])] = {
+            "tr": str(s["name"]), "md": "Normal", "f": str(s["battle_format"]).upper()}
+        if s.get("reuses_retired_slot"):
+            reused.add(int(s["id"]))
         if s.get("challenge_party_id"):
             ctid = int(s["challenge_party_id"])
             touched.add(ctid)
@@ -1162,6 +1166,9 @@ def _sync_act3_parties_from_rom() -> int:
         if tid >= len(trd) or len(trd[tid]) < 4:
             continue
         existing_meta = None
+        if tid in reused:  # The exported rows still describe the trainer who had this ID before.
+            for s in range(6):
+                records.pop(f"{tid}:{s}", None)
         for s in range(6):
             if f"{tid}:{s}" in records:
                 existing_meta = records[f"{tid}:{s}"]

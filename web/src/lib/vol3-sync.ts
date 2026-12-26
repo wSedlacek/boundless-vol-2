@@ -108,18 +108,46 @@ const ACT3_GYM_META: Readonly<
 const ACT3_STORY_BOSS_META: Readonly<
   Record<number, { readonly anchorId: string; readonly canonicalSlug?: string; readonly storyFlag: number }>
 > = {
-  1330: { anchorId: 'v3-a3-boss-pinwheel-plasma', storyFlag: 0x3e_48 },
+  1220: { anchorId: 'v3-a3-boss-pinwheel-plasma', storyFlag: 0x3e_48 },
   1083: { anchorId: 'v3-a3-boss-silver-1', canonicalSlug: 'silver-1', storyFlag: 0x3e_30 },
-  1331: { anchorId: 'v3-a3-boss-azalea-plasma', storyFlag: 0x3e_50 },
+  1222: { anchorId: 'v3-a3-boss-azalea-plasma', storyFlag: 0x3e_50 },
+  1225: { anchorId: 'v3-a3-boss-silver-ilex', storyFlag: 0x3e_32 },
   1245: { anchorId: 'v3-a3-boss-mahogany-rocket-1', storyFlag: 0x3e_35 },
   1246: { anchorId: 'v3-a3-boss-mahogany-rocket-2', storyFlag: 0x3e_36 },
-  1332: { anchorId: 'v3-a3-boss-icepath-plasma', storyFlag: 0x3e_54 },
+  1224: { anchorId: 'v3-a3-boss-icepath-plasma', storyFlag: 0x3e_54 },
   1205: { anchorId: 'v3-a3-boss-blackthorn-rocket', storyFlag: 0x3e_38 },
   1207: { anchorId: 'v3-a3-boss-proton', storyFlag: 0x3e_33 },
   1247: { anchorId: 'v3-a3-boss-ilex-sentry-1', storyFlag: 0x3e_3a },
   1248: { anchorId: 'v3-a3-boss-ilex-sentry-2', storyFlag: 0x3e_3b },
   1244: { anchorId: 'v3-a3-boss-silver-2', canonicalSlug: 'silver-2', storyFlag: 0x3e_3c },
   1249: { anchorId: 'v3-a3-boss-giovanni', storyFlag: 0x3e_3c },
+  // Chapter 10 bosses without a flag of their own use the first story flag set after the battle.
+  1214: { anchorId: 'v3-a3-boss-kimono-zuki', storyFlag: 0x3e_70 },
+  1215: { anchorId: 'v3-a3-boss-kimono-naoko', storyFlag: 0x3e_71 },
+  1216: { anchorId: 'v3-a3-boss-kimono-miki', storyFlag: 0x3e_72 },
+  1217: { anchorId: 'v3-a3-boss-kimono-sayo', storyFlag: 0x3e_73 },
+  1218: { anchorId: 'v3-a3-boss-kimono-kuni', storyFlag: 0x3e_74 },
+  1219: { anchorId: 'v3-a3-boss-roof-grunt', storyFlag: 0x3e_6f },
+  1168: { anchorId: 'v3-a3-boss-rt45-rocket', storyFlag: 0x3e_64 },
+  1169: { anchorId: 'v3-a3-boss-rt29-rocket', storyFlag: 0x3e_65 },
+  1170: { anchorId: 'v3-a3-boss-new-bark-triad', storyFlag: 0x3e_66 },
+  1171: { anchorId: 'v3-a3-boss-tohjo-rocket', storyFlag: 0x3e_67 },
+  1172: { anchorId: 'v3-a3-boss-gate-driver', storyFlag: 0x3e_68 },
+  1173: { anchorId: 'v3-a3-boss-plant-guard', storyFlag: 0x3e_69 },
+  1174: { anchorId: 'v3-a3-boss-cell-guard', storyFlag: 0x3e_6a },
+  1175: { anchorId: 'v3-a3-boss-plant-triad', storyFlag: 0x3e_6b },
+  1176: { anchorId: 'v3-a3-boss-plant-proton', storyFlag: 0x3e_6c },
+  1177: { anchorId: 'v3-a3-boss-silph-rocket', storyFlag: 0x3e_6c },
+  1178: { anchorId: 'v3-a3-boss-giovanni-today', storyFlag: 0x3e_6e },
+  1179: { anchorId: 'v3-a3-boss-giovanni-past', storyFlag: 0x3e_6e },
+  1109: { anchorId: 'v3-a3-boss-kanto-brock', storyFlag: 0x3e_77 },
+  1110: { anchorId: 'v3-a3-boss-kanto-misty', storyFlag: 0x3e_78 },
+  1111: { anchorId: 'v3-a3-boss-kanto-lt-surge', storyFlag: 0x3e_79 },
+  1112: { anchorId: 'v3-a3-boss-kanto-erika', storyFlag: 0x3e_7a },
+  1146: { anchorId: 'v3-a3-boss-kanto-janine', storyFlag: 0x3e_7b },
+  1147: { anchorId: 'v3-a3-boss-kanto-sabrina', storyFlag: 0x3e_7c },
+  1181: { anchorId: 'v3-a3-boss-kanto-blaine', storyFlag: 0x3e_7d },
+  1182: { anchorId: 'v3-a3-boss-kanto-blue', storyFlag: 0x3e_7e },
 };
 
 const ACT3_BOSS_ROWS: ReadonlyArray<readonly [tid: number, chalTid: number | undefined, name: string]> = [
@@ -140,9 +168,36 @@ const ACT3_BOSS_ROWS: ReadonlyArray<readonly [tid: number, chalTid: number | und
   [1247, undefined, 'Ilex Siege Rocket Sentry #1'],
   [1248, undefined, 'Ilex Siege Rocket Sentry #2'],
   [1249, 993, 'Team Rocket Boss Giovanni'],
-  [1330, undefined, 'Pinwheel Neo Plasma Straggler'],
-  [1331, undefined, 'Azalea Neo Plasma Defector'],
-  [1332, undefined, 'Ice Path Neo Plasma Veteran'],
+  [1220, undefined, 'Pinwheel Neo Plasma Straggler'],
+  [1222, undefined, 'Azalea Neo Plasma Defector'],
+  [1225, undefined, 'Silver (Ilex Forest)'],
+  [1224, undefined, 'Ice Path Neo Plasma Veteran'],
+  [1214, undefined, 'Kimono Girl Zuki'],
+  [1215, undefined, 'Kimono Girl Naoko'],
+  [1216, undefined, 'Kimono Girl Miki'],
+  [1217, undefined, 'Kimono Girl Sayo'],
+  [1218, undefined, 'Kimono Girl Kuni'],
+  [1219, undefined, 'Bell Tower Rocket Grunt'],
+  [1168, undefined, 'Route 45 Rocket Patrol'],
+  [1169, undefined, 'Route 29 Rocket Patrol'],
+  [1170, undefined, 'Shadow Triad (New Bark Town)'],
+  [1171, undefined, 'Tohjo Falls Rocket Grunt'],
+  [1172, undefined, 'Reception Gate Rocket Driver'],
+  [1173, undefined, 'Power Plant Rocket Guard'],
+  [1174, undefined, 'Power Plant Cell Guard'],
+  [1175, undefined, 'Shadow Triad (Power Plant)'],
+  [1176, undefined, 'Executive Proton (Power Plant)'],
+  [1177, undefined, 'Silph Co. Rocket Grunt'],
+  [1178, undefined, 'Giovanni (Silph Co., today)'],
+  [1179, undefined, 'Giovanni (Silph Co., three years ago)'],
+  [1109, undefined, 'Brock (Viridian Gym)'],
+  [1110, undefined, 'Misty (Viridian Gym)'],
+  [1111, undefined, 'Lt. Surge (Viridian Gym)'],
+  [1112, undefined, 'Erika (Viridian Gym)'],
+  [1146, undefined, 'Janine (Viridian Gym)'],
+  [1147, undefined, 'Sabrina (Viridian Gym)'],
+  [1181, undefined, 'Blaine (Viridian Gym)'],
+  [1182, undefined, 'Blue (Viridian Gym)'],
 ];
 
 export const ACT3_BOSS_ENTRIES: ReadonlyArray<Vol3Act3BossSyncEntry> = ACT3_BOSS_ROWS.map(([tid, chalTid, name]) => {
@@ -289,7 +344,7 @@ export const ACT1_MEGA_STONE_BY_ITEM_ID: Readonly<Record<number, readonly [strin
 
 /** Distinct Act III tracker keys not already counted in Vol. II TRK_TOTALS_INIT or ACT_ONE_KEYS. */
 export const ACT_THREE_EXTRA_KEYS: ReadonlyMap<string, TrackerCategoryKey> = new Map([
-  // 10 story-only Act III bosses (the 8 Johto Gyms + Silver #1/#2 already exist in Vol. II totals)
+  // 37 story-only Act III bosses (the 8 Johto Gyms + Silver #1/#2 already exist in Vol. II totals)
   ...ACT3_BOSS_ENTRIES.flatMap((entry) => (!entry.canonicalSlug ? ([[entry.trkKey, 'boss']] as const) : [])),
   // 5 Act III HM-restore StageReward pills
   ['v3a3hm:hm01', 'ki'],
@@ -297,13 +352,13 @@ export const ACT_THREE_EXTRA_KEYS: ReadonlyMap<string, TrackerCategoryKey> = new
   ['v3a3hm:hm03', 'ki'],
   ['v3a3hm:hm04', 'ki'],
   ['v3a3hm:hm05', 'ki'],
-  // 37 Act III chapter objectives (v3-a3-1..v3-a3-9)
-  ...[4, 4, 4, 4, 4, 4, 4, 3, 6].flatMap((count, idx) =>
+  // 42 Act III chapter objectives (v3-a3-1..v3-a3-10)
+  ...[4, 4, 4, 4, 4, 4, 4, 3, 5, 6].flatMap((count, idx) =>
     Array.from({ length: count }, (_, oi) => [`obj:v3-a3-${idx + 1}:${oi}`, 'obj'] as const),
   ),
 ]);
 
-/** Resolve any Act I (1344..1959) or Act III (933..1332) trainer ID to all matching tracker keys + metadata. */
+/** Resolve any Act I (1344..1959) or Act III (933..1249) trainer ID to all matching tracker keys + metadata. */
 export function resolveVol3TrainerSync(tid: number): {
   readonly keys: ReadonlyArray<readonly [string, string]>;
   readonly anchorId?: string;
@@ -438,7 +493,7 @@ export function evaluateVol3Progress(input: Vol3SyncInput): Array<[string, strin
   const hasJBadge = (bit: number): boolean => Boolean(jMask & (1 << bit)) || hasFlag(0x3f_62 + bit);
   const act3Active = Boolean(vol3) && (stage >= 3 || jMask !== 0 || hasFlag(0x3e_20) || hasFlag(0x3e_43));
 
-  // 1. Act III Bosses (20 bosses: 8 Johto Gyms + 2 Silvers + 10 Story/Rocket/Plasma)
+  // 1. Act III Bosses (38 bosses: 8 Johto Gyms + 2 Silvers + 28 story battles)
   for (const entry of ACT3_BOSS_ENTRIES) {
     const defeatedByWin = hasWin(entry.tid) || (entry.chalTid !== undefined && hasWin(entry.chalTid));
     const defeatedByBadge = entry.badgeBit !== undefined && hasJBadge(entry.badgeBit);
@@ -484,26 +539,36 @@ export function evaluateVol3Progress(input: Vol3SyncInput): Array<[string, strin
     add('v3a3hm:hm05', 'HM05 Waterfall & HM06 Dive Restored (Clair)');
   }
 
-  // 3. Act III Story Events (all 19 EventCards: ev:v3-a3-ev-*)
+  // 3. Act III Story Events (all 31 EventCards: ev:v3-a3-ev-*)
   const s301 = hasFlag(0x3e_20) || hasFlag(0x3e_43) || hasFlag(0x3e_47) || stage >= 4 || jMask !== 0;
   const s302b = hasFlag(0x3e_47) || hasFlag(0x3e_21) || hasFlag(0x3e_2c) || stage >= 4 || jMask !== 0;
   const s303 = hasFlag(0x3e_21) || hasFlag(0x3e_2c) || hasZone(1024, 1025, 1044, 1046) || stage >= 4 || jMask !== 0;
   const s304 = s303;
   const s305 = hasFlag(0x3e_22) || hasFlag(0x3e_2d) || hasJBadge(3) || stage >= 4;
-  const s304a = hasFlag(0x3e_4a) || hasJBadge(4) || stage >= 4;
-  const s304b = hasFlag(0x3e_4c) || hasJBadge(0) || stage >= 4;
-  const s305b = hasFlag(0x3e_4e) || hasFlag(0x3e_30) || hasJBadge(0) || stage >= 4;
-  const s305c = hasFlag(0x3e_50) || hasWin(1331) || hasJBadge(1) || stage >= 4;
-  const s305a = hasFlag(0x3e_32) || hasFlag(0x3e_31) || hasJBadge(2) || stage >= 4;
+  const s305a = hasFlag(0x3e_4a) || hasJBadge(4) || stage >= 4;
+  const s305b = hasFlag(0x3e_4c) || hasJBadge(0) || stage >= 4;
+  const s305c = hasFlag(0x3e_4e) || hasFlag(0x3e_30) || hasJBadge(0) || stage >= 4;
+  const s305e = hasFlag(0x3e_50) || hasWin(1222) || hasJBadge(1) || stage >= 4;
+  const s305f = hasFlag(0x3e_32) || hasFlag(0x3e_31) || hasJBadge(2) || stage >= 4;
   const s306 = hasFlag(0x3e_23) || hasFlag(0x3e_2e) || hasJBadge(6) || stage >= 4;
   const s306b = hasFlag(0x3e_52) || hasJBadge(6) || stage >= 4;
-  const s306c = hasFlag(0x3e_54) || hasWin(1332) || hasJBadge(7) || stage >= 4;
-  const s306a = hasFlag(0x3e_33) || hasWin(1207, 992) || stage >= 4;
+  const s306c = hasFlag(0x3e_54) || hasWin(1224) || hasJBadge(7) || stage >= 4;
+  const s306d = hasFlag(0x3e_33) || hasWin(1207, 992) || stage >= 4;
   const s307 = hasFlag(0x3e_24) || stage >= 4;
   const s308a = hasFlag(0x3e_3c) || hasWin(1249, 993) || stage >= 5;
-  const s308 = stage >= 5;
-  const s309 = stage >= 6;
+  const s309 = stage >= 5;
+  // Chapter 10 only runs forward, so each later flag also proves the scenes before it.
+  const train = hasFlag(0x3e_6e) || s309;
+  const silphDoor = hasFlag(0x3e_6d) || train;
+  const joined = hasFlag(0x3e_6b) || silphDoor;
+  const lightsOut = hasFlag(0x3e_69) || joined;
+  const shelter = hasFlag(0x3e_68) || lightsOut;
+  const tohjo = hasFlag(0x3e_67) || shelter;
+  const newBark = hasFlag(0x3e_66) || tohjo;
+  const wing = hasFlag(0x3e_75) || newBark;
+  const hoOh = newBark || (hasFlag(0x3e_6f) && caughtIds.has(250));
   const s310 = stage >= 6;
+  const s311 = stage >= 6;
 
   if (act3Active) {
     const act3Events: ReadonlyArray<readonly [string, string, boolean]> = [
@@ -512,20 +577,32 @@ export function evaluateVol3Progress(input: Vol3SyncInput): Array<[string, strin
       ['ev:v3-a3-ev-s3-03', 'S3-03: Chartering the Boat with N', s303],
       ['ev:v3-a3-ev-s3-04', 'S3-04: Dark Lighthouse & Inland Route North', s304],
       ['ev:v3-a3-ev-s3-05', 'S3-05: N Rendezvous in the Burned Tower', s305],
-      ['ev:v3-a3-ev-s3-04a', 'S3-04A: Colress’s Seaward Scan', s304a],
-      ['ev:v3-a3-ev-s3-04b', 'S3-04B: N Heading East Toward Violet', s304b],
-      ['ev:v3-a3-ev-s3-05b', 'S3-05B: N Outside Sprout Tower', s305b],
-      ['ev:v3-a3-ev-s3-05c', 'S3-05C: Neo Plasma & Team Rocket Handoff', s305c],
-      ['ev:v3-a3-ev-s3-05a', 'S3-05A: Kurt’s Warning & Celebi’s Startle', s305a],
+      ['ev:v3-a3-ev-s3-04a', 'S3-05A: Colress’s Seaward Scan', s305a],
+      ['ev:v3-a3-ev-s3-04b', 'S3-05B: N Heading East Toward Violet', s305b],
+      ['ev:v3-a3-ev-s3-05b', 'S3-05C: N Outside Sprout Tower', s305c],
+      ['ev:v3-a3-ev-s3-05c', 'S3-05E: Neo Plasma & Team Rocket Handoff', s305e],
+      ['ev:v3-a3-ev-s3-05a', 'S3-05F: Kurt’s Warning & Celebi’s Startle', s305f],
       ['ev:v3-a3-ev-s3-06', 'S3-06: Rocket Patrols, Colress & N', s306],
       ['ev:v3-a3-ev-s3-06b', 'S3-06B: N & Silver Clash at Lake of Rage', s306b],
       ['ev:v3-a3-ev-s3-06c', 'S3-06C: Colress & Neo Plasma Ambush', s306c],
-      ['ev:v3-a3-ev-s3-06a', 'S3-06A: Executive Proton’s Blockade', s306a],
-      ['ev:v3-a3-ev-s3-07', 'S3-07: Reuniting with Hilbert', s307],
-      ['ev:v3-a3-ev-s3-08a', 'S3-08A: Silver #2, Boss Giovanni & Colress’s Reading', s308a],
-      ['ev:v3-a3-ev-s3-08', 'S3-08: Return #1 at Giant Chasm', s308],
-      ['ev:v3-a3-ev-s3-09', 'S3-09: N & Hilbert’s Farewell at the Shrine', s309],
-      ['ev:v3-a3-ev-s3-10', 'S3-10: Refusing the Split & Post Game', s310],
+      ['ev:v3-a3-ev-s3-06a', 'S3-06D: Executive Proton’s Blockade', s306d],
+      ['ev:v3-a3-ev-s3-07', 'S3-07: N Finds Hilbert, and Celebi Calls for Help', s307],
+      ['ev:v3-a3-ev-s3-08a', 'S3-08A: Rocket Takes N & Hilbert', s308a],
+      ['ev:v3-a3-ev-s3-08b', 'S3-08B: Morty & the Five Kimono Girls', wing],
+      ['ev:v3-a3-ev-s3-08c', 'S3-08C: Ho-Oh Answers the Wing', hoOh],
+      ['ev:v3-a3-ev-s3-08d', 'S3-08D: Professor Elm’s Storeroom', newBark],
+      ['ev:v3-a3-ev-s3-08e', 'S3-08E: Giovanni’s Old Hideout', tohjo],
+      ['ev:v3-a3-ev-s3-08f', 'S3-08F: Blue & the Jammer Truck', shelter],
+      ['ev:v3-a3-ev-s3-08g', 'S3-08G: The Shelter at Viridian Gym', shelter],
+      ['ev:v3-a3-ev-s3-08h', 'S3-08H: Lights Out', lightsOut],
+      ['ev:v3-a3-ev-s3-08i', 'S3-08I: Hilbert’s Escape', joined],
+      ['ev:v3-a3-ev-s3-08j', 'S3-08J: Rosa & Hilbert Join Up', joined],
+      ['ev:v3-a3-ev-s3-08k', 'S3-08K: The Open Door', silphDoor],
+      ['ev:v3-a3-ev-s3-08l', 'S3-08L: Two Giovannis', train],
+      ['ev:v3-a3-ev-s3-08m', 'S3-08M: Taking Celebi Home', train],
+      ['ev:v3-a3-ev-s3-08', 'S3-09: Return #1 at Giant Chasm', s309],
+      ['ev:v3-a3-ev-s3-09', 'S3-10: N & Hilbert’s Farewell at the Shrine', s310],
+      ['ev:v3-a3-ev-s3-10', 'S3-11: Refusing the Split & Post Game', s311],
     ];
     for (const [k, lbl, ok] of act3Events) {
       if (ok) {
@@ -533,11 +610,11 @@ export function evaluateVol3Progress(input: Vol3SyncInput): Array<[string, strin
       }
     }
 
-    // 4. Act III Chapter Objectives (all 37: obj:v3-a3-1:0 .. obj:v3-a3-9:5)
+    // 4. Act III Chapter Objectives (all 42: obj:v3-a3-1:0 .. obj:v3-a3-10:5)
     const act3Objectives: ReadonlyArray<readonly [string, string, boolean]> = [
       // Ch. 1: Aspertia & Nuvema Lead
       ['obj:v3-a3-1:0', 'Act III Ch. 1 · Fresh Start Partner', s301],
-      ['obj:v3-a3-1:1', 'Act III Ch. 1 · Pinwheel Neo Plasma Straggler', hasFlag(0x3e_48) || hasWin(1330) || s302b],
+      ['obj:v3-a3-1:1', 'Act III Ch. 1 · Pinwheel Neo Plasma Straggler', hasFlag(0x3e_48) || hasWin(1220) || s302b],
       ['obj:v3-a3-1:2', 'Act III Ch. 1 · Hilbert’s Mom in Nuvema Town', s302b],
       ['obj:v3-a3-1:3', 'Act III Ch. 1 · Castelia Pier Departure with N', s303],
       // Ch. 2: Ecruteak & Morty
@@ -550,17 +627,17 @@ export function evaluateVol3Progress(input: Vol3SyncInput): Array<[string, strin
       ['obj:v3-a3-2:2', 'Act III Ch. 2 · Burned Tower Rendezvous with N', s305],
       ['obj:v3-a3-2:3', 'Act III Ch. 2 · Fog Badge (Morty)', hasJBadge(3)],
       // Ch. 3: Cianwood & Chuck
-      ['obj:v3-a3-3:0', 'Act III Ch. 3 · Surf Across Routes 40 & 41', hasZone(1061, 1080, 1079) || s304a],
+      ['obj:v3-a3-3:0', 'Act III Ch. 3 · Surf Across Routes 40 & 41', hasZone(1061, 1080, 1079) || s305a],
       ['obj:v3-a3-3:1', 'Act III Ch. 3 · Route 47, Cliff Cave & Route 48', hasZone(1246, 1247, 1228) || hasJBadge(4)],
-      ['obj:v3-a3-3:2', 'Act III Ch. 3 · Colress on Cianwood Beach', s304a],
+      ['obj:v3-a3-3:2', 'Act III Ch. 3 · Colress on Cianwood Beach', s305a],
       ['obj:v3-a3-3:3', 'Act III Ch. 3 · Storm Badge (Chuck)', hasJBadge(4)],
       // Ch. 4: Olivine & Jasmine
       ['obj:v3-a3-4:0', 'Act III Ch. 4 · Whirl Islands Scouting', hasZone(1250) || hasJBadge(5)],
       ['obj:v3-a3-4:1', 'Act III Ch. 4 · Glitter Lighthouse SecretPotion', hasZone(1062, 1076) || hasJBadge(5)],
       ['obj:v3-a3-4:2', 'Act III Ch. 4 · Mineral Badge (Jasmine)', hasJBadge(5)],
-      ['obj:v3-a3-4:3', 'Act III Ch. 4 · N in Olivine Plaza', s304b],
+      ['obj:v3-a3-4:3', 'Act III Ch. 4 · N in Olivine Plaza', s305b],
       // Ch. 5: Violet & Falkner
-      ['obj:v3-a3-5:0', 'Act III Ch. 5 · N Outside Sprout Tower', s305b],
+      ['obj:v3-a3-5:0', 'Act III Ch. 5 · N Outside Sprout Tower', s305c],
       [
         'obj:v3-a3-5:1',
         'Act III Ch. 5 · Silver #1 (Sprout Tower 3F)',
@@ -573,9 +650,9 @@ export function evaluateVol3Progress(input: Vol3SyncInput): Array<[string, strin
       ],
       ['obj:v3-a3-5:3', 'Act III Ch. 5 · Zephyr Badge (Falkner)', hasJBadge(0)],
       // Ch. 6: Azalea & Bugsy
-      ['obj:v3-a3-6:0', 'Act III Ch. 6 · Route 32, Union Cave & Azalea', hasZone(1036, 1113, 1037, 1038) || s305c],
-      ['obj:v3-a3-6:1', 'Act III Ch. 6 · Azalea Neo Plasma Defector', s305c],
-      ['obj:v3-a3-6:2', 'Act III Ch. 6 · Kurt’s House & Ilex Shrine', s305a],
+      ['obj:v3-a3-6:0', 'Act III Ch. 6 · Route 32, Union Cave & Azalea', hasZone(1036, 1113, 1037, 1038) || s305e],
+      ['obj:v3-a3-6:1', 'Act III Ch. 6 · Azalea Neo Plasma Defector', s305e],
+      ['obj:v3-a3-6:2', 'Act III Ch. 6 · Kurt’s House & Ilex Shrine', s305f],
       ['obj:v3-a3-6:3', 'Act III Ch. 6 · Hive Badge (Bugsy)', hasJBadge(1)],
       // Ch. 7: Goldenrod & Whitney
       ['obj:v3-a3-7:0', 'Act III Ch. 7 · Cut Through Ilex Forest to Goldenrod', hasZone(1039, 1040) || hasJBadge(2)],
@@ -590,17 +667,23 @@ export function evaluateVol3Progress(input: Vol3SyncInput): Array<[string, strin
       ],
       ['obj:v3-a3-8:1', 'Act III Ch. 8 · Lake of Rage (N & Silver)', s306b],
       ['obj:v3-a3-8:2', 'Act III Ch. 8 · Glacier Badge (Pryce)', hasJBadge(6)],
-      // Ch. 9: Clair, Dragon's Den & Convergence
+      // Ch. 9: Clair, Dragon's Den & the Siege
       ['obj:v3-a3-9:0', 'Act III Ch. 9 · Ice Path Neo Plasma Veteran', s306c],
       [
         'obj:v3-a3-9:1',
         'Act III Ch. 9 · Blackthorn Rocket Patrol & Proton',
-        s306a || (hasFlag(0x3e_38) && hasFlag(0x3e_33)),
+        s306d || (hasFlag(0x3e_38) && hasFlag(0x3e_33)),
       ],
       ['obj:v3-a3-9:2', 'Act III Ch. 9 · Rising Badge (Clair)', hasJBadge(7)],
-      ['obj:v3-a3-9:3', 'Act III Ch. 9 · Hilbert Reunion in Dragon’s Den', s307],
+      ['obj:v3-a3-9:3', 'Act III Ch. 9 · Hilbert Found in Dragon’s Den', s307],
       ['obj:v3-a3-9:4', 'Act III Ch. 9 · Ilex Forest Siege (Silver #2 & Giovanni)', s308a],
-      ['obj:v3-a3-9:5', 'Act III Ch. 9 · Return #1 & Return #2 Convergence', s310],
+      // Ch. 10: Ho-Oh, Kanto & the Returns
+      ['obj:v3-a3-10:0', 'Act III Ch. 10 · Rainbow Wing (Kimono Girls)', wing],
+      ['obj:v3-a3-10:1', 'Act III Ch. 10 · Ho-Oh Caught', hoOh],
+      ['obj:v3-a3-10:2', 'Act III Ch. 10 · Viridian Gym Shelter', shelter],
+      ['obj:v3-a3-10:3', 'Act III Ch. 10 · Power Plant Escape & Proton', hasWin(1176) || hasFlag(0x3e_6c) || silphDoor],
+      ['obj:v3-a3-10:4', 'Act III Ch. 10 · Two Giovannis at Silph Co.', train],
+      ['obj:v3-a3-10:5', 'Act III Ch. 10 · Return #1 & Return #2', s311],
     ];
     for (const [k, lbl, ok] of act3Objectives) {
       if (ok) {

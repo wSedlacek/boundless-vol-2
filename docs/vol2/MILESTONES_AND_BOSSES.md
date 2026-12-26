@@ -6,7 +6,7 @@
 
 - **Choosing Difficulty (New Game):** Difficulty (**Easy**, **Normal**, or **Challenge**) is chosen when starting a **New Game** and stays locked to that save file (changing difficulty requires starting a New Game; starting a New Game without saving never modifies an existing save's difficulty). **Memory Link** is always enabled on all volumes.
 - **Easy Mode (Classic Rules):** Level Caps **OFF** (`Hook_Difficulty_GetLevelCap` returns `0`), Shift/Set choice unlocked, **Bag items allowed in battle**, B2W2 dynamic `-1..-5` enemy level scaling (with recalculated stats), and Normal boss rosters with **light organic IVs (`1–20`) & EVs (`0–240`)** strictly below Normal Mode (`Law 3b`; Neutral Natures everywhere except the 6 Pinnacle Aces, and Bianca kept at `<= 6` IV / `<= 16` scattered EVs).
-- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic Act II scaling], Johto Act III Victory Road `87`, Indigo Plateau `90`, and Mt. Silver Red `95`; **every major capped boss Ace sits `+1` above your cap** — `14→53`, `58`, `63`, Johto `67→81`, `88`, `91`, Red `96`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 17 route pacing (`2.57` avg mons & `7.9%` items overall — Unova `2.61`/`6.8%`, Johto `2.43`/`11.2%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).
+- **Normal Mode:** Full-game **Edge EXP Level Caps ON** (Unova `13→62`, Johto Gyms `66→80` [+2/badge with dynamic Act II scaling], Johto Act III Victory Road `87`, Indigo Plateau `90`, and Mt. Silver Red `95`; **every major capped boss Ace sits `+1` above your cap** — `14→53`, `58`, `63`, Johto `67→81`, `88`, `91`, Red `96`), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` on human player clients; Wild battles allow Poké Balls), brisk Law 17 route pacing (`2.59` avg mons & `7.9%` items overall — Unova `2.63`/`6.9%`, Johto `2.47`/`11.0%`, `0` 6-mon route teams), and organic middle-tier `TR3D` IV/EV progression (`4–16` IV / `0–88` EV early ramping into `384–468` EVs on late iconic bosses, with `31 IV / 508 EV` strictly reserved for at most one Pinnacle Ace on Iris, Cynthia, Lance, Hilda, Hilbert & Red; Bianca kept at `<= 12` IV / `<= 40` scattered EVs).
 - **Challenge Mode:** Shares the **exact same Edge EXP Level Cap table as Normal** (`13→62` Unova, `66→80→87→90` Johto, `95` Mt. Silver Red) so B2W2's native `+1..+4` zone bonus levels (`+1/+1/+2/+2/+3/+3/+4/+4` Unova, `+4` Johto & postgame, zero Unova `+5` leaks) stay **active above your cap** (boss Aces reach `+1..+4` above your cap, up to **Lv 99** Mt. Silver Red), **Forced Set** (Battle Style hidden in Options), **Native No Bag Items in Trainer Battles** (BW2 native `client->noItemFlag` enabled strictly on human player clients `clientType == 0` in Trainer battles; AI clients untouched; Wild battles still allow Poké Balls), B2W2 `+1..+4` native zone enemy level scaling with recalculated stats (all 18 boss headers share `aiFlags = 0x07` Basic+CheckBadMove+Expert + native BW2 AI), all **18/18 dedicated Unova Challenge boss pairs (`tr_764..781`)** upgraded with `+1` synergy slot on 11 first-clear fights (`4→5→5→6→6→6→6→6` Gyms, `6`-mon E4 R1), **19 inline Challenge boss rosters (`tr_931..949`)** covering Unova climax/postgame & Johto Gyms/E4/Lance/Red/Silver/Lysandre, **60 curated Challenge route sets (`tr_871..930`)**, full competitive held items, distinct Challenge-exclusive roster/Mega threats, and strictly escalated competitive Natures, IVs & **508 effective EVs** from Split 7 (`Lv >= 44`) through Mt. Silver Red (**`TR3D` @ `a/0/9/2[1329]` + 57/57 synced boss overrides in `a/0/9/2[1272..1328]`**).
 - **Postgame & Black Tower Progressive Curve:** After Champion Iris (`Lv 62`), all Unova postgame bosses (`Alder`, `Guzma`, `Lusamine`, `Cyrus`, `King N`, `Undella Cynthia`, `Iono`, `Unova E4/Iris Rematches`) sit cleanly at **Cap 66** before sailing to Johto (`66→80→87 [Victory Road]→90 [Indigo Plateau]→95 [Red]`). Optional **Black Tower Areas 1–10 (`tr_183–202`, `504`: `Lv 62–80`, with Areas 4–10 `Lv 67–80` scaling in parallel with Johto Badges 1–8 `Cap 66→80`)** remain available throughout.
 
@@ -559,6 +559,7 @@ Optional battle · Heal up at Cianwood City · Victory prize · Yache Berry
 |---:|---|---|---|---|
 | 69 | Steelix | Sturdy | — | Iron Head · High Horsepower · Rock Slide · Wide Guard |
 | 70 | Altaria | Fluffy | — | Dazzling Gleam · Dragon Pulse · Tailwind · Protect |
+| 66 | Mantine | Water Absorb | — | Bubblebeam · Helping Hand · Tailwind · Protect |
 | 71 | Alomomola | Regenerator | — | Liquidation · Knock Off · Helping Hand · Protect |
 
 #### Tough · Double Team Thom & Kae · Route 47 · Double
@@ -569,8 +570,9 @@ Optional battle · Heal up at Cianwood City · Victory prize · Shuca Berry
 
 | Base Lv | Pokémon | Ability | Held item | Moves |
 |---:|---|---|---|---|
-| 69 | Electivire | Iron Fist | — | Thunder Punch · Fire Punch · Light Screen · Protect |
-| 70 | Excadrill | Mold Breaker | — | Drill Run · Metal Claw · Protect · Rock Slide |
+| 67 | Electivire | Iron Fist | — | Thunder Punch · Fire Punch · Light Screen · Protect |
+| 68 | Excadrill | Mold Breaker | — | Drill Run · Metal Claw · Protect · Rock Slide |
+| 64 | Minun | Volt Absorb | — | Helping Hand · Encore · Thunderbolt · Protect |
 | 71 | Togekiss | Super Luck | — | Dazzling Gleam · Air Slash · Follow Me · Protect |
 
 #### Tough · Swimmer♂ Simon · Route 40 · Single
@@ -642,6 +644,7 @@ Optional battle · Heal up at Ecruteak City · Victory prize · Sitrus Berry
 |---:|---|---|---|---|
 | 63 | Plusle | Transistor | Shuca Berry | Thunderbolt · Flamethrower · Thunder Wave · Helping Hand |
 | 64 | Solrock | Levitate | — | Stone Edge · Flare Blitz · Zen Headbutt · Light Screen |
+| 64 | Minun | Volt Absorb | — | Thunderbolt · Ice Beam · Helping Hand · Protect |
 | 65 | Lunatone | Levitate | Power Herb | Meteor Beam · Moonblast · Future Sight · Earth Power |
 
 #### Tough · Bug Catcher Don · Route 30 · Single
@@ -712,6 +715,7 @@ Optional battle · Heal up at Azalea Town · Victory prize · Charti Berry
 |---:|---|---|---|---|
 | 69 | Volbeat | Transistor | — | Lunge · Encore · Struggle Bug · Supercell Slam |
 | 70 | Spidops | Stakeout | Charti Berry | First Impression · Throat Chop · Poison Jab · Rock Tomb |
+| 70 | Illumise | Tinted Lens | — | Bug Buzz · Moonblast · Encore · Protect |
 | 71 | Ribombee | Shield Dust | — | Bug Buzz · Moonblast · Energy Ball · Stun Spore |
 
 #### Miniboss · Team Flare Grunt · Slowpoke Well · Single
@@ -852,6 +856,7 @@ Optional battle · Heal up at Blackthorn City · Victory prize · Yache Berry
 |---:|---|---|---|---|
 | 84 | Dragonite | Inner Focus | — | Dragon Claw · Dual Wingbeat · Thunder Wave · Protect |
 | 84 | Goodra | Regenerator | — | Muddy Water · Protect · Sludge Bomb · DragonBreath |
+| 79 | Altaria | Natural Cure | — | DragonBreath · Tailwind · Helping Hand · Protect |
 | 85 | Tyrantrum | Rock Head | — | Crunch · Head Smash · Protect · Rock Slide |
 
 ### Specialist lessons

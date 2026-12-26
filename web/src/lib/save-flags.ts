@@ -687,7 +687,7 @@ const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
     label: 'Pinwheel Neo Plasma Straggler',
     category: 'evil',
     flag: 0x3e_48,
-    trkKeys: ['boss:v3a3_1330'],
+    trkKeys: ['boss:v3a3_1220'],
   },
   {
     id: 'vol3-silver-sprout',
@@ -701,7 +701,14 @@ const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
     label: 'Azalea Neo Plasma Defector',
     category: 'evil',
     flag: 0x3e_50,
-    trkKeys: ['boss:v3a3_1331'],
+    trkKeys: ['boss:v3a3_1222'],
+  },
+  {
+    id: 'vol3-silver-ilex',
+    label: 'Silver (Ilex Forest)',
+    category: 'johto',
+    flag: 0x3e_32,
+    trkKeys: ['boss:v3a3_1225'],
   },
   {
     id: 'vol3-mahogany-rocket-1',
@@ -722,7 +729,7 @@ const SPECIAL_TRAINER_RULES: ReadonlyArray<SpecialProgressRule> = [
     label: 'Ice Path Neo Plasma Veteran',
     category: 'evil',
     flag: 0x3e_54,
-    trkKeys: ['boss:v3a3_1332'],
+    trkKeys: ['boss:v3a3_1224'],
   },
   {
     id: 'vol3-blackthorn-rocket',

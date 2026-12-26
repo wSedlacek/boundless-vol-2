@@ -36,5 +36,21 @@
       "speaker": "eusine",
       "text": "Eusine: Looking for a Unova boy?\nHe stood right by these ashes,[SCROLL]studying the charred pillars.[PAGE]Then static hissed over my radio,\nand he took off toward Goldenrod."
     }
+  ],
+  "exits": [
+    {
+      "after": "BURNED_TOWER_N_TEXT",
+      "how": "N walks out of the tower."
+    }
+  ],
+  "stays": [
+    {
+      "line": "ECRUTEAK_CLUE_TEXT",
+      "why": "A sage of the town."
+    },
+    {
+      "line": "BURNED_TOWER_CLUE_TEXT",
+      "why": "Eusine is studying the tower."
+    }
   ]
 }

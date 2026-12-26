@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index abc3130faf..2b4f0f6e44 100644
+index 259e50483c..c828fd3bc7 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
 @@ -747,7 +747,43 @@ static void InitRuntimePaths(void)
@@ -640,10 +640,19 @@ index 89dc3be976..8f4d419df3 100644
      SaveControl_GetPlayerLocation(save, &location);
      GCTX_ProcManagerReplaceProc(
 diff --git a/src/field/actor/actor.c b/src/field/actor/actor.c
-index c50898dadf..4c32d45a54 100644
+index c50898dadf..92c1ae1568 100644
 --- a/src/field/actor/actor.c
 +++ b/src/field/actor/actor.c
-@@ -1851,7 +1851,7 @@ void GetNPCMdlInfoForOBJCODE(const MMSystem *actorSystem, u16 objCode, FieldActo
+@@ -16,6 +16,8 @@
+ #include "system/game/game_event_work.h"
+ #include "system/player/player_action_perms.h"
+ #include "system/zone/zone_data.h"
++#include "vol3_bw1_offsets.h"
++#include "vol3_save_timeskip.h"
+ 
+ // The field actors (the ROM's fldmmdl.c, by the file name that its allocations pass): the system that holds them, their
+ // creation from a zone's entities, their state, and the saved positions of the strength boulders. swan's names here are
+@@ -1851,7 +1853,7 @@ void GetNPCMdlInfoForOBJCODE(const MMSystem *actorSystem, u16 objCode, FieldActo
      s32 i;
      u32 index;
      FieldActor *actor;
@@ -652,6 +661,18 @@ index c50898dadf..4c32d45a54 100644
      u16 *cache = actorSystem->actorConfigCache;
      u16 count = cache[0];
  
+@@ -1912,6 +1914,11 @@ static u16 GetWKOBJCODENPCOBJCODE(EventWork *eventWork, u16 objCode) {
+             objCode = 10;
+         } else {
+             objCode = *EventWork_GetWorkPtr(eventWork, objCode - OBJ_CODE_WORK_00 + WORK_OBJCODE_FIRST);
++            // Act I's scripts store Black 1 codes. Up to 222 they equal the row in Black 1's actor table, which
++            // Vol. III appends at VOL3_BW1_OBJ_CODE_BASE.
++            if (vol3_get_active_era() == VOL3_ERA_BW1 && objCode < 223) {
++                objCode += VOL3_BW1_OBJ_CODE_BASE;
++            }
+         }
+     }
+     return objCode;
 diff --git a/src/field/actor/actor_action_command.c b/src/field/actor/actor_action_command.c
 index f1ca186607..6fbe5ff84c 100644
 --- a/src/field/actor/actor_action_command.c
@@ -762,7 +783,7 @@ index 6595be014b..22021b166b 100644
          }
      }
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index b011f07a73..18877c3578 100644
+index b011f07a73..32b3808772 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
 @@ -18,6 +18,8 @@
@@ -784,7 +805,16 @@ index b011f07a73..18877c3578 100644
          pkm = PokemonParty_GetPkm(BattleSetup_GetParty(work->setup, 1), 0);
          species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
          form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
-@@ -691,11 +696,21 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
+@@ -324,6 +329,8 @@ GameEvent *EventTrainerBattleCall_Create(GameSystem *gsys, Field *field, u32 sty
+     EventBattleCall_DecideEnvTrainer(trainerId, field, &data->encounterEffect, &data->setup->fieldSituation.bgm);
+     bb2_battle_override_trainer_env((u16)trainerId, Field_GetPlayerStateZoneID(field), &data->encounterEffect,
+                                     &data->setup->fieldSituation.bgm, &data->setup->fieldSituation.windowBgm);
++    vol3_campaign_override_trainer_bgm((u16)trainerId, &data->setup->fieldSituation.bgm,
++                                       &data->setup->fieldSituation.windowBgm);
+     EffectEncounter_ConsumeSpot(Field_GetEncounterSystem(field));
+     return event;
+ }
+@@ -691,11 +698,21 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
              EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_FOE_FLED);
          } else if (setup->result == BATTLE_RESULT_VICTORY) {
              EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_WIN);

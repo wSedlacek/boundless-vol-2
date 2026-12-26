@@ -203,6 +203,7 @@
   "1074": [
     {"species": "Plusle", "moves": ["Thunder Wave"]},
     {"species": "Solrock", "moves": ["Light Screen"]},
+    {"species": "Minun", "moves": ["Helping Hand"]},
     {"species": "Lunatone", "moves": ["Meteor Beam"], "item": "Power Herb"}
   ],
   "1091": [
@@ -217,6 +218,7 @@
   "1107": [
     {"species": "Volbeat", "moves": ["Struggle Bug"]},
     {"species": "Spidops", "moves": ["Rock Tomb", "FirstImpression"], "ability": "Stakeout"},
+    {"species": "Illumise", "moves": ["Encore"]},
     {"species": "Ribombee", "moves": ["Stun Spore"]}
   ],
   "1109": [
@@ -252,6 +254,7 @@
   "1201": [
     {"species": "Dragonite", "moves": ["Dual Wingbeat", "Protect"]},
     {"species": "Goodra", "moves": ["DragonBreath", "Sludge Bomb"]},
+    {"species": "Altaria", "moves": ["Tailwind"]},
     {"species": "Tyrantrum", "moves": ["Rock Slide"]}
   ],
   "1203": [
@@ -266,11 +269,13 @@
   "1265": [
     {"species": "Steelix", "moves": ["Rock Slide", "High Horsepower"]},
     {"species": "Altaria", "moves": ["Tailwind"]},
+    {"species": "Mantine", "moves": ["Helping Hand"]},
     {"species": "Alomomola", "moves": ["Helping Hand"]}
   ],
   "1266": [
     {"species": "Electivire", "moves": ["Protect", "Light Screen"]},
     {"species": "Excadrill", "moves": ["Rock Slide"]},
+    {"species": "Minun", "moves": ["Helping Hand"]},
     {"species": "Togekiss", "moves": ["Follow Me"]}
   ]
 }

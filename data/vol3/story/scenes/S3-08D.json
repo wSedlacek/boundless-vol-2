@@ -1,0 +1,136 @@
+{
+  "scene_id": "S3-08D",
+  "title": "New Bark Town: The Blockade",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1028,
+  "scene_mode": "new",
+  "summary": "New Bark Town (z=1028), with optional Rocket patrols on Routes 45 and 29. Professor Elm pulls Rosa into his lab and heals her team. One of the Shadow Triad is waiting for her, and leaves to report that her Poké Balls never went dark. Silver turns up at Elm's back door to take her through Tohjo Falls.",
+  "director_plan": {
+    "backdrop_summary": "New Bark Town (z=1028), with optional Rocket patrols on Routes 45 and 29. Professor Elm pulls Rosa into his lab and heals her team. One of the Shadow Triad is waiting for her, and leaves to report that her Poké Balls never went dark. Silver turns up at Elm's back door to take her through Tohjo Falls.",
+    "actors": {
+      "rosa": {
+        "zone": 1028
+      },
+      "elm": {
+        "zone": 1028
+      },
+      "shadow_triad": {
+        "zone": 1028
+      },
+      "silver": {
+        "zone": 1028
+      },
+      "rocket_grunt": {
+        "zone": 1028
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "CHASE_RT45_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Road's closed! Nobody goes\ndown to New Bark without a stamp[SCROLL]on their hand!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASE_RT45_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: I don't even have the\nstamp. They ran out of ink."
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASE_RT29_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: Mahogany, Ilex, and now a\nhedge on Route 29. I've walked[SCROLL]more this week than in three[SCROLL]years! Somebody's paying for it!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "CHASE_RT29_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: My feet hurt too much for\nthis."
+    },
+    {
+      "kind": "dialogue",
+      "key": "NEW_BARK_ELM_HIDE_TEXT",
+      "speaker": "elm",
+      "text": "Elm: [ROSA]? Get away from the\nwater, they're watching the[SCROLL]bridge! Quick, into the lab!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "NEW_BARK_ELM_LAB_TEXT",
+      "speaker": "elm",
+      "text": "Elm: Sorry about the mess. I've\nhad eleven Trainers asleep in my[SCROLL]storeroom since yesterday.[PAGE]They brought two boys through here\nlast night. The one in the red cap[SCROLL]looked straight at my window and[SCROLL]shook his head. I think he was[SCROLL]telling me not to come out.[PAGE]Your Pokémon are all rested.\nThey're a wonderful team! ...Is[SCROLL]that smoke?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "NEW_BARK_TRIAD_PRE_TEXT",
+      "speaker": "shadow_triad",
+      "text": "Shadow Triad: Two of us are with\nLord N. I was told to wait here[SCROLL]for you."
+    },
+    {
+      "kind": "dialogue",
+      "key": "NEW_BARK_TRIAD_POST_TEXT",
+      "speaker": "shadow_triad",
+      "text": "Shadow Triad: ...Your Poké Balls\ndid not go dark. He will want to[SCROLL]know why."
+    },
+    {
+      "kind": "dialogue",
+      "key": "NEW_BARK_ELM_AFTER_TEXT",
+      "speaker": "elm",
+      "text": "Elm: Was that a ninja?! In New\nBark Town?![PAGE]Um. You can't take the bridge, but\nI know somebody who can get you[SCROLL]around it. He stole a Pokémon from[SCROLL]me once. He's been very polite[SCROLL]since."
+    },
+    {
+      "kind": "dialogue",
+      "key": "NEW_BARK_SILVER_TEXT",
+      "speaker": "silver",
+      "text": "Silver: I heard that. ...I brought\nit back, didn't I? Sort of.[PAGE]There's a boat. It's Father's, so\nnobody will stop it. Are you[SCROLL]coming or not?"
+    },
+    {
+      "kind": "narration",
+      "key": "NEW_BARK_SILVER_GO_TEXT",
+      "text": "Leave for Kanto with Silver?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "NEW_BARK_SILVER_WAIT_TEXT",
+      "speaker": "silver",
+      "text": "Silver: Fine. Hurry up, though.\nWeavile gets seasick if we sit[SCROLL]here."
+    },
+    {
+      "kind": "narration",
+      "key": "NEW_BARK_TO_VIRIDIAN_TEXT",
+      "text": "Blue left a boat here for you.\nCross to Viridian City?"
+    }
+  ],
+  "exits": [
+    {
+      "after": "CHASE_RT45_POST_TEXT",
+      "how": "The Grunt hops the ledge and runs south."
+    },
+    {
+      "after": "CHASE_RT29_POST_TEXT",
+      "how": "The Grunt limps off along the road."
+    },
+    {
+      "after": "NEW_BARK_ELM_HIDE_TEXT",
+      "how": "Elm runs into his lab with Rosa behind him."
+    },
+    {
+      "after": "NEW_BARK_TRIAD_POST_TEXT",
+      "how": "The Triad member leaves through the lab door."
+    },
+    {
+      "after": "NEW_BARK_SILVER_GO_TEXT",
+      "how": "Silver goes ahead to the boat.",
+      "who": "NEW_BARK_SILVER_TEXT"
+    }
+  ],
+  "stays": [
+    {
+      "line": "NEW_BARK_ELM_LAB_TEXT",
+      "why": "This is his lab."
+    }
+  ]
+}

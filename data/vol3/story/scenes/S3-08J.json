@@ -1,0 +1,120 @@
+{
+  "scene_id": "S3-08J",
+  "title": "Kanto Power Plant: Together Again",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1270,
+  "scene_mode": "new",
+  "summary": "The Power Plant hall (z=1270). Rosa meets Hilbert and N. Hilbert joins her for good: one party, with everyone else in the boxes, one Bag, and SELECT to switch Trainers. Proton is guarding an empty building, because Giovanni has moved to Saffron City.",
+  "director_plan": {
+    "backdrop_summary": "The Power Plant hall (z=1270). Rosa meets Hilbert and N. Hilbert joins her for good: one party, with everyone else in the boxes, one Bag, and SELECT to switch Trainers. Proton is guarding an empty building, because Giovanni has moved to Saffron City.",
+    "actors": {
+      "rosa": {
+        "zone": 1270
+      },
+      "hilbert": {
+        "zone": 1270
+      },
+      "n": {
+        "zone": 1270
+      },
+      "misty": {
+        "zone": 1270
+      },
+      "surge": {
+        "zone": 1270
+      },
+      "proton": {
+        "zone": 1270
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "JOIN_N1_TEXT",
+      "speaker": "n",
+      "text": "N: [ROSA]! You crossed the whole\nsea for us! ...No, we were already[SCROLL]across it. I'm sorry, I'm not[SCROLL]thinking very well. I'm just so[SCROLL]glad."
+    },
+    {
+      "kind": "narration",
+      "key": "JOIN_NOTICE_TEXT",
+      "text": "[HILBERT] joined you![PAGE]Press SELECT to switch Trainers.\nYou share one party and one Bag[SCROLL]now, and [HILBERT]'s Pokémon are[SCROLL]in boxes of their own."
+    },
+    {
+      "kind": "dialogue",
+      "key": "JOIN_N2_TEXT",
+      "speaker": "n",
+      "text": "N: There's somebody standing by\nthe machine. He's been shouting at[SCROLL]it."
+    },
+    {
+      "kind": "dialogue",
+      "key": "JOIN_N_TALK_TEXT",
+      "speaker": "n",
+      "text": "N: My friend is waiting on the\nroof. It says the wind up there[SCROLL]smells of the sea."
+    },
+    {
+      "kind": "dialogue",
+      "key": "PLANT_MISTY_TEXT",
+      "speaker": "misty",
+      "text": "Misty: Your Pokémon look wiped\nout. Here, let me see them. ...All[SCROLL]better!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "PLANT_SURGE_PC_TEXT",
+      "speaker": "surge",
+      "text": "Surge: I ran a cable to the PC.\nWanna use it?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "PLANT_PROTON_PRE_TEXT",
+      "speaker": "proton",
+      "text": "Proton: You AGAIN?! I lost\nBlackthorn because of you, and now[SCROLL]the lights?[PAGE]I'm supposed to be the scary one!\nDo you know how long I worked on[SCROLL]that?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "PLANT_PROTON_POST_TEXT",
+      "speaker": "proton",
+      "text": "Proton: Take it! Take the whole\nbuilding! The Boss drove the good[SCROLL]machine to Saffron hours ago.[PAGE]He told that Plasma lot he'd send\nfor them. He's not going to send[SCROLL]for them. He's not even sending[SCROLL]for me."
+    },
+    {
+      "kind": "narration",
+      "key": "PLANT_NOTES_TEXT",
+      "text": "Notes are scattered over the\nconsole.[PAGE]“Fourth copy grown from the Ilex\nscan. It has Celebi's shape. It[SCROLL]does not hum, and it does not go[SCROLL]anywhere.\"[PAGE]“The one we lost in Cerulean was\nnever this quiet.\""
+    },
+    {
+      "kind": "narration",
+      "key": "PLANT_KANTO_WAKES_TEXT",
+      "text": "The machine stops. All over Kanto,\nPoké Balls light up again."
+    },
+    {
+      "kind": "dialogue",
+      "key": "PLANT_N_WAKES_TEXT",
+      "speaker": "n",
+      "text": "N: I can hear them, everywhere!\nThere's a Snorlax in Vermilion[SCROLL]that thinks it's only been a[SCROLL]minute![PAGE]...I can't hear yours, [ROSA].\nNot the ones from Unova. It's[SCROLL]still snowing there."
+    },
+    {
+      "kind": "dialogue",
+      "key": "PLANT_SURGE_DONE_TEXT",
+      "speaker": "surge",
+      "text": "Surge: Lights are coming back,\neven in Vermilion! Go on, tell[SCROLL]Blue. I'm staying to count what[SCROLL]they broke."
+    }
+  ],
+  "exits": [
+    {
+      "after": "PLANT_PROTON_POST_TEXT",
+      "how": "Proton runs out of the plant."
+    },
+    {
+      "after": "PLANT_SURGE_DONE_TEXT",
+      "how": "N walks out to join the others at the Gym.",
+      "who": "PLANT_N_WAKES_TEXT"
+    }
+  ],
+  "stays": [
+    {
+      "line": "PLANT_MISTY_TEXT",
+      "why": "Misty holds the way out."
+    }
+  ]
+}

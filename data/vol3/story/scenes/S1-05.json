@@ -5,7 +5,7 @@
   "era": "bw1",
   "zone_id": 278,
   "scene_mode": "modify",
-  "summary": "Canonical BW1 climax (Cap 58) with Reshiram/Zekrom assigned dynamically by 0x41F0 (1=Truth: Hilbert Reshiram / N Zekrom; 2=Ideals: Hilbert Zekrom / N Reshiram). C runtime seals Hilbert's PC/party into Vault #1 on Act I completion and soft-resets through boot logos, opening intro, and title screen.",
+  "summary": "Canonical BW1 climax (Cap 58) with Reshiram/Zekrom assigned dynamically by 0x41F0 (1=Truth: Hilbert Reshiram / N Zekrom; 2=Ideals: Hilbert Zekrom / N Reshiram). C runtime seals Hilbert's PC/party into Vault #1 on Act I completion and plays the credits and THE END before the title screen.",
   "modification_plan": {
     "narrative_purpose": "Wire dynamic Reshiram/Zekrom assignment from Act I 0x41F0 and seal Vault #1 on Act I completion without altering BW1 N's Castle dialogue.",
     "scope": "hook_only",

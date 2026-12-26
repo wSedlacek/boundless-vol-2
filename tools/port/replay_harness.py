@@ -641,11 +641,11 @@ def ensure_debug_cxi(target: dict) -> Path:
         key_h.update(sha256_file(romfs_manifest).encode('ascii'))
     elif report.get('recipe', {}).get('final_rom_sha256'):
         key_h.update(str(report['recipe']['final_rom_sha256']).encode('ascii'))
-    else:
+    # Vol. III's manifest lists only file sizes, so an edit that keeps a NARC's size needs the pak's own hash.
+    if not report.get('recipe', {}).get('final_rom_sha256'):
         pak = cia_dir / 'romfs' / f'{game}-nitrofs-1.pak'
         if pak.is_file():
-            st = pak.stat()
-            key_h.update(f'{st.st_size}:{st.st_mtime_ns}'.encode('ascii'))
+            key_h.update(sha256_file(pak).encode('ascii'))
     cached_cxi = store_dir / f'{cxi.stem}-{key_h.hexdigest()[:16]}.cxi'
     if cached_cxi.is_file():
         try:

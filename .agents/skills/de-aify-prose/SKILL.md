@@ -1,6 +1,6 @@
 ---
 name: "de-aify-prose"
-description: "Checklist and editing method for finding and removing \"AI-writing tells\" — the vocabulary, sentence patterns, and cadence habits that make prose read as machine-generated rather than human-written. ALWAYS consult this when asked to \"de-AI-ify,\" \"humanize,\" \"make this sound less like AI/ChatGPT,\" or otherwise polish prose for authenticity — and specifically before/during any editing pass on fiction chapters. Also consult proactively while drafting new creative prose, to avoid introducing these tells in the first place rather than fixing them after the fact."
+description: "Checklist and editing method for finding and removing \"AI-writing tells\" — the vocabulary, sentence patterns, and cadence habits that make prose read as machine-generated rather than human-written. ALWAYS consult this when asked to \"de-AI-ify,\" \"humanize,\" \"make this sound less like AI/ChatGPT,\" or otherwise polish prose for authenticity — and specifically before/during any editing pass on fiction chapters. Also consult proactively while drafting new creative prose or any character dialogue, including sample lines in outlines and pitches, to avoid introducing these tells in the first place rather than fixing them after the fact."
 ---
 
 # De-AI-ify Prose
@@ -19,7 +19,7 @@ Distilled from a research report on empirically-documented AI-text tells (Kobak 
 
 1. **Read the whole passage once, out loud if possible, for rhythm alone.** Don't stop to fix anything yet. Just notice: does every sentence feel roughly the same length? Does every paragraph resolve the same way?
 2. **Burstiness pass** — see Tier 1 below.
-3. **Sentence-pattern pass** — hunt the specific formulas in Tier 1, actively checking for over-explaining in each of its shapes (show-then-tell, editorializing tails, puffery, the doubled-justification variant) rather than waiting to notice it in passing.
+3. **Sentence-pattern pass** — hunt the specific formulas in Tier 1 (for dialogue, start with mirrored punchlines and the dialogue pass below), actively checking for over-explaining in each of its shapes (show-then-tell, editorializing tails, puffery, the doubled-justification variant) rather than waiting to notice it in passing.
 4. **Vocabulary pass** — scan for Tier 2 words.
 5. **"The way" check, on its own, before the broader repetition scan** — grep for it specifically; see below for why it gets first billing.
 6. **Repetition scan** — search for any other word or construction recurring more than 2-3 times, regardless of whether it's on any list.
@@ -32,7 +32,23 @@ Distilled from a research report on empirically-documented AI-text tells (Kobak 
 
 ### Cadence uniformity / low "burstiness"
 Human prose swings wildly in sentence length — a fragment, then a long winding sentence, then another fragment. AI prose (and tired human prose) settles into a comfortable 18–24 word rhythm and stays there for paragraphs. This is the single most reliable tell and the one readers feel even when they can't name it.
-**Fix:** After drafting, count words per sentence for a page. If they cluster tightly, force variation — cut a run-on into a three-word sentence, or let one sentence run long and breathless where the emotion calls for it.
+**Fix:** After drafting, count words per sentence for a page. If they cluster tightly, vary them: join two sentences, split one, or let one run long where the emotion calls for it. A short sentence has to be there because the thought is short. Don't add clipped fragments to raise the variation; that produces the mirrored punchline described next.
+
+### Mirrored punchlines
+Two short sentences or clauses with matching grammar, where the second flips or answers the first: "Ghetsis fired it. I built it." / "You hear them. I measure them." / "Mine obey me. Yours want to." It turns up most in dialogue, at confessions, comebacks and scene endings, and it survives every other check here because it has no banned words, no triplet and no "not X but Y."
+
+It fails for these reasons:
+- It sounds composed. Someone admitting a terrible thing hedges, over-explains, or gets stuck on one detail.
+- The symmetry stands in for content. "I built it" leaves out what the speaker knew, what they ignored, and who got hurt.
+- It has no owner. Any brooding character could say it, so a cast that talks this way blurs into one voice.
+
+Its close relative is the clipped hard-boiled line, such as "Go. I know how he hunts."
+
+**Fix:** Work out what the speaker would be stuck on, then write that in their own speech pattern. Don't just join the halves with "and" or a comma; the slogan is still there.
+- Before: "Ghetsis fired it. I built it. I would like to be useful to you, if you'll allow it."
+- After: "That machine on the Frigate was my design. I did warn Ghetsis what it would do at full power, but I never checked whether he'd read the report."
+
+A character who is known for one-liners can have one occasionally. Count them across the whole scene and cast, since each one looks fine alone.
 
 ### Rule-of-three
 Stacking exactly three adjectives, clauses, or examples ("quiet, wary, and a little proud"; "she ran, she stumbled, she kept going"). One triplet is a legitimate rhetorical device. A triplet in every emotional beat is a machine tic.
@@ -114,6 +130,16 @@ It *does* apply to nonfiction and planning documents (outlines, story and chapte
 - These tells fade on their own timeline — vocabulary tells especially, since model vendors actively tune them out (e.g., em-dash suppression added to some models in late 2025). A word list from 2025 will be stale by the time it matters again. Treat the word bank as a *starting point* for a scan, not gospel.
 - Detection tools built on these signals (GPTZero, Turnitin, etc.) are documented as unreliable — sub-80% accuracy in independent testing, with a 61.3% false-positive rate against non-native English writing specifically, because those tools key on predictability and simpler ESL prose reads as "more predictable." The lesson for editing, not just detecting: don't chase an artificial floor of unpredictability for its own sake. The goal is prose that sounds like *this specific narrator*, not prose that would fool a detector.
 - A human writer under deadline pressure produces plenty of these same tells naturally (uniform cadence, reflexive summaries, rule-of-three). Fixing them improves the writing regardless of whether AI was involved at all.
+
+## Applying this to dialogue
+
+Do this pass on every spoken line, including sample lines in outlines, pitches and character notes. Those get copied into scenes later.
+
+1. **Read real lines first.** For an existing character, pull several of their canonical lines and note how they talk: sentence length, filler, what excites them. A personality summary ("crisp," "analytical") is not enough to write from.
+2. **Cover the name.** If another character in the scene could say the line unchanged, rewrite it.
+3. **Check for a quotable line.** If it would work on a poster, it probably came from the writer. Replace it with something the character knows, wants or is avoiding.
+4. **Scan the scene for mirrored punchlines** and clipped fragments, across all speakers together.
+5. **Don't inherit tics.** Existing notes and recorded scenes may already contain these patterns. Take facts and voice from them, not their slogans.
 
 ## Applying this to fiction
 

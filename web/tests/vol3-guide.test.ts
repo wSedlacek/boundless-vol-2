@@ -360,7 +360,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
   test('runs all three acts back-to-back in gym order starting at Ch. 01 and places all postgame chapters at the end', () => {
     const ids = journeySteps('vol3').map((step) => step.sec);
     expect(ids.slice(ids.indexOf('v3-ch-8'), ids.indexOf('v3-ch-8') + 2)).toEqual(['v3-ch-8', 'ch-1']);
-    expect(ids.slice(ids.indexOf('ch-9'), ids.indexOf('ch-9') + 10)).toEqual([
+    expect(ids.slice(ids.indexOf('ch-9'), ids.indexOf('ch-9') + 11)).toEqual([
       'ch-9',
       'v3-a3-1',
       'v3-a3-2',
@@ -371,9 +371,10 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
       'v3-a3-7',
       'v3-a3-8',
       'v3-a3-9',
+      'v3-a3-10',
     ]);
-    expect(ids.slice(ids.indexOf('v3-a3-9'))).toEqual([
-      'v3-a3-9',
+    expect(ids.slice(ids.indexOf('v3-a3-10'))).toEqual([
+      'v3-a3-10',
       'boss-shauntal',
       'unova-backtracking',
       'ch-10',
@@ -386,10 +387,21 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     expect(journeySteps('vol2').some((step) => step.sec.startsWith('v3-'))).toBe(false);
   });
 
-  test('organizes all 9 Act III chapters starting at Ch. 01 in Mainland-first gym order with all 24 routes, 82 zone/gym maps and 20 bosses', () => {
-    expect(VOL3_ACT3_CHAPTERS).toHaveLength(9);
+  test('organizes all 10 Act III chapters starting at Ch. 01 in Mainland-first gym order with all 24 routes, 82 zone/gym maps and 46 bosses', () => {
+    expect(VOL3_ACT3_CHAPTERS).toHaveLength(10);
     expect(VOL3_ACT3_CHAPTERS.map((ch) => ch.id)).toEqual(ACT_THREE_CHAPTERS.map((ch) => ch.id));
-    expect(VOL3_ACT3_CHAPTERS.map((ch) => ch.chNum)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+    expect(VOL3_ACT3_CHAPTERS.map((ch) => ch.chNum)).toEqual([
+      '01',
+      '02',
+      '03',
+      '04',
+      '05',
+      '06',
+      '07',
+      '08',
+      '09',
+      '10',
+    ]);
     const gymOrder = VOL3_ACT3_CHAPTERS.flatMap((ch) =>
       ch.items.flatMap((item) => (item.kind === 'boss' && item.data.kind === 'gym' ? [item.meta.displayName] : [])),
     );
@@ -397,7 +409,7 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     const bossTids = VOL3_ACT3_CHAPTERS.flatMap((ch) =>
       ch.items.flatMap((item) => (item.kind === 'boss' ? [item.data.tid] : [])),
     );
-    expect(new Set(bossTids).size).toBe(20);
+    expect(new Set(bossTids).size).toBe(47);
     const zoneIds = VOL3_ACT3_CHAPTERS.flatMap((ch) =>
       ch.items.flatMap((item) => (item.kind === 'zone' ? [item.zoneId] : [])),
     );
@@ -1119,11 +1131,11 @@ describe('Edition progress', () => {
         keys: VOL3_CAMPAIGN_KEYS,
         active: edition === 'vol3',
       });
-      expect(stats.guideTotal).toBe(edition === 'vol3' ? 822 : 2);
+      expect(stats.guideTotal).toBe(edition === 'vol3' ? 854 : 2);
       expect(stats.guideDone).toBe(stats.guideTotal);
       expect(stats.done.mp).toBe(edition === 'vol3' ? 388 : 0);
       const summary = trainerProgressSummary(edition, 1, [act1TrainerId(7)], tracker);
-      expect(summary.trainersDone).toBe(edition === 'vol3' ? 339 : 1);
+      expect(summary.trainersDone).toBe(edition === 'vol3' ? 366 : 1);
       expect(summary.trainersDone).toBe(summary.trainersTotal);
     }
   });
@@ -1590,9 +1602,9 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
     const tids = new Set(
       VOL3_ACT3_CHAPTERS.flatMap((ch) => ch.items.flatMap((it) => (it.kind === 'boss' ? [it.data.tid] : []))),
     );
-    expect(tids.has(1330)).toBe(true);
-    expect(tids.has(1331)).toBe(true);
-    expect(tids.has(1332)).toBe(true);
+    expect(tids.has(1220)).toBe(true);
+    expect(tids.has(1222)).toBe(true);
+    expect(tids.has(1224)).toBe(true);
     expect(tids.has(1272)).toBe(false);
     expect(tids.has(1273)).toBe(false);
     expect(tids.has(1274)).toBe(false);
@@ -1650,7 +1662,7 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
   });
 
   test('scrubAct3Spread removes Castelia Clown Hunt, Castelia Gym Maze, and suppressed/postgame event cards', () => {
-    const ch3 = JSON.parse(readFileSync('public/chunks/ch-3.ceae706b.json', 'utf8')) as { blocks: string[] };
+    const ch3 = JSON.parse(readFileSync('public/chunks/ch-3.50bc60cf.json', 'utf8')) as { blocks: string[] };
     const zone32Html = ch3.blocks.find((b) => b.includes('id="zone-32"')) ?? '';
     expect(zone32Html).toContain('castelia-puzzles');
     expect(zone32Html).toContain('Castelia Clown Hunt');

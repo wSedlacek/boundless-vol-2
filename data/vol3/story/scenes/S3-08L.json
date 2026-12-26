@@ -1,0 +1,91 @@
+{
+  "scene_id": "S3-08L",
+  "title": "Silph Co., Three Years Ago",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1272,
+  "scene_mode": "new",
+  "summary": "The same office three years earlier (z=1272), on the night Red took Silph Co. back. The younger Giovanni asks about his son and does not like the answer. He takes the deal anyway, and Rosa and Hilbert battle both of him. Celebi is freed, and someone who says nothing is coming up the stairs.",
+  "director_plan": {
+    "backdrop_summary": "The same office three years earlier (z=1272), on the night Red took Silph Co. back. The younger Giovanni asks about his son and does not like the answer. He takes the deal anyway, and Rosa and Hilbert battle both of him. Celebi is freed, and someone who says nothing is coming up the stairs.",
+    "actors": {
+      "rosa": {
+        "zone": 1272
+      },
+      "hilbert": {
+        "zone": 1272
+      },
+      "giovanni": {
+        "zone": 1272
+      },
+      "celebi": {
+        "zone": 1272
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "PAST_YOUNG1_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: You've told me about the\ncompany and the Badges. What about[SCROLL]my son?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "PAST_OLD1_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: He left. It has no\nbearing on our business tonight."
+    },
+    {
+      "kind": "narration",
+      "key": "PAST_PAUSE_TEXT",
+      "text": "The younger man looks at the\ntelephone on his desk. He doesn't[SCROLL]pick it up."
+    },
+    {
+      "kind": "dialogue",
+      "key": "PAST_YOUNG2_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: ...Tonight, then. And\nwhose children are these?"
+    },
+    {
+      "kind": "dialogue",
+      "key": "PAST_OLD2_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: Nobody's. Help me with\nthem, and there will be no boy in[SCROLL]a red cap to worry about."
+    },
+    {
+      "kind": "dialogue",
+      "key": "PAST_YOUNG3_TEXT",
+      "speaker": "giovanni",
+      "text": "Giovanni: All that way, with all\nof that behind you, and they still[SCROLL]beat us.[PAGE]You came here to tell me I'd win.\n...Get out of my office."
+    },
+    {
+      "kind": "narration",
+      "key": "PAST_CELEBI_TEXT",
+      "text": "The scanner cracks open. Celebi\nclimbs out and sits down on[SCROLL][HILBERT]'s cap."
+    },
+    {
+      "kind": "narration",
+      "key": "PAST_STEPS_TEXT",
+      "text": "Footsteps are coming up the\nstairs. Whoever it is doesn't say[SCROLL]a word."
+    },
+    {
+      "kind": "narration",
+      "key": "PAST_RETURN_TEXT",
+      "text": "Celebi hums, and the light folds\naround you."
+    }
+  ],
+  "exits": [
+    {
+      "after": "PAST_YOUNG3_TEXT",
+      "how": "Celebi takes the older Giovanni back in a flash.",
+      "who": "PAST_OLD2_TEXT"
+    }
+  ],
+  "stays": [
+    {
+      "line": "PAST_YOUNG2_TEXT",
+      "why": "He lives in this time; Rosa is the one who leaves."
+    }
+  ]
+}

@@ -42,7 +42,7 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
       expect(keys.has(`v3tr:${rawTid}`)).toBe(true);
     }
 
-    expect(ACT3_BOSS_ENTRIES.length).toBe(20);
+    expect(ACT3_BOSS_ENTRIES.length).toBe(47);
     for (const entry of ACT3_BOSS_ENTRIES) {
       const normal = resolveVol3TrainerSync(entry.tid);
       expect(normal?.keys.some(([k]) => k === entry.trkKey)).toBe(true);
@@ -56,11 +56,14 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
     }
   });
 
-  test('syncs 100% of Act III bosses, 19 story events, 37 objectives, 5 HM restores, and 8 Mega Stones at True Ending', () => {
+  test('syncs 100% of Act III bosses, 31 story events, 42 objectives, 5 HM restores, and 8 Mega Stones at True Ending', () => {
     const allAct3Flags = new Set<number>([
       0x3e_20, 0x3e_21, 0x3e_22, 0x3e_23, 0x3e_24, 0x3e_2c, 0x3e_2d, 0x3e_2e, 0x3e_30, 0x3e_31, 0x3e_32, 0x3e_33,
       0x3e_35, 0x3e_36, 0x3e_38, 0x3e_3a, 0x3e_3b, 0x3e_3c, 0x3e_43, 0x3e_47, 0x3e_48, 0x3e_4a, 0x3e_4c, 0x3e_4e,
-      0x3e_50, 0x3e_52, 0x3e_54, 0x3f_62, 0x3f_63, 0x3f_64, 0x3f_65, 0x3f_66, 0x3f_67, 0x3f_68, 0x3f_69,
+      0x3e_50, 0x3e_52, 0x3e_54, 0x3e_64, 0x3e_65, 0x3e_66, 0x3e_67, 0x3e_68, 0x3e_69, 0x3e_6a, 0x3e_6b, 0x3e_6c,
+      0x3e_6d, 0x3e_6e, 0x3e_6f, 0x3e_70, 0x3e_71, 0x3e_72, 0x3e_73, 0x3e_74, 0x3e_75, 0x3e_76, 0x3e_77, 0x3e_78,
+      0x3e_79, 0x3e_7a, 0x3e_7b, 0x3e_7c, 0x3e_7d, 0x3e_7e, 0x3f_62, 0x3f_63, 0x3f_64, 0x3f_65, 0x3f_66, 0x3f_67,
+      0x3f_68, 0x3f_69,
     ]);
     const updates = evaluateVol3Progress({
       vol3: {
@@ -142,7 +145,7 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
     // Special rules also catch Act III story boss flags independently
     const spec = evaluateSpecialRules(allAct3Flags, {});
     const specKeys = new Set(spec.trkUpdates.map(([k]) => k));
-    expect(specKeys.has('boss:v3a3_1330')).toBe(true);
+    expect(specKeys.has('boss:v3a3_1220')).toBe(true);
     expect(specKeys.has('boss:v3a3_1207')).toBe(true);
     expect(specKeys.has('boss:v3a3_1249')).toBe(true);
   });
@@ -169,16 +172,22 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
       dexSpecies: 0,
       dexForms: 0,
     };
-    const statsVol3 = computeTrackerStats(trk, totals, new Map(), { keys: VOL3_CAMPAIGN_KEYS, active: true });
+    const statsVol3 = computeTrackerStats(trk, totals, new Map(), {
+      keys: VOL3_CAMPAIGN_KEYS,
+      active: true,
+    });
     expect(statsVol3.done.boss).toBe(3); // morty (once), silver-1 (once), giovanni (once)
 
-    const statsVol2 = computeTrackerStats(trk, totals, new Map(), { keys: VOL3_CAMPAIGN_KEYS, active: false });
+    const statsVol2 = computeTrackerStats(trk, totals, new Map(), {
+      keys: VOL3_CAMPAIGN_KEYS,
+      active: false,
+    });
     expect(statsVol2.done.boss).toBe(2); // morty + silver-1 only; Act III story-only boss excluded from Vol. II
 
     const summaryVol3 = trainerProgressSummary('vol3', 100, [], trk);
     expect(summaryVol3.trainersDone).toBe(3);
     expect(ACT3_ALIAS_BOSS_KEYS.size).toBe(10);
-    expect(ACT_THREE_EXTRA_KEYS.size).toBe(10 + 5 + 37);
+    expect(ACT_THREE_EXTRA_KEYS.size).toBe(37 + 5 + 42);
   });
 
   test('campaignStory, badgeProgress, and journeySteps stay aligned with Option A Mainland-first Johto order', () => {
@@ -215,7 +224,7 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
     // Every Act III journey step has a boss slug so LiveSync lights up the Journey Bar
     const steps = journeySteps('vol3');
     const act3Steps = steps.filter((s) => s.sec.startsWith('v3-a3-'));
-    expect(act3Steps.length).toBe(9);
+    expect(act3Steps.length).toBe(10);
     expect(act3Steps.every((s) => Boolean(s.boss))).toBe(true);
   });
 

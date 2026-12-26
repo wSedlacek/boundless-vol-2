@@ -519,7 +519,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         id: 'v3-ev-ancient-keystone',
         badge: 'DESERT RESORT · VOL. 3 MEGA ORIGIN',
         title: 'The Ancient Key Stone of Relic Castle',
-        body: 'Lenora and Professor Juniper have uncovered the Ancient Key Stone and Beedrillite near Relic Castle. Visit them after beating Burgh. Your Mega Stones stay safely stored until your rosters reunite for Post Game.',
+        body: 'Lenora and Professor Juniper have uncovered the Ancient Key Stone and Beedrillite near Relic Castle. Visit them after beating Burgh. Rosa can use Hilbert’s Mega Stones after he joins her at Kanto’s Power Plant.',
         reward: 'Key Stone + Beedrillite',
       },
       {
@@ -1453,7 +1453,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     gymAccent: 'champion',
     trainerSlug: 'n',
     rewardText: 'Full Party Heal · Reshiram Bond · Faces Ghetsis Next',
-    quote: 'You have chosen your truth, and I have chosen my ideal. Let our Dragons decide Unova’s future!',
+    quote: 'Show me how strong your truth is! Our Dragons will decide Unova’s future here!',
     storyDeck:
       'After the Elite Four, your Cap jumps to Lv 58 as N’s Castle rises beneath the League. N fields his iconic six-Pokemon climax roster: Focus Sash Carracosta, Flying Gem Archeops, Choice Specs Vanilluxe, Air Balloon Klinklang, Life Orb Zoroark (disguised via Illusion!), and Lv 58 Zekrom.',
     arenaBrief:
@@ -1478,7 +1478,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     storyDeck:
       'Ghetsis steps over N immediately after the Throne Room clash (N heals you first) with one of the toughest final-boss teams in the trilogy. Leftovers Cofagrigus poisons leads, Flame Orb Ursaluna powers up Facade with Guts, Sitrus Berry Seismitoad checks Fire/Electric, Focus Sash Kingambit threatens Sucker Punch, Expert Belt Eelektross carries zero weaknesses, and Lv 59 Mega Tyranitar unleashes Sand Stream devastation.',
     arenaBrief:
-      'No trip back to the Pokemon Center between N and Ghetsis, though N restores your HP and PP completely right before Ghetsis attacks.',
+      'No trip back to the Pokemon Center between N and Ghetsis, though N restores your HP and PP completely right before Ghetsis attacks. Losing to either of them rolls the credits and sends you back to your last save, so save before you walk in.',
     dossierLore:
       'Ghetsis saves Lv 59 Mega Tyranitar for last. Beat him to earn Tyranitarite and raise the level cap to 75. You can explore eastern Unova until you choose to rest at home in Nuvema Town.',
     gymPuzzleNote:

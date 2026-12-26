@@ -40,6 +40,9 @@ from tools.nds.build_patch import (  # noqa: E402
     patch_heal_follower_recall,
     patch_intro_text,
 )
+from tools.story.stage_inspect import (  # noqa: E402
+    CHUNK_TILES, decode_sec1_tile, extract_sec1_from_chunk, parse_matrix_blob, parse_zone_entities,
+)
 from tools.vol3.field_events import audit_events, map_events  # noqa: E402
 from tools.vol3.cameos import GUESTS, place_guests  # noqa: E402
 from tools.vol3.teams import act_one_teams, compile_teams, encode_guests, reunion_bosses, verify_vol2_parties  # noqa: E402
@@ -49,9 +52,13 @@ from tools.vol3.apply_heartfelt_maps import apply_heartfelt_johto_maps  # noqa: 
 from tools.vol3.johto_trainers import apply_johto_option_a_trainers  # noqa: E402
 from tools.vol3.story_scripts import apply_vol3_story_scripts  # noqa: E402
 from tools.vol3.story_act2_and_gyms import apply_act2_and_gym_story_patches  # noqa: E402
+from tools.vol3.gag_endings import add_loss_messages, apply_gag_endings  # noqa: E402
+from tools.vol3.kanto import NEW_ZONES, PWT_CAMEO_SHEETS, apply_kanto, patch_chargestone_pokedex, patch_mistralton_colress, patch_pwt_cameo_sheet  # noqa: E402
+from tools.vol3.stage_exits import audit_stage_exits  # noqa: E402
 from tools.vol3.story_act3_expansion import apply_vol3_act3_expansion  # noqa: E402
 from tools.vol3.story_johto_siege import (  # noqa: E402
     GIOVANNI_OW_TEX_ID,
+    SCRIPT_LANDINGS,
     apply_johto_siege_and_epilogue_patches,
     patch_giovanni_ow_sprite,
 )
@@ -504,6 +511,12 @@ def relocate_bw1_script_id(scr: int) -> int:
     return scr
 
 
+# Object codes the engine tests by number, with the same record and model in both games: Strength boulders (109 and
+# some 0x2000 models), codes that read their sprite from a work value (162..177) and the wide barrier 185.
+# Relocating them would leave the actor invisible, one tile wide or impossible to push.
+BW1_ENGINE_OBJ_CODES = frozenset({109, *range(162, 178), 185, *range(0x2000, 0x200A)}) - {0x2004}
+
+
 def relocate_zone_entities(data: bytes, bw1_code_to_new: dict[int, int]) -> bytes:
     if len(data) <= 4:
         return data
@@ -562,7 +575,8 @@ def relocate_zone_entities(data: bytes, bw1_code_to_new: dict[int, int]) -> byte
     return bytes(out)
 
 
-def relocate_zone_header(rec: bytes, bgm_map: dict[int, int], cold_storage_place_id: int = 36) -> bytes:
+def relocate_zone_header(rec: bytes, bgm_map: dict[int, int], camera_bounds: dict[int, int],
+                         cold_storage_place_id: int = 36) -> bytes:
     vals = list(ZONE_STRUCT.unpack(rec))
     # map_type(0), npc_cache(1), area(2), matrix(3), scripts(4), init_scripts(5), text(6),
     # bgm[4](7..10), encounters(11), entities(12), parent(13), place(14), env(15), flags(16),
@@ -581,6 +595,7 @@ def relocate_zone_header(rec: bytes, bgm_map: dict[int, int], cold_storage_place
         vals[11] = (enc_raw & ~0x1FFF) | (enc_tbl + VOL3_BW1_ENCOUNTER_BASE)
     vals[12] += VOL3_BW1_ENTITY_BASE
     vals[13] += VOL3_BW1_ZONE_BASE
+    vals[17] = camera_bounds.get(vals[17], vals[17])
     # BW1 has no place-name icons (0 everywhere), and Black 2's file at icon 0 + 2 isn't a sprite:
     # entering a map would crash the banner. Use Black 2's generic banner icon.
     if vals[18] & 0x1FFF == 0:
@@ -701,6 +716,48 @@ def check_bw1_only_place_zones(zd_v2: bytes, zd_b1: bytes, places_v2: list[str],
     if native != expected:
         raise ValueError(f"vol3_campaign.c kBw1OnlyPlaceZones {native} != cartridges' BW1-only places {expected}")
     return expected
+
+
+BW1_RAIL_TABLE_OFF = 0x9A010  # ARM9: 11 zones that Fly reaches by rail, then 20 of zone:11 | rail header:5
+BW1_RAIL_ARRIVALS, BW1_RAIL_ZONES = 11, 20
+
+
+def import_bw1_rails(rails: list[bytes], headers: list[bytes], bw1: ndspy.rom.NintendoDSRom) -> int:
+    """Give Act I's curved maps (Castelia, Skyarrow Bridge, ...) their rails.
+
+    Black 2 kept most of Black's rails, so only the changed ones are added. vol3_campaign.c maps zones to headers.
+    """
+    source, source_headers = load_narc(bw1, "a/0/7/9"), load_narc(bw1, "a/1/0/9")
+    if len(rails) != 50 or len(headers) != 25 or len(source) != 34 or len(source_headers) != 17:
+        raise ValueError("Unexpected rail layout")
+    half, header_of = len(rails) // 2, {}
+    new_rails, new_tiles = [], []
+    for i, header in enumerate(source_headers):
+        rail_id, camera = struct.unpack("<HH", header)
+        pair = source[rail_id], source[rail_id + 17]
+        for j, ours in enumerate(headers):
+            file_id, our_camera = struct.unpack("<HH", ours)
+            if file_id < half and our_camera == camera and (rails[file_id], rails[file_id + half]) == pair:
+                header_of[i] = j
+                break
+        else:
+            header_of[i] = 25 + len(new_rails)
+            headers.append(struct.pack("<HH", half + len(new_rails), camera))
+            new_rails.append(pair[0])
+            new_tiles.append(pair[1])
+    # The game finds a rail's tiles halfway through the archive.
+    rails[half:half] = new_rails
+    rails.extend(new_tiles)
+    table = struct.unpack_from(f"<{BW1_RAIL_ARRIVALS + BW1_RAIL_ZONES}H", ndspy.codeCompression.decompress(bw1.arm9),
+                               BW1_RAIL_TABLE_OFF)
+    arrivals = table[:BW1_RAIL_ARRIVALS]
+    expected = {v & 0x7FF: (header_of[v >> 11], int((v & 0x7FF) in arrivals)) for v in table[BW1_RAIL_ARRIVALS:]}
+    source_c = (ROOT / "compat/boundless-vol3/src/vol3_campaign.c").read_text()
+    body = re.search(r"kBw1Rails\[\] = \{(.*?)\};", source_c, re.S)
+    native = {int(z): (int(h), int(a)) for z, h, a in re.findall(r"\{(\d+), (\d+), (\d)\}", body.group(1))} if body else None
+    if native != expected:
+        raise ValueError(f"vol3_campaign.c kBw1Rails {native} != the cartridge's rails {expected}")
+    return len(new_rails)
 
 
 def build_bw1_habitats(n296: list[bytes], zd_b1: bytes, enc_out: list[bytes]) -> dict:
@@ -861,7 +918,7 @@ def merge_actor_tables(bb2_tbl_bytes: bytes, bw1_tbl_bytes: bytes) -> tuple[byte
         vals = list(ACTOR_STRUCT.unpack_from(bw1_tbl_bytes, 4 + i * ACTOR_STRUCT.size))
         orig_code = vals[0]
         new_code = VOL3_BW1_OBJ_CODE_BASE + i
-        if orig_code != 0xFFFF:
+        if orig_code != 0xFFFF and orig_code not in BW1_ENGINE_OBJ_CODES:
             bw1_code_to_new[orig_code] = new_code
         vals[0] = new_code
         # Remap BW1 billboard animation controller index to BW2's FIELD_BILLBOARD_ANIM_SETS.
@@ -1060,6 +1117,107 @@ def normalize_bw1_trainer_nmar(blob: bytes) -> bytes:
     return bytes(out)
 
 
+# Every (zone, x, z) that native code puts the player at
+CODE_LANDINGS = (
+    (604, 17, 27),    # vol3_fracture.h VOL3_RETURN1_X/Z
+    (1120, 48, 88),   # vol3_fracture_check_return1_warp
+    (1677, 786, 658),  # VOL3_STORY_ACT_RETURN2_ACCUMULA
+    (1671, 5, 6),     # vol3_prepare_true_ending_continue_spawn
+    (1299, 5, 17),    # vol3_bw1_gyms.c, Nacrene Gym's stairs
+    (428, 13, 5),     # VOL3_ASPERTIA_HOUSE_ZONE_ID's own arrival position
+    (1269, 3, 5),     # VOL3_ESCAPE_START_X/Z
+    (1270, 12, 18),   # VOL3_JOIN_X/Z
+)
+# Their way out is a script, not a door: tools/vol3/kanto.py
+SCRIPTED_EXIT_ZONES = range(1268, 1273)
+# Where the town map flies instead of the place's own zone (TownMap_SequenceMain)
+FLY_REDIRECTS = {490: 157, 1219: 1179}
+# No floor tiles to check: Castelia and Black's Victory Road arrive on a rail, and the League is one 64x64 map
+UNTILED_ARRIVAL_ZONES = {28, 136, 214}
+WATER_TILES = {0x10, 0x11, 0x12, 0x15, 0x16, 0x17, 0x3D, 0x3E, 0x3F, 0x42, 0x43}
+
+
+def fly_landings(zone_data: bytes, places: list[bytes]) -> list[tuple[int, int, int]]:
+    """Where Fly and Celebi's map put the player: each flyable place's position in its zone header."""
+    out = []
+    for table, base in ((places[1], 0), (places[VOL3_BW1_TOWNMAP_DATA_FILE], VOL3_BW1_ZONE_BASE)):
+        for row in range(0, len(table), 54):
+            place = struct.unpack_from("<27H", table, row)
+            if place[12] and (zone := FLY_REDIRECTS.get(place[0], place[0]) if not base else place[0]) not in UNTILED_ARRIVAL_ZONES:
+                x, _, z = struct.unpack_from("<3i", zone_data, (zone + base) * ZONE_STRUCT.size + 36)
+                out.append((zone + base, x, z))
+    return out
+
+
+def check_actor_floors(original: list[bytes], entities: list[bytes], zone_data: bytes,
+                       matrices: list[bytes], maps: list[bytes], places: list[bytes]) -> int:
+    """Every character this build adds or moves must be on open floor, and every arrival must also have a way out."""
+    grids: dict[int, bytes | None] = {}
+    checked, buried = 0, []
+
+    def tile_at(matrix: int, x: int, z: int):
+        width, height, chunks, _ = parse_matrix_blob(matrices[matrix])
+        col, row = x // CHUNK_TILES, z // CHUNK_TILES
+        if not (0 <= col < width and 0 <= row < height):
+            return None
+        chunk = chunks[row * width + col]
+        if chunk not in grids:
+            grids[chunk] = extract_sec1_from_chunk(maps[chunk]) if chunk < len(maps) else None
+        grid = grids[chunk]
+        return None if grid is None else decode_sec1_tile(grid, x % CHUNK_TILES, z % CHUNK_TILES, x, z)
+
+    def check(matrix: int, x: int, z: int, what: str) -> None:
+        nonlocal checked
+        if (tile := tile_at(matrix, x, z)) is None:
+            return
+        checked += 1
+        if tile.blocked:
+            buried.append(f"{what} at ({x}, {z})")
+
+    def check_arrival(zone_id: int, x: int, z: int) -> None:
+        nonlocal checked
+        header = struct.unpack_from("<24H", zone_data, zone_id * ZONE_STRUCT.size)
+        checked += 1
+        where = f"arrival in zone {zone_id} at ({x}, {z})"
+        tile = tile_at(header[2], x, z)
+        if tile is None or tile.blocked or tile.terrain in WATER_TILES:
+            buried.append(where)
+            return
+        if zone_id in SCRIPTED_EXIT_ZONES:
+            return
+        exits = {(warp.x + dx, warp.z + dz) for warp in parse_zone_entities(entities[header[11]])["warps"]
+                 for dx in range(warp.width) for dz in range(warp.height)}
+        seen, stack = {(x, z)}, [(x, z)]
+        while stack:
+            px, pz = stack.pop()
+            for spot in ((px + 1, pz), (px - 1, pz), (px, pz + 1), (px, pz - 1)):
+                if spot in exits:
+                    return
+                if spot in seen or (tile := tile_at(header[2], *spot)) is None:
+                    continue
+                if not tile.blocked and tile.terrain not in WATER_TILES:
+                    seen.add(spot)
+                    stack.append(spot)
+        buried.append(f"{where} has no way out of its {len(seen)} tiles")
+
+    for zone_id in range(len(zone_data) // ZONE_STRUCT.size):
+        header = struct.unpack_from("<24H", zone_data, zone_id * ZONE_STRUCT.size)
+        matrix, entity = header[2], header[11]
+        if entity >= len(entities) or matrix >= len(matrices) or entities[entity] == original[entity]:
+            continue
+        ours = parse_zone_entities(entities[entity])["npcs"]
+        before = parse_zone_entities(original[entity])["npcs"] if len(original[entity]) >= 8 else []  # new zone
+        theirs = {(npc.x, npc.z) for npc in before}
+        for npc in ours:
+            if not npc.is_rail and (npc.x, npc.z) not in theirs:
+                check(matrix, npc.x, npc.z, f"zone {zone_id} uid {npc.uid}")
+    for arrival in sorted({*SCRIPT_LANDINGS, *CODE_LANDINGS, *fly_landings(zone_data, places)}):
+        check_arrival(*arrival)
+    if buried:
+        raise ValueError(f"Placed inside a wall or shut in: {'; '.join(buried)}")
+    return checked
+
+
 def build_vol3_pak(
     vol2_rom_path: Path,
     bw1_rom_path: Path,
@@ -1169,6 +1327,8 @@ def build_vol3_pak(
     # 6. OW Graphics (a/0/4/8 <- BW1 a/0/4/9) & Field Actor Table (a/0/4/7 <- BW1 a/0/4/8)
     ow_v2 = load_narc(vol2, "a/0/4/8")
     ow_v2[GIOVANNI_OW_TEX_ID] = patch_giovanni_ow_sprite(ow_v2[GIOVANNI_OW_TEX_ID])
+    for sheet in PWT_CAMEO_SHEETS:
+        ow_v2[sheet] = patch_pwt_cameo_sheet(ow_v2[sheet])
     ow_b1 = load_narc(bw1, "a/0/4/9")
     ow_out = pad_and_extend_narc(ow_v2, VOL3_BW1_OW_GFX_BASE, ow_b1)
     if len(ow_v2) > 218 and len(ow_out) > ROSA_COMPANION_OW_TEX_ID:
@@ -1210,10 +1370,28 @@ def build_vol3_pak(
 
     ent_v2 = load_narc(vol2, "a/1/2/6")
     ent_b1 = [relocate_zone_entities(x, bw1_code_to_new) for x in load_narc(bw1, "a/1/2/5")]
+    original_entities = pad_and_extend_narc(list(ent_v2), VOL3_BW1_ENTITY_BASE, list(ent_b1), pad_blob=b"\0\0\0\0")
     stats["story_scripts"] = apply_vol3_story_scripts(scr_v2, txt_v2, ent_v2, scr_b1, txt_b1, bw1_entities=ent_b1)
     stats["act2_and_gyms"] = apply_act2_and_gym_story_patches(scr_v2, txt_v2, scr_b1, txt_b1)
     stats["johto_siege"] = apply_johto_siege_and_epilogue_patches(scr_v2, txt_v2, ent_v2)
     stats["act3_expansion"] = apply_vol3_act3_expansion(scr_v2, txt_v2, ent_v2)
+    # New place names follow Johto's in the bank: Act I's Cold Storage, then Kanto's.
+    cold_storage_place_id = struct.unpack_from("<H", load_narc(vol2, "a/0/0/2")[109], 2)[0]
+    new_places = ["Cold Storage", *dict.fromkeys(place for _, _, place in NEW_ZONES.values())]
+    kanto_zones, stats["kanto"] = apply_kanto(
+        scr_v2, txt_v2, ent_v2, load_narc(vol2, "a/0/1/2")[0],
+        {name: cold_storage_place_id + i for i, name in enumerate(new_places)},
+    )
+    save_narc(vol2, "a/0/1/2", [kanto_zones])
+    stats["chargestone_pokedex"] = patch_chargestone_pokedex(scr_b1, txt_b1)
+    stats["mistralton_colress"] = patch_mistralton_colress(scr_b1, txt_b1, ent_b1)
+    stats["gag_endings"] = apply_gag_endings(scr_v2, txt_v2, scr_b1, txt_b1)
+    faults = audit_stage_exits(
+        (scr_v2, txt_v2, ent_v2, list(ZONE_STRUCT.iter_unpack(kanto_zones))),
+        (scr_b1, txt_b1, ent_b1, list(ZONE_STRUCT.iter_unpack(load_narc(bw1, "a/0/1/2")[0]))),
+    )
+    if faults:
+        raise ValueError("Someone misses their exit:\n  " + "\n  ".join(faults))
 
     txt_out = pad_and_extend_narc(txt_v2, VOL3_BW1_TEXT_BANK_BASE, txt_b1)
     stats["a/0/0/3"] = {"base": VOL3_BW1_TEXT_BANK_BASE, "added": len(txt_b1), "total": len(txt_out), "bytes": save_narc(vol2, "a/0/0/3", txt_out)}
@@ -1540,6 +1718,7 @@ def build_vol3_pak(
     sys_txt_v2 = load_narc(vol2, "a/0/0/2")
     sys_txt_b1 = load_narc(bw1, "a/0/0/2")
     sys_txt_v2[54] = patch_intro_text(sys_txt_v2[54], "III")
+    stats["gag_endings"].update(add_loss_messages(sys_txt_v2))
 
     # FieldTradeInput_Create selects this suffix in Act I. The offer's two
     # message indices are relative to BW1's own nickname and OT bank.
@@ -1623,15 +1802,16 @@ def build_vol3_pak(
 
     # Fix BW1 Leader/Champion class titles in BB2[383] (Cilan/Chili/Cress, Lenora, Brycen, Alder)
     v2_cls = parse_gen5_text_entries(sys_txt_v2[383])
-    for cid, title in ((10, "Leader"), (11, "Leader"), (12, "Leader"), (19, "Leader"), (54, "Leader"), (89, "Champion")):
+    for cid, title in ((10, "Leader"), (11, "Leader"), (12, "Leader"), (19, "Leader"), (54, "Leader"), (89, "Champion"),
+                       (120, "Leader"), (123, "Leader"), (124, "Leader"), (125, "Leader"), (175, "Leader")):  # Brock, Erika, Sabrina, Blaine, Blue
         if cid < len(v2_cls):
             v2_cls[cid] = encode_gen5_ascii(title, cid)
     sys_txt_v2[383] = pack_gen5_text_bank(v2_cls)
 
-    # Append "Cold Storage" to BW2 place-name bank BB2[109] so BW1 Cold Storage doesn't display "PWT"
+    # Place names BB2[109] has no entry for: without its own, BW1's Cold Storage displays "PWT".
     v2_places = parse_gen5_text_entries(sys_txt_v2[109])
-    cold_storage_place_id = len(v2_places)
-    v2_places.append(encode_gen5_ascii("Cold Storage", cold_storage_place_id))
+    for place in new_places:
+        v2_places.append(encode_gen5_ascii(place, len(v2_places)))
     sys_txt_v2[109] = pack_gen5_text_bank(v2_places)
 
     # Juniper's catching demo (BW1 bank 20) after Bianca's (BW2 bank 23): Act I reads lines 2 and 3.
@@ -1642,6 +1822,11 @@ def build_vol3_pak(
     for old_id, (words, flag) in enumerate(demo_b1):
         demo_v2.append((rekey_gen5_words(words, old_id, len(demo_v2)), flag))
     sys_txt_v2[23] = pack_gen5_text_bank(demo_v2)
+
+    # Black 2 left N's Ferris wheel lines blank: they are the first three of the cutscene's messages.
+    wheel = parse_gen5_text_entries(sys_txt_v2[412])
+    wheel[:3] = parse_gen5_text_entries(sys_txt_b1[205])[:3]
+    sys_txt_v2[412] = pack_gen5_text_bank(wheel)
 
     # Act I Xtransceiver calls (BW1 opcode 0x155 -> Vol3Bw1_CmdCallXTransceiver)
     xtrans_scripts = load_narc(vol2, "a/2/3/4")
@@ -1694,6 +1879,8 @@ def build_vol3_pak(
     trofs_b1 = load_narc(bw1, "a/0/9/1")[0]
     trofs_out = bytearray(trofs_v2)
     v2_trofs_cnt = len(trofs_v2) // 2
+    for tid in stats["johto_option_a_trainers"]["silent_trainers"]:
+        struct.pack_into("<H", trofs_out, tid * 2, len(trtbl_v2))
     while v2_trofs_cnt < VOL3_BW1_TRAINER_BASE:
         trofs_out.extend(struct.pack("<H", guest_offsets.get(v2_trofs_cnt, len(trtbl_v2))))
         v2_trofs_cnt += 1
@@ -1840,18 +2027,10 @@ def build_vol3_pak(
         gym_files.extend(files)
     stats["a/1/0/2"] = {"added": gim_added, "bytes": save_narc(vol2, "a/1/0/2", gym_files)}
 
-    # The hybrid controller indexes attributes halfway through the rail archive.
-    # Insert a matching pair to preserve all existing rail and attribute indices.
-    rails = load_narc(vol2, "a/0/7/8")
-    headers = load_narc(vol2, "a/1/1/0")
-    source = load_narc(bw1, "a/0/7/9")
-    if len(rails) != 50 or len(headers) != 25 or len(source) != 34 or source[3][:4] != b"RL\x05\x00":
-        raise ValueError("Unexpected Opelucid rail layout")
-    rails.insert(25, source[3])
-    rails.append(source[17 + 3])
-    headers.append(struct.pack("<HH", 25, 0xFFFF))
-    stats["a/0/7/8"] = {"added": 2, "bytes": save_narc(vol2, "a/0/7/8", rails)}
-    stats["a/1/1/0"] = {"added": 1, "bytes": save_narc(vol2, "a/1/1/0", headers)}
+    rails, headers = load_narc(vol2, "a/0/7/8"), load_narc(vol2, "a/1/1/0")
+    added = import_bw1_rails(rails, headers, bw1)
+    stats["a/0/7/8"] = {"added": added * 2, "bytes": save_narc(vol2, "a/0/7/8", rails)}
+    stats["a/1/1/0"] = {"added": added, "bytes": save_narc(vol2, "a/1/1/0", headers)}
 
     # 11b. BW1-only 3D Badge Cut-In Models (Trio & Freeze, Male + Female)
     # Appended deterministically at a/1/1/8 slots 178..181 (0xB2..0xB5) and paired with
@@ -1901,16 +2080,27 @@ def build_vol3_pak(
     bw1_only_places = check_bw1_only_place_zones(
         zd_v2, zd_b1, decode_gen5_text(bytes(sys_txt_v2[109])), decode_gen5_text(bytes(sys_txt_b1[89]))
     )
+    bounds = load_narc(vol2, "a/1/0/9")
+    camera_bounds, kept_bounds = {}, len(bounds)
+    for i, data in enumerate(load_narc(bw1, "a/1/0/8")):
+        if data not in bounds:
+            bounds.append(data)
+        camera_bounds[i] = i if bounds[i] == data else bounds.index(data)
+    stats["a/1/0/9"] = {"added": len(bounds) - kept_bounds, "bytes": save_narc(vol2, "a/1/0/9", bounds)}
     zd_out = bytearray(zd_v2)
     zd_out.extend(b"\0" * ((VOL3_BW1_ZONE_BASE - v2_zone_cnt) * ZONE_STRUCT.size))
     for i in range(b1_zone_cnt):
-        zd_out.extend(relocate_zone_header(zd_b1[i * ZONE_STRUCT.size : (i + 1) * ZONE_STRUCT.size], bgm_map, cold_storage_place_id))
+        zd_out.extend(relocate_zone_header(zd_b1[i * ZONE_STRUCT.size : (i + 1) * ZONE_STRUCT.size], bgm_map,
+                                           camera_bounds, cold_storage_place_id))
     stats["a/0/1/2"] = {
         "base": VOL3_BW1_ZONE_BASE,
         "added": b1_zone_cnt,
         "bw1_only_places": len(bw1_only_places),
         "total": len(zd_out) // ZONE_STRUCT.size,
         "bytes": save_narc(vol2, "a/0/1/2", [bytes(zd_out)]),
+        "actors_on_floor": check_actor_floors(original_entities, ent_out, bytes(zd_out),
+                                              load_narc(vol2, "a/0/0/9"), load_narc(vol2, "a/0/0/8"),
+                                              townmap_data),
     }
 
     # Derive all dex pages after the last encounter overlay, including the original Unova map.

@@ -5,7 +5,7 @@
   "era": "bw2",
   "zone_id": 604,
   "scene_mode": "modify",
-  "summary": "Giant Chasm inner cavern (z=604). Rosa defeats Kyurem to defuse it, then battles Ghetsis (tr=345). Mid-battle, Ghetsis activates his Poké Ball jammer (vol3_fracture_run_lockout_client: animation, taunts, and forced recall of Rosa's active Pokémon), sealing Rosa's team into Vault #2. A post-battle defeat cutscene plays on the cavern floor with Ghetsis, N, and the Shadow Triad before fading to black and soft-resetting through boot logos, intro, and title screen.",
+  "summary": "Giant Chasm inner cavern (z=604). Rosa defeats Kyurem to defuse it, then battles Ghetsis (tr=345). Mid-battle, Ghetsis activates his Poké Ball jammer (vol3_fracture_run_lockout_client: animation, taunts, and forced recall of Rosa's active Pokémon), sealing Rosa's team into Vault #2. A post-battle defeat cutscene plays on the cavern floor with Ghetsis, N, and the Shadow Triad before fading to black and playing the credits and THE END before the title screen.",
   "director_plan": {
     "backdrop_summary": "Giant Chasm inner cavern (BW2 zone 604) where Ghetsis, N, and Kyurem stand.",
     "actors": {}
@@ -25,7 +25,7 @@
       "speaker": "n",
       "edit_op": "insert_after",
       "target_msg_id": 0,
-      "text": "N: Ghetsis! What did you do to her\nPoké Balls?! I can't hear a single[SCROLL]one of her Pokémon inside!"
+      "text": "N: Ghetsis! What did you do to her\nPoké Balls?! I can't hear a single[SCROLL]one of her Pokémon inside![PAGE]My friend can't fight you either.\nKyurem took so much out of it that[SCROLL]it can hardly lift its head..."
     },
     {
       "kind": "dialogue",
@@ -59,5 +59,22 @@
     "preserved_elements": [
       "Kyurem battle and Ghetsis confrontation setup"
     ]
-  }
+  },
+  "exits": [
+    {
+      "after": "CHASM_DEFEAT_GHETSIS_2_TEXT",
+      "how": "Ghetsis walks out of the cave."
+    },
+    {
+      "after": "CHASM_DEFEAT_GHETSIS_2_TEXT",
+      "how": "The Shadow Triad follow him out.",
+      "who": "CHASM_DEFEAT_TRIAD_TEXT"
+    }
+  ],
+  "stays": [
+    {
+      "line": "CHASM_DEFEAT_N_AFTER_TEXT",
+      "why": "N stays by Rosa and his dragon while Act II closes over them."
+    }
+  ]
 }

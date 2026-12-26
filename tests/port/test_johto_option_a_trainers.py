@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import struct
 import sys
 import unittest
@@ -28,6 +29,7 @@ from tools.vol3.johto_trainers import (  # noqa: E402
     min_evolution_level,
     postgame_untouched_ids,
     rescale_party_levels,
+    reused_slot_ids,
     sanitize_route_item,
     scale_route_trainer_binary,
 )
@@ -179,6 +181,7 @@ class TestJohtoOptionASpec(unittest.TestCase):
             TRAINER_PROTON,
             TRAINER_SILVER_1,
             TRAINER_SILVER_2,
+            TRAINER_SILVER_ILEX,
         )
 
         curated_by_id = {
@@ -188,6 +191,7 @@ class TestJohtoOptionASpec(unittest.TestCase):
         required_cutscene_ids = {
             TRAINER_SILVER_1,
             TRAINER_SILVER_2,
+            TRAINER_SILVER_ILEX,
             TRAINER_MAHOGANY_GRUNT_1,
             TRAINER_MAHOGANY_GRUNT_2,
             TRAINER_BLACKTHORN_GRUNT,
@@ -308,12 +312,18 @@ class TestJohtoOptionASpec(unittest.TestCase):
         self.assertEqual(len(challenge_ids), len(set(challenge_ids)), "Duplicate challenge_party_id in Option A spec")
         self.assertEqual(set(challenge_ids) & all_written_tids, set(), "challenge_party_id collides with regular trainer ID")
 
-        # Verify relocated story trainers (1330..1332) and Challenge party IDs (990..993)
-        self.assertTrue({1330, 1331, 1332} <= set(curated_by_id.keys()))
+        # Verify relocated story trainers and Challenge party IDs (990..993)
+        self.assertTrue({1220, 1222, 1224} <= set(curated_by_id.keys()))
         self.assertEqual(curated_by_id[1083]["challenge_party_id"], 990)
         self.assertEqual(curated_by_id[1244]["challenge_party_id"], 991)
         self.assertEqual(curated_by_id[1207]["challenge_party_id"], 992)
         self.assertEqual(curated_by_id[1249]["challenge_party_id"], 993)
+
+    def test_battles_in_team_flares_slots_do_not_keep_team_flares_song(self) -> None:
+        source = (ROOT / "compat/boundless-vol3/src/vol3_campaign.c").read_text(encoding="utf-8")
+        table = source.split("VOL3_ACT3_BATTLE_BGM[] = {")[1].split("};")[0]
+        with_song = {int(t) for t in re.findall(r"\{ (\d+), VOL3_VS_\w+ \}", table)}
+        self.assertLessEqual(reused_slot_ids(self.spec), with_song)
 
     def test_johto_boss_mega_stones_zero_overlap_with_bw1_and_bw2(self) -> None:
         ms = json.loads((ROOT / "data" / "vol3" / "mega_stones.json").read_text(encoding="utf-8"))
@@ -350,6 +360,7 @@ class TestJohtoOptionASpec(unittest.TestCase):
         self.assertEqual(used_stones[1213], {"Gyaradosite"})
         self.assertEqual(used_stones[1249], {"Kangaskhanite"})
         self.assertEqual(used_stones[1083], {"Feraligite"})
+        self.assertEqual(used_stones[1225], {"Feraligite"})
         self.assertEqual(used_stones[1244], {"Feraligite"})
 
         # Verify johto_boss_mega_rewards matches all 8 Gyms 1-to-1 with unique Mega Stones

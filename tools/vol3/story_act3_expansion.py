@@ -5,18 +5,18 @@ Wires all new Act III pacing & progression scenes on top of `story_scripts.py` a
 
   Eastern Unova Prologue (Lv. 5 -> Lv. 18):
     - `z=252` Castelia Skyarrow Gate: clears blocker flag `0x0329` during Act III.
-    - `S3-02A` (`z=154` Pinwheel Forest Outer): Neo Plasma Stragglers ambush (`tid=1330`, Lv. 12).
+    - `S3-02A` (`z=154` Pinwheel Forest Outer): Neo Plasma Stragglers ambush (`tid=1220`, Lv. 12).
     - `S3-02B` (`z=390` Hilbert's House 1F): Hilbert's Mom reveals Olivine ferry clue, heals team,
       sets `VOL3_FLAG_HILBERT_MOM_SEEN` (`0x3E47`), and offers optional lift to Castelia Gate.
     - `z=397` BW2 Accumula Plaza: subtle Act III townsfolk callback to Hilbert & N two years ago.
 
   6 New Johto Landmark Story Scenes:
-    - `S3-04A` (`z=1079` Cianwood Beach): Colress scanning the seaward surge & Plasma-Rocket trade.
-    - `S3-04B` (`z=1024` Olivine City Plaza): N crossing north after Jasmine (Mineral Badge `0x3F67`).
-    - `S3-05B` (`z=1034` Violet City): N outside Sprout Tower warning of Silver heading upstairs.
-    - `S3-05C` (`z=1038` Azalea Town): Neo Plasma Defector x Rocket Scout handoff (`tid=1331`, Lv. 42).
+    - `S3-05A` (`z=1079` Cianwood Beach): Colress scanning the seaward surge & Plasma-Rocket trade.
+    - `S3-05B` (`z=1024` Olivine City Plaza): N crossing north after Jasmine (Mineral Badge `0x3F67`).
+    - `S3-05C` (`z=1034` Violet City): N outside Sprout Tower warning of Silver heading upstairs.
+    - `S3-05E` (`z=1038` Azalea Town): Neo Plasma Defector x Rocket Scout handoff (`tid=1222`, Lv. 42).
     - `S3-06B` (`z=1053` Lake of Rage): N & Silver face-to-face clash over Team Rocket & fathers.
-    - `S3-06C` (`z=1238` Ice Path 1F): Colress + Neo Plasma Veteran ambush (`tid=1332`, Lv. 55).
+    - `S3-06C` (`z=1238` Ice Path 1F): Colress + Neo Plasma Veteran ambush (`tid=1224`, Lv. 55).
 
   Sequence-Break Gates:
     - `z=1055` Blackthorn City Dragon's Den entrance (`uid=6` Rocket Grunt until Proton beaten,
@@ -27,11 +27,12 @@ from __future__ import annotations
 import struct
 
 from tools.story.cinematic_director import (
-    BGM_BW1_EMOTION,
-    BGM_BW1_N_EVENT,
-    BGM_BW2_GHETSIS,
-    BGM_BW2_PLASMA,
-    BGM_BW2_RIVAL_HUGH,
+    BGM_COLRESS,
+    BGM_GHETSIS,
+    BGM_N,
+    BGM_PLASMA,
+    BGM_ROCKET,
+    BGM_SILVER,
     SHOT_CLOSEUP,
     SHOT_STANDARD,
     SHOT_WIDE,
@@ -40,8 +41,10 @@ from tools.story.cinematic_director import (
 )
 from tools.vol3.story_dialogue import SCENES_DIR, load_all_scene_strings, load_story_json
 from tools.vol3.story_johto_siege import (
+    BLACKTHORN_DEN_ELDER_UID,
     OBJ_ROCKET_GRUNT,
     OBJ_SILVER,
+    OP_FADE_SET,
     SiegeScriptBuilder,
     VOL3_FLAG_BLACKTHORN_PROTON_DONE,
     VOL3_FLAG_ILEX_CELEBI_SEEN,
@@ -53,6 +56,7 @@ from tools.vol3.story_johto_siege import (
     wrap_script_entry,
 )
 from tools.vol3.story_scripts import (
+    ACTOR_UID_PLAYER,
     CMP_EQ,
     CMP_GE,
     CMP_LT,
@@ -201,6 +205,10 @@ ZONE_VIOLET_WEST_GATE = 1101
 VIOLET_WEST_GATE_SCR = 1485
 VIOLET_WEST_GATE_TXT = 774
 VIOLET_WEST_GATE_ENT = 714
+ZONE_RUINS_EAST_GATE = 1058  # Ruins of Alph -> Route 32, the other way into Violet from Route 36
+RUINS_EAST_GATE_SCR = 1399
+RUINS_EAST_GATE_TXT = 731
+RUINS_EAST_GATE_ENT = 671
 
 ZONE_ROUTE_35_GATE = 1047
 ROUTE_35_GATE_SCR = 1377
@@ -237,10 +245,10 @@ OBJ_NEO_PLASMA_M = 293
 OBJ_NEO_PLASMA_F = 294
 OBJ_BLACKTHORN_ELDER = 8669
 
-# New Curated Story Trainers (johto_option_a_trainers.json; placed at 1330..1332 outside legacy 1272..1326)
-TRAINER_PINWHEEL_PLASMA = 1330
-TRAINER_AZALEA_DEFECTOR = 1331
-TRAINER_ICE_PATH_VETERAN = 1332
+# Story Trainers in retired slots below 1280: higher IDs load Battle Institute headers
+TRAINER_PINWHEEL_PLASMA = 1220
+TRAINER_AZALEA_DEFECTOR = 1222
+TRAINER_ICE_PATH_VETERAN = 1224
 
 # Actor UIDs (strictly after existing + story_johto_siege NPCs)
 PINWHEEL_PLASMA_M_UID = 15
@@ -254,14 +262,12 @@ LAKE_OF_RAGE_N_UID = 12
 LAKE_OF_RAGE_SILVER_UID = 13
 ICE_PATH_COLRESS_UID = 4
 ICE_PATH_VETERAN_UID = 5
-BLACKTHORN_DEN_ELDER_UID = 12
 
 # Verified BW2 Heal + Fanfare Opcodes (from z=390 Hilbert Mom scr=1)
 OP_POKE_HEAL_ALL = 0x0104
 OP_ME_PLAY = 0x00A9
 OP_ME_WAIT = 0x00AA
 ME_HEAL_JINGLE = 0x0514
-OP_FADE_SET = 0x00B3
 OP_FADE_WAIT = 0x00B4
 
 
@@ -432,7 +438,7 @@ def patch_pinwheel_plasma_ambush(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-02A: Pinwheel Forest Outer (`z=154`) Neo Plasma Stragglers ambush (`tid=1330`, Lv. 12)."""
+    """S3-02A: Pinwheel Forest Outer (`z=154`) Neo Plasma Stragglers ambush (`tid=1220`, Lv. 12)."""
     vol2_texts[PINWHEEL_OUTER_TXT], (m_intro, m_post) = _append_texts(
         vol2_texts[PINWHEEL_OUTER_TXT],
         (PINWHEEL_PLASMA_INTRO_TEXT, PINWHEEL_PLASMA_POST_TEXT),
@@ -468,7 +474,7 @@ def patch_pinwheel_plasma_ambush(
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
         sb.actors_pause()
-        sb.bgm_push(BGM_BW2_PLASMA)
+        sb.bgm(BGM_PLASMA)
         sb.stage_player(591, 609, DIR_DOWN, speed=8, axis=0)
         sb.camera_take_control()
         sb.camera_pan(591.5, 610.2, y_fx=0, frames=18, distance=SHOT_CLOSEUP)
@@ -494,13 +500,12 @@ def patch_pinwheel_plasma_ambush(
         sb.flag_set(VOL3_FLAG_PINWHEEL_PLASMA_DONE)
         sb.flag_set(VOL3_FLAG_HIDE_PINWHEEL_PLASMA)
         sb.camera_release(16)
-        sb.bgm_pop(20, 20)
+        sb.bgm_end()
         sb.finish_all()
         sb.actors_unpause()
         sb.halt()
         sb.label("lose")
         sb.camera_release(8)
-        sb.bgm_pop(12, 12)
         sb.finish_all()
         sb.actors_unpause()
         sb.call_trainer_lose()
@@ -561,6 +566,15 @@ def patch_pinwheel_plasma_ambush(
     }
 
 
+def _leave_for_castelia(sb: SiegeScriptBuilder) -> None:
+    """Out of the front door to the truck, then Castelia's Skyarrow Gatehouse, four steps from the pier."""
+    sb.follower_recall()
+    sb.stage_player(5, 9, DIR_DOWN)
+    sb.actor_move(ACTOR_UID_PLAYER, (walk_cmd(DIR_DOWN, 1),))
+    sb.actor_move_wait()
+    sb.map_change_warp(ZONE_SKYARROW_GATE_W, 5, 4, DIR_LEFT)
+
+
 def patch_hilbert_mom_prologue(
     vol2_scripts: list[bytes],
     vol2_texts: list[bytes],
@@ -594,7 +608,6 @@ def patch_hilbert_mom_prologue(
         sb.jump_if(CMP_EQ, "exit")
         sb.actors_pause()
         sb.work_set_const(0x407D, 1)
-        sb.bgm_push(BGM_BW1_EMOTION)
         sb.stage_player(5, 8, DIR_UP, speed=8, axis=0)
         sb.camera_take_control()
         sb.camera_pan(5.5, 6.8, y_fx=0, frames=18, distance=SHOT_CLOSEUP)
@@ -615,7 +628,6 @@ def patch_hilbert_mom_prologue(
         sb.actor_move(0, (walk_cmd(DIR_UP, 2), walk_cmd(DIR_RIGHT, 1), face_cmd(DIR_DOWN)))
         sb.actor_move_wait()
         sb.camera_release(16)
-        sb.bgm_pop(20, 20)
         sb.finish_all()
         sb.actors_unpause()
         sb.halt()
@@ -624,9 +636,7 @@ def patch_hilbert_mom_prologue(
         sb.last_key_wait()
         sb.actor_msg_close()
         sb.camera_release(0)
-        sb.bgm_pop(12, 12)
-        # Drop cleanly inside Castelia's Skyarrow Gatehouse (flat grid, 4 steps from Castelia Pier)
-        sb.map_change_warp(ZONE_SKYARROW_GATE_W, 6, 9, DIR_LEFT)
+        _leave_for_castelia(sb)
         sb.finish_all()
         sb.actors_unpause()
         sb.label("exit")
@@ -673,7 +683,7 @@ def patch_hilbert_mom_prologue(
         sb.parent_actor_msg(m_yes)
         sb.last_key_wait()
         sb.actor_msg_close()
-        sb.map_change_warp(ZONE_SKYARROW_GATE_W, 6, 9, DIR_LEFT)
+        _leave_for_castelia(sb)
         sb.finish_all()
         sb.actors_unpause()
         sb.halt()
@@ -754,7 +764,7 @@ def patch_cianwood_colress_scene(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-04A: Cianwood Beach (`z=1079`) Colress sea-surge telemetry & Plasma-Rocket warning."""
+    """S3-05A: Cianwood Beach (`z=1079`) Colress sea-surge telemetry & Plasma-Rocket warning."""
     vol2_texts[CIANWOOD_TXT], (m_col,) = _append_texts(vol2_texts[CIANWOOD_TXT], (CIANWOOD_COLRESS_TEXT,))
 
     def _init_wrap(sb: SiegeScriptBuilder, old_off: int) -> None:
@@ -781,7 +791,7 @@ def patch_cianwood_colress_scene(
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
         sb.actors_pause()
-        sb.bgm_push(BGM_BW2_PLASMA)
+        sb.bgm(BGM_COLRESS)
         sb.stage_player(58, 244, DIR_LEFT, speed=8, axis=1)
         sb.camera_take_control()
         sb.camera_pan(57.0, 244.0, y_fx=0, frames=18, distance=SHOT_CLOSEUP)
@@ -797,7 +807,7 @@ def patch_cianwood_colress_scene(
         sb.flag_set(VOL3_FLAG_CIANWOOD_COLRESS_SEEN)
         sb.flag_set(VOL3_FLAG_HIDE_CIANWOOD_COLRESS)
         sb.camera_release(16)
-        sb.bgm_pop(20, 20)
+        sb.bgm_end()
         sb.finish_all()
         sb.actors_unpause()
         sb.label("exit")
@@ -842,7 +852,7 @@ def patch_olivine_plaza_n_scene(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-04B: Olivine City Plaza (`z=1024`) N check-in after Jasmine (Mineral Badge `0x3F67`)."""
+    """S3-05B: Olivine City Plaza (`z=1024`) N check-in after Jasmine (Mineral Badge `0x3F67`)."""
     vol2_texts[OLIVINE_TXT], (m_n,) = _append_texts(vol2_texts[OLIVINE_TXT], (OLIVINE_PLAZA_N_TEXT,))
 
     def _init_wrap(sb: SiegeScriptBuilder, old_off: int) -> None:
@@ -881,7 +891,6 @@ def patch_olivine_plaza_n_scene(
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
         sb.actors_pause()
-        sb.bgm_push(BGM_BW1_N_EVENT)
         sb.stage_player(151, 141, DIR_UP, speed=8, axis=0)
         sb.camera_take_control()
         sb.camera_pan(151.0, 140.0, y_fx=0, frames=18, distance=SHOT_CLOSEUP)
@@ -896,7 +905,6 @@ def patch_olivine_plaza_n_scene(
         sb.flag_set(VOL3_FLAG_OLIVINE_PLAZA_N_SEEN)
         sb.flag_set(VOL3_FLAG_HIDE_OLIVINE_PLAZA_N)
         sb.camera_release(16)
-        sb.bgm_pop(20, 20)
         sb.finish_all()
         sb.actors_unpause()
         sb.label("exit")
@@ -942,7 +950,7 @@ def patch_violet_n_scene(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-05B: Violet City (`z=1034`) N warning outside Sprout Tower."""
+    """S3-05C: Violet City (`z=1034`) N warning outside Sprout Tower."""
     vol2_texts[VIOLET_TXT], (m_n,) = _append_texts(vol2_texts[VIOLET_TXT], (VIOLET_N_TEXT,))
 
     def _init_wrap(sb: SiegeScriptBuilder, old_off: int) -> None:
@@ -981,7 +989,6 @@ def patch_violet_n_scene(
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
         sb.actors_pause()
-        sb.bgm_push(BGM_BW1_N_EVENT)
         sb.stage_player(56, 67, DIR_RIGHT, speed=8, axis=1)
         sb.camera_take_control()
         sb.camera_pan(57.0, 67.0, y_fx=131072, frames=18, distance=SHOT_CLOSEUP)
@@ -996,7 +1003,6 @@ def patch_violet_n_scene(
         sb.flag_set(VOL3_FLAG_VIOLET_N_SEEN)
         sb.flag_set(VOL3_FLAG_HIDE_VIOLET_N)
         sb.camera_release(16)
-        sb.bgm_pop(20, 20)
         sb.finish_all()
         sb.actors_unpause()
         sb.label("exit")
@@ -1042,7 +1048,7 @@ def patch_azalea_plasma_rocket_handoff(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-05C: Azalea Town (`z=1038`) Neo Plasma Defector x Rocket Scout handoff (`tid=1331`, Lv. 42)."""
+    """S3-05E: Azalea Town (`z=1038`) Neo Plasma Defector x Rocket Scout handoff (`tid=1222`, Lv. 42)."""
     vol2_texts[AZALEA_TXT], (m_s1, m_d1, m_s2, m_battle, m_post) = _append_texts(
         vol2_texts[AZALEA_TXT],
         (
@@ -1090,7 +1096,7 @@ def patch_azalea_plasma_rocket_handoff(
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
         sb.actors_pause()
-        sb.bgm_push(BGM_BW2_PLASMA)
+        sb.bgm(BGM_ROCKET)
         sb.stage_player(75, 47, DIR_LEFT, speed=8, axis=1)
         sb.camera_take_control()
         sb.camera_pan(72.5, 47.0, y_fx=0, frames=20, distance=SHOT_WIDE)
@@ -1107,6 +1113,7 @@ def patch_azalea_plasma_rocket_handoff(
         sb.actor_move(AZALEA_DEFECTOR_UID, ((MOV_EXMARK, 1), (MOV_WAIT_8F, 1), walk_cmd(DIR_RIGHT, 3), face_cmd(DIR_RIGHT)))
         sb.actor_move_wait()
         sb.actor_delete(AZALEA_ROCKET_UID)
+        sb.bgm(BGM_PLASMA, 16)
         sb.camera_pan(74.5, 47.0, y_fx=0, frames=14, distance=SHOT_CLOSEUP)
         sb.actor_msg(m_battle, AZALEA_DEFECTOR_UID)
         sb.last_key_wait()
@@ -1122,13 +1129,12 @@ def patch_azalea_plasma_rocket_handoff(
         sb.flag_set(VOL3_FLAG_AZALEA_HANDOFF_DONE)
         sb.flag_set(VOL3_FLAG_HIDE_AZALEA_HANDOFF)
         sb.camera_release(16)
-        sb.bgm_pop(20, 20)
+        sb.bgm_end()
         sb.finish_all()
         sb.actors_unpause()
         sb.halt()
         sb.label("lose")
         sb.camera_release(8)
-        sb.bgm_pop(12, 12)
         sb.finish_all()
         sb.actors_unpause()
         sb.call_trainer_lose()
@@ -1236,7 +1242,7 @@ def patch_lake_of_rage_n_silver_scene(
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
         sb.actors_pause()
-        sb.bgm_push(BGM_BW2_RIVAL_HUGH)
+        sb.bgm(BGM_SILVER)
         sb.stage_player(84, 84, DIR_UP, speed=8, axis=0)
         sb.camera_take_control()
         sb.camera_pan(84.0, 82.8, y_fx=196608, frames=20, distance=SHOT_CLOSEUP)
@@ -1268,8 +1274,7 @@ def patch_lake_of_rage_n_silver_scene(
         )
         sb.actor_move_wait()
         sb.actor_delete(LAKE_OF_RAGE_SILVER_UID)
-        sb.bgm_pop(12, 12)
-        sb.bgm_push(BGM_BW1_N_EVENT)
+        sb.bgm(BGM_N, 30)
         sb.actor_move(LAKE_OF_RAGE_N_UID, (face_cmd(DIR_DOWN), walk_cmd(DIR_RIGHT, 1), walk_cmd(DIR_DOWN, 1), face_cmd(DIR_DOWN)))
         sb.actor_move_wait()
         sb.actor_msg(m_after, LAKE_OF_RAGE_N_UID)
@@ -1281,7 +1286,7 @@ def patch_lake_of_rage_n_silver_scene(
         sb.flag_set(VOL3_FLAG_LAKE_OF_RAGE_SEEN)
         sb.flag_set(VOL3_FLAG_HIDE_LAKE_OF_RAGE_SCENE)
         sb.camera_release(16)
-        sb.bgm_pop(20, 20)
+        sb.bgm_end()
         sb.finish_all()
         sb.actors_unpause()
         sb.label("exit")
@@ -1340,7 +1345,7 @@ def patch_ice_path_colress_ambush(
     vol2_texts: list[bytes],
     vol2_entities: list[bytes],
 ) -> dict:
-    """S3-06C: Ice Path 1F (`z=1238`) Colress + Neo Plasma Veteran ambush (`tid=1332`, Lv. 55)."""
+    """S3-06C: Ice Path 1F (`z=1238`) Colress + Neo Plasma Veteran ambush (`tid=1224`, Lv. 55)."""
     vol2_texts[ICE_PATH_TXT], (m_c1, m_v1, m_c2, m_post, m_outro) = _append_texts(
         vol2_texts[ICE_PATH_TXT],
         (
@@ -1388,7 +1393,6 @@ def patch_ice_path_colress_ambush(
         sb.work_cmp_const(0x8010, 1)
         sb.jump_if(CMP_EQ, "exit")
         sb.actors_pause()
-        sb.bgm_push(BGM_BW2_PLASMA)
         sb.stage_player(11, 56, DIR_UP, speed=8, axis=0)
         sb.camera_take_control()
         sb.camera_pan(11.5, 55.2, y_fx=0, frames=18, distance=SHOT_CLOSEUP)
@@ -1399,6 +1403,7 @@ def patch_ice_path_colress_ambush(
         sb.last_key_wait()
         sb.actor_msg_close()
         # Veteran steps up to (11,54) facing RIGHT directly at Colress (12,54) while yelling at him.
+        sb.bgm(BGM_PLASMA)
         sb.choreograph({
             ICE_PATH_VETERAN_UID: (walk_cmd(DIR_UP, 1), face_cmd(DIR_RIGHT, step_in_place=True)),
             ICE_PATH_COLRESS_UID: (face_cmd(DIR_LEFT),),
@@ -1426,6 +1431,7 @@ def patch_ice_path_colress_ambush(
         )
         sb.actor_move_wait()
         sb.actor_delete(ICE_PATH_VETERAN_UID)
+        sb.bgm_end()
         sb.actor_move(ICE_PATH_COLRESS_UID, (walk_cmd(DIR_LEFT, 1), walk_cmd(DIR_DOWN, 1), face_cmd(DIR_DOWN)))
         sb.actor_move_wait()
         sb.actor_msg(m_outro, ICE_PATH_COLRESS_UID)
@@ -1441,13 +1447,11 @@ def patch_ice_path_colress_ambush(
         sb.flag_set(VOL3_FLAG_ICE_PATH_AMBUSH_DONE)
         sb.flag_set(VOL3_FLAG_HIDE_ICE_PATH_SCENE)
         sb.camera_release(16)
-        sb.bgm_pop(20, 20)
         sb.finish_all()
         sb.actors_unpause()
         sb.halt()
         sb.label("lose")
         sb.camera_release(8)
-        sb.bgm_pop(12, 12)
         sb.finish_all()
         sb.actors_unpause()
         sb.call_trainer_lose()
@@ -1543,6 +1547,8 @@ def patch_blackthorn_dragons_den_gate(
         sb.parent_actor_msg(m_open)
         sb.last_key_wait()
         sb.actor_msg_close()
+        sb.actor_move(BLACKTHORN_DEN_ELDER_UID, (walk_cmd(DIR_UP, 1),))
+        sb.actor_move_wait()
         sb.flag_set(VOL3_FLAG_HIDE_DEN_ELDER)
         sb.actor_delete(BLACKTHORN_DEN_ELDER_UID)
         sb.jump("done")
@@ -1767,14 +1773,21 @@ def patch_johto_area_gates(
             zone_id=ZONE_VIOLET_WEST_GATE, scr_id=VIOLET_WEST_GATE_SCR, txt_id=VIOLET_WEST_GATE_TXT, ent_id=VIOLET_WEST_GATE_ENT,
             msg_text=GATE_VIOLET_WEST_BLOCK_TEXT,
             required_flags=(VOL3_FLAG_N_SEEN_BT, FLAG_BADGE_FOG, FLAG_BADGE_STORM, FLAG_BADGE_MINERAL),
-            trg_x=13, trg_z=4, trg_w=1, trg_h=3, push_dir=DIR_LEFT, speaker_uid=0,
+            trg_x=14, trg_z=4, trg_w=1, trg_h=3, push_dir=DIR_LEFT, speaker_uid=0,
+        ),
+        "ruins_of_alph_east_gate_to_violet": _install_pushback_gate(
+            vol2_scripts, vol2_texts, vol2_entities,
+            zone_id=ZONE_RUINS_EAST_GATE, scr_id=RUINS_EAST_GATE_SCR, txt_id=RUINS_EAST_GATE_TXT, ent_id=RUINS_EAST_GATE_ENT,
+            msg_text=GATE_VIOLET_WEST_BLOCK_TEXT,
+            required_flags=(VOL3_FLAG_N_SEEN_BT, FLAG_BADGE_FOG, FLAG_BADGE_STORM, FLAG_BADGE_MINERAL),
+            trg_x=14, trg_z=4, trg_w=1, trg_h=3, push_dir=DIR_LEFT, speaker_uid=0,
         ),
         "route35_gate_backdoor_to_goldenrod": _install_pushback_gate(
             vol2_scripts, vol2_texts, vol2_entities,
             zone_id=ZONE_ROUTE_35_GATE, scr_id=ROUTE_35_GATE_SCR, txt_id=ROUTE_35_GATE_TXT, ent_id=ROUTE_35_GATE_ENT,
             msg_text=GATE_ROUTE35_BACKDOOR_TEXT,
             required_flags=(VOL3_FLAG_ILEX_CELEBI_SEEN, FLAG_BADGE_HIVE),
-            trg_x=4, trg_z=12, trg_w=3, trg_h=1, push_dir=DIR_UP, speaker_uid=0,
+            trg_x=4, trg_z=13, trg_w=3, trg_h=1, push_dir=DIR_UP, speaker_uid=0,
         ),
         "route32_violet_to_azalea": _install_pushback_gate(
             vol2_scripts, vol2_texts, vol2_entities,
@@ -1810,7 +1823,7 @@ def patch_johto_area_gates(
                 FLAG_BADGE_HIVE,
                 FLAG_BADGE_PLAIN,
             ),
-            trg_x=13, trg_z=4, trg_w=1, trg_h=3, push_dir=DIR_LEFT, speaker_uid=0,
+            trg_x=14, trg_z=4, trg_w=1, trg_h=3, push_dir=DIR_LEFT, speaker_uid=0,
         ),
         "mahogany_east_to_route44_icepath": _install_pushback_gate(
             vol2_scripts, vol2_texts, vol2_entities,
@@ -1839,7 +1852,7 @@ def patch_vol3_cameo_and_static_curation(
 
     Leaves data/vol2/ untouched:
       - Village Bridge Diantha (z=350, ent=519, uid=18) receives hide flag 0x3E60 (Postgame-only).
-      - Ilex Forest Lyra (scr=1523 entry 31) and Route 34 Lyra (scr=1483 entry 17) gate on stage >= 6.
+      - Ilex Forest Lyra (scr=1523 entry 31) and Dance Theater Lyra (scr=1483 entry 17) gate on stage >= 6.
       - Grounded Act III Johto world statics scale to fit Act III's Lv 24..59 Johto curve:
         Sudowoodo Lv 34, Union Cave Lapras Lv 44, Rocket HQ Electrodes/Traps Lv 48, Red Gyarados Lv 52.
     """
@@ -1860,7 +1873,7 @@ def patch_vol3_cameo_and_static_curation(
         raise ValueError("Village Bridge Diantha NPC (ent=519, uid=18, obj=8601) not found")
     vol2_entities[diantha_ent_idx] = bytes(eb)
 
-    # 2. Gate native Johto local Lyra (Ilex Forest scr=1523:31, Route 34 scr=1483:17) to Postgame (stage >= 6)
+    # 2. Gate native Johto local Lyra (Ilex Forest scr=1523:31, Dance Theater scr=1483:17) to Postgame (stage >= 6)
     def _postgame_only_wrap(sb: SiegeScriptBuilder, old_off: int) -> None:
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_TRUE_ENDING)
         sb.jump_if(CMP_LT, "hide_until_postgame")
@@ -1976,7 +1989,7 @@ def patch_giant_chasm_defeat_scene(
 
     def _defeat_scene_body(sb: SiegeScriptBuilder) -> None:
         sb.actors_pause()
-        sb.bgm_push(BGM_BW2_GHETSIS)
+        sb.bgm(BGM_GHETSIS)
         # Keep Rosa right at her exact pre-battle tile (15, 16) facing RIGHT (zero teleport, zero follower).
         sb.camera_take_control()
         sb.camera_pan(16.0, 17.0, y_fx=0, frames=18, distance=SHOT_STANDARD)
@@ -2035,7 +2048,7 @@ def patch_giant_chasm_defeat_scene(
         sb.actor_delete(CHASM_DEFEAT_TRIAD_R_UID)
         sb.flag_set(VOL3_FLAG_HIDE_CHASM_DEFEAT_CAST)
         # Beat 6 (Panel 10): Music fades out; subtle emerald Celebi leaf drifts across Giant Chasm as N steps beside Rosa
-        sb.bgm_pop(25, 25)
+        sb.bgm_silence(40)
         sb.work_set_const(VOL3_WORK_STORY_ACTION, VOL3_ACT_CHASM_CELEBI_LEAF)
         sb.actor_move(CHASM_VANILLA_N_UID, (walk_cmd(DIR_UP, 1), face_cmd(DIR_LEFT)))
         sb.actor_move_wait()
@@ -2109,10 +2122,10 @@ def apply_vol3_act3_expansion(
         "s3_02a_pinwheel_plasma": patch_pinwheel_plasma_ambush(vol2_scripts, vol2_texts, vol2_entities),
         "s3_02b_hilbert_mom": patch_hilbert_mom_prologue(vol2_scripts, vol2_texts, vol2_entities),
         "accumula_callback": patch_accumula_act3_callback(vol2_scripts, vol2_texts),
-        "s3_04a_cianwood_colress": patch_cianwood_colress_scene(vol2_scripts, vol2_texts, vol2_entities),
-        "s3_04b_olivine_plaza_n": patch_olivine_plaza_n_scene(vol2_scripts, vol2_texts, vol2_entities),
-        "s3_05b_violet_n": patch_violet_n_scene(vol2_scripts, vol2_texts, vol2_entities),
-        "s3_05c_azalea_handoff": patch_azalea_plasma_rocket_handoff(vol2_scripts, vol2_texts, vol2_entities),
+        "s3_05a_cianwood_colress": patch_cianwood_colress_scene(vol2_scripts, vol2_texts, vol2_entities),
+        "s3_05b_olivine_plaza_n": patch_olivine_plaza_n_scene(vol2_scripts, vol2_texts, vol2_entities),
+        "s3_05c_violet_n": patch_violet_n_scene(vol2_scripts, vol2_texts, vol2_entities),
+        "s3_05e_azalea_handoff": patch_azalea_plasma_rocket_handoff(vol2_scripts, vol2_texts, vol2_entities),
         "s3_06b_lake_of_rage": patch_lake_of_rage_n_silver_scene(vol2_scripts, vol2_texts, vol2_entities),
         "s3_06c_ice_path_colress": patch_ice_path_colress_ambush(vol2_scripts, vol2_texts, vol2_entities),
         "blackthorn_den_gate": patch_blackthorn_dragons_den_gate(vol2_scripts, vol2_texts, vol2_entities),

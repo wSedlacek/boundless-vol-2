@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "app/pokedex/pokedex_open.h"
 #include "constants/arc.h"
 #include "constants/sound.h"
 #include "field/field_task.h"
@@ -12,6 +13,7 @@
 #include "gfl/archive/archive_arc_tool.h"
 #include "gfl/archive/archive_arc_util.h"
 #include "gfl/heap/heap.h"
+#include "system/game/game_data.h"
 #include "system/game/game_event.h"
 #include "system/game/game_system.h"
 #include "system/sound/sound_system.h"
@@ -26,35 +28,33 @@ extern void NitroPort_Log(const char *fmt, ...);
 static int NitroPort_CutsceneOverlayBegin(void) { return 0; }
 static void NitroPort_CutsceneOverlayPresent(const uint32_t *rgba) { (void)rgba; }
 static void NitroPort_CutsceneOverlayEnd(void) {}
+static int NitroPort_CutsceneLowerBegin(void) { return 0; }
+static void NitroPort_CutsceneLowerPresent(const uint32_t *rgba, int stride) { (void)rgba; (void)stride; }
+static void NitroPort_CutsceneLowerEnd(void) {}
 static void NitroPort_Log(const char *fmt, ...) { (void)fmt; }
 #endif
 
 #define FUI_W 400
 #define FUI_H 240
 #define FUI_FRAME_BYTES   ((size_t)(FUI_W * FUI_H) * sizeof(uint32_t))
-#define FUI_SHUTTER_BYTES ((size_t)(256u * 192u) * sizeof(uint32_t))
 #define FUI_HILBERT_BYTES ((size_t)(80u * 80u))
 
-/* Transiently heap-allocated during active cutscenes to avoid pinning ~971 KiB in .bss. */
+/* Transiently heap-allocated during active cutscenes to avoid pinning them in .bss. */
 static uint32_t *sFrameBuf;
 static uint32_t *sBgBuf;
-static uint32_t *sShutterBuf;
 static uint8_t  *sHilbertIdx;
 static uint32_t  sHilbertPal[16];
 static bool      sHilbertLoaded;
-static bool      sShutterLoaded;
 
 static void fui_free_buffers(void)
 {
     free(sFrameBuf);   sFrameBuf = NULL;
     free(sBgBuf);      sBgBuf = NULL;
-    free(sShutterBuf); sShutterBuf = NULL;
     free(sHilbertIdx); sHilbertIdx = NULL;
     sHilbertLoaded = false;
-    sShutterLoaded = false;
 }
 
-static bool fui_alloc_buffers(bool needBg, bool needShutter, bool needHilbert)
+static bool fui_alloc_buffers(bool needBg, bool needHilbert)
 {
     fui_free_buffers();
     sFrameBuf = (uint32_t *)malloc(FUI_FRAME_BYTES);
@@ -64,13 +64,6 @@ static bool fui_alloc_buffers(bool needBg, bool needShutter, bool needHilbert)
     if (needBg) {
         sBgBuf = (uint32_t *)malloc(FUI_FRAME_BYTES);
         if (sBgBuf == NULL) {
-            fui_free_buffers();
-            return false;
-        }
-    }
-    if (needShutter) {
-        sShutterBuf = (uint32_t *)malloc(FUI_SHUTTER_BYTES);
-        if (sShutterBuf == NULL) {
             fui_free_buffers();
             return false;
         }
@@ -301,7 +294,7 @@ static void fui_get_hilbert_name(char out[16])
 
 /* Decode standard 4bpp NCLR/NCGR/NSCR from ARCID_POKEDEX_GRA into a 256x192 buffer. */
 static bool fui_decode_bg_256x192(u32 arcId, u32 nclrId, u32 ncgrId, u32 nscrId,
-                                  uint32_t *out256x192, bool transparentZero)
+                                  uint32_t *out256x192)
 {
     u32 palSize = 0u, chrSize = 0u, scrSize = 0u;
     uint8_t *nclr = (uint8_t *)GFL_ArcSystemReadHeapNewLZGetLen(arcId, nclrId, FALSE, HEAPID_TAIL(HEAPID_USER), &palSize);
@@ -333,9 +326,6 @@ static bool fui_decode_bg_256x192(u32 arcId, u32 nclrId, u32 ncgrId, u32 nscrId,
                         int sx = hflip ? (7 - px) : px;
                         uint8_t b = t[sy * 4 + (sx >> 1)];
                         uint8_t ci = (sx & 1) ? (b >> 4) : (b & 0xFu);
-                        if (ci == 0u && transparentZero) {
-                            continue;
-                        }
                         u32 pi = pbank * 16u + ci;
                         if (pi < palCount) {
                             dstRow[px] = fui_rgb555(pal16[pi]);
@@ -356,7 +346,7 @@ static bool fui_decode_bg_256x192(u32 arcId, u32 nclrId, u32 ncgrId, u32 nscrId,
 static void fui_load_pokedex_grid_bg(void)
 {
     uint32_t *tmp = (uint32_t *)malloc(256u * 192u * 4u);
-    if (tmp && fui_decode_bg_256x192(ARCID_POKEDEX_GRA, 49u, 58u, 64u, tmp, false)) {
+    if (tmp && fui_decode_bg_256x192(ARCID_POKEDEX_GRA, 49u, 58u, 64u, tmp)) {
         /* Center 256x192 horizontally (x=72..327) and vertically (y=24..215), and mirror/tile edges seamlessly. */
         for (int y = 0; y < FUI_H; ++y) {
             int sy = (y - 24);
@@ -379,12 +369,6 @@ static void fui_load_pokedex_grid_bg(void)
         }
     }
     free(tmp);
-}
-
-/* Load BW2 Red Pokedex hardware shutter (a/1/5/7 [4, 12, 40]) into sShutterBuf (transparent color 0). */
-static void fui_load_pokedex_shutter(void)
-{
-    sShutterLoaded = fui_decode_bg_256x192(ARCID_POKEDEX_GRA, 4u, 12u, 40u, sShutterBuf, true);
 }
 
 /* Load real BW1 Hilbert 80x80 front battle sprite from a/0/7/1[(VOL3_BW1_HILBERT_FRONT_SPRITE_SLOT)*8 + {1, 7}]. */
@@ -449,9 +433,10 @@ static void fui_draw_corner_scratch(int frame)
     }
 }
 
-/* Draw a crisp 16x16 Gen 5 Poke Ball capsule icon, either normal or frosted+padlocked. */
+/* Draw a Gen 5 Poke Ball capsule, either normal or frosted+padlocked, from 3x3 blocks around (cx, cy). */
 static void fui_draw_ball_capsule(int cx, int cy, bool locked, bool flash)
 {
+    enum { Z = 3 };
     const int r = 7;
     for (int dy = -r; dy <= r; ++dy) {
         for (int dx = -r; dx <= r; ++dx) {
@@ -472,29 +457,29 @@ static void fui_draw_ball_capsule(int cx, int cy, bool locked, bool flash)
             if (flash) {
                 col = fui_add_color(col, 140, 190, 220, 0);
             }
-            fui_put_px(cx + dx, cy + dy, col);
+            fui_fill_rect(cx + dx * Z, cy + dy * Z, Z, Z, col);
         }
     }
     /* Center button */
-    fui_fill_rect(cx - 2, cy - 1, 5, 3, fui_rgba(18, 22, 32, 255));
-    fui_fill_rect(cx - 1, cy, 3, 1, locked ? fui_rgba(140, 225, 255, 255) : fui_rgba(245, 248, 255, 255));
+    fui_fill_rect(cx - 2 * Z, cy - 1 * Z, 5 * Z, 3 * Z, fui_rgba(18, 22, 32, 255));
+    fui_fill_rect(cx - 1 * Z, cy, 3 * Z, Z, locked ? fui_rgba(140, 225, 255, 255) : fui_rgba(245, 248, 255, 255));
 
     if (locked) {
         /* Crisp crimson pixel-art padlock overlaid at bottom-right of capsule. */
-        int lx = cx + 2;
-        int ly = cy + 1;
+        int lx = cx + 2 * Z;
+        int ly = cy + 1 * Z;
         uint32_t shackle = fui_rgba(255, 110, 120, 255);
         uint32_t body = fui_rgba(215, 28, 42, 255);
         uint32_t dark = fui_rgba(26, 8, 12, 255);
         /* Shackle arch */
-        fui_fill_rect(lx + 1, ly - 3, 5, 1, shackle);
-        fui_fill_rect(lx + 1, ly - 2, 1, 2, shackle);
-        fui_fill_rect(lx + 5, ly - 2, 1, 2, shackle);
+        fui_fill_rect(lx + 1 * Z, ly - 3 * Z, 5 * Z, Z, shackle);
+        fui_fill_rect(lx + 1 * Z, ly - 2 * Z, Z, 2 * Z, shackle);
+        fui_fill_rect(lx + 5 * Z, ly - 2 * Z, Z, 2 * Z, shackle);
         /* Lock body */
-        fui_fill_rect(lx - 1, ly - 1, 9, 8, dark);
-        fui_fill_rect(lx, ly, 7, 6, body);
+        fui_fill_rect(lx - 1 * Z, ly - 1 * Z, 9 * Z, 8 * Z, dark);
+        fui_fill_rect(lx, ly, 7 * Z, 6 * Z, body);
         /* Keyhole */
-        fui_fill_rect(lx + 3, ly + 2, 1, 3, dark);
+        fui_fill_rect(lx + 3 * Z, ly + 2 * Z, Z, 3 * Z, dark);
     }
 }
 
@@ -546,6 +531,25 @@ typedef struct {
     char hilbertName[16];
 } FractureLockoutWork;
 
+static void fui_finish_lockout_frame(int f)
+{
+    /* Panels 03 -> 04 glitch transition: intense scanline tear & RGB-split bursts early on */
+    if (f < 22 || (f >= 44 && f < 66) || (f >= 82 && f < 94)) {
+        int inten = (f < 22) ? 4 : ((f < 66) ? 3 : 2);
+        fui_apply_glitch_pass((uint32_t)f * 173u + 0xA511u, inten);
+    }
+
+    /* Smooth fade-in from black (0..14) and fade-out to black (285..314) */
+    if (f < 14) {
+        uint32_t a = (uint32_t)((14 - f) * 255 / 14);
+        fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(0, 0, 0, a));
+    } else if (f >= 285) {
+        uint32_t a = (uint32_t)((f - 285) * 255 / 29);
+        if (a > 255u) a = 255u;
+        fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(0, 0, 0, a));
+    }
+}
+
 static void fui_render_lockout_frame(const FractureLockoutWork *w)
 {
     int f = w->frame;
@@ -567,11 +571,11 @@ static void fui_render_lockout_frame(const FractureLockoutWork *w)
     fui_draw_rect_border(258, 15, 124, 18, 1, fui_rgba(255, 120, 128, 255));
     fui_draw_text(269, 21, "! SYSTEM LOCKED !", fui_rgba(255, 245, 245, 255), fui_rgba(40, 0, 0, 200));
 
-    /* Left cyan holographic portrait frame (Hilbert BW1 battle sprite) */
-    fui_fill_rect(14, 44, 114, 122, fui_rgba(10, 22, 34, 240));
-    fui_draw_rect_border(14, 44, 114, 122, 2, fui_rgba(68, 205, 235, 255));
+    /* Left cyan holographic portrait frame (Hilbert BW1 battle sprite at 2x) */
+    fui_fill_rect(14, 44, 170, 182, fui_rgba(10, 22, 34, 240));
+    fui_draw_rect_border(14, 44, 170, 182, 2, fui_rgba(68, 205, 235, 255));
     if (sHilbertLoaded) {
-        int ox = 31;
+        int ox = 19;
         int oy = 62;
         int jitterX = (f < 95 && ((f & 3) == 0)) ? ((int)(fui_hash((uint32_t)f) % 5u) - 2) : 0;
         for (int y = 0; y < 80; ++y) {
@@ -589,65 +593,63 @@ static void fui_render_lockout_frame(const FractureLockoutWork *w)
                 if (scanDim) { r = (r * 7u) / 10u; g = (g * 7u) / 10u; b = (b * 7u) / 10u; }
                 if (g > 255u) g = 255u;
                 if (b > 255u) b = 255u;
-                fui_put_px(ox + x + jitterX, oy + y, fui_rgba(r, g, b, 245));
+                fui_fill_rect(ox + x * 2 + jitterX, oy + y * 2, 2, 2, fui_rgba(r, g, b, 245));
             }
         }
     }
     /* Subtle horizontal CRT lines over portrait box */
-    for (int y = 46; y < 164; y += 3) {
-        fui_fill_rect(16, y, 110, 1, fui_rgba(90, 225, 255, 26));
+    for (int y = 46; y < 224; y += 3) {
+        fui_fill_rect(16, y, 166, 1, fui_rgba(90, 225, 255, 26));
     }
 
     /* Right Owner-ID telemetry panel */
-    fui_fill_rect(136, 44, 250, 122, fui_rgba(10, 18, 30, 240));
-    fui_draw_rect_border(136, 44, 250, 122, 2, fui_rgba(68, 205, 235, 255));
-    fui_draw_text(148, 54, "OWNER RECORD REVERTED", fui_rgba(128, 228, 252, 255), fui_rgba(0, 0, 0, 220));
-    fui_fill_rect(146, 66, 230, 1, fui_rgba(55, 130, 165, 220));
+    fui_fill_rect(192, 44, 194, 182, fui_rgba(10, 18, 30, 240));
+    fui_draw_rect_border(192, 44, 194, 182, 2, fui_rgba(68, 205, 235, 255));
+    fui_draw_text(202, 56, "OWNER RECORD REVERTED", fui_rgba(128, 228, 252, 255), fui_rgba(0, 0, 0, 220));
+    fui_fill_rect(200, 70, 178, 1, fui_rgba(55, 130, 165, 220));
 
     char lineBuf[40];
     memcpy(lineBuf, "OWNER   :  ", 12);
     strncpy(lineBuf + 11, w->hilbertName, 16);
     lineBuf[27] = '\0';
-    fui_draw_text(148, 76, lineBuf, fui_rgba(245, 250, 255, 255), fui_rgba(0, 0, 0, 220));
-    fui_draw_text(148, 94, "ORIGIN  :  NUVEMA (2 YRS AGO)", fui_rgba(150, 188, 212, 255), fui_rgba(0, 0, 0, 220));
-    fui_draw_text(148, 112, "PC LINK :  OWNER MISMATCH", fui_rgba(255, 86, 94, 255), fui_rgba(0, 0, 0, 220));
+    fui_draw_text(202, 84, lineBuf, fui_rgba(245, 250, 255, 255), fui_rgba(0, 0, 0, 220));
+    fui_draw_text(202, 108, "ORIGIN  :  NUVEMA (2 YRS AGO)", fui_rgba(150, 188, 212, 255), fui_rgba(0, 0, 0, 220));
+    fui_draw_text(202, 132, "PC LINK :  OWNER MISMATCH", fui_rgba(255, 86, 94, 255), fui_rgba(0, 0, 0, 220));
 
     /* Crimson ACCESS DENIED warning strip */
-    fui_fill_rect(146, 132, 230, 24, fui_rgba(92, 16, 24, 245));
-    fui_draw_rect_border(146, 132, 230, 24, 1, fui_rgba(240, 62, 72, 255));
-    fui_draw_text(177, 141, "ACCESS DENIED: BOXES LOCKED", fui_rgba(255, 220, 222, 255), fui_rgba(30, 0, 0, 220));
-
-    /* Bottom Belt Capsules tray (6 Gen 5 Poke Balls locking one-by-one) */
-    fui_fill_rect(14, 174, 372, 54, fui_rgba(10, 16, 26, 242));
-    fui_draw_rect_border(14, 174, 372, 54, 1, fui_rgba(178, 34, 44, 255));
-    fui_draw_text(24, 182, "BELT CAPSULES:", fui_rgba(165, 192, 214, 255), fui_rgba(0, 0, 0, 220));
-
-    for (int i = 0; i < 6; ++i) {
-        int bx = 54 + i * 58;
-        int by = 207;
-        bool locked = (i < w->lockedBalls);
-        bool flash = (locked && i == w->lockedBalls - 1 && (f % 22) < 5);
-        fui_draw_ball_capsule(bx, by, locked, flash);
-    }
+    fui_fill_rect(200, 176, 178, 34, fui_rgba(92, 16, 24, 245));
+    fui_draw_rect_border(200, 176, 178, 34, 1, fui_rgba(240, 62, 72, 255));
+    fui_draw_text(208, 190, "ACCESS DENIED: BOXES LOCKED", fui_rgba(255, 220, 222, 255), fui_rgba(30, 0, 0, 220));
 
     /* Worn diagonal corner scratch in top-right bezel */
     fui_draw_corner_scratch(f);
 
-    /* Panels 03 -> 04 glitch transition: intense scanline tear & RGB-split bursts early on */
-    if (f < 22 || (f >= 44 && f < 66) || (f >= 82 && f < 94)) {
-        int inten = (f < 22) ? 4 : ((f < 66) ? 3 : 2);
-        fui_apply_glitch_pass((uint32_t)f * 173u + 0xA511u, inten);
-    }
+    fui_finish_lockout_frame(f);
+}
 
-    /* Smooth fade-in from black (0..14) and fade-out to black (285..314) */
-    if (f < 14) {
-        uint32_t a = (uint32_t)((14 - f) * 255 / 14);
-        fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(0, 0, 0, a));
-    } else if (f >= 285) {
-        uint32_t a = (uint32_t)((f - 285) * 255 / 29);
-        if (a > 255u) a = 255u;
-        fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(0, 0, 0, a));
+/* The lower screen shows columns 40-359: the belt's six Poke Balls, locking one by one. */
+static void fui_render_lockout_lower(const FractureLockoutWork *w)
+{
+    int f = w->frame;
+    memcpy(sFrameBuf, sBgBuf, FUI_FRAME_BYTES);
+    fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(8, 12, 22, 130));
+    fui_draw_rect_border(44, 4, 312, FUI_H - 8, 3, fui_rgba(178, 28, 38, 255));
+    fui_draw_rect_border(47, 7, 306, FUI_H - 14, 1, fui_rgba(240, 72, 82, 200));
+    fui_fill_rect(52, 12, 296, 24, fui_rgba(12, 18, 30, 235));
+    fui_draw_rect_border(52, 12, 296, 24, 1, fui_rgba(186, 38, 48, 255));
+    fui_draw_text(60, 20, "BELT CAPSULES", fui_rgba(165, 192, 214, 255), fui_rgba(0, 0, 0, 220));
+
+    char count[] = "0 / 6 LOCKED";
+    count[0] = (char)('0' + w->lockedBalls);
+    fui_draw_text(268, 20, count, (w->lockedBalls > 0) ? fui_rgba(255, 86, 94, 255) : fui_rgba(150, 188, 212, 255),
+                  fui_rgba(0, 0, 0, 220));
+
+    for (int i = 0; i < 6; ++i) {
+        bool locked = (i < w->lockedBalls);
+        bool flash = (locked && i == w->lockedBalls - 1 && (f % 22) < 5);
+        fui_draw_ball_capsule(110 + (i % 3) * 90, 88 + (i / 3) * 88, locked, flash);
     }
+    fui_finish_lockout_frame(f);
 }
 
 static GameEventReturnCode vol3_fracture_lockout_cb(GameEvent *event, u32 *state, void *data)
@@ -657,13 +659,14 @@ static GameEventReturnCode vol3_fracture_lockout_cb(GameEvent *event, u32 *state
     if (*state == 0u) {
         memset(w, 0, sizeof(*w));
         fui_get_hilbert_name(w->hilbertName);
-        if (!fui_alloc_buffers(true, false, true)) {
+        if (!fui_alloc_buffers(true, true)) {
             return GAMEEVENT_DONE;
         }
         if (!NitroPort_CutsceneOverlayBegin()) {
             fui_free_buffers();
             return GAMEEVENT_DONE;
         }
+        (void)NitroPort_CutsceneLowerBegin();
         fui_load_pokedex_grid_bg();
         fui_load_hilbert_sprite();
         GFL_SoundSEPlay(SEQ_SE_BEEP);
@@ -682,10 +685,13 @@ static GameEventReturnCode vol3_fracture_lockout_cb(GameEvent *event, u32 *state
 
     fui_render_lockout_frame(w);
     NitroPort_CutsceneOverlayPresent(sFrameBuf);
+    fui_render_lockout_lower(w);
+    NitroPort_CutsceneLowerPresent(sFrameBuf + 40, FUI_W);
     w->frame++;
 
     if (w->frame >= 315) {
         NitroPort_CutsceneOverlayEnd();
+        NitroPort_CutsceneLowerEnd();
         fui_free_buffers();
         return GAMEEVENT_DONE;
     }
@@ -801,6 +807,12 @@ static void fui_render_dragon_surge_frame(const FractureDragonSurgeWork *w)
     }
 }
 
+/* These effects repeat a short sample until something stops them. */
+static void fui_stop_se(u32 se, int fadeFrames)
+{
+    NNS_SndPlayerStopSeq(GFL_SoundPlayerGetHandle(GFL_SoundSequenceGetPlayerIndex(se)), fadeFrames);
+}
+
 static GameEventReturnCode vol3_fracture_dragon_surge_cb(GameEvent *event, u32 *state, void *data)
 {
     (void)event;
@@ -808,7 +820,7 @@ static GameEventReturnCode vol3_fracture_dragon_surge_cb(GameEvent *event, u32 *
     if (*state == 0u) {
         memset(w, 0, sizeof(*w));
         w->isWhite2 = vol3_dragon_is_act2_white2();
-        if (!fui_alloc_buffers(false, false, false)) {
+        if (!fui_alloc_buffers(false, false)) {
             return GAMEEVENT_DONE;
         }
         if (!NitroPort_CutsceneOverlayBegin()) {
@@ -824,6 +836,8 @@ static GameEventReturnCode vol3_fracture_dragon_surge_cb(GameEvent *event, u32 *
 
     if (w->frame == 18) {
         GFL_SoundSEPlay(SEQ_SE_W307_EXP);
+    } else if (w->frame == 90) {
+        fui_stop_se(SEQ_SE_FLD_166, 30);
     }
 
     fui_render_dragon_surge_frame(w);
@@ -923,7 +937,7 @@ void vol3_fracture_ui_start_celebi_leaf(GameSystem *gsys)
     if (mgr == NULL) {
         return;
     }
-    if (!fui_alloc_buffers(false, false, false)) {
+    if (!fui_alloc_buffers(false, false)) {
         return;
     }
     if (!NitroPort_CutsceneOverlayBegin()) {
@@ -952,130 +966,401 @@ void vol3_fracture_ui_stop_celebi_leaf(void)
 }
 
 /* ============================================================================
- * STAGE 4: PANEL 11: POKEDEX SHUTTER FRACTURE SNAP -> HARD POWER-CUT BLACK
+ * STAGE 4: PANEL 11: THE POKEDEX COVER CRACKS ACROSS BOTH SCREENS
+ *
+ * pokedex_open.c draws the real Pokedex. This draws only the damage over it: the scratch from Act I, the cracks
+ * spreading during the fracture, and then those same cracks each time the Pokedex opens until Rosa's vault does.
  * ============================================================================ */
 
+/* The closed Pokedex is one strip, taller than both screens: the upper glass, a hidden hinge and the ball cover.
+ * Opening it slides the strip down by CRACK_LOWER_Y, which brings the glass to the lower screen. */
+#define CRACK_H          504
+#define CRACK_LOWER_Y    260
+#define CRACK_SECTORS    10
+#define CRACK_RINGS      7
+#define CRACK_CELLS      (CRACK_SECTORS * CRACK_RINGS)
+#define CRACK_IMPACT_X   212.0f
+#define CRACK_IMPACT_Y   104.0f
+#define CRACK_EDGE       5.0f
+#define CRACK_TILE       10
+#define CRACK_ALL_FRAME  254
+#define SNAP_TICKS_PER_FRAME 2 /* The Pokedex runs at 60 frames a second, the scene at 30. */
+#define SNAP_FAIL_FRAME  142
+#define SNAP_BLACK_FRAME 164
+#define SNAP_END_FRAME   220
+
 typedef struct {
-    int frame;
-} FractureSnapWork;
+    uint8_t shard;
+    uint8_t birth; /* Frame the crack reaches this pixel. 255 means no crack here. */
+    uint8_t dark;
+    uint8_t lip;
+    uint8_t dim;
+} CrackPixel;
 
-/* 7 main crystalline fracture rays radiating out from the center shutter (200, 120). */
-static const struct {
-    int x1, y1, x2, y2, startFrame;
-} sCrackRays[9] = {
-    { 200, 120,  22,  14, 34 },
-    { 200, 120, 386,  12, 42 }, /* shoots straight to the worn top-right corner scratch! */
-    { 200, 120,  16, 178, 50 },
-    { 200, 120, 390, 188, 58 },
-    { 200, 120,  64, 232, 66 },
-    { 200, 120, 336, 234, 74 },
-    { 200, 120, 148,   8, 82 },
-    { 118,  72,  82, 126, 90 }, /* secondary spiderweb fork */
-    { 288,  70, 326, 124, 96 }, /* secondary spiderweb fork */
-};
+typedef struct {
+    CrackPixel px[FUI_W * CRACK_H];
+    uint32_t   rgba[FUI_W * CRACK_H];
+    float      x[CRACK_CELLS], y[CRACK_CELLS];
+    uint8_t    shard[CRACK_CELLS];
+    bool       snapping, cracked;
+    int        ticks;
+    int        slide, zoom;
+    int        glint; /* 0-8: the lit edges fade with the screen, which the overlay is drawn over. */
+    bool       stale;
+} CrackWork;
 
-static void fui_render_snap_frame(const FractureSnapWork *w)
+static CrackWork *sCracks;
+static bool sSnapQueued;
+
+static inline float crack_rand(uint32_t seed)
 {
-    int f = w->frame;
+    return (float)(fui_hash(seed) & 0xFFFFu) / 32767.5f - 1.0f;
+}
 
-    /* Frames >= 152: INSTANT HARD POWER-CUT TO PURE PITCH BLACK (dead silence). */
-    if (f >= 152) {
-        memset(sFrameBuf, 0, FUI_FRAME_BYTES);
-        fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(0, 0, 0, 255));
-        return;
+static inline float crack_ease(float t)
+{
+    t = (t < 0.0f) ? 0.0f : (t > 1.0f) ? 1.0f : t;
+    return t * t * (3.0f - 2.0f * t);
+}
+
+/* Noise that kinks the straight borders between shards. */
+static float crack_noise(float x, float y, uint32_t seed)
+{
+    float gx = x / 17.0f, gy = y / 17.0f;
+    int ix = (int)gx, iy = (int)gy;
+    float fx = gx - (float)ix, fy = gy - (float)iy;
+    uint32_t k = seed + (uint32_t)ix * 31u + (uint32_t)iy * 1009u;
+    float top = crack_rand(k) * (1.0f - fx) + crack_rand(k + 31u) * fx;
+    float bottom = crack_rand(k + 1009u) * (1.0f - fx) + crack_rand(k + 1040u) * fx;
+    return top * (1.0f - fy) + bottom * fy;
+}
+
+/* Shards sit in loose rings around the impact, so most cracks run outward from it. */
+static void crack_place_shards(CrackWork *w)
+{
+    static const float dir[CRACK_SECTORS][2] = {
+        { 0.98f, 0.20f }, { 0.76f, 0.65f }, { 0.36f, 0.93f }, { -0.06f, 1.00f }, { -0.46f, 0.89f },
+        { -0.84f, 0.54f }, { -1.00f, -0.05f }, { -0.68f, -0.73f }, { 0.05f, -1.00f }, { 0.76f, -0.65f },
+    };
+    static const float radius[CRACK_RINGS] = { 20.0f, 50.0f, 92.0f, 150.0f, 225.0f, 310.0f, 400.0f };
+
+    for (int r = 0; r < CRACK_RINGS; ++r) {
+        for (int s = 0; s < CRACK_SECTORS; ++s) {
+            int i = r * CRACK_SECTORS + s;
+            float wobble = radius[r] * 0.13f;
+            w->x[i] = CRACK_IMPACT_X + dir[s][0] * radius[r] + crack_rand((uint32_t)i * 7u + 11u) * wobble;
+            w->y[i] = CRACK_IMPACT_Y + dir[s][1] * radius[r] + crack_rand((uint32_t)i * 7u + 12u) * wobble;
+            /* Joining some neighbours leaves long splinters instead of an even web. */
+            w->shard[i] = (r > 0 && fui_hash((uint32_t)i + 90u) % 100u < 58u) ? w->shard[i - CRACK_SECTORS] : (uint8_t)i;
+        }
     }
+}
 
-    /* Base: Real BW2 Red-Grid Pokedex backdrop + crimson bezel */
-    memcpy(sFrameBuf, sBgBuf, FUI_FRAME_BYTES);
-    fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(32, 4, 8, 90));
-    fui_draw_rect_border(4, 4, FUI_W - 8, FUI_H - 8, 3, fui_rgba(182, 24, 34, 255));
+/* The cover gives way in three knocks, timed to the sounds in vol3_dex_cracks_snap. The last runs down the hinge. */
+static uint8_t crack_birth(float dist, uint32_t border)
+{
+    dist *= 1.0f + 0.18f * crack_rand(border);
+    if (dist < 44.0f) return (uint8_t)(34.0f + dist / 11.0f);
+    if (dist < 112.0f) return (uint8_t)(66.0f + (dist - 44.0f) / 12.0f);
+    dist = 90.0f + (dist - 112.0f) / 11.0f;
+    return (uint8_t)((dist > 124.0f) ? 124.0f : dist);
+}
 
-    /* Centered Real BW2 Red Pokedex Hardware Shutter (256x192 -> x=72, y=24) */
-    if (sShutterLoaded) {
-        for (int y = 0; y < 192; ++y) {
-            uint32_t *dstRow = &sFrameBuf[(y + 24) * FUI_W + 72];
-            const uint32_t *srcRow = &sShutterBuf[y * 256];
-            for (int x = 0; x < 256; ++x) {
-                if ((srcRow[x] & 0xFFu) != 0u) {
-                    dstRow[x] = fui_blend_over(dstRow[x], srcRow[x]);
-                }
-            }
+static void crack_map_pixel(CrackWork *w, int x, int y, const uint8_t *cells, int count)
+{
+    CrackPixel *out = &w->px[y * FUI_W + x];
+    float fx = (float)x, fy = (float)y;
+    float rx = fx - CRACK_IMPACT_X, ry = fy - CRACK_IMPACT_Y;
+    float dist = __builtin_sqrtf(rx * rx + ry * ry);
+    float bend = (dist > 60.0f) ? 4.5f : dist * 4.5f / 60.0f;
+    float wx = fx + crack_noise(fx, fy, 501u) * bend, wy = fy + crack_noise(fx, fy, 907u) * bend;
+    float d2[CRACK_CELLS];
+    int near = 0, other = 0;
+    for (int k = 0; k < count; ++k) {
+        float dx = wx - w->x[cells[k]], dy = wy - w->y[cells[k]];
+        d2[k] = dx * dx + dy * dy;
+        if (d2[k] < d2[near]) near = k;
+    }
+    int a = cells[near];
+    float edge = 1e9f;
+    for (int k = 0; k < count; ++k) {
+        int i = cells[k];
+        if (w->shard[i] == w->shard[a]) continue;
+        float dx = w->x[i] - w->x[a], dy = w->y[i] - w->y[a];
+        float e = (d2[k] - d2[near]) * 0.5f / __builtin_sqrtf(dx * dx + dy * dy);
+        if (e < edge) {
+            edge = e;
+            other = i;
         }
     }
 
-    /* Top-right corner scratch glinting brightly */
-    fui_draw_corner_scratch(f + 20);
+    uint32_t sa = w->shard[a], sb = w->shard[other];
+    /* Where the player looks stays lit; the rest falls into shadow. */
+    float lx = (fx - 190.0f) / 330.0f, ly = (fy - 215.0f) / 400.0f;
+    float light = 0.66f - 0.62f * crack_ease(__builtin_sqrtf(lx * lx + ly * ly));
+    out->shard = (uint8_t)sa;
+    out->dim = (uint8_t)(255.0f * (1.0f - light));
+    out->birth = 255u;
+    out->dark = 0u;
+    out->lip = 0u;
+    if (edge > CRACK_EDGE) {
+        return;
+    }
+    out->birth = crack_birth(dist, (sa < sb) ? sa * 128u + sb : sb * 128u + sa);
 
-    /* Procedural cyan crystalline frost cracks spiderwebbing outward from shutter center */
-    for (int i = 0; i < 9; ++i) {
-        if (f < sCrackRays[i].startFrame) continue;
-        int dt = f - sCrackRays[i].startFrame;
-        int prog = (dt >= 14) ? 14 : dt;
-        int ex = sCrackRays[i].x1 + ((sCrackRays[i].x2 - sCrackRays[i].x1) * prog) / 14;
-        int ey = sCrackRays[i].y1 + ((sCrackRays[i].y2 - sCrackRays[i].y1) * prog) / 14;
-        fui_draw_line(sCrackRays[i].x1, sCrackRays[i].y1, ex, ey, 3, fui_rgba(64, 215, 255, 160));
-        fui_draw_line(sCrackRays[i].x1, sCrackRays[i].y1, ex, ey, 1, fui_rgba(220, 252, 255, 255));
+    float half = 0.45f + 1.0f / (1.0f + dist * 0.03f) + 0.25f * crack_noise(fx, fy, 333u);
+    /* Thin out before the top edge, which shows once the cover slides. */
+    float thin = (y < 14) ? (float)y / 14.0f : 1.0f;
+    half = half * thin - 0.5f * (1.0f - thin);
+    float dark = half + 0.5f - edge;
+    dark = (dark < 0.0f) ? 0.0f : (dark > 1.0f) ? 1.0f : dark;
+    float shade = 0.26f * crack_ease(1.0f - edge / CRACK_EDGE) * thin;
+    out->dark = (uint8_t)(255.0f * (dark * 0.90f + (1.0f - dark) * shade));
+    /* The broken edge facing the light catches a little of it. */
+    float nx = w->x[other] - w->x[a], ny = w->y[other] - w->y[a];
+    float facing = (-0.62f * nx - 0.78f * ny) / __builtin_sqrtf(nx * nx + ny * ny);
+    float lip = 1.0f - (edge - half - 0.7f) * (edge - half - 0.7f) * 1.3f;
+    if (facing < 0.0f && lip > 0.0f) out->lip = (uint8_t)(110.0f * -facing * lip);
+}
+
+static void crack_build(CrackWork *w)
+{
+    crack_place_shards(w);
+    for (int ty = 0; ty < CRACK_H; ty += CRACK_TILE) {
+        for (int tx = 0; tx < FUI_W; tx += CRACK_TILE) {
+            /* Only shards about as close as the nearest can border this tile. The margin covers twice
+             * the distance to its corner (6.4 and up to 6.4 of bend) and twice CRACK_EDGE. */
+            float d[CRACK_CELLS], best = 1e9f;
+            uint8_t cells[CRACK_CELLS];
+            int count = 0;
+            for (int i = 0; i < CRACK_CELLS; ++i) {
+                float dx = (float)tx + 4.5f - w->x[i], dy = (float)ty + 4.5f - w->y[i];
+                d[i] = __builtin_sqrtf(dx * dx + dy * dy);
+                if (d[i] < best) best = d[i];
+            }
+            for (int i = 0; i < CRACK_CELLS; ++i) {
+                if (d[i] <= best + 36.0f) cells[count++] = (uint8_t)i;
+            }
+            for (int i = 0; i < CRACK_TILE * CRACK_TILE; ++i) {
+                crack_map_pixel(w, tx + i % CRACK_TILE, ty + i / CRACK_TILE, cells, count);
+            }
+        }
+    }
+}
+
+/* The scrape Hilbert's Pokedex got in Chargestone Cave, on the frame's upper right corner. */
+static void crack_add_scratch(CrackWork *w)
+{
+    static const struct {
+        float x0, y0, x1, y1, width, light;
+    } strokes[] = {
+        { 326.0f, 5.0f, 359.0f, 31.0f, 1.25f, 185.0f }, { 334.0f, 5.0f, 358.0f, 23.0f, 0.85f, 145.0f },
+        { 327.0f, 11.0f, 352.0f, 32.0f, 0.75f, 120.0f }, { 344.0f, 6.0f, 358.0f, 17.0f, 0.70f, 115.0f },
+        { 334.0f, 23.0f, 350.0f, 36.0f, 0.60f, 95.0f },
+    };
+
+    for (int y = 0; y < 44; ++y) {
+        for (int x = 316; x < 368; ++x) {
+            CrackPixel *out = &w->px[y * FUI_W + x];
+            float light = 0.0f, shade = 0.0f;
+            for (size_t i = 0; i < sizeof(strokes) / sizeof(strokes[0]); ++i) {
+                float vx = strokes[i].x1 - strokes[i].x0, vy = strokes[i].y1 - strokes[i].y0;
+                float px = (float)x - strokes[i].x0, py = (float)y - strokes[i].y0;
+                float len2 = vx * vx + vy * vy;
+                float t = (px * vx + py * vy) / len2;
+                float off = (px * vy - py * vx) / __builtin_sqrtf(len2);
+                if (t < 0.0f || t > 1.0f) continue;
+                /* It bites hardest near the middle and skips over the surface. */
+                float bite = crack_ease(4.0f * t * (1.0f - t)) * (0.72f + 0.45f * crack_noise((float)x * 3.0f, (float)y * 3.0f, 77u + (uint32_t)i));
+                float half = strokes[i].width * bite;
+                float cover = half + 0.5f - ((off < 0.0f) ? -off : off);
+                cover = (cover < 0.0f) ? 0.0f : (cover > 1.0f) ? 1.0f : cover;
+                if (cover * strokes[i].light > light) light = cover * strokes[i].light;
+                /* A thin shadow on the lower side makes it a groove. */
+                float lower = 1.0f - ((off + half + 0.8f < 0.0f) ? -(off + half + 0.8f) : off + half + 0.8f);
+                if (lower * bite > shade) shade = lower * bite;
+            }
+            if (out->birth != 255u || (light < 8.0f && shade < 0.1f)) continue;
+            out->birth = 0u;
+            out->lip = (uint8_t)light;
+            out->dark = (uint8_t)(120.0f * ((shade > 1.0f) ? 1.0f : shade));
+        }
+    }
+}
+
+/* f is the fracture's frame: the scratch shows from 0 and every crack by CRACK_ALL_FRAME. */
+static void crack_render(CrackWork *w, int f)
+{
+    bool power = w->snapping;
+    if (power && f >= SNAP_BLACK_FRAME) {
+        for (int i = 0; i < FUI_W * CRACK_H; ++i) w->rgba[i] = fui_rgba(0, 0, 0, 255);
+        return;
     }
 
-    /* Harsh 18-frame DS/3DS horizontal scanline tear & RGB-split glitch right before power-cut! */
-    if (f >= 134 && f < 152) {
-        int inten = 4 + ((f - 134) / 3);
-        fui_apply_glitch_pass((uint32_t)f * 251u + 0xBEEFu, inten);
+    /* The light goes out shard by shard once the power fails. */
+    uint32_t lit[CRACK_CELLS];
+    for (int i = 0; i < CRACK_CELLS; ++i) {
+        float level = 1.0f;
+        if (power) {
+            float dies = (float)SNAP_FAIL_FRAME + 6.0f + 8.0f * crack_rand((uint32_t)i + 700u);
+            level = 1.0f - 0.9f * crack_ease(((float)f - dies) / 5.0f);
+            if (f >= SNAP_FAIL_FRAME) level *= 0.88f + 0.12f * crack_rand((uint32_t)(f / 2) + 40u);
+        }
+        lit[i] = (uint32_t)(256.0f * level);
     }
 
-    /* Brief 10-frame fade-in from black at the start */
-    if (f < 10) {
-        uint32_t a = (uint32_t)((10 - f) * 255 / 10);
-        fui_fill_rect(0, 0, FUI_W, FUI_H, fui_rgba(0, 0, 0, a));
+    for (int i = 0; i < FUI_W * CRACK_H; ++i) {
+        const CrackPixel *p = &w->px[i];
+        uint32_t show = 256u, lip = 0u;
+        if (power) show = (lit[p->shard] * (255u - p->dim)) / 255u;
+        if (f >= p->birth) {
+            lip = (uint32_t)p->lip * (uint32_t)w->glint / 8u;
+            lip = (lip * show) >> 8;
+            show = (show * (255u - p->dark)) / 255u;
+        }
+        /* Black at 1 - show with white at lip over it, as one straight-alpha color. */
+        uint32_t a = 255u - (((show * 255u) >> 8) * (255u - lip)) / 255u;
+        uint32_t v = (a != 0u) ? lip * 255u / a : 0u;
+        w->rgba[i] = fui_rgba(v, v, v, a);
     }
+}
+
+/* Moves the damage with the cover, when the cover itself moves: at VBlank. The lower screen's zoom grows from its own center. */
+static void crack_place(int slide, int zoom)
+{
+    float k = 32.0f / (float)(32 + zoom), y = (float)-slide;
+    NitroCutsceneStripView upper = { 0.0f, y, (float)FUI_W, (float)FUI_H };
+    NitroCutsceneStripView lower = { 200.0f - 160.0f * k, y + (float)CRACK_LOWER_Y + 150.0f * (1.0f - k), 320.0f * k,
+                                     (float)FUI_H * k };
+    NitroPort_CutsceneStripPlace(0, upper);
+    NitroPort_CutsceneStripPlace(1, lower);
+}
+
+static void crack_present(CrackWork *w)
+{
+    crack_render(w, w->snapping ? w->ticks / SNAP_TICKS_PER_FRAME : w->cracked ? CRACK_ALL_FRAME : 0);
+    NitroPort_CutsceneStripPresent(w->rgba);
+    w->stale = false;
+}
+
+void vol3_dex_cracks_end(void)
+{
+    if (sCracks == NULL) {
+        return;
+    }
+    NitroPort_CutsceneStripEnd();
+    free(sCracks);
+    sCracks = NULL;
+}
+
+void vol3_dex_cracks_begin(void)
+{
+    /* Playing Act II first seals the vault before Act I, where Hilbert's Pokedex is still whole. */
+    bool act1 = vol3_is_bw1_era();
+    bool cracked = !act1 && vol3_save_is_act2_fracture_vault_active();
+    /* Rosa's is the same Pokedex, so it always has Hilbert's scratch. */
+    bool scratched = !act1 || vol3_save_get_state()->bw1_works[VOL3_BW1_WORK_CHARGESTONE - 0x4000u] != 0u;
+    if (sCracks != NULL || (!scratched && !sSnapQueued)) {
+        return;
+    }
+    sCracks = (CrackWork *)calloc(1u, sizeof(*sCracks));
+    if (sCracks == NULL) {
+        return;
+    }
+    if (!NitroPort_CutsceneStripBegin()) {
+        vol3_dex_cracks_end();
+        return;
+    }
+    sCracks->snapping = sSnapQueued;
+    sCracks->cracked = cracked;
+    if (cracked || sSnapQueued) {
+        crack_build(sCracks);
+    } else {
+        for (int i = 0; i < FUI_W * CRACK_H; ++i) sCracks->px[i].birth = 255u;
+    }
+    crack_add_scratch(sCracks);
+    crack_place(0, 0);
+    crack_present(sCracks);
+}
+
+void vol3_dex_cracks_update(bool lit, int slide, int zoom)
+{
+    CrackWork *w = sCracks;
+    if (w == NULL) {
+        return;
+    }
+    int glint = lit ? ((w->glint < 8) ? w->glint + 1 : 8) : 0;
+    w->slide = slide * 5 / 4;
+    w->zoom = zoom;
+    if (glint != w->glint) {
+        w->glint = glint;
+        w->stale = true;
+    }
+    if (w->stale) {
+        crack_present(w);
+    }
+}
+
+void vol3_dex_cracks_vblank(void)
+{
+    if (sCracks != NULL) {
+        crack_place(sCracks->slide, sCracks->zoom);
+    }
+}
+
+bool vol3_dex_cracks_snapping(void)
+{
+    return sSnapQueued;
+}
+
+bool vol3_dex_cracks_snap(void)
+{
+    CrackWork *w = sCracks;
+    if (w == NULL) {
+        return true;
+    }
+    ++w->ticks;
+    if (w->ticks % SNAP_TICKS_PER_FRAME != 0) {
+        return false;
+    }
+    int f = w->ticks / SNAP_TICKS_PER_FRAME;
+    if (f == 34 || f == 66) {
+        GFL_SoundSEPlay(SEQ_SE_W059_01);
+    } else if (f == 90) {
+        GFL_SoundSEPlay(SEQ_SE_SW_GIANTHOLE_05);
+    } else if (f == SNAP_FAIL_FRAME) {
+        GFL_SoundSEPlay(SEQ_SE_BEEP);
+    } else if (f == SNAP_BLACK_FRAME) {
+        /* Instant hard power-cut click -> dead silence */
+        GFL_SoundBGMStopImmediate();
+        fui_stop_se(SEQ_SE_W059_01, 0);
+        fui_stop_se(SEQ_SE_SW_GIANTHOLE_05, 0);
+        GFL_SoundSEPlay(SEQ_SE_CANCEL2);
+    }
+    if (f <= SNAP_BLACK_FRAME) {
+        w->stale = true;
+    }
+    return f >= SNAP_END_FRAME;
 }
 
 static GameEventReturnCode vol3_fracture_snap_cb(GameEvent *event, u32 *state, void *data)
 {
-    (void)event;
-    FractureSnapWork *w = (FractureSnapWork *)data;
+    PokedexOpenParam *param = (PokedexOpenParam *)data;
     if (*state == 0u) {
-        memset(w, 0, sizeof(*w));
-        if (!fui_alloc_buffers(true, true, false)) {
-            return GAMEEVENT_DONE;
-        }
-        if (!NitroPort_CutsceneOverlayBegin()) {
-            fui_free_buffers();
-            return GAMEEVENT_DONE;
-        }
-        fui_load_pokedex_grid_bg();
-        fui_load_pokedex_shutter();
+        param->gameData = GSYS_GetGameData(GameEvent_GetGameSystem(event));
+        param->playerInfo = GetGameDataPlayerInfo(param->gameData);
+        sSnapQueued = true;
+        GSYS_QueueProcAsEvent(event, OVERLAY_POKEDEX_OPEN, &POKEDEX_OPEN_PROC_FUNCTIONS, param);
         *state = 1u;
         return GAMEEVENT_CONTINUE;
     }
-
-    if (w->frame == 34 || w->frame == 66) {
-        GFL_SoundSEPlay(SEQ_SE_W059_01);
-    } else if (w->frame == 90) {
-        GFL_SoundSEPlay(SEQ_SE_SW_GIANTHOLE_05);
-    } else if (w->frame == 134) {
-        GFL_SoundSEPlay(SEQ_SE_BEEP);
-    } else if (w->frame == 152) {
-        /* Instant hard power-cut click -> dead silence */
-        GFL_SoundBGMStopImmediate();
-        GFL_SoundSEPlay(SEQ_SE_CANCEL2);
-    }
-
-    fui_render_snap_frame(w);
-    NitroPort_CutsceneOverlayPresent(sFrameBuf);
-    w->frame++;
-
-    if (w->frame >= 210) {
-        NitroPort_CutsceneOverlayEnd();
-        fui_free_buffers();
-        return GAMEEVENT_DONE;
-    }
-    return GAMEEVENT_CONTINUE;
+    sSnapQueued = false;
+    return GAMEEVENT_DONE;
 }
 
 GameEvent *vol3_fracture_ui_create_snap_event(GameSystem *gsys)
 {
-    return GameEvent_Create(gsys, NULL, vol3_fracture_snap_cb, sizeof(FractureSnapWork));
+    return GameEvent_Create(gsys, NULL, vol3_fracture_snap_cb, sizeof(PokedexOpenParam));
 }
 
 #endif /* !BB2_HOST_TEST */

@@ -86,12 +86,20 @@ def load_johto_option_a_spec(path: Path | None = None) -> dict:
     return json.loads(spec_path.read_text(encoding="utf-8"))
 
 
+def reused_slot_ids(spec: dict) -> set[int]:
+    """Retired Team Flare slots that Kanto's story battles take over."""
+    reused = {int(b["id"]) for b in spec.get("story_bosses", []) if b.get("reuses_retired_slot")}
+    if stray := reused - set(spec["excluded_trainers"]["team_flare"]):
+        raise ValueError(f"Not retired trainer slots: {sorted(stray)}")
+    return reused
+
+
 def excluded_trainer_ids(spec: dict) -> set[int]:
     ex = spec.get("excluded_trainers", {})
     out: set[int] = set()
     for group in ex.values():
         out.update(int(tid) for tid in group)
-    return out
+    return out - reused_slot_ids(spec)
 
 
 def postgame_untouched_ids(spec: dict) -> set[int]:
@@ -521,7 +529,8 @@ def _encode_curated_trainer(
     resolved_party = _resolve_curated_party_for_rom(party, lookup, n016)
     enc_spec = {
         "id": spec_entry["id"],
-        "battle_format": spec_entry.get("battle_format", "Single"),
+        # Two Trainers in one double battle must both be marked Single: a Double battle never loads the second one.
+        "battle_format": "Single" if "paired_with" in spec_entry else spec_entry.get("battle_format", "Single"),
         "default_ivs": spec_entry.get("default_ivs", 220),
         "money": orig_hdr[17] if len(orig_hdr) > 17 else 0,
         "format_flag": 3,
@@ -542,6 +551,8 @@ def _encode_curated_trainer(
             header[16] |= 0x02
         else:
             header[16] &= ~0x02
+    if "money" in spec_entry:
+        header[17] = int(spec_entry["money"])
     # Enforce explicit AI flags if provided (clearing legacy tag-battle bits), else keep smart AI.
     if "ai_flags" in spec_entry:
         struct.pack_into("<I", header, 12, int(spec_entry["ai_flags"]))
@@ -763,6 +774,8 @@ def apply_johto_option_a_trainers(
             raise ValueError(f"Duplicate trainer ID {tid} in story_bosses")
         touched_ids.add(tid)
         ensure_trainer_slot(tid)
+        if sboss.get("reuses_retired_slot"):
+            trd_files[tid] = bytes(20)  # drop Team Flare's class, items and prize
 
         hdr, party_blob, mons = _encode_curated_trainer(
             trd_files[tid], sboss, sboss["pokemon"], lookup, n016
@@ -911,6 +924,7 @@ def apply_johto_option_a_trainers(
         "rivals": rival_summaries,
         "story_bosses": story_boss_summaries,
         "trainer_name_overrides": trainer_name_overrides,
+        "silent_trainers": sorted(reused_slot_ids(spec)),
         "zones": zone_summaries,
     }
 
@@ -961,7 +975,7 @@ def main() -> int:
     )
     print(
         f"[johto-option-a] Untouched protected sets: "
-        f"{summary['excluded_untouched_count']} excluded (39 Team Flare + 2 Bell Tower Hilda/Hilbert), "
+        f"{summary['excluded_untouched_count']} excluded (Team Flare + 2 Bell Tower Hilda/Hilbert), "
         f"{summary['postgame_untouched_count']} postgame pinnacle (incl. Route 26/27, E4+Lance, Silver #3, Cynthia, Alder, Red)"
     )
     print("\nOption A Johto Gym Leader Progression (Mainland-First Order):")

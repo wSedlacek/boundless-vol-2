@@ -15,7 +15,7 @@
       "kind": "dialogue",
       "key": "S2_03B_opelucid_iris_steps_up",
       "speaker": "drayden",
-      "text": "Drayden: Augh! If there were only\ntwo of me! Protecting frozen[SCROLL]Opelucid while they flee...[PAGE]Iris already stepped right in\nfront of me when the ice hit.[PAGE]She said: 'I'm the Champion now.\nYou get them out. I'll hold the[SCROLL]ship.' ...She truly has grown.[PAGE]",
+      "text": "Drayden: Augh! If there were only\ntwo of me! Protecting frozen[SCROLL]Opelucid while they flee...[PAGE]Iris already stepped right in\nfront of me when the ice hit.[PAGE]She said: 'I'm the Champion now,\nso I'll keep that ship busy while[SCROLL]you get everybody out!' ...She[SCROLL]truly has grown.[PAGE]",
       "rom_patch": {
         "category": "act2_scene",
         "act": "act2",

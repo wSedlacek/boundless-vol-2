@@ -148,8 +148,8 @@
       "act": "act1",
       "scene_mode": "modify",
       "modification_charter": {
-        "change_budget": "single_line_patch",
-        "max_new_dialogue_beats": 1,
+        "change_budget": "targeted_beat",
+        "max_new_dialogue_beats": 2,
         "narrative_purpose": "Plant a subtle familiarity beat inside N's existing Mistralton City dialogue (txt[27]) that pays off after Return #2.",
         "preserve_intact": [
           "N's entire Mistralton conversation about Pokémon and Ghetsis's stone search (txt[21..26])",
@@ -166,11 +166,11 @@
         "n",
         "colress"
       ],
-      "stage_notes": "Existing Mistralton City encounter outside Mistralton Gym; single surgical dialogue update at txt[27] where N remarks that standing across from Hilbert feels strangely familiar.",
+      "stage_notes": "Existing Mistralton City encounter outside Mistralton Gym; single surgical dialogue update at txt[27] where N remarks that standing across from Hilbert feels strangely familiar. Colress is an optional NPC by the mouth of Chargestone Cave.",
       "offscreen_before": [
         {
           "character": "hilbert",
-          "event": "Claimed the Ancient Key Stone in Relic Castle and crossed Chargestone Cave, where N questioned Pokédex categorization."
+          "event": "Claimed the Ancient Key Stone in Relic Castle and crossed Chargestone Cave, where the Shadow Triad dragged him to N, his Pokédex hit the rock and scratched one corner, and N questioned Pokédex categorization."
         },
         {
           "character": "colress",
@@ -178,7 +178,8 @@
         }
       ],
       "required_outcomes": [
-        "N quietly remarks that standing across from Hilbert feels familiar, as if a bond like his already tested N's formula once before."
+        "N quietly remarks that standing across from Hilbert feels familiar, as if a bond like his already tested N's formula once before.",
+        "Colress tells Hilbert about the young man who can hear Pokémon, years before he measures them himself."
       ],
       "foreshadowing": [
         "F02",
@@ -219,7 +220,7 @@
         "n",
         "ghetsis"
       ],
-      "stage_notes": "Canonical BW1 climax (Cap 58) with Reshiram/Zekrom assigned dynamically by 0x41F0 (1=Truth: Hilbert Reshiram / N Zekrom; 2=Ideals: Hilbert Zekrom / N Reshiram). C runtime seals Hilbert's PC/party into Vault #1 on Act I completion and soft-resets through boot logos, opening intro, and title screen.",
+      "stage_notes": "Canonical BW1 climax (Cap 58) with Reshiram/Zekrom assigned dynamically by 0x41F0 (1=Truth: Hilbert Reshiram / N Zekrom; 2=Ideals: Hilbert Zekrom / N Reshiram). C runtime seals Hilbert's PC/party into Vault #1 on Act I completion and plays the credits and THE END before the title screen.",
       "offscreen_before": [
         {
           "character": "n",
@@ -228,7 +229,7 @@
       ],
       "required_outcomes": [
         "Honor 0x41F0 branch for Light/Dark Stone and Reshiram/Zekrom assignment without altering N's canonical farewell.",
-        "Seal Hilbert's BW1 PC/party into Vault #1 (V3PC) while keeping the Pokédex unwiped, then soft-reset to the BW2 boot/intro/title flow."
+        "Seal Hilbert's BW1 PC/party into Vault #1 (V3PC) while keeping the Pokédex unwiped, then play the credits and THE END and return to the title screen."
       ],
       "foreshadowing": [],
       "implemented_in": "compat/boundless-vol3/src/vol3_dragon_branch.c + compat/boundless-vol3/src/vol3_campaign.c"
@@ -416,7 +417,7 @@
       "act": "act2",
       "scene_mode": "modify",
       "modification_charter": {
-        "narrative_purpose": "Deepen Driftveil's Old Plasma vs. Neo Plasma divide: Rood explains Looker let reformed members go to return stolen Pokémon while Zinzolin escaped, a former member returns a stolen Sewaddle ('No. It fixes this one.'), and Hugh confronts N directly.",
+        "narrative_purpose": "Deepen Driftveil's Old Plasma vs. Neo Plasma divide: Rood explains Looker let reformed members go to return stolen Pokémon while Zinzolin escaped, a former member returns a stolen Sewaddle and admits he had no good answer for its owner, and Hugh confronts N directly.",
         "change_budget": "targeted_beat",
         "max_new_dialogue_beats": 3,
         "anchor": {
@@ -512,7 +513,7 @@
       "act": "act2",
       "scene_mode": "modify",
       "modification_charter": {
-        "narrative_purpose": "Deliver Colress's turning point on the Plasma Frigate: Ghetsis leaves his safety findings unread, and N confronts Colress ('...They're screaming. Measure that.' / '...I did. That is what bothers me.'), earning Colress's Act III alliance.",
+        "narrative_purpose": "Deliver Colress's turning point on the Plasma Frigate: Ghetsis leaves his safety findings unread, and N confronts Colress about the Pokémon screaming during his test, which his own readings confirm, earning Colress's Act III alliance.",
         "change_budget": "targeted_beat",
         "max_new_dialogue_beats": 2,
         "anchor": {
@@ -586,7 +587,7 @@
         "n",
         "ghetsis"
       ],
-      "stage_notes": "Giant Chasm inner cavern (z=604). Rosa defeats Kyurem to defuse it, then battles Ghetsis (tr=345). Mid-battle, Ghetsis activates his Poké Ball jammer (vol3_fracture_run_lockout_client: animation, taunts, and forced recall of Rosa's active Pokémon), sealing Rosa's team into Vault #2. A post-battle defeat cutscene plays on the cavern floor with Ghetsis, N, and the Shadow Triad before fading to black and soft-resetting through boot logos, intro, and title screen.",
+      "stage_notes": "Giant Chasm inner cavern (z=604). Rosa defeats Kyurem to defuse it, then battles Ghetsis (tr=345). Mid-battle, Ghetsis activates his Poké Ball jammer (vol3_fracture_run_lockout_client: animation, taunts, and forced recall of Rosa's active Pokémon), sealing Rosa's team into Vault #2. A post-battle defeat cutscene plays on the cavern floor with Ghetsis, N, and the Shadow Triad before fading to black and playing the credits and THE END before the title screen.",
       "offscreen_before": [
         {
           "character": "colress",
@@ -600,7 +601,7 @@
       "required_outcomes": [
         "Defeat Kyurem to defuse it, then trigger Ghetsis's mid-battle Poké Ball lockout before his final Pokémon faints.",
         "Play the post-battle Giant Chasm defeat cutscene with Ghetsis, N, and the Shadow Triad.",
-        "Seal Rosa's Act II party/PC into Vault #2 (leaving the Pokédex unwiped), save, and soft-reset through boot/intro/title."
+        "Seal Rosa's Act II party/PC into Vault #2 (leaving the Pokédex unwiped), save, and play the credits and THE END, and return to the title screen."
       ],
       "foreshadowing": [
         "F09"
@@ -854,7 +855,7 @@
       "implemented_in": "tools/vol3/story_scripts.py::patch_ecruteak_and_burned_tower_clue"
     },
     {
-      "id": "S3-04A",
+      "id": "S3-05A",
       "act": "act3",
       "scene_mode": "new",
       "title": "Cianwood Beach: Colress's Seaward Scan",
@@ -878,7 +879,7 @@
       "order": 21
     },
     {
-      "id": "S3-04B",
+      "id": "S3-05B",
       "act": "act3",
       "scene_mode": "new",
       "title": "Olivine City Plaza: N Crossing North",
@@ -902,7 +903,7 @@
       "order": 22
     },
     {
-      "id": "S3-05B",
+      "id": "S3-05C",
       "act": "act3",
       "scene_mode": "new",
       "title": "Violet City: N Outside Sprout Tower",
@@ -926,44 +927,35 @@
       "order": 23
     },
     {
-      "id": "S3-05A",
+      "id": "S3-05D",
       "order": 24,
       "act": "act3",
       "scene_mode": "new",
-      "title": "Sprout Tower, Kurt's House & Ilex Forest: Silver Clash #1 & Celebi",
+      "title": "Sprout Tower 3F: Silver Clash #1",
       "era": "bw2",
-      "zone_id": 1120,
-      "vol3_zone_id": 1120,
-      "location_name": "Violet City, Azalea Town & Ilex Forest Shrine",
+      "zone_id": 1109,
+      "vol3_zone_id": 1109,
+      "location_name": "Violet City: Sprout Tower 3F",
       "cast": [
         "rosa",
         "silver",
-        "kurt",
-        "celebi",
-        "falkner",
-        "bugsy",
-        "rocket_grunt"
+        "falkner"
       ],
-      "stage_notes": "Sprout Tower 3F (z=1109, Silver Clash #1, Cap 39), Kurt's House (z=1118, Ilex Shrine lore around Gym #4 Falkner Cap 39 & Gym #5 Bugsy Cap 44), and Ilex Forest (z=1120) where Celebi flashes out in green light and Silver witnesses it before bolting to report to Giovanni.",
+      "stage_notes": "Sprout Tower 3F (z=1109). Silver waits above the Sages and battles Rosa (Silver Clash #1, tr=1083, Cap 39) around Gym #4 Falkner.",
       "offscreen_before": [
-        {
-          "character": "kurt",
-          "event": "Hurt his back trying to drive Team Rocket Grunts out of Slowpoke Well alone."
-        },
         {
           "character": "silver",
           "event": "Groomed by Giovanni in Ethan's absence into a cold enforcer convinced only raw strength matters; scouts Johto's shrines on Giovanni's orders."
         }
       ],
       "required_outcomes": [
-        "Defeat Silver Clash #1 in Sprout Tower 3F (tr=1083, Cap 39).",
-        "Hear Kurt's Voice of the Forest lore and witness Celebi's startle in Ilex Forest (observed by Silver)."
+        "Defeat Silver Clash #1 in Sprout Tower 3F (tr=1083, Cap 39)."
       ],
       "foreshadowing": [],
-      "implemented_in": "tools/vol3/story_johto_siege.py::patch_s3_05a_escalation"
+      "implemented_in": "tools/vol3/story_johto_siege.py::patch_silver_and_celebi"
     },
     {
-      "id": "S3-05C",
+      "id": "S3-05E",
       "act": "act3",
       "scene_mode": "new",
       "title": "Azalea Town: Neo Plasma & Rocket Handoff",
@@ -986,8 +978,40 @@
       "order": 25
     },
     {
-      "id": "S3-06",
+      "id": "S3-05F",
       "order": 26,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Kurt's House & Ilex Forest: Celebi & Silver",
+      "era": "bw2",
+      "zone_id": 1120,
+      "vol3_zone_id": 1120,
+      "location_name": "Azalea Town & Ilex Forest Shrine",
+      "cast": [
+        "rosa",
+        "kurt",
+        "bugsy",
+        "celebi",
+        "silver",
+        "rocket_grunt"
+      ],
+      "stage_notes": "Kurt's House (z=1118) has the Ilex Shrine lore, around Gym #5 Bugsy (Cap 44). In Ilex Forest (z=1120) Celebi flashes out in green light. Silver sees it, battles Rosa for the Pokédex that woke it (tr=1225, Cap 44), loses, and runs to tell Giovanni.",
+      "offscreen_before": [
+        {
+          "character": "kurt",
+          "event": "Hurt his back trying to drive Team Rocket Grunts out of Slowpoke Well alone."
+        }
+      ],
+      "required_outcomes": [
+        "Hear Kurt's Voice of the Forest lore and witness Celebi's startle in Ilex Forest.",
+        "Defeat Silver in Ilex Forest (tr=1225, Cap 44) and keep the Pokédex."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_johto_siege.py::patch_silver_and_celebi"
+    },
+    {
+      "id": "S3-06",
+      "order": 27,
       "act": "act3",
       "scene_mode": "new",
       "title": "Goldenrod City & Radio Tower 6F: Rocket Patrols, Colress & N",
@@ -1029,21 +1053,20 @@
     },
     {
       "id": "S3-06A",
-      "order": 27,
+      "order": 28,
       "act": "act3",
       "scene_mode": "new",
-      "title": "Occupied Mahogany & Blackthorn: Rocket Patrols, Proton & Dragon's Den Gate",
+      "title": "Occupied Mahogany Town: Rocket Patrols",
       "era": "bw2",
-      "zone_id": 1055,
-      "vol3_zone_id": 1055,
-      "location_name": "Mahogany Town & Blackthorn City",
+      "zone_id": 1051,
+      "vol3_zone_id": 1051,
+      "location_name": "Mahogany Town",
       "cast": [
         "rosa",
         "pryce",
-        "clair",
         "rocket_grunt"
       ],
-      "stage_notes": "Occupied Mahogany Town (z=1051, Gym #7 Pryce Cap 54) and Blackthorn City (z=1055, Gym #8 Clair Cap 59). Rosa clears street Rocket patrols, defeats Executive Proton (tr=1207), and satisfies the Dragon's Den Elder (all 8 Johto Badges, Ilex Celebi seen, Radio Tower 6F visited) to enter Dragon's Den.",
+      "stage_notes": "Occupied Mahogany Town (z=1051), around Gym #7 Pryce (Cap 54). Rosa clears two Rocket patrols from the street.",
       "offscreen_before": [
         {
           "character": "giovanni",
@@ -1051,11 +1074,10 @@
         }
       ],
       "required_outcomes": [
-        "Defeat Mahogany and Blackthorn Rocket patrols plus Executive Proton (tr=1207).",
-        "Unlock Dragon's Den entrance via the Blackthorn Dragon Elder."
+        "Defeat both Mahogany Rocket patrols."
       ],
       "foreshadowing": [],
-      "implemented_in": "tools/vol3/story_johto_siege.py::patch_s3_06a_rocket_occupation"
+      "implemented_in": "tools/vol3/story_johto_siege.py::patch_occupied_cities"
     },
     {
       "id": "S3-06B",
@@ -1080,7 +1102,7 @@
         "Plants the crack in Silver's resolve before Ilex Forest Siege"
       ],
       "implemented_in": "tools/vol3/story_act3_expansion.py",
-      "order": 28
+      "order": 29
     },
     {
       "id": "S3-06C",
@@ -1104,14 +1126,38 @@
         "Colress concedes Rosa's bond is ready for Blackthorn and Dragon's Den"
       ],
       "implemented_in": "tools/vol3/story_act3_expansion.py",
-      "order": 29
+      "order": 30
+    },
+    {
+      "id": "S3-06D",
+      "order": 31,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Occupied Blackthorn City: Proton & Dragon's Den Gate",
+      "era": "bw2",
+      "zone_id": 1055,
+      "vol3_zone_id": 1055,
+      "location_name": "Blackthorn City",
+      "cast": [
+        "rosa",
+        "clair",
+        "rocket_grunt"
+      ],
+      "stage_notes": "Occupied Blackthorn City (z=1055), around Gym #8 Clair (Cap 59). Rosa clears the street patrol, defeats Executive Proton (tr=1207), and satisfies the Dragon's Den Elder (all 8 Johto Badges, Ilex Celebi seen, Radio Tower 6F visited) to enter Dragon's Den.",
+      "offscreen_before": [],
+      "required_outcomes": [
+        "Defeat the Blackthorn Rocket patrol and Executive Proton (tr=1207).",
+        "Unlock Dragon's Den entrance via the Blackthorn Dragon Elder."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/story_johto_siege.py::patch_occupied_cities"
     },
     {
       "id": "S3-07",
-      "order": 30,
+      "order": 32,
       "act": "act3",
       "scene_mode": "new",
-      "title": "Dragon's Den Cavern: Hilbert Reunion & Vault #1",
+      "title": "Dragon's Den Cavern: Hilbert Found",
       "era": "bw2",
       "zone_id": 1182,
       "vol3_zone_id": 1182,
@@ -1125,7 +1171,7 @@
         "hilbert",
         "n"
       ],
-      "stage_notes": "Dragon's Den Cavern Shrine deck (z=1182). Rosa finds Hilbert at the Dragon Shrine; N catches up after two years across two regions. Hilbert disappears from the map as he joins Rosa's party (enabling SELECT switching between Rosa and Hilbert across all subsequent scenes) and Vault #1 unlocks into the PC.",
+      "stage_notes": "Dragon's Den Cavern Shrine deck (z=1182). Rosa finds Hilbert at the Dragon Shrine and N catches up with him after two years. The snow outside stops in midair and Celebi cries out from Ilex. Hilbert and N leave for the shrine on N's dragon ahead of Rosa. Hilbert does not join here and no vault unlocks.",
       "offscreen_before": [
         {
           "character": "giovanni",
@@ -1141,18 +1187,18 @@
         }
       ],
       "required_outcomes": [
-        "Reunite Rosa, Hilbert, and N at Dragon's Den Cavern.",
-        "Hilbert joins the player party (unlocking SELECT protagonist switching) and Vault #1 restores."
+        "Rosa finds Hilbert, and he and N leave for Ilex Forest without her.",
+        "Set the Act III chapter to Ilex (1). SELECT switching stays locked and Hilbert's boxes stay his."
       ],
       "foreshadowing": [],
       "implemented_in": "tools/vol3/story_scripts.py::patch_dragons_den_hilbert_reunion"
     },
     {
       "id": "S3-08A",
-      "order": 31,
+      "order": 33,
       "act": "act3",
       "scene_mode": "new",
-      "title": "Ilex Forest Siege: Silver Clash #2, Giovanni & Colress",
+      "title": "Ilex Forest Siege: Silver, Giovanni & the Kidnapping",
       "era": "bw2",
       "zone_id": 1120,
       "vol3_zone_id": 1120,
@@ -1167,10 +1213,11 @@
         "n",
         "silver",
         "giovanni",
+        "colress",
         "celebi",
         "rocket_grunt"
       ],
-      "stage_notes": "Ilex Forest Shrine clearing (z=1120). Rosa/Hilbert arrive with N and their partner behind them, battle Rocket sentries, defeat Silver Clash #2 (tr=1244, Cap 59) and Boss Giovanni (tr=1249, Cap 59), and drive Team Rocket out. Colress arrives, takes a reading at the shrine, and explains how to jump back to Giant Chasm.",
+      "stage_notes": "Ilex Forest Shrine clearing (z=1120). Rosa battles through the Rocket sentries and arrives while N and Hilbert are already facing Team Rocket. She beats Silver (tr=1244) and Giovanni (tr=1249), but the recording shuts Hilbert's and N's Poké Balls. Rocket takes both of them and Celebi to Kanto and the shrine goes dark. Rosa keeps her party. Silver walks out on his father, and Colress sends her to Ecruteak after Ho-Oh.",
       "offscreen_before": [
         {
           "character": "giovanni",
@@ -1178,18 +1225,371 @@
         }
       ],
       "required_outcomes": [
-        "Defeat Ilex Rocket sentries, Silver Clash #2 (tr=1244), and Boss Giovanni (tr=1249).",
-        "Colress reads the shrine and sets up Return #1 to Giant Chasm (supports playing as either Rosa or Hilbert)."
+        "Defeat the Ilex sentries, Silver Clash #2 (tr=1244) and Giovanni (tr=1249).",
+        "Hilbert, N and Celebi are taken to Kanto. Set the chapter to Kidnapped (2), with Rosa's party untouched."
       ],
       "foreshadowing": [],
       "implemented_in": "tools/vol3/story_johto_siege.py::patch_s3_08a_ilex_siege"
     },
     {
-      "id": "S3-08",
-      "order": 32,
+      "id": "S3-08B",
+      "order": 34,
       "act": "act3",
       "scene_mode": "new",
-      "title": "Ilex Forest Shrine: Return #1 Departure to Giant Chasm",
+      "title": "Ecruteak Dance Theater: Five Kimono Girls",
+      "era": "bw2",
+      "zone_id": 1100,
+      "vol3_zone_id": 1100,
+      "location_name": "Ecruteak Dance Theater",
+      "cast": [
+        "rosa",
+        "morty",
+        "kimono_girl"
+      ],
+      "stage_notes": "Ecruteak Dance Theater (z=1100). Morty confirms the story of Ho-Oh's fire. The Kimono Girls look after a wing it left behind, and Rosa battles all five of them for it, with a rest between battles. Morty takes her up Bell Tower.",
+      "offscreen_before": [
+        {
+          "character": "eusine",
+          "event": "Ran from Ilex to Ecruteak to tell Morty the shrine had gone dark."
+        }
+      ],
+      "required_outcomes": [
+        "Beat all five Kimono Girls, with a rest after each battle.",
+        "Receive the wing and climb Bell Tower with Morty."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::patch_theater"
+    },
+    {
+      "id": "S3-08C",
+      "order": 35,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Bell Tower Roof: Ho-Oh",
+      "era": "bw2",
+      "zone_id": 1216,
+      "vol3_zone_id": 1216,
+      "location_name": "Bell Tower Roof",
+      "cast": [
+        "rosa",
+        "morty",
+        "ho_oh",
+        "rocket_grunt"
+      ],
+      "stage_notes": "Bell Tower roof (z=1216). A Rocket Grunt with a recording of Rosa's Poké Balls puts them out one at a time. Ho-Oh's fire lights them again. Rosa beats the Grunt and catches Ho-Oh, which the story requires: if she runs, it waits for her. Knocking it out is a gag ending: it burns to ash, Morty swears it will get up, the credits roll, THE END appears, and the game resets without saving.",
+      "offscreen_before": [
+        {
+          "character": "giovanni",
+          "event": "Sent a Grunt after Rosa with the recording made at the shrine."
+        }
+      ],
+      "required_outcomes": [
+        "The Rainbow Wing undoes the recording that shut Rosa's Poké Balls.",
+        "Catch Ho-Oh (Lv. 60). Fainting it, running or losing lets the player try again; only the catch sets chapter 3."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::patch_roof"
+    },
+    {
+      "id": "S3-08D",
+      "order": 36,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "New Bark Town: The Blockade",
+      "era": "bw2",
+      "zone_id": 1028,
+      "vol3_zone_id": 1028,
+      "location_name": "New Bark Town",
+      "cast": [
+        "rosa",
+        "elm",
+        "silver",
+        "shadow_triad",
+        "rocket_grunt"
+      ],
+      "stage_notes": "New Bark Town (z=1028), with optional Rocket patrols on Routes 45 and 29. Professor Elm pulls Rosa into his lab and heals her team. One of the Shadow Triad is waiting for her, and leaves to report that her Poké Balls never went dark. Silver turns up at Elm's back door to take her through Tohjo Falls.",
+      "offscreen_before": [
+        {
+          "character": "elm",
+          "event": "Hid eleven Trainers in the lab storeroom and saw Hilbert and N driven over the bridge."
+        }
+      ],
+      "required_outcomes": [
+        "Beat the Shadow Triad member waiting in New Bark Town.",
+        "Leave with Silver by boat."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::patch_new_bark"
+    },
+    {
+      "id": "S3-08E",
+      "order": 37,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Tohjo Falls: Giovanni's Hideout",
+      "era": "bw2",
+      "zone_id": 1218,
+      "vol3_zone_id": 1218,
+      "location_name": "Tohjo Falls",
+      "cast": [
+        "rosa",
+        "silver",
+        "rocket_grunt"
+      ],
+      "stage_notes": "Tohjo Falls (z=1218). Silver knows the way through because his father used to hide here. Rosa beats the Grunt at the landing, and Silver and Weavile hold off the rest.",
+      "offscreen_before": [],
+      "required_outcomes": [
+        "Cross Giovanni's old hideout and leave through the gap behind the falls while Silver holds the Grunts."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::patch_tohjo"
+    },
+    {
+      "id": "S3-08F",
+      "order": 38,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Reception Gate: The Truck",
+      "era": "bw2",
+      "zone_id": 1206,
+      "vol3_zone_id": 1206,
+      "location_name": "Reception Gate",
+      "cast": [
+        "rosa",
+        "blue",
+        "rocket_grunt"
+      ],
+      "stage_notes": "The gate between Johto and Kanto (z=1206). A jammer the size of a truck covers the whole building. Rosa's Poké Balls flicker and stay lit. Blue has walked over from Viridian City to break the truck with a shovel.",
+      "offscreen_before": [
+        {
+          "character": "blue",
+          "event": "Wrecked the jammer truck parked outside the gate."
+        }
+      ],
+      "required_outcomes": [
+        "Beat the Grunt at the Reception Gate and meet Blue."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::patch_gate"
+    },
+    {
+      "id": "S3-08G",
+      "order": 39,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Viridian Gym: Kanto's Leaders",
+      "era": "bw2",
+      "zone_id": 1268,
+      "vol3_zone_id": 1268,
+      "location_name": "Viridian Gym",
+      "cast": [
+        "rosa",
+        "hilbert",
+        "blue",
+        "brock",
+        "misty",
+        "erika",
+        "janine",
+        "sabrina"
+      ],
+      "stage_notes": "Viridian City Gym (z=1268), once Giovanni's. Blue and Brock shelter people whose Pokémon can't come out. The other Leaders bring news of the Power Plant and Saffron City.",
+      "offscreen_before": [
+        {
+          "character": "elm",
+          "event": "Telephoned Professor Oak, who called Kanto's Leaders together at Viridian Gym."
+        }
+      ],
+      "required_outcomes": [
+        "Set chapter 4 on arrival and open the shelter as a base with a nurse, a PC and a boat back to Johto.",
+        "Misty takes the player to the Power Plant (chapter 4) and Sabrina takes them to Silph Co. (chapter 7)."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::build_shelter"
+    },
+    {
+      "id": "S3-08H",
+      "order": 40,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Kanto Power Plant: Lights Out",
+      "era": "bw2",
+      "zone_id": 1270,
+      "vol3_zone_id": 1270,
+      "location_name": "Kanto Power Plant",
+      "cast": [
+        "rosa",
+        "surge",
+        "rocket_grunt"
+      ],
+      "stage_notes": "The Kanto Power Plant (z=1270). Misty brings Rosa in by the river. Rosa beats the guard while Lt. Surge shuts down his own generators. In the dark, the Rainbow Wing's light passes through the wall and wakes Hilbert's Poké Balls.",
+      "offscreen_before": [
+        {
+          "character": "misty",
+          "event": "Swam Rosa past the front of the Power Plant to the back door."
+        }
+      ],
+      "required_outcomes": [
+        "Cut the power so that every Poké Ball in the building opens, then hand control to Hilbert."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::build_plant"
+    },
+    {
+      "id": "S3-08I",
+      "order": 41,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Power Plant Guard Room: Hilbert's Escape",
+      "era": "bw2",
+      "zone_id": 1269,
+      "vol3_zone_id": 1269,
+      "location_name": "Power Plant Guard Room",
+      "cast": [
+        "hilbert",
+        "n",
+        "shadow_triad",
+        "rocket_grunt"
+      ],
+      "stage_notes": "The locked guard room in the Power Plant (z=1269), played as Hilbert with the team he raised in Johto. His Bag and a Storage System terminal are in the room. He beats the guard, frees N, and gets past the Shadow Triad.",
+      "offscreen_before": [
+        {
+          "character": "hilbert",
+          "event": "Raised a Johto team of six over two years while he looked for N."
+        }
+      ],
+      "required_outcomes": [
+        "Play as Hilbert with his own Johto team, his Act I Bag and his own boxes.",
+        "Beat the guard and the Shadow Triad and leave with N."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::build_cells"
+    },
+    {
+      "id": "S3-08J",
+      "order": 42,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Kanto Power Plant: Together Again",
+      "era": "bw2",
+      "zone_id": 1270,
+      "vol3_zone_id": 1270,
+      "location_name": "Kanto Power Plant",
+      "cast": [
+        "rosa",
+        "hilbert",
+        "n",
+        "proton",
+        "surge",
+        "misty"
+      ],
+      "stage_notes": "The Power Plant hall (z=1270). Rosa meets Hilbert and N. Hilbert joins her for good: one party, with everyone else in the boxes, one Bag, and SELECT to switch Trainers. Proton is guarding an empty building, because Giovanni has moved to Saffron City.",
+      "offscreen_before": [
+        {
+          "character": "proton",
+          "event": "Was left behind with the copies when Giovanni drove the working machine to Saffron."
+        }
+      ],
+      "required_outcomes": [
+        "Hilbert joins: his six and his boxes move into new boxes under his name, the Bags combine and the money is added up. Rosa's six stay in the party.",
+        "SELECT switching unlocks (chapter 6). Beating Proton stops the machine (chapter 7)."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::build_plant"
+    },
+    {
+      "id": "S3-08K",
+      "order": 43,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Silph Co.: The Open Door",
+      "era": "bw2",
+      "zone_id": 1271,
+      "vol3_zone_id": 1271,
+      "location_name": "Silph Co.",
+      "cast": [
+        "rosa",
+        "hilbert",
+        "n",
+        "colress",
+        "giovanni",
+        "sabrina",
+        "rocket_grunt"
+      ],
+      "stage_notes": "The top floor of Silph Co. (z=1271). Giovanni has used Hilbert's name and Celebi's stolen power to open a way back to the night he lost, three years ago, and he walks through it. Colress and N hold it open for Rosa and Hilbert.",
+      "offscreen_before": [
+        {
+          "character": "giovanni",
+          "event": "Used Celebi and Colress's regulator to open the way to Silph Co. three years ago."
+        }
+      ],
+      "required_outcomes": [
+        "Giovanni goes through the opening to the night he lost Silph Co.",
+        "Follow him with two Pokémon able to battle."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::build_silph"
+    },
+    {
+      "id": "S3-08L",
+      "order": 44,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Silph Co., Three Years Ago",
+      "era": "bw2",
+      "zone_id": 1272,
+      "vol3_zone_id": 1272,
+      "location_name": "Silph Co., Three Years Ago",
+      "cast": [
+        "rosa",
+        "hilbert",
+        "giovanni",
+        "celebi"
+      ],
+      "stage_notes": "The same office three years earlier (z=1272), on the night Red took Silph Co. back. The younger Giovanni asks about his son and does not like the answer. He takes the deal anyway, and Rosa and Hilbert battle both of him. Celebi is freed, and someone who says nothing is coming up the stairs.",
+      "offscreen_before": [],
+      "required_outcomes": [
+        "Beat both Giovannis in a double battle and bring Celebi home (chapter 8)."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::build_silph_past"
+    },
+    {
+      "id": "S3-08M",
+      "order": 45,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Silph Co. & the Magnet Train",
+      "era": "bw2",
+      "zone_id": 1271,
+      "vol3_zone_id": 1271,
+      "location_name": "Silph Co. & the Magnet Train",
+      "cast": [
+        "rosa",
+        "hilbert",
+        "n",
+        "colress",
+        "sabrina",
+        "celebi"
+      ],
+      "stage_notes": "Back in the present (z=1271, then Goldenrod Station z=1144). Sabrina arrests Giovanni, Colress stays to take his machine apart, and the others ride the Magnet Train back to Johto with Celebi asleep in N's lap.",
+      "offscreen_before": [
+        {
+          "character": "giovanni",
+          "event": "Asked Sabrina whether Silver had called."
+        }
+      ],
+      "required_outcomes": [
+        "Take the Magnet Train from Saffron City back to Goldenrod City."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::build_silph"
+    },
+    {
+      "id": "S3-09",
+      "order": 46,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Ilex Forest Shrine: Relighting the Shrine & Return #1",
       "era": "bw2",
       "zone_id": 1120,
       "vol3_zone_id": 1120,
@@ -1202,31 +1602,33 @@
         "rosa",
         "hilbert",
         "n",
+        "colress",
         "celebi"
       ],
-      "stage_notes": "Ilex Forest Shrine (z=1120). Talking to the shrine triggers Celebi's time jump back to Giant Chasm (z=604) with the player's Act III team intact and no Poké Ball lockout.",
+      "stage_notes": "Ilex Forest Shrine (z=1120), after the Magnet Train. Ho-Oh relights the dark shrine, Celebi goes home, and talking to the shrine starts Return #1 to Giant Chasm (z=604) with the player's Act III team intact.",
       "offscreen_before": [
         {
-          "character": "n",
-          "event": "Arrived ahead at Ilex Forest Shrine and calmed Celebi so it could listen to both protagonists' living memories."
+          "character": "giovanni",
+          "event": "Sat down on the stairs at Silph Co. and telephoned his son."
         },
         {
-          "character": "hilbert",
-          "event": "Traveled silently west with Rosa from Blackthorn to Ilex Forest."
+          "character": "colress",
+          "event": "Rode the Magnet Train back with the recovered regulator to take a reading at the shrine."
         }
       ],
       "required_outcomes": [
-        "Warp from Ilex Shrine to Giant Chasm for the Return #1 rematch against Ghetsis (supports both Rosa and Hilbert)."
+        "Relight the shrine (chapter 9).",
+        "Warp from the shrine to Giant Chasm for the Return #1 rematch against Ghetsis, as either Rosa or Hilbert."
       ],
       "foreshadowing": [],
       "implemented_in": "tools/vol3/story_scripts.py::patch_ilex_forest_shrine"
     },
     {
-      "id": "S3-09",
-      "order": 33,
+      "id": "S3-10",
+      "order": 47,
       "act": "act3",
       "scene_mode": "new",
-      "title": "Ilex Forest Shrine: Return #1 Aftermath & One-Way Return #2",
+      "title": "Ilex Forest Shrine: The Second Reading & One-Way Return #2",
       "era": "bw2",
       "zone_id": 1120,
       "vol3_zone_id": 1120,
@@ -1263,8 +1665,8 @@
       "implemented_in": "tools/vol3/story_scripts.py::patch_ilex_forest_shrine"
     },
     {
-      "id": "S3-10",
-      "order": 34,
+      "id": "S3-11",
+      "order": 48,
       "act": "act3",
       "scene_mode": "new",
       "title": "Accumula Plaza Return #2: Refusing the Split & True Ending",
@@ -1280,7 +1682,7 @@
         "hilbert",
         "n"
       ],
-      "stage_notes": "BW1 Accumula Plaza (z=1677), framed identically to S1-02 with Hilbert, N, and Cheren in their exact positions. Hilbert lands mid-dialogue at N's Truth-or-Ideals question with a new 3rd option refusing the split. Choosing Truth or Ideals displays '...But nothing changed.' and erases the save; choosing the 3rd option leaves N quietly reflective before he walks off screen, fading to black, saving, and soft-resetting through boot/intro/title so Continue loads Hilbert in his Nuvema Town bedroom with all cleared flags intact and every box/team unlocked for postgame.",
+      "stage_notes": "BW1 Accumula Plaza (z=1677), framed identically to S1-02 with Hilbert, N, and Cheren in their exact positions. Hilbert lands mid-dialogue at N's Truth-or-Ideals question with a new 3rd option refusing the split. Choosing Truth or Ideals displays '...But nothing changed.' and erases the save; choosing the 3rd option leaves N quietly reflective before he walks off screen, fading to black, saving, and playing the credits and THE END, and returning to the title screen so Continue loads Hilbert in his Nuvema Town bedroom with all cleared flags intact and every box/team unlocked for postgame.",
       "offscreen_before": [
         {
           "character": "n",
@@ -1290,7 +1692,7 @@
       "required_outcomes": [
         "Re-frame BW1 Accumula Plaza identically to S1-02 with Cheren present.",
         "Choosing Truth or Ideals triggers the bad ending ('...But nothing changed.' + save erasure); choosing the 3rd option resolves the butterfly-effect true ending.",
-        "Fade to black, save cleanly, soft-reset through boot/intro/title, and spawn Hilbert in his Nuvema Town bedroom on Continue with all flags and boxes preserved."
+        "Fade to black, save cleanly, play the credits and THE END, and return to the title screen, and spawn Hilbert in his Nuvema Town bedroom on Continue with all flags and boxes preserved."
       ],
       "foreshadowing": [
         "F01",
@@ -1298,6 +1700,40 @@
         "F11"
       ],
       "implemented_in": "tools/vol3/story_scripts.py::patch_accumula_ideology_choice"
+    },
+    {
+      "id": "S3-12",
+      "order": 49,
+      "act": "act3",
+      "scene_mode": "new",
+      "title": "Viridian Gym: The Leaders' Turn",
+      "era": "bw2",
+      "zone_id": 1268,
+      "vol3_zone_id": 1268,
+      "location_name": "Viridian Gym",
+      "cast": [
+        "blue",
+        "brock",
+        "misty",
+        "surge",
+        "erika",
+        "janine",
+        "sabrina",
+        "blaine"
+      ],
+      "stage_notes": "After the true ending, Blue waits at the Reception Gate (z=1206) and walks the player to Viridian Gym (z=1268). Kanto's eight Leaders battle there in any order, except Blue, who goes last. Each of them remembers something about Red, who is on Mt. Silver.",
+      "offscreen_before": [
+        {
+          "character": "blaine",
+          "event": "Came over from Cinnabar Island after the Power Plant's machine was taken apart."
+        }
+      ],
+      "required_outcomes": [
+        "Open only at stage 6. Each Leader can be battled again.",
+        "Blue battles last, after the other seven (flags 0x3E77..0x3E7E)."
+      ],
+      "foreshadowing": [],
+      "implemented_in": "tools/vol3/kanto.py::build_shelter"
     }
   ]
 }

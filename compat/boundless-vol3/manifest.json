@@ -45,6 +45,14 @@
       "dst": "port/game/src/vol3_save_timeskip.c"
     },
     {
+      "src": "src/vol3_reunion.h",
+      "dst": "include/vol3_reunion.h"
+    },
+    {
+      "src": "src/vol3_reunion.c",
+      "dst": "port/game/src/vol3_reunion.c"
+    },
+    {
       "src": "src/vol3_bw1_scrcmd.h",
       "dst": "include/vol3_bw1_scrcmd.h"
     },

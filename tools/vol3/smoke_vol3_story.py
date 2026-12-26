@@ -7,10 +7,12 @@ against the staged `boundless-vol3-debug` build to visually and programmatically
 verify:
   1. beat1a_aspertia_mom:    Act III Aspertia House (z=428) Mom wake-up & Dex glitch
   2. beat1b_aspertia_bianca: Act III Aspertia City (z=427) Bianca auth & 3-starter menu
-  3. beat2_dragons_den:      Dragon's Den (z=1182) Hilbert reunion + Action 2 announcement
-  4. beat3a_ilex_return1:    Ilex Forest Shrine (z=1120, stage=4) -> Giant Chasm (z=604) warp
-  5. beat3b_ilex_return2:    Ilex Forest Shrine (z=1120, stage=5) -> BW1 Accumula (z=1677)
-                             auto-triggered Return #2 Binary Negation -> True Ending (Action 5)
+  3. beat2a..beat2g:         The Act III chapters in order: Dragon's Den, the Ilex siege, the Kimono
+                             Girls, Ho-Oh, New Bark Town, Hilbert's escape, and Silph Co. today and
+                             three years ago. The join needs a person: Hilbert's own team has to beat
+                             the Shadow Triad first
+  4. beat3a_ilex_return1:    Relit Ilex Forest Shrine (z=1120, stage=4) -> Giant Chasm (z=604) warp
+  5. beat3b_ilex_return2:    Ilex Forest Shrine (z=1120, stage=5) -> BW1 Accumula (z=1677) warp
   6. beat4_accumula_direct:  Direct boot into BW1 Accumula (z=1677, active_era=1, stage=5)
                              verifying plaza Return #2 confrontation & True Ending
 
@@ -44,6 +46,7 @@ VOL3_SAVE_TOTAL_BYTES = 0x200000
 VOL3_SAVE_FORMAT_VERSION = 3
 VOL3_STATE_SIZE = 2984
 VOL3_SHA256_OFFSET = 2948
+VOL3_REUNION_OFFSET = 2812
 VOL3_FLASH_SLOT_A_OFFSET = 0x0FC000
 VOL3_FLASH_SLOT_B_OFFSET = 0x0FE000
 VOL3_FLASH_COMMIT_OFFSET = 0x001FF0
@@ -54,6 +57,30 @@ VOL3_ERA_BW1 = 1
 STAGE_ACT3_JOHTO = 3
 STAGE_ACT3_HILBERT_FOUND = 4
 STAGE_RETURN1_CLEARED = 5
+CHAPTER_START = 0
+CHAPTER_SIEGE = 1
+CHAPTER_KIDNAPPED = 2
+CHAPTER_HO_OH = 3
+CHAPTER_KANTO = 4
+CHAPTER_ESCAPE = 5
+CHAPTER_SAFFRON = 7
+CHAPTER_SILPH_DONE = 8
+CHAPTER_SHRINE_LIT = 9
+
+# Eight Johto Badges, N at the Radio Tower and Celebi at Ilex: Dragon's Den stays shut without them.
+DEN_FLAGS = {**{f: 1 for f in range(0x3F62, 0x3F6A)}, 0x3E2E: 1, 0x3E32: 1}
+KIMONO_FLAGS = {f: 1 for f in range(0x3E70, 0x3E77)}
+# Strong enough to win the story battles with Ice Beam alone, which few of their teams resist.
+STORY_PARTY = {
+    "all": {
+        "level": 100,
+        "max_hp": 999,
+        "hp": 999,
+        "item": 234,
+        "moves": [58, 58, 58, 58],
+        "stats": dict.fromkeys(("atk", "def", "spe", "spa", "spd"), 999),
+    }
+}
 
 DEFAULT_BASE_SAVE = "boundless-route19-starter"
 
@@ -94,6 +121,7 @@ def _build_vol3_state_bytes(
     bw1_works: dict[int, int] | None = None,
     header_flags: int = 0,
     partner_info: bytes | None = None,
+    chapter: int | None = None,
 ) -> bytes:
     """Serialize a SHA-256-sealed 2984-byte `Vol3SaveState` struct."""
     st = bytearray(VOL3_STATE_SIZE)
@@ -134,6 +162,9 @@ def _build_vol3_state_bytes(
     if partner_info is not None:
         partner_off = VOL3_SHA256_OFFSET - 6 * 236  # 1532
         st[partner_off : partner_off + len(partner_info)] = partner_info[:32]
+    if chapter is not None:
+        phase = 0 if chapter < CHAPTER_ESCAPE else 1 if chapter == CHAPTER_ESCAPE else 2
+        struct.pack_into("<4sBB", st, VOL3_REUNION_OFFSET, b"V3RE", phase, chapter)
     digest = hashlib.sha256(bytes(st[:VOL3_SHA256_OFFSET])).digest()
     st[VOL3_SHA256_OFFSET : VOL3_SHA256_OFFSET + 32] = digest
     return bytes(st)
@@ -161,6 +192,7 @@ def build_vol3_story_save(
     bw1_badges: int = 0xFF,
     party_slots: dict | None = None,
     rgnv_vars: dict[int, int] | None = None,
+    chapter: int | None = None,
 ) -> Path:
     """Create a cryptographically sealed 2 MiB Vol. III save in `out_path`."""
     base_path, _ = rh.resolve_save(base_save)
@@ -218,12 +250,12 @@ def build_vol3_story_save(
         if tsz != sf.BB2_TOTAL_SIZE or mag != sf.BB2_MAGIC:
             continue
         trainer_off = bank_base + sf.BB2_BLOCKS[sf.BLK_TRAINER][0]
-        if playing_hilbert and partner_info_bytes is None:
-            # Snapshot Rosa as partner (`PlayerInfo` is 0x20 bytes at trainer_off+4..trainer_off+0x24)
+        if (playing_hilbert or chapter is not None) and partner_info_bytes is None:
+            # Snapshot the other Trainer (`PlayerInfo` is 0x20 bytes at trainer_off+4..trainer_off+0x24)
             p_buf = bytearray(buf[trainer_off + 0x04 : trainer_off + 0x24])
-            p_buf[0x00:0x10] = _encode_gen5_name("Rosa", 8)
-            p_buf[0x1C] = 8
-            p_buf[0x1D] = 1
+            p_buf[0x00:0x10] = _encode_gen5_name("Rosa" if playing_hilbert else "Hilbert", 8)
+            p_buf[0x1C] = 8 if playing_hilbert else 0
+            p_buf[0x1D] = 1 if playing_hilbert else 0
             partner_info_bytes = bytes(p_buf)
         buf[trainer_off + 0x04 : trainer_off + 0x14] = encoded_name
         buf[trainer_off + 0x20] = 8 if eff_gender == 1 else 0  # unionView
@@ -324,7 +356,7 @@ def build_vol3_story_save(
         buf.extend(b"\xff" * (VOL3_SAVE_TOTAL_BYTES - len(buf)))
 
     # Write Vol3SaveState into Slot A (bound to B2DEXEXT slot 0) and Slot B (bound to slot 1)
-    v3_hdr_flags = ((1 << 8) | (1 << 9)) if playing_hilbert else 0
+    v3_hdr_flags = ((1 << 8) | (1 << 9)) if playing_hilbert else (1 << 8) if chapter is not None else 0
     v3_state = _build_vol3_state_bytes(
         active_era=active_era,
         campaign_stage=campaign_stage,
@@ -333,6 +365,7 @@ def build_vol3_story_save(
         bw1_works=evars if active_era == VOL3_ERA_BW1 else None,
         header_flags=v3_hdr_flags,
         partner_info=partner_info_bytes,
+        chapter=chapter,
     )
     v3_digest = v3_state[VOL3_SHA256_OFFSET : VOL3_SHA256_OFFSET + 32]
 
@@ -355,6 +388,51 @@ def _tap_and_shot(label: str, btn: str = "A", *, hold: int = 6, wait: int = 45) 
         {"tap": btn, "frames": hold, "gap": wait},
         {"shot": label},
     ]
+
+
+def _mash(prefix: str, count: int, every: int, *, gap: int = 50, fast: bool = False) -> list[dict]:
+    """Press A `count` times with a shot every `every` presses; `fast` holds ZL to speed battles up."""
+    steps: list[dict] = []
+    for i in range(1, count + 1):
+        steps.append({"tap": "A", "frames": 4, "gap": gap, **({"zl": True} if fast else {})})
+        if i % every == 0:
+            steps.append({"shot": f"{prefix}_{i // every:02d}"})
+    return steps
+
+
+def _walk(*moves: tuple[str, int]) -> list[dict]:
+    return [{"tap": key, "frames": frames, "gap": 25} for key, frames in moves]
+
+
+def _chapter_beat(
+    description: str,
+    zone: int,
+    x: int,
+    z: int,
+    chapter: int,
+    steps: list[dict],
+    *,
+    stage: int = STAGE_ACT3_JOHTO,
+    flags: dict[int, int] | None = None,
+    must_contain: tuple[str, ...] = (),
+    timeout: int = 900,
+) -> dict:
+    return {
+        "description": description,
+        "save_cfg": {
+            "zone_id": zone,
+            "tile_x": x + 0.5,
+            "tile_z": z + 0.5,
+            "campaign_stage": stage,
+            "chapter": chapter,
+            "rgnf_flags": flags,
+            "party_slots": STORY_PARTY,
+            "base_save": "milestone-postgame-champion",
+        },
+        "steps": BOOT_STEPS + [{"shot": "00_start"}] + steps + [{"shot_done": True}],
+        "must_contain": list(must_contain),
+        "timeout": timeout,
+    }
 
 
 def build_beats() -> dict[str, dict]:
@@ -450,105 +528,64 @@ def build_beats() -> dict[str, dict]:
             "must_contain": [],
             "timeout": 180,
         },
-        "beat2_dragons_den": {
-            "description": "Dragon's Den (z=1182): Hilbert ! -> N runs down bridge (1-tile gap) -> N exits -> Action 2",
-            "save_cfg": {
-                "zone_id": 1182,
-                "tile_x": 30.5,
-                "tile_z": 42.5,
-                "campaign_stage": STAGE_ACT3_JOHTO,
-                "active_era": VOL3_ERA_BW2,
-            },
-            "steps": (
-                BOOT_STEPS
-                + [{"shot": "01_dragons_den_hilbert_alone"}]
-                + [{"tap": "UP", "frames": 3, "gap": 12}]
-                # Trigger -> Hilbert "!" emote (~75f) then black narration box
-                + [{"tap": "A", "frames": 6, "gap": 24}]
-                + [{"shot": "02_hilbert_exmark"}]
-                + [{"wait": 90}]
-                + [{"shot": "03_hilbert_freeze"}]
-                + _tap_and_shot("04_hilbert_dex_1", "A", wait=50)
-                + _tap_and_shot("05_hilbert_dex_scroll", "A", wait=50)
-                + _tap_and_shot("06_footsteps_bridge", "A", wait=50)
-                # Dismiss footsteps -> N runs down bridge (28,38->28,41), pops "!", speaks in white balloon!
-                + [{"tap": "A", "frames": 6, "gap": 45}]
-                + [{"shot": "07_n_running_bridge"}]
-                + [{"wait": 110}]
-                + [{"shot": "08_n_arrives_p1"}]
-                + _tap_and_shot("09_n_arrives_p2", "A", wait=50)
-                + _tap_and_shot("10_n_arrives_scroll", "A", wait=50)
-                # Hilbert holds out folded red-inked chart (black narration box)
-                + _tap_and_shot("11_hilbert_chart_p1", "A", wait=80)
-                + _tap_and_shot("12_hilbert_chart_p2", "A", wait=50)
-                # N "..." emote (~80f) then white balloon plan (5 pages + 2 scrolls = 6 A taps)
-                + _tap_and_shot("13_n_plan_p1", "A", wait=120)
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 5}]
-                + [{"shot": "14_n_plan_nodding"}]
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 6}]
-                + [{"shot": "15_n_plan_ilex"}]
-                # Dismiss N -> N walks back up bridge & exits -> Hilbert turns + "..." + nod narration!
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 3}]
-                + [{"shot": "16_n_leaving_bridge"}]
-                + [{"wait": 170}]
-                + [{"shot": "17_hilbert_nod"}]
-                # Dismiss nod -> Story Action 2 + "Hilbert joined your search!" announcement
-                + _tap_and_shot("18_hilbert_announcement", "A", wait=95)
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 2}]
-                + [{"shot_done": True}]
-            ),
-            "must_contain": ["Story Action 2"],
-            "timeout": 220,
-        },
-        "beat3a_ilex_siege": {
-            "description": "Ilex Forest Siege (z=1120, stage=4, siege active): Rocket Sentries, Silver #2 & Giovanni gate Celebi",
-            "save_cfg": {
-                "zone_id": 1120,
-                "tile_x": 48.5,
-                "tile_z": 91.5,
-                "campaign_stage": STAGE_ACT3_HILBERT_FOUND,
-                "active_era": VOL3_ERA_BW2,
-            },
-            "steps": (
-                BOOT_STEPS
-                + [{"shot": "01_ilex_siege_approach"}]
-                + [{"hold": "UP", "frames": 18, "gap": 35}]
-                + [{"shot": "02_ilex_siege_trigger"}]
-                + _tap_and_shot("03_ilex_siege_p2", "A", wait=45)
-                + _tap_and_shot("04_ilex_siege_p3", "A", wait=45)
-                + [{"shot_done": True}]
-            ),
-            "must_contain": [],
-            "timeout": 180,
-        },
+        "beat2a_dragons_den": _chapter_beat(
+            "Dragon's Den (z=1182): Rosa finds Hilbert, N arrives, and both leave for Ilex without her",
+            1182, 30, 42, CHAPTER_START, _walk(("UP", 3)) + _mash("den", 50, 2), flags=DEN_FLAGS,
+        ),
+        "beat2b_ilex_siege": _chapter_beat(
+            "Ilex Forest (z=1120): the siege, four battles, and N and Hilbert taken to Kanto",
+            1120, 48, 91, CHAPTER_SIEGE,
+            _walk(("UP", 18)) + _mash("talk", 12, 2) + _mash("battle", 170, 17, fast=True) + _mash("after", 60, 2),
+        ),
+        "beat2c_theater": _chapter_beat(
+            "Ecruteak Dance Theater (z=1100): the last Kimono Girl, the wing, and the climb up Bell Tower",
+            1100, 16, 20, CHAPTER_KIDNAPPED,
+            _walk(("UP", 12)) + _mash("last", 70, 3, fast=True),
+            flags={f: 1 for f in (0x3E70, 0x3E71, 0x3E72, 0x3E73, 0x3E76)},
+        ),
+        "beat2d_ho_oh": _chapter_beat(
+            "Bell Tower roof (z=1216): Ho-Oh stands up again after fainting, so it can still be caught",
+            1100, 16, 20, CHAPTER_KIDNAPPED,
+            _walk(("UP", 12)) + _mash("climb", 8, 4) + _walk(("UP", 120)) + _mash("hooh", 40, 2),
+            flags={**KIMONO_FLAGS, 0x3E6F: 1},
+        ),
+        "beat2e_new_bark": _chapter_beat(
+            "Professor Elm's lab (z=1185): Elm, the Shadow Triad and Silver's boat to Tohjo Falls",
+            1185, 12, 19, CHAPTER_HO_OH, _mash("newbark", 90, 3, fast=True),
+        ),
+        "beat2f_escape": _chapter_beat(
+            "Power Plant (z=1270): the blackout, then Hilbert's escape (z=1269) up to the Shadow Triad",
+            1270, 12, 18, CHAPTER_KANTO,
+            _mash("blackout", 85, 17, fast=True) + _mash("wake", 16, 4) + _walk(("UP", 4), ("RIGHT", 200))
+            + _mash("guard", 75, 15, fast=True) + _mash("n", 12, 3) + _walk(("DOWN", 20), ("RIGHT", 60))
+            + _mash("triad", 6, 1),
+            flags={0x3E68: 1},
+            must_contain=("escape begins",),
+        ),
+        "beat2g_silph": _chapter_beat(
+            "Silph Co. (z=1271): Giovanni goes through the opening and the player follows",
+            1271, 9, 13, CHAPTER_SAFFRON,
+            _walk(("UP", 40)) + _mash("grunt", 60, 10, fast=True) + _walk(("UP", 60), ("RIGHT", 40), ("UP", 60))
+            + _mash("giovanni", 20, 2) + _walk(("UP", 60)) + _mash("past", 170, 10, fast=True),
+            stage=STAGE_ACT3_HILBERT_FOUND,
+        ),
         "beat3a_ilex_return1": {
-            "description": "Ilex Forest Shrine (z=1120, stage=4, siege cleared): Spaced Hilbert/N choreography -> Giant Chasm warp",
+            "description": "Ilex Forest Shrine (z=1120, stage=4, chapter 8): Ho-Oh relights the shrine -> Giant Chasm warp",
             "save_cfg": {
                 "zone_id": 1120,
                 "tile_x": 48.5,
                 "tile_z": 88.5,
                 "campaign_stage": STAGE_ACT3_HILBERT_FOUND,
+                "chapter": CHAPTER_SILPH_DONE,
                 "active_era": VOL3_ERA_BW2,
-                "flags": {0x3E3C: 1},
             },
             "steps": (
                 BOOT_STEPS
                 + [{"shot": "01_ilex_shrine"}]
                 + [{"tap": "UP", "frames": 3, "gap": 12}]
-                # Hilbert steps up (46,89->46,88) & N "..." (~90f) before narration
-                + [{"tap": "A", "frames": 6, "gap": 35}]
-                + [{"shot": "02_r1_emote"}]
-                + [{"wait": 85}]
-                + [{"shot": "03_r1_narrate"}]
-                + _tap_and_shot("04_r1_n_p1", "A", wait=75)
-                + _tap_and_shot("05_r1_n_p2", "A", wait=50)
-                + _tap_and_shot("06_r1_n_p3", "A", wait=50)
-                + _tap_and_shot("07_r1_yesno", "A", wait=55)
-                # Select YES -> all three turn north toward shrine -> depart narration
-                + _tap_and_shot("08_r1_depart", "A", wait=75)
-                + [{"tap": "A", "frames": 6, "gap": 30}]
+                # Ho-Oh relights the shrine, then the prompt, YES, and the warp
+                + _mash("r1", 30, 2, gap=60)
                 + [{"wait": 180, "zl": True}]
-                + [{"wait": 90, "zl": False}]
                 + [{"shot": "09_giant_chasm_arrived"}]
                 + [{"shot_done": True}]
             ),
@@ -562,27 +599,15 @@ def build_beats() -> dict[str, dict]:
                 "tile_x": 48.5,
                 "tile_z": 88.5,
                 "campaign_stage": STAGE_RETURN1_CLEARED,
+                "chapter": CHAPTER_SHRINE_LIT,
                 "active_era": VOL3_ERA_BW2,
             },
             "steps": (
                 BOOT_STEPS
                 + [{"shot": "01_ilex_shrine_r2"}]
                 + [{"tap": "UP", "frames": 3, "gap": 12}]
-                # Colress "!" + turns (~90f) then white balloon
-                + [{"tap": "A", "frames": 6, "gap": 30}]
-                + [{"shot": "02_r2_colress_emote"}]
-                + [{"wait": 90}]
-                + [{"shot": "03_r2_colress_p1"}]
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 3}]
-                + [{"shot": "04_r2_colress_mid"}]
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 4}]
-                + [{"shot": "05_r2_yesno"}]
-                # Select YES -> Hilbert steps up + "..." (~100f) -> depart narration (1 scroll)
-                + _tap_and_shot("06_r2_depart_1", "A", wait=120)
-                + _tap_and_shot("07_r2_depart_2", "A", wait=55)
-                + [{"tap": "A", "frames": 6, "gap": 30}]
+                + _mash("r2", 50, 3, gap=60)
                 + [{"wait": 240, "zl": True}]
-                + [{"wait": 90, "zl": False}]
                 + [{"shot": "08_accumula_arrived"}]
                 + [{"shot_done": True}]
             ),
@@ -611,8 +636,7 @@ def build_beats() -> dict[str, dict]:
                 + [{"shot": "04_r2_n_challenge_p1"}]
                 + _tap_and_shot("05_r2_n_challenge_p2", "A", wait=50)
                 + _tap_and_shot("06_r2_n_challenge_p3", "A", wait=50)
-                + [{"tap": "A", "frames": 6, "gap": 50}]
-                + _tap_and_shot("07_r2_choice_menu", "A", wait=60)
+                + [{"wait": 60}, {"shot": "07_r2_choice_menu"}]
                 # Select Option 3 ("Refuse the split"): DOWN, DOWN, shot, A
                 + [{"tap": "DOWN", "frames": 6, "gap": 18, "repeat": 2}]
                 + [{"shot": "08_r2_cursor_opt3"}]
@@ -630,17 +654,20 @@ def build_beats() -> dict[str, dict]:
                 # Dismiss final page -> N walks away (~75f) + Story Action 5 True Ending -> save + Title!
                 + [{"wait": 160}]
                 + [{"shot": "16_true_ending_done"}]
+                # The credits (START skips them), THE END, and the title screen
+                + [{"wait": 600}, {"shot": "17_credits"}, {"tap": "START", "frames": 6, "gap": 300}]
+                + [{"shot": "18_the_end"}, {"tap": "A", "frames": 6, "gap": 400}, {"shot": "19_title"}]
                 + [{"shot_done": True}]
             ),
-            "must_contain": ["Story Action 5"],
-            "timeout": 220,
+            "must_contain": ["Story Action 5", "ending: credits", "ending: THE END"],
+            "timeout": 300,
         },
     }
 
 
 def run_beat(name: str, spec: dict, *, base_save: str = DEFAULT_BASE_SAVE) -> dict:
     save_path = SAVES_DIR / f"{name}.sav"
-    build_vol3_story_save(save_path, base_save=base_save, **spec["save_cfg"])
+    build_vol3_story_save(save_path, **{"base_save": base_save, **spec["save_cfg"]})
 
     out_dir = RUNS_DIR / name
     out_dir.mkdir(parents=True, exist_ok=True)

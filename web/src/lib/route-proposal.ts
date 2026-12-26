@@ -63,7 +63,12 @@ export function readProposal(raw: string, routes: Route[]): Proposal {
   ) {
     throw new Error(t('proposal.trainer'));
   }
-  if (!Array.isArray(p.pokemon) || p.pokemon.length < (minimum[route.battle_format] ?? 1) || p.pokemon.length > 5) {
+  if (
+    !Array.isArray(p.pokemon) ||
+    p.pokemon.length < (minimum[route.battle_format] ?? 1) ||
+    p.pokemon.length > 5 ||
+    (route.battle_format === 'Double' && p.pokemon.length % 2 !== 0)
+  ) {
     throw new Error(t('proposal.size'));
   }
   for (const [i, m] of p.pokemon.entries()) {

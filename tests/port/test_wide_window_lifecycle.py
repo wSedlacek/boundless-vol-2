@@ -131,5 +131,6 @@ int main(void) {
             test.write_text(source)
             binary = root / 'fixture'
             subprocess.run(['cc', '-std=c99', '-O2', '-Wall', '-Wextra', '-Werror',
-                            '-I' + str(root / 'port/nitro/include'), str(test), '-o', str(binary)], check=True)
+                            '-I' + str(root / 'port/nitro/include'),
+                            '-I' + str(ROOT / '3ds_port/nitro/include'), str(test), '-o', str(binary)], check=True)
             subprocess.run([str(binary)], check=True)

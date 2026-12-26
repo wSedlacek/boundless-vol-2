@@ -545,7 +545,7 @@
       "name": "Leader Elesa",
       "ai_flags": 7,
       "tier": "boss_mid",
-      "lesson": "Encore, burns and Hex (Mega Manectric Ace)",
+      "lesson": "Encore, paralysis and Hex (Mega Manectric Ace)",
       "roster": [
         {
           "species": 587,
@@ -2842,19 +2842,19 @@
           "species": 832,
           "species_name": "Armarouge",
           "level": 73,
-          "item": 275,
-          "item_name": "Focus Sash",
+          "item": 269,
+          "item_name": "Light Clay",
           "moves": [
             890,
             473,
             412,
-            347
+            115
           ],
           "move_names": [
             "Armor Cannon",
             "Psyshock",
             "Energy Ball",
-            "Calm Mind"
+            "Reflect"
           ],
           "iv_byte": 255,
           "ability_slot": 1

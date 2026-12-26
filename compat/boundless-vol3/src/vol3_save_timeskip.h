@@ -134,6 +134,42 @@ bool vol3_rosa_checkpoint_read_slice(uint32_t offset, void *dst, uint32_t len);
 #define VOL3_HDR_FLAG_E4_ALL_MASK       (VOL3_HDR_FLAG_E4_SHAUNTAL | VOL3_HDR_FLAG_E4_GRIMSLEY | \
                                          VOL3_HDR_FLAG_E4_MARSHAL | VOL3_HDR_FLAG_E4_CAITLIN)
 
+/* Slots of a stock Bag: 310 items, 83 Key Items, 109 TMs, 48 medicine and 64 Berries */
+#define VOL3_BAG_SLOT_COUNT 614u
+
+enum Vol3EscapePhase {
+    VOL3_ESCAPE_BEFORE,
+    VOL3_ESCAPE_ACTIVE, /* Hilbert alone in the Power Plant; Rosa's things are parked */
+    VOL3_ESCAPE_JOINED
+};
+
+/* Act III from Dragon's Den on. Stage 3 covers chapters 0..5 and stage 4 the rest. */
+enum Vol3Act3Chapter {
+    VOL3_ACT3_CH_START = 0,
+    VOL3_ACT3_CH_SIEGE = 1,        /* N and Hilbert left Dragon's Den for Ilex */
+    VOL3_ACT3_CH_KIDNAPPED = 2,    /* The shrine went dark; seek Ho-Oh */
+    VOL3_ACT3_CH_HO_OH = 3,        /* Ho-Oh caught; run east to Kanto */
+    VOL3_ACT3_CH_KANTO = 4,        /* Through the blockade; Viridian Gym shelter */
+    VOL3_ACT3_CH_ESCAPE = 5,       /* Hilbert's breakout */
+    VOL3_ACT3_CH_JOINED = 6,       /* Together in the Power Plant */
+    VOL3_ACT3_CH_SAFFRON = 7,      /* Power Plant cleared */
+    VOL3_ACT3_CH_SILPH_DONE = 8,   /* Both Giovannis beaten */
+    VOL3_ACT3_CH_SHRINE_LIT = 9    /* Returns #1 and #2 open */
+};
+
+typedef struct {
+    uint8_t  magic[4]; /* "V3RE"; older saves hold leftovers of the showcase party here */
+    uint8_t  escape_phase;
+    uint8_t  chapter;
+    uint8_t  surplus_pending;
+    uint8_t  reserved;
+    uint32_t act1_cash;
+    uint8_t  act1_ext_tms[32];                              /* Bit (item - 0x400): TMs stored outside BagSave */
+    uint8_t  bag_claimed[(VOL3_BAG_SLOT_COUNT + 7u) / 8u];  /* Slots of the waiting snapshot already added */
+    uint8_t  reserved2;
+    uint16_t vault2_claimed;                                /* Rosa's Unova Pokémon already back in the boxes */
+} Vol3ReunionState;
+
 typedef struct {
     uint8_t  magic[4];                                          /* "V3BW" */
     uint16_t version;                                           /* VOL3_SAVE_FORMAT_VERSION (3) */
@@ -156,7 +192,7 @@ typedef struct {
     uint8_t  dex_snapshot_flags;                                /* VOL3_DEX_FLAG_* bitmask */
     uint64_t caught_statics;                                    /* Cross-era deduplicated static bitmask */
     uint8_t  bw1_mega_stone_count;                              /* Vaulted BW1 Mega Stones (0..16) */
-    uint8_t  vault_unlocked;                                    /* 1 after BW2 Champion Iris Reunion */
+    uint8_t  vault_unlocked;                                    /* 1 once Hilbert's boxes are claimed */
     uint16_t vault_mon_count;                                   /* 0..1208 mons in V3PC flash vault */
     uint64_t vault_generation;                                  /* Monotonic V3PC vault commit counter */
     uint16_t bw1_mega_stones[VOL3_BW1_MEGA_STONE_MAX];          /* Item IDs earned in Act I */
@@ -172,6 +208,8 @@ typedef struct {
             uint8_t partner[32];
             uint8_t other_events[1246];
             uint8_t return_cap;
+            uint8_t union_pad;
+            Vol3ReunionState reunion;
         };
     };
     uint8_t  sha256[32];
@@ -297,6 +335,14 @@ uint8_t vol3_bw1_badge_count(void);
 
 const Vol3SaveState *vol3_save_get_state(void);
 bool vol3_reunited(void);
+/* Act III's second split. NULL-safe zeroes for saves that predate it. */
+Vol3ReunionState *vol3_save_reunion(void);
+void vol3_save_reset_reunion(void);
+bool vol3_escape_active(void);
+bool vol3_partner_unlocked(void);
+uint8_t vol3_save_get_act3_chapter(void);
+void vol3_save_set_act3_chapter(uint8_t chapter);
+uint32_t vol3_save_park_base(void);
 bool vol3_can_switch_trainer_in_zone(uint16_t zone_id);
 bool vol3_can_switch_trainer(void);
 bool vol3_vault1_is_claimable(void);

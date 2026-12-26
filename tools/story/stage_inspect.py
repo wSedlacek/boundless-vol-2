@@ -159,7 +159,7 @@ def extract_sec1_from_chunk(chunk: bytes) -> bytes | None:
     if len(chunk) < 20:
         return None
     magic = chunk[:2]
-    if magic in (b"WB", b"NG"):
+    if magic in (b"WB", b"NG", b"GC", b"RD"):  # GC stacks a second floor after this one
         sec_count = struct.unpack_from("<H", chunk, 2)[0]
         if sec_count >= 2 and len(chunk) >= 12:
             o_ter = struct.unpack_from("<I", chunk, 8)[0]

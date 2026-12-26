@@ -64,5 +64,11 @@
       "speaker": "bianca",
       "text": "Bianca: Cross Skyarrow Bridge east\nfrom Castelia to reach Nuvema.[PAGE][HILBERT]'s mom still lives in\ntheir old house there. She'll[SCROLL]know where he headed!"
     }
+  ],
+  "stays": [
+    {
+      "line": "BIANCA_ACT3_REMINDER_TEXT",
+      "why": "She runs the lookout and repeats where to go next."
+    }
   ]
 }

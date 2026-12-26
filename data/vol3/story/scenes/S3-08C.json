@@ -1,0 +1,135 @@
+{
+  "scene_id": "S3-08C",
+  "title": "Bell Tower Roof: Ho-Oh",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 1216,
+  "scene_mode": "new",
+  "summary": "Bell Tower roof (z=1216). A Rocket Grunt with a recording of Rosa's Poké Balls puts them out one at a time. Ho-Oh's fire lights them again. Rosa beats the Grunt and catches Ho-Oh, which the story requires: if she runs, it waits for her. Knocking it out is a gag ending: it burns to ash, Morty swears it will get up, the credits roll, THE END appears, and the game resets without saving.",
+  "director_plan": {
+    "backdrop_summary": "Bell Tower roof (z=1216). A Rocket Grunt with a recording of Rosa's Poké Balls puts them out one at a time. Ho-Oh's fire lights them again. Rosa beats the Grunt and catches Ho-Oh, which the story requires: if she runs, it waits for her. Knocking it out is a gag ending: it burns to ash, Morty swears it will get up, the credits roll, THE END appears, and the game resets without saving.",
+    "actors": {
+      "rosa": {
+        "zone": 1216
+      },
+      "morty": {
+        "zone": 1216
+      },
+      "ho_oh": {
+        "zone": 1216
+      },
+      "rocket_grunt": {
+        "zone": 1216
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "ROOF_GRUNT_PRE_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: There you are! The Boss\nsaid you'd want something shiny[SCROLL]from up here.[PAGE]See this? It's you! Twelve minutes\nof you, all six Poké Balls. Watch!"
+    },
+    {
+      "kind": "narration",
+      "key": "ROOF_BALLS_DARK_TEXT",
+      "text": "One by one, [ROSA]'s Poké Balls\ngo dark."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ROOF_GRUNT_TAUNT_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: That's the lot! Leave the\nfeather on the floor and mind the[SCROLL]stairs."
+    },
+    {
+      "kind": "narration",
+      "key": "ROOF_FIRE_TEXT",
+      "text": "The Rainbow Wing burns in\n[ROSA]'s hand without hurting it.[PAGE]Her Poké Balls light up again, all\nof them."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ROOF_GRUNT_PANIC_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: No, no, no! I'm still\npressing it! Why isn't it... They[SCROLL]never said the bird was that BIG!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ROOF_GRUNT_POST_TEXT",
+      "speaker": "grunt",
+      "text": "Grunt: I'm telling the Boss it was\nfoggy!"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ROOF_MORTY_TEXT",
+      "speaker": "morty",
+      "text": "Morty: I trained my whole life so\nthat it would come to me.[PAGE]...It never even glanced my way,\ndid it?[PAGE]Please, go on. It's waiting for\nyou. ...Do be careful with it.[SCROLL]There's only the one."
+    },
+    {
+      "kind": "narration",
+      "key": "ROOF_CHALLENGE_TEXT",
+      "text": "Ho-Oh lowers its head and looks at\nyou. Will you battle it?"
+    },
+    {
+      "kind": "narration",
+      "key": "ROOF_WAIT_TEXT",
+      "text": "Ho-Oh folds its wings. It doesn't\nseem to be in any hurry."
+    },
+    {
+      "kind": "narration",
+      "key": "ROOF_ASH_TEXT",
+      "text": "Ho-Oh burns down to a small heap\nof ash."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ROOF_ASH_MORTY_TEXT",
+      "speaker": "morty",
+      "text": "Morty: ...Don't worry. It does\nthis. It's in all the old stories.[SCROLL]You just have to give it a minute."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ROOF_ASH_WAIT_TEXT",
+      "speaker": "morty",
+      "text": "Morty: ...Any second now."
+    },
+    {
+      "kind": "narration",
+      "key": "ROOF_ASH_END_TEXT",
+      "text": "[ROSA] and Morty waited until it\nwas too dark to find the ladder.[PAGE]Nobody ever came to the Power\nPlant, and Team Rocket had a very[SCROLL]good year."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ROOF_NO_ROOM_TEXT",
+      "speaker": "morty",
+      "text": "Morty: Wait. Your party and your\nboxes are both full. Where would[SCROLL]it sleep? Make some room first."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ROOF_CAUGHT_TEXT",
+      "speaker": "morty",
+      "text": "Morty: Look after it for me. And\nsome evening, when this is over,[SCROLL]come and tell me what it's like.[PAGE]You said the Power Plant? Rocket\nhas closed the road to Kanto past[SCROLL]New Bark Town. Professor Elm has[SCROLL]been hiding Trainers there. I'd go[SCROLL]to him first."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ROOF_MORTY_DOWN_TEXT",
+      "speaker": "morty",
+      "text": "Morty: I think I'll stay up here\nfor a bit. The view's better than[SCROLL]it was."
+    },
+    {
+      "kind": "narration",
+      "key": "ROOF_LEAVE_TEXT",
+      "text": "Go back down to Ecruteak City?"
+    }
+  ],
+  "exits": [
+    {
+      "after": "ROOF_GRUNT_POST_TEXT",
+      "how": "The Grunt runs down the stairs."
+    }
+  ],
+  "stays": [
+    {
+      "line": "ROOF_MORTY_DOWN_TEXT",
+      "why": "Morty says he will stay up here for a bit."
+    }
+  ]
+}

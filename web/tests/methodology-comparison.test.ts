@@ -4,11 +4,11 @@ import { axis, games, labels, measures, studies } from '../src/lib/methodology-c
 test('team pressure uses comparable samples and holds Vol. II and Vol. III out of the reference medians', () => {
   expect(studies.filter((row) => !row.sets[1]).map((row) => row.name)).toEqual(['Emerald Kaizo · Normal']);
   const challenge = games.find((game) => game.name === 'Vol. II · Challenge')!;
-  expect(challenge.route[0]).toBeCloseTo(3.14415, 2);
-  expect(challenge.boss[0]).toBeCloseTo(11.9168, 2);
+  expect(challenge.route[0]).toBeCloseTo(3.17652, 2);
+  expect(challenge.boss[0]).toBeCloseTo(11.9315, 2);
   const vol3Challenge = games.find((game) => game.name === 'Vol. III · Challenge')!;
-  expect(vol3Challenge.route[0]).toBeCloseTo(3.8709, 2);
-  expect(vol3Challenge.boss[0]).toBeCloseTo(11.455, 2);
+  expect(vol3Challenge.route[0]).toBeCloseTo(3.89869, 2);
+  expect(vol3Challenge.boss[0]).toBeCloseTo(11.6994, 2);
   expect(axis('route', 0).median).toBeCloseTo((4.08272 + 4.11474) / 2, 5);
   expect(axis('boss', 0).median).toBeCloseTo((8.3845 + 9.3342) / 2, 5);
 });
