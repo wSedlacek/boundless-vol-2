@@ -39851,6 +39851,32 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "text/b1a96dd646bccaa24cef7a3db22a6f995f05658f4f1c3272913e258c03e6fb24": {
+    "es": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "b1a96dd646bccaa24cef7a3db22a6f995f05658f4f1c3272913e258c03e6fb24",
+      "status": "approved",
+      "targetHash": "53b594867db378f4176e006337525b1708ef44ce70378e9d1fbb2e5ee2232fb5"
+    },
+    "fr": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "b1a96dd646bccaa24cef7a3db22a6f995f05658f4f1c3272913e258c03e6fb24",
+      "status": "approved",
+      "targetHash": "b1a96dd646bccaa24cef7a3db22a6f995f05658f4f1c3272913e258c03e6fb24"
+    },
+    "it": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "b1a96dd646bccaa24cef7a3db22a6f995f05658f4f1c3272913e258c03e6fb24",
+      "status": "approved",
+      "targetHash": "b1a96dd646bccaa24cef7a3db22a6f995f05658f4f1c3272913e258c03e6fb24"
+    },
+    "ja": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "b1a96dd646bccaa24cef7a3db22a6f995f05658f4f1c3272913e258c03e6fb24",
+      "status": "approved",
+      "targetHash": "85c5131e762eb0beb73594ff4aa1673f1b1d555b1d09ddec73c402e995cbcfb7"
+    }
+  },
   "text/b1d247cd49d2126acb2ce9f1dedb224d94e4387a3136f022dc6b13dbf48d2c56": {
     "es": {
       "evaluator": "Apple Foundation Models (macOS 26.5.1)",
