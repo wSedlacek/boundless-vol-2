@@ -11,6 +11,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PATCHER = ROOT / "web/public/patcher"
 RECEIPT = ROOT / ".github/pages-release.json"
+# Paths that never reach a patch, so changing them keeps a finished release valid. CI still tests the
+# guide it deploys. Anything not listed here counts as a build input.
+NOT_PATCH_INPUTS = (b".agents/", b".github/", b"docs/", b"relay/", b"tests/", b"web/", b"AGENTS.md", b"README.md")
+
+
+def is_patch_input(path: bytes) -> bool:
+    # Vol. III packs its trainer parties from the guide's JSON.
+    return not path.startswith(NOT_PATCH_INPUTS) or path.startswith(b"web/src/lib/") and path.endswith(b".json")
 
 
 def source_hash() -> str:
@@ -21,7 +29,7 @@ def source_hash() -> str:
         if not entry:
             continue
         path = entry.split(b"\t", 1)[1]
-        if path != b".github/pages-release.json" and not path.startswith(b"web/public/patcher/"):
+        if is_patch_input(path):
             digest.update(entry + b"\0")
     return digest.hexdigest()
 

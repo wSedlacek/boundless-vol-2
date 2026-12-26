@@ -304,7 +304,7 @@ def encode_m1v(frames_dir: Path, out_path: Path, mode: str, qscale: int) -> None
         vf = "scale=320:240:flags=lanczos+accurate_rnd,pad=400:240:40:0:black"
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_out = out_path.with_suffix(".tmp.m1v")
+    tmp_out = out_path.with_suffix(f".{os.getpid()}.tmp.m1v")
     cmd = [
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-framerate", "60",

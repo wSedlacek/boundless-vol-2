@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import os
 import shutil
 import struct
 import subprocess
@@ -184,7 +185,7 @@ def _ensure_xbrz_host_tool() -> Path:
     with tempfile.TemporaryDirectory(prefix="xbrz4x_") as td:
         drv = Path(td) / "driver.c"
         drv.write_text(_XBRZ_DRIVER_C, encoding="utf-8")
-        tmp_out = cache / f".tmp_{bin_path.name}"
+        tmp_out = cache / f".tmp_{os.getpid()}_{bin_path.name}"
         subprocess.run(
             [
                 cc,
@@ -497,7 +498,7 @@ def build_variant_blob(
         0,
     )
     blob = header + pack_morton_gpu_rgba8(atlas)
-    tmp = cache_file.with_suffix(".tmp")
+    tmp = cache_file.with_suffix(f".{os.getpid()}.tmp")
     tmp.write_bytes(blob)
     tmp.replace(cache_file)
     return blob

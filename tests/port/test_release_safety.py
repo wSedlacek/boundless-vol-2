@@ -205,6 +205,20 @@ class ReleaseSafetyTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Missing"):
                     pages.verify_bundle(patcher, manifest)
 
+    def test_pages_source_hash_covers_everything_but_known_non_inputs(self):
+        from tools import pages_release as pages
+
+        def hashed(*paths):
+            tree = b"".join(b"100644 blob " + digest + b"\t" + path + b"\0" for path, digest in paths)
+            with mock.patch.object(pages.subprocess, "check_output", return_value=tree):
+                return pages.source_hash()
+
+        base = hashed((b"nds/a.c", b"1"), (b"web/src/a.ts", b"1"))
+        self.assertEqual(base, hashed((b"nds/a.c", b"1"), (b"web/src/a.ts", b"2"), (b"docs/new.md", b"1")))
+        for path in (b"nds/a.c", b"tools/release_cia.py", b"data/guide/x.bin", b"NOTICE.md", b"brand_new/x",
+                     b"web/src/lib/vol3-parties.json"):
+            self.assertNotEqual(hashed((path, b"1")), hashed((path, b"2")), path)
+
     def test_web_release_refuses_and_strips_local_build_settings(self):
         import tools.release_cia as release_cia
 

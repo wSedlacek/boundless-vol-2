@@ -31,7 +31,7 @@ from tools.vol3.vol3_layout import (  # noqa: E402
     VOL3_PAK_BUILD_ID,
 )
 from tools.port import build_cia, build_texcache, build_title_hd, remaster_intro_video  # noqa: E402
-from tools.workspace import find_vanilla_black1, find_vanilla_white2, main_repo_root, sha1_file, sha256_file  # noqa: E402
+from tools.workspace import find_vanilla_black1, find_vanilla_white2, sha1_file, sha256_file  # noqa: E402
 
 # Matches SAVE_BYTES in compat/boundless-vol3/patches/0001-vol3-core-hooks.patch.
 VOL3_SAVE_BYTES = 2 * 1024 * 1024
@@ -196,11 +196,8 @@ def main() -> int:
     cia_out = cia_dir / f"{cia_stem}.cia"
     # A failed or skipped package step must not leave an older CIA for install-3ds-vol3.
     cia_out.unlink(missing_ok=True)
-    makerom_cands = [ROOT / "build/cia-tools/bin/makerom"]
-    common = main_repo_root()
-    if common is not None:
-        makerom_cands.append(common / "build/cia-tools/bin/makerom")
-    makerom = next((p for p in makerom_cands if p.is_file()), None)
+    build_cia.build_cia_tools(skip=False)
+    makerom = build_cia.find_tool("makerom")
     if makerom is None:
         raise FileNotFoundError("makerom not found; run `make cia-tools`, or pass --stage-only")
     subprocess.run(

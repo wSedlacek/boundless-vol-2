@@ -19,8 +19,9 @@ set `NAVIGATION_SHARD=1` or `2` to reproduce a single runner.
 
 CI skips the base xdelta and submodules. The native jobs and the first navigation
 shard also skip the binary patch chunks. The Pages build and content scans keep
-the chunks. New commits cancel older runs on the same PR. The same checks run
-on pushes to main, merge queue entries and manual runs.
+the chunks. New commits cancel older runs on the same PR, but never runs on
+`main`, so a later merge cannot stop a release from deploying. The same checks
+run on pushes to main, merge queue entries and manual runs.
 
 - Ruff checks Python with the rules in [ruff.toml](../../ruff.toml).
 - `tools/content_safety.py` (also run in `content-safety.yml`) rejects tracked ROMs, CIAs, saves, extracted ROM binaries, `patches/local/` files, oversized blobs, and exposed secrets.

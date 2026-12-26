@@ -102,7 +102,7 @@ clean: ## Delete build/
 	rm -rf build
 
 ##@ NDS
-.PHONY: nds rom vol2 verify verify-vol2 handoff release xdelta vol2-xdelta
+.PHONY: nds rom vol2 verify verify-vol2 handoff release xdelta vol1-xdelta vol1-from-black2-xdelta vol2-xdelta
 nds: rom verify vol2 verify-vol2 $(if $(CIA_3D),,handoff) ## Build and verify Vol. I + Vol. II
 
 rom: payload ## Build Vol. I
@@ -123,22 +123,30 @@ verify-vol2: payload vol2-abilities ## Verify the Vol. II ROM
 handoff: ## Write build/handoff.json for the 3DS build
 	$(PYTHON) tools/nds/emit_handoff.py
 
+# tools/release_cia.py runs these targets itself, except that it converts vol1-xdelta from the website patch.
 release: ## Build the public NDS xdeltas
 	$(public_only)
 	@$(MAKE) rom verify xdelta vol2-xdelta handoff
 	$(PYTHON) tools/release_notices.py build/release
 
+# Search every 16th source byte: a third of level 9's memory and two thirds of its time, for the same size.
+XDELTA_ENCODE := -9 -C 16,16,4,16,4,36,70
+
 # $(call make_xdelta,source,target,patch): encode, then prove that decoding gives the target back.
 define make_xdelta
 	@mkdir -p build/release
-	$(XDELTA3) -f -e -9 -B 536870912 -s "$(1)" "$(2)" "$(3)"
-	$(XDELTA3) -f -d -B 536870912 -s "$(1)" "$(3)" build/nds/_verify.nds
-	@cmp "$(2)" build/nds/_verify.nds; ok=$$?; rm -f build/nds/_verify.nds; exit $$ok
+	$(XDELTA3) -f -e $(XDELTA_ENCODE) -B 536870912 -s "$(1)" "$(2)" "$(3)"
+	$(XDELTA3) -d -c -B 536870912 -s "$(1)" "$(3)" | cmp "$(2)" -
 endef
 
-xdelta:
+xdelta: vol1-xdelta vol1-from-black2-xdelta
+
+vol1-xdelta:
 	$(call need_file,$(VOL1_ROM),make rom)
 	$(call make_xdelta,$(BB2_ROM),$(VOL1_ROM),build/release/boundless-black-2-v1.1.0-vol1.xdelta)
+
+vol1-from-black2-xdelta:
+	$(call need_file,$(VOL1_ROM),make rom)
 	$(if $(BLACK2_ROM),$(call make_xdelta,$(BLACK2_ROM),$(VOL1_ROM),build/release/boundless-black-2-v1.1.0-vol1-from-black2.xdelta))
 
 vol2-xdelta: vol2 verify-vol2
