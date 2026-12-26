@@ -23,7 +23,7 @@ nds_objs = $(patsubst %,$(NDS_BUILD)/%.o,$(1))
 # Link order is part of the ROM layout.
 PAYLOAD_OBJS := $(EXTRA_PAYLOAD_OBJS) $(call nds_objs,trampolines battle_scan party_rename difficulty_rules \
 	overworld_qol quick_save bag_autosort ui_themes mega_pokedex stability_fixes battle_ai_policy battle_ai \
-	battle_info capture_swap bw1_trainers item_restore)
+	battle_info capture_swap bw1_trainers item_restore hm_field)
 VOL2_ABILITY_OBJS := $(call nds_objs,vol2_abilities vol2_abilities_native)
 
 $(PAYLOAD_OBJS) $(VOL2_ABILITY_OBJS): NDS_OPT := -Oz -flto

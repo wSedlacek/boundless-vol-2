@@ -11,11 +11,11 @@ index 951eea8a69..0cd7c33b49 100644
  GameEvent *EventMapChangeDiveIn_Create(GameSystem *gsys, u16 zoneId);
  GameEvent *EventMapChangeWarpPad_Create(GameSystem *gsys, Field *field, u16 zoneId, const VecFx32 *pos, u16 dir);
 diff --git a/src/app/party_list/party_list_menu.c b/src/app/party_list/party_list_menu.c
-index ebf9020fe6..22ea71ea8f 100644
+index 045e58ad7d..fa7c6ab4b5 100644
 --- a/src/app/party_list/party_list_menu.c
 +++ b/src/app/party_list/party_list_menu.c
-@@ -5,6 +5,9 @@
- #include "bb2_nuzlocke.h"
+@@ -6,6 +6,9 @@
+ #include "bb2_hm_field.h"
  #include "constants/arc.h"
  #include "constants/pokemon.h"
 +#include "constants/species.h"
@@ -24,7 +24,7 @@ index ebf9020fe6..22ea71ea8f 100644
  #include "constants/text_banks.h"
  #include "gfl/archive/archive_arc_util.h"
  #include "gfl/heap/heap.h"
-@@ -21,7 +24,7 @@
+@@ -22,7 +25,7 @@
  // The items: 0 summary, 1 the moves usable outside battle, 2 the moves to restore, 3 switch, 4 item, 5 mail,
  // 6 back, 7 select, 8 joining or leaving a battle's order, 9 give, 10 take, 11 choose, 12 read, 13 take mail,
  // 14 yes, 15 no, 16 to 19 the moves, and 16 also ends a list, 20 join, 21 leave, 22 and 23 move an item or mail
@@ -33,7 +33,7 @@ index ebf9020fe6..22ea71ea8f 100644
  
  struct PokemonListMenu {
      u8 count;
-@@ -107,7 +110,7 @@ void PokemonListMenu_Open(PokemonListWork *work, PokemonListMenu *menu, const u3
+@@ -108,7 +111,7 @@ void PokemonListMenu_Open(PokemonListWork *work, PokemonListMenu *menu, const u3
      setup.x = 32;
      setup.y = 24;
      setup.width = 13;
@@ -42,7 +42,7 @@ index ebf9020fe6..22ea71ea8f 100644
      GCTX_HIDSetUsingTouch(work->touch);
      menu->taskMenu = AppTaskMenu_Create(&setup, work->taskMenuResource);
  }
-@@ -190,6 +193,9 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
+@@ -191,6 +194,9 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
          case PARTY_LIST_MENU_FIELD_MOVES: {
              u8 slot;
  
@@ -52,17 +52,17 @@ index ebf9020fe6..22ea71ea8f 100644
              for (slot = 0; slot < 4; slot++) {
                  if (PokemonList_GetHMResult(work->pkm, slot) != 0) {
                      menu->items[menu->count] = PARTY_LIST_MENU_MOVE1 + slot;
-@@ -281,7 +287,8 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
+@@ -294,7 +300,8 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
      }
      for (i = 0; i < menu->count; i++) {
          menu->entries[i].str = PokemonListMenu_GetItemName(work, menu, menu->items[i]);
--        if (menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3 &&
+-        if (((menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3) ||
 +        if ((menu->items[i] == VOL3_TIME_TRAVEL ||
-+             (menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3)) &&
++             (menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3) ||
+              bb2_hm_party_menu_move_id(menu->items[i]) != 0) &&
              work->param->mode != PARTY_LIST_MODE_USE_ITEM) {
              menu->entries[i].color = 0x35e0;
-         } else {
-@@ -294,7 +301,11 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
+@@ -308,7 +315,11 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
  static StringBuf *PokemonListMenu_GetItemName(PokemonListWork *work, PokemonListMenu *menu, int item) {
      StringBuf *str;
  
@@ -76,7 +76,7 @@ index ebf9020fe6..22ea71ea8f 100644
          MessageData *moveNames =
              GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_MOVE_NAMES, work->heapId);
 diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
-index 8682949e18..d0ba84d7cc 100644
+index 0830a6ff7c..59152ac347 100644
 --- a/src/app/party_list/party_list_system.c
 +++ b/src/app/party_list/party_list_system.c
 @@ -1,5 +1,6 @@
@@ -86,7 +86,7 @@ index 8682949e18..d0ba84d7cc 100644
  #include "bb2_nuzlocke.h"
  #include "bb2_ui.h"
  #include "bb2_capture_swap.h"
-@@ -2645,6 +2646,15 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
+@@ -2677,6 +2678,15 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
          work->param->index = work->cursorPos;
          work->param->result = PARTY_LIST_RESULT_DONE;
          break;
@@ -322,7 +322,7 @@ index fd8b298b00..9d54c7bd3e 100644
      GameData_SetEscapeRopeZone(gameData, &escapeRopeSpawn);
      FieldMapControl_DeleteAllActors(gsys);
 diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
-index 4781c9d192..771fe8c53d 100644
+index 3bc5a59160..ba97dc6f08 100644
 --- a/src/field/event/event_proc_link.c
 +++ b/src/field/event/event_proc_link.c
 @@ -1,5 +1,7 @@
@@ -333,7 +333,7 @@ index 4781c9d192..771fe8c53d 100644
  #include "app/bag/bag.h"
  #include "app/battle_recorder/battle_recorder.h"
  #include "app/config/config_panel.h"
-@@ -560,6 +562,11 @@ u32 FieldAppCall_GetPokemonListResult(FieldAppCallWork *work, void *data) {
+@@ -561,6 +563,11 @@ u32 FieldAppCall_GetPokemonListResult(FieldAppCallWork *work, void *data) {
      case 21:
          work->input->eventId = param->result - 11;
          return FIELD_APP_RESULT_HM_EVENT;
@@ -345,7 +345,7 @@ index 4781c9d192..771fe8c53d 100644
      case 15:
          work->nextAppId = FIELD_APP_TOWNMAP;
          return FIELD_APP_RESULT_NEXT;
-@@ -892,7 +899,12 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+@@ -893,7 +900,12 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
      gameData = GSYS_GetGameData(work->input->gameSystem);
      param->zoneId = PlayerState_GetZoneID(playerState);
      param->escapeZoneId = GameData_GetEscapeRopeZone(gameData)->zoneId;
@@ -358,8 +358,8 @@ index 4781c9d192..771fe8c53d 100644
 +    } else if (work->input->appId == FIELD_APP_PARTY_LIST) {
          param->mode = TOWNMAP_MODE_FLY;
      } else if (EventFly_Check(&work->action) == 0 &&
-                BagSave_CheckAmount(GameData_GetBag(GSYS_GetGameData(param->gsys)), ITEM_HM02, 1, HEAPID_GAME_EVENT)) {
-@@ -900,12 +912,27 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+                bb2_hm_can_fly_from_town_map(GSYS_GetGameData(param->gsys), HEAPID_GAME_EVENT)) {
+@@ -901,12 +913,27 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
      } else {
          param->mode = TOWNMAP_MODE_VIEW;
      }

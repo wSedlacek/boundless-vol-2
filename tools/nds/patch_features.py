@@ -750,6 +750,28 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (79, 0x021EC940, b'\x46\xf0\x0c\xfa', b'\xfe\xf7\x88\xff', 'C-Gear touch: call original 0x021EB854'),
         ),
     ),
+    FeaturePatch(
+        id='hm_field_use',
+        name='Field HMs Without Teaching (HM + Ability + Compatible Party Mon)',
+        source='nds/payload/hm_field.c + shared/hm_field_policy.h',
+        arm9_byte_patches=(
+            (0x0203600C, b'\x70\xb5\x00\x24', b'\x01\x20\x70\x47',
+             'doesPkmHaveTmMove: allow trading Pokemon with HM moves'),
+        ),
+        al4_entry_hooks=(
+            (0x02219458, 'Hook_HM_FindPartyUser', '70b50e4b'),
+        ),
+        ov_entry_hooks=(
+            (12, 0x02156860, 'Hook_HM_ScriptPartyHasMoveAny', 'f8b50d1c'),
+            (165, 0x0219D9B8, 'Hook_HM_PartyGetHMResult', '08b53631'),
+        ),
+        ov_bl_hooks=(
+            (12, 0x0215BFDE, 'Hook_HM_TownMapFly',        0x0221939C),
+            (165, 0x0219FB5C, 'Hook_HM_PartyMenuSetItems', 0x02212884),
+            (165, 0x0219CEE4, 'Hook_HM_PartyDoMenuItem',   0x02234198),
+            (207, 0x021B97D2, 'Hook_HM_SummarySkillKeys',  0x021B9804),
+        ),
+    ),
 )
 
 

@@ -29,6 +29,8 @@ from tools.nds.build_patch import (
     SELECT_MENU_TEXT_ENTRIES, WII_MENU_TEXT_ENTRIES,
     build_select_quick_menu_script, build_wii_cheat_menu_script, remove_mom_key_gift,
     FAST_POKECENTER_SCRIPT_IDX, build_fast_pokecenter_script,
+    GLOBAL_FIELD_MOVE_SCRIPT_IDX, patch_global_hm_field_script,
+    ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX, patch_abyssal_ruins_strength_script,
     BLACKOUT_FOLLOWER_SCRIPT_IDX, HEAL_FOLLOWER_RECALL_SCRIPT_IDXS,
     patch_blackout_follower_recall, patch_heal_follower_recall,
     load_dexnav_binaries, patch_pokedex_navbar_sprites, patch_mega_evolve_button,
@@ -672,6 +674,15 @@ def main():
     assert bytes(n056_enh.files[856]) == expected_856, 'a/0/5/6[856] Home Wii Cheat Menu / Mom heal script mismatch!'
     expected_1231 = build_fast_pokecenter_script(bytes(n056_col.files[FAST_POKECENTER_SCRIPT_IDX]))
     assert bytes(n056_enh.files[FAST_POKECENTER_SCRIPT_IDX]) == expected_1231, 'a/0/5/6[1231] Fast Pokémon Center Nurse script mismatch!'
+    expected_1243 = patch_global_hm_field_script(bytes(n056_col.files[GLOBAL_FIELD_MOVE_SCRIPT_IDX]))
+    assert bytes(n056_enh.files[GLOBAL_FIELD_MOVE_SCRIPT_IDX]) == expected_1243, 'a/0/5/6[1243] Global HM field script mismatch!'
+    if not with_vol2:
+        expected_494 = patch_abyssal_ruins_strength_script(bytes(n056_col.files[ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX]))
+        assert bytes(n056_enh.files[ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX]) == expected_494, 'a/0/5/6[494] Abyssal Ruins Strength script mismatch!'
+    else:
+        assert bytes(n056_enh.files[ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX][0x05B6:0x05BC]) == b'\x1e\x00\x38\x00\x00\x00', (
+            'a/0/5/6[494] Abyssal Ruins Strength HM04 fallback jump mismatch!'
+        )
     expected_1230 = patch_blackout_follower_recall(bytes(n056_col.files[BLACKOUT_FOLLOWER_SCRIPT_IDX]))
     assert bytes(n056_enh.files[BLACKOUT_FOLLOWER_SCRIPT_IDX]) == expected_1230, 'a/0/5/6[1230] Blackout follower recall script mismatch!'
     expected_1573 = patch_goldenrod_radio_tower_script(bytes(n056_col.files[GOLDENROD_RADIO_TOWER_SCRIPT_IDX]))
@@ -682,7 +693,11 @@ def main():
                 continue
             expected_heal = patch_heal_follower_recall(bytes(n056_col.files[heal_idx]))
             assert bytes(n056_enh.files[heal_idx]) == expected_heal, f'a/0/5/6[{heal_idx}] Follower heal recall script mismatch!'
-        allowed_056 = {1244, 856, FAST_POKECENTER_SCRIPT_IDX, BLACKOUT_FOLLOWER_SCRIPT_IDX, GOLDENROD_RADIO_TOWER_SCRIPT_IDX, *HEAL_FOLLOWER_RECALL_SCRIPT_IDXS}
+        allowed_056 = {
+            1244, 856, FAST_POKECENTER_SCRIPT_IDX, GLOBAL_FIELD_MOVE_SCRIPT_IDX,
+            ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX, BLACKOUT_FOLLOWER_SCRIPT_IDX,
+            GOLDENROD_RADIO_TOWER_SCRIPT_IDX, *HEAL_FOLLOWER_RECALL_SCRIPT_IDXS,
+        }
         for idx in range(len(n056_enh.files)):
             if idx not in allowed_056:
                 assert bytes(n056_enh.files[idx]) == bytes(n056_col.files[idx]), f'Unintended a/0/5/6[{idx}] change!'
@@ -878,6 +893,10 @@ def main():
         n056_exp.files[1244] = build_select_quick_menu_script(bytes(n056_exp.files[1244]))
         n056_exp.files[856] = build_wii_cheat_menu_script(remove_mom_key_gift(bytes(n056_exp.files[856])))
         n056_exp.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_exp.files[FAST_POKECENTER_SCRIPT_IDX]))
+        n056_exp.files[GLOBAL_FIELD_MOVE_SCRIPT_IDX] = patch_global_hm_field_script(bytes(n056_exp.files[GLOBAL_FIELD_MOVE_SCRIPT_IDX]))
+        n056_exp.files[ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX] = patch_abyssal_ruins_strength_script(
+            bytes(n056_exp.files[ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX])
+        )
         n056_exp.files[BLACKOUT_FOLLOWER_SCRIPT_IDX] = patch_blackout_follower_recall(bytes(n056_exp.files[BLACKOUT_FOLLOWER_SCRIPT_IDX]))
         for heal_idx in HEAL_FOLLOWER_RECALL_SCRIPT_IDXS:
             n056_exp.files[heal_idx] = patch_heal_follower_recall(bytes(n056_exp.files[heal_idx]))

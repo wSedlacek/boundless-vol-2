@@ -1250,6 +1250,52 @@ def build_select_quick_menu_script(orig_1244: bytes) -> bytes:
 
 
 FAST_POKECENTER_SCRIPT_IDX = 1231
+GLOBAL_FIELD_MOVE_SCRIPT_IDX = 1243
+ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX = 494
+
+_HM_BAG_FALLBACK_SUBS_1243 = (
+    (0x06A0, b'\x09\x00\x10\x80'),  # HM01 Cut (v8010)
+    (0x06D6, b'\x09\x00\x10\x80'),  # HM06 Dive (v8010)
+    (0x070C, b'\x09\x00\x10\x80'),  # HM07 Rock Climb (v8010)
+    (0x0742, b'\x09\x00\x24\x80'),  # HM07 Rock Climb (v8024)
+    (0x0778, b'\x09\x00\x10\x80'),  # HM04 Strength (v8010)
+    (0x07AE, b'\x09\x00\x21\x80'),  # HM04 Strength (v8021)
+    (0x07E4, b'\x09\x00\x10\x80'),  # HM03 Surf (v8010)
+    (0x081A, b'\x09\x00\x10\x80'),  # HM05 Waterfall (v8010)
+    (0x0850, b'\x09\x00\x24\x80'),  # HM05 Waterfall (v8024)
+)
+
+
+def patch_global_hm_field_script(orig_1243: bytes) -> bytes:
+    """Neutralize Base BB2's unconditional bag-only HM fallback subroutines in a/0/5/6[1243].
+
+    Base BB2's 9 subroutines overwrite PartyHasMoveAny's 6 (none) with slot 0 whenever the
+    HM item is in the Bag, bypassing party compatibility checks. Returning immediately lets
+    the hooked ScriptCommand_Pokemon_PokemonPartyHasMoveAny enforce HM + clearance + team
+    compatibility as the single source of truth on both NDS and 3DS.
+    """
+    assert len(orig_1243) == 2377, f'Unexpected a/0/5/6[1243] len {len(orig_1243)}'
+    out = bytearray(orig_1243)
+    for off, exp in _HM_BAG_FALLBACK_SUBS_1243:
+        assert bytes(out[off:off + len(exp)]) == exp, (
+            f'Unexpected a/0/5/6[1243]@{off:#06x}: {bytes(out[off:off + len(exp)]).hex()} != {exp.hex()}'
+        )
+        out[off:off + 2] = b'\x05\x00'  # VMReturn
+    return bytes(out)
+
+
+def patch_abyssal_ruins_strength_script(orig_494: bytes) -> bytes:
+    """Neutralize Base BB2's unconditional HM04 bag fallback in a/0/5/6[494] (Abyssal Ruins 3F)."""
+    assert len(orig_494) == 1713, f'Unexpected a/0/5/6[494] len {len(orig_494)}'
+    off = 0x05B6
+    exp = b'\xb8\x00\xa7\x01\x01\x00\x12\x80'
+    assert orig_494[off:off + len(exp)] == exp, (
+        f'Unexpected a/0/5/6[494]@{off:#06x}: {orig_494[off:off + len(exp)].hex()} != {exp.hex()}'
+    )
+    out = bytearray(orig_494)
+    # Jump +0x38 from 0x05BC -> 0x05F4 (WaitMoment / UnlockAll / End) when PartyHasMoveAny returned 6.
+    out[off:off + 6] = b'\x1e\x00\x38\x00\x00\x00'
+    return bytes(out)
 
 
 def build_fast_pokecenter_script(orig_1231: bytes) -> bytes:
@@ -2795,6 +2841,10 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     n056_bb.files[1244] = build_select_quick_menu_script(bytes(n056_bb.files[1244]))
     n056_bb.files[856] = build_wii_cheat_menu_script(remove_mom_key_gift(bytes(n056_bb.files[856])))
     n056_bb.files[FAST_POKECENTER_SCRIPT_IDX] = build_fast_pokecenter_script(bytes(n056_bb.files[FAST_POKECENTER_SCRIPT_IDX]))
+    n056_bb.files[GLOBAL_FIELD_MOVE_SCRIPT_IDX] = patch_global_hm_field_script(bytes(n056_bb.files[GLOBAL_FIELD_MOVE_SCRIPT_IDX]))
+    n056_bb.files[ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX] = patch_abyssal_ruins_strength_script(
+        bytes(n056_bb.files[ABYSSAL_RUINS_STRENGTH_SCRIPT_IDX])
+    )
     n056_bb.files[BLACKOUT_FOLLOWER_SCRIPT_IDX] = patch_blackout_follower_recall(bytes(n056_bb.files[BLACKOUT_FOLLOWER_SCRIPT_IDX]))
     for heal_idx in HEAL_FOLLOWER_RECALL_SCRIPT_IDXS:
         n056_bb.files[heal_idx] = patch_heal_follower_recall(bytes(n056_bb.files[heal_idx]))

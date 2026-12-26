@@ -6,6 +6,7 @@
 #include "communication/xtransceiver/xtransceiver.h"
 #include "constants/arc.h"
 #include "constants/sound.h"
+#include "field/beacon/beacon_game_beacon_set.h"
 #include "field/script/script.h"
 #include "field/gimmick/gimmick_gym_driftveil_lift.h"
 #include "field/script/script_command_proc.h"
@@ -336,6 +337,52 @@ static BOOL Vol3Bw1_CmdMysteryGiftCheck(VM *vm, void *env)
     return FALSE;
 }
 
+/*
+ * BW1 0x01F0 (BroadcastGameBeacon) takes 2 arguments (command, value), whereas BW2 0x01DD added a
+ * 3rd argument (extra). Forwarding 0x01F0 straight to BW2 0x01DD consumes 2 bytes of the following
+ * opcode in every BW1 HM script (Cut, Strength, Surf, Waterfall, Dive) — skipping ActorDelete on
+ * Cut trees and desynchronizing the VM stream.
+ */
+static BOOL Vol3Bw1_CmdBroadcastGameBeacon(VM *vm, void *env)
+{
+    FieldScriptEnv *fenv = (FieldScriptEnv *)env;
+    u16 command = ScriptReadAny(vm, fenv);
+    u16 value = ScriptReadAny(vm, fenv);
+
+    switch (command) {
+    case 0u:
+        GameBeacon_BroadcastFoundItem(value);
+        break;
+    case 1u:
+        GameBeacon_BroadcastFieldMove(value);
+        break;
+    case 2u:
+        GameBeacon_BroadcastUnionRoomReception();
+        break;
+    case 3u:
+        GameBeacon_BroadcastBattleInstituteChallenge();
+        break;
+    case 4u:
+        GameBeacon_BroadcastBattleInstituteRank(value);
+        break;
+    case 5u:
+        GameBeacon_BroadcastPokemonTransfer();
+        break;
+    case 6u:
+        GameBeacon_BroadcastBattleSubwayChallenge();
+        break;
+    case 7u:
+        GameBeacon_BroadcastBattleSubwayWinStreak(value);
+        break;
+    case 8u:
+        GameBeacon_BroadcastBattleSubwayTrophy();
+        break;
+    default:
+        break;
+    }
+    return FALSE;
+}
+
 static void Vol3Bw1_FreeXTransceiverParam(void *work)
 {
     GFL_HeapFree(work);
@@ -445,12 +492,13 @@ static void vol3_bw1_scrcmd_init(void)
     sVol3Bw1CmdTable[0x01E2u] = Vol3Bw1_CmdStubU16x3;         /* 3 u16 (6 bytes) */
     sVol3Bw1CmdTable[0x01E3u] = Vol3Bw1_CmdStub0;             /* 0 args */
 
-    /* Isolated BW1-only deltas inside Band 1 (exact verified arg counts). */
+    /* Isolated BW1-only deltas inside Band 1 (exact verified arg counts).
+     * Note: BW1 0x00C8 (ov021 @ 0x021C46A4) is ScriptCommand_FieldMove_CallDiving (1 arg), identical to BW2. */
     sVol3Bw1CmdTable[0x0155u] = Vol3Bw1_CmdCallXTransceiver; /* BW1 CallXTransceiver (1 any) */
-    sVol3Bw1CmdTable[0x00C8u] = Vol3Bw1_CmdStub0;          /* BW1 SAVEANIME_Start (0 args) */
     sVol3Bw1CmdTable[0x00E9u] = Vol3Bw1_CmdStubU16ZeroOut; /* BW1 GetPlayerLocationValue (1 var) */
     sVol3Bw1CmdTable[0x0133u] = Vol3Bw1_CmdStubU16;        /* BW1 C03CENTER_TurnCameraToQuarter (1 u16) */
     sVol3Bw1CmdTable[0x0135u] = Vol3Bw1_CmdStubU16;        /* BW1 StartSubProcOv057 (1 u16) */
+    sVol3Bw1CmdTable[0x01F0u] = Vol3Bw1_CmdBroadcastGameBeacon; /* BW1 BroadcastGameBeacon (2 args, not BW2's 3) */
 
     /* BW1-only Gym gimmick opcodes in Band 2 (paired with vol3_bw1_gyms.c native handlers). */
     sVol3Bw1CmdTable[0x0182u] = Vol3Bw1_CmdBook;

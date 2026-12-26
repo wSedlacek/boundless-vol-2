@@ -21,7 +21,7 @@ index ff9c60b762..1bf36373be 100644
      if (check == NULL) {
          return TRUE;
 diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
-index 771fe8c53d..2d34f9c102 100644
+index ba97dc6f08..62faa751cc 100644
 --- a/src/field/event/event_proc_link.c
 +++ b/src/field/event/event_proc_link.c
 @@ -1,6 +1,7 @@
@@ -32,16 +32,16 @@ index 771fe8c53d..2d34f9c102 100644
  #include "constants/zones.h"
  #include "app/bag/bag.h"
  #include "app/battle_recorder/battle_recorder.h"
-@@ -907,6 +908,7 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+@@ -908,6 +909,7 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
      } else if (work->input->appId == FIELD_APP_PARTY_LIST) {
          param->mode = TOWNMAP_MODE_FLY;
      } else if (EventFly_Check(&work->action) == 0 &&
 +               vol3_act3_hm_event_allowed(gameData, HM_EVENT_FLY) &&
-                BagSave_CheckAmount(GameData_GetBag(GSYS_GetGameData(param->gsys)), ITEM_HM02, 1, HEAPID_GAME_EVENT)) {
+                bb2_hm_can_fly_from_town_map(GSYS_GetGameData(param->gsys), HEAPID_GAME_EVENT)) {
          param->mode = TOWNMAP_MODE_FLY;
      } else {
 diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
-index a2242e3e27..deb05715d9 100644
+index a98c1a6d11..13f90e136c 100644
 --- a/src/field/map/map_event.c
 +++ b/src/field/map/map_event.c
 @@ -18,6 +18,7 @@
@@ -52,16 +52,16 @@ index a2242e3e27..deb05715d9 100644
  #include "bb2_collection.h"
  #include "bb2_ow_encounters.h"
  #include "bb2_testbed.h"
-@@ -1665,6 +1666,9 @@ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
-     PokemonParty *party;
-     int i;
+@@ -1662,6 +1663,9 @@ static u16 CheckFieldEnvInteraction(FieldInteractWork *work, Field *field) {
  
+ // The first Pokémon of the party, not an egg, that can use the move (known or untaught HM), or PARTY_SIZE
+ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
 +    if (!vol3_act3_hm_move_allowed(gameData, move)) {
 +        return PARTY_SIZE;
 +    }
-     party = GameData_GetParty(gameData);
-     count = PokemonParty_GetPkmCount(party);
-     for (i = 0; i < count; i++) {
+     return bb2_hm_find_party_user(gameData, move, HEAPID_GAME_EVENT);
+ }
+ 
 diff --git a/src/field/script/script_command_item.c b/src/field/script/script_command_item.c
 index c577801b4f..5d8f81e326 100644
 --- a/src/field/script/script_command_item.c
@@ -97,7 +97,7 @@ index c577801b4f..5d8f81e326 100644
      return FALSE;
  }
 diff --git a/src/field/script/script_command_pokemon.c b/src/field/script/script_command_pokemon.c
-index 7dae9fe6fd..cecc3b8584 100644
+index fc77ab119a..80b1f38ba3 100644
 --- a/src/field/script/script_command_pokemon.c
 +++ b/src/field/script/script_command_pokemon.c
 @@ -2,6 +2,7 @@
@@ -106,9 +106,9 @@ index 7dae9fe6fd..cecc3b8584 100644
  #include "types.h"
 +#include "vol3_fracture.h"
  #include "bb2_nuzlocke.h"
+ #include "bb2_hm_field.h"
  #include "constants/places.h"
- #include "constants/pokemon.h"
-@@ -401,6 +402,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMove(VM *vm, FieldScriptEnv *env) {
+@@ -402,6 +403,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMove(VM *vm, FieldScriptEnv *env) {
      PartyPkm *pkm;
  
      *result = FALSE;
@@ -118,13 +118,14 @@ index 7dae9fe6fd..cecc3b8584 100644
      if (CheckGetPartyPokemon(env, index, &pkm) == TRUE) {
          if (CheckPokemonMoveLearned_NonEgg(pkm, move) == TRUE) {
              *result = TRUE;
-@@ -417,6 +421,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMoveAny(VM *vm, FieldScriptEnv *env) {
-     int count = PokemonParty_GetPkmCount(party);
+@@ -414,6 +418,10 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMoveAny(VM *vm, FieldScriptEnv *env) {
+     u16 *result = ScriptReadVar(vm, env);
+     u16 move = ScriptReadAny(vm, env);
  
-     *result = 6;
++    *result = 6;
 +    if (!vol3_act3_hm_move_allowed(FieldScriptEnv_GetGameData(env), move)) {
 +        return FALSE;
 +    }
-     for (i = 0; i < count; i++) {
-         PartyPkm *pkm = PokemonParty_GetPkm(party, i);
-         if (CheckPokemonMoveLearned_NonEgg(pkm, move) == TRUE) {
+     *result = (u16)bb2_hm_find_party_user(FieldScriptEnv_GetGameData(env), move, FieldScriptEnv_GetHeapID(env));
+     return FALSE;
+ }

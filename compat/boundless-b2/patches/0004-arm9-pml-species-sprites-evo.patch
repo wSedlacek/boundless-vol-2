@@ -268,10 +268,10 @@ index f45444bceb..6c5bc854f6 100644
      case EVO_CHECK_LEVEL_UP:
          level = PokemonParty_GetParam(pkm, PKM_PARAM_LEVEL, NULL);
 diff --git a/src/pml/pml_hm_check.c b/src/pml/pml_hm_check.c
-index 6c439a6252..81b45d87eb 100644
+index 6c439a6252..9729eea9f0 100644
 --- a/src/pml/pml_hm_check.c
 +++ b/src/pml/pml_hm_check.c
-@@ -7,7 +7,8 @@
+@@ -7,16 +7,13 @@
  // Whether a Pokémon's moves are HMs. The file's name is a guess, from what it does: the ROM has no string for it
  
  BOOL isPkmMoveHmMove(GameData *gameData, u16 move, HeapID heapId) {
@@ -281,6 +281,18 @@ index 6c439a6252..81b45d87eb 100644
  }
  
  BOOL doesPkmHaveTmMove(BoxPkm *pkm, u32 unused) {
+-    int i;
+-
+-    for (i = 0; i < 4; i++) {
+-        if (PML_MoveIsHM(PML_PkmGetParam(pkm, PKM_PARAM_MOVE1 + i, NULL))) {
+-            return FALSE;
+-        }
+-    }
++    /* Allow trading Pokemon that know HM moves (matches isPkmMoveHmMove). */
++    (void)pkm;
++    (void)unused;
+     return TRUE;
+ }
 diff --git a/src/pml/pml_item.c b/src/pml/pml_item.c
 index fa1d279752..ec31553649 100644
 --- a/src/pml/pml_item.c
