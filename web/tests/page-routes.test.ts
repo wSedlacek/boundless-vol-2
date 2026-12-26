@@ -184,11 +184,13 @@ describe('page-routes: separate appendices and tool pages', () => {
   test('world map reserves the aspect-ratio frame while the interactive map loads', () => {
     const mapSvelte = readFileSync(resolve(import.meta.dirname, '../src/components/WorldMapModal.svelte'), 'utf8');
 
-    // Intrinsic Unova/Johto sizes stay mounted during loading so the canvas never
-    // jumps from a full-pane spinner into the fitted frame.
-    expect(mapSvelte).toContain('REGION_FRAME');
-    expect(mapSvelte).toContain('width: 1000, height: 656');
-    expect(mapSvelte).toContain('width: 1000, height: 667');
+    const { regions } = JSON.parse(
+      readFileSync(resolve(import.meta.dirname, '../public/extras/world_map.json'), 'utf8'),
+    ) as { regions: Record<'unova' | 'johto', { width: number; height: number }> };
+    for (const { width, height } of [regions.unova, regions.johto]) {
+      expect(mapSvelte).toContain(`const REGION_FRAME = { width: ${width}, height: ${height} }`);
+    }
+    expect(mapSvelte).toContain('regData ?? REGION_FRAME');
     const frameAt = mapSvelte.indexOf('class="wm-map-frame"');
     const loadingAt = mapSvelte.indexOf('Loading interactive map');
     expect(frameAt).toBeGreaterThan(0);
