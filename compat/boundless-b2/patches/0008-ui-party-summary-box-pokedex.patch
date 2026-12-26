@@ -640,19 +640,20 @@ index b5863e22d4..9501541f21 100644
      GFL_SoundSEPlay(SEQ_SE_RECOVERY);
  }
 diff --git a/src/app/party_list/party_list_menu.c b/src/app/party_list/party_list_menu.c
-index 7bb0116ff5..ebf9020fe6 100644
+index 7bb0116ff5..045e58ad7d 100644
 --- a/src/app/party_list/party_list_menu.c
 +++ b/src/app/party_list/party_list_menu.c
-@@ -1,5 +1,8 @@
+@@ -1,5 +1,9 @@
  // The ROM names this file plist_menu.c.
  #include "app/party_list/party_list.h"
 +#include "bb2_compat.h"
 +#include "bb2_overworld.h"
 +#include "bb2_nuzlocke.h"
++#include "bb2_hm_field.h"
  #include "constants/arc.h"
  #include "constants/pokemon.h"
  #include "constants/text_banks.h"
-@@ -78,7 +81,25 @@ void PokemonListMenu_Free(PokemonListWork *work, PokemonListMenu *menu) {
+@@ -78,7 +82,25 @@ void PokemonListMenu_Free(PokemonListWork *work, PokemonListMenu *menu) {
  void PokemonListMenu_Open(PokemonListWork *work, PokemonListMenu *menu, const u32 *items) {
      AppTaskMenuInit setup;
  
@@ -679,7 +680,7 @@ index 7bb0116ff5..ebf9020fe6 100644
      setup.heapId = work->heapId;
      setup.itemCount = menu->count;
      setup.items = menu->entries;
-@@ -95,7 +116,25 @@ void PokemonListMenu_OpenYesNumber(PokemonListWork *work, PokemonListMenu *menu)
+@@ -95,7 +117,25 @@ void PokemonListMenu_OpenYesNumber(PokemonListWork *work, PokemonListMenu *menu)
      AppTaskMenuInit setup;
      u32 items[3] = { PARTY_LIST_MENU_YES, PARTY_LIST_MENU_NUMBER, PARTY_LIST_MENU_END };
  
@@ -706,10 +707,46 @@ index 7bb0116ff5..ebf9020fe6 100644
      setup.heapId = work->heapId;
      setup.itemCount = menu->count;
      setup.items = menu->entries;
-@@ -262,6 +301,14 @@ static StringBuf *PokemonListMenu_GetItemName(PokemonListWork *work, PokemonList
+@@ -157,6 +197,18 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
+                     menu->count++;
+                 }
+             }
++            {
++                int remainingStatic = count - (i + 1);
++                int maxAdd = PARTY_LIST_MENU_MAX - menu->count - remainingStatic;
++                if (maxAdd > 0) {
++                    u16 added[6];
++                    u32 nAdd = bb2_hm_collect_party_menu_items(work, work->pkm, (u32)maxAdd, added);
++                    u32 k;
++                    for (k = 0; k < nAdd; k++) {
++                        menu->items[menu->count++] = added[k];
++                    }
++                }
++            }
+             break;
+         }
+         case PARTY_LIST_MENU_ITEM_MOVES: {
+@@ -242,7 +294,8 @@ static void PokemonListMenu_SetItems(PokemonListWork *work, PokemonListMenu *men
+     }
+     for (i = 0; i < menu->count; i++) {
+         menu->entries[i].str = PokemonListMenu_GetItemName(work, menu, menu->items[i]);
+-        if (menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3 &&
++        if (((menu->items[i] >= PARTY_LIST_MENU_MOVE1 && menu->items[i] <= PARTY_LIST_MENU_MOVE1 + 3) ||
++             bb2_hm_party_menu_move_id(menu->items[i]) != 0) &&
+             work->param->mode != PARTY_LIST_MODE_USE_ITEM) {
+             menu->entries[i].color = 0x35e0;
+         } else {
+@@ -262,6 +315,21 @@ static StringBuf *PokemonListMenu_GetItemName(PokemonListWork *work, PokemonList
  
          str = GFL_MessageDataLoadStringBufferNew(moveNames, move);
          GFL_MessageDataFree(moveNames);
++    } else if (bb2_hm_party_menu_move_id((u32)item) != 0) {
++        u32 move = bb2_hm_party_menu_move_id((u32)item);
++        MessageData *moveNames =
++            GFL_MessageSystemLoadData(FALSE, ARCID_SYSTEM_MESSAGE, TEXT_BANK_MOVE_NAMES, work->heapId);
++
++        str = GFL_MessageDataLoadStringBufferNew(moveNames, move);
++        GFL_MessageDataFree(moveNames);
 +    } else if (item == PARTY_LIST_MENU_SELECT && bb2_nuzlocke_is_dead_menu()) {
 +        static const u16 kReleaseStr[] = { 'R', 'E', 'L', 'E', 'A', 'S', 'E', 0xFFFF };
 +        str = GFL_StringBufCreate(16, work->heapId);
@@ -841,19 +878,20 @@ index 0a169075f5..79a4650b18 100644
          effort = 0;
      }
 diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
-index f82389746f..8682949e18 100644
+index f82389746f..0830a6ff7c 100644
 --- a/src/app/party_list/party_list_system.c
 +++ b/src/app/party_list/party_list_system.c
-@@ -1,4 +1,8 @@
+@@ -1,4 +1,9 @@
  #include "app/party_list/party_list.h"
 +#include "bb2_overworld.h"
 +#include "bb2_nuzlocke.h"
 +#include "bb2_ui.h"
 +#include "bb2_capture_swap.h"
++#include "bb2_hm_field.h"
  #include "app/ui/ui_touch_bar.h"
  #include "constants/arc.h"
  #include "constants/items.h"
-@@ -40,6 +44,7 @@
+@@ -40,6 +45,7 @@
  #include "system/join_avenue/join_avenue_data.h"
  #include "system/player/player_mail.h"
  #include "system/save_data/save_data_bag.h"
@@ -861,7 +899,7 @@ index f82389746f..8682949e18 100644
  #include "system/sound/sound_system.h"
  #include "system/ui/ui_app_menu_common.h"
  #include "system/ui/ui_app_task_menu.h"
-@@ -48,6 +53,50 @@
+@@ -48,6 +54,50 @@
  #include "system/ui/ui_wipe.h"
  #include "system/ui/ui_word_set.h"
  #include "system/zone/zone_data.h"
@@ -912,7 +950,7 @@ index f82389746f..8682949e18 100644
  #if defined(SDK_PORT_3DS)
  #include "port_wide_layout.h"
  
-@@ -224,6 +273,8 @@ BOOL PokemonList_Init(PokemonListWork *work) {
+@@ -224,6 +274,8 @@ BOOL PokemonList_Init(PokemonListWork *work) {
      }
      PokemonList_InitGraphics(work);
      PokemonList_LoadResources(work);
@@ -921,7 +959,7 @@ index f82389746f..8682949e18 100644
      PokemonList_InitText(work);
      for (i = 0; i < PARTY_LIST_PLATE_COUNT; i++) {
          if (i < count) {
-@@ -827,12 +878,12 @@ static void PokemonList_InitMode(PokemonListWork *work) {
+@@ -827,12 +879,12 @@ static void PokemonList_InitMode(PokemonListWork *work) {
                  work->cursorPos = pos;
                  work->pkm = PokemonParty_GetPkm(work->param->party, pos);
                  PokemonList_ShowItemResult(work, 0);
@@ -936,7 +974,7 @@ index f82389746f..8682949e18 100644
              } else {
                  PokemonList_ShowItemUselessExit(work);
                  work->nextState = work->state;
-@@ -1039,12 +1090,13 @@ static void PokemonList_SelectPokemon(PokemonListWork *work) {
+@@ -1039,12 +1091,13 @@ static void PokemonList_SelectPokemon(PokemonListWork *work) {
          PokemonList_OpenMenu(work);
          break;
      case PARTY_LIST_MODE_USE_ITEM:
@@ -953,7 +991,7 @@ index f82389746f..8682949e18 100644
  
              if (result == PARTY_LIST_ITEM_EFFECT_LEVEL_UP) {
                  if (used) {
-@@ -1059,7 +1111,7 @@ static void PokemonList_SelectPokemon(PokemonListWork *work) {
+@@ -1059,7 +1112,7 @@ static void PokemonList_SelectPokemon(PokemonListWork *work) {
                  }
                  GFL_SoundSEPlay(SEQ_SE_RECOVERY);
              }
@@ -962,7 +1000,7 @@ index f82389746f..8682949e18 100644
          } else if (work->param->item == ITEM_GRACIDEA && PokemonListDemo_CanBecomeSky(work, work->pkm) == TRUE) {
              PokemonListDemo_SetSky(work, work->pkm);
              work->param->result = PARTY_LIST_RESULT_ITEM_DONE;
-@@ -1105,7 +1157,99 @@ static void PokemonList_SelectPokemon(PokemonListWork *work) {
+@@ -1105,7 +1158,99 @@ static void PokemonList_SelectPokemon(PokemonListWork *work) {
                  work->demoForm = PARTY_LIST_FUSION_PARTNER_SEPARATE;
              }
          } else {
@@ -1063,7 +1101,7 @@ index f82389746f..8682949e18 100644
          }
          break;
      case PARTY_LIST_MODE_EVOLUTION_ITEM:
-@@ -1274,11 +1418,13 @@ static void PokemonList_OpenMenu(PokemonListWork *work) {
+@@ -1274,11 +1419,13 @@ static void PokemonList_OpenMenu(PokemonListWork *work) {
          PokemonListMessage_CreateWordSet(work, work->message);
          PokemonListMessage_SetPkmName(work, work->message, 0, work->pkm);
          PokemonListMessage_Open(work, work->message, PARTY_LIST_MESSAGE_WINDOW_MENU);
@@ -1079,7 +1117,7 @@ index f82389746f..8682949e18 100644
              items[0] = PARTY_LIST_MENU_SUMMARY;
              items[1] = PARTY_LIST_MENU_BACK;
              items[2] = PARTY_LIST_MENU_END;
-@@ -1336,6 +1482,38 @@ static void PokemonList_OpenMenu(PokemonListWork *work) {
+@@ -1336,6 +1483,38 @@ static void PokemonList_OpenMenu(PokemonListWork *work) {
          items[2] = PARTY_LIST_MENU_END;
          break;
      }
@@ -1118,7 +1156,7 @@ index f82389746f..8682949e18 100644
      PokemonListMenu_Open(work, work->menu, items);
  }
  
-@@ -1540,7 +1718,29 @@ static void PokemonList_HandleFusionSelection(PokemonListWork *work) {
+@@ -1540,7 +1719,29 @@ static void PokemonList_HandleFusionSelection(PokemonListWork *work) {
          int form;
  
          GFL_SoundSEPlay(SEQ_SE_DECIDE1);
@@ -1149,7 +1187,7 @@ index f82389746f..8682949e18 100644
          if (form == PARTY_LIST_FUSION_PARTNER_RESHIRAM || form == PARTY_LIST_FUSION_PARTNER_ZEKROM) {
              work->param->result = PARTY_LIST_RESULT_ITEM_DONE;
              work->state = PARTY_LIST_STATE_DEMO_START;
-@@ -2146,6 +2346,25 @@ static void PokemonList_UpdateMenu(PokemonListWork *work) {
+@@ -2146,6 +2347,25 @@ static void PokemonList_UpdateMenu(PokemonListWork *work) {
      }
      case PARTY_LIST_SUBSTATE_HANDLE_INPUT:
          PokemonList_EndMenu(work);
@@ -1175,7 +1213,7 @@ index f82389746f..8682949e18 100644
          PokemonList_DoMenuItem(work);
          break;
      }
-@@ -2192,6 +2411,45 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
+@@ -2192,6 +2412,76 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
          work->state = PARTY_LIST_STATE_EXIT_WAIT_BUTTON;
          return;
      }
@@ -1218,10 +1256,41 @@ index f82389746f..8682949e18 100644
 +        }
 +        return;
 +    }
++    {
++        u32 untaughtHm = bb2_hm_party_menu_result(work->menuItem);
++        if (untaughtHm != 0) {
++            switch (CheckAllowHMEvent(untaughtHm - PARTY_LIST_RESULT_CUT, &work->param->action)) {
++            case PARTY_LIST_HM_CHECK_ALLOWED:
++                work->state = PARTY_LIST_STATE_EXIT_WAIT_BUTTON;
++                work->param->index = work->cursorPos;
++                work->param->result = untaughtHm;
++                break;
++            case PARTY_LIST_HM_CHECK_UNAVAILABLE:
++                PokemonList_ShowMessage(work, PartyList_Text_CantUseHere, TRUE, PokemonList_MessageDoneSelect);
++                break;
++            case PARTY_LIST_HM_CHECK_BADGE_REQUIRED:
++                PokemonList_ShowMessage(work, PartyList_Text_CantUsedUntilNew, TRUE, PokemonList_MessageDoneSelect);
++                break;
++            case PARTY_LIST_HM_CHECK_WITH_PARTNER:
++                PokemonListMessage_CreateWordSet(work, work->message);
++                PokemonListMessage_SetMoveName(work, work->message, 0,
++                                               *(sHMMoves + untaughtHm - PARTY_LIST_RESULT_CUT));
++                PokemonList_ShowMessage(work, PartyList_Text_CannotUsedWhenSomeone, TRUE,
++                                        PokemonList_MessageDoneSelect);
++                PokemonListMessage_FreeWordSet(work, work->message);
++                break;
++            case PARTY_LIST_HM_CHECK_ALREADY_SURFING:
++                PokemonList_ShowMessage(work, PartyList_Text_YoureAlreadySurfing, TRUE,
++                                        PokemonList_MessageDoneSelect);
++                break;
++            }
++            return;
++        }
++    }
      switch (work->menuItem) {
      case PARTY_LIST_MENU_BACK:
          PokemonList_ShowCursor(work, work->cursorPos);
-@@ -2392,15 +2650,15 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
+@@ -2392,15 +2682,15 @@ static void PokemonList_DoMenuItem(PokemonListWork *work) {
      case PARTY_LIST_MENU_MOVE3:
      case PARTY_LIST_MENU_MOVE4:
          if (work->param->mode == PARTY_LIST_MODE_USE_ITEM) {
@@ -1241,6 +1310,46 @@ index f82389746f..8682949e18 100644
                  PokemonListPlate_Redraw(work, work->plates[work->cursorPos]);
                  PokemonList_SubFromBag(work, work->param->item);
                  GFL_SoundSEPlay(SEQ_SE_RECOVERY);
+@@ -2563,36 +2853,10 @@ static void PokemonList_EndSwap(PokemonListWork *work) {
+ }
+ 
+ // The result that a move used outside battle ends the list with, or 0 for a move that can't be
++// (or is activated directly in the overworld, omitted from the Party Menu to prevent overflow).
+ u32 PokemonList_GetHMResult(PartyPkm *pkm, u8 slot) {
+-    switch (PokemonParty_GetParam(pkm, PKM_PARAM_MOVE1 + slot, NULL)) {
+-    case MOVE_CUT:
+-        return PARTY_LIST_RESULT_CUT;
+-    case MOVE_FLY:
+-        return PARTY_LIST_RESULT_FLY;
+-    case MOVE_SURF:
+-        return PARTY_LIST_RESULT_SURF;
+-    case MOVE_STRENGTH:
+-        return PARTY_LIST_RESULT_STRENGTH;
+-    case MOVE_WATERFALL:
+-        return PARTY_LIST_RESULT_WATERFALL;
+-    case MOVE_FLASH:
+-        return PARTY_LIST_RESULT_FLASH;
+-    case MOVE_TELEPORT:
+-        return PARTY_LIST_RESULT_TELEPORT;
+-    case MOVE_DIG:
+-        return PARTY_LIST_RESULT_DIG;
+-    case MOVE_SWEET_SCENT:
+-        return PARTY_LIST_RESULT_SWEET_SCENT;
+-    case MOVE_CHATTER:
+-        return PARTY_LIST_RESULT_CHATTER;
+-    case MOVE_DIVE:
+-        return PARTY_LIST_RESULT_DIVE;
+-    case MOVE_MILK_DRINK:
+-        return PARTY_LIST_RESULT_MILK_DRINK;
+-    case MOVE_SOFTBOILED:
+-        return PARTY_LIST_RESULT_SOFTBOILED;
+-    }
+-    return PARTY_LIST_RESULT_DONE;
++    u32 move = PokemonParty_GetParam(pkm, PKM_PARAM_MOVE1 + slot, NULL);
++    return hm_field_party_menu_known_move_result((uint16_t)move);
+ }
+ 
+ BOOL PokemonList_IsBattle(PokemonListWork *work) {
 diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
 index 1b4ac6f12a..c74d776adf 100644
 --- a/src/app/pokedex/pokedex.c
@@ -2890,17 +2999,18 @@ index 287e2e6d1d..5fba51fa84 100644
          }
          GFL_WordSetSystemFree(wordSet);
 diff --git a/src/app/pokemon_status/pokemon_status_skill.c b/src/app/pokemon_status/pokemon_status_skill.c
-index 8dfbb4db6c..69f618eec6 100644
+index 8dfbb4db6c..f37faf660e 100644
 --- a/src/app/pokemon_status/pokemon_status_skill.c
 +++ b/src/app/pokemon_status/pokemon_status_skill.c
-@@ -1,5 +1,6 @@
+@@ -1,5 +1,7 @@
  // The ROM names this file p_sta_skill.c.
  #include "app/pokemon_status/pokemon_status_local.h"
++#include "bb2_hm_field.h"
 +#include "bb2_ui.h"
  #include "constants/arc.h"
  #include "constants/moves.h"
  #include "constants/pokemon.h"
-@@ -15,6 +16,7 @@
+@@ -15,6 +17,7 @@
  #include "nitro/math.h"
  #include "pml/pml_hm_check.h"
  #include "pml/pml_move_tool.h"
@@ -2908,7 +3018,7 @@ index 8dfbb4db6c..69f618eec6 100644
  #include "pml/pml_pokemon_party.h"
  #include "system/sound/sound_system.h"
  #include "system/ui/ui_app_menu_common.h"
-@@ -70,6 +72,7 @@ struct PokemonStatusSkillWork {
+@@ -70,6 +73,7 @@ struct PokemonStatusSkillWork {
      u8 cursor;
      u8 swapSrc;
      u8 moveCount;
@@ -2916,7 +3026,7 @@ index 8dfbb4db6c..69f618eec6 100644
      u32 dragStartX;
      u32 dragStartY;
      PokemonStatusScreen screens[5];
-@@ -120,17 +123,80 @@ static inline u32 PokemonStatusSkill_GetMove(PokemonStatusWork *work, u32 slot)
+@@ -120,17 +124,80 @@ static inline u32 PokemonStatusSkill_GetMove(PokemonStatusWork *work, u32 slot)
  static const PlatePosition sPlatePosition[PLATE_COUNT] = { { 1, 2 }, { 1, 6 }, { 1, 10 }, { 1, 14 }, { 1, 20 } };
  
  static const PokemonStatusWindowSetup sSkillWindows[SKILL_WINDOW_COUNT] = {
@@ -2999,7 +3109,7 @@ index 8dfbb4db6c..69f618eec6 100644
      skill->redrawStats = FALSE;
      skill->redrawDetail = FALSE;
      skill->isSwapPending = FALSE;
-@@ -408,6 +474,46 @@ static void PokemonStatusSkill_DrawStats(PokemonStatusWork *work, PokemonStatusS
+@@ -408,6 +475,46 @@ static void PokemonStatusSkill_DrawStats(PokemonStatusWork *work, PokemonStatusS
      CellActor_SetVisible(skill->actors[1], FALSE);
      CellActor_SetVisible(work->typeIcons[0], FALSE);
      CellActor_SetVisible(work->typeIcons[1], FALSE);
@@ -3046,7 +3156,7 @@ index 8dfbb4db6c..69f618eec6 100644
  }
  
  static void PokemonStatusSkill_PrintDetail(PokemonStatusWork *work, PokemonStatusSkillWork *skill) {
-@@ -476,48 +582,116 @@ static void PokemonStatusSkill_PrintStatValues(PokemonStatusWork *work, PokemonS
+@@ -476,48 +583,116 @@ static void PokemonStatusSkill_PrintStatValues(PokemonStatusWork *work, PokemonS
      u32 ability;
      MessageData *messageData;
      StringBuf *str;
@@ -3056,6 +3166,18 @@ index 8dfbb4db6c..69f618eec6 100644
 +    for (i = 2; i <= 7; i++) {
 +        GFL_BitmapFill(BmpWindow_GetBitmap(skill->windows[i]), 0);
 +    }
++
++    if (pkm == NULL || work->isEgg != FALSE || skill->showDetailTable == 0) {
++        PokemonStatus_PrintToWindow(work, skill->windows[0], 0x6e, 25, 1, PRINT_COLOR(15, 2, 0));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_HP, NULL), 3, 1, 1);
++        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[0], wordSet, 0x77, 95, 1, PRINT_COLOR(1, 2, 0));
++        GFL_WordSetSystemFree(wordSet);
++        PokemonStatus_PrintToWindow(work, skill->windows[0], 0x75, 99, 1, PRINT_COLOR(1, 2, 0));
++        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
++        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_MAX_HP, NULL), 3, 1, 1);
++        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[0], wordSet, 0x76, 127, 1, PRINT_COLOR(1, 2, 0));
++        GFL_WordSetSystemFree(wordSet);
  
 -    PokemonStatus_PrintToWindow(work, skill->windows[0], 0x6e, 25, 1, PRINT_COLOR(15, 2, 0));
 -    wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
@@ -3098,18 +3220,6 @@ index 8dfbb4db6c..69f618eec6 100644
 -    WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_SPEED, NULL), 3, 1, 1);
 -    PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[6], wordSet, 0x7c, 105, 1, PRINT_COLOR(1, 2, 0));
 -    GFL_WordSetSystemFree(wordSet);
-+    if (pkm == NULL || work->isEgg != FALSE || skill->showDetailTable == 0) {
-+        PokemonStatus_PrintToWindow(work, skill->windows[0], 0x6e, 25, 1, PRINT_COLOR(15, 2, 0));
-+        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
-+        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_HP, NULL), 3, 1, 1);
-+        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[0], wordSet, 0x77, 95, 1, PRINT_COLOR(1, 2, 0));
-+        GFL_WordSetSystemFree(wordSet);
-+        PokemonStatus_PrintToWindow(work, skill->windows[0], 0x75, 99, 1, PRINT_COLOR(1, 2, 0));
-+        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
-+        WordSetNumber(wordSet, 0, PokemonParty_GetParam(pkm, PKM_PARAM_MAX_HP, NULL), 3, 1, 1);
-+        PokemonStatus_PrintFormattedRightToWindow(work, skill->windows[0], wordSet, 0x76, 127, 1, PRINT_COLOR(1, 2, 0));
-+        GFL_WordSetSystemFree(wordSet);
-+
 +        PokemonStatus_PrintToWindow(work, skill->windows[2], 0x6f, 1, 1,
 +                                    PokemonStatusSkill_GetStatColor(work, skill, nature, 1));
 +        wordSet = GFL_WordSetSystemCreateDefault(work->heapId);
@@ -3204,9 +3314,149 @@ index 8dfbb4db6c..69f618eec6 100644
  
      PokemonStatus_PrintToWindow(work, skill->windows[7], 0x74, 5, 1, PRINT_COLOR(15, 2, 0));
      ability = PokemonParty_GetParam(pkm, PKM_PARAM_ABILITY, NULL);
-@@ -708,6 +882,20 @@ void PokemonStatusSkill_ClearForget(PokemonStatusWork *work, PokemonStatusSkillW
+@@ -707,9 +882,163 @@ void PokemonStatusSkill_ClearForget(PokemonStatusWork *work, PokemonStatusSkillW
+     CellActor_SetSequence(work->buttons[PSTA_BUTTON_SKILL], 1);
  }
  
++static PokemonStatusSkillWork *sSummaryForgetSkill = NULL;
++static u8 sSummaryForgetSlot = 0xFFu;
++static u8 sSummaryHintCursor = 0xFFu;
++
++static void PokemonStatusSkill_SetForgetBanner(PokemonStatusWork *work, PokemonStatusSkillWork *skill,
++                                               const char *ascii) {
++    GFLBitmap *bmp = BmpWindow_GetBitmap(skill->windows[12]);
++
++    GFL_BitmapFill(bmp, 0);
++    if (ascii != NULL) {
++        u16 utf16[48];
++        u32 n = 0;
++        StringBuf *str;
++
++        while (ascii[n] != '\0' && n < 47u) {
++            utf16[n] = (u16)(u8)ascii[n];
++            n++;
++        }
++        utf16[n] = 0xFFFFu;
++        str = GFL_StringBufCreate(n + 2u, work->heapId);
++        GFL_StringBufLoadString(str, utf16);
++        PrintQueue_PrintColor(work->printQueue, bmp, 0, 0, str, work->font, PRINT_COLOR(15, 2, 0));
++        GFL_StringBufFree(str);
++    }
++    skill->redrawMessage = TRUE;
++}
++
++static void PokemonStatusSkill_ReadMoves(BoxPkm *pkm, uint16_t out[4]) {
++    u32 i;
++
++    for (i = 0; i < 4u; i++) {
++        out[i] = (uint16_t)PML_PkmGetParam(pkm, PKM_PARAM_MOVE1 + i, NULL);
++    }
++}
++
++static BOOL PokemonStatusSkill_HandleStandaloneForget(PokemonStatusWork *work, PokemonStatusSkillWork *skill) {
++    BoxPkm *pkm;
++    uint16_t moves[4];
++    u32 pressed;
++
++    if (sSummaryForgetSkill != skill || work->param->mode != PSTATUS_MODE_NORMAL || work->isEgg != FALSE ||
++        work->isInputEnabled != FALSE || skill->isSwapping != FALSE || skill->isDragging != FALSE) {
++        if (sSummaryForgetSkill == skill && sSummaryForgetSlot < PLATE_NEW) {
++            CellActor_SetVisible(skill->actors[3], FALSE);
++        }
++        if (sSummaryForgetSkill == skill && sSummaryHintCursor != CURSOR_NONE && work->isInputEnabled == FALSE &&
++            (skill->isSwapping != FALSE || skill->isDragging != FALSE)) {
++            PokemonStatusSkill_SetForgetBanner(work, skill, NULL);
++        }
++        sSummaryForgetSkill = skill;
++        sSummaryForgetSlot = 0xFFu;
++        sSummaryHintCursor = CURSOR_NONE;
++        return FALSE;
++    }
++
++    pkm = PokemonStatus_GetBoxPkm(work);
++    PokemonStatusSkill_ReadMoves(pkm, moves);
++    pressed = GCTX_HIDGetPressedKeys();
++
++    if (sSummaryForgetSlot < PLATE_NEW) {
++        if ((pressed & (PAD_BUTTON_A | PAD_BUTTON_SELECT)) != 0) {
++            u8 delSlot = sSummaryForgetSlot;
++            u32 i;
++            u8 newCursor;
++
++            PokemonStatus_SetDecrypted(work, TRUE);
++            for (i = delSlot; i < 3u; i++) {
++                u32 mv = PML_PkmGetParam(pkm, PKM_PARAM_MOVE1 + i + 1u, NULL);
++                u32 pp = PML_PkmGetParam(pkm, PKM_PARAM_MOVE1_PP + i + 1u, NULL);
++                u32 ppu = PML_PkmGetParam(pkm, PKM_PARAM_MOVE1_PP_UP + i + 1u, NULL);
++
++                PML_PkmSetMove(pkm, (u16)mv, (u8)i);
++                PML_PkmSetParam(pkm, PKM_PARAM_MOVE1_PP + i, pp);
++                PML_PkmSetParam(pkm, PKM_PARAM_MOVE1_PP_UP + i, ppu);
++            }
++            PML_PkmSetMove(pkm, MOVE_NONE, 3);
++            PokemonStatus_SetDecrypted(work, FALSE);
++
++            PokemonStatusSkill_ReadMoves(pkm, moves);
++            newCursor = hm_field_post_forget_cursor(moves, delSlot);
++
++            for (i = delSlot; i < PLATE_NEW; i++) {
++                PokemonStatusSkill_UnloadPlate(work, skill, &skill->plates[i]);
++                PokemonStatusSkill_LoadPlate(work, skill, &skill->plates[i]);
++            }
++            for (i = 0; i < PLATE_NEW; i++) {
++                PokemonStatusSkill_SetPlateAnim(&skill->plates[i], PLATE_ANIM_NORMAL);
++            }
++            CellActor_SetVisible(skill->actors[3], FALSE);
++            sSummaryForgetSlot = 0xFFu;
++            sSummaryHintCursor = CURSOR_NONE;
++            skill->cursor = CURSOR_NONE;
++            PokemonStatusSkill_SelectMove(work, skill, newCursor, TRUE);
++            GFL_SoundSEPlay(SEQ_SE_DECIDE2);
++            return TRUE;
++        }
++        if ((pressed & (PAD_BUTTON_B | PAD_KEY_UP | PAD_KEY_DOWN | PAD_KEY_LEFT | PAD_KEY_RIGHT)) != 0) {
++            CellActor_SetVisible(skill->actors[3], FALSE);
++            PokemonStatusSkill_SetPlateAnim(&skill->plates[sSummaryForgetSlot], PLATE_ANIM_SELECTED);
++            sSummaryForgetSlot = 0xFFu;
++            sSummaryHintCursor = CURSOR_NONE;
++            PokemonStatusSkill_SetForgetBanner(work, skill, NULL);
++            GFL_SoundSEPlay(SEQ_SE_CANCEL1);
++            return TRUE;
++        }
++        return TRUE;
++    }
++
++    if (skill->cursor < PLATE_NEW && sSummaryHintCursor != skill->cursor) {
++        sSummaryHintCursor = skill->cursor;
++        if (hm_field_can_forget_move_slot(moves, skill->cursor)) {
++            PokemonStatusSkill_SetForgetBanner(work, skill, "SELECT: Forget Move");
++        } else {
++            PokemonStatusSkill_SetForgetBanner(work, skill, NULL);
++        }
++    }
++
++    if (pressed == PAD_BUTTON_SELECT && skill->cursor < PLATE_NEW) {
++        CellActorPosition pos;
++
++        if (!hm_field_can_forget_move_slot(moves, skill->cursor)) {
++            GFL_SoundSEPlay(SEQ_SE_BEEP);
++            return TRUE;
++        }
++        work->isTouch = FALSE;
++        sSummaryForgetSlot = skill->cursor;
++        PokemonStatusSkill_SetPlateAnim(&skill->plates[skill->cursor], PLATE_ANIM_HELD);
++        PokemonStatusSkill_GetPlatePosition(&skill->plates[skill->cursor], &pos);
++        CellActor_SetSurfacePosition(skill->actors[3], &pos, 0);
++        CellActor_SetVisible(skill->actors[3], TRUE);
++        CellActor_RestartAnim(skill->actors[3]);
++        PokemonStatusSkill_SetForgetBanner(work, skill, "Forget move?  A: Yes  B: No");
++        GFL_SoundSEPlay(SEQ_SE_DECIDE1);
++        return TRUE;
++    }
++
++    return FALSE;
++}
++
  static void PokemonStatusSkill_HandleInput(PokemonStatusWork *work, PokemonStatusSkillWork *skill) {
 +    if ((GCTX_HIDGetPressedKeys() & (PAD_BUTTON_L | PAD_BUTTON_R)) != 0 && work->isInputEnabled == TRUE &&
 +        work->param->mode != PSTATUS_MODE_FORGET_MOVE && skill->isDragging != TRUE && work->seq == PSTA_SEQUENCE_MAIN &&
@@ -3223,9 +3473,13 @@ index 8dfbb4db6c..69f618eec6 100644
 +        return;
 +    }
      if (work->param->mode != PSTATUS_MODE_FORGET_MOVE) {
-         if (PokemonStatusSkill_HandleKeys(work, skill) == FALSE) {
+-        if (PokemonStatusSkill_HandleKeys(work, skill) == FALSE) {
++        if (PokemonStatusSkill_HandleStandaloneForget(work, skill) == FALSE &&
++            PokemonStatusSkill_HandleKeys(work, skill) == FALSE) {
              PokemonStatusSkill_HandleTouch(work, skill);
-@@ -1318,7 +1506,7 @@ static void PokemonStatusSkill_DrawPlate(PokemonStatusWork *work, PokemonStatusS
+         }
+     } else if (PokemonStatusSkill_HandleForgetKeys(work, skill) == FALSE) {
+@@ -1318,7 +1647,7 @@ static void PokemonStatusSkill_DrawPlate(PokemonStatusWork *work, PokemonStatusS
      }
      if (plate->isDirty == TRUE) {
          if (move != MOVE_NONE) {

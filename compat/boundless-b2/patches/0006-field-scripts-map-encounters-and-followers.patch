@@ -1685,10 +1685,18 @@ index 81ad0d492b..bf67b4890a 100644
  
  void *EventMapChange_DSProtNop(void *arg0, void *arg1) {
 diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
-index f5fe1386ae..4781c9d192 100644
+index f5fe1386ae..3bc5a59160 100644
 --- a/src/field/event/event_proc_link.c
 +++ b/src/field/event/event_proc_link.c
-@@ -40,6 +40,110 @@
+@@ -16,6 +16,7 @@
+ #include "constants/pokemon.h"
+ #include "demo/evolution/evolution_demo.h"
+ #include "field/event/event_hm_event.h"
++#include "bb2_hm_field.h"
+ #include "field/event/event_item_use_event.h"
+ #include "field/event/event_proc_link.h"
+ #include "field/event/event_save.h"
+@@ -40,6 +41,110 @@
  #include "system/sound/sound_field_sound.h"
  #include "system/zone/zone_data.h"
  #include "wifi/note/note.h"
@@ -1799,7 +1807,7 @@ index f5fe1386ae..4781c9d192 100644
  
  // The app call's states: an app with a proc closes the field, runs and opens the next app until one gives another
  // result, then the field opens again; an app with a call function (the save) runs over the field
-@@ -62,7 +166,7 @@ enum {
+@@ -62,7 +167,7 @@ enum {
  
  // clang-format off
  const FieldProcLink FIELD_PROC_LINK_LIST[FIELD_APP_COUNT] = {
@@ -1808,7 +1816,7 @@ index f5fe1386ae..4781c9d192 100644
      { OVERLAY_ID(302), &POKEDEX_PROC_FUNCTIONS, FieldAppCall_CreatePokedexParam, FieldAppCall_GetPokedexResult, NULL, FieldProcLink_FreeParam },
      { OVERLAY_ID(142), &BAG_PROC_FUNCTIONS, FieldAppCall_CreateBagParam, FieldAppCall_GetBagResult, NULL, FieldProcLink_FreeParam },
      { OVERLAY_ID(186), &TRAINER_CARD_SYSTEM_PROC_FUNCTIONS, FieldAppCall_CreateTrainerCardParam, FieldAppCall_GetTrainerCardResult, NULL, FieldProcLink_FreeParam },
-@@ -77,6 +181,8 @@ const FieldProcLink FIELD_PROC_LINK_LIST[FIELD_APP_COUNT] = {
+@@ -77,6 +182,8 @@ const FieldProcLink FIELD_PROC_LINK_LIST[FIELD_APP_COUNT] = {
      { OVERLAY_ID(272), &BATTLE_RECORDER_MAIN_PROC_FUNCTIONS, FieldAppCall_CreateBattleRecorderParam, FieldAppCall_GetBattleRecorderResult, NULL, FieldProcLink_FreeParam },
      { OVERLAY_ID(259), &XTRANSCEIVER_PROC_FUNCTIONS, FieldAppCall_CreateXtransceiverParam, FieldAppCall_GetXtransceiverResult, NULL, FieldProcLink_FreeParam },
      { OVERLAY_ID(145), &MEDALBOX_PROC_FUNCTIONS, FieldAppCall_CreateMedalBoxParam, FieldAppCall_GetMedalBoxResult, NULL, FieldProcLink_FreeParam },
@@ -1817,7 +1825,7 @@ index f5fe1386ae..4781c9d192 100644
  };
  
  // clang-format on
-@@ -577,13 +683,34 @@ void *FieldAppCall_CreatePokemonStatusParam(FieldAppCallWork *work, s32 appParam
+@@ -577,13 +684,34 @@ void *FieldAppCall_CreatePokemonStatusParam(FieldAppCallWork *work, s32 appParam
          } else {
              param->page = PSTATUS_PAGE_INFO;
          }
@@ -1853,7 +1861,7 @@ index f5fe1386ae..4781c9d192 100644
      switch (param->result) {
      case PSTATUS_RESULT_FORGET:
      case PSTATUS_RESULT_BACK:
-@@ -706,6 +833,9 @@ u32 FieldAppCall_GetBagResult(FieldAppCallWork *work, void *data) {
+@@ -706,6 +834,9 @@ u32 FieldAppCall_GetBagResult(FieldAppCallWork *work, void *data) {
      case 20:
          work->input->eventId = FIELD_COMMON_EVENT_DOWSING;
          return FIELD_APP_RESULT_COMMON_EVENT;
@@ -1863,17 +1871,17 @@ index f5fe1386ae..4781c9d192 100644
      case 2:
          if (PML_ItemIsMail(param->item) == TRUE) {
              work->subMode = 0;
-@@ -764,6 +894,9 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+@@ -764,6 +895,9 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
      param->escapeZoneId = GameData_GetEscapeRopeZone(gameData)->zoneId;
      if (work->input->appId == FIELD_APP_PARTY_LIST) {
          param->mode = TOWNMAP_MODE_FLY;
 +    } else if (EventFly_Check(&work->action) == 0 &&
-+               BagSave_CheckAmount(GameData_GetBag(GSYS_GetGameData(param->gsys)), ITEM_HM02, 1, HEAPID_GAME_EVENT)) {
++               bb2_hm_can_fly_from_town_map(GSYS_GetGameData(param->gsys), HEAPID_GAME_EVENT)) {
 +        param->mode = TOWNMAP_MODE_FLY;
      } else {
          param->mode = TOWNMAP_MODE_VIEW;
      }
-@@ -773,6 +906,17 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
+@@ -773,6 +907,17 @@ void *FieldAppCall_CreateTownMapParam(FieldAppCallWork *work, s32 appParam, s32
  u32 FieldAppCall_GetTownMapResult(FieldAppCallWork *work, void *data) {
      TownMapParam *param = data;
  
@@ -2225,10 +2233,10 @@ index 88884f699f..9028554b86 100644
      FieldPlayer_UpdateRailMovement(controller->player, pressedKeys, heldKeys);
  }
 diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
-index ed6ecf68c7..a2242e3e27 100644
+index ed6ecf68c7..a98c1a6d11 100644
 --- a/src/field/map/map_event.c
 +++ b/src/field/map/map_event.c
-@@ -13,7 +13,15 @@
+@@ -13,7 +13,16 @@
  #include "constants/abilities.h"
  #include "constants/directions.h"
  #include "constants/flags.h"
@@ -2241,10 +2249,11 @@ index ed6ecf68c7..a2242e3e27 100644
 +#include "bb2_ow_encounters.h"
 +#include "bb2_testbed.h"
 +#include "bb2_dexnav.h"
++#include "bb2_hm_field.h"
  #include "constants/pokemon.h"
  #include "entralink/entree_forest/entree_forest.h"
  #include "entralink/funfest/funfest_event_funfest.h"
-@@ -220,6 +228,40 @@ static u16 CheckFieldEnvInteraction(FieldInteractWork *work, Field *field);
+@@ -220,6 +229,40 @@ static u16 CheckFieldEnvInteraction(FieldInteractWork *work, Field *field);
  static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move);
  static BOOL IsSurfExitPathClear(FieldInteractWork *work, Field *field, int steps);
  
@@ -2285,7 +2294,7 @@ index ed6ecf68c7..a2242e3e27 100644
  static const SpecialTileScript SPECIAL_TILE_SCRIPTS[] = {
      { MapTile_IsPC, DIR_UP, SCRID_PC },
      { MapTile_IsUnused0xD7, PLAYER_DIRECTION_NONE, SCRIPT_ID_NONE },
-@@ -244,6 +286,19 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -244,6 +287,19 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
      *scriptCalled = FALSE;
      *menuOpened = FALSE;
      FieldEventProvider_InitCheckData(&work, gsys, field);
@@ -2305,7 +2314,7 @@ index ed6ecf68c7..a2242e3e27 100644
      event = CheckReserveEventScriptCall(&work);
      if (event != NULL) {
          *scriptCalled = TRUE;
-@@ -267,6 +322,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -267,6 +323,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
      if (work.walking) {
          EncounterSystem_Update(Field_GetEncounterSystem(field), work.stepped, work.verticalOnly);
      }
@@ -2313,7 +2322,7 @@ index ed6ecf68c7..a2242e3e27 100644
      if (work.stepped) {
          GameData_UpdateGlobalStepCounter(work.gameData);
      }
-@@ -302,7 +358,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -302,7 +359,7 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
      if (event != NULL) {
          return event;
      }
@@ -2322,7 +2331,7 @@ index ed6ecf68c7..a2242e3e27 100644
      if (event != NULL) {
          return event;
      }
-@@ -343,6 +399,12 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -343,6 +400,12 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
              return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
          }
          scriptId = CheckFieldEnvInteraction(&work, field);
@@ -2335,7 +2344,7 @@ index ed6ecf68c7..a2242e3e27 100644
          if (scriptId != SCRIPT_ID_NONE) {
              return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
          }
-@@ -361,6 +423,17 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
+@@ -361,6 +424,17 @@ static GameEvent *FieldEventProvider_Grid_CheckForEvent(GameSystem *gsys, Field
          if (event != NULL) {
              return event;
          }
@@ -2353,7 +2362,7 @@ index ed6ecf68c7..a2242e3e27 100644
      }
      if (work.directionHeld) {
          event = CheckWallWarpEvent(&work, gsys, field);
-@@ -563,7 +636,7 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
+@@ -563,7 +637,7 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
              return event;
          }
      }
@@ -2362,7 +2371,7 @@ index ed6ecf68c7..a2242e3e27 100644
      if (event != NULL) {
          return event;
      }
-@@ -591,6 +664,18 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
+@@ -591,6 +665,18 @@ static GameEvent *FieldEventProvider_NoGrid_CheckForEvent(GameSystem *gsys, Fiel
              return EventScriptCall_Create(gsys, scriptId, NULL, work.heapId);
          }
      }
@@ -2381,7 +2390,7 @@ index ed6ecf68c7..a2242e3e27 100644
      if (work.directionHeld) {
          if (!CanMoveOnRail(Field_GetPlayer(field), &work)) {
              event = CheckRailWallWarpEvent(&work, gsys, field, &frontPosition);
-@@ -723,6 +808,9 @@ static void StopXtransceiverRinging(GameSystem *gsys, Field *field) {
+@@ -723,6 +809,9 @@ static void StopXtransceiverRinging(GameSystem *gsys, Field *field) {
  
  static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
      int steps;
@@ -2391,7 +2400,7 @@ index ed6ecf68c7..a2242e3e27 100644
  
      RecordAddOne(GameData_GetRecords(gameData), 0);
      steps = getCurrentStepTotal(gameData) + 1;
-@@ -730,6 +818,30 @@ static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
+@@ -730,6 +819,30 @@ static void GameData_UpdateGlobalStepCounter(GameData *gameData) {
          steps = 0;
      }
      setCurrentStepTotal(gameData, steps);
@@ -2422,7 +2431,7 @@ index ed6ecf68c7..a2242e3e27 100644
  }
  
  static void GameData_UpdateUserStepCounter(GameData *gameData) {
-@@ -751,6 +863,28 @@ static GameEvent *CheckReserveEventScriptCall(FieldInteractWork *work) {
+@@ -751,6 +864,28 @@ static GameEvent *CheckReserveEventScriptCall(FieldInteractWork *work) {
      if (event != NULL) {
          return event;
      }
@@ -2451,7 +2460,7 @@ index ed6ecf68c7..a2242e3e27 100644
      return NULL;
  }
  
-@@ -774,6 +908,9 @@ static GameEvent *CheckTriggerScriptEvent(FieldInteractWork *work, u16 dir) {
+@@ -774,6 +909,9 @@ static GameEvent *CheckTriggerScriptEvent(FieldInteractWork *work, u16 dir) {
          return NULL;
      }
      scriptId = GetTriggerSCRIDAtPositionGrid(work->eventData, eventWork, &pos, dir);
@@ -2461,7 +2470,7 @@ index ed6ecf68c7..a2242e3e27 100644
      if (scriptId != SCRIPT_ID_NONE) {
          return EventScriptCall_Create(work->gsys, scriptId, NULL, work->heapId);
      }
-@@ -1052,11 +1189,9 @@ static void hollowSet(GameData *gameData) {
+@@ -1052,11 +1190,9 @@ static void hollowSet(GameData *gameData) {
      if (steps % HIDDEN_HOLLOW_STEPS == 0) {
          for (i = 0; i < HIDDEN_HOLLOW_COUNT; i++) {
              if (!isHollowFilled(rivalData, i)) {
@@ -2476,7 +2485,7 @@ index ed6ecf68c7..a2242e3e27 100644
              }
          }
      }
-@@ -1069,11 +1204,12 @@ static GameEvent *CheckPhenomenonEvent(Field *field, GameSystem *gsys, GameData
+@@ -1069,11 +1205,12 @@ static GameEvent *CheckPhenomenonEvent(Field *field, GameSystem *gsys, GameData
      // The original reads the save and drops it
      GameData_GetSaveControl(gameData);
      system = Field_GetEncounterSystem(field);
@@ -2491,21 +2500,35 @@ index ed6ecf68c7..a2242e3e27 100644
      return NULL;
  }
  
-@@ -1542,6 +1678,14 @@ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
-             return i;
-         }
-     }
-+    if (move == MOVE_SURF &&
-+        BagSave_CheckAmount(GameData_GetBag(gameData), ITEM_HM03, 1, HEAPID_GAME_EVENT)) {
-+        return 0;
-+    }
-+    if (move == MOVE_WATERFALL &&
-+        BagSave_CheckAmount(GameData_GetBag(gameData), ITEM_HM05, 1, HEAPID_GAME_EVENT)) {
-+        return 0;
-+    }
-     return PARTY_SIZE;
+@@ -1523,26 +1660,9 @@ static u16 CheckFieldEnvInteraction(FieldInteractWork *work, Field *field) {
+     return SCRIPT_ID_NONE;
  }
  
+-// The first Pokémon of the party, not an egg, that knows the move, or PARTY_SIZE
++// The first Pokémon of the party, not an egg, that can use the move (known or untaught HM), or PARTY_SIZE
+ static u32 GameData_FindPartyPkmByMove(GameData *gameData, u16 move) {
+-    int count;
+-    PokemonParty *party;
+-    int i;
+-
+-    party = GameData_GetParty(gameData);
+-    count = PokemonParty_GetPkmCount(party);
+-    for (i = 0; i < count; i++) {
+-        PartyPkm *pkm = PokemonParty_GetPkm(party, i);
+-
+-        if (PokemonParty_GetParam(pkm, PKM_PARAM_IS_EGG, NULL) == FALSE &&
+-            (move == PokemonParty_GetParam(pkm, PKM_PARAM_MOVE1, NULL) ||
+-             move == PokemonParty_GetParam(pkm, PKM_PARAM_MOVE2, NULL) ||
+-             move == PokemonParty_GetParam(pkm, PKM_PARAM_MOVE3, NULL) ||
+-             move == PokemonParty_GetParam(pkm, PKM_PARAM_MOVE4, NULL))) {
+-            return i;
+-        }
+-    }
+-    return PARTY_SIZE;
++    return bb2_hm_find_party_user(gameData, move, HEAPID_GAME_EVENT);
+ }
+ 
+ // The number of the party's Pokémon that can battle
 diff --git a/src/field/map/map_ground_anim.c b/src/field/map/map_ground_anim.c
 index f34e90231f..85baa7a5f1 100644
 --- a/src/field/map/map_ground_anim.c
@@ -3033,18 +3056,19 @@ index 966bed256f..ce8d4a1ecb 100644
              pkm->base.contentBuffer.chunks[0].rawData[0x17] = 0xff;
          }
 diff --git a/src/field/script/script_command_pokemon.c b/src/field/script/script_command_pokemon.c
-index c7710f9179..7dae9fe6fd 100644
+index c7710f9179..fc77ab119a 100644
 --- a/src/field/script/script_command_pokemon.c
 +++ b/src/field/script/script_command_pokemon.c
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,8 @@
  // Names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0). swan gives sWifiLocation, sStatsList and
  // sIVSet one byte after each table, and calls sIVSet's second column iv_val
  #include "types.h"
 +#include "bb2_nuzlocke.h"
++#include "bb2_hm_field.h"
  #include "constants/places.h"
  #include "constants/pokemon.h"
  #include "field/map/map.h"
-@@ -18,6 +19,7 @@
+@@ -18,6 +20,7 @@
  #include "pml/pml_pokemon_personal.h"
  #include "pml/pml_species_names.h"
  #include "system/game/game_data.h"
@@ -3052,7 +3076,7 @@ index c7710f9179..7dae9fe6fd 100644
  #include "system/game/game_system.h"
  #include "system/game/game_version.h"
  #include "system/game/game_vm.h"
-@@ -348,10 +350,10 @@ BOOL ScriptCommand_Pokemon_BoxGetCount(VM *vm, FieldScriptEnv *env) {
+@@ -348,10 +351,10 @@ BOOL ScriptCommand_Pokemon_BoxGetCount(VM *vm, FieldScriptEnv *env) {
          break;
      case BOX_COUNT_EMPTY_SLOTS:
          count = howManyTotalPokesAreInBoxes(boxes);
@@ -3065,7 +3089,29 @@ index c7710f9179..7dae9fe6fd 100644
          }
          break;
      default:
-@@ -454,6 +456,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyAdd(VM *vm, FieldScriptEnv *env) {
+@@ -408,20 +411,10 @@ BOOL ScriptCommand_Pokemon_PokemonPartyHasMove(VM *vm, FieldScriptEnv *env) {
+ }
+ 
+ BOOL ScriptCommand_Pokemon_PokemonPartyHasMoveAny(VM *vm, FieldScriptEnv *env) {
+-    PokemonParty *party = GameData_GetParty(FieldScriptEnv_GetGameData(env));
+     u16 *result = ScriptReadVar(vm, env);
+     u16 move = ScriptReadAny(vm, env);
+-    int i;
+-    int count = PokemonParty_GetPkmCount(party);
+ 
+-    *result = 6;
+-    for (i = 0; i < count; i++) {
+-        PartyPkm *pkm = PokemonParty_GetPkm(party, i);
+-        if (CheckPokemonMoveLearned_NonEgg(pkm, move) == TRUE) {
+-            *result = i;
+-            break;
+-        }
+-    }
++    *result = (u16)bb2_hm_find_party_user(FieldScriptEnv_GetGameData(env), move, FieldScriptEnv_GetHeapID(env));
+     return FALSE;
+ }
+ 
+@@ -454,6 +447,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyAdd(VM *vm, FieldScriptEnv *env) {
      params.param1C = 2;
      params.ball = 4;
      *result = addPkmToParty(gameData, &params);
@@ -3075,7 +3121,7 @@ index c7710f9179..7dae9fe6fd 100644
      return FALSE;
  }
  
-@@ -506,6 +511,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyAddEx(VM *vm, FieldScriptEnv *env) {
+@@ -506,6 +502,9 @@ BOOL ScriptCommand_Pokemon_PokemonPartyAddEx(VM *vm, FieldScriptEnv *env) {
      }
      params.ball = ball;
      *result = addPkmToParty(gameData, &params);
@@ -3085,7 +3131,7 @@ index c7710f9179..7dae9fe6fd 100644
      return FALSE;
  }
  
-@@ -835,6 +843,9 @@ BOOL ScriptCommand_Pokemon_BoxAdd(VM *vm, FieldScriptEnv *env) {
+@@ -835,6 +834,9 @@ BOOL ScriptCommand_Pokemon_BoxAdd(VM *vm, FieldScriptEnv *env) {
      params.param1C = 2;
      params.ball = 4;
      *result = GameData_AddBoxPkm(gameData, &params);
@@ -3095,7 +3141,7 @@ index c7710f9179..7dae9fe6fd 100644
      return FALSE;
  }
  
-@@ -882,6 +893,9 @@ BOOL ScriptCommand_Pokemon_BoxAddEx(VM *vm, FieldScriptEnv *env) {
+@@ -882,6 +884,9 @@ BOOL ScriptCommand_Pokemon_BoxAddEx(VM *vm, FieldScriptEnv *env) {
          params.param1C = 2;
      params.ball = ball;
      *result = GameData_AddBoxPkm(gameData, &params);
@@ -3105,7 +3151,7 @@ index c7710f9179..7dae9fe6fd 100644
      return FALSE;
  }
  
-@@ -955,6 +969,24 @@ PartyPkm *GameData_MakeBoxPkm(GameData *gameData, BoxPkmCreateParams *params) {
+@@ -955,6 +960,24 @@ PartyPkm *GameData_MakeBoxPkm(GameData *gameData, BoxPkmCreateParams *params) {
      zoneId = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
      placeName = ZoneData_GetPlaceNameID(zoneId);
      PokemonParty_SetupMetData(pkm, 0, playerInfo, placeName, params->heapId);
@@ -3130,7 +3176,7 @@ index c7710f9179..7dae9fe6fd 100644
      PokemonParty_RecalcStats(pkm);
      return pkm;
  }
-@@ -966,7 +998,7 @@ BOOL GameData_AddBoxPkm(GameData *gameData, BoxPkmCreateParams *params) {
+@@ -966,7 +989,7 @@ BOOL GameData_AddBoxPkm(GameData *gameData, BoxPkmCreateParams *params) {
      PokemonDexSave *dex;
  
      boxes = GameData_GetBoxSaveAccessor(gameData);

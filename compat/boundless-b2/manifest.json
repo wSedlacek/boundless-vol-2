@@ -257,6 +257,18 @@
       "dst": "include/ow_interact.h"
     },
     {
+      "src": "shared/hm_field_policy.h",
+      "dst": "include/hm_field_policy.h"
+    },
+    {
+      "src": "src/bb2_hm_field.h",
+      "dst": "include/bb2_hm_field.h"
+    },
+    {
+      "src": "src/bb2_hm_field.c",
+      "dst": "port/game/src/bb2_hm_field.c"
+    },
+    {
       "src": "shared/jukebox_catalog.h",
       "dst": "include/jukebox_catalog.h"
     },
