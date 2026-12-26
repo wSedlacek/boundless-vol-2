@@ -26,6 +26,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from tools.azahar_owner import replay_owner  # noqa: E402
 from tools.workspace import clone_or_copy, global_store_dir, prune_lru, try_apfs_clone  # noqa: E402
 
 BUILD = ROOT / 'build'
@@ -1170,6 +1171,9 @@ def launch_azahar(
     launch_env = {'SDL_AUDIODRIVER': 'dummy'}
     if env:
         launch_env.update({str(k): str(v) for k, v in env.items()})
+    thread = os.environ.get('T3CODE_THREAD_ID')
+    if thread and mode != 'visible':
+        launch_env['BOUNDLESS_AZAHAR_OWNER'] = replay_owner(ROOT, thread)
     guard_env['POKEBW_AZAHAR_ENV_JSON'] = json.dumps(launch_env)
 
     guard_bin = ensure_launch_guard_binary()

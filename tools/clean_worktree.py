@@ -6,6 +6,7 @@ import os
 import stat
 import time
 import subprocess
+import sys
 from pathlib import Path
 
 # build/ also holds local scripts, shared inputs, saves and replay evidence.
@@ -60,6 +61,13 @@ def clean(root: Path, dry_run: bool) -> None:
     common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
     if top != root or git_dir == common:
         raise SystemExit("Cleanup requires a linked Git worktree.")
+
+    from azahar_owner import settle_azahar
+
+    try:
+        settle_azahar(root, dry_run)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
+        print(f"Skipping Azahar cleanup: {error}", file=sys.stderr)
 
     for parent, names in OUTPUTS.items():
         directory = root / parent

@@ -39,6 +39,13 @@ settlement in linked worktrees. Stop any builds or dev servers before settling.
 From the worktree root, preview the same cleanup with
 `python3 tools/clean_worktree.py --dry-run`.
 
+On macOS, the same action asks hidden and background Azahar replays launched
+by T3 agents in this worktree to quit once their threads settle. After three
+seconds it force-closes any verified survivors. The action needs the T3 CLI
+and Xcode command line tools. It skips visible, manual and older untagged
+instances, and leaves sessions alone if it cannot verify ownership or settlement.
+The dry run lists only replays whose threads have already settled.
+
 The action removes generated NDS and 3DS builds, staging directories, relay
 builds, web bundles and `web/node_modules`. Keep personal files outside those
 directories. It leaves the checkout, `roms/`, `patches/local/`, `output/`,
