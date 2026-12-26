@@ -177,13 +177,7 @@ Run all gates matching what you updated (run **all** of them when pulling both t
    ```sh
    make nds             # Vol. I + Vol. II + verify-vol2 + handoff.json
    ```
-4. **3DS ELF targets (if 3DS touched):**
-   ```sh
-   make 3ds-debug
-   make 3ds-elf
-   make 3ds-vol3-elf
-   make resident
-   ```
+4. **3DS builds (if 3DS touched):** Build the debug target needed for the replay. Confirm the full ELF matrix passes in CI.
 5. **Emulator & parity verification:**
    - NDS-only changes: run `headless-nds-testing` (`make test-nds`).
    - 3DS-only changes: run hidden overworld & battle replays via `headless-replays` and inspect `sheet.png`.

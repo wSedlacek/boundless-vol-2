@@ -62,4 +62,4 @@ The 3DS target builds with `-Werror` and NDS payloads with `-Wall -Wextra -Werro
    - Update **both** `patches/pokebw2/0003-wide-layout-header-and-options-menu.patch` (base B2/W2, 9 rows) **and** `compat/boundless-b2/patches/0009-ui-bag-menus-intro-and-facilities.patch` (appends 5 Boundless rows for 14 rows total / 13 when Battle Style is locked, well within the 20-row `BGRES_256x512` 64-tile BG height cap).
 4. **Host unit test (`tests/port/test_options_preference.py`):**
    - Compile `port_options.c` on the host with `-Werror` to test default values, clamping, binary `settings.bin` CRC round-trip persistence, and patch contract assertions.
-5. **Verification:** Run `make import-check`, `make test`, build debug & release resident ELFs (`--compat boundless-b2`), and visually verify the Options menu via the `headless-replays` skill.
+5. **Verification:** Run `make import-check`, the affected host tests and `make 3ds-debug`. Visually verify the Options menu via the `headless-replays` skill. CI builds the release ELFs.

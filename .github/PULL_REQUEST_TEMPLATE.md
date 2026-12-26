@@ -18,15 +18,8 @@
 - **Web / Strategy Guide:**
 
 ## Local Verification
-<!-- CI covers ROM-free NDS, 3DS, and Web checks. Mark any additional checks you ran locally. -->
-- [ ] `make check`
-- [ ] `make payload && make rom && make verify`
-- [ ] `make validate-vol2 && make vol2 && make verify-vol2 && make verify-docs`
-- [ ] `make test-3ds-host && make test-banner`
-- [ ] `make 3ds-elf` / `make 3ds-cia`
-- [ ] `make validate-vol3 && make 3ds-vol3-elf` / `make 3ds-vol3-cia`
-- [ ] `make test-web` / `make guide-pages`
-- [ ] `make test-nds` / `make test-3ds` / `make test-parity` / `make test-battles`
+<!-- List focused commands and results. Include relevant ROM, replay, hardware or release evidence.
+     CI reports ROM-free suites, release ELF builds and full web verification separately. -->
 
 ## Content Safety & Rights
 - [ ] No ROMs, CIAs, saves, extracted game binaries, secrets, or `patches/local/` files are included

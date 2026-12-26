@@ -28,7 +28,7 @@ A reason excuses only the platform-bound piece; the rest of the change still shi
 
 ## Vol. III inherits both sides
 
-Vol. III packs the Vol. II ROM and compiles `compat/boundless-b2/`, so every change to either reaches it. Check that the change also holds in Act I, where [Black 2 ids mean something else](03_3ds-port-and-patches.md#non-negotiable-invariants), and that `make 3ds-vol3-elf` still builds.
+Vol. III packs the Vol. II ROM and compiles `compat/boundless-b2/`, so every change to either reaches it. Check that the change also holds in Act I, where [Black 2 ids mean something else](03_3ds-port-and-patches.md#non-negotiable-invariants), and confirm the Vol. III ELF passes in CI.
 
 ## Shared logic goes in `shared/`
 
@@ -56,8 +56,8 @@ Use this map whenever editing either side to verify you touched its counterpart:
 
 ## Verifying parity
 
-1. Run ROM-free checks for both sides: `make ci-nds && make ci-3ds`.
-2. When editing `compat/boundless-b2/` or `patches/`, compile the 3DS ELF (`make 3ds-elf 3ds-vol3-elf`) and run `make test-3ds-host`.
+1. Test the affected rule on both sides. CI runs `make ci-nds`, `make ci-3ds` and the applicable release and debug ELF builds.
+2. Run affected host tests locally, including any outside the CI subset. Check edited patch stacks with `make check-port-patches`. Use `make test-3ds-host` for broad native changes.
 3. For gameplay/UI changes, run the unified testbed across both platforms on the exact same save:
    ```sh
    python3 tools/testbed.py run <scenario> --platform both

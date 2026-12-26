@@ -70,7 +70,10 @@ make web-dev
 # Build & preview production PWA locally (http://127.0.0.1:4173)
 make serve-pages
 
-# Run Svelte/TS typecheck and Bun unit tests (incl. VCDIFF patcher & LiveSync URL tests)
+# Run affected tests locally, for example
+(cd web && bun run test tests/patcher-manifest.test.ts)
+
+# Optional local reproduction of CI checks, tests and builds
 make test-web
 ```
 

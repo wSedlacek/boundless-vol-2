@@ -52,7 +52,7 @@ The most common defect in this repo is a feature or bug fix that lands on NDS an
 
 - **NDS and 3DS parity (mandatory, same PR).** Every gameplay mechanic, battle rule, AI rule, level cap, overworld encounter behavior, save field, or shared UI change ships on **both** NDS (`nds/` + `shared/`) and New 3DS (`compat/boundless-b2/` + `shared/`) in the same PR. A follow-up, "deferred", or "separate PR" is never a reason to skip one platform—only the platform-bound exceptions in [01_nds-3ds-parity.md](docs/internals/01_nds-3ds-parity.md) qualify.
 - **Shared C logic (`shared/`).** Pure rules that apply to both NDS ARM5TE and 3DS ARM11 (such as AI strategy policy in `shared/battle_ai_strategy.h`) belong in `shared/`, not duplicated between `nds/payload/` and `compat/boundless-b2/src/`. Before fixing a rule on one side, search the other side and `shared/` for every copy and fix or unify them.
-- **Vol. III.** It inherits everything in `compat/boundless-b2/` and the Vol. II ROM, so a Vol. I or II change also changes Vol. III. Check Act I, where Black's zones and flags need [translation](docs/internals/03_3ds-port-and-patches.md#non-negotiable-invariants), and build `make 3ds-vol3-elf`. Only Vol. III's own campaign content (`compat/boundless-vol3/`, `data/vol3/`) is exempt from NDS parity.
+- **Vol. III.** It inherits everything in `compat/boundless-b2/` and the Vol. II ROM, so a Vol. I or II change also changes Vol. III. Check Act I, where Black's zones and flags need [translation](docs/internals/03_3ds-port-and-patches.md#non-negotiable-invariants). Confirm the Vol. III ELF passes in CI. Only Vol. III's own campaign content (`compat/boundless-vol3/`, `data/vol3/`) is exempt from NDS parity.
 - **Data vs code boundary.** Pure Vol. II data changes (`data/vol2/*.json` compiled into Vol. II NARCs) flow into 3DS when rebuilding NDS + `make 3ds`, provided no new engine hook is required. Any ARM9/overlay code change in `nds/payload/` or `nds/overlays/` requires the matching native C hook in `compat/boundless-b2/`.
 - **1 MiB Save ABI (`boundless-1m`).** Any save struct, offset, flag, or `B2DEXEXT` change stays bit-for-bit identical across NDS (`nds/`), 3DS (`compat/boundless-b2/src/bb2_ext_save.*`, `tools/port/save_factory.py`), and `web/` save parsing. Vol. III's extra slots (`vol3_save_timeskip.h`) stay in step with `save_factory.py` and `web/`.
 - **Options & settings.** New user options work end-to-end across in-game menus, save/`settings.bin` persistence, and `tools/port/settings_registry.py`, with clean default/off states.
@@ -71,12 +71,9 @@ See [00_development.md](docs/operations/00_development.md) for first-time setup 
 
 ## Verifying
 
-- Before pushing, run `make check` (lint, imports, patch stacks, NDS payload link and the host tests below). CI also builds every 3DS variant with warnings as errors.
-- The fast ROM-free checks by area:
-  - `make import-check` (3DS upstream provenance)
-  - `make ci-nds` (ARM5TE syntax check + NDS/Vol. II unit tests)
-  - `make ci-3ds` (3DS host tests + unified testbed + Vol. III data and save checks + release safety + CIA recipe validation)
-  - `make test-web` (when touching `web/`: `svelte-check`, TypeScript, lint, format, Bun/Vitest tests, production build; also `cd web && bun run i18n:check` for copy changes)
+- Before pushing, review the diff for private files and secrets, run `git diff --check`, and test the affected behavior. For prose alone, check the edited text and links. For Python, lint the changed files and run the relevant modules, for example `python3 tools/run_tests.py tests.port.test_save_abi_layout`. Set `BW2_MAX_JOBS=2` to limit workers when sharing the machine.
+- CI runs the ROM-free suites, payload links, full web verification and the applicable warning-free 3DS build matrix. Check those results before merge. Use `make check`, `make test-web` or a local release ELF for failure reproduction, offline verification or when the artifact itself is needed. Build the debug targets needed for local replays.
+- Run the relevant ROM, campaign, parity and release checks locally. CI has no private game assets.
 - For deeper local verification:
   - `make test-3ds-host` (full 3DS host C/Python suite + `.pak` cross-check)
   - `make test-fast` (Vol. II doctrine + fast gates)
@@ -161,6 +158,6 @@ Read the matching doc before changing code in that area; review enforces them.
 - Keep 3DS patch stacks minimal and zero-overlap; isolate Boundless-specific native code in `compat/boundless-b2/` rather than bloating generic `patches/port/` or `patches/pokebw2/`.
 - Fail closed on provenance, checksums, save sizes, and public release purity—never silently fall back to stale or local-tainted artifacts.
 - Respect ARM5TE (NDS) and ARM11 (3DS) memory, stack, and frame budgets; avoid heap churn in hot battle/render loops.
-- In `web/`, use Svelte 5 runes cleanly, keep types inferred without `any`, and validate Svelte edits with `svelte-autofixer` and `make test-web`.
+- In `web/`, use Svelte 5 runes cleanly, keep types inferred without `any`, and run `svelte-autofixer` on edited components and test the affected behavior.
 - Default to no comment. Write one only for a hardware quirk, memory-layout invariant, or cross-surface constraint the code cannot show (1–4 lines).
 - If a rule here fights the task in front of you, say so loudly and get a human sign-off before breaking it.

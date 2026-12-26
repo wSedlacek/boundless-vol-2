@@ -8,7 +8,6 @@ import argparse
 import gc
 import inspect
 import multiprocessing
-import os
 import sys
 import time
 import unittest
@@ -17,6 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+
+from tools.workspace import default_jobs
 
 
 def flatten(suite):
@@ -71,8 +72,11 @@ def source_length(test):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('names', nargs='+', help='unittest modules, classes or methods')
-    parser.add_argument('-j', '--jobs', type=int, default=os.cpu_count())
+    parser.add_argument('-j', '--jobs', type=int, default=default_jobs(),
+                        help='parallel workers (defaults to BW2_MAX_JOBS or the workspace CPU budget)')
     args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error('--jobs must be positive')
 
     tests = list(flatten(unittest.defaultTestLoader.loadTestsFromNames(args.names)))
     if not tests:
