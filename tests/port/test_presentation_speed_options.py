@@ -47,19 +47,14 @@ class PresentationSpeedOptionsTests(unittest.TestCase):
             rt,
         )
         self.assertIn('leaveOut = (!capNow && !sSpeedNeedScene && !cutin) ? 1 : -1;', rt)
-        # After the cut-in, DS paints a white G3D clear for FadeInWhiteTop; 3DS
-        # skips that fade, so FREE must hold the capture instead of flashing.
-        door = DOOR.read_text()
-        free_note = door.index(
-            'Hold the field capture until WAIT_RESTORE clears FieldEffect.'
-        )
-        free_region = door[free_note : free_note + 280]
-        self.assertIn('NitroPort_SetFieldEffectHold(TRUE);', free_region)
-        self.assertIn('G3X_SetClearColor(0, 0x1f, 0x7fff, 0, 0);', free_region)
-        self.assertLess(
-            free_region.index('NitroPort_SetFieldEffectHold(TRUE);'),
-            free_region.index('G3X_SetClearColor(0, 0x1f, 0x7fff, 0, 0);'),
-        )
+        # After the cut-in, DS paints a white G3D clear for FadeInWhiteTop. 3DS skips that
+        # fade, so FREE must hold the capture there and leave the white clear to DS. Battle
+        # cut-ins and faded screens must not hold it.
+        free_region = DOOR.read_text().split('EventFieldEffectCutinSub_ControlEffect && GX_GetMasterBrightness() == 0', 1)[1]
+        port, ds = free_region.split('+#endif', 1)[0].split('+#else', 1)
+        self.assertIn('NitroPort_SetFieldEffectHold(TRUE);', port.split('} else {')[0])
+        self.assertNotIn('G3X_SetClearColor', port)
+        self.assertIn('G3X_SetClearColor(0, 0x1f, 0x7fff, 0, 0);', ds)
         self.assertNotIn('instant_victory', opt_lines)
         self.assertNotIn('infinite_money', opt_lines)
 

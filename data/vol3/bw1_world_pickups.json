@@ -1020,7 +1020,7 @@
                 "High Horsepower",
                 "Blaze Kick",
                 "Agility",
-                "Zing Zap"
+                "Flare Blitz"
               ]
             }
           ]
@@ -7333,10 +7333,10 @@
               "item": "None",
               "ability": "Competitive",
               "moves": [
-                "Lovely Kiss",
                 "Boomburst",
                 "Heat Wave",
-                "Moonblast"
+                "Moonblast",
+                "Double-Edge"
               ]
             },
             {
@@ -13979,7 +13979,7 @@
                 "Head Smash",
                 "Play Rough",
                 "Double-Edge",
-                "Bonemerang"
+                "High Horsepower"
               ]
             }
           ]

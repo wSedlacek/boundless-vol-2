@@ -32,8 +32,9 @@ class WideDialogueTests(unittest.TestCase):
             fixture.write_text(contents[start:end])
             start = contents.index('static inline u8 WideDialogueIndex(')
             end = contents.index('/* A text BG\'s line', start)
-            segment = next(line for line in contents.splitlines() if line.startswith('#define SEG_DIALOGUE '))
-            (source / 'wide_dialogue_pixels.inc').write_text(segment + '\n' + contents[start:end])
+            defines = [line for line in contents.splitlines()
+                       if line.startswith(('#define SEG_DIALOGUE ', '#define MAX_SEGMENTS '))]
+            (source / 'wide_dialogue_pixels.inc').write_text('\n'.join([*defines, contents[start:end]]))
             binary = source / 'wide_dialogue'
             subprocess.run(['cc', '-std=c99', '-Wall', '-Wextra', '-Werror',
                             '-I' + str(source), '-I' + str(source / HEADER.parent),
