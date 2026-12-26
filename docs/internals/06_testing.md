@@ -15,7 +15,7 @@ Rules for verifying changes across NDS, New 3DS, and Web, and for deciding which
 - `make import-check` — upstream import byte-exactness.
 - `make check-port-patches` — 3DS patch stacks apply in order and match `patch_stack.py export` (needs `make bootstrap`; part of `make test-3ds-host`).
 - `make ci-nds` — ARM5TE `-fsyntax-only` check on `nds/` + `shared/` and ROM-free NDS/Vol. II unit tests.
-- The suites run through [`tools/run_tests.py`](../../tools/run_tests.py), which gives each test its own process forked after the class fixtures load. Tests can't depend on order, and `setUpModule` doesn't run. To run one test: `python3 tools/run_tests.py tests.nds.test_vol2_gates.TestVol2Gates.<name>`.
+- The suites run through [`tools/run_tests.py`](../../tools/run_tests.py), which gives each test its own process forked after the class fixtures load. Tests can't depend on order, and `setUpModule` doesn't run. The runner uses the workspace CPU budget. Set `BW2_MAX_JOBS` to limit workers per invocation or pass `-j` to override it. To run one test: `python3 tools/run_tests.py tests.nds.test_vol2_gates.TestVol2Gates.<name>`.
 - `make ci-3ds` — fast 3DS host tests (build guardrails, save ABI, release safety, the unified testbed and Vol. III's data, layout and save checks) + CIA recipe validation.
 - `make test-3ds-host` — full 3DS host Python + C fixture suite (`tests/port/`) + `.pak` C/Python cross-check.
 - `make test-web` — `web/` typecheck, lint, formatting, Bun/Vitest tests, lib + production build.

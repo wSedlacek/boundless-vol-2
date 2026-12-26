@@ -29,10 +29,15 @@ Before submitting:
 1. Confirm no `.nds`, `.srl`, `.dsi`, `.3ds`, `.cia`, `.cci`, `.cxi`, `.3dsx`,
    `.pak`, `.narc`, `.sdat`, `.bnr`, `.sav`, `.dsv`, executable, extracted-ROM
    binary, secret, or `patches/local/` file is staged.
-2. Test gameplay or build changes locally using your own legally obtained,
-   unmodified game copies.
-3. Run `make check` (and `make test-web` when modifying `web/`).
+2. Run `git diff --check` and focused tests for your changes. For documentation
+   alone, check the edited text and links.
+3. Verify affected gameplay, ROM builds and releases locally with your own legally
+   obtained game copies. Include replay evidence for visible gameplay changes.
 4. Review `git status` and `git diff --stat` for accidental additions.
+
+Wait for the required PR checks before merging. CI runs the ROM-free suites,
+full web verification and applicable 3DS builds. Use `make check`, `make test-web`
+or a release ELF locally to reproduce failures or when working offline.
 
 The automated content-safety workflow catches common prohibited file types,
 oversized files, and exposed secrets, but it is not a substitute for reviewing
