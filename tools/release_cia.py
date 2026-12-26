@@ -21,7 +21,9 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Mapping
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +53,11 @@ from workspace import (  # noqa: E402
 )
 
 XDELTA_SOURCE_WINDOW = "536870912"
+# Level 9 indexes every other source byte, which takes 2.8 GB per patch. Every 16th gives the same size
+# in a third of the memory. Keep in step with XDELTA_ENCODE in the Makefile.
+XDELTA_ENCODE = ("-9", "-C", "16,16,4,16,4,36,70")
+# More steps than this at once run out of memory and then slow each other down.
+PARALLEL_STEPS = 3
 
 # Local-only build toggles that must NEVER affect public website deltas.
 LOCAL_BUILD_ENV_VARS = (
@@ -116,8 +123,13 @@ def sanitized_public_env(base_env: Mapping[str, str] | None = None) -> dict[str,
 
 
 def run_cmd(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
-    print(f"+ {' '.join(cmd)}", flush=True)
-    subprocess.run(cmd, cwd=cwd, env=env, check=True)
+    """Run one step and print its output in one piece, since steps overlap."""
+    line = " ".join(cmd)
+    print(f"+ {line}", flush=True)
+    started = time.monotonic()
+    done = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+    print(f"{done.stdout}[{time.monotonic() - started:.1f}s] {line}", flush=True)
+    done.check_returncode()
 
 
 # ---------------------------------------------------------------------------
@@ -390,6 +402,21 @@ def detect_base_version() -> str:
     return BB2_PATCH_VERSION
 
 
+def verify_patch(xdelta3_bin: str, source: Path, patch: Path, target_sha: str, source_window: str) -> None:
+    """Decode a patch, gzipped or not, and check the result without writing it to disk."""
+    opener = gzip.open if patch.suffix == ".gz" else open
+    decode = [xdelta3_bin, "-d", "-c", "-B", source_window, "-s", str(source)]
+    with tempfile.TemporaryFile() as raw:
+        with opener(patch, "rb") as packed:
+            shutil.copyfileobj(packed, raw, length=2 * 1024 * 1024)
+        raw.seek(0)
+        with subprocess.Popen(decode, stdin=raw, stdout=subprocess.PIPE) as process:
+            assert process.stdout is not None
+            actual_sha = hashlib.file_digest(process.stdout, "sha256").hexdigest()
+    if process.returncode or actual_sha != target_sha:
+        raise RuntimeError(f"Round-trip SHA-256 mismatch for {patch.name}! Expected {target_sha}, got {actual_sha}")
+
+
 def build_vcdiff_gz(
     *,
     xdelta3_bin: str,
@@ -410,7 +437,7 @@ def build_vcdiff_gz(
         xdelta3_bin,
         "-f",
         "-e",
-        "-9",
+        *XDELTA_ENCODE,
         "-S",
         "none",
         "-B",
@@ -431,48 +458,19 @@ def build_vcdiff_gz(
     gz_sha = sha256_file(out_gz_path)
 
     print(f"Round-trip verifying {out_gz_path.name} against {source_path.name} ...", flush=True)
-    with tempfile.TemporaryDirectory(prefix="bb2_verify_") as td:
-        verify_vcdiff = Path(td) / "verify.vcdiff"
-        verify_out = Path(td) / "verify.out"
-        with gzip.open(out_gz_path, "rb") as gz_in, verify_vcdiff.open("wb") as v_out:
-            shutil.copyfileobj(gz_in, v_out, length=2 * 1024 * 1024)
-        run_cmd([
-            xdelta3_bin,
-            "-f",
-            "-d",
-            "-B",
-            source_window,
-            "-s",
-            str(source_path),
-            str(verify_vcdiff),
-            str(verify_out),
-        ])
-        actual_sha = sha256_file(verify_out)
-        if actual_sha != target_sha:
-            raise RuntimeError(
-                f"Round-trip SHA-256 mismatch! Expected {target_sha}, got {actual_sha}"
-            )
+    verify_patch(xdelta3_bin, source_path, out_gz_path, target_sha, source_window)
     print(
         f"  ✓ Verified bit-for-bit identical ({target_sha[:16]}…): "
         f"{gz_size / 1048576:.2f} MB gz ({raw_size / 1048576:.2f} MB raw)",
         flush=True,
     )
 
-    raw_vcdiff.unlink(missing_ok=True)
-
     if also_desktop_xdelta is not None:
-        print(f"Generating desktop LZMA xdelta: {also_desktop_xdelta.name} ...", flush=True)
-        run_cmd([
-            xdelta3_bin,
-            "-f",
-            "-e",
-            "-B",
-            source_window,
-            "-s",
-            str(source_path),
-            str(target_path),
-            str(also_desktop_xdelta),
-        ])
+        also_desktop_xdelta.parent.mkdir(parents=True, exist_ok=True)
+        # The same patch with LZMA inside, without searching for matches again.
+        run_cmd([xdelta3_bin, "recode", "-f", "-S", "lzma", str(raw_vcdiff), str(also_desktop_xdelta)])
+        verify_patch(xdelta3_bin, source_path, also_desktop_xdelta, target_sha, source_window)
+    raw_vcdiff.unlink(missing_ok=True)
 
     return gz_size, raw_size, gz_sha
 
@@ -527,35 +525,32 @@ def split_into_parts(
     return parts
 
 
-def build_public_targets(vanilla_rom: Path, clean_env: dict[str, str], nds_only: bool) -> dict[tuple[int, str], Path]:
+def build_public_elfs(clean_env: dict[str, str]) -> None:
+    from tools.vol3.vol3_layout import VOL3_COMPAT_ID
+
+    for compat in ("boundless-b2", VOL3_COMPAT_ID):
+        run_cmd(
+            [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", compat, "--public-release"],
+            cwd=ROOT, env=clean_env,
+        )
+
+
+def build_public_cia(vanilla_rom: Path, clean_env: dict[str, str], volume: int) -> Path:
     from boundless_bridge import build_recipe_from_handoff, load_handoff
 
-    targets = {}
     handoff = load_handoff()
-    if not nds_only:
-        run_cmd(
-            [sys.executable, "tools/port/build_sdk.py", "--game", "black2", "--compat", "boundless-b2", "--public-release"],
-            cwd=ROOT,
-            env=clean_env,
-        )
-    for volume in (2, 1):
-        key = f"vol{volume}"
-        rom = ROOT / "build/nds" / f"bb2_{key}.nds"
-        verify_clean_nds_rom(rom)
-        targets[volume, "nds"] = rom
-        if nds_only:
-            continue
-        variant = handoff["variants"][key]
-        if not variant["patches_complete"] or variant["rom_sha256"] != sha256_file(rom):
-            raise RuntimeError(f"Incomplete or stale {key} xdelta handoff")
-        recipe = build_recipe_from_handoff(handoff, variant)
-        targets[volume, "cia"] = _build_clean_public_cia(vanilla_rom, recipe, clean_env)
-    return targets
+    key = f"vol{volume}"
+    rom = ROOT / "build/nds" / f"bb2_{key}.nds"
+    variant = handoff["variants"][key]
+    if not variant["patches_complete"] or variant["rom_sha256"] != sha256_file(rom):
+        raise RuntimeError(f"Incomplete or stale {key} xdelta handoff")
+    return _build_clean_public_cia(vanilla_rom, rom, build_recipe_from_handoff(handoff, variant), clean_env)
 
 
-def _build_clean_public_cia(vanilla_rom: Path, recipe: dict, clean_env: dict[str, str]) -> Path:
+def _build_clean_public_cia(vanilla_rom: Path, patched_rom: Path, recipe: dict, clean_env: dict[str, str]) -> Path:
     stage_dir = ROOT / "build/release/cia-stage" / Path(recipe["cia_filename"]).stem
-    stage_dir.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(stage_dir, ignore_errors=True)
+    stage_dir.parent.mkdir(parents=True, exist_ok=True)
     recipe_path = stage_dir.with_suffix(".json")
     pages_release.write_json(recipe_path, recipe)
     elf_report_path = ROOT / "build/project/black2-boundless-b2/resident/report.json"
@@ -570,6 +565,8 @@ def _build_clean_public_cia(vanilla_rom: Path, recipe: dict, clean_env: dict[str
             str(recipe_path),
             "--rom",
             str(vanilla_rom),
+            "--patched-rom",
+            str(patched_rom),
             "--banner",
             "3d",
             "--output-dir",
@@ -591,7 +588,7 @@ def _build_clean_public_cia(vanilla_rom: Path, recipe: dict, clean_env: dict[str
     return built_cia
 
 
-def build_vol3_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Namespace) -> str:
+def build_vol3_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Namespace, elfs: Future[None]) -> str:
     from tools.port.build_cia import verify_embedded_file
     from tools.vol3.vol3_layout import VOL3_COMPAT_ID, VOL3_PAK_BUILD_ID
 
@@ -600,7 +597,7 @@ def build_vol3_delta(bb2_rom: Path, clean_env: dict[str, str], args: argparse.Na
     stage = private / "cia-stage"
     cia = stage / "bb2_vol3.cia"
     run_cmd([sys.executable, "tools/vol3/build_vol3_pak.py", "--out-dir", str(pak.parent)], cwd=ROOT, env=clean_env)
-    run_cmd([sys.executable, "tools/port/build_sdk.py", "--compat", VOL3_COMPAT_ID, "--public-release"], cwd=ROOT, env=clean_env)
+    elfs.result()
     report = ROOT / "build/project" / f"black2-{VOL3_COMPAT_ID}/resident/report.json"
     elf = verify_clean_elf_report(report, VOL3_COMPAT_ID)
     cia.unlink(missing_ok=True)
@@ -692,15 +689,6 @@ def main() -> int:
         )
     print(f"Verified Stage-1 ROM (Boundless Black 2 v{BB2_PATCH_VERSION}): {bb2_rom} ({bb2_rom_sha[:16]}…)", flush=True)
 
-    # Build the NDS handoff once for both public CIA recipes.
-    make_targets = ["nds"] if args.nds_only else ["release"]
-    print(f"Building clean standard 3D NDS artifacts in {ROOT}: make {' '.join(make_targets)} LOCAL_3D_BGS=0 ...", flush=True)
-    run_cmd(["make", *make_targets, "LOCAL_3D_BGS=0"], cwd=ROOT, env=clean_env)
-
-    targets = build_public_targets(vanilla_rom, clean_env, args.nds_only)
-    if not args.nds_only:
-        vol3_digest = build_vol3_delta(bb2_rom, clean_env, args)
-
     base_ver = detect_base_version()
     content_version = args.version or f"{base_ver}-vol2"
     now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -712,9 +700,13 @@ def main() -> int:
     parts_dir.mkdir(parents=True, exist_ok=True)
     rel_url_prefix = f"./patcher/releases/{content_version}"
 
-    releases_manifest: list[dict] = []
-    for (volume, ext), target in targets.items():
+    def make(*goals: str) -> None:
+        run_cmd(["make", *goals, "LOCAL_3D_BGS=0"], cwd=ROOT, env=clean_env)
+
+    def web_release(volume: int, ext: str, target: Path, desktop: Path | None = None) -> dict:
         filename = f"bb2_vol{volume}.{ext}"
+        if desktop is None and args.also_desktop_xdelta:
+            desktop = release_dir / f"{filename}.xdelta"
         gz = release_dir / f"{filename}.vcdiff.gz"
         size, raw_size, digest = build_vcdiff_gz(
             xdelta3_bin=args.xdelta3,
@@ -722,7 +714,7 @@ def main() -> int:
             target_path=target,
             out_gz_path=gz,
             gzip_level=args.gzip_level,
-            also_desktop_xdelta=release_dir / f"{filename}.xdelta" if args.also_desktop_xdelta else None,
+            also_desktop_xdelta=desktop,
         )
         entry = {
             "id": f"boundless-b2-vol{volume}-{ext}",
@@ -752,7 +744,45 @@ def main() -> int:
             entry["outputFilename"] = f"bb2_vol{volume}-alpha.{ext}"
         if ext == "cia":
             entry.update(savePath="sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav", titleId="000400000B2D6100")
-        releases_manifest.append(entry)
+        return entry
+
+    def nds_release(volume: int) -> dict:
+        rom = ROOT / "build/nds" / f"bb2_vol{volume}.nds"
+        verify_clean_nds_rom(rom)
+        desktop = ROOT / f"build/release/boundless-black-2-v{BB2_PATCH_VERSION}-vol1.xdelta" if volume == 1 else None
+        return web_release(volume, "nds", rom, desktop)
+
+    def cia_release(volume: int) -> dict:
+        return web_release(volume, "cia", build_public_cia(vanilla_rom, clean_env, volume))
+
+    # The payload targets share build/nds objects, so only one make that links them runs at a time.
+    print(f"Building clean standard 3D artifacts in {ROOT} ...", flush=True)
+    with ThreadPoolExecutor(max_workers=PARALLEL_STEPS) as pool:
+        try:
+            if args.nds_only:
+                make("nds")
+                jobs = [pool.submit(nds_release, volume) for volume in (2, 1)]
+            else:
+                from tools.port.build_cia import build_cia_tools
+
+                build_cia_tools(skip=False)
+                elfs = pool.submit(build_public_elfs, clean_env)
+                make("rom", "verify")
+                from_black2 = pool.submit(make, "vol1-from-black2-xdelta")
+                nds1 = pool.submit(nds_release, 1)
+                make("vol2-xdelta")
+                vol3 = pool.submit(build_vol3_delta, bb2_rom, clean_env, args, elfs)
+                nds2 = pool.submit(nds_release, 2)
+                from_black2.result()
+                elfs.result()
+                make("handoff")
+                write_notices(ROOT / "build/release")
+                jobs = [nds2, pool.submit(cia_release, 2), nds1, pool.submit(cia_release, 1)]
+                vol3_digest = vol3.result()
+            releases_manifest = [job.result() for job in jobs]
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
 
     web_manifest = ROOT / "web/public/patcher/manifest.json"
     manifest = {

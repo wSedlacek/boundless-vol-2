@@ -429,10 +429,14 @@ def build_cia_tools(skip: bool) -> None:
         return
     makerom = find_tool("makerom")
     bannertool = find_tool("bannertool")
-    if makerom and bannertool:
-        print(f"makerom/bannertool already available ({makerom.parent})")
-        return
     script = ROOT / "tools" / "port" / "build_cia_tools.sh"
+    if makerom and bannertool:
+        wanted = subprocess.check_output(["bash", str(script), "--versions"], text=True)
+        stamp = makerom.parents[1] / "versions"
+        # A makerom without this stamp takes a minute longer per CIA.
+        if stamp.is_file() and stamp.read_text() == wanted:
+            print(f"makerom/bannertool already available ({makerom.parent})")
+            return
     print(f"Building makerom/bannertool into {CIA_TOOLS}")
     subprocess.run(["bash", str(script), str(CIA_TOOLS)], check=True)
 
@@ -510,8 +514,9 @@ def pack_rom_bytes(
 ) -> tuple[Path, Path]:
     """Build a locality-ordered BW2PAK v2 .pak and manifest.json directly from patched ROM bytes."""
     entries = parse_nitrofs(rom_bytes)
+    view = memoryview(rom_bytes)
     files = [
-        (entry["id"], rom_bytes[entry["offset"]:entry["offset"] + entry["size"]])
+        (entry["id"], view[entry["offset"]:entry["offset"] + entry["size"]])
         for entry in entries
     ]
     path_by_id = {entry["id"]: entry["path"] for entry in entries}
@@ -1551,7 +1556,9 @@ def main() -> None:
                 PROGRAM_CIA = OUT / cia_filename
 
                 banner_source_rom = rom
-                if patch_result is not None:
+                if args.patched_rom is not None and patch_result is not None:
+                    banner_source_rom = args.patched_rom.resolve()
+                elif patch_result is not None:
                     banner_source_rom = OUT / "patched-source.nds"
                     banner_source_rom.write_bytes(patch_result["patched_bytes"])
 
@@ -1635,8 +1642,7 @@ def main() -> None:
                     manifest=manifest,
                 )
                 result = make_cia(elf, rsf, smdh, banner, romfs)
-                if patch_result is not None and banner_source_rom.exists():
-                    banner_source_rom.unlink()
+                (OUT / "patched-source.nds").unlink(missing_ok=True)
 
                 if sha256_file(elf) != inputs["elf_sha256"] or sha256_file(elf.parent / "report.json") != inputs["build_report_sha256"]:
                     die("the resident build changed during packaging")

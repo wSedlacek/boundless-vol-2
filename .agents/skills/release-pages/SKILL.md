@@ -44,6 +44,6 @@ git diff --cached -- .github/pages-release.json web/public/patcher/manifest.json
 
 ## Publish and confirm
 
-Follow the repository PR and verification rules. If the merged source would change, update the branch, rebuild from clean source and repeat verification. The source hash survives a squash merge that preserves file contents.
+Follow the repository PR and verification rules. If `python3 tools/pages_release.py` reports a stale release on the updated branch, rebuild from clean source. Otherwise the change cannot reach a patch, so only repeat verification. The source hash survives a squash merge that preserves file contents.
 
 For an authorized publication, verify the push workflow on `main` deployed the tested artifact. Manual CI runs cannot deploy. Compare the live [manifest](https://vol2.pokebw.dev/patcher/manifest.json) SHA-256 with `manifestSha256` in the merged receipt. Report the deployed revision and verification result. If the live digest differs, inspect the deployment before claiming success. Retry a transient failure through the original push run only if the release is still current.

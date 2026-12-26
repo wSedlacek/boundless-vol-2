@@ -1,0 +1,74 @@
+diff --git a/makerom/deps/libblz/src/blz.c b/makerom/deps/libblz/src/blz.c
+index a57ecce..e591800 100644
+--- a/makerom/deps/libblz/src/blz.c
++++ b/makerom/deps/libblz/src/blz.c
+@@ -182,19 +182,47 @@ uint8_t* BLZ_Encode(char *filename, uint32_t* pak_len, int mode) {
+   return pak_buffer;
+ }
+ 
++/*----------------------------------------------------------------------------*/
++// For each position, the nearest earlier one that starts with the same three bytes, or -1.
++int *BLZ_Index(uint8_t *raw_buffer, int raw_len) {
++  int *prev, *last, i, key;
++
++  prev = (int *) malloc((raw_len + 1) * sizeof(int));
++  last = (int *) malloc((1 << 24) * sizeof(int));
++  if (prev == NULL || last == NULL) EXIT("\nMemory error\n");
++  for (i = 0; i < 1 << 24; i++) last[i] = -1;
++  for (i = 0; i <= raw_len; i++) {
++    prev[i] = -1;
++    if (i + 3 > raw_len) continue;
++    key = raw_buffer[i] | raw_buffer[i + 1] << 8 | raw_buffer[i + 2] << 16;
++    prev[i] = last[key];
++    last[key] = i;
++  }
++  free(last);
++
++  return(prev);
++}
++
+ /*----------------------------------------------------------------------------*/
+ uint8_t *BLZ_Code(uint8_t *raw_buffer, int raw_len, uint32_t *new_len, int best) {
+   uint8_t *pak_buffer, *pak, *raw, *raw_end, *flg = NULL, *tmp;
+-  uint32_t   pak_len, inc_len, hdr_len, enc_len, len, pos, max;
++  uint32_t   pak_len, inc_len, hdr_len, enc_len, len, pos;
+   uint32_t   len_best, pos_best = 0, len_next, pos_next, len_post, pos_post;
+   uint32_t   pak_tmp, raw_tmp;
+   uint8_t  mask;
+ 
+-#define SEARCH(l,p) { \
++  // Walk only the positions that share the next three bytes, nearest first. This finds the same
++  // match as testing every offset: the longest one, and the nearest of those.
++  int *prev, at, stop;
++
++#define SEARCH(l,p) {                                          \
+   l = BLZ_THRESHOLD;                                          \
+                                                               \
+-  max = raw - raw_buffer >= BLZ_N ? BLZ_N : raw - raw_buffer; \
+-  for (pos = 3; pos <= max; pos++) {                          \
++  at = raw - raw_buffer;                                      \
++  stop = at >= BLZ_N ? at - BLZ_N : 0;                        \
++  for (at = prev[at]; at >= stop; at = prev[at]) {            \
++    pos = (raw - raw_buffer) - at;                            \
++    if (pos < 3) continue;                                    \
+     for (len = 0; len < BLZ_F; len++) {                       \
+       if (raw + len == raw_end) break;                        \
+       if (len >= pos) break;                                  \
+@@ -216,6 +244,8 @@ uint8_t *BLZ_Code(uint8_t *raw_buffer, int raw_len, uint32_t *new_len, int best)
+ 
+   BLZ_Invert(raw_buffer, raw_len);
+ 
++  prev = BLZ_Index(raw_buffer, raw_len);
++
+   pak = pak_buffer;
+   raw = raw_buffer;
+   raw_end = raw_buffer + raw_len;
+@@ -270,6 +300,8 @@ uint8_t *BLZ_Code(uint8_t *raw_buffer, int raw_len, uint32_t *new_len, int best)
+     *flg <<= 1;
+   }
+ 
++  free(prev);
++
+   pak_len = pak - pak_buffer;
+ 
+   BLZ_Invert(raw_buffer, raw_len);
