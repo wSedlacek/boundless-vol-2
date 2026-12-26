@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import struct
@@ -5,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools' / 'port')]
@@ -15,6 +17,28 @@ import save_image  # noqa: E402
 
 
 class ReplayHarnessTests(unittest.TestCase):
+    def test_only_automated_t3_launches_pass_an_owner_to_launch_services(self):
+        with (
+            mock.patch.dict(os.environ, {}, clear=True),
+            mock.patch.object(run_azahar_test, '_ensure_cleanup_handlers'),
+            mock.patch.object(run_azahar_test, 'ensure_launch_guard_binary', return_value='guard'),
+            mock.patch.object(subprocess, 'Popen', side_effect=OSError('fixture')) as launch,
+        ):
+            def marker(mode):
+                with self.assertRaisesRegex(OSError, 'fixture'):
+                    run_azahar_test.launch_azahar('/shared/debug.cxi', window_mode=mode)
+                env = launch.call_args.kwargs['env']
+                return json.loads(env['POKEBW_AZAHAR_ENV_JSON']).get('BOUNDLESS_AZAHAR_OWNER')
+
+            self.assertIsNone(marker('hidden'))
+            os.environ['T3CODE_THREAD_ID'] = 'one'
+            self.assertIsNone(marker('visible'))
+            expected = run_azahar_test.replay_owner(ROOT, 'one')
+            self.assertEqual(marker('hidden'), expected)
+            self.assertEqual(marker('background'), expected)
+            os.environ['T3CODE_THREAD_ID'] = 'two'
+            self.assertNotEqual(marker('hidden'), expected)
+
     def test_field_pacing_includes_startup_drops(self):
         checks = {'max_upper_drops': 0}
         metrics = {'fatal_lines': [], 'upper_present_dropped_total': 1, 'shadow_pacing': {'dropped': 0}}

@@ -1,11 +1,15 @@
 """Exercise the checked-in settle action against disposable Git checkouts."""
 import json
+import os
 from pathlib import Path
 import shlex
 import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
+
+from tools import azahar_owner
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -24,6 +28,7 @@ class SettleCleanupTests(unittest.TestCase):
         git("init", "-q")
         (self.main / "tools").mkdir()
         shutil.copy(ROOT / "tools/clean_worktree.py", self.main / "tools")
+        shutil.copy(ROOT / "tools/azahar_owner.py", self.main / "tools")
         (self.main / "build/host").mkdir(parents=True)
         (self.main / "build/host/tracked").touch()
         (self.main / ".gitignore").write_text("build/\nweb/node_modules/\nrelay/target/\n")
@@ -34,6 +39,33 @@ class SettleCleanupTests(unittest.TestCase):
         scripts = json.loads((ROOT / "t3.json").read_text())["scripts"]
         action, = [script for script in scripts if script.get("runOnSettle")]
         self.command = shlex.split(action["command"])
+
+    def test_replay_owners_require_matching_worktree_and_settled_thread(self):
+        root = self.linked.resolve()
+        rows = [{"threadId": name, "settled": name != "active"} for name in ("one", "two", "active")]
+        env = {"T3CODE_WORKTREE_PATH": str(root), "T3CODE_CLI_PATH": "t3"}
+        with (
+            mock.patch.dict(os.environ, env, clear=True),
+            mock.patch.object(azahar_owner.sys, "platform", "darwin"),
+            mock.patch.object(subprocess, "check_output", return_value=json.dumps(rows)),
+            mock.patch.object(subprocess, "run") as run,
+        ):
+            run.return_value.returncode = 0
+            azahar_owner.settle_azahar(root, True)
+            self.assertIn("--dry-run", run.call_args.args[0])
+            self.assertEqual(run.call_args.kwargs["input"].splitlines(),
+                             [azahar_owner.replay_owner(root, name) for name in ("one", "two")])
+            os.environ["T3CODE_THREAD_ID"] = "two"
+            azahar_owner.settle_azahar(root, False)
+            self.assertEqual(run.call_args.kwargs["input"], azahar_owner.replay_owner(root, "two"))
+            self.assertNotEqual(run.call_args.kwargs["input"], azahar_owner.replay_owner(self.main, "two"))
+            run.reset_mock()
+            azahar_owner.settle_azahar(self.main, False)
+            run.assert_not_called()
+            os.environ["T3CODE_THREAD_ID"] = "active"
+            azahar_owner.settle_azahar(root, False)
+            self.assertEqual(run.call_count, 1)
+            self.assertIn("pgrep", run.call_args.args[0][0])
 
     def test_only_generated_products_are_removed(self):
         remove = ["build/nds/game.nds", "build/project/a.o", "build/cia-variants/a.cia",
