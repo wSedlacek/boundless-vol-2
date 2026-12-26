@@ -199,6 +199,13 @@ int main(void) {
     for (i = 0; i < 4; i++) auto_fps60(ms_to_ticks(15.4), 0, DRAWN_PLAIN, 1, 0, 0);
     assert(sFps60[0].level == DRAWN_PLAIN);
 
+    /* The city alternates cheap and expensive frames. Four native frames
+     * fit together even though they never all fall below 16 ms. */
+    sFps60[0].level = 0;
+    for (i = 0; i < 8; i++) auto_fps60(ms_to_ticks(i % 2 ? 18.0 : 12.0), 0, DRAWN_PLAIN, 1, 0, 0);
+    assert(sFps60[0].level == DRAWN_PLAIN);
+    assert(fps60_drawn(0, 0) == DRAWN_PLAIN);
+
     /* Stairs SSAA present-miss feedback: an isolated drop stays in DRAWN_HALF,
      * repeated drops step DRAWN_HALF -> DRAWN_PLAIN, and drops at DRAWN_PLAIN
      * never push 60 FPS down to 30 FPS. */
