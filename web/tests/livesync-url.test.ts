@@ -159,7 +159,7 @@ describe('parseLiveSyncQrPayload', () => {
 
   test('supports lanWss query/hash params and direct *.lan.pokebw.dev URLs', () => {
     expect(
-      parseLiveSyncQrPayload('https://boundless.pokebw.dev/?lanWss=wss://10-0-0-46.lan.pokebw.dev:8765/ws', {
+      parseLiveSyncQrPayload('https://vol2.pokebw.dev/?lanWss=wss://10-0-0-46.lan.pokebw.dev:8765/ws', {
         isHttps: true,
       }),
     ).toBe('wss://10-0-0-46.lan.pokebw.dev:8765/ws');

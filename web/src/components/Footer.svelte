@@ -118,8 +118,8 @@
           {t('nav.credits')}
         </Button>
         <Separator orientation="vertical" class="ft-sep h-3.5" />
-        <Link href="https://boundless.pokebw.dev" tone="muted" underline="hover" class="ft-domain text-xs">
-          boundless.pokebw.dev
+        <Link href="https://vol2.pokebw.dev" tone="muted" underline="hover" class="ft-domain text-xs">
+          vol2.pokebw.dev
         </Link>
       </div>
     </div>

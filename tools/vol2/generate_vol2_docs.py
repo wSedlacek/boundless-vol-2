@@ -890,8 +890,8 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 - **Marts, Items & Trades:** **{len(marts_cfg['marts'])}** decluttered PokéMarts (**{n_tm125_cheap}** affordable Story TMs `<= ₽10,000`, `₽1,000` Heart Scale, `₽5,000` Ability Capsule, `₽1,200` League Ether, `₽1,200` Rare Candy, 50%-off Poké Balls, `₽10` Repels), **{len(items_cfg['items'])}** upgraded field items, and **35** upgraded in-game trades.
 
 ## Detailed Player Guides
-- **[Interactive Official Strategy Guide, National Pokédex & Client-Side Patcher (boundless.pokebw.dev)](https://boundless.pokebw.dev/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex, Trainer Profile LiveSync suite & client-side 3DS CIA / NDS ROM VCDIFF patcher
-- **[Features page (`/features`)](https://boundless.pokebw.dev/features)** — Player-facing catalog comparing Base Boundless Black 2 `v1.1.0`, Vol. I, Vol. II, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
+- **[Interactive Official Strategy Guide, National Pokédex & Client-Side Patcher (vol2.pokebw.dev)](https://vol2.pokebw.dev/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex, Trainer Profile LiveSync suite & client-side 3DS CIA / NDS ROM VCDIFF patcher
+- **[Features page (`/features`)](https://vol2.pokebw.dev/features)** — Player-facing catalog comparing Base Boundless Black 2 `v1.1.0`, Vol. I, Vol. II, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all {len(sp_cfg['species'])} species/forms
 - [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All {len(moves_cfg['moves'])} move changes, {len(ls_cfg['learnsets'])} learnsets, TM01–TM199 & {len(egg_adds)} retyped egg-move lines
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All {len(enc_cfg['locations'])} locations with exact rates, seasonal ecology, and distinct phenomenon pools

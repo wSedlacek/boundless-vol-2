@@ -113,9 +113,7 @@ describe('mobile lazy-loading recovery helpers', () => {
   test('identifies stale dynamic module and CSS preload failures across browsers', () => {
     expect(
       isLikelyDynamicImportError(
-        new TypeError(
-          'Failed to fetch dynamically imported module: https://boundless.pokebw.dev/assets/PatcherView.js',
-        ),
+        new TypeError('Failed to fetch dynamically imported module: https://vol2.pokebw.dev/assets/PatcherView.js'),
       ),
     ).toBe(true);
     expect(isLikelyDynamicImportError(new TypeError('Importing a module script failed.'))).toBe(true);
@@ -134,11 +132,11 @@ describe('mobile lazy-loading recovery helpers', () => {
   });
 
   test('purges root index.html cache keys even when reloading from nested routes', () => {
-    const keys = buildShellCacheKeys('https://boundless.pokebw.dev', '/tools/calc');
+    const keys = buildShellCacheKeys('https://vol2.pokebw.dev', '/tools/calc');
     expect(keys).toContain('/');
     expect(keys).toContain('/index.html');
-    expect(keys).toContain('https://boundless.pokebw.dev/');
-    expect(keys).toContain('https://boundless.pokebw.dev/index.html');
-    expect(keys).toContain('https://boundless.pokebw.dev/tools/calc');
+    expect(keys).toContain('https://vol2.pokebw.dev/');
+    expect(keys).toContain('https://vol2.pokebw.dev/index.html');
+    expect(keys).toContain('https://vol2.pokebw.dev/tools/calc');
   });
 });

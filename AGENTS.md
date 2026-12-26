@@ -1,6 +1,6 @@
 # Boundless Black 2
 
-`boundless-vol-2` is a unified monorepo for **Pokémon Boundless Black 2 Vol. I, Vol. II and Vol. III**, its **native New Nintendo 3DS C port**, and its **offline-first Interactive Strategy Guide & Client-Side Patcher PWA** (`boundless.pokebw.dev`).
+`boundless-vol-2` is a unified monorepo for **Pokémon Boundless Black 2 Vol. I, Vol. II and Vol. III**, its **native New Nintendo 3DS C port**, and its **offline-first Interactive Strategy Guide & Client-Side Patcher PWA** (`vol2.pokebw.dev`).
 
 One repository owns the NDS ARM5TE engine payloads and Vol. II data specs (`nds/`, `data/vol2/`), the shared C policy headers (`shared/`), the native New 3DS port and Boundless compatibility package (`3ds_port/`, `patches/`, `compat/boundless-b2/`), the 3DS-exclusive Vol. III trilogy (`compat/boundless-vol3/`, `data/vol3/`, `tools/vol3/`), and the Svelte 5 Strategy Guide & browser VCDIFF patcher (`web/`).
 

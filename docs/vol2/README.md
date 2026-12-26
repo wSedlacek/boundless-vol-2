@@ -43,8 +43,8 @@ Detailed mode rules, Edge EXP vs. soft/hard caps & prep checklist: **[LEVEL_CAPS
 - **Marts, Items & Trades:** **33** decluttered PokéMarts (**140** affordable Story TMs `<= ₽10,000`, `₽1,000` Heart Scale, `₽5,000` Ability Capsule, `₽1,200` League Ether, `₽1,200` Rare Candy, 50%-off Poké Balls, `₽10` Repels), **148** upgraded field items, and **35** upgraded in-game trades.
 
 ## Detailed Player Guides
-- **[Interactive Official Strategy Guide, National Pokédex & Client-Side Patcher (boundless.pokebw.dev)](https://boundless.pokebw.dev/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex, Trainer Profile LiveSync suite & client-side 3DS CIA / NDS ROM VCDIFF patcher
-- **[Features page (`/features`)](https://boundless.pokebw.dev/features)** — Player-facing catalog comparing Base Boundless Black 2 `v1.1.0`, Vol. I, Vol. II, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
+- **[Interactive Official Strategy Guide, National Pokédex & Client-Side Patcher (vol2.pokebw.dev)](https://vol2.pokebw.dev/)** — Unified Svelte 5 + Vite offline PWA with lossless WebP 3D maps/sprites, genuine in-game B2ST pixel-art animations, lazy chapter chunks, National Pokédex, Trainer Profile LiveSync suite & client-side 3DS CIA / NDS ROM VCDIFF patcher
+- **[Features page (`/features`)](https://vol2.pokebw.dev/features)** — Player-facing catalog comparing Base Boundless Black 2 `v1.1.0`, Vol. I, Vol. II, and New 3DS presentation (widescreen, 60 FPS, stereo 3D, CIA)
 - [POKEMON_CHANGES.md](POKEMON_CHANGES.md) — Retypes, outlier trims, smoothed evolutions, and all 1080 species/forms
 - [MOVE_AND_LEARNSET_CHANGES.md](MOVE_AND_LEARNSET_CHANGES.md) — All 301 move changes, 920 learnsets, TM01–TM199 & 171 retyped egg-move lines
 - [WILD_ENCOUNTERS.md](WILD_ENCOUNTERS.md) — All 219 locations with exact rates, seasonal ecology, and distinct phenomenon pools

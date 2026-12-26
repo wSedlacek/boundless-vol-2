@@ -73,5 +73,5 @@ See [DESIGN_DECISION_LOG.md](DESIGN_DECISION_LOG.md) for explicit **adopted / re
 
 - **Difficulty (chosen on New Game)** — Easy, Normal, or Challenge is selected when starting a New Game and locked to that save; see [AT_CAP_TEAM_STRENGTH.md](AT_CAP_TEAM_STRENGTH.md) for milestone cap-vs-ace expectations.
 - **Battle Scan / Battle Info HUD** — read enemy kits under Set + no-bag rules; see [BATTLE_AI_PLAYER_FAQ.md](BATTLE_AI_PLAYER_FAQ.md) for exact AI knowledge rules by mode.
-- **Strategy Guide Pokédex** (in ROM) and [boundless.pokebw.dev](https://boundless.pokebw.dev/) — boss dossiers, encounters, and items.
+- **Strategy Guide Pokédex** (in ROM) and [vol2.pokebw.dev](https://vol2.pokebw.dev/) — boss dossiers, encounters, and items.
 - **Optional research charts** (documentary): [unbound_heartfelt_caps.html](../../research/notes/other_hacks/unbound_heartfelt_caps.html), [unbound_heartfelt_bb2_comparison.html](../../research/notes/other_hacks/unbound_heartfelt_bb2_comparison.html), [unbound_heartfelt_team_synergy.html](../../research/notes/other_hacks/unbound_heartfelt_team_synergy.html).

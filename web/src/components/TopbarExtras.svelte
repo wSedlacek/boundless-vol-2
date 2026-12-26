@@ -883,12 +883,12 @@
   >
     <span>{t('footer.title')}</span>
     <Link
-      href="https://boundless.pokebw.dev"
+      href="https://vol2.pokebw.dev"
       tone="muted"
       underline="hover"
       class="qx-mob-about-dom font-mono font-semibold flex-none text-2xs"
     >
-      boundless.pokebw.dev
+      vol2.pokebw.dev
     </Link>
   </div>
 {/snippet}

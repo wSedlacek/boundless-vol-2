@@ -99,7 +99,7 @@
         <rect class="ls-card" x="16" y="218" width="226" height="110" rx="8" />
         <path class="ls-card-hdr" d="M 16 226 Q 16 218 24 218 L 234 218 Q 242 218 242 226 L 242 248 L 16 248 Z" />
         <text class="ls-title" x="26" y="237">Strategy Guide PWA</text>
-        <text class="ls-code" x="26" y="265">boundless.pokebw.dev (HTTPS)</text>
+        <text class="ls-code" x="26" y="265">vol2.pokebw.dev (HTTPS)</text>
         <text class="ls-sub" x="26" y="281">Zero Worker calls for LiveSync</text>
         <text class="ls-sub" x="26" y="296">Auto-reconnects across 4 saved IPs</text>
         <text class="ls-sub" x="26" y="312">QR scan · live battle · .sav backup</text>

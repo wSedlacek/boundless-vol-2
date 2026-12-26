@@ -21,7 +21,7 @@ Act I has its own encounters, trainers, items and level curve. Acts II and III o
 
 ## Strategy Guide & Client-Side Patcher PWA (`web/`)
 
-`web/` is an offline-first Svelte 5 + Vite + Bun PWA (`https://boundless.pokebw.dev/`) serving the interactive Strategy Guide in Vol. II and Vol. III editions, National Pokédex, 3DS LiveSync companion, and 100% client-side VCDIFF patcher.
+`web/` is an offline-first Svelte 5 + Vite + Bun PWA (`https://vol2.pokebw.dev/`) serving the interactive Strategy Guide in Vol. II and Vol. III editions, National Pokédex, 3DS LiveSync companion, and 100% client-side VCDIFF patcher.
 
 - **Svelte 5 discipline:** Follow [`web/AGENTS.md`](../../web/AGENTS.md) and the `svelte-code-writer` / `svelte-core-bestpractices` skills. Always run `svelte-autofixer` on edited `.svelte` components and keep Effect services and strict TypeScript clean (no `any`).
 - **ROM snapshot decoupling:** CI and GitHub Pages build without any `.nds` ROM by unpacking `data/guide/guide_assets.zip` and `data/guide/rom_ani.bin` via `make guide-pages` (`tools/guide/export_web_data.py --unpack --web web`). Use `make guide` only when regenerating maps/sprites from a locally built Vol. II ROM.
