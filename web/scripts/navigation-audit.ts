@@ -163,13 +163,23 @@ const splitHeader: Plugin = {
 // Each stage replaces the header node, so the per-element observer cannot
 // compare them. Hold scripts until each loading state has actually rendered.
 // The static patcher must be the finished page, not a heading waiting for the rest.
-async function auditPatcherBoot(page: Page): Promise<void> {
+// In another language, that includes its text, before the full language pack arrives.
+async function auditPatcherBoot(page: Page, lang: 'en' | 'ja'): Promise<void> {
   const boot = Promise.withResolvers<void>();
+  const pack = Promise.withResolvers<void>();
   const scripts = '**/*.js';
+  const packs = '**/i18n/*.json*';
   await page.route(scripts, async (route) => {
-    await boot.promise;
+    if (!route.request().url().includes('/shell-')) {
+      await boot.promise;
+    }
     await route.fallback();
   });
+  await page.route(packs, async (route) => {
+    await pack.promise;
+    await route.fallback();
+  });
+  await page.evaluate((value) => localStorage.setItem('bb2_guide_lang_v1', value), lang);
   const painted = async (parent: string) => {
     await page.locator(parent + ' .patch-top-hdr:visible').waitFor();
     return page.evaluate(async (selector) => {
@@ -177,7 +187,8 @@ async function auditPatcherBoot(page: Page): Promise<void> {
       const roots = [selector, '.mob-bnav', '.tb-mob-ch-btn', '#tb-menu-btn'];
       return [...document.querySelectorAll<HTMLElement>(roots.map((root) => `${root}, ${root} *`).join())].flatMap(
         (el) => {
-          if (!el.checkVisibility()) {
+          // The menu dot pulses while the full pack loads.
+          if (!el.checkVisibility() || el.matches('.tb-menu-dot')) {
             return [];
           }
           const { x, y, width, height } = el.getBoundingClientRect();
@@ -191,12 +202,15 @@ async function auditPatcherBoot(page: Page): Promise<void> {
   try {
     await page.goto('/patcher', { waitUntil: 'commit' });
     const initial = await painted('.patch-boot .patch-wrap');
+    assert.equal(initial.join().includes('パッチャー'), lang === 'ja');
     boot.resolve();
     assert.deepEqual(await painted('#vol-patcher'), initial);
     await page.waitForFunction(() => 'setGuideView' in window);
   } finally {
     boot.resolve();
+    pack.resolve();
     await page.unroute(scripts);
+    await page.unroute(packs);
   }
 }
 
@@ -255,7 +269,8 @@ const runAudit = async (browser: Browser, baseURL: string): Promise<void> => {
       await route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } });
     });
     await auditEarlyTaps(page);
-    await auditPatcherBoot(page);
+    await auditPatcherBoot(page, 'ja');
+    await auditPatcherBoot(page, 'en');
     // Repeat the recorded journey after the profile bundle is already mounted.
     for (const path of [...routes, '/patcher', '/tools/shiny']) {
       const menu = width === 869 && path === '/tools/shiny';

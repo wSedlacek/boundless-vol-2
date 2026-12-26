@@ -1,3 +1,5 @@
+import type { ShellTextWindow } from '../lib/shell-text';
+
 // Measure the header before the parser reaches the page. A streamed response
 // can paint the profile or walkthrough before the final inline script runs.
 const doc = document.documentElement;
@@ -146,6 +148,7 @@ if (shell) {
   if (ds['syncBoot']) {
     selectTab(shell, '.qx-tab', '#tb-prof-btn');
   }
+  (window as ShellTextWindow).__bb2ShellText?.translate(shell);
   measureHeader(shell);
   showSavedProgress(shell, edition);
   placeJourney(shell);

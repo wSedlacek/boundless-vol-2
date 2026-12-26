@@ -6,6 +6,7 @@ import { isElement, isHtmlElement, isSvgElement, isTextNode } from './dom-guards
 // English snapshots stay attached to their nodes across language changes.
 import type { GuideLang } from './i18n';
 import type { LangRow } from './i18n-dict';
+import type { ShellTextWindow } from './shell-text';
 
 const skipTags = new Set(
   'SCRIPT STYLE NOSCRIPT svg path use CODE PRE TEXTAREA INPUT SELECT OPTION KBD SAMP CANVAS'.split(' '),
@@ -437,6 +438,12 @@ export function lookupSingleTerm(collapsed: string, lang: Exclude<GuideLang, 'en
 
     if (hit) {
       return hit;
+    }
+  } else if (typeof window !== 'undefined') {
+    // The static page's strings cover the first screen until the full pack arrives.
+    const { __bb2ShellText: shell } = window as ShellTextWindow;
+    if (shell?.lang === lang && Object.hasOwn(shell.text, collapsed)) {
+      return shell.text[collapsed] ?? null;
     }
   }
 

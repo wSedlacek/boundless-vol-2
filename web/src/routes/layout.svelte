@@ -28,6 +28,7 @@
   import Footer from '../components/Footer.svelte';
   import PatcherSkeleton from '../components/PatcherSkeleton.svelte';
   import DirectoryHeader from '../components/DirectoryHeader.svelte';
+  import DirectorySkeleton from '../components/DirectorySkeleton.svelte';
   import LazyViewPanel from '../components/LazyViewPanel.svelte';
   import { LazyView } from '$lib/lazy-view.svelte';
   import ToolHeader from '../components/ToolHeader.svelte';
@@ -594,6 +595,10 @@
   </LazyViewPanel>
   <LazyViewPanel id="view-credits" view={credits} active={appState.view === 'credits'} label="Loading credits" cards>
     {#snippet children(View)}<View />{/snippet}
+    <!-- The page has its own larger header, so only a load error shows this one. -->
+    {#snippet loading()}
+      <div class="mx-auto mt-5 w-full max-w-[1120px] px-5"><DirectorySkeleton label="Loading credits" cards /></div>
+    {/snippet}
     {#snippet frame(status)}
       <div class="cred-wrap w-full max-w-[1120px] [margin:14px_auto_28px] py-0 px-5.5 flex flex-col gap-4.5 box-border">
         <DirectoryHeader page="credits" />

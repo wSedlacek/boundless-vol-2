@@ -3,9 +3,12 @@ import { chromium, webkit } from 'playwright-core';
 import { withBrowser, withPreviewServer } from './lib/preview-browser.ts';
 
 // Block each lazy module or data file until the pending and ready headings can be compared.
-const routes: ReadonlyArray<readonly [string, string, string, string]> = [
+// Pages without a title in their loading state show only the placeholder until they are ready.
+const routes: ReadonlyArray<readonly [string, string, string | null, string]> = [
   ['/patcher', 'PatcherView', '.patch-top-hdr h1', '.patch-pending'],
-  ['/credits', 'CreditsView', '.cred-title', '#view-credits .loading-preview'],
+  ['/credits', 'CreditsView', null, '#view-credits .loading-preview'],
+  ['/features', 'FeaturesView', null, '#view-features .loading-preview'],
+  ['/methodology', 'MethodologyView', null, '#view-methodology .loading-preview'],
   ['/tools/profile', 'ProfileView', '.pf-page-hdr h2', '.pf-skel'],
   ['/tools/sync', 'ProfileView', '.pf-page-hdr h2', '.sync-loading-body'],
   ['/ref/app-tutors', 'ReferenceExtras', '.ref-extra-sec h2', '.ref-extra-sec .loading-preview'],
@@ -48,14 +51,13 @@ await withPreviewServer(async (baseURL) => {
         });
         features.setDefaultTimeout(6000);
         try {
-          await features.route('**/FeaturesView*', async (route) => route.abort());
           await features.goto('/');
           await features.waitForFunction(
             () => typeof (window as Window & { setGuideView?: unknown }).setGuideView === 'function',
           );
           if (mobile) {
             await features.locator('#tb-menu-btn').click();
-            await features.locator('.qx-mob-about').getByRole('button', { name: 'Features' }).click();
+            await features.locator('.qx-mob-pop').getByRole('button', { name: 'Features' }).click();
           } else {
             await features.locator('footer .ft-inline-link').filter({ hasText: 'Features' }).click();
           }
@@ -66,7 +68,7 @@ await withPreviewServer(async (baseURL) => {
             await features.locator('#view-features .feat-card').first().waitFor();
             assert.equal(await features.locator('#view-features .loading-preview').count(), 0);
             const gap = await features.evaluate(() => {
-              const kicker = document.querySelector('.feat-kicker');
+              const kicker = document.querySelector('#view-features .kicker');
               const header = document.querySelector('#site-header');
               if (!kicker || !header) {
                 throw new Error('Missing features header elements');
@@ -102,13 +104,16 @@ await withPreviewServer(async (baseURL) => {
             await page.evaluate(async () =>
               Promise.all([...document.fonts].flatMap((font) => (font.status === 'loading' ? [font.loaded] : []))),
             );
-            const heading = page.locator('#main-content ' + title + ':visible').first();
+            const heading = page.locator(title ? `#main-content ${title}:visible` : '#main-content h1:visible').first();
+            if (!title) {
+              assert.equal(await heading.count(), 0);
+            }
             const measure = async () =>
               heading.evaluate((el) => {
                 const { x, y, width, height } = el.getBoundingClientRect();
                 return [el.textContent?.trim() ?? '', x, y, width, height] as const;
               });
-            const before = await measure();
+            const before = title ? await measure() : undefined;
             const opacity = await placeholder.evaluate((el) => {
               const anim = el
                 .getAnimations()
@@ -139,7 +144,10 @@ await withPreviewServer(async (baseURL) => {
                   });
                 }),
             );
-            assert.deepEqual(await measure(), before);
+            const after = await measure();
+            if (before) {
+              assert.deepEqual(after, before);
+            }
             console.log(engine.name(), url, 'passed');
           } catch (error) {
             const detail =

@@ -67,6 +67,22 @@ export function lazyModule<A>(
   };
 }
 
+// WebKit does not render new elements while a stylesheet is loading, so let the loading
+// State paint before a view requests its own. Hidden tabs get no frames, hence the timer.
+const afterPaint = Effect.promise(
+  () =>
+    new Promise<void>((resolve) => {
+      if (typeof document === 'undefined' || document.hidden) {
+        resolve();
+
+        return;
+      }
+
+      requestAnimationFrame(() => setTimeout(resolve));
+      setTimeout(resolve, 250);
+    }),
+);
+
 interface ResilientModuleOptions {
   readonly isActive: () => boolean;
   readonly onStart?: () => void;
@@ -100,6 +116,8 @@ export function resilientLazyModule<A>(
 
     if (!pending) {
       const program = Effect.gen(function* loadResilient() {
+        yield* afterPaint;
+
         const first = yield* Effect.exit(load(read));
 
         if (Exit.isSuccess(first)) {

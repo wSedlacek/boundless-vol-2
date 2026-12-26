@@ -1,7 +1,7 @@
 import { guideWindow } from '$lib/guide/guide-window';
 import { appState, setGuideEdition } from './lib/state.svelte';
 import { loadActOne } from './lib/act-one';
-import { t } from './lib/i18n';
+import { ensureLangPackLoaded, getLang, t } from './lib/i18n';
 import { prefetch } from './lib/tasks';
 import { mount } from 'svelte';
 import App from './App.svelte';
@@ -173,16 +173,23 @@ const beforeMount: Promise<unknown>[] = [];
 if (appState.edition === 'vol3') {
   beforeMount.push(loadActOne());
 }
-if (bootRoute.view === 'patcher') {
-  // On a stalled connection, mount anyway so navigation and the retry panel work.
+// On a stalled connection, mount anyway so navigation and the retry panel work.
+const holdMount = (work: Promise<unknown>) =>
   beforeMount.push(
     Promise.race([
-      loadBootPatcher(),
+      work,
       new Promise((resolve) => {
         setTimeout(resolve, 4000);
       }),
     ]),
   );
+if (bootRoute.view === 'patcher') {
+  holdMount(loadBootPatcher());
+}
+const bootLang = getLang();
+if (isDeepGuideBoot && bootLang !== 'en') {
+  // The chapter's own text is only in the full language pack.
+  holdMount(ensureLangPackLoaded(bootLang));
 }
 if (beforeMount.length) {
   void Promise.allSettled(beforeMount).then(() => start(root));

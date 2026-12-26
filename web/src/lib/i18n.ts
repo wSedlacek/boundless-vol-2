@@ -4,12 +4,13 @@ import { createSubscriber } from 'svelte/reactivity';
 
 import {
   applyFullGuideTranslation,
+  ensureLangPackLoaded,
   onTranslateBusyChange,
   onTranslationDataChange,
   preloadLangPacks,
 } from './i18n-content';
 
-export { onTranslateBusyChange, preloadLangPacks };
+export { ensureLangPackLoaded, onTranslateBusyChange, preloadLangPacks };
 
 export type GuideLang = 'en' | 'fr' | 'it' | 'es' | 'ja';
 
