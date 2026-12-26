@@ -7,10 +7,18 @@ Individual upstream notices still apply. Changes to imported code are recorded
 in the patch stacks and revision history.
 
 The project grants no additional rights to third-party patches, game code,
-music, graphics, dialogue, trademarks or other third-party content. Files can
-contain both original code and imported material. See [PERMISSIONS.md](PERMISSIONS.md)
-for scope and unresolved permissions. Credits acknowledge contributors and
-references without claiming rights over their work.
+music, graphics, dialogue, trademarks or other third-party content. All rights
+in third-party material remain with their respective owners. Public
+availability of this repository or its Strategy Guide assets does not grant
+permission for commercial use or standalone redistribution of third-party
+material. Files can contain both original code and imported material. See
+[PERMISSIONS.md](PERMISSIONS.md) for scope and unresolved permissions. Credits
+acknowledge contributors and references without claiming rights over their work.
+
+This repository does not distribute Nintendo DS or Nintendo 3DS ROMs, CIA
+packages, extracted game images, BIOS/firmware, or save files. The patches and
+build tools require your own legally obtained, unmodified copies of the
+compatible games. Users are responsible for complying with applicable law.
 
 ## Native New 3DS Port (`3ds_port/`, `builder/`, `compat/`, `patches/{pokebw2,port}/`, `tools/port/`, `tools/upstream/`, `wideart/`, `relay/`)
 
@@ -59,6 +67,9 @@ magickappy has not endorsed it. Vol. III is built from the Vol. II ROM, so the s
   [ESLint Stylistic](web/tools/oxlint/anti-slop/vendor/eslint-stylistic/LICENSE)
   and [T3 Code](web/tools/oxlint/t3code/LICENSE).
 
-Pokémon and related names and marks belong to their respective owners.
-This unofficial fan project is independent of Nintendo, Game Freak, Creatures and The Pokémon Company.
-Please support the official release.
+Pokémon, Pokémon Black, Pokémon Black 2, Pokémon White 2, Nintendo DS, Nintendo
+3DS, and related names, characters, graphics, audio, and assets are trademarks
+or copyrighted works of their respective owners. This unofficial, non-commercial
+fan project is not affiliated with, endorsed by, or sponsored by Nintendo, Game
+Freak, Creatures Inc., or The Pokémon Company. Please support the official
+release.

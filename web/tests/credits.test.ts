@@ -239,7 +239,7 @@ describe('Credits & Attributions completeness', () => {
 
   it('clearly states non-affiliation with Pokémon and Nintendo on Credits page and Footer in all 5 languages', () => {
     const noticeText =
-      `${FAN_PROJECT_NOTICE.headline} ${FAN_PROJECT_NOTICE.summary} ${FAN_PROJECT_NOTICE.trademarks}`.toLowerCase();
+      `${FAN_PROJECT_NOTICE.headline} ${FAN_PROJECT_NOTICE.summary} ${FAN_PROJECT_NOTICE.trademarks} ${FAN_PROJECT_NOTICE.noRoms}`.toLowerCase();
 
     expect(noticeText).toContain('fan project');
     expect(noticeText).toContain('not affiliated');
@@ -247,6 +247,8 @@ describe('Credits & Attributions completeness', () => {
     expect(noticeText).toContain('pokémon');
     expect(noticeText).toContain('game freak');
     expect(noticeText).toContain('creatures');
+    expect(noticeText).toContain('legally obtained');
+    expect(noticeText).toContain('applicable law');
 
     for (const { code } of SUPPORTED_LANGS) {
       setLang(code);
@@ -254,6 +256,7 @@ describe('Credits & Attributions completeness', () => {
 
       expect(disclaimer.length).toBeGreaterThan(40);
       expect(disclaimer.toLowerCase()).toContain('pokémon');
+      expect(disclaimer.toLowerCase()).toContain('the pokémon company');
       expect(t('nav.credits').length).toBeGreaterThan(2);
       expect(t('credits.title').length).toBeGreaterThan(5);
     }

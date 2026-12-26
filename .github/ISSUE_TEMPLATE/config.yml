@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report accidentally exposed game data or security issue privately
+    url: https://github.com/wSedlacek/boundless-vol-2/security/advisories/new
+    about: Privately report an accidentally published ROM, CIA, extracted game binary, private patch, or credential. Do not post prohibited files in public issues.

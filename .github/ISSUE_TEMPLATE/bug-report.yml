@@ -1,0 +1,55 @@
+name: Bug report
+description: Report a gameplay, parity, build, or Strategy Guide problem.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue. Do **not** attach a ROM, CIA, extracted game data, private patch, or save file containing personal information.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected surface
+      options:
+        - Nintendo DS (Vol. I / Vol. II)
+        - New Nintendo 3DS (Vol. I / Vol. II)
+        - New Nintendo 3DS (Vol. III)
+        - Strategy Guide / Browser Patcher PWA
+        - Build / Tooling
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Release version or commit
+      placeholder: e.g. latest release, commit SHA, or Guide build date
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Include location, difficulty mode, emulator/hardware, and steps to trigger the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or logs
+      description: Drag in screenshots or text logs only. Do not upload a ROM, CIA, save, or extracted game files.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Content check
+      options:
+        - label: I have not attached a ROM, CIA, extracted game data, private patch, or save file containing personal information.
+          required: true

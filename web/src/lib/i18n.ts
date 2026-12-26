@@ -1037,11 +1037,11 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     ja: '完全オリジナル解説・実機ROM準拠スプライト・マップ・トレーナーデータ',
   },
   'footer.disclaimer': {
-    en: 'Unofficial, non-commercial fan project  -  not affiliated with, endorsed by, or sponsored by Pokémon, Nintendo, Game Freak, or Creatures Inc. All trademarks belong to their respective owners.',
-    fr: 'Projet fan non officiel et non commercial  -  non affilié, approuvé ou sponsorisé par Pokémon, Nintendo, Game Freak ou Creatures Inc. Toutes les marques appartiennent à leurs propriétaires respectifs.',
-    it: 'Progetto fan non ufficiale e non commerciale  -  non affiliato, approvato o sponsorizzato da Pokémon, Nintendo, Game Freak o Creatures Inc. Tutti i marchi appartengono ai rispettivi proprietari.',
-    es: 'Proyecto fan no oficial y sin fines de lucro  -  no afiliado, respaldado ni patrocinado por Pokémon, Nintendo, Game Freak ni Creatures Inc. Todas las marcas pertenecen a sus respectivos propietarios.',
-    ja: '非公式・非営利のファンプロジェクトです。Pokémon・任天堂・ゲームフリーク・クリーチャーズとは一切関係ありません。各商標はそれぞれの権利者に帰属します。',
+    en: 'Unofficial, non-commercial fan project  -  not affiliated with, endorsed by, or sponsored by Nintendo, Game Freak, Creatures Inc., or The Pokémon Company. Pokémon and all related trademarks belong to their respective owners.',
+    fr: 'Projet fan non officiel et non commercial  -  non affilié, approuvé ou sponsorisé par Nintendo, Game Freak, Creatures Inc. ou The Pokémon Company. Pokémon et toutes les marques associées appartiennent à leurs propriétaires respectifs.',
+    it: 'Progetto fan non ufficiale e non commerciale  -  non affiliato, approvato o sponsorizzato da Nintendo, Game Freak, Creatures Inc. o The Pokémon Company. Pokémon e tutti i relativi marchi appartengono ai rispettivi proprietari.',
+    es: 'Proyecto fan no oficial y sin fines de lucro  -  no afiliado, respaldado ni patrocinado por Nintendo, Game Freak, Creatures Inc. ni The Pokémon Company. Pokémon y todas las marcas relacionadas pertenecen a sus respectivos propietarios.',
+    ja: '非公式・非営利のファンプロジェクトです。任天堂・ゲームフリーク・クリーチャーズ・The Pokémon Company（株式会社ポケモン）とは一切関係ありません。Pokémonおよび各商標はそれぞれの権利者に帰属します。',
   },
   'credits.kicker': {
     en: 'Boundless Black 2 Vol. II · Open Attribution',

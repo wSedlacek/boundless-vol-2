@@ -39,6 +39,9 @@ jobs:
           version: '0.17.7'
           args: check
 
+      - name: Check repository content safety
+        run: python3 tools/content_safety.py
+
       - name: Check ARM sources, JSON and ROM-free NDS/Vol. II tests
         run: make ci-nds SHELL=/bin/bash PYTHON=python3 ARM_CC=clang
 
