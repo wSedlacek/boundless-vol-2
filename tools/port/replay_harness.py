@@ -61,7 +61,7 @@ CLIP_MAGIC = 0x56574250  # "PBWV"
 
 REPLAY_CONTROL_FILES = (
     'save.sav', 'start_era.txt', 'input-script.txt', 'shots.txt', 'capture.txt', 'clock.txt',
-    'remaster.txt', 'options.txt', 'settings.bin', 'telemetry.otel.jsonl',
+    'remaster.txt', 'options.txt', 'settings.bin', 'telemetry.otel.bin', 'telemetry.otel.jsonl',
     'telemetry_prev.otel.jsonl', 'capture.raw', 'capture.raw.trace.tsv', 'clip.raw',
     'testbed.txt', 'testbed_ready.json',
 )
@@ -704,12 +704,13 @@ def parse_otel_telemetry(otel_text: str) -> dict:
     return {k: v for k, v in parsed.items() if not k.startswith('_')}
 
 
-def evaluate_assertions(assertions: dict, otel_text: str, telemetry: dict, decoded_shots: list[dict]) -> list[str]:
+def evaluate_assertions(assertions: dict, otel_text: str | bytes, telemetry: dict, decoded_shots: list[dict]) -> list[str]:
     """Return list of human-readable failure messages (empty means PASS)."""
     failures: list[str] = []
     searchable = otel_tool.extract_searchable_log_text(otel_text)
+    raw_str = otel_text if isinstance(otel_text, str) else ''
     for needle in assertions.get('must_contain', []):
-        if needle not in searchable and needle not in otel_text:
+        if needle not in searchable and needle not in raw_str:
             failures.append(f'telemetry missing required text: {needle!r}')
     for needle in assertions.get('must_not_contain', []):
         if needle in searchable:
@@ -855,7 +856,7 @@ def run_script_scenario(
         keep=keep_sandbox,
     ) as sandbox:
         replay_dir = sandbox.replay_dir(profile_rel)
-        otel_path = replay_dir / 'telemetry.otel.jsonl'
+        otel_path = replay_dir / 'telemetry.otel.bin'
         # Normal SD logging favors hitches and scene changes. Sample every 2s for FPS medians.
         if 'min_display_fps_p50' in scenario.get('assert', {}):
             (replay_dir / 'otel-verbose').touch()
@@ -901,7 +902,7 @@ def run_script_scenario(
         except Exception as exc:
             error_msg = f'{type(exc).__name__}: {exc}'
         if otel_path.is_file():
-            shutil.copy2(otel_path, out_dir / 'telemetry.otel.jsonl')
+            shutil.copy2(otel_path, out_dir / 'telemetry.otel.bin')
         clip_raw_path = None
         src_clip = replay_dir / 'clip.raw'
         if src_clip.is_file():
@@ -927,13 +928,16 @@ def run_script_scenario(
             cols=int(scenario.get('cols', 4)),
         )
 
-    otel_text = (
-        (out_dir / 'telemetry.otel.jsonl').read_text(errors='ignore')
-        if (out_dir / 'telemetry.otel.jsonl').is_file()
-        else ''
-    )
-    telemetry = parse_otel_telemetry(otel_text)
-    failures = evaluate_assertions(scenario.get('assert', {}), otel_text, telemetry, decoded_shots)
+    otel_bin_path = out_dir / 'telemetry.otel.bin'
+    otel_jsonl_path = out_dir / 'telemetry.otel.jsonl'
+    if otel_bin_path.is_file():
+        otel_src: bytes | str = otel_bin_path.read_bytes()
+    elif otel_jsonl_path.is_file():
+        otel_src = otel_jsonl_path.read_text(errors='ignore')
+    else:
+        otel_src = ''
+    telemetry = parse_otel_telemetry(otel_src)
+    failures = evaluate_assertions(scenario.get('assert', {}), otel_src, telemetry, decoded_shots)
     if error_msg:
         failures.insert(0, error_msg)
 

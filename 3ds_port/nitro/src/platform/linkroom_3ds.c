@@ -38,9 +38,10 @@ const char *NitroPort_LinkRelayUrl(void);
 
 #define LR_THREAD_STACK     (48 * 1024)
 #define LR_THREAD_PRIO      0x32
-#define LR_POS_INTERVAL_NS  (50LL * 1000LL * 1000LL)  /* ~20 Hz while moving */
+#define LR_POS_RECONCILE_NS (200LL * 1000LL * 1000LL) /* 5 Hz steady-state reconciliation; transitions are immediate */
 #define LR_PING_INTERVAL_NS (20LL * 1000LL * 1000LL * 1000LL)
 #define LR_RECV_BUF_CAP     8192
+#define LR_TX_COALESCE_CAP  2048
 #define LR_OUT_QUEUE_CAP    8
 
 typedef struct LrDirectOut {
@@ -88,20 +89,34 @@ static NitroLinkRoomPeer sPeers[NITRO_LINKROOM_MAX_PEERS];
 static NitroLinkRoomLocalState sLocal;
 static uint8_t sLocalDirty;
 static uint8_t sLocalUrgent;
+static uint8_t sMetaDirty;
 static LrDirectOut sDirectOut[LR_OUT_QUEUE_CAP];
 static NitroLinkRoomDirectCb sDirectCb;
 static void *sDirectCtx;
 
-/* DS Local Wireless (WM) JSON tunnel rings guarded by sLock */
-#define LR_WM_TX_CAP 16
-#define LR_WM_RX_CAP 24
-#define LR_WM_MSG_MAX 1024
-static char sWmTxBuf[LR_WM_TX_CAP][LR_WM_MSG_MAX];
-static uint16_t sWmTxLen[LR_WM_TX_CAP];
-static uint8_t sWmTxHead, sWmTxCount;
-static char sWmRxBuf[LR_WM_RX_CAP][LR_WM_MSG_MAX];
-static uint16_t sWmRxLen[LR_WM_RX_CAP];
-static uint8_t sWmRxHead, sWmRxCount;
+/* Pure-binary TX ring (WM control, WM MP, IRC) & RX rings guarded by sLock */
+#define LR_BIN_TX_CAP   24
+#define LR_BIN_TX_MAX   528
+#define LR_WM_EV_RX_CAP 16
+#define LR_WM_MP_RX_CAP 16
+#define LR_WM_MP_MAX    512
+static uint8_t sBinTxBuf[LR_BIN_TX_CAP][LR_BIN_TX_MAX];
+static uint16_t sBinTxLen[LR_BIN_TX_CAP];
+static uint8_t sBinTxHead, sBinTxCount;
+
+static NitroLinkRoomWmEvent sWmEvRx[LR_WM_EV_RX_CAP];
+static uint8_t sWmEvRxHead, sWmEvRxCount;
+
+typedef struct LrWmMpRx {
+    uint8_t fromPeer;
+    uint8_t aid;
+    uint16_t port;
+    uint16_t seq;
+    uint16_t len;
+    uint8_t data[LR_WM_MP_MAX];
+} LrWmMpRx;
+static LrWmMpRx sWmMpRx[LR_WM_MP_RX_CAP];
+static uint8_t sWmMpRxHead, sWmMpRxCount;
 
 /* DS Infrared (lib/irc) binary frame RX ring guarded by sLock */
 #define LR_IRC_RX_CAP 16
@@ -585,31 +600,16 @@ static int lr_ws_upgrade_handshake(LrTransport *tr, const char *host, const char
     return -1;
 }
 
-/* ------------------------------------------- HTTP POST /api/rooms (Host) */
-
-static int lr_http_create_room(char outCode[NITRO_LINKROOM_CODE_MAX])
-{
-    char resp[512];
-    int status = 0;
-    if (NitroPort_RelayHttpJson("POST", "/api/rooms", NULL, resp, sizeof(resp), &status) != 0) {
-        return -1;
-    }
-    if (status < 200 || status >= 300) {
-        return -1;
-    }
-    return NitroLinkRoom_ParseRoomCreateJson(resp, strlen(resp), outCode);
-}
-
 /* ------------------------------------------- WebSocket Upgrade + Session */
 
-static int lr_send_ws_text(LrTransport *tr, const char *text, size_t len)
+static int lr_send_ws_binary(LrTransport *tr, const uint8_t *data, size_t len)
 {
-    uint8_t frame[1200];
+    uint8_t frame[640];
     uint8_t mask[4];
     size_t flen;
 
     lr_rand_bytes(mask, 4);
-    flen = NitroLinkRoom_BuildClientFrame(frame, sizeof(frame), 1u, (const uint8_t *)text, len, mask);
+    flen = NitroLinkRoom_BuildClientFrame(frame, sizeof(frame), 2u, data, len, mask);
     if (flen == 0) {
         return -1;
     }
@@ -631,14 +631,43 @@ static int lr_send_ws_control(LrTransport *tr, uint8_t opcode, const uint8_t *pl
     return lr_send_all(tr, frame, flen);
 }
 
+/* Appends a masked binary WS frame into the coalescing buffer; flushes early if full. */
+static int lr_batch_push_bin(LrTransport *tr, uint8_t *batch, size_t *ioLen, size_t cap,
+                             const uint8_t *payload, size_t plen)
+{
+    size_t need = (plen < 126u ? 6u : 8u) + plen;
+    uint8_t mask[4];
+    size_t flen;
+
+    if (need > cap) {
+        if (*ioLen > 0u) {
+            if (lr_send_all(tr, batch, *ioLen) != 0) return -1;
+            *ioLen = 0u;
+        }
+        return lr_send_ws_binary(tr, payload, plen);
+    }
+    if (*ioLen + need > cap) {
+        if (lr_send_all(tr, batch, *ioLen) != 0) return -1;
+        *ioLen = 0u;
+    }
+    lr_rand_bytes(mask, 4);
+    flen = NitroLinkRoom_BuildClientFrame(batch + *ioLen, cap - *ioLen, 2u, payload, plen, mask);
+    if (flen == 0u) return -1;
+    *ioLen += flen;
+    return 0;
+}
+
 static void lr_run_session(const NitroLinkRoomUrl *u, const char *code)
 {
     LrTransport tr;
     char roomPath[64];
     static uint8_t rxBuf[LR_RECV_BUF_CAP];
+    static uint8_t txBatch[LR_TX_COALESCE_CAP];
     size_t rxLen = 0;
     uint64_t lastPosNs = 0;
     uint64_t lastPingNs = 0;
+    int32_t lastSentY = 0;
+    int hasSentPos = 0;
 
     if (lr_transport_connect(&tr, u) != 0) {
         LightLock_Lock(&sLock);
@@ -656,18 +685,21 @@ static void lr_run_session(const NitroLinkRoomUrl *u, const char *code)
         return;
     }
 
-    /* Send initial join message */
+    /* Send initial pure-binary v2 JOIN frame */
     {
         NitroLinkRoomLocalState loc;
-        char msg[512];
-        size_t mlen;
+        uint8_t joinMsg[128];
+        size_t jlen;
         LightLock_Lock(&sLock);
         loc = sLocal;
         sLocalDirty = 0;
         sLocalUrgent = 0;
+        sMetaDirty = 0;
         LightLock_Unlock(&sLock);
-        mlen = NitroLinkRoom_FormatJoinJson(msg, sizeof(msg), &loc);
-        if (mlen == 0 || lr_send_ws_text(&tr, msg, mlen) != 0) {
+        lastSentY = loc.y;
+        hasSentPos = 1;
+        jlen = NitroLinkRoom_EncodeJoinBin(joinMsg, sizeof(joinMsg), &loc);
+        if (jlen == 0 || lr_send_ws_binary(&tr, joinMsg, jlen) != 0) {
             lr_transport_close(&tr);
             LightLock_Lock(&sLock);
             set_error_locked("Join send failed");
@@ -679,10 +711,11 @@ static void lr_run_session(const NitroLinkRoomUrl *u, const char *code)
     lastPingNs = now_ns();
     lastPosNs = now_ns();
 
-    /* Main active session loop */
+    /* Main active session loop: coalesces all outgoing frames into a single TLS record per tick. */
     while (!sQuit && !sSuspended) {
         uint64_t tNow = now_ns();
         int shouldLeave = 0;
+        size_t txLen = 0;
 
         /* Check for leave/re-join command */
         LightLock_Lock(&sLock);
@@ -691,36 +724,59 @@ static void lr_run_session(const NitroLinkRoomUrl *u, const char *code)
         }
         LightLock_Unlock(&sLock);
         if (shouldLeave) {
-            lr_send_ws_text(&tr, "{\"t\":\"leave\"}", 13);
+            static const uint8_t kLeave[2] = { NITRO_LR_BIN_MAGIC, NITRO_LR_BIN_LEAVE };
+            lr_send_ws_binary(&tr, kLeave, sizeof(kLeave));
             lr_send_ws_control(&tr, 8u, NULL, 0);
             break;
         }
 
-        /* Outgoing position updates (throttled ~85ms, urgent immediate) */
+        /* Outgoing metadata + 12..21 byte delta pose (immediate on transitions, 5 Hz steady-state) */
         {
             NitroLinkRoomLocalState loc;
+            int sendMeta = 0;
             int sendPos = 0;
+            int urgent = 0;
             LightLock_Lock(&sLock);
-            if (sState == NITRO_LINKROOM_JOINED && sLocal.valid &&
-                (sLocalUrgent || (sLocalDirty && (tNow - lastPosNs >= LR_POS_INTERVAL_NS)))) {
-                loc = sLocal;
-                sLocalDirty = 0;
-                sLocalUrgent = 0;
-                sendPos = 1;
+            if (sState == NITRO_LINKROOM_JOINED && sLocal.valid) {
+                if (sMetaDirty) {
+                    sendMeta = 1;
+                    sMetaDirty = 0;
+                }
+                if (sendMeta || sLocalUrgent ||
+                    (sLocalDirty && (tNow - lastPosNs >= LR_POS_RECONCILE_NS))) {
+                    loc = sLocal;
+                    urgent = (sLocalUrgent || sendMeta) ? 1 : 0;
+                    sLocalDirty = 0;
+                    sLocalUrgent = 0;
+                    sendPos = 1;
+                }
             }
             LightLock_Unlock(&sLock);
-            if (sendPos) {
-                char msg[512];
-                size_t mlen = NitroLinkRoom_FormatPosJson(msg, sizeof(msg), &loc);
-                if (mlen > 0 && lr_send_ws_text(&tr, msg, mlen) != 0) {
-                    break;
+            if (sendMeta) {
+                uint8_t metaMsg[16];
+                size_t mlen = NitroLinkRoom_EncodeMetaBin(metaMsg, sizeof(metaMsg), &loc);
+                if (mlen > 0 && lr_batch_push_bin(&tr, txBatch, &txLen, sizeof(txBatch), metaMsg, mlen) != 0) {
+                    goto session_done;
                 }
+            }
+            if (sendPos) {
+                uint8_t posMsg[NITRO_LR_BIN_POS_MAX_BYTES];
+                int includeY = (!hasSentPos || sendMeta || loc.y != lastSentY) ? 1 : 0;
+                int includeFolOff = (loc.hasFollower && loc.followerHasPose &&
+                                     (loc.followerJumpY != 0 || sendMeta)) ? 1 : 0;
+                size_t plen = NitroLinkRoom_EncodePosDeltaBin(posMsg, sizeof(posMsg), &loc,
+                                                              includeY, includeFolOff, urgent);
+                if (plen > 0 && lr_batch_push_bin(&tr, txBatch, &txLen, sizeof(txBatch), posMsg, plen) != 0) {
+                    goto session_done;
+                }
+                lastSentY = loc.y;
+                hasSentPos = 1;
                 lastPosNs = tNow;
             }
         }
 
-        /* Outgoing direct messages (Phases 2-4) */
-        {
+        /* Outgoing direct messages (binary framed) */
+        for (;;) {
             LrDirectOut dout;
             memset(&dout, 0, sizeof(dout));
             LightLock_Lock(&sLock);
@@ -732,45 +788,55 @@ static void lr_run_session(const NitroLinkRoomUrl *u, const char *code)
                 }
             }
             LightLock_Unlock(&sLock);
-            if (dout.used) {
-                char msg[768];
-                size_t mlen = NitroLinkRoom_FormatDirectJson(msg, sizeof(msg), dout.toPeer, dout.kind, dout.payload);
-                if (mlen > 0 && lr_send_ws_text(&tr, msg, mlen) != 0) {
-                    break;
+            if (!dout.used) break;
+            {
+                uint8_t dmsg[600];
+                size_t dlen = NitroLinkRoom_EncodeDirectBin(dmsg, sizeof(dmsg), dout.toPeer, dout.kind,
+                                                            (const uint8_t *)dout.payload, strlen(dout.payload));
+                if (dlen > 0 && lr_batch_push_bin(&tr, txBatch, &txLen, sizeof(txBatch), dmsg, dlen) != 0) {
+                    goto session_done;
                 }
             }
         }
 
-        /* Drain queued DS Wireless (WM) tunnel frames */
+        /* Drain queued binary frames (WM beacon/connect/ack/disconnect/MP & IRC) */
         for (;;) {
-            char wmMsg[LR_WM_MSG_MAX];
-            size_t wmLen = 0;
+            uint8_t binMsg[LR_BIN_TX_MAX];
+            size_t binLen = 0;
             LightLock_Lock(&sLock);
-            if (sWmTxCount > 0) {
-                wmLen = sWmTxLen[sWmTxHead];
-                if (wmLen > sizeof(wmMsg)) wmLen = sizeof(wmMsg);
-                memcpy(wmMsg, sWmTxBuf[sWmTxHead], wmLen);
-                sWmTxHead = (uint8_t)((sWmTxHead + 1u) % LR_WM_TX_CAP);
-                sWmTxCount--;
+            if (sBinTxCount > 0) {
+                binLen = sBinTxLen[sBinTxHead];
+                if (binLen > sizeof(binMsg)) binLen = sizeof(binMsg);
+                memcpy(binMsg, sBinTxBuf[sBinTxHead], binLen);
+                sBinTxHead = (uint8_t)((sBinTxHead + 1u) % LR_BIN_TX_CAP);
+                sBinTxCount--;
             }
             LightLock_Unlock(&sLock);
-            if (wmLen == 0) break;
-            if (lr_send_ws_text(&tr, wmMsg, wmLen) != 0) {
+            if (binLen == 0) break;
+            if (lr_batch_push_bin(&tr, txBatch, &txLen, sizeof(txBatch), binMsg, binLen) != 0) {
                 goto session_done;
             }
         }
 
         /* Keepalive ping */
         if (tNow - lastPingNs >= LR_PING_INTERVAL_NS) {
-            if (lr_send_ws_text(&tr, "{\"t\":\"ping\"}", 12) != 0) {
-                break;
+            static const uint8_t kPing[2] = { NITRO_LR_BIN_MAGIC, NITRO_LR_BIN_PING };
+            if (lr_batch_push_bin(&tr, txBatch, &txLen, sizeof(txBatch), kPing, sizeof(kPing)) != 0) {
+                goto session_done;
             }
             lastPingNs = tNow;
         }
 
-        /* Drain incoming bytes (keep 1 spare byte so pl[plen] can be bounded with '\0') */
+        /* Flush all coalesced outgoing WS frames in one single TLS 1.2 write */
+        if (txLen > 0u) {
+            if (lr_send_all(&tr, txBatch, txLen) != 0) {
+                break;
+            }
+        }
+
+        /* Drain incoming binary frames */
         {
-            int r = lr_recv_nb(&tr, rxBuf + rxLen, (sizeof(rxBuf) - 1u) - rxLen);
+            int r = lr_recv_nb(&tr, rxBuf + rxLen, sizeof(rxBuf) - rxLen);
             if (r < 0) {
                 break;
             }
@@ -792,56 +858,78 @@ static void lr_run_session(const NitroLinkRoomUrl *u, const char *code)
                         goto session_done;
                     } else if (op == 9u) {
                         lr_send_ws_control(&tr, 10u, pl, plen);
-                    } else if (op == 1u && pl != NULL && plen > 0) {
-                        char errBuf[48];
-                        NitroLinkRoomDirectCb cb;
-                        void *cbCtx;
-                        int res;
-                        uint8_t *plMut = (uint8_t *)pl;
-                        uint8_t savedByte = plMut[plen];
-                        plMut[plen] = '\0';
-                        errBuf[0] = '\0';
-                        LightLock_Lock(&sLock);
-                        cb = sDirectCb;
-                        cbCtx = sDirectCtx;
-                        res = NitroLinkRoom_ParseServerMessage((const char *)plMut, plen, sPeers,
-                                                               &sMyPeerId, sRoomCode, errBuf, NULL, NULL);
-                        if (res == 1) {
-                            sState = NITRO_LINKROOM_JOINED;
-                            sErrorMsg[0] = '\0';
-                            NitroPort_Log("[linkroom] Joined room %s as peer %u", sRoomCode, (unsigned)sMyPeerId);
-                        } else if (res < 0) {
-                            set_error_locked(errBuf[0] ? errBuf : "Room error");
-                        } else if (res == 0 && plen < LR_WM_MSG_MAX && strstr((const char *)plMut, "\"wm_") != NULL) {
-                            if (sWmRxCount < LR_WM_RX_CAP) {
-                                uint8_t idx = (uint8_t)((sWmRxHead + sWmRxCount) % LR_WM_RX_CAP);
-                                memcpy(sWmRxBuf[idx], plMut, plen);
-                                sWmRxBuf[idx][plen] = '\0';
-                                sWmRxLen[idx] = (uint16_t)plen;
-                                sWmRxCount++;
-                            }
-                        } else if (res == 0 && plen < LR_WM_MSG_MAX && strstr((const char *)plMut, "\"irc_frame\"") != NULL) {
-                            const char *k = strstr((const char *)plMut, "\"dataB64\":\"");
-                            if (k != NULL && sIrcRxCount < LR_IRC_RX_CAP) {
-                                const char *v = k + 11;
-                                const char *e = strchr(v, '"');
-                                if (e != NULL && e > v) {
-                                    uint8_t idx = (uint8_t)((sIrcRxHead + sIrcRxCount) % LR_IRC_RX_CAP);
-                                    size_t dlen = NitroOnline_B64Decode(v, (size_t)(e - v), sIrcRxBuf[idx], LR_IRC_FRAME_MAX);
-                                    if (dlen > 0) {
-                                        sIrcRxLen[idx] = (uint16_t)dlen;
-                                        sIrcRxCount++;
-                                    }
+                    } else if (op == 2u && pl != NULL && plen >= 2u && pl[0] == NITRO_LR_BIN_MAGIC) {
+                        uint8_t kind = pl[1];
+                        if (kind == NITRO_LR_BIN_WM_MP) {
+                            uint8_t fromPeer = 0, aid = 0;
+                            uint16_t port = 0, seq = 0;
+                            const uint8_t *mpData = NULL;
+                            size_t mpLen = 0;
+                            if (NitroLinkRoom_DecodeWmMpBin(pl, plen, &fromPeer, &aid, &port, &seq, &mpData, &mpLen) &&
+                                mpLen <= LR_WM_MP_MAX) {
+                                LightLock_Lock(&sLock);
+                                if (sWmMpRxCount < LR_WM_MP_RX_CAP) {
+                                    uint8_t idx = (uint8_t)((sWmMpRxHead + sWmMpRxCount) % LR_WM_MP_RX_CAP);
+                                    sWmMpRx[idx].fromPeer = fromPeer;
+                                    sWmMpRx[idx].aid = aid;
+                                    sWmMpRx[idx].port = port;
+                                    sWmMpRx[idx].seq = seq;
+                                    sWmMpRx[idx].len = (uint16_t)mpLen;
+                                    if (mpLen > 0) memcpy(sWmMpRx[idx].data, mpData, mpLen);
+                                    sWmMpRxCount++;
                                 }
+                                LightLock_Unlock(&sLock);
+                            }
+                        } else if (kind == NITRO_LR_BIN_IRC) {
+                            const uint8_t *ircData = NULL;
+                            size_t ircLen = 0;
+                            if (NitroLinkRoom_DecodeIrcBin(pl, plen, NULL, &ircData, &ircLen) &&
+                                ircLen > 0 && ircLen <= LR_IRC_FRAME_MAX) {
+                                LightLock_Lock(&sLock);
+                                if (sIrcRxCount < LR_IRC_RX_CAP) {
+                                    uint8_t idx = (uint8_t)((sIrcRxHead + sIrcRxCount) % LR_IRC_RX_CAP);
+                                    memcpy(sIrcRxBuf[idx], ircData, ircLen);
+                                    sIrcRxLen[idx] = (uint16_t)ircLen;
+                                    sIrcRxCount++;
+                                }
+                                LightLock_Unlock(&sLock);
+                            }
+                        } else if (kind == NITRO_LR_BIN_WM_BEACON || kind == NITRO_LR_BIN_WM_CONNECT ||
+                                   kind == NITRO_LR_BIN_WM_CONNECT_ACK || kind == NITRO_LR_BIN_WM_DISCONNECT) {
+                            NitroLinkRoomWmEvent ev;
+                            if (NitroLinkRoom_DecodeWmEventBin(pl, plen, &ev)) {
+                                LightLock_Lock(&sLock);
+                                if (sWmEvRxCount < LR_WM_EV_RX_CAP) {
+                                    uint8_t idx = (uint8_t)((sWmEvRxHead + sWmEvRxCount) % LR_WM_EV_RX_CAP);
+                                    sWmEvRx[idx] = ev;
+                                    sWmEvRxCount++;
+                                }
+                                LightLock_Unlock(&sLock);
+                            }
+                        } else {
+                            char errBuf[48];
+                            NitroLinkRoomDirectCb cb;
+                            void *cbCtx;
+                            int res;
+                            errBuf[0] = '\0';
+                            LightLock_Lock(&sLock);
+                            cb = sDirectCb;
+                            cbCtx = sDirectCtx;
+                            res = NitroLinkRoom_DecodeServerFrame(pl, plen, sPeers, &sMyPeerId, sRoomCode,
+                                                                  errBuf, NULL, NULL);
+                            if (res == 1) {
+                                sState = NITRO_LINKROOM_JOINED;
+                                sErrorMsg[0] = '\0';
+                                NitroPort_Log("[linkroom] Joined v2 room %s as peer %u", sRoomCode, (unsigned)sMyPeerId);
+                            } else if (res < 0) {
+                                set_error_locked(errBuf[0] ? errBuf : "Room error");
+                            }
+                            LightLock_Unlock(&sLock);
+                            if (res == 3 && cb != NULL) {
+                                NitroLinkRoomPeer dummy[NITRO_LINKROOM_MAX_PEERS];
+                                NitroLinkRoom_DecodeServerFrame(pl, plen, dummy, NULL, NULL, NULL, cb, cbCtx);
                             }
                         }
-                        LightLock_Unlock(&sLock);
-                        if (res == 3 && cb != NULL) {
-                            NitroLinkRoomPeer dummy[NITRO_LINKROOM_MAX_PEERS];
-                            NitroLinkRoom_ParseServerMessage((const char *)plMut, plen, dummy,
-                                                             NULL, NULL, NULL, cb, cbCtx);
-                        }
-                        plMut[plen] = savedByte;
                     }
                     rxLen -= consumed;
                     if (rxLen > 0) {
@@ -859,8 +947,10 @@ session_done:
     LightLock_Lock(&sLock);
     memset(sPeers, 0, sizeof(sPeers));
     sMyPeerId = 0;
-    sWmTxHead = sWmTxCount = 0;
-    sWmRxHead = sWmRxCount = 0;
+    sMetaDirty = 0;
+    sBinTxHead = sBinTxCount = 0;
+    sWmEvRxHead = sWmEvRxCount = 0;
+    sWmMpRxHead = sWmMpRxCount = 0;
     sIrcRxHead = sIrcRxCount = 0;
     if (sPendingCmd == LR_CMD_LEAVE || sState == NITRO_LINKROOM_JOINED) {
         sState = NITRO_LINKROOM_OFF;
@@ -924,24 +1014,21 @@ static void lr_thread_main(void *arg)
                 continue;
             }
 
+            /* 1-RTT host: connect directly to WS /room/NEW (edge allocates code before DO upgrade). */
             if (cmd == LR_CMD_HOST) {
+                snprintf(code, sizeof(code), "NEW");
                 LightLock_Lock(&sLock);
                 sState = NITRO_LINKROOM_HOSTING;
+                sRoomCode[0] = '\0';
                 sErrorMsg[0] = '\0';
                 LightLock_Unlock(&sLock);
-                if (lr_http_create_room(code) != 0) {
-                    LightLock_Lock(&sLock);
-                    set_error_locked("Host request failed");
-                    LightLock_Unlock(&sLock);
-                    continue;
-                }
+            } else {
+                LightLock_Lock(&sLock);
+                sState = NITRO_LINKROOM_CONNECTING;
+                snprintf(sRoomCode, sizeof(sRoomCode), "%s", code);
+                sErrorMsg[0] = '\0';
+                LightLock_Unlock(&sLock);
             }
-
-            LightLock_Lock(&sLock);
-            sState = NITRO_LINKROOM_CONNECTING;
-            snprintf(sRoomCode, sizeof(sRoomCode), "%s", code);
-            sErrorMsg[0] = '\0';
-            LightLock_Unlock(&sLock);
 
             lr_run_session(&u, code);
         }
@@ -1050,24 +1137,30 @@ void NitroPort_LinkRoomSetDirectHandler(NitroLinkRoomDirectCb cb, void *ctx)
 
 void NitroPort_LinkRoomUpdateLocal(const NitroLinkRoomLocalState *st)
 {
+    int metaChanged = 0;
     int urgent = 0;
     if (st == NULL) return;
     ensure_lock();
     LightLock_Lock(&sLock);
     if (!sLocal.valid || sLocal.zoneId != st->zoneId || sLocal.modelId != st->modelId ||
         sLocal.hasFollower != st->hasFollower || sLocal.followerSpecies != st->followerSpecies ||
-        (sLocal.drawStatus != 0 && st->drawStatus == 0) ||
+        sLocal.followerForm != st->followerForm || sLocal.followerShiny != st->followerShiny) {
+        metaChanged = 1;
+        urgent = 1;
+    }
+    if (urgent || sLocal.dir != st->dir || sLocal.drawStatus != st->drawStatus ||
+        sLocal.y != st->y || sLocal.followerJumpY != st->followerJumpY ||
         (sLocal.followerMoving != 0 && st->followerMoving == 0)) {
         urgent = 1;
     }
-    if (urgent || sLocal.x != st->x || sLocal.y != st->y || sLocal.z != st->z ||
-        sLocal.dir != st->dir || sLocal.drawStatus != st->drawStatus ||
+    if (urgent || sLocal.x != st->x || sLocal.z != st->z ||
         sLocal.followerHasPose != st->followerHasPose ||
         sLocal.followerX != st->followerX || sLocal.followerY != st->followerY ||
         sLocal.followerZ != st->followerZ || sLocal.followerDir != st->followerDir ||
-        sLocal.followerMoving != st->followerMoving || sLocal.followerJumpY != st->followerJumpY) {
+        sLocal.followerMoving != st->followerMoving) {
         sLocal = *st;
         sLocalDirty = 1;
+        if (metaChanged) sMetaDirty = 1;
         if (urgent) sLocalUrgent = 1;
     }
     LightLock_Unlock(&sLock);
@@ -1188,17 +1281,16 @@ int NitroPort_LinkRoomIsJoined(uint8_t *outPeerId)
     return joined;
 }
 
-int NitroPort_LinkRoomSendWmJson(const char *json, size_t len)
+static int lr_queue_bin_tx(const uint8_t *frame, size_t len)
 {
     int ok = -1;
-    if (json == NULL || len == 0 || len >= LR_WM_MSG_MAX || !sLockInit) return -1;
+    if (frame == NULL || len == 0 || len > LR_BIN_TX_MAX || !sLockInit) return -1;
     LightLock_Lock(&sLock);
-    if (sState == NITRO_LINKROOM_JOINED && sWmTxCount < LR_WM_TX_CAP) {
-        uint8_t idx = (uint8_t)((sWmTxHead + sWmTxCount) % LR_WM_TX_CAP);
-        memcpy(sWmTxBuf[idx], json, len);
-        sWmTxBuf[idx][len] = '\0';
-        sWmTxLen[idx] = (uint16_t)len;
-        sWmTxCount++;
+    if (sState == NITRO_LINKROOM_JOINED && sBinTxCount < LR_BIN_TX_CAP) {
+        uint8_t idx = (uint8_t)((sBinTxHead + sBinTxCount) % LR_BIN_TX_CAP);
+        memcpy(sBinTxBuf[idx], frame, len);
+        sBinTxLen[idx] = (uint16_t)len;
+        sBinTxCount++;
         ok = 0;
     }
     LightLock_Unlock(&sLock);
@@ -1206,18 +1298,80 @@ int NitroPort_LinkRoomSendWmJson(const char *json, size_t len)
     return ok;
 }
 
-size_t NitroPort_LinkRoomPopWmJson(char *outBuf, size_t outCap)
+int NitroPort_LinkRoomSendWmBeacon(const uint8_t mac[6], uint32_t ggid, uint16_t tgid,
+                                   uint16_t pSize, uint16_t cSize, uint8_t entry,
+                                   const uint8_t *info, size_t infoLen)
+{
+    uint8_t buf[160];
+    size_t n = NitroLinkRoom_EncodeWmBeaconBin(buf, sizeof(buf), mac, ggid, tgid, pSize, cSize, entry, info, infoLen);
+    return n > 0 ? lr_queue_bin_tx(buf, n) : -1;
+}
+
+int NitroPort_LinkRoomSendWmConnect(uint8_t toPeer, const uint8_t mac[6],
+                                    const uint8_t *ssid, size_t ssidLen)
+{
+    uint8_t buf[64];
+    size_t n = NitroLinkRoom_EncodeWmConnectBin(buf, sizeof(buf), toPeer, mac, ssid, ssidLen);
+    return n > 0 ? lr_queue_bin_tx(buf, n) : -1;
+}
+
+int NitroPort_LinkRoomSendWmConnectAck(uint8_t toPeer, uint8_t aid, uint8_t ok,
+                                       uint16_t pSize, uint16_t cSize)
+{
+    uint8_t buf[16];
+    size_t n = NitroLinkRoom_EncodeWmConnectAckBin(buf, sizeof(buf), toPeer, aid, ok, pSize, cSize);
+    return n > 0 ? lr_queue_bin_tx(buf, n) : -1;
+}
+
+int NitroPort_LinkRoomSendWmDisconnect(uint8_t toPeer, uint8_t aid)
+{
+    uint8_t buf[8];
+    size_t n = NitroLinkRoom_EncodeWmDisconnectBin(buf, sizeof(buf), toPeer, aid);
+    return n > 0 ? lr_queue_bin_tx(buf, n) : -1;
+}
+
+int NitroPort_LinkRoomPopWmEvent(NitroLinkRoomWmEvent *out)
+{
+    int got = 0;
+    if (out == NULL || !sLockInit) return 0;
+    LightLock_Lock(&sLock);
+    if (sWmEvRxCount > 0) {
+        *out = sWmEvRx[sWmEvRxHead];
+        sWmEvRxHead = (uint8_t)((sWmEvRxHead + 1u) % LR_WM_EV_RX_CAP);
+        sWmEvRxCount--;
+        got = 1;
+    }
+    LightLock_Unlock(&sLock);
+    return got;
+}
+
+int NitroPort_LinkRoomSendWmMp(uint8_t toPeer, uint8_t aid, uint16_t port, uint16_t seq,
+                               const uint8_t *data, size_t len)
+{
+    uint8_t buf[LR_BIN_TX_MAX];
+    size_t n;
+    if (data == NULL || len == 0 || len > LR_WM_MP_MAX) return -1;
+    n = NitroLinkRoom_EncodeWmMpBin(buf, sizeof(buf), toPeer, aid, port, seq, data, len);
+    return n > 0 ? lr_queue_bin_tx(buf, n) : -1;
+}
+
+size_t NitroPort_LinkRoomPopWmMp(uint8_t *outFromPeer, uint8_t *outAid, uint16_t *outPort, uint16_t *outSeq,
+                                 uint8_t *outBuf, size_t outCap)
 {
     size_t n = 0;
     if (outBuf == NULL || outCap == 0 || !sLockInit) return 0;
     LightLock_Lock(&sLock);
-    if (sWmRxCount > 0) {
-        n = sWmRxLen[sWmRxHead];
-        if (n >= outCap) n = outCap - 1u;
-        memcpy(outBuf, sWmRxBuf[sWmRxHead], n);
-        outBuf[n] = '\0';
-        sWmRxHead = (uint8_t)((sWmRxHead + 1u) % LR_WM_RX_CAP);
-        sWmRxCount--;
+    if (sWmMpRxCount > 0) {
+        const LrWmMpRx *m = &sWmMpRx[sWmMpRxHead];
+        n = m->len;
+        if (n > outCap) n = outCap;
+        if (outFromPeer != NULL) *outFromPeer = m->fromPeer;
+        if (outAid != NULL) *outAid = m->aid;
+        if (outPort != NULL) *outPort = m->port;
+        if (outSeq != NULL) *outSeq = m->seq;
+        if (n > 0) memcpy(outBuf, m->data, n);
+        sWmMpRxHead = (uint8_t)((sWmMpRxHead + 1u) % LR_WM_MP_RX_CAP);
+        sWmMpRxCount--;
     }
     LightLock_Unlock(&sLock);
     return n;
@@ -1481,14 +1635,11 @@ int NitroPort_RelayHttpJson(const char *method, const char *pathAndQuery,
 
 int NitroPort_LinkRoomSendIrcFrame(const uint8_t *data, size_t len)
 {
-    char b64[300];
-    char json[360];
-    int n;
+    uint8_t buf[LR_IRC_FRAME_MAX + 8u];
+    size_t n;
     if (data == NULL || len == 0 || len > LR_IRC_FRAME_MAX) return -1;
-    if (NitroOnline_B64Encode(data, len, b64, sizeof(b64)) == 0) return -1;
-    n = snprintf(json, sizeof(json), "{\"t\":\"irc_frame\",\"to\":0,\"dataB64\":\"%s\"}", b64);
-    if (n <= 0 || (size_t)n >= sizeof(json)) return -1;
-    return NitroPort_LinkRoomSendWmJson(json, (size_t)n);
+    n = NitroLinkRoom_EncodeIrcBin(buf, sizeof(buf), 0u, data, len);
+    return n > 0 ? lr_queue_bin_tx(buf, n) : -1;
 }
 
 size_t NitroPort_LinkRoomPopIrcFrame(uint8_t *outBuf, size_t outCap)
@@ -1560,16 +1711,16 @@ NitroCloudWs *NitroPort_CloudWsOpen(const char *pathAndQuery)
     return ws;
 }
 
-int NitroPort_CloudWsSendText(NitroCloudWs *ws, const char *text, size_t len)
+static int cloud_ws_send_frame(NitroCloudWs *ws, uint8_t opcode, const uint8_t *data, size_t len)
 {
     uint8_t mask[4];
     uint8_t chunk[4096];
     size_t hlen = 0;
     size_t off = 0;
 
-    if (ws == NULL || !ws->alive || text == NULL) return -1;
+    if (ws == NULL || !ws->alive || (data == NULL && len > 0u)) return -1;
     lr_rand_bytes(mask, 4);
-    chunk[hlen++] = 0x81u; /* FIN + text */
+    chunk[hlen++] = (uint8_t)(0x80u | (opcode & 0x0Fu));
     if (len < 126u) {
         chunk[hlen++] = (uint8_t)(0x80u | len);
     } else if (len <= 0xFFFFu) {
@@ -1592,7 +1743,7 @@ int NitroPort_CloudWsSendText(NitroCloudWs *ws, const char *text, size_t len)
         size_t first = len < (sizeof(chunk) - hlen) ? len : (sizeof(chunk) - hlen);
         size_t i;
         for (i = 0; i < first; i++) {
-            chunk[hlen + i] = (uint8_t)text[i] ^ mask[i & 3u];
+            chunk[hlen + i] = data[i] ^ mask[i & 3u];
         }
         if (lr_send_all(&ws->tr, chunk, hlen + first) != 0) {
             ws->alive = 0;
@@ -1605,7 +1756,7 @@ int NitroPort_CloudWsSendText(NitroCloudWs *ws, const char *text, size_t len)
         size_t i;
         if (n > sizeof(chunk)) n = sizeof(chunk);
         for (i = 0; i < n; i++) {
-            chunk[i] = (uint8_t)text[off + i] ^ mask[(off + i) & 3u];
+            chunk[i] = data[off + i] ^ mask[(off + i) & 3u];
         }
         if (lr_send_all(&ws->tr, chunk, n) != 0) {
             ws->alive = 0;
@@ -1614,6 +1765,16 @@ int NitroPort_CloudWsSendText(NitroCloudWs *ws, const char *text, size_t len)
         off += n;
     }
     return 0;
+}
+
+int NitroPort_CloudWsSendText(NitroCloudWs *ws, const char *text, size_t len)
+{
+    return cloud_ws_send_frame(ws, 0x1u, (const uint8_t *)text, len);
+}
+
+int NitroPort_CloudWsSendBinary(NitroCloudWs *ws, const uint8_t *data, size_t len)
+{
+    return cloud_ws_send_frame(ws, 0x2u, data, len);
 }
 
 int NitroPort_CloudWsSendPing(NitroCloudWs *ws)
@@ -1626,7 +1787,7 @@ int NitroPort_CloudWsSendPing(NitroCloudWs *ws)
     return 0;
 }
 
-int NitroPort_CloudWsRecvText(NitroCloudWs *ws, char *outBuf, size_t outCap, size_t *outLen)
+static int cloud_ws_recv_frame(NitroCloudWs *ws, uint8_t wantOp, uint8_t *outBuf, size_t outCap, size_t *outLen, int nulTerm)
 {
     int r;
     if (outLen != NULL) *outLen = 0;
@@ -1660,11 +1821,12 @@ int NitroPort_CloudWsRecvText(NitroCloudWs *ws, char *outBuf, size_t outCap, siz
             ws->rxLen -= consumed;
             if (ws->rxLen > 0) memmove(ws->rxBuf, ws->rxBuf + consumed, ws->rxLen);
             continue;
-        } else if (op == 0x1u) {
-            size_t copy = (outCap > 0 && plen < (outCap - 1u)) ? plen : (outCap > 0 ? (outCap - 1u) : 0u);
+        } else if (op == wantOp) {
+            size_t maxCopy = (nulTerm && outCap > 0) ? (outCap - 1u) : outCap;
+            size_t copy = plen < maxCopy ? plen : maxCopy;
             if (outBuf != NULL && outCap > 0) {
                 if (copy > 0 && pl != NULL) memcpy(outBuf, pl, copy);
-                outBuf[copy] = '\0';
+                if (nulTerm) outBuf[copy] = '\0';
             }
             if (outLen != NULL) *outLen = copy;
             ws->rxLen -= consumed;
@@ -1675,6 +1837,16 @@ int NitroPort_CloudWsRecvText(NitroCloudWs *ws, char *outBuf, size_t outCap, siz
         if (ws->rxLen > 0) memmove(ws->rxBuf, ws->rxBuf + consumed, ws->rxLen);
     }
     return 0;
+}
+
+int NitroPort_CloudWsRecvText(NitroCloudWs *ws, char *outBuf, size_t outCap, size_t *outLen)
+{
+    return cloud_ws_recv_frame(ws, 0x1u, (uint8_t *)outBuf, outCap, outLen, 1);
+}
+
+int NitroPort_CloudWsRecvBinary(NitroCloudWs *ws, uint8_t *outBuf, size_t outCap, size_t *outLen)
+{
+    return cloud_ws_recv_frame(ws, 0x2u, outBuf, outCap, outLen, 0);
 }
 
 void NitroPort_CloudWsClose(NitroCloudWs *ws)
@@ -1724,10 +1896,10 @@ static void dwc_ensure_lock(void)
 static void dwc_cloud_thread(void *arg)
 {
     char path[96];
-    char msg[2400];
-    static char b64[2100];
+    uint8_t binBuf[LR_DWC_PKT_MAX + 16u];
     NitroCloudWs *ws;
     uint64_t lastPingNs;
+    size_t jlen;
     (void)arg;
 
     snprintf(path, sizeof(path), "/dwc/%s", sDwcBucket[0] ? sDwcBucket : "default");
@@ -1739,10 +1911,8 @@ static void dwc_cloud_thread(void *arg)
         sDwcRun = 0;
         return;
     }
-    snprintf(msg, sizeof(msg),
-             "{\"t\":\"dwc_join\",\"game\":\"%s\",\"mode\":\"cloud\",\"name\":\"%s\",\"pid\":%ld}",
-             sDwcGame, sDwcName, (long)sDwcLocalPid);
-    if (NitroPort_CloudWsSendText(ws, msg, strlen(msg)) != 0) {
+    jlen = NitroLinkRoom_EncodeDwcJoinBin(binBuf, sizeof(binBuf), sDwcLocalPid, sDwcGame, sDwcName);
+    if (jlen == 0 || NitroPort_CloudWsSendBinary(ws, binBuf, jlen) != 0) {
         NitroPort_CloudWsClose(ws);
         LightLock_Lock(&sDwcLock);
         sDwcMatched = -1;
@@ -1757,6 +1927,7 @@ static void dwc_cloud_thread(void *arg)
         for (;;) {
             DwcCloudPkt out;
             int hasOut = 0;
+            size_t plen;
             LightLock_Lock(&sDwcLock);
             if (sDwcTxCount > 0) {
                 out = sDwcTx[sDwcTxHead];
@@ -1766,14 +1937,10 @@ static void dwc_cloud_thread(void *arg)
             }
             LightLock_Unlock(&sDwcLock);
             if (!hasOut) break;
-            if (NitroOnline_B64Encode(out.data, out.len, b64, sizeof(b64)) > 0) {
-                int n = snprintf(msg, sizeof(msg),
-                                 "{\"t\":\"dwc_pkt\",\"toAid\":%u,\"reliable\":%s,\"dataB64\":\"%s\"}",
-                                 (unsigned)out.aid, out.reliable ? "true" : "false", b64);
-                if (n > 0 && (size_t)n < sizeof(msg)) {
-                    if (NitroPort_CloudWsSendText(ws, msg, (size_t)n) != 0) goto dwc_done;
-                    sentAny = 1;
-                }
+            plen = NitroLinkRoom_EncodeDwcPktBin(binBuf, sizeof(binBuf), out.aid, out.reliable, out.data, out.len);
+            if (plen > 0) {
+                if (NitroPort_CloudWsSendBinary(ws, binBuf, plen) != 0) goto dwc_done;
+                sentAny = 1;
             }
         }
 
@@ -1784,49 +1951,44 @@ static void dwc_cloud_thread(void *arg)
 
         {
             size_t rlen = 0;
-            int rr = NitroPort_CloudWsRecvText(ws, msg, sizeof(msg), &rlen);
+            int rr = NitroPort_CloudWsRecvBinary(ws, binBuf, sizeof(binBuf), &rlen);
             if (rr < 0) goto dwc_done;
-            if (rr > 0 && rlen > 0) {
-                if (strstr(msg, "\"dwc_matched\"") != NULL) {
-                    const char *p;
+            if (rr > 0 && rlen >= 2u && binBuf[0] == NITRO_LR_BIN_MAGIC) {
+                uint8_t kind = binBuf[1];
+                if (kind == NITRO_LR_BIN_DWC_MATCHED) {
                     uint8_t sa = 0, pa = 1;
                     int srv = 0;
                     int32_t ppid = 0;
-                    if ((p = strstr(msg, "\"selfAid\":")) != NULL) sa = (uint8_t)atoi(p + 10);
-                    if ((p = strstr(msg, "\"peerAid\":")) != NULL) pa = (uint8_t)atoi(p + 10);
-                    if ((p = strstr(msg, "\"isServer\":true")) != NULL) srv = 1;
-                    if ((p = strstr(msg, "\"peerPid\":")) != NULL) ppid = (int32_t)strtol(p + 10, NULL, 10);
-                    LightLock_Lock(&sDwcLock);
-                    sDwcSelfAid = sa;
-                    sDwcPeerAid = pa;
-                    sDwcIsServer = srv;
-                    sDwcPeerPid = ppid;
-                    sDwcMatched = 1;
-                    LightLock_Unlock(&sDwcLock);
-                } else if (strstr(msg, "\"dwc_peer_left\"") != NULL) {
+                    if (NitroLinkRoom_DecodeDwcMatchedBin(binBuf, rlen, &sa, &pa, &srv, &ppid)) {
+                        LightLock_Lock(&sDwcLock);
+                        sDwcSelfAid = sa;
+                        sDwcPeerAid = pa;
+                        sDwcIsServer = srv;
+                        sDwcPeerPid = ppid;
+                        sDwcMatched = 1;
+                        LightLock_Unlock(&sDwcLock);
+                    }
+                } else if (kind == NITRO_LR_BIN_DWC_PEER_LEFT) {
                     LightLock_Lock(&sDwcLock);
                     sDwcMatched = -1;
                     LightLock_Unlock(&sDwcLock);
                     goto dwc_done;
-                } else if (strstr(msg, "\"dwc_pkt\"") != NULL) {
-                    const char *fa = strstr(msg, "\"fromAid\":");
-                    const char *dk = strstr(msg, "\"dataB64\":\"");
-                    if (dk != NULL) {
-                        const char *v = dk + 11;
-                        const char *e = strchr(v, '"');
-                        if (e != NULL && e > v) {
-                            LightLock_Lock(&sDwcLock);
-                            if (sDwcRxCount < LR_DWC_PKT_CAP) {
-                                uint8_t idx = (uint8_t)((sDwcRxHead + sDwcRxCount) % LR_DWC_PKT_CAP);
-                                size_t dn = NitroOnline_B64Decode(v, (size_t)(e - v), sDwcRx[idx].data, LR_DWC_PKT_MAX);
-                                if (dn > 0) {
-                                    sDwcRx[idx].aid = fa != NULL ? (uint8_t)atoi(fa + 10) : 0;
-                                    sDwcRx[idx].len = (uint16_t)dn;
-                                    sDwcRxCount++;
-                                }
-                            }
-                            LightLock_Unlock(&sDwcLock);
+                } else if (kind == NITRO_LR_BIN_DWC_PKT) {
+                    uint8_t fromAid = 0, rel = 1;
+                    const uint8_t *pl = NULL;
+                    size_t plen = 0;
+                    if (NitroLinkRoom_DecodeDwcPktBin(binBuf, rlen, &fromAid, &rel, &pl, &plen) &&
+                        plen > 0 && plen <= LR_DWC_PKT_MAX) {
+                        (void)rel;
+                        LightLock_Lock(&sDwcLock);
+                        if (sDwcRxCount < LR_DWC_PKT_CAP) {
+                            uint8_t idx = (uint8_t)((sDwcRxHead + sDwcRxCount) % LR_DWC_PKT_CAP);
+                            sDwcRx[idx].aid = fromAid;
+                            sDwcRx[idx].len = (uint16_t)plen;
+                            memcpy(sDwcRx[idx].data, pl, plen);
+                            sDwcRxCount++;
                         }
+                        LightLock_Unlock(&sDwcLock);
                     }
                 }
             } else if (!sentAny) {

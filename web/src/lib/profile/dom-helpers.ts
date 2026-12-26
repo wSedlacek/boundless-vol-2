@@ -369,7 +369,7 @@ export interface UnovaLiveSyncController {
   lsHttpBase: () => string;
   lsWsUrl: (rawOverride?: string | null) => string;
   lsFlushBurst: () => void;
-  lsHandleMessage: (ev: { data: string }) => void;
+  lsHandleMessage: (ev: { data: string | ArrayBuffer }) => void;
   lsConnect: (hostOverride?: string | null) => void;
   lsPassiveAutoDiscover: () => Promise<void>;
   lsParseQrPayload: (raw: string) => string;
@@ -864,6 +864,41 @@ export function __loadJsQr(): Promise<void> {
 }
 
 export { popcount } from './campaign-badges';
+
+export function parseBitmapBytes(
+  bytes: Uint8Array | null | undefined,
+  startId: number,
+  maxBits: number,
+): Array<number> {
+  const out: Array<number> = [];
+  if (!bytes) {
+    return out;
+  }
+  const len = Math.min(bytes.byteLength, Math.ceil(maxBits / 8));
+  for (let bi = 0; bi < len; bi++) {
+    const byte = bytes[bi] ?? 0;
+    if (!byte) {
+      continue;
+    }
+    for (let b = 0; b < 8; b++) {
+      if (byte & (1 << b)) {
+        const id = startId + bi * 8 + b;
+        if (id <= startId + maxBits) {
+          out.push(id);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+export function parseBitmap(
+  src: string | Uint8Array | null | undefined,
+  startId: number,
+  maxBits: number,
+): Array<number> {
+  return ArrayBuffer.isView(src) ? parseBitmapBytes(src, startId, maxBits) : parseHexBitmap(src, startId, maxBits);
+}
 
 export function parseHexBitmap(hex: string | null | undefined, startId: number, maxBits: number): Array<number> {
   const out: Array<number> = [];

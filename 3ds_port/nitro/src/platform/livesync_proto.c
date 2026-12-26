@@ -530,202 +530,111 @@ int NitroLiveSync_MdnsCheckConflict(const uint8_t *pkt, size_t len, const char *
     return 0;
 }
 
-/* ----------------------------------------------------- Streaming JSON API */
+/* --------------------------------------------- Streaming Binary v4 (B2L) */
 
-typedef struct JsonOut {
+typedef struct BinStream {
     NitroLiveSyncWriteFn write;
     void *ctx;
+    uint8_t buf[256];
+    size_t used;
     int err;
-} JsonOut;
+} BinStream;
 
-static void j_raw(JsonOut *j, const char *s, size_t len)
+static void bs_flush(BinStream *b)
 {
-    if (j->err != 0 || len == 0) {
+    if (b->err != 0 || b->used == 0) {
         return;
     }
-    if (j->write(j->ctx, s, len) != 0) {
-        j->err = -1;
+    if (b->write(b->ctx, (const char *)b->buf, b->used) != 0) {
+        b->err = -1;
     }
+    b->used = 0;
 }
 
-static void j_lit(JsonOut *j, const char *s)
+static void bs_bytes(BinStream *b, const void *src, size_t len)
 {
-    j_raw(j, s, strlen(s));
-}
-
-static void j_fmt(JsonOut *j, const char *fmt, ...)
-{
-    char buf[384];
-    va_list ap;
-    int n;
-
-    if (j->err != 0) {
+    const uint8_t *p = (const uint8_t *)src;
+    if (b->err != 0 || len == 0) {
         return;
     }
-    va_start(ap, fmt);
-    n = vsnprintf(buf, sizeof(buf), fmt, ap);
-    va_end(ap);
-    if (n > 0) {
-        size_t len = (size_t)n < sizeof(buf) ? (size_t)n : sizeof(buf) - 1;
-        j_raw(j, buf, len);
-    }
-}
-
-static void j_str(JsonOut *j, const char *s)
-{
-    const char *p = s != NULL ? s : "";
-
-    j_raw(j, "\"", 1);
-    while (*p != '\0' && j->err == 0) {
-        unsigned char c = (unsigned char)*p++;
-
-        if (c == '"' || c == '\\') {
-            char esc[2] = { '\\', (char)c };
-            j_raw(j, esc, 2);
-        } else if (c == '\n') {
-            j_raw(j, "\\n", 2);
-        } else if (c == '\r') {
-            j_raw(j, "\\r", 2);
-        } else if (c == '\t') {
-            j_raw(j, "\\t", 2);
-        } else if (c < 0x20u) {
-            j_fmt(j, "\\u%04x", (unsigned)c);
-        } else {
-            j_raw(j, (const char *)&c, 1);
+    if (len >= sizeof(b->buf)) {
+        bs_flush(b);
+        if (b->err == 0 && b->write(b->ctx, (const char *)p, len) != 0) {
+            b->err = -1;
         }
+        return;
     }
-    j_raw(j, "\"", 1);
+    if (b->used + len > sizeof(b->buf)) {
+        bs_flush(b);
+        if (b->err != 0) return;
+    }
+    memcpy(b->buf + b->used, p, len);
+    b->used += len;
 }
 
-static void j_hex(JsonOut *j, const uint8_t *data, size_t len)
+static void bs_u8(BinStream *b, uint8_t v) { bs_bytes(b, &v, 1); }
+static void bs_i8(BinStream *b, int8_t v)  { bs_u8(b, (uint8_t)v); }
+
+static void bs_u16(BinStream *b, uint16_t v)
 {
-    static const char kHex[] = "0123456789abcdef";
-    char chunk[128];
-    size_t i = 0;
-
-    j_raw(j, "\"", 1);
-    while (i < len && j->err == 0) {
-        size_t o = 0;
-
-        while (i < len && o + 2 <= sizeof(chunk)) {
-            uint8_t b = data[i++];
-            chunk[o++] = kHex[b >> 4];
-            chunk[o++] = kHex[b & 0x0Fu];
-        }
-        j_raw(j, chunk, o);
-    }
-    j_raw(j, "\"", 1);
+    uint8_t t[2];
+    t[0] = (uint8_t)(v & 0xFFu);
+    t[1] = (uint8_t)((v >> 8) & 0xFFu);
+    bs_bytes(b, t, 2);
 }
 
-static void j_hex_u16_le(JsonOut *j, const uint16_t *data, size_t count)
+static void bs_i16(BinStream *b, int16_t v) { bs_u16(b, (uint16_t)v); }
+
+static void bs_u32(BinStream *b, uint32_t v)
 {
-    static const char kHex[] = "0123456789abcdef";
-    char chunk[128];
-    size_t i = 0;
-
-    j_raw(j, "\"", 1);
-    while (i < count && j->err == 0) {
-        size_t o = 0;
-
-        while (i < count && o + 4 <= sizeof(chunk)) {
-            uint16_t v = data[i++];
-            uint8_t lo = (uint8_t)(v & 0xFFu);
-            uint8_t hi = (uint8_t)(v >> 8);
-            chunk[o++] = kHex[lo >> 4];
-            chunk[o++] = kHex[lo & 0x0Fu];
-            chunk[o++] = kHex[hi >> 4];
-            chunk[o++] = kHex[hi & 0x0Fu];
-        }
-        j_raw(j, chunk, o);
-    }
-    j_raw(j, "\"", 1);
+    uint8_t t[4];
+    t[0] = (uint8_t)(v & 0xFFu);
+    t[1] = (uint8_t)((v >> 8) & 0xFFu);
+    t[2] = (uint8_t)((v >> 16) & 0xFFu);
+    t[3] = (uint8_t)((v >> 24) & 0xFFu);
+    bs_bytes(b, t, 4);
 }
 
-static const char *season_name(uint8_t s)
+static void bs_i32(BinStream *b, int32_t v) { bs_u32(b, (uint32_t)v); }
+
+static void bs_u64(BinStream *b, uint64_t v)
 {
-    switch (s & 3u) {
-    case 0:
-        return "spring";
-    case 1:
-        return "summer";
-    case 2:
-        return "autumn";
-    default:
-        return "winter";
-    }
+    uint8_t t[8];
+    t[0] = (uint8_t)(v & 0xFFu);
+    t[1] = (uint8_t)((v >> 8) & 0xFFu);
+    t[2] = (uint8_t)((v >> 16) & 0xFFu);
+    t[3] = (uint8_t)((v >> 24) & 0xFFu);
+    t[4] = (uint8_t)((v >> 32) & 0xFFu);
+    t[5] = (uint8_t)((v >> 40) & 0xFFu);
+    t[6] = (uint8_t)((v >> 48) & 0xFFu);
+    t[7] = (uint8_t)((v >> 56) & 0xFFu);
+    bs_bytes(b, t, 8);
 }
 
-static const char *difficulty_name(uint8_t d)
+static void bs_str8(BinStream *b, const char *s)
 {
-    switch (d) {
-    case 0:
-        return "easy";
-    case 2:
-        return "challenge";
-    default:
-        return "normal";
-    }
+    size_t n = s != NULL ? strlen(s) : 0;
+    if (n > 255u) n = 255u;
+    bs_u8(b, (uint8_t)n);
+    if (n > 0) bs_bytes(b, s, n);
 }
 
-static const char *starter_name(int8_t s)
+static void bs_header(BinStream *b, uint8_t msgType, uint32_t seq, uint32_t sessionId)
 {
-    switch (s) {
-    case 0:
-        return "snivy";
-    case 1:
-        return "tepig";
-    case 2:
-        return "oshawott";
-    default:
-        return NULL;
-    }
-}
-
-static const char *battle_kind_name(uint8_t kind)
-{
-    return kind == NITRO_LS_BATTLE_TRAINER ? "trainer" : "wild";
-}
-
-static const char *battle_style_name(uint8_t style)
-{
-    switch (style) {
-    case NITRO_LS_STYLE_DOUBLE:
-        return "double";
-    case NITRO_LS_STYLE_TRIPLE:
-        return "triple";
-    case NITRO_LS_STYLE_ROTATION:
-        return "rotation";
-    default:
-        return "single";
-    }
-}
-
-static const char *battle_result_name(uint8_t res)
-{
-    switch (res) {
-    case NITRO_LS_RESULT_WIN:
-        return "win";
-    case NITRO_LS_RESULT_LOSE:
-        return "lose";
-    case NITRO_LS_RESULT_FLEE:
-        return "flee";
-    case NITRO_LS_RESULT_CAPTURE:
-        return "capture";
-    default:
-        return "draw";
-    }
-}
-
-static const char *badge_region_name(uint8_t region)
-{
-    switch (region) {
-    case NITRO_LS_BADGE_JOHTO:
-        return "johto";
-    case NITRO_LS_BADGE_LEAGUE:
-        return "league";
-    default:
-        return "unova";
-    }
+    uint8_t hdr[NITRO_LS_BIN_HDR_SIZE];
+    hdr[0] = NITRO_LS_BIN_MAGIC_0;
+    hdr[1] = NITRO_LS_BIN_MAGIC_1;
+    hdr[2] = msgType;
+    hdr[3] = NITRO_LS_BIN_VERSION;
+    hdr[4] = (uint8_t)(seq & 0xFFu);
+    hdr[5] = (uint8_t)((seq >> 8) & 0xFFu);
+    hdr[6] = (uint8_t)((seq >> 16) & 0xFFu);
+    hdr[7] = (uint8_t)((seq >> 24) & 0xFFu);
+    hdr[8] = (uint8_t)(sessionId & 0xFFu);
+    hdr[9] = (uint8_t)((sessionId >> 8) & 0xFFu);
+    hdr[10] = (uint8_t)((sessionId >> 16) & 0xFFu);
+    hdr[11] = (uint8_t)((sessionId >> 24) & 0xFFu);
+    bs_bytes(b, hdr, sizeof(hdr));
 }
 
 static uint8_t move_list_len(const uint16_t moves[4])
@@ -741,9 +650,7 @@ static int any_u8_nonzero(const uint8_t *arr, size_t n)
 {
     size_t i;
     for (i = 0; i < n; i++) {
-        if (arr[i] != 0) {
-            return 1;
-        }
+        if (arr[i] != 0) return 1;
     }
     return 0;
 }
@@ -752,9 +659,7 @@ static int any_u16_nonzero(const uint16_t *arr, size_t n)
 {
     size_t i;
     for (i = 0; i < n; i++) {
-        if (arr[i] != 0) {
-            return 1;
-        }
+        if (arr[i] != 0) return 1;
     }
     return 0;
 }
@@ -763,246 +668,125 @@ static int any_i8_nonzero(const int8_t *arr, size_t n)
 {
     size_t i;
     for (i = 0; i < n; i++) {
-        if (arr[i] != 0) {
-            return 1;
-        }
+        if (arr[i] != 0) return 1;
     }
     return 0;
 }
 
-static void j_mon(JsonOut *j, const NitroLiveSyncMon *m, int includeHp)
+static void bs_mon(BinStream *b, const NitroLiveSyncMon *m, int includeHp)
 {
     uint8_t mvLen = move_list_len(m->moves);
+    int hasEvs = any_u8_nonzero(m->evs, 6);
+    int hasMeta = (m->exp != 0 || m->pid != 0 || m->heldItem != 0 || m->ball != 0 ||
+                   m->friendship != 0 || m->pokerus != 0 || m->metLocation != 0 ||
+                   m->status != 0 || m->companionSteps != 0 || m->markings != 0);
+    uint8_t flags = (uint8_t)(
+        (m->shiny ? 1u : 0u) |
+        ((m->egg ? 1u : 0u) << 1) |
+        ((m->fateful ? 1u : 0u) << 2) |
+        ((m->hiddenAbility ? 1u : 0u) << 3) |
+        ((includeHp ? 1u : 0u) << 4) |
+        ((hasEvs ? 1u : 0u) << 5) |
+        ((mvLen > 0 ? 1u : 0u) << 6) |
+        ((hasMeta ? 1u : 0u) << 7));
     uint8_t i;
 
-    j_fmt(j, "{\"slot\":%u,\"species\":%u,\"gender\":%u,\"level\":%u,\"ability\":%u,\"nature\":%u",
-          (unsigned)m->slot, (unsigned)m->species, (unsigned)m->gender, (unsigned)m->level,
-          (unsigned)m->ability, (unsigned)m->nature);
-    if (m->form != 0) {
-        j_fmt(j, ",\"form\":%u", (unsigned)m->form);
-    }
-    if (m->exp != 0) {
-        j_fmt(j, ",\"exp\":%lu", (unsigned long)m->exp);
-    }
-    if (m->shiny) {
-        j_lit(j, ",\"shiny\":true");
-    }
-    j_fmt(j, ",\"companionSteps\":%u", (unsigned)m->companionSteps);
-    j_fmt(j, ",\"markings\":%u,\"fateful\":%s", (unsigned)m->markings, m->fateful ? "true" : "false");
-    if (m->egg) {
-        j_lit(j, ",\"egg\":true");
-    }
-    if (m->hiddenAbility) {
-        j_lit(j, ",\"hiddenAbility\":true");
-    }
-    if (m->status != 0) {
-        j_fmt(j, ",\"status\":%u", (unsigned)m->status);
-    }
-    if (m->ball != 0) {
-        j_fmt(j, ",\"ball\":%u", (unsigned)m->ball);
-    }
-    if (m->heldItem != 0) {
-        j_fmt(j, ",\"heldItem\":%u", (unsigned)m->heldItem);
-    }
-    if (m->friendship != 0) {
-        j_fmt(j, ",\"friendship\":%u", (unsigned)m->friendship);
-    }
-    if (m->pokerus != 0) {
-        j_fmt(j, ",\"pokerus\":%u", (unsigned)m->pokerus);
-    }
-    if (m->metLocation != 0) {
-        j_fmt(j, ",\"metLocation\":%u", (unsigned)m->metLocation);
-    }
-    if (m->pid != 0) {
-        j_fmt(j, ",\"pid\":\"%08lx\"", (unsigned long)m->pid);
-    }
+    bs_u8(b, m->slot);
+    bs_u16(b, m->species);
+    bs_u8(b, m->form);
+    bs_u8(b, m->gender);
+    bs_u8(b, m->level);
+    bs_u16(b, m->ability);
+    bs_u8(b, m->nature);
+    bs_u8(b, flags);
     if (includeHp) {
-        j_fmt(j, ",\"hp\":%u,\"maxHp\":%u", (unsigned)m->hp, (unsigned)m->maxHp);
+        bs_u16(b, m->hp);
+        bs_u16(b, m->maxHp);
     }
-    if (m->nickname[0] != '\0') {
-        j_lit(j, ",\"nickname\":");
-        j_str(j, m->nickname);
+    if (hasMeta) {
+        bs_u32(b, m->exp);
+        bs_u32(b, m->pid);
+        bs_u16(b, m->heldItem);
+        bs_u16(b, m->metLocation);
+        bs_u16(b, m->companionSteps);
+        bs_u8(b, m->status);
+        bs_u8(b, m->ball);
+        bs_u8(b, m->friendship);
+        bs_u8(b, m->pokerus);
+        bs_u8(b, m->markings);
     }
-    if (m->otName[0] != '\0') {
-        j_lit(j, ",\"otName\":");
-        j_str(j, m->otName);
-    }
-    j_fmt(j, ",\"ivs\":[%u,%u,%u,%u,%u,%u]",
-          (unsigned)m->ivs[0], (unsigned)m->ivs[1], (unsigned)m->ivs[2],
-          (unsigned)m->ivs[3], (unsigned)m->ivs[4], (unsigned)m->ivs[5]);
-    if (any_u8_nonzero(m->evs, 6)) {
-        j_fmt(j, ",\"evs\":[%u,%u,%u,%u,%u,%u]",
-              (unsigned)m->evs[0], (unsigned)m->evs[1], (unsigned)m->evs[2],
-              (unsigned)m->evs[3], (unsigned)m->evs[4], (unsigned)m->evs[5]);
+    bs_bytes(b, m->ivs, 6);
+    if (hasEvs) {
+        bs_bytes(b, m->evs, 6);
     }
     if (mvLen > 0) {
-        j_lit(j, ",\"moves\":[");
-        for (i = 0; i < mvLen; i++) {
-            if (i > 0) j_raw(j, ",", 1);
-            j_fmt(j, "%u", (unsigned)m->moves[i]);
-        }
-        j_lit(j, "],\"pp\":[");
-        for (i = 0; i < mvLen; i++) {
-            if (i > 0) j_raw(j, ",", 1);
-            j_fmt(j, "%u", (unsigned)m->pp[i]);
-        }
-        j_raw(j, "]", 1);
+        bs_u8(b, mvLen);
+        for (i = 0; i < mvLen; i++) bs_u16(b, m->moves[i]);
+        bs_bytes(b, m->pp, mvLen);
     }
-    j_raw(j, "}", 1);
+    bs_str8(b, m->nickname);
+    bs_str8(b, m->otName);
 }
 
-static void j_battle_mon(JsonOut *j, const NitroLiveSyncBattleMon *m)
+static void bs_battle_mon(BinStream *b, const NitroLiveSyncBattleMon *m)
 {
     uint8_t mvLen = move_list_len(m->moves);
+    int hasStats = any_u16_nonzero(m->stats, 5);
+    int hasStages = any_i8_nonzero(m->stages, 7);
+    int hasMaxPp = mvLen > 0 && any_u8_nonzero(m->maxPp, mvLen);
+    int hasEvs = any_u8_nonzero(m->evs, 6);
+    int hasExtra = (m->ball != 0 || m->pid != 0 || m->exp != 0 ||
+                    m->friendship != 0 || m->pokerus != 0 || m->metLocation != 0);
+    uint8_t bmFlags = (uint8_t)(
+        (hasStats ? 1u : 0u) |
+        ((hasStages ? 1u : 0u) << 1) |
+        ((mvLen > 0 ? 1u : 0u) << 2) |
+        ((hasMaxPp ? 1u : 0u) << 3) |
+        ((hasEvs ? 1u : 0u) << 4) |
+        ((hasExtra ? 1u : 0u) << 5));
     uint8_t i;
 
-    j_fmt(j, "{\"i\":%u,\"sp\":%u,\"lv\":%u,\"g\":%u,\"h\":[%u,%u],\"ab\":%u,\"nt\":%u",
-          (unsigned)m->slot, (unsigned)m->species, (unsigned)m->level, (unsigned)m->gender,
-          (unsigned)m->hp, (unsigned)m->maxHp, (unsigned)m->ability, (unsigned)m->nature);
-    if (m->activeSlot >= 0) {
-        j_fmt(j, ",\"p\":%d", (int)m->activeSlot);
+    bs_u8(b, m->slot);
+    bs_i8(b, m->activeSlot);
+    bs_u16(b, m->species);
+    bs_u8(b, m->form);
+    bs_u8(b, m->gender);
+    bs_u8(b, m->level);
+    bs_u8(b, m->shiny ? 1u : 0u);
+    bs_u8(b, m->flags);
+    bs_u8(b, m->status);
+    bs_u16(b, m->hp);
+    bs_u16(b, m->maxHp);
+    bs_u16(b, m->ability);
+    bs_u16(b, m->heldItem);
+    bs_u8(b, m->nature);
+    bs_u8(b, m->types[0]);
+    bs_u8(b, m->types[1]);
+    bs_u8(b, bmFlags);
+    bs_bytes(b, m->ivs, 6);
+    if (hasStats) {
+        for (i = 0; i < 5; i++) bs_u16(b, m->stats[i]);
     }
-    if (m->form != 0) {
-        j_fmt(j, ",\"fm\":%u", (unsigned)m->form);
-    }
-    if (m->shiny) {
-        j_lit(j, ",\"sh\":1");
-    }
-    if (m->flags != 0) {
-        j_fmt(j, ",\"fl\":%u", (unsigned)m->flags);
-    }
-    if (m->status != 0) {
-        j_fmt(j, ",\"st\":%u", (unsigned)m->status);
-    }
-    if (m->heldItem != 0) {
-        j_fmt(j, ",\"it\":%u", (unsigned)m->heldItem);
-    }
-    if (any_u16_nonzero(m->stats, 5)) {
-        j_fmt(j, ",\"bs\":[%u,%u,%u,%u,%u]",
-              (unsigned)m->stats[0], (unsigned)m->stats[1], (unsigned)m->stats[2],
-              (unsigned)m->stats[3], (unsigned)m->stats[4]);
-    }
-    if (m->types[0] != 0xFFu) {
-        if (m->types[1] == 0xFFu || m->types[1] == m->types[0]) {
-            j_fmt(j, ",\"tp\":[%u]", (unsigned)m->types[0]);
-        } else {
-            j_fmt(j, ",\"tp\":[%u,%u]", (unsigned)m->types[0], (unsigned)m->types[1]);
-        }
-    }
-    if (any_i8_nonzero(m->stages, 7)) {
-        j_fmt(j, ",\"sg\":[%d,%d,%d,%d,%d,%d,%d]",
-              (int)m->stages[0], (int)m->stages[1], (int)m->stages[2], (int)m->stages[3],
-              (int)m->stages[4], (int)m->stages[5], (int)m->stages[6]);
+    if (hasStages) {
+        bs_bytes(b, m->stages, 7);
     }
     if (mvLen > 0) {
-        j_lit(j, ",\"mv\":[");
-        for (i = 0; i < mvLen; i++) {
-            if (i > 0) j_raw(j, ",", 1);
-            j_fmt(j, "%u", (unsigned)m->moves[i]);
-        }
-        j_lit(j, "],\"pp\":[");
-        for (i = 0; i < mvLen; i++) {
-            if (i > 0) j_raw(j, ",", 1);
-            j_fmt(j, "%u", (unsigned)m->pp[i]);
-        }
-        j_raw(j, "]", 1);
-        if (any_u8_nonzero(m->maxPp, mvLen)) {
-            j_lit(j, ",\"mp\":[");
-            for (i = 0; i < mvLen; i++) {
-                if (i > 0) j_raw(j, ",", 1);
-                j_fmt(j, "%u", (unsigned)m->maxPp[i]);
-            }
-            j_raw(j, "]", 1);
-        }
+        bs_u8(b, mvLen);
+        for (i = 0; i < mvLen; i++) bs_u16(b, m->moves[i]);
+        bs_bytes(b, m->pp, mvLen);
+        if (hasMaxPp) bs_bytes(b, m->maxPp, mvLen);
     }
-    j_fmt(j, ",\"iv\":[%u,%u,%u,%u,%u,%u]",
-          (unsigned)m->ivs[0], (unsigned)m->ivs[1], (unsigned)m->ivs[2],
-          (unsigned)m->ivs[3], (unsigned)m->ivs[4], (unsigned)m->ivs[5]);
-    if (any_u8_nonzero(m->evs, 6)) {
-        j_fmt(j, ",\"ev\":[%u,%u,%u,%u,%u,%u]",
-              (unsigned)m->evs[0], (unsigned)m->evs[1], (unsigned)m->evs[2],
-              (unsigned)m->evs[3], (unsigned)m->evs[4], (unsigned)m->evs[5]);
+    if (hasEvs) bs_bytes(b, m->evs, 6);
+    if (hasExtra) {
+        bs_u32(b, m->exp);
+        bs_u32(b, m->pid);
+        bs_u16(b, m->metLocation);
+        bs_u8(b, m->ball);
+        bs_u8(b, m->friendship);
+        bs_u8(b, m->pokerus);
     }
-    if (m->ball != 0) {
-        j_fmt(j, ",\"bl\":%u", (unsigned)m->ball);
-    }
-    if (m->pid != 0) {
-        j_fmt(j, ",\"pid\":\"%08lx\"", (unsigned long)m->pid);
-    }
-    if (m->exp != 0) {
-        j_fmt(j, ",\"exp\":%lu", (unsigned long)m->exp);
-    }
-    if (m->friendship != 0) {
-        j_fmt(j, ",\"fr\":%u", (unsigned)m->friendship);
-    }
-    if (m->pokerus != 0) {
-        j_fmt(j, ",\"pk\":%u", (unsigned)m->pokerus);
-    }
-    if (m->metLocation != 0) {
-        j_fmt(j, ",\"ml\":%u", (unsigned)m->metLocation);
-    }
-    if (m->nickname[0] != '\0') {
-        j_lit(j, ",\"nk\":");
-        j_str(j, m->nickname);
-    }
-    if (m->otName[0] != '\0') {
-        j_lit(j, ",\"ot\":");
-        j_str(j, m->otName);
-    }
-    j_raw(j, "}", 1);
-}
-
-static void j_battle_info_fields(JsonOut *j, const NitroLiveSyncBattleInfo *b)
-{
-    uint8_t i;
-
-    j_fmt(j, "\"kind\":\"%s\",\"style\":\"%s\",\"zoneId\":%u",
-          battle_kind_name(b->kind), battle_style_name(b->style), (unsigned)b->zoneId);
-    if (b->turn > 0) {
-        j_fmt(j, ",\"turn\":%u", (unsigned)b->turn);
-    }
-    if (b->weather != 0 || b->weatherTurns != 0) {
-        j_fmt(j, ",\"weather\":%u,\"weatherTurns\":%u",
-              (unsigned)b->weather, (unsigned)b->weatherTurns);
-    }
-    if (b->fieldState != 0) {
-        j_fmt(j, ",\"fieldState\":%u", (unsigned)b->fieldState);
-    }
-    if (b->fieldFlags != 0) {
-        j_fmt(j, ",\"fieldFlags\":%u", (unsigned)b->fieldFlags);
-        if (b->fieldFlags & NITRO_LS_FIELD_WAITING_CMD) {
-            j_lit(j, ",\"waitingForCommand\":true");
-        }
-    }
-    if (b->trainers[0] != 0) {
-        j_fmt(j, ",\"trainers\":[%u", (unsigned)b->trainers[0]);
-        if (b->trainers[1] != 0) {
-            j_fmt(j, ",%u", (unsigned)b->trainers[1]);
-        }
-        j_raw(j, "]", 1);
-    }
-    j_lit(j, ",\"ally\":[");
-    for (i = 0; i < b->allyCount && i < NITRO_LIVESYNC_MAX_BATTLE_ALLY; i++) {
-        if (i > 0) {
-            j_raw(j, ",", 1);
-        }
-        j_battle_mon(j, &b->ally[i]);
-    }
-    j_lit(j, "],\"foe\":[");
-    for (i = 0; i < b->foeCount && i < NITRO_LIVESYNC_MAX_BATTLE_SIDE; i++) {
-        if (i > 0) {
-            j_raw(j, ",", 1);
-        }
-        j_battle_mon(j, &b->foe[i]);
-    }
-    j_raw(j, "]", 1);
-}
-
-static void j_battle_info(JsonOut *j, const NitroLiveSyncBattleInfo *b)
-{
-    j_raw(j, "{", 1);
-    j_battle_info_fields(j, b);
-    j_raw(j, "}", 1);
+    bs_str8(b, m->nickname);
+    bs_str8(b, m->otName);
 }
 
 static int bmon_diff_mask(const NitroLiveSyncBattleMon *a, const NitroLiveSyncBattleMon *b)
@@ -1029,82 +813,89 @@ static int bmon_diff_mask(const NitroLiveSyncBattleMon *a, const NitroLiveSyncBa
     return mask;
 }
 
-static void j_battle_mon_delta(JsonOut *j, const NitroLiveSyncBattleMon *prev, const NitroLiveSyncBattleMon *curr,
-                               int diff)
+static void bs_battle_mon_delta(BinStream *b, const NitroLiveSyncBattleMon *curr, uint32_t diff)
 {
     uint8_t mvLen = move_list_len(curr->moves);
     uint8_t i;
+    int emitMaxPp = ((diff & (1u << 14)) != 0u) || ((diff & (1u << 12)) != 0u && any_u8_nonzero(curr->maxPp, mvLen));
+    if (emitMaxPp) diff |= (1u << 14);
+    if (diff & (1u << 12)) diff |= (1u << 13);
 
-    j_fmt(j, "{\"i\":%u", (unsigned)curr->slot);
-    if (diff & (1 << 0)) j_fmt(j, ",\"p\":%d", (int)curr->activeSlot);
-    if (diff & (1 << 1)) j_fmt(j, ",\"h\":[%u,%u]", (unsigned)curr->hp, (unsigned)curr->maxHp);
-    if (diff & (1 << 2)) j_fmt(j, ",\"st\":%u", (unsigned)curr->status);
-    if (diff & (1 << 3)) j_fmt(j, ",\"lv\":%u", (unsigned)curr->level);
-    if (diff & (1 << 4)) j_fmt(j, ",\"sp\":%u", (unsigned)curr->species);
-    if (diff & (1 << 5)) j_fmt(j, ",\"fm\":%u", (unsigned)curr->form);
-    if (diff & (1 << 6)) j_fmt(j, ",\"ab\":%u", (unsigned)curr->ability);
-    if (diff & (1 << 7)) j_fmt(j, ",\"it\":%u", (unsigned)curr->heldItem);
-    if (diff & (1 << 8)) j_fmt(j, ",\"fl\":%u", (unsigned)curr->flags);
-    if (diff & (1 << 9)) {
-        if (curr->types[0] == 0xFFu) {
-            j_lit(j, ",\"tp\":[]");
-        } else if (curr->types[1] == 0xFFu || curr->types[1] == curr->types[0]) {
-            j_fmt(j, ",\"tp\":[%u]", (unsigned)curr->types[0]);
-        } else {
-            j_fmt(j, ",\"tp\":[%u,%u]", (unsigned)curr->types[0], (unsigned)curr->types[1]);
-        }
+    bs_u8(b, curr->slot);
+    bs_u32(b, diff);
+    if (diff & (1u << 0)) bs_i8(b, curr->activeSlot);
+    if (diff & (1u << 1)) { bs_u16(b, curr->hp); bs_u16(b, curr->maxHp); }
+    if (diff & (1u << 2)) bs_u8(b, curr->status);
+    if (diff & (1u << 3)) bs_u8(b, curr->level);
+    if (diff & (1u << 4)) bs_u16(b, curr->species);
+    if (diff & (1u << 5)) bs_u8(b, curr->form);
+    if (diff & (1u << 6)) bs_u16(b, curr->ability);
+    if (diff & (1u << 7)) bs_u16(b, curr->heldItem);
+    if (diff & (1u << 8)) bs_u8(b, curr->flags);
+    if (diff & (1u << 9)) { bs_u8(b, curr->types[0]); bs_u8(b, curr->types[1]); }
+    if (diff & (1u << 10)) {
+        for (i = 0; i < 5; i++) bs_u16(b, curr->stats[i]);
     }
-    if (diff & (1 << 10)) {
-        j_fmt(j, ",\"bs\":[%u,%u,%u,%u,%u]",
-              (unsigned)curr->stats[0], (unsigned)curr->stats[1], (unsigned)curr->stats[2],
-              (unsigned)curr->stats[3], (unsigned)curr->stats[4]);
+    if (diff & (1u << 11)) bs_bytes(b, curr->stages, 7);
+    if (diff & (1u << 12)) {
+        bs_u8(b, mvLen);
+        for (i = 0; i < mvLen; i++) bs_u16(b, curr->moves[i]);
     }
-    if (diff & (1 << 11)) {
-        if (any_i8_nonzero(curr->stages, 7)) {
-            j_fmt(j, ",\"sg\":[%d,%d,%d,%d,%d,%d,%d]",
-                  (int)curr->stages[0], (int)curr->stages[1], (int)curr->stages[2], (int)curr->stages[3],
-                  (int)curr->stages[4], (int)curr->stages[5], (int)curr->stages[6]);
-        } else {
-            j_lit(j, ",\"sg\":[]");
-        }
+    if (diff & (1u << 13)) {
+        bs_u8(b, mvLen);
+        if (mvLen > 0) bs_bytes(b, curr->pp, mvLen);
     }
-    if (diff & (1 << 12)) {
-        j_lit(j, ",\"mv\":[");
-        for (i = 0; i < mvLen; i++) {
-            if (i > 0) j_raw(j, ",", 1);
-            j_fmt(j, "%u", (unsigned)curr->moves[i]);
-        }
-        j_raw(j, "]", 1);
+    if (diff & (1u << 14)) {
+        bs_u8(b, mvLen);
+        if (mvLen > 0) bs_bytes(b, curr->maxPp, mvLen);
     }
-    if (diff & ((1 << 12) | (1 << 13))) {
-        j_lit(j, ",\"pp\":[");
-        for (i = 0; i < mvLen; i++) {
-            if (i > 0) j_raw(j, ",", 1);
-            j_fmt(j, "%u", (unsigned)curr->pp[i]);
-        }
-        j_raw(j, "]", 1);
-    }
-    if ((diff & (1 << 14)) || ((diff & (1 << 12)) && any_u8_nonzero(curr->maxPp, mvLen))) {
-        j_lit(j, ",\"mp\":[");
-        for (i = 0; i < mvLen; i++) {
-            if (i > 0) j_raw(j, ",", 1);
-            j_fmt(j, "%u", (unsigned)curr->maxPp[i]);
-        }
-        j_raw(j, "]", 1);
-    }
-    if (diff & (1 << 15)) j_fmt(j, ",\"exp\":%lu", (unsigned long)curr->exp);
-    if (diff & (1 << 16)) j_fmt(j, ",\"g\":%u", (unsigned)curr->gender);
-    if (diff & (1 << 17)) j_fmt(j, ",\"sh\":%u", curr->shiny ? 1u : 0u);
-    (void)prev;
-    j_raw(j, "}", 1);
+    if (diff & (1u << 15)) bs_u32(b, curr->exp);
+    if (diff & (1u << 16)) bs_u8(b, curr->gender);
+    if (diff & (1u << 17)) bs_u8(b, curr->shiny ? 1u : 0u);
 }
 
-static void j_envelope(JsonOut *j, uint32_t seq, const char *session, const char *type)
+static void bs_battle_info(BinStream *b, const NitroLiveSyncBattleInfo *bi)
 {
-    j_fmt(j, "{\"seq\":%lu,\"session\":", (unsigned long)seq);
-    j_str(j, session != NULL ? session : "");
-    j_lit(j, ",\"type\":");
-    j_str(j, type);
+    uint8_t ac = bi->allyCount <= NITRO_LIVESYNC_MAX_BATTLE_ALLY ? bi->allyCount : NITRO_LIVESYNC_MAX_BATTLE_ALLY;
+    uint8_t fc = bi->foeCount <= NITRO_LIVESYNC_MAX_BATTLE_SIDE ? bi->foeCount : NITRO_LIVESYNC_MAX_BATTLE_SIDE;
+    uint8_t i;
+
+    bs_u8(b, bi->kind);
+    bs_u8(b, bi->style);
+    bs_u8(b, bi->weather);
+    bs_u8(b, bi->weatherTurns);
+    bs_u8(b, bi->fieldFlags);
+    bs_u8(b, ac);
+    bs_u8(b, fc);
+    bs_u16(b, bi->zoneId);
+    bs_u16(b, bi->turn);
+    bs_u16(b, bi->trainers[0]);
+    bs_u16(b, bi->trainers[1]);
+    bs_u32(b, bi->fieldState);
+    for (i = 0; i < ac; i++) bs_battle_mon(b, &bi->ally[i]);
+    for (i = 0; i < fc; i++) bs_battle_mon(b, &bi->foe[i]);
+}
+
+/* ------------------------------------------- Capabilities JSON (HTTP/RPC) */
+
+typedef struct JsonOut {
+    NitroLiveSyncWriteFn write;
+    void *ctx;
+    int err;
+} JsonOut;
+
+static void j_raw(JsonOut *j, const char *s, size_t len)
+{
+    if (j->err != 0 || len == 0) return;
+    if (j->write(j->ctx, s, len) != 0) j->err = -1;
+}
+
+static void j_str(JsonOut *j, const char *s)
+{
+    const char *p = s != NULL ? s : "";
+    j_raw(j, "\"", 1);
+    j_raw(j, p, strlen(p));
+    j_raw(j, "\"", 1);
 }
 
 typedef struct LsBufWriteCtx {
@@ -1198,715 +989,515 @@ size_t NitroLiveSync_FormatCapabilitiesJson(char *out, size_t outCap, uint32_t c
     return b.len;
 }
 
-int NitroLiveSync_WriteHelloCapsJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                     const char *platform, const char *game, const char *hostname,
-                                     uint8_t boxCount, uint32_t capsMask)
+int NitroLiveSync_WriteHelloBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                const char *platform, const char *game, const char *hostname,
+                                uint8_t boxCount, uint32_t capsMask)
 {
-    JsonOut j = { writeFn, ctx, 0 };
-
-    j_envelope(&j, seq, session, "hello");
-    j_fmt(&j, ",\"protocol\":%u,\"platform\":", (unsigned)NITRO_LIVESYNC_PROTOCOL_VERSION);
-    j_str(&j, (platform != NULL && platform[0] != '\0') ? platform : "3ds");
-    j_lit(&j, ",\"game\":");
-    j_str(&j, game != NULL ? game : "black2");
-    j_lit(&j, ",\"hostname\":");
-    j_str(&j, hostname != NULL ? hostname : "pokebw.local");
-    j_fmt(&j, ",\"boxCount\":%u,\"capabilities\":", (unsigned)boxCount);
-    if (NitroLiveSync_WriteCapabilitiesJson(writeFn, ctx, capsMask) != 0) {
-        j.err = -1;
-    }
-    j_raw(&j, "}", 1);
-    return j.err;
+    BinStream b = { writeFn, ctx, { 0 }, 0, 0 };
+    bs_header(&b, NITRO_LS_BIN_HELLO, seq, sessionId);
+    bs_u8(&b, boxCount);
+    bs_u32(&b, capsMask);
+    bs_str8(&b, (platform != NULL && platform[0] != '\0') ? platform : "3ds");
+    bs_str8(&b, game != NULL ? game : "black2");
+    bs_str8(&b, hostname != NULL ? hostname : "pokebw.local");
+    bs_flush(&b);
+    return b.err;
 }
 
-int NitroLiveSync_WriteHelloJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                 const char *game, const char *hostname, uint8_t boxCount)
+int NitroLiveSync_WritePartyBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                const NitroLiveSyncMon *party, uint8_t count)
 {
-    return NitroLiveSync_WriteHelloCapsJson(writeFn, ctx, seq, session, "3ds", game, hostname,
-                                            boxCount, NITRO_LS_CAPS_BASE);
-}
-
-int NitroLiveSync_WritePartyJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                 const NitroLiveSyncMon *party, uint8_t count)
-{
-    JsonOut j = { writeFn, ctx, 0 };
+    BinStream b = { writeFn, ctx, { 0 }, 0, 0 };
+    uint8_t n = count <= NITRO_LIVESYNC_MAX_PARTY ? count : NITRO_LIVESYNC_MAX_PARTY;
     uint8_t i;
 
-    j_envelope(&j, seq, session, "party_changed");
-    j_lit(&j, ",\"party\":[");
-    for (i = 0; i < count && i < NITRO_LIVESYNC_MAX_PARTY; i++) {
-        if (i > 0) {
-            j_raw(&j, ",", 1);
-        }
-        j_mon(&j, &party[i], 1);
+    bs_header(&b, NITRO_LS_BIN_PARTY, seq, sessionId);
+    bs_u8(&b, n);
+    for (i = 0; i < n; i++) {
+        bs_mon(&b, &party[i], 1);
     }
-    j_lit(&j, "]}");
-    return j.err;
+    bs_flush(&b);
+    return b.err;
 }
 
-int NitroLiveSync_WriteBoxJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                               const char *msgType, const NitroLiveSyncBox *box)
+int NitroLiveSync_WriteBoxBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                              uint8_t msgType, const NitroLiveSyncBox *box)
 {
-    JsonOut j = { writeFn, ctx, 0 };
-    uint8_t i;
+    BinStream b = { writeFn, ctx, { 0 }, 0, 0 };
+    uint8_t n, i;
 
-    if (box == NULL) {
-        return -1;
+    if (box == NULL) return -1;
+    n = box->monCount <= NITRO_LIVESYNC_BOX_SLOTS ? box->monCount : NITRO_LIVESYNC_BOX_SLOTS;
+    bs_header(&b, msgType == NITRO_LS_BIN_BOX_CHANGED ? NITRO_LS_BIN_BOX_CHANGED : NITRO_LS_BIN_BOX_DATA,
+              seq, sessionId);
+    bs_u8(&b, box->boxIndex);
+    bs_u8(&b, box->wallpaper);
+    bs_u8(&b, n);
+    bs_str8(&b, box->name);
+    for (i = 0; i < n; i++) {
+        bs_mon(&b, &box->mons[i], 0);
     }
-    j_envelope(&j, seq, session, msgType != NULL ? msgType : "box_data");
-    j_fmt(&j, ",\"box\":%u,\"wallpaper\":%u,\"name\":", (unsigned)box->boxIndex, (unsigned)box->wallpaper);
-    j_str(&j, box->name);
-    j_lit(&j, ",\"mons\":[");
-    for (i = 0; i < box->monCount && i < NITRO_LIVESYNC_BOX_SLOTS; i++) {
-        if (i > 0) {
-            j_raw(&j, ",", 1);
-        }
-        j_mon(&j, &box->mons[i], 0);
-    }
-    j_lit(&j, "]}");
-    return j.err;
+    bs_flush(&b);
+    return b.err;
 }
 
-int NitroLiveSync_WritePlayerPosJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                     const NitroLiveSyncPlayerPos *pos)
+int NitroLiveSync_WritePlayerPosBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                    const NitroLiveSyncPlayerPos *pos)
 {
-    JsonOut j = { writeFn, ctx, 0 };
-
-    if (pos == NULL) {
-        return -1;
-    }
-    j_envelope(&j, seq, session, "player_position");
-    j_fmt(&j, ",\"zoneId\":%u,\"x\":%ld,\"y\":%ld,\"z\":%ld,\"facing\":%u}",
-          (unsigned)pos->zoneId, (long)pos->x, (long)pos->y, (long)pos->z, (unsigned)pos->facing);
-    return j.err;
+    BinStream b = { writeFn, ctx, { 0 }, 0, 0 };
+    if (pos == NULL) return -1;
+    bs_header(&b, NITRO_LS_BIN_PLAYER_POS, seq, sessionId);
+    bs_u16(&b, pos->zoneId);
+    bs_i32(&b, pos->x);
+    bs_i32(&b, pos->y);
+    bs_i32(&b, pos->z);
+    bs_u8(&b, pos->facing);
+    bs_flush(&b);
+    return b.err;
 }
 
-int NitroLiveSync_WriteEventJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                 const NitroLiveSyncEvent *ev)
+int NitroLiveSync_WriteEventBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                const NitroLiveSyncEvent *ev)
 {
-    JsonOut j = { writeFn, ctx, 0 };
+    BinStream b = { writeFn, ctx, { 0 }, 0, 0 };
+    if (ev == NULL) return -1;
 
-    if (ev == NULL) {
-        return -1;
-    }
+    bs_header(&b, NITRO_LS_BIN_EVENT, seq, sessionId);
+    bs_u8(&b, ev->type);
     switch (ev->type) {
     case NITRO_LS_EVT_SAVE_LOADED:
-        j_envelope(&j, seq, session, "save_loaded");
-        j_raw(&j, "}", 1);
-        break;
     case NITRO_LS_EVT_NEW_GAME:
-        j_envelope(&j, seq, session, "new_game");
-        j_raw(&j, "}", 1);
-        break;
     case NITRO_LS_EVT_GAME_SAVED:
-        j_envelope(&j, seq, session, "game_saved");
-        j_raw(&j, "}", 1);
         break;
     case NITRO_LS_EVT_ZONE_CHANGED:
-        j_envelope(&j, seq, session, "zone_changed");
-        j_fmt(&j, ",\"zoneId\":%u,\"prevZoneId\":%u}", (unsigned)ev->u.zone.zoneId,
-              (unsigned)ev->u.zone.prevZoneId);
+        bs_u16(&b, ev->u.zone.zoneId);
+        bs_u16(&b, ev->u.zone.prevZoneId);
         break;
     case NITRO_LS_EVT_DIFFICULTY_CHANGED:
-        j_envelope(&j, seq, session, "difficulty_changed");
-        j_fmt(&j, ",\"difficulty\":\"%s\"}", difficulty_name(ev->u.difficulty.difficulty));
+        bs_u8(&b, ev->u.difficulty.difficulty);
         break;
-    case NITRO_LS_EVT_STARTER_CHOSEN: {
-        const char *sname = starter_name((int8_t)ev->u.starter.starter);
-        j_envelope(&j, seq, session, "starter_chosen");
-        j_lit(&j, ",\"starter\":");
-        if (sname != NULL) {
-            j_str(&j, sname);
-        } else {
-            j_lit(&j, "null");
-        }
-        j_fmt(&j, ",\"species\":%u,\"gender\":%u}", (unsigned)ev->u.starter.species,
-              (unsigned)ev->u.starter.gender);
+    case NITRO_LS_EVT_STARTER_CHOSEN:
+        bs_u8(&b, ev->u.starter.starter);
+        bs_u16(&b, ev->u.starter.species);
+        bs_u8(&b, ev->u.starter.gender);
         break;
-    }
     case NITRO_LS_EVT_BADGE_EARNED:
-        j_envelope(&j, seq, session, "badge_earned");
-        j_fmt(&j, ",\"region\":\"%s\",\"badge\":%u,\"unovaMask\":%u,\"johtoMask\":%u}",
-              badge_region_name(ev->u.badge.region), (unsigned)ev->u.badge.badge,
-              (unsigned)ev->u.badge.unovaMask, (unsigned)ev->u.badge.johtoMask);
+        bs_u8(&b, ev->u.badge.region);
+        bs_u8(&b, ev->u.badge.badge);
+        bs_u8(&b, ev->u.badge.unovaMask);
+        bs_u8(&b, ev->u.badge.johtoMask);
         break;
     case NITRO_LS_EVT_FLAG_CHANGED:
-        j_envelope(&j, seq, session, "flag_changed");
-        j_fmt(&j, ",\"flagId\":%u,\"value\":%s}", (unsigned)ev->u.flag.flagId,
-              ev->u.flag.value ? "true" : "false");
+        bs_u16(&b, ev->u.flag.flagId);
+        bs_u8(&b, ev->u.flag.value ? 1u : 0u);
         break;
     case NITRO_LS_EVT_WORK_CHANGED:
-        j_envelope(&j, seq, session, "work_changed");
-        j_fmt(&j, ",\"workId\":%u,\"varId\":%u,\"oldValue\":%u,\"value\":%u}",
-              (unsigned)ev->u.work.workId, (unsigned)ev->u.work.workId,
-              (unsigned)ev->u.work.oldValue, (unsigned)ev->u.work.value);
+        bs_u16(&b, ev->u.work.workId);
+        bs_u16(&b, ev->u.work.oldValue);
+        bs_u16(&b, ev->u.work.value);
         break;
     case NITRO_LS_EVT_SCRIPT_STARTED:
-        j_envelope(&j, seq, session, "script_started");
-        j_fmt(&j, ",\"zoneId\":%u,\"scriptId\":%u}", (unsigned)ev->u.script.zoneId,
-              (unsigned)ev->u.script.scriptId);
+        bs_u16(&b, ev->u.script.zoneId);
+        bs_u16(&b, ev->u.script.scriptId);
         break;
     case NITRO_LS_EVT_WORLD_STATE_CHANGED:
-        j_envelope(&j, seq, session, "world_state_changed");
-        j_fmt(&j, ",\"season\":%u,\"seasonName\":\"%s\",\"timeOfDay\":%u}", (unsigned)ev->u.world.season,
-              season_name(ev->u.world.season), (unsigned)ev->u.world.timeOfDay);
+        bs_u8(&b, ev->u.world.season);
+        bs_u8(&b, ev->u.world.timeOfDay);
         break;
     case NITRO_LS_EVT_BATTLE_END:
-        j_envelope(&j, seq, session, "battle_end");
-        j_fmt(&j, ",\"result\":\"%s\",\"kind\":\"%s\"",
-              battle_result_name(ev->u.battleEnd.result), battle_kind_name(ev->u.battleEnd.kind));
-        if (ev->u.battleEnd.trainers[0] != 0) {
-            j_fmt(&j, ",\"trainers\":[%u", (unsigned)ev->u.battleEnd.trainers[0]);
-            if (ev->u.battleEnd.trainers[1] != 0) {
-                j_fmt(&j, ",%u", (unsigned)ev->u.battleEnd.trainers[1]);
-            }
-            j_raw(&j, "]", 1);
-        }
-        j_raw(&j, "}", 1);
+        bs_u8(&b, ev->u.battleEnd.result);
+        bs_u8(&b, ev->u.battleEnd.kind);
+        bs_u16(&b, ev->u.battleEnd.trainers[0]);
+        bs_u16(&b, ev->u.battleEnd.trainers[1]);
         break;
     case NITRO_LS_EVT_POKEMON_CAUGHT:
-        j_envelope(&j, seq, session, "pokemon_caught");
-        j_lit(&j, ",\"pokemon\":");
-        j_mon(&j, &ev->u.monEvent.mon, ev->u.monEvent.destination == NITRO_LS_DEST_PARTY);
-        j_fmt(&j, ",\"newDex\":%s,\"destination\":\"%s\",\"box\":%u,\"slot\":%u,\"zoneId\":%u}",
-              ev->u.monEvent.newDex ? "true" : "false",
-              ev->u.monEvent.destination == NITRO_LS_DEST_BOX ? "box" : "party",
-              (unsigned)ev->u.monEvent.box, (unsigned)ev->u.monEvent.slot,
-              (unsigned)ev->u.monEvent.zoneId);
-        break;
     case NITRO_LS_EVT_POKEMON_RECEIVED:
-        j_envelope(&j, seq, session, "pokemon_received");
-        j_lit(&j, ",\"pokemon\":");
-        j_mon(&j, &ev->u.monEvent.mon, ev->u.monEvent.destination == NITRO_LS_DEST_PARTY);
-        j_fmt(&j, ",\"destination\":\"%s\",\"box\":%u,\"slot\":%u,\"zoneId\":%u}",
-              ev->u.monEvent.destination == NITRO_LS_DEST_BOX ? "box" : "party",
-              (unsigned)ev->u.monEvent.box, (unsigned)ev->u.monEvent.slot,
-              (unsigned)ev->u.monEvent.zoneId);
+        bs_mon(&b, &ev->u.monEvent.mon, ev->u.monEvent.destination == NITRO_LS_DEST_PARTY);
+        bs_u8(&b, ev->u.monEvent.newDex ? 1u : 0u);
+        bs_u8(&b, ev->u.monEvent.destination);
+        bs_u8(&b, ev->u.monEvent.box);
+        bs_u8(&b, ev->u.monEvent.slot);
+        bs_u16(&b, ev->u.monEvent.zoneId);
         break;
     case NITRO_LS_EVT_POKEMON_EVOLVED:
-        j_envelope(&j, seq, session, "pokemon_evolved");
-        j_fmt(&j, ",\"slot\":%u,\"fromSpecies\":%u,\"toSpecies\":%u,\"gender\":%u",
-              (unsigned)ev->u.evolve.slot, (unsigned)ev->u.evolve.fromSpecies,
-              (unsigned)ev->u.evolve.toSpecies, (unsigned)ev->u.evolve.gender);
-        if (ev->u.evolve.form != 0) {
-            j_fmt(&j, ",\"form\":%u", (unsigned)ev->u.evolve.form);
-        }
-        if (ev->u.evolve.shiny) {
-            j_lit(&j, ",\"shiny\":true");
-        }
-        j_raw(&j, "}", 1);
+        bs_u8(&b, ev->u.evolve.slot);
+        bs_u16(&b, ev->u.evolve.fromSpecies);
+        bs_u16(&b, ev->u.evolve.toSpecies);
+        bs_u8(&b, ev->u.evolve.form);
+        bs_u8(&b, ev->u.evolve.gender);
+        bs_u8(&b, ev->u.evolve.shiny ? 1u : 0u);
         break;
     case NITRO_LS_EVT_EGG_RECEIVED:
     case NITRO_LS_EVT_EGG_HATCHED:
-        j_envelope(&j, seq, session, ev->type == NITRO_LS_EVT_EGG_HATCHED ? "egg_hatched" : "egg_received");
-        j_fmt(&j, ",\"slot\":%u,\"species\":%u,\"form\":%u,\"gender\":%u,\"shiny\":%s,\"zoneId\":%u}",
-              (unsigned)ev->u.egg.slot, (unsigned)ev->u.egg.species, (unsigned)ev->u.egg.form,
-              (unsigned)ev->u.egg.gender, ev->u.egg.shiny ? "true" : "false", (unsigned)ev->u.egg.zoneId);
+        bs_u8(&b, ev->u.egg.slot);
+        bs_u16(&b, ev->u.egg.species);
+        bs_u8(&b, ev->u.egg.form);
+        bs_u8(&b, ev->u.egg.gender);
+        bs_u8(&b, ev->u.egg.shiny ? 1u : 0u);
+        bs_u16(&b, ev->u.egg.zoneId);
         break;
     case NITRO_LS_EVT_DEX_SEEN:
-        j_envelope(&j, seq, session, "dex_seen");
-        j_fmt(&j, ",\"species\":%u,\"form\":%u,\"gender\":%u,\"shiny\":%s}",
-              (unsigned)ev->u.dexSeen.species, (unsigned)ev->u.dexSeen.form,
-              (unsigned)ev->u.dexSeen.gender, ev->u.dexSeen.shiny ? "true" : "false");
+        bs_u16(&b, ev->u.dexSeen.species);
+        bs_u8(&b, ev->u.dexSeen.form);
+        bs_u8(&b, ev->u.dexSeen.gender);
+        bs_u8(&b, ev->u.dexSeen.shiny ? 1u : 0u);
         break;
     case NITRO_LS_EVT_ITEM_OBTAINED:
     case NITRO_LS_EVT_ITEM_USED:
-        j_envelope(&j, seq, session, ev->type == NITRO_LS_EVT_ITEM_OBTAINED ? "item_obtained" : "item_used");
-        j_fmt(&j, ",\"itemId\":%u,\"delta\":%ld,\"total\":%u,\"zoneId\":%u}",
-              (unsigned)ev->u.item.itemId, (long)ev->u.item.delta, (unsigned)ev->u.item.total,
-              (unsigned)ev->u.item.zoneId);
+        bs_u16(&b, ev->u.item.itemId);
+        bs_i32(&b, ev->u.item.delta);
+        bs_u16(&b, ev->u.item.total);
+        bs_u16(&b, ev->u.item.zoneId);
         break;
     case NITRO_LS_EVT_GROTTO_VISITED:
-        j_envelope(&j, seq, session, "grotto_visited");
-        j_fmt(&j, ",\"grottoId\":%u,\"visitedMask\":%lu}",
-              (unsigned)ev->u.grotto.grottoId, (unsigned long)ev->u.grotto.visitedMask);
+        bs_u8(&b, ev->u.grotto.grottoId);
+        bs_u32(&b, ev->u.grotto.visitedMask);
         break;
     case NITRO_LS_EVT_NPC_TRADE_COMPLETED:
-        j_envelope(&j, seq, session, "npc_trade_completed");
-        j_fmt(&j, ",\"tradeId\":%u,\"species\":%u,\"gender\":%u",
-              (unsigned)ev->u.npcTrade.tradeId, (unsigned)ev->u.npcTrade.species,
-              (unsigned)ev->u.npcTrade.gender);
-        if (ev->u.npcTrade.form != 0) {
-            j_fmt(&j, ",\"form\":%u", (unsigned)ev->u.npcTrade.form);
-        }
-        if (ev->u.npcTrade.shiny) {
-            j_lit(&j, ",\"shiny\":true");
-        }
-        j_fmt(&j, ",\"zoneId\":%u}", (unsigned)ev->u.npcTrade.zoneId);
+        bs_u8(&b, ev->u.npcTrade.tradeId);
+        bs_u16(&b, ev->u.npcTrade.species);
+        bs_u8(&b, ev->u.npcTrade.form);
+        bs_u8(&b, ev->u.npcTrade.gender);
+        bs_u8(&b, ev->u.npcTrade.shiny ? 1u : 0u);
+        bs_u16(&b, ev->u.npcTrade.zoneId);
         break;
     default:
         return -1;
     }
-    return j.err;
+    bs_flush(&b);
+    return b.err;
 }
 
-int NitroLiveSync_WriteBattleStartJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                       const NitroLiveSyncBattleInfo *battle)
+int NitroLiveSync_WriteBattleStartBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                      const NitroLiveSyncBattleInfo *battle)
 {
-    JsonOut j = { writeFn, ctx, 0 };
-
-    if (battle == NULL) {
-        return -1;
-    }
-    j_envelope(&j, seq, session, "battle_start");
-    j_raw(&j, ",", 1);
-    j_battle_info_fields(&j, battle);
-    j_raw(&j, "}", 1);
-    return j.err;
+    BinStream b = { writeFn, ctx, { 0 }, 0, 0 };
+    if (battle == NULL) return -1;
+    bs_header(&b, NITRO_LS_BIN_BATTLE_START, seq, sessionId);
+    bs_battle_info(&b, battle);
+    bs_flush(&b);
+    return b.err;
 }
 
 int NitroLiveSync_BattleHasDiff(const NitroLiveSyncBattleInfo *prev, const NitroLiveSyncBattleInfo *curr)
 {
     uint8_t i;
-
-    if (curr == NULL) {
-        return 0;
-    }
-    if (prev == NULL) {
-        return 1;
-    }
+    if (curr == NULL) return 0;
+    if (prev == NULL) return 1;
     if (prev->turn != curr->turn || prev->allyCount != curr->allyCount || prev->foeCount != curr->foeCount ||
         prev->weather != curr->weather || prev->weatherTurns != curr->weatherTurns ||
         prev->fieldState != curr->fieldState || prev->fieldFlags != curr->fieldFlags) {
         return 1;
     }
     for (i = 0; i < curr->allyCount && i < NITRO_LIVESYNC_MAX_BATTLE_ALLY; i++) {
-        if (bmon_diff_mask(&prev->ally[i], &curr->ally[i]) != 0) {
-            return 1;
-        }
+        if (bmon_diff_mask(&prev->ally[i], &curr->ally[i]) != 0) return 1;
     }
     for (i = 0; i < curr->foeCount && i < NITRO_LIVESYNC_MAX_BATTLE_SIDE; i++) {
-        if (bmon_diff_mask(&prev->foe[i], &curr->foe[i]) != 0) {
-            return 1;
-        }
+        if (bmon_diff_mask(&prev->foe[i], &curr->foe[i]) != 0) return 1;
     }
     return 0;
 }
 
-int NitroLiveSync_WriteBattleUpdateJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                        const NitroLiveSyncBattleInfo *prev, const NitroLiveSyncBattleInfo *curr)
+int NitroLiveSync_WriteBattleUpdateBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                       const NitroLiveSyncBattleInfo *prev, const NitroLiveSyncBattleInfo *curr)
 {
-    JsonOut j = { writeFn, ctx, 0 };
-    uint8_t i;
-    int anyAlly = 0;
-    int anyFoe = 0;
+    BinStream b = { writeFn, ctx, { 0 }, 0, 0 };
+    uint8_t hdrMask = 0, allyChanged = 0, foeChanged = 0, i;
+    int allyDiffs[NITRO_LIVESYNC_MAX_BATTLE_ALLY];
+    int foeDiffs[NITRO_LIVESYNC_MAX_BATTLE_SIDE];
+    uint8_t ac, fc;
 
-    if (curr == NULL) {
-        return -1;
-    }
+    if (curr == NULL) return -1;
     if (prev == NULL) {
-        return NitroLiveSync_WriteBattleStartJson(writeFn, ctx, seq, session, curr);
+        return NitroLiveSync_WriteBattleStartBin(writeFn, ctx, seq, sessionId, curr);
     }
 
-    j_envelope(&j, seq, session, "battle_update");
-    if (prev->turn != curr->turn) {
-        j_fmt(&j, ",\"turn\":%u", (unsigned)curr->turn);
-    }
-    if (prev->weather != curr->weather || prev->weatherTurns != curr->weatherTurns) {
-        j_fmt(&j, ",\"weather\":%u,\"weatherTurns\":%u",
-              (unsigned)curr->weather, (unsigned)curr->weatherTurns);
-    }
-    if (prev->fieldState != curr->fieldState) {
-        j_fmt(&j, ",\"fieldState\":%u", (unsigned)curr->fieldState);
-    }
-    if (prev->fieldFlags != curr->fieldFlags) {
-        j_fmt(&j, ",\"fieldFlags\":%u,\"waitingForCommand\":%s",
-              (unsigned)curr->fieldFlags,
-              (curr->fieldFlags & NITRO_LS_FIELD_WAITING_CMD) ? "true" : "false");
-    }
+    ac = curr->allyCount <= NITRO_LIVESYNC_MAX_BATTLE_ALLY ? curr->allyCount : NITRO_LIVESYNC_MAX_BATTLE_ALLY;
+    fc = curr->foeCount <= NITRO_LIVESYNC_MAX_BATTLE_SIDE ? curr->foeCount : NITRO_LIVESYNC_MAX_BATTLE_SIDE;
 
-    for (i = 0; i < curr->allyCount && i < NITRO_LIVESYNC_MAX_BATTLE_ALLY; i++) {
-        int isNew = (i >= prev->allyCount);
-        int diff = isNew ? 1 : bmon_diff_mask(&prev->ally[i], &curr->ally[i]);
-        if (diff != 0) {
-            if (!anyAlly) {
-                j_lit(&j, ",\"a\":[");
-                anyAlly = 1;
-            } else {
-                j_raw(&j, ",", 1);
-            }
-            if (isNew) {
-                j_battle_mon(&j, &curr->ally[i]);
-            } else {
-                j_battle_mon_delta(&j, &prev->ally[i], &curr->ally[i], diff);
-            }
-        }
-    }
-    if (anyAlly) {
-        j_raw(&j, "]", 1);
-    }
+    if (prev->turn != curr->turn) hdrMask |= 1u << 0;
+    if (prev->weather != curr->weather || prev->weatherTurns != curr->weatherTurns) hdrMask |= 1u << 1;
+    if (prev->fieldState != curr->fieldState) hdrMask |= 1u << 2;
+    if (prev->fieldFlags != curr->fieldFlags) hdrMask |= 1u << 3;
 
-    for (i = 0; i < curr->foeCount && i < NITRO_LIVESYNC_MAX_BATTLE_SIDE; i++) {
-        int isNew = (i >= prev->foeCount);
-        int diff = isNew ? 1 : bmon_diff_mask(&prev->foe[i], &curr->foe[i]);
-        if (diff != 0) {
-            if (!anyFoe) {
-                j_lit(&j, ",\"f\":[");
-                anyFoe = 1;
-            } else {
-                j_raw(&j, ",", 1);
-            }
-            if (isNew) {
-                j_battle_mon(&j, &curr->foe[i]);
-            } else {
-                j_battle_mon_delta(&j, &prev->foe[i], &curr->foe[i], diff);
+    for (i = 0; i < ac; i++) {
+        allyDiffs[i] = (i >= prev->allyCount) ? -1 : bmon_diff_mask(&prev->ally[i], &curr->ally[i]);
+        if (allyDiffs[i] != 0) allyChanged++;
+    }
+    for (i = 0; i < fc; i++) {
+        foeDiffs[i] = (i >= prev->foeCount) ? -1 : bmon_diff_mask(&prev->foe[i], &curr->foe[i]);
+        if (foeDiffs[i] != 0) foeChanged++;
+    }
+    if (allyChanged > 0) hdrMask |= 1u << 4;
+    if (foeChanged > 0) hdrMask |= 1u << 5;
+
+    bs_header(&b, NITRO_LS_BIN_BATTLE_UPDATE, seq, sessionId);
+    bs_u8(&b, hdrMask);
+    if (hdrMask & (1u << 0)) bs_u16(&b, curr->turn);
+    if (hdrMask & (1u << 1)) { bs_u8(&b, curr->weather); bs_u8(&b, curr->weatherTurns); }
+    if (hdrMask & (1u << 2)) bs_u32(&b, curr->fieldState);
+    if (hdrMask & (1u << 3)) bs_u8(&b, curr->fieldFlags);
+    if (allyChanged > 0) {
+        bs_u8(&b, allyChanged);
+        for (i = 0; i < ac; i++) {
+            if (allyDiffs[i] == -1) {
+                bs_u8(&b, 1u);
+                bs_battle_mon(&b, &curr->ally[i]);
+            } else if (allyDiffs[i] != 0) {
+                bs_u8(&b, 0u);
+                bs_battle_mon_delta(&b, &curr->ally[i], (uint32_t)allyDiffs[i]);
             }
         }
     }
-    if (anyFoe) {
-        j_raw(&j, "]", 1);
+    if (foeChanged > 0) {
+        bs_u8(&b, foeChanged);
+        for (i = 0; i < fc; i++) {
+            if (foeDiffs[i] == -1) {
+                bs_u8(&b, 1u);
+                bs_battle_mon(&b, &curr->foe[i]);
+            } else if (foeDiffs[i] != 0) {
+                bs_u8(&b, 0u);
+                bs_battle_mon_delta(&b, &curr->foe[i], (uint32_t)foeDiffs[i]);
+            }
+        }
     }
-
-    j_raw(&j, "}", 1);
-    return j.err;
+    bs_flush(&b);
+    return b.err;
 }
 
-int NitroLiveSync_WriteSnapshotJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                    const NitroLiveSyncSnapshot *s)
+int NitroLiveSync_WriteSnapshotBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                   const NitroLiveSyncSnapshot *s)
 {
-    JsonOut j = { writeFn, ctx, 0 };
+    BinStream b = { writeFn, ctx, { 0 }, 0, 0 };
     uint32_t i;
-    const char *sname;
+    uint8_t snapFlags;
+    uint32_t nStd, nExt, nHigh, nRgn;
+    uint16_t workCount = 0;
 
-    if (s == NULL) {
-        return -1;
-    }
+    if (s == NULL) return -1;
 
-    j_envelope(&j, seq, session, "snapshot");
-    j_fmt(&j, ",\"inGame\":%s,\"game\":", s->inGame ? "true" : "false");
-    j_str(&j, s->game[0] != '\0' ? s->game : "black2");
-
+    bs_header(&b, NITRO_LS_BIN_SNAPSHOT, seq, sessionId);
+    bs_u8(&b, s->inGame ? 1u : 0u);
+    bs_str8(&b, s->game[0] != '\0' ? s->game : "black2");
     if (!s->inGame) {
-        j_raw(&j, "}", 1);
-        return j.err;
+        bs_flush(&b);
+        return b.err;
     }
 
-    /* Trainer & metadata */
-    j_lit(&j, ",\"trainer\":{\"name\":");
-    j_str(&j, s->trainerName);
-    j_fmt(&j, ",\"tid\":%u,\"sid\":%u,\"gender\":%u,\"money\":%lu,\"playSeconds\":%lu}",
-          (unsigned)s->tid, (unsigned)s->sid, (unsigned)s->gender,
-          (unsigned long)s->money, (unsigned long)s->playSeconds);
-    j_fmt(&j, ",\"difficulty\":\"%s\",\"starter\":", difficulty_name(s->difficulty));
-    sname = starter_name(s->starter);
-    if (sname != NULL) {
-        j_str(&j, sname);
-    } else {
-        j_lit(&j, "null");
-    }
-    j_fmt(&j, ",\"zoneId\":%u,\"season\":%u,\"seasonName\":\"%s\",\"timeOfDay\":%u",
-          (unsigned)s->zoneId, (unsigned)s->season, season_name(s->season), (unsigned)s->timeOfDay);
-    if (s->hasPlayerPos) {
-        j_fmt(&j, ",\"playerPos\":{\"zoneId\":%u,\"x\":%ld,\"y\":%ld,\"z\":%ld,\"facing\":%u}",
-              (unsigned)s->playerPos.zoneId, (long)s->playerPos.x, (long)s->playerPos.y,
-              (long)s->playerPos.z, (unsigned)s->playerPos.facing);
-    }
-    if (s->levelCap > 0u) {
-        j_fmt(&j, ",\"levelCap\":%u", (unsigned)s->levelCap);
-    }
-    if (s->nuzlocke) {
-        j_lit(&j, ",\"nuzlocke\":true");
-    }
-    if (s->hasLocation) {
-        j_fmt(&j, ",\"location\":{\"zoneId\":%u,\"gridX\":%d,\"gridY\":%d,\"gridZ\":%d,\"facing\":%u,\"weather\":%u}",
-              (unsigned)s->zoneId, (int)s->gridX, (int)s->gridY, (int)s->gridZ,
-              (unsigned)s->facing, (unsigned)s->fieldWeather);
-    }
+    snapFlags = (uint8_t)(
+        (s->hasPlayerPos ? 1u : 0u) |
+        ((s->hasLocation ? 1u : 0u) << 1) |
+        ((s->hasTower ? 1u : 0u) << 2) |
+        ((s->towerRunning ? 1u : 0u) << 3) |
+        ((s->hasVanillaDex ? 1u : 0u) << 4) |
+        (((s->hasExtDex && s->extDexBytes <= sizeof(s->extCaught)) ? 1u : 0u) << 5) |
+        ((s->hasActiveBattle ? 1u : 0u) << 6) |
+        ((s->hasVol3 ? 1u : 0u) << 7));
 
-    if (s->hasTower) {
-        j_fmt(&j, ",\"tower\":{\"black\":%u,\"white\":%u,\"run\":", (unsigned)s->towerBlack, (unsigned)s->towerWhite);
-        if (s->towerRunning) {
-            j_fmt(&j, "{\"floor\":%u,\"room\":%u,\"flags\":[", (unsigned)s->towerFloor, (unsigned)s->towerRoom);
-            for (i = 0; i < 5; ++i) {
-                j_fmt(&j, "%s%lu", i ? "," : "", (unsigned long)s->towerFlags[i]);
-            }
-            j_lit(&j, "]}");
-        } else {
-            j_lit(&j, "null");
+    bs_str8(&b, s->trainerName);
+    bs_u16(&b, s->tid);
+    bs_u16(&b, s->sid);
+    bs_u8(&b, s->gender);
+    bs_u8(&b, s->difficulty);
+    bs_i8(&b, s->starter);
+    bs_u8(&b, s->levelCap);
+    bs_u8(&b, s->nuzlocke ? 1u : 0u);
+    bs_u32(&b, s->money);
+    bs_u32(&b, s->playSeconds);
+    bs_u16(&b, s->zoneId);
+    bs_u8(&b, s->season);
+    bs_u8(&b, s->timeOfDay);
+    bs_u8(&b, snapFlags);
+
+    if (snapFlags & (1u << 0)) {
+        bs_u16(&b, s->playerPos.zoneId);
+        bs_i32(&b, s->playerPos.x);
+        bs_i32(&b, s->playerPos.y);
+        bs_i32(&b, s->playerPos.z);
+        bs_u8(&b, s->playerPos.facing);
+    }
+    if (snapFlags & (1u << 1)) {
+        bs_i16(&b, s->gridX);
+        bs_i16(&b, s->gridY);
+        bs_i16(&b, s->gridZ);
+        bs_u8(&b, s->facing);
+        bs_u8(&b, s->fieldWeather);
+    }
+    if (snapFlags & (1u << 2)) {
+        bs_u8(&b, s->towerBlack);
+        bs_u8(&b, s->towerWhite);
+        if (snapFlags & (1u << 3)) {
+            bs_u8(&b, s->towerFloor);
+            bs_u8(&b, s->towerRoom);
+            for (i = 0; i < 5u; i++) bs_u32(&b, s->towerFlags[i]);
         }
-        j_lit(&j, "}");
     }
 
-    /* Badges & leagues */
-    j_fmt(&j, ",\"badges\":{\"unovaMask\":%u,\"johtoMask\":%u,\"firstLeague\":%s,\"johtoLeague\":%s}",
-          (unsigned)s->unovaBadgeMask, (unsigned)s->johtoBadgeMask,
-          s->firstLeague ? "true" : "false", s->johtoLeague ? "true" : "false");
+    bs_u8(&b, s->unovaBadgeMask);
+    bs_u8(&b, s->johtoBadgeMask);
+    bs_u8(&b, s->firstLeague ? 1u : 0u);
+    bs_u8(&b, s->johtoLeague ? 1u : 0u);
 
-    /* Party */
-    j_lit(&j, ",\"party\":[");
-    for (i = 0; i < s->partyCount && i < NITRO_LIVESYNC_MAX_PARTY; i++) {
-        if (i > 0) {
-            j_raw(&j, ",", 1);
-        }
-        j_mon(&j, &s->party[i], 1);
-    }
-    j_raw(&j, "]", 1);
-
-    /* Pokédex */
-    j_lit(&j, ",\"dex\":{\"vanilla\":");
-    if (s->hasVanillaDex) {
-        j_lit(&j, "{\"caughtHex\":");
-        j_hex(&j, s->vanillaCaught, sizeof(s->vanillaCaught));
-        j_lit(&j, ",\"seenMaleHex\":");
-        j_hex(&j, s->vanillaSeen[0], sizeof(s->vanillaSeen[0]));
-        j_lit(&j, ",\"seenFemaleHex\":");
-        j_hex(&j, s->vanillaSeen[1], sizeof(s->vanillaSeen[1]));
-        j_lit(&j, ",\"seenShinyMaleHex\":");
-        j_hex(&j, s->vanillaSeen[2], sizeof(s->vanillaSeen[2]));
-        j_lit(&j, ",\"seenShinyFemaleHex\":");
-        j_hex(&j, s->vanillaSeen[3], sizeof(s->vanillaSeen[3]));
-        j_lit(&j, ",\"seenFormsHex\":");
-        j_hex(&j, s->vanillaSeenForms[0], sizeof(s->vanillaSeenForms[0]));
-        j_lit(&j, ",\"seenShinyFormsHex\":");
-        j_hex(&j, s->vanillaSeenForms[1], sizeof(s->vanillaSeenForms[1]));
-        j_raw(&j, "}", 1);
-    } else {
-        j_lit(&j, "null");
-    }
-
-    j_lit(&j, ",\"extended\":");
-    if (s->hasExtDex && s->extDexBytes <= sizeof(s->extCaught)) {
-        j_lit(&j, "{\"caughtHex\":");
-        j_hex(&j, s->extCaught, s->extDexBytes);
-        j_lit(&j, ",\"seenMaleHex\":");
-        j_hex(&j, s->extSeen[0], s->extDexBytes);
-        j_lit(&j, ",\"seenFemaleHex\":");
-        j_hex(&j, s->extSeen[1], s->extDexBytes);
-        j_lit(&j, ",\"seenShinyMaleHex\":");
-        j_hex(&j, s->extSeen[2], s->extDexBytes);
-        j_lit(&j, ",\"seenShinyFemaleHex\":");
-        j_hex(&j, s->extSeen[3], s->extDexBytes);
-        j_lit(&j, ",\"forms\":[");
-        for (i = 0; i < s->extFormCount && i < NITRO_LIVESYNC_MAX_EXT_FORMS; i++) {
-            if (i > 0) {
-                j_raw(&j, ",", 1);
-            }
-            j_fmt(&j, "{\"species\":%u,\"normalMask\":%lu,\"shinyMask\":%lu}",
-                  (unsigned)s->extForms[i].species, (unsigned long)s->extForms[i].normalMask,
-                  (unsigned long)s->extForms[i].shinyMask);
-        }
-        j_lit(&j, "]}");
-    } else {
-        j_lit(&j, "null");
-    }
-    j_raw(&j, "}", 1);
-
-    /* Bag & extra TMs */
-    j_lit(&j, ",\"bag\":{");
-    for (i = 0; i < s->bagCount && i < NITRO_LIVESYNC_MAX_BAG_ITEMS; i++) {
-        if (i > 0) {
-            j_raw(&j, ",", 1);
-        }
-        j_fmt(&j, "\"%u\":%u", (unsigned)s->bag[i].id, (unsigned)s->bag[i].count);
-    }
-    j_lit(&j, "},\"extraTmHex\":");
-    j_hex(&j, s->extraTm, s->extraTmLen <= sizeof(s->extraTm) ? s->extraTmLen : sizeof(s->extraTm));
-
-    /* Flags & works */
-    j_lit(&j, ",\"flags\":{\"standardHex\":");
-    j_hex(&j, s->stdFlags, s->stdFlagsLen <= sizeof(s->stdFlags) ? s->stdFlagsLen : sizeof(s->stdFlags));
-    j_lit(&j, ",\"extHex\":");
-    j_hex(&j, s->extFlags, s->extFlagsLen <= sizeof(s->extFlags) ? s->extFlagsLen : sizeof(s->extFlags));
-    j_lit(&j, ",\"regionalHex\":");
-    j_hex(&j, s->rgnFlags, s->rgnFlagsLen <= sizeof(s->rgnFlags) ? s->rgnFlagsLen : sizeof(s->rgnFlags));
-    j_lit(&j, ",\"regionalExtraHex\":");
-    j_hex(&j, s->rgnExtraFlags,
-          s->rgnExtraFlagsLen <= sizeof(s->rgnExtraFlags) ? s->rgnExtraFlagsLen : sizeof(s->rgnExtraFlags));
-    j_lit(&j, "},\"works\":{\"standardHex\":");
-    j_hex_u16_le(&j, s->stdWorks, s->stdWorksCount <= 431u ? s->stdWorksCount : 431u);
-    j_lit(&j, ",\"extHex\":");
-    j_hex_u16_le(&j, s->extWorks, s->extWorksCount <= 128u ? s->extWorksCount : 128u);
-    j_lit(&j, ",\"regionalHex\":");
-    j_hex_u16_le(&j, s->rgnWorks, s->rgnWorksCount <= 256u ? s->rgnWorksCount : 256u);
-    j_lit(&j, ",\"highHex\":");
-    j_hex_u16_le(&j, s->highWorks, s->highWorksCount <= 64u ? s->highWorksCount : 64u);
-    j_lit(&j, "},\"vars\":{");
     {
-        uint32_t firstVar = 1u;
-        uint32_t nStd = s->stdWorksCount <= 431u ? s->stdWorksCount : 431u;
-        uint32_t nExt = s->extWorksCount <= 128u ? s->extWorksCount : 128u;
-        uint32_t nHigh = s->highWorksCount <= 64u ? s->highWorksCount : 64u;
-        uint32_t nRgn = s->rgnWorksCount <= 256u ? s->rgnWorksCount : 256u;
+        uint8_t pc = s->partyCount <= NITRO_LIVESYNC_MAX_PARTY ? s->partyCount : NITRO_LIVESYNC_MAX_PARTY;
+        bs_u8(&b, pc);
+        for (i = 0; i < pc; i++) bs_mon(&b, &s->party[i], 1);
+    }
 
-        /* Skip volatile local scratch 0x4000..0x401F */
-        for (i = 32u; i < nStd; i++) {
-            if (s->stdWorks[i] != 0u) {
-                if (!firstVar) j_raw(&j, ",", 1);
-                firstVar = 0u;
-                j_fmt(&j, "\"%u\":%u", (unsigned)(0x4000u + i), (unsigned)s->stdWorks[i]);
-            }
-        }
-        for (i = 0u; i < nExt; i++) {
-            if (s->extWorks[i] != 0u) {
-                if (!firstVar) j_raw(&j, ",", 1);
-                firstVar = 0u;
-                j_fmt(&j, "\"%u\":%u", (unsigned)(0x5000u + i), (unsigned)s->extWorks[i]);
-            }
-        }
-        for (i = 0u; i < nHigh; i++) {
-            if (s->highWorks[i] != 0u) {
-                if (!firstVar) j_raw(&j, ",", 1);
-                firstVar = 0u;
-                j_fmt(&j, "\"%u\":%u", (unsigned)(0x5080u + i), (unsigned)s->highWorks[i]);
-            }
-        }
-        for (i = 0u; i < nRgn; i++) {
-            if (s->rgnWorks[i] != 0u) {
-                if (!firstVar) j_raw(&j, ",", 1);
-                firstVar = 0u;
-                j_fmt(&j, "\"%u\":%u", (unsigned)(0x5100u + i), (unsigned)s->rgnWorks[i]);
-            }
+    if (snapFlags & (1u << 4)) {
+        bs_bytes(&b, s->vanillaCaught, sizeof(s->vanillaCaught));
+        for (i = 0; i < 4u; i++) bs_bytes(&b, s->vanillaSeen[i], sizeof(s->vanillaSeen[i]));
+        bs_bytes(&b, s->vanillaSeenForms[0], sizeof(s->vanillaSeenForms[0]));
+        bs_bytes(&b, s->vanillaSeenForms[1], sizeof(s->vanillaSeenForms[1]));
+    }
+    if (snapFlags & (1u << 5)) {
+        uint16_t fc = s->extFormCount <= NITRO_LIVESYNC_MAX_EXT_FORMS ? s->extFormCount : NITRO_LIVESYNC_MAX_EXT_FORMS;
+        bs_u16(&b, s->extDexBytes);
+        bs_bytes(&b, s->extCaught, s->extDexBytes);
+        for (i = 0; i < 4u; i++) bs_bytes(&b, s->extSeen[i], s->extDexBytes);
+        bs_u16(&b, fc);
+        for (i = 0; i < fc; i++) {
+            bs_u16(&b, s->extForms[i].species);
+            bs_u32(&b, s->extForms[i].normalMask);
+            bs_u32(&b, s->extForms[i].shinyMask);
         }
     }
-    j_raw(&j, "}", 1);
+
+    {
+        uint16_t bc = s->bagCount <= NITRO_LIVESYNC_MAX_BAG_ITEMS ? s->bagCount : NITRO_LIVESYNC_MAX_BAG_ITEMS;
+        uint8_t tmLen = s->extraTmLen <= sizeof(s->extraTm) ? s->extraTmLen : (uint8_t)sizeof(s->extraTm);
+        bs_u16(&b, bc);
+        for (i = 0; i < bc; i++) {
+            bs_u16(&b, s->bag[i].id);
+            bs_u16(&b, s->bag[i].count);
+        }
+        bs_u8(&b, tmLen);
+        bs_bytes(&b, s->extraTm, tmLen);
+    }
+
+    /* Raw flag bitmaps (no 2x hex expansion) */
+    {
+        uint16_t l0 = s->stdFlagsLen <= sizeof(s->stdFlags) ? s->stdFlagsLen : (uint16_t)sizeof(s->stdFlags);
+        uint16_t l1 = s->extFlagsLen <= sizeof(s->extFlags) ? s->extFlagsLen : (uint16_t)sizeof(s->extFlags);
+        uint16_t l2 = s->rgnFlagsLen <= sizeof(s->rgnFlags) ? s->rgnFlagsLen : (uint16_t)sizeof(s->rgnFlags);
+        uint16_t l3 = s->rgnExtraFlagsLen <= sizeof(s->rgnExtraFlags) ? s->rgnExtraFlagsLen : (uint16_t)sizeof(s->rgnExtraFlags);
+        bs_u16(&b, l0); bs_bytes(&b, s->stdFlags, l0);
+        bs_u16(&b, l1); bs_bytes(&b, s->extFlags, l1);
+        bs_u16(&b, l2); bs_bytes(&b, s->rgnFlags, l2);
+        bs_u16(&b, l3); bs_bytes(&b, s->rgnExtraFlags, l3);
+    }
+
+    /* Sparse non-zero works (eliminates duplicate hex + vars payload) */
+    nStd = s->stdWorksCount <= 431u ? s->stdWorksCount : 431u;
+    nExt = s->extWorksCount <= 128u ? s->extWorksCount : 128u;
+    nHigh = s->highWorksCount <= 64u ? s->highWorksCount : 64u;
+    nRgn = s->rgnWorksCount <= 256u ? s->rgnWorksCount : 256u;
+    for (i = 32u; i < nStd; i++) if (s->stdWorks[i] != 0u) workCount++;
+    for (i = 0u; i < nExt; i++) if (s->extWorks[i] != 0u) workCount++;
+    for (i = 0u; i < nHigh; i++) if (s->highWorks[i] != 0u) workCount++;
+    for (i = 0u; i < nRgn; i++) if (s->rgnWorks[i] != 0u) workCount++;
+    bs_u16(&b, workCount);
+    for (i = 32u; i < nStd; i++) if (s->stdWorks[i] != 0u) { bs_u16(&b, (uint16_t)(0x4000u + i)); bs_u16(&b, s->stdWorks[i]); }
+    for (i = 0u; i < nExt; i++) if (s->extWorks[i] != 0u) { bs_u16(&b, (uint16_t)(0x5000u + i)); bs_u16(&b, s->extWorks[i]); }
+    for (i = 0u; i < nHigh; i++) if (s->highWorks[i] != 0u) { bs_u16(&b, (uint16_t)(0x5080u + i)); bs_u16(&b, s->highWorks[i]); }
+    for (i = 0u; i < nRgn; i++) if (s->rgnWorks[i] != 0u) { bs_u16(&b, (uint16_t)(0x5100u + i)); bs_u16(&b, s->rgnWorks[i]); }
 
     /* PC boxes metadata */
     {
         uint8_t total = s->boxesTotal <= NITRO_LIVESYNC_MAX_BOXES ? s->boxesTotal : NITRO_LIVESYNC_MAX_BOXES;
+        bs_u8(&b, total);
+        bs_u8(&b, s->boxesUnlocked);
+        bs_bytes(&b, s->boxOccupiedCounts, total);
+        bs_bytes(&b, s->boxWallpapers, total);
+        for (i = 0; i < total; i++) bs_str8(&b, s->boxNames[i]);
+    }
 
-        j_fmt(&j, ",\"boxesMeta\":{\"total\":%u,\"unlocked\":%u,\"occupiedCounts\":[",
-              (unsigned)total, (unsigned)s->boxesUnlocked);
-        for (i = 0; i < total; i++) {
-            if (i > 0) {
-                j_raw(&j, ",", 1);
+    /* Owned summary */
+    {
+        uint16_t sc = s->ownedShinyCount <= NITRO_LIVESYNC_MAX_OWNED_SHINY ? s->ownedShinyCount : NITRO_LIVESYNC_MAX_OWNED_SHINY;
+        uint16_t fc = s->ownedFormCount <= NITRO_LIVESYNC_MAX_OWNED_FORMS ? s->ownedFormCount : NITRO_LIVESYNC_MAX_OWNED_FORMS;
+        uint16_t hc = s->pcHeldItemCount <= NITRO_LIVESYNC_MAX_PC_HELD ? s->pcHeldItemCount : NITRO_LIVESYNC_MAX_PC_HELD;
+        bs_u16(&b, sc);
+        for (i = 0; i < sc; i++) {
+            bs_u16(&b, s->ownedShinies[i].species);
+            bs_u8(&b, s->ownedShinies[i].form);
+            bs_u8(&b, s->ownedShinies[i].gender);
+            bs_u8(&b, s->ownedShinies[i].box);
+            bs_u8(&b, s->ownedShinies[i].slot);
+        }
+        bs_u16(&b, fc);
+        for (i = 0; i < fc; i++) {
+            bs_u16(&b, s->ownedForms[i].species);
+            bs_u8(&b, s->ownedForms[i].form);
+            bs_u8(&b, s->ownedForms[i].shiny ? 1u : 0u);
+        }
+        bs_u16(&b, hc);
+        for (i = 0; i < hc; i++) bs_u16(&b, s->pcHeldItems[i]);
+    }
+
+    if (snapFlags & (1u << 6)) {
+        bs_battle_info(&b, &s->activeBattle);
+    }
+
+    bs_u32(&b, s->grottoVisitedMask & 0xFFFFFu);
+    bs_u32(&b, s->grottoFilledMask & 0xFFFFFu);
+    bs_i8(&b, (s->currentGrottoId >= 0 && s->currentGrottoId < 20) ? s->currentGrottoId : -1);
+
+    bs_u32(&b, s->xtransceiverCompletedMask & 0xFFFFFFu);
+    bs_u16(&b, s->xtransceiverCounter);
+    bs_u16(&b, s->xtransceiverLastSpecies);
+    bs_u8(&b, s->xtransceiverBase);
+    bs_u8(&b, s->xtransceiverCallCount);
+    bs_u8(&b, s->xtransceiverMeeting);
+    bs_u8(&b, s->xtransceiverMet ? 1u : 0u);
+    bs_u8(&b, s->xtransceiverHasSpecies ? 1u : 0u);
+    bs_u8(&b, s->fieldTradedMask & 0x0Fu);
+
+    if (snapFlags & (1u << 7)) {
+        uint16_t v3Bits = (uint16_t)(
+            (s->vol3Bw1Started ? 1u : 0u) |
+            ((s->vol3Bw1Completed ? 1u : 0u) << 1) |
+            ((s->vol3IrisCleared ? 1u : 0u) << 2) |
+            ((s->vol3Bw1MegaRingClaimed ? 1u : 0u) << 3) |
+            ((s->vol3Bw1LibertyPassClaimed ? 1u : 0u) << 4) |
+            ((s->vol3Bw1E4Cleared ? 1u : 0u) << 5) |
+            ((s->vol3MemoryLinkActive ? 1u : 0u) << 6) |
+            ((s->vol3VaultUnlocked ? 1u : 0u) << 7) |
+            ((s->vol3Act2FractureVaultActive ? 1u : 0u) << 8));
+        uint8_t msCnt = s->vol3Bw1MegaStoneCount <= 16u ? s->vol3Bw1MegaStoneCount : 16u;
+        uint16_t fLen = s->vol3Bw1FlagsLen <= sizeof(s->vol3Bw1Flags) ? s->vol3Bw1FlagsLen : (uint16_t)sizeof(s->vol3Bw1Flags);
+        uint16_t wTotal = s->vol3Bw1WorksCount <= 512u ? s->vol3Bw1WorksCount : 512u;
+        uint16_t wNonZero = 0;
+
+        bs_u8(&b, s->vol3Version);
+        bs_u8(&b, s->vol3Era);
+        bs_u16(&b, v3Bits);
+        bs_u8(&b, s->vol3CampaignStage);
+        bs_u8(&b, s->vol3IdeologyChoice);
+        bs_u8(&b, s->vol3Bw1BadgeMask);
+        bs_i8(&b, s->vol3Bw1Starter);
+        bs_u8(&b, s->vol3DexSnapshotFlags);
+        bs_u16(&b, s->vol3VaultMonCount);
+        bs_u16(&b, s->vol3VaultClaimedCount);
+        bs_u64(&b, s->vol3Generation);
+        bs_u64(&b, s->vol3CaughtStatics);
+        bs_u8(&b, msCnt);
+        for (i = 0; i < msCnt; i++) bs_u16(&b, s->vol3Bw1MegaStones[i]);
+        bs_str8(&b, s->vol3Bw1PlayerName);
+        bs_u16(&b, fLen);
+        bs_bytes(&b, s->vol3Bw1Flags, fLen);
+        for (i = 0; i < wTotal; i++) if (s->vol3Bw1Works[i] != 0u) wNonZero++;
+        bs_u16(&b, wNonZero);
+        for (i = 0; i < wTotal; i++) {
+            if (s->vol3Bw1Works[i] != 0u) {
+                bs_u16(&b, (uint16_t)i);
+                bs_u16(&b, s->vol3Bw1Works[i]);
             }
-            j_fmt(&j, "%u", (unsigned)s->boxOccupiedCounts[i]);
         }
-        j_lit(&j, "],\"wallpapers\":[");
-        for (i = 0; i < total; i++) {
-            if (i > 0) {
-                j_raw(&j, ",", 1);
-            }
-            j_fmt(&j, "%u", (unsigned)s->boxWallpapers[i]);
-        }
-        j_lit(&j, "],\"names\":[");
-        for (i = 0; i < total; i++) {
-            if (i > 0) {
-                j_raw(&j, ",", 1);
-            }
-            j_str(&j, s->boxNames[i]);
-        }
-        j_lit(&j, "]}");
     }
 
-    /* Owned summary (shinies, forms, PC held items for Mega/G-Max) */
-    j_lit(&j, ",\"ownedSummary\":{\"shinies\":[");
-    for (i = 0; i < s->ownedShinyCount && i < NITRO_LIVESYNC_MAX_OWNED_SHINY; i++) {
-        if (i > 0) {
-            j_raw(&j, ",", 1);
-        }
-        j_fmt(&j, "{\"species\":%u,\"form\":%u,\"gender\":%u,\"box\":%u,\"slot\":%u}",
-              (unsigned)s->ownedShinies[i].species, (unsigned)s->ownedShinies[i].form,
-              (unsigned)s->ownedShinies[i].gender, (unsigned)s->ownedShinies[i].box,
-              (unsigned)s->ownedShinies[i].slot);
-    }
-    j_lit(&j, "],\"forms\":[");
-    for (i = 0; i < s->ownedFormCount && i < NITRO_LIVESYNC_MAX_OWNED_FORMS; i++) {
-        if (i > 0) {
-            j_raw(&j, ",", 1);
-        }
-        j_fmt(&j, "{\"species\":%u,\"form\":%u,\"shiny\":%s}",
-              (unsigned)s->ownedForms[i].species, (unsigned)s->ownedForms[i].form,
-              s->ownedForms[i].shiny ? "true" : "false");
-    }
-    j_lit(&j, "],\"pcHeldItems\":[");
-    for (i = 0; i < s->pcHeldItemCount && i < NITRO_LIVESYNC_MAX_PC_HELD; i++) {
-        if (i > 0) {
-            j_raw(&j, ",", 1);
-        }
-        j_fmt(&j, "%u", (unsigned)s->pcHeldItems[i]);
-    }
-    j_lit(&j, "]}");
-
-    /* Active battle */
-    j_lit(&j, ",\"activeBattle\":");
-    if (s->hasActiveBattle) {
-        j_battle_info(&j, &s->activeBattle);
-    } else {
-        j_lit(&j, "null");
-    }
-
-    /* Hidden Grottos (20 grottos, IDs 0..19) */
-    j_fmt(&j, ",\"grottos\":{\"visitedMask\":%lu,\"filledMask\":%lu,\"currentGrottoId\":",
-          (unsigned long)(s->grottoVisitedMask & 0xFFFFFu),
-          (unsigned long)(s->grottoFilledMask & 0xFFFFFu));
-    if (s->currentGrottoId >= 0 && s->currentGrottoId < 20) {
-        j_fmt(&j, "%d}", (int)s->currentGrottoId);
-    } else {
-        j_lit(&j, "null}");
-    }
-
-    /* In-game & Xtransceiver trades */
-    j_fmt(&j,
-          ",\"trades\":{\"xtransceiverCounter\":%u,\"xtransceiverBase\":%u,"
-          "\"xtransceiverCallCount\":%u,\"xtransceiverMeeting\":%u",
-          (unsigned)s->xtransceiverCounter, (unsigned)s->xtransceiverBase,
-          (unsigned)s->xtransceiverCallCount, (unsigned)s->xtransceiverMeeting);
-    j_fmt(&j,
-          ",\"xtransceiverMet\":%s,\"xtransceiverHasSpecies\":%s,"
-          "\"xtransceiverLastSpecies\":%u,\"xtransceiverCompletedMask\":%lu,"
-          "\"fieldTradedMask\":%u}",
-          s->xtransceiverMet ? "true" : "false", s->xtransceiverHasSpecies ? "true" : "false",
-          (unsigned)s->xtransceiverLastSpecies,
-          (unsigned long)(s->xtransceiverCompletedMask & 0xFFFFFFu),
-          (unsigned)(s->fieldTradedMask & 0x0Fu));
-
-    /* Vol. III Trilogy state (only emitted when running boundless-vol3) */
-    if (s->hasVol3) {
-        const char *bw1Sname = starter_name(s->vol3Bw1Starter);
-        j_fmt(&j,
-              ",\"vol3\":{\"version\":%u,\"generation\":%llu,\"era\":\"%s\","
-              "\"bw1Started\":%s,\"bw1Completed\":%s,\"campaignStage\":%u,"
-              "\"ideologyChoice\":%u,\"irisCleared\":%s,\"bw1BadgeMask\":%u,\"bw1Starter\":",
-              (unsigned)s->vol3Version, (unsigned long long)s->vol3Generation,
-              s->vol3Era == 1u ? "bw1" : "bw2",
-              s->vol3Bw1Started ? "true" : "false",
-              s->vol3Bw1Completed ? "true" : "false",
-              (unsigned)s->vol3CampaignStage,
-              (unsigned)s->vol3IdeologyChoice,
-              s->vol3IrisCleared ? "true" : "false",
-              (unsigned)s->vol3Bw1BadgeMask);
-        if (bw1Sname != NULL) {
-            j_str(&j, bw1Sname);
-        } else {
-            j_lit(&j, "null");
-        }
-        j_fmt(&j,
-              ",\"bw1MegaRingClaimed\":%s,\"bw1LibertyPassClaimed\":%s,"
-              "\"bw1E4Cleared\":%s,\"bw1MegaStoneCount\":%u,\"bw1MegaStones\":[",
-              s->vol3Bw1MegaRingClaimed ? "true" : "false",
-              s->vol3Bw1LibertyPassClaimed ? "true" : "false",
-              s->vol3Bw1E4Cleared ? "true" : "false",
-              (unsigned)s->vol3Bw1MegaStoneCount);
-        for (i = 0; i < s->vol3Bw1MegaStoneCount && i < 16u; i++) {
-            if (i > 0) j_raw(&j, ",", 1);
-            j_fmt(&j, "%u", (unsigned)s->vol3Bw1MegaStones[i]);
-        }
-        j_lit(&j, "],\"bw1PlayerName\":");
-        j_str(&j, s->vol3Bw1PlayerName);
-        j_fmt(&j,
-              ",\"memoryLinkActive\":%s,\"vaultUnlocked\":%s,"
-              "\"vaultMonCount\":%u,\"vaultClaimedCount\":%u,"
-              "\"act2FractureVaultActive\":%s,\"dexSnapshotFlags\":%u,"
-              "\"caughtStaticsLo\":%lu,\"caughtStaticsHi\":%lu,\"bw1FlagsHex\":",
-              s->vol3MemoryLinkActive ? "true" : "false",
-              s->vol3VaultUnlocked ? "true" : "false",
-              (unsigned)s->vol3VaultMonCount,
-              (unsigned)s->vol3VaultClaimedCount,
-              s->vol3Act2FractureVaultActive ? "true" : "false",
-              (unsigned)s->vol3DexSnapshotFlags,
-              (unsigned long)(s->vol3CaughtStatics & 0xFFFFFFFFu),
-              (unsigned long)((s->vol3CaughtStatics >> 32) & 0xFFFFFFFFu));
-        j_hex(&j, s->vol3Bw1Flags,
-              s->vol3Bw1FlagsLen <= sizeof(s->vol3Bw1Flags) ? s->vol3Bw1FlagsLen : sizeof(s->vol3Bw1Flags));
-        j_lit(&j, ",\"bw1WorksHex\":");
-        j_hex_u16_le(&j, s->vol3Bw1Works,
-                     s->vol3Bw1WorksCount <= 512u ? s->vol3Bw1WorksCount : 512u);
-        j_raw(&j, "}", 1);
-    }
-
-    j_raw(&j, "}", 1);
-    return j.err;
+    bs_flush(&b);
+    return b.err;
 }
 
 /* ------------------------------------------- Direct LAN TLS JSON helpers */

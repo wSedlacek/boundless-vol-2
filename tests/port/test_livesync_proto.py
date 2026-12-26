@@ -1,9 +1,9 @@
-"""Host unit tests for portable LiveSync protocol (RFC 6455 WS, RFC 6762 mDNS, JSON, QR)."""
+"""Host unit tests for portable LiveSync protocol (RFC 6455 WS, RFC 6762 mDNS, Binary v4, QR)."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
+import struct
 import subprocess
 import tempfile
 import unittest
@@ -133,6 +133,384 @@ def _qr_decode_byte_mode(grid: list[list[int]]) -> str:
     return out.decode('ascii')
 
 
+_LS_CAPS = (
+    (1 << 0, 'snapshot'), (1 << 1, 'events'), (1 << 2, 'location'),
+    (1 << 3, 'battle_live'), (1 << 4, 'battle_field'), (1 << 5, 'boxes'),
+    (1 << 6, 'save_export'), (1 << 7, 'otel'), (1 << 8, 'linkroom'),
+    (1 << 9, 'time_sync'), (1 << 10, 'player_position'), (1 << 11, 'boundless_ext'),
+    (1 << 12, 'lan_tls'), (1 << 16, 'rpc'), (1 << 17, 'input'),
+    (1 << 18, 'frame_control'), (1 << 19, 'clock_override'), (1 << 20, 'rng_control'),
+    (1 << 21, 'state_mutate'), (1 << 22, 'world_control'), (1 << 23, 'mock_battle'),
+    (1 << 24, 'screenshot'), (1 << 25, 'anim_capture'),
+)
+_LS_STYLES = ('single', 'double', 'triple', 'rotation')
+_LS_RESULTS = ('win', 'lose', 'flee', 'capture', 'draw')
+_LS_REGIONS = ('unova', 'johto', 'league')
+_LS_SEASONS = ('spring', 'summer', 'autumn', 'winter')
+_LS_STARTERS = ('snivy', 'tepig', 'oshawott')
+
+
+def _decode_livesync_bin(buf: bytes) -> dict:
+    pos = 0
+
+    def take(fmt: str):
+        nonlocal pos
+        sz = struct.calcsize(fmt)
+        vals = struct.unpack_from(fmt, buf, pos)
+        pos += sz
+        return vals[0] if len(vals) == 1 else vals
+
+    def take_bytes(n: int) -> bytes:
+        nonlocal pos
+        out = buf[pos:pos + n]
+        pos += n
+        return out
+
+    def take_str8() -> str:
+        n = take('<B')
+        return take_bytes(n).decode('utf-8') if n else ''
+
+    def diff_name(d: int) -> str:
+        return 'easy' if d == 0 else ('challenge' if d == 2 else 'normal')
+
+    def starter_name(s: int) -> str | None:
+        return _LS_STARTERS[s] if 0 <= s < 3 else None
+
+    def dec_mon() -> dict:
+        slot, species, form, gender, level, ability, nature, flags = take('<BHBBBHBB')
+        include_hp = bool(flags & (1 << 4))
+        has_evs = bool(flags & (1 << 5))
+        has_moves = bool(flags & (1 << 6))
+        has_meta = bool(flags & (1 << 7))
+        out = {
+            'slot': slot, 'species': species, 'form': form, 'gender': gender,
+            'level': level, 'ability': ability, 'nature': nature,
+            'shiny': bool(flags & 1), 'egg': bool(flags & 2),
+            'fateful': bool(flags & 4), 'hiddenAbility': bool(flags & 8),
+        }
+        if include_hp:
+            out['hp'], out['maxHp'] = take('<HH')
+        if has_meta:
+            exp, pid, held, met, csteps, st, ball, fr, pk, mk = take('<IIHHHBBBBB')
+            out.update({'exp': exp, 'pid': f'{pid:08x}' if pid else '', 'heldItem': held,
+                        'metLocation': met, 'status': st, 'ball': ball,
+                        'friendship': fr, 'pokerus': pk})
+            if csteps:
+                out['companionSteps'] = csteps
+            if mk:
+                out['markings'] = mk
+        out['ivs'] = list(take_bytes(6))
+        out['evs'] = list(take_bytes(6)) if has_evs else [0] * 6
+        if has_moves:
+            mlen = take('<B')
+            out['moves'] = [take('<H') for _ in range(mlen)]
+            out['pp'] = list(take_bytes(mlen))
+        else:
+            out['moves'], out['pp'] = [], []
+        out['nickname'] = take_str8()
+        out['otName'] = take_str8()
+        return out
+
+    def dec_bmon() -> dict:
+        slot, act, sp, fm, g, lv, sh, fl, st, hp, mhp, ab, it, nt, t0, t1, bmf = take('<BbHBBBBBBHHHHBBBB')
+        iv = list(take_bytes(6))
+        out = {
+            'i': slot, 'p': act, 'sp': sp, 'fm': fm, 'g': g, 'lv': lv, 'sh': sh,
+            'fl': fl, 'st': st, 'h': [hp, mhp], 'ab': ab, 'it': it, 'nt': nt,
+            'tp': [t0] if t0 == t1 else [t0, t1], 'iv': iv,
+        }
+        if bmf & (1 << 0):
+            out['bs'] = [take('<H') for _ in range(5)]
+        if bmf & (1 << 1):
+            out['sg'] = list(take('<7b'))
+        if bmf & (1 << 2):
+            ml = take('<B')
+            out['mv'] = [take('<H') for _ in range(ml)]
+            out['pp'] = list(take_bytes(ml))
+            if bmf & (1 << 3):
+                out['mp'] = list(take_bytes(ml))
+        if bmf & (1 << 4):
+            out['ev'] = list(take_bytes(6))
+        if bmf & (1 << 5):
+            exp, pid, ml, bl, fr, pk = take('<IIHBBB')
+            if exp:
+                out['exp'] = exp
+            if pid:
+                out['pid'] = f'{pid:08x}'
+            if ml:
+                out['ml'] = ml
+            if bl:
+                out['bl'] = bl
+            if fr:
+                out['fr'] = fr
+            if pk:
+                out['pk'] = pk
+        nk = take_str8()
+        ot = take_str8()
+        if nk:
+            out['nk'] = nk
+        if ot:
+            out['ot'] = ot
+        return out
+
+    def dec_bmon_delta() -> dict:
+        slot, diff = take('<BI')
+        out = {'i': slot}
+        if diff & (1 << 0):
+            out['p'] = take('<b')
+        if diff & (1 << 1):
+            out['h'] = list(take('<HH'))
+        if diff & (1 << 2):
+            out['st'] = take('<B')
+        if diff & (1 << 3):
+            out['lv'] = take('<B')
+        if diff & (1 << 4):
+            out['sp'] = take('<H')
+        if diff & (1 << 5):
+            out['fm'] = take('<B')
+        if diff & (1 << 6):
+            out['ab'] = take('<H')
+        if diff & (1 << 7):
+            out['it'] = take('<H')
+        if diff & (1 << 8):
+            out['fl'] = take('<B')
+        if diff & (1 << 9):
+            t0, t1 = take('<BB')
+            out['tp'] = [t0] if t0 == t1 else [t0, t1]
+        if diff & (1 << 10):
+            out['bs'] = [take('<H') for _ in range(5)]
+        if diff & (1 << 11):
+            out['sg'] = list(take('<7b'))
+        if diff & (1 << 12):
+            ml = take('<B')
+            out['mv'] = [take('<H') for _ in range(ml)]
+        if diff & (1 << 13):
+            ml = take('<B')
+            out['pp'] = list(take_bytes(ml))
+        if diff & (1 << 14):
+            ml = take('<B')
+            out['mp'] = list(take_bytes(ml))
+        if diff & (1 << 15):
+            out['exp'] = take('<I')
+        if diff & (1 << 16):
+            out['g'] = take('<B')
+        if diff & (1 << 17):
+            out['sh'] = take('<B')
+        return out
+
+    def dec_binfo() -> dict:
+        kind, style, weather, wt, ff, ac, fc, zid, turn, t0, t1, fs = take('<BBBBBBBHHHHI')
+        out = {
+            'kind': 'trainer' if kind == 1 else 'wild',
+            'style': _LS_STYLES[style] if style < 4 else 'single',
+            'zoneId': zid, 'turn': turn, 'weather': weather, 'weatherTurns': wt,
+            'fieldState': fs, 'fieldFlags': ff, 'waitingForCommand': bool(ff & (1 << 4)),
+            'ally': [dec_bmon() for _ in range(ac)],
+            'foe': [dec_bmon() for _ in range(fc)],
+        }
+        if t0:
+            out['trainers'] = [t0, t1] if t1 else [t0]
+        return out
+
+    m0, m1, mtype, ver, seq, sid = take('<BBBBII')
+    assert (m0, m1, ver) == (0xB2, 0x4C, 4), f'bad header {(m0, m1, ver)}'
+    base = {'seq': seq, 'session': f'{sid:08x}'}
+
+    if mtype == 1:
+        box_cnt, caps = take('<BI')
+        platform, game, host = take_str8(), take_str8(), take_str8()
+        out = {
+            **base, 'type': 'hello', 'protocol': ver, 'boxCount': box_cnt,
+            'capabilities': [name for bit, name in _LS_CAPS if caps & bit],
+            'platform': platform, 'game': game, 'hostname': host,
+        }
+    elif mtype == 3:
+        zid, x, y, z, facing = take('<HiiiB')
+        out = {**base, 'type': 'player_position', 'zoneId': zid, 'x': x, 'y': y, 'z': z, 'facing': facing}
+    elif mtype == 7:
+        out = {**base, 'type': 'battle_start', **dec_binfo()}
+    elif mtype == 8:
+        hm = take('<B')
+        out = {**base, 'type': 'battle_update'}
+        if hm & 1:
+            out['turn'] = take('<H')
+        if hm & 2:
+            out['weather'], out['weatherTurns'] = take('<BB')
+        if hm & 4:
+            out['fieldState'] = take('<I')
+        if hm & 8:
+            ff = take('<B')
+            out['fieldFlags'] = ff
+            out['waitingForCommand'] = bool(ff & (1 << 4))
+        if hm & 16:
+            n = take('<B')
+            out['a'] = [dec_bmon() if take('<B') else dec_bmon_delta() for _ in range(n)]
+        if hm & 32:
+            n = take('<B')
+            out['f'] = [dec_bmon() if take('<B') else dec_bmon_delta() for _ in range(n)]
+    elif mtype == 9:
+        et = take('<B')
+        if et == 11:
+            s, t = take('<BB')
+            out = {**base, 'type': 'world_state_changed', 'season': s, 'seasonName': _LS_SEASONS[s & 3], 'timeOfDay': t}
+        elif et == 9:
+            wid, oldv, val = take('<HHH')
+            out = {**base, 'type': 'work_changed', 'workId': wid, 'varId': wid, 'oldValue': oldv, 'value': val}
+        elif et == 22:
+            gid, mask = take('<BI')
+            out = {**base, 'type': 'grotto_visited', 'grottoId': gid, 'visitedMask': mask}
+        elif et == 23:
+            tid, sp, fm, g, sh, zid = take('<BHBBBH')
+            out = {**base, 'type': 'npc_trade_completed', 'tradeId': tid, 'species': sp, 'form': fm,
+                   'gender': g, 'shiny': bool(sh), 'zoneId': zid}
+        elif et in (14, 15):
+            mon = dec_mon()
+            nd, dst, bx, sl, zid = take('<BBBBH')
+            out = {**base, 'type': 'pokemon_caught' if et == 14 else 'pokemon_received',
+                   'pokemon': mon, 'newDex': bool(nd), 'destination': 'box' if dst == 1 else 'party',
+                   'box': bx, 'slot': sl, 'zoneId': zid}
+        elif et in (17, 18):
+            sl, sp, fm, g, sh, zid = take('<BHBBBH')
+            out = {**base, 'type': 'egg_received' if et == 17 else 'egg_hatched',
+                   'slot': sl, 'species': sp, 'form': fm, 'gender': g, 'shiny': bool(sh), 'zoneId': zid}
+        elif et == 6:
+            st, sp, g = take('<bHB')
+            out = {**base, 'type': 'starter_chosen', 'starter': starter_name(st), 'species': sp, 'gender': g}
+        elif et == 16:
+            sl, fsp, tsp, fm, g, sh = take('<BHHBBB')
+            out = {**base, 'type': 'pokemon_evolved', 'slot': sl, 'fromSpecies': fsp,
+                   'toSpecies': tsp, 'form': fm, 'gender': g, 'shiny': bool(sh)}
+        elif et in (20, 21):
+            iid, dl, tot, zid = take('<HiHH')
+            out = {**base, 'type': 'item_obtained' if et == 20 else 'item_used',
+                   'itemId': iid, 'delta': dl, 'total': tot, 'zoneId': zid}
+        else:
+            raise AssertionError(f'unhandled event type {et}')
+    elif mtype == 2:
+        in_game = take('<B')
+        game = take_str8()
+        assert in_game == 1
+        tname = take_str8()
+        tid, sid_, g, diff, st, lcap, nuz, money, psec, zid, sea, tod, sflags = take('<HHBBbBBIIHBBB')
+        out = {
+            **base, 'type': 'snapshot', 'inGame': True, 'game': game,
+            'trainer': {'name': tname, 'tid': tid, 'sid': sid_, 'gender': g, 'money': money, 'playSeconds': psec},
+            'difficulty': diff_name(diff), 'starter': starter_name(st), 'zoneId': zid,
+            'season': sea, 'seasonName': _LS_SEASONS[sea & 3], 'timeOfDay': tod,
+        }
+        if lcap:
+            out['levelCap'] = lcap
+        if nuz:
+            out['nuzlocke'] = True
+        if sflags & 1:
+            pz, px, py, pzz, pf = take('<HiiiB')
+            out['playerPos'] = {'zoneId': pz, 'x': px, 'y': py, 'z': pzz, 'facing': pf}
+        if sflags & 2:
+            gx, gy, gz, fac, wea = take('<hhhBB')
+            out['location'] = {'zoneId': zid, 'gridX': gx, 'gridY': gy, 'gridZ': gz, 'facing': fac, 'weather': wea}
+        if sflags & 4:
+            tb, tw = take('<BB')
+            run = None
+            if sflags & 8:
+                fl, rm = take('<BB')
+                run = {'floor': fl, 'room': rm, 'flags': [take('<I') for _ in range(5)]}
+            out['tower'] = {'black': tb, 'white': tw, 'run': run}
+        um, jm, flg, jlg = take('<BBBB')
+        out['badges'] = {'unovaMask': um, 'johtoMask': jm, 'firstLeague': bool(flg), 'johtoLeague': bool(jlg)}
+        pc = take('<B')
+        out['party'] = [dec_mon() for _ in range(pc)]
+        dex = {}
+        if sflags & 16:
+            dex['vanilla'] = {
+                'caughtBytes': take_bytes(84),
+                'seenMaleBytes': take_bytes(84),
+                'seenFemaleBytes': take_bytes(84),
+                'seenShinyMaleBytes': take_bytes(84),
+                'seenShinyFemaleBytes': take_bytes(84),
+                'seenFormsBytes': take_bytes(11),
+                'seenFormsShinyBytes': take_bytes(11),
+            }
+        if sflags & 32:
+            elen = take('<H')
+            c = take_bytes(elen)
+            sm = [take_bytes(elen) for _ in range(4)]
+            fc = take('<H')
+            forms = []
+            for _ in range(fc):
+                sp, nm, shm = take('<HII')
+                forms.append({'species': sp, 'normalMask': nm, 'shinyMask': shm})
+            dex['extended'] = {'caughtBytes': c, 'seenBytes': sm, 'forms': forms}
+        out['dex'] = dex
+        bc = take('<H')
+        out['bag'] = {str(take('<H')): take('<H') for _ in range(bc)}
+        tmlen = take('<B')
+        if tmlen:
+            out['extraTmBytes'] = take_bytes(tmlen)
+        out['flags'] = {
+            'standardBytes': take_bytes(take('<H')),
+            'extBytes': take_bytes(take('<H')),
+            'regionalBytes': take_bytes(take('<H')),
+            'regionalExtraBytes': take_bytes(take('<H')),
+        }
+        wc = take('<H')
+        out['vars'] = {take('<H'): take('<H') for _ in range(wc)}
+        btot, bunl = take('<BB')
+        bcnts = list(take_bytes(btot))
+        bwps = list(take_bytes(btot))
+        bnames = [take_str8() for _ in range(btot)]
+        out['boxesMeta'] = {'total': btot, 'unlocked': bunl, 'counts': bcnts, 'wallpapers': bwps, 'names': bnames}
+        sc = take('<H')
+        shs = []
+        for _ in range(sc):
+            sp, fm, gg, bx, sl = take('<HBBBB')
+            shs.append({'species': sp, 'form': fm, 'gender': gg, 'box': bx, 'slot': sl})
+        ofc = take('<H')
+        ofs = []
+        for _ in range(ofc):
+            sp, fm, sh = take('<HBB')
+            ofs.append({'species': sp, 'form': fm, 'shiny': bool(sh)})
+        hc = take('<H')
+        ph = [take('<H') for _ in range(hc)]
+        out['ownedSummary'] = {'shinies': shs, 'forms': ofs, 'pcHeldItems': ph}
+        if sflags & 64:
+            out['activeBattle'] = dec_binfo()
+        gv, gf, cg = take('<IIb')
+        out['grottos'] = {'visitedMask': gv, 'filledMask': gf, 'currentGrottoId': cg}
+        xm, xc, xls, xb, xcc, xmt, xmet, xhs, ftm = take('<IHHBBBBBB')
+        out['trades'] = {
+            'xtransceiverCompletedMask': xm, 'xtransceiverCounter': xc,
+            'xtransceiverLastSpecies': xls, 'xtransceiverBase': xb,
+            'xtransceiverCallCount': xcc, 'xtransceiverMeeting': xmt,
+            'xtransceiverMet': bool(xmet), 'xtransceiverHasSpecies': bool(xhs),
+            'fieldTradedMask': ftm,
+        }
+        if sflags & 128:
+            v3v, v3e, v3b, v3cs, v3ic, v3bm, v3st, v3ds, v3vm, v3vc, v3g, v3c, msc = take('<BBHBBBbBHHQQB')
+            ms = [take('<H') for _ in range(msc)]
+            pn = take_str8()
+            fb = take_bytes(take('<H'))
+            bwc = take('<H')
+            bw = {take('<H'): take('<H') for _ in range(bwc)}
+            out['vol3'] = {
+                'version': v3v, 'generation': v3g, 'era': 'bw1' if v3e == 1 else 'bw2',
+                'bw1Started': bool(v3b & 1), 'bw1Completed': bool(v3b & 2),
+                'irisCleared': bool(v3b & 4), 'campaignStage': v3cs, 'ideologyChoice': v3ic,
+                'bw1BadgeMask': v3bm, 'bw1Starter': starter_name(v3st),
+                'bw1MegaRingClaimed': bool(v3b & 8), 'bw1LibertyPassClaimed': bool(v3b & 16),
+                'bw1E4Cleared': bool(v3b & 32), 'bw1MegaStoneCount': msc, 'bw1MegaStones': ms,
+                'bw1PlayerName': pn, 'memoryLinkActive': bool(v3b & 64),
+                'vaultUnlocked': bool(v3b & 128), 'vaultMonCount': v3vm,
+                'vaultClaimedCount': v3vc, 'act2FractureVaultActive': bool(v3b & 256),
+                'dexSnapshotFlags': v3ds, 'caughtStaticsLo': v3c & 0xFFFFFFFF,
+                'caughtStaticsHi': (v3c >> 32) & 0xFFFFFFFF,
+                'bw1FlagsBytes': fb, 'bw1Works': bw,
+            }
+    else:
+        raise AssertionError(f'unhandled binary message type {mtype}')
+    assert pos == len(buf), f'trailing bytes: pos={pos} len={len(buf)}'
+    return out
+
+
 class LiveSyncProtoTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -168,9 +546,14 @@ static int buf_write(void *ctx, const char *s, size_t len)
     return 0;
 }
 
-static void print_buf(const char *tag, BufCtx *b)
+static void print_buf_hex(const char *tag, BufCtx *b)
 {
-    printf("%s:%s\n", tag, b->data ? b->data : "");
+    size_t i;
+    printf("%s:", tag);
+    for (i = 0; i < b->len; i++) {
+        printf("%02x", (unsigned)(uint8_t)b->data[i]);
+    }
+    putchar('\n');
     b->len = 0;
     if (b->data) b->data[0] = '\0';
 }
@@ -218,10 +601,11 @@ int main(void)
         assert(NitroLiveSync_MdnsCheckConflict(reply, rlen, "other.local") == 0);
     }
 
-    /* 4. JSON emitters */
+    /* 4. Binary v4 emitters */
     BufCtx b = {0};
-    assert(NitroLiveSync_WriteHelloJson(buf_write, &b, 1, "deadbeef", "boundless-b2", "pokebw.local", 40) == 0);
-    print_buf("HELLO", &b);
+    assert(NitroLiveSync_WriteHelloBin(buf_write, &b, 1, 0xDEADBEEFu, "3ds", "boundless-b2", "pokebw.local", 40,
+                                       NITRO_LS_CAPS_BASE) == 0);
+    print_buf_hex("HELLO", &b);
 
     NitroLiveSyncSnapshot snap;
     memset(&snap, 0, sizeof(snap));
@@ -398,8 +782,8 @@ int main(void)
     snap.activeBattle.foe[0].pid = 0xCAFEBABEu;
     snap.activeBattle.foe[0].metLocation = 445;
 
-    assert(NitroLiveSync_WriteSnapshotJson(buf_write, &b, 2, "deadbeef", &snap) == 0);
-    print_buf("SNAP", &b);
+    assert(NitroLiveSync_WriteSnapshotBin(buf_write, &b, 2, 0xDEADBEEFu, &snap) == 0);
+    print_buf_hex("SNAP", &b);
 
     /* 4b2. Snapshot with Vol. III trilogy payload */
     snap.hasVol3 = 1;
@@ -432,8 +816,8 @@ int main(void)
     snap.vol3Bw1WorksCount = 2;
     snap.vol3Bw1Works[0] = 0x0001;
     snap.vol3Bw1Works[1] = 0x002A;
-    assert(NitroLiveSync_WriteSnapshotJson(buf_write, &b, 20, "deadbeef", &snap) == 0);
-    print_buf("SNAP_VOL3", &b);
+    assert(NitroLiveSync_WriteSnapshotBin(buf_write, &b, 20, 0xDEADBEEFu, &snap) == 0);
+    print_buf_hex("SNAP_VOL3", &b);
 
     /* 4c. Compact battle_start + delta battle_update */
     NitroLiveSyncBattleInfo bStart, bNext;
@@ -508,8 +892,8 @@ int main(void)
     bStart.foe[1].pp[0] = 25;
     bStart.foe[1].maxPp[0] = 25;
 
-    assert(NitroLiveSync_WriteBattleStartJson(buf_write, &b, 3, "deadbeef", &bStart) == 0);
-    print_buf("BATTLE", &b);
+    assert(NitroLiveSync_WriteBattleStartBin(buf_write, &b, 3, 0xDEADBEEFu, &bStart) == 0);
+    print_buf_hex("BATTLE", &b);
 
     /* Identical state has no diff */
     bNext = bStart;
@@ -528,16 +912,16 @@ int main(void)
     bNext.foe[0].hp = 12;
     bNext.foe[0].status = NITRO_LS_STATUS_PAR;
     assert(NitroLiveSync_BattleHasDiff(&bStart, &bNext) == 1);
-    assert(NitroLiveSync_WriteBattleUpdateJson(buf_write, &b, 4, "deadbeef", &bStart, &bNext) == 0);
-    print_buf("BUPDATE", &b);
+    assert(NitroLiveSync_WriteBattleUpdateBin(buf_write, &b, 4, 0xDEADBEEFu, &bStart, &bNext) == 0);
+    print_buf_hex("BUPDATE", &b);
 
     /* Reset stages + cure status + consume item */
     NitroLiveSyncBattleInfo bReset = bNext;
     bReset.ally[1].stages[0] = 0;
     bReset.foe[0].status = NITRO_LS_STATUS_NONE;
     bReset.ally[0].heldItem = 0;
-    assert(NitroLiveSync_WriteBattleUpdateJson(buf_write, &b, 5, "deadbeef", &bNext, &bReset) == 0);
-    print_buf("BRESET", &b);
+    assert(NitroLiveSync_WriteBattleUpdateBin(buf_write, &b, 5, 0xDEADBEEFu, &bNext, &bReset) == 0);
+    print_buf_hex("BRESET", &b);
 
     NitroLiveSyncEvent ev;
 
@@ -545,23 +929,23 @@ int main(void)
     ev.type = NITRO_LS_EVT_WORLD_STATE_CHANGED;
     ev.u.world.season = 3;
     ev.u.world.timeOfDay = 2;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 4, "deadbeef", &ev) == 0);
-    print_buf("WORLD", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 4, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("WORLD", &b);
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_WORK_CHANGED;
     ev.u.work.workId = 0x505Au;
     ev.u.work.oldValue = 1u;
     ev.u.work.value = 2u;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 5, "deadbeef", &ev) == 0);
-    print_buf("WORK", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 5, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("WORK", &b);
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_GROTTO_VISITED;
     ev.u.grotto.grottoId = 7u;
     ev.u.grotto.visitedMask = 0x00083u;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 6, "deadbeef", &ev) == 0);
-    print_buf("GROTTO", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 6, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("GROTTO", &b);
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_NPC_TRADE_COMPLETED;
@@ -571,8 +955,8 @@ int main(void)
     ev.u.npcTrade.gender = 1u;
     ev.u.npcTrade.shiny = 1u;
     ev.u.npcTrade.zoneId = 102u;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 7, "deadbeef", &ev) == 0);
-    print_buf("TRADE", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 7, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("TRADE", &b);
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_POKEMON_CAUGHT;
@@ -584,8 +968,8 @@ int main(void)
     ev.u.monEvent.destination = NITRO_LS_DEST_PARTY;
     ev.u.monEvent.slot = 2u;
     ev.u.monEvent.zoneId = 14u;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 8, "deadbeef", &ev) == 0);
-    print_buf("CATCH", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 8, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("CATCH", &b);
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_EGG_HATCHED;
@@ -595,16 +979,16 @@ int main(void)
     ev.u.egg.gender = 1u;
     ev.u.egg.shiny = 1u;
     ev.u.egg.zoneId = 439u;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 9, "deadbeef", &ev) == 0);
-    print_buf("EGG", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 9, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("EGG", &b);
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_STARTER_CHOSEN;
     ev.u.starter.starter = 2u;
     ev.u.starter.species = 501u;
     ev.u.starter.gender = 1u;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 10, "deadbeef", &ev) == 0);
-    print_buf("STARTER", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 10, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("STARTER", &b);
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_POKEMON_EVOLVED;
@@ -614,8 +998,8 @@ int main(void)
     ev.u.evolve.form = 1u;
     ev.u.evolve.gender = 0u;
     ev.u.evolve.shiny = 1u;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 11, "deadbeef", &ev) == 0);
-    print_buf("EVOLVE", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 11, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("EVOLVE", &b);
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_ITEM_USED;
@@ -623,8 +1007,8 @@ int main(void)
     ev.u.item.delta = -1;
     ev.u.item.total = 9u;
     ev.u.item.zoneId = 445u;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 12, "deadbeef", &ev) == 0);
-    print_buf("ITEM_USED", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 12, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("ITEM_USED", &b);
 
     memset(&ev, 0, sizeof(ev));
     ev.type = NITRO_LS_EVT_ITEM_OBTAINED;
@@ -632,8 +1016,8 @@ int main(void)
     ev.u.item.delta = 1;
     ev.u.item.total = 10u;
     ev.u.item.zoneId = 445u;
-    assert(NitroLiveSync_WriteEventJson(buf_write, &b, 13, "deadbeef", &ev) == 0);
-    print_buf("ITEM_OBT", &b);
+    assert(NitroLiveSync_WriteEventBin(buf_write, &b, 13, 0xDEADBEEFu, &ev) == 0);
+    print_buf_hex("ITEM_OBT", &b);
 
     {
         NitroLiveSyncPlayerPos ppos;
@@ -642,8 +1026,8 @@ int main(void)
         ppos.y = 16 << 12;
         ppos.z = (31 << 16) + 0x8000;
         ppos.facing = 3u;
-        assert(NitroLiveSync_WritePlayerPosJson(buf_write, &b, 14, "deadbeef", &ppos) == 0);
-        print_buf("POS", &b);
+        assert(NitroLiveSync_WritePlayerPosBin(buf_write, &b, 14, 0xDEADBEEFu, &ppos) == 0);
+        print_buf_hex("POS", &b);
     }
 
     /* 5. QR encoding across versions 1..4 */
@@ -721,15 +1105,22 @@ int main(void)
     def tearDownClass(cls):
         cls._tmp.cleanup()
 
-    def test_json_outputs_parse_cleanly(self):
-        parsed = {}
+    def test_binary_v4_outputs_decode_cleanly(self):
+        raw_by_tag = {}
         for line in self.output:
             if ':' in line and not line.startswith('QR'):
                 tag, body = line.split(':', 1)
-                parsed[tag] = json.loads(body)
+                raw_by_tag[tag] = bytes.fromhex(body)
+
+        # Verify exact fixed sizes of compact binary v4 frames
+        self.assertEqual(len(raw_by_tag['POS']), 27)
+        self.assertLess(len(raw_by_tag['BUPDATE']), 90)
+        self.assertLess(len(raw_by_tag['SNAP']), 2048)
+
+        parsed = {tag: _decode_livesync_bin(data) for tag, data in raw_by_tag.items()}
 
         self.assertEqual(parsed['HELLO']['type'], 'hello')
-        self.assertEqual(parsed['HELLO']['protocol'], 3)
+        self.assertEqual(parsed['HELLO']['protocol'], 4)
         self.assertEqual(parsed['HELLO']['platform'], '3ds')
         self.assertEqual(parsed['HELLO']['boxCount'], 40)
         self.assertEqual(
@@ -780,13 +1171,12 @@ int main(void)
         self.assertEqual(snap['party'][0]['companionSteps'], 1000)
         self.assertEqual(snap['dex']['extended']['forms'][0], {'species': 718, 'normalMask': 3, 'shinyMask': 1})
         self.assertEqual(snap['ownedSummary']['pcHeldItems'], [661])
-        self.assertTrue(snap['works']['standardHex'].startswith('3412'))
         self.assertEqual(snap['vars'], {
-            '16432': 2,
-            '16777': 4,
-            '20570': 2,
-            '20610': 2,
-            '20853': 4,
+            16432: 2,
+            16777: 4,
+            20570: 2,
+            20610: 2,
+            20853: 4,
         })
         self.assertEqual(snap['grottos'], {
             'visitedMask': 3,
@@ -807,7 +1197,7 @@ int main(void)
         self.assertEqual(snap['boxesMeta']['total'], 40)
         self.assertEqual(snap['boxesMeta']['names'][0], 'Shinies')
 
-        # Active wild battle in snapshot includes full wild & ally details + v3 field state
+        # Active wild battle in snapshot includes full wild & ally details + v4 field state
         self.assertEqual(snap['tower'], {'black': 8, 'white': 2, 'run': {'floor': 12, 'room': 0, 'flags': [0, 0x80000001, 0, 0, 0]}})
         ab = snap['activeBattle']
         self.assertEqual(ab['kind'], 'wild')
@@ -841,13 +1231,11 @@ int main(void)
         self.assertEqual(battle['ally'][0]['p'], 0)
         self.assertEqual(battle['ally'][0]['sh'], 1)
         self.assertEqual(battle['ally'][0]['nk'], 'Shell')
-        self.assertNotIn('p', battle['ally'][1])  # benched slot omits active pos
+        self.assertEqual(battle['ally'][1]['p'], -1)
         self.assertEqual(battle['foe'][0]['g'], 1)
-        self.assertNotIn('sh', battle['foe'][0])  # non-shiny omits sh
+        self.assertEqual(battle['foe'][0]['sh'], 0)
 
         # Delta update is tiny and sends only changed fields
-        bupdate_raw = next(line.split(':', 1)[1] for line in self.output if line.startswith('BUPDATE:'))
-        self.assertLess(len(bupdate_raw), 320)
         bupdate = parsed['BUPDATE']
         self.assertEqual(bupdate['type'], 'battle_update')
         self.assertEqual(bupdate['turn'], 2)
@@ -867,7 +1255,7 @@ int main(void)
         breset = parsed['BRESET']
         self.assertEqual(breset['a'], [
             {'i': 0, 'it': 0},
-            {'i': 1, 'sg': []},
+            {'i': 1, 'sg': [0, 0, 0, 0, 0, 0, 0]},
         ])
         self.assertEqual(breset['f'], [
             {'i': 0, 'st': 0},
@@ -967,8 +1355,8 @@ int main(void)
         self.assertEqual(v3['vaultMonCount'], 24)
         self.assertEqual(v3['caughtStaticsLo'], 5)
         self.assertEqual(v3['caughtStaticsHi'], 2)
-        self.assertEqual(v3['bw1FlagsHex'], '03000000')
-        self.assertEqual(v3['bw1WorksHex'], '01002a00')
+        self.assertEqual(v3['bw1FlagsBytes'].hex(), '03000000')
+        self.assertEqual(v3['bw1Works'], {0: 1, 1: 42})
 
     def test_qr_codes_decode_and_pass_rs_and_bch(self):
         expected = [

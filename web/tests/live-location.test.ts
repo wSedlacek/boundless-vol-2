@@ -25,7 +25,8 @@ import {
   updateLiveZone,
   upsertLivePeer,
 } from '../src/lib/live-location';
-import type { LiveSyncBusLike, LiveSyncBusMessage } from '../src/lib/livesync-bus';
+import { decodeLiveSyncBinary, isLiveSyncBinary, peekLiveSyncBinaryType } from '../src/lib/livesync-bin';
+import type { LiveSyncBusLike, LiveSyncBusMessage, LiveSyncRawFrame } from '../src/lib/livesync-bus';
 import { openSharedLiveSocket } from '../src/lib/livesync-shared-socket';
 import type { MapBoundsDataset, WorldMapDataset } from '../src/lib/extras-data';
 import { loadCore, loadMeta } from './fixtures';
@@ -315,6 +316,7 @@ describe('live-location store state', () => {
 
 class FakeLiveSocket {
   readyState = 0;
+  binaryType = 'blob';
   sent: Array<string> = [];
   onopen: ((ev: Event) => void) | null = null;
   onmessage: ((ev: MessageEvent) => void) | null = null;
@@ -326,7 +328,7 @@ class FakeLiveSocket {
     this.readyState = 1;
     this.onopen?.(new Event('open'));
   }
-  triggerMessage(raw: string) {
+  triggerMessage(raw: LiveSyncRawFrame) {
     this.onmessage?.(new MessageEvent('message', { data: raw }));
   }
   send(raw: string) {
@@ -386,8 +388,8 @@ describe('cross-tab SharedLiveSocket leader/follower bus', () => {
         return s;
       };
 
-      const tab1Msgs: Array<string> = [];
-      const tab2Msgs: Array<string> = [];
+      const tab1Msgs: Array<LiveSyncRawFrame> = [];
+      const tab2Msgs: Array<LiveSyncRawFrame> = [];
       const tab2Roles: Array<string> = [];
 
       const s1 = openSharedLiveSocket(
@@ -441,6 +443,102 @@ describe('cross-tab SharedLiveSocket leader/follower bus', () => {
       expect(createdSockets.length).toBe(2);
 
       s2.close();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('skips BroadcastChannel ws_msg posts when no followers exist and decodes binary v4 frames', () => {
+    vi.useFakeTimers();
+    try {
+      const posted: Array<LiveSyncBusMessage> = [];
+      const hub = createBusHub();
+      const baseTab1 = hub.makeTab('tab-solo');
+      const tab1Bus: LiveSyncBusLike = {
+        ...baseTab1,
+        post(msg) {
+          posted.push(msg);
+          baseTab1.post(msg);
+        },
+      };
+      const createdSockets: Array<FakeLiveSocket> = [];
+      const received: Array<LiveSyncRawFrame> = [];
+      const s1 = openSharedLiveSocket(
+        tab1Bus,
+        'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+        {
+          onState: () => {},
+          onMessage: (raw) => received.push(raw),
+        },
+        {
+          probeMs: 50,
+          createWebSocket: () => {
+            const s = new FakeLiveSocket();
+            createdSockets.push(s);
+            return s;
+          },
+        },
+      );
+      vi.advanceTimersByTime(60);
+      const ws = createdSockets[0]!;
+      expect(ws.binaryType).toBe('arraybuffer');
+      ws.triggerOpen();
+
+      // Construct a 27-byte LiveSync v4 binary player_position frame
+      const posBuf = new ArrayBuffer(27);
+      const dv = new DataView(posBuf);
+      dv.setUint8(0, 0xb2);
+      dv.setUint8(1, 0x4c);
+      dv.setUint8(2, 3); // PLAYER_POS
+      dv.setUint8(3, 4); // v4
+      dv.setUint32(4, 14, true);
+      dv.setUint32(8, 0xde_ad_be_ef, true);
+      dv.setUint16(12, 427, true);
+      dv.setInt32(14, (18 << 16) + 0x80_00, true);
+      dv.setInt32(18, 16 << 12, true);
+      dv.setInt32(22, (31 << 16) + 0x80_00, true);
+      dv.setUint8(26, 3);
+
+      expect(isLiveSyncBinary(posBuf)).toBe(true);
+      expect(peekLiveSyncBinaryType(posBuf)).toBe('player_position');
+      expect(decodeLiveSyncBinary(posBuf)).toEqual({
+        seq: 14,
+        session: 'deadbeef',
+        type: 'player_position',
+        zoneId: 427,
+        x: (18 << 16) + 0x80_00,
+        y: 16 << 12,
+        z: (31 << 16) + 0x80_00,
+        facing: 3,
+      });
+
+      ws.triggerMessage(posBuf);
+      expect(received.length).toBe(1);
+      // Zero followers -> zero ws_msg BroadcastChannel posts!
+      expect(posted.filter((m) => m.kind === 'ws_msg')).toEqual([]);
+
+      // Follower joins -> immediately receives cached binary player_position frame, then leaves -> posts stop again
+      const tab2Bus = hub.makeTab('tab-2');
+      const tab2Msgs: Array<LiveSyncRawFrame> = [];
+      const s2 = openSharedLiveSocket(
+        tab2Bus,
+        'wss://10-0-0-46.lan.pokebw.dev:8765/ws',
+        { onState: () => {}, onMessage: (raw) => tab2Msgs.push(raw) },
+        { probeMs: 50, createWebSocket: () => new FakeLiveSocket() },
+      );
+      expect(s2.getRole()).toBe('follower');
+      expect(tab2Msgs.length).toBe(1);
+      expect(tab2Msgs[0]).toBeInstanceOf(ArrayBuffer);
+
+      ws.triggerMessage(posBuf);
+      expect(posted.filter((m) => m.kind === 'ws_msg').length).toBe(1);
+
+      s2.close();
+      ws.triggerMessage(posBuf);
+      // Still only 1 ws_msg post because follower sent follower_bye
+      expect(posted.filter((m) => m.kind === 'ws_msg').length).toBe(1);
+
+      s1.close();
     } finally {
       vi.useRealTimers();
     }

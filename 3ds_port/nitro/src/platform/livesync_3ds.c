@@ -31,6 +31,7 @@
 #include <mbedtls/entropy.h>
 #include <mbedtls/pk.h>
 #include <mbedtls/ssl.h>
+#include <mbedtls/ssl_cache.h>
 #include <mbedtls/x509_crt.h>
 
 #include <nitro_port_livesync.h>
@@ -83,6 +84,7 @@ typedef struct WsClient {
     uint8_t otelWantTraces;
     uint8_t otelWantLogs;
     uint8_t otelMinSeverity;
+    uint32_t otelLastResSeq;
     uint32_t otelLastMetricsSeq;
     uint32_t otelLastTraceSeq;
     uint32_t otelLastLogSeq;
@@ -99,6 +101,7 @@ typedef struct OtelWsClient {
     uint8_t wantTraces;
     uint8_t wantLogs;
     uint8_t minSeverity;
+    uint32_t lastResSeq;
     uint32_t lastMetricsSeq;
     uint32_t lastTraceSeq;
     uint32_t lastLogSeq;
@@ -123,6 +126,7 @@ static uint16_t sPort = NITRO_LIVESYNC_DEFAULT_PORT;
 static uint32_t sIpHost;
 static uint32_t sSeq;
 static uint32_t sEventsSent;
+static uint32_t sSessionId;
 static char sSession[16] = "00000000";
 static char sHostname[40] = "pokebw.local";
 static int sAcReady;
@@ -131,16 +135,18 @@ static int sListenFd = -1;
 static int sMdnsFd = -1;
 static WsClient sWs[LS_MAX_WS_CLIENTS];
 static OtelWsClient sOtelWs[LS_MAX_OTEL_WS_CLIENTS];
+static volatile int sWsClientCount;
 static volatile int sOtelSubCount;
 
-/* Staging buffers used exclusively by ls_server_thread for streaming OTLP/JSON */
-static NitroOtelMetricsSnapshot sOtelMetricsTmp;
-static NitroOtelLogRecord sOtelLogsTmp[32];
-static NitroOtelSpanRecord sOtelSpansTmp[24];
+/* Shared TX scratch buffers (server thread only; replaces ~125 KB unpacked OTel structs) */
+static uint8_t sOtelTxBuf[10 + 16384];
+static uint8_t sLsTxBuf[10 + 16384];
+static uint8_t sLsBatchBuf[16384];
 
 /* ---- Direct LAN TLS (*.lan.pokebw.dev via 3ds-mbedtls server) ---- */
 static int sTlsConfigured;
 static mbedtls_ssl_config sTlsConf;
+static mbedtls_ssl_cache_context sTlsCache;
 static mbedtls_x509_crt sTlsCert;
 static mbedtls_pk_context sTlsKey;
 static mbedtls_entropy_context sTlsEntropy;
@@ -218,6 +224,8 @@ static void ls_ensure_init(void)
 static void ls_new_session(void)
 {
     uint32_t r = (uint32_t)svcGetSystemTick() ^ (uint32_t)osGetTime() ^ (sSeq * 2654435761u);
+    if (r == 0u) r = 1u;
+    sSessionId = r;
     snprintf(sSession, sizeof(sSession), "%08lx", (unsigned long)r);
     sSeq = 0;
 }
@@ -450,6 +458,15 @@ static void ls_conn_destroy(LsConn *c, int gentle)
     free(c);
 }
 
+static void ls_recount_ws_clients(void)
+{
+    int i, count = 0;
+    for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
+        if (sWs[i].conn != NULL) count++;
+    }
+    __atomic_store_n(&sWsClientCount, count, __ATOMIC_RELEASE);
+}
+
 static void ls_recount_otel_subs(void)
 {
     int i, count = 0;
@@ -460,6 +477,7 @@ static void ls_recount_otel_subs(void)
         if (sWs[i].conn != NULL && sWs[i].otelSubscribed) count++;
     }
     __atomic_store_n(&sOtelSubCount, count, __ATOMIC_RELEASE);
+    NitroPort_OtelSetHasSubscribers(count > 0);
 }
 
 static void ls_otel_notify(void)
@@ -483,6 +501,7 @@ static void ls_close_ws_slot(int i)
     sWs[i].wantAllBoxes = 0;
     sWs[i].wantSingleBox = -1;
     sWs[i].otelSubscribed = 0;
+    ls_recount_ws_clients();
     ls_recount_otel_subs();
 }
 
@@ -535,6 +554,7 @@ static void ls_tls_free_config(void)
 {
     ls_tls_close_all_tls_ws();
     if (sTlsConfigured) {
+        mbedtls_ssl_cache_free(&sTlsCache);
         mbedtls_ssl_config_free(&sTlsConf);
         mbedtls_x509_crt_free(&sTlsCert);
         mbedtls_pk_free(&sTlsKey);
@@ -576,11 +596,6 @@ static void ls_tls_build_path(char *out, size_t cap, const char *filename)
 
 static int ls_tls_apply_pem(const char *certPem, const char *keyPem, uint64_t expiresAtMs)
 {
-    mbedtls_ssl_config conf;
-    mbedtls_x509_crt cert;
-    mbedtls_pk_context key;
-    mbedtls_entropy_context entropy;
-    mbedtls_ctr_drbg_context drbg;
     size_t certLen, keyLen;
 
     if (certPem == NULL || keyPem == NULL || !certPem[0] || !keyPem[0]) {
@@ -597,53 +612,10 @@ static int ls_tls_apply_pem(const char *certPem, const char *keyPem, uint64_t ex
     certLen = strlen(certPem) + 1;
     keyLen = strlen(keyPem) + 1;
 
-    mbedtls_ssl_config_init(&conf);
-    mbedtls_x509_crt_init(&cert);
-    mbedtls_pk_init(&key);
-    mbedtls_entropy_init(&entropy);
-    mbedtls_ctr_drbg_init(&drbg);
-
-    if (mbedtls_ctr_drbg_seed(&drbg, mbedtls_entropy_func, &entropy,
-                              (const unsigned char *)"pokebw-ls-tls", 13) != 0 ||
-        mbedtls_x509_crt_parse(&cert, (const unsigned char *)certPem, certLen) != 0 ||
-        mbedtls_pk_parse_key(&key, (const unsigned char *)keyPem, keyLen, NULL, 0) != 0 ||
-        mbedtls_ssl_config_defaults(&conf, MBEDTLS_SSL_IS_SERVER,
-                                    MBEDTLS_SSL_TRANSPORT_STREAM,
-                                    MBEDTLS_SSL_PRESET_DEFAULT) != 0) {
-        mbedtls_ssl_config_free(&conf);
-        mbedtls_x509_crt_free(&cert);
-        mbedtls_pk_free(&key);
-        mbedtls_ctr_drbg_free(&drbg);
-        mbedtls_entropy_free(&entropy);
-        return -1;
-    }
-
-    mbedtls_ssl_conf_rng(&conf, mbedtls_ctr_drbg_random, &drbg);
-    if (cert.next != NULL) {
-        mbedtls_ssl_conf_ca_chain(&conf, cert.next, NULL);
-    }
-    if (mbedtls_ssl_conf_own_cert(&conf, &cert, &key) != 0) {
-        mbedtls_ssl_config_free(&conf);
-        mbedtls_x509_crt_free(&cert);
-        mbedtls_pk_free(&key);
-        mbedtls_ctr_drbg_free(&drbg);
-        mbedtls_entropy_free(&entropy);
-        return -1;
-    }
-
-    /*
-     * mbedtls_ssl_conf_own_cert / rng store pointers to cert, key, drbg, so
-     * move the structs only after freeing the old config and re-binding pointers
-     * to our static storage.
-     */
-    mbedtls_ssl_config_free(&conf);
-    mbedtls_x509_crt_free(&cert);
-    mbedtls_pk_free(&key);
-    mbedtls_ctr_drbg_free(&drbg);
-    mbedtls_entropy_free(&entropy);
-
+    /* Single-pass parse directly into static TLS storage (eliminates 2x PEM/key parsing). */
     ls_tls_free_config();
     mbedtls_ssl_config_init(&sTlsConf);
+    mbedtls_ssl_cache_init(&sTlsCache);
     mbedtls_x509_crt_init(&sTlsCert);
     mbedtls_pk_init(&sTlsKey);
     mbedtls_entropy_init(&sTlsEntropy);
@@ -656,6 +628,7 @@ static int ls_tls_apply_pem(const char *certPem, const char *keyPem, uint64_t ex
         mbedtls_ssl_config_defaults(&sTlsConf, MBEDTLS_SSL_IS_SERVER,
                                     MBEDTLS_SSL_TRANSPORT_STREAM,
                                     MBEDTLS_SSL_PRESET_DEFAULT) != 0) {
+        mbedtls_ssl_cache_free(&sTlsCache);
         mbedtls_ssl_config_free(&sTlsConf);
         mbedtls_x509_crt_free(&sTlsCert);
         mbedtls_pk_free(&sTlsKey);
@@ -664,10 +637,14 @@ static int ls_tls_apply_pem(const char *certPem, const char *keyPem, uint64_t ex
         return -1;
     }
     mbedtls_ssl_conf_rng(&sTlsConf, mbedtls_ctr_drbg_random, &sTlsDrbg);
+    /* TLS 1.2 session cache enables 1-RTT resumed reconnects without ARM11 asymmetric crypto. */
+    mbedtls_ssl_cache_set_max_entries(&sTlsCache, 8);
+    mbedtls_ssl_conf_session_cache(&sTlsConf, &sTlsCache, mbedtls_ssl_cache_get, mbedtls_ssl_cache_set);
     if (sTlsCert.next != NULL) {
         mbedtls_ssl_conf_ca_chain(&sTlsConf, sTlsCert.next, NULL);
     }
     if (mbedtls_ssl_conf_own_cert(&sTlsConf, &sTlsCert, &sTlsKey) != 0) {
+        mbedtls_ssl_cache_free(&sTlsCache);
         mbedtls_ssl_config_free(&sTlsConf);
         mbedtls_x509_crt_free(&sTlsCert);
         mbedtls_pk_free(&sTlsKey);
@@ -922,9 +899,12 @@ static void ls_update_state(uint8_t newState)
 
 /* ----------------------------------------------------- Streaming writers */
 
+#define LS_HTTP_CHUNK_PAD 16
+#define LS_WS_HDR_PAD     10
+
 typedef struct ChunkedHttpCtx {
     LsConn *conn;
-    char buf[LS_CHUNK_SIZE];
+    char buf[LS_HTTP_CHUNK_PAD + LS_CHUNK_SIZE + 2];
     size_t used;
     int err;
 } ChunkedHttpCtx;
@@ -938,9 +918,16 @@ static int http_chunk_flush(ChunkedHttpCtx *c)
         return c->err;
     }
     hlen = snprintf(head, sizeof(head), "%x\r\n", (unsigned)c->used);
-    if (ls_conn_send_all(c->conn, head, (size_t)hlen) != 0 ||
-        ls_conn_send_all(c->conn, c->buf, c->used) != 0 ||
-        ls_conn_send_all(c->conn, "\r\n", 2) != 0) {
+    if (hlen <= 0 || hlen > LS_HTTP_CHUNK_PAD) {
+        c->err = -1;
+        return -1;
+    }
+    /* Single TLS record + TCP packet per chunk (header + payload + CRLF contiguous). */
+    memcpy(c->buf + (LS_HTTP_CHUNK_PAD - hlen), head, (size_t)hlen);
+    c->buf[LS_HTTP_CHUNK_PAD + c->used] = '\r';
+    c->buf[LS_HTTP_CHUNK_PAD + c->used + 1] = '\n';
+    if (ls_conn_send_all(c->conn, c->buf + (LS_HTTP_CHUNK_PAD - hlen),
+                         (size_t)hlen + c->used + 2u) != 0) {
         c->err = -1;
         return -1;
     }
@@ -953,14 +940,14 @@ static int http_chunk_write(void *ctx, const char *data, size_t len)
     ChunkedHttpCtx *c = (ChunkedHttpCtx *)ctx;
 
     while (len > 0 && c->err == 0) {
-        size_t room = sizeof(c->buf) - c->used;
+        size_t room = LS_CHUNK_SIZE - c->used;
         size_t take = len < room ? len : room;
 
-        memcpy(c->buf + c->used, data, take);
+        memcpy(c->buf + LS_HTTP_CHUNK_PAD + c->used, data, take);
         c->used += take;
         data += take;
         len -= take;
-        if (c->used == sizeof(c->buf)) {
+        if (c->used == LS_CHUNK_SIZE) {
             if (http_chunk_flush(c) != 0) {
                 return -1;
             }
@@ -983,7 +970,8 @@ static int http_chunk_finish(ChunkedHttpCtx *c)
 
 typedef struct WsStreamCtx {
     LsConn *conn;
-    char buf[LS_CHUNK_SIZE];
+    uint8_t firstOpcode; /* 0x1 = TEXT, 0x2 = BINARY */
+    char buf[LS_WS_HDR_PAD + LS_CHUNK_SIZE];
     size_t used;
     int started;
     int err;
@@ -992,7 +980,7 @@ typedef struct WsStreamCtx {
 static int ws_stream_flush(WsStreamCtx *w, uint8_t fin)
 {
     uint8_t hdr[10];
-    uint8_t opcode = w->started ? 0x0u : 0x1u; /* TEXT on first fragment, CONT afterwards */
+    uint8_t opcode = w->started ? 0x0u : (w->firstOpcode ? w->firstOpcode : 0x2u);
     size_t hlen;
 
     if (w->err != 0) {
@@ -1001,9 +989,10 @@ static int ws_stream_flush(WsStreamCtx *w, uint8_t fin)
     if (w->used == 0 && !fin) {
         return 0;
     }
+    /* Single TLS record + TCP packet per WS frame (header + payload contiguous). */
     hlen = NitroLiveSync_WsFrameHeader(hdr, fin, opcode, w->used);
-    if (ls_conn_send_all(w->conn, hdr, hlen) != 0 ||
-        (w->used > 0 && ls_conn_send_all(w->conn, w->buf, w->used) != 0)) {
+    memcpy(w->buf + (LS_WS_HDR_PAD - hlen), hdr, hlen);
+    if (ls_conn_send_all(w->conn, w->buf + (LS_WS_HDR_PAD - hlen), hlen + w->used) != 0) {
         w->err = -1;
         return -1;
     }
@@ -1017,14 +1006,14 @@ static int ws_stream_write(void *ctx, const char *data, size_t len)
     WsStreamCtx *w = (WsStreamCtx *)ctx;
 
     while (len > 0 && w->err == 0) {
-        size_t room = sizeof(w->buf) - w->used;
+        size_t room = LS_CHUNK_SIZE - w->used;
         size_t take = len < room ? len : room;
 
-        memcpy(w->buf + w->used, data, take);
+        memcpy(w->buf + LS_WS_HDR_PAD + w->used, data, take);
         w->used += take;
         data += take;
         len -= take;
-        if (w->used == sizeof(w->buf)) {
+        if (w->used == LS_CHUNK_SIZE) {
             if (ws_stream_flush(w, 0) != 0) {
                 return -1;
             }
@@ -1036,6 +1025,35 @@ static int ws_stream_write(void *ctx, const char *data, size_t len)
 static int ws_stream_finish(WsStreamCtx *w)
 {
     return ws_stream_flush(w, 1);
+}
+
+/* Scratch buffer writer for serialize-once -> broadcast / coalescing */
+typedef struct LsMemBufCtx {
+    uint8_t *buf;
+    size_t used;
+    size_t cap;
+    int overflow;
+} LsMemBufCtx;
+
+static int ls_mem_write(void *ctx, const char *data, size_t len)
+{
+    LsMemBufCtx *m = (LsMemBufCtx *)ctx;
+    if (m->overflow || m->used + len > m->cap) {
+        m->overflow = 1;
+        return -1;
+    }
+    memcpy(m->buf + m->used, data, len);
+    m->used += len;
+    return 0;
+}
+
+/* Send a pre-packed binary payload (stored at buf + 10) as one WS BINARY frame. */
+static int ws_send_padded_bin(LsConn *conn, uint8_t *paddedBuf, size_t payloadLen)
+{
+    uint8_t hdr[10];
+    size_t hlen = NitroLiveSync_WsFrameHeader(hdr, 1, 0x2u, payloadLen);
+    memcpy(paddedBuf + (LS_WS_HDR_PAD - hlen), hdr, hlen);
+    return ls_conn_send_all(conn, paddedBuf + (LS_WS_HDR_PAD - hlen), hlen + payloadLen);
 }
 
 /* ------------------------------------------- Game-thread snapshot requests */
@@ -1220,17 +1238,19 @@ static const char kStatusPageHtml[] =
     "<button onclick=\"ws&&ws.send(JSON.stringify({type:'get_boxes'}))\">Load PC Boxes</button>"
     "<a class=btn href='/api/v1/save'>Save Backup (.sav)</a>"
     "<a class=btn href='/debug'>Live OTel Debugger</a>"
-    "<a class=btn href='/api/v1/otel/export'>Telemetry (.otel.jsonl)</a></div>"
+    "<a class=btn href='/api/v1/otel/export'>Telemetry (.otel.bin)</a></div>"
     "<pre id=log></pre><script>"
     "const st=document.getElementById('st'),lg=document.getElementById('log'),u=document.getElementById('u');"
     "const wsUrl=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';u.textContent=wsUrl;let ws;"
+    "const T={1:'hello',2:'snapshot',3:'player_position',4:'party',5:'box_data',6:'box_changed',7:'battle_start',8:'battle_update',9:'event'};"
     "function add(s){lg.textContent=s+'\\n'+lg.textContent.slice(0,24000)}"
-    "function go(){ws=new WebSocket(wsUrl);"
-    "ws.onopen=()=>st.textContent='Connected to '+location.host;"
+    "function go(){ws=new WebSocket(wsUrl);ws.binaryType='arraybuffer';"
+    "ws.onopen=()=>st.textContent='Connected (binary v4) to '+location.host;"
     "ws.onclose=()=>{st.textContent='Disconnected, retrying...';setTimeout(go,2000)};"
-    "ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='snapshot'){"
-    "st.textContent=(m.inGame?(m.trainer.name+' | '+m.game+' | '+m.difficulty+' | zone '+m.zoneId+' | '+m.seasonName):'Title screen');}"
-    "add('['+m.seq+'] '+m.type+': '+e.data.slice(0,300));};}go();</script></body></html>";
+    "ws.onmessage=e=>{if(e.data instanceof ArrayBuffer){const dv=new DataView(e.data);"
+    "if(dv.byteLength>=12&&dv.getUint8(0)===0xB2&&dv.getUint8(1)===0x4C){"
+    "const ty=dv.getUint8(2),seq=dv.getUint32(4,true);"
+    "add('['+seq+'] '+(T[ty]||('type_'+ty))+' ('+dv.byteLength+' B)');}}else{add(String(e.data).slice(0,300));}};}go();</script></body></html>";
 
 static void http_send_simple(LsConn *conn, const char *status, const char *ctype, const char *body, size_t len)
 {
@@ -1334,7 +1354,7 @@ static const char kOtelDebugPageHtml[] =
     ".ok{color:#3fb950}.warn{color:#d29922}.err{color:#f85149}"
     "pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:8px;overflow:auto;max-height:34vh;margin:0}"
     "</style></head><body>"
-    "<h1>bw2-3ds OpenTelemetry Live Debugger (OTLP/JSON)</h1>"
+    "<h1>bw2-3ds OpenTelemetry Live Debugger (B2OT Binary v1)</h1>"
     "<div id=st class=lbl>Connecting...</div>"
     "<div><button onclick=\"send({type:'snapshot'})\">Refresh</button>"
     "<button onclick=\"send({type:'profile_gpu'})\">Trace GPU Passes</button>"
@@ -1343,55 +1363,37 @@ static const char kOtelDebugPageHtml[] =
     "<button onclick=\"send({type:'verbose',enabled:true})\">Verbose ON</button>"
     "<button onclick=\"send({type:'verbose',enabled:false})\">Verbose OFF</button>"
     "<button onclick=\"send({type:'flush'})\">Flush SD</button>"
-    "<a class=btn href='/api/v1/otel/export'>Download .otel.jsonl</a>"
-    "<a class=btn href='/api/v1/otel/metrics'>OTLP Metrics</a>"
-    "<a class=btn href='/api/v1/otel/traces'>OTLP Traces</a>"
-    "<a class=btn href='/api/v1/otel/logs'>OTLP Logs</a></div>"
-    "<div class=grid id=ctx></div>"
+    "<a class=btn href='/api/v1/otel/export'>Download .otel.bin</a></div>"
     "<div class=grid id=cards></div>"
     "<h2>Live Traces (Spans)</h2><pre id=sp></pre>"
     "<h2>Live Logs</h2><pre id=lg></pre>"
     "<script>"
-    "const st=document.getElementById('st'),ctxEl=document.getElementById('ctx'),cards=document.getElementById('cards'),sp=document.getElementById('sp'),lg=document.getElementById('lg');"
-    "const wsUrl=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/otel';let ws;"
+    "const st=document.getElementById('st'),cards=document.getElementById('cards'),sp=document.getElementById('sp'),lg=document.getElementById('lg');"
+    "const wsUrl=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/otel';const td=new TextDecoder();let ws;"
     "function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}"
-    "function attrMap(a){const m={};(a||[]).forEach(x=>{const v=x.value||{};m[x.key]=v.stringValue??v.intValue??v.doubleValue??v.boolValue;});return m;}"
-    "function mVal(m){if(m.gauge)return m.gauge.dataPoints[0].asDouble??Number(m.gauge.dataPoints[0].asInt);"
-    "if(m.sum)return Number(m.sum.dataPoints[0].asInt);if(m.histogram){const dp=m.histogram.dataPoints[0],a=attrMap(dp.attributes);"
-    "return `p50=${Number(a['quantile.p50']||0).toFixed(1)} p95=${Number(a['quantile.p95']||0).toFixed(1)} max=${Number(dp.max||0).toFixed(1)}ms`;}return '';}"
-    "function renderCtx(sa){if(!sa||!Object.keys(sa).length)return;"
-    "const loc=sa['game.in_game']?`Zone ${sa['game.zone.id']} (${sa['game.player.x']},${sa['game.player.y']},${sa['game.player.z']}) ${sa['game.player.move_mode']||''}`:'Not in game';"
-    "const env=sa['game.in_game']?`${sa['game.weather']||'-'} / ${sa['game.season']||'-'} / ${sa['game.time_of_day']||'-'} ${sa['game.clock.time']||''} BGM:${sa['audio.bgm.id']||'-'}`:'-';"
-    "const btl=sa['game.battle.active']?`${sa['game.battle.kind']} ${sa['game.battle.style']}${sa['game.battle.move_active']?' MOVE#'+sa['game.battle.move_id']+'('+sa['game.battle.move_attacker']+'->'+sa['game.battle.move_target']+')':''}`:'none';"
-    "const spr=sa['game.battle.active']?`${sa['game.battle.sprites']||'-'} (${sa['game.battle.sprite_count']||0}) | OAM A:${sa['gfx.oam.engine_a_sprites']??0} B:${sa['gfx.oam.engine_b_sprites']??0}`:"
-    "`${sa['field.actors.visible']??0}/${sa['field.actors.total']??0} ${sa['field.sprites']||''} | OAM A:${sa['gfx.oam.engine_a_sprites']??0} B:${sa['gfx.oam.engine_b_sprites']??0}`;"
-    "const gfx=`${sa['gfx.wide']?'wide':'4:3'}${sa['gfx.wide_800px']?' 800px':''} ${sa['gfx.fps60']?'60fps':'30fps'} ${sa['gfx.smooth_3d']?'smooth3d':''} ${sa['gfx.stereo_active']?'3D='+Number(sa['gfx.stereo_slider']||0).toFixed(2):'2D'} 2d:${sa['gfx.filter_2d']||'-'} 3d:${sa['gfx.filter_3d']||'-'}`;"
-    "const items=[['Scene',sa['game.scene']||'-'],['Location',loc],['Conditions',env],['Sprites / OAM',spr],['Battle / Move',btl],"
-    "['Graphics',gfx],['Hardware',`Batt ${sa['device.battery.level'] ?? '-'}/5${sa['device.battery.charging']?'+':''} WiFi ${sa['device.wifi.strength'] ?? '-'}/3 PAK:${sa['storage.pak.source']||'-'}`],"
-    "['Overlays',sa['game.overlays']||'-']];"
-    "ctxEl.innerHTML=items.map(([k,v])=>`<div class=card><div class=lbl>${k}</div><div class=val style='font-size:13px'>${v ?? '-'}</div></div>`).join('');}"
-    "function renderMetrics(otlp,ctx){const by={};const sm=otlp?.resourceMetrics?.[0]?.scopeMetrics?.[0];"
-    "if(ctx)renderCtx(ctx);"
-    "const ms=sm?.metrics||[];ms.forEach(m=>by[m.name]=mVal(m));"
-    "const uLcd=by['bw2.display.lcd_upper_p95_ms']!==undefined?`p50=${Number(by['bw2.display.lcd_upper_p50_ms']||0).toFixed(1)} p95=${Number(by['bw2.display.lcd_upper_p95_ms']||0).toFixed(1)} max=${Number(by['bw2.display.lcd_upper_max_ms']||0).toFixed(1)}ms`:by['bw2.display.lcd_upper_interval_ms'];"
-    "const gInt=by['bw2.game.frame_interval_p95_ms']!==undefined?`p95=${Number(by['bw2.game.frame_interval_p95_ms']||0).toFixed(1)} max=${Number(by['bw2.game.frame_interval_max_ms']||0).toFixed(1)}ms`:by['bw2.game.frame_interval_ms'];"
-    "const items=[['Display FPS',by['bw2.display.fps']],['Game FPS',by['bw2.game.fps']],['Speed',by['bw2.speed.multiplier']+'x (every '+by['bw2.speed.compose_every_vblanks']+'vb)'],"
-    "['Upper LCD',uLcd],['Game Interval',gInt],"
-    "['Build / GPU ms',Number(by['bw2.display.build_ms']||0).toFixed(1)+' / '+Number(by['bw2.display.gpu_ms']||0).toFixed(1)],"
-    "['Geo ms/sc',Number(by['bw2.geo.ms_per_scene']||0).toFixed(1)+' ('+(Number(by['bw2.geo.busy_ratio']||0)*100).toFixed(0)+'%)'],"
-    "['Audio CPU / UR',(Number(by['bw2.audio.cpu_ratio']||0)*100).toFixed(0)+'% / '+by['bw2.audio.underruns']],"
-    "['Stalls G/P',by['bw2.stall.game_count']+' / '+by['bw2.stall.port_count']],['Hitches D/L',by['bw2.hitch.display_count']+' / '+by['bw2.hitch.late_3d_count']],"
-    "['Upper Drops',by['bw2.display.upper_present_dropped_total']],['Linear Free KB',Math.round(Number(by['bw2.memory.linear_free_bytes']||0)/1024)]];"
-    "cards.innerHTML=items.map(([k,v])=>`<div class=card><div class=lbl>${k}</div><div class=val>${v ?? '-'}</div></div>`).join('');}"
+    "function sev(n){return n>=21?'FATAL':n>=17?'ERROR':n>=13?'WARN':n>=9?'INFO':n>=5?'DEBUG':'TRACE';}"
     "function addLine(el,s){el.textContent=s+'\\n'+el.textContent.slice(0,24000);}"
-    "function go(){ws=new WebSocket(wsUrl);ws.onopen=()=>{st.textContent='Connected: '+wsUrl;send({type:'sync_time',utcUnixSec:Math.floor(Date.now()/1000)});};"
+    "function str8(dv,p){const n=dv.getUint8(p);return[td.decode(new Uint8Array(dv.buffer,dv.byteOffset+p+1,n)),p+1+n];}"
+    "function str16(dv,p){const n=dv.getUint16(p,true);return[td.decode(new Uint8Array(dv.buffer,dv.byteOffset+p+2,n)),p+2+n];}"
+    "function decode(buf){const dv=new DataView(buf);let p=0;"
+    "while(p+8<=dv.byteLength){if(dv.getUint8(p)!==0xB2||dv.getUint8(p+1)!==0x0E)break;"
+    "const kind=dv.getUint8(p+2),fl=dv.getUint8(p+3),plen=dv.getUint32(p+4,true),end=p+8+plen;if(end>dv.byteLength)break;let q=p+8;"
+    "if(kind===2){const frame=dv.getUint32(q+20,true),lf=dv.getUint8(q+28);q+=29;if(lf&1)q+=24;"
+    "let s,sub,body;[s,q]=str8(dv,q);[sub,q]=str8(dv,q);[body,q]=str16(dv,q);"
+    "addLine(lg,`[F${frame}] ${sev(fl)} [${sub}] ${body}`);}"
+    "else if(kind===3){const sf=dv.getUint8(q+28),sc=dv.getUint8(q+30),fr=dv.getUint32(q+32,true);"
+    "const t0=dv.getBigUint64(q+40,true),t1=dv.getBigUint64(q+48,true);q+=56;if(sf&1)q+=8;"
+    "let tn,nm;[tn,q]=str8(dv,q);[nm,q]=str8(dv,q);"
+    "addLine(sp,`[F${fr}] ${nm} ${(Number(t1-t0)/1e6).toFixed(2)}ms status=${sc}`);}"
+    "else if(kind===4){const fr=dv.getUint32(q+28,true),pf=dv.getUint8(q+44);const gfps=dv.getFloat64(q+48,true),spd=dv.getFloat64(q+72,true);"
+    "let dfps=0,bld=0,gpu=0;if(pf&1){const dq=q+188;dfps=dv.getFloat64(dq,true);bld=dv.getFloat64(dq+32,true);gpu=dv.getFloat64(dq+40,true);}"
+    "cards.innerHTML=[['Frame',fr],['Display FPS',dfps.toFixed(1)],['Game FPS',gfps.toFixed(1)],['Speed',spd.toFixed(1)+'x'],['Build / GPU ms',bld.toFixed(1)+' / '+gpu.toFixed(1)]]"
+    ".map(([k,v])=>`<div class=card><div class=lbl>${k}</div><div class=val>${v}</div></div>`).join('');}"
+    "p=end;}}"
+    "function go(){ws=new WebSocket(wsUrl);ws.binaryType='arraybuffer';"
+    "ws.onopen=()=>{st.textContent='Connected (B2OT binary): '+wsUrl;send({type:'sync_time',utcUnixSec:Math.floor(Date.now()/1000)});};"
     "ws.onclose=()=>{st.textContent='Disconnected, retrying...';setTimeout(go,2000)};"
-    "ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='otel_metrics')renderMetrics(m.otlp,m.context);"
-    "else if(m.type==='otel_traces'){(m.otlp?.resourceSpans?.[0]?.scopeSpans?.[0]?.spans||[]).forEach(s=>{"
-    "const dur=((Number(BigInt(s.endTimeUnixNano)-BigInt(s.startTimeUnixNano)))/1e6).toFixed(2);"
-    "const a=attrMap(s.attributes);addLine(sp,`[F${a['bw2.frame']||0}] ${s.name} ${dur}ms status=${s.status?.code} ${JSON.stringify(a)}`);});}"
-    "else if(m.type==='otel_logs'){(m.otlp?.resourceLogs?.[0]?.scopeLogs?.[0]?.logRecords||[]).forEach(r=>{"
-    "const a=attrMap(r.attributes);addLine(lg,`[F${a['bw2.frame']||0}] ${r.severityText} [${a['bw2.subsystem']||''}] ${r.body?.stringValue||''}`);});}};}"
+    "ws.onmessage=e=>{if(e.data instanceof ArrayBuffer)decode(e.data);};}"
     "go();</script></body></html>";
 
 static void http_serve_otel_export(LsConn *conn)
@@ -1417,8 +1419,8 @@ static void http_serve_otel_export(LsConn *conn)
     fseek(f, 0, SEEK_SET);
     if (size < 0) size = 0;
     snprintf(head, sizeof(head),
-             "HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nContent-Length: %ld\r\n"
-             "Content-Disposition: attachment; filename=\"telemetry.otel.jsonl\"\r\n%sConnection: close\r\n\r\n",
+             "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: %ld\r\n"
+             "Content-Disposition: attachment; filename=\"telemetry.otel.bin\"\r\n%sConnection: close\r\n\r\n",
              size, kCorsHeaders);
     buf = (uint8_t *)malloc(8192);
     if (buf != NULL && ls_conn_send_all(conn, head, strlen(head)) == 0) {
@@ -1803,7 +1805,12 @@ static int ls_handle_http(LsConn *conn)
         sWs[slot].otelWantTraces = 1;
         sWs[slot].otelWantLogs = 1;
         sWs[slot].otelMinSeverity = 1;
+        sWs[slot].otelLastResSeq = 0;
+        sWs[slot].otelLastMetricsSeq = 0;
+        sWs[slot].otelLastTraceSeq = 0;
+        sWs[slot].otelLastLogSeq = 0;
         sWs[slot].lastActivityMs = osGetTime();
+        ls_recount_ws_clients();
         __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
         ls_update_state(NITRO_LIVESYNC_CONNECTED);
         NitroPort_Log("[livesync] WebSocket client connected (slot %d, %s)",
@@ -1855,6 +1862,7 @@ static int ls_handle_http(LsConn *conn)
         sOtelWs[slot].wantTraces = 1;
         sOtelWs[slot].wantLogs = 1;
         sOtelWs[slot].minSeverity = 1;
+        sOtelWs[slot].lastResSeq = 0;
         sOtelWs[slot].lastMetricsSeq = 0;
         sOtelWs[slot].lastTraceSeq = 0;
         sOtelWs[slot].lastLogSeq = 0;
@@ -1964,8 +1972,8 @@ static int ls_handle_http(LsConn *conn)
             ChunkedHttpCtx c;
             memset(&c, 0, sizeof(c));
             c.conn = conn;
-            http_send_chunked_head(conn, "application/json");
-            NitroLiveSync_WriteSnapshotJson(http_chunk_write, &c, ++sSeq, sSession, &sSnapStage);
+            http_send_chunked_head(conn, "application/octet-stream");
+            NitroLiveSync_WriteSnapshotBin(http_chunk_write, &c, ++sSeq, sSessionId, &sSnapStage);
             http_chunk_finish(&c);
         }
         __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
@@ -1980,25 +1988,18 @@ static int ls_handle_http(LsConn *conn)
             ChunkedHttpCtx c;
             uint8_t total = sSnapStage.boxesTotal <= NITRO_LIVESYNC_MAX_BOXES ? sSnapStage.boxesTotal : NITRO_LIVESYNC_MAX_BOXES;
             uint8_t b;
-            char hdr[96];
 
             memset(&c, 0, sizeof(c));
             c.conn = conn;
-            http_send_chunked_head(conn, "application/json");
-            snprintf(hdr, sizeof(hdr), "{\"total\":%u,\"unlocked\":%u,\"boxes\":[",
-                     (unsigned)total, (unsigned)sSnapStage.boxesUnlocked);
-            http_chunk_write(&c, hdr, strlen(hdr));
+            http_send_chunked_head(conn, "application/octet-stream");
             for (b = 0; b < total && c.err == 0; b++) {
-                if (b > 0) {
-                    http_chunk_write(&c, ",", 1);
+                if (sSnapStage.inGame && sSnapStage.boxOccupiedCounts[b] == 0u) {
+                    continue;
                 }
                 if (ls_request_box(b)) {
-                    NitroLiveSync_WriteBoxJson(http_chunk_write, &c, sSeq, sSession, "box_data", &sBoxStage);
-                } else {
-                    http_chunk_write(&c, "null", 4);
+                    NitroLiveSync_WriteBoxBin(http_chunk_write, &c, sSeq, sSessionId, NITRO_LS_BIN_BOX_DATA, &sBoxStage);
                 }
             }
-            http_chunk_write(&c, "]}", 2);
             http_chunk_finish(&c);
         }
         __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
@@ -2014,8 +2015,8 @@ static int ls_handle_http(LsConn *conn)
             ChunkedHttpCtx c;
             memset(&c, 0, sizeof(c));
             c.conn = conn;
-            http_send_chunked_head(conn, "application/json");
-            NitroLiveSync_WriteBoxJson(http_chunk_write, &c, ++sSeq, sSession, "box_data", &sBoxStage);
+            http_send_chunked_head(conn, "application/octet-stream");
+            NitroLiveSync_WriteBoxBin(http_chunk_write, &c, ++sSeq, sSessionId, NITRO_LS_BIN_BOX_DATA, &sBoxStage);
             http_chunk_finish(&c);
         }
         __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
@@ -2027,86 +2028,40 @@ static int ls_handle_http(LsConn *conn)
         return 0;
     }
     if (strcmp(path, "/api/v1/otel/metrics") == 0) {
-        NitroOtelResource res;
-        ChunkedHttpCtx c;
-        memset(&c, 0, sizeof(c));
-        c.conn = conn;
-        NitroPort_OtelGetResource(&res);
-        NitroPort_OtelCopyMetrics(&sOtelMetricsTmp);
-        http_send_chunked_head(conn, "application/json");
-        NitroOtel_WriteMetricsJson(http_chunk_write, &c, &res, &sOtelMetricsTmp);
-        http_chunk_finish(&c);
+        size_t off = 0;
+        uint32_t dummy = 0;
+        off += NitroPort_OtelCopyBinResource(sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &dummy);
+        off += NitroPort_OtelCopyBinMetrics(sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &dummy);
+        http_send_simple(conn, "200 OK", "application/octet-stream", (const char *)sOtelTxBuf, off);
         return 0;
     }
     if (strcmp(path, "/api/v1/otel/traces") == 0) {
-        NitroOtelResource res;
-        NitroOtelContext otelCtx;
-        ChunkedHttpCtx c;
         uint32_t since = ls_query_u32(query, "since", 0u);
-        uint32_t lastSeq = since;
-        size_t n;
-        memset(&c, 0, sizeof(c));
-        c.conn = conn;
-        NitroPort_OtelGetResource(&res);
-        NitroPort_OtelGetContext(&otelCtx);
-        n = NitroPort_OtelCopySpansSince(since, sOtelSpansTmp, 24u, &lastSeq);
-        http_send_chunked_head(conn, "application/json");
-        NitroOtel_WriteSpansJson(http_chunk_write, &c, &res, &otelCtx, sOtelSpansTmp, n);
-        http_chunk_finish(&c);
+        uint32_t lastSeq = since, dummy = 0;
+        size_t off = 0;
+        off += NitroPort_OtelCopyBinResource(sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &dummy);
+        off += NitroPort_OtelCopyBinSpansSince(since, sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &lastSeq);
+        http_send_simple(conn, "200 OK", "application/octet-stream", (const char *)sOtelTxBuf, off);
         return 0;
     }
     if (strcmp(path, "/api/v1/otel/logs") == 0) {
-        NitroOtelResource res;
-        NitroOtelContext otelCtx;
-        ChunkedHttpCtx c;
         uint32_t since = ls_query_u32(query, "since", 0u);
         uint32_t minSev = ls_query_u32(query, "minSeverity", 1u);
-        uint32_t lastSeq = since;
-        size_t n;
-        memset(&c, 0, sizeof(c));
-        c.conn = conn;
-        NitroPort_OtelGetResource(&res);
-        NitroPort_OtelGetContext(&otelCtx);
-        n = NitroPort_OtelCopyLogsSince(since, (uint8_t)minSev, sOtelLogsTmp, 32u, &lastSeq);
-        http_send_chunked_head(conn, "application/json");
-        NitroOtel_WriteLogsJson(http_chunk_write, &c, &res, &otelCtx, sOtelLogsTmp, n);
-        http_chunk_finish(&c);
+        uint32_t lastSeq = since, dummy = 0;
+        size_t off = 0;
+        off += NitroPort_OtelCopyBinResource(sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &dummy);
+        off += NitroPort_OtelCopyBinLogsSince(since, (uint8_t)minSev, sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &lastSeq);
+        http_send_simple(conn, "200 OK", "application/octet-stream", (const char *)sOtelTxBuf, off);
         return 0;
     }
     if (strcmp(path, "/api/v1/otel/snapshot") == 0) {
-        NitroOtelResource res;
-        NitroOtelContext otelCtx;
-        NitroOtelConfig cfg;
-        ChunkedHttpCtx c;
-        uint32_t mSeq = 0, tSeq = 0, lSeq = 0, lastT = 0, lastL = 0;
-        size_t nSpans, nLogs;
-        char hdr[256];
-        memset(&c, 0, sizeof(c));
-        c.conn = conn;
-        NitroPort_OtelGetResource(&res);
-        NitroPort_OtelGetContext(&otelCtx);
-        NitroPort_OtelGetConfig(&cfg);
-        NitroPort_OtelGetSeqs(&mSeq, &tSeq, &lSeq);
-        NitroPort_OtelCopyMetrics(&sOtelMetricsTmp);
-        nSpans = NitroPort_OtelCopySpansSince(0u, sOtelSpansTmp, 24u, &lastT);
-        nLogs = NitroPort_OtelCopyLogsSince(0u, 1u, sOtelLogsTmp, 32u, &lastL);
-        http_send_chunked_head(conn, "application/json");
-        snprintf(hdr, sizeof(hdr),
-                 "{\"ok\":true,\"seqs\":{\"metrics\":%lu,\"traces\":%lu,\"logs\":%lu},"
-                 "\"config\":{\"traceSampleEvery\":%lu,\"utcSynced\":%s},\"context\":",
-                 (unsigned long)mSeq, (unsigned long)tSeq, (unsigned long)lSeq,
-                 (unsigned long)cfg.traceSampleEvery,
-                 NitroPort_OtelIsUtcSynced() ? "true" : "false");
-        http_chunk_write(&c, hdr, strlen(hdr));
-        NitroOtel_WriteContextJson(http_chunk_write, &c, &otelCtx);
-        http_chunk_write(&c, ",\"metrics\":", 11);
-        NitroOtel_WriteMetricsJson(http_chunk_write, &c, &res, &sOtelMetricsTmp);
-        http_chunk_write(&c, ",\"traces\":", 10);
-        NitroOtel_WriteSpansJson(http_chunk_write, &c, &res, &otelCtx, sOtelSpansTmp, nSpans);
-        http_chunk_write(&c, ",\"logs\":", 8);
-        NitroOtel_WriteLogsJson(http_chunk_write, &c, &res, &otelCtx, sOtelLogsTmp, nLogs);
-        http_chunk_write(&c, "}", 1);
-        http_chunk_finish(&c);
+        uint32_t dummy = 0, lastT = 0, lastL = 0;
+        size_t off = 0;
+        off += NitroPort_OtelCopyBinResource(sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &dummy);
+        off += NitroPort_OtelCopyBinMetrics(sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &dummy);
+        off += NitroPort_OtelCopyBinSpansSince(0u, sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &lastT);
+        off += NitroPort_OtelCopyBinLogsSince(0u, 1u, sOtelTxBuf + off, sizeof(sOtelTxBuf) - off, &lastL);
+        http_send_simple(conn, "200 OK", "application/octet-stream", (const char *)sOtelTxBuf, off);
         return 0;
     }
     if (strcmp(path, "/api/v1/otel/export") == 0 || strcmp(path, "/api/v1/telemetry") == 0) {
@@ -2218,6 +2173,7 @@ static void ws_handle_client_msg(int slot, const char *msg, size_t len)
             WsStreamCtx w;
             memset(&w, 0, sizeof(w));
             w.conn = sWs[slot].conn;
+            w.firstOpcode = 0x1u;
             ws_stream_write(&w, resp, (size_t)n);
             if (ws_stream_finish(&w) != 0) {
                 ls_close_ws_slot(slot);
@@ -2327,118 +2283,66 @@ static void otel_ws_poll_rx(int slot)
     }
 }
 
-static int otel_ws_send_stream(LsConn *conn, const char *typeName, uint32_t seq,
-                               const NitroOtelResource *res, const NitroOtelContext *otelCtx,
-                               int signalKind,
-                               const NitroOtelMetricsSnapshot *metrics,
-                               const NitroOtelSpanRecord *spans, size_t nSpans,
-                               const NitroOtelLogRecord *logs, size_t nLogs)
-{
-    WsStreamCtx w;
-    char hdr[128];
-    int hlen;
-
-    memset(&w, 0, sizeof(w));
-    w.conn = conn;
-    hlen = snprintf(hdr, sizeof(hdr), "{\"type\":\"%s\",\"seq\":%lu,\"otlp\":",
-                    typeName, (unsigned long)seq);
-    if (hlen <= 0) return -1;
-    ws_stream_write(&w, hdr, (size_t)hlen);
-    if (signalKind == 0 && metrics != NULL) {
-        NitroOtel_WriteMetricsJson(ws_stream_write, &w, res, metrics);
-        ws_stream_write(&w, ",\"context\":", 11);
-        NitroOtel_WriteContextJson(ws_stream_write, &w, &metrics->context);
-    } else if (signalKind == 1 && spans != NULL) {
-        NitroOtel_WriteSpansJson(ws_stream_write, &w, res, otelCtx, spans, nSpans);
-    } else if (signalKind == 2 && logs != NULL) {
-        NitroOtel_WriteLogsJson(ws_stream_write, &w, res, otelCtx, logs, nLogs);
-    }
-    ws_stream_write(&w, "}", 1);
-    return ws_stream_finish(&w);
-}
-
 static void otel_ws_pump_conn(LsConn *conn, int isDedicated, int slot,
                               uint8_t *needHello, uint8_t *needSnapshot,
                               uint8_t wantMetrics, uint8_t wantTraces, uint8_t wantLogs,
-                              uint8_t minSeverity,
+                              uint8_t minSeverity, uint32_t *lastResSeq,
                               uint32_t *lastMetricsSeq, uint32_t *lastTraceSeq, uint32_t *lastLogSeq)
 {
-    NitroOtelResource res;
-    NitroOtelContext otelCtx;
     uint32_t mSeq = 0, tSeq = 0, lSeq = 0;
+    size_t off = 0;
+    size_t cap = sizeof(sOtelTxBuf) - LS_WS_HDR_PAD;
 
     if (conn == NULL) return;
-    NitroPort_OtelGetResource(&res);
-    NitroPort_OtelGetContext(&otelCtx);
+    /* Lock-free fast-path: skip completely when nothing advanced since last pump. */
     NitroPort_OtelGetSeqs(&mSeq, &tSeq, &lSeq);
-
-    if (needHello && *needHello) {
-        WsStreamCtx w;
-        char hello[384];
-        int hlen;
-        const char *helloVar = NitroOtel_CanonicalBuildVariant(res.buildVariant, res.variant);
-        if (helloVar[0] == '\0') helloVar = res.variant;
-        memset(&w, 0, sizeof(w));
-        w.conn = conn;
-        hlen = snprintf(hello, sizeof(hello),
-                        "{\"type\":\"otel_hello\",\"protocol\":\"otlp/json-v1\","
-                        "\"service\":\"%s\",\"version\":\"%s\",\"variant\":\"%s\",\"device\":\"%s\","
-                        "\"build\":\"%s\",\"instanceId\":\"%s\"}",
-                        res.serviceName, res.serviceVersion, helloVar, res.deviceModel,
-                        res.buildProfile, res.instanceId);
-        if (hlen < 0) hlen = 0;
-        if ((size_t)hlen >= sizeof(hello)) hlen = (int)sizeof(hello) - 1;
-        ws_stream_write(&w, hello, (size_t)hlen);
-        if (ws_stream_finish(&w) != 0) {
-            if (isDedicated) ls_close_otel_ws_slot(slot);
-            else ls_close_ws_slot(slot);
-            return;
-        }
-        *needHello = 0;
+    if (!(needHello && *needHello) && !(needSnapshot && *needSnapshot) &&
+        !(wantMetrics && mSeq > *lastMetricsSeq) &&
+        !(wantTraces && tSeq > *lastTraceSeq) &&
+        !(wantLogs && lSeq > *lastLogSeq)) {
+        return;
     }
 
     if (needSnapshot && *needSnapshot) {
+        *lastResSeq = 0;
         *lastMetricsSeq = 0;
         *lastTraceSeq = 0;
         *lastLogSeq = 0;
         *needSnapshot = 0;
     }
 
-    if (wantMetrics && mSeq > *lastMetricsSeq) {
-        if (NitroPort_OtelCopyMetrics(&sOtelMetricsTmp)) {
-            if (otel_ws_send_stream(conn, "otel_metrics", sOtelMetricsTmp.seq, &res, &otelCtx,
-                                    0, &sOtelMetricsTmp, NULL, 0, NULL, 0) != 0) {
-                if (isDedicated) ls_close_otel_ws_slot(slot);
-                else ls_close_ws_slot(slot);
-                return;
-            }
-            *lastMetricsSeq = sOtelMetricsTmp.seq;
+    if ((needHello && *needHello) || *lastResSeq == 0) {
+        uint32_t rSeq = 0;
+        off += NitroPort_OtelCopyBinResource(sOtelTxBuf + LS_WS_HDR_PAD + off, cap - off, &rSeq);
+        if (rSeq > 0) *lastResSeq = rSeq;
+        if (needHello) *needHello = 0;
+    }
+
+    if (wantMetrics && mSeq > *lastMetricsSeq && off < cap) {
+        uint32_t outSeq = 0;
+        size_t n = NitroPort_OtelCopyBinMetrics(sOtelTxBuf + LS_WS_HDR_PAD + off, cap - off, &outSeq);
+        if (n > 0) {
+            off += n;
+            *lastMetricsSeq = outSeq;
         }
     }
-    if (wantTraces && tSeq > *lastTraceSeq) {
+    if (wantTraces && tSeq > *lastTraceSeq && off < cap) {
         uint32_t nextSeq = *lastTraceSeq;
-        size_t n = NitroPort_OtelCopySpansSince(*lastTraceSeq, sOtelSpansTmp, 24u, &nextSeq);
+        size_t n = NitroPort_OtelCopyBinSpansSince(*lastTraceSeq, sOtelTxBuf + LS_WS_HDR_PAD + off, cap - off, &nextSeq);
         *lastTraceSeq = nextSeq;
-        if (n > 0) {
-            if (otel_ws_send_stream(conn, "otel_traces", nextSeq, &res, &otelCtx,
-                                    1, NULL, sOtelSpansTmp, n, NULL, 0) != 0) {
-                if (isDedicated) ls_close_otel_ws_slot(slot);
-                else ls_close_ws_slot(slot);
-                return;
-            }
-        }
+        off += n;
     }
-    if (wantLogs && lSeq > *lastLogSeq) {
+    if (wantLogs && lSeq > *lastLogSeq && off < cap) {
         uint32_t nextSeq = *lastLogSeq;
-        size_t n = NitroPort_OtelCopyLogsSince(*lastLogSeq, minSeverity, sOtelLogsTmp, 32u, &nextSeq);
+        size_t n = NitroPort_OtelCopyBinLogsSince(*lastLogSeq, minSeverity, sOtelTxBuf + LS_WS_HDR_PAD + off, cap - off, &nextSeq);
         *lastLogSeq = nextSeq;
-        if (n > 0) {
-            if (otel_ws_send_stream(conn, "otel_logs", nextSeq, &res, &otelCtx,
-                                    2, NULL, NULL, 0, sOtelLogsTmp, n) != 0) {
-                if (isDedicated) ls_close_otel_ws_slot(slot);
-                else ls_close_ws_slot(slot);
-                return;
-            }
+        off += n;
+    }
+
+    if (off > 0) {
+        if (ws_send_padded_bin(conn, sOtelTxBuf, off) != 0) {
+            if (isDedicated) ls_close_otel_ws_slot(slot);
+            else ls_close_ws_slot(slot);
         }
     }
 }
@@ -2454,7 +2358,7 @@ static void otel_ws_broadcast_all(void)
             otel_ws_pump_conn(sOtelWs[i].conn, 1, i,
                               &sOtelWs[i].needHello, &sOtelWs[i].needSnapshot,
                               sOtelWs[i].wantMetrics, sOtelWs[i].wantTraces, sOtelWs[i].wantLogs,
-                              sOtelWs[i].minSeverity,
+                              sOtelWs[i].minSeverity, &sOtelWs[i].lastResSeq,
                               &sOtelWs[i].lastMetricsSeq, &sOtelWs[i].lastTraceSeq, &sOtelWs[i].lastLogSeq);
         }
     }
@@ -2463,7 +2367,7 @@ static void otel_ws_broadcast_all(void)
             otel_ws_pump_conn(sWs[i].conn, 0, i,
                               NULL, NULL,
                               sWs[i].otelWantMetrics, sWs[i].otelWantTraces, sWs[i].otelWantLogs,
-                              sWs[i].otelMinSeverity,
+                              sWs[i].otelMinSeverity, &sWs[i].otelLastResSeq,
                               &sWs[i].otelLastMetricsSeq, &sWs[i].otelLastTraceSeq, &sWs[i].otelLastLogSeq);
         }
     }
@@ -2532,7 +2436,8 @@ static void ws_send_staged_snapshot_to(int slot)
     }
     memset(&w, 0, sizeof(w));
     w.conn = sWs[slot].conn;
-    NitroLiveSync_WriteSnapshotJson(ws_stream_write, &w, ++sSeq, sSession, &sSnapStage);
+    w.firstOpcode = 0x2u;
+    NitroLiveSync_WriteSnapshotBin(ws_stream_write, &w, ++sSeq, sSessionId, &sSnapStage);
     if (ws_stream_finish(&w) != 0) {
         ls_close_ws_slot(slot);
     } else {
@@ -2574,8 +2479,9 @@ static void ws_service_client_requests(void)
             }
             memset(&w, 0, sizeof(w));
             w.conn = sWs[i].conn;
-            NitroLiveSync_WriteHelloCapsJson(ws_stream_write, &w, ++sSeq, sSession, "3ds",
-                                             game, sHostname, boxes, ls_runtime_capabilities(game, boxes));
+            w.firstOpcode = 0x2u;
+            NitroLiveSync_WriteHelloBin(ws_stream_write, &w, ++sSeq, sSessionId, "3ds",
+                                        game, sHostname, boxes, ls_runtime_capabilities(game, boxes));
             if (ws_stream_finish(&w) != 0) {
                 ls_close_ws_slot(i);
                 continue;
@@ -2598,7 +2504,8 @@ static void ws_service_client_requests(void)
                 WsStreamCtx w;
                 memset(&w, 0, sizeof(w));
                 w.conn = sWs[i].conn;
-                NitroLiveSync_WriteBoxJson(ws_stream_write, &w, ++sSeq, sSession, "box_data", &sBoxStage);
+                w.firstOpcode = 0x2u;
+                NitroLiveSync_WriteBoxBin(ws_stream_write, &w, ++sSeq, sSessionId, NITRO_LS_BIN_BOX_DATA, &sBoxStage);
                 if (ws_stream_finish(&w) != 0) {
                     ls_close_ws_slot(i);
                 }
@@ -2607,6 +2514,11 @@ static void ws_service_client_requests(void)
         }
         if (sWs[i].wantAllBoxes) {
             uint8_t total = sSnapStage.boxesTotal ? sSnapStage.boxesTotal : 24;
+            /* Skip empty PC boxes to avoid 20-35 pointless GameThread stalls & frames. */
+            while (sWs[i].nextBoxToSend < total && sSnapStage.inGame &&
+                   sSnapStage.boxOccupiedCounts[sWs[i].nextBoxToSend] == 0u) {
+                sWs[i].nextBoxToSend++;
+            }
             if (sWs[i].nextBoxToSend >= total) {
                 sWs[i].wantAllBoxes = 0;
             } else {
@@ -2615,7 +2527,8 @@ static void ws_service_client_requests(void)
                     WsStreamCtx w;
                     memset(&w, 0, sizeof(w));
                     w.conn = sWs[i].conn;
-                    NitroLiveSync_WriteBoxJson(ws_stream_write, &w, ++sSeq, sSession, "box_data", &sBoxStage);
+                    w.firstOpcode = 0x2u;
+                    NitroLiveSync_WriteBoxBin(ws_stream_write, &w, ++sSeq, sSessionId, NITRO_LS_BIN_BOX_DATA, &sBoxStage);
                     if (ws_stream_finish(&w) != 0) {
                         ls_close_ws_slot(i);
                     }
@@ -2625,11 +2538,58 @@ static void ws_service_client_requests(void)
     }
 }
 
+/* Broadcast one pre-encoded binary frame (stored at sLsTxBuf + LS_WS_HDR_PAD) to all WS clients. */
+static void ws_broadcast_padded_frame(size_t payloadLen)
+{
+    uint8_t hdr[10];
+    size_t hlen = NitroLiveSync_WsFrameHeader(hdr, 1, 0x2u, payloadLen);
+    int i;
+
+    memcpy(sLsTxBuf + (LS_WS_HDR_PAD - hlen), hdr, hlen);
+    for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
+        if (sWs[i].conn == NULL) continue;
+        if (ls_conn_send_all(sWs[i].conn, sLsTxBuf + (LS_WS_HDR_PAD - hlen), hlen + payloadLen) != 0) {
+            ls_close_ws_slot(i);
+        } else {
+            sEventsSent++;
+            __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
+        }
+    }
+}
+
 static void ws_broadcast_events(void)
 {
-    int hasSink = (ls_count_clients() > 0);
+    int hasSink = (__atomic_load_n(&sWsClientCount, __ATOMIC_ACQUIRE) > 0);
+    size_t batchUsed = 0;
 
-    /* Coalesced battle_start / delta battle_update */
+    /* Helper macro: append a WS binary frame into sLsBatchBuf so burst events flush in 1 TLS write. */
+    #define LS_BATCH_APPEND(payloadPtr, payloadLen) do { \
+        uint8_t _hdr[10]; \
+        size_t _hlen = NitroLiveSync_WsFrameHeader(_hdr, 1, 0x2u, (payloadLen)); \
+        if (batchUsed + _hlen + (payloadLen) > sizeof(sLsBatchBuf) && batchUsed > 0) { \
+            int _ci; \
+            for (_ci = 0; _ci < LS_MAX_WS_CLIENTS; _ci++) { \
+                if (sWs[_ci].conn == NULL) continue; \
+                if (ls_conn_send_all(sWs[_ci].conn, sLsBatchBuf, batchUsed) != 0) { \
+                    ls_close_ws_slot(_ci); \
+                } else { \
+                    sEventsSent++; \
+                    __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE); \
+                } \
+            } \
+            batchUsed = 0; \
+        } \
+        if (batchUsed + _hlen + (payloadLen) <= sizeof(sLsBatchBuf)) { \
+            memcpy(sLsBatchBuf + batchUsed, _hdr, _hlen); \
+            batchUsed += _hlen; \
+            memcpy(sLsBatchBuf + batchUsed, (payloadPtr), (payloadLen)); \
+            batchUsed += (payloadLen); \
+        } else { \
+            ws_broadcast_padded_frame((payloadLen)); \
+        } \
+    } while (0)
+
+    /* Coalesced battle_start / delta battle_update (serialized ONCE for all clients) */
     {
         uint8_t doStart = 0;
         uint8_t doUpdate = 0;
@@ -2648,20 +2608,10 @@ static void ws_broadcast_events(void)
 
         if (doStart) {
             if (hasSink) {
-                int i;
+                LsMemBufCtx m = { sLsTxBuf + LS_WS_HDR_PAD, 0, sizeof(sLsTxBuf) - LS_WS_HDR_PAD, 0 };
                 ++sSeq;
-                for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
-                    WsStreamCtx w;
-                    if (sWs[i].conn == NULL) continue;
-                    memset(&w, 0, sizeof(w));
-                    w.conn = sWs[i].conn;
-                    NitroLiveSync_WriteBattleStartJson(ws_stream_write, &w, sSeq, sSession, &sBattleTx);
-                    if (ws_stream_finish(&w) != 0) {
-                        ls_close_ws_slot(i);
-                    } else {
-                        sEventsSent++;
-                        __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
-                    }
+                if (NitroLiveSync_WriteBattleStartBin(ls_mem_write, &m, sSeq, sSessionId, &sBattleTx) == 0 && !m.overflow) {
+                    LS_BATCH_APPEND(m.buf, m.used);
                 }
             }
             sBattleLastSent = sBattleTx;
@@ -2671,25 +2621,13 @@ static void ws_broadcast_events(void)
             int hasDiff = emitFull || NitroLiveSync_BattleHasDiff(&sBattleLastSent, &sBattleTx);
             if (hasDiff) {
                 if (hasSink) {
-                    int i;
+                    LsMemBufCtx m = { sLsTxBuf + LS_WS_HDR_PAD, 0, sizeof(sLsTxBuf) - LS_WS_HDR_PAD, 0 };
                     ++sSeq;
-                    for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
-                        WsStreamCtx w;
-                        if (sWs[i].conn == NULL) continue;
-                        memset(&w, 0, sizeof(w));
-                        w.conn = sWs[i].conn;
-                        if (emitFull) {
-                            NitroLiveSync_WriteBattleStartJson(ws_stream_write, &w, sSeq, sSession, &sBattleTx);
-                        } else {
-                            NitroLiveSync_WriteBattleUpdateJson(ws_stream_write, &w, sSeq, sSession,
-                                                                &sBattleLastSent, &sBattleTx);
-                        }
-                        if (ws_stream_finish(&w) != 0) {
-                            ls_close_ws_slot(i);
-                        } else {
-                            sEventsSent++;
-                            __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
-                        }
+                    int rc = emitFull
+                             ? NitroLiveSync_WriteBattleStartBin(ls_mem_write, &m, sSeq, sSessionId, &sBattleTx)
+                             : NitroLiveSync_WriteBattleUpdateBin(ls_mem_write, &m, sSeq, sSessionId, &sBattleLastSent, &sBattleTx);
+                    if (rc == 0 && !m.overflow) {
+                        LS_BATCH_APPEND(m.buf, m.used);
                     }
                 }
                 sBattleLastSent = sBattleTx;
@@ -2698,7 +2636,7 @@ static void ws_broadcast_events(void)
         }
     }
 
-    /* Drain queued incremental events */
+    /* Drain queued incremental events (coalesced into one TLS write) */
     for (;;) {
         NitroLiveSyncEvent ev;
         int got = 0;
@@ -2730,43 +2668,22 @@ static void ws_broadcast_events(void)
         if (!hasSink) {
             continue;
         }
-        ++sSeq;
-        for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
-            WsStreamCtx w;
-            if (sWs[i].conn == NULL) {
-                continue;
-            }
-            memset(&w, 0, sizeof(w));
-            w.conn = sWs[i].conn;
-            NitroLiveSync_WriteEventJson(ws_stream_write, &w, sSeq, sSession, &ev);
-            if (ws_stream_finish(&w) != 0) {
-                ls_close_ws_slot(i);
-            } else {
-                sEventsSent++;
-                __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
+        {
+            LsMemBufCtx m = { sLsTxBuf + LS_WS_HDR_PAD, 0, sizeof(sLsTxBuf) - LS_WS_HDR_PAD, 0 };
+            ++sSeq;
+            if (NitroLiveSync_WriteEventBin(ls_mem_write, &m, sSeq, sSessionId, &ev) == 0 && !m.overflow) {
+                LS_BATCH_APPEND(m.buf, m.used);
             }
         }
     }
 
     /* Coalesced party_changed */
     if (__atomic_load_n(&sPartyReady, __ATOMIC_ACQUIRE)) {
-        int i;
         if (hasSink) {
+            LsMemBufCtx m = { sLsTxBuf + LS_WS_HDR_PAD, 0, sizeof(sLsTxBuf) - LS_WS_HDR_PAD, 0 };
             ++sSeq;
-            for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
-                WsStreamCtx w;
-                if (sWs[i].conn == NULL) {
-                    continue;
-                }
-                memset(&w, 0, sizeof(w));
-                w.conn = sWs[i].conn;
-                NitroLiveSync_WritePartyJson(ws_stream_write, &w, sSeq, sSession, sPartyStage, sPartyStageCount);
-                if (ws_stream_finish(&w) != 0) {
-                    ls_close_ws_slot(i);
-                } else {
-                    sEventsSent++;
-                    __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
-                }
+            if (NitroLiveSync_WritePartyBin(ls_mem_write, &m, sSeq, sSessionId, sPartyStage, sPartyStageCount) == 0 && !m.overflow) {
+                LS_BATCH_APPEND(m.buf, m.used);
             }
         }
         __atomic_store_n(&sPartyReady, 0, __ATOMIC_RELEASE);
@@ -2774,29 +2691,17 @@ static void ws_broadcast_events(void)
 
     /* Coalesced box_changed */
     if (__atomic_load_n(&sBoxEvtReady, __ATOMIC_ACQUIRE)) {
-        int i;
         if (hasSink) {
+            LsMemBufCtx m = { sLsTxBuf + LS_WS_HDR_PAD, 0, sizeof(sLsTxBuf) - LS_WS_HDR_PAD, 0 };
             ++sSeq;
-            for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
-                WsStreamCtx w;
-                if (sWs[i].conn == NULL) {
-                    continue;
-                }
-                memset(&w, 0, sizeof(w));
-                w.conn = sWs[i].conn;
-                NitroLiveSync_WriteBoxJson(ws_stream_write, &w, sSeq, sSession, "box_changed", &sBoxEvtStage);
-                if (ws_stream_finish(&w) != 0) {
-                    ls_close_ws_slot(i);
-                } else {
-                    sEventsSent++;
-                    __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
-                }
+            if (NitroLiveSync_WriteBoxBin(ls_mem_write, &m, sSeq, sSessionId, NITRO_LS_BIN_BOX_CHANGED, &sBoxEvtStage) == 0 && !m.overflow) {
+                LS_BATCH_APPEND(m.buf, m.used);
             }
         }
         __atomic_store_n(&sBoxEvtReady, 0, __ATOMIC_RELEASE);
     }
 
-    /* Coalesced player_position (rate-limited ~12.5 Hz, immediate on zone change) */
+    /* Coalesced player_position (rate-limited ~12.5 Hz, immediate on zone change; 27 B binary) */
     {
         NitroLiveSyncPlayerPos posTx;
         int sendPos = 0;
@@ -2815,27 +2720,30 @@ static void ws_broadcast_events(void)
         LightLock_Unlock(&sLock);
 
         if (sendPos) {
-            int i;
+            LsMemBufCtx m = { sLsTxBuf + LS_WS_HDR_PAD, 0, sizeof(sLsTxBuf) - LS_WS_HDR_PAD, 0 };
             sPosLastSentMs = nowMs;
             sPosLastSentZone = posTx.zoneId;
             ++sSeq;
-            for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
-                WsStreamCtx w;
-                if (sWs[i].conn == NULL) {
-                    continue;
-                }
-                memset(&w, 0, sizeof(w));
-                w.conn = sWs[i].conn;
-                NitroLiveSync_WritePlayerPosJson(ws_stream_write, &w, sSeq, sSession, &posTx);
-                if (ws_stream_finish(&w) != 0) {
-                    ls_close_ws_slot(i);
-                } else {
-                    sEventsSent++;
-                    __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
-                }
+            if (NitroLiveSync_WritePlayerPosBin(ls_mem_write, &m, sSeq, sSessionId, &posTx) == 0 && !m.overflow) {
+                LS_BATCH_APPEND(m.buf, m.used);
             }
         }
     }
+
+    /* Flush all coalesced frames to each connected WS client in a single TLS write. */
+    if (batchUsed > 0) {
+        int i;
+        for (i = 0; i < LS_MAX_WS_CLIENTS; i++) {
+            if (sWs[i].conn == NULL) continue;
+            if (ls_conn_send_all(sWs[i].conn, sLsBatchBuf, batchUsed) != 0) {
+                ls_close_ws_slot(i);
+            } else {
+                sEventsSent++;
+                __atomic_store_n(&sActivityFlag, 1, __ATOMIC_RELEASE);
+            }
+        }
+    }
+    #undef LS_BATCH_APPEND
 }
 
 /* ----------------------------------------------------------- Server loop */
@@ -3126,6 +3034,11 @@ void NitroPort_LiveSyncSetEnabled(int enabled)
 int NitroPort_LiveSyncIsEnabled(void)
 {
     return __atomic_load_n(&sEnabled, __ATOMIC_ACQUIRE);
+}
+
+int NitroPort_LiveSyncHasClients(void)
+{
+    return __atomic_load_n(&sWsClientCount, __ATOMIC_ACQUIRE) > 0 ? 1 : 0;
 }
 
 void NitroPort_LiveSyncGetStatus(NitroLiveSyncStatus *out)

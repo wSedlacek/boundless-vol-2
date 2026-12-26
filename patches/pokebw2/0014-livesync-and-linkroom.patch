@@ -1238,10 +1238,10 @@ index 1b54ab2858..554098ac21 100644
  static BOOL GSYS_CanBootGameComm(GameSystem *gsys) {
 diff --git a/src/system/linkroom_game.c b/src/system/linkroom_game.c
 new file mode 100644
-index 0000000000..7ec39cd568
+index 0000000000..6c2d3ba249
 --- /dev/null
 +++ b/src/system/linkroom_game.c
-@@ -0,0 +1,981 @@
+@@ -0,0 +1,1057 @@
 +#include "types.h"
 +#if defined(SDK_PORT_3DS) || defined(LR_FOLLOWER_HOST_TEST)
 +
@@ -1256,9 +1256,10 @@ index 0000000000..7ec39cd568
 +
 +#define LR_SNAP_CAP               8u
 +#define LR_TICK_THIRD_MS          100u  /* exact 33.333... ms per 30 Hz logic tick */
-+#define LR_SNAP_DELAY_THIRD_MS    360u  /* 120 ms jitter buffer (~2.4 packets @ 20 Hz) */
-+#define LR_SNAP_DEADBAND_THIRD_MS 180   /* +/-60 ms deadband: zero clock-skew jitter */
-+#define LR_SNAP_EXTRAP_THIRD_MS   180u  /* up to 60 ms gentle coast on late packet */
++#define LR_SNAP_DELAY_THIRD_MS    100u  /* 33.3 ms (1 tick) low-latency playout buffer */
++#define LR_SNAP_DEADBAND_THIRD_MS 90    /* +/-30 ms deadband: zero clock-skew jitter */
++#define LR_SNAP_EXTRAP_THIRD_MS   900u  /* up to 300 ms grid-intent dead reckoning (covers 5 Hz heartbeats + jitter) */
++#define LR_SNAP_COAST_MAX_FX      (2 * LR_FOL_TILE_FX)
 +#define LR_SNAP_DIST_FX           (4 * LR_FOL_TILE_FX)
 +
 +static const int16_t kLrCardDx[4] = { 0, 0, -1, 1 };
@@ -1316,8 +1317,14 @@ index 0000000000..7ec39cd568
 +typedef struct LrSnapBuf {
 +    uint8_t initialized;
 +    uint8_t count;
++    uint8_t hasLastOut;
++    uint8_t needReconcile;
 +    LrSnapshot items[LR_SNAP_CAP];
 +    uint64_t playheadThirdMs;
++    int32_t lastOutPx;
++    int32_t lastOutPz;
++    int32_t corrX;
++    int32_t corrZ;
 +} LrSnapBuf;
 +
 +typedef struct LrSampledPose {
@@ -1360,9 +1367,16 @@ index 0000000000..7ec39cd568
 +    return dz > 0 ? 1u : 0u;
 +}
 +
++static int32_t lr_intent_speed_per_tick(uint16_t drawStatus) {
++    if (drawStatus == 0u) return 0;
++    if (drawStatus >= 10u) return 0x4000; /* BW2 running shoes: 1/4 tile per 30 Hz tick */
++    return 0x2000;                        /* BW2 walking: 1/8 tile per 30 Hz tick */
++}
++
 +static int lr_snap_push(LrSnapBuf *b, const LrSnapshot *s) {
 +    if (!b->initialized || b->count == 0u) {
 +        uint64_t t = (uint64_t)s->tsMs * 3ULL;
++        memset(b, 0, sizeof(*b));
 +        b->items[0] = *s;
 +        b->count = 1u;
 +        b->initialized = 1u;
@@ -1374,13 +1388,31 @@ index 0000000000..7ec39cd568
 +        int32_t dist = lr_iabs32(s->px - last->px) + lr_iabs32(s->pz - last->pz);
 +        if (dist > LR_SNAP_DIST_FX || (s->tsMs + 500u < last->tsMs)) {
 +            uint64_t t = (uint64_t)s->tsMs * 3ULL;
++            memset(b, 0, sizeof(*b));
 +            b->items[0] = *s;
 +            b->count = 1u;
++            b->initialized = 1u;
 +            b->playheadThirdMs = (t > LR_SNAP_DELAY_THIRD_MS) ? (t - LR_SNAP_DELAY_THIRD_MS) : 0ULL;
 +            return 1;
 +        }
 +        if (s->tsMs <= last->tsMs) {
 +            *last = *s;
++            b->needReconcile = 1u;
++            return 0;
++        }
++        /* Re-anchor after an idle gap (>500ms) so resuming motion preserves true velocity & run/walk anim. */
++        if (s->tsMs - last->tsMs > 500u) {
++            LrSnapshot anchor = *last;
++            uint64_t anchorT;
++            anchor.tsMs = (s->tsMs > 67u) ? (s->tsMs - 67u) : 0u;
++            anchorT = (uint64_t)anchor.tsMs * 3ULL;
++            b->items[0] = anchor;
++            b->items[1] = *s;
++            b->count = 2u;
++            b->playheadThirdMs = (anchorT > LR_TICK_THIRD_MS) ? (anchorT - LR_TICK_THIRD_MS) : 0ULL;
++            b->corrX = 0;
++            b->corrZ = 0;
++            b->needReconcile = 0u;
 +            return 0;
 +        }
 +        if (b->count >= LR_SNAP_CAP) {
@@ -1389,8 +1421,35 @@ index 0000000000..7ec39cd568
 +        } else {
 +            b->items[b->count++] = *s;
 +        }
++        b->needReconcile = 1u;
 +        return 0;
 +    }
++}
++
++static void lr_snap_apply_soft_correction(LrSnapBuf *b, LrSampledPose *out) {
++    if (b->hasLastOut && b->needReconcile) {
++        int32_t errX = b->lastOutPx - out->px;
++        int32_t errZ = b->lastOutPz - out->pz;
++        int32_t stepExpect = out->pSpeedPerTick > 0 ? out->pSpeedPerTick : 0x4000;
++        int32_t mag = lr_iabs32(errX) + lr_iabs32(errZ);
++        /* Only blend genuine mispredictions larger than normal single-tick step advance. */
++        if (mag > stepExpect + 0x2000 && mag <= LR_SNAP_COAST_MAX_FX) {
++            b->corrX = lr_clamp32(errX, -LR_SNAP_COAST_MAX_FX, LR_SNAP_COAST_MAX_FX);
++            b->corrZ = lr_clamp32(errZ, -LR_SNAP_COAST_MAX_FX, LR_SNAP_COAST_MAX_FX);
++        }
++        b->needReconcile = 0u;
++    }
++    if (b->corrX != 0 || b->corrZ != 0) {
++        b->corrX = (b->corrX * 3) / 4;
++        b->corrZ = (b->corrZ * 3) / 4;
++        if (lr_iabs32(b->corrX) < 0x100) b->corrX = 0;
++        if (lr_iabs32(b->corrZ) < 0x100) b->corrZ = 0;
++        out->px += b->corrX;
++        out->pz += b->corrZ;
++    }
++    b->lastOutPx = out->px;
++    b->lastOutPz = out->pz;
++    b->hasLastOut = 1u;
 +}
 +
 +static void lr_snap_step_and_sample(LrSnapBuf *b, LrSampledPose *out) {
@@ -1423,7 +1482,7 @@ index 0000000000..7ec39cd568
 +        b->playheadThirdMs = newestT + LR_SNAP_EXTRAP_THIRD_MS;
 +    }
 +
-+    if (b->count == 1u || b->playheadThirdMs <= oldestT) {
++    if (b->playheadThirdMs <= oldestT) {
 +        const LrSnapshot *s0 = &b->items[0];
 +        out->px = s0->px;
 +        out->py = s0->py;
@@ -1438,10 +1497,11 @@ index 0000000000..7ec39cd568
 +        out->fdir = s0->fdir & 3u;
 +        out->fmoving = 0u;
 +        out->fjumpY = s0->fjumpY;
++        lr_snap_apply_soft_correction(b, out);
 +        return;
 +    }
 +
-+    if (b->playheadThirdMs <= newestT) {
++    if (b->count >= 2u && b->playheadThirdMs <= newestT) {
 +        uint8_t k;
 +        const LrSnapshot *a = &b->items[0];
 +        const LrSnapshot *c = &b->items[1];
@@ -1493,16 +1553,19 @@ index 0000000000..7ec39cd568
 +                out->fmoving = c->fmoving;
 +                out->fjumpY = c->fjumpY;
 +            }
++            lr_snap_apply_soft_correction(b, out);
 +            return;
 +        }
 +    }
 +
-+    /* Slightly past newest snapshot: gently coast only while peer is actively moving */
++    /* Dead-reckoning past newest snapshot using measured velocity or BW2 deterministic grid-intent speed */
 +    {
-+        const LrSnapshot *prev = &b->items[b->count - 2u];
-+        uint64_t over = b->playheadThirdMs - newestT;
-+        uint64_t span = ((uint64_t)newest->tsMs - (uint64_t)prev->tsMs) * 3ULL;
-+        int32_t pDisp = lr_iabs32(newest->px - prev->px) + lr_iabs32(newest->pz - prev->pz);
++        const LrSnapshot *prev = (b->count >= 2u) ? &b->items[b->count - 2u] : NULL;
++        uint64_t over = (b->playheadThirdMs > newestT) ? (b->playheadThirdMs - newestT) : 0ULL;
++        uint64_t span = (prev != NULL && newest->tsMs > prev->tsMs)
++                            ? (((uint64_t)newest->tsMs - (uint64_t)prev->tsMs) * 3ULL)
++                            : 0ULL;
++        int32_t pDisp = (prev != NULL) ? (lr_iabs32(newest->px - prev->px) + lr_iabs32(newest->pz - prev->pz)) : 0;
 +
 +        out->px = newest->px;
 +        out->py = newest->py;
@@ -1511,19 +1574,31 @@ index 0000000000..7ec39cd568
 +        out->pdraw = 0u;
 +        out->pMoving = 0;
 +
-+        if (over <= LR_SNAP_EXTRAP_THIRD_MS && span > 0u && span <= 900u &&
-+            newest->pdraw != 0u && pDisp > 0x100) {
-+            int32_t ex = (int32_t)(((int64_t)(newest->px - prev->px) * (int64_t)over) / (int64_t)span);
-+            int32_t ez = (int32_t)(((int64_t)(newest->pz - prev->pz) * (int64_t)over) / (int64_t)span);
-+            out->px += lr_clamp32(ex, -LR_FOL_HALF_TILE_FX, LR_FOL_HALF_TILE_FX);
-+            out->pz += lr_clamp32(ez, -LR_FOL_HALF_TILE_FX, LR_FOL_HALF_TILE_FX);
++        if (over > 0u && over <= LR_SNAP_EXTRAP_THIRD_MS && newest->pdraw != 0u) {
++            int32_t ex = 0, ez = 0;
++            int32_t spd = 0;
++            if (prev != NULL && span > 0u && span <= 1200u && pDisp > 0x100 &&
++                (prev->pdir & 3u) == (newest->pdir & 3u)) {
++                ex = (int32_t)(((int64_t)(newest->px - prev->px) * (int64_t)over) / (int64_t)span);
++                ez = (int32_t)(((int64_t)(newest->pz - prev->pz) * (int64_t)over) / (int64_t)span);
++                spd = (int32_t)(((int64_t)pDisp * (int64_t)LR_TICK_THIRD_MS) / (int64_t)span);
++            } else {
++                uint8_t d = newest->pdir & 3u;
++                spd = lr_intent_speed_per_tick(newest->pdraw);
++                ex = (int32_t)(((int64_t)kLrCardDx[d] * (int64_t)spd * (int64_t)over) / (int64_t)LR_TICK_THIRD_MS);
++                ez = (int32_t)(((int64_t)kLrCardDz[d] * (int64_t)spd * (int64_t)over) / (int64_t)LR_TICK_THIRD_MS);
++            }
++            out->px += lr_clamp32(ex, -LR_SNAP_COAST_MAX_FX, LR_SNAP_COAST_MAX_FX);
++            out->pz += lr_clamp32(ez, -LR_SNAP_COAST_MAX_FX, LR_SNAP_COAST_MAX_FX);
 +            out->pdraw = newest->pdraw;
 +            out->pMoving = 1;
-+            out->pSpeedPerTick = (int32_t)(((int64_t)pDisp * (int64_t)LR_TICK_THIRD_MS) / (int64_t)span);
++            out->pSpeedPerTick = spd;
 +        }
 +
 +        if (newest->hasFolPose) {
-+            int32_t fDisp = prev->hasFolPose ? (lr_iabs32(newest->fx - prev->fx) + lr_iabs32(newest->fz - prev->fz)) : 0;
++            int32_t fDisp = (prev != NULL && prev->hasFolPose)
++                                ? (lr_iabs32(newest->fx - prev->fx) + lr_iabs32(newest->fz - prev->fz))
++                                : 0;
 +            out->hasFolPose = 1u;
 +            out->fx = newest->fx;
 +            out->fy = newest->fy;
@@ -1531,15 +1606,16 @@ index 0000000000..7ec39cd568
 +            out->fdir = newest->fdir & 3u;
 +            out->fmoving = 0u;
 +            out->fjumpY = newest->fjumpY;
-+            if (prev->hasFolPose && over <= LR_SNAP_EXTRAP_THIRD_MS && span > 0u && span <= 900u &&
-+                newest->fmoving && fDisp > 0x100 && fDisp <= LR_SNAP_DIST_FX) {
++            if (prev != NULL && prev->hasFolPose && over > 0u && over <= LR_SNAP_EXTRAP_THIRD_MS &&
++                span > 0u && span <= 1200u && newest->fmoving && fDisp > 0x100 && fDisp <= LR_SNAP_DIST_FX) {
 +                int32_t fex = (int32_t)(((int64_t)(newest->fx - prev->fx) * (int64_t)over) / (int64_t)span);
 +                int32_t fez = (int32_t)(((int64_t)(newest->fz - prev->fz) * (int64_t)over) / (int64_t)span);
-+                out->fx += lr_clamp32(fex, -LR_FOL_HALF_TILE_FX, LR_FOL_HALF_TILE_FX);
-+                out->fz += lr_clamp32(fez, -LR_FOL_HALF_TILE_FX, LR_FOL_HALF_TILE_FX);
++                out->fx += lr_clamp32(fex, -LR_SNAP_COAST_MAX_FX, LR_SNAP_COAST_MAX_FX);
++                out->fz += lr_clamp32(fez, -LR_SNAP_COAST_MAX_FX, LR_SNAP_COAST_MAX_FX);
 +                out->fmoving = 1u;
 +            }
 +        }
++        lr_snap_apply_soft_correction(b, out);
 +    }
 +}
 +
@@ -2225,10 +2301,10 @@ index 0000000000..7ec39cd568
 +#endif /* SDK_PORT_3DS || LR_FOLLOWER_HOST_TEST */
 diff --git a/src/system/livesync_game.c b/src/system/livesync_game.c
 new file mode 100644
-index 0000000000..41226e6884
+index 0000000000..0f4238e75c
 --- /dev/null
 +++ b/src/system/livesync_game.c
-@@ -0,0 +1,2640 @@
+@@ -0,0 +1,2647 @@
 +#include "types.h"
 +#if defined(SDK_PORT_3DS)
 +
@@ -3381,7 +3457,8 @@ index 0000000000..41226e6884
 +            if (sActiveBattle.foeCount > 0) {
 +                ctx.battleLeadSpecies = sActiveBattle.foe[0].species;
 +            }
-+        } else if (NitroPort_FieldOverlayLoaded()) {
++        } else if (NitroPort_FieldOverlayLoaded() &&
++                   (NitroPort_OtelIsVerbose() || NitroPort_OtelHasSubscribers())) {
 +            ls_collect_field_sprites(activeGsys, ctx.playerTileX, ctx.playerTileZ, &ctx);
 +        }
 +    }
@@ -3925,47 +4002,53 @@ index 0000000000..41226e6884
 +    BB2_TestbedOnFrame(gsys);
 +#endif
 +    NitroPort_LiveSyncPollGame();
-+    if (gsys != NULL && NitroPort_OtelIsVerbose()) {
-+        GameData *gdPos = GSYS_GetGameData(gsys);
-+        PlayerState *psPos = gdPos != NULL ? GameData_GetPlayerState(gdPos) : NULL;
-+        if (psPos != NULL) {
-+            VecFx32 *pos = PlayerState_GetWPosition(psPos);
-+            uint16_t zid = PlayerState_GetZoneID(psPos);
-+            uint16_t zParent = zid < 0xFE00u ? GetZoneParentZone(zid) : 0u;
-+            uint16_t zArea = zid < 0xFE00u ? ZoneData_GetAreaID(zid) : 0u;
-+            uint16_t zPlace = zid < 0xFE00u ? ZoneData_GetPlaceNameID(zid) : 0u;
-+            uint8_t onRail = PlayerState_IsRail(psPos) ? 1u : 0u;
-+            RailPosition *rp = onRail ? PlayerState_GetRailPosition(psPos) : NULL;
-+            int32_t px = pos != NULL ? (int32_t)pos->x : 0;
-+            int32_t py = pos != NULL ? (int32_t)pos->y : 0;
-+            int32_t pz = pos != NULL ? (int32_t)pos->z : 0;
-+            uint8_t facing = (uint8_t)PlayerState_CalculationDirection(psPos);
-+            NitroPort_OtelUpdatePlayerPosition(
-+                zid, zParent, zArea, zPlace,
-+                px, py, pz,
-+                facing,
-+                (uint16_t)PlayerState_GetRotation(psPos),
-+                onRail ? 4u : (uint8_t)FieldPlayerState_GetExState(psPos),
-+                onRail,
-+                rp != NULL ? rp->componentId : 0u,
-+                rp != NULL ? rp->positionFront : 0u,
-+                rp != NULL ? rp->positionSide : 0);
-+            if (pos != NULL && NitroPort_LiveSyncIsEnabled()) {
-+                int32_t dx = px - sLastPosX;
-+                int32_t dy = py - sLastPosY;
-+                int32_t dz = pz - sLastPosZ;
-+                if (dx < 0) dx = -dx;
-+                if (dy < 0) dy = -dy;
-+                if (dz < 0) dz = -dz;
-+                if (!sPosInit || zid != sLastPosZone || facing != sLastPosFacing ||
-+                    (dx + dy + dz) >= 0x2000) {
-+                    sPosInit = 1u;
-+                    sLastPosZone = zid;
-+                    sLastPosX = px;
-+                    sLastPosY = py;
-+                    sLastPosZ = pz;
-+                    sLastPosFacing = facing;
-+                    NitroPort_LiveSyncUpdatePlayerPos(zid, px, py, pz, facing);
++    if (gsys != NULL) {
++        int otelVerbose = NitroPort_OtelIsVerbose();
++        int lsHasClients = NitroPort_LiveSyncHasClients();
++        if (otelVerbose || lsHasClients) {
++            GameData *gdPos = GSYS_GetGameData(gsys);
++            PlayerState *psPos = gdPos != NULL ? GameData_GetPlayerState(gdPos) : NULL;
++            if (psPos != NULL) {
++                VecFx32 *pos = PlayerState_GetWPosition(psPos);
++                uint16_t zid = PlayerState_GetZoneID(psPos);
++                int32_t px = pos != NULL ? (int32_t)pos->x : 0;
++                int32_t py = pos != NULL ? (int32_t)pos->y : 0;
++                int32_t pz = pos != NULL ? (int32_t)pos->z : 0;
++                uint8_t facing = (uint8_t)PlayerState_CalculationDirection(psPos);
++                if (otelVerbose) {
++                    uint16_t zParent = zid < 0xFE00u ? GetZoneParentZone(zid) : 0u;
++                    uint16_t zArea = zid < 0xFE00u ? ZoneData_GetAreaID(zid) : 0u;
++                    uint16_t zPlace = zid < 0xFE00u ? ZoneData_GetPlaceNameID(zid) : 0u;
++                    uint8_t onRail = PlayerState_IsRail(psPos) ? 1u : 0u;
++                    RailPosition *rp = onRail ? PlayerState_GetRailPosition(psPos) : NULL;
++                    NitroPort_OtelUpdatePlayerPosition(
++                        zid, zParent, zArea, zPlace,
++                        px, py, pz,
++                        facing,
++                        (uint16_t)PlayerState_GetRotation(psPos),
++                        onRail ? 4u : (uint8_t)FieldPlayerState_GetExState(psPos),
++                        onRail,
++                        rp != NULL ? rp->componentId : 0u,
++                        rp != NULL ? rp->positionFront : 0u,
++                        rp != NULL ? rp->positionSide : 0);
++                }
++                if (lsHasClients && pos != NULL) {
++                    int32_t dx = px - sLastPosX;
++                    int32_t dy = py - sLastPosY;
++                    int32_t dz = pz - sLastPosZ;
++                    if (dx < 0) dx = -dx;
++                    if (dy < 0) dy = -dy;
++                    if (dz < 0) dz = -dz;
++                    if (!sPosInit || zid != sLastPosZone || facing != sLastPosFacing ||
++                        (dx + dy + dz) >= 0x2000) {
++                        sPosInit = 1u;
++                        sLastPosZone = zid;
++                        sLastPosX = px;
++                        sLastPosY = py;
++                        sLastPosZ = pz;
++                        sLastPosFacing = facing;
++                        NitroPort_LiveSyncUpdatePlayerPos(zid, px, py, pz, facing);
++                    }
 +                }
 +            }
 +        }
@@ -4138,11 +4221,11 @@ index 0000000000..41226e6884
 +        }
 +        LiveSyncExt_DiffWorks();
 +
-+        /* 5. Party change detection (coalesced) */
-+        phash = ls_hash_party(party);
-+        if (phash != sShadowPartyHash) {
-+            sShadowPartyHash = phash;
-+            if (lsOn) {
++        /* 5. Party change detection (coalesced; skip decrypt/hash when no LiveSync client is connected) */
++        if (lsOn && NitroPort_LiveSyncHasClients()) {
++            phash = ls_hash_party(party);
++            if (phash != sShadowPartyHash) {
++                sShadowPartyHash = phash;
 +                NitroPort_LiveSyncNotifyPartyDirty();
 +            }
 +        }
@@ -4354,7 +4437,7 @@ index 0000000000..41226e6884
 +#endif
 +    NitroLiveSyncBattleInfo cur;
 +
-+    if (!sInBattle || mainModule == NULL || mainModule->setup == NULL) {
++    if (!sInBattle || !NitroPort_LiveSyncHasClients() || mainModule == NULL || mainModule->setup == NULL) {
 +        return;
 +    }
 +    if (++sBattleTickDiv < 8u) {

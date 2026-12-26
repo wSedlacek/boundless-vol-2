@@ -16,7 +16,8 @@ BUILD = ROOT / 'build'
 PROFILE_REL = '3ds/pokebw-3ds/black2-dev'
 PROFILE = Path.home() / 'Library/Application Support/Azahar/sdmc' / PROFILE_REL
 FILES = ('save.sav', 'input-script.txt', 'capture.txt', 'clock.txt', 'remaster.txt', 'options.txt', 'settings.bin',
-         'telemetry.otel.jsonl', 'telemetry_prev.otel.jsonl', 'capture.raw', 'capture.raw.trace.tsv')
+         'telemetry.otel.bin', 'telemetry_prev.otel.bin', 'telemetry.otel.jsonl', 'telemetry_prev.otel.jsonl',
+         'capture.raw', 'capture.raw.trace.tsv')
 
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools' / 'port')]
 from tools.workspace import sha256_file  # noqa: E402
@@ -164,7 +165,7 @@ def main():
                 ) as pid:
                     run_azahar_test.wait_for_log_marker(
                         pid,
-                        replay / 'telemetry.otel.jsonl',
+                        replay / 'telemetry.otel.bin',
                         b'[script] done',
                         args.timeout,
                         previous=None,
@@ -172,9 +173,9 @@ def main():
                     if args.screenshot:
                         run_azahar_test.capture_window(args.binary.resolve(), output / 'final.png', pid=pid)
             finally:
-                for name in ('telemetry.otel.jsonl', 'capture.raw', 'capture.raw.trace.tsv', 'save.sav',
-                             'input-script.txt', 'capture.txt', 'clock.txt', 'remaster.txt', 'options.txt',
-                             'settings.bin'):
+                for name in ('telemetry.otel.bin', 'telemetry.otel.jsonl', 'capture.raw', 'capture.raw.trace.tsv',
+                             'save.sav', 'input-script.txt', 'capture.txt', 'clock.txt', 'remaster.txt',
+                             'options.txt', 'settings.bin'):
                     if (replay / name).is_file():
                         shutil.copy2(replay / name, output / name)
             if args.capture_count is not None and (
@@ -184,8 +185,9 @@ def main():
             if args.capture_count is not None:
                 report['presentation_trace'] = validate_presentation_trace(output / 'capture.raw.trace.tsv')
             if args.clock:
-                otel_text = (output / 'telemetry.otel.jsonl').read_text(errors='ignore')
-                if f'[script] replay clock {args.clock}' not in otel_tool.extract_searchable_log_text(otel_text):
+                otel_bin = output / 'telemetry.otel.bin'
+                otel_src = otel_bin.read_bytes() if otel_bin.is_file() else (output / 'telemetry.otel.jsonl').read_text(errors='ignore')
+                if f'[script] replay clock {args.clock}' not in otel_tool.extract_searchable_log_text(otel_src):
                     raise ValueError('the runtime did not enable the requested replay clock')
             report['result'] = 'pass'
     finally:

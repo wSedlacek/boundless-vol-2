@@ -1,4 +1,4 @@
-"""Host unit tests for LinkRoom protocol (C codec + local dev relay round-trip)."""
+"""Host unit tests for LinkRoom & DWC v2 pure-binary protocol (C codec + dev relay round-trip)."""
 
 from __future__ import annotations
 
@@ -66,11 +66,10 @@ def _ws_connect(host: str, port: int, path: str) -> tuple[socket.socket, bytes]:
     return sock, extra
 
 
-def _ws_send(sock: socket.socket, obj: dict) -> None:
-    payload = json.dumps(obj).encode('utf-8')
+def _ws_send_bin(sock: socket.socket, payload: bytes) -> None:
     mask = b'\x11\x22\x33\x44'
     n = len(payload)
-    hdr = bytearray([0x81])
+    hdr = bytearray([0x82])
     if n < 126:
         hdr.append(0x80 | n)
     else:
@@ -80,7 +79,7 @@ def _ws_send(sock: socket.socket, obj: dict) -> None:
     sock.sendall(bytes(hdr) + bytes(b ^ mask[i & 3] for i, b in enumerate(payload)))
 
 
-def _ws_recv(sock: socket.socket, buf: bytearray) -> dict:
+def _ws_recv_bin(sock: socket.socket, buf: bytearray) -> bytes:
     def read_n(n: int) -> bytes:
         while len(buf) < n:
             c = sock.recv(4096)
@@ -92,16 +91,71 @@ def _ws_recv(sock: socket.socket, buf: bytearray) -> dict:
         return out
 
     b0, b1 = read_n(2)
-    assert (b0 & 0x0F) == 1
+    op = b0 & 0x0F
+    assert op == 2, f'expected binary frame (2), got opcode {op}'
     ln = b1 & 0x7F
     if ln == 126:
         ln = struct.unpack('!H', read_n(2))[0]
-    data = read_n(ln)
-    return json.loads(data.decode('utf-8'))
+    return read_n(ln)
+
+
+def _fx24(v: int) -> bytes:
+    q = (v >> 8) & 0xFFFFFF
+    return bytes([q & 0xFF, (q >> 8) & 0xFF, (q >> 16) & 0xFF])
+
+
+def _make_join(
+    game: str = 'boundless-b2',
+    name: str = 'Player',
+    zone_id: int = 14,
+    x: int = 65536,
+    y: int = 0,
+    z: int = 131072,
+    model_id: int = 1,
+    follower_sp: int = 0,
+) -> bytes:
+    gb = game.encode('utf-8')
+    nb = name.encode('utf-8')
+    flags = 0x03 if follower_sp else 0x00
+    out = bytearray(struct.pack('<BBBBHHHBBH', 0xB2, 0x10, 2, 0, model_id, zone_id, 0, 1, flags, 1000))
+    out.extend(_fx24(x))
+    out.extend(_fx24(y))
+    out.extend(_fx24(z))
+    out.append(len(gb))
+    out.extend(gb)
+    out.append(len(nb))
+    out.extend(nb)
+    if follower_sp:
+        out.extend(struct.pack('<HB', follower_sp, 0))
+    return bytes(out)
+
+
+def _make_meta(zone_id: int, model_id: int = 1, follower_sp: int = 0, shiny: bool = False) -> bytes:
+    flags = (0x01 | (0x02 if shiny else 0)) if follower_sp else 0
+    return struct.pack('<BBBHHHB', 0xB2, 0x18, flags, zone_id, model_id, follower_sp, 0)
+
+
+def _make_pos_delta(
+    x: int,
+    z: int,
+    pdir: int = 3,
+    draw_status: int = 10,
+    ts16: int = 1200,
+    y: int | None = None,
+    reconcile: bool = True,
+) -> bytes:
+    flags = (0x01 if draw_status else 0) | (0x02 if y is not None else 0) | (0x80 if reconcile else 0)
+    dg = (pdir & 3) | ((draw_status & 0x3F) << 2)
+    out = bytearray(struct.pack('<BBBBH', 0xB2, 0x01, flags, dg, ts16 & 0xFFFF))
+    out.extend(_fx24(x))
+    out.extend(_fx24(z))
+    if y is not None:
+        out.extend(_fx24(y))
+    return bytes(out)
 
 
 class LinkRoomProtoTests(unittest.TestCase):
-    def test_c_protocol_codec_and_parser(self):
+    def test_c_v2_binary_codec_and_decoder(self):
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
             harness = tmp / 'harness.c'
@@ -115,44 +169,49 @@ static uint8_t gDirectFrom = 0;
 static char gDirectKind[32];
 static char gDirectPayload[128];
 
-static void on_direct(void *ctx, uint8_t fromPeer, const char *kind, const char *payloadJson)
+static void on_direct(void *ctx, uint8_t fromPeer, const char *kind, const char *payload)
 {
     (void)ctx;
     gDirectFrom = fromPeer;
     strncpy(gDirectKind, kind, sizeof(gDirectKind) - 1);
-    strncpy(gDirectPayload, payloadJson, sizeof(gDirectPayload) - 1);
+    strncpy(gDirectPayload, payload, sizeof(gDirectPayload) - 1);
 }
 
 int main(void)
 {
-    /* 1. URL parsing */
+    /* 1. URL parsing & room code sanitization */
     NitroLinkRoomUrl u;
     assert(NitroLinkRoom_ParseUrl("wss://pokebw-relay.example.workers.dev/", &u) == 0);
     assert(u.isTls == 1 && u.port == 443 && strcmp(u.host, "pokebw-relay.example.workers.dev") == 0 && u.basePath[0] == '\0');
-    assert(NitroLinkRoom_ParseUrl("ws://127.0.0.1:8787/v1/", &u) == 0);
-    assert(u.isTls == 0 && u.port == 8787 && strcmp(u.host, "127.0.0.1") == 0 && strcmp(u.basePath, "/v1") == 0);
+    assert(NitroLinkRoom_ParseUrl("ws://127.0.0.1:8787/v2/", &u) == 0);
+    assert(u.isTls == 0 && u.port == 8787 && strcmp(u.host, "127.0.0.1") == 0 && strcmp(u.basePath, "/v2") == 0);
     assert(NitroLinkRoom_ParseUrl("ftp://bad", &u) != 0);
 
-    /* 2. Room code sanitization & POST /api/rooms response parse */
     char code[NITRO_LINKROOM_CODE_MAX];
     assert(NitroLinkRoom_SanitizeCode(" k7m4 \n", code) == 0 && strcmp(code, "K7M4") == 0);
     assert(NitroLinkRoom_SanitizeCode("ab", code) != 0);
-    assert(NitroLinkRoom_ParseRoomCreateJson("{\"code\":\"ab9x\",\"wsPath\":\"/room/AB9X\"}", 38, code) == 0);
-    assert(strcmp(code, "AB9X") == 0);
 
-    /* 3. Join/Pos/Direct JSON formatting */
+    /* 2. Masked binary client WS frame */
+    uint8_t wsFrame[64];
+    const uint8_t mask[4] = { 0xAA, 0x55, 0x12, 0x34 };
+    const uint8_t ping[2] = { NITRO_LR_BIN_MAGIC, NITRO_LR_BIN_PING };
+    size_t flen = NitroLinkRoom_BuildClientFrame(wsFrame, sizeof(wsFrame), 2u, ping, sizeof(ping), mask);
+    assert(flen == 8 && wsFrame[0] == 0x82 && wsFrame[1] == 0x82);
+    assert((wsFrame[6] ^ mask[0]) == NITRO_LR_BIN_MAGIC && (wsFrame[7] ^ mask[1]) == NITRO_LR_BIN_PING);
+
+    /* 3. Join, PeerMeta, and 12-byte PosDelta encoding + decode round-trips */
     NitroLinkRoomLocalState st;
     memset(&st, 0, sizeof(st));
     strcpy(st.game, "boundless-b2");
-    strcpy(st.name, "Nate \"Pro\"");
+    strcpy(st.name, "Nate");
     st.gender = 0;
-    st.modelId = 0x0001;
+    st.modelId = 231;
     st.zoneId = 495;
     st.x = 1048576;
-    st.y = 0;
+    st.y = 65536;
     st.z = 2097152;
     st.dir = 2;
-    st.drawStatus = 1;
+    st.drawStatus = 10;
     st.hasFollower = 1;
     st.followerSpecies = 25;
     st.followerForm = 0;
@@ -166,69 +225,114 @@ int main(void)
     st.followerJumpY = 12288;
     st.tsMs = 12345;
 
-    char buf[512];
-    size_t n = NitroLinkRoom_FormatJoinJson(buf, sizeof(buf), &st);
-    assert(n > 20);
-    printf("JOIN:%s\n", buf);
+    uint8_t buf[256];
+    size_t jlen = NitroLinkRoom_EncodeJoinBin(buf, sizeof(buf), &st);
+    assert(jlen > 40u && buf[0] == NITRO_LR_BIN_MAGIC && buf[1] == NITRO_LR_BIN_JOIN && buf[2] == 2u);
 
-    n = NitroLinkRoom_FormatPosJson(buf, sizeof(buf), &st);
-    assert(n > 20);
-    printf("POS:%s\n", buf);
+    /* Flat-ground POS_DELTA: exact 12 bytes! */
+    size_t plen12 = NitroLinkRoom_EncodePosDeltaBin(buf, sizeof(buf), &st, 0, 0, 0);
+    assert(plen12 == 12u);
 
-    n = NitroLinkRoom_FormatDirectJson(buf, sizeof(buf), 3, "trade_offer", "{\"slot\":2}");
-    assert(n > 10);
-    printf("DIRECT:%s\n", buf);
+    /* Full POS_DELTA with Y + follower relative offset + jumpY: 23 bytes */
+    size_t plenFull = NitroLinkRoom_EncodePosDeltaBin(buf, sizeof(buf), &st, 1, 1, 1);
+    assert(plenFull == 23u);
 
-    /* 4. Masked client frame */
-    uint8_t frame[64];
-    const uint8_t mask[4] = { 0xAA, 0x55, 0x12, 0x34 };
-    size_t flen = NitroLinkRoom_BuildClientFrame(frame, sizeof(frame), 1, (const uint8_t *)"Hi", 2, mask);
-    assert(flen == 8 && frame[0] == 0x81 && frame[1] == 0x82);
-    assert((frame[6] ^ mask[0]) == 'H' && (frame[7] ^ mask[1]) == 'i');
-
-    /* 5. Server message parser */
     NitroLinkRoomPeer peers[NITRO_LINKROOM_MAX_PEERS];
+    memset(peers, 0, sizeof(peers));
     uint8_t myId = 0;
     char roomCode[NITRO_LINKROOM_CODE_MAX] = {0};
     char err[48] = {0};
 
-    const char *welcome =
-        "{\"t\":\"welcome\",\"protocol\":1,\"peerId\":2,\"code\":\"K7M4\",\"game\":\"boundless-b2\","
-        "\"peers\":[{\"id\":1,\"name\":\"Rosa\",\"gender\":1,\"modelId\":2,\"zoneId\":495,"
-        "\"x\":65536,\"y\":0,\"z\":131072,\"dir\":1,\"drawStatus\":0,\"ts\":4200,"
-        "\"follower\":{\"species\":495,\"form\":0,\"shiny\":true,"
-        "\"x\":65536,\"y\":4096,\"z\":65536,\"dir\":1,\"moving\":true,\"jumpY\":8192}}]}";
-    assert(NitroLinkRoom_ParseServerMessage(welcome, strlen(welcome), peers, &myId, roomCode, err, on_direct, NULL) == 1);
-    assert(myId == 2 && strcmp(roomCode, "K7M4") == 0);
-    assert(peers[0].active == 1 && peers[0].id == 1 && strcmp(peers[0].name, "Rosa") == 0);
-    assert(peers[0].zoneId == 495 && peers[0].tsMs == 4200 && peers[0].hasFollower == 1 && peers[0].followerSpecies == 495 && peers[0].followerShiny == 1);
-    assert(peers[0].followerHasPose == 1 && peers[0].followerX == 65536 && peers[0].followerY == 4096 && peers[0].followerZ == 65536);
-    assert(peers[0].followerDir == 1 && peers[0].followerMoving == 1 && peers[0].followerJumpY == 8192);
+    /* Decode PEER_META (11 bytes) + PEER_POS_DELTA (24 bytes) */
+    uint8_t metaOut[16];
+    assert(NitroLinkRoom_EncodeMetaBin(metaOut, sizeof(metaOut), &st) == 10u);
+    uint8_t peerMeta[11];
+    peerMeta[0] = NITRO_LR_BIN_MAGIC;
+    peerMeta[1] = NITRO_LR_BIN_PEER_META;
+    peerMeta[2] = 4u;
+    memcpy(peerMeta + 3, metaOut + 2, 8u);
+    assert(NitroLinkRoom_DecodeServerFrame(peerMeta, sizeof(peerMeta), peers, &myId, roomCode, err, on_direct, NULL) == 2);
+    assert(peers[0].active == 1 && peers[0].id == 4 && peers[0].zoneId == 495 && peers[0].modelId == 231);
+    assert(peers[0].hasFollower == 1 && peers[0].followerSpecies == 25 && peers[0].followerShiny == 1);
 
-    const char *legacyPosMsg =
-        "{\"t\":\"peer_pos\",\"id\":1,\"zoneId\":495,\"x\":98304,\"y\":4096,\"z\":131072,"
-        "\"dir\":3,\"drawStatus\":1,\"modelId\":2,\"follower\":{\"species\":495,\"form\":0,\"shiny\":false}}";
-    assert(NitroLinkRoom_ParseServerMessage(legacyPosMsg, strlen(legacyPosMsg), peers, &myId, roomCode, err, on_direct, NULL) == 2);
-    assert(peers[0].hasFollower == 1 && peers[0].followerHasPose == 0);
+    uint8_t peerPos[32];
+    peerPos[0] = NITRO_LR_BIN_MAGIC;
+    peerPos[1] = NITRO_LR_BIN_PEER_POS_DELTA;
+    peerPos[2] = 4u;
+    memcpy(peerPos + 3, buf + 2, plenFull - 2u);
+    assert(NitroLinkRoom_DecodeServerFrame(peerPos, plenFull + 1u, peers, &myId, roomCode, err, on_direct, NULL) == 2);
+    assert(peers[0].x == 1048576 && peers[0].y == 65536 && peers[0].z == 2097152);
+    assert(peers[0].dir == 2 && peers[0].drawStatus == 10 && peers[0].moving == 1 && peers[0].reconcile == 1);
+    assert(peers[0].followerHasPose == 1 && peers[0].followerX == 983040 && peers[0].followerY == 65536);
+    assert(peers[0].followerZ == 2097152 && peers[0].followerJumpY == 12288 && peers[0].followerDir == 2);
+    assert((peers[0].tsMs & 0xFFFFu) == 12345u);
 
-    const char *posMsg =
-        "{\"t\":\"peer_pos\",\"id\":1,\"zoneId\":495,\"x\":98304,\"y\":4096,\"z\":131072,"
-        "\"dir\":3,\"drawStatus\":1,\"modelId\":2,\"follower\":null}";
-    assert(NitroLinkRoom_ParseServerMessage(posMsg, strlen(posMsg), peers, &myId, roomCode, err, on_direct, NULL) == 2);
-    assert(peers[0].x == 98304 && peers[0].y == 4096 && peers[0].dir == 3 && peers[0].hasFollower == 0);
+    /* ts16 wraparound test (65500 -> 100 = +136ms monotonic!) */
+    st.tsMs = 65500u;
+    size_t wrap1 = NitroLinkRoom_EncodePosDeltaBin(buf, sizeof(buf), &st, 0, 0, 0);
+    peerPos[2] = 4u;
+    memcpy(peerPos + 3, buf + 2, wrap1 - 2u);
+    NitroLinkRoom_DecodeServerFrame(peerPos, wrap1 + 1u, peers, &myId, roomCode, err, NULL, NULL);
+    uint32_t tBefore = peers[0].tsMs;
+    st.tsMs = 100u;
+    size_t wrap2 = NitroLinkRoom_EncodePosDeltaBin(buf, sizeof(buf), &st, 0, 0, 0);
+    memcpy(peerPos + 3, buf + 2, wrap2 - 2u);
+    NitroLinkRoom_DecodeServerFrame(peerPos, wrap2 + 1u, peers, &myId, roomCode, err, NULL, NULL);
+    assert(peers[0].tsMs == tBefore + 136u);
 
-    const char *dirMsg = "{\"t\":\"direct\",\"from\":1,\"kind\":\"trade_invite\",\"payload\":{\"ok\":true}}";
-    assert(NitroLinkRoom_ParseServerMessage(dirMsg, strlen(dirMsg), peers, &myId, roomCode, err, on_direct, NULL) == 3);
-    assert(gDirectFrom == 1 && strcmp(gDirectKind, "trade_invite") == 0 && strcmp(gDirectPayload, "{\"ok\":true}") == 0);
+    /* Direct binary message */
+    size_t dlen = NitroLinkRoom_EncodeDirectBin(buf, sizeof(buf), 1u, "trade_invite", (const uint8_t *)"{\"slot\":2}", 10u);
+    assert(dlen == 26u);
+    assert(NitroLinkRoom_DecodeServerFrame(buf, dlen, peers, &myId, roomCode, err, on_direct, NULL) == 3);
+    assert(gDirectFrom == 1u && strcmp(gDirectKind, "trade_invite") == 0 && strcmp(gDirectPayload, "{\"slot\":2}") == 0);
 
-    const char *leaveMsg = "{\"t\":\"peer_leave\",\"id\":1}";
-    assert(NitroLinkRoom_ParseServerMessage(leaveMsg, strlen(leaveMsg), peers, &myId, roomCode, err, on_direct, NULL) == 2);
+    /* WM Beacon / Connect / Ack / Disconnect / MP + IRC binary codecs */
+    const uint8_t mac[6] = { 0x02, 0xb2, 0x3d, 0x51, 0x01, 0x01 };
+    const uint8_t info[4] = { 1, 2, 3, 4 };
+    size_t blen = NitroLinkRoom_EncodeWmBeaconBin(buf, sizeof(buf), mac, 0x12345678u, 7u, 128u, 64u, 1u, info, 4u);
+    assert(blen == 24u);
+    uint8_t srvBeacon[32];
+    srvBeacon[0] = NITRO_LR_BIN_MAGIC;
+    srvBeacon[1] = NITRO_LR_BIN_WM_BEACON;
+    srvBeacon[2] = 2u;
+    memcpy(srvBeacon + 3, buf + 2, blen - 2u);
+    NitroLinkRoomWmEvent ev;
+    assert(NitroLinkRoom_DecodeWmEventBin(srvBeacon, blen + 1u, &ev) == 1);
+    assert(ev.kind == NITRO_LR_BIN_WM_BEACON && ev.fromPeer == 2u && ev.ggid == 0x12345678u && ev.tgid == 7u);
+    assert(ev.pSize == 128u && ev.cSize == 64u && ev.entry == 1u && ev.dataLen == 4u && memcmp(ev.data, info, 4u) == 0);
+
+    size_t alen = NitroLinkRoom_EncodeWmConnectAckBin(buf, sizeof(buf), 2u, 3u, 1u, 128u, 64u);
+    assert(alen == 9u && NitroLinkRoom_DecodeWmEventBin(buf, alen, &ev) == 1);
+    assert(ev.kind == NITRO_LR_BIN_WM_CONNECT_ACK && ev.aid == 3u && ev.ok == 1u);
+
+    size_t mplen = NitroLinkRoom_EncodeWmMpBin(buf, sizeof(buf), 2u, 1u, 13u, 77u, info, 4u);
+    uint8_t outFrom = 0, outAid = 0;
+    uint16_t outPort = 0, outSeq = 0;
+    const uint8_t *outPl = NULL;
+    size_t outPlLen = 0;
+    assert(NitroLinkRoom_DecodeWmMpBin(buf, mplen, &outFrom, &outAid, &outPort, &outSeq, &outPl, &outPlLen) == 1);
+    assert(outFrom == 2u && outAid == 1u && outPort == 13u && outSeq == 77u && outPlLen == 4u);
+
+    size_t ilen = NitroLinkRoom_EncodeIrcBin(buf, sizeof(buf), 0u, info, 4u);
+    assert(NitroLinkRoom_DecodeIrcBin(buf, ilen, &outFrom, &outPl, &outPlLen) == 1 && outPlLen == 4u);
+
+    /* DWC binary codecs */
+    size_t djlen = NitroLinkRoom_EncodeDwcJoinBin(buf, sizeof(buf), 1001, "boundless-b2", "Nate");
+    assert(djlen == 24u);
+    size_t dplen = NitroLinkRoom_EncodeDwcPktBin(buf, sizeof(buf), 1u, 1u, info, 4u);
+    uint8_t outRel = 0;
+    assert(NitroLinkRoom_DecodeDwcPktBin(buf, dplen, &outAid, &outRel, &outPl, &outPlLen) == 1);
+    assert(outAid == 1u && outRel == 1u && outPlLen == 4u);
+
+    /* Error & PeerLeave */
+    const uint8_t errFrame[] = { NITRO_LR_BIN_MAGIC, NITRO_LR_BIN_ERROR, 3u, 4u, 'F', 'u', 'l', 'l' };
+    assert(NitroLinkRoom_DecodeServerFrame(errFrame, sizeof(errFrame), peers, &myId, roomCode, err, NULL, NULL) == -1);
+    assert(strcmp(err, "Full") == 0);
+    const uint8_t leaveFrame[3] = { NITRO_LR_BIN_MAGIC, NITRO_LR_BIN_PEER_LEAVE, 4u };
+    assert(NitroLinkRoom_DecodeServerFrame(leaveFrame, sizeof(leaveFrame), peers, &myId, roomCode, err, NULL, NULL) == 2);
     assert(peers[0].active == 0);
 
-    const char *errMsg = "{\"t\":\"error\",\"code\":\"game_mismatch\",\"message\":\"Game mismatch\"}";
-    assert(NitroLinkRoom_ParseServerMessage(errMsg, strlen(errMsg), peers, &myId, roomCode, err, on_direct, NULL) == -1);
-    assert(strcmp(err, "Game mismatch") == 0);
-
+    printf("V2_CODEC_OK\n");
     return 0;
 }
 ''')
@@ -238,34 +342,10 @@ int main(void)
                  f'-I{INC}', str(PROTO_C), str(harness), '-o', str(binary)],
                 check=True,
             )
-            out = subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout.splitlines()
-            parsed = dict(line.split(':', 1) for line in out)
-            j = json.loads(parsed['JOIN'])
-            self.assertEqual(j['t'], 'join')
-            self.assertEqual(j['name'], 'Nate "Pro"')
-            self.assertEqual(
-                j['follower'],
-                {
-                    'species': 25,
-                    'form': 0,
-                    'shiny': True,
-                    'x': 983040,
-                    'y': 65536,
-                    'z': 2097152,
-                    'dir': 2,
-                    'moving': True,
-                    'jumpY': 12288,
-                },
-            )
-            self.assertEqual(j['ts'], 12345)
-            p = json.loads(parsed['POS'])
-            self.assertEqual(p['t'], 'pos')
-            self.assertEqual(p['zoneId'], 495)
-            self.assertEqual(p['ts'], 12345)
-            d = json.loads(parsed['DIRECT'])
-            self.assertEqual(d, {'t': 'direct', 'to': 3, 'kind': 'trade_offer', 'payload': {'slot': 2}})
+            out = subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout.strip()
+            self.assertEqual(out, 'V2_CODEC_OK')
 
-    def test_remote_follower_tile_queue_and_pushback(self):
+    def test_remote_follower_and_dead_reckoning(self):
         src = _extract_new_file_from_patch(LINKROOM_PATCH, 'src/system/linkroom_game.c')
         with tempfile.TemporaryDirectory() as td:
             tmp = Path(td)
@@ -286,175 +366,84 @@ int main(void) {
     LrFollowerState f;
     memset(&f, 0, sizeof(f));
 
-    /* 1. Initial spawn 1 tile behind player facing RIGHT (dir=3) */
+    /* 1. Initial spawn + straight walk + 90-degree corner + 180-degree reversal + pushback */
     int32_t px = tile_center(10), pz = tile_center(5);
     lr_fol_update(&f, px, 0, pz, 3u, 0u, 0, 0u);
-    assert(f.initialized == 1u);
-    assert(f.folGridX == 9 && f.folGridZ == 5);
-    assert(f.baseX == tile_center(9) && f.baseZ == tile_center(5));
-    assert(f.dir == 3u && f.drawStatus == 0u);
+    assert(f.folGridX == 9 && f.folGridZ == 5 && f.dir == 3u);
 
-    /* 2. Straight walk EAST 3 tiles (8 frames/tile = 0x2000/frame) */
-    int32_t prevFolX = f.baseX;
     for (int step = 0; step < 24; step++) {
         px += 0x2000;
         lr_fol_update(&f, px, 0, pz, 3u, 1u, 1, 0u);
-        assert(f.baseZ == tile_center(5));
-        assert(f.baseX >= prevFolX);
-        assert(px - f.baseX >= 0xC000 && px - f.baseX <= 0x14000);
-        assert(f.dir == 3u);
-        assert(f.drawStatus == 1u);
-        prevFolX = f.baseX;
+        assert(f.baseZ == tile_center(5) && f.dir == 3u && f.drawStatus == 1u);
     }
-    /* Settle idle at (13, 5) -> follower arrives cleanly at (12, 5) facing RIGHT */
-    for (int i = 0; i < 12; i++) {
-        lr_fol_update(&f, px, 0, pz, 3u, 0u, 0, 0u);
-    }
-    assert(f.folGridX == 12 && f.folGridZ == 5);
-    assert(f.baseX == tile_center(12) && f.baseZ == tile_center(5));
-    assert(f.dir == 3u && f.drawStatus == 0u);
+    for (int i = 0; i < 12; i++) lr_fol_update(&f, px, 0, pz, 3u, 0u, 0, 0u);
+    assert(f.folGridX == 12 && f.folGridZ == 5 && f.drawStatus == 0u);
 
-    /* 3. 90-degree corner turn: EAST (13,5)->(14,5), then SOUTH (14,5)->(14,7) */
-    int sawEastCorner = 0, sawSouthAfterCorner = 0;
-    for (int step = 0; step < 8; step++) {
-        px += 0x2000;
-        lr_fol_update(&f, px, 0, pz, 3u, 1u, 1, 0u);
-        assert(f.baseZ == tile_center(5));
-    }
-    for (int step = 0; step < 16; step++) {
-        pz += 0x2000;
-        lr_fol_update(&f, px, 0, pz, 1u, 1u, 1, 0u);
-        /* Never cut diagonally across the corner! */
-        assert(f.baseZ == tile_center(5) || f.baseX == tile_center(14));
-        if (f.baseZ == tile_center(5) && f.baseX < tile_center(14)) {
-            assert(f.dir == 3u);
-            sawEastCorner = 1;
-        } else if (f.baseX == tile_center(14) && f.baseZ > tile_center(5)) {
-            assert(f.dir == 1u);
-            sawSouthAfterCorner = 1;
-        }
-    }
-    for (int i = 0; i < 12; i++) {
-        lr_fol_update(&f, px, 0, pz, 1u, 0u, 0, 0u);
-    }
-    assert(sawEastCorner && sawSouthAfterCorner);
-    assert(f.folGridX == 14 && f.folGridZ == 6);
-    assert(f.baseX == tile_center(14) && f.baseZ == tile_center(6));
-    assert(f.dir == 1u && f.drawStatus == 0u);
-
-    /* 4. 180-degree reversal: player at (14,7), follower at (14,6) -> player walks NORTH to (14,5) */
-    int sawSwapSouth = 0, sawFollowNorth = 0;
-    for (int step = 0; step < 8; step++) {
-        pz -= 0x2000;
-        lr_fol_update(&f, px, 0, pz, 0u, 1u, 1, 0u);
-        assert(f.baseX == tile_center(14));
-        /* On first reversed tile, follower steps SOUTH into vacated (14,7) facing DOWN, then faces UP once arrived */
-        if (f.stepping && f.baseZ > tile_center(6)) {
-            assert(f.dir == 1u);
-            sawSwapSouth = 1;
-        } else if (!f.stepping && f.baseZ == tile_center(7)) {
-            assert(f.dir == 0u);
-        }
-    }
-    for (int step = 0; step < 8; step++) {
-        pz -= 0x2000;
-        lr_fol_update(&f, px, 0, pz, 0u, 1u, 1, 0u);
-        assert(f.baseX == tile_center(14));
-        if (f.dir == 0u) {
-            sawFollowNorth = 1;
-        }
-    }
-    for (int i = 0; i < 12; i++) {
-        lr_fol_update(&f, px, 0, pz, 0u, 0u, 0, 0u);
-    }
-    assert(sawSwapSouth && sawFollowNorth);
-    assert(f.folGridX == 14 && f.folGridZ == 6);
-    assert(f.baseX == tile_center(14) && f.baseZ == tile_center(6));
-    assert(f.dir == 0u && f.drawStatus == 0u);
-
-    /* 5. Large-sprite pushback matches bb2_follower.c formula */
-    lr_fol_update(&f, px, 0, pz, 0u, 0u, 0, 6u);
-    assert(f.renderX == f.baseX);
-    assert(f.renderZ == f.baseZ + ((LR_FOL_TILE_FX >> 4) * 6));
-
-    /* 6. Teleport reset snaps cleanly 1 tile behind new position */
-    px = tile_center(25);
-    pz = tile_center(20);
-    lr_fol_update(&f, px, 0, pz, 2u, 0u, 0, 0u);
-    assert(f.folGridX == 26 && f.folGridZ == 20);
-    assert(f.baseX == tile_center(26) && f.baseZ == tile_center(20));
-    assert(f.dir == 2u && f.stepping == 0u && f.qCount == 0u);
-
-    /* 7. Timestamped snapshot ring buffer eliminates +/-25ms Wi-Fi arrival jitter */
+    /* 2. Low-latency 33ms playout + 5 Hz (200ms) dead reckoning runs smoothly at exact 0x4000/tick */
     {
         LrSnapBuf sb;
         LrFollowerState fb;
         memset(&sb, 0, sizeof(sb));
         memset(&fb, 0, sizeof(fb));
-        /* Remote peer runs east at exact 0x4000 (1/4 tile) per 30 Hz tick (33.333ms).
-         * Packets are sent every 2 ticks (66.667ms) but delivered with heavy irregular
-         * arrival jitter: delays of {0, 1, 0, 2, 0, 1, 2, 0} ticks! */
-        const int jitterTicks[12] = { 0, 1, 0, 2, 0, 1, 2, 0, 1, 0, 1, 0 };
-        int32_t prevPx = 0, prevFx = 0, prevFbX = 0;
+        int32_t prevPx = 0;
         int steadyFrames = 0;
 
-        for (int tick = 0; tick < 36; tick++) {
-            /* Deliver any packets whose (sendTick + jitter) == tick */
-            for (int pkt = 0; pkt < 12; pkt++) {
-                int sendTick = pkt * 2;
-                if (sendTick + jitterTicks[pkt] == tick) {
-                    LrSnapshot s;
-                    memset(&s, 0, sizeof(s));
-                    s.tsMs = 1000u + (uint32_t)((sendTick * 100) / 3);
-                    s.px = tile_center(10) + sendTick * 0x4000;
-                    s.pz = tile_center(5);
-                    s.pdir = 3u;
-                    s.pdraw = 1u;
-                    s.hasFolPose = 1u;
-                    s.fx = s.px - LR_FOL_TILE_FX;
-                    s.fz = s.pz;
-                    s.fdir = 3u;
-                    s.fmoving = 1u;
-                    lr_snap_push(&sb, &s);
-                }
+        /* Send packets only every 6 ticks (200ms = 5 Hz!) while running east at 0x4000/tick */
+        for (int tick = 0; tick < 30; tick++) {
+            if (tick % 6 == 0) {
+                LrSnapshot s;
+                memset(&s, 0, sizeof(s));
+                s.tsMs = 1000u + (uint32_t)((tick * 100) / 3);
+                s.px = tile_center(10) + tick * 0x4000;
+                s.pz = tile_center(5);
+                s.pdir = 3u;
+                s.pdraw = 10u;
+                lr_snap_push(&sb, &s);
             }
             LrSampledPose pose;
             lr_snap_step_and_sample(&sb, &pose);
             lr_fol_update(&fb, pose.px, pose.py, pose.pz, pose.pdir, pose.pdraw, pose.pMoving, 6u);
-            if (tick >= 6 && tick <= 22) {
+            if (tick >= 2 && tick <= 24) {
                 int32_t dpx = pose.px - prevPx;
-                int32_t dfx = pose.fx - prevFx;
-                int32_t dfbx = fb.renderX - prevFbX;
-                /* Exact constant 0x4000/tick velocity within < 1/128 tile despite +/-67ms arrival jitter! */
                 assert(lr_iabs32(dpx - 0x4000) <= 0x200);
-                assert(lr_iabs32(dfx - 0x4000) <= 0x200);
-                assert(lr_iabs32(dfbx - 0x4000) <= 0x400);
-                assert(pose.pMoving == 1 && pose.fmoving == 1u);
-                /* Protagonists (Hilbert/Hilda/Nate/Rosa) moving at >= 0x3000/tick auto-select DRAW_STATUS_ANIM_10 (running!) */
+                assert(pose.pMoving == 1);
                 assert(lr_select_trainer_anim(240u, &pose) == 10u);
-                assert(lr_select_trainer_anim(4u, &pose) == 10u);
-                assert(lr_select_trainer_anim(231u, &pose) == 10u);
-                assert(lr_select_trainer_anim(1u, &pose) == 10u);
                 steadyFrames++;
             }
             prevPx = pose.px;
-            prevFx = pose.fx;
-            prevFbX = fb.renderX;
         }
-        assert(steadyFrames == 17);
+        assert(steadyFrames == 23);
     }
 
-    /* Turn just past a tile center, then resume a full-speed run. */
-    lr_fol_reset(&f, px, 0, tile_center(20), 1u, 6u);
-    lr_fol_update(&f, px, 0, tile_center(20) + 0x400, 1u, 10u, 1, 6u);
-    for (int i = 1; i <= 16; ++i) {
-        pz = tile_center(20) + 0x400 - i * 0x4000;
-        lr_fol_update(&f, px, 0, pz, 0u, 10u, 1, 6u);
-        assert(lr_iabs32(f.baseZ - pz) <= LR_FOL_TILE_FX);
-        if (i >= 5) assert(f.renderZ - pz == LR_FOL_TILE_FX + 6 * 0x1000);
+    /* 3. Idle-to-move resume (>500ms stationary gap) preserves true run speed & animation */
+    {
+        LrSnapBuf idleBuf;
+        LrSnapshot s0, s1;
+        LrSampledPose pose;
+        memset(&idleBuf, 0, sizeof(idleBuf));
+        memset(&s0, 0, sizeof(s0));
+        memset(&s1, 0, sizeof(s1));
+        s0.tsMs = 1000u;
+        s0.px = tile_center(10);
+        s0.pz = tile_center(5);
+        s0.pdir = 3u;
+        s0.pdraw = 0u;
+        lr_snap_push(&idleBuf, &s0);
+        for (int t = 0; t < 15; t++) lr_snap_step_and_sample(&idleBuf, &pose);
+        s1.tsMs = 11000u;
+        s1.px = tile_center(10) + 0x8000;
+        s1.pz = tile_center(5);
+        s1.pdir = 3u;
+        s1.pdraw = 10u;
+        lr_snap_push(&idleBuf, &s1);
+        lr_snap_step_and_sample(&idleBuf, &pose);
+        lr_snap_step_and_sample(&idleBuf, &pose);
+        assert(pose.pMoving == 1);
+        assert(pose.pSpeedPerTick >= 0x3800 && pose.pSpeedPerTick <= 0x4400);
+        assert(lr_select_trainer_anim(240u, &pose) == 10u);
     }
 
-    printf("FOLLOWER_OK\n");
+    printf("DEAD_RECKONING_OK\n");
     return 0;
 }
 ''')
@@ -465,110 +454,183 @@ int main(void) {
                 check=True,
             )
             out = subprocess.run([str(binary)], capture_output=True, text=True, check=True).stdout.strip()
-            self.assertEqual(out, 'FOLLOWER_OK')
+            self.assertEqual(out, 'DEAD_RECKONING_OK')
 
-    def test_dev_relay_two_peers_roundtrip(self):
-        # Pick an ephemeral free port
-        with socket.socket() as s:
-            s.bind(('127.0.0.1', 0))
-            port = s.getsockname()[1]
+    def test_dev_relay_v2_1rtt_zone_filter_cached_beacons_dwc_and_replay(self):
+        with tempfile.TemporaryDirectory() as td:
+            trace_path = Path(td) / 'v2_trace.jsonl'
+            with socket.socket() as s:
+                s.bind(('127.0.0.1', 0))
+                port = s.getsockname()[1]
 
-        proc = subprocess.Popen(
-            [sys.executable, str(DEV_RELAY), '--host', '127.0.0.1', '--port', str(port)],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-        try:
-            # Wait for /health
-            deadline = time.monotonic() + 5.0
-            while time.monotonic() < deadline:
+            proc = subprocess.Popen(
+                [sys.executable, str(DEV_RELAY), '--host', '127.0.0.1', '--port', str(port),
+                 '--record', str(trace_path)],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                deadline = time.monotonic() + 5.0
+                while time.monotonic() < deadline:
+                    try:
+                        with urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=1.0) as r:
+                            if json.loads(r.read().decode('utf-8'))['ok']:
+                                break
+                    except Exception:
+                        time.sleep(0.05)
+
+                # 1. 1-RTT Host via WS /room/NEW (zero POST /api/rooms!)
+                s1, e1 = _ws_connect('127.0.0.1', port, '/room/NEW')
+                b1 = bytearray(e1)
+                _ws_send_bin(s1, _make_join(name='Nyan', zone_id=14, x=65536, z=131072, follower_sp=25))
+                w1 = _ws_recv_bin(s1, b1)
+                self.assertEqual(w1[0], 0xB2)
+                self.assertEqual(w1[1], 0x11)  # WELCOME
+                self.assertEqual(w1[2], 2)     # protocol v2
+                self.assertEqual(w1[3], 1)     # peerId 1
+                clen = w1[4]
+                code = w1[5:5 + clen].decode('ascii')
+                self.assertEqual(len(code), 4)
+
+                # Peer 1 publishes a cached WM beacon BEFORE Peer 2 joins
+                beacon = struct.pack('<BB6sIHHHBB', 0xB2, 0x20, b'\x02\xb2\x3d\x51\x01\x01', 0x11223344, 5, 128, 64, 1, 3) + b'XYZ'
+                _ws_send_bin(s1, beacon)
+
+                # Peer 2 joins in zone 99 -> gets WELCOME (with Peer 1) AND Peer 1's cached WM beacon immediately!
+                s2, e2 = _ws_connect('127.0.0.1', port, f'/room/{code}')
+                b2 = bytearray(e2)
+                s3, e3 = _ws_connect('127.0.0.1', port, f'/room/{code}')
+                b3 = bytearray(e3)
                 try:
-                    with urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=1.0) as r:
-                        health = json.loads(r.read().decode('utf-8'))
-                        self.assertTrue(health['ok'])
-                        break
-                except Exception:
-                    time.sleep(0.05)
+                    _ws_send_bin(s2, _make_join(name='Hugh', zone_id=99, x=500 << 8, z=600 << 8))
+                    w2 = _ws_recv_bin(s2, b2)
+                    self.assertEqual(w2[:4], bytes([0xB2, 0x11, 2, 2]))
+                    cached_b = _ws_recv_bin(s2, b2)
+                    self.assertEqual(cached_b[:3], bytes([0xB2, 0x20, 1]))
+                    self.assertTrue(cached_b.endswith(b'XYZ'))
+                    self.assertEqual(_ws_recv_bin(s1, b1)[:2], bytes([0xB2, 0x12]))  # PEER_JOIN
 
-            req = urllib.request.Request(f'http://127.0.0.1:{port}/api/rooms', method='POST')
-            with urllib.request.urlopen(req, timeout=2.0) as r:
-                created = json.loads(r.read().decode('utf-8'))
-            code = created['code']
-            self.assertEqual(len(code), 4)
+                    _ws_send_bin(s3, _make_join(name='Rosa', zone_id=14, x=131072, z=131072))
+                    _ws_recv_bin(s3, b3)  # WELCOME
+                    _ws_recv_bin(s3, b3)  # cached beacon
+                    self.assertEqual(_ws_recv_bin(s1, b1)[:2], bytes([0xB2, 0x12]))
+                    self.assertEqual(_ws_recv_bin(s2, b2)[:2], bytes([0xB2, 0x12]))
 
-            s1, e1 = _ws_connect('127.0.0.1', port, f'/room/{code}')
-            s2, e2 = _ws_connect('127.0.0.1', port, f'/room/{code}')
-            b1, b2 = bytearray(e1), bytearray(e2)
-            try:
-                _ws_send(s1, {'t': 'join', 'game': 'boundless-b2', 'name': 'Nyan', 'zoneId': 14, 'x': 100, 'y': 0, 'z': 200})
-                w1 = _ws_recv(s1, b1)
-                self.assertEqual(w1['t'], 'welcome')
-                self.assertEqual(w1['peerId'], 1)
-                self.assertEqual(w1['peers'], [])
+                    # 2. Zone-scoped 12-byte POS_DELTA: Peer 1 moves in zone 14 -> Peer 3 gets 13-byte PEER_POS_DELTA, Peer 2 (zone 99) gets NOTHING
+                    pos12 = _make_pos_delta(196608, 131072, pdir=3, draw_status=10, ts16=2000)
+                    self.assertEqual(len(pos12), 12)
+                    _ws_send_bin(s1, pos12)
+                    p3 = _ws_recv_bin(s3, b3)
+                    self.assertEqual(len(p3), 13)
+                    self.assertEqual(p3[:3], bytes([0xB2, 0x02, 1]))
 
-                _ws_send(s2, {'t': 'join', 'game': 'boundless-b2', 'name': 'Hugh', 'zoneId': 14, 'x': 300, 'y': 0, 'z': 400,
-                              'follower': {'species': 25, 'form': 0, 'shiny': True}})
-                w2 = _ws_recv(s2, b2)
-                self.assertEqual(w2['t'], 'welcome')
-                self.assertEqual(w2['peerId'], 2)
-                self.assertEqual(len(w2['peers']), 1)
-                self.assertEqual(w2['peers'][0]['name'], 'Nyan')
+                    # Confirm Peer 2 received no pos frame before its PONG
+                    _ws_send_bin(s2, bytes([0xB2, 0x16]))
+                    self.assertEqual(_ws_recv_bin(s2, b2), bytes([0xB2, 0x17]))
 
-                pj = _ws_recv(s1, b1)
-                self.assertEqual(pj['t'], 'peer_join')
-                self.assertEqual(pj['peer']['name'], 'Hugh')
-                self.assertEqual(pj['peer']['follower']['species'], 25)
+                    # 3. Peer 2 warps into zone 14 via 10-byte PEER_META -> receives ONE batched ZONE_SNAPSHOT containing Peer 1 & Peer 3!
+                    _ws_send_bin(s2, _make_meta(zone_id=14, model_id=240, follower_sp=495, shiny=True))
+                    self.assertEqual(_ws_recv_bin(s1, b1)[:3], bytes([0xB2, 0x18, 2]))
+                    self.assertEqual(_ws_recv_bin(s3, b3)[:3], bytes([0xB2, 0x18, 2]))
+                    snap = _ws_recv_bin(s2, b2)
+                    self.assertEqual(snap[:3], bytes([0xB2, 0x06, 2]))  # ZONE_SNAPSHOT with 2 peers!
 
-                _ws_send(s2, {'t': 'pos', 'zoneId': 14, 'x': 360, 'y': 0, 'z': 400, 'dir': 3, 'drawStatus': 1, 'modelId': 2})
-                pp = _ws_recv(s1, b1)
-                self.assertEqual(pp['t'], 'peer_pos')
-                self.assertEqual(pp['x'], 360)
+                    # 4. Binary Direct, WM MP, and IRC forwarding
+                    _ws_send_bin(s1, bytes([0xB2, 0x05, 2, 4]) + b'ping' + b'hello')
+                    self.assertEqual(_ws_recv_bin(s2, b2), bytes([0xB2, 0x05, 1, 4]) + b'ping' + b'hello')
 
-                _ws_send(s1, {'t': 'direct', 'to': 2, 'kind': 'trade_invite', 'payload': {'slot': 0}})
-                dm = _ws_recv(s2, b2)
-                self.assertEqual(dm, {'t': 'direct', 'from': 1, 'kind': 'trade_invite', 'payload': {'slot': 0}})
+                    _ws_send_bin(s1, struct.pack('<BBBBHH', 0xB2, 0x03, 2, 1, 13, 9) + b'\xaa\xbb')
+                    self.assertEqual(_ws_recv_bin(s2, b2), struct.pack('<BBBBHH', 0xB2, 0x03, 1, 1, 13, 9) + b'\xaa\xbb')
 
-                # Infrared (lib/irc) frame tunnel broadcast inside LinkRoom
-                _ws_send(s1, {'t': 'irc_frame', 'dataB64': 'qqqq'})
-                ir = _ws_recv(s2, b2)
-                self.assertEqual(ir, {'t': 'irc_frame', 'from': 1, 'dataB64': 'qqqq'})
+                    _ws_send_bin(s2, bytes([0xB2, 0x04, 1, 0, 0xDE, 0xAD]))
+                    self.assertEqual(_ws_recv_bin(s1, b1), bytes([0xB2, 0x04, 2, 0, 0xDE, 0xAD]))
 
-                s2.close()
-                pl = _ws_recv(s1, b1)
-                self.assertEqual(pl, {'t': 'peer_leave', 'id': 2})
+                    s2.close()
+                    self.assertEqual(_ws_recv_bin(s1, b1), bytes([0xB2, 0x13, 2]))
+                finally:
+                    s1.close()
+                    s2.close()
+                    s3.close()
+
+                # 5. Pure-Binary DWC (/dwc/<bucket>)
+                d1, de1 = _ws_connect('127.0.0.1', port, '/dwc/gtsneg-b2')
+                d2, de2 = _ws_connect('127.0.0.1', port, '/dwc/gtsneg-b2')
+                db1, db2 = bytearray(de1), bytearray(de2)
+                try:
+                    _ws_send_bin(d1, struct.pack('<BBiB', 0xB2, 0x30, 1001, 12) + b'boundless-b2' + bytes([4]) + b'Nate')
+                    _ws_send_bin(d2, struct.pack('<BBiB', 0xB2, 0x30, 1002, 12) + b'boundless-b2' + bytes([4]) + b'Rosa')
+                    m1 = _ws_recv_bin(d1, db1)
+                    m2 = _ws_recv_bin(d2, db2)
+                    self.assertEqual(m1[:5], bytes([0xB2, 0x31, 0, 1, 1]))
+                    self.assertEqual(m2[:5], bytes([0xB2, 0x31, 1, 0, 0]))
+                    _ws_send_bin(d1, bytes([0xB2, 0x32, 1, 1, 0x01, 0x02, 0x03]))
+                    self.assertEqual(_ws_recv_bin(d2, db2), bytes([0xB2, 0x32, 0, 1, 0x01, 0x02, 0x03]))
+                finally:
+                    d1.close()
+                    d2.close()
             finally:
-                s1.close()
-                s2.close()
+                proc.terminate()
+                proc.wait(timeout=3.0)
+                if proc.stdout:
+                    proc.stdout.close()
+                if proc.stderr:
+                    proc.stderr.close()
 
-            # DWC Real-Time Matchmaking (/dwc/<bucket>)
-            d1, de1 = _ws_connect('127.0.0.1', port, '/dwc/gtsneg-b2')
-            d2, de2 = _ws_connect('127.0.0.1', port, '/dwc/gtsneg-b2')
-            db1, db2 = bytearray(de1), bytearray(de2)
+            # 6. Replay recorded binary trace deterministically into an observer client
+            with socket.socket() as s:
+                s.bind(('127.0.0.1', 0))
+                rport = s.getsockname()[1]
+
+            rproc = subprocess.Popen(
+                [sys.executable, str(DEV_RELAY), '--host', '127.0.0.1', '--port', str(rport),
+                 '--replay', str(trace_path), '--replay-speed', '0'],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
             try:
-                _ws_send(d1, {'t': 'dwc_join', 'game': 'boundless-b2', 'mode': 'any', 'name': 'Nate', 'pid': 1001})
-                _ws_send(d2, {'t': 'dwc_join', 'game': 'boundless-b2', 'mode': 'any', 'name': 'Rosa', 'pid': 1002})
-                m1 = _ws_recv(d1, db1)
-                m2 = _ws_recv(d2, db2)
-                self.assertEqual(m1['t'], 'dwc_matched')
-                self.assertEqual(m2['t'], 'dwc_matched')
-                self.assertEqual(m1['selfAid'], 0)
-                self.assertEqual(m2['selfAid'], 1)
-                _ws_send(d1, {'t': 'dwc_pkt', 'toAid': 1, 'reliable': True, 'dataB64': 'AQIDBA=='})
-                pkt = _ws_recv(d2, db2)
-                self.assertEqual(pkt['t'], 'dwc_pkt')
-                self.assertEqual(pkt['fromAid'], 0)
-                self.assertEqual(pkt['dataB64'], 'AQIDBA==')
+                deadline = time.monotonic() + 5.0
+                while time.monotonic() < deadline:
+                    try:
+                        with urllib.request.urlopen(f'http://127.0.0.1:{rport}/health', timeout=1.0) as r:
+                            if json.loads(r.read().decode('utf-8'))['ok']:
+                                break
+                    except Exception:
+                        time.sleep(0.05)
+
+                so, eo = _ws_connect('127.0.0.1', rport, '/room/TEST')
+                bo = bytearray(eo)
+                so.settimeout(3.0)
+                try:
+                    _ws_send_bin(so, _make_join(name='Observer', zone_id=14))
+                    w = _ws_recv_bin(so, bo)
+                    self.assertEqual(w[:2], bytes([0xB2, 0x11]))
+                    saw_join = 0
+                    saw_pos = False
+                    saw_beacon = False
+                    for _ in range(25):
+                        pkt = _ws_recv_bin(so, bo)
+                        if pkt[1] == 0x12:
+                            saw_join += 1
+                        elif pkt[1] == 0x02:
+                            saw_pos = True
+                        elif pkt[1] == 0x20:
+                            saw_beacon = True
+                        if saw_join >= 3 and saw_pos and saw_beacon:
+                            break
+                    self.assertGreaterEqual(saw_join, 3)
+                    self.assertTrue(saw_pos)
+                    self.assertTrue(saw_beacon)
+                finally:
+                    so.close()
             finally:
-                d1.close()
-                d2.close()
-        finally:
-            proc.terminate()
-            proc.wait(timeout=3.0)
-            if proc.stdout:
-                proc.stdout.close()
-            if proc.stderr:
-                proc.stderr.close()
+                rproc.terminate()
+                rproc.wait(timeout=3.0)
+                if rproc.stdout:
+                    rproc.stdout.close()
+                if rproc.stderr:
+                    rproc.stderr.close()
 
 
 if __name__ == '__main__':

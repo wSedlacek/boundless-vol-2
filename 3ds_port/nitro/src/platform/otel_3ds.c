@@ -1,16 +1,16 @@
 /*
- * 3DS unified OpenTelemetry runtime (OTLP/JSON v1 Logs, Metrics, Traces).
+ * 3DS unified OpenTelemetry runtime (compact binary B2OT v1 Logs, Metrics, Traces).
  *
- * Implements a zero-hot-path-JSON BatchLogRecordProcessor / BatchSpanProcessor:
+ * Implements a zero-JSON-on-3DS packed binary ring & batch writer:
  *   - Producer threads (GameThread, GpuMain, VBlankMain, DrawerMain, SoundMain)
- *     only copy fixed-size structs into bounded in-memory rings (< 1 us, zero
- *     malloc, zero JSON formatting on hot threads).
- *   - A low-priority Core-0 background writer thread drains batched OTLP/JSON
- *     payloads (up to 32 LogRecords or 16 Spans per resource envelope) to
- *     <runtimeDir>/telemetry.otel.jsonl during quiet SD intervals.
- *   - Rotates up to 12 launches (telemetry.otel.jsonl .. telemetry_prev_11.otel.jsonl).
- *   - The exact same in-memory rings feed the LiveSync HTTP & WebSocket server
- *     for real-time live debugging over LAN.
+ *     pack compact B2OT frames directly into bounded byte rings (zero malloc,
+ *     zero snprintf/JSON formatting on ARM11).
+ *   - A low-priority background writer thread drains raw packed frames straight
+ *     to <runtimeDir>/telemetry.otel.bin during quiet SD intervals (10-20x smaller
+ *     than OTLP/JSON, cutting SDMMC write pressure).
+ *   - Rotates up to 12 launches (telemetry.otel.bin .. telemetry_prev_11.otel.bin).
+ *   - The exact same binary frames stream over LiveSync HTTP & /ws/otel, and
+ *     tools/port/otel_tool.py decodes them to standard OTLP/JSON v1 on host.
  */
 
 #include <3ds.h>
@@ -24,18 +24,13 @@
 #include <nitro_port_otel.h>
 
 #if PORT_DEBUG
-#define OTEL_LOG_RING_CAP    512u
-#define OTEL_SPAN_RING_CAP   256u
+#define OTEL_LOG_BIN_CAP     (128u * 1024u) /* power of 2; ~850 packed logs */
+#define OTEL_SPAN_BIN_CAP    (128u * 1024u) /* power of 2; ~550 packed spans */
 #else
-/* Release builds achieved 0 OTel drops post-#138; halving ring BSS frees ~320 KB RAM. */
-#define OTEL_LOG_RING_CAP    256u
-#define OTEL_SPAN_RING_CAP   128u
+#define OTEL_LOG_BIN_CAP     (64u * 1024u)  /* power of 2; ~430 packed logs */
+#define OTEL_SPAN_BIN_CAP    (64u * 1024u)  /* power of 2; ~280 packed spans */
 #endif
-/* Keep batches comfortably inside OTEL_SERIAL_BUF_CAP (~1.8 KB/log in-game)
- * so we never overflow into expensive 1-by-1 full-envelope fallback writes. */
-#define OTEL_DRAIN_LOGS_MAX  12u
-#define OTEL_DRAIN_SPANS_MAX 8u
-#define OTEL_SERIAL_BUF_CAP  (48u * 1024u)
+#define OTEL_DRAIN_BUF_CAP   (16u * 1024u)
 #define OTEL_FILE_IO_BUF_CAP (64u * 1024u)
 #define OTEL_SCOPE_THREADS   12
 #define OTEL_SCOPE_DEPTH     8
@@ -53,12 +48,12 @@ typedef struct OtelScopeSlot {
     uint8_t spanId[OTEL_SCOPE_DEPTH][8];
 } OtelScopeSlot;
 
-typedef struct BufWriter {
-    char *buf;
-    size_t len;
-    size_t cap;
-    int overflow;
-} BufWriter;
+typedef struct OtelBinRing {
+    uint8_t *buf;
+    uint32_t cap;  /* power of 2 */
+    uint64_t head; /* monotonic write offset */
+    uint64_t tail; /* monotonic oldest-frame offset */
+} OtelBinRing;
 
 /* ---- Core locks & runtime state ---- */
 static volatile int sInited;
@@ -73,6 +68,7 @@ static volatile int sDirect = 1;
 static volatile int sSuspended;
 static volatile int sWakePending;
 static volatile int sActiveScopes;
+static volatile int sHasSubscribers;
 static FILE *sFile;
 static char sFilePath[280];
 static char sFileIoBuf[OTEL_FILE_IO_BUF_CAP];
@@ -89,6 +85,10 @@ static volatile uint64_t sIdCounter;
 static volatile u64 sSdWriteTicks;
 
 static NitroOtelResource sResource;
+static uint8_t sResBinBuf[512];
+static size_t sResBinLen;
+static volatile uint32_t sResSeq;
+
 static NitroOtelConfig sConfig;
 static NitroOtelContext sContext;
 static NitroOtelSpanRecord sActiveBattleSpan;
@@ -111,28 +111,31 @@ static NitroOtelScreenSinkFn sScreenSink;
 static NitroOtelQuietCheckFn sQuietFn;
 static NitroOtelNotifyFn sNotifyFn;
 
-/* ---- Bounded in-memory rings (shared by SD batch writer & LiveSync) ---- */
-static NitroOtelLogRecord sLogRing[OTEL_LOG_RING_CAP];
-static uint32_t sLogSeq;
-static uint32_t sLogHead;
-static uint32_t sLogCount;
+/* ---- Bounded packed binary rings (shared by SD writer & LiveSync /ws/otel) ---- */
+static uint8_t sLogBinBuf[OTEL_LOG_BIN_CAP];
+static OtelBinRing sLogRing = { sLogBinBuf, OTEL_LOG_BIN_CAP, 0, 0 };
+static volatile uint32_t sLogSeq;
 
-static NitroOtelSpanRecord sSpanRing[OTEL_SPAN_RING_CAP];
-static uint32_t sSpanSeq;
-static uint32_t sSpanHead;
-static uint32_t sSpanCount;
+static uint8_t sSpanBinBuf[OTEL_SPAN_BIN_CAP];
+static OtelBinRing sSpanRing = { sSpanBinBuf, OTEL_SPAN_BIN_CAP, 0, 0 };
+static volatile uint32_t sSpanSeq;
 
 static NitroOtelMetricsSnapshot sMetrics;
 static int sHasMetrics;
+static volatile uint32_t sMetricsSeq;
+static uint8_t sMetBinBuf[2048];
+static size_t sMetBinLen;
+
+/* Encoder scratch (protected by sLock; avoids ~2 KB stack frames on SoundMain/DrawerMain) */
+static NitroOtelLogRecord sEncLog;
+static uint8_t sEncFrame[3072];
 
 /* ---- SD batch writer cursors & scratch (protected by sFileLock) ---- */
+static volatile uint32_t sSdResSeq;
 static volatile uint32_t sSdLogSeq;
 static volatile uint32_t sSdSpanSeq;
 static volatile uint32_t sSdMetricsSeq;
-static NitroOtelLogRecord sDrainLogs[OTEL_DRAIN_LOGS_MAX];
-static NitroOtelSpanRecord sDrainSpans[OTEL_DRAIN_SPANS_MAX];
-static NitroOtelMetricsSnapshot sDrainMetrics;
-static char sSerialBuf[OTEL_SERIAL_BUF_CAP];
+static uint8_t sDrainBuf[OTEL_DRAIN_BUF_CAP];
 
 /* ---- Thread-local active span scope & thread name tables ---- */
 static OtelScopeSlot sScopes[OTEL_SCOPE_THREADS];
@@ -153,6 +156,126 @@ static void copy_str(char *dst, size_t cap, const char *src)
     if (n >= cap) n = cap - 1;
     memcpy(dst, src, n);
     dst[n] = '\0';
+}
+
+static uint8_t bin_ring_u8(const OtelBinRing *r, uint64_t pos)
+{
+    return r->buf[(size_t)(pos & (uint64_t)(r->cap - 1u))];
+}
+
+static uint32_t bin_ring_u32(const OtelBinRing *r, uint64_t pos)
+{
+    uint32_t b0 = bin_ring_u8(r, pos);
+    uint32_t b1 = bin_ring_u8(r, pos + 1u);
+    uint32_t b2 = bin_ring_u8(r, pos + 2u);
+    uint32_t b3 = bin_ring_u8(r, pos + 3u);
+    return b0 | (b1 << 8) | (b2 << 16) | (b3 << 24);
+}
+
+static void bin_ring_write(OtelBinRing *r, uint64_t pos, const uint8_t *src, size_t len)
+{
+    size_t mask = (size_t)(r->cap - 1u);
+    size_t off = (size_t)(pos & mask);
+    size_t first = r->cap - off;
+    if (first >= len) {
+        memcpy(r->buf + off, src, len);
+    } else {
+        memcpy(r->buf + off, src, first);
+        memcpy(r->buf, src + first, len - first);
+    }
+}
+
+static void bin_ring_read(const OtelBinRing *r, uint64_t pos, uint8_t *dst, size_t len)
+{
+    size_t mask = (size_t)(r->cap - 1u);
+    size_t off = (size_t)(pos & mask);
+    size_t first = r->cap - off;
+    if (first >= len) {
+        memcpy(dst, r->buf + off, len);
+    } else {
+        memcpy(dst, r->buf + off, first);
+        memcpy(dst + first, r->buf, len - first);
+    }
+}
+
+static void bin_ring_push(OtelBinRing *r, const uint8_t *frame, size_t flen)
+{
+    if (flen < NITRO_OTEL_BIN_HDR_SIZE || flen > r->cap) {
+        return;
+    }
+    while ((r->head - r->tail) + (uint64_t)flen > (uint64_t)r->cap) {
+        uint32_t oldPlen = bin_ring_u32(r, r->tail + 4u);
+        uint64_t oldTotal = (uint64_t)NITRO_OTEL_BIN_HDR_SIZE + (uint64_t)oldPlen;
+        if (oldPlen == 0u || oldTotal > (r->head - r->tail)) {
+            r->tail = r->head;
+            break;
+        }
+        r->tail += oldTotal;
+    }
+    bin_ring_write(r, r->head, frame, flen);
+    r->head += (uint64_t)flen;
+}
+
+static size_t bin_ring_drain_since(const OtelBinRing *r, uint32_t latestSeq,
+                                   uint32_t sinceSeq, uint8_t minSeverity,
+                                   uint8_t *out, size_t cap,
+                                   uint32_t *outLastSeq, uint64_t *outDropped)
+{
+    uint64_t p = r->tail;
+    size_t written = 0;
+    uint32_t lastSeq = sinceSeq;
+    int checkedDrop = 0;
+
+    while (p + NITRO_OTEL_BIN_HDR_SIZE <= r->head) {
+        uint8_t sev = bin_ring_u8(r, p + 3u);
+        uint32_t plen = bin_ring_u32(r, p + 4u);
+        uint64_t flen = (uint64_t)NITRO_OTEL_BIN_HDR_SIZE + (uint64_t)plen;
+        uint32_t fseq;
+
+        if (plen < 4u || p + flen > r->head) {
+            break;
+        }
+        fseq = bin_ring_u32(r, p + NITRO_OTEL_BIN_HDR_SIZE);
+        if (!checkedDrop) {
+            checkedDrop = 1;
+            if (outDropped != NULL && fseq > sinceSeq + 1u) {
+                *outDropped += (uint64_t)(fseq - (sinceSeq + 1u));
+            }
+        }
+        if (fseq <= sinceSeq) {
+            p += flen;
+            continue;
+        }
+        if (minSeverity > 0u && sev < minSeverity) {
+            lastSeq = fseq;
+            p += flen;
+            continue;
+        }
+        if (written + (size_t)flen > cap) {
+            break;
+        }
+        bin_ring_read(r, p, out + written, (size_t)flen);
+        written += (size_t)flen;
+        lastSeq = fseq;
+        p += flen;
+    }
+    if (written == 0 && latestSeq > lastSeq) {
+        lastSeq = latestSeq;
+    }
+    if (outLastSeq != NULL) {
+        *outLastSeq = lastSeq;
+    }
+    return written;
+}
+
+static void refresh_resource_bin_locked(void)
+{
+    uint32_t nextSeq = __atomic_load_n(&sResSeq, __ATOMIC_RELAXED) + 1u;
+    size_t n = NitroOtel_EncodeBinResource(sResBinBuf, sizeof(sResBinBuf), nextSeq, &sResource);
+    if (n > 0) {
+        sResBinLen = n;
+        __atomic_store_n(&sResSeq, nextSeq, __ATOMIC_RELEASE);
+    }
 }
 
 static void otel_ensure_locks(void)
@@ -188,6 +311,7 @@ static void otel_ensure_locks(void)
     sMetrics.startTimeUnixNano = sStartUnixNs;
     sMetrics.windowStartTimeUnixNano = sStartUnixNs;
     sMetrics.timeUnixNano = sStartUnixNs;
+    refresh_resource_bin_locked();
     __atomic_store_n(&sInited, 1, __ATOMIC_RELEASE);
 }
 
@@ -270,75 +394,13 @@ static void notify_live(void)
     }
 }
 
-static int buf_write_cb(void *ctx, const char *data, size_t len)
-{
-    BufWriter *w = (BufWriter *)ctx;
-    if (w->len + len + 2 > w->cap) {
-        w->overflow = 1;
-        return -1;
-    }
-    memcpy(w->buf + w->len, data, len);
-    w->len += len;
-    return 0;
-}
-
-/* ------------------------------------------------- Batched SD OTLP writer */
+/* ------------------------------------------------- Batched SD binary writer */
 
 enum {
     SD_DRAIN_BG    = 0, /* background writer: abort immediately on suspend or active SD reads, no fsync */
     SD_DRAIN_FLUSH = 1, /* explicit flush / normal shutdown step: drain + fflush, no per-line fsync */
     SD_DRAIN_SYNC  = 2  /* final shutdown or crash emergency flush: drain + fflush + fsync */
 };
-
-static int sd_write_logs_batched(const NitroOtelResource *res, const NitroOtelContext *ctx,
-                                 const NitroOtelLogRecord *logs, size_t count)
-{
-    size_t pos = 0;
-    int wrote = 0;
-    while (pos < count) {
-        size_t chunk = count - pos;
-        for (;;) {
-            BufWriter bw = { sSerialBuf, 0, sizeof(sSerialBuf), 0 };
-            if (NitroOtel_WriteLogsJson(buf_write_cb, &bw, res, ctx, &logs[pos], chunk) == 0 && !bw.overflow) {
-                bw.buf[bw.len++] = '\n';
-                fwrite(bw.buf, 1, bw.len, sFile);
-                wrote = 1;
-                break;
-            }
-            if (chunk <= 1u) {
-                break;
-            }
-            chunk /= 2u;
-        }
-        pos += chunk;
-    }
-    return wrote;
-}
-
-static int sd_write_spans_batched(const NitroOtelResource *res, const NitroOtelContext *ctx,
-                                  const NitroOtelSpanRecord *spans, size_t count)
-{
-    size_t pos = 0;
-    int wrote = 0;
-    while (pos < count) {
-        size_t chunk = count - pos;
-        for (;;) {
-            BufWriter bw = { sSerialBuf, 0, sizeof(sSerialBuf), 0 };
-            if (NitroOtel_WriteSpansJson(buf_write_cb, &bw, res, ctx, &spans[pos], chunk) == 0 && !bw.overflow) {
-                bw.buf[bw.len++] = '\n';
-                fwrite(bw.buf, 1, bw.len, sFile);
-                wrote = 1;
-                break;
-            }
-            if (chunk <= 1u) {
-                break;
-            }
-            chunk /= 2u;
-        }
-        pos += chunk;
-    }
-    return wrote;
-}
 
 static void sd_drain_pending(int mode)
 {
@@ -358,102 +420,76 @@ static void sd_drain_pending(int mode)
     t0 = svcGetSystemTick();
     LightLock_Lock(&sFileLock);
     for (;;) {
-        NitroOtelResource resCopy;
-        NitroOtelContext ctxCopy;
+        uint32_t curResSeq = __atomic_load_n(&sSdResSeq, __ATOMIC_ACQUIRE);
         uint32_t curLogSeq = __atomic_load_n(&sSdLogSeq, __ATOMIC_ACQUIRE);
         uint32_t curSpanSeq = __atomic_load_n(&sSdSpanSeq, __ATOMIC_ACQUIRE);
         uint32_t curMetSeq = __atomic_load_n(&sSdMetricsSeq, __ATOMIC_ACQUIRE);
         uint32_t targetMetSeq = __atomic_load_n(&sSdMetricsTargetSeq, __ATOMIC_ACQUIRE);
-        size_t nLogs = 0, nSpans = 0;
-        int haveMetrics = 0;
-        uint32_t nextLogSeq = curLogSeq, nextSpanSeq = curSpanSeq, nextMetSeq = curMetSeq;
+        uint32_t nextResSeq = curResSeq, nextLogSeq = curLogSeq, nextSpanSeq = curSpanSeq, nextMetSeq = curMetSeq;
+        size_t drainLen = 0;
 
         if (mode == SD_DRAIN_BG) {
             if (__atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE) ||
                 !__atomic_load_n(&sWriterRunning, __ATOMIC_ACQUIRE)) {
                 break;
             }
-            /* Yield SD card immediately if the game began reading files (e.g. route crossing). */
             if (chunks > 0 && quietFn != NULL && quietFn()) {
                 break;
             }
         }
 
         LightLock_Lock(&sLock);
-        resCopy = sResource;
-        ctxCopy = sContext;
-        /* Drain up to OTEL_DRAIN_LOGS_MAX logs */
-        if (sLogSeq > curLogSeq && sLogCount > 0) {
-            uint32_t start = (sLogHead + OTEL_LOG_RING_CAP - sLogCount) % OTEL_LOG_RING_CAP;
-            uint32_t oldestSeq = sLogRing[start].seq;
-            if (oldestSeq > curLogSeq + 1u) {
-                sMetrics.otelRecordsDropped += (uint64_t)(oldestSeq - (curLogSeq + 1u));
-            }
-            for (uint32_t i = 0; i < sLogCount && nLogs < OTEL_DRAIN_LOGS_MAX; i++) {
-                const NitroOtelLogRecord *r = &sLogRing[(start + i) % OTEL_LOG_RING_CAP];
-                if (r->seq <= curLogSeq) continue;
-                sDrainLogs[nLogs++] = *r;
-                nextLogSeq = r->seq;
-            }
+        /* 1. Resource frame first (once per file or whenever resource metadata updates). */
+        if (__atomic_load_n(&sResSeq, __ATOMIC_RELAXED) > curResSeq &&
+            sResBinLen > 0 && drainLen + sResBinLen <= sizeof(sDrainBuf)) {
+            memcpy(sDrainBuf + drainLen, sResBinBuf, sResBinLen);
+            drainLen += sResBinLen;
+            nextResSeq = __atomic_load_n(&sResSeq, __ATOMIC_RELAXED);
         }
-        /* Drain up to OTEL_DRAIN_SPANS_MAX spans */
-        if (sSpanSeq > curSpanSeq && sSpanCount > 0) {
-            uint32_t start = (sSpanHead + OTEL_SPAN_RING_CAP - sSpanCount) % OTEL_SPAN_RING_CAP;
-            uint32_t oldestSeq = sSpanRing[start].seq;
-            if (oldestSeq > curSpanSeq + 1u) {
-                sMetrics.otelRecordsDropped += (uint64_t)(oldestSeq - (curSpanSeq + 1u));
-            }
-            for (uint32_t i = 0; i < sSpanCount && nSpans < OTEL_DRAIN_SPANS_MAX; i++) {
-                const NitroOtelSpanRecord *sp = &sSpanRing[(start + i) % OTEL_SPAN_RING_CAP];
-                if (sp->seq <= curSpanSeq) continue;
-                sDrainSpans[nSpans++] = *sp;
-                nextSpanSeq = sp->seq;
-            }
+        /* 2. Packed binary log frames directly from ring (zero JSON serialization). */
+        if (__atomic_load_n(&sLogSeq, __ATOMIC_RELAXED) > curLogSeq && drainLen < sizeof(sDrainBuf)) {
+            uint64_t dropped = 0;
+            size_t n = bin_ring_drain_since(&sLogRing, __atomic_load_n(&sLogSeq, __ATOMIC_RELAXED),
+                                            curLogSeq, 0u,
+                                            sDrainBuf + drainLen, sizeof(sDrainBuf) - drainLen,
+                                            &nextLogSeq, &dropped);
+            drainLen += n;
+            sMetrics.otelRecordsDropped += dropped;
         }
-        /* Drain latest metrics snapshot only when SD-eligible (or during explicit flush/shutdown). */
-        if (sHasMetrics && sMetrics.seq > curMetSeq &&
-            (mode != SD_DRAIN_BG || targetMetSeq > curMetSeq)) {
-            sDrainMetrics = sMetrics;
-            nextMetSeq = sMetrics.seq;
-            haveMetrics = 1;
+        /* 3. Packed binary span frames directly from ring. */
+        if (__atomic_load_n(&sSpanSeq, __ATOMIC_RELAXED) > curSpanSeq && drainLen < sizeof(sDrainBuf)) {
+            uint64_t dropped = 0;
+            size_t n = bin_ring_drain_since(&sSpanRing, __atomic_load_n(&sSpanSeq, __ATOMIC_RELAXED),
+                                            curSpanSeq, 0u,
+                                            sDrainBuf + drainLen, sizeof(sDrainBuf) - drainLen,
+                                            &nextSpanSeq, &dropped);
+            drainLen += n;
+            sMetrics.otelRecordsDropped += dropped;
+        }
+        /* 4. Pre-encoded binary metrics frame when SD-eligible. */
+        if (sHasMetrics && sMetBinLen > 0 &&
+            __atomic_load_n(&sMetricsSeq, __ATOMIC_RELAXED) > curMetSeq &&
+            (mode != SD_DRAIN_BG || targetMetSeq > curMetSeq) &&
+            drainLen + sMetBinLen <= sizeof(sDrainBuf)) {
+            memcpy(sDrainBuf + drainLen, sMetBinBuf, sMetBinLen);
+            drainLen += sMetBinLen;
+            nextMetSeq = __atomic_load_n(&sMetricsSeq, __ATOMIC_RELAXED);
         }
         LightLock_Unlock(&sLock);
 
-        if (nLogs == 0 && nSpans == 0 && !haveMetrics) {
+        if (drainLen == 0) {
             break;
         }
 
-        if (nLogs > 0) {
-            if (sd_write_logs_batched(&resCopy, &ctxCopy, sDrainLogs, nLogs)) {
-                wroteAny = 1;
-            }
-            __atomic_store_n(&sSdLogSeq, nextLogSeq, __ATOMIC_RELEASE);
-        }
-
-        if (nSpans > 0) {
-            if (sd_write_spans_batched(&resCopy, &ctxCopy, sDrainSpans, nSpans)) {
-                wroteAny = 1;
-            }
-            __atomic_store_n(&sSdSpanSeq, nextSpanSeq, __ATOMIC_RELEASE);
-        }
-
-        if (haveMetrics) {
-            BufWriter bw = { sSerialBuf, 0, sizeof(sSerialBuf), 0 };
-            if (NitroOtel_WriteMetricsJson(buf_write_cb, &bw, &resCopy, &sDrainMetrics) == 0 && !bw.overflow) {
-                bw.buf[bw.len++] = '\n';
-                fwrite(bw.buf, 1, bw.len, sFile);
-                wroteAny = 1;
-            } else {
-                LightLock_Lock(&sLock);
-                sMetrics.otelRecordsDropped++;
-                LightLock_Unlock(&sLock);
-            }
-            __atomic_store_n(&sSdMetricsSeq, nextMetSeq, __ATOMIC_RELEASE);
-        }
+        fwrite(sDrainBuf, 1, drainLen, sFile);
+        wroteAny = 1;
+        if (nextResSeq > curResSeq) __atomic_store_n(&sSdResSeq, nextResSeq, __ATOMIC_RELEASE);
+        if (nextLogSeq > curLogSeq) __atomic_store_n(&sSdLogSeq, nextLogSeq, __ATOMIC_RELEASE);
+        if (nextSpanSeq > curSpanSeq) __atomic_store_n(&sSdSpanSeq, nextSpanSeq, __ATOMIC_RELEASE);
+        if (nextMetSeq > curMetSeq) __atomic_store_n(&sSdMetricsSeq, nextMetSeq, __ATOMIC_RELEASE);
 
         chunks++;
         if (mode == SD_DRAIN_BG) {
-            /* Yield Core 1 & SDMMC between chunks so we never stall OS/APT or game reads. */
             if (chunks >= 4) {
                 break;
             }
@@ -472,7 +508,6 @@ static void sd_drain_pending(int mode)
         } else if (!__atomic_load_n(&sSuspended, __ATOMIC_ACQUIRE) &&
                    (quietFn == NULL || !quietFn()) &&
                    (sLastFlushTick == 0 || (now - sLastFlushTick) >= (u64)SYSCLOCK_ARM11 * 15ULL)) {
-            /* Gentle stdio flush only during quiet windows; never fsync during gameplay. */
             fflush(sFile);
             sLastFlushTick = now;
         }
@@ -486,14 +521,11 @@ static void sd_drain_pending(int mode)
 
 static int sd_has_pending(void)
 {
-    int pending;
-    LightLock_Lock(&sLock);
-    pending = (sLogSeq > __atomic_load_n(&sSdLogSeq, __ATOMIC_ACQUIRE)) ||
-              (sSpanSeq > __atomic_load_n(&sSdSpanSeq, __ATOMIC_ACQUIRE)) ||
-              (sHasMetrics && __atomic_load_n(&sSdMetricsTargetSeq, __ATOMIC_ACQUIRE) >
-                              __atomic_load_n(&sSdMetricsSeq, __ATOMIC_ACQUIRE));
-    LightLock_Unlock(&sLock);
-    return pending;
+    return (__atomic_load_n(&sResSeq, __ATOMIC_ACQUIRE) > __atomic_load_n(&sSdResSeq, __ATOMIC_ACQUIRE)) ||
+           (__atomic_load_n(&sLogSeq, __ATOMIC_ACQUIRE) > __atomic_load_n(&sSdLogSeq, __ATOMIC_ACQUIRE)) ||
+           (__atomic_load_n(&sSpanSeq, __ATOMIC_ACQUIRE) > __atomic_load_n(&sSdSpanSeq, __ATOMIC_ACQUIRE)) ||
+           (__atomic_load_n(&sSdMetricsTargetSeq, __ATOMIC_ACQUIRE) >
+            __atomic_load_n(&sSdMetricsSeq, __ATOMIC_ACQUIRE));
 }
 
 static void sd_signal_or_drain(void)
@@ -692,7 +724,10 @@ void NitroPort_OtelSetBuildVariant(const char *buildVariant)
     }
     otel_ensure_locks();
     LightLock_Lock(&sLock);
-    copy_str(sResource.buildVariant, sizeof(sResource.buildVariant), buildVariant);
+    if (strcmp(sResource.buildVariant, buildVariant) != 0) {
+        copy_str(sResource.buildVariant, sizeof(sResource.buildVariant), buildVariant);
+        refresh_resource_bin_locked();
+    }
     LightLock_Unlock(&sLock);
 }
 
@@ -710,6 +745,7 @@ void NitroPort_OtelInit(const char *runtimeDir, const char *variant,
     if (buildProfile != NULL && buildProfile[0] != '\0') {
         copy_str(sResource.buildProfile, sizeof(sResource.buildProfile), buildProfile);
     }
+    refresh_resource_bin_locked();
     LightLock_Unlock(&sLock);
 
     if (runtimeDir != NULL && runtimeDir[0] != '\0') {
@@ -732,10 +768,11 @@ void NitroPort_OtelInit(const char *runtimeDir, const char *variant,
             sFile = NULL;
         }
         NitroOtel_RotateFiles(runtimeDir);
-        _snprintf_r(_REENT, sFilePath, sizeof(sFilePath), "%s/telemetry.otel.jsonl", runtimeDir);
+        _snprintf_r(_REENT, sFilePath, sizeof(sFilePath), "%s/telemetry.otel.bin", runtimeDir);
         sFile = fopen(sFilePath, "wb");
         if (sFile != NULL) {
             setvbuf(sFile, sFileIoBuf, _IOFBF, sizeof(sFileIoBuf));
+            __atomic_store_n(&sSdResSeq, 0u, __ATOMIC_RELEASE);
         }
         LightLock_Unlock(&sFileLock);
         if (sFile != NULL) {
@@ -1891,8 +1928,9 @@ void NitroPort_OtelUpdateRuntimeContext(const NitroOtelRuntimeContext *rtCtx)
     prev = sContext.runtime;
     sContext.runtime = *rtCtx;
     sContext.hasRuntime = 1u;
-    if (rtCtx->pakSource[0] != '\0') {
+    if (rtCtx->pakSource[0] != '\0' && strcmp(sResource.pakSource, rtCtx->pakSource) != 0) {
         copy_str(sResource.pakSource, sizeof(sResource.pakSource), rtCtx->pakSource);
+        refresh_resource_bin_locked();
     }
     LightLock_Unlock(&sLock);
 
@@ -2106,30 +2144,37 @@ void NitroPort_OtelLogAttrs(uint8_t severity, const char *subsystem, const char 
     if (attrs == NULL) attrCount = 0;
     if (attrCount > NITRO_OTEL_MAX_ATTRS) attrCount = NITRO_OTEL_MAX_ATTRS;
 
-    /* Write directly into the ring slot (avoids 1.5 KB stack memset + memcpy). */
+    /* Pack directly into the binary log ring (zero 1.7 KB stack allocation). */
     LightLock_Lock(&sLock);
-    dst = &sLogRing[sLogHead];
-    dst->seq = ++sLogSeq;
-    dst->timeUnixNano = nowNs;
-    dst->observedTimeUnixNano = nowNs;
-    dst->severityNumber = sev;
-    dst->frame = frame;
-    dst->vblank = vblank;
-    copy_str(dst->threadName, sizeof(dst->threadName), thread_name_current());
-    copy_str(dst->subsystem, sizeof(dst->subsystem), subBuf);
-    copy_str(dst->body, sizeof(dst->body), msg);
-    memcpy(dst->traceId, tid, 16);
-    memcpy(dst->spanId, sid, 8);
-    fill_log_ctx_locked(&dst->ctx);
-    dst->attrCount = attrCount;
-    if (attrCount > 0) {
-        memcpy(dst->attrs, attrs, (size_t)attrCount * sizeof(NitroOtelAttr));
+    {
+        uint32_t nextSeq = __atomic_load_n(&sLogSeq, __ATOMIC_RELAXED) + 1u;
+        size_t flen;
+        dst = &sEncLog;
+        dst->seq = nextSeq;
+        dst->timeUnixNano = nowNs;
+        dst->observedTimeUnixNano = nowNs;
+        dst->severityNumber = sev;
+        dst->frame = frame;
+        dst->vblank = vblank;
+        copy_str(dst->threadName, sizeof(dst->threadName), thread_name_current());
+        copy_str(dst->subsystem, sizeof(dst->subsystem), subBuf);
+        copy_str(dst->body, sizeof(dst->body), msg);
+        memcpy(dst->traceId, tid, 16);
+        memcpy(dst->spanId, sid, 8);
+        fill_log_ctx_locked(&dst->ctx);
+        dst->attrCount = attrCount;
+        if (attrCount > 0) {
+            memcpy(dst->attrs, attrs, (size_t)attrCount * sizeof(NitroOtelAttr));
+        }
+        flen = NitroOtel_EncodeBinLog(sEncFrame, sizeof(sEncFrame), dst);
+        if (flen > 0) {
+            bin_ring_push(&sLogRing, sEncFrame, flen);
+            __atomic_store_n(&sLogSeq, nextSeq, __ATOMIC_RELEASE);
+            sMetrics.otelLogsEmitted++;
+        } else {
+            sMetrics.otelRecordsDropped++;
+        }
     }
-    sLogHead = (sLogHead + 1u) % OTEL_LOG_RING_CAP;
-    if (sLogCount < OTEL_LOG_RING_CAP) {
-        sLogCount++;
-    }
-    sMetrics.otelLogsEmitted++;
     LightLock_Unlock(&sLock);
 
     sd_signal_or_drain();
@@ -2306,7 +2351,6 @@ void NitroPort_OtelSpanEmit(const NitroOtelSpanRecord *span)
 {
     uint64_t endNs;
     uint8_t ac, ec;
-    NitroOtelSpanRecord *dst;
 
     if (span == NULL) return;
     otel_ensure_locks();
@@ -2316,36 +2360,42 @@ void NitroPort_OtelSpanEmit(const NitroOtelSpanRecord *span)
     ac = span->attrCount <= NITRO_OTEL_MAX_ATTRS ? span->attrCount : NITRO_OTEL_MAX_ATTRS;
     ec = span->eventCount <= NITRO_OTEL_SPAN_EVENTS_MAX ? span->eventCount : NITRO_OTEL_SPAN_EVENTS_MAX;
 
-    /* Copy header + active attrs/events directly into ring slot (no 2 KB stack copy). */
     LightLock_Lock(&sLock);
-    dst = &sSpanRing[sSpanHead];
-    dst->seq = ++sSpanSeq;
-    memcpy(dst->traceId, span->traceId, 16);
-    memcpy(dst->spanId, span->spanId, 8);
-    memcpy(dst->parentSpanId, span->parentSpanId, 8);
-    dst->kind = span->kind;
-    dst->statusCode = span->statusCode;
-    dst->frame = span->frame;
-    dst->vblank = span->vblank;
-    dst->startTimeUnixNano = span->startTimeUnixNano;
-    dst->endTimeUnixNano = endNs;
-    copy_str(dst->threadName, sizeof(dst->threadName), span->threadName);
-    copy_str(dst->name, sizeof(dst->name), span->name);
-    copy_str(dst->statusMessage, sizeof(dst->statusMessage), span->statusMessage);
-    dst->ctx = span->ctx;
-    dst->attrCount = ac;
-    if (ac > 0) {
-        memcpy(dst->attrs, span->attrs, (size_t)ac * sizeof(NitroOtelAttr));
+    {
+        static NitroOtelSpanRecord sEncSpan;
+        uint32_t nextSeq = __atomic_load_n(&sSpanSeq, __ATOMIC_RELAXED) + 1u;
+        size_t flen;
+        sEncSpan.seq = nextSeq;
+        memcpy(sEncSpan.traceId, span->traceId, 16);
+        memcpy(sEncSpan.spanId, span->spanId, 8);
+        memcpy(sEncSpan.parentSpanId, span->parentSpanId, 8);
+        sEncSpan.kind = span->kind;
+        sEncSpan.statusCode = span->statusCode;
+        sEncSpan.frame = span->frame;
+        sEncSpan.vblank = span->vblank;
+        sEncSpan.startTimeUnixNano = span->startTimeUnixNano;
+        sEncSpan.endTimeUnixNano = endNs;
+        copy_str(sEncSpan.threadName, sizeof(sEncSpan.threadName), span->threadName);
+        copy_str(sEncSpan.name, sizeof(sEncSpan.name), span->name);
+        copy_str(sEncSpan.statusMessage, sizeof(sEncSpan.statusMessage), span->statusMessage);
+        sEncSpan.ctx = span->ctx;
+        sEncSpan.attrCount = ac;
+        if (ac > 0) {
+            memcpy(sEncSpan.attrs, span->attrs, (size_t)ac * sizeof(NitroOtelAttr));
+        }
+        sEncSpan.eventCount = ec;
+        if (ec > 0) {
+            memcpy(sEncSpan.events, span->events, (size_t)ec * sizeof(NitroOtelSpanEvent));
+        }
+        flen = NitroOtel_EncodeBinSpan(sEncFrame, sizeof(sEncFrame), &sEncSpan);
+        if (flen > 0) {
+            bin_ring_push(&sSpanRing, sEncFrame, flen);
+            __atomic_store_n(&sSpanSeq, nextSeq, __ATOMIC_RELEASE);
+            sMetrics.otelSpansEmitted++;
+        } else {
+            sMetrics.otelRecordsDropped++;
+        }
     }
-    dst->eventCount = ec;
-    if (ec > 0) {
-        memcpy(dst->events, span->events, (size_t)ec * sizeof(NitroOtelSpanEvent));
-    }
-    sSpanHead = (sSpanHead + 1u) % OTEL_SPAN_RING_CAP;
-    if (sSpanCount < OTEL_SPAN_RING_CAP) {
-        sSpanCount++;
-    }
-    sMetrics.otelSpansEmitted++;
 
     /* Capture OTLP exemplar so the next metrics window links directly to this trace/span. */
     {
@@ -2493,6 +2543,8 @@ void NitroPort_OtelRecordPerfWindow(const NitroOtelPerfWindow *window)
     sMetrics.otelMetricsEmitted++;
     sMetrics.otelSdFlushMsTotal = (double)__atomic_load_n(&sSdWriteTicks, __ATOMIC_RELAXED) * 1000.0 / SYSCLOCK_ARM11;
     sHasMetrics = 1;
+    sMetBinLen = NitroOtel_EncodeBinMetrics(sMetBinBuf, sizeof(sMetBinBuf), &sMetrics);
+    __atomic_store_n(&sMetricsSeq, sMetrics.seq, __ATOMIC_RELEASE);
 
     /* Always keep 2s metrics fresh in memory for LiveSync /ws/otel; persist to SD
      * every 30s when steady (or immediately on stalls, hitches, or scene/zone changes,
@@ -2537,74 +2589,85 @@ void NitroPort_OtelGetSeqs(uint32_t *outMetricsSeq, uint32_t *outTraceSeq, uint3
         if (outLogSeq) *outLogSeq = 0;
         return;
     }
-    LightLock_Lock(&sLock);
-    if (outMetricsSeq) *outMetricsSeq = sMetrics.seq;
-    if (outTraceSeq) *outTraceSeq = sSpanSeq;
-    if (outLogSeq) *outLogSeq = sLogSeq;
-    LightLock_Unlock(&sLock);
+    if (outMetricsSeq) *outMetricsSeq = __atomic_load_n(&sMetricsSeq, __ATOMIC_ACQUIRE);
+    if (outTraceSeq) *outTraceSeq = __atomic_load_n(&sSpanSeq, __ATOMIC_ACQUIRE);
+    if (outLogSeq) *outLogSeq = __atomic_load_n(&sLogSeq, __ATOMIC_ACQUIRE);
 }
 
-int NitroPort_OtelCopyMetrics(NitroOtelMetricsSnapshot *out)
+void NitroPort_OtelSetHasSubscribers(int hasSubscribers)
 {
-    int ok;
-    if (out == NULL || !__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) return 0;
-    LightLock_Lock(&sLock);
-    ok = sHasMetrics;
-    *out = sMetrics;
-    out->otelSdFlushMsTotal = (double)__atomic_load_n(&sSdWriteTicks, __ATOMIC_RELAXED) * 1000.0 / SYSCLOCK_ARM11;
-    LightLock_Unlock(&sLock);
-    return ok;
+    __atomic_store_n(&sHasSubscribers, hasSubscribers ? 1 : 0, __ATOMIC_RELEASE);
 }
 
-size_t NitroPort_OtelCopyLogsSince(uint32_t sinceSeq, uint8_t minSeverity,
-                                   NitroOtelLogRecord *out, size_t maxCount, uint32_t *outLastSeq)
+int NitroPort_OtelHasSubscribers(void)
 {
-    size_t copied = 0;
-    uint32_t i, start, lastSeq = sinceSeq;
+    return __atomic_load_n(&sHasSubscribers, __ATOMIC_ACQUIRE);
+}
 
-    if (out == NULL || maxCount == 0 || !__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) {
+size_t NitroPort_OtelCopyBinResource(uint8_t *out, size_t cap, uint32_t *outSeq)
+{
+    size_t n = 0;
+    uint32_t seq = 0;
+    if (out == NULL || cap == 0 || !__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) {
+        if (outSeq) *outSeq = 0;
+        return 0;
+    }
+    LightLock_Lock(&sLock);
+    seq = __atomic_load_n(&sResSeq, __ATOMIC_RELAXED);
+    if (sResBinLen > 0 && sResBinLen <= cap) {
+        memcpy(out, sResBinBuf, sResBinLen);
+        n = sResBinLen;
+    }
+    LightLock_Unlock(&sLock);
+    if (outSeq) *outSeq = seq;
+    return n;
+}
+
+size_t NitroPort_OtelCopyBinMetrics(uint8_t *out, size_t cap, uint32_t *outSeq)
+{
+    size_t n = 0;
+    uint32_t seq = 0;
+    if (out == NULL || cap == 0 || !__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) {
+        if (outSeq) *outSeq = 0;
+        return 0;
+    }
+    LightLock_Lock(&sLock);
+    seq = __atomic_load_n(&sMetricsSeq, __ATOMIC_RELAXED);
+    if (sHasMetrics && sMetBinLen > 0 && sMetBinLen <= cap) {
+        memcpy(out, sMetBinBuf, sMetBinLen);
+        n = sMetBinLen;
+    }
+    LightLock_Unlock(&sLock);
+    if (outSeq) *outSeq = seq;
+    return n;
+}
+
+size_t NitroPort_OtelCopyBinLogsSince(uint32_t sinceSeq, uint8_t minSeverity,
+                                      uint8_t *out, size_t cap, uint32_t *outLastSeq)
+{
+    size_t n = 0;
+    if (out == NULL || cap == 0 || !__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) {
         if (outLastSeq) *outLastSeq = sinceSeq;
         return 0;
     }
     LightLock_Lock(&sLock);
-    start = (sLogHead + OTEL_LOG_RING_CAP - sLogCount) % OTEL_LOG_RING_CAP;
-    for (i = 0; i < sLogCount && copied < maxCount; i++) {
-        const NitroOtelLogRecord *r = &sLogRing[(start + i) % OTEL_LOG_RING_CAP];
-        if (r->seq <= sinceSeq) continue;
-        lastSeq = r->seq;
-        if (r->severityNumber < minSeverity) continue;
-        out[copied++] = *r;
-    }
-    if (copied == 0 && sLogSeq > lastSeq) {
-        lastSeq = sLogSeq;
-    }
+    n = bin_ring_drain_since(&sLogRing, __atomic_load_n(&sLogSeq, __ATOMIC_RELAXED),
+                             sinceSeq, minSeverity, out, cap, outLastSeq, NULL);
     LightLock_Unlock(&sLock);
-    if (outLastSeq) *outLastSeq = lastSeq;
-    return copied;
+    return n;
 }
 
-size_t NitroPort_OtelCopySpansSince(uint32_t sinceSeq, NitroOtelSpanRecord *out,
-                                    size_t maxCount, uint32_t *outLastSeq)
+size_t NitroPort_OtelCopyBinSpansSince(uint32_t sinceSeq,
+                                       uint8_t *out, size_t cap, uint32_t *outLastSeq)
 {
-    size_t copied = 0;
-    uint32_t i, start, lastSeq = sinceSeq;
-
-    if (out == NULL || maxCount == 0 || !__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) {
+    size_t n = 0;
+    if (out == NULL || cap == 0 || !__atomic_load_n(&sInited, __ATOMIC_ACQUIRE)) {
         if (outLastSeq) *outLastSeq = sinceSeq;
         return 0;
     }
     LightLock_Lock(&sLock);
-    start = (sSpanHead + OTEL_SPAN_RING_CAP - sSpanCount) % OTEL_SPAN_RING_CAP;
-    for (i = 0; i < sSpanCount && copied < maxCount; i++) {
-        const NitroOtelSpanRecord *s = &sSpanRing[(start + i) % OTEL_SPAN_RING_CAP];
-        if (s->seq <= sinceSeq) continue;
-        lastSeq = s->seq;
-        out[copied++] = *s;
-    }
-    if (copied == 0 && sSpanSeq > lastSeq) {
-        lastSeq = sSpanSeq;
-    }
+    n = bin_ring_drain_since(&sSpanRing, __atomic_load_n(&sSpanSeq, __ATOMIC_RELAXED),
+                             sinceSeq, 0u, out, cap, outLastSeq, NULL);
     LightLock_Unlock(&sLock);
-    if (outLastSeq) *outLastSeq = lastSeq;
-    return copied;
+    return n;
 }

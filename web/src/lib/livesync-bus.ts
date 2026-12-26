@@ -4,17 +4,21 @@ const LIVESYNC_BUS_CHANNEL = 'bb2-livesync-v1';
 
 export type LiveSyncBusState = 'off' | 'connecting' | 'live' | 'error';
 
+export type LiveSyncRawFrame = string | ArrayBuffer;
+
 export type LiveSyncBusMessage =
   | { readonly kind: 'probe'; readonly tabId: string; readonly url: string }
+  | { readonly kind: 'follower_join'; readonly tabId: string; readonly url: string }
+  | { readonly kind: 'follower_bye'; readonly tabId: string; readonly url: string }
   | {
       readonly kind: 'leader_ack';
       readonly tabId: string;
       readonly url: string;
       readonly state: LiveSyncBusState;
       readonly statusMsg: string;
-      readonly lastHello?: unknown;
-      readonly lastSnapshot?: unknown;
-      readonly lastPlayerPos?: unknown;
+      readonly lastHello?: LiveSyncRawFrame | undefined;
+      readonly lastSnapshot?: LiveSyncRawFrame | undefined;
+      readonly lastPlayerPos?: LiveSyncRawFrame | undefined;
     }
   | {
       readonly kind: 'leader_state';
@@ -25,7 +29,7 @@ export type LiveSyncBusMessage =
     }
   | { readonly kind: 'leader_hb'; readonly tabId: string; readonly url: string }
   | { readonly kind: 'leader_bye'; readonly tabId: string; readonly url: string }
-  | { readonly kind: 'ws_msg'; readonly tabId: string; readonly url: string; readonly raw: string }
+  | { readonly kind: 'ws_msg'; readonly tabId: string; readonly url: string; readonly raw: LiveSyncRawFrame }
   | { readonly kind: 'ws_cmd'; readonly tabId: string; readonly url: string; readonly raw: string }
   | { readonly kind: 'peers_sync'; readonly tabId: string };
 

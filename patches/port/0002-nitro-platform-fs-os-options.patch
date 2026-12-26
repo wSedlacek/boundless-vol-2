@@ -938,10 +938,10 @@ index deccff08c8..f7d89c6de6 100644
 +    return out;
 +}
 diff --git a/port/nitro/src/platform/host.c b/port/nitro/src/platform/host.c
-index 96be387cec..25a2839987 100644
+index 96be387cec..04aee681ab 100644
 --- a/port/nitro/src/platform/host.c
 +++ b/port/nitro/src/platform/host.c
-@@ -171,3 +171,195 @@ void NitroPort_ThreadCensus(const char *why)
+@@ -171,3 +171,214 @@ void NitroPort_ThreadCensus(const char *why)
  {
      (void)why;
  }
@@ -968,6 +968,7 @@ index 96be387cec..25a2839987 100644
 +void NitroPort_LiveSyncRegisterProvider(const NitroLiveSyncProvider *p) { (void)p; }
 +void NitroPort_LiveSyncSetEnabled(int e) { (void)e; }
 +int NitroPort_LiveSyncIsEnabled(void) { return 0; }
++int NitroPort_LiveSyncHasClients(void) { return 0; }
 +void NitroPort_LiveSyncGetStatus(NitroLiveSyncStatus *o) { if (o) memset(o, 0, sizeof(*o)); }
 +int NitroPort_LiveSyncTakeActivity(void) { return 0; }
 +void NitroPort_LiveSyncPollGame(void) {}
@@ -1088,14 +1089,32 @@ index 96be387cec..25a2839987 100644
 +}
 +void NitroPort_OnlineCancelGameSyncAsset(void) {}
 +int NitroPort_LinkRoomIsJoined(uint8_t *p) { if (p) *p = 0; return 0; }
-+int NitroPort_LinkRoomSendWmJson(const char *j, size_t l) { (void)j; (void)l; return -1; }
-+size_t NitroPort_LinkRoomPopWmJson(char *o, size_t c) { (void)o; (void)c; return 0; }
++int NitroPort_LinkRoomSendWmBeacon(const uint8_t m[6], uint32_t g, uint16_t t, uint16_t ps, uint16_t cs,
++                                   uint8_t e, const uint8_t *i, size_t il) {
++    (void)m; (void)g; (void)t; (void)ps; (void)cs; (void)e; (void)i; (void)il; return -1;
++}
++int NitroPort_LinkRoomSendWmConnect(uint8_t tp, const uint8_t m[6], const uint8_t *s, size_t sl) {
++    (void)tp; (void)m; (void)s; (void)sl; return -1;
++}
++int NitroPort_LinkRoomSendWmConnectAck(uint8_t tp, uint8_t a, uint8_t ok, uint16_t ps, uint16_t cs) {
++    (void)tp; (void)a; (void)ok; (void)ps; (void)cs; return -1;
++}
++int NitroPort_LinkRoomSendWmDisconnect(uint8_t tp, uint8_t a) { (void)tp; (void)a; return -1; }
++int NitroPort_LinkRoomPopWmEvent(NitroLinkRoomWmEvent *o) { if (o) memset(o, 0, sizeof(*o)); return 0; }
++int NitroPort_LinkRoomSendWmMp(uint8_t t, uint8_t a, uint16_t p, uint16_t s, const uint8_t *d, size_t l) {
++    (void)t; (void)a; (void)p; (void)s; (void)d; (void)l; return -1;
++}
++size_t NitroPort_LinkRoomPopWmMp(uint8_t *f, uint8_t *a, uint16_t *p, uint16_t *s, uint8_t *o, size_t c) {
++    if (f) *f = 0; if (a) *a = 0; if (p) *p = 0; if (s) *s = 0; (void)o; (void)c; return 0;
++}
 +int NitroPort_LinkRoomSendIrcFrame(const uint8_t *d, size_t l) { (void)d; (void)l; return -1; }
 +size_t NitroPort_LinkRoomPopIrcFrame(uint8_t *o, size_t c) { (void)o; (void)c; return 0; }
 +NitroCloudWs *NitroPort_CloudWsOpen(const char *p) { (void)p; return NULL; }
 +int NitroPort_CloudWsSendText(NitroCloudWs *w, const char *t, size_t l) { (void)w; (void)t; (void)l; return -1; }
++int NitroPort_CloudWsSendBinary(NitroCloudWs *w, const uint8_t *d, size_t l) { (void)w; (void)d; (void)l; return -1; }
 +int NitroPort_CloudWsSendPing(NitroCloudWs *w) { (void)w; return -1; }
 +int NitroPort_CloudWsRecvText(NitroCloudWs *w, char *o, size_t c, size_t *l) { (void)w; (void)o; (void)c; if (l) *l = 0; return 0; }
++int NitroPort_CloudWsRecvBinary(NitroCloudWs *w, uint8_t *o, size_t c, size_t *l) { (void)w; (void)o; (void)c; if (l) *l = 0; return 0; }
 +void NitroPort_CloudWsClose(NitroCloudWs *w) { (void)w; }
 +int NitroPort_DwcCloudStart(const char *b, const char *g, const char *n, int32_t pid) { (void)b; (void)g; (void)n; (void)pid; return -1; }
 +int NitroPort_DwcCloudPollMatch(uint8_t *sa, uint8_t *pa, int *sv, int32_t *pp) {

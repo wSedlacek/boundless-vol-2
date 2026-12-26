@@ -23,9 +23,9 @@ int main(void) { NitroOtel_RotateFiles("."); return 0; }
             )
             for launch in range(20):
                 subprocess.run([str(exe)], cwd=folder, check=True)
-                (folder / 'telemetry.otel.jsonl').write_text(str(launch))
-            names = ['telemetry.otel.jsonl', 'telemetry_prev.otel.jsonl'] + [
-                f'telemetry_prev_{i:02}.otel.jsonl' for i in range(2, 12)
+                (folder / 'telemetry.otel.bin').write_text(str(launch))
+            names = ['telemetry.otel.bin', 'telemetry_prev.otel.bin'] + [
+                f'telemetry_prev_{i:02}.otel.bin' for i in range(2, 12)
             ]
-            self.assertEqual(sorted(folder.glob('telemetry*.otel.jsonl')), sorted(folder / n for n in names))
+            self.assertEqual(sorted(folder.glob('telemetry*.otel.bin')), sorted(folder / n for n in names))
             self.assertEqual([int((folder / n).read_text()) for n in names], list(range(19, 7, -1)))
