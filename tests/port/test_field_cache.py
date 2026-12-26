@@ -60,8 +60,8 @@ static PicaView view={.fb=&fb};
 static int step(void){
     sPreparedSerial++;
     sPrepared^=1;
-    sVertices[sPrepared][3001]++;
-    sVertices[sPrepared][3002]=sPrepared;
+    sVertices[sPrepared][sBatches[2].first+1]++;
+    sVertices[sPrepared][sBatches[2].first+2]=sPrepared;
     int mode=field_pass(&view);
     sField.ready=mode!=0;
     return mode;
@@ -99,6 +99,15 @@ int main(void){
     view.stereo=0;
     assert(step()==0 && step()==1 && step()==2);
     fb.height=800;
+    assert(step()==0);
+    NitroPort_PicaDiscardField();
+    sPreparedCount=1620;
+    sBatches[0].count=780;
+    sBatches[1].first=780;
+    sBatches[1].count=780;
+    sBatches[2].first=1560;
+    assert(step()==0 && step()==1 && step()==2 && sField.moving[2]);
+    sVertices[sPrepared^1][900]++;
     assert(step()==0);
     return 0;
 }

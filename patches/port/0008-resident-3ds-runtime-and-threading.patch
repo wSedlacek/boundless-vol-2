@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index 415d598736..15019c8369 100644
+index 415d598736..1524dbf7d5 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
 @@ -53,7 +53,38 @@
@@ -4727,7 +4727,7 @@ index 415d598736..15019c8369 100644
          }
          if (sWatchdogHasHome && !aptMainLoop()) {
              break;
-@@ -3364,14 +5718,287 @@ static void Watch(void)
+@@ -3364,14 +5718,296 @@ static void Watch(void)
      }
  }
  
@@ -4745,7 +4745,9 @@ index 415d598736..15019c8369 100644
 +static u32 sResidentPakLastRead;
 +static u32 sResidentPakOtherRead;
 +static volatile int sKeepWanted, sResidentWanted, sPrefetchWanted;
-+static uint32_t sPrefetchId, sPrefetchAt;
++typedef struct { uint32_t id, at; } PakHint;
++static PakHint sHints[4];
++static unsigned sHintCount;
 +
 +void NitroPort_PakNoteRead(int stream)
 +{
@@ -4798,13 +4800,18 @@ index 415d598736..15019c8369 100644
 +    }
 +}
 +
-+/* The game holds PakLock. Coalesce requests so the worker always sees
-+ * the latest pair, even when a transition touches several archives. */
++/* PakLock protects the queue. Keep independent bank and field requests
++ * across archive switches, dropping the oldest on a burst. */
 +void NitroPort_PakRequestPrefetch(uint32_t id, uint32_t offset)
 +{
 +    if (sResidentPakThread == NULL) return;
-+    sPrefetchId = id;
-+    sPrefetchAt = offset;
++    for (unsigned i = 0; i < sHintCount; ++i)
++        if (sHints[i].id == id && sHints[i].at / 8192 == offset / 8192) return;
++    if (sHintCount == 4) {
++        memmove(sHints, sHints + 1, 3 * sizeof(*sHints));
++        --sHintCount;
++    }
++    sHints[sHintCount++] = (PakHint){id, offset};
 +    if (!__atomic_exchange_n(&sPrefetchWanted, 1, __ATOMIC_RELEASE))
 +        LightEvent_Signal(&sResidentPakWake);
 +}
@@ -4813,9 +4820,11 @@ index 415d598736..15019c8369 100644
 +{
 +    uint32_t id, offset;
 +    NitroPort_PakLock();
-+    id = sPrefetchId;
-+    offset = sPrefetchAt;
-+    __atomic_store_n(&sPrefetchWanted, 0, __ATOMIC_RELEASE);
++    id = sHints[0].id;
++    offset = sHints[0].at;
++    --sHintCount;
++    memmove(sHints, sHints + 1, sHintCount * sizeof(*sHints));
++    __atomic_store_n(&sPrefetchWanted, sHintCount != 0, __ATOMIC_RELEASE);
 +    NitroPort_PakUnlock();
 +    NitroPort_PakPrefetch(id, offset, 64 * 1024);
 +}
@@ -5017,7 +5026,7 @@ index 415d598736..15019c8369 100644
      gfxInitDefault();
      gfxSetScreenFormat(GFX_TOP, GSP_RGB565_OES);
      gfxSetScreenFormat(GFX_BOTTOM, GSP_RGB565_OES);
-@@ -3379,33 +6006,64 @@ int main(int argc, char **argv)
+@@ -3379,33 +6015,64 @@ int main(int argc, char **argv)
      MakeColorTable();
      LightEvent_Init(&sQuit, RESET_ONESHOT);
      CatchCrashes();
@@ -5097,7 +5106,7 @@ index 415d598736..15019c8369 100644
              {
                  /* More of the data pack kept in memory on a New 3DS (its
                   * larger memory), and the field's small files read into
-@@ -3421,12 +6079,36 @@ int main(int argc, char **argv)
+@@ -3421,12 +6088,36 @@ int main(int argc, char **argv)
                  NitroPort_Log("[perf] data pack: %u MB kept in memory at most; the field's small files read ahead (%lu KB, %.0f ms)",
                                isNew3ds ? 16u : 4u, (unsigned long)kb, TicksMs(svcGetSystemTick() - warmStart));
              }
@@ -5135,7 +5144,7 @@ index 415d598736..15019c8369 100644
                  /* read ahead, before the game starts (not while a screen
                   * waits for its picture) */
                  u64 start = svcGetSystemTick();
-@@ -3435,8 +6117,13 @@ int main(int argc, char **argv)
+@@ -3435,8 +6126,13 @@ int main(int argc, char **argv)
                  NitroPort_Log("[wide art] %d read ahead in %.0f ms", read,
                                (double)(svcGetSystemTick() - start) * 1000.0 / SYSCLOCK_ARM11);
              }
@@ -5150,7 +5159,7 @@ index 415d598736..15019c8369 100644
              StartDrawers(priority, isNew3ds);
              StartMapDrawer(priority, isNew3ds);
              if (sDrawerCount == 2) {
-@@ -3447,14 +6134,25 @@ int main(int argc, char **argv)
+@@ -3447,14 +6143,25 @@ int main(int argc, char **argv)
                                sDrawerCount == 1 ? "both screens on core 0" : "no thread!");
              }
          }
@@ -5178,7 +5187,7 @@ index 415d598736..15019c8369 100644
              Status("Running");
              /* A step above the game's threads, so the watch below runs even
               * if the game never stops to wait. */
-@@ -3463,37 +6161,59 @@ int main(int argc, char **argv)
+@@ -3463,37 +6170,59 @@ int main(int argc, char **argv)
          }
      }
  

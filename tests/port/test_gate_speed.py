@@ -28,6 +28,16 @@ static void shown(int late) {
 }
 int main(void) {
     NitroPort_SpeedReset();
+    /* Recover as soon as a late spike ages out, between fixed windows. */
+    for(int i=0;i<9;i++) shown(1);
+    assert(NitroPort_SpeedComposeEvery()==3);
+    for(int i=0;i<17;i++) shown(0);
+    shown(1);
+    for(int i=0;i<31;i++) shown(0);
+    assert(NitroPort_SpeedComposeEvery()==3);
+    shown(0);
+    assert(NitroPort_SpeedComposeEvery()==2);
+    NitroPort_SpeedReset();
     /* A miss followed four shown halts later by another during loading. */
     for(int i=0;i<100;i++) {
         shown(i==0 || i==4);
