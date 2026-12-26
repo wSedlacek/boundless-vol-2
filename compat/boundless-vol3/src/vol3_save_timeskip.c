@@ -1291,6 +1291,11 @@ void vol3_save_clear_bw2_intro_pending(void)
     sReunion = allow_legacy_reunion &&
                (sVol3Save.bw2_intro_pending == VOL3_SCENE_RETURN ||
                 sVol3Save.bw2_intro_pending == VOL3_SCENE_MEETING);
+    if (sVol3Save.bw2_intro_pending == VOL3_SCENE_MEMORIES) {
+        sVol3Save.header_flags |= VOL3_HDR_FLAG_HILBERT;
+    } else if (sVol3Save.bw2_intro_pending != VOL3_SCENE_NONE) {
+        sVol3Save.header_flags &= (uint16_t)~VOL3_HDR_FLAG_HILBERT;
+    }
     sVol3Save.bw2_intro_pending = 0u;
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
 }

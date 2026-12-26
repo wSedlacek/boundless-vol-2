@@ -949,6 +949,7 @@ int main(void) {
     assert(!vol3_is_bw1_era());
     vol3_save_clear_bw2_intro_pending();
     vol3_save_set_campaign_stage(VOL3_STAGE_ACT2);
+    assert(!vol3_playing_hilbert() && !(vol3_save_get_state()->header_flags & VOL3_HDR_FLAG_HILBERT));
 
     /* Rosa plays Act II with Dex2 and beats Ghetsis (tr=345, z=604) */
     populate_mock_rosa_act2_save();
@@ -1068,8 +1069,9 @@ int main(void) {
 
     /* Continue (VOL3_SCENE_MEMORIES) -> launch Hilbert Act I with blank Dex1, keeping 0x180000 intact */
     assert(vol3_rosa_checkpoint_verify(sizeof(sMockRosaSave), sizeof(sMockRosaExtra)));
-    vol3_save_clear_bw2_intro_pending();
     vol3_set_active_era(VOL3_ERA_BW1);
+    vol3_save_clear_bw2_intro_pending();
+    assert(vol3_playing_hilbert() && (vol3_save_get_state()->header_flags & VOL3_HDR_FLAG_HILBERT));
 
     /* Hilbert sets Ideals directly through BW1 EventWork 0x41F0 */
     uint16_t *wptr = vol3_event_work_get_work_ptr(VOL3_BW1_WORK_IDEOLOGY);
@@ -1104,6 +1106,7 @@ int main(void) {
     assert((vol3_save_get_dex_snapshot_flags() & VOL3_DEX_FLAG_HILBERT_ACTIVE) != 0u);
     assert(vol3_save_get_campaign_stage() == VOL3_STAGE_ACT3_JOHTO);
     vol3_save_clear_bw2_intro_pending();
+    assert(!vol3_playing_hilbert() && !(vol3_save_get_state()->header_flags & VOL3_HDR_FLAG_HILBERT));
     assert(!vol3_save_take_reunion()); /* Vault #1 stays sealed until True Ending! */
     assert(!vol3_reunited());
 

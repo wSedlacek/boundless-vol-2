@@ -105,6 +105,21 @@ void vol3_campaign_apply_era_protagonist(void)
     bb2_set_alt_style(vol3_playing_hilbert() ? 2u : 0u);
 }
 
+void vol3_campaign_prepare_act_intro(SaveControl *save, Config *config)
+{
+    TrainerDataSave *trainer = getTrainerDataBlkAddress(save);
+    u8 scene = vol3_save_get_state()->bw2_intro_pending;
+    if (scene == VOL3_SCENE_TWO_YEARS_LATER || scene == VOL3_SCENE_MEMORIES) {
+        // A new trainer inherits shared options, but starts with their own gender default.
+        bb2_col_set_color_theme_to_cfg(config, 0);
+    } else {
+        // Rosa's checkpoint has replaced the trainer block since the intro copied Config.
+        setTrainerGender(&trainer->playerInfo, GENDER_FEMALE);
+        initConfig(&trainer->config, config);
+    }
+    bb2_col_sync_themes_from_cfg(config);
+}
+
 bool vol3_campaign_load_new_game_spawn(ZoneSpawnInfo *spawn)
 {
     if (!vol3_is_bw1_era()) {
