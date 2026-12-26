@@ -70,7 +70,7 @@ function holdTap(event: MouseEvent): void {
 }
 
 function onScriptError(event: ErrorEvent): void {
-  if (isElement(event.target) && event.target.localName === 'script') {
+  if (isElement(event.target) && event.target.matches('script[type=module]')) {
     document.removeEventListener('click', holdTap, true);
     followLink();
   }

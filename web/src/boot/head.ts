@@ -1,5 +1,7 @@
 import { holdEarlyTaps } from './hold-taps';
 
+declare const __SHELL_TEXT__: Readonly<Record<string, string>>;
+
 // Runs before first paint: apply saved preferences and the route to <html>.
 const PAGES = new Set(['dex', 'tools', 'ref', 'patcher', 'map', 'methodology', 'credits', 'features']);
 
@@ -81,6 +83,15 @@ function applyRoute(root: HTMLElement): void {
   root.dataset['view'] = 'guide';
 }
 
+// Only a parser-blocking script can translate the static page before it paints.
+function loadShellText(lang: string): void {
+  const url = __SHELL_TEXT__[lang];
+  if (url) {
+    document.write(`<script src="${url}"></` + 'script>');
+  }
+}
+
 holdEarlyTaps();
 applyPreferences(document.documentElement);
+loadShellText(document.documentElement.lang);
 applyRoute(document.documentElement);

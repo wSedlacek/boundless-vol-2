@@ -1,6 +1,7 @@
 import cloudflare from '@cloudflare/oxlint-config/vite-plus';
 import { maintainers, strict as effectStrict } from '@effect/tsgo/oxlint-presets';
 import tailwindcss from '@tailwindcss/vite';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createServer, defineConfig } from 'vite-plus';
@@ -8,12 +9,12 @@ import type { Plugin, ViteDevServer } from 'vite-plus';
 import { enhancedImages } from '@sveltejs/enhanced-img';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { router } from 'sv-router/vite-plugin';
-import { inlineBootScript } from './boot-scripts';
+import { buildBootScript, inlineBootScript } from './boot-scripts';
 import { guideDefinesPlugin, patchManifestDefine } from './guide-defines';
 import { copyChanged, syncPublic } from './public-assets';
 import { stampBuiltServiceWorker } from './sw-stamp';
 import { buildUnifiedChapterCardHtml } from './src/lib/guide/editorial-chapters';
-import type { RenderedBootShell } from './src/lib/ssr-boot-shell';
+import type { renderBootShell } from './src/lib/ssr-boot-shell';
 import { REF_PAGES, TOOL_PAGES, pathForRefPage } from './src/lib/page-routes';
 import { syncShell } from './src/lib/sync-shell';
 import lintDebt from './tools/oxlint/lint-debt.json' with { type: 'json' };
@@ -94,10 +95,19 @@ const townMapSources: Plugin = {
 function inlineBootShellPlugin(): Plugin {
   let devServer: ViteDevServer | undefined;
 
-  async function renderSvelteBootShell(): Promise<RenderedBootShell> {
+  // Served and written under a content hash, so a returning visitor has it cached.
+  const shellText = new Map<string, string>();
+
+  async function renderSvelteBootShell(): Promise<ReturnType<typeof renderBootShell>> {
+    const packs = Object.fromEntries(
+      ['fr', 'it', 'es', 'ja'].map((lang) => [
+        lang,
+        JSON.parse(fs.readFileSync(path.resolve(__dirname, `public/i18n/${lang}.json`), 'utf8')),
+      ]),
+    );
     if (devServer) {
       const mod = await devServer.ssrLoadModule('/src/lib/ssr-boot-shell.ts');
-      return mod['renderBootShell']();
+      return mod['renderBootShell'](packs);
     }
 
     const ssrServer = await createServer({
@@ -126,7 +136,7 @@ function inlineBootShellPlugin(): Plugin {
 
     try {
       const mod = await ssrServer.ssrLoadModule('/src/lib/ssr-boot-shell.ts');
-      return mod['renderBootShell']();
+      return mod['renderBootShell'](packs);
     } finally {
       await ssrServer.close();
     }
@@ -136,6 +146,20 @@ function inlineBootShellPlugin(): Plugin {
     name: 'bb2-inline-boot-shell',
     configureServer(server) {
       devServer = server;
+      server.middlewares.use((req, res, next) => {
+        const code = shellText.get(req.url ?? '');
+        if (code === undefined) {
+          next();
+          return;
+        }
+        res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+        res.end(code);
+      });
+    },
+    closeBundle() {
+      for (const [url, code] of shellText) {
+        fs.writeFileSync(path.join(__dirname, 'dist', url), code);
+      }
     },
     async transformIndexHtml(html) {
       const metaPath = path.resolve(__dirname, 'src/generated/meta.json');
@@ -145,10 +169,27 @@ function inlineBootShellPlugin(): Plugin {
       }
 
       const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-      const { vol2, vol3, actOneArt, selectorHtml, mobileNavHtml, introBody, patcherHtml, footerHtml } =
-        await renderSvelteBootShell();
+      const {
+        vol2,
+        vol3,
+        actOneArt,
+        selectorHtml,
+        mobileNavHtml,
+        introBody,
+        patcherHtml,
+        footerHtml,
+        shellText: texts,
+      } = await renderSvelteBootShell();
+      const shellUrls: Record<string, string> = {};
+      shellText.clear();
+      for (const text of texts) {
+        const code = await buildBootScript('shell-text', { __SHELL_STRINGS__: text });
+        const url = `/assets/shell-${text.lang}-${createHash('sha256').update(code).digest('hex').slice(0, 8)}.js`;
+        shellUrls[text.lang] = url;
+        shellText.set(url, code);
+      }
       const [head, header, page] = await Promise.all([
-        inlineBootScript('head'),
+        inlineBootScript('head', { __SHELL_TEXT__: shellUrls }),
         inlineBootScript('header'),
         inlineBootScript('page'),
       ]);

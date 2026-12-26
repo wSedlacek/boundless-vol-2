@@ -9,6 +9,12 @@ import Topbar from '../components/Topbar.svelte';
 import WalkthroughEditionSelector from '../components/WalkthroughEditionSelector.svelte';
 import WalkthroughCover from '../components/WalkthroughCover.svelte';
 import { META } from './assets';
+import { setLang, SUPPORTED_LANGS } from './i18n';
+import { registerPhraseDict, registerStaticLangPack } from './i18n-content';
+import { PHRASE_DICT, translatePattern } from './i18n-dict';
+import { collectShellText } from './shell-text';
+import type { ShellLang, ShellText } from './shell-text';
+import { syncShell } from './sync-shell';
 import { prepareBootIntroHtml } from './boot-sync';
 import { getEditorialArtUrl } from './editorial-art';
 import { VOL3_HILBERT_CHAPTERS } from './vol3-walkthrough';
@@ -25,9 +31,13 @@ export interface RenderedBootShell {
   actOneArt: Record<string, string[]>;
 }
 
-// mount() replaces the shell, so it needs none of Svelte's hydration comments.
+// mount() replaces the shell, so it needs none of Svelte's hydration comments. One stays
+// between two texts, which are separate nodes in the app and are translated separately.
 function render(component: Component): string {
-  return renderToString(component).body.replaceAll(/<!--.*?-->/gsu, '');
+  return renderToString(component).body.replaceAll(
+    /(>?)(?:<!--.*?-->)+(?=(<?))/gsu,
+    (_, before, after) => before || (after ? '' : '<!---->'),
+  );
 }
 
 function renderEdition(edition: GuideEdition) {
@@ -45,7 +55,7 @@ function renderEdition(edition: GuideEdition) {
  * Guarantees 1:1 DOM parity between first paint and hydrated Svelte mount
  * without maintaining duplicated HTML templates in vite.config.ts.
  */
-export function renderBootShell(): RenderedBootShell {
+function renderShell(): RenderedBootShell {
   const { bootIntroHtml } = prepareBootIntroHtml(META.introHtml);
 
   return {
@@ -63,4 +73,31 @@ export function renderBootShell(): RenderedBootShell {
       ]),
     ),
   };
+}
+
+export type LangPacks = Readonly<Record<ShellLang, Record<string, string>>>;
+
+// Labels the boot scripts and the app add after the page is rendered.
+const BOOT_LABELS = ['Skip to main content', 'Next', 'Index', 'Active Difficulty', 'Active', 'Select'];
+
+function markup({ actOneArt: _art, vol2, vol3, ...parts }: RenderedBootShell): string {
+  const labels = BOOT_LABELS.map((label) => `<i>${label}</i>`);
+  return [...Object.values(vol2), ...Object.values(vol3), ...Object.values(parts), syncShell, ...labels].join('');
+}
+
+/** The English page, plus the strings each other language needs to paint it. */
+export function renderBootShell(packs: LangPacks): RenderedBootShell & { shellText: ShellText[] } {
+  registerPhraseDict({ PHRASE_DICT, translatePattern });
+  const shell = renderShell();
+  const english = markup(shell);
+  const shellText = SUPPORTED_LANGS.flatMap(({ code }) => {
+    if (code === 'en') {
+      return [];
+    }
+    registerStaticLangPack(code, packs[code]);
+    setLang(code);
+    return [collectShellText(code, english, markup(renderShell()))];
+  });
+  setLang('en');
+  return { ...shell, shellText };
 }

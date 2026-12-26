@@ -1,3 +1,5 @@
+import type { ShellTextWindow } from '../lib/shell-text';
+
 // Sync edition and difficulty off-DOM inside #boot-page before unwrapping it into
 // #ssr-shell so a streamed response can never paint a half-parsed .diff-cards grid.
 const ds = document.documentElement.dataset;
@@ -53,6 +55,7 @@ if (template) {
     }
     selectEdition(template.content);
     selectDifficulty(template.content);
+    (window as ShellTextWindow).__bb2ShellText?.translate(template.content);
   } finally {
     template.replaceWith(template.content);
   }
