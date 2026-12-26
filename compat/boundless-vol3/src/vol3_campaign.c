@@ -6,6 +6,7 @@
 #include "constants/flags.h"
 #include "constants/items.h"
 #include "field/map/map.h"
+#include "field/menu/menu_subscreen.h"
 #include "field/script/script.h"
 #include "field/field_grid.h"
 #include "field/player/player.h"
@@ -16,6 +17,7 @@
 #include "constants/text_banks.h"
 #include "bb2_battle.h"
 #include "bb2_compat.h"
+#include "bb2_collection.h"
 #include "bb2_ext_save.h"
 #include "bb2_nuzlocke.h"
 #include "bb2_pml.h"
@@ -419,7 +421,7 @@ bool vol3_prepare_partner(GameData *gd)
         copyTrainerName(&partner, kDefaultHilbert);
     }
     setTrainerGender(&partner, 0);
-    vol3_set_partner(&partner);
+    vol3_set_partner(&partner, 0);
     if (!vol3_is_bw1_era() && st->campaign_stage < VOL3_STAGE_ACT3_JOHTO) {
         EventWork empty = {0};
         vol3_store_events(&empty);
@@ -434,11 +436,25 @@ static void vol3_switch_trainer_impl(GameSystem *gsys, bool redraw_now)
     if (!vol3_prepare_partner(gd)) return;
     Field *field = GSYS_GetField(gsys);
     PlayerInfo *info = GetGameDataPlayerInfo(gd);
-    vol3_swap_partner(info);
-    *SaveControl_GetPlayerInfo(GameData_GetSaveControl(gd)) = *info;
+    TrainerDataSave *trainer = getTrainerDataBlkAddress(GameData_GetSaveControl(gd));
+    Config *config = &trainer->config;
+    uint8_t accent = vol3_swap_partner(info, bb2_col_get_color_theme_from_cfg(config));
+    setTrainerGender(info, vol3_playing_hilbert() ? GENDER_MALE : GENDER_FEMALE);
+    trainer->playerInfo = *info;
+    bb2_col_set_color_theme_to_cfg(config, accent);
+    bb2_col_sync_themes_from_cfg(config);
     vol3_campaign_apply_era_protagonist();
     if (redraw_now && field != NULL) {
         Vol3_SetPlayerSex(Field_GetPlayer(field), getTrainerGender(info));
+        // Both C-Gear and its standby screen load the accent only at startup.
+        FieldSubscreen *sub = Field_GetSubscreen(field);
+        if (sub && FieldSubscreen_IsReady(sub)) {
+            u32 id = FieldSubscreen_GetScreenID(sub);
+            if (id == FIELD_SUBSCREEN_ID_DEFAULT || id == FIELD_SUBSCREEN_ID_BLANK_STANDBY ||
+                id == FIELD_SUBSCREEN_ID_BLANK_STANDBY_2) {
+                FieldSubscreen_ChangeImm(sub, id);
+            }
+        }
     }
 }
 
@@ -524,7 +540,7 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
     vol3_timeskip_archive_bw1_team(&raw_mons[0][0], count, 0, starter, bw1Name);
     if (!vaulted_total) return false;
     vol3_store_events(SaveControl_GetBlockPtr(save, SAVE_BLOCK_EVENT_WORK));
-    vol3_set_partner(playerInfo);
+    vol3_set_partner(playerInfo, bb2_col_get_color_theme_from_cfg(&getTrainerDataBlkAddress(save)->config));
     vol3_save_set_vault_claimed_count(0u);
     NitroPort_Log("[vol3] archived %u Pokemon on Continue\n", (unsigned)vaulted_total);
     return true;

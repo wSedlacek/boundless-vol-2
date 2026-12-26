@@ -1229,19 +1229,22 @@ bool vol3_playing_hilbert(void)
     return vol3_is_bw1_era();
 }
 
-void vol3_set_partner(const void *info)
+void vol3_set_partner(const void *info, uint8_t accent)
 {
     memcpy(sVol3Save.partner, info, sizeof(sVol3Save.partner));
-    sVol3Save.header_flags |= VOL3_HDR_FLAG_PARTNER;
+    sVol3Save.header_flags = (uint16_t)((sVol3Save.header_flags & ~VOL3_HDR_PARTNER_ACCENT_MASK) |
+                                        VOL3_HDR_FLAG_PARTNER | ((uint32_t)accent << VOL3_HDR_PARTNER_ACCENT_SHIFT));
 }
 
-void vol3_swap_partner(void *info)
+uint8_t vol3_swap_partner(void *info, uint8_t accent)
 {
     uint8_t old[sizeof(sVol3Save.partner)];
     memcpy(old, info, sizeof(old));
     memcpy(info, sVol3Save.partner, sizeof(old));
-    vol3_set_partner(old);
+    uint8_t incoming = (uint8_t)(sVol3Save.header_flags >> VOL3_HDR_PARTNER_ACCENT_SHIFT);
+    vol3_set_partner(old, accent);
     sVol3Save.header_flags ^= VOL3_HDR_FLAG_HILBERT;
+    return incoming;
 }
 
 void vol3_store_events(const void *events)

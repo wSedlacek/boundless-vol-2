@@ -442,8 +442,8 @@ int main(int argc, char **argv) {
     assert(!vol3_save_take_reunion());
     assert(vol3_reunited() && !vol3_playing_hilbert());
     uint8_t rosa[32] = {1}, hilbert[32] = {2};
-    vol3_set_partner(hilbert);
-    vol3_swap_partner(rosa);
+    vol3_set_partner(hilbert, 0);
+    assert(vol3_swap_partner(rosa, 8) == 0);
     assert(rosa[0] == 2 && vol3_playing_hilbert());
     uint8_t events[1246] = {11};
     vol3_store_events(events);
@@ -457,7 +457,7 @@ int main(int argc, char **argv) {
     vol3_save_reset_all();
     assert(vol3_save_load_from_flash(mock_flash_read, binding, 0));
     assert(vol3_is_bw1_era() && vol3_playing_hilbert());
-    vol3_swap_partner(rosa);
+    assert(vol3_swap_partner(rosa, 3) == 8);
     assert(rosa[0] == 1 && !vol3_playing_hilbert());
     vol3_cross_time(events, 0);
     assert(!vol3_is_bw1_era() && events[0] == 22);
@@ -1299,7 +1299,7 @@ static void archive_hilbert_vault1_5_mons(const uint16_t *hname, uint8_t starter
     vol3_store_events(bw1_events);
     uint8_t partner[32];
     memset(partner, 0x22, sizeof(partner));
-    vol3_set_partner(partner);
+    vol3_set_partner(partner, 0);
 }
 
 static void claim_vault1_into_pc(MockLivePc *pc) {
@@ -1402,11 +1402,11 @@ static void run_act3_to_true_ending(
         assert(vol3_partner_unlocked());
         assert(!vol3_can_switch_trainer_in_zone(1120u));
         assert(!vol3_can_switch_trainer_in_zone(604u));
-        vol3_set_partner(hilbert_info);
-        vol3_swap_partner(rosa_info);
+        vol3_set_partner(hilbert_info, 5);
+        assert(vol3_swap_partner(rosa_info, 2) == 5);
         assert(vol3_playing_hilbert());
         assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 1u);
-        vol3_swap_partner(rosa_info);
+        assert(vol3_swap_partner(rosa_info, 7) == 2);
         assert(!vol3_playing_hilbert());
         assert(read_vwork(VOL3_WORK_PLAYING_HILBERT) == 0u);
     }
