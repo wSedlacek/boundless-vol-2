@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://boundless.pokebw.dev/sitemap.xml
+Sitemap: https://vol2.pokebw.dev/sitemap.xml

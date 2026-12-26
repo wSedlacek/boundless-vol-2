@@ -14,7 +14,7 @@ A new game asks who goes first. Start with Hilbert to play in story order. Start
 
 Act III Johto follows Mainland-first order from Olivine Harbor north to Ecruteak: Morty (Cap 24, Surf) -> Chuck (Cap 29, Fly) -> Jasmine (Cap 34) -> Falkner (Cap 39, Strength) -> Bugsy (Cap 44, Cut) -> Whitney (Cap 49) -> Pryce (Cap 54) -> Clair (Cap 59, Waterfall/Dive).
 
-Easy, Normal, Challenge and the optional Nuzlocke rules work as they do in Vol. II. The [Strategy Guide](https://boundless.pokebw.dev/) has a Vol. III edition with walkthroughs, teams, encounters and maps for all three acts. For what Vol. II already changes, see the [Vol. II reference](../vol2/README.md).
+Easy, Normal, Challenge and the optional Nuzlocke rules work as they do in Vol. II. The [Strategy Guide](https://vol2.pokebw.dev/) has a Vol. III edition with walkthroughs, teams, encounters and maps for all three acts. For what Vol. II already changes, see the [Vol. II reference](../vol2/README.md).
 
 ## Installing and saves
 

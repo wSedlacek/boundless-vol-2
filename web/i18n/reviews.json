@@ -21387,6 +21387,32 @@
       "targetHash": "37257ec24e651e72531d58b52e2c8aa728d10152627a3cecd5b646cf64aa8fa6"
     }
   },
+  "text/5c42f55c9a9ca36d9353c9d4b29a3356ceb7c5ada2bac42e7b86a9d6487a83d2": {
+    "es": {
+      "reviewer": "Claude Code (AI translation review)",
+      "sourceHash": "5c42f55c9a9ca36d9353c9d4b29a3356ceb7c5ada2bac42e7b86a9d6487a83d2",
+      "status": "approved",
+      "targetHash": "5c42f55c9a9ca36d9353c9d4b29a3356ceb7c5ada2bac42e7b86a9d6487a83d2"
+    },
+    "fr": {
+      "reviewer": "Claude Code (AI translation review)",
+      "sourceHash": "5c42f55c9a9ca36d9353c9d4b29a3356ceb7c5ada2bac42e7b86a9d6487a83d2",
+      "status": "approved",
+      "targetHash": "5c42f55c9a9ca36d9353c9d4b29a3356ceb7c5ada2bac42e7b86a9d6487a83d2"
+    },
+    "it": {
+      "reviewer": "Claude Code (AI translation review)",
+      "sourceHash": "5c42f55c9a9ca36d9353c9d4b29a3356ceb7c5ada2bac42e7b86a9d6487a83d2",
+      "status": "approved",
+      "targetHash": "5c42f55c9a9ca36d9353c9d4b29a3356ceb7c5ada2bac42e7b86a9d6487a83d2"
+    },
+    "ja": {
+      "reviewer": "Claude Code (AI translation review)",
+      "sourceHash": "5c42f55c9a9ca36d9353c9d4b29a3356ceb7c5ada2bac42e7b86a9d6487a83d2",
+      "status": "approved",
+      "targetHash": "5c42f55c9a9ca36d9353c9d4b29a3356ceb7c5ada2bac42e7b86a9d6487a83d2"
+    }
+  },
   "text/5c711ffcc45b669bcdd0e4ffd4f04ccaf44aac4af2ecedad1d544a533ef7a63c": {
     "es": {
       "reviewer": "Antigravity",

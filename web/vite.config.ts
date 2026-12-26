@@ -204,7 +204,7 @@ function spaFallbackPlugin(): Plugin {
         ...REF_PAGES.map((p) => pathForRefPage(p.id)),
         ...chapters,
       ];
-      const entries = urls.map((url) => `  <url><loc>https://boundless.pokebw.dev${url}</loc></url>`).join('\n');
+      const entries = urls.map((url) => `  <url><loc>https://vol2.pokebw.dev${url}</loc></url>`).join('\n');
       fs.writeFileSync(
         path.join(distDir, 'sitemap.xml'),
         `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`,

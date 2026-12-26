@@ -709,7 +709,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         author: 'GitHub, Cloudflare & Bunny',
         role: 'PWA Hosting, Stateless LAN DNS & TLS Certs',
         details:
-          'GitHub Pages serves this static Strategy Guide & PWA at boundless.pokebw.dev; Bunny Scriptable DNS statelessly resolves *.lan.pokebw.dev to private LAN IPs while Cloudflare Workers renews the wildcard TLS certificate and hosts optional Unova Connect services.',
+          'GitHub Pages serves this static Strategy Guide & PWA at vol2.pokebw.dev; Bunny Scriptable DNS statelessly resolves *.lan.pokebw.dev to private LAN IPs while Cloudflare Workers renews the wildcard TLS certificate and hosts optional Unova Connect services.',
         url: 'https://pages.github.com/',
         urlLabel: 'GitHub Pages',
         secondaryUrl: 'https://workers.cloudflare.com/',
