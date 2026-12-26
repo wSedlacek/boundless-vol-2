@@ -430,6 +430,13 @@ int main(void) {
             apply_patch(tree, P0009, include='port/game/resident/port_compose_pica.c')
             src = dst.read_text()
 
+            # A 16-bit source expanded to RGB8/RGBA8 never signals the PPF interrupt on hardware.
+            if '#define TOP_TRANSFER_FMT GX_TRANSFER_FMT_RGB565' in src:
+                self.assertNotRegex(
+                    src.replace('\\\n', ' '),
+                    r'GX_TRANSFER_IN_FORMAT\((?:TOP_TRANSFER_FMT|GX_TRANSFER_FMT_RGB565)\)\s*\|\s*'
+                    r'GX_TRANSFER_OUT_FORMAT\(GX_TRANSFER_FMT_RGBA?8\)',
+                )
             self.assertIn('draw_speed_indicator(scr, stereo);', src)
             self.assertNotIn('speed_fx_push_tracking_band', src)
             self.assertIn('int spriteCrisp = __atomic_load_n(&sSpriteCrisp, __ATOMIC_ACQUIRE);', src)
