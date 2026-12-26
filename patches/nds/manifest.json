@@ -62,29 +62,29 @@
     {
       "id": "bb2_patch_collection",
       "name": "Boundless Black 2 Extra Patch Collection",
-      "version": "1.1.0-r30.1",
+      "version": "1.1.0-r31",
       "author": "mymicrowaveisdry-web",
       "tracking": "submodule",
       "upstream_url": "https://github.com/mymicrowaveisdry-web/boundless-black2-patch-collection",
       "submodule_path": "patches/nds/upstream/bb2-patch-collection",
-      "pinned_commit": "0f1ea5c2a2ec7818b96575887de6c7d0e53ce6b0",
-      "path": "patches/nds/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r30.1-all-in-one.xdelta",
+      "pinned_commit": "31187195c9b678307d26e2363a80e4ca92b4aecc",
+      "path": "patches/nds/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r31-all-in-one.xdelta",
       "format": "xdelta",
-      "sha256": "cf8212e7edce751c54f03750293bd1c2ce9cf6bc01032e7974a36fe76f5fe709"
+      "sha256": "79e5334cda2c363dee0beaafd6e1c572b98990156cd78cd499631ea45c0720ff"
     },
     {
       "id": "bb2_ost_patch",
       "name": "Boundless Black 2 Complete OST Patch (Trainers & Legendaries)",
-      "version": "V26 (v1.1.0, Gladion + Johto + -9 STRM)",
+      "version": "2026-12-22 (v1.1.0, Gladion + Johto + PWT 33 + Multi)",
       "author": "teezgo",
       "tracking": "submodule",
       "upstream_url": "https://github.com/teezgo/Boundless-Black-2-OST-Patch-Trainers-Legendary",
       "pages_url": "https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/",
       "submodule_path": "patches/nds/upstream/bb2-ost-patch",
-      "pinned_commit": "3d7411471e63aebc0110419b9aa54d32336dcf58",
+      "pinned_commit": "0c1d6cccd584e2b42f5134f91ff7e579432754e0",
       "path": "patches/nds/upstream/bb2-ost-patch/index.html",
       "format": "html-embedded-json",
-      "sha256": "f2cf4ab6623d0ed2facb2bd23a9c77f264e3fe961a61ced293a45c0f3f5f55c1"
+      "sha256": "ecc2cd5f54ceae29378846b91e392b0df4045360198c77b36eb06c9fb1a4abbd"
     },
     {
       "id": "bb2_definitive_edition",

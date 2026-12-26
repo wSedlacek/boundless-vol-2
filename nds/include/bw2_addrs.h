@@ -5,7 +5,7 @@
 
 // ============================================================================
 // Pokémon Black 2 (USA, Europe) /
-// Boundless Black 2 v1.1.0 + Boundless Collection r30.1 Addresses & Config Bits
+// Boundless Black 2 v1.1.0 + Boundless Collection r31 Addresses & Config Bits
 //
 // Thumb addresses in bw2_thumb.ld and payload/linker.ld include the Thumb bit.
 // ARM-mode NitroSDK helpers (DC_FlushRange, IC_InvalidateRange) keep LSB = 0.
@@ -160,7 +160,7 @@ BW2_THUMB(B2_ArcSys_ReadDataOffset, fn_void_ptr_4u32);
 #define B2_IC_InvalidateRange           ((fn_void_ptr_u32)0x0207B0E8u)
 
 // ============================================================================
-// Boundless Black 2 v1.1.0 AL[4] & Collection r30.1 AL[6] Addresses
+// Boundless Black 2 v1.1.0 AL[4] & Collection r31 AL[6] Addresses
 // ============================================================================
 
 BW2_THUMB(B2_GetActiveLevelCap, fn_u32_void);
@@ -168,13 +168,13 @@ BW2_THUMB(B2_Collection_GetOptionFlags, fn_u32_void);
 BW2_THUMB(B2_Collection_SetOptionFlags, fn_void_u32);
 BW2_THUMB(B2_Collection_GetOptionStr, fn_u32_u32);
 
-// Collection r30.1 Battle Info BSS (0x022364A8 = ViewCore*, 0x022364AC..0x02236648 = freed 0x19C B slot)
-#define B2_COL_VIEW_CORE_PTR            ((void* volatile*)0x022364A8u)
-#define B2_COL_BATTLE_INFO_BSS          0x022364ACu
+// Collection r31 Battle Info BSS (0x022367A4 = ViewCore*, 0x022367A8..0x02236944 = freed 0x19C B slot)
+#define B2_COL_VIEW_CORE_PTR            ((void* volatile*)0x022367A4u)
+#define B2_COL_BATTLE_INFO_BSS          0x022367A8u
 
 // Relocated Overworld Encounters layout inside Autoload[7] (matching tools/nds/build_patch.py)
-#define BB2_OW_AL6_BASE                 0x0223F980u
-#define BB2_OW_BSS_BASE                 0x02240D80u
+#define BB2_OW_AL6_BASE                 0x0223FC80u
+#define BB2_OW_BSS_BASE                 0x02241080u
 #define BB2_OW_BSS_SIZE                 0x00000D40u
 
 // ============================================================================

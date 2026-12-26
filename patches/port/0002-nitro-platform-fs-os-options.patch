@@ -1157,19 +1157,20 @@ index 96be387cec..04aee681ab 100644
 +void NitroPortPlatform_ExtDataClose(void) {}
 +uint8_t NitroPortPlatform_BatteryLevel(void) { return 5; }
 diff --git a/port/nitro/src/platform/net_3ds.c b/port/nitro/src/platform/net_3ds.c
-index 396c9b77fe..30444baa4a 100644
+index 3ff995f6b1..d9428c9bb7 100644
 --- a/port/nitro/src/platform/net_3ds.c
 +++ b/port/nitro/src/platform/net_3ds.c
-@@ -922,34 +922,39 @@ static void packet_in(const uint8_t *f, uint32_t len)
-     }
- }
+@@ -988,34 +988,40 @@ static void packet_in(const uint8_t *f, uint32_t len)
+ static u32 *sSocCtx;
+ static int sSocOwned;
  
 -static int sock_ready(void)
 +int NitroPort_SocEnsureReady(void)
  {
+-    u32 *ctx = sSocCtx;
 +    static LightLock sSocLock = 1;
-     static u32 *ctx;
      static int ok, told;
++    u32 *ctx;
      Result rc;
  
 +    if (__atomic_load_n(&ok, __ATOMIC_ACQUIRE)) {
@@ -1180,8 +1181,9 @@ index 396c9b77fe..30444baa4a 100644
 +        LightLock_Unlock(&sSocLock);
          return 1;
      }
++    ctx = sSocCtx;
      if (ctx == NULL) {
-         ctx = memalign(0x1000, 0x100000);
+         ctx = sSocCtx = memalign(0x1000, 0x100000);
          if (ctx == NULL) {
 +            LightLock_Unlock(&sSocLock);
              return 0;
@@ -1198,7 +1200,7 @@ index 396c9b77fe..30444baa4a 100644
          if (probe >= 0) {
              closesocket(probe);
              free(ctx);
-             ctx = NULL;
+             sSocCtx = NULL;
 -            ok = 1;
 -            aptSetSleepAllowed(false);
 +            __atomic_store_n(&ok, 1, __ATOMIC_RELEASE);
@@ -1206,7 +1208,7 @@ index 396c9b77fe..30444baa4a 100644
              NitroPort_Log("[net] the 3DS's network is up (the socket service already started)");
              return 1;
          }
-@@ -959,14 +964,24 @@ static int sock_ready(void)
+@@ -1025,15 +1031,25 @@ static int sock_ready(void)
              told = 1;
              NitroPort_Log("[net] the 3DS's network isn't there (socInit %08lx): is Wi-Fi on?", (unsigned long)rc);
          }
@@ -1214,6 +1216,7 @@ index 396c9b77fe..30444baa4a 100644
          return 0;
      }
 -    ok = 1;
+     sSocOwned = 1;
 -    aptSetSleepAllowed(false);
 +    __atomic_store_n(&ok, 1, __ATOMIC_RELEASE);
 +    LightLock_Unlock(&sSocLock);

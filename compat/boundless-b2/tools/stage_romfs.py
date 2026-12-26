@@ -24,11 +24,13 @@ MAGIC_AL6 = b"BB2AL6\0\0"
 MAGIC_AL8 = b"BB2AL8\0\0"
 MAGIC_OST_WILD = b"BB2OWLD\0"
 
-# OST V25 (BB2 v1.1.0) wild species BGM table in AL[4]:
+# OST V25+ / 2026-12-22 (BB2 v1.1.0) wild species BGM table in AL[4]:
 # 0x022171F0: bl 0x02221B34 (0x0AF0 0xFCA0)
-# 0x02221C30: 106 entries of {u16 species, u16 bgm} (default encounter effect 0x20)
+# 0x02221B76: add r3, pc, #184 (0xA32E); movs r2, #<count> (0x22<N>) -> count=84 in 2026-12-22 OST
+# 0x02221C30: <count> entries of {u16 species, u16 bgm} (default encounter effect 0x20)
 AL4_OST_V25_HOOK_ADDR = 0x022171F0
 AL4_OST_V25_HOOK_BYTES = b"\x0a\xf0\xa0\xfc"
+AL4_OST_V25_COUNT_SIG_ADDR = 0x02221B76
 AL4_OST_V25_TBL_ADDR = 0x02221C30
 AL4_OST_V25_TBL_COUNT = 106
 
@@ -153,10 +155,17 @@ def _extract_ost_wild_bgm(rom_bytes: bytes) -> tuple[int, bytes] | None:
 def _extract_ost_wild_bgm_al4(al4_addr: int, al4: bytes) -> tuple[int, bytes] | None:
     hook_off = AL4_OST_V25_HOOK_ADDR - al4_addr
     tbl_off = AL4_OST_V25_TBL_ADDR - al4_addr
-    tbl_end = tbl_off + AL4_OST_V25_TBL_COUNT * 4
-    if hook_off < 0 or tbl_off < 0 or tbl_end > len(al4):
+    if hook_off < 0 or tbl_off < 0 or hook_off + len(AL4_OST_V25_HOOK_BYTES) > len(al4):
         return None
     if al4[hook_off : hook_off + len(AL4_OST_V25_HOOK_BYTES)] != AL4_OST_V25_HOOK_BYTES:
+        return None
+    tbl_count = AL4_OST_V25_TBL_COUNT
+    sig_off = AL4_OST_V25_COUNT_SIG_ADDR - al4_addr
+    if 0 <= sig_off and sig_off + 4 <= len(al4):
+        if al4[sig_off : sig_off + 2] == b"\x2e\xa3" and al4[sig_off + 3] == 0x22:
+            tbl_count = al4[sig_off + 2]
+    tbl_end = tbl_off + tbl_count * 4
+    if tbl_end > len(al4):
         return None
     entries = bytearray()
     count = 0

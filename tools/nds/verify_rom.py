@@ -2,7 +2,6 @@
 """Exhaustive structural, code, AI script, Overworld Encounters, OST, Collection r29.1 (incl. built-in Nuzlocke, Static Re-roll), Definitive v1.1.0.5 moves, and asset integrity verification."""
 import os
 import argparse
-import base64
 import hashlib
 import struct
 import sys
@@ -19,7 +18,7 @@ from tools.nds.build_patch import (
     encode_thumb_r3_veneer, build_dex_preevo_table, crc16_modbus,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
     remap_def_move_addr, load_ost_patch_data, load_transitions_v28_data, apply_transitions_v28_overlay,
-    build_ost_pwt, build_ost_sdat, extract_autoloads,
+    build_ost_al4, build_ost_pwt, build_ost_sdat, extract_autoloads,
     DEF_OV168_BG_START, DEF_OV168_BG_END, DEF_OV168_BG_LOAD_BL,
     ABILITY_DESC_UPDATES, patch_intro_text,
     START_MENU_TEXT_UPDATES, POKEDEX_TRUNCATED_ENTRY_FIXES,
@@ -104,7 +103,6 @@ def main():
     r_bb = ndspy.rom.NintendoDSRom.fromFile(bb_path)
     ost_c = load_ost_patch_data()
     tr_v28 = load_transitions_v28_data()
-    ost_v11 = ost_c['v11']
     syms = load_payload_symbols()
     features = LAYER1_FEATURES
     from tools.vol2.vol2_abilities import (
@@ -150,7 +148,6 @@ def main():
     a9_enh = bytes(r_enh.arm9)
     a9_col = bytes(r_col.arm9)
     a9_bb  = blz_decompress(bytes(r_bb.arm9))
-    a9_ost = blz_decompress(base64.b64decode(ost_v11['arm']))
     raw_def_a9 = bytes(r_def.arm9)
     def_mp_off = raw_def_a9.find(b'\x21\x06\xc0\xde\xde\xc0\x06\x21') - 0x1C
     a9_def = blz_decompress(raw_def_a9) if struct.unpack_from('<I', raw_def_a9, def_mp_off + 20)[0] else raw_def_a9
@@ -158,7 +155,6 @@ def main():
     _, mp_enh, segs_enh_list = extract_autoloads(a9_enh)
     _, _, segs_col_list = extract_autoloads(a9_col)
     _, _, segs_bb_list  = extract_autoloads(a9_bb)
-    _, _, segs_ost_list = extract_autoloads(a9_ost)
     _, _, segs_def_list = extract_autoloads(a9_def)
     expected_segs = 10
     assert mp_enh[5] == 0 and len(segs_enh_list) == expected_segs
@@ -207,7 +203,8 @@ def main():
         assert addr == c_addr and sinit == c_sinit and bss == exp_bss
         if i == 4:
             expected_al4 = bytearray(c_data)
-            bb4, ost4, def4 = segs_bb_list[4][1], segs_ost_list[4][1], segs_def_list[4][1]
+            bb4, def4 = segs_bb_list[4][1], segs_def_list[4][1]
+            ost4 = build_ost_al4(bytes(bb4), ost_c)
             assert data[NUZ_AL4_FLAG_ADDR - addr] == 0x0F, 'Missing built-in Nuzlocke AL[4] intro hook!'
             for j in range(len(bb4)):
                 if ost4[j] != bb4[j]:
@@ -424,11 +421,8 @@ def main():
             d_col = bytearray(blz_decompress(bytes(r_col.files[fid_c])) if ((cf_c >> 24) & 1) else bytes(r_col.files[fid_c]))
             if oid == 36:
                 _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
-                d_bb36 = blz_decompress(bytes(r_bb.files[fid_b]))
-                d_ost36 = blz_decompress(base64.b64decode(ost_v11['overlay']))
-                for j in range(len(d_bb36)):
-                    if d_ost36[j] != d_bb36[j]:
-                        d_col[j] = d_ost36[j]
+                raw_b36 = bytes(r_bb.files[fid_b])
+                d_bb36 = blz_decompress(raw_b36) if ((cf_b >> 24) & 1) else raw_b36
                 apply_transitions_v28_overlay(
                     d_col, d_bb36, tr_v28['ov36_hunks'], tr_v28['ov36_sha256'], ram, 36
                 )
@@ -508,7 +502,7 @@ def main():
     en_cnt = sum(len(v) for v in entry_map.values())
     ptr_cnt = sum(len(v) for v in ptr_hook_map.values())
     bp_cnt = sum(len(v) for v in byte_patch_map.values())
-    print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + OST OV36 + Definitive OV167/OV168 + Collection r30.1 overlays); 0 unintended diffs across all 344 overlays')
+    print(f'[PASS] All {len(LAYER1_FEATURES)} Layer 1 features verified ({bl_cnt} BL, {en_cnt} Entry, {ptr_cnt} Ptr, {bp_cnt} Byte patches + Definitive OV167/OV168 + Collection r31 overlays); 0 unintended diffs across all 344 overlays')
 
     # Verify native AI scripts and expected background assets.
     for name in ('a/1/6/9',):
@@ -1476,7 +1470,7 @@ def main():
     )
     print(f'[PASS] Pokédex live data invariants verified (50-entry Egg-form table matches a/2/9/6[58], SCN1 Mega table valid, Mew {mew_std}+{mew_ext}={mew_std+mew_ext} TMs/HMs <= MAX_TM_MOVES=224)!')
 
-    assert bytes(r_enh.files[f_enh['a/2/4/7']]) == build_ost_pwt(ost_c)
+    assert bytes(r_enh.files[f_enh['a/2/4/7']]) == build_ost_pwt(ost_c, bytes(r_bb.files[f_bb['a/2/4/7']]))
     sdat_enh = bytes(r_enh.files[f_enh['swan_sound_data.sdat']])
     exp_sdat = build_ost_sdat(bytes(r_bb.files[f_bb['swan_sound_data.sdat']]), ost_c, quiet=True)
     assert hashlib.sha256(sdat_enh).hexdigest() == hashlib.sha256(exp_sdat).hexdigest()

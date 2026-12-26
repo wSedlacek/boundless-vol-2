@@ -1,5 +1,5 @@
 {
-  "commit": "214e0f2c6946475c0e2c2f79c186d38c83b0fa8f",
+  "commit": "aca7abe92687b71be06fdb9ed8ac422907c7b2f8",
   "excluded": {
     "port/nitro/include/nitro_port_lowermenu.h": "Interface for the excluded bottom-screen replacement UI.",
     "port/nitro/include/port_cheats.h": "Gameplay cheat menu and Following Pokemon interface excluded by engine-focused vision.",
@@ -2561,11 +2561,11 @@
       "source": "port/nitro/src/platform/host.c"
     },
     {
-      "blob": "396c9b77fe641e9f4dd6fa90c701ebf6da7863a9",
-      "bytes": 34184,
+      "blob": "3ff995f6b1227b3b5963544a2a0951816376896e",
+      "bytes": 37057,
       "destination": "3ds_port/nitro/src/platform/net_3ds.c",
       "mode": "100644",
-      "sha256": "a6909c35400e4fcccf81b1a506307e05bd5ae46228cc353faf82a904f44f2c24",
+      "sha256": "bbbde7b1dc5daec504d096e2752777215f36b182cde37830769461d64bba1bad",
       "source": "port/nitro/src/platform/net_3ds.c"
     },
     {

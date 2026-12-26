@@ -8,8 +8,8 @@ from tools.nds.build_patch import (
 )
 from tools.nds.patch_features import FeaturePatch, PAYLOAD_ADDR, OW_NEW_AL6_BASE
 
-ABILITY_PAYLOAD_ADDR = 0x0223F580
-ABILITY_PAYLOAD_LIMIT = 0x0223F980
+ABILITY_PAYLOAD_ADDR = 0x0223F880
+ABILITY_PAYLOAD_LIMIT = 0x0223FC80
 ABILITY_BINARY = Path('build/nds/vol2_abilities.bin')
 ABILITY_ELF = Path('build/nds/vol2_abilities.elf')
 
