@@ -19,7 +19,7 @@ Check each grant again when its source, version or intended use changes.
 | [Background_Border_33](https://www.reddit.com/user/Background_Border_33/) · `overworld_encounters` | Overworld Encounters v1.0.9 | **Confirmed** · 2026-12-21 for his contribution. Patch authorship and redistribution terms remain unverified. · [sharing post](https://www.reddit.com/r/PkmnBoundlessBlack2/comments/1y8s7gt/romhack_author_gave_me_the_ok_to_share_the/) |
 | mymicrowaveisdry-web · `bb2_patch_collection` | Adapted hooks, combined patches, ports, editable source | [**Confirmed** · 2026-12-21](#mymicrowaveisdry-web-sign-off) |
 | Background_Border_33 and rep0mancer · `bb2_definitive_edition` | Vol. II moves, handlers, animations, learnsets, TMs and source | **Confirmed** · 2026-12-21 for both contributors |
-| teezgo · `bb2_ost_patch` | Integration, repacking and clips, plus track-level composition, arrangement and recording rights | Open |
+| teezgo · `bb2_ost_patch` | Complete OST Patch V26 (integration, repacking and clips) | **Confirmed** · 2026-12-25 for teezgo’s contribution. Track-level composition, arrangement and recording rights remain separate. |
 | CharizardMT · Deluxe Edition | [Catalog](shared/jukebox_catalog.h), [dialogue](data/nds/deluxe_dialogue_polish.json) and [text fixes](tools/nds/build_patch.py) | **Confirmed** by the maintainer |
 | B4Ya · Community Guide | Community Guide content and features | **Confirmed** by the maintainer · [LiveSync’s MIT terms](LICENSES/BB2-LiveSync.txt) apply separately |
 
