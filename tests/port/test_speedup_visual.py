@@ -217,35 +217,39 @@ int main(void) {
         assert(p[1] == -1 && fabsf(p[2]+0.75f*p[3]-0.25f*p[0]) < 1e-5f);
     }
 
-    /* Field contacts and actor cards share a diagonal but have opposite
-       winding. Project in both directions on a sloped receiver. */
+    /* The oval follows the sole on a tilted plane. A low sun stretches
+       the far edge in either direction without moving the entire oval. */
     const int corner[] = {2, 0, 1, 2, 1, 4};
     for (int sign = -1; sign <= 1; sign += 2) {
-        setup.light[0] = sign*0.6f;
-        NitroGx3dGpuVertex actor[6] = {0};
-        for (int i = 0; i < 6; ++i) {
-            int k = corner[i];
-            float *q = foot[i].position;
-            q[0] = x[k]; q[1] = -1; q[3] = 4+2*y[k];
-            q[2] = -0.75f*q[3]+0.25f*q[0];
-            foot[i].color[3] = 156;
-            actor[i].position[0] = actor[i].uv[0] = x[k];
-            actor[i].position[1] = y[k];
-            actor[i].position[3] = 5;
-            actor[i].uv[1] = 1-y[k];
-        }
-        assert(!NitroPort_ShadowSilhouette(foot, actor, &setup, 0));
-        actor[3].position[0] += 1;
-        assert(!NitroPort_ShadowSilhouette(foot, actor, &setup, 1));
-        actor[3] = actor[0];
-        assert(NitroPort_ShadowSilhouette(foot, actor, &setup, 1));
-        assert(foot[0].color[3] < foot[1].color[3]);
-        assert(sign*foot[0].position[0] > 0 && sign*foot[1].position[0] < 0);
-        for (int i = 0; i < 6; ++i) {
-            float *q = foot[i].position;
-            assert(fabsf(q[2]+0.75f*q[3]-0.25f*q[0]) < 1e-5f);
-            assert(foot[i].uv[0] == actor[i].uv[0]);
-            assert(foot[i].uv[1] > 0 && foot[i].uv[1] < 1);
+        float last = 0;
+        for (int low = 0; low <= 1; ++low) {
+            setup.light[0] = sign*(low ? 0.8f : 0.4f);
+            setup.light[1] = -sqrtf(1-setup.light[0]*setup.light[0]);
+            NitroGx3dGpuVertex actor[6] = {0};
+            for (int i = 0; i < 6; ++i) {
+                int k = corner[i];
+                float *q = foot[i].position;
+                q[0] = x[k]; q[1] = -1; q[3] = 4+2*y[k];
+                q[2] = -0.75f*q[3]+0.25f*q[0];
+                foot[i].color[3] = 156;
+                actor[i].position[0] = x[k];
+                actor[i].position[1] = y[k]-1.15f;
+                actor[i].position[3] = 5.5f;
+            }
+            actor[3].position[0] += 1;
+            NitroPort_ShadowAnchor(foot, actor);
+            assert(foot[0].position[3] == 6);
+            actor[3] = actor[0];
+            NitroPort_ShadowAnchor(foot, actor);
+            assert(fabsf(foot[0].position[3]+foot[2].position[3]-11) < 1e-5f);
+            NitroPort_ShadowContact(foot, &setup, 1);
+            float far = sign*foot[sign>0 ? 2 : 1].position[0];
+            assert(far > last && foot[1].position[0] < 0 && foot[2].position[0] > 0);
+            last = far;
+            for (int i = 0; i < 6; ++i) {
+                float *q = foot[i].position;
+                assert(fabsf(q[2]+0.75f*q[3]-0.25f*q[0]) < 1e-5f);
+            }
         }
     }
 

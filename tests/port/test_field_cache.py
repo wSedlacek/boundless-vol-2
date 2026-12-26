@@ -83,6 +83,10 @@ int main(void){
     sFogLut.lut[1]=1;
     assert(step()==0);
     assert(step()==1 && step()==2);
+    sShadowReady=1;
+    assert(step()==0 && step()==1 && step()==2);
+    sShadowReady=0;
+    assert(step()==0 && step()==1 && step()==2);
     render++;
     assert(step()==0);
     assert(step()==1 && step()==2);

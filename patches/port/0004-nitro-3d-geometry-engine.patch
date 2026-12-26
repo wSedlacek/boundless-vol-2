@@ -244,7 +244,7 @@ index 2f18e4b226..ac0ec0cfa9 100644
                                    uint64_t (*ticks)(void), uint64_t t[7]);
  #endif
 diff --git a/port/nitro/include/nitro_port_shadow.h b/port/nitro/include/nitro_port_shadow.h
-index 47d17dc7e2..85a0ad777f 100644
+index 47d17dc7e2..7008da49bd 100644
 --- a/port/nitro/include/nitro_port_shadow.h
 +++ b/port/nitro/include/nitro_port_shadow.h
 @@ -42,6 +42,9 @@ typedef struct NitroShadowSun {
@@ -274,7 +274,7 @@ index 47d17dc7e2..85a0ad777f 100644
  } NitroShadowSetup;
  
  /* What a triangle does in the sun (NitroPort_ShadowRoles), kept in its
-@@ -88,18 +94,20 @@ int NitroPort_ShadowSetup(const float *positions, size_t stride, size_t count,
+@@ -88,18 +94,19 @@ int NitroPort_ShadowSetup(const float *positions, size_t stride, size_t count,
   * the view is over it, whatever casts it). */
  void NitroPort_ShadowReach(const float *positions, size_t stride, size_t count, NitroShadowSetup *setup);
  
@@ -296,15 +296,14 @@ index 47d17dc7e2..85a0ad777f 100644
 +                             struct NitroGx3dGpuVertex *out, size_t capacity,
 +                             const NitroShadowSetup *setup, uint8_t *covered);
 +int NitroPort_ShadowCanopy(const NitroShadowSetup *setup, float matrix[2][4]);
-+int NitroPort_ShadowSilhouette(struct NitroGx3dGpuVertex *quad, const struct NitroGx3dGpuVertex *actor,
-+                                const NitroShadowSetup *setup, float strength);
++void NitroPort_ShadowAnchor(struct NitroGx3dGpuVertex *quad, const struct NitroGx3dGpuVertex *actor);
 +void NitroPort_ShadowContact(struct NitroGx3dGpuVertex *quad, const NitroShadowSetup *setup, float strength);
 +
 +/* Camera-facing sprite quads with clamped textures. From the
   * side, the sun sees them edge on: their shadows were slivers, or nothing.
   * Each card (its triangles in a row sharing corners) gets a copy turned
   * about its upright middle to face the sun, for the shadow map only, as
-@@ -108,8 +116,6 @@ void NitroPort_ShadowRoles(const float *positions, uint8_t *alphas, size_t strid
+@@ -108,8 +115,6 @@ void NitroPort_ShadowRoles(const float *positions, uint8_t *alphas, size_t strid
   * vertex buffer); the card itself becomes NITRO_SHADOW_NEITHER (its alpha
   * in verts). Only opaque batches' (batches, batchCount: the scene's, over
   * verts). Returns the vertices written. After NitroPort_ShadowRoles. */
@@ -313,7 +312,7 @@ index 47d17dc7e2..85a0ad777f 100644
  size_t NitroPort_ShadowCards(struct NitroGx3dGpuVertex *verts, const struct NitroGx3dBatch *batches,
                               size_t batchCount, size_t first, struct NitroGx3dGpuVertex *out,
                               size_t capacity, struct NitroGx3dBatch *outBatches, size_t maxBatches,
-@@ -131,13 +137,7 @@ int NitroPort_ShadowDecal(const float *tri, size_t stride, unsigned polygonAlpha
+@@ -131,13 +136,7 @@ int NitroPort_ShadowDecal(const float *tri, size_t stride, unsigned polygonAlpha
  enum { NITRO_LOOK_MORNING, NITRO_LOOK_DAY, NITRO_LOOK_EVENING, NITRO_LOOK_NIGHT, NITRO_LOOK_PERIODS };
  int NitroPort_LookPeriod(int hour);
  
@@ -328,7 +327,7 @@ index 47d17dc7e2..85a0ad777f 100644
  void NitroPort_ShadowSunAt(int hour, int minute, NitroShadowSun *sun, float *strength);
  
  /* A period's colour grade (white balance, saturation, a gamma), for the
-@@ -146,8 +146,9 @@ void NitroPort_ShadowSunAt(int hour, int minute, NitroShadowSun *sun, float *str
+@@ -146,8 +145,9 @@ void NitroPort_ShadowSunAt(int hour, int minute, NitroShadowSun *sun, float *str
   * evening orange, night cool. */
  void NitroPort_LookGradeTable(int period, uint32_t table[32768]);
  
@@ -5764,7 +5763,7 @@ index 0b2507f2cf..b970d7ace7 100644
          if(dd<l)l=dd;
          if(dd>h)h=dd;
 diff --git a/port/nitro/src/port_shadow.c b/port/nitro/src/port_shadow.c
-index 53c055b7a0..f11ee3cd41 100644
+index 53c055b7a0..e77cb7c49e 100644
 --- a/port/nitro/src/port_shadow.c
 +++ b/port/nitro/src/port_shadow.c
 @@ -4,6 +4,9 @@
@@ -6359,56 +6358,29 @@ index 53c055b7a0..f11ee3cd41 100644
  }
  
  static int same_point(const float *a, const float *b)
-@@ -289,24 +603,123 @@ static int same_point(const float *a, const float *b)
+@@ -289,24 +603,96 @@ static int same_point(const float *a, const float *b)
      return a[0] == b[0] && a[1] == b[1] && a[3] == b[3];
  }
  
-+/* The field supplies both the receiving plane (the native contact quad)
-+ * and the animated sheet. Project into that plane so Z and W follow stairs
-+ * and bridges, keeping the base fixed as the light swings around the actor. */
-+int NitroPort_ShadowSilhouette(NitroGx3dGpuVertex *v, const NitroGx3dGpuVertex *actor,
-+                                const NitroShadowSetup *setup, float strength)
++/* Slide along the contact plane to meet the sprite's sole. The lower
++ * margin of the field card is transparent, including during a stride. */
++void NitroPort_ShadowAnchor(NitroGx3dGpuVertex *v, const NitroGx3dGpuVertex *actor)
 +{
-+    Back b;
-+    if (!(strength > 0.0f && strength <= 1.0f) ||
-+        !same_point(v[0].position, v[3].position) || !same_point(v[2].position, v[4].position) ||
++    if (!same_point(v[0].position, v[3].position) || !same_point(v[2].position, v[4].position) ||
 +        !same_point(actor[0].position, actor[3].position) || !same_point(actor[2].position, actor[4].position))
-+        return 0;
-+    memcpy(b.m, setup->back, sizeof(b.m));
-+    V3 origin = back(&b, v[1].position);
-+    V3 a = sub(back(&b, v[2].position), origin), c = sub(back(&b, v[0].position), origin);
-+    V3 light = v3(setup->light[0], setup->light[1], setup->light[2]);
-+    float aa = dot(a,a), cc = dot(c,c), ac = dot(a,c), det = aa*cc-ac*ac;
-+    if (!(det > 0.90f*aa*cc)) return 0;
-+    float x = (dot(light,a)*cc-dot(light,c)*ac)/det;
-+    float y = (dot(light,c)*aa-dot(light,a)*ac)/det;
-+    float len = sqrtf(x*x+y*y);
-+    if (!(len > 1e-6f)) return 0;
-+    x /= len;
-+    y /= len;
-+    float slope = -dot(light, v3(setup->up[0], setup->up[1], setup->up[2]));
-+    float reach = fminf(1.8f, fmaxf(0.68f, 0.25f + 2.6f*(1.0f-slope)));
-+    float ux = y, uy = -x;
-+    if (ux < 0) { ux = -ux; uy = -uy; }
-+    float center[4], side[4], axis[4];
-+    for (int j = 0; j < 4; ++j) {
-+        float u = v[2].position[j]-v[1].position[j], w = v[0].position[j]-v[1].position[j];
-+        center[j] = 0.5f*(v[0].position[j]+v[2].position[j]);
-+        side[j] = (ux*u+uy*w)*0.78f;
-+        axis[j] = (x*u+y*w)*reach;
-+    }
-+    float alpha = v[0].color[3]*(0.30f + 0.55f*strength);
-+    for (int i = 0; i < 6; i++) {
-+        int top = i == 0 || i == 3 || i == 5;
-+        int right = i == 2 || i == 4 || i == 5;
-+        for (int j = 0; j < 4; ++j)
-+            v[i].position[j] = center[j]+(right ? 1 : -1)*side[j]+(top ? 0.93f : -0.07f)*axis[j];
-+        v[i].uv[0] = actor[i].uv[0];
-+        v[i].uv[1] = actor[i].uv[1]+(actor[1].uv[1]-actor[0].uv[1])*(top ? 0.016f : -0.016f);
-+        v[i].color[0] = 24; v[i].color[1] = 28; v[i].color[2] = 47;
-+        v[i].color[3] = (uint8_t)(alpha*(top ? 0.57f : 1.0f)+0.5f);
-+    }
-+    return 1;
++        return;
++    const float inset = 0.15f;
++    const float *bottom = actor[1].position, *top = actor[0].position;
++    float y = bottom[1] + inset*(top[1]-bottom[1]);
++    float w = bottom[3] + inset*(top[3]-bottom[3]);
++    float axis[4];
++    for (int j = 0; j < 4; j++) axis[j] = v[0].position[j]-v[1].position[j];
++    float den = axis[1]*w-axis[3]*y;
++    if (!(w > 0 && fabsf(den) > 1e-8f)) return;
++    float slide = 0.5f*(y*(v[0].position[3]+v[2].position[3])-w*(v[0].position[1]+v[2].position[1]))/den;
++    if (!(fabsf(slide) <= 0.5f)) return;
++    for (int i = 0; i < 6; i++)
++        for (int j = 0; j < 4; j++) v[i].position[j] += slide*axis[j];
 +}
 +
 +/* Move the original footprint in its own plane. Applying the same affine
@@ -6486,7 +6458,7 @@ index 53c055b7a0..f11ee3cd41 100644
          while (k + 2 < end) {
              V3 n, c, across, along, turned;
              size_t g = k, gEnd, i;
-@@ -337,11 +750,13 @@ size_t NitroPort_ShadowCards(NitroGx3dGpuVertex *verts, const NitroGx3dBatch *ba
+@@ -337,11 +723,13 @@ size_t NitroPort_ShadowCards(NitroGx3dGpuVertex *verts, const NitroGx3dBatch *ba
                  gEnd += 3;
              }
              k = gEnd;
@@ -6502,7 +6474,7 @@ index 53c055b7a0..f11ee3cd41 100644
              {
                  float hmin = 1e30f, hmax = -1e30f;
                  for (i = g; i < gEnd; i++) {
-@@ -367,11 +782,11 @@ size_t NitroPort_ShadowCards(NitroGx3dGpuVertex *verts, const NitroGx3dBatch *ba
+@@ -367,11 +755,11 @@ size_t NitroPort_ShadowCards(NitroGx3dGpuVertex *verts, const NitroGx3dBatch *ba
               * (leaning back, towards the camera's view); the copy stands
               * upright, as tall as the card is long, across the sun's way */
              across = cross(n, up);
@@ -6516,7 +6488,7 @@ index 53c055b7a0..f11ee3cd41 100644
              if (dot(turned, across) < 0.0f) turned = scale(turned, -1.0f);
              if (nb == 0 || outBatches[nb - 1].texture_param != batch->texture_param ||
                  outBatches[nb - 1].palette_base != batch->palette_base ||
-@@ -384,19 +799,46 @@ size_t NitroPort_ShadowCards(NitroGx3dGpuVertex *verts, const NitroGx3dBatch *ba
+@@ -384,19 +772,46 @@ size_t NitroPort_ShadowCards(NitroGx3dGpuVertex *verts, const NitroGx3dBatch *ba
                  outBatches[nb].translucent = 0;
                  nb++;
              }
@@ -6575,7 +6547,7 @@ index 53c055b7a0..f11ee3cd41 100644
              }
              outBatches[nb - 1].count += (uint32_t)(gEnd - g);
          }
-@@ -459,26 +901,16 @@ static float ramp(float t, float a, float b)
+@@ -459,26 +874,16 @@ static float ramp(float t, float a, float b)
      return x * x * (3.0f - 2.0f * x);
  }
  
@@ -6611,7 +6583,7 @@ index 53c055b7a0..f11ee3cd41 100644
  };
  
  void NitroPort_ShadowSunAt(int hour, int minute, NitroShadowSun *sun, float *strength)
-@@ -493,12 +925,15 @@ void NitroPort_ShadowSunAt(int hour, int minute, NitroShadowSun *sun, float *str
+@@ -493,12 +898,15 @@ void NitroPort_ShadowSunAt(int hour, int minute, NitroShadowSun *sun, float *str
          if (k > 1.0f) k = 1.0f;
          sun->elevation = sSunWay[i][1] + (sSunWay[i + 1][1] - sSunWay[i][1]) * k;
          sun->azimuth = sSunWay[i][2] + (sSunWay[i + 1][2] - sSunWay[i][2]) * k;
@@ -6632,7 +6604,7 @@ index 53c055b7a0..f11ee3cd41 100644
      }
  }
  
-@@ -535,14 +970,29 @@ void NitroPort_LookGradeTable(int period, uint32_t table[32768])
+@@ -535,14 +943,29 @@ void NitroPort_LookGradeTable(int period, uint32_t table[32768])
      }
  }
  
