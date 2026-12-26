@@ -2062,7 +2062,7 @@ index 2a135aff57..59cefdbb4d 100644
      } else if (unit == 4) {
          for (i = 0; i < count; i++) {
 diff --git a/port/nitro/src/port_fs.c b/port/nitro/src/port_fs.c
-index 86660b9b35..09cbb87ed4 100644
+index 86660b9b35..f8820aced8 100644
 --- a/port/nitro/src/port_fs.c
 +++ b/port/nitro/src/port_fs.c
 @@ -10,6 +10,9 @@
@@ -2426,7 +2426,7 @@ index 86660b9b35..09cbb87ed4 100644
   * written. */
  #define WARM_BLOCK 8192u
  #define WARM_MAX 576u   /* (4.5 MB) */
-+#define WARM_GATE_BLOCKS 112u   /* Field crossings and the first battle share this reservation. */
++#define WARM_GATE_BLOCKS 116u   /* Field crossings and the first battle share this reservation. */
  #define WARM_LONG_MAX 384u   /* (of them, at most, pieces of long reads: warm_note) */
  #define WARM_LONG 0x80000000u
  #define WARM_VALUE 0x7FFFFFFFu
@@ -2753,7 +2753,7 @@ index 86660b9b35..09cbb87ed4 100644
 +    static const struct { const char *path; uint32_t first, count; } ranges[] = {
 +        /* City and gate terrain, models, and wave bank. */
 +        { "a/0/0/8", 8412, 20 }, { "a/0/0/8", 10057, 8 },
-+        { "a/0/4/8", 2720, 8 }, { "swan_sound_data.sdat", 2465, 24 },
++        { "a/0/4/8", 2720, 8 }, { "swan_sound_data.sdat", 2465, 28 },
 +        { "a/0/4/8", 1024, 2 }, { "a/0/4/8", 1178, 2 }, { "a/0/4/8", 1457, 2 }, { "a/0/4/8", 613, 2 },
 +        { "a/0/5/6", 69, 1 }, { "a/0/5/6", 155, 1 },
 +        { "a/0/1/1", 664, 32 }, { "swan_sound_data.sdat", 2128, 8 },
