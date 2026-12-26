@@ -10,6 +10,12 @@ export function importCredits() {
 export function importPatcher() {
   return import('../components/PatcherView.svelte');
 }
+
+/** The patcher when it loaded behind the static shell, before the app mounted. */
+export let bootPatcher: Awaited<ReturnType<typeof importPatcher>>['default'] | undefined;
+export async function loadBootPatcher(): Promise<void> {
+  bootPatcher = (await importPatcher()).default;
+}
 export function importLiveSyncBar() {
   return import('../components/LiveSyncBar.svelte');
 }

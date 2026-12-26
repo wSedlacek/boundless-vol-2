@@ -12,6 +12,7 @@
   icon-sets: from-json(lucide, 'node_modules/@iconify-json/lucide/icons.json');
 }
 @plugin "../../tailwind/guide.ts";
+@plugin "../../tailwind/views/patcher.ts";
 @source "../../index.html";
 @source "../components";
 @source "../lib/guide-skeletons.ts";

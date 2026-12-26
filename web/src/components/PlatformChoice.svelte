@@ -17,7 +17,7 @@
   const nds = $derived(value === 'nds-rom');
 </script>
 
-<RadioGroup.Item {value} class={['pform-choice', { active: selected === value }]} {disabled}>
+<RadioGroup.Item {value} data-patch-control={value} class={['pform-choice', { active: selected === value }]} {disabled}>
   <div class="flex items-center justify-between gap-1.5 min-w-0">
     <span class="pform-ch-title">{nds ? 'DS ROM' : 'New 3DS'}</span>
     <span class={['pform-pill', nds ? 'is-nds' : 'is-cia']}>{nds ? '.NDS' : '.CIA'}</span>

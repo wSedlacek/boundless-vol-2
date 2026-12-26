@@ -162,30 +162,40 @@ const splitHeader: Plugin = {
 
 // Each stage replaces the header node, so the per-element observer cannot
 // compare them. Hold scripts until each loading state has actually rendered.
+// The static patcher must be the finished page, not a heading waiting for the rest.
 async function auditPatcherBoot(page: Page): Promise<void> {
   const boot = Promise.withResolvers<void>();
-  const skeleton = Promise.withResolvers<void>();
   const scripts = '**/*.js';
   await page.route(scripts, async (route) => {
-    await (route.request().url().includes('/PatcherView-') ? skeleton : boot).promise;
+    await boot.promise;
     await route.fallback();
   });
-  const bounds = async (parent: string) =>
-    page.locator(parent + ' .patch-top-hdr:visible').evaluate(async (header) => {
+  const painted = async (parent: string) => {
+    await page.locator(parent + ' .patch-top-hdr:visible').waitFor();
+    return page.evaluate(async (selector) => {
       await document.fonts.ready;
-      const { x, y, width, height } = header.getBoundingClientRect();
-      return { x, y, width, height };
-    });
+      const roots = [selector, '.mob-bnav', '.tb-mob-ch-btn', '#tb-menu-btn'];
+      return [...document.querySelectorAll<HTMLElement>(roots.map((root) => `${root}, ${root} *`).join())].flatMap(
+        (el) => {
+          if (!el.checkVisibility()) {
+            return [];
+          }
+          const { x, y, width, height } = el.getBoundingClientRect();
+          const { color, backgroundColor, opacity } = getComputedStyle(el);
+          const text = el.childElementCount ? '' : (el.textContent?.trim() ?? '');
+          return [[el.localName, text, x, y, width, height, color, backgroundColor, opacity].join(' ')];
+        },
+      );
+    }, parent);
+  };
   try {
     await page.goto('/patcher', { waitUntil: 'commit' });
-    const initial = await bounds('.patch-boot');
+    const initial = await painted('.patch-boot .patch-wrap');
     boot.resolve();
-    assert.deepEqual(await bounds('.patch-skel'), initial);
-    skeleton.resolve();
-    assert.deepEqual(await bounds('#vol-patcher'), initial);
+    assert.deepEqual(await painted('#vol-patcher'), initial);
+    await page.waitForFunction(() => 'setGuideView' in window);
   } finally {
     boot.resolve();
-    skeleton.resolve();
     await page.unroute(scripts);
   }
 }

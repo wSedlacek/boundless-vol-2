@@ -47,6 +47,10 @@ if (template) {
   try {
     const cover = template.content.querySelector<HTMLTemplateElement>('#boot-cover-' + ds['edition']);
     cover?.replaceWith(cover.content);
+    if (ds['view'] === 'patcher') {
+      const patcher = template.content.querySelector<HTMLTemplateElement>('#boot-patcher');
+      patcher?.replaceWith(patcher.content);
+    }
     selectEdition(template.content);
     selectDifficulty(template.content);
   } finally {

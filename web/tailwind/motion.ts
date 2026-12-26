@@ -244,7 +244,7 @@ export const motion = [
 
       //  -  -  Confirm / active accents  -  -
       [
-        '.badge-obtain-bar.is-earned .bo-art-slot, .pform-choice.active .pform-pill, .qx-nav .active > .ui-ic, .qx-nav .active > .tb-ico-svg, .tb-link.active .tb-ico-svg',
+        '.badge-obtain-bar.is-earned .bo-art-slot, [data-chosen] .pform-choice.active .pform-pill, .qx-nav .active > .ui-ic, .qx-nav .active > .tb-ico-svg, .tb-link.active .tb-ico-svg',
         '[animation:guide-confirm_220ms_ease-out]',
       ],
       ['.j-step.cleared .j-dot', '[animation:guide-glow_480ms_ease-out]'],

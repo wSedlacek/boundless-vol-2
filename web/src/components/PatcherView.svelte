@@ -1,5 +1,4 @@
 <script lang="ts">
-  import '../styles/views/patcher.css';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import RawPatchDownload from './RawPatchDownload.svelte';
@@ -9,7 +8,6 @@
   import EffectTask from './EffectTask.svelte';
   import { Effect } from 'effect';
   import { untrack } from 'svelte';
-  import { MediaQuery } from 'svelte/reactivity';
   import { optional } from '$lib/tasks';
   import { Progress } from '$lib/components/ui/progress';
   import { Alert } from '$lib/components/ui/alert';
@@ -27,6 +25,7 @@
   } from '../lib/patcher-types';
   import {
     applyPatchInWorker,
+    builtManifest,
     cleanupStaleOpfsTempFiles,
     formatBytes,
     inspectFileInWorker,
@@ -60,6 +59,7 @@
     readonly id: string;
     readonly num: string;
     readonly label: string;
+    readonly short: string;
     readonly state: 'pending' | 'active' | 'done';
   }
 
@@ -86,8 +86,8 @@
   let activeJob: ApplyPatchJob | null = null;
 
   const MANIFEST_TTL_MS = 5 * 60_000;
-  let manifest = $state.raw<PatchManifest | null>(null);
-  let manifestPending = $state(true);
+  let manifest = $state.raw<PatchManifest | null>(builtManifest);
+  let manifestPending = $state(!builtManifest);
   let manifestError = $state(false);
   let manifestRetrySeq = $state(0);
   let manifestFetchedAt = 0;
@@ -333,25 +333,26 @@
       );
   }
 
-  const compactStepper = new MediaQuery('(max-width: 640px)');
-
   const patcherSteps = $derived<ReadonlyArray<PipelineStep>>([
     {
       id: 'configure',
       num: '01',
-      label: compactStepper.current ? 'Configure' : 'Configure Build',
+      label: 'Configure Build',
+      short: 'Configure',
       state: targetReady ? 'done' : 'active',
     },
     {
       id: 'inputs',
       num: '02',
-      label: compactStepper.current ? 'Files' : 'Supply Files',
+      label: 'Supply Files',
+      short: 'Files',
       state: inputsReady ? 'done' : targetReady ? 'active' : 'pending',
     },
     {
       id: 'build',
       num: '03',
-      label: compactStepper.current ? 'Build' : 'Build & Save',
+      label: 'Build & Save',
+      short: 'Build',
       state: patchResult ? 'done' : canStartPatch || patching ? 'active' : 'pending',
     },
   ]);
@@ -646,7 +647,12 @@
   <EffectTask task={manifestTask} />
 {/if}
 
-<section id="vol-patcher" class="patch-wrap" aria-label="Client-Side ROM &amp; 3DS CIA Patcher">
+<section
+  id="vol-patcher"
+  class="patch-wrap"
+  data-chosen={chosenPlatform ?? undefined}
+  aria-label="Client-Side ROM &amp; 3DS CIA Patcher"
+>
   <PatcherHeader />
 
   <!-- Flush 3-Column Swiss Hairline Pipeline Stepper -->
@@ -661,7 +667,8 @@
           {:else}
             <span class="patch-step-num" aria-hidden="true">{step.num}</span>
           {/if}
-          <span class="patch-step-lbl">{step.label}</span>
+          <span class="patch-step-lbl max-sm:hidden">{step.label}</span>
+          <span class="patch-step-lbl sm:hidden">{step.short}</span>
         </li>
       {/each}
     </ol>
@@ -703,7 +710,7 @@
           </span>
         </div>
 
-        {#if manifestError}
+        {#if manifestError && !manifest}
           <div class="px-4 pt-3">
             <Alert role="alert" class="flex items-center justify-between gap-3 py-2 px-3 rounded-[6px]">
               <span class="text-xs">Could not load the release list.</span>
@@ -728,6 +735,7 @@
             {#each [1, 2] as choice (choice)}
               <RadioGroup.Item
                 value={String(choice)}
+                data-patch-control={`vol-${choice}`}
                 disabled={patching ||
                   !manifestLoaded ||
                   !manifest?.releases.some(

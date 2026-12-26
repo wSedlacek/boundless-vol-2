@@ -9,7 +9,7 @@ import { enhancedImages } from '@sveltejs/enhanced-img';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { router } from 'sv-router/vite-plugin';
 import { inlineBootScript } from './boot-scripts';
-import { guideDefinesPlugin } from './guide-defines';
+import { guideDefinesPlugin, patchManifestDefine } from './guide-defines';
 import { copyChanged, syncPublic } from './public-assets';
 import { stampBuiltServiceWorker } from './sw-stamp';
 import { buildUnifiedChapterCardHtml } from './src/lib/guide/editorial-chapters';
@@ -106,6 +106,7 @@ function inlineBootShellPlugin(): Plugin {
       // Builds can run alongside HMR. Keep Vite's optimizer cache worktree-local
       // so web/node_modules can be symlinked read-only from the global Bun store.
       cacheDir: '.vite/boot-shell',
+      define: patchManifestDefine(),
       resolve: {
         alias: {
           $lib: path.resolve(__dirname, 'src/lib'),
@@ -144,14 +145,14 @@ function inlineBootShellPlugin(): Plugin {
       }
 
       const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-      const { vol2, vol3, actOneArt, selectorHtml, mobileNavHtml, introBody, patcherHeaderHtml, footerHtml } =
+      const { vol2, vol3, actOneArt, selectorHtml, mobileNavHtml, introBody, patcherHtml, footerHtml } =
         await renderSvelteBootShell();
       const [head, header, page] = await Promise.all([
         inlineBootScript('head'),
         inlineBootScript('header'),
         inlineBootScript('page'),
       ]);
-      const shell = `<div id="ssr-shell"><template id="boot-header-vol2">${vol2.header}</template><template id="boot-header-vol3">${vol3.header}</template><template id="boot-mobile-nav">${mobileNavHtml}</template>${header}<template id="boot-page"><div class="page-shell"><div class="patch-wrap patch-boot">${patcherHeaderHtml}</div><div id="view-guide"><template id="boot-cover-vol2">${vol2.cover}</template><template id="boot-cover-vol3">${vol3.cover}</template>${selectorHtml}<div class="guide-intro">${introBody}</div></div>${syncShell}${footerHtml}</div></template>${page}</div>`;
+      const shell = `<div id="ssr-shell"><template id="boot-header-vol2">${vol2.header}</template><template id="boot-header-vol3">${vol3.header}</template><template id="boot-mobile-nav">${mobileNavHtml}</template>${header}<template id="boot-page"><div class="page-shell"><template id="boot-patcher"><div class="patch-boot">${patcherHtml}</div></template><div id="view-guide"><template id="boot-cover-vol2">${vol2.cover}</template><template id="boot-cover-vol3">${vol3.cover}</template>${selectorHtml}<div class="guide-intro">${introBody}</div></div>${syncShell}${footerHtml}</div></template>${page}</div>`;
 
       // Only the requested chapter enters the DOM. Build the exact same unified
       // Obsidian V2 chapter card used on live mount so SSR reveal has 0.00px delta.

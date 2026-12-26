@@ -14,6 +14,12 @@ import type {
   WorkerReq,
 } from './patcher-types';
 
+declare const __PATCH_MANIFEST__: PatchManifest | null | undefined;
+
+/** The release list as of this build. The patcher starts with it, then checks for a newer one. */
+// oxlint-disable-next-line unicorn/no-typeof-undefined -- Tests run without build-time defines.
+export const builtManifest = typeof __PATCH_MANIFEST__ === 'undefined' ? null : __PATCH_MANIFEST__;
+
 let _worker: Worker | null = null;
 let _reqId = 1;
 

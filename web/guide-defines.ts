@@ -117,6 +117,14 @@ function guideOrder(read: JsonReader) {
   return { folios, trainers: collectTrainerGuideOrder(sections, trainers, meta.trTidToKey || {}) };
 }
 
+// The release list ships in the patcher bundle, so its first paint needs no request.
+export function patchManifestDefine(): Record<'__PATCH_MANIFEST__', string> {
+  const file = path.resolve(import.meta.dirname, 'public/patcher/manifest.json');
+  return {
+    __PATCH_MANIFEST__: fs.existsSync(file) ? JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8'))) : 'null',
+  };
+}
+
 // Compute guide build-time defines lazily during dev/build only, avoiding ~57 MB of
 // synchronous disk reads on every `vp lint`, `vp fmt`, or `vp test` invocation.
 export function guideDefinesPlugin(): Plugin {
@@ -138,6 +146,7 @@ export function guideDefinesPlugin(): Plugin {
       const order = guideOrder(readJson);
       return {
         define: {
+          ...patchManifestDefine(),
           __GUIDE_MAPS__: JSON.stringify(guideArt.maps),
           __GUIDE_ORDER__: JSON.stringify(guideArt.order),
           __GUIDE_SPRITES__: JSON.stringify(guideArt.sprites),

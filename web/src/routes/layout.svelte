@@ -4,6 +4,7 @@
   import {
     importLiveSyncBar,
     importProfile,
+    bootPatcher,
     importPatcher,
     importMethodology,
     importCredits,
@@ -61,7 +62,7 @@
     onError: () => handleProfileFailure(),
   });
   const liveBar = new LazyView(importLiveSyncBar, { isActive: () => !appState.profileLoaded });
-  const patcher = new LazyView(importPatcher, { isActive: isActive('patcher') });
+  const patcher = new LazyView(importPatcher, { isActive: isActive('patcher'), ready: bootPatcher });
   const methodology = new LazyView(importMethodology, { isActive: isActive('methodology') });
   const credits = new LazyView(importCredits, { isActive: isActive('credits') });
   const features = new LazyView(importFeatures, { isActive: isActive('features') });
