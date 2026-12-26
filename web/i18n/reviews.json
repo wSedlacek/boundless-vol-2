@@ -7311,6 +7311,32 @@
       "targetHash": "a7118fc01dc6f271e165f978a854f2e7fc9ab24f719dcc3c6e711ac71d076eef"
     }
   },
+  "text/19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27": {
+    "es": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+      "status": "approved",
+      "targetHash": "bb9dbb406dcbd5248babc609bb3d021d384398f83dbdb8d53c9b0e32c2aad915"
+    },
+    "fr": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+      "status": "approved",
+      "targetHash": "46ad3916f6a0979841df9c4ba6f5310d34434d95024912df97b2eba644d0a60d"
+    },
+    "it": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+      "status": "approved",
+      "targetHash": "18c9d912a21072ddff188e816624629685101130d7b2abd498114a8a45236727"
+    },
+    "ja": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "19766ed6ccb2f4a32778eed80d1928d2c87a18d7c275ccb163ec6709d3eb2e27",
+      "status": "approved",
+      "targetHash": "bca84ea5c65fee0eccd1f23a972b95cce908f83977c65b4e8b32ca72a772a9a5"
+    }
+  },
   "text/1990df2a6415a84a4768522ec66043368a54e5ed676a2973b7c16d820e7fb2ee": {
     "es": {
       "reviewer": "Antigravity",
@@ -11855,6 +11881,32 @@
       "targetHash": "3012efdaef12dfc3e9b58cad57df17f8dccb0447023c83f53b1455b89d3937e4"
     }
   },
+  "text/3043c013a61f89c0e5fb1fa1c0fabad3467e065a1cd69684eaeb491c103a0100": {
+    "es": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "3043c013a61f89c0e5fb1fa1c0fabad3467e065a1cd69684eaeb491c103a0100",
+      "status": "approved",
+      "targetHash": "fe2a5d1bd256cd96952cc18ff7c44be6a00812ad081c18f17bcda29a014119cb"
+    },
+    "fr": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "3043c013a61f89c0e5fb1fa1c0fabad3467e065a1cd69684eaeb491c103a0100",
+      "status": "approved",
+      "targetHash": "0565758f215bff8dfedec1957ae5aad8c5f9022e9d34a97f74c747e84628f095"
+    },
+    "it": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "3043c013a61f89c0e5fb1fa1c0fabad3467e065a1cd69684eaeb491c103a0100",
+      "status": "approved",
+      "targetHash": "2e40677af129f00e20e92ed42f0a2e6b92c208122d99fedbd91b70d77af3221a"
+    },
+    "ja": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "3043c013a61f89c0e5fb1fa1c0fabad3467e065a1cd69684eaeb491c103a0100",
+      "status": "approved",
+      "targetHash": "9d9cf4192f5ec1e306d20ea128a9d40adc7111717e3c9d772fca93d9f5eb0d35"
+    }
+  },
   "text/305c22be09ba0253dd10f7c2da5c6e588972c9dcad6d19c92d1c759716209cfd": {
     "es": {
       "reviewer": "antigravity",
@@ -15405,6 +15457,32 @@
       "sourceHash": "4188e3f182ccf67667a77416e4e10aa9b4045827771a955e074bb6da4a54a42d",
       "status": "approved",
       "targetHash": "ac97ee88f82f6c2445461c1ba932470637c14e31c3aa42661214fe775af6ea73"
+    }
+  },
+  "text/41938a6adf5f1c4419b745de2de8a96d5d9bf08a86889fc73879887fd7bdacc4": {
+    "es": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "41938a6adf5f1c4419b745de2de8a96d5d9bf08a86889fc73879887fd7bdacc4",
+      "status": "approved",
+      "targetHash": "923cbcaaf35d9992ae153071a0befcf42ddf23f3bf8c7a7c41375e97b3c5f04c"
+    },
+    "fr": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "41938a6adf5f1c4419b745de2de8a96d5d9bf08a86889fc73879887fd7bdacc4",
+      "status": "approved",
+      "targetHash": "4805052a01ca6f06736e03eba1067b639741aad2a0fc0c85d4e9d2eee0631ed9"
+    },
+    "it": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "41938a6adf5f1c4419b745de2de8a96d5d9bf08a86889fc73879887fd7bdacc4",
+      "status": "approved",
+      "targetHash": "b2b68b48c6ce90b3f5f099052293474d3f1fca46884bc01cd626c9dd6c286199"
+    },
+    "ja": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "41938a6adf5f1c4419b745de2de8a96d5d9bf08a86889fc73879887fd7bdacc4",
+      "status": "approved",
+      "targetHash": "de52cc416af2f29c122a8f43575e4652dc9d9d91cace377b02dd86c086b75c5c"
     }
   },
   "text/41a63ff6eaeaa8c67a1bac018ae4d24651f82c88e240a20e7d433b243680a3d1": {
@@ -42139,6 +42217,32 @@
       "sourceHash": "bc722ae75d14b7eb722cffe512f15037a23e8da65fef179fd8b50569ced1ecb8",
       "status": "approved",
       "targetHash": "bc722ae75d14b7eb722cffe512f15037a23e8da65fef179fd8b50569ced1ecb8"
+    }
+  },
+  "text/bca8e8b76009cb25ec7c2e3391fe3a3313d582de7a443f3d5504c464cc4daab0": {
+    "es": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "bca8e8b76009cb25ec7c2e3391fe3a3313d582de7a443f3d5504c464cc4daab0",
+      "status": "approved",
+      "targetHash": "dfc427ac998e7b70ac2488c5d6a26a6d6b0fb9ea34313c08a01efb7a2844213e"
+    },
+    "fr": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "bca8e8b76009cb25ec7c2e3391fe3a3313d582de7a443f3d5504c464cc4daab0",
+      "status": "approved",
+      "targetHash": "6f54a4ff4742bafc97416df9963d2dd641e4937a3e0e159f1d1314ab0ad5b574"
+    },
+    "it": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "bca8e8b76009cb25ec7c2e3391fe3a3313d582de7a443f3d5504c464cc4daab0",
+      "status": "approved",
+      "targetHash": "7a5e4ca26b09e51c736bba59b94132e12736ff6e8b3adf615515b3b8d88b80ea"
+    },
+    "ja": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "bca8e8b76009cb25ec7c2e3391fe3a3313d582de7a443f3d5504c464cc4daab0",
+      "status": "approved",
+      "targetHash": "90eb260771a6715380616e6505510c5089378901437c57026871cbb9f5d2d927"
     }
   },
   "text/bd02faf9cd6e1872d27e33365ae1c2d7d2a9e2a1771cdfd68117aaf04f12c071": {
