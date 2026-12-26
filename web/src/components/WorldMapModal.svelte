@@ -444,18 +444,14 @@
 
   // Intrinsic pixel sizes from world_map.json  -  reserved while loading so the canvas
   // never jumps from a full-pane spinner into the fitted aspect-ratio frame.
-  const REGION_FRAME = {
-    unova: { width: 1000, height: 656 },
-    johto: { width: 1000, height: 667 },
-  } as const;
-  // Every region shares the tallest map's stage, so switching never moves the drawer.
-  const STAGE_AR = Math.min(...Object.values(REGION_FRAME).map(({ width, height }) => width / height));
+  const REGION_FRAME = { width: 1000, height: 656 } as const;
+  const STAGE_AR = REGION_FRAME.width / REGION_FRAME.height;
 
   const artKey = $derived(bw1 ? 'bw1' : region);
   const firstAct = $derived(region === 'unova' && appState.edition === 'vol3' ? actOneMapLinks(bw1) : null);
   const areas = $derived(bw1 ? actOneAreas() : null);
   let regData = $derived(areas && firstAct ? actOneRegion(firstAct, areas) : (dataset?.regions[region] ?? null));
-  let frameSize = $derived(regData ?? REGION_FRAME[region]);
+  let frameSize = $derived(regData ?? REGION_FRAME);
   let frameAr = $derived(frameSize.width / frameSize.height);
 
   // Static & legendary encounters per location (from the Pokédex's "⭐ …  -  Static" entries)
@@ -679,7 +675,7 @@
 
   // Marker pixels: only the fill changes, the orange ring stays (as in the ROM sprites)
   const MARKER_RECOLOR: Record<string, [number, number, number]> = {
-    '90,90,90': SEL_RED, // Act 1 town fill
+    '90,90,90': SEL_RED, // Johto and Act 1 town fill
     '33,132,165': SEL_RED, // Town / small-ring teal fill
     '148,148,90': SEL_RED_LIGHT, // Town fill corner pixels
     '0,132,66': SEL_RED, // Landmark square fill
@@ -706,8 +702,6 @@
     h: number;
     ids: Array<string>;
     parts: Array<TownMapPart>;
-    /** Per-map selected-state colors (Johto uses HG/SS yellow pieces); falls back to Unova's */
-    recolor?: { marker?: Record<string, [number, number, number]>; route?: Record<string, [number, number, number]> };
     feat: Uint16Array;
     hit: Uint16Array;
   }
@@ -751,7 +745,6 @@
                 h: d.h,
                 ids: d.ids,
                 parts: d.parts || [],
-                ...(d.recolor ? { recolor: d.recolor } : null),
                 feat: unRle(d.feat, d.w * d.h),
                 hit: unRle(d.hit, d.w * d.h),
               }
@@ -830,8 +823,6 @@
     const out = new ImageData(px.width, px.height);
     const src = px.data;
     const dst = out.data;
-    const markerMap = h.recolor?.marker ?? MARKER_RECOLOR;
-    const routeMap = h.recolor?.route ?? ROUTE_RECOLOR;
     let any = false;
 
     for (let i = 0; i < h.feat.length; i++) {
@@ -843,7 +834,7 @@
 
       const o = i * 4;
       const key = `${src[o]},${src[o + 1]},${src[o + 2]}`;
-      const rgb = ((v - 1) & 1 ? markerMap : routeMap)[key];
+      const rgb = ((v - 1) & 1 ? MARKER_RECOLOR : ROUTE_RECOLOR)[key];
 
       if (!rgb) {
         continue;
@@ -1441,8 +1432,8 @@
     />
   {:else}
     <enhanced:img
-      src="../generated/maps/johto_town_map.png?w=240&format=webp;png&lossless=true"
-      sizes="240px"
+      src="../generated/maps/johto_town_map.png?w=256&format=webp;png&lossless=true"
+      sizes="256px"
       class={classes}
       alt=""
       aria-hidden="true"
@@ -1884,13 +1875,15 @@
         class="wm-stage-foot relative z-1 flex items-center justify-between gap-2.5 shrink-0 h-8 box-border py-0 px-3.5 text-xs whitespace-nowrap bg-muted border-t border-border text-muted-foreground"
       >
         <div class="wm-legend-dots">
-          {#if region === 'johto'}
-            <span><i class="wm-dot wm-dot-sq bg-[#ff5262]! shadow-[0_0_0_1px_#525252]!"></i>Town</span>
-            <span><i class="wm-dot wm-dot-sq bg-[#73cd94]! shadow-[0_0_0_1px_#525252]!"></i>Landmark</span>
-          {:else}
-            <span><i class="wm-dot bg-[#2a8fb0]! shadow-[0_0_0_2px_#ffbd31]!"></i>Town</span>
-            <span><i class="wm-dot wm-dot-sq bg-[#008442]! shadow-[0_0_0_1px_#94c621]!"></i>Landmark</span>
-          {/if}
+          <span>
+            <i
+              class={[
+                'wm-dot shadow-[0_0_0_2px_#ffbd31]!',
+                region === 'johto' || bw1 ? 'bg-[#5a5a5a]!' : 'bg-[#2a8fb0]!',
+              ]}
+            ></i>Town
+          </span>
+          <span><i class="wm-dot wm-dot-sq bg-[#008442]! shadow-[0_0_0_1px_#94c621]!"></i>Landmark</span>
           {#if liveTarget}
             <span class="wm-legend-you">
               <i

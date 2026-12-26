@@ -23,6 +23,7 @@ if str(REPO) not in sys.path:
 import ndspy.codeCompression
 import ndspy.narc
 import ndspy.rom
+from tools.guide.build_johto_town_map import export_johto, pin_region
 from tools.species_ids import SpeciesIds
 from tools.vol2.vol2_lib import BB2Lookup, decode_gen5_text, norm_key
 
@@ -301,7 +302,6 @@ UNOVA_EDGES = [
 ]
 
 JOHTO_NODES = [
-    # Johto has no Black 2 town map; final pins come from build_johto_town_map.JOHTO_PINS (HG/SS Pokégear map).
     _node("new-bark", "New Bark Town", 88, 62, "city", [1028], ["New Bark"]),
     _node("j-r29", "Route 29", 78, 62, "route", [1027], ["Route 29"]),
     _node("cherrygrove", "Cherrygrove City", 68, 64, "city", [1031], ["Cherrygrove"]),
@@ -1259,14 +1259,6 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
 
     unova_nodes = enrich_nodes(UNOVA_NODES, "unova")
     johto_nodes = enrich_nodes(JOHTO_NODES, "johto")
-    # Johto sits on the HG/SS Pokégear map (240×160) — pins live with its builder
-    from tools.guide.build_johto_town_map import JOHTO_PINS, W as JOHTO_W, H as JOHTO_H
-    johto_h = round(1000 * JOHTO_H / JOHTO_W)
-    for n in johto_nodes:
-        if n["id"] in JOHTO_PINS:
-            jx, jy = JOHTO_PINS[n["id"]]
-            n["x"] = round((jx + 0.5) / JOHTO_W * 1000)
-            n["y"] = round((jy + 0.5) / JOHTO_H * johto_h)
     unova_ids = {n["id"] for n in unova_nodes}
     johto_ids = {n["id"] for n in johto_nodes}
 
@@ -1290,7 +1282,7 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
     if len(johto_edges) < 25:
         johto_edges = [list(e) for e in JOHTO_EDGES]
 
-    return {
+    world = {
         "schema": 2,
         "regions": {
             "unova": {
@@ -1308,9 +1300,6 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             },
             "johto": {
                 "name": "Johto",
-                "width": 1000,
-                "height": johto_h,
-                # HG/SS Pokégear Johto map (tools/guide/build_johto_town_map.py renders it from pret/pokeheartgold)
                 "bg": "extras/johto_town_map.png",
                 "overlay": "extras/johto_town_map_overlay.png",
                 "hit": "extras/johto_town_map_hit.json",
@@ -1319,6 +1308,8 @@ def build_world_map_json(pf_data: dict, core: dict) -> dict:
             },
         },
     }
+    pin_region(world["regions"]["johto"])
+    return world
 
 
 # Exact split-route crop rectangles matching tools/guide/build_full_guide.py so
@@ -1513,6 +1504,7 @@ def main() -> None:
     print(f"Wrote wild_held.json ({len(wild_held['byPidx'])} mons with wild held items, {len(wild_held['evoItems'])} evo items)")
 
     world_map = build_world_map_json(pf_data, core)
+    export_johto(rom, out_dir, world_map["regions"]["johto"])
     (out_dir / "world_map.json").write_text(json.dumps(world_map, separators=(",", ":")), encoding="utf-8")
     # Content-hash the map asset URLs so browsers / the service worker never mix stale art with new pins
     from tools.guide.build_town_map_hit import stamp_world_map

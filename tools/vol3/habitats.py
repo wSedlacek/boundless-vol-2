@@ -139,3 +139,69 @@ def compile_habitats(files, future, past, encounters, zone_struct, compile_past)
     if any(not 1 <= count(f) <= 30 for f in files[64:]):
         raise ValueError('Habitat page outside native species limits')
     return result
+
+
+def habitat_maps(graphics: list[bytes], places: list[bytes], pad: bytes, slots: int) -> None:
+    """Convert the dual-region bitmap to sub-engine text layers for the upper Habitat List."""
+    from tools.vol3.vol3_layout import VOL3_BW1_TOWNMAP_GRA_BASE, VOL3_HABITAT_MAP_BASE, VOL3_JOHTO_PLACES
+
+    if len(graphics) != VOL3_HABITAT_MAP_BASE or len(places) != VOL3_JOHTO_PLACES:
+        raise ValueError("Unexpected habitat map archive layout")
+    chars, bitmap, screen = graphics[22:25]
+    if len(bitmap) != 512 + 512 * 256 or len(screen) != 8192:
+        raise ValueError("Expected Boundless's 512×256 Town Map")
+
+    # DS 512-wide text maps store two 32×32 screen blocks. The viewport starts at
+    # column 0, with four additional columns on each side (60..63 and 32..35).
+    def wide_screen(center: bytes, west: bool) -> bytes:
+        tiles = list(struct.unpack("<1024H", center)) + [0] * 1024
+        for y in range(21):
+            row = 32 * y
+            for x in range(4):
+                tiles[1024 + row + x] = tiles[row + 31 - x] ^ 0x400
+                tiles[1024 + row + 31 - x] = 672 + y * 4 + 3 - x if west else tiles[row + x] ^ 0x400
+        return struct.pack("<2048H", *tiles)
+
+    terrain = bytearray()
+    for first, last in ((32, 64), (28, 32)):
+        for y in range(21):
+            for x in range(first, last):
+                for line in range(8):
+                    start = 512 + (y * 8 + line) * 512 + x * 8
+                    terrain.extend(bitmap[start:start + 8])
+    # Compact the extended map's tiles into BG7's 16 KiB, preserving both flip bits.
+    overlay = bytearray(2048)
+    used = {0: 0}
+    for y in range(21):
+        for x in range(32):
+            entry, = struct.unpack_from("<H", screen, 2 * (64 * y + 32 + x))
+            tile = used.setdefault(entry & 1023, len(used))
+            struct.pack_into("<H", overlay, 2 * (32 * y + x), (entry & 0xfc00) | tile)
+    if len(used) > 256 or len(terrain) > 0xC000:
+        raise ValueError("Johto habitat tiles exceed sub BG VRAM")
+    start = chars.index(b"RAHC") + 32
+    trails = b"".join(chars[start + i * 64:start + (i + 1) * 64] for i in used)
+    if len(trails) != len(used) * 64:
+        raise ValueError("Truncated Johto route tile data")
+    center = struct.pack("<672H", *range(672)).ljust(2048, b"\0")
+    past = graphics[VOL3_BW1_TOWNMAP_GRA_BASE + 16]
+    graphics.extend([wide_screen(past[past.index(b"NRCS") + 20:], False),
+                     wide_screen(center, True), bytes(terrain), bytes(overlay), trails, bitmap[:512]])
+
+    # TownMapData scans 85 records. Localize the Johto suffix and leave unused slots inert.
+    rows = []
+    for record in struct.iter_unpack("<27H", places[1]):
+        if record[2] < 256:
+            continue
+        row = list(record)
+        row[2] -= 256
+        row[25] -= 256
+        rows.append(struct.pack("<27H", *row))
+    # National Park, Whirl Islands and Union Cave have no matching place ID in the dual-region table.
+    for zone, x, y in ((1129, 92, 89), (1249, 56, 119), (1113, 119, 139)):
+        row = list(struct.unpack("<27H", pad))
+        row[0], row[2], row[3], row[25], row[26] = zone, x, y, x, y
+        rows.append(struct.pack("<27H", *row))
+    if not 3 < len(rows) <= slots:
+        raise ValueError("Unexpected Johto habitat place count")
+    places.append(b"".join(rows) + pad * (slots - len(rows)))

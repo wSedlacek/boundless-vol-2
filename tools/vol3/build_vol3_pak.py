@@ -623,6 +623,8 @@ def import_bw1_town_map(bw1_gra: list[bytes], bw1_data: bytes, v2_gra: list[byte
                       0xFFFF, 0xFFFF, 0xFFFF, *([0xFFFF] * 6), 0, 1023, 1023)
     v2_gra += bw1_gra
     v2_data.append(bw1_data + pad * (TOWNMAP_PLACE_SLOTS - VOL3_BW1_TOWNMAP_PLACE_COUNT))
+    from tools.vol3.habitats import habitat_maps
+    habitat_maps(v2_gra, v2_data, pad, TOWNMAP_PLACE_SLOTS)
     return {"art_files": len(bw1_gra), "places": VOL3_BW1_TOWNMAP_PLACE_COUNT}
 
 

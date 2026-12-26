@@ -80,6 +80,8 @@ static inline uint16_t vol3_bw1_global_entry(uint16_t start, uint16_t scriptId)
 #define VOL3_BW1_TOWNMAP_GRA_COUNT  21u
 #define VOL3_BW1_TOWNMAP_DATA_FILE  2u
 #define VOL3_BW1_TOWNMAP_PLACE_COUNT 61u
+#define VOL3_HABITAT_MAP_BASE 46u
+#define VOL3_JOHTO_PLACES 3u
 #define VOL3_BW1_AREA_FILE_BASE     1247u
 #define VOL3_BW1_WORK_BADGE_DATE    0x41E8u /* 8 works: packed (year << 9 | month << 5 | day) per Act I badge */
 #define VOL3_BW1_WORK_IDEOLOGY      0x41F0u /* Act I Truth(1)/Ideals(2)/Negated(3) choice */

@@ -36,8 +36,8 @@
         href={chapterPath(step.sec, appState.edition)}
         data-guide-page={step.sec}
         data-pin={step.sec}
-        style:left={(point[0] * 100) / (johto ? 240 : 256) + '%'}
-        style:top={(point[1] * 100) / (johto ? 160 : 168) + '%'}
+        style:left={(point[0] * 100) / 256 + '%'}
+        style:top={(point[1] * 100) / 168 + '%'}
         style:--pin-c={step.color || 'var(--tone)'}
         aria-label={step.title || step.tip}
         title={step.title || step.tip}

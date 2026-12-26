@@ -11,6 +11,7 @@ const {
 } = extra('world_map') as WorldMapDataset;
 const grid = extra('johto_town_map_hit') as {
   w: number;
+  h: number;
   hit: number[];
   parts: { n: number }[];
   ids: string[];
@@ -22,28 +23,39 @@ for (let i = 0; i < grid.hit.length; i += 2) {
   }
 }
 
+test('every Johto pin selects its own entry on the native Boundless map', () => {
+  expect([grid.w, grid.h]).toEqual([256, 168]);
+  expect(pixels).toHaveLength(grid.w * grid.h);
+  for (const node of johto.nodes) {
+    const x = Math.floor((node.x * grid.w) / johto.width);
+    const y = Math.floor((node.y * grid.h) / johto.height);
+    const part = grid.parts[(pixels[y * grid.w + x] ?? 0) - 1];
+    expect(grid.ids[part?.n ?? -1]).toBe(node.id);
+  }
+});
+
 test('Johto landmark pixels and the roads beside them select distinct guide entries', () => {
   const checks = [
-    [115, 59, 'Mt. Mortar', 'zone-1222', [201, 202, 203]],
-    [108, 59, 'Route 42', 'zone-1050', [163]],
-    [91, 51, 'Burned Tower', 'zone-1092', [171, 172]],
-    [99, 51, 'Bell Tower', 'zone-1207', [188, 189, 190, 191, 192, 193, 194, 195, 196]],
-    [123, 75, 'Sprout Tower', 'zone-1107', [173, 174]],
-    [107, 131, 'Slowpoke Well', 'zone-1123', [179, 180]],
-    [75, 83, 'Olivine Lighthouse', 'zone-1062', []],
-    [171, 51, "Dragon's Den", 'zone-1182', [185]],
-    [139, 83, 'Dark Cave (South)', 'zone-1225', [204]],
-    [155, 99, 'Dark Cave (South)', 'zone-1225', [204]],
-    [163, 67, 'Dark Cave (North)', 'enc-card-205', [205]],
-    [115, 123, 'Union Cave', 'zone-1113', [175, 176, 177]],
-    [91, 131, 'Ilex Forest', 'zone-1120', [178]],
-    [59, 107, 'Whirl Islands', 'zone-1250', [214, 215, 216, 217]],
-    [187, 115, 'Tohjo Falls', 'zone-1218', [187]],
-    [180, 115, 'Route 27', 'zone-1178', [207]],
-    [203, 83, 'Mt. Silver', 'zone-617', [137, 138, 139, 140, 141, 142, 143, 144]],
-    [215, 83, 'Route 28', 'zone-1234', [212]],
-    [227, 67, 'Indigo Plateau', 'zone-1180', []],
-    [227, 79, 'Johto Victory Road', 'zone-1219', [198, 199, 200]],
+    [119, 59, 'Mt. Mortar', 'zone-1222', [201, 202, 203]],
+    [110, 59, 'Route 42', 'zone-1050', [163]],
+    [92, 47, 'Burned Tower', 'zone-1092', [171, 172]],
+    [102, 47, 'Bell Tower', 'zone-1207', [188, 189, 190, 191, 192, 193, 194, 195, 196]],
+    [131, 79, 'Sprout Tower', 'zone-1107', [173, 174]],
+    [110, 149, 'Slowpoke Well', 'zone-1123', [179, 180]],
+    [77, 89, 'Olivine Lighthouse', 'zone-1062', []],
+    [185, 49, "Dragon's Den", 'zone-1182', [185]],
+    [146, 89, 'Dark Cave (South)', 'zone-1225', [204]],
+    [164, 109, 'Dark Cave (South)', 'zone-1225', [204]],
+    [173, 72, 'Dark Cave (North)', 'enc-card-205', [205]],
+    [119, 139, 'Union Cave', 'zone-1113', [175, 176, 177]],
+    [92, 149, 'Ilex Forest', 'zone-1120', [178]],
+    [56, 119, 'Whirl Islands', 'zone-1250', [214, 215, 216, 217]],
+    [200, 129, 'Tohjo Falls', 'zone-1218', [187]],
+    [190, 129, 'Route 27', 'zone-1178', [207]],
+    [217, 89, 'Mt. Silver', 'zone-617', [137, 138, 139, 140, 141, 142, 143, 144]],
+    [231, 89, 'Route 28', 'zone-1234', [212]],
+    [245, 69, 'Indigo Plateau', 'zone-1180', []],
+    [245, 89, 'Johto Victory Road', 'zone-1219', [198, 199, 200]],
   ] as const;
   for (const [x, y, name, anchor, encIds] of checks) {
     const part = grid.parts[(pixels[y * grid.w + x] ?? 0) - 1];
