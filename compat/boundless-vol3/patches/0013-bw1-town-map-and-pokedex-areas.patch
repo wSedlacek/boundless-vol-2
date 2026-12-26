@@ -1,5 +1,5 @@
 diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
-index f86e66441a..2222d329b7 100644
+index 96f9303190..8e4ed69230 100644
 --- a/port/game/src/bb2_pml.c
 +++ b/port/game/src/bb2_pml.c
 @@ -102,6 +102,10 @@ static uint32_t bb2_bw1_remap_file(uint32_t arc_id, uint32_t file_id)

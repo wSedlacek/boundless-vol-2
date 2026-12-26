@@ -448,18 +448,19 @@ index cc4463e2dc..27980b6acb 100644
 +    }
  }
 diff --git a/src/field/effect/effect_encounter_effect.c b/src/field/effect/effect_encounter_effect.c
-index 6c4270041d..ddb918ecc1 100644
+index 6c4270041d..d033d91d16 100644
 --- a/src/field/effect/effect_encounter_effect.c
 +++ b/src/field/effect/effect_encounter_effect.c
-@@ -27,6 +27,7 @@
+@@ -27,6 +27,8 @@
  #include "system/save_data/save_data_box.h"
  #include "system/zone/zone_area_data.h"
  #include "system/zone/zone_data.h"
 +#include "bb2_overworld.h"
++#include "bb2_transitions.h"
  
  #if defined(SDK_PORT_3DS)
  extern void NitroPort_SetFieldEffect(int on);
-@@ -108,6 +109,7 @@ void EncounterEffect_StartEvent(EncounterEffect *encounterEffect, GameEvent *eve
+@@ -108,6 +110,7 @@ void EncounterEffect_StartEvent(EncounterEffect *encounterEffect, GameEvent *eve
  
      gsys = Field_GetGameSystem(field);
  
@@ -467,20 +468,48 @@ index 6c4270041d..ddb918ecc1 100644
      if (effect >= ENCOUNTER_EFFECT_COUNT) {
          effect = 0;
      }
-@@ -187,7 +189,11 @@ void EventBattleCall_DecideEnvWild(s32 species, s32 form, s32 encounterMode, BOO
+@@ -178,8 +181,8 @@ static void EncounterEffect_UnloadAllSubOverlays(EncounterEffect *encounterEffec
+     }
+ }
+ 
+-void EventBattleCall_DecideEnvWild(s32 species, s32 form, s32 encounterMode, BOOL isDouble, Field *field,
+-                                   u32 *encounterEffect, u16 *bgm) {
++static void EventBattleCall_DecideEnvWildCore(s32 species, s32 form, s32 encounterMode, BOOL isDouble, Field *field,
++                                              u32 *encounterEffect, u16 *bgm, BOOL *hasOst) {
+     u16 zoneId = Field_GetPlayerStateZoneID(field);
+     u16 parentZone = GetZoneParentZone(zoneId);
+     u32 tileType;
+@@ -187,7 +190,12 @@ void EventBattleCall_DecideEnvWild(s32 species, s32 form, s32 encounterMode, BOO
      u32 env;
      u16 music;
  
 -    switch (species) {
 +    if (bb2_battle_has_ost_wild_species_table()) {
 +        if (bb2_battle_decide_wild_species_ost(species, form, encounterEffect, bgm)) {
++            *hasOst = TRUE;
 +            return;
 +        }
 +    } else switch (species) {
      case SPECIES_ZOROARK:
          *bgm = SEQ_BGM_VS_TSUYOPOKE;
          *encounterEffect = 0x24;
-@@ -373,7 +379,7 @@ static GameEventReturnCode CountTrainersEvent_Callback(GameEvent *event, u32 *st
+@@ -305,6 +313,15 @@ void EventBattleCall_DecideEnvWild(s32 species, s32 form, s32 encounterMode, BOO
+     }
+ }
+ 
++void EventBattleCall_DecideEnvWild(s32 species, s32 form, s32 encounterMode, BOOL isDouble, Field *field,
++                                   u32 *encounterEffect, u16 *bgm) {
++    BOOL hasOst = FALSE;
++
++    bb2_transition_on_decide_wild_begin(species, form);
++    EventBattleCall_DecideEnvWildCore(species, form, encounterMode, isDouble, field, encounterEffect, bgm, &hasOst);
++    bb2_transition_on_decide_wild_end(encounterEffect, bgm, hasOst != FALSE);
++}
++
+ void EventBattleCall_DecideEnvTrainer(u32 trainerId, Field *field, u32 *encounterEffect, u16 *bgm) {
+     u32 trainerClass = TrainerData_GetParam(trainerId, TRAINER_PARAM_CLASS);
+     u32 bgmGroup = GetTrainerClassBGMGroupId(trainerClass);
+@@ -373,7 +390,7 @@ static GameEventReturnCode CountTrainersEvent_Callback(GameEvent *event, u32 *st
          for (i = 0; i < 2; i++) {
              CountTrainersEvent_ScanBox(count->playerId, gameData, box + i, &count->ids);
              count->box++;
@@ -773,19 +802,94 @@ index 159973758d..036dc7d76c 100644
      switch (style) {
      case BTL_STYLE_DOUBLE:
          if (partnerId) {
+diff --git a/src/field/encounter/encounter_event_encounter_cutin.c b/src/field/encounter/encounter_event_encounter_cutin.c
+index 4cefac88f8..1f60881c59 100644
+--- a/src/field/encounter/encounter_event_encounter_cutin.c
++++ b/src/field/encounter/encounter_event_encounter_cutin.c
+@@ -161,9 +161,19 @@ GameEventReturnCode EventEncounterEffectCutin_Callback(GameEvent *event, u32 *st
+ 
+     switch (*state) {
+     case STEP_START_FLASH:
+-        GFL_FadeSet(FADE_ENGINE_A_WHITE, 0, 0x10, 0);
+-        (*state)++;
+-        // Fall through to check the fade in the same frame.
++        *state = STEP_WAIT_FADE_IN;
++        work->flashes = FLASH_COUNT;
++        if (!GFL_FadeIsRunning()) {
++            next = EventFieldEffect_CreateBattleCutin(gsys, Field_Get3DCi(field), work->selection, work->param);
++            if (next != NULL) {
++                GameEvent_ChainNext(event, next);
++            } else {
++                next = GameEvent_Create(gsys, event, EventEncounterEffectCutinFallback_Callback, 0);
++                GameEvent_ChainNext(event, next);
++            }
++            (*state)++;
++        }
++        break;
+     case STEP_WAIT_FADE_OUT:
+         if (!GFL_FadeIsRunning()) {
+             GFL_FadeSet(FADE_ENGINE_A_WHITE, 0x10, 0, 0);
 diff --git a/src/field/encounter/encounter_field_3d_cutin.c b/src/field/encounter/encounter_field_3d_cutin.c
-index b6e73f5876..f1e5b8906e 100644
+index b6e73f5876..aafe719bab 100644
 --- a/src/field/encounter/encounter_field_3d_cutin.c
 +++ b/src/field/encounter/encounter_field_3d_cutin.c
-@@ -54,6 +54,7 @@ extern void NitroPort_SetFieldEffectHold(int on);
+@@ -6,6 +6,7 @@
+ extern void NitroPort_SetFieldEffect(int on);
+ extern void NitroPort_SetFieldEffectDim(int on);
+ extern void NitroPort_SetFieldEffectHold(int on);
++extern int NitroPort_WideScreenExtra(void);
+ #endif
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+@@ -54,6 +55,8 @@ extern void NitroPort_SetFieldEffectHold(int on);
  #include "system/ui/ui_string_tool.h"
  #include "system/ui/ui_word_set.h"
  #include "text/system/0368.h"
 +#include "bb2_overworld.h"
++#include "bb2_transitions.h"
  
  // The field effects of the 3D scenes of ARCID_FLD3D_CI_FILE (fld3d_ci.c, after the file name that its allocations
  // pass): the Pokemon's sprite of a field move, the battle cut-ins and Alder's flight, with their particles, sounds and
-@@ -401,7 +402,7 @@ void Field3DCutin_Draw(Field3DCutin *ci) {
+@@ -387,13 +390,37 @@ void Field3DCutin_Draw(Field3DCutin *ci) {
+     int first;
+     int count;
+     u8 i;
++    SRTMatrix drawSrt = ci->srt;
+ 
+     GFL_G3DCameraFlush(ci->cameraSelect == 0 ? ci->camera : ci->camera2);
++#if defined(SDK_PORT_3DS)
++    if (ci->cameraSelect != 0) {
++        int wideExtra = NitroPort_WideScreenExtra();
++        u8 wideMode = bb2_transition_widescreen_mode(ci->effectId);
++        if (wideExtra > 0 && wideMode != BB2_TR_WIDE_NONE) {
++            fx32 halfW = bb2_tr_wide_ortho_half_w(wideExtra);
++            G3DCameraProjection wideProj = {
++                G3DCAM_PROJECTION_ORTHO,
++                0x30000, -0x30000, -halfW, halfW,
++                FX32_ONE, FX32_CONST(1024), 0,
++            };
++            GFL_G3DSystemMtxSetProjection(&wideProj);
++            if (wideMode == BB2_TR_WIDE_COVER_X) {
++                drawSrt.scale.x = bb2_tr_wide_cover_scale_x(wideExtra);
++            }
++        }
++    }
++#endif
+     if (ci->scene != -1) {
+         first = GFL_G3DManagerGetSceneFirstActorIdx(ci->mgr, ci->scene);
+         count = GFL_G3DSceneGetNodeActorCount(ci->mgr, ci->scene);
+         for (i = 0; i < count; i++) {
+-            GFL_G3DSystemDrawObj(GFL_G3DManagerGetActor(ci->mgr, first + i), &ci->srt);
++            G3DActor *actor = GFL_G3DManagerGetActor(ci->mgr, first + i);
++            NNSG3dRenderObj *renderObj = GFL_G3DMdlGetEngineModel(GFL_G3DActorGetMdl(actor));
++            if (renderObj != NULL) {
++                bb2_transition_pre_draw_actor(renderObj->resMdl, ci->frame);
++            }
++            GFL_G3DSystemDrawObj(actor, &drawSrt);
+         }
+     }
+ }
+@@ -401,7 +428,7 @@ void Field3DCutin_Draw(Field3DCutin *ci) {
  GameEvent *EventFieldEffect_Create(GameSystem *gsys, Field3DCutin *ci, u8 effectId) {
      GameEvent *event;
  
@@ -794,7 +898,7 @@ index b6e73f5876..f1e5b8906e 100644
          return NULL;
      }
      ci->particleDone = 0;
-@@ -459,7 +460,10 @@ GameEvent *EventFieldEffect_CreateBattleCutin(GameSystem *gsys, Field3DCutin *ci
+@@ -459,7 +486,10 @@ GameEvent *EventFieldEffect_CreateBattleCutin(GameSystem *gsys, Field3DCutin *ci
      u8 header[4];
  
      GFL_OvlLoad(OVERLAY_ID(147));
@@ -806,7 +910,7 @@ index b6e73f5876..f1e5b8906e 100644
      event = EventFieldEffect_Create(gsys, ci, cutin->cutin);
      if (event == NULL) {
          GFL_OvlUnload(OVERLAY_ID(147));
-@@ -468,7 +472,7 @@ GameEvent *EventFieldEffect_CreateBattleCutin(GameSystem *gsys, Field3DCutin *ci
+@@ -468,7 +498,7 @@ GameEvent *EventFieldEffect_CreateBattleCutin(GameSystem *gsys, Field3DCutin *ci
      data = GameEvent_GetData(event);
      Field3DCutin_InitEventData(ci, data);
      data->scene.param = param;
@@ -815,7 +919,105 @@ index b6e73f5876..f1e5b8906e 100644
      if (header[1] != 0 || header[0] != 0) {
          ci->callback = EventFieldEffectCutinSub_Callback;
      } else {
-@@ -873,7 +877,7 @@ static void EventFieldEffect_LoadGraphics(GameEvent *event, Field3DCutin *ci, Fi
+@@ -557,9 +587,10 @@ static GameEventReturnCode EventFieldEffect_Callback(GameEvent *event, u32 *stat
+ #if defined(SDK_PORT_3DS)
+         /* Wide GPU capture snapped during STATE_CAPTURE while fe==0; now mark
+          * FieldEffect so BG2 draws the 1:1 wide 400x240 field backdrop behind
+-         * all cut-ins. Perspective cut-ins (HM/Fly/Item, cameraSelect==0) keep
+-         * native 320px 3D (mode 2); orthographic battle cut-ins stretch (mode 1). */
+-        NitroPort_SetFieldEffect(ci->cameraSelect == 0 ? 2 : 1);
++         * all cut-ins. Perspective cut-ins (HM/Fly/Item, cameraSelect==0) and
++         * V28 legendary transitions keep native 320px 3D (mode 2); vanilla
++         * orthographic battle cut-ins stretch (mode 1). */
++        NitroPort_SetFieldEffect((ci->cameraSelect == 0 || bb2_transition_widescreen_mode(ci->effectId) != BB2_TR_WIDE_NONE) ? 2 : 1);
+         /* Freeze the capture on-screen through RomFS LOAD/CALLBACK; 3D would
+          * otherwise keep painting sparse white scenes over it. */
+         NitroPort_SetFieldEffectHold(TRUE);
+@@ -609,11 +640,23 @@ static GameEventReturnCode EventFieldEffect_Callback(GameEvent *event, u32 *stat
+         GFL_BGSystemSetBGEnabled(2, 1);
+         GFL_BGSystemSetBGEnabled(0, 1);
+         GFL_HeapGetFreeSize(ci->heapId);
+-        Field_SetRenderMode(field, 1);
+ #if defined(SDK_PORT_3DS)
++        if (bb2_transition_widescreen_mode(ci->effectId) == BB2_TR_WIDE_REGI_BLACK && NitroPort_WideScreenExtra() > 0) {
++            /* Keep BG2 enabled so FieldEffectHold releases on the first 3D swap;
++             * opaque black BG0 clear (alpha=31, depth=0x7fff) covers all 400x240. */
++            Field_SetRenderMode(field, 1);
++            G3X_SetClearColor(0, 0x1f, 0x7fff, 0, 0);
++        } else {
++            Field_SetRenderMode(field, bb2_transition_use_live_field() ? 0 : 1);
++        }
+         /* Cut-in 3D is ready: stop the full-screen hold; BG2/gpuVram underlay
+          * keeps the capture behind the animation. */
+         NitroPort_SetFieldEffectHold(FALSE);
++        if (bb2_transition_is_regi()) {
++            GX_SetMasterBrightness(-16);
++        }
++#else
++        Field_SetRenderMode(field, bb2_transition_use_live_field() ? 0 : 1);
+ #endif
+         if (data->scene.dimCapture != 0) {
+ #if defined(SDK_PORT_3DS)
+@@ -647,6 +690,9 @@ static GameEventReturnCode EventFieldEffect_Callback(GameEvent *event, u32 *stat
+         BOOL finished;
+         u8 keyList;
+ 
++        if (bb2_transition_should_skip_update_frame()) {
++            break;
++        }
+         ci->frame++;
+         particleFinished = Field3DCutin_UpdateParticles(ci);
+         actor1Finished = Field3DCutin_UpdateActor1(ci);
+@@ -655,8 +701,27 @@ static GameEventReturnCode EventFieldEffect_Callback(GameEvent *event, u32 *stat
+         ci->actor1Finished = actor1Finished;
+         ci->actor2Finished = actor2Finished;
+         keyList = data->scene.keyList;
+-        Field3DCutin_UpdateSound(ci, keyList);
+-        Field3DCutin_UpdateFade(ci, keyList);
++        {
++            u16 trSe = 0;
++            if (bb2_transition_update_sound(ci->frame, &trSe)) {
++                if (trSe != 0) {
++                    GFL_SoundSEPlay(trSe);
++                }
++            } else {
++                Field3DCutin_UpdateSound(ci, keyList);
++            }
++        }
++        {
++            bool applyBright = false;
++            int bright = 0;
++            if (bb2_transition_update_fade(ci->frame, keyList, false, &applyBright, &bright)) {
++                if (applyBright) {
++                    GX_SetMasterBrightness(bright);
++                }
++            } else {
++                Field3DCutin_UpdateFade(ci, keyList);
++            }
++        }
+         finished = FALSE;
+         if (ci->control != NULL) {
+             finished = ci->control(event, ci);
+@@ -670,7 +735,17 @@ static GameEventReturnCode EventFieldEffect_Callback(GameEvent *event, u32 *stat
+     }
+     case FIELD_3D_CUTIN_STATE_WAIT_FADE:
+         ci->frame++;
+-        Field3DCutin_UpdateFade(ci, data->scene.keyList);
++        {
++            bool applyBright = false;
++            int bright = 0;
++            if (bb2_transition_update_fade(ci->frame, data->scene.keyList, true, &applyBright, &bright)) {
++                if (applyBright) {
++                    GX_SetMasterBrightness(bright);
++                }
++            } else {
++                Field3DCutin_UpdateFade(ci, data->scene.keyList);
++            }
++        }
+         if (!Field3DCiFade_IsRunning(ci->fade)) {
+             (*state)++;
+         }
+@@ -873,7 +948,7 @@ static void EventFieldEffect_LoadGraphics(GameEvent *event, Field3DCutin *ci, Fi
      if (scene->animation2Count != 0) {
          ci->actor2Enabled = 1;
      }
@@ -824,7 +1026,32 @@ index b6e73f5876..f1e5b8906e 100644
      if (header[0] != 0) {
          GameEvent_ChainNext(
              event, GameEvent_Create(GameEvent_GetGameSystem(event), event, EventField3DCiBitmapConv_Callback, 0));
-@@ -1441,7 +1445,7 @@ static GameEventReturnCode EventField3DCiBitmapConv_Callback(GameEvent *event, u
+@@ -883,6 +958,7 @@ static void EventFieldEffect_LoadGraphics(GameEvent *event, Field3DCutin *ci, Fi
+ }
+ 
+ static void Field3DCutin_FreeG3D(Field3DCutin *ci, Field3DCiScene *scene) {
++    bb2_transition_reset();
+     Field3DCutin_FreeSceneTemplate(scene);
+     GFL_G3DManagerDeleteScene(ci->mgr, ci->scene);
+     ci->scene = -1;
+@@ -916,6 +992,7 @@ static void Field3DCutin_LoadG3DSceneTemplate(Field3DCiScene *scene, u32 fileId,
+     u8 j;
+ 
+     GFL_ArcSystemRead(&file, ARCID_FLD3D_CI_FILE, fileId);
++    bb2_transition_patch_scene_file(&file.models[0], &file.animations1[0], &file.animations1[1], &file.keyList);
+     actorCount = 0;
+     for (i = 0; i < 2; i++) {
+         if (file.models[i] != 0xffff) {
+@@ -1319,7 +1396,7 @@ static BOOL EventFieldEffectCutinSub_ControlEffect(GameEvent *event, Field3DCuti
+         }
+         break;
+     case CUTIN_CONTROL_FADE_OUT:
+-        GFL_FadeSet(((Field3DCiEvent *)GameEvent_GetData(event))->scene.param != 0
++        GFL_FadeSet((((Field3DCiEvent *)GameEvent_GetData(event))->scene.param != 0 && !bb2_transition_is_regi())
+                         ? FADE_ENGINE_A_WHITE | FADE_ENGINE_B_WHITE
+                         : FADE_ENGINE_A_BLACK | FADE_ENGINE_B_BLACK,
+                     0, 16, -1);
+@@ -1441,7 +1518,7 @@ static GameEventReturnCode EventField3DCiBitmapConv_Callback(GameEvent *event, u
      switch (*state) {
      case BITMAP_CONV_STATE_LOAD:
          param->entries =

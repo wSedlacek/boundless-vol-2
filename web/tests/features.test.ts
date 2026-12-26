@@ -160,6 +160,7 @@ describe('Features page completeness', () => {
       'Post-Capture Full-Party Swap',
       'Overworld Encounters & Wild Temperaments',
       'Complete Battle OST (V26)',
+      '35 Legendary Battle Transitions (V28)',
       'In-Game Jukebox (242 Tracks)',
       'Instant UI & 2× Fast Battles',
       'Reusable Battle Held Items',

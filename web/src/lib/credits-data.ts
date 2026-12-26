@@ -77,7 +77,7 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
     kicker: 'Base & Vol. I · ROM Foundation',
     title: 'Upstream Patch Sources',
     intro:
-      'These community patches contributed to Vol. I and Vol. II. The build verifies five patch files against patches/nds/manifest.json. We incorporated the Deluxe Edition catalog and text directly.',
+      'These community patches contributed to Vol. I and Vol. II. The build verifies six patch files against patches/nds/manifest.json. We incorporated the Deluxe Edition catalog and text directly.',
     iconId: 'install',
     tone: 'amber',
     entries: [
@@ -166,6 +166,18 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         secondaryUrl: 'https://teezgo.github.io/Boundless-Black-2-OST-Patch-Trainers-Legendary/',
         secondaryUrlLabel: 'OST Gallery',
         tags: ['Audio', 'SDAT', 'V26 Themes'],
+      },
+      {
+        id: 'bb2-transitions-v28',
+        name: 'BB2 Battle Transitions V28',
+        author: 'teezgo',
+        version: 'V28',
+        role: '35 Legendary Battle Intro Cut-Ins',
+        details:
+          'Adds 35 custom 3D legendary battle intro transitions (Hoenn Weather Trio, Sinnoh Creation Trio, Johto Tower Duo, all 6 Regis including Regieleki and Regidrago, Kanto Birds, Mewtwo, Mew, Roaming Beasts, Eon Duo, Lake Trio, and Mythicals) via a/1/1/6[310..434], OV 36, and OV 146, ported natively to New 3DS with 400×240 widescreen support.',
+        url: `${REPOSITORY_URL}/blob/main/shared/transitions_v28.h`,
+        urlLabel: 'Native Parity Source',
+        tags: ['3D Cut-Ins', '35 Legendaries', 'Widescreen'],
       },
       {
         id: 'bb2-deluxe-jukebox',

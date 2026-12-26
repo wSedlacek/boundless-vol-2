@@ -21,6 +21,7 @@ import argparse
 import base64
 import hashlib
 import json
+import lzma
 import os
 import re
 import shutil
@@ -38,7 +39,7 @@ if _ROOT not in sys.path:
 
 from tools.workspace import find_vanilla_black1
 from tools.nds.patch_features import (
-    OST_HTML_PATH, COL_XDELTA_PATH, COL_BASE_ROM_PATH,
+    OST_HTML_PATH, TRANSITIONS_V28_PATH, COL_XDELTA_PATH, COL_BASE_ROM_PATH,
     DEF_BPS_PATH, DEF_BASE_ROM_PATH, DEF_EXPECTED_ROM_SHA256,
     COL_AL6_ADDR, COL_AL6_SIZE, COL_AL6_BSS_SIZE, COL_ARENALO_ORIG,
     COL_WILD_BATTLE_HOOK, CLEAN_WILD_BATTLE_FN,
@@ -1769,6 +1770,89 @@ def build_definitive_moves_al8(segs_def: list, def_moves_base: int = DEF_MOVES_B
     return al8_image
 
 
+def load_transitions_v28_data() -> dict:
+    """Load the clean-room BB2 Transitions V28 bundle (125 a/1/1/6[310..434] assets + sparse OV 36/146 diffs)."""
+    with open(TRANSITIONS_V28_PATH, 'rb') as f:
+        raw = f.read()
+    assert raw[:8] == b'BB2TRV28', f'Unexpected Transitions V28 magic in {TRANSITIONS_V28_PATH}'
+    ver, flags = struct.unpack_from('<II', raw, 8)
+    assert ver == 1 and flags == 0, f'Unsupported Transitions V28 version={ver} flags={flags}'
+    data = lzma.decompress(raw[16:])
+    pos = 0
+    ov36_sha = data[pos : pos + 32].hex()
+    ov146_sha = data[pos + 32 : pos + 64].hex()
+    added_sha = data[pos + 64 : pos + 96].hex()
+    pos += 96
+
+    def read_hunks() -> list[tuple[int, bytes, bytes]]:
+        nonlocal pos
+        (cnt,) = struct.unpack_from('<I', data, pos)
+        pos += 4
+        out = []
+        for _ in range(cnt):
+            off, ln = struct.unpack_from('<II', data, pos)
+            pos += 8
+            old_b = data[pos : pos + ln]
+            pos += ln
+            new_b = data[pos : pos + ln]
+            pos += ln
+            out.append((off, old_b, new_b))
+        return out
+
+    ov36_hunks = read_hunks()
+    ov146_hunks = read_hunks()
+    (file_cnt,) = struct.unpack_from('<I', data, pos)
+    pos += 4
+    added_files: list[bytes] = []
+    h_added = hashlib.sha256()
+    for _ in range(file_cnt):
+        (ln,) = struct.unpack_from('<I', data, pos)
+        pos += 4
+        blob = data[pos : pos + ln]
+        pos += ln
+        h_added.update(struct.pack('<I', ln))
+        h_added.update(blob)
+        added_files.append(blob)
+    assert pos == len(data), f'Trailing bytes in {TRANSITIONS_V28_PATH}'
+    assert file_cnt == 125 and h_added.hexdigest() == added_sha, 'Transitions V28 asset checksum mismatch!'
+    return {
+        'ov36_sha256': ov36_sha,
+        'ov146_sha256': ov146_sha,
+        'added_sha256': added_sha,
+        'ov36_hunks': ov36_hunks,
+        'ov146_hunks': ov146_hunks,
+        'added_files': added_files,
+    }
+
+
+def apply_transitions_v28_overlay(
+    data: bytearray,
+    clean_ov: bytes,
+    hunks: list[tuple[int, bytes, bytes]],
+    expected_v28_sha256: str,
+    ram_addr: int,
+    ov_id: int,
+) -> int:
+    """Apply Transitions V28 sparse overlay hunks with strict 0-conflict & SHA-256 verification."""
+    assert len(data) == len(clean_ov), f'OV {ov_id} length mismatch for Transitions V28'
+    v28_check = bytearray(clean_ov)
+    total = 0
+    for off, old_b, new_b in hunks:
+        ln = len(new_b)
+        assert clean_ov[off : off + ln] == old_b, f'Clean OV {ov_id} mismatch at {ram_addr + off:#010x}'
+        for k in range(ln):
+            assert data[off + k] == old_b[k], (
+                f'OV {ov_id} conflict with Transitions V28 at {ram_addr + off + k:#010x}!'
+            )
+        data[off : off + ln] = new_b
+        v28_check[off : off + ln] = new_b
+        total += ln
+    assert hashlib.sha256(bytes(v28_check)).hexdigest() == expected_v28_sha256, (
+        f'Transitions V28 OV {ov_id} SHA-256 verification failed!'
+    )
+    return total
+
+
 def load_ost_patch_data() -> dict:
     """Parse the embedded JSON data payloads from patches/nds/upstream/bb2-ost-patch/index.html.
 
@@ -2422,7 +2506,7 @@ DEF_OV168_BG_LOAD_BL = 0x021DEEE8
 
 
 def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
-                   rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, syms: dict[str, int],
+                   rom_def: ndspy.rom.NintendoDSRom, ost_c: dict, tr_v28: dict, syms: dict[str, int],
                    hooks: dict[str, list], *, bg_mode: str = 'definitive'):
     """Decompress and patch overlays (preserving Collection r30.1 hooks, plus OST, Definitive moves/3D BGs & all Layer 1 features)."""
     ost_v11 = ost_c['v11']
@@ -2460,7 +2544,7 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
 
     target_ovs = (
         set(bl_by_ov) | set(entry_by_ov) | set(ptr_hooks_by_ov) | set(data_ptr_by_ov)
-        | set(byte_patches_by_ov) | set(veneers_by_ov) | {36, 140, 167, 168, 302}
+        | set(byte_patches_by_ov) | set(veneers_by_ov) | {36, 140, 146, 167, 168, 302}
     )
 
     for off in range(0, len(tbl), 32):
@@ -2486,6 +2570,19 @@ def patch_overlays(rom_col: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.Ninten
                     data[i] = ost_ov36_decomp[i]
                     ost_ov36_cnt += 1
             print(f'  Merged OST OV 36 diff onto Collection OV 36 ({ost_ov36_cnt} bytes, 0 conflicts)')
+            tr36_cnt = apply_transitions_v28_overlay(
+                data, clean_ov36, tr_v28['ov36_hunks'], tr_v28['ov36_sha256'], ramAddr, 36
+            )
+            print(f'  Merged Transitions V28 OV 36 diff ({tr36_cnt} bytes, 0 conflicts, SHA-256 verified)')
+
+        if ovId == 146:
+            _, _, _, _, _, _, fid_c, cf_c = struct.unpack_from('<8I', tbl_clean, off)
+            raw_c = bytes(rom_clean.files[fid_c])
+            clean_ov146 = blz_decompress(raw_c) if ((cf_c >> 24) & 1) else raw_c
+            tr146_cnt = apply_transitions_v28_overlay(
+                data, clean_ov146, tr_v28['ov146_hunks'], tr_v28['ov146_sha256'], ramAddr, 146
+            )
+            print(f'  Merged Transitions V28 OV 146 diff ({tr146_cnt} bytes, 0 conflicts, SHA-256 verified)')
 
         for addr, sym_name, expected_tgt in bl_by_ov.get(ovId, []):
             rel = addr - ramAddr
@@ -2763,7 +2860,7 @@ def build_bw1_mini_sprite_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[bytes
 
 
 def build_bw1_fly_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[bytes]:
-    """Extract BW1 Fly animation 3D BMD0s for a/1/1/6[310..313] from BW1 a/1/1/5[58,66,107,111]."""
+    """Extract BW1 Fly animation 3D BMD0s for a/1/1/6[435..438] (after Transitions V28 [310..434]) from BW1 a/1/1/5[58,66,107,111]."""
     n115_1 = ndspy.narc.NARC(rom_bw1.files[rom_bw1.filenames.idOf('a/1/1/5')])
     out = [bytes(n115_1.files[i]) for i in (58, 66, 107, 111)]
     assert [len(x) for x in out] == [27600, 28132, 27600, 28132]
@@ -2784,7 +2881,7 @@ def build_bw1_xtransceiver_assets(rom_bw1: ndspy.rom.NintendoDSRom) -> list[byte
 
 def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDSRom,
                 rom_def: ndspy.rom.NintendoDSRom,
-                rom_bw1: ndspy.rom.NintendoDSRom, *, bg_mode: str = 'definitive'):
+                rom_bw1: ndspy.rom.NintendoDSRom, tr_v28: dict, *, bg_mode: str = 'definitive'):
     """Merge Vol. I text/scripts/UI/BW1 assets & optional 3D Backgrounds while preserving Base BB2 moves, TMs, learnsets, egg moves & TM compat untouched."""
     # 1. a/0/0/2: Vol. I UI/intro/Battle Scan text only (zero move/TM text changes; Definitive moves belong to Vol. II)
     fid_002_bb = rom_bb.filenames.idOf('a/0/0/2')
@@ -2919,15 +3016,19 @@ def merge_narcs(rom_bb: ndspy.rom.NintendoDSRom, rom_clean: ndspy.rom.NintendoDS
     fid_116 = rom_bb.filenames.idOf('a/1/1/6')
     n116 = ndspy.narc.NARC(rom_bb.files[fid_116])
     assert len(n116.files) == 310
+    n116.files.extend(tr_v28['added_files'])
+    assert len(n116.files) == 435
     n116.files.extend(build_bw1_fly_assets(rom_bw1))
-    rom_bb.files[fid_116] = n116.save()
+    assert len(n116.files) == 439
+    rom_bb.files[fid_116] = bytes(deduplicate_narc(n116.save()))
 
     fid_132 = rom_bb.filenames.idOf('a/1/3/2')
     n132 = ndspy.narc.NARC(rom_bb.files[fid_132])
     assert len(n132.files) == 201
     n132.files.extend(build_bw1_xtransceiver_assets(rom_bw1))
     rom_bb.files[fid_132] = n132.save()
-    print('  Installed BW1 protagonist assets: a/0/3/0[26..29], a/0/3/9[98..111], a/1/1/6[310..313], a/1/3/2[201..214]')
+    print('  Installed Transitions V28 assets: a/1/1/6[310..434] (125 files, 35 legendary cut-ins, deduped)')
+    print('  Installed BW1 protagonist assets: a/0/3/0[26..29], a/0/3/9[98..111], a/1/1/6[435..438], a/1/3/2[201..214]')
 
 
 def crc16_modbus(data: bytes) -> int:
@@ -2995,6 +3096,7 @@ def main():
     with open('build/nds/payload.bin', 'rb') as f:
         payload_buf = bytearray(f.read())
     ost_c = load_ost_patch_data()
+    tr_v28 = load_transitions_v28_data()
     ow_al6, ow_al7 = build_ow_encounters_blobs()
     syms = load_payload_symbols()
     opt_def_off = syms['BB2_DEFAULT_OPT_FLAGS'] - PAYLOAD_ADDR
@@ -3026,11 +3128,11 @@ def main():
     print('\n=== Step 3: Patch ARM9 (Collection r30.1 + Nuzlocke + OST AL[4] + OW + Payload + reserved AL[8] + ArenaLo) ===')
     patch_arm9(rom_bb, rom_clean, rom_def, payload_bytes, ow_al6, ow_al7, ost_c, syms, hooks)
 
-    print('\n=== Step 4: Patch Overlays (Collection r30.1 + OST + optional 3D BGs + all Vol. I features) ===')
-    patch_overlays(rom_bb, rom_clean, rom_def, ost_c, syms, hooks, bg_mode=bg_mode)
+    print('\n=== Step 4: Patch Overlays (Collection r30.1 + OST + Transitions V28 + optional 3D BGs + all Vol. I features) ===')
+    patch_overlays(rom_bb, rom_clean, rom_def, ost_c, tr_v28, syms, hooks, bg_mode=bg_mode)
 
-    print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Vol. I UI/QoL, optional 3D BGs, AI, BW1 Trainers, PWT, SDAT) ===')
-    merge_narcs(rom_bb, rom_clean, rom_def, rom_bw1, bg_mode=bg_mode)
+    print('\n=== Step 5: Merge NARCs & OST Audio/PWT (Vol. I UI/QoL, Transitions V28, optional 3D BGs, AI, BW1 Trainers, PWT, SDAT) ===')
+    merge_narcs(rom_bb, rom_clean, rom_def, rom_bw1, tr_v28, bg_mode=bg_mode)
 
     # OST PWT music table (a/2/4/7, fid 594)
     pwt_fid = ost_c['pwtFID']

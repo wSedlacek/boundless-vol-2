@@ -207,7 +207,7 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
   {
     area: 'Visuals & Audio',
     base: 'DS 256×192 · Gen 6–9 sprites & cries',
-    vol1: 'UI/Color Themes · Hilbert & Hilda · Complete OST V26 · 242-track Jukebox',
+    vol1: 'UI/Color Themes · Hilbert & Hilda · Complete OST V26 · 35 Legendary Transitions V28 · 242-track Jukebox',
     vol2: 'You keep the menu themes, sprites and 242-track Jukebox from Vol. I.',
     vol3: 'New 3DS · 400×240 · 60 FPS',
     n3ds: '400×240 widescreen · 60 FPS field · Stereo 3D · HD xBRZ filters · 3D Kyurem CIA banner',
@@ -801,6 +801,19 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             details:
               'Compacts and deduplicates swan_sound_data.sdat to pack 54+ custom battle tracks and streamed themes into a clean cartridge-sized ROM.',
             tags: ['OST V26', 'Boss Music', 'Legendaries'],
+          },
+          {
+            id: 'battle-transitions-v28',
+            name: '35 Legendary Battle Transitions (V28)',
+            layer: 'vol1',
+            category: 'vol1-customization',
+            badge: '35 Cut-Ins',
+            credit: { label: 'teezgo + Vol. I', creditId: 'bb2-transitions-v28', kind: 'extended' },
+            blurb:
+              'Custom 3D battle intro animations for 35 legendary and mythical encounters on DS and widescreen New 3DS.',
+            details:
+              'teezgo’s Battle Transitions V28 adds bespoke 3D intro sequences for the Hoenn Weather Trio, Sinnoh Creation Trio, Johto Tower Duo, all 6 Regis (including Regieleki and Regidrago), Kanto Birds, Mewtwo, Mew, Roaming Beasts, Eon Duo, Lake Trio, and Mythicals. We ported the full dispatcher and timing natively to New 3DS with 400×240 widescreen framing.',
+            tags: ['Transitions V28', 'Legendaries', '3D Cut-Ins', 'Widescreen'],
           },
           {
             id: 'jukebox',

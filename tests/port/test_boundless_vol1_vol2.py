@@ -966,6 +966,131 @@ int main(void) {
             )
             subprocess.run([str(exe)], check=True)
 
+    def test_transitions_v28_native_parity_logic(self):
+        fixture = r'''
+#include <assert.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+#include "bb2_transitions.h"
+#include "transitions_v28.h"
+
+int main(void) {
+    unsigned int eff = 0x20u;
+    uint16_t bgm = 0x0500u;
+    uint16_t m0, a0, a1, kl;
+    uint16_t se = 0u;
+    bool apply = false;
+    int bright = 0;
+
+    /* 1. Hoenn Trio: Kyogre (382) -> slot 1, model 310, anim 311/312, keyList 0x24, renderMode=1, alpha ramp */
+    bb2_transition_on_decide_wild_begin(382, 0);
+    bb2_transition_on_decide_wild_end(&eff, &bgm, true);
+    assert(eff == 0x21u && bgm == 0x0500u);
+    assert(!bb2_transition_use_live_field());
+    assert(!bb2_transition_is_regi());
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_NATIVE_1TO1);
+    assert(bb2_transition_widescreen_mode(14u) == BB2_TR_WIDE_NONE); /* non-V28 trainer cut-in unaffected */
+    assert(bb2_tr_wide_ortho_half_w(0) == 0x40000);
+    assert(bb2_tr_wide_ortho_half_w(32) == 0x50000);
+    assert(bb2_tr_wide_cover_scale_x(0) == 0x1000);
+    assert(bb2_tr_wide_cover_scale_x(32) == 0x1400);
+    m0 = 163u; a0 = 164u; a1 = 165u; kl = 19u;
+    bb2_transition_patch_scene_file(&m0, &a0, &a1, &kl);
+    assert(m0 == 310u && a0 == 311u && a1 == 312u && kl == 0x24u);
+    {
+        uint8_t fake_mdl[0x240];
+        memset(fake_mdl, 0, sizeof(fake_mdl));
+        fake_mdl[0] = 0x64u; fake_mdl[1] = 0x19u;
+        fake_mdl[0x233] = 1u;
+        bb2_transition_pre_draw_actor(fake_mdl, 0u);
+        assert(fake_mdl[0x232] == 0u && fake_mdl[0x230] == 0x00u);
+        bb2_transition_pre_draw_actor(fake_mdl, 5u);
+        assert(fake_mdl[0x232] == 10u && fake_mdl[0x230] == 0xC0u);
+        bb2_transition_pre_draw_actor(fake_mdl, 20u);
+        assert(fake_mdl[0x232] == 31u && fake_mdl[0x230] == 0xC0u);
+    }
+    /* 3/4-speed cadence skips every 4th update frame */
+    assert(!bb2_transition_should_skip_update_frame());
+    assert(!bb2_transition_should_skip_update_frame());
+    assert(!bb2_transition_should_skip_update_frame());
+    assert(bb2_transition_should_skip_update_frame());
+    assert(bb2_transition_update_sound(9u, &se) && se == 0u);
+    assert(bb2_transition_update_fade(50u, 0x24u, false, &apply, &bright) && !apply);
+    bb2_transition_reset();
+    assert(!bb2_transition_should_skip_update_frame());
+
+    /* 2. Regieleki (BB2 internal 1070) -> slot 13, live field, Regi black open/close + 7 beeps (9..57 step 8) */
+    eff = 0x20u; bgm = 0x0510u;
+    bb2_transition_on_decide_wild_begin(1070, 0);
+    bb2_transition_on_decide_wild_end(&eff, &bgm, true);
+    assert(eff == 0x21u && bb2_transition_use_live_field() && bb2_transition_is_regi());
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_REGI_BLACK);
+    m0 = 163u; a0 = 0u; a1 = 0u; kl = 19u;
+    bb2_transition_patch_scene_file(&m0, &a0, &a1, &kl);
+    assert(m0 == 310u + 12u * 4u && a0 == 359u && a1 == 360u && kl == 0x26u);
+    assert(bb2_transition_update_sound(9u, &se) && se == 0x056Bu);
+    assert(bb2_transition_update_sound(10u, &se) && se == 0u);
+    assert(bb2_transition_update_sound(57u, &se) && se == 0x056Bu);
+    assert(bb2_transition_update_sound(65u, &se) && se == 0u);
+    assert(bb2_transition_update_fade(0u, 0x26u, false, &apply, &bright) && apply && bright == -16);
+    assert(bb2_transition_update_fade(8u, 0x26u, false, &apply, &bright) && apply && bright == 0);
+    assert(bb2_transition_update_fade(86u, 0x26u, false, &apply, &bright) && apply && bright == -8);
+    assert(bb2_transition_update_fade(95u, 0x26u, true, &apply, &bright) && apply && bright == -16);
+
+    /* 3. Extended group (slots 15..30): Darkrai (491) -> slot 25, remaps active_slot=7, keyList=0x26 (black), COVER_X */
+    bb2_transition_on_decide_wild_begin(491, 0);
+    m0 = 163u; a0 = 0u; a1 = 0u; kl = 19u;
+    bb2_transition_patch_scene_file(&m0, &a0, &a1, &kl);
+    assert(m0 == 310u + 24u * 4u && kl == 0x26u);
+    assert(bb2_transition_use_live_field() && !bb2_transition_is_regi());
+    /* Preserves orig_slot=25 -> COVER_X even though active_slot remapped to 7 (Ho-Oh is NATIVE_1TO1) */
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_COVER_X);
+    assert(bb2_transition_update_fade(84u, 0x26u, false, &apply, &bright) && apply && bright == -6);
+
+    /* 3b. Ho-Oh (250) -> slot 7 -> NATIVE_1TO1; Giratina (487) -> slot 6 -> COVER_X */
+    bb2_transition_on_decide_wild_begin(250, 0);
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_NATIVE_1TO1);
+    bb2_transition_on_decide_wild_begin(487, 0);
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_COVER_X);
+
+    /* 4. Kanto (form==0 only): Mewtwo (150) -> effect 0x22, model 433, NATIVE_1TO1; Galarian Zapdos (form==1) ignored */
+    eff = 0x20u; bgm = 0x0468u;
+    bb2_transition_on_decide_wild_begin(150, 0);
+    bb2_transition_on_decide_wild_end(&eff, &bgm, false);
+    assert(eff == 0x22u && bgm == 0x0469u);
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_FORCES) == BB2_TR_WIDE_NATIVE_1TO1);
+    assert(bb2_transition_widescreen_mode(BB2_TR_CUTIN_DRAGON) == BB2_TR_WIDE_NONE);
+    m0 = 153u; a0 = 154u; a1 = 0xFFFFu; kl = 17u;
+    bb2_transition_patch_scene_file(&m0, &a0, &a1, &kl);
+    assert(m0 == 433u && a0 == 154u && kl == 17u);
+    assert(!bb2_transition_update_sound(2u, &se)); /* uses vanilla keyList 17 */
+    assert(!bb2_transition_update_fade(2u, 17u, false, &apply, &bright));
+
+    eff = 0x20u; bgm = 0x0520u;
+    bb2_transition_on_decide_wild_begin(145, 1); /* Galarian Zapdos */
+    bb2_transition_on_decide_wild_end(&eff, &bgm, true);
+    assert(eff == 0x20u && !bb2_transition_should_skip_update_frame());
+    return 0;
+}
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = root / "fixture_tr28.c"
+            exe = root / "fixture_tr28"
+            src.write_text(fixture)
+            subprocess.run(
+                [
+                    "cc", "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
+                    "-I" + str(ROOT / "compat/boundless-b2/src"),
+                    "-I" + str(ROOT / "shared"),
+                    str(ROOT / "compat/boundless-b2/src/bb2_transitions.c"),
+                    str(src), "-o", str(exe),
+                ],
+                check=True,
+            )
+            subprocess.run([str(exe)], check=True)
+
 
 if __name__ == "__main__":
     unittest.main()
