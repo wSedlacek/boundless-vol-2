@@ -2,15 +2,15 @@
 #define NITRO_PORT_OTEL_H
 
 /*
- * Unified OpenTelemetry (OTLP/JSON v1) engine for bw2-3ds:
+ * Unified OpenTelemetry engine for bw2-3ds (compact binary B2OT v1 on 3DS,
+ * decoded to standard OTLP/JSON v1 Logs, Metrics, and Traces by host tools):
  *   - Logs    (ExportLogsServiceRequest    / resourceLogs)
  *   - Metrics (ExportMetricsServiceRequest / resourceMetrics: Gauge, Sum, Histogram)
  *   - Traces  (ExportTraceServiceRequest   / resourceSpans:   Spans + Events)
  *
- * Replaces all legacy plain-text logging and ad-hoc performance tracking with a
- * single OTLP-compatible implementation that persists NDJSON to the SD card
- * (telemetry.otel.jsonl with 12-launch rotation) and streams live over the
- * LiveSync HTTP/WebSocket server.
+ * Persists packed binary frames to SD (telemetry.otel.bin with 12-launch rotation)
+ * and streams the same frames over LiveSync HTTP/WebSocket with zero JSON formatting
+ * on ARM11.
  *
  * Uses only standard C99 headers so both libctru (3ds.h) platform code,
  * NitroSDK / pokebw2 game code, and host unit tests can include it cleanly.
@@ -31,6 +31,19 @@ extern "C" {
 #define NITRO_OTEL_SDK_VERSION  NITRO_OTEL_BUILD_VERSION
 #define NITRO_OTEL_SCOPE_NAME   "bw2-3ds"
 #define NITRO_OTEL_SCHEMA_URL   "https://opentelemetry.io/schemas/1.29.0"
+
+/* Compact binary wire/storage framing (8-byte LE header: magic0, magic1, kind, flags/sev, u32 len) */
+#define NITRO_OTEL_BIN_MAGIC_0   0xB2u
+#define NITRO_OTEL_BIN_MAGIC_1   0x0Eu
+#define NITRO_OTEL_BIN_VERSION   1u
+#define NITRO_OTEL_BIN_HDR_SIZE  8u
+
+enum {
+    NITRO_OTEL_BIN_RESOURCE = 1u,
+    NITRO_OTEL_BIN_LOG      = 2u,
+    NITRO_OTEL_BIN_SPAN     = 3u,
+    NITRO_OTEL_BIN_METRICS  = 4u
+};
 
 /* Standard OpenTelemetry SeverityNumber values */
 enum {
@@ -651,11 +664,14 @@ void NitroPort_OtelRecordStreamRefill(int streamId, uint32_t bytes, uint32_t fil
 
 /* ---- Live Debugging Readers (consumed by LiveSync HTTP & WebSocket server) ---- */
 void NitroPort_OtelGetSeqs(uint32_t *outMetricsSeq, uint32_t *outTraceSeq, uint32_t *outLogSeq);
-int NitroPort_OtelCopyMetrics(NitroOtelMetricsSnapshot *out);
-size_t NitroPort_OtelCopyLogsSince(uint32_t sinceSeq, uint8_t minSeverity,
-                                   NitroOtelLogRecord *out, size_t maxCount, uint32_t *outLastSeq);
-size_t NitroPort_OtelCopySpansSince(uint32_t sinceSeq, NitroOtelSpanRecord *out,
-                                    size_t maxCount, uint32_t *outLastSeq);
+void NitroPort_OtelSetHasSubscribers(int hasSubscribers);
+int NitroPort_OtelHasSubscribers(void);
+size_t NitroPort_OtelCopyBinResource(uint8_t *out, size_t cap, uint32_t *outSeq);
+size_t NitroPort_OtelCopyBinMetrics(uint8_t *out, size_t cap, uint32_t *outSeq);
+size_t NitroPort_OtelCopyBinLogsSince(uint32_t sinceSeq, uint8_t minSeverity,
+                                      uint8_t *out, size_t cap, uint32_t *outLastSeq);
+size_t NitroPort_OtelCopyBinSpansSince(uint32_t sinceSeq,
+                                       uint8_t *out, size_t cap, uint32_t *outLastSeq);
 
 /* ---- Portable Helpers & OTLP/JSON v1 Serializers (otel_proto.c, host-testable) ---- */
 extern const double NITRO_OTEL_FRAME_BOUNDS[NITRO_OTEL_HIST_BOUNDS];
@@ -684,23 +700,15 @@ const char *NitroOtel_Filter2dName(uint8_t filter2d);
 const char *NitroOtel_Filter3dName(uint8_t filter3d);
 const char *NitroOtel_CanonicalBuildVariant(const char *buildVariant, const char *variant);
 
-/* Rotate telemetry.otel.jsonl -> telemetry_prev.otel.jsonl .. telemetry_prev_11.otel.jsonl */
+/* Rotate telemetry.otel.bin -> telemetry_prev.otel.bin .. telemetry_prev_11.otel.bin */
 void NitroOtel_RotateFiles(const char *runtimeDir);
 
-/* Standard OTLP/JSON v1 Export*ServiceRequest writers */
-int NitroOtel_WriteLogsJson(NitroOtelWriteFn writeFn, void *ctx,
-                            const NitroOtelResource *res,
-                            const NitroOtelContext *otelCtx,
-                            const NitroOtelLogRecord *records, size_t count);
-int NitroOtel_WriteSpansJson(NitroOtelWriteFn writeFn, void *ctx,
-                             const NitroOtelResource *res,
-                             const NitroOtelContext *otelCtx,
-                             const NitroOtelSpanRecord *spans, size_t count);
-int NitroOtel_WriteMetricsJson(NitroOtelWriteFn writeFn, void *ctx,
-                               const NitroOtelResource *res,
-                               const NitroOtelMetricsSnapshot *snap);
-int NitroOtel_WriteContextJson(NitroOtelWriteFn writeFn, void *ctx,
-                               const NitroOtelContext *otelCtx);
+/* Compact binary B2OT v1 frame encoders (return total bytes written, or 0 on overflow) */
+size_t NitroOtel_EncodeBinResource(uint8_t *out, size_t cap, uint32_t seq,
+                                   const NitroOtelResource *res);
+size_t NitroOtel_EncodeBinLog(uint8_t *out, size_t cap, const NitroOtelLogRecord *rec);
+size_t NitroOtel_EncodeBinSpan(uint8_t *out, size_t cap, const NitroOtelSpanRecord *span);
+size_t NitroOtel_EncodeBinMetrics(uint8_t *out, size_t cap, const NitroOtelMetricsSnapshot *snap);
 
 #ifdef __cplusplus
 }

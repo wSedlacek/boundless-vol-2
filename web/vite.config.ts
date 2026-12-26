@@ -555,6 +555,16 @@ export default defineConfig({
                   return 'damage-calc';
                 }
 
+                // LiveSync binary codec & socket transport kept separate from ProfileView to stay well under the 500 kB chunk cap.
+                if (
+                  id.endsWith('/livesync-bin.ts') ||
+                  id.endsWith('/livesync-bus.ts') ||
+                  id.endsWith('/livesync-shared-socket.ts') ||
+                  id.endsWith('/unova-livesync-controller.ts')
+                ) {
+                  return 'livesync';
+                }
+
                 if (id.endsWith('/vol3-trainers.json')) {
                   return 'vol3-trainers';
                 }

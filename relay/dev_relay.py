@@ -18,10 +18,161 @@ import time
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-PROTOCOL_VERSION = 1
+PROTOCOL_VERSION = 2
 MAX_PEERS = 8
 CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
+
+LR_BIN_MAGIC = 0xB2
+LR_BIN_POS_DELTA = 0x01
+LR_BIN_PEER_POS_DELTA = 0x02
+LR_BIN_WM_MP = 0x03
+LR_BIN_IRC = 0x04
+LR_BIN_DIRECT = 0x05
+LR_BIN_ZONE_SNAPSHOT = 0x06
+
+LR_BIN_JOIN = 0x10
+LR_BIN_WELCOME = 0x11
+LR_BIN_PEER_JOIN = 0x12
+LR_BIN_PEER_LEAVE = 0x13
+LR_BIN_ERROR = 0x14
+LR_BIN_LEAVE = 0x15
+LR_BIN_PING = 0x16
+LR_BIN_PONG = 0x17
+LR_BIN_PEER_META = 0x18
+
+LR_BIN_WM_BEACON = 0x20
+LR_BIN_WM_CONNECT = 0x21
+LR_BIN_WM_CONNECT_ACK = 0x22
+LR_BIN_WM_DISCONNECT = 0x23
+
+LR_BIN_DWC_JOIN = 0x30
+LR_BIN_DWC_MATCHED = 0x31
+LR_BIN_DWC_PKT = 0x32
+LR_BIN_DWC_PEER_LEFT = 0x33
+
+LR_POS_FLAG_HAS_Y = 0x02
+LR_POS_FLAG_FOL_OFFSET = 0x04
+LR_POS_FLAG_FOL_MOVING = 0x08
+LR_POS_FLAG_FOL_JUMPY = 0x10
+LR_POS_FLAG_FOL_DIR_SHIFT = 5
+LR_POS_FLAG_FOL_DIR_MASK = 0x60
+
+LR_META_FLAG_FOLLOWER = 0x01
+LR_META_FLAG_FOL_SHINY = 0x02
+LR_META_FLAG_FOL_POSE = 0x04
+LR_META_FLAG_FOL_MOVING = 0x08
+LR_META_FLAG_FOL_JUMPY = 0x10
+LR_META_FLAG_FOL_DIR_SHIFT = 5
+LR_META_FLAG_FOL_DIR_MASK = 0x60
+
+
+def put_fx24_le(buf: bytearray, fx: int) -> None:
+    q = (int(fx) >> 8) & 0xFFFFFF
+    buf.append(q & 0xFF)
+    buf.append((q >> 8) & 0xFF)
+    buf.append((q >> 16) & 0xFF)
+
+
+def get_fx24_le(data: bytes, off: int) -> int:
+    v = data[off] | (data[off + 1] << 8) | (data[off + 2] << 16)
+    if v & 0x800000:
+        v -= 0x1000000
+    return v << 8
+
+
+def put_fx16_off_le(buf: bytearray, diff_fx: int) -> None:
+    q = max(-32768, min(32767, int(diff_fx) >> 8))
+    buf.extend(struct.pack('<h', q))
+
+
+def get_fx16_off_le(data: bytes, off: int) -> int:
+    return struct.unpack_from('<h', data, off)[0] << 8
+
+
+def append_peer_record(buf: bytearray, peer: dict[str, Any]) -> None:
+    flags = 0
+    fol = peer.get('follower')
+    if isinstance(fol, dict) and int(fol.get('species', 0)) != 0:
+        flags |= LR_META_FLAG_FOLLOWER
+        if fol.get('shiny'):
+            flags |= LR_META_FLAG_FOL_SHINY
+        if fol.get('x') is not None and fol.get('z') is not None:
+            flags |= LR_META_FLAG_FOL_POSE
+            if fol.get('moving'):
+                flags |= LR_META_FLAG_FOL_MOVING
+            fdir = int(fol.get('dir', peer.get('dir', 0))) & 3
+            flags |= (fdir << LR_META_FLAG_FOL_DIR_SHIFT) & LR_META_FLAG_FOL_DIR_MASK
+            if int(fol.get('jumpY', 0)) != 0:
+                flags |= LR_META_FLAG_FOL_JUMPY
+    nb = str(peer.get('name', 'Player')).encode('utf-8')[:16]
+    buf.extend(struct.pack(
+        '<BBHHHBBH',
+        int(peer['id']) & 0xFF,
+        int(peer.get('gender', 0)) & 0xFF,
+        int(peer.get('modelId', 0)) & 0xFFFF,
+        int(peer.get('zoneId', 0)) & 0xFFFF,
+        int(peer.get('drawStatus', 0)) & 0xFFFF,
+        int(peer.get('dir', 0)) & 3,
+        flags,
+        int(peer.get('ts16', 0)) & 0xFFFF,
+    ))
+    put_fx24_le(buf, int(peer.get('x', 0)))
+    put_fx24_le(buf, int(peer.get('y', 0)))
+    put_fx24_le(buf, int(peer.get('z', 0)))
+    buf.append(len(nb))
+    buf.extend(nb)
+    if flags & LR_META_FLAG_FOLLOWER:
+        buf.extend(struct.pack('<HB', int(fol['species']) & 0xFFFF, int(fol.get('form', 0)) & 0xFF))
+        if flags & LR_META_FLAG_FOL_POSE:
+            put_fx16_off_le(buf, int(fol['x']) - int(peer.get('x', 0)))
+            put_fx16_off_le(buf, int(fol.get('y', peer.get('y', 0))) - int(peer.get('y', 0)))
+            put_fx16_off_le(buf, int(fol['z']) - int(peer.get('z', 0)))
+            if flags & LR_META_FLAG_FOL_JUMPY:
+                put_fx16_off_le(buf, int(fol.get('jumpY', 0)))
+
+
+def encode_error_bin(err_code: int, message: str) -> bytes:
+    mb = message.encode('utf-8')[:47]
+    return bytes([LR_BIN_MAGIC, LR_BIN_ERROR, err_code & 0xFF, len(mb)]) + mb
+
+
+def encode_welcome_bin(peer_id: int, code: str, peers: list[dict[str, Any]]) -> bytes:
+    cb = code.encode('ascii')[:12]
+    buf = bytearray([LR_BIN_MAGIC, LR_BIN_WELCOME, PROTOCOL_VERSION, peer_id & 0xFF, len(cb)])
+    buf.extend(cb)
+    buf.append(min(len(peers), MAX_PEERS))
+    for p in peers[:MAX_PEERS]:
+        append_peer_record(buf, p)
+    return bytes(buf)
+
+
+def encode_peer_join_bin(peer: dict[str, Any]) -> bytes:
+    buf = bytearray([LR_BIN_MAGIC, LR_BIN_PEER_JOIN])
+    append_peer_record(buf, peer)
+    return bytes(buf)
+
+
+def encode_zone_snapshot_bin(peers: list[dict[str, Any]]) -> bytes:
+    buf = bytearray([LR_BIN_MAGIC, LR_BIN_ZONE_SNAPSHOT, min(len(peers), MAX_PEERS)])
+    for p in peers[:MAX_PEERS]:
+        append_peer_record(buf, p)
+    return bytes(buf)
+
+
+def encode_dwc_matched_bin(self_aid: int, peer_aid: int, is_server: bool, peer_pid: int, peer_name: str) -> bytes:
+    nb = peer_name.encode('utf-8')[:16]
+    return struct.pack(
+        '<BBBBBBiB',
+        LR_BIN_MAGIC,
+        LR_BIN_DWC_MATCHED,
+        self_aid & 0xFF,
+        peer_aid & 0xFF,
+        1 if is_server else 0,
+        0,
+        int(peer_pid),
+        len(nb),
+    ) + nb
 
 
 def game_group(game: str) -> str:
@@ -287,21 +438,53 @@ async def ws_read_message(reader: asyncio.StreamReader) -> tuple[int, bytes] | N
 
 
 class ClientConn:
-    def __init__(self, writer: asyncio.StreamWriter):
+    def __init__(self, writer: asyncio.StreamWriter | None):
         self.writer = writer
         self.peer: dict[str, Any] | None = None
+        self.bin: bool = False
+        self.virtual: bool = writer is None
 
     def send_json(self, obj: dict[str, Any]) -> None:
+        if self.writer is None:
+            return
         try:
             data = json.dumps(obj, separators=(',', ':')).encode('utf-8')
             self.writer.write(ws_frame(data, 1))
         except Exception:
             pass
 
+    def send_bytes(self, data: bytes) -> None:
+        if self.writer is None:
+            return
+        try:
+            self.writer.write(ws_frame(data, 2))
+        except Exception:
+            pass
+
 
 class RelayServer:
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        record_path: str | None = None,
+        replay_path: str | None = None,
+        replay_room: str | None = None,
+        replay_speed: float = 1.0,
+        replay_loop: bool = False,
+    ) -> None:
         self.rooms: dict[str, list[ClientConn]] = {}
+        self.record_fp = open(record_path, 'a', encoding='utf-8') if record_path else None
+        self.record_t0 = time.monotonic()
+        self.replay_events: list[dict[str, Any]] = []
+        self.replay_room = sanitize_code(replay_room) if replay_room else None
+        self.replay_speed = max(0.0, float(replay_speed))
+        self.replay_loop = bool(replay_loop)
+        self.replay_tasks: dict[str, asyncio.Task[Any]] = {}
+        if replay_path:
+            with open(replay_path, encoding='utf-8') as f:
+                for line in f:
+                    line = line.strip()
+                    if line:
+                        self.replay_events.append(json.loads(line))
         self.custom_gifts: list[dict[str, Any]] = []
         self.gts_listings: list[dict[str, Any]] = []
         self.gts_seq = 0
@@ -349,10 +532,310 @@ class RelayServer:
                 return i
         return None
 
-    def _broadcast_except(self, code: str, skip_id: int, obj: dict[str, Any]) -> None:
+    def _broadcast_bytes_except(self, code: str, skip_id: int, data: bytes) -> None:
         for c in list(self.rooms.get(code, [])):
             if c.peer is not None and c.peer['id'] != skip_id:
-                c.send_json(obj)
+                c.send_bytes(data)
+
+    def _send_bytes_to(self, code: str, sender_id: int, to_id: int, data: bytes) -> None:
+        if to_id == 0:
+            self._broadcast_bytes_except(code, sender_id, data)
+            return
+        for c in list(self.rooms.get(code, [])):
+            if c.peer is not None and c.peer['id'] == to_id:
+                c.send_bytes(data)
+                break
+
+    def _record_bin(self, code: str, peer_id: int, frame: bytes | None, leave: bool = False) -> None:
+        if self.record_fp is None:
+            return
+        rec: dict[str, Any] = {
+            'tMs': int((time.monotonic() - self.record_t0) * 1000.0),
+            'room': code,
+            'peer': peer_id,
+        }
+        if leave:
+            rec['leave'] = True
+        elif frame is not None:
+            rec['binB64'] = base64.b64encode(frame).decode('ascii')
+        self.record_fp.write(json.dumps(rec, separators=(',', ':')) + '\n')
+        self.record_fp.flush()
+
+    def _handle_room_binary(self, code: str, conn: ClientConn, data: bytes) -> bool:
+        """Handles one v2 binary frame. Returns False if connection should close."""
+        if len(data) < 2 or data[0] != LR_BIN_MAGIC:
+            return True
+        kind = data[1]
+
+        if kind == LR_BIN_PING:
+            conn.send_bytes(bytes([LR_BIN_MAGIC, LR_BIN_PONG]))
+            return True
+        if kind == LR_BIN_LEAVE:
+            return False
+
+        if kind == LR_BIN_JOIN:
+            if len(data) < 25:
+                conn.send_bytes(encode_error_bin(1, 'Malformed join'))
+                return True
+            proto = data[2]
+            if proto != PROTOCOL_VERSION:
+                conn.send_bytes(encode_error_bin(4, 'Update required (v2)'))
+                return False
+            gender, model_id, zone_id, draw_status, pdir, flags, ts16 = struct.unpack_from('<BHHHBBH', data, 3)
+            x = get_fx24_le(data, 14)
+            y = get_fx24_le(data, 17)
+            z = get_fx24_le(data, 20)
+            pos = 23
+            glen = data[pos]
+            pos += 1
+            if pos + glen + 1 > len(data):
+                conn.send_bytes(encode_error_bin(1, 'Truncated join'))
+                return True
+            game = data[pos:pos + glen].decode('utf-8', errors='replace')[:20] or 'black2'
+            pos += glen
+            nlen = data[pos]
+            pos += 1
+            if pos + nlen > len(data):
+                conn.send_bytes(encode_error_bin(1, 'Truncated join'))
+                return True
+            name = data[pos:pos + nlen].decode('utf-8', errors='replace')[:16] or 'Player'
+            pos += nlen
+
+            fol: dict[str, Any] | None = None
+            if (flags & LR_META_FLAG_FOLLOWER) and pos + 3 <= len(data):
+                sp, form = struct.unpack_from('<HB', data, pos)
+                pos += 3
+                if sp != 0:
+                    fol = {'species': sp, 'form': form, 'shiny': bool(flags & LR_META_FLAG_FOL_SHINY)}
+                    if (flags & LR_META_FLAG_FOL_POSE) and pos + 6 <= len(data):
+                        dx = get_fx16_off_le(data, pos)
+                        dy = get_fx16_off_le(data, pos + 2)
+                        dz = get_fx16_off_le(data, pos + 4)
+                        pos += 6
+                        fol['x'] = x + dx
+                        fol['y'] = y + dy
+                        fol['z'] = z + dz
+                        fol['dir'] = (flags & LR_META_FLAG_FOL_DIR_MASK) >> LR_META_FLAG_FOL_DIR_SHIFT
+                        fol['moving'] = bool(flags & LR_META_FLAG_FOL_MOVING)
+                        if (flags & LR_META_FLAG_FOL_JUMPY) and pos + 2 <= len(data):
+                            fol['jumpY'] = get_fx16_off_le(data, pos)
+
+            grp = game_group(game)
+            peers = self._peers_in(code)
+            if conn.peer is None:
+                if len(peers) >= MAX_PEERS:
+                    conn.send_bytes(encode_error_bin(2, 'Room is full (8/8)'))
+                    return False
+                if peers and peers[0]['group'] != grp:
+                    conn.send_bytes(encode_error_bin(3, 'Game mismatch'))
+                    return False
+                pid = self._alloc_id(code)
+                if pid is None:
+                    return False
+                conn.peer = {
+                    'id': pid,
+                    'game': game,
+                    'group': grp,
+                    'name': name,
+                    'gender': gender,
+                    'modelId': model_id,
+                    'zoneId': zone_id,
+                    'x': x,
+                    'y': y,
+                    'z': z,
+                    'dir': pdir & 3,
+                    'drawStatus': draw_status,
+                    'ts16': ts16,
+                    'wm_beacon': None,
+                }
+                if fol is not None:
+                    conn.peer['follower'] = fol
+                if not conn.virtual:
+                    self._record_bin(code, pid, data)
+                conn.send_bytes(encode_welcome_bin(pid, code, peers))
+                for existing in peers:
+                    b = existing.get('wm_beacon')
+                    if b:
+                        conn.send_bytes(b)
+                self._broadcast_bytes_except(code, pid, encode_peer_join_bin(conn.peer))
+                if not conn.virtual:
+                    self._maybe_start_replay(code)
+            return True
+
+        if conn.peer is None:
+            return True
+        p = conn.peer
+        if not conn.virtual:
+            self._record_bin(code, p['id'], data)
+
+        if kind == LR_BIN_PEER_META:
+            if len(data) < 10:
+                return True
+            prev_zone = p['zoneId']
+            flags, zone_id, model_id, fol_sp, fol_form = struct.unpack_from('<BHHHB', data, 2)
+            p['zoneId'] = zone_id
+            if model_id != 0:
+                p['modelId'] = model_id
+            if (flags & LR_META_FLAG_FOLLOWER) and fol_sp != 0:
+                prev_f = p.get('follower') if isinstance(p.get('follower'), dict) else {}
+                nf: dict[str, Any] = {'species': fol_sp, 'form': fol_form, 'shiny': bool(flags & LR_META_FLAG_FOL_SHINY)}
+                for k in ('x', 'y', 'z', 'dir', 'moving', 'jumpY'):
+                    if k in prev_f:
+                        nf[k] = prev_f[k]
+                p['follower'] = nf
+            else:
+                p.pop('follower', None)
+
+            fwd = bytes([LR_BIN_MAGIC, LR_BIN_PEER_META, p['id']]) + data[2:10]
+            self._broadcast_bytes_except(code, p['id'], fwd)
+            if p['zoneId'] != prev_zone:
+                in_zone = [
+                    o.peer for o in self.rooms.get(code, [])
+                    if o is not conn and o.peer is not None and o.peer['zoneId'] == p['zoneId']
+                ]
+                if in_zone:
+                    conn.send_bytes(encode_zone_snapshot_bin(in_zone))
+            return True
+
+        if kind == LR_BIN_POS_DELTA:
+            if len(data) < 12:
+                return True
+            flags = data[2]
+            dg = data[3]
+            need = 12
+            if flags & LR_POS_FLAG_HAS_Y:
+                need += 3
+            if flags & LR_POS_FLAG_FOL_OFFSET:
+                need += 6 if (flags & LR_POS_FLAG_HAS_Y) else 4
+                if flags & LR_POS_FLAG_FOL_JUMPY:
+                    need += 2
+            if len(data) < need:
+                return True
+            p['dir'] = dg & 3
+            p['drawStatus'] = (dg >> 2) & 0x3F
+            p['ts16'] = struct.unpack_from('<H', data, 4)[0]
+            p['x'] = get_fx24_le(data, 6)
+            p['z'] = get_fx24_le(data, 9)
+            pos = 12
+            if flags & LR_POS_FLAG_HAS_Y:
+                p['y'] = get_fx24_le(data, pos)
+                pos += 3
+            if flags & LR_POS_FLAG_FOL_OFFSET:
+                dfx = get_fx16_off_le(data, pos)
+                dfz = get_fx16_off_le(data, pos + 2)
+                pos += 4
+                dfy = 0
+                if flags & LR_POS_FLAG_HAS_Y:
+                    dfy = get_fx16_off_le(data, pos)
+                    pos += 2
+                jy = get_fx16_off_le(data, pos) if (flags & LR_POS_FLAG_FOL_JUMPY) else 0
+                if isinstance(p.get('follower'), dict):
+                    f = p['follower']
+                    f['x'] = p['x'] + dfx
+                    f['y'] = p['y'] + dfy
+                    f['z'] = p['z'] + dfz
+                    f['dir'] = (flags & LR_POS_FLAG_FOL_DIR_MASK) >> LR_POS_FLAG_FOL_DIR_SHIFT
+                    f['moving'] = bool(flags & LR_POS_FLAG_FOL_MOVING)
+                    if jy != 0:
+                        f['jumpY'] = jy
+                    else:
+                        f.pop('jumpY', None)
+            elif isinstance(p.get('follower'), dict):
+                for k in ('x', 'y', 'z', 'jumpY'):
+                    p['follower'].pop(k, None)
+
+            fwd = bytes([LR_BIN_MAGIC, LR_BIN_PEER_POS_DELTA, p['id']]) + data[2:need]
+            for other in list(self.rooms.get(code, [])):
+                if other is not conn and other.peer is not None and other.peer['zoneId'] == p['zoneId']:
+                    other.send_bytes(fwd)
+            return True
+
+        if kind == LR_BIN_WM_BEACON:
+            if len(data) < 20:
+                return True
+            ggid = struct.unpack_from('<I', data, 8)[0]
+            info_len = data[19]
+            if ggid == 0 and info_len == 0:
+                p['wm_beacon'] = None
+                return True
+            fwd = bytes([LR_BIN_MAGIC, LR_BIN_WM_BEACON, p['id']]) + data[2:]
+            p['wm_beacon'] = fwd
+            self._broadcast_bytes_except(code, p['id'], fwd)
+            return True
+
+        if kind in (LR_BIN_DIRECT, LR_BIN_WM_CONNECT, LR_BIN_WM_CONNECT_ACK, LR_BIN_WM_DISCONNECT, LR_BIN_WM_MP, LR_BIN_IRC):
+            if len(data) < 4:
+                return True
+            to_id = data[2]
+            fwd = bytearray(data)
+            fwd[2] = p['id']
+            self._send_bytes_to(code, p['id'], to_id, bytes(fwd))
+            return True
+
+        return True
+
+    def _maybe_start_replay(self, code: str) -> None:
+        if not self.replay_events:
+            return
+        if self.replay_room is not None and code != self.replay_room:
+            return
+        existing = self.replay_tasks.get(code)
+        if existing is not None and not existing.done():
+            return
+        self.replay_tasks[code] = asyncio.create_task(self._run_replay(code))
+
+    async def _run_replay(self, code: str) -> None:
+        vconns: dict[int, ClientConn] = {}
+        try:
+            while True:
+                prev_t = self.replay_events[0].get('tMs', 0) if self.replay_events else 0
+                for ev in self.replay_events:
+                    if not any(not c.virtual for c in self.rooms.get(code, [])):
+                        return
+                    ev_t = int(ev.get('tMs', prev_t))
+                    dt_ms = max(0, ev_t - prev_t)
+                    prev_t = ev_t
+                    if self.replay_speed > 0.0 and dt_ms > 0:
+                        await asyncio.sleep((dt_ms / 1000.0) / self.replay_speed)
+                    elif dt_ms == 0:
+                        await asyncio.sleep(0)
+
+                    rec_pid = int(ev.get('peer', 1))
+                    if ev.get('leave'):
+                        vc = vconns.pop(rec_pid, None)
+                        if vc is not None:
+                            self._detach(code, vc)
+                    elif 'binB64' in ev:
+                        raw = base64.b64decode(ev['binB64'])
+                        vc = vconns.get(rec_pid)
+                        if vc is None and len(raw) >= 2 and raw[1] == LR_BIN_JOIN:
+                            vc = ClientConn(None)
+                            self.rooms.setdefault(code, []).append(vc)
+                            vconns[rec_pid] = vc
+                        if vc is not None:
+                            if not self._handle_room_binary(code, vc, raw):
+                                self._detach(code, vconns.pop(rec_pid))
+
+                    for c in list(self.rooms.get(code, [])):
+                        if c.writer is not None:
+                            try:
+                                await c.writer.drain()
+                            except Exception:
+                                pass
+                if not self.replay_loop:
+                    break
+                for vc in list(vconns.values()):
+                    self._detach(code, vc)
+                vconns.clear()
+        finally:
+            for vc in list(vconns.values()):
+                self._detach(code, vc)
+            for c in list(self.rooms.get(code, [])):
+                if c.writer is not None:
+                    try:
+                        await c.writer.drain()
+                    except Exception:
+                        pass
 
     def _detach(self, code: str, conn: ClientConn) -> None:
         conns = self.rooms.get(code)
@@ -360,10 +843,16 @@ class RelayServer:
             conns.remove(conn)
         if conn.peer is not None:
             pid = conn.peer['id']
+            if not conn.virtual:
+                self._record_bin(code, pid, None, leave=True)
             conn.peer = None
-            self._broadcast_except(code, pid, {'t': 'peer_leave', 'id': pid})
-        if conns is not None and not conns:
-            self.rooms.pop(code, None)
+            self._broadcast_bytes_except(code, pid, bytes([LR_BIN_MAGIC, LR_BIN_PEER_LEAVE, pid]))
+        if conns is not None and not any(not c.virtual for c in conns):
+            task = self.replay_tasks.pop(code, None)
+            if task is not None and not task.done():
+                task.cancel()
+            if not conns:
+                self.rooms.pop(code, None)
 
     async def handle_client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         try:
@@ -1390,7 +1879,8 @@ class RelayServer:
             return
 
         if path.startswith('/room/') and headers.get('upgrade', '').lower() == 'websocket':
-            code = sanitize_code(path[6:])
+            raw_code = path[6:]
+            code = gen_code() if raw_code.upper() == 'NEW' else sanitize_code(raw_code)
             ws_key = headers.get('sec-websocket-key')
             if not code or not ws_key:
                 http_json('400 Bad Request', {'error': 'bad_room_or_ws'})
@@ -1420,122 +1910,12 @@ class RelayServer:
                         writer.write(ws_frame(payload, 10))
                         await writer.drain()
                         continue
-                    try:
-                        obj = json.loads(payload.decode('utf-8'))
-                    except Exception:
-                        conn.send_json({'t': 'error', 'code': 'bad_json', 'message': 'Malformed message'})
-                        await writer.drain()
-                        continue
-
-                    t = obj.get('t')
-                    if t == 'ping':
-                        conn.send_json({'t': 'pong'})
-                    elif t == 'join':
-                        game = str(obj.get('game', 'black2'))[:20]
-                        grp = game_group(game)
-                        peers = self._peers_in(code)
-                        if conn.peer is None:
-                            if len(peers) >= MAX_PEERS:
-                                conn.send_json({'t': 'error', 'code': 'room_full', 'message': 'Room is full'})
-                                break
-                            if peers and peers[0]['group'] != grp:
-                                conn.send_json({'t': 'error', 'code': 'game_mismatch', 'message': 'Game mismatch'})
-                                break
-                            pid = self._alloc_id(code)
-                            if pid is None:
-                                break
-                            conn.peer = {
-                                'id': pid,
-                                'game': game,
-                                'group': grp,
-                                'name': str(obj.get('name', 'Player'))[:16],
-                                'gender': int(obj.get('gender', 0)),
-                                'modelId': int(obj.get('modelId', 0)),
-                                'zoneId': int(obj.get('zoneId', 0)),
-                                'x': int(obj.get('x', 0)),
-                                'y': int(obj.get('y', 0)),
-                                'z': int(obj.get('z', 0)),
-                                'dir': int(obj.get('dir', 0)),
-                                'drawStatus': int(obj.get('drawStatus', 0)),
-                            }
-                            if obj.get('ts') is not None:
-                                conn.peer['ts'] = int(obj['ts'])
-                            if obj.get('follower') is not None:
-                                conn.peer['follower'] = obj['follower']
-                            conn.send_json({
-                                't': 'welcome',
-                                'protocol': PROTOCOL_VERSION,
-                                'peerId': pid,
-                                'code': code,
-                                'game': game,
-                                'peers': peers,
-                            })
-                            self._broadcast_except(code, pid, {'t': 'peer_join', 'peer': conn.peer})
-                    elif t == 'pos' and conn.peer is not None:
-                        p = conn.peer
-                        p['zoneId'] = int(obj.get('zoneId', p['zoneId']))
-                        p['x'] = int(obj.get('x', p['x']))
-                        p['y'] = int(obj.get('y', p['y']))
-                        p['z'] = int(obj.get('z', p['z']))
-                        p['dir'] = int(obj.get('dir', p['dir']))
-                        p['drawStatus'] = int(obj.get('drawStatus', p['drawStatus']))
-                        if int(obj.get('modelId', 0)) != 0:
-                            p['modelId'] = int(obj['modelId'])
-                        if obj.get('ts') is not None:
-                            p['ts'] = int(obj['ts'])
-                        if 'follower' in obj:
-                            if obj['follower'] is None:
-                                p.pop('follower', None)
-                            else:
-                                p['follower'] = obj['follower']
-                        out = {
-                            't': 'peer_pos',
-                            'id': p['id'],
-                            'zoneId': p['zoneId'],
-                            'x': p['x'],
-                            'y': p['y'],
-                            'z': p['z'],
-                            'dir': p['dir'],
-                            'drawStatus': p['drawStatus'],
-                            'modelId': p['modelId'],
-                        }
-                        if 'ts' in p:
-                            out['ts'] = p['ts']
-                        if 'follower' in p:
-                            out['follower'] = p['follower']
-                        self._broadcast_except(code, p['id'], out)
-                    elif t == 'direct' and conn.peer is not None:
-                        to_id = int(obj.get('to', 0))
-                        for other in self.rooms.get(code, []):
-                            if other.peer and other.peer['id'] == to_id:
-                                other.send_json({
-                                    't': 'direct',
-                                    'from': conn.peer['id'],
-                                    'kind': str(obj.get('kind', '')),
-                                    'payload': obj.get('payload'),
-                                })
-                                break
-                    elif t == 'wm_beacon' and conn.peer is not None:
-                        self._broadcast_except(code, conn.peer['id'], {
-                            't': 'wm_beacon', 'from': conn.peer['id'],
-                            'mac': str(obj.get('mac', '')), 'ggid': int(obj.get('ggid', 0)),
-                            'tgid': int(obj.get('tgid', 0)), 'pSize': int(obj.get('pSize', 0)),
-                            'cSize': int(obj.get('cSize', 0)), 'entry': int(obj.get('entry', 1)),
-                            'infoB64': str(obj.get('infoB64', '')),
-                        })
-                    elif t in ('wm_connect', 'wm_connect_ack', 'wm_mp', 'wm_disconnect', 'irc_frame') and conn.peer is not None:
-                        to_id = int(obj.get('to', 0))
-                        fwd = {k: v for k, v in obj.items() if k != 'to'}
-                        fwd['from'] = conn.peer['id']
-                        if to_id == 0:
-                            self._broadcast_except(code, conn.peer['id'], fwd)
-                        else:
-                            for other in self.rooms.get(code, []):
-                                if other.peer and other.peer['id'] == to_id:
-                                    other.send_json(fwd)
-                                    break
-                    elif t == 'leave':
-                        break
+                    if op == 2:
+                        if not self._handle_room_binary(code, conn, payload):
+                            await writer.drain()
+                            break
+                    else:
+                        conn.send_bytes(encode_error_bin(4, 'Binary v2 protocol required'))
                     await writer.drain()
             finally:
                 self._detach(code, conn)
@@ -1572,35 +1952,51 @@ class RelayServer:
                         writer.write(ws_frame(payload, 0xA))
                         await writer.drain()
                         continue
-                    if opcode != 0x1:
+                    if opcode != 0x2 or len(payload) < 2 or payload[0] != LR_BIN_MAGIC:
                         continue
-                    obj = json.loads(payload.decode('utf-8'))
-                    t = obj.get('t')
-                    if t == 'dwc_join':
+                    kind = payload[1]
+                    if kind == LR_BIN_DWC_JOIN and len(payload) >= 8:
+                        pid = struct.unpack_from('<i', payload, 2)[0]
+                        pos = 6
+                        glen = payload[pos]
+                        pos += 1
+                        if pos + glen + 1 > len(payload):
+                            continue
+                        pos += glen
+                        nlen = payload[pos]
+                        pos += 1
+                        if pos + nlen > len(payload):
+                            continue
+                        name = payload[pos:pos + nlen].decode('utf-8', errors='replace')[:16] or 'Player'
                         used = {c.peer['aid'] for c in self.dwc_rooms.get(bkt, []) if c.peer}
                         aid = next(i for i in range(8) if i not in used)
-                        conn.peer = {'aid': aid, 'pid': int(obj.get('pid', 0)), 'name': str(obj.get('name', 'Player'))[:16]}
+                        conn.peer = {'aid': aid, 'pid': pid, 'name': name}
                         for other in list(self.dwc_rooms.get(bkt, [])):
                             if other is not conn and other.peer:
                                 self_srv = aid < other.peer['aid']
-                                conn.send_json({'t': 'dwc_matched', 'selfAid': aid, 'peerAid': other.peer['aid'], 'isServer': self_srv, 'peerPid': other.peer['pid'], 'peerName': other.peer['name']})
-                                other.send_json({'t': 'dwc_matched', 'selfAid': other.peer['aid'], 'peerAid': aid, 'isServer': not self_srv, 'peerPid': conn.peer['pid'], 'peerName': conn.peer['name']})
-                                await other.writer.drain()
+                                conn.send_bytes(encode_dwc_matched_bin(aid, other.peer['aid'], self_srv, other.peer['pid'], other.peer['name']))
+                                other.send_bytes(encode_dwc_matched_bin(other.peer['aid'], aid, not self_srv, pid, name))
+                                if other.writer is not None:
+                                    await other.writer.drain()
                         await writer.drain()
-                    elif t == 'dwc_pkt' and conn.peer:
-                        to_aid = int(obj.get('toAid', 255))
-                        fwd = {'t': 'dwc_pkt', 'fromAid': conn.peer['aid'], 'reliable': bool(obj.get('reliable', True)), 'dataB64': str(obj.get('dataB64', ''))}
+                    elif kind == LR_BIN_DWC_PKT and conn.peer and len(payload) >= 4:
+                        to_aid = payload[2]
+                        fwd = bytearray(payload)
+                        fwd[2] = conn.peer['aid']
+                        fwd_b = bytes(fwd)
                         for other in list(self.dwc_rooms.get(bkt, [])):
                             if other is not conn and other.peer and (to_aid == 255 or other.peer['aid'] == to_aid):
-                                other.send_json(fwd)
-                                await other.writer.drain()
+                                other.send_bytes(fwd_b)
+                                if other.writer is not None:
+                                    await other.writer.drain()
             finally:
                 if conn in self.dwc_rooms.get(bkt, []):
                     self.dwc_rooms[bkt].remove(conn)
                 if conn.peer:
+                    left_pkt = bytes([LR_BIN_MAGIC, LR_BIN_DWC_PEER_LEFT, conn.peer['aid']])
                     for other in list(self.dwc_rooms.get(bkt, [])):
                         if other.peer:
-                            other.send_json({'t': 'dwc_peer_left', 'aid': conn.peer['aid']})
+                            other.send_bytes(left_pkt)
                 try:
                     writer.close()
                 except Exception:
@@ -1612,20 +2008,51 @@ class RelayServer:
         writer.close()
 
 
-async def run_server(host: str, port: int) -> None:
-    relay = RelayServer()
+async def run_server(
+    host: str,
+    port: int,
+    record_path: str | None = None,
+    replay_path: str | None = None,
+    replay_room: str | None = None,
+    replay_speed: float = 1.0,
+    replay_loop: bool = False,
+) -> None:
+    relay = RelayServer(
+        record_path=record_path,
+        replay_path=replay_path,
+        replay_room=replay_room,
+        replay_speed=replay_speed,
+        replay_loop=replay_loop,
+    )
     srv = await asyncio.start_server(relay.handle_client, host, port)
     print(f'pokebw-linkroom-relay dev listening on http://{host}:{port}', flush=True)
-    async with srv:
-        await srv.serve_forever()
+    try:
+        async with srv:
+            await srv.serve_forever()
+    finally:
+        if relay.record_fp is not None:
+            relay.record_fp.close()
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--port', type=int, default=8787)
+    ap.add_argument('--record', default=None, help='Record room events to a JSONL trace file')
+    ap.add_argument('--replay', default=None, help='Replay recorded virtual peers from a JSONL trace file')
+    ap.add_argument('--replay-room', default=None, help='Restrict replay to a specific room code (default: any room)')
+    ap.add_argument('--replay-speed', type=float, default=1.0, help='Replay speed multiplier (0 = instant)')
+    ap.add_argument('--replay-loop', action='store_true', help='Loop the replay trace while a client stays connected')
     args = ap.parse_args()
-    asyncio.run(run_server(args.host, args.port))
+    asyncio.run(run_server(
+        args.host,
+        args.port,
+        record_path=args.record,
+        replay_path=args.replay,
+        replay_room=args.replay_room,
+        replay_speed=args.replay_speed,
+        replay_loop=args.replay_loop,
+    ))
 
 
 if __name__ == '__main__':

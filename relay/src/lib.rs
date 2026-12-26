@@ -3,12 +3,83 @@ use worker::*;
 
 mod lan_tls;
 
-const PROTOCOL_VERSION: u32 = 1;
+const PROTOCOL_VERSION: u32 = 2;
 const MAX_PEERS: usize = 8;
 const CODE_ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+const LR_BIN_MAGIC: u8 = 0xB2;
+const LR_BIN_POS_DELTA: u8 = 0x01;
+const LR_BIN_PEER_POS_DELTA: u8 = 0x02;
+const LR_BIN_WM_MP: u8 = 0x03;
+const LR_BIN_IRC: u8 = 0x04;
+const LR_BIN_DIRECT: u8 = 0x05;
+const LR_BIN_ZONE_SNAPSHOT: u8 = 0x06;
+
+const LR_BIN_JOIN: u8 = 0x10;
+const LR_BIN_WELCOME: u8 = 0x11;
+const LR_BIN_PEER_JOIN: u8 = 0x12;
+const LR_BIN_PEER_LEAVE: u8 = 0x13;
+const LR_BIN_ERROR: u8 = 0x14;
+const LR_BIN_LEAVE: u8 = 0x15;
+const LR_BIN_PING: u8 = 0x16;
+const LR_BIN_PONG: u8 = 0x17;
+const LR_BIN_PEER_META: u8 = 0x18;
+
+const LR_BIN_WM_BEACON: u8 = 0x20;
+const LR_BIN_WM_CONNECT: u8 = 0x21;
+const LR_BIN_WM_CONNECT_ACK: u8 = 0x22;
+const LR_BIN_WM_DISCONNECT: u8 = 0x23;
+
+const LR_BIN_DWC_JOIN: u8 = 0x30;
+const LR_BIN_DWC_MATCHED: u8 = 0x31;
+const LR_BIN_DWC_PKT: u8 = 0x32;
+const LR_BIN_DWC_PEER_LEFT: u8 = 0x33;
+
+const LR_POS_FLAG_HAS_Y: u8 = 0x02;
+const LR_POS_FLAG_FOL_OFFSET: u8 = 0x04;
+const LR_POS_FLAG_FOL_MOVING: u8 = 0x08;
+const LR_POS_FLAG_FOL_JUMPY: u8 = 0x10;
+const LR_POS_FLAG_FOL_DIR_SHIFT: u8 = 5;
+const LR_POS_FLAG_FOL_DIR_MASK: u8 = 0x60;
+
+const LR_META_FLAG_FOLLOWER: u8 = 0x01;
+const LR_META_FLAG_FOL_SHINY: u8 = 0x02;
+const LR_META_FLAG_FOL_POSE: u8 = 0x04;
+const LR_META_FLAG_FOL_MOVING: u8 = 0x08;
+const LR_META_FLAG_FOL_JUMPY: u8 = 0x10;
+const LR_META_FLAG_FOL_DIR_SHIFT: u8 = 5;
+const LR_META_FLAG_FOL_DIR_MASK: u8 = 0x60;
+
+#[inline]
+fn put_fx24_le(out: &mut Vec<u8>, fx: i32) {
+    let q = (fx >> 8) as u32;
+    out.push((q & 0xFF) as u8);
+    out.push(((q >> 8) & 0xFF) as u8);
+    out.push(((q >> 16) & 0xFF) as u8);
+}
+
+#[inline]
+fn get_fx24_le(b: &[u8]) -> i32 {
+    let mut v = (b[0] as u32) | ((b[1] as u32) << 8) | ((b[2] as u32) << 16);
+    if (v & 0x0080_0000) != 0 {
+        v |= 0xFF00_0000;
+    }
+    (v << 8) as i32
+}
+
+#[inline]
+fn put_fx16_off_le(out: &mut Vec<u8>, diff_fx: i32) {
+    let q = (diff_fx >> 8).clamp(-32768, 32767) as i16;
+    out.extend_from_slice(&q.to_le_bytes());
+}
+
+#[inline]
+fn get_fx16_off_le(b: &[u8]) -> i32 {
+    (i16::from_le_bytes([b[0], b[1]]) as i32) << 8
+}
+
 /* ============================================================================
- * Shared Room Types & Protocol (v1)
+ * Shared Room Types & Pure-Binary v2 Wire Codec
  * ============================================================================ */
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -48,243 +119,12 @@ pub struct PeerState {
     pub z: i32,
     pub dir: u8,
     pub draw_status: u16,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ts: Option<u32>,
+    #[serde(default)]
+    pub ts16: u16,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub follower: Option<FollowerState>,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(tag = "t", rename_all = "snake_case")]
-enum ClientMsg {
-    #[serde(rename_all = "camelCase")]
-    Join {
-        game: String,
-        name: String,
-        #[serde(default)]
-        gender: u8,
-        #[serde(default)]
-        model_id: u16,
-        #[serde(default)]
-        zone_id: u16,
-        #[serde(default)]
-        x: i32,
-        #[serde(default)]
-        y: i32,
-        #[serde(default)]
-        z: i32,
-        #[serde(default)]
-        dir: u8,
-        #[serde(default)]
-        draw_status: u16,
-        #[serde(default)]
-        ts: Option<u32>,
-        #[serde(default)]
-        follower: Option<FollowerState>,
-    },
-    #[serde(rename_all = "camelCase")]
-    Pos {
-        zone_id: u16,
-        x: i32,
-        y: i32,
-        z: i32,
-        #[serde(default)]
-        dir: u8,
-        #[serde(default)]
-        draw_status: u16,
-        #[serde(default)]
-        model_id: u16,
-        #[serde(default)]
-        ts: Option<u32>,
-        #[serde(default)]
-        follower: Option<FollowerState>,
-    },
-    Direct {
-        to: u8,
-        kind: String,
-        #[serde(default)]
-        payload: serde_json::Value,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmBeacon {
-        mac: String,
-        ggid: u32,
-        tgid: u16,
-        p_size: u16,
-        c_size: u16,
-        #[serde(default = "default_one_u8")]
-        entry: u8,
-        #[serde(default)]
-        info_b64: String,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmConnect {
-        to: u8,
-        mac: String,
-        #[serde(default)]
-        ssid_b64: String,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmConnectAck {
-        to: u8,
-        aid: u16,
-        ok: bool,
-        p_size: u16,
-        c_size: u16,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmMp {
-        #[serde(default)]
-        to: u8,
-        port: u16,
-        aid: u16,
-        #[serde(default)]
-        seq: u16,
-        data_b64: String,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmDisconnect {
-        #[serde(default)]
-        to: u8,
-        aid: u16,
-    },
-    #[serde(rename_all = "camelCase")]
-    IrcFrame {
-        #[serde(default)]
-        to: u8,
-        data_b64: String,
-    },
-    #[serde(rename_all = "camelCase")]
-    DwcJoin {
-        #[serde(default)]
-        game: String,
-        #[serde(default)]
-        #[allow(dead_code)]
-        mode: String,
-        #[serde(default)]
-        name: String,
-        #[serde(default)]
-        pid: i32,
-    },
-    #[serde(rename_all = "camelCase")]
-    DwcPkt {
-        #[serde(default)]
-        to_aid: u8,
-        #[serde(default = "default_true")]
-        reliable: bool,
-        data_b64: String,
-    },
-    Leave,
-    Ping,
-}
-
-fn default_one_u8() -> u8 {
-    1
-}
-
-#[derive(Serialize)]
-#[serde(tag = "t", rename_all = "snake_case")]
-enum ServerMsg<'a> {
-    #[serde(rename_all = "camelCase")]
-    Welcome {
-        protocol: u32,
-        peer_id: u8,
-        code: &'a str,
-        game: &'a str,
-        peers: Vec<PeerState>,
-    },
-    PeerJoin {
-        peer: &'a PeerState,
-    },
-    #[serde(rename_all = "camelCase")]
-    PeerPos {
-        id: u8,
-        zone_id: u16,
-        x: i32,
-        y: i32,
-        z: i32,
-        dir: u8,
-        draw_status: u16,
-        model_id: u16,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        ts: Option<u32>,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        follower: &'a Option<FollowerState>,
-    },
-    PeerLeave {
-        id: u8,
-    },
-    Direct {
-        from: u8,
-        kind: &'a str,
-        payload: &'a serde_json::Value,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmBeacon {
-        from: u8,
-        mac: &'a str,
-        ggid: u32,
-        tgid: u16,
-        p_size: u16,
-        c_size: u16,
-        entry: u8,
-        info_b64: &'a str,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmConnect {
-        from: u8,
-        mac: &'a str,
-        ssid_b64: &'a str,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmConnectAck {
-        from: u8,
-        aid: u16,
-        ok: bool,
-        p_size: u16,
-        c_size: u16,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmMp {
-        from: u8,
-        port: u16,
-        aid: u16,
-        seq: u16,
-        data_b64: &'a str,
-    },
-    #[serde(rename_all = "camelCase")]
-    WmDisconnect {
-        from: u8,
-        aid: u16,
-    },
-    #[serde(rename_all = "camelCase")]
-    IrcFrame {
-        from: u8,
-        data_b64: &'a str,
-    },
-    #[serde(rename_all = "camelCase")]
-    DwcMatched {
-        self_aid: u8,
-        peer_aid: u8,
-        is_server: bool,
-        peer_pid: i32,
-        peer_name: &'a str,
-    },
-    #[serde(rename_all = "camelCase")]
-    DwcPkt {
-        from_aid: u8,
-        reliable: bool,
-        data_b64: &'a str,
-    },
-    #[serde(rename_all = "camelCase")]
-    DwcPeerLeft {
-        aid: u8,
-    },
-    Pong,
-    Error {
-        code: &'a str,
-        message: &'a str,
-    },
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wm_beacon: Option<Vec<u8>>,
 }
 
 /* ============================================================================
@@ -376,6 +216,10 @@ struct DreamRadarItem {
     item: u16,
     #[serde(default = "default_one_u16")]
     quantity: u16,
+}
+
+fn default_one_u8() -> u8 {
+    1
 }
 
 fn default_one_u16() -> u16 {
@@ -1737,13 +1581,25 @@ async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     }
 
     if let Some(raw_code) = path.strip_prefix("/room/") {
-        let code = match sanitize_room_code(raw_code) {
-            Some(c) => c,
-            None => return Ok(Response::error("Invalid room code", 400)?.with_headers(cors_headers()?)),
+        let (code, forward_req) = if raw_code.eq_ignore_ascii_case("NEW") {
+            let gen = generate_room_code()?;
+            let mut new_url = req.url()?;
+            new_url.set_path(&format!("/room/{gen}"));
+            let mut init = RequestInit::new();
+            init.with_method(req.method());
+            init.with_headers(req.headers().clone());
+            let r = Request::new_with_init(new_url.as_str(), &init)?;
+            (gen, r)
+        } else {
+            let c = match sanitize_room_code(raw_code) {
+                Some(c) => c,
+                None => return Ok(Response::error("Invalid room code", 400)?.with_headers(cors_headers()?)),
+            };
+            (c, req)
         };
         let namespace = env.durable_object("ROOMS")?;
         let stub = namespace.id_from_name(&code)?.get_stub()?;
-        return stub.fetch_with_request(req).await;
+        return stub.fetch_with_request(forward_req).await;
     }
 
     // Real-Time DWC Matchmaking & Wi-Fi Club Tunnel (/dwc/<bucket>)
@@ -1823,7 +1679,7 @@ async fn scheduled(_event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
 }
 
 /* ============================================================================
- * RoomDurableObject (WebSocket Hibernation — Shared Overworld + Direct Channel)
+ * RoomDurableObject (WebSocket Hibernation — Pure-Binary v2 Room + DWC)
  * ============================================================================ */
 
 #[durable_object]
@@ -1842,20 +1698,42 @@ impl RoomDurableObject {
         let _ = ws.serialize_attachment(peer);
     }
 
-    fn send_json(ws: &WebSocket, msg: &ServerMsg<'_>) {
-        if let Ok(text) = serde_json::to_string(msg) {
-            let _ = ws.send_with_str(text);
-        }
+    fn send_bin(ws: &WebSocket, bytes: &[u8]) {
+        let _ = ws.send_with_bytes(bytes);
     }
 
-    fn broadcast_except(&self, skip_id: u8, msg: &ServerMsg<'_>) {
-        let Ok(text) = serde_json::to_string(msg) else {
-            return;
-        };
+    fn send_error(ws: &WebSocket, err_code: u8, msg: &str) {
+        let mb = msg.as_bytes();
+        let mlen = mb.len().min(47);
+        let mut out = Vec::with_capacity(4 + mlen);
+        out.push(LR_BIN_MAGIC);
+        out.push(LR_BIN_ERROR);
+        out.push(err_code);
+        out.push(mlen as u8);
+        out.extend_from_slice(&mb[..mlen]);
+        Self::send_bin(ws, &out);
+    }
+
+    fn broadcast_bytes_except(&self, skip_id: u8, bytes: &[u8]) {
         for sock in self.state.get_websockets() {
             if let Some(p) = Self::read_peer(&sock) {
                 if p.id != skip_id {
-                    let _ = sock.send_with_str(&text);
+                    Self::send_bin(&sock, bytes);
+                }
+            }
+        }
+    }
+
+    fn send_bytes_to(&self, sender_id: u8, to_id: u8, bytes: &[u8]) {
+        if to_id == 0 {
+            self.broadcast_bytes_except(sender_id, bytes);
+            return;
+        }
+        for sock in self.state.get_websockets() {
+            if let Some(p) = Self::read_peer(&sock) {
+                if p.id == to_id {
+                    Self::send_bin(&sock, bytes);
+                    break;
                 }
             }
         }
@@ -1890,10 +1768,542 @@ impl RoomDurableObject {
         String::new()
     }
 
+    fn append_peer_record(out: &mut Vec<u8>, peer: &PeerState) {
+        let mut flags = 0u8;
+        if let Some(f) = &peer.follower {
+            if f.species != 0 {
+                flags |= LR_META_FLAG_FOLLOWER;
+                if f.shiny {
+                    flags |= LR_META_FLAG_FOL_SHINY;
+                }
+                if f.x.is_some() && f.z.is_some() {
+                    flags |= LR_META_FLAG_FOL_POSE;
+                    if f.moving.unwrap_or(false) {
+                        flags |= LR_META_FLAG_FOL_MOVING;
+                    }
+                    let fdir = f.dir.unwrap_or(peer.dir) & 3;
+                    flags |= (fdir << LR_META_FLAG_FOL_DIR_SHIFT) & LR_META_FLAG_FOL_DIR_MASK;
+                    if f.jump_y.unwrap_or(0) != 0 {
+                        flags |= LR_META_FLAG_FOL_JUMPY;
+                    }
+                }
+            }
+        }
+        let nb = peer.name.as_bytes();
+        let nlen = nb.len().min(16);
+        out.push(peer.id);
+        out.push(peer.gender);
+        out.extend_from_slice(&peer.model_id.to_le_bytes());
+        out.extend_from_slice(&peer.zone_id.to_le_bytes());
+        out.extend_from_slice(&peer.draw_status.to_le_bytes());
+        out.push(peer.dir & 3);
+        out.push(flags);
+        out.extend_from_slice(&peer.ts16.to_le_bytes());
+        put_fx24_le(out, peer.x);
+        put_fx24_le(out, peer.y);
+        put_fx24_le(out, peer.z);
+        out.push(nlen as u8);
+        out.extend_from_slice(&nb[..nlen]);
+        if (flags & LR_META_FLAG_FOLLOWER) != 0 {
+            if let Some(f) = &peer.follower {
+                out.extend_from_slice(&f.species.to_le_bytes());
+                out.push(f.form);
+                if (flags & LR_META_FLAG_FOL_POSE) != 0 {
+                    put_fx16_off_le(out, f.x.unwrap_or(peer.x) - peer.x);
+                    put_fx16_off_le(out, f.y.unwrap_or(peer.y) - peer.y);
+                    put_fx16_off_le(out, f.z.unwrap_or(peer.z) - peer.z);
+                    if (flags & LR_META_FLAG_FOL_JUMPY) != 0 {
+                        put_fx16_off_le(out, f.jump_y.unwrap_or(0));
+                    }
+                }
+            }
+        }
+    }
+
+    fn encode_welcome(peer_id: u8, code: &str, peers: &[PeerState]) -> Vec<u8> {
+        let cb = code.as_bytes();
+        let clen = cb.len().min(12);
+        let mut out = Vec::with_capacity(16 + peers.len() * 48);
+        out.push(LR_BIN_MAGIC);
+        out.push(LR_BIN_WELCOME);
+        out.push(PROTOCOL_VERSION as u8);
+        out.push(peer_id);
+        out.push(clen as u8);
+        out.extend_from_slice(&cb[..clen]);
+        out.push(peers.len().min(MAX_PEERS) as u8);
+        for p in peers.iter().take(MAX_PEERS) {
+            Self::append_peer_record(&mut out, p);
+        }
+        out
+    }
+
+    fn encode_peer_join(peer: &PeerState) -> Vec<u8> {
+        let mut out = Vec::with_capacity(64);
+        out.push(LR_BIN_MAGIC);
+        out.push(LR_BIN_PEER_JOIN);
+        Self::append_peer_record(&mut out, peer);
+        out
+    }
+
+    fn encode_zone_snapshot(peers: &[&PeerState]) -> Vec<u8> {
+        let mut out = Vec::with_capacity(8 + peers.len() * 48);
+        out.push(LR_BIN_MAGIC);
+        out.push(LR_BIN_ZONE_SNAPSHOT);
+        out.push(peers.len().min(MAX_PEERS) as u8);
+        for p in peers.iter().take(MAX_PEERS) {
+            Self::append_peer_record(&mut out, p);
+        }
+        out
+    }
+
+    fn encode_dwc_matched(self_aid: u8, peer_aid: u8, is_server: bool, peer_pid: i32, peer_name: &str) -> Vec<u8> {
+        let nb = peer_name.as_bytes();
+        let nlen = nb.len().min(16);
+        let mut out = Vec::with_capacity(11 + nlen);
+        out.push(LR_BIN_MAGIC);
+        out.push(LR_BIN_DWC_MATCHED);
+        out.push(self_aid);
+        out.push(peer_aid);
+        out.push(if is_server { 1 } else { 0 });
+        out.push(0);
+        out.extend_from_slice(&peer_pid.to_le_bytes());
+        out.push(nlen as u8);
+        out.extend_from_slice(&nb[..nlen]);
+        out
+    }
+
     fn detach_and_notify(&self, ws: &WebSocket) {
         if let Some(peer) = Self::read_peer(ws) {
             Self::write_peer(ws, None);
-            self.broadcast_except(peer.id, &ServerMsg::PeerLeave { id: peer.id });
+            let leave = [LR_BIN_MAGIC, LR_BIN_PEER_LEAVE, peer.id];
+            self.broadcast_bytes_except(peer.id, &leave);
+        }
+    }
+
+    fn handle_room_binary(&self, ws: &WebSocket, data: &[u8]) {
+        if data.len() < 2 || data[0] != LR_BIN_MAGIC {
+            return;
+        }
+        match data[1] {
+            LR_BIN_PING => {
+                Self::send_bin(ws, &[LR_BIN_MAGIC, LR_BIN_PONG]);
+            }
+            LR_BIN_LEAVE => {
+                self.detach_and_notify(ws);
+                let _ = ws.close(Some(1000), Some("leave"));
+            }
+            LR_BIN_JOIN => {
+                if data.len() < 25 {
+                    Self::send_error(ws, 1, "Malformed join");
+                    return;
+                }
+                let proto = data[2];
+                if proto != PROTOCOL_VERSION as u8 {
+                    Self::send_error(ws, 4, "Update required (v2)");
+                    let _ = ws.close(Some(4004), Some("protocol_mismatch"));
+                    return;
+                }
+                let gender = data[3];
+                let model_id = u16::from_le_bytes([data[4], data[5]]);
+                let zone_id = u16::from_le_bytes([data[6], data[7]]);
+                let draw_status = u16::from_le_bytes([data[8], data[9]]);
+                let dir = data[10] & 3;
+                let flags = data[11];
+                let ts16 = u16::from_le_bytes([data[12], data[13]]);
+                let x = get_fx24_le(&data[14..17]);
+                let y = get_fx24_le(&data[17..20]);
+                let z = get_fx24_le(&data[20..23]);
+                let mut pos = 23usize;
+                let glen = data[pos] as usize;
+                pos += 1;
+                if pos + glen + 1 > data.len() {
+                    Self::send_error(ws, 1, "Truncated join");
+                    return;
+                }
+                let game: String = String::from_utf8_lossy(&data[pos..pos + glen]).chars().take(20).collect();
+                pos += glen;
+                let nlen = data[pos] as usize;
+                pos += 1;
+                if pos + nlen > data.len() {
+                    Self::send_error(ws, 1, "Truncated join");
+                    return;
+                }
+                let name: String = String::from_utf8_lossy(&data[pos..pos + nlen]).chars().take(16).collect();
+                pos += nlen;
+
+                let mut follower = None;
+                if (flags & LR_META_FLAG_FOLLOWER) != 0 && pos + 3 <= data.len() {
+                    let sp = u16::from_le_bytes([data[pos], data[pos + 1]]);
+                    let form = data[pos + 2];
+                    pos += 3;
+                    if sp != 0 {
+                        let (fx, fy, fz, fdir, fmov, fjump) = if (flags & LR_META_FLAG_FOL_POSE) != 0 && pos + 6 <= data.len() {
+                            let dx = get_fx16_off_le(&data[pos..pos + 2]);
+                            let dy = get_fx16_off_le(&data[pos + 2..pos + 4]);
+                            let dz = get_fx16_off_le(&data[pos + 4..pos + 6]);
+                            pos += 6;
+                            let jy = if (flags & LR_META_FLAG_FOL_JUMPY) != 0 && pos + 2 <= data.len() {
+                                Some(get_fx16_off_le(&data[pos..pos + 2]))
+                            } else {
+                                None
+                            };
+                            (
+                                Some(x + dx),
+                                Some(y + dy),
+                                Some(z + dz),
+                                Some((flags & LR_META_FLAG_FOL_DIR_MASK) >> LR_META_FLAG_FOL_DIR_SHIFT),
+                                Some((flags & LR_META_FLAG_FOL_MOVING) != 0),
+                                jy,
+                            )
+                        } else {
+                            (None, None, None, None, None, None)
+                        };
+                        follower = Some(FollowerState {
+                            species: sp,
+                            form,
+                            shiny: (flags & LR_META_FLAG_FOL_SHINY) != 0,
+                            x: fx,
+                            y: fy,
+                            z: fz,
+                            dir: fdir,
+                            moving: fmov,
+                            jump_y: fjump,
+                        });
+                    }
+                }
+
+                if let Some(mut existing) = Self::read_peer(ws) {
+                    existing.name = name;
+                    existing.gender = gender;
+                    existing.model_id = model_id;
+                    existing.zone_id = zone_id;
+                    existing.x = x;
+                    existing.y = y;
+                    existing.z = z;
+                    existing.dir = dir;
+                    existing.draw_status = draw_status;
+                    existing.ts16 = ts16;
+                    existing.follower = follower;
+                    Self::write_peer(ws, Some(&existing));
+                    return;
+                }
+
+                let peers = self.current_peers();
+                if peers.len() >= MAX_PEERS {
+                    Self::send_error(ws, 2, "Room is full (8/8)");
+                    let _ = ws.close(Some(4001), Some("room_full"));
+                    return;
+                }
+
+                let group = game_group(&game).to_string();
+                if let Some(first) = peers.first() {
+                    if first.group != group {
+                        Self::send_error(ws, 3, "Room uses a different game build");
+                        let _ = ws.close(Some(4002), Some("game_mismatch"));
+                        return;
+                    }
+                }
+
+                let Some(peer_id) = self.alloc_peer_id() else {
+                    Self::send_error(ws, 2, "No peer IDs left");
+                    return;
+                };
+
+                let peer = PeerState {
+                    id: peer_id,
+                    game,
+                    group,
+                    name,
+                    gender,
+                    model_id,
+                    zone_id,
+                    x,
+                    y,
+                    z,
+                    dir,
+                    draw_status,
+                    ts16,
+                    follower,
+                    wm_beacon: None,
+                };
+                Self::write_peer(ws, Some(&peer));
+
+                let code = self.room_code_from_sockets();
+                let welcome = Self::encode_welcome(peer_id, &code, &peers);
+                Self::send_bin(ws, &welcome);
+
+                // Push any cached WM host beacons immediately (zero 500ms polling).
+                for existing in &peers {
+                    if let Some(b) = &existing.wm_beacon {
+                        Self::send_bin(ws, b);
+                    }
+                }
+
+                let pj = Self::encode_peer_join(&peer);
+                self.broadcast_bytes_except(peer_id, &pj);
+            }
+            LR_BIN_PEER_META => {
+                if data.len() < 10 {
+                    return;
+                }
+                let Some(mut peer) = Self::read_peer(ws) else {
+                    return;
+                };
+                let prev_zone = peer.zone_id;
+                let flags = data[2];
+                let zone_id = u16::from_le_bytes([data[3], data[4]]);
+                let model_id = u16::from_le_bytes([data[5], data[6]]);
+                let fol_sp = u16::from_le_bytes([data[7], data[8]]);
+                let fol_form = data[9];
+
+                peer.zone_id = zone_id;
+                if model_id != 0 {
+                    peer.model_id = model_id;
+                }
+                if (flags & LR_META_FLAG_FOLLOWER) != 0 && fol_sp != 0 {
+                    let prev_f = peer.follower.take();
+                    peer.follower = Some(FollowerState {
+                        species: fol_sp,
+                        form: fol_form,
+                        shiny: (flags & LR_META_FLAG_FOL_SHINY) != 0,
+                        x: prev_f.as_ref().and_then(|f| f.x),
+                        y: prev_f.as_ref().and_then(|f| f.y),
+                        z: prev_f.as_ref().and_then(|f| f.z),
+                        dir: prev_f.as_ref().and_then(|f| f.dir),
+                        moving: prev_f.as_ref().and_then(|f| f.moving),
+                        jump_y: prev_f.as_ref().and_then(|f| f.jump_y),
+                    });
+                } else {
+                    peer.follower = None;
+                }
+                Self::write_peer(ws, Some(&peer));
+
+                // Forward 11-byte PEER_META to all other peers in room.
+                let mut fwd = [0u8; 11];
+                fwd[0] = LR_BIN_MAGIC;
+                fwd[1] = LR_BIN_PEER_META;
+                fwd[2] = peer.id;
+                fwd[3..11].copy_from_slice(&data[2..10]);
+                self.broadcast_bytes_except(peer.id, &fwd);
+
+                // On zone change, send one batched ZONE_SNAPSHOT of peers already in the new zone.
+                if peer.zone_id != prev_zone {
+                    let all_peers = self.current_peers();
+                    let in_zone: Vec<&PeerState> = all_peers
+                        .iter()
+                        .filter(|o| o.id != peer.id && o.zone_id == peer.zone_id)
+                        .collect();
+                    if !in_zone.is_empty() {
+                        let snap = Self::encode_zone_snapshot(&in_zone);
+                        Self::send_bin(ws, &snap);
+                    }
+                }
+            }
+            LR_BIN_POS_DELTA => {
+                if data.len() < 12 {
+                    return;
+                }
+                let Some(mut peer) = Self::read_peer(ws) else {
+                    return;
+                };
+                let flags = data[2];
+                let dg = data[3];
+                let mut need = 12usize;
+                if (flags & LR_POS_FLAG_HAS_Y) != 0 {
+                    need += 3;
+                }
+                if (flags & LR_POS_FLAG_FOL_OFFSET) != 0 {
+                    need += if (flags & LR_POS_FLAG_HAS_Y) != 0 { 6 } else { 4 };
+                    if (flags & LR_POS_FLAG_FOL_JUMPY) != 0 {
+                        need += 2;
+                    }
+                }
+                if data.len() < need {
+                    return;
+                }
+
+                peer.dir = dg & 3;
+                peer.draw_status = ((dg >> 2) & 0x3F) as u16;
+                peer.ts16 = u16::from_le_bytes([data[4], data[5]]);
+                peer.x = get_fx24_le(&data[6..9]);
+                peer.z = get_fx24_le(&data[9..12]);
+                let mut pos = 12usize;
+                if (flags & LR_POS_FLAG_HAS_Y) != 0 {
+                    peer.y = get_fx24_le(&data[pos..pos + 3]);
+                    pos += 3;
+                }
+                if (flags & LR_POS_FLAG_FOL_OFFSET) != 0 {
+                    let dfx = get_fx16_off_le(&data[pos..pos + 2]);
+                    let dfz = get_fx16_off_le(&data[pos + 2..pos + 4]);
+                    pos += 4;
+                    let dfy = if (flags & LR_POS_FLAG_HAS_Y) != 0 {
+                        let v = get_fx16_off_le(&data[pos..pos + 2]);
+                        pos += 2;
+                        v
+                    } else {
+                        0
+                    };
+                    let jy = if (flags & LR_POS_FLAG_FOL_JUMPY) != 0 {
+                        Some(get_fx16_off_le(&data[pos..pos + 2]))
+                    } else {
+                        None
+                    };
+                    if let Some(ref mut f) = peer.follower {
+                        f.x = Some(peer.x + dfx);
+                        f.y = Some(peer.y + dfy);
+                        f.z = Some(peer.z + dfz);
+                        f.dir = Some((flags & LR_POS_FLAG_FOL_DIR_MASK) >> LR_POS_FLAG_FOL_DIR_SHIFT);
+                        f.moving = Some((flags & LR_POS_FLAG_FOL_MOVING) != 0);
+                        f.jump_y = jy;
+                    }
+                } else if let Some(ref mut f) = peer.follower {
+                    f.x = None;
+                    f.y = None;
+                    f.z = None;
+                    f.jump_y = None;
+                }
+                Self::write_peer(ws, Some(&peer));
+
+                // Zone-scoped zero-reencode forward: prepend [0xB2, 0x02, peer.id] + data[2..need].
+                let mut fwd = Vec::with_capacity(need + 1);
+                fwd.push(LR_BIN_MAGIC);
+                fwd.push(LR_BIN_PEER_POS_DELTA);
+                fwd.push(peer.id);
+                fwd.extend_from_slice(&data[2..need]);
+                for sock in self.state.get_websockets() {
+                    if let Some(other) = Self::read_peer(&sock) {
+                        if other.id != peer.id && other.zone_id == peer.zone_id {
+                            Self::send_bin(&sock, &fwd);
+                        }
+                    }
+                }
+            }
+            LR_BIN_DIRECT => {
+                if data.len() < 4 {
+                    return;
+                }
+                let Some(sender) = Self::read_peer(ws) else {
+                    return;
+                };
+                let to = data[2];
+                let mut fwd = data.to_vec();
+                fwd[2] = sender.id;
+                self.send_bytes_to(sender.id, to, &fwd);
+            }
+            LR_BIN_WM_BEACON => {
+                if data.len() < 20 {
+                    return;
+                }
+                let Some(mut sender) = Self::read_peer(ws) else {
+                    return;
+                };
+                let ggid = u32::from_le_bytes([data[8], data[9], data[10], data[11]]);
+                let info_len = data[19] as usize;
+                if ggid == 0 && info_len == 0 {
+                    if sender.wm_beacon.is_some() {
+                        sender.wm_beacon = None;
+                        Self::write_peer(ws, Some(&sender));
+                    }
+                    return;
+                }
+                let mut fwd = Vec::with_capacity(data.len() + 1);
+                fwd.push(LR_BIN_MAGIC);
+                fwd.push(LR_BIN_WM_BEACON);
+                fwd.push(sender.id);
+                fwd.extend_from_slice(&data[2..]);
+                let changed = sender.wm_beacon.as_deref() != Some(fwd.as_slice());
+                if changed {
+                    sender.wm_beacon = Some(fwd.clone());
+                    Self::write_peer(ws, Some(&sender));
+                }
+                self.broadcast_bytes_except(sender.id, &fwd);
+            }
+            LR_BIN_WM_CONNECT | LR_BIN_WM_CONNECT_ACK | LR_BIN_WM_DISCONNECT | LR_BIN_WM_MP | LR_BIN_IRC => {
+                if data.len() < 4 {
+                    return;
+                }
+                let Some(sender) = Self::read_peer(ws) else {
+                    return;
+                };
+                let to = data[2];
+                let mut fwd = data.to_vec();
+                fwd[2] = sender.id;
+                self.send_bytes_to(sender.id, to, &fwd);
+            }
+            LR_BIN_DWC_JOIN => {
+                if data.len() < 8 {
+                    return;
+                }
+                let Some(peer_id) = self.alloc_peer_id() else {
+                    Self::send_error(ws, 2, "Matchmaking bucket full");
+                    return;
+                };
+                let pid = i32::from_le_bytes([data[2], data[3], data[4], data[5]]);
+                let mut pos = 6usize;
+                let glen = data[pos] as usize;
+                pos += 1;
+                if pos + glen + 1 > data.len() {
+                    return;
+                }
+                let game: String = String::from_utf8_lossy(&data[pos..pos + glen]).chars().take(20).collect();
+                pos += glen;
+                let nlen = data[pos] as usize;
+                pos += 1;
+                if pos + nlen > data.len() {
+                    return;
+                }
+                let name: String = String::from_utf8_lossy(&data[pos..pos + nlen]).chars().take(16).collect();
+                let aid = peer_id.saturating_sub(1);
+                let g = if game.is_empty() { "boundless-b2".to_string() } else { game };
+                let peer = PeerState {
+                    id: peer_id,
+                    group: game_group(&g).to_string(),
+                    game: g,
+                    name,
+                    gender: aid,
+                    model_id: 0,
+                    zone_id: 0,
+                    x: pid,
+                    y: 0,
+                    z: 0,
+                    dir: 0,
+                    draw_status: 0,
+                    ts16: 0,
+                    follower: None,
+                    wm_beacon: None,
+                };
+                Self::write_peer(ws, Some(&peer));
+                for sock in self.state.get_websockets() {
+                    if let Some(other) = Self::read_peer(&sock) {
+                        if other.id != peer.id {
+                            let self_is_server = aid < other.gender;
+                            let m_self = Self::encode_dwc_matched(aid, other.gender, self_is_server, other.x, &other.name);
+                            let m_other = Self::encode_dwc_matched(other.gender, aid, !self_is_server, pid, &peer.name);
+                            Self::send_bin(ws, &m_self);
+                            Self::send_bin(&sock, &m_other);
+                        }
+                    }
+                }
+            }
+            LR_BIN_DWC_PKT => {
+                if data.len() < 4 {
+                    return;
+                }
+                let Some(sender) = Self::read_peer(ws) else {
+                    return;
+                };
+                let to_aid = data[2];
+                let mut fwd = data.to_vec();
+                fwd[2] = sender.gender;
+                for sock in self.state.get_websockets() {
+                    if let Some(p) = Self::read_peer(&sock) {
+                        if p.id != sender.id && (to_aid == 0xFF || p.gender == to_aid) {
+                            Self::send_bin(&sock, &fwd);
+                        }
+                    }
+                }
+            }
+            _ => {}
         }
     }
 }
@@ -1945,419 +2355,10 @@ impl DurableObject for RoomDurableObject {
         ws: WebSocket,
         message: WebSocketIncomingMessage,
     ) -> Result<()> {
-        let text = match message {
-            WebSocketIncomingMessage::String(s) => s,
-            WebSocketIncomingMessage::Binary(b) => match String::from_utf8(b) {
-                Ok(s) => s,
-                Err(_) => return Ok(()),
-            },
-        };
-
-        let parsed: ClientMsg = match serde_json::from_str(&text) {
-            Ok(m) => m,
-            Err(_) => {
-                Self::send_json(
-                    &ws,
-                    &ServerMsg::Error {
-                        code: "bad_json",
-                        message: "Malformed message",
-                    },
-                );
-                return Ok(());
-            }
-        };
-
-        match parsed {
-            ClientMsg::Ping => Self::send_json(&ws, &ServerMsg::Pong),
-            ClientMsg::Join {
-                game,
-                name,
-                gender,
-                model_id,
-                zone_id,
-                x,
-                y,
-                z,
-                dir,
-                draw_status,
-                ts,
-                follower,
-            } => {
-                if let Some(mut existing) = Self::read_peer(&ws) {
-                    existing.name = name.chars().take(16).collect();
-                    existing.gender = gender;
-                    existing.model_id = model_id;
-                    existing.zone_id = zone_id;
-                    existing.x = x;
-                    existing.y = y;
-                    existing.z = z;
-                    existing.dir = dir;
-                    existing.draw_status = draw_status;
-                    existing.ts = ts;
-                    existing.follower = follower;
-                    Self::write_peer(&ws, Some(&existing));
-                    return Ok(());
-                }
-
-                let peers = self.current_peers();
-                if peers.len() >= MAX_PEERS {
-                    Self::send_json(
-                        &ws,
-                        &ServerMsg::Error {
-                            code: "room_full",
-                            message: "Room is full (8/8)",
-                        },
-                    );
-                    let _ = ws.close(Some(4001), Some("room_full"));
-                    return Ok(());
-                }
-
-                let group = game_group(&game).to_string();
-                if let Some(first) = peers.first() {
-                    if first.group != group {
-                        Self::send_json(
-                            &ws,
-                            &ServerMsg::Error {
-                                code: "game_mismatch",
-                                message: "Room uses a different game build",
-                            },
-                        );
-                        let _ = ws.close(Some(4002), Some("game_mismatch"));
-                        return Ok(());
-                    }
-                }
-
-                let Some(peer_id) = self.alloc_peer_id() else {
-                    Self::send_json(
-                        &ws,
-                        &ServerMsg::Error {
-                            code: "room_full",
-                            message: "No peer IDs left",
-                        },
-                    );
-                    return Ok(());
-                };
-
-                let peer = PeerState {
-                    id: peer_id,
-                    game: game.chars().take(20).collect(),
-                    group,
-                    name: name.chars().take(16).collect(),
-                    gender,
-                    model_id,
-                    zone_id,
-                    x,
-                    y,
-                    z,
-                    dir,
-                    draw_status,
-                    ts,
-                    follower,
-                };
-                Self::write_peer(&ws, Some(&peer));
-
-                let code = self.room_code_from_sockets();
-                Self::send_json(
-                    &ws,
-                    &ServerMsg::Welcome {
-                        protocol: PROTOCOL_VERSION,
-                        peer_id,
-                        code: &code,
-                        game: &peer.game,
-                        peers,
-                    },
-                );
-                self.broadcast_except(peer_id, &ServerMsg::PeerJoin { peer: &peer });
-            }
-            ClientMsg::Pos {
-                zone_id,
-                x,
-                y,
-                z,
-                dir,
-                draw_status,
-                model_id,
-                ts,
-                follower,
-            } => {
-                let Some(mut peer) = Self::read_peer(&ws) else {
-                    return Ok(());
-                };
-                peer.zone_id = zone_id;
-                peer.x = x;
-                peer.y = y;
-                peer.z = z;
-                peer.dir = dir;
-                peer.draw_status = draw_status;
-                if model_id != 0 {
-                    peer.model_id = model_id;
-                }
-                peer.ts = ts;
-                peer.follower = follower;
-                Self::write_peer(&ws, Some(&peer));
-
-                self.broadcast_except(
-                    peer.id,
-                    &ServerMsg::PeerPos {
-                        id: peer.id,
-                        zone_id: peer.zone_id,
-                        x: peer.x,
-                        y: peer.y,
-                        z: peer.z,
-                        dir: peer.dir,
-                        draw_status: peer.draw_status,
-                        model_id: peer.model_id,
-                        ts: peer.ts,
-                        follower: &peer.follower,
-                    },
-                );
-            }
-            ClientMsg::Direct { to, kind, payload } => {
-                let Some(sender) = Self::read_peer(&ws) else {
-                    return Ok(());
-                };
-                for sock in self.state.get_websockets() {
-                    if let Some(p) = Self::read_peer(&sock) {
-                        if p.id == to {
-                            Self::send_json(
-                                &sock,
-                                &ServerMsg::Direct {
-                                    from: sender.id,
-                                    kind: &kind,
-                                    payload: &payload,
-                                },
-                            );
-                            break;
-                        }
-                    }
-                }
-            }
-            ClientMsg::WmBeacon {
-                mac,
-                ggid,
-                tgid,
-                p_size,
-                c_size,
-                entry,
-                info_b64,
-            } => {
-                let Some(sender) = Self::read_peer(&ws) else {
-                    return Ok(());
-                };
-                self.broadcast_except(
-                    sender.id,
-                    &ServerMsg::WmBeacon {
-                        from: sender.id,
-                        mac: &mac,
-                        ggid,
-                        tgid,
-                        p_size,
-                        c_size,
-                        entry,
-                        info_b64: &info_b64,
-                    },
-                );
-            }
-            ClientMsg::WmConnect { to, mac, ssid_b64 } => {
-                let Some(sender) = Self::read_peer(&ws) else {
-                    return Ok(());
-                };
-                for sock in self.state.get_websockets() {
-                    if let Some(p) = Self::read_peer(&sock) {
-                        if p.id == to {
-                            Self::send_json(
-                                &sock,
-                                &ServerMsg::WmConnect {
-                                    from: sender.id,
-                                    mac: &mac,
-                                    ssid_b64: &ssid_b64,
-                                },
-                            );
-                            break;
-                        }
-                    }
-                }
-            }
-            ClientMsg::WmConnectAck {
-                to,
-                aid,
-                ok,
-                p_size,
-                c_size,
-            } => {
-                let Some(sender) = Self::read_peer(&ws) else {
-                    return Ok(());
-                };
-                for sock in self.state.get_websockets() {
-                    if let Some(p) = Self::read_peer(&sock) {
-                        if p.id == to {
-                            Self::send_json(
-                                &sock,
-                                &ServerMsg::WmConnectAck {
-                                    from: sender.id,
-                                    aid,
-                                    ok,
-                                    p_size,
-                                    c_size,
-                                },
-                            );
-                            break;
-                        }
-                    }
-                }
-            }
-            ClientMsg::WmMp {
-                to,
-                port,
-                aid,
-                seq,
-                data_b64,
-            } => {
-                let Some(sender) = Self::read_peer(&ws) else {
-                    return Ok(());
-                };
-                let out = ServerMsg::WmMp {
-                    from: sender.id,
-                    port,
-                    aid,
-                    seq,
-                    data_b64: &data_b64,
-                };
-                if to == 0 {
-                    self.broadcast_except(sender.id, &out);
-                } else {
-                    for sock in self.state.get_websockets() {
-                        if let Some(p) = Self::read_peer(&sock) {
-                            if p.id == to {
-                                Self::send_json(&sock, &out);
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-            ClientMsg::WmDisconnect { to, aid } => {
-                let Some(sender) = Self::read_peer(&ws) else {
-                    return Ok(());
-                };
-                let out = ServerMsg::WmDisconnect {
-                    from: sender.id,
-                    aid,
-                };
-                if to == 0 {
-                    self.broadcast_except(sender.id, &out);
-                } else {
-                    for sock in self.state.get_websockets() {
-                        if let Some(p) = Self::read_peer(&sock) {
-                            if p.id == to {
-                                Self::send_json(&sock, &out);
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-            ClientMsg::IrcFrame { to, data_b64 } => {
-                let Some(sender) = Self::read_peer(&ws) else {
-                    return Ok(());
-                };
-                let out = ServerMsg::IrcFrame {
-                    from: sender.id,
-                    data_b64: &data_b64,
-                };
-                if to == 0 {
-                    self.broadcast_except(sender.id, &out);
-                } else {
-                    for sock in self.state.get_websockets() {
-                        if let Some(p) = Self::read_peer(&sock) {
-                            if p.id == to {
-                                Self::send_json(&sock, &out);
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-            ClientMsg::DwcJoin { game, mode: _, name, pid } => {
-                let Some(peer_id) = self.alloc_peer_id() else {
-                    Self::send_json(
-                        &ws,
-                        &ServerMsg::Error {
-                            code: "room_full",
-                            message: "Matchmaking bucket full",
-                        },
-                    );
-                    return Ok(());
-                };
-                // aid 0 = first peer (host/server), aid 1+ = clients
-                let aid = (peer_id.saturating_sub(1)) as u8;
-                let g = if game.is_empty() { "boundless-b2".to_string() } else { game };
-                let peer = PeerState {
-                    id: peer_id,
-                    group: game_group(&g).to_string(),
-                    game: g,
-                    name: name.chars().take(16).collect(),
-                    gender: aid, // reuse gender slot for DWC aid (0..7)
-                    model_id: 0,
-                    zone_id: 0,
-                    x: pid, // store DWC profileId
-                    y: 0,
-                    z: 0,
-                    dir: 0,
-                    draw_status: 0,
-                    ts: None,
-                    follower: None,
-                };
-                Self::write_peer(&ws, Some(&peer));
-                // Notify existing peers & self if a match pair is now ready
-                for sock in self.state.get_websockets() {
-                    if let Some(other) = Self::read_peer(&sock) {
-                        if other.id != peer.id {
-                            let self_is_server = aid < other.gender;
-                            Self::send_json(
-                                &ws,
-                                &ServerMsg::DwcMatched {
-                                    self_aid: aid,
-                                    peer_aid: other.gender,
-                                    is_server: self_is_server,
-                                    peer_pid: other.x,
-                                    peer_name: &other.name,
-                                },
-                            );
-                            Self::send_json(
-                                &sock,
-                                &ServerMsg::DwcMatched {
-                                    self_aid: other.gender,
-                                    peer_aid: aid,
-                                    is_server: !self_is_server,
-                                    peer_pid: pid,
-                                    peer_name: &peer.name,
-                                },
-                            );
-                        }
-                    }
-                }
-            }
-            ClientMsg::DwcPkt { to_aid, reliable, data_b64 } => {
-                let Some(sender) = Self::read_peer(&ws) else {
-                    return Ok(());
-                };
-                let out = ServerMsg::DwcPkt {
-                    from_aid: sender.gender,
-                    reliable,
-                    data_b64: &data_b64,
-                };
-                for sock in self.state.get_websockets() {
-                    if let Some(p) = Self::read_peer(&sock) {
-                        if p.id != sender.id && (to_aid == 0xFF || p.gender == to_aid) {
-                            Self::send_json(&sock, &out);
-                        }
-                    }
-                }
-            }
-            ClientMsg::Leave => {
-                self.detach_and_notify(&ws);
-                let _ = ws.close(Some(1000), Some("leave"));
+        match message {
+            WebSocketIncomingMessage::Binary(b) => self.handle_room_binary(&ws, &b),
+            WebSocketIncomingMessage::String(_) => {
+                Self::send_error(&ws, 4, "Binary v2 protocol required");
             }
         }
         Ok(())
@@ -2374,7 +2375,7 @@ impl DurableObject for RoomDurableObject {
         if tags.iter().any(|t| t == "mode:dwc") {
             if let Some(peer) = Self::read_peer(&ws) {
                 Self::write_peer(&ws, None);
-                self.broadcast_except(peer.id, &ServerMsg::DwcPeerLeft { aid: peer.gender });
+                self.broadcast_bytes_except(peer.id, &[LR_BIN_MAGIC, LR_BIN_DWC_PEER_LEFT, peer.gender]);
             }
             return Ok(());
         }
@@ -2387,7 +2388,7 @@ impl DurableObject for RoomDurableObject {
         if tags.iter().any(|t| t == "mode:dwc") {
             if let Some(peer) = Self::read_peer(&ws) {
                 Self::write_peer(&ws, None);
-                self.broadcast_except(peer.id, &ServerMsg::DwcPeerLeft { aid: peer.gender });
+                self.broadcast_bytes_except(peer.id, &[LR_BIN_MAGIC, LR_BIN_DWC_PEER_LEFT, peer.gender]);
             }
             return Ok(());
         }

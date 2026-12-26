@@ -340,8 +340,1062 @@ class RecentSpans:
             self.seen = dict.fromkeys(list(self.seen)[-4096:])
 
 
-def iter_otel_records(text: str):
-    """Yield parsed OTLP/JSON objects from NDJSON text (skipping blank or partial trailing lines)."""
+def _kv_str(k: str, v: str) -> dict:
+    return {'key': k, 'value': {'stringValue': v}}
+
+
+def _kv_int(k: str, v: int) -> dict:
+    return {'key': k, 'value': {'intValue': str(int(v))}}
+
+
+def _kv_dbl(k: str, v: float) -> dict:
+    return {'key': k, 'value': {'doubleValue': round(float(v), 4)}}
+
+
+def _kv_bool(k: str, v: bool) -> dict:
+    return {'key': k, 'value': {'boolValue': bool(v)}}
+
+
+OTEL_SCHEMA_URL = 'https://opentelemetry.io/schemas/1.29.0'
+OTEL_FRAME_BOUNDS = [4.0, 8.0, 12.0, 17.5, 22.0, 34.5, 51.0, 68.0, 100.0, 250.0]
+
+_FACING_NAMES = {0: 'north', 1: 'south', 2: 'west', 3: 'east'}
+_MOVE_MODE_NAMES = {0: 'walk', 1: 'bike', 2: 'surf', 3: 'dive', 4: 'rail'}
+_SEASON_NAMES = {0: 'spring', 1: 'summer', 2: 'autumn', 3: 'winter'}
+_DAY_PERIOD_NAMES = {0: 'morning', 1: 'day', 2: 'evening', 3: 'night', 4: 'late_night'}
+_WEATHER_NAMES = {
+    0: 'sunny', 1: 'snow', 2: 'rain', 3: 'sandstorm', 4: 'blizzard', 5: 'petals',
+    6: 'thunderstorm', 7: 'gusty_rain', 8: 'diamond_dust', 9: 'tint',
+    10: 'entralink_white', 11: 'entralink_black', 12: 'sandstorm_2',
+    13: 'entralink_white_unvisited', 14: 'entralink_black_unvisited', 0xFFFF: 'none',
+}
+_DIFFICULTY_NAMES = {0: 'easy', 1: 'normal', 2: 'challenge'}
+_BATTLE_KIND_NAMES = {1: 'wild', 2: 'trainer'}
+_BATTLE_STYLE_NAMES = {0: 'single', 1: 'double', 2: 'triple', 3: 'rotation'}
+_FILTER_2D_NAMES = {0: 'sharp', 1: 'nearest', 2: 'smooth', 3: 'scale2x', 4: 'xbrz'}
+_FILTER_3D_NAMES = {0: 'off', 1: 'nearest', 2: 'smooth', 3: 'xbrz', 4: 'xbrz_smooth'}
+
+_SUBSYS_EVENT_NAMES = {
+    'crash': 'bw2.crash', 'context': 'bw2.context.snapshot', 'capture': 'bw2.capture',
+    'shot': 'bw2.shot', 'options': 'bw2.options', 'livesync': 'bw2.livesync',
+    'linkroom': 'bw2.linkroom', 'online': 'bw2.online', 'pak': 'bw2.pak', 'pakmiss': 'bw2.pak',
+    'audio': 'bw2.audio', 'snd': 'bw2.audio', 'audio.bgm': 'bw2.audio.bgm', 'perf': 'bw2.perf',
+    'gpu': 'bw2.gpu', 'gx3d': 'bw2.gpu', 'compose': 'bw2.compose', 'texcache': 'bw2.texcache',
+    'render2d': 'bw2.render2d', '2d': 'bw2.render2d', 'hitch': 'bw2.display.hitch',
+    'stall': 'bw2.stall', 'replay': 'bw2.replay', 'script': 'bw2.replay',
+    'texstale': 'bw2.texture.stale', 'quit': 'bw2.lifecycle.quit', 'pokebw2': 'bw2.lifecycle',
+    'save': 'bw2.save', 'card': 'bw2.save', 'extdata': 'bw2.extdata', 'nvram': 'bw2.nvram',
+    'net': 'bw2.network', 'wm': 'bw2.network', 'udp': 'bw2.network', 'wide art': 'bw2.wideart',
+    'bb2': 'bw2.boundless',
+}
+
+_SPAN_ERROR_TYPES = {
+    'bw2.game.stall': 'game_stall', 'bw2.port.stall': 'port_stall',
+    'bw2.display.hitch': 'display_hitch', 'bw2.display.late_3d': 'late_3d',
+    'bw2.speed.transition': 'fast_forward_stepdown', 'bw2.audio.stream_refill': 'audio_stream_drop',
+    'bw2.crash.exception': 'cpu_exception', 'bw2.crash.terminate': 'os_terminate',
+    'bw2.crash.abort': 'sigabrt',
+}
+
+
+def _sev_text(num: int) -> str:
+    if num >= 21:
+        return 'FATAL'
+    if num >= 17:
+        return 'ERROR'
+    if num >= 13:
+        return 'WARN'
+    if num >= 9:
+        return 'INFO'
+    if num >= 5:
+        return 'DEBUG'
+    return 'TRACE'
+
+
+def _infer_event_name(subsys: str, body: str) -> str:
+    if subsys in _SUBSYS_EVENT_NAMES:
+        return _SUBSYS_EVENT_NAMES[subsys]
+    if subsys.startswith(('game.', 'input.', 'battle.')):
+        return f'bw2.{subsys}'
+    if body.startswith('CRASH'):
+        return 'bw2.crash'
+    if 'overlay ' in body and ' loaded' in body:
+        return 'bw2.overlay.load'
+    if 'overlay ' in body and ' unloaded' in body:
+        return 'bw2.overlay.unload'
+    return 'bw2.log'
+
+
+def _canonical_build_variant(build_var: str, raw_var: str) -> str:
+    if build_var:
+        lo = build_var.lower()
+        if 'vol3' in lo:
+            return 'bb2_vol3'
+        if 'vol1' in lo:
+            return 'bb2_vol1'
+        if 'vol2' in lo:
+            return 'bb2_vol2'
+        if 'white' in lo:
+            return 'white-2'
+        if 'black' in lo:
+            return 'black-2'
+        return build_var
+    if raw_var:
+        lo = raw_var.lower()
+        if 'vol3' in lo:
+            return 'bb2_vol3'
+        if 'vol1' in lo:
+            return 'bb2_vol1'
+        if 'vol2' in lo:
+            return 'bb2_vol2'
+        if 'white' in lo:
+            return 'white-2'
+        if 'boundless' not in lo and 'bb2' not in lo:
+            return 'black-2'
+    return ''
+
+
+class _BinReader:
+    __slots__ = ('data', 'pos', 'end')
+
+    def __init__(self, data: bytes | memoryview, start: int = 0, end: int | None = None):
+        self.data = data
+        self.pos = start
+        self.end = len(data) if end is None else end
+
+    def unpack(self, fmt: str):
+        sz = struct.calcsize(fmt)
+        if self.pos + sz > self.end:
+            raise ValueError('truncated B2OT record')
+        res = struct.unpack_from(fmt, self.data, self.pos)
+        self.pos += sz
+        return res
+
+    def u8(self) -> int:
+        return self.unpack('<B')[0]
+
+    def i8(self) -> int:
+        return self.unpack('<b')[0]
+
+    def u16(self) -> int:
+        return self.unpack('<H')[0]
+
+    def i16(self) -> int:
+        return self.unpack('<h')[0]
+
+    def u32(self) -> int:
+        return self.unpack('<I')[0]
+
+    def i32(self) -> int:
+        return self.unpack('<i')[0]
+
+    def u64(self) -> int:
+        return self.unpack('<Q')[0]
+
+    def i64(self) -> int:
+        return self.unpack('<q')[0]
+
+    def f64(self) -> float:
+        return self.unpack('<d')[0]
+
+    def raw(self, n: int) -> bytes:
+        if self.pos + n > self.end:
+            raise ValueError('truncated B2OT bytes')
+        out = bytes(self.data[self.pos : self.pos + n])
+        self.pos += n
+        return out
+
+    def str8(self) -> str:
+        n = self.u8()
+        return self.raw(n).decode('utf-8', errors='replace') if n else ''
+
+    def str16(self) -> str:
+        n = self.u16()
+        return self.raw(n).decode('utf-8', errors='replace') if n else ''
+
+    def attrs(self) -> list[dict]:
+        cnt = self.u8()
+        out: list[dict] = []
+        for _ in range(cnt):
+            atype = self.u8()
+            key = self.str8()
+            if atype == 1:
+                out.append(_kv_int(key, self.i64()))
+            elif atype == 2:
+                out.append(_kv_dbl(key, self.f64()))
+            elif atype == 3:
+                out.append(_kv_bool(key, self.u8() != 0))
+            else:
+                out.append(_kv_str(key, self.str8()))
+        return out
+
+    def hist(self) -> dict:
+        count, hsum, mn, mx, p50, p95, p99, lost = self.unpack('<QddddddI')
+        buckets = list(self.unpack('<11I'))
+        return {
+            'count': count, 'sum': hsum, 'min': mn, 'max': mx,
+            'p50': p50, 'p95': p95, 'p99': p99, 'lost': lost,
+            'buckets': buckets,
+        }
+
+    def exemplar(self) -> dict:
+        is_int = self.u8() != 0
+        t_ns = self.u64()
+        val = self.i64() if is_int else self.f64()
+        tid = self.raw(16).hex()
+        sid = self.raw(8).hex()
+        ex = {'timeUnixNano': str(t_ns), 'traceId': tid, 'spanId': sid}
+        if is_int:
+            ex['asInt'] = str(val)
+        else:
+            ex['asDouble'] = round(val, 4)
+        return ex
+
+
+def _build_resource_obj(r: dict) -> dict:
+    svc = r.get('serviceName') or 'bw2-3ds'
+    ns = r.get('serviceNamespace') or 'pokebw-3ds'
+    ver = r.get('serviceVersion') or 'unknown'
+    inst = r.get('instanceId') or '00000000'
+    raw_var = r.get('variant') or 'black-2'
+    build_var = _canonical_build_variant(r.get('buildVariant', ''), raw_var)
+    game_var = build_var or ('bb2_vol2' if 'boundless' in raw_var.lower() else raw_var)
+    dev = r.get('deviceModel') or '3ds'
+    prof = r.get('buildProfile') or 'release'
+    model_id = 'KTR' if 'new' in dev.lower() else 'CTR'
+    gv_lo = game_var.lower()
+    if 'vol3' in gv_lo:
+        exec_name = 'bb2_vol3.elf'
+    elif 'vol1' in gv_lo:
+        exec_name = 'bb2_vol1.elf'
+    elif 'vol2' in gv_lo or 'bb2' in gv_lo or 'boundless' in gv_lo:
+        exec_name = 'bb2_vol2.elf'
+    elif 'white' in gv_lo:
+        exec_name = 'white-2.elf'
+    else:
+        exec_name = 'black-2.elf'
+    attrs = [
+        _kv_str('service.name', svc),
+        _kv_str('service.namespace', ns),
+        _kv_str('service.version', ver),
+        _kv_str('service.instance.id', inst),
+        _kv_str('deployment.environment.name', prof),
+        _kv_str('session.id', inst),
+        _kv_str('rum.sessionId', inst),
+        _kv_str('os.type', 'nintendo_3ds'),
+        _kv_str('os.name', 'Nintendo 3DS Horizon OS'),
+        _kv_str('host.arch', 'arm32'),
+        _kv_str('device.manufacturer', 'Nintendo'),
+        _kv_str('device.model.name', dev),
+        _kv_str('device.model.identifier', model_id),
+        _kv_str('process.executable.name', exec_name),
+        _kv_str('game.variant', game_var),
+    ]
+    if build_var:
+        attrs.append(_kv_str('build.variant', build_var))
+    attrs.append(_kv_str('build.profile', prof))
+    if r.get('pakSource'):
+        attrs.append(_kv_str('storage.pak.source', r['pakSource']))
+    attrs.extend([
+        _kv_str('telemetry.sdk.name', 'nitro-otel-c'),
+        _kv_str('telemetry.sdk.language', 'c'),
+        _kv_str('telemetry.sdk.version', ver),
+    ])
+    return {'attributes': attrs}
+
+
+class OtelBinDecoder:
+    """Stateful decoder turning compact B2OT v1 binary frames into standard OTLP/JSON v1 dicts."""
+
+    def __init__(self):
+        self.raw_resource: dict = {
+            'serviceName': 'bw2-3ds',
+            'serviceNamespace': 'pokebw-3ds',
+            'serviceVersion': 'unknown',
+            'instanceId': '00000000',
+            'variant': 'black-2',
+            'buildVariant': '',
+            'deviceModel': '3ds',
+            'buildProfile': 'release',
+            'pakSource': '',
+        }
+        self.resource_obj = _build_resource_obj(self.raw_resource)
+        self.scope_obj = {'name': 'bw2-3ds', 'version': 'unknown'}
+        self.last_context: dict = {}
+
+    def _add_if_absent(self, attrs: list[dict], present: set[str], item: dict) -> None:
+        if item['key'] not in present:
+            attrs.append(item)
+
+    def decode_frame(self, kind: int, flags_or_sev: int, payload: bytes | memoryview) -> dict | None:
+        br = _BinReader(payload)
+        if kind == 1:  # RESOURCE
+            _seq = br.u32()
+            self.raw_resource = {
+                'serviceName': br.str8(),
+                'serviceNamespace': br.str8(),
+                'serviceVersion': br.str8(),
+                'instanceId': br.str8(),
+                'variant': br.str8(),
+                'buildVariant': br.str8(),
+                'deviceModel': br.str8(),
+                'buildProfile': br.str8(),
+                'pakSource': br.str8(),
+            }
+            self.resource_obj = _build_resource_obj(self.raw_resource)
+            self.scope_obj = {'name': 'bw2-3ds', 'version': self.raw_resource['serviceVersion'] or 'unknown'}
+            return None
+
+        if kind == 2:  # LOG
+            sev = flags_or_sev
+            _seq = br.u32()
+            time_ns = br.u64()
+            obs_ns = br.u64()
+            frame = br.u32()
+            vblank = br.u32()
+            lf = br.u8()
+            tid_hex = ''
+            sid_hex = ''
+            if lf & 1:
+                tid_hex = br.raw(16).hex()
+                sid_hex = br.raw(8).hex()
+            thread_name = br.str8()
+            subsys = br.str8()
+            body = br.str16()
+            ctx_valid = (lf & 2) != 0
+            ctx_in_game = (lf & 4) != 0
+            ctx_on_rail = (lf & 8) != 0
+            ctx_battle = (lf & 16) != 0
+            ctx_move = (lf & 32) != 0
+            ctx_ff = (lf & 64) != 0
+            ctx_scene = ''
+            ctx_fields: dict = {}
+            if ctx_valid:
+                ctx_scene = br.str8()
+                if ctx_in_game:
+                    zid, zpar, zarea, wid = br.unpack('<HHHH')
+                    tx, ty, tz = br.unpack('<hhh')
+                    px, py, pz = br.unpack('<iii')
+                    facing, mmode, prot = br.unpack('<BBH')
+                    ctx_fields = {
+                        'zoneId': zid, 'zoneParentId': zpar, 'zoneAreaId': zarea, 'weatherId': wid,
+                        'tileX': tx, 'tileY': ty, 'tileZ': tz, 'posX': px, 'posY': py, 'posZ': pz,
+                        'facing': facing, 'moveMode': mmode, 'playerRotation': prot,
+                    }
+                    if ctx_on_rail:
+                        rc, rf, rs = br.unpack('<HHh')
+                        ctx_fields.update({'railComp': rc, 'railFront': rf, 'railSide': rs})
+                    if ctx_move:
+                        ctx_fields['battleMoveId'] = br.u16()
+            explicit = br.attrs()
+            present = {a['key'] for a in explicit}
+            attrs: list[dict] = [
+                _kv_str('bw2.subsystem', subsys or 'runtime'),
+                _kv_int('bw2.frame', frame),
+                _kv_int('bw2.vblank', vblank),
+            ]
+            if thread_name:
+                attrs.append(_kv_str('thread.name', thread_name))
+            if sev >= 17:
+                self._add_if_absent(attrs, present, _kv_str('error.type', subsys or 'runtime'))
+            self._add_if_absent(attrs, present, _kv_str('session.id', self.raw_resource['instanceId'] or '00000000'))
+            if ctx_valid:
+                if ctx_scene:
+                    self._add_if_absent(attrs, present, _kv_str('game.scene', ctx_scene))
+                if ctx_in_game:
+                    self._add_if_absent(attrs, present, _kv_int('game.zone.id', ctx_fields['zoneId']))
+                    if ctx_fields['zoneAreaId']:
+                        self._add_if_absent(attrs, present, _kv_int('game.zone.area_id', ctx_fields['zoneAreaId']))
+                    if ctx_fields['zoneParentId']:
+                        self._add_if_absent(attrs, present, _kv_int('game.zone.parent_id', ctx_fields['zoneParentId']))
+                    self._add_if_absent(attrs, present, _kv_int('game.player.x', ctx_fields['tileX']))
+                    self._add_if_absent(attrs, present, _kv_int('game.player.y', ctx_fields['tileY']))
+                    self._add_if_absent(attrs, present, _kv_int('game.player.z', ctx_fields['tileZ']))
+                    if ctx_fields['posX'] or ctx_fields['posY'] or ctx_fields['posZ']:
+                        self._add_if_absent(attrs, present, _kv_dbl('game.player.world_x', ctx_fields['posX'] / 4096.0))
+                        self._add_if_absent(attrs, present, _kv_dbl('game.player.world_y', ctx_fields['posY'] / 4096.0))
+                        self._add_if_absent(attrs, present, _kv_dbl('game.player.world_z', ctx_fields['posZ'] / 4096.0))
+                    self._add_if_absent(attrs, present, _kv_str('game.player.facing', _FACING_NAMES.get(ctx_fields['facing'], 'unknown')))
+                    self._add_if_absent(attrs, present, _kv_str('game.player.move_mode', _MOVE_MODE_NAMES.get(ctx_fields['moveMode'], 'unknown')))
+                    if ctx_on_rail:
+                        self._add_if_absent(attrs, present, _kv_bool('game.player.on_rail', True))
+                        self._add_if_absent(attrs, present, _kv_int('game.player.rail.component_id', ctx_fields['railComp']))
+                        self._add_if_absent(attrs, present, _kv_int('game.player.rail.front', ctx_fields['railFront']))
+                        self._add_if_absent(attrs, present, _kv_int('game.player.rail.side', ctx_fields['railSide']))
+                    if ctx_fields['weatherId'] != 0xFFFF:
+                        self._add_if_absent(attrs, present, _kv_str('game.weather', _WEATHER_NAMES.get(ctx_fields['weatherId'], 'unknown')))
+                    if ctx_battle:
+                        self._add_if_absent(attrs, present, _kv_bool('game.battle.active', True))
+                        if ctx_move and ctx_fields.get('battleMoveId'):
+                            self._add_if_absent(attrs, present, _kv_int('game.battle.move_id', ctx_fields['battleMoveId']))
+                self._add_if_absent(attrs, present, _kv_bool('speed.fast_forward', ctx_ff))
+            attrs.extend(explicit)
+            lr: dict = {
+                'timeUnixNano': str(time_ns),
+                'observedTimeUnixNano': str(obs_ns),
+                'severityNumber': sev,
+                'severityText': _sev_text(sev),
+                'eventName': _infer_event_name(subsys, body),
+                'body': {'stringValue': body},
+                'attributes': attrs,
+            }
+            if tid_hex:
+                lr['traceId'] = tid_hex
+                lr['spanId'] = sid_hex
+                lr['flags'] = 1
+            return {
+                'resourceLogs': [{
+                    'resource': self.resource_obj,
+                    'schemaUrl': OTEL_SCHEMA_URL,
+                    'scopeLogs': [{
+                        'scope': self.scope_obj,
+                        'schemaUrl': OTEL_SCHEMA_URL,
+                        'logRecords': [lr],
+                    }],
+                }]
+            }
+
+        if kind == 3:  # SPAN
+            _seq = br.u32()
+            tid_hex = br.raw(16).hex()
+            sid_hex = br.raw(8).hex()
+            sf, skind, status_code, event_count = br.unpack('<BBBB')
+            frame, vblank = br.unpack('<II')
+            start_ns, end_ns = br.unpack('<QQ')
+            parent_hex = br.raw(8).hex() if (sf & 1) else ''
+            thread_name = br.str8()
+            name = br.str8()
+            status_msg = br.str8() if (sf & 128) else ''
+
+            ctx_valid = (sf & 2) != 0
+            ctx_in_game = (sf & 4) != 0
+            ctx_on_rail = (sf & 8) != 0
+            ctx_battle = (sf & 16) != 0
+            ctx_move = (sf & 32) != 0
+            ctx_clock = (sf & 64) != 0
+            sctx: dict = {}
+            if ctx_valid:
+                rt_bits, speed_tenths, oam_a, oam_b, batt = br.unpack('<BHBBB')
+                sctx = {
+                    'rtBits': rt_bits, 'speedTenths': speed_tenths,
+                    'oamA': oam_a, 'oamB': oam_b, 'batt': batt,
+                    'scene': br.str8(), 'overlays': br.str8(),
+                }
+                if ctx_in_game:
+                    zid, zpar, zarea, wid, bgm = br.unpack('<HHHHH')
+                    tx, ty, tz = br.unpack('<hhh')
+                    px, py, pz = br.unpack('<iii')
+                    facing, mmode, season, tod, vis_act, prot = br.unpack('<BBBBBH')
+                    sctx.update({
+                        'zoneId': zid, 'zoneParentId': zpar, 'zoneAreaId': zarea,
+                        'weatherId': wid, 'bgmId': bgm, 'tileX': tx, 'tileY': ty, 'tileZ': tz,
+                        'posX': px, 'posY': py, 'posZ': pz, 'facing': facing, 'moveMode': mmode,
+                        'season': season, 'timeOfDay': tod, 'visAct': vis_act, 'rot': prot,
+                    })
+                    if ctx_clock:
+                        sctx['clockH'], sctx['clockM'] = br.unpack('<BB')
+                    if ctx_on_rail:
+                        sctx['railComp'], sctx['railFront'], sctx['railSide'] = br.unpack('<HHh')
+                    if ctx_battle:
+                        sctx['bKind'], sctx['bStyle'], sctx['bSprCnt'] = br.unpack('<BBB')
+                        if ctx_move:
+                            sctx['bMoveId'] = br.u16()
+                    sctx['sprites'] = br.str8()
+
+            explicit = br.attrs()
+            events: list[dict] = []
+            for _ in range(event_count):
+                ev_t = br.u64()
+                ev_name = br.str8()
+                ev_attrs = br.attrs()
+                ev_obj: dict = {'timeUnixNano': str(ev_t), 'name': ev_name}
+                if ev_attrs:
+                    ev_obj['attributes'] = ev_attrs
+                events.append(ev_obj)
+
+            present = {a['key'] for a in explicit}
+            attrs = [_kv_int('bw2.frame', frame), _kv_int('bw2.vblank', vblank)]
+            if thread_name:
+                attrs.append(_kv_str('thread.name', thread_name))
+            self._add_if_absent(attrs, present, _kv_str('session.id', self.raw_resource['instanceId'] or '00000000'))
+            if status_code == 2:
+                self._add_if_absent(attrs, present, _kv_str('error.type', _SPAN_ERROR_TYPES.get(name, name)))
+            if ctx_valid:
+                if sctx['scene']:
+                    self._add_if_absent(attrs, present, _kv_str('game.scene', sctx['scene']))
+                if ctx_in_game:
+                    self._add_if_absent(attrs, present, _kv_int('game.zone.id', sctx['zoneId']))
+                    if sctx['zoneAreaId']:
+                        self._add_if_absent(attrs, present, _kv_int('game.zone.area_id', sctx['zoneAreaId']))
+                    if sctx['zoneParentId']:
+                        self._add_if_absent(attrs, present, _kv_int('game.zone.parent_id', sctx['zoneParentId']))
+                    self._add_if_absent(attrs, present, _kv_int('game.player.x', sctx['tileX']))
+                    self._add_if_absent(attrs, present, _kv_int('game.player.y', sctx['tileY']))
+                    self._add_if_absent(attrs, present, _kv_int('game.player.z', sctx['tileZ']))
+                    if sctx['posX'] or sctx['posY'] or sctx['posZ']:
+                        self._add_if_absent(attrs, present, _kv_dbl('game.player.world_x', sctx['posX'] / 4096.0))
+                        self._add_if_absent(attrs, present, _kv_dbl('game.player.world_y', sctx['posY'] / 4096.0))
+                        self._add_if_absent(attrs, present, _kv_dbl('game.player.world_z', sctx['posZ'] / 4096.0))
+                    self._add_if_absent(attrs, present, _kv_str('game.player.facing', _FACING_NAMES.get(sctx['facing'], 'unknown')))
+                    self._add_if_absent(attrs, present, _kv_str('game.player.move_mode', _MOVE_MODE_NAMES.get(sctx['moveMode'], 'unknown')))
+                    if ctx_on_rail:
+                        self._add_if_absent(attrs, present, _kv_bool('game.player.on_rail', True))
+                        self._add_if_absent(attrs, present, _kv_int('game.player.rail.component_id', sctx['railComp']))
+                        self._add_if_absent(attrs, present, _kv_int('game.player.rail.front', sctx['railFront']))
+                        self._add_if_absent(attrs, present, _kv_int('game.player.rail.side', sctx['railSide']))
+                    if sctx['weatherId'] != 0xFFFF:
+                        self._add_if_absent(attrs, present, _kv_str('game.weather', _WEATHER_NAMES.get(sctx['weatherId'], 'unknown')))
+                    self._add_if_absent(attrs, present, _kv_str('game.season', _SEASON_NAMES.get(sctx['season'], 'unknown')))
+                    self._add_if_absent(attrs, present, _kv_str('game.time_of_day', _DAY_PERIOD_NAMES.get(sctx['timeOfDay'], 'unknown')))
+                    if ctx_clock:
+                        self._add_if_absent(attrs, present, _kv_str('game.clock.time', f"{sctx['clockH']:02d}:{sctx['clockM']:02d}"))
+                    if sctx['bgmId']:
+                        self._add_if_absent(attrs, present, _kv_int('audio.bgm.id', sctx['bgmId']))
+                    if sctx['sprites']:
+                        self._add_if_absent(attrs, present, _kv_str('game.sprites', sctx['sprites']))
+                    if sctx['visAct'] > 0:
+                        self._add_if_absent(attrs, present, _kv_int('field.actors.visible', sctx['visAct']))
+                    self._add_if_absent(attrs, present, _kv_bool('game.battle.active', ctx_battle))
+                    if ctx_battle:
+                        self._add_if_absent(attrs, present, _kv_str('game.battle.kind', _BATTLE_KIND_NAMES.get(sctx['bKind'], 'none')))
+                        self._add_if_absent(attrs, present, _kv_str('game.battle.style', _BATTLE_STYLE_NAMES.get(sctx['bStyle'], 'unknown')))
+                        self._add_if_absent(attrs, present, _kv_int('game.battle.sprite_count', sctx['bSprCnt']))
+                        if ctx_move and sctx.get('bMoveId'):
+                            self._add_if_absent(attrs, present, _kv_int('game.battle.move_id', sctx['bMoveId']))
+                rb = sctx['rtBits']
+                self._add_if_absent(attrs, present, _kv_bool('speed.fast_forward', bool(rb & 1)))
+                self._add_if_absent(attrs, present, _kv_dbl('speed.multiplier', sctx['speedTenths'] / 10.0))
+                self._add_if_absent(attrs, present, _kv_bool('gfx.stereo_active', bool(rb & 2)))
+                self._add_if_absent(attrs, present, _kv_bool('gfx.smooth_3d', bool(rb & 4)))
+                self._add_if_absent(attrs, present, _kv_bool('gfx.wide', bool(rb & 8)))
+                self._add_if_absent(attrs, present, _kv_bool('gfx.fps60', bool(rb & 16)))
+                self._add_if_absent(attrs, present, _kv_bool('gfx.field_effect', bool(rb & 32)))
+                self._add_if_absent(attrs, present, _kv_bool('gfx.lower_menu', bool(rb & 64)))
+                self._add_if_absent(attrs, present, _kv_int('gfx.oam.engine_a_sprites', sctx['oamA']))
+                self._add_if_absent(attrs, present, _kv_int('gfx.oam.engine_b_sprites', sctx['oamB']))
+                self._add_if_absent(attrs, present, _kv_int('device.battery.level', sctx['batt']))
+                if sctx['overlays']:
+                    self._add_if_absent(attrs, present, _kv_str('game.overlays', sctx['overlays']))
+            attrs.extend(explicit)
+            sp: dict = {
+                'traceId': tid_hex,
+                'spanId': sid_hex,
+                'flags': 1,
+                'name': name,
+                'kind': skind,
+                'startTimeUnixNano': str(start_ns),
+                'endTimeUnixNano': str(end_ns),
+                'attributes': attrs,
+                'status': {'code': status_code},
+            }
+            if parent_hex:
+                sp['parentSpanId'] = parent_hex
+            if events:
+                sp['events'] = events
+            if status_code == 2 and status_msg:
+                sp['status']['message'] = status_msg
+            return {
+                'resourceSpans': [{
+                    'resource': self.resource_obj,
+                    'schemaUrl': OTEL_SCHEMA_URL,
+                    'scopeSpans': [{
+                        'scope': self.scope_obj,
+                        'schemaUrl': OTEL_SCHEMA_URL,
+                        'spans': [sp],
+                    }],
+                }]
+            }
+
+        if kind == 4:  # METRICS
+            _seq = br.u32()
+            t_s, t_w, t_n = br.unpack('<QQQ')
+            frame, vblank = br.unpack('<II')
+            _win_sec = br.f64()
+            p_flags, geo_core, _gpu_core, active_drawers = br.unpack('<BbbB')
+            remaster = (p_flags & 1) != 0
+            has_geo = (p_flags & 2) != 0
+            has_outlines = (p_flags & 4) != 0
+            has_mem = (p_flags & 8) != 0
+            mixed_speed = (p_flags & 16) != 0
+
+            g_fps, g_fms, g_rwms, spd_mult, spd_ce = br.unpack('<ddddi')
+            g_hist = br.hist()
+
+            disp: dict = {}
+            if remaster:
+                (
+                    d_fps, d_n3d, d_mid, d_made, d_bld, d_gpu, d_wait,
+                    d_p2d, d_p2dms, d_st, d_ste, d_s22, d_s21, d_cmd, d_uf,
+                    d_lag, d_scdrop, d_late, d_mlate, d_dcut, d_updrop,
+                ) = br.unpack('<15di5I')
+                u_hist = br.hist()
+                l_hist = br.hist()
+                disp = {
+                    'fps': d_fps, 'new3d': d_n3d, 'mid': d_mid, 'made': d_made,
+                    'build': d_bld, 'gpu': d_gpu, 'wait': d_wait, 'p2d': d_p2d, 'p2dms': d_p2dms,
+                    'st': d_st, 'ste': d_ste, 's22': d_s22, 's21': d_s21, 'cmd': d_cmd, 'uf': d_uf,
+                    'lag': d_lag, 'scdrop': d_scdrop, 'late': d_late, 'mlate': d_mlate,
+                    'dcut': d_dcut, 'updrop': d_updrop, 'u_hist': u_hist, 'l_hist': l_hist,
+                }
+                if has_outlines:
+                    disp['om'], disp['od'], disp['op'] = br.unpack('<ddd')
+
+            geo: dict = {}
+            if has_geo:
+                vals = br.unpack('<11d3I')
+                geo = dict(zip(
+                    ('scenes', 'skip', 'same', 'ms', 'busy', 'wake', 'stretch', 'swap', 'mid', 'match', 'mdrop', 'verts', 'cverts', 'polys'),
+                    vals,
+                ))
+
+            gpu_ms, gpu_tri, gpu_dtri, tex_conv, tex_avg = br.unpack('<dIIId')
+            drawers: list[dict] = []
+            for _ in range(active_drawers):
+                dcore = br.i8()
+                dscr = br.str8()
+                dfps, dnfps, dfms, dshms, dchms, ddwms, dsprms = br.unpack('<7d')
+                drawers.append({
+                    'core': dcore, 'screen': dscr, 'fps': dfps, 'newFps': dnfps,
+                    'frameMs': dfms, 'showMs': dshms, 'checkMs': dchms, 'drawMs': ddwms, 'spritesMs': dsprms,
+                })
+            aud_cpu, aud_ur = br.unpack('<dI')
+            mem = br.unpack('<6Q') if has_mem else None
+            (
+                fs_r, fs_b, pak_dr, pak_db, pak_pf, pak_pfu, pak_dm, pak_wr,
+                pak_cm, cap_c, cap_2d, cap_l,
+            ) = br.unpack('<IQIQ8I')
+
+            ctx_mask = br.u8()
+            ctx_flat: dict = {}
+            g_in_game = False
+            g_scene = 'boot'
+            g_zone_id = 0
+            g_weather = 'none'
+            g_season = 'spring'
+            g_tod = 'morning'
+            g_battle_active = False
+            g_move_active = False
+            g_move_id = 0
+            if ctx_mask & 1:
+                g_bits = br.u8()
+                g_in_game = (g_bits & 1) != 0
+                g_clock_valid = (g_bits & 2) != 0
+                g_on_rail = (g_bits & 4) != 0
+                g_battle_active = (g_bits & 8) != 0
+                g_move_active = (g_bits & 16) != 0
+                g_scene = br.str8() or 'boot'
+                g_overlays = br.str8()
+                ctx_flat['game.scene'] = g_scene
+                ctx_flat['game.in_game'] = g_in_game
+                if g_in_game:
+                    g_zone_id, zpar, zarea, zplace = br.unpack('<4H')
+                    tx, ty, tz, px, py, pz = br.unpack('<6i')
+                    facing, prot, mmode = br.unpack('<BHB')
+                    ctx_flat['game.zone.id'] = g_zone_id
+                    if zarea:
+                        ctx_flat['game.zone.area_id'] = zarea
+                    if zpar:
+                        ctx_flat['game.zone.parent_id'] = zpar
+                    if zplace:
+                        ctx_flat['game.zone.place_name_id'] = zplace
+                    ctx_flat['game.player.x'] = tx
+                    ctx_flat['game.player.y'] = ty
+                    ctx_flat['game.player.z'] = tz
+                    if px or py or pz:
+                        ctx_flat['game.player.world_x'] = round(px / 4096.0, 4)
+                        ctx_flat['game.player.world_y'] = round(py / 4096.0, 4)
+                        ctx_flat['game.player.world_z'] = round(pz / 4096.0, 4)
+                    ctx_flat['game.player.facing'] = _FACING_NAMES.get(facing, 'unknown')
+                    if prot:
+                        ctx_flat['game.player.rotation'] = prot
+                    ctx_flat['game.player.move_mode'] = _MOVE_MODE_NAMES.get(mmode, 'unknown')
+                    if g_on_rail:
+                        rc, rf, rs = br.unpack('<HHh')
+                        ctx_flat['game.player.on_rail'] = True
+                        ctx_flat['game.player.rail.component_id'] = rc
+                        ctx_flat['game.player.rail.front'] = rf
+                        ctx_flat['game.player.rail.side'] = rs
+                    wid, season, tod = br.unpack('<HBB')
+                    g_weather = _WEATHER_NAMES.get(wid, 'unknown')
+                    g_season = _SEASON_NAMES.get(season, 'unknown')
+                    g_tod = _DAY_PERIOD_NAMES.get(tod, 'unknown')
+                    ctx_flat['game.weather.id'] = wid
+                    ctx_flat['game.weather'] = g_weather
+                    ctx_flat['game.season'] = g_season
+                    ctx_flat['game.time_of_day'] = g_tod
+                    if g_clock_valid:
+                        ch, cm = br.unpack('<BB')
+                        ctx_flat['game.clock.time'] = f'{ch:02d}:{cm:02d}'
+                        ctx_flat['game.clock.hour'] = ch
+                    diff, pcnt, bgm, scrip, fat, fav = br.unpack('<BBHHBB')
+                    fspr = br.str8()
+                    ctx_flat['game.difficulty'] = _DIFFICULTY_NAMES.get(diff, 'unknown')
+                    ctx_flat['game.party.count'] = pcnt
+                    if bgm:
+                        ctx_flat['audio.bgm.id'] = bgm
+                    if scrip:
+                        ctx_flat['game.script.id'] = scrip
+                    if fat > 0 or fspr:
+                        ctx_flat['field.actors.total'] = fat
+                        ctx_flat['field.actors.visible'] = fav
+                        if fspr:
+                            ctx_flat['field.sprites'] = fspr
+                        if g_bits & 32:
+                            ctx_flat['field.fading'] = True
+                        if g_bits & 64:
+                            ctx_flat['field.effect_running'] = True
+                        if g_bits & 128:
+                            ctx_flat['field.castelia_rush'] = True
+                    ctx_flat['game.battle.active'] = g_battle_active
+                    if g_battle_active:
+                        bk, bs, bo, bsc = br.unpack('<4B')
+                        bspr = br.str8()
+                        ctx_flat['game.battle.kind'] = _BATTLE_KIND_NAMES.get(bk, 'none')
+                        ctx_flat['game.battle.style'] = _BATTLE_STYLE_NAMES.get(bs, 'unknown')
+                        ctx_flat['game.battle.opponent_count'] = bo
+                        ctx_flat['game.battle.sprite_count'] = bsc
+                        if bspr:
+                            ctx_flat['game.battle.sprites'] = bspr
+                        ctx_flat['game.battle.move_active'] = g_move_active
+                        if g_move_active:
+                            g_move_id, batk, btgt = br.unpack('<HBB')
+                            if g_move_id:
+                                ctx_flat['game.battle.move_id'] = g_move_id
+                                ctx_flat['game.battle.move_attacker'] = batk
+                                ctx_flat['game.battle.move_target'] = btgt
+                if g_overlays:
+                    ctx_flat['game.overlays'] = g_overlays
+
+            r_ff = r_wide = r_sm3d = r_stereo = False
+            r_batt = r_oam_a = r_oam_b = 0
+            r_slider = 0.0
+            if ctx_mask & 2:
+                rb = br.u16()
+                r_ff = bool(rb & 1)
+                r_wide = bool(rb & 2)
+                r_sm3d = bool(rb & 16)
+                r_stereo = bool(rb & 32)
+                r_spd, r_slider = br.unpack('<dd')
+                f2d, f3d, r_oam_a, r_oam_b, r_batt, wifi = br.unpack('<6B')
+                pak_src = br.str8()
+                ctx_flat.update({
+                    'speed.fast_forward': r_ff, 'speed.multiplier': round(r_spd, 4),
+                    'gfx.wide': r_wide, 'gfx.wide_800px': bool(rb & 4),
+                    'gfx.fps60': bool(rb & 8), 'gfx.smooth_3d': r_sm3d,
+                    'gfx.filter_2d': _FILTER_2D_NAMES.get(f2d, 'unknown'),
+                    'gfx.filter_3d': _FILTER_3D_NAMES.get(f3d, 'unknown'),
+                    'gfx.stereo_active': r_stereo, 'gfx.stereo_slider': round(r_slider, 4),
+                    'gfx.oam.engine_a_sprites': r_oam_a, 'gfx.oam.engine_b_sprites': r_oam_b,
+                    'device.battery.level': r_batt, 'device.battery.charging': bool(rb & 64),
+                    'device.wifi.strength': wifi,
+                })
+                if pak_src:
+                    ctx_flat['storage.pak.source'] = pak_src
+
+            self.last_context = ctx_flat
+
+            ex_mask = br.u8()
+            game_ex = br.exemplar() if (ex_mask & 1) else None
+            disp_ex = br.exemplar() if (ex_mask & 2) else None
+            aud_ex = br.exemplar() if (ex_mask & 4) else None
+            sess_ex = br.exemplar() if (ex_mask & 8) else None
+
+            (
+                tot_gs, tot_ps, tot_dh, tot_l3d, tot_st, tot_ts, tot_tc,
+                tot_upd, tot_sd, tot_dc, tot_sr, tot_sdrop,
+                s_gap, s_fill,
+                tot_btn, tot_tap, tot_step,
+                ot_logs, ot_spans, ot_mets, ot_drops, ot_sd_ms,
+            ) = br.unpack('<12Q2I7Qd')
+
+            def _dim_attrs(screen: str | None = None) -> list[dict]:
+                da: list[dict] = []
+                if screen is not None:
+                    da.append(_kv_str('display.screen', screen))
+                if ctx_mask & 1:
+                    da.append(_kv_str('game.scene', g_scene))
+                    if g_in_game:
+                        da.extend([
+                            _kv_int('game.zone.id', g_zone_id),
+                            _kv_str('game.weather', g_weather),
+                            _kv_str('game.season', g_season),
+                            _kv_str('game.time_of_day', g_tod),
+                            _kv_bool('game.battle.active', g_battle_active),
+                        ])
+                        if g_move_active and g_move_id:
+                            da.append(_kv_int('game.battle.move_id', g_move_id))
+                if ctx_mask & 2:
+                    da.extend([
+                        _kv_bool('speed.fast_forward', r_ff),
+                        _kv_bool('gfx.stereo_active', r_stereo),
+                        _kv_bool('gfx.smooth_3d', r_sm3d),
+                        _kv_bool('gfx.wide', r_wide),
+                    ])
+                return da
+
+            dim_attr = _dim_attrs() + [_kv_bool('speed.mixed_window', mixed_speed)]
+            upper_attr = _dim_attrs('upper')
+            lower_attr = [_kv_str('display.screen', 'lower')]
+            g_ex = game_ex or sess_ex
+            d_ex = disp_ex or sess_ex
+
+            metrics: list[dict] = []
+
+            def m_gauge_dbl(nm: str, unit: str, val: float, attrs: list[dict] | None = None, ex: dict | None = None):
+                dp: dict = {'startTimeUnixNano': str(t_w), 'timeUnixNano': str(t_n), 'asDouble': round(val, 4)}
+                if attrs:
+                    dp['attributes'] = attrs
+                if ex:
+                    dp['exemplars'] = [ex]
+                metrics.append({'name': nm, 'unit': unit, 'gauge': {'dataPoints': [dp]}})
+
+            def m_gauge_int(nm: str, unit: str, val: int, attrs: list[dict] | None = None):
+                dp: dict = {'startTimeUnixNano': str(t_w), 'timeUnixNano': str(t_n), 'asInt': str(int(val))}
+                if attrs:
+                    dp['attributes'] = attrs
+                metrics.append({'name': nm, 'unit': unit, 'gauge': {'dataPoints': [dp]}})
+
+            def m_sum_u64(nm: str, unit: str, val: int, ex: dict | None = None, delta: bool = False):
+                dp: dict = {
+                    'startTimeUnixNano': str(t_w if delta else t_s),
+                    'timeUnixNano': str(t_n),
+                    'asInt': str(int(val)),
+                }
+                if ex:
+                    dp['exemplars'] = [ex]
+                metrics.append({
+                    'name': nm, 'unit': unit,
+                    'sum': {'aggregationTemporality': 1 if delta else 2, 'isMonotonic': True, 'dataPoints': [dp]},
+                })
+
+            def m_sum_dbl(nm: str, unit: str, val: float):
+                dp: dict = {'startTimeUnixNano': str(t_s), 'timeUnixNano': str(t_n), 'asDouble': round(val, 4)}
+                metrics.append({
+                    'name': nm, 'unit': unit,
+                    'sum': {'aggregationTemporality': 2, 'isMonotonic': True, 'dataPoints': [dp]},
+                })
+
+            def m_hist(nm: str, unit: str, h: dict, attrs: list[dict] | None = None, ex: dict | None = None):
+                dp: dict = {
+                    'startTimeUnixNano': str(t_w), 'timeUnixNano': str(t_n),
+                    'count': str(h['count']), 'sum': round(h['sum'], 4),
+                    'bucketCounts': [str(c) for c in h['buckets']],
+                    'explicitBounds': OTEL_FRAME_BOUNDS,
+                }
+                if h['count'] > 0:
+                    dp['min'] = round(h['min'], 4)
+                    dp['max'] = round(h['max'], 4)
+                if attrs:
+                    dp['attributes'] = attrs
+                if ex:
+                    dp['exemplars'] = [ex]
+                metrics.append({'name': nm, 'unit': unit, 'histogram': {'aggregationTemporality': 1, 'dataPoints': [dp]}})
+
+            m_sum_u64('bw2.game.frame', '1', frame, g_ex)
+            m_sum_u64('bw2.display.vblank', '1', vblank)
+            m_gauge_dbl('bw2.game.fps', '1/s', g_fps, dim_attr, g_ex)
+            m_gauge_dbl('bw2.game.frame_ms', 'ms', g_fms)
+            m_gauge_dbl('bw2.game.read_wait_ms', 'ms', g_rwms)
+            m_gauge_dbl('bw2.speed.multiplier', '1', spd_mult)
+            m_gauge_int('bw2.speed.compose_every_vblanks', '1', spd_ce)
+            if g_hist['count'] > 0:
+                m_hist('bw2.game.frame_interval_ms', 'ms', g_hist, dim_attr, g_ex)
+                m_gauge_dbl('bw2.game.frame_interval_p95_ms', 'ms', g_hist['p95'], dim_attr)
+                m_gauge_dbl('bw2.game.frame_interval_max_ms', 'ms', g_hist['max'])
+
+            if remaster:
+                m_gauge_dbl('bw2.display.fps', '1/s', disp['fps'], dim_attr, d_ex)
+                m_gauge_dbl('bw2.display.new_3d_fps', '1/s', disp['new3d'])
+                m_gauge_dbl('bw2.display.mid_fps', '1/s', disp['mid'])
+                m_gauge_dbl('bw2.display.made_scenes_fps', '1/s', disp['made'])
+                m_gauge_dbl('bw2.display.build_ms', 'ms', disp['build'], dim_attr)
+                m_gauge_dbl('bw2.display.gpu_ms', 'ms', disp['gpu'], dim_attr)
+                m_gauge_dbl('bw2.display.wait_ms', 'ms', disp['wait'])
+                m_gauge_dbl('bw2.display.publish_2d_fps', '1/s', disp['p2d'])
+                m_gauge_dbl('bw2.display.publish_2d_ms', 'ms', disp['p2dms'])
+                m_gauge_int('bw2.display.lag_vblanks', '1', disp['lag'])
+                m_sum_u64('bw2.display.late_frames', '1', disp['late'], delta=True)
+                m_sum_u64('bw2.display.mid_late_frames', '1', disp['mlate'], delta=True)
+                m_sum_u64('bw2.display.upper_present_dropped_window', '1', disp['updrop'], delta=True)
+                m_gauge_dbl('bw2.display.stereo_ratio', '1', disp['st'])
+                m_gauge_dbl('bw2.display.stereo_edges_ratio', '1', disp['ste'])
+                m_gauge_dbl('bw2.display.smooth_2x2_ratio', '1', disp['s22'])
+                m_gauge_dbl('bw2.display.smooth_2x1_ratio', '1', disp['s21'])
+                m_gauge_dbl('bw2.display.cmd_list_peak_ratio', '1', disp['cmd'])
+                m_gauge_dbl('bw2.display.under_fills_per_frame', '1', disp['uf'])
+
+                idle = 0
+                if (not mixed_speed and spd_mult == 1.0 and g_fps >= 55.0 and
+                        g_hist['count'] > 0 and g_hist['max'] < 34.0 and
+                        not disp['updrop'] and disp['new3d'] == 0.0):
+                    for dm in drawers:
+                        if dm['screen'] == 'upper' and dm['fps'] >= 50.0 and dm['newFps'] <= 1.0:
+                            idle = 1
+                upper_attr = upper_attr + [_kv_bool('display.upper_idle', bool(idle))]
+                m_gauge_dbl('bw2.display.upper_idle', '1', float(idle), dim_attr)
+                m_hist('bw2.display.lcd_upper_interval_ms', 'ms', disp['u_hist'], upper_attr, d_ex)
+                if disp['u_hist']['count'] > 0:
+                    m_gauge_dbl('bw2.display.lcd_upper_p50_ms', 'ms', disp['u_hist']['p50'])
+                    m_gauge_dbl('bw2.display.lcd_upper_p95_ms', 'ms', disp['u_hist']['p95'], upper_attr)
+                    m_gauge_dbl('bw2.display.lcd_upper_p99_ms', 'ms', disp['u_hist']['p99'])
+                    m_gauge_dbl('bw2.display.lcd_upper_max_ms', 'ms', disp['u_hist']['max'], upper_attr)
+                m_hist('bw2.display.lcd_lower_interval_ms', 'ms', disp['l_hist'], lower_attr)
+                if has_outlines:
+                    m_gauge_dbl('bw2.display.outlines_moved_ratio', '1', disp['om'])
+                    m_gauge_dbl('bw2.display.outlines_drawn_ratio', '1', disp['od'])
+                    m_gauge_dbl('bw2.display.outlines_prune_ms', 'ms', disp['op'])
+
+            if has_geo:
+                m_gauge_dbl('bw2.geo.scenes_per_sec', '1/s', geo['scenes'], [_kv_int('cpu.core', geo_core)])
+                m_gauge_dbl('bw2.geo.skipped_per_sec', '1/s', geo['skip'])
+                m_gauge_dbl('bw2.geo.same_skipped_per_sec', '1/s', geo['same'])
+                m_gauge_dbl('bw2.geo.ms_per_scene', 'ms', geo['ms'])
+                m_gauge_dbl('bw2.geo.busy_ratio', '1', geo['busy'])
+                m_gauge_dbl('bw2.geo.wakeups_per_scene', '1', geo['wake'])
+                m_gauge_dbl('bw2.geo.longest_stretch_ms', 'ms', geo['stretch'])
+                m_gauge_dbl('bw2.geo.swap_ms', 'ms', geo['swap'])
+                m_gauge_dbl('bw2.geo.mid_ms', 'ms', geo['mid'])
+                m_gauge_dbl('bw2.geo.match_ms', 'ms', geo['match'])
+                m_gauge_dbl('bw2.geo.mid_dropped_per_sec', '1/s', geo['mdrop'])
+                m_gauge_int('bw2.geo.vertices_per_scene', '1', geo['verts'])
+                m_gauge_int('bw2.geo.culled_vertices_per_scene', '1', geo['cverts'])
+                m_gauge_int('bw2.geo.polygons_per_scene', '1', geo['polys'])
+
+            m_gauge_dbl('bw2.gpu.ms_per_scene', 'ms', gpu_ms)
+            m_gauge_int('bw2.gpu.triangles_per_scene', '1', gpu_tri)
+            m_gauge_int('bw2.gpu.dropped_triangles_per_scene', '1', gpu_dtri)
+            m_sum_u64('bw2.texture.conversions_window', '1', tex_conv, delta=True)
+            m_gauge_dbl('bw2.texture.conversion_avg_ms', 'ms', tex_avg)
+
+            for dm in drawers:
+                da = [_kv_str('display.screen', dm['screen']), _kv_int('cpu.core', dm['core'])]
+                m_gauge_dbl('bw2.drawer.fps', '1/s', dm['fps'], da)
+                m_gauge_dbl('bw2.drawer.new_fps', '1/s', dm['newFps'], da)
+                m_gauge_dbl('bw2.drawer.frame_ms', 'ms', dm['frameMs'], da)
+                m_gauge_dbl('bw2.drawer.show_ms', 'ms', dm['showMs'], da)
+                if dm['checkMs'] > 0.0 or dm['drawMs'] > 0.0:
+                    m_gauge_dbl('bw2.drawer.check_ms', 'ms', dm['checkMs'], da)
+                    m_gauge_dbl('bw2.drawer.draw_ms', 'ms', dm['drawMs'], da)
+                    if dm['spritesMs'] > 0.0:
+                        m_gauge_dbl('bw2.drawer.sprites_ms', 'ms', dm['spritesMs'], da)
+
+            m_gauge_dbl('bw2.audio.cpu_ratio', '1', aud_cpu)
+            m_sum_u64('bw2.audio.underruns', '1', aud_ur)
+            m_sum_u64('bw2.audio.stream_refills', '1', tot_sr, aud_ex)
+            m_sum_u64('bw2.audio.stream_drops', '1', tot_sdrop, aud_ex)
+            m_gauge_int('bw2.audio.stream_max_gap_ms', 'ms', s_gap)
+            m_gauge_int('bw2.audio.stream_max_fill_ms', 'ms', s_fill)
+
+            if mem is not None:
+                m_gauge_int('bw2.memory.linear_free_bytes', 'By', mem[0], dim_attr)
+                m_gauge_int('bw2.memory.linear_total_bytes', 'By', mem[1])
+                m_gauge_int('bw2.memory.heap_used_bytes', 'By', mem[2], dim_attr)
+                m_gauge_int('bw2.memory.heap_total_bytes', 'By', mem[3])
+                m_gauge_int('bw2.memory.heap_arena_bytes', 'By', mem[4])
+                m_gauge_int('bw2.memory.heap_free_in_arena_bytes', 'By', mem[5])
+            if ctx_mask & 2:
+                m_gauge_int('bw2.device.battery_level', '1', r_batt)
+                m_gauge_dbl('bw2.gfx.stereo_slider', '1', r_slider)
+                m_gauge_int('bw2.gfx.oam_engine_a_sprites', '1', r_oam_a)
+                m_gauge_int('bw2.gfx.oam_engine_b_sprites', '1', r_oam_b)
+
+            m_sum_u64('bw2.fs.reads', '1', fs_r)
+            m_sum_u64('bw2.fs.read_bytes', 'By', fs_b)
+            m_sum_u64('bw2.pak.disk_reads', '1', pak_dr)
+            m_sum_u64('bw2.pak.disk_bytes', 'By', pak_db)
+            m_sum_u64('bw2.pak.prefetch_blocks', '1', pak_pf)
+            m_sum_u64('bw2.pak.prefetch_blocks_used', '1', pak_pfu)
+            m_sum_u64('bw2.pak.demand_misses', '1', pak_dm)
+            m_sum_u64('bw2.pak.warm_reads', '1', pak_wr)
+            m_sum_u64('bw2.pak.cache_misses', '1', pak_cm)
+            m_sum_u64('bw2.capture.completed', '1', cap_c)
+            m_sum_u64('bw2.capture.2d_only', '1', cap_2d)
+            m_sum_u64('bw2.capture.lost', '1', cap_l)
+            m_sum_u64('bw2.stall.game_count', '1', tot_gs, game_ex)
+            m_sum_u64('bw2.stall.port_count', '1', tot_ps)
+            m_sum_u64('bw2.hitch.display_count', '1', tot_dh, disp_ex)
+            m_sum_u64('bw2.hitch.late_3d_count', '1', tot_l3d)
+            m_sum_u64('bw2.speed.transitions', '1', tot_st)
+            m_sum_u64('bw2.texture.stale_count', '1', tot_ts)
+            m_sum_u64('bw2.texture.conversions_total', '1', tot_tc)
+            m_sum_u64('bw2.display.upper_present_dropped_total', '1', tot_upd)
+            m_sum_u64('bw2.display.scenes_dropped_total', '1', tot_sd)
+            m_sum_u64('bw2.display.draws_cut_total', '1', tot_dc)
+            m_sum_u64('bw2.input.button_presses', '{press}', tot_btn, sess_ex)
+            m_sum_u64('bw2.input.touch_taps', '{tap}', tot_tap, sess_ex)
+            m_sum_u64('bw2.game.player.steps', '{step}', tot_step, sess_ex)
+            m_sum_u64('bw2.otel.logs_emitted', '1', ot_logs)
+            m_sum_u64('bw2.otel.spans_emitted', '1', ot_spans)
+            m_sum_u64('bw2.otel.metrics_emitted', '1', ot_mets)
+            m_sum_u64('bw2.otel.records_dropped', '1', ot_drops)
+            m_sum_dbl('bw2.otel.sd_flush_ms_total', 'ms', ot_sd_ms)
+
+            return {
+                'resourceMetrics': [{
+                    'resource': self.resource_obj,
+                    'schemaUrl': OTEL_SCHEMA_URL,
+                    'scopeMetrics': [{
+                        'scope': self.scope_obj,
+                        'schemaUrl': OTEL_SCHEMA_URL,
+                        'metrics': metrics,
+                    }],
+                }]
+            }
+        return None
+
+    def iter_frames(self, data: bytes | bytearray | memoryview):
+        mv = memoryview(data)
+        pos = 0
+        n = len(mv)
+        while pos + 8 <= n:
+            if mv[pos] != 0xB2 or mv[pos + 1] != 0x0E:
+                # Resync for tail-read chunks (e.g. wait_for_log_marker)
+                idx = bytes(mv[pos:]).find(b'\xb2\x0e')
+                if idx < 0:
+                    break
+                pos += idx
+                if pos + 8 > n:
+                    break
+            kind = mv[pos + 2]
+            flags = mv[pos + 3]
+            plen = struct.unpack_from('<I', mv, pos + 4)[0]
+            if kind not in (1, 2, 3, 4) or plen < 4 or plen > 65536 or pos + 8 + plen > n:
+                if pos + 8 + plen > n and kind in (1, 2, 3, 4) and 4 <= plen <= 65536:
+                    break  # partial trailing frame while writer is active
+                pos += 2
+                continue
+            payload = mv[pos + 8 : pos + 8 + plen]
+            pos += 8 + plen
+            try:
+                obj = self.decode_frame(kind, flags, payload)
+            except Exception:
+                continue
+            if obj is not None:
+                yield obj
+
+
+def decode_otel_bin(data: bytes | bytearray | memoryview) -> list[dict]:
+    """Decode a B2OT v1 binary stream into standard OTLP/JSON v1 objects."""
+    return list(OtelBinDecoder().iter_frames(data))
+
+
+def load_otel_source(path: Path | str) -> bytes | str:
+    """Load either a binary B2OT (.otel.bin) or legacy OTLP/JSON (.otel.jsonl) file."""
+    raw = Path(path).read_bytes()
+    if raw[:2] == b'\xb2\x0e':
+        return raw
+    return raw.decode('utf-8', errors='ignore')
+
+
+def iter_otel_records(source: str | bytes | bytearray | memoryview):
+    """Yield parsed OTLP/JSON objects from either B2OT binary bytes or NDJSON text."""
+    if isinstance(source, (bytes, bytearray, memoryview)):
+        if len(source) >= 2 and (source[:2] == b'\xb2\x0e' or b'\xb2\x0e' in bytes(source[:4096])):
+            yield from OtelBinDecoder().iter_frames(source)
+            return
+        text = bytes(source).decode('utf-8', errors='ignore')
+    else:
+        text = source
     for raw in text.splitlines():
         line = raw.strip()
         if not line or not line.startswith('{'):
@@ -352,8 +1406,9 @@ def iter_otel_records(text: str):
             continue
 
 
-def parse_otel_telemetry(text: str) -> dict:
-    """Parse OTLP/JSON NDJSON into structured metrics, spans, logs, and replay-compatible telemetry."""
+def parse_otel_telemetry(source: str | bytes | bytearray | memoryview) -> dict:
+    """Parse B2OT binary or OTLP/JSON NDJSON into structured metrics, spans, logs, and replay telemetry."""
+    text = source
     overlays: list[str] = []
     overlay_counts: dict[str, int] = {}
     captures: list[str] = []
@@ -621,10 +1676,10 @@ def parse_otel_telemetry(text: str) -> dict:
     }
 
 
-def extract_searchable_log_text(text: str) -> str:
-    """Return human-searchable text reconstructed from OTLP/JSON LogRecords for must_contain checks."""
+def extract_searchable_log_text(source: str | bytes | bytearray | memoryview) -> str:
+    """Return human-searchable text reconstructed from B2OT binary or OTLP/JSON LogRecords for must_contain checks."""
     out: list[str] = []
-    for obj in iter_otel_records(text):
+    for obj in iter_otel_records(source):
         for rl in obj.get('resourceLogs', ()):
             for sl in rl.get('scopeLogs', ()):
                 for lr in sl.get('logRecords', ()):
@@ -792,8 +1847,9 @@ def _ws_recv_exact(sock: socket.socket, n: int) -> bytes:
     return bytes(buf)
 
 
-def _ws_recv_message(sock: socket.socket) -> str | None:
+def _ws_recv_message(sock: socket.socket) -> str | bytes | None:
     parts: list[bytes] = []
+    msg_op = 0x1
     while True:
         b1, b2 = _ws_recv_exact(sock, 2)
         fin = (b1 & 0x80) != 0
@@ -815,10 +1871,17 @@ def _ws_recv_message(sock: socket.socket) -> str | None:
             hdr = bytearray([0x8A, 0x80 | len(data)]) + pong_mask
             sock.sendall(bytes(hdr) + bytes(b ^ pong_mask[i % 4] for i, b in enumerate(data)))
             continue
-        if op in (0x0, 0x1):
+        if op in (0x1, 0x2):
+            msg_op = op
             parts.append(data)
             if fin:
-                return b''.join(parts).decode('utf-8', errors='replace')
+                raw = b''.join(parts)
+                return raw if msg_op == 0x2 else raw.decode('utf-8', errors='replace')
+        elif op == 0x0:
+            parts.append(data)
+            if fin:
+                raw = b''.join(parts)
+                return raw if msg_op == 0x2 else raw.decode('utf-8', errors='replace')
 
 
 MDNS_CLI_NAMES = ('pokebw.local', 'pokebw-2.local', 'pokebw-3.local')
@@ -899,8 +1962,8 @@ def cmd_discover(args: argparse.Namespace) -> int:
 
 
 def cmd_summary(args: argparse.Namespace) -> int:
-    text = Path(args.file).read_text(encoding='utf-8', errors='ignore')
-    parsed = parse_otel_telemetry(text)
+    src = load_otel_source(args.file)
+    parsed = parse_otel_telemetry(src)
     public = {k: v for k, v in parsed.items() if not k.startswith('_')}
     if args.json:
         print(json.dumps(public, indent=2))
@@ -936,8 +1999,8 @@ def cmd_summary(args: argparse.Namespace) -> int:
 
 
 def cmd_dips(args: argparse.Namespace) -> int:
-    text = Path(args.file).read_text(encoding='utf-8', errors='ignore')
-    parsed = parse_otel_telemetry(text)
+    src = load_otel_source(args.file)
+    parsed = parse_otel_telemetry(src)
     dips = find_fps_dips(parsed)
     if args.json:
         print(json.dumps(dips, indent=2))
@@ -948,6 +2011,19 @@ def cmd_dips(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export(args: argparse.Namespace) -> int:
+    src = load_otel_source(args.file)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with out.open('w', encoding='utf-8') as fp:
+        for obj in iter_otel_records(src):
+            fp.write(json.dumps(obj, separators=(',', ':')) + '\n')
+            count += 1
+    print(f'Exported {count} OTLP/JSON records -> {out}')
+    return 0
+
+
 def cmd_pull(args: argparse.Namespace) -> int:
     host, port = _resolve_cli_host_port(args.host)
     url = f'http://{host}:{port}/api/v1/otel/export'
@@ -955,17 +2031,25 @@ def cmd_pull(args: argparse.Namespace) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     with urllib.request.urlopen(url, timeout=30) as resp:
         data = resp.read()
-    out.write_bytes(data)
-    print(f'Downloaded {len(data):,} bytes from {url} -> {out}')
+    if args.jsonl or out.suffix == '.jsonl':
+        count = 0
+        with out.open('w', encoding='utf-8') as fp:
+            for obj in iter_otel_records(data):
+                fp.write(json.dumps(obj, separators=(',', ':')) + '\n')
+                count += 1
+        print(f'Downloaded {len(data):,} binary bytes -> decoded {count} OTLP/JSON records -> {out}')
+    else:
+        out.write_bytes(data)
+        print(f'Downloaded {len(data):,} bytes from {url} -> {out}')
     return 0
 
 
 def cmd_forward(args: argparse.Namespace) -> int:
-    text = Path(args.file).read_text(encoding='utf-8', errors='ignore')
+    src = load_otel_source(args.file)
     ok_count = 0
     err_count = 0
     recent = RecentSpans()
-    for obj in iter_otel_records(text):
+    for obj in iter_otel_records(src):
         obj, pending = recent.filter(obj)
         if obj is None:
             continue
@@ -984,6 +2068,7 @@ def cmd_forward(args: argparse.Namespace) -> int:
 def cmd_live(args: argparse.Namespace) -> int:
     host, port = _resolve_cli_host_port(args.host)
     recent = RecentSpans()
+    bin_dec = OtelBinDecoder()
     sock = _ws_connect(host, port, '/ws/otel')
     sock.settimeout(None)
     save_fp = Path(args.save).open('a', encoding='utf-8') if args.save else None
@@ -1000,63 +2085,79 @@ def cmd_live(args: argparse.Namespace) -> int:
             msg = _ws_recv_message(sock)
             if msg is None:
                 break
-            obj = json.loads(msg)
-            mtype = obj.get('type')
-            otlp = obj.get('otlp')
-            if otlp is not None:
-                if save_fp is not None:
-                    save_fp.write(json.dumps(otlp, separators=(',', ':')) + '\n')
-                    save_fp.flush()
-                if args.otlp_forward:
-                    batch, pending = recent.filter(otlp)
-                    if batch is not None and forward_otlp_payload(args.otlp_forward, batch)[0]:
-                        recent.accept(pending)
-            if mtype == 'otel_hello':
-                print(f'[HELLO] {obj}', flush=True)
-            elif mtype == 'otel_metrics' and otlp:
-                parsed = parse_otel_telemetry(json.dumps(otlp))
-                w = parsed['_metric_windows'][0] if parsed['_metric_windows'] else {}
-                uh = w.get('bw2.display.lcd_upper_interval_ms') or {}
-                ctx = _enrich_zone_attrs(dict(obj.get('context') or w.get('context') or {}))
-                loc = ''
-                if ctx:
-                    sc = ctx.get('game.scene', '')
-                    if ctx.get('game.in_game') or 'game.zone.id' in ctx:
-                        spr_s = ctx.get('game.battle.sprites_named') or ctx.get('field.sprites_named') or ''
-                        mv_s = f' move={ctx.get("game.battle.move_name")}' if ctx.get('game.battle.move_active') else ''
-                        clk_s = f' {ctx.get("game.clock.time")}' if ctx.get('game.clock.time') else ''
-                        loc = (
-                            f' [{sc} {ctx.get("game.zone.name","")}({ctx.get("game.zone.id","")}) '
-                            f'({ctx.get("game.player.x",0)},{ctx.get("game.player.y",0)},{ctx.get("game.player.z",0)}) '
-                            f'{ctx.get("game.weather","")}{clk_s}{mv_s}'
-                            f'{(" spr=" + spr_s[:40]) if spr_s else ""}]'
-                        )
-                    elif sc:
-                        loc = f' [{sc}]'
-                p95_v = w.get('bw2.display.lcd_upper_p95_ms', uh.get('p95', 0) if isinstance(uh, dict) else 0)
-                max_v = w.get('bw2.display.lcd_upper_max_ms', uh.get('max', 0) if isinstance(uh, dict) else 0)
-                print(
-                    f'[METRICS F{w.get("bw2.frame",0)}]{loc} disp={w.get("bw2.display.fps",0):.1f}fps '
-                    f'game={w.get("bw2.game.fps",0):.1f}fps speed={w.get("bw2.speed.multiplier",1):.1f}x '
-                    f'build={w.get("bw2.display.build_ms",0):.1f}ms gpu={w.get("bw2.display.gpu_ms",0):.1f}ms '
-                    f'lcd_p95={float(p95_v):.2f}ms '
-                    f'lcd_max={float(max_v):.2f}ms '
-                    f'drops={w.get("bw2.display.upper_present_dropped_window",0)}',
-                    flush=True,
-                )
-            elif mtype == 'otel_traces' and otlp:
-                for rs in otlp.get('resourceSpans', ()):
-                    for ss in rs.get('scopeSpans', ()):
-                        for sp in ss.get('spans', ()):
-                            dur = (int(sp['endTimeUnixNano']) - int(sp['startTimeUnixNano'])) / 1e6
-                            a = attrs_to_dict(sp.get('attributes'))
-                            print(f'[SPAN F{a.get("bw2.frame",0)}] {sp["name"]} {dur:.2f}ms status={sp.get("status",{}).get("code",0)} {a}', flush=True)
-            elif mtype == 'otel_logs' and otlp:
-                for rl in otlp.get('resourceLogs', ()):
-                    for sl in rl.get('scopeLogs', ()):
-                        for lr in sl.get('logRecords', ()):
-                            a = attrs_to_dict(lr.get('attributes'))
-                            print(f'[LOG F{a.get("bw2.frame",0)}] {lr.get("severityText","INFO")} [{a.get("bw2.subsystem","")}] {lr.get("body",{}).get("stringValue","")}', flush=True)
+            events: list[tuple[str, dict | None, dict | None]] = []
+            if isinstance(msg, bytes):
+                prev_res = bin_dec.raw_resource
+                for otlp in bin_dec.iter_frames(msg):
+                    if 'resourceMetrics' in otlp:
+                        events.append(('otel_metrics', otlp, bin_dec.last_context))
+                    elif 'resourceSpans' in otlp:
+                        events.append(('otel_traces', otlp, None))
+                    elif 'resourceLogs' in otlp:
+                        events.append(('otel_logs', otlp, None))
+                if bin_dec.raw_resource is not prev_res:
+                    print(f'[HELLO] {bin_dec.raw_resource}', flush=True)
+            else:
+                obj = json.loads(msg)
+                mtype = str(obj.get('type', ''))
+                if mtype == 'otel_hello':
+                    print(f'[HELLO] {obj}', flush=True)
+                    continue
+                events.append((mtype, obj.get('otlp'), obj.get('context')))
+
+            for mtype, otlp, live_ctx in events:
+                if otlp is not None:
+                    if save_fp is not None:
+                        save_fp.write(json.dumps(otlp, separators=(',', ':')) + '\n')
+                        save_fp.flush()
+                    if args.otlp_forward:
+                        batch, pending = recent.filter(otlp)
+                        if batch is not None and forward_otlp_payload(args.otlp_forward, batch)[0]:
+                            recent.accept(pending)
+                if mtype == 'otel_metrics' and otlp:
+                    parsed = parse_otel_telemetry(json.dumps(otlp))
+                    w = parsed['_metric_windows'][0] if parsed['_metric_windows'] else {}
+                    uh = w.get('bw2.display.lcd_upper_interval_ms') or {}
+                    ctx = _enrich_zone_attrs(dict(live_ctx or w.get('context') or {}))
+                    loc = ''
+                    if ctx:
+                        sc = ctx.get('game.scene', '')
+                        if ctx.get('game.in_game') or 'game.zone.id' in ctx:
+                            spr_s = ctx.get('game.battle.sprites_named') or ctx.get('field.sprites_named') or ''
+                            mv_s = f' move={ctx.get("game.battle.move_name")}' if ctx.get('game.battle.move_active') else ''
+                            clk_s = f' {ctx.get("game.clock.time")}' if ctx.get('game.clock.time') else ''
+                            loc = (
+                                f' [{sc} {ctx.get("game.zone.name","")}({ctx.get("game.zone.id","")}) '
+                                f'({ctx.get("game.player.x",0)},{ctx.get("game.player.y",0)},{ctx.get("game.player.z",0)}) '
+                                f'{ctx.get("game.weather","")}{clk_s}{mv_s}'
+                                f'{(" spr=" + spr_s[:40]) if spr_s else ""}]'
+                            )
+                        elif sc:
+                            loc = f' [{sc}]'
+                    p95_v = w.get('bw2.display.lcd_upper_p95_ms', uh.get('p95', 0) if isinstance(uh, dict) else 0)
+                    max_v = w.get('bw2.display.lcd_upper_max_ms', uh.get('max', 0) if isinstance(uh, dict) else 0)
+                    print(
+                        f'[METRICS F{w.get("bw2.frame",0)}]{loc} disp={w.get("bw2.display.fps",0):.1f}fps '
+                        f'game={w.get("bw2.game.fps",0):.1f}fps speed={w.get("bw2.speed.multiplier",1):.1f}x '
+                        f'build={w.get("bw2.display.build_ms",0):.1f}ms gpu={w.get("bw2.display.gpu_ms",0):.1f}ms '
+                        f'lcd_p95={float(p95_v):.2f}ms '
+                        f'lcd_max={float(max_v):.2f}ms '
+                        f'drops={w.get("bw2.display.upper_present_dropped_window",0)}',
+                        flush=True,
+                    )
+                elif mtype == 'otel_traces' and otlp:
+                    for rs in otlp.get('resourceSpans', ()):
+                        for ss in rs.get('scopeSpans', ()):
+                            for sp in ss.get('spans', ()):
+                                dur = (int(sp['endTimeUnixNano']) - int(sp['startTimeUnixNano'])) / 1e6
+                                a = attrs_to_dict(sp.get('attributes'))
+                                print(f'[SPAN F{a.get("bw2.frame",0)}] {sp["name"]} {dur:.2f}ms status={sp.get("status",{}).get("code",0)} {a}', flush=True)
+                elif mtype == 'otel_logs' and otlp:
+                    for rl in otlp.get('resourceLogs', ()):
+                        for sl in rl.get('scopeLogs', ()):
+                            for lr in sl.get('logRecords', ()):
+                                a = attrs_to_dict(lr.get('attributes'))
+                                print(f'[LOG F{a.get("bw2.frame",0)}] {lr.get("severityText","INFO")} [{a.get("bw2.subsystem","")}] {lr.get("body",{}).get("stringValue","")}', flush=True)
     except KeyboardInterrupt:
         pass
     finally:
@@ -1086,10 +2187,16 @@ def build_parser() -> argparse.ArgumentParser:
     pdisc.add_argument('--json', action='store_true')
     pdisc.set_defaults(func=cmd_discover)
 
-    pp = sub.add_parser('pull', help='Download telemetry.otel.jsonl from 3DS LiveSync server')
+    pp = sub.add_parser('pull', help='Download telemetry.otel.bin (or decode to .otel.jsonl) from 3DS LiveSync server')
     pp.add_argument('--host', default=None, help='3DS host[:port] (defaults to mDNS pokebw.local:8765)')
-    pp.add_argument('--out', default='telemetry.otel.jsonl')
+    pp.add_argument('--out', default='telemetry.otel.bin')
+    pp.add_argument('--jsonl', action='store_true', help='Decode binary B2OT to standard OTLP/JSON NDJSON')
     pp.set_defaults(func=cmd_pull)
+
+    pe = sub.add_parser('export', help='Convert a binary telemetry.otel.bin file to standard OTLP/JSON NDJSON')
+    pe.add_argument('file')
+    pe.add_argument('--out', required=True)
+    pe.set_defaults(func=cmd_export)
 
     pf = sub.add_parser('forward', help='Replay telemetry.otel.jsonl to an OTLP/HTTP collector')
     pf.add_argument('file')

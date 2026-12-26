@@ -42,7 +42,9 @@ import {
   updateLiveZone,
   upsertLivePeer,
 } from '../live-location';
+import { parseLiveSyncFrame } from '../livesync-bin';
 import { createLiveSyncBus } from '../livesync-bus';
+import type { LiveSyncRawFrame } from '../livesync-bus';
 import { openSharedLiveSocket } from '../livesync-shared-socket';
 import type { SharedLiveSocket } from '../livesync-shared-socket';
 import { openMapAt } from '../open-map-at';
@@ -74,7 +76,7 @@ import {
   getErrMessage,
   getInputEl,
   getVideoEl,
-  parseHexBitmap,
+  parseBitmap,
   recordJournal,
 } from './dom-helpers';
 import type {
@@ -352,55 +354,57 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     const items = new Set<number>();
     const dex = s.dex || {};
     if (dex.vanilla) {
-      parseHexBitmap(dex.vanilla.caughtHex, 1, 649).forEach((id) => {
+      parseBitmap(dex.vanilla.caughtBytes ?? dex.vanilla.caughtHex, 1, 649).forEach((id) => {
         caught.add(id);
         seen.add(id);
       });
-      parseHexBitmap(dex.vanilla.seenMaleHex, 1, 649).forEach((id) => seen.add(id));
-      parseHexBitmap(dex.vanilla.seenFemaleHex, 1, 649).forEach((id) => seen.add(id));
-      parseHexBitmap(dex.vanilla.seenShinyMaleHex, 1, 649).forEach((id) => {
+      parseBitmap(dex.vanilla.seenMaleBytes ?? dex.vanilla.seenMaleHex, 1, 649).forEach((id) => seen.add(id));
+      parseBitmap(dex.vanilla.seenFemaleBytes ?? dex.vanilla.seenFemaleHex, 1, 649).forEach((id) => seen.add(id));
+      parseBitmap(dex.vanilla.seenShinyMaleBytes ?? dex.vanilla.seenShinyMaleHex, 1, 649).forEach((id) => {
         seen.add(id);
         shiny.add(id);
       });
-      parseHexBitmap(dex.vanilla.seenShinyFemaleHex, 1, 649).forEach((id) => {
+      parseBitmap(dex.vanilla.seenShinyFemaleBytes ?? dex.vanilla.seenShinyFemaleHex, 1, 649).forEach((id) => {
         seen.add(id);
         shiny.add(id);
       });
     }
     if (dex.extended) {
-      parseHexBitmap(dex.extended.caughtHex, 0, 1232).forEach((romSpecies) => {
+      parseBitmap(dex.extended.caughtBytes ?? dex.extended.caughtHex, 0, 1232).forEach((romSpecies) => {
         const nationalDex = romSpeciesToNationalDex(romSpecies);
         if (nationalDex > 0) {
           caught.add(nationalDex);
           seen.add(nationalDex);
         }
       });
-      parseHexBitmap(dex.extended.seenMaleHex, 0, 1232).forEach((romSpecies) => {
+      parseBitmap(dex.extended.seenMaleBytes ?? dex.extended.seenMaleHex, 0, 1232).forEach((romSpecies) => {
         const nationalDex = romSpeciesToNationalDex(romSpecies);
         if (nationalDex > 0) {
           seen.add(nationalDex);
         }
       });
-      parseHexBitmap(dex.extended.seenFemaleHex, 0, 1232).forEach((romSpecies) => {
+      parseBitmap(dex.extended.seenFemaleBytes ?? dex.extended.seenFemaleHex, 0, 1232).forEach((romSpecies) => {
         const nationalDex = romSpeciesToNationalDex(romSpecies);
         if (nationalDex > 0) {
           seen.add(nationalDex);
         }
       });
-      parseHexBitmap(dex.extended.seenShinyMaleHex, 0, 1232).forEach((romSpecies) => {
-        const nationalDex = romSpeciesToNationalDex(romSpecies);
-        if (nationalDex > 0) {
-          seen.add(nationalDex);
-          shiny.add(nationalDex);
-        }
-      });
-      parseHexBitmap(dex.extended.seenShinyFemaleHex, 0, 1232).forEach((romSpecies) => {
+      parseBitmap(dex.extended.seenShinyMaleBytes ?? dex.extended.seenShinyMaleHex, 0, 1232).forEach((romSpecies) => {
         const nationalDex = romSpeciesToNationalDex(romSpecies);
         if (nationalDex > 0) {
           seen.add(nationalDex);
           shiny.add(nationalDex);
         }
       });
+      parseBitmap(dex.extended.seenShinyFemaleBytes ?? dex.extended.seenShinyFemaleHex, 0, 1232).forEach(
+        (romSpecies) => {
+          const nationalDex = romSpeciesToNationalDex(romSpecies);
+          if (nationalDex > 0) {
+            seen.add(nationalDex);
+            shiny.add(nationalDex);
+          }
+        },
+      );
       for (const f of dex.extended.forms || []) {
         const nationalDex = romSpeciesToNationalDex(f.species);
         if (!nationalDex) {
@@ -425,8 +429,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
       }
     }
     const bagItems = [...items];
-    if (s.extraTmHex) {
-      parseHexBitmap(s.extraTmHex, 1024, 155).forEach((id) => items.add(id));
+    if (s.extraTmBytes || s.extraTmHex) {
+      parseBitmap(s.extraTmBytes ?? s.extraTmHex, 1024, 155).forEach((id) => items.add(id));
     }
     const own = s.ownedSummary || {};
     (own.shinies || []).forEach((x: any) => {
@@ -481,17 +485,17 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
         grottoVisitedMask |= 1 << (fid - 2640);
       }
     };
-    if (s.flags?.standardHex) {
-      parseHexBitmap(s.flags.standardHex, 0, 3072).forEach(addFlagBit);
+    if (s.flags?.standardBytes || s.flags?.standardHex) {
+      parseBitmap(s.flags.standardBytes ?? s.flags.standardHex, 0, 3072).forEach(addFlagBit);
     }
-    if (s.flags?.extHex) {
-      parseHexBitmap(s.flags.extHex, 0x30_00, 1024).forEach(addFlagBit);
+    if (s.flags?.extBytes || s.flags?.extHex) {
+      parseBitmap(s.flags.extBytes ?? s.flags.extHex, 0x30_00, 1024).forEach(addFlagBit);
     }
-    if (s.flags?.regionalHex) {
-      parseHexBitmap(s.flags.regionalHex, 0x34_00, 3072).forEach(addFlagBit);
+    if (s.flags?.regionalBytes || s.flags?.regionalHex) {
+      parseBitmap(s.flags.regionalBytes ?? s.flags.regionalHex, 0x34_00, 3072).forEach(addFlagBit);
     }
-    if (s.flags?.regionalExtraHex) {
-      parseHexBitmap(s.flags.regionalExtraHex, 0x44_00, 512).forEach(addFlagBit);
+    if (s.flags?.regionalExtraBytes || s.flags?.regionalExtraHex) {
+      parseBitmap(s.flags.regionalExtraBytes ?? s.flags.regionalExtraHex, 0x44_00, 512).forEach(addFlagBit);
     }
 
     // Vol. III Trilogy snapshot metadata + isolated BW1 flags/works (0x6000+)
@@ -511,8 +515,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           forms.add(ms[0] + '-' + ms[1]);
         }
       }
-      if (v3.bw1FlagsHex) {
-        parseHexBitmap(v3.bw1FlagsHex, VOL3_BW1_FLAG_BASE, 3072).forEach(addFlagBit);
+      if (v3.bw1FlagsBytes || v3.bw1FlagsHex) {
+        parseBitmap(v3.bw1FlagsBytes ?? v3.bw1FlagsHex, VOL3_BW1_FLAG_BASE, 3072).forEach(addFlagBit);
       }
       vol3 = {
         version: Number(v3.version ?? 3),
@@ -567,6 +571,14 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     }
     if (s.vol3?.bw1WorksHex) {
       parseWorkHex(s.vol3.bw1WorksHex, VOL3_BW1_WORK_BASE);
+    }
+    if (s.vol3?.bw1Works && typeof s.vol3.bw1Works === 'object') {
+      for (const [k, v] of Object.entries(s.vol3.bw1Works)) {
+        const val = Number(v);
+        if (val) {
+          workVars[VOL3_BW1_WORK_BASE + Number(k)] = val;
+        }
+      }
     }
     if (s.vars && typeof s.vars === 'object') {
       for (const [k, v] of Object.entries(s.vars)) {
@@ -838,13 +850,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     egg_hatched: 'Hatched',
   };
 
-  function lsHandleMessage(ev: { data: string }): void {
-    let msg: any;
-    try {
-      msg = JSON.parse(ev.data);
-    } catch {
-      return;
-    }
+  function lsHandleMessage(ev: { data: LiveSyncRawFrame }): void {
+    const msg: any = parseLiveSyncFrame(ev.data);
     if (!msg?.type) {
       return;
     }
@@ -1479,13 +1486,11 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           );
         }
       },
-      onOpen: (role) => {
+      onOpen: () => {
         if (seq !== _wsConnSeq || _ws !== shared) {
           return;
         }
-        if (role === 'leader') {
-          shared.send(JSON.stringify({ type: 'request_snapshot' }));
-        }
+        // 3DS server already pushes hello + snapshot automatically on WebSocket upgrade.
         if (typeof ucDiscoverFromLiveSync === 'function') {
           void ucDiscoverFromLiveSync();
         }
@@ -1702,13 +1707,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
     writeStored(LS_PEERS_KEY, JSON.stringify(peers));
   }
 
-  function _handlePeerMessage(peerId: string, raw: string): void {
-    let msg: any;
-    try {
-      msg = JSON.parse(raw);
-    } catch {
-      return;
-    }
+  function _handlePeerMessage(peerId: string, raw: LiveSyncRawFrame): void {
+    const msg: any = parseLiveSyncFrame(raw);
     if (!msg?.type) {
       return;
     }
@@ -1847,13 +1847,8 @@ export function createUnovaLiveSyncController(ctx: ProfileRuntimeCtx): UnovaLive
           status: state,
         });
       },
-      onOpen: (role) => {
-        if (seq !== rt.seq || rt.socket !== sock) {
-          return;
-        }
-        if (role === 'leader') {
-          sock.send(JSON.stringify({ type: 'request_snapshot' }));
-        }
+      onOpen: () => {
+        // 3DS server already pushes hello + snapshot automatically on WebSocket upgrade.
       },
       onMessage: (raw) => {
         if (seq !== rt.seq || rt.socket !== sock) {

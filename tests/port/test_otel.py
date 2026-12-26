@@ -1,8 +1,7 @@
-"""Host unit tests for the unified OpenTelemetry (OTLP/JSON v1) engine, LiveSync OTel endpoints, and host CLI."""
+"""Host unit tests for Compact Binary OTel (B2OT v1), OTLP/JSON v1 host decoding, LiveSync OTel endpoints, and host CLI."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import subprocess
 import sys
@@ -34,33 +33,14 @@ class OpenTelemetryTests(unittest.TestCase):
 #include <string.h>
 #include <nitro_port_otel.h>
 
-typedef struct BufCtx {
-    char *data;
-    size_t len;
-    size_t cap;
-} BufCtx;
-
-static int buf_write(void *ctx, const char *s, size_t len)
+static void emit_hex(const char *tag, const uint8_t *buf, size_t len)
 {
-    BufCtx *b = (BufCtx *)ctx;
-    if (b->len + len + 1 > b->cap) {
-        size_t ncap = (b->cap + len + 4096) * 2;
-        char *p = (char *)realloc(b->data, ncap);
-        if (!p) return -1;
-        b->data = p;
-        b->cap = ncap;
+    size_t i;
+    printf("%s:", tag);
+    for (i = 0; i < len; i++) {
+        printf("%02x", (unsigned)buf[i]);
     }
-    memcpy(b->data + b->len, s, len);
-    b->len += len;
-    b->data[b->len] = '\0';
-    return 0;
-}
-
-static void emit(const char *tag, BufCtx *b)
-{
-    printf("%s:%s\n", tag, b->data ? b->data : "");
-    b->len = 0;
-    if (b->data) b->data[0] = '\0';
+    putchar('\n');
 }
 
 int main(void)
@@ -234,7 +214,12 @@ int main(void)
     NitroOtel_GenSpanId(sidParent, 11111ULL);
     NitroOtel_GenSpanId(sidChild, 22222ULL);
 
-    BufCtx b = {0};
+    static uint8_t binBuf[8192];
+    size_t n;
+
+    n = NitroOtel_EncodeBinResource(binBuf, sizeof(binBuf), 1, &res);
+    assert(n > 0);
+    emit_hex("RES", binBuf, n);
 
     NitroOtelLogRecord logs[2];
     memset(logs, 0, sizeof(logs));
@@ -278,8 +263,12 @@ int main(void)
     strcpy(logs[1].threadName, "gpu");
     strcpy(logs[1].subsystem, "capture");
     strcpy(logs[1].body, "capture failed");
-    assert(NitroOtel_WriteLogsJson(buf_write, &b, &res, &octx, logs, 2) == 0);
-    emit("LOGS", &b);
+    n = NitroOtel_EncodeBinLog(binBuf, sizeof(binBuf), &logs[0]);
+    assert(n > 0);
+    emit_hex("LOG0", binBuf, n);
+    n = NitroOtel_EncodeBinLog(binBuf, sizeof(binBuf), &logs[1]);
+    assert(n > 0);
+    emit_hex("LOG1", binBuf, n);
 
     NitroOtelSpanRecord spans[2];
     memset(spans, 0, sizeof(spans));
@@ -357,8 +346,12 @@ int main(void)
     strcpy(spans[1].name, "bw2.gpu.pass");
     NitroOtel_AttrStr(&spans[1].attrs[0], "gpu.part", "3D opaque");
     spans[1].attrCount = 1;
-    assert(NitroOtel_WriteSpansJson(buf_write, &b, &res, &octx, spans, 2) == 0);
-    emit("SPANS", &b);
+    n = NitroOtel_EncodeBinSpan(binBuf, sizeof(binBuf), &spans[0]);
+    assert(n > 0);
+    emit_hex("SPAN0", binBuf, n);
+    n = NitroOtel_EncodeBinSpan(binBuf, sizeof(binBuf), &spans[1]);
+    assert(n > 0);
+    emit_hex("SPAN1", binBuf, n);
 
     NitroOtelMetricsSnapshot snap;
     memset(&snap, 0, sizeof(snap));
@@ -428,38 +421,40 @@ int main(void)
     snap.otelMetricsEmitted = 5;
     /* Verify NaN sanitization never emits invalid JSON */
     snap.perf.geoBusyRatio = NAN;
-    assert(NitroOtel_WriteMetricsJson(buf_write, &b, &res, &snap) == 0);
-    emit("METRICS", &b);
-    assert(NitroOtel_WriteContextJson(buf_write, &b, &octx) == 0);
-    emit("CTX", &b);
+    n = NitroOtel_EncodeBinMetrics(binBuf, sizeof(binBuf), &snap);
+    assert(n > 0);
+    emit_hex("METRICS", binBuf, n);
 
     {
         NitroOtelResource v3res = res;
         strcpy(v3res.variant, "bb2_vol3");
         v3res.buildVariant[0] = '\0';
-        assert(NitroOtel_WriteLogsJson(buf_write, &b, &v3res, &octx, logs, 1) == 0);
-        emit("LOGS_VOL3", &b);
+        n = NitroOtel_EncodeBinResource(binBuf, sizeof(binBuf), 1, &v3res);
+        assert(n > 0);
+        emit_hex("RES_VOL3", binBuf, n);
 
         NitroOtelResource v1res = res;
         strcpy(v1res.variant, "boundless-b2");
         strcpy(v1res.buildVariant, "bb2_vol1");
-        assert(NitroOtel_WriteLogsJson(buf_write, &b, &v1res, &octx, logs, 1) == 0);
-        emit("LOGS_VOL1", &b);
+        n = NitroOtel_EncodeBinResource(binBuf, sizeof(binBuf), 1, &v1res);
+        assert(n > 0);
+        emit_hex("RES_VOL1", binBuf, n);
 
         NitroOtelResource vanRes = res;
         strcpy(vanRes.variant, "black2");
         vanRes.buildVariant[0] = '\0';
-        assert(NitroOtel_WriteLogsJson(buf_write, &b, &vanRes, &octx, logs, 1) == 0);
-        emit("LOGS_BLACK2", &b);
+        n = NitroOtel_EncodeBinResource(binBuf, sizeof(binBuf), 1, &vanRes);
+        assert(n > 0);
+        emit_hex("RES_BLACK2", binBuf, n);
 
         NitroOtelResource w2Res = res;
         strcpy(w2Res.variant, "white2");
         w2Res.buildVariant[0] = '\0';
-        assert(NitroOtel_WriteLogsJson(buf_write, &b, &w2Res, &octx, logs, 1) == 0);
-        emit("LOGS_WHITE2", &b);
+        n = NitroOtel_EncodeBinResource(binBuf, sizeof(binBuf), 1, &w2Res);
+        assert(n > 0);
+        emit_hex("RES_WHITE2", binBuf, n);
     }
 
-    free(b.data);
     return 0;
 }
 ''')
@@ -477,14 +472,25 @@ int main(void)
         cls._tmp.cleanup()
 
     def test_otlp_json_logs_spans_metrics_and_python_parser(self):
-        by_tag = {}
+        raw_by_tag = {}
         for line in self.lines:
             tag, payload = line.split(':', 1)
-            by_tag[tag] = json.loads(payload)
+            raw_by_tag[tag] = bytes.fromhex(payload)
 
-        # Logs OTLP/JSON v1 structure + OTel SemConv
-        logs_obj = by_tag['LOGS']
-        rl = logs_obj['resourceLogs'][0]
+        # Compact binary size assertions (huge reduction vs raw OTLP/JSON)
+        self.assertLess(len(raw_by_tag['METRICS']), 2048, 'binary B2OT metrics record must be < 2 KB')
+        self.assertLess(len(raw_by_tag['LOG0']), 512)
+        self.assertLess(len(raw_by_tag['SPAN0']), 640)
+
+        def decode_one(res_bytes: bytes, *rec_bytes: bytes) -> list[dict]:
+            return otel_tool.decode_otel_bin(res_bytes + b''.join(rec_bytes))
+
+        logs_envs = decode_one(raw_by_tag['RES'], raw_by_tag['LOG0'], raw_by_tag['LOG1'])
+        self.assertEqual(len(logs_envs), 2)
+        # Merge logRecords across the two per-record OTLP/JSON envelopes for validation
+        rl = logs_envs[0]['resourceLogs'][0]
+        recs = [e['resourceLogs'][0]['scopeLogs'][0]['logRecords'][0] for e in logs_envs]
+
         self.assertEqual(rl['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
         self.assertEqual(rl['scopeLogs'][0]['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
         res_attrs = otel_tool.attrs_to_dict(rl['resource']['attributes'])
@@ -503,22 +509,30 @@ int main(void)
         self.assertEqual(res_attrs['build.variant'], 'bb2_vol2')
         self.assertEqual(res_attrs['storage.pak.source'], 'romfs')
 
-        v3_attrs = otel_tool.attrs_to_dict(by_tag['LOGS_VOL3']['resourceLogs'][0]['resource']['attributes'])
+        v3_attrs = otel_tool.attrs_to_dict(
+            decode_one(raw_by_tag['RES_VOL3'], raw_by_tag['LOG0'])[0]['resourceLogs'][0]['resource']['attributes']
+        )
         self.assertEqual(v3_attrs['game.variant'], 'bb2_vol3')
         self.assertEqual(v3_attrs['build.variant'], 'bb2_vol3')
         self.assertEqual(v3_attrs['process.executable.name'], 'bb2_vol3.elf')
 
-        v1_attrs = otel_tool.attrs_to_dict(by_tag['LOGS_VOL1']['resourceLogs'][0]['resource']['attributes'])
+        v1_attrs = otel_tool.attrs_to_dict(
+            decode_one(raw_by_tag['RES_VOL1'], raw_by_tag['LOG0'])[0]['resourceLogs'][0]['resource']['attributes']
+        )
         self.assertEqual(v1_attrs['game.variant'], 'bb2_vol1')
         self.assertEqual(v1_attrs['build.variant'], 'bb2_vol1')
         self.assertEqual(v1_attrs['process.executable.name'], 'bb2_vol1.elf')
 
-        b2_attrs = otel_tool.attrs_to_dict(by_tag['LOGS_BLACK2']['resourceLogs'][0]['resource']['attributes'])
+        b2_attrs = otel_tool.attrs_to_dict(
+            decode_one(raw_by_tag['RES_BLACK2'], raw_by_tag['LOG0'])[0]['resourceLogs'][0]['resource']['attributes']
+        )
         self.assertEqual(b2_attrs['game.variant'], 'black-2')
         self.assertEqual(b2_attrs['build.variant'], 'black-2')
         self.assertEqual(b2_attrs['process.executable.name'], 'black-2.elf')
 
-        w2_attrs = otel_tool.attrs_to_dict(by_tag['LOGS_WHITE2']['resourceLogs'][0]['resource']['attributes'])
+        w2_attrs = otel_tool.attrs_to_dict(
+            decode_one(raw_by_tag['RES_WHITE2'], raw_by_tag['LOG0'])[0]['resourceLogs'][0]['resource']['attributes']
+        )
         self.assertEqual(w2_attrs['game.variant'], 'white-2')
         self.assertEqual(w2_attrs['build.variant'], 'white-2')
         self.assertEqual(w2_attrs['process.executable.name'], 'white-2.elf')
@@ -527,7 +541,6 @@ int main(void)
         self.assertEqual(rl['scopeLogs'][0]['scope']['version'], TEST_COMMIT_HASH)
         # Static InstrumentationScope (no dynamic scope.attributes dropped by ClickHouse)
         self.assertNotIn('attributes', rl['scopeLogs'][0]['scope'])
-        recs = rl['scopeLogs'][0]['logRecords']
         self.assertEqual(len(recs), 2)
         self.assertEqual(recs[0]['severityText'], 'INFO')
         self.assertEqual(recs[0]['severityNumber'], 9)
@@ -549,13 +562,13 @@ int main(void)
         self.assertEqual(log1_attrs['error.type'], 'capture')
 
         # Spans OTLP/JSON v1 structure + OTel Trace Spec & SemConv
-        spans_obj = by_tag['SPANS']
-        rs = spans_obj['resourceSpans'][0]
+        spans_envs = decode_one(raw_by_tag['RES'], raw_by_tag['SPAN0'], raw_by_tag['SPAN1'])
+        rs = spans_envs[0]['resourceSpans'][0]
+        spans = [e['resourceSpans'][0]['scopeSpans'][0]['spans'][0] for e in spans_envs]
         self.assertEqual(rs['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
         self.assertEqual(rs['scopeSpans'][0]['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
         self.assertEqual(rs['scopeSpans'][0]['scope']['version'], TEST_COMMIT_HASH)
         self.assertNotIn('attributes', rs['scopeSpans'][0]['scope'])
-        spans = rs['scopeSpans'][0]['spans']
         self.assertEqual(len(spans), 2)
         self.assertEqual(spans[0]['name'], 'bw2.game.stall')
         self.assertEqual(spans[0]['flags'], 1)
@@ -598,20 +611,8 @@ int main(void)
         self.assertTrue(span0_attrs['gfx.stereo_active'])
         self.assertTrue(span0_attrs['speed.fast_forward'])
 
-        # LiveSync context JSON
-        ctx_obj = by_tag['CTX']
-        self.assertEqual(ctx_obj['game.scene'], 'battle')
-        self.assertEqual(ctx_obj['game.clock.time'], '14:37')
-        self.assertEqual(ctx_obj['field.sprites'], 'm0,m12,m45')
-        self.assertEqual(ctx_obj['game.battle.sprites'], 'P0:495,E1:669')
-        self.assertEqual(ctx_obj['game.battle.move_id'], 53)
-        self.assertEqual(ctx_obj['gfx.oam.engine_a_sprites'], 18)
-        self.assertEqual(ctx_obj['device.battery.level'], 4)
-
-        # Metrics OTLP/JSON v1 structure: ZERO high-cardinality attributes & buffer headroom (< 48 KB)
-        metrics_raw = next(line.split(':', 1)[1] for line in self.lines if line.startswith('METRICS:'))
-        self.assertLess(len(metrics_raw), 40 * 1024, 'metrics OTLP/JSON must stay well inside 48 KB OTEL_SERIAL_BUF_CAP')
-        metrics_obj = by_tag['METRICS']
+        # Metrics OTLP/JSON v1 structure decoded from compact binary B2OT
+        metrics_obj = decode_one(raw_by_tag['RES'], raw_by_tag['METRICS'])[0]
         rm0 = metrics_obj['resourceMetrics'][0]
         self.assertEqual(rm0['schemaUrl'], 'https://opentelemetry.io/schemas/1.29.0')
         sm0 = rm0['scopeMetrics'][0]
@@ -692,9 +693,19 @@ int main(void)
         self.assertEqual(drawer_attrs['display.screen'], 'upper')
         self.assertNotIn('drawer.screen', drawer_attrs)
 
-        # Feed combined NDJSON into tools/port/otel_tool.py
-        ndjson = '\n'.join(json.dumps(by_tag[k]) for k in ('LOGS', 'SPANS', 'METRICS')) + '\n'
-        parsed = otel_tool.parse_otel_telemetry(ndjson)
+        # Feed combined raw B2OT binary stream directly into tools/port/otel_tool.py
+        bin_stream = (
+            raw_by_tag['RES']
+            + raw_by_tag['LOG0']
+            + raw_by_tag['LOG1']
+            + raw_by_tag['SPAN0']
+            + raw_by_tag['SPAN1']
+            + raw_by_tag['METRICS']
+        )
+        searchable = otel_tool.extract_searchable_log_text(bin_stream)
+        self.assertIn('overlay ov167 loaded', searchable)
+        self.assertIn('capture failed', searchable)
+        parsed = otel_tool.parse_otel_telemetry(bin_stream)
         self.assertEqual(parsed['format'], 'otlp/json-v1')
         self.assertEqual(parsed['overlay_counts']['ov167'], 1)
         self.assertEqual(parsed['display_fps']['p50'], 29.9)
@@ -758,41 +769,34 @@ int main(void)
 #include <string.h>
 #include <nitro_port_otel.h>
 
-typedef struct BufCtx { char *data; size_t len; size_t cap; } BufCtx;
-
-static int buf_write(void *ctx, const char *s, size_t len)
+static void emit_hex(const char *tag, const uint8_t *buf, size_t len)
 {
-    BufCtx *b = (BufCtx *)ctx;
-    if (b->len + len + 1 > b->cap) {
-        size_t ncap = (b->cap + len + 1024) * 2;
-        char *p = (char *)realloc(b->data, ncap);
-        if (!p) return -1;
-        b->data = p;
-        b->cap = ncap;
-    }
-    memcpy(b->data + b->len, s, len);
-    b->len += len;
-    b->data[b->len] = '\0';
-    return 0;
+    size_t i;
+    printf("%s:", tag);
+    for (i = 0; i < len; i++) printf("%02x", (unsigned)buf[i]);
+    putchar('\n');
 }
 
 int main(void)
 {
     NitroOtelResource res;
     NitroOtelLogRecord rec;
-    BufCtx b = {0};
+    uint8_t buf[2048];
+    size_t n1, n2;
     memset(&res, 0, sizeof(res));
     memset(&rec, 0, sizeof(rec));
     rec.severityNumber = NITRO_OTEL_SEV_INFO;
     strcpy(rec.body, "default");
-    assert(NitroOtel_WriteLogsJson(buf_write, &b, &res, NULL, &rec, 1) == 0);
-    printf("DEFAULT:%s\n", b.data);
-    b.len = 0; b.data[0] = '\0';
+    n1 = NitroOtel_EncodeBinResource(buf, sizeof(buf), 1, &res);
+    n2 = NitroOtel_EncodeBinLog(buf + n1, sizeof(buf) - n1, &rec);
+    assert(n1 > 0 && n2 > 0);
+    emit_hex("DEFAULT", buf, n1 + n2);
 
     strcpy(res.serviceVersion, "cafe1234");
-    assert(NitroOtel_WriteLogsJson(buf_write, &b, &res, NULL, &rec, 1) == 0);
-    printf("OVERRIDE:%s\n", b.data);
-    free(b.data);
+    n1 = NitroOtel_EncodeBinResource(buf, sizeof(buf), 2, &res);
+    n2 = NitroOtel_EncodeBinLog(buf + n1, sizeof(buf) - n1, &rec);
+    assert(n1 > 0 && n2 > 0);
+    emit_hex("OVERRIDE", buf, n1 + n2);
     return 0;
 }
 ''')
@@ -805,7 +809,7 @@ int main(void)
         out = {}
         for line in subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.splitlines():
             tag, payload = line.split(':', 1)
-            out[tag] = json.loads(payload)
+            out[tag] = otel_tool.decode_otel_bin(bytes.fromhex(payload))[0]
 
         def_rl = out['DEFAULT']['resourceLogs'][0]
         def_attrs = otel_tool.attrs_to_dict(def_rl['resource']['attributes'])
@@ -937,8 +941,8 @@ int main(void)
         self.assertIn('int NitroPort_OtelIsVerbose(void)', otel_3ds)
         self.assertIn('void NitroPort_OtelSetVerbose(int enabled)', otel_3ds)
         self.assertIn('void NitroPort_OtelSetSuspended(int suspended)', otel_3ds)
-        self.assertIn('sd_write_logs_batched(', otel_3ds)
-        self.assertIn('sd_write_spans_batched(', otel_3ds)
+        self.assertIn('NitroPort_OtelHasSubscribers(void)', otel_3ds)
+        self.assertIn('bin_ring_drain_since(', otel_3ds)
         self.assertIn('sPosIdleFrames', otel_3ds)
         self.assertIn('NitroPort_OtelSetSuspended(1)', p0008)
         self.assertIn('NitroPort_OtelSetSuspended(0)', p0008)

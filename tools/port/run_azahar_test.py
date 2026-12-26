@@ -787,6 +787,7 @@ class AzaharSandbox:
 
 _PROFILE_SKIP_NAMES = frozenset({
     'replay',
+    'telemetry.otel.bin',
     'telemetry.otel.jsonl',
     'telemetry_prev.otel.jsonl',
     'log.txt',
@@ -1227,6 +1228,12 @@ def _scan_log_for_marker(log: Path, marker: bytes) -> str | None:
         with log.open('rb') as stream:
             stream.seek(max(0, size - 256 * 1024))
             chunk = stream.read()
+        if b'\xb2\x0e' in chunk:
+            import otel_tool
+            marker_str = marker.decode('utf-8', errors='ignore')
+            for rec_line in otel_tool.extract_searchable_log_text(chunk).splitlines():
+                if marker_str in rec_line:
+                    return rec_line
         for line in chunk.splitlines():
             if marker in line:
                 return line.decode(errors='replace').rstrip()

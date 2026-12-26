@@ -668,10 +668,14 @@ def run_beat(name: str, spec: dict, *, base_save: str = DEFAULT_BASE_SAVE) -> di
         window_mode="hidden",
     )
 
-    # Extract readable log.txt from telemetry.otel.jsonl for easy inspection
-    otel_path = out_dir / "telemetry.otel.jsonl"
-    if otel_path.is_file():
-        readable = otel_tool.extract_searchable_log_text(otel_path.read_text(errors="ignore"))
+    # Extract readable log.txt from telemetry.otel.bin (or legacy .otel.jsonl) for easy inspection
+    otel_bin = out_dir / "telemetry.otel.bin"
+    otel_jsonl = out_dir / "telemetry.otel.jsonl"
+    if otel_bin.is_file():
+        readable = otel_tool.extract_searchable_log_text(otel_bin.read_bytes())
+        (out_dir / "log.txt").write_text(readable, encoding="utf-8")
+    elif otel_jsonl.is_file():
+        readable = otel_tool.extract_searchable_log_text(otel_jsonl.read_text(errors="ignore"))
         (out_dir / "log.txt").write_text(readable, encoding="utf-8")
 
     return rep

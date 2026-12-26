@@ -15,7 +15,23 @@
 extern "C" {
 #endif
 
-#define NITRO_LIVESYNC_PROTOCOL_VERSION 3
+#define NITRO_LIVESYNC_PROTOCOL_VERSION 4
+#define NITRO_LS_BIN_MAGIC_0            0xB2u
+#define NITRO_LS_BIN_MAGIC_1            0x4Cu /* 'L' */
+#define NITRO_LS_BIN_VERSION            4u
+#define NITRO_LS_BIN_HDR_SIZE           12u /* magic0, magic1, msgType, ver, u32 seq, u32 sessionId */
+
+enum {
+    NITRO_LS_BIN_HELLO         = 1u,
+    NITRO_LS_BIN_SNAPSHOT      = 2u,
+    NITRO_LS_BIN_PLAYER_POS    = 3u,
+    NITRO_LS_BIN_PARTY         = 4u,
+    NITRO_LS_BIN_BOX_DATA      = 5u,
+    NITRO_LS_BIN_BOX_CHANGED   = 6u,
+    NITRO_LS_BIN_BATTLE_START  = 7u,
+    NITRO_LS_BIN_BATTLE_UPDATE = 8u,
+    NITRO_LS_BIN_EVENT         = 9u
+};
 #define NITRO_LIVESYNC_DEFAULT_PORT     8765
 #define NITRO_LIVESYNC_MAX_PARTY        6
 #define NITRO_LIVESYNC_MAX_BOXES        40
@@ -558,6 +574,7 @@ typedef int (*NitroLiveSyncWriteFn)(void *ctx, const char *data, size_t len);
 void NitroPort_LiveSyncRegisterProvider(const NitroLiveSyncProvider *provider);
 void NitroPort_LiveSyncSetEnabled(int enabled);
 int NitroPort_LiveSyncIsEnabled(void);
+int NitroPort_LiveSyncHasClients(void);
 void NitroPort_LiveSyncGetStatus(NitroLiveSyncStatus *out);
 int NitroPort_LiveSyncTakeActivity(void);
 void NitroPort_LiveSyncPollGame(void);
@@ -612,26 +629,26 @@ int NitroLiveSync_MdnsCheckConflict(const uint8_t *pkt, size_t len, const char *
 
 int NitroLiveSync_WriteCapabilitiesJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t capsMask);
 size_t NitroLiveSync_FormatCapabilitiesJson(char *out, size_t outCap, uint32_t capsMask);
-int NitroLiveSync_WriteHelloJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                 const char *game, const char *hostname, uint8_t boxCount);
-int NitroLiveSync_WriteHelloCapsJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                     const char *platform, const char *game, const char *hostname,
-                                     uint8_t boxCount, uint32_t capsMask);
-int NitroLiveSync_WriteEventJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                 const NitroLiveSyncEvent *ev);
-int NitroLiveSync_WriteBattleStartJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                       const NitroLiveSyncBattleInfo *battle);
 int NitroLiveSync_BattleHasDiff(const NitroLiveSyncBattleInfo *prev, const NitroLiveSyncBattleInfo *curr);
-int NitroLiveSync_WriteBattleUpdateJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                        const NitroLiveSyncBattleInfo *prev, const NitroLiveSyncBattleInfo *curr);
-int NitroLiveSync_WritePartyJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                 const NitroLiveSyncMon *party, uint8_t count);
-int NitroLiveSync_WriteBoxJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                               const char *msgType, const NitroLiveSyncBox *box);
-int NitroLiveSync_WritePlayerPosJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                     const NitroLiveSyncPlayerPos *pos);
-int NitroLiveSync_WriteSnapshotJson(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, const char *session,
-                                    const NitroLiveSyncSnapshot *snap);
+
+/* Pure-binary v4 (B2L) streaming encoders (little-endian, zero snprintf) */
+int NitroLiveSync_WriteHelloBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                const char *platform, const char *game, const char *hostname,
+                                uint8_t boxCount, uint32_t capsMask);
+int NitroLiveSync_WriteEventBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                const NitroLiveSyncEvent *ev);
+int NitroLiveSync_WriteBattleStartBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                      const NitroLiveSyncBattleInfo *battle);
+int NitroLiveSync_WriteBattleUpdateBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                       const NitroLiveSyncBattleInfo *prev, const NitroLiveSyncBattleInfo *curr);
+int NitroLiveSync_WritePartyBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                const NitroLiveSyncMon *party, uint8_t count);
+int NitroLiveSync_WriteBoxBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                              uint8_t msgType, const NitroLiveSyncBox *box);
+int NitroLiveSync_WritePlayerPosBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                    const NitroLiveSyncPlayerPos *pos);
+int NitroLiveSync_WriteSnapshotBin(NitroLiveSyncWriteFn writeFn, void *ctx, uint32_t seq, uint32_t sessionId,
+                                   const NitroLiveSyncSnapshot *snap);
 
 /* ---- Direct LAN TLS (*.lan.pokebw.dev) helpers (host-testable) ---- */
 int NitroLiveSync_IsRfc1918(uint32_t ipHostOrder);

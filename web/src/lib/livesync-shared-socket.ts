@@ -1,9 +1,10 @@
+import { isArrayBuffer, peekLiveSyncBinaryType } from './livesync-bin';
 import { normalizeBusWsUrl } from './livesync-bus';
-import type { LiveSyncBusLike, LiveSyncBusMessage, LiveSyncBusState } from './livesync-bus';
+import type { LiveSyncBusLike, LiveSyncBusMessage, LiveSyncBusState, LiveSyncRawFrame } from './livesync-bus';
 
 interface SharedSocketHandlers {
   readonly onState: (state: LiveSyncBusState, msg: string, role: 'leader' | 'follower') => void;
-  readonly onMessage: (raw: string) => void;
+  readonly onMessage: (raw: LiveSyncRawFrame) => void;
   readonly onOpen?: (role: 'leader' | 'follower') => void;
   readonly onClose?: (intentional: boolean) => void;
 }
@@ -19,6 +20,7 @@ export interface SharedLiveSocket {
 
 interface LiveSyncSocketLike {
   readonly readyState: number;
+  binaryType?: string;
   onopen: ((ev: Event) => void) | null;
   onmessage: ((ev: MessageEvent) => void) | null;
   onerror: ((ev: Event) => void) | null;
@@ -37,15 +39,40 @@ interface SharedSocketOptions {
 const DEFAULT_PROBE_MS = 160;
 const DEFAULT_HEARTBEAT_MS = 3000;
 const DEFAULT_STALE_MS = 7500;
+const CACHED_JSON_TYPE_RE = /"type"\s*:\s*"(hello|snapshot|player_position)"/;
 
-function extractCachedFrame(raw: string): { kind: 'hello' | 'snapshot' | 'player_position'; raw: string } | null {
-  try {
-    const parsed = JSON.parse(raw) as { type?: unknown };
-    if (parsed.type === 'hello' || parsed.type === 'snapshot' || parsed.type === 'player_position') {
-      return { kind: parsed.type, raw };
-    }
-  } catch {
-    /* ignore malformed frames */
+function isRawFrame(value: LiveSyncRawFrame | undefined): value is LiveSyncRawFrame {
+  return typeof value === 'string' || isArrayBuffer(value);
+}
+
+function normalizeWsMessageEvent(ev: { readonly data: unknown }): LiveSyncRawFrame | null {
+  const data = ev.data;
+  if (typeof data === 'string') {
+    return data.length > 0 ? data : null;
+  }
+  if (isArrayBuffer(data)) {
+    return data.byteLength > 0 ? data : null;
+  }
+  if (ArrayBuffer.isView(data) && data.byteLength > 0) {
+    const copy = new Uint8Array(data.byteLength);
+    copy.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+    return copy.buffer;
+  }
+  return null;
+}
+
+function extractCachedFrame(
+  raw: LiveSyncRawFrame,
+): { kind: 'hello' | 'snapshot' | 'player_position'; raw: LiveSyncRawFrame } | null {
+  if (isArrayBuffer(raw)) {
+    const kind = peekLiveSyncBinaryType(raw);
+    return kind ? { kind, raw } : null;
+  }
+  // Fast prefix scan avoids double JSON.parse on 12.5 Hz position frames and large snapshots.
+  const head = raw.length > 96 ? raw.slice(0, 96) : raw;
+  const m = CACHED_JSON_TYPE_RE.exec(head);
+  if (m && (m[1] === 'hello' || m[1] === 'snapshot' || m[1] === 'player_position')) {
+    return { kind: m[1], raw };
   }
   return null;
 }
@@ -69,9 +96,10 @@ export function openSharedLiveSocket(
   let leaderTabId = '';
   let lastState: LiveSyncBusState = 'connecting';
   let lastStatusMsg = '';
-  let lastHelloRaw: string | undefined;
-  let lastSnapshotRaw: string | undefined;
-  let lastPlayerPosRaw: string | undefined;
+  let lastHelloRaw: LiveSyncRawFrame | undefined;
+  let lastSnapshotRaw: LiveSyncRawFrame | undefined;
+  let lastPlayerPosRaw: LiveSyncRawFrame | undefined;
+  const followers = new Set<string>();
 
   let probeTimer: ReturnType<typeof setTimeout> | null = null;
   let hbTimer: ReturnType<typeof setInterval> | null = null;
@@ -148,6 +176,9 @@ export function openSharedLiveSocket(
     let sock: LiveSyncSocketLike;
     try {
       sock = wsFactory(url);
+      if ('binaryType' in sock) {
+        sock.binaryType = 'arraybuffer';
+      }
     } catch (error) {
       const msg = error instanceof Error ? error.message : String(error);
       broadcastState('error', msg);
@@ -182,7 +213,7 @@ export function openSharedLiveSocket(
       if (ws !== sock || role !== 'leader') {
         return;
       }
-      const raw = typeof ev.data === 'string' ? ev.data : '';
+      const raw = normalizeWsMessageEvent(ev);
       if (!raw) {
         return;
       }
@@ -194,7 +225,9 @@ export function openSharedLiveSocket(
       } else if (cached?.kind === 'player_position') {
         lastPlayerPosRaw = cached.raw;
       }
-      bus.post({ kind: 'ws_msg', tabId: bus.tabId, url: normUrl, raw });
+      if (followers.size > 0) {
+        bus.post({ kind: 'ws_msg', tabId: bus.tabId, url: normUrl, raw });
+      }
       handlers.onMessage(raw);
     };
 
@@ -229,18 +262,20 @@ export function openSharedLiveSocket(
     live = ack.state === 'live';
     lastState = ack.state;
     lastStatusMsg = ack.statusMsg;
+    followers.clear();
+    bus.post({ kind: 'follower_join', tabId: bus.tabId, url: normUrl });
     resetStaleWatchdog();
     handlers.onState(ack.state, ack.statusMsg, 'follower');
     if (live) {
       handlers.onOpen?.('follower');
     }
-    if (typeof ack.lastHello === 'string') {
+    if (isRawFrame(ack.lastHello)) {
       handlers.onMessage(ack.lastHello);
     }
-    if (typeof ack.lastSnapshot === 'string') {
+    if (isRawFrame(ack.lastSnapshot)) {
       handlers.onMessage(ack.lastSnapshot);
     }
-    if (typeof ack.lastPlayerPos === 'string') {
+    if (isRawFrame(ack.lastPlayerPos)) {
       handlers.onMessage(ack.lastPlayerPos);
     }
   };
@@ -269,6 +304,7 @@ export function openSharedLiveSocket(
     switch (msg.kind) {
       case 'probe': {
         if (role === 'leader') {
+          followers.add(msg.tabId);
           bus.post({
             kind: 'leader_ack',
             tabId: bus.tabId,
@@ -279,6 +315,18 @@ export function openSharedLiveSocket(
             lastSnapshot: lastSnapshotRaw,
             lastPlayerPos: lastPlayerPosRaw,
           });
+        }
+        break;
+      }
+      case 'follower_join': {
+        if (role === 'leader') {
+          followers.add(msg.tabId);
+        }
+        break;
+      }
+      case 'follower_bye': {
+        if (role === 'leader') {
+          followers.delete(msg.tabId);
         }
         break;
       }
@@ -347,11 +395,14 @@ export function openSharedLiveSocket(
         break;
       }
       case 'ws_cmd': {
-        if (role === 'leader' && ws?.readyState === 1) {
-          try {
-            ws.send(msg.raw);
-          } catch {
-            /* ignore */
+        if (role === 'leader') {
+          followers.add(msg.tabId);
+          if (ws?.readyState === 1) {
+            try {
+              ws.send(msg.raw);
+            } catch {
+              /* ignore */
+            }
           }
         }
         break;
@@ -364,6 +415,8 @@ export function openSharedLiveSocket(
   const handleUnload = () => {
     if (role === 'leader') {
       bus.post({ kind: 'leader_bye', tabId: bus.tabId, url: normUrl });
+    } else if (role === 'follower') {
+      bus.post({ kind: 'follower_bye', tabId: bus.tabId, url: normUrl });
     }
   };
   if (typeof window !== 'undefined') {
@@ -399,16 +452,19 @@ export function openSharedLiveSocket(
       if (role === 'closed') {
         return;
       }
-      const wasLeader = role === 'leader';
+      const prevRole = role;
       role = 'closed';
       live = false;
+      followers.clear();
       clearTimers();
       unsubBus();
       if (typeof window !== 'undefined') {
         window.removeEventListener('beforeunload', handleUnload);
       }
-      if (wasLeader) {
+      if (prevRole === 'leader') {
         bus.post({ kind: 'leader_bye', tabId: bus.tabId, url: normUrl });
+      } else if (prevRole === 'follower') {
+        bus.post({ kind: 'follower_bye', tabId: bus.tabId, url: normUrl });
       }
       if (ws) {
         const sock = ws;
