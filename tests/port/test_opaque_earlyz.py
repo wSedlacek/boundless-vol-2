@@ -358,7 +358,7 @@ int main(void)
             rcp_start = gx3d.index("static inline float fast_rcpf_geo(")
             rcp_end = gx3d.index("static void replay_blended(", rcp_start)
             sig_start = gx3d.index("#define MATCH_SIG_BUCKETS 256u")
-            sig_end = gx3d.index("static __attribute__((noinline)) unsigned match_records(", sig_start)
+            sig_end = gx3d.index("static unsigned motion_support(", sig_start)
 
             driver = tree / "test_match_idx.c"
             driver.write_text(
@@ -390,6 +390,11 @@ int main(void)
         P[i].sig = (rng & 31u) * 0x9E3779B9u;
     }
     build_sig_index(P, 1024u);
+    assert(sig_start(P[1023].sig, 1024) == -1);
+    for (unsigned i = 0; i < 1024; ++i) {
+        int head = sig_start(P[i].sig, i);
+        assert(head >= (int)(i & ~63u) && head <= (int)i);
+    }
     for (unsigned t = 0; t < 64u; t++) {
         int lo = (int)((t * 17u) % 900u);
         int hi = lo + 128;
@@ -400,7 +405,7 @@ int main(void)
         for (int q = lo; q <= hi; q++) {
             if (P[q].sig == target) refList[nr++] = q;
         }
-        for (int q = sSigHead[match_sig_bucket(target)]; q >= 0; q = sSigNext[q]) {
+        for (int q = sig_start(target, lo); q >= 0; q = sSigNext[q]) {
             if (q < lo) continue;
             if (q > hi) break;
             if (P[q].sig == target) gotList[ng++] = q;

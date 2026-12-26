@@ -360,7 +360,10 @@ int main(void) {
         self.assertIn('unsigned rowBase = (row & ~7u) * width + sMortonY[row & 7u];', p0004)
         # 3 ms sound polling + conditional GpuMain wakeup from DrawerMain
         self.assertIn('svcSleepThread(3000000LL);', p0008)
-        self.assertIn('if ((drawA || xbrzWokeA || NitroPort_ComposeAnySceneWaiting()) &&', p0008)
+        wake = p0008.index('if ((drawA || NitroPort_ComposeAnySceneWaiting()) &&')
+        refine = p0008.index('if (refineA && NitroPort_ComposeXbrzStep(0,')
+        self.assertLess(p0008.index('LightEvent_Signal(&sGpuWake)', wake), refine)
+        self.assertIn('LightEvent_Signal(&sGpuWake)', p0008[refine:].split('}', 1)[0])
         # Dirty-range OVER publish + sibling sprite atlas reuse + Dekker scene-waiting flag
         self.assertIn('st->overDrawGen + 1u == drawGen', p0009)
         self.assertIn('int NitroPort_ComposeAnySceneWaiting(void)', p0009)
