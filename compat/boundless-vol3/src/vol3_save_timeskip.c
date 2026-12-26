@@ -1229,19 +1229,22 @@ bool vol3_playing_hilbert(void)
     return vol3_is_bw1_era();
 }
 
-void vol3_set_partner(const void *info)
+void vol3_set_partner(const void *info, uint8_t accent)
 {
     memcpy(sVol3Save.partner, info, sizeof(sVol3Save.partner));
-    sVol3Save.header_flags |= VOL3_HDR_FLAG_PARTNER;
+    sVol3Save.header_flags = (uint16_t)((sVol3Save.header_flags & ~VOL3_HDR_PARTNER_ACCENT_MASK) |
+                                        VOL3_HDR_FLAG_PARTNER | ((uint32_t)accent << VOL3_HDR_PARTNER_ACCENT_SHIFT));
 }
 
-void vol3_swap_partner(void *info)
+uint8_t vol3_swap_partner(void *info, uint8_t accent)
 {
     uint8_t old[sizeof(sVol3Save.partner)];
     memcpy(old, info, sizeof(old));
     memcpy(info, sVol3Save.partner, sizeof(old));
-    vol3_set_partner(old);
+    uint8_t incoming = (uint8_t)(sVol3Save.header_flags >> VOL3_HDR_PARTNER_ACCENT_SHIFT);
+    vol3_set_partner(old, accent);
     sVol3Save.header_flags ^= VOL3_HDR_FLAG_HILBERT;
+    return incoming;
 }
 
 void vol3_store_events(const void *events)
@@ -1288,6 +1291,11 @@ void vol3_save_clear_bw2_intro_pending(void)
     sReunion = allow_legacy_reunion &&
                (sVol3Save.bw2_intro_pending == VOL3_SCENE_RETURN ||
                 sVol3Save.bw2_intro_pending == VOL3_SCENE_MEETING);
+    if (sVol3Save.bw2_intro_pending == VOL3_SCENE_MEMORIES) {
+        sVol3Save.header_flags |= VOL3_HDR_FLAG_HILBERT;
+    } else if (sVol3Save.bw2_intro_pending != VOL3_SCENE_NONE) {
+        sVol3Save.header_flags &= (uint16_t)~VOL3_HDR_FLAG_HILBERT;
+    }
     sVol3Save.bw2_intro_pending = 0u;
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
 }

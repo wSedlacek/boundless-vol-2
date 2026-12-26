@@ -23,6 +23,7 @@ void vol3_campaign_set_pending_new_game_era(uint8_t era);
 uint8_t vol3_campaign_get_pending_new_game_era(void);
 void vol3_campaign_select_new_game_era(uint8_t era);
 void vol3_campaign_apply_era_protagonist(void);
+void vol3_campaign_prepare_act_intro(SaveControl *save, Config *config);
 enum { VOL3_SWITCH_TRAINER = 0x7F02, VOL3_MAP_CHANGE_ERA = 0x7F03, VOL3_TIME_TRAVEL = 33, VOL3_TRAVEL_TARGET = 0x10000 };
 bool vol3_can_travel(GameData *gd);
 bool vol3_map_is_past(void);

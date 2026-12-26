@@ -85,6 +85,10 @@ extern "C" {
 #define VOL3_HDR_ACT2_DRAGON_SHIFT      10u
 #define VOL3_HDR_ACT2_DRAGON_MASK       (0x3u << VOL3_HDR_ACT2_DRAGON_SHIFT)
 
+/* The active accent lives in Config. Zero in older saves selects the partner's gender default. */
+#define VOL3_HDR_PARTNER_ACCENT_SHIFT 12u
+#define VOL3_HDR_PARTNER_ACCENT_MASK  (0xFu << VOL3_HDR_PARTNER_ACCENT_SHIFT)
+
 enum Vol3Act2DragonVersion {
     VOL3_ACT2_DRAGON_UNSET  = 0,
     VOL3_ACT2_DRAGON_BLACK2 = 1, /* Black Kyurem / Zekrom (matches Act I Truth) */
@@ -297,8 +301,8 @@ bool vol3_can_switch_trainer_in_zone(uint16_t zone_id);
 bool vol3_can_switch_trainer(void);
 bool vol3_vault1_is_claimable(void);
 bool vol3_playing_hilbert(void);
-void vol3_set_partner(const void *info);
-void vol3_swap_partner(void *info);
+void vol3_set_partner(const void *info, uint8_t accent);
+uint8_t vol3_swap_partner(void *info, uint8_t accent);
 void vol3_store_events(const void *events);
 void vol3_cross_time(void *events, uint8_t cap);
 void vol3_save_reset_parked_daily(size_t flags, uint16_t first, uint16_t last, size_t respawn);

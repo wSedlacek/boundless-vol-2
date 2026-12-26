@@ -10,7 +10,7 @@ index 6dc7beef90..34df890808 100644
  
  #endif // POKEBW2_SYSTEM_GAME_GAME_BOOT_PROC_H
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index 34aa0face2..7d50553205 100644
+index ee7660931a..6bef7b6dd9 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
 @@ -10,6 +10,8 @@
@@ -60,7 +60,7 @@ index 34aa0face2..7d50553205 100644
              u32 size;
              void *blocks = SaveData_GetData(save->sv, &size);
              PokemonDexSave dex = *getPokedexSaveAddress(save);
-@@ -498,7 +529,13 @@ static BOOL Continue_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -499,7 +530,13 @@ static BOOL Continue_Exit(GameProc *proc, u32 *state, void *param, void *data) {
  
      gameInfoValues[0] = TrainerGameInfo_GetStartMenuFlags(work->gameInfo);
      gameInfoValues[1] = TrainerGameInfo_GetKeyNotice(work->gameInfo);

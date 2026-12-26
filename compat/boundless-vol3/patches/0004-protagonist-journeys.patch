@@ -451,7 +451,7 @@ index 2d130fc52a..2943d65b48 100644
      return sScripts[script];
  }
 diff --git a/src/demo/title/title_game_start.c b/src/demo/title/title_game_start.c
-index 8f4d419df3..34aa0face2 100644
+index 8f4d419df3..ee7660931a 100644
 --- a/src/demo/title/title_game_start.c
 +++ b/src/demo/title/title_game_start.c
 @@ -10,6 +10,12 @@
@@ -467,7 +467,7 @@ index 8f4d419df3..34aa0face2 100644
  #include "vol3_save_timeskip.h"
  #include "gfl/archive/archive_arc_util.h"
  #include "gfl/gfl_gf_standard.h"
-@@ -235,7 +241,26 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -235,7 +241,27 @@ static BOOL NewGame_Init(GameProc *proc, u32 *state, void *param, void *data) {
      work->newConfig = Config_Create(HEAPID_USER);
      if (vol3_save_is_bw2_intro_pending()) {
          initConfig((const Config *)getTrainerDataBlkAddress(save), work->newConfig);
@@ -488,13 +488,14 @@ index 8f4d419df3..34aa0face2 100644
 +            }
 +            *getPokedexSaveAddress(save) = dex;
 +        }
++        vol3_campaign_prepare_act_intro(save, work->newConfig);
      }
 +    setTrainerGender(work->newPlayerInfo, vol3_is_bw1_era() ? GENDER_MALE : GENDER_FEMALE);
 +    vol3_campaign_apply_era_protagonist();
      MI_CpuFill8(work->rivalName, 0, sizeof(work->rivalName));
      work->onlyCGearQuestion = FALSE;
      work->config = work->newConfig;
-@@ -289,6 +314,14 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -289,6 +315,14 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
          if (procResult == PROCMGR_RUNNING) {
              break;
          }
@@ -509,7 +510,7 @@ index 8f4d419df3..34aa0face2 100644
          *state = NEW_GAME_NAME_ENTRY;
          break;
      case NEW_GAME_NAME_ENTRY:
-@@ -331,12 +364,16 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -331,12 +365,16 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
          }
          break;
      case NEW_GAME_RIVAL_NAME_ENTRY:
@@ -532,7 +533,7 @@ index 8f4d419df3..34aa0face2 100644
          work->nameEntryParam->mode = NAME_ENTRY_RIVAL;
          QueueGameProc(work->procManager, OVERLAY_ID(280), &NAME_ENTRY_PROC_FUNCTIONS, work->nameEntryParam);
          *state = NEW_GAME_WAIT_RIVAL_NAME_ENTRY;
-@@ -349,6 +386,10 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -349,6 +387,10 @@ static BOOL NewGame_Main(GameProc *proc, u32 *state, void *param, void *data) {
          break;
      case NEW_GAME_INTRO_RIVAL_NAMED:
          GFL_StringBufStoreString(work->nameEntryParam->name, work->rivalName, NELEMS(work->rivalName));
@@ -543,7 +544,7 @@ index 8f4d419df3..34aa0face2 100644
          work->introParam.mode = INTRO_MODE_RIVAL_NAMED;
          QueueGameProc(work->procManager, OVERLAY_ID(294), &INTRO_PROC_FUNCTIONS, &work->introParam);
          *state = NEW_GAME_WAIT_INTRO_RIVAL_NAMED;
-@@ -381,9 +422,18 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -381,9 +423,18 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
  
      GFL_SoundBGMStack_Unload(work->preloadedSeqs);
      SaveControlInterrupt_Free(work->saveTask);
@@ -565,7 +566,7 @@ index 8f4d419df3..34aa0face2 100644
      GFL_HeapFree(work->newPlayerInfo);
      GFL_HeapFree(work->newConfig);
      FreeGameProcManager(work->procManager);
-@@ -395,7 +445,6 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
+@@ -395,7 +446,6 @@ static BOOL NewGame_Exit(GameProc *proc, u32 *state, void *param, void *data) {
          bb2_nuzlocke_intro_commit(save);
      }
      vol3_campaign_apply_era_protagonist();
