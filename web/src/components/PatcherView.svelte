@@ -2,6 +2,7 @@
   import '../styles/views/patcher.css';
   import * as RadioGroup from '$lib/components/ui/radio-group';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
+  import RawPatchDownload from './RawPatchDownload.svelte';
   import PatcherHeader from './PatcherHeader.svelte';
   import PlatformSelector from './PlatformSelector.svelte';
   import FileDropzone from '$lib/components/layout/FileDropzone.svelte';
@@ -691,7 +692,11 @@
             {:else if manifestError && !manifest}
               Unavailable
             {:else if hasHostedParts}
-              Hosted Ready
+              {#if selectedRelease?.badge}
+                {selectedRelease.badge}
+              {:else}
+                Hosted Ready
+              {/if}
             {:else}
               Coming Soon
             {/if}
@@ -822,6 +827,12 @@
                 <dd class="is-mono">{selectedRelease?.titleId ?? '—'}</dd>
               </div>
             </dl>
+
+            {#if manifestPending || hasHostedParts}
+              {#key selectedRelease?.id}
+                <RawPatchDownload {manifest} release={selectedRelease} disabled={patching} />
+              {/key}
+            {/if}
 
             {#if selectedRelease && !hasHostedParts}
               <div class="pform-unhosted">

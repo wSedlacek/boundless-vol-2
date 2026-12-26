@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T02:17:41Z",
+  "updatedAt": "2026-12-26T15:31:04Z",
   "baseUrl": "",
   "releases": [
     {
@@ -25,29 +25,35 @@
         "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
         "downloadLabel": "Boundless Black 2 Download"
       },
-      "builtAt": "2026-12-26T02:17:41Z",
-      "outputFilename": "bb2_vol2.nds",
+      "builtAt": "2026-12-26T15:31:04Z",
+      "outputFilename": "bb2_vol2-alpha.nds",
       "outputSize": 528925696,
-      "outputSha256": "a051c2b429216b063deb32110c764a09944516249198ceb09062af52b946c4f1",
+      "outputSha256": "479b8ac3f0d5e3a4347d1685a260a75f1827222f6f2a9805a040e17aa6979005",
       "expectedInputTitle": "Pok\u00e9mon Black 2 (USA, Europe).nds",
       "expectedInputGameCode": "IREO",
       "expectedInputSize": 536870912,
       "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
-      "patchSize": 28381015,
-      "patchUncompressedSize": 31649883,
-      "patchSha256": "abe96156492d89ae8a04cbde4fcc47eccb4fd56b5b0c307a87c44e888f12869e",
+      "patchSize": 40582950,
+      "patchUncompressedSize": 45132361,
+      "patchSha256": "ee879660536e9a9f0287ac5a7ee725ad9ab4aebcc504623f3886f91635d03c7d",
       "parts": [
         {
-          "url": "/patcher/standard/b48285d40936d4d923018c58d24ae3445772726a4a9c72c86ea07b9d3465f83d.bin",
+          "url": "/patcher/standard/5f0752f6026361a86acba8341b6bc14862c05c3fe265cdca1f03cd4deb2c290d.bin",
           "size": 16777216,
-          "sha256": "b48285d40936d4d923018c58d24ae3445772726a4a9c72c86ea07b9d3465f83d"
+          "sha256": "5f0752f6026361a86acba8341b6bc14862c05c3fe265cdca1f03cd4deb2c290d"
         },
         {
-          "url": "/patcher/standard/77e9ca4a62a4f63a48e146e483ddf26ffdd4d4710ff79d1221ab08c03bfe9127.bin",
-          "size": 11603799,
-          "sha256": "77e9ca4a62a4f63a48e146e483ddf26ffdd4d4710ff79d1221ab08c03bfe9127"
+          "url": "/patcher/standard/9c50cbb9deec922416e8502bcee78cafdf1fed0e714607a1e36a3b94151e1310.bin",
+          "size": 16777216,
+          "sha256": "9c50cbb9deec922416e8502bcee78cafdf1fed0e714607a1e36a3b94151e1310"
+        },
+        {
+          "url": "/patcher/standard/e5931f063b0880d643473fef4c77745caa7264dc96a71a80eae8a07174438d8d.bin",
+          "size": 7028518,
+          "sha256": "e5931f063b0880d643473fef4c77745caa7264dc96a71a80eae8a07174438d8d"
         }
-      ]
+      ],
+      "badge": "Alpha"
     },
     {
       "id": "boundless-b2-vol2-cia",
@@ -71,49 +77,55 @@
         "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
         "downloadLabel": "Boundless Black 2 Download"
       },
-      "builtAt": "2026-12-26T02:17:41Z",
-      "outputFilename": "bb2_vol2.cia",
-      "outputSize": 595063744,
-      "outputSha256": "e49a7b46ee4cbd8919018ba7d1765b7b28220df2df25b2705faa566fe233fe30",
+      "builtAt": "2026-12-26T15:31:04Z",
+      "outputFilename": "bb2_vol2-alpha.cia",
+      "outputSize": 622289856,
+      "outputSha256": "e677f1b28810c47d95b248814f58737c5aae7ef3b29497c505c2624016c3e89f",
       "expectedInputTitle": "Pok\u00e9mon Black 2 (USA, Europe).nds",
       "expectedInputGameCode": "IREO",
       "expectedInputSize": 536870912,
       "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
-      "patchSize": 97061379,
-      "patchUncompressedSize": 107604046,
-      "patchSha256": "ba18018fb566a5a860a8b8fca263b993c3263543bb510abae5d44d35d75a3cf1",
+      "patchSize": 115323419,
+      "patchUncompressedSize": 127985461,
+      "patchSha256": "04cf09aa878abb10b98d4cf46a55883f5ef0bac99ca280765b6306f02c446b0e",
       "parts": [
         {
-          "url": "/patcher/standard/cd489b56f63e5df87c613c935fa37f55cbda472d010fb58f1215b32af3536183.bin",
+          "url": "/patcher/standard/6b6769facfdb9b745222ff8a358589a50c0b6a901b4d03196c1bd9ee4c474e11.bin",
           "size": 16777216,
-          "sha256": "cd489b56f63e5df87c613c935fa37f55cbda472d010fb58f1215b32af3536183"
+          "sha256": "6b6769facfdb9b745222ff8a358589a50c0b6a901b4d03196c1bd9ee4c474e11"
         },
         {
-          "url": "/patcher/standard/e28b85f4d62f79bba49497a30280650fcc22422847ba0dbfa68476b1fe949321.bin",
+          "url": "/patcher/standard/30264bcd45a773f149a000faf1e323a08bcfe38ec6362a2efbc7ca687efb98e5.bin",
           "size": 16777216,
-          "sha256": "e28b85f4d62f79bba49497a30280650fcc22422847ba0dbfa68476b1fe949321"
+          "sha256": "30264bcd45a773f149a000faf1e323a08bcfe38ec6362a2efbc7ca687efb98e5"
         },
         {
-          "url": "/patcher/standard/e428c5ef20293ec0dd3b1c4506cd98d4b24426abcb587e0a5b4f11d008f2259a.bin",
+          "url": "/patcher/standard/93b50d830d149a7c6bccdb00986c50d8fca271413011d4f03af66f7eeb5304fa.bin",
           "size": 16777216,
-          "sha256": "e428c5ef20293ec0dd3b1c4506cd98d4b24426abcb587e0a5b4f11d008f2259a"
+          "sha256": "93b50d830d149a7c6bccdb00986c50d8fca271413011d4f03af66f7eeb5304fa"
         },
         {
-          "url": "/patcher/standard/c47883c4c9fb32418bcfb754d6372313ce523d642f7e1cfe27b3767891d6c72c.bin",
+          "url": "/patcher/standard/4c2e39af7fb5a788171398711efc51103188902753201c8c12183fd1df1f042a.bin",
           "size": 16777216,
-          "sha256": "c47883c4c9fb32418bcfb754d6372313ce523d642f7e1cfe27b3767891d6c72c"
+          "sha256": "4c2e39af7fb5a788171398711efc51103188902753201c8c12183fd1df1f042a"
         },
         {
-          "url": "/patcher/standard/291611a13547ccf96235435a3a56c8d4b000d721d9ac340accd759654fac2a92.bin",
+          "url": "/patcher/standard/5a4647f3eff9823dae3d339d00a8687f66b239400702504c333bac34282315a5.bin",
           "size": 16777216,
-          "sha256": "291611a13547ccf96235435a3a56c8d4b000d721d9ac340accd759654fac2a92"
+          "sha256": "5a4647f3eff9823dae3d339d00a8687f66b239400702504c333bac34282315a5"
         },
         {
-          "url": "/patcher/standard/1a30df4d0373750d0ac4393eb5bd77251d30bb3dd1e69b21c64e6cdf6acbb947.bin",
-          "size": 13175299,
-          "sha256": "1a30df4d0373750d0ac4393eb5bd77251d30bb3dd1e69b21c64e6cdf6acbb947"
+          "url": "/patcher/standard/a403c03475408e07c544de0728f308f7c6c3a2855bfe30c8c4bad46d507172df.bin",
+          "size": 16777216,
+          "sha256": "a403c03475408e07c544de0728f308f7c6c3a2855bfe30c8c4bad46d507172df"
+        },
+        {
+          "url": "/patcher/standard/62a609fd33b3d01e408b996268e65d25d64bc503f932f2b2823809b35c7f127c.bin",
+          "size": 14660123,
+          "sha256": "62a609fd33b3d01e408b996268e65d25d64bc503f932f2b2823809b35c7f127c"
         }
       ],
+      "badge": "Alpha",
       "savePath": "sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav",
       "titleId": "000400000B2D6100"
     },
@@ -139,29 +151,35 @@
         "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
         "downloadLabel": "Boundless Black 2 Download"
       },
-      "builtAt": "2026-12-26T02:17:41Z",
-      "outputFilename": "bb2_vol1.nds",
+      "builtAt": "2026-12-26T15:31:04Z",
+      "outputFilename": "bb2_vol1-alpha.nds",
       "outputSize": 528925696,
-      "outputSha256": "c97445d2e1a39a2018fa21bf42a91e37715e3c565bdbece9a383bf10d70d7f42",
+      "outputSha256": "35ef802e3eed1867ea3bc1c732d21ff68a45768ab210299bcb5e4dd3b701800d",
       "expectedInputTitle": "Pok\u00e9mon Black 2 (USA, Europe).nds",
       "expectedInputGameCode": "IREO",
       "expectedInputSize": 536870912,
       "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
-      "patchSize": 27899959,
-      "patchUncompressedSize": 31101889,
-      "patchSha256": "c8805767427dc64f85e8e70c5bf6222b13575fbfb7d47e091a2e1c0e794a9f42",
+      "patchSize": 40077778,
+      "patchUncompressedSize": 44550325,
+      "patchSha256": "22bbfb2d23e4edb310585442916e91d12884c12ab31f412557d202521fbdf479",
       "parts": [
         {
-          "url": "/patcher/standard/13edec86c60089defd8cc7e2cd29be0191d74d9e1934c43468ca074eee6311fa.bin",
+          "url": "/patcher/standard/26515c7a0ae969045d30ffb94fa861f974aef9876397f2a25f88219229027a41.bin",
           "size": 16777216,
-          "sha256": "13edec86c60089defd8cc7e2cd29be0191d74d9e1934c43468ca074eee6311fa"
+          "sha256": "26515c7a0ae969045d30ffb94fa861f974aef9876397f2a25f88219229027a41"
         },
         {
-          "url": "/patcher/standard/0efc39d15b50c2e39db8a1ccb1115bd8f258dec403aeb3123081153482dada87.bin",
-          "size": 11122743,
-          "sha256": "0efc39d15b50c2e39db8a1ccb1115bd8f258dec403aeb3123081153482dada87"
+          "url": "/patcher/standard/ac20b95942d5dce32bc268981a46fce8b7cad1107ec90876259d628f6dead97b.bin",
+          "size": 16777216,
+          "sha256": "ac20b95942d5dce32bc268981a46fce8b7cad1107ec90876259d628f6dead97b"
+        },
+        {
+          "url": "/patcher/standard/157dc1a883bbb4d5e5905e601d42b6bfd12c86550d8a99df1ce0a7b920ab6359.bin",
+          "size": 6523346,
+          "sha256": "157dc1a883bbb4d5e5905e601d42b6bfd12c86550d8a99df1ce0a7b920ab6359"
         }
-      ]
+      ],
+      "badge": "Alpha"
     },
     {
       "id": "boundless-b2-vol1-cia",
@@ -185,49 +203,55 @@
         "downloadUrl": "https://magickappy.github.io/boundless-black-2/download/",
         "downloadLabel": "Boundless Black 2 Download"
       },
-      "builtAt": "2026-12-26T02:17:41Z",
-      "outputFilename": "bb2_vol1.cia",
-      "outputSize": 594535360,
-      "outputSha256": "cf0af5276be3c198505e2cd9be34b0f2abd9178391d7374509fb83c00cea48bc",
+      "builtAt": "2026-12-26T15:31:04Z",
+      "outputFilename": "bb2_vol1-alpha.cia",
+      "outputSize": 621761472,
+      "outputSha256": "0ffcad9338519c32d40b6a64d3f851e4fda5e4c27c5ec614380da2ab27447958",
       "expectedInputTitle": "Pok\u00e9mon Black 2 (USA, Europe).nds",
       "expectedInputGameCode": "IREO",
       "expectedInputSize": 536870912,
       "expectedInputSha256": "2e6b2415354aa41471bc7617068dce059a59931bf5c4348a264f8043f297683a",
-      "patchSize": 96533985,
-      "patchUncompressedSize": 107000882,
-      "patchSha256": "9a8a11cab93a667e02ae4f4926c5a4a3064cb3a25f9dbe56d7a6162572ac6e2e",
+      "patchSize": 114783862,
+      "patchUncompressedSize": 127368897,
+      "patchSha256": "ab57ebc4c4b3ad4854daf4b3bbfca97667cc3f9f208cb0152d5f8e976fdde527",
       "parts": [
         {
-          "url": "/patcher/standard/4b10e88d27b59aeac1ce6cc53d10cf96af3e3449ed389c04de170283e33e4fe2.bin",
+          "url": "/patcher/standard/21d2be36e76afe9e1436c108935b8216ad5b99f45553e1ef42dcf85675656a30.bin",
           "size": 16777216,
-          "sha256": "4b10e88d27b59aeac1ce6cc53d10cf96af3e3449ed389c04de170283e33e4fe2"
+          "sha256": "21d2be36e76afe9e1436c108935b8216ad5b99f45553e1ef42dcf85675656a30"
         },
         {
-          "url": "/patcher/standard/78fffc67006d0653d6f61648f5c597b6c918fdec3eb947b0e76805d0e93dfacc.bin",
+          "url": "/patcher/standard/9541075c9bc5c6fff682e1e1ad4fb65cbcd28009ea8629f137993fac2cfc9c77.bin",
           "size": 16777216,
-          "sha256": "78fffc67006d0653d6f61648f5c597b6c918fdec3eb947b0e76805d0e93dfacc"
+          "sha256": "9541075c9bc5c6fff682e1e1ad4fb65cbcd28009ea8629f137993fac2cfc9c77"
         },
         {
-          "url": "/patcher/standard/dcfa6c6bc36b02e3c717438fbe659382729ff7754434453ef9b4729482082ea8.bin",
+          "url": "/patcher/standard/3757c2de8a1627bf157dc35014bd2772d09e4063cc082713c4883c460ebe0b75.bin",
           "size": 16777216,
-          "sha256": "dcfa6c6bc36b02e3c717438fbe659382729ff7754434453ef9b4729482082ea8"
+          "sha256": "3757c2de8a1627bf157dc35014bd2772d09e4063cc082713c4883c460ebe0b75"
         },
         {
-          "url": "/patcher/standard/e527de608e0a3ed5d694893bb7242175e03a05a701ff0226de08faba03fff2e1.bin",
+          "url": "/patcher/standard/d052bdbda09f3a36c6dc4dae15dd1158a5954019f0d233e3a2018d854c067311.bin",
           "size": 16777216,
-          "sha256": "e527de608e0a3ed5d694893bb7242175e03a05a701ff0226de08faba03fff2e1"
+          "sha256": "d052bdbda09f3a36c6dc4dae15dd1158a5954019f0d233e3a2018d854c067311"
         },
         {
-          "url": "/patcher/standard/d9902b7170a440a4373db8215cf005c411ef530515c760b0337c806103851a4e.bin",
+          "url": "/patcher/standard/7c05df8dd8ac1b88e7e031afde827372dd50300eff0c168de48378f9d6fcdef2.bin",
           "size": 16777216,
-          "sha256": "d9902b7170a440a4373db8215cf005c411ef530515c760b0337c806103851a4e"
+          "sha256": "7c05df8dd8ac1b88e7e031afde827372dd50300eff0c168de48378f9d6fcdef2"
         },
         {
-          "url": "/patcher/standard/d24544b139b72a3678cf3e4d6fa14f6a93c6ebb343b6d1e118ff2c87192263f7.bin",
-          "size": 12647905,
-          "sha256": "d24544b139b72a3678cf3e4d6fa14f6a93c6ebb343b6d1e118ff2c87192263f7"
+          "url": "/patcher/standard/b4c14023196386f563746a947f935ceeacdeb4293d57c573223fa98107b13c6c.bin",
+          "size": 16777216,
+          "sha256": "b4c14023196386f563746a947f935ceeacdeb4293d57c573223fa98107b13c6c"
+        },
+        {
+          "url": "/patcher/standard/63627630619f1207c8cf8dc9698fb180afb116e66da624c8fbb63ea2b3bc0302.bin",
+          "size": 14120566,
+          "sha256": "63627630619f1207c8cf8dc9698fb180afb116e66da624c8fbb63ea2b3bc0302"
         }
       ],
+      "badge": "Alpha",
       "savePath": "sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav",
       "titleId": "000400000B2D6100"
     }

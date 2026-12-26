@@ -642,6 +642,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--base-url", default="", help="Optional CDN/R2 base URL written into web/public/patcher/manifest.json")
     p.add_argument("--stage-web-public", action="store_true", help="Cleanly replace web/public/patcher/releases/<ver>/ for local preview")
     p.add_argument("--pages", action="store_true", help="Prepare a source-bound GitHub Pages release")
+    p.add_argument("--alpha", action="store_true", help="Label the release and downloaded files as Alpha")
     p.add_argument("--version", default=None, help="Override release version label (default: auto-detected)")
     return p.parse_args()
 
@@ -746,6 +747,9 @@ def main() -> int:
             "patchSha256": digest,
             "parts": split_into_parts(gz, parts_dir, rel_url_prefix, args.chunk_mb),
         }
+        if args.alpha:
+            entry["badge"] = "Alpha"
+            entry["outputFilename"] = f"bb2_vol{volume}-alpha.{ext}"
         if ext == "cia":
             entry.update(savePath="sdmc:/3ds/pokebw-3ds/boundless-b2/save.sav", titleId="000400000B2D6100")
         releases_manifest.append(entry)

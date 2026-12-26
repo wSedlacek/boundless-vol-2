@@ -381,7 +381,7 @@ WEB_RELEASE := env -u BOUNDLESS_LOCAL_EXTENSION -u BOUNDLESS_LOCAL_3D_BGS -u LOC
 
 release-pages: ## Prepare the Pages patch bundle and receipt
 	$(public_only)
-	$(WEB_RELEASE) --pages --chunk-mb 16
+	$(WEB_RELEASE) --pages --alpha --chunk-mb 16
 
 release-web: ## Build website deltas (BASE_URL= RELEASE_FLAGS=)
 	$(public_only)
