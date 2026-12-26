@@ -253,11 +253,14 @@ game-cia: ## Package plain Black 2 or White 2 (GAME= ROM= PACK= MANIFEST= ELF=)
 
 ##@ Tests
 RUFF ?= $(PYTHON) -m ruff
-.PHONY: check lint test ci-nds ci-3ds test-3ds-host test-fast test-vol2 test-nds test-3ds test-parity test-battles test-manic test-banner
-check: lint import-check check-port-patches payload vol2-abilities ci-nds ci-3ds ## What CI checks, without the web app and 3DS builds
+.PHONY: check lint content-safety test ci-nds ci-3ds test-3ds-host test-fast test-vol2 test-nds test-3ds test-parity test-battles test-manic test-banner
+check: lint content-safety import-check check-port-patches payload vol2-abilities ci-nds ci-3ds ## What CI checks, without the web app and 3DS builds
 
 lint: ## Lint every Python file
 	$(RUFF) check
+
+content-safety: ## Scan tracked files for ROMs, packages, extracted binaries, oversized blobs, and secrets
+	$(PYTHON) tools/content_safety.py
 
 test: ci-nds test-3ds-host ## All host tests
 
@@ -267,7 +270,7 @@ ci-nds: ## ROM-free NDS and Vol. II checks
 		tests.nds.test_battle_ai_policy tests.nds.test_vol2_abilities tests.nds.test_ow_temperament \
 		tests.nds.test_local_extensions tests.nds.test_layer1_backports tests.nds.test_guide_chronology \
 		tests.nds.test_campaign_snapshot tests.nds.test_json tests.nds.test_analyze_tracked_hacks \
-		tests.nds.test_map_pathfinder tests.nds.test_battle_driver tests.nds.test_clean_worktree
+		tests.nds.test_map_pathfinder tests.nds.test_battle_driver tests.nds.test_clean_worktree tests.nds.test_content_safety
 
 ci-3ds: audit-teams ## ROM-free 3DS checks
 	$(UNITTEST) \

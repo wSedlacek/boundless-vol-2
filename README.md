@@ -6,17 +6,22 @@ A unified monorepo combining:
 - **Native New 3DS Port (`3ds_port/`, `compat/boundless-b2/`, `builder/`, `patches/{pokebw2,port}/`, `tools/port/`, `wideart/`, `relay/`):** Standalone 60 FPS widescreen New 3DS builds and animated 3D-banner CIAs for Black 2, White 2, and Boundless Black 2 Vol. I, II and III, sharing pure C AI policy logic in `shared/`.
 - **Interactive Strategy Guide & Client-Side Patcher PWA (`web/`, `data/guide/`, `tools/guide/`):** Offline-first Svelte 5 + Vite + Bun guide, National Pokédex, LiveSync, and browser VCDIFF patcher.
 
-## Licensing
+## Licensing & Legal Notice
 
-Boundless Black 2 is an unofficial, noncommercial fan project. **Please support the official release.**
+> [!IMPORTANT]
+> This repository does **not** contain Nintendo DS or Nintendo 3DS ROMs, CIA packages, extracted game images, save files, or private extensions. You must supply your own legally obtained, unmodified copies of the compatible games and are responsible for complying with applicable law. Do not attach ROMs, CIAs, saves, or extracted game data to issues or pull requests.
+
+Boundless Black 2 is an unofficial, non-commercial fan project. It is not affiliated with, endorsed by, or sponsored by Nintendo, Game Freak, Creatures Inc., or The Pokémon Company. **Please support the official release.**
 
 Original project software is licensed under [GNU GPL version 3](LICENSE). See
 [notices and exceptions](NOTICE.md) and the [creator permissions register](PERMISSIONS.md)
-before reusing third-party patches, game content or Guide assets.
+before reusing third-party patches, game content or Guide assets. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for contributor rights and content rules, and
+[SECURITY.md](SECURITY.md) to privately report accidentally exposed game data or secrets.
 
-This checkout includes community patches, extracted patch code and Guide assets.
-Players supply their own game dumps. Keep ROMs, CIAs, save files and private
-extensions out of Git.
+This checkout includes community patches, extracted patch code and pre-exported
+Guide assets. All rights in third-party material remain with their respective
+owners; keep ROMs, CIAs, save files and private extensions out of Git.
 
 ---
 

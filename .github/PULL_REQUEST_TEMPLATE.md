@@ -27,3 +27,7 @@
 - [ ] `make validate-vol3 && make 3ds-vol3-elf` / `make 3ds-vol3-cia`
 - [ ] `make test-web` / `make guide-pages`
 - [ ] `make test-nds` / `make test-3ds` / `make test-parity` / `make test-battles`
+
+## Content Safety & Rights
+- [ ] No ROMs, CIAs, saves, extracted game binaries, secrets, or `patches/local/` files are included
+- [ ] I have the right to share this contribution under [LICENSE](../LICENSE) and [NOTICE.md](../NOTICE.md) (and any third-party material is tracked in [PERMISSIONS.md](../PERMISSIONS.md))

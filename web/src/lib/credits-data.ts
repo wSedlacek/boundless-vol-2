@@ -46,11 +46,11 @@ interface CreditGroup {
 export const FAN_PROJECT_NOTICE = {
   headline: 'Unofficial, Non-Commercial Fan Project',
   summary:
-    'Pokémon Boundless Black 2 Vol. II, its native New 3DS builds, and this Strategy Guide & Client-Side Patcher are independent fan projects created for educational and community enjoyment. They are not affiliated with, endorsed by, sponsored by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.',
+    'Pokémon Boundless Black 2 Vol. I, Vol. II, and Vol. III, their native New 3DS builds, and this Strategy Guide & Client-Side Patcher are independent fan projects created for educational and community enjoyment. They are not affiliated with, endorsed by, sponsored by, or associated with Nintendo, Game Freak, Creatures Inc., or The Pokémon Company.',
   trademarks:
-    'Pokémon, Nintendo DS, Nintendo 3DS, and all related game titles, characters, sprites, music, and trademarks are the property of Nintendo, Game Freak, Creatures Inc., and The Pokémon Company.',
+    'Pokémon, Pokémon Black, Pokémon Black 2, Pokémon White 2, Nintendo DS, Nintendo 3DS, and all related titles, characters, sprites, music, and trademarks are the property of their respective owners (Nintendo, Game Freak, Creatures Inc., and The Pokémon Company).',
   noRoms:
-    'Please support the official release. The Guide includes game artwork, text and animations. Supply your own legally dumped copy of Pokémon Black 2 to use the patcher. Patching runs locally in your browser.',
+    'Please support the official release. No game ROMs or CIAs are hosted or distributed here. The Guide includes game-derived artwork, text, and animations for non-commercial reference only. Supply your own legally obtained, unmodified copy of Pokémon Black 2 to use the patcher; patching runs locally in your browser, and you are responsible for complying with applicable law.',
   maintainer: 'William Sedlacek (wSedlacek)',
   repos: [
     {

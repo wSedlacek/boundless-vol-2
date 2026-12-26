@@ -19,6 +19,7 @@ CI skips the base xdelta and submodules. New commits cancel older runs on the sa
 PR. The same checks run on pushes to main, merge queue entries and manual runs.
 
 - Ruff checks Python with the rules in [ruff.toml](../../ruff.toml).
+- `tools/content_safety.py` (also run in `content-safety.yml`) rejects tracked ROMs, CIAs, saves, extracted ROM binaries, `patches/local/` files, oversized blobs, and exposed secrets.
 - The 3DS builds run in a devkitPro container moved to the versions in `upstream.lock`.
   The compilers and linkers treat warnings as errors, and `build_sdk.py` fails when a
   build log has any warning. CI skips them only when a change cannot reach the 3DS build.
