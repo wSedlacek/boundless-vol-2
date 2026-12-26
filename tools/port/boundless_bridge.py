@@ -159,12 +159,15 @@ def _find_staged_cia_report(variant_id: str = "boundless-b2") -> tuple[Path | No
 def staged_rom_matches(report: dict | None, variant: dict) -> bool:
     if not report:
         return False
+    import build_texcache
+
     recipe = report.get("recipe", {})
     return (
         report.get("cia_filename") == cia_filename_for_variant(variant["key"])
         and report.get("compat_version") == load_compat_manifest("boundless-b2")["version"]
         and recipe.get("content_version") == variant["content_version"]
         and recipe.get("final_rom_sha256") == variant["rom_sha256"]
+        and report.get("texcache_builder") == build_texcache.builder_key()
     )
 
 

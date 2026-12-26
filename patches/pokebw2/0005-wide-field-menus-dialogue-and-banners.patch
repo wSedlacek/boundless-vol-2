@@ -656,6 +656,33 @@ index 6955b3f4bf..8581dbe26f 100644
  }
  
  void FieldLensFlare_Load(FieldExpObjSystem *expObjSystem, FieldLensFlareData *data, u16 effectId) {
+diff --git a/src/field/effect/effect_shadow.c b/src/field/effect/effect_shadow.c
+index f78bf723ac..80c57a9764 100644
+--- a/src/field/effect/effect_shadow.c
++++ b/src/field/effect/effect_shadow.c
+@@ -86,9 +86,13 @@ static void FieldEffectShadow_CreateSlot(FieldEffectShadow *shadow) {
+     request.faceHeight = 16;
+     request.mode = BILLBOARD_ACTOR_LOAD_TRIM;
+     shadow->matIndex = BillboardActorSystem_ExecMatLoadRequests(shadow->billboardActor, &request, 1);
++    if (shadow->matIndex < shadow->scene->setup.materialCount) {
++        shadow->scene->shadowRole = 1 + BillboardActorSystem_GetTexMatMaterial(shadow->billboardActor, shadow->matIndex);
++    }
+ }
+ 
+ static void FieldEffectShadow_DeleteSlot(FieldEffectShadow *shadow) {
++    shadow->scene->shadowRole = 0;
+     BillboardActorSystem_FreeMaterials(shadow->billboardActor, shadow->matIndex, 1);
+ }
+ 
+@@ -187,6 +191,8 @@ static void FieldEffectShadow_Draw(FieldEffectTask *task, void *work) {
+             VEC_Add(&pos, &offset, &pos);
+         }
+         BillboardActorScene_SetActorHidden(shadowTask->shadow->scene, actorIndex, &visible);
++        u32 owner = FieldActor_GetBillboardActorIdx(shadowTask->actor, 0);
++        shadowTask->shadow->scene->actors[actorIndex].shadowOwner = owner < 128 ? owner + 1 : 0;
+         pos.y += FX32_ONE;
+         BillboardActorScene_SetActorPosition(shadowTask->shadow->scene, actorIndex, &pos);
+     } else {
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
 index de834c91e8..cc224d32c3 100644
 --- a/src/field/event/event_battle.c

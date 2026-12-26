@@ -296,6 +296,8 @@ def resolve_scenario_for_platform(name: str, spec: dict, platform: str) -> dict:
         "until",
         "clock",
         "remaster_text",
+        "otel_verbose",
+        "stereo",
         "options_text",
         "settings",
         "save_conditions",
@@ -790,6 +792,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ad.add_argument("--rom", default=None, help="Explicit NDS .nds ROM path")
     p_ad.add_argument("--no-cache", action="store_true", help="Disable NDS boot savestate caching")
     p_ad.add_argument("--target", choices=sorted(replay_harness.TARGETS.keys()), default=None)
+    p_ad.add_argument("--otel-verbose", action="store_true", help="Enable verbose 3DS telemetry including shadow timings")
     p_ad.add_argument("--remaster", default=None, help="3DS remaster.txt override")
     p_ad.add_argument("--crop", choices=("both", "top", "bottom", "bot"), default="both")
     p_ad.add_argument("--out", type=Path, default=None)
@@ -1000,6 +1003,8 @@ def main(argv: list[str] | None = None) -> int:
         }
         if args.clock:
             spec["clock"] = args.clock
+        if args.otel_verbose:
+            spec["otel_verbose"] = True
         if args.remaster:
             spec["remaster_text"] = args.remaster.replace("\\n", "\n").rstrip("\n") + "\n"
         if cond:

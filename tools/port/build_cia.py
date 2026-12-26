@@ -1603,6 +1603,7 @@ def main() -> None:
                         manifest_sha256=inputs["manifest_sha256"],
                     )
                     inputs["texcache_sha256"] = sha256_file(texcache_out)
+                    inputs["texcache_builder"] = build_texcache.builder_key()
                 if compat_id is not None and patch_result is not None:
                     stage_hook = ROOT / "compat" / compat_id / "tools" / "stage_romfs.py"
                     if stage_hook.is_file():

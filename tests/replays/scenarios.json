@@ -2,6 +2,196 @@
   "schema": 2,
   "scope": "Unified declarative headless replay scenarios for NDS (libretro melonDS DS) and New 3DS (hidden Azahar). Dual-platform scenarios run identically in parity mode.",
   "scenarios": {
+    "boundless-field-dawn": {
+      "description": "Check player and follower contacts at the tree line on Route 19.",
+      "platforms": ["3ds"],
+      "save": "boundless-route19-starter",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "3ds", "overworld", "fidelity"],
+      "clock": "2026-06-15-07-00",
+      "timeout": 600,
+      "otel_verbose": true,
+      "steps": [
+        {"boot": "continue"},
+        {"wait": 90, "zl": false},
+        {"shot": "idle"},
+        {"hold": "RIGHT", "frames": 30, "zl": false},
+        {"shot": "moving"},
+        {"wait": 180, "zl": false},
+        {"shot": "settled"}
+      ],
+      "assert": {"min_shots": 3, "no_fatal": true, "field_motion": true, "max_underruns": 0, "shadow_views": true}
+    },
+    "boundless-field-stereo": {
+      "description": "Exercise the two-eye field pass and verify stereo stays active on Route 19.",
+      "platforms": ["3ds"],
+      "save": "boundless-route19-starter",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "3ds", "overworld", "fidelity"],
+      "clock": "2026-05-15-12-00",
+      "stereo": true,
+      "timeout": 600,
+      "otel_verbose": true,
+      "steps": [
+        {"boot": "continue"},
+        {"wait": 90, "zl": false},
+        {"shot": "idle"},
+        {"hold": "RIGHT", "frames": 18, "zl": false},
+        {"shot_range": {"step": 1, "prefix": "track"}, "actions": [{"hold": "RIGHT", "frames": 5, "zl": false}]},
+        {"hold": "RIGHT", "frames": 7, "zl": false},
+        {"shot": "moving"},
+        {"wait": 180, "zl": false},
+        {"shot": "settled"}
+      ],
+      "assert": {"min_shots": 9, "route19_stereo": true, "no_fatal": true, "field_motion": true, "max_underruns": 0, "shadow_views": true}
+    },
+    "boundless-field-pacing": {
+      "description": "Measure stereo walking and idle pacing separately from synchronous screenshot writes.",
+      "platforms": ["3ds"],
+      "save": "boundless-route19-starter",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "3ds", "overworld", "fidelity"],
+      "clock": "2026-05-15-12-00",
+      "stereo": true,
+      "timeout": 600,
+      "otel_verbose": true,
+      "steps": [
+        {"boot": "continue"},
+        {"wait": 90},
+        {"hold": "UP", "frames": 96},
+        {"hold": "DOWN", "frames": 96},
+        {"hold": "RIGHT", "frames": 36},
+        {"hold": "LEFT", "frames": 36},
+        {"wait": 240},
+        {"shot_done": false}
+      ],
+      "assert": {"no_fatal": true, "max_underruns": 0, "shadow_views": true, "max_field_p95_ms": 17.5, "no_field_misses": true, "max_upper_drops": 0}
+    },
+    "boundless-field-shore": {
+      "description": "Follow the open path toward the Route 19 shoreline at low sun.",
+      "platforms": ["3ds"],
+      "save": "boundless-route19-starter",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "3ds", "overworld", "fidelity"],
+      "clock": "2026-06-15-18-00",
+      "timeout": 600,
+      "otel_verbose": true,
+      "steps": [
+        {"boot": "continue"},
+        {"wait": 90}, {"shot": "idle"},
+        {"hold": "UP", "frames": 18}, {"shot": "step"},
+        {"hold": "UP", "frames": 30}, {"shot": "near"},
+        {"hold": "UP", "frames": 48}, {"wait": 10}, {"shot": "bank"},
+        {"hold": "LEFT", "frames": 12}, {"shot": "left"},
+        {"hold": "RIGHT", "frames": 20}, {"shot": "right"},
+        {"wait": 30}, {"shot": "end"}
+      ],
+      "assert": {"min_shots": 7, "route19_shore": true, "no_fatal": true, "field_motion": true, "max_underruns": 0, "shadow_views": true}
+    },
+    "boundless-field-rain": {
+      "description": "Check canopy coverage and weather effects at noon in Pinwheel Forest.",
+      "platforms": ["3ds"],
+      "save": "milestone-postgame-champion",
+      "save_conditions": {"zone": "PINWHEEL_FOREST", "tile": [626, 624], "field_weather": 2},
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "3ds", "overworld", "fidelity"],
+      "clock": "2026-05-15-12-00",
+      "timeout": 600,
+      "otel_verbose": true,
+      "steps": [
+        {"boot": "continue"},
+        {"wait": 90, "zl": false},
+        {"shot": "idle"},
+        {"hold": "UP", "frames": 36, "zl": false},
+        {"shot": "moving"},
+        {"wait": 180, "zl": false},
+        {"shot": "settled"}
+      ],
+      "assert": {"final_context": {"game.zone.name": "ZONE_PINWHEEL_FOREST", "game.weather": "rain"}, "min_shots": 3, "no_fatal": true, "field_motion": true, "max_underruns": 0, "shadow_views": true}
+    },
+    "boundless-field-bridge": {
+      "description": "Check the long perspective, railing edges and moving traffic on Skyarrow Bridge.",
+      "platforms": ["3ds"],
+      "save": "milestone-postgame-champion",
+      "save_conditions": {"zone": "SKYARROW_BRIDGE", "rail_position": [14, 1, 0, 0, 12]},
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "3ds", "overworld", "fidelity"],
+      "clock": "2026-06-15-12-30",
+      "timeout": 600,
+      "otel_verbose": true,
+      "steps": [
+        {"boot": "continue"},
+        {"wait": 90, "zl": false},
+        {"shot": "idle"},
+        {"hold": "RIGHT", "frames": 54, "zl": false},
+        {"shot": "moving"},
+        {"wait": 180, "zl": false},
+        {"shot": "settled"}
+      ],
+      "assert": {"final_context": {"game.zone.name": "ZONE_SKYARROW_BRIDGE"}, "min_shots": 3, "no_fatal": true, "field_motion": true, "max_underruns": 0, "shadow_views": true}
+    },
+    "boundless-field-stairs": {
+      "description": "Check elevation changes and the follower at the foot of the Skyarrow stairs.",
+      "platforms": ["3ds"],
+      "save": "milestone-postgame-champion",
+      "save_conditions": {"zone": "SKYARROW_BRIDGE", "rail_position": [0, 0, 0, 0, 0]},
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "3ds", "overworld", "fidelity"],
+      "clock": "2026-06-15-12-30",
+      "timeout": 600,
+      "otel_verbose": true,
+      "steps": [
+        {"boot": "continue"},
+        {"wait": 90, "zl": false},
+        {"shot": "idle"},
+        {"hold": "UP", "frames": 54, "zl": false},
+        {"shot": "moving"},
+        {"wait": 180, "zl": false},
+        {"shot": "settled"}
+      ],
+      "assert": {"final_context": {"game.zone.name": "ZONE_SKYARROW_BRIDGE"}, "min_shots": 3, "no_fatal": true, "field_motion": true, "max_underruns": 0, "shadow_views": true}
+    },
+    "boundless-field-evening": {
+      "description": "Check long shadows from buildings and trees while crossing Aspertia.",
+      "platforms": ["3ds"],
+      "save": "milestone-aspertia-early",
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "3ds", "overworld", "fidelity"],
+      "clock": "2026-05-15-18-00",
+      "timeout": 600,
+      "otel_verbose": true,
+      "steps": [
+        {"boot": "continue"},
+        {"wait": 90, "zl": false},
+        {"shot": "idle"},
+        {"hold": "DOWN", "frames": 55, "zl": false},
+        {"shot": "moving"},
+        {"wait": 180, "zl": false},
+        {"shot": "settled"}
+      ],
+      "assert": {"min_shots": 3, "no_fatal": true, "field_motion": true, "max_underruns": 0, "shadow_views": true}
+    },
+    "boundless-field-snow": {
+      "description": "Check pale ground, snowflakes and character readability at night in Aspertia.",
+      "platforms": ["3ds"],
+      "save": "milestone-aspertia-early",
+      "save_conditions": {"field_weather": 1},
+      "target": "boundless-b2-debug",
+      "tags": ["boundless", "3ds", "overworld", "fidelity"],
+      "clock": "2026-06-15-23-00",
+      "timeout": 600,
+      "otel_verbose": true,
+      "steps": [
+        {"boot": "continue"},
+        {"wait": 90, "zl": false},
+        {"shot": "idle"},
+        {"hold": "DOWN", "frames": 55, "zl": false},
+        {"shot": "moving"},
+        {"wait": 180, "zl": false},
+        {"shot": "settled"}
+      ],
+      "assert": {"min_shots": 3, "no_fatal": true, "field_motion": true, "max_underruns": 0, "shadow_views": true}
+    },
     "boundless-route19-overworld": {
       "description": "Boot Route 19 starter save into overworld and verify X-Menu + Party / SELECT Quick Menu parity.",
       "platforms": ["nds", "3ds"],

@@ -25,6 +25,28 @@ index 4099b7180f..237985a48a 100644
 +#endif
  
  #endif // POKEBW2_GFL_ARCHIVE_ARCHIVE_ARC_TOOL_H
+diff --git a/include/gfl/g3d/g3d_billboard.h b/include/gfl/g3d/g3d_billboard.h
+index 999d4b1629..f0db38efc8 100644
+--- a/include/gfl/g3d/g3d_billboard.h
++++ b/include/gfl/g3d/g3d_billboard.h
+@@ -82,6 +82,7 @@ typedef struct {
+ typedef struct {
+     u16 material : 14;
+     u16 type : 2;
++    u16 shadowOwner; /* field billboard slot + 1, in the alignment gap */
+     VecFx32 pos;
+     u16 face;
+     s16 scaleX;
+@@ -108,7 +109,9 @@ typedef struct {
+     VecFx16 normal;
+     s16 texOffsetS;
+     s16 texOffsetT;
++    u16 shadowRole; /* zero, field actors, or contact material index + 1 */
+ } BillboardActorScene;
++#define BILLBOARD_FIELD_ACTORS 0xffffu
+ 
+ BillboardActorScene *BillboardActorScene_Create(const BillboardActorSceneSetup *setup, HeapID heapId);
+ void BillboardActorScene_Delete(BillboardActorScene *scene);
 diff --git a/include/gfl/graphics/graphics_bmp_window.h b/include/gfl/graphics/graphics_bmp_window.h
 index b1564b878e..aad7262e05 100644
 --- a/include/gfl/graphics/graphics_bmp_window.h
@@ -301,6 +323,26 @@ index c419b6762d..d137f1d940 100644
 +        NitroPort_PakKeepFile(&handle->file, 0, FS_GetFileLength(&handle->file));
 +}
 +#endif
+diff --git a/src/gfl/g3d/g3d_billboard.c b/src/gfl/g3d/g3d_billboard.c
+index ccae355bf3..3ca03837d2 100644
+--- a/src/gfl/g3d/g3d_billboard.c
++++ b/src/gfl/g3d/g3d_billboard.c
+@@ -6,6 +6,7 @@
+ #include "nitro/fx.h"
+ #include "nitro/gx.h"
+ #include "nitro/mi.h"
++#include "nitro_port_gx3d.h"
+ #include "nnsys/gfd.h"
+ 
+ // A scene of billboard actors and the materials they show, drawn straight to the geometry engine
+@@ -53,6 +54,7 @@ BillboardActorScene *BillboardActorScene_Create(const BillboardActorSceneSetup *
+ 
+     scene->heapId = heapId;
+     scene->setup = *setup;
++    scene->shadowRole = 0;
+     scene->materials =
+         GFL_HeapAllocate(heapId, scene->setup.materialCount * sizeof(BillboardActorMaterial), TRUE, "billboard.c", 159);
+     scene->actors =
 diff --git a/src/gfl/g3d/g3d_double_3d_display.c b/src/gfl/g3d/g3d_double_3d_display.c
 index 3eca5a6a07..64902f93ae 100644
 --- a/src/gfl/g3d/g3d_double_3d_display.c

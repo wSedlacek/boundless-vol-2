@@ -1266,6 +1266,15 @@ class OtelBinDecoder:
             m_gauge_int('bw2.gpu.dropped_triangles_per_scene', '1', gpu_dtri)
             m_sum_u64('bw2.texture.conversions_window', '1', tex_conv, delta=True)
             m_gauge_dbl('bw2.texture.conversion_avg_ms', 'ms', tex_avg)
+            if p_flags & 32:
+                counts = br.unpack('<III')
+                for (group, stages), count in zip(SHADOW_STAGES, counts):
+                    if count:
+                        m_gauge_int('bw2.shadow.' + group, '1', count)
+                    for stage in stages:
+                        duration = br.f64()
+                        if count:
+                            m_gauge_dbl('bw2.shadow.' + stage + '_ms', 'ms', duration)
 
             for dm in drawers:
                 da = [_kv_str('display.screen', dm['screen']), _kv_int('cpu.core', dm['core'])]
@@ -1404,6 +1413,52 @@ def iter_otel_records(source: str | bytes | bytearray | memoryview):
             yield json.loads(line)
         except json.JSONDecodeError:
             continue
+
+
+SHADOW_STAGES = (
+    ('prepares', ('setup', 'batches', 'roles', 'reach', 'classify', 'decals')),
+    ('maps', ('map',)),
+    ('views', ('opaque', 'cards', 'world')),
+)
+
+
+def shadow_timings(windows: list[dict]) -> dict:
+    """Weight CPU times by actual preparations, map submissions and receiver views."""
+    result = {}
+    for group, stages in SHADOW_STAGES:
+        count_key = f'bw2.shadow.{group}'
+        samples = [(w, int(w[count_key])) for w in windows if w.get(count_key, 0) > 0]
+        count = sum(n for _, n in samples)
+        if count:
+            result[group] = count
+            for stage in stages:
+                key = f'bw2.shadow.{stage}_ms'
+                if all(key in w for w, _ in samples):
+                    result[stage + '_ms'] = round(sum(w[key] * n for w, n in samples) / count, 4)
+    return result
+
+
+def shadow_pacing(windows: list[dict]) -> dict:
+    """Only full-speed field windows. Keep stalls, exclude fast-forward transitions."""
+    active = [w for w in windows if w.get('bw2.shadow.views') and
+              w.get('bw2.speed.multiplier') == 1 and w.get('bw2.game.fps', 0) <= 61 and
+              'bw2.display.lcd_upper_p95_ms' in w and 'bw2.display.lcd_upper_max_ms' in w]
+    if not active:
+        return {}
+    return {
+        'windows': len(active),
+        'worst_p95_ms': max(w['bw2.display.lcd_upper_p95_ms'] for w in active),
+        'max_ms': max(w['bw2.display.lcd_upper_max_ms'] for w in active),
+        'late_windows': sum(w['bw2.display.lcd_upper_max_ms'] > 25 for w in active),
+        'dropped': sum(int(w.get('bw2.display.upper_present_dropped_window', 0)) for w in active),
+    }
+
+
+def print_shadow_timings(parsed: dict) -> None:
+    if pacing := parsed.get('shadow_pacing'):
+        print('[SHADOW LCD] ' + ' '.join(f'{key}={value}' for key, value in pacing.items()), flush=True)
+    if timings := parsed.get('shadow_timings'):
+        print('[SHADOW CPU] ' + ' '.join(f'{key}={value}' for key, value in timings.items()), flush=True)
 
 
 def parse_otel_telemetry(source: str | bytes | bytearray | memoryview) -> dict:
@@ -1643,7 +1698,11 @@ def parse_otel_telemetry(source: str | bytes | bytearray | memoryview) -> dict:
         })
     by_location.sort(key=lambda x: ((x['display_fps'] or {}).get('min', 999.0), -(x['display_fps'] or {}).get('samples', 0)))
 
+    shadow = shadow_timings(metric_windows)
+    pacing = shadow_pacing(metric_windows)
     return {
+        **({'shadow_timings': shadow} if shadow else {}),
+        **({'shadow_pacing': pacing} if pacing else {}),
         'format': 'otlp/json-v1',
         'resource': resource,
         'latest_context': latest_context,
@@ -1731,7 +1790,7 @@ def find_fps_dips(parsed: dict) -> list[dict]:
         drops = int(w.get('bw2.display.upper_present_dropped_window', 0))
         if w.get('bw2.display.upper_idle') and not drops:
             continue
-        if (dfps > 0.0 and dfps < expected_min) or drops > 0 or (
+        if (dfps > 0.0 and dfps < expected_min) or drops > 0 or (speed == 1 and max_val > 25 and w.get('bw2.shadow.views')) or (
             p95_val > (36.0 if speed > 1.1 else 20.0)
         ):
             item = {
@@ -1974,6 +2033,7 @@ def cmd_summary(args: argparse.Namespace) -> int:
     print(f'Game:      {public["game_fps"]} | max draw wait={public["game_wait_ms_max"]} ms | underruns={public["sound_underruns_total"]}')
     print(f'Memory:    min linear free={public["linear_free_min_kb"]} KB')
     print(f'Spans:     {public["spans_by_name"]}')
+    print_shadow_timings(public)
     if public.get('by_location'):
         print('By Location & Conditions:')
         for loc in public['by_location'][:20]:
@@ -2145,6 +2205,7 @@ def cmd_live(args: argparse.Namespace) -> int:
                         f'drops={w.get("bw2.display.upper_present_dropped_window",0)}',
                         flush=True,
                     )
+                    print_shadow_timings(parsed)
                 elif mtype == 'otel_traces' and otlp:
                     for rs in otlp.get('resourceSpans', ()):
                         for ss in rs.get('scopeSpans', ()):
@@ -2209,7 +2270,7 @@ def build_parser() -> argparse.ArgumentParser:
     pl.add_argument('--otlp-forward', help='Optionally forward live OTLP/JSON to OTLP/HTTP collector')
     pl.add_argument('--trace-sample', type=int, help='Set frame trace sampling cadence on 3DS')
     pl.add_argument('--verbose', dest='verbose', action='store_true', default=None,
-                    help='Enable verbose OTel TRACE + per-frame input/position telemetry on 3DS')
+                    help='Enable verbose OTel traces, frame inputs, positions and shadow timings on 3DS')
     pl.add_argument('--no-verbose', dest='verbose', action='store_false',
                     help='Disable verbose OTel telemetry on 3DS')
     pl.add_argument('--profile-gpu', action='store_true', help='Request immediate GPU pass trace span')

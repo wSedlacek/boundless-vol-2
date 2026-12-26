@@ -163,6 +163,45 @@ int main(void)
     scene.triangles[2] = make_tri(TEX_NEAR | (2u << 30), 1, OPAQ, 0x400000u, 4096, 2);
     NitroPort_Gx3dBuildPlan(&scene, 64, batches, 32, &nb, &dropped, order, scratch, at, &nt);
     assert(nb == 1 && batches[0].count == 9 && batches[0].texture_param == TEX_NEAR);
+
+    /* A near-edge bank can be shallower than one LCD pixel. Each copy
+       of a shared corner must project identically across the diagonal. */
+    scene.count = 2;
+    scene.screen_width = 320;
+    const int x[] = {36900, 34100, 34200, 36900, 34200, 37000};
+    const int y[] = {6810, 6810, 6930, 6810, 6930, 6930};
+    for (unsigned i = 0; i < 2; ++i) {
+        NitroGx3dTriangle *t = &scene.triangles[i];
+        *t = make_tri(TEX_NEAR | (1u << 16) | (1u << 20), 1,
+                      OPAQ | (1u << 15), 0x400000u, 4096, i);
+        for (unsigned j = 0; j < 3; ++j) {
+            unsigned k = i*3 + j;
+            t->v[j].x = x[k];
+            t->v[j].y = y[k];
+            t->v[j].clip_w = y[k] == 6810 ? 1275289 : 1221837;
+            t->v[j].inv_w = 4096.0f / t->v[j].clip_w;
+        }
+    }
+    for (unsigned w = 0; w <= 2; w += 2) {
+        NitroGx3dGpuVertex out[6];
+        float lo, hi;
+        scene.swap_param = w;
+        assert(NitroPort_Gx3dBuildBatchesDepthRangeCap(&scene, out, 6, batches, 32,
+               &nb, &dropped, NULL, &lo, &hi, 0, NULL) == 6);
+        assert(!memcmp(out[0].position, out[3].position, sizeof(out[0].position)));
+        assert(!memcmp(out[2].position, out[4].position, sizeof(out[2].position)));
+    }
+    /* Same palette, distinct field owners. Preserve identity without changing texture keys. */
+    scene.count = 3;
+    scene.triangles[0] = make_tri(TEX_NEAR, (33u<<16)|2, OPAQ|NITRO_GX3D_ATTR_ACTOR, 0x200000, 4096, 0);
+    scene.triangles[1] = make_tri(TEX_NEAR, (34u<<16)|2, OPAQ|NITRO_GX3D_ATTR_ACTOR, 0x200000, 4096, 1);
+    scene.triangles[2] = make_tri(TEX_NEAR, (33u<<16)|2, TRANS|NITRO_GX3D_ATTR_CONTACT, 0x200000, 4096, 2);
+    NitroPort_Gx3dBuildPlan(&scene, 64, batches, 32, &nb, &dropped, order, scratch, at, &nt);
+    assert(nb == 3 && nt == 3);
+    for (unsigned i=0;i<3;i++) assert(batches[i].palette_base == 2);
+    assert((batches[0].polygon_attr & 0x3cf) == 129);
+    assert((batches[1].polygon_attr & 0x3cf) == 130);
+    assert((batches[2].polygon_attr & 0x3cf) == 129);
     return 0;
 }
 """
@@ -204,7 +243,7 @@ int main(void)
             self.assertIn("NitroPort_Gx3dOpaqueEdges=sEdgesActive;", pica)
             self.assertIn("sProgram3dReady", pica)
             self.assertIn("build_mips_5551(", pica)
-            self.assertIn("C3D_TexSetFilterMipmap(&e->tex,GPU_NEAREST);", pica)
+            self.assertIn("C3D_TexSetFilterMipmap(&e->tex,GPU_LINEAR);", pica)
             self.assertIn("TEX_MIP_VRAM_FLOOR", pica)
             self.assertIn("(void)texcache_ensure();", pica)
             self.assertNotIn("sFieldSamplers", pica)
@@ -235,6 +274,8 @@ int main(void)
                 "#include <stdint.h>\n"
                 "#include <stdlib.h>\n"
                 "#include <string.h>\n"
+                "typedef uint32_t u32;\n"
+                "typedef struct { unsigned param, packed; struct { unsigned width, height; } tex; } TexEntry;\n"
                 + fn_src
                 + r"""
 static inline uint16_t rgba5551(unsigned r, unsigned g, unsigned b, unsigned a)
@@ -269,6 +310,34 @@ int main(void)
     assert(buf[l0] == rgba5551(0, 30, 0, 1));
     assert(buf[l0 + 1] == rgba5551(0, 28, 0, 0));
     assert(buf[tot] == 0xA55Au);
+    uint32_t *rgba = calloc(tot + 1, sizeof(*rgba));
+    assert(rgba);
+    rgba[tot] = 0xdeadbeefu;
+    rgba[0] = 0x00ff00ffu;
+    rgba[1] = rgba[2] = rgba[3] = 0xff000000u;
+    rgba[4] = rgba[5] = 0x00ff0080u;
+    for (size_t i = 64; i < 128; ++i) rgba[i] = 0x123456ffu;
+    build_mips_rgba8(rgba, w, h, 2);
+    /* Quarter coverage gets a six-step lift, then 35/255 gets four.
+       Fully transparent and fully opaque pixels must stay at the endpoints. */
+    assert(rgba[l0] == 0x00ff0046u);
+    assert(rgba[l0 + 1] == 0x00ff0046u);
+    assert((rgba[l0 + 2] & 255u) == 0u);
+    assert(rgba[l0 + 16] == 0x123456ffu);
+    assert(rgba[l0 + l1] == 0x00ff0027u);
+    TexEntry e = {.param=1u<<16, .tex={8,8}};
+    for (int i=0; i<64; ++i) rgba[i] = 0x2070eeffu;
+    assert(sky_fill(&e,rgba) == 2);
+    e.param = 0;
+    assert(sky_fill(&e,rgba) == 0);
+    e.param = 1u<<16;
+    e.packed = 1;
+    for (int i=0; i<64; ++i) buf[i] = rgba5551(26,27,30,1);
+    assert(sky_fill(&e,buf) == 1);
+    for (int i=0; i<64; ++i) buf[i] = rgba5551(26,27,30,0);
+    assert(sky_fill(&e,buf) == 0);
+    assert(rgba[tot] == 0xdeadbeefu);
+    free(rgba);
     free(buf);
     return 0;
 }

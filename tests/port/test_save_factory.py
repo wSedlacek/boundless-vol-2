@@ -187,6 +187,17 @@ class TestSaveFactory(unittest.TestCase):
         for base in (save_factory.BB2_MAIN_OFFSET, save_factory.BB2_BACKUP_OFFSET):
             self.assertEqual(other_zone[base + act_off : base + act_off + act_sz], bytes(act_sz))
 
+    def test_rail_replay_selects_the_saved_line_in_both_banks(self):
+        raw = _make_synthetic_boundless_1m()
+        cond = {"zone": 249, "rail_position": [14, 1, 0, -2, 12]}
+        updated, _ = save_factory.apply_conditions(raw, cond)
+        offset = save_factory.BB2_BLOCKS[save_factory.BLK_PLAYER][0] + 0x80
+        for base in (save_factory.BB2_MAIN_OFFSET, save_factory.BB2_BACKUP_OFFSET):
+            self.assertEqual(struct.unpack_from("<HBBhHhBB", updated, base + offset + 16),
+                             (14, 1, 0, -2, 12, 0, 1, 0))
+        with self.assertRaises(ValueError):
+            save_factory.apply_conditions(raw, dict(cond, tile=[1, 2]))
+
     def test_settings_registry_auto_discovers_3ds_and_scales_to_new_options(self):
         # 1. Verify live auto-discovery from patches/port/0002-nitro-platform-fs-os-options.patch
         pdefs = settings_registry.load_port_settings(use_cache=False)

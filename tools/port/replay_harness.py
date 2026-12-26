@@ -403,7 +403,7 @@ def compile_script_and_shots(steps: list[dict]) -> tuple[str, str, dict[int, str
     shot_lines: list[str] = []
     shot_labels: dict[int, str] = {}
     frame = 0
-    shot_on_done = False
+    shot_on_done = None
 
     def emit(count: int, key_spec: str) -> None:
         nonlocal frame
@@ -482,7 +482,7 @@ def compile_script_and_shots(steps: list[dict]) -> tuple[str, str, dict[int, str
                 raise ValueError(f'unsupported script step: {step!r}')
 
     walk(steps)
-    if shot_on_done or not shot_lines:
+    if shot_on_done or (shot_on_done is None and not shot_lines):
         shot_lines.append('done')
     return '\n'.join(script_lines) + '\n', '\n'.join(shot_lines) + '\n', shot_labels
 
@@ -527,11 +527,13 @@ def decode_shot_raw(raw_path: Path, out_dir: Path, label: str | None = None) -> 
     bot_w, bot_h = bot_wh & 0xFFFF, (bot_wh >> 16) & 0xFFFF
     top_bytes = top_w * top_h * 2
     bot_bytes = bot_w * bot_h * 2
-    if len(blob) != 16 + top_bytes + bot_bytes:
+    end = 16 + top_bytes + bot_bytes
+    paired = len(blob) == end + 4 + top_bytes and blob[end:end + 4] == b'EYE2'
+    if len(blob) != end and not paired:
         raise ValueError(f'unexpected shot size {len(blob)} in {raw_path}')
 
     top_rgb = rgb565_to_rgb888(blob[16:16 + top_bytes], top_w, top_h)
-    bot_rgb = rgb565_to_rgb888(blob[16 + top_bytes:], bot_w, bot_h)
+    bot_rgb = rgb565_to_rgb888(blob[16 + top_bytes:end], bot_w, bot_h)
     top_img = Image.frombytes('RGB', (top_w, top_h), top_rgb)
     bot_img = Image.frombytes('RGB', (bot_w, bot_h), bot_rgb)
 
@@ -539,6 +541,10 @@ def decode_shot_raw(raw_path: Path, out_dir: Path, label: str | None = None) -> 
     top_png = out_dir / f'{stem}_top.png'
     bot_png = out_dir / f'{stem}_bot.png'
     both_png = out_dir / f'{stem}.png'
+    if paired:
+        right_png = out_dir / f'{stem}_right.png'
+        right = rgb565_to_rgb888(blob[end + 4:], top_w, top_h)
+        Image.frombytes('RGB', (top_w, top_h), right).save(right_png)
     top_img.save(top_png)
     bot_img.save(bot_png)
 
@@ -552,6 +558,7 @@ def decode_shot_raw(raw_path: Path, out_dir: Path, label: str | None = None) -> 
         'top': str(top_png),
         'bottom': str(bot_png),
         'both': str(both_png),
+        **({'right': str(right_png)} if paired else {}),
     }
 
 
@@ -625,6 +632,10 @@ def ensure_debug_cxi(target: dict) -> Path:
         key_h.update(b'\0')
         key_h.update(sha256_file(dep).encode('ascii'))
         key_h.update(b'\0')
+    # The same NitroFS manifest can be staged with different texture filters.
+    texcache = cia_dir / 'romfs' / 'texcache.bin'
+    if texcache.is_file():
+        key_h.update(sha256_file(texcache).encode('ascii'))
     romfs_manifest = cia_dir / 'romfs' / 'manifest.json'
     if romfs_manifest.is_file():
         key_h.update(sha256_file(romfs_manifest).encode('ascii'))
@@ -704,6 +715,85 @@ def parse_otel_telemetry(otel_text: str) -> dict:
     return {k: v for k, v in parsed.items() if not k.startswith('_')}
 
 
+def route19_stereo(shots: dict) -> list[str]:
+    """Track the same trunk and its ground shadow through the fixed Route 19 walk."""
+    from PIL import Image, ImageChops, ImageStat
+
+    labels = ['idle', *(f'track_{i:03d}' for i in range(6)), 'moving', 'settled']
+    if any(not shots.get(label, {}).get('right') for label in labels):
+        return ['Missing paired Route 19 capture']
+    frames = [shots[label]['game_frame'] for label in labels[1:7]]
+    if frames != list(range(frames[0], frames[0] + 6)):
+        return ['Expected six consecutive Route 19 frames']
+
+    def gray(path):
+        with Image.open(path) as eye:
+            return eye.convert('L')
+
+    reference = gray(shots['idle']['top'])
+
+    def shift(image, box, guess, radius):
+        patch = reference.crop(box)
+        left, top, right, bottom = box
+
+        def error(dx):
+            other = image.crop((left + dx, top, right + dx, bottom))
+            return ImageStat.Stat(ImageChops.difference(patch, other)).mean[0]
+
+        return min(range(guess - radius, guess + radius + 1), key=error)
+
+    failures = []
+    positions = []
+    for label in labels:
+        roots = []
+        for eye in ('top', 'right'):
+            image = gray(shots[label][eye])
+            root = shift(image, (262, 93, 294, 119), -22, 34)
+            roots.append(root)
+            shade = shift(image, (261, 122, 295, 143), root, 6)
+            if abs(shade - root) > 3:
+                failures.append(f'{label} {eye} tree shadow drifted {shade - root}px')
+            if label == 'idle':
+                # The boot and follower shadows sit below the sprite outlines.
+                for x in (200, 220):
+                    level = image.getpixel((x + root, 127))
+                    if not 42 < level < image.getpixel((x + root, 146)) - 12:
+                        failures.append(f'{eye} missing or crushed contact at {x}')
+                if sum(image.getpixel((x + root, 137)) < 106 for x in range(278, 300)) < 15:
+                    failures.append(f'{eye} narrow tree spike across the path')
+        if not 1 <= roots[1] - roots[0] <= 8:
+            failures.append(f'{label} unexpected stereo disparity {roots}')
+        positions.append(roots[0])
+    if positions[1] - positions[6] < 4 or any(abs(a - b) > 5 for a, b in zip(positions[1:6], positions[2:7])):
+        failures.append(f'Unstable or stalled lateral motion {positions}')
+    return failures
+
+
+def route19_shore(shots: dict) -> list[str]:
+    from PIL import Image
+
+    failures = []
+    for label, y in [('idle', 148), ('step', 154), ('near', 195)]:
+        if label not in shots:
+            return [f'Missing shore frame {label}']
+        with Image.open(shots[label]['top']) as image:
+            if sum(image.getpixel((x, y))[1] < 105 for x in range(154, 234)) > 12:
+                failures.append(f'{label} horizontal streak on open path')
+            if label == 'idle' and sum(image.getpixel((x, 33))[2] < 110 for x in range(194, 245)) > 3:
+                failures.append('Dark bars on waterline')
+    # Follow the open water as it becomes the largest plane in view.
+    # A bed misclassified as ground shadows almost the entire inlet.
+    for label, box in [('near', (191, 3, 245, 55)), ('bank', (201, 24, 247, 85)),
+                       ('left', (216, 24, 250, 85)), ('right', (189, 25, 235, 84))]:
+        if label not in shots:
+            return [f'Missing water frame {label}']
+        with Image.open(shots[label]['top']) as image:
+            blue = image.crop(box).getchannel(2).histogram()
+            if sum(blue[:230]) > 0.80 * sum(blue):
+                failures.append(f'{label} open water covered by shadow')
+    return failures
+
+
 def evaluate_assertions(assertions: dict, otel_text: str | bytes, telemetry: dict, decoded_shots: list[dict]) -> list[str]:
     """Return list of human-readable failure messages (empty means PASS)."""
     failures: list[str] = []
@@ -719,6 +809,24 @@ def evaluate_assertions(assertions: dict, otel_text: str | bytes, telemetry: dic
         actual = telemetry['overlay_counts'].get(ov, 0)
         if actual < int(min_count):
             failures.append(f'overlay {ov} loaded {actual}x (expected >= {min_count})')
+    for field, expected in assertions.get('final_context', {}).items():
+        actual = telemetry.get('latest_context', {}).get(field)
+        if actual != expected:
+            failures.append(f'{field} expected {expected!r}, got {actual!r}')
+    if assertions.get('shadow_views') and not telemetry.get('shadow_timings', {}).get('views'):
+        failures.append('No rendered shadow receiver views recorded')
+    if 'max_upper_drops' in assertions:
+        total = telemetry.get('upper_present_dropped_total')
+        if total is None or total > assertions['max_upper_drops']:
+            failures.append(f"Upper LCD drops across full replay including startup {total}, allowed {assertions['max_upper_drops']}")
+    if 'max_field_p95_ms' in assertions:
+        pacing = telemetry.get('shadow_pacing', {})
+        if pacing.get('windows', 0) < 3:
+            failures.append('Insufficient normal-speed shadow timing samples')
+        elif pacing['worst_p95_ms'] > assertions['max_field_p95_ms']:
+            failures.append(f"Upper LCD field pacing outside budget {pacing}")
+        if assertions.get('no_field_misses') and (pacing.get('dropped') or pacing.get('late_windows')):
+            failures.append(f"Missed upper LCD refresh during field playback {pacing}")
     if 'min_display_fps_p50' in assertions:
         dfps = telemetry['display_fps']
         if not dfps or dfps['p50'] < float(assertions['min_display_fps_p50']):
@@ -732,6 +840,23 @@ def evaluate_assertions(assertions: dict, otel_text: str | bytes, telemetry: dic
             failures.append(
                 f'sound underruns {telemetry["sound_underruns_total"]} > {assertions["max_underruns"]}'
             )
+    for check in (route19_stereo, route19_shore):
+        if assertions.get(check.__name__):
+            failures.extend(check({shot['label']: shot for shot in decoded_shots}))
+    if assertions.get('field_motion'):
+        from PIL import Image
+        frames = set()
+        for shot in decoded_shots:
+            with Image.open(shot['top']) as image:
+                if image.size != (400, 240):
+                    failures.append(f"unexpected field resolution {image.size}")
+                # Ignore counters and outer slivers in the LCD capture.
+                field = image.convert('L').crop((40, 24, 360, 216))
+                if field.getextrema()[1] < 16:
+                    failures.append(f"black field at frame {shot['game_frame']}")
+                frames.add(field.resize((40, 24)).tobytes())
+        if len(frames) < 2:
+            failures.append('No visible change during field movement')
     if assertions.get('black_wipe_edges'):
         from PIL import Image, ImageStat
         dark_frames = 0
@@ -854,11 +979,15 @@ def run_script_scenario(
         profile_rel=profile_rel,
         window_scale=window_scale,
         keep=keep_sandbox,
+        config_overrides={
+            'Renderer': {'disable_right_eye_render': 'false'},
+            'Layout': {'render_3d': '1', 'factor_3d': '60'},
+        } if scenario.get('stereo') else None,
     ) as sandbox:
         replay_dir = sandbox.replay_dir(profile_rel)
         otel_path = replay_dir / 'telemetry.otel.bin'
         # Normal SD logging favors hitches and scene changes. Sample every 2s for FPS medians.
-        if 'min_display_fps_p50' in scenario.get('assert', {}):
+        if scenario.get('otel_verbose') or 'min_display_fps_p50' in scenario.get('assert', {}):
             (replay_dir / 'otel-verbose').touch()
         shutil.copy2(save_path, replay_dir / 'save.sav')
         (replay_dir / 'input-script.txt').write_text(script_text)
@@ -938,6 +1067,8 @@ def run_script_scenario(
         otel_src = ''
     telemetry = parse_otel_telemetry(otel_src)
     failures = evaluate_assertions(scenario.get('assert', {}), otel_src, telemetry, decoded_shots)
+    if scenario.get('stereo') and not telemetry.get('latest_context', {}).get('gfx.stereo_active'):
+        failures.append('The replay requested stereo but the renderer did not report it active')
     if error_msg:
         failures.insert(0, error_msg)
 
