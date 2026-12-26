@@ -774,7 +774,7 @@ static void *worker_main(void *arg)
 
         param = ((uint32_t)j->fmt << 26) | (log2_dim8(w) << 20) | (log2_dim8(h) << 23) |
                 ((uint32_t)j->c0t << 29) | ((uint32_t)j->wrapNibble << 16);
-        packed = NitroPort_Gx3dTexIs5551(param);
+        packed = NitroPort_Gx3dTexIs5551(param) && !(j->scale == 2u && NitroPort_Gx3dKeepCoverage(param));
 
         NitroPort_Gx3dDecodeTextureTiled(&banks, param, 0u, tiled1x);
         NitroPort_Gx3dUntileRGBA8(tiled1x, w, h, lin);

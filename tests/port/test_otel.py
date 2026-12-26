@@ -424,6 +424,15 @@ int main(void)
     n = NitroOtel_EncodeBinMetrics(binBuf, sizeof(binBuf), &snap);
     assert(n > 0);
     emit_hex("METRICS", binBuf, n);
+    snap.shadow.prepares = 2;
+    snap.shadow.maps = 1;
+    snap.shadow.views = 4;
+    snap.shadow.ms[NITRO_SHADOW_SETUP] = 0.5;
+    snap.shadow.ms[NITRO_SHADOW_MAP] = 0.3;
+    snap.shadow.ms[NITRO_SHADOW_WORLD] = 0.25;
+    n = NitroOtel_EncodeBinMetrics(binBuf, sizeof(binBuf), &snap);
+    assert(n > 0);
+    emit_hex("SHADOW", binBuf, n);
 
     {
         NitroOtelResource v3res = res;
@@ -470,6 +479,29 @@ int main(void)
     @classmethod
     def tearDownClass(cls):
         cls._tmp.cleanup()
+
+    def test_shadow_pacing_keeps_isolated_misses_and_skips_fast_forward(self):
+        good = {'bw2.shadow.views': 120, 'bw2.game.fps': 59.83, 'bw2.speed.multiplier': 1,
+                'bw2.display.lcd_upper_p95_ms': 16.72, 'bw2.display.lcd_upper_max_ms': 16.75}
+        late = {**good, 'bw2.display.lcd_upper_max_ms': 33.42, 'bw2.display.upper_present_dropped_window': 1}
+        windows = [good, late, {**late, 'bw2.speed.multiplier': 4}, {**late, 'bw2.game.fps': 173}]
+        self.assertEqual(otel_tool.shadow_pacing(windows), {
+            'windows': 2, 'worst_p95_ms': 16.72, 'max_ms': 33.42, 'late_windows': 1, 'dropped': 1,
+        })
+        self.assertEqual(otel_tool.shadow_pacing([{**late, 'bw2.shadow.views': 0}]), {})
+
+    def test_shadow_timings_only_with_samples(self):
+        raw = {tag: bytes.fromhex(data) for tag, data in (line.split(':', 1) for line in self.lines)}
+        base = otel_tool.parse_otel_telemetry(raw['RES'] + raw['METRICS'])
+        self.assertNotIn('shadow_timings', base)
+        self.assertLess(len(raw['SHADOW']), 2048)
+        self.assertEqual(len(raw['SHADOW']) - len(raw['METRICS']), 92)
+        parsed = otel_tool.parse_otel_telemetry(raw['RES'] + raw['SHADOW'])
+        result = parsed['shadow_timings']
+        self.assertEqual((result['prepares'], result['maps'], result['views']), (2, 1, 4))
+        self.assertEqual((result['setup_ms'], result['map_ms'], result['world_ms']), (0.5, 0.3, 0.25))
+        windows = parsed['_metric_windows'] + [{'bw2.shadow.maps': 3, 'bw2.shadow.map_ms': 0.1}]
+        self.assertEqual(otel_tool.shadow_timings(windows)['map_ms'], 0.15)
 
     def test_otlp_json_logs_spans_metrics_and_python_parser(self):
         raw_by_tag = {}

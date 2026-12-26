@@ -30,6 +30,397 @@ def _extract_func(src: str, signature_prefix: str) -> str:
 
 
 class SpeedupVisualTests(unittest.TestCase):
+    def test_shadow_clock_and_billboard_geometry(self):
+        patch = ROOT / 'patches/port/0004-nitro-3d-geometry-engine.patch'
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            for path in ('nitro/include/nitro_port_shadow.h', 'nitro/include/nitro_port_gx3d.h', 'nitro/src/port_shadow.c'):
+                dst = tree / 'port' / path
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(PORT / path, dst)
+                apply_patch(tree, patch, include='port/' + path)
+            driver = tree / 'shadow.c'
+            driver.write_text(r'''
+#include <assert.h>
+#include <math.h>
+#include <nitro_port_shadow.h>
+#include <nitro_port_gx3d_vertex.h>
+
+int main(void) {
+    NitroShadowSun sun, prev;
+    float strength, old;
+    NitroPort_ShadowSunAt(23, 59, &prev, &old);
+    for (int m = 0; m < 1440; ++m) {
+        NitroPort_ShadowSunAt(m / 60, m % 60, &sun, &strength);
+        assert(fabsf(sun.elevation - prev.elevation) < 0.2f);
+        assert(fabsf(sun.azimuth - prev.azimuth) < 1.0f);
+        assert(strength > 0 && strength <= 1 && fabsf(strength - old) < 0.02f);
+        if (m == 7*60 || m == 18*60) assert(sun.elevation < 40.0f);
+        if (m == 12*60+30) assert(sun.elevation == 66.0f);
+        assert(sun.elevation >= 35.0f);
+        prev = sun;
+        old = strength;
+    }
+
+    NitroShadowSetup setup = {0};
+    setup.up[1] = 1;
+    setup.groundEps = 0.15f;
+    setup.light[0] = 0.6f;
+    setup.light[1] = -0.8f;
+    for (int i = 0; i < 3; ++i) setup.back[i][i] = 1;
+    NitroGx3dGpuVertex v[6] = {0}, out[6];
+    const float x[] = {-1, 1, -1, 1, 1, -1}, y[] = {0, 0, 1, 0, 1, 1};
+    for (int i = 0; i < 6; ++i) {
+        v[i].position[0] = x[i];
+        v[i].position[1] = y[i];
+        v[i].position[3] = 2;
+        v[i].color[3] = NITRO_SHADOW_CAST_ONLY;
+    }
+    /* The two crossed sheets must cast one crown even if the camera clips
+       one sheet. A repeated strip represents multiple independent roots. */
+    NitroGx3dGpuVertex sheets[12] = {0}, trees[128];
+    for (int i = 0; i < 12; ++i) {
+        int k = i%6;
+        sheets[i].position[0] = i < 6 ? x[k] : 0;
+        sheets[i].position[1] = 3*y[k];
+        sheets[i].position[3] = 5 + (i < 6 ? 0 : x[k]);
+        sheets[i].uv[0] = (x[k]-1)*.5f;
+        sheets[i].uv[1] = 1-y[k];
+    }
+    size_t one = NitroPort_ShadowTrees(sheets, 6, trees, 128, &setup, NULL);
+    assert(one && one%3 == 0);
+    assert(NitroPort_ShadowTrees(sheets, 12, trees, 128, &setup, NULL) == one);
+    assert(NitroPort_ShadowTrees(sheets, 12, trees, one-1, &setup, NULL) == one/2);
+    assert(!NitroPort_ShadowTrees(sheets, 12, trees, one/2-1, &setup, NULL));
+    uint8_t covered[4];
+    sheets[7].uv[0] = sheets[6].uv[0];
+    assert(NitroPort_ShadowTrees(sheets, 12, trees, 128, &setup, covered) == one);
+    assert(covered[0] && covered[1] && !covered[2] && covered[3]);
+    sheets[7].uv[0] = 0;
+    static NitroGx3dGpuVertex forest[129*3], compact[129*24+1];
+    for (int i = 0; i < 129*3; i++) {
+        forest[i] = sheets[i%3];
+        forest[i].position[0] += 3*(i/3);
+    }
+    compact[129*24].position[0] = 123;
+    assert(NitroPort_ShadowTrees(forest, 129*3, compact, 129*24, &setup, NULL) == 129*24);
+    assert(compact[129*24].position[0] == 123);
+    for (int sign = -1; sign <= 1; sign += 2) {
+        setup.light[0] = sign*.6f;
+        assert(NitroPort_ShadowTrees(sheets+6, 3, trees, 128, &setup, NULL) == one);
+        float width = 0, reach = 0;
+        int roots = 0;
+        for (size_t i = 0; i < one; i++) {
+            const float *q = trees[i].position;
+            assert(trees[i].color[3] == NITRO_SHADOW_CAST_ONLY);
+            if (q[1] == 0) {
+                assert(fabsf(q[0]) < .001f && fabsf(q[3]-5) < .25f);
+                roots++;
+            }
+            width = fmaxf(width, fabsf(q[3]-5));
+            reach = fmaxf(reach, sign*q[0]+.75f*q[1]);
+        }
+        assert(roots >= 2 && width > .8f && width < 1 && reach > 2 && reach < 2.6f);
+    }
+    /* Sweep the field's sun arc. The tip should advance continuously
+       without turning a row of crowns into one long streak at dusk. */
+    float lastReach = 0;
+    for (int degree = 66; degree >= 35; --degree) {
+        float angle = degree * (3.14159265f/180);
+        setup.light[0] = cosf(angle);
+        setup.light[1] = -sinf(angle);
+        assert(NitroPort_ShadowTrees(sheets, 6, trees, 128, &setup, NULL) == one);
+        float reach = 0;
+        for (size_t i = 0; i < one; i++) {
+            const float *q = trees[i].position;
+            reach = fmaxf(reach, q[0]-q[1]*setup.light[0]/setup.light[1]);
+        }
+        if (degree == 66) assert(reach > 1.75f && reach < 1.78f);
+        else assert(reach > lastReach && reach-lastReach < .08f);
+        lastReach = reach;
+    }
+    assert(lastReach > 2.9f && lastReach < 3.2f);
+    setup.light[0] = .6f;
+    setup.light[1] = -.8f;
+    for (int i = 0; i < 6; ++i) {
+        sheets[i].position[0] *= 2;
+        sheets[i].uv[0] *= 2;
+    }
+    assert(NitroPort_ShadowTrees(sheets, 6, trees, 128, &setup, NULL) == 2*one);
+    assert(NitroPort_ShadowTrees(sheets, 6, trees, one, &setup, NULL) == one);
+    setup.caster[0][0] = 1;
+    setup.caster[0][3] = 2.5f;
+    assert(NitroPort_ShadowTrees(sheets, 6, trees, 128, &setup, NULL) == one);
+    setup.caster[0][3] = 5;
+    assert(!NitroPort_ShadowTrees(sheets, 6, trees, 128, &setup, NULL));
+    setup.caster[0][0] = setup.caster[0][3] = 0;
+
+    NitroGx3dBatch b = {.count = 3, .texture_param = 0x2fa053fe}, dst;
+    size_t n;
+    assert(NitroPort_ShadowCards(v, &b, 1, 6, out, 6, &dst, 1, &n, &setup) == 0 && n == 0);
+    b.count = 6;
+    b.texture_param |= 1u << 16;
+    assert(NitroPort_ShadowCards(v, &b, 1, 6, out, 6, &dst, 1, &n, &setup) == 0 && n == 0);
+    b.texture_param &= ~(1u << 16);
+    assert(NitroPort_ShadowCards(v, &b, 1, 6, out, 5, &dst, 1, &n, &setup) == 0 && n == 0);
+    for (int i = 0; i < 6; ++i) assert(v[i].color[3] == NITRO_SHADOW_CAST_ONLY);
+    assert(NitroPort_ShadowCards(v, &b, 1, 6, out, 6, &dst, 1, &n, &setup) == 6 && n == 1);
+    for (int i = 0; i < 6; ++i) {
+        assert(v[i].color[3] == NITRO_SHADOW_NEITHER);
+        assert(out[i].color[3] == NITRO_SHADOW_CAST_ONLY);
+        assert(isfinite(out[i].position[3]));
+    }
+
+    /* A padded, off-centre sprite. The sole (10% up the quad) must
+       project to the same pixel before and after orienting the caster. */
+    setup.groundH = -1;
+    for (int i = 0; i < 6; ++i) {
+        v[i].position[0] += 0.5f;
+        v[i].position[1] -= 1;
+        v[i].color[3] = NITRO_SHADOW_CAST_ONLY;
+    }
+    assert(NitroPort_ShadowCards(v, &b, 1, 6, out, 6, &dst, 1, &n, &setup) == 6);
+    float sole[4] = {0};
+    for (int j = 0; j < 4; ++j) {
+        sole[j] = 0.45f * (out[0].position[j] + out[1].position[j])
+                + 0.05f * (out[2].position[j] + out[4].position[j]);
+    }
+    assert(fabsf(sole[1] - setup.groundH) < 1e-5f);
+    assert(fabsf(sole[0] / sole[3] - 0.25f) < 1e-5f);
+    assert(fabsf(sole[1] / sole[3] + 0.45f) < 1e-5f);
+
+    b.polygon_attr = NITRO_GX3D_ATTR_ACTOR;
+    assert(NitroPort_ShadowCards(v, &b, 1, 6, out, 6, &dst, 1, &n, &setup) == 0 && n == 0);
+    for (int i = 0; i < 6; i++) assert(v[i].color[3] == NITRO_SHADOW_RECEIVE_ONLY);
+
+    /* A merged batch contains independent footprints. The shared diagonal
+       must stay closed, with Z and W still on the original tilted plane. */
+    NitroGx3dGpuVertex foot[6] = {0};
+    for (int i = 0; i < 6; i++) {
+        foot[i].position[0] = x[i];
+        foot[i].position[1] = -1;
+        foot[i].position[3] = 4+2*y[i];
+        foot[i].position[2] = -0.75f*foot[i].position[3]+0.25f*x[i];
+        foot[i].color[3] = 156;
+    }
+    NitroPort_ShadowContact(foot, &setup, 0);
+    assert(foot[0].position[0] == -1 && foot[0].color[3] == 156);
+    NitroPort_ShadowContact(foot, &setup, 1);
+    assert(foot[0].position[0] < 0 && foot[1].position[0] > 1);
+    assert(foot[0].color[3] > foot[1].color[3]);
+    for (int j = 0; j < 4; j++) {
+        assert(foot[1].position[j] == foot[3].position[j]);
+        assert(foot[2].position[j] == foot[5].position[j]);
+    }
+    for (int i = 0; i < 6; i++) {
+        float *p = foot[i].position;
+        assert(p[1] == -1 && fabsf(p[2]+0.75f*p[3]-0.25f*p[0]) < 1e-5f);
+    }
+
+    /* Field contacts and actor cards share a diagonal but have opposite
+       winding. Project in both directions on a sloped receiver. */
+    const int corner[] = {2, 0, 1, 2, 1, 4};
+    for (int sign = -1; sign <= 1; sign += 2) {
+        setup.light[0] = sign*0.6f;
+        NitroGx3dGpuVertex actor[6] = {0};
+        for (int i = 0; i < 6; ++i) {
+            int k = corner[i];
+            float *q = foot[i].position;
+            q[0] = x[k]; q[1] = -1; q[3] = 4+2*y[k];
+            q[2] = -0.75f*q[3]+0.25f*q[0];
+            foot[i].color[3] = 156;
+            actor[i].position[0] = actor[i].uv[0] = x[k];
+            actor[i].position[1] = y[k];
+            actor[i].position[3] = 5;
+            actor[i].uv[1] = 1-y[k];
+        }
+        assert(!NitroPort_ShadowSilhouette(foot, actor, &setup, 0));
+        actor[3].position[0] += 1;
+        assert(!NitroPort_ShadowSilhouette(foot, actor, &setup, 1));
+        actor[3] = actor[0];
+        assert(NitroPort_ShadowSilhouette(foot, actor, &setup, 1));
+        assert(foot[0].color[3] < foot[1].color[3]);
+        assert(sign*foot[0].position[0] > 0 && sign*foot[1].position[0] < 0);
+        for (int i = 0; i < 6; ++i) {
+            float *q = foot[i].position;
+            assert(fabsf(q[2]+0.75f*q[3]-0.25f*q[0]) < 1e-5f);
+            assert(foot[i].uv[0] == actor[i].uv[0]);
+            assert(foot[i].uv[1] > 0 && foot[i].uv[1] < 1);
+        }
+    }
+
+    /* Each displaced PCF sample must compare against the depth of the
+       same tilted ground plane, including after offscreen casters extend it. */
+    int32_t projection[16] = {[0]=4096, [5]=4096, [11]=-4096};
+    float ground[][4] = {
+        {-3,-1,0,4}, {3,-1,0,4}, {-3,-1,0,5},
+        {3,-1,0,4}, {3,-1,0,5}, {-3,-1,0,5}
+    };
+    for (int hour = 0; hour < 24; ++hour) {
+        NitroPort_ShadowSunAt(hour, 0, &sun, &strength);
+        assert(NitroPort_ShadowSetup(ground[0], sizeof(ground[0]), 6, projection,
+                                     256, 192, &sun, 512, &setup));
+        float crown[2][4];
+        assert(NitroPort_ShadowCanopy(&setup, crown));
+        for (int r = 0; r < 2; r++) {
+            float root = setup.caster[r][3]-setup.caster[r][1];
+            assert(fabsf(crown[r][3]-crown[r][1]-root) < 1e-5f);
+            assert(fabsf(crown[r][1]-0.72f*setup.caster[r][1]) < 1e-5f);
+        }
+        for (int pass = 0; pass < 2; ++pass) {
+            for (int axis = 0; axis <= 2; axis += 2) {
+                float delta = setup.receiver[0][axis] * setup.depthStep[0]
+                            + setup.receiver[1][axis] * setup.depthStep[1];
+                assert(fabsf(delta * 512 - setup.receiver[3][axis]) < 1e-5f);
+            }
+            float overhead[][4] = {{-1,1,0,4}, {1,1,0,4}, {-1,1,0,5}};
+            NitroPort_ShadowReach(overhead[0], sizeof(overhead[0]), 3, &setup);
+        }
+    }
+    return 0;
+}
+''')
+            exe = tree / 'shadow'
+            subprocess.run([
+                'cc', '-Wall', '-Wextra', '-Werror', '-I', str(tree / 'port/nitro/include'),
+                '-I', str(PORT / 'nitro/include'), str(driver), str(tree / 'port/nitro/src/port_shadow.c'),
+                '-lm', '-o', str(exe),
+            ], check=True)
+            subprocess.run([str(exe)], check=True)
+
+    def test_leaf_layers_require_a_matching_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tree = Path(tmp)
+            rel = 'port/game/resident/port_gx3d_pica.c'
+            dst = tree / rel
+            dst.parent.mkdir(parents=True)
+            shutil.copy2(PORT / 'game/resident/port_gx3d_pica.c', dst)
+            apply_patch(tree, P0009, include=rel)
+            src = dst.read_text()
+            header = 'port/nitro/include/nitro_port_shadow.h'
+            (tree / header).parent.mkdir(parents=True)
+            shutil.copy2(PORT / 'nitro/include/nitro_port_shadow.h', tree / header)
+            apply_patch(tree, ROOT / 'patches/port/0004-nitro-3d-geometry-engine.patch', include=header)
+            driver = tree / 'leaves.c'
+            driver.write_text(r'''
+#include <assert.h>
+#include <math.h>
+#include <nitro_port_gx3d_vertex.h>
+#include <nitro_port_gx3d_texture.h>
+#include <nitro_port_shadow.h>
+#define MAX_BATCHES 2
+#define SHADOW_BATCH_CROWN 8u
+static NitroGx3dBatch sBatches[3];
+static unsigned char sBatchShadowMask[3];
+''' + _extract_func(src, 'static int shadow_tri_flat(') + '\n' +
+                _extract_func(src, 'static int copy_roles(') + '\n' +
+                _extract_func(src, 'static float water_scale(') + '\n' +
+                _extract_func(src[src.index('/* Large untextured backdrop'):], 'static int distant_panel(') + '\n' +
+                _extract_func(src, 'static int outside_sun(') + '\n' +
+                _extract_func(src, 'static int canopy_fill(') + r'''
+int main(void) {
+    NitroShadowSetup sky = {0};
+    sky.groundEps = 1;
+    sky.up[1] = 1;
+    for (int i = 0; i < 3; ++i) sky.back[i][i] = 1;
+    NitroGx3dGpuVertex v[3] = {0};
+    for (int i = 0; i < 3; ++i) v[i].position[1] = 3;
+    v[1].position[0] = v[2].position[3] = 1;
+    NitroGx3dGpuVertex old[3] = {v[0], v[1], v[2]};
+    for (int i = 0; i < 3; ++i) {
+        old[i].color[3] = NITRO_SHADOW_CAST_ONLY;
+        v[i].color[3] = 255;
+    }
+    old[2].position[3] += 1;
+    assert(!copy_roles(v, old, 3));
+    for (int i = 0; i < 3; ++i) assert(v[i].color[3] == 255);
+    old[2].position[3] -= 1;
+    v[1].uv[0] = 0.5f;
+    assert(copy_roles(v, old, 3));
+    assert(v[1].uv[0] == 0.5f && v[1].color[3] == NITRO_SHADOW_CAST_ONLY);
+    /* Moving the camera or changing the shadow fit must not toggle a
+       high backdrop. Short panels and walls touching terrain still cast. */
+    NitroGx3dGpuVertex panel[3] = {0};
+    for (int i = 0; i < 3; i++) {
+        panel[i].position[1] = 106+i;
+        panel[i].position[0] = 50*i;
+        panel[i].position[3] = 4;
+        panel[i].color[3] = NITRO_SHADOW_NEITHER;
+    }
+    assert(distant_panel(panel, &sky));
+    NitroGx3dGpuVertex fresh[3] = {panel[0], panel[1], panel[2]};
+    assert(copy_roles(fresh, panel, 3));
+    for (int i = 0; i < 3; i++) assert(fresh[i].color[3] == NITRO_SHADOW_CAST_ONLY);
+    panel[2].position[3] = 130;
+    sky.groundEps = 20;
+    assert(distant_panel(panel, &sky));
+    panel[2].position[3] = 4;
+    panel[2].position[0] = 52;
+    assert(!distant_panel(panel, &sky));
+    panel[2].position[0] = 100;
+    panel[2].position[1] = 5;
+    assert(!distant_panel(panel, &sky));
+    panel[2].position[1] = 120;
+    sky.groundEps = 0;
+    assert(!distant_panel(panel, &sky));
+    sky.groundEps = 1;
+    NitroGx3dBatch bed = {.count=3, .texture_param=0x0db31dec};
+    NitroGx3dBatch water = {.first=3, .count=3, .texture_param=0x0923181c,
+                           .polygon_attr=12u<<16, .translucent=1};
+    NitroGx3dGpuVertex pool[6] = {0};
+    NitroShadowSetup pond = sky;
+    pond.groundH = -188;
+    for (int i = 0; i < 6; i++) {
+        pool[i].position[3] = 1;
+        pool[i].position[0] = i%3;
+        pool[i].position[1] = (i%3)*.2f;
+    }
+    pond.back[1][1] = 0;
+    pond.back[1][2] = -1;
+    for (int i = 0; i < 6; i++) pool[i].position[3] = i<3 ? 238 : 198;
+    assert(fabsf(water_scale(pool,&bed,&water,1,&pond)-198.f/238.f)<.001f);
+    pond.groundH = -238;
+    pond.upperGroundH = -188;
+    assert(fabsf(water_scale(pool,&bed,&water,1,&pond)-198.f/238.f)<.001f);
+    assert(pond.groundH == -188);
+    pond.groundH = -238;
+    pond.upperGroundH = -140;
+    assert(water_scale(pool,&bed,&water,1,&pond)==1 && pond.groundH == -238);
+    pond.groundH = -188;
+    water.translucent = 0;
+    assert(water_scale(pool,&bed,&water,1,&pond)==1);
+    water.translucent = 1;
+    for (int i = 3; i < 6; i++) pool[i].position[0] += 5;
+    assert(water_scale(pool,&bed,&water,1,&pond)==1);
+    float clip[2][4] = {{1,0,0,0},{0,1,0,0}};
+    assert(outside_sun(v, 3, clip));
+    clip[1][3] = -2.0f;
+    assert(!outside_sun(v, 3, clip));
+    clip[0][0] = 5.0f;
+    clip[0][3] = -2.0f;
+    assert(!outside_sun(v, 3, clip)); /* Opposite sides still span the view. */
+    NitroGx3dBatch layer = {.count=3, .texture_param=0x2d230480};
+    sBatches[MAX_BATCHES].texture_param = 0x2da10400;
+    assert(!canopy_fill(v, &layer, &sky, 1, 1));
+    sBatchShadowMask[MAX_BATCHES] = SHADOW_BATCH_CROWN;
+    assert(canopy_fill(v, &layer, &sky, 1, 1));
+    layer.texture_param += 64;
+    assert(canopy_fill(v, &layer, &sky, 1, 1));
+    layer.texture_param += 64;
+    assert(!canopy_fill(v, &layer, &sky, 1, 1));
+    layer.texture_param -= 64;
+    sky.groundH = 3;
+    assert(!canopy_fill(v, &layer, &sky, 1, 1));
+    sky.groundH = 0;
+    v[1].position[1] += 3;
+    assert(!canopy_fill(v, &layer, &sky, 1, 1));
+}
+''')
+            exe = tree / 'leaves'
+            subprocess.run(['cc', '-Wall', '-Wextra', '-Werror', '-I', str(tree / 'port/nitro/include'),
+                            '-I', str(PORT / 'nitro/include'), str(driver), '-lm', '-o', str(exe)], check=True)
+            subprocess.run([str(exe)], check=True)
+
     def test_compositor_contracts_and_envelope_behavior(self):
         with tempfile.TemporaryDirectory() as tmp:
             tree = Path(tmp)
@@ -56,7 +447,8 @@ class SpeedupVisualTests(unittest.TestCase):
             self.assertIn('(!stereoNow || sWide800Contig) && speedFxAlpha == 0 &&', src)
             # The top screen is redrawn while the effect is visible (arrows never freeze
             # on a still screen) and once more after it fades out (to clear it).
-            self.assertIn('(s == 0 && (speedFxAlpha != 0 || sSpeedFxShownAlpha != 0)) ||', src)
+            self.assertIn('(s == 0 && (speedFxAlpha != 0 || sSpeedFxShownAlpha != 0) &&', src)
+            self.assertIn('(fastFwd || !has3d || scr->npending == 0 || !NitroPort_FieldOverlayLoaded())) ||', src)
             self.assertIn('sSpeedFxShownAlpha = speedFxAlpha;', src)
             # Clean init reset on soft-reset / re-init.
             self.assertIn('sSpeedFxAlpha = 0;\n    sSpeedFxShownAlpha = 0;\n    sSpeedFxHasLastVBlank = 0;\n'

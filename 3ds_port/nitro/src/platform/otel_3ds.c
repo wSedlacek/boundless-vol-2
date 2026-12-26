@@ -58,6 +58,11 @@ typedef struct OtelBinRing {
 /* ---- Core locks & runtime state ---- */
 static volatile int sInited;
 static LightLock sLock;
+static LightLock sShadowLock;
+static struct {
+    uint64_t ticks[NITRO_SHADOW_STAGE_COUNT];
+    uint32_t prepares, maps, views;
+} sShadow;
 static LightLock sFileLock;
 static LightLock sScopeLock;
 static LightEvent sWake;
@@ -284,6 +289,7 @@ static void otel_ensure_locks(void)
         return;
     }
     LightLock_Init(&sLock);
+    LightLock_Init(&sShadowLock);
     LightLock_Init(&sFileLock);
     LightLock_Init(&sScopeLock);
     LightEvent_Init(&sWake, RESET_ONESHOT);
@@ -922,7 +928,10 @@ int NitroPort_OtelIsVerbose(void)
 void NitroPort_OtelSetVerbose(int enabled)
 {
     otel_ensure_locks();
+    LightLock_Lock(&sShadowLock);
+    if (!enabled) memset(&sShadow, 0, sizeof(sShadow));
     __atomic_store_n(&sConfig.verbose, enabled ? 1u : 0u, __ATOMIC_RELEASE);
+    LightLock_Unlock(&sShadowLock);
 }
 
 void NitroPort_OtelRequestGpuProfile(void)
@@ -2499,6 +2508,43 @@ void NitroPort_OtelRecordStreamRefill(int streamId, uint32_t bytes, uint32_t fil
     }
 }
 
+/* Never wait on the telemetry thread from the renderer. Each group
+ * supplies one more clock reading than its number of stages. */
+void NitroPort_OtelRecordShadow(NitroOtelShadowStage first, const uint64_t *marks)
+{
+    unsigned end;
+    uint32_t *samples;
+    switch (first) {
+    case NITRO_SHADOW_SETUP: end = NITRO_SHADOW_MAP; samples = &sShadow.prepares; break;
+    case NITRO_SHADOW_MAP: end = NITRO_SHADOW_OPAQUE; samples = &sShadow.maps; break;
+    case NITRO_SHADOW_OPAQUE: end = NITRO_SHADOW_STAGE_COUNT; samples = &sShadow.views; break;
+    default: return;
+    }
+    if (LightLock_TryLock(&sShadowLock) != 0) return;
+    if (NitroPort_OtelIsVerbose()) {
+        for (unsigned i = first; i < end; ++i, ++marks)
+            sShadow.ticks[i] += marks[1] - marks[0];
+        ++*samples;
+    }
+    LightLock_Unlock(&sShadowLock);
+}
+
+static void shadow_window(NitroOtelShadowWindow *out)
+{
+    memset(out, 0, sizeof(*out));
+    if (!NitroPort_OtelIsVerbose()) return;
+    LightLock_Lock(&sShadowLock);
+    out->prepares = sShadow.prepares;
+    out->maps = sShadow.maps;
+    out->views = sShadow.views;
+    for (unsigned i = 0; i < NITRO_SHADOW_STAGE_COUNT; ++i) {
+        uint32_t n = i < NITRO_SHADOW_MAP ? out->prepares : i == NITRO_SHADOW_MAP ? out->maps : out->views;
+        if (n) out->ms[i] = (double)sShadow.ticks[i] * 1000.0 / SYSCLOCK_ARM11 / n;
+    }
+    memset(&sShadow, 0, sizeof(sShadow));
+    LightLock_Unlock(&sShadowLock);
+}
+
 void NitroPort_OtelRecordPerfWindow(const NitroOtelPerfWindow *window)
 {
     static uint64_t sPrevGameStalls, sPrevPortStalls, sPrevDispHitches, sPrevLate3d;
@@ -2518,6 +2564,7 @@ void NitroPort_OtelRecordPerfWindow(const NitroOtelPerfWindow *window)
     sMetrics.windowStartTimeUnixNano = sHasMetrics ? sMetrics.timeUnixNano : sStartUnixNs;
     sMetrics.timeUnixNano = nowNs;
     sMetrics.perf = *window;
+    shadow_window(&sMetrics.shadow);
     sMetrics.context = sContext;
     sMetrics.gameEx = sPendingGameEx;
     sMetrics.displayEx = sPendingDisplayEx;

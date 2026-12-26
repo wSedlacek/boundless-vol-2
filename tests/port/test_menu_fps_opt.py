@@ -4,7 +4,7 @@
    from stalling in 480x800 2x2 SSAA (~22 FPS).
 2. Engine B ObjPaletteLines partial-line redraws, dirty-row bounds for publish_xbrz,
    and rate-limited [2d] diagnostics.
-3. Hardware TEV stage 1 3D brightness tinting, stationary top-screen GX_RequestDma
+3. Hardware TEV stage 2 3D brightness tinting, stationary top-screen GX_RequestDma
    cached-copy reuse, geomExact/stColorExact mid-scene fast-path, GPU-load-aware
    3D xBRZ throttling, and 30 Hz lower-screen GPU flight coalescing.
 """
@@ -43,7 +43,9 @@ class MenuFpsOptimizationTests(unittest.TestCase):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(PORT / 'game/resident/port_compose_pica.c', dst)
             apply_patch(tree, P0009, include='port/game/resident/port_compose_pica.c')
-            snippet = _extract_auto_fps60_block(dst.read_text())
+            compose = dst.read_text()
+            start = compose.index('static int can_advance_scene(')
+            snippet = compose[start:compose.index('/* Estimate whole V-blanks', start)] + _extract_auto_fps60_block(compose)
 
             driver = tree / 'test_fps60.c'
             driver.write_text(
@@ -52,6 +54,8 @@ class MenuFpsOptimizationTests(unittest.TestCase):
                 '#include <stdint.h>\n'
                 '#include <stdio.h>\n'
                 'typedef uint32_t u32;\n'
+                '#define LAG_AUTO_MAX 4\n'
+                'typedef struct { u32 target; } Pending;\n'
                 'typedef uint64_t u64;\n'
                 '#define SYSCLOCK_ARM11 268111856ULL\n'
                 'static void NitroPort_Log(const char *fmt, ...) { (void)fmt; }\n'
@@ -65,6 +69,28 @@ static u64 ms_to_ticks(double ms) {
 
 int main(void) {
     int i;
+    /* A midpoint already consumed the previous refresh. GPU slack
+     * alone cannot make room for reducing the presentation delay. */
+    Pending pending[] = {{1548}, {1549}};
+    assert(!can_advance_scene(1, 1, 1550, 1548, pending, 0));
+    assert(!can_advance_scene(0, 1, 1550, 1548, pending, 2));
+    assert(!can_advance_scene(0, 0, 1550, 1548, pending, 1));
+    assert(can_advance_scene(0, 1, 1550, 1548, pending, 1));
+    pending[0].target = UINT32_MAX;
+    assert(!can_advance_scene(0, 1, 0, UINT32_MAX-1, pending, 1));
+    assert(can_advance_scene(0, 1, 1, UINT32_MAX, pending, 1));
+    /* Startup. The last frame missed scanout and the midpoint is
+     * queued before the next VBlank. Both will be ready at 1277. */
+    pending[0].target = 1276;
+    assert(field_slot_busy(1276, 1277, pending, 1));
+    assert(!field_slot_busy(1276, 1278, pending, 1));
+    assert(!field_slot_busy(1276, 1277, pending, 0));
+    pending[0].target = 1277;
+    assert(field_slot_busy(1276, 1277, pending, 1));
+    assert(!field_slot_busy(1276, 1278, pending, 1));
+    pending[0].target = UINT32_MAX;
+    assert(field_slot_busy(UINT32_MAX, 0, pending, 1));
+    assert(!field_slot_busy(UINT32_MAX, 1, pending, 1));
     assert(fps60_state(0, 1) == 0);
     /* 1. Severe vista overload (> 28 ms at 2x2): jumps directly from
      * DRAWN_FULL -> DRAWN_PLAIN in just 2 frames instead of 8. */
@@ -196,6 +222,24 @@ int main(void) {
         auto_fps60(ms_to_ticks(10.0), 0, DRAWN_PLAIN, 1, 0, 0);
     }
     assert(sFps60[0].level == DRAWN_PLAIN);
+
+    /* Fast-forward timings cannot exhaust the optional filtering budget. */
+    sDetailDrawnThisFrame = 1;
+    sFlightDetail = sDetailDrawnThisFrame;
+    sComposeFastFwd = 1;
+    sFlightFastForward = sComposeFastFwd;
+    for (i = 0; i < 4; i++) auto_fps60(ms_to_ticks(14.0), 0, DRAWN_PLAIN, 1, 0, 0);
+    assert(sAutoDetail && !sAutoDetailOver);
+    sFlightFastForward = 0;
+    for (i = 0; i < 2; i++) auto_fps60(ms_to_ticks(14.0), 0, DRAWN_PLAIN, 1, 0, 0);
+    assert(sAutoDetail);
+    auto_fps60(ms_to_ticks(14.0), 0, DRAWN_PLAIN, 1, 0, 0);
+    assert(!sAutoDetail && sFps60[0].level == DRAWN_PLAIN);
+    sFlightDetail = 0;
+    for (i = 0; i < 89; i++) auto_fps60(ms_to_ticks(9.0), 0, DRAWN_PLAIN, 1, 0, 0);
+    assert(!sAutoDetail);
+    auto_fps60(ms_to_ticks(9.0), 0, DRAWN_PLAIN, 1, 0, 0);
+    assert(sAutoDetail);
     return 0;
 }
 '''
@@ -222,7 +266,7 @@ int main(void) {
         self.assertIn('int NitroPort_Gx3dMidSameAsScene(const NitroGx3dScene *scene);', p0004)
         self.assertIn('int NitroPort_Gx3dSceneSameAsPrev(const NitroGx3dScene *scene);', p0004)
         self.assertIn('int geomExact=1, stColorExact=1;', p0004)
-        self.assertIn('sMidSame[sBuilding] = (now->shadow_count == 0 && now->gpu_dcount == 0 && bgSame);', p0004)
+        self.assertIn('sMidSame[sBuilding] = (now->gpu_dcount == 0 && bgSame);', p0004)
         self.assertIn('if(scene==sMids[i] && sMidOk[i])return sMidSame[i] && sSceneSamePrev[i];', p0004)
         self.assertIn('NitroPort_Gx3dMidSameAsScene(scene)', p0009)
         self.assertIn('NitroPort_Gx3dSceneSameAsPrev(scene)', p0009)
@@ -253,11 +297,11 @@ int main(void) {
 
     def test_wave2_tev_tint_dma_reuse_xbrz_guard_and_dirty_publish_contracts(self):
         p0009 = P0009.read_text()
-        # Hardware TEV stage 1 3D brightness tinting + tinted fog + quad bypass
+        # Hardware TEV stage 2 3D brightness tinting + tinted fog + quad bypass
         self.assertIn('int tintMode, tintEvy;', p0009)
         self.assertIn('static u32 tint_fog_color(', p0009)
-        self.assertIn('C3D_TexEnvSrc(env1,C3D_RGB,GPU_CONSTANT,GPU_PREVIOUS,GPU_CONSTANT);', p0009)
-        self.assertIn('if(tevTint)C3D_TexEnvInit(C3D_GetTexEnv(1));', p0009)
+        self.assertIn('C3D_TexEnvSrc(env2,C3D_RGB,GPU_CONSTANT,GPU_PREVIOUS,GPU_CONSTANT);', p0009)
+        self.assertIn('if(tevTint)C3D_TexEnvInit(C3D_GetTexEnv(2));', p0009)
         self.assertIn('if (nruns == 1 && !sliced && !view.tintMode)', p0009)
         # Stationary top-screen GX_RequestDma cached-copy fast-path
         self.assertIn('typedef struct TopReuseState', p0009)
@@ -378,6 +422,7 @@ int main(void) {
                 'typedef struct {\n'
                 '    uint32_t count, dropped, shadow_count, gpu_dcount;\n'
                 '    void *shadow_triangles;\n'
+                '    float shadow_delta[3];\n'
                 '    uint32_t serial, swap_param, screen_width, screen_height;\n'
                 '    int32_t projection[16];\n'
                 '    uint32_t stamp, stamp_before, prev_stamp, swap_seq, swap_seq_before, disp3dcnt;\n'
@@ -587,6 +632,21 @@ int main(void) {
         assert(sPrepCalls == prepBefore);
         assert(sRenderCalls == rendBefore);
         assert(sReuseHits == reuseBefore + 2);
+    }
+
+    /* Shadow-only triangles belong to the pair. Never reuse across
+     * publications merely because the visible geometry is stationary. */
+    {
+        PolyRecord cur = prev;
+        NitroGx3dScene *now = &sScenes[sBuilding], *mid = sMids[sBuilding];
+        now->shadow_count = 1;
+        now->shadow_triangles = now->triangles;
+        mid->shadow_delta[0] = 1;
+        assert(run_stationary_check(&prev, 1, &cur, 1, now, mid));
+        assert(mid->shadow_triangles == now->shadow_triangles && mid->shadow_count == 1);
+        assert(mid->shadow_delta[0] == 0 && sMidSame[sBuilding] && !sSceneSamePrev[sBuilding]);
+        now->shadow_count = 0;
+        now->shadow_triangles = NULL;
     }
 
     /* 6. Viewport change breaks geomExact -> midSame=0, sceneSamePrev=0. */

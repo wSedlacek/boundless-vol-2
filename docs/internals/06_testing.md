@@ -45,6 +45,12 @@ python3 tools/testbed.py adhoc --platform both --save boundless-route19-starter 
   --keys "X,wait:60,shot:01_xmenu"
 ```
 
+### 3DS shadow timings
+
+Use `tools/testbed.py adhoc --platform 3ds --otel-verbose` with the usual save and keys, or `python3 tools/port/otel_tool.py live --verbose` on hardware. Read `shadow_timings` in the replay report or run `python3 tools/port/otel_tool.py summary <telemetry.otel.bin>`. The `bw2.shadow.*` timers measure CPU preparation and command submission. A map can serve multiple views, so compare stage means using the corresponding preparation, map or view count. Adding them together does not give GPU time or frame latency. Use upper LCD intervals to assess pacing and repeat with verbose telemetry off to check logging overhead.
+
+Run `boundless-field-pacing` separately from `boundless-field-stereo`. Synchronous captures can stall presentation. The pacing scenario disables even the default end capture. Its `shadow_pacing` summary reports the worst window p95, longest interval, windows above 25 ms and dropped presents during normal-speed shadow rendering. The pacing check rejects dropped presentations across the entire replay, including startup and speed transitions. It also rejects normal-speed field intervals over 25 ms even when p95 stays in budget. The stereo scenario records both eyes and checks trunk and shadow motion against the Route 19 save. The shore scenario checks the waterline and open path at low sun.
+
 ### Vol. III
 
 Vol. III runs on 3DS only. Build `make 3ds-vol3-debug` and the pak (`make 3ds-vol3-cia` stages it), then pass `--platform 3ds --target boundless-vol3-debug`. The harness pads a 1 MiB Boundless save to 2 MiB, but a save without Vol. III's campaign slot does not load. Start a new game, or use a save made in Vol. III.

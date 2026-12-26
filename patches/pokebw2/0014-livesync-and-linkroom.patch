@@ -867,7 +867,7 @@ index 4c9e5acd5b..5a0a4588b1 100644
      *(work->items + n + 1) = ITEM_MICROPHONE_TEST;
      n += 2;
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index 7c97bb6c92..fca9f082f9 100644
+index 7c97bb6c92..0827f456bc 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -75,6 +75,7 @@
@@ -902,7 +902,15 @@ index 7c97bb6c92..fca9f082f9 100644
      GameCommSystem_FieldDelete(GSYS_GetGameCommSystem(gsys), field);
      if (field->funfestMissionInfo != NULL) {
          FieldFunfestMissionInfo_Free(field->funfestMissionInfo);
-@@ -1210,6 +1214,12 @@ void Field_SwapFog(Field *field, u32 zoneId) {
+@@ -931,6 +935,7 @@ void FieldG3D_Init(Field *field) {
+     field->actorBillboardActor =
+         BillboardActorSystem_Create(0x40, 0x80, FieldActorSystem_VRAMUploadFunction, field->heapId);
+     scene = BillboardActorSystem_GetScene(field->actorBillboardActor);
++    scene->shadowRole = BILLBOARD_FIELD_ACTORS;
+     BillboardActorScene_SetGeomOrigin(scene, 2);
+     BillboardActorScene_SetTexcoordOffset(scene, 0, -0xa00);
+     field->effectBillboardActor =
+@@ -1210,6 +1215,12 @@ void Field_SwapFog(Field *field, u32 zoneId) {
  
  void Field_UpdatePlayerStateZoneID(GameData *gameData, u32 zoneId) {
      PlayerState_SetZoneID(GameData_GetPlayerState(gameData), zoneId);
@@ -915,6 +923,39 @@ index 7c97bb6c92..fca9f082f9 100644
  }
  
  void Field_SwapCameraBoundaries(Field *field, u32 zoneId) {
+@@ -1359,6 +1370,32 @@ void FieldRenderPhase1_FieldMap(Field *field) {
+     FieldLight_Flush(field->lightSystem, FALSE);
+     GFL_G3DCameraFlush(field->g3dCamera);
+     GFL_G3DLightFlush(field->g3dLights);
++#if defined(SDK_PORT_3DS)
++    extern void NitroPort_SetFieldSun(unsigned strength);
++    unsigned strength = 0;
++    if (GetIsZoneMatrix0(field->zoneId) || GetZoneFlagsEnableFlyFrom(field->zoneId)) {
++        switch (GetNowWeather(field->gameData)) {
++        case WEATHER_THUNDERSTORM:
++        case WEATHER_BLIZZARD:
++        case WEATHER_GUSTY_RAIN:
++            strength = 30;
++            break;
++        case WEATHER_RAIN:
++        case WEATHER_SANDSTORM:
++        case WEATHER_SANDSTORM_2:
++            strength = 48;
++            break;
++        case WEATHER_FLAKE:
++        case WEATHER_FLUTTER:
++            strength = 75;
++            break;
++        default:
++            strength = 100;
++            break;
++        }
++    }
++    NitroPort_SetFieldSun(strength);
++#endif
+     FieldG3D_RenderFieldMap(field->g3DMapper, field->g3dCamera, 0);
+ }
+ 
 diff --git a/src/field/map/map_zone_change.c b/src/field/map/map_zone_change.c
 index a818454317..38c4c62d26 100644
 --- a/src/field/map/map_zone_change.c

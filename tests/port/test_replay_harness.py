@@ -15,6 +15,33 @@ import save_image  # noqa: E402
 
 
 class ReplayHarnessTests(unittest.TestCase):
+    def test_field_pacing_includes_startup_drops(self):
+        checks = {'max_upper_drops': 0}
+        metrics = {'fatal_lines': [], 'upper_present_dropped_total': 1, 'shadow_pacing': {'dropped': 0}}
+        self.assertTrue(rh.evaluate_assertions(checks, '', metrics, []))
+        metrics['upper_present_dropped_total'] = 0
+        self.assertFalse(rh.evaluate_assertions(checks, '', metrics, []))
+
+    def test_field_pacing_rejects_misses_even_at_clean_p95(self):
+        checks = {'max_field_p95_ms': 17.5, 'no_field_misses': True}
+        window = {'windows': 6, 'worst_p95_ms': 16.73, 'late_windows': 0, 'dropped': 0}
+        self.assertFalse(rh.evaluate_assertions(checks, '', {'fatal_lines': [], 'shadow_pacing': window}, []))
+        for key in ('dropped', 'late_windows'):
+            metrics = {'fatal_lines': [], 'shadow_pacing': {**window, key: 1}}
+            self.assertTrue(rh.evaluate_assertions(checks, '', metrics, []))
+
+    def test_pacing_can_disable_implicit_end_capture(self):
+        wait = {'wait': 30}
+        self.assertEqual(rh.compile_script_and_shots([wait])[1], 'done\n')
+        self.assertFalse(rh.compile_script_and_shots([wait, {'shot_done': False}])[1].strip())
+
+    def test_route19_requires_two_eyes_and_contiguous_frames(self):
+        self.assertTrue(rh.route19_stereo({}))
+        labels = ['idle', *(f'track_{i:03d}' for i in range(6)), 'moving', 'settled']
+        shots = {label: {'game_frame': i, 'right': 'unused'} for i, label in enumerate(labels)}
+        shots['track_002']['game_frame'] += 1
+        self.assertIn('consecutive', rh.route19_stereo(shots)[0])
+
     def test_harness_never_uses_osascript_or_screencapture(self):
         src = (ROOT / 'tools/port/replay_harness.py').read_text()
         self.assertNotIn('osascript', src)
@@ -113,6 +140,15 @@ class ReplayHarnessTests(unittest.TestCase):
             self.assertTrue(Path(info['top']).is_file())
             self.assertTrue(Path(info['bottom']).is_file())
             self.assertTrue(Path(info['both']).is_file())
+            self.assertNotIn('right', info)
+            shot_file.write_bytes(hdr + raw_px + bot_px + b'EYE2' + raw_px[::-1])
+            pair = rh.decode_shot_raw(shot_file, root, label='stereo')
+            self.assertTrue(Path(pair['right']).is_file())
+            self.assertEqual(Path(info['bottom']).read_bytes(), Path(pair['bottom']).read_bytes())
+            self.assertNotEqual(Path(pair['top']).read_bytes(), Path(pair['right']).read_bytes())
+            shot_file.write_bytes(shot_file.read_bytes()[:-1])
+            with self.assertRaises(ValueError):
+                rh.decode_shot_raw(shot_file, root)
 
     def test_preserve_replay_dir_restores_on_error_and_rejects_symlinks(self):
         with tempfile.TemporaryDirectory() as td:
@@ -177,6 +213,22 @@ class ReplayHarnessTests(unittest.TestCase):
             [{'label': 's1'}],
         )
         self.assertEqual(failures, [])
+
+    def test_field_replay_requires_visible_motion_and_rendered_views(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            frames = []
+            for i, value in enumerate((0, 60, 120)):
+                path = Path(tmp) / f'{i}.png'
+                Image.new('L', (400, 240), value).save(path)
+                frames.append({'top': str(path), 'game_frame': i})
+            assertions = {'field_motion': True, 'shadow_views': True}
+            tel = {'fatal_lines': [], 'shadow_timings': {'views': 2}}
+            self.assertFalse(rh.evaluate_assertions(assertions, '', tel, frames[1:]))
+            self.assertTrue(rh.evaluate_assertions(assertions, '', tel, frames[:2]))
+            self.assertTrue(rh.evaluate_assertions(assertions, '', tel, frames[1:2] * 2))
+            tel['shadow_timings'] = {'prepares': 2}
+            self.assertTrue(rh.evaluate_assertions(assertions, '', tel, frames[1:]))
 
     def test_scenarios_json_and_test_binary_recognition(self):
         data = rh.load_scenarios()

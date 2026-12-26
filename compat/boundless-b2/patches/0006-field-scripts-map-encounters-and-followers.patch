@@ -2017,7 +2017,7 @@ index dc2e914918..3707508d20 100644
  
  const u8 *InfinityDungeon_GetTrainerClassShares(u16 rank, u8 version) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index fca9f082f9..959cec1fac 100644
+index 0827f456bc..5b13f69ca1 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -91,6 +91,12 @@
@@ -2103,7 +2103,7 @@ index fca9f082f9..959cec1fac 100644
      if (field->messageBGSystem != NULL) {
          MessageBGPrinter_Delete(field->messageBGSystem);
      }
-@@ -1059,7 +1084,7 @@ void Field_InitActorSystem(Field *field) {
+@@ -1060,7 +1085,7 @@ void Field_InitActorSystem(Field *field) {
      field->actorSystem = actorSystem;
      FieldActorSystem_AttachField(actorSystem, field->heapId, gameData, field, field->g3DMapper, field->noGridMapper,
                                   &field->colorPostFX);
@@ -2112,7 +2112,7 @@ index fca9f082f9..959cec1fac 100644
      FieldActorSystem_LoadCachedBillboardActor(field->actorSystem);
      FieldActorSystem_LoadStaticBillboardActor(
          actorSystem,
-@@ -1365,6 +1390,19 @@ void *Field_GetGimmickWorkBlock(Field *field, u32 password) {
+@@ -1366,6 +1391,19 @@ void *Field_GetGimmickWorkBlock(Field *field, u32 password) {
  }
  
  void FieldRenderPhase1_FieldMap(Field *field) {
@@ -2132,7 +2132,7 @@ index fca9f082f9..959cec1fac 100644
      FieldFog_Flush(field->fog);
      FieldLight_Flush(field->lightSystem, FALSE);
      GFL_G3DCameraFlush(field->g3dCamera);
-@@ -1388,8 +1426,26 @@ void FieldRenderPhase2_FieldMap(Field *field) {
+@@ -1415,8 +1453,26 @@ void FieldRenderPhase2_FieldMap(Field *field) {
      NNS_G3dGlbFlushP();
      NNS_G3dGeFlushBuffer();
      FieldEffects_Draw(field->fieldEffects);

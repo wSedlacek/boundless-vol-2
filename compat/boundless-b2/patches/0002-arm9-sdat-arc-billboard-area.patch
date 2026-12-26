@@ -248,7 +248,7 @@ index d137f1d940..69663c1688 100644
  }
  
 diff --git a/src/gfl/g3d/g3d_billboard.c b/src/gfl/g3d/g3d_billboard.c
-index ccae355bf3..4aeb837fab 100644
+index 3ca03837d2..7d33b356a2 100644
 --- a/src/gfl/g3d/g3d_billboard.c
 +++ b/src/gfl/g3d/g3d_billboard.c
 @@ -1,5 +1,8 @@
@@ -260,8 +260,20 @@ index ccae355bf3..4aeb837fab 100644
  #include "gfl/g3d/g3d_billboard.h"
  #include "gfl/g3d/g3d_system.h"
  #include "gfl/heap/heap.h"
-@@ -516,8 +519,12 @@ void BillboardActorScene_Draw(BillboardActorScene *scene, G3DCamera *camera, G3D
-         G3_TexPlttBase(mat->plttAddr, mat->texFormat);
+@@ -515,11 +518,28 @@ void BillboardActorScene_Draw(BillboardActorScene *scene, G3DCamera *camera, G3D
+         }
+         G3_TexImageParam(mat->texFormat, GX_TEXGEN_TEXCOORD, mat->texSizeS, mat->texSizeT, GX_TEXREPEAT_NONE,
+                          GX_TEXFLIP_NONE, GX_TEXPLTTCOLOR0_TRNS, mat->texAddr);
+-        G3_TexPlttBase(mat->plttAddr, mat->texFormat);
++        /* Carry the field slot above the native palette address. Batch
++         * construction removes it before any texture lookup. */
++        u32 owner = 0;
++        if (scene->shadowRole == BILLBOARD_FIELD_ACTORS) {
++            owner = i + 1;
++        } else if (scene->shadowRole == actor->material + 1 && actor->type == BILLBOARD_ACTOR_TYPE_FACE_CAMERA_Y_FLAT) {
++            owner = actor->shadowOwner;
++        }
++        G3_TexPlttBase(mat->plttAddr | (owner << (20 - (mat->texFormat == GX_TEXFMT_PLTT4))), mat->texFormat);
          G3_MaterialColorDiffAmb(setup->diffuse, setup->ambient, TRUE);
          G3_MaterialColorSpecEmi(setup->specular, setup->emission, FALSE);
 -        G3_PolygonAttr(actor->lights, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, setup->basePolygonId + actor->polygonId,
@@ -269,6 +281,11 @@ index ccae355bf3..4aeb837fab 100644
 +        {
 +            u16 zoneId = (g_GameSystem != NULL) ? PlayerState_GetZoneID(GSYS_GetPlayerState(g_GameSystem)) : 0;
 +            int misc = bb2_should_suppress_billboard_fog(zoneId) ? 0 : GX_POLYGON_ATTR_MISC_FOG;
++            if (scene->shadowRole == BILLBOARD_FIELD_ACTORS) {
++                misc |= NITRO_GX3D_ATTR_ACTOR;
++            } else if (scene->shadowRole == actor->material + 1 && actor->type == BILLBOARD_ACTOR_TYPE_FACE_CAMERA_Y_FLAT) {
++                misc |= NITRO_GX3D_ATTR_CONTACT;
++            }
 +            G3_PolygonAttr(actor->lights, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, setup->basePolygonId + actor->polygonId,
 +                           actor->alpha, misc);
 +        }

@@ -32,7 +32,7 @@ GEN_SRC = ROOT / "tools" / "port" / "gen_texcache.c"
 
 
 
-def _builder_key() -> str:
+def builder_key() -> str:
     h = hashlib.sha256()
     for p in (
         GEN_SRC,
@@ -47,7 +47,7 @@ def _builder_key() -> str:
 
 
 def ensure_gen_texcache() -> Path:
-    key = _builder_key()
+    key = builder_key()
     bin_name = f"gen_texcache-{key}"
     for host_dir in shared_dirs(HOST_DIR, "build/host"):
         candidate = host_dir / bin_name

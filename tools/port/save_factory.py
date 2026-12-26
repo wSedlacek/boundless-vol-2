@@ -758,6 +758,17 @@ def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
             raise ValueError("Both tile_x and tile_z are required when setting tile coordinates")
         tile_xz = (_coordinate_fx32(cond["tile_x"]), _coordinate_fx32(cond["tile_z"]))
 
+    rail = cond.get("rail_position")
+    if rail is not None:
+        if tile_xz is not None or zone_gimmick is None:
+            raise ValueError("A rail position requires a zone and cannot be combined with a tile")
+        try:
+            rail_bytes = struct.pack("<HBBhH", *rail)
+        except (TypeError, struct.error) as exc:
+            raise ValueError("Expected rail component, line flag, direction, side, front") from exc
+        if rail[1] > 1:
+            raise ValueError("Rail line flag must be zero or one")
+
     weather = cond.get("field_weather")
     if weather is not None and (type(weather) is not int or not 0 <= weather < 15):
         raise ValueError("Field weather must be a weather ID from 0 to 14")
@@ -789,6 +800,12 @@ def apply_conditions(raw_save: bytes, conditions: dict) -> tuple[bytes, dict]:
                 buf[loc_off + 16 : loc_off + 28] = bytes(12)
                 if record_notes:
                     notes.append(f"tile=({tile_xz[0]/65536:.2f}, {tile_xz[1]/65536:.2f})")
+            if rail is not None:
+                # SaveLocation keeps a rail position alongside the grid coordinates.
+                buf[loc_off + 4 : loc_off + 16] = bytes(12)
+                struct.pack_into("<8shBB", buf, loc_off + 16, rail_bytes, 0, 1, 0)
+                if record_notes:
+                    notes.append(f"rail_position={rail}")
             modified_blocks.add(BLK_PLAYER)
 
         if weather is not None:

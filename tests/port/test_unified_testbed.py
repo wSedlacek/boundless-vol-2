@@ -48,7 +48,12 @@ class UnifiedTestbedTests(unittest.TestCase):
                 if plat == "3ds":
                     script, shots, _ = replay_harness.compile_script_and_shots(resolved["steps"])
                     self.assertTrue(script.strip(), f"{name} compiled empty 3DS script")
-                    self.assertTrue(shots.strip(), f"{name} compiled empty 3DS shots")
+                    if "max_field_p95_ms" in resolved.get("assert", {}):
+                        self.assertTrue(resolved["otel_verbose"])
+                        self.assertIn({"shot_done": False}, resolved["steps"])
+                        self.assertFalse(shots.strip(), f"{name} capture would interfere with pacing")
+                    else:
+                        self.assertTrue(shots.strip(), f"{name} compiled empty 3DS shots")
 
         # Dual-platform parity scenarios and legacy aliases resolve cleanly.
         parity_names = testbed.select_scenarios(scenarios, tag="parity", platform="both")

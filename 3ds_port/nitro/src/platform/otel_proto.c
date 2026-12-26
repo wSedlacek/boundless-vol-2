@@ -1092,6 +1092,7 @@ size_t NitroOtel_EncodeBinMetrics(uint8_t *out, size_t cap, const NitroOtelMetri
         ((p->hasOutlines ? 1u : 0u) << 2) |
         ((p->hasMemory ? 1u : 0u) << 3) |
         ((p->mixedSpeed ? 1u : 0u) << 4));
+    if (snap->shadow.prepares || snap->shadow.maps || snap->shadow.views) pFlags |= 1u << 5;
     if (oc->hasGame) ctxMask |= 1u;
     if (oc->hasRuntime) ctxMask |= 2u;
     if (exemplar_valid(&snap->gameEx)) exMask |= 1u << 0;
@@ -1331,5 +1332,12 @@ size_t NitroOtel_EncodeBinMetrics(uint8_t *out, size_t cap, const NitroOtelMetri
     bo_u64(&b, snap->otelRecordsDropped);
     bo_f64(&b, snap->otelSdFlushMsTotal);
 
+    /* Optional tail keeps the fixed B2OT metrics layout intact. */
+    if (pFlags & (1u << 5)) {
+        bo_u32(&b, snap->shadow.prepares);
+        bo_u32(&b, snap->shadow.maps);
+        bo_u32(&b, snap->shadow.views);
+        for (int i = 0; i < NITRO_SHADOW_STAGE_COUNT; i++) bo_f64(&b, snap->shadow.ms[i]);
+    }
     return bo_finish(&b, NITRO_OTEL_BIN_METRICS, NITRO_OTEL_BIN_VERSION);
 }

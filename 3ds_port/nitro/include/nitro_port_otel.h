@@ -487,12 +487,26 @@ typedef struct NitroOtelExemplar {
     uint8_t spanId[8];
 } NitroOtelExemplar;
 
+/* CPU submission times. One preparation may feed several views and one map. */
+typedef enum NitroOtelShadowStage {
+    NITRO_SHADOW_SETUP, NITRO_SHADOW_BATCHES, NITRO_SHADOW_ROLES,
+    NITRO_SHADOW_REACH, NITRO_SHADOW_CLASSIFY, NITRO_SHADOW_DECALS,
+    NITRO_SHADOW_MAP, NITRO_SHADOW_OPAQUE, NITRO_SHADOW_CARDS,
+    NITRO_SHADOW_WORLD, NITRO_SHADOW_STAGE_COUNT
+} NitroOtelShadowStage;
+
+typedef struct NitroOtelShadowWindow {
+    double ms[NITRO_SHADOW_STAGE_COUNT];
+    uint32_t prepares, maps, views;
+} NitroOtelShadowWindow;
+
 typedef struct NitroOtelMetricsSnapshot {
     uint32_t seq;
     uint64_t startTimeUnixNano;
     uint64_t windowStartTimeUnixNano;
     uint64_t timeUnixNano;
     NitroOtelPerfWindow perf;
+    NitroOtelShadowWindow shadow;
     NitroOtelContext context;
 
     /* OTLP Exemplars linking metric dataPoints to active/anomaly traces (traceId + spanId) */
@@ -657,6 +671,7 @@ void NitroPort_OtelScopePush(const uint8_t traceId[16], const uint8_t spanId[8])
 void NitroPort_OtelScopePop(void);
 
 /* ---- Structured OTel Metrics ---- */
+void NitroPort_OtelRecordShadow(NitroOtelShadowStage first, const uint64_t *marks);
 void NitroPort_OtelRecordPerfWindow(const NitroOtelPerfWindow *window);
 void NitroPort_OtelCounterAdd(const char *counterName, uint64_t delta);
 void NitroPort_OtelRecordStreamRefill(int streamId, uint32_t bytes, uint32_t fillMs,
