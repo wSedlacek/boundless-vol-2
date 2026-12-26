@@ -83,6 +83,7 @@ web/dist/
 web/dist-lib/
 web/storybook-static/
 web/.vite/
+web/.guide-state.json
 web/.router/
 web/src/generated/
 web/public/maps/

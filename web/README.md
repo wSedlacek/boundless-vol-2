@@ -4,11 +4,11 @@ The guide covers Vol. I and II features and has full walkthrough editions for Vo
 
 Use [proto](https://moonrepo.dev/proto) to install the same Python, Node.js and Bun versions used by CI and Pages. Bun manages dependencies and runs the local Vite+ CLI.
 
-From the repository root, unpack the guide data before building or running tests.
+Run `make guide-data` from the repository root before using Bun directly. It verifies existing files and repairs missing or changed outputs. The web Make targets run this step automatically.
 
 ```sh
 proto install
-python3 tools/guide/export_web_data.py --unpack --web web
+make guide-data
 cd web
 bun install --frozen-lockfile
 bun run dev
