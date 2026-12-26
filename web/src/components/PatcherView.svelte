@@ -692,7 +692,11 @@
             {:else if manifestError && !manifest}
               Unavailable
             {:else if hasHostedParts}
-              Hosted Ready
+              {#if selectedRelease?.badge}
+                {selectedRelease.badge}
+              {:else}
+                Hosted Ready
+              {/if}
             {:else}
               Coming Soon
             {/if}
