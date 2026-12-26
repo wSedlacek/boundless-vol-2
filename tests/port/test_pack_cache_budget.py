@@ -102,6 +102,47 @@ class PackCacheBudgetTests(unittest.TestCase):
                           rom_sha1='e51e6dfb8678a3d19dcd2a10691b96a569ca0abb')
             subprocess.run([str(binary), str(pack)], check=True, timeout=10)
 
+    def test_warm_history_keeps_learning_after_capacity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            relative = 'port/nitro/src/port_fs.c'
+            target = root / relative
+            target.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / '3ds_port/nitro/src/port_fs.c', target)
+            apply_patch(root, ROOT / 'patches/port/0002-nitro-platform-fs-os-options.patch', include=relative)
+            source = target.read_text()
+
+            def section(start, end):
+                pos = source.index(start)
+                return source[pos:source.index(end, pos)]
+
+            driver = root / 'warm.c'
+            driver.write_text(
+                '#include <assert.h>\n#include <stdint.h>\n'
+                + section('#define WARM_BLOCK', '#define WARM_HEAP_LEFT')
+                + section('typedef struct {\n    uint32_t id, blk, len;', 'uint32_t NitroPort_PakWarmHits;')
+                + section('static int warm_find(', 'static uint32_t warm_tag(')
+                + section('static uint32_t warm_merge(', 'static int warm_by_value(')
+                + r'''
+int main(void) {
+    sWarmOn = 1;
+    for (unsigned block = 0; block < 100000; ++block) {
+        unsigned id = 1 + block % 318;
+        warm_note(id, block * WARM_BLOCK, 16, 9000000);
+        WarmKey *k = warm_candidate(id, block);
+        assert(k->id == id && k->blk == block && k->seq == block + 1);
+        warm_note(id, block * WARM_BLOCK, 16, 1000);
+        assert(k->seq == block + 1 && k->value == (WARM_LONG | 9000u));
+    }
+    assert(sWarmSeq == 100000);
+    return 0;
+}
+'''
+            )
+            exe = root / 'warm'
+            subprocess.run(['cc', '-std=c11', '-O2', str(driver), '-o', str(exe)], check=True)
+            subprocess.run([str(exe)], check=True, timeout=10)
+
     def test_res_extend_preserves_lru_cache_room_and_ff_skips_stale_flush(self):
         p0002 = (ROOT / 'patches/port/0002-nitro-platform-fs-os-options.patch').read_text()
         p0008 = (ROOT / 'patches/port/0008-resident-3ds-runtime-and-threading.patch').read_text()

@@ -87,6 +87,25 @@ uint32_t bb2_jukebox_decide_zone_bgm(uint32_t orig_bgm) {
     return (track != 0u) ? (uint32_t)track : orig_bgm;
 }
 
+#if defined(SDK_PORT_3DS)
+static void hint_wave(uint16_t next) {
+    const NNSSndArcSeqInfo *seq = next && NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(next) : NULL;
+    const NNSSndArcBankInfo *bank = seq ? NNS_SndArcGetBankInfo(seq->param.bankNo) : NULL;
+    uint32_t offset = 0, bytes = 0;
+    for (unsigned i = 0; bank && i < NNS_SND_ARC_BANK_TO_WAVEARC_NUM; ++i) {
+        if (bank->waveArcNo[i] == NNS_SND_ARC_INVALID_WAVEARC_NO) continue;
+        const NNSSndArcWaveArcInfo *wave = NNS_SndArcGetWaveArcInfo(bank->waveArcNo[i]);
+        if (!wave || NNS_SndArcGetFileAddress(wave->fileId)) continue;
+        uint32_t size = NNS_SndArcGetFileSize(wave->fileId);
+        if (size > bytes) {
+            offset = NNS_SndArcGetFileOffset(wave->fileId);
+            bytes = size;
+        }
+    }
+    NitroPort_PakHintWave(offset, bytes);
+}
+#endif
+
 bool bb2_jukebox_filter_field_request(int *cmd, uint32_t *bgm, uint16_t *fade_out) {
     uint16_t track = bb2_jukebox_get_track();
     if (cmd == NULL || bgm == NULL || fade_out == NULL) {
@@ -100,6 +119,9 @@ bool bb2_jukebox_filter_field_request(int *cmd, uint32_t *bgm, uint16_t *fade_ou
         if (track != 0u && bb2_jukebox_is_overridable_bgm(orig)) {
             *bgm = (uint32_t)track;
         }
+#if defined(SDK_PORT_3DS)
+        if (*bgm && *bgm < UINT16_MAX) hint_wave((uint16_t)*bgm);
+#endif
         return false;
     }
     if (track == 0u) {
@@ -145,20 +167,7 @@ uint32_t bb2_jukebox_step_track(uint32_t cur_idx, int dir) {
     uint32_t selected = step_track(cur_idx, dir);
 #if defined(SDK_PORT_3DS)
     uint16_t next = bb2_jukebox_track_id(step_track(selected, dir));
-    const NNSSndArcSeqInfo *seq = next && NNS_SndArcGetCurrent() ? NNS_SndArcGetSeqInfo(next) : NULL;
-    const NNSSndArcBankInfo *bank = seq ? NNS_SndArcGetBankInfo(seq->param.bankNo) : NULL;
-    uint32_t offset = 0, bytes = 0;
-    for (unsigned i = 0; bank && i < NNS_SND_ARC_BANK_TO_WAVEARC_NUM; ++i) {
-        if (bank->waveArcNo[i] == NNS_SND_ARC_INVALID_WAVEARC_NO) continue;
-        const NNSSndArcWaveArcInfo *wave = NNS_SndArcGetWaveArcInfo(bank->waveArcNo[i]);
-        if (!wave || NNS_SndArcGetFileAddress(wave->fileId)) continue;
-        uint32_t size = NNS_SndArcGetFileSize(wave->fileId);
-        if (size > bytes) {
-            offset = NNS_SndArcGetFileOffset(wave->fileId);
-            bytes = size;
-        }
-    }
-    NitroPort_PakHintWave(offset, bytes);
+    hint_wave(next);
 #endif
     return selected;
 }
