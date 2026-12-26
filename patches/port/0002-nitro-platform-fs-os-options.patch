@@ -206,7 +206,7 @@ index c640bc2809..f439920bf6 100644
  
  #endif /* NITRO_PORT_OPTIONS_H */
 diff --git a/port/nitro/include/nitro_port_speed.h b/port/nitro/include/nitro_port_speed.h
-index ef86961dbc..e8932f9e29 100644
+index ef86961dbc..1c8a13cb00 100644
 --- a/port/nitro/include/nitro_port_speed.h
 +++ b/port/nitro/include/nitro_port_speed.h
 @@ -55,12 +55,11 @@ int NitroPort_SpeedComposeEvery(void);
@@ -222,7 +222,7 @@ index ef86961dbc..e8932f9e29 100644
 + * A second late report 8..31 shown halts after the first switches to
 + * every third V-blank. Closer reports may describe one map load. Retry
 + * every other V-blank after a clean 32-halt window within 1.85 V-blanks
-+ * per frame and a 90-halt cooldown. Failed trials double the cooldown
++ * per frame. Failed trials double the initial 32-halt cooldown
 + * up to 360 shown halts. */
  void NitroPort_SpeedNote(int late, unsigned spanMicros);
  
@@ -5756,7 +5756,7 @@ index f028c009aa..f7f3f727db 100644
                  stereo[2u * (at + i)] = saturate(outputL);
                  stereo[2u * (at + i) + 1u] = saturate(outputR);
 diff --git a/port/nitro/src/port_speed.c b/port/nitro/src/port_speed.c
-index 88ce330bb6..7183c3379a 100644
+index 88ce330bb6..677ed2f84b 100644
 --- a/port/nitro/src/port_speed.c
 +++ b/port/nitro/src/port_speed.c
 @@ -12,19 +12,19 @@
@@ -5784,7 +5784,7 @@ index 88ce330bb6..7183c3379a 100644
  #define WINDOW 32            /* (halts shown: about half a second) */
 -#define WAIT_LEAST 240       /* (4 seconds) */
 -#define WAIT_MOST 1920       /* (32 seconds) */
-+#define WAIT_LEAST 90        /* (1.5 seconds) */
++#define WAIT_LEAST WINDOW    /* Retry after one clean window. Failed trials still back off. */
 +#define WAIT_MOST 360        /* (6 seconds) */
  #define TRIAL 96             /* (a second and a half) */
  /* Halts without a new frame of the game's: a loop of its own (it waits for

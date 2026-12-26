@@ -260,10 +260,10 @@ int main(void) {
         {-3,-1,0,4}, {3,-1,0,4}, {-3,-1,0,5},
         {3,-1,0,4}, {3,-1,0,5}, {-3,-1,0,5}
     };
-    for (int hour = 0; hour < 24; ++hour) {
+    for (int size = 256; size <= 512; size *= 2) for (int hour = 0; hour < 24; ++hour) {
         NitroPort_ShadowSunAt(hour, 0, &sun, &strength);
         assert(NitroPort_ShadowSetup(ground[0], sizeof(ground[0]), 6, projection,
-                                     256, 192, &sun, 512, &setup));
+                                     256, 192, &sun, size, &setup));
         float crown[2][4];
         assert(NitroPort_ShadowCanopy(&setup, crown));
         for (int r = 0; r < 2; r++) {
@@ -275,7 +275,7 @@ int main(void) {
             for (int axis = 0; axis <= 2; axis += 2) {
                 float delta = setup.receiver[0][axis] * setup.depthStep[0]
                             + setup.receiver[1][axis] * setup.depthStep[1];
-                assert(fabsf(delta * 512 - setup.receiver[3][axis]) < 1e-5f);
+                assert(fabsf(delta * size - setup.receiver[3][axis]) < 1e-5f);
             }
             float overhead[][4] = {{-1,1,0,4}, {1,1,0,4}, {-1,1,0,5}};
             NitroPort_ShadowReach(overhead[0], sizeof(overhead[0]), 3, &setup);

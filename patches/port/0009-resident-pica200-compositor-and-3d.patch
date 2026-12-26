@@ -12332,7 +12332,7 @@ index 7bf3559281..8ddae57d28 100644
 +
  #endif
 diff --git a/port/game/resident/port_gx3d_pica.c b/port/game/resident/port_gx3d_pica.c
-index 580e440320..437a7f8844 100644
+index 580e440320..39a02dad98 100644
 --- a/port/game/resident/port_gx3d_pica.c
 +++ b/port/game/resident/port_gx3d_pica.c
 @@ -28,6 +28,7 @@
@@ -12753,12 +12753,14 @@ index 580e440320..437a7f8844 100644
  /* Sun shadows (remaster.txt: shadows on; port_shadow.c). Each scene with a
   * ground: the opaque polygons drawn from the sun into a shadow map (the
   * PICA's shadow mode: each texel keeps the nearest distance), then the
-@@ -303,16 +593,137 @@ static float sViewStereo,sViewConvergence=1.0f;
+@@ -302,17 +592,138 @@ static float sViewStereo,sViewConvergence=1.0f;
+  * way (the map looked up by the PICA's shadow texture, 2x2 filtered: soft
   * edges a texel wide). The DS's texture goes on unit 1 meanwhile (only
   * unit 0 takes a shadow map). */
- #define SHADOW_SIZE 512u
-+#define SHADOW_SIZE_FALLBACK 256u
-+static unsigned sShadowSize=SHADOW_SIZE;
+-#define SHADOW_SIZE 512u
++/* Keep the same PCF footprint at every speed. The shadow pass clears
++ * and redraws this target on each moving view, including midpoints. */
++#define SHADOW_SIZE 256u
 +#define SHADOW_BATCH_CAST      1u
 +#define SHADOW_BATCH_RECV      2u
 +#define SHADOW_BATCH_CARD_RECV 4u
@@ -13730,28 +13732,7 @@ index 580e440320..437a7f8844 100644
 + * an axis that any batch tiles/wraps outside [0, 1], and require one edge to
 + * be 100% transparent while the opposite edge is substantially opaque. */
 +static void update_seam_clamp(TexEntry *e,const uint32_t *lin,unsigned width,unsigned height,unsigned stride)
- {
--    uint32_t *lin,*out;
--    if(e->xbrz!=XBRZ_NONE){
--        /* (filter3d xbrz) each texel 2x2 for now; the xBRZ later
--         * (xbrz_work), once the texture has kept still for a second if
--         * it was changed just before (an animation, a fade) */
--        u64 now=svcGetSystemTick();
--        size_t n=(size_t)width*height;
--        out=scratch(&sTexTiled,&sTexTiledWords,n*4u);
--        lin=scratch(&sTexLinear,&sTexLinearWords,n);
--        if(!lin||!out)return 0;
--        NitroPort_Gx3dDecodeTextureTiled(&sBanks,e->param,e->palette,out);
--        NitroPort_Gx3dUntileRGBA8(out,width,height,lin);
--        e->holes=any_holes(lin,n);
--        NitroPort_Gx3dFilterTexelsTiled(lin,width,height,2u,out);
--        if(e->packed)NitroPort_Gx3dPackRGBA5551(out,(uint16_t*)e->tex.data,n*4u);
--        else memcpy(e->tex.data,out,n*16u);
--        e->xbrzAfter=e->conversions && now-e->convertedAt<SYSCLOCK_ARM11 ? now+SYSCLOCK_ARM11 : now;
--        e->convertedAt=now;
--        e->xbrz=XBRZ_WAITING;
--        e->conversions=++sConversionSeq;
--        return 1;
++{
 +    int cs=0,ct=0;
 +    if(e->filtered && e->holes && width>=2u && height>=2u){
 +        if(!e->tilesS && (e->param&(1u<<16)) && !(e->param&(1u<<18))){
@@ -13771,16 +13752,7 @@ index 580e440320..437a7f8844 100644
 +            }
 +            if((op0==0u && op1*4u>=width) || (op1==0u && op0*4u>=width))ct=1;
 +        }
-     }
--    if(e->packed){
--        /* (decoded as RGBA8, then each texel's 16 bits: exact for these
--         * formats; half what the GPU reads in each of a frame's passes) */
--        out=scratch(&sTexTiled,&sTexTiledWords,(size_t)width*height);
--        if(!out)return 0;
--        NitroPort_Gx3dDecodeTextureTiled(&sBanks,e->param,e->palette,out);
--        e->holes=any_holes(out,(size_t)width*height);
--        NitroPort_Gx3dPackRGBA5551(out,(uint16_t*)e->tex.data,(size_t)width*height);
--        return 1;
++    }
 +    e->clampS=cs;
 +    e->clampT=ct;
 +    C3D_TexSetWrap(&e->tex,
@@ -13878,16 +13850,20 @@ index 580e440320..437a7f8844 100644
 +}
 +
 +static int convert_texture(TexEntry *e,unsigned width,unsigned height,void *dst)
-+{
-+    uint32_t *lin,*out;
-+    if(e->xbrz!=XBRZ_NONE){
+ {
+     uint32_t *lin,*out;
+     if(e->xbrz!=XBRZ_NONE){
+-        /* (filter3d xbrz) each texel 2x2 for now; the xBRZ later
+-         * (xbrz_work), once the texture has kept still for a second if
+-         * it was changed just before (an animation, a fade) */
 +        /* (filter3d xbrz) For small animated sprites (<= 64x64, e.g. overworld
 +         * characters and small props), run 2x xBRZ immediately so every
 +         * animation frame is crisp HD on frame 1 (cached by content hash in VRAM).
 +         * Larger textures (128x64, 128x128, 256x256) use the non-blocking
 +         * 2 ms/frame incremental worker so map/battle transitions never stall. */
-+        u64 now=svcGetSystemTick();
-+        size_t n=(size_t)width*height;
+         u64 now=svcGetSystemTick();
+         size_t n=(size_t)width*height;
+-        out=scratch(&sTexTiled,&sTexTiledWords,n*4u);
 +        if(sInstantXbrzFrame!=sFrame){sInstantXbrzFrame=sFrame;sInstantXbrzCount=0;}
 +        /* Fast 1-pass placeholder path for packed RGBA5551 XBRZ_WAITING textures
 +         * (opaque textures decode straight into 1x tiled RGBA5551 and double
@@ -13920,11 +13896,14 @@ index 580e440320..437a7f8844 100644
 +            }
 +        }
 +        out=scratch(&sTexTiled,&sTexTiledWords,e->packed?n:n*4u);
-+        lin=scratch(&sTexLinear,&sTexLinearWords,n);
-+        if(!lin||!out)return 0;
-+        NitroPort_Gx3dDecodeTextureTiled(&sBanks,e->param,e->palette,out);
-+        NitroPort_Gx3dUntileRGBA8(out,width,height,lin);
-+        e->holes=any_holes(lin,n);
+         lin=scratch(&sTexLinear,&sTexLinearWords,n);
+         if(!lin||!out)return 0;
+         NitroPort_Gx3dDecodeTextureTiled(&sBanks,e->param,e->palette,out);
+         NitroPort_Gx3dUntileRGBA8(out,width,height,lin);
+         e->holes=any_holes(lin,n);
+-        NitroPort_Gx3dFilterTexelsTiled(lin,width,height,2u,out);
+-        if(e->packed)NitroPort_Gx3dPackRGBA5551(out,(uint16_t*)e->tex.data,n*4u);
+-        else memcpy(e->tex.data,out,n*16u);
 +        e->aaCutout=e->filtered?is_aa_cutout(e->param,lin,n):0;
 +        update_seam_clamp(e,lin,width,height,width);
 +        /* Limit synchronous xBRZ to tiny <=32x32 sprites when no incremental
@@ -13966,12 +13945,22 @@ index 580e440320..437a7f8844 100644
 +        }
 +        if(e->packed)NitroPort_Gx3dFilterTexelsTiled5551(lin,width,height,2u,(uint16_t*)dst);
 +        else NitroPort_Gx3dFilterTexelsTiled(lin,width,height,2u,(uint32_t*)dst);
-+        e->xbrzAfter=e->conversions && now-e->convertedAt<SYSCLOCK_ARM11 ? now+SYSCLOCK_ARM11 : now;
-+        e->convertedAt=now;
+         e->xbrzAfter=e->conversions && now-e->convertedAt<SYSCLOCK_ARM11 ? now+SYSCLOCK_ARM11 : now;
+         e->convertedAt=now;
+-        e->xbrz=XBRZ_WAITING;
 +        set_tex_xbrz(e,XBRZ_WAITING);
-+        e->conversions=++sConversionSeq;
-+        return 1;
-+    }
+         e->conversions=++sConversionSeq;
+         return 1;
+     }
+-    if(e->packed){
+-        /* (decoded as RGBA8, then each texel's 16 bits: exact for these
+-         * formats; half what the GPU reads in each of a frame's passes) */
+-        out=scratch(&sTexTiled,&sTexTiledWords,(size_t)width*height);
+-        if(!out)return 0;
+-        NitroPort_Gx3dDecodeTextureTiled(&sBanks,e->param,e->palette,out);
+-        e->holes=any_holes(out,(size_t)width*height);
+-        NitroPort_Gx3dPackRGBA5551(out,(uint16_t*)e->tex.data,(size_t)width*height);
+-        return 1;
 +    if(e->packed && e->scale==1u){
 +        if(e->filtered && width==1024u && height==16u &&
 +           NitroPort_Gx3dTexFormat(e->param)==3u && (e->param&(1u<<29))){
@@ -14092,9 +14081,12 @@ index 580e440320..437a7f8844 100644
      return 1;
  }
  
- /* The finished xBRZ into the texture, in its format; see-through texels
-  * coloured as an opaque one beside them (for xbrz smooth's filter: no dark
-  * fringes). */
+-/* The finished xBRZ into the texture, in its format; see-through texels
+- * coloured as an opaque one beside them (for xbrz smooth's filter: no dark
+- * fringes). */
++/* The finished xBRZ into the texture, in its format; see-through texels
++ * coloured as an opaque one beside them (for xbrz smooth's filter: no dark
++ * fringes). */
 +/* Dilate opaque RGB into adjacent transparent texels and Morton-tile rows
 + * [y0, y1) of a 2x upscaled texture so 512x512 battle sheets finish cleanly
 + * inside XBRZ_BUDGET instead of stalling 45 ms in a single frame. */
@@ -14321,12 +14313,12 @@ index 580e440320..437a7f8844 100644
 +/* Even with an idle GPU, the command list under construction can
 + * already reference the old pixels. Only completed frames are safe. */
 +static int texture_reusable(uint32_t lastFrame)
-+{
+ {
 +    return sFramesOwn ? (int32_t)(lastFrame-sSafeFrame)<=0 : lastFrame!=sFrame;
 +}
 +
 +static C3D_Tex *get_texture(const NitroGx3dGpuVertex *verts,const NitroGx3dBatch *batch)
- {
++{
 +    uint32_t param=batch->texture_param,palette=batch->palette_base;
      TexEntry *e=NULL,*free_slot=NULL;
      unsigned width=NitroPort_Gx3dTexWidth(param);
@@ -14598,7 +14590,21 @@ index 580e440320..437a7f8844 100644
 +            if(!free_slot){
 +                free_slot=evict_one(TEX_ANY);
 +                if(!free_slot)return NULL;
-+            }
+             }
+-            if(!evict_one())return NULL;
+-        }
+-        e->scale=scale;
+-        e->packed=packed;
+-        e->filtered=sTexMode==1 || sTexMode==2 || sTexMode==4;
+-        e->xbrz=sTexMode>=3 && scale==2u ? XBRZ_WAITING : XBRZ_NONE;
+-        if(e->filtered)C3D_TexSetFilter(&e->tex,GPU_LINEAR,GPU_LINEAR);
+-        else C3D_TexSetFilter(&e->tex,GPU_NEAREST,GPU_NEAREST);
+-        C3D_TexSetWrap(&e->tex,wrap_mode(param,16,18),wrap_mode(param,17,19));
+-        e->used=1;
+-        e->param=param;
+-        e->palette=palette;
+-        e->bytes=bytes*scale*scale;
+-        sTextureBytes+=e->bytes;
 +            e=free_slot;
 +            memset(e,0,sizeof(*e));
 +            e->bucket=-1;
@@ -14675,21 +14681,7 @@ index 580e440320..437a7f8844 100644
 +            if(c!=e && c->param==param && c->palette==palette){
 +                c->checkedFrame=0u;
 +                c->texVramGen=0u;
-             }
--            if(!evict_one())return NULL;
--        }
--        e->scale=scale;
--        e->packed=packed;
--        e->filtered=sTexMode==1 || sTexMode==2 || sTexMode==4;
--        e->xbrz=sTexMode>=3 && scale==2u ? XBRZ_WAITING : XBRZ_NONE;
--        if(e->filtered)C3D_TexSetFilter(&e->tex,GPU_LINEAR,GPU_LINEAR);
--        else C3D_TexSetFilter(&e->tex,GPU_NEAREST,GPU_NEAREST);
--        C3D_TexSetWrap(&e->tex,wrap_mode(param,16,18),wrap_mode(param,17,19));
--        e->used=1;
--        e->param=param;
--        e->palette=palette;
--        e->bytes=bytes*scale*scale;
--        sTextureBytes+=e->bytes;
++            }
 +        }
      }
 +    batch_uv_tiling(verts,batch,&tilesS,&tilesT);
@@ -15345,97 +15337,19 @@ index 580e440320..437a7f8844 100644
      wbuffer=(scene->swap_param&2u)!=0;
      for(j=0;j<12;j++)best[j]=~0ull;
      for(run=0;run<3;run++){
-@@ -1645,92 +3518,560 @@ void NitroPort_PicaProfilePrepare(const NitroGx3dScene *scene)
+@@ -1645,6 +3518,199 @@ void NitroPort_PicaProfilePrepare(const NitroGx3dScene *scene)
                    best[0]*ms,best[1]*ms,best[2]*ms,best[3]*ms,best[4]*ms,best[5]*ms,
                    best[8]*ms,best[9]*ms,scene_fogged()?"fog on: worked out":"no fog: not worked out",
                    best[10]*ms,best[6]*ms,best[7]*ms,best[11]*ms);
 +    free(heapCopy);
 +    linearFree(linearCopy);
- }
- 
--int NitroPort_PicaPrepareScene(const NitroGx3dScene *scene,unsigned *dropped)
++}
++
 +/* Water is a translucent, repeating sheet over an opaque bed. Intersect
 + * the eye ray with that sheet so the shoreline and the shadow agree. */
 +static float water_scale(const NitroGx3dGpuVertex *v,const NitroGx3dBatch *bed,
 +                         const NitroGx3dBatch *layers,size_t count,NitroShadowSetup *sky)
- {
--    u64 t0=svcGetSystemTick(),tb,td;
--    unsigned lost=0;
--    u32 clear;
--    int slot;
--    if(dropped)*dropped=scene ? scene->dropped : 0;
--    if(!sProgramReady||!scene)return -1;
--    scene_registers(scene);
--    slot=sBuffer;
--    sBuffer^=1;
--    tb=svcGetSystemTick();
--    sPreparedCount=NitroPort_Gx3dBuildBatchesDepths(scene,sVertices[slot],
--                                                    NITRO_GX3D_PICA_MAX_VERTICES,
--                                                    sBatches,MAX_BATCHES,&sPreparedBatches,&lost,
--                                                    sVertexDepth);
--    if(dropped)*dropped+=lost;
--    td=svcGetSystemTick();
--    normalize_depth(sVertices[slot],sPreparedCount,scene->swap_param,scene->screen_height,1);
--    sPrepTicks[0]=td-tb;
--    sPrepTicks[1]=svcGetSystemTick()-td;
--    td=svcGetSystemTick();
--    if(sPreparedCount){
--        GSPGPU_FlushDataCache(sVertices[slot],
--                        (u32)(sPreparedCount*sizeof(NitroGx3dGpuVertex)));
--    }
--    sPrepTicks[2]=svcGetSystemTick()-td;
--    sPrepTriangles=(unsigned)(sPreparedCount/3u);
--    sPrepBatches=(unsigned)sPreparedBatches;
--    sPrepared=slot;
--    sPreparedSerial++;   /* (the outline passes' lists are for another) */
--    sPreparedSwap=scene->swap_param;
--    sXbrzWorked=0;
--    /* sun shadows: if the scene has a ground (a camera's perspective) */
--    sShadowDrawn=0;
--    sShadowReady=look_now() && sShadowMode && sPreparedCount &&
--                 NitroPort_ShadowSetup(sVertices[slot][0].position,sizeof(NitroGx3dGpuVertex),sPreparedCount,
--                                       scene->projection,scene->screen_width,scene->screen_height,&sSun,SHADOW_SIZE,&sShadow);
--    sShadowOnlyBatches=0;
--    if(sShadowReady){
--        /* what only casts (outside the view, or facing away), after the
--         * scene's vertices */
--        NitroGx3dGpuVertex *extra=sVertices[slot]+sPreparedCount;
--        size_t n=NitroPort_Gx3dBuildShadowBatches(scene,sPreparedCount,extra,sShadowRoom,
--                                                  sBatches+MAX_BATCHES,SHADOW_BATCHES,&sShadowOnlyBatches);
--        size_t cards=0,b;
--        /* what casts and what receives (the vertex programs read it) */
--        NitroPort_ShadowRoles(sVertices[slot][0].position,&sVertices[slot][0].color[3],
--                              sizeof(NitroGx3dGpuVertex),sPreparedCount+n,&sShadow);
--        /* characters' and trees' cards: their copies turned to the sun */
--        if(sShadowRoom>n){
--            n+=NitroPort_ShadowCards(sVertices[slot],sBatches,sPreparedBatches,sPreparedCount+n,extra+n,
--                                     sShadowRoom-n,sBatches+MAX_BATCHES+sShadowOnlyBatches,
--                                     SHADOW_BATCHES-sShadowOnlyBatches,&cards,&sShadow);
--            sShadowOnlyBatches+=cards;
--        }
--        NitroPort_ShadowReach(extra[0].position,sizeof(NitroGx3dGpuVertex),n,&sShadow);
--        GSPGPU_FlushDataCache(sVertices[slot],(u32)((sPreparedCount+n)*sizeof(NitroGx3dGpuVertex)));
--        if(!shadow_finite()){
--            /* (a NaN or an infinity in a uniform can hang the GPU: 3dbrew) */
--            static int told;
--            if(!told){told=1;NitroPort_Log("[gx3d] a sun shadow matrix isn't finite: no shadows on this scene");}
--            sShadowReady=0;
--            sShadowOnlyBatches=0;
--        }
--        /* the game's own painted shadows (left out in the draw) */
--        NitroPort_Gx3dMapTextureBanks(&sBanks);
--        for(b=0;b<sPreparedBatches;b++){
--            const NitroGx3dBatch *batch=&sBatches[b];
--            uint32_t param=batch->texture_param;
--            unsigned fmt=NitroPort_Gx3dTexFormat(param);
--            size_t texels=fmt?(size_t)NitroPort_Gx3dTexWidth(param)*NitroPort_Gx3dTexHeight(param):0;
--            sDecal[b]=0;
--            if(!batch->translucent||!batch->count||texels>4096u)continue;
--            if(fmt)NitroPort_Gx3dDecodeTexture(&sBanks,param,batch->palette_base,sDecalTexels);
--            sDecal[b]=(uint8_t)NitroPort_ShadowDecal(sVertices[slot][batch->first].position,
--                                                     sizeof(NitroGx3dGpuVertex),(batch->polygon_attr>>16)&31u,
--                                                     fmt==1u||fmt==6u,fmt?sDecalTexels:NULL,texels,
--                                                     0x7FFF,&sShadow);
++{
 +    unsigned p=bed->texture_param;
 +    if(!(sky->groundEps>0 && sky->groundH<0) || NitroPort_Gx3dTexFormat(p)!=3 ||
 +       (p&(3u<<16))!=(3u<<16) || (p&(1u<<29)) || !bed->count)return 1;
@@ -15478,11 +15392,8 @@ index 580e440320..437a7f8844 100644
 +                sky->groundH=bank;
 +            }
 +            if(height[1]<=sky->groundH && height[0]<sky->groundH-16.0f)return height[1]/height[0];
-         }
-     }
--    setup_fog();
--    /* CLEAR_COLOR: the rear plane's colour and alpha, as the game has them
--     * at this scene (fogged, if it is). */
++        }
++    }
 +    return 1;
 +}
 +
@@ -15535,7 +15446,7 @@ index 580e440320..437a7f8844 100644
 +    } last;
 +    int bounded=count<=sizeof(last.xyw)/sizeof(last.xyw[0]);
 +    if(bounded && count && count==last.count && scene->screen_width==last.width &&
-+       scene->screen_height==last.height && sShadowSize==last.size &&
++       scene->screen_height==last.height && SHADOW_SIZE==last.size &&
 +       sSun.elevation==last.sun.elevation && sSun.azimuth==last.sun.azimuth &&
 +       !memcmp(last.projection,scene->projection,sizeof(last.projection))){
 +        size_t i;
@@ -15546,12 +15457,12 @@ index 580e440320..437a7f8844 100644
 +        if(i==count){sShadow=last.fit;return 1;}
 +    }
 +    if(!NitroPort_ShadowSetup(v[0].position,sizeof(*v),count,scene->projection,
-+                             scene->screen_width,scene->screen_height,&sSun,sShadowSize,&sShadow))return 0;
++                             scene->screen_width,scene->screen_height,&sSun,SHADOW_SIZE,&sShadow))return 0;
 +    if(bounded){
 +        last.count=count;
 +        last.width=scene->screen_width;
 +        last.height=scene->screen_height;
-+        last.size=sShadowSize;
++        last.size=SHADOW_SIZE;
 +        last.sun=sSun;
 +        last.fit=sShadow;
 +        memcpy(last.projection,scene->projection,sizeof(last.projection));
@@ -15623,20 +15534,20 @@ index 580e440320..437a7f8844 100644
 +static unsigned field_slot(unsigned attr)
 +{
 +    return (attr&15u)|((attr>>2)&240u);
-+}
-+
-+int NitroPort_PicaPrepareScene(const NitroGx3dScene *scene,unsigned *dropped)
-+{
-+    u64 t0=svcGetSystemTick(),tb,td;
-+    unsigned lost=0;
-+    u32 clear;
-+    int slot;
-+    if(dropped)*dropped=scene ? scene->dropped : 0;
-+    if(!sProgramReady||!scene)return -1;
-+    scene_registers(scene);
-+    slot=sBuffer;
-+    sBuffer^=1;
-+    tb=svcGetSystemTick();
+ }
+ 
+ int NitroPort_PicaPrepareScene(const NitroGx3dScene *scene,unsigned *dropped)
+@@ -1659,74 +3725,349 @@ int NitroPort_PicaPrepareScene(const NitroGx3dScene *scene,unsigned *dropped)
+     slot=sBuffer;
+     sBuffer^=1;
+     tb=svcGetSystemTick();
+-    sPreparedCount=NitroPort_Gx3dBuildBatchesDepths(scene,sVertices[slot],
+-                                                    NITRO_GX3D_PICA_MAX_VERTICES,
+-                                                    sBatches,MAX_BATCHES,&sPreparedBatches,&lost,
+-                                                    sVertexDepth);
+-    if(dropped)*dropped+=lost;
+-    td=svcGetSystemTick();
+-    normalize_depth(sVertices[slot],sPreparedCount,scene->swap_param,scene->screen_height,1);
 +    {
 +        int needCpuDepth=sEdgesActive && (sDisp3d&0x20u)!=0;
 +        if(needCpuDepth){
@@ -15715,25 +15626,75 @@ index 580e440320..437a7f8844 100644
 +            }
 +        }
 +    }
-+    sPrepTicks[0]=td-tb;
-+    sPrepTicks[1]=svcGetSystemTick()-td;
-+    sPrepTriangles=(unsigned)(sPreparedCount/3u);
-+    sPrepBatches=(unsigned)sPreparedBatches;
-+    sPrepared=slot;
-+    sPreparedSerial++;   /* (the outline passes' lists are for another) */
-+    sPreparedSwap=scene->swap_param;
-+    sXbrzWorked=0;
+     sPrepTicks[0]=td-tb;
+     sPrepTicks[1]=svcGetSystemTick()-td;
+-    td=svcGetSystemTick();
+-    if(sPreparedCount){
+-        GSPGPU_FlushDataCache(sVertices[slot],
+-                        (u32)(sPreparedCount*sizeof(NitroGx3dGpuVertex)));
+-    }
+-    sPrepTicks[2]=svcGetSystemTick()-td;
+     sPrepTriangles=(unsigned)(sPreparedCount/3u);
+     sPrepBatches=(unsigned)sPreparedBatches;
+     sPrepared=slot;
+     sPreparedSerial++;   /* (the outline passes' lists are for another) */
+     sPreparedSwap=scene->swap_param;
+     sXbrzWorked=0;
+-    /* sun shadows: if the scene has a ground (a camera's perspective) */
 +    /* sun shadows: if the scene has a ground (a camera's perspective) in the
 +     * outdoor field (skip in battles, Summary and Title). */
 +    u64 prep[NITRO_SHADOW_MAP+1];
 +    int timePrep=sShadowMode && NitroPort_OtelIsVerbose();
 +    if(timePrep)prep[0]=svcGetSystemTick();
-+    sShadowDrawn=0;
+     sShadowDrawn=0;
+-    sShadowReady=look_now() && sShadowMode && sPreparedCount &&
+-                 NitroPort_ShadowSetup(sVertices[slot][0].position,sizeof(NitroGx3dGpuVertex),sPreparedCount,
+-                                       scene->projection,scene->screen_width,scene->screen_height,&sSun,SHADOW_SIZE,&sShadow);
 +    sShadowReady=sShadowMode && sPreparedCount && NitroPort_SunShadows() && look_now() &&
 +                 !NitroPort_OverlayLoadedNamed("ov207") &&
 +                 !NitroPort_OverlayLoadedNamed("ov162") &&
 +                 fit_sun(scene,sVertices[slot],sPreparedCount);
-+    sShadowOnlyBatches=0;
+     sShadowOnlyBatches=0;
+-    if(sShadowReady){
+-        /* what only casts (outside the view, or facing away), after the
+-         * scene's vertices */
+-        NitroGx3dGpuVertex *extra=sVertices[slot]+sPreparedCount;
+-        size_t n=NitroPort_Gx3dBuildShadowBatches(scene,sPreparedCount,extra,sShadowRoom,
+-                                                  sBatches+MAX_BATCHES,SHADOW_BATCHES,&sShadowOnlyBatches);
+-        size_t cards=0,b;
+-        /* what casts and what receives (the vertex programs read it) */
+-        NitroPort_ShadowRoles(sVertices[slot][0].position,&sVertices[slot][0].color[3],
+-                              sizeof(NitroGx3dGpuVertex),sPreparedCount+n,&sShadow);
+-        /* characters' and trees' cards: their copies turned to the sun */
+-        if(sShadowRoom>n){
+-            n+=NitroPort_ShadowCards(sVertices[slot],sBatches,sPreparedBatches,sPreparedCount+n,extra+n,
+-                                     sShadowRoom-n,sBatches+MAX_BATCHES+sShadowOnlyBatches,
+-                                     SHADOW_BATCHES-sShadowOnlyBatches,&cards,&sShadow);
+-            sShadowOnlyBatches+=cards;
+-        }
+-        NitroPort_ShadowReach(extra[0].position,sizeof(NitroGx3dGpuVertex),n,&sShadow);
+-        GSPGPU_FlushDataCache(sVertices[slot],(u32)((sPreparedCount+n)*sizeof(NitroGx3dGpuVertex)));
+-        if(!shadow_finite()){
+-            /* (a NaN or an infinity in a uniform can hang the GPU: 3dbrew) */
+-            static int told;
+-            if(!told){told=1;NitroPort_Log("[gx3d] a sun shadow matrix isn't finite: no shadows on this scene");}
+-            sShadowReady=0;
+-            sShadowOnlyBatches=0;
+-        }
+-        /* the game's own painted shadows (left out in the draw) */
+-        NitroPort_Gx3dMapTextureBanks(&sBanks);
+-        for(b=0;b<sPreparedBatches;b++){
+-            const NitroGx3dBatch *batch=&sBatches[b];
+-            uint32_t param=batch->texture_param;
+-            unsigned fmt=NitroPort_Gx3dTexFormat(param);
+-            size_t texels=fmt?(size_t)NitroPort_Gx3dTexWidth(param)*NitroPort_Gx3dTexHeight(param):0;
+-            sDecal[b]=0;
+-            if(!batch->translucent||!batch->count||texels>4096u)continue;
+-            if(fmt)NitroPort_Gx3dDecodeTexture(&sBanks,param,batch->palette_base,sDecalTexels);
+-            sDecal[b]=(uint8_t)NitroPort_ShadowDecal(sVertices[slot][batch->first].position,
+-                                                     sizeof(NitroGx3dGpuVertex),(batch->polygon_attr>>16)&31u,
+-                                                     fmt==1u||fmt==6u,fmt?sDecalTexels:NULL,texels,
+-                                                     0x7FFF,&sShadow);
 +    {
 +        size_t flushCount=sPreparedCount;
 +        if(sShadowReady){
@@ -15978,15 +15939,11 @@ index 580e440320..437a7f8844 100644
 +        td=svcGetSystemTick();
 +        if(flushCount){
 +            GSPGPU_FlushDataCache(sVertices[slot],(u32)(flushCount*sizeof(NitroGx3dGpuVertex)));
-+        }
+         }
 +        sPrepTicks[2]=svcGetSystemTick()-td;
-+    }
-+    setup_fog();
-+    /* CLEAR_COLOR: the rear plane's colour and alpha, as the game has them
-+     * at this scene (fogged, if it is). */
-     clear=io32(0x350)&0xFFFFFFu;
-     sRearColor=fog_rear((uint16_t)(clear&0x7FFFu));
-     sRearAlpha=(clear>>16)&31u;
+     }
+     setup_fog();
+     /* CLEAR_COLOR: the rear plane's colour and alpha, as the game has them
 @@ -1803,24 +4144,59 @@ static void begin_pass(const PicaView *view,const PicaRect *rect)
      }else{
          NitroPort_PicaViewMatrix(&m,view->screenWidth,view->screenHeight,rect);
@@ -16167,7 +16124,7 @@ index 580e440320..437a7f8844 100644
      }
      NitroPort_PicaProfileMark("outlines, the outlines drawn");
      /* back to the screen's own depth/stencil */
-@@ -2299,19 +4689,6 @@ static void mark_edges(const PicaView *view,const NitroGx3dEdgeSetup *edges)
+@@ -2299,21 +4689,8 @@ static void mark_edges(const PicaView *view,const NitroGx3dEdgeSetup *edges)
  }
  
  /* ------------------------------------------------------------ sun shadows */
@@ -16185,8 +16142,11 @@ index 580e440320..437a7f8844 100644
 -#endif
 -
  /* (the 3D thread, between frames) The look: sun shadows, the colour
-  * grade, the sun by the clock or fixed. The shadow map (512x512, in VRAM)
+- * grade, the sun by the clock or fixed. The shadow map (512x512, in VRAM)
++ * grade, the sun by the clock or fixed. The shadow map (in VRAM)
   * is made the first time the shadows are on. */
+ void NitroPort_PicaLook(int shadows,int grade,int fixedSun,float elevation,float azimuth)
+ {
 @@ -2322,8 +4699,10 @@ void NitroPort_PicaLook(int shadows,int grade,int fixedSun,float elevation,float
      sFixedSun.azimuth=azimuth;
      sGradeMode=grade;
@@ -16198,20 +16158,8 @@ index 580e440320..437a7f8844 100644
      NitroPort_SetSunShadows(0);
      if(SUN_SHADOWS_PARKED && shadows){
          static int told;
-@@ -2335,15 +4714,21 @@ void NitroPort_PicaLook(int shadows,int grade,int fixedSun,float elevation,float
-     }
-     if(!shadows || !shadow_programs())return;
-     if(!sShadowTexReady){
--        if(!C3D_TexInitShadow(&sShadowTex,SHADOW_SIZE,SHADOW_SIZE)){
--            NitroPort_Log("[remaster] no VRAM for the sun shadows' map");
--            return;
-+        sShadowSize=SHADOW_SIZE;
-+        if(!C3D_TexInitShadow(&sShadowTex,sShadowSize,sShadowSize)){
-+            sShadowSize=SHADOW_SIZE_FALLBACK;
-+            if(!C3D_TexInitShadow(&sShadowTex,sShadowSize,sShadowSize)){
-+                NitroPort_Log("[remaster] no VRAM for the sun shadows' map");
-+                return;
-+            }
+@@ -2340,10 +4719,12 @@ void NitroPort_PicaLook(int shadows,int grade,int fixedSun,float elevation,float
+             return;
          }
          sShadowTexReady=1;
 -        C3D_TexSetFilter(&sShadowTex,GPU_NEAREST,GPU_NEAREST);
@@ -16220,11 +16168,11 @@ index 580e440320..437a7f8844 100644
          /* past its edges: lit (the farthest distance) */
          C3D_TexSetWrap(&sShadowTex,GPU_CLAMP_TO_BORDER,GPU_CLAMP_TO_BORDER);
          sShadowTex.border=0xFFFFFFFFu;
-+        NitroPort_Log("[remaster] sun shadow map ready (%ux%u VRAM, crisp 2x2 PCF)",sShadowSize,sShadowSize);
++        NitroPort_Log("[remaster] sun shadow map ready (%ux%u VRAM, 2x2 PCF)",SHADOW_SIZE,SHADOW_SIZE);
      }
      if(!sShadowTarget){
          sShadowTarget=C3D_RenderTargetCreateFromTex(&sShadowTex,GPU_TEXFACE_2D,0,-1);
-@@ -2361,23 +4746,96 @@ void NitroPort_PicaLook(int shadows,int grade,int fixedSun,float elevation,float
+@@ -2361,23 +4742,96 @@ void NitroPort_PicaLook(int shadows,int grade,int fixedSun,float elevation,float
      NitroPort_SetSunShadows(1);
  }
  
@@ -16334,7 +16282,7 @@ index 580e440320..437a7f8844 100644
  }
  
  /* The shadow map pass's colour and alpha: 0 for the shadow mode's
-@@ -2396,17 +4854,133 @@ static void set_cast_combiner(int textured)
+@@ -2396,17 +4850,133 @@ static void set_cast_combiner(int textured)
  
  /* The prepared scene's opaque polygons from the sun, into the shadow map.
   * Once a scene, before its first draw on a screen. */
@@ -16462,8 +16410,7 @@ index 580e440320..437a7f8844 100644
 +    if(sFramesOwn)NitroPort_PicaCut("before the sun shadow map");
      C3D_FrameBufClear(&sShadowTarget->frameBuf,C3D_CLEAR_COLOR,0xFFFFFFFFu,0);
      C3D_SetFrameBuf(&sShadowTarget->frameBuf);
--    C3D_SetViewport(0,0,SHADOW_SIZE,SHADOW_SIZE);
-+    C3D_SetViewport(0,0,sShadowSize,sShadowSize);
+     C3D_SetViewport(0,0,SHADOW_SIZE,SHADOW_SIZE);
 +    C3D_SetScissor(GPU_SCISSOR_DISABLE,0,0,0,0);
      C3D_BindProgram(&sCastProgram);
      for(i=0;i<4;i++){
@@ -16472,7 +16419,7 @@ index 580e440320..437a7f8844 100644
                        sShadow.caster[i][2],sShadow.caster[i][3]);
      }
      NitroPort_PicaBindVertices(sVertices[sPrepared]);
-@@ -2416,20 +4990,79 @@ static void draw_shadow_map(void)
+@@ -2416,20 +4986,79 @@ static void draw_shadow_map(void)
      C3D_DepthTest(false,GPU_ALWAYS,GPU_WRITE_COLOR);
      C3D_StencilTest(false,GPU_ALWAYS,0,0xFF,0xFF);
      C3D_AlphaBlend(GPU_BLEND_ADD,GPU_BLEND_ADD,GPU_ONE,GPU_ZERO,GPU_ONE,GPU_ZERO);
@@ -16561,7 +16508,7 @@ index 580e440320..437a7f8844 100644
  }
  
  /* Keep unit 1 valid after the receiver pass. C3D_TexBind(1, NULL)
-@@ -2453,8 +5086,7 @@ void NitroPort_PicaShadowDebug(int enabled)
+@@ -2453,8 +5082,7 @@ void NitroPort_PicaShadowDebug(int enabled)
   * these waits deliberately sacrifice overlap and are not a perf mode. */
  static void shadow_checkpoint(const char *name)
  {
@@ -16571,7 +16518,7 @@ index 580e440320..437a7f8844 100644
      if(!sShadowDebug || sFramesOwn)return;
      stage(name);
      C3D_FrameEnd(0);
-@@ -2468,12 +5100,32 @@ static int make_shadow_spare(void)
+@@ -2468,12 +5096,32 @@ static int make_shadow_spare(void)
      if(!C3D_TexInit(&sSpareTex,8,8,GPU_RGBA8))return 0;
      memset(sSpareTex.data,0xFF,8*8*4);
      GSPGPU_FlushDataCache(sSpareTex.data,8*8*4);
@@ -16604,7 +16551,7 @@ index 580e440320..437a7f8844 100644
      if(sSpareReady){
          C3D_TexDelete(&sSpareTex);
          memset(&sSpareTex,0,sizeof(sSpareTex));
-@@ -2481,34 +5133,19 @@ static void free_shadow_spare(void)
+@@ -2481,34 +5129,19 @@ static void free_shadow_spare(void)
      sSpareReady=0;
  }
  
@@ -16646,7 +16593,7 @@ index 580e440320..437a7f8844 100644
          C3D_TexEnvSrc(env,C3D_Alpha,GPU_TEXTURE1,GPU_PRIMARY_COLOR,0);
          C3D_TexEnvFunc(env,C3D_Alpha,GPU_MODULATE);
      }else{
-@@ -2517,59 +5154,145 @@ static void bind_batch_shadow(const NitroGx3dBatch *batch)
+@@ -2517,59 +5150,145 @@ static void bind_batch_shadow(const NitroGx3dBatch *batch)
      }
  }
  
@@ -16822,7 +16769,7 @@ index 580e440320..437a7f8844 100644
      shadow_checkpoint("waiting for the direct sun shadow receivers");
      /* The opaque texels, edge marking and translucent passes use the
       * scene's own program and may write stencil again. */
-@@ -2629,6 +5352,130 @@ static void draw_parts(size_t n)
+@@ -2629,6 +5348,130 @@ static void draw_parts(size_t n)
      }
  }
  
@@ -16953,7 +16900,7 @@ index 580e440320..437a7f8844 100644
  static void draw_scene(const PicaView *view);
  /* (the [hitch] lines: the frame's time drawing the 3D scene's batches, of
   * its building, and how many times it was) */
-@@ -2646,10 +5493,88 @@ void NitroPort_PicaDrawScene(const PicaView *view)
+@@ -2646,10 +5489,88 @@ void NitroPort_PicaDrawScene(const PicaView *view)
      sDrawSceneTicks+=svcGetSystemTick()-t0;
      sDrawSceneCalls++;
  }
@@ -17043,7 +16990,7 @@ index 580e440320..437a7f8844 100644
      NitroGx3dEdgeSetup edges;
      if(sPrepared<0||!view||!view->fb)return;
      part=view->part;
-@@ -2658,150 +5583,455 @@ static void draw_scene(const PicaView *view)
+@@ -2658,150 +5579,455 @@ static void draw_scene(const PicaView *view)
      depthOnly=part==PICA_DRAW_AFTER;
      if(!depthOnly && !view->again)sFrame++;   /* (once a frame) */
      band_begin(view);

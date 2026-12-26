@@ -328,7 +328,7 @@ int main(void) {
         p0008 = P0008.read_text()
         p0009 = P0009.read_text()
         # Faster 30 FPS recovery during hyper speed
-        self.assertIn('#define WAIT_LEAST 90', p0002)
+        self.assertIn('#define WAIT_LEAST WINDOW', p0002)
         self.assertIn('#define WAIT_MOST 360', p0002)
         self.assertIn('#define SPAN_3_TO_2 (FRAME_MICROS * 185u / 100u)', p0002)
         # Fast reciprocal in invw_plane + full 152-byte triangle prefetch

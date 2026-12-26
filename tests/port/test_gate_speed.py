@@ -39,7 +39,14 @@ int main(void) {
     }
     shown(1);
     assert(NitroPort_SpeedComposeEvery()==3);
-    for(int i=0;i<96;i++) shown(0);
+    /* Retry after the first clean half-second. A failed trial backs off. */
+    for(int i=0;i<32;i++) shown(0);
+    assert(NitroPort_SpeedComposeEvery()==2);
+    for(int i=0;i<9;i++) shown(1);
+    assert(NitroPort_SpeedComposeEvery()==3);
+    for(int i=0;i<32;i++) shown(0);
+    assert(NitroPort_SpeedComposeEvery()==3);
+    for(int i=0;i<32;i++) shown(0);
     assert(NitroPort_SpeedComposeEvery()==2);
     shown(1);
     for(int i=0;i<30;i++) shown(0);
