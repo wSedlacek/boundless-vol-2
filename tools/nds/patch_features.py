@@ -17,6 +17,7 @@ import struct
 # ============================================================================
 
 OST_HTML_PATH = 'patches/nds/upstream/bb2-ost-patch/index.html'
+TRANSITIONS_V28_PATH = 'patches/nds/transitions_v28.bin'
 COL_XDELTA_PATH = 'patches/nds/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r30.1-all-in-one.xdelta'
 COL_BASE_ROM_PATH = 'build/nds/bb2_v110_collection.nds'
 DEF_BPS_PATH = 'patches/nds/upstream/bb2-definitive-edition/assets/definitive-v1.1.0.5.bps'

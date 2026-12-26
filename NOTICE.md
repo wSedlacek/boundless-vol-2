@@ -46,7 +46,7 @@ magickappy has not endorsed it. Vol. III is built from the Vol. II ROM, so the s
 - **mymicrowaveisdry-web** — Extra Patch Collection
 - **Background_Border_33 and rep0mancer** — Definitive Edition moves, learnsets and TMs
 - **Background_Border_33** — shared the Overworld Encounters patch
-- **teezgo** — Complete OST Patch
+- **teezgo** — Complete OST Patch and Battle Transitions V28 (35 legendary cut-ins)
 - **CharizardMT** — Boundless Black 2 Deluxe Edition patch. CharizardMT supplied the jukebox catalog (242 tracks in 11 categories), 130 dialogue and tournament text edits, and corrections to dialogue and truncated Pokédex entries.
 - **B4Ya** — Community Guide and [BB2-LiveSync](LICENSES/BB2-LiveSync.txt)
 

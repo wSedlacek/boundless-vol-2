@@ -18,7 +18,8 @@ from tools.nds.build_patch import (
     blz_decompress, decode_thumb_bl, encode_thumb_bl, encode_thumb_safe_jump,
     encode_thumb_r3_veneer, build_dex_preevo_table, crc16_modbus,
     load_payload_symbols, build_ow_encounters_blobs, build_definitive_moves_al8,
-    remap_def_move_addr, load_ost_patch_data, build_ost_pwt, build_ost_sdat, extract_autoloads,
+    remap_def_move_addr, load_ost_patch_data, load_transitions_v28_data, apply_transitions_v28_overlay,
+    build_ost_pwt, build_ost_sdat, extract_autoloads,
     DEF_OV168_BG_START, DEF_OV168_BG_END, DEF_OV168_BG_LOAD_BL,
     ABILITY_DESC_UPDATES, patch_intro_text,
     START_MENU_TEXT_UPDATES, POKEDEX_TRUNCATED_ENTRY_FIXES,
@@ -102,6 +103,7 @@ def main():
     r_def = ndspy.rom.NintendoDSRom.fromFile(DEF_BASE_ROM_PATH)
     r_bb = ndspy.rom.NintendoDSRom.fromFile(bb_path)
     ost_c = load_ost_patch_data()
+    tr_v28 = load_transitions_v28_data()
     ost_v11 = ost_c['v11']
     syms = load_payload_symbols()
     features = LAYER1_FEATURES
@@ -351,7 +353,7 @@ def main():
         veneer_map.setdefault(oid, []).append((addr, syms[sn], sn))
     patched_ovs = (
         set(bl_map) | set(entry_map) | set(ptr_hook_map)
-        | set(byte_patch_map) | set(veneer_map) | {36, 140, 167, 302}
+        | set(byte_patch_map) | set(veneer_map) | {36, 140, 146, 167, 302}
     )
 
     with open('build/nds/ov140_ext.bin', 'rb') as of:
@@ -427,6 +429,16 @@ def main():
                 for j in range(len(d_bb36)):
                     if d_ost36[j] != d_bb36[j]:
                         d_col[j] = d_ost36[j]
+                apply_transitions_v28_overlay(
+                    d_col, d_bb36, tr_v28['ov36_hunks'], tr_v28['ov36_sha256'], ram, 36
+                )
+            if oid == 146:
+                _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
+                raw_b146 = bytes(r_bb.files[fid_b])
+                d_bb146 = blz_decompress(raw_b146) if ((cf_b >> 24) & 1) else raw_b146
+                apply_transitions_v28_overlay(
+                    d_col, d_bb146, tr_v28['ov146_hunks'], tr_v28['ov146_sha256'], ram, 146
+                )
             if oid == 167 and with_vol2:
                 _, _, _, _, _, _, fid_b, cf_b = struct.unpack_from('<8I', tbl_bb, off)
                 _, _, _, _, _, _, fid_d, cf_d = struct.unpack_from('<8I', tbl_def, off)
@@ -595,7 +607,7 @@ def main():
     for narc_path, exp_extra in (
         ('a/0/3/0', build_bw1_mini_sprite_assets(r_bw1)),
         ('a/0/3/9', build_bw1_trainer_card_assets(ndspy.narc.NARC(r_col.files[f_col['a/0/3/9']]), r_bw1)),
-        ('a/1/1/6', build_bw1_fly_assets(r_bw1)),
+        ('a/1/1/6', list(tr_v28['added_files']) + build_bw1_fly_assets(r_bw1)),
         ('a/1/3/2', call_assets),
     ):
         ne = ndspy.narc.NARC(r_enh.files[f_enh[narc_path]])

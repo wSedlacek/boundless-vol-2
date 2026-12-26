@@ -265,6 +265,18 @@
       "dst": "include/difficulty_picker.h"
     },
     {
+      "src": "shared/transitions_v28.h",
+      "dst": "include/transitions_v28.h"
+    },
+    {
+      "src": "src/bb2_transitions.h",
+      "dst": "include/bb2_transitions.h"
+    },
+    {
+      "src": "src/bb2_transitions.c",
+      "dst": "port/game/src/bb2_transitions.c"
+    },
+    {
       "src": "src/bb2_jukebox.h",
       "dst": "include/bb2_jukebox.h"
     },

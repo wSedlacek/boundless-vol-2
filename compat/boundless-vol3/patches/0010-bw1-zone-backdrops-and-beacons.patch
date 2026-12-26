@@ -19,7 +19,7 @@ index 15acade0b4..62311830aa 100644
      /* Definitive special-zone defaults (OV 168 @ 0x021DF03E..0x021DF066) */
      s32 z = (s32)zoneId - 0xFF;
 diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
-index 110dae9d12..f86e66441a 100644
+index bf5b8b238a..96f9303190 100644
 --- a/port/game/src/bb2_pml.c
 +++ b/port/game/src/bb2_pml.c
 @@ -1,6 +1,7 @@

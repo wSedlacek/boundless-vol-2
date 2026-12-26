@@ -20,6 +20,7 @@ Check each grant again when its source, version or intended use changes.
 | mymicrowaveisdry-web · `bb2_patch_collection` | Adapted hooks, combined patches, ports, editable source | [**Confirmed** · 2026-12-21](#mymicrowaveisdry-web-sign-off) |
 | Background_Border_33 and rep0mancer · `bb2_definitive_edition` | Vol. II moves, handlers, animations, learnsets, TMs and source | **Confirmed** · 2026-12-21 for both contributors |
 | teezgo · `bb2_ost_patch` | Complete OST Patch V26 (integration, repacking and clips) | **Confirmed** · 2026-12-25 for teezgo’s contribution. Track-level composition, arrangement and recording rights remain separate. |
+| teezgo · `bb2_transitions_v28` | Battle Transitions V28 (35 legendary cut-ins: `a/1/1/6[310..434]` assets, `OV 36` / `OV 146` integration, native 3DS port and widescreen support) | **Confirmed** · 2026-12-25 for teezgo’s contribution (same creator as `bb2_ost_patch`). Underlying artwork/game-asset rights remain separate. |
 | CharizardMT · Deluxe Edition | [Catalog](shared/jukebox_catalog.h), [dialogue](data/nds/deluxe_dialogue_polish.json) and [text fixes](tools/nds/build_patch.py) | **Confirmed** by the maintainer |
 | B4Ya · Community Guide | Community Guide content and features | **Confirmed** by the maintainer · [LiveSync’s MIT terms](LICENSES/BB2-LiveSync.txt) apply separately |
 

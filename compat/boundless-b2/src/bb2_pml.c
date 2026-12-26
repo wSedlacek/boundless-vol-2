@@ -67,11 +67,11 @@ static uint32_t bb2_bw1_remap_file(uint32_t arc_id, uint32_t file_id)
         if (file_id <= 15u) { mapped = file_id + 1152u; }
         else if (file_id >= 1136u && file_id <= 1151u) { mapped = file_id + 16u; }
         break;
-    case 116u: /* a/1/1/6: Fly 3D BMD0s (BW1 appended at 310..313) */
-        if (file_id == 58u) { mapped = 310u; check_max = true; }
-        else if (file_id == 66u) { mapped = 311u; check_max = true; }
-        else if (file_id == 138u) { mapped = 312u; check_max = true; }
-        else if (file_id == 142u) { mapped = 313u; check_max = true; }
+    case 116u: /* a/1/1/6: Fly 3D BMD0s (BW1 appended at 435..438 after Transitions V28 [310..434]) */
+        if (file_id == 58u) { mapped = 435u; check_max = true; }
+        else if (file_id == 66u) { mapped = 436u; check_max = true; }
+        else if (file_id == 138u) { mapped = 437u; check_max = true; }
+        else if (file_id == 142u) { mapped = 438u; check_max = true; }
         break;
     case 132u: /* a/1/3/2: Xtransceiver portraits + eyes/mouth (BW1 appended at 201..214) */
         if (file_id == 1u) { mapped = 201u; check_max = true; }

@@ -100,6 +100,18 @@
       "format": "bps",
       "sha256": "0347045f0062189df027b7f39ac77c100cc0f408d3a2de1fc1b69d69bab0209e",
       "expected_output_sha256": "2c3eb84b9dac6bbf91be703f2055f5b234d55f6cdbef7b9535363255370c6a71"
+    },
+    {
+      "id": "bb2_transitions_v28",
+      "name": "Boundless Black 2 Battle Transitions V28 (35 Legendary Cut-Ins)",
+      "version": "V28",
+      "author": "teezgo",
+      "tracking": "file",
+      "distribution_note": "Community-shared standalone HTML patcher (BB2_Transitions_V28.html, sha256 714ed54e14176c61209923cea132056d20b3eb4e0d8ffb0ca6e3206e6344b8c7); extracted into a clean-room LZMA bundle (125 added a/1/1/6[310..434] assets + sparse OV 36 / OV 146 diffs, no video clips or Nintendo binaries).",
+      "path": "patches/nds/transitions_v28.bin",
+      "format": "bb2trv28",
+      "sha256": "3e4e0d74092d6b7c58ab48822a15d200043cd4d7c9406d476b1d373ede8981d7",
+      "source_html_sha256": "714ed54e14176c61209923cea132056d20b3eb4e0d8ffb0ca6e3206e6344b8c7"
     }
   ]
 }
