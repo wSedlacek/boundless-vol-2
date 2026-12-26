@@ -28,6 +28,31 @@ class TestVol3Compat(unittest.TestCase):
                 verify_vol2_parties(files + [struct.pack('<4sHHII', b'TR3D', 1, count, 288, 0) + body])
         verify_vol2_parties(files + [struct.pack('<4sHHII', b'TR3D', 1, 1272, 288, 0) + bytes(1272 * 288)])
 
+    def test_habitat_map_wraps_terrain_without_mirroring_roads(self):
+        from tools.vol3.habitats import habitat_maps
+
+        graphics = [b''] * vol3_layout.VOL3_HABITAT_MAP_BASE
+        graphics[vol3_layout.VOL3_BW1_TOWNMAP_GRA_BASE + 16] = b'NRCS' + bytes(16 + 2048)
+        graphics[22] = b'RAHC' + bytes(28 + 64) + bytes([7]) * 64
+        graphics[23] = bytes(512) + bytes(x // 8 for x in range(512)) * 256
+        roads = bytearray(8192)
+        struct.pack_into('<H', roads, 2 * (64 + 32), 0xC01)
+        graphics[24] = bytes(roads)
+        places = [b'', struct.pack('<27H', 1024, 0, 300, *([0] * 22), 300, 0), b'']
+        habitat_maps(graphics, places, bytes(54), 85)
+        _, screen, terrain, overlay, tiles, _ = graphics[-6:]
+        entries = struct.unpack('<2048H', screen)
+        for y in (0, 1, 20):
+            row = 1024 + 32 * y
+            west = entries[row + 28:row + 32]
+            self.assertEqual([terrain[i * 64] for i in west], [28, 29, 30, 31])
+            self.assertEqual(entries[row:row + 4], tuple(0x400 | (32 * y + 31 - x) for x in range(4)))
+        self.assertEqual(len(overlay), 2048)
+        self.assertEqual(struct.unpack_from('<H', overlay, 64)[0], 0xC01)
+        self.assertEqual(tiles[64:], bytes([7]) * 64)
+        place = struct.unpack_from('<27H', places[-1])
+        self.assertEqual((place[2], place[25]), (44, 44))
+
     def test_compat_extends_boundless_b2(self):
         b2 = load_compat_manifest("boundless-b2")
         v3 = load_compat_manifest("boundless-vol3")
@@ -96,6 +121,8 @@ class TestVol3Compat(unittest.TestCase):
             "VOL3_BW1_TOWNMAP_GRA_COUNT",
             "VOL3_BW1_TOWNMAP_DATA_FILE",
             "VOL3_BW1_TOWNMAP_PLACE_COUNT",
+            "VOL3_HABITAT_MAP_BASE",
+            "VOL3_JOHTO_PLACES",
             "VOL3_BW1_AREA_FILE_BASE",
             "VOL3_BW1_SLOPE_TABLE_COUNT",
             "VOL3_BW1_OFFSET_TABLE_COUNT",

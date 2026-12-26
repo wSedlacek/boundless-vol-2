@@ -1,6 +1,6 @@
 export type GuideMap = 'bw1' | 'unova' | 'johto';
 
-// Pixel coordinates on the two 256×168 Unova maps and the 240×160 Johto map.
+// Pixel coordinates on the 256×168 Town Maps.
 export const positions: Record<string, [number, number]> = {
   'v3-ch-1': [228, 118],
   'v3-ch-2': [203, 118],
@@ -21,16 +21,16 @@ export const positions: Record<string, [number, number]> = {
   'ch-8': [235, 36],
   'ch-9': [170, 15],
   'ch-10': [224, 67],
-  'ch-11': [84, 104],
-  'ch-12': [168, 55],
-  'ch-13': [227, 67],
-  'v3-a3-1': [72, 91],
-  'v3-a3-2': [96, 59],
-  'v3-a3-3': [43, 103],
-  'v3-a3-4': [72, 79],
-  'v3-a3-5': [120, 79],
-  'v3-a3-6': [102, 132],
-  'v3-a3-7': [84, 103],
-  'v3-a3-8': [132, 60],
-  'v3-a3-9': [168, 55],
+  'ch-11': [92, 114],
+  'ch-12': [173, 59],
+  'ch-13': [245, 69],
+  'v3-a3-1': [65, 101],
+  'v3-a3-2': [101, 59],
+  'v3-a3-3': [38, 119],
+  'v3-a3-4': [65, 89],
+  'v3-a3-5': [119, 89],
+  'v3-a3-6': [101, 149],
+  'v3-a3-7': [92, 114],
+  'v3-a3-8': [137, 59],
+  'v3-a3-9': [173, 59],
 };

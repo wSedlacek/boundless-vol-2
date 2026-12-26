@@ -3,7 +3,12 @@
 #include "vol3_campaign.h"
 #include "vol3_save_timeskip.h"
 
+#include "app/pokedex/pokedex_habitat.h"
+#include "app/town_map/town_map_util.h"
 #include "constants/arc.h"
+#include "gfl/archive/archive_arc_util.h"
+#include "gfl/graphics/graphics_bg_system.h"
+#include "nitro/gx.h"
 #include "gfl/archive/archive_arc_tool.h"
 #include "system/game/game_event_work.h"
 #include "system/zone/zone_data.h"
@@ -76,7 +81,7 @@ static void vol3_habitat_load(bool johto)
 
 bool vol3_habitat_active(void)
 {
-    bool johto = !vol3_is_bw1_era() && sJohto;
+    bool johto = vol3_habitat_johto();
     if (!vol3_is_bw1_era() && !johto) {
         return false;
     }
@@ -161,4 +166,52 @@ bool vol3_bw1_nuzlocke_area_flag(u16 zone, u16 *outFlag)
     int index = vol3_habitat_active() ? vol3_habitat_index_for_zone(zone) : -1;
     *outFlag = index < 0 ? 0u : (u16)(VOL3_BW1_FLAG_BASE + VOL3_BW1_NUZLOCKE_FLAG + index);
     return true;
+}
+
+bool vol3_habitat_johto(void)
+{
+    return !vol3_is_bw1_era() && sJohto;
+}
+
+u16 vol3_habitat_map_zone(GameData *gameData, u16 zone)
+{
+    if (vol3_habitat_johto()) {
+        int index = vol3_habitat_index_for_zone(zone);
+        if (index >= 0) zone = sHabitat.entries[index].zone;
+        switch (zone) {
+        case 1108: return 1107; /* Sprout Tower */
+        case 1113: case 1115: return 1113; /* Union Cave */
+        case 1123: return 1122; /* Slowpoke Well */
+        case 1182: return 1238; /* Dragon's Den */
+        case 1207: case 1214: return 1099; /* Bell Tower */
+        }
+    }
+    return TownMap_GetMapZone(gameData, zone);
+}
+
+static void load_map_tiles(ArcTool *arc, u32 file, u8 bg)
+{
+    u32 size = GFL_ArcToolGetDataLength(arc, file);
+    void *tiles = GFL_ArcToolReadHeapNew(arc, file, HEAPID_POKEDEX_HABITAT);
+    GFL_BGSystemLoadChar(bg, tiles, size, 0);
+    GFL_HeapFree(tiles);
+}
+
+void vol3_habitat_load_map(ArcTool *arc)
+{
+    const u32 base = VOL3_HABITAT_MAP_BASE;
+    if (vol3_habitat_johto()) {
+        u32 palette[128];
+        GFL_ArcToolReadRange(arc, base + 5, 0, sizeof(palette), palette);
+        GXS_BeginLoadBGExtPltt();
+        GXS_LoadBGExtPltt(palette, 0x4000, sizeof(palette));
+        GXS_EndLoadBGExtPltt();
+        GFL_G2DIOLoadArcNCLRDefault(arc, 21, PALTYPE_SUB_BG_EX, 0x6000, 0, HEAPID_POKEDEX_HABITAT);
+        load_map_tiles(arc, base + 2, 6);
+        load_map_tiles(arc, base + 4, 7);
+        GFL_ArcToolReadRange(arc, base + 1, 0, 0x1000, GFL_BGSystemIsScriptHeapExists(6));
+        GFL_ArcToolReadRange(arc, base + 3, 0, 0x800, GFL_BGSystemIsScriptHeapExists(7));
+    } else {
+        GFL_ArcToolReadRange(arc, base, 0, 0x1000, GFL_BGSystemIsScriptHeapExists(6));
+    }
 }

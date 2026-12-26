@@ -65,6 +65,8 @@ VOL3_BW1_TOWNMAP_GRA_BASE = 25     # a/0/8/4: BW1 a/0/8/5 (21 files) after Black
 VOL3_BW1_TOWNMAP_GRA_COUNT = 21
 VOL3_BW1_TOWNMAP_DATA_FILE = 2     # a/0/8/5: BW1 a/0/8/6[0], padded to Black 2's 85 places
 VOL3_BW1_TOWNMAP_PLACE_COUNT = 61
+VOL3_HABITAT_MAP_BASE = 46
+VOL3_JOHTO_PLACES = 3
 VOL3_BW1_AREA_FILE_BASE = 1247     # a/1/7/6: Act I's Pokédex area maps, in Black 2's file order, after Black 2's 1247
 VOL3_BW1_WORK_BADGE_DATE = 0x41E8  # BW1 works 0x41E8..0x41EF: packed (year << 9 | month << 5 | day) per Act I badge
 

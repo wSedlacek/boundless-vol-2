@@ -121,6 +121,112 @@ index 9f9cb6d3b7..d4006ae5f5 100644
  };
  
  static BOOL PokedexHabitat_ProcInit(GameProc *proc, u32 *state, void *param, void *data) {
+diff --git a/src/app/pokedex/pokedex_habitat_graphic.c b/src/app/pokedex/pokedex_habitat_graphic.c
+index 0895f5e052..ea95590206 100644
+--- a/src/app/pokedex/pokedex_habitat_graphic.c
++++ b/src/app/pokedex/pokedex_habitat_graphic.c
+@@ -1,4 +1,7 @@
+ #include "types.h"
++#include "vol3_bw1_habitat.h"
++#include "vol3_bw1_offsets.h"
++#include "vol3_save_timeskip.h"
+ #include "app/pokedex/pokedex_common.h"
+ #include "app/pokedex/pokedex_habitat.h"
+ #include "app/pokedex/pokedex_habitat_graphic.h"
+@@ -116,7 +119,9 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
+     GX_SetMasterBrightness(-16);
+     GXS_SetMasterBrightness(-16);
+     GFL_BGSystemSetDisplayLayout(0);
+-    graphic->townmap = TownMapData_Load(HEAPID_POKEDEX_HABITAT);
++    graphic->townmap = vol3_habitat_johto()
++        ? GFL_ArcSystemReadHeapNew(ARCID_TOWNMAP_GRA + 1, VOL3_JOHTO_PLACES, HEAPID_POKEDEX_HABITAT)
++        : TownMapData_Load(HEAPID_POKEDEX_HABITAT);
+     graphic->iconArc = GFL_ArcSystemCreateFileHandle(ARCID_POKEICON, HEAPID_POKEDEX_HABITAT);
+     graphic->gameData = gameData;
+     graphic->blinkStopped = FALSE;
+@@ -124,7 +129,15 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
+     PokedexHabitatGraphic_InitBG();
+ #if defined(SDK_PORT_3DS)
+     WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokedexHabitatWideMain);
+-    WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokedexHabitatWideSub);
++    if (vol3_habitat_johto() || vol3_map_is_past()) {
++        short wide[NELEMS(sPokedexHabitatWideSub) + 1][8];
++        const short terrain[8] = WIDE_SHOW(WIDE_BG(2), 0, 256, 0, 256, 0);
++        MI_CpuCopy8(sPokedexHabitatWideSub, wide, sizeof(sPokedexHabitatWideSub));
++        MI_CpuCopy8(terrain, wide[NELEMS(sPokedexHabitatWideSub)], sizeof(terrain));
++        WIDE_LAYOUT(WIDE_ENGINE_SUB, wide);
++    } else {
++        WIDE_LAYOUT(WIDE_ENGINE_SUB, sPokedexHabitatWideSub);
++    }
+ #endif
+     PokedexHabitatGraphic_InitObj(graphic);
+     PokedexHabitatGraphic_InitWindows(graphic);
+@@ -389,6 +402,10 @@ static void PokedexHabitatGraphic_InitBG(void) {
+                           GX_BG_AREAOVER_XLU,
+                           FALSE };
+ 
++        if (vol3_habitat_johto() || vol3_map_is_past()) {
++            setup.resolution = BGRES_512x256;
++            setup.screenSize = 0x1000;
++        }
+         GFL_BGSystemCreateBG(6, &setup, BGMODE_TEXT);
+         GFL_BGSystemClearScript(6);
+         GFL_BGSystemQueueScriptLoad(6);
+@@ -401,7 +418,7 @@ static void PokedexHabitatGraphic_InitBG(void) {
+                           0,
+                           BGRES_256x256,
+                           GX_BG_COLORMODE_256,
+-                          GX_BG_SCRBASE(0x1800),
++                          GX_BG_SCRBASE(0x2000),
+                           GX_BG_CHARBASE(0x1c000),
+                           0x8000,
+                           GX_BG_EXTPLTT_23,
+@@ -471,12 +488,17 @@ static void PokedexHabitatGraphic_LoadBG(void) {
+     GFL_ArcToolFree(arc);
+ 
+     arc = GFL_ArcSystemCreateFileHandle(ARCID_TOWNMAP_GRA, HEAPID_POKEDEX_HABITAT);
+-    GFL_G2DIOLoadArcNCLRDefault(arc, 0, PALTYPE_SUB_BG_EX, 0x4000, 0, HEAPID_POKEDEX_HABITAT);
+-    GFL_G2DIOLoadArcNCLRDefault(arc, 0, PALTYPE_SUB_BG_EX, 0x6000, 0, HEAPID_POKEDEX_HABITAT);
+-    GFL_BGSystemLoadArcNCGRStatic(arc, 7, 6, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
+-    loadBGScreenToVramByFileNoReserveNegAlign(arc, 16, 6, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
+-    GFL_BGSystemLoadArcNCGRStatic(arc, 5, 7, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
+-    loadBGScreenToVramByFileNoReserveNegAlign(arc, 17, 7, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
++    if (!vol3_habitat_johto()) {
++        GFL_G2DIOLoadArcNCLRDefault(arc, 0, PALTYPE_SUB_BG_EX, 0x4000, 0, HEAPID_POKEDEX_HABITAT);
++        GFL_G2DIOLoadArcNCLRDefault(arc, 0, PALTYPE_SUB_BG_EX, 0x6000, 0, HEAPID_POKEDEX_HABITAT);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 7, 6, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 16, 6, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 5, 7, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 17, 7, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
++    }
++    if (vol3_habitat_johto() || vol3_map_is_past()) {
++        vol3_habitat_load_map(arc);
++    }
+     GFL_ArcToolFree(arc);
+ 
+     GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 5, PALTYPE_MAIN_BG, 0x1e0, 0x20, HEAPID_POKEDEX_HABITAT);
+@@ -868,9 +890,11 @@ static void PokedexHabitatGraphic_GetCellPosition(u8 cell, CellActorPosition *po
+ }
+ 
+ void PokedexHabitatGraphic_SetArea(PokedexHabitatGraphic *graphic, u16 zone) {
+-    u16 place = TownMapData_GetPlaceByZone(graphic->townmap, TownMap_GetMapZone(graphic->gameData, zone));
++    u16 place = TownMapData_GetPlaceByZone(graphic->townmap, vol3_habitat_map_zone(graphic->gameData, zone));
+     CellActorPosition pos;
+ 
++    CellActor_SetVisible(graphic->actors[POKEDEX_HABITAT_OBJ_AREA], place != TOWNMAP_PLACE_NONE);
++    if (place == TOWNMAP_PLACE_NONE) return;
+     CellActor_SetSequence(graphic->actors[POKEDEX_HABITAT_OBJ_AREA],
+                           TownMapData_GetParam(graphic->townmap, place, TOWNMAP_PARAM_AREA_ANIM));
+     MI_CpuFill8(&pos, 0, sizeof(pos));
+@@ -985,7 +1009,7 @@ void PokedexHabitatGraphic_UpdatePlayerMarker(PokedexHabitatGraphic *graphic) {
+     CellActor *actor = graphic->actors[POKEDEX_HABITAT_OBJ_PLAYER];
+     u16 place = TownMapData_GetPlaceByZone(
+         graphic->townmap,
+-        TownMap_GetMapZone(graphic->gameData, PlayerState_GetZoneID(GameData_GetPlayerState(graphic->gameData))));
++        vol3_habitat_map_zone(graphic->gameData, PlayerState_GetZoneID(GameData_GetPlayerState(graphic->gameData))));
+ 
+     if (place != TOWNMAP_PLACE_NONE) {
+         CellActorPosition pos;
 diff --git a/src/system/save_data/save_data_pokedex_habitat.c b/src/system/save_data/save_data_pokedex_habitat.c
 index 70f053cf8a..da76716c86 100644
 --- a/src/system/save_data/save_data_pokedex_habitat.c

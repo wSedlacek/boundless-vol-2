@@ -9,6 +9,9 @@
 
 /* Past Unova and Johto load lists from the final encounter archive. */
 bool vol3_habitat_active(void);
+bool vol3_habitat_johto(void);
+void vol3_habitat_load_map(ArcTool *arc);
+u16 vol3_habitat_map_zone(GameData *gameData, u16 zone);
 int vol3_habitat_count(void);
 const PokedexHabitatTableEntry *vol3_habitat_entry(int index);
 int vol3_habitat_index_for_zone(u16 zone);
