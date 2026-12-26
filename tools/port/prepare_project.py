@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+import zipfile
 
 from bootstrap import ROOT
 from import_ezequiel import execute
@@ -381,6 +382,18 @@ def _compute_prepare_fingerprints(
 ) -> tuple[str, str, dict[str, str]]:
     """Return `(base_fp, files_fp, per_dest_hashes)` for incremental workspace sync."""
     base_h = hashlib.sha256()
+    base_h.update(sha256_file(Path(__file__)).encode())
+    base_h.update(sha256_file(Path(__file__).with_name('import_ezequiel.py')).encode())
+    sources = json.loads((ROOT / 'upstream.lock').read_text())['sources']
+    for spec in (sources['ezequiel'], *sources['ezequiel']['components'].values(), sources['platinum']):
+        manifest = ROOT / spec['manifest']
+        base_h.update(sha256_file(manifest).encode())
+        for entry in json.loads(manifest.read_text())['files']:
+            path = ROOT / entry['destination']
+            if path.resolve() != path:
+                raise ValueError(f'Unsafe imported file: {path}')
+            base_h.update(sha256_file(path).encode())
+            base_h.update(bytes([bool(path.stat().st_mode & 0o111)]))
     base_h.update(b'lock:')
     base_h.update(sha256_file(ROOT / 'upstream.lock').encode())
     for p in PATCHES:
@@ -431,6 +444,57 @@ def _copy_if_changed(src: Path, dst: Path) -> bool:
     return True
 
 
+def _prepared_files(tree: Path):
+    for top in (*CODE_SOURCE_PATHS, 'port'):
+        for path in (tree / top).rglob('*'):
+            rel = path.relative_to(tree)
+            if path.is_file() and rel.parts[:2] != ('port', 'build'):
+                yield str(rel)
+
+
+def _cache_sources(tree: Path, archive: Path, tracked: list[str]) -> None:
+    # Publish before Make runs. No objects, generated build headers or res/ links.
+    with tempfile.TemporaryDirectory(dir=archive.parent, prefix='.prepare-') as tmp:
+        output = Path(tmp) / archive.name
+        with zipfile.ZipFile(output, 'w') as bundle:
+            bundle.comment = archive.name.encode()
+            for name in tracked:
+                bundle.write(tree / name, name)
+        output.replace(archive)
+    prune_lru(archive.parent, max_entries=4, pattern='*.zip')
+
+
+def _restore_sources(archive: Path, workspace: Path) -> tuple[list[str], int] | None:
+    try:
+        bundle = zipfile.ZipFile(archive)
+    except (FileNotFoundError, zipfile.BadZipFile):
+        return None
+    with bundle:
+        tracked = bundle.namelist()
+        if (bundle.comment != archive.name.encode() or 'port/game/Makefile' not in tracked
+                or bundle.testzip() is not None):
+            return None
+        changed = 0
+        for entry in bundle.infolist():
+            rel = Path(entry.filename)
+            if (not rel.parts or rel.parts[0] not in (*CODE_SOURCE_PATHS, 'port') or
+                    '..' in rel.parts or rel.parts[:2] == ('port', 'build')):
+                raise ValueError(f'Unsafe prepared source: {rel}')
+            target = workspace / rel
+            if target.resolve() != target:
+                raise ValueError(f'Unsafe prepared destination: {target}')
+            data = bundle.read(entry)
+            if target.is_file() and target.read_bytes() == data:
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            mode = (entry.external_attr >> 16) & 0o777
+            if target.stat().st_mode & 0o777 != mode:
+                target.chmod(mode)
+            changed += 1
+        return tracked, changed
+
+
 def sync_prepared_tree(
     workspace: Path,
     compat: str | None = None,
@@ -443,8 +507,8 @@ def sync_prepared_tree(
     Preserves `workspace/port/build/` (`.o`, `.d`, `.a`, generated headers) and
     untouched source file mtimes so GNU Make only recompiles modified `.c` files.
     """
-    workspace = Path(workspace).resolve()
-    if workspace.is_symlink() or not workspace.is_relative_to((ROOT / 'build').resolve()):
+    workspace = Path(workspace).absolute()
+    if workspace.resolve() != workspace or (ROOT / 'build') not in workspace.parents:
         raise ValueError('Persistent build workspace must live beneath build/')
 
     compat_spec = load_compat_manifest(compat) if compat else None
@@ -461,7 +525,7 @@ def sync_prepared_tree(
         except (OSError, ValueError):
             prev_state = None
 
-    # Fast path 0: exact match — zero file I/O
+    # Exact match needs no workspace writes.
     if (
         prev_state is not None
         and prev_state.get('compat') == compat
@@ -495,63 +559,41 @@ def sync_prepared_tree(
         state_path.write_text(json.dumps(prev_state, indent=2) + '\n', encoding='utf-8')
         return {'mode': 'overlay-incremental', 'changed_files': changed}
 
-    # First-time prepare (empty workspace)
-    if prev_state is None:
-        if workspace.exists():
-            shutil.rmtree(workspace)
-        prepare(workspace, compat=compat, include_res=True, local_3d_bgs=local_3d_bgs)
-        tracked = []
-        for top in (*CODE_SOURCE_PATHS, 'port'):
-            sub = workspace / top
-            if not sub.is_dir():
-                continue
-            for p in sub.rglob('*'):
-                if p.is_file() and p.relative_to(workspace).parts[:2] != ('port', 'build'):
-                    tracked.append(str(p.relative_to(workspace)))
-        tracked.sort()
-        state = {
-            'schema': 1,
-            'compat': compat,
-            'pokebw2_commit': json.loads((ROOT / 'upstream.lock').read_text())['sources']['pokebw2']['commit'],
-            'base_fp': base_fp,
-            'files_fp': files_fp,
-            'overlay_files': per_dest,
-            'tracked_files': tracked,
-        }
-        state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
-        return {'mode': 'fresh', 'changed_files': len(tracked)}
-
-    # Incremental patch sync: stage fresh code+port tree and link shared read-only res/
-    # (skipping 140k res/ files completely!), overwrite ONLY changed bytes, keeping `port/build/` intact!
+    if prev_state is None and workspace.exists():
+        shutil.rmtree(workspace)
     pokebw2_commit = json.loads((ROOT / 'upstream.lock').read_text())['sources']['pokebw2']['commit']
-    _link_shared_res(workspace, pokebw2_commit)
-    stage_parent = workspace.parent
-    stage_parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='.stage-sync-', dir=stage_parent) as tmp:
-        stage = Path(tmp)
-        prepare(stage, compat=compat, include_res=False, local_3d_bgs=local_3d_bgs)
-        new_tracked: list[str] = []
-        changed = 0
-        for top in (*CODE_SOURCE_PATHS, 'port'):
-            sub = stage / top
-            if not sub.is_dir():
-                continue
-            for src in sub.rglob('*'):
-                if not src.is_file():
-                    continue
-                rel = src.relative_to(stage)
-                if rel.parts[:2] == ('port', 'build'):
-                    continue
-                new_tracked.append(str(rel))
-                if _copy_if_changed(src, workspace / rel):
-                    changed += 1
-        old_tracked = set(prev_state.get('tracked_files', []))
-        for removed in old_tracked - set(new_tracked):
-            rm_path = workspace / removed
-            if rm_path.is_file():
-                rm_path.unlink()
-                changed += 1
+    archive = None
+    restored = None
+    if not local_3d_bgs and not clean:
+        archive = global_store_dir('prepared-sources') / f'{base_fp}-{files_fp}.zip'
+        restored = _restore_sources(archive, workspace)
+    if restored is not None:
+        tracked, changed = restored
+        mode = 'cached-sources'
+    elif prev_state is None:
+        prepare(workspace, compat=compat, include_res=False, local_3d_bgs=local_3d_bgs)
+        tracked = sorted(_prepared_files(workspace))
+        if archive is not None:
+            _cache_sources(workspace, archive, tracked)
+        changed = len(tracked)
+        mode = 'fresh'
+    else:
+        with tempfile.TemporaryDirectory(prefix='.stage-sync-', dir=workspace.parent) as tmp:
+            stage = Path(tmp)
+            prepare(stage, compat=compat, include_res=False, local_3d_bgs=local_3d_bgs)
+            tracked = sorted(_prepared_files(stage))
+            if archive is not None:
+                _cache_sources(stage, archive, tracked)
+            changed = sum(_copy_if_changed(stage / name, workspace / name) for name in tracked)
+        mode = 'patch-incremental'
 
+    if prev_state is not None:
+        for removed in set(prev_state['tracked_files']) - set(tracked):
+            path = workspace / removed
+            if path.is_file():
+                path.unlink()
+                changed += 1
+    _link_shared_res(workspace, pokebw2_commit)
     state = {
         'schema': 1,
         'compat': compat,
@@ -559,7 +601,9 @@ def sync_prepared_tree(
         'base_fp': base_fp,
         'files_fp': files_fp,
         'overlay_files': per_dest,
-        'tracked_files': sorted(new_tracked),
+        'tracked_files': tracked,
     }
-    state_path.write_text(json.dumps(state, indent=2) + '\n', encoding='utf-8')
-    return {'mode': 'patch-incremental', 'changed_files': changed}
+    with tempfile.NamedTemporaryFile(dir=workspace, delete=False, mode='w') as tmp_state:
+        json.dump(state, tmp_state, indent=2)
+    os.replace(tmp_state.name, state_path)
+    return {'mode': mode, 'changed_files': changed}

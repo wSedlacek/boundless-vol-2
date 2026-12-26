@@ -7,7 +7,7 @@ Two modes:
      HTML/JSON chunks, write the compact committed ROM snapshot (`data/guide/guide_assets.zip`),
      and populate `web/` directly.
   2. `--unpack` (default CLI mode) — pure Python stdlib (zero Pillow / zero `.nds` ROM needed):
-     unpacks `data/guide/guide_assets.zip` + `data/guide/rom_ani.bin` into `web/` in < 0.5s.
+     unpacks `data/guide/guide_assets.zip` + `data/guide/rom_ani.bin` into `web/` on demand.
      Used by `make guide-pages`, `make web-dev`, and GitHub Actions CI.
 """
 from __future__ import annotations
@@ -21,6 +21,7 @@ import os
 import re
 import shutil
 import struct
+import tempfile
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -680,42 +681,27 @@ def split_ref_sections(view_ref_html: str) -> tuple[str, list[dict]]:
 
 
 
-def _unpack_rom_ani(pub_dir: Path, rom_ani_path: Path) -> list[str]:
-    """Unpack genuine in-game ROM B2ST animations (data/guide/rom_ani.bin -> web/public/ani/<mkey>.b2a)."""
-    ani_keys: list[str] = []
-    ani_dir = pub_dir / 'ani'
-    if ani_dir.exists():
-        shutil.rmtree(ani_dir)
-    if rom_ani_path.exists():
-        raw_ani = rom_ani_path.read_bytes()
-        if len(raw_ani) >= 8:
-            ahdr_len = struct.unpack_from('<I', raw_ani, 0)[0]
-            aidx = json.loads(raw_ani[4:4 + ahdr_len].decode('utf-8'))
-            adata = raw_ani[4 + ahdr_len:]
-            ani_dir.mkdir(parents=True, exist_ok=True)
-            for mk, span in aidx.items():
-                off, ln = int(span[0]), int(span[1])
-                (ani_dir / f'{mk}.b2a').write_bytes(adata[off:off + ln])
-                ani_keys.append(mk)
-            ani_keys.sort()
-    return ani_keys
+def _pack_files(raw: bytes, groups: dict[str, str] | None = None) -> dict[str, bytes]:
+    header_len = struct.unpack_from('<I', raw)[0]
+    index = json.loads(raw[4:4 + header_len])
+    data = raw[4 + header_len:]
+    files = {}
+    for group, folder in (groups or {'': 'ani'}).items():
+        entries = index.get(group, {}) if groups else index
+        ext = 'webp' if groups else 'b2a'
+        for key, span in entries.items():
+            if not key or Path(key).name != key or '\\' in key:
+                raise ValueError(f'Unsafe sprite name: {key!r}')
+            start, size = map(int, span[:2])
+            if min(start, size) < 0 or start + size > len(data):
+                raise ValueError(f'Invalid sprite span: {key!r}')
+            files[f'public/{folder}/{key}.{ext}'] = data[start:start + size]
+    return files
 
 
-def _unpack_sprite_pack_fallbacks(pub_dir: Path, pack_rel: str, group_to_dir: dict[str, str]) -> None:
-    """Reconstruct loose WebP fallback files in web/public/{mon,shiny,tr,items}/ directly from the binary sprite pack."""
-    pack_path = pub_dir / pack_rel
-    if not pack_path.is_file():
-        return
-    raw = pack_path.read_bytes()
-    hdr_len = struct.unpack_from('<I', raw, 0)[0]
-    idx = json.loads(raw[4:4 + hdr_len].decode('utf-8'))
-    blob_data = raw[4 + hdr_len:]
-    for grp, subdir in group_to_dir.items():
-        d = pub_dir / subdir
-        d.mkdir(parents=True, exist_ok=True)
-        for k, span in idx.get(grp, {}).items():
-            off, ln = int(span[0]), int(span[1])
-            (d / f'{k}.webp').write_bytes(blob_data[off:off + ln])
+def _animations(rom_ani_path: Path) -> dict[str, bytes]:
+    raw = rom_ani_path.read_bytes() if rom_ani_path.is_file() else b''
+    return _pack_files(raw) if len(raw) >= 8 else {}
 
 
 def _write_snapshot_zip(web_dir: Path, snapshot_zip: Path) -> None:
@@ -1048,7 +1034,14 @@ def export_from_builder(
         'mapLqip': map_lqip_rel,
     }
 
-    ani_keys = _unpack_rom_ani(pub_dir, rom_ani_path)
+    animations = _animations(rom_ani_path)
+    ani_dir = pub_dir / 'ani'
+    if ani_dir.exists():
+        shutil.rmtree(ani_dir)
+    ani_dir.mkdir()
+    for name, content in animations.items():
+        (web_dir / name).write_bytes(content)
+    ani_keys = sorted(Path(name).stem for name in animations)
 
     # 6. Write compact Svelte metadata bundle & pack committed snapshot archive
     print('[6/6] Writing web/src/generated/meta.json & packing compact ROM snapshot...')
@@ -1087,78 +1080,105 @@ def export_from_builder(
     return meta
 
 
+def _guide_path(web: Path, name: str) -> Path:
+    parts = Path(name).parts
+    public = {'maps', 'mon', 'shiny', 'tr', 'items', 'ui', 'chunks', 'data', 'icons', 'ani'}
+    if (len(parts) < 3 or '..' in parts or '\\' in name or
+            not (parts[:2] == ('src', 'generated') or (parts[0] == 'public' and parts[1] in public))):
+        raise ValueError(f'Unsafe guide path: {name!r}')
+    path = web / name
+    if path.resolve() != path:
+        raise ValueError(f'Symlink in guide path: {name!r}')
+    return path
+
+
+def _digest(path: Path) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def _replace(path: Path, content: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        tmp.write(content)
+    os.chmod(tmp.name, 0o644)
+    os.replace(tmp.name, path)
+
+
 def unpack_snapshot(
     snapshot_zip: Path = DEFAULT_SNAPSHOT,
     web_dir: Path = DEFAULT_WEB,
     rom_ani_path: Path = DEFAULT_ROM_ANI,
 ) -> None:
-    """Fast pure-stdlib unpack of `data/guide/guide_assets.zip` + `data/guide/rom_ani.bin` into `web/`.
-    Requires ZERO `.nds` ROM and ZERO Pillow — runs in < 0.5s locally and in GitHub Actions CI."""
+    """Verify the previous extraction or reconcile the complete snapshot in memory."""
     t0 = time.monotonic()
-    if not snapshot_zip.is_file():
-        raise FileNotFoundError(
-            f'ROM asset snapshot not found: {snapshot_zip}\n'
-            'Run `make guide` locally with the Vol. II ROM to generate it.'
-        )
+    web_dir = web_dir.resolve()
+    state = web_dir / '.guide-state.json'
+    inputs = [_digest(snapshot_zip), _digest(rom_ani_path), _digest(Path(__file__))]
+    if inputs[0] is None:
+        raise FileNotFoundError(f'ROM asset snapshot not found: {snapshot_zip}. Run make guide.')
+    try:
+        previous = json.loads(state.read_bytes())
+        old = previous['outputs']
+        if not isinstance(old, dict) or 'src/generated/meta.json' not in old:
+            raise ValueError('Invalid snapshot state')
+    except (FileNotFoundError, ValueError, KeyError, TypeError):
+        previous, old = {}, {}
 
-    pub_dir = web_dir / 'public'
-    gen_dir = web_dir / 'src' / 'generated'
+    if previous.get('inputs') == inputs and all(
+        _digest(_guide_path(web_dir, name)) == digest for name, digest in old.items()
+    ):
+        print(f'Verified {len(old)} guide files in {time.monotonic() - t0:.2f}s')
+        return
 
-    for sub in ('maps', 'mon', 'shiny', 'tr', 'items', 'ui', 'chunks', 'data', 'icons', 'ani'):
-        p = pub_dir / sub
-        if p.exists():
-            shutil.rmtree(p)
-        p.mkdir(parents=True, exist_ok=True)
-    if gen_dir.exists():
-        shutil.rmtree(gen_dir)
-    gen_dir.mkdir(parents=True, exist_ok=True)
-
-    pub_root = pub_dir.resolve()
-    gen_root = gen_dir.resolve()
-
-    with zipfile.ZipFile(snapshot_zip, 'r') as zf:
-        for zi in zf.infolist():
-            if zi.is_dir():
+    files = {}
+    with zipfile.ZipFile(snapshot_zip) as archive:
+        for entry in archive.infolist():
+            name = entry.filename
+            if entry.is_dir() or not name.startswith(('public/', 'generated/')):
                 continue
-            name = zi.filename
-            if name.startswith('public/'):
-                root = pub_root
-                rel = name[len('public/'):]
-            elif name.startswith('generated/'):
-                root = gen_root
-                rel = name[len('generated/'):]
-            else:
-                continue
-            dest = (root / rel).resolve()
-            if not dest.is_relative_to(root):
-                raise ValueError(f'Unsafe archive member path outside target directory: {name!r}')
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(zf.read(zi))
+            if name.startswith('generated/'):
+                name = 'src/' + name
+            _guide_path(web_dir, name)
+            files[name] = archive.read(entry)
 
-    # Snapshots predating the Tailwind migration store sprite filenames in a stylesheet.
-    legacy = gen_dir / 'ui-css.css'
-    if legacy.is_file():
+    legacy = files.pop('src/generated/ui-css.css', None)
+    if legacy is not None:
         sprites = dict(re.findall(
             r'\.(gb-bg-[\w-]+)\s*\{\s*background-image:\s*url\("\./ui/([\w.-]+)"\)',
-            legacy.read_text(encoding='utf-8'),
+            legacy.decode(),
         ))
         if not sprites:
             raise ValueError('Could not read the legacy guide sprite manifest')
-        (gen_dir / 'ui-sprites.json').write_text(json.dumps(sprites, indent=2) + '\n', encoding='utf-8')
-        legacy.unlink()
+        files['src/generated/ui-sprites.json'] = (json.dumps(sprites, indent=2) + '\n').encode()
 
-    meta_path = gen_dir / 'meta.json'
-    meta = json.loads(meta_path.read_text(encoding='utf-8'))
-
-    # Reconstruct loose fallback WebPs from the binary sprite packs (so every fallback URL resolves 200 OK)
-    _unpack_sprite_pack_fallbacks(pub_dir, meta['data']['spritesCore'], {'m': 'mon', 't': 'tr', 'i': 'items'})
-    _unpack_sprite_pack_fallbacks(pub_dir, meta['data']['spritesShiny'], {'s': 'shiny'})
-
-    # Unpack genuine in-game B2ST animations from data/guide/rom_ani.bin and sync aniKeys
-    ani_keys = _unpack_rom_ani(pub_dir, rom_ani_path)
+    meta_name = 'src/generated/meta.json'
+    meta = json.loads(files[meta_name])
+    for key, groups in [('spritesCore', {'m': 'mon', 't': 'tr', 'i': 'items'}), ('spritesShiny', {'s': 'shiny'})]:
+        files.update(_pack_files(files['public/' + meta['data'][key]], groups))
+    animations = _animations(rom_ani_path)
+    files.update(animations)
+    ani_keys = sorted(Path(name).stem for name in animations)
     if meta.get('aniKeys') != ani_keys:
         meta['aniKeys'] = ani_keys
-        meta_path.write_text(json.dumps(meta, separators=(',', ':')), encoding='utf-8')
+        files[meta_name] = json.dumps(meta, separators=(',', ':')).encode()
+
+    outputs = {}
+    for name, content in files.items():
+        target = _guide_path(web_dir, name)
+        outputs[name] = hashlib.sha256(content).hexdigest()
+        if _digest(target) != outputs[name]:
+            if target.exists():
+                _replace(target, content)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(content)
+    for name in old.keys() - files.keys():
+        target = _guide_path(web_dir, name)
+        if target.is_file() and _digest(target) == old[name]:
+            target.unlink()
+    current = {'inputs': inputs, 'outputs': outputs}
+    if previous != current:
+        _replace(state, json.dumps(current, sort_keys=True).encode())
 
     print(
         f'Unpacked {snapshot_zip.name} ({snapshot_zip.stat().st_size/1024/1024:.2f} MB) + '

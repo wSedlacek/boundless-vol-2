@@ -10,6 +10,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { router } from 'sv-router/vite-plugin';
 import { inlineBootScript } from './boot-scripts';
 import { guideDefinesPlugin } from './guide-defines';
+import { copyChanged, syncPublic } from './public-assets';
 import { stampBuiltServiceWorker } from './sw-stamp';
 import { buildUnifiedChapterCardHtml } from './src/lib/guide/editorial-chapters';
 import type { RenderedBootShell } from './src/lib/ssr-boot-shell';
@@ -84,11 +85,9 @@ const townMapSources: Plugin = {
   async configResolved({ root, publicDir }: { readonly root: string; readonly publicDir: string }): Promise<void> {
     const target = path.join(root, 'src/generated/maps');
     await fs.promises.mkdir(target, { recursive: true });
-    await Promise.all(
-      ['unova_town_map.png', 'johto_town_map.png'].map(async (name) => {
-        await fs.promises.copyFile(path.join(publicDir, 'extras', name), path.join(target, name));
-      }),
-    );
+    for (const name of ['unova_town_map.png', 'johto_town_map.png']) {
+      copyChanged(path.join(publicDir, 'extras', name), path.join(target, name));
+    }
   },
 };
 
@@ -186,6 +185,10 @@ function inlineBootShellPlugin(): Plugin {
 function spaFallbackPlugin(): Plugin {
   return {
     name: 'bb2-spa-fallback',
+    apply: 'build',
+    generateBundle() {
+      syncPublic(path.resolve(__dirname, 'public'), path.resolve(__dirname, 'dist'));
+    },
     closeBundle() {
       const distDir = path.resolve(__dirname, 'dist');
       const indexPath = path.join(distDir, 'index.html');
@@ -505,6 +508,8 @@ export default defineConfig({
     target: 'es2020',
     cssTarget: ['chrome111', 'safari16.4', 'firefox121'],
     outDir: 'dist',
+    emptyOutDir: false,
+    copyPublicDir: false,
     license: { fileName: 'dependencies.json' },
     assetsDir: 'assets',
     cssMinify: true,

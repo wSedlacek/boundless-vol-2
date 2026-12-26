@@ -81,6 +81,53 @@ class UnpackSnapshotZipSlipTest(unittest.TestCase):
             self.assertTrue((web_dir / 'src' / 'generated' / 'meta.json').is_file())
             self.assertTrue((web_dir / 'public' / 'data' / 'sprites-core.bin').is_file())
 
+    def test_reconcile_preserves_unchanged_and_unowned_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            snap, ani, web = root / 'guide.zip', root / 'ani.bin', root / 'web'
+            meta = {'data': {'spritesCore': 'data/core.bin', 'spritesShiny': 'data/shiny.bin'}}
+
+            def snapshot(name):
+                with zipfile.ZipFile(snap, 'w') as archive:
+                    archive.writestr('generated/meta.json', json.dumps(meta))
+                    archive.writestr('public/data/core.bin', self._write_minimal_pack())
+                    archive.writestr('public/data/shiny.bin', self._write_minimal_pack())
+                    archive.writestr(f'public/chunks/{name}', b'chapter')
+
+            def unpack():
+                export_web_data.unpack_snapshot(snap, web, ani)
+
+            snapshot('old')
+            unpack()
+            core = web / 'public/data/core.bin'
+            shiny = web / 'public/data/shiny.bin'
+            old = web / 'public/chunks/old'
+            local = old.with_name('local')
+            local.write_bytes(b'keep')
+            times = {p: p.stat().st_mtime_ns for p in web.rglob('*') if p.is_file()}
+            unpack()
+            self.assertEqual(times, {p: p.stat().st_mtime_ns for p in times})
+            shiny.unlink()
+            old.write_bytes(b'damaged')
+            unpack()
+            self.assertEqual(old.read_bytes(), b'chapter')
+            self.assertEqual(shiny.read_bytes(), self._write_minimal_pack())
+            snapshot('new')
+            unpack()
+            self.assertFalse(old.exists())
+            self.assertEqual(old.with_name('new').read_bytes(), b'chapter')
+            self.assertEqual(local.read_bytes(), b'keep')
+            header = json.dumps({'a': [0, 1]}).encode()
+            ani.write_bytes(struct.pack('<I', len(header)) + header + b'A')
+            unpack()
+            animation = web / 'public/ani/a.b2a'
+            self.assertEqual(animation.read_bytes(), b'A')
+            ani.unlink()
+            unpack()
+            self.assertFalse(animation.exists())
+            self.assertEqual(core.stat().st_mtime_ns, times[core])
+
+
 
 class JsStrAttrTest(unittest.TestCase):
     def test_escapes_quotes_html_and_control_chars_round_trip(self):

@@ -46,6 +46,18 @@ def resolve_git_commit() -> str:
     return 'unknown'
 
 
+def _stage_artifact(source: Path, target: Path) -> str:
+    digest = sha256_file(source)
+    if target.is_file() and not target.is_symlink():
+        info = target.stat()
+        if info.st_nlink == 1 and info.st_mode == source.stat().st_mode and sha256_file(target) == digest:
+            return digest
+    stage_file(source, target)
+    if sha256_file(target) != digest:
+        raise ValueError(f'Staged artifact differs from {source}')
+    return digest
+
+
 def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=False, local_3d_bgs=False, public_release=False):
     started = time.monotonic()
     jobs = default_jobs() if jobs is None else jobs
@@ -151,8 +163,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
         for archive in (source / 'port/build/3ds').rglob('*.a'):
             relative = archive.relative_to(source / 'port/build/3ds')
             target = output / relative
-            stage_file(archive, target)
-            report['archives'][str(relative)] = sha256_file(target)
+            report['archives'][str(relative)] = _stage_artifact(archive, target)
         if stage == 'resident':
             program = 'Black-And-White-2-3DS-resident'
             for suffix in ('3dsx', 'elf', 'smdh'):
@@ -160,8 +171,7 @@ def build(game, jobs=None, stage='resident', debug=False, compat=None, clean=Fal
                 if suffix == 'smdh':
                     binary = source / 'port/build/3ds/game/Black-And-White-2-3DS.smdh'
                 target = output / f'{game}-resident.{suffix}'
-                stage_file(binary, target)
-                report[suffix + '_sha256'] = sha256_file(target)
+                report[suffix + '_sha256'] = _stage_artifact(binary, target)
             nm = Path(env['DEVKITARM']) / 'bin/arm-none-eabi-nm'
             required, weak = undefined_symbols(subprocess.check_output(
                 [str(nm), '--undefined-only', str(output / f'{game}-resident.elf')],

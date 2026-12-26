@@ -325,13 +325,13 @@ test-banner: ## HOME Menu banner tests, plus Azahar when one is staged
 ##@ Strategy Guide
 .PHONY: guide guide-maps guide-pages serve-pages web-dev test-web audit-contrast release-pages release-web release-web-local \
 	need-vol2-rom research-charts research-stats
-WEB_DATA    := web/src/generated/meta.json
+.PHONY: guide-data
 WEB_MODULES := web/node_modules
 MAP_RENDER  := build/nds/nds_map_render
 MAPS        := build/guide_assets/maps/maps_manifest.json
 UNPACK_WEB  := $(PYTHON) tools/guide/export_web_data.py --unpack --web web
 
-$(WEB_DATA):
+guide-data: ## Verify or unpack the tracked guide snapshot
 	$(UNPACK_WEB)
 
 $(WEB_MODULES):
@@ -359,20 +359,19 @@ guide: need-vol2-rom $(MAPS) data/guide/rom_ani.bin $(WEB_MODULES) ## Rebuild th
 guide-maps: need-vol2-rom $(MAP_RENDER) ## Render every map again
 	$(PYTHON) tools/guide/render_all_maps.py
 
-guide-pages: $(WEB_MODULES) ## Build the site from the tracked guide data
-	$(UNPACK_WEB)
+guide-pages: guide-data $(WEB_MODULES) ## Build the site from the tracked guide data
 	cd web && bun run check && bun run build
 
 serve-pages: guide-pages ## Build and preview the site on port 4173
 	cd web && bun run preview --host 127.0.0.1 --port 4173
 
-web-dev: $(WEB_DATA) $(WEB_MODULES) ## Run the Vite dev server
+web-dev: guide-data $(WEB_MODULES) ## Run the Vite dev server
 	cd web && bun run dev
 
-test-web: $(WEB_DATA) $(WEB_MODULES) ## Every web check
+test-web: guide-data $(WEB_MODULES) ## Every web check
 	cd web && bun run verify
 
-audit-contrast: $(WEB_DATA) $(WEB_MODULES) ## Browser contrast audit
+audit-contrast: guide-data $(WEB_MODULES) ## Browser contrast audit
 	cd web && bun run build && bunx playwright-core install chromium && \
 		bun run audit:contrast -- --only modal:tracker --themes dark,light
 
