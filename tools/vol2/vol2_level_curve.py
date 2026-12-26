@@ -5,6 +5,7 @@ import json
 import re
 import struct
 from collections import defaultdict
+from bisect import bisect_right
 from pathlib import Path
 
 import ndspy.narc
@@ -43,6 +44,7 @@ class ExpModel:
     def __init__(self, rom=None):
         if rom is None:
             rom = ndspy.rom.NintendoDSRom.fromFile(BASE_VOL1_ROM)
+        self._curves: dict[tuple[str, int], tuple[int, ...]] = {}
         self.rom = rom
         self.lut = BB2Lookup(rom)
         self.personal = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/1/6')])
@@ -63,10 +65,15 @@ class ExpModel:
         idx = personal_index_for(self.personal, self.lut.rom_species(species), form)
         return bytes(self.personal.files[idx])
 
+    def _curve(self, species: str, form: int = 0) -> tuple[int, ...]:
+        """Total EXP at each level. `personal` never changes after __init__, so this stays valid."""
+        key = species, form
+        if key not in self._curves:
+            self._curves[key] = struct.unpack_from('<101I', self.growth.files[self._personal(species, form)[21]])
+        return self._curves[key]
+
     def growth_total(self, species: str, level: int, form: int = 0) -> int:
-        raw = self._personal(species, form)
-        curve = self.growth.files[raw[21]]
-        return struct.unpack_from('<I', curve, 4 * max(1, min(100, level)))[0]
+        return self._curve(species, form)[max(1, min(100, level))]
 
     def base_exp(self, species: str, form: int = 0) -> int:
         return struct.unpack_from('<H', self._personal(species, form), 34)[0]
@@ -96,10 +103,7 @@ class ExpModel:
         return exp, self.level_from_exp(species, exp, cap, form)
 
     def level_from_exp(self, species: str, exp: int, cap: int, form: int = 0) -> int:
-        lv = 1
-        while lv < min(cap, 100) and self.growth_total(species, lv + 1, form) <= exp:
-            lv += 1
-        return lv
+        return bisect_right(self._curve(species, form), exp, 2, max(2, min(cap, 100) + 1)) - 1
 
 
 def _windows_cfg(policy: dict) -> list[dict]:

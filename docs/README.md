@@ -22,6 +22,7 @@
   - **Design Doctrine & Live Audits:** [VOL2_PHILOSOPHY.md](vol2/VOL2_PHILOSOPHY.md), [DIFFICULTY_ANATOMY.md](vol2/DIFFICULTY_ANATOMY.md), [TEAM_DESIGN_CASE_STUDIES.md](vol2/TEAM_DESIGN_CASE_STUDIES.md), [BALANCE_AUDIT.md](vol2/BALANCE_AUDIT.md), [ITEM_OBTAINABILITY.md](vol2/ITEM_OBTAINABILITY.md), [DESIGN_DECISION_LOG.md](vol2/DESIGN_DECISION_LOG.md)
 - **[`docs/vol3/`](vol3/):** The New 3DS exclusive trilogy.
   - [README.md](vol3/README.md) — The three acts, saves, builds and where Vol. III's data and code live
+  - [DOCTRINE.md](vol3/DOCTRINE.md) — How Vol. II's 23 laws apply to three acts
 - **[`docs/3ds/`](3ds/):** Native New 3DS engine architecture, PICA200 pipeline, widescreen UI, engine features, and verification status.
   - [ARCHITECTURE.md](3ds/ARCHITECTURE.md) — 3DS port architecture & 4-core threading layout
   - [PIPELINE_PORT.md](3ds/PIPELINE_PORT.md) — Resident PICA200 display pipeline & capture design

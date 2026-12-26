@@ -1,0 +1,743 @@
+{
+  "description": "Vol. III replaces Vol. II's route and boss teams, so each Challenge plan has its own tactic, opening play and two responses. Easy and Normal tips cover the three early minibosses.",
+  "plans": {
+    "44": {
+      "tactic": "hazards",
+      "title": "Hazard pressure",
+      "plan": "Glimmora can lay Stealth Rock, and Toxic Debris punishes physical hits on it. Garbodor can add Toxic Spikes behind it.",
+      "responses": [
+        "Pop the Air Balloon, then hit Glimmora with a Ground move.",
+        "Clear the hazards or stay in. Starmie can only spin away your own."
+      ]
+    },
+    "134": {
+      "tactic": "fake out",
+      "title": "Fake Out into Close Combat",
+      "plan": "Delcatty opens with Fake Out. Levitate keeps Eelektross off the ground while Close Combat covers its Rock and Steel switch-ins.",
+      "responses": [
+        "Lead with a Ghost type. Fake Out cannot touch it.",
+        "Use Grass moves on Eelektross. Levitate blocks Ground."
+      ]
+    },
+    "142": {
+      "tactic": "sticky web",
+      "title": "Web and blades",
+      "plan": "Come back around level 58. Leavanny can lay Sticky Web, then Sharpness powers up Leaf Blade, X-Scissor and Sacred Sword.",
+      "responses": [
+        "Flying moves hit Leavanny four times as hard.",
+        "Use Ground moves on Heatmor. Flash Fire makes it immune to Fire."
+      ]
+    },
+    "181": {
+      "tactic": "terrain",
+      "title": "Grassy opening",
+      "plan": "Flabébé brings Grassy Terrain, so Vine Whip hits harder and its team heals each turn. Spritzee builds up Echoed Voice.",
+      "responses": [
+        "Use Poison moves on either Pokémon.",
+        "Knock out Spritzee before Echoed Voice grows."
+      ]
+    },
+    "219": {
+      "tactic": "speed boost",
+      "title": "Accelerating steel",
+      "plan": "Revavroom gains Speed each turn behind an Air Balloon and Protect. Aegislash can poison whatever is still standing.",
+      "responses": [
+        "Break the balloon, then use a Ground move.",
+        "Hit Aegislash after it attacks. Its defenses drop in Blade Forme."
+      ]
+    },
+    "226": {
+      "tactic": "drain",
+      "title": "Guard the healer",
+      "plan": "Petilil uses priority Giga Drain to stay healthy. Igglybuff covers it with Heat Wave.",
+      "responses": [
+        "Use Poison or Steel moves on Petilil. Break its Focus Sash with a spread move first.",
+        "Avoid contact moves on Igglybuff. Fluffy halves them."
+      ]
+    },
+    "252": {
+      "tactic": "helping hand",
+      "title": "Cover fire",
+      "plan": "Swablu can boost Helioptile with Helping Hand or slow your team with Icy Wind.",
+      "responses": [
+        "Use Fighting or Ground moves on Helioptile. Dry Skin absorbs Water.",
+        "Knock out Swablu with Poison, Steel, Electric, Ice or Rock moves."
+      ]
+    },
+    "257": {
+      "tactic": "feint",
+      "title": "Protect the striker",
+      "plan": "Cranidos can Protect while Zangoose attacks with elemental punches. Feint breaks through your own Protect.",
+      "responses": [
+        "Use a Fairy move on Cranidos. It threatens Zangoose too.",
+        "Lower their Attack. Both rely on physical moves."
+      ]
+    },
+    "267": {
+      "tactic": "rain",
+      "title": "Rain relay",
+      "plan": "Castform sets rain with Rain Dance and fires off strong Hydro Pumps. Drizzile inherits the rain for Water Pulse.",
+      "responses": [
+        "Change the weather or stall the rain out.",
+        "Bring a Water resistance. Use Fighting moves on Castform while it is a Normal type."
+      ]
+    },
+    "274": {
+      "tactic": "stakeout",
+      "title": "Punish the switch",
+      "plan": "Gumshoos deals double damage to a Pokémon that just switched in. Hypno can use Nasty Plot beside it.",
+      "responses": [
+        "Stay in against Gumshoos when you can.",
+        "Use Fighting or Fairy moves on Gumshoos, and Bug moves on Hypno."
+      ]
+    },
+    "291": {
+      "tactic": "speed control",
+      "title": "Paralyze and strike",
+      "plan": "Dedenne can paralyze you with Nuzzle or boost Roserade with Helping Hand.",
+      "responses": [
+        "A Ground type ignores Nuzzle and threatens both Pokémon.",
+        "Use Psychic or Fire moves on Roserade. Volt Absorb feeds on Electric moves."
+      ]
+    },
+    "293": {
+      "tactic": "leech seed",
+      "title": "Seed and drain",
+      "plan": "Pumpkaboo can plant Leech Seed. Bayleef then brings Grassy Terrain, which powers up Giga Drain.",
+      "responses": [
+        "Switch to shed the seed, or use a Grass type to block it.",
+        "Use Flying moves on either Pokémon. Flash Fire protects Pumpkaboo from Fire."
+      ]
+    },
+    "312": {
+      "tactic": "water spout",
+      "title": "Cut and flood",
+      "plan": "Kingler swings with Sheer Force. Jellicent's Water Spout is strongest at full HP.",
+      "responses": [
+        "Damage Jellicent early to weaken Water Spout.",
+        "Use Electric moves. They hit both Pokémon hard."
+      ]
+    },
+    "314": {
+      "tactic": "shell smash",
+      "title": "Shell Smash finisher",
+      "plan": "Huntail can use Shell Smash, then break screens with Psychic Fangs.",
+      "responses": [
+        "Use priority moves after Shell Smash lowers its defenses.",
+        "Use Electric moves on Huntail. Mantine holds a Wacan Berry, so save a Rock move for it."
+      ]
+    },
+    "336": {
+      "tactic": "storm drain",
+      "title": "Water trap",
+      "plan": "Maractus absorbs Water moves with Storm Drain and recovers with Synthesis. Sandslash clears your hazards with Rapid Spin.",
+      "responses": [
+        "Use Ice moves on both Pokémon.",
+        "Do not aim Water moves at Maractus. They raise its Sp. Atk."
+      ]
+    },
+    "337": {
+      "tactic": "sun",
+      "title": "Early sunshine",
+      "plan": "Vulpix's Drought brings the sun for Ember and Incinerate. Eevee's Pixilate turns Tackle and Covet into Fairy moves.",
+      "responses": [
+        "Use Rock or Ground moves on Vulpix and Houndour.",
+        "Use Fighting moves on Eevee and Houndour."
+      ]
+    },
+    "344": {
+      "tactic": "terrain",
+      "title": "Electric Terrain and Mega Metagross",
+      "plan": "Magnezone sets Electric Terrain behind an Air Balloon. Galvantula can lay Sticky Web, and Klinklang can use Shift Gear.",
+      "responses": [
+        "A Ground type blocks Volt Switch and Thunder.",
+        "Clear Sticky Web, then use Fire or Ground moves on Metagross."
+      ]
+    },
+    "345": {
+      "tactic": "toxic spikes",
+      "title": "Hazards and mixed attackers",
+      "plan": "Drapion can lay Toxic Spikes behind a Focus Sash. Kingambit gains Attack if you lower its stats, and Hydreigon attacks from the special side.",
+      "responses": [
+        "A grounded Poison type absorbs Toxic Spikes.",
+        "Use Fairy moves on Hydreigon and Fighting moves on Kingambit. Do not lower Kingambit's stats."
+      ]
+    },
+    "463": {
+      "tactic": "analytic",
+      "title": "Slow retaliation",
+      "plan": "Magnemite moves last to power up Analytic. Drowzee and Magnemite can both paralyze you with Thunder Wave.",
+      "responses": [
+        "Use Ground moves on Magnemite and Bug moves on Drowzee.",
+        "A slower Pokémon takes away the Analytic bonus."
+      ]
+    },
+    "467": {
+      "tactic": "tailwind",
+      "title": "Scout and finish",
+      "plan": "Cyclizar can leave with U-turn. Talonflame can use Tailwind, and Gale Wings gives Brave Bird priority at full HP.",
+      "responses": [
+        "Chip Talonflame to turn off Gale Wings.",
+        "Use Rock moves on Talonflame and Fairy or Fighting moves on Cyclizar."
+      ]
+    },
+    "469": {
+      "tactic": "defiant",
+      "title": "Punish stat drops",
+      "plan": "Obstagoon gains Attack when you lower one of its stats. Bombirdier uses Rock Slide to cover Flying switch-ins.",
+      "responses": [
+        "Leave Intimidate and Sticky Web out of this fight.",
+        "Use Fighting moves on Obstagoon and Electric moves on Bombirdier."
+      ]
+    },
+    "479": {
+      "tactic": "rain",
+      "title": "Rain and Thunder",
+      "plan": "Swanna brings rain. Galvantula's Thunder cannot miss in it.",
+      "responses": [
+        "A Ground type blocks Thunder. Watch for Energy Ball.",
+        "Use Electric moves on Swanna and Rock moves on Galvantula."
+      ]
+    },
+    "492": {
+      "tactic": "no guard",
+      "title": "Nowhere to hide",
+      "plan": "Golurk's No Guard makes Headlong Rush and Stone Edge hit every time. Runerigus punishes contact with Iron Barbs and Rocky Helmet.",
+      "responses": [
+        "Use Water or Ice moves on Golurk and Runerigus.",
+        "Attack Runerigus from range."
+      ]
+    },
+    "506": {
+      "tactic": "rock head",
+      "title": "Recoil without cost",
+      "plan": "Golem and Emboar use Head Smash with no recoil thanks to Rock Head. Garganacl always survives one hit with Sturdy.",
+      "responses": [
+        "Use Water moves on every member. Golem's Passho Berry softens the first one.",
+        "Chip Garganacl before you commit your strongest attack."
+      ]
+    },
+    "537": {
+      "tactic": "toxic spikes",
+      "title": "Poison and static",
+      "plan": "Foongus can lay Toxic Spikes and heal with Regenerator. Emolga uses priority Flying moves at full HP and can paralyze you.",
+      "responses": [
+        "A grounded Poison type absorbs Toxic Spikes.",
+        "Use Ice moves. Emolga's Charti Berry only softens Rock."
+      ]
+    },
+    "549": {
+      "tactic": "unaware",
+      "title": "Deny setup",
+      "plan": "Grafaiai opens with First Impression. Clefable ignores your stat boosts with Unaware.",
+      "responses": [
+        "Win with raw damage. Boosts do nothing against Clefable.",
+        "Use Ground moves on Grafaiai and Poison moves on Clefable."
+      ]
+    },
+    "557": {
+      "tactic": "volt switch",
+      "title": "Hit and hand off",
+      "plan": "Galvantula can leave with Volt Switch and bring in Pinsir. Mold Breaker lets Pinsir's Earthquake hit through protective abilities.",
+      "responses": [
+        "A Ground type stops Volt Switch.",
+        "Use Fire moves on Escavalier and Galvantula. Pinsir takes extra damage from them too."
+      ]
+    },
+    "563": {
+      "tactic": "echoed voice",
+      "title": "Growing echo",
+      "plan": "Hoothoot repeats Echoed Voice for more damage each turn. Porygon's Download boosts the attack that suits your weaker defense.",
+      "responses": [
+        "Knock out Hoothoot quickly or bring in a Ghost type.",
+        "Use Fighting or Ground moves on Porygon."
+      ]
+    },
+    "571": {
+      "tactic": "water absorb",
+      "title": "Water immunity chain",
+      "plan": "Seismitoad and Clodsire both heal from Water moves. Revavroom covers them against Grass and Ice.",
+      "responses": [
+        "Use Grass moves on Seismitoad and Ground moves on Clodsire.",
+        "Use Ground moves on Revavroom. Levitate keeps Rotom safe from them."
+      ]
+    },
+    "594": {
+      "tactic": "future sight",
+      "title": "Delayed pressure",
+      "plan": "Bronzong can set up Future Sight while Cofagrigus burns you with Will-O-Wisp. Hex doubles in power on a burned target.",
+      "responses": [
+        "Bring a Dark type for Future Sight and Hex.",
+        "Use a Fire type against Will-O-Wisp."
+      ]
+    },
+    "633": {
+      "tactic": "disable",
+      "title": "Locked out",
+      "plan": "Venonat can confuse you with Supersonic, then Disable your last move. Sewaddle follows with Bug Bite.",
+      "responses": [
+        "Use Fire or Flying moves on both Pokémon.",
+        "Bring two attacks so Disable cannot stop you."
+      ]
+    },
+    "662": {
+      "tactic": "sand",
+      "title": "Sand and speed drops",
+      "plan": "Hippopotas brings a sandstorm. Both Pokémon can lower your Speed with Bulldoze.",
+      "responses": [
+        "Use a Flying type to avoid Bulldoze, but watch for Rock Slide.",
+        "Use Water, Grass or Ice moves."
+      ]
+    },
+    "674": {
+      "tactic": "stealth rock",
+      "title": "Rocks in the sand",
+      "plan": "Hippopotas brings a sandstorm and can lay Stealth Rock. Roggenrola's Sturdy survives one hit from full HP.",
+      "responses": [
+        "Use Water or Grass moves on all three.",
+        "Send Rock, Ground or Steel types. The sandstorm does not hurt them."
+      ]
+    },
+    "680": {
+      "tactic": "rock head",
+      "title": "Head Smash at a price",
+      "plan": "Onix takes recoil from Head Smash. Levitate keeps Probopass off the ground while it spreads paralysis.",
+      "responses": [
+        "Let Onix wear itself down, then finish it with Water or Grass moves.",
+        "Use Water, Grass or Fighting moves on Probopass. Levitate blocks Ground."
+      ]
+    },
+    "738": {
+      "tactic": "u-turn",
+      "title": "Pivot into Icy Wind",
+      "plan": "Noibat can bring Smoochum in with U-turn. Smoochum slows you with Icy Wind and can confuse you with Sweet Kiss.",
+      "responses": [
+        "Use Rock moves. They hit both Pokémon hard.",
+        "Save Water moves. Dry Skin turns them into healing for Smoochum."
+      ]
+    },
+    "739": {
+      "tactic": "leech seed",
+      "title": "Seeds and powders",
+      "plan": "Shroomish, Cottonee and Petilil all carry Leech Seed. Petilil can also use Sleep Powder.",
+      "responses": [
+        "A Grass type ignores Leech Seed and powder moves.",
+        "Use Fire or Flying moves on all three."
+      ]
+    },
+    "834": {
+      "tactic": "shell smash",
+      "title": "Mt. Silver summit",
+      "plan": "Blastoise can use Shell Smash, and White Herb restores its defenses. Mega Charizard Y brings the sun for Weather Ball and SolarBeam.",
+      "responses": [
+        "Change the weather after Charizard Mega Evolves.",
+        "Use Rock moves on Charizard and Electric moves on Blastoise."
+      ]
+    },
+    "1000": {
+      "tactic": "stun spore",
+      "title": "Powder and wings",
+      "plan": "Butterfree lands Stun Spore more often with Compound Eyes. Orbeetle can use Calm Mind and bounces your hazards back.",
+      "responses": [
+        "Lead with a Grass type to ignore Stun Spore.",
+        "Use Rock or Flying moves on both Pokémon."
+      ]
+    },
+    "1009": {
+      "tactic": "intimidate",
+      "title": "Attack control",
+      "plan": "Stoutland lowers your Attack with Intimidate and paralyzes with Thunder Wave. Arcanine can finish with Extreme Speed.",
+      "responses": [
+        "Use special attacks.",
+        "Send a Ghost type into Extreme Speed. Watch for Crunch."
+      ]
+    },
+    "1010": {
+      "tactic": "stealth rock",
+      "title": "Priority rocks",
+      "plan": "Meowstic lays Stealth Rock before you move. Alakazam follows with fast special attacks and ignores hazard damage.",
+      "responses": [
+        "Clear the rocks with Rapid Spin or Defog once Meowstic is gone.",
+        "Use priority moves or Dark moves on Alakazam."
+      ]
+    },
+    "1015": {
+      "tactic": "screens",
+      "title": "Screens and Sleep Powder",
+      "plan": "Impidimp raises Reflect and Light Screen before you move. Skiploom can use Sleep Powder behind them.",
+      "responses": [
+        "Break the screens with Brick Break or Defog.",
+        "Use Ice moves on Swablu and Skiploom."
+      ]
+    },
+    "1017": {
+      "tactic": "calm mind",
+      "title": "Screens for Gardevoir",
+      "plan": "Sigilyph can raise Reflect and Light Screen. Gardevoir sets up with Calm Mind behind them.",
+      "responses": [
+        "Break the screens with Brick Break or Defog.",
+        "Use Ghost moves. They hit every member hard."
+      ]
+    },
+    "1020": {
+      "tactic": "dragon dance",
+      "title": "Two Dragon Dances",
+      "plan": "Feraligatr and Gyarados both raise Attack and Speed with Dragon Dance. Gyarados can use Hurricane as well.",
+      "responses": [
+        "Use Electric moves. Gyarados takes four times the damage.",
+        "Remove boosts with Haze or force a switch with Roar."
+      ]
+    },
+    "1024": {
+      "tactic": "light screen",
+      "title": "Screen and delayed hit",
+      "plan": "Espeon can raise Light Screen, then set up Future Sight. Magic Bounce reflects your status moves.",
+      "responses": [
+        "Use physical attacks.",
+        "Use Dark or Ghost moves on both Pokémon."
+      ]
+    },
+    "1028": {
+      "tactic": "encore",
+      "title": "Encore the wrong move",
+      "plan": "Spheal can lock you into a move with Encore. Skrelp's Adaptability powers up Water Pulse and Poison Tail.",
+      "responses": [
+        "Attack instead of setting up in front of Spheal.",
+        "Use Electric moves on both Pokémon."
+      ]
+    },
+    "1034": {
+      "tactic": "fake out",
+      "title": "Fake Out and Pixilate",
+      "plan": "Makuhita can open with Fake Out. Eevee's Quick Attack and Swift become Fairy moves with Pixilate.",
+      "responses": [
+        "Lead with a Ghost type to stop Fake Out.",
+        "Use Fighting moves on Munchlax and Eevee."
+      ]
+    },
+    "1045": {
+      "tactic": "toxic spikes",
+      "title": "Poisoned waters",
+      "plan": "Omanyte and Foongus can lay Toxic Spikes. Mareanie and Foongus heal with Regenerator when they switch out.",
+      "responses": [
+        "A grounded Poison type absorbs Toxic Spikes. Steel types are immune.",
+        "Use Grass moves on Omanyte, and Psychic moves on Mareanie and Foongus."
+      ]
+    },
+    "1059": {
+      "tactic": "fake out",
+      "title": "Fake Out and five-hit Heracross",
+      "plan": "Meditite and Croagunk can open with Fake Out. Machoke's No Guard lands every Cross Chop, and Mega Heracross hits five times with Rock Blast.",
+      "responses": [
+        "Use Flying moves. All five take extra damage.",
+        "Lead with a Ghost type to stop Fake Out. Watch for Knock Off."
+      ]
+    },
+    "1061": {
+      "tactic": "screens",
+      "title": "Long screens",
+      "plan": "Bronzor raises Reflect and Light Screen, and Light Clay makes them last. Honedge can use Swords Dance behind them.",
+      "responses": [
+        "Use Fire or Ground moves. Levitate protects Bronzor from Ground.",
+        "Break the screens with Brick Break or Defog."
+      ]
+    },
+    "1070": {
+      "tactic": "hex",
+      "title": "Burns and Hex",
+      "plan": "Drifloon and Yamask can burn you with Will-O-Wisp, which doubles the power of Hex. Sableye sends status moves back with Magic Bounce after it Mega Evolves.",
+      "responses": [
+        "Use Ghost moves on the first three and Fairy moves on Sableye.",
+        "A Normal type takes no damage from Ghost moves. Watch for Knock Off."
+      ]
+    },
+    "1071": {
+      "tactic": "steam engine",
+      "title": "Turn up the heat",
+      "plan": "Carkol's Steam Engine sharply raises its Speed when a Fire or Water move hits it. Larvesta's Flame Body can burn you on contact.",
+      "responses": [
+        "Use Ground moves on Carkol. It takes four times the damage.",
+        "Use Rock moves on Sizzlipede and Larvesta."
+      ]
+    },
+    "1074": {
+      "tactic": "speed control",
+      "title": "Slow you down",
+      "plan": "Blitzle can paralyze you with Thunder Wave, and Shieldon's Rock Tomb lowers your Speed. Shieldon can lay Stealth Rock as well.",
+      "responses": [
+        "Use Ground moves on all three.",
+        "A Ground type is immune to Thunder Wave."
+      ]
+    },
+    "1086": {
+      "tactic": "tailwind",
+      "title": "Fast wings",
+      "plan": "Murkrow can set Tailwind for the team. At full HP, Talonflame's Gale Wings gives Brave Bird priority.",
+      "responses": [
+        "Use Electric or Rock moves. Gligar is immune to Electric, so use Water or Ice on it.",
+        "Chip Talonflame to turn off Gale Wings."
+      ]
+    },
+    "1091": {
+      "tactic": "scrappy",
+      "title": "Scrappy opening",
+      "plan": "Bewear's Hammer Arm and Strength can hit Ghost types. Orthworm heals from Ground moves.",
+      "responses": [
+        "Use Fairy or Psychic moves on Bewear.",
+        "Use Fire or Fighting moves on Orthworm. Keep Ground moves away from it."
+      ]
+    },
+    "1092": {
+      "tactic": "dragon tail",
+      "title": "Rocks and forced switches",
+      "plan": "Steelix lays Stealth Rock, then drags in new targets with Dragon Tail. Escavalier can set up with Swords Dance.",
+      "responses": [
+        "Clear the rocks, or use a Fairy type to stop Dragon Tail.",
+        "Use Fire moves on both. Escavalier takes four times the damage."
+      ]
+    },
+    "1107": {
+      "tactic": "first impression",
+      "title": "First Impression",
+      "plan": "Spidops opens with First Impression beside Ribombee's Stun Spore. Magic Bounce sends status moves back from Rabsca.",
+      "responses": [
+        "Use Rock moves on all three.",
+        "Protect on the first turn to block First Impression."
+      ]
+    },
+    "1108": {
+      "tactic": "sticky web",
+      "title": "Webs and first strikes",
+      "plan": "Araquanid can lay Sticky Web. Golisopod enters with First Impression, and Scizor follows with Bullet Punch.",
+      "responses": [
+        "Use Fire or Flying moves, and clear Sticky Web.",
+        "Use Protect when Golisopod enters to block First Impression."
+      ]
+    },
+    "1109": {
+      "tactic": "moxie",
+      "title": "Moxie into Punk Rock",
+      "plan": "Scrafty opens with Fake Out and gains Attack with each knockout. Pyroar's Punk Rock strengthens Hyper Voice.",
+      "responses": [
+        "Use Fairy moves on Scrafty and Mandibuzz.",
+        "Use Fighting or Ground moves on Pyroar."
+      ]
+    },
+    "1133": {
+      "tactic": "sticky web",
+      "title": "Fairies on the web",
+      "plan": "Slurpuff can lay Sticky Web to slow your switches. Dachsbun's Flare Blitz covers Steel types.",
+      "responses": [
+        "Use Poison moves on all three.",
+        "Do not use Fire moves on Dachsbun. Well-Baked Body blocks them and raises its Defense."
+      ]
+    },
+    "1141": {
+      "tactic": "calm mind",
+      "title": "Calm Mind and Milk Drink",
+      "plan": "Farigiraf's Armor Tail blocks your priority moves. Clefable can use Calm Mind, and Miltank lays Stealth Rock and heals with Milk Drink.",
+      "responses": [
+        "Use Fighting moves on Lickilicky, Lopunny and Miltank.",
+        "Use Poison or Steel moves on Clefable before it boosts."
+      ]
+    },
+    "1153": {
+      "tactic": "aurora veil",
+      "title": "Snow and Aurora Veil",
+      "plan": "Mega Abomasnow uses Aurora Veil in its own snow. Cetitan doubles its Speed there with Slush Rush.",
+      "responses": [
+        "Break Aurora Veil with Brick Break or change the weather.",
+        "Use Fire moves on Abomasnow. It takes four times the damage."
+      ]
+    },
+    "1155": {
+      "tactic": "roost",
+      "title": "Slow special attacker",
+      "plan": "Delcatty's Fur Coat halves physical damage. Drampa gains Sp. Atk with Berserk and heals with Roost.",
+      "responses": [
+        "Use special Poison or Steel moves on Delcatty.",
+        "Knock Drampa out from above half HP before Berserk activates."
+      ]
+    },
+    "1161": {
+      "tactic": "swords dance",
+      "title": "Swords Dance and Aqua Jet",
+      "plan": "Beartic can use Swords Dance, then finish weakened targets with Aqua Jet. Coalossal turns Fire moves into power with Flash Fire.",
+      "responses": [
+        "Use Fairy or Fighting moves on Beartic.",
+        "Use Water moves on Rhyperior and Ground moves on Coalossal."
+      ]
+    },
+    "1187": {
+      "tactic": "terrain",
+      "title": "Terrain handoff",
+      "plan": "Meganium brings Grassy Terrain for Energy Ball. Exeggutor replaces it with Psychic Terrain, which powers up Psychic and blocks priority moves.",
+      "responses": [
+        "Use Flying moves on all three.",
+        "Replace the terrain with your own."
+      ]
+    },
+    "1193": {
+      "tactic": "analytic",
+      "title": "Bait and punish",
+      "plan": "Overqwil lowers your Attack with Intimidate and can lay Toxic Spikes. Starmie's Analytic grows stronger when it moves last.",
+      "responses": [
+        "Move after Starmie to remove its bonus.",
+        "Use Ground moves on Overqwil and Electric or Grass moves on the others."
+      ]
+    },
+    "1201": {
+      "tactic": "rock slide",
+      "title": "Dragon crossfire",
+      "plan": "Dragonite can paralyze you while Tyrantrum attacks with Rock Slide. Haxorus can set up with Swords Dance.",
+      "responses": [
+        "Use Fairy or Ice moves on Dragonite and Tyrantrum, and Ground moves on Haxorus.",
+        "Use Wide Guard against Rock Slide."
+      ]
+    },
+    "1203": {
+      "tactic": "mirror armor",
+      "title": "Mirror Armor lead",
+      "plan": "Skarmory reflects stat drops and lays Spikes. Arctibax ignores burns and gains Attack from Fire moves.",
+      "responses": [
+        "Skip Intimidate and Icy Wind against Skarmory.",
+        "Use Fighting or Rock moves on Arctibax and Water, Grass or Ice moves on Ursaluna."
+      ]
+    },
+    "1213": {
+      "tactic": "dragon dance",
+      "title": "Dragon Dance relay",
+      "plan": "Gyarados and Haxorus can both use Dragon Dance. Kingdra can use Focus Energy, then land critical hits with Sniper.",
+      "responses": [
+        "Use Fairy moves on most of the team. Archaludon and Haxorus need a Ground or Fighting move.",
+        "Remove boosts with Haze or force a switch with Roar."
+      ]
+    },
+    "1235": {
+      "tactic": "dragon dance",
+      "title": "Radio Tower core",
+      "plan": "Mega Gyarados can use Dragon Dance after Pyroar weakens your team with Hyper Voice. Kingambit gains Attack if you lower its stats.",
+      "responses": [
+        "Use Fighting moves on Kingambit and Gyarados after it Mega Evolves.",
+        "Leave Intimidate out against Kingambit."
+      ]
+    },
+    "1236": {
+      "tactic": "u-turn",
+      "title": "Dark Aura",
+      "plan": "Yveltal's Dark Aura powers up Dark Pulse. Oblivion Wing returns most of the damage it deals as HP.",
+      "responses": [
+        "Use Electric, Ice, Rock or Fairy moves.",
+        "Keep a Rock or Steel type for Oblivion Wing. Watch for Heat Wave on Steel types."
+      ]
+    },
+    "1237": {
+      "tactic": "calm mind",
+      "title": "Psychic Terrain and Mega Slowbro",
+      "plan": "Indeedee's Psychic Terrain powers up the team and blocks priority moves. Espathra gains Speed while it uses Calm Mind and Protect.",
+      "responses": [
+        "Use Dark or Bug moves. They hit all six hard.",
+        "Use Electric or Grass special attacks on Slowbro. Mega Evolution raises its Defense."
+      ]
+    },
+    "1238": {
+      "tactic": "toxic spikes",
+      "title": "Toxic Spikes and Tough Claws",
+      "plan": "Glimmora, Drapion and Tentacruel can all lay Toxic Spikes. Mega Scolipede scouts with Protect, then attacks with Tough Claws.",
+      "responses": [
+        "A grounded Poison type absorbs Toxic Spikes. Steel types are immune.",
+        "Use Ground moves on the grounded members. Save a Rock or Psychic move for Crobat and Scolipede."
+      ]
+    },
+    "1239": {
+      "tactic": "fake out",
+      "title": "Mega Lucario and priority",
+      "plan": "Mega Lucario can use Nasty Plot, then finish you with Vacuum Wave. Iron Hands opens with Fake Out.",
+      "responses": [
+        "Use Psychic, Flying or Fairy moves.",
+        "Use Fire or Ground moves on Lucario, and a Ghost type for Fake Out."
+      ]
+    },
+    "1242": {
+      "tactic": "screens",
+      "title": "Screens and Nasty Plot",
+      "plan": "Grimmsnarl sets Reflect and Light Screen before you move. Darkrai can then use Dark Void and Nasty Plot.",
+      "responses": [
+        "Break the screens with Brick Break or Defog.",
+        "Use Fairy or Fighting moves on Darkrai, and carry a Lum Berry for sleep."
+      ]
+    },
+    "1243": {
+      "tactic": "dragon dance",
+      "title": "Champion's dragons",
+      "plan": "Gyarados, Flygon, Kingdra and Dragonite can all use Dragon Dance. Dragonite's Multiscale helps it survive long enough to try.",
+      "responses": [
+        "Use Ice, Fairy or Rock moves. Save one strong attack for Dragonite.",
+        "Use a weaker first hit to break Multiscale."
+      ]
+    },
+    "1256": {
+      "tactic": "taunt",
+      "title": "Loud and Scrappy",
+      "plan": "Toxtricity can use Taunt before Punk Rock Boomburst. Kangaskhan's Scrappy lets Fake Out hit Ghost types.",
+      "responses": [
+        "Use Ground moves on Toxtricity. It takes four times the damage.",
+        "Use Fighting moves on Kangaskhan."
+      ]
+    },
+    "1260": {
+      "tactic": "swords dance",
+      "title": "All-out offense",
+      "plan": "Weavile can use Swords Dance and Ice Shard, and Feraligatr can finish with Dragon Dance. Magnezone is locked into one move by Choice Specs.",
+      "responses": [
+        "Use Fighting moves on Weavile, Ursaring, Magnezone and Tyranitar.",
+        "Switch to a resistance once Magnezone chooses its move."
+      ]
+    },
+    "1265": {
+      "tactic": "helping hand",
+      "title": "Encore and Helping Hand",
+      "plan": "Alomomola can boost its partner with Helping Hand. Brionne can use Encore or Sing, and its Icy Wind slows both of your Pokémon.",
+      "responses": [
+        "Use Grass moves on all three.",
+        "Focus on Alomomola. Regenerator heals it each time it switches out."
+      ]
+    },
+    "1266": {
+      "tactic": "thunder wave",
+      "title": "Paralysis and Super Luck",
+      "plan": "Klink can paralyze you with Thunder Wave. Super Luck gives Togekiss more critical hits with Air Slash and Air Cutter.",
+      "responses": [
+        "Use Ground moves on Klink and Water moves on Drilbur.",
+        "Use Electric, Rock or Steel moves on Togekiss."
+      ]
+    }
+  },
+  "tips": {
+    "181": "Flabébé brings Grassy Terrain. Hit it with Poison moves and stop Spritzee before Echoed Voice builds up.",
+    "226": "Petilil heals with priority Giga Drain. Break its Focus Sash first, and avoid contact moves on Igglybuff.",
+    "738": "Noibat can bring Smoochum in with U-turn. Rock moves work on both, and Dry Skin heals Smoochum when Water moves hit it."
+  },
+  "lessons": {
+    "42": {
+      "slot": 2,
+      "mechanic": "Rapid Spin",
+      "lesson": "Hazard removal"
+    },
+    "396": {
+      "slot": 0,
+      "mechanic": "Thunder Wave",
+      "lesson": "Speed control"
+    },
+    "400": {
+      "slot": 0,
+      "mechanic": "Toxic",
+      "lesson": "Escalating poison"
+    },
+    "403": {
+      "slot": 2,
+      "mechanic": "Stun Spore",
+      "lesson": "Paralysis"
+    }
+  }
+}

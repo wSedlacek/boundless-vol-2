@@ -8,6 +8,16 @@ from tools.vol3.vol3_layout import VOL3_BW1_ENCOUNTER_BASE as BASE
 JOHTO = set(range(137, 145)) | set(range(147, 219))
 UNOVA = set(range(219)) - JOHTO
 SPECIAL = {31: 228, 135: 614, 136: 616, 145: 635, 146: 636}
+# These orders address permanent save flags. A change needs a migration.
+PAGE_ORDER = {
+    62: [1280 + z for z in (6, 96, 113, 317, 319, 321, 326, 329, 331, 337, 345, 348, 355, 365, 368,
+         370, 374, 378, 383, 423, 387, 152, 154, 155, 157, 160, 191, 195, 200, 205, 214, 226, 412,
+         324, 333, 339, 346, 352, 354, 230, 232, 238, 253, 255, 263, 376, 240, 385, 229, 335)],
+    63: [617, 622, 624, 1024, 1027, 1032, 1033, 1034, 1036, 1037, 1039, 1041, 1042, 1043, 1044,
+         1045, 1046, 1048, 1049, 1050, 1052, 1053, 1054, 1055, 1061, 1079, 1080, 1092, 1108,
+         1113, 1115, 1120, 1123, 1129, 1168, 1178, 1179, 1182, 1184, 1204, 1207, 1214, 1218,
+         1219, 1222, 1224, 1225, 1228, 1234, 1238, 1246, 1247, 1249, 1252],
+}
 METHODS = ('grass', 'dark_grass', 'rustling', 'surf', 'rippling_surf', 'super_rod', 'rippling_rod')
 
 
@@ -89,9 +99,12 @@ def compile_habitats(files, future, past, encounters, zone_struct, compile_past)
         icon = 3 if any(x in name for x in ('Cave', 'Tower', 'Mt.', 'Path', 'Islands', 'Well')) else 0
         pages = [[]]
         for pair in group:
-            if count(page([e for _, e in pages[-1] + [pair]], icon)) > 30:
+            # Keep a page break even when a rebalanced area would now fit on fewer pages.
+            if pages[-1] and pair[0] in PAGE_ORDER[63]:
                 pages.append([])
             pages[-1].append(pair)
+            if count(page([e for _, e in pages[-1]], icon)) > 30:
+                raise ValueError(f'Oversized Johto habitat {name}')
         for area in pages:
             rep = area[0][0]
             records.extend(struct.pack('<HBBB3x', rep, len(files), 255, 121 + len(records) // 8))
@@ -102,17 +115,7 @@ def compile_habitats(files, future, past, encounters, zone_struct, compile_past)
     files[63] = struct.pack('<4sHH', b'V3HB', result['johto'], len(mapping) // 4) + records + mapping
     if result['johto'] > 57 or len(mapping) > 256 * 4 or len(files) > 256:
         raise ValueError('Johto habitat bank exceeds native limits')
-    # These orders address permanent save flags. A change needs a migration.
-    expected = {
-        62: [1280 + z for z in (6, 96, 113, 317, 319, 321, 326, 329, 331, 337, 345, 348, 355, 365, 368,
-             370, 374, 378, 383, 423, 387, 152, 154, 155, 157, 160, 191, 195, 200, 205, 214, 226, 412,
-             324, 333, 339, 346, 352, 354, 230, 232, 238, 253, 255, 263, 376, 240, 385, 229, 335)],
-        63: [617, 622, 624, 1024, 1027, 1032, 1033, 1034, 1036, 1037, 1039, 1041, 1042, 1043, 1044,
-             1045, 1046, 1048, 1049, 1050, 1052, 1053, 1054, 1055, 1061, 1079, 1080, 1092, 1108,
-             1113, 1115, 1120, 1123, 1129, 1168, 1178, 1179, 1182, 1184, 1204, 1207, 1214, 1218,
-             1219, 1222, 1224, 1225, 1228, 1234, 1238, 1246, 1247, 1249, 1252],
-    }
-    for table, reps in expected.items():
+    for table, reps in PAGE_ORDER.items():
         data = files[table]
         _, n, size = struct.unpack_from('<4sHH', data)
         rows = list(struct.iter_unpack('<HBBB3x', data[8:8+n*8]))

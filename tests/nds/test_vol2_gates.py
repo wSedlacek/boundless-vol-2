@@ -3,7 +3,7 @@
 
 Proves that both tools/vol2/validate_vol2.py and tools/nds/verify_rom.py --with-vol2
 actively reject every critical/high/medium failure mode (zero false passes).
-Run via: `make test-vol2` or `PYTHONPATH=. python3 -m unittest tests/test_vol2_gates.py -v`
+Run via: `make test-vol2` or `python3 tools/run_tests.py tests.nds.test_vol2_gates`
 """
 from __future__ import annotations
 
@@ -584,6 +584,13 @@ class TestVol2Gates(unittest.TestCase):
 
         errs = self._validate_with_override('curriculum.json', mut)
         self.assertTrue(any('[Law 13 Move TM Price]' in e for e in errs))
+
+    def test_reject_wild_mega(self):
+        def mut(e):
+            loc = next(x for x in e['locations'] if x['enc_id'] == 102)
+            next(s for s in loc['methods']['rippling_surf'] if s['species'] == 'Dragonite')['form'] = 1
+        errs = self._validate_with_override('encounters.json', mut)
+        self.assertTrue(any('[Law 8c Wild Mega] enc_102 has Dragonite form 1' in e for e in errs), errs)
 
     def test_06_reject_swapped_pokedex_habitats(self):
         orig_55, orig_56 = vr.HABITAT_ENC_MAP[55], vr.HABITAT_ENC_MAP[56]

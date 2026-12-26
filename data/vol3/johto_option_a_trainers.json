@@ -132,7 +132,7 @@
             "Hex",
             "Psybeam",
             "Confuse Ray",
-            "Pain Split"
+            "Dazzling Gleam"
           ]
         },
         {
@@ -186,7 +186,7 @@
             "Hex",
             "Psybeam",
             "Confuse Ray",
-            "Pain Split"
+            "Dazzling Gleam"
           ]
         },
         {
@@ -265,7 +265,7 @@
           "moves": [
             "Brick Break",
             "Bug Bite",
-            "Aerial Ace",
+            "Rock Blast",
             "Bulk Up"
           ]
         }
@@ -331,8 +331,8 @@
           "item": "Heracronite",
           "moves": [
             "Brick Break",
-            "Pin Missile",
-            "Aerial Ace",
+            "Bug Bite",
+            "Rock Blast",
             "Bulk Up"
           ]
         }
@@ -372,7 +372,7 @@
           "item": "Sitrus Berry",
           "moves": [
             "Play Rough",
-            "Iron Head",
+            "Metal Claw",
             "Fake Out",
             "Knock Off"
           ]
@@ -426,7 +426,7 @@
           "item": "Sitrus Berry",
           "moves": [
             "Play Rough",
-            "Iron Head",
+            "Metal Claw",
             "Fake Out",
             "Knock Off"
           ]
@@ -495,7 +495,7 @@
             "Pluck",
             "Hone Claws",
             "Taunt",
-            "Steel Wing"
+            "Body Press"
           ]
         },
         {
@@ -562,7 +562,7 @@
             "Pluck",
             "Hone Claws",
             "Taunt",
-            "Steel Wing"
+            "Body Press"
           ]
         },
         {
@@ -678,7 +678,7 @@
           "ability_slot": 1,
           "item": "Black Belt",
           "moves": [
-            "Pin Missile",
+            "Skitter Smack",
             "Brick Break",
             "Aerial Ace",
             "Rock Tomb"
@@ -758,7 +758,7 @@
           "ability_slot": 2,
           "item": "Black Belt",
           "moves": [
-            "Pin Missile",
+            "Skitter Smack",
             "Brick Break",
             "Aerial Ace",
             "Rock Slide"
@@ -1358,7 +1358,7 @@
           "item": "Feraligite",
           "moves": [
             "Waterfall",
-            "Ice Fang",
+            "Body Slam",
             "Crunch",
             "Agility"
           ]
@@ -1412,7 +1412,7 @@
           "item": "Feraligite",
           "moves": [
             "Waterfall",
-            "Ice Fang",
+            "Body Slam",
             "Crunch",
             "Dragon Dance"
           ]
@@ -1491,7 +1491,7 @@
           "item": "Feraligite",
           "moves": [
             "Liquidation",
-            "Ice Punch",
+            "Double-Edge",
             "Crunch",
             "Dragon Dance"
           ]
@@ -1558,7 +1558,7 @@
           "item": "Feraligite",
           "moves": [
             "Liquidation",
-            "Ice Punch",
+            "Double-Edge",
             "Crunch",
             "Dragon Dance"
           ]
@@ -1584,7 +1584,7 @@
         {
           "species": "Crobat",
           "ability": "Infiltrator",
-          "item": "Black Sludge",
+          "item": "Sharp Beak",
           "moves": [
             "Brave Bird",
             "Cross Poison",
@@ -1698,7 +1698,7 @@
           "ability_slot": 1,
           "item": "Scope Lens",
           "moves": [
-            "Cross Poison",
+            "Poison Jab",
             "Night Slash",
             "Earthquake",
             "Ice Fang"
@@ -1955,7 +1955,7 @@
           "level": 57,
           "ability": "Levitate",
           "ability_slot": 1,
-          "item": "Black Sludge",
+          "item": "Leftovers",
           "moves": [
             "Sludge Bomb",
             "Thunderbolt",
@@ -1970,7 +1970,7 @@
           "ability_slot": 3,
           "item": "Sitrus Berry",
           "moves": [
-            "Cross Poison",
+            "Poison Jab",
             "Crunch",
             "Earthquake",
             "Knock Off"
@@ -2188,7 +2188,7 @@
           "item": "Oran Berry",
           "moves": [
             "Scratch",
-            "Pursuit",
+            "Covet",
             "Sand Attack",
             "Fury Swipes"
           ]
@@ -2198,7 +2198,7 @@
           "level": 9,
           "ability": "Intimidate",
           "ability_slot": 1,
-          "item": "Oran Berry",
+          "item": "Soft Sand",
           "moves": [
             "Bite",
             "Sand Tomb",

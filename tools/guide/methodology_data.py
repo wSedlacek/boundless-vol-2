@@ -16,6 +16,7 @@ from research.scripts.analyze_difficulty import (HAZARD_MOVES, OFFENSIVE_ITEMS, 
                                          PRIORITY_MOVES, SPEED_CTRL, SURVIVAL_ITEMS)
 from tools.vol2.vol2_lib import (_challenge_tier_params, _easy_tier_params, _normal_tier_params,
                                    classify_trainer_tier)
+from tools.vol2.team_design import challenge_roster
 from tools.vol3.teams import campaign_trainers
 
 OUT = ROOT / 'research/snapshots/methodology_snapshot.json'
@@ -205,11 +206,8 @@ def build(refresh_base=False):
         return dict(item='' if item == 'None' else item, moves=mon.get('move_names', []))
 
     def bw1_party(boss, mode):
-        roster = [bw1_mon(mon) for mon in boss['roster']]
-        if mode == 'Challenge' and 'challenge_addition' in boss:
-            extra = bw1_mon(boss['challenge_addition'])
-            roster = [*roster[:-1], extra, roster[-1]]
-        return roster
+        challenge = mode == 'Challenge' and 'challenge_addition' in boss
+        return [bw1_mon(mon) for mon in (challenge_roster(boss) if challenge else boss['roster'])]
 
     def v3_party(t, mode):
         if mode == 'Challenge' and 'challenge' in t:

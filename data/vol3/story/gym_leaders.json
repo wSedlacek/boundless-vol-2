@@ -883,6 +883,98 @@
         "trailing_page": false,
         "text": "Clair: The Dragon Clan respects\nstrength earned through trust.[SCROLL]Don't disappoint me out there."
       }
+    ],
+    "briefings": [
+      {
+        "key": "GUIDE_ecruteak_morty",
+        "category": "briefing",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G1",
+        "speaker": "Gym Guide",
+        "era": "bw2",
+        "zone_id": 1098,
+        "script_id": 1479,
+        "text_bank": 771,
+        "msg_id": 7,
+        "trainer_id": 1070,
+        "trailing_page": false,
+        "text": "Morty burns your team with\nWill-O-Wisp.[PAGE]\nHex hits twice as hard after that.\nA Rawst Berry cures one burn.[PAGE]\nHis Sableye fears only Fairy\nattacks."
+      },
+      {
+        "key": "GUIDE_olivine_jasmine",
+        "category": "briefing",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G3",
+        "speaker": "Gym Guide",
+        "era": "bw2",
+        "zone_id": 1076,
+        "script_id": 1435,
+        "text_bank": 749,
+        "msg_id": 9,
+        "trainer_id": 1061,
+        "trailing_page": false,
+        "text": "Jasmine opens with Magneton and\nThunder Wave.[PAGE]\nA Ground type ignores it. Save a\nspecial Water attack for Steelix."
+      },
+      {
+        "key": "GUIDE_violet_falkner",
+        "category": "briefing",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G4",
+        "speaker": "Gym Guide",
+        "era": "bw2",
+        "zone_id": 1110,
+        "script_id": 1503,
+        "text_bank": 783,
+        "msg_id": 1,
+        "trainer_id": 1086,
+        "trailing_page": false,
+        "text": "Falkner's birds use Roost if you\ngive them a turn.[PAGE]\nHit hard with Electric or Rock.\nHave a second plan for Gligar!"
+      },
+      {
+        "key": "GUIDE_azalea_bugsy",
+        "category": "briefing",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G5",
+        "speaker": "Gym Guide",
+        "era": "bw2",
+        "zone_id": 1125,
+        "script_id": 1533,
+        "text_bank": 798,
+        "msg_id": 0,
+        "trainer_id": 1108,
+        "trailing_page": false,
+        "text": "Bugsy's Araquanid spins a Sticky\nWeb to slow you down.[PAGE]\nBring a flier, and save a Fire\nattack for Scizor!"
+      },
+      {
+        "key": "GUIDE_blackthorn_clair",
+        "category": "briefing",
+        "act": "act3",
+        "scene_or_gym": "JOHTO_G8",
+        "speaker": "Gym Guide",
+        "era": "bw2",
+        "zone_id": 1172,
+        "script_id": 1627,
+        "text_bank": 845,
+        "msg_id": 0,
+        "trainer_id": 1213,
+        "trailing_page": false,
+        "text": "Clair saves Kingdra for last.\nFocus Energy brings critical hits.[PAGE]\nTry a Fairy attack, but keep a\nFighting move for Archaludon."
+      },
+      {
+        "key": "CAMEO_mall_diantha",
+        "category": "briefing",
+        "act": "act2",
+        "scene_or_gym": "CAMEO",
+        "speaker": "Diantha",
+        "era": "bw2",
+        "zone_id": 350,
+        "script_id": 700,
+        "text_bank": 562,
+        "msg_id": 28,
+        "trainer_id": 857,
+        "trailing_page": false,
+        "text": "I'm Diantha, Champion of Kalos.\nCare for a battle?[PAGE]\nTyrantrum has a Rock Head. It can\nHead Smash without a scratch![PAGE]\nWin and I'll share a Power Herb.\nMy Mega Gardevoir is ready!"
+      }
     ]
   }
 }

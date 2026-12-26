@@ -57,5 +57,6 @@ A change to Vol. I, Vol. II or `compat/boundless-b2/` therefore reaches Vol. III
 | `bw2_trilogy_overlay.json`, `johto_trilogy_overlay.json` | Encounter and boss changes on top of Vol. II for Acts II and III |
 | `trainer_teams.json`, `mega_stones.json`, `statics.json` | Teams, Mega Stones and one-time encounters across the acts |
 | `trilogy_dex_manifest.json` | Where every species can be found |
+| `route_tactics.json`, `progression_policy.json` | Challenge tactics, and reviewed odds of catching an answer to each early boss |
 
-After an edit, rebuild the guide's copies with the exporters in `tools/vol3/`. To test in the emulator, see [Vol. III testing](../internals/06_testing.md#vol-iii).
+The rules these files follow are in [the Vol. III doctrine](DOCTRINE.md). After an edit, rebuild the guide's copies with the exporters in `tools/vol3/`. To test in the emulator, see [Vol. III testing](../internals/06_testing.md#vol-iii).

@@ -274,7 +274,7 @@ export const ACT1_BOSS_BY_RAW_TID: ReadonlyMap<number, Act1BossLookupEntry> = ne
 
 /** Act I Mega Stone rewards mapped from item ID to ki_app slug & label. */
 export const ACT1_MEGA_STONE_BY_ITEM_ID: Readonly<Record<number, readonly [string, string]>> = {
-  698: ['ki_app:megastones:scolipedite', 'Scolipite'],
+  685: ['ki_app:megastones:beedrillite', 'Beedrillite'],
   665: ['ki_app:megastones:manectite', 'Manectite'],
   682: ['ki_app:megastones:cameruptite', 'Cameruptite'],
   655: ['ki_app:megastones:aerodactylite', 'Aerodactylite'],

@@ -281,9 +281,9 @@ int main(int argc, char **argv) {
     /* BW1 Ancient Key Stone & Boss Mega Stone ledger */
     assert(!vol3_save_is_bw1_mega_ring_claimed());
     vol3_save_mark_bw1_mega_ring_claimed();
-    vol3_save_record_bw1_mega_stone(698u); /* Scolipite */
+    vol3_save_record_bw1_mega_stone(685u); /* Beedrillite */
     vol3_save_record_bw1_mega_stone(665u); /* Manectite */
-    vol3_save_record_bw1_mega_stone(698u); /* Dedup */
+    vol3_save_record_bw1_mega_stone(685u); /* Dedup */
     assert(vol3_save_get_bw1_mega_stone_count() == 2u);
 
     /* Badges + First native flash write (Slot B, gen=1) */
@@ -1678,16 +1678,32 @@ int main(void) {
             subprocess.run(cmd, check=True)
             subprocess.run([str(bin_path)], check=True)
 
-    def test_boss_training_follows_damaging_moves(self):
-        salamence = (95, 135, 80, 100, 110, 80)
-        lucario = (70, 110, 70, 90, 115, 70)
-        choose = trainer_profiles.choose_nature_and_evs
-        nature, evs = choose(salamence, 508, {0, 2})
-        self.assertEqual((nature, evs[1], evs[4]), (10, 0, 252))
-        nature, evs = choose(lucario, 508, {1})
-        self.assertEqual((nature, evs[1], evs[4]), (13, 252, 0))
-        for categories in ({0}, {1, 2}):
-            self.assertEqual(choose(salamence, 508, categories), choose(salamence, 508))
+    def test_every_act_uses_the_vol2_difficulty_engine(self):
+        """Law 3: Easy never trains, an ordinary boss is never perfect on Normal, and Bianca stays modest."""
+        from tools.vol3.trainer_profiles import Member, act_one_tier, build_tr3d_trainer_block
+
+        salamence = dict(hp=95, atk=135, spe=100, spa=110, spd=80, type1=15, type2=2, **{"def": 80})
+        team = [Member(373, 57, salamence, [("dracometeor", 15, 2, 130), ("fireblast", 9, 2, 110)]) for _ in range(3)]
+        blocks = {tid: build_tr3d_trainer_block(team, act_one_tier(tid, handcrafted=True, opening=False), source=950)
+                  for tid in (232, 586, 594)}
+
+        def slot(tid, diff, index):
+            row = blocks[tid][(diff * 6 + index) * 16:][:16]
+            return row[1], list(row[2:8]), list(row[8:14])
+
+        for tid in blocks:
+            self.assertEqual(struct.unpack_from("<H", blocks[tid], 206)[0], 950)
+            for index in range(3):
+                self.assertEqual(slot(tid, 0, index)[2], [0] * 6)
+                totals = [sum(slot(tid, diff, index)[2]) + sum(slot(tid, diff, index)[1]) for diff in range(3)]
+                self.assertLess(totals[0], totals[1], (tid, index))
+                if (tid, index) != (586, 2):  # A pinnacle ace is already perfect on Normal.
+                    self.assertLess(totals[1], totals[2], (tid, index))
+        nature, _, evs = slot(232, 2, 0)
+        self.assertEqual((nature, sum(evs), evs[4]), (10, 508, 252))
+        self.assertLess(sum(slot(232, 1, 2)[2]), 508)
+        self.assertEqual([sum(slot(586, 1, i)[2]) == 508 for i in range(3)], [False, False, True])
+        self.assertLessEqual(sum(slot(594, 1, 2)[2]), 40)
 
     def test_route_party_upgrade_uses_team_level_and_preserves_moves_and_items(self):
         policy = json.loads((ROOT / "data/vol3/bw1_trainers.json").read_text())["global_bw1_trainer_policy"]

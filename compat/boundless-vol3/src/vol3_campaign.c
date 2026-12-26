@@ -1052,7 +1052,7 @@ void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx)
     static const uint16_t kBw1BadgeMegaStone[8] = {
         0u,   /* Badge 0: Striaton Trio */
         0u,   /* Badge 1: Lenora */
-        698u, /* Badge 2: Burgh   -> Scolipite */
+        685u, /* Badge 2: Burgh   -> Beedrillite */
         665u, /* Badge 3: Elesa   -> Manectite */
         682u, /* Badge 4: Clay    -> Cameruptite */
         655u, /* Badge 5: Skyla   -> Aerodactylite */
@@ -1062,7 +1062,7 @@ void vol3_campaign_on_bw1_badge_awarded(GameData *gameData, u8 badge_idx)
     static const char *const kBw1BadgeMegaMsg[8] = {
         NULL,
         NULL,
-        "Burgh entrusted you with Scolipite!\nSeek the Ancient Key Stone in the desert!",
+        "Burgh entrusted you with Beedrillite!\nSeek the Ancient Key Stone in the desert!",
         "Elesa entrusted you with Manectite\nin honor of your Volt Badge victory!",
         "Clay entrusted you with Cameruptite\nin honor of your Quake Badge victory!",
         "Skyla entrusted you with Aerodactylite\nin honor of your Jet Badge victory!",

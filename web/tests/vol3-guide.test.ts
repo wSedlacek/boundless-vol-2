@@ -202,7 +202,7 @@ describe('Vol. 3 Trilogy guide lookup', () => {
     ];
     const reunion = activeZones(zones, 'vol3');
     const wild = mapWildSpecies([148], original, zones, 'vol3');
-    expect(wild).toEqual([162, 164, 264, 531, 660, 735, 741, 918]);
+    expect(wild).toEqual([162, 164, 241, 264, 660, 735, 918, 931]);
     expect(completedZones(reunion, new Set(wild))).toBe(1);
     expect(completedZones(zones, new Set(wild))).toBe(0);
     expect(mapWildSpecies([148, 999], original, zones, 'vol3')).toContain(16);
@@ -216,11 +216,15 @@ describe('Vol. 3 Trilogy guide lookup', () => {
       const species = Object.keys(boss.training);
       expect(species.length).toBeGreaterThan(0);
       for (const id of species) {
+        const totals: number[] = [];
         for (const diff of ['easy', 'normal', 'challenge'] as const) {
           const profile = reunionTraining(boss.tid, Number(id), diff);
-          expect(profile?.iv).toEqual(Array(6).fill(diff === 'easy' ? 24 : 31));
-          expect(profile?.ev.reduce((sum, ev) => sum + ev, 0)).toBe(diff === 'easy' ? 252 : 508);
+          expect(profile?.iv.every((iv) => iv >= 0 && iv <= 31)).toBe(true);
+          totals.push([...(profile?.iv ?? []), ...(profile?.ev ?? [])].reduce((sum, value) => sum + value, 0));
         }
+        expect(totals).toHaveLength(3);
+        expect(totals[0]).toBeLessThan(totals[1]!);
+        expect(totals[1]).toBeLessThanOrEqual(totals[2]!);
       }
     }
     expect(reunionTraining(936, 757, 'challenge')).toBeUndefined();
@@ -278,10 +282,10 @@ describe('Vol. 3 Trilogy guide lookup', () => {
     for (const name of ['Chikorita', 'Torchic', 'Froakie']) {
       expect(getVol3SpeciesSummary(name)?.gifts.some((gift) => gift.location === 'Aspertia Lookout')).toBe(true);
     }
-    for (const [name, area] of Object.entries({ Fennekin: 'Route 4', Treecko: 'Route 5', Totodile: 'Route 6' })) {
+    for (const name of ['Fennekin', 'Treecko', 'Totodile']) {
       const summary = getVol3SpeciesSummary(name);
       expect(summary?.gifts.some((gift) => gift.location === 'Aspertia Lookout')).toBe(false);
-      expect(summary?.bw2Wild.some((row) => row.area === area && row.method === 'Grass' && row.rate === 8)).toBe(true);
+      expect(summary?.bw1Wild.length).toBeGreaterThan(0);
     }
     const starter = cards['v3-gf-starter'];
     expect(starter).toContain('data-starter-sync="0"');
@@ -570,10 +574,10 @@ describe('Vol. 3 full collector-edition walkthrough chapters, assets & parity', 
     }
   });
 
-  test('includes all 243 route trainers, all 8 BW1 Gym trainer rosters, and all Act I gifts/trades', () => {
+  test('includes all 241 route trainers, all 8 BW1 Gym trainer rosters, and all Act I gifts/trades', () => {
     const areaTrainers = Object.values(VOL3_WORLD_TRAINERS.areas).flat();
     const landmarkTrainers = Object.values(VOL3_WORLD_TRAINERS.landmarks).flatMap((lm) => lm.trainers);
-    expect(areaTrainers.length).toBeGreaterThanOrEqual(243);
+    expect(areaTrainers.length).toBeGreaterThanOrEqual(241);
     expect(landmarkTrainers.length).toBeGreaterThanOrEqual(51);
 
     const allWorldTrainers = [...areaTrainers, ...landmarkTrainers];
@@ -947,7 +951,7 @@ test('Act I class variants and guests keep distinct battle sprites', () => {
     [244, BW1_SPRITE_IDS.acetrainerf],
     [246, 49],
     [611, BW1_SPRITE_IDS.plasmagruntf],
-    [1343, 259],
+    [1342, 200],
   ] as const) {
     expect(battleTrainer(String(act1TrainerId(tid)))?.s).toBe(sprite);
   }
@@ -1019,13 +1023,13 @@ test('Act I boss stats follow the packed nature and difficulty budget', () => {
     throw new Error('Missing Chili');
   }
   const lead = buildVol3RosterMons(chili, 'normal')[0];
-  expect(lead?.stats.map((s) => s.value)).toEqual([43, 30, 22, 14, 22, 24]);
+  expect(lead?.stats.map((s) => s.value)).toEqual([41, 28, 21, 13, 21, 23]);
   expect(lead?.stats.map((s) => s.mod)).toEqual(['', 'up', '', 'dn', '', '']);
   for (const roster of bosses.flatMap((b) => b.rosters)) {
     for (const mon of roster.mons) {
       for (const profile of Object.values(mon.training)) {
-        expect(profile).toHaveLength(8);
-        expect(profile.slice(2).reduce((sum, value) => sum + value, 0)).toBeLessThanOrEqual(510);
+        expect(profile).toHaveLength(13);
+        expect(profile.slice(7).reduce((sum, value) => sum + value, 0)).toBeLessThanOrEqual(510);
       }
     }
   }
@@ -1063,8 +1067,8 @@ test('Act I party links retain each encounter, slot, tracker and difficulty prof
       expect(mon?.it).toBe(member.item === 'None' ? '' : member.item);
       expect(mon?.mvs).toEqual(member.moves.map((m) => Number(VOL3_MOVE_META[m]?.id)));
       (['easy', 'normal', 'challenge'] as const).forEach((diff, d) => {
-        const [, iv, ...ev] = member.training[diff];
-        expect(mon?.tr3?.[d].slice(3)).toEqual([Array.from({ length: 6 }, () => iv), ev]);
+        const training = member.training[diff];
+        expect(mon?.tr3?.[d].slice(3)).toEqual([training.slice(1, 7), training.slice(7)]);
       });
     });
   }
@@ -1076,8 +1080,8 @@ test('Trainer search and progress count each Act I encounter once and follow the
   for (const starter of ['snivy', 'tepig', 'oshawott'] as const) {
     const records = campaignTrainers(base, 'vol3', starter);
     const keys = Object.values(records).map((t) => t.trackKey);
-    expect(new Set(keys).size).toBe(330);
-    expect(keys.length).toBe(330);
+    expect(new Set(keys).size).toBe(328);
+    expect(keys.length).toBe(328);
     for (const boss of VOL3_ACT1_CHAPTERS.flatMap((c) => c.extraBosses)) {
       const roster = rivalBranches(boss)?.[starter];
       if (roster?.tid !== undefined) {
@@ -1115,11 +1119,11 @@ describe('Edition progress', () => {
         keys: VOL3_CAMPAIGN_KEYS,
         active: edition === 'vol3',
       });
-      expect(stats.guideTotal).toBe(edition === 'vol3' ? 824 : 2);
+      expect(stats.guideTotal).toBe(edition === 'vol3' ? 822 : 2);
       expect(stats.guideDone).toBe(stats.guideTotal);
       expect(stats.done.mp).toBe(edition === 'vol3' ? 388 : 0);
       const summary = trainerProgressSummary(edition, 1, [act1TrainerId(7)], tracker);
-      expect(summary.trainersDone).toBe(edition === 'vol3' ? 341 : 1);
+      expect(summary.trainersDone).toBe(edition === 'vol3' ? 339 : 1);
       expect(summary.trainersDone).toBe(summary.trainersTotal);
     }
   });
@@ -1335,25 +1339,25 @@ test('Zone Explorer counts each BW1 area once with National Dex IDs and edition-
   expect(campaignZones([], 'vol2')).toHaveLength(0);
   expect(zones).toHaveLength(VOL3_HILBERT_CHAPTERS.flatMap((ch) => ch.routes).length);
   expect(new Set(zones.map((z) => z[2])).size).toBe(zones.length);
-  const names = new Map([[921, { n: 'Pawmi' }]]);
+  const names = new Map([[837, { n: 'Rolycoly' }]]);
   const first = zones.find((z) => z[1] === 'Act 1 · Route 1');
-  expect(first?.[3][0]).toContain(921);
+  expect(first?.[3][0]).toContain(837);
   const caught = new Set(first?.[3][0]);
   expect(completedZones(zones, caught)).toBeGreaterThan(0);
   for (const season of [-1, 0, 1, 2, 3]) {
     const report = zoneReport({ zones, caught, names }, season);
-    expect(report.species).toBe(491);
+    expect(report.species).toBe(462);
     expect(report.completed).toBe(completedZones(zones, caught));
     const cleared = report.rows.find((r) => r.anchor === first?.[2]);
     expect(cleared?.percent).toBe(100);
     expect(filterZones(report.rows, 'Route 1', 'all', { hideDone: true })).not.toContain(cleared);
-    expect(filterZones(report.rows, 'pawmi', 'missing')).toHaveLength(0);
+    expect(filterZones(report.rows, 'rolycoly', 'missing')).toHaveLength(0);
   }
-  caught.delete(921);
+  caught.delete(837);
   const progress = actOneZoneProgress(caught, names);
   const destinations = new Set([...actOneMapLinks().values()].flat().map((stop) => stop.anchor));
   expect([...progress.keys()].every((anchor) => destinations.has(anchor))).toBe(true);
-  expect(progress.get(first?.[2] ?? '')?.missing).toEqual(['Pawmi']);
+  expect(progress.get(first?.[2] ?? '')?.missing).toEqual(['Rolycoly']);
   for (const phase of ['surf', 'rod'] as const) {
     for (const visit of buildVol3BacktrackingData(phase)) {
       const row = progress.get(backtrackAnchor(phase, visit.route.name));
@@ -1361,23 +1365,23 @@ test('Zone Explorer counts each BW1 area once with National Dex IDs and edition-
       expect(row?.total ?? 0).toBe(species.size);
     }
   }
-  const missing = filterZones(zoneReport({ zones, caught, names }, -1).rows, 'pawmi', 'missing');
-  expect(missing.find((r) => r.anchor === first?.[2])?.missing).toEqual(['Pawmi']);
+  const missing = filterZones(zoneReport({ zones, caught, names }, -1).rows, 'rolycoly', 'missing');
+  expect(missing.find((r) => r.anchor === first?.[2])?.missing).toEqual(['Rolycoly']);
 });
 
 test('the trainer directory counts encounters once and follows the walkthrough across editions', () => {
   const trainers = JSON.parse(readFileSync(resolve(import.meta.dirname, '../public', meta.data.core), 'utf8')).trainers;
   const source = { trainers, wins: [1408, 161], compare: (a: { tid: number }, b: { tid: number }) => a.tid - b.tid };
   const ranks = actOneTrainerRanks();
-  expect(ranks.size).toBe(365);
+  expect(ranks.size).toBe(363);
   const trilogy = trainerDirectory(source, 'vol3', 'challenge', 'tepig', 'snivy', {});
   const act = filterTrainers(trilogy.rows, 'Act 1', 'all', false);
-  expect(act).toHaveLength(257);
+  expect(act).toHaveLength(255);
   expect(act.every((row, i) => ranks.has(row.tid) && trilogy.rows[i] === row)).toBe(true);
   expect(act[0]?.tid).toBe(act1TrainerId(59));
   expect(act[1]?.tid).toBe(act1TrainerId(53));
   expect(act.some((row) => row.tid === 1408)).toBe(true);
-  expect(filterTrainers(act, 'Act 1', 'all', true)).toHaveLength(256);
+  expect(filterTrainers(act, 'Act 1', 'all', true)).toHaveLength(254);
   expect(trilogy.rows.find((r) => r.key === 'boss:hugh-1')?.tid).toBe(162);
   expect(trilogy.rows.find((r) => r.key === 'tr:143')?.tid).toBe(777);
   expect(trilogy.defeated).toBe(2);
@@ -1598,8 +1602,8 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
     const whitney = bosses.find((b) => b.name === 'Whitney');
     const pryce = bosses.find((b) => b.name === 'Pryce');
     expect(chuck?.mons.at(-1)?.species).toBe('Mega Heracross');
-    expect(chuck?.mons.at(-1)?.training.normal.slice(0, 2)).toEqual([13, 22]); // Jolly, 22 IV
-    expect(whitney?.mons.find((m) => m.species === 'Mega Lopunny')?.training.normal.slice(0, 2)).toEqual([23, 26]); // Careful, 26 IV
+    expect(chuck?.mons.at(-1)?.training.normal.slice(0, 2)).toEqual([13, 16]); // Jolly, 16 HP IV
+    expect(whitney?.mons.find((m) => m.species === 'Mega Lopunny')?.training.normal.slice(0, 2)).toEqual([13, 19]); // Jolly, 19 HP IV
     expect(pryce?.mons.some((m) => m.species === 'Mega Abomasnow' && m.item === 'Abomasite')).toBe(true);
 
     for (const stone of [

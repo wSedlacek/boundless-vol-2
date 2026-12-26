@@ -28,6 +28,9 @@ if str(ROOT) not in sys.path:
 VOL3_DATA = ROOT / "data" / "vol3"
 VOL3_SRC = ROOT / "compat" / "boundless-vol3" / "src"
 
+from tools.vol2.team_design import challenge_roster  # noqa: E402
+from tools.vol3 import build_dex_manifest, team_laws, wild_laws  # noqa: E402
+from tools.vol3.teams import campaign_trainers  # noqa: E402
 from tools.vol2.vol2_lib import (  # noqa: E402
     BANNED_ITEMS,
     BANNED_MOVES,
@@ -637,8 +640,8 @@ def validate_all() -> list[str]:
             count = len(roster)
             if not count or count != window["party_size_normal"] or count > 6:
                 errors.append(f"Act I trainer {tid} has an invalid Normal roster")
-            if count + bool(extra) != window["party_size_challenge"] or count + bool(extra) != min(count + 1, 6):
-                errors.append(f"Act I trainer {tid} has an invalid Challenge roster")
+            if not extra or not len(challenge_roster(boss)) == window["party_size_challenge"] == min(count + 1, 6):
+                errors.append(f"[Law 4 Challenge Team] Act I trainer {tid} needs a Challenge roster of its own")
             if extra and (extra["species"] in {m["species"] for m in roster}
                           or not 1 <= extra["level"] <= wcap):
                 errors.append(f"Act I trainer {tid} has a duplicate or overlevelled Challenge addition")
@@ -677,7 +680,7 @@ def validate_all() -> list[str]:
         if "challenge_addition" in b:
             _audit_trainer_roster_doctrine(
                 f"Act I tr_{tid} ({b.get('name')}) [Challenge]",
-                roster + [b["challenge_addition"]],
+                challenge_roster(b),
                 is_boss=True,
                 battle_format="Single",
                 move_cats=move_cats,
@@ -945,7 +948,7 @@ def validate_all() -> list[str]:
         ("super_rod_slots", "super_rod", WATER_WEIGHTS),
         ("rippling_rod_slots", "rippling_rod", WATER_WEIGHTS),
     )
-    STARTER_AND_PARADOX_BAN = frozenset({
+    STARTER_LINES = frozenset({
         # Gen 1-9 starter families (base, mid, final)
         "Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard",
         "Squirtle", "Wartortle", "Blastoise",
@@ -965,7 +968,9 @@ def validate_all() -> list[str]:
         "Sobble", "Drizzile", "Inteleon",
         "Sprigatito", "Floragato", "Meowscarada", "Meowscrada",
         "Fuecoco", "Crocalor", "Skeledirge", "Quaxly", "Quaxwell", "Quaquaval",
-        # Paradox Pokemon (strictly postgame)
+    })
+    # Paradox Pokemon stay strictly postgame.
+    STARTER_AND_PARADOX_BAN = STARTER_LINES | frozenset({
         "Great Tusk", "ScreamTail", "Scream Tail", "BruteBonnt", "Brute Bonnet",
         "FluttrMane", "Flutter Mane", "SlithrWing", "Slither Wing", "SandyShcks", "Sandy Shocks",
         "RoarngMoon", "Roaring Moon", "WalkingWak", "Walking Wake", "GougingFir", "Gouging Fire",
@@ -1080,45 +1085,15 @@ def validate_all() -> list[str]:
         217: (1252, "Whirl Islands"),
         218: (1257, "Ruins of Alph"),
     }
-    mainland_route_bands: dict[int, tuple[int, int, int]] = {
-        # (split_num, min_lv, max_lv)
-        # 1. Morty (Route 39, Route 38, Ecruteak / Burned Tower / Route 37, Cap 24)
-        157: (1, 16, 22), 158: (1, 16, 22), 159: (1, 16, 22), 160: (1, 16, 22),
-        171: (1, 16, 22), 172: (1, 16, 22),
-        # 2. Chuck (Olivine Harbor, Route 40/41 Sea, Cianwood Beach, Route 47 [212] / Route 48 [206], Cliff Cave/Gate, Cap 29)
-        147: (2, 22, 27), 168: (2, 22, 27), 169: (2, 22, 27), 170: (2, 22, 27),
-        186: (2, 22, 27), 206: (2, 22, 27), 212: (2, 22, 27), 213: (2, 22, 27),
-        # 3. Jasmine (Whirl Islands 1F/Main/B1F/Deep, Cap 34)
-        214: (3, 26, 30), 215: (3, 26, 30), 216: (3, 26, 30), 217: (3, 26, 30),
-        # 4. Falkner (Violet / Route 36, 31, 30, 29, 46 / Sprout Tower / Ruins of Alph, Cap 39)
-        148: (4, 31, 36), 149: (4, 31, 36), 150: (4, 31, 36), 151: (4, 31, 36),
-        156: (4, 31, 36), 161: (4, 31, 36), 162: (4, 31, 36), 173: (4, 31, 36),
-        174: (4, 31, 36), 218: (4, 31, 36),
-        # 5. Bugsy (Azalea / Route 32, 33 / Union Cave / Slowpoke Well, Cap 44)
-        152: (5, 37, 42), 153: (5, 37, 42), 175: (5, 37, 42), 176: (5, 37, 42),
-        177: (5, 37, 42), 179: (5, 37, 42), 180: (5, 37, 42),
-        # 6. Whitney (Goldenrod / Ilex Forest / Route 34, 35 / National Park, Cap 49)
-        154: (6, 42, 47), 155: (6, 42, 47), 178: (6, 42, 47), 181: (6, 42, 47),
-        # 7. Pryce (Mahogany / Route 42, 43 / Mt. Mortar Main/1F/2F[187]/B1F / Lake of Rage, Cap 54)
-        163: (7, 47, 52), 164: (7, 47, 52), 165: (7, 47, 52),
-        187: (7, 47, 52), 201: (7, 47, 52), 202: (7, 47, 52), 203: (7, 47, 52),
-        # 8. Clair (Blackthorn / Route 44, 45 / Ice Path / Dark Cave / Dragon's Den, Cap 59)
-        166: (8, 51, 56), 167: (8, 51, 56), 182: (8, 51, 56), 185: (8, 51, 56),
-        204: (8, 51, 56), 205: (8, 51, 56), 208: (8, 51, 56), 209: (8, 51, 56),
-        210: (8, 51, 56), 211: (8, 51, 56),
-        # 9. True Post-Game Johto (Route 27 [183], Route 26 [184], Tohjo Falls [197], Victory Road 1F-3F [198-200], Route 28 [207])
-        183: (9, 74, 86), 184: (9, 74, 86), 197: (9, 74, 86),
-        198: (9, 74, 86), 199: (9, 74, 86), 200: (9, 74, 86), 207: (9, 74, 86),
-    }
     if len(jh_routes) != 63:
         errors.append(f"Expected 63 Act III/Postgame Johto retabled routes, got {len(jh_routes)}")
-    if set(jh_by_id) != set(mainland_route_bands):
+    if set(jh_by_id) != set(wild_laws.JOHTO_BANDS):
         errors.append(
-            f"Johto overlay enc_ids mismatch: missing={sorted(set(mainland_route_bands) - set(jh_by_id))}, "
-            f"extra={sorted(set(jh_by_id) - set(mainland_route_bands))}"
+            f"Johto overlay enc_ids mismatch: missing={sorted(set(wild_laws.JOHTO_BANDS) - set(jh_by_id))}, "
+            f"extra={sorted(set(jh_by_id) - set(wild_laws.JOHTO_BANDS))}"
         )
-    if set(ROM_JOHTO_ENC_ZONES) != set(mainland_route_bands):
-        errors.append("ROM_JOHTO_ENC_ZONES keys drifted from mainland_route_bands")
+    if set(ROM_JOHTO_ENC_ZONES) != set(wild_laws.JOHTO_BANDS):
+        errors.append("ROM_JOHTO_ENC_ZONES keys drifted from wild_laws.JOHTO_BANDS")
     # If the built Vol. II ROM is available locally, verify ROM_JOHTO_ENC_ZONES directly against a/0/1/2.
     try:
         import struct as _struct
@@ -1150,7 +1125,7 @@ def validate_all() -> list[str]:
     for r in jh_routes:
         eid = int(r["enc_id"])
         is_pg = bool(r.get("postgame", False))
-        split_num, band_lo, band_hi = mainland_route_bands.get(eid, (9, 5, 56))
+        split_num, band_lo, band_hi = wild_laws.JOHTO_BANDS.get(eid, (9, 5, 56))
         if is_pg != (split_num == 9):
             errors.append(
                 f"Johto overlay enc_id {eid} ({r['name']}): postgame={is_pg} contradicts split={split_num}"
@@ -1210,8 +1185,41 @@ def validate_all() -> list[str]:
                 f"{reward['item_name']} ({reward['species']}) at Johto split <= {unlock_split}"
             )
 
+    act1_partners = {(int(r["bw1_badge_idx"]), norm_key(str(r["species"]))) for r in ms["bw1_boss_mega_rewards"]}
+    act3_partners = {(int(r["gym_order"]), norm_key(str(r["species"]))) for r in jh_rewards}
+    errors.extend(wild_laws.act_one(routes, expected_caps, act1["bw1_postgame_cap"], act1_partners))
+    errors.extend(wild_laws.act_three(jh_routes, wild_laws.JOHTO_BANDS, expected_act3_caps,
+                                      expected_postgame_caps["mt_silver_red"], act3_partners))
+    starter_lines = {wild_laws.family_root(wild_laws.facts({"name": nm})["i"]) for nm in STARTER_LINES}
+    errors.extend(wild_laws.starter_pacing(routes, starter_lines))
+    on_teams = {m["species"] for team in milestone_teams.values() for m in team["pokemon"]}
+    on_teams |= {m["species_name"] for boss in tr["boss_overrides"] for m in boss["roster"]}
+    on_teams |= {s["species"] for g in json.loads((ROOT / "data/vol2/hidden_grottos.json").read_text())["grottos"]
+                 for tier in g["pokemon_tiers"] for s in tier}
+    errors.extend(wild_laws.distribution(routes, ov_by_id | jh_by_id, LEGENDARY_WILD_BAN_NK, on_teams))
+
+    act_two = campaign_trainers()
+    errors.extend(team_laws.challenge(act_two))
+    errors.extend(team_laws.pacing(act_two))
+    errors.extend(team_laws.rescaled())
+    errors.extend(team_laws.fair_sets(act_two, tr["boss_overrides"]))
+    errors.extend(team_laws.briefings(cur["milestones"], tr["boss_overrides"], act_two))
+    rebuilt = {g["id"]: g["pokemon"] for g in opt_a["gym_leaders"]}
+    errors.extend(team_laws.spoken({tid: team["pokemon"] for tid, team in act_two.items()} | rebuilt))
+    errors.extend(team_laws.kept_sources(ov_by_id))
+    errors.extend(team_laws.counterplay(
+        act_two, {g["id"]: g for g in opt_a["gym_leaders"]}, ov_by_id, jh_routes))
+    parties = {("act_one", boss["bw1_trainer_id"]): boss["roster"] for boss in tr["boss_overrides"]}
+    parties |= {("act_two", tid): team["pokemon"] for tid, team in act_two.items()}
+    parties |= {("act_three", tid): party for tid, party in rebuilt.items()}
+    policy = json.loads((VOL3_DATA / "progression_policy.json").read_text(encoding="utf-8"))
+    errors.extend(team_laws.first_catches(
+        team_laws.grass_by_act(routes, wild_laws.JOHTO_BANDS, jh_routes, ov_by_id), parties, policy))
+
     # 8. 24 Shared BW1 <-> BW2 Unova Ecological Succession Routes
     v2_enc = json.loads((ROOT / "data" / "vol2" / "encounters.json").read_text(encoding="utf-8"))
+    if build_dex_manifest.refresh(dex_manifest) != dex_manifest:
+        errors.append("trilogy_dex_manifest.json is out of date. Run tools/vol3/build_dex_manifest.py")
     succession = dex_manifest.get("shared_route_succession", [])
     if len(succession) < 24:
         errors.append(f"Expected >=24 shared Unova succession routes, found {len(succession)}")
@@ -1223,6 +1231,9 @@ def validate_all() -> list[str]:
             errors.append(f"Shared route {loc} has zero migrated-out BW1 species")
         if not row.get("newcomers"):
             errors.append(f"Shared route {loc} has zero 2-year BW2 newcomers")
+        residents = [{"species": nm, "moves": []} for nm in row["bw1_species"] + row["bw2_species"]]
+        if unknown := set(team_laws.strangers(row["succession_note"], residents)) - {"Kyurem"}:
+            errors.append(f"Shared route {loc} note names {sorted(unknown)}, which live there in neither act")
 
     # 9 & 10. Family coverage and unique species names. This does not simulate evolution or quest access.
     east = {m["name"] for r in routes if r["bw1_encounter_id"] in (3, 4, 77, 78)

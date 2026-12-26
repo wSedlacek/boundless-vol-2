@@ -1,12 +1,14 @@
 """Export the same trilogy sets used by the game into the guide's trainer slots."""
 import json
 
+from tools.guide.vol2_facts import specialist_note
 from tools.vol2.vol2_lib import challenge_team, personal_index_for
 from tools.vol3.teams import DATA, campaign_trainers
 
 
 def export_teams(lookup, personal, mega_forms, mega_abilities, spread, gender):
     teams = campaign_trainers()
+    tips = json.loads((DATA / 'vol3/route_tactics.json').read_text())['tips']
     for trainer in list(teams.values()):
         if plan := trainer.get('challenge'):
             teams[plan['party_id']] = challenge_team(trainer)
@@ -34,6 +36,14 @@ def export_teams(lookup, personal, mega_forms, mega_abilities, spread, gender):
             if trainer.get('challenge') and tid == trainer['id']:
                 alt = trainer['challenge']['sets'][slot]
                 row['challenge'] = dict(it=alt['item'] or '', mvs=[lookup.move_id(m) for m in alt['moves']])
+            if not slot and tid == trainer['id']:
+                # These replace the advice written for Vol. II's team in the same trainer slot.
+                if plan := trainer.get('challenge'):
+                    row['tough'] = {k: plan[k] for k in ('title', 'plan', 'responses')}
+                    if tip := tips.get(str(tid)):
+                        row['tough']['tip'] = tip
+                if lesson := trainer.get('lesson'):
+                    row['lesson'] = specialist_note(trainer['pokemon'][lesson['slot']]['species'], lesson['mechanic'])
             key = f'{tid}:{slot}'
             row.update(tid=tid, tr=trainer['name'], md=trainer['mode'], f=trainer['battle_format'].upper())
             row.update({k: v for k, v in labels.get(key, {}).items() if k in ('tr', 'md', 'dd', 'f')})

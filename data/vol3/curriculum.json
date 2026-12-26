@@ -21,7 +21,7 @@
         "species": "Lillipup",
         "moves": [
           "Yawn",
-          "Take Down"
+          "Headbutt"
         ]
       },
       "act2_trainer": 156,
@@ -33,7 +33,7 @@
             "Headbutt",
             "Baby-Doll Eyes"
           ],
-          "role": "Reduce the damage from Take Down and trade neutral hits."
+          "role": "Lower its Attack before Headbutt and trade neutral hits."
         },
         {
           "species": "Taillow",
@@ -114,9 +114,9 @@
       ],
       "split": 2,
       "cap": 25,
-      "mega_ace": "Mega Scolipede",
-      "mega_stone_item": 698,
-      "mega_stone_name": "Scolipite",
+      "mega_ace": "Mega Beedrill",
+      "mega_stone_item": 685,
+      "mega_stone_name": "Beedrillite",
       "lesson": "Keep birds out of Rock Blast. Once Dwebble falls, use physical attacks that ignore Struggle Bug’s Special Attack drop.",
       "bw2_contrast": "Burgh opens with Masquerain’s Stun Spore and saves Swords Dance Leavanny for last.",
       "title": "Break the shell before switching",
@@ -145,7 +145,7 @@
             "Smack Down",
             "Recover"
           ],
-          "role": "Lead against Dwebble with Smack Down. Save Recover for a safe turn before Scolipede."
+          "role": "Lead against Dwebble with Smack Down. Save Recover for a safe turn before Beedrill."
         },
         {
           "species": "Taillow",
@@ -169,7 +169,7 @@
       "mega_ace": "Mega Manectric",
       "mega_stone_item": 665,
       "mega_stone_name": "Manectite",
-      "lesson": "Open with damage so Encore cannot trap a setup move. Rotom can burn a switch and double Hex damage. Keep a special attacker in reserve.",
+      "lesson": "Open with damage so Encore cannot trap a setup move. Emolga and Manectric can paralyze you, which doubles Toxtricity’s Hex. Keep a special attacker in reserve.",
       "bw2_contrast": "Elesa uses Pincurchin to lay Spikes and Volt Switch to bring in a teammate.",
       "title": "Escape the Encore trap",
       "signature": {
@@ -221,11 +221,11 @@
       "mega_ace": "Mega Camerupt",
       "mega_stone_item": 682,
       "mega_stone_name": "Cameruptite",
-      "lesson": "Attack Claydol on the special side. Count the remaining turns before bringing a fast attacker into Mega Camerupt.",
+      "lesson": "Hit Toedscruel with Ice before Trick Room pays off. Count the remaining turns before bringing a fast attacker into Mega Camerupt.",
       "bw2_contrast": "Clay opens with Hippowdon. Roar forces another trip through Stealth Rock before Excadrill can set up.",
       "title": "Run down Trick Room",
       "signature": {
-        "species": "Claydol",
+        "species": "Toedscruel",
         "moves": [
           "Trick Room",
           "Reflect"
@@ -240,7 +240,7 @@
             "Giga Drain",
             "Needle Arm"
           ],
-          "role": "Drain Palpitoad and switch out before Camerupt."
+          "role": "Drain Krokorok and Mudsdale, then switch out before Camerupt."
         },
         {
           "species": "Squirtle",
@@ -258,7 +258,7 @@
             "Freeze-Dry",
             "Ice Beam"
           ],
-          "role": "Use Freeze-Dry on Palpitoad and Ice Beam on Krokorok."
+          "role": "Use Ice Beam on Toedscruel’s double weakness and Freeze-Dry on Krokorok."
         }
       ]
     },
@@ -292,7 +292,7 @@
             "Discharge",
             "Wild Charge"
           ],
-          "role": "Threaten Swanna and hit Skarmory on its weaker defensive side."
+          "role": "Threaten Talonflame and hit Skarmory on its weaker defensive side."
         },
         {
           "species": "Nosepass",
@@ -301,7 +301,7 @@
             "Power Gem",
             "Volt Switch"
           ],
-          "role": "Pressure Archeops and pivot out before Swanna attacks."
+          "role": "Pressure Archeops and pivot out before Skarmory sets Spikes."
         },
         {
           "species": "Klang",
@@ -710,7 +710,7 @@
             "Drain Punch",
             "Hammer Arm"
           ],
-          "role": "Recover on Bisharp and hit Tyranitar before it boosts."
+          "role": "Recover on Kingambit and hit Tyranitar before it boosts."
         },
         {
           "species": "Toxicroak",

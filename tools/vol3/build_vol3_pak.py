@@ -55,7 +55,11 @@ from tools.vol3.story_johto_siege import (  # noqa: E402
     apply_johto_siege_and_epilogue_patches,
     patch_giovanni_ow_sprite,
 )
-from tools.vol3.trainer_profiles import build_tr3d_trainer_block, fair_tr3d_block, personal_stats, upgrade_route_party  # noqa: E402
+from tools.vol2.team_design import challenge_roster  # noqa: E402
+from tools.vol2.vol2_lib import BB2Lookup  # noqa: E402
+from tools.vol3.trainer_profiles import (  # noqa: E402
+    PackedTeams, RouteSets, act_one_tier, build_tr3d_trainer_block, personal_stats, upgrade_route_party,
+)
 from tools.vol3.vol3_layout import (  # noqa: E402
     BW1_BLACK_US_SHA1,
     BW1_HIDDEN_ITEM_FLAG_START,
@@ -973,7 +977,6 @@ def extract_bw1_global_script_table(bw1_rom: ndspy.rom.NintendoDSRom) -> list[di
 
 
 def check_milestone_sources(rom, base, final):
-    from tools.vol2.vol2_lib import BB2Lookup
     lookup = BB2Lookup(rom)
     # The later campaigns inherit named sources, including unevolved recruits.
     # Follow evolution edges backwards so a replacement on another route cannot mask a loss.
@@ -1345,8 +1348,8 @@ def build_vol3_pak(
         for ov in tr_spec.get("boss_overrides", []):
             bw1_trainer_overrides[int(ov["bw1_trainer_id"])] = ov
 
-    moves = load_narc(vol2, "a/0/2/1")
     sp_stats = personal_stats(load_narc(vol2, "a/0/1/6"))
+    route_sets = RouteSets(vol2)
 
     # First pass: inspect BW1 route trainer max levels so trdata + trpoke stay 100% format-synced
     trd_b1_raw = load_narc(bw1, "a/0/9/2")
@@ -1372,7 +1375,7 @@ def build_vol3_pak(
             out_d[0] = 0x03  # Gen 5 Format 3: custom moves + held items
             roster = ov["roster"]
             if challenge:
-                roster = [*roster[:-1], ov["challenge_addition"], roster[-1]]
+                roster = challenge_roster(ov)
             out_d[3] = len(roster)
             if "ai_flags" in ov:
                 struct.pack_into("<I", out_d, 12, cur_ai | int(ov["ai_flags"]))
@@ -1392,7 +1395,7 @@ def build_vol3_pak(
                 mons.append((sp, lv))
             return bytes(out_d), bytes(out_p), mons
 
-        data, party, slots = upgrade_route_party(bytes(out_d), trpoke_blob, sp_stats, bw1_global_policy, ov, ace_level=route_levels.get(tid), fair=tid in fair_rivals)
+        data, party, slots = upgrade_route_party(bytes(out_d), trpoke_blob, sp_stats, bw1_global_policy, ov, ace_level=route_levels.get(tid), fair=tid in fair_rivals, sets=route_sets)
         if slots:
             bw1_upgraded_route_count += 1
         return data, party, slots
@@ -1432,38 +1435,31 @@ def build_vol3_pak(
     # Native TrainerUtil accepts alternate parties in 871..999. Vol. II uses 871..949.
     source = 950
     # Populate ALL 616 BW1 trainers (1344..1959) in TR3D across Easy/Normal/Challenge
-    for b1_tid, mons in enumerate(bw1_mons_by_tid):
-        abs_tid = VOL3_BW1_TRAINER_BASE + b1_tid
-        base_off = 16 + abs_tid * 288
-        if b1_tid in fair_rivals:
-            blk = fair_tr3d_block(len(mons))
-        else:
-            roster = bw1_trainer_overrides.get(b1_tid, {}).get("roster", [])
-            categories = [{moves[mid][2] for mid in mon["moves"]} for mon in roster]
-            blk = build_tr3d_trainer_block(sp_stats, mons, is_boss=bool(roster), categories=categories or None)
-            if extra := bw1_trainer_overrides.get(b1_tid, {}).get("challenge_addition"):
-                if source > 999 or any(trd_out[source]) or any(trp_out[source]) or source in guest_records:
-                    raise ValueError(f"Occupied Challenge party {source}")
-                header, party, expanded = remap_and_upgrade_bw1_trainer(
-                    b1_tid, trd_b1_raw[b1_tid], trp_b1_raw[b1_tid], challenge=True)
-                trd_out[source], trp_out[source] = header, party
-                categories.insert(-1, {moves[mid][2] for mid in extra["moves"]})
-                alternate = build_tr3d_trainer_block(sp_stats, expanded, is_boss=True, categories=categories)
-                blk = bytearray(blk)
-                blk[192:] = alternate[192:]
-                struct.pack_into("<H", blk, 206, source)
-                source += 1
-        tr3d_buf[base_off : base_off + 288] = blk
+    packed = PackedTeams(BB2Lookup(vol2), *(
+        ndspy.narc.NARC(vol2.getFileByName(path)) for path in ("a/0/1/6", "a/0/1/8", "a/0/2/1")))
+
+    def write_profiles(tid: int, tier: str, alternate: int = 0) -> None:
+        challenge = packed.party(trd_out[alternate], trp_out[alternate]) if alternate else None
+        offset = 16 + tid * 288
+        tr3d_buf[offset:offset + 288] = build_tr3d_trainer_block(
+            packed.party(trd_out[tid], trp_out[tid]), tier, challenge=challenge, source=alternate)
+
+    for b1_tid in range(len(bw1_mons_by_tid)):
+        boss = bw1_trainer_overrides.get(b1_tid, {})
+        alternate = 0
+        if boss.get("challenge_addition"):
+            if source > 999 or any(trd_out[source]) or any(trp_out[source]) or source in guest_records:
+                raise ValueError(f"Occupied Challenge party {source}")
+            trd_out[source], trp_out[source], _ = remap_and_upgrade_bw1_trainer(
+                b1_tid, trd_b1_raw[b1_tid], trp_b1_raw[b1_tid], challenge=True)
+            alternate = source
+            source += 1
+        tier = act_one_tier(b1_tid, handcrafted=bool(boss.get("roster")), opening=b1_tid in fair_rivals)
+        write_profiles(VOL3_BW1_TRAINER_BASE + b1_tid, tier, alternate)
 
     for tid, (_, party) in guest_records.items():
         trp_out[tid] = party
-        stride = (8, 16, 10, 18)[trd_out[tid][0]]
-        members = []
-        for slot in range(trd_out[tid][3]):
-            level, species = struct.unpack_from("<HH", party, slot * stride + 2)
-            members.append((species, level))
-        offset = 16 + tid * 288
-        tr3d_buf[offset:offset + 288] = build_tr3d_trainer_block(sp_stats, members, is_boss=False)
+        write_profiles(tid, "route_tough")
     trp_out.append(bytes(tr3d_buf))
     stats["a/0/9/1"] = {
         "base": VOL3_BW1_TRAINER_BASE,
@@ -1491,7 +1487,7 @@ def build_vol3_pak(
             continue
         mapped = VOL3_BW1_TRAINER_BASE + tid
         alternate = struct.unpack_from("<H", packed_parties[-1], 16 + mapped * 288 + 206)[0]
-        size = len(boss["roster"]) + 1
+        size = len(challenge_roster(boss))
         if (not 950 <= alternate <= 999 or size > 6 or packed_headers[alternate][3] != size
                 or len(packed_parties[alternate]) != size * 18):
             raise ValueError(f"Invalid packed Challenge roster for Act I trainer {tid}")

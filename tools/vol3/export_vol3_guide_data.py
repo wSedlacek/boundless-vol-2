@@ -22,9 +22,14 @@ if str(ROOT) not in sys.path:
 
 from tools.guide.atlas_frame import atlas_frame  # noqa: E402
 from tools.vol2.planner_windows import WINDOWS  # noqa: E402
-from tools.vol3.cameos import GUESTS
+from tools.vol3 import team_laws, wild_laws  # noqa: E402
+from tools.vol3.cameos import GUESTS  # noqa: E402
 from tools.vol3.vol3_layout import VOL3_BW1_TRAINER_BASE  # noqa: E402
-from tools.vol3.trainer_profiles import build_tr3d_trainer_block, fair_tr3d_block  # noqa: E402
+from tools.vol2.vol2_lib import norm_key  # noqa: E402
+from tools.vol3.teams import act_one_teams  # noqa: E402
+from tools.vol3.trainer_profiles import (  # noqa: E402
+    Member, act_one_tier, act_three_tier, build_tr3d_trainer_block, decode_profiles,
+)
 
 VOL3_DATA = ROOT / "data" / "vol3"
 OUT_PATH = ROOT / "web" / "src" / "lib" / "vol3-data.json"
@@ -32,6 +37,11 @@ TRAINERS_OUT_PATH = ROOT / "web" / "src" / "lib" / "vol3-trainers.json"
 
 GRASS_WEIGHTS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
 WATER_WEIGHTS = [60, 30, 5, 4, 1]
+
+# Index by the game's nature ID.
+NATURES = ('Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty', 'Bold', 'Docile', 'Relaxed', 'Impish', 'Lax', 'Timid',
+           'Hasty', 'Serious', 'Jolly', 'Naive', 'Modest', 'Mild', 'Quiet', 'Bashful', 'Rash', 'Calm', 'Gentle',
+           'Sassy', 'Careful', 'Quirky')
 
 METHOD_SPECS = (
     ("grass_slots", "Grass", GRASS_WEIGHTS),
@@ -122,10 +132,14 @@ def _load_core_lookups() -> tuple[dict[str, tuple[str, list]], dict[str, str]]:
 
 def _collapse_slots(slots: list[dict], weights: list[int], dex_by_name: dict[str, tuple[int, dict]]) -> list[dict]:
     agg: dict[str, dict] = {}
+    # Shellos and a few other forms share one Pokédex entry, so an unlisted form keeps its species name.
+    forms = {(entry["d"], entry.get("f", 0)): entry for _, entry in dex_by_name.values()}
     for s in slots:
         raw_nm = s["name"]
         hit = dex_by_name.get(_norm(raw_nm))
         nm = hit[1]["n"] if hit else raw_nm
+        if (form := int(s.get("form", 0))) and (entry := forms.get((hit[1]["d"], form))):
+            nm = entry["n"]
         w = weights[int(s["slot"])]
         mn = int(s["min_lv"])
         mx = int(s["max_lv"])
@@ -334,10 +348,14 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
                 for key, base_key, label, weights in BW2_METHOD_MAP
                 if route.get(key) and base_key in active_methods[route["enc_id"]]
             },
+            "split": wild_laws.JOHTO_BANDS[route["enc_id"]][0],
             **({"postgame": True} if route.get("postgame") else {}),
         }
         for route in jh["routes"]
     ]
+
+    johto_leaders = {g["id"]: g for g in json.loads(
+        (ROOT / "data/vol3/johto_option_a_trainers.json").read_text(encoding="utf-8"))["gym_leaders"]}
 
     # Profile progress uses National Dex IDs across all active methods in each season.
     locations = {row["enc_id"]: row for row in base_tables["locations"]}
@@ -371,48 +389,30 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             seasons.append(sorted(species | retained))
         zone_seasons[eid] = seasons
 
-    move_categories = {int(mid): int(row[2]) for mid, row in moves_by_name.values()}
+    def member(name: str, level: int, moves: list[str], item: str, ability: str) -> Member:
+        entry = dex_by_name[_norm(name)][1]
+        hp, atk, defense, spa, spd, speed = entry["st"][:6]
+        types = entry["t"]
+        base = dict(hp=hp, atk=atk, spa=spa, spd=spd, spe=speed, type1=types[0], type2=types[-1])
+        rows = [moves_by_name[_norm(move)][1] for move in moves]
+        # The pack chooses training before Mega Evolution, so pass the base species and its ability.
+        return Member(int(entry["i"]), level, base | {"def": defense},
+                      [(norm_key(row[0]), int(row[1]), int(row[2]), int(row[3] or 0)) for row in rows],
+                      norm_key(item) if item and item != "None" else "", norm_key(ability))
 
-    def trainer_profiles(members: list[tuple[int, int, list[int]]], *, johto: bool, is_boss: bool = True, fair: bool = False, sets=None) -> list[dict]:
-        # TR3D uses cartridge stat order and one shared IV for all six stats.
-        stats = {}
-        party = []
-        for rom_species, level, bases in members:
-            hp, atk, defense, spa, spd, speed = bases[:6]
-            stats[rom_species] = (hp, atk, defense, speed, spa, spd)
-            party.append((rom_species, level))
-        if fair:
-            block = fair_tr3d_block(len(party))
-        else:
-            categories = [{move_categories[mid] for mid in moves} for moves in sets] if sets else None
-            block = build_tr3d_trainer_block(stats, party, is_boss=is_boss, is_johto_boss=johto, categories=categories)
-        result = []
-        for slot in range(len(party)):
-            profiles = {}
-            for diff, key in enumerate(("easy", "normal", "challenge")):
-                start = diff * 96 + slot * 16
-                row = block[start:start + 16]
-                profiles[key] = [row[1], row[2], *(row[i] for i in (8, 9, 10, 12, 13, 11))]
-            result.append(profiles)
-        return result
+    def trainer_profiles(party: list[Member], tier: str) -> list[dict]:
+        return decode_profiles(build_tr3d_trainer_block(party, tier), len(party))
 
     trainers_path = ROOT / "web/src/lib/vol3-parties.json"
     trainers = json.loads(trainers_path.read_text(encoding="utf-8"))
-    dex_by_index = {entry["i"]: entry for _, entry in dex_by_name.values()}
-    base_forms = {entry["d"]: entry for entry in dex_by_index.values() if not entry["f"]}
 
     def reunion_profiles(tid: int) -> dict:
         team = [trainers[f"{tid}:{slot}"] for slot in range(6) if f"{tid}:{slot}" in trainers]
-        members = []
-        for mon in team:
-            # The pack chooses EVs before Mega Evolution. Displayed stats use the battle form.
-            base = base_forms[dex_by_index[mon["i"]]["d"]]
-            members.append((base["i"], mon["lv"], base["st"]))
-        profiles = trainer_profiles(members, johto=True, sets=[m["mvs"] for m in team])
-        challenge = trainer_profiles(members, johto=True, sets=[m.get("challenge", m)["mvs"] for m in team])
-        for profile, alternate in zip(profiles, challenge, strict=True):
-            profile["challenge"] = alternate["challenge"]
-        indexed = {str(mon["i"]): profile for mon, profile in zip(team, profiles, strict=True)}
+        indexed = {
+            str(mon["i"]): {diff: [NATURES.index(nature), *ivs, *evs]
+                            for diff, (nature, _, _, ivs, evs) in zip(("easy", "normal", "challenge"), mon["tr3"])}
+            for mon in team
+        }
         if not team or len(indexed) != len(team):
             raise ValueError(f"Missing or ambiguous reunion trainer slots for {tid}")
         return indexed
@@ -445,10 +445,9 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
         ("Kangaskhan", "Kangaskhanite"),
     }
 
-    def _serialize_act3_team(raw_mons: list[dict], *, is_boss: bool) -> list[dict]:
+    def _serialize_act3_team(raw_mons: list[dict], tier: str) -> list[dict]:
         mons_out = []
         members = []
-        move_id_sets = []
         for p in raw_mons:
             base_sp = str(p["species"])
             it_name = str(p.get("item") or "")
@@ -458,16 +457,14 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             base_canon = _register_species(base_sp)
             sp = _register_species("Mega " + base_sp) if is_mega else base_canon
             moves = [_register_move(mv) for mv in p.get("moves", [])]
-            move_ids = [int(move_meta[mv]["id"]) for mv in moves if mv in move_meta and move_meta[mv]["id"].isdigit()]
-            move_id_sets.append(move_ids)
             entry = dex_by_name.get(_norm(sp))
             abilities = entry[1].get("ab", []) if entry else []
             slot = 0 if is_mega else int(p.get("ability_slot", 1)) - 1
             fallback_ab = abilities[slot] if 0 <= slot < len(abilities) else ""
             ability = fallback_ab if is_mega else str(p.get("ability") or fallback_ab)
             lv = int(p["level"])
-            base_meta = species_meta[base_canon]
-            members.append((base_meta["i"], lv, base_meta["st"]))
+            base_ability = str(p.get("ability") or dex_by_name[_norm(base_canon)][1]["ab"][int(p.get("ability_slot", 1)) - 1])
+            members.append(member(base_canon, lv, moves, it_name, base_ability))
             mons_out.append(
                 {
                     "species": sp,
@@ -478,18 +475,17 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
                     "moves": moves,
                 }
             )
-        profiles = trainer_profiles(members, johto=False, is_boss=is_boss, sets=move_id_sets)
-        for member, profile in zip(mons_out, profiles, strict=True):
-            member["training"] = profile
+        for mon, profile in zip(mons_out, trainer_profiles(members, tier), strict=True):
+            mon["training"] = profile
         return mons_out
 
     act3_bosses = []
     for kind, group_key in (("gym", "gym_leaders"), ("rival", "rivals"), ("story", "story_bosses")):
         for entry in oa_trainers.get(group_key, []):
-            is_boss = kind != "story" or bool(entry.get("is_boss", False))
-            normal_mons = _serialize_act3_team(entry["pokemon"], is_boss=is_boss)
+            tier = act_three_tier(entry)
+            normal_mons = _serialize_act3_team(entry["pokemon"], tier)
             chal_raw = entry.get("challenge_pokemon")
-            chal_mons = _serialize_act3_team(chal_raw, is_boss=is_boss) if chal_raw else None
+            chal_mons = _serialize_act3_team(chal_raw, tier) if chal_raw else None
             chal_tid = int(entry["challenge_party_id"]) if entry.get("challenge_party_id") else None
             act3_bosses.append(
                 {
@@ -514,12 +510,15 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
 
     mega_pairs = {(r["species"], r["item_id"]) for r in ms["bw1_boss_mega_rewards"]}
 
+    fair_rivals = set(json.loads((ROOT / "data/vol3/bw1_trainers.json").read_text(encoding="utf-8"))
+                      ["global_bw1_trainer_policy"]["fair_opening_rival_tids"])
+    guests = act_one_teams()[1]
+
     def _serialize_roster(b: dict) -> dict:
-        mons_out = []
-        roster = b["roster"]
-        if extra := b.get("challenge_addition"):
-            roster = [*roster[:-1], extra, roster[-1]]
-        for p in roster:
+        mons_out, members = [], []
+        extra = b.get("challenge_addition")
+        replaced = next((i for i, m in enumerate(b["roster"]) if extra and m["species_name"] == extra.get("replaces")), None)
+        for p in [*b["roster"][:-1], extra, b["roster"][-1]] if extra else b["roster"]:
             base = _register_species(p["species_name"])
             mega = (base, p["item"]) in mega_pairs
             sp = _register_species("Mega " + base) if mega else base
@@ -529,6 +528,8 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             abilities = entry[1].get("ab", []) if entry else []
             slot = 0 if mega else int(p.get("ability_slot", 1)) - 1
             ability = abilities[slot] if 0 <= slot < len(abilities) else ""
+            base_abilities = dex_by_name[_norm(base)][1]["ab"]
+            members.append(member(base, int(p["level"]), moves, it_name, base_abilities[int(p.get("ability_slot", 1)) - 1]))
             mons_out.append(
                 {
                     "species": sp,
@@ -539,18 +540,25 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
                     "moves": moves,
                 }
             )
-        members = [
-            (int(source["species"]), member["level"], species_meta[_register_species(source["species_name"])]["st"])
-            for member, source in zip(mons_out, roster, strict=True)
-        ]
-        for member, profile in zip(mons_out, trainer_profiles(members, johto=False, sets=[m["moves"] for m in roster]), strict=True):
-            member["training"] = profile
+        tier = act_one_tier(int(b["bw1_trainer_id"]), handcrafted=True, opening=int(b["bw1_trainer_id"]) in fair_rivals)
+        if extra:
+            # Challenge packs a second party, so Easy and Normal never see the new teammate.
+            normal = trainer_profiles([*members[:-2], members[-1]], tier)
+            profiles = [*normal[:-1], {}, normal[-1]]
+            challenge = [i for i in range(len(members)) if i != replaced]
+            for i, profile in zip(challenge, trainer_profiles([members[i] for i in challenge], tier), strict=True):
+                profiles[i] = {**profile, **{k: v for k, v in profiles[i].items() if k != "challenge"}}
+        else:
+            profiles = trainer_profiles(members, tier)
+        for mon, profile in zip(mons_out, profiles, strict=True):
+            mon["training"] = profile
         addition = mons_out.pop(-2) if extra else None
         return {
             "tid": int(b["bw1_trainer_id"]),
             "trainerName": _clean_copy(b["name"]),
             "mons": mons_out,
             **({"challengeAddition": addition} if addition else {}),
+            **({"challengeReplaces": replaced} if replaced is not None else {}),
         }
 
     bosses = []
@@ -590,9 +598,6 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             }
         )
 
-    fair_rivals = set(json.loads((ROOT / "data/vol3/bw1_trainers.json").read_text(encoding="utf-8"))
-                      ["global_bw1_trainer_policy"]["fair_opening_rival_tids"])
-
     def _serialize_world_trainer(t: dict) -> dict:
         party_out = []
         for pm in t.get("party", []):
@@ -609,13 +614,11 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
                     "moves": mvs,
                 }
             )
-        members = [
-            (species_meta[m["species"]]["i"], m["level"], species_meta[m["species"]]["st"])
-            for m in party_out
-        ]
-        profiles = trainer_profiles(members, johto=False, is_boss=False, fair=int(t["tid"]) in fair_rivals)
-        for member, profile in zip(party_out, profiles, strict=True):
-            member["training"] = profile
+        tid = int(t["tid"])
+        tier = "route_tough" if tid in guests else act_one_tier(tid, handcrafted=tid in tr_by_id, opening=tid in fair_rivals)
+        members = [member(m["species"], m["level"], m["moves"], m["item"], m["ability"]) for m in party_out]
+        for mon, profile in zip(party_out, trainer_profiles(members, tier), strict=True):
+            mon["training"] = profile
         return {
             "tid": int(t["tid"]),
             "className": t["className"],
@@ -876,7 +879,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
         {
             "id": "ancient_key_stone",
             "act": "Act I",
-            "title": "Ancient Key Stone & Scolipite",
+            "title": "Ancient Key Stone & Beedrillite",
             "when": "After Badge 3 (Burgh)",
             "detail": "Enter Desert Resort with 3 Badges during Hilbert's journey to uncover the Ancient Key Stone near Relic Castle and unlock Mega Evolution.",
         },
@@ -989,7 +992,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
         "milestones": story_milestones,
         "megaOrigin": {
             "location": "BW1 Desert Resort / Relic Castle (after Badge 3 Burgh)",
-            "rewards": ["Key Stone", "Scolipite"],
+            "rewards": ["Key Stone", "Beedrillite"],
             "bossStones": [
                 {"boss": r["milestone"], "stone": r["item_name"], "species": r["species"]}
                 for r in ms["bw1_boss_mega_rewards"]
@@ -1003,11 +1006,19 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
             {"gym": m["trainer_ids"]["Normal"], "species": a["species"], "encId": a["source_enc_id"],
              "location": locations[a["source_enc_id"]]["name"]}
             for m in json.loads((ROOT / "data/vol2/curriculum.json").read_text())["milestones"]
-            if m.get("category") == "gym" for a in m["intended_solutions"]
+            if m.get("category") == "gym" and m["trainer_ids"]["Normal"] not in johto_leaders
+            for a in m["intended_solutions"]
         ],
         "plannerAreas": [
             {"encId": eid, "name": locations[eid]["name"].split(" (")[0], "gym": tid}
-            for tid, sources in WINDOWS for eid in sources if eid in zone_seasons
+            for tid, sources in WINDOWS for eid in sources
+            if eid in zone_seasons and tid not in johto_leaders
+        ],
+        "johtoAnswers": [
+            {"gym": leader["name"], "cap": leader["cap"],
+             "species": [_register_species(row["species"]) for row in _collapse_slots(
+                 team_laws.johto_picks(leader, jh["routes"]), GRASS_WEIGHTS, dex_by_name)]}
+            for leader in johto_leaders.values()
         ],
         "johtoRoutes": johto_routes,
         "johtoBosses": johto_bosses,
@@ -1030,7 +1041,8 @@ def _sync_act3_parties_from_rom() -> int:
     import ndspy.rom
     from tools.vol2.vol2_lib import BB2Lookup, personal_index_for, read_personal
     from tools.vol3.johto_trainers import apply_johto_option_a_trainers, load_johto_option_a_spec
-    from tools.vol3.teams import compile_teams
+    from tools.guide.vol2_facts import specialist_note
+    from tools.vol3.teams import campaign_trainers, compile_teams
     from tools.workspace import search_roots
 
     rom_path = None
@@ -1115,6 +1127,12 @@ def _sync_act3_parties_from_rom() -> int:
         for tid in z["trainer_ids"]:
             touched.add(int(tid))
 
+    # Route trainers name their rescaled Challenge party only in the compiled table.
+    for tid in list(touched):
+        offset = 16 + tid * 288 + 206
+        if tid < tr3d_count and (alternate := struct.unpack_from("<H", tr3d, offset)[0]):
+            touched.add(alternate)
+
     parties_path = ROOT / "web/src/lib/vol3-parties.json"
     records = json.loads(parties_path.read_text(encoding="utf-8"))
     dex = json.loads(next((ROOT / "web/public/data").glob("dex.*.json")).read_text(encoding="utf-8"))
@@ -1133,14 +1151,13 @@ def _sync_act3_parties_from_rom() -> int:
                 continue
             nat_id = row[1] if row[1] < 25 else 0
             nat_name, pi, mi = NATURE_META[nat_id]
-            iv_byte = row[2]
-            ivs = [min(31, iv_byte)] * 6
-            # TR3D EV layout: HP(8), Atk(9), Def(10), Spe(11), SpA(12), SpD(13) -> Guide order HP,Atk,Def,SpA,SpD,Spe
-            evs = [row[8], row[9], row[10], row[12], row[13], row[11]]
+            # TR3D orders stats HP, Atk, Def, Spe, SpA, SpD. The guide puts Speed last.
+            ivs, evs = ([row[start + i] for i in (0, 1, 2, 4, 5, 3)] for start in (2, 8))
             tiers.append([nat_name, pi, mi, ivs, evs])
         return tiers
 
     updated = 0
+    teams = campaign_trainers()
     for tid in sorted(touched):
         if tid >= len(trd) or len(trd[tid]) < 4:
             continue
@@ -1235,9 +1252,11 @@ def _sync_act3_parties_from_rom() -> int:
             }
             if is_mega:
                 row["preMegaSpe"] = int(base_stats[5])
-            if "dd" in prev:
-                row["dd"] = prev["dd"]
+            row |= {key: prev[key] for key in ("dd", "tough", "lesson") if key in prev}
             records[key] = row
+        if lesson := teams.get(tid, {}).get("lesson"):
+            user = records[f"{tid}:{lesson['slot']}"]
+            records[f"{tid}:0"]["lesson"] = specialist_note(dex_by_i[user["i"]]["n"], lesson["mechanic"])
         updated += 1
 
     parties_path.write_text(json.dumps(records, separators=(",", ":")) + "\n", encoding="utf-8")

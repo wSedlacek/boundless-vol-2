@@ -49,7 +49,7 @@ BRIDGE     := $(PYTHON) tools/port/boundless_bridge.py
 BRIDGE_FLAGS = $(BG_FLAG) $(if $(BOUNDLESS_VARIANT),--variant "$(BOUNDLESS_VARIANT)")
 BRIDGE_SYNC  = $(BRIDGE) sync --rebuild-elf $(if $(CLEAN),--clean-elf) $(BRIDGE_FLAGS) $(SYNC_FLAGS)
 NSA_INSTALL := $(PYTHON) .agents/skills/install-to-3ds/scripts/nsa_tool.py install
-UNITTEST   := $(PYTHON) -m unittest -v
+UNITTEST   := $(PYTHON) tools/run_tests.py
 
 need_file   = @test -f "$(1)" || { echo "ERROR: $(1) not found. Run '$(2)' first."; exit 1; }
 public_only = @test "$(LOCAL_3D_BGS)" != "1" || { echo "ERROR: '$@' is a public release and must never use LOCAL_3D_BGS=1."; exit 1; }
@@ -145,7 +145,7 @@ vol2-xdelta: vol2 verify-vol2
 	$(call make_xdelta,$(VOL1_ROM),$(VOL2_ROM),build/release/boundless-black2-vol2.xdelta)
 
 ##@ Campaign data
-.PHONY: validate-vol2 validate-vol3 audit-teams audit-vol2 audit-items audit-design audit-progression refresh-progression verify-docs
+.PHONY: validate-vol2 validate-vol3 doctrine-vol3 audit-teams audit-vol2 audit-items audit-design audit-progression refresh-progression verify-docs
 VALIDATE_VOL2 := $(PYTHON) tools/vol2/validate_vol2.py
 BALANCE_REPORT := --balance-report build/nds/vol2_balance.json
 ITEM_REPORT    := --item-report build/nds/vol2_items.json
@@ -155,6 +155,9 @@ validate-vol2: audit-teams-vol2 ## Check Vol. II data against the doctrine
 
 validate-vol3: audit-teams-vol3 ## Check Vol. III data and native tables against the trilogy rules
 	$(PYTHON) tools/vol3/validate_vol3_trilogy.py
+
+doctrine-vol3: ## Run Vol. II's doctrine over all three acts (needs the Vol. II ROM)
+	$(PYTHON) tools/vol3/doctrine.py
 
 .PHONY: audit-teams-vol2 audit-teams-vol3
 audit-teams: audit-teams-vol2 audit-teams-vol3
@@ -277,7 +280,7 @@ ci-3ds: audit-teams ## ROM-free 3DS checks
 	$(PYTHON) tools/port/build_cia.py --validate-only
 
 test-3ds-host: check-port-patches ## Every 3DS host test (needs bootstrap)
-	$(PYTHON) -m unittest discover -s tests/port -p 'test_*.py' -v
+	$(UNITTEST) $(subst /,.,$(basename $(wildcard tests/port/test_*.py)))
 	$(PYTHON) tools/port/test_pack.py
 	$(PYTHON) tools/port/build_cia.py --validate-only
 

@@ -30,8 +30,8 @@ from tools.vol3.johto_trainers import (  # noqa: E402
     rescale_party_levels,
     sanitize_route_item,
     scale_route_trainer_binary,
-    select_level_legal_moves,
 )
+from tools.vol3.trainer_profiles import RouteSets, pick_moves  # noqa: E402
 
 EXPECTED_OPTION_A_CAPS = [24, 29, 34, 39, 44, 49, 54, 59]
 EXPECTED_FLARE_IDS = {
@@ -79,6 +79,16 @@ def _make_move(category: int, power: int) -> bytes:
     buf[2] = category
     buf[3] = power
     return bytes(buf)
+
+
+def _route_sets(personal, learnsets, moves) -> RouteSets:
+    sets = object.__new__(RouteSets)
+    sets.personal, sets.moves = personal, moves
+    sets.learnsets = SimpleNamespace(files=learnsets)
+    sets.names, sets.items, sets.unfair_items = [""] * len(moves), [""] * 700, set()
+    sets.lookup = SimpleNamespace(ability_names=[""] * 400, item_names=[""] * 700)
+    sets.tms, sets.extended, sets.tml = {}, {}, b""
+    return sets
 
 
 class TestJohtoOptionASpec(unittest.TestCase):
@@ -398,7 +408,7 @@ class TestJohtoScalingMath(unittest.TestCase):
         # Galarian Mr. Mime maps back to base species (7, form=1), never raw personal index 9!
         self.assertEqual(deevolve_species_for_level(8, 0, 10, pre_evo), (7, 1))
 
-    def test_select_level_legal_moves_and_item_sanitization(self) -> None:
+    def test_route_moves_and_item_sanitization(self) -> None:
         moves = [
             _make_move(0, 0),
             _make_move(1, 40),  # 1: damaging physical
@@ -410,11 +420,14 @@ class TestJohtoScalingMath(unittest.TestCase):
             _make_move(1, 120), # 7: late-game move at Lv 50
         ]
         ls = _make_learnset([(1, 1), (4, 2), (6, 3), (8, 4), (10, 5), (12, 6), (50, 7)])
-        chosen = select_level_legal_moves(ls, 12, moves)
+        chosen = pick_moves(ls, 12, moves)
         self.assertEqual(len(chosen), 4)
         self.assertNotIn(7, chosen)
         # Must preserve >=2 damaging moves even when last 4 learned moves are all status
         self.assertGreaterEqual(sum(1 for m in chosen if m in (1, 2)), 2)
+        # A written move survives only while the level allows it. Banned moves never come back.
+        chosen = pick_moves(ls, 12, moves, authored=[7, 3], avoid=frozenset({5, 6}))
+        self.assertEqual(sorted(chosen), [1, 2, 3, 4])
 
         sp_stats = {1: (70, 110, 70, 100, 60, 70)}
         self.assertEqual(sanitize_route_item(MEGA_STONE_MIN_ID + 5, 45, True, sp_stats, 1), 266)
@@ -453,7 +466,7 @@ class TestJohtoScalingMath(unittest.TestCase):
         for lv in (79, 81):
             trp.extend(struct.pack("<BBHHHHHHHH", 255, (2 << 4), lv, 2, 0, 270, 4, 4, 4, 4))
 
-        new_d, new_p, mons, cats, deev = scale_route_trainer_binary(
+        new_d, new_p, mons, deev = scale_route_trainer_binary(
             bytes(trd),
             bytes(trp),
             target_min=10,
@@ -461,9 +474,8 @@ class TestJohtoScalingMath(unittest.TestCase):
             split_cap=15,
             pre_evo=pre_evo,
             n016=n016,
-            n018_files=n018_files,
-            moves_files=moves,
             sp_stats=sp_stats,
+            sets=_route_sets(n016, n018_files, moves),
         )
         self.assertEqual(new_d[0], 3)
         self.assertEqual(new_d[3], 2)
@@ -471,7 +483,6 @@ class TestJohtoScalingMath(unittest.TestCase):
         self.assertEqual(len(new_p), 2 * 18)
         self.assertEqual(deev, 2)
         self.assertEqual(mons, [(1, 10), (1, 12)])
-        self.assertEqual(len(cats), 2)
 
         # Slot 0: de-evolved to Dratini, ability_slot clamped 2 -> 1, Life Orb stripped, no Outrage
         iv0, ab0, lv0, sp0, fm0, it0, *mvs0 = struct.unpack_from("<BBHHHHHHHH", new_p, 0)
@@ -516,7 +527,7 @@ class TestJohtoScalingMath(unittest.TestCase):
         trd[0] = 3
         trd[3] = 1
         trp = struct.pack("<BBHHHHHHHH", 200, (1 << 4), 75, 1020, 0, 0, 1, 2, 0, 0)
-        _, _, mons, _, deev = scale_route_trainer_binary(
+        _, _, mons, deev = scale_route_trainer_binary(
             bytes(trd),
             trp,
             target_min=48,
@@ -524,9 +535,8 @@ class TestJohtoScalingMath(unittest.TestCase):
             split_cap=54,
             pre_evo={},
             n016=n016,
-            n018_files=n018_files,
-            moves_files=moves,
             sp_stats=sp_stats,
+            sets=_route_sets(n016, n018_files, moves),
             tid_seed=999,
             banned_species=frozenset({1020}),
         )

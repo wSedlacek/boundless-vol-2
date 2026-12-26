@@ -117,8 +117,7 @@ def review(trainers, required, additions=None):
         if trainer.get('challenge'):
             teams.append(challenge_team(trainer))
         if additions and tid in additions:
-            party = trainer['pokemon']
-            teams.append(dict(trainer, mode='Challenge', pokemon=[*party[:-1], additions[tid], party[-1]]))
+            teams.append(dict(trainer, mode='Challenge', pokemon=additions[tid]))
         for team in teams:
             name = f"tr_{tid} {team['name']} ({team['mode']})"
             errors.extend(f'{name} – {issue}' for issue in set_issues(team))
@@ -129,8 +128,15 @@ def review(trainers, required, additions=None):
     return counts, errors
 
 
+def challenge_roster(boss):
+    """Act I's Challenge party. The extra member goes in before the ace, and replaces one on a full team."""
+    extra = boss['challenge_addition']
+    roster = [m for m in boss['roster'] if m['species_name'] != extra.get('replaces')]
+    return [*roster[:-1], extra, roster[-1]]
+
+
 def opening_teams():
-    """Act I uses BW1 IDs and inserts a Challenge teammate just before the ace."""
+    """Act I uses BW1 IDs."""
     def member(mon):
         return dict(species=mon['species_name'], item=mon['item_name'], moves=mon['move_names'])
 
@@ -139,8 +145,8 @@ def opening_teams():
         tid = boss['bw1_trainer_id']
         normal[tid] = dict(id=f'bw1_{tid}', name=boss['name'], battle_format='Single',
                            mode='Normal', pokemon=[member(m) for m in boss['roster']])
-        if extra := boss.get('challenge_addition'):
-            additions[tid] = member(extra)
+        if boss.get('challenge_addition'):
+            additions[tid] = [member(m) for m in challenge_roster(boss)]
     return normal, additions
 
 

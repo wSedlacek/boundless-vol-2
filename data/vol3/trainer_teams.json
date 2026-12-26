@@ -1329,7 +1329,7 @@
           "Wood Hammer",
           "X-Scissor"
         ],
-        "item": "Expert Belt"
+        "item": "Life Orb"
       },
       {
         "species": "Gengar",
@@ -1369,7 +1369,7 @@
           "Spin Out",
           "Bullet Punch"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Heracross",
@@ -1433,7 +1433,7 @@
           "Bone Rush",
           "Toxic"
         ],
-        "item": "Expert Belt"
+        "item": "Heavy-Duty Boots"
       },
       {
         "species": "Drapion",
@@ -1441,7 +1441,7 @@
         "ability": "Tough Claws",
         "moves": [
           "Poison Jab",
-          "Night Slash",
+          "Knock Off",
           "StompingTantrum",
           "Toxic Spikes"
         ],
@@ -1497,7 +1497,7 @@
           "Stomping Tantrum",
           "Signal Beam"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Espeon",
@@ -1627,7 +1627,7 @@
       },
       {
         "species": "Hydreigon",
-        "level": 53,
+        "level": 54,
         "ability": "Levitate",
         "moves": [
           "Dark Pulse",
@@ -2925,14 +2925,14 @@
         "item": "Sitrus Berry"
       },
       {
-        "species": "Darmanitan",
+        "species": "Arcanine",
         "level": 63,
-        "ability": "Reckless",
+        "ability": "Intimidate",
         "moves": [
           "Flare Blitz",
-          "Brick Break",
           "Thrash",
-          "Taunt"
+          "Will-O-Wisp",
+          "Head Smash"
         ]
       },
       {
@@ -2948,14 +2948,14 @@
         "item": "Sitrus Berry"
       },
       {
-        "species": "Arcanine",
+        "species": "Darmanitan",
         "level": 66,
-        "ability": "Intimidate",
+        "ability": "Reckless",
         "moves": [
           "Flare Blitz",
+          "Brick Break",
           "Thrash",
-          "Will-O-Wisp",
-          "Head Smash"
+          "U-turn"
         ]
       }
     ]
@@ -4470,7 +4470,7 @@
         "level": 55,
         "ability": "Fluffy",
         "moves": [
-          "Round",
+          "Hyper Voice",
           "Draining Kiss",
           "Shadow Ball",
           "Heat Wave"
@@ -5042,7 +5042,7 @@
           "Shadow Sneak",
           "Swords Dance"
         ],
-        "item": "Spell Tag",
+        "item": "Focus Sash",
         "ability": "Disguise"
       },
       {
@@ -5062,8 +5062,8 @@
         "level": 64,
         "moves": [
           "Dragon Darts",
-          "Shadow Ball",
-          "Flamethrower",
+          "Hex",
+          "Will-O-Wisp",
           "U-turn"
         ],
         "ability": "Clear Body",
@@ -5195,7 +5195,7 @@
           "Bone Rush",
           "Double-Edge"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Tyranitar",
@@ -5555,7 +5555,7 @@
           "Struggle Bug",
           "U-turn",
           "Stun Spore",
-          "Water Pulse"
+          "Sticky Web"
         ],
         "item": "Charti Berry"
       },
@@ -5566,7 +5566,7 @@
         "moves": [
           "Aerial Ace",
           "Brick Break",
-          "Fury Cutter",
+          "Bug Bite",
           "Rock Tomb"
         ]
       },
@@ -5608,7 +5608,7 @@
           "X-Scissor",
           "Zen Headbutt"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Mantine",
@@ -5632,7 +5632,7 @@
           "Heat Wave"
         ],
         "ability": "Magic Guard",
-        "item": "Expert Belt"
+        "item": "Life Orb"
       },
       {
         "species": "Altaria",
@@ -5653,7 +5653,7 @@
           "Hurricane",
           "Hydro Pump",
           "Ice Beam",
-          "Roost"
+          "Tailwind"
         ],
         "item": "Expert Belt",
         "ability": "No Guard"
@@ -5669,7 +5669,7 @@
         "moves": [
           "Pound",
           "Tickle",
-          "Swift",
+          "Headbutt",
           "Work Up"
         ]
       },
@@ -5772,7 +5772,7 @@
           "Night Slash",
           "Shadow Claw"
         ],
-        "item": "Sitrus Berry"
+        "item": "Expert Belt"
       },
       {
         "species": "Gastrodon",
@@ -5899,8 +5899,7 @@
           "Play Rough",
           "Brick Break",
           "Hyper Voice"
-        ],
-        "item": "Sitrus Berry"
+        ]
       },
       {
         "species": "Lanturn",
@@ -5957,11 +5956,10 @@
       {
         "species": "Tepig",
         "level": 5,
-        "ability": "Rock Head",
+        "ability": "Intimidate",
         "moves": [
           "Tackle",
-          "Tail Whip",
-          "Defense Curl"
+          "Tail Whip"
         ]
       }
     ]
@@ -5971,11 +5969,10 @@
       {
         "species": "Oshawott",
         "level": 5,
-        "ability": "Torrent",
+        "ability": "Regenerator",
         "moves": [
           "Tackle",
-          "Tail Whip",
-          "Focus Energy"
+          "Tail Whip"
         ]
       }
     ]
@@ -5985,11 +5982,10 @@
       {
         "species": "Snivy",
         "level": 5,
-        "ability": "Overgrow",
+        "ability": "Adaptability",
         "moves": [
           "Tackle",
-          "Leer",
-          "Wrap"
+          "Leer"
         ]
       }
     ]
@@ -6048,7 +6044,7 @@
         "level": 10,
         "ability": "Sturdy",
         "moves": [
-          "Rock Throw",
+          "Smack Down",
           "Tackle",
           "Harden",
           "Sand Attack"
@@ -6086,7 +6082,7 @@
         "level": 10,
         "ability": "Sturdy",
         "moves": [
-          "Rock Throw",
+          "Smack Down",
           "Tackle",
           "Harden",
           "Sand Attack"
@@ -6124,7 +6120,7 @@
         "level": 10,
         "ability": "Sturdy",
         "moves": [
-          "Rock Throw",
+          "Smack Down",
           "Tackle",
           "Harden",
           "Sand Attack"
@@ -6309,7 +6305,7 @@
         "level": 16,
         "ability": "Shadow Tag",
         "moves": [
-          "Splash",
+          "Safeguard",
           "Charm",
           "Encore",
           "Counter"
@@ -6420,8 +6416,8 @@
         "level": 16,
         "ability": "Serene Grace",
         "moves": [
-          "Headbutt",
-          "Bite",
+          "Retaliate",
+          "Pursuit",
           "Quick Attack",
           "Yawn"
         ],
@@ -8131,7 +8127,7 @@
       {
         "species": "Cubchoo",
         "level": 25,
-        "ability": "Slush Rush",
+        "ability": "Tough Claws",
         "moves": [
           "Ice Punch",
           "Brick Break",
@@ -8809,9 +8805,9 @@
         "ability": "Punk Rock",
         "moves": [
           "Hyper Voice",
-          "Fire Punch",
-          "Ice Punch",
-          "ThunderPunch"
+          "Shock Wave",
+          "Water Pulse",
+          "Bug Buzz"
         ]
       },
       {
@@ -11150,7 +11146,7 @@
       {
         "species": "Drilbur",
         "level": 32,
-        "ability": "Sand Rush",
+        "ability": "Mold Breaker",
         "moves": [
           "Earthquake",
           "Rock Slide",
@@ -11176,7 +11172,7 @@
       {
         "species": "Drilbur",
         "level": 32,
-        "ability": "Sand Rush",
+        "ability": "Mold Breaker",
         "moves": [
           "Earthquake",
           "Rock Slide",
@@ -11806,20 +11802,19 @@
           "Outrage",
           "Boomburst",
           "Dragon Dance"
-        ],
-        "item": "Expert Belt"
+        ]
       },
       {
-        "species": "Lapras",
+        "species": "Hydreigon",
         "level": 60,
-        "ability": "Water Absorb",
+        "ability": "Levitate",
         "moves": [
-          "Aqua Tail",
-          "Outrage",
-          "Boomburst",
-          "Toxic"
+          "Dark Pulse",
+          "Draco Meteor",
+          "Flamethrower",
+          "Earth Power"
         ],
-        "item": "Sitrus Berry"
+        "item": "Expert Belt"
       },
       {
         "species": "Tyrantrum",
@@ -11972,7 +11967,7 @@
           "Dark Pulse",
           "Thunder Wave"
         ],
-        "item": "Life Orb"
+        "item": "Expert Belt"
       },
       {
         "species": "Metagross",
@@ -12091,7 +12086,7 @@
       },
       {
         "species": "Kingambit",
-        "level": 55,
+        "level": 56,
         "ability": "Defiant",
         "moves": [
           "Kowtow Cleave",
@@ -12166,7 +12161,7 @@
           "Iron Head",
           "Swords Dance"
         ],
-        "item": "Life Orb",
+        "item": "Expert Belt",
         "level": 54
       },
       {
@@ -12306,10 +12301,10 @@
         "ability": "Speed Boost"
       },
       {
-        "species": "Kingambit",
+        "species": "Bisharp",
         "level": 51,
         "moves": [
-          "Kowtow Cleave",
+          "Night Slash",
           "Sucker Punch",
           "Iron Head",
           "Swords Dance"
@@ -12659,7 +12654,7 @@
         "ability": "Magic Guard",
         "moves": [
           "Disarming Voice",
-          "Helping Hand",
+          "Follow Me",
           "Protect",
           "Encore"
         ]
@@ -12684,7 +12679,7 @@
         "level": 24,
         "ability": "Download",
         "moves": [
-          "Tri Attack",
+          "Swift",
           "Thunderbolt",
           "Signal Beam",
           "Psychic"
@@ -12853,8 +12848,8 @@
         "moves": [
           "Submission",
           "Flip Turn",
-          "Ice Punch",
-          "Brutal Swing"
+          "Drain Punch",
+          "Sucker Punch"
         ]
       },
       {
@@ -13286,7 +13281,7 @@
           "Earthquake",
           "Stealth Rock"
         ],
-        "item": "Expert Belt"
+        "item": "Lum Berry"
       },
       {
         "species": "Simipour",
@@ -13350,7 +13345,7 @@
           "Earthquake",
           "Stealth Rock"
         ],
-        "item": "Expert Belt"
+        "item": "Lum Berry"
       },
       {
         "species": "Simisage",
@@ -13414,7 +13409,7 @@
           "Earthquake",
           "Stealth Rock"
         ],
-        "item": "Expert Belt"
+        "item": "Lum Berry"
       },
       {
         "species": "Simisear",
@@ -15113,7 +15108,7 @@
       {
         "species": "Seismitoad",
         "level": 66,
-        "ability": "Swift Swim",
+        "ability": "Water Absorb",
         "moves": [
           "Wave Crash",
           "StompingTantrum",
@@ -15734,7 +15729,7 @@
       {
         "species": "Kingdra",
         "level": 52,
-        "ability": "Swift Swim",
+        "ability": "Sniper",
         "item": "Life Orb",
         "moves": [
           "Hydro Pump",
@@ -16191,14 +16186,14 @@
         ]
       },
       {
-        "species": "Dragonite",
+        "species": "Salamence",
         "level": 54,
-        "ability": "Inner Focus",
+        "ability": "Intimidate",
         "moves": [
           "Outrage",
           "Dual Wingbeat",
-          "Brick Break",
-          "Thunder Wave"
+          "Earthquake",
+          "Roost"
         ]
       }
     ]
@@ -16293,7 +16288,7 @@
           "Aura Sphere",
           "Toxic"
         ],
-        "item": "Expert Belt"
+        "item": "Lum Berry"
       },
       {
         "species": "Milotic",
@@ -16426,7 +16421,7 @@
       {
         "species": "Abomasnow",
         "level": 49,
-        "ability": "Slush Rush",
+        "ability": "Snow Warning",
         "moves": [
           "Wood Hammer",
           "Ice Hammer",
@@ -17198,7 +17193,7 @@
         "moves": [
           "Petal Dance",
           "Flamethrower",
-          "Double-Edge",
+          "Sunny Day",
           "Will-O-Wisp"
         ]
       },
@@ -17886,10 +17881,10 @@
         "item": "Sitrus Berry"
       },
       {
-        "species": "Kingambit",
+        "species": "Bisharp",
         "level": 51,
         "moves": [
-          "Kowtow Cleave",
+          "Night Slash",
           "Sucker Punch",
           "Iron Head",
           "Swords Dance"
@@ -18056,14 +18051,14 @@
         ]
       },
       {
-        "species": "Tranquill",
+        "species": "Fletchinder",
         "level": 20,
         "ability": "Gale Wings",
         "moves": [
+          "Flame Charge",
+          "Acrobatics",
           "Quick Attack",
-          "Wing Attack",
-          "Roost",
-          "Leer"
+          "Roost"
         ]
       }
     ]
@@ -19306,8 +19301,7 @@
           "Outrage",
           "Boomburst",
           "Dragon Dance"
-        ],
-        "item": "Sitrus Berry"
+        ]
       },
       {
         "species": "Archaludon",
@@ -19801,14 +19795,14 @@
         ]
       },
       {
-        "species": "Revavroom",
+        "species": "Magneton",
         "level": 39,
-        "ability": "Filter",
+        "ability": "Sturdy",
         "moves": [
-          "Iron Head",
-          "Gunk Shot",
-          "Zen Headbutt",
-          "Toxic Spikes"
+          "Thunderbolt",
+          "Flash Cannon",
+          "Tri Attack",
+          "Thunder Wave"
         ]
       }
     ]
@@ -20120,7 +20114,7 @@
           "Hurricane",
           "Draco Meteor",
           "Boomburst",
-          "Nasty Plot"
+          "Roost"
         ]
       }
     ]
@@ -21021,7 +21015,7 @@
           "X-Scissor",
           "Zen Headbutt"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Drapion",
@@ -21084,7 +21078,7 @@
           "Shadow Ball",
           "Destiny Bond"
         ],
-        "item": "Focus Sash",
+        "item": "Heavy-Duty Boots",
         "ability": "Cursed Body"
       },
       {
@@ -21209,12 +21203,12 @@
   "588": {
     "pokemon": [
       {
-        "species": "Boldore",
+        "species": "Roggenrola",
         "level": 20,
         "ability": "Sand Stream",
         "moves": [
           "Rock Slide",
-          "StompingTantrum",
+          "Bulldoze",
           "Facade"
         ]
       },
@@ -21246,12 +21240,12 @@
   "589": {
     "pokemon": [
       {
-        "species": "Boldore",
+        "species": "Roggenrola",
         "level": 20,
         "ability": "Sand Stream",
         "moves": [
           "Rock Slide",
-          "StompingTantrum",
+          "Bulldoze",
           "Facade"
         ]
       },
@@ -21283,12 +21277,12 @@
   "590": {
     "pokemon": [
       {
-        "species": "Boldore",
+        "species": "Roggenrola",
         "level": 20,
         "ability": "Sand Stream",
         "moves": [
           "Rock Slide",
-          "StompingTantrum",
+          "Bulldoze",
           "Facade"
         ]
       },
@@ -24133,7 +24127,7 @@
     "pokemon": [
       {
         "species": "Medicham",
-        "level": 36,
+        "level": 37,
         "ability": "Pure Power",
         "moves": [
           "Hi Jump Kick",
@@ -24602,7 +24596,7 @@
           "High Horsepower",
           "Rock Tomb"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Simipour",
@@ -24678,7 +24672,7 @@
           "High Horsepower",
           "Rock Tomb"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Simisage",
@@ -24754,7 +24748,7 @@
           "High Horsepower",
           "Rock Tomb"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Simisear",
@@ -25529,16 +25523,16 @@
         ]
       },
       {
-        "species": "Flygon",
+        "species": "Noivern",
         "level": 44,
         "moves": [
-          "Earthquake",
-          "Scale Shot",
-          "U-turn",
-          "Stone Edge"
+          "Hurricane",
+          "Dragon Pulse",
+          "Flamethrower",
+          "U-turn"
         ],
         "item": "Choice Scarf",
-        "ability": "Tinted Lens"
+        "ability": "Infiltrator"
       }
     ]
   },
@@ -25722,7 +25716,7 @@
       {
         "species": "Seismitoad",
         "level": 66,
-        "ability": "Swift Swim",
+        "ability": "Water Absorb",
         "moves": [
           "Wave Crash",
           "StompingTantrum",
@@ -27433,7 +27427,7 @@
           "Baby-Doll Eyes",
           "Lick"
         ],
-        "item": "Sitrus Berry"
+        "item": "Lum Berry"
       },
       {
         "species": "Lillipup",
@@ -27485,7 +27479,7 @@
           "Toxic Spikes",
           "Haze"
         ],
-        "item": "Sitrus Berry"
+        "item": "Lum Berry"
       },
       {
         "species": "Salandit",
@@ -27521,9 +27515,9 @@
         "ability": "Intimidate",
         "moves": [
           "Struggle Bug",
-          "Gust",
+          "Air Cutter",
           "Stun Spore",
-          "Water Pulse"
+          "Sticky Web"
         ],
         "item": "Oran Berry"
       },
@@ -27534,7 +27528,7 @@
         "moves": [
           "Aerial Ace",
           "Brick Break",
-          "Fury Cutter",
+          "Bug Bite",
           "Rock Tomb"
         ],
         "item": "Berry Juice"
@@ -27544,9 +27538,9 @@
         "level": 23,
         "ability": "Sharpness",
         "moves": [
-          "Wing Attack",
+          "Aerial Ace",
           "Quick Attack",
-          "U-turn",
+          "X-Scissor",
           "Focus Energy"
         ],
         "item": "Sitrus Berry"
@@ -27676,13 +27670,13 @@
           "Night Slash",
           "Shadow Claw"
         ],
-        "item": "Sitrus Berry"
+        "item": "Expert Belt"
       },
       {
         "species": "Gastrodon",
         "level": 34,
         "ability": "Storm Drain",
-        "item": "Sitrus Berry",
+        "item": "Life Orb",
         "moves": [
           "Earth Power",
           "Scald",
@@ -27740,7 +27734,7 @@
           "X-Scissor",
           "Zen Headbutt"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Mantine",
@@ -27797,7 +27791,7 @@
           "Hurricane",
           "Hydro Pump",
           "Ice Beam",
-          "Roost"
+          "Tailwind"
         ],
         "item": "Life Orb",
         "ability": "No Guard"
@@ -27904,7 +27898,7 @@
           "Brick Break",
           "Hyper Voice"
         ],
-        "item": "Sitrus Berry"
+        "item": "Assault Vest"
       },
       {
         "species": "Lanturn",
@@ -27967,7 +27961,7 @@
           "Shadow Ball",
           "Destiny Bond"
         ],
-        "item": "Focus Sash",
+        "item": "Heavy-Duty Boots",
         "ability": "Cursed Body"
       },
       {
@@ -28044,7 +28038,7 @@
           "Bone Rush",
           "Toxic"
         ],
-        "item": "Expert Belt"
+        "item": "Heavy-Duty Boots"
       },
       {
         "species": "Drapion",
@@ -28120,7 +28114,7 @@
           "Spin Out",
           "Bullet Punch"
         ],
-        "item": "Expert Belt"
+        "item": "Assault Vest"
       },
       {
         "species": "Heracross",
@@ -28263,28 +28257,28 @@
   "776": {
     "pokemon": [
       {
-        "species": "Flygon",
+        "species": "Kingdra",
+        "level": 60,
+        "ability": "Sniper",
+        "moves": [
+          "Hydro Pump",
+          "Draco Meteor",
+          "Ice Beam",
+          "Flip Turn"
+        ],
+        "item": "Sitrus Berry"
+      },
+      {
+        "species": "Hydreigon",
         "level": 60,
         "ability": "Levitate",
         "moves": [
-          "Headlong Rush",
-          "Outrage",
-          "Boomburst",
-          "U-turn"
+          "Dark Pulse",
+          "Draco Meteor",
+          "Flamethrower",
+          "Earth Power"
         ],
         "item": "Expert Belt"
-      },
-      {
-        "species": "Lapras",
-        "level": 60,
-        "ability": "Water Absorb",
-        "moves": [
-          "Hydro Pump",
-          "Ice Beam",
-          "Boomburst",
-          "Toxic"
-        ],
-        "item": "Sitrus Berry"
       },
       {
         "species": "Tyrantrum",
@@ -28347,19 +28341,19 @@
           "Shadow Sneak",
           "Swords Dance"
         ],
-        "item": "Spell Tag",
+        "item": "Expert Belt",
         "ability": "Disguise"
       },
       {
-        "species": "Aegislash",
+        "species": "Ceruledge",
         "level": 64,
-        "item": "Leftovers",
-        "ability": "Stance Change",
+        "item": "Focus Sash",
+        "ability": "Weak Armor",
         "moves": [
-          "King's Shield",
-          "Shadow Ball",
-          "Flash Cannon",
-          "Sacred Sword"
+          "Bitter Blade",
+          "Poltergeist",
+          "Shadow Sneak",
+          "Swords Dance"
         ]
       },
       {
@@ -28436,7 +28430,7 @@
           "Iron Head",
           "Swords Dance"
         ],
-        "item": "Sitrus Berry"
+        "item": "Life Orb"
       },
       {
         "species": "Weavile",
@@ -29506,7 +29500,7 @@
       {
         "species": "Cubchoo",
         "level": 25,
-        "ability": "Slush Rush",
+        "ability": "Tough Claws",
         "moves": [
           "Ice Punch",
           "Brick Break",
@@ -30193,7 +30187,7 @@
         "moves": [
           "Hydro Pump",
           "Energy Ball",
-          "Hyper Voice",
+          "Rain Dance",
           "Ice Beam"
         ]
       },
@@ -30285,7 +30279,7 @@
           "Sunny Day",
           "Weather Ball"
         ],
-        "item": "Life Orb",
+        "item": "Expert Belt",
         "ability": "Chlorophyll"
       },
       {
@@ -30357,7 +30351,7 @@
           "Earth Power",
           "Weather Ball"
         ],
-        "item": "Expert Belt",
+        "item": "Assault Vest",
         "level": 93
       },
       {
@@ -34262,7 +34256,7 @@
           "StompingTantrum",
           "Signal Beam"
         ],
-        "item": "Rocky Helmet",
+        "item": "Assault Vest",
         "level": 65
       },
       {
@@ -34282,7 +34276,7 @@
           "Double-Edge",
           "Stealth Rock"
         ],
-        "item": "Life Orb",
+        "item": "Expert Belt",
         "level": 66
       },
       {
@@ -34578,7 +34572,7 @@
           "Ice Beam",
           "Destiny Bond"
         ],
-        "item": "Focus Sash"
+        "item": "Heavy-Duty Boots"
       },
       {
         "species": "Mimikyu",
@@ -34589,7 +34583,7 @@
           "Shadow Sneak",
           "Swords Dance"
         ],
-        "item": "Spell Tag",
+        "item": "Life Orb",
         "ability": "Disguise"
       },
       {
@@ -35329,7 +35323,7 @@
           "Ice Beam",
           "Roost"
         ],
-        "item": "Leftovers"
+        "item": "Expert Belt"
       },
       {
         "species": "Togekiss",
@@ -37462,7 +37456,7 @@
           "Calm Mind",
           "Moonlight"
         ],
-        "item": "Life Orb",
+        "item": "Sitrus Berry",
         "ability": "Magic Guard"
       },
       {
@@ -37532,7 +37526,7 @@
           "Calm Mind",
           "Psychic"
         ],
-        "item": "Life Orb",
+        "item": "Lum Berry",
         "level": 75
       },
       {
@@ -37969,7 +37963,7 @@
           "Boomburst",
           "Dragon Dance"
         ],
-        "item": "Life Orb"
+        "item": "Expert Belt"
       },
       {
         "species": "Glalie",
@@ -38024,7 +38018,7 @@
           "Rock Blast",
           "Liquidation"
         ],
-        "item": "Life Orb",
+        "item": "Heavy-Duty Boots",
         "level": 74
       },
       {
@@ -38840,7 +38834,7 @@
           "Bolt Beak",
           "Blizzard",
           "Freeze-Dry",
-          "Low Kick"
+          "Hail"
         ],
         "item": "Heavy-Duty Boots",
         "ability": "Slush Rush"
@@ -39116,7 +39110,7 @@
           "Hyper Voice",
           "Gunk Shot",
           "Foul Play",
-          "Spikes"
+          "Protect"
         ],
         "item": "Sitrus Berry"
       }
@@ -40105,7 +40099,7 @@
           "Brick Break",
           "Dragon Dance"
         ],
-        "item": "Lum Berry"
+        "item": "Expert Belt"
       },
       {
         "species": "Kommo-o",
@@ -40172,7 +40166,7 @@
           "Brick Break",
           "Dragon Dance"
         ],
-        "item": "Life Orb",
+        "item": "Expert Belt",
         "level": 78
       },
       {
@@ -40930,7 +40924,7 @@
           "Energy Ball",
           "Moonlight"
         ],
-        "item": "Focus Sash"
+        "item": "Expert Belt"
       },
       {
         "species": "Sigilyph",
@@ -40954,7 +40948,7 @@
           "Aura Sphere",
           "Flash Cannon"
         ],
-        "item": "Life Orb"
+        "item": "Assault Vest"
       },
       {
         "species": "Espathra",
@@ -41011,7 +41005,7 @@
           "Energy Ball",
           "Dark Pulse"
         ],
-        "item": "Focus Sash",
+        "item": "Assault Vest",
         "level": 86
       },
       {
@@ -41021,7 +41015,7 @@
           "Aura Sphere",
           "Flash Cannon"
         ],
-        "item": "Life Orb",
+        "item": "Expert Belt",
         "level": 86
       },
       {
@@ -41080,7 +41074,7 @@
           "Earthquake",
           "Toxic Spikes"
         ],
-        "item": "Leftovers"
+        "item": "Life Orb"
       },
       {
         "species": "Tentacruel",
@@ -41107,16 +41101,16 @@
         "ability": "Poison Puppeteer"
       },
       {
-        "species": "Beedrill",
+        "species": "Scolipede",
         "level": 88,
         "moves": [
-          "U-turn",
+          "Megahorn",
           "Poison Jab",
-          "Drill Run",
+          "Earthquake",
           "Protect"
         ],
-        "item": "Beedrillite",
-        "ability": "Sniper"
+        "item": "Scolipite",
+        "ability": "Speed Boost"
       },
       {
         "species": "Crobat",
@@ -41139,7 +41133,7 @@
           "Power Gem",
           "Earth Power"
         ],
-        "item": "Focus Sash",
+        "item": "Expert Belt",
         "level": 86
       },
       {
@@ -41174,12 +41168,12 @@
       },
       {
         "moves": [
-          "U-turn",
+          "Megahorn",
           "Poison Jab",
-          "Drill Run",
+          "Earthquake",
           "Protect"
         ],
-        "item": "Beedrillite",
+        "item": "Scolipite",
         "level": 87
       },
       {
@@ -41421,7 +41415,7 @@
           "Earthquake",
           "Toxic Spikes"
         ],
-        "item": "Leftovers"
+        "item": "Life Orb"
       },
       {
         "species": "Mandibuzz",
@@ -41490,7 +41484,7 @@
           "Earthquake",
           "Toxic Spikes"
         ],
-        "item": "Focus Sash",
+        "item": "Expert Belt",
         "level": 87
       },
       {
@@ -41559,7 +41553,7 @@
           "Boomburst",
           "Dragon Dance"
         ],
-        "item": "Leftovers"
+        "item": "Expert Belt"
       },
       {
         "species": "Kingdra",
@@ -41638,7 +41632,7 @@
           "Dragon Dance",
           "Ice Beam"
         ],
-        "item": "Life Orb",
+        "item": "Leftovers",
         "level": 88
       },
       {
@@ -42024,7 +42018,7 @@
           "Sticky Web",
           "Sacred Sword"
         ],
-        "item": "Expert Belt"
+        "item": "Focus Sash"
       },
       {
         "species": "Seismitoad",
@@ -42113,7 +42107,7 @@
           "Energy Ball",
           "Sticky Web"
         ],
-        "item": "Sitrus Berry"
+        "item": "Focus Sash"
       },
       {
         "species": "Samurott",
@@ -42329,7 +42323,7 @@
           "Close Combat",
           "Stealth Rock"
         ],
-        "item": "Sitrus Berry"
+        "item": "Expert Belt"
       },
       {
         "species": "Magnezone",
@@ -42398,7 +42392,7 @@
           "Close Combat",
           "Stealth Rock"
         ],
-        "item": "Lum Berry",
+        "item": "Expert Belt",
         "level": 84
       },
       {

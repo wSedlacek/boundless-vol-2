@@ -1,0 +1,181 @@
+{
+  "description": "Reviewed floors for the first encounter in each named grass area. Coverage is the chance that at least one recruit learns a strong same-type attack against the ace by the level cap. After loss repeats it without the best area. Raise a floor after a table improves. Never lower one to clear a failure.",
+  "act_one": [
+    {
+      "boss": "Striaton",
+      "trainers": [11, 12, 13],
+      "split": 0,
+      "cap": 15,
+      "min_areas": 3,
+      "min_coverage_pct": 35,
+      "min_after_loss_pct": 19,
+      "gift": "Dreamyard monkey"
+    },
+    {
+      "boss": "Lenora",
+      "trainers": [21],
+      "split": 1,
+      "cap": 21,
+      "min_areas": 6,
+      "min_coverage_pct": 80,
+      "min_after_loss_pct": 55
+    },
+    {
+      "boss": "Burgh",
+      "trainers": [22],
+      "split": 2,
+      "cap": 25,
+      "min_areas": 7,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Elesa",
+      "trainers": [23],
+      "split": 3,
+      "cap": 30,
+      "min_areas": 12,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Clay",
+      "trainers": [24],
+      "split": 4,
+      "cap": 35,
+      "min_areas": 14,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Skyla",
+      "trainers": [25],
+      "split": 5,
+      "cap": 40,
+      "min_areas": 20,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Brycen",
+      "trainers": [131],
+      "split": 6,
+      "cap": 44,
+      "min_areas": 25,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Drayden and Iris",
+      "trainers": [132, 133],
+      "split": 7,
+      "cap": 48,
+      "min_areas": 28,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    }
+  ],
+  "act_two": [
+    {
+      "boss": "Cheren",
+      "trainers": [156],
+      "split": 0,
+      "cap": 13,
+      "min_areas": 4,
+      "min_coverage_pct": 39,
+      "min_after_loss_pct": 19
+    },
+    {
+      "boss": "Roxie",
+      "trainers": [157],
+      "split": 1,
+      "cap": 18,
+      "min_areas": 5,
+      "min_coverage_pct": 75,
+      "min_after_loss_pct": 60
+    },
+    {
+      "boss": "Burgh",
+      "trainers": [154],
+      "split": 2,
+      "cap": 24,
+      "min_areas": 8,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    }
+  ],
+  "act_three": [
+    {
+      "boss": "Morty",
+      "trainers": [1070],
+      "split": 1,
+      "cap": 24,
+      "min_areas": 4,
+      "min_coverage_pct": 48,
+      "min_after_loss_pct": 30
+    },
+    {
+      "boss": "Chuck",
+      "trainers": [1059],
+      "split": 2,
+      "cap": 29,
+      "min_areas": 7,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Jasmine",
+      "trainers": [1061],
+      "split": 3,
+      "cap": 34,
+      "min_areas": 8,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Falkner",
+      "trainers": [1086],
+      "split": 4,
+      "cap": 39,
+      "min_areas": 14,
+      "min_coverage_pct": 90,
+      "min_after_loss_pct": 85
+    },
+    {
+      "boss": "Bugsy",
+      "trainers": [1108],
+      "split": 5,
+      "cap": 44,
+      "min_areas": 18,
+      "min_coverage_pct": 90,
+      "min_after_loss_pct": 75
+    },
+    {
+      "boss": "Whitney",
+      "trainers": [1141],
+      "split": 6,
+      "cap": 49,
+      "min_areas": 22,
+      "min_coverage_pct": 65,
+      "min_after_loss_pct": 60
+    },
+    {
+      "boss": "Pryce",
+      "trainers": [1153],
+      "split": 7,
+      "cap": 54,
+      "min_areas": 26,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    },
+    {
+      "boss": "Clair",
+      "trainers": [1213],
+      "split": 8,
+      "cap": 59,
+      "min_areas": 30,
+      "min_coverage_pct": 95,
+      "min_after_loss_pct": 90
+    }
+  ]
+}
