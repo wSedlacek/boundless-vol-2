@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import re
 import struct
+from functools import lru_cache
 from pathlib import Path
 import ndspy.rom
 import ndspy.narc
@@ -114,7 +115,59 @@ SPLIT_WILD_BST_CEILINGS = {
     7: 555,
 }
 
+# Law 10a. Keep fish off land, land animals out of the water and birds off fishing rods.
+STRICT_AQUATIC_LAND_BAN = {
+    'magikarp','gyarados','goldeen','seaking','horsea','seadra','kingdra','shellder','cloyster',
+    'tentacool','tentacruel','staryu','starmie','chinchou','lanturn','qwilfish','overqwil',
+    'remoraid','octillery','mantine','mantyke','carvanha','sharpedo','wailmer','wailord',
+    'barboach','whiscash','feebas','milotic','clamperl','huntail','gorebyss','relicanth','luvdisc',
+    'finneon','lumineon','basculin','basculegion','basculgion','alomomola','frillish','jellicent',
+    'skrelp','dragalge','clauncher','clawitzer','wishiwashi','mareanie','toxapex','bruxish',
+    'pyukumuku','arrokuda','barraskewda','barrskewda','dracovish','arctovish','finizen','palafin',
+    'veluza','dondozo','tatsugiri','lapras','seel','dewgong','spheal','sealeo','walrein',
+    'phione','manaphy','kyogre','dhelmise','pincurchin','corsola','omanyte','omastar',
+    'tirtouga','carracosta','binacle','barbaracle',
+}
+ALLOWED_AQUATIC_NON_WATER = {
+    'dragalge','dhelmise','dratini','dragonair','dragonite','stunfisk','pincurchin','qwilfish','overqwil',
+    'clodsire','wooper','eiscue','tynamo','eelektrik','eelektross',
+    'inkay','malamar','clobbopus','grapploct','anorith','armaldo','lileep','cradily','masquerain','surskit',
+    'cursola','corsola','tadbulb','bellibolt','slowbro',
+}
+FISHING_BIRD_BAN = {'pelipper','cramorant','wingull','swanna','ducklett','kilowattrel','wattrel','kilwattrel'}
 
+# Law 10a. Use compiled species/form identities: ordinary Vulpix, Sandshrew,
+# Ponyta and Vol. II Ice retypes have no special climate requirement.
+SNOW_SPECIES = {
+    'snorunt', 'glalie', 'froslass', 'snover', 'abomasnow', 'cubchoo', 'beartic',
+    'vanillite', 'vanillish', 'vanilluxe', 'cryogonal', 'bergmite', 'avalugg',
+    'snom', 'frosmoth', 'eiscue', 'cetoddle', 'cetitan',
+}
+SNOW_FORMS = {('vulpix', 1), ('ninetales', 1), ('sandshrew', 1), ('sandslash', 1),
+               ('darumaka', 1), ('darmanitan', 2), ('darmanitan', 3)}
+HEAT_SPECIES = {'slugma', 'magcargo', 'numel', 'camerupt', 'torkoal', 'turtonator',
+                 'magby', 'magmar', 'magmortar'}
+# Twist Mountain, Giant Chasm, Iceberg Chamber, Silver summit and Ice Path.
+FROZEN_AREAS = {*range(23, 27), *range(32, 37), 91, 137, *range(208, 212)}
+# Outdoor tables that support winter, excluding indoor seasonal rotations.
+WINTER_AREAS = {2, 27, 28, 43, 107, 111, 116, 117, 129, 159, 161, 163, 164,
+                 166, 178, 181, 182, 184}
+# Reversal Mountain and Burned Tower. Virbank's furnaces suit the Magby line.
+FIRE_AREAS = {*range(48, 61), 171, 172}
+
+
+def climate_requirement(species: str, form: int, eid: int, season: int) -> str | None:
+    if species in SNOW_SPECIES or (species, form) in SNOW_FORMS:
+        if eid not in FROZEN_AREAS and not (season == 3 and eid in WINTER_AREAS):
+            return 'winter outdoors or a frozen habitat'
+    if species in HEAT_SPECIES and eid not in FIRE_AREAS:
+        if species in {'magby', 'magmar', 'magmortar'} and eid in {46, 47}:
+            return None
+        return 'a fire habitat'
+    return None
+
+
+@lru_cache(None)
 def norm_key(s: str) -> str:
     """Normalize names for typo-resistant lookup (ignores case, hyphens, spaces, apostrophes, periods)."""
     return re.sub(r"[^a-z0-9]+", "", s.lower().replace("é", "e"))
@@ -3643,18 +3696,43 @@ def compute_trainer_slot_spread(
     ability_nk: str = '',
 ) -> bytes:
     """Compute a 16-byte Law 3 (flags, nature, ivs[6], evs[6], 0, 0) record for (slot, diff=0|1|2)."""
-    personal_index = personal_index_for(n016, rom_species, form)
-    pr = read_personal(bytes(n016.files[personal_index]))
+    moves = []
+    for mid in move_ids:
+        if 0 < mid < len(n021.files):
+            raw = n021.files[mid]
+            name = norm_key(lut.move_names[mid]) if mid < len(lut.move_names) else ''
+            moves.append((name, raw[0], raw[2], raw[3]))
+    return trainer_slot_spread(
+        read_personal(bytes(n016.files[personal_index_for(n016, rom_species, form)])), moves,
+        rom_species=rom_species, item_nk=item_nk, team_moves_nk=team_moves_nk, tier=tier, diff=diff, lv_ref=lv_ref,
+        is_ace=is_ace, is_shiny=is_shiny, slot_lv=slot_lv, zone_off=zone_off, ability_nk=ability_nk,
+    )
 
+
+def trainer_slot_spread(
+    pr: dict,
+    moves: list[tuple[str, int, int, int]],
+    *,
+    rom_species: int,
+    item_nk: str,
+    team_moves_nk: set[str],
+    tier: str,
+    diff: int,
+    lv_ref: int,
+    is_ace: bool,
+    is_shiny: bool = False,
+    slot_lv: int = 0,
+    zone_off: int | None = None,
+    ability_nk: str = '',
+) -> bytes:
+    """The Law 3 engine without a ROM. `pr` holds base stats and types, `moves` holds (key, type, category, power)."""
     phys_cnt = spec_cnt = 0
     real_phys_cnt = real_spec_cnt = 0
     phys_wt = spec_wt = 0.0
     mon_moves_nk: set[str] = set()
-    for mid in move_ids:
-        if 0 < mid < len(n021.files):
-            mnk = norm_key(lut.move_names[mid]) if mid < len(lut.move_names) else ''
-            if mnk:
-                mon_moves_nk.add(mnk)
+    for mnk, *_ in moves:
+        if mnk:
+            mon_moves_nk.add(mnk)
 
     _UTIL_PHYS = {'knockoff', 'uturn', 'flipturn', 'rapidspin', 'fakeout', 'feint', 'nuzzle', 'flamecharge', 'rocktomb'}
     _UTIL_SPEC = {'voltswitch', 'icywind', 'clearsmog', 'snarl', 'strugglebug', 'acidspray'}
@@ -3666,33 +3744,29 @@ def compute_trainer_slot_spread(
     eff_spe = max(pr['spe'], 100) if is_speed_doubler else pr['spe']
     all_team_mvs = team_moves_nk | mon_moves_nk
     mon_types = {pr['type1'], pr['type2']}
-    for mid in move_ids:
-        if 0 < mid < len(n021.files):
-            mnk = norm_key(lut.move_names[mid]) if mid < len(lut.move_names) else ''
-            mv_raw = n021.files[mid]
-            mtype, cat, bp = mv_raw[0], mv_raw[2], mv_raw[3]
-            stab = 1.5 if mtype in mon_types else 1.0
-            eff_bp = max(bp, 40)
-            if mnk in ('hex', 'infernalparade') and (all_team_mvs & _STATUS_ENABLERS):
-                eff_bp = 130
-            elif mnk in ('venoshock', 'barbbarrage') and (all_team_mvs & _POISON_ENABLERS):
-                eff_bp = 130
-            elif mnk in ('lowkick', 'grassknot'):
-                eff_bp = 80
-            elif mnk in ('boltbeak', 'fishiousrend') and eff_spe >= 85:
-                eff_bp = 160
-            if cat == 1 and mnk != 'bodypress' and mnk != 'foulplay':
-                phys_cnt += 1
-                if mnk not in _UTIL_PHYS:
-                    real_phys_cnt += 1
-                u_fac = 0.45 if mnk in _UTIL_PHYS else (0.70 if mnk in _PRIO_MOVES and len(mon_moves_nk) > 1 else 1.0)
-                phys_wt += eff_bp * stab * u_fac * max(pr['atk'], 30)
-            elif cat == 2:
-                spec_cnt += 1
-                if mnk not in _UTIL_SPEC:
-                    real_spec_cnt += 1
-                u_fac = 0.45 if mnk in _UTIL_SPEC else (0.70 if mnk in _PRIO_MOVES and len(mon_moves_nk) > 1 else 1.0)
-                spec_wt += eff_bp * stab * u_fac * max(pr['spa'], 30)
+    for mnk, mtype, cat, bp in moves:
+        stab = 1.5 if mtype in mon_types else 1.0
+        eff_bp = max(bp, 40)
+        if mnk in ('hex', 'infernalparade') and (all_team_mvs & _STATUS_ENABLERS):
+            eff_bp = 130
+        elif mnk in ('venoshock', 'barbbarrage') and (all_team_mvs & _POISON_ENABLERS):
+            eff_bp = 130
+        elif mnk in ('lowkick', 'grassknot'):
+            eff_bp = 80
+        elif mnk in ('boltbeak', 'fishiousrend') and eff_spe >= 85:
+            eff_bp = 160
+        if cat == 1 and mnk != 'bodypress' and mnk != 'foulplay':
+            phys_cnt += 1
+            if mnk not in _UTIL_PHYS:
+                real_phys_cnt += 1
+            u_fac = 0.45 if mnk in _UTIL_PHYS else (0.70 if mnk in _PRIO_MOVES and len(mon_moves_nk) > 1 else 1.0)
+            phys_wt += eff_bp * stab * u_fac * max(pr['atk'], 30)
+        elif cat == 2:
+            spec_cnt += 1
+            if mnk not in _UTIL_SPEC:
+                real_spec_cnt += 1
+            u_fac = 0.45 if mnk in _UTIL_SPEC else (0.70 if mnk in _PRIO_MOVES and len(mon_moves_nk) > 1 else 1.0)
+            spec_wt += eff_bp * stab * u_fac * max(pr['spa'], 30)
 
     if item_nk in ('charizarditey', 'choicespecs'):
         spec_cnt += 2

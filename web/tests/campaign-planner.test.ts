@@ -1,4 +1,4 @@
-import { getVol3SpeciesMeta, displaySpeciesName } from '../src/lib/vol3-walkthrough';
+import { getVol3SpeciesMeta, displaySpeciesName, VOL3_JOHTO_ROUTES } from '../src/lib/vol3-walkthrough';
 import { campaignStory } from '../src/lib/campaign-milestones';
 import { plannerGyms, plannerGymIndex } from '../src/lib/planner-gyms';
 import { LEVEL_CAP_ROWS, capFor } from '../src/lib/level-caps-data';
@@ -59,8 +59,8 @@ test('trilogy encounter plans split the two Unova journeys and follow the select
   expect(gyms[0]!.seasons[0]!['Route 1']).toBeCloseTo(0.3);
   expect(gyms[0]!.seasons[0]!['Route 2']).toBeCloseTo(0.3);
   expect(gyms[0]!.answers.some((a) => a.area === 'Dreamyard' && !a.method.startsWith('Gift'))).toBe(false);
-  for (const [index, gym] of gyms.entries()) {
-    expect(new Set(gym.answers.map((a) => a.species)).size).toBeGreaterThanOrEqual(index < 16 ? 3 : 2);
+  for (const gym of gyms) {
+    expect(new Set(gym.answers.map((a) => a.species)).size).toBeGreaterThanOrEqual(3);
   }
   const later = new Set(gyms.slice(8, 16).flatMap((g) => g.answers.flatMap((a) => [a.species, a.recruit])));
   for (const gym of gyms.slice(0, 8)) {
@@ -71,12 +71,21 @@ test('trilogy encounter plans split the two Unova journeys and follow the select
   expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Desert Resort')).toBe(false);
   expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Route 4')).toBe(true);
   expect(gyms[11]!.answers.some((a) => a.recruit === 'Sandile' && a.area === 'Desert Resort (Inner)')).toBe(true);
-  expect(gyms[22]!.answers.some((a) => a.recruit === 'Beartic' && a.area === 'Ice Path')).toBe(true);
-  expect(gyms[11]!.seasons[0]!['Route 4']).toBeCloseTo(0.105);
+  expect(gyms[16]!.name).toBe('III · Morty');
+  expect(gyms[16]!.answers.some((a) => a.method === 'Surf')).toBe(false);
+  // Rosa starts Act III with a new team, so Unova catches cannot answer a Johto leader.
+  const johto = new Set(VOL3_JOHTO_ROUTES.map((route) => route.name.replace(/ \(.*$/, '')));
+  for (const area of gyms.slice(16).flatMap((g) => g.answers.map((a) => a.area))) {
+    expect([...johto].some((name) => name.startsWith(area))).toBe(true);
+  }
+  expect(gyms[11]!.seasons[0]!['Route 4']).toBeCloseTo(0.09);
   expect(plannerGyms('vol2', 'none')).toEqual(campaign.gyms);
   expect(plannerGymIndex('vol3', 0)).toBe(0);
   expect(plannerGymIndex('vol3', 10)).toBe(8);
+  expect(plannerGymIndex('vol3', 19)).toBe(16);
   expect(plannerGymIndex('vol3', 20)).toBe(16);
+  expect(plannerGymIndex('vol3', 27)).toBe(23);
+  expect(plannerGymIndex('vol3', -1)).toBe(23);
   expect(plannerGymIndex('vol2', 11)).toBe(9);
   for (const gym of gyms) {
     expect(gym.seasons).toHaveLength(4);

@@ -5,7 +5,6 @@ from pathlib import Path
 
 import ndspy.narc
 
-from tools.vol3.trainer_profiles import build_tr3d_trainer_block, personal_stats
 from tools.vol2.vol2_lib import (
     BB2Lookup, TR3D_FILE_IDX, TR3D_MAGIC, TR3D_STRIDE, TR3D_TRAINER_COUNT, encode_trainer, sync_boss_trainer_overrides,
 )
@@ -44,6 +43,8 @@ def reunion_bosses():
 def campaign_trainers():
     """Keep map identities, rewards and branch IDs stable across editions."""
     source = json.loads((DATA / 'vol3/trainer_teams.json').read_text())
+    notes = json.loads((DATA / 'vol3/route_tactics.json').read_text())
+    tactics, lessons = notes['plans'], notes['lessons']
     result = {}
     reunion = reunion_bosses()
     for region in ('unova', 'johto', 'routes'):
@@ -58,13 +59,15 @@ def campaign_trainers():
                 raise ValueError(f'Invalid or unchanged trilogy party {tid}')
             trainer = {**base, 'pokemon': party, 'format_flag': 3}
             if plan := base.get('challenge'):
-                trainer['challenge'] = {**plan, 'sets': entry['challenge']}
+                trainer['challenge'] = {**plan, **tactics.pop(str(tid)), 'sets': entry['challenge']}
+            if lesson := lessons.pop(str(tid), None):
+                trainer['lesson'] = lesson
             if tid in reunion:
                 for member in party:
                     member['level'] += reunion[tid]
             result[tid] = trainer
-    if source:
-        raise ValueError(f'Unknown trilogy trainers: {list(source)}')
+    if source or tactics or lessons:
+        raise ValueError(f'Unknown trilogy trainers: {[*source, *tactics, *lessons]}')
     return result
 
 
@@ -106,23 +109,4 @@ def compile_teams(rom):
     moves = archive('a/0/2/1')
     sync_boss_trainer_overrides(parties, bytes(rom.arm9), trainers, lookup, personal,
                                moves, headers, archive('a/0/1/2'))
-    stats = personal_stats(personal.files)
-    footer = bytearray(parties.files[-1])
-    for tid in reunion:
-        party = [(lookup.rom_species(m['species']), m['level']) for m in trainers[tid]['pokemon']]
-        def trained(team):
-            categories = [{moves.files[lookup.move_id(move)][2] for move in mon['moves']} for mon in team]
-            return build_tr3d_trainer_block(stats, party, is_boss=True, is_johto_boss=True, categories=categories)
-
-        block = bytearray(trained(trainers[tid]['pokemon']))
-        offset = 16 + tid * 288
-        # The native loader reads the alternate party ID from Challenge slot zero.
-        source = struct.unpack_from('<H', footer, offset + 206)[0]
-        if source:
-            alternate = trained(trainers[tid]['challenge']['sets'])
-            footer[16 + source * 288:16 + (source + 1) * 288] = alternate
-            block[192:] = alternate[192:]
-            struct.pack_into('<H', block, 206, source)
-        footer[offset:offset + 288] = block
-    parties.files[-1] = bytes(footer)
     return headers, parties

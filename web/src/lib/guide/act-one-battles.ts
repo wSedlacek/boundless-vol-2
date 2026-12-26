@@ -61,7 +61,13 @@ function routeSprite(tr: Vol3WorldTrainer) {
 
 function encounters() {
   const result = new Map<number, Encounter>();
-  function add(id: number, party: readonly Vol3BossMon[], info: Omit<BattleRecord, 'k'>, extra?: Vol3BossMon) {
+  function add(
+    id: number,
+    party: readonly Vol3BossMon[],
+    info: Omit<BattleRecord, 'k'>,
+    extra?: Vol3BossMon,
+    replaced?: number,
+  ) {
     const tid = act1TrainerId(id);
     const page = actOneChapterForAnchor(actOneTrainerDestinations().get(tid)?.anchor ?? '');
     const members = extra ? [...party, extra] : party;
@@ -82,6 +88,9 @@ function encounters() {
     const entry: Encounter = { party: members, record: record(slots) };
     if (extra) {
       slots.splice(-1, 0, party.length);
+      if (replaced !== undefined) {
+        slots.splice(replaced, 1);
+      }
       entry.challenge = record(slots);
     }
     result.set(tid, entry);
@@ -132,7 +141,7 @@ function encounters() {
         if (sprite !== undefined) {
           info.s = sprite;
         }
-        add(roster.tid, roster.mons, info, roster.challengeAddition);
+        add(roster.tid, roster.mons, info, roster.challengeAddition, roster.challengeReplaces);
       }
     }
   }

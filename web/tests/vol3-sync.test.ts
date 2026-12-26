@@ -76,7 +76,7 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
         bw1LibertyPassClaimed: true,
         bw1E4Cleared: true,
         bw1MegaStoneCount: 1,
-        bw1MegaStones: [698],
+        bw1MegaStones: [685],
         bw1PlayerName: 'Hilbert',
         memoryLinkActive: true,
         vaultUnlocked: true,
@@ -135,7 +135,7 @@ describe('Vol. III 100% LiveSync & Save-Sync Integration', () => {
     for (const hm of ['v3hm:hm01', 'v3hm:hm02', 'v3hm:hm03', 'v3hm:hm04']) {
       expect(synced.has(hm)).toBe(true);
     }
-    expect(synced.has('ki_app:megastones:scolipedite')).toBe(true);
+    expect(synced.has('ki_app:megastones:beedrillite')).toBe(true);
     expect(synced.has('boss:bw1_climax_ghetsis')).toBe(true);
     expect(synced.has('boss:bw1_post_alder')).toBe(true);
 

@@ -6,16 +6,16 @@
     "wild_and_evo_obtainable": 601,
     "legendary_and_mythical_statics": 48,
     "total_obtainable": 649,
-    "bw1_direct_wild_count": 360,
-    "bw2_johto_direct_wild_count": 509,
-    "trilogy_union_wild_count": 573
+    "bw1_direct_wild_count": 341,
+    "bw2_johto_direct_wild_count": 505,
+    "trilogy_union_wild_count": 563
   },
   "gen6_to_9_summary": {
     "total_species": 376,
     "wild_and_evo_obtainable": 314,
     "legendary_paradox_statics": 62,
     "total_obtainable": 376,
-    "bw1_direct_wild_count": 131
+    "bw1_direct_wild_count": 124
   },
   "trilogy_total_summary": {
     "total_species": 1025,
@@ -1970,99 +1970,92 @@
       "bw1_encounter_id": 77,
       "bw2_encounter_id": 99,
       "bw1_species": [
-        "Doduo",
-        "Hoothoot",
         "Hoppip",
         "Lillipup",
         "Maschiff",
-        "Poochyena",
+        "Rolycoly",
         "Snubbull",
         "Spearow",
         "Taillow"
       ],
       "bw2_species": [
-        "Boltund",
-        "Dachsbun",
-        "Furfrou",
-        "Granbull",
-        "Lycanroc",
-        "Mabosstiff",
-        "Mightyena",
-        "Stoutland",
-        "Wigglytuff"
+        "Fidough",
+        "Lechonk",
+        "Lillipup",
+        "Rockruff",
+        "Yamper",
+        "Zigzagoon"
       ],
       "familiar_anchors": [
-        "Snubbull -> Granbull",
-        "Maschiff -> Mabosstiff",
-        "Poochyena -> Mightyena",
-        "Lillipup -> Stoutland"
+        "Lillipup"
       ],
       "migrated_out": [
-        "Doduo",
-        "Hoothoot",
         "Hoppip",
+        "Maschiff",
+        "Rolycoly",
+        "Snubbull",
         "Spearow",
         "Taillow"
       ],
       "newcomers": [
-        "Boltund",
-        "Dachsbun",
-        "Furfrou",
-        "Lycanroc",
-        "Wigglytuff"
+        "Fidough",
+        "Lechonk",
+        "Rockruff",
+        "Yamper",
+        "Zigzagoon"
       ],
-      "succession_note": "Lillipup and Maschiff grow into Stoutland and Mabosstiff. Dachsbun and Boltund join them on Route 1.",
-      "has_vol3_overlay": false
+      "succession_note": "Lillipup still greets new Trainers while Lechonk, Fidough, Yamper & Rockruff replace the Snubbull and Maschiff of two years ago.",
+      "has_vol3_overlay": true
     },
     {
       "location": "Route 2",
       "bw1_encounter_id": 78,
       "bw2_encounter_id": 100,
       "bw1_species": [
+        "Bidoof",
         "Blitzle",
         "Cutiefly",
+        "Diglett",
         "Lillipup",
         "Mareep",
         "Oddish",
         "Ralts",
-        "Spearow",
-        "Spinarak",
         "Weedle"
       ],
       "bw2_species": [
-        "Ambipom",
-        "Cinccino",
-        "Dudunsparce",
-        "Furfrou",
-        "Pidgeot",
-        "Snivy",
-        "Stoutland",
-        "Watchog"
+        "Aipom",
+        "Dunsparce",
+        "Lechonk",
+        "Lillipup",
+        "Patrat",
+        "Pidgey",
+        "Rookidee",
+        "Skwovet"
       ],
       "familiar_anchors": [
-        "Lillipup -> Stoutland"
+        "Lillipup"
       ],
       "migrated_out": [
+        "Bidoof",
         "Blitzle",
         "Cutiefly",
+        "Diglett",
         "Mareep",
         "Oddish",
         "Ralts",
-        "Spearow",
-        "Spinarak",
         "Weedle"
       ],
       "newcomers": [
-        "Ambipom",
-        "Cinccino",
-        "Dudunsparce",
-        "Furfrou",
-        "Pidgeot",
-        "Snivy",
-        "Watchog"
+        "Aipom",
+        "Dunsparce",
+        "Lechonk",
+        "Patrat",
+        "Pidgey",
+        "Rookidee",
+        "Skwovet"
       ],
-      "succession_note": "BW1 Route 2's Lillipup grew into Stoutland alongside Snivy, Furfrou & Dudunsparce.",
-      "has_vol3_overlay": false
+      "succession_note": "Lillipup holds the roadside while Patrat, Pidgey, Rookidee & Skwovet move into the grass Mareep and Ralts left behind.",
+      "has_vol3_overlay": true
     },
     {
       "location": "Route 3",
@@ -2080,15 +2073,16 @@
         "Tympole"
       ],
       "bw2_species": [
-        "Ampharos",
-        "Stoutland",
-        "Unfezant",
-        "Watchog",
-        "Zebstrika"
+        "Blitzle",
+        "Deerling",
+        "Lillipup",
+        "Patrat",
+        "Pidove",
+        "Purrloin"
       ],
       "familiar_anchors": [
-        "Lillipup -> Stoutland",
-        "Blitzle -> Zebstrika"
+        "Blitzle",
+        "Lillipup"
       ],
       "migrated_out": [
         "Cottonee",
@@ -2100,12 +2094,13 @@
         "Tympole"
       ],
       "newcomers": [
-        "Ampharos",
-        "Unfezant",
-        "Watchog"
+        "Deerling",
+        "Patrat",
+        "Pidove",
+        "Purrloin"
       ],
-      "succession_note": "BW1's Blitzle and Lillipup evolved into Zebstrika and Stoutland patrolling the Day Care road.",
-      "has_vol3_overlay": false
+      "succession_note": "Blitzle & Lillipup still patrol the Day Care road, now alongside Pidove, Patrat, Purrloin & Deerling.",
+      "has_vol3_overlay": true
     },
     {
       "location": "Wellspring Cave",
@@ -2123,35 +2118,34 @@
         "Zubat"
       ],
       "bw2_species": [
-        "Carbink",
-        "Excadrill",
-        "Gigalith",
-        "Golem",
-        "Probopass",
-        "Quagsire",
-        "Sableye"
+        "Drilbur",
+        "Greavard",
+        "Nacli",
+        "Nosepass",
+        "Roggenrola",
+        "Woobat",
+        "Wooper"
       ],
       "familiar_anchors": [
-        "Drilbur -> Excadrill",
-        "Roggenrola -> Gigalith",
-        "Geodude -> Golem"
+        "Drilbur",
+        "Nacli",
+        "Roggenrola",
+        "Woobat"
       ],
       "migrated_out": [
         "Aron",
-        "Nacli",
+        "Geodude",
         "Onix",
         "Rolycoly",
-        "Woobat",
         "Zubat"
       ],
       "newcomers": [
-        "Carbink",
-        "Probopass",
-        "Quagsire",
-        "Sableye"
+        "Greavard",
+        "Nosepass",
+        "Wooper"
       ],
-      "succession_note": "Drilbur & Roggenrola deepened into Excadrill & Gigalith alongside Carbink, Probopass & Sableye.",
-      "has_vol3_overlay": false
+      "succession_note": "Roggenrola, Drilbur, Nacli & Woobat endure in the cave while Nosepass, Wooper & Greavard settle in.",
+      "has_vol3_overlay": true
     },
     {
       "location": "Dreamyard",
@@ -2161,45 +2155,42 @@
         "Abra",
         "Blipbug",
         "Espurr",
-        "Flabebe",
+        "Flab\u00e9b\u00e9",
         "Gossifleur",
         "Hatenna",
         "Munna",
         "Natu"
       ],
       "bw2_species": [
-        "Audino",
-        "Espeon",
-        "Gardevoir",
-        "Hatterene",
-        "Indeedee",
-        "Litten",
-        "Musharna",
-        "Orbeetle",
-        "Sigilyph"
+        "Abra",
+        "Blipbug",
+        "Dottler",
+        "Flittle",
+        "Hatenna",
+        "Munna",
+        "Ralts",
+        "Smoliv"
       ],
       "familiar_anchors": [
-        "Hatenna -> Hatterene",
-        "Munna -> Musharna",
-        "Blipbug -> Orbeetle"
+        "Abra",
+        "Blipbug",
+        "Blipbug -> Dottler",
+        "Hatenna",
+        "Munna"
       ],
       "migrated_out": [
-        "Abra",
         "Espurr",
-        "Flabebe",
+        "Flab\u00e9b\u00e9",
         "Gossifleur",
         "Natu"
       ],
       "newcomers": [
-        "Audino",
-        "Espeon",
-        "Gardevoir",
-        "Indeedee",
-        "Litten",
-        "Sigilyph"
+        "Flittle",
+        "Ralts",
+        "Smoliv"
       ],
-      "succession_note": "Munna matured into Musharna while Espeon, Gardevoir, Hatterene & Indeedee settled the ruins.",
-      "has_vol3_overlay": false
+      "succession_note": "Munna, Hatenna, Abra & Blipbug still haunt the ruins while Flittle, Ralts & Smoliv arrive.",
+      "has_vol3_overlay": true
     },
     {
       "location": "Pinwheel Forest",
@@ -2207,50 +2198,48 @@
       "bw2_encounter_id": 8,
       "bw1_species": [
         "Applin",
+        "Beedrill",
         "Budew",
         "Bulbasaur",
         "Cascoon",
-        "Kakuna",
         "Metapod",
         "Sewaddle",
         "Silcoon",
         "Venipede"
       ],
       "bw2_species": [
-        "Breloom",
-        "BruteBonnt",
-        "Leavanny",
-        "Lilligant",
-        "Pawmot",
-        "Rillaboom",
-        "Rowlet",
-        "Scolipede",
-        "Zoroark"
+        "Cottonee",
+        "Pawmi",
+        "Petilil",
+        "Sewaddle",
+        "Shroomish",
+        "Smoliv",
+        "Venipede",
+        "Zorua"
       ],
       "familiar_anchors": [
-        "Sewaddle -> Leavanny",
-        "Venipede -> Scolipede"
+        "Sewaddle",
+        "Venipede"
       ],
       "migrated_out": [
         "Applin",
+        "Beedrill",
         "Budew",
         "Bulbasaur",
         "Cascoon",
-        "Kakuna",
         "Metapod",
         "Silcoon"
       ],
       "newcomers": [
-        "Breloom",
-        "BruteBonnt",
-        "Lilligant",
-        "Pawmot",
-        "Rillaboom",
-        "Rowlet",
-        "Zoroark"
+        "Cottonee",
+        "Pawmi",
+        "Petilil",
+        "Shroomish",
+        "Smoliv",
+        "Zorua"
       ],
-      "succession_note": "BW1's Sewaddle and Venipede evolved into Leavanny and Scolipede alongside Breloom, Rowlet & Zoroark.",
-      "has_vol3_overlay": false
+      "succession_note": "Sewaddle & Venipede remain under the canopy while Shroomish, Pawmi, Smoliv & Zorua spread through the forest.",
+      "has_vol3_overlay": true
     },
     {
       "location": "Route 4",
@@ -2269,9 +2258,7 @@
       ],
       "bw2_species": [
         "Bramblin",
-        "Cacnea",
         "Darumaka",
-        "Fennekin",
         "Litleo",
         "Sandile",
         "Scraggy",
@@ -2292,11 +2279,9 @@
         "Sandshrew"
       ],
       "newcomers": [
-        "Bramblin",
-        "Cacnea",
-        "Fennekin"
+        "Bramblin"
       ],
-      "succession_note": "Sandile & Darumaka dip from BW1 construction highs as BW1 pioneer Silicobra blooms to 20% alongside Litleo, Bramblin & Cacnea.",
+      "succession_note": "Sandile & Darumaka dip from BW1 construction highs as BW1 pioneer Silicobra blooms to 20% alongside Litleo & Bramblin.",
       "has_vol3_overlay": true
     },
     {
@@ -2323,7 +2308,7 @@
         "Hippopotas",
         "Klawf",
         "Magnemite",
-        "Orthworm"
+        "Sandslash"
       ],
       "familiar_anchors": [
         "Darumaka",
@@ -2344,9 +2329,9 @@
         "Gligar",
         "Klawf",
         "Magnemite",
-        "Orthworm"
+        "Sandslash"
       ],
-      "succession_note": "Darumaka, Dwebble & Hippopotas hold as desert anchors while Klawf, Flittle, Gligar & Orthworm colonize the dunes.",
+      "succession_note": "Darumaka, Dwebble & Hippopotas hold as desert anchors while Klawf, Flittle, Gligar & Sandslash colonize the dunes.",
       "has_vol3_overlay": true
     },
     {
@@ -2403,23 +2388,21 @@
         "Eevee",
         "Emolga",
         "Gothita",
-        "Linoone",
         "Minccino",
         "Munchlax",
         "Snubbull",
         "Solosis",
-        "Tandemaus"
+        "Tandemaus",
+        "Zigzagoon"
       ],
       "bw2_species": [
         "Bulbasaur",
         "Bunnelby",
         "Chatot",
-        "Cyclizar",
         "Minccino",
         "Poliwag",
         "Solosis",
-        "Squawkbily",
-        "Treecko"
+        "Squawkabilly"
       ],
       "familiar_anchors": [
         "Minccino",
@@ -2429,21 +2412,19 @@
         "Eevee",
         "Emolga",
         "Gothita",
-        "Linoone",
         "Munchlax",
         "Snubbull",
-        "Tandemaus"
+        "Tandemaus",
+        "Zigzagoon"
       ],
       "newcomers": [
         "Bulbasaur",
         "Bunnelby",
         "Chatot",
-        "Cyclizar",
         "Poliwag",
-        "Squawkbily",
-        "Treecko"
+        "Squawkabilly"
       ],
-      "succession_note": "Minccino & Solosis anchor the promenade while Bunnelby, Squawkabilly, Cyclizar & Bulbasaur colonize Nimbasa's west avenue.",
+      "succession_note": "Minccino & Solosis anchor the promenade while Bunnelby, Squawkabilly & Bulbasaur colonize Nimbasa's west avenue.",
       "has_vol3_overlay": true
     },
     {
@@ -2468,7 +2449,6 @@
         "Emolga",
         "Mienfoo",
         "Petilil",
-        "Ponyta",
         "Tadbulb",
         "Venipede"
       ],
@@ -2490,10 +2470,9 @@
         "Cottonee",
         "Mienfoo",
         "Petilil",
-        "Ponyta",
         "Venipede"
       ],
-      "succession_note": "Emolga, Electrike & Tadbulb endure from BW1 while Capsakid, Ponyta, Mienfoo & Cottonee/Petilil settle the roadside.",
+      "succession_note": "Emolga, Electrike & Tadbulb endure from BW1 while Capsakid, Mienfoo & Cottonee/Petilil settle the roadside.",
       "has_vol3_overlay": true
     },
     {
@@ -2515,7 +2494,6 @@
         "Caterpie",
         "Combee",
         "Foongus",
-        "Impidimp",
         "Karrablast",
         "Roselia",
         "Shelmet",
@@ -2539,13 +2517,12 @@
         "Caterpie",
         "Combee",
         "Foongus",
-        "Impidimp",
         "Karrablast",
         "Shelmet",
         "Tympole",
         "Venonat"
       ],
-      "succession_note": "Roselia remains deep in the grove while Combee, Impidimp, Venonat & Foongus expand.",
+      "succession_note": "Roselia remains deep in the grove while Combee, Venonat & Foongus expand.",
       "has_vol3_overlay": true
     },
     {
@@ -2565,21 +2542,18 @@
       ],
       "bw2_species": [
         "Bellsprout",
-        "Deerling",
-        "Fomantis",
         "Kangaskhan",
         "Shellos",
         "Steenee",
         "Toedscool",
-        "Totodile",
         "Yanma"
       ],
       "familiar_anchors": [
-        "Weepinbell -> Bellsprout",
-        "Deerling",
+        "Bellsprout",
         "Yanma"
       ],
       "migrated_out": [
+        "Deerling",
         "Dolliv",
         "Foongus",
         "Ivysaur",
@@ -2588,14 +2562,12 @@
         "Treecko"
       ],
       "newcomers": [
-        "Fomantis",
         "Kangaskhan",
         "Shellos",
         "Steenee",
-        "Toedscool",
-        "Totodile"
+        "Toedscool"
       ],
-      "succession_note": "Yanma & Deerling endure by the Weather Institute while Toedscool, Steenee, Shellos, Fomantis & Kangaskhan flourish.",
+      "succession_note": "Yanma endures by the Weather Institute while Toedscool, Steenee, Shellos & Kangaskhan flourish.",
       "has_vol3_overlay": true
     },
     {
@@ -2691,7 +2663,7 @@
         "Sneasel",
         "Tinkatink"
       ],
-      "succession_note": "BW1's Charjabug & Joltik matured alongside Galvantula, Tinkatink, Cufant, Sneasel & Mudkip.",
+      "succession_note": "Joltik & Klink matured into Galvantula & Klang beside Charjabug while Tinkatink, Cufant, Sneasel & Mudkip arrived.",
       "has_vol3_overlay": true
     },
     {
@@ -2737,7 +2709,7 @@
         "Nincada",
         "Sawsbuck"
       ],
-      "succession_note": "Boldore, Woobat, Aron, Axew & Noibat remain core cave dwellers while Galvantula, Nincada & Naclstack settled in.",
+      "succession_note": "Boldore, Woobat, Aron, Sableye & Noibat remain core cave dwellers while Galvantula, Nincada & Naclstack settled in.",
       "has_vol3_overlay": true
     },
     {
@@ -2745,8 +2717,8 @@
       "bw1_encounter_id": 88,
       "bw2_encounter_id": 111,
       "bw1_species": [
-        "Dartrix",
-        "Fletchindr",
+        "Fletchinder",
+        "Rowlet",
         "Rufflet",
         "Skarmory",
         "Skiddo",
@@ -2756,22 +2728,19 @@
         "Zebstrika"
       ],
       "bw2_species": [
-        "Corvsquire",
+        "Corvisquire",
         "Deerling",
-        "Fletchindr",
-        "Foongus",
+        "Fletchinder",
         "Girafarig",
-        "Kirlia",
         "Sawsbuck",
-        "Swablu",
-        "Vigoroth"
+        "Swablu"
       ],
       "familiar_anchors": [
-        "Fletchindr",
+        "Fletchinder",
         "Swablu"
       ],
       "migrated_out": [
-        "Dartrix",
+        "Rowlet",
         "Rufflet",
         "Skarmory",
         "Skiddo",
@@ -2780,15 +2749,12 @@
         "Zebstrika"
       ],
       "newcomers": [
-        "Corvsquire",
+        "Corvisquire",
         "Deerling",
-        "Foongus",
         "Girafarig",
-        "Kirlia",
-        "Sawsbuck",
-        "Vigoroth"
+        "Sawsbuck"
       ],
-      "succession_note": "Swablu and Fletchinder anchor the misty highlands while Girafarig, Kirlia & Corvisquire moved in.",
+      "succession_note": "Swablu & Fletchinder anchor the misty highlands while Girafarig, Deerling & Corvisquire moved in.",
       "has_vol3_overlay": true
     },
     {
@@ -2894,13 +2860,13 @@
       "bw1_encounter_id": 94,
       "bw2_encounter_id": 117,
       "bw1_species": [
-        "Brionne",
         "Croagunk",
         "Goomy",
         "Karrablast",
         "Oshawott",
-        "Quaxwell",
+        "Palpitoad",
         "Shelmet",
+        "Skorupi",
         "Stunfisk"
       ],
       "bw2_species": [
@@ -2919,19 +2885,18 @@
         "Shelmet -> Accelgor",
         "Karrablast -> Escavalier",
         "Goomy -> Goodra",
+        "Palpitoad -> Seismitoad",
         "Goomy -> Sliggoo",
         "Croagunk -> Toxicroak"
       ],
       "migrated_out": [
-        "Brionne",
         "Oshawott",
-        "Quaxwell",
+        "Skorupi",
         "Stunfisk"
       ],
       "newcomers": [
         "Kecleon",
         "Muk",
-        "Seismitoad",
         "Skuntank",
         "Swalot"
       ],

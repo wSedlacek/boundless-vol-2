@@ -713,7 +713,7 @@
 - **Grass:** Gigalith (45%, Lv 52–57), Excadrill (20%, Lv 52–53), Golem (10%, Lv 52–53), Quagsire (10%, Lv 52–53), Sableye (5%, Lv 52–53), Probopass (5%, Lv 52–53), Carbink (5%, Lv 52–53)
 - **Shimmering Grass:** Excadrill (30%, Lv 52–53), Gigalith (25%, Lv 52–53), Golem (10%, Lv 52–53), Quagsire (10%, Lv 52–53), Swoobat (10%, Lv 52–53), Poliwrath (5%, Lv 52–53), Probopass (5%, Lv 52–53), Carbink (5%, Lv 52–53)
 - **Surf:** Poliwrath (60%, Lv 52–53), Basculin (30%, Lv 52–53), Quagsire (5%, Lv 52–53), Basculin [F1] (5%, Lv 52–53)
-- **Rippling Surf:** Dragalge (60%, Lv 52–53), Dragonite [F1] (30%, Lv 52–53), Dragonite (10%, Lv 52–55)
+- **Rippling Surf:** Dragalge (60%, Lv 52–53), Dragonite (40%, Lv 52–55)
 - **Super Rod:** Basculin (45%, Lv 52–56), Poliwrath (40%, Lv 52–56), Basculin [F1] (15%, Lv 52–56)
 - **Rippling Rod:** Basculin (55%, Lv 54–58), Basculin [F1] (40%, Lv 54–58), Seadra (5%, Lv 54–58)
 
@@ -722,7 +722,7 @@
 - **Grass:** Excadrill (25%, Lv 52–53), Gigalith (20%, Lv 54–57), Clodsire (15%, Lv 52–53), Carbink (15%, Lv 52–53), Sableye (10%, Lv 52–53), Durant (10%, Lv 52–53), Swoobat (5%, Lv 52–53)
 - **Shimmering Grass:** Gigalith (55%, Lv 52–53), Excadrill (20%, Lv 52–53), Clodsire (10%, Lv 52–53), Poliwrath (5%, Lv 52–53), Sableye (5%, Lv 52–53), Carbink (5%, Lv 52–53)
 - **Surf:** Poliwrath (60%, Lv 52–53), Basculin (30%, Lv 52–53), Quagsire (5%, Lv 52–53), Basculin [F1] (5%, Lv 52–53)
-- **Rippling Surf:** Poliwrath (60%, Lv 52–54), Dragonite [F1] (30%, Lv 52–54), Dragonite (10%, Lv 52–55)
+- **Rippling Surf:** Poliwrath (60%, Lv 52–54), Dragonite (40%, Lv 52–55)
 - **Super Rod:** Basculin (45%, Lv 52–56), Poliwrath (40%, Lv 52–56), Basculin [F1] (15%, Lv 52–56)
 - **Rippling Rod:** Omastar (40%, Lv 54–58), Basculin [F1] (40%, Lv 54–58), Basculin (20%, Lv 54–58)
 

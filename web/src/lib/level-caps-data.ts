@@ -319,7 +319,7 @@ export function capFor(row: LevelCapRow, diff: CapDifficulty): number | null {
 }
 
 /** Index of the active cap row given badge masks + league flags, or -1 once Red is beaten. */
-const VOL3_ACT2_LEVEL_CAP_ROWS = LEVEL_CAP_ROWS.slice(0, 9);
+export const VOL3_ACT2_LEVEL_CAP_ROWS = LEVEL_CAP_ROWS.slice(0, 9);
 const trilogyCaps: ReadonlyArray<LevelCapRow> = [
   ...VOL3_BW1_LEVEL_CAP_ROWS,
   ...VOL3_ACT2_LEVEL_CAP_ROWS,

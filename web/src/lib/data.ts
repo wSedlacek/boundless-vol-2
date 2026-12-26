@@ -435,7 +435,14 @@ export function getTrainers(): Record<string, TrainerRec> {
         const m = _trMonsCache[key];
         return m ? [names.get(m.i), m.ab, m.it, ...m.mvs.map((mid) => MOVES[mid]?.[0])] : [];
       });
-      trilogyTrainers[id] = { ...trainer, k: keys, loadouts: terms.filter(Boolean).join(' ') };
+      const { tough, lesson } = _trMonsCache[keys[0] ?? ''] ?? {};
+      trilogyTrainers[id] = {
+        ...trainer,
+        k: keys,
+        loadouts: terms.filter(Boolean).join(' '),
+        ...(trainer.tough && tough ? { tough: { ...trainer.tough, ...tough } } : null),
+        ...(lesson ? { lesson } : null),
+      };
     }
   }
   return trilogyTrainers;

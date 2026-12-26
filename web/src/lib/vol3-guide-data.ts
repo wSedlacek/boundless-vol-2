@@ -12,7 +12,7 @@ const introductions: Record<string, [string, string]> = {
   ],
   act3: [
     'Act 3 · Johto & Mt. Silver',
-    'After both journeys, Hilbert and Rosa reunite their teams. Take them to Johto and face Red on the summit of Mt. Silver.',
+    'After the battle at Giant Chasm, Rosa wakes up in Aspertia City with Hilbert’s Pokédex and picks a new starter. Follow Hilbert’s trail to Johto with N, then take everyone’s teams to face Red on Mt. Silver.',
   ],
 };
 const milestones: Record<string, string> = {
@@ -22,12 +22,12 @@ const milestones: Record<string, string> = {
     'After beating Burgh, collect the Liberty Pass at Liberty Pier and sail to Liberty Garden to find Victini.',
   bw1_e4_climax: 'Defeat the Elite Four to raise your level cap to 58 before facing N and Ghetsis.',
   act2_timeskip:
-    'Rosa starts in Aspertia City. If Hilbert went first, his Pokémon and Mega Stones wait in the vault until Rosa defeats Iris.',
+    'Rosa starts in Aspertia City. If Hilbert went first, his Pokémon and Mega Stones wait in the vault until Rosa finds him in Johto.',
   act3_reunion:
-    'After the reunion, press SELECT to switch between Rosa and Hilbert. Choose Time Travel from Celebi’s party menu anywhere you can Fly. It opens the other era’s map. Press R to switch eras, then pick a visited destination. Your party, boxes and Bag travel with you. Time Travel uses no move slot and never saves automatically. You can box Celebi, but you cannot release it. If you box it in the past, use R on the Town Map to return.',
+    'After Rosa finds Hilbert in Dragon’s Den, press SELECT to switch between Rosa and Hilbert. Choose Time Travel from Celebi’s party menu anywhere you can Fly. It opens the other era’s map. Press R to switch eras, then pick a visited destination. Your party, boxes and Bag travel with you. Time Travel uses no move slot and never saves automatically. You can box Celebi, but you cannot release it. If you box it in the past, use R on the Town Map to return.',
 };
 const heroes: Record<string, string> = { act1: 'Hilbert', act2: 'Rosa', act3: 'Rosa & Hilbert' };
-const timing: Record<string, string> = { act2_timeskip: 'Two years later', act3_reunion: 'After both journeys' };
+const timing: Record<string, string> = { act2_timeskip: 'Two years later', act3_reunion: 'After beating Clair' };
 export const guideData = {
   ...source,
   acts: source.acts.map((act) => ({
@@ -68,13 +68,6 @@ export const guideData = {
   })),
   successionRoutes: source.successionRoutes.map((r) => ({
     ...r,
-    note: r.note
-      .replace(
-        "BW1 Route 2's Lillipup & Pidove grew into Stoutland & Pidgeot/Watchog",
-        'Stoutland and Watchog now appear on Route 2',
-      )
-      .replace('BW1 early pups & birds', 'The pups on Route 1')
-      .replace(' from BW1', '')
-      .replaceAll(/BW1(?:'s)? /g, ''),
+    note: r.note.replace(' from BW1', '').replaceAll(/BW1(?:'s)? /g, ''),
   })),
 };

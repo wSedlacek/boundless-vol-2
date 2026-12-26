@@ -165,6 +165,8 @@ export interface Vol3BossMon {
 
 export interface Vol3BossRoster {
   readonly challengeAddition?: Vol3BossMon;
+  /** Slot the Challenge teammate takes on a full team. */
+  readonly challengeReplaces?: number;
   readonly aceSlot?: number;
   readonly tid?: number;
   readonly trainerName: string;
@@ -222,6 +224,7 @@ interface Vol3JohtoRoute {
   readonly name: string;
   readonly encId: number;
   readonly methods: Readonly<Record<string, ReadonlyArray<Vol3EncounterEntry>>>;
+  readonly split: number;
   readonly postgame?: boolean;
 }
 
@@ -348,14 +351,14 @@ export function cleanVol3DisplayName(raw: string): string {
 }
 
 export function decodeTraining(profile: readonly number[]) {
-  const [nature = 0, iv = 0, ...evs] = profile;
+  const [nature = 0, ...spread] = profile;
   const { plus, minus } = getNatureMultipliers(nature);
   return {
     nat: NATURE_LIST[nature] ?? 'Hardy',
     pi: plus,
     mi: minus,
-    iv: STAT_LABELS.map(() => iv),
-    ev: evs,
+    iv: spread.slice(0, STAT_LABELS.length),
+    ev: spread.slice(STAT_LABELS.length),
   };
 }
 
@@ -383,6 +386,9 @@ export function buildVol3RosterMons(roster: Vol3BossRoster, diff: Difficulty): R
   const mons = [...roster.mons];
   if (diff === 'challenge' && roster.challengeAddition) {
     mons.splice(-1, 0, roster.challengeAddition);
+    if (roster.challengeReplaces !== undefined) {
+      mons.splice(roster.challengeReplaces, 1);
+    }
   }
   const total = mons.length;
   return mons.map((mon, idx) => {
@@ -504,7 +510,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
       'Defeat Chili, Cilan, or Cress (Cap Lv 15) in Striaton Gym for the Trio Badge, TM83 Work Up, and HM01 Cut.',
     ],
     highlights: [
-      'Look for new partners on the roads out of Nuvema Town (Taillow, Pawmi, Buneary, Maschiff, Gossifleur, Hatenna) plus wild starters across the region.',
+      'Look for new partners on the roads out of Nuvema Town (Taillow, Buneary, Maschiff, Diglett, Gossifleur, Hatenna) plus wild starters across the region.',
       'Each Striaton brother holds a type-resist Berry on his Lv 15 ace (Passho, Occa, or Rindo), so switch out after Yawn and save your Dreamyard gift for the ace.',
       'Clear Dreamyard’s Cut tree immediately after Badge 1 to rescue Munna from Team Plasma and unlock the C-Gear.',
     ],
@@ -566,15 +572,15 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     badgeBossKey: 'bw1_gym3_burgh',
     guidance: 'Recover the Dragon Skull, cross Skyarrow Bridge, and earn the Insect Badge.',
     leadProse:
-      'Track Team Plasma through Pinwheel Forest Inner to recover the Dragon Skull, then cross Skyarrow Bridge into Unova’s metropolis. Rescue Bianca’s Munna on Castelia Street, face Burgh’s Mega Scolipede inside the honey-wall Gym to earn Scolipite, and sail from Castelia Liberty Pier right after Badge 3 to encounter Lv 25 Victini before clearing Bianca and Cheren on Route 4.',
+      'Track Team Plasma through Pinwheel Forest Inner to recover the Dragon Skull, then cross Skyarrow Bridge into Unova’s metropolis. Rescue Bianca’s Munna on Castelia Street, face Burgh’s Mega Beedrill inside the honey-wall Gym to earn Beedrillite, and sail from Castelia Liberty Pier right after Badge 3 to encounter Lv 25 Victini before clearing Bianca and Cheren on Route 4.',
     objectives: [
       'Recover the Dragon Skull in Pinwheel Forest Inner (earning a Moon Stone) and cross Skyarrow Bridge.',
       'Pick up Castelia’s Exp. Share (Battle Company 55F) and Eviolite, then rescue Bianca’s Munna with Burgh and Iris.',
-      'Defeat Leader Burgh (Cap Lv 25, Mega Scolipede) to earn the Insect Badge, TM76 Struggle Bug, and Scolipite.',
+      'Defeat Leader Burgh (Cap Lv 25, Mega Beedrill) to earn the Insect Badge, TM76 Struggle Bug, and Beedrillite.',
       'Claim the Liberty Pass at Castelia Liberty Pier for Lv 25 Victini, then defeat Bianca and Cheren on Route 4.',
     ],
     highlights: [
-      'Burgh sends out Lv 26 Mega Scolipede and gives you Scolipite when you beat him.',
+      'Burgh sends out Lv 26 Mega Beedrill and gives you Beedrillite when you beat him.',
       'After beating Burgh, pick up the Liberty Pass at Liberty Pier. You can catch Victini only once.',
     ],
     routes: pickRoutes(['Pinwheel Forest Inner (BW1)', 'Route 4 (BW1 Construction Site)']),
@@ -595,9 +601,9 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     badgeBossKey: 'bw1_gym4_elesa',
     guidance: 'Collect the Key Stone in the Desert Resort, battle N in Nimbasa City, and earn the Bolt Badge.',
     leadProse:
-      'Lenora and Professor Juniper have made a discovery near Relic Castle. Meet them in the Desert Resort for the Ancient Key Stone and Scolipite, then pick a Cover or Plume Fossil. In Nimbasa, ride the Ferris wheel with N before you face Elesa and her Mega Manectric, then detour east through Route 16 and Lostlorn Forest for TM95 Snarl and fresh recruits.',
+      'Lenora and Professor Juniper have made a discovery near Relic Castle. Meet them in the Desert Resort for the Ancient Key Stone and Beedrillite, then pick a Cover or Plume Fossil. In Nimbasa, ride the Ferris wheel with N before you face Elesa and her Mega Manectric, then detour east through Route 16 and Lostlorn Forest for TM95 Snarl and fresh recruits.',
     objectives: [
-      'Bring three badges to the Desert Resort to collect the Ancient Key Stone and Scolipite for Mega Evolution.',
+      'Bring three badges to the Desert Resort to collect the Ancient Key Stone and Beedrillite for Mega Evolution.',
       'Grab TM39 Rock Tomb in Desert Resort and choose a Cover or Plume Fossil inside Relic Castle Entrance.',
       'Save the Day Care Man for the Bicycle, grab HM04 Strength, and defeat N (Lv 24-25) at the Nimbasa Ferris Wheel.',
       'Defeat Leader Elesa (Cap Lv 30, Mega Manectric) for the Bolt Badge, TM72 Volt Switch, and Manectite, then scout Route 16 and Lostlorn Forest.',
@@ -640,7 +646,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     ],
     highlights: [
       'Clay later builds the Pokémon World Tournament on the site of Cold Storage. Explore the freezer while you can.',
-      'Clay pairs Soft Sand Excadrill with 4x-Water-weak Mega Camerupt; Palpitoad, Spheal, and Cold Storage Squirtle tear his mine apart.',
+      'Clay pairs Soft Sand Excadrill with 4x-Water-weak Mega Camerupt; Palpitoad and Cold Storage Squirtle tear his mine apart.',
     ],
     routes: pickRoutes([
       'Route 5 (BW1 Nimbasa West)',
@@ -702,7 +708,7 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     badgeBossKey: 'bw1_gym7_brycen',
     guidance: 'Cross Twist Mountain, defeat Brycen in Icirrus City, and climb Dragonspiral Tower.',
     leadProse:
-      'Meet Cheren at Twist Mountain’s archway (earning HM03 Surf from Alder right after, which also opens Mistralton Cave for Cobalion), wind through the mine shafts into Icirrus City, and slide across Brycen’s Hail & Mega Froslass ice Gym. Climb Dragonspiral Tower as N awakens the Legendary Dragon, race back to Relic Castle for the counterpart stone, and explore Moor of Icirrus on the road toward Route 8.',
+      'Meet Cheren at Twist Mountain’s archway (earning HM03 Surf from Alder right after, which also opens Mistralton Cave for Cobalion), wind through the mine shafts into Icirrus City, and slide across Brycen’s snowy Mega Froslass Gym. Climb Dragonspiral Tower as N awakens the Legendary Dragon, race back to Relic Castle for the counterpart stone, and explore Moor of Icirrus on the road toward Route 8.',
     objectives: [
       'Defeat Cheren (Lv 36-38) at Twist Mountain’s gate, claim HM03 Surf from Alder, and cross into Icirrus City.',
       'Defeat Leader Brycen (Cap Lv 44, Mega Froslass) in Icirrus Gym for the Freeze Badge, TM79 Frost Breath, and Froslassite.',

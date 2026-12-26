@@ -197,3 +197,36 @@ def validate_battle_advice(spec, dossier, trainers, lut, mega_forms, machines, c
                 for name in set(re.findall(r"\b[A-Z][A-Za-z'-]+", learners)) & species:
                     if not compatible(lut.rom_species(name), tm['mid']):
                         raise ValueError(f"{spec['key']} {name} cannot learn TM{num} {tm['move']}")
+
+
+SPECIALIST_NOTES = {
+    'Intimidate': '{user} lowers your Attack on switch-in with Intimidate.',
+    'Will-O-Wisp': 'Watch for {user}’s Will-O-Wisp burning physical attackers.',
+    'Sucker Punch': 'Watch for {user}’s Sucker Punch punishing direct attacks with priority.',
+    'Stealth Rock': 'Watch for {user} setting Stealth Rock entry hazards.',
+    'Toxic': 'Watch for {user}’s Toxic wearing down bulky Pokémon.',
+    'Yawn': 'Watch for {user}’s Yawn forcing switches or sleep.',
+    'Rapid Spin': '{user} can clear entry hazards and boost Speed with Rapid Spin.',
+    'Knock Off': 'Watch for {user}’s Knock Off removing held items.',
+    'Fake Out': 'Watch for {user} opening with a turn-1 Fake Out flinch.',
+    'FirstImpression': 'Watch for {user}’s turn-1 First Impression priority hit.',
+    'Stun Spore': 'Watch for {user}’s Stun Spore inflicting paralysis.',
+    'Reflect': 'Watch for {user} setting Reflect to halve physical damage.',
+    'Swords Dance': 'Don’t let {user} set up Swords Dance uncontested.',
+    'U-turn': 'Watch for {user} pivoting out with U-turn.',
+    'Volt Switch': 'Watch for {user} pivoting out with Volt Switch.',
+    'Toxic Spikes': 'Watch for {user} laying Toxic Spikes — a grounded Poison type absorbs them.',
+    'Roost': 'Keep pressure on {user} so it can’t stall with Roost.',
+    'Protect': 'Expect {user} to scout or stall turns with Protect.',
+    'Dragon Dance': 'Don’t let {user} boost Attack and Speed with Dragon Dance.',
+    'Icy Wind': 'Watch for {user}’s Icy Wind lowering your Speed.',
+    'Rock Tomb': 'Watch for {user}’s Rock Tomb lowering your Speed.',
+    'Thunder Wave': 'Watch for {user}’s Thunder Wave — bring a Ground type or Cheri Berry.',
+    'Sunny Day': 'Watch for {user} setting harsh sunlight with Sunny Day.',
+}
+
+
+def specialist_note(user, mechanic):
+    if template := SPECIALIST_NOTES.get(mechanic):
+        return template.format(user=user)
+    return f"Watch for {user}’s {mechanic.replace('FirstImpression', 'First Impression')}."

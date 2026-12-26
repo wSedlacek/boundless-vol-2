@@ -63,7 +63,7 @@ class DialoguePatchSpec:
     """Verified surgical dialogue replacement for a Gen 5 story text bank (`a/0/0/3`)."""
 
     key: str
-    category: str       # "act2_scene" | "bw1_gym" | "bw2_gym" | "johto_gym"
+    category: str       # "act2_scene" | "bw1_gym" | "bw2_gym" | "johto_gym" | "briefing"
     act: str            # "act1" | "act2" | "act3"
     scene_or_gym: str   # e.g. "S2-01A", "BW1_G1", "BW2_G4", "JOHTO_G2"
     speaker: str
@@ -181,12 +181,14 @@ ACT2_SCENE_PATCHES: tuple[DialoguePatchSpec, ...] = _load_patch_specs(load_scene
 BW1_GYM_PATCHES: tuple[DialoguePatchSpec, ...] = _load_patch_specs(_GYMS_DOC["bw1_gyms"])
 BW2_GYM_PATCHES: tuple[DialoguePatchSpec, ...] = _load_patch_specs(_GYMS_DOC["bw2_gyms"])
 JOHTO_GYM_PATCHES: tuple[DialoguePatchSpec, ...] = _load_patch_specs(_GYMS_DOC["johto_gyms"])
+BRIEFING_PATCHES: tuple[DialoguePatchSpec, ...] = _load_patch_specs(_GYMS_DOC["briefings"])
 
 ALL_ACT2_AND_GYM_PATCHES: tuple[DialoguePatchSpec, ...] = (
     *ACT2_SCENE_PATCHES,
     *BW1_GYM_PATCHES,
     *BW2_GYM_PATCHES,
     *JOHTO_GYM_PATCHES,
+    *BRIEFING_PATCHES,
 )
 
 ALL_DIALOGUE_STRINGS: tuple[tuple[str, str], ...] = tuple(
@@ -352,11 +354,15 @@ def apply_act2_and_gym_story_patches(
     bw2_gyms = patch_bw2_gym_leaders(vol2_texts, vol2_scripts=vol2_scripts)
     johto_gyms = patch_johto_gym_leaders(vol2_texts, vol2_scripts=vol2_scripts)
 
+    briefings = _apply_patch_group(
+        BRIEFING_PATCHES, vol2_texts=vol2_texts, bw1_texts=bw1_texts, vol2_scripts=vol2_scripts)
+
     total_entries = (
         len(act2_scenes["entries"])
         + len(bw1_gyms["entries"])
         + len(bw2_gyms["entries"])
         + len(johto_gyms["entries"])
+        + len(briefings)
     )
     total_gyms = bw1_gyms["gyms_patched"] + bw2_gyms["gyms_patched"] + johto_gyms["gyms_patched"]
     return {
@@ -364,6 +370,7 @@ def apply_act2_and_gym_story_patches(
         "total_act2_scenes": act2_scenes["scenes_patched"],
         "total_gym_leaders": total_gyms,
         "act2_scenes": act2_scenes,
+        "briefings": briefings,
         "bw1_gyms": bw1_gyms,
         "bw2_gyms": bw2_gyms,
         "johto_gyms": johto_gyms,

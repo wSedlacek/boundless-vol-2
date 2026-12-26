@@ -69,13 +69,13 @@
           "item_name": "Oran Berry",
           "moves": [
             281,
-            36,
+            29,
             44,
             608
           ],
           "move_names": [
             "Yawn",
-            "Take Down",
+            "Headbutt",
             "Bite",
             "Baby-Doll Eyes"
           ],
@@ -92,13 +92,13 @@
             488,
             44,
             43,
-            98
+            336
           ],
           "move_names": [
             "Flame Charge",
             "Bite",
             "Leer",
-            "Quick Attack"
+            "Howl"
           ],
           "iv_byte": 130,
           "ability_slot": 1
@@ -162,13 +162,13 @@
           "item_name": "Oran Berry",
           "moves": [
             281,
-            36,
+            29,
             44,
             608
           ],
           "move_names": [
             "Yawn",
-            "Take Down",
+            "Headbutt",
             "Bite",
             "Baby-Doll Eyes"
           ],
@@ -255,13 +255,13 @@
           "item_name": "Oran Berry",
           "moves": [
             281,
-            36,
+            29,
             44,
             608
           ],
           "move_names": [
             "Yawn",
-            "Take Down",
+            "Headbutt",
             "Bite",
             "Baby-Doll Eyes"
           ],
@@ -275,13 +275,13 @@
           "item": 0,
           "item_name": "None",
           "moves": [
-            61,
+            145,
             341,
             48,
             496
           ],
           "move_names": [
-            "BubbleBeam",
+            "Bubble",
             "Mud Shot",
             "Supersonic",
             "Round"
@@ -297,13 +297,13 @@
           "item_name": "Rindo Berry",
           "moves": [
             526,
-            55,
+            352,
             512,
             44
           ],
           "move_names": [
             "Work Up",
-            "Water Gun",
+            "Water Pulse",
             "Acrobatics",
             "Bite"
           ],
@@ -347,13 +347,13 @@
           "item": 155,
           "item_name": "Oran Berry",
           "moves": [
-            36,
+            29,
             44,
             526,
             43
           ],
           "move_names": [
-            "Take Down",
+            "Headbutt",
             "Bite",
             "Work Up",
             "Leer"
@@ -392,13 +392,13 @@
             514,
             95,
             242,
-            109
+            162
           ],
           "move_names": [
             "Retaliate",
             "Hypnosis",
             "Crunch",
-            "Confuse Ray"
+            "Super Fang"
           ],
           "iv_byte": 170,
           "ability_slot": 3
@@ -414,13 +414,13 @@
           24,
           73,
           185,
-          36
+          29
         ],
         "move_names": [
           "Double Kick",
           "Leech Seed",
           "Faint Attack",
-          "Take Down"
+          "Headbutt"
         ],
         "iv_byte": 210,
         "ability_slot": 2
@@ -431,7 +431,7 @@
       "name": "Leader Burgh",
       "ai_flags": 7,
       "tier": "boss_mid",
-      "lesson": "Stealth Rock / Struggle Bug escalation (Mega Scolipede Ace)",
+      "lesson": "Stealth Rock / Struggle Bug escalation (Mega Beedrill Ace)",
       "roster": [
         {
           "species": 557,
@@ -497,21 +497,21 @@
           "ability_slot": 1
         },
         {
-          "species": 545,
-          "species_name": "Scolipede",
+          "species": 15,
+          "species_name": "Beedrill",
           "level": 26,
-          "item": 698,
-          "item_name": "Scolipite",
+          "item": 685,
+          "item_name": "Beedrillite",
           "moves": [
-            450,
-            474,
-            523,
+            806,
+            440,
+            280,
             182
           ],
           "move_names": [
-            "Bug Bite",
-            "Venoshock",
-            "Bulldoze",
+            "Skitter Smack",
+            "Cross Poison",
+            "Brick Break",
             "Protect"
           ],
           "iv_byte": 200,
@@ -704,25 +704,25 @@
           "ability_slot": 1
         },
         {
-          "species": 344,
-          "species_name": "Claydol",
+          "species": 859,
+          "species_name": "Toedscruel",
           "level": 34,
           "item": 269,
           "item_name": "Light Clay",
           "moves": [
             433,
             414,
-            473,
+            202,
             115
           ],
           "move_names": [
             "Trick Room",
             "Earth Power",
-            "Psyshock",
+            "Giga Drain",
             "Reflect"
           ],
           "iv_byte": 205,
-          "ability_slot": 1
+          "ability_slot": 2
         },
         {
           "species": 530,
@@ -1130,22 +1130,22 @@
           "ability_slot": 1
         },
         {
-          "species": 635,
-          "species_name": "Hydreigon",
+          "species": 844,
+          "species_name": "Noivern",
           "level": 48,
           "item": 197,
           "item_name": "Haban Berry",
           "moves": [
-            399,
+            403,
             406,
             53,
-            430
+            369
           ],
           "move_names": [
-            "Dark Pulse",
+            "Air Slash",
             "Dragon Pulse",
             "Flamethrower",
-            "Flash Cannon"
+            "U-turn"
           ],
           "iv_byte": 235,
           "ability_slot": 1
@@ -1192,7 +1192,29 @@
           "iv_byte": 245,
           "ability_slot": 1
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 738,
+        "species_name": "Dragalge",
+        "level": 47,
+        "item": 281,
+        "item_name": "Black Sludge",
+        "moves": [
+          188,
+          406,
+          56,
+          390
+        ],
+        "move_names": [
+          "Sludge Bomb",
+          "Dragon Pulse",
+          "Hydro Pump",
+          "Toxic Spikes"
+        ],
+        "iv_byte": 230,
+        "ability_slot": 1,
+        "replaces": "Flygon"
+      }
     },
     {
       "bw1_trainer_id": 132,
@@ -1265,22 +1287,22 @@
           "ability_slot": 1
         },
         {
-          "species": 635,
-          "species_name": "Hydreigon",
+          "species": 844,
+          "species_name": "Noivern",
           "level": 48,
           "item": 197,
           "item_name": "Haban Berry",
           "moves": [
-            399,
+            403,
             406,
             53,
-            430
+            369
           ],
           "move_names": [
-            "Dark Pulse",
+            "Air Slash",
             "Dragon Pulse",
             "Flamethrower",
-            "Flash Cannon"
+            "U-turn"
           ],
           "iv_byte": 235,
           "ability_slot": 1
@@ -1327,7 +1349,29 @@
           "iv_byte": 245,
           "ability_slot": 1
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 944,
+        "species_name": "Kommo-o",
+        "level": 47,
+        "item": 158,
+        "item_name": "Sitrus Berry",
+        "moves": [
+          334,
+          776,
+          337,
+          157
+        ],
+        "move_names": [
+          "Iron Defense",
+          "Body Press",
+          "Dragon Claw",
+          "Rock Slide"
+        ],
+        "iv_byte": 230,
+        "ability_slot": 1,
+        "replaces": "Goodra"
+      }
     },
     {
       "bw1_trainer_id": 228,
@@ -1535,20 +1579,20 @@
           "ability_slot": 1
         },
         {
-          "species": 954,
-          "species_name": "Kingambit",
+          "species": 625,
+          "species_name": "Bisharp",
           "level": 55,
-          "item": 270,
-          "item_name": "Life Orb",
+          "item": 538,
+          "item_name": "Eviolite",
           "moves": [
             14,
-            869,
+            400,
             389,
             442
           ],
           "move_names": [
             "Swords Dance",
-            "Kowtow Cleave",
+            "Night Slash",
             "Sucker Punch",
             "Iron Head"
           ],
@@ -1802,7 +1846,7 @@
             "Roost"
           ],
           "iv_byte": 245,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 842,
@@ -2002,7 +2046,29 @@
           "iv_byte": 255,
           "ability_slot": 1
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 553,
+        "species_name": "Krookodile",
+        "level": 56,
+        "item": 287,
+        "item_name": "Choice Scarf",
+        "moves": [
+          89,
+          242,
+          444,
+          370
+        ],
+        "move_names": [
+          "Earthquake",
+          "Crunch",
+          "Stone Edge",
+          "Close Combat"
+        ],
+        "iv_byte": 250,
+        "ability_slot": 2,
+        "replaces": "Vanilluxe"
+      }
     },
     {
       "bw1_trainer_id": 587,
@@ -2137,7 +2203,29 @@
           "iv_byte": 255,
           "ability_slot": 1
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 553,
+        "species_name": "Krookodile",
+        "level": 56,
+        "item": 287,
+        "item_name": "Choice Scarf",
+        "moves": [
+          89,
+          242,
+          444,
+          370
+        ],
+        "move_names": [
+          "Earthquake",
+          "Crunch",
+          "Stone Edge",
+          "Close Combat"
+        ],
+        "iv_byte": 250,
+        "ability_slot": 2,
+        "replaces": "Vanilluxe"
+      }
     },
     {
       "bw1_trainer_id": 232,
@@ -2196,15 +2284,15 @@
           "item_name": "Sitrus Berry",
           "moves": [
             446,
-            503,
-            414,
-            482
+            710,
+            89,
+            409
           ],
           "move_names": [
             "Stealth Rock",
-            "Scald",
-            "Earth Power",
-            "Sludge Wave"
+            "Liquidation",
+            "Earthquake",
+            "Drain Punch"
           ],
           "iv_byte": 255,
           "ability_slot": 3
@@ -2272,7 +2360,29 @@
           "iv_byte": 255,
           "ability_slot": 1
         }
-      ]
+      ],
+      "challenge_addition": {
+        "species": 635,
+        "species_name": "Hydreigon",
+        "level": 58,
+        "item": 270,
+        "item_name": "Life Orb",
+        "moves": [
+          399,
+          406,
+          53,
+          430
+        ],
+        "move_names": [
+          "Dark Pulse",
+          "Dragon Pulse",
+          "Flamethrower",
+          "Flash Cannon"
+        ],
+        "iv_byte": 255,
+        "ability_slot": 1,
+        "replaces": "Seismitoad"
+      }
     },
     {
       "bw1_trainer_id": 563,
@@ -2726,7 +2836,7 @@
             "Roost"
           ],
           "iv_byte": 255,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 832,
@@ -3047,16 +3157,16 @@
           "item": 270,
           "item_name": "Life Orb",
           "moves": [
-            370,
+            396,
             430,
-            245,
-            8
+            399,
+            417
           ],
           "move_names": [
-            "Close Combat",
+            "Aura Sphere",
             "Flash Cannon",
-            "ExtremeSpeed",
-            "Ice Punch"
+            "Dark Pulse",
+            "Nasty Plot"
           ],
           "iv_byte": 255,
           "ability_slot": 2
@@ -3143,13 +3253,13 @@
             126,
             411,
             447,
-            417
+            815
           ],
           "move_names": [
             "Fire Blast",
             "Focus Blast",
             "Grass Knot",
-            "Nasty Plot"
+            "Scorching Sands"
           ],
           "iv_byte": 255,
           "ability_slot": 3
@@ -3203,19 +3313,19 @@
           "item": 268,
           "item_name": "Expert Belt",
           "moves": [
-            85,
-            315,
-            521,
-            237
+            916,
+            394,
+            667,
+            86
           ],
           "move_names": [
-            "Thunderbolt",
-            "Overheat",
-            "Volt Switch",
-            "Hidden Power"
+            "Supercell Slam",
+            "Flare Blitz",
+            "High Horsepower",
+            "Thunder Wave"
           ],
           "iv_byte": 255,
-          "ability_slot": 1
+          "ability_slot": 2
         }
       ]
     },
@@ -3282,13 +3392,13 @@
           "item": 155,
           "item_name": "Oran Berry",
           "moves": [
-            61,
+            145,
             341,
             48,
             496
           ],
           "move_names": [
-            "BubbleBeam",
+            "Bubble",
             "Mud Shot",
             "Supersonic",
             "Round"
@@ -3305,13 +3415,13 @@
           "moves": [
             67,
             88,
-            358,
+            490,
             339
           ],
           "move_names": [
             "Low Kick",
             "Rock Throw",
-            "Wake-Up Slap",
+            "Low Sweep",
             "Bulk Up"
           ],
           "iv_byte": 145,
@@ -3335,13 +3445,13 @@
             242,
             523,
             317,
-            207
+            259
           ],
           "move_names": [
             "Crunch",
             "Bulldoze",
             "Rock Tomb",
-            "Swagger"
+            "Torment"
           ],
           "iv_byte": 185,
           "ability_slot": 1
@@ -3580,13 +3690,13 @@
           "item_name": "Sitrus Berry",
           "moves": [
             488,
-            292,
+            523,
             205,
             526
           ],
           "move_names": [
             "Flame Charge",
-            "Arm Thrust",
+            "Bulldoze",
             "Rollout",
             "Work Up"
           ],
@@ -3671,13 +3781,13 @@
           "item": 158,
           "item_name": "Sitrus Berry",
           "moves": [
-            534,
+            895,
             279,
             210,
             453
           ],
           "move_names": [
-            "Razor Shell",
+            "Aqua Cutter",
             "Revenge",
             "Fury Cutter",
             "Aqua Jet"
@@ -3765,14 +3875,14 @@
           "moves": [
             536,
             73,
-            489,
-            21
+            74,
+            225
           ],
           "move_names": [
             "Leaf Tornado",
             "Leech Seed",
-            "Coil",
-            "Slam"
+            "Growth",
+            "DragonBreath"
           ],
           "iv_byte": 185,
           "ability_slot": 3
@@ -4104,25 +4214,25 @@
           "ability_slot": 3
         },
         {
-          "species": 612,
-          "species_name": "Haxorus",
-          "level": 37,
-          "item": 188,
-          "item_name": "Yache Berry",
+          "species": 611,
+          "species_name": "Fraxure",
+          "level": 38,
+          "item": 538,
+          "item_name": "Eviolite",
           "moves": [
             337,
+            442,
             280,
-            157,
             349
           ],
           "move_names": [
             "Dragon Claw",
+            "Iron Head",
             "Brick Break",
-            "Rock Slide",
             "Dragon Dance"
           ],
           "iv_byte": 215,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 500,
@@ -4196,25 +4306,25 @@
           "ability_slot": 3
         },
         {
-          "species": 612,
-          "species_name": "Haxorus",
-          "level": 37,
-          "item": 188,
-          "item_name": "Yache Berry",
+          "species": 611,
+          "species_name": "Fraxure",
+          "level": 38,
+          "item": 538,
+          "item_name": "Eviolite",
           "moves": [
             337,
+            442,
             280,
-            157,
             349
           ],
           "move_names": [
             "Dragon Claw",
+            "Iron Head",
             "Brick Break",
-            "Rock Slide",
             "Dragon Dance"
           ],
           "iv_byte": 215,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 503,
@@ -4288,25 +4398,25 @@
           "ability_slot": 3
         },
         {
-          "species": 612,
-          "species_name": "Haxorus",
-          "level": 37,
-          "item": 188,
-          "item_name": "Yache Berry",
+          "species": 611,
+          "species_name": "Fraxure",
+          "level": 38,
+          "item": 538,
+          "item_name": "Eviolite",
           "moves": [
             337,
+            442,
             280,
-            157,
             349
           ],
           "move_names": [
             "Dragon Claw",
+            "Iron Head",
             "Brick Break",
-            "Rock Slide",
             "Dragon Dance"
           ],
           "iv_byte": 215,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 497,
@@ -5085,13 +5195,13 @@
           "item": 155,
           "item_name": "Oran Berry",
           "moves": [
-            36,
+            29,
             44,
             526,
             608
           ],
           "move_names": [
-            "Take Down",
+            "Headbutt",
             "Bite",
             "Work Up",
             "Baby-Doll Eyes"
@@ -5127,16 +5237,16 @@
           "item": 243,
           "item_name": "Mystic Water",
           "moves": [
-            352,
+            895,
             279,
             453,
-            116
+            332
           ],
           "move_names": [
-            "Water Pulse",
+            "Aqua Cutter",
             "Revenge",
             "Aqua Jet",
-            "Focus Energy"
+            "Aerial Ace"
           ],
           "iv_byte": 160,
           "ability_slot": 1
@@ -5156,13 +5266,13 @@
           "item": 155,
           "item_name": "Oran Berry",
           "moves": [
-            36,
+            29,
             44,
             526,
             608
           ],
           "move_names": [
-            "Take Down",
+            "Headbutt",
             "Bite",
             "Work Up",
             "Baby-Doll Eyes"
@@ -5227,13 +5337,13 @@
           "item": 155,
           "item_name": "Oran Berry",
           "moves": [
-            36,
+            29,
             44,
             526,
             608
           ],
           "move_names": [
-            "Take Down",
+            "Headbutt",
             "Bite",
             "Work Up",
             "Baby-Doll Eyes"
@@ -5270,13 +5380,13 @@
           "item_name": "Charcoal",
           "moves": [
             488,
-            292,
+            523,
             111,
             205
           ],
           "move_names": [
             "Flame Charge",
-            "Arm Thrust",
+            "Bulldoze",
             "Defense Curl",
             "Rollout"
           ],
@@ -5334,11 +5444,11 @@
           "ability_slot": 2
         },
         {
-          "species": 620,
-          "species_name": "Mienshao",
+          "species": 619,
+          "species_name": "Mienfoo",
           "level": 29,
-          "item": 268,
-          "item_name": "Expert Belt",
+          "item": 538,
+          "item_name": "Eviolite",
           "moves": [
             252,
             409,
@@ -5352,7 +5462,7 @@
             "U-turn"
           ],
           "iv_byte": 190,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 502,
@@ -5361,13 +5471,13 @@
           "item": 243,
           "item_name": "Mystic Water",
           "moves": [
-            503,
+            534,
             58,
             279,
             453
           ],
           "move_names": [
-            "Scald",
+            "Razor Shell",
             "Ice Beam",
             "Revenge",
             "Aqua Jet"
@@ -5426,11 +5536,11 @@
           "ability_slot": 2
         },
         {
-          "species": 620,
-          "species_name": "Mienshao",
+          "species": 619,
+          "species_name": "Mienfoo",
           "level": 29,
-          "item": 268,
-          "item_name": "Expert Belt",
+          "item": 538,
+          "item_name": "Eviolite",
           "moves": [
             252,
             409,
@@ -5444,7 +5554,7 @@
             "U-turn"
           ],
           "iv_byte": 190,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 496,
@@ -5518,11 +5628,11 @@
           "ability_slot": 2
         },
         {
-          "species": 620,
-          "species_name": "Mienshao",
+          "species": 619,
+          "species_name": "Mienfoo",
           "level": 29,
-          "item": 268,
-          "item_name": "Expert Belt",
+          "item": 538,
+          "item_name": "Eviolite",
           "moves": [
             252,
             409,
@@ -5536,7 +5646,7 @@
             "U-turn"
           ],
           "iv_byte": 190,
-          "ability_slot": 2
+          "ability_slot": 1
         },
         {
           "species": 499,
@@ -5547,13 +5657,13 @@
           "moves": [
             53,
             280,
-            503,
+            157,
             526
           ],
           "move_names": [
             "Flamethrower",
             "Brick Break",
-            "Scald",
+            "Rock Slide",
             "Work Up"
           ],
           "iv_byte": 195,

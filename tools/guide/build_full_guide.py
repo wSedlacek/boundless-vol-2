@@ -1817,7 +1817,7 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
 
     print('[3/6] Loading Vol. II JSON datasets & compiling TM/Learnset/Evolution tables...')
     enc_all = json.load(open(REPO / 'data/vol2/encounters.json'))['locations']
-    from tools.guide.vol2_facts import wild_grass
+    from tools.guide.vol2_facts import specialist_note, wild_grass
     meltan_area, meltan_hint, meltan_level = wild_grass(enc_all, 'Meltan')
     econ_marts = json.load(open(REPO / 'data/vol2/economy_marts.json'))
     marts_all = econ_marts['marts']
@@ -1837,44 +1837,12 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
         terms = (term for mon in party for term in
                  (mon.get('species'), mon.get('ability'), mon.get('item'), *mon.get('moves', [])) if term)
         trainer_terms[trainer['id']] = ' '.join(dict.fromkeys(terms))
-    _SPECIALIST_NOTE_TEMPLATES = {
-        'Intimidate': '{user} lowers your Attack on switch-in with Intimidate.',
-        'Will-O-Wisp': 'Watch for {user}’s Will-O-Wisp burning physical attackers.',
-        'Sucker Punch': 'Watch for {user}’s Sucker Punch punishing direct attacks with priority.',
-        'Stealth Rock': 'Watch for {user} setting Stealth Rock entry hazards.',
-        'Toxic': 'Watch for {user}’s Toxic wearing down bulky Pokémon.',
-        'Yawn': 'Watch for {user}’s Yawn forcing switches or sleep.',
-        'Rapid Spin': '{user} can clear entry hazards and boost Speed with Rapid Spin.',
-        'Knock Off': 'Watch for {user}’s Knock Off removing held items.',
-        'Fake Out': 'Watch for {user} opening with a turn-1 Fake Out flinch.',
-        'FirstImpression': 'Watch for {user}’s turn-1 First Impression priority hit.',
-        'Stun Spore': 'Watch for {user}’s Stun Spore inflicting paralysis.',
-        'Reflect': 'Watch for {user} setting Reflect to halve physical damage.',
-        'Swords Dance': 'Don’t let {user} set up Swords Dance uncontested.',
-        'U-turn': 'Watch for {user} pivoting out with U-turn.',
-        'Volt Switch': 'Watch for {user} pivoting out with Volt Switch.',
-        'Toxic Spikes': 'Watch for {user} laying Toxic Spikes — a grounded Poison type absorbs them.',
-        'Roost': 'Keep pressure on {user} so it can’t stall with Roost.',
-        'Protect': 'Expect {user} to scout or stall turns with Protect.',
-        'Dragon Dance': 'Don’t let {user} boost Attack and Speed with Dragon Dance.',
-        'Icy Wind': 'Watch for {user}’s Icy Wind lowering your Speed.',
-        'Rock Tomb': 'Watch for {user}’s Rock Tomb lowering your Speed.',
-        'Thunder Wave': 'Watch for {user}’s Thunder Wave — bring a Ground type or Cheri Berry.',
-        'Sunny Day': 'Watch for {user} setting harsh sunlight with Sunny Day.',
-    }
     tough_trainers, specialist_lessons = {}, {}
     areas = Counter(t['victory_location'] for t in tr_routes if t.get('challenge'))
     for trainer in tr_routes:
         tid = trainer['id']
         if lesson := trainer.get('lesson'):
-            user = trainer['pokemon'][lesson['slot']]['species']
-            mech = lesson['mechanic']
-            tmpl = _SPECIALIST_NOTE_TEMPLATES.get(mech)
-            specialist_lessons[tid] = (
-                tmpl.format(user=user)
-                if tmpl
-                else f"Watch for {user}’s {mech.replace('FirstImpression', 'First Impression')}."
-            )
+            specialist_lessons[tid] = specialist_note(trainer['pokemon'][lesson['slot']]['species'], lesson['mechanic'])
         if plan := trainer.get('challenge'):
             route = route_plans['route_access'][str(tid)]
             tough_trainers[tid] = {

@@ -31,7 +31,7 @@ import ndspy.narc  # noqa: E402
 import ndspy.rom  # noqa: E402
 import build_vol3_pak  # noqa: E402
 from tools.vol3.teams import act_one_teams  # noqa: E402
-from tools.vol3.trainer_profiles import personal_stats, upgrade_route_party  # noqa: E402
+from tools.vol3.trainer_profiles import RouteSets, personal_stats, upgrade_route_party  # noqa: E402
 from guide_maps import FLOORS, map_key  # noqa: E402
 from research.scripts.ingest_nds_roms import decode_gen5_text  # noqa: E402
 
@@ -206,6 +206,7 @@ def project_point(proj: dict | None, gx: float, gz: float, gy: float) -> tuple[f
 def main() -> int:
     vol2 = ndspy.rom.NintendoDSRom.fromFile(str(build_vol3_pak.vol2_rom(local_3d_bgs=False)))
     stats = personal_stats(ndspy.narc.NARC(vol2.files[vol2.filenames.idOf("a/0/1/6")]).files)
+    route_sets = RouteSets(vol2)
     guest_classes = ndspy.narc.NARC(vol2.getFileByName("a/0/9/1")).files
     route_levels, guest_teams = act_one_teams()
     del vol2
@@ -219,7 +220,6 @@ def main() -> int:
     species_names = decode_gen5_text(bytes(sys_txt[70]))
     tr_names = decode_gen5_text(bytes(sys_txt[190]))
     tr_classes = decode_gen5_text(bytes(sys_txt[191]))
-    move_names = decode_gen5_text(bytes(sys_txt[203]))
 
     core_path = sorted(glob.glob(str(ROOT / "web/public/data/core.*.json")))[0]
     core = json.loads(Path(core_path).read_text(encoding="utf-8"))
@@ -326,7 +326,7 @@ def main() -> int:
         if len(td) < 4:
             return None
         td, tp, _ = upgrade_route_party(td, tp, stats, policy, ace_level=route_levels.get(tid),
-                                     fair=tid in fair_rivals)
+                                     fair=tid in fair_rivals, sets=route_sets)
         fmt, tcls, btype, num_mons = td[0], td[1], td[2], td[3]
         if num_mons == 0 or num_mons > 6:
             return None
@@ -362,7 +362,7 @@ def main() -> int:
             explicit_moves: list[str] = []
             if fmt == 1 and base + 16 <= len(tp):
                 mids = struct.unpack_from("<4H", tp, base + 8)
-                explicit_moves = [move_names[m] for m in mids if 0 < m < len(move_names)]
+                explicit_moves = [moves_db[str(m)][0] for m in mids if m]
             elif fmt == 2 and base + 10 <= len(tp):
                 it_id = struct.unpack_from("<H", tp, base + 8)[0]
                 if 0 < it_id < len(item_names):
@@ -372,7 +372,7 @@ def main() -> int:
                 if 0 < it_id < len(item_names):
                     item_nm = item_names[it_id]
                 mids = struct.unpack_from("<4H", tp, base + 10)
-                explicit_moves = [move_names[m] for m in mids if 0 < m < len(move_names)]
+                explicit_moves = [moves_db[str(m)][0] for m in mids if m]
 
             moves = explicit_moves if explicit_moves else default_moves_at_level(d_entry, lv)
             ab = (d_entry.get("ab", [""])[0] if d_entry else "") or ""

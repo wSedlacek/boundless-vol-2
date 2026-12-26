@@ -17,9 +17,9 @@
         "ability": "Unburden",
         "moves": ["Hex", "Ominous Wind", "Will-O-Wisp", "Gust"],
         "training": {
-          "easy": [15, 14, 0, 0, 0, 32, 0, 32],
-          "normal": [15, 22, 0, 0, 0, 80, 0, 80],
-          "challenge": [15, 28, 0, 0, 0, 140, 0, 140]
+          "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 16, 16, 16, 20, 16, 20, 0, 0, 0, 60, 0, 56],
+          "challenge": [10, 25, 23, 23, 26, 23, 26, 0, 0, 0, 116, 0, 100]
         }
       },
       {
@@ -28,11 +28,11 @@
         "item": "Spell Tag",
         "itemKey": "spelltag",
         "ability": "Levitate",
-        "moves": ["Hex", "Psybeam", "Confuse Ray", "Pain Split"],
+        "moves": ["Hex", "Psybeam", "Confuse Ray", "Dazzling Gleam"],
         "training": {
-          "easy": [10, 14, 0, 0, 0, 32, 0, 32],
-          "normal": [10, 22, 0, 0, 0, 80, 0, 80],
-          "challenge": [10, 28, 0, 0, 0, 140, 0, 140]
+          "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 16, 16, 16, 20, 16, 20, 0, 0, 0, 60, 0, 56],
+          "challenge": [10, 25, 23, 23, 26, 23, 26, 0, 0, 0, 116, 0, 100]
         }
       },
       {
@@ -43,9 +43,9 @@
         "ability": "Magic Bounce",
         "moves": ["Shadow Sneak", "Knock Off", "Will-O-Wisp", "Recover"],
         "training": {
-          "easy": [8, 14, 32, 0, 32, 0, 0, 0],
-          "normal": [8, 22, 80, 0, 80, 0, 0, 0],
-          "challenge": [8, 28, 140, 0, 140, 0, 0, 0]
+          "easy": [0, 7, 7, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 22, 22, 16, 16, 16, 16, 72, 76, 0, 0, 0, 0],
+          "challenge": [3, 28, 28, 26, 23, 23, 23, 120, 136, 0, 0, 0, 0]
         }
       }
     ],
@@ -58,9 +58,9 @@
         "ability": "Unburden",
         "moves": ["Hex", "Ominous Wind", "Will-O-Wisp", "Tailwind"],
         "training": {
-          "easy": [15, 14, 0, 0, 0, 32, 0, 32],
-          "normal": [15, 22, 0, 0, 0, 80, 0, 80],
-          "challenge": [15, 28, 0, 0, 0, 140, 0, 140]
+          "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 16, 16, 16, 20, 16, 20, 0, 0, 0, 60, 0, 56],
+          "challenge": [10, 25, 23, 23, 26, 23, 26, 0, 0, 0, 116, 0, 100]
         }
       },
       {
@@ -71,9 +71,9 @@
         "ability": "Mummy",
         "moves": ["Will-O-Wisp", "Hex", "Night Shade", "Protect"],
         "training": {
-          "easy": [5, 14, 32, 0, 32, 0, 0, 0],
-          "normal": [5, 22, 80, 0, 80, 0, 0, 0],
-          "challenge": [5, 28, 140, 0, 140, 0, 0, 0]
+          "easy": [0, 6, 4, 4, 6, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 20, 16, 16, 20, 16, 16, 56, 0, 0, 60, 0, 0],
+          "challenge": [15, 26, 23, 23, 26, 25, 23, 100, 0, 0, 116, 0, 0]
         }
       },
       {
@@ -82,11 +82,11 @@
         "item": "Spell Tag",
         "itemKey": "spelltag",
         "ability": "Levitate",
-        "moves": ["Hex", "Psybeam", "Confuse Ray", "Pain Split"],
+        "moves": ["Hex", "Psybeam", "Confuse Ray", "Dazzling Gleam"],
         "training": {
-          "easy": [10, 14, 0, 0, 0, 32, 0, 32],
-          "normal": [10, 22, 0, 0, 0, 80, 0, 80],
-          "challenge": [10, 28, 0, 0, 0, 140, 0, 140]
+          "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 16, 16, 16, 20, 16, 20, 0, 0, 0, 60, 0, 56],
+          "challenge": [10, 25, 23, 23, 26, 23, 26, 0, 0, 0, 116, 0, 100]
         }
       },
       {
@@ -97,9 +97,9 @@
         "ability": "Magic Bounce",
         "moves": ["Shadow Sneak", "Knock Off", "Will-O-Wisp", "Recover"],
         "training": {
-          "easy": [8, 14, 32, 0, 32, 0, 0, 0],
-          "normal": [8, 22, 80, 0, 80, 0, 0, 0],
-          "challenge": [8, 28, 140, 0, 140, 0, 0, 0]
+          "easy": [0, 7, 7, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 22, 22, 16, 16, 16, 16, 72, 76, 0, 0, 0, 0],
+          "challenge": [3, 28, 28, 26, 23, 23, 23, 120, 136, 0, 0, 0, 0]
         }
       }
     ]
@@ -122,9 +122,9 @@
         "ability": "Pure Power",
         "moves": ["Force Palm", "Confusion", "Fake Out", "Detect"],
         "training": {
-          "easy": [8, 14, 32, 0, 32, 0, 0, 0],
-          "normal": [8, 22, 80, 0, 80, 0, 0, 0],
-          "challenge": [8, 28, 140, 0, 140, 0, 0, 0]
+          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [4, 16, 20, 16, 16, 16, 20, 0, 60, 0, 0, 0, 56],
+          "challenge": [4, 23, 26, 23, 25, 23, 26, 0, 116, 0, 0, 0, 100]
         }
       },
       {
@@ -135,9 +135,9 @@
         "ability": "Iron Fist",
         "moves": ["Drain Punch", "Crunch", "Work Up", "Bullet Punch"],
         "training": {
-          "easy": [3, 14, 32, 32, 0, 0, 0, 0],
-          "normal": [3, 22, 80, 80, 0, 0, 0, 0],
-          "challenge": [3, 28, 140, 140, 0, 0, 0, 0]
+          "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
+          "challenge": [3, 26, 26, 25, 23, 23, 23, 100, 116, 0, 0, 0, 0]
         }
       },
       {
@@ -148,9 +148,9 @@
         "ability": "No Guard",
         "moves": ["Cross Chop", "Rock Slide", "Knock Off", "Bulk Up"],
         "training": {
-          "easy": [3, 14, 32, 32, 0, 0, 0, 0],
-          "normal": [3, 22, 80, 80, 0, 0, 0, 0],
-          "challenge": [3, 28, 140, 140, 0, 0, 0, 0]
+          "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
+          "challenge": [3, 26, 26, 25, 23, 23, 23, 100, 116, 0, 0, 0, 0]
         }
       },
       {
@@ -159,11 +159,11 @@
         "item": "Heracronite",
         "itemKey": "heracronite",
         "ability": "Skill Link",
-        "moves": ["Brick Break", "Bug Bite", "Aerial Ace", "Bulk Up"],
+        "moves": ["Brick Break", "Bug Bite", "Rock Blast", "Bulk Up"],
         "training": {
-          "easy": [13, 14, 0, 32, 0, 0, 0, 32],
-          "normal": [13, 22, 0, 80, 0, 0, 0, 80],
-          "challenge": [13, 28, 0, 140, 0, 0, 0, 140]
+          "easy": [0, 4, 7, 4, 4, 4, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 16, 22, 16, 16, 16, 22, 0, 76, 0, 0, 0, 72],
+          "challenge": [13, 26, 28, 23, 23, 23, 28, 0, 136, 0, 0, 0, 120]
         }
       }
     ],
@@ -176,9 +176,9 @@
         "ability": "Pure Power",
         "moves": ["Force Palm", "Zen Headbutt", "Fake Out", "Detect"],
         "training": {
-          "easy": [8, 14, 32, 0, 32, 0, 0, 0],
-          "normal": [8, 22, 80, 0, 80, 0, 0, 0],
-          "challenge": [8, 28, 140, 0, 140, 0, 0, 0]
+          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 16, 20, 16, 16, 16, 20, 0, 60, 0, 0, 0, 56],
+          "challenge": [3, 25, 26, 23, 23, 23, 26, 0, 116, 0, 0, 0, 100]
         }
       },
       {
@@ -189,9 +189,9 @@
         "ability": "Dry Skin",
         "moves": ["Fake Out", "Revenge", "Venoshock", "Sucker Punch"],
         "training": {
-          "easy": [3, 14, 32, 32, 0, 0, 0, 0],
-          "normal": [3, 22, 80, 80, 0, 0, 0, 0],
-          "challenge": [3, 28, 140, 140, 0, 0, 0, 0]
+          "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [2, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
+          "challenge": [2, 26, 26, 23, 25, 23, 0, 100, 116, 0, 0, 0, 0]
         }
       },
       {
@@ -202,9 +202,9 @@
         "ability": "Iron Fist",
         "moves": ["Drain Punch", "Crunch", "Work Up", "Bullet Punch"],
         "training": {
-          "easy": [3, 14, 32, 32, 0, 0, 0, 0],
-          "normal": [3, 22, 80, 80, 0, 0, 0, 0],
-          "challenge": [3, 28, 140, 140, 0, 0, 0, 0]
+          "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
+          "challenge": [3, 26, 26, 25, 23, 23, 23, 100, 116, 0, 0, 0, 0]
         }
       },
       {
@@ -215,9 +215,9 @@
         "ability": "No Guard",
         "moves": ["Cross Chop", "Rock Slide", "Knock Off", "Bulk Up"],
         "training": {
-          "easy": [3, 14, 32, 32, 0, 0, 0, 0],
-          "normal": [3, 22, 80, 80, 0, 0, 0, 0],
-          "challenge": [3, 28, 140, 140, 0, 0, 0, 0]
+          "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 20, 20, 16, 16, 16, 16, 56, 60, 0, 0, 0, 0],
+          "challenge": [3, 26, 26, 25, 23, 23, 23, 100, 116, 0, 0, 0, 0]
         }
       },
       {
@@ -226,11 +226,11 @@
         "item": "Heracronite",
         "itemKey": "heracronite",
         "ability": "Skill Link",
-        "moves": ["Brick Break", "Pin Missile", "Aerial Ace", "Bulk Up"],
+        "moves": ["Brick Break", "Bug Bite", "Rock Blast", "Bulk Up"],
         "training": {
-          "easy": [13, 14, 0, 32, 0, 0, 0, 32],
-          "normal": [13, 22, 0, 80, 0, 0, 0, 80],
-          "challenge": [13, 28, 0, 140, 0, 0, 0, 140]
+          "easy": [0, 4, 7, 4, 4, 4, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 16, 22, 16, 16, 16, 22, 0, 76, 0, 0, 0, 72],
+          "challenge": [13, 26, 28, 23, 23, 23, 28, 0, 136, 0, 0, 0, 120]
         }
       }
     ]
@@ -253,9 +253,9 @@
         "ability": "Sturdy",
         "moves": ["Thunderbolt", "Flash Cannon", "Thunder Wave", "Tri Attack"],
         "training": {
-          "easy": [15, 18, 0, 0, 0, 60, 0, 60],
-          "normal": [15, 26, 0, 0, 0, 140, 0, 140],
-          "challenge": [15, 31, 0, 0, 0, 220, 0, 220]
+          "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 17, 17, 17, 21, 17, 21, 0, 0, 0, 76, 0, 68],
+          "challenge": [15, 27, 26, 26, 28, 26, 28, 0, 0, 0, 156, 0, 140]
         }
       },
       {
@@ -264,11 +264,11 @@
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
         "ability": "Mold Breaker",
-        "moves": ["Play Rough", "Iron Head", "Fake Out", "Knock Off"],
+        "moves": ["Play Rough", "Metal Claw", "Fake Out", "Knock Off"],
         "training": {
-          "easy": [23, 18, 60, 0, 0, 0, 60, 0],
-          "normal": [23, 26, 140, 0, 0, 0, 140, 0],
-          "challenge": [23, 31, 220, 0, 0, 0, 220, 0]
+          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 17, 21, 17, 17, 17, 21, 0, 76, 0, 0, 0, 68],
+          "challenge": [3, 27, 28, 26, 26, 26, 28, 0, 156, 0, 0, 0, 140]
         }
       },
       {
@@ -279,9 +279,9 @@
         "ability": "Levitate",
         "moves": ["Extrasensory", "Gyro Ball", "Confuse Ray", "Hypnosis"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 6, 4, 4, 6, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [17, 21, 17, 17, 21, 17, 17, 68, 0, 0, 76, 0, 0],
+          "challenge": [17, 28, 27, 26, 28, 26, 0, 140, 0, 0, 156, 0, 0]
         }
       },
       {
@@ -292,9 +292,9 @@
         "ability": "Sheer Force",
         "moves": ["Iron Tail", "Dig", "Rock Slide", "Screech"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 7, 7, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 23, 17, 17, 17, 17, 84, 96, 0, 0, 0, 0],
+          "challenge": [3, 30, 30, 29, 26, 26, 26, 160, 180, 0, 0, 0, 0]
         }
       }
     ],
@@ -307,9 +307,9 @@
         "ability": "Sturdy",
         "moves": ["Thunderbolt", "Flash Cannon", "Thunder Wave", "Tri Attack"],
         "training": {
-          "easy": [15, 18, 0, 0, 0, 60, 0, 60],
-          "normal": [15, 26, 0, 0, 0, 140, 0, 140],
-          "challenge": [15, 31, 0, 0, 0, 220, 0, 220]
+          "easy": [0, 4, 4, 4, 6, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 17, 17, 17, 21, 17, 21, 0, 0, 0, 76, 0, 68],
+          "challenge": [15, 27, 26, 26, 28, 26, 28, 0, 0, 0, 156, 0, 140]
         }
       },
       {
@@ -318,11 +318,11 @@
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
         "ability": "Mold Breaker",
-        "moves": ["Play Rough", "Iron Head", "Fake Out", "Knock Off"],
+        "moves": ["Play Rough", "Metal Claw", "Fake Out", "Knock Off"],
         "training": {
-          "easy": [23, 18, 60, 0, 0, 0, 60, 0],
-          "normal": [23, 26, 140, 0, 0, 0, 140, 0],
-          "challenge": [23, 31, 220, 0, 0, 0, 220, 0]
+          "easy": [0, 4, 6, 4, 4, 4, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 17, 21, 17, 17, 17, 21, 0, 76, 0, 0, 0, 68],
+          "challenge": [3, 27, 28, 26, 26, 26, 28, 0, 156, 0, 0, 0, 140]
         }
       },
       {
@@ -333,9 +333,9 @@
         "ability": "No Guard",
         "moves": ["Shadow Sneak", "Iron Head", "Aerial Ace", "Swords Dance"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 6, 6, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 21, 21, 17, 17, 17, 17, 68, 76, 0, 0, 0, 0],
+          "challenge": [3, 28, 28, 27, 26, 26, 26, 140, 156, 0, 0, 0, 0]
         }
       },
       {
@@ -346,9 +346,9 @@
         "ability": "Levitate",
         "moves": ["Extrasensory", "Gyro Ball", "Reflect", "Light Screen"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 6, 4, 4, 6, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [17, 21, 17, 17, 21, 17, 17, 68, 0, 0, 76, 0, 0],
+          "challenge": [17, 28, 27, 26, 28, 26, 0, 140, 0, 0, 156, 0, 0]
         }
       },
       {
@@ -359,9 +359,9 @@
         "ability": "Sheer Force",
         "moves": ["Iron Tail", "Earthquake", "Rock Slide", "Curse"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 7, 7, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 23, 17, 17, 17, 17, 84, 96, 0, 0, 0, 0],
+          "challenge": [3, 30, 30, 29, 26, 26, 26, 160, 180, 0, 0, 0, 0]
         }
       }
     ]
@@ -382,11 +382,11 @@
         "item": "Sharp Beak",
         "itemKey": "sharpbeak",
         "ability": "Mirror Armor",
-        "moves": ["Pluck", "Hone Claws", "Taunt", "Steel Wing"],
+        "moves": ["Pluck", "Hone Claws", "Taunt", "Body Press"],
         "training": {
-          "easy": [3, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [3, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [3, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 8, 6, 8, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [8, 22, 18, 22, 18, 18, 18, 92, 0, 80, 0, 0, 0],
+          "challenge": [8, 31, 29, 31, 29, 30, 29, 212, 0, 184, 0, 0, 0]
         }
       },
       {
@@ -397,9 +397,9 @@
         "ability": "Tough Claws",
         "moves": ["Aerial Ace", "Bulldoze", "U-turn", "Roost"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -410,9 +410,9 @@
         "ability": "Gale Wings",
         "moves": ["Acrobatics", "Flame Charge", "U-turn", "Roost"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -423,9 +423,9 @@
         "ability": "Intimidate",
         "moves": ["Brave Bird", "Close Combat", "Quick Attack", "Roost"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -436,9 +436,9 @@
         "ability": "No Guard",
         "moves": ["Air Slash", "Return", "Roost", "U-turn"],
         "training": {
-          "easy": [10, 18, 0, 0, 0, 60, 0, 60],
-          "normal": [10, 26, 0, 0, 0, 140, 0, 140],
-          "challenge": [10, 31, 0, 0, 0, 220, 0, 220]
+          "easy": [0, 6, 6, 6, 9, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [14, 18, 18, 18, 24, 18, 24, 0, 0, 0, 112, 0, 96],
+          "challenge": [14, 29, 30, 29, 31, 29, 31, 0, 0, 0, 236, 0, 204]
         }
       }
     ],
@@ -449,11 +449,11 @@
         "item": "Sharp Beak",
         "itemKey": "sharpbeak",
         "ability": "Mirror Armor",
-        "moves": ["Pluck", "Hone Claws", "Taunt", "Steel Wing"],
+        "moves": ["Pluck", "Hone Claws", "Taunt", "Body Press"],
         "training": {
-          "easy": [3, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [3, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [3, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 8, 6, 8, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [8, 22, 18, 22, 18, 18, 18, 92, 0, 80, 0, 0, 0],
+          "challenge": [8, 31, 29, 31, 29, 30, 29, 212, 0, 184, 0, 0, 0]
         }
       },
       {
@@ -464,9 +464,9 @@
         "ability": "Tough Claws",
         "moves": ["Aerial Ace", "Bulldoze", "U-turn", "Roost"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -477,9 +477,9 @@
         "ability": "Gale Wings",
         "moves": ["Brave Bird", "Flare Blitz", "U-turn", "Roost"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -490,9 +490,9 @@
         "ability": "Super Luck",
         "moves": ["Pluck", "Sucker Punch", "Tailwind", "FeatherDance"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -503,9 +503,9 @@
         "ability": "Intimidate",
         "moves": ["Brave Bird", "Close Combat", "Quick Attack", "Roost"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -516,9 +516,9 @@
         "ability": "No Guard",
         "moves": ["Air Slash", "Return", "Roost", "U-turn"],
         "training": {
-          "easy": [10, 18, 0, 0, 0, 60, 0, 60],
-          "normal": [10, 26, 0, 0, 0, 140, 0, 140],
-          "challenge": [10, 31, 0, 0, 0, 220, 0, 220]
+          "easy": [0, 6, 6, 6, 9, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [14, 18, 18, 18, 24, 18, 24, 0, 0, 0, 112, 0, 96],
+          "challenge": [14, 29, 30, 29, 31, 29, 31, 0, 0, 0, 236, 0, 204]
         }
       }
     ]
@@ -541,9 +541,9 @@
         "ability": "Water Bubble",
         "moves": ["Sticky Web", "Liquidation", "Bug Bite", "Mirror Coat"],
         "training": {
-          "easy": [23, 18, 60, 0, 0, 0, 60, 0],
-          "normal": [23, 26, 140, 0, 0, 0, 140, 0],
-          "challenge": [23, 31, 220, 0, 0, 0, 220, 0]
+          "easy": [0, 8, 6, 6, 6, 8, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [23, 23, 19, 19, 19, 23, 19, 108, 0, 0, 0, 92, 0],
+          "challenge": [23, 31, 31, 31, 31, 31, 31, 252, 0, 4, 0, 252, 0]
         }
       },
       {
@@ -554,9 +554,9 @@
         "ability": "Speed Boost",
         "moves": ["Bug Buzz", "Air Slash", "AncientPower", "Protect"],
         "training": {
-          "easy": [10, 18, 0, 0, 0, 60, 0, 60],
-          "normal": [10, 26, 0, 0, 0, 140, 0, 140],
-          "challenge": [10, 31, 0, 0, 0, 220, 0, 220]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 19, 19, 19, 23, 19, 23, 0, 0, 0, 108, 0, 92],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -565,11 +565,11 @@
         "item": "Black Belt",
         "itemKey": "blackbelt",
         "ability": "Guts",
-        "moves": ["Pin Missile", "Brick Break", "Aerial Ace", "Rock Tomb"],
+        "moves": ["Skitter Smack", "Brick Break", "Aerial Ace", "Rock Tomb"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -580,9 +580,9 @@
         "ability": "Tough Claws",
         "moves": ["FirstImpression", "Razor Shell", "Bug Bite", "Brick Break"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
@@ -593,9 +593,9 @@
         "ability": "Technician",
         "moves": ["Bullet Punch", "X-Scissor", "Aerial Ace", "Swords Dance"],
         "training": {
-          "easy": [3, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [3, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [3, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 9, 9, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 25, 25, 19, 19, 19, 19, 112, 124, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       }
     ],
@@ -608,9 +608,9 @@
         "ability": "Water Bubble",
         "moves": ["Sticky Web", "Liquidation", "Leech Life", "Mirror Coat"],
         "training": {
-          "easy": [23, 18, 60, 0, 0, 0, 60, 0],
-          "normal": [23, 26, 140, 0, 0, 0, 140, 0],
-          "challenge": [23, 31, 220, 0, 0, 0, 220, 0]
+          "easy": [0, 8, 6, 6, 6, 8, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [23, 23, 19, 19, 19, 23, 19, 108, 0, 0, 0, 92, 0],
+          "challenge": [23, 31, 31, 31, 31, 31, 31, 252, 0, 4, 0, 252, 0]
         }
       },
       {
@@ -621,9 +621,9 @@
         "ability": "Speed Boost",
         "moves": ["Bug Buzz", "Air Slash", "Giga Drain", "Protect"],
         "training": {
-          "easy": [10, 18, 0, 0, 0, 60, 0, 60],
-          "normal": [10, 26, 0, 0, 0, 140, 0, 140],
-          "challenge": [10, 31, 0, 0, 0, 220, 0, 220]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 19, 19, 19, 23, 19, 23, 0, 0, 0, 108, 0, 92],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -634,9 +634,9 @@
         "ability": "Sharpness",
         "moves": ["Leaf Blade", "X-Scissor", "Shadow Claw", "Swords Dance"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -645,11 +645,11 @@
         "item": "Black Belt",
         "itemKey": "blackbelt",
         "ability": "Moxie",
-        "moves": ["Pin Missile", "Brick Break", "Aerial Ace", "Rock Slide"],
+        "moves": ["Skitter Smack", "Brick Break", "Aerial Ace", "Rock Slide"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -660,9 +660,9 @@
         "ability": "Tough Claws",
         "moves": ["FirstImpression", "Liquidation", "Leech Life", "Brick Break"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
@@ -673,9 +673,9 @@
         "ability": "Technician",
         "moves": ["Bullet Punch", "X-Scissor", "Aerial Ace", "Swords Dance"],
         "training": {
-          "easy": [3, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [3, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [3, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 9, 9, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 25, 25, 19, 19, 19, 19, 112, 124, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       }
     ]
@@ -698,9 +698,9 @@
         "ability": "Armor Tail",
         "moves": ["Hyper Voice", "Psychic", "Nasty Plot", "Energy Ball"],
         "training": {
-          "easy": [15, 18, 60, 0, 0, 60, 0, 0],
-          "normal": [15, 26, 140, 0, 0, 140, 0, 0],
-          "challenge": [15, 31, 220, 0, 0, 220, 0, 0]
+          "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -711,9 +711,9 @@
         "ability": "Magic Guard",
         "moves": ["Moonblast", "Flamethrower", "Calm Mind", "Moonlight"],
         "training": {
-          "easy": [15, 18, 60, 0, 0, 60, 0, 0],
-          "normal": [15, 26, 140, 0, 0, 140, 0, 0],
-          "challenge": [15, 31, 220, 0, 0, 220, 0, 0]
+          "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -724,9 +724,9 @@
         "ability": "Fluffy",
         "moves": ["Drain Punch", "Body Slam", "Ice Punch", "Bulk Up"],
         "training": {
-          "easy": [3, 18, 60, 60, 0, 0, 0, 0],
-          "normal": [3, 26, 140, 140, 0, 0, 0, 0],
-          "challenge": [3, 31, 220, 220, 0, 0, 0, 0]
+          "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
@@ -737,9 +737,9 @@
         "ability": "Scrappy",
         "moves": ["Return", "Jump Kick", "Fake Out", "Ice Punch"],
         "training": {
-          "easy": [23, 18, 60, 0, 0, 0, 60, 0],
-          "normal": [23, 26, 140, 0, 0, 0, 140, 0],
-          "challenge": [23, 31, 220, 0, 0, 0, 220, 0]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -750,9 +750,9 @@
         "ability": "Scrappy",
         "moves": ["Body Slam", "Bulldoze", "Milk Drink", "Curse"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 19, 25, 19, 19, 19, 25, 0, 124, 0, 0, 0, 112],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       }
     ],
@@ -765,9 +765,9 @@
         "ability": "Armor Tail",
         "moves": ["Hyper Voice", "Psychic", "Nasty Plot", "Energy Ball"],
         "training": {
-          "easy": [15, 18, 60, 0, 0, 60, 0, 0],
-          "normal": [15, 26, 140, 0, 0, 140, 0, 0],
-          "challenge": [15, 31, 220, 0, 0, 220, 0, 0]
+          "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -778,9 +778,9 @@
         "ability": "Magic Guard",
         "moves": ["Moonblast", "Flamethrower", "Calm Mind", "Moonlight"],
         "training": {
-          "easy": [15, 18, 60, 0, 0, 60, 0, 0],
-          "normal": [15, 26, 140, 0, 0, 140, 0, 0],
-          "challenge": [15, 31, 220, 0, 0, 220, 0, 0]
+          "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 23, 19, 19, 23, 19, 19, 92, 0, 0, 108, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -791,9 +791,9 @@
         "ability": "Cloud Nine",
         "moves": ["Body Slam", "Knock Off", "Power Whip", "Protect"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
@@ -804,9 +804,9 @@
         "ability": "Fluffy",
         "moves": ["Drain Punch", "Double-Edge", "Ice Punch", "Bulk Up"],
         "training": {
-          "easy": [3, 18, 60, 60, 0, 0, 0, 0],
-          "normal": [3, 26, 140, 140, 0, 0, 0, 0],
-          "challenge": [3, 31, 220, 220, 0, 0, 0, 0]
+          "easy": [0, 8, 8, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 23, 19, 19, 19, 19, 92, 108, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
@@ -817,9 +817,9 @@
         "ability": "Scrappy",
         "moves": ["Return", "Jump Kick", "Fake Out", "Ice Punch"],
         "training": {
-          "easy": [23, 18, 60, 0, 0, 0, 60, 0],
-          "normal": [23, 26, 140, 0, 0, 0, 140, 0],
-          "challenge": [23, 31, 220, 0, 0, 0, 220, 0]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 19, 23, 19, 19, 19, 23, 0, 108, 0, 0, 0, 92],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -830,9 +830,9 @@
         "ability": "Scrappy",
         "moves": ["Body Slam", "Earthquake", "Milk Drink", "Stealth Rock"],
         "training": {
-          "easy": [8, 18, 60, 0, 60, 0, 0, 0],
-          "normal": [8, 26, 140, 0, 140, 0, 0, 0],
-          "challenge": [8, 31, 220, 0, 220, 0, 0, 0]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 19, 25, 19, 19, 19, 25, 0, 124, 0, 0, 0, 112],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       }
     ]
@@ -855,9 +855,9 @@
         "ability": "Snow Warning",
         "moves": ["Blizzard", "Giga Drain", "Ice Shard", "Aurora Veil"],
         "training": {
-          "easy": [3, 22, 90, 90, 0, 0, 0, 0],
-          "normal": [3, 30, 210, 210, 0, 0, 0, 0],
-          "challenge": [3, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -868,9 +868,9 @@
         "ability": "Slush Rush",
         "moves": ["Ice Spinner", "Liquidation", "Earthquake", "Ice Shard"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -881,9 +881,9 @@
         "ability": "Ice Scales",
         "moves": ["Quiver Dance", "Ice Beam", "Bug Buzz", "Giga Drain"],
         "training": {
-          "easy": [15, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [15, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [15, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -894,9 +894,9 @@
         "ability": "Cursed Body",
         "moves": ["Shadow Ball", "Blizzard", "Will-O-Wisp", "Destiny Bond"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -907,9 +907,9 @@
         "ability": "Technician",
         "moves": ["Icicle Crash", "Night Slash", "Ice Shard", "Brick Break"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -920,9 +920,9 @@
         "ability": "Thick Fat",
         "moves": ["Icicle Crash", "Earthquake", "Ice Shard", "Stone Edge"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 26, 20, 20, 20, 26, 0, 140, 0, 0, 0, 120],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       }
     ],
@@ -935,9 +935,9 @@
         "ability": "Snow Warning",
         "moves": ["Blizzard", "Giga Drain", "Ice Shard", "Aurora Veil"],
         "training": {
-          "easy": [3, 22, 90, 90, 0, 0, 0, 0],
-          "normal": [3, 30, 210, 210, 0, 0, 0, 0],
-          "challenge": [3, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 8, 6, 6, 8, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -948,9 +948,9 @@
         "ability": "Slush Rush",
         "moves": ["Icicle Crash", "Liquidation", "Earthquake", "Ice Shard"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -961,9 +961,9 @@
         "ability": "Ice Scales",
         "moves": ["Quiver Dance", "Blizzard", "Bug Buzz", "Giga Drain"],
         "training": {
-          "easy": [15, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [15, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [15, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -974,9 +974,9 @@
         "ability": "Cursed Body",
         "moves": ["Shadow Ball", "Blizzard", "Will-O-Wisp", "Destiny Bond"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -987,9 +987,9 @@
         "ability": "Technician",
         "moves": ["Icicle Crash", "Knock Off", "Ice Shard", "Low Kick"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1000,9 +1000,9 @@
         "ability": "Thick Fat",
         "moves": ["Icicle Crash", "Earthquake", "Ice Shard", "Stone Edge"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 26, 20, 20, 20, 26, 0, 140, 0, 0, 0, 120],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       }
     ]
@@ -1025,9 +1025,9 @@
         "ability": "Mold Breaker",
         "moves": ["Waterfall", "Crunch", "Ice Fang", "Dragon Dance"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1038,9 +1038,9 @@
         "ability": "Levitate",
         "moves": ["Earthquake", "Dragon Claw", "U-turn", "Rock Slide"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1051,9 +1051,9 @@
         "ability": "Stamina",
         "moves": ["Flash Cannon", "Dragon Pulse", "Body Press", "Thunderbolt"],
         "training": {
-          "easy": [5, 22, 90, 0, 90, 0, 0, 0],
-          "normal": [5, 30, 210, 0, 210, 0, 0, 0],
-          "challenge": [5, 31, 252, 0, 252, 0, 4, 0]
+          "easy": [0, 9, 7, 9, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [5, 24, 20, 24, 20, 20, 20, 104, 0, 120, 0, 0, 0],
+          "challenge": [5, 31, 31, 31, 31, 31, 31, 252, 0, 252, 0, 4, 0]
         }
       },
       {
@@ -1064,9 +1064,9 @@
         "ability": "Infiltrator",
         "moves": ["Hurricane", "Dragon Pulse", "Flamethrower", "U-turn"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -1077,9 +1077,9 @@
         "ability": "Mold Breaker",
         "moves": ["Dragon Claw", "Earthquake", "Poison Jab", "Dragon Dance"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1090,9 +1090,9 @@
         "ability": "Sniper",
         "moves": ["Hydro Pump", "Dragon Pulse", "Ice Beam", "Focus Energy"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 23, 20, 20, 26, 20, 26, 0, 0, 0, 140, 0, 120],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       }
     ],
@@ -1105,9 +1105,9 @@
         "ability": "Mold Breaker",
         "moves": ["Waterfall", "Crunch", "Ice Fang", "Dragon Dance"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1118,9 +1118,9 @@
         "ability": "Levitate",
         "moves": ["Earthquake", "Dragon Claw", "U-turn", "Stone Edge"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1131,9 +1131,9 @@
         "ability": "Stamina",
         "moves": ["Flash Cannon", "Draco Meteor", "Body Press", "Thunderbolt"],
         "training": {
-          "easy": [5, 22, 90, 0, 90, 0, 0, 0],
-          "normal": [5, 30, 210, 0, 210, 0, 0, 0],
-          "challenge": [5, 31, 252, 0, 252, 0, 4, 0]
+          "easy": [0, 9, 7, 9, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [5, 24, 20, 24, 20, 20, 20, 104, 0, 120, 0, 0, 0],
+          "challenge": [5, 31, 31, 31, 31, 31, 31, 252, 0, 252, 0, 4, 0]
         }
       },
       {
@@ -1144,9 +1144,9 @@
         "ability": "Infiltrator",
         "moves": ["Hurricane", "Dragon Pulse", "Flamethrower", "U-turn"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -1157,9 +1157,9 @@
         "ability": "Mold Breaker",
         "moves": ["Dragon Claw", "Earthquake", "Poison Jab", "Dragon Dance"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1170,9 +1170,9 @@
         "ability": "Sniper",
         "moves": ["Hydro Pump", "Draco Meteor", "Ice Beam", "Focus Energy"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 10, 7, 10, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 23, 20, 20, 26, 20, 26, 0, 0, 0, 140, 0, 120],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       }
     ]
@@ -1195,9 +1195,9 @@
         "ability": "Technician",
         "moves": ["Ice Shard", "Bite", "Quick Attack", "Taunt"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -1208,9 +1208,9 @@
         "ability": "Infiltrator",
         "moves": ["Wing Attack", "Poison Fang", "Bite", "Confuse Ray"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -1221,9 +1221,9 @@
         "ability": "Magic Guard",
         "moves": ["Psybeam", "Shock Wave", "Recover", "Reflect"],
         "training": {
-          "easy": [10, 18, 0, 0, 0, 60, 0, 60],
-          "normal": [10, 26, 0, 0, 0, 140, 0, 140],
-          "challenge": [10, 31, 0, 0, 0, 220, 0, 220]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 92, 0, 80],
+          "challenge": [10, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         }
       },
       {
@@ -1232,11 +1232,11 @@
         "item": "Feraligite",
         "itemKey": "feraligite",
         "ability": "Dragonize",
-        "moves": ["Waterfall", "Ice Fang", "Crunch", "Agility"],
+        "moves": ["Waterfall", "Body Slam", "Crunch", "Agility"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 24, 18, 18, 18, 24, 0, 112, 0, 0, 0, 96],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 236, 0, 0, 0, 204]
         }
       }
     ],
@@ -1249,9 +1249,9 @@
         "ability": "Technician",
         "moves": ["Ice Shard", "Bite", "Low Kick", "Taunt"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -1262,9 +1262,9 @@
         "ability": "Infiltrator",
         "moves": ["Air Cutter", "Poison Fang", "U-turn", "Confuse Ray"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 8, 6, 6, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [11, 18, 22, 18, 18, 18, 22, 0, 92, 0, 0, 0, 80],
+          "challenge": [11, 29, 31, 29, 30, 29, 31, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -1275,9 +1275,9 @@
         "ability": "Magic Guard",
         "moves": ["Psychic", "Shock Wave", "Recover", "Reflect"],
         "training": {
-          "easy": [10, 18, 0, 0, 0, 60, 0, 60],
-          "normal": [10, 26, 0, 0, 0, 140, 0, 140],
-          "challenge": [10, 31, 0, 0, 0, 220, 0, 220]
+          "easy": [0, 6, 6, 6, 8, 6, 8, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 18, 18, 18, 22, 18, 22, 0, 0, 0, 92, 0, 80],
+          "challenge": [10, 30, 29, 29, 31, 29, 31, 0, 0, 0, 212, 0, 184]
         }
       },
       {
@@ -1286,11 +1286,11 @@
         "item": "Feraligite",
         "itemKey": "feraligite",
         "ability": "Dragonize",
-        "moves": ["Waterfall", "Ice Fang", "Crunch", "Dragon Dance"],
+        "moves": ["Waterfall", "Body Slam", "Crunch", "Dragon Dance"],
         "training": {
-          "easy": [13, 18, 0, 60, 0, 0, 0, 60],
-          "normal": [13, 26, 0, 140, 0, 0, 0, 140],
-          "challenge": [13, 31, 0, 220, 0, 0, 0, 220]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 24, 18, 18, 18, 24, 0, 112, 0, 0, 0, 96],
+          "challenge": [13, 30, 31, 29, 29, 29, 31, 0, 236, 0, 0, 0, 204]
         }
       }
     ]
@@ -1313,9 +1313,9 @@
         "ability": "Technician",
         "moves": ["Icicle Crash", "Knock Off", "Ice Shard", "Low Kick"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1326,9 +1326,9 @@
         "ability": "Infiltrator",
         "moves": ["Brave Bird", "Cross Poison", "U-turn", "Roost"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1339,9 +1339,9 @@
         "ability": "Magic Guard",
         "moves": ["Psychic", "Focus Blast", "Shadow Ball", "Energy Ball"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -1352,9 +1352,9 @@
         "ability": "Magnet Pull",
         "moves": ["Thunderbolt", "Flash Cannon", "Volt Switch", "Tri Attack"],
         "training": {
-          "easy": [15, 22, 90, 0, 0, 90, 0, 0],
-          "normal": [15, 30, 210, 0, 0, 210, 0, 0],
-          "challenge": [15, 31, 252, 0, 0, 252, 4, 0]
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -1363,11 +1363,11 @@
         "item": "Feraligite",
         "itemKey": "feraligite",
         "ability": "Dragonize",
-        "moves": ["Liquidation", "Ice Punch", "Crunch", "Dragon Dance"],
+        "moves": ["Liquidation", "Double-Edge", "Crunch", "Dragon Dance"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 10, 7, 7, 7, 10, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 23, 26, 20, 20, 20, 26, 0, 140, 0, 0, 0, 120],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       }
     ],
@@ -1380,9 +1380,9 @@
         "ability": "Technician",
         "moves": ["Icicle Crash", "Knock Off", "Ice Shard", "Low Kick"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1393,9 +1393,9 @@
         "ability": "Infiltrator",
         "moves": ["Brave Bird", "Cross Poison", "U-turn", "Roost"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1406,9 +1406,9 @@
         "ability": "Magic Guard",
         "moves": ["Psychic", "Focus Blast", "Shadow Ball", "Energy Ball"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -1419,9 +1419,9 @@
         "ability": "Magnet Pull",
         "moves": ["Thunderbolt", "Flash Cannon", "Volt Switch", "Tri Attack"],
         "training": {
-          "easy": [15, 22, 90, 0, 0, 90, 0, 0],
-          "normal": [15, 30, 210, 0, 0, 210, 0, 0],
-          "challenge": [15, 31, 252, 0, 0, 252, 4, 0]
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 25, 21, 21, 25, 21, 21, 112, 0, 0, 128, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -1430,11 +1430,11 @@
         "item": "Feraligite",
         "itemKey": "feraligite",
         "ability": "Dragonize",
-        "moves": ["Liquidation", "Ice Punch", "Crunch", "Dragon Dance"],
+        "moves": ["Liquidation", "Double-Edge", "Crunch", "Dragon Dance"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 10, 7, 7, 7, 10, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 24, 27, 21, 21, 21, 27, 0, 148, 0, 0, 0, 128],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       }
     ]
@@ -1451,14 +1451,14 @@
       {
         "species": "Crobat",
         "level": 50,
-        "item": "Black Sludge",
-        "itemKey": "blacksludge",
+        "item": "Sharp Beak",
+        "itemKey": "sharpbeak",
         "ability": "Infiltrator",
         "moves": ["Brave Bird", "Cross Poison", "U-turn", "Roost"],
         "training": {
-          "easy": [13, 16, 0, 40, 0, 0, 0, 40],
-          "normal": [13, 24, 0, 110, 0, 0, 0, 110],
-          "challenge": [13, 31, 0, 200, 0, 0, 0, 200]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 16, 21, 16, 16, 16, 21, 0, 96, 0, 0, 0, 84],
+          "challenge": [13, 28, 30, 25, 25, 25, 30, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -1469,9 +1469,9 @@
         "ability": "Intimidate",
         "moves": ["Gunk Shot", "Crunch", "Earthquake", "Glare"],
         "training": {
-          "easy": [13, 16, 0, 40, 0, 0, 0, 40],
-          "normal": [13, 24, 0, 110, 0, 0, 0, 110],
-          "challenge": [13, 31, 0, 200, 0, 0, 0, 200]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 16, 21, 16, 16, 16, 21, 0, 96, 0, 0, 0, 84],
+          "challenge": [13, 28, 30, 25, 25, 25, 30, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -1482,9 +1482,9 @@
         "ability": "Flash Fire",
         "moves": ["Flamethrower", "Dark Pulse", "Nasty Plot", "Sucker Punch"],
         "training": {
-          "easy": [10, 16, 0, 0, 0, 40, 0, 40],
-          "normal": [10, 24, 0, 0, 0, 110, 0, 110],
-          "challenge": [10, 31, 0, 0, 0, 200, 0, 200]
+          "easy": [0, 6, 6, 6, 9, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 16, 16, 16, 21, 16, 21, 0, 0, 0, 96, 0, 84],
+          "challenge": [10, 28, 25, 25, 30, 25, 30, 0, 0, 0, 212, 0, 184]
         }
       }
     ]
@@ -1506,9 +1506,9 @@
         "ability": "Levitate",
         "moves": ["Sludge Bomb", "Flamethrower", "Will-O-Wisp", "Pain Split"],
         "training": {
-          "easy": [5, 16, 40, 0, 40, 0, 0, 0],
-          "normal": [5, 24, 110, 0, 110, 0, 0, 0],
-          "challenge": [5, 31, 200, 0, 200, 0, 0, 0]
+          "easy": [0, 9, 6, 6, 9, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 21, 16, 16, 21, 16, 16, 84, 0, 0, 96, 0, 0],
+          "challenge": [15, 30, 25, 25, 30, 28, 25, 184, 0, 0, 212, 0, 0]
         }
       },
       {
@@ -1519,9 +1519,9 @@
         "ability": "Aftermath",
         "moves": ["Night Slash", "Poison Jab", "Sucker Punch", "Flamethrower"],
         "training": {
-          "easy": [13, 16, 0, 40, 0, 0, 0, 40],
-          "normal": [13, 24, 0, 110, 0, 0, 0, 110],
-          "challenge": [13, 31, 0, 200, 0, 0, 0, 200]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [14, 16, 21, 16, 16, 16, 21, 0, 96, 0, 0, 0, 84],
+          "challenge": [14, 25, 30, 25, 28, 25, 30, 0, 212, 0, 0, 0, 184]
         }
       },
       {
@@ -1532,9 +1532,9 @@
         "ability": "Moxie",
         "moves": ["Brave Bird", "Sucker Punch", "Night Slash", "Roost"],
         "training": {
-          "easy": [3, 16, 0, 40, 0, 0, 0, 40],
-          "normal": [3, 24, 0, 110, 0, 0, 0, 110],
-          "challenge": [3, 31, 0, 200, 0, 0, 0, 200]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 16, 21, 16, 16, 16, 21, 0, 96, 0, 0, 0, 84],
+          "challenge": [3, 28, 30, 25, 25, 25, 30, 0, 212, 0, 0, 0, 184]
         }
       }
     ]
@@ -1554,11 +1554,11 @@
         "item": "Scope Lens",
         "itemKey": "scopelens",
         "ability": "Sniper",
-        "moves": ["Cross Poison", "Night Slash", "Earthquake", "Ice Fang"],
+        "moves": ["Poison Jab", "Night Slash", "Earthquake", "Ice Fang"],
         "training": {
-          "easy": [8, 16, 40, 0, 40, 0, 0, 0],
-          "normal": [8, 24, 110, 0, 110, 0, 0, 0],
-          "challenge": [8, 31, 200, 0, 200, 0, 0, 0]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 23, 18, 18, 18, 23, 0, 116, 0, 0, 0, 100],
+          "challenge": [13, 30, 31, 28, 28, 28, 31, 0, 248, 0, 0, 0, 212]
         }
       },
       {
@@ -1569,9 +1569,9 @@
         "ability": "Intimidate",
         "moves": ["Drain Punch", "Crunch", "Ice Punch", "Bulk Up"],
         "training": {
-          "easy": [8, 16, 40, 0, 40, 0, 0, 0],
-          "normal": [8, 24, 110, 0, 110, 0, 0, 0],
-          "challenge": [8, 31, 200, 0, 200, 0, 0, 0]
+          "easy": [0, 9, 9, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 23, 18, 18, 18, 18, 100, 116, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 30, 28, 28, 28, 212, 248, 0, 0, 0, 0]
         }
       },
       {
@@ -1582,9 +1582,9 @@
         "ability": "Dry Skin",
         "moves": ["Drain Punch", "Gunk Shot", "Sucker Punch", "Swords Dance"],
         "training": {
-          "easy": [13, 16, 0, 40, 0, 0, 0, 40],
-          "normal": [13, 24, 0, 110, 0, 0, 0, 110],
-          "challenge": [13, 31, 0, 200, 0, 0, 0, 200]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 23, 18, 18, 18, 23, 0, 116, 0, 0, 0, 100],
+          "challenge": [13, 30, 31, 28, 28, 28, 31, 0, 248, 0, 0, 0, 212]
         }
       }
     ]
@@ -1607,9 +1607,9 @@
         "ability": "Levitate",
         "moves": ["Sludge Bomb", "Flamethrower", "Will-O-Wisp", "Toxic Spikes"],
         "training": {
-          "easy": [5, 22, 90, 0, 90, 0, 0, 0],
-          "normal": [5, 30, 210, 0, 210, 0, 0, 0],
-          "challenge": [5, 31, 252, 0, 252, 0, 4, 0]
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -1620,9 +1620,9 @@
         "ability": "Solar Power",
         "moves": ["Flamethrower", "Dark Pulse", "Sludge Bomb", "Nasty Plot"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -1633,9 +1633,9 @@
         "ability": "Intimidate",
         "moves": ["Barb Barrage", "Crunch", "Liquidation", "Swords Dance"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1646,9 +1646,9 @@
         "ability": "Moxie",
         "moves": ["Brave Bird", "Sucker Punch", "Superpower", "Heat Wave"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [4, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [4, 31, 31, 31, 31, 31, 31, 0, 252, 0, 4, 0, 252]
         }
       },
       {
@@ -1659,9 +1659,9 @@
         "ability": "Infiltrator",
         "moves": ["Brave Bird", "Cross Poison", "U-turn", "Roost"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 10, 7, 7, 7, 10, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 23, 26, 20, 20, 20, 26, 0, 140, 0, 0, 0, 120],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       }
     ],
@@ -1674,9 +1674,9 @@
         "ability": "Levitate",
         "moves": ["Sludge Bomb", "Flamethrower", "Will-O-Wisp", "Toxic Spikes"],
         "training": {
-          "easy": [5, 22, 90, 0, 90, 0, 0, 0],
-          "normal": [5, 30, 210, 0, 210, 0, 0, 0],
-          "challenge": [5, 31, 252, 0, 252, 0, 4, 0]
+          "easy": [0, 9, 7, 7, 9, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 24, 20, 20, 24, 20, 20, 104, 0, 0, 120, 0, 0],
+          "challenge": [15, 31, 31, 31, 31, 31, 31, 252, 0, 0, 252, 4, 0]
         }
       },
       {
@@ -1687,9 +1687,9 @@
         "ability": "Solar Power",
         "moves": ["Flamethrower", "Dark Pulse", "Sludge Bomb", "Nasty Plot"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 20, 20, 20, 24, 20, 24, 0, 0, 0, 120, 0, 104],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -1700,9 +1700,9 @@
         "ability": "Intimidate",
         "moves": ["Barb Barrage", "Crunch", "Liquidation", "Swords Dance"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1713,9 +1713,9 @@
         "ability": "Moxie",
         "moves": ["Brave Bird", "Sucker Punch", "Superpower", "Heat Wave"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [4, 20, 24, 20, 20, 20, 24, 0, 120, 0, 0, 0, 104],
+          "challenge": [4, 31, 31, 31, 31, 31, 31, 0, 252, 0, 4, 0, 252]
         }
       },
       {
@@ -1726,9 +1726,9 @@
         "ability": "Infiltrator",
         "moves": ["Brave Bird", "Cross Poison", "U-turn", "Roost"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 10, 7, 7, 7, 10, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 23, 26, 20, 20, 20, 26, 0, 140, 0, 0, 0, 120],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       }
     ]
@@ -1750,9 +1750,9 @@
         "ability": "Aftermath",
         "moves": ["Poison Jab", "Sucker Punch", "Crunch", "Flamethrower"],
         "training": {
-          "easy": [13, 16, 0, 40, 0, 0, 0, 40],
-          "normal": [13, 24, 0, 110, 0, 0, 0, 110],
-          "challenge": [13, 31, 0, 200, 0, 0, 0, 200]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [14, 18, 23, 18, 18, 18, 23, 0, 116, 0, 0, 0, 100],
+          "challenge": [14, 28, 31, 28, 30, 28, 31, 0, 248, 0, 0, 0, 212]
         }
       },
       {
@@ -1763,9 +1763,9 @@
         "ability": "Flash Fire",
         "moves": ["Flamethrower", "Dark Pulse", "Will-O-Wisp", "Sucker Punch"],
         "training": {
-          "easy": [10, 16, 0, 0, 0, 40, 0, 40],
-          "normal": [10, 24, 0, 0, 0, 110, 0, 110],
-          "challenge": [10, 31, 0, 0, 0, 200, 0, 200]
+          "easy": [0, 6, 6, 6, 9, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 18, 18, 18, 23, 18, 23, 0, 0, 0, 116, 0, 100],
+          "challenge": [10, 30, 28, 28, 31, 28, 31, 0, 0, 0, 248, 0, 212]
         }
       },
       {
@@ -1776,9 +1776,9 @@
         "ability": "Moxie",
         "moves": ["Brave Bird", "Night Slash", "Sucker Punch", "Superpower"],
         "training": {
-          "easy": [3, 16, 0, 40, 0, 0, 0, 40],
-          "normal": [3, 24, 0, 110, 0, 0, 0, 110],
-          "challenge": [3, 31, 0, 200, 0, 0, 0, 200]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 18, 23, 18, 18, 18, 23, 0, 116, 0, 0, 0, 100],
+          "challenge": [3, 30, 31, 28, 28, 28, 31, 0, 248, 0, 0, 0, 212]
         }
       }
     ]
@@ -1795,14 +1795,14 @@
       {
         "species": "Weezing",
         "level": 57,
-        "item": "Black Sludge",
-        "itemKey": "blacksludge",
+        "item": "Leftovers",
+        "itemKey": "leftovers",
         "ability": "Levitate",
         "moves": ["Sludge Bomb", "Thunderbolt", "Flamethrower", "Will-O-Wisp"],
         "training": {
-          "easy": [5, 16, 40, 0, 40, 0, 0, 0],
-          "normal": [5, 24, 110, 0, 110, 0, 0, 0],
-          "challenge": [5, 31, 200, 0, 200, 0, 0, 0]
+          "easy": [0, 9, 6, 6, 9, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [15, 23, 18, 18, 23, 18, 18, 100, 0, 0, 116, 0, 0],
+          "challenge": [15, 31, 28, 28, 31, 30, 28, 212, 0, 0, 248, 0, 0]
         }
       },
       {
@@ -1811,11 +1811,11 @@
         "item": "Sitrus Berry",
         "itemKey": "sitrusberry",
         "ability": "Battle Armor",
-        "moves": ["Cross Poison", "Crunch", "Earthquake", "Knock Off"],
+        "moves": ["Poison Jab", "Crunch", "Earthquake", "Knock Off"],
         "training": {
-          "easy": [8, 16, 40, 0, 40, 0, 0, 0],
-          "normal": [8, 24, 110, 0, 110, 0, 0, 0],
-          "challenge": [8, 31, 200, 0, 200, 0, 0, 0]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 23, 18, 18, 18, 23, 0, 116, 0, 0, 0, 100],
+          "challenge": [13, 30, 31, 28, 28, 28, 31, 0, 248, 0, 0, 0, 212]
         }
       },
       {
@@ -1826,9 +1826,9 @@
         "ability": "Poison Touch",
         "moves": ["Gunk Shot", "Shadow Sneak", "Drain Punch", "Ice Punch"],
         "training": {
-          "easy": [3, 16, 40, 40, 0, 0, 0, 0],
-          "normal": [3, 24, 110, 110, 0, 0, 0, 0],
-          "challenge": [3, 31, 200, 200, 0, 0, 0, 0]
+          "easy": [0, 9, 9, 6, 6, 6, 6, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 23, 23, 18, 18, 18, 18, 100, 116, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 30, 28, 28, 28, 212, 248, 0, 0, 0, 0]
         }
       }
     ]
@@ -1851,9 +1851,9 @@
         "ability": "Guts",
         "moves": ["Headlong Rush", "Facade", "Drain Punch", "Protect"],
         "training": {
-          "easy": [3, 22, 90, 90, 0, 0, 0, 0],
-          "normal": [3, 30, 210, 210, 0, 0, 0, 0],
-          "challenge": [3, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
@@ -1864,9 +1864,9 @@
         "ability": "Moxie",
         "moves": ["Brave Bird", "Sucker Punch", "Superpower", "Roost"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1877,9 +1877,9 @@
         "ability": "Defiant",
         "moves": ["Kowtow Cleave", "Sucker Punch", "Iron Head", "Swords Dance"],
         "training": {
-          "easy": [3, 22, 90, 90, 0, 0, 0, 0],
-          "normal": [3, 30, 210, 210, 0, 0, 0, 0],
-          "challenge": [3, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
@@ -1890,9 +1890,9 @@
         "ability": "Sheer Force",
         "moves": ["Earth Power", "Sludge Wave", "Flamethrower", "Thunderbolt"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -1903,9 +1903,9 @@
         "ability": "Parental Bond",
         "moves": ["Fake Out", "Return", "Drain Punch", "Crunch"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1916,9 +1916,9 @@
         "ability": "Solid Rock",
         "moves": ["Earthquake", "Stone Edge", "Megahorn", "Ice Punch"],
         "training": {
-          "easy": [3, 22, 90, 90, 0, 0, 0, 0],
-          "normal": [3, 30, 210, 210, 0, 0, 0, 0],
-          "challenge": [3, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 10, 10, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 27, 27, 24, 21, 21, 21, 128, 148, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       }
     ],
@@ -1931,9 +1931,9 @@
         "ability": "Guts",
         "moves": ["Headlong Rush", "Facade", "Drain Punch", "Crunch"],
         "training": {
-          "easy": [3, 22, 90, 90, 0, 0, 0, 0],
-          "normal": [3, 30, 210, 210, 0, 0, 0, 0],
-          "challenge": [3, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
@@ -1944,9 +1944,9 @@
         "ability": "Moxie",
         "moves": ["Brave Bird", "Sucker Punch", "Superpower", "Roost"],
         "training": {
-          "easy": [3, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [3, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [3, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1957,9 +1957,9 @@
         "ability": "Defiant",
         "moves": ["Kowtow Cleave", "Sucker Punch", "Iron Head", "Swords Dance"],
         "training": {
-          "easy": [3, 22, 90, 90, 0, 0, 0, 0],
-          "normal": [3, 30, 210, 210, 0, 0, 0, 0],
-          "challenge": [3, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 9, 9, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 25, 25, 21, 21, 21, 21, 112, 128, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       },
       {
@@ -1970,9 +1970,9 @@
         "ability": "Sheer Force",
         "moves": ["Earth Power", "Sludge Wave", "Flamethrower", "Thunderbolt"],
         "training": {
-          "easy": [10, 22, 0, 0, 0, 90, 0, 90],
-          "normal": [10, 30, 0, 0, 0, 210, 0, 210],
-          "challenge": [10, 31, 4, 0, 0, 252, 0, 252]
+          "easy": [0, 7, 7, 7, 9, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 21, 21, 21, 25, 21, 25, 0, 0, 0, 128, 0, 112],
+          "challenge": [10, 31, 31, 31, 31, 31, 31, 4, 0, 0, 252, 0, 252]
         }
       },
       {
@@ -1983,9 +1983,9 @@
         "ability": "Parental Bond",
         "moves": ["Fake Out", "Return", "Drain Punch", "Crunch"],
         "training": {
-          "easy": [13, 22, 0, 90, 0, 0, 0, 90],
-          "normal": [13, 30, 0, 210, 0, 0, 0, 210],
-          "challenge": [13, 31, 4, 252, 0, 0, 0, 252]
+          "easy": [0, 7, 9, 7, 7, 7, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 21, 25, 21, 21, 21, 25, 0, 128, 0, 0, 0, 112],
+          "challenge": [13, 31, 31, 31, 31, 31, 31, 4, 252, 0, 0, 0, 252]
         }
       },
       {
@@ -1996,9 +1996,9 @@
         "ability": "Solid Rock",
         "moves": ["Earthquake", "Stone Edge", "Megahorn", "Ice Punch"],
         "training": {
-          "easy": [3, 22, 90, 90, 0, 0, 0, 0],
-          "normal": [3, 30, 210, 210, 0, 0, 0, 0],
-          "challenge": [3, 31, 252, 252, 4, 0, 0, 0]
+          "easy": [0, 10, 10, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 27, 27, 24, 21, 21, 21, 128, 148, 0, 0, 0, 0],
+          "challenge": [3, 31, 31, 31, 31, 31, 31, 252, 252, 4, 0, 0, 0]
         }
       }
     ]
@@ -2018,24 +2018,24 @@
         "item": "Oran Berry",
         "itemKey": "oranberry",
         "ability": "Unburden",
-        "moves": ["Scratch", "Pursuit", "Sand-Attack", "Fury Swipes"],
+        "moves": ["Scratch", "Covet", "Sand-Attack", "Fury Swipes"],
         "training": {
-          "easy": [3, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 14, 0, 20, 0, 0, 0, 20],
-          "challenge": [3, 20, 0, 50, 0, 0, 0, 50]
+          "easy": [0, 2, 4, 2, 2, 2, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 8, 13, 8, 8, 8, 13, 0, 16, 0, 0, 0, 16],
+          "challenge": [13, 16, 21, 16, 16, 16, 21, 0, 72, 0, 0, 0, 64]
         }
       },
       {
         "species": "Sandile",
         "level": 9,
-        "item": "Oran Berry",
-        "itemKey": "oranberry",
+        "item": "Soft Sand",
+        "itemKey": "softsand",
         "ability": "Intimidate",
         "moves": ["Bite", "Sand Tomb", "Leer", "Rage"],
         "training": {
-          "easy": [3, 8, 0, 0, 0, 0, 0, 0],
-          "normal": [3, 14, 0, 20, 0, 0, 0, 20],
-          "challenge": [3, 20, 0, 50, 0, 0, 0, 50]
+          "easy": [0, 2, 4, 2, 2, 2, 4, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 8, 13, 8, 8, 8, 13, 0, 16, 0, 0, 0, 16],
+          "challenge": [3, 16, 21, 16, 16, 16, 21, 0, 72, 0, 0, 0, 64]
         }
       }
     ]
@@ -2057,9 +2057,9 @@
         "ability": "Prankster",
         "moves": ["Night Slash", "Fake Out", "U-turn", "Thunder Wave"],
         "training": {
-          "easy": [13, 12, 0, 20, 0, 0, 0, 20],
-          "normal": [13, 18, 0, 60, 0, 0, 0, 60],
-          "challenge": [13, 26, 0, 120, 0, 0, 0, 120]
+          "easy": [0, 4, 7, 4, 4, 4, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 14, 19, 14, 14, 14, 19, 0, 72, 0, 0, 0, 64],
+          "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 168, 0, 0, 0, 144]
         }
       },
       {
@@ -2070,9 +2070,9 @@
         "ability": "Aftermath",
         "moves": ["Sludge Bomb", "Body Slam", "Toxic Spikes", "Drain Punch"],
         "training": {
-          "easy": [3, 12, 0, 20, 0, 0, 0, 20],
-          "normal": [3, 18, 0, 60, 0, 0, 0, 60],
-          "challenge": [3, 26, 0, 120, 0, 0, 0, 120]
+          "easy": [0, 4, 7, 4, 4, 4, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [4, 14, 19, 14, 14, 14, 19, 0, 72, 0, 0, 0, 64],
+          "challenge": [4, 22, 27, 22, 25, 22, 27, 0, 168, 0, 0, 0, 144]
         }
       },
       {
@@ -2083,9 +2083,9 @@
         "ability": "Intimidate",
         "moves": ["Earthquake", "Crunch", "Rock Slide", "Brick Break"],
         "training": {
-          "easy": [13, 12, 0, 20, 0, 0, 0, 20],
-          "normal": [13, 18, 0, 60, 0, 0, 0, 60],
-          "challenge": [13, 26, 0, 120, 0, 0, 0, 120]
+          "easy": [0, 4, 7, 4, 4, 4, 7, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 14, 19, 14, 14, 14, 19, 0, 72, 0, 0, 0, 64],
+          "challenge": [13, 25, 27, 22, 22, 22, 27, 0, 168, 0, 0, 0, 144]
         }
       }
     ]
@@ -2107,9 +2107,9 @@
         "ability": "Levitate",
         "moves": ["Freeze-Dry", "Flash Cannon", "Recover", "Reflect"],
         "training": {
-          "easy": [20, 16, 40, 0, 0, 0, 40, 0],
-          "normal": [20, 24, 110, 0, 0, 0, 110, 0],
-          "challenge": [20, 31, 200, 0, 0, 0, 200, 0]
+          "easy": [0, 6, 6, 6, 9, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [10, 18, 18, 18, 23, 18, 23, 0, 0, 0, 116, 0, 100],
+          "challenge": [10, 30, 28, 28, 31, 28, 31, 0, 0, 0, 248, 0, 212]
         }
       },
       {
@@ -2120,9 +2120,9 @@
         "ability": "Technician",
         "moves": ["Icicle Crash", "Night Slash", "Low Kick", "Ice Shard"],
         "training": {
-          "easy": [13, 16, 0, 40, 0, 0, 0, 40],
-          "normal": [13, 24, 0, 110, 0, 0, 0, 110],
-          "challenge": [13, 31, 0, 200, 0, 0, 0, 200]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [13, 18, 23, 18, 18, 18, 23, 0, 116, 0, 0, 0, 100],
+          "challenge": [13, 30, 31, 28, 28, 28, 31, 0, 248, 0, 0, 0, 212]
         }
       },
       {
@@ -2133,9 +2133,9 @@
         "ability": "Defiant",
         "moves": ["Sucker Punch", "Iron Head", "Brick Break", "Swords Dance"],
         "training": {
-          "easy": [3, 16, 0, 40, 0, 0, 0, 40],
-          "normal": [3, 24, 0, 110, 0, 0, 0, 110],
-          "challenge": [3, 31, 0, 200, 0, 0, 0, 200]
+          "easy": [0, 6, 9, 6, 6, 6, 9, 0, 0, 0, 0, 0, 0],
+          "normal": [3, 18, 23, 18, 18, 18, 23, 0, 116, 0, 0, 0, 100],
+          "challenge": [3, 30, 31, 28, 28, 28, 31, 0, 248, 0, 0, 0, 212]
         }
       }
     ]

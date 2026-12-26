@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from PIL import Image, ImageCms
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'tools/port'))
 from run_azahar_test import normalize_capture
 
 

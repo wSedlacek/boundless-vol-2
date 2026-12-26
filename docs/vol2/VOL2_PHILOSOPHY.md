@@ -191,6 +191,7 @@ Every change compiled into **Boundless Black 2 Vol. II** must pass these **23 au
 8. **Connect Mega Bosses to Reachable Mega Stone Rewards:** Keep G-Max forms as balanced `+100 BST` Mega Evolutions (never 2×-HP Dynamax), remove BP locks on Mega Stones, and showcase Burgh's **`Mega Scizor` on both Normal and Challenge** before Route 4's Key Stone unlocks symmetric Mega battles from Elesa onward:
    - **Law 8a (Mega-Boss → Mega-Stone Reward Loop):** `100%` parity across all **17/17** Mega-evolving reward bosses & 9 `a/0/5/6` reward scripts (`Burgh → Scizorite`, `Elesa → Eelektrossite`, `Clay → Excadrite`, `Skyla → Altarianite`, `Drayden → Drampanite`, `Marlon → Starminite`, `Colress → Metagrossite`, `Hugh → Scraftinite`, `Ghetsis → Malamarite`), plus verified held Mega Stones on restored Cameo bosses (`Law 8a-ii`).
    - **Law 8b (Mega Stone Pre-Obtainability):** Every story-accessible non-legendary Mega Stone (`Splits 0–8`, `45/45` verified) MUST have its evolutionary line obtainable at or before that split.
+   - **Law 8c (No Wild Megas):** A Mega is a battle form. No wild table may hold one in any season.
 
 ### Domain III — Curated Habitats & Fair Economy (Laws 9–12)
 

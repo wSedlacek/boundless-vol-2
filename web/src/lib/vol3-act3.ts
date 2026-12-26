@@ -711,7 +711,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
     ],
     highlights: [
       'Beating Whitney awards Lopunnite alongside the Plain Badge and lifts your cap to Lv 54 for eastern Johto.',
-      'Whitney’s Cap Lv 49 roster pairs Farigiraf, Leftovers Clefable, Rocky Helmet Bewear, and Mega Lopunny (Lopunnite) with Leftovers Miltank (plus Chople Berry Lickilicky on Challenge Mode).',
+      'Whitney’s Cap Lv 49 roster pairs Farigiraf, Leftovers Clefable, Rocky Helmet Bewear, and Mega Lopunny (Lopunnite) with Silk Scarf Miltank (plus Chople Berry Lickilicky on Challenge Mode).',
       'Special Fighting or Steel coverage avoids Rocky Helmet recoil on Bewear and breaks Clefable and Miltank cleanly.',
     ],
     items: [
@@ -753,9 +753,9 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         arenaBrief:
           'Weave around Goldenrod Gym’s Clefairy-shaped tile gallery past Whitney’s Lass and Beauty trainers to reach the central arena.',
         dossierLore:
-          'Loud, fiery, and flatly unwilling to let Team Rocket patrols dampen Goldenrod City’s spirit, Whitney brings an infectious jolt of defiance right before the eastern occupation intensifies. Behind her bright banter sits one of Johto’s most punishingly bulky Normal/Fairy cores: Farigiraf, Leftovers Clefable, Rocky Helmet Bewear, Scrappy Mega Lopunny (Lopunnite), and Leftovers Miltank at Cap Lv 49. Clearing her Gym opens your climb up Radio Tower 6F to meet Colress and N.',
+          'Loud, fiery, and flatly unwilling to let Team Rocket patrols dampen Goldenrod City’s spirit, Whitney brings an infectious jolt of defiance right before the eastern occupation intensifies. Behind her bright banter sits one of Johto’s most punishingly bulky Normal/Fairy cores: Farigiraf, Leftovers Clefable, Rocky Helmet Bewear, Scrappy Mega Lopunny (Lopunnite), and Silk Scarf Miltank at Cap Lv 49. Clearing her Gym opens your climb up Radio Tower 6F to meet Colress and N.',
         storyDeck:
-          'Whitney anchors Goldenrod with Farigiraf, Leftovers Clefable, Rocky Helmet Bewear, Mega Lopunny (Lopunnite), and Leftovers Miltank.',
+          'Whitney anchors Goldenrod with Farigiraf, Leftovers Clefable, Rocky Helmet Bewear, Mega Lopunny (Lopunnite), and Silk Scarf Miltank.',
         tip: 'Bring a Steel or Poison check for Clefable and a special attacker or burn user to neutralize Bewear and Miltank without eating Rocky Helmet chip.',
       }),
       eventItem({
@@ -1085,8 +1085,8 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         quote:
           'I followed you all the way from Sprout Tower to Lake of Rage to see if your way actually beats his. Do not hold back now.',
         storyDeck:
-          'Standing at the threshold of Giovanni’s siege in Ilex Forest, Silver puts everything he learned watching you and N on the line. His Cap Lv 61 squad brings Focus Sash Weavile, Crobat, Alakazam, Air Balloon Magnezone, and Sheer Force Mega Feraligatr (Feraligite).',
-        tip: 'Pop Air Balloon on Magnezone before clicking Ground moves, and keep priority or bulk ready for Weavile and Sheer Force Feraligatr.',
+          'Standing at the threshold of Giovanni’s siege in Ilex Forest, Silver puts everything he learned watching you and N on the line. His Cap Lv 61 squad brings Focus Sash Weavile, Crobat, Alakazam, Air Balloon Magnezone, and Dragonize Mega Feraligatr (Feraligite).',
+        tip: 'Pop Air Balloon on Magnezone before clicking Ground moves, and keep priority or bulk ready for Weavile and Mega Feraligatr.',
       }),
       bossItem({
         tid: 1249,

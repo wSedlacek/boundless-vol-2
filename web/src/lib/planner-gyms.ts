@@ -2,13 +2,14 @@ import { guideData } from './vol3-guide-data';
 import campaign from '../../../research/snapshots/campaign_snapshot.json';
 import type { GuideEdition } from './state.svelte';
 import type { Starter } from './types';
-import { LEVEL_CAP_ROWS, VOL3_BW1_LEVEL_CAP_ROWS } from './level-caps-data';
+import { LEVEL_CAP_ROWS, VOL3_ACT2_LEVEL_CAP_ROWS, VOL3_BW1_LEVEL_CAP_ROWS } from './level-caps-data';
 import { trilogyMethods } from './vol3-lookup';
 import { bossAnchorId } from './vol3-anchors';
 import { dreamyardGift, DREAMYARD_GIFT } from './vol3-starters';
 import { buildChapterTimeline } from './vol3-timeline';
 import {
   VOL3_HILBERT_CHAPTERS,
+  VOL3_JOHTO_ROUTES,
   VOL3_PLANNER_AREAS,
   cleanVol3DisplayName,
   getVol3BossEditorial,
@@ -165,7 +166,7 @@ function chance(pool: readonly Vol3EncounterEntry[], answers: Answer[], season: 
 const methodsByName: Record<string, string> = { grass: 'Grass', 'dark grass': 'Dark Grass' };
 function laterGyms() {
   const active = new Map<string, NonNullable<ReturnType<typeof trilogyMethods.get>>>();
-  return campaign.gyms.map((gym, index): PlannerGym => {
+  return campaign.gyms.slice(0, 8).map((gym): PlannerGym => {
     for (const area of VOL3_PLANNER_AREAS) {
       const methods = trilogyMethods.get(area.encId);
       if (area.gym === gym.id && methods) {
@@ -212,21 +213,67 @@ function laterGyms() {
       }
       return result;
     });
-    return { name: (index < 8 ? 'II · ' : 'III · ') + gym.name, answers, seasons: rolls };
+    return { name: 'II · ' + gym.name, answers, seasons: rolls };
+  });
+}
+
+function johtoGyms() {
+  return guideData.johtoAnswers.map(({ gym, cap, species }, index): PlannerGym => {
+    const answers: Answer[] = [];
+    const rolls: Record<string, number> = {};
+    for (const route of VOL3_JOHTO_ROUTES.filter((r) => r.split <= index + 1)) {
+      // One encounter covers every floor of a cave.
+      const area = route.name.replace(/ \(.*$/, '').replace(/ (?:B?\dF|Main|Deep|Outside|Inside|North|South)$/, '');
+      let share = 0;
+      for (const [method, entries] of Object.entries(route.methods)) {
+        // Morty's badge opens Surf.
+        if (index === 0 && method.endsWith('Surf')) {
+          continue;
+        }
+        for (const slot of entries.filter((e) => species.includes(e.species))) {
+          if (!answers.some((a) => a.recruit === slot.species && a.area === area && a.method === method)) {
+            answers.push({
+              recruit: slot.species,
+              species: slot.species,
+              area,
+              method,
+              ability: '',
+              seasons,
+              level: cap,
+            });
+          }
+          share += method === 'Grass' ? slot.rate / 100 : 0;
+        }
+      }
+      if (share) {
+        rolls[area] = Math.max(rolls[area] ?? 0, share);
+      }
+    }
+    return { name: 'III · ' + gym, answers, seasons: seasons.map(() => rolls) };
   });
 }
 
 export function plannerGyms(edition: GuideEdition, starter: Starter): PlannerGym[] {
-  return edition === 'vol3' ? [...openingGyms(starter), ...laterGyms()] : campaign.gyms;
+  return edition === 'vol3' ? [...openingGyms(starter), ...laterGyms(), ...johtoGyms()] : campaign.gyms;
 }
 
 export function plannerGymIndex(edition: GuideEdition, capIndex: number) {
-  const first = edition === 'vol3' ? VOL3_BW1_LEVEL_CAP_ROWS.length : 0;
-  if (capIndex >= 0 && capIndex < first) {
+  if (edition === 'vol2') {
+    const row = LEVEL_CAP_ROWS[capIndex];
+    const johto = row?.id.match(/^j-([0-7])$/);
+    if (johto) {
+      return 8 + Number(johto[1]);
+    }
+    return row?.region === 'Unova' ? Math.min(capIndex, 7) : 15;
+  }
+  const actTwo = capIndex - VOL3_BW1_LEVEL_CAP_ROWS.length;
+  if (capIndex >= 0 && actTwo < 0) {
     return Math.min(capIndex, 7);
   }
-  const later = LEVEL_CAP_ROWS[capIndex - first];
-  const johto = later?.id.match(/^j-([0-7])$/);
-  const index = johto ? 8 + Number(johto[1]) : later?.region === 'Unova' ? Math.min(capIndex - first, 7) : 15;
-  return index + (first ? 8 : 0);
+  // Act II ends with the League. Act III opens with the eastern Unova prologue.
+  const actThree = actTwo - VOL3_ACT2_LEVEL_CAP_ROWS.length;
+  if (actTwo >= 0 && actThree < 0) {
+    return 8 + Math.min(actTwo, 7);
+  }
+  return capIndex < 0 ? 23 : 16 + Math.min(Math.max(actThree - 1, 0), 7);
 }

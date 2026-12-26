@@ -30,14 +30,17 @@ import ndspy.rom  # noqa: E402
 
 from tools.vol2.vol2_lib import (  # noqa: E402
     BB2Lookup,
+    classify_trainer_tier,
     decode_evo_target,
     encode_trainer,
     personal_index_for,
-    parse_levelup_learnset,
     read_personal,
 )
 from tools.vol3.trainer_profiles import (  # noqa: E402
+    PackedTeams,
+    RouteSets,
     Stats,
+    act_three_tier,
     build_tr3d_trainer_block,
     bw1_route_ace_item,
     personal_stats,
@@ -289,6 +292,7 @@ def _downtier_high_bst_early_species(
     sp_stats: dict[int, Stats],
     seed: int,
     banned_species: frozenset[int] = DEFAULT_BANNED_ROUTE_SPECIES_IDS,
+    teammates: frozenset[int] = frozenset(),
 ) -> tuple[int, int]:
     """Ban Legendaries/Mythicals/Paradoxes at any Act III route level, and downtier early high-BST mons."""
     force_swap = sp in banned_species
@@ -306,6 +310,7 @@ def _downtier_high_bst_early_species(
     type_id = int(pdata["type1"]) if pdata else 0
     pool_map = LATE_NON_LEGENDARY_POOL_BY_TYPE if level >= 40 else EARLY_BASE_POOL_BY_TYPE
     pool = pool_map.get(type_id, pool_map[0])
+    pool = [p for p in pool if p not in teammates] or pool
     chosen = pool[seed % len(pool)]
     if chosen < len(n016.files):
         return chosen, 0
@@ -337,58 +342,6 @@ def rescale_party_levels(
             scaled = int(round(cap_lo + frac * (cap_hi - cap_lo)))
         out.append(max(cap_lo, min(cap_hi, scaled)))
     return out
-
-
-def select_level_legal_moves(
-    learnset_raw: bytes,
-    level: int,
-    moves_files: list[bytes],
-) -> list[int]:
-    """Pick up to 4 level-legal moves from a/0/1/8 at <= level (ensuring damaging coverage)."""
-    pairs = parse_levelup_learnset(learnset_raw)
-    ordered_legal: list[int] = []
-    seen: set[int] = set()
-    for learn_lv, mid in pairs:
-        if learn_lv <= level and mid > 0:
-            if mid in seen:
-                ordered_legal.remove(mid)
-            seen.add(mid)
-            ordered_legal.append(mid)
-
-    if not ordered_legal:
-        # Fallback: take earliest moves from learnset even if learnset starts above level.
-        for _, mid in pairs:
-            if mid > 0 and mid not in seen:
-                seen.add(mid)
-                ordered_legal.append(mid)
-            if len(ordered_legal) >= 4:
-                break
-
-    if not ordered_legal:
-        return [33, 0, 0, 0]  # Tackle fallback
-
-    def is_damaging(mid: int) -> bool:
-        if mid <= 0 or mid >= len(moves_files):
-            return False
-        raw = moves_files[mid]
-        return len(raw) >= 4 and raw[2] in (1, 2) and raw[3] > 0
-
-    chosen = ordered_legal[-4:]
-    dmg_count = sum(1 for m in chosen if is_damaging(m))
-    if dmg_count < 2:
-        earlier_dmg = [m for m in ordered_legal[:-4] if is_damaging(m)]
-        for extra in reversed(earlier_dmg):
-            if dmg_count >= 2:
-                break
-            for idx, cur in enumerate(chosen):
-                if not is_damaging(cur):
-                    chosen[idx] = extra
-                    dmg_count += 1
-                    break
-
-    while len(chosen) < 4:
-        chosen.append(0)
-    return chosen[:4]
 
 
 def sanitize_route_item(
@@ -448,21 +401,20 @@ def scale_route_trainer_binary(
     split_cap: int,
     pre_evo: dict[tuple[int, int], tuple[int, int, int]],
     n016: ndspy.narc.NARC,
-    n018_files: list[bytes],
-    moves_files: list[bytes],
     sp_stats: dict[int, Stats],
     tid_seed: int = 0,
     banned_species: frozenset[int] = DEFAULT_BANNED_ROUTE_SPECIES_IDS,
-) -> tuple[bytes, bytes, list[tuple[int, int]], list[set[int]], int]:
+    sets: RouteSets,
+) -> tuple[bytes, bytes, list[tuple[int, int]], int]:
     """Scale levels, de-evolve over-leveled species, and rebuild level-legal moves."""
     if len(trdata) < 4:
-        return trdata, trpoke, [], [], 0
+        return trdata, trpoke, [], 0
     out_d = bytearray(trdata)
     fmt = out_d[0]
     count = out_d[3]
     stride = {0: 8, 1: 16, 2: 10, 3: 18}.get(fmt)
     if stride is None or count == 0 or len(trpoke) < count * stride:
-        return bytes(out_d), trpoke, [], [], 0
+        return bytes(out_d), trpoke, [], 0
 
     # Cap party sizes on early Act III Prologue routes (Lv <= 15) so starting at Lv 5 feels authentic.
     if split_cap <= 18 and target_max <= 15:
@@ -488,7 +440,6 @@ def scale_route_trainer_binary(
 
     out_p = bytearray()
     final_mons: list[tuple[int, int]] = []
-    categories: list[set[int]] = []
     deevolved_count = 0
 
     for i in range(count):
@@ -500,9 +451,15 @@ def scale_route_trainer_binary(
         is_ace = i == count - 1
 
         sp, fm = deevolve_species_for_level(orig_sp, orig_fm, new_lv, pre_evo)
+        teammates = frozenset(species for species, _ in final_mons)
         sp, fm = _downtier_high_bst_early_species(
-            sp, fm, new_lv, n016, sp_stats, tid_seed + i, banned_species=banned_species
+            sp, fm, new_lv, n016, sp_stats, tid_seed + i, banned_species=banned_species, teammates=teammates
         )
+        if not sets.can_attack(sp, fm, new_lv):  # Magikarp, before it learns Tackle.
+            sp, fm = _downtier_high_bst_early_species(
+                sp, fm, new_lv, n016, sp_stats, tid_seed + i, banned_species=banned_species | {sp},
+                teammates=teammates,
+            )
         if (sp, fm) != (orig_sp, orig_fm):
             deevolved_count += 1
             ab_byte = _clamp_ability_byte(ab_byte, sp, fm, n016)
@@ -510,28 +467,22 @@ def scale_route_trainer_binary(
         iv_new = min(200, max(60, 60 + new_lv * 2))
         out_p.extend(struct.pack("<BBHHH", iv_new, ab_byte, new_lv, sp, fm))
 
+        authored = [m for m in struct.unpack_from("<4H", trpoke, off + stride - 8) if m] if fmt & 1 else []
+        new_item = 0
         if new_fmt & 2:
             old_item = struct.unpack_from("<H", trpoke, off + 8)[0] if (fmt & 2) else 0
             new_item = sanitize_route_item(old_item, new_lv, is_ace, sp_stats, sp)
+        legal_moves = sets.pick(sp, fm, new_lv, authored=authored, item=new_item, single=out_d[2] == 0)
+        if new_item and sets.item_problem(new_item, ab_byte, sp, fm, legal_moves):
+            new_item = bw1_route_ace_item(new_lv, sp, sp_stats) if is_ace else 0
+            legal_moves = sets.pick(sp, fm, new_lv, authored=authored, item=new_item, single=out_d[2] == 0)
+        if new_fmt & 2:
             out_p.extend(struct.pack("<H", new_item))
-
-        try:
-            p_idx = personal_index_for(n016, sp, fm)
-        except (IndexError, ValueError):
-            p_idx = sp
-        ls_raw = n018_files[p_idx] if p_idx < len(n018_files) else (n018_files[sp] if sp < len(n018_files) else b"")
-        legal_moves = select_level_legal_moves(ls_raw, new_lv, moves_files)
         out_p.extend(struct.pack("<4H", *legal_moves))
 
-        cats = {
-            moves_files[m][2]
-            for m in legal_moves
-            if 0 < m < len(moves_files) and len(moves_files[m]) >= 3
-        }
-        categories.append(cats)
         final_mons.append((sp, new_lv))
 
-    return bytes(out_d), bytes(out_p), final_mons, categories, deevolved_count
+    return bytes(out_d), bytes(out_p), final_mons, deevolved_count
 
 
 def _resolve_curated_party_for_rom(
@@ -566,8 +517,7 @@ def _encode_curated_trainer(
     party: list[dict],
     lookup: BB2Lookup,
     n016: ndspy.narc.NARC,
-    moves_files: list[bytes],
-) -> tuple[bytes, bytes, list[tuple[int, int]], list[set[int]]]:
+) -> tuple[bytes, bytes, list[tuple[int, int]]]:
     resolved_party = _resolve_curated_party_for_rom(party, lookup, n016)
     enc_spec = {
         "id": spec_entry["id"],
@@ -600,16 +550,7 @@ def _encode_curated_trainer(
         struct.pack_into("<I", header, 12, cur_ai | 0x07)
 
     mons = [(lookup.rom_species(m["species"]), int(m["level"])) for m in resolved_party]
-    cats = [
-        {
-            moves_files[mid][2]
-            for mv in m.get("moves", [])
-            for mid in (lookup.move_id(mv),)
-            if 0 < mid < len(moves_files) and len(moves_files[mid]) >= 3
-        }
-        for m in resolved_party
-    ]
-    return bytes(header), party_blob, mons, cats
+    return bytes(header), party_blob, mons
 
 
 def apply_johto_option_a_trainers(
@@ -639,6 +580,7 @@ def apply_johto_option_a_trainers(
     n019 = ndspy.narc.NARC(vol2_rom.getFileByName("a/0/1/9"))
     n021 = ndspy.narc.NARC(vol2_rom.getFileByName("a/0/2/1"))
 
+    sets = RouteSets(vol2_rom)
     sp_stats = personal_stats(n016.files)
     pre_evo = build_reverse_evolution_map(n016.files, n019.files)
     banned_route_species = build_banned_route_species_ids(lookup)
@@ -697,6 +639,20 @@ def apply_johto_option_a_trainers(
         if off + 288 <= len(tr3d_buf):
             tr3d_buf[off : off + 288] = block
 
+    packed = PackedTeams(lookup, n016, n018, n021)
+    roles = {
+        t["id"]: t
+        for region in ("johto", "routes")
+        for t in json.loads((ROOT / f"data/vol2/trainers_{region}.json").read_text(encoding="utf-8"))["trainers"]
+    }
+
+    def write_profiles(tid: int, tier: str, source: int = 0) -> None:
+        normal = packed.party(trd_files[tid], trp_files[tid])
+        challenge = packed.party(trd_files[source], trp_files[source]) if source else None
+        write_tr3d(tid, build_tr3d_trainer_block(normal, tier, challenge=challenge, source=source))
+        if challenge:
+            write_tr3d(source, build_tr3d_trainer_block(challenge, tier))
+
     gym_summaries: list[dict] = []
     rival_summaries: list[dict] = []
     story_boss_summaries: list[dict] = []
@@ -714,8 +670,8 @@ def apply_johto_option_a_trainers(
             raise ValueError(f"Gym Leader {tid} overlaps excluded/postgame set")
         touched_ids.add(tid)
 
-        hdr, party_blob, mons, cats = _encode_curated_trainer(
-            trd_files[tid], gym, gym["pokemon"], lookup, n016, n021.files
+        hdr, party_blob, mons = _encode_curated_trainer(
+            trd_files[tid], gym, gym["pokemon"], lookup, n016
         )
         trd_files[tid] = hdr
         trp_files[tid] = party_blob
@@ -730,25 +686,17 @@ def apply_johto_option_a_trainers(
                 out_of_band.append(f"Gym {gym['name']} ({tid}) species {sp} (form {fm}) over-evolved for Lv {lv}")
 
         if tr3d_buf is not None:
-            blk = bytearray(
-                build_tr3d_trainer_block(sp_stats, mons, is_boss=True, is_johto_boss=False, categories=cats)
-            )
             ch_src = tr3d_challenge_source(tid) or int(gym.get("challenge_party_id", 0))
-            if ch_src and ch_src < len(trd_files) and gym.get("challenge_pokemon"):
+            if ch_src and gym.get("challenge_pokemon"):
                 validate_writable_tid(ch_src, is_challenge=True)
-                ch_hdr, ch_party, ch_mons, ch_cats = _encode_curated_trainer(
-                    trd_files[tid], gym, gym["challenge_pokemon"], lookup, n016, n021.files
-                )
-                trd_files[ch_src] = ch_hdr
-                trp_files[ch_src] = ch_party
-                alt_blk = build_tr3d_trainer_block(
-                    sp_stats, ch_mons, is_boss=True, is_johto_boss=False, categories=ch_cats
-                )
-                write_tr3d(ch_src, alt_blk)
-                blk[192:] = alt_blk[192:]
-                struct.pack_into("<H", blk, 206, ch_src)
+                ensure_trainer_slot(ch_src)
+                trd_files[ch_src], trp_files[ch_src] = _encode_curated_trainer(
+                    trd_files[tid], gym, gym["challenge_pokemon"], lookup, n016
+                )[:2]
                 challenge_updated += 1
-            write_tr3d(tid, bytes(blk))
+            else:
+                ch_src = 0
+            write_profiles(tid, act_three_tier(gym), ch_src)
 
         gym_summaries.append({
             "id": tid,
@@ -768,8 +716,8 @@ def apply_johto_option_a_trainers(
             raise ValueError(f"Rival {tid} overlaps excluded/postgame set")
         touched_ids.add(tid)
 
-        hdr, party_blob, mons, cats = _encode_curated_trainer(
-            trd_files[tid], rival, rival["pokemon"], lookup, n016, n021.files
+        hdr, party_blob, mons = _encode_curated_trainer(
+            trd_files[tid], rival, rival["pokemon"], lookup, n016
         )
         trd_files[tid] = hdr
         trp_files[tid] = party_blob
@@ -784,26 +732,17 @@ def apply_johto_option_a_trainers(
                 out_of_band.append(f"Rival {rival['name']} ({tid}) species {sp} (form {fm}) over-evolved for Lv {lv}")
 
         if tr3d_buf is not None:
-            blk = bytearray(
-                build_tr3d_trainer_block(sp_stats, mons, is_boss=True, is_johto_boss=False, categories=cats)
-            )
             ch_src = tr3d_challenge_source(tid) or int(rival.get("challenge_party_id", 0))
             if ch_src and rival.get("challenge_pokemon"):
                 validate_writable_tid(ch_src, is_challenge=True)
                 ensure_trainer_slot(ch_src)
-                ch_hdr, ch_party, ch_mons, ch_cats = _encode_curated_trainer(
-                    trd_files[tid], rival, rival["challenge_pokemon"], lookup, n016, n021.files
-                )
-                trd_files[ch_src] = ch_hdr
-                trp_files[ch_src] = ch_party
-                alt_blk = build_tr3d_trainer_block(
-                    sp_stats, ch_mons, is_boss=True, is_johto_boss=False, categories=ch_cats
-                )
-                write_tr3d(ch_src, alt_blk)
-                blk[192:] = alt_blk[192:]
-                struct.pack_into("<H", blk, 206, ch_src)
+                trd_files[ch_src], trp_files[ch_src] = _encode_curated_trainer(
+                    trd_files[tid], rival, rival["challenge_pokemon"], lookup, n016
+                )[:2]
                 challenge_updated += 1
-            write_tr3d(tid, bytes(blk))
+            else:
+                ch_src = 0
+            write_profiles(tid, act_three_tier(rival), ch_src)
 
         rival_summaries.append({
             "id": tid,
@@ -825,8 +764,8 @@ def apply_johto_option_a_trainers(
         touched_ids.add(tid)
         ensure_trainer_slot(tid)
 
-        hdr, party_blob, mons, cats = _encode_curated_trainer(
-            trd_files[tid], sboss, sboss["pokemon"], lookup, n016, n021.files
+        hdr, party_blob, mons = _encode_curated_trainer(
+            trd_files[tid], sboss, sboss["pokemon"], lookup, n016
         )
         trd_files[tid] = hdr
         trp_files[tid] = party_blob
@@ -844,33 +783,17 @@ def apply_johto_option_a_trainers(
             trainer_name_overrides[tid] = str(sboss["trainer_name"])
 
         if tr3d_buf is not None:
-            is_b = bool(sboss.get("is_boss", True))
-            blk = bytearray(
-                build_tr3d_trainer_block(
-                    sp_stats,
-                    mons,
-                    is_boss=is_b,
-                    is_johto_boss=False,
-                    categories=cats,
-                )
-            )
             ch_src = tr3d_challenge_source(tid) or int(sboss.get("challenge_party_id", 0))
             if ch_src and sboss.get("challenge_pokemon"):
                 validate_writable_tid(ch_src, is_challenge=True)
                 ensure_trainer_slot(ch_src)
-                ch_hdr, ch_party, ch_mons, ch_cats = _encode_curated_trainer(
-                    trd_files[tid], sboss, sboss["challenge_pokemon"], lookup, n016, n021.files
-                )
-                trd_files[ch_src] = ch_hdr
-                trp_files[ch_src] = ch_party
-                alt_blk = build_tr3d_trainer_block(
-                    sp_stats, ch_mons, is_boss=is_b, is_johto_boss=False, categories=ch_cats
-                )
-                write_tr3d(ch_src, alt_blk)
-                blk[192:] = alt_blk[192:]
-                struct.pack_into("<H", blk, 206, ch_src)
+                trd_files[ch_src], trp_files[ch_src] = _encode_curated_trainer(
+                    trd_files[tid], sboss, sboss["challenge_pokemon"], lookup, n016
+                )[:2]
                 challenge_updated += 1
-            write_tr3d(tid, bytes(blk))
+            else:
+                ch_src = 0
+            write_profiles(tid, act_three_tier(sboss), ch_src)
 
         story_boss_summaries.append({
             "id": tid,
@@ -903,7 +826,7 @@ def apply_johto_option_a_trainers(
                 raise ValueError(f"Duplicate trainer ID {tid} in Option A spec")
             touched_ids.add(tid)
 
-            new_d, new_p, mons, cats, deev = scale_route_trainer_binary(
+            new_d, new_p, mons, deev = scale_route_trainer_binary(
                 trd_files[tid],
                 trp_files[tid],
                 z_min,
@@ -911,10 +834,9 @@ def apply_johto_option_a_trainers(
                 split_cap=split_cap,
                 pre_evo=pre_evo,
                 n016=n016,
-                n018_files=n018.files,
-                moves_files=n021.files,
                 sp_stats=sp_stats,
                 tid_seed=tid,
+                sets=sets,
                 banned_species=banned_route_species,
             )
             trd_files[tid] = new_d
@@ -937,13 +859,10 @@ def apply_johto_option_a_trainers(
                     )
 
             if tr3d_buf is not None:
-                blk = bytearray(
-                    build_tr3d_trainer_block(sp_stats, mons, is_boss=False, is_johto_boss=False, categories=cats)
-                )
                 ch_src = tr3d_challenge_source(tid)
                 if ch_src and ch_src < len(trd_files) and len(trd_files[ch_src]) >= 4:
                     validate_writable_tid(ch_src, is_challenge=True)
-                    ch_d, ch_p, ch_mons, ch_cats, ch_deev = scale_route_trainer_binary(
+                    trd_files[ch_src], trp_files[ch_src], _, ch_deev = scale_route_trainer_binary(
                         trd_files[ch_src],
                         trp_files[ch_src],
                         min(z_min + 1, split_cap - 1),
@@ -951,23 +870,16 @@ def apply_johto_option_a_trainers(
                         split_cap=split_cap,
                         pre_evo=pre_evo,
                         n016=n016,
-                        n018_files=n018.files,
-                        moves_files=n021.files,
                         sp_stats=sp_stats,
                         tid_seed=ch_src,
+                        sets=sets,
                         banned_species=banned_route_species,
                     )
-                    trd_files[ch_src] = ch_d
-                    trp_files[ch_src] = ch_p
                     deevolved_total += ch_deev
-                    alt_blk = build_tr3d_trainer_block(
-                        sp_stats, ch_mons, is_boss=False, is_johto_boss=False, categories=ch_cats
-                    )
-                    write_tr3d(ch_src, alt_blk)
-                    blk[192:] = alt_blk[192:]
-                    struct.pack_into("<H", blk, 206, ch_src)
                     challenge_updated += 1
-                write_tr3d(tid, bytes(blk))
+                else:
+                    ch_src = 0
+                write_profiles(tid, classify_trainer_tier(tid, roles.get(tid), z_max), ch_src)
 
         zone_summaries.append({
             "key": zone["key"],

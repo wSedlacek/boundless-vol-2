@@ -78,7 +78,7 @@
     "act1Milestones": 14,
     "act23Milestones": 62,
     "act1Bosses": 56,
-    "act1ChallengeAdditions": 13,
+    "act1ChallengeAdditions": 18,
     "act1Encounters": 112,
     "act1Solutions": 42,
     "johtoEscalations": 20,
@@ -183,21 +183,21 @@
     "bosses62": {
       "Normal": [
         4.7,
-        93.2,
-        22.5,
-        37.9,
+        92.5,
+        21.8,
+        36.9,
         17.7,
-        14.7,
-        7.5
+        14.3,
+        8.2
       ],
       "Challenge": [
         4.9,
         95.1,
-        25.7,
+        23.4,
         37.5,
         17.4,
-        15.1,
-        6.9
+        14.5,
+        7.6
       ]
     }
   },
@@ -242,9 +242,9 @@
         2.55,
         32.5,
         98.2,
-        9.6,
+        9.7,
         7.0,
-        9.5
+        9.4
       ]
     },
     {
@@ -254,9 +254,9 @@
         2.55,
         34.5,
         98.2,
-        10.1,
-        7.0,
-        9.5
+        10.2,
+        7.1,
+        9.4
       ]
     },
     {
@@ -421,12 +421,12 @@
       "name": "Vol. III · Normal",
       "values": [
         4.7,
-        94.2,
-        20.8,
-        38.6,
+        93.6,
         20.0,
+        38.1,
+        19.7,
         13.6,
-        9.2
+        9.4
       ]
     },
     {
@@ -434,11 +434,11 @@
       "values": [
         5.0,
         95.8,
-        23.0,
+        21.2,
         38.5,
-        19.6,
-        14.1,
-        9.2
+        19.4,
+        13.9,
+        9.7
       ]
     },
     {
@@ -1305,7 +1305,7 @@
   ],
   "ecologyStats": {
     "baseAvgSpecies": 21.05,
-    "vol2AvgSpecies": 11.42,
+    "vol2AvgSpecies": 11.41,
     "baseMaxAreas": 19,
     "vol2MaxAreas": 8,
     "zeroBreedingBase": 354,

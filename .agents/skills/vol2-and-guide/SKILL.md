@@ -36,11 +36,14 @@ make verify-docs audit-progression
 
 ### Vol. III trilogy (`data/vol3/`)
 
-Act I has its own specs. Acts II and III overlay Vol. II, so check Vol. III after a Vol. II balance change too. See [docs/vol3](../../../docs/vol3/README.md).
+Act I has its own specs. Acts II and III overlay Vol. II, so check Vol. III after a Vol. II balance change too. See [docs/vol3](../../../docs/vol3/README.md) and its [doctrine](../../../docs/vol3/DOCTRINE.md).
 
 ```sh
 # ROM-free rules, also compared with the tables in compat/boundless-vol3/src/
 make validate-vol3
+
+# Vol. II's validator over all three acts. Needs the Vol. II ROM.
+make doctrine-vol3
 
 # Refresh the guide's trilogy data in web/src/lib/
 PYTHONPATH=. uv run --quiet --no-project --python "$(proto -r text bin python)" --with-requirements requirements.txt python tools/vol3/export_teams.py

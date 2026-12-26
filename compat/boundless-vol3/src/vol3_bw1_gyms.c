@@ -45,7 +45,7 @@
 
 #define VOL3_ITEM_DEXNAV                 431u
 #define VOL3_ITEM_LIBERTY_PASS           574u
-#define VOL3_ITEM_SCOLIPITE              698u
+#define VOL3_ITEM_BEEDRILLITE            685u
 #define VOL3_ITEM_KEY_STONE              1001u
 
 /* Script 14 numbers the switches by type, not by row. The last three actors are curtains. */
@@ -679,13 +679,13 @@ void vol3_bw1_gyms_tick(Field *field)
         !vol3_save_is_bw1_mega_ring_claimed()) {
         BagSave *bag = (gd != NULL) ? GameData_GetBag(gd) : NULL;
         if (bag != NULL && GSYS_CheckNowEvent(gsys) == FALSE &&
-            ensure_item(bag, VOL3_ITEM_KEY_STONE) && ensure_item(bag, VOL3_ITEM_SCOLIPITE)) {
-            vol3_save_record_bw1_mega_stone(VOL3_ITEM_SCOLIPITE);
+            ensure_item(bag, VOL3_ITEM_KEY_STONE) && ensure_item(bag, VOL3_ITEM_BEEDRILLITE)) {
+            vol3_save_record_bw1_mega_stone(VOL3_ITEM_BEEDRILLITE);
             vol3_save_mark_bw1_mega_ring_claimed();
             vol3_ui_queue_announcement(
                 SEQ_ME_KEYITEM,
                 "An ancient Key Stone resonates\nfrom beneath the desert sands!",
-                "You obtained the Key Stone and\nScolipite! Mega Evolution awaits!");
+                "You obtained the Key Stone and\nBeedrillite! Mega Evolution awaits!");
             vol3_ui_events_tick(field);
         }
     }

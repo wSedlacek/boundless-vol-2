@@ -113,7 +113,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Route 1 & Accumula Town',
         tag: 'PLASMA DEBUT',
         title: 'Catching Tutorial, Route 1 Scouting & Accumula Plaza',
-        body: 'Watch Juniper demonstrate catching on Route 1 to get 5 Poke Balls. Look for Spearow, Taillow and Poochyena in the grass. Check shaking patches for Buneary, whose family is exclusive to the first journey. Enter Accumula Town, heal at Juniper’s Pokemon Center tour, and step into the plaza for Ghetsis’s liberation speech and your first clash with N (Lv 7 Purrloin).',
+        body: 'Watch Juniper demonstrate catching on Route 1 to get 5 Poke Balls. Look for Spearow, Taillow and Maschiff in the grass. Check shaking patches for Buneary, whose family is exclusive to the first journey. Enter Accumula Town, heal at Juniper’s Pokemon Center tour, and step into the plaza for Ghetsis’s liberation speech and your first clash with N (Lv 7 Purrloin).',
         reward: '5x Poke Ball, Potion (Route 1 Clerk)',
       },
       {
@@ -342,7 +342,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Pinwheel Forest Inner',
         tag: 'DRAGON SKULL',
         title: 'Track Down Team Plasma Through the Woods',
-        body: 'Wind through Pinwheel Forest Inner’s boardwalks and hollow logs while catching Bulbasaur, Venipede, Cottonee, Petilil, or Phantump along the way. A Nurse near the middle clearing heals your team after you beat her. Corner the final Plasma Grunt at the northern road to reclaim the Dragon Skull; Gorm appears and retreats before Lenora hands you a Moon Stone.',
+        body: 'Wind through Pinwheel Forest Inner’s boardwalks and hollow logs while catching Bulbasaur, Venipede, Sewaddle, Budew, or Applin along the way. A Nurse near the middle clearing heals your team after you beat her. Corner the final Plasma Grunt at the northern road to reclaim the Dragon Skull; Gorm appears and retreats before Lenora hands you a Moon Stone.',
         reward: 'Moon Stone, TM86 Grass Knot, Skyarrow Bridge Access',
       },
       {
@@ -358,9 +358,9 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         machine: { key: 'tm76', area: 'Castelia Gym' },
         location: 'Castelia Gym',
         tag: 'GYM #3 · MEGA',
-        title: "Break Through Burgh's Honey Walls & Mega Scolipede",
-        body: 'Push through the honey-screen partitions and toggle switches to reach Burgh’s studio. Burgh’s Cap Lv 25 team introduces your first opposing Mega Evolution: Lv 26 Mega Scolipede carrying Speed Boost and Venoshock and Bulldoze. Bring Flying, Fire, or Rock checks to claim the Insect Badge, TM76 Struggle Bug, and Scolipite.',
-        reward: 'Insect Badge, TM76 Struggle Bug, Scolipite',
+        title: "Break Through Burgh's Honey Walls & Mega Beedrill",
+        body: 'Push through the honey-screen partitions and toggle switches to reach Burgh’s studio. Burgh’s Cap Lv 25 team introduces your first opposing Mega Evolution: Lv 26 Mega Beedrill with Skitter Smack and Cross Poison. Bring Flying, Fire, or Rock checks to claim the Insect Badge, TM76 Struggle Bug, and Beedrillite.',
+        reward: 'Insect Badge, TM76 Struggle Bug, Beedrillite',
       },
       {
         code: 'STAGE 3.4',
@@ -439,7 +439,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
       {
         id: 'v3-lm-castelia-gym',
         name: 'Castelia Gym',
-        subtitle: 'Gym #3 · Honey-Wall Studio (Mega Scolipede)',
+        subtitle: 'Gym #3 · Honey-Wall Studio (Mega Beedrill)',
         mapId: 'bw1_castelia_gym',
         notes: ['Push directly through honey walls and step on every blue button to open Burgh’s studio.'],
       },
@@ -466,8 +466,8 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Desert Resort & Relic Castle',
         tag: 'MEGA ORIGIN',
         title: 'Uncover the Ancient Key Stone and Claim Your Fossil',
-        body: 'After you beat Burgh, meet Lenora and Professor Juniper near Relic Castle. Their dig turns up the Ancient Key Stone and Scolipite. Ask the Backpacker inside for the Cover Fossil (Tirtouga) or Plume Fossil (Archen). Look for Sandile, Darumaka, Charmander, Gligar and Hippopotas in the desert.',
-        reward: 'Ancient Key Stone, Scolipite, Cover or Plume Fossil',
+        body: 'After you beat Burgh, meet Lenora and Professor Juniper near Relic Castle. Their dig turns up the Ancient Key Stone and Beedrillite. Ask the Backpacker inside for the Cover Fossil (Tirtouga) or Plume Fossil (Archen). Look for Sandile, Darumaka, Charmander, Gligar and Hippopotas in the desert.',
+        reward: 'Ancient Key Stone, Beedrillite, Cover or Plume Fossil',
       },
       {
         code: 'STAGE 4.2',
@@ -484,7 +484,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Nimbasa Roller Coaster Gym',
         tag: 'GYM #4 · MEGA',
         title: 'Break Elesa’s Encore trap',
-        body: 'Ride the roller coaster and flip switches to reach Elesa. Attack Emolga immediately and switch out if Rotom burns you.',
+        body: 'Ride the roller coaster and flip switches to reach Elesa. Attack Emolga immediately and send a Ground type into Toxtricity.',
         reward: 'Bolt Badge, TM72 Volt Switch, Manectite',
       },
       {
@@ -492,7 +492,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Route 16 & Lostlorn Forest',
         tag: 'SIDE DETOUR',
         title: 'Detour East for Lostlorn Recruits & TM95 Snarl',
-        body: 'With four badges, walk east onto Route 16 and enter Lostlorn Forest. The grove holds Zorua, Impidimp, Roselia, Hattrem, and Poltchageist; grab TM95 Snarl from the backpacker before heading west to Route 5.',
+        body: 'With four badges, walk east onto Route 16 and enter Lostlorn Forest. The grove holds Zorua, Phantump, Roselia, Cherubi, and Nuzleaf; grab TM95 Snarl from the backpacker before heading west to Route 5.',
         reward: 'TM95 Snarl, Rare Candy, Leaf Stone',
       },
     ],
@@ -519,8 +519,8 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         id: 'v3-ev-ancient-keystone',
         badge: 'DESERT RESORT · VOL. 3 MEGA ORIGIN',
         title: 'The Ancient Key Stone of Relic Castle',
-        body: 'Lenora and Professor Juniper have uncovered the Ancient Key Stone and Scolipite near Relic Castle. Visit them after beating Burgh. Your Mega Stones stay safely stored until your rosters reunite for Post Game.',
-        reward: 'Key Stone + Scolipite',
+        body: 'Lenora and Professor Juniper have uncovered the Ancient Key Stone and Beedrillite near Relic Castle. Visit them after beating Burgh. Your Mega Stones stay safely stored until your rosters reunite for Post Game.',
+        reward: 'Key Stone + Beedrillite',
       },
       {
         id: 'v3-ev-ferris-wheel',
@@ -587,7 +587,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Driftveil Lift Gym',
         tag: 'GYM #5 · MEGA',
         title: "Survive Clay's Hazards, Excadrill, and Mega Camerupt",
-        body: 'Descend Driftveil’s industrial elevators to face Clay’s Cap Lv 35 Ground juggernaut. Focus Sash Krokorok sets pressure, Claydol sets Reflect and Trick Room, Soft Sand Excadrill hits brutal speeds, and Lv 36 Mega Camerupt nukes slow checks with Sheer Force Earth Power and Flamethrower. Water, Grass, and Ice breakers earn the Quake Badge and Cameruptite. Look for Camerupt in shaking grass on Route 6.',
+        body: 'Descend Driftveil’s industrial elevators to face Clay’s Cap Lv 35 Ground juggernaut. Focus Sash Krokorok sets pressure, Toedscruel sets Reflect and Trick Room, Soft Sand Excadrill hits brutal speeds, and Lv 36 Mega Camerupt nukes slow checks with Sheer Force Earth Power and Lava Plume. Water, Grass, and Ice breakers earn the Quake Badge and Cameruptite. Look for Camerupt in shaking grass on Route 6.',
         reward: 'Quake Badge, Cameruptite',
       },
       {
@@ -630,7 +630,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         id: 'v3-ev-route6-bianca',
         badge: 'ROUTE 6 GATE · HM02 FLY',
         title: 'Bianca’s Driftveil Farewell & HM02 Fly',
-        body: 'Bianca meets you at the Route 6 gate with Herdier, Musharna, Mienshao, and her Lv 30 starter. Winning earns HM02 Fly, opening fast travel back to Castelia, Nimbasa, and Cold Storage.',
+        body: 'Bianca meets you at the Route 6 gate with Herdier, Musharna, Mienfoo, and her Lv 30 starter. Winning earns HM02 Fly, opening fast travel back to Castelia, Nimbasa, and Cold Storage.',
         reward: 'HM02 Fly',
       },
     ],
@@ -688,7 +688,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Mistralton Cannon Gym',
         tag: 'GYM #6 · MEGA',
         title: "Weather Skyla's Speed Tiers & Mega Aerodactyl",
-        body: 'Catch Zebstrika in the grass on Route 7 before the battle. Launch through Mistralton Gym’s human cannons to reach Skyla’s runway. Her Cap Lv 40 team plays blistering Flying offense: Focus Sash Swoobat, Wacan Berry Swanna, Flying Gem Archeops, Rocky Helmet Skarmory, and Lv 41 Mega Aerodactyl (Tough Claws). Electric, Rock, and Ice attackers with sturdy physical bulk win you the Jet Badge, TM62 Acrobatics, and Aerodactylite.',
+        body: 'Catch Zebstrika in the grass on Route 7 before the battle. Launch through Mistralton Gym’s human cannons to reach Skyla’s runway. Her Cap Lv 40 team plays blistering Flying offense: Focus Sash Swoobat, Charti Berry Talonflame, Flying Gem Archeops, Rocky Helmet Skarmory, and Lv 41 Mega Aerodactyl (Tough Claws). Electric, Rock, and Ice attackers with sturdy physical bulk win you the Jet Badge, TM62 Acrobatics, and Aerodactylite.',
         reward: 'Jet Badge, TM62 Acrobatics, Aerodactylite',
       },
     ],
@@ -765,7 +765,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Twist Mountain',
         tag: 'RIVAL & MINES',
         title: 'Beat Cheren at the Gate and Navigate Twist Mountain',
-        body: 'Cheren challenges you at Twist Mountain’s southern archway with his fully evolved Lv 38 starter and Lv 37 Haxorus. Alder gives you HM03 Surf after the battle. For Cobalion, Fly back to Driftveil City, take Route 6 and Surf east along the river to Mistralton Cave. Return to the gate when you’re ready to cross the mountain. Work through Twist Mountain’s stacked shafts and mine bridges (scouting Larvitar, Metang, Mudkip, Excadrill, Piloswine, and Frigibax) and talk to the daily Fossil Worker near the lower cavern exit.',
+        body: 'Cheren challenges you at Twist Mountain’s southern archway with his fully evolved Lv 38 starter and Lv 38 Fraxure. Alder gives you HM03 Surf after the battle. For Cobalion, Fly back to Driftveil City, take Route 6 and Surf east along the river to Mistralton Cave. Return to the gate when you’re ready to cross the mountain. Work through Twist Mountain’s stacked shafts and mine bridges (scouting Larvitar, Metang, Mudkip, Excadrill, Piloswine, and Frigibax) and talk to the daily Fossil Worker near the lower cavern exit.',
         reward: 'HM03 Surf (Alder), Daily Fossil Gift, TM91 Flash Cannon',
       },
       {
@@ -773,8 +773,8 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         machine: { key: 'tm79', area: 'Icirrus Gym' },
         location: 'Icirrus City & Ice-Slide Gym',
         tag: 'GYM #7 · MEGA',
-        title: "Shatter Brycen's Hail & Mega Froslass",
-        body: 'Look for Gurdurr on the upper floors of Twist Mountain. Explore Icirrus City’s wetlands and speak to Cedric Juniper outside the Pokemon Center before entering Brycen’s skating-rink Gym. Slide between curved bumpers to reach his stage. Brycen’s Cap Lv 44 team stacks Icy Rock Vanilluxe Hail, Light Clay Cryogonal with Reflect, Focus Sash Weavile, Sitrus Berry Beartic, and Lv 45 Mega Froslass. Fire, Fighting, Steel, and Rock leads win the Freeze Badge, TM79 Frost Breath, and Froslassite.',
+        title: "Shatter Brycen's Snow & Mega Froslass",
+        body: 'Look for Gurdurr on the upper floors of Twist Mountain. Explore Icirrus City’s wetlands and speak to Cedric Juniper outside the Pokemon Center before entering Brycen’s skating-rink Gym. Slide between curved bumpers to reach his stage. Brycen’s Cap Lv 44 team pairs Icy Rock Vanilluxe’s snow with Slush Rush Cetitan, backed by Focus Sash Weavile, NeverMeltIce Beartic, and Lv 45 Mega Froslass. Fire, Fighting, Steel, and Rock leads win the Freeze Badge, TM79 Frost Breath, and Froslassite.',
         reward: 'Freeze Badge, TM79 Frost Breath, Froslassite',
       },
       {
@@ -790,7 +790,7 @@ export const VOL3_CHAPTER_EDITORIAL: Readonly<Record<string, Vol3ChapterEditoria
         location: 'Route 8, Moor of Icirrus & Tubeline Bridge',
         tag: 'ROAD TO OPELUCID',
         title: 'Scout Moor of Icirrus, Beat Bianca on Route 8, and Cross Tubeline',
-        body: 'Detour north into Moor of Icirrus for rare Goomy and Clodsire catches (note the marsh shrine for Lv 46 Keldeo activates later once Cobalion, Virizion, and Terrakion are all caught). Walk east onto Route 8 where Bianca awaits with a 5-Pokemon Lv 39-41 team, then confront Ghetsis on Tubeline Bridge to open Route 9 and Opelucid City.',
+        body: 'Detour north into Moor of Icirrus for Goomy and Croagunk (note the marsh shrine for Lv 46 Keldeo activates later once Cobalion, Virizion, and Terrakion are all caught). Walk east onto Route 8 where Bianca awaits with a 5-Pokemon Lv 39-41 team, then confront Ghetsis on Tubeline Bridge to open Route 9 and Opelucid City.',
         reward: 'TM36 Sludge Bomb, TM42 Facade',
       },
     ],
@@ -1244,14 +1244,14 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     typeLabel: 'Bug',
     gymAccent: 'bug',
     trainerSlug: 'burgh',
-    rewardText: 'Insect Badge · TM76 Struggle Bug · Scolipite · Cap Lv 30',
+    rewardText: 'Insect Badge · TM76 Struggle Bug · Beedrillite · Cap Lv 30',
     quote: 'Watch my canvas come alive! Speed, silk, and a Mega-evolved centerpiece!',
     storyDeck:
-      'Burgh saves his first Mega Evolution for the end of your battle in Castelia. Berry Juice Dwebble sets hazards or Rock coverage, Eviolite Swadloon and Occa Berry Leavanny soak neutral attacks, and Lv 26 Mega Scolipede accelerates every turn with Speed Boost.',
+      'Burgh saves his first Mega Evolution for the end of your battle in Castelia. Berry Juice Dwebble sets Stealth Rock, Focus Sash Ribombee can paralyze you, and Occa Berry Leavanny can use Swords Dance. Lv 26 Mega Beedrill uses Protect to Mega Evolve safely before it attacks.',
     arenaBrief:
       'Push straight through the translucent honey walls and step on every blue floor plate to open Burgh’s central studio.',
     dossierLore:
-      'Burgh wears your team down with entry hazards before he sends out Mega Scolipede. He gives you Scolipite when you win.',
+      'Burgh wears your team down with entry hazards before he sends out Mega Beedrill. He gives you Beedrillite when you win.',
     gymPuzzleNote:
       'Every honey curtain yields when you walk directly into it; clear both side gates to lower the barriers guarding Burgh.',
     plans: [milestonePlan('bw1_gym3_burgh')],
@@ -1268,13 +1268,13 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Bolt Badge · TM72 Volt Switch · Manectite · Cap Lv 35',
     quote: 'One more time! Let’s see what you can do with an encore.',
     storyDeck:
-      'Emolga can lock you into a harmless move with Encore. Rotom follows up with Will-O-Wisp and Hex. Keep a healthy Ground type ready for Mega Manectric.',
+      'Emolga can lock you into a harmless move with Encore. Toxtricity follows up with Overdrive and Hex. Keep a healthy Ground type ready for Mega Manectric.',
     arenaBrief:
       'Board the colored coaster cars and toggle track switches at each platform to route your train into Elesa’s stage.',
     dossierLore:
-      'Ground types can block Thunder Wave. Emolga flies and Rotom has Levitate, so bring a second attack for those two.',
+      'Ground types can block Thunder Wave. Emolga flies over them, so bring a second attack for it. The rest of the team takes Ground moves.',
     gymPuzzleNote:
-      'Remember to grab the Ancient Key Stone in Desert Resort right before Nimbasa so you can Mega Evolve Scolipede (or bring Ground answers from Desert Resort).',
+      'Remember to grab the Ancient Key Stone in Desert Resort right before Nimbasa so you can Mega Evolve Beedrill (or bring Ground answers from Desert Resort).',
     plans: [milestonePlan('bw1_gym4_elesa')],
   },
   bw1_gym5_clay: {
@@ -1289,7 +1289,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Quake Badge · Cameruptite · Cap Lv 40',
     quote: "If ya can't weather a tunnel collapse, ya got no business challengin' Driftveil!",
     storyDeck:
-      'Clay runs a five-Pokemon Cap Lv 35 pressure gauntlet. Focus Sash Krokorok disrupts your lead, Rindo Berry Palpitoad baits Grass moves, Light Clay Claydol sets Reflect and Trick Room, Soft Sand Excadrill punishes anything slower, and Lv 36 Mega Camerupt hits like a freight train.',
+      'Clay runs a five-Pokemon Cap Lv 35 pressure gauntlet. Focus Sash Krokorok disrupts your lead, Sitrus Berry Mudsdale soaks up physical hits, Light Clay Toedscruel sets Reflect and Trick Room, Soft Sand Excadrill punishes anything slower, and Lv 36 Mega Camerupt hits like a freight train.',
     arenaBrief:
       'Ride the underground mining platforms down through five levels of workers until the deepest lift opens into Clay’s cavern.',
     dossierLore:
@@ -1310,7 +1310,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Jet Badge · TM62 Acrobatics · Aerodactylite · Cap Lv 44',
     quote: 'Clear the tarmac! Once my Ace goes Mega, nobody in Unova flies faster.',
     storyDeck:
-      'Skyla punishes switching at Cap Lv 40. Focus Sash Swoobat opens with Knock Off and Taunt, Wacan Berry Swanna baits Electric attacks, Flying Gem Archeops launches an opening nuke, Rocky Helmet Skarmory walls frail physical sweepers, and Lv 41 Mega Aerodactyl outruns nearly the entire Pokedex.',
+      'Skyla punishes switching at Cap Lv 40. Focus Sash Swoobat opens with Knock Off and Taunt, Charti Berry Talonflame survives a Rock move and pivots out with U-turn, Flying Gem Archeops launches an opening nuke, Rocky Helmet Skarmory walls frail physical sweepers, and Lv 41 Mega Aerodactyl outruns nearly the entire Pokedex.',
     arenaBrief:
       'Step into the directional cannons around the hangar to launch yourself across platforms onto Skyla’s cockpit runway.',
     dossierLore:
@@ -1331,11 +1331,11 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Freeze Badge · TM79 Frost Breath · Froslassite · Cap Lv 48',
     quote: 'Cold air strips away hesitation. Endure the blizzard, or shatter before my final act.',
     storyDeck:
-      'Brycen uses Reflect to buy time while hail wears down your team. Icy Rock Vanilluxe starts the storm, Light Clay Cryogonal sets Reflect, Focus Sash Weavile threatens fast dark/ice sweeps, Sitrus Berry Beartic powers up in Hail, and Lv 45 Mega Froslass punishes careless Fighting attacks with Ghost immunity.',
+      'Icy Rock Vanilluxe brings long-lasting snow. Sitrus Berry Cetitan doubles its Speed in it with Slush Rush, Focus Sash Weavile picks off weakened targets, and NeverMeltIce Beartic can use Swords Dance. Lv 45 Mega Froslass can use Destiny Bond, and Fighting moves cannot touch it.',
     arenaBrief:
       'Slide across frozen corridors and hit angled ice switches to redirect your momentum toward Brycen’s stage.',
     dossierLore:
-      'Brycen awards the Freeze Badge and Froslassite before he leaves for Pokéstar Studios. Change the weather or bring Brick Break to break through Reflect.',
+      'Brycen awards the Freeze Badge and Froslassite before he leaves for Pokéstar Studios. Change the weather to slow Cetitan down.',
     gymPuzzleNote:
       'Watch for the curved ice bumpers; stepping on floor buttons flips which direction the bumpers deflect you.',
     plans: [milestonePlan('bw1_gym7_brycen')],
@@ -1353,7 +1353,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Legend Badge · TM82 Dragon Tail · Ampharosite · Cap Lv 55',
     quote: 'Show me the strength of a Trainer worthy of the Legendary Dragon of Truth!',
     storyDeck:
-      'Opelucid Gym pushes you to your first full six-Pokemon Cap Lv 48 battle. Rocky Helmet Druddigon punishes contact moves, Yache Berry Altaria/Flygon shrugs off your first Ice move, Life Orb Flygon / Scope Lens Kingdra pressures speed tiers, Haban Berry Hydreigon punishes Dragon mirrors, Lum Berry Haxorus uses Dragon Tail to force switches through Stealth Rock, and Lv 49 Mega Ampharos flips the script with Mold Breaker Electric/Dragon bulk.',
+      'Opelucid Gym pushes you to your first full six-Pokemon Cap Lv 48 battle. Rocky Helmet Druddigon punishes contact moves, Yache Berry Altaria/Flygon shrugs off your first Ice move, Assault Vest Goodra/Archaludon soaks up special attacks, Haban Berry Noivern punishes Dragon mirrors, Lum Berry Haxorus uses Dragon Tail to force switches through Stealth Rock, and Lv 49 Mega Ampharos flips the script with Mold Breaker Electric/Dragon bulk.',
     arenaBrief:
       'Ride the two colossal dragon statues up and down the arena, stepping onto their jaws and tail switches to rotate bridges.',
     dossierLore:
@@ -1374,7 +1374,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Golurkite · 1/4 League Seal',
     quote: 'Welcome, challenger! Let us write a chapter together that haunts the library forever.',
     storyDeck:
-      'Shauntal opens with Leftovers Cofagrigus (Mummy + Will-O-Wisp hazard), pivots through Sitrus Berry Jellicent and Drifblim, brings Choice Scarf Chandelure as a blistering revenge killer, and closes with Lv 56 Mega Golurk.',
+      'Shauntal opens with Leftovers Cofagrigus (Mummy + Will-O-Wisp hazard), pivots through Sitrus Berry Jellicent and Focus Sash Ceruledge, brings Choice Scarf Chandelure as a blistering revenge killer, and closes with Lv 56 Mega Golurk.',
     arenaBrief:
       'Choose any of the four Elite Four chambers in any order. Heal fully between rooms using Hyper Potions/Full Restores.',
     dossierLore:
@@ -1395,10 +1395,10 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Sharpedonite · 1/4 League Seal',
     quote: 'Life is a serious battle, and you have to use the tools you are given. Let us see your hand.',
     storyDeck:
-      'Grimsley plays high-risk offense at Cap Lv 55. Focus Sash Liepard disrupts leads, Lum Berry Scrafty sets up Dragon Dance, Choice Scarf Krookodile looks for Moxie chains, Life Orb Bisharp threatens Sucker Punch, and Lv 56 Mega Sharpedo shreds frail teams with Speed Boost into Strong Jaw Crunch.',
+      'Grimsley plays high-risk offense at Cap Lv 55. Focus Sash Liepard disrupts leads, Lum Berry Scrafty sets up Dragon Dance, Choice Scarf Krookodile lowers your Attack with Intimidate, Eviolite Bisharp threatens Sucker Punch, and Lv 56 Mega Sharpedo shreds frail teams with Strong Jaw Crunch.',
     arenaBrief: 'Step onto the velvet stairs to enter Grimsley’s casino hall.',
     dossierLore:
-      'Grimsley awards Sharpedonite. Never let Mega Sharpedo Protect for a free Speed Boost without a bulky Fighting or Fairy answer ready to take a boosted Crunch.',
+      'Grimsley awards Sharpedonite. Mega Sharpedo often opens with Protect. Keep a bulky Fighting or Fairy answer ready to take a Strong Jaw Crunch.',
     gymPuzzleNote:
       'Watch Bisharp’s Defiant: avoid dropping its stats with Intimidate unless you can KO it immediately with a 4x Fighting move.',
     plans: [milestonePlan('bw1_e4_grimsley')],
@@ -1415,12 +1415,12 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Galladite · 1/4 League Seal',
     quote: 'Stand firm! Every blow in this ring tests whether your resolve bends or breaks.',
     storyDeck:
-      'Marshal opens with Throh and Sawk. Life Orb Mienshao pivots with U-turn/High Jump Kick, Flame Orb Guts Conkeldurr hits astronomical Attack, and Lv 56 Mega Gallade blends Fighting and Psychic coverage at 110 Speed.',
+      'Marshal opens with Throh and Annihilape. Life Orb Mienshao pivots with U-turn and hits hard with Hi Jump Kick, Flame Orb Guts Conkeldurr hits astronomical Attack, and Lv 56 Mega Gallade blends Fighting and Psychic coverage at 110 Speed.',
     arenaBrief: 'Climb the stone dojo steps to face Alder’s senior apprentice.',
     dossierLore:
-      'Marshal rewards Galladite. Throh, Sawk and Mienshao carry Stone Edge, so Flying sweepers must be fast or backed by Ghost/Fairy pivots.',
+      'Marshal rewards Galladite. Throh and Mienshao carry Stone Edge, so Flying sweepers must be fast or backed by Ghost/Fairy pivots.',
     gymPuzzleNote:
-      'Watch for Focus Sash Sawk and Flame Orb Conkeldurr; Psychic, Fairy, and Ghost attackers punish his low Special Defense.',
+      'Watch for Rocky Helmet Annihilape and Flame Orb Conkeldurr; Psychic, Fairy, and Ghost attackers punish his low Special Defense.',
     plans: [milestonePlan('bw1_e4_marshal')],
   },
   bw1_e4_caitlin: {
@@ -1435,10 +1435,10 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Audinite · 1/4 League Seal',
     quote: 'Do not bore me with clumsy tactics. Show me elegance worthy of waking me from sleep.',
     storyDeck:
-      'Caitlin runs bulky Special offense at Cap Lv 55: Leftovers Musharna, Life Orb Magic Guard Reuniclus, Flame Orb Sigilyph, Choice Specs Gothitelle (Shadow Tag trap!), and Lv 56 Mega Audino (Normal/Fairy wall with Wish and Protect).',
+      'Caitlin runs bulky Special offense at Cap Lv 55: Leftovers Musharna, Life Orb Reuniclus, Magic Guard Sigilyph with a Flame Orb, Wise Glasses Hatterene (Magic Bounce), and Lv 56 Mega Audino (Normal/Fairy wall with Wish and Protect).',
     arenaBrief: 'Step onto the floating bedchamber dais to wake Caitlin for battle.',
     dossierLore:
-      'Caitlin awards Audinite. Her biggest danger is Choice Specs Gothitelle trapping a weakened Fighting/Poison mon, followed by Mega Audino walling pure Dark sweepers.',
+      'Caitlin awards Audinite. Her biggest danger is Hatterene, which can use Calm Mind and send status moves back with Magic Bounce. Mega Audino then walls pure Dark sweepers.',
     gymPuzzleNote:
       'Pair your Dark/Ghost sweeper with a Steel or Poison attacker so Mega Audino’s Fairy typing cannot stall you out.',
     plans: [milestonePlan('bw1_e4_caitlin')],
@@ -1476,7 +1476,7 @@ export const VOL3_BOSS_EDITORIAL: Readonly<Record<string, Vol3BossEditorial>> = 
     rewardText: 'Tyranitarite · Credits · Level Cap 75',
     quote: 'You meddling child! I am perfection! I alone will rule Unova with absolute power!',
     storyDeck:
-      'Ghetsis steps over N immediately after the Throne Room clash (N heals you first) with one of the toughest final-boss teams in the trilogy. Leftovers Cofagrigus poisons leads, Choice Band Bouffalant nukes switches, Sitrus Berry Seismitoad checks Fire/Electric, Focus Sash Bisharp threatens Sucker Punch, Expert Belt Eelektross carries zero weaknesses, and Lv 59 Mega Tyranitar unleashes Sand Stream devastation.',
+      'Ghetsis steps over N immediately after the Throne Room clash (N heals you first) with one of the toughest final-boss teams in the trilogy. Leftovers Cofagrigus poisons leads, Flame Orb Ursaluna powers up Facade with Guts, Sitrus Berry Seismitoad checks Fire/Electric, Focus Sash Kingambit threatens Sucker Punch, Expert Belt Eelektross carries zero weaknesses, and Lv 59 Mega Tyranitar unleashes Sand Stream devastation.',
     arenaBrief:
       'No trip back to the Pokemon Center between N and Ghetsis, though N restores your HP and PP completely right before Ghetsis attacks.',
     dossierLore:
@@ -1568,7 +1568,7 @@ export const VOL3_EXTRA_BOSS_META: Readonly<
     trainerSlug: 'n',
     gymAccent: 'fighting',
     quote: 'I want to see how strongly your Pokemon trust you before you challenge the Gym.',
-    tip: 'Pidove, Tympole, and Oran Berry Timburr sit right outside the Museum. A Grass or Flying lead clears Tympole and Timburr cleanly.',
+    tip: 'Pidove, Oran Berry Tympole, and Black Belt Timburr sit right outside the Museum. A Grass or Flying lead clears Tympole and Timburr cleanly.',
   },
   bw1_bianca_r4: {
     displayName: 'Bianca',
@@ -1613,7 +1613,7 @@ export const VOL3_EXTRA_BOSS_META: Readonly<
     trainerSlug: 'bianca',
     gymAccent: 'fighting',
     quote: 'Before you head into Chargestone Cave, let’s have one more battle! I brought a present!',
-    tip: 'Mienshao (Expert Belt) and Leftovers Musharna are real threats at Lv 29-30. Winning earns HM02 Fly.',
+    tip: 'Eviolite Mienfoo and Leftovers Musharna are real threats at Lv 29-30. Winning earns HM02 Fly.',
   },
   bw1_n_chargestone: {
     displayName: 'N',
@@ -1631,7 +1631,7 @@ export const VOL3_EXTRA_BOSS_META: Readonly<
     trainerSlug: 'cheren',
     gymAccent: 'dragon',
     quote: 'Alder asked me what I will do after becoming Champion. First, I need to beat you.',
-    tip: 'Cheren debuts Yache Berry Haxorus (Lv 37) alongside his fully evolved Lv 38 starter. Fairy or Steel walls stop Haxorus cold.',
+    tip: 'Cheren brings Eviolite Fraxure (Lv 38) alongside his fully evolved Lv 38 starter. Stop Fraxure before it uses Dragon Dance.',
   },
   bw1_bianca_r8: {
     displayName: 'Bianca',
@@ -1703,6 +1703,6 @@ export const VOL3_EXTRA_BOSS_META: Readonly<
     trainerSlug: 'veteran-m',
     gymAccent: 'electric',
     quote: 'Welcome to Game Freak! Ready to test your Cap 75 squad against all three elemental monkeys?',
-    tip: 'Morimoto pairs Focus Sash Liepard with all three fully evolved elemental monkeys (Life Orb Simipour, Choice Specs Simisear, Sash Simisage), Swoobat, and Lv 76 Expert Belt Zebstrika.',
+    tip: 'Morimoto pairs Focus Sash Liepard with all three fully evolved elemental monkeys (Life Orb Simipour, Choice Specs Simisear, Flying Gem Simisage), Swoobat, and Lv 76 Expert Belt Zebstrika.',
   },
 };

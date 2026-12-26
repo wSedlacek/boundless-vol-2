@@ -8,9 +8,9 @@ Vol. III joins Pokémon Black, Vol. II and Johto in one 24-badge campaign. It ru
 | --- | --- | --- |
 | I | Hilbert | The events of Black, starting in Nuvema Town |
 | II | Rosa | Vol. II's Unova story, two years later, starting in Aspertia City |
-| III | Both | Johto and Red, after both Unova stories are finished |
+| III | Rosa, then both | Johto from a new starter, straight after Giant Chasm, then the postgame and Red |
 
-A new game asks who goes first. Start with Hilbert to play in story order. Start with Rosa and Act I follows as Hilbert's memories after the Giant Chasm fracture (before Iris, who moves to postgame). Each act begins with its own starter, party and bag. After the reunion you can switch between Hilbert and Rosa and recover the Act I team from the PC Vault.
+A new game asks who goes first. Start with Hilbert to play in story order. Start with Rosa and Act I follows as Hilbert's memories after the Giant Chasm fracture (before Iris, who moves to postgame). Each act begins with its own starter, party and bag. Once Rosa finds Hilbert in Dragon's Den, you can switch between them and use the Act I team again.
 
 Act III Johto follows Mainland-first order from Olivine Harbor north to Ecruteak: Morty (Cap 24, Surf) -> Chuck (Cap 29, Fly) -> Jasmine (Cap 34) -> Falkner (Cap 39, Strength) -> Bugsy (Cap 44, Cut) -> Whitney (Cap 49) -> Pryce (Cap 54) -> Clair (Cap 59, Waterfall/Dive).
 
@@ -57,5 +57,6 @@ A change to Vol. I, Vol. II or `compat/boundless-b2/` therefore reaches Vol. III
 | `bw2_trilogy_overlay.json`, `johto_trilogy_overlay.json` | Encounter and boss changes on top of Vol. II for Acts II and III |
 | `trainer_teams.json`, `mega_stones.json`, `statics.json` | Teams, Mega Stones and one-time encounters across the acts |
 | `trilogy_dex_manifest.json` | Where every species can be found |
+| `route_tactics.json`, `progression_policy.json` | Challenge tactics, and reviewed odds of catching an answer to each early boss |
 
-After an edit, rebuild the guide's copies with the exporters in `tools/vol3/`. To test in the emulator, see [Vol. III testing](../internals/06_testing.md#vol-iii).
+The rules these files follow are in [the Vol. III doctrine](DOCTRINE.md). After an edit, rebuild the guide's copies with the exporters in `tools/vol3/`. To test in the emulator, see [Vol. III testing](../internals/06_testing.md#vol-iii).

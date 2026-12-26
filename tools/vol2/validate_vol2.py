@@ -41,6 +41,8 @@ from tools.species_ids import SpeciesIds
 from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM, VOL2_DATA_DIR, TYPES,
     BANNED_ITEMS, BANNED_MOVES, UNOVA_BADGE_CAPS, CAPPED_BOSS_ACE_BONUS_TIDS, SPLIT_WILD_BST_CEILINGS, wild_level_ceiling,
+    STRICT_AQUATIC_LAND_BAN, ALLOWED_AQUATIC_NON_WATER, FISHING_BIRD_BAN, SNOW_SPECIES,
+    SNOW_FORMS, HEAT_SPECIES, WINTER_AREAS, climate_requirement,
     BB2Lookup, ability_item_issue, item_issue, norm_key, personal_index_for, read_personal, write_personal,
     write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
     patch_custom_mart_prices,
@@ -71,39 +73,15 @@ def load_json(name: str, default):
         return json.load(f)
 
 
-# Law 10a. Use compiled species/form identities: ordinary Vulpix, Sandshrew,
-# Ponyta and Vol. II Ice retypes have no special climate requirement.
-_SNOW_SPECIES = {
-    'snorunt', 'glalie', 'froslass', 'snover', 'abomasnow', 'cubchoo', 'beartic',
-    'vanillite', 'vanillish', 'vanilluxe', 'cryogonal', 'bergmite', 'avalugg',
-    'snom', 'frosmoth', 'eiscue', 'cetoddle', 'cetitan',
-}
-_SNOW_FORMS = {('vulpix', 1), ('ninetales', 1), ('sandshrew', 1), ('sandslash', 1),
-               ('darumaka', 1), ('darmanitan', 2), ('darmanitan', 3)}
-_HEAT_SPECIES = {'slugma', 'magcargo', 'numel', 'camerupt', 'torkoal', 'turtonator',
-                 'magby', 'magmar', 'magmortar'}
-# Twist Mountain, Giant Chasm, Iceberg Chamber, Silver summit and Ice Path.
-_FROZEN_AREAS = {*range(23, 27), *range(32, 37), 91, 137, *range(208, 212)}
-# Outdoor tables that support winter, excluding indoor seasonal rotations.
-_WINTER_AREAS = {2, 27, 28, 43, 107, 111, 116, 117, 129, 159, 161, 163, 164,
-                 166, 178, 181, 182, 184}
-# Reversal Mountain and Burned Tower. Virbank's furnaces suit the Magby line.
-_FIRE_AREAS = {*range(48, 61), 171, 172}
-
-
-def climate_requirement(species: str, form: int, eid: int, season: int) -> str | None:
-    if species in _SNOW_SPECIES or (species, form) in _SNOW_FORMS:
-        if eid not in _FROZEN_AREAS and not (season == 3 and eid in _WINTER_AREAS):
-            return 'winter outdoors or a frozen habitat'
-    if species in _HEAT_SPECIES and eid not in _FIRE_AREAS:
-        if species in {'magby', 'magmar', 'magmortar'} and eid in {46, 47}:
-            return None
-        return 'a fire habitat'
-    return None
-
-
 def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: dict | None = None,
-                 item_report: dict | None = None, refresh_progression: bool = False, route_proposal: dict | None = None) -> tuple[list[str], dict]:
+                 item_report: dict | None = None, refresh_progression: bool = False, route_proposal: dict | None = None,
+                 load_json=None, preparation: bool = True) -> tuple[list[str], dict]:
+    """Audit the Vol. II campaign, or another campaign that supplies its own data through `load_json`.
+
+    The preparation audit reads reviews written for Vol. II's exact teams, so Vol. III turns it off
+    and checks those laws in tools/vol3/doctrine.py.
+    """
+    load_json = load_json or globals()['load_json']
     errors: list[str] = []
     stats: dict = {}
 
@@ -443,6 +421,20 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
         if split is not None:
             wild_species_by_split.setdefault(int(split), set()).update(seen_sp)
     stats['encounters_patched'] = len(enc_cfg.get('locations', []))
+
+    # Law 8c: a Mega is a battle form, so no compiled table may hold one.
+    from tools.vol2.vol2_lib import parse_mega_table
+    n065_wild = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/6/5')])
+    mega_forms = {(m['rom_species'], m['form']) for m in parse_mega_table(bytes(n065_wild.files[1017]), lut)}
+    for eid, table in enumerate(n127.files):
+        found = {
+            (sp_word & 0x7FF, sp_word >> 11)
+            for base in range(0, len(table) - 231, 232)
+            for _, off, cnt, _ in ENC_SLOTS
+            for sp_word, _, _ in struct.iter_unpack('<HBB', table[base + off:base + off + cnt * 4])
+        }
+        for sp_id, form in sorted(found & mega_forms):
+            errors.append(f"[Law 8c Wild Mega] enc_{eid} has {lut.species_names[sp_id]} form {form}, which is a Mega")
 
     # 5. Validate trainers_unova.json + trainers_johto.json + trainers_routes.json (Laws 3, 4, 5, 6, 11)
     unova_cfg = load_json('trainers_unova.json', {'trainers': []})
@@ -1541,25 +1533,6 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # - Zero non-aquatic grounded land dwellers in Surf (Water/aquatic preferred; Flying/Levitate permitted on Surf & Land)
     # - Zero birds or non-aquatic land dwellers on Fishing Rods (super_rod/rippling_rod strictly aquatic!)
     # - Zero Ice-type biome clashes in volcanic/desert zones
-    _STRICT_AQUATIC_LAND_BAN = {
-        'magikarp','gyarados','goldeen','seaking','horsea','seadra','kingdra','shellder','cloyster',
-        'tentacool','tentacruel','staryu','starmie','chinchou','lanturn','qwilfish','overqwil',
-        'remoraid','octillery','mantine','mantyke','carvanha','sharpedo','wailmer','wailord',
-        'barboach','whiscash','feebas','milotic','clamperl','huntail','gorebyss','relicanth','luvdisc',
-        'finneon','lumineon','basculin','basculegion','basculgion','alomomola','frillish','jellicent',
-        'skrelp','dragalge','clauncher','clawitzer','wishiwashi','mareanie','toxapex','bruxish',
-        'pyukumuku','arrokuda','barraskewda','barrskewda','dracovish','arctovish','finizen','palafin',
-        'veluza','dondozo','tatsugiri','lapras','seel','dewgong','spheal','sealeo','walrein',
-        'phione','manaphy','kyogre','dhelmise','pincurchin','corsola','omanyte','omastar',
-        'tirtouga','carracosta','binacle','barbaracle',
-    }
-    _ALLOWED_AQUATIC_NON_WATER = {
-        'dragalge','dhelmise','dratini','dragonair','dragonite','stunfisk','pincurchin','qwilfish','overqwil',
-        'clodsire','wooper','eiscue','tynamo','eelektrik','eelektross',
-        'inkay','malamar','clobbopus','grapploct','anorith','armaldo','lileep','cradily','masquerain','surskit',
-        'cursola','corsola','tadbulb','bellibolt','slowbro',
-    }
-    _FISHING_BIRD_BAN = {'pelipper','cramorant','wingull','swanna','ducklett','kilowattrel','wattrel','kilwattrel'}
     _HOT_BIOME_KW = ('desert', 'relic castle', 'reversal mountain', 'burned tower')
     _WATER_TYPE_ID = lut.type_id('Water')
     _FLYING_TYPE_ID = lut.type_id('Flying')
@@ -1608,12 +1581,12 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     types_e = (pr_e['type1'], pr_e['type2'])
                     is_water = _WATER_TYPE_ID in types_e
                     is_flying_or_float = (_FLYING_TYPE_ID in types_e) or (_LEVITATE_ID in (pr_e['ability1'], pr_e['ability2'], pr_e['ability_hidden']))
-                    if mname in ('grass', 'dark_grass', 'shimmering_grass') and sp_nk in _STRICT_AQUATIC_LAND_BAN:
+                    if mname in ('grass', 'dark_grass', 'shimmering_grass') and sp_nk in STRICT_AQUATIC_LAND_BAN:
                         errors.append(f"[Law 10a Ecology] Land table {zname} (enc_{eid} s={s_i}) {mname} has strict aquatic species {sp_nm!r}")
-                    if mname in ('surf', 'rippling_surf') and not (is_water or sp_nk in _ALLOWED_AQUATIC_NON_WATER or is_flying_or_float):
+                    if mname in ('surf', 'rippling_surf') and not (is_water or sp_nk in ALLOWED_AQUATIC_NON_WATER or is_flying_or_float):
                         errors.append(f"[Law 10a Ecology] Surf table {zname} (enc_{eid} s={s_i}) {mname} has non-aquatic terrestrial species {sp_nm!r}")
                     if mname in ('super_rod', 'rippling_rod'):
-                        if sp_nk in _FISHING_BIRD_BAN or not (is_water or sp_nk in _ALLOWED_AQUATIC_NON_WATER):
+                        if sp_nk in FISHING_BIRD_BAN or not (is_water or sp_nk in ALLOWED_AQUATIC_NON_WATER):
                             errors.append(f"[Law 10a Ecology] Fishing table {zname} (enc_{eid} s={s_i}) {mname} has non-fishing/bird species {sp_nm!r}")
                     if is_hot and _ICE_TYPE_ID in types_e:
                         errors.append(f"[Law 10a Biome] Volcanic/desert zone {zname} (enc_{eid} s={s_i}) {mname} has Ice-type {sp_nm!r}")
@@ -3041,7 +3014,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     # Law 5f: Mega Evolution Parity & Integrity (a/0/6/5[1017] <-> a/0/1/6 + a/0/1/8 + TML1)
     # Law 5g: Non-Mega Alternate Form Learnset & TM Parity (Cosmetic / Mid-Battle / Cap / Origin / Therian / Plate / Memory Forms)
     from tools.vol2.vol2_lib import (
-        parse_mega_table, sync_mega_forms, sync_alternate_forms, is_distinct_non_mega_form,
+        sync_mega_forms, sync_alternate_forms, is_distinct_non_mega_form,
         patch_learnset,
     )
     n065_val = ndspy.narc.NARC(rom.files[rom.filenames.idOf('a/0/6/5')])
@@ -4187,7 +4160,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             _tits4f = {p.get('item') for p in _t4f['pokemon']}
             _hasw4f = bool((_tmvs4f | _tabs4f) & _WSET_4F) or ('Charizardite Y' in _tits4f)
             # Law 15b Boss Duplicate Held Item Gate (applies to BOTH Normal & inline Challenge bosses!)
-            if _t4f.get('role') in ('gym', 'e4', 'champion', 'boss', 'rival', 'superboss'):
+            if _t4f.get('role') in ('gym_leader', 'elite_four', 'champion', 'evil_boss', 'rival', 'postgame_boss'):
                 _seen_boss_it: set[str] = set()
                 for _p4f_it in _t4f['pokemon']:
                     _bit = (_p4f_it.get('item') or '').strip()
@@ -4860,7 +4833,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
 
     # Reuse the same patched files, method gates and personal-form graph as the
     # hard checks. Do not publish a partial baseline after an upstream failure.
-    if not errors:
+    if preparation and not errors:
         try:
             audit = Audit(load_json('balance_policy.json', {}), lut, n016_sim,
                           ndspy.narc.NARC(rom.getFileByName('a/0/1/7')), _fam_root_8y)
@@ -4883,11 +4856,11 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
             candy = lut.item_id('Rare Candy')
             audit.mega = {(r['rom_species'], r['item_id']): r for r in mega_recs_val}
             training = audit.teams_and_income(all_tr_by_id, routes_cfg['trainers'], n091, n021, team_abilities)
-            snow = {canonical_species_name(lut.species_names[lut.rom_species(n)]) for n in _SNOW_SPECIES}
-            snow.update(f'{lut.species_names[lut.rom_species(n)]}:{f}' for n, f in _SNOW_FORMS)
-            heat = {lut.species_names[lut.rom_species(n)] for n in _HEAT_SPECIES}
+            snow = {canonical_species_name(lut.species_names[lut.rom_species(n)]) for n in SNOW_SPECIES}
+            snow.update(f'{lut.species_names[lut.rom_species(n)]}:{f}' for n, f in SNOW_FORMS)
+            heat = {lut.species_names[lut.rom_species(n)] for n in HEAT_SPECIES}
             audit.ecology(enc_cfg['locations'], n127, load_json('habitats.json', {}),
-                          load_json('species_ecology.json', {}), snow, heat, _WINTER_AREAS, _johto_enc_stage,
+                          load_json('species_ecology.json', {}), snow, heat, WINTER_AREAS, _johto_enc_stage,
                           {0: 66, 1: 66, 2: 72, 3: 87, 4: 95}, training,
                           candy_split=shops.get(candy, 99), candy_price=price(candy), ball_price=price(lut.item_id('Poké Ball')))
             starts = arrival_screen(enc_cfg['locations'], n127, n016_sim, n018_sim, n021, lut)

@@ -14,9 +14,9 @@ All Vol. II balance, species, learnsets, encounters, trainers, items, marts, and
 
 Act I has its own encounters, trainers, items and level curve. Acts II and III overlay the finished Vol. II data, so a Vol. II balance change can break a Vol. III rule.
 
-- **Run `make validate-vol3` after editing either `data/vol2/` or `data/vol3/`.** It needs no ROM and also runs in `make ci-3ds`.
+- **Run `make validate-vol3` after editing either `data/vol2/` or `data/vol3/`.** It needs no ROM and also runs in `make ci-3ds`. `make doctrine-vol3` runs Vol. II's own validator over all three acts and needs the ROM. See [the Vol. III doctrine](../vol3/DOCTRINE.md).
 - **Keep the C tables in step.** The level curve, statics and relocated ids are mirrored in `compat/boundless-vol3/src/`. The validator and `tests/port/test_vol3_compat.py` compare them.
-- **Refresh the guide.** `tools/vol3/export_vol3_guide_data.py` and `tools/vol3/export_teams.py` write the trilogy data bundled in `web/src/lib/`.
+- **Refresh the guide.** `tools/vol3/export_vol3_guide_data.py` and `tools/vol3/export_teams.py` write the trilogy data bundled in `web/src/lib/`. Do this before validating, because the checks read Act III's rescaled teams from there.
 - Overview and build steps: [`docs/vol3/README.md`](../vol3/README.md).
 
 ## Strategy Guide & Client-Side Patcher PWA (`web/`)
