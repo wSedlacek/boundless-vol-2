@@ -184,6 +184,23 @@ void bb2_battle_override_trainer_env(uint16_t trainer_id, uint16_t zone_id,
             }
         }
     }
+
+    /* 2026-12-22 OST secondary trainer BGM table @ AL[4] 0x022170A8
+     * (branch 0xE111 at 0x02216E6A -> `add r3, pc, #20; movs r2, #N` at 0x02217090). */
+    if (bgm != NULL && bb2_al4_u16(0x02216E6Au) == 0xE111u &&
+        bb2_al4_u16(0x02217090u) == 0xA305u && bb2_al4_u8(0x02217093u) == 0x22u) {
+        uint32_t extra_count = bb2_al4_u8(0x02217092u);
+        const uint8_t *extra_tbl = (extra_count > 0u) ? bb2_al4_ptr(0x022170A8u, extra_count * 4u) : NULL;
+        if (extra_tbl != NULL) {
+            for (i = 0; i < extra_count; i++) {
+                const uint8_t *e = extra_tbl + i * 4u;
+                if (rd16(e + 0) == trainer_id) {
+                    *bgm = rd16(e + 2);
+                    return;
+                }
+            }
+        }
+    }
 }
 
 bool bb2_battle_has_ost_wild_species_table(void)

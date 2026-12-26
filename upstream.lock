@@ -8,7 +8,7 @@
     },
     "ezequiel": {
       "url": "https://github.com/EzequielLuppino/Black-And-White-2-3DS.git",
-      "commit": "214e0f2c6946475c0e2c2f79c186d38c83b0fa8f",
+      "commit": "aca7abe92687b71be06fdb9ed8ac422907c7b2f8",
       "license": "GPL-3.0; preserve embedded third-party notices",
       "imports": [
         {

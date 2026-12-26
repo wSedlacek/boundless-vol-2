@@ -11,13 +11,13 @@ EXTERN(Vol2Ability_HeavyMetalEvents)
 EXTERN(Vol2Ability_LightMetalEvents)
 EXTERN(Vol2Ability_PickupEvents)
 SECTIONS {
-    . = 0x0223F580;
+    . = 0x0223F880;
     .text : { *(.text*) }
     .rodata : ALIGN(4) { *(.rodata*) }
     .data : ALIGN(4) { *(.data*) }
     .bss (NOLOAD) : { *(.bss*) *(COMMON) }
     ASSERT(SIZEOF(.data) == 0, "Vol. II ability rules must not have mutable initialized state")
     ASSERT(SIZEOF(.bss) == 0, "Vol. II ability rules must use native per-ability work")
-    ASSERT(. <= 0x0223F980, "Vol. II ability rules exceed their reserved slot")
+    ASSERT(. <= 0x0223FC80, "Vol. II ability rules exceed their reserved slot")
     /DISCARD/ : { *(.ARM.attributes) *(.ARM.exidx*) *(.ARM.extab*) *(.comment) *(.note*) }
 }

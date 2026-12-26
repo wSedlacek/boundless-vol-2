@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Declarative Feature Registry for Layer 1 Vol. I (Boundless Black 2 v1.1.0 + Collection r30.1).
+Declarative Feature Registry for Layer 1 Vol. I (Boundless Black 2 v1.1.0 + Collection r31).
 
 Every custom Layer 1 feature declares its exact ARM9, Autoload, and Overlay hooks in one
 self-contained FeaturePatch entry. Both `tools/nds/build_patch.py` (patching) and
@@ -13,44 +13,44 @@ from dataclasses import dataclass
 import struct
 
 # ============================================================================
-# Upstream Base Paths & Memory Map Constants (BB2 v1.1.0 + Collection r30.1)
+# Upstream Base Paths & Memory Map Constants (BB2 v1.1.0 + Collection r31)
 # ============================================================================
 
 OST_HTML_PATH = 'patches/nds/upstream/bb2-ost-patch/index.html'
 TRANSITIONS_V28_PATH = 'patches/nds/transitions_v28.bin'
-COL_XDELTA_PATH = 'patches/nds/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r30.1-all-in-one.xdelta'
+COL_XDELTA_PATH = 'patches/nds/upstream/bb2-patch-collection/patches/v1.1.0/BoundlessCollection-v1.1.0-r31-all-in-one.xdelta'
 COL_BASE_ROM_PATH = 'build/nds/bb2_v110_collection.nds'
 DEF_BPS_PATH = 'patches/nds/upstream/bb2-definitive-edition/assets/definitive-v1.1.0.5.bps'
 DEF_BASE_ROM_PATH = 'build/nds/bb2_v110_definitive.nds'
 DEF_EXPECTED_ROM_SHA256 = '2c3eb84b9dac6bbf91be703f2055f5b234d55f6cdbef7b9535363255370c6a71'
 
-# Boundless Collection r30.1 AL[6] + ArenaLo + Heap 1 anchors
+# Boundless Collection r31 AL[6] + ArenaLo + Heap 1 anchors
 COL_AL6_ADDR = 0x02232080
-COL_AL6_SIZE = 0x000045E0
-COL_AL6_BSS_SIZE = 0x00000320          # Hardware-zeroed payload .bss @ 0x02236660..0x02236980
+COL_AL6_SIZE = 0x000048E0
+COL_AL6_BSS_SIZE = 0x00000320          # Hardware-zeroed payload .bss @ 0x02236960..0x02236C80
 COL_ARENALO_ORIG = 0x02238500
-COL_VIEW_CORE_PTR = 0x022364A8         # BattleViewCore* stored by Collection r30.1 battle info hook
-COL_WILD_BATTLE_HOOK = 0x02234200      # Collection r30.1 OV 36 @ 0x021A18CA wild-battle/Nuzlocke hook -> 0x02168645
+COL_VIEW_CORE_PTR = 0x022367A4         # BattleViewCore* stored by Collection r31 battle info hook
+COL_WILD_BATTLE_HOOK = 0x022343F4      # Collection r31 OV 36 @ 0x021A18CA wild-battle/Nuzlocke hook -> 0x02168645
 CLEAN_WILD_BATTLE_FN = 0x02168644      # Clean BB2 OV 36 @ 0x021A18CA wild-battle target
 
-# Built-in Layer 1 Nuzlocke Challenge verification anchors (Collection r30.1; opt-in at New Game)
+# Built-in Layer 1 Nuzlocke Challenge verification anchors (Collection r31; opt-in at New Game)
 NUZ_ARM9_STATIC_HOOKS = (
     (0x0201DD9C, 4),  # nuzlocke-recalc-hp
     (0x02020EC8, 8),  # nuzlocke-recover
 )
 NUZ_AL4_FLAG_ADDR = 0x02216370         # 1 B: 0x0F (Nuzlocke intro script table hook)
-NUZ_BATTLE_STYLE_ADDR = 0x02233BF8     # B2_Nuzlocke_GetBattleStyle in Collection r30.1 AL[6]
+NUZ_BATTLE_STYLE_ADDR = 0x02233DEC     # B2_Nuzlocke_GetBattleStyle in Collection r31 AL[6]
 
 # Autoload[7] payload + Overworld Encounters layout:
-# - payload.bin:  0x02236980..0x0223F980 (36,864 B max slot; 0x0223F580..0x0223F980 Vol. II abilities)
-# - OW AL6:       0x0223F980..0x02240734 (0x0DB4 B)
-# - OW AL7:       0x02240740..0x02240D80 (0x0640 B)
-# - OW BSS:       0x02240D80..0x02241AC0 (0x0D40 B via Autoload[7].bss)
-PAYLOAD_ADDR = 0x02236980
+# - payload.bin:  0x02236C80..0x0223FC80 (36,864 B max slot; 0x0223F880..0x0223FC80 Vol. II abilities)
+# - OW AL6:       0x0223FC80..0x02240A34 (0x0DB4 B)
+# - OW AL7:       0x02240A40..0x02241080 (0x0640 B)
+# - OW BSS:       0x02241080..0x02241DC0 (0x0D40 B via Autoload[7].bss)
+PAYLOAD_ADDR = 0x02236C80
 ARENALO_ARM9_ADDR = 0x0207B3F0
 NDS_HEAP1_SIZE_ADDR = 0x0208EE70
-NDS_HEAP1_COL_SIZE = 0x0019FD00        # Collection r30.1 Heap 1 size
-NDS_HEAP1_NEW_SIZE = 0x00194900        # Layer 1 Base (ArenaLo 0x02243700 + 0x6000 + Heap1 = 0x023DE000)
+NDS_HEAP1_COL_SIZE = 0x0019FD00        # Collection r31 Heap 1 size
+NDS_HEAP1_NEW_SIZE = 0x00194600        # Layer 1 Base (ArenaLo 0x02243A00 + 0x6000 + Heap1 = 0x023DE000)
 
 OV170_OPCODE_TABLE_ADDR = 0x02181CB4
 
@@ -61,30 +61,30 @@ OW_AL7_SIZE     = 0x00000640
 OW_OLD_BSS_BASE = 0x02220300
 OW_BSS_SIZE     = 0x00000D40
 
-OW_NEW_AL6_BASE = 0x0223F980
-OW_NEW_AL7_BASE = 0x02240740
-OW_NEW_BSS_BASE = 0x02240D80
+OW_NEW_AL6_BASE = 0x0223FC80
+OW_NEW_AL7_BASE = 0x02240A40
+OW_NEW_BSS_BASE = 0x02241080
 
-# Verified BB2 v1.0.9 -> v1.1.0 Autoload[4] + ITCM symbol relocations + Collection r30.1 wild-battle chain
+# Verified BB2 v1.0.9 -> v1.1.0 Autoload[4] + ITCM symbol relocations + Collection r31 wild-battle chain
 OW_AL4_V9_TO_V10 = {
     0x01FFFC34: 0x01FFFE5C,            # ITCM original FieldTick fn (+0x228 in BB2 v1.1.0)
     0x0220D384: 0x0220E044,            # BL target inside AL6 (+0xCC0)
     0x0220E918: 0x0220F62C,            # literal pool fn ptr (+0xD14)
     0x0220EA94: 0x0220F7A8,            # literal pool data table (+0xD14)
     0x02215EBC: 0x022174F4,            # literal pool fn ptr (+0x1638)
-    0x02168644: COL_WILD_BATTLE_HOOK,  # Chain OW StartWildBattle -> Collection r30.1 wild-battle/Nuzlocke hook
+    0x02168644: COL_WILD_BATTLE_HOOK,  # Chain OW StartWildBattle -> Collection r31 wild-battle/Nuzlocke hook
 }
 OW_AL4_HOOK_ADDR = 0x0220E48A
 OW_AL4_HOOK_ORIG = 0x0220F62C
 
 # Relocated Definitive Edition v1.1.0.5 Moves + TM96-TM199 Table layout (6 self-contained blobs in Autoload[8])
-DEF_MOVES_BASE       = 0x02241AC0
-DEF_MOVES_TOTAL_SIZE = 0x000011F0      # 0x02241AC0..0x02242CB0
-DEF_MOVES_BSS_SIZE   = 0x00000340      # DEF_AL13_TMTBL trailing BSS (0x02242CB0..0x02242FF0)
+DEF_MOVES_BASE       = 0x02241DC0
+DEF_MOVES_TOTAL_SIZE = 0x000011F0      # 0x02241DC0..0x02242FB0
+DEF_MOVES_BSS_SIZE   = 0x00000340      # DEF_AL13_TMTBL trailing BSS (0x02242FB0..0x022432F0)
 
 # Always-resident In-Game Jukebox Engine (Autoload[9] right after AL[8], protected below ArenaLo)
-JUKEBOX_ADDR         = 0x02243000
-JUKEBOX_MAX_SIZE     = 0x00000700      # 0x02243000..0x02243700 (1.75 KB slot: Jukebox + JIT/GX hooks)
+JUKEBOX_ADDR         = 0x02243300
+JUKEBOX_MAX_SIZE     = 0x00000700      # 0x02243300..0x02243A00 (1.75 KB slot: Jukebox + JIT/GX hooks)
 DEF_MOVE_BLOBS = (
     # (name, def_seg_idx, src_off_in_seg, old_base, size, rel_off, code_start_rel, code_end_rel, exp_bls, exp_ptrs)
     ('DEF_AL4_TAIL',   12, 0x00000, 0x02235340, 0x007C, 0x0000, 0x0000, 0x007C,  0, 0),
@@ -215,12 +215,12 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
     FeaturePatch(
         id='nuzlocke_default_no',
         name='Nuzlocke Intro Defaults to No',
-        source='Collection r30.1 intro script 15',
+        source='Collection r31 intro script 15',
         al6_byte_patches=(
             (
                 # Cmd 0x03 arg2: 1 selects row 0 (Yes), 0 selects row 1 (No).
                 # OV294 0x021A3482 maps this argument to the menu cursor.
-                0x02235C80,
+                0x02235E78,
                 struct.pack('<I', 1),
                 struct.pack('<I', 0),
                 'Nuzlocke intro prompt: default cursor to No',
@@ -254,12 +254,12 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         ),
         al6_entry_hooks=(
             (0x02232088, 'Hook_Collection_GetOptionFlags', '064b10b5'),
-            (0x022332E8, 'Hook_Difficulty_GetLevelCap',    '10b5fef7'),
-            (0x022332FC, 'Hook_DexNav_ClampLevel',         '10b50400'),
+            (0x022334DC, 'Hook_Difficulty_GetLevelCap',    '10b5fef7'),
+            (0x022334F0, 'Hook_DexNav_ClampLevel',         '10b50400'),
         ),
         al6_byte_patches=(
             (
-                0x02235BB4,
+                0x02235DAC,
                 struct.pack('<12I', 0x1E, 0x2F, 0, 1, 0, 0, 0x03, 0x13, 0x14, 1, 0, 0),
                 struct.pack('<12I', 0x1E, 0x30, 0, 1, 0, 0, 0x01, 0x06, 0x00, 0, 0, 0),
                 'Nuzlocke intro script: skip Set battle style question (governed by Difficulty Mode)',
@@ -279,9 +279,9 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (0x0202AAEE, 'Hook_Infowin_DrawComm', 0x020454D4),
         ),
         al6_entry_hooks=(
-            (0x022333EC, 'Hook_BattleInfo_GaugeUpdate',   'f0b5adb0'),
-            (0x02233644, 'Hook_BattleInfo_GaugeExit',     '074b10b5'),
-            (0x0223367C, 'Hook_BattleInfo_DrawMoveTiles', 'ac23f0b5'),
+            (0x022335E0, 'Hook_BattleInfo_GaugeUpdate',   'f0b5adb0'),
+            (0x02233838, 'Hook_BattleInfo_GaugeExit',     '074b10b5'),
+            (0x02233870, 'Hook_BattleInfo_DrawMoveTiles', 'ac23f0b5'),
         ),
         ov_bl_hooks=(
             (167, 0x021CEF72, 'Hook_BattleInfo_StartTargetSelect', 0x021CEF94),
@@ -290,11 +290,11 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (168, 0x021EAE44, 'Hook_BattleInfo_DrawTargetPanels',  0x021EDC58),
             (168, 0x021EDD70, 'Hook_BattleInfo_PrintTargetName',   0x02021CFC),
             # Native Gen 5 Battle Bag Capture % Pills (OV 286 list cards + detail screen)
-            (286, 0x021F4830, 'Hook_BattleBag_DrawQty',            0x02233814),
+            (286, 0x021F4830, 'Hook_BattleBag_DrawQty',            0x02233A08),
             (286, 0x021F4BF0, 'Hook_BattleBag_DrawQty',            0x021F470C),
             # Quick Throw Last Used Poké Ball (OV 167 commit/root-menu + OV 168 Root Menu Infowin HUD)
             (167, 0x021B4100, 'Hook_QuickThrow_OnCommitBagItem',   0x021CF914),
-            (167, 0x021B371C, 'Hook_QuickThrow_StartRootMenu',     0x0223366C),
+            (167, 0x021B371C, 'Hook_QuickThrow_StartRootMenu',     0x02233860),
             (167, 0x021B3736, 'Hook_QuickThrow_CheckRootMenu',     0x021CF030),
             (168, 0x021EBABE, 'Hook_QuickThrow_DrawRootHud',       0x02048244),
             (168, 0x021EBED0, 'Hook_QuickThrow_DrawRootHud',       0x02048244),
@@ -475,8 +475,8 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         ov_bl_hooks=(
             (12,  0x0216AA68, 'Hook_MemoryLink_GetPlayerGender', 0x02010BD8),
             (12,  0x0216AA72, 'Hook_MemoryLink_GetPlayerName',   0x02010BE4),
-            # Collection r30.1 chains OV 162 @ 0x021A0332 -> 0x02233BA0 (Nuzlocke intro commit -> NewGame_ImportOutsideData).
-            (162, 0x021A0332, 'Hook_NewGame_ApplyDifficulty',    0x02233BA0),
+            # Collection r31 chains OV 162 @ 0x021A0332 -> 0x02233D94 (Nuzlocke intro commit -> NewGame_ImportOutsideData).
+            (162, 0x021A0332, 'Hook_NewGame_ApplyDifficulty',    0x02233D94),
         ),
     ),
     FeaturePatch(
@@ -583,7 +583,7 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
     ),
     FeaturePatch(
         id='jukebox_engine',
-        name='In-Game Jukebox BGM Override Engine (AL[9] @ 0x02243000)',
+        name='In-Game Jukebox BGM Override Engine (AL[9] @ 0x02243300)',
         source='nds/jukebox/jukebox_engine.c + nds/jukebox/jukebox_trampolines.s + shared/jukebox_catalog.h',
         arm9_bl_hooks=(
             (0x02005AD6, 'JB_Hook_BGMPopReload',   0x0206D2AC),
@@ -724,7 +724,7 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (0x02215A7C, 'Hook_Skin_Remap8_Read', '70b51e00'),
         ),
         ov_data_ptr_patches=(
-            (294, 0x021A3064, 'Hook_Intro_ScriptTable', 0x022354A0),
+            (294, 0x021A3064, 'Hook_Intro_ScriptTable', 0x02235698),
         ),
     ),
     FeaturePatch(
@@ -734,16 +734,16 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         # Nothing else references these ranges; the neighbouring Static Re-roll code and state stay.
         al6_byte_patches=(
             (0x02232CB4, bytes.fromhex(
-                '10b50024054ba200e15c0433d058013419f61efc042cf5d110bdc04694642302f0b51e4b89b0c25c0590002a31d10125'
+                '10b50024054ba200e15c0433d058013419f61efc042cf5d110bdc0468c662302f0b51e4b89b0c25c0590002a31d10125'
                 '65261b4b06a911cb11c111238021029205986d3201950095b8f79afe290019f60ffa144f002351220293310005980195'
                 '0095b8f78dfe0400002119f6fffb0221200019f68dfa200006a919f69ffa0c360121200019f6f4f910c7952ee2d1fff7'
-                'b7ff0598b9f76efd09b0f0bd0b030000bc4f23029864230213b50400b8f778fd244be35c002b03d0234b1b78002b3bd0'
+                'b7ff0598b9f76efd09b0f0bd0b030000b45123029066230213b50400b8f778fd244be35c002b03d0234b1b78002b3bd0'
                 '224be35c002b37d1fc34e4689c4233d1684601a90af69efea0422dd0009bbf2b0bd9019b252b27d8194b1c60c520c000'
                 'd3f556fafff784ff1ee01a00403a7f2a1ad801990a00283a772a15d8683b04222f2b05d8623913328a42924152420332'
-                '13000b48013b195c092903d00131c154002103e0002bf5d113bdc15401339a42fbd8d3e70e030000906423020b030000'
-                '94642302'
+                '13000b48013b195c092903d00131c154002103e0002bf5d113bdc15401339a42fbd8d3e70e030000886623020b030000'
+                '8c662302'
             ), bytes(0x154), 'C-Gear counter code: cleared'),
-            (0x02234FBC, bytes.fromhex('0020000000200000'), bytes(8), 'C-Gear counter position: cleared'),
+            (0x022351B4, bytes.fromhex('0020000000200000'), bytes(8), 'C-Gear counter position: cleared'),
         ),
         ov_byte_patches=(
             (79, 0x021EBC92, b'\x47\xf0\x1f\xf8', b'\x00\xf0\xc9\xfd', 'C-Gear actors: call original 0x021EC828'),

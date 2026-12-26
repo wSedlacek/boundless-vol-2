@@ -12,7 +12,7 @@ SECTIONS {
         . = ALIGN(4);
     }
     ASSERT(. <= 0x021922C0, "AI VM overlaps overlay 29")
-    . = 0x02236980;
+    . = 0x02236C80;
     .text : {
         KEEP(*(.text.entry))
         KEEP(*(.text.ai_entry))
@@ -24,12 +24,12 @@ SECTIONS {
     .data : ALIGN(4) {
         *(.data*)
     }
-    ASSERT(. <= 0x0223F580, "Layer 1 payload overflow into Vol. II-only ability slot")
-    .bss 0x02236660 (NOLOAD) : {
+    ASSERT(. <= 0x0223F880, "Layer 1 payload overflow into Vol. II-only ability slot")
+    .bss 0x02236960 (NOLOAD) : {
         *(.bss*)
         *(COMMON)
     }
-    ASSERT(. <= 0x02236980, "Payload .bss overflow into AL[7]")
+    ASSERT(. <= 0x02236C80, "Payload .bss overflow into AL[7]")
     /DISCARD/ : {
         *(.ARM.attributes)
         *(.ARM.exidx*)
@@ -234,7 +234,7 @@ B2_SaveData_GetEncountSave_FN = 0x0200DCF1;
 B2_OV36_EncCtx_Init_FN       = 0x021A0A1D;
 OW_GameData_GetParty_FN      = 0x0201735D;
 /* Thumb entry points within the relocated overworld AL6 blob. */
-BB2_OW_AL6                   = 0x0223F980;
+BB2_OW_AL6                   = 0x0223FC80;
 __aeabi_idiv                 = 0x02073F65; /* FX_DivS32 (hardware divider) */
 BB2_OW_FIELD_TICK_SYM        = BB2_OW_AL6 + 0x05D;
 BB2_OW_DESPAWN_SLOT_SYM      = BB2_OW_AL6 + 0x805;
@@ -357,7 +357,7 @@ B2_FX_Div                            = 0x02073DF1;
 B2_FX_Sqrt                           = 0x02073E29;
 B2_BmpWindow_GetBitmap_BI            = B2_BmpWindow_GetBitmap;
 B2_OV286_DrawItemQty_Orig            = 0x021F470D;
-B2_COL_LMUL                          = 0x022346E9;
+B2_COL_LMUL                          = 0x022348DD;
 QT_BagSave_GetPocketPtr              = B2_BagSave_GetPocketPtr;
 QT_HID_GetPressedKeys                = B2_GCTX_HIDGetPressedKeys;
 QT_TP_GetPointTrg                    = 0x0203DAC9;
@@ -380,8 +380,8 @@ QT_OV167_ClientChangeState           = 0x021B2169;
 QT_OV167_CloseRootMenu               = 0x021CF029;
 QT_OV167_CheckRootMenuResult         = 0x021CF031;
 QT_OV167_CommitBagItem               = 0x021CF915;
-QT_Col_StartRootMenu                 = 0x0223366D;
-QT_Col_Nuzlocke_CatchBlocked         = 0x02234275;
+QT_Col_StartRootMenu                 = 0x02233861;
+QT_Col_Nuzlocke_CatchBlocked         = 0x02234469;
 
 /* battle_scan.c */
 NativePlayerClient                   = 0x021B9175;
@@ -422,7 +422,7 @@ B2_OV162_SetItemActorsVisible        = 0x0219F8C9;
 B2_OV162_SetItemPalette              = 0x0219F5CD;
 B2_OV162_GetScreenRow                = 0x0219F5FD;
 B2_OV162_WipeOut                     = 0x0219FFA9;
-B2_OV162_NewGame_ImportOutside       = 0x02233BA1;
+B2_OV162_NewGame_ImportOutside       = 0x02233D95;
 
 /* mega_pokedex.c */
 B2_AL4_FormDescMsgId_Orig            = 0x021FE1CD;

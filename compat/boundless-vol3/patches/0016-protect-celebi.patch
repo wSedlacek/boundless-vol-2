@@ -35,7 +35,7 @@ index cc8cc3dfed..9507e901d4 100644
          messageId = BoxWindows_Text_CantReleaseFusedKyurem;
          break;
 diff --git a/src/app/box/box_sequence.c b/src/app/box/box_sequence.c
-index 58863c09d0..2377f19d44 100644
+index 2145e864e7..740d46a8e2 100644
 --- a/src/app/box/box_sequence.c
 +++ b/src/app/box/box_sequence.c
 @@ -9,6 +9,7 @@
@@ -46,7 +46,7 @@ index 58863c09d0..2377f19d44 100644
  #include "constants/sound.h"
  #include "gfl/archive/archive_arc_tool.h"
  #include "gfl/gfl_graphics.h"
-@@ -6023,6 +6024,8 @@ static int Box2Sequence_ReleaseCheck(Box2SystemWork *syswk) {
+@@ -6092,6 +6093,8 @@ static int Box2Sequence_ReleaseCheck(Box2SystemWork *syswk) {
          msg = BOX_RELEASE_MESSAGE_NONE;
          if (PML_PkmGetParam(pkm, PKM_PARAM_IS_EGG, NULL) != 0) {
              msg = BOX_RELEASE_MESSAGE_EGG;

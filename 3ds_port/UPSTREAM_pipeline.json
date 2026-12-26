@@ -1,5 +1,5 @@
 {
-  "commit": "214e0f2c6946475c0e2c2f79c186d38c83b0fa8f",
+  "commit": "aca7abe92687b71be06fdb9ed8ac422907c7b2f8",
   "excluded": {
     "port/game/app/port_lowermenu.c": "Replacement bottom-screen menu excluded by the architecture.",
     "port/game/app/port_lowermenu.h": "Interface to excluded replacement menu.",
@@ -111,11 +111,11 @@
       "source": "port/game/app/gx3d_shadow_recv.v.pica"
     },
     {
-      "blob": "2f9859867f0c707d675a85e20815cfbc4a68ce59",
-      "bytes": 319723,
+      "blob": "ef567ce40375becad00d225cac47f021125a580d",
+      "bytes": 321299,
       "destination": "3ds_port/game/app/main_3ds.c",
       "mode": "100644",
-      "sha256": "c33ba38ffde668064c8aa5701861623e409f750a57dc699fd7e81dfacf975e20",
+      "sha256": "83b9e21a8d6d8833d58f03e4740fcf5f43c977e5424752924c1a65996e0fd20f",
       "source": "port/game/app/main_3ds.c"
     },
     {
