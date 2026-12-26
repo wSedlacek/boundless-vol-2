@@ -8,14 +8,20 @@
   import { createMultiPartStream } from '$lib/patch-stream';
   import { maybeGunzipStream } from '$lib/vcdiff';
 
-  let { release, manifest, disabled }: { release: PatchReleaseEntry; manifest: PatchManifest; disabled: boolean } =
-    $props();
+  let {
+    release,
+    manifest,
+    disabled,
+  }: { release: PatchReleaseEntry | null; manifest: PatchManifest | null; disabled: boolean } = $props();
   let progress = $state<number | null>(null);
   let failed = $state(false);
   let controller: AbortController | undefined;
   onDestroy(() => controller?.abort());
 
   async function download() {
+    if (!release || !manifest) {
+      return;
+    }
     if (controller) {
       controller.abort();
       return;
@@ -47,13 +53,18 @@
   }
 </script>
 
-<div class="flex flex-wrap items-center justify-between gap-1 font-mono text-xs">
-  <span>{release.outputFilename + '.xdelta'}</span>
-  {#if release.patchUncompressedSize}
-    <span>{formatBytes(release.patchUncompressedSize)}</span>
+<div class="flex items-center justify-between gap-1 font-mono text-xs">
+  <span class="truncate">{release ? release.outputFilename + '.xdelta' : '—'}</span>
+  {#if release?.patchUncompressedSize}
+    <span class="shrink-0">{formatBytes(release.patchUncompressedSize)}</span>
   {/if}
 </div>
-<Button variant="outline" size="sm" onclick={download} disabled={disabled && progress === null}>
+<Button
+  variant="outline"
+  size="sm"
+  onclick={download}
+  disabled={!release || !manifest || (disabled && progress === null)}
+>
   {#if progress === null}
     <UiIcon icon="icon-[lucide--download]" />
     <span>Download raw patch</span>

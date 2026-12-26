@@ -824,8 +824,8 @@
               </div>
             </dl>
 
-            {#if manifest && selectedRelease && hasHostedParts}
-              {#key selectedRelease.id}
+            {#if manifestPending || hasHostedParts}
+              {#key selectedRelease?.id}
                 <RawPatchDownload {manifest} release={selectedRelease} disabled={patching} />
               {/key}
             {/if}
