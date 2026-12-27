@@ -1,3 +1,4 @@
+import { RELAY_URL as UC_DEFAULT_URL } from '../relay';
 import { STORAGE_KEYS, readStored, writeStored } from '../storage';
 import { downloadBytes } from '../download';
 import { campaignBadgeCounts, badgeScore, badgeBreakdown } from './campaign-badges';
@@ -125,7 +126,6 @@ export function createUnovaConnectController(ctx: ProfileRuntimeCtx): UnovaConne
 
   // 3c. Unova Connect Cloud Client (Leaderboards, Cloud Saves, Gifts, GTS)
   const UC_STORE_KEY = STORAGE_KEYS.unovaConnect;
-  const UC_DEFAULT_URL = 'https://unova-link.arcanus-studio.workers.dev';
   const UC: { baseUrl: string; backupToken: string; profileId: string; profileToken: string } = (() => {
     const def = { baseUrl: UC_DEFAULT_URL, backupToken: '', profileId: '', profileToken: '' };
     try {

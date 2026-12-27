@@ -140,6 +140,7 @@ Read the matching doc before changing code in that area; review enforces them.
 
 | Skill | Use when |
 | --- | --- |
+| `bug-reports` | Pulling or triaging player submissions from the website inbox |
 | `build-and-verify` | Building NDS ROMs/xdeltas, `make doctor`, 3DS sync, Vol. III builds |
 | `release-pages` | Preparing or publishing a synchronized Strategy Guide and patch release |
 | `install-to-3ds` | Packaging/repackaging CIAs, wireless NSA install, pulling 3DS logs/saves |

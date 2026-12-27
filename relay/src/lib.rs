@@ -2,6 +2,8 @@ use serde::{Deserialize, Serialize};
 use worker::*;
 
 mod lan_tls;
+mod reports;
+pub use reports::BugReports;
 
 const PROTOCOL_VERSION: u32 = 2;
 const MAX_PEERS: usize = 8;
@@ -1533,6 +1535,12 @@ async fn main(req: Request, env: Env, _ctx: Context) -> Result<Response> {
 
     let url = req.url()?;
     let path = url.path();
+
+    if path == "/api/v1/bug-reports" {
+        let response = apply_cors(reports::route(req, env).await?)?;
+        response.headers().set("Cache-Control", "private, no-store")?;
+        return Ok(response);
+    }
 
     if path == "/" || path == "/health" {
         let body = serde_json::json!({

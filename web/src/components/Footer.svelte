@@ -1,5 +1,6 @@
 <script lang="ts">
   import { guideWindow } from '$lib/guide/guide-window';
+  import BugReport from './BugReport.svelte';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { Button } from '$lib/components/ui/button';
   import { Separator } from '$lib/components/ui/separator';
@@ -70,6 +71,10 @@
         </div>
       </div>
     </div>
+
+    {#if typeof window !== 'undefined'}
+      <BugReport />
+    {/if}
 
     <div class="ft-disclaimer" role="note" aria-label="Fan Project Disclaimer">
       <UiIcon icon="icon-[lucide--shield]" />

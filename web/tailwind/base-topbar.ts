@@ -132,7 +132,7 @@ export default [
   ],
   [
     '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
-    'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_88px)_-_var(--guide-nav-space,_0px))] flex flex-col min-w-0 pb-10',
+    'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_88px))] flex flex-col min-w-0 pb-10',
   ],
   ['#vol2-dex', 'flex-[1_0_auto] flex flex-col [border-bottom:0]'],
   ['#view-ref .appendix:last-child', '[border-bottom:0]'],
