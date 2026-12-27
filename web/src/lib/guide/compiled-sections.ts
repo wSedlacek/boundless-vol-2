@@ -323,7 +323,7 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
         },
         10: {
           cap: 'POST GAME · CAP 67',
-          lead: 'After Return #2 in Accumula Town, choose Continue to reload as Hilbert in Nuvema Town with all three teams, full PC storage from every act, SELECT character switching, and Celebi Time Travel unlocked. Clear Champion Iris (Cap 67), explore N’s Castle and Dragonspiral Tower, and sweep Unova’s eastern routes, legendaries, and League rematches.',
+          lead: 'Choose Continue after the true ending to receive Lv 70 Celebi in Nuvema Town. With Celebi in your party, use Time Travel to return to Rosa’s Unova. Clear Champion Iris (Cap 67), explore N’s Castle and Dragonspiral Tower, and sweep Unova’s eastern routes, legendaries, and League rematches.',
         },
         13: {
           cap: 'POST GAME · CAP 82 / 86 / 95',

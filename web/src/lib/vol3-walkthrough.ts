@@ -788,9 +788,9 @@ export const VOL3_HILBERT_CHAPTERS: ReadonlyArray<Vol3Act1ChapterSpec> = [
     badgeBossKey: 'bw1_post_alder',
     guidance: 'Continue as Hilbert after the finale, explore eastern Unova, and challenge Champion Alder.',
     leadProse:
-      'Once the Johto convergence concludes in Accumula Town, choosing Continue reloads you in Hilbert’s bedroom in Nuvema Town with all three teams, full PC storage from every act, SELECT character switching, and Celebi Time Travel unlocked. Head downstairs to receive the Super Rod from Looker, open the eastern gate of Opelucid City through Routes 11 to 15, and challenge Cynthia, Cheren, Bianca, Morimoto, and Champion Alder at Cap 75.',
+      'Choose Continue after the true ending to wake up in Hilbert’s bedroom in Nuvema Town. Lv 70 Celebi joins your party or goes to your PC if your party is full. If both your party and PC were full, or you finished the story before the gift was added, make room and visit the Ilex Forest shrine to collect Celebi. You can now use Celebi’s Time Travel and access the teams and boxes from all three acts. Head downstairs to receive the Super Rod from Looker, open the eastern gate of Opelucid City through Routes 11 to 15, and challenge Cynthia, Cheren, Bianca, Morimoto, and Champion Alder at Cap 75.',
     objectives: [
-      'Walk downstairs in Hilbert’s Nuvema Town house (or use Celebi Time Travel to return two years earlier) to claim the Super Rod from Looker.',
+      'Walk downstairs in Hilbert’s house to claim the Super Rod from Looker.',
       'Leave Opelucid City by the east gate and follow Routes 11 to 15 to Marvelous Bridge.',
       'Explore Challenger’s Cave, Giant Chasm and P2 Laboratory, and find the six sages for their TMs.',
       'Battle Cynthia in Undella Town, Cheren on Victory Road and Morimoto in Castelia City.',

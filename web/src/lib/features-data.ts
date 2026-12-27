@@ -183,7 +183,7 @@ export const LAYER_MATRIX_ROWS: ReadonlyArray<LayerMatrixRow> = [
     get vol2() {
       return story('roleMatrix');
     },
-    vol3: 'Unova × 2 · Johto · 1,025 Pokémon',
+    vol3: '1,007 obtainable · 18 reserved for Sinnoh',
     n3ds: 'Vol. I · Vol. II · Vol. III',
   },
   {
@@ -1112,7 +1112,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol3-reunion',
             blurb: 'Look for different Pokémon on familiar Unova routes and retabled Johto habitats.',
             details:
-              'Revisit Unova two years later to see which Pokémon stayed, evolved or moved away, and which species arrived.',
+              'Revisit Unova two years later to find new species on familiar routes. After the true ending, look for 63 special encounters at 49 sites. At a shared Poké Ball, catch the current Pokémon and interact again for the next one.',
           },
           {
             id: 'vol3-travel',
@@ -1122,7 +1122,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             blurb:
               'Switch between Rosa and Hilbert via SELECT once he joins at Kanto’s Power Plant, and travel across eras in post-game.',
             details:
-              'After Return #2, reload as Hilbert in Nuvema Town with Celebi Time Travel unlocked to move freely between Act I Post Game (Alder Cap 75), Act II Post Game (Iris Cap 67), and Act III Post Game (Indigo Plateau Cap 86 and Red on Mt. Silver at Cap 95).',
+              'Choose Continue after the true ending to receive Celebi in Nuvema Town. With Celebi in your party, use Time Travel to move between Act I Post Game (Alder Cap 75), Act II Post Game (Iris Cap 67), and Act III Post Game (Indigo Plateau Cap 86 and Red on Mt. Silver at Cap 95).',
           },
           {
             id: 'vol3-vault',

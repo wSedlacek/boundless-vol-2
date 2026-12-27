@@ -1532,7 +1532,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
         code: 'S3-11',
         badge: 'ACCUMULA PLAZA · TRUE ENDING',
         title: 'Refusing the Split & Entering Post Game',
-        body: 'Choose the third answer. N walks off, the game saves, and the credits roll to THE END. Choose Continue at the title screen to wake up as Hilbert in Nuvema Town with all three teams, full PC storage, SELECT switching, and Celebi Time Travel for every act’s post-game.',
+        body: 'Choose the third answer, “Neither.” N walks off, the game saves, and the credits roll. Choose Continue at the title screen. You wake up as Hilbert in Nuvema Town, where Lv 70 Celebi joins your party. If your party is full, check your PC.',
         reward: 'Post Game (Iris Cap 67, Alder Cap 75, Indigo Cap 86, Red Cap 95)',
       }),
       stageItem({

@@ -24,7 +24,7 @@ const milestones: Record<string, string> = {
   act2_timeskip:
     'Rosa starts in Aspertia City. If Hilbert went first, his Pokémon and Mega Stones stay in storage until he joins her at Kanto’s Power Plant.',
   act3_reunion:
-    'Hilbert joins Rosa for good at Kanto’s Power Plant. From then on, press SELECT to switch between Rosa and Hilbert. Choose Time Travel from Celebi’s party menu anywhere you can Fly. It opens the other era’s map. Press R to switch eras, then pick a visited destination. Your party, boxes and Bag travel with you. Time Travel uses no move slot and never saves automatically. You can box Celebi, but you cannot release it. If you box it in the past, use R on the Town Map to return.',
+    'Hilbert joins Rosa for good at Kanto’s Power Plant. From then on, press SELECT to switch between Rosa and Hilbert. After the true ending, choose Continue to receive Celebi in Nuvema Town. Choose Time Travel from Celebi’s party menu anywhere you can Fly. It opens the other era’s map. Press R to switch eras, then pick a visited destination. Your party, boxes and Bag travel with you. Time Travel uses no move slot and never saves automatically. You can box Celebi, but you cannot release it. If you box it in the past, use R on the Town Map to return.',
 };
 const heroes: Record<string, string> = { act1: 'Hilbert', act2: 'Rosa', act3: 'Rosa & Hilbert' };
 const timing: Record<string, string> = { act2_timeskip: 'Two years later', act3_reunion: 'After beating Clair' };
