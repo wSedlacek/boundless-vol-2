@@ -1,18 +1,18 @@
 <script lang="ts">
-  import type { ActOneIntro, GuideSection } from '$lib/guide/sections';
+  import type { ChapterIntro, GuideSection } from '$lib/guide/sections';
   import { attachGuideSections } from '$lib/guide/compiled-sections';
   import ChapterList from './ChapterList.svelte';
   import ViewLoadError from '../../../components/ViewLoadError.svelte';
-  import { actOneChapter, actThreeChapter, loadActOne } from '$lib/act-one';
+  import { walkthroughChapter, loadActOne } from '$lib/act-one';
 
   let { section }: { section: GuideSection } = $props();
   let attempt = $state(0);
   let visits = $state(0);
   const request = $derived({
     attempt,
-    chapter: loadActOne().then(() => (section.actThree ? actThreeChapter() : actOneChapter())),
+    chapter: loadActOne().then(walkthroughChapter),
   });
-  const Loaded = $derived(section.actOne ? actOneChapter() : section.actThree ? actThreeChapter() : undefined);
+  const Loaded = $derived(section.act ? walkthroughChapter() : undefined);
 
   const onLeave = () => visits++;
 
@@ -26,14 +26,14 @@
   }
 </script>
 
-{#snippet intro(ch: ActOneIntro)}
+{#snippet intro(ch: ChapterIntro)}
   <ChapterList title="Chapter Objectives" entries={ch.objectives} trackPrefix={`obj:${ch.id}`} />
   <ChapterList title="Field Notes &amp; Milestones" entries={ch.highlights} />
 {/snippet}
 
 {#if Loaded}
   <Loaded {section} {intro} />
-{:else if section.actOne || section.actThree}
+{:else if section.act}
   {#await request.chapter then Chapter}
     {#if Chapter}
       <Chapter {section} {intro} />

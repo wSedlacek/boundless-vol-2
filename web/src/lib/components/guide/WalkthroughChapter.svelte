@@ -1,14 +1,18 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { BASE, getMapImg } from '$lib/assets';
+  import { ensureCoreLoaded } from '$lib/data';
+  import { attachGuideSections, prepareRouteParties } from '$lib/guide/compiled-sections';
+  import { whenNearby } from '$lib/guide/nearby';
+  import { guideWindow } from '$lib/guide/guide-window';
   import { flushSync, untrack } from 'svelte';
   import { fromStore } from 'svelte/store';
   import { activeActChapter } from '$lib/guide-pages';
   import WalkthroughStage from '$lib/components/guide/WalkthroughStage.svelte';
   import EventCard from '$lib/components/guide/EventCard.svelte';
   import GiftCard from './GiftCard.svelte';
-  import { chapterContent } from '$lib/guide/act-one-chapter';
-  import { VOL3_HILBERT_CHAPTERS } from '$lib/vol3-walkthrough';
-  import type { ActOneIntro, GuideSection } from '$lib/guide/sections';
+  import { walkthroughContent } from '$lib/guide/walkthrough-chapter';
+  import type { ChapterIntro, GuideSection } from '$lib/guide/sections';
   import { _syncTrkRoot } from '$lib/guide/engine-tracker';
   import { createChapterPlate, syncChapterTransitRailsV2 } from '$lib/guide/editorial-chapters';
 
@@ -17,15 +21,90 @@
   import BattleSpread from './BattleSpread.svelte';
   import RouteFolio from './RouteFolio.svelte';
 
-  let { section, intro }: { section: GuideSection; intro: Snippet<[ActOneIntro]> } = $props();
-  const ch = $derived(VOL3_HILBERT_CHAPTERS[section.index]);
-  const chIdx = $derived(section.index);
+  let { section, intro }: { section: GuideSection; intro: Snippet<[ChapterIntro]> } = $props();
   const currentChapter = fromStore(activeActChapter);
-  const content = $derived(ch && currentChapter.current === section.id ? chapterContent(ch, chIdx) : undefined);
-  let range = $derived(content ? { start: 0, end: 0 } : undefined);
+  const content = $derived(currentChapter.current === section.id ? walkthroughContent(section) : undefined);
+  let range = $derived(content && !content.loadZones ? { start: 0, end: 0 } : undefined);
+  const zoneHeight = 1500;
+  let zoneSpreads = $state.raw<Record<string, string>>();
+
+  function attachZones(node: HTMLElement) {
+    if (!content?.loadZones) {
+      return;
+    }
+    const dispose = attachGuideSections(node, section.trilogy);
+    let cancelled = false;
+    const { ch, loadZones } = content;
+    void loadZones().then((data) => {
+      if (!cancelled) {
+        zoneSpreads = data;
+        const hashId = typeof location !== 'undefined' ? location.hash.replace(/^#/, '') : '';
+        if (hashId.startsWith('v3-a3-') && hashId !== ch.id) {
+          requestAnimationFrame(() => {
+            if (!cancelled && document.getElementById(hashId)) {
+              guideWindow().scrollToAnchor?.(hashId, { behavior: 'instant', updateHash: false });
+            }
+          });
+        }
+      }
+    });
+    return () => {
+      cancelled = true;
+      dispose();
+    };
+  }
+
+  function hydrateZoneNode(node: HTMLElement) {
+    const win = guideWindow();
+    for (const img of node.querySelectorAll<HTMLImageElement>('img[data-map]')) {
+      const zid = img.dataset['map'];
+      if (zid && !img.dataset['hyd']) {
+        img.dataset['hyd'] = '1';
+        img.src = getMapImg(zid, 'vol3') || `${BASE}maps/${zid}.webp`;
+        img.classList.remove('img-shimmer');
+      }
+    }
+    // mountGuideCard observes map sizes and batches pin layout across zones.
+    win.mountGuideCard?.(node);
+    if (node.querySelector('[data-gym-layout]')) {
+      void ensureCoreLoaded().then(() => {
+        if (!node.isConnected) {
+          return;
+        }
+        guideWindow().mountGuideCard?.(node);
+        for (const img of node.querySelectorAll<HTMLImageElement>('img[data-map]')) {
+          const zid = img.dataset['map'];
+          if (zid && img.src.startsWith('data:')) {
+            img.src = getMapImg(zid, 'vol3') || `${BASE}maps/${zid}.webp`;
+            img.classList.remove('img-shimmer');
+          }
+        }
+      });
+    }
+  }
+
+  function attachZoneHtml(html: string | undefined) {
+    return (node: HTMLElement) => {
+      if (!html) {
+        return;
+      }
+      const cancel = whenNearby(node, zoneHeight, () => {
+        const tpl = node.ownerDocument.createElement('template');
+        tpl.innerHTML = html;
+        prepareRouteParties(tpl.content);
+        // Atlas pin filtering needs the active chapter ancestor.
+        node.replaceChildren(tpl.content);
+        hydrateZoneNode(node);
+      });
+      return () => {
+        cancel?.();
+        node.replaceChildren();
+      };
+    };
+  }
 
   function appendBlocks(node: HTMLElement) {
-    if (!content) {
+    if (!content || content.loadZones) {
       return;
     }
     const total = content.blocks.length;
@@ -115,15 +194,23 @@
   data-ed-v2-chapter="1"
   {@attach attachSection}
   {@attach appendBlocks}
+  {@attach attachZones}
 >
-  {#if ch && content}
+  {#if content}
     <div class="ch-bento">
-      {@render intro(ch)}
+      {@render intro(content.ch)}
     </div>
 
     {#each content.blocks.slice(range?.start, range?.end) as item (item.key)}
       {#if item.kind === 'stage'}
-        <WalkthroughStage stage={item.stage} id={item.id} />
+        <WalkthroughStage stage={item.stage} id={item.id} machineScope={section.act} />
+      {:else if item.kind === 'zone'}
+        <div
+          id={`v3-a3-${item.zoneId}`}
+          class="v3-a3-zone-slot my-4 scroll-mt-28"
+          style:min-height={!zoneSpreads ? `${zoneHeight}px` : undefined}
+          {@attach attachZoneHtml(zoneSpreads?.[item.zoneId])}
+        ></div>
       {:else if item.kind === 'backtrack'}
         <BacktrackingSweep phase={item.phase} />
       {:else if item.kind === 'gift'}

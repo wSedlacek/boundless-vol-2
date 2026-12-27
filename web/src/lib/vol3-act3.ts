@@ -1,11 +1,8 @@
-import { esc } from './assets';
 import { ensureIdMapLoaded, fetchBlockPack, fetchSectionChunk } from './data';
-import { guideSections, gymBadges } from '../generated/meta.json';
+import { guideSections } from '../generated/meta.json';
 import rawAct3Bosses from './vol3-act3-bosses.json';
-import type { Vol3BossMon, Vol3EncounterEntry } from './vol3-walkthrough';
+import type { Vol3BossMon } from './vol3-walkthrough';
 import type { EditorialArtSlug } from './editorial-art';
-import type { Difficulty } from './types';
-import { renderChapterPlate } from './guide/editorial-chapters';
 
 export interface Vol3Act3BossData {
   readonly tid: number;
@@ -57,22 +54,10 @@ export interface Vol3Act3BossMeta {
   readonly tip: string;
 }
 
-export interface Vol3Act3RouteBlock {
-  readonly encId: number;
-  readonly name: string;
-  readonly note: string;
-}
-
 export type Vol3Act3TimelineItem =
   | { readonly kind: 'stage'; readonly key: string; readonly id: string; readonly stage: Vol3Act3Stage }
   | { readonly kind: 'event'; readonly key: string; readonly ev: Vol3Act3Event }
   | { readonly kind: 'zone'; readonly key: string; readonly zoneId: string; readonly label: string }
-  | {
-      readonly kind: 'route';
-      readonly key: string;
-      readonly route: Vol3Act3RouteBlock;
-      readonly entries: ReadonlyArray<Vol3EncounterEntry>;
-    }
   | { readonly kind: 'boss'; readonly key: string; readonly meta: Vol3Act3BossMeta; readonly data: Vol3Act3BossData };
 
 export interface Vol3Act3ChapterSpec {
@@ -1888,46 +1873,3 @@ export function loadAct3ZoneChunk(chapterId: string): Promise<Record<string, str
 export const VOL3_ACT3_CHAPTER_BY_ID = new Map<string, Vol3Act3ChapterSpec>(
   VOL3_ACT3_CHAPTERS.map((ch) => [ch.id, ch]),
 );
-
-export function buildAct3ChapterPlate(ch: Vol3Act3ChapterSpec, diff: Difficulty): string {
-  const badges = ch.badgeSlug ? gymBadges.filter((b) => b.slug === ch.badgeSlug) : [];
-  const stops = ch.items.flatMap((item) => {
-    if (item.kind === 'boss') {
-      return [
-        {
-          href: '#' + item.meta.anchorId,
-          code: item.data.kind === 'gym' ? 'GYM ' + item.data.gymOrder : 'VS',
-          label: '★ ' + item.meta.displayName,
-          isBoss: true,
-        },
-      ];
-    }
-    if (item.kind === 'stage') {
-      return [
-        {
-          href: '#' + item.id,
-          code: item.stage.code.replace(/^STAGE\s+/u, ''),
-          label: item.stage.location,
-          isBoss: false,
-        },
-      ];
-    }
-    return [];
-  });
-  return renderChapterPlate({
-    secId: ch.id,
-    badges,
-    chNum: ch.chNum,
-    volumeLabel: ch.id === 'v3-a3-1' ? 'UNOVA · ACT III' : 'JOHTO · ACT III',
-    eagerArt: ch.chNum === '01',
-    kickerText: `${ch.numberLabel} · ${ch.regionKicker}`,
-    capRaw:
-      diff === 'easy' ? 'EASY · CAPS OFF' : `${ch.capLabel.toUpperCase()}${diff === 'challenge' ? ' · CHALLENGE' : ''}`,
-    titleText: ch.title,
-    subText: ch.regionKicker,
-    leadHtml: esc(ch.leadProse),
-    artSlug: ch.artSlug,
-    artAlt: ch.artAlt,
-    stops,
-  });
-}
