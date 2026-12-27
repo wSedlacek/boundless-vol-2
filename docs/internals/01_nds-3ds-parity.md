@@ -52,7 +52,7 @@ Use this map whenever editing either side to verify you touched its counterpart:
 | SELECT menu, DexNav & Pokédex | `nds/payload/overworld_qol.c`, `nds/overlays/dexnav_*.c`, `nds/overlays/pokedex_strategy.c`, `nds/payload/mega_pokedex.c` | `src/bb2_overworld.*`, `src/bb2_dexnav*`, `src/bb2_pokedex_strategy.*`, `src/bb2_mega_pokedex.*`, `patches/0008-*` | — |
 | Options, themes & bag sorting | `nds/overlays/ov140_options.c`, `nds/payload/ui_themes.c`, `nds/payload/bag_autosort.c` | `src/bb2_ui.*`, `src/bb2_bag_autosort.*`, `patches/pokebw2/0013-*` | — |
 | Jukebox | `nds/jukebox/` | `src/bb2_jukebox.*` | `shared/jukebox_catalog.h` |
-| Local 3D battle backgrounds (untracked) | `patches/local/battle_bg_3d_ext.py` | `patches/local/bb2_battle_bg_3d.c` | Never in tracked files |
+| Local 3D battle backgrounds (untracked) | `patches/local/battle_bg_3d_nds.py` and `battle_bg_3d_nds.c` | `patches/local/bb2_battle_bg_3d.c` | Never in tracked files |
 
 ## Verifying parity
 
