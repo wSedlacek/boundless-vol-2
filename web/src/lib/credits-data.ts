@@ -183,9 +183,9 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         id: 'bb2-deluxe-jukebox',
         name: 'BB2 Deluxe Edition',
         author: 'CharizardMT',
-        role: 'In-Game Jukebox Catalog and Dialogue',
+        role: 'Story Co-Writer, Jukebox Catalog and Dialogue',
         details:
-          'CharizardMT created the jukebox catalog for his Boundless Black 2 Deluxe Edition patch. We adapted its 242 tracks and 11 categories for DS and New 3DS. His patch also supplied 130 dialogue and tournament text edits and restored missing text in three Pokédex entries.',
+          'CharizardMT co-wrote the story with William Sedlacek. Many of the ideas they developed together were his. He also created the jukebox catalog for his Boundless Black 2 Deluxe Edition patch. We adapted its 242 tracks and 11 categories for DS and New 3DS. His patch also supplied 130 dialogue and tournament text edits and restored missing text in three Pokédex entries.',
         url: `${REPOSITORY_URL}/blob/main/shared/jukebox_catalog.h`,
         secondaryUrl: `${REPOSITORY_URL}/blob/main/data/nds/deluxe_dialogue_polish.json`,
         urlLabel: 'Jukebox',

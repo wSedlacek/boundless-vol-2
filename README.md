@@ -154,6 +154,7 @@ PYTHONPATH=. .venv/bin/python3 tools/vol2/generate_vol2_docs.py
 
 ## Credits
 
+- **Story by William Sedlacek and CharizardMT** — Many of the ideas came from CharizardMT. The two writers developed them together over many conversations.
 - **magickappy** — *Pokémon Boundless Black 2*
 - **B4Ya** — [Community Guide](https://b4yaa.github.io/boundless-black-2/), [Trainer Profile documentation](https://b4yaa.github.io/boundless-black-2/docs/profile/) and [BB2-LiveSync](https://github.com/B4Yaa/BB2-LiveSync). See the [feature catalog](docs/nds/FEATURE_CATALOG.md#strategy-guide-live-sync--companion-inspiration) for the features they inspired.
 - **mymicrowaveisdry-web** — *Boundless Black 2 Extra Patch Collection*
