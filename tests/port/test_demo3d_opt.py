@@ -31,6 +31,8 @@ class Demo3dOptTests(unittest.TestCase):
                 '#include <stdint.h>\n'
                 'extern uint8_t NitroPort_IoReg[0x1000];\n'
                 'void NitroPort_Log(const char *fmt, ...);\n'
+                'int NitroPort_FieldOverlayLoaded(void);\n'
+                'int NitroPort_BattleOverlayLoaded(void);\n'
                 'int NitroPort_FieldEffect(void);\n'
                 'int NitroPort_SunShadows(void);\n'
                 '__attribute__((weak)) int NitroPort_OverlayLoadedNamed(const char *name);\n'
@@ -44,6 +46,7 @@ class Demo3dOptTests(unittest.TestCase):
                 'port/nitro/src/port_gx3d_vertex.c',
                 'port/nitro/include/nitro_port_gx3d.h',
                 'port/nitro/include/nitro_port_gx3d_vertex.h',
+                'port/nitro/include/nitro_port_shadow.h',
             ):
                 apply_patch(src, ROOT / 'patches/port/0004-nitro-3d-geometry-engine.patch', include=inc)
 
@@ -64,8 +67,10 @@ void NitroPort_Log(const char *fmt, ...) { (void)fmt; }
 uint64_t NitroPortPlatform_Nanoseconds(void) { return 0; }
 uint64_t NitroPortPlatform_Ticks(void) { return 0; }
 double NitroPortPlatform_TicksToMs(uint64_t t) { (void)t; return 0.0; }
-void NitroPortPlatform_Sleep(uint64_t ns) { (void)ns; }
+void NitroPortPlatform_Sleep(uint32_t us) { (void)us; }
 int NitroPort_OverlayLoadedNamed(const char *name) { (void)name; return 0; }
+int NitroPort_FieldOverlayLoaded(void) { return 0; }
+int NitroPort_BattleOverlayLoaded(void) { return 0; }
 int NitroPort_FieldEffect(void) { return 0; }
 int NitroPort_SunShadows(void) { return 0; }
 void NitroPort_Gx3dScenePublished(void) {}

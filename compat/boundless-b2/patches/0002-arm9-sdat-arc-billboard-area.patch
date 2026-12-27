@@ -934,7 +934,7 @@ index df4b1d638f..58c77a3ece 100644
  }
  
 diff --git a/src/system/sound/sound_system.c b/src/system/sound/sound_system.c
-index 3079a41dc2..cd20c3b27b 100644
+index 3079a41dc2..35c5addccb 100644
 --- a/src/system/sound/sound_system.c
 +++ b/src/system/sound/sound_system.c
 @@ -3,6 +3,7 @@
@@ -945,7 +945,18 @@ index 3079a41dc2..cd20c3b27b 100644
  #include "twl/sndex.h"
  
  // The game's sound system: it opens the sound archive and sets up the players, plays the BGM (with the BGM stack of
-@@ -136,6 +137,23 @@ void GFL_SoundUpdate(void) {
+@@ -17,7 +18,9 @@
+ #define SND_PLAYER_COUNT 5
+ #define SND_TRACK_COUNT 16
+ #define SND_THREAD_STACK_SIZE 0x400
+-#define SND_THREAD_PRIORITY 17
++// A timed sleep lets the SDK idle thread advance an entire display frame.
++// Give the archive loader a turn directly, then resume at a block boundary.
++#define SND_THREAD_PRIORITY OS_THREAD_LAUNCHER_PRIORITY
+ #define SND_HEAP_SIZE 0x9d000
+ // What NNS_SndArcSetLoadBlockSize reads at a time while a thread loads the next BGM
+ #define SND_LOAD_BLOCK_SIZE 0x1300
+@@ -136,6 +139,23 @@ void GFL_SoundUpdate(void) {
      if (sFadeFrames != 0) {
          sFadeFrames--;
      }
@@ -969,7 +980,7 @@ index 3079a41dc2..cd20c3b27b 100644
  }
  
  void GFL_SoundDestroyHeap(void) {
-@@ -245,7 +263,36 @@ static BOOL GFL_SoundBGMPlayCore(u32 seq, u32 channelMask) {
+@@ -245,7 +265,36 @@ static BOOL GFL_SoundBGMPlayCore(u32 seq, u32 channelMask) {
  }
  
  void GFL_SoundBGMPlay(u32 bgm, u32 channelMask) {
@@ -1006,7 +1017,7 @@ index 3079a41dc2..cd20c3b27b 100644
      GFL_SoundBGMPlayCore(bgm, channelMask);
  }
  
-@@ -277,7 +324,13 @@ void GFL_SoundBGMFadeIn(u16 frames) {
+@@ -277,7 +326,13 @@ void GFL_SoundBGMFadeIn(u16 frames) {
  }
  
  static void GFL_SoundBGMFadeInEx(u16 frames, s32 volume) {
@@ -1020,7 +1031,7 @@ index 3079a41dc2..cd20c3b27b 100644
      NNS_SndPlayerMoveVolume(GFL_SoundBGMStack_GetHandle(), 0, 0);
      NNS_SndPlayerMoveVolume(GFL_SoundBGMStack_GetHandle(), volume, frames);
      sFadeFrames = frames;
-@@ -297,10 +350,17 @@ BOOL GFL_SoundBGMIsFading(void) {
+@@ -297,10 +352,17 @@ BOOL GFL_SoundBGMIsFading(void) {
  }
  
  void GFL_SoundBGMPush(void) {
@@ -1038,6 +1049,64 @@ index 3079a41dc2..cd20c3b27b 100644
      GFL_SoundBGMStack_Push();
  }
  
+@@ -434,7 +496,7 @@ static void UpdateBGMChange(void) {
+             StartLoadThread(sBGMChange.seq, SND_THREAD_LOAD_WAVE);
+             sBGMChange.loadState = BGM_LOAD_WAVE;
+         } else {
+-            OS_Sleep(1);
++            OS_YieldThread();
+         }
+         break;
+     case BGM_LOAD_WAVE:
+@@ -445,7 +507,7 @@ static void UpdateBGMChange(void) {
+             NNS_SndPlayerSetVolume(handle, 0);
+             sBGMChange.loadState = BGM_LOAD_IDLE;
+         } else {
+-            OS_Sleep(1);
++            OS_YieldThread();
+         }
+         break;
+     }
+@@ -572,7 +634,21 @@ static void GFL_SoundThreadProc1(void *arg) {
+     NNS_SndArcLoadSeqEx(*(u32 *)arg, NNS_SND_ARC_LOAD_WAVE, sSoundHeap);
+ }
+ 
++static u32 sLoadBytes;
++
++void GFL_SoundBudgetRead(u32 bytes) {
++    if (OS_GetCurrentThread() != &g_GFLSoundThread) {
++        return;
++    }
++    if (sLoadBytes + bytes > 5 * SND_LOAD_BLOCK_SIZE) {
++        OS_YieldThread();
++        sLoadBytes = 0;
++    }
++    sLoadBytes += bytes;
++}
++
+ static void StartLoadThread(u32 seq, int kind) {
++    sLoadBytes = 0;
+     sThreadSequence = seq;
+     StopLoadThread();
+     switch (kind) {
+@@ -621,7 +697,7 @@ BOOL GFL_SoundBGMLoadStep(u32 seq, u32 *step, BOOL start) {
+                 StartLoadThread(seq, SND_THREAD_LOAD_WAVE);
+                 (*step)++;
+             } else {
+-                OS_Sleep(2);
++                OS_YieldThread();
+             }
+             break;
+         case 2:
+@@ -632,7 +708,7 @@ BOOL GFL_SoundBGMLoadStep(u32 seq, u32 *step, BOOL start) {
+                 (*step)++;
+                 return TRUE;
+             }
+-            OS_Sleep(2);
++            OS_YieldThread();
+             break;
+         }
+     }
 diff --git a/src/system/zone/zone_data.c b/src/system/zone/zone_data.c
 index ca0b39754e..b2e5f9bc07 100644
 --- a/src/system/zone/zone_data.c

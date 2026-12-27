@@ -121,7 +121,7 @@ index efdadb5621..2fc1d39d0e 100644
 +	@echo "  3DSX $(notdir $@)"
 +	@$(DEVKITPRO)/tools/bin/3dsxtool $< $@ --smdh=$(PROGRAM_SMDH)
 diff --git a/port/nitro/Makefile b/port/nitro/Makefile
-index 5baea8a11f..65f18398cd 100644
+index 5baea8a11f..69f1b3fd7d 100644
 --- a/port/nitro/Makefile
 +++ b/port/nitro/Makefile
 @@ -17,6 +17,15 @@ include ../common.mk
@@ -163,7 +163,7 @@ index 5baea8a11f..65f18398cd 100644
  else
  PORT_SRCS += $(PORT)/nitro/src/platform/host.c
  endif
-@@ -107,11 +129,25 @@ $(OUT)/port/%.o: $(PORT)/%.c
+@@ -107,11 +129,26 @@ $(OUT)/port/%.o: $(PORT)/%.c
  	@echo "  CC  $(notdir $<)"
  	@$(CC) $(PORT_CFLAGS_OWN) -MMD -MP -c $< -o $@
  
@@ -182,6 +182,7 @@ index 5baea8a11f..65f18398cd 100644
 +PORT_HOT_CFLAGS := -O3 -fbuiltin -fno-math-errno -fno-trapping-math
 +$(OUT)/port/nitro/src/port_gx3d_vertex.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
 +$(OUT)/port/nitro/src/port_gx3d.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
++$(OUT)/port/nitro/src/port_shadow.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
 +$(OUT)/port/nitro/src/port_render2d.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
 +$(OUT)/port/nitro/src/port_upscale.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
 +$(OUT)/port/nitro/src/port_xbrz.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
@@ -190,7 +191,7 @@ index 5baea8a11f..65f18398cd 100644
  # PORT_PROF=1: the geometry's code hooked for main_3ds.c's sampler (only
  # this file: with all the port's code hooked the console crashed at start)
  ifeq ($(PORT_PROF),1)
-@@ -130,6 +166,33 @@ $(OUT)/port/nitro/src/platform/net_3ds.o: $(PORT)/nitro/src/platform/net_3ds.c
+@@ -130,6 +167,33 @@ $(OUT)/port/nitro/src/platform/net_3ds.o: $(PORT)/nitro/src/platform/net_3ds.c
  	@mkdir -p $(dir $@)
  	@echo "  CC  platform/net_3ds.c"
  	@$(CC) $(PORT_CFLAGS) -I$(DEVKITPRO)/libctru/include -MMD -MP -c $< -o $@
@@ -224,7 +225,7 @@ index 5baea8a11f..65f18398cd 100644
  endif
  
  $(PAK_OBJ): $(PORT)/pak/src/pak.c $(PORT)/pak/include/pak.h
-@@ -144,7 +207,7 @@ $(OUT)/arm7_raw/%.o: $(PORT)/nitro/arm7/src/%.c
+@@ -144,7 +208,7 @@ $(OUT)/arm7_raw/%.o: $(PORT)/nitro/arm7/src/%.c
  	@mkdir -p $(dir $@)
  	@echo "  ARM7 CC $(notdir $<)"
  	@$(CC) $(PORT_CFLAGS) -I$(PORT)/nitro/arm7/include -USDK_ARM9 -DSDK_ARM7 \

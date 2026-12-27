@@ -194,6 +194,11 @@ int main(void) {
         auto_fps60(ms_to_ticks(ms), 0, DRAWN_PLAIN, 1, 0, 0);
         assert(sFps60[0].level == DRAWN_PLAIN);
     }
+    for (i = 0; i < 80; i++) {
+        double ms = i % 4 < 2 ? 22.9 : 8.0;
+        auto_fps60(ms_to_ticks(ms), 0, DRAWN_PLAIN, 1, 0, 0);
+        assert(sFps60[0].level == DRAWN_PLAIN);
+    }
     for (i = 0; i < 20; i++) auto_fps60(ms_to_ticks(20.5), 0, DRAWN_PLAIN, 1, 0, 0);
     assert(sFps60[0].level == 0);
     for (i = 0; i < 4; i++) auto_fps60(ms_to_ticks(15.4), 0, DRAWN_PLAIN, 1, 0, 0);
@@ -432,9 +437,9 @@ int main(void) {
                 'typedef struct {\n'
                 '    uint32_t count, dropped, shadow_count, gpu_dcount;\n'
                 '    void *shadow_triangles;\n'
-                '    float shadow_delta[3];\n'
+                '    unsigned shadow_pair; float shadow_delta[3];\n'
                 '    uint32_t serial, swap_param, screen_width, screen_height;\n'
-                '    int32_t projection[16];\n'
+                '    int32_t projection[16], field_camera[8];\n'
                 '    uint32_t stamp, stamp_before, prev_stamp, swap_seq, swap_seq_before, disp3dcnt;\n'
                 '    uint8_t regs3d[NITRO_GX3D_REGS_SIZE];\n'
                 '    uint16_t bg_ofs[8];\n'
