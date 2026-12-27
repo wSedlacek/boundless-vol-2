@@ -23,7 +23,7 @@ The `boundless-vol-2` 3DS port defaults to `wss://unova-link.arcanus-studio.work
 
 ## Bug reports
 
-The guide footer posts form data to `/api/v1/bug-reports`. The Worker accepts up to five submissions per minute per client IP. The separate BugReports SQLite Durable Object stores a numeric ID, UTC time, area and up to 3,000 characters of player text. It also accepts a JPEG up to 1 MiB and one B2OT or UTF-8 log up to 8 MiB. Older JSON submissions still work. Reports and files persist until removed by a maintainer. No player account or save is required.
+The guide’s `/report-bug` page posts form data to `/api/v1/bug-reports`. The Worker accepts up to five submissions per minute per client IP. The separate BugReports SQLite Durable Object stores a numeric ID, UTC time, area and up to 3,000 characters of player text. It also accepts a JPEG up to 1 MiB and one B2OT or UTF-8 log up to 8 MiB. Older JSON submissions still work. Reports and files persist until removed by a maintainer. No player account or save is required.
 
 Deploy the Worker with migration v2 before publishing the guide. The helper reads `BUG_REPORTS_TOKEN` from the environment or falls back to `~/.config/boundless-vol-2/bug-reports-token` (mode 0600). To configure the same secret on Cloudflare from `relay/`, run `bunx wrangler secret put BUG_REPORTS_TOKEN < ~/.config/boundless-vol-2/bug-reports-token`. Keep it out of the web build. Without the secret, reads are disabled.
 

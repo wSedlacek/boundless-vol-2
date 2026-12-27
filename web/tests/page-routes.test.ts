@@ -28,6 +28,7 @@ describe('page-routes: separate appendices and tool pages', () => {
       'map.svelte',
       'methodology.svelte',
       'credits.svelte',
+      'report-bug.svelte',
       'features.svelte',
     ];
 

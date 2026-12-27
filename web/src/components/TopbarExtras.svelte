@@ -247,6 +247,13 @@
       icon: 'icon-[lucide--book-open]',
       tone: 'bg-violet-500/15 text-violet-800 dark:text-violet-400',
     },
+    {
+      view: 'report-bug',
+      key: 'bug.title',
+      label: 'Report a bug',
+      icon: 'icon-[lucide--bug]',
+      tone: 'bg-rose-500/15 text-rose-800 dark:text-rose-400',
+    },
   ] as const;
 
   function openInfoPage(view: (typeof aboutPages)[number]['view']) {
@@ -858,7 +865,7 @@
 {/snippet}
 
 {#snippet moreMenuFooter()}
-  <div class="grid grid-cols-3 gap-2">
+  <div class="grid grid-cols-2 gap-2">
     {#each aboutPages as page (page.view)}
       <Button
         variant="ghost"
@@ -940,7 +947,7 @@
       aria-label="Menu, reference, theme &amp; language"
     >
       {@render moreMenuInner()}
-      <div class="qx-mob-sec qx-mob-only-sec qx-mob-about">
+      <div class="qx-mob-sec qx-mob-about">
         {@render moreMenuFooter()}
       </div>
     </Popover.Content>

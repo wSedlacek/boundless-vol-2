@@ -1,6 +1,16 @@
 import type { NationalDex, PersonalIndex } from './species-ids';
 
-export type ViewId = 'guide' | 'ref' | 'dex' | 'profile' | 'patcher' | 'methodology' | 'credits' | 'features' | 'map';
+export type ViewId =
+  | 'guide'
+  | 'ref'
+  | 'dex'
+  | 'profile'
+  | 'patcher'
+  | 'methodology'
+  | 'credits'
+  | 'report-bug'
+  | 'features'
+  | 'map';
 
 export type Difficulty = 'easy' | 'normal' | 'challenge';
 

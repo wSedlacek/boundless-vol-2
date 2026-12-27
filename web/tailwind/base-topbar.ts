@@ -131,7 +131,7 @@ export default [
     'w-full max-w-[1260px] my-0 mx-auto pt-[var(--topbar-h,_88px)] flex-[1_0_auto] flex flex-col bg-background [border-left:1px_solid_var(--border)] [border-right:1px_solid_var(--border)] overflow-x-clip min-w-0',
   ],
   [
-    '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features',
+    '#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features, #view-report-bug',
     'flex-[1_0_auto] min-h-[calc(100dvh_-_var(--topbar-h,_88px))] flex flex-col min-w-0 pb-10',
   ],
   ['#vol2-dex', 'flex-[1_0_auto] flex flex-col [border-bottom:0]'],
@@ -219,6 +219,11 @@ export default [
     'hidden!',
   ],
 
+  ['html:not([data-view="report-bug"]) #view-report-bug', 'hidden!'],
+  [
+    'html[data-view="report-bug"] :is(#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features)',
+    'hidden!',
+  ],
   ['#view-methodology[hidden]', 'hidden!'],
 
   // Reference pages are one-per-route: a hidden section (and its loading skeleton) must never render, even though .lazy-sec / .appendix give sections an explicit display that would override [hidden]

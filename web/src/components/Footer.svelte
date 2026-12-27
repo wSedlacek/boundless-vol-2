@@ -1,6 +1,5 @@
 <script lang="ts">
   import { guideWindow } from '$lib/guide/guide-window';
-  import BugReport from './BugReport.svelte';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { Button } from '$lib/components/ui/button';
   import { Separator } from '$lib/components/ui/separator';
@@ -10,8 +9,7 @@
 
   const lang = $derived(getLang());
 
-  // Footer is the single home for the guide’s About pages; every other page lives in the header / tab bar.
-  function goView(view: 'methodology' | 'credits' | 'features', target?: string) {
+  function goView(view: 'methodology' | 'credits' | 'features' | 'report-bug', target?: string) {
     guideWindow().setGuideView?.(view, target);
   }
 
@@ -72,8 +70,12 @@
       </div>
     </div>
 
-    {#if typeof window !== 'undefined'}
-      <BugReport />
+    {#if appState.view !== 'report-bug'}
+      <Button variant="outline" class="w-full justify-start gap-3 h-13 px-4" onclick={() => goView('report-bug')}>
+        <UiIcon icon="icon-[lucide--bug]" class="size-5 text-amber-800 dark:text-amber-300" />
+        {t('bug.title')}
+        <UiIcon icon="icon-[lucide--arrow-right]" class="ml-auto size-4" />
+      </Button>
     {/if}
 
     <div class="ft-disclaimer" role="note" aria-label="Fan Project Disclaimer">

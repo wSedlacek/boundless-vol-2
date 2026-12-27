@@ -3,7 +3,7 @@ import { holdEarlyTaps } from './hold-taps';
 declare const __SHELL_TEXT__: Readonly<Record<string, string>>;
 
 // Runs before first paint: apply saved preferences and the route to <html>.
-const PAGES = new Set(['dex', 'tools', 'ref', 'patcher', 'map', 'methodology', 'credits', 'features']);
+const PAGES = new Set(['dex', 'tools', 'ref', 'patcher', 'map', 'methodology', 'credits', 'features', 'report-bug']);
 
 function savedPreference(key: string): string | null {
   try {

@@ -14,6 +14,16 @@ import { DEFAULT_REF_PAGE_ID, pathForToolPage, TOOL_PAGES } from '../src/lib/pag
 import { readGuideEngineSource } from './fixtures';
 
 describe('router: pathname routes', () => {
+  test('the report page round-trips through navigation and direct links', () => {
+    const route = routeFromViewTarget('report-bug');
+    const pathname = pathForRoute(route);
+    expect(pathname).toBe('/report-bug');
+    expect(routeToViewTarget(parseLocation({ pathname, hash: '', search: '' }))).toEqual({
+      view: 'report-bug',
+      targetId: '',
+    });
+  });
+
   test('chapter URLs preserve their edition and nested destinations', () => {
     for (const edition of ['vol2', 'vol3'] as const) {
       const sharedChapters = Array.from({ length: 13 }, (_, i) => 'ch-' + (i + 1)).filter(

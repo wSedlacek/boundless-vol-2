@@ -24,6 +24,7 @@ export type GuideRoute =
   | { view: 'ref'; page?: string; anchor?: string | undefined }
   | { view: 'profile'; tool?: ToolPageId }
   | { view: 'patcher' }
+  | { view: 'report-bug' }
   | { view: 'map' }
   | { view: 'methodology'; anchor?: string | undefined }
   | { view: 'credits'; anchor?: string | undefined }
@@ -109,7 +110,7 @@ export function parseLocation(
   if (view === 'vol3') {
     return { view: 'features', anchor: 'features-vol3' };
   }
-  if (view === 'dex' || view === 'patcher' || view === 'map') {
+  if (view === 'dex' || view === 'patcher' || view === 'map' || view === 'report-bug') {
     return { view };
   }
   if (view === 'methodology' || view === 'credits' || view === 'features') {
@@ -139,6 +140,7 @@ export function pathForRoute(route: GuideRoute): string {
   switch (route.view) {
     case 'dex':
     case 'patcher':
+    case 'report-bug':
     case 'map':
       return '/' + route.view;
     case 'methodology':
@@ -185,6 +187,7 @@ export function routeToViewTarget(route: GuideRoute): { view: ViewId; targetId: 
   switch (route.view) {
     case 'dex':
     case 'patcher':
+    case 'report-bug':
     case 'map':
       return { view: route.view, targetId: '' };
     case 'methodology':
@@ -219,7 +222,7 @@ export function routeFromViewTarget(
   idMap?: Record<string, string> | null,
 ): GuideRoute {
   const tgt = cleanHash(targetId || '');
-  if (view === 'dex' || view === 'patcher' || view === 'map') {
+  if (view === 'dex' || view === 'patcher' || view === 'map' || view === 'report-bug') {
     return { view };
   }
   if (view === 'methodology' || view === 'credits' || view === 'features') {
