@@ -10,6 +10,7 @@ import {
   ensureCoreLoaded,
   ensureDexIndexLoaded,
   ensureIdMapLoaded,
+  ensureTrMonsLoaded,
   fetchSectionChunk,
   prefetchSectionChunk,
 } from './lib/data';
@@ -36,6 +37,12 @@ if (bootRoute.view === 'guide') {
 const bootAnchor = bootRoute.view === 'guide' ? bootRoute.anchor : undefined;
 const isDeepGuideBoot = bootAnchor && bootAnchor !== 'top' && bootAnchor !== 'view-guide';
 if (isDeepGuideBoot) {
+  if (
+    bootAnchor.startsWith('v3-a3-') ||
+    (bootRoute.view === 'guide' && bootRoute.edition === 'vol3' && bootAnchor === 'boss-shauntal')
+  ) {
+    prefetch(ensureTrMonsLoaded);
+  }
   document.documentElement.dataset['bootHash'] = '1';
   document.documentElement.classList.add('no-trans');
   const allSections = [...(META.guideSections || []), ...(META.refSections || [])];

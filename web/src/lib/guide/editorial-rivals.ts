@@ -1064,6 +1064,14 @@ function setRivalRosterExpanded(wrap: HTMLElement, isOpen: boolean): void {
     panel.style.opacity = isOpen ? '1' : '0';
     panel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
     panel.inert = !isOpen;
+    if (!isOpen) {
+      const closing = panel.getAnimations().map((animation) => animation.finished);
+      void Promise.allSettled(closing).then(() => {
+        if (panel.inert && panel.isConnected) {
+          releaseRosters(panel);
+        }
+      });
+    }
   }
 }
 
@@ -1459,7 +1467,9 @@ function updateRivalRoster(card: HTMLElement, data: ExtractedRivalCard, starter:
     const wasOpen = existingWrap?.dataset['open'] === 'true';
     releaseRosters(rosterSlot);
     rosterSlot.innerHTML = buildExpandableRosterHtml(data, mons, wasOpen);
-    populateRivalRosters(rosterSlot, data, mons);
+    if (wasOpen) {
+      populateRivalRosters(rosterSlot, data, mons);
+    }
   }
 }
 
@@ -1673,7 +1683,6 @@ export function renderRivalSpreadV2(
   }
 
   releaseRosters(card);
-  populateRivalRosters(wrapper, data, mons);
   card.replaceChildren();
   while (wrapper.firstChild) {
     card.append(wrapper.firstChild);
@@ -1699,6 +1708,15 @@ export function renderRivalSpreadV2(
       if (rosterWrap) {
         ev.stopPropagation();
         const isCurrentlyOpen = rosterWrap.dataset['open'] === 'true';
+        if (!isCurrentlyOpen && !rosterWrap.querySelector('[data-rival-team] > *')) {
+          const current = rivalCardStore.get(card) ?? data;
+          const choice = card.dataset['v2Starter'];
+          populateRivalRosters(
+            rosterWrap,
+            current,
+            getMonsForStarter(current, isStarterChoice(choice) ? choice : 'tepig'),
+          );
+        }
         setRivalRosterExpanded(rosterWrap, !isCurrentlyOpen);
       }
       return;

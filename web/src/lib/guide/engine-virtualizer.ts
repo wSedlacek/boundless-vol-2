@@ -1,3 +1,5 @@
+import { prepareRouteParties } from './compiled-sections';
+import { activeActChapter } from '../guide-pages';
 import { aspertiaText } from './aspertia';
 import { updateLegendaryReferences } from '../legendary-encounters';
 import { isElement, isHtmlElement } from '../dom-guards';
@@ -206,6 +208,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
         }
       }
       if (chapter === 'ch-9') {
+        prepareRouteParties(frag);
         for (const el of frag.querySelectorAll('p, .mp-stat-val, .brief-box')) {
           for (const node of el.childNodes) {
             if (node.nodeType === Node.TEXT_NODE && node.textContent) {
@@ -358,8 +361,10 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
   let _flushLazyRaf = 0;
   let _evictTimer = 0;
 
+  const pendingRoutes = new WeakMap<HTMLElement, () => void>();
+
   function _populateVBlockSkeleton(el: HTMLElement | null | undefined): void {
-    if (!el || el.dataset['vbMounted'] === '1' || el.dataset['vbSkel'] === '1') {
+    if (!el || pendingRoutes.has(el) || el.dataset['vbMounted'] === '1' || el.dataset['vbSkel'] === '1') {
       return;
     }
     // Guide slots already reserve their measured height. Build real cards
@@ -757,6 +762,7 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     state.preparedScrollY = !loading && scrollY !== before ? scrollY : null;
   }
   // Keep sustained ordinary trackpad scrolling on the compositor thread.
+  let nativeWheel = false;
   let wheelIdle = 0;
   let smallSteps = 0;
   function armLargeSteps(): void {
@@ -767,7 +773,17 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
   // Only pre-mount full-screen Safari jumps. Hand ordinary gestures back
   // after their first sample and leave the entire momentum tail alone.
   const safariWheel = document.documentElement.dataset['safari'] === '1';
-  armLargeSteps();
+  // Let WebKit scroll through dense Victory Road cards without waiting for a wheel handler.
+  activeActChapter.subscribe((chapter) => {
+    nativeWheel = chapter.startsWith('v3-a3-') || (safariWheel && chapter === 'ch-9' && appState.edition === 'vol3');
+    clearTimeout(wheelIdle);
+    wheelIdle = 0;
+    if (nativeWheel) {
+      window.removeEventListener('wheel', prepareLargeStep, safariWheel);
+    } else {
+      armLargeSteps();
+    }
+  });
 
   function _drainMountQueue(): void {
     _mountDrainRaf = 0;
@@ -1227,6 +1243,11 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     if (!el || el.dataset['vbMounted'] === '1' || !htmlStr) {
       return false;
     }
+    const finish = pendingRoutes.get(el);
+    if (finish) {
+      finish();
+      return true;
+    }
     // Build the floor cards before the block is measured, including on cold deep links.
     if (!coreReady && htmlStr.includes('data-gym-layout=')) {
       return ensureCoreLoaded().then(
@@ -1289,7 +1310,66 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     ) {
       hydrateImgsNow(fragment);
     }
+    if (
+      rectBefore &&
+      rectBefore.top > innerHeight + 800 &&
+      !opts?.force &&
+      appState.edition === 'vol3' &&
+      el.dataset['vbSec'] === 'ch-9' &&
+      el.closest('[data-page-tail]') &&
+      stageRouteColumns(el, fragment)
+    ) {
+      return true;
+    }
     el.replaceChildren(fragment);
+    return finishBlock(el, !!strictlyAbove, anchorEl, prevAnchorTop);
+  }
+
+  // Keep the slot's measured height until all columns are live. A jump into
+  // a pending route must restore every anchor before measuring the target.
+  function stageRouteColumns(el: HTMLElement, fragment: DocumentFragment): boolean {
+    const columns = fragment.querySelectorAll<HTMLElement>('.v2-rf-bot > :is(.rs-enc-wrap, .rs-tr-wrap)');
+    if (!columns.length) {
+      return false;
+    }
+    const parts = Array.from(columns, (column) => {
+      const marker = document.createComment('route-column');
+      column.replaceWith(marker);
+      return { marker, column };
+    });
+    el.replaceChildren(fragment);
+    let frame = requestAnimationFrame(() => advance(false));
+    function advance(immediate: boolean) {
+      if (immediate) {
+        cancelAnimationFrame(frame);
+      }
+      do {
+        const part = parts.shift();
+        if (!part || !el.contains(part.marker)) {
+          pendingRoutes.delete(el);
+          return;
+        }
+        part.marker.replaceWith(part.column);
+      } while (immediate && parts.length);
+      if (parts.length) {
+        frame = requestAnimationFrame(() => advance(false));
+        return;
+      }
+      pendingRoutes.delete(el);
+      if (el.isConnected) {
+        finishBlock(el, false, null, null);
+      }
+    }
+    pendingRoutes.set(el, () => advance(true));
+    return true;
+  }
+
+  function finishBlock(
+    el: HTMLElement,
+    strictlyAbove: boolean,
+    anchorEl: Element | null,
+    prevAnchorTop: number | null,
+  ) {
     // Roster stats and moves attach after mount. Releasing the measured height
     // earlier lets WebKit clamp scrollY against a temporarily shorter page.
     const holdHeight =
@@ -1386,6 +1466,13 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
   function _mountVBlock(el: HTMLElement | null | undefined, opts?: VBlockMountOpts): boolean | Promise<boolean> {
     if (!el || el.dataset['vbMounted'] === '1') {
       return false;
+    }
+    const finish = pendingRoutes.get(el);
+    if (finish) {
+      if (opts?.force || opts?.skipAnchor) {
+        finish();
+      }
+      return true;
     }
     const secId = el.dataset['vbSec'] || '';
     const idx = Number(el.dataset['vb']);
@@ -1641,6 +1728,9 @@ export function createVirtualizerController(ctx: GuideEngineContext): Virtualize
     window.addEventListener(
       'wheel',
       (event) => {
+        if (nativeWheel) {
+          return;
+        }
         state.wheelOrigin = isElement(event.target) ? event.target.closest('.vblock') : null;
         if (wheelIdle) {
           clearTimeout(wheelIdle);

@@ -157,7 +157,7 @@ export function createGuidePages(root: HTMLElement, edition: GuideEdition, reque
       return;
     }
     index = next;
-    activeActChapter.set(page.chapter.startsWith('v3-ch-') || page.chapter.startsWith('v3-a3-') ? page.chapter : '');
+    activeActChapter.set(page.chapter);
     root.dataset['milestone'] = page.id;
     for (const section of root.querySelectorAll(':scope > .chapter')) {
       section.toggleAttribute('data-page-active', section.id === page.chapter);

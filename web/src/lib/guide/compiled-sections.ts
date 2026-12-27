@@ -34,6 +34,25 @@ import { originalText } from '../i18n-content';
 import { actOne } from '../act-one';
 import { _syncTrkRoot } from './engine-tracker';
 
+const routeParty = '.rt-card[data-tid] > .rt-party:not([data-guide-party])';
+
+function completeTrainer(tid: number) {
+  const trainer = getTrainers()[tid];
+  return trainer?.k.length && trainer.k.every((key) => getTrainerMons()[key]) ? trainer : undefined;
+}
+
+// The atlas upgrades every legacy party before the live roster replaces it. Keep only genuine fallbacks.
+export function prepareRouteParties(fragment: DocumentFragment) {
+  if (!coreReady || !dexIdxReady || !trMonsReady) {
+    return;
+  }
+  for (const party of fragment.querySelectorAll(routeParty)) {
+    if (completeTrainer(Number(party.parentElement?.dataset['tid']))) {
+      party.replaceChildren();
+    }
+  }
+}
+
 // Preserve the exact form, sprite and types supplied by the compiled chapter.
 function readEncounterRows(method: HTMLElement) {
   const rows = [];
@@ -124,7 +143,6 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
     );
   }
 
-  const routeParty = '.rt-card[data-tid] > .rt-party:not([data-guide-party])';
   let disposed = false;
   const stageSelector = '.wt-stage:not([data-guide-stage])';
   const eventSelector = '.ev-beat-card:not([data-guide-event])';
@@ -260,8 +278,8 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
           if (disposed || !section.contains(host) || !mounted.has(card)) {
             return;
           }
-          const trainer = getTrainers()[tid];
-          if (!trainer?.k.length || !trainer.k.every((key) => getTrainerMons()[key])) {
+          const trainer = completeTrainer(tid);
+          if (!trainer) {
             return;
           }
           if (trilogy && lvBadge) {
@@ -274,7 +292,15 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
           }
           card.dataset['q'] = [q, trainer.n, trainer.f, trainer.r, trainer.loadouts].join(' ').toLowerCase();
           replaceBlock(host, (target, anchor) =>
-            mount(RouteParty, { target, anchor, props: { tid, keys: trainer.k } }),
+            mount(RouteParty, {
+              target,
+              anchor,
+              props: {
+                tid,
+                keys: trainer.k,
+                defer: section.id.startsWith('v3-a3-') || (trilogy && section.id === 'ch-9'),
+              },
+            }),
           );
         })
         .catch(window.reportError.bind(window));
@@ -671,7 +697,13 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
   // Chapters, seasonal panels and individual route blocks mount and evict independently.
   visit(section);
   const observer = new MutationObserver((records) => {
+    let removed = false;
     for (const record of records) {
+      // Live parties contain no compiled blocks. Their own component manages the entire subtree.
+      if (isHtmlElement(record.target) && record.target.closest('[data-guide-party]')) {
+        continue;
+      }
+      removed ||= record.removedNodes.length > 0;
       for (const node of record.removedNodes) {
         if (isHtmlElement(node) && !section.contains(node)) {
           releaseRosters(node);
@@ -682,6 +714,9 @@ export function attachGuideSections(section: HTMLElement, trilogy: boolean) {
           visit(node);
         }
       }
+    }
+    if (!removed) {
+      return;
     }
     for (const [host, dispose] of mounted) {
       if (!section.contains(host)) {

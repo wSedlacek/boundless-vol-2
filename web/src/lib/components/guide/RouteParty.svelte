@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { flushSync } from 'svelte';
+  import { whenNearby } from '$lib/guide/nearby';
   import { TYPES } from '$lib/assets';
   import { appState } from '$lib/state.svelte';
   import { upgradeRouteTrainerCardV2 } from '$lib/guide/editorial-routes';
@@ -9,7 +11,12 @@
   import { DEX_IDX, DEX_BY_PERSONAL_INDEX, getTrainerMons } from '$lib/data';
   import BattleRoster from './BattleRoster.svelte';
 
-  let { tid, trainer, keys }: { tid: number; trainer?: Vol3WorldTrainer; keys?: string[] } = $props();
+  let {
+    tid,
+    trainer,
+    keys,
+    defer = false,
+  }: { tid: number; defer?: boolean; trainer?: Vol3WorldTrainer; keys?: string[] } = $props();
   const members = $derived.by(() => {
     const diff = appState.diff;
     const mons = trainer
@@ -29,16 +36,28 @@
         );
     return rosterMembers(mons.map((mon) => ({ ...mon, lvTid: '', isAce: false, isLead: false })));
   });
+  let visible = $state(false);
+
   function upgrade(node: HTMLElement) {
     const card = node.closest<HTMLElement>('.rt-card');
     if (card) {
       upgradeRouteTrainerCardV2(card);
     }
+    if (!defer) {
+      return;
+    }
+    const count = keys?.length ?? 1;
+    const row = window.innerWidth < 500 ? 290 : 185;
+    return whenNearby(node, count * row, () => {
+      flushSync(() => {
+        visible = true;
+      });
+    });
   }
 </script>
 
 <div class="rt-party" data-guide-party={tid} {@attach upgrade}>
   <div class="v2-tr-party-host [container-type:inline-size] w-full">
-    <BattleRoster {members} route />
+    {#if !defer || visible}<BattleRoster {members} route />{/if}
   </div>
 </div>

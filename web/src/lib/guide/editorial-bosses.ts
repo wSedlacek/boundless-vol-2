@@ -1233,18 +1233,23 @@ export function rosterMembers(mons: readonly V2RosterMon[], bossSlug?: string, s
   });
 }
 
-function populateBossRosters(root: HTMLElement, data: ExtractedBossSpread, ctx?: EditorialHydrationContext) {
-  for (const mode of ['easy', 'normal', 'challenge'] as const) {
-    const pane = root.querySelector<HTMLElement>(`.v2-mode-pane[data-v2-mode="${mode}"]`);
-    if (pane) {
-      mountRoster(pane, data.hydratedRosters[mode], data.bossSlug, {
-        ctx,
-        capLv: getCapForDiff(data, mode),
-        diffLabel: DIFF_UPPER_LABEL[mode],
-        hasLeftScout: true,
-      });
-    }
+function populateBossRoster(
+  root: HTMLElement,
+  data: ExtractedBossSpread,
+  mode: Difficulty,
+  ctx?: EditorialHydrationContext,
+) {
+  const pane = root.querySelector<HTMLElement>('.v2-mode-pane');
+  if (!pane) {
+    return;
   }
+  pane.dataset['v2Mode'] = mode;
+  mountRoster(pane, data.hydratedRosters[mode], data.bossSlug, {
+    ctx,
+    capLv: getCapForDiff(data, mode),
+    diffLabel: DIFF_UPPER_LABEL[mode],
+    hasLeftScout: true,
+  });
 }
 
 const PLAYBOOK_EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?/gu;
@@ -2125,9 +2130,7 @@ function syncBossSpreadDiffUi(
     btn.classList.toggle('active', isOn);
   });
 
-  spread.querySelectorAll<HTMLElement>('.v2-mode-pane[data-v2-mode]').forEach((pane) => {
-    pane.hidden = pane.dataset['v2Mode'] !== diff;
-  });
+  populateBossRoster(spread, data, diff, ctx);
 
   const activeMons = data.hydratedRosters[diff];
   const capLv = getCapForDiff(data, diff);
@@ -2261,14 +2264,6 @@ export function renderBossSpreadV2(
   const activeMons = data.hydratedRosters[activeDiff];
   const activeTid = getTidForDiff(data, activeDiff);
 
-  const modes: ReadonlyArray<Difficulty> = ['easy', 'normal', 'challenge'];
-  const modePanesHtml = modes
-    .map((mode) => {
-      const hiddenAttr = mode !== activeDiff ? ' hidden' : '';
-      return `<div class="v2-mode-pane" data-v2-mode="${mode}"${hiddenAttr}></div>`;
-    })
-    .join('');
-
   const cleanLocForSpine = data.location
     .replaceAll(/\s*\([^)]*\)\s*/g, ' ')
     .replaceAll(/\s+/g, ' ')
@@ -2309,7 +2304,7 @@ export function renderBossSpreadV2(
     (activeTid ? dossierButton(activeTid, data.chalTid) : '') +
     '</span>' +
     '</div>' +
-    `<div class="v2-mode-panes" data-ed-boss-panel="team" data-active="true">${modePanesHtml}</div>` +
+    `<div class="v2-mode-panes" data-ed-boss-panel="team" data-active="true"><div class="v2-mode-pane"></div></div>` +
     '</section>' +
     '</div>' +
     (data.rosterAdvice
@@ -2324,7 +2319,7 @@ export function renderBossSpreadV2(
   }
 
   releaseRosters(spread);
-  populateBossRosters(wrapper, data, ctx);
+  populateBossRoster(wrapper, data, activeDiff, ctx);
   spread.replaceChildren();
   while (wrapper.firstChild) {
     spread.append(wrapper.firstChild);
@@ -2395,7 +2390,6 @@ export function refreshBossSpreadV2(spread: HTMLElement, ctx: EditorialHydration
   const activeDiff = resolveActiveDiff(ctx);
   if (ctx.dataReady) {
     hydrateRostersIfReady(data, ctx);
-    populateBossRosters(spread, data, ctx);
     const easyBtn = spread.querySelector<HTMLElement>('.v2-folio-bar [data-ed-diff="easy"]');
     const normBtn = spread.querySelector<HTMLElement>('.v2-folio-bar [data-ed-diff="normal"]');
     const chalBtn = spread.querySelector<HTMLElement>('.v2-folio-bar [data-ed-diff="challenge"]');
