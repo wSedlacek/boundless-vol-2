@@ -865,13 +865,13 @@
 {/snippet}
 
 {#snippet moreMenuFooter()}
-  <div class="grid grid-cols-2 gap-2">
+  <div class="grid grid-cols-[1fr_1.2fr_1fr_1.2fr] gap-1 sm:gap-2">
     {#each aboutPages as page (page.view)}
       <Button
         variant="ghost"
         size="auto"
         type="button"
-        class="qx-mob-about-btn flex-col justify-center items-center gap-1 min-h-0 rounded-[8px] border border-border bg-surface-elevated px-2 py-2 text-[11px] font-semibold leading-tight text-foreground transition-[background-color,border-color,color,transform] duration-150 hover:border-primary/45 hover:bg-secondary active:scale-[0.98] aria-[current=page]:border-primary/60 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+        class="qx-mob-about-btn min-w-0 flex-col justify-center items-center gap-1 min-h-0 rounded-[8px] border border-border bg-surface-elevated px-0.5 py-2 text-[11px] max-[360px]:text-[10px] font-semibold leading-tight text-foreground transition-[background-color,border-color,color,transform] duration-150 hover:border-primary/45 hover:bg-secondary active:scale-[0.98] aria-[current=page]:border-primary/60 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
         aria-current={appState.view === page.view ? 'page' : undefined}
         onclick={() => openInfoPage(page.view)}
       >
@@ -881,7 +881,9 @@
         >
           <span class={[page.icon, 'size-3.5']}></span>
         </span>
-        <span class="max-w-full truncate">{page.view === 'credits' ? 'Credits' : t(page.key, page.label)}</span>
+        <span class="max-w-full whitespace-normal text-center [overflow-wrap:anywhere]">
+          {page.view === 'credits' ? 'Credits' : t(page.key, page.label)}
+        </span>
       </Button>
     {/each}
   </div>
