@@ -27,7 +27,8 @@ BB2_PATCH  := patches/nds/upstream/boundless-black-2-v1.1.0.xdelta
 # LOCAL_3D_BGS=1: local builds with the untracked patches/local/ 3D battle backgrounds.
 LOCAL_3D_BGS ?= 0
 ifeq ($(LOCAL_3D_BGS),1)
-rom payload verify verify-vol2: export BOUNDLESS_LOCAL_EXTENSION := patches/local/battle_bg_3d_ext.py
+LOCAL_BG_DIR := $(if $(wildcard patches/local/battle_bg_3d_nds.py),patches/local,$(MAIN_REPO)/patches/local)
+rom payload verify verify-vol2: export BOUNDLESS_LOCAL_EXTENSION := patches/local/battle_bg_3d_nds.py
 ROM_3D := _3d
 CIA_3D := -3d
 endif

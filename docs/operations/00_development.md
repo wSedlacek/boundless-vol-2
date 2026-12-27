@@ -80,7 +80,7 @@ make install-3ds-vol3 # build + wireless install
 
 ### Local-only enhanced 3D battle backgrounds (`LOCAL_3D_BGS=1`)
 
-Private 3D battle background extensions live strictly in gitignored `patches/local/` (`battle_bg_3d_ext.py` and `bb2_battle_bg_3d.c`). Pass `LOCAL_3D_BGS=1` for local personal builds:
+Keep the private extension together in the gitignored `patches/local/` directory of the worktree or main checkout. The NDS build needs both `battle_bg_3d_nds.py` and `battle_bg_3d_nds.c` alongside the archive merger `battle_bg_3d_ext.py` and shared scene rules in `bb2_battle_bg_3d.c`. Pass `LOCAL_3D_BGS=1` for personal builds.
 
 ```sh
 make nds LOCAL_3D_BGS=1
