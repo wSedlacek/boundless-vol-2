@@ -130,7 +130,7 @@ index a494323903..9f9cb6d3b7 100644
      for (i = 0; i < (int)NELEMS(sPokedexHabitatAreas); i++) {
          if (zone == sPokedexHabitatAreas[i].zone) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index c229821d55..e38776d0e9 100644
+index ffcb57faf0..91dfe7d952 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -98,6 +98,7 @@

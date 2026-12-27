@@ -28,6 +28,7 @@
 #include "gfl/heap/heap.h"
 #include "gfl/input/input_key.h"
 #include "gfl/input/input_touch_panel.h"
+#include "gfl/net/net_gfl_net.h"
 #include "gfl/task/task_proc_system.h"
 #include "gfl/task/task_tcb.h"
 #include "gfl/text/text_message_data.h"
@@ -1386,6 +1387,8 @@ static BOOL dexnav_proc_init(GameProc *proc, u32 *state, void *param, void *work
     BmpWindow_FlushChar(w->top_text_win);
 
     dexnav_app_init_obj(w);
+    /* Reload the wireless icon after swapping engines and replacing OBJ palettes. */
+    GFL_NetSetIconScreen(TRUE, w->heap_id);
     dexnav_app_populate_tab(w, init_tab, init_entry);
 
     /* Flush AppTaskMenuWindow immediately so "Search" is rendered on frame 1 */

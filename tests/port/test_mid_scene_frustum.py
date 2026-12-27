@@ -53,12 +53,14 @@ class MidSceneFrustumTests(unittest.TestCase):
             src = dst.read_text()
 
             self.assertNotIn('[mid-diag]', src)
-            self.assertIn('area+=clipped_screen_area(p);', src)
             self.assertIn('if(best<0 && !CR[j].screenOk)', src)
 
             poly_struct = _extract_struct(src, 'typedef struct PolyRecord {')
             clip_fn = _extract_func(src, 'static float clip_poly_close(')
             area_fn = _extract_func(src, 'static float clipped_screen_area(')
+
+            vanish_fn = _extract_func(src, 'static __attribute__((noinline)) float vanished_area(')
+            limit = next(line for line in src.splitlines() if line.startswith('#define MID_VANISHED_MAX '))
 
             driver = tree / 'test_mid_frustum.c'
             driver.write_text(
@@ -70,6 +72,19 @@ class MidSceneFrustumTests(unittest.TestCase):
                 + poly_struct + '\n'
                 + clip_fn + '\n'
                 + area_fn + '\n'
+                + r'''
+static unsigned char used[20], *sPUsed = used;
+static int sMatch[20], sMotionValid, sClipMotionValid, sClipMotion[4];
+static unsigned sMidMatched = 19;
+static float sMotionX, sMotionY;
+static int battle, effect;
+static int NitroPort_FieldOverlayLoaded(void) { return 1; }
+static int NitroPort_BattleOverlayLoaded(void) { return battle; }
+static int NitroPort_FieldEffect(void) { return effect; }
+static int floor_int(float x) { return (int)floorf(x); }
+static unsigned outcode(const int32_t *v) { (void)v; return 0; }
+'''
+                + limit + '\n' + vanish_fn + '\n'
                 + r'''
 static void set_proj(PolyRecord *p) {
     unsigned k;
@@ -86,7 +101,31 @@ static void set_proj(PolyRecord *p) {
 }
 
 int main(void) {
-    const float MID_VANISHED_MAX = (float)(0.03 * 256.0 * 192.0);
+    PolyRecord field[20] = {0};
+    for (int j=0; j<19; ++j) sMatch[j]=j;
+    sMatch[19]=-1;
+    PolyRecord *sprite=&field[19];
+    sprite->count=4;
+    sprite->onScreen=sprite->screenOk=sprite->ntri=1;
+    sprite->px[1]=sprite->px[2]=40;
+    sprite->py[2]=sprite->py[3]=44;
+    sprite->attr=0xc0;
+    sprite->texparam=(3u<<26)|(1u<<29);
+    assert(vanished_area(field,20,20)<=MID_VANISHED_MAX);
+    battle=1;
+    assert(vanished_area(field,20,20)>MID_VANISHED_MAX);
+    battle=0; effect=1;
+    assert(vanished_area(field,20,20)>MID_VANISHED_MAX);
+    effect=0; sMidMatched=15;
+    assert(vanished_area(field,20,20)>MID_VANISHED_MAX);
+    sMidMatched=19;
+    sprite->py[2]=sprite->py[3]=80;
+    assert(vanished_area(field,20,20)>MID_VANISHED_MAX);
+    sprite->py[2]=sprite->py[3]=44;
+    sprite->texparam=0;
+    assert(vanished_area(field,20,20)>MID_VANISHED_MAX);
+    sprite->ntri=0;
+    assert(vanished_area(field,20,20)==0);
     PolyRecord p, c;
 
     /* 1. Wholly on-screen 3D speech bubble (~16% of 256x192 = 7864 px):

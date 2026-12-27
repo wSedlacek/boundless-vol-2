@@ -28,6 +28,7 @@ class BattleTextureUploadTests(unittest.TestCase):
             transient = re.search(r'e->transientUpload=(.*?);', publish).group(1)
             self.assertIn('sBatchTexVramGen=0u;', publish)
             strip = re.search(r'int signStrip=(.*?);', code).group(1)
+            sheet = re.search(r'int actorSheet=(.*?);', code, re.S).group(1)
             multi = re.search(r'int multiFrameCache=(.*?);', code, re.S).group(1)
             verify = re.search(r'if\(([^()]*cacheVerify32==contentVerify32)\)', code).group(1)
             replace = re.search(r'if\((oldestSame && .*?)\)\{', code, re.S).group(1)
@@ -55,6 +56,7 @@ int main(void) {{
     Entry item={{31,0,0,77}}, *c=&item, *e=&item;
     unsigned width=1024, height=16, param=0x2cf169dc, sTexMode=4;
     int inBattleFast=0, inSummaryFast=0;
+    int noXbrzFast=0, actorSheet={sheet};
     int signStrip={strip};
     assert(signStrip && ({multi}));
     unsigned contentVerify32=77;
@@ -68,6 +70,14 @@ int main(void) {{
         assert(({replace}) == (sameCount>=4));
     height=32;
     assert(!({strip}));
+    width=32; height=512; param=0x2f2036a0;
+    signStrip=0;
+    actorSheet={sheet};
+    assert(actorSheet && ({multi}));
+    for(unsigned sameCount=0; sameCount<=5; sameCount++)
+        assert(({replace}) == (sameCount>=4));
+    noXbrzFast=1;
+    assert(!({sheet}));
     for(int signStrip=0; signStrip<=1; signStrip++) {{
         inBattleFast=!signStrip;
         for(unsigned i=0; i<16; i++) {{

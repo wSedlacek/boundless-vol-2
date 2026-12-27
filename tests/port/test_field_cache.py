@@ -44,6 +44,10 @@ static struct { unsigned gen; } sBatchTex[3];
 static NitroGx3dBatch sBatches[]={{0,1500,1},{1500,1500,1},{3000,60,1}};
 static int sVertices[2][3060],sPrepared,sFogOn=1,loading;
 static unsigned sFirstTranslucent=3,sPreparedCount=3060,sShadowReady,sCapHold,sDrawInTransition;
+static unsigned sMapGeneration,sGroundReady;
+static u8 sGroundBatch[3],sBatchShadowMask[3],sGroundMaterial[3];
+static float sCoverScale[3];
+static struct { float receiver[4][4]; } sShadow;
 static unsigned sPreparedSerial=1,sBatchTexGen,sDrawsCut,sDisp3d,render=1;
 static u8 sRegs3d[160];
 static C3D_FogLut sFogLut;
@@ -60,8 +64,8 @@ static PicaView view={.fb=&fb};
 static int step(void){
     sPreparedSerial++;
     sPrepared^=1;
-    sVertices[sPrepared][3001]++;
-    sVertices[sPrepared][3002]=sPrepared;
+    sVertices[sPrepared][sBatches[2].first+1]++;
+    sVertices[sPrepared][sBatches[2].first+2]=sPrepared;
     int mode=field_pass(&view);
     sField.ready=mode!=0;
     return mode;
@@ -71,6 +75,18 @@ int main(void){
     assert(step()==0);
     assert(step()==1);
     assert(step()==2 && sField.moving[2] && !sField.moving[0]);
+    /* A moving sprite drops out of the opaque list and returns.
+       An unrelated translucent tail must not evict the backdrop. */
+    sFirstTranslucent=2;
+    sPreparedCount=4000;
+    assert(step()==2);
+    sFirstTranslucent=3;
+    sPreparedCount=3060;
+    assert(step()==2 && sField.moving[2]);
+    textures[2].transientUpload=1;
+    assert(step()==0 && !sField.ready);
+    textures[2].transientUpload=0;
+    assert(step()==0 && step()==1 && step()==2);
     NitroPort_PicaDiscardField();
     assert(step()==0 && step()==1 && step()==2);
     textures[0].conversions++;
@@ -85,8 +101,26 @@ int main(void){
     assert(step()==1 && step()==2);
     sShadowReady=1;
     assert(step()==0 && step()==1 && step()==2);
+    /* A fresh map or reprojected sun invalidates lit pixels, even
+       when the geometry and all material textures stayed put. */
+    sMapGeneration++;
+    assert(step()==1 && step()==2);
+    sShadow.receiver[1][3]=0.25f;
+    assert(step()==1 && step()==2);
+    sGroundMaterial[0]=1;
+    assert(step()==1 && step()==2);
+    sBatchShadowMask[0]=1;
+    assert(step()==1 && step()==2);
+    sCoverScale[0]=0.8f;
+    assert(step()==1 && step()==2);
+    sGroundReady=sGroundBatch[0]=1;
+    assert(step()==1 && step()==2);
+    sCoverScale[2]=0.8f;
+    assert(step()==2);
     sShadowReady=0;
     assert(step()==0 && step()==1 && step()==2);
+    sMapGeneration++;
+    assert(step()==2);
     render++;
     assert(step()==0);
     assert(step()==1 && step()==2);
@@ -99,6 +133,15 @@ int main(void){
     view.stereo=0;
     assert(step()==0 && step()==1 && step()==2);
     fb.height=800;
+    assert(step()==0);
+    NitroPort_PicaDiscardField();
+    sPreparedCount=1620;
+    sBatches[0].count=780;
+    sBatches[1].first=780;
+    sBatches[1].count=780;
+    sBatches[2].first=1560;
+    assert(step()==0 && step()==1 && step()==2 && sField.moving[2]);
+    sVertices[sPrepared^1][900]++;
     assert(step()==0);
     return 0;
 }

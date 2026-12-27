@@ -43,6 +43,7 @@ class SpeedupVisualTests(unittest.TestCase):
             driver.write_text(r'''
 #include <assert.h>
 #include <math.h>
+#include <string.h>
 #include <nitro_port_shadow.h>
 #include <nitro_port_gx3d_vertex.h>
 
@@ -89,6 +90,15 @@ int main(void) {
     }
     size_t one = NitroPort_ShadowTrees(sheets, 6, trees, 128, &setup, NULL);
     assert(one && one%3 == 0);
+    /* Moving up a step must not lift a stationary tree's root. */
+    NitroGx3dGpuVertex fixed[128];
+    memcpy(fixed, trees, one*sizeof(*fixed));
+    float floorBefore = setup.groundH;
+    setup.groundH = .25f;
+    assert(NitroPort_ShadowTrees(sheets, 6, trees, 128, &setup, NULL) == one);
+    for (size_t i = 0; i < one; ++i)
+        assert(!memcmp(fixed[i].position, trees[i].position, sizeof(fixed[i].position)));
+    setup.groundH = floorBefore;
     assert(NitroPort_ShadowTrees(sheets, 12, trees, 128, &setup, NULL) == one);
     assert(NitroPort_ShadowTrees(sheets, 12, trees, one-1, &setup, NULL) == one/2);
     assert(!NitroPort_ShadowTrees(sheets, 12, trees, one/2-1, &setup, NULL));
@@ -253,17 +263,57 @@ int main(void) {
         }
     }
 
-    /* Each displaced PCF sample must compare against the depth of the
-       same tilted ground plane, including after offscreen casters extend it. */
     int32_t projection[16] = {[0]=4096, [5]=4096, [11]=-4096};
     float ground[][4] = {
         {-3,-1,0,4}, {3,-1,0,4}, {-3,-1,0,5},
         {3,-1,0,4}, {3,-1,0,5}, {-3,-1,0,5}
     };
-    for (int hour = 0; hour < 24; ++hour) {
+    /* Stair flight, vertical wall, narrow side rail. Both the fresh
+       geometry pass and midpoint classification must agree. */
+    float steps[][4] = {
+        {-16,-8,0,32}, {16,-8,0,32}, {16,8,0,40},
+        {-16,-8,0,32}, {16,-8,0,32}, {16,8,0,32},
+        {-1,-8,0,32}, {1,-8,0,32}, {1,8,0,40}
+    };
+    int32_t camera[5] = {0,4096,0,-4096,0};
+    NitroShadowFace stepFaces[3];
+    assert(NitroPort_ShadowSetupFaces(steps[0], sizeof(steps[0]), 9, projection,
+                                     256, 192, &sun, 256, &setup, stepFaces, camera));
+    uint8_t stepRoles[9][sizeof(steps[0])];
+    for (int i=0; i<9; i++) stepRoles[i][0]=255;
+    NitroPort_ShadowRoles(steps[0],stepRoles[0],sizeof(steps[0]),9,&setup);
+    for (int i=0; i<3; i++) {
+        int expected = i ? NITRO_SHADOW_CAST_ONLY : NITRO_SHADOW_CAST_RECEIVE;
+        assert(stepFaces[i].role == expected);
+        for (int j=0; j<3; j++) assert(stepRoles[3*i+j][0] == expected);
+    }
+    /* A shortened riser still has the original flight's pitch. */
+    steps[2][1] = -2;
+    steps[2][3] = 35;
+    for (int i=0; i<3; i++) stepRoles[i][0]=255;
+    NitroPort_ShadowRoles(steps[0],stepRoles[0],sizeof(steps[0]),3,&setup);
+    for (int i=0; i<3; i++) assert(stepRoles[i][0] == NITRO_SHADOW_CAST_RECEIVE);
+    for (int size = 128; size <= 512; size *= 2) for (int hour = 0; hour < 24; ++hour) {
         NitroPort_ShadowSunAt(hour, 0, &sun, &strength);
         assert(NitroPort_ShadowSetup(ground[0], sizeof(ground[0]), 6, projection,
-                                     256, 192, &sun, 512, &setup));
+                                     256, 192, &sun, size, &setup));
+        NitroShadowFace faces[2];
+        assert(NitroPort_ShadowSetupFaces(ground[0], sizeof(ground[0]), 6, projection,
+                                          256, 192, &sun, size, &setup, faces, NULL));
+        assert(setup.groundEps > 0);
+        for (int bank = 0; bank < 2; ++bank) {
+            NitroShadowSetup adjusted = setup;
+            if (bank) adjusted.groundH -= 2 * setup.groundEps;
+            uint8_t alpha[6][sizeof(ground[0])] = {{0}};
+            for (int i = 0; i < 6; ++i) alpha[i][0] = 255;
+            NitroPort_ShadowRoles(ground[0], alpha[0], sizeof(ground[0]), 6, &adjusted);
+            for (int i = 0; i < 2; ++i) {
+                assert(!faces[i].role);
+                uint8_t role = faces[i].height > adjusted.groundH + adjusted.groundEps
+                    ? NITRO_SHADOW_CAST_RECEIVE : NITRO_SHADOW_RECEIVE_ONLY;
+                assert(role == alpha[3*i][0]);
+            }
+        }
         float crown[2][4];
         assert(NitroPort_ShadowCanopy(&setup, crown));
         for (int r = 0; r < 2; r++) {
@@ -271,14 +321,38 @@ int main(void) {
             assert(fabsf(crown[r][3]-crown[r][1]-root) < 1e-5f);
             assert(fabsf(crown[r][1]-0.72f*setup.caster[r][1]) < 1e-5f);
         }
-        for (int pass = 0; pass < 2; ++pass) {
+        /* A different floor entering view must not redirect the sun or
+           change which side of the roof threshold a fixed surface lies on. */
+        int32_t plane[5] = {0,4096,0,-4096,0};
+        float mixed[][4] = {
+            {-3,-1,0,4}, {3,-1,0,4}, {-3,-1,0,5},
+            {-8,15,0,20}, {8,15,0,20}, {-8,15,0,40}
+        };
+        for (int n = 3; n <= 6; n += 3) {
+            assert(NitroPort_ShadowSetupFaces(mixed[0], sizeof(mixed[0]), n, projection,
+                                              256, 192, &sun, size, &setup, faces, plane));
+            assert(setup.groundH == -1 && setup.up[1] == 1);
+            assert(faces[0].height < setup.groundH + setup.groundEps);
+            if (n == 6) assert(faces[1].height > setup.groundH + setup.groundEps);
+            float overhead[][4] = {{-1,1,0,4}, {1,1,0,4}, {-1,1,0,5}};
+            NitroPort_ShadowReach(overhead[0], sizeof(overhead[0]), 3, &setup);
+            assert(isfinite(setup.bias) && setup.bias > 0);
             for (int axis = 0; axis <= 2; axis += 2) {
                 float delta = setup.receiver[0][axis] * setup.depthStep[0]
                             + setup.receiver[1][axis] * setup.depthStep[1];
-                assert(fabsf(delta * 512 - setup.receiver[3][axis]) < 1e-5f);
+                assert(fabsf(delta * size - setup.receiver[3][axis]) < 1e-5f);
             }
-            float overhead[][4] = {{-1,1,0,4}, {1,1,0,4}, {-1,1,0,5}};
-            NitroPort_ShadowReach(overhead[0], sizeof(overhead[0]), 3, &setup);
+        }
+        /* Follow a stair climb with the eye three tiles above the target.
+           A stationary landing keeps its height even as the grid recentres. */
+        for (int y = -16; y <= 16; ++y) {
+            plane[3] = -48*4096;
+            plane[4] = y*4096;
+            assert(NitroPort_ShadowSetupFaces(mixed[0], sizeof(mixed[0]), 6, projection,
+                                              256, 192, &sun, size, &setup, faces, plane));
+            float landing = -(48.0f + y);
+            float layer = roundf((landing-setup.gridH)/8);
+            assert(fabsf(layer) <= 2 && setup.gridH + layer*8 == landing);
         }
     }
     return 0;
@@ -305,24 +379,91 @@ int main(void) {
             (tree / header).parent.mkdir(parents=True)
             shutil.copy2(PORT / 'nitro/include/nitro_port_shadow.h', tree / header)
             apply_patch(tree, ROOT / 'patches/port/0004-nitro-3d-geometry-engine.patch', include=header)
+            shutil.copy2(PORT / 'nitro/include/nitro_port_gx3d_vertex.h', tree / 'port/nitro/include')
+            header = 'port/nitro/include/nitro_port_gx3d.h'
+            shutil.copy2(PORT / 'nitro/include/nitro_port_gx3d.h', tree / header)
+            apply_patch(tree, ROOT / 'patches/port/0004-nitro-3d-geometry-engine.patch', include=header)
             driver = tree / 'leaves.c'
             driver.write_text(r'''
+#include <string.h>
 #include <assert.h>
 #include <math.h>
 #include <nitro_port_gx3d_vertex.h>
 #include <nitro_port_gx3d_texture.h>
 #include <nitro_port_shadow.h>
+#define SHADE_SIZE (NITRO_SHADOW_MAP_SIZE/4)
+static NitroShadowSetup sShadow;
+static NitroShadowSun sSun;
+static unsigned sPreparedSerial;
 #define MAX_BATCHES 2
 #define SHADOW_BATCH_CROWN 8u
 static NitroGx3dBatch sBatches[3];
 static unsigned char sBatchShadowMask[3];
+typedef uint32_t u32;
+static unsigned sCapHold,sDrawInTransition,upload,mockGen=1,reads,race;
+static struct {
+    unsigned count,generation,conversion[2],hash[2];
+    NitroGx3dBatch batch[2];
+} sMap;
+#define NitroPort_TexVramGen() mockGen
+#define NitroPort_TexLoadActive() upload
+void NitroPort_Gx3dMapTextureBanks(NitroGx3dTexBanks *b){(void)b;}
+uint32_t NitroPort_Gx3dTextureHash(const NitroGx3dTexBanks *b,uint32_t p,uint32_t pal){
+    (void)b;
+    assert(p==0x2da116cc && pal==3);
+    reads++;
+    mockGen+=race;
+    return 17;
+}
 ''' + _extract_func(src, 'static int shadow_tri_flat(') + '\n' +
                 _extract_func(src, 'static int copy_roles(') + '\n' +
+                _extract_func(src, 'static float cover_scale(') + '\n' +
+                'static size_t sFloorHint[64];\n' +
+                _extract_func(src, 'static int ramp_plane(') + '\n' +
+                _extract_func(src, 'static void anchor_sun(') + '\n' +
+                _extract_func(src, 'static int matching_decal(') + '\n' +
+                _extract_func(src, 'static size_t split_terraces(') + '\n' +
+                _extract_func(src, 'static float terrace_cover(') + '\n' +
                 _extract_func(src, 'static float water_scale(') + '\n' +
                 _extract_func(src[src.index('/* Large untextured backdrop'):], 'static int distant_panel(') + '\n' +
                 _extract_func(src, 'static int outside_sun(') + '\n' +
+                _extract_func(src, 'static int same_shadow_textures(') + '\n' +
+                _extract_func(src, 'static int reproject_sun(') + '\n' +
+                _extract_func(src, 'static int rooted_crown(') + '\n' +
                 _extract_func(src, 'static int canopy_fill(') + r'''
 int main(void) {
+    NitroShadowSetup incline = {0};
+    incline.receiver[0][0]=incline.receiver[1][2]=incline.receiver[3][1]=1;
+    NitroGx3dGpuVertex flight[3] = {0};
+    flight[0].position[1]=flight[1].position[1]=.25f;
+    flight[1].position[0]=1;
+    flight[2].position[3]=.25f;
+    flight[2].position[1]=.75f;
+    float fit[3];
+    assert(ramp_plane(flight,&incline,fit));
+    assert(fit[0]==0 && fit[1]==2 && fit[2]==.25f);
+    flight[2].position[3]=0;
+    assert(!ramp_plane(flight,&incline,fit));
+    /* Missing midpoints, a skipped swap and a reversal must all sample
+       one phase even when a tighter fit would change the texel size. */
+    static NitroGx3dScene scene;
+    const int positions[]={0,1,2,5,3,0,-1,0};
+    for(unsigned i=0;i<sizeof(positions)/sizeof(*positions);i++){
+        scene.serial+=i==3?2:1;
+        scene.field_camera[0]=(10000+positions[i])*4096;
+        scene.shadow_delta[0]=i==1?-.5f:0;
+        float rate=i%2?0.006f:0.004f;
+        sShadow.back[0][0]=sShadow.back[1][1]=sShadow.back[2][2]=1;
+        sShadow.receiver[0][0]=rate;
+        sShadow.receiver[0][3]=.45f;
+        sShadow.receiver[1][1]=.01f;
+        sShadow.bias=1/rate;
+        sPreparedSerial++;
+        anchor_sun(&scene,0);
+        float u=sShadow.receiver[0][0]*(positions[i]+scene.shadow_delta[0])+sShadow.receiver[0][3];
+        assert(fabsf(remainderf(SHADE_SIZE*u,1))<.001f);
+        assert(fabsf(sShadow.bias-250)<.001f);
+    }
     NitroShadowSetup sky = {0};
     sky.groundEps = 1;
     sky.up[1] = 1;
@@ -372,6 +513,99 @@ int main(void) {
     NitroGx3dBatch water = {.first=3, .count=3, .texture_param=0x0923181c,
                            .polygon_attr=12u<<16, .translucent=1};
     NitroGx3dGpuVertex pool[6] = {0};
+    sMap.count=2;
+    sMap.generation=1;
+    sMap.batch[0].texture_param=3u<<26;
+    sMap.batch[1].texture_param=0xeda116cc;
+    sMap.batch[1].palette_base=3;
+    assert(same_shadow_textures() && !reads);
+    mockGen++;
+    assert(!same_shadow_textures() && reads==1);
+    sMap.hash[1]=17;
+    assert(same_shadow_textures() && reads==2);
+    upload=1;
+    assert(!same_shadow_textures() && reads==2);
+    upload=0;
+    assert(same_shadow_textures() && reads==2);
+    mockGen++;
+    race=1;
+    assert(!same_shadow_textures() && reads==3);
+    NitroShadowSetup moved = sky;
+    moved.receiver[0][0] = .001f;
+    moved.receiver[1][1] = -.002f;
+    moved.receiver[3][2] = .003f;
+    moved.receiver[3][3] = .2f;
+    assert(!reproject_sun(&moved, (float[]){1,2,50}));
+    assert(!moved.receiver[0][3] && !moved.back[0][3]);
+    assert(reproject_sun(&moved, (float[]){1,2,-3}));
+    assert(moved.back[0][3]==1 && moved.back[1][3]==2 && moved.back[2][3]==-3);
+    assert(moved.receiver[0][3]==.001f && moved.receiver[1][3]==-.004f);
+    assert(fabsf(moved.receiver[3][3]-.191f)<1e-6f);
+    /* The upper landing is 16 units above the road. The grass is
+       three units above that landing, not a roof 19 units above the road. */
+    NitroShadowSetup steps = sky;
+    steps.groundH = -189;
+    steps.groundEps = 9;
+    NitroGx3dBatch grass = {.first=3,.count=3,.texture_param=0x28921e6c};
+    NitroGx3dGpuVertex terrace[6] = {0};
+    for(int i=0;i<6;i++){
+        terrace[i].position[0]=i%3==0?-10:i%3==1?10:0;
+        terrace[i].position[1]=i<3?-173:-170;
+        terrace[i].position[3]=i%3==2?110:90;
+    }
+    assert(fabsf(terrace_cover(terrace,6,&grass,&steps)-173.f/170.f)<1e-6f);
+    /* Panning right at the stairs appends grass from the lower road
+       to the same texture run. Both levels must remain receive-only. */
+    NitroGx3dGpuVertex levels[12];
+    for(int i=0;i<3;i++){
+        levels[i]=terrace[i];
+        levels[i+3]=terrace[i];
+        levels[i+3].position[1]-=16;
+        levels[i+6]=terrace[i+3];
+        levels[i+9]=terrace[i+3];
+        levels[i+9].position[1]-=16;
+    }
+    NitroGx3dBatch runs[3]={grass,{.first=12,.count=3,.translucent=1}};
+    runs[0].first=6;
+    runs[0].count=6;
+    assert(split_terraces(levels,runs,2,2,&steps)==2 && runs[0].count==6);
+    assert(split_terraces(levels,runs,2,3,&steps)==3);
+    assert(runs[0].count==3 && runs[1].first==9 && runs[1].count==3);
+    assert(runs[2].translucent && runs[2].first==12);
+    assert(fabsf(terrace_cover(levels,12,runs,&steps)-173.f/170.f)<1e-6f);
+    assert(fabsf(terrace_cover(levels,12,runs+1,&steps)-189.f/186.f)<1e-6f);
+    float verified[2]={1.017f,1.016f};
+    assert(matching_decal(levels,runs+1,runs,2,verified,&steps));
+    assert(!matching_decal(levels,runs+1,runs,1,verified,&steps));
+    terrace[0].position[1]-=2;
+    assert(terrace_cover(terrace,6,&grass,&steps)==1);
+    terrace[0].position[1]=-173;
+    for(int i=0;i<3;i++)terrace[i].position[0]+=30;
+    assert(terrace_cover(terrace,6,&grass,&steps)==1);
+    /* The same texture survives a batch reorder, then its former
+       supporting triangle falls beyond the clipped vertex list. */
+    NitroGx3dGpuVertex reordered[9] = {0};
+    memcpy(reordered,terrace,3*sizeof(*terrace));
+    memcpy(reordered+3,terrace,6*sizeof(*terrace));
+    grass.first=6;
+    for(int i=3;i<6;i++)reordered[i].position[0]-=30;
+    assert(fabsf(terrace_cover(reordered,9,&grass,&steps)-173.f/170.f)<1e-6f);
+    assert(terrace_cover(reordered,3,&grass,&steps)==1);
+    for(int i=0;i<3;i++){
+        reordered[i].position[0]-=30;
+        reordered[i].position[1]=-172;
+        reordered[i+3].position[0]+=30;
+    }
+    assert(fabsf(terrace_cover(reordered,9,&grass,&steps)-172.f/170.f)<1e-6f);
+    /* The fountain path is seven units above the fitted plane by the
+       water, but shares its lighting with the neighbouring lawn. */
+    NitroGx3dBatch paving = {.first=0,.count=3,.texture_param=0x2d321f64};
+    NitroShadowSetup garden = sky;
+    garden.groundH=-197;
+    garden.groundEps=10.4f;
+    for(int i=0;i<3;i++)terrace[i].position[1]=-190;
+    assert(cover_scale(terrace,&paving,&garden)==1);
+    assert(fabsf(cover_scale(terrace,&grass,&garden)-197.f/190.f)<1e-6f);
     NitroShadowSetup pond = sky;
     pond.groundH = -188;
     for (int i = 0; i < 6; i++) {
@@ -403,6 +637,12 @@ int main(void) {
     clip[0][0] = 5.0f;
     clip[0][3] = -2.0f;
     assert(!outside_sun(v, 3, clip)); /* Opposite sides still span the view. */
+    NitroGx3dBatch facade = {.count=3, .texture_param=0x2e110088};
+    v[0].position[1] = 0;
+    assert(!rooted_crown(v, &facade, &sky));
+    facade.texture_param = 0x2da116cc;
+    assert(rooted_crown(v, &facade, &sky));
+    v[0].position[1] = 3;
     NitroGx3dBatch layer = {.count=3, .texture_param=0x2d230480};
     sBatches[MAX_BATCHES].texture_param = 0x2da10400;
     assert(!canopy_fill(v, &layer, &sky, 1, 1));

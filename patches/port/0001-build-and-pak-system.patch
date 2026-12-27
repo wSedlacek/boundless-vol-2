@@ -121,7 +121,7 @@ index efdadb5621..2fc1d39d0e 100644
 +	@echo "  3DSX $(notdir $@)"
 +	@$(DEVKITPRO)/tools/bin/3dsxtool $< $@ --smdh=$(PROGRAM_SMDH)
 diff --git a/port/nitro/Makefile b/port/nitro/Makefile
-index 5baea8a11f..65f18398cd 100644
+index 5baea8a11f..69f1b3fd7d 100644
 --- a/port/nitro/Makefile
 +++ b/port/nitro/Makefile
 @@ -17,6 +17,15 @@ include ../common.mk
@@ -163,7 +163,7 @@ index 5baea8a11f..65f18398cd 100644
  else
  PORT_SRCS += $(PORT)/nitro/src/platform/host.c
  endif
-@@ -107,11 +129,25 @@ $(OUT)/port/%.o: $(PORT)/%.c
+@@ -107,11 +129,26 @@ $(OUT)/port/%.o: $(PORT)/%.c
  	@echo "  CC  $(notdir $<)"
  	@$(CC) $(PORT_CFLAGS_OWN) -MMD -MP -c $< -o $@
  
@@ -182,6 +182,7 @@ index 5baea8a11f..65f18398cd 100644
 +PORT_HOT_CFLAGS := -O3 -fbuiltin -fno-math-errno -fno-trapping-math
 +$(OUT)/port/nitro/src/port_gx3d_vertex.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
 +$(OUT)/port/nitro/src/port_gx3d.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
++$(OUT)/port/nitro/src/port_shadow.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
 +$(OUT)/port/nitro/src/port_render2d.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
 +$(OUT)/port/nitro/src/port_upscale.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
 +$(OUT)/port/nitro/src/port_xbrz.o: PORT_CFLAGS_OWN += $(PORT_HOT_CFLAGS)
@@ -190,7 +191,7 @@ index 5baea8a11f..65f18398cd 100644
  # PORT_PROF=1: the geometry's code hooked for main_3ds.c's sampler (only
  # this file: with all the port's code hooked the console crashed at start)
  ifeq ($(PORT_PROF),1)
-@@ -130,6 +166,33 @@ $(OUT)/port/nitro/src/platform/net_3ds.o: $(PORT)/nitro/src/platform/net_3ds.c
+@@ -130,6 +167,33 @@ $(OUT)/port/nitro/src/platform/net_3ds.o: $(PORT)/nitro/src/platform/net_3ds.c
  	@mkdir -p $(dir $@)
  	@echo "  CC  platform/net_3ds.c"
  	@$(CC) $(PORT_CFLAGS) -I$(DEVKITPRO)/libctru/include -MMD -MP -c $< -o $@
@@ -224,7 +225,7 @@ index 5baea8a11f..65f18398cd 100644
  endif
  
  $(PAK_OBJ): $(PORT)/pak/src/pak.c $(PORT)/pak/include/pak.h
-@@ -144,7 +207,7 @@ $(OUT)/arm7_raw/%.o: $(PORT)/nitro/arm7/src/%.c
+@@ -144,7 +208,7 @@ $(OUT)/arm7_raw/%.o: $(PORT)/nitro/arm7/src/%.c
  	@mkdir -p $(dir $@)
  	@echo "  ARM7 CC $(notdir $<)"
  	@$(CC) $(PORT_CFLAGS) -I$(PORT)/nitro/arm7/include -USDK_ARM9 -DSDK_ARM7 \
@@ -279,10 +280,10 @@ index d1afe64e4e..4a9e8d2e82 100644
   * been, and their bytes. */
  void pak_stats(const Pak *pak, uint32_t *disk_reads, uint64_t *disk_bytes);
 diff --git a/port/pak/src/pak.c b/port/pak/src/pak.c
-index ba9b1ad725..0f5f7a7283 100644
+index ba9b1ad725..a4fa5e54d2 100644
 --- a/port/pak/src/pak.c
 +++ b/port/pak/src/pak.c
-@@ -43,12 +43,15 @@ struct PakEntry {
+@@ -43,12 +43,16 @@ struct PakEntry {
   * size, 2026-11-29) reads PAK_READ_AHEAD more blocks after what it needs in
   * the same request, those not here already. A read elsewhere (the tables'
   * scattered small entries) reads only what it needs. */
@@ -297,10 +298,11 @@ index ba9b1ad725..0f5f7a7283 100644
 -    uint32_t length;       /* 0: empty */
 +    uint16_t length;       /* 0: empty */
 +    uint16_t prefetched;
++    uint16_t reused;
      uint32_t used;
      unsigned char *data;
  };
-@@ -60,6 +63,7 @@ struct Pak {
+@@ -60,6 +64,7 @@ struct Pak {
      uint64_t size;
      struct PakBlock blocks[PAK_BLOCKS_MAX];
      uint32_t clock;
@@ -308,7 +310,7 @@ index ba9b1ad725..0f5f7a7283 100644
      uint32_t disk_reads;   /* (pak_stats) */
      uint64_t disk_bytes;
      uint16_t *slot_of;     /* each block of the file: its slot + 1, or 0 (not here) */
-@@ -68,6 +72,10 @@ struct Pak {
+@@ -68,6 +73,10 @@ struct Pak {
      unsigned char *scratch; /* (for reading several blocks at once) */
      uint64_t last_miss_end; /* (the end of the last read of the file: read_cached's read-ahead) */
      size_t scratch_size;
@@ -319,7 +321,7 @@ index ba9b1ad725..0f5f7a7283 100644
  };
  
  static uint32_t read_u32(const unsigned char *bytes)
-@@ -85,9 +93,30 @@ static int hex_nibble(char c)
+@@ -85,9 +94,30 @@ static int hex_nibble(char c)
  {
      if (c >= '0' && c <= '9') return c - '0';
      if (c >= 'a' && c <= 'f') return c - 'a' + 10;
@@ -350,7 +352,7 @@ index ba9b1ad725..0f5f7a7283 100644
  static int matches_sha1(const unsigned char *digest, const char *hex)
  {
      size_t i;
-@@ -103,7 +132,9 @@ static int supported_sha1(const unsigned char *digest)
+@@ -103,7 +133,9 @@ static int supported_sha1(const unsigned char *digest)
  {
      /* Keep these in sync with builder/verify_rom.py (Black 2 and White 2, USA). */
      return matches_sha1(digest, "e51e6dfb8678a3d19dcd2a10691b96a569ca0abb") ||
@@ -361,7 +363,7 @@ index ba9b1ad725..0f5f7a7283 100644
  }
  
  static int read_exact(FILE *file, void *data, size_t length)
-@@ -163,7 +194,8 @@ PakResult pak_open(const char *path, const char *expected_build_id, Pak **out_pa
+@@ -163,7 +195,8 @@ PakResult pak_open(const char *path, const char *expected_build_id, Pak **out_pa
          goto fail;
      }
      if (memcmp(header, "BW2PAK\0\0", 8) != 0) goto fail;
@@ -371,7 +373,7 @@ index ba9b1ad725..0f5f7a7283 100644
          result = PAK_ERR_VERSION;
          goto fail;
      }
-@@ -208,28 +240,35 @@ PakResult pak_open(const char *path, const char *expected_build_id, Pak **out_pa
+@@ -208,28 +241,35 @@ PakResult pak_open(const char *path, const char *expected_build_id, Pak **out_pa
          entry->offset = read_u32(raw + 4);
          entry->size = read_u32(raw + 8);
          if ((i != 0 && entry->id <= pak->entries[i - 1].id) ||
@@ -427,7 +429,7 @@ index ba9b1ad725..0f5f7a7283 100644
      }
      pak->nblocks = (uint32_t)((file_size + PAK_BLOCK_BYTES - 1u) / PAK_BLOCK_BYTES);
      pak->slot_of = (uint16_t *)calloc(pak->nblocks, sizeof(*pak->slot_of));
-@@ -375,6 +414,10 @@ static struct PakBlock *cached_block(Pak *pak, uint32_t number)
+@@ -375,6 +415,11 @@ static struct PakBlock *cached_block(Pak *pak, uint32_t number)
      struct PakBlock *b;
      if (slot == 0) return NULL;
      b = &pak->blocks[slot - 1u];
@@ -435,10 +437,11 @@ index ba9b1ad725..0f5f7a7283 100644
 +        pak->cache_stats.used++;
 +        b->prefetched = 0;
 +    }
++    b->reused = 1;
      b->used = ++pak->clock;
      return b;
  }
-@@ -384,33 +427,54 @@ static struct PakBlock *cached_block(Pak *pak, uint32_t number)
+@@ -384,33 +429,56 @@ static struct PakBlock *cached_block(Pak *pak, uint32_t number)
   * 0, and not in slot_of until it is (keep_block). Slots get their memory
   * as they're first used, in order; if there's none for one, the cache
   * stays at the slots it has (the rest of the program needing it more). */
@@ -476,7 +479,9 @@ index ba9b1ad725..0f5f7a7283 100644
 +            if (empty == NULL) empty = b;
 +        } else {
 +            if (b->length == 0) return b;
-+            if (oldest == NULL || b->used < oldest->used) oldest = b;
++            /* A second visit protects a block for one short transition. */
++            if (!oldest || pak->clock - b->used + (oldest->reused ? pak->slots / 4 : 0u) >
++                pak->clock - oldest->used + (b->reused ? pak->slots / 4 : 0u)) oldest = b;
          }
 -        if (slot->data == NULL) {
 -            slot->data = (unsigned char *)malloc(PAK_BLOCK_BYTES);
@@ -514,15 +519,15 @@ index ba9b1ad725..0f5f7a7283 100644
  }
  
  static uint32_t block_length(const Pak *pak, uint32_t number)
-@@ -425,6 +489,7 @@ static struct PakBlock *keep_block(Pak *pak, uint32_t number, const unsigned cha
+@@ -425,6 +493,7 @@ static struct PakBlock *keep_block(Pak *pak, uint32_t number, const unsigned cha
  {
      struct PakBlock *slot = free_slot(pak);
      if (slot == NULL) return NULL;
-+    slot->prefetched = 0;
++    slot->reused = slot->prefetched = 0;
      slot->length = block_length(pak, number);
      memcpy(slot->data, data, slot->length);
      slot->number = number;
-@@ -433,16 +498,72 @@ static struct PakBlock *keep_block(Pak *pak, uint32_t number, const unsigned cha
+@@ -433,16 +502,72 @@ static struct PakBlock *keep_block(Pak *pak, uint32_t number, const unsigned cha
      return slot;
  }
  
@@ -602,7 +607,7 @@ index ba9b1ad725..0f5f7a7283 100644
      return pak->scratch;
  }
  
-@@ -464,6 +585,14 @@ static PakResult read_cached(Pak *pak, uint64_t absolute, unsigned char *out, si
+@@ -464,6 +589,14 @@ static PakResult read_cached(Pak *pak, uint64_t absolute, unsigned char *out, si
      uint32_t last = (uint32_t)((end - 1u) / PAK_BLOCK_BYTES);
      uint32_t n;
  
@@ -617,7 +622,7 @@ index ba9b1ad725..0f5f7a7283 100644
      /* The blocks here marked used first, so that keeping the others
       * doesn't push them out before they're copied. */
      for (n = first; n <= last; ++n)
-@@ -473,6 +602,7 @@ static PakResult read_cached(Pak *pak, uint64_t absolute, unsigned char *out, si
+@@ -473,6 +606,7 @@ static PakResult read_cached(Pak *pak, uint64_t absolute, unsigned char *out, si
          const struct PakBlock *b = cached_block(pak, n);
          uint64_t start = (uint64_t)n * PAK_BLOCK_BYTES, from, to, run_end;
          uint32_t m;
@@ -625,7 +630,7 @@ index ba9b1ad725..0f5f7a7283 100644
          unsigned char *buf;
  
          if (b != NULL) {
-@@ -487,34 +617,74 @@ static PakResult read_cached(Pak *pak, uint64_t absolute, unsigned char *out, si
+@@ -487,34 +621,74 @@ static PakResult read_cached(Pak *pak, uint64_t absolute, unsigned char *out, si
           * kept whole (the first and last too, though the read wants only
           * part of them: the next read of the same piece finds them all). */
          for (m = n; m < last && pak->slot_of[m + 1u] == 0; ++m) {}
@@ -698,7 +703,7 @@ index ba9b1ad725..0f5f7a7283 100644
 +                    if (slot != NULL) {
 +                        if (read_file(pak, start, slot->data, blen) != PAK_OK)
 +                            return PAK_ERR_IO;
-+                        slot->prefetched = 0;
++                        slot->reused = slot->prefetched = 0;
 +                        slot->length = blen;
 +                        slot->number = n;
 +                        slot->used = ++pak->clock;
@@ -727,7 +732,7 @@ index ba9b1ad725..0f5f7a7283 100644
          }
          n = m + 1u;
      }
-@@ -544,6 +714,13 @@ void pak_set_cache_blocks(Pak *pak, uint32_t blocks)
+@@ -544,6 +718,13 @@ void pak_set_cache_blocks(Pak *pak, uint32_t blocks)
      if (blocks > pak->slots) pak->slots = blocks;
  }
  
@@ -741,7 +746,7 @@ index ba9b1ad725..0f5f7a7283 100644
  void pak_stats(const Pak *pak, uint32_t *disk_reads, uint64_t *disk_bytes)
  {
      if (disk_reads) *disk_reads = pak != NULL ? pak->disk_reads : 0;
-@@ -554,7 +731,7 @@ void pak_close(Pak *pak)
+@@ -554,7 +735,7 @@ void pak_close(Pak *pak)
  {
      uint32_t i;
      if (pak == NULL) return;

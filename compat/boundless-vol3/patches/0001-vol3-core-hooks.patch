@@ -1,5 +1,5 @@
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
-index 259e50483c..c828fd3bc7 100644
+index f31b5f3eb7..0983455054 100644
 --- a/port/game/resident/main_3ds.c
 +++ b/port/game/resident/main_3ds.c
 @@ -747,7 +747,43 @@ static void InitRuntimePaths(void)

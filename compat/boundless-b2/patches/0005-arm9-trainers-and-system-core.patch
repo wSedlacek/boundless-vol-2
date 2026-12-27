@@ -49,7 +49,7 @@ index b1e5b17629..061e6875a8 100644
  void NNS_SndStrmHandleRelease(NNSSndStrmHandle *handle);
  // In milliseconds
 diff --git a/lib/nnsys/src/snd/snd_arc.c b/lib/nnsys/src/snd/snd_arc.c
-index 61e6ec2346..3f8d47e080 100644
+index 61e6ec2346..bd1d4eb58c 100644
 --- a/lib/nnsys/src/snd/snd_arc.c
 +++ b/lib/nnsys/src/snd/snd_arc.c
 @@ -13,6 +13,43 @@ static void FatDisposeCallback(void *mem, u32 size, u32 data1, u32 data2);
@@ -134,6 +134,18 @@ index 61e6ec2346..3f8d47e080 100644
  }
  
  const NNSSndArcStrmInfo *NNS_SndArcGetStrmInfo(int strmNo) {
+@@ -234,6 +277,11 @@ s32 NNS_SndArcReadFile(u32 fileId, void *buffer, s32 size, s32 offset) {
+             break;
+         }
+ 
++        // The shared archive cursor must be positioned after a possible yield.
++        if (arc->loadBlockSize) {
++            extern void GFL_SoundBudgetRead(u32 bytes);
++            GFL_SoundBudgetRead((u32)len);
++        }
+         if (!FS_SeekFile(&arc->file, fileInfo->offset + offset, FS_SEEK_SET)) {
+             return -1;
+         }
 diff --git a/lib/nnsys/src/snd/snd_arc_stream.c b/lib/nnsys/src/snd/snd_arc_stream.c
 index cbfadd5b6f..7cc8e74fa6 100644
 --- a/lib/nnsys/src/snd/snd_arc_stream.c

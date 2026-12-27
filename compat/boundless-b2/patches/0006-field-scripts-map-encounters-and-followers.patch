@@ -2017,7 +2017,7 @@ index dc2e914918..3707508d20 100644
  
  const u8 *InfinityDungeon_GetTrainerClassShares(u16 rank, u8 version) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index 0827f456bc..c229821d55 100644
+index 276110ce43..ffcb57faf0 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
 @@ -91,6 +91,12 @@
@@ -2132,7 +2132,7 @@ index 0827f456bc..c229821d55 100644
      FieldFog_Flush(field->fog);
      FieldLight_Flush(field->lightSystem, FALSE);
      GFL_G3DCameraFlush(field->g3dCamera);
-@@ -1415,8 +1453,26 @@ void FieldRenderPhase2_FieldMap(Field *field) {
+@@ -1422,8 +1460,26 @@ void FieldRenderPhase2_FieldMap(Field *field) {
      NNS_G3dGlbFlushP();
      NNS_G3dGeFlushBuffer();
      FieldEffects_Draw(field->fieldEffects);

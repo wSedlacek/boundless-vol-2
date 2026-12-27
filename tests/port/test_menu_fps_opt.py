@@ -194,10 +194,22 @@ int main(void) {
         auto_fps60(ms_to_ticks(ms), 0, DRAWN_PLAIN, 1, 0, 0);
         assert(sFps60[0].level == DRAWN_PLAIN);
     }
+    for (i = 0; i < 80; i++) {
+        double ms = i % 4 < 2 ? 22.9 : 8.0;
+        auto_fps60(ms_to_ticks(ms), 0, DRAWN_PLAIN, 1, 0, 0);
+        assert(sFps60[0].level == DRAWN_PLAIN);
+    }
     for (i = 0; i < 20; i++) auto_fps60(ms_to_ticks(20.5), 0, DRAWN_PLAIN, 1, 0, 0);
     assert(sFps60[0].level == 0);
     for (i = 0; i < 4; i++) auto_fps60(ms_to_ticks(15.4), 0, DRAWN_PLAIN, 1, 0, 0);
     assert(sFps60[0].level == DRAWN_PLAIN);
+
+    /* The city alternates cheap and expensive frames. Four native frames
+     * fit together even though they never all fall below 16 ms. */
+    sFps60[0].level = 0;
+    for (i = 0; i < 8; i++) auto_fps60(ms_to_ticks(i % 2 ? 18.0 : 12.0), 0, DRAWN_PLAIN, 1, 0, 0);
+    assert(sFps60[0].level == DRAWN_PLAIN);
+    assert(fps60_drawn(0, 0) == DRAWN_PLAIN);
 
     /* Stairs SSAA present-miss feedback: an isolated drop stays in DRAWN_HALF,
      * repeated drops step DRAWN_HALF -> DRAWN_PLAIN, and drops at DRAWN_PLAIN
@@ -321,7 +333,7 @@ int main(void) {
         p0008 = P0008.read_text()
         p0009 = P0009.read_text()
         # Faster 30 FPS recovery during hyper speed
-        self.assertIn('#define WAIT_LEAST 90', p0002)
+        self.assertIn('#define WAIT_LEAST WINDOW', p0002)
         self.assertIn('#define WAIT_MOST 360', p0002)
         self.assertIn('#define SPAN_3_TO_2 (FRAME_MICROS * 185u / 100u)', p0002)
         # Fast reciprocal in invw_plane + full 152-byte triangle prefetch
@@ -353,7 +365,10 @@ int main(void) {
         self.assertIn('unsigned rowBase = (row & ~7u) * width + sMortonY[row & 7u];', p0004)
         # 3 ms sound polling + conditional GpuMain wakeup from DrawerMain
         self.assertIn('svcSleepThread(3000000LL);', p0008)
-        self.assertIn('if ((drawA || xbrzWokeA || NitroPort_ComposeAnySceneWaiting()) &&', p0008)
+        wake = p0008.index('if ((drawA || NitroPort_ComposeAnySceneWaiting()) &&')
+        refine = p0008.index('if (refineA && NitroPort_ComposeXbrzStep(0,')
+        self.assertLess(p0008.index('LightEvent_Signal(&sGpuWake)', wake), refine)
+        self.assertIn('LightEvent_Signal(&sGpuWake)', p0008[refine:].split('}', 1)[0])
         # Dirty-range OVER publish + sibling sprite atlas reuse + Dekker scene-waiting flag
         self.assertIn('st->overDrawGen + 1u == drawGen', p0009)
         self.assertIn('int NitroPort_ComposeAnySceneWaiting(void)', p0009)
@@ -422,9 +437,9 @@ int main(void) {
                 'typedef struct {\n'
                 '    uint32_t count, dropped, shadow_count, gpu_dcount;\n'
                 '    void *shadow_triangles;\n'
-                '    float shadow_delta[3];\n'
+                '    unsigned shadow_pair; float shadow_delta[3];\n'
                 '    uint32_t serial, swap_param, screen_width, screen_height;\n'
-                '    int32_t projection[16];\n'
+                '    int32_t projection[16], field_camera[8];\n'
                 '    uint32_t stamp, stamp_before, prev_stamp, swap_seq, swap_seq_before, disp3dcnt;\n'
                 '    uint8_t regs3d[NITRO_GX3D_REGS_SIZE];\n'
                 '    uint16_t bg_ofs[8];\n'

@@ -188,11 +188,12 @@ int main(void) {
             src_dir = tree / 'port/nitro/src'
             inc.mkdir(parents=True)
             src_dir.mkdir(parents=True)
-            for h in ('nitro_port_gx3d.h', 'nitro_port_gx3d_vertex.h', 'nitro_port_gx3d_texture.h'):
+            for h in ('nitro_port_gx3d.h', 'nitro_port_gx3d_vertex.h', 'nitro_port_shadow.h', 'nitro_port_gx3d_texture.h'):
                 shutil.copy2(PORT / 'nitro/include' / h, inc)
             shutil.copy2(PORT / 'nitro/src/port_gx3d_vertex.c', src_dir)
             apply_patch(tree, P0004, include='port/nitro/include/nitro_port_gx3d.h')
             apply_patch(tree, P0004, include='port/nitro/include/nitro_port_gx3d_vertex.h')
+            apply_patch(tree, P0004, include='port/nitro/include/nitro_port_shadow.h')
             apply_patch(tree, P0004, include='port/nitro/src/port_gx3d_vertex.c')
 
             driver = tree / 'test_batch_coalesce.c'

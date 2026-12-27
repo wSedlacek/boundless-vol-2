@@ -35,8 +35,13 @@ class OpaqueEarlyZTests(unittest.TestCase):
             shutil.copy2(PORT / "nitro/src/port_gx3d_vertex.c", src / "port_gx3d_vertex.c")
             apply_patch(tree, P0004, include="port/nitro/include/nitro_port_gx3d.h")
             apply_patch(tree, P0004, include="port/nitro/include/nitro_port_gx3d_vertex.h")
+            apply_patch(tree, P0004, include="port/nitro/include/nitro_port_shadow.h")
             apply_patch(tree, P0004, include="port/nitro/src/port_gx3d_vertex.c")
 
+            shutil.copy2(PORT / "nitro/src/port_gx3d.c", src / "port_gx3d.c")
+            apply_patch(tree, P0004, include="port/nitro/src/port_gx3d.c")
+            gx = (src / "port_gx3d.c").read_text()
+            scenery = gx[gx.index("static const NitroGx3dTriangle *next_scenery("):gx.index("int NitroPort_Gx3dSameScenery(")]
             driver = tree / "test_earlyz.c"
             driver.write_text(
                 r"""
@@ -45,6 +50,8 @@ class OpaqueEarlyZTests(unittest.TestCase):
 #include <string.h>
 #include "nitro_port_gx3d.h"
 #include "nitro_port_gx3d_vertex.h"
+#include "nitro_port_shadow.h"
+""" + scenery + r"""
 
 static NitroGx3dTriangle make_tri(uint32_t tex, uint32_t pal, uint32_t attr,
                                   uint32_t depth, int32_t clip_w, uint32_t key)
@@ -70,10 +77,65 @@ int main(void)
 {
     static NitroGx3dScene scene;
     static NitroGx3dBatch batches[32];
+    {
+        static NitroGx3dScene next;
+        NitroShadowTriangle outside[2] = {0};
+        scene.shadow_triangles = outside;
+        scene.shadow_count = 1;
+        scene.count = 1;
+        next = scene;
+        next.shadow_triangles = outside+1;
+        next.count = 3;
+        next.triangles[0].polygon_attr = NITRO_GX3D_ATTR_ACTOR;
+        next.triangles[2].polygon_attr = NITRO_GX3D_ATTR_CONTACT;
+        next.triangles[0].v[1].x = 37;
+        assert(same_scenery(&scene,&next));
+        outside[1].v[2].w = 1;
+        assert(!same_scenery(&scene,&next));
+        outside[1].v[2].w = 0;
+        next.triangles[1].v[0].s = 1;
+        assert(same_scenery(&scene,&next));
+        scene.triangles[0].polygon_attr = next.triangles[1].polygon_attr = 31u<<16;
+        scene.triangles[0].texture_param = next.triangles[1].texture_param = 0x4db31af4;
+        outside[0].texture_param = outside[1].texture_param = 0x4db31af4;
+        outside[0].v[0].t = 1;
+        assert(same_scenery(&scene,&next));
+        outside[0].texture_param = outside[1].texture_param = 0x2da116cc;
+        assert(!same_scenery(&scene,&next));
+        outside[0].v[0].t = 0;
+        scene.triangles[0].texture_param = next.triangles[1].texture_param = 0x2da116cc;
+        assert(!same_scenery(&scene,&next));
+        next.triangles[1].v[0].s = 0;
+        next.triangles[1].v[2].x = 1;
+        assert(!same_scenery(&scene,&next));
+        memset(&scene,0,sizeof(scene));
+    }
     static uint16_t order[32], scratch[32];
     static int32_t at[32];
     size_t nb = 0, nt = 0;
     unsigned dropped = 0;
+    {
+        NitroShadowTriangle src[4] = {0};
+        NitroShadowWindow win = {.sx=1, .left=-1, .right=1, .nearW=1, .farW=4, .valid=1};
+        NitroGx3dGpuVertex dst[9];
+        uint16_t indices[3];
+        size_t runs;
+        scene.shadow_triangles = src;
+        scene.shadow_count = 4;
+        scene.shadow_delta[0] = .5f;
+        for (int i=0; i<4; ++i) for (int k=0; k<3; ++k)
+            src[i].v[k] = (NitroShadowVertex){.x=8, .w=2};
+        /* Offscreen wall, crossing triangle, aligned sun ray, expanded tree. */
+        src[1].v[0].x = -8;
+        src[2].v[1].y = 8;
+        src[3].texture_param = 0x2da116cc;
+        assert(NitroPort_Gx3dBuildShadowBatches(&scene, 6, dst, 9, batches, 32,
+                                                &runs, &win, indices) == 9);
+        assert(indices[0]==1 && indices[1]==2 && indices[2]==3);
+        assert(dst[0].position[0]==-7.5f && dst[4].position[1]==8);
+        assert(runs==2 && batches[0].first==6 && batches[1].first==12);
+        memset(&scene, 0, sizeof(scene));
+    }
 
     const uint32_t OPAQ = (31u << 16);
     const uint32_t DECAL = (31u << 16) | (1u << 14);
@@ -358,7 +420,7 @@ int main(void)
             rcp_start = gx3d.index("static inline float fast_rcpf_geo(")
             rcp_end = gx3d.index("static void replay_blended(", rcp_start)
             sig_start = gx3d.index("#define MATCH_SIG_BUCKETS 256u")
-            sig_end = gx3d.index("static __attribute__((noinline)) unsigned match_records(", sig_start)
+            sig_end = gx3d.index("static unsigned motion_support(", sig_start)
 
             driver = tree / "test_match_idx.c"
             driver.write_text(
@@ -390,6 +452,11 @@ int main(void)
         P[i].sig = (rng & 31u) * 0x9E3779B9u;
     }
     build_sig_index(P, 1024u);
+    assert(sig_start(P[1023].sig, 1024) == -1);
+    for (unsigned i = 0; i < 1024; ++i) {
+        int head = sig_start(P[i].sig, i);
+        assert(head >= (int)(i & ~63u) && head <= (int)i);
+    }
     for (unsigned t = 0; t < 64u; t++) {
         int lo = (int)((t * 17u) % 900u);
         int hi = lo + 128;
@@ -400,7 +467,7 @@ int main(void)
         for (int q = lo; q <= hi; q++) {
             if (P[q].sig == target) refList[nr++] = q;
         }
-        for (int q = sSigHead[match_sig_bucket(target)]; q >= 0; q = sSigNext[q]) {
+        for (int q = sig_start(target, lo); q >= 0; q = sSigNext[q]) {
             if (q < lo) continue;
             if (q > hi) break;
             if (P[q].sig == target) gotList[ng++] = q;
