@@ -371,6 +371,7 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
             (0x02211AF4, 0x0203A24D, 'Hook_GFL_HeapFree_JitTouch'),
         ),
         ov_bl_hooks=(
+            (166, 0x0219CF94, 'Hook_BattleEnd_BurmyTerrain',    0x0219D58C),
             (287, 0x021F6308, 'Hook_OV287_LoadWrapAbilityDesc', 0x0204898C),
             (287, 0x021F6688, 'Hook_OV287_LoadWrapMoveDesc',    0x0204898C),
             (36,  0x02183AE8, 'Hook_G3DActorSetAnimFrame_Zero', 0x020499E4),
