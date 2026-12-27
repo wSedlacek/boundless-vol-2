@@ -947,7 +947,7 @@
       aria-label="Menu, reference, theme &amp; language"
     >
       {@render moreMenuInner()}
-      <div class="qx-mob-sec qx-mob-about">
+      <div class="qx-mob-sec qx-mob-only-sec qx-mob-about">
         {@render moreMenuFooter()}
       </div>
     </Popover.Content>
