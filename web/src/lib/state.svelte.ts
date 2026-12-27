@@ -1,6 +1,6 @@
 import { STORAGE_KEYS, readStored, removeStored, writeStored } from './storage';
 import { toast } from 'svelte-sonner';
-import { actOneChapter, loadActOne } from './act-one';
+import { walkthroughChapter, loadActOne } from './act-one';
 import { t } from './i18n';
 import type { Difficulty, Starter, ThemeMode } from './types';
 import { isVol3WalkthroughAnchor, currentRoute } from './router';
@@ -126,7 +126,7 @@ let requestedEdition: GuideEdition | undefined;
 /** Vol. III needs its rosters and maps before any chapter can render, so a first switch waits for them. */
 export function setGuideEdition(next: GuideEdition): Promise<void> {
   requestedEdition = next;
-  if (next === 'vol3' && !actOneChapter()) {
+  if (next === 'vol3' && !walkthroughChapter()) {
     return loadActOne().then(
       () => {
         if (requestedEdition === next) {

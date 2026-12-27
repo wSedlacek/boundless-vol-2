@@ -29,12 +29,96 @@ export function rosterLabel(name: string) {
   return variant && variant !== 'Rematch' ? (variant.split(' - ').at(-1) ?? variant) : cleanVol3DisplayName(name);
 }
 
+function battleCard(key: string, canonicalKey = '') {
+  const card = document.createElement('article');
+  const label = document.createElement('label');
+  label.className = 'trk-pill-lbl';
+  const input = document.createElement('input');
+  input.className = 'trk-cb';
+  input.type = 'checkbox';
+  input.dataset['trk'] = key;
+  input.checked = Boolean(TRK[key] || (canonicalKey && TRK[canonicalKey]));
+  label.append(input);
+  card.append(label);
+  return card;
+}
+
+export type ChapterBoss = Vol3GymBoss | Vol3ExtraBoss | { meta: Vol3Act3BossMeta; data: Vol3Act3BossData };
+
 export function mountBattle(
   host: HTMLElement,
-  boss: Vol3GymBoss | Vol3ExtraBoss,
+  boss: ChapterBoss,
   index: number,
   diff: Difficulty,
   starter: Starter,
+  variants: ReturnType<typeof rivalBranches>,
+) {
+  const spread =
+    'data' in boss ? actThreeSpread(boss.meta, boss.data, diff) : actOneSpread(boss, index, diff, variants);
+  if (!spread) {
+    return;
+  }
+  const card = battleCard(spread.key, spread.canonicalKey);
+  const ctx = _editorialScoutingCtx(false, diff);
+  if (spread.fallback) {
+    card.className = 'sd-card';
+    const { name, fallback, branches } = spread;
+    renderRivalSpreadV2(
+      card,
+      {
+        cardId: spread.id,
+        rawTitle: name,
+        displayTitle: name,
+        bleedWord: name.toUpperCase(),
+        kickerLead: spread.kicker,
+        kickerSub: spread.location,
+        subtitle: spread.location,
+        storyHtml: esc(spread.note),
+        bulletTexts: spread.quote ? [spread.quote] : [],
+        tipText: spread.tip,
+        winCondition: spread.winCondition,
+        trainerSlugs: [spread.slug],
+        allyTrainerSlug: null,
+        isTagBattle: false,
+        isDoubleOrMulti: false,
+        isPlasmaGruntsOpponent: spread.plasma,
+        allyTitle: '',
+        enemyTitle: name,
+        fallbackPortraitSrc: '',
+        fallbackPortraits: [],
+        allyFallbackPortraitSrc: '',
+        starterGroup: 'data' in boss ? '' : NUVEMA_STARTER,
+        hasStarterBranch: !!branches,
+        isRivalMilestone: false,
+        defaultTid: fallback.tid,
+        branches: branches ?? { snivy: fallback, tepig: fallback, oshawott: fallback },
+        staticMons: fallback.mons,
+        staticGroups: [],
+        playbookHtml: '',
+      },
+      'data' in boss ? ctx : { ...ctx, activeStarter: starter, setStarter: setNuvemaStarter },
+    );
+  } else {
+    card.className = 'boss-spread milestone-page';
+    renderBossSpreadV2(
+      card,
+      {
+        ...spread.details,
+        domRosters: spread.rosters,
+        hydratedRosters: spread.rosters,
+        lastHydratedReady: true,
+      },
+      ctx,
+    );
+  }
+  host.replaceChildren(card);
+  return card;
+}
+
+function actOneSpread(
+  boss: Vol3GymBoss | Vol3ExtraBoss,
+  index: number,
+  diff: Difficulty,
   variants: ReturnType<typeof rivalBranches>,
 ) {
   const roster = boss.rosters[index];
@@ -44,18 +128,7 @@ export function mountBattle(
   if (!roster || !meta) {
     return;
   }
-  const card = document.createElement('article');
-  const label = document.createElement('label');
-  label.className = 'trk-pill-lbl';
-  const input = document.createElement('input');
-  input.className = 'trk-cb';
-  input.type = 'checkbox';
   const key = 'boss:' + boss.id;
-  input.dataset['trk'] = key;
-  input.checked = !!TRK[key];
-  label.append(input);
-  card.append(label);
-  const ctx = _editorialScoutingCtx(false, diff);
   const note = 'note' in boss ? boss.note : boss.bw1Lesson;
   const name =
     main?.variantSlugs || boss.id === 'bw1_post_e4_rematch'
@@ -63,63 +136,40 @@ export function mountBattle(
       : meta.displayName;
   const slug = actOneTrainerSlug(boss.id, index, roster.trainerName);
   if (extra && (!boss.id.startsWith('bw1_post_') || ['bianca', 'cheren'].includes(slug))) {
-    card.className = 'sd-card';
     const branch = (team: Vol3BossRoster) => ({
       tid: team.tid === undefined ? '' : String(act1TrainerId(team.tid)),
       mons: buildVol3RosterMons(team, diff),
     });
     const fallback = branch(roster);
-    renderRivalSpreadV2(
-      card,
-      {
-        cardId: boss.id,
-        rawTitle: name,
-        displayTitle: name,
-        bleedWord: name.toUpperCase(),
-        kickerLead: meta.kicker,
-        kickerSub: meta.location,
-        subtitle: meta.location,
-        storyHtml: esc(note),
-        bulletTexts: meta.quote ? [meta.quote] : [],
-        tipText: extra.tip,
-        winCondition: extra.winCondition,
-        trainerSlugs: [actOnePortrait(slug)],
-        allyTrainerSlug: null,
-        isTagBattle: false,
-        isDoubleOrMulti: false,
-        isPlasmaGruntsOpponent: false,
-        allyTitle: '',
-        enemyTitle: name,
-        fallbackPortraitSrc: '',
-        fallbackPortraits: [],
-        allyFallbackPortraitSrc: '',
-        starterGroup: NUVEMA_STARTER,
-        hasStarterBranch: !!variants,
-        isRivalMilestone: false,
-        defaultTid: fallback.tid,
-        branches: variants
-          ? {
-              snivy: branch(variants.snivy),
-              tepig: branch(variants.tepig),
-              oshawott: branch(variants.oshawott),
-            }
-          : { snivy: fallback, tepig: fallback, oshawott: fallback },
-        staticMons: fallback.mons,
-        staticGroups: [],
-        playbookHtml: '',
-      },
-      { ...ctx, activeStarter: starter, setStarter: setNuvemaStarter },
-    );
+    return {
+      key,
+      canonicalKey: '',
+      id: boss.id,
+      name,
+      kicker: meta.kicker,
+      location: meta.location,
+      note,
+      quote: meta.quote,
+      tip: extra.tip,
+      winCondition: extra.winCondition,
+      slug: actOnePortrait(slug),
+      plasma: false,
+      fallback,
+      branches: variants
+        ? { snivy: branch(variants.snivy), tepig: branch(variants.tepig), oshawott: branch(variants.oshawott) }
+        : null,
+    };
   } else {
-    card.className = 'boss-spread milestone-page';
     const rosters = {
       easy: buildVol3RosterMons(roster, 'easy'),
       normal: buildVol3RosterMons(roster, 'normal'),
       challenge: buildVol3RosterMons(roster, 'challenge'),
     };
-    renderBossSpreadV2(
-      card,
-      {
+    return {
+      key,
+      canonicalKey: '',
+      rosters,
+      details: {
         bossId: boss.id,
         bossSlug: boss.id,
         name,
@@ -160,7 +210,7 @@ export function mountBattle(
               locationHtml: esc(c.location),
               moveChips: c.moves.map((move) => ({
                 label: move,
-                attrName: 'data-move-link',
+                attrName: 'data-move-link' as const,
                 attrVal: getVol3MoveMeta(move)?.id ?? '',
               })),
               movesHtml: '',
@@ -168,15 +218,9 @@ export function mountBattle(
             };
           }),
         })),
-        domRosters: rosters,
-        hydratedRosters: rosters,
-        lastHydratedReady: true,
       },
-      ctx,
-    );
+    };
   }
-  host.replaceChildren(card);
-  return card;
 }
 
 function buildAct3RosterMons(
@@ -229,104 +273,68 @@ function buildAct3RosterMons(
   });
 }
 
-export function mountAct3Battle(host: HTMLElement, meta: Vol3Act3BossMeta, data: Vol3Act3BossData, diff: Difficulty) {
-  const card = document.createElement('article');
-  const label = document.createElement('label');
-  label.className = 'trk-pill-lbl';
-  const input = document.createElement('input');
-  input.className = 'trk-cb';
-  input.type = 'checkbox';
+function actThreeSpread(meta: Vol3Act3BossMeta, data: Vol3Act3BossData, diff: Difficulty) {
   const syncEntry = ACT3_BOSS_BY_TID.get(data.tid);
   const key = 'boss:v3a3_' + data.tid;
   const canonicalKey = syncEntry?.canonicalSlug ? 'boss:' + syncEntry.canonicalSlug : '';
-  input.dataset['trk'] = key;
-  input.checked = Boolean(TRK[key] || (canonicalKey && TRK[canonicalKey]));
-  label.append(input);
-  card.append(label);
-  const ctx = _editorialScoutingCtx(false, diff);
-
-  const normalMons = buildAct3RosterMons(data.mons, 'normal', data.tid);
-  const easyMons = buildAct3RosterMons(data.mons, 'easy', data.tid);
-  const chalSource = data.challengeMons ?? data.mons;
-  const chalTid = data.chalTid ?? data.tid;
-  const challengeMons = buildAct3RosterMons(chalSource, 'challenge', chalTid);
-
-  if (data.kind === 'gym' || data.tid === 1249 || data.tid === 1207) {
-    card.className = 'boss-spread milestone-page';
-    const rosters = { easy: easyMons, normal: normalMons, challenge: challengeMons };
-    renderBossSpreadV2(
-      card,
-      {
-        rosterAdvice: true,
-        bossId: meta.anchorId,
-        bossSlug: syncEntry?.canonicalSlug ?? meta.anchorId,
-        name: meta.displayName,
-        subtitle: meta.location,
-        location: meta.location,
-        kicker: meta.kicker,
-        badgeName: meta.badgeName ?? data.badge,
-        typeLabel: meta.typeLabel,
-        gymAccent: meta.gymAccent,
-        trainerSlug: meta.trainerSlug,
-        primaryTid: String(data.tid),
-        chalTid: data.chalTid ? String(data.chalTid) : '',
-        easyTid: '',
-        normalCap: data.cap,
-        challengeCap: data.cap,
-        easyCap: 0,
-        rewardHtml: esc(meta.rewardText ?? ''),
-        quote: meta.quote ?? '',
-        storyDeckHtml: esc(meta.storyDeck),
-        storyExtraHtml: esc(meta.tip),
-        arenaBriefHtml: esc(meta.arenaBrief ?? ''),
-        dossierFullHtml: meta.dossierLore ? `<p>${esc(meta.dossierLore)}</p>` : '',
-        plans: [],
-        domRosters: rosters,
-        hydratedRosters: rosters,
-        lastHydratedReady: true,
-      },
-      ctx,
+  if (data.kind !== 'gym' && data.tid !== 1249 && data.tid !== 1207) {
+    const challenge = diff === 'challenge';
+    const mons = buildAct3RosterMons(
+      challenge ? (data.challengeMons ?? data.mons) : data.mons,
+      diff,
+      challenge ? (data.chalTid ?? data.tid) : data.tid,
     );
-  } else {
-    card.className = 'sd-card';
-    const activeMons = { easy: easyMons, normal: normalMons, challenge: challengeMons }[diff];
-    const branch = { tid: String(data.tid), mons: activeMons };
-    renderRivalSpreadV2(
-      card,
-      {
-        cardId: meta.anchorId,
-        rawTitle: meta.displayName,
-        displayTitle: meta.displayName,
-        bleedWord: meta.displayName.toUpperCase(),
-        kickerLead: meta.kicker,
-        kickerSub: meta.location,
-        subtitle: meta.location,
-        storyHtml: esc(meta.storyDeck),
-        bulletTexts: meta.quote ? [meta.quote] : [],
-        tipText: meta.tip,
-        winCondition: '',
-        trainerSlugs: [meta.trainerSlug],
-        allyTrainerSlug: null,
-        isTagBattle: false,
-        isDoubleOrMulti: false,
-        isPlasmaGruntsOpponent: meta.trainerSlug.includes('plasma'),
-        allyTitle: '',
-        enemyTitle: meta.displayName,
-        fallbackPortraitSrc: '',
-        fallbackPortraits: [],
-        allyFallbackPortraitSrc: '',
-        starterGroup: '',
-        hasStarterBranch: false,
-        isRivalMilestone: false,
-        defaultTid: String(data.tid),
-        branches: { snivy: branch, tepig: branch, oshawott: branch },
-        staticMons: activeMons,
-        staticGroups: [],
-        playbookHtml: '',
-      },
-      ctx,
-    );
+    return {
+      key,
+      canonicalKey,
+      id: meta.anchorId,
+      name: meta.displayName,
+      kicker: meta.kicker,
+      location: meta.location,
+      note: meta.storyDeck,
+      quote: meta.quote,
+      tip: meta.tip,
+      winCondition: '',
+      slug: meta.trainerSlug,
+      plasma: meta.trainerSlug.includes('plasma'),
+      fallback: { tid: String(data.tid), mons },
+      branches: null,
+    };
   }
-  host.replaceChildren(card);
-  return card;
+  const rosters = {
+    normal: buildAct3RosterMons(data.mons, 'normal', data.tid),
+    easy: buildAct3RosterMons(data.mons, 'easy', data.tid),
+    challenge: buildAct3RosterMons(data.challengeMons ?? data.mons, 'challenge', data.chalTid ?? data.tid),
+  };
+  return {
+    key,
+    canonicalKey,
+    rosters,
+    details: {
+      rosterAdvice: true,
+      bossId: meta.anchorId,
+      bossSlug: syncEntry?.canonicalSlug ?? meta.anchorId,
+      name: meta.displayName,
+      subtitle: meta.location,
+      location: meta.location,
+      kicker: meta.kicker,
+      badgeName: meta.badgeName ?? data.badge,
+      typeLabel: meta.typeLabel,
+      gymAccent: meta.gymAccent,
+      trainerSlug: meta.trainerSlug,
+      primaryTid: String(data.tid),
+      chalTid: data.chalTid ? String(data.chalTid) : '',
+      easyTid: '',
+      normalCap: data.cap,
+      challengeCap: data.cap,
+      easyCap: 0,
+      rewardHtml: esc(meta.rewardText ?? ''),
+      quote: meta.quote ?? '',
+      storyDeckHtml: esc(meta.storyDeck),
+      storyExtraHtml: esc(meta.tip),
+      arenaBriefHtml: esc(meta.arenaBrief ?? ''),
+      dossierFullHtml: meta.dossierLore ? `<p>${esc(meta.dossierLore)}</p>` : '',
+      plans: [],
+    },
+  };
 }
