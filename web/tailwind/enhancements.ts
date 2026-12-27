@@ -622,8 +622,15 @@ export default [
   ['html[data-theme="dark"] .wm-static-txt small', 'text-zinc-400'],
   ['html[data-theme="dark"] .wm-static-ok', 'text-emerald-400'],
 
-  // Phones move About links to the menu and keep the report form below the page.
-  ['@media (max-width: 760px)', [['.footer.ft-compact :is(.ft-main, .ft-disclaimer, .ft-bottom)', 'hidden']]],
+  [
+    '@media (max-width: 760px)',
+    [
+      ['.footer.ft-compact :is(.ft-main, .ft-disclaimer, .ft-colophon, .ft-domain, .ft-sep)', 'hidden'],
+      ['.footer.ft-compact .ft-bottom', 'border-t-0 pt-0'],
+      ['.footer.ft-compact .ft-bottom-right', 'w-full justify-evenly gap-y-0'],
+      ['.footer.ft-compact .ft-inline-link', 'min-h-11'],
+    ],
+  ],
   ['.qx-mob-about', 'pt-2 [border-top:1px_solid_var(--color-slate-200)]'],
 
   ['.qx-mob-about-meta span', 'whitespace-nowrap overflow-hidden text-ellipsis'],

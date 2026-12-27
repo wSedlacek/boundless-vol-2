@@ -70,14 +70,6 @@
       </div>
     </div>
 
-    {#if appState.view !== 'report-bug'}
-      <Button variant="outline" class="w-full justify-start gap-3 h-13 px-4" onclick={() => goView('report-bug')}>
-        <UiIcon icon="icon-[lucide--bug]" class="size-5 text-amber-800 dark:text-amber-300" />
-        {t('bug.title')}
-        <UiIcon icon="icon-[lucide--arrow-right]" class="ml-auto size-4" />
-      </Button>
-    {/if}
-
     <div class="ft-disclaimer" role="note" aria-label="Fan Project Disclaimer">
       <UiIcon icon="icon-[lucide--shield]" />
       <p>
@@ -123,6 +115,17 @@
           onclick={() => goView('credits')}
         >
           {t('nav.credits')}
+        </Button>
+        <Separator orientation="vertical" class="ft-sep h-3.5" />
+        <Button
+          variant="ghost"
+          size="auto"
+          type="button"
+          class={['ft-inline-link', { 'is-active': appState.view === 'report-bug' }]}
+          aria-current={appState.view === 'report-bug' ? 'page' : undefined}
+          onclick={() => goView('report-bug')}
+        >
+          {t('bug.title')}
         </Button>
         <Separator orientation="vertical" class="ft-sep h-3.5" />
         <Link href="https://vol2.pokebw.dev" tone="muted" underline="hover" class="ft-domain text-xs">
