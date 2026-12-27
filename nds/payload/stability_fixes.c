@@ -30,6 +30,15 @@ static void mem_fill8(void* dst, uint8_t val, uint32_t n) {
     }
 }
 
+// OV 166 checks Burmy's terrain after every battle. The full a/1/5/1[0]
+// table can overflow the 4 KiB return heap, so read just the stage ID.
+uint32_t c_hook_battle_end_burmy_terrain(const uint32_t* background) {
+    uint8_t terrain;
+    uint32_t offset = background[0] * 44u + 22u + background[1];
+    B2_ArcSys_ReadDataOffset(&terrain, 0x97u, 0u, offset, 1u);
+    return terrain;
+}
+
 static void* battle_party_wrap_string(void* str, void* font, uint32_t maxWidth, uint32_t heapId) {
     if (!str || !font || maxWidth < 16u) {
         return str;

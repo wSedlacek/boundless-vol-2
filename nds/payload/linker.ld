@@ -74,6 +74,7 @@ Hook_ActorSave_Load = c_hook_actor_save_load;
 Hook_TrainerParty_Difficulty = c_hook_trainer_party_difficulty;
 Hook_SaveControl_InitNewGame = c_hook_save_init_new_game;
 Hook_SaveControl_Erase = c_hook_save_erase;
+Hook_BattleEnd_BurmyTerrain = c_hook_battle_end_burmy_terrain;
 Hook_G3DActorSetAnimFrame_Zero = c_hook_g3d_set_anim_frame_zero;
 Hook_FindScriptActor_Self = c_hook_find_script_actor_self;
 Hook_EventSave_Update = c_hook_event_save_update;
