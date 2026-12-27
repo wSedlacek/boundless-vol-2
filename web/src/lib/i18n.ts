@@ -1107,6 +1107,13 @@ export const DICT: Record<string, Record<GuideLang, string>> = {
     es: 'Tras el final verdadero, elige Continuar para recibir a Celebi en Pueblo Arcilla.',
     ja: '真のエンディング後、「つづきから はじめる」を選ぶとカノコタウンでセレビィをもらえます。',
   },
+  'vol3.giftRecovery': {
+    en: 'Check your PC if your party was full. If both were full or you finished before the gift was added, make room and visit the Ilex Forest shrine.',
+    fr: 'Si votre équipe était complète, vérifiez votre PC. Si les deux étaient pleins ou si vous avez terminé avant l’ajout du cadeau, faites de la place et visitez l’autel du Bois aux Chênes.',
+    it: 'Se la squadra era al completo, controlla il PC. Se erano entrambi pieni o hai finito prima che fosse aggiunto il dono, fai spazio e visita il santuario del Bosco di Lecci.',
+    es: 'Si tu equipo estaba lleno, revisa el PC. Si ambos estaban llenos o terminaste antes de que se añadiera el regalo, haz sitio y visita el santuario del Encinar.',
+    ja: '手持ちがいっぱいならボックスを確認しましょう。両方ともいっぱいだった場合や、プレゼント追加前にクリアした場合は、空きを作ってウバメのもりのほこらを訪れましょう。',
+  },
   'vol3.sequence': {
     en: 'Poké Ball encounter',
     fr: 'Rencontre Poké Ball',
