@@ -640,7 +640,7 @@ index 89dc3be976..8f4d419df3 100644
      SaveControl_GetPlayerLocation(save, &location);
      GCTX_ProcManagerReplaceProc(
 diff --git a/src/field/actor/actor.c b/src/field/actor/actor.c
-index c50898dadf..92c1ae1568 100644
+index c50898dadf..fe24b27faa 100644
 --- a/src/field/actor/actor.c
 +++ b/src/field/actor/actor.c
 @@ -16,6 +16,8 @@
@@ -661,13 +661,15 @@ index c50898dadf..92c1ae1568 100644
      u16 *cache = actorSystem->actorConfigCache;
      u16 count = cache[0];
  
-@@ -1912,6 +1914,11 @@ static u16 GetWKOBJCODENPCOBJCODE(EventWork *eventWork, u16 objCode) {
+@@ -1912,6 +1914,13 @@ static u16 GetWKOBJCODENPCOBJCODE(EventWork *eventWork, u16 objCode) {
              objCode = 10;
          } else {
              objCode = *EventWork_GetWorkPtr(eventWork, objCode - OBJ_CODE_WORK_00 + WORK_OBJCODE_FIRST);
-+            // Act I's scripts store Black 1 codes. Up to 222 they equal the row in Black 1's actor table, which
-+            // Vol. III appends at VOL3_BW1_OBJ_CODE_BASE.
-+            if (vol3_get_active_era() == VOL3_ERA_BW1 && objCode < 223) {
++            // The dragons share Black 2's artwork and need their original codes for animation and flight cues.
++            // Other Act I work values through 222 index the appended Black actor table directly.
++            if (vol3_get_active_era() == VOL3_ERA_BW1 && objCode < 223 &&
++                !(objCode >= OBJ_CODE_211 && objCode <= OBJ_CODE_214) &&
++                objCode != OBJ_CODE_221 && objCode != OBJ_CODE_222) {
 +                objCode += VOL3_BW1_OBJ_CODE_BASE;
 +            }
          }
