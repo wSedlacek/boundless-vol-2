@@ -242,7 +242,7 @@ function spaFallbackPlugin(): Plugin {
       const chapters = meta.guideSections
         .filter(({ id }: { id: string }) => /^ch-\d+$/u.test(id))
         .map(({ id }: { id: string }) => `/guide/vol2/${id}`);
-      const pages = ['/', '/dex', '/map', '/patcher', '/features', '/methodology', '/credits'];
+      const pages = ['/', '/dex', '/map', '/patcher', '/features', '/methodology', '/credits', '/report-bug'];
       const urls = [
         ...pages,
         ...TOOL_PAGES.map((p) => p.path),

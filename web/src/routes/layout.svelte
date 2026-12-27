@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { guideWindow } from '$lib/guide/guide-window';
   import type { GuideMap } from '$lib/guide/act-map';
   import {
@@ -10,6 +11,7 @@
     importCredits,
     importWorldMap,
     importFeatures,
+    importBugReport,
     importUniversalSearch,
     importMilestoneConfetti,
     importPokedex,
@@ -66,6 +68,7 @@
   const patcher = new LazyView(importPatcher, { isActive: isActive('patcher'), ready: bootPatcher });
   const methodology = new LazyView(importMethodology, { isActive: isActive('methodology') });
   const credits = new LazyView(importCredits, { isActive: isActive('credits') });
+  const report = new LazyView(importBugReport, { isActive: isActive('report-bug') });
   const features = new LazyView(importFeatures, { isActive: isActive('features') });
 
   let worldMapModalLoaded = $state(false);
@@ -106,6 +109,7 @@
     methodology: { view: methodology, load: methodology.load },
     credits: { view: credits, load: credits.load },
     map: { view: worldMap, load: worldMap.load },
+    'report-bug': { view: report, load: report.load },
     features: { view: features, load: features.load },
   };
 
@@ -624,6 +628,9 @@
     label="Loading features"
     cards
   >
+    {#snippet children(View)}<View />{/snippet}
+  </LazyViewPanel>
+  <LazyViewPanel id="view-report-bug" view={report} active={appState.view === 'report-bug'} label={t('bug.title')}>
     {#snippet children(View)}<View />{/snippet}
   </LazyViewPanel>
   {#if appState.view !== 'map'}

@@ -456,7 +456,7 @@ describe('fast-scroll compositor safety', () => {
 
     // Every top-level view reserves viewport height so <Footer /> never flashes into view before lazy bundles mount
     const viewsBlock =
-      /^#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features .+$/m.exec(
+      /^#view-guide, #view-ref, #view-dex, #view-profile, #view-patcher, #view-methodology, #view-credits, #view-features, #view-report-bug .+$/m.exec(
         baseCss,
       )?.[0] ?? '';
 

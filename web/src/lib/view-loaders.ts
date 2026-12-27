@@ -28,6 +28,9 @@ export async function importProfile() {
 export function importWorldMap() {
   return import('../components/WorldMapModal.svelte');
 }
+export function importBugReport() {
+  return import('../components/BugReport.svelte');
+}
 export function importFeatures() {
   return import('../components/FeaturesView.svelte');
 }

@@ -48,6 +48,7 @@ const APP_PATH_HEADS = new Set([
   'map',
   'methodology',
   'credits',
+  'report-bug',
   'features',
 ]);
 

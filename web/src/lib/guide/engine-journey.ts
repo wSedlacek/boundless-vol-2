@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { createGuidePages } from '../guide-pages';
 import { scrollBehavior } from '../guide-motion';
 import { prefetch } from '../tasks';
@@ -685,6 +686,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       view === 'patcher' ||
       view === 'map' ||
       view === 'methodology' ||
+      view === 'report-bug' ||
       view === 'credits' ||
       view === 'features'
         ? view
@@ -697,6 +699,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     const vPatch = document.querySelector('#view-patcher');
     const vMethod = document.querySelector('#view-methodology');
     const vCred = document.querySelector('#view-credits');
+    const vReport = document.querySelector('#view-report-bug');
     const vFeat = document.querySelector('#view-features');
     const vMap = document.querySelector('#view-map');
     const patchBtn = document.querySelector('#tb-patch-btn');
@@ -750,6 +753,9 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
     if (isHtmlElement(vCred)) {
       vCred.hidden = next !== 'credits';
     }
+    if (isHtmlElement(vReport)) {
+      vReport.hidden = next !== 'report-bug';
+    }
     if (isHtmlElement(vFeat)) {
       vFeat.hidden = next !== 'features';
     }
@@ -772,7 +778,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       patchBtn.setAttribute('aria-pressed', inPatch ? 'true' : 'false');
     }
 
-    if (next === 'features') {
+    if (next === 'features' || next === 'report-bug') {
       if (typesLink) {
         typesLink.classList.remove('active');
       }
@@ -780,11 +786,11 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
         refBtn.classList.remove('active');
       }
       if (nowTxt && isHtmlElement(nowDot)) {
-        nowTxt.textContent = 'Features';
+        nowTxt.textContent = next === 'report-bug' ? t('bug.title') : 'Features';
         nowDot.style.background = '#38bdf8';
         nowDot.style.boxShadow = '0 0 8px #38bdf8';
       }
-      const featSubTarget = targetId?.startsWith('features-') ? targetId : '';
+      const featSubTarget = next === 'features' && targetId?.startsWith('features-') ? targetId : '';
       if (featSubTarget) {
         requestAnimationFrame(() => {
           if (currentNavigation()) {
@@ -797,7 +803,7 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       if (sstate.isBootHydrating) {
         ctx.scroll.finishBootHashReveal();
       }
-      _writeViewUrl('features', featSubTarget || '');
+      _writeViewUrl(next, featSubTarget || '');
     } else if (next === 'credits' || next === 'methodology') {
       if (typesLink) {
         typesLink.classList.remove('active');

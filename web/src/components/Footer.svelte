@@ -1,6 +1,5 @@
 <script lang="ts">
   import { guideWindow } from '$lib/guide/guide-window';
-  import BugReport from './BugReport.svelte';
   import UiIcon from '$lib/components/layout/UiIcon.svelte';
   import { Button } from '$lib/components/ui/button';
   import { Separator } from '$lib/components/ui/separator';
@@ -10,8 +9,7 @@
 
   const lang = $derived(getLang());
 
-  // Footer is the single home for the guide’s About pages; every other page lives in the header / tab bar.
-  function goView(view: 'methodology' | 'credits' | 'features', target?: string) {
+  function goView(view: 'methodology' | 'credits' | 'features' | 'report-bug', target?: string) {
     guideWindow().setGuideView?.(view, target);
   }
 
@@ -72,10 +70,6 @@
       </div>
     </div>
 
-    {#if typeof window !== 'undefined'}
-      <BugReport />
-    {/if}
-
     <div class="ft-disclaimer" role="note" aria-label="Fan Project Disclaimer">
       <UiIcon icon="icon-[lucide--shield]" />
       <p>
@@ -121,6 +115,17 @@
           onclick={() => goView('credits')}
         >
           {t('nav.credits')}
+        </Button>
+        <Separator orientation="vertical" class="ft-sep h-3.5" />
+        <Button
+          variant="ghost"
+          size="auto"
+          type="button"
+          class={['ft-inline-link', { 'is-active': appState.view === 'report-bug' }]}
+          aria-current={appState.view === 'report-bug' ? 'page' : undefined}
+          onclick={() => goView('report-bug')}
+        >
+          {t('bug.title')}
         </Button>
         <Separator orientation="vertical" class="ft-sep h-3.5" />
         <Link href="https://vol2.pokebw.dev" tone="muted" underline="hover" class="ft-domain text-xs">
