@@ -721,93 +721,10 @@
     ],
     "bw2_exclusive": [
       {
-        "species": "Zekrom",
-        "species_id": 644,
-        "bw2_zone": 213,
-        "bw2_flag": "0x029B",
-        "note": "Take N\u2019s Dark Stone to Dragonspiral Tower to awaken Zekrom."
-      },
-      {
-        "species": "Latios & Latias / Regirock, Regice, Registeel & Regigigas / Uxie, Mesprit & Azelf",
-        "note": "Classic Act II BW2 Unova postgame guardians."
-      },
-      {
-        "species": "Heatran & Moltres (Reversal Mountain) / Groudon (Clay Tunnel) / Kyogre (Abyssal Deep)",
-        "note": "BW2-exclusive Unova dungeons (Reversal Mountain & Clay Tunnel) and deep sea."
-      },
-      {
-        "species": "Cresselia & Darkrai / Dialga, Palkia & Giratina",
-        "note": "Act II Strange House and Sinnoh legend encounters (P2 Lab belongs to Genesect)."
-      },
-      {
-        "species": "Chi-Yu (Lentimas) / Hoopa (Relic Passage) / Magearna (Plasma Frigate) / Zacian, Zamazenta & Calyrex / Mewtwo, Shaymin, Mew, Manaphy, Kubfu, Zarude & Eternatus",
-        "note": "Act II BW2-only areas and post-Champion special encounters."
-      },
-      {
-        "species": "Tapu Koko",
-        "species_id": 1012,
-        "bw2_zone": 178,
-        "bw2_flag": "0x317E"
-      },
-      {
-        "species": "Ting-Lu",
-        "species_id": 1015,
-        "bw2_zone": 158,
-        "bw2_flag": "0x3185"
-      },
-      {
-        "species": "Zeraora",
-        "species_id": 1032,
-        "bw2_zone": 154,
-        "bw2_flag": "0x319A"
-      },
-      {
-        "species": "Regieleki",
-        "species_id": 1070,
-        "bw2_zone": 197,
-        "bw2_flag": "0x317F"
-      },
-      {
-        "species": "Glastrier",
-        "species_id": 972,
-        "bw2_zone": 203,
-        "bw2_flag": "0x3180"
-      },
-      {
-        "species": "Wo-Chien",
-        "species_id": 1014,
-        "bw2_zone": 346,
-        "bw2_flag": "0x3184"
-      },
-      {
-        "species": "Regidrago",
-        "species_id": 1071,
-        "bw2_zone": 208,
-        "bw2_flag": "0x3158"
-      },
-      {
-        "species": "Jirachi",
-        "species_id": 385,
-        "bw2_zone": 342,
-        "bw2_flag": "0x3177"
-      },
-      {
         "species": "Meloetta",
         "species_id": 648,
         "bw2_zone": 16,
         "bw2_flag": "0x317A"
-      },
-      {
-        "species": "Diancie",
-        "species_id": 967,
-        "bw2_zone": 593,
-        "bw2_flag": "0x31A0"
-      },
-      {
-        "species": "Marshadow",
-        "species_id": 971,
-        "bw2_zone": 633,
-        "bw2_flag": "0x3183"
       },
       {
         "species": "Genesect",
@@ -826,30 +743,26 @@
         "species_id": 642,
         "bw2_zone": 345,
         "bw2_flag": "0x30DF"
-      },
-      {
-        "species": "Tapu Bulu",
-        "species_id": 969,
-        "bw2_zone": 376,
-        "bw2_flag": "0x317B"
-      },
-      {
-        "species": "Enamorus",
-        "species_id": 1030,
-        "bw2_zone": 374,
-        "bw2_flag": "0x318B"
-      },
-      {
-        "species": "Tapu Fini",
-        "species_id": 966,
-        "bw2_zone": 247,
-        "bw2_flag": "0x317C"
       }
     ],
     "johto_exclusive": [
       {
-        "species": "Lugia & Ho-Oh / Raikou, Entei & Suicune / Celebi (Ilex Shrine) / Arceus (Sinjoh Ruins)",
-        "note": "Act III Johto legendary quests and Sinjoh Ruins pinnacle (Kanto legends reserved for postgame Kanto)."
+        "species": "Raikou"
+      },
+      {
+        "species": "Entei"
+      },
+      {
+        "species": "Suicune"
+      },
+      {
+        "species": "Ho-Oh"
+      },
+      {
+        "species": "Lugia"
+      },
+      {
+        "species": "Celebi"
       }
     ]
   }

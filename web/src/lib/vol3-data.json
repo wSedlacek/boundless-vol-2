@@ -20,15 +20,15 @@
       "Tepig",
       "Snivy"
     ],
-    "gen1To5Obtainable": 649,
+    "gen1To5Obtainable": 635,
     "gen1To5Total": 649,
-    "gen6To9Obtainable": 376,
+    "gen6To9Obtainable": 372,
     "gen6To9Total": 376,
     "bw1Gen6To9Wild": 124,
-    "trilogyObtainable": 1025,
+    "trilogyObtainable": 1007,
     "trilogyTotal": 1025,
     "wildAndEvoObtainable": 915,
-    "legendaryStatics": 110,
+    "legendaryStatics": 92,
     "saveFormat": "2 MiB Native Flash (Full Multi-Act PC Storage, up to 1,206 BoxPkm)"
   },
   "speciesMeta": {
@@ -887,15 +887,6 @@
       "t": ["Water"],
       "st": [36, 75, 106, 51, 31, 46]
     },
-    "Mareanie": {
-      "i": 821,
-      "d": 747,
-      "pidx": 1010,
-      "abilities": ["Regenerator", "Merciless", "Iron Barbs"],
-      "s": "821_f0",
-      "t": ["Poison", "Water"],
-      "st": [55, 63, 69, 55, 58, 45]
-    },
     "Clauncher": {
       "i": 860,
       "d": 692,
@@ -904,6 +895,15 @@
       "s": "860_f0",
       "t": ["Water"],
       "st": [56, 59, 68, 68, 69, 50]
+    },
+    "Mareanie": {
+      "i": 821,
+      "d": 747,
+      "pidx": 1010,
+      "abilities": ["Regenerator", "Merciless", "Iron Barbs"],
+      "s": "821_f0",
+      "t": ["Poison", "Water"],
+      "st": [55, 63, 69, 55, 58, 45]
     },
     "Skrelp": {
       "i": 737,
@@ -5009,6 +5009,15 @@
       "t": ["Water"],
       "st": [45, 20, 20, 25, 25, 40]
     },
+    "Luvdisc": {
+      "i": 370,
+      "d": 370,
+      "pidx": 489,
+      "abilities": ["Swift Swim", "Soul-Heart", "Hydration"],
+      "s": "370_f0",
+      "t": ["Water", "Fairy"],
+      "st": [70, 30, 68, 95, 77, 105]
+    },
     "Pyukumuku": {
       "i": 779,
       "d": 771,
@@ -8151,7 +8160,7 @@
         "johto_indigo_plateau": 86,
         "mt_silver_red": 95
       },
-      "highlight": "Eastern Unova Prologue (Lv 5 -> Cap 18: Bianca, Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Morty 24 -> Chuck 29 -> Jasmine 34 -> Falkner 39 -> Bugsy 44 -> Whitney 49 -> Pryce 54 -> Clair 59), then the Ilex Siege, catching Ho-Oh, crossing to Kanto (Hilbert joins at the Power Plant with SELECT switching, his Act I team, Bag and Mega Stones), Silph Co., Return #1 (Rosa's Act II team comes back) and Return #2, completing 1,025/1,025 Gen 1-9 obtainability, and unlocking Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red atop Mt. Silver at Cap 95)."
+      "highlight": "Eastern Unova Prologue (Lv 5 -> Cap 18: Bianca, Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Morty 24 -> Chuck 29 -> Jasmine 34 -> Falkner 39 -> Bugsy 44 -> Whitney 49 -> Pryce 54 -> Clair 59), then the Ilex Siege, catching Ho-Oh, crossing to Kanto (Hilbert joins at the Power Plant with SELECT switching, his Act I team, Bag and Mega Stones), Silph Co., Return #1 (Rosa's Act II team comes back) and Return #2, and unlocking Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red atop Mt. Silver at Cap 95)."
     }
   ],
   "milestones": [
@@ -8415,13 +8424,13 @@
           { "species": "Feebas", "rate": 10, "minLv": 13, "maxLv": 15 }
         ],
         "Super Rod": [
-          { "species": "Magikarp", "rate": 90, "minLv": 12, "maxLv": 15 },
-          { "species": "Feebas", "rate": 10, "minLv": 12, "maxLv": 15 }
+          { "species": "Magikarp", "rate": 80, "minLv": 12, "maxLv": 15 },
+          { "species": "Feebas", "rate": 20, "minLv": 12, "maxLv": 15 }
         ],
         "Rippling Rod": [
-          { "species": "Feebas", "rate": 60, "minLv": 13, "maxLv": 15 },
-          { "species": "Surskit", "rate": 30, "minLv": 13, "maxLv": 15 },
-          { "species": "Magikarp", "rate": 10, "minLv": 13, "maxLv": 15 }
+          { "species": "Feebas", "rate": 40, "minLv": 13, "maxLv": 15 },
+          { "species": "Surskit", "rate": 40, "minLv": 13, "maxLv": 15 },
+          { "species": "Magikarp", "rate": 20, "minLv": 13, "maxLv": 15 }
         ]
       }
     },
@@ -8525,14 +8534,14 @@
           { "species": "Lotad", "rate": 10, "minLv": 13, "maxLv": 15 }
         ],
         "Super Rod": [
-          { "species": "Barboach", "rate": 60, "minLv": 12, "maxLv": 15 },
-          { "species": "Goldeen", "rate": 30, "minLv": 12, "maxLv": 15 },
-          { "species": "Magikarp", "rate": 10, "minLv": 12, "maxLv": 15 }
+          { "species": "Barboach", "rate": 40, "minLv": 12, "maxLv": 15 },
+          { "species": "Goldeen", "rate": 40, "minLv": 12, "maxLv": 15 },
+          { "species": "Magikarp", "rate": 20, "minLv": 12, "maxLv": 15 }
         ],
         "Rippling Rod": [
-          { "species": "Chewtle", "rate": 60, "minLv": 13, "maxLv": 15 },
-          { "species": "Corphish", "rate": 30, "minLv": 13, "maxLv": 15 },
-          { "species": "Feebas", "rate": 10, "minLv": 13, "maxLv": 15 }
+          { "species": "Chewtle", "rate": 40, "minLv": 13, "maxLv": 15 },
+          { "species": "Corphish", "rate": 40, "minLv": 13, "maxLv": 15 },
+          { "species": "Feebas", "rate": 20, "minLv": 13, "maxLv": 15 }
         ]
       }
     },
@@ -8785,14 +8794,14 @@
           { "species": "Marill", "rate": 10, "minLv": 14, "maxLv": 17 }
         ],
         "Super Rod": [
-          { "species": "Marill", "rate": 60, "minLv": 13, "maxLv": 16 },
-          { "species": "Goldeen", "rate": 30, "minLv": 13, "maxLv": 16 },
-          { "species": "Lotad", "rate": 10, "minLv": 13, "maxLv": 16 }
+          { "species": "Goldeen", "rate": 40, "minLv": 13, "maxLv": 16 },
+          { "species": "Marill", "rate": 40, "minLv": 13, "maxLv": 16 },
+          { "species": "Lotad", "rate": 20, "minLv": 13, "maxLv": 16 }
         ],
         "Rippling Rod": [
-          { "species": "Corphish", "rate": 60, "minLv": 14, "maxLv": 17 },
-          { "species": "Lotad", "rate": 30, "minLv": 14, "maxLv": 17 },
-          { "species": "Marill", "rate": 10, "minLv": 14, "maxLv": 17 }
+          { "species": "Corphish", "rate": 40, "minLv": 14, "maxLv": 17 },
+          { "species": "Lotad", "rate": 40, "minLv": 14, "maxLv": 17 },
+          { "species": "Marill", "rate": 20, "minLv": 14, "maxLv": 17 }
         ]
       }
     },
@@ -8843,14 +8852,14 @@
           { "species": "Chewtle", "rate": 10, "minLv": 15, "maxLv": 18 }
         ],
         "Super Rod": [
-          { "species": "Barboach", "rate": 60, "minLv": 14, "maxLv": 17 },
-          { "species": "Slowpoke", "rate": 30, "minLv": 14, "maxLv": 17 },
-          { "species": "Chewtle", "rate": 10, "minLv": 14, "maxLv": 17 }
+          { "species": "Barboach", "rate": 40, "minLv": 14, "maxLv": 17 },
+          { "species": "Slowpoke", "rate": 40, "minLv": 14, "maxLv": 17 },
+          { "species": "Chewtle", "rate": 20, "minLv": 14, "maxLv": 17 }
         ],
         "Rippling Rod": [
-          { "species": "Barboach", "rate": 60, "minLv": 15, "maxLv": 18 },
-          { "species": "Finneon", "rate": 30, "minLv": 15, "maxLv": 18 },
-          { "species": "Chewtle", "rate": 10, "minLv": 15, "maxLv": 18 }
+          { "species": "Barboach", "rate": 40, "minLv": 15, "maxLv": 18 },
+          { "species": "Finneon", "rate": 40, "minLv": 15, "maxLv": 18 },
+          { "species": "Chewtle", "rate": 20, "minLv": 15, "maxLv": 18 }
         ]
       }
     },
@@ -8934,14 +8943,14 @@
           { "species": "Chewtle", "rate": 10, "minLv": 15, "maxLv": 18 }
         ],
         "Super Rod": [
-          { "species": "Barboach", "rate": 60, "minLv": 14, "maxLv": 17 },
-          { "species": "Psyduck", "rate": 30, "minLv": 14, "maxLv": 17 },
-          { "species": "Chewtle", "rate": 10, "minLv": 14, "maxLv": 17 }
+          { "species": "Barboach", "rate": 40, "minLv": 14, "maxLv": 17 },
+          { "species": "Psyduck", "rate": 40, "minLv": 14, "maxLv": 17 },
+          { "species": "Chewtle", "rate": 20, "minLv": 14, "maxLv": 17 }
         ],
         "Rippling Rod": [
-          { "species": "Barboach", "rate": 60, "minLv": 15, "maxLv": 18 },
-          { "species": "Finneon", "rate": 30, "minLv": 15, "maxLv": 18 },
-          { "species": "Chewtle", "rate": 10, "minLv": 15, "maxLv": 18 }
+          { "species": "Barboach", "rate": 40, "minLv": 15, "maxLv": 18 },
+          { "species": "Finneon", "rate": 40, "minLv": 15, "maxLv": 18 },
+          { "species": "Chewtle", "rate": 20, "minLv": 15, "maxLv": 18 }
         ]
       }
     },
@@ -9067,14 +9076,14 @@
           { "species": "Carvanha", "rate": 10, "minLv": 16, "maxLv": 19 }
         ],
         "Super Rod": [
-          { "species": "Tympole", "rate": 60, "minLv": 15, "maxLv": 18 },
-          { "species": "Lombre", "rate": 30, "minLv": 15, "maxLv": 18 },
-          { "species": "Carvanha", "rate": 10, "minLv": 15, "maxLv": 18 }
+          { "species": "Lombre", "rate": 40, "minLv": 15, "maxLv": 18 },
+          { "species": "Tympole", "rate": 40, "minLv": 15, "maxLv": 18 },
+          { "species": "Carvanha", "rate": 20, "minLv": 15, "maxLv": 18 }
         ],
         "Rippling Rod": [
-          { "species": "Tympole", "rate": 60, "minLv": 16, "maxLv": 19 },
-          { "species": "Lombre", "rate": 30, "minLv": 16, "maxLv": 19 },
-          { "species": "Feebas", "rate": 10, "minLv": 16, "maxLv": 19 }
+          { "species": "Lombre", "rate": 40, "minLv": 16, "maxLv": 19 },
+          { "species": "Tympole", "rate": 40, "minLv": 16, "maxLv": 19 },
+          { "species": "Feebas", "rate": 20, "minLv": 16, "maxLv": 19 }
         ]
       }
     },
@@ -9186,14 +9195,14 @@
           { "species": "Finizen", "rate": 10, "minLv": 19, "maxLv": 22 }
         ],
         "Super Rod": [
-          { "species": "Carvanha", "rate": 60, "minLv": 18, "maxLv": 21 },
-          { "species": "Horsea", "rate": 30, "minLv": 18, "maxLv": 21 },
-          { "species": "Staryu", "rate": 10, "minLv": 18, "maxLv": 21 }
+          { "species": "Carvanha", "rate": 40, "minLv": 18, "maxLv": 21 },
+          { "species": "Horsea", "rate": 40, "minLv": 18, "maxLv": 21 },
+          { "species": "Staryu", "rate": 20, "minLv": 18, "maxLv": 21 }
         ],
         "Rippling Rod": [
-          { "species": "Clauncher", "rate": 60, "minLv": 19, "maxLv": 22 },
-          { "species": "Finizen", "rate": 30, "minLv": 19, "maxLv": 22 },
-          { "species": "Staryu", "rate": 10, "minLv": 19, "maxLv": 22 }
+          { "species": "Clauncher", "rate": 40, "minLv": 19, "maxLv": 22 },
+          { "species": "Finizen", "rate": 40, "minLv": 19, "maxLv": 22 },
+          { "species": "Staryu", "rate": 20, "minLv": 19, "maxLv": 22 }
         ]
       }
     },
@@ -9392,14 +9401,14 @@
           { "species": "Dewpider", "rate": 10, "minLv": 23, "maxLv": 26 }
         ],
         "Super Rod": [
-          { "species": "Marill", "rate": 60, "minLv": 22, "maxLv": 25 },
-          { "species": "Corphish", "rate": 30, "minLv": 22, "maxLv": 25 },
-          { "species": "Feebas", "rate": 10, "minLv": 22, "maxLv": 25 }
+          { "species": "Corphish", "rate": 40, "minLv": 22, "maxLv": 25 },
+          { "species": "Marill", "rate": 40, "minLv": 22, "maxLv": 25 },
+          { "species": "Feebas", "rate": 20, "minLv": 22, "maxLv": 25 }
         ],
         "Rippling Rod": [
-          { "species": "Feebas", "rate": 60, "minLv": 23, "maxLv": 26 },
-          { "species": "Dewpider", "rate": 30, "minLv": 23, "maxLv": 26 },
-          { "species": "Marill", "rate": 10, "minLv": 23, "maxLv": 26 }
+          { "species": "Dewpider", "rate": 40, "minLv": 23, "maxLv": 26 },
+          { "species": "Feebas", "rate": 40, "minLv": 23, "maxLv": 26 },
+          { "species": "Marill", "rate": 20, "minLv": 23, "maxLv": 26 }
         ]
       }
     },
@@ -9809,14 +9818,14 @@
           { "species": "Mantyke", "rate": 10, "minLv": 25, "maxLv": 28 }
         ],
         "Super Rod": [
-          { "species": "Chinchou", "rate": 60, "minLv": 24, "maxLv": 27 },
-          { "species": "Krabby", "rate": 30, "minLv": 24, "maxLv": 27 },
-          { "species": "Shellder", "rate": 10, "minLv": 24, "maxLv": 27 }
+          { "species": "Chinchou", "rate": 40, "minLv": 24, "maxLv": 27 },
+          { "species": "Krabby", "rate": 40, "minLv": 24, "maxLv": 27 },
+          { "species": "Shellder", "rate": 20, "minLv": 24, "maxLv": 27 }
         ],
         "Rippling Rod": [
-          { "species": "Mareanie", "rate": 60, "minLv": 25, "maxLv": 28 },
-          { "species": "Clauncher", "rate": 30, "minLv": 25, "maxLv": 28 },
-          { "species": "Skrelp", "rate": 10, "minLv": 25, "maxLv": 28 }
+          { "species": "Clauncher", "rate": 40, "minLv": 25, "maxLv": 28 },
+          { "species": "Mareanie", "rate": 40, "minLv": 25, "maxLv": 28 },
+          { "species": "Skrelp", "rate": 20, "minLv": 25, "maxLv": 28 }
         ]
       }
     },
@@ -9959,14 +9968,14 @@
           { "species": "Palpitoad", "rate": 10, "minLv": 26, "maxLv": 29 }
         ],
         "Super Rod": [
-          { "species": "Palpitoad", "rate": 60, "minLv": 25, "maxLv": 28 },
-          { "species": "Pincurchin", "rate": 30, "minLv": 25, "maxLv": 28 },
-          { "species": "Carvanha", "rate": 10, "minLv": 25, "maxLv": 28 }
+          { "species": "Palpitoad", "rate": 40, "minLv": 25, "maxLv": 28 },
+          { "species": "Pincurchin", "rate": 40, "minLv": 25, "maxLv": 28 },
+          { "species": "Carvanha", "rate": 20, "minLv": 25, "maxLv": 28 }
         ],
         "Rippling Rod": [
-          { "species": "Palpitoad", "rate": 60, "minLv": 26, "maxLv": 29 },
-          { "species": "Pincurchin", "rate": 30, "minLv": 26, "maxLv": 29 },
-          { "species": "Lombre", "rate": 10, "minLv": 26, "maxLv": 29 }
+          { "species": "Palpitoad", "rate": 40, "minLv": 26, "maxLv": 29 },
+          { "species": "Pincurchin", "rate": 40, "minLv": 26, "maxLv": 29 },
+          { "species": "Lombre", "rate": 20, "minLv": 26, "maxLv": 29 }
         ]
       }
     },
@@ -10719,14 +10728,14 @@
           { "species": "Araquanid", "rate": 10, "minLv": 33, "maxLv": 36 }
         ],
         "Super Rod": [
-          { "species": "Seismitoad", "rate": 60, "minLv": 32, "maxLv": 35 },
-          { "species": "Crawdaunt", "rate": 30, "minLv": 32, "maxLv": 35 },
-          { "species": "Qwilfish", "rate": 10, "minLv": 32, "maxLv": 35 }
+          { "species": "Crawdaunt", "rate": 40, "minLv": 32, "maxLv": 35 },
+          { "species": "Seismitoad", "rate": 40, "minLv": 32, "maxLv": 35 },
+          { "species": "Qwilfish", "rate": 20, "minLv": 32, "maxLv": 35 }
         ],
         "Rippling Rod": [
-          { "species": "Dragalge", "rate": 60, "minLv": 33, "maxLv": 36 },
-          { "species": "Tatsugiri", "rate": 30, "minLv": 33, "maxLv": 36 },
-          { "species": "Seismitoad", "rate": 10, "minLv": 33, "maxLv": 36 }
+          { "species": "Dragalge", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Tatsugiri", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Seismitoad", "rate": 20, "minLv": 33, "maxLv": 36 }
         ]
       }
     },
@@ -10814,14 +10823,14 @@
           { "species": "Araquanid", "rate": 10, "minLv": 33, "maxLv": 36 }
         ],
         "Super Rod": [
-          { "species": "Seismitoad", "rate": 60, "minLv": 32, "maxLv": 35 },
-          { "species": "Dragalge", "rate": 30, "minLv": 32, "maxLv": 35 },
-          { "species": "Qwilfish", "rate": 10, "minLv": 32, "maxLv": 35 }
+          { "species": "Dragalge", "rate": 40, "minLv": 32, "maxLv": 35 },
+          { "species": "Seismitoad", "rate": 40, "minLv": 32, "maxLv": 35 },
+          { "species": "Qwilfish", "rate": 20, "minLv": 32, "maxLv": 35 }
         ],
         "Rippling Rod": [
-          { "species": "Dragalge", "rate": 60, "minLv": 33, "maxLv": 36 },
-          { "species": "Tatsugiri", "rate": 30, "minLv": 33, "maxLv": 36 },
-          { "species": "Seismitoad", "rate": 10, "minLv": 33, "maxLv": 36 }
+          { "species": "Dragalge", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Tatsugiri", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Seismitoad", "rate": 20, "minLv": 33, "maxLv": 36 }
         ]
       }
     },
@@ -10917,14 +10926,14 @@
           { "species": "Araquanid", "rate": 10, "minLv": 33, "maxLv": 36 }
         ],
         "Super Rod": [
-          { "species": "Seismitoad", "rate": 60, "minLv": 32, "maxLv": 35 },
-          { "species": "Crawdaunt", "rate": 30, "minLv": 32, "maxLv": 35 },
-          { "species": "Qwilfish", "rate": 10, "minLv": 32, "maxLv": 35 }
+          { "species": "Crawdaunt", "rate": 40, "minLv": 32, "maxLv": 35 },
+          { "species": "Seismitoad", "rate": 40, "minLv": 32, "maxLv": 35 },
+          { "species": "Qwilfish", "rate": 20, "minLv": 32, "maxLv": 35 }
         ],
         "Rippling Rod": [
-          { "species": "Gastrodon", "rate": 60, "minLv": 33, "maxLv": 36 },
-          { "species": "Tatsugiri", "rate": 30, "minLv": 33, "maxLv": 36 },
-          { "species": "Seismitoad", "rate": 10, "minLv": 33, "maxLv": 36 }
+          { "species": "Gastrodon", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Tatsugiri", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Seismitoad", "rate": 20, "minLv": 33, "maxLv": 36 }
         ]
       }
     },
@@ -11183,14 +11192,14 @@
           { "species": "Basculegion", "rate": 10, "minLv": 36, "maxLv": 39 }
         ],
         "Super Rod": [
-          { "species": "Drednaw", "rate": 60, "minLv": 35, "maxLv": 38 },
-          { "species": "Basculegion", "rate": 30, "minLv": 35, "maxLv": 38 },
-          { "species": "Sharpedo", "rate": 10, "minLv": 35, "maxLv": 38 }
+          { "species": "Basculegion", "rate": 40, "minLv": 35, "maxLv": 38 },
+          { "species": "Drednaw", "rate": 40, "minLv": 35, "maxLv": 38 },
+          { "species": "Sharpedo", "rate": 20, "minLv": 35, "maxLv": 38 }
         ],
         "Rippling Rod": [
-          { "species": "Basculegion", "rate": 60, "minLv": 36, "maxLv": 39 },
-          { "species": "Drednaw", "rate": 30, "minLv": 36, "maxLv": 39 },
-          { "species": "Dragonair", "rate": 10, "minLv": 36, "maxLv": 39 }
+          { "species": "Basculegion", "rate": 40, "minLv": 36, "maxLv": 39 },
+          { "species": "Drednaw", "rate": 40, "minLv": 36, "maxLv": 39 },
+          { "species": "Dragonair", "rate": 20, "minLv": 36, "maxLv": 39 }
         ]
       }
     },
@@ -11476,14 +11485,14 @@
           { "species": "Vaporeon", "rate": 10, "minLv": 55, "maxLv": 59 }
         ],
         "Super Rod": [
-          { "species": "Politoed", "rate": 60, "minLv": 54, "maxLv": 58 },
-          { "species": "Milotic", "rate": 30, "minLv": 54, "maxLv": 58 },
-          { "species": "Vaporeon", "rate": 10, "minLv": 54, "maxLv": 58 }
+          { "species": "Milotic", "rate": 40, "minLv": 54, "maxLv": 58 },
+          { "species": "Politoed", "rate": 40, "minLv": 54, "maxLv": 58 },
+          { "species": "Vaporeon", "rate": 20, "minLv": 54, "maxLv": 58 }
         ],
         "Rippling Rod": [
-          { "species": "Vaporeon", "rate": 60, "minLv": 56, "maxLv": 60 },
-          { "species": "Milotic", "rate": 30, "minLv": 56, "maxLv": 60 },
-          { "species": "Veluza", "rate": 10, "minLv": 56, "maxLv": 60 }
+          { "species": "Milotic", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Vaporeon", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Veluza", "rate": 20, "minLv": 56, "maxLv": 60 }
         ]
       }
     },
@@ -11555,14 +11564,14 @@
           { "species": "Poliwrath", "rate": 10, "minLv": 45, "maxLv": 49 }
         ],
         "Super Rod": [
-          { "species": "Basculin", "rate": 60, "minLv": 44, "maxLv": 48 },
-          { "species": "Poliwhirl", "rate": 30, "minLv": 44, "maxLv": 48 },
-          { "species": "Poliwag", "rate": 10, "minLv": 44, "maxLv": 48 }
+          { "species": "Basculin", "rate": 40, "minLv": 44, "maxLv": 48 },
+          { "species": "Poliwhirl", "rate": 40, "minLv": 44, "maxLv": 48 },
+          { "species": "Poliwag", "rate": 20, "minLv": 44, "maxLv": 48 }
         ],
         "Rippling Rod": [
-          { "species": "Basculin", "rate": 60, "minLv": 45, "maxLv": 49 },
-          { "species": "Poliwrath", "rate": 30, "minLv": 45, "maxLv": 49 },
-          { "species": "Poliwhirl", "rate": 10, "minLv": 45, "maxLv": 49 }
+          { "species": "Basculin", "rate": 40, "minLv": 45, "maxLv": 49 },
+          { "species": "Poliwrath", "rate": 40, "minLv": 45, "maxLv": 49 },
+          { "species": "Poliwhirl", "rate": 20, "minLv": 45, "maxLv": 49 }
         ]
       }
     },
@@ -11627,14 +11636,14 @@
           { "species": "Poliwrath", "rate": 10, "minLv": 45, "maxLv": 49 }
         ],
         "Super Rod": [
-          { "species": "Basculin", "rate": 60, "minLv": 44, "maxLv": 48 },
-          { "species": "Poliwhirl", "rate": 30, "minLv": 44, "maxLv": 48 },
-          { "species": "Poliwag", "rate": 10, "minLv": 44, "maxLv": 48 }
+          { "species": "Basculin", "rate": 40, "minLv": 44, "maxLv": 48 },
+          { "species": "Poliwhirl", "rate": 40, "minLv": 44, "maxLv": 48 },
+          { "species": "Poliwag", "rate": 20, "minLv": 44, "maxLv": 48 }
         ],
         "Rippling Rod": [
-          { "species": "Basculin", "rate": 60, "minLv": 45, "maxLv": 49 },
-          { "species": "Poliwrath", "rate": 30, "minLv": 45, "maxLv": 49 },
-          { "species": "Poliwhirl", "rate": 10, "minLv": 45, "maxLv": 49 }
+          { "species": "Basculin", "rate": 40, "minLv": 45, "maxLv": 49 },
+          { "species": "Poliwrath", "rate": 40, "minLv": 45, "maxLv": 49 },
+          { "species": "Poliwhirl", "rate": 20, "minLv": 45, "maxLv": 49 }
         ]
       }
     },
@@ -11851,14 +11860,14 @@
           { "species": "Cursola", "rate": 10, "minLv": 46, "maxLv": 49 }
         ],
         "Super Rod": [
-          { "species": "Kingler", "rate": 60, "minLv": 45, "maxLv": 48 },
-          { "species": "Octillery", "rate": 30, "minLv": 45, "maxLv": 48 },
-          { "species": "Cloyster", "rate": 10, "minLv": 45, "maxLv": 48 }
+          { "species": "Kingler", "rate": 40, "minLv": 45, "maxLv": 48 },
+          { "species": "Octillery", "rate": 40, "minLv": 45, "maxLv": 48 },
+          { "species": "Cloyster", "rate": 20, "minLv": 45, "maxLv": 48 }
         ],
         "Rippling Rod": [
-          { "species": "Dondozo", "rate": 60, "minLv": 46, "maxLv": 49 },
-          { "species": "Tatsugiri", "rate": 30, "minLv": 46, "maxLv": 49 },
-          { "species": "Toxapex", "rate": 10, "minLv": 46, "maxLv": 49 }
+          { "species": "Dondozo", "rate": 40, "minLv": 46, "maxLv": 49 },
+          { "species": "Tatsugiri", "rate": 40, "minLv": 46, "maxLv": 49 },
+          { "species": "Toxapex", "rate": 20, "minLv": 46, "maxLv": 49 }
         ]
       }
     },
@@ -11969,14 +11978,14 @@
           { "species": "Basculegion", "rate": 10, "minLv": 59, "maxLv": 63 }
         ],
         "Super Rod": [
-          { "species": "Basculegion", "rate": 60, "minLv": 58, "maxLv": 62 },
-          { "species": "Dewgong", "rate": 30, "minLv": 58, "maxLv": 62 },
-          { "species": "Lapras", "rate": 10, "minLv": 58, "maxLv": 62 }
+          { "species": "Basculegion", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Dewgong", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Lapras", "rate": 20, "minLv": 58, "maxLv": 62 }
         ],
         "Rippling Rod": [
-          { "species": "Milotic", "rate": 60, "minLv": 60, "maxLv": 64 },
-          { "species": "Basculegion", "rate": 30, "minLv": 60, "maxLv": 64 },
-          { "species": "Dewgong", "rate": 10, "minLv": 60, "maxLv": 64 }
+          { "species": "Basculegion", "rate": 40, "minLv": 60, "maxLv": 64 },
+          { "species": "Milotic", "rate": 40, "minLv": 60, "maxLv": 64 },
+          { "species": "Dewgong", "rate": 20, "minLv": 60, "maxLv": 64 }
         ]
       }
     },
@@ -12039,14 +12048,14 @@
           { "species": "Basculegion", "rate": 10, "minLv": 59, "maxLv": 63 }
         ],
         "Super Rod": [
-          { "species": "Basculegion", "rate": 60, "minLv": 58, "maxLv": 62 },
-          { "species": "Dewgong", "rate": 30, "minLv": 58, "maxLv": 62 },
-          { "species": "Lapras", "rate": 10, "minLv": 58, "maxLv": 62 }
+          { "species": "Basculegion", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Dewgong", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Lapras", "rate": 20, "minLv": 58, "maxLv": 62 }
         ],
         "Rippling Rod": [
-          { "species": "Dewgong", "rate": 60, "minLv": 60, "maxLv": 64 },
-          { "species": "Basculegion", "rate": 30, "minLv": 60, "maxLv": 64 },
-          { "species": "Tatsugiri", "rate": 10, "minLv": 60, "maxLv": 64 }
+          { "species": "Basculegion", "rate": 40, "minLv": 60, "maxLv": 64 },
+          { "species": "Dewgong", "rate": 40, "minLv": 60, "maxLv": 64 },
+          { "species": "Tatsugiri", "rate": 20, "minLv": 60, "maxLv": 64 }
         ]
       }
     },
@@ -12108,14 +12117,14 @@
           { "species": "Basculegion", "rate": 10, "minLv": 59, "maxLv": 63 }
         ],
         "Super Rod": [
-          { "species": "Basculegion", "rate": 60, "minLv": 58, "maxLv": 62 },
-          { "species": "Dewgong", "rate": 30, "minLv": 58, "maxLv": 62 },
-          { "species": "Lapras", "rate": 10, "minLv": 58, "maxLv": 62 }
+          { "species": "Basculegion", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Dewgong", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Lapras", "rate": 20, "minLv": 58, "maxLv": 62 }
         ],
         "Rippling Rod": [
-          { "species": "Milotic", "rate": 60, "minLv": 60, "maxLv": 64 },
-          { "species": "Basculegion", "rate": 30, "minLv": 60, "maxLv": 64 },
-          { "species": "Dewgong", "rate": 10, "minLv": 60, "maxLv": 64 }
+          { "species": "Basculegion", "rate": 40, "minLv": 60, "maxLv": 64 },
+          { "species": "Milotic", "rate": 40, "minLv": 60, "maxLv": 64 },
+          { "species": "Dewgong", "rate": 20, "minLv": 60, "maxLv": 64 }
         ]
       }
     },
@@ -12375,14 +12384,14 @@
           { "species": "Vaporeon", "rate": 10, "minLv": 55, "maxLv": 59 }
         ],
         "Super Rod": [
-          { "species": "Slowking", "rate": 60, "minLv": 54, "maxLv": 58 },
-          { "species": "Vaporeon", "rate": 30, "minLv": 54, "maxLv": 58 },
-          { "species": "Politoed", "rate": 10, "minLv": 54, "maxLv": 58 }
+          { "species": "Slowking", "rate": 40, "minLv": 54, "maxLv": 58 },
+          { "species": "Vaporeon", "rate": 40, "minLv": 54, "maxLv": 58 },
+          { "species": "Politoed", "rate": 20, "minLv": 54, "maxLv": 58 }
         ],
         "Rippling Rod": [
-          { "species": "Politoed", "rate": 60, "minLv": 56, "maxLv": 60 },
-          { "species": "Vaporeon", "rate": 30, "minLv": 56, "maxLv": 60 },
-          { "species": "Veluza", "rate": 10, "minLv": 56, "maxLv": 60 }
+          { "species": "Politoed", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Vaporeon", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Veluza", "rate": 20, "minLv": 56, "maxLv": 60 }
         ]
       }
     },
@@ -12610,14 +12619,14 @@
           { "species": "Dondozo", "rate": 10, "minLv": 57, "maxLv": 61 }
         ],
         "Super Rod": [
-          { "species": "Dondozo", "rate": 60, "minLv": 56, "maxLv": 60 },
-          { "species": "Lapras", "rate": 30, "minLv": 56, "maxLv": 60 },
-          { "species": "Toxapex", "rate": 10, "minLv": 56, "maxLv": 60 }
+          { "species": "Dondozo", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Lapras", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Toxapex", "rate": 20, "minLv": 56, "maxLv": 60 }
         ],
         "Rippling Rod": [
-          { "species": "Dondozo", "rate": 60, "minLv": 58, "maxLv": 62 },
-          { "species": "Lapras", "rate": 30, "minLv": 58, "maxLv": 62 },
-          { "species": "Golisopod", "rate": 10, "minLv": 58, "maxLv": 62 }
+          { "species": "Dondozo", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Lapras", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Golisopod", "rate": 20, "minLv": 58, "maxLv": 62 }
         ]
       }
     },
@@ -12730,14 +12739,14 @@
           { "species": "Vaporeon", "rate": 10, "minLv": 55, "maxLv": 59 }
         ],
         "Super Rod": [
-          { "species": "Politoed", "rate": 60, "minLv": 54, "maxLv": 58 },
-          { "species": "Vaporeon", "rate": 30, "minLv": 54, "maxLv": 58 },
-          { "species": "Kingdra", "rate": 10, "minLv": 54, "maxLv": 58 }
+          { "species": "Politoed", "rate": 40, "minLv": 54, "maxLv": 58 },
+          { "species": "Vaporeon", "rate": 40, "minLv": 54, "maxLv": 58 },
+          { "species": "Kingdra", "rate": 20, "minLv": 54, "maxLv": 58 }
         ],
         "Rippling Rod": [
-          { "species": "Kingdra", "rate": 60, "minLv": 56, "maxLv": 60 },
-          { "species": "Vaporeon", "rate": 30, "minLv": 56, "maxLv": 60 },
-          { "species": "Veluza", "rate": 10, "minLv": 56, "maxLv": 60 }
+          { "species": "Kingdra", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Vaporeon", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Veluza", "rate": 20, "minLv": 56, "maxLv": 60 }
         ]
       }
     },
@@ -12951,14 +12960,14 @@
           { "species": "Jellicent", "rate": 10, "minLv": 46, "maxLv": 49 }
         ],
         "Super Rod": [
-          { "species": "Kingler", "rate": 60, "minLv": 45, "maxLv": 48 },
-          { "species": "Jellicent", "rate": 30, "minLv": 45, "maxLv": 48 },
-          { "species": "Dondozo", "rate": 10, "minLv": 45, "maxLv": 48 }
+          { "species": "Jellicent", "rate": 40, "minLv": 45, "maxLv": 48 },
+          { "species": "Kingler", "rate": 40, "minLv": 45, "maxLv": 48 },
+          { "species": "Dondozo", "rate": 20, "minLv": 45, "maxLv": 48 }
         ],
         "Rippling Rod": [
-          { "species": "Dondozo", "rate": 60, "minLv": 46, "maxLv": 49 },
-          { "species": "Tatsugiri", "rate": 30, "minLv": 46, "maxLv": 49 },
-          { "species": "Jellicent", "rate": 10, "minLv": 46, "maxLv": 49 }
+          { "species": "Dondozo", "rate": 40, "minLv": 46, "maxLv": 49 },
+          { "species": "Tatsugiri", "rate": 40, "minLv": 46, "maxLv": 49 },
+          { "species": "Jellicent", "rate": 20, "minLv": 46, "maxLv": 49 }
         ],
         "Dark Grass": [
           { "species": "Armarouge", "rate": 20, "minLv": 52, "maxLv": 55 },
@@ -12995,14 +13004,14 @@
           { "species": "Cramorant", "rate": 10, "minLv": 57, "maxLv": 61 }
         ],
         "Super Rod": [
-          { "species": "Cloyster", "rate": 60, "minLv": 56, "maxLv": 60 },
-          { "species": "Lanturn", "rate": 30, "minLv": 56, "maxLv": 60 },
-          { "species": "Toxapex", "rate": 10, "minLv": 56, "maxLv": 60 }
+          { "species": "Cloyster", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Lanturn", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Toxapex", "rate": 20, "minLv": 56, "maxLv": 60 }
         ],
         "Rippling Rod": [
-          { "species": "Dondozo", "rate": 60, "minLv": 58, "maxLv": 62 },
-          { "species": "Dragalge", "rate": 30, "minLv": 58, "maxLv": 62 },
-          { "species": "Golisopod", "rate": 10, "minLv": 58, "maxLv": 62 }
+          { "species": "Dondozo", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Dragalge", "rate": 40, "minLv": 58, "maxLv": 62 },
+          { "species": "Golisopod", "rate": 20, "minLv": 58, "maxLv": 62 }
         ]
       }
     },
@@ -13082,14 +13091,14 @@
           { "species": "Vaporeon", "rate": 10, "minLv": 55, "maxLv": 59 }
         ],
         "Super Rod": [
-          { "species": "Slowking", "rate": 60, "minLv": 54, "maxLv": 58 },
-          { "species": "Politoed", "rate": 30, "minLv": 54, "maxLv": 58 },
-          { "species": "Vaporeon", "rate": 10, "minLv": 54, "maxLv": 58 }
+          { "species": "Politoed", "rate": 40, "minLv": 54, "maxLv": 58 },
+          { "species": "Slowking", "rate": 40, "minLv": 54, "maxLv": 58 },
+          { "species": "Vaporeon", "rate": 20, "minLv": 54, "maxLv": 58 }
         ],
         "Rippling Rod": [
-          { "species": "Vaporeon", "rate": 60, "minLv": 56, "maxLv": 60 },
-          { "species": "Politoed", "rate": 30, "minLv": 56, "maxLv": 60 },
-          { "species": "Veluza", "rate": 10, "minLv": 56, "maxLv": 60 }
+          { "species": "Politoed", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Vaporeon", "rate": 40, "minLv": 56, "maxLv": 60 },
+          { "species": "Veluza", "rate": 20, "minLv": 56, "maxLv": 60 }
         ]
       }
     }
@@ -13411,13 +13420,13 @@
           { "species": "Azurill", "rate": 5, "minLv": 6, "maxLv": 8 }
         ],
         "Super Rod": [
-          { "species": "Wimpod", "rate": 90, "minLv": 5, "maxLv": 7 },
-          { "species": "Arrokuda", "rate": 5, "minLv": 5, "maxLv": 7 },
+          { "species": "Wimpod", "rate": 80, "minLv": 5, "maxLv": 7 },
+          { "species": "Arrokuda", "rate": 15, "minLv": 5, "maxLv": 7 },
           { "species": "Dewpider", "rate": 5, "minLv": 6, "maxLv": 7 }
         ],
         "Ripple Rod": [
-          { "species": "Wimpod", "rate": 60, "minLv": 6, "maxLv": 8 },
-          { "species": "Arrokuda", "rate": 35, "minLv": 6, "maxLv": 8 },
+          { "species": "Arrokuda", "rate": 55, "minLv": 6, "maxLv": 8 },
+          { "species": "Wimpod", "rate": 40, "minLv": 6, "maxLv": 8 },
           { "species": "Dewpider", "rate": 5, "minLv": 6, "maxLv": 8 }
         ]
       }
@@ -13461,14 +13470,14 @@
           { "species": "Poliwag", "rate": 5, "minLv": 8, "maxLv": 10 }
         ],
         "Super Rod": [
-          { "species": "Poliwag", "rate": 60, "minLv": 7, "maxLv": 9 },
-          { "species": "Dewpider", "rate": 35, "minLv": 7, "maxLv": 9 },
+          { "species": "Dewpider", "rate": 55, "minLv": 7, "maxLv": 9 },
+          { "species": "Poliwag", "rate": 40, "minLv": 7, "maxLv": 9 },
           { "species": "Tympole", "rate": 5, "minLv": 8, "maxLv": 9 }
         ],
         "Ripple Rod": [
-          { "species": "Dewpider", "rate": 90, "minLv": 8, "maxLv": 10 },
-          { "species": "Poliwag", "rate": 5, "minLv": 8, "maxLv": 10 },
-          { "species": "Tympole", "rate": 5, "minLv": 8, "maxLv": 10 }
+          { "species": "Dewpider", "rate": 80, "minLv": 8, "maxLv": 10 },
+          { "species": "Tympole", "rate": 15, "minLv": 8, "maxLv": 10 },
+          { "species": "Poliwag", "rate": 5, "minLv": 8, "maxLv": 10 }
         ]
       }
     },
@@ -13507,14 +13516,14 @@
           { "species": "Wooper", "rate": 5, "minLv": 10, "maxLv": 11 }
         ],
         "Super Rod": [
-          { "species": "Poliwag", "rate": 64, "minLv": 8, "maxLv": 10 },
-          { "species": "Tympole", "rate": 30, "minLv": 8, "maxLv": 10 },
-          { "species": "Skrelp", "rate": 6, "minLv": 8, "maxLv": 10 }
+          { "species": "Poliwag", "rate": 44, "minLv": 8, "maxLv": 10 },
+          { "species": "Tympole", "rate": 40, "minLv": 8, "maxLv": 10 },
+          { "species": "Skrelp", "rate": 16, "minLv": 8, "maxLv": 10 }
         ],
         "Ripple Rod": [
-          { "species": "Dewpider", "rate": 60, "minLv": 9, "maxLv": 11 },
-          { "species": "Skrelp", "rate": 30, "minLv": 9, "maxLv": 11 },
-          { "species": "Poliwag", "rate": 5, "minLv": 9, "maxLv": 11 },
+          { "species": "Dewpider", "rate": 40, "minLv": 9, "maxLv": 11 },
+          { "species": "Skrelp", "rate": 40, "minLv": 9, "maxLv": 11 },
+          { "species": "Poliwag", "rate": 15, "minLv": 9, "maxLv": 11 },
           { "species": "Tympole", "rate": 5, "minLv": 10, "maxLv": 11 }
         ]
       }
@@ -13555,15 +13564,15 @@
           { "species": "Tympole", "rate": 5, "minLv": 11, "maxLv": 12 }
         ],
         "Super Rod": [
-          { "species": "Poliwag", "rate": 60, "minLv": 9, "maxLv": 11 },
-          { "species": "Tympole", "rate": 30, "minLv": 9, "maxLv": 11 },
-          { "species": "Omanyte", "rate": 5, "minLv": 10, "maxLv": 11 },
-          { "species": "Skrelp", "rate": 5, "minLv": 9, "maxLv": 11 }
+          { "species": "Poliwag", "rate": 40, "minLv": 9, "maxLv": 11 },
+          { "species": "Tympole", "rate": 40, "minLv": 9, "maxLv": 11 },
+          { "species": "Skrelp", "rate": 15, "minLv": 9, "maxLv": 11 },
+          { "species": "Omanyte", "rate": 5, "minLv": 10, "maxLv": 11 }
         ],
         "Ripple Rod": [
-          { "species": "Omanyte", "rate": 60, "minLv": 10, "maxLv": 12 },
-          { "species": "Skrelp", "rate": 30, "minLv": 10, "maxLv": 12 },
-          { "species": "Arrokuda", "rate": 5, "minLv": 10, "maxLv": 12 },
+          { "species": "Omanyte", "rate": 40, "minLv": 10, "maxLv": 12 },
+          { "species": "Skrelp", "rate": 40, "minLv": 10, "maxLv": 12 },
+          { "species": "Arrokuda", "rate": 15, "minLv": 10, "maxLv": 12 },
           { "species": "Tympole", "rate": 5, "minLv": 11, "maxLv": 12 }
         ]
       }
@@ -13689,14 +13698,14 @@
           { "species": "Tympole", "rate": 5, "minLv": 14, "maxLv": 16 }
         ],
         "Super Rod": [
-          { "species": "Arrokuda", "rate": 64, "minLv": 13, "maxLv": 15 },
-          { "species": "Tympole", "rate": 30, "minLv": 13, "maxLv": 15 },
-          { "species": "Mareanie", "rate": 6, "minLv": 13, "maxLv": 15 }
+          { "species": "Arrokuda", "rate": 44, "minLv": 13, "maxLv": 15 },
+          { "species": "Tympole", "rate": 40, "minLv": 13, "maxLv": 15 },
+          { "species": "Mareanie", "rate": 16, "minLv": 13, "maxLv": 15 }
         ],
         "Ripple Rod": [
-          { "species": "Arrokuda", "rate": 60, "minLv": 14, "maxLv": 16 },
-          { "species": "Mareanie", "rate": 30, "minLv": 14, "maxLv": 16 },
-          { "species": "Omanyte", "rate": 5, "minLv": 14, "maxLv": 16 },
+          { "species": "Arrokuda", "rate": 40, "minLv": 14, "maxLv": 16 },
+          { "species": "Mareanie", "rate": 40, "minLv": 14, "maxLv": 16 },
+          { "species": "Omanyte", "rate": 15, "minLv": 14, "maxLv": 16 },
           { "species": "Skrelp", "rate": 5, "minLv": 15, "maxLv": 16 }
         ]
       }
@@ -13718,15 +13727,15 @@
           { "species": "Marill", "rate": 5, "minLv": 11, "maxLv": 13 }
         ],
         "Super Rod": [
-          { "species": "Arrokuda", "rate": 60, "minLv": 10, "maxLv": 12 },
-          { "species": "Tympole", "rate": 30, "minLv": 10, "maxLv": 12 },
-          { "species": "Dewpider", "rate": 5, "minLv": 11, "maxLv": 12 },
-          { "species": "Poliwag", "rate": 5, "minLv": 10, "maxLv": 12 }
+          { "species": "Arrokuda", "rate": 40, "minLv": 10, "maxLv": 12 },
+          { "species": "Tympole", "rate": 40, "minLv": 10, "maxLv": 12 },
+          { "species": "Poliwag", "rate": 15, "minLv": 10, "maxLv": 12 },
+          { "species": "Dewpider", "rate": 5, "minLv": 11, "maxLv": 12 }
         ],
         "Ripple Rod": [
-          { "species": "Arrokuda", "rate": 60, "minLv": 11, "maxLv": 13 },
-          { "species": "Skrelp", "rate": 30, "minLv": 11, "maxLv": 13 },
-          { "species": "Mareanie", "rate": 5, "minLv": 11, "maxLv": 13 },
+          { "species": "Arrokuda", "rate": 40, "minLv": 11, "maxLv": 13 },
+          { "species": "Skrelp", "rate": 40, "minLv": 11, "maxLv": 13 },
+          { "species": "Mareanie", "rate": 15, "minLv": 11, "maxLv": 13 },
           { "species": "Tympole", "rate": 5, "minLv": 12, "maxLv": 13 }
         ]
       }
@@ -13926,10 +13935,10 @@
       [72, 98, 170, 222, 223, 278, 458, 746]
     ],
     "169": [
-      [72, 90, 98, 170, 222, 278, 746],
-      [72, 90, 98, 170, 222, 278, 746],
-      [72, 90, 98, 170, 222, 278, 746],
-      [72, 90, 98, 170, 222, 278, 746]
+      [72, 90, 98, 222, 278, 370, 746],
+      [72, 90, 98, 222, 278, 370, 746],
+      [72, 90, 98, 222, 278, 370, 746],
+      [72, 90, 98, 222, 278, 370, 746]
     ],
     "170": [
       [72, 170, 222, 223, 278, 458, 771],
@@ -14244,10 +14253,10 @@
       [387, 390, 391, 650, 970, 984, 992, 995, 1006]
     ],
     "212": [
-      [17, 72, 129, 162, 170, 278, 333, 520, 659, 734, 746, 846, 917, 919],
-      [17, 72, 129, 162, 170, 278, 333, 520, 659, 734, 746, 846, 917, 919],
-      [17, 72, 129, 162, 170, 278, 333, 520, 659, 734, 746, 846, 917, 919],
-      [17, 72, 129, 162, 170, 278, 333, 520, 659, 734, 746, 846, 917, 919]
+      [17, 72, 129, 162, 170, 278, 333, 370, 520, 659, 734, 746, 917, 919],
+      [17, 72, 129, 162, 170, 278, 333, 370, 520, 659, 734, 746, 917, 919],
+      [17, 72, 129, 162, 170, 278, 333, 370, 520, 659, 734, 746, 917, 919],
+      [17, 72, 129, 162, 170, 278, 333, 370, 520, 659, 734, 746, 917, 919]
     ]
   },
   "plannerAliases": { "Farfetch'd:1": "Galarian Farfetch'd" },
@@ -14348,10 +14357,10 @@
           { "species": "Kingdra", "rate": 5, "minLv": 75, "maxLv": 79 }
         ],
         "Super Rod": [
-          { "species": "Dracovish", "rate": 60, "minLv": 75, "maxLv": 79 },
-          { "species": "Kingdra", "rate": 30, "minLv": 75, "maxLv": 79 },
-          { "species": "Milotic", "rate": 5, "minLv": 76, "maxLv": 79 },
-          { "species": "Walrein", "rate": 5, "minLv": 75, "maxLv": 79 }
+          { "species": "Dracovish", "rate": 40, "minLv": 75, "maxLv": 79 },
+          { "species": "Kingdra", "rate": 40, "minLv": 75, "maxLv": 79 },
+          { "species": "Walrein", "rate": 15, "minLv": 75, "maxLv": 79 },
+          { "species": "Milotic", "rate": 5, "minLv": 76, "maxLv": 79 }
         ]
       },
       "split": 9,
@@ -14379,9 +14388,9 @@
           { "species": "Palafin", "rate": 10, "minLv": 75, "maxLv": 79 }
         ],
         "Super Rod": [
-          { "species": "Cloyster", "rate": 60, "minLv": 75, "maxLv": 79 },
-          { "species": "Mantine", "rate": 30, "minLv": 75, "maxLv": 79 },
-          { "species": "Dondozo", "rate": 10, "minLv": 75, "maxLv": 79 }
+          { "species": "Cloyster", "rate": 40, "minLv": 75, "maxLv": 79 },
+          { "species": "Mantine", "rate": 40, "minLv": 75, "maxLv": 79 },
+          { "species": "Dondozo", "rate": 20, "minLv": 75, "maxLv": 79 }
         ]
       },
       "split": 9,
@@ -14426,9 +14435,9 @@
           { "species": "Horsea", "rate": 5, "minLv": 26, "maxLv": 29 }
         ],
         "Super Rod": [
-          { "species": "Clauncher", "rate": 65, "minLv": 26, "maxLv": 29 },
-          { "species": "Horsea", "rate": 30, "minLv": 26, "maxLv": 29 },
-          { "species": "Remoraid", "rate": 5, "minLv": 26, "maxLv": 29 }
+          { "species": "Clauncher", "rate": 45, "minLv": 26, "maxLv": 29 },
+          { "species": "Horsea", "rate": 40, "minLv": 26, "maxLv": 29 },
+          { "species": "Remoraid", "rate": 15, "minLv": 26, "maxLv": 29 }
         ]
       },
       "split": 3
@@ -14473,9 +14482,9 @@
           { "species": "Spheal", "rate": 5, "minLv": 27, "maxLv": 30 }
         ],
         "Super Rod": [
-          { "species": "Shellder", "rate": 65, "minLv": 27, "maxLv": 30 },
-          { "species": "Horsea", "rate": 30, "minLv": 27, "maxLv": 30 },
-          { "species": "Remoraid", "rate": 5, "minLv": 27, "maxLv": 30 }
+          { "species": "Shellder", "rate": 45, "minLv": 27, "maxLv": 30 },
+          { "species": "Horsea", "rate": 40, "minLv": 27, "maxLv": 30 },
+          { "species": "Remoraid", "rate": 15, "minLv": 27, "maxLv": 30 }
         ]
       },
       "split": 3
@@ -14509,10 +14518,10 @@
           { "species": "Finizen", "rate": 5, "minLv": 22, "maxLv": 25 }
         ],
         "Super Rod": [
-          { "species": "Magikarp", "rate": 60, "minLv": 22, "maxLv": 25 },
-          { "species": "Krabby", "rate": 30, "minLv": 22, "maxLv": 25 },
-          { "species": "Arrokuda", "rate": 5, "minLv": 22, "maxLv": 25 },
-          { "species": "Corsola", "rate": 5, "minLv": 22, "maxLv": 25 }
+          { "species": "Krabby", "rate": 40, "minLv": 22, "maxLv": 25 },
+          { "species": "Magikarp", "rate": 40, "minLv": 22, "maxLv": 25 },
+          { "species": "Corsola", "rate": 15, "minLv": 22, "maxLv": 25 },
+          { "species": "Arrokuda", "rate": 5, "minLv": 22, "maxLv": 25 }
         ]
       },
       "split": 2
@@ -14528,9 +14537,9 @@
           { "species": "Wishiwashi", "rate": 5, "minLv": 22, "maxLv": 25 }
         ],
         "Super Rod": [
-          { "species": "Krabby", "rate": 60, "minLv": 22, "maxLv": 25 },
-          { "species": "Corsola", "rate": 30, "minLv": 22, "maxLv": 25 },
-          { "species": "Chinchou", "rate": 5, "minLv": 22, "maxLv": 25 },
+          { "species": "Corsola", "rate": 40, "minLv": 22, "maxLv": 25 },
+          { "species": "Krabby", "rate": 40, "minLv": 22, "maxLv": 25 },
+          { "species": "Chinchou", "rate": 15, "minLv": 22, "maxLv": 25 },
           { "species": "Remoraid", "rate": 5, "minLv": 22, "maxLv": 25 }
         ]
       },
@@ -14547,10 +14556,10 @@
           { "species": "Wishiwashi", "rate": 5, "minLv": 23, "maxLv": 26 }
         ],
         "Super Rod": [
-          { "species": "Krabby", "rate": 60, "minLv": 23, "maxLv": 26 },
-          { "species": "Corsola", "rate": 30, "minLv": 23, "maxLv": 26 },
-          { "species": "Chinchou", "rate": 5, "minLv": 23, "maxLv": 26 },
-          { "species": "Shellder", "rate": 5, "minLv": 23, "maxLv": 26 }
+          { "species": "Corsola", "rate": 40, "minLv": 23, "maxLv": 26 },
+          { "species": "Krabby", "rate": 40, "minLv": 23, "maxLv": 26 },
+          { "species": "Shellder", "rate": 15, "minLv": 23, "maxLv": 26 },
+          { "species": "Luvdisc", "rate": 5, "minLv": 23, "maxLv": 26 }
         ]
       },
       "split": 2
@@ -14566,9 +14575,9 @@
           { "species": "Wingull", "rate": 5, "minLv": 23, "maxLv": 26 }
         ],
         "Super Rod": [
-          { "species": "Chinchou", "rate": 60, "minLv": 23, "maxLv": 26 },
-          { "species": "Remoraid", "rate": 30, "minLv": 23, "maxLv": 26 },
-          { "species": "Corsola", "rate": 5, "minLv": 23, "maxLv": 26 },
+          { "species": "Chinchou", "rate": 40, "minLv": 23, "maxLv": 26 },
+          { "species": "Remoraid", "rate": 40, "minLv": 23, "maxLv": 26 },
+          { "species": "Corsola", "rate": 15, "minLv": 23, "maxLv": 26 },
           { "species": "Pyukumuku", "rate": 5, "minLv": 23, "maxLv": 26 }
         ]
       },
@@ -14585,9 +14594,9 @@
           { "species": "Wingull", "rate": 5, "minLv": 24, "maxLv": 27 }
         ],
         "Super Rod": [
-          { "species": "Magikarp", "rate": 60, "minLv": 24, "maxLv": 27 },
-          { "species": "Poliwag", "rate": 30, "minLv": 24, "maxLv": 27 },
-          { "species": "Barboach", "rate": 5, "minLv": 24, "maxLv": 27 },
+          { "species": "Magikarp", "rate": 40, "minLv": 24, "maxLv": 27 },
+          { "species": "Poliwag", "rate": 40, "minLv": 24, "maxLv": 27 },
+          { "species": "Barboach", "rate": 15, "minLv": 24, "maxLv": 27 },
           { "species": "Remoraid", "rate": 5, "minLv": 24, "maxLv": 27 }
         ]
       },
@@ -14692,10 +14701,10 @@
           { "species": "Wooper", "rate": 5, "minLv": 18, "maxLv": 21 }
         ],
         "Super Rod": [
-          { "species": "Poliwag", "rate": 60, "minLv": 18, "maxLv": 21 },
-          { "species": "Magikarp", "rate": 30, "minLv": 18, "maxLv": 21 },
-          { "species": "Barboach", "rate": 5, "minLv": 18, "maxLv": 21 },
-          { "species": "Goldeen", "rate": 5, "minLv": 18, "maxLv": 21 }
+          { "species": "Magikarp", "rate": 40, "minLv": 18, "maxLv": 21 },
+          { "species": "Poliwag", "rate": 40, "minLv": 18, "maxLv": 21 },
+          { "species": "Goldeen", "rate": 15, "minLv": 18, "maxLv": 21 },
+          { "species": "Barboach", "rate": 5, "minLv": 18, "maxLv": 21 }
         ]
       },
       "split": 1
@@ -14791,9 +14800,9 @@
           { "species": "Wishiwashi", "rate": 5, "minLv": 34, "maxLv": 36 }
         ],
         "Super Rod": [
-          { "species": "Poliwhirl", "rate": 60, "minLv": 33, "maxLv": 36 },
-          { "species": "Seaking", "rate": 30, "minLv": 33, "maxLv": 36 },
-          { "species": "Psyduck", "rate": 5, "minLv": 33, "maxLv": 36 },
+          { "species": "Poliwhirl", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Seaking", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Psyduck", "rate": 15, "minLv": 33, "maxLv": 36 },
           { "species": "Wishiwashi", "rate": 5, "minLv": 34, "maxLv": 36 }
         ]
       },
@@ -14854,9 +14863,9 @@
           { "species": "Slowpoke", "rate": 5, "minLv": 33, "maxLv": 36 }
         ],
         "Super Rod": [
-          { "species": "Poliwhirl", "rate": 60, "minLv": 33, "maxLv": 36 },
-          { "species": "Whiscash", "rate": 30, "minLv": 33, "maxLv": 36 },
-          { "species": "Anorith", "rate": 5, "minLv": 33, "maxLv": 36 },
+          { "species": "Poliwhirl", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Whiscash", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Anorith", "rate": 15, "minLv": 33, "maxLv": 36 },
           { "species": "Lileep", "rate": 5, "minLv": 34, "maxLv": 36 }
         ]
       },
@@ -14898,10 +14907,10 @@
           { "species": "Chinchou", "rate": 5, "minLv": 24, "maxLv": 27 }
         ],
         "Super Rod": [
-          { "species": "Chinchou", "rate": 60, "minLv": 24, "maxLv": 27 },
-          { "species": "Arrokuda", "rate": 30, "minLv": 24, "maxLv": 27 },
-          { "species": "Magikarp", "rate": 5, "minLv": 24, "maxLv": 27 },
-          { "species": "Remoraid", "rate": 5, "minLv": 24, "maxLv": 27 }
+          { "species": "Arrokuda", "rate": 40, "minLv": 24, "maxLv": 27 },
+          { "species": "Chinchou", "rate": 40, "minLv": 24, "maxLv": 27 },
+          { "species": "Remoraid", "rate": 15, "minLv": 24, "maxLv": 27 },
+          { "species": "Magikarp", "rate": 5, "minLv": 24, "maxLv": 27 }
         ]
       },
       "split": 2
@@ -14917,10 +14926,10 @@
           { "species": "Psyduck", "rate": 5, "minLv": 33, "maxLv": 36 }
         ],
         "Super Rod": [
-          { "species": "Poliwhirl", "rate": 60, "minLv": 33, "maxLv": 36 },
-          { "species": "Whiscash", "rate": 30, "minLv": 33, "maxLv": 36 },
-          { "species": "Azumarill", "rate": 5, "minLv": 34, "maxLv": 36 },
-          { "species": "Seaking", "rate": 5, "minLv": 33, "maxLv": 36 }
+          { "species": "Poliwhirl", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Whiscash", "rate": 40, "minLv": 33, "maxLv": 36 },
+          { "species": "Seaking", "rate": 15, "minLv": 33, "maxLv": 36 },
+          { "species": "Azumarill", "rate": 5, "minLv": 34, "maxLv": 36 }
         ]
       },
       "split": 4
@@ -14946,9 +14955,9 @@
           { "species": "Qwilfish", "rate": 5, "minLv": 38, "maxLv": 40 }
         ],
         "Super Rod": [
-          { "species": "Qwilfish", "rate": 60, "minLv": 37, "maxLv": 40 },
-          { "species": "Lanturn", "rate": 30, "minLv": 37, "maxLv": 40 },
-          { "species": "Kingler", "rate": 5, "minLv": 37, "maxLv": 40 },
+          { "species": "Lanturn", "rate": 40, "minLv": 37, "maxLv": 40 },
+          { "species": "Qwilfish", "rate": 40, "minLv": 37, "maxLv": 40 },
+          { "species": "Kingler", "rate": 15, "minLv": 37, "maxLv": 40 },
           { "species": "Octillery", "rate": 5, "minLv": 38, "maxLv": 40 }
         ]
       },
@@ -14975,10 +14984,10 @@
           { "species": "Slowpoke", "rate": 5, "minLv": 39, "maxLv": 41 }
         ],
         "Super Rod": [
-          { "species": "Whiscash", "rate": 60, "minLv": 38, "maxLv": 41 },
-          { "species": "Crawdaunt", "rate": 30, "minLv": 38, "maxLv": 41 },
-          { "species": "Gastrodon", "rate": 5, "minLv": 39, "maxLv": 41 },
-          { "species": "Poliwhirl", "rate": 5, "minLv": 38, "maxLv": 41 }
+          { "species": "Crawdaunt", "rate": 40, "minLv": 38, "maxLv": 41 },
+          { "species": "Whiscash", "rate": 40, "minLv": 38, "maxLv": 41 },
+          { "species": "Poliwhirl", "rate": 15, "minLv": 38, "maxLv": 41 },
+          { "species": "Gastrodon", "rate": 5, "minLv": 39, "maxLv": 41 }
         ]
       },
       "split": 5
@@ -15004,9 +15013,9 @@
           { "species": "Slowbro", "rate": 5, "minLv": 39, "maxLv": 41 }
         ],
         "Super Rod": [
-          { "species": "Galarian Corsola", "rate": 60, "minLv": 39, "maxLv": 41 },
-          { "species": "Crawdaunt", "rate": 30, "minLv": 39, "maxLv": 41 },
-          { "species": "Lanturn", "rate": 5, "minLv": 39, "maxLv": 41 },
+          { "species": "Crawdaunt", "rate": 40, "minLv": 39, "maxLv": 41 },
+          { "species": "Galarian Corsola", "rate": 40, "minLv": 39, "maxLv": 41 },
+          { "species": "Lanturn", "rate": 15, "minLv": 39, "maxLv": 41 },
           { "species": "Octillery", "rate": 5, "minLv": 40, "maxLv": 41 }
         ]
       },
@@ -15033,9 +15042,9 @@
           { "species": "Tentacruel", "rate": 5, "minLv": 40, "maxLv": 42 }
         ],
         "Super Rod": [
-          { "species": "Lanturn", "rate": 60, "minLv": 40, "maxLv": 42 },
-          { "species": "Kingler", "rate": 35, "minLv": 40, "maxLv": 42 },
-          { "species": "Octillery", "rate": 5, "minLv": 40, "maxLv": 42 }
+          { "species": "Kingler", "rate": 45, "minLv": 40, "maxLv": 42 },
+          { "species": "Lanturn", "rate": 40, "minLv": 40, "maxLv": 42 },
+          { "species": "Octillery", "rate": 15, "minLv": 40, "maxLv": 42 }
         ]
       },
       "split": 5
@@ -15078,10 +15087,10 @@
           { "species": "Vaporeon", "rate": 5, "minLv": 40, "maxLv": 42 }
         ],
         "Super Rod": [
-          { "species": "Whiscash", "rate": 60, "minLv": 39, "maxLv": 42 },
-          { "species": "Poliwhirl", "rate": 30, "minLv": 39, "maxLv": 42 },
-          { "species": "Crawdaunt", "rate": 5, "minLv": 40, "maxLv": 42 },
-          { "species": "Seaking", "rate": 5, "minLv": 39, "maxLv": 42 }
+          { "species": "Poliwhirl", "rate": 40, "minLv": 39, "maxLv": 42 },
+          { "species": "Whiscash", "rate": 40, "minLv": 39, "maxLv": 42 },
+          { "species": "Seaking", "rate": 15, "minLv": 39, "maxLv": 42 },
+          { "species": "Crawdaunt", "rate": 5, "minLv": 40, "maxLv": 42 }
         ]
       },
       "split": 5
@@ -15106,9 +15115,9 @@
           { "species": "Lanturn", "rate": 5, "minLv": 41, "maxLv": 42 }
         ],
         "Super Rod": [
-          { "species": "Whiscash", "rate": 60, "minLv": 40, "maxLv": 42 },
-          { "species": "Crawdaunt", "rate": 30, "minLv": 40, "maxLv": 42 },
-          { "species": "Lanturn", "rate": 5, "minLv": 40, "maxLv": 42 },
+          { "species": "Crawdaunt", "rate": 40, "minLv": 40, "maxLv": 42 },
+          { "species": "Whiscash", "rate": 40, "minLv": 40, "maxLv": 42 },
+          { "species": "Lanturn", "rate": 15, "minLv": 40, "maxLv": 42 },
           { "species": "Poliwhirl", "rate": 5, "minLv": 41, "maxLv": 42 }
         ]
       },
@@ -15135,9 +15144,9 @@
           { "species": "Basculin", "rate": 5, "minLv": 42, "maxLv": 45 }
         ],
         "Super Rod": [
-          { "species": "Poliwhirl", "rate": 60, "minLv": 42, "maxLv": 45 },
-          { "species": "Seaking", "rate": 30, "minLv": 42, "maxLv": 45 },
-          { "species": "Azumarill", "rate": 5, "minLv": 42, "maxLv": 45 },
+          { "species": "Poliwhirl", "rate": 40, "minLv": 42, "maxLv": 45 },
+          { "species": "Seaking", "rate": 40, "minLv": 42, "maxLv": 45 },
+          { "species": "Azumarill", "rate": 15, "minLv": 42, "maxLv": 45 },
           { "species": "Basculin (White-Striped)", "rate": 5, "minLv": 43, "maxLv": 45 }
         ]
       },
@@ -15165,9 +15174,9 @@
           { "species": "Wishiwashi", "rate": 10, "minLv": 43, "maxLv": 46 }
         ],
         "Super Rod": [
-          { "species": "Starmie", "rate": 60, "minLv": 43, "maxLv": 46 },
-          { "species": "Cloyster", "rate": 35, "minLv": 43, "maxLv": 46 },
-          { "species": "Octillery", "rate": 5, "minLv": 43, "maxLv": 46 }
+          { "species": "Cloyster", "rate": 45, "minLv": 43, "maxLv": 46 },
+          { "species": "Starmie", "rate": 40, "minLv": 43, "maxLv": 46 },
+          { "species": "Octillery", "rate": 15, "minLv": 43, "maxLv": 46 }
         ]
       },
       "split": 6
@@ -15194,9 +15203,9 @@
           { "species": "Azumarill", "rate": 5, "minLv": 44, "maxLv": 47 }
         ],
         "Super Rod": [
-          { "species": "Poliwhirl", "rate": 60, "minLv": 44, "maxLv": 47 },
-          { "species": "Seaking", "rate": 35, "minLv": 44, "maxLv": 47 },
-          { "species": "Crawdaunt", "rate": 5, "minLv": 44, "maxLv": 47 }
+          { "species": "Seaking", "rate": 45, "minLv": 44, "maxLv": 47 },
+          { "species": "Poliwhirl", "rate": 40, "minLv": 44, "maxLv": 47 },
+          { "species": "Crawdaunt", "rate": 15, "minLv": 44, "maxLv": 47 }
         ]
       },
       "split": 6
@@ -15242,10 +15251,10 @@
           { "species": "Bibarel", "rate": 5, "minLv": 47, "maxLv": 50 }
         ],
         "Super Rod": [
-          { "species": "Seaking", "rate": 60, "minLv": 47, "maxLv": 50 },
-          { "species": "Whiscash", "rate": 30, "minLv": 47, "maxLv": 50 },
-          { "species": "Barraskewda", "rate": 5, "minLv": 48, "maxLv": 50 },
-          { "species": "Bibarel", "rate": 5, "minLv": 47, "maxLv": 50 }
+          { "species": "Seaking", "rate": 40, "minLv": 47, "maxLv": 50 },
+          { "species": "Whiscash", "rate": 40, "minLv": 47, "maxLv": 50 },
+          { "species": "Bibarel", "rate": 15, "minLv": 47, "maxLv": 50 },
+          { "species": "Barraskewda", "rate": 5, "minLv": 48, "maxLv": 50 }
         ]
       },
       "split": 7
@@ -15287,10 +15296,10 @@
           { "species": "Slowbro", "rate": 5, "minLv": 50, "maxLv": 52 }
         ],
         "Super Rod": [
-          { "species": "Whiscash", "rate": 60, "minLv": 49, "maxLv": 52 },
-          { "species": "Crawdaunt", "rate": 30, "minLv": 49, "maxLv": 52 },
-          { "species": "Barraskewda", "rate": 5, "minLv": 50, "maxLv": 52 },
-          { "species": "Slowbro", "rate": 5, "minLv": 49, "maxLv": 52 }
+          { "species": "Crawdaunt", "rate": 40, "minLv": 49, "maxLv": 52 },
+          { "species": "Whiscash", "rate": 40, "minLv": 49, "maxLv": 52 },
+          { "species": "Slowbro", "rate": 15, "minLv": 49, "maxLv": 52 },
+          { "species": "Barraskewda", "rate": 5, "minLv": 50, "maxLv": 52 }
         ]
       },
       "split": 7
@@ -15317,9 +15326,9 @@
           { "species": "Slowbro", "rate": 5, "minLv": 49, "maxLv": 52 }
         ],
         "Super Rod": [
-          { "species": "Crawdaunt", "rate": 65, "minLv": 49, "maxLv": 52 },
-          { "species": "Azumarill", "rate": 30, "minLv": 49, "maxLv": 52 },
-          { "species": "Poliwrath", "rate": 5, "minLv": 49, "maxLv": 52 }
+          { "species": "Crawdaunt", "rate": 45, "minLv": 49, "maxLv": 52 },
+          { "species": "Azumarill", "rate": 40, "minLv": 49, "maxLv": 52 },
+          { "species": "Poliwrath", "rate": 15, "minLv": 49, "maxLv": 52 }
         ]
       },
       "split": 7
@@ -15346,9 +15355,9 @@
           { "species": "Floatzel", "rate": 10, "minLv": 48, "maxLv": 51 }
         ],
         "Super Rod": [
-          { "species": "Gyarados", "rate": 60, "minLv": 48, "maxLv": 51 },
-          { "species": "Crawdaunt", "rate": 35, "minLv": 48, "maxLv": 51 },
-          { "species": "Seaking", "rate": 5, "minLv": 48, "maxLv": 51 }
+          { "species": "Crawdaunt", "rate": 45, "minLv": 48, "maxLv": 51 },
+          { "species": "Gyarados", "rate": 40, "minLv": 48, "maxLv": 51 },
+          { "species": "Seaking", "rate": 15, "minLv": 48, "maxLv": 51 }
         ]
       },
       "split": 7
@@ -15364,10 +15373,10 @@
           { "species": "Swanna", "rate": 5, "minLv": 50, "maxLv": 52 }
         ],
         "Super Rod": [
-          { "species": "Gyarados", "rate": 60, "minLv": 49, "maxLv": 52 },
-          { "species": "Barraskewda", "rate": 30, "minLv": 49, "maxLv": 52 },
-          { "species": "Crawdaunt", "rate": 5, "minLv": 50, "maxLv": 52 },
-          { "species": "Floatzel", "rate": 5, "minLv": 49, "maxLv": 52 }
+          { "species": "Barraskewda", "rate": 40, "minLv": 49, "maxLv": 52 },
+          { "species": "Gyarados", "rate": 40, "minLv": 49, "maxLv": 52 },
+          { "species": "Floatzel", "rate": 15, "minLv": 49, "maxLv": 52 },
+          { "species": "Crawdaunt", "rate": 5, "minLv": 50, "maxLv": 52 }
         ]
       },
       "split": 7
@@ -15394,9 +15403,9 @@
           { "species": "Floatzel", "rate": 10, "minLv": 51, "maxLv": 54 }
         ],
         "Super Rod": [
-          { "species": "Poliwrath", "rate": 60, "minLv": 51, "maxLv": 54 },
-          { "species": "Whiscash", "rate": 30, "minLv": 51, "maxLv": 54 },
-          { "species": "Politoed", "rate": 10, "minLv": 51, "maxLv": 54 }
+          { "species": "Poliwrath", "rate": 40, "minLv": 51, "maxLv": 54 },
+          { "species": "Whiscash", "rate": 40, "minLv": 51, "maxLv": 54 },
+          { "species": "Politoed", "rate": 20, "minLv": 51, "maxLv": 54 }
         ]
       },
       "split": 8
@@ -15493,9 +15502,9 @@
           { "species": "Floatzel", "rate": 5, "minLv": 53, "maxLv": 56 }
         ],
         "Super Rod": [
-          { "species": "Gyarados", "rate": 60, "minLv": 53, "maxLv": 56 },
-          { "species": "Kingdra", "rate": 30, "minLv": 53, "maxLv": 56 },
-          { "species": "Floatzel", "rate": 10, "minLv": 53, "maxLv": 56 }
+          { "species": "Gyarados", "rate": 40, "minLv": 53, "maxLv": 56 },
+          { "species": "Kingdra", "rate": 40, "minLv": 53, "maxLv": 56 },
+          { "species": "Floatzel", "rate": 20, "minLv": 53, "maxLv": 56 }
         ]
       },
       "split": 8
@@ -15521,9 +15530,9 @@
           { "species": "Slowbro", "rate": 5, "minLv": 53, "maxLv": 56 }
         ],
         "Super Rod": [
-          { "species": "Whiscash", "rate": 60, "minLv": 53, "maxLv": 56 },
-          { "species": "Gyarados", "rate": 30, "minLv": 53, "maxLv": 56 },
-          { "species": "Crawdaunt", "rate": 5, "minLv": 53, "maxLv": 56 },
+          { "species": "Gyarados", "rate": 40, "minLv": 53, "maxLv": 56 },
+          { "species": "Whiscash", "rate": 40, "minLv": 53, "maxLv": 56 },
+          { "species": "Crawdaunt", "rate": 15, "minLv": 53, "maxLv": 56 },
           { "species": "Lanturn", "rate": 5, "minLv": 54, "maxLv": 56 }
         ]
       },
@@ -15550,9 +15559,9 @@
           { "species": "Lapras", "rate": 5, "minLv": 54, "maxLv": 56 }
         ],
         "Super Rod": [
-          { "species": "Whiscash", "rate": 60, "minLv": 54, "maxLv": 56 },
-          { "species": "Gyarados", "rate": 30, "minLv": 54, "maxLv": 56 },
-          { "species": "Kingdra", "rate": 5, "minLv": 54, "maxLv": 56 },
+          { "species": "Gyarados", "rate": 40, "minLv": 54, "maxLv": 56 },
+          { "species": "Whiscash", "rate": 40, "minLv": 54, "maxLv": 56 },
+          { "species": "Kingdra", "rate": 15, "minLv": 54, "maxLv": 56 },
           { "species": "Relicanth", "rate": 5, "minLv": 55, "maxLv": 56 }
         ]
       },
@@ -15569,10 +15578,10 @@
           { "species": "Milotic", "rate": 5, "minLv": 55, "maxLv": 56 }
         ],
         "Super Rod": [
-          { "species": "Kingdra", "rate": 60, "minLv": 54, "maxLv": 56 },
-          { "species": "Gyarados", "rate": 30, "minLv": 54, "maxLv": 56 },
-          { "species": "Dragonair", "rate": 5, "minLv": 55, "maxLv": 56 },
-          { "species": "Dratini", "rate": 5, "minLv": 54, "maxLv": 56 }
+          { "species": "Gyarados", "rate": 40, "minLv": 54, "maxLv": 56 },
+          { "species": "Kingdra", "rate": 40, "minLv": 54, "maxLv": 56 },
+          { "species": "Dratini", "rate": 15, "minLv": 54, "maxLv": 56 },
+          { "species": "Dragonair", "rate": 5, "minLv": 55, "maxLv": 56 }
         ]
       },
       "split": 8
@@ -15588,9 +15597,9 @@
           { "species": "Politoed", "rate": 5, "minLv": 54, "maxLv": 56 }
         ],
         "Super Rod": [
-          { "species": "Kingdra", "rate": 60, "minLv": 53, "maxLv": 56 },
-          { "species": "Gyarados", "rate": 30, "minLv": 53, "maxLv": 56 },
-          { "species": "Barraskewda", "rate": 5, "minLv": 53, "maxLv": 56 },
+          { "species": "Gyarados", "rate": 40, "minLv": 53, "maxLv": 56 },
+          { "species": "Kingdra", "rate": 40, "minLv": 53, "maxLv": 56 },
+          { "species": "Barraskewda", "rate": 15, "minLv": 53, "maxLv": 56 },
           { "species": "Politoed", "rate": 5, "minLv": 54, "maxLv": 56 }
         ]
       },
@@ -15618,9 +15627,9 @@
           { "species": "Milotic", "rate": 5, "minLv": 81, "maxLv": 85 }
         ],
         "Super Rod": [
-          { "species": "Dracovish", "rate": 60, "minLv": 81, "maxLv": 85 },
-          { "species": "Kingdra", "rate": 30, "minLv": 81, "maxLv": 85 },
-          { "species": "Milotic", "rate": 5, "minLv": 81, "maxLv": 85 },
+          { "species": "Dracovish", "rate": 40, "minLv": 81, "maxLv": 85 },
+          { "species": "Kingdra", "rate": 40, "minLv": 81, "maxLv": 85 },
+          { "species": "Milotic", "rate": 15, "minLv": 81, "maxLv": 85 },
           { "species": "Seismitoad", "rate": 5, "minLv": 82, "maxLv": 85 }
         ]
       },
@@ -15649,9 +15658,9 @@
           { "species": "Slowbro", "rate": 5, "minLv": 50, "maxLv": 52 }
         ],
         "Super Rod": [
-          { "species": "Azumarill", "rate": 60, "minLv": 49, "maxLv": 52 },
-          { "species": "Barraskewda", "rate": 35, "minLv": 49, "maxLv": 52 },
-          { "species": "Crawdaunt", "rate": 5, "minLv": 49, "maxLv": 52 }
+          { "species": "Barraskewda", "rate": 45, "minLv": 49, "maxLv": 52 },
+          { "species": "Azumarill", "rate": 40, "minLv": 49, "maxLv": 52 },
+          { "species": "Crawdaunt", "rate": 15, "minLv": 49, "maxLv": 52 }
         ]
       },
       "split": 7
@@ -15678,9 +15687,9 @@
           { "species": "Kingdra", "rate": 5, "minLv": 76, "maxLv": 79 }
         ],
         "Super Rod": [
-          { "species": "Dracovish", "rate": 60, "minLv": 75, "maxLv": 79 },
-          { "species": "Kingdra", "rate": 30, "minLv": 75, "maxLv": 79 },
-          { "species": "Milotic", "rate": 5, "minLv": 75, "maxLv": 79 },
+          { "species": "Dracovish", "rate": 40, "minLv": 75, "maxLv": 79 },
+          { "species": "Kingdra", "rate": 40, "minLv": 75, "maxLv": 79 },
+          { "species": "Milotic", "rate": 15, "minLv": 75, "maxLv": 79 },
           { "species": "Slowking", "rate": 5, "minLv": 76, "maxLv": 79 }
         ]
       },
@@ -15765,10 +15774,10 @@
           { "species": "Wishiwashi", "rate": 5, "minLv": 24, "maxLv": 27 }
         ],
         "Super Rod": [
-          { "species": "Magikarp", "rate": 60, "minLv": 24, "maxLv": 27 },
-          { "species": "Chinchou", "rate": 30, "minLv": 24, "maxLv": 27 },
-          { "species": "Arrokuda", "rate": 5, "minLv": 24, "maxLv": 27 },
-          { "species": "Wishiwashi", "rate": 5, "minLv": 24, "maxLv": 27 }
+          { "species": "Chinchou", "rate": 40, "minLv": 24, "maxLv": 27 },
+          { "species": "Magikarp", "rate": 40, "minLv": 24, "maxLv": 27 },
+          { "species": "Wishiwashi", "rate": 15, "minLv": 24, "maxLv": 27 },
+          { "species": "Luvdisc", "rate": 5, "minLv": 24, "maxLv": 27 }
         ]
       },
       "split": 2
@@ -22030,30 +22039,7 @@
       }
     ],
     "bw1Exclusives": ["Cobalion", "Terrakion", "Virizion", "Victini", "Kyurem", "Landorus", "Keldeo", "Reshiram"],
-    "bw2Exclusives": [
-      "Zekrom",
-      "Latios & Latias / Regirock, Regice, Registeel & Regigigas / Uxie, Mesprit & Azelf",
-      "Heatran & Moltres (Reversal Mountain) / Groudon (Clay Tunnel) / Kyogre (Abyssal Deep)",
-      "Cresselia & Darkrai / Dialga, Palkia & Giratina",
-      "Chi-Yu (Lentimas) / Hoopa (Relic Passage) / Magearna (Plasma Frigate) / Zacian, Zamazenta & Calyrex / Mewtwo, Shaymin, Mew, Manaphy, Kubfu, Zarude & Eternatus",
-      "Tapu Koko",
-      "Ting-Lu",
-      "Zeraora",
-      "Regieleki",
-      "Glastrier",
-      "Wo-Chien",
-      "Regidrago",
-      "Jirachi",
-      "Meloetta",
-      "Diancie",
-      "Marshadow",
-      "Genesect",
-      "Tornadus",
-      "Thundurus",
-      "Tapu Bulu",
-      "Enamorus",
-      "Tapu Fini"
-    ],
-    "johtoExclusives": ["Lugia & Ho-Oh / Raikou, Entei & Suicune / Celebi (Ilex Shrine) / Arceus (Sinjoh Ruins)"]
+    "bw2Exclusives": ["Meloetta", "Genesect", "Tornadus", "Thundurus"],
+    "johtoExclusives": ["Raikou", "Entei", "Suicune", "Ho-Oh", "Lugia", "Celebi"]
   }
 }

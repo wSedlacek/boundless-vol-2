@@ -1393,6 +1393,11 @@ def build_vol3_pak(
     if faults:
         raise ValueError("Someone misses their exit:\n  " + "\n  ".join(faults))
 
+    from tools.vol3 import placements
+    placements.check_gifts(scr_b1, scr_v2, ent_b1, load_narc(bw1, "a/0/1/2")[0], ZONE_STRUCT)
+    stats["postgame_encounters"] = placements.install(
+        scr_v2, txt_v2, ent_v2, list(ZONE_STRUCT.iter_unpack(kanto_zones)))
+
     txt_out = pad_and_extend_narc(txt_v2, VOL3_BW1_TEXT_BANK_BASE, txt_b1)
     stats["a/0/0/3"] = {"base": VOL3_BW1_TEXT_BANK_BASE, "added": len(txt_b1), "total": len(txt_out), "bytes": save_narc(vol2, "a/0/0/3", txt_out)}
 
@@ -1907,9 +1912,13 @@ def build_vol3_pak(
 
     def apply_enc_route(blob: bytes, route: dict) -> bytes:
         if len(blob) not in (232, 928):
-            return blob
+            raise ValueError(f"Invalid encounter file for {route['name']}")
         buf = bytearray(blob)
         seasons = len(buf) // 232
+        for rate, (key, _, count) in enumerate(ENC_METHOD_LAYOUT):
+            slots = route.get(key, [])
+            if slots and (not any(blob[rate::232]) or sorted(s["slot"] for s in slots) != list(range(count))):
+                raise ValueError(f"Inactive or incomplete encounter method: {route['name']} {key}")
         for s_idx in range(seasons):
             base = s_idx * 232
             for key, m_off, max_slots in ENC_METHOD_LAYOUT:

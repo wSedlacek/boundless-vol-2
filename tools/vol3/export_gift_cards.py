@@ -18,7 +18,7 @@ def static_cards(lut, render_gift):
             for pin in area['pins'] if pin['k'] == 'static'}
     cards = {}
     for st in json.loads((ROOT / 'data/vol3/statics.json').read_text())['linked_statics']:
-        if st['requires_bw1_clear']:
+        if st['requires_bw1_clear'] or st['stage'] == 'suppressed_vol3':
             continue
         name = st['species']
         rom_species = lut.rom_species(name)

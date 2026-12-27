@@ -361,6 +361,13 @@ def grass_by_act(act_one, bands, act_three, overlay):
 def first_catches(grass, parties, policy):
     """Laws 20 to 22: enough areas, two sources for every ace, and floors that hold on every starter branch."""
     errors, acts = [], defaultdict(list)
+    gifts = json.loads((DATA / 'vol3/bw1_gifts.json').read_text())['v3-ch-1']
+    monkeys = [g for g in gifts if g['id'] == 'v3-gf-dreamyard-monkey']
+    if (len(monkeys) != 1 or monkeys[0]['kind'] != 'gift' or monkeys[0]['zone'] != 152
+            or monkeys[0]['script'] != 1 or monkeys[0]['level'] != 10
+            or set(monkeys[0]['species']) != {'Pansage', 'Pansear', 'Panpour'}):
+        errors.append('[Law 20b Gift] Missing Dreamyard starter counter')
+
     for act, area, split, slots in grass:
         acts[act].append((split, area, slots))
     for act, tables in acts.items():
@@ -376,7 +383,11 @@ def first_catches(grass, parties, policy):
                 foe = {'name': ace.get('species_name') or ace['species'], 'form': ace.get('form', 0)}
                 chances, *reached = odds(areas, foe, window['cap'])
                 label = f"{act} {window['boss']} tr_{tid} {foe['name']}"
-                if len(chances) + ('gift' in window) < 2:
+                gift = (act == 'act_one' and window['boss'] == 'Striaton'
+                        and window.get('gift') == 'Dreamyard monkey' and tid in (11, 12, 13))
+                if 'gift' in window and not gift:
+                    errors.append(f'[Law 20b Gift] {label}: unknown gift')
+                if len(chances) + gift < 2:
                     errors.append(f'[Law 20b Second Source] {label}: only {[*chances]} answers the ace')
                 for name, value in zip(('coverage', 'after_loss'), reached):
                     if value < window[f'min_{name}_pct']:

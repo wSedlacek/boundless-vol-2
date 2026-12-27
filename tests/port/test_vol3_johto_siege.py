@@ -851,7 +851,7 @@ class TestVol3JohtoSiegeRealRomComposition(unittest.TestCase):
         v2_ent = list(ndspy.narc.NARC(v2.getFileByName("a/1/2/6")).files)
         b1_scr = list(ndspy.narc.NARC(b1.getFileByName("a/0/5/7")).files)
         b1_txt = list(ndspy.narc.NARC(b1.getFileByName("a/0/0/3")).files)
-        b1_ent = list(ndspy.narc.NARC(b1.getFileByName("a/1/2/6")).files)
+        b1_ent = list(ndspy.narc.NARC(b1.getFileByName("a/1/2/5")).files)
 
         # Step 1: Run story_scripts.py first
         story_report = apply_vol3_story_scripts(v2_scr, v2_txt, v2_ent, b1_scr, b1_txt, b1_ent)
@@ -927,7 +927,10 @@ class TestVol3JohtoSiegeRealRomComposition(unittest.TestCase):
         self.assertEqual(res_r1["works"].get(story_scripts.VOL3_WORK_STORY_ACTION), story_scripts.ACTION_CELEBI_RETURN1_WARP)
 
         # 3. Stage 6 (True Ending) -> falls straight through to story_scripts.py's calm shrine reflection
-        res_ep = _run_siege_vm(ilex_scr, shrine32_off, works={**RETURN1_WORKS, VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING})
+        res_ep = _run_siege_vm(
+            ilex_scr, shrine32_off, works={**RETURN1_WORKS, VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING},
+            flags={0x3EB1: 1},  # Celebi joined on Continue.
+        )
         shown_sys = [m for kind, m, _ in res_ep["shown_events"] if kind == "system"]
         self.assertEqual(len(shown_sys), 1)
 

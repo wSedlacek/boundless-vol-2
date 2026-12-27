@@ -1,0 +1,684 @@
+{
+  "sinnoh": {
+    "Lake Verity, Valor and Acuity": [
+      "Mesprit",
+      "Azelf",
+      "Uxie"
+    ],
+    "Spear Pillar and the Distortion World": [
+      "Dialga",
+      "Palkia",
+      "Giratina",
+      "Arceus"
+    ],
+    "Snowpoint Temple": [
+      "Regigigas",
+      "Regieleki",
+      "Regidrago"
+    ],
+    "Stark Mountain": [
+      "Heatran"
+    ],
+    "Fullmoon and Newmoon Islands": [
+      "Cresselia",
+      "Darkrai"
+    ],
+    "Flower Paradise": [
+      "Shaymin"
+    ],
+    "Canalave and the Day Care": [
+      "Manaphy",
+      "Phione"
+    ],
+    "Grand Underground": [
+      "Diancie"
+    ],
+    "Hisui, the Crimson Mirelands": [
+      "Enamorus"
+    ]
+  },
+  "postgame": [
+    {
+      "location": "Pinwheel Forest",
+      "zone": 154,
+      "uid": 13,
+      "original_flag": "0x319A",
+      "level": 66,
+      "captures": {
+        "Zeraora": "0x3E80"
+      }
+    },
+    {
+      "location": "Pinwheel Forest",
+      "zone": 155,
+      "uid": 32,
+      "original_flag": "0x314E",
+      "level": 66,
+      "captures": {
+        "Zarude": "0x3E81"
+      }
+    },
+    {
+      "location": "Desert Resort",
+      "zone": 158,
+      "uid": 22,
+      "original_flag": "0x3185",
+      "level": 66,
+      "captures": {
+        "Ting-Lu": "0x3E82"
+      }
+    },
+    {
+      "location": "Relic Castle",
+      "zone": 178,
+      "uid": 1,
+      "original_flag": "0x317E",
+      "level": 66,
+      "captures": {
+        "Tapu Koko": "0x3E83"
+      }
+    },
+    {
+      "location": "Chargestone Cave B2F",
+      "zone": 195,
+      "uid": 16,
+      "original_flag": "0x30E3",
+      "level": 66,
+      "captures": {
+        "Zapdos": "0x3E84"
+      }
+    },
+    {
+      "location": "Twist Mountain",
+      "zone": 203,
+      "uid": 1,
+      "original_flag": "0x3180",
+      "level": 66,
+      "captures": {
+        "Glastrier": "0x3E85"
+      }
+    },
+    {
+      "location": "Giant Chasm",
+      "zone": 232,
+      "uid": 10,
+      "original_flag": "0x3109",
+      "level": 66,
+      "captures": {
+        "Articuno": "0x3E86"
+      }
+    },
+    {
+      "location": "Abyssal Ruins 3F",
+      "zone": 247,
+      "uid": 10,
+      "original_flag": "0x317C",
+      "level": 66,
+      "captures": {
+        "Tapu Fini": "0x3E87"
+      }
+    },
+    {
+      "location": "Abyssal Ruins 4F",
+      "zone": 248,
+      "uid": 1,
+      "original_flag": "0x30EC",
+      "level": 75,
+      "captures": {
+        "Kyogre": "0x3E88"
+      }
+    },
+    {
+      "location": "Village Bridge",
+      "zone": 255,
+      "uid": 24,
+      "original_flag": "0x3182",
+      "level": 75,
+      "captures": {
+        "Calyrex": "0x3E89"
+      }
+    },
+    {
+      "location": "Wellspring Cave B1F",
+      "zone": 325,
+      "uid": 8,
+      "original_flag": "0x3174",
+      "level": 75,
+      "captures": {
+        "Mewtwo": "0x3E8A"
+      }
+    },
+    {
+      "location": "Celestial Tower 1F",
+      "zone": 338,
+      "uid": 4,
+      "original_flag": "0x3181",
+      "level": 66,
+      "captures": {
+        "Spectrier": "0x3E8B"
+      }
+    },
+    {
+      "location": "Celestial Tower roof",
+      "zone": 342,
+      "uid": 2,
+      "original_flag": "0x3177",
+      "level": 66,
+      "captures": {
+        "Jirachi": "0x3E8C"
+      }
+    },
+    {
+      "location": "Moor of Icirrus",
+      "zone": 346,
+      "uid": 11,
+      "original_flag": "0x3184",
+      "level": 66,
+      "captures": {
+        "Wo-Chien": "0x3E8D"
+      }
+    },
+    {
+      "location": "Abundant Shrine",
+      "zone": 376,
+      "uid": 16,
+      "original_flag": "0x317B",
+      "level": 66,
+      "captures": {
+        "Tapu Bulu": "0x3E8E"
+      }
+    },
+    {
+      "location": "Lostlorn Forest",
+      "zone": 385,
+      "uid": 9,
+      "original_flag": "0x317D",
+      "level": 66,
+      "captures": {
+        "Tapu Lele": "0x3E8F"
+      }
+    },
+    {
+      "location": "Lentimas Town",
+      "zone": 458,
+      "uid": 8,
+      "original_flag": "0x3186",
+      "level": 66,
+      "captures": {
+        "Chi-Yu": "0x3E90"
+      }
+    },
+    {
+      "location": "Reversal Mountain",
+      "zone": 461,
+      "uid": 7,
+      "original_flag": "0x314D",
+      "level": 66,
+      "captures": {
+        "Moltres": "0x3E91"
+      }
+    },
+    {
+      "location": "Relic Passage",
+      "zone": 504,
+      "uid": 11,
+      "original_flag": "0x319D",
+      "level": 66,
+      "captures": {
+        "Hoopa": "0x3E92"
+      }
+    },
+    {
+      "location": "Clay Tunnel",
+      "zone": 507,
+      "uid": 18,
+      "original_flag": "0x3199",
+      "level": 75,
+      "captures": {
+        "Groudon": "0x3E93"
+      }
+    },
+    {
+      "location": "Plasma Frigate",
+      "zone": 561,
+      "uid": 22,
+      "original_flag": "0x3196",
+      "level": 66,
+      "captures": {
+        "Magearna": "0x3E94"
+      }
+    },
+    {
+      "location": "Victory Road",
+      "zone": 588,
+      "uid": 7,
+      "original_flag": "0x3173",
+      "level": 66,
+      "captures": {
+        "Ogerpon": "0x3E95"
+      }
+    },
+    {
+      "location": "Pledge Grove",
+      "zone": 614,
+      "uid": 1,
+      "original_flag": "0x3189",
+      "level": 75,
+      "captures": {
+        "Zacian": "0x3E96"
+      }
+    },
+    {
+      "location": "Guidance Chamber",
+      "zone": 335,
+      "uid": 5,
+      "original_flag": "0x3187",
+      "level": 75,
+      "captures": {
+        "Zamazenta": "0x3E97"
+      }
+    },
+    {
+      "location": "Faraway Island",
+      "zone": 636,
+      "uid": 1,
+      "original_flag": "0x31F0",
+      "level": 75,
+      "captures": {
+        "Mew": "0x3E98"
+      }
+    },
+    {
+      "location": "Goldenrod City",
+      "zone": 1040,
+      "uid": 24,
+      "original_flag": "0x3FED",
+      "level": 74,
+      "captures": {
+        "Iron Crown": "0x3E99"
+      }
+    },
+    {
+      "location": "Route 39",
+      "zone": 1046,
+      "uid": 12,
+      "original_flag": "0x3FF0",
+      "level": 74,
+      "captures": {
+        "Gouging Fire": "0x3E9A"
+      }
+    },
+    {
+      "location": "Route 42",
+      "zone": 1050,
+      "uid": 11,
+      "original_flag": "0x3FA8",
+      "level": 74,
+      "captures": {
+        "Zygarde": "0x3E9B"
+      }
+    },
+    {
+      "location": "Lake of Rage",
+      "zone": 1053,
+      "uid": 9,
+      "original_flag": "0x3FD3",
+      "level": 74,
+      "captures": {
+        "Yveltal": "0x3E9C"
+      }
+    },
+    {
+      "location": "Lake of Rage",
+      "zone": 1053,
+      "uid": 11,
+      "original_flag": "0x3FEE",
+      "level": 74,
+      "captures": {
+        "Walking Wake": "0x3E9D"
+      }
+    },
+    {
+      "location": "Blackthorn City",
+      "zone": 1055,
+      "uid": 9,
+      "original_flag": "0x3FEF",
+      "level": 74,
+      "captures": {
+        "Iron Boulder": "0x3E9E"
+      }
+    },
+    {
+      "location": "Cianwood City",
+      "zone": 1079,
+      "uid": 7,
+      "original_flag": "0x3FF1",
+      "level": 74,
+      "captures": {
+        "RagingBolt": "0x3E9F"
+      }
+    },
+    {
+      "location": "Burned Tower",
+      "zone": 1093,
+      "uid": 5,
+      "original_flag": "0x3FEA",
+      "level": 74,
+      "captures": {
+        "Volcanion": "0x3EA0"
+      }
+    },
+    {
+      "location": "Ilex Forest",
+      "zone": 1120,
+      "uid": 21,
+      "original_flag": "0x3FDE",
+      "level": 74,
+      "captures": {
+        "Munkidori": "0x3EA1"
+      }
+    },
+    {
+      "location": "Slowpoke Well",
+      "zone": 1124,
+      "uid": 2,
+      "original_flag": "0x3FEC",
+      "level": 74,
+      "captures": {
+        "Pecharunt": "0x3EA2"
+      }
+    },
+    {
+      "location": "National Park",
+      "zone": 1129,
+      "uid": 16,
+      "original_flag": "0x3FEB",
+      "level": 74,
+      "captures": {
+        "Fezandipiti": "0x3EA3"
+      }
+    },
+    {
+      "location": "Route 27",
+      "zone": 1178,
+      "uid": 11,
+      "original_flag": "0x3FF2",
+      "level": 74,
+      "captures": {
+        "IronLeaves": "0x3EA4"
+      }
+    },
+    {
+      "location": "Dark Cave",
+      "zone": 1227,
+      "uid": 3,
+      "original_flag": "0x3FDD",
+      "level": 74,
+      "captures": {
+        "Okidogi": "0x3EA5"
+      }
+    },
+    {
+      "location": "Route 47",
+      "zone": 1246,
+      "uid": 11,
+      "original_flag": "0x3FF9",
+      "level": 76,
+      "captures": {
+        "Deoxys": "0x3EA6"
+      }
+    },
+    {
+      "location": "Embedded Tower",
+      "zone": 1248,
+      "uid": 0,
+      "original_flag": "0x3FF7",
+      "level": 76,
+      "captures": {
+        "Rayquaza": "0x3EA7"
+      }
+    },
+    {
+      "location": "Victory Road",
+      "zone": 1220,
+      "uid": 5,
+      "original_flag": "0x3FF4",
+      "level": 87,
+      "captures": {
+        "Koraidon": "0x3EA8"
+      }
+    },
+    {
+      "location": "Tohjo Falls",
+      "zone": 1245,
+      "uid": 0,
+      "original_flag": "0x3FF3",
+      "level": 87,
+      "captures": {
+        "Miraidon": "0x3EA9"
+      }
+    },
+    {
+      "location": "Mt. Silver Chamber A",
+      "zone": 624,
+      "uid": 1,
+      "original_flag": "0x31AC",
+      "level": 95,
+      "captures": {
+        "Terapagos": "0x3EAA"
+      }
+    },
+    {
+      "location": "Mt. Silver Slopes",
+      "zone": 620,
+      "uid": 2,
+      "original_flag": "0x31A9",
+      "level": 95,
+      "captures": {
+        "Chien-Pao": "0x3EAB"
+      }
+    },
+    {
+      "location": "Giant Chasm",
+      "zone": 232,
+      "uid": 14,
+      "original_flag": "0x3195",
+      "level": 72,
+      "captures": {
+        "Poipole": "0x3EB2",
+        "Nihilego": "0x3EB3",
+        "Guzzlord": "0x3EB4",
+        "Xurkitree": "0x3EAC"
+      }
+    },
+    {
+      "location": "Chargestone Cave B1F",
+      "zone": 197,
+      "uid": 9,
+      "original_flag": "0x317F",
+      "level": 72,
+      "captures": {
+        "Kartana": "0x3EB5",
+        "Celesteela": "0x3EB6",
+        "Pheromosa": "0x3EB7",
+        "Buzzwole": "0x3EAD"
+      }
+    },
+    {
+      "location": "Dragonspiral Tower 3F",
+      "zone": 208,
+      "uid": 3,
+      "original_flag": "0x3158",
+      "level": 75,
+      "captures": {
+        "Cosmog": "0x3EB8",
+        "Cosmoem": "0x3EB9",
+        "Solgaleo": "0x3EBA",
+        "Lunala": "0x3EBB",
+        "Necrozma": "0x3EAE"
+      }
+    },
+    {
+      "location": "Victory Road",
+      "zone": 593,
+      "uid": 2,
+      "original_flag": "0x31A0",
+      "level": 75,
+      "captures": {
+        "Stakataka": "0x3EBC",
+        "Blacephalon": "0x3EBD",
+        "Eternatus": "0x3EAF"
+      }
+    },
+    {
+      "location": "Rumination Field",
+      "zone": 156,
+      "uid": 1,
+      "original_flag": "0x3150",
+      "level": 70,
+      "captures": {
+        "Xerneas": "0x3EBE",
+        "ScreamTail": "0x3EBF",
+        "Marshadow": "0x3EB0"
+      }
+    }
+  ],
+  "inherited": {
+    "Latios": 304,
+    "Latias": 304,
+    "Regirock": 1222,
+    "Regice": 1224,
+    "Registeel": 1226,
+    "Zekrom": 426,
+    "Raikou": 1351,
+    "Entei": 1355,
+    "Suicune": 1619,
+    "Lugia": 1789,
+    "Ho-Oh": 1715,
+    "Kubfu": 880
+  },
+  "reserved_actors": {
+    "Uxie": [
+      [
+        16,
+        0,
+        "0x396"
+      ]
+    ],
+    "Mesprit": [
+      [
+        342,
+        0,
+        "0x397"
+      ]
+    ],
+    "Azelf": [
+      [
+        475,
+        16,
+        "0x398"
+      ]
+    ],
+    "Cresselia": [
+      [
+        263,
+        2,
+        "0x381"
+      ]
+    ],
+    "Heatran": [
+      [
+        534,
+        0,
+        "0x384"
+      ],
+      [
+        540,
+        0,
+        "0x384"
+      ]
+    ],
+    "Regigigas": [
+      [
+        509,
+        3,
+        "0x39C"
+      ]
+    ],
+    "Manaphy": [
+      [
+        465,
+        18,
+        "0x3178"
+      ]
+    ],
+    "Arceus": [
+      [
+        1244,
+        0,
+        "0x36DC"
+      ],
+      [
+        1244,
+        1,
+        "0x3FE4"
+      ],
+      [
+        1244,
+        2,
+        "0x3FE9"
+      ]
+    ],
+    "Darkrai": [
+      [
+        513,
+        1,
+        "0x30E1"
+      ]
+    ],
+    "Dialga": [
+      [
+        532,
+        6,
+        "0x314A"
+      ]
+    ],
+    "Palkia": [
+      [
+        516,
+        15,
+        "0x3144"
+      ]
+    ],
+    "Giratina": [
+      [
+        631,
+        3,
+        "0x3154"
+      ]
+    ],
+    "Shaymin": [
+      [
+        616,
+        1,
+        "0x30F4"
+      ]
+    ],
+    "Enamorus": [
+      [
+        374,
+        12,
+        "0x318B"
+      ]
+    ],
+    "Phione": [],
+    "Regieleki": [],
+    "Regidrago": [],
+    "Diancie": []
+  },
+  "ending_gift": {
+    "species": "Celebi",
+    "level": 70,
+    "flag": "0x3EB1"
+  }
+}

@@ -22,7 +22,7 @@ if str(ROOT) not in sys.path:
 
 from tools.guide.atlas_frame import atlas_frame  # noqa: E402
 from tools.vol2.planner_windows import WINDOWS  # noqa: E402
-from tools.vol3 import team_laws, wild_laws  # noqa: E402
+from tools.vol3 import placements, team_laws, wild_laws  # noqa: E402
 from tools.vol3.cameos import GUESTS  # noqa: E402
 from tools.vol3.vol3_layout import VOL3_BW1_TRAINER_BASE  # noqa: E402
 from tools.vol2.vol2_lib import norm_key  # noqa: E402
@@ -35,8 +35,9 @@ VOL3_DATA = ROOT / "data" / "vol3"
 OUT_PATH = ROOT / "web" / "src" / "lib" / "vol3-data.json"
 TRAINERS_OUT_PATH = ROOT / "web" / "src" / "lib" / "vol3-trainers.json"
 
-GRASS_WEIGHTS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
-WATER_WEIGHTS = [60, 30, 5, 4, 1]
+GRASS_WEIGHTS = wild_laws.WEIGHTS['grass_slots']
+WATER_WEIGHTS = wild_laws.WEIGHTS['surf_slots']
+ROD_WEIGHTS = wild_laws.WEIGHTS['super_rod_slots']
 
 # Index by the game's nature ID.
 NATURES = ('Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty', 'Bold', 'Docile', 'Relaxed', 'Impish', 'Lax', 'Timid',
@@ -49,8 +50,8 @@ METHOD_SPECS = (
     ("rustling_slots", "Rustling / Dust", GRASS_WEIGHTS),
     ("surf_slots", "Surf", WATER_WEIGHTS),
     ("rippling_surf_slots", "Rippling Surf", WATER_WEIGHTS),
-    ("super_rod_slots", "Super Rod", WATER_WEIGHTS),
-    ("rippling_rod_slots", "Rippling Rod", WATER_WEIGHTS),
+    ("super_rod_slots", "Super Rod", ROD_WEIGHTS),
+    ("rippling_rod_slots", "Rippling Rod", ROD_WEIGHTS),
 )
 
 
@@ -324,8 +325,8 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
         ("rustling_slots", "shimmering_grass", "Shimmer", GRASS_WEIGHTS),
         ("surf_slots", "surf", "Surf", WATER_WEIGHTS),
         ("rippling_surf_slots", "rippling_surf", "Ripple Surf", WATER_WEIGHTS),
-        ("super_rod_slots", "super_rod", "Super Rod", WATER_WEIGHTS),
-        ("rippling_rod_slots", "rippling_rod", "Ripple Rod", WATER_WEIGHTS),
+        ("super_rod_slots", "super_rod", "Super Rod", ROD_WEIGHTS),
+        ("rippling_rod_slots", "rippling_rod", "Ripple Rod", ROD_WEIGHTS),
     )
     bw2_routes = [
         {
@@ -986,7 +987,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
                     for s in act3_lc.get("stages", [])
                 ],
                 "postgameCaps": dict(act3_lc["postgame_caps"]),
-                "highlight": "Eastern Unova Prologue (Lv 5 -> Cap 18: Bianca, Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Morty 24 -> Chuck 29 -> Jasmine 34 -> Falkner 39 -> Bugsy 44 -> Whitney 49 -> Pryce 54 -> Clair 59), then the Ilex Siege, catching Ho-Oh, crossing to Kanto (Hilbert joins at the Power Plant with SELECT switching, his Act I team, Bag and Mega Stones), Silph Co., Return #1 (Rosa's Act II team comes back) and Return #2, completing 1,025/1,025 Gen 1-9 obtainability, and unlocking Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red atop Mt. Silver at Cap 95).",
+                "highlight": "Eastern Unova Prologue (Lv 5 -> Cap 18: Bianca, Pinwheel Forest, Hilbert's Mom in Nuvema Town, Castelia Pier) into Mainland-first Johto across 24 routes and 8 Gyms (Morty 24 -> Chuck 29 -> Jasmine 34 -> Falkner 39 -> Bugsy 44 -> Whitney 49 -> Pryce 54 -> Clair 59), then the Ilex Siege, catching Ho-Oh, crossing to Kanto (Hilbert joins at the Power Plant with SELECT switching, his Act I team, Bag and Mega Stones), Silph Co., Return #1 (Rosa's Act II team comes back) and Return #2, and unlocking Postgame (Champion Iris Cap 67, Champion Alder Cap 75, Indigo Plateau Cap 86, and Red atop Mt. Silver at Cap 95).",
             },
         ],
         "milestones": story_milestones,
@@ -1034,7 +1035,7 @@ def export_guide_data(*, trainers_out_path: Path = TRAINERS_OUT_PATH) -> dict:
     }
 
 
-def _sync_act3_parties_from_rom() -> int:
+def _sync_act3_parties_from_rom(*, check=False) -> int:
     """Sync Act III Eastern Unova & Johto rescaled trainers into web/src/lib/vol3-parties.json."""
     import struct
     import ndspy.narc
@@ -1052,6 +1053,8 @@ def _sync_act3_parties_from_rom() -> int:
             rom_path = cand
             break
     if rom_path is None:
+        if check:
+            raise ValueError("Build Vol. II before checking the Act III teams")
         return 0
 
     NATURE_META = (
@@ -1139,7 +1142,7 @@ def _sync_act3_parties_from_rom() -> int:
 
     parties_path = ROOT / "web/src/lib/vol3-parties.json"
     records = json.loads(parties_path.read_text(encoding="utf-8"))
-    dex = json.loads(next((ROOT / "web/public/data").glob("dex.*.json")).read_text(encoding="utf-8"))
+    dex = wild_laws.snapshot('dex') if check else json.loads(next((ROOT / "web/public/data").glob("dex.*.json")).read_text(encoding="utf-8"))
     dex_by_i = {int(e["i"]): e for e in dex}
     dex_by_norm = {_norm(e["n"]): e for e in dex}
 
@@ -1266,6 +1269,10 @@ def _sync_act3_parties_from_rom() -> int:
             records[f"{tid}:0"]["lesson"] = specialist_note(dex_by_i[user["i"]]["n"], lesson["mechanic"])
         updated += 1
 
+    if check:
+        if json.loads(json.dumps(records)) != json.loads(parties_path.read_text(encoding="utf-8")):
+            raise ValueError("Act III guide teams differ from the compiled parties. Run export_vol3_guide_data.py")
+        return updated
     parties_path.write_text(json.dumps(records, separators=(",", ":")) + "\n", encoding="utf-8")
     return updated
 
@@ -1275,6 +1282,8 @@ def main() -> int:
     if updated_tr:
         print(f"Synced {updated_tr} Act III trainers into web/src/lib/vol3-parties.json")
     data = export_guide_data()
+    OUT_PATH.with_name('vol3-placements.json').write_text(
+        json.dumps(placements.guide_index(placements.load()), indent=2, ensure_ascii=False) + "\n")
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     OUT_PATH.write_text(text + "\n", encoding="utf-8")

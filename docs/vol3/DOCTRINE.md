@@ -28,7 +28,7 @@ A law is either **inherited**, because Vol. III plays on Vol. II's Pokémon, mov
 | --- | --- |
 | 9. Wild strength | Converted. A table takes the base stat ceiling of the Vol. II split with the same level cap. The partner of a Mega Stone may exceed it in the split that awards the stone. |
 | 10. Habitat | Converted. Vol. II's biome and climate rules cover the Black and Johto tables. Black's roads keep their older ecology, and special encounters stay distinct from ordinary grass. Act I holds other starters back until the player has two badges. |
-| 11. Everything is catchable | Converted. The full Pokédex is counted across the trilogy, so an act may leave out a species that another act offers. |
+| 11. Account for every species | Each National Dex entry needs an active encounter, gift, forward evolution path or explicit [Sinnoh reservation](../../data/vol3/placements.json). A reserved species with an active source also fails. Check event access in play, since a script match alone cannot prove a player can reach it. |
 | 12. Items and gifts | Inherited marts and pricing. Act I gifts, trades and statics have their own specs. |
 
 ## IV. Milestones and fair battles
@@ -62,6 +62,6 @@ make doctrine-vol3    # Vol. II's own validator over the three acts, needs the V
 - `validate_vol3_trilogy.py` owns the converted laws. Wild tables are judged in [`wild_laws.py`](../../tools/vol3/wild_laws.py) and teams, text and odds in [`team_laws.py`](../../tools/vol3/team_laws.py).
 - [`doctrine.py`](../../tools/vol3/doctrine.py) runs Vol. II's validator over Act II, the postgame and each authored Act I and Act III team. Run it after changing teams or Vol. II balance.
 - **Build the pak after changing wild tables** (`make 3ds-vol3-pak`). Only the build checks Pokédex habitat pages, which hold 30 species and must keep their order because saves refer to them by position.
-- **Refresh the guide before validating.** Act III's route teams are rescaled while the game is built. The checks read the result from the guide's exported parties, so stale exports hide problems.
+- **Refresh the guide before validating.** Act III's route teams are rescaled while the game is built. The doctrine check compares exported parties with the rebuilt teams and rejects stale exports.
 - **Raise a reviewed floor when a table improves. Never lower one to clear a failure.**
 - **Edit `data/vol3/` directly, then run `tools/vol3/build_dex_manifest.py`.** It recomputes the trilogy Pokédex counts and shared-route residents and keeps the hand-written succession notes. The validator fails when they are out of date.

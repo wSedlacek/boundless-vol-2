@@ -57,6 +57,10 @@ from tools.vol3.story_scripts import (  # noqa: E402
     BW1_ACCUMULA_N_ACTOR,
     BW1_ACCUMULA_POST_MSG_OFF,
     BW1_ACCUMULA_SCR,
+    BW1_BEDROOM_INIT,
+    BW1_BEDROOM_SCR,
+    BW1_BEDROOM_TXT,
+    BW1_CELEBI_PENDING,
     BW1_ACCUMULA_TXT,
     BW1_MISTRALTON_TXT,
     BW1_NIMBASA_FERRIS_TXT,
@@ -137,6 +141,7 @@ from tools.vol3.story_scripts import (  # noqa: E402
     OP_NOP,
     OP_PARENT_ACTOR_MSG,
     OP_PLAYER_GET_DIR,
+    OP_POKEMON_BOX_ADD,
     OP_POKEMON_PARTY_ADD,
     OP_RETURN,
     OP_SE_PLAY,
@@ -268,6 +273,8 @@ def _run_mini_vm(
     yes_no_choice: int = 0,
     stop_pcs: set[int] | None = None,
     max_steps: int = 300,
+    full_party: bool = False,
+    full_pc: bool = False,
 ) -> dict:
     """Execute the subset of Gen 5 VM opcodes emitted by `story_scripts.py`."""
     pc = start_pc
@@ -443,11 +450,12 @@ def _run_mini_vm(
             pick = choices[min(choice_idx, len(choices) - 1)]
             choice_idx += 1
             works[menu_res_var] = pick
-        elif op == OP_POKEMON_PARTY_ADD:
+        elif op in (OP_POKEMON_PARTY_ADD, OP_POKEMON_BOX_ADD):
             dst, sp, form, lv = struct.unpack_from("<HHHH", script, pc)
             pc += 8
-            works[dst] = 1
-            added_pokemon.append((sp, form, lv))
+            works[dst] = int(not (full_party if op == OP_POKEMON_PARTY_ADD else full_pc))
+            if works[dst]:
+                added_pokemon.append((sp, form, lv))
         else:
             from tools.story.cinematic_director import _OP_SIZES as _CIN_OP_SIZES
 
@@ -882,6 +890,8 @@ class TestAccumulaAct1AndReturn2Patch(unittest.TestCase):
         self.assertEqual(r2["works"][VOL3_BW1_WORK_IDEOLOGY], IDEOLOGY_TRUTH)
         self.assertEqual(r2["works"][VOL3_WORK_IDEOLOGY_CHOICE], IDEOLOGY_NEGATED)
         self.assertEqual(r2["works"][VOL3_WORK_STORY_ACTION], ACTION_RETURN2_TRUE_ENDING)
+        self.assertEqual(r2["works"][BW1_CELEBI_PENDING], 1)
+        self.assertEqual(r2["added_pokemon"], [])
         self.assertEqual(
             r2["menu_items"],
             [(45, IDEOLOGY_TRUTH), (46, IDEOLOGY_IDEALS), (47, IDEOLOGY_NEGATED)],
@@ -1359,7 +1369,11 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
         )
 
         # Stage 6 -> True Ending calm reflection (6, system)
-        s6 = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT})
+        ending = {VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT}
+        recovered = _run_mini_vm(p_scr, shrine_pc, works=ending)
+        self.assertEqual(recovered["added_pokemon"], [(251, 0, 70)])
+        s6 = _run_mini_vm(p_scr, shrine_pc, works=ending, flags=recovered["flags"])
+        self.assertEqual(s6["added_pokemon"], [])
         self.assertNotIn(VOL3_WORK_STORY_ACTION, s6["works"])
         self.assertEqual(s6["shown_msgs"], [info["appended_msgs"][6]])
         self.assertEqual(s6["shown_events"], [("system", info["appended_msgs"][6], None)])
@@ -1490,6 +1504,9 @@ class TestFullApplyVol3StoryScripts(unittest.TestCase):
         bw1_scripts = [b""] * 900
         bw1_texts = [b""] * 500
 
+        bw1_scripts[BW1_BEDROOM_SCR] = _make_script(16, [8], {8: struct.pack("<H", OP_HALT)})
+        bw1_scripts[BW1_BEDROOM_INIT] = bytes.fromhex("01000200000000008140000005000000")
+        bw1_texts[BW1_BEDROOM_TXT] = _make_text_bank(["Bedroom"])
         bw1_scripts[BW1_ACCUMULA_SCR], bw1_scripts[BW1_ACCUMULA_INIT_SCR], bw1_texts[BW1_ACCUMULA_TXT] = (
             _make_synthetic_accumula()
         )
@@ -1592,6 +1609,21 @@ class TestFullApplyVol3StoryScripts(unittest.TestCase):
             vol2_scripts[scr_id] = _make_script(base + max_entry * 16 + 16, entries, patches)
 
         summary = apply_vol3_story_scripts(vol2_scripts, vol2_texts, vol2_entities, bw1_scripts, bw1_texts)
+        room = bw1_scripts[BW1_BEDROOM_SCR]
+        trigger, value, entry = struct.unpack_from("<3H", bw1_scripts[BW1_BEDROOM_INIT], 14)
+        self.assertEqual((trigger, value), (BW1_CELEBI_PENDING, 1))
+        pc = entry_offset(room, entry - 1)
+        pending = {trigger: value, VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING}
+        for full_party in (False, True):
+            gift = _run_mini_vm(room, pc, works=pending, full_party=full_party)
+            self.assertEqual(gift["works"][trigger], 0)
+            self.assertEqual(gift["added_pokemon"], [(251, 0, 70)])
+            self.assertEqual(gift["shown_msgs"], [2 if full_party else 1])
+            again = _run_mini_vm(room, pc, works=pending, flags=gift["flags"])
+            self.assertEqual(again["added_pokemon"], [])
+        deferred = _run_mini_vm(room, pc, works=pending, full_party=True, full_pc=True)
+        self.assertEqual(deferred["added_pokemon"], [])
+        self.assertFalse(deferred["flags"].get(0x3EB1))
         self.assertEqual(summary["foreshadowing"]["beats_patched"], 5)
         self.assertEqual(summary["johto_cleanup"]["zones_patched"], len(JOHTO_CLEANUP_SPECS))
         self.assertGreater(summary["johto_cleanup"]["total_removed_npcs"], 80)
