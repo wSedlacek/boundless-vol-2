@@ -15,6 +15,7 @@ crons = ["0 4 * * *"]
 
 [durable_objects]
 bindings = [
+  { name = "BUG_REPORTS", class_name = "BugReports" },
   { name = "ROOMS", class_name = "RoomDurableObject" },
   { name = "MARKET", class_name = "MarketDurableObject" }
 ]
@@ -22,3 +23,12 @@ bindings = [
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RoomDurableObject", "MarketDurableObject"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["BugReports"]
+
+[[ratelimits]]
+name = "REPORT_LIMIT"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }

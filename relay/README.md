@@ -21,6 +21,14 @@ bunx wrangler deploy
 
 The `boundless-vol-2` 3DS port defaults to `wss://unova-link.arcanus-studio.workers.dev` out of the box (configured at compile time via `NITRO_PORT_LINK_RELAY_URL` in `3ds_port/nitro/src/platform/linkroom_3ds.c`, or overridden via `settings.bin` / debug `replay/options.txt` in debug builds).
 
+## Bug reports
+
+The guide footer posts form data to `/api/v1/bug-reports`. The Worker accepts up to five submissions per minute per client IP. The separate BugReports SQLite Durable Object stores a numeric ID, UTC time, area and up to 3,000 characters of player text. It also accepts a JPEG up to 1 MiB and one B2OT or UTF-8 log up to 8 MiB. Older JSON submissions still work. Reports and files persist until removed by a maintainer. No player account or save is required.
+
+Deploy the Worker with migration v2 before publishing the guide. The helper reads `BUG_REPORTS_TOKEN` from the environment or falls back to `~/.config/boundless-vol-2/bug-reports-token` (mode 0600). To configure the same secret on Cloudflare from `relay/`, run `bunx wrangler secret put BUG_REPORTS_TOKEN < ~/.config/boundless-vol-2/bug-reports-token`. Keep it out of the web build. Without the secret, reads are disabled.
+
+From the repository root, use `$bug-reports` or run `bun .agents/skills/bug-reports/scripts/pull.ts`. The helper sends a bearer-authenticated GET and prints the newest 25 reports. Append a report ID to fetch the page strictly before it. Use `--attachments 42` to download files for report 42 into ignored `build/bug-reports/42/`. Attachment requests use the same read token.
+
 ## Local Development / Offline Testing (Azahar or LAN)
 
 ```sh
