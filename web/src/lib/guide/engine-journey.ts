@@ -175,7 +175,9 @@ export function createJourneyController(ctx: GuideEngineContext): JourneyControl
       sstate.guidePages = createGuidePages(guide, appState.edition, requested);
       const initialActive = guide.querySelector<HTMLElement>(':scope > .chapter[data-page-active]');
       if (initialActive?.classList.contains('lazy-sec') && initialActive.dataset['chunk']) {
-        void ctx.scroll.hydrateSection(initialActive, { force: true, skipAnchor: true }).catch(() => {});
+        void ctx.scroll
+          .hydrateSection(initialActive, { force: true, skipAnchor: true, viewport: requested === 'boss-shauntal' })
+          .catch(() => {});
       }
     }
 

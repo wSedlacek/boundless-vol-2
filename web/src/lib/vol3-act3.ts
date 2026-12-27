@@ -1,4 +1,5 @@
-import { BASE, esc } from './assets';
+import { esc } from './assets';
+import { ensureIdMapLoaded, fetchBlockPack, fetchSectionChunk } from './data';
 import { guideSections, gymBadges } from '../generated/meta.json';
 import rawAct3Bosses from './vol3-act3-bosses.json';
 import type { Vol3BossMon, Vol3EncounterEntry } from './vol3-walkthrough';
@@ -1657,26 +1658,7 @@ export const VOL3_ACT3_CHAPTERS: ReadonlyArray<Vol3Act3ChapterSpec> = [
   },
 ];
 
-interface CompiledChunkPayload {
-  readonly blocks?: ReadonlyArray<string>;
-  readonly packs?: ReadonlyArray<{ readonly url: string }>;
-}
-
-const ACT3_ZONE_SOURCES: Readonly<Record<string, ReadonlyArray<string>>> = {
-  'v3-a3-1': ['ch-1', 'ch-3', 'ch-10'],
-  'v3-a3-2': ['ch-11', 'ch-12'],
-  'v3-a3-3': ['ch-11', 'ch-12'],
-  'v3-a3-4': ['ch-11', 'ch-13'],
-  'v3-a3-5': ['ch-11', 'ch-12'],
-  'v3-a3-6': ['ch-12'],
-  'v3-a3-7': ['ch-12'],
-  'v3-a3-8': ['ch-12'],
-  'v3-a3-9': ['ch-12', 'ch-13'],
-  'v3-a3-10': [],
-};
-
 const SOURCE_CHUNK_URLS = new Map<string, string>(guideSections.map((sec) => [sec.id, sec.chunkUrl]));
-const sourceZoneSpreadCache = new Map<string, Promise<Record<string, string>>>();
 const act3ZoneChunkCache = new Map<string, Promise<Record<string, string>>>();
 
 const ACT3_ALLOWED_GIFT_IDS = new Set([
@@ -1858,48 +1840,16 @@ function extractZoneSpreadsFromBlock(html: string, target: Record<string, string
   }
 }
 
-function loadSourceSectionZones(sourceId: string): Promise<Record<string, string>> {
-  const existing = sourceZoneSpreadCache.get(sourceId);
-  if (existing) {
-    return existing;
+async function loadZoneBlock(location: string) {
+  const [section, slot] = location.split(':');
+  const url = section && SOURCE_CHUNK_URLS.get(section);
+  if (!url) {
+    return undefined;
   }
-  const chunkUrl = SOURCE_CHUNK_URLS.get(sourceId);
-  if (!chunkUrl) {
-    return Promise.resolve({});
-  }
-  const req = fetch(`${BASE}${chunkUrl}`)
-    .then(async (res) => {
-      if (!res.ok) {
-        sourceZoneSpreadCache.delete(sourceId);
-        return {};
-      }
-      const payload = (await res.json()) as CompiledChunkPayload;
-      const blocks: string[] = [...(payload.blocks ?? [])];
-      const packUrls = (payload.packs ?? []).map((pack) => pack.url);
-      if (packUrls.length > 0) {
-        const packBlocks = await Promise.all(
-          packUrls.map((url) =>
-            fetch(`${BASE}${url}`)
-              .then((packRes) => (packRes.ok ? (packRes.json() as Promise<ReadonlyArray<string>>) : []))
-              .catch(() => []),
-          ),
-        );
-        for (const group of packBlocks) {
-          blocks.push(...group);
-        }
-      }
-      const spreads: Record<string, string> = {};
-      for (const html of blocks) {
-        extractZoneSpreadsFromBlock(html, spreads);
-      }
-      return spreads;
-    })
-    .catch(() => {
-      sourceZoneSpreadCache.delete(sourceId);
-      return {};
-    });
-  sourceZoneSpreadCache.set(sourceId, req);
-  return req;
+  const index = Number(slot);
+  const { blocks, packs } = await fetchSectionChunk(url);
+  const pack = packs?.find(({ start, count }) => index >= start && index < start + count);
+  return pack ? (await fetchBlockPack(pack.url))[index - pack.start] : blocks[index];
 }
 
 export function loadAct3ZoneChunk(chapterId: string): Promise<Record<string, string>> {
@@ -1907,17 +1857,30 @@ export function loadAct3ZoneChunk(chapterId: string): Promise<Record<string, str
   if (existing) {
     return existing;
   }
-  const sources = ACT3_ZONE_SOURCES[chapterId] ?? [];
-  const req = Promise.all(sources.map((srcId) => loadSourceSectionZones(srcId))).then((groups) => {
-    const merged: Record<string, string> = {};
-    for (const group of groups) {
-      Object.assign(merged, group);
-    }
-    if (sources.length > 0 && Object.keys(merged).length === 0) {
+  const zones = VOL3_ACT3_CHAPTER_BY_ID.get(chapterId)?.items.filter((item) => item.kind === 'zone') ?? [];
+  if (!zones.length) {
+    return Promise.resolve({});
+  }
+  const req = ensureIdMapLoaded()
+    .then(async (index) => {
+      // A route and its gym can share a block. Parse it once, without walking unrelated chapters.
+      const locations = new Set(zones.map((zone) => index[zone.zoneId]));
+      const blocks = await Promise.all([...locations].map((loc) => loc && loadZoneBlock(loc).catch(() => undefined)));
+      const spreads: Record<string, string> = {};
+      for (const block of blocks) {
+        if (block) {
+          extractZoneSpreadsFromBlock(block, spreads);
+        }
+      }
+      if (zones.some((zone) => !spreads[zone.zoneId])) {
+        act3ZoneChunkCache.delete(chapterId);
+      }
+      return spreads;
+    })
+    .catch(() => {
       act3ZoneChunkCache.delete(chapterId);
-    }
-    return merged;
-  });
+      return {};
+    });
   act3ZoneChunkCache.set(chapterId, req);
   return req;
 }

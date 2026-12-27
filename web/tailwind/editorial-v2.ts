@@ -460,12 +460,14 @@ export default [
     'grid grid-cols-6 bg-[var(--border)] gap-px border border-border [font-family:var(--font-mono)] self-start w-full',
   ],
   ['.v2-st', 'bg-background py-0.5 px-px text-center leading-[1.1]'],
+  ['.v2-stat-pair', 'whitespace-pre text-[9.5px] font-bold text-foreground tabular-nums'],
+  ['.v2-stat-pair::first-line', 'text-[9px] text-muted-foreground'],
   ['.v2-st span', 'block text-[9px] font-bold text-muted-foreground'],
   ['.v2-st strong', 'text-[9.5px] font-bold text-foreground tabular-nums'],
   ['.v2-st.up', '[background:color-mix(in_oklch,_var(--destructive)_16%,_var(--background))]'],
-  ['.v2-st.up span, .v2-st.up strong', 'text-destructive'],
+  ['.v2-stat-pair.up, .v2-stat-pair.up::first-line', 'text-destructive'],
   ['.v2-st.dn', '[background:color-mix(in_oklch,_var(--accent)_14%,_var(--background))]'],
-  ['.v2-st.dn span, .v2-st.dn strong', '[color:var(--info-fg)]'],
+  ['.v2-stat-pair.dn, .v2-stat-pair.dn::first-line', '[color:var(--info-fg)]'],
 
   ['.v2-mc-weak', 'flex items-center gap-1.5 pt-0.5 min-w-0 flex-wrap'],
   [
@@ -1324,24 +1326,16 @@ export default [
 
   ['.v2-rf-bot', 'grid grid-cols-1 bg-[var(--border)] gap-px'],
   ['.v2-rf-bot.is-stacked, .v2-rf-bot.is-single', 'grid-cols-1!'],
-  // A single column must stay `auto`. A count of 1 still starts multi-column layout, and with
-  // container-query cards inside, WebKit takes hundreds of milliseconds to lay out one route.
+  // Balancing CSS columns repeatedly lays out each trainer's container queries in WebKit.
   [
-    '.v2-rf-bot.is-stacked .v2-tr-rows, .v2-rf-bot.is-single .v2-tr-rows',
-    'block! [column-count:auto]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background!',
+    '.v2-rf-bot.is-stacked .v2-tr-rows, .v2-rf-bot.is-single .v2-tr-rows, .gym-lead-card > .rs-tr-grid, .rs-tr-wrap > .rs-tr-grid',
+    'flex! flex-col! gap-3! [padding:12px]! bg-background! m-0! lg:grid! lg:grid-cols-2! lg:items-start!',
   ],
-  [
-    '.v2-rf-bot.is-stacked .v2-tr-rows:not(:has(> .rt-card:nth-child(2))), .v2-rf-bot.is-single .v2-tr-rows:not(:has(> .rt-card:nth-child(2)))',
-    'lg:[column-count:auto]!',
-  ],
+  ['.v2-tr-rows > .rt-card:only-child, .rs-tr-grid > .rt-card:only-child', 'lg:col-span-full!'],
   ['.v2-rf-bot:not(.is-stacked):not(.is-single) .v2-tr-rows', 'flex! flex-col! gap-3! p-3! bg-background!'],
   [
     '.v2-rf-bot .v2-tr-rows > .rt-card',
     'flex! flex-col! w-full! m-0! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
-  ],
-  [
-    '.v2-rf-bot.is-stacked .v2-tr-rows > .rt-card, .v2-rf-bot.is-single .v2-tr-rows > .rt-card',
-    'flex! flex-col! w-full! [margin:12px_0_0]! first:mt-0! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
   ],
   [
     '@container (min-width: 760px)',
@@ -2000,15 +1994,6 @@ export default [
     'm-0! rounded-none! border-0! border-b! border-border! bg-card/60! py-2! px-3.5! text-[11.5px]! text-muted-foreground!',
   ],
   [
-    '.gym-lead-card > .rs-tr-grid',
-    'block! [column-count:auto]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
-  ],
-  ['.gym-lead-card > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))', 'lg:[column-count:auto]!'],
-  [
-    '.gym-lead-card > .rs-tr-grid > .rt-card',
-    'flex! flex-col! w-full! [margin:12px_0_0]! first:mt-0! [break-inside:avoid]! [-webkit-column-break-inside:avoid]! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! bg-card! overflow-hidden!',
-  ],
-  [
     '.rs-tr-wrap:not(.v2-bot-col)',
     'border! border-border! rounded-[8px]! overflow-hidden! bg-background! p-0! shadow-none!',
   ],
@@ -2017,16 +2002,7 @@ export default [
     'm-0! py-2.5! px-3.5! bg-card! border-t! border-b! border-border! [font-family:var(--font-mono)]! text-[10px]! font-bold! tracking-[0.12em]! uppercase! text-foreground! flex! items-center! gap-2!',
   ],
   ['.rs-tr-wrap:not(.v2-bot-col) > .rs-tr-hdr', 'border-t-0!'],
-  [
-    '.rs-tr-wrap > .rs-tr-grid',
-    'block! [column-count:auto]! lg:[column-count:2]! [column-gap:12px]! [orphans:1]! [widows:1]! [padding:12px]! bg-background! m-0!',
-  ],
-  ['.rs-tr-wrap > .rs-tr-grid:not(:has(> .rt-card:nth-child(2)))', 'lg:[column-count:auto]!'],
-  ['.wm-reuse .rs-tr-wrap > .rs-tr-grid', '[column-count:auto]! lg:[column-count:auto]! [padding:0]!'],
-  [
-    '.rs-tr-wrap > .rs-tr-grid > .rt-card',
-    'flex! flex-col! w-full! [margin:12px_0_0]! first:mt-0! [break-inside:avoid]! [-webkit-column-break-inside:avoid]!',
-  ],
+  ['.wm-reuse .rs-tr-wrap > .rs-tr-grid', 'flex! lg:flex! [padding:0]!'],
   [
     '.rt-card, .rt-card.v2-tr-entry',
     'bg-card! border! [border-color:color-mix(in_oklch,_var(--border)_78%,_var(--foreground)_22%)]! rounded-[8px]! p-0! shadow-none! overflow-hidden flex! flex-col! gap-0!',

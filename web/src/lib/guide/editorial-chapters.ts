@@ -686,7 +686,8 @@ export function syncChapterTransitRailsV2(root: ParentNode = document): void {
       let total = 0;
       let hasLiveCounts = false;
       if (targetEl) {
-        const counts = countTrackerCompletion(targetEl);
+        const battleKey = targetEl.dataset['battleKey'];
+        const counts = countTrackerCompletion(targetEl, battleKey ? { additionalKeys: [battleKey] } : undefined);
         done = counts.done;
         total = counts.total;
         hasLiveCounts = true;

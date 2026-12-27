@@ -2,6 +2,7 @@ import { upgradeEncounterMoves } from './engine-encounter-moves';
 import { flushSync } from 'svelte';
 import { actOneTargetForAnchor } from '../act-one-index';
 import { actThreeTargetForAnchor, resolveActThreeZoneAnchor } from '../act-three-index';
+import { showNearby } from './nearby';
 import { revealTrainer } from './filters';
 import { Effect } from 'effect';
 import { anchorScrollBehavior, scrollBehavior } from '../guide-motion';
@@ -155,7 +156,11 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       !state.isBootHydrating &&
       !state.activeAnchor?.painting
     ) {
-      return state.scrollDir > 0 && state.isFastScrolling;
+      // Reversing direction requeues every slot. Avoid building Victory Road behind the League.
+      return (
+        state.scrollDir >= 0 &&
+        (state.isFastScrolling || document.getElementById('view-guide')?.dataset['milestone'] === 'boss-shauntal')
+      );
     }
     return state.scrollDir >= 0 || state.isFastScrolling;
   }
@@ -1087,7 +1092,11 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       if (sec && sec.classList.contains('lazy-sec')) {
         // A deep link mounts its own block below. Avoid rendering the opening
         // of a hidden chapter and fetching its neighbors on the way there.
-        await hydrateSection(sec, { skipAnchor: true, force: true, viewport: vbStr !== null && isHiddenChapter(sec) });
+        await hydrateSection(sec, {
+          skipAnchor: true,
+          force: true,
+          viewport: vbStr !== null && (isHiddenChapter(sec) || id === 'boss-shauntal'),
+        });
       }
       if (sec && vbStr !== null) {
         const vb = sec.querySelector<HTMLElement>(`.vblock[data-vb="${vbStr}"]`);
@@ -1139,6 +1148,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
     }
     const floor = /^(vol3-(?:route|bt)-.+|v3-lm-.+)-floor-([a-z0-9_]+)$/i.exec(id);
     let el = document.getElementById(floor?.[1] ?? id);
+    if (el) {
+      showNearby(el);
+    }
     if (el && floor) {
       el.querySelector<HTMLButtonElement>(`[data-layer="${floor[2]}"]`)?.click();
     }
@@ -1202,10 +1214,11 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
   ) {
     const attempted = new Set<HTMLElement>();
     const decoded = new WeakSet<HTMLImageElement>();
-    const root = document.querySelector('#view-guide');
+    const root = document.getElementById('view-guide');
     if (!root) {
       return null;
     }
+    const above = state.isBootHydrating && root.dataset['milestone'] === 'boss-shauntal' ? 0 : READING_MARGIN;
     while (current()) {
       const y = resolveY();
       if (y === null || y === undefined) {
@@ -1235,7 +1248,7 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
             continue;
           }
           const box = block.getBoundingClientRect();
-          if (box.height && box.bottom > top - READING_MARGIN && box.top < bottom) {
+          if (box.height && box.bottom > top - above && box.top < bottom) {
             pending.push(block);
           }
         }
@@ -1388,6 +1401,9 @@ export function createScrollController(ctx: GuideEngineContext): ScrollControlle
       return false;
     }
     if (next === state.guidePages.index) {
+      if (target?.closest('.vblock[data-vb-mounted]')) {
+        return false;
+      }
       ensureActiveGuidePageHydrated(document.querySelector<HTMLElement>('#view-guide > .chapter[data-page-active]'));
       return false;
     }

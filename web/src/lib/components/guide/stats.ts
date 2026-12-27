@@ -11,7 +11,7 @@ function battleStatCells(stats: readonly number[], up = -1, down = -1, computed 
     const highlight = primary ? 'border-t-primary/70' : 'border-t-transparent';
     const shade = primary && !nature ? 'bg-surface-elevated/60' : '';
     const suffix = !computed ? ' (base stat)' : primary ? ' (primary stat)' : '';
-    return `<div class="v2-st border-t-2 ${nature} ${highlight} ${shade}" title="${label} ${value}${suffix}"><span>${label}</span><strong>${value > 0 ? value : '–'}</strong></div>`;
+    return `<div class="v2-st v2-stat-pair border-t-2 ${nature} ${highlight} ${shade}" title="${label} ${value}${suffix}">${label}\n${value > 0 ? value : '–'}</div>`;
   }).join('');
 }
 
