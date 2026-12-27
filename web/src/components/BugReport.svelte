@@ -116,7 +116,9 @@
         />
       </label>
       <details class="text-xs leading-relaxed [overflow-wrap:anywhere]">
-        <summary class="cursor-pointer font-semibold text-primary">{t('bug.where')}</summary>
+        <summary class="cursor-pointer font-semibold text-foreground underline underline-offset-2">
+          {t('bug.where')}
+        </summary>
         <div class="mt-2 grid gap-2">
           <p>{t('bug.location')}</p>
           <code>3ds/pokebw-3ds/boundless-b2/telemetry.otel.bin</code>
