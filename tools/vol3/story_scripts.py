@@ -251,6 +251,11 @@ OBJ_CELEBI = 10894  # Custom overworld Celebi sprite (a/0/4/8[1641])
 OBJ_ROSA_COMPANION = 10895 # Unremapped Rosa companion sprite (a/0/4/8[3999])
 
 # Script / Text / Entity File IDs
+BW1_BEDROOM_ENT = 391
+BW1_BEDROOM_SCR = 782
+BW1_BEDROOM_INIT = 783
+BW1_BEDROOM_TXT = 430
+BW1_CELEBI_PENDING = 0x41F1
 BW1_ACCUMULA_SCR = 794
 BW1_ACCUMULA_INIT_SCR = 795
 BW1_ACCUMULA_TXT = 436
@@ -363,6 +368,7 @@ OP_LIST_MENU_ADD = 0x00AF
 OP_LIST_MENU_SHOW = 0x00B0
 OP_LIST_MENU_TOP_RIGHT = 0x00B2
 OP_POKEMON_PARTY_ADD = 0x010C
+OP_POKEMON_BOX_ADD = 0x0122
 
 # Special FieldActor script UIDs (`pokebw2` `actor.c`)
 ACTOR_UID_PLAYER = 0x00FF
@@ -947,6 +953,73 @@ def _append_script_entry(script_blob: bytes, build_body) -> tuple[bytes, int, in
     return bytes(buf), n + 1, routine_off
 
 
+CELEBI_GIFT_MESSAGES = (
+    "Celebi joined your party!",
+    "Celebi was sent to your PC!",
+    "Your party and PC are full.\nMake room, then visit the shrine\nin Ilex Forest for Celebi.",
+)
+
+
+def _give_celebi(sb, messages: list[int], already_claimed: str) -> None:
+    from tools.vol3 import placements
+
+    party, pc, full = messages
+    gift = placements.load()['ending_gift']
+    flag = int(gift['flag'], 16)
+    sid = placements.species(gift['species'])
+    sb.flag_get(flag)
+    sb.work_cmp_const(0x8010, 0)
+    sb.jump_if(CMP_NE, already_claimed)
+    sb.pokemon_party_add(sid, gift['level'])
+    sb.work_cmp_const(0x8010, 0)
+    sb.jump_if(CMP_NE, "celebi_party")
+    sb.emit(struct.pack("<5H", OP_POKEMON_BOX_ADD, 0x8010, sid, 0, gift['level']))
+    sb.work_cmp_const(0x8010, 0)
+    sb.jump_if(CMP_NE, "celebi_pc")
+    sb.system_msg(full)
+    sb.jump("celebi_close")
+    for label, msg in (("celebi_party", party), ("celebi_pc", pc)):
+        sb.label(label)
+        sb.flag_set(flag)
+        sb.pokemon_cry(sid, wait=True)
+        sb.system_msg(msg)
+        sb.jump("celebi_close")
+    sb.label("celebi_close")
+    sb.last_key_wait()
+    sb.system_msg_close()
+
+
+def _install_celebi_continue(scripts, texts, entities):
+    from tools.vol3.story_johto_siege import append_script_entry
+
+    init = scripts[BW1_BEDROOM_INIT]
+    if init != bytes.fromhex("01000200000000008140000005000000"):
+        raise ValueError("Unexpected Nuvema bedroom scene table")
+    texts[BW1_BEDROOM_TXT], messages = _append_texts(texts[BW1_BEDROOM_TXT], CELEBI_GIFT_MESSAGES)
+
+    def on_continue(sb):
+        sb.work_set_const(BW1_CELEBI_PENDING, 0)
+        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_TRUE_ENDING)
+        sb.jump_if(CMP_NE, "done")
+        sb.actors_pause()
+        _give_celebi(sb, messages, "resume")
+        sb.label("resume")
+        sb.finish_all()
+        sb.actors_unpause()
+        sb.label("done")
+        sb.halt()
+
+    scripts[BW1_BEDROOM_SCR], entry, _ = append_script_entry(scripts[BW1_BEDROOM_SCR], on_continue)
+    scripts[BW1_BEDROOM_INIT] = init[:-2] + struct.pack("<4H", BW1_CELEBI_PENDING, 1, entry, 0)
+    if entities is not None:
+        # FieldScript_CheckSceneChangeEvent reads the copy embedded in the entity table.
+        room = entities[BW1_BEDROOM_ENT]
+        offset = 4 + struct.unpack_from("<I", room)[0]
+        if room[offset:] != init:
+            raise ValueError("Nuvema bedroom entity and scene table disagree")
+        entities[BW1_BEDROOM_ENT] = room[:offset] + scripts[BW1_BEDROOM_INIT]
+
+
 def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[bytes, bytes, dict]:
     """Patch BW1 Accumula Town (`scr=794`, `txt=436`) for both Act I and Return #2.
 
@@ -1116,6 +1189,7 @@ def patch_accumula_ideology_choice(scr_794: bytes, txt_436: bytes) -> tuple[byte
         # record negation in VOL3_WORK_IDEOLOGY_CHOICE (0x51F1) + ACTION_RETURN2_TRUE_ENDING.
         # final_save performs the single native fade-out to black -> silent save -> Title Screen (zero flash).
         sb_r2.work_set_const(VOL3_WORK_IDEOLOGY_CHOICE, IDEOLOGY_NEGATED)
+        sb_r2.work_set_const(BW1_CELEBI_PENDING, 1)
         sb_r2.work_set_const(VOL3_WORK_STORY_ACTION, ACTION_RETURN2_TRUE_ENDING)
         sb_r2.label("r2_exit")
         sb_r2.finish_all()
@@ -1868,6 +1942,7 @@ def patch_ilex_forest_shrine(
             ILEX_COLRESS_KANTO_TALK_TEXT,
             ILEX_SHRINE_RETURN2_COLRESS_ASK_TEXT,
             ILEX_SHRINE_RETURN2_N_ANSWER_TEXT,
+            *CELEBI_GIFT_MESSAGES,
         ),
     )
     (
@@ -1901,6 +1976,7 @@ def patch_ilex_forest_shrine(
         msg_colress_kanto,
         msg_r2_colress_ask,
         msg_r2_n_answer,
+        *gift_messages,
     ) = appended_msgs
 
     # 4b. Hook zone-change init `scr=28` (@0x0248: `2300 7d3f 2300 8d31`) to show
@@ -1987,7 +2063,12 @@ def patch_ilex_forest_shrine(
         sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_ACT3_RETURN1_CLEARED)
         sb.jump_if(CMP_EQ, "stage_r2")
 
-        # Stage >= 6: True Ending calm reflection (pure narration)
+        # Recover a deferred gift or an older save that already cleared the ending.
+        sb.work_cmp_const(VOL3_WORK_CAMPAIGN_STAGE, STAGE_TRUE_ENDING)
+        sb.jump_if(CMP_LT, "shrine_reflection")
+        _give_celebi(sb, gift_messages, "shrine_reflection")
+        sb.jump("shrine_end")
+        sb.label("shrine_reflection")
         sb.system_msg(msg_true_ending)
         sb.last_key_wait()
         sb.system_msg_close()
@@ -4086,6 +4167,7 @@ def apply_vol3_story_scripts(
         bw1_scripts[BW1_ACCUMULA_SCR],
         bw1_texts[BW1_ACCUMULA_TXT],
     )
+    _install_celebi_continue(bw1_scripts, bw1_texts, bw1_entities)
     accumula_init = None
     r2_pos_scr = accumula.get("return2_pos_script")
     if BW1_ACCUMULA_INIT_SCR < len(bw1_scripts) and bw1_scripts[BW1_ACCUMULA_INIT_SCR]:
@@ -4271,6 +4353,7 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
     bw1_scripts = list(ndspy.narc.NARC(b1.getFileByName("a/0/5/7")).files)
     bw1_texts = list(ndspy.narc.NARC(b1.getFileByName("a/0/0/3")).files)
 
+    bw1_entities = list(ndspy.narc.NARC(b1.getFileByName("a/1/2/5")).files)
     orig_accumula_txt = decode_gen5_text(bw1_texts[BW1_ACCUMULA_TXT])
     orig_ilex_txt = decode_gen5_text(vol2_texts[ILEX_FOREST_TXT])
     orig_entries = {
@@ -4291,7 +4374,9 @@ def verify_dry_run(vol2_rom_path: Path, bw1_rom_path: Path) -> dict:
     }
     orig_bell_warps = parse_entity_table(vol2_entities[BELL_TOWER_SUMMIT_ENT])["warps"]
 
-    report = apply_vol3_story_scripts(vol2_scripts, vol2_texts, vol2_entities, bw1_scripts, bw1_texts)
+    report = apply_vol3_story_scripts(vol2_scripts, vol2_texts, vol2_entities, bw1_scripts, bw1_texts, bw1_entities)
+    from tools.vol3.placements import check_celebi_continue
+    check_celebi_continue(bw1_scripts, vol2_scripts, bw1_entities)
 
     # 1. Verify all script entry pointer tables stay intact (accounting for appended entries).
     assert len(script_entries(bw1_scripts[BW1_ACCUMULA_SCR])) == len(orig_entries["bw1_accumula"]) + 1

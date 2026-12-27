@@ -131,7 +131,11 @@ def authored_data():
 
 def validate():
     errors, _ = validate_vol2.validate_all(load_json=act_two_data(), preparation=False)
-    found = [f'Act II {e}' for e in errors if not tag(e).startswith(CONVERTED)]
+    from tools.vol3.export_vol3_guide_data import _sync_act3_parties_from_rom
+
+    found = trilogy.validate_all()
+    _sync_act3_parties_from_rom(check=True)
+    found += [f'Act II {e}' for e in errors if not tag(e).startswith(CONVERTED)]
     hosted = authored_data()
     errors, _ = validate_vol2.validate_all(load_json=hosted, preparation=False)
     for error in errors:

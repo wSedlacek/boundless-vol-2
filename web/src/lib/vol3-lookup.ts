@@ -1,3 +1,4 @@
+import placements from './vol3-placements.json';
 import { firstJourneyEncounter, isVol3SuppressedStatic } from './legendary-encounters';
 import { aspertia } from './guide/aspertia';
 import {
@@ -52,7 +53,11 @@ export function keepBaseLocation(raw: string): boolean {
   const match = / — (Dark Grass|Grass|Shimmer|Surf|Ripple Surf|Super Rod|Ripple Rod) [0-9]+%.*#enc-card-(\d+)$/.exec(
     raw,
   );
-  return !match || !trilogyMethods.get(Number(match[2]))?.[match[1] ?? ''];
+  if (!match) {
+    return true;
+  }
+  const id = Number(match[2]);
+  return !placements.excludedTables.includes(id) && !trilogyMethods.get(id)?.[match[1] ?? ''];
 }
 
 interface Vol3WildOccurrence {

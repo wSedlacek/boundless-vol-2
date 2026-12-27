@@ -242,9 +242,9 @@ int main(int argc, char **argv) {
     assert(vol3_static_is_flag_suppressed(0x6B09u, true));  /* Articuno permanently suppressed in Act I */
     assert(vol3_static_is_flag_suppressed(0x6B08u, true));  /* Tapu Lele permanently suppressed in Act I */
     assert(vol3_static_is_flag_suppressed(0x6B18u, true));  /* Diancie hidden in Act I */
-    assert(vol3_static_is_flag_suppressed(0x3109u, false)); /* Kanto Articuno reserved for Kanto postgame */
-    assert(vol3_static_is_flag_suppressed(0x3174u, false)); /* Kanto Mewtwo reserved for Kanto postgame */
-    assert(vol3_static_is_flag_suppressed(0x3150u, false)); /* Pinwheel Celebi suppressed (Ilex Shrine only) */
+    assert(vol3_static_is_flag_suppressed(0x3109u, false)); /* Original Articuno actor */
+    assert(vol3_static_is_flag_suppressed(0x3174u, false)); /* Original Mewtwo actor */
+    assert(vol3_static_is_flag_suppressed(0x3150u, false)); /* Pinwheel Celebi suppressed (Continue gift) */
     assert(vol3_static_is_flag_suppressed(0x3FEFu, false)); /* Johto Paradox Iron Boulder suppressed */
     assert(vol3_static_is_flag_suppressed(0x316Au, false)); /* Champion Leon permanently removed */
     assert(vol3_static_is_flag_suppressed(0x3E60u, false)); /* Champion Diantha permanently removed */
@@ -264,14 +264,19 @@ int main(int argc, char **argv) {
     assert(vol3_static_is_flag_suppressed(0x6B0Cu, true));  /* Despawns in BW1 */
     assert(vol3_static_is_flag_suppressed(0x30DBu, false)); /* Suppresses BW2 Pledge Grove Keldeo duplicate! */
 
-    /* Postgame unlocks Johto Legends cleanly while keeping out-of-lore cameos & Kanto-reserved statics hidden. */
+    assert(vol3_static_is_flag_suppressed(0x3E80u, false));
+    assert(vol3_static_is_flag_suppressed(0x3EFEu, false));
+    assert(vol3_static_is_flag_suppressed(0x3EFFu, false));
     vol3_save_set_campaign_stage(VOL3_STAGE_TRUE_ENDING);
+    assert(!vol3_static_is_flag_suppressed(0x3E80u, false));
+    assert(!vol3_static_is_flag_suppressed(0x3EFEu, false));
+    assert(vol3_static_is_flag_suppressed(0x3EFFu, false));
     assert(vol3_static_is_flag_suppressed(0x316Au, false));  /* Leon permanently removed in Vol. III */
     assert(vol3_static_is_flag_suppressed(0x3E60u, false));  /* Diantha permanently removed in Vol. III */
     assert(vol3_static_is_flag_suppressed(0x3FC1u, false));  /* Team Flare permanently removed in Vol. III */
     assert(!vol3_static_is_flag_suppressed(0x3FD2u, false)); /* Raikou unlocked in Postgame */
     assert(!vol3_static_is_flag_suppressed(0x3FD9u, false)); /* Ho-Oh unlocked in Postgame */
-    assert(vol3_static_is_flag_suppressed(0x3109u, false));  /* Articuno stays reserved for Kanto! */
+    assert(vol3_static_is_flag_suppressed(0x3109u, false));  /* Original Articuno flag stays hidden */
     vol3_save_set_campaign_stage(VOL3_STAGE_ACT1);
 
     /* Ending save keeps the outgoing era until Continue & header flags */
@@ -1925,6 +1930,30 @@ int main(void) {
         self.assertTrue(any("pre-battle answer Munna" in e for e in errors))
         self.assertTrue(any("reused" in e and "Mareep" in e for e in errors))
         self.assertTrue(any("Act II trainer 764" in e for e in errors))
+
+    def test_vol3_acquisition_requires_a_source_and_respects_reservations(self):
+        from tools.vol3 import placements, wild_laws
+        from tools.vol3.build_dex_manifest import load
+
+        self.assertNotIn(133, placements.reachable({134}))
+        self.assertIn(134, placements.reachable({133}))
+        plan = placements.load()
+        statics = load('vol3/statics.json')
+        manifest = load('vol3/trilogy_dex_manifest.json')
+        overlays = {r['bw2_encounter_id']: r for r in load('vol3/bw2_trilogy_overlay.json')['routes']}
+        overlays.update({r['enc_id']: r for r in load('vol3/johto_trilogy_overlay.json')['routes']})
+        routes = load('vol3/bw1_encounters.json')['routes']
+        wild = {wild_laws.facts({'name': name, 'form': form})['i']
+                for _, _, name, form in wild_laws.trilogy_slots(routes, overlays)}
+        self.assertEqual(placements.audit(plan, manifest, statics, wild), [])
+        wild.remove(placements.species('Luvdisc'))
+        wild.add(placements.species('Palkia'))
+        first, second = [site['captures'] for site in plan['postgame'][:2]]
+        second[next(iter(second))] = next(iter(first.values()))
+        errors = placements.audit(plan, manifest, statics, wild)
+        self.assertIn('Palkia: reserved but available', errors)
+        self.assertIn('Luvdisc: no acquisition path', errors)
+        self.assertIn('Duplicate or out-of-range postgame capture flag', errors)
 
     def test_vol3_redux_balance_specs(self):
         from tools.vol3 import validate_vol3_trilogy

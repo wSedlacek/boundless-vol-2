@@ -26,6 +26,9 @@ import {
 } from '../src/lib/guide/campaign-progress';
 import { ACT_ONE_KEYS, ACT_ONE_BADGES, FIRST_JOURNEY } from '../src/lib/act-one-index';
 import {
+  endingGift,
+  postgameSites,
+  sinnohReserved,
   isVol3SuppressedDexId,
   isVol3SuppressedStatic,
   resetEditionRefSection,
@@ -124,6 +127,7 @@ test('the eager Act 1 index matches the full data (run bun run build:act-one)', 
 describe('Vol. 3 Trilogy guide lookup', () => {
   test('keeps first journey and suppressed Vol. II statics out of Vol. III encounter lists', () => {
     expect(FIRST_JOURNEY.size).toBe(8);
+    expect(retainsEncounter('Surf', 105)).toBe(false);
     expect(keepBaseLocation('Dragonspiral Tower||||#static-644-0')).toBe(true);
     expect(keepBaseLocation('Whirl Islands||||#leg-249-0')).toBe(true);
     expect(keepBaseLocation('Lake of Rage||||#static-130-0')).toBe(true);
@@ -157,19 +161,21 @@ describe('Vol. 3 Trilogy guide lookup', () => {
       expect(isVol3SuppressedDexId(id)).toBe(true);
     }
     // Active Vol. III statics are never marked suppressed
-    for (const id of [101, 130, 131, 185, 243, 244, 245, 249, 250, 377, 485, 488, 493, 644, 646, 1078, 1084]) {
+    for (const id of [101, 130, 131, 185, 243, 244, 245, 249, 250, 377, 644, 646]) {
       expect(isVol3SuppressedDexId(id)).toBe(false);
     }
     expect(VOL3_SUPPRESSED_STATIC_KEYS.has('150-0')).toBe(true);
     expect(VOL3_SUPPRESSED_STATIC_KEYS.has('644-0')).toBe(false);
-    expect(VOL3_POSTGAME_JOHTO_STATIC_KEYS).toEqual(new Set(['243-0', '244-0', '245-0', '249-0', '250-0', '493-0']));
+    expect(VOL3_POSTGAME_JOHTO_STATIC_KEYS).toEqual(new Set(['243-0', '244-0', '245-0', '249-0', '250-0']));
     expect(VOL3_ACT3_STATIC_LEVELS).toEqual({ '185-0': 34, '131-0': 44, '101-0': 48, '130-0': 52 });
     const src = readFileSync(resolve(import.meta.dirname, '../src/lib/legendary-encounters.ts'), 'utf8');
-    expect(src).toContain('Ilex Forest Shrine');
+    expect(postgameSites.has(251)).toBe(false);
+    expect(endingGift).toEqual({ id: 251, level: 70 });
+    expect(isVol3SuppressedDexId(251)).toBe(true);
     expect(src).toContain('Post Game · Two Years Earlier');
     expect(src).toContain('Post Game · Johto');
     expect(src).toContain('Post Game · Unova');
-    expect(src).toContain('Post Game · Mt. Silver');
+    expect(postgameSites.get(1084)?.location).toContain('Mt. Silver');
     expect(src).not.toContain('Search Wellspring Cave for Mewtwo');
     const pagesSrc = readFileSync(resolve(import.meta.dirname, '../src/lib/guide-pages.ts'), 'utf8');
     expect(pagesSrc).toContain("edition === 'vol3' && section.id === 'ch-9'");
@@ -230,8 +236,15 @@ describe('Vol. 3 Trilogy guide lookup', () => {
     expect(reunionTraining(936, 757, 'challenge')).toBeUndefined();
   });
 
-  test('reports 1025/1025 trilogy completion', () => {
-    expect(VOL3_SUMMARY.trilogyObtainable).toBe(1025);
+  test('keeps future Sinnoh encounters out of the active trilogy total', () => {
+    expect(sinnohReserved.size).toBe(18);
+    for (const id of sinnohReserved) {
+      expect(postgameSites.has(id)).toBe(false);
+      expect(isVol3SuppressedDexId(id)).toBe(true);
+    }
+    expect(sinnohReserved.has(484)).toBe(true);
+    expect(postgameSites.get(150)?.location).toBe('Wellspring Cave B1F');
+    expect(VOL3_SUMMARY.trilogyObtainable).toBe(1025 - sinnohReserved.size);
     expect(VOL3_SUMMARY.trilogyTotal).toBe(1025);
   });
 
@@ -1515,7 +1528,7 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
     expect(children[0]).toBe(header);
   });
 
-  test('updateLegendaryReferences skips ch-10 .lead-prose and keeps Dragonspiral Reshiram/Zekrom version-exclusive', () => {
+  test('updateLegendaryReferences skips ch-10 .lead-prose and removes the retired Dragonspiral Reshiram encounter', () => {
     const vol2Lead =
       'Entering the Hall of Fame opens eastern Unova, Ultra Space, the Distortion World, League Round 2 rematches, and the ferry to Johto.';
     const leadP = {
@@ -1566,8 +1579,7 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
 
     updateLegendaryReferences(fakeFrag);
     expect(leadP.textContent).toBe(vol2Lead);
-    expect(removedReshiram).toBe(false);
-    expect(akLink.textContent).toBe('Reshiram / Zekrom (Lv 66)');
+    expect(removedReshiram).toBe(true);
   });
 
   test('staticsByNode tracks explicit edition parameter across vol2 -> vol3 -> vol2 switches', () => {
@@ -1588,7 +1600,9 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
       const vol3Names = [...vol3Map.values()].flat().map((s) => s.name);
       const vol2AgainNames = [...vol2Again.values()].flat().map((s) => s.name);
       expect(vol2Names).toContain('Mewtwo');
-      expect(vol3Names).not.toContain('Mewtwo');
+      expect(vol3Names.filter((name) => name === 'Mewtwo')).toHaveLength(1);
+      expect(vol3Names).not.toContain('Palkia');
+      expect(vol2AgainNames).toContain('Palkia');
       expect(vol2AgainNames).toContain('Mewtwo');
       expect(vol2AgainNames.length).toBe(vol2Names.length);
     } finally {

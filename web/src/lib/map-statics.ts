@@ -1,5 +1,6 @@
 import { FIRST_JOURNEY } from './act-one-index';
 import {
+  postgameSites,
   isVol3SuppressedDexId,
   isVol3SuppressedStatic,
   staticAnchorKey,
@@ -126,6 +127,24 @@ export function staticsByNode(nodes: Array<WorldMapNode>, edition?: GuideEdition
   const byNode = new Map<string, Array<MapStatic>>();
 
   for (const p of DEX as Array<any>) {
+    const site = trilogy && postgameSites.get(p.i);
+    if (site && nodes.some((n) => n.region === site.region)) {
+      const node =
+        resolve(site.location) ?? resolve(site.location.replace(/ (?:B?\d+F|roof|shrine|Chamber A|Slopes)$/iu, ''));
+      if (node) {
+        const list = byNode.get(node) ?? [];
+        list.push({
+          i: p.i,
+          d: p.d,
+          name: p.n,
+          sprite: p.s,
+          lv: String(site.level),
+          place: site.location,
+          legendary: true,
+        });
+        byNode.set(node, list);
+      }
+    }
     if (trilogy && (FIRST_JOURNEY.has(p.i) || isVol3SuppressedDexId(p.i))) {
       continue;
     }

@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from tools.vol3 import wild_laws  # noqa: E402
+from tools.vol3 import placements, wild_laws  # noqa: E402
 
 DATA = ROOT / 'data'
 MANIFEST = DATA / 'vol3/trilogy_dex_manifest.json'
@@ -62,16 +62,23 @@ def refresh(manifest):
     inherited = {r['enc_id']: r['methods'] for r in load('vol2/encounters.json')['locations']}
 
     dex = {True: set(), False: set()}
-    for act, _, name, _ in wild_laws.trilogy_slots(act_one.values(), {**act_two, **johto}):
-        dex[act == 'Act I'].add(wild_laws.facts({'name': name})['d'])
+    seeds = set()
+    for act, _, name, form in wild_laws.trilogy_slots(act_one.values(), {**act_two, **johto}):
+        row = wild_laws.facts({'name': name, 'form': form})
+        seeds.add(row['i'])
+        dex[act == 'Act I'].add(row['d'])
+    obtained = placements.available_dex(placements.load(), load('vol3/statics.json'), seeds)
     first, later = dex[True], dex[False]
 
     def early(numbers):
         return sum(n <= GEN5_LAST for n in numbers)
 
     def summary(families, legends):
-        wild = sum(map(len, manifest[families]))
-        return wild, len(manifest[legends]), wild + len(manifest[legends])
+        def count(names):
+            return sum(wild_laws.facts({'name': n})['d'] in obtained for n in names)
+
+        ordinary = [n for family in manifest[families] for n in family]
+        return count(ordinary), count(manifest[legends]), len(ordinary) + len(manifest[legends])
 
     old_wild, old_legends, old_total = summary('non_legendary_families', 'legendary_and_mythical_acts')
     new_wild, new_legends, new_total = summary('gen6_to_9_non_legendary_families', 'gen6_to_9_legendary_shrines')
@@ -87,16 +94,16 @@ def refresh(manifest):
         **manifest,
         'gen1_to_5_summary': {
             'total_species': old_total, 'wild_and_evo_obtainable': old_wild,
-            'legendary_and_mythical_statics': old_legends, 'total_obtainable': old_total,
+            'legendary_and_mythical_statics': old_legends, 'total_obtainable': old_wild + old_legends,
             'bw1_direct_wild_count': early(first), 'bw2_johto_direct_wild_count': early(later),
             'trilogy_union_wild_count': early(first | later),
         },
         'gen6_to_9_summary': {
             'total_species': new_total, 'wild_and_evo_obtainable': new_wild,
-            'legendary_paradox_statics': new_legends, 'total_obtainable': new_total,
+            'legendary_paradox_statics': new_legends, 'total_obtainable': new_wild + new_legends,
             'bw1_direct_wild_count': len(first) - early(first),
         },
-        'trilogy_total_summary': {'total_species': old_total + new_total, 'total_obtainable': old_total + new_total},
+        'trilogy_total_summary': {'total_species': old_total + new_total, 'total_obtainable': old_wild + old_legends + new_wild + new_legends},
         'shared_route_succession': rows,
     }
 

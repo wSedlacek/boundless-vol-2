@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ROM-free Boundless Vol. 3 Trilogy Doctrine Validator.
 
-Verifies all 10 Fixed Points across data/vol3/*.json and compat/boundless-vol3/src/*.c:
+Verifies all 11 Fixed Points across data/vol3/*.json and compat/boundless-vol3/src/*.c:
   1. 3-Act Level Cap Sync (level_curve.json == bw1_trainers.json == vol3_campaign.c, incl. Cap 55/58/75)
   2. Zero-Overlap Boss Mega Aces & Mega Stone Rewards across BW1, BW2, and Johto
   3. Complete 56 Handcrafted BW1 Boss & Rival Rosters (4 moves, valid levels, ai_flags=7, deterministic ability_slot in {1,2,3})
@@ -11,8 +11,8 @@ Verifies all 10 Fixed Points across data/vol3/*.json and compat/boundless-vol3/s
   6. Act II BW2 Ecological Succession Overlay (13 routes across grass & dark grass, Graveler preserved, >=5% floor)
   7. Act III Johto Trilogy Retabling (24 Option A Fresh-Start routes incl. Perrserker & Cursola) + 20 Act III Story & Postgame Pinnacle Boss Escalations
   8. 24 Shared BW1 <-> BW2 Unova Ecological Succession Routes (familiar anchors + migrated out + newcomers)
-  9. Gen 1-5 family and static source coverage (649/649)
- 10. Gen 6-9 and National manifest coverage (376/376 Gen 6-9 = 1,025/1,025 Total!)
+  9. Cross-era ownership and reachable wild encounters
+ 10. National species sources, evolution paths and Sinnoh reservations
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ VOL3_DATA = ROOT / "data" / "vol3"
 VOL3_SRC = ROOT / "compat" / "boundless-vol3" / "src"
 
 from tools.vol2.team_design import challenge_roster, odd_double, odd_doubles  # noqa: E402
-from tools.vol3 import build_dex_manifest, team_laws, wild_laws  # noqa: E402
+from tools.vol3 import build_dex_manifest, placements, team_laws, wild_laws  # noqa: E402
 from tools.vol3.teams import campaign_trainers  # noqa: E402
 from tools.vol2.vol2_lib import (  # noqa: E402
     BANNED_ITEMS,
@@ -75,8 +75,9 @@ def _is_mega_stone_name(item_name: str, known_stones: set[str]) -> bool:
         return True
     return bool(re.search(r"ite(?:\s+[XYZG])?$", item_name))
 
-GRASS_WEIGHTS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
-WATER_WEIGHTS = [60, 30, 5, 4, 1]
+GRASS_WEIGHTS = wild_laws.WEIGHTS['grass_slots']
+WATER_WEIGHTS = wild_laws.WEIGHTS['surf_slots']
+ROD_WEIGHTS = wild_laws.WEIGHTS['super_rod_slots']
 
 COLD_ONLY_SPECIES = {"Snom", "Cubchoo", "Snover", "Vanillite", "Swinub", "Cetoddle", "Bergmite", "Spheal", "Snorunt", "Cryogonal", "Baxcalibur"}
 VOLCANIC_ONLY_SPECIES = {"Magby", "Slugma", "Torkoal", "Numel"}
@@ -892,8 +893,8 @@ def validate_all() -> list[str]:
             ("rustling_slots", GRASS_WEIGHTS),
             ("surf_slots", WATER_WEIGHTS),
             ("rippling_surf_slots", WATER_WEIGHTS),
-            ("super_rod_slots", WATER_WEIGHTS),
-            ("rippling_rod_slots", WATER_WEIGHTS),
+            ("super_rod_slots", ROD_WEIGHTS),
+            ("rippling_rod_slots", ROD_WEIGHTS),
         ):
             slots = r.get(key)
             if not slots:
@@ -957,8 +958,8 @@ def validate_all() -> list[str]:
         ("rustling_slots", "shimmering_grass", GRASS_WEIGHTS),
         ("surf_slots", "surf", WATER_WEIGHTS),
         ("rippling_surf_slots", "rippling_surf", WATER_WEIGHTS),
-        ("super_rod_slots", "super_rod", WATER_WEIGHTS),
-        ("rippling_rod_slots", "rippling_rod", WATER_WEIGHTS),
+        ("super_rod_slots", "super_rod", ROD_WEIGHTS),
+        ("rippling_rod_slots", "rippling_rod", ROD_WEIGHTS),
     )
     STARTER_LINES = frozenset({
         # Gen 1-9 starter families (base, mid, final)
@@ -1183,7 +1184,7 @@ def validate_all() -> list[str]:
                     errors.append(f"Johto overlay enc_id {eid} {key} {nm} below 5% floor ({pct}%)")
     for req_sp in ("Perrserker", "Cursola"):
         if req_sp not in jh_species:
-            errors.append(f"Act III Johto overlay missing {req_sp} (required for 1,025/1,025 Gen 1-9 completion)")
+            errors.append(f"Act III Johto overlay missing {req_sp}")
 
     # Law 8b (Act III): Every Act III Gym Mega Stone reward has an evolutionary family member catchable at split <= gym_order
     for reward in jh_rewards:
@@ -1247,16 +1248,18 @@ def validate_all() -> list[str]:
         if unknown := set(team_laws.strangers(row["succession_note"], residents)) - {"Kyurem"}:
             errors.append(f"Shared route {loc} note names {sorted(unknown)}, which live there in neither act")
 
-    # 9 & 10. Family coverage and unique species names. This does not simulate evolution or quest access.
+    # 9 & 10. Species sources across the playable acts.
     east = {m["name"] for r in routes if r["bw1_encounter_id"] in (3, 4, 77, 78)
             for key in ("grass_slots", "dark_grass_slots", "rustling_slots") for m in r.get(key, [])}
     west = set()
     future = set()
     future_unova = set()
     METHOD_TO_OVERLAY_KEY = {mkey: key for key, mkey, _ in ALL_OVERLAY_METHODS}
-    trilogy_wild_names = set(all_bw1_species) | jh_species
+
     for loc in v2_enc["locations"]:
         eid = int(loc["enc_id"])
+        if eid in wild_laws.W2_ONLY_ENC_IDS:
+            continue
         is_johto_eid = (137 <= eid <= 144) or (147 <= eid <= 218)
         for m_key, slots in loc.get("methods", {}).items():
             ov_key = METHOD_TO_OVERLAY_KEY.get(m_key, "")
@@ -1271,7 +1274,6 @@ def validate_all() -> list[str]:
                 future.add(name)
                 if not is_johto_eid:
                     future_unova.add(name)
-                trilogy_wild_names.add(name)
                 if eid in (128, 129) and m_key in ("grass", "dark_grass", "shimmering_grass"):
                     west.add(name)
 
@@ -1285,12 +1287,16 @@ def validate_all() -> list[str]:
     if len(all_bw1_species - future - jh_species) < 80:
         errors.append("Act I needs at least 80 distinct wild exclusives")
 
-    covered_g15 = 0
-    for fam in dex_manifest.get("non_legendary_families", []):
-        if any(sp in trilogy_wild_names for sp in fam):
-            covered_g15 += len(fam)
-        else:
-            errors.append(f"Unobtainable Gen 1-5 family in Trilogy wild tables: {fam}")
+    wild = {wild_laws.facts({'name': name, 'form': form})['i']
+            for _, _, name, form in wild_laws.trilogy_slots(routes, ov_by_id | jh_by_id)}
+    plan = placements.load()
+    errors.extend(placements.audit(plan, dex_manifest, st, wild))
+    guide = ROOT / 'web/src/lib'
+    published = json.loads((guide / 'vol3-data.json').read_text())
+    if (json.loads((guide / 'vol3-placements.json').read_text()) != placements.guide_index(plan)
+            or published['summary']['trilogyObtainable'] != dex_manifest['trilogy_total_summary']['total_obtainable']
+            or published['statics']['bw2Exclusives'] != [r['species'] for r in st['era_exclusive_statics']['bw2_exclusive']]):
+        errors.append('Stale Vol. III guide encounter data. Run export_vol3_guide_data.py')
 
     leg_g15 = dex_manifest.get("legendary_and_mythical_acts", {})
     exclusive = st["era_exclusive_statics"]
@@ -1313,32 +1319,14 @@ def validate_all() -> list[str]:
                 not any(b["species"] == name and b["opcode"] == 372 for b in battles)):
             errors.append(f"No inherited static battle for {name}")
     for name, act in leg_g15.items():
-        if act not in ("Act I", "Act II", "Act III", "Kanto Postgame") or (act == "Act I") != (name in first):
+        if act not in ("Act I", "Act II", "Act III", "Postgame", "Continue after true ending", "Sinnoh (reserved)") or (act == "Act I") != (name in first):
             errors.append(f"Ambiguous or inconsistent legendary encounter for {name}: {act}")
     if first.get("Reshiram") != 643 or leg_g15.get("Zekrom") != "Act II":
         errors.append("Reshiram belongs to N's Castle and Zekrom to Dragonspiral Tower")
-    total_g15 = covered_g15 + len(leg_g15)
-    if total_g15 != 649:
-        errors.append(f"Trilogy Gen 1-5 obtainability {total_g15}/649 != 649")
-
-    covered_g69 = 0
-    for fam in dex_manifest.get("gen6_to_9_non_legendary_families", []):
-        if any(sp in trilogy_wild_names for sp in fam):
-            covered_g69 += len(fam)
-        else:
-            errors.append(f"Unobtainable Gen 6-9 family in Trilogy wild tables: {fam}")
-
-    leg_g69 = dex_manifest.get("gen6_to_9_legendary_shrines", {})
-    names = [name for k in ("non_legendary_families", "gen6_to_9_non_legendary_families")
-             for family in dex_manifest[k] for name in family] + list(leg_g15) + list(leg_g69)
-    if len(set(names)) != 1025:
+    catalog = [n for key in ("non_legendary_families", "gen6_to_9_non_legendary_families")
+               for family in dex_manifest[key] for n in family] + list(leg_g15) + dex_manifest["gen6_to_9_legendary_shrines"]
+    if len(catalog) != 1025 or len(set(catalog)) != 1025:
         errors.append("Expected 1,025 unique species across the trilogy manifest")
-    total_g69 = covered_g69 + len(leg_g69)
-    if total_g69 != 376:
-        errors.append(f"Trilogy Gen 6-9 obtainability {total_g69}/376 != 376")
-
-    if total_g15 + total_g69 != 1025:
-        errors.append(f"Total Trilogy obtainability {total_g15 + total_g69}/1025 != 1025")
 
     # 11. Story Scenes & World-Building SSOT Integrity (data/vol3/story/)
     story_dir = VOL3_DATA / "story"
@@ -1420,11 +1408,8 @@ def main() -> int:
         for e in errs:
             print(f"[FAIL] {e}", file=sys.stderr)
         return 1
-    print(
-        "[PASS] Boundless Vol. 3 Trilogy Doctrine validated "
-        "(11/11 Fixed Points green: 1,025 unique species catalogued, 56 boss rosters, "
-        "112 BW1 + 13 BW2 + 24 Option A Johto routes, 20 Johto bosses, Story SSOT verified)."
-    )
+    held = len(placements.reservations(placements.load()))
+    print(f"[PASS] Vol. III trilogy: {1025 - held} species with sources, {held} reserved for Sinnoh")
     return 0
 
 

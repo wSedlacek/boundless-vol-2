@@ -2,7 +2,7 @@
 import struct
 from collections import defaultdict
 
-from tools.vol2.vol2_lib import HABITAT_ENC_MAP, _EXTRA_ENC_LOGICAL_AREAS, build_habitat_file
+from tools.vol2.vol2_lib import HABITAT_ENC_MAP, W2_ONLY_ENC_IDS, _EXTRA_ENC_LOGICAL_AREAS, build_habitat_file
 from tools.vol3.vol3_layout import VOL3_BW1_ENCOUNTER_BASE as BASE
 
 JOHTO = set(range(137, 145)) | set(range(147, 219))
@@ -27,6 +27,8 @@ def check_ecology(files, routes):
     if set(authored) != past or len(routes) != 112:
         raise ValueError('Act I must author all 112 encounter tables exactly once')
 
+    packed = set()
+
     def species(ids, land=False):
         result = set()
         for i in ids:
@@ -45,11 +47,16 @@ def check_ecology(files, routes):
                                     [(r['species'] | r.get('form', 0) << 11, r['min_lv'], r['max_lv'])
                                      for r in rows] != slots):
                                 raise ValueError(f'Uncurated encounter {i - BASE} {name} season {season // 232}')
+                        packed.update(sp for sp, _, _ in slots if sp)
                         result.update(sp & 2047 for sp, _, _ in slots if sp)
                     off += count * 4
         return result
 
-    a, b, c = map(species, (past, UNOVA, JOHTO))
+    a, b, c = map(species, (past, UNOVA - W2_ONLY_ENC_IDS, JOHTO))
+    from tools.vol3 import placements, wild_laws
+    placements.check_packed_wild({
+        wild_laws.facts({'name': wild_laws.name_of(sp & 2047), 'form': sp >> 11})['i'] for sp in packed
+    })
     east = species([BASE + i for i in (77, 78, 3, 4)], True)
     west = species([128, 129], True)
     if east & west:

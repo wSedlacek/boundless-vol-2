@@ -1402,14 +1402,14 @@ void vol3_static_on_species_captured(uint16_t species_id, uint8_t form, bool is_
     }
 }
 
-/* Vol. III curated overworld static suppression: reserves Kanto classics for the Kanto postgame,
+/* Vol. III curated overworld static suppression: retires the original quest actors,
  * keeps Celebi strictly at Ilex Forest Shrine, and clears Gen 6-9/Paradox/Ultra Beast/Tapu clutter
  * without modifying Vol. II data. */
 static const uint16_t kVol3SuppressedBw2Flags[] = {
-    /* Kanto-reserved classics + Galarian bird duplicates */
+    /* Retired Vol. II encounters and duplicate Galarian birds */
     0x3109u, 0x30E3u, 0x314Du, 0x3174u, 0x31F0u,
     0x3FDCu, 0x3FDBu, 0x3FD8u,
-    /* Story-protected Pinwheel Celebi duplicate (Celebi belongs to Ilex Forest Shrine) */
+    /* Pinwheel Celebi duplicate (Celebi joins on Continue after the true ending) */
     0x3150u,
     /* Unova Gen 6-9 / Ultra Beast / Tapu / out-of-region clutter */
     0x312Du, 0x312Eu, 0x3132u, 0x3135u, 0x3138u, 0x313Bu,
@@ -1465,6 +1465,10 @@ bool vol3_static_is_flag_suppressed(uint16_t flag, bool is_bw1_era)
         norm = (uint16_t)(norm - VOL3_BW1_FLAG_BASE);
     }
     if (!is_bw1_era) {
+        /* Vol. III field actors use independent capture flags after the true ending. */
+        if (norm >= 0x3E80u && norm <= 0x3EFFu) {
+            return norm == 0x3EFFu || sVol3Save.campaign_stage < VOL3_STAGE_TRUE_ENDING;
+        }
         if (vol3_u16_in_list(norm, kVol3SuppressedBw2Flags, sizeof(kVol3SuppressedBw2Flags) / sizeof(kVol3SuppressedBw2Flags[0]))) {
             return true;
         }

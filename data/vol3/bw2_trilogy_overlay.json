@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "description": "Boundless Vol. 3 Act II (BW2) 2-Year Ecological Succession Overlay (13 shared mid-game routes across grass & dark grass, strictly obeying Law 9a BST ceilings and preserving Graveler & 100% standalone BW2 Dex).",
+  "description": "Boundless Vol. 3 Act II (BW2) 2-Year Ecological Succession Overlay (13 shared mid-game routes across grass & dark grass, strictly obeying Law 9a BST ceilings and preserving Graveler).",
   "routes": [
     {
       "bw2_encounter_id": 104,
@@ -92,92 +92,6 @@
           "name": "Litleo",
           "min_lv": 19,
           "max_lv": 21
-        }
-      ],
-      "dark_grass_slots": [
-        {
-          "slot": 0,
-          "species": 794,
-          "name": "Silicobra",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 1,
-          "species": 801,
-          "name": "Litleo",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 2,
-          "species": 557,
-          "name": "Dwebble",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 3,
-          "species": 551,
-          "name": "Sandile",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 4,
-          "species": 881,
-          "name": "Bramblin",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 5,
-          "species": 801,
-          "name": "Litleo",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 6,
-          "species": 559,
-          "name": "Scraggy",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 7,
-          "species": 794,
-          "name": "Silicobra",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 8,
-          "species": 559,
-          "name": "Scraggy",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 9,
-          "species": 794,
-          "name": "Silicobra",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 10,
-          "species": 881,
-          "name": "Bramblin",
-          "min_lv": 19,
-          "max_lv": 22
-        },
-        {
-          "slot": 11,
-          "species": 801,
-          "name": "Litleo",
-          "min_lv": 19,
-          "max_lv": 22
         }
       ]
     },

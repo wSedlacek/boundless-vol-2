@@ -12,6 +12,10 @@ Vol. III joins Pokémon Black, Vol. II and Johto in one 24-badge campaign. It ru
 
 A new game asks who goes first. Start with Hilbert to play in story order. Start with Rosa and Act I follows as Hilbert's memories after the Giant Chasm fracture (before Iris, who moves to postgame). Each act begins with its own starter, party and bag. Hilbert joins Rosa for good in Kanto's Power Plant: from then on SELECT switches between them, they share one party, Bag and wallet, and his Act I and Johto Pokémon are in the PC. Rosa's Act II team follows after Giant Chasm. Each act ends with the credits and THE END, then Continue starts the next one.
 
+Choose Continue after the true ending. Celebi joins you at level 70 in your bedroom in Nuvema Town. If your party is full, check your PC. If both are full or you finished the story before this gift was added, make room and visit the Ilex Forest shrine.
+
+After the true ending, check the [postgame encounter list](../../data/vol3/placements.json). At a shared Poké Ball, catch the first Pokémon and interact again for the next one. You can retry after fleeing or knocking it out. The Sinnoh section lists planned encounters that are unavailable in this release, including Palkia.
+
 Act III Johto follows Mainland-first order from Olivine Harbor north to Ecruteak: Morty (Cap 24, Surf) -> Chuck (Cap 29, Fly) -> Jasmine (Cap 34) -> Falkner (Cap 39, Strength) -> Bugsy (Cap 44, Cut) -> Whitney (Cap 49) -> Pryce (Cap 54) -> Clair (Cap 59, Waterfall/Dive). The Ilex Forest siege, Ho-Oh and Kanto follow at Cap 62. After the true ending, Kanto's eight Leaders battle at Viridian Gym. [Story architecture](story_architecture.md) has the scene order and flags.
 
 Easy, Normal, Challenge and the optional Nuzlocke rules work as they do in Vol. II. The [Strategy Guide](https://vol2.pokebw.dev/) has a Vol. III edition with walkthroughs, teams, encounters and maps for all three acts. For what Vol. II already changes, see the [Vol. II reference](../vol2/README.md).

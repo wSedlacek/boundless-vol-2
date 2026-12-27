@@ -202,7 +202,7 @@ def build_vol3_story_save(
     if flags:
         merged_flags.update(flags)
     merged_vars = {EVENT_WORK_CONTINUE_SCRIPT: 0}
-    if evars:
+    if evars and active_era != VOL3_ERA_BW1:
         merged_vars.update(evars)
 
     cond: dict = {

@@ -1112,7 +1112,7 @@ export const FEATURE_GROUPS: ReadonlyArray<FeatureGroup> = [
             category: 'vol3-reunion',
             blurb: 'Look for different Pokémon on familiar Unova routes and retabled Johto habitats.',
             details:
-              'Revisit Unova two years later to see which Pokémon stayed, evolved or moved away, and which species arrived across 1,025 obtainable Pokémon.',
+              'Revisit Unova two years later to see which Pokémon stayed, evolved or moved away, and which species arrived.',
           },
           {
             id: 'vol3-travel',

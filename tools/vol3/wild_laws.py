@@ -67,14 +67,16 @@ JOHTO_BANDS = {
 }
 
 
+def snapshot(stem):
+    with zipfile.ZipFile(ROOT / 'data/guide/guide_assets.zip') as archive:
+        name = next(n for n in archive.namelist() if Path(n).name.startswith(f'{stem}.') and n.endswith('.json'))
+        return json.loads(archive.read(name))
+
+
 @lru_cache(1)
 def guide_data():
     """Compiled species facts and evolution edges from the packed Strategy Guide snapshot."""
-    with zipfile.ZipFile(ROOT / 'data/guide/guide_assets.zip') as archive:
-        def read(stem):
-            name = next(n for n in archive.namelist() if Path(n).name.startswith(f'{stem}.') and n.endswith('.json'))
-            return json.loads(archive.read(name))
-        rows, core = read('dex'), read('core')
+    rows, core = snapshot('dex'), snapshot('core')
     gendered = {29: 'nidoranf', 32: 'nidoranm'}
     species = {(gendered.get(r['i']) or norm_key(canonical_species_name(r['rx'])), r['f']): r
                for r in rows if not r['m']}
@@ -263,6 +265,8 @@ def trilogy_slots(act_one_routes, overlays):
         act = 'Johto' if 137 <= eid <= 218 else 'Act II'
         overlay = overlays.get(eid, {})
         for method, key in METHODS.items():
+            if overlay.get(key) and method not in location['methods']:
+                raise ValueError(f"Encounter {eid} cannot enable an inactive method: {method}")
             if slots := overlay.get(key):
                 found = [(s['name'], s.get('form', 0)) for s in slots]
             else:

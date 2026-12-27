@@ -1157,15 +1157,15 @@
         },
         {
           "slot": 3,
-          "species": 170,
-          "name": "Chinchou",
+          "species": 370,
+          "name": "Luvdisc",
           "min_lv": 23,
           "max_lv": 26
         },
         {
           "slot": 4,
-          "species": 170,
-          "name": "Chinchou",
+          "species": 370,
+          "name": "Luvdisc",
           "min_lv": 23,
           "max_lv": 26
         }
@@ -7653,15 +7653,15 @@
         },
         {
           "slot": 3,
-          "species": 745,
-          "name": "Arrokuda",
+          "species": 370,
+          "name": "Luvdisc",
           "min_lv": 24,
           "max_lv": 27
         },
         {
           "slot": 4,
-          "species": 745,
-          "name": "Arrokuda",
+          "species": 370,
+          "name": "Luvdisc",
           "min_lv": 24,
           "max_lv": 27
         }

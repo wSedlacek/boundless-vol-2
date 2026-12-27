@@ -1,0 +1,304 @@
+{
+  "endingGift": {
+    "id": 251,
+    "level": 70
+  },
+  "excludedTables": [55, 56, 57, 58, 59, 60, 105],
+  "reserved": [480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 967, 1030, 1070, 1071],
+  "sites": [
+    {
+      "location": "Pinwheel Forest",
+      "level": 66,
+      "ids": [1032],
+      "region": "unova"
+    },
+    {
+      "location": "Pinwheel Forest",
+      "level": 66,
+      "ids": [1047],
+      "region": "unova"
+    },
+    {
+      "location": "Desert Resort",
+      "level": 66,
+      "ids": [1015],
+      "region": "unova"
+    },
+    {
+      "location": "Relic Castle",
+      "level": 66,
+      "ids": [1012],
+      "region": "unova"
+    },
+    {
+      "location": "Chargestone Cave B2F",
+      "level": 66,
+      "ids": [145],
+      "region": "unova"
+    },
+    {
+      "location": "Twist Mountain",
+      "level": 66,
+      "ids": [972],
+      "region": "unova"
+    },
+    {
+      "location": "Giant Chasm",
+      "level": 66,
+      "ids": [144],
+      "region": "unova"
+    },
+    {
+      "location": "Abyssal Ruins 3F",
+      "level": 66,
+      "ids": [966],
+      "region": "unova"
+    },
+    {
+      "location": "Abyssal Ruins 4F",
+      "level": 75,
+      "ids": [382],
+      "region": "unova"
+    },
+    {
+      "location": "Village Bridge",
+      "level": 75,
+      "ids": [1048],
+      "region": "unova"
+    },
+    {
+      "location": "Wellspring Cave B1F",
+      "level": 75,
+      "ids": [150],
+      "region": "unova"
+    },
+    {
+      "location": "Celestial Tower 1F",
+      "level": 66,
+      "ids": [959],
+      "region": "unova"
+    },
+    {
+      "location": "Celestial Tower roof",
+      "level": 66,
+      "ids": [385],
+      "region": "unova"
+    },
+    {
+      "location": "Moor of Icirrus",
+      "level": 66,
+      "ids": [1014],
+      "region": "unova"
+    },
+    {
+      "location": "Abundant Shrine",
+      "level": 66,
+      "ids": [969],
+      "region": "unova"
+    },
+    {
+      "location": "Lostlorn Forest",
+      "level": 66,
+      "ids": [961],
+      "region": "unova"
+    },
+    {
+      "location": "Lentimas Town",
+      "level": 66,
+      "ids": [1016],
+      "region": "unova"
+    },
+    {
+      "location": "Reversal Mountain",
+      "level": 66,
+      "ids": [146],
+      "region": "unova"
+    },
+    {
+      "location": "Relic Passage",
+      "level": 66,
+      "ids": [1065],
+      "region": "unova"
+    },
+    {
+      "location": "Clay Tunnel",
+      "level": 75,
+      "ids": [383],
+      "region": "unova"
+    },
+    {
+      "location": "Plasma Frigate",
+      "level": 66,
+      "ids": [1013],
+      "region": "unova"
+    },
+    {
+      "location": "Victory Road",
+      "level": 66,
+      "ids": [1051],
+      "region": "unova"
+    },
+    {
+      "location": "Pledge Grove",
+      "level": 75,
+      "ids": [1003],
+      "region": "unova"
+    },
+    {
+      "location": "Guidance Chamber",
+      "level": 75,
+      "ids": [1004],
+      "region": "unova"
+    },
+    {
+      "location": "Faraway Island",
+      "level": 75,
+      "ids": [151],
+      "region": "unova"
+    },
+    {
+      "location": "Goldenrod City",
+      "level": 74,
+      "ids": [1083],
+      "region": "johto"
+    },
+    {
+      "location": "Route 39",
+      "level": 74,
+      "ids": [1063],
+      "region": "johto"
+    },
+    {
+      "location": "Route 42",
+      "level": 74,
+      "ids": [1008],
+      "region": "johto"
+    },
+    {
+      "location": "Lake of Rage",
+      "level": 74,
+      "ids": [960],
+      "region": "johto"
+    },
+    {
+      "location": "Lake of Rage",
+      "level": 74,
+      "ids": [1062],
+      "region": "johto"
+    },
+    {
+      "location": "Blackthorn City",
+      "level": 74,
+      "ids": [1082],
+      "region": "johto"
+    },
+    {
+      "location": "Cianwood City",
+      "level": 74,
+      "ids": [1064],
+      "region": "johto"
+    },
+    {
+      "location": "Burned Tower",
+      "level": 74,
+      "ids": [1021],
+      "region": "johto"
+    },
+    {
+      "location": "Ilex Forest",
+      "level": 74,
+      "ids": [968],
+      "region": "johto"
+    },
+    {
+      "location": "Slowpoke Well",
+      "level": 74,
+      "ids": [1085],
+      "region": "johto"
+    },
+    {
+      "location": "National Park",
+      "level": 74,
+      "ids": [1029],
+      "region": "johto"
+    },
+    {
+      "location": "Route 27",
+      "level": 74,
+      "ids": [1080],
+      "region": "johto"
+    },
+    {
+      "location": "Dark Cave",
+      "level": 74,
+      "ids": [1081],
+      "region": "johto"
+    },
+    {
+      "location": "Route 47",
+      "level": 76,
+      "ids": [386],
+      "region": "johto"
+    },
+    {
+      "location": "Embedded Tower",
+      "level": 76,
+      "ids": [384],
+      "region": "johto"
+    },
+    {
+      "location": "Victory Road",
+      "level": 87,
+      "ids": [1006],
+      "region": "johto"
+    },
+    {
+      "location": "Tohjo Falls",
+      "level": 87,
+      "ids": [1007],
+      "region": "johto"
+    },
+    {
+      "location": "Mt. Silver Chamber A",
+      "level": 95,
+      "ids": [1084],
+      "region": "unova"
+    },
+    {
+      "location": "Mt. Silver Slopes",
+      "level": 95,
+      "ids": [1078],
+      "region": "unova"
+    },
+    {
+      "location": "Giant Chasm",
+      "level": 72,
+      "ids": [1041, 1018, 1040, 1037],
+      "region": "unova"
+    },
+    {
+      "location": "Chargestone Cave B1F",
+      "level": 72,
+      "ids": [1039, 1038, 974, 1017],
+      "region": "unova"
+    },
+    {
+      "location": "Dragonspiral Tower 3F",
+      "level": 75,
+      "ids": [1052, 1053, 1001, 1002, 1054],
+      "region": "unova"
+    },
+    {
+      "location": "Victory Road",
+      "level": 75,
+      "ids": [1043, 1044, 965],
+      "region": "unova"
+    },
+    {
+      "location": "Rumination Field",
+      "level": 70,
+      "ids": [1000, 1056, 971],
+      "region": "unova"
+    }
+  ]
+}
