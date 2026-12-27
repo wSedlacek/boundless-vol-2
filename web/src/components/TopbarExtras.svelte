@@ -229,28 +229,28 @@
     {
       view: 'features',
       key: 'nav.features',
-      label: 'Features',
+      shortKey: 'nav.shortFeatures',
       icon: 'icon-[lucide--sparkles]',
       tone: 'bg-amber-500/15 text-amber-800 dark:text-amber-400',
     },
     {
       view: 'methodology',
       key: 'nav.methodology',
-      label: 'Methodology',
+      shortKey: 'nav.shortMethods',
       icon: 'icon-[lucide--chart-column]',
       tone: 'bg-sky-500/15 text-sky-800 dark:text-sky-400',
     },
     {
       view: 'credits',
       key: 'nav.credits',
-      label: 'Credits & Sources',
+      shortKey: 'nav.shortCredits',
       icon: 'icon-[lucide--book-open]',
       tone: 'bg-violet-500/15 text-violet-800 dark:text-violet-400',
     },
     {
       view: 'report-bug',
       key: 'bug.title',
-      label: 'Report a bug',
+      shortKey: 'nav.shortReport',
       icon: 'icon-[lucide--bug]',
       tone: 'bg-rose-500/15 text-rose-800 dark:text-rose-400',
     },
@@ -865,13 +865,14 @@
 {/snippet}
 
 {#snippet moreMenuFooter()}
-  <div class="grid grid-cols-[1fr_1.2fr_1fr_1.2fr] gap-1 sm:gap-2">
+  <div class="grid grid-cols-4 gap-1 sm:gap-2">
     {#each aboutPages as page (page.view)}
       <Button
         variant="ghost"
         size="auto"
         type="button"
-        class="qx-mob-about-btn min-w-0 flex-col justify-center items-center gap-1 min-h-0 rounded-[8px] border border-border bg-surface-elevated px-0.5 py-2 text-[11px] max-[360px]:text-[10px] font-semibold leading-tight text-foreground transition-[background-color,border-color,color,transform] duration-150 hover:border-primary/45 hover:bg-secondary active:scale-[0.98] aria-[current=page]:border-primary/60 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+        class="qx-mob-about-btn min-w-0 flex-col justify-center items-center gap-1 min-h-0 rounded-[8px] border border-border bg-surface-elevated px-0.5 py-2 text-[11px] font-semibold leading-tight text-foreground transition-[background-color,border-color,color,transform] duration-150 hover:border-primary/45 hover:bg-secondary active:scale-[0.98] aria-[current=page]:border-primary/60 aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary"
+        title={t(page.key)}
         aria-current={appState.view === page.view ? 'page' : undefined}
         onclick={() => openInfoPage(page.view)}
       >
@@ -882,7 +883,7 @@
           <span class={[page.icon, 'size-3.5']}></span>
         </span>
         <span class="max-w-full whitespace-normal text-center [overflow-wrap:anywhere]">
-          {page.view === 'credits' ? 'Credits' : t(page.key, page.label)}
+          {t(page.shortKey)}
         </span>
       </Button>
     {/each}

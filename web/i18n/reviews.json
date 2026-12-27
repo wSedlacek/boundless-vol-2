@@ -185,6 +185,110 @@
       "translator": "gpt-6.3-astra"
     }
   },
+  "dict/nav.shortCredits": {
+    "es": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "2a6b24ad287220345e96eb8021fe29d42b0785766c8df658827e7251da2d36dc",
+      "status": "approved",
+      "targetHash": "49076adae25cec04dcc211802d3b69bdd71da56d02917677037c4481492cc3b7"
+    },
+    "fr": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "2a6b24ad287220345e96eb8021fe29d42b0785766c8df658827e7251da2d36dc",
+      "status": "approved",
+      "targetHash": "f008a259cf363c99451a83660152ef14d91e73dbba9940614a36f1451f9e2cea"
+    },
+    "it": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "2a6b24ad287220345e96eb8021fe29d42b0785766c8df658827e7251da2d36dc",
+      "status": "approved",
+      "targetHash": "566ab5cfd0896009f67688195150037a579649d03834b212ed3c42242bf37569"
+    },
+    "ja": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "2a6b24ad287220345e96eb8021fe29d42b0785766c8df658827e7251da2d36dc",
+      "status": "approved",
+      "targetHash": "bbbf41ef1055e5758faaf7d13d12511e017d2145001f726c603a22be1df80f61"
+    }
+  },
+  "dict/nav.shortFeatures": {
+    "es": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "5697d03daef4de9cf8db7cb11755f71358a32b4acca94909a9d449f71040d2dd",
+      "status": "approved",
+      "targetHash": "ce8e3b625638c486d0e5cba061cb0b86f0744b1c7c83d729d7bd12f6b2dee89e"
+    },
+    "fr": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "5697d03daef4de9cf8db7cb11755f71358a32b4acca94909a9d449f71040d2dd",
+      "status": "approved",
+      "targetHash": "5c6fbed36b902a7ed08588abecc3ae8d545e50ac440ec00c02506b5d1d2eeb13"
+    },
+    "it": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "5697d03daef4de9cf8db7cb11755f71358a32b4acca94909a9d449f71040d2dd",
+      "status": "approved",
+      "targetHash": "76aaf4104d406e4156aa1e7e5475b0b8b39ed513df0cf34a9bd18364c9cef698"
+    },
+    "ja": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "5697d03daef4de9cf8db7cb11755f71358a32b4acca94909a9d449f71040d2dd",
+      "status": "approved",
+      "targetHash": "1ce02fc9643705bdd9c1d4e41b1114640e03ade222e705e1165f41f8e779797a"
+    }
+  },
+  "dict/nav.shortMethods": {
+    "es": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "8696622f344183c4f73993a175acb8daa6418a5cc29099e5d2d762cba2d6f7f2",
+      "status": "approved",
+      "targetHash": "419b4ff387a353dc085b582880ba04451defe2a8067f16b6be3f2f250358f1e6"
+    },
+    "fr": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "8696622f344183c4f73993a175acb8daa6418a5cc29099e5d2d762cba2d6f7f2",
+      "status": "approved",
+      "targetHash": "a5139a3b5f9864a92f880c324c61002c382c65982988c3302a0d8b1e1c62aad1"
+    },
+    "it": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "8696622f344183c4f73993a175acb8daa6418a5cc29099e5d2d762cba2d6f7f2",
+      "status": "approved",
+      "targetHash": "e7a26a48fd01b8feeee14a28457ca86fb93aaa25a443185b577884c53fac3121"
+    },
+    "ja": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "8696622f344183c4f73993a175acb8daa6418a5cc29099e5d2d762cba2d6f7f2",
+      "status": "approved",
+      "targetHash": "930b88b1cfdeb91f0b162f8768ef79b95240b18e87dd9152a32e66ed5fb8e448"
+    }
+  },
+  "dict/nav.shortReport": {
+    "es": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "a79b02e8595f17a86de43d45fb9be038ef16a43a8d45d9a0d4d379d8d674bcc6",
+      "status": "approved",
+      "targetHash": "607973a561246c60231b234b35466a118cb1a445755836c6c153473d3b15c9e7"
+    },
+    "fr": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "a79b02e8595f17a86de43d45fb9be038ef16a43a8d45d9a0d4d379d8d674bcc6",
+      "status": "approved",
+      "targetHash": "537b15538beeb8833f3e7195431ab7c1e367fc574ef1510b8595e2bda4744a21"
+    },
+    "it": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "a79b02e8595f17a86de43d45fb9be038ef16a43a8d45d9a0d4d379d8d674bcc6",
+      "status": "approved",
+      "targetHash": "b6cad2750faaa2a69604adcb32b65f0f9f796b7d75857ab1b80480f4168f7d9b"
+    },
+    "ja": {
+      "reviewer": "Codex (AI translation review)",
+      "sourceHash": "a79b02e8595f17a86de43d45fb9be038ef16a43a8d45d9a0d4d379d8d674bcc6",
+      "status": "approved",
+      "targetHash": "e950f58cd978676c4e752f1d90fd3cab4e393e5e9eef130e1c5ad742762eae00"
+    }
+  },
   "dict/view.loadFailed": {
     "es": {
       "reviewer": "Antigravity",
