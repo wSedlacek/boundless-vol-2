@@ -635,50 +635,43 @@ static void set_bag(BagSave *bag, const BagSave *from, const void *tms)
     memcpy(live_tms(bag), tms, PARK_TMS_BYTES);
 }
 
-/* The top byte of the PK5 sanity word is spare. It travels with the mon through
- * PC moves, trading positions in the party, evolution and Day Care. */
-void vol3_tag_collection(BoxPkm *mon, u8 owner)
-{
-    if (PML_PkmGetParam(mon, PKM_PARAM_SPECIES, NULL) != 0u) {
-        mon->spareFlags = (mon->spareFlags & 31u) | ((0xB0u | owner) << 5);
-    }
-}
-
-static u8 collection_owner(BoxPkm *mon)
+static bool keep_mon(BoxPkm *mon, PlayerInfo *departing)
 {
     u16 species = PML_PkmGetParam(mon, PKM_PARAM_SPECIES, NULL);
-    if (!species || species == SPECIES_CELEBI) return VOL3_ENDING_NONE;
-    u8 tag = mon->spareFlags >> 5;
-    if (tag == 0xB1u || tag == 0xB2u) return tag & 3u;
-    /* Pre-tag saves and new captures carry the original Trainer's gender. */
-    return PML_PkmGetParam(mon, PKM_PARAM_OT_GENDER, NULL) == GENDER_FEMALE ?
-           VOL3_ENDING_ROSA : VOL3_ENDING_HILBERT;
+    /* Despite its name, the native check returns true for an exact OT match. */
+    return departing && species && species != SPECIES_CELEBI && !PML_UtilCheckForeignOT(mon, departing);
 }
 
-static u8 eligible_owner(BoxPkm *mon)
+bool vol3_keep_vault_mon(BoxPkm *mon)
 {
-    u8 owner = collection_owner(mon);
-    return owner && !PML_PkmGetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL) ? owner : 0u;
+    u8 ending = vol3_ending();
+    if (ending == VOL3_ENDING_NONE) return true;
+    if (ending == VOL3_ENDING_BOTH) return false;
+    /* On Continue the survivor is active and the other profile is parked. */
+    PlayerInfo departing;
+    memcpy(&departing, vol3_save_get_state()->partner, sizeof(departing));
+    return keep_mon(mon, &departing);
 }
 
-static u8 find_partners(GameData *gd, BoxPkm **first)
+static bool find_partner(GameData *gd, PlayerInfo *departing, BoxPkm **first)
 {
-    u8 mask = 0u;
     PokemonParty *party = GameData_GetParty(gd);
     BoxSaveAccessor *boxes = GameData_GetBoxSaveAccessor(gd);
     for (int i = 0; i < PokemonParty_GetPkmCount(party); ++i) {
-        mask |= eligible_owner(&PokemonParty_GetPkm(party, i)->base);
+        BoxPkm *mon = &PokemonParty_GetPkm(party, i)->base;
+        if (keep_mon(mon, departing) && !PML_PkmGetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL)) return true;
     }
-    for (u32 tray = 0; tray < BB2_BOX_MAX_TRAY && mask != VOL3_ENDING_BOTH; ++tray) {
+    for (u32 tray = 0; tray < BB2_BOX_MAX_TRAY; ++tray) {
         BoxTraySave *box = BoxSaveAccessor_GetBox(boxes, tray);
         for (u32 i = 0; i < BOX_MAX_POSITION; ++i) {
             BoxPkm *mon = &box->pkm[i];
-            u8 owner = eligible_owner(mon);
-            if (owner && !(mask & owner)) first[owner] = mon;
-            mask |= owner;
+            if (keep_mon(mon, departing) && !PML_PkmGetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL)) {
+                *first = mon;
+                return true;
+            }
         }
     }
-    return mask;
+    return false;
 }
 
 bool vol3_finish_collection(GameData *gd, u8 ending)
@@ -690,14 +683,20 @@ bool vol3_finish_collection(GameData *gd, u8 ending)
     BattleBoxSave *battle = getBattleBox(save);
     if (!party || !boxes || !care || !battle || !GameData_GetPokedex(gd)) return false;
 
+    const Vol3SaveState *state = vol3_save_get_state();
+    PlayerInfo rosa;
+    PlayerInfo *departing = NULL;
     PokemonParty kept;
     PokemonParty_Init(&kept);
     if (ending != VOL3_ENDING_BOTH) {
-        BoxPkm *first[3] = {0};
-        if (!(find_partners(gd, first) & ending)) {
+        /* Return #2 always ends with Hilbert active in Accumula. */
+        if (!(state->header_flags & VOL3_HDR_FLAG_PARTNER)) return false;
+        memcpy(&rosa, state->partner, sizeof(rosa));
+        departing = ending == VOL3_ENDING_HILBERT ? &rosa : GetGameDataPlayerInfo(gd);
+        BoxPkm *first = NULL;
+        if (!find_partner(gd, departing, &first)) {
             /* Even a player who released the entire surviving team must be able to leave home. */
             static const u16 starters[] = { SPECIES_SNIVY, SPECIES_TEPIG, SPECIES_OSHAWOTT };
-            const Vol3SaveState *state = vol3_save_get_state();
             u16 starter = state->bw1_starter;
             if (ending == VOL3_ENDING_ROSA) {
                 memcpy(&starter, state->other_events + (EVENT_WORK_STARTER - 0x4000u) * sizeof(u16), sizeof(starter));
@@ -711,41 +710,38 @@ bool vol3_finish_collection(GameData *gd, u8 ending)
             params.ball = ITEM_POKE_BALL;
             PartyPkm *gift = GameData_MakeBoxPkm(gd, &params);
             if (!gift) return false;
-            if (ending == VOL3_ENDING_ROSA && (state->header_flags & VOL3_HDR_FLAG_PARTNER)) {
-                PlayerInfo rosa;
-                memcpy(&rosa, state->partner, sizeof(rosa));
+            if (ending == VOL3_ENDING_ROSA) {
                 PokemonParty_SetParam(gift, PKM_PARAM_OT_NAME_RAW, (u32)(uintptr_t)GetPlayerName(&rosa));
                 PokemonParty_SetParam(gift, PKM_PARAM_ID, getIDAsUInt(&rosa));
                 PokemonParty_SetParam(gift, PKM_PARAM_OT_GENDER, GENDER_FEMALE);
             }
-            vol3_tag_collection(&gift->base, ending);
             PokemonParty_AddPkm(&kept, gift);
             addPkmToDex(GameData_GetPokedex(gd), gift);
             GFL_HeapFree(gift);
         }
         for (int i = 0; i < PokemonParty_GetPkmCount(party); ++i) {
             PartyPkm *mon = PokemonParty_GetPkm(party, i);
-            if (collection_owner(&mon->base) != ending) continue;
+            if (!keep_mon(&mon->base, departing)) continue;
             if (!PokemonParty_AddPkm(&kept, mon)) {
                 /* Six Eggs and no usable partner. Keep the sixth Egg in a vacated slot. */
                 for (u32 tray = 0; tray < BB2_BOX_MAX_TRAY; ++tray) {
                     BoxTraySave *box = BoxSaveAccessor_GetBox(boxes, tray);
                     u32 slot = 0;
-                    while (slot < BOX_MAX_POSITION && collection_owner(&box->pkm[slot]) == ending) ++slot;
+                    while (slot < BOX_MAX_POSITION && keep_mon(&box->pkm[slot], departing)) ++slot;
                     if (slot == BOX_MAX_POSITION) continue;
                     box->pkm[slot] = mon->base;
                     break;
                 }
             }
         }
-        if (first[ending]) {
-            PartyPkm *lead = boxPkmRegenToPartyPkm(first[ending], HEAPID_GAME_EVENT);
+        if (first) {
+            PartyPkm *lead = boxPkmRegenToPartyPkm(first, HEAPID_GAME_EVENT);
             if (!lead) return false;
             if (PokemonParty_GetPkmCount(&kept) == PARTY_SIZE) {
-                *first[ending] = PokemonParty_GetPkm(&kept, PARTY_SIZE - 1)->base;
+                *first = PokemonParty_GetPkm(&kept, PARTY_SIZE - 1)->base;
                 PokemonParty_RemovePkm(&kept, PARTY_SIZE - 1);
             } else {
-                PML_PkmInit(first[ending]);
+                PML_PkmInit(first);
             }
             PokemonParty_AddPkm(&kept, lead);
             GFL_HeapFree(lead);
@@ -760,11 +756,11 @@ bool vol3_finish_collection(GameData *gd, u8 ending)
             continue;
         }
         for (u32 i = 0; i < BOX_MAX_POSITION; ++i) {
-            if (collection_owner(&box->pkm[i]) != ending) PML_PkmInit(&box->pkm[i]);
+            if (!keep_mon(&box->pkm[i], departing)) PML_PkmInit(&box->pkm[i]);
         }
     }
     for (int i = 0; i < DAY_CARE_SLOTS; ++i) {
-        if (care->slots[i].used && collection_owner(&care->slots[i].pkm.base) != ending) {
+        if (care->slots[i].used && !keep_mon(&care->slots[i].pkm.base, departing)) {
             memset(&care->slots[i], 0, sizeof(care->slots[i]));
         }
     }
@@ -773,7 +769,7 @@ bool vol3_finish_collection(GameData *gd, u8 ending)
     u32 count = 0;
     for (u32 i = 0; i < BATTLE_BOX_SLOTS; ++i) {
         BoxPkm *mon = &battle->pkm[0][i];
-        if (collection_owner(mon) == ending) battle->pkm[0][count++] = *mon;
+        if (keep_mon(mon, departing)) battle->pkm[0][count++] = *mon;
     }
     while (count < BATTLE_BOX_SLOTS) PML_PkmInit(&battle->pkm[0][count++]);
     battle->flags = 0;
@@ -816,21 +812,6 @@ bool vol3_reunion_join(GameData *gameData, bool *unreadable)
     work->boxes.party = (const uint8_t (*)[VOL3_BOX_MON_RAW_BYTES])work->party;
     for (u32 tray = 0u; tray < VOL3_REUNION_TRAYS; ++tray) {
         work->boxes.trays[tray] = (uint8_t *)BoxSaveAccessor_GetBox(boxes, tray);
-    }
-    for (u32 i = 0; i < work->boxes.party_count; ++i) {
-        vol3_tag_collection((BoxPkm *)work->party[i], VOL3_ENDING_HILBERT);
-    }
-    PokemonParty *hers = (PokemonParty *)(parked + at.party);
-    for (int i = 0; i < PokemonParty_GetPkmCount(hers); ++i) {
-        vol3_tag_collection(&PokemonParty_GetPkm(hers, i)->base, VOL3_ENDING_ROSA);
-    }
-    for (u32 tray = 0; tray < VOL3_REUNION_TRAYS; ++tray) {
-        BoxTraySave *hisBox = (BoxTraySave *)work->boxes.trays[tray];
-        BoxTraySave *herBox = (BoxTraySave *)(parked + at.trays + tray * VOL3_REUNION_TRAY_BYTES);
-        for (u32 i = 0; i < BOX_MAX_POSITION; ++i) {
-            vol3_tag_collection(&hisBox->pkm[i], VOL3_ENDING_HILBERT);
-            vol3_tag_collection(&herBox->pkm[i], VOL3_ENDING_ROSA);
-        }
     }
     work->boxes.parked = (const uint8_t (*)[VOL3_REUNION_TRAY_BYTES])(parked + at.trays);
     work->boxes.occupied = mon_occupied;

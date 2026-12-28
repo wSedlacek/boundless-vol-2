@@ -253,10 +253,14 @@ def build_vol3_story_save(
         if tsz != sf.BB2_TOTAL_SIZE or mag != sf.BB2_MAGIC:
             continue
         trainer_off = bank_base + sf.BB2_BLOCKS[sf.BLK_TRAINER][0]
+        # Keep each protagonist's public ID stable when a replay starts on the other trainer.
+        if playing_hilbert or (chapter is None and active_era == VOL3_ERA_BW1):
+            buf[trainer_off + 0x14] ^= 1
         if (playing_hilbert or chapter is not None) and partner_info_bytes is None:
             # Snapshot the other Trainer (`PlayerInfo` is 0x20 bytes at trainer_off+4..trainer_off+0x24)
             p_buf = bytearray(buf[trainer_off + 0x04 : trainer_off + 0x24])
             p_buf[0x00:0x10] = _encode_gen5_name("Rosa" if playing_hilbert else "Hilbert", 8)
+            p_buf[0x10] ^= 1
             p_buf[0x1C] = 8 if playing_hilbert else 0
             p_buf[0x1D] = 1 if playing_hilbert else 0
             partner_info_bytes = bytes(p_buf)

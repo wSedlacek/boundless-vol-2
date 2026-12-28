@@ -111,7 +111,7 @@ The 2 MiB `save.sav` (`0x000000..0x1FFFFF`) holds dual vaults and live/parked er
 - **Money:** Added together, up to 9,999,999.
 - **Rosa's Act II team:** Returns after Giant Chasm into boxes under her name, in batches if there is not enough room.
 
-At the join, the high byte of each Pokémon’s spare sanity flags records which collection it came from. PC placement and the active party can both change afterward. Untagged catches and saves from before this change use original Trainer gender. The two vault claim paths must close for any collection given up at the ending, including partially restored boxes.
+SELECT swaps the full PlayerInfo in both GameData and the trainer save block. New catches use the active Trainer. The reunion moves Pokémon without changing their original Trainer records. At a single-Trainer ending, the native OT check identifies the departing Trainer’s Pokémon by full ID, name and gender. Trades and gifts from other Trainers stay with either survivor. Apply the same check when claiming either vault after the ending, since a full PC can delay those claims. The Celebi ending closes both vaults.
 
 ### 1.6 Kanto's Leaders After the True Ending (`S3-12`)
 

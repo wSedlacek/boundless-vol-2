@@ -474,14 +474,17 @@ void vol3_campaign_restore_act1_partner(GameData *gd)
 {
     const Vol3SaveState *st = vol3_save_get_state();
     if (st->header_flags & VOL3_HDR_FLAG_PARTNER) return;
-    PlayerInfo partner = *GetGameDataPlayerInfo(gd);
-    if (st->bw1_player_name[0] != 0u && st->bw1_player_name[0] != 0xFFFFu) {
-        copyTrainerName(&partner, st->bw1_player_name);
-    } else {
-        static const u16 kDefaultHilbert[8] = {'H', 'i', 'l', 'b', 'e', 'r', 't', 0xFFFFu};
-        copyTrainerName(&partner, kDefaultHilbert);
+    PlayerInfo *rosa = GetGameDataPlayerInfo(gd);
+    PlayerInfo partner = *rosa;
+    partner.id = vol3_distinct_trainer_id(partner.id, rosa->id);
+    static const u16 hilbert[8] = {'H', 'i', 'l', 'b', 'e', 'r', 't', 0xFFFFu};
+    static const u16 hil[8] = {'H', 'i', 'l', 0xFFFFu};
+    const u16 *name = st->bw1_player_name;
+    if (!name[0] || name[0] == 0xFFFFu || vol3_same_trainer_name(name, rosa->name)) {
+        name = vol3_same_trainer_name(hilbert, rosa->name) ? hil : hilbert;
     }
-    setTrainerGender(&partner, 0);
+    copyTrainerName(&partner, name);
+    setTrainerGender(&partner, GENDER_MALE);
     vol3_set_partner(&partner, 0);
 }
 
@@ -1295,6 +1298,7 @@ u16 vol3_campaign_deposit_legacy_box_to_pc_ex(GameData *gameData, BoxSaveAccesso
             } else {
                 BoxPkm boxCopy;
                 memcpy(&boxCopy, raw136, sizeof(BoxPkm));
+                if (!vol3_keep_vault_mon(&boxCopy)) continue;
                 if (BoxSaveAccessor_InsertPkm(boxes, &boxCopy)) {
                     deposited++;
                 } else {
@@ -1311,6 +1315,7 @@ u16 vol3_campaign_deposit_legacy_box_to_pc_ex(GameData *gameData, BoxSaveAccesso
         for (; i < st->legacy_box_count && i < VOL3_LEGACY_BOX_MAX_MONS; i++) {
             BoxPkm boxCopy;
             memcpy(&boxCopy, st->legacy_box_mons[i], sizeof(BoxPkm));
+            if (!vol3_keep_vault_mon(&boxCopy)) continue;
             if (BoxSaveAccessor_InsertPkm(boxes, &boxCopy)) {
                 deposited++;
             } else {
@@ -1319,6 +1324,11 @@ u16 vol3_campaign_deposit_legacy_box_to_pc_ex(GameData *gameData, BoxSaveAccesso
             }
         }
         vol3_save_set_vault_claimed_count(i);
+    }
+
+    if (vol3_ending() == VOL3_ENDING_ROSA) {
+        if (all_claimed) vol3_legacy_box_mark_claimed();
+        return deposited;
     }
 
     /* Dump all vaulted Act I Bag items directly into the live Bag on Reunion (HM access stays badge-driven). */

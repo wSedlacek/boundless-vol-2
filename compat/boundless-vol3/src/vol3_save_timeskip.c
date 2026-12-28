@@ -1750,6 +1750,23 @@ bool vol3_playing_hilbert(void)
     return vol3_is_bw1_era();
 }
 
+bool vol3_same_trainer_name(const uint16_t *a, const uint16_t *b)
+{
+    for (unsigned i = 0; i < 8; ++i) {
+        bool end_a = !a[i] || a[i] == 0xffffu;
+        bool end_b = !b[i] || b[i] == 0xffffu;
+        if (end_a || end_b) return end_a && end_b;
+        if (a[i] != b[i]) return false;
+    }
+    return true;
+}
+
+uint32_t vol3_distinct_trainer_id(uint32_t id, uint32_t other)
+{
+    /* The trainer card and Pokémon summary show only the low half. */
+    return (uint16_t)id == (uint16_t)other ? id ^ 1u : id;
+}
+
 void vol3_set_partner(const void *info, uint8_t accent)
 {
     memcpy(sVol3Save.partner, info, sizeof(sVol3Save.partner));

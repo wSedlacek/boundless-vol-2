@@ -451,6 +451,8 @@ bool vol3_can_switch_trainer_in_zone(uint16_t zone_id);
 bool vol3_can_switch_trainer(void);
 bool vol3_vault1_is_claimable(void);
 bool vol3_playing_hilbert(void);
+bool vol3_same_trainer_name(const uint16_t *a, const uint16_t *b);
+uint32_t vol3_distinct_trainer_id(uint32_t id, uint32_t other);
 void vol3_set_partner(const void *info, uint8_t accent);
 uint8_t vol3_swap_partner(void *info, uint8_t accent);
 void vol3_store_events(const void *events);
