@@ -722,7 +722,7 @@ def main():
             from tools.vol2.vol2_lib import souvenir_descriptions, patch_gen5_dialogue_table, BB2Lookup
             expected = patch_gen5_dialogue_table(bytes(n002_def.files[63]), souvenir_descriptions(BB2Lookup(r_enh)))
             assert bytes(n002_enh.files[63]) == expected, 'Vol. II souvenir descriptions differ'
-        elif with_vol2 and idx in (381, 396, 402, 442, 444, 450, 451, 471):
+        elif with_vol2 and idx in (19, 381, 396, 402, 442, 444, 450, 451, 471):
             if idx == 396:
                 _verify_gen5_forward_key(bytes(n002_enh.files[396]), [1, 312], 'a/0/0/2[396]')
             elif idx == 402:
@@ -776,7 +776,7 @@ def main():
             read_boss_override_table, sync_boss_trainer_overrides, build_ext_tm_bit_map,
             build_tm_bit_map, patch_tm_compat, patch_tml1_compat, patch_hidden_grotto,
             personal_index_for, BB2Lookup, write_move, write_personal, read_personal,
-            patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
+            apply_evolution_spec, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
             law8z_kit_for_learnset, law8z_mega_battle_context,
             patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
             parse_mega_table, sync_mega_forms, sync_alternate_forms, patch_field_trade, patch_gift_scripts,
@@ -815,8 +815,7 @@ def main():
         n019_exp = ndspy.narc.NARC(r_col.files[f_col['a/0/1/9']])
         for ev in sp_cfg_rx.get('evolutions', []):
             rom_species = lut_rx.rom_species(ev['species'])
-            tgt = lut_rx.rom_species(ev['target']) if 'target' in ev else None
-            n019_exp.files[rom_species] = patch_evolution_levels(bytes(n019_exp.files[rom_species]), int(ev['new_level']), tgt, replace_method=ev.get('replace_method'))
+            n019_exp.files[rom_species] = apply_evolution_spec(bytes(n019_exp.files[rom_species]), ev, lut_rx)
 
         ls_rx_cfg = load_vol2_json('balance_learnsets.json', {'learnsets': [], 'tm_additions': [], 'ext_tm_additions': []})
         n018_exp = ndspy.narc.NARC(base_018_raw)
@@ -999,6 +998,11 @@ def main():
                 assert bytes(n_rx.files[450]) == exp_450, 'Vol. II a/0/0/2[450] Mega form names mismatch!'
                 assert bytes(n_rx.files[451]) == exp_451, 'Vol. II a/0/0/2[451] Mega heights mismatch!'
                 assert bytes(n_rx.files[471]) == exp_471, 'Vol. II a/0/0/2[471] Mega weights mismatch!'
+                from tools.vol2.gym_fields import battle_start_message_overrides as _gf_msgs_fn
+                _gf_msgs_rx = _gf_msgs_fn()
+                exp_19 = patch_gen5_dialogue_table(bytes(n002_def.files[19]), _gf_msgs_rx)
+                assert bytes(n_rx.files[19]) == exp_19, 'Vol. II a/0/0/2[19] gym field battle-start banners mismatch!'
+                _verify_gen5_forward_key(bytes(n_rx.files[19]), sorted(_gf_msgs_rx.keys()), 'Vol. II a/0/0/2[19]')
                 if dex_ov_rx:
                     _verify_gen5_forward_key(bytes(n_rx.files[442]), sorted(dex_ov_rx.keys()), 'Vol. II a/0/0/2[442]')
                     _verify_gen5_forward_key(bytes(n_rx.files[444]), sorted(dex_ov_444.keys()), 'Vol. II a/0/0/2[444]')

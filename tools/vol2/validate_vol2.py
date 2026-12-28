@@ -45,7 +45,7 @@ from tools.vol2.vol2_lib import (
     STRICT_AQUATIC_LAND_BAN, ALLOWED_AQUATIC_NON_WATER, FISHING_BIRD_BAN, SNOW_SPECIES,
     SNOW_FORMS, HEAT_SPECIES, WINTER_AREAS, climate_requirement,
     BB2Lookup, ability_item_issue, item_issue, norm_key, personal_index_for, read_personal, write_personal,
-    write_move, patch_evolution_levels, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
+    write_move, apply_evolution_spec, patch_learnset_detailed, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
     patch_custom_mart_prices,
     patch_gen5_dialogue_table, encode_trainer, rescale_trainer_levels,
     patch_encounter_file, read_levelup_moves, build_tm_move_map,
@@ -164,8 +164,7 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
     for e in species_cfg.get('evolutions', []):
         try:
             rom_species = lut.rom_species(e['species'])
-            target = lut.rom_species(e['target']) if 'target' in e else None
-            n019.files[rom_species] = patch_evolution_levels(bytes(n019.files[rom_species]), int(e['new_level']), target, replace_method=e.get('replace_method'))
+            n019.files[rom_species] = apply_evolution_spec(bytes(n019.files[rom_species]), e, lut)
         except Exception as exc:
             errors.append(f"[balance_evolutions] {e.get('species')}: {exc}")
     stats['species_patched'] = len(species_cfg.get('species', []))
@@ -4578,6 +4577,26 @@ def validate_all(rom: ndspy.rom.NintendoDSRom | None = None, *, balance_report: 
                     if not _m_ca or int(_m_ca.group(1)) != _exp_ca:
                         errors.append(f"[Law 1a TS-Sync] level-caps-data.ts row '{_rid_ts}' challengeAce={_m_ca.group(1) if _m_ca else '?'} != expected {_exp_ca}")
             stats['c_payload_sync'] = f'kUnovaVol2={_uvol2_c}, kJohtoVol2Caps={_jcaps_c}, {_matched_act2}/6 Act II bosses & TS synced'
+
+    # Gym Field Effects C-vs-JSON Sync Gate (shared/gym_field_rules.h <-> trainers_unova.json + trainers_johto.json)
+    from tools.vol2.gym_fields import FIELD_BY_SLUG as _GF_BY_SLUG, parse_c_gym_field_tables as _parse_gf_c
+    try:
+        _gf_v2_c, _ = _parse_gf_c()
+        _gf_v2_json: dict[int, str] = {}
+        for _tr_g in unova_cfg.get('trainers', []) + johto_cfg.get('trainers', []):
+            _fe = _tr_g.get('field_effect')
+            if _fe is not None:
+                if _fe not in _GF_BY_SLUG:
+                    errors.append(f"[Gym Fields] tr_{_tr_g['id']} unknown field_effect {_fe!r}")
+                else:
+                    _gf_v2_json[int(_tr_g['id'])] = _fe
+        if _gf_v2_c != _gf_v2_json:
+            errors.append(
+                f"[Gym Fields C-Sync] shared/gym_field_rules.h kVol2GymFields ({len(_gf_v2_c)}) "
+                f"!= Vol. II trainer JSON ({len(_gf_v2_json)})"
+            )
+    except Exception as _gf_exc:
+        errors.append(f'[Gym Fields C-Sync] {_gf_exc}')
 
     # Law 12a (Mart Schema & Evolution-Item Progression Gate):
     # 1. No mart may set BOTH replace_items and non-empty add_items (prevents silent item loss like Opelucid Mart).

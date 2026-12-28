@@ -1,13 +1,13 @@
 # Boundless Black 2 Vol. II — Pokémon, Retype & Evolution Changes
 
-> Auto-generated from `data/vol2/balance_species.json` (1080 species/forms, 207 audited base-species retypes, 15 surgical outlier trims, 41 evolution adjustments).
+> Auto-generated from `data/vol2/balance_species.json` (1080 species/forms, 208 audited base-species retypes, 15 surgical outlier trims, 49 evolution adjustments).
 
 ## Highlights
 - **Zero Dud Slot 1/2 Abilities From Lv 5:** Every playable non-legendary Pokémon, all **27 starter lines**, **389 non-starter pre-evolutions**, **all 24 regional pre-evolutions**, and **102 regional/alternate/mid-battle forms** roll meaningful, build-defining abilities in Slots 1 & 2.
 - **Cascade-White-2-Scale Viability Floor:** Fully-evolved non-legendaries (`n=452`) average **`512.4` BST** (`515` median; bottom 10th percentile lifted from `425 → 482`) while preserving pseudo-legendary and Legendary prestige.
 - **100% 3-Pillar Audited Retypes:** Every retype combines authentic lore/biology, competitive/defensive value, and native level-up STAB moves in `a/0/1/8` (`0` fake-STAB retypes).
 
-## 1. Audited Retypes (207 Base Species)
+## 1. Audited Retypes (208 Base Species)
 
 | # | Pokémon | Vanilla Type | Vol. II Type | BST | Vol. II Abilities | Design Rationale |
 |---:|---|---|---|---:|---|---|
@@ -77,6 +77,7 @@
 | 192 | **Sunflora** | Grass (Black 2) | **Grass/Fire** | 495 | Chlorophyll / Drought *(HA: Solar Power)* | BST 425 -> 495; Grass/Fire Drought/Chlorophyll sun turret (trimmed from 535) |
 | 197 | **Umbreon** | Dark (Black 2) | **Dark/Poison** | 535 | Filter / Synchronize *(HA: Inner Focus)* | Dark/Poison canonical Pokédex toxic-sweat tank (535 BST) |
 | 200 | **Misdreavus** | Ghost (Black 2) | **Ghost/Fairy** | 435 | Levitate / Misty Surge *(HA: Levitate)* |  |
+| 206 | **Dunsparce** | Normal (Black 2) | **Normal/Ground** | 415 | Serene Grace / Simple *(HA: Rattled)* | Normal/Ground like Dudunsparce, so Dig and Earthquake get STAB before it evolves |
 | 209 | **Snubbull** | Normal (Black 2) | **Fairy/Fighting** | 340 | Intimidate / Strong Jaw *(HA: Quick Feet)* |  |
 | 210 | **Granbull** | Normal (Black 2) | **Fairy/Fighting** | 515 | Intimidate / Strong Jaw *(HA: Quick Feet)* | Fairy/Fighting bulldog bruiser (500) |
 | 216 | **Teddiursa** | Normal (Black 2) | **Ground/Normal** | 370 | Pickup / Quick Feet *(HA: Honey Gather)* | Ground/Normal bridge to Ursaring and Ursaluna |
@@ -239,9 +240,9 @@
 | **Ursaluna (Form 1)** | 555 | **540** | -15 | `113/70/115/125/65/52` | Bloodmoon outlier trim (555->540 BST; pairs with Blood Moon 130 BP) |
 | **Arcanine (Form 1)** | 555 | **550** | -5 | `95/115/80/90/80/90` |  |
 
-## 3. Evolution Adjustments (41)
+## 3. Evolution Adjustments (49)
 
-| Pokémon | Target | New Evo Level | Note |
+| Pokémon | Target | New Condition | Note |
 |---|---|---:|---|
 | **Snom** | Frosmoth | **Lv 28** | Replaces nighttime friendship. Winter catches on Route 20 evolve in Split 3 (Elesa cap 30). |
 | **Riolu** | Lucario | **Lv 28** | Replaces daytime friendship. Gates 540 BST Lucario cleanly to Split 3 (Elesa cap 30). |
@@ -284,6 +285,14 @@
 | **Cascoon** | Dustox | **Lv 16** | Gate 475 BST Dustox past Cheren (Cap 13) into Split 1. |
 | **Spewpa** | Vivillon | **Lv 18** | Gate 475 BST Vivillon past Cheren (Cap 13) into Split 1. |
 | **Combee** | Vespiquen | **Lv 26** | Smooth 534 BST Vespiquen into mid-Split 3. |
+| **Glameow** | Purugly | **Lv 30** | 38 -> 30. Purugly arrives at the Elesa cap instead of after Clay. |
+| **Swinub** | Piloswine | **Lv 23** | 33 -> 23. Split 2 Swinub catches evolve before Burgh. |
+| **Slugma** | Magcargo | **Lv 28** | 38 -> 28, in line with other mid-game Stage 1 lines. |
+| **Chingling** | Chimecho | **Lv 24** | Replaces nighttime friendship with a plain level. |
+| **Budew** | Roselia | **High Friendship** | Drops the daytime requirement. High friendship evolves it at any hour. |
+| **Eevee** | Espeon | **Use Dawn Stone** | Replaces daytime friendship so every Eeveelution uses a stone. |
+| **Eevee** | Umbreon | **Use Moon Stone** | Replaces nighttime friendship so every Eeveelution uses a stone. |
+| **Eevee** | Sylveon | **Use Shiny Stone** | Replaces friendship with a Fairy move so every Eeveelution uses a stone. |
 
 ## 4. Complete Rebalanced Species & Forms Index (1080 Entries — vs Vanilla Black 2 / Native-Gen Base)
 
@@ -529,7 +538,7 @@
 | 203 | Girafarig | Black 2 | Normal/Psychic | 455 | `70/80/65/90/65/85` | Armor Tail / Sap Sipper *(HA: Cud Chew)* |
 | 204 | Pineco | Black 2 | Bug | 350 (+60) | `60/75/100/45/45/25` | Bulletproof / Sturdy *(HA: Overcoat)* |
 | 205 | Forretress | Black 2 | Bug/Steel | 500 (+35) | `85/95/140/55/80/45` | Bulletproof / Sturdy *(HA: Overcoat)* |
-| 206 | Dunsparce | Black 2 | Normal | 415 | `100/70/70/65/65/45` | Serene Grace / Simple *(HA: Rattled)* |
+| 206 | Dunsparce | Black 2 | **Normal/Ground** *(was Normal)* | 415 | `100/70/70/65/65/45` | Serene Grace / Simple *(HA: Rattled)* |
 | 207 | Gligar | Black 2 | Ground/Flying | 430 | `65/75/105/35/65/85` | Poison Heal / Tough Claws *(HA: Sand Veil)* |
 | 208 | Steelix | Black 2 | Steel/Ground | 530 (+20) | `80/95/200/55/70/30` | Sturdy / Heatproof *(HA: Rock Head)* |
 | 209 | Snubbull | Black 2 | **Fairy/Fighting** *(was Normal)* | 340 (+40) | `66/90/56/46/46/36` | Intimidate / Strong Jaw *(HA: Quick Feet)* |

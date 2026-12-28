@@ -1,6 +1,6 @@
 # Boundless Black 2 Vol. II — Move, Level-Up Learnset & TM Compatibility Changes
 
-> Auto-generated from `data/vol2/balance_moves.json` (301 moves) and `data/vol2/balance_learnsets.json` (920 custom level-up learnsets, 434 TM01–TM95 compatibility additions, 200 TML1 TM96–TM199 compatibility additions, 171 retyped breedable egg-move lines in `a/1/2/4`).
+> Auto-generated from `data/vol2/balance_moves.json` (301 moves) and `data/vol2/balance_learnsets.json` (920 custom level-up learnsets, 435 TM01–TM95 compatibility additions, 200 TML1 TM96–TM199 compatibility additions, 171 retyped breedable egg-move lines in `a/1/2/4`).
 > **Technician Note (`<= 60 BP`):** Because `Aerial Ace` is buffed to **70 BP** and `Pounce` to **65 BP**, both moves intentionally rise above Technician's `<= 60 BP` threshold—so Burgh's `Mega Scizor` receives Technician boosts strictly on `Bullet Punch` and `Dual Wingbeat`.
 > **Egg Moves & Breeding (`a/1/2/4`):** All **171** Vol. II-retyped breedable families receive matching STAB egg moves in `a/1/2/4`; mid-game **`Ditto` (`5%`)** is catchable in Split 5 **Chargestone Cave B2F (`enc_22`)**, while BW2's Route 3 Day Care unlocks in the Postgame.
 
@@ -32,7 +32,7 @@
 | **Blue Flare** | Fire | Spec | 130 | 85 → **90** | 5 | Law 7a signature reliability floor (130 BP, 85% -> 90% acc) |
 | **Bolt Strike** | Electric | Phys | 130 | 85 → **90** | 5 | Law 7a signature reliability floor (130 BP, 85% -> 90% acc) |
 | **Bone Club** | Ground | Phys | 65 → **75** | 85 → **100** | 20 |  |
-| **Bone Rush** | Ground | Phys | 25 | 90 → **95** | 10 | Reliable multi-hit Ground STAB |
+| **Bone Rush** | Ground | Phys | 25 | 90 → **100** | 10 | Reliable multi-hit Ground STAB |
 | **Bonemerang** | Ground | Phys | 50 → **55** | 90 → **100** | 10 |  |
 | **Bounce** | Flying | Phys | 85 → **95** | 85 → **95** | 5 |  |
 | **Breaking Swipe** | Dragon | Phys | 60 → **65** | 100 | 15 | Reliable physical Dragon Atk-drop TM178 (60 -> 65 BP) |
@@ -64,7 +64,7 @@
 | **Dragon Claw** | Dragon | Phys | 80 → **90** | 100 | 15 | Physical Dragon STAB parity |
 | **Dragon Hammer** | Dragon | Phys | 90 → **100** | 100 | 15 |  |
 | **Dragon Pulse** | Dragon | Spec | 90 → **95** | 100 | 10 |  |
-| **Dragon Rush** | Dragon | Phys | 100 | 75 → **85** | 10 | Viable heavy physical Dragon option |
+| **Dragon Rush** | Dragon | Phys | 100 | 75 → **90** | 10 | Viable heavy physical Dragon option |
 | **Dragon Tail** | Dragon | Phys | 60 | 90 → **100** | 10 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
 | **DragonBreath** | Dragon | Spec | 60 → **70** | 100 | 20 | Cascade W2 / BB2R consensus: mid-game Dragon 60 -> 70 BP |
 | **Drain Punch** | Fighting | Phys | 75 → **80** | 100 | 10 |  |
@@ -204,7 +204,7 @@
 | **Skitter Smack** | Bug | Phys | 70 → **75** | 90 → **100** | 10 |  |
 | **Sky Attack** | Flying | Phys | 140 | 90 → **95** | 5 | Charge-turn payoff reliability: 90% -> 95% |
 | **Sky Uppercut** | Fighting | Phys | 85 → **95** | 90 → **100** | 15 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
-| **Slam** | Normal | Phys | 80 → **85** | 75 → **95** | 20 | 3-hack consensus (RR/VW+/XYL): 80/75% -> 85/95% |
+| **Slam** | Normal | Phys | 80 → **85** | 75 → **100** | 20 | 80/75% -> 85/100% |
 | **Slash** | Normal | Phys | 70 → **80** | 100 | 20 |  |
 | **Sludge** | Poison | Spec | 65 → **75** | 100 | 20 | 4-hack consensus (CW2/RenPlat/Lumi/BB2R): 65 -> 75 BP |
 | **Smart Strike** | Steel | Phys | 70 → **80** | 0 → **101** | 10 | Never-miss physical Steel STAB |
@@ -234,7 +234,7 @@
 | **Swift** | Normal | Spec | 60 → **70** | — | 20 |  |
 | **Syrup Bomb** | Grass | Spec | 60 → **65** | 85 → **95** | 10 | Reliable Grass Speed-drop signature (60/85% -> 65/95%) |
 | **Tail Slap** | Normal | Phys | 25 | 85 → **100** | 10 | 3-hack consensus (CW2/RR/VW+): 95% -> 100% accuracy |
-| **Take Down** | Normal | Phys | 90 | 85 → **95** | 20 | 4-hack consensus (CW2/RR/XYL/VW+): 85% -> 95% acc |
+| **Take Down** | Normal | Phys | 90 | 85 → **100** | 20 | 85% -> 100% acc |
 | **Thunder Fang** | Electric | Phys | 65 → **75** | 95 → **100** | 15 | Reliable Strong Jaw Electric fang |
 | **ThunderPunch** | Electric | Phys | 75 → **85** | 100 | 15 |  |
 | **ThunderShock** | Electric | Spec | 40 → **45** | 100 | 30 |  |
@@ -305,7 +305,7 @@
 | **Spore** | Grass | Status | 0 | 100 | 15 → **5** | Tactical PP discipline (15->5 PP, zero sleep-spam) |
 | **Stealth Rock** | Rock | Status | 0 | — | 20 → **10** | Tactical PP discipline (20->10 PP) |
 | **Sticky Web** | Bug | Status | 0 | 0 → **101** | 20 → **10** | Tactical PP discipline (20->10 PP) |
-| **Submission** | Fighting | Phys | 80 → **95** | 80 → **95** | 25 → **20** | 7-hack consensus (CW2/IE/RR/VW+): 80/80% -> 95/95% |
+| **Submission** | Fighting | Phys | 80 → **95** | 80 → **100** | 25 → **20** | 80/80% -> 95/100% |
 | **Swords Dance** | Normal | Status | 0 | — | 30 → **10** | Tactical PP discipline (20->10 PP) |
 | **Tail Glow** | Bug | Status | 0 | — | 20 → **5** | Tactical PP discipline (20->5 PP) |
 | **Thunder** | Electric | Spec | 120 → **110** | 70 → **80** | 10 | Modest base accuracy QoL outside Rain |
@@ -355,7 +355,7 @@
 | **Nidorino** | Lv 42 Barb Barrage, Lv 44 Sludge Wave, Lv 48 Ice Beam, Lv 54 Skull Bash, Lv 58 Gunk Shot | — |  |
 | **Nidoking** | Lv 26 Poison Jab, Lv 38 Earth Power, Lv 42 Barb Barrage, Lv 44 Sludge Wave, Lv 48 Ice Beam, Lv 50 Skull Bash, Lv 52 Earthquake, Lv 58 Gunk Shot | Lv 12 Flatter, Lv 29 Captivate |  |
 | **Clefairy** | Lv 36 Moonlight | Lv 58 After You |  |
-| **Clefable** | Lv 1 Encore, Lv 21 Magical Leaf, Lv 36 Moonlight, Lv 38 Body Slam, Lv 44 Moonblast, Lv 48 Meteor Mash | — |  |
+| **Clefable** | Lv 1 Encore, Lv 21 Magical Leaf, Lv 26 Moonlight, Lv 38 Body Slam, Lv 44 Moonblast, Lv 48 Meteor Mash | — |  |
 | **Vulpix** | Lv 12 Disarming Voice, Lv 22 Draining Kiss, Lv 32 Dazzling Gleam, Lv 36 Shadow Ball | Lv 47 Captivate |  |
 | **Vulpix (F1)** | Lv 12 Icy Wind, Lv 16 Dazzling Gleam, Lv 18 Draining Kiss, Lv 20 Aurora Beam, Lv 24 Encore, Lv 26 Freeze-Dry, Lv 30 Moonblast, Lv 34 Ice Beam, Lv 36 Aurora Veil, Lv 42 Blizzard, Lv 42 Nasty Plot | Lv 47 Captivate |  |
 | **Ninetales** | Lv 12 Disarming Voice, Lv 22 Draining Kiss, Lv 28 Dazzling Gleam, Lv 29 Extrasensory, Lv 36 Shadow Ball, Lv 37 Mystical Fire, Lv 38 Moonblast, Lv 40 Fire Blast, Lv 42 Nasty Plot, Lv 50 Inferno, Lv 58 Heat Wave | Lv 1 Tail Whip, Lv 1 Grudge, Lv 1 Captivate |  |
@@ -393,7 +393,7 @@
 | **Machamp** | Lv 28 Mach Punch, Lv 36 Bullet Punch, Lv 42 Drain Punch, Lv 46 Stone Edge, ~~Wake-Up Slap~~ *(removed)* | — |  |
 | **Bellsprout** | Lv 10 Acid Spray, Lv 36 Sucker Punch, Lv 38 Poison Jab, Lv 54 Gunk Shot | — |  |
 | **Weepinbell** | Lv 14 Acid Spray, Lv 40 Sucker Punch, Lv 42 Poison Jab, Lv 58 Gunk Shot | — |  |
-| **Victreebel** | Lv 14 Acid Spray, Lv 38 Sucker Punch, Lv 40 Poison Jab, Lv 41 Slam, Lv 58 Gunk Shot | Lv 1 Sweet Scent |  |
+| **Victreebel** | Lv 14 Acid Spray, Lv 30 Poison Jab, Lv 38 Sucker Punch, Lv 41 Slam, Lv 58 Gunk Shot | Lv 1 Sweet Scent |  |
 | **Tentacool** | Lv 14 Venoshock, Lv 16 Brine, ~~Acid Armor~~ *(removed)* | — |  |
 | **Tentacruel** | Lv 18 Venoshock, Lv 20 Brine, ~~Acid Armor~~ *(removed)* | — |  |
 | **Geodude** | Lv 12 Bulldoze, Lv 38 Drill Run, Lv 50 Skull Bash, Lv 54 Rock Wrecker | — |  |
@@ -489,11 +489,11 @@
 | **Sentret** | Lv 23 Take Down, Lv 33 Play Rough, Lv 40 Tidy Up, Lv 48 Last Resort | — |  |
 | **Furret** | Lv 27 Take Down, Lv 37 Play Rough, Lv 40 Tidy Up, Lv 52 Last Resort | — |  |
 | **Hoothoot** | Lv 20 Psybeam, Lv 28 Psyshock, Lv 34 Psychic, Lv 54 Hurricane | — |  |
-| **Noctowl** | Lv 24 Psybeam, Lv 32 Psyshock, Lv 38 Psychic, Lv 44 Moonblast, Lv 58 Hurricane | Lv 1 Growl, Lv 1 Foresight |  |
+| **Noctowl** | Lv 24 Psybeam, Lv 30 Roost, Lv 32 Psyshock, Lv 38 Psychic, Lv 44 Moonblast, Lv 58 Hurricane | Lv 1 Growl, Lv 1 Foresight |  |
 | **Ledyba** | Lv 12 Struggle Bug, Lv 42 Swords Dance, Lv 58 Superpower | — |  |
 | **Ledian** | Lv 12 Struggle Bug, Lv 22 Mach Punch, Lv 24 Sky Uppercut, Lv 28 Drain Punch, Lv 34 Ice Punch, Lv 38 ThunderPunch, Lv 42 Swords Dance, Lv 48 Hammer Arm, Lv 58 Superpower | Lv 1 Comet Punch, Lv 1 Supersonic, Lv 12 Safeguard |  |
 | **Spinarak** | Lv 1 Psychic Fangs, Lv 12 Poison Fang, Lv 14 Bite, Lv 16 Leech Life, Lv 19 Skitter Smack, Lv 24 Night Slash, Lv 30 Sucker Punch, Lv 36 Silk Trap | Lv 1 Constrict, Lv 5 Scary Face, Lv 22 Fury Swipes |  |
-| **Ariados** | Lv 1 Psychic Fangs, Lv 14 Bite, Lv 20 Leech Life, Lv 23 Skitter Smack, Lv 24 Night Slash, Lv 36 Cross Poison, Lv 36 Silk Trap, Lv 42 Sucker Punch | Lv 1 Constrict, Lv 12 Scary Face, Lv 30 Spider Web |  |
+| **Ariados** | Lv 1 Psychic Fangs, Lv 14 Bite, Lv 20 Leech Life, Lv 23 Skitter Smack, Lv 24 Night Slash, Lv 30 Toxic Spikes, Lv 36 Cross Poison, Lv 36 Silk Trap, Lv 42 Sucker Punch, ~~Absorb~~ *(removed)* | Lv 1 Constrict, Lv 12 Scary Face, Lv 30 Spider Web |  |
 | **Crobat** | Lv 29 Crunch, Lv 34 Dual Wingbeat, Lv 40 U-turn, Lv 46 Gunk Shot, Lv 50 Nasty Plot | — |  |
 | **Chinchou** | Lv 32 Volt Switch, Lv 45 Thunder, Lv 48 Electro Shot | — |  |
 | **Lanturn** | Lv 36 Volt Switch, Lv 48 Electro Shot, Lv 49 Thunder | — |  |
@@ -521,8 +521,8 @@
 | **Yanma** | Lv 12 Struggle Bug, Lv 25 Signal Beam, Lv 58 Boomburst | — |  |
 | **Wooper** | Lv 18 Mud Bomb, Lv 29 Waterfall, Lv 45 Dive | — |  |
 | **Quagsire** | Lv 18 Mud Bomb, Lv 30 Ice Punch, Lv 33 Waterfall, Lv 49 Dive | — |  |
-| **Espeon** | Lv 30 Psychic Noise, Lv 36 Hyper Voice, Lv 38 Power Gem, Lv 40 Psyshock, Lv 46 Aura Sphere, Lv 46 Calm Mind | — |  |
-| **Umbreon** | Lv 14 Snarl, Lv 15 Clear Smog, Lv 25 Venoshock, Lv 32 Foul Play, Lv 36 Hyper Voice, Lv 36 Sludge Bomb, Lv 38 Toxic, Lv 46 Calm Mind, Lv 46 Dark Pulse, Lv 46 Slack Off, Lv 58 Night Daze | Lv 17 Confuse Ray, Lv 29 Screech, Lv 37 Mean Look, Lv 45 Guard Swap |  |
+| **Espeon** | Lv 30 Psychic Noise, Lv 36 Hyper Voice, Lv 38 Power Gem, Lv 40 Calm Mind, Lv 40 Psyshock, Lv 46 Aura Sphere | — |  |
+| **Umbreon** | Lv 14 Snarl, Lv 15 Clear Smog, Lv 25 Venoshock, Lv 32 Foul Play, Lv 36 Hyper Voice, Lv 36 Sludge Bomb, Lv 38 Toxic, Lv 40 Calm Mind, Lv 46 Dark Pulse, Lv 46 Slack Off, Lv 58 Night Daze | Lv 17 Confuse Ray, Lv 29 Screech, Lv 37 Mean Look, Lv 45 Guard Swap |  |
 | **Murkrow** | Lv 34 Drill Peck, Lv 40 Sucker Punch, Lv 58 Brave Bird | — |  |
 | **Slowking** | Lv 9 Water Pulse, Lv 12 Psybeam, Lv 30 Scald, Lv 30 Surf, Lv 41 Psychic Noise, Lv 58 Future Sight, ~~Water Gun~~ *(removed)*, ~~Confusion~~ *(removed)* | Lv 54 Psych Up |  |
 | **Misdreavus** | Lv 14 Disarming Voice, Lv 20 Confuse Ray, Lv 26 Dazzling Gleam, Lv 28 Draining Kiss, Lv 36 Nasty Plot, Lv 38 Moonblast, Lv 44 Mystical Fire, Lv 46 Energy Ball, Lv 58 Alluring Voice | Lv 19 Mean Look |  |
@@ -530,7 +530,7 @@
 | **Girafarig** | Lv 42 Nasty Plot, Lv 45 Psychic | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Pineco** | Lv 46 Steamroller, ~~Detect~~ *(removed)* | — |  |
 | **Forretress** | Lv 44 Iron Head, Lv 50 Steamroller | — |  |
-| **Dunsparce** | Lv 12 Quick Attack, Lv 17 Uproar, Lv 38 Earthquake, Lv 40 Moonblast | Lv 6 Spite, Lv 11 Screech, Lv 23 Drill Run, Lv 30 Ice Spinner |  |
+| **Dunsparce** | Lv 12 Quick Attack, Lv 17 Uproar, Lv 38 Earthquake, Lv 40 Moonblast | Lv 6 Spite, Lv 11 Screech, Lv 13 Dual Wingbeat, Lv 30 Ice Spinner |  |
 | **Gligar** | Lv 12 Bulldoze, Lv 21 Bone Club, Lv 30 Aerial Ace | — |  |
 | **Steelix** | Lv 10 Bulldoze, Lv 10 Rock Tomb, Lv 44 Earthquake, Lv 50 Head Smash | Lv 1 Bind, Lv 1 Harden, Lv 31 Screech |  |
 | **Snubbull** | Lv 10 Low Sweep, Lv 11 Rock Smash, Lv 12 Disarming Voice, Lv 24 Brick Break, Lv 32 Close Combat, Lv 49 Skull Bash, Lv 54 Spirit Break | — |  |
@@ -592,7 +592,7 @@
 | **Ludicolo** | Lv 20 Water Pulse, Lv 21 Giga Drain, Lv 25 Uproar, Lv 39 Muddy Water, Lv 42 Hydro Pump | — |  |
 | **Seedot** | Lv 12 Nature Power | — | Delayed-evo reward: learns signature/core STAB earlier than evolution |
 | **Nuzleaf** | Lv 38 Dark Pulse | — |  |
-| **Shiftry** | Lv 0 Fake Out, Lv 0 Razor Leaf, Lv 13 Nature Power, Lv 16 Sucker Punch, Lv 20 Razor Wind, Lv 25 Leaf Blade, Lv 38 Dark Pulse, Lv 46 Solar Blade | — |  |
+| **Shiftry** | Lv 0 Fake Out, Lv 0 Razor Leaf, Lv 13 Nature Power, Lv 16 Sucker Punch, Lv 20 Razor Wind, Lv 21 Synthesis, Lv 25 Leaf Blade, Lv 38 Dark Pulse, Lv 46 Solar Blade | — |  |
 | **Taillow** | Lv 10 Hyper Voice, Lv 18 Chip Away, Lv 40 Boomburst, Lv 42 Heat Wave, Lv 54 Drill Peck | — |  |
 | **Swellow** | Lv 14 Hyper Voice, Lv 18 Quick Attack, Lv 22 Chip Away, Lv 30 Facade, Lv 40 Brave Bird, Lv 44 Boomburst, Lv 46 Heat Wave, Lv 58 Drill Peck | — |  |
 | **Wingull** | Lv 11 Chilling Water, Lv 28 Weather Ball, Lv 36 U-turn, Lv 37 Scald | — |  |
@@ -684,7 +684,7 @@
 | **Huntail** | Lv 28 Crunch, Lv 30 Ice Fang, Lv 34 Psychic Fangs, Lv 34 Surf, Lv 40 Liquidation, Lv 44 Ice Beam, Lv 44 Sucker Punch, Lv 51 Muddy Water | — |  |
 | **Gorebyss** | Lv 15 Aurora Beam, Lv 18 Icy Wind, Lv 26 Draining Kiss, Lv 34 Surf, Lv 40 Moonblast, Lv 44 Ice Beam, Lv 45 Dragon Pulse, Lv 46 Freeze-Dry, Lv 48 Shell Smash, Lv 51 Muddy Water | — |  |
 | **Relicanth** | Lv 29 Rock Slide, Lv 32 Waterfall, Lv 57 Stone Edge | — |  |
-| **Luvdisc** | Lv 14 Icy Wind, Lv 20 Draining Kiss, Lv 24 Aurora Beam, Lv 28 Scald, Lv 34 Moonblast, Lv 40 Calm Mind, Lv 42 Freeze-Dry, Lv 44 Ice Beam, ~~Lovely Kiss~~ *(removed)* | Lv 49 Safeguard |  |
+| **Luvdisc** | Lv 14 Icy Wind, Lv 20 Draining Kiss, Lv 24 Aurora Beam, Lv 24 Flip Turn, Lv 28 Scald, Lv 34 Moonblast, Lv 40 Calm Mind, Lv 42 Freeze-Dry, Lv 44 Ice Beam, ~~Lovely Kiss~~ *(removed)*, ~~Captivate~~ *(removed)* | Lv 49 Safeguard |  |
 | **Bagon** | Lv 46 Dragon Rush, Lv 54 Outrage | — |  |
 | **Shelgon** | Lv 46 Dragon Rush, Lv 54 Outrage | — |  |
 | **Salamence** | Lv 44 Acrobatics, Lv 50 Dragon Rush, Lv 58 Fly, Lv 58 Outrage | — |  |
@@ -705,7 +705,7 @@
 | **Torterra** | Lv 22 Wood Hammer, Lv 46 Headlong Rush, Lv 49 Rock Wrecker, Lv 52 Shell Smash, Lv 58 Skull Bash | — |  |
 | **Chimchar** | Lv 14 Mach Punch, Lv 18 Fire Punch, Lv 40 U-turn, Lv 44 Nasty Plot, Lv 54 Overheat | — |  |
 | **Monferno** | Lv 18 Fire Punch, Lv 32 Drain Punch, Lv 32 Sky Uppercut, Lv 40 U-turn, Lv 43 Hammer Arm, Lv 44 Nasty Plot, Lv 54 Overheat | — |  |
-| **Infernape** | Lv 22 Fire Punch, Lv 28 Mach Punch, Lv 36 Drain Punch, Lv 36 Sky Uppercut, Lv 44 U-turn, Lv 47 Hammer Arm, Lv 48 Nasty Plot, Lv 58 Overheat | Lv 1 Leer, Lv 16 Fury Swipes, Lv 42 Fire Spin |  |
+| **Infernape** | Lv 22 Fire Punch, Lv 28 Mach Punch, Lv 36 Drain Punch, Lv 36 Nasty Plot, Lv 36 Sky Uppercut, Lv 44 U-turn, Lv 47 Hammer Arm, Lv 58 Overheat | Lv 1 Leer, Lv 16 Fury Swipes, Lv 42 Fire Spin |  |
 | **Piplup** | Lv 13 Chilling Water, Lv 32 Flip Turn, Lv 44 Roost, Lv 50 Hurricane | — |  |
 | **Prinplup** | Lv 13 Chilling Water, Lv 32 Flip Turn, Lv 44 Roost, Lv 54 Hurricane | — |  |
 | **Empoleon** | Lv 13 Chilling Water, Lv 36 Flip Turn, Lv 42 Flash Cannon, Lv 48 Roost, Lv 58 Hurricane, Lv 58 Steel Beam, ~~Make It Rain~~ *(removed)* | Lv 4 Growl, Lv 24 Swagger, Lv 46 Mist |  |
@@ -724,7 +724,7 @@
 | **Cranidos** | Lv 11 Breaking Swipe, Lv 26 Dragon Claw, Lv 42 Dragon Rush, Lv 44 Outrage, Lv 49 Stone Edge, Lv 54 Rock Wrecker | — |  |
 | **Rampardos** | Lv 15 Breaking Swipe, Lv 30 Dragon Claw, Lv 46 Dragon Rush, Lv 48 Outrage, Lv 53 Stone Edge, Lv 58 Rock Wrecker | — |  |
 | **Shieldon** | Lv 20 Iron Head, Lv 50 Skull Bash, Lv 54 Head Smash, Lv 54 Rock Wrecker | — |  |
-| **Bastiodon** | Lv 24 Iron Head, Lv 54 Skull Bash, Lv 58 Head Smash, Lv 58 Rock Wrecker, ~~Detect~~ *(removed)* | — |  |
+| **Bastiodon** | Lv 24 Iron Head, Lv 32 Body Press, Lv 54 Skull Bash, Lv 58 Head Smash, Lv 58 Rock Wrecker, ~~Detect~~ *(removed)* | — |  |
 | **Burmy** | ~~Detect~~ *(removed)* | — |  |
 | **Wormadam** | Lv 10 Struggle Bug, Lv 25 Leaf Tornado, Lv 41 Energy Ball | — |  |
 | **Wormadam (F1)** | Lv 38 Rock Blast | — |  |
@@ -787,7 +787,7 @@
 | **Gliscor** | Lv 10 Bulldoze, Lv 21 Bone Club, Lv 30 Aerial Ace, Lv 42 Roost, Lv 58 Earthquake | — |  |
 | **Mamoswine** | Lv 36 Ice Shard, Lv 38 Icicle Crash, Lv 42 High Horsepower, Lv 46 Knock Off, Lv 48 Headlong Rush, Lv 56 Mountain Gale, Lv 58 Double-Edge | Lv 1 Scary Face |  |
 | **Porygon-Z** | Lv 12 Shock Wave, Lv 24 Discharge, Lv 36 Thunderbolt, Lv 44 Volt Switch | Lv 45 Metal Sound |  |
-| **Gallade** | Lv 30 Calm Mind, Lv 40 Hyper Voice, Lv 45 Cross Poison | — |  |
+| **Gallade** | Lv 30 Calm Mind, Lv 40 Hyper Voice, Lv 42 Sacred Sword, Lv 45 Cross Poison | — |  |
 | **Probopass** | Lv 1 AncientPower, Lv 1 Rock Blast, Lv 1 Shock Wave, Lv 17 Discharge, Lv 23 Earth Power, Lv 28 Volt Switch, Lv 48 Thunderbolt, Lv 58 Steel Beam | Lv 1 Gravity, Lv 43 Lock-On |  |
 | **Dusknoir** | Lv 0 Shadow Punch, Lv 24 Power-Up Punch, Lv 37 Drain Punch, Lv 44 Mach Punch, Lv 48 Ice Punch, Lv 50 Focus Punch, Lv 50 Ice Hammer, Lv 58 Superpower | Lv 1 Leer, Lv 1 Gravity, Lv 9 Foresight, Lv 49 Mean Look |  |
 | **Froslass** | Lv 35 Frost Breath, Lv 36 Freeze-Dry, Lv 36 Nasty Plot, Lv 40 Ice Beam, Lv 44 Bitter Malice, Lv 44 Blizzard, Lv 44 Shadow Ball, Lv 48 Snowscape, Lv 55 Alluring Voice | Lv 31 Captivate |  |
@@ -852,7 +852,7 @@
 | **Sawk** | Lv 16 Rock Tomb, Lv 24 Stealth Rock, Lv 29 Strength, Lv 30 Rock Slide, Lv 44 Stone Edge, Lv 50 Double-Edge, Lv 54 Last Resort | Lv 1 Leer, Lv 1 Focus Energy, Lv 29 Retaliate |  |
 | **Sewaddle** | Lv 12 Fury Cutter, Lv 18 Razor Leaf, Lv 21 Skitter Smack, Lv 26 Leaf Blade, Lv 42 Silk Trap, Lv 54 Power Whip | — |  |
 | **Swadloon** | Lv 12 Fury Cutter, Lv 22 Bug Bite, Lv 25 Skitter Smack, Lv 30 Leaf Blade, Lv 42 Silk Trap, Lv 58 Power Whip, ~~Protect~~ *(removed)*, ~~Seed Bomb~~ *(removed)* | — |  |
-| **Leavanny** | Lv 12 Fury Cutter, Lv 25 Skitter Smack, Lv 42 Silk Trap, Lv 58 Power Whip, ~~Victory Dance~~ *(removed)* | — |  |
+| **Leavanny** | Lv 12 Fury Cutter, Lv 25 Skitter Smack, Lv 36 Sticky Web, Lv 42 Silk Trap, Lv 58 Power Whip, ~~Victory Dance~~ *(removed)* | — |  |
 | **Venipede** | Lv 12 Poison Fang, Lv 38 Mortal Spin, Lv 53 Outrage, ~~Detect~~ *(removed)*, ~~Cross Poison~~ *(removed)* | — |  |
 | **Whirlipede** | Lv 12 Poison Fang, Lv 17 Bug Bite, Lv 38 Mortal Spin, Lv 57 Outrage, ~~Detect~~ *(removed)*, ~~Cross Poison~~ *(removed)* | — |  |
 | **Scolipede** | Lv 12 Poison Fang, Lv 17 X-Scissor, Lv 38 Mortal Spin, Lv 57 Outrage, ~~Cross Poison~~ *(removed)* | Lv 1 Screech |  |
@@ -1119,7 +1119,7 @@
 | **Cinderace** | Lv 36 Pyro Ball, Lv 42 U-turn, Lv 48 High Jump Kick, Lv 52 Sucker Punch, Lv 56 Flare Blitz | — |  |
 | **Furfrou** |  | — |  |
 | **Hawlucha** | Lv 34 Acrobatics, Lv 38 Swords Dance, Lv 42 Close Combat | — |  |
-| **Sylveon** | Lv 32 Mystical Fire, Lv 36 Hyper Voice, Lv 40 Psyshock, Lv 42 Sparkly Swirl, Lv 46 Calm Mind | Lv 1 Growl, Lv 25 Skill Swap, Lv 45 Psych Up |  |
+| **Sylveon** | Lv 32 Mystical Fire, Lv 36 Hyper Voice, Lv 40 Calm Mind, Lv 40 Psyshock, Lv 42 Sparkly Swirl | Lv 1 Growl, Lv 25 Skill Swap, Lv 45 Psych Up |  |
 | **Flamigo** | Lv 12 Quick Attack | — |  |
 | **Minior** | Lv 12 Rock Throw, Lv 16 Air Cutter, Lv 44 Acrobatics | — |  |
 | **Oricorio** | Lv 12 Ember, Lv 44 Flamethrower | — |  |
@@ -1240,7 +1240,7 @@
 | **IronCrown** | Lv 55 Tachyon Cutter, Lv 65 Psychic, Lv 75 Focus Blast | — | Paradox signature & coverage polish |
 | **Pecharunt** | Lv 55 Malignant Chain, Lv 65 Shadow Ball, Lv 75 Nasty Plot, ~~Withdraw~~ *(removed)* | — | Static Slowpoke Well Mythical signature polish |
 
-## 4. TM01–TM95 Compatibility Additions (434 Pokémon/Forms)
+## 4. TM01–TM95 Compatibility Additions (435 Pokémon/Forms)
 
 | Pokémon | Added Compatible TMs |
 |---|---|
@@ -1575,6 +1575,7 @@
 | **Seismitoad** | Rock Smash |
 | **Throh** | Rock Smash, Earthquake, Bulldoze, Dig |
 | **Sawk** | Rock Smash, Rock Tomb, Rock Slide, Stone Edge |
+| **Leavanny** | U-turn |
 | **Venipede** | Rock Smash |
 | **Whirlipede** | Rock Smash |
 | **Scolipede** | Rock Smash |

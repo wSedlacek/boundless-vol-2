@@ -67,10 +67,10 @@
   },
   "vol2": {
     "name": "Vol. II & III · Gen I–V",
-    "count": 596,
-    "mean": 36.2,
-    "median": 38,
-    "retype": 29.9,
+    "count": 597,
+    "mean": 36.1,
+    "median": 37,
+    "retype": 30.0,
     "ability": 95.6
   },
   "vol3": {
@@ -882,13 +882,13 @@
   ],
   "learn": [
     920,
-    434,
+    435,
     200,
     171
   ],
   "moves": 301,
   "species": 1080,
-  "evolutions": 41,
+  "evolutions": 49,
   "locations": 219,
   "shops": 33,
   "trades": 35,

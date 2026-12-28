@@ -180,6 +180,9 @@ def build_reverse_evolution_map(
             if dst_sp == 0 or (dst_sp, dst_form) == (src_sp, src_form):
                 continue
             prev = pre_evo.get((dst_sp, dst_form))
+            # Mega Eevee G keeps a stale copy of Eevee's table. Battle-only forms never evolve.
+            if prev is not None and prev[:2] == (src_sp, 0) and src_form:
+                continue
             if prev is None or threshold < prev[2]:
                 pre_evo[(dst_sp, dst_form)] = (src_sp, src_form, threshold)
 

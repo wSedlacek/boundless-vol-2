@@ -559,7 +559,7 @@ def patch_evolution_levels(raw: bytes, new_level: int, target_species: int | Non
         if method == 0:
             continue
         if replace_method is not None:
-            if replace_method not in (36, 37, 39) or not target_species or not 2 <= new_level <= 100:
+            if replace_method not in FRIENDSHIP_EVO_METHODS or not target_species or not 2 <= new_level <= 100:
                 raise ValueError('Expected a targeted friendship-to-level conversion')
             if method == replace_method and target & 0x7FF == target_species:
                 struct.pack_into('<HH', buf, slot * 6, 4, new_level)
@@ -570,6 +570,43 @@ def patch_evolution_levels(raw: bytes, new_level: int, target_species: int | Non
             changed += 1
     assert changed > 0, f'No level-up evolution found to update (target_species={target_species})'
     return bytes(buf)
+
+
+FRIENDSHIP_EVO_METHODS = (1, 2, 3, 36, 37, 39)
+
+
+def replace_evolution_method(raw: bytes, target_species: int, old_method: int, new_method: int,
+                             new_param: int | None = None) -> bytes:
+    """Swap one targeted friendship evolution for another method, keeping the param unless given."""
+    if old_method not in FRIENDSHIP_EVO_METHODS + (42,) or not target_species:
+        raise ValueError('Expected a targeted friendship evolution to replace')
+    buf = bytearray(raw)
+    changed = 0
+    for slot in range(len(buf) // 6):
+        method, param, target = struct.unpack_from('<HHH', buf, slot * 6)
+        if method == old_method and target & 0x7FF == target_species:
+            struct.pack_into('<HH', buf, slot * 6, new_method, param if new_param is None else new_param)
+            changed += 1
+    assert changed > 0, f'No method {old_method} evolution to species {target_species}'
+    return bytes(buf)
+
+
+def apply_evolution_spec(raw: bytes, spec: dict, lut: 'BB2Lookup') -> bytes:
+    """Apply one balance_species.json `evolutions` entry to an a/0/1/9 table."""
+    target = lut.rom_species(spec['target']) if 'target' in spec else None
+    if 'new_item' in spec:
+        return replace_evolution_method(raw, target, int(spec['replace_method']), 8, lut.item_id(spec['new_item']))
+    if 'new_method' in spec:
+        return replace_evolution_method(raw, target, int(spec['replace_method']), int(spec['new_method']))
+    return patch_evolution_levels(raw, int(spec['new_level']), target, replace_method=spec.get('replace_method'))
+
+
+def evolution_spec_label(spec: dict) -> str:
+    if 'new_item' in spec:
+        return f"Use {spec['new_item']}"
+    if 'new_method' in spec:
+        return {39: 'High Friendship'}.get(int(spec['new_method']), f"Method {spec['new_method']}")
+    return f"Lv {spec['new_level']}"
 
 
 def read_levelup_moves(raw: bytes, max_level: int = 100) -> set[int]:

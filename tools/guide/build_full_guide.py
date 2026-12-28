@@ -8232,8 +8232,24 @@ def main(*, bw1_gifts: bool = False, trilogy_teams: bool = False) -> None:
                 if multi else '🏆 Verified Strategy &amp; Counterplay'
             )
             parts_c: list[str] = [prep_summary(c)]
-            if c.get('gimmick'):
-                parts_c.append(f'<div class="sol-gimmick"><b>🎯 Battle Profile:</b> {_linkify_strategy_text(c["gimmick"])}</div>')
+            _raw_tids = c.get('trainer_ids')
+            _flat_tids = (
+                [v for sub in _raw_tids.values() for v in (sub if isinstance(sub, list) else [sub])]
+                if isinstance(_raw_tids, dict) else (_raw_tids or [])
+            )
+            _fe_slug = next(
+                (tr_by_id[int(t)].get('field_effect') for t in _flat_tids if str(t).isdigit() and int(t) in tr_by_id and tr_by_id[int(t)].get('field_effect')),
+                None,
+            )
+            _fe_prefix = ''
+            if _fe_slug:
+                from tools.vol2.gym_fields import FIELD_BY_SLUG as _GF_BY_SLUG
+                _gf_spec = _GF_BY_SLUG.get(_fe_slug)
+                if _gf_spec:
+                    _fe_prefix = f'<b>Field Effect — {html.escape(_gf_spec.name)}:</b> {html.escape(_gf_spec.summary)} '
+            if c.get('gimmick') or _fe_prefix:
+                _gim_body = _linkify_strategy_text(c['gimmick']) if c.get('gimmick') else ''
+                parts_c.append(f'<div class="sol-gimmick"><b>🎯 Battle Profile:</b> {_fe_prefix}{_gim_body}</div>')
             if c.get('prep'):
                 parts_c.append(f'<div class="sol-prep"><b>🎒 Before You Battle:</b> {_linkify_strategy_text(c["prep"])}</div>')
             if c.get('strategy_plan'):

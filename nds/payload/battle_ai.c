@@ -6,6 +6,10 @@
  * back into permanent RAM with an explicit .text section. */
 #pragma clang section text=".ai_vm" rodata=".ai_vm_rodata"
 #define AI_VM __attribute__((section(".ai_vm"), noinline))
+#include "gym_field_rules.h"
+
+extern uint32_t nds_gym_field_eval_ratio(void* mainMod, void* atk, void* def,
+                                         uint16_t moveId, uint8_t moveType);
 
 /* Boundless enemy AI policy hooks.
  * Uses native Boundless/BW2 battle scripts (a/1/6/9) and engine damage helpers.
@@ -508,7 +512,8 @@ static __attribute__((noinline)) uint32_t calc_type_eff_vs_mon(uint32_t moveType
 // Shared move-flag immunity helper (used by both AI and Battle Info HUD)
 __attribute__((noinline))
 int ai_is_sound_or_bulletproof_blocked(uint32_t moveId, uint32_t abil) {
-    if (abil == ABIL_SOUNDPROOF && B2_PML_MoveGetFlag(moveId, 8) != 0) return 1;
+    if (abil == ABIL_SOUNDPROOF &&
+        gfr_is_sound_move((uint16_t)moveId, (uint8_t)(B2_PML_MoveGetFlag(moveId, 8) != 0))) return 1;
     if (abil == ABIL_BULLETPROOF && move_in_table(kBulletproofMoves, sizeof(kBulletproofMoves)/2, moveId)) return 1;
     if (abil == ABIL_WIND_RIDER && move_in_table(kWindMoves, sizeof(kWindMoves)/2, moveId)) return 1;
     return 0;
@@ -1027,6 +1032,14 @@ static uint32_t adjust_switch_move_power(void* btlClient, void* candMon, void* e
             // Vol. II Heavy Metal (+25% Def -> ~0.8x phys dmg) / Light Metal (-20% Def -> 1.25x phys dmg)
             if (enemyAbil == ABIL_HEAVY_METAL) val -= (val >> 3) + (val >> 4);
             else if (enemyAbil == ABIL_LIGHT_METAL) val += (val >> 2);
+        }
+    }
+
+    {
+        void* mainMod = *(void* const*)((const uint8_t*)sf + 4u);
+        uint32_t gfr = nds_gym_field_eval_ratio(mainMod, candMon, enemyMon, (uint16_t)moveId, (uint8_t)moveType);
+        if (gfr != GFR_RATIO_ONE) {
+            val = (val * (gfr >> 4)) >> 8;
         }
     }
 

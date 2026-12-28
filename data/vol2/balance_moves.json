@@ -284,10 +284,10 @@
     },
     {
       "move": "Dragon Rush",
-      "accuracy": 85,
+      "accuracy": 90,
       "note": "Viable heavy physical Dragon option",
       "power": 100,
-      "reason": "Usable heavy Dragon slam (75->85%)"
+      "reason": "Usable heavy Dragon slam (75->90%)"
     },
     {
       "move": "Gunk Shot",
@@ -342,7 +342,7 @@
     },
     {
       "move": "Bone Rush",
-      "accuracy": 95,
+      "accuracy": 100,
       "note": "Reliable multi-hit Ground STAB"
     },
     {
@@ -1177,8 +1177,8 @@
     {
       "move": "Submission",
       "power": 95,
-      "accuracy": 95,
-      "note": "7-hack consensus (CW2/IE/RR/VW+): 80/80% -> 95/95%"
+      "accuracy": 100,
+      "note": "80/80% -> 95/100%"
     },
     {
       "move": "Twineedle",
@@ -1266,8 +1266,8 @@
     },
     {
       "move": "Take Down",
-      "accuracy": 95,
-      "note": "4-hack consensus (CW2/RR/XYL/VW+): 85% -> 95% acc"
+      "accuracy": 100,
+      "note": "85% -> 100% acc"
     },
     {
       "move": "Double Hit",
@@ -1328,8 +1328,8 @@
     {
       "move": "Slam",
       "power": 85,
-      "accuracy": 95,
-      "note": "3-hack consensus (RR/VW+/XYL): 80/75% -> 85/95%"
+      "accuracy": 100,
+      "note": "80/75% -> 85/100%"
     },
     {
       "move": "Mega Punch",

@@ -23,6 +23,7 @@ from tools.vol2.vol2_lib import (
     VOL2_DATA_DIR,
     BB2Lookup,
     decode_evo_target,
+    evolution_spec_label,
     personal_index_for,
     law8z_kit_for_learnset,
     law8z_mega_battle_context,
@@ -202,11 +203,11 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
         '',
         f'## 3. Evolution Adjustments ({len(sp_cfg["evolutions"])})',
         '',
-        '| Pokémon | Target | New Evo Level | Note |',
+        '| Pokémon | Target | New Condition | Note |',
         '|---|---|---:|---|',
     ]
     for e in sp_cfg['evolutions']:
-        pk_lines.append(f"| **{e['species']}** | {e.get('target', '—')} | **Lv {e['new_level']}** | {e.get('note', '')} |")
+        pk_lines.append(f"| **{e['species']}** | {e.get('target', '—')} | **{evolution_spec_label(e)}** | {e.get('note', '')} |")
 
     pk_lines += [
         '',
@@ -798,12 +799,17 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
     mb_lines.append('')
 
     def render_boss_section(title: str, trainers: list[dict]):
+        from tools.vol2.gym_fields import FIELD_BY_SLUG
         inline_chal_cnt = sum(1 for tr in trainers if tr.get('challenge') and tr['challenge'].get('party_id') and tr['challenge'].get('sets'))
         cnt_lbl = f'{len(trainers)} Trainers + {inline_chal_cnt} Inline Challenge Rosters' if inline_chal_cnt else f'{len(trainers)} Trainers'
         mb_lines.extend(['', f'## {title} ({cnt_lbl})', ''])
-        def _emit_roster(name: str, mode_lbl: str, tid: int, role: str, split: str, mons: list[dict]):
+        def _emit_roster(name: str, mode_lbl: str, tid: int, role: str, split: str, mons: list[dict], field_slug: str | None = None):
             mb_lines.append(f"### {name} [{mode_lbl}] (`tr_{tid}`, `{role}`{split})")
             mb_lines.append('')
+            if field_slug and field_slug in FIELD_BY_SLUG:
+                spec = FIELD_BY_SLUG[field_slug]
+                mb_lines.append(f'> **Field Effect — {spec.name}:** {spec.summary}')
+                mb_lines.append('')
             mb_lines.append('| Lv | Pokémon | Ability | Held Item | Moveset |')
             mb_lines.append('|---:|---|---|---|---|')
             for m in mons:
@@ -818,7 +824,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
             role = tr.get('role', 'boss')
             mode = tr.get('mode', 'Normal')
             split = f", Split {tr['split']}" if tr.get('split') is not None else ''
-            _emit_roster(tr['name'], mode, int(tr['id']), role, split, tr['pokemon'])
+            _emit_roster(tr['name'], mode, int(tr['id']), role, split, tr['pokemon'], tr.get('field_effect'))
             chp = tr.get('challenge')
             if chp and chp.get('party_id') and chp.get('sets'):
                 cmons = []
@@ -832,7 +838,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> None:
                         if cs.get(kov) is not None:
                             mc[kov] = int(cs[kov]) if kov in ('level', 'form') else cs[kov]
                     cmons.append(mc)
-                _emit_roster(tr['name'], 'Challenge', int(chp['party_id']), role, split, cmons)
+                _emit_roster(tr['name'], 'Challenge', int(chp['party_id']), role, split, cmons, tr.get('field_effect'))
 
     render_boss_section('4. Unova Milestone & Key Trainers', unova_cfg['trainers'])
     render_boss_section('5. Johto Gyms, Elite Four, Champion & Legends', johto_cfg['trainers'])

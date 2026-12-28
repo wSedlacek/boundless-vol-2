@@ -565,7 +565,8 @@
           ]
         }
       ],
-      "note": "Split 1 Normal (4 mons): Toxic Debris Glimmet -> Speed Boost Whirlipede Ace"
+      "note": "Split 1 Normal (4 mons): Toxic Debris Glimmet -> Speed Boost Whirlipede Ace",
+      "field_effect": "live_amplifiers"
     },
     {
       "id": 765,
@@ -639,7 +640,8 @@
           "ability": "Speed Boost"
         }
       ],
-      "note": "Split 1 Challenge (5 mons): Toxic Debris + Levitate Koffing + Eviolite Whirlipede"
+      "note": "Split 1 Challenge (5 mons): Toxic Debris + Levitate Koffing + Eviolite Whirlipede",
+      "field_effect": "live_amplifiers"
     },
     {
       "id": 588,
@@ -974,7 +976,8 @@
           ]
         }
       ],
-      "note": "Split 2 Normal (4 mons): Sticky Web -> Sturdy Dwebble -> Mega Scizor -> Leavanny Ace"
+      "note": "Split 2 Normal (4 mons): Sticky Web -> Sturdy Dwebble -> Mega Scizor -> Leavanny Ace",
+      "field_effect": "silk_canopy"
     },
     {
       "id": 766,
@@ -1047,7 +1050,8 @@
           ]
         }
       ],
-      "note": "Split 2 Challenge (5 mons): Sticky Web -> Sturdy Eviolite Dwebble -> Vivillon -> Mega Scizor -> Leavanny Ace"
+      "note": "Split 2 Challenge (5 mons): Sticky Web -> Sturdy Eviolite Dwebble -> Vivillon -> Mega Scizor -> Leavanny Ace",
+      "field_effect": "silk_canopy"
     },
     {
       "id": 358,
@@ -1290,7 +1294,8 @@
           ]
         }
       ],
-      "note": "Split 3 Normal (5 mons): Electric Surge + Volt Switch chain -> iconic Zebstrika Ace"
+      "note": "Split 3 Normal (5 mons): Electric Surge + Volt Switch chain -> iconic Zebstrika Ace",
+      "field_effect": "catwalk_spotlight"
     },
     {
       "id": 767,
@@ -1375,7 +1380,8 @@
           ]
         }
       ],
-      "note": "Split 3 Challenge (6 mons): Electric Surge + Mega Eelektross + Life Orb Zebstrika Ace"
+      "note": "Split 3 Challenge (6 mons): Electric Surge + Mega Eelektross + Life Orb Zebstrika Ace",
+      "field_effect": "catwalk_spotlight"
     },
     {
       "id": 319,
@@ -1601,7 +1607,8 @@
           "ability": "Sand Rush"
         }
       ],
-      "note": "Split 4 Normal (5 mons): Sand Stream Hippowdon -> Water Absorb Seismitoad -> Sand Rush Excadrill Ace"
+      "note": "Split 4 Normal (5 mons): Sand Stream Hippowdon -> Water Absorb Seismitoad -> Sand Rush Excadrill Ace",
+      "field_effect": "weather_sand"
     },
     {
       "id": 768,
@@ -1686,7 +1693,8 @@
           "ability": "Sand Rush"
         }
       ],
-      "note": "Split 4 Challenge (6 mons): Poison Heal Gliscor + Mega Excadrill + Sand Rush Excadrill core"
+      "note": "Split 4 Challenge (6 mons): Poison Heal Gliscor + Mega Excadrill + Sand Rush Excadrill core",
+      "field_effect": "weather_sand"
     },
     {
       "id": 368,
@@ -2082,7 +2090,8 @@
           "ability": "No Guard"
         }
       ],
-      "note": "Split 5 Normal (5 mons): Mega Altaria + Gale Wings Tailwind -> iconic Swanna Ace"
+      "note": "Split 5 Normal (5 mons): Mega Altaria + Gale Wings Tailwind -> iconic Swanna Ace",
+      "field_effect": "wind_tunnel"
     },
     {
       "id": 769,
@@ -2167,7 +2176,8 @@
           "ability": "No Guard"
         }
       ],
-      "note": "Challenge Skyla uses Talonflame and Focus Sash Kilowattrel to renew Tailwind. Defiant Braviary and Competitive Kilowattrel punish stat drops."
+      "note": "Challenge Skyla uses Talonflame and Focus Sash Kilowattrel to renew Tailwind. Defiant Braviary and Competitive Kilowattrel punish stat drops.",
+      "field_effect": "wind_tunnel"
     },
     {
       "id": 378,
@@ -2704,7 +2714,8 @@
           "ability": "Mold Breaker"
         }
       ],
-      "note": "Split 6 Normal (5 mons): Glare/Rough Skin Druddigon + Mega Drampa -> Lum DD Haxorus Ace"
+      "note": "Split 6 Normal (5 mons): Glare/Rough Skin Druddigon + Mega Drampa -> Lum DD Haxorus Ace",
+      "field_effect": "counterweight"
     },
     {
       "id": 770,
@@ -2789,7 +2800,8 @@
           "ability": "Mold Breaker"
         }
       ],
-      "note": "Split 6 Challenge (6 mons): Mega Drampa + Scarf Tinted Lens Flygon + Sash DD Haxorus Ace"
+      "note": "Split 6 Challenge (6 mons): Mega Drampa + Scarf Tinted Lens Flygon + Sash DD Haxorus Ace",
+      "field_effect": "counterweight"
     },
     {
       "id": 704,
@@ -3216,7 +3228,8 @@
           "ability": "Water Absorb"
         }
       ],
-      "note": "Split 7 Normal (6 mons): Drizzle Pelipper + Swift Swim Barraskewda + Rain Huge Power Mega Starmie -> Jellicent Ace"
+      "note": "Split 7 Normal (6 mons): Drizzle Pelipper + Swift Swim Barraskewda + Rain Huge Power Mega Starmie -> Jellicent Ace",
+      "field_effect": "weather_rain"
     },
     {
       "id": 771,
@@ -3301,7 +3314,8 @@
           "ability": "Water Absorb"
         }
       ],
-      "note": "Split 7 Challenge (6 mons): Drizzle + Choice Band Barraskewda + Mega Starmie + Hex Jellicent Ace"
+      "note": "Split 7 Challenge (6 mons): Drizzle + Choice Band Barraskewda + Mega Starmie + Hex Jellicent Ace",
+      "field_effect": "weather_rain"
     },
     {
       "id": 497,
@@ -4199,7 +4213,8 @@
           "ability": "Flash Fire"
         }
       ],
-      "note": "Shauntal Normal: Hex/Will-O-Wisp Ghost + Focus Sash Gengar -> Mega Chandelure Ace"
+      "note": "Shauntal Normal: Hex/Will-O-Wisp Ghost + Focus Sash Gengar -> Mega Chandelure Ace",
+      "field_effect": "cliffhanger"
     },
     {
       "id": 772,
@@ -4284,7 +4299,8 @@
           "ability": "Infiltrator"
         }
       ],
-      "note": "Shauntal Challenge: Annihilape + Focus Sash Gengar -> Infiltrator Mega Chandelure Ace"
+      "note": "Shauntal Challenge: Annihilape + Focus Sash Gengar -> Infiltrator Mega Chandelure Ace",
+      "field_effect": "cliffhanger"
     },
     {
       "id": 40,
@@ -4357,7 +4373,8 @@
           "ability": "Sharpness"
         }
       ],
-      "note": "Grimsley Normal: Prankster Liepard + Intimidate core -> Mega Absol Ace"
+      "note": "Grimsley Normal: Prankster Liepard + Intimidate core -> Mega Absol Ace",
+      "field_effect": "all_in"
     },
     {
       "id": 773,
@@ -4442,7 +4459,8 @@
           "ability": "Sharpness"
         }
       ],
-      "note": "Grimsley Challenge: Parting Shot Liepard + Supreme Overlord Kingambit -> Mega Absol Ace"
+      "note": "Grimsley Challenge: Parting Shot Liepard + Supreme Overlord Kingambit -> Mega Absol Ace",
+      "field_effect": "all_in"
     },
     {
       "id": 39,
@@ -4515,7 +4533,8 @@
           "ability": "Guts"
         }
       ],
-      "note": "Marshal Normal: Mega Lucario + Flame Orb Guts Conkeldurr canonical Ace"
+      "note": "Marshal Normal: Mega Lucario + Flame Orb Guts Conkeldurr canonical Ace",
+      "field_effect": "iron_dojo"
     },
     {
       "id": 774,
@@ -4600,7 +4619,8 @@
           "ability": "Guts"
         }
       ],
-      "note": "Marshal Challenge: Special Mega Lucario + White Herb Hawlucha + Guts Conkeldurr Ace"
+      "note": "Marshal Challenge: Special Mega Lucario + White Herb Hawlucha + Guts Conkeldurr Ace",
+      "field_effect": "iron_dojo"
     },
     {
       "id": 41,
@@ -4673,7 +4693,8 @@
           "ability": "Trace"
         }
       ],
-      "note": "Caitlin Normal: Magic Guard duo + AV Metagross -> Mega Gardevoir Ace"
+      "note": "Caitlin Normal: Magic Guard duo + AV Metagross -> Mega Gardevoir Ace",
+      "field_effect": "astral_chamber"
     },
     {
       "id": 775,
@@ -4758,7 +4779,8 @@
           "ability": "Trace"
         }
       ],
-      "note": "Caitlin Challenge: Psychic Surge Indeedee + Magic Guard core -> Mega Gardevoir Ace"
+      "note": "Caitlin Challenge: Psychic Surge Indeedee + Magic Guard core -> Mega Gardevoir Ace",
+      "field_effect": "astral_chamber"
     },
     {
       "id": 341,
@@ -5587,7 +5609,8 @@
           "ability": "Infiltrator"
         }
       ],
-      "note": "Shauntal Rematch Normal (64-65)"
+      "note": "Shauntal Rematch Normal (64-65)",
+      "field_effect": "cliffhanger"
     },
     {
       "id": 777,
@@ -5672,7 +5695,8 @@
           "ability": "Infiltrator"
         }
       ],
-      "note": "Shauntal Rematch Challenge (64-65)"
+      "note": "Shauntal Rematch Challenge (64-65)",
+      "field_effect": "cliffhanger"
     },
     {
       "id": 144,
@@ -5757,7 +5781,8 @@
           "ability": "Guts"
         }
       ],
-      "note": "Marshal Rematch Normal (64-65)"
+      "note": "Marshal Rematch Normal (64-65)",
+      "field_effect": "iron_dojo"
     },
     {
       "id": 779,
@@ -5842,7 +5867,8 @@
           "ability": "Guts"
         }
       ],
-      "note": "Marshal Rematch Challenge (64-65)"
+      "note": "Marshal Rematch Challenge (64-65)",
+      "field_effect": "iron_dojo"
     },
     {
       "id": 145,
@@ -5927,7 +5953,8 @@
           "ability": "Sharpness"
         }
       ],
-      "note": "Grimsley Rematch Normal (64-65)"
+      "note": "Grimsley Rematch Normal (64-65)",
+      "field_effect": "all_in"
     },
     {
       "id": 778,
@@ -6012,7 +6039,8 @@
           "ability": "Sharpness"
         }
       ],
-      "note": "Grimsley Rematch Challenge (64-65)"
+      "note": "Grimsley Rematch Challenge (64-65)",
+      "field_effect": "all_in"
     },
     {
       "id": 146,
@@ -6097,7 +6125,8 @@
           "ability": "Trace"
         }
       ],
-      "note": "Caitlin Rematch Normal (64-65)"
+      "note": "Caitlin Rematch Normal (64-65)",
+      "field_effect": "astral_chamber"
     },
     {
       "id": 780,
@@ -6182,7 +6211,8 @@
           "ability": "Trace"
         }
       ],
-      "note": "Caitlin Rematch Challenge (64-65)"
+      "note": "Caitlin Rematch Challenge (64-65)",
+      "field_effect": "astral_chamber"
     },
     {
       "id": 536,

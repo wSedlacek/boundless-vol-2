@@ -33,7 +33,7 @@ from tools.vol2.vol2_lib import (
     decode_gen5_text,
     personal_index_for,
     norm_key,
-    patch_evolution_levels,
+    apply_evolution_spec,
     patch_learnset,
     read_levelup_moves,
     read_personal,
@@ -118,8 +118,7 @@ def main() -> None:
 
     for e in sp_cfg.get('evolutions', []):
         rom_species = lut.rom_species(e['species'])
-        tgt = lut.rom_species(e['target']) if 'target' in e else None
-        n019.files[rom_species] = patch_evolution_levels(bytes(n019.files[rom_species]), int(e['new_level']), tgt, replace_method=e.get('replace_method'))
+        n019.files[rom_species] = apply_evolution_spec(bytes(n019.files[rom_species]), e, lut)
 
     for ls in json.loads((VOL2_DIR / 'balance_learnsets.json').read_text()).get('learnsets', []):
         rom_species = lut.rom_species(ls['species'])

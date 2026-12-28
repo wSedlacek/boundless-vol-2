@@ -45,7 +45,7 @@ static uint32_t bb2_get_tr3d_count(void) {
     return (uint32_t)s_tr3d_count;
 }
 
-static uint32_t bb2_is_vol2_layer(void) {
+uint32_t bb2_is_vol2_layer(void) {
     return bb2_get_tr3d_count() > 0u;
 }
 

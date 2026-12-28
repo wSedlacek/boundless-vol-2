@@ -3577,7 +3577,8 @@
             "Stealth Rock"
           ]
         }
-      ]
+      ],
+      "field_effect": "weather_sand"
     },
     {
       "id": 1110,
@@ -3661,7 +3662,8 @@
             "Recover"
           ]
         }
-      ]
+      ],
+      "field_effect": "cerulean_pool"
     },
     {
       "id": 1111,
@@ -3745,7 +3747,8 @@
             "ExtremeSpeed"
           ]
         }
-      ]
+      ],
+      "field_effect": "live_wire"
     },
     {
       "id": 1112,
@@ -3829,7 +3832,8 @@
             "Moonlight"
           ]
         }
-      ]
+      ],
+      "field_effect": "weather_sun"
     },
     {
       "id": 1146,
@@ -3913,7 +3917,8 @@
             "Roost"
           ]
         }
-      ]
+      ],
+      "field_effect": "hidden_walls"
     },
     {
       "id": 1147,
@@ -3997,7 +4002,8 @@
             "Recover"
           ]
         }
-      ]
+      ],
+      "field_effect": "astral_chamber"
     },
     {
       "id": 1181,
@@ -4081,7 +4087,8 @@
             "Wild Charge"
           ]
         }
-      ]
+      ],
+      "field_effect": "weather_sun"
     },
     {
       "id": 1182,

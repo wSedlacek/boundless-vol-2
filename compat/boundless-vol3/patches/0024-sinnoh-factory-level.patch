@@ -95,7 +95,7 @@ index 47c5c8d7de..99fed256c9 100644
  }
  
 diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
-index 61d3716385..64c82657f2 100644
+index 081b1a76f0..e011270ffc 100644
 --- a/src/battle/server/server_flow.c
 +++ b/src/battle/server/server_flow.c
 @@ -45,6 +45,7 @@
@@ -112,8 +112,8 @@ index 61d3716385..64c82657f2 100644
      queue->readPtr = 0;
 +    vol3_arcade_field(flow);
      weather = GetFieldEffectData(flow->mainModule)->env.weather;
+     bb2_gym_field_on_start_weather(flow, &weather);
      if (weather != 0 && ServerControl_ChangeWeather(flow, weather, 0xff)) {
-         result = TRUE;
 diff --git a/src/field/event/event_trial_house.c b/src/field/event/event_trial_house.c
 index 1e1286329c..4536cdacb1 100644
 --- a/src/field/event/event_trial_house.c

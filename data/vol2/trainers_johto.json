@@ -396,7 +396,8 @@
             "level": 74
           }
         ]
-      }
+      },
+      "field_effect": "swarm_season"
     },
     {
       "id": 1141,
@@ -793,7 +794,8 @@
             "level": 70
           }
         ]
-      }
+      },
+      "field_effect": "haunted_floor"
     },
     {
       "id": 456,
@@ -1035,7 +1037,8 @@
             "level": 66
           }
         ]
-      }
+      },
+      "field_effect": "weather_rain"
     },
     {
       "id": 1061,
@@ -1191,7 +1194,8 @@
             "level": 68
           }
         ]
-      }
+      },
+      "field_effect": "lighthouse_forge"
     },
     {
       "id": 1153,
@@ -1347,7 +1351,8 @@
             "level": 76
           }
         ]
-      }
+      },
+      "field_effect": "weather_snow"
     },
     {
       "id": 1213,
@@ -1503,7 +1508,8 @@
             "level": 80
           }
         ]
-      }
+      },
+      "field_effect": "dragons_den"
     },
     {
       "id": 1244,
@@ -1950,7 +1956,8 @@
             "level": 88
           }
         ]
-      }
+      },
+      "field_effect": "hall_of_mirrors"
     },
     {
       "id": 1238,
@@ -2106,7 +2113,8 @@
             "level": 88
           }
         ]
-      }
+      },
+      "field_effect": "poison_mist"
     },
     {
       "id": 1239,
@@ -2262,7 +2270,8 @@
             "level": 89
           }
         ]
-      }
+      },
+      "field_effect": "iron_ring"
     },
     {
       "id": 1242,
@@ -2418,7 +2427,8 @@
             "level": 89
           }
         ]
-      }
+      },
+      "field_effect": "favorites"
     },
     {
       "id": 1243,

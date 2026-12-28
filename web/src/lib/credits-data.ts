@@ -521,6 +521,18 @@ export const CREDIT_GROUPS: ReadonlyArray<CreditGroup> = [
         ],
       },
       {
+        id: 'boundless-black-2-hardcore',
+        name: 'Boundless Black 2 Hardcore',
+        author: 'KarasKoa',
+        role: 'Gym Field Effects & Evolution / Learnset Inspiration',
+        details:
+          'Inspired Vol. II and Vol. III’s symmetric Gym & Elite Four Field Effects (starting from Virbank’s Live Amplifiers, Castelia’s Silk Canopy, and Opelucid’s Counterweight and extended across Unova, Johto, Indigo, Kanto, and Act I with Battle Info, Boundless AI, and NDS/3DS parity), plus stone-based Espeon/Umbreon/Sylveon evolutions, earlier mid-game evolution levels, and targeted learnset and accuracy cleanups. Asymmetric player-only Hardcore restrictions were not adopted; all code and text are Boundless-owned.',
+        url: 'https://docs.google.com/spreadsheets/d/1uHE3KfQQvRcA8Cb6KaOfgcs6k1xuo2aiUbBLWfw-1fY/edit?gid=18193042#gid=18193042',
+        urlLabel: 'Hardcore Alpha 1.6 Sheet',
+        tags: ['Gym Fields', 'Evolutions', 'Learnsets', 'Boundless Ecosystem'],
+        wide: true,
+      },
+      {
         id: 'community-romhacks',
         name: 'Reference Hacks',
         author: 'soupercell & dekzeh',

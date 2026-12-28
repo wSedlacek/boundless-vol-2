@@ -153,6 +153,16 @@ LAYER1_FEATURES: tuple[FeaturePatch, ...] = (
         ),
     ),
     FeaturePatch(
+        id='gym_fields',
+        name='Symmetric Gym & Elite Four Field Effects',
+        source='nds/payload/gym_fields.c + shared/gym_field_rules.h',
+        ov_bl_hooks=(
+            (167, 0x0219F59A, 'Hook_GymField_GetFieldEffect', 0x0219BF60),
+            (167, 0x0219F648, 'Hook_GymField_AfterSwitchIn',  0x021A14A8),
+            (167, 0x021A5ABA, 'Hook_GymField_CalcDamage',     0x021BC900),
+        ),
+    ),
+    FeaturePatch(
         id='battle_scan',
         name='Battle Scan',
         source='nds/payload/battle_scan.c',

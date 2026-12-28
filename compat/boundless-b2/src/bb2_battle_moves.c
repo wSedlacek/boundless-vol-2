@@ -5,6 +5,7 @@
  */
 
 #include "bb2_battle_moves.h"
+#include "gym_field_rules.h"
 #include "bb2_battle.h"
 
 #include "battle/battle_event.h"
@@ -210,13 +211,7 @@ static BOOL is_wind_move(u16 m) {
 }
 
 static BOOL is_sound_move(u16 m) {
-    if (getMoveFlag(m, 8)) return TRUE; /* vanilla sound flag (MOVE_FLAG_SOUND = 1 << 8) */
-    switch (m) {
-    case 568: case 574: case 575: case 586: case 590: case 664: case 691:
-    case 775: case 786: case 826: case 871: case 914: case 917:
-        return TRUE;
-    default: return FALSE;
-    }
+    return gfr_is_sound_move(m, (uint8_t)(getMoveFlag(m, 8) != 0)) ? TRUE : FALSE;
 }
 
 static BOOL is_healing_move(u16 m) {

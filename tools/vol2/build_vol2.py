@@ -33,7 +33,7 @@ from tools.vol2.vol2_lib import (
     BASE_ENHANCED_ROM, VOL2_ROM_OUT,
     TML1_FILE_IDX, MEGA_TABLE_FILE_IDX, AL4_BOSS_TR_NUM,
     BB2Lookup, personal_index_for, write_personal, write_move,
-    patch_evolution_levels, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
+    apply_evolution_spec, patch_learnset, dedupe_learnset_bytes, patch_script_items, disable_infinite_repel_script, record_red_victory, replace_bianca_habitat_upgrade, patch_early_journey,
     law8z_kit_for_learnset, law8z_mega_battle_context,
     patch_gen5_dialogue_table, patch_trainer_reward_dialogue, encode_trainer, rescale_trainer_levels, patch_encounter_file,
     build_tm_bit_map, build_ext_tm_bit_map, patch_tm_compat, patch_tml1_compat,
@@ -150,8 +150,7 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
 
     for e in sp_cfg.get('evolutions', []):
         rom_species = lut.rom_species(e['species'])
-        target = lut.rom_species(e['target']) if 'target' in e else None
-        n019.files[rom_species] = patch_evolution_levels(bytes(n019.files[rom_species]), int(e['new_level']), target, replace_method=e.get('replace_method'))
+        n019.files[rom_species] = apply_evolution_spec(bytes(n019.files[rom_species]), e, lut)
     if sp_cfg.get('evolutions'):
         rom.files[fid_019] = n019.save()
         print(f'  Patched a/0/1/9: {len(sp_cfg["evolutions"])} late evolutions smoothed')
@@ -425,10 +424,13 @@ def build_vol2(base_rom_path: str = BASE_ENHANCED_ROM, out_rom_path: str = VOL2_
     })
     n002.files[54] = patch_intro_text(bytes(n002.files[54]), 'II')
     n002.files[375] = patch_gen5_text_table(bytes(n002.files[375]), ABILITY_DESCRIPTIONS)
+    from tools.vol2.gym_fields import battle_start_message_overrides
+    gf_msgs = battle_start_message_overrides()
+    n002.files[19] = patch_gen5_dialogue_table(bytes(n002.files[19]), gf_msgs)
     rom.files[fid_002] = n002.save()
     print(
-        f'  Patched a/0/0/2[54,63,375,396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
-        f'+ {len(dex_ov_450)} Mega form names/heights/weights + Psyshock/Eelevate descriptions updated'
+        f'  Patched a/0/0/2[19,54,63,375,396,402,442,444,450,451,471]: {len(dex_ov)} curated Pokédex entries '
+        f'+ {len(dex_ov_450)} Mega form names/heights/weights + {len(gf_msgs)} gym field banners updated'
     )
 
     # Step 7d: Law 14 Battle Facilities Sanitization (Battle Subway + PWT: 6 NARCs, zero RNG cheese)

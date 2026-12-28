@@ -9001,7 +9001,9 @@
       "ability1": "Serene Grace",
       "ability2": "Simple",
       "ability_hidden": "Rattled",
-      "reason": "CW2 pre-evo parity with Dudnsparce (+0 BST, mirrors Slot 1/2 abilities)"
+      "reason": "CW2 pre-evo parity with Dudunsparce: Normal/Ground typing and mirrored Slot 1/2 abilities (+0 BST)",
+      "type2": "Ground",
+      "note": "Normal/Ground like Dudunsparce, so Dig and Earthquake get STAB before it evolves"
     },
     {
       "species": "Gligar",
@@ -13673,6 +13675,59 @@
       "target": "Vespiquen",
       "new_level": 26,
       "note": "Smooth 534 BST Vespiquen into mid-Split 3."
+    },
+    {
+      "species": "Glameow",
+      "target": "Purugly",
+      "new_level": 30,
+      "note": "38 -> 30. Purugly arrives at the Elesa cap instead of after Clay."
+    },
+    {
+      "species": "Swinub",
+      "target": "Piloswine",
+      "new_level": 23,
+      "note": "33 -> 23. Split 2 Swinub catches evolve before Burgh."
+    },
+    {
+      "species": "Slugma",
+      "target": "Magcargo",
+      "new_level": 28,
+      "note": "38 -> 28, in line with other mid-game Stage 1 lines."
+    },
+    {
+      "species": "Chingling",
+      "target": "Chimecho",
+      "replace_method": 3,
+      "new_level": 24,
+      "note": "Replaces nighttime friendship with a plain level."
+    },
+    {
+      "species": "Budew",
+      "target": "Roselia",
+      "replace_method": 36,
+      "new_method": 39,
+      "note": "Drops the daytime requirement. High friendship evolves it at any hour."
+    },
+    {
+      "species": "Eevee",
+      "target": "Espeon",
+      "replace_method": 36,
+      "new_item": "Dawn Stone",
+      "note": "Replaces daytime friendship so every Eeveelution uses a stone."
+    },
+    {
+      "species": "Eevee",
+      "target": "Umbreon",
+      "replace_method": 37,
+      "new_item": "Moon Stone",
+      "note": "Replaces nighttime friendship so every Eeveelution uses a stone."
+    },
+    {
+      "species": "Eevee",
+      "target": "Sylveon",
+      "replace_method": 42,
+      "new_item": "Shiny Stone",
+      "note": "Replaces friendship with a Fairy move so every Eeveelution uses a stone."
     }
   ],
   "mega_overrides": [

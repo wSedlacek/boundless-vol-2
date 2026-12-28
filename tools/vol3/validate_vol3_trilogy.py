@@ -1414,6 +1414,33 @@ def validate_all() -> list[str]:
                 f"continuity-check: only {cc['recorded_count']}/{cc['total_scenes']} timeline scenes recorded in data/vol3/story/scenes/"
             )
 
+    from tools.vol2.gym_fields import FIELD_BY_SLUG, parse_c_gym_field_tables
+    try:
+        _, gf_v3_c = parse_c_gym_field_tables()
+        gf_v3_json: dict[int, str] = {}
+        j_opt = json.loads((ROOT / "data" / "vol3" / "johto_option_a_trainers.json").read_text(encoding="utf-8"))
+        for b in j_opt.get("story_bosses", []):
+            fe = b.get("field_effect")
+            if fe is not None:
+                if fe not in FIELD_BY_SLUG:
+                    errors.append(f"gym-fields: Kanto boss {b['id']} unknown field_effect {fe!r}")
+                else:
+                    gf_v3_json[int(b["id"])] = fe
+        bw1_doc = json.loads((ROOT / "data" / "vol3" / "bw1_trainers.json").read_text(encoding="utf-8"))
+        for b in bw1_doc.get("boss_overrides", []):
+            fe = b.get("field_effect")
+            if fe is not None:
+                if fe not in FIELD_BY_SLUG:
+                    errors.append(f"gym-fields: BW1 boss {b['bw1_trainer_id']} unknown field_effect {fe!r}")
+                else:
+                    gf_v3_json[1344 + int(b["bw1_trainer_id"])] = fe
+        if gf_v3_c != gf_v3_json:
+            errors.append(
+                f"gym-fields: shared/gym_field_rules.h kVol3GymFields ({len(gf_v3_c)}) != Vol. III JSON ({len(gf_v3_json)})"
+            )
+    except Exception as exc:
+        errors.append(f"gym-fields: {exc}")
+
     return errors
 
 

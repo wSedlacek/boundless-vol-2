@@ -281,6 +281,10 @@
       "dst": "include/transitions_v28.h"
     },
     {
+      "src": "shared/gym_field_rules.h",
+      "dst": "include/gym_field_rules.h"
+    },
+    {
       "src": "src/bb2_transitions.h",
       "dst": "include/bb2_transitions.h"
     },

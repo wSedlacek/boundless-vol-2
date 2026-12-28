@@ -423,7 +423,19 @@ test('planner checks overworld weather and day periods and leaves unknown condit
   const forms = new Map(dex.map((p) => [p.d + '-' + p.f, p]));
   const byIndex = Object.fromEntries(dex.map((p) => [p.i, p]));
   const core = loadCore();
-  function available(species: number, timeOfDay?: number, form = 0, move = 33, fieldWeather?: number) {
+  const stoneItems: Record<string, [string, string]> = {
+    '109': ['Dawn Stone', 'dawnstone'],
+    '81': ['Moon Stone', 'moonstone'],
+    '107': ['Shiny Stone', 'shinystone'],
+  };
+  function available(
+    species: number,
+    timeOfDay?: number,
+    form = 0,
+    move = 33,
+    fieldWeather?: number,
+    ownedItems: ReadonlySet<number> = new Set(),
+  ) {
     const mon = normalizeWireMon(
       { species, form, level: species === 705 ? 49 : 24, friendship: 220, moves: [move] },
       (id) => id,
@@ -435,20 +447,23 @@ test('planner checks overworld weather and day periods and leaves unknown condit
       forms,
       byIndex,
       core.EVO_EDGES,
-      {},
-      new Set(),
-      { fiveLevels: true, timeOfDay, fieldWeather },
+      stoneItems,
+      ownedItems,
+      ownedItems.size ? { itemsOnHand: true, timeOfDay, fieldWeather } : { fiveLevels: true, timeOfDay, fieldWeather },
       core.MOVES,
     ).suggestions.map((r) => r.target.i);
   }
   for (const period of [0, 1, 2]) {
-    expect(available(133, period)).toEqual([196]);
+    expect(available(744, period)).toEqual([724]);
   }
   for (const period of [3, 4]) {
-    expect(available(133, period)).toEqual([197]);
+    expect(available(744, period)).toEqual([1416]);
   }
-  expect(available(133)).toEqual([]);
-  expect(available(133, 5)).toEqual([]);
+  expect(available(744)).toEqual([]);
+  expect(available(744, 5)).toEqual([]);
+  expect(available(133, 1, 0, 33, undefined, new Set([109]))).toEqual([196]);
+  expect(available(133, 3, 0, 33, undefined, new Set([81]))).toEqual([197]);
+  expect(available(133, 1, 0, 204, undefined, new Set([107]))).toEqual([923]);
   expect(available(705, 1)).toEqual([]);
   for (const weather of [2, 6]) {
     expect(available(705, undefined, 0, 33, weather)).toEqual([876]);
@@ -456,7 +471,6 @@ test('planner checks overworld weather and day periods and leaves unknown condit
   for (const weather of [0, 1, 7]) {
     expect(available(705, 1, 0, 33, weather)).toEqual([]);
   }
-  expect(available(133, 1, 0, 204)).toEqual([923]);
   expect(available(744, 2)).toEqual([724]);
   expect(available(744, 2, 1)).toEqual([1417]);
   expect(available(744, 1, 1)).toEqual([724]);
