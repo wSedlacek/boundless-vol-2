@@ -1676,7 +1676,9 @@ describe('Vol. III edition-toggle, static suppression & Act III ROM parity regre
   });
 
   test('scrubAct3Spread removes Castelia Clown Hunt, Castelia Gym Maze, and suppressed/postgame event cards', () => {
-    const ch3 = JSON.parse(readFileSync('public/chunks/ch-3.50bc60cf.json', 'utf8')) as { blocks: string[] };
+    const ch3File = readdirSync('public/chunks').find((f) => /^ch-3\.[0-9a-f]+\.json$/.test(f));
+    expect(ch3File).toBeDefined();
+    const ch3 = JSON.parse(readFileSync(`public/chunks/${ch3File}`, 'utf8')) as { blocks: string[] };
     const zone32Html = ch3.blocks.find((b) => b.includes('id="zone-32"')) ?? '';
     expect(zone32Html).toContain('castelia-puzzles');
     expect(zone32Html).toContain('Castelia Clown Hunt');
