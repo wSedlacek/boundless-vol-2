@@ -14,6 +14,7 @@
 #include "field/player/player.h"
 #include "field/player/player_state.h"
 #include "gfl/heap/heap.h"
+#include "gfl/gfl_random.h"
 #include "system/save_data/save_data_player.h"
 #include "constants/sound.h"
 #include "nnsys/snd.h"
@@ -401,14 +402,9 @@ extern void Vol3_SetPlayerSex(FieldPlayer *player, u32 sex);
 
 enum { MAP_NORMAL, MAP_FLY_WITH_CELEBI, MAP_TRAVEL_HERE, MAP_TRAVEL_OTHER };
 static u8 sMapMode;
-enum {
-    VOL3_KANTO_FIRST_ZONE = VOL3_BW1_ZONE_BASE + VOL3_BW1_ZONE_COUNT,
-    VOL3_KANTO_END_ZONE = VOL3_KANTO_FIRST_ZONE + 204,
-};
-
 static bool is_kanto_zone(u16 zone)
 {
-    return zone >= VOL3_KANTO_FIRST_ZONE && zone < VOL3_KANTO_END_ZONE;
+    return zone >= VOL3_KANTO_ZONE_BASE && zone < VOL3_SINNOH_ZONE_BASE;
 }
 
 static bool sKantoPage, sChangeRegion;
@@ -457,6 +453,7 @@ void vol3_travel_to_era(GameSystem *gsys, u16 zone)
 bool vol3_can_travel(GameData *gd)
 {
     if (!gd || !vol3_reunited() || !(vol3_save_get_state()->header_flags & VOL3_HDR_FLAG_PARTNER)) return false;
+    if (VOL3_IS_SINNOH_ZONE(PlayerState_GetZoneID(GameData_GetPlayerState(gd)))) return false;
     /* Leave the way home open even if Celebi was boxed. */
     if (vol3_is_bw1_era()) return true;
     PokemonParty *party = GameData_GetParty(gd);
@@ -627,6 +624,21 @@ static bool archive_team(SaveControl *save, BoxSaveAccessor *boxes)
 
 bool vol3_campaign_prepare_continue(SaveControl *save)
 {
+    PlayerSave *player = SaveControl_GetPlayerSave(save);
+    u16 *zones[] = {
+        &player->location.zoneId, &player->returnZoneId, &player->placeNameZoneId,
+        (u16 *)&player->nowSpawn.zoneId, (u16 *)&player->nextSpawn.zoneId,
+        (u16 *)&player->escapeRopeSpawn.zoneId,
+        bb2_event_work_get_work_ptr(0x509Bu), // last Sinnoh Pokémon Center
+        bb2_event_work_get_work_ptr(VOL3_SINNOH_SURFACE_WORK),
+        bb2_event_work_get_work_ptr(VOL3_MESPRIT_STATE + 1),
+        vol3_event_work_get_work_ptr(VOL3_CRESSELIA_STATE + 1),
+        vol3_event_work_get_work_ptr(VOL3_MOLTRES_STATE + 1),
+        vol3_event_work_get_work_ptr(VOL3_ZAPDOS_STATE + 1),
+        vol3_event_work_get_work_ptr(VOL3_ARTICUNO_STATE + 1),
+    };
+    vol3_save_relocate_sinnoh(*bb2_event_work_get_work_ptr(VOL3_SINNOH_STORY_WORK),
+                              zones, sizeof(zones) / sizeof(zones[0]));
     vol3_campaign_apply_era_protagonist();
     const Vol3SaveState *st = vol3_save_get_state();
     if (vol3_reunited() || !vol3_is_bw1_era() || !st->bw1_completed ||
@@ -642,8 +654,48 @@ bool vol3_campaign_prepare_continue(SaveControl *save)
     return ok;
 }
 
+u16 vol3_sinnoh_npc_action(GameData *game, u16 action)
+{
+    PokemonParty *party = game ? GameData_GetParty(game) : NULL;
+    if (!party) return 0;
+    if (action >= 0x580 && action <= 0x584) {
+        int count = PokemonParty_GetPkmCount(party);
+        for (int i = 0; i < count; ++i) {
+            PartyPkm *mon = PokemonParty_GetPkm(party, i);
+            if (!PokemonParty_GetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL))
+                return PokemonParty_GetParam(mon, PKM_PARAM_CONTEST_COOL + (action - 0x580), NULL);
+        }
+    }
+    return 0;
+}
+
 void vol3_campaign_reset_other_daily(EventWork *live)
 {
+    u16 *visitor = EventWork_GetWorkPtr(live, VOL3_VILLA_VISITOR);
+    if (visitor && *visitor >= VOL3_VILLA_NO_GUEST) *visitor = 0;
+    u16 *targetTurns = EventWork_GetWorkPtr(live, VOL3_MAID_TARGET);
+    if (targetTurns) *targetTurns = 0;
+    u16 *first = EventWork_GetWorkPtr(live, VOL3_RESTAURANT_FIRST);
+    u16 *last = EventWork_GetWorkPtr(live, VOL3_RESTAURANT_LAST);
+    if (first) *first = 0;
+    if (last) *last = 0;
+    u16 *news = EventWork_GetWorkPtr(live, VOL3_NEWS_WORK);
+    if (news) *news = vol3_news_next_day(*news);
+    u16 *receipts = EventWork_GetWorkPtr(live, 0x50B2u);
+    if (receipts) *receipts &= ~0xC900u; /* Berry Master, Amity caretaker, spa and Julia */
+    /* The Route 221 collector holds a prize across midnight if the Bag was full. */
+    u16 *target = EventWork_GetWorkPtr(live, 0x51F7u);
+    if (target && *target != 102u) *target = 0;
+    u16 *garden = EventWork_GetWorkPtr(live, VOL3_SINNOH_GARDEN_TODAY);
+    if (garden) *garden = 0;
+    u16 *flowers = EventWork_GetWorkPtr(live, 0x50B7u);
+    if (flowers) *flowers &= 0x7FFFu; /* Floaroma Berry. Preserve outbreak news and prizes. */
+    vol3_sinnoh_npc_new_day();
+    EventWork_FlagReset(live, 0x454Fu); /* Friday Drifloon at Valley Windworks */
+    u16 *lineup = EventWork_GetWorkPtr(live, VOL3_SINNOH_BATTLEGROUND_WORK);
+    if (lineup) *lineup = 0;
+    /* Barry and the four Battleground seats share RGNV across eras. */
+    EventWork_FlagResetRange(live, 0x4597u, 0x459Bu);
     if (!vol3_reunited()) return;
     if (!vol3_is_bw1_era()) {
         EventWork_FlagResetRange(live, VOL3_BW1_FLAG_BASE + EVENT_FLAG_DAILY_0x0aa0,
@@ -964,9 +1016,78 @@ void vol3_campaign_override_trainer_bgm(u16 trainerId, u16 zone, u16 *bgm, u16 *
     }
 }
 
+// Outdoor encounter maps on Routes 201 through 222. Lost Tower shares Route 209's label.
+static const u16 roamingRoutes[] = {
+    342, 343, 344, 345, 346, 347, 349, 350, 353, 354, 356, 362, 363, 365, 366,
+    367, 371, 373, 380, 382, 383, 385, 388, 391, 467, 392, 395
+};
+
+const Vol3Roamer vol3_roamers[VOL3_ROAMER_COUNT] = {
+    {VOL3_MESPRIT_STATE, 481, 50},
+    {VOL3_CRESSELIA_STATE, 488, 50},
+    {VOL3_MOLTRES_STATE, 146, 60},
+    {VOL3_ZAPDOS_STATE, 145, 60},
+    {VOL3_ARTICUNO_STATE, 144, 60},
+};
+
+void vol3_roamers_move(GameData *game, u16 zone)
+{
+    if (!VOL3_IS_SINNOH_ZONE(zone)) return;
+    const unsigned count = sizeof(roamingRoutes) / sizeof(roamingRoutes[0]);
+    unsigned route = 0;
+    while (route < count && zone != VOL3_SINNOH_ZONE_BASE + roamingRoutes[route]) ++route;
+    if (route == count) return;
+    EventWork *work = GameData_GetEventWork(game);
+    for (unsigned i = 0; i < VOL3_ROAMER_COUNT; ++i) {
+        u16 *record = EventWork_GetWorkPtr(work, vol3_roamers[i].stateWork);
+        // Older saves already received the Lunar Wing without releasing Cresselia.
+        if (vol3_roamers[i].stateWork == VOL3_CRESSELIA_STATE && !record[0] &&
+            *EventWork_GetWorkPtr(work, VOL3_LUNAR_QUEST) >= 2) {
+            record[0] = 1;
+            record[2] = GFL_RandomLCAlt(0x3fff);
+        }
+        if (record[0] != 1 || record[1] == zone) continue;
+        record[1] = GFL_RandomLCAlt(4) == 0 ? zone :
+            VOL3_SINNOH_ZONE_BASE + roamingRoutes[GFL_RandomLCAlt(count)];
+    }
+}
+
+void vol3_roamers_battle_end(GameData *game, BattleSetup *setup)
+{
+    if (!VOL3_IS_SINNOH_ZONE(PlayerState_GetZoneID(GameData_GetPlayerState(game))) ||
+        !BattleSetup_CheckFlag(setup, BATTLE_SETUP_FLAG_ROAMING)) return;
+    PartyPkm *foe = PokemonParty_GetPkm(BattleSetup_GetParty(setup, 1), 0);
+    if (!foe) return;
+    u32 species = PokemonParty_GetParam(foe, PKM_PARAM_SPECIES, NULL);
+    for (unsigned i = 0; i < VOL3_ROAMER_COUNT; ++i) {
+        if (species != vol3_roamers[i].species) continue;
+        u16 *record = EventWork_GetWorkPtr(GameData_GetEventWork(game), vol3_roamers[i].stateWork);
+        if (record[0] != 1) return;
+        if (setup->result == BATTLE_RESULT_CAPTURE) {
+            record[0] = 3;
+        } else if (setup->result == BATTLE_RESULT_VICTORY) {
+            record[0] = 2;
+        } else {
+            record[3] = PokemonParty_GetParam(foe, PKM_PARAM_HP, NULL);
+            record[4] = PokemonParty_GetParam(foe, PKM_PARAM_STATUS, NULL);
+            record[1] = 0;
+        }
+        return;
+    }
+}
+
 void vol3_campaign_note_trainer_battle(const BattleSetup *setup)
 {
     sLostToTrainer = IsBattleResultDefeat(setup->result, 1) ? setup->trainers[1]->trainerId : 0u;
+    if (setup->result == BATTLE_RESULT_VICTORY && setup->trainers[1]) {
+        unsigned id = setup->trainers[1]->trainerId;
+        if (id >= VOL3_SINNOH_TRAINER_BASE + 896 && id <= VOL3_SINNOH_TRAINER_BASE + 900) {
+            /* The battle server increments its counter at end of turn.
+             * The winning action ends the battle before that increment. */
+            u16 *turns = bb2_event_work_get_work_ptr(VOL3_MAID_TURNS);
+            if (turns) *turns += setup->turnCount + 1u;
+        }
+    }
 }
 
 u32 vol3_campaign_boss_loss_message(void)
@@ -1572,6 +1693,15 @@ void vol3_campaign_fill_wordset_slot(WordSet *wordSet, u32 index)
         return;
     }
     u16 name[8];
-    vol3_campaign_get_protagonist_name_u16(index == 6u, name);
+    /* Sinnoh imports Platinum's player placeholder into slot 6. Elsewhere
+     * slots 6 and 7 explicitly address Hilbert and Rosa, including offstage. */
+    bool hilbert = index == 6u;
+    if (hilbert) {
+        const u32 zone = vol3_fracture_get_active_zone_id();
+        if (zone - VOL3_SINNOH_ZONE_BASE < VOL3_SINNOH_ZONE_COUNT) {
+            hilbert = vol3_playing_hilbert();
+        }
+    }
+    vol3_campaign_get_protagonist_name_u16(hilbert, name);
     GFL_WordSetLoadString(wordSet, index, name);
 }

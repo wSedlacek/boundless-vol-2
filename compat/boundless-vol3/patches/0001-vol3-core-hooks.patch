@@ -1,3 +1,30 @@
+diff --git a/include/field/event/event_calendar.h b/include/field/event/event_calendar.h
+index 561d90d731..72193bf17c 100644
+--- a/include/field/event/event_calendar.h
++++ b/include/field/event/event_calendar.h
+@@ -19,7 +19,8 @@ struct Calendar {
+     HeapID heapId;
+     GameData *gameData;
+     ArcTool *arc;
+-    CalendarZone zones[24];
++    CalendarZone zones[29];
++    u16 zoneCount;
+ };
+ 
+ Calendar *Calendar_Create(GameData *gameData, HeapID heapId);
+diff --git a/include/field/map/map_attribute.h b/include/field/map/map_attribute.h
+index e8d7fc5a65..15c74ce961 100644
+--- a/include/field/map/map_attribute.h
++++ b/include/field/map/map_attribute.h
+@@ -77,6 +77,8 @@ typedef struct {
+     u8 versionSeason;
+     // Whether each event of EVENT_MAP_REPLACE_TABLE happened
+     u8 events[10];
++    u8 seabreakOpen;
++    u8 giratinaPortal;
+ } MapReplaceVariables;
+ 
+ struct MapReplace {
 diff --git a/port/game/resident/main_3ds.c b/port/game/resident/main_3ds.c
 index f31b5f3eb7..0983455054 100644
 --- a/port/game/resident/main_3ds.c
@@ -496,7 +523,7 @@ index 54fae2a877..d436e6e3b4 100644
      return EventWork_FlagGet(eventWork, flag);
  }
 diff --git a/src/battle/server/server_flow.c b/src/battle/server/server_flow.c
-index b5d60a0ee5..df68379f80 100644
+index b5d60a0ee5..9e7fc2fd0f 100644
 --- a/src/battle/server/server_flow.c
 +++ b/src/battle/server/server_flow.c
 @@ -4,6 +4,7 @@
@@ -507,6 +534,15 @@ index b5d60a0ee5..df68379f80 100644
  #include "battle/battle_action.h"
  #include "battle/battle_action_order.h"
  #include "battle/battle_display.h"
+@@ -1003,7 +1004,7 @@ u32 ServerControl_CheckObedience(BattleServerFlow *flow, BattleMon *mon) {
+             badges = GetBadgeCount(flow->mainModule);
+             if (badges < 8) {
+                 level = GetBattleMonStat(mon, BATTLEMON_LEVEL);
+-                maxLevel = (badges + 1) * 10;
++                maxLevel = vol3_obedience_limit(GetGameData(flow->mainModule), badges);
+                 if (level <= maxLevel) {
+                     return OBEDIENCE_OBEYS;
+                 }
 @@ -5768,7 +5769,7 @@ BOOL ServerControl_GiveExp(BattleServerFlow *flow, BattleParty *party, const Bat
          if (entries[i].exp != 0) {
              BattleMon *mon = BattleParty_GetMon(party, i);
@@ -802,19 +838,20 @@ index ca69a1ea7c..075924b5b2 100644
      }
      return TRUE;
 diff --git a/src/field/encounter/encounter_respawn_zone.c b/src/field/encounter/encounter_respawn_zone.c
-index 6595be014b..22021b166b 100644
+index 6595be014b..d428a7cb58 100644
 --- a/src/field/encounter/encounter_respawn_zone.c
 +++ b/src/field/encounter/encounter_respawn_zone.c
-@@ -4,6 +4,8 @@
+@@ -4,6 +4,9 @@
  #include "system/game/game_event_work.h"
  #include "system/zone/zone_data.h"
  #include "bb2_overworld.h"
 +#include "vol3_campaign.h"
++#include "vol3_fracture.h"
 +#include "vol3_save_timeskip.h"
  
  const RespawnZoneInfo RESPAWN_ZONE_INFO[82] = {
      { EVENT_FLAG_ARRIVED_NUVEMA_TOWN, 0, 1, 0, 390, 6, 8, 389, 782, 748, 389, 782, 748 },
-@@ -102,7 +104,7 @@ u16 GetRespawnZoneMainZone(u16 index) {
+@@ -102,7 +105,7 @@ u16 GetRespawnZoneMainZone(u16 index) {
      if (bb2_respawn_find_extra(index, NULL, NULL, NULL, &mainZone)) {
          return mainZone;
      }
@@ -823,7 +860,7 @@ index 6595be014b..22021b166b 100644
  }
  
  void SetupTeleportZoneChange(u16 index, ZoneSpawnInfo *spawn) {
-@@ -114,16 +116,18 @@ void SetupTeleportZoneChange(u16 index, ZoneSpawnInfo *spawn) {
+@@ -114,16 +117,18 @@ void SetupTeleportZoneChange(u16 index, ZoneSpawnInfo *spawn) {
      u32 actualIndex = GetActualRespawnZoneIdx(index);
      const RespawnZoneInfo *info = &RESPAWN_ZONE_INFO[actualIndex];
  
@@ -844,10 +881,14 @@ index 6595be014b..22021b166b 100644
              return i + 1;
          }
      }
-@@ -136,12 +140,15 @@ u32 GetRespawnLocationIndexForRespawnZone(s32 zoneId) {
+@@ -136,12 +141,19 @@ u32 GetRespawnLocationIndexForRespawnZone(s32 zoneId) {
  void SetTeleportZoneDiscover(GameData *gameData, s32 respawnZoneId) {
      u32 i;
      u16 extraFlag = 0;
++    if (VOL3_IS_SINNOH_ZONE(respawnZoneId)) {
++        vol3_sinnoh_discover(gameData, (u16)respawnZoneId);
++        return;
++    }
 +    BOOL isBw1 = VOL3_IS_BW1_ZONE(respawnZoneId);
 +    s32 lookupZone = isBw1 ? (s32)((u32)respawnZoneId - VOL3_BW1_ZONE_BASE) : respawnZoneId;
  
@@ -863,19 +904,21 @@ index 6595be014b..22021b166b 100644
          }
      }
 diff --git a/src/field/event/event_battle.c b/src/field/event/event_battle.c
-index b011f07a73..c6b3961ea5 100644
+index b011f07a73..82572ed0f3 100644
 --- a/src/field/event/event_battle.c
 +++ b/src/field/event/event_battle.c
-@@ -18,6 +18,8 @@
+@@ -18,6 +18,10 @@
  #include "field/beacon/beacon_game_beacon_set.h"
  #include "field/encounter/encounter.h"
  #include "field/encounter/encounter_event_wild_battle.h"
++#include "vol3_bw1_offsets.h"
++#include "system/game/game_event_work.h"
 +#include "vol3_campaign.h"
 +#include "vol3_save_timeskip.h"
  #include "field/encounter/encounter_pokemon_set.h"
  #include "field/event/event_battle.h"
  #include "field/event/event_battle_lose.h"
-@@ -193,6 +195,9 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
+@@ -193,6 +197,9 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
  
          EventBattleCall_Setup(battleWork, gsys, work->setup);
          battleWork->callerReturns = TRUE;
@@ -885,7 +928,7 @@ index b011f07a73..c6b3961ea5 100644
          pkm = PokemonParty_GetPkm(BattleSetup_GetParty(work->setup, 1), 0);
          species = PokemonParty_GetParam(pkm, PKM_PARAM_SPECIES, NULL);
          form = PokemonParty_GetParam(pkm, PKM_PARAM_FORM, NULL);
-@@ -201,6 +206,10 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
+@@ -201,6 +208,10 @@ static GameEventReturnCode EventWildBattleCall_Callback(GameEvent *event, u32 *s
                                        field, &battleWork->encounterEffect, &battleWork->setup->fieldSituation.bgm);
          bb2_battle_override_wild_env(Field_GetPlayerStateZoneID(field), &battleWork->setup->fieldSituation.bgm,
                                       &battleWork->setup->fieldSituation.windowBgm);
@@ -896,7 +939,7 @@ index b011f07a73..c6b3961ea5 100644
          GameEvent_ChainNext(event, battle);
          (*state)++;
          break;
-@@ -324,6 +333,10 @@ GameEvent *EventTrainerBattleCall_Create(GameSystem *gsys, Field *field, u32 sty
+@@ -324,6 +335,10 @@ GameEvent *EventTrainerBattleCall_Create(GameSystem *gsys, Field *field, u32 sty
      EventBattleCall_DecideEnvTrainer(trainerId, field, &data->encounterEffect, &data->setup->fieldSituation.bgm);
      bb2_battle_override_trainer_env((u16)trainerId, Field_GetPlayerStateZoneID(field), &data->encounterEffect,
                                      &data->setup->fieldSituation.bgm, &data->setup->fieldSituation.windowBgm);
@@ -907,7 +950,41 @@ index b011f07a73..c6b3961ea5 100644
      EffectEncounter_ConsumeSpot(Field_GetEncounterSystem(field));
      return event;
  }
-@@ -691,11 +704,21 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
+@@ -397,13 +412,22 @@ GameEvent *EventCaptureDemo_Create(GameSystem *gsys, Field *field, HeapID heapId
+     GameEvent *event;
+     EventBattleCallWork *data;
+ 
+-    PokemonParty_CreateTempPkm(pkm, SPECIES_LILLIPUP, 5, 0);
++    BOOL sinnoh = Field_GetPlayerStateZoneID(field) == VOL3_SINNOH_ROUTE_202;
++    u16 ally = SPECIES_LILLIPUP;
++    u16 wild = SPECIES_PURRLOIN;
++    if (sinnoh) {
++        // Rowan's assistant keeps the third ball after the player and Barry choose.
++        u16 starter = *EventWork_GetWorkPtr(GameData_GetEventWork(gameData), VOL3_SINNOH_PARTNER_WORK);
++        ally = starter == SPECIES_PIPLUP ? 910 : starter == 910 ? 977 : SPECIES_PIPLUP;
++        wild = SPECIES_BIDOOF;
++    }
++    PokemonParty_CreateTempPkm(pkm, ally, 5, 0);
+     PokemonParty_SetMove(pkm, MOVE_TACKLE, 0);
+     PokemonParty_SetMove(pkm, MOVE_LEER, 1);
+     PokemonParty_SetMove(pkm, MOVE_ODOR_SLEUTH, 2);
+     PokemonParty_SetMove(pkm, 0, 3);
+     PokemonParty_AddPkm(party, pkm);
+-    PokemonParty_CreateTempPkm(pkm, SPECIES_PURRLOIN, 2, 0);
++    PokemonParty_CreateTempPkm(pkm, wild, 2, 0);
+     PokemonParty_SetMove(pkm, MOVE_SCRATCH, 0);
+     PokemonParty_SetMove(pkm, MOVE_GROWL, 1);
+     PokemonParty_SetMove(pkm, 0, 2);
+@@ -420,7 +444,7 @@ GameEvent *EventCaptureDemo_Create(GameSystem *gsys, Field *field, HeapID heapId
+     data = GameEvent_GetData(event);
+     EventBattleCall_Setup(data, gsys, setup);
+     data->callerReturns = TRUE;
+-    EventBattleCall_DecideEnvWild(SPECIES_PURRLOIN, 0, 5, FALSE, field, &data->encounterEffect,
++    EventBattleCall_DecideEnvWild(wild, 0, 5, FALSE, field, &data->encounterEffect,
+                                   &data->setup->fieldSituation.bgm);
+     bb2_battle_override_wild_env(Field_GetPlayerStateZoneID(field), &data->setup->fieldSituation.bgm,
+                                  &data->setup->fieldSituation.windowBgm);
+@@ -691,11 +715,21 @@ static void EventBattleCall_BroadcastBattleResult(EventBattleCallWork *data) {
              EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_FOE_FLED);
          } else if (setup->result == BATTLE_RESULT_VICTORY) {
              EventBattleCall_BroadcastWildBattle(setup, BATTLE_BEACON_WIN);
@@ -929,6 +1006,40 @@ index b011f07a73..c6b3961ea5 100644
          }
          break;
      }
+diff --git a/src/field/event/event_calendar.c b/src/field/event/event_calendar.c
+index 0181af3df2..7707fd4530 100644
+--- a/src/field/event/event_calendar.c
++++ b/src/field/event/event_calendar.c
+@@ -6,7 +6,6 @@
+ #include "system/game/game_data.h"
+ #include "system/zone/zone_data.h"
+ 
+-#define CALENDAR_ZONE_MAX 24
+ // The weather of a zone with no weather by date
+ #define CALENDAR_NO_OFFSET 0xffff
+ 
+@@ -74,14 +73,19 @@ static u16 Calendar_ReadWeatherValue(Calendar *calendar, u16 zoneId, u8 month, u
+ }
+ 
+ static void Calendar_Preload(Calendar *calendar) {
+-    GFL_ArcToolReadRange(calendar->arc, 1, 2, sizeof(calendar->zones), calendar->zones);
++    GFL_ArcToolReadRange(calendar->arc, 1, 0, sizeof(calendar->zoneCount), &calendar->zoneCount);
++    if (calendar->zoneCount > NELEMS(calendar->zones)) {
++        calendar->zoneCount = 0;
++        return;
++    }
++    GFL_ArcToolReadRange(calendar->arc, 1, 2, calendar->zoneCount * sizeof(CalendarZone), calendar->zones);
+ }
+ 
+ static u16 Calendar_GetOffsetForZone(Calendar *calendar, u16 zoneId) {
+     int i;
+     u16 offset = CALENDAR_NO_OFFSET;
+ 
+-    for (i = 0; i < CALENDAR_ZONE_MAX; i++) {
++    for (i = 0; i < calendar->zoneCount; i++) {
+         if (zoneId == calendar->zones[i].zoneId) {
+             offset = calendar->zones[i].offset;
+             break;
 diff --git a/src/field/event/event_game_clear.c b/src/field/event/event_game_clear.c
 index eeb0fc06ce..2f6961a8df 100644
 --- a/src/field/event/event_game_clear.c
@@ -1081,6 +1192,79 @@ index bf67b4890a..fd8b298b00 100644
              FieldMapControl_LoadZone(gsys, work->zoneId);
              GameData_UpdatePartyForTimeOfDay(gameData);
              EvTime_Update(gameData);
+diff --git a/src/field/event/event_trainer_eye.c b/src/field/event/event_trainer_eye.c
+index 71e2fd66fe..4604bbbd52 100644
+--- a/src/field/event/event_trainer_eye.c
++++ b/src/field/event/event_trainer_eye.c
+@@ -13,6 +13,7 @@
+ #include "field/map/map.h"
+ #include "field/script/script_event.h"
+ #include "field/script/script_trainer_script.h"
++#include "vol3_bw1_offsets.h"
+ #include "gfl/heap/heap.h"
+ #include "system/game/game_data.h"
+ #include "system/game/game_event.h"
+@@ -149,6 +150,31 @@ GameEvent *EventTrainerEye_CheckAll(Field *field) {
+         } else {
+             battleType = getBattleType(data.trainerId);
+         }
++        /* Local Sinnoh entries keep manual interaction and sight events separate. */
++        if (vol3_is_sinnoh_trainer(data.trainerId)) {
++            if (battleCount == 0) return NULL;
++            if (battleType == BTL_STYLE_DOUBLE) {
++                if (battleCount < 2) return NULL;
++                FieldActor *other = EventTrainerEye_FindPairedTrainer(data.actor, data.trainerId);
++                if (other == NULL) return NULL;
++                InitFieldScriptTrainerSetup(&partner, other, data.range, data.dir);
++                event = EventScriptCall_Create(Field_GetGameSystem(field), GetActorUserParam(data.actor, 2), data.actor, 1);
++                data.kind = partner.kind = TRAINER_CLASH_DOUBLE_PAIR;
++                SetupTrainerClashSlot(event, 0, &data);
++                SetupTrainerClashSlot(event, 1, &partner);
++                return event;
++            }
++            event = EventScriptCall_Create(Field_GetGameSystem(field), GetActorUserParam(data.actor, 2), data.actor, 1);
++            data.kind = TRAINER_CLASH_SINGLE;
++            if (GetNowFollowerAllyTrainerID(gameData) != 0 &&
++                EventTrainerEye_FindClashActor(field, data.actor, &partner) &&
++                vol3_is_sinnoh_trainer(partner.trainerId) && getBattleType(partner.trainerId) == BTL_STYLE_SINGLE) {
++                data.kind = partner.kind = TRAINER_CLASH_WITH_PARTNER;
++                SetupTrainerClashSlot(event, 1, &partner);
++            }
++            SetupTrainerClashSlot(event, 0, &data);
++            return event;
++        }
+         if (battleType == BTL_STYLE_SINGLE) {
+             if (battleCount >= 1 && GetNowFollowerAllyTrainerID(gameData) != 0 &&
+                 EventTrainerEye_FindClashActor(field, data.actor, &partner) == TRUE) {
+@@ -246,6 +272,14 @@ static int EventTrainerEye_CheckActorClash(EncounterSystem *encounter, FieldActo
+     if (eyeType == TRAINER_SIGHT_FACING || eyeType == TRAINER_SIGHT_ALL_DIRS) {
+         dir = DIR_UP;
+         range = GetActorUserParam(actor, 0);
++        // Sinnoh's timed trainers pack two 5-bit hours above the 6-bit radius.
++        if ((u16)range >= 64 && vol3_is_sinnoh_trainer(GetNPCTrainerID(actor))) {
++            unsigned start = ((u16)range >> 6) & 31;
++            unsigned end = (u16)range >> 11;
++            unsigned hour = getCurrentHour(GSYS_GetGameData(g_GameSystem));
++            if (start < end ? (hour < start || hour >= end) : (hour < start && hour >= end)) return -1;
++            range &= 63;
++        }
+         FieldActor_GetGPosition(actor, &pos);
+         FieldActor_GetGPosition(player, &playerPosition);
+         if (eyeType == TRAINER_SIGHT_FACING) {
+@@ -565,8 +599,12 @@ static BOOL EventTrainerEye_CheckPathObstacle(FieldActor *actor, u16 dir, int ra
+     }
+     return FALSE;
+ }
+-
++// Sinnoh stores trainer IDs in the actor because its local script numbers repeat in each zone.
+ u16 GetNPCTrainerID(FieldActor *actor) {
++    if (GetActorZoneID(actor) >= VOL3_SINNOH_ZONE_BASE &&
++        FieldActor_GetSCRID(actor) < 3000 && vol3_is_sinnoh_trainer(GetActorUserParam(actor, 1))) {
++        return GetActorUserParam(actor, 1);
++    }
+     if (EventTrainerEye_UsesSpecialScript(actor) != TRUE) {
+         return GetNPCTrainerIDFromSCRID(FieldActor_GetSCRID(actor));
+     }
 diff --git a/src/field/gimmick/gimmick.c b/src/field/gimmick/gimmick.c
 index 94efb6f9bb..47a533f563 100644
 --- a/src/field/gimmick/gimmick.c
@@ -1101,6 +1285,35 @@ index 94efb6f9bb..47a533f563 100644
  }
  
  BOOL Field_CheckGimmickID(Field *field, u32 id) {
+diff --git a/src/field/map/map.c b/src/field/map/map.c
+index ffcb57faf0..70d3324f3a 100644
+--- a/src/field/map/map.c
++++ b/src/field/map/map.c
+@@ -27,6 +27,7 @@
+ #include "field/join_avenue/join_avenue_map_create.h"
+ #include "field/map/map.h"
+ #include "field/map/map_attribute.h"
++#include "vol3_bw1_offsets.h"
+ #include "field/map/map_build_model.h"
+ #include "field/map/map_control_hybrid.h"
+ #include "field/map/map_controller.h"
+@@ -455,6 +456,16 @@ u32 FieldRoutine_MapSpawnFinish(GameSystem *gsys, Field *field) {
+     switch (field->subroutinePhase) {
+     case MAP_SPAWN_FIRST_FRAME:
+         FieldG3DMapper_UpdateSync(field->g3DMapper);
++        // B5F's waterfall places the player directly on water. Terrain is
++        // ready after mapper sync. A normal shore launch would jump a tile.
++        if (field->zoneId == VOL3_SINNOH_ZONE_BASE + 579 &&
++            FieldPlayer_GetExState(field->player) == FIELD_PLAYER_EXSTATE_NONE) {
++            u32 tile = FieldPlayer_GetTileTypeUnder(field->player);
++            if (tile != TILE_TYPE_NONE && (GetTileFlags(tile) & TILE_FLAG_WATER)) {
++                FieldPlayer_SetSpecialSequence(field->player, 4);
++                FieldPlayer_StepFormChange(field->player);
++            }
++        }
+         if (field->actorSystem != NULL) {
+             do {
+                 FieldActorSystem_Update(field->actorSystem);
 diff --git a/src/field/map/map_chunk_height.c b/src/field/map/map_chunk_height.c
 index 703bdeb19b..b818aff9d6 100644
 --- a/src/field/map/map_chunk_height.c
@@ -1145,8 +1358,28 @@ index 703bdeb19b..b818aff9d6 100644
      } else {
          VEC_Fx16Set(&out->layers[layer].normal, 0, FX16_ONE, 0);
          offset = 0;
+diff --git a/src/field/map/map_event.c b/src/field/map/map_event.c
+index a98c1a6d11..b6312158e2 100644
+--- a/src/field/map/map_event.c
++++ b/src/field/map/map_event.c
+@@ -27,6 +27,7 @@
+ #include "entralink/entree_forest/entree_forest.h"
+ #include "entralink/funfest/funfest_event_funfest.h"
+ #include "entralink/hidden_hollow/hidden_hollow_generate.h"
++#include "vol3_grotto.h"
+ #include "field/actor/actor.h"
+ #include "field/actor/actor_action_command.h"
+ #include "field/actor/actor_pair_system.h"
+@@ -1188,6 +1189,7 @@ static void hollowSet(GameData *gameData) {
+     int i;
+ 
+     if (steps % HIDDEN_HOLLOW_STEPS == 0) {
++        vol3_grotto_refill(gameData);
+         for (i = 0; i < HIDDEN_HOLLOW_COUNT; i++) {
+             if (!isHollowFilled(rivalData, i)) {
+                 /* Layer 1 Vol. I: 100% Hidden Grotto respawn every 256 steps */
 diff --git a/src/field/map/map_replace.c b/src/field/map/map_replace.c
-index 1395955cbe..7e8ab55674 100644
+index 1395955cbe..ac26f39d5a 100644
 --- a/src/field/map/map_replace.c
 +++ b/src/field/map/map_replace.c
 @@ -10,6 +10,15 @@
@@ -1165,7 +1398,30 @@ index 1395955cbe..7e8ab55674 100644
  
  // The events that change the map, which a MapReplaceEntry's condition picks: an event happened when its work has the
  // value
-@@ -118,7 +127,7 @@ void MapReplace_LoadVariables(MapReplaceVariables *variables, GameSystem *gsys)
+@@ -61,6 +70,12 @@ u32 MapReplace_ResolvePatch(MapReplace *replace, u32 *oldValue, u32 *newValue) {
+     u32 replacementValue;
+ 
+     switch (entry->condition) {
++    case 14:
++        index = variables->giratinaPortal;
++        break;
++    case 13: /* Route 224 after the tablet inscription */
++        index = variables->seabreakOpen;
++        break;
+     case MAP_REPLACE_COND_SEASON:
+         index = variables->season;
+         break;
+@@ -107,6 +122,9 @@ void MapReplace_LoadVariables(MapReplaceVariables *variables, GameSystem *gsys)
+     s32 i;
+ 
+     variables->season = season;
++    const u16 *story = EventWork_GetWorkPtr(eventWork, VOL3_SINNOH_STORY_WORK);
++    variables->giratinaPortal = story && *story == VOL3_SINNOH_PORTAL_STAGE;
++    variables->seabreakOpen = EventWork_FlagGet(eventWork, 0x4582u) != FALSE;
+     if (getGameOrigin(commSystem) == VERSION_BLACK || getGameOrigin(commSystem) == VERSION_BLACK2) {
+         variables->version = 0;
+     } else {
+@@ -118,7 +136,7 @@ void MapReplace_LoadVariables(MapReplaceVariables *variables, GameSystem *gsys)
          variables->versionSeason = season + 1;
      }
      for (i = 0; i < 10; i++) {
@@ -1174,7 +1430,7 @@ index 1395955cbe..7e8ab55674 100644
  
          if (value == EVENT_MAP_REPLACE_TABLE[i].expectedValue) {
              variables->events[i] = 1;
-@@ -146,7 +155,7 @@ void GameData_SetEventMapReplace(GameData *gameData, u16 uid, BOOL set) {
+@@ -146,7 +164,7 @@ void GameData_SetEventMapReplace(GameData *gameData, u16 uid, BOOL set) {
      u16 *work;
  
      if (event != NULL) {
@@ -1183,7 +1439,7 @@ index 1395955cbe..7e8ab55674 100644
          if (set != 0) {
              *work = event->expectedValue;
          } else {
-@@ -159,7 +168,7 @@ BOOL GameData_IsMapReplaceEventSet(GameData *gameData, u16 uid) {
+@@ -159,7 +177,7 @@ BOOL GameData_IsMapReplaceEventSet(GameData *gameData, u16 uid) {
      const MapReplaceEvent *event = MapReplace_GetEventByUID(gameData, uid);
  
      if (event != NULL) {
@@ -1340,11 +1596,58 @@ index a29b451232..305cb1881e 100644
      u16 *result = ScriptReadVar(vm, env);
      *result = TrainerFlagGet(eventWork, trainerId);
      return FALSE;
+diff --git a/src/field/script/script_command_hidden_hollow.c b/src/field/script/script_command_hidden_hollow.c
+index bd55151b7a..ce5cf3599f 100644
+--- a/src/field/script/script_command_hidden_hollow.c
++++ b/src/field/script/script_command_hidden_hollow.c
+@@ -9,6 +9,7 @@
+ #include "constants/obj_codes.h"
+ #include "constants/species.h"
+ #include "bb2_overworld.h"
++#include "vol3_grotto.h"
+ #include "constants/zones.h"
+ #include "entralink/entralink_rival_select.h"
+ #include "entralink/funfest_mission/funfest_mission_hollow.h"
+@@ -218,6 +219,7 @@ BOOL ScriptCommand_HiddenHollow_HiddenHollowReset(VM *vm, FieldScriptEnv *env) {
+     FunfestGimmick *gimmick;
+ 
+     gameData = FieldScriptEnv_GetGameData(env);
++    if (vol3_grotto_clear(gameData)) return FALSE;
+     field = GSYS_GetField(FieldScriptEnv_GetGameSystem(env));
+     mission = FALSE;
+     rival = getHollow_RivalData(GameData_GetSaveControl(gameData));
+@@ -478,6 +480,18 @@ BOOL ScriptCommand_HiddenHollow_HiddenHollowCreateEvents(VM *vm, FieldScriptEnv
+     u8 hollow;
+     HollowEventWork work;
+ 
++    u16 species, female, visibleItem;
++    if (vol3_grotto_prepare(gameData, &species, &female, &visibleItem)) {
++        MMSystem *actors = Field_GetActorSystem(GSYS_GetField(gsys));
++        // Returning from battle can run the spawn script again with actor 224 still present.
++        if (FindFieldActor(actors, 0xe0) != NULL) return FALSE;
++        if (species) {
++            CreateHiddenHollowPokemonActor(actors, species, female, 0, FALSE, HEAPID_FIELD_MAP);
++        } else if (visibleItem) {
++            CreateHiddenHollowItemActor(actors);
++        }
++        return FALSE;
++    }
+     FieldScriptEnv_GetScriptWork(env);
+     rival = getHollow_RivalData(GameData_GetSaveControl(gameData));
+     hollow = getHollowNumber(rival);
 diff --git a/src/field/script/script_command_map_change.c b/src/field/script/script_command_map_change.c
-index f8f6aee7d3..ccef5d8c4d 100644
+index f8f6aee7d3..522227cc22 100644
 --- a/src/field/script/script_command_map_change.c
 +++ b/src/field/script/script_command_map_change.c
-@@ -18,6 +18,7 @@
+@@ -6,6 +6,7 @@
+ #include "field/effect/effect.h"
+ #include "field/event/event_data.h"
+ #include "field/event/event_map_change.h"
++#include "field/event/event_fly.h"
+ #include "field/field_grid.h"
+ #include "field/map/map.h"
+ #include "field/map/map_no_grid_mapper.h"
+@@ -18,6 +19,7 @@
  #include "system/game/game_system.h"
  #include "system/game/game_vm.h"
  #include "system/zone/zone_data.h"
@@ -1352,7 +1655,7 @@ index f8f6aee7d3..ccef5d8c4d 100644
  
  // The world position of a tile
  
-@@ -25,7 +26,7 @@ BOOL ScriptCommand_MapChange_MapChangeWarp(VM *vm, FieldScriptEnv *env) {
+@@ -25,7 +27,7 @@ BOOL ScriptCommand_MapChange_MapChangeWarp(VM *vm, FieldScriptEnv *env) {
      VecFx32 pos;
      GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
      Field *field = GSYS_GetField(gsys);
@@ -1361,7 +1664,7 @@ index f8f6aee7d3..ccef5d8c4d 100644
      u16 x = VM_Read16(vm);
      u16 z = VM_Read16(vm);
      u16 dir = VM_Read16(vm);
-@@ -43,7 +44,7 @@ BOOL ScriptCommand_MapChange_MapChangeFake(VM *vm, FieldScriptEnv *env) {
+@@ -43,7 +45,7 @@ BOOL ScriptCommand_MapChange_MapChangeFake(VM *vm, FieldScriptEnv *env) {
      VecFx32 pos;
      GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
      Field *field = GSYS_GetField(gsys);
@@ -1370,7 +1673,7 @@ index f8f6aee7d3..ccef5d8c4d 100644
      u16 x = VM_Read16(vm);
      u16 z = VM_Read16(vm);
      u16 dir = VM_Read16(vm);
-@@ -70,7 +71,7 @@ BOOL ScriptCommand_MapChange_MapChangeQuicksand(VM *vm, FieldScriptEnv *env) {
+@@ -70,7 +72,7 @@ BOOL ScriptCommand_MapChange_MapChangeQuicksand(VM *vm, FieldScriptEnv *env) {
      FieldActor *actor;
      GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
      Field *field = GSYS_GetField(gsys);
@@ -1379,7 +1682,7 @@ index f8f6aee7d3..ccef5d8c4d 100644
      u16 x = VM_Read16(vm);
      u16 z = VM_Read16(vm);
  
-@@ -96,7 +97,7 @@ BOOL ScriptCommand_MapChange_MapChangeWarpPad(VM *vm, FieldScriptEnv *env) {
+@@ -96,7 +98,7 @@ BOOL ScriptCommand_MapChange_MapChangeWarpPad(VM *vm, FieldScriptEnv *env) {
      VecFx32 pos;
      GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
      Field *field = GSYS_GetField(gsys);
@@ -1388,7 +1691,7 @@ index f8f6aee7d3..ccef5d8c4d 100644
      u16 x = VM_Read16(vm);
      u16 z = VM_Read16(vm);
      u16 dir = VM_Read16(vm);
-@@ -123,7 +124,7 @@ BOOL ScriptCommand_MapChange_MapChangeCore(VM *vm, FieldScriptEnv *env) {
+@@ -123,7 +125,7 @@ BOOL ScriptCommand_MapChange_MapChangeCore(VM *vm, FieldScriptEnv *env) {
      VecFx32 pos;
      GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
      Field *field = GSYS_GetField(gsys);
@@ -1397,7 +1700,7 @@ index f8f6aee7d3..ccef5d8c4d 100644
      u16 x = VM_Read16(vm);
      u16 y = VM_Read16(vm);
      u16 z = VM_Read16(vm);
-@@ -143,7 +144,7 @@ BOOL ScriptCommand_MapChange_MapChangeWarpRail(VM *vm, FieldScriptEnv *env) {
+@@ -143,7 +145,7 @@ BOOL ScriptCommand_MapChange_MapChangeWarpRail(VM *vm, FieldScriptEnv *env) {
      RailPosition pos;
      GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
      Field *field = GSYS_GetField(gsys);
@@ -1406,7 +1709,7 @@ index f8f6aee7d3..ccef5d8c4d 100644
      u16 componentId = VM_Read16(vm);
      u16 front = VM_Read16(vm);
      u16 side = VM_Read16(vm);
-@@ -160,7 +161,7 @@ BOOL ScriptCommand_MapChange_MapChangeRail(VM *vm, FieldScriptEnv *env) {
+@@ -160,7 +162,7 @@ BOOL ScriptCommand_MapChange_MapChangeRail(VM *vm, FieldScriptEnv *env) {
      RailPosition pos;
      GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
      Field *field = GSYS_GetField(gsys);
@@ -1415,7 +1718,7 @@ index f8f6aee7d3..ccef5d8c4d 100644
      u16 componentId = VM_Read16(vm);
      u16 front = VM_Read16(vm);
      u16 side = VM_Read16(vm);
-@@ -179,7 +180,7 @@ BOOL ScriptCommand_MapChange_MapChangeFlyWarp(VM *vm, FieldScriptEnv *env) {
+@@ -179,9 +181,13 @@ BOOL ScriptCommand_MapChange_MapChangeFlyWarp(VM *vm, FieldScriptEnv *env) {
      GameEvent *event;
      GameSystem *gsys = ScriptWork_GetGameSystem(FieldScriptEnv_GetScriptWork(env));
      Field *field = GSYS_GetField(gsys);
@@ -1423,7 +1726,13 @@ index f8f6aee7d3..ccef5d8c4d 100644
 +    u16 zoneId = vol3_relocate_bw1_zone_if_needed(VM_Read16(vm));
      u16 dir = VM_Read16(vm);
  
++    if (VOL3_IS_SINNOH_ZONE(zoneId)) {
++        ScriptWork_SetPostEvent(FieldScriptEnv_GetScriptWork(env), EventFly_CreateMapChangeEvent(gsys, field, zoneId));
++        return FALSE;
++    }
      LoadZoneSpawnInfoCheckRail(&spawn, zoneId);
+     event = GSYS_GetNowEvent(gsys);
+     GameEvent_ChainNext(event, EventMapChangeWarp_CreateGrid(gsys, field, zoneId, &spawn.pos.vec, dir, FALSE));
 diff --git a/src/field/script/script_command_proc.c b/src/field/script/script_command_proc.c
 index c174c4d811..a44480ff3a 100644
 --- a/src/field/script/script_command_proc.c
@@ -1664,7 +1973,7 @@ index 6680542589..128f40f270 100644
      u16 zoneScriptFile;
      u16 zoneTextFile;
 diff --git a/src/field/script/script_trainer_script.c b/src/field/script/script_trainer_script.c
-index 9756fe1312..cf91fbd974 100644
+index 9756fe1312..3c050482a7 100644
 --- a/src/field/script/script_trainer_script.c
 +++ b/src/field/script/script_trainer_script.c
 @@ -5,6 +5,14 @@
@@ -1682,21 +1991,35 @@ index 9756fe1312..cf91fbd974 100644
  
  // The Trainers whose battles resetRebattleTrainers resets, by Trainer ID less 0x5f0
  enum { REBATTLE_TRAINER_COUNT_VALUE = 12 };
-@@ -48,15 +56,15 @@ u8 getBattleType(u16 trainerId) {
+@@ -48,15 +56,29 @@ u8 getBattleType(u16 trainerId) {
  }
  
  BOOL TrainerFlagGet(EventWork *eventWork, u16 trainerId) {
 -    return EventWork_FlagGet(eventWork, bb2_trainer_flag_id(trainerId));
++    if (vol3_is_sinnoh_trainer(trainerId)) {
++        u16 *word = EventWork_GetWorkPtr(eventWork, vol3_sinnoh_win_work(trainerId));
++        return (*word & vol3_sinnoh_win_mask(trainerId)) != 0;
++    }
 +    return EventWork_FlagGet(eventWork, vol3_trainer_flag_id(trainerId));
  }
  
  void setTrainerBattleFlag(EventWork *eventWork, u16 trainerId) {
 -    EventWork_FlagSet(eventWork, bb2_trainer_flag_id(trainerId));
++    if (vol3_is_sinnoh_trainer(trainerId)) {
++        u16 *word = EventWork_GetWorkPtr(eventWork, vol3_sinnoh_win_work(trainerId));
++        *word |= vol3_sinnoh_win_mask(trainerId);
++        return;
++    }
 +    EventWork_FlagSet(eventWork, vol3_trainer_flag_id(trainerId));
  }
  
  void clearTrainerBattleFlag(EventWork *eventWork, u16 trainerId) {
 -    EventWork_FlagReset(eventWork, bb2_trainer_flag_id(trainerId));
++    if (vol3_is_sinnoh_trainer(trainerId)) {
++        u16 *word = EventWork_GetWorkPtr(eventWork, vol3_sinnoh_win_work(trainerId));
++        *word &= (u16)~vol3_sinnoh_win_mask(trainerId);
++        return;
++    }
 +    EventWork_FlagReset(eventWork, vol3_trainer_flag_id(trainerId));
  }
  
@@ -1772,18 +2095,19 @@ index dec9d4e273..c948a6f405 100644
              u16 over = bb2_get_level_cap_override();
              if (over >= 1u && over <= 99u) {
 diff --git a/src/pml/pml_trainer_tool.c b/src/pml/pml_trainer_tool.c
-index 33e9982185..869ea70303 100644
+index 33e9982185..9cc057377a 100644
 --- a/src/pml/pml_trainer_tool.c
 +++ b/src/pml/pml_trainer_tool.c
-@@ -24,6 +24,7 @@
+@@ -24,6 +24,8 @@
  #include "system/game/game_data.h"
  #include "system/save_data/save_data_save_control.h"
  #include "bb2_pml.h"
++#include "vol3_fracture.h"
 +#include "vol3_save_timeskip.h"
  
  static inline u16 bb2_decode_trainer_class(const TrainerData *data) {
      const u8 *raw = (const u8 *)data;
-@@ -514,7 +515,7 @@ void TrainerMessage_Load(int trainerId, u32 messageId, StringBuf *stringBuffer,
+@@ -514,7 +516,7 @@ void TrainerMessage_Load(int trainerId, u32 messageId, StringBuf *stringBuffer,
  }
  
  static void TrainerData_ReadTrainerData(int trainerId, TrainerData *data) {
@@ -1792,7 +2116,15 @@ index 33e9982185..869ea70303 100644
          GFL_ArcSystemRead(data, ARCID_TRDATA, trainerId);
      } else {
          int id = trainerId - TRAINER_ID_BATTLE_INST_START;
-@@ -546,6 +547,17 @@ u16 GetTrainerSpriteBaseDataID(u32 trainerClass, u32 flags) {
+@@ -539,6 +541,7 @@ u8 TrainerClass_GetSex(u32 trainerClass) {
+ u16 GetTrainerSpriteBaseDataID(u32 trainerClass, u32 flags) {
+     if (flags & TRAINER_SPRITE_BACK) {
+         u16 backSprite = 0;
++        if (vol3_sinnoh_trainer_back(trainerClass, &backSprite)) return backSprite;
+         if (bb2_trainer_class_get_back_sprite((u16)trainerClass, &backSprite)) {
+             return backSprite;
+         }
+@@ -546,6 +549,17 @@ u16 GetTrainerSpriteBaseDataID(u32 trainerClass, u32 flags) {
          return TrainerClass_GetSex(trainerClass) == 1 ? TRAINER_BACK_SPRITE_PKMN_TRAINER_NATE
                                                        : TRAINER_BACK_SPRITE_PKMN_TRAINER_ROSA;
      }
@@ -1810,15 +2142,39 @@ index 33e9982185..869ea70303 100644
      return bb2_trainer_class_get_front_sprite((u16)trainerClass);
  }
  
-@@ -917,5 +929,8 @@ static void TrainerUtil_SetupPkm(int trainerId, PartyPkm *pkm, u32 form, u8 gend
+@@ -917,5 +931,12 @@ static void TrainerUtil_SetupPkm(int trainerId, PartyPkm *pkm, u32 form, u8 gend
  }
  
  static u8 TrainerUtil_IsIDBattleInst(int trainerId) {
++    /* Sinnoh IDs exist only when the optional region is packed. */
++    if ((u32)trainerId >= VOL3_SINNOH_TRAINER_BASE && (u32)trainerId < GFL_ArcSystemGetDataMax(ARCID_TRDATA)) {
++        return FALSE;
++    }
 +    if (vol3_uses_extended_trainer_data(trainerId)) {
 +        return FALSE;
 +    }
      return trainerId >= TRAINER_ID_BATTLE_INST_START;
  }
+diff --git a/src/system/battle/battle_setup.c b/src/system/battle/battle_setup.c
+index 41f4c12944..71d3be49db 100644
+--- a/src/system/battle/battle_setup.c
++++ b/src/system/battle/battle_setup.c
+@@ -1,5 +1,6 @@
+ // The ROM names this file btl_setup.c.
+ #include "types.h"
++#include "vol3_fracture.h"
+ #include "battle/battle_result.h"
+ #include "constants/battle_bgs.h"
+ #include "constants/flags.h"
+@@ -242,7 +243,7 @@ static void BattleSetup_LoadGameData(BattleSetup *setup, GameData *gameData, Bat
+     save = GameData_GetSaveControl(gameData);
+     card = getTrainerCardData_wrapper(save);
+     setup->config = &getTrainerDataBlkAddress(save)->config;
+-    setup->badgeCount = getBadgeCount(card);
++    setup->badgeCount = vol3_battle_badges(gameData, getBadgeCount(card));
+     MI_CpuCopy8(status, &setup->fieldSituation.env, sizeof(BattleFieldEnv));
+     setup->fieldSituation.bgm = SEQ_BGM_VS_NORAPOKE;
+     setup->fieldSituation.windowBgm = SEQ_BGM_WIN1;
 diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
 index 8df2d0cd37..02b72a71fe 100644
 --- a/src/system/game/game_event_work.c
@@ -1919,7 +2275,7 @@ index f30f4f094c..52080cfca8 100644
      return TRUE;
  }
 diff --git a/src/system/save_data/save_data_field_actor.c b/src/system/save_data/save_data_field_actor.c
-index ae8ecedf0a..8672699a03 100644
+index ae8ecedf0a..5133db2f8f 100644
 --- a/src/system/save_data/save_data_field_actor.c
 +++ b/src/system/save_data/save_data_field_actor.c
 @@ -4,6 +4,7 @@
@@ -1930,10 +2286,14 @@ index ae8ecedf0a..8672699a03 100644
  
  // The save block of the field's actors, and the index of an object code's record, which the actors' system reads its
  // configs with. The ROM has no string for the file, so the name is descriptive. Block 0x29.
-@@ -185,5 +186,8 @@ u32 GetIndexOfObjID(u16 objCode) {
+@@ -185,5 +186,12 @@ u32 GetIndexOfObjID(u16 objCode) {
      if (objCode >= 0x2000 && objCode < 0x228e) {
          return (u16)(objCode - 0x2000 + 0x3e5);
      }
++    // The isolated Sinnoh package appends field actors after the 896 BW1 slots.
++    if (objCode >= 11000 && objCode < 11475) {
++        return VOL3_BW1_ACTOR_TABLE_BASE + VOL3_BW1_ACTOR_COUNT_MAX + (objCode - 11000);
++    }
 +    if (objCode >= VOL3_BW1_OBJ_CODE_BASE && objCode < VOL3_BW1_OBJ_CODE_BASE + VOL3_BW1_ACTOR_COUNT_MAX) {
 +        return (u32)VOL3_BW1_ACTOR_TABLE_BASE + (u32)(objCode - VOL3_BW1_OBJ_CODE_BASE);
 +    }
@@ -2015,7 +2375,7 @@ index 9c07f0c923..3a84e58e3c 100644
      return GetRegularZoneBGMID(gameData, zoneId, season);
  }
 diff --git a/src/system/zone/zone_area_data.c b/src/system/zone/zone_area_data.c
-index cfeffed2f4..b090505150 100644
+index cfeffed2f4..822a383fc2 100644
 --- a/src/system/zone/zone_area_data.c
 +++ b/src/system/zone/zone_area_data.c
 @@ -5,11 +5,12 @@
@@ -2028,7 +2388,7 @@ index cfeffed2f4..b090505150 100644
  // Function names from swan (https://github.com/ds-pokemon-hacking/swan, GPL-3.0)
  
 -#define AREA_COUNT 0x37e
-+#define AREA_COUNT 0x500
++#define AREA_COUNT 0x600
  
  AreaData *AreaData_Create(HeapID heapId, u16 areaId, u32 variant) {
      u16 id = areaId + (u16)variant;

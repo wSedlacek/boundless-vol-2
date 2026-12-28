@@ -62,33 +62,72 @@ index eddd76907e..0dddc0a88f 100644
  }
  
 diff --git a/src/app/dowsing/dowsing.c b/src/app/dowsing/dowsing.c
-index eaff442b4b..7277d2c7a1 100644
+index eaff442b4b..cbb77b9570 100644
 --- a/src/app/dowsing/dowsing.c
 +++ b/src/app/dowsing/dowsing.c
-@@ -31,6 +31,8 @@
+@@ -31,6 +31,9 @@
  #include "system/ui/ui_info_window.h"
  #include "system/ui/ui_palette_anim.h"
  #include "system/zone/zone_data.h"
++#include "field/event/event_data.h"
 +#include "vol3_bw1_hidden_items.h"
 +#include "vol3_bw1_offsets.h"
  
  // The Dowsing MCHN's touch screen, named after the ROM's "dowsing.c". Every frame it looks for the closest hidden item
  // in the area around the player, picks a signal from the map of the archive (how near it is), and shows it with the
-@@ -287,6 +289,13 @@ static BOOL DowsingSearch_Next(DowsingSearch *search, DowsingHit *hit, u32 mode,
+@@ -103,6 +106,10 @@ enum {
+ typedef struct {
+     EventWork *eventWork;
+     u16 index;
++    GameData *game;
++    HiddenItem sinnoh[32];
++    u16 sinnohZone;
++    u16 sinnohCount;
+ } DowsingSearch;
+ 
+ // A hidden item that the search found
+@@ -287,6 +294,31 @@ static BOOL DowsingSearch_Next(DowsingSearch *search, DowsingHit *hit, u32 mode,
      const HiddenItem *items = GetHiddenItems(&count);
      const HiddenItem *extraItems = (const HiddenItem *)bb2_al4_ptr(0x02217E9Cu, 144u * sizeof(HiddenItem));
      u32 totalCount = (extraItems != NULL) ? (213u + 144u) : (u32)count;
 +    u16 bw1Count;
 +    const HiddenItem *bw1Items = VOL3_IS_BW1_ZONE(zoneId) ? vol3_bw1_hidden_items(&bw1Count) : NULL;
 +
-+    if (bw1Items != NULL) {
++    if (zoneId - VOL3_SINNOH_ZONE_BASE < VOL3_SINNOH_ZONE_COUNT) {
++        if (zoneId != search->sinnohZone) {
++            u32 n;
++            ZoneBGEntity *bg = GetZoneProxiesAndCount(GameData_GetEventData(search->game), &n);
++            search->sinnohCount = 0;
++            search->sinnohZone = zoneId;
++            search->index = 0;
++            for (u32 i = 0; i < n && search->sinnohCount < NELEMS(search->sinnoh); ++i) {
++                if (bg[i].condition != BG_ENTITY_CONDITION_HIDDEN_ITEM || !VOL3_IS_SINNOH_HIDDEN(bg[i].direction)) {
++                    continue;
++                }
++                HiddenItem *item = &search->sinnoh[search->sinnohCount++];
++                *item = (HiddenItem){ bg[i].direction - HIDDEN_ITEM_FLAG_START, 0, 0, zoneId,
++                                      bg[i].pos.grid[0], bg[i].pos.grid[2] };
++            }
++        }
++        items = search->sinnoh;
++        totalCount = search->sinnohCount;
++    } else if (bw1Items != NULL) {
 +        items = bw1Items;
 +        totalCount = bw1Count;
 +    }
  
      if (mode <= 1) {
          if (!GetZoneIsHiddenGroto(zoneId)) {
-@@ -447,7 +456,8 @@ void Dowsing_Update(DowsingWork *work, BOOL active) {
+@@ -358,6 +390,8 @@ DowsingWork *Dowsing_Create(HeapID heapId, HeapID subscreenHeapId, FieldSubscree
+     eventWork = GameData_GetEventWork(gameData);
+     GameData_GetSaveControl(gameData);
+     work->search = DowsingSearch_Create(work->heapId, eventWork);
++    work->search->game = gameData;
++    work->search->sinnohZone = ZONE_NONE;
+     G2x_SetBlendAlpha_(REG_DB_BLDCNT_ADDR, 0x10, 0x18, 1, 7);
+     GFL_NetSetIconScreen(FALSE, work->heapId);
+     return work;
+@@ -447,7 +481,8 @@ void Dowsing_Update(DowsingWork *work, BOOL active) {
      zoneIsMatrix0 = FALSE;
      if (RangeCheckChunkCoordinateWorld(matrix, pos->x, pos->z) == TRUE) {
          zoneId = GetZoneIDAtMatrixXZWorld(matrix, pos->x, pos->z);
@@ -98,6 +137,28 @@ index eaff442b4b..7277d2c7a1 100644
      }
  
      minX = playerX - SEARCH_LEFT;
+diff --git a/src/field/event/event_data_system.c b/src/field/event/event_data_system.c
+index 63038e68e1..e956375d00 100644
+--- a/src/field/event/event_data_system.c
++++ b/src/field/event/event_data_system.c
+@@ -13,6 +13,7 @@
+ #include "system/game/game_event_work.h"
+ #include "system/zone/zone_data.h"
+ #include "bb2_overworld.h"
++#include "vol3_bw1_offsets.h"
+ 
+ EventData *EventData_Create(HeapID heapId) {
+     EventData *data;
+@@ -475,7 +476,8 @@ u16 CheckProxyEntityEvent(EventData *data, EventWork *eventWork, const void *pos
+                 continue;
+             }
+             if (entity->condition == BG_ENTITY_CONDITION_HIDDEN_ITEM) {
+-                flag = GetHiddenItemEventFlagNoBySCRID(entity->scriptId);
++                flag = VOL3_IS_SINNOH_HIDDEN(entity->direction) ? entity->direction
++                                                               : GetHiddenItemEventFlagNoBySCRID(entity->scriptId);
+                 if (EventWork_FlagGet(eventWork, flag)) {
+                     continue;
+                 }
 diff --git a/src/field/event/event_hidden_item.c b/src/field/event/event_hidden_item.c
 index dcc20a706f..9e6c55f691 100644
 --- a/src/field/event/event_hidden_item.c
@@ -151,3 +212,32 @@ index dcc20a706f..9e6c55f691 100644
      }
  }
  
+diff --git a/src/system/game/game_event_work.c b/src/system/game/game_event_work.c
+index 2146c94123..e604cdedf0 100644
+--- a/src/system/game/game_event_work.c
++++ b/src/system/game/game_event_work.c
+@@ -4,6 +4,7 @@
+ #include "gfl/gfl_gf_standard.h"
+ #include "system/game/game_event_work.h"
+ #include "bb2_ext_save.h"
++#include "vol3_bw1_offsets.h"
+ #include "vol3_save_timeskip.h"
+ #include "vol3_campaign.h"
+ 
+@@ -90,6 +91,16 @@ static u8 *EventWork_GetFlagBytePtr(EventWork *eventWork, u16 flag) {
+     if (flag == 0) {
+         return NULL;
+     }
++    if ((u32)(flag - VOL3_SINNOH_HABITAT_FLAG) < 64u) {
++        unsigned index = flag - VOL3_SINNOH_HABITAT_FLAG;
++        u16 *word = bb2_event_work_get_work_ptr(VOL3_SINNOH_HABITAT_WORK + index / 16);
++        return (u8 *)word + (index % 16) / 8;
++    }
++    if (VOL3_IS_SINNOH_HIDDEN(flag)) {
++        unsigned index = flag - VOL3_SINNOH_HIDDEN_FLAG;
++        u16 *word = bb2_event_work_get_work_ptr(VOL3_SINNOH_HIDDEN_WORK + index / 16);
++        return (u8 *)word + (index % 16) / 8;
++    }
+     ext = vol3_event_work_get_flag_byte(flag, NULL);
+     if (ext != NULL) {
+         return ext;

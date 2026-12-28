@@ -22,3 +22,5 @@ Put new behavior in `src/vol3_*.c` and keep a patch to the hook that calls it. T
 | `0021` | Dynamic 4-version Title Screen (Black 1, White 1, Black 2, White 2) |
 | `0022` | Act III HM lockdown and progressive Johto Badge HM restoration |
 | `0023` | Dynamic Black 2 / White 2 version-exclusive world, gimmick, and ending features |
+| `0024` | Battle Factory rental levels |
+| `0025` | Veilstone slot machine bonus rounds and prize eligibility |

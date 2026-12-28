@@ -7,9 +7,11 @@
 #include "app/pokedex/pokedex_common.h"
 #include "system/game/game_data.h"
 
-/* Past Unova and Johto load lists from the final encounter archive. */
+/* Past Unova, Johto and Sinnoh load lists from the final encounter archive. */
 bool vol3_habitat_active(void);
 bool vol3_habitat_johto(void);
+bool vol3_habitat_sinnoh(void);
+bool vol3_habitat_sinnoh_reward(GameData *gameData);
 void vol3_habitat_load_map(ArcTool *arc);
 u16 vol3_habitat_map_zone(GameData *gameData, u16 zone);
 int vol3_habitat_count(void);

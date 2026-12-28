@@ -78,6 +78,16 @@ make 3ds-vol3-debug   # debug ELF for the testbed
 make install-3ds-vol3 # build + wireless install
 ```
 
+### Local Vol. III build with Sinnoh
+
+Pass the path to your Platinum Reforged v0.8.1-beta ROM to include Sinnoh in a local build. The build checks the ROM against `upstream.lock`, imports the region and verifies the staged data before packaging. Keep the pinned Griseous Platinum checkout available for the story checks.
+
+```sh
+make 3ds-vol3-cia SINNOH_ROM="/path/to/Platinum Reforged (v0.8.1-beta).nds"
+```
+
+The CIA goes to `build/sinnoh/vol3/stage/bb2_vol3.cia`. It shares Vol. III’s title ID and save directory. Back up your Vol. III save before testing and return to Unova before switching to a build without Sinnoh. The flight leaves from Mistralton after the true ending. Public patch builds do not import Sinnoh.
+
 ### Local-only enhanced 3D battle backgrounds (`LOCAL_3D_BGS=1`)
 
 Keep the private extension together in the gitignored `patches/local/` directory of the worktree or main checkout. The NDS build needs both `battle_bg_3d_nds.py` and `battle_bg_3d_nds.c` alongside the archive merger `battle_bg_3d_ext.py` and shared scene rules in `bb2_battle_bg_3d.c`. Pass `LOCAL_3D_BGS=1` for personal builds.

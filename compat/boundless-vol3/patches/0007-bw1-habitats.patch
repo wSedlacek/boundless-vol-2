@@ -130,42 +130,46 @@ index a494323903..9f9cb6d3b7 100644
      for (i = 0; i < (int)NELEMS(sPokedexHabitatAreas); i++) {
          if (zone == sPokedexHabitatAreas[i].zone) {
 diff --git a/src/field/map/map.c b/src/field/map/map.c
-index ffcb57faf0..91dfe7d952 100644
+index 70d3324f3a..c7e2f3cff2 100644
 --- a/src/field/map/map.c
 +++ b/src/field/map/map.c
-@@ -98,6 +98,7 @@
+@@ -99,6 +99,8 @@
  #include "bb2_collection.h"
  #include "bb2_ow_encounters.h"
  #include "tournament/world_tournament/world_tournament.h"
 +#include "vol3_bw1_habitat.h"
++#include "vol3_campaign.h"
  
  // What a field routine returns: run on, with the other of its pair next frame; go on to the next routine; or end the
  // field
-@@ -1167,6 +1168,7 @@ void Field_SwapZoneByMatrix(Field *field) {
+@@ -1178,6 +1180,8 @@ void Field_SwapZoneByMatrix(Field *field) {
      EventData_LoadEntities(eventData, zoneId, GameData_GetSeason(gameData));
      MI_SetMainMemoryPriority(MI_PROCESSOR_ARM7);
      ZoneChange_OnSeamless(gameData, field);
 +    vol3_habitat_on_zone_enter(gameData, zoneId);
++    vol3_roamers_move(gameData, zoneId);
      Field_SwapZoneBGM(field, zoneId);
      Field_SwapFog(field, zoneId);
      Field_SwapWeather(field, zoneId);
 diff --git a/src/field/map/map_zone_change.c b/src/field/map/map_zone_change.c
-index 38c4c62d26..a36c5aaf4e 100644
+index 38c4c62d26..d2538b8a08 100644
 --- a/src/field/map/map_zone_change.c
 +++ b/src/field/map/map_zone_change.c
-@@ -9,6 +9,7 @@
+@@ -9,6 +9,8 @@
  #include "system/save_data/save_data_save_control.h"
  #include "system/zone/zone_data.h"
  #include "system/zone/zone_field_status.h"
 +#include "vol3_bw1_habitat.h"
++#include "vol3_campaign.h"
  
  void ZoneChange_OnSeamless(GameData *gameData, Field *field) {
      SaveControl_GetEncounterSave(GameData_GetSaveControl(gameData));
-@@ -30,6 +31,7 @@ void ZoneChange_OnMapChange(GameData *gameData, u16 zoneId) {
+@@ -30,6 +32,8 @@ void ZoneChange_OnMapChange(GameData *gameData, u16 zoneId) {
      if (IsZoneAbyssalRuinsInside(zoneId) == FALSE) {
          PlayerSave_SetAbyssalRuinsStepCounter(SaveControl_GetPlayerSave(GameData_GetSaveControl(gameData)), 0);
      }
 +    vol3_habitat_on_zone_enter(gameData, zoneId);
++    vol3_roamers_move(gameData, zoneId);
  #if defined(SDK_PORT_3DS)
      {
          extern void LiveSyncGame_OnZoneChanged(u16 zoneId);

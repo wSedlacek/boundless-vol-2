@@ -56,7 +56,7 @@ index 2145e864e7..740d46a8e2 100644
              msg = BOX_RELEASE_MESSAGE_FUSED_KYUREM;
          }
 diff --git a/src/app/party_list/party_list_system.c b/src/app/party_list/party_list_system.c
-index 59152ac347..b4dd3f7f61 100644
+index a7352f4eac..0ea80717b9 100644
 --- a/src/app/party_list/party_list_system.c
 +++ b/src/app/party_list/party_list_system.c
 @@ -1487,7 +1487,8 @@ static void PokemonList_OpenMenu(PokemonListWork *work) {

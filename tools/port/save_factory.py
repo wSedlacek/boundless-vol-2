@@ -646,10 +646,14 @@ def _reseal_boundless_1m(buf: bytearray) -> dict:
             for off in (0xFC000, 0xFE000):
                 digest = bytes(buf[off + 2948:off + 2980])
                 marker = off + 0x1FF0
-                if buf[marker:marker + 16] == hashlib.sha256(old_slot + digest).digest()[:16]:
+                extension = struct.unpack_from("<H", buf, off + 566)[0]
+                size = {0x5057: 168, 0x5058: 772, 0x5059: 2188, 0x505A: 2656, 0x505B: 5072, 0x505C: 5168}.get(extension, 0)
+                start = off + (0xBC0 if extension == 0x505C else 0xC00)
+                digest_data = digest + buf[start:start + size]
+                if buf[marker:marker + 16] == hashlib.sha256(old_slot + digest_data).digest()[:16]:
                     if hashlib.sha256(buf[off:off + 2948]).digest() != digest:
                         raise ValueError("Invalid Vol. III campaign digest")
-                    buf[marker:marker + 16] = hashlib.sha256(slot_sha + digest).digest()[:16]
+                    buf[marker:marker + 16] = hashlib.sha256(slot_sha + digest_data).digest()[:16]
         hdr[0x54:0x74] = slot_sha
         buf[slot_base : slot_base + BB2_DEXEXT_HEADER_SIZE] = hdr
         updated_slots += 1

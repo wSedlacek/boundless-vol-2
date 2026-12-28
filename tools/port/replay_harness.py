@@ -108,6 +108,12 @@ TARGETS = {
         'expected_save_size': SAVE_SIZE_VANILLA,
     },
 }
+TARGETS['sinnoh-debug'] = {
+    **TARGETS['boundless-vol3-debug'],
+    'cxi': BUILD / 'sinnoh/region/sinnoh-debug.cxi',
+    'cia_dir': BUILD / 'sinnoh/region/stage',
+}
+
 
 _ZONE_ID_TO_NAME_CACHE: dict[int, str] | None = None
 
@@ -582,6 +588,10 @@ def ensure_debug_cxi(target: dict) -> Path:
             f'Debug ELF not built: {elf}\n'
             f'Build it with: python3 tools/port/build_sdk.py --compat boundless-b2 --debug'
         )
+    if cxi == TARGETS['sinnoh-debug']['cxi']:
+        stage = json.loads((cia_dir / 'vol3_stage.json').read_text(encoding='utf-8'))
+        if stage['elf_sha256'] != sha256_bytes(elf.read_bytes()):
+            raise RuntimeError('Vol. III ELF changed. Restage Sinnoh with the matching battle backgrounds.')
     if not cia_dir.is_dir():
         common = build_cia.main_repo_root()
         if common is not None:

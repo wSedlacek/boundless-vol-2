@@ -44,6 +44,7 @@ RUNS_DIR = OUT_ROOT / "runs"
 # Vol. III 2 MiB save geometry (mirrors compat/boundless-vol3/src/vol3_save_timeskip.h)
 VOL3_SAVE_TOTAL_BYTES = 0x200000
 VOL3_SAVE_FORMAT_VERSION = 3
+VOL3_HDR_FLAG_KANTO_BEFORE_SINNOH = 1 << 6
 VOL3_STATE_SIZE = 2984
 VOL3_SHA256_OFFSET = 2948
 VOL3_REUNION_OFFSET = 2812
@@ -126,6 +127,7 @@ def _build_vol3_state_bytes(
     """Serialize a SHA-256-sealed 2984-byte `Vol3SaveState` struct."""
     st = bytearray(VOL3_STATE_SIZE)
     st[0:4] = b"V3BW"
+    header_flags |= VOL3_HDR_FLAG_KANTO_BEFORE_SINNOH
     struct.pack_into("<HHQ", st, 4, VOL3_SAVE_FORMAT_VERSION, header_flags & 0xFFFF, generation)
     st[16] = active_era & 0xFF
     st[17] = bw1_started & 0xFF
@@ -192,6 +194,7 @@ def build_vol3_story_save(
     bw1_badges: int = 0xFF,
     party_slots: dict | None = None,
     rgnv_vars: dict[int, int] | None = None,
+    rgnv_flags: dict[int, int] | None = None,
     chapter: int | None = None,
 ) -> Path:
     """Create a cryptographically sealed 2 MiB Vol. III save in `out_path`."""
@@ -311,8 +314,8 @@ def build_vol3_story_save(
             )
             struct.pack_into("<I", buf, slot_base + 0x0C, new_psz)
 
-    # Optional extended region variables (0x5100..0x51FF) stored in B2DEXEXT RGNV TLV (0x240 bytes)
-    if rgnv_vars:
+    # Region flags and variables use the existing RGNV and HVAR blocks.
+    if rgnv_vars or rgnv_flags:
         tlv_order = (b"ITEM", b"EVNT", b"FUSN", b"TMHM", b"RGNF", b"RGNV", b"HVAR")
         for slot_base in sf.BB2_DEXEXT_SLOTS:
             if buf[slot_base : slot_base + 8] != sf.BB2_DEXEXT_MAGIC:
@@ -338,11 +341,31 @@ def build_vol3_story_save(
                 chunk = b"RGNV" + struct.pack("<HH", 1, 0x240) + bytes(0x240)
                 payload[ins_pos:ins_pos] = chunk
                 rgnv_off = ins_pos + 8
-            for vid, vval in rgnv_vars.items():
-                if not 0x5100 <= vid <= 0x51FF:
-                    raise ValueError(f"rgnv_var 0x{vid:04X} out of 0x5100..0x51FF range")
-                struct.pack_into("<H", payload, rgnv_off + (vid - 0x5100) * 2, vval & 0xFFFF)
+            for fid, fval in (rgnv_flags or {}).items():
+                if not 0x4400 <= fid <= 0x45FF:
+                    raise ValueError(f"rgnv_flag 0x{fid:04X} out of 0x4400..0x45FF range")
+                byte_idx = rgnv_off + 0x200 + ((fid - 0x4400) >> 3)
+                bit = 1 << (fid & 7)
+                if fval:
+                    payload[byte_idx] |= bit
+                else:
+                    payload[byte_idx] &= ~bit
+            for vid, vval in (rgnv_vars or {}).items():
+                if 0x5080 <= vid <= 0x50BF:
+                    pos = rgnv_off + 0x240
+                    if payload[pos : pos + 4] != b"HVAR":
+                        payload[pos:pos] = b"HVAR" + struct.pack("<HH", 1, 0x80) + bytes(0x80)
+                    elif payload[pos + 4 : pos + 8] != struct.pack("<HH", 1, 0x80):
+                        raise ValueError("Invalid HVAR block")
+                    offset = pos + 8 + (vid - 0x5080) * 2
+                elif 0x5100 <= vid <= 0x51FF:
+                    offset = rgnv_off + (vid - 0x5100) * 2
+                else:
+                    raise ValueError(f"Work 0x{vid:04X} outside HVAR and RGNV")
+                struct.pack_into("<H", payload, offset, vval & 0xFFFF)
             new_psz = len(payload)
+            if p_start + new_psz > slot_base + sf.BB2_DEXEXT_COMMIT_OFFSET:
+                raise ValueError("Extended save payload exceeds slot capacity")
             buf[p_start : p_start + new_psz] = payload
             buf[p_start + new_psz : slot_base + sf.BB2_DEXEXT_COMMIT_OFFSET] = (
                 bytes([0xFF]) * (slot_base + sf.BB2_DEXEXT_COMMIT_OFFSET - (p_start + new_psz))

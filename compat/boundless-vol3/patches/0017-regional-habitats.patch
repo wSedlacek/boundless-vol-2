@@ -1,16 +1,35 @@
 diff --git a/include/app/pokedex/pokedex_common.h b/include/app/pokedex/pokedex_common.h
-index 88bf3b4906..22d761f525 100644
+index 88bf3b4906..293134b291 100644
 --- a/include/app/pokedex/pokedex_common.h
 +++ b/include/app/pokedex/pokedex_common.h
-@@ -11,7 +11,7 @@
+@@ -11,7 +11,8 @@
  // none
  
  // How many areas the habitat list has
 -#define POKEDEX_HABITAT_COUNT 57
 +#define POKEDEX_HABITAT_COUNT 63
++#define POKEDEX_HABITAT_CAPACITY 64
  // An area has four seasons and three kinds of habitat
  #define POKEDEX_SEASON_COUNT 4
  #define POKEDEX_HABITAT_TYPE_COUNT 3
+@@ -95,7 +96,7 @@ typedef struct {
+ typedef struct {
+     GameData *gameData;
+     u32 count;
+-    PokedexHabitatArea areas[POKEDEX_HABITAT_COUNT];
++    PokedexHabitatArea areas[POKEDEX_HABITAT_CAPACITY];
+     u32 result;
+ } PokedexHabitatListParam;
+ 
+@@ -114,7 +115,7 @@ typedef struct {
+ typedef struct {
+     GameData *gameData;
+     u8 count;
+-    PokedexHabitatSummary areas[POKEDEX_HABITAT_COUNT];
++    PokedexHabitatSummary areas[POKEDEX_HABITAT_CAPACITY];
+     u32 result;
+ } PokedexHabitatSummaryParam;
+ 
 diff --git a/src/app/pokedex/pokedex.c b/src/app/pokedex/pokedex.c
 index a4c1fe548a..c2954bd155 100644
 --- a/src/app/pokedex/pokedex.c
@@ -35,7 +54,7 @@ index a4c1fe548a..c2954bd155 100644
      bb2_dex_on_open(work->param->pokedex);
      bb2_dex_set_promote_cb(bb2_pokedex_promote_to_national, work);
 diff --git a/src/app/pokedex/pokedex_common.c b/src/app/pokedex/pokedex_common.c
-index 3b65f93d37..5a40bdf7af 100644
+index 3b65f93d37..45961c341a 100644
 --- a/src/app/pokedex/pokedex_common.c
 +++ b/src/app/pokedex/pokedex_common.c
 @@ -19,6 +19,8 @@
@@ -87,7 +106,7 @@ index 3b65f93d37..5a40bdf7af 100644
      for (i = 0; i < PokedexCommon_HabitatCount(); i++) {
          const PokedexHabitatTableEntry *entry = PokedexCommon_Habitat(i);
  
-@@ -457,8 +465,15 @@ static BOOL PokedexCommon_IsAreaShown(const PokedexHabitatFile *file, const Poke
+@@ -457,8 +465,19 @@ static BOOL PokedexCommon_IsAreaShown(const PokedexHabitatFile *file, const Poke
      return FALSE;
  }
  
@@ -95,6 +114,10 @@ index 3b65f93d37..5a40bdf7af 100644
 +static void PokedexCommon_GetConditions(PokedexHabitatConditions *conditions, GameData *gameData) {
 +    EventWork *eventWork = GameData_GetEventWork(gameData);
      conditions->conditions[0] = TRUE;
++    if (vol3_habitat_sinnoh()) {
++        conditions->conditions[1] = conditions->conditions[2] = TRUE;
++        return;
++    }
 +    if (vol3_is_bw1_era()) {
 +        BagSave *bag = GameData_GetBag(gameData);
 +        conditions->conditions[1] = BagSave_GetExistingItemCount(bag, 422) != 0; // HM03
@@ -122,7 +145,7 @@ index 9f9cb6d3b7..d4006ae5f5 100644
  
  static BOOL PokedexHabitat_ProcInit(GameProc *proc, u32 *state, void *param, void *data) {
 diff --git a/src/app/pokedex/pokedex_habitat_graphic.c b/src/app/pokedex/pokedex_habitat_graphic.c
-index 0895f5e052..ea95590206 100644
+index 0895f5e052..6f6f950519 100644
 --- a/src/app/pokedex/pokedex_habitat_graphic.c
 +++ b/src/app/pokedex/pokedex_habitat_graphic.c
 @@ -1,4 +1,7 @@
@@ -133,18 +156,20 @@ index 0895f5e052..ea95590206 100644
  #include "app/pokedex/pokedex_common.h"
  #include "app/pokedex/pokedex_habitat.h"
  #include "app/pokedex/pokedex_habitat_graphic.h"
-@@ -116,7 +119,9 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
+@@ -116,7 +119,11 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
      GX_SetMasterBrightness(-16);
      GXS_SetMasterBrightness(-16);
      GFL_BGSystemSetDisplayLayout(0);
 -    graphic->townmap = TownMapData_Load(HEAPID_POKEDEX_HABITAT);
-+    graphic->townmap = vol3_habitat_johto()
++    graphic->townmap = vol3_habitat_sinnoh()
++        ? GFL_ArcSystemReadHeapNew(ARCID_TOWNMAP_GRA + 1, 6, HEAPID_POKEDEX_HABITAT)
++        : vol3_habitat_johto()
 +        ? GFL_ArcSystemReadHeapNew(ARCID_TOWNMAP_GRA + 1, VOL3_JOHTO_PLACES, HEAPID_POKEDEX_HABITAT)
 +        : TownMapData_Load(HEAPID_POKEDEX_HABITAT);
      graphic->iconArc = GFL_ArcSystemCreateFileHandle(ARCID_POKEICON, HEAPID_POKEDEX_HABITAT);
      graphic->gameData = gameData;
      graphic->blinkStopped = FALSE;
-@@ -124,7 +129,15 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
+@@ -124,7 +131,15 @@ void PokedexHabitatGraphic_Init(PokedexHabitatGraphic *graphic, GameData *gameDa
      PokedexHabitatGraphic_InitBG();
  #if defined(SDK_PORT_3DS)
      WIDE_LAYOUT(WIDE_ENGINE_MAIN, sPokedexHabitatWideMain);
@@ -161,7 +186,7 @@ index 0895f5e052..ea95590206 100644
  #endif
      PokedexHabitatGraphic_InitObj(graphic);
      PokedexHabitatGraphic_InitWindows(graphic);
-@@ -389,6 +402,10 @@ static void PokedexHabitatGraphic_InitBG(void) {
+@@ -389,6 +404,10 @@ static void PokedexHabitatGraphic_InitBG(void) {
                            GX_BG_AREAOVER_XLU,
                            FALSE };
  
@@ -172,7 +197,7 @@ index 0895f5e052..ea95590206 100644
          GFL_BGSystemCreateBG(6, &setup, BGMODE_TEXT);
          GFL_BGSystemClearScript(6);
          GFL_BGSystemQueueScriptLoad(6);
-@@ -401,7 +418,7 @@ static void PokedexHabitatGraphic_InitBG(void) {
+@@ -401,7 +420,7 @@ static void PokedexHabitatGraphic_InitBG(void) {
                            0,
                            BGRES_256x256,
                            GX_BG_COLORMODE_256,
@@ -181,7 +206,7 @@ index 0895f5e052..ea95590206 100644
                            GX_BG_CHARBASE(0x1c000),
                            0x8000,
                            GX_BG_EXTPLTT_23,
-@@ -471,12 +488,17 @@ static void PokedexHabitatGraphic_LoadBG(void) {
+@@ -471,12 +490,23 @@ static void PokedexHabitatGraphic_LoadBG(void) {
      GFL_ArcToolFree(arc);
  
      arc = GFL_ArcSystemCreateFileHandle(ARCID_TOWNMAP_GRA, HEAPID_POKEDEX_HABITAT);
@@ -191,7 +216,13 @@ index 0895f5e052..ea95590206 100644
 -    loadBGScreenToVramByFileNoReserveNegAlign(arc, 16, 6, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
 -    GFL_BGSystemLoadArcNCGRStatic(arc, 5, 7, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
 -    loadBGScreenToVramByFileNoReserveNegAlign(arc, 17, 7, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
-+    if (!vol3_habitat_johto()) {
++    if (vol3_habitat_sinnoh()) {
++        GFL_G2DIOLoadArcNCLRDefault(arc, 54, PALTYPE_SUB_BG_EX, 0x4000, 0x2000, HEAPID_POKEDEX_HABITAT);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 55, 6, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 57, 7, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 56, 6, 0, 0x800, FALSE, HEAPID_POKEDEX_HABITAT);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 58, 7, 0, 0x800, FALSE, HEAPID_POKEDEX_HABITAT);
++    } else if (!vol3_habitat_johto()) {
 +        GFL_G2DIOLoadArcNCLRDefault(arc, 0, PALTYPE_SUB_BG_EX, 0x4000, 0, HEAPID_POKEDEX_HABITAT);
 +        GFL_G2DIOLoadArcNCLRDefault(arc, 0, PALTYPE_SUB_BG_EX, 0x6000, 0, HEAPID_POKEDEX_HABITAT);
 +        GFL_BGSystemLoadArcNCGRStatic(arc, 7, 6, 0, 0, FALSE, HEAPID_POKEDEX_HABITAT);
@@ -205,7 +236,7 @@ index 0895f5e052..ea95590206 100644
      GFL_ArcToolFree(arc);
  
      GFL_BGSystemLoadNCLRDefault(ARCID_FONT, 5, PALTYPE_MAIN_BG, 0x1e0, 0x20, HEAPID_POKEDEX_HABITAT);
-@@ -868,9 +890,11 @@ static void PokedexHabitatGraphic_GetCellPosition(u8 cell, CellActorPosition *po
+@@ -868,9 +898,11 @@ static void PokedexHabitatGraphic_GetCellPosition(u8 cell, CellActorPosition *po
  }
  
  void PokedexHabitatGraphic_SetArea(PokedexHabitatGraphic *graphic, u16 zone) {
@@ -218,7 +249,7 @@ index 0895f5e052..ea95590206 100644
      CellActor_SetSequence(graphic->actors[POKEDEX_HABITAT_OBJ_AREA],
                            TownMapData_GetParam(graphic->townmap, place, TOWNMAP_PARAM_AREA_ANIM));
      MI_CpuFill8(&pos, 0, sizeof(pos));
-@@ -985,7 +1009,7 @@ void PokedexHabitatGraphic_UpdatePlayerMarker(PokedexHabitatGraphic *graphic) {
+@@ -985,7 +1017,7 @@ void PokedexHabitatGraphic_UpdatePlayerMarker(PokedexHabitatGraphic *graphic) {
      CellActor *actor = graphic->actors[POKEDEX_HABITAT_OBJ_PLAYER];
      u16 place = TownMapData_GetPlaceByZone(
          graphic->townmap,
@@ -228,10 +259,17 @@ index 0895f5e052..ea95590206 100644
      if (place != TOWNMAP_PLACE_NONE) {
          CellActorPosition pos;
 diff --git a/src/system/save_data/save_data_pokedex_habitat.c b/src/system/save_data/save_data_pokedex_habitat.c
-index 70f053cf8a..da76716c86 100644
+index 70f053cf8a..23a3e244d5 100644
 --- a/src/system/save_data/save_data_pokedex_habitat.c
 +++ b/src/system/save_data/save_data_pokedex_habitat.c
-@@ -21,7 +21,49 @@ PokedexHabitatSave *SaveControl_GetPokedexHabitatSave(SaveControl *save) {
+@@ -1,4 +1,6 @@
+ #include "types.h"
++#include "bb2_ext_save.h"
++#include "vol3_bw1_offsets.h"
+ #include "gfl/gfl_gf_standard.h"
+ #include "system/player/player_medal_box.h"
+ #include "system/save_data/save_data_pokedex_habitat.h"
+@@ -21,7 +23,54 @@ PokedexHabitatSave *SaveControl_GetPokedexHabitatSave(SaveControl *save) {
      return MedalBox_GetHabitatList(SaveControl_GetMedalBox(save));
  }
  
@@ -247,30 +285,35 @@ index 70f053cf8a..da76716c86 100644
 +    return (id >= 70 ? id - 70 : 108 + id - 57) * 6;
 +}
 +
++// Sinnoh owns 24 RGNV words after its four visit words. Keep the same six-bit encoding.
++static u8 *SinnohStampByte(unsigned bit) {
++    return (u8 *)bb2_event_work_get_work_ptr(VOL3_SINNOH_HABITAT_WORK + 4 + bit / 16) + (bit % 16) / 8;
++}
++
 +static u8 ReadStamp(PokedexHabitatSave *save, u8 id) {
-+    if (save->padding0[73] != 0xb3) return 0;
-+    unsigned bit = StampBit(id);
++    if (id < 178 && save->padding0[73] != 0xb3) return 0;
++    unsigned bit = id >= 178 ? (id - 178) * 6 : StampBit(id);
 +    u8 value = 0;
 +    for (unsigned i = 0; i < 6; i++, bit++)
-+        value |= ((*StampByte(save, bit / 8) >> (bit % 8)) & 1) << i;
++        value |= ((*(id >= 178 ? SinnohStampByte(bit) : StampByte(save, bit / 8)) >> (bit % 8)) & 1) << i;
 +    return value;
 +}
 +
 +static void WriteStamp(PokedexHabitatSave *save, u8 id, u8 value) {
-+    if (save->padding0[73] != 0xb3) {
++    if (id < 178 && save->padding0[73] != 0xb3) {
 +        for (unsigned i = 0; i < 86; i++) *StampByte(save, i) = 0;
 +        save->padding0[73] = 0xb3;
 +    }
-+    unsigned bit = StampBit(id);
++    unsigned bit = id >= 178 ? (id - 178) * 6 : StampBit(id);
 +    for (unsigned i = 0; i < 6; i++, bit++) {
-+        u8 *dst = StampByte(save, bit / 8);
++        u8 *dst = id >= 178 ? SinnohStampByte(bit) : StampByte(save, bit / 8);
 +        u8 mask = 1u << (bit % 8);
 +        *dst = (*dst & ~mask) | ((value >> i & 1) ? mask : 0);
 +    }
 +}
 +
 +static BOOL ValidStamp(u8 id) {
-+    return id < 63 || (id >= 70 && id < 178);
++    return id < 63 || (id >= 70 && id < 242);
 +}
 +
 +static const u8 weight[] = {1, 3, 9};
@@ -281,7 +324,7 @@ index 70f053cf8a..da76716c86 100644
      switch (type) {
      case POKEDEX_HABITAT_TYPE_0:
          return save->habitats[habitat].type0;
-@@ -34,14 +76,24 @@ u8 PokedexHabitatSave_GetHabitatField(PokedexHabitatSave *save, u8 habitat, u32
+@@ -34,14 +83,24 @@ u8 PokedexHabitatSave_GetHabitatField(PokedexHabitatSave *save, u8 habitat, u32
  }
  
  BOOL PokedexHabitatSave_IsHabitatFlagSet(PokedexHabitatSave *save, u8 habitat) {

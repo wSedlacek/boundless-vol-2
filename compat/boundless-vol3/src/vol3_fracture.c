@@ -1,14 +1,29 @@
 #include "vol3_fracture.h"
+#include "vol3_bw1_offsets.h"
 
 #include <stdio.h>
 #include <string.h>
 
 #if !defined(BB2_HOST_TEST)
 #include "bb2_ext_save.h"
+#include "bb2_overworld.h"
+#include "app/name_input/name_input_setup.h"
+#include "app/pokemon_status/pokemon_status_local.h"
+#include "app/ui/ui_shortcut_menu.h"
+#include "system/ui/ui_word_set.h"
+#include "nitro/os.h"
 #include "battle/battle_main.h"
+#include "battle/facility/facility_tool.h"
+#include "vol3_arcade.h"
+#include "vol3_bw1_habitat.h"
+#include "vol3_castle.h"
+#include "vol3_factory.h"
+#include "vol3_hall.h"
+#include "field/event/event_trial_house_work.h"
 #include "battle/battle_pokemon_param.h"
 #include "battle/battle_result.h"
 #include "battle/view/view_core.h"
+#include "constants/abilities.h"
 #include "constants/battle.h"
 #include "constants/battle_view_effects.h"
 #include "constants/directions.h"
@@ -17,12 +32,15 @@
 #include "constants/moves.h"
 #include "field/event/event_hm_event.h"
 #include "field/script/script.h"
+#include "field/actor/actor.h"
 #include "field/script/script_event.h"
 #include "gfl/text/text_string_buffer.h"
 #include "move_effect/move_effect_battle_view_effect.h"
 #include "pml/pml_move_tool.h"
+#include "pml/pml_item.h"
 #include "system/game/game_field_event.h"
 #include "system/save_data/save_data_bag.h"
+#include "system/save_data/save_data_battle_subway.h"
 #include "vol3_ui_events.h"
 #include "constants/pokemon.h"
 #include "constants/sound.h"
@@ -32,6 +50,9 @@
 #include "field/map/map.h"
 #include "field/player/player.h"
 #include "field/player/player_state.h"
+#include "gfl/gfl_random.h"
+#include "gfl/gfl_rtc_cache.h"
+#include "system/player/player_my_status.h"
 #include "gfl/heap/heap.h"
 #include "gfl/save/save_backup_system.h"
 #include "pml/pml_pokemon_party.h"
@@ -41,11 +62,17 @@
 #include "system/game/game_event_work.h"
 #include "system/game/game_system.h"
 #include "system/save_data/save_data_box.h"
+#include "system/save_data/save_data_hall_of_fame.h"
 #include "system/save_data/save_data_player.h"
 #include "system/save_data/save_data_pokedex.h"
 #include "system/save_data/save_data_save_control.h"
+#include "system/save_data/save_data_trainer_game_info.h"
+#include "system/game/game_record.h"
 #include "system/sound/sound_system.h"
 #include "system/zone/zone_data.h"
+#include "constants/arc.h"
+#include "gfl/archive/archive_arc_tool.h"
+#include "constants/weather.h"
 #include "vol3_campaign.h"
 #include "vol3_fracture_ui.h"
 #include "vol3_reunion.h"
@@ -574,6 +601,14 @@ uint16_t vol3_fracture_get_active_zone_id(void)
     }
     PlayerState *ps = GameData_GetPlayerState(gd);
     return (ps != NULL) ? PlayerState_GetZoneID(ps) : 0u;
+}
+
+bool vol3_ruins_dot_visible(uint16_t tag)
+{
+    extern GameSystem *GSYS_GetActive(void);
+    GameSystem *gsys = GSYS_GetActive();
+    GameData *game = gsys ? GSYS_GetGameData(gsys) : NULL;
+    return game && EventWork_FlagGet(GameData_GetEventWork(game), 80 + (tag & 7));
 }
 
 static u16 vol3_get_active_zone_id(void)
@@ -1427,6 +1462,289 @@ void vol3_act3_reset_hm_sync_cache(void)
     sLastHmSyncKey = 0xFFFFu;
 }
 
+// The gym's WB terrain carries the source rail grid. Positions use z * 32 + x.
+static u8 gymRails[1024];
+static u16 gymStarts[11];
+static struct {
+    u32 start;
+    int bag, from, to, tire, duration;
+} gymPunch;
+
+void vol3_boxing_load(const u8 *rails)
+{
+    memcpy(gymRails, rails, sizeof(gymRails));
+    gymPunch.duration = 0;
+    for (int i = 0; i < 11; ++i) gymStarts[i] = rails[1024 + 2*i] + 32 * rails[1025 + 2*i];
+}
+
+static int gym_position(int i)
+{
+    if (i >= 5) return (*bb2_event_work_get_work_ptr(0x50BE) & (1u << (i-5))) ? -1 : gymStarts[i];
+    u16 saved = *bb2_event_work_get_work_ptr(0x50B9 + i);
+    return saved && saved < 1024 ? saved : gymStarts[i];
+}
+
+static int gym_at(int pos)
+{
+    for (int i = 0; i < 11; ++i) if (gym_position(i) == pos) return i;
+    return -1;
+}
+
+bool vol3_boxing_push(int x, int z, int dx, int dz)
+{
+    int step = dx + 32 * dz;
+    int from = z * 32 + x + step;
+    int bag = gym_at(from);
+    if (OS_GetVBlankCount() - gymPunch.start < (u32)gymPunch.duration) return true;
+    if (bag < 0) return false;
+    if (bag >= 5) return true;
+    int to = from, tire = -1;
+    int axis = dx ? '-' : '|';
+    if (gymRails[from] != axis && gymRails[from] != '+') return true;
+    for (;;) {
+        int next = to + step;
+        if ((unsigned)next >= sizeof(gymRails)) break;
+        int hit = gym_at(next);
+        if (hit >= 5) {
+            tire = hit;
+            to = next;
+            break;
+        }
+        if (hit >= 0 || (gymRails[next] != axis && gymRails[next] != '+')) break;
+        to = next;
+        if (gymRails[to] == '+') {
+            int beyond = gym_at(to + step);
+            if (beyond >= 5) tire = beyond;
+            break;
+        }
+    }
+    if (to == from) return true;
+    gymPunch.bag = bag;
+    gymPunch.from = from;
+    gymPunch.to = to;
+    gymPunch.tire = tire;
+    int distance = (to - from) / step;
+    gymPunch.duration = (distance * 4 + 4) * (tire >= 0 ? 2 : 1);
+    gymPunch.start = OS_GetVBlankCount();
+    if (tire >= 0) *bb2_event_work_get_work_ptr(0x50BE) |= 1u << (tire-5);
+    else *bb2_event_work_get_work_ptr(0x50B9 + bag) = to;
+    return true;
+}
+
+bool vol3_boxing_draw(unsigned i, s32 *x, s32 *z)
+{
+    int tile = gym_position(i);
+    u32 elapsed = OS_GetVBlankCount() - gymPunch.start;
+    int duration = gymPunch.duration;
+    if (elapsed < (u32)duration) {
+        if ((int)i == gymPunch.tire && elapsed * 2 < (u32)duration) tile = gymStarts[i];
+        if ((int)i == gymPunch.bag) {
+            if (gymPunch.tire >= 0) {
+                duration /= 2;
+                if (elapsed > (u32)duration) elapsed = 2 * duration - elapsed;
+            }
+            int a = gymPunch.from, b = gymPunch.to;
+            int t = (int)elapsed * 65536 / duration;
+            *x = ((a % 32) * 16 - 248) * 4096 + (b % 32 - a % 32) * t;
+            *z = ((a / 32) * 16 - 248) * 4096 + (b / 32 - a / 32) * t;
+            return true;
+        }
+    }
+    if (tile < 0) return false;
+    *x = ((tile % 32) * 16 - 248) * 4096;
+    *z = ((tile / 32) * 16 - 248) * 4096;
+    return true;
+}
+
+static bool vol3_in_sinnoh(GameData *gameData)
+{
+    PlayerState *player = GameData_GetPlayerState(gameData);
+    return player != NULL && VOL3_IS_SINNOH_ZONE(PlayerState_GetZoneID(player));
+}
+
+// Keep Unova's last heal point intact throughout the separate Sinnoh journey.
+#define SINNOH_CENTER_WORK 0x509Bu
+#define SANDGEM_CENTER (VOL3_SINNOH_ZONE_BASE + 420u)
+#define SINNOH_LEAGUE_LOBBY (VOL3_SINNOH_ZONE_BASE + 175u)
+
+uint32_t vol3_sinnoh_visited(GameData *gameData)
+{
+    EventWork *work = GameData_GetEventWork(gameData);
+    const u16 *low = EventWork_GetWorkPtr(work, 0x5099u);
+    const u16 *high = EventWork_GetWorkPtr(work, 0x509au);
+    // Sinnoh scripts reserve the top two bits. Twinleaf is known on pre-discovery saves.
+    return 1u | (*low & 0x3fffu) | ((*high & 15u) << 14);
+}
+
+void vol3_sinnoh_discover(GameData *gameData, uint16_t zone)
+{
+    // The bit order is part of saved progress. Append new destinations at the end.
+    static const u16 towns[] = {411, 418, 3, 45, 426, 65, 86, 433, 132, 120, 442, 33, 165, 150, 172, 188, 450, 457};
+    for (unsigned i = 0; i < sizeof(towns) / sizeof(towns[0]); ++i) {
+        if (zone != VOL3_SINNOH_ZONE_BASE + towns[i]) continue;
+        u16 *visited = EventWork_GetWorkPtr(GameData_GetEventWork(gameData), 0x5099u + i / 14);
+        if (visited != NULL) *visited |= 1u << (i % 14);
+        return;
+    }
+}
+
+static bool sinnoh_center(u16 zone)
+{
+    return VOL3_IS_SINNOH_ZONE(zone) && GetZoneMatrixId(zone) == GetZoneMatrixId(SANDGEM_CENTER);
+}
+
+void vol3_sinnoh_visit_center(GameData *gameData, uint16_t zone)
+{
+    if (sinnoh_center(zone)) {
+        u16 *center = EventWork_GetWorkPtr(GameData_GetEventWork(gameData), SINNOH_CENTER_WORK);
+        if (center != NULL) *center = zone;
+    }
+}
+
+uint16_t vol3_sinnoh_return_center(GameData *gameData)
+{
+    if (!vol3_in_sinnoh(gameData)) return 0;
+    u16 *center = EventWork_GetWorkPtr(GameData_GetEventWork(gameData), SINNOH_CENTER_WORK);
+    return center != NULL && sinnoh_center(*center) ? *center : SANDGEM_CENTER;
+}
+
+bool vol3_sinnoh_trainer_back(uint32_t trainerClass, uint16_t *sprite)
+{
+    // Appended after the native back sprites and four standalone palettes.
+    static const uint16_t partners[] = {VOL3_SINNOH_DAWN_CLASS, 103, 98, 236, 237, 239, 240};
+    if (vol3_fracture_get_active_zone_id() - VOL3_SINNOH_ZONE_BASE >= VOL3_SINNOH_ZONE_COUNT) return false;
+    for (unsigned i = 0; i < sizeof(partners) / sizeof(partners[0]); ++i) {
+        if (trainerClass == partners[i]) {
+            *sprite = 36 + i;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool vol3_sinnoh_fog_cleared(GameData *gameData, uint16_t zone)
+{
+    return VOL3_IS_SINNOH_ZONE(zone) && GetZoneEnvFlagsWeather(zone) == WEATHER_TINT_9 &&
+           GetNowWeather(gameData) == WEATHER_SUNNY;
+}
+
+uint8_t vol3_battle_badges(GameData *gameData, uint8_t fallback)
+{
+    if (!gameData || !vol3_in_sinnoh(gameData)) return fallback;
+    EventWork *ew = GameData_GetEventWork(gameData);
+    u16 *progress = ew ? EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK) : NULL;
+    return vol3_sinnoh_badges(progress ? *progress : 0);
+}
+
+uint16_t vol3_obedience_limit(GameData *gameData, uint8_t badges)
+{
+    if (gameData && vol3_in_sinnoh(gameData)) badges &= ~1u;
+    return (badges + 1) * 10;
+}
+
+bool vol3_sinnoh_pc_locked(GameData *gameData)
+{
+    if (gameData == NULL || !vol3_in_sinnoh(gameData)) {
+        return false;
+    }
+    EventWork *ew = GameData_GetEventWork(gameData);
+    u16 *progress = ew != NULL ? EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK) : NULL;
+    return progress == NULL || (*progress >= 8 && *progress < VOL3_SINNOH_CHAMPION_STAGE);
+}
+
+// The Center can take one member from a full party without exposing stored teams.
+static u16 sinnoh_center_deposit(GameData *game, unsigned member)
+{
+    if (!vol3_sinnoh_pc_locked(game)) return 0;
+    u16 zone = PlayerState_GetZoneID(GameData_GetPlayerState(game));
+    if (zone != SINNOH_LEAGUE_LOBBY && !sinnoh_center(zone)) {
+        return 0;
+    }
+    PokemonParty *party = GameData_GetParty(game);
+    BoxSaveAccessor *boxes = GameData_GetBoxSaveAccessor(game);
+    if (!party || !boxes || member >= PARTY_SIZE || PokemonParty_GetPkmCount(party) != PARTY_SIZE) return 0;
+    PartyPkm *mon = PokemonParty_GetPkm(party, member);
+    if (PokemonParty_GetParam(mon, PKM_PARAM_ITEM, NULL)) return 2;
+    for (unsigned i = 0; i < PARTY_SIZE; ++i) {
+        if (i == member) continue;
+        PartyPkm *other = PokemonParty_GetPkm(party, i);
+        if (PokemonParty_GetParam(other, PKM_PARAM_EGG_OR_BAD_EGG, NULL) ||
+            !PokemonParty_GetParam(other, PKM_PARAM_HP, NULL)) continue;
+        int tray = 0, slot = 0;
+        if (!BoxSaveAccessor_GetNextFreeBoxSlot(boxes, &tray, &slot) ||
+            !BoxSaveAccessor_SetPkm(boxes, tray, slot, PokemonParty_GetBoxPkm(mon))) return 0;
+        if (PokemonParty_RemovePkm(party, member)) return 1;
+        BoxSaveAccessor_ClearPkm(boxes, tray, slot);
+        return 0;
+    }
+    return 3;
+}
+
+static bool sinnoh_party_slots(GameData *gameData, u8 *tray, u8 *slot)
+{
+    if (gameData == NULL || !vol3_in_sinnoh(gameData) ||
+        PlayerState_GetZoneID(GameData_GetPlayerState(gameData)) != VOL3_SINNOH_ROUTE_202 - 1u) {
+        return false;
+    }
+    EventWork *ew = GameData_GetEventWork(gameData);
+    u16 *progress = ew != NULL ? EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK) : NULL;
+    PokemonParty *party = GameData_GetParty(gameData);
+    BoxSaveAccessor *boxes = GameData_GetBoxSaveAccessor(gameData);
+    if (!progress || (*progress != 6 && *progress != 7) || !party || !boxes) {
+        return false;
+    }
+    int count = PokemonParty_GetPkmCount(party);
+    if (count < 0 || count > PARTY_SIZE) {
+        return false;
+    }
+    // Keep mail with its owner. Boxing only stores the BoxPkm portion of a party member.
+    for (int i = 0; i < count; ++i) {
+        PartyPkm *mon = PokemonParty_GetPkm(party, i);
+        if (PML_ItemIsMail(PokemonParty_GetParam(mon, PKM_PARAM_ITEM, NULL))) {
+            return false;
+        }
+    }
+    int found = 0;
+    for (u32 t = 0; t < BoxSaveAccessor_GetAvailableBoxCount(boxes) && found < count; ++t) {
+        for (u32 s = 0; s < BOX_MAX_POSITION && found < count; ++s) {
+            if (!BoxSaveAccessor_GetPkmParam(boxes, t, s, PKM_PARAM_SPECIES_VALID, NULL)) {
+                tray[found] = t;
+                slot[found++] = s;
+            }
+        }
+    }
+    return found == count;
+}
+
+bool vol3_sinnoh_begin_party(GameData *gameData, PartyPkm *starter)
+{
+    u8 tray[PARTY_SIZE], slot[PARTY_SIZE];
+    if (!starter || !sinnoh_party_slots(gameData, tray, slot)) return false;
+    PokemonParty *party = GameData_GetParty(gameData);
+    BoxSaveAccessor *boxes = GameData_GetBoxSaveAccessor(gameData);
+    int count = PokemonParty_GetPkmCount(party);
+    int placed = 0;
+    for (; placed < count; ++placed) {
+        BoxPkm *mon = PokemonParty_GetBoxPkm(PokemonParty_GetPkm(party, placed));
+        if (!BoxSaveAccessor_SetPkm(boxes, tray[placed], slot[placed], mon)) {
+            break;
+        }
+    }
+    if (placed == count) {
+        PokemonParty original = *party;
+        PokemonParty_Init(party);
+        if (PokemonParty_AddPkm(party, starter)) {
+            return true;
+        }
+        *party = original;
+    }
+    while (placed > 0) {
+        --placed;
+        BoxSaveAccessor_ClearPkm(boxes, tray[placed], slot[placed]);
+    }
+    return false;
+}
+
 void vol3_act3_sync_hms(GameData *gameData, bool announce)
 {
     if (gameData == NULL || (vol3_is_bw1_era() && !vol3_save_is_true_ending())) {
@@ -1434,7 +1752,7 @@ void vol3_act3_sync_hms(GameData *gameData, bool announce)
     }
     uint8_t stage = vol3_save_get_campaign_stage();
     /* Rosa's Johto Badges say nothing about what Hilbert carries during his escape. */
-    if (stage < VOL3_STAGE_ACT3_JOHTO || vol3_escape_active()) {
+    if (stage < VOL3_STAGE_ACT3_JOHTO || vol3_escape_active() || vol3_in_sinnoh(gameData)) {
         return;
     }
     bool in_bw1 = vol3_is_bw1_era();
@@ -1509,8 +1827,34 @@ bool vol3_act3_hm_item_allowed(GameData *gameData, u16 item_id)
     if (gameData == NULL || item_id < ITEM_HM01 || item_id > ITEM_HM06) {
         return true;
     }
+    if (vol3_in_sinnoh(gameData)) {
+        return true;
+    }
     uint8_t bmask = vol3_read_johto_badge_mask(GameData_GetEventWork(gameData));
     return vol3_act3_hm_allowed_core(vol3_save_get_campaign_stage(), vol3_is_bw1_era(), item_id, bmask);
+}
+
+static bool vol3_field_hm_allowed(GameData *gameData, u16 item)
+{
+    if (!vol3_in_sinnoh(gameData)) {
+        return vol3_act3_hm_item_allowed(gameData, item);
+    }
+    // Other campaigns can leave field moves and HMs in the postgame save.
+    if (item == ITEM_HM02 || item == ITEM_HM03 || item == ITEM_HM04 || item == ITEM_HM05) {
+        EventWork *ew = GameData_GetEventWork(gameData);
+        u16 *progress = ew != NULL ? EventWork_GetWorkPtr(ew, VOL3_SINNOH_STORY_WORK) : NULL;
+        u16 required = item == ITEM_HM02 ? 61u : // Looker leaves the Veilstone warehouse floor open.
+                       item == ITEM_HM03 ? VOL3_SINNOH_SURF_STAGE :
+                       item == ITEM_HM04 ? VOL3_SINNOH_STRENGTH_STAGE : VOL3_SINNOH_WATERFALL_STAGE;
+        if (progress == NULL || *progress < required) {
+            return false;
+        }
+        if (item == ITEM_HM03) {
+            return true;
+        }
+    }
+    BagSave *bag = GameData_GetBag(gameData);
+    return bag != NULL && BagSave_GetExistingItemCount(bag, item) != 0u;
 }
 
 bool vol3_act3_hm_event_allowed(GameData *gameData, u32 hm_event_kind)
@@ -1529,8 +1873,7 @@ bool vol3_act3_hm_event_allowed(GameData *gameData, u32 hm_event_kind)
     default:
         return true;
     }
-    uint8_t bmask = vol3_read_johto_badge_mask(GameData_GetEventWork(gameData));
-    return vol3_act3_hm_allowed_core(vol3_save_get_campaign_stage(), vol3_is_bw1_era(), item_id, bmask);
+    return vol3_field_hm_allowed(gameData, item_id);
 }
 
 bool vol3_act3_hm_move_allowed(GameData *gameData, u16 move_id)
@@ -1549,8 +1892,7 @@ bool vol3_act3_hm_move_allowed(GameData *gameData, u16 move_id)
     default:
         return true;
     }
-    uint8_t bmask = vol3_read_johto_badge_mask(GameData_GetEventWork(gameData));
-    return vol3_act3_hm_allowed_core(vol3_save_get_campaign_stage(), vol3_is_bw1_era(), item_id, bmask);
+    return vol3_field_hm_allowed(gameData, item_id);
 }
 
 void vol3_prepare_true_ending_continue_spawn(GameSystem *gsys, GameData *gameData)
@@ -1653,12 +1995,950 @@ static GameEvent *vol3_walk_through_event(GameSystem *gsys)
                                                ZoneWarp_CalculationPositionWeightBitsGrid(warp, &at));
 }
 
+/* Reforged resolves duplicate indices once in order, even when an increment
+ * collides with an earlier byte again. */
+static u16 plot_model(const Vol3BerryPlot *p, u16 original)
+{
+    if (!p || !p->stage) return original;
+    if (p->stage == 6 || p->stage == 1) return 11281;
+    if (p->stage == 2) return 11282;
+    return 11283 + (p->item - 149) * 3 + p->stage - 3;
+}
+
+u16 vol3_berry_model(unsigned index, u16 original)
+{
+    return plot_model(vol3_berry_plot(index, RTC_ConvertSecondsCached() / 60), original);
+}
+
+typedef struct {
+    GameSystem *gsys;
+    NameEntryParam *input;
+    ScriptWork *work;
+    u16 *result;
+} TabletEntry;
+
+static GameEventReturnCode tablet_input(GameEvent *event, u32 *state, void *data)
+{
+    TabletEntry *entry = data;
+    if (!*state) {
+        GameEvent_ChainNext(event, ReturnToField_CreateNameInputEvent(
+            entry->gsys, GSYS_GetField(entry->gsys), entry->input, TRUE));
+        *state = 1;
+        return FALSE;
+    }
+    StringBuf *name = entry->input->name;
+    if (!entry->input->canceled && GFL_StringBufGetCharCount(name)) {
+        /* Keep unconfirmed text in this script only. */
+        const u16 *letters = GFL_StringBufGetStringPtr(name);
+        unsigned length = GFL_StringBufGetCharCount(name);
+        ScriptWork_SetWorkValue(entry->work, 0x8000, length);
+        for (unsigned i = 0; i < length; i++)
+            ScriptWork_SetWorkValue(entry->work, 0x8001 + i, letters[i]);
+        GFL_WordSetSetStringBuffer(ScriptWork_GetWordSet(entry->work), 0, name, 0, 1, 2);
+        *entry->result = 1;
+    }
+    NameEntryParam_Free(entry->input);
+    return TRUE;
+}
+
+bool vol3_tablet_interact(FieldScriptEnv *env, u16 *result, u16 action)
+{
+    *result = 0;
+    GameData *game = FieldScriptEnv_GetGameData(env);
+    if (!game || !vol3_in_sinnoh(game)) return false;
+    ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+    WordSet *words = ScriptWork_GetWordSet(work);
+    if (action == 0x207) {
+        u16 letters[VOL3_THANKS_LENGTH];
+        unsigned length = ScriptWork_ResolveHybridValue(work, game, 0x8000);
+        if (!length || length > VOL3_THANKS_LENGTH) return false;
+        for (unsigned i = 0; i < length; i++)
+            letters[i] = ScriptWork_ResolveHybridValue(work, game, 0x8001 + i);
+        vol3_tablet_write(letters, length);
+        *result = 1;
+        return false;
+    }
+    if (action == 0x206) {
+        u16 saved[VOL3_THANKS_LENGTH + 1];
+        if (!vol3_tablet_read(saved)) return false;
+        StringBuf *name = GFL_StringBufCreate(VOL3_THANKS_LENGTH + 1, HEAPID_GAME_EVENT);
+        GFL_StringBufLoadString(name, saved);
+        GFL_WordSetSetStringBuffer(words, 0, name, 0, 1, 2);
+        GFL_StringBufFree(name);
+        *result = 1;
+        return false;
+    }
+    GameSystem *gsys = FieldScriptEnv_GetGameSystem(env);
+    GameEvent *event = GameEvent_Create(gsys, 0, tablet_input, sizeof(TabletEntry));
+    TabletEntry *entry = GameEvent_GetData(event);
+    entry->gsys = gsys;
+    entry->work = work;
+    entry->result = result;
+    entry->input = setupNameEntry(HEAPID_GAME_EVENT, NAME_ENTRY_THANKS,
+                                  getTrainerGender(GetGameDataPlayerInfo(game)), 0, VOL3_THANKS_LENGTH,
+                                  NULL, getTrainerGameInfoAddress(GameData_GetSaveControl(game)));
+    ScriptWork_CallEvent(work, event);
+    return true;
+}
+
+u16 vol3_berry_interact(FieldScriptEnv *env, u16 action)
+{
+    ScriptWork *work = FieldScriptEnv_GetScriptWork(env);
+    GameData *game = FieldScriptEnv_GetGameData(env);
+    FieldActor *actor = ScriptWork_GetParentActor(work);
+    if (!actor || !game || !vol3_in_sinnoh(game)) return 0;
+    unsigned index = GetActorUserParam(actor, 0) - VOL3_SINNOH_PLOT_TAG;
+    u32 now = RTC_ConvertSecondsCached() / 60;
+    Vol3BerryPlot *p = vol3_berry_plot(index, now);
+    if (!p) return 0;
+    BagSave *bag = GameData_GetBag(game);
+    u16 item = p->stage ? p->item : GetActorUserParam(actor, 1);
+    u16 count = p->stage ? ((p->growth >> 11) & 3u) * p->rating : GetActorUserParam(actor, 2);
+    if (p->stage && count < 2) count = 2;
+    if (action == 0x201) {
+        u16 seed = ScriptWork_ResolveHybridValue(work, game, 0x8013);
+        u16 growth = ScriptWork_ResolveHybridValue(work, game, 0x8014);
+        if (p->stage != 6 || seed < 149 || seed > 212 || !(growth & 31) ||
+            !BagSave_SubItem(bag, seed, 1, HEAPID_GAME_EVENT)) return 0;
+        u16 *planted = bb2_event_work_get_work_ptr(VOL3_VILLA_PLANTINGS);
+        if (planted && *planted < 50) ++*planted;
+        growth |= p->growth & 0xE000;
+        *p = (Vol3BerryPlot){now, growth, seed, 1, vol3_berry_duration(growth, false), 100, 5, 0};
+    } else if (action == 0x202) {
+        if (!p->stage || p->stage >= 5) return 0;
+        p->moisture = 100;
+    } else if (action == 0x203) {
+        if ((p->stage && p->stage != 5) || !BagSave_AddItem(bag, item, count, HEAPID_GAME_EVENT)) return 0;
+        *p = (Vol3BerryPlot){.stage = 6};
+    } else if (action == 0x204) {
+        u16 mulch = ScriptWork_ResolveHybridValue(work, game, 0x8018);
+        if (p->stage != 6 || p->growth || mulch < 95 || mulch > 98 ||
+            !BagSave_SubItem(bag, mulch, 1, HEAPID_GAME_EVENT)) return 0;
+        p->growth = (mulch - 94) << 13;
+    }
+    u16 model = plot_model(p, FieldActor_GetObjCode(actor));
+    if (model != FieldActor_GetObjCode(actor)) FieldActor_UpdateBlInfoForNewObjCode(actor, model);
+    ScriptWork_SetWorkValue(work, 0x8010, item);
+    ScriptWork_SetWorkValue(work, 0x8011, count);
+    ScriptWork_SetWorkValue(work, 0x8012, p->moisture);
+    if (action == 0x200 && p->stage == 6) {
+        unsigned pages = 0;
+        for (unsigned i = 0; i < 64; i++)
+            if (BagSave_GetExistingItemCount(bag, 149 + i)) pages |= 1u << (i / 24);
+        ScriptWork_SetWorkValue(work, 0x8015, pages);
+        ScriptWork_SetWorkValue(work, 0x8018, p->growth ? 94 + (p->growth >> 13) : 0);
+    }
+    return p->stage ? p->stage : 5;
+}
+
+static bool honey_rare_tree(u32 id, u32 tree)
+{
+    u8 indices[4];
+    for (u32 i = 0; i < 4; ++i) {
+        indices[i] = ((id >> (24 - 8 * i)) & 255) % 21;
+        for (u32 j = 0; j < i; ++j) {
+            if (indices[i] == indices[j]) indices[i] = (indices[i] + 1) % 21;
+        }
+        if (indices[i] == tree) return true;
+    }
+    return false;
+}
+
+static u16 honey_group(bool rare, u32 roll)
+{
+    if (rare && roll == 0) return 3;
+    if (roll < 10) return 0;
+    return (roll < 30) == rare ? 1 : 2;
+}
+
+static u16 honey_slot(u32 roll)
+{
+    return roll < 5 ? 5 : roll < 10 ? 4 : roll < 20 ? 3 : roll < 40 ? 2 : roll < 60 ? 1 : 0;
+}
+
+static u16 honey_strength(u16 group, u32 roll)
+{
+    if (group == 3) return roll < 5 ? 2 : roll < 6 ? 1 : roll < 7 ? 0 : 3;
+    if (group == 2) return roll < 75 ? 2 : roll < 95 ? 1 : roll < 96 ? 0 : 3;
+    if (group == 1) return roll < 19 ? 2 : roll < 79 ? 1 : roll < 99 ? 0 : 3;
+    return roll < 1 ? 2 : roll < 19 ? 1 : roll < 99 ? 0 : 3;
+}
+
+static u16 honey_status(const u16 *record)
+{
+    u16 slot = record[2] & 0xff;
+    u32 start = record[0] | ((u32)record[1] << 16);
+    if (!start || !slot || slot > 18) return 0;
+    u32 age = (u32)(RTC_ConvertSecondsCached() / 60) - start;
+    return age >= 1440 ? 0 : age < 360 ? 1 : 1 + slot;
+}
+
+u16 vol3_sinnoh_marsh_visitor(GameData *game, u16 zone)
+{
+    if (!game || !VOL3_IS_MARSH_ZONE(zone)) return 0;
+    u16 file = GetZoneEncounterID(zone);
+    if (file == 0x1fff || GFL_ArcSystemGetDataLength(ARCID_ENCOUNTDATA, file) !=
+        VOL3_MARSH_POOL_OFFSET + VOL3_MARSH_POOL_SIZE) return 0;
+    EventWork *work = GameData_GetEventWork(game);
+    const u16 *progress = EventWork_GetWorkPtr(work, VOL3_SINNOH_STORY_WORK);
+    u32 seed = vol3_sinnoh_daily_seed(getIDAsUInt(GetGameDataPlayerInfo(game)), RTC_ConvertSecondsCached() / 86400);
+    // Each of the six areas uses five bits. Repeated entries carry the original weights.
+    u32 index = (seed >> (5 * (zone - VOL3_SINNOH_MARSH_FIRST))) & 31;
+    if (progress && *progress >= VOL3_SINNOH_CHAMPION_STAGE) index += 32;
+    u16 species = 0;
+    GFL_ArcSystemReadRange(&species, ARCID_ENCOUNTDATA, file,
+                           VOL3_MARSH_POOL_OFFSET + index * sizeof(species), sizeof(species));
+    return species;
+}
+
+u16 vol3_sinnoh_outbreak(GameData *game)
+{
+    if (!game) return 0;
+    const u16 *progress = EventWork_GetWorkPtr(GameData_GetEventWork(game), VOL3_SINNOH_STORY_WORK);
+    if (!progress || *progress <= VOL3_SINNOH_CHAMPION_STAGE) return 0;
+    u32 id = getIDAsUInt(GetGameDataPlayerInfo(game));
+    return 1 + vol3_sinnoh_daily_seed(id, RTC_ConvertSecondsCached() / 86400) % 22;
+}
+
+u8 vol3_honey_shakes(u32 tree)
+{
+    if (tree >= 21) return 0;
+    const u16 *record = vol3_event_work_get_work_ptr(VOL3_BW1_WORK_BASE + 0x1a1 + 3 * tree);
+    if (!record || !(record[2] & 0x300) || honey_status(record) < 2) return 0;
+    return (record[2] >> 8) & 3;
+}
+
+/* The existing V3BW works 41A0..41DF hold the last tree, then a minute
+ * timestamp, one-based slot and shake strength per tree. Use the shared RTC
+ * rather than the accelerated field clock for the six-hour wait. */
+static u16 honey_action(GameData *game, u16 action)
+{
+    u32 tree = action & 31;
+    u16 *last = vol3_event_work_get_work_ptr(VOL3_BW1_WORK_BASE + 0x1a0);
+    if (!game || !last || tree >= 21) return 0;
+    u16 *record = last + 1 + 3 * tree;
+    if (action < 0x120) return honey_status(record);
+    if (action < 0x140) {
+        u32 now = (u32)(RTC_ConvertSecondsCached() / 60);
+        u16 slot = record[2] & 0xff;
+        u16 group;
+        bool reuse = *last == tree + 1 && slot <= 18 && GFL_RandomLCAlt(100) < 90;
+        if (reuse) {
+            group = slot && !(record[2] & 0x400) ? 1 + (slot - 1) / 6 : 0;
+        } else {
+            u32 id = getIDAsUInt(GetGameDataPlayerInfo(game));
+            group = honey_group(honey_rare_tree(id, tree), GFL_RandomLCAlt(100));
+        }
+        *last = tree + 1;
+        /* Reusing a failed roll draws from pool one but retains group zero's
+         * shake odds, including on subsequent applications (bit 10). */
+        if (group || reuse) {
+            slot = 1 + (group ? group - 1 : 0) * 6 + honey_slot(GFL_RandomLCAlt(100));
+        } else {
+            now = slot = 0;
+        }
+        record[0] = now;
+        record[1] = now >> 16;
+        record[2] = slot | (honey_strength(group, GFL_RandomLCAlt(100)) << 8)
+            | (group ? 0 : 0x400);
+        return 1;
+    }
+    record[0] = record[1] = 0;
+    u16 level = 5 + GFL_RandomLCAlt(11);
+    PartyPkm *lead = PokemonParty_GetPkm(GameData_GetParty(game), 0);
+    if (lead && !PokemonParty_GetParam(lead, PKM_PARAM_IS_EGG, NULL)) {
+        u32 ability = PokemonParty_GetParam(lead, PKM_PARAM_ABILITY, NULL);
+        if ((ability == ABILITY_PRESSURE || ability == ABILITY_HUSTLE || ability == ABILITY_VITAL_SPIRIT)
+            && GFL_RandomLCAlt(2)) level = 15;
+    }
+    return level;
+}
+
+// Reforged command 0x2F4 consumes the eighth draw but always leaves that seat empty.
+static void sinnoh_villa_roll(EventWork *work)
+{
+    u16 *guest = EventWork_GetWorkPtr(work, VOL3_VILLA_VISITOR);
+    const u16 *first = EventWork_GetWorkPtr(work, VOL3_VILLA_OWNED);
+    const u16 *last = EventWork_GetWorkPtr(work, VOL3_VILLA_OWNED + 1);
+    if (!guest || *guest || !first || !last || !(*first & 1u)) return;
+
+    unsigned count = __builtin_popcount(*first & 1023u) + __builtin_popcount(*last & 1023u);
+    unsigned chance = count >= 12 ? 90 : count >= 8 ? 75 : 25;
+    unsigned pool = count >= 12 ? 15 : count >= 8 ? 12 : 4;
+    // Keep the day's guest and conversation together across area changes.
+    *guest = GFL_RandomLCAlt(100) < chance
+        ? 100 + 5 * GFL_RandomLCAlt(pool) + GFL_RandomLCAlt(5)
+        : VOL3_VILLA_NO_GUEST;
+}
+
+static u16 sinnoh_guest_leader(u16 first, u16 second)
+{
+    for (unsigned attempt = 1; ; ++attempt) {
+        u16 pick = GFL_RandomLCAlt(65536) % 9;
+        if (pick == 8 || attempt == 8) return 8;
+        if (pick != first && pick != second) return pick;
+    }
+}
+
+static u16 sinnoh_battleground(EventWork *work)
+{
+    u16 *saved = EventWork_GetWorkPtr(work, VOL3_SINNOH_BATTLEGROUND_WORK);
+    if (!saved) return 0;
+    if (!(*saved & 0x8000u)) {
+        u16 first = GFL_RandomLCAlt(65536) & 7;
+        u16 second = sinnoh_guest_leader(first, 8);
+        u16 third = sinnoh_guest_leader(first, second);
+        u16 partner = GFL_RandomLCAlt(65536) % 6;
+        u16 dialogue = GFL_RandomLCAlt(2);
+        *saved = 0x8000u | first | (second << 3) | (third << 7) | (partner << 11) | (dialogue << 14);
+    }
+    // Local work 0x4015..18 holds the four sprite indices, including empty seats.
+    *EventWork_GetWorkPtr(work, 0x4015) = *saved & 7;
+    *EventWork_GetWorkPtr(work, 0x4016) = (*saved >> 3) & 15;
+    *EventWork_GetWorkPtr(work, 0x4017) = (*saved >> 7) & 15;
+    *EventWork_GetWorkPtr(work, 0x4018) = (*saved >> 11) & 7;
+    return (*saved >> 14) & 1;
+}
+
+static GameEventReturnCode sinnoh_register_team(GameEvent *event, u32 *state, void *data)
+{
+    GameData *game = GSYS_GetGameData(GameEvent_GetGameSystem(event));
+    SaveControl *save = GameData_GetSaveControl(game);
+    const u32 block = SAVE_EXTRA_ID_HALL_OF_FAME;
+    (void)data;
+    if (*state == 0) {
+        u32 load = SaveControl_OpenExtraBlock(save, block, HEAPID_GAME_EVENT);
+        HallOfFameSave *history = getAddressOfExtraSaveBlk(save, block, 0);
+        if ((load != SAVE_LOAD_RESULT_NONE && load != SAVE_LOAD_RESULT_OK &&
+             load != SAVE_LOAD_RESULT_OK_PARTIAL) || history == NULL ||
+            history->next >= HALL_OF_FAME_TEAMS || history->count >= HALL_OF_FAME_MAX_COUNT) {
+            freeIntermediateSaveExtraBlksAfterLoad(save, block);
+            return GAMEEVENT_DONE;
+        }
+        RTCDate today;
+        RTC_GetCachedDate(&today);
+        HallOfFameSave_AddTeam(history, GameData_GetParty(game), &today, HEAPID_GAME_EVENT);
+        GameData_StartSaveBlock(game, block);
+        *state = 1;
+        return GAMEEVENT_CONTINUE;
+    }
+    u32 result = GameData_UpdateSaveBlock(game, block);
+    if (result != SAVE_RESULT_OK && result != SAVE_RESULT_NG) return GAMEEVENT_CONTINUE;
+    freeIntermediateSaveExtraBlksAfterLoad(save, block);
+    vol3_save_set_story_action_result(result == SAVE_RESULT_OK);
+    return GAMEEVENT_DONE;
+}
+
+/* Reforged script banks 119 and 148. Keep flavor order Spicy, Dry, Sweet, Bitter, Sour. */
+static Vol3Poffin sinnoh_poffin_recipe(unsigned recipe)
+{
+    if (recipe == 10) return (Vol3Poffin){{60, 30, 30, 30, 30}, 40};
+    Vol3Poffin result = {{0}, 20};
+    for (unsigned i = 0; i < 4; ++i) {
+        for (unsigned j = i + 1; j < 5; ++j) {
+            if (!recipe--) {
+                result.flavor[i] = result.flavor[j] = 32;
+                return result;
+            }
+        }
+    }
+    return result;
+}
+
+static u16 remove_poffin(Vol3PoffinCase *box, unsigned index)
+{
+    --box->count;
+    memmove(&box->entries[index], &box->entries[index + 1], (box->count - index) * sizeof(Vol3Poffin));
+    memset(&box->entries[box->count], 0, sizeof(Vol3Poffin));
+    return 1;
+}
+
+static u16 sinnoh_poffin_action(GameData *game, u16 action)
+{
+    Vol3PoffinCase *box = vol3_poffin_case();
+    if (action == 0x167) return box->count;
+    if (action == 0x165 || action == 0x166) {
+        bool first = !box->hall_visit;
+        box->hall_visit = 1;
+        if (box->hall_gift || (action == 0x165 && !first)) return 18;
+        if (action == 0x165) return 12;
+        if (box->count >= VOL3_POFFIN_CAPACITY) return first ? 20 : 19;
+        box->entries[box->count++] = sinnoh_poffin_recipe(10);
+        box->hall_gift = 1;
+        return first ? 16 : 17;
+    }
+    if (action >= 0x170 && action <= 0x179) {
+        if (box->count >= VOL3_POFFIN_CAPACITY) return 0;
+        box->entries[box->count++] = sinnoh_poffin_recipe(action - 0x170);
+        return 1;
+    }
+    bool discard = action >= 0x1D2;
+    unsigned recipe = discard ? action - 0x1D2 : action >= 0x190 ? (action - 0x190) / 6 : action - 0x180;
+    if (recipe > 10) return 0;
+    Vol3Poffin food = sinnoh_poffin_recipe(recipe);
+    unsigned index = 0;
+    while (index < box->count && memcmp(&box->entries[index], &food, sizeof(food))) ++index;
+    if (index == box->count) return 0;
+    if (discard) return remove_poffin(box, index);
+    if (action < 0x190) {
+        u16 count = 1;
+        for (++index; index < box->count; ++index)
+            if (!memcmp(&box->entries[index], &food, sizeof(food))) ++count;
+        return count;
+    }
+    PokemonParty *party = GameData_GetParty(game);
+    int member = (action - 0x190) % 6;
+    if (!party || member >= PokemonParty_GetPkmCount(party)) return 0;
+    PartyPkm *mon = PokemonParty_GetPkm(party, member);
+    if (PokemonParty_GetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL)) return 2;
+    u32 sheen = PokemonParty_GetParam(mon, PKM_PARAM_CONTEST_SHEEN, NULL);
+    if (sheen >= 255) return 3;
+    u32 nature = PokemonParty_GetParam(mon, PKM_PARAM_NATURE, NULL);
+    static const u8 flavors[5] = {0, 4, 2, 1, 3};
+    unsigned likes = flavors[nature / 5 % 5], dislikes = flavors[nature % 5];
+    for (unsigned i = 0; i < 5; ++i) {
+        unsigned gain = food.flavor[i];
+        if (likes != dislikes && (i == likes || i == dislikes))
+            gain = gain * (i == likes ? 11 : 9) / 10;
+        unsigned value = PokemonParty_GetParam(mon, PKM_PARAM_CONTEST_COOL + i, NULL) + gain;
+        PokemonParty_SetParam(mon, PKM_PARAM_CONTEST_COOL + i, value > 255 ? 255 : value);
+    }
+    sheen += food.smoothness;
+    PokemonParty_SetParam(mon, PKM_PARAM_CONTEST_SHEEN, sheen > 255 ? 255 : sheen);
+    u32 friendship = PokemonParty_GetParam(mon, PKM_PARAM_HAPPINESS, NULL);
+    if (friendship < 255) PokemonParty_SetParam(mon, PKM_PARAM_HAPPINESS, friendship + 1);
+    return remove_poffin(box, index);
+}
+
+enum {
+    SYNDICATE_MEMBER = 0x2000,
+    SPA_TODAY = 0x4000,
+    JULIA_TODAY = 0x8000,
+    SINNOH_RIBBON = PKM_PARAM_RIBBON_CHAMPION_SINNOH,
+};
+
+static u16 sinnoh_ribbons(GameData *game, u16 action)
+{
+    PokemonParty *party = GameData_GetParty(game);
+    unsigned count = party ? PokemonParty_GetPkmCount(party) : 0;
+    u16 *receipts = bb2_event_work_get_work_ptr(0x50B2);
+    unsigned zone = PlayerState_GetZoneID(GameData_GetPlayerState(game)) - VOL3_SINNOH_ZONE_BASE;
+    PartyPkm *lead = NULL;
+    if (!receipts || count > 6) return 0;
+    for (unsigned i = 0; i < count; i++) {
+        PartyPkm *mon = PokemonParty_GetPkm(party, i);
+        if (PokemonParty_GetParam(mon, PKM_PARAM_IS_EGG, NULL)) continue;
+        if (action == 0x221) return i;
+        if (!lead) lead = mon;
+        if (action == 0x220 && zone == 187)
+            PokemonParty_SetParam(mon, SINNOH_RIBBON, 1);
+    }
+    if (action == 0x221) return 6;
+    if (action == 0x222 && zone == 375 && lead) {
+        u32 h = PokemonParty_GetParam(lead, PKM_PARAM_HAPPINESS, NULL);
+        return h < 70 ? 0 : h < 150 ? 1 : h < 200 ? 2 : h < 255 ? 3 : 4;
+    }
+    if (action == 0x223 && zone == 462)
+        return !(*receipts & SYNDICATE_MEMBER) || (*receipts & SPA_TODAY) ? 9 : 4 + GFL_RandomLCAlt(4);
+    if (action == 0x223 && zone == 158) return (*receipts & JULIA_TODAY) != 0;
+    if (zone == 461 && action == 0x217) {
+        if (*receipts & SYNDICATE_MEMBER) return 2;
+        // Count each ribbon type once across the entire party.
+        unsigned total = 0;
+        for (unsigned r = 0; r < RIBBON_COUNT; r++) {
+            for (unsigned i = 0; i < count; i++) {
+                PartyPkm *mon = PokemonParty_GetPkm(party, i);
+                if (PokemonParty_GetParam(mon, PKM_PARAM_IS_EGG, NULL) ||
+                    !PokemonParty_GetParam(mon, Ribbon_GetData(r, RIBBON_DATA_PARAM), NULL)) continue;
+                if (++total == 10) {
+                    *receipts |= SYNDICATE_MEMBER;
+                    return 1;
+                }
+                break;
+            }
+        }
+        return 0;
+    }
+    if (!lead) return 0;
+    if (zone == 461 && (*receipts & SYNDICATE_MEMBER)) {
+        unsigned tier = 0;
+        for (unsigned i = 0; i < 3; i++)
+            if (PokemonParty_GetParam(lead, SINNOH_RIBBON + 14 + i, NULL)) tier = i + 1;
+        if (action == 0x218) return tier + 1;
+        if (tier == 3 || action != 0x219 + tier) return 0;
+        static const u32 price[] = {10000, 100000, 999999};
+        TrainerGameInfoSave *info = getTrainerCardDataBlkAddress(game);
+        if (!info || getCash(info) < price[tier]) return 0;
+        PokemonParty_SetParam(lead, SINNOH_RIBBON + 14 + tier, 1);
+        subCashFromTotal(info, price[tier]);
+        return 1;
+    }
+    if (zone == 462 && (*receipts & SYNDICATE_MEMBER) && action == 0x21C) {
+        if (*receipts & SPA_TODAY) return 9;
+        unsigned roll = GFL_RandomLCAlt(100);
+        unsigned gain = roll < 5 ? 30 : roll < 30 ? 10 : 5;
+        unsigned value = PokemonParty_GetParam(lead, PKM_PARAM_HAPPINESS, NULL) + gain;
+        PokemonParty_SetParam(lead, PKM_PARAM_HAPPINESS, value > 255 ? 255 : value);
+        *receipts |= SPA_TODAY;
+        return gain == 30 ? 8 : gain == 10 ? 10 : 11;
+    }
+    unsigned param;
+    if (zone == 157 && action == 0x21D) {
+        unsigned ev = 0;
+        for (unsigned i = 0; i < 6; i++) ev += PokemonParty_GetParam(lead, PKM_PARAM_EV_HP + i, NULL);
+        if (ev < 510) return 0;
+        param = PKM_PARAM_RIBBON_G3_COOL + 24;
+    } else if (zone == 375 && action == 0x21E) {
+        if (PokemonParty_GetParam(lead, PKM_PARAM_HAPPINESS, NULL) < 255) return 0;
+        param = SINNOH_RIBBON + 17;
+    } else if (zone == 158 && action == 0x21F) {
+        if (*receipts & JULIA_TODAY) return 3;
+        param = SINNOH_RIBBON + 7 + (getCurrentDayOfWeek(game) + 6) % 7;
+        if (PokemonParty_GetParam(lead, param, NULL)) return 2;
+        *receipts |= JULIA_TODAY;
+    } else return 0;
+    if (PokemonParty_GetParam(lead, param, NULL)) return 2;
+    PokemonParty_SetParam(lead, param, 1);
+    return 1;
+}
+
+/* The Institute copies the entrants in selection order. Award the originals,
+ * including when the player chose a different lead or left slots on the bench. */
+static void sinnoh_tower_ribbon(GameData *game, TrialHouseWork *work, u32 ribbon)
+{
+    PokemonParty *party = GameData_GetParty(game);
+    unsigned count = PokemonParty_GetPkmCount(party);
+    for (unsigned i = 0; i < PokemonParty_GetPkmCount(work->party); i++) {
+        PartyPkm *entrant = PokemonParty_GetPkm(work->party, i);
+        u32 species = PokemonParty_GetParam(entrant, PKM_PARAM_SPECIES, NULL);
+        u32 pid = PokemonParty_GetParam(entrant, PKM_PARAM_PID, NULL);
+        u32 owner = PokemonParty_GetParam(entrant, PKM_PARAM_ID, NULL);
+        for (unsigned j = 0; j < count; j++) {
+            PartyPkm *mon = PokemonParty_GetPkm(party, j);
+            if (PokemonParty_GetParam(mon, PKM_PARAM_SPECIES, NULL) != species ||
+                PokemonParty_GetParam(mon, PKM_PARAM_PID, NULL) != pid ||
+                PokemonParty_GetParam(mon, PKM_PARAM_ID, NULL) != owner ||
+                PokemonParty_GetParam(mon, PKM_PARAM_IS_EGG, NULL)) continue;
+            PokemonParty_SetParam(mon, ribbon, 1);
+            break;
+        }
+    }
+}
+
+static u16 towerOpponents[7];
+static unsigned towerNext;
+
+static bool frontier_party(GameData *game, TrialHouseWork *work, Vol3FrontierRest *r, bool restore)
+{
+    PokemonParty *party = GameData_GetParty(game);
+    unsigned total = PokemonParty_GetPkmCount(party);
+    unsigned count = r->facility == REST_HALL ? 1 + r->mode : r->facility == REST_TOWER ? 3 + r->mode : 3;
+    if (!restore && (unsigned)PokemonParty_GetPkmCount(work->party) != count) return false;
+    unsigned used = 0;
+    u16 signature = 0;
+    for (unsigned i = 0; i < count; i++) {
+        PartyPkm *copy = restore ? NULL : PokemonParty_GetPkm(work->party, i);
+        if (copy) {
+            r->pid[i] = PokemonParty_GetParam(copy, PKM_PARAM_PID, NULL);
+            r->ot[i] = PokemonParty_GetParam(copy, PKM_PARAM_ID, NULL);
+        }
+        unsigned j;
+        for (j = 0; j < total; j++) {
+            if ((used & (1u << j)) || (restore && r->slots[i] != j)) continue;
+            PartyPkm *mon = PokemonParty_GetPkm(party, j);
+            if (PokemonParty_GetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL) ||
+                PokemonParty_GetParam(mon, PKM_PARAM_PID, NULL) != r->pid[i] ||
+                PokemonParty_GetParam(mon, PKM_PARAM_ID, NULL) != r->ot[i] ||
+                (copy && PokemonParty_GetParam(mon, PKM_PARAM_SPECIES, NULL) !=
+                         PokemonParty_GetParam(copy, PKM_PARAM_SPECIES, NULL))) continue;
+            static const u8 fields[] = {PKM_PARAM_SPECIES, PKM_PARAM_FORM, PKM_PARAM_ITEM, PKM_PARAM_ABILITY,
+                                        PKM_PARAM_MOVE1, PKM_PARAM_MOVE2, PKM_PARAM_MOVE3, PKM_PARAM_MOVE4};
+            for (unsigned k = 0; k < sizeof(fields); k++)
+                signature = signature * 31 + PokemonParty_GetParam(mon, fields[k], NULL);
+            if (restore) {
+                if (r->levels[i] != PokemonParty_GetLevel(mon)) return false;
+                PokemonParty_AddPkm(work->party, mon);
+            } else {
+                r->slots[i] = j;
+                r->levels[i] = PokemonParty_GetLevel(mon);
+            }
+            used |= 1u << j;
+            break;
+        }
+        if (j == total) return false;
+    }
+    if (!restore) r->party_signature = signature;
+    return signature == r->party_signature;
+}
+
+static bool frontier_capture(GameData *game, TrialHouseWork *work, Vol3FrontierRest *r)
+{
+    switch (r->facility) {
+    case REST_TOWER:
+        if (!towerNext || towerNext >= 7 || work->battleType > 1) return false;
+        r->round = towerNext;
+        r->mode = work->battleType;
+        memcpy(r->trainers, towerOpponents, sizeof(towerOpponents));
+        break;
+    case REST_FACTORY: return vol3_factory_suspend(work, r);
+    case REST_HALL: if (!vol3_hall_suspend(work, r)) return false; break;
+    case REST_CASTLE: if (!vol3_castle_suspend(work, r)) return false; break;
+    case REST_ARCADE: if (!vol3_arcade_suspend(work, r)) return false; break;
+    default: return false;
+    }
+    return frontier_party(game, work, r, false);
+}
+
+static bool frontier_resume(GameData *game, TrialHouseWork *work, Vol3FrontierRest *r)
+{
+    TrialHouse_SetBattleMode(work, r->mode & 1);
+    if (r->facility == REST_FACTORY) {
+        work->capacity = 3;
+        return vol3_factory_resume(work, r);
+    }
+    if (!frontier_party(game, work, r, true)) return false;
+    switch (r->facility) {
+    case REST_TOWER:
+        if (!r->round || r->round >= 7) return false;
+        for (unsigned i = 0; i < 7; i++)
+            if (r->trainers[i] >= 300 && !(i == 6 && !r->mode &&
+                (r->trainers[i] == 305 || r->trainers[i] == 306))) return false;
+        towerNext = r->round;
+        memcpy(towerOpponents, r->trainers, sizeof(towerOpponents));
+        return true;
+    case REST_HALL: return vol3_hall_resume(work, r);
+    case REST_CASTLE: return vol3_castle_resume(work, r);
+    case REST_ARCADE: return vol3_arcade_resume(work, r);
+    default: return false;
+    }
+}
+
+static u16 frontier_rest_action(GameData *game, unsigned zone, u16 action)
+{
+    static Vol3FrontierRest backup;
+    unsigned facility = zone == 326 ? REST_TOWER : zone >= 562 && zone <= 565 ? zone - 560 : 0;
+    if (!facility) return 0;
+    const Vol3FrontierRest *saved = vol3_frontier_rest();
+    if (action == 0x2D2) {
+        backup.facility = 0;
+        return saved ? saved->facility : 0;
+    }
+    TrialHouseWork *work = *GetTrialHouseWorkPPtr(game);
+    if (action == 0x2D3 && work && !saved) {
+        Vol3FrontierRest r = {.facility = facility};
+        if (!frontier_capture(game, work, &r)) return 0;
+        vol3_frontier_store(&r);
+        return 1;
+    }
+    // A failed native save must leave the previous checkpoint usable.
+    if (action == 0x2D6 && work && !saved && backup.facility == facility) {
+        vol3_frontier_store(&backup);
+        backup.facility = 0;
+        return 1;
+    }
+    if (!saved || saved->facility != facility || saved->mode >= (facility == REST_FACTORY ? 4 : 2)) return 0;
+    if (action == 0x2D4 && work) {
+        backup = *saved;
+        if (!frontier_resume(game, work, &backup)) return 0;
+        vol3_frontier_mark_resumed();
+    } else if (action == 0x2D7) {
+        vol3_frontier_retire();
+    } else if (action == 0x2D5 && work) {
+        vol3_frontier_store(NULL);
+    } else return 0;
+    return 1;
+}
+
+static u16 sinnoh_tower(GameData *game, u16 action)
+{
+    static const u8 awards[] = {3, 3, 4, 4, 5, 5, 7};
+    Vol3TowerRecords records = vol3_tower_records();
+    if (action == 0x224 || action == 0x225) return records.rooms[action - 0x224] * 7;
+    if (action == 0x226 || action == 0x227) return records.best[action - 0x226];
+    TrialHouseWork *work = *GetTrialHouseWorkPPtr(game);
+    if (!work || work->battleType > 1 || work->capacity != 3 + work->battleType) return 0;
+    unsigned mode = work->battleType;
+    unsigned room = records.rooms[mode];
+    unsigned tier = room < 7 ? room : 7;
+    if (action == 0x213) {
+        u16 ranges[16][2];
+        if (GFL_ArcSystemGetDataLength(211, 2608) != sizeof(ranges)) return 0;
+        GFL_ArcSystemRead(ranges, 211, 2608);
+        for (unsigned i = 0; i < 7; i++) {
+            const u16 *range = ranges[tier + (i == 6 ? 8 : 0)];
+            if (range[1] >= 300 || range[1] < range[0] + 6) return 0;
+            unsigned id = range[0] + GFL_RandomLCAlt(range[1] - range[0] + 1);
+            for (unsigned j = 0; j < i; ) {
+                if (towerOpponents[j++] != id) continue;
+                id = id == range[1] ? range[0] : id + 1;
+                j = 0;
+            }
+            towerOpponents[i] = id;
+        }
+        if (!mode && (room == 2 || room == 6)) towerOpponents[6] = room == 2 ? 305 : 306;
+        towerNext = 0;
+        return room * 7;
+    }
+    if (action == 0x214 && towerNext < 7) {
+        unsigned id = towerOpponents[towerNext];
+        u16 *pool = BattleInst_MakeRomTrainer(&work->trainer, 212, 329 + id, 15, work->heapId);
+        BattleInst_MakeRomTeam(pool, id, work->trainer.pokemon, work->capacity, 211, NULL, NULL, NULL,
+                               NULL, BattleSubwayScript_GetMonIv(id), work->heapId);
+        GFL_HeapFree(pool);
+        work->stats[7] = 0;
+        return towerNext + 1;
+    }
+    if (action == 0x216 || (action == 0x215 && towerNext < 7 && !work->stats[7])) {
+        records.rooms[mode] = 0;
+        vol3_tower_store(&records);
+        towerNext = 7;
+        return 0;
+    }
+    if (action != 0x215 || towerNext >= 7) return 0;
+    work->stats[7] = 0;
+    ++towerNext;
+    unsigned wins = room * 7 + towerNext;
+    if (wins > records.best[mode]) {
+        records.best[mode] = wins > 9999 ? 9999 : wins;
+        vol3_tower_store(&records);
+    }
+    // Fifty falls one battle into set eight. Retiring afterwards keeps the ribbon.
+    if (room >= 7 && towerNext == 1) {
+        sinnoh_tower_ribbon(game, work, SINNOH_RIBBON + (mode ? 3 : 2));
+        return room == 7 ? 50 : 1;
+    }
+    if (towerNext < 7) return 1;
+    if (room < 9999 / 7) records.rooms[mode]++;
+    vol3_tower_store(&records);
+    u16 bp = towerOpponents[6] >= 305 ? 20 : awards[tier < 6 ? tier : 6];
+    BSubwayScoreData_AddBattlePoints(GameData_GetBSubwayScoreData(game), bp);
+    if (towerOpponents[6] >= 305) {
+        sinnoh_tower_ribbon(game, work, SINNOH_RIBBON + (room == 2 ? 1 : 2));
+        return room == 2 ? 21 : 49;
+    }
+    return bp;
+}
+
+// The Gen 5 bicycle has no gear selector. Measure uninterrupted northward
+// travel before the bank, allowing a short pause for the tile event itself.
+static struct {
+    s32 x, z, distance;
+    u32 last;
+    u16 zone;
+} mud;
+
+void vol3_mud_tick(Field *field)
+{
+    u16 zone = Field_GetPlayerStateZoneID(field);
+    switch (zone - VOL3_SINNOH_ZONE_BASE) {
+    case 285: case 353: case 356: case 362: case 406: break;
+    default: mud.distance = 0; return;
+    }
+    FieldPlayer *player = Field_GetPlayer(field);
+    if (!player) return;
+    VecFx32 pos;
+    FieldPlayer_GetWPosition(player, &pos);
+    u32 now = OS_GetVBlankCount();
+    s32 dz = mud.z - pos.z;
+    if (mud.zone != zone || mud.x != pos.x || dz < 0 || dz > 16 * FX32_ONE || now - mud.last > 6)
+        mud.distance = 0;
+    else if (dz && mud.distance < 48 * FX32_ONE)
+        mud.distance += dz;
+    if (dz || mud.x != pos.x || mud.zone != zone) mud.last = now;
+    mud.x = pos.x;
+    mud.z = pos.z;
+    mud.zone = zone;
+}
+
 u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained_event)
 {
     if (out_chained_event != NULL) {
         *out_chained_event = false;
     }
     GameData *gameData = (gsys != NULL) ? GSYS_GetGameData(gsys) : NULL;
+    if (action == 0x2D8 && gameData && vol3_in_sinnoh(gameData))
+        return mud.distance >= 24 * FX32_ONE;
+    if (gameData && action >= 0x580 && action < 0x600 && vol3_in_sinnoh(gameData))
+        return vol3_sinnoh_npc_action(gameData, action);
+    if (gameData && action >= 0x400 && action < 0x580 && vol3_in_sinnoh(gameData)) {
+        return action < 0x4C0 ? vol3_sinnoh_npc_get(action - 0x400) : vol3_sinnoh_npc_set(action - 0x4C0);
+    }
+    if (gameData && action >= 0x230 && action <= 0x3FF) {
+        unsigned zone = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
+        if (action >= 0x2D2 && action <= 0x2D7)
+            return frontier_rest_action(gameData, zone - VOL3_SINNOH_ZONE_BASE, action);
+        if (zone == VOL3_SINNOH_ZONE_BASE + 562 && action <= 0x278)
+            return vol3_factory_action(gsys, action, out_chained_event);
+        if (zone == VOL3_SINNOH_ZONE_BASE + 563 && action >= 0x280 && action <= 0x2C0)
+            return vol3_hall_action(gsys, action, out_chained_event);
+        if (action == 0x2D1 && (zone == VOL3_SINNOH_ZONE_BASE + 346 || zone == VOL3_SINNOH_ZONE_BASE + 354 ||
+                                zone == VOL3_SINNOH_ZONE_BASE + 373 || zone == VOL3_SINNOH_ZONE_BASE + 288))
+            return vol3_habitat_sinnoh_reward(gameData);
+        if (zone == VOL3_SINNOH_ZONE_BASE + 564 && action >= 0x300 && action <= 0x37F)
+            return vol3_castle_action(gsys, action, out_chained_event);
+        if (zone == VOL3_SINNOH_ZONE_BASE + 565 && action >= 0x380)
+            return vol3_arcade_action(gsys, action, out_chained_event);
+    }
+    if (action >= 0x217 && action <= 0x223 && gameData && vol3_in_sinnoh(gameData))
+        return sinnoh_ribbons(gameData, action);
+    if (((action >= 0x213 && action <= 0x216) || (action >= 0x224 && action <= 0x227)) && gameData &&
+        PlayerState_GetZoneID(GameData_GetPlayerState(gameData)) == VOL3_SINNOH_ZONE_BASE + 326)
+        return sinnoh_tower(gameData, action);
+    if (action == 0x212 && gameData &&
+        PlayerState_GetZoneID(GameData_GetPlayerState(gameData)) == VOL3_SINNOH_ZONE_BASE + 560) {
+        return BSubwayScoreData_GetBattlePoints(GameData_GetBSubwayScoreData(gameData));
+    }
+    if (action >= 0x20C && action < 0x212 && gameData &&
+        PlayerState_GetZoneID(GameData_GetPlayerState(gameData)) == VOL3_AMITY_ZONE) {
+        PokemonParty *party = GameData_GetParty(gameData);
+        u32 slot = action - 0x20C;
+        if (!party || slot >= PokemonParty_GetPkmCount(party)) return 0;
+        PartyPkm *mon = PokemonParty_GetPkm(party, slot);
+        if (!mon || PokemonParty_GetParam(mon, PKM_PARAM_IS_EGG, NULL)) return 0;
+        u16 species = PokemonParty_GetParam(mon, PKM_PARAM_SPECIES, NULL);
+        if (bb2_follower_get_sprite_index(species, 0) < 0) return 0;
+        // Include all three Vol. III starter families in the park's original roster.
+        return (species >= 387 && species <= 395) || species == 977 || species == 978 || species == 975 ||
+               (species >= 910 && species <= 912) || species == 25 || species == 35 ||
+               species == 39 || species == 54 || species == 255 || species == 285 ||
+               species == 300 || species == 417 || species == 425 || species == 427 || species == 440;
+    }
+    if ((action == 0x20A || action == 0x20B) && gameData && vol3_in_sinnoh(gameData)) {
+        u32 seed = vol3_sinnoh_daily_seed(getIDAsUInt(GetGameDataPlayerInfo(gameData)),
+                                          RTC_ConvertSecondsCached() / 86400);
+        // Amity Square reruns its map initializer on every trip through a ruin.
+        return action == 0x20A ? (seed >> 8) % 4 : (seed >> 16) % 16;
+    }
+    if (action == 0x209 && gameData && vol3_in_sinnoh(gameData)) {
+        sinnoh_villa_roll(GameData_GetEventWork(gameData));
+        return 1;
+    }
+    if (action == 0x208 && gameData) {
+        return RecordGet(GameData_GetRecords(gameData), 0) >= 300000;
+    }
+    // Villa prices exceed a field work's range. The script sends hundreds.
+    if (action > 0x2000 && action <= 0x2000 + 2200 && gameData &&
+        PlayerState_GetZoneID(GameData_GetPlayerState(gameData)) == VOL3_SINNOH_ZONE_BASE + 464) {
+        TrainerGameInfoSave *info = getTrainerCardDataBlkAddress(gameData);
+        u32 price = (action - 0x2000u) * 100u;
+        if (!info || getCash(info) < price) return 0;
+        subCashFromTotal(info, price);
+        return 1;
+    }
+    if (action == 0x1E5 && gameData && vol3_in_sinnoh(gameData)) {
+        EventWork *work = GameData_GetEventWork(gameData);
+        u16 *first = EventWork_GetWorkPtr(work, VOL3_RESTAURANT_FIRST);
+        u16 *last = EventWork_GetWorkPtr(work, VOL3_RESTAURANT_LAST);
+        if (!first || !last || *first || *last) return 0;
+        /* Five of nine tables. Each uses two dialogue bits (0 = empty)
+         * and a win bit shared by both diners until the daily reset. */
+        unsigned remaining = 5;
+        for (unsigned i = 0; remaining && i < 9; ++i) {
+            if (GFL_RandomLCAlt(9 - i) >= remaining) continue;
+            u16 *seats = i < 5 ? first : last;
+            *seats |= (1u + GFL_RandomLCAlt(3)) << (3 * (i % 5));
+            --remaining;
+        }
+        return 0;
+    }
+    if (action == 0x1E4 && gameData && vol3_in_sinnoh(gameData)) {
+        /* File 238 follows the 64 Habitat List pages. Pick uniformly from
+         * local species the player has actually seen. */
+        u32 bytes = GFL_ArcSystemGetDataLength(ARCID_POKEDEX_HABITAT, 238);
+        u16 candidates[256];
+        if (!bytes || bytes > sizeof(candidates) || bytes % 2) return 0;
+        GFL_ArcSystemRead(candidates, ARCID_POKEDEX_HABITAT, 238);
+        PokemonDexSave *dex = GameData_GetPokedex(gameData);
+        unsigned count = 0;
+        for (unsigned i = 0; i < bytes / sizeof(u16); i++) {
+            if (PokemonDex_IsSeen(dex, candidates[i])) candidates[count++] = candidates[i];
+        }
+        if (count) return candidates[GFL_RandomLCAlt(count)];
+        PokemonParty *party = GameData_GetParty(gameData);
+        for (unsigned i = 0; i < (unsigned)PokemonParty_GetPkmCount(party); i++) {
+            PartyPkm *mon = PokemonParty_GetPkm(party, i);
+            if (!PokemonParty_GetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL))
+                return PokemonParty_GetParam(mon, PKM_PARAM_SPECIES, NULL);
+        }
+        return 0;
+    }
+    if (action == 0x1E3 && gameData && vol3_in_sinnoh(gameData)) {
+        u16 *session = bb2_event_work_get_work_ptr(VOL3_MARSH_SESSION);
+        if (!session) return 0;
+        if (VOL3_MARSH_ACTIVE(*session)) return 2;
+        int tray = 0, slot = 0;
+        if (PokemonParty_GetPkmCount(GameData_GetParty(gameData)) >= 6 &&
+            !BoxSaveAccessor_GetNextFreeBoxSlot(GameData_GetBoxSaveAccessor(gameData), &tray, &slot)) return 0;
+        *session = 0x8000u | (500u << 5) | 30u;
+        return 1;
+    }
+    if (action >= 0x1DD && action <= 0x1E2 && gameData && vol3_in_sinnoh(gameData))
+        return vol3_sinnoh_marsh_visitor(gameData, VOL3_SINNOH_MARSH_FIRST + action - 0x1DD);
+    if (action >= 0x165 && action <= 0x1DC && gameData && vol3_in_sinnoh(gameData))
+        return sinnoh_poffin_action(gameData, action);
+    if (action >= 0x162 && action <= 0x164 && gameData && vol3_in_sinnoh(gameData)) {
+        static const u8 natures[] = {12, 14, 24};
+        PokemonParty *party = GameData_GetParty(gameData);
+        int count = party ? PokemonParty_GetPkmCount(party) : 0;
+        for (int i = 0; i < count; i++) {
+            PartyPkm *mon = PokemonParty_GetPkm(party, i);
+            if (!PokemonParty_GetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL) &&
+                PokemonParty_GetParam(mon, PKM_PARAM_NATURE, NULL) == natures[action - 0x162])
+                return PokemonParty_GetParam(mon, PKM_PARAM_SPECIES, NULL);
+        }
+        return 0;
+    }
+    if (action == 0x161 && gameData && vol3_in_sinnoh(gameData)) {
+        PokemonParty *party = GameData_GetParty(gameData);
+        int count = party ? PokemonParty_GetPkmCount(party) : 0;
+        u16 seen = 0;
+        for (int i = 0; i < count; i++) {
+            PartyPkm *mon = PokemonParty_GetPkm(party, i);
+            if (PokemonParty_GetParam(mon, PKM_PARAM_EGG_OR_BAD_EGG, NULL) ||
+                PokemonParty_GetParam(mon, PKM_PARAM_SPECIES, NULL) != 415) continue;
+            u32 sex = PokemonParty_GetParam(mon, PKM_PARAM_SEX, NULL);
+            if (sex < 2) seen |= 1u << sex;
+        }
+        return seen;
+    }
+    if (action == 0x160 && gameData) {
+        return vol3_sinnoh_fog_cleared(gameData, PlayerState_GetZoneID(GameData_GetPlayerState(gameData)));
+    }
+    if (action == 0x15F && gameData && vol3_in_sinnoh(gameData)) {
+        return sinnoh_battleground(GameData_GetEventWork(gameData));
+    }
+    if (action == 0x15E && gameData && vol3_in_sinnoh(gameData)) {
+        SaveControl *save = GameData_GetSaveControl(gameData);
+        const u32 block = SAVE_EXTRA_ID_HALL_OF_FAME;
+        u32 load = SaveControl_OpenExtraBlock(save, block, HEAPID_GAME_EVENT);
+        HallOfFameSave *history = getAddressOfExtraSaveBlk(save, block, 0);
+        u16 count = 0;
+        if ((load == SAVE_LOAD_RESULT_OK || load == SAVE_LOAD_RESULT_OK_PARTIAL) && history &&
+            history->count <= HALL_OF_FAME_MAX_COUNT && history->next < HALL_OF_FAME_TEAMS) {
+            count = (u16)history->count;
+        }
+        freeIntermediateSaveExtraBlksAfterLoad(save, block);
+        return count;
+    }
+    if (action == 0x15D) {
+        if (!gameData || !out_chained_event || vol3_sinnoh_pc_locked(gameData) ||
+            PlayerState_GetZoneID(GameData_GetPlayerState(gameData)) != SINNOH_LEAGUE_LOBBY ||
+            SaveControl_IsNewGameOverSave(GameData_GetSaveControl(gameData))) return 0;
+        GameEvent *now = GSYS_GetNowEvent(gsys);
+        if (!now) return 0;
+        GameEvent *record = GameEvent_Create(gsys, NULL, sinnoh_register_team, 0);
+        if (!record) return 0;
+        GameEvent_ChainNext(now, record);
+        *out_chained_event = true;
+        return 0;
+    }
+    if (action >= 0x157 && action < 0x157 + PARTY_SIZE) return sinnoh_center_deposit(gameData, action - 0x157);
+    if (action == 0x156) {
+        u8 tray[PARTY_SIZE], slot[PARTY_SIZE];
+        return sinnoh_party_slots(gameData, tray, slot);
+    }
+    if (action == 0x155) return vol3_sinnoh_outbreak(gameData);
+    if (action >= 0x100 && action < 0x155) return honey_action(gameData, action);
     PokemonDexSave *dex = (gameData != NULL) ? GameData_GetPokedex(gameData) : NULL;
     if (action == VOL3_STORY_ACT_TRUE_ENDING) {
         u8 ending = vol3_ending_for_answer(vol3_save_get_ideology_choice());

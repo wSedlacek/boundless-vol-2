@@ -41,6 +41,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.vol2.vol2_lib import patch_gen5_dialogue_table  # noqa: E402
+from tools.vol3.vol3_layout import (  # noqa: E402
+    VOL3_SINNOH_HIDDEN_FLAG, VOL3_SINNOH_HIDDEN_COUNT,
+)
 from tools.vol3.field_events import entry_offset, script_entries  # noqa: E402
 from tools.vol3.story_dialogue import (  # noqa: E402
     ACCUMULA_CHOICE_IDEALS,
@@ -468,14 +471,25 @@ class ScriptBuilder:
         """Ends every sound effect this script started. Some repeat for half a minute otherwise."""
         self.emit(struct.pack("<H", OP_SE_STOP))
 
+    def _flag_operand(self, flag_id: int) -> int:
+        # ScriptReadAny dereferences 0x4000..0x7fff as work IDs. Pass RgnV
+        # flag numbers through a local so the VM resolves them exactly once.
+        if (
+            0x4400 <= flag_id <= 0x45FF
+            or 0 <= flag_id - VOL3_SINNOH_HIDDEN_FLAG < VOL3_SINNOH_HIDDEN_COUNT
+        ):
+            self.work_set_const(0x801E, flag_id)
+            return 0x801E
+        return flag_id
+
     def flag_set(self, flag_id: int) -> None:
-        self.emit(struct.pack("<HH", OP_FLAG_SET, flag_id))
+        self.emit(struct.pack("<HH", OP_FLAG_SET, self._flag_operand(flag_id)))
 
     def flag_reset(self, flag_id: int) -> None:
-        self.emit(struct.pack("<HH", OP_FLAG_RESET, flag_id))
+        self.emit(struct.pack("<HH", OP_FLAG_RESET, self._flag_operand(flag_id)))
 
     def flag_get(self, flag_id: int, dst_var: int = 0x8010) -> None:
-        self.emit(struct.pack("<HHH", OP_FLAG_GET, flag_id, dst_var))
+        self.emit(struct.pack("<HHH", OP_FLAG_GET, self._flag_operand(flag_id), dst_var))
 
     def work_cmp_const(self, work_id: int, value: int) -> None:
         self.emit(struct.pack("<HHH", OP_WORK_CMP_CONST, work_id, value))

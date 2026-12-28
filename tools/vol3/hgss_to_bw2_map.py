@@ -280,7 +280,7 @@ def _flat_height_grid(y_world: float = 0.0) -> list[list[BdhcSample]]:
     return [[sample for _ in range(CHUNK_TILES)] for _ in range(CHUNK_TILES)]
 
 
-def parse_hgss_bdhc(raw: bytes) -> list[list[BdhcSample]]:
+def parse_hgss_bdhc(raw: bytes, *, lowest: bool = False, first_plate: int = 0) -> list[list[BdhcSample]]:
     """Parse an HGSS `.bdhc` height-plate file into a 32x32 `[z][x]` grid of `BdhcSample`.
 
     HGSS BDHC layout (all 448 Heartfelt-Gold files verified exact):
@@ -371,8 +371,9 @@ def parse_hgss_bdhc(raw: bytes) -> list[list[BdhcSample]]:
 
     def _eval_plates(x: float, z: float, candidate_indices: Iterable[int]) -> BdhcSample | None:
         eps = 1e-6
+        best = None
         for pi in candidate_indices:
-            if pi >= len(plate_records):
+            if not first_plate <= pi < len(plate_records):
                 continue
             xmin, xmax, zmin, zmax, nx, ny, nz, d = plate_records[pi]
             if (xmin - eps) <= x <= (xmax + eps) and (zmin - eps) <= z <= (zmax + eps):
@@ -380,14 +381,18 @@ def parse_hgss_bdhc(raw: bytes) -> list[list[BdhcSample]]:
                     y_tiles = -(nx * x + nz * z + d) / ny
                 else:
                     y_tiles = 0.0
-                return BdhcSample(
+                sample = BdhcSample(
                     y_world=y_tiles * TILE_WORLD_SIZE,
                     nx=nx,
                     ny=ny,
                     nz=nz,
                     found=True,
                 )
-        return None
+                if not lowest:
+                    return sample
+                if best is None or sample.y_world < best.y_world:
+                    best = sample
+        return best
 
     grid: list[list[BdhcSample]] = []
     all_plate_indices = range(len(plate_records))
@@ -467,7 +472,10 @@ def parse_pdsmap_areas(pdsmap_path: Path) -> dict[tuple[int, int], int]:
 
 def parse_hgss_matrix(mtx_path: Path) -> dict:
     """Parse an HGSS `.mtx` matrix file (e.g. `Data/Matrices/Matrix 0.mtx`)."""
-    raw = mtx_path.read_bytes()
+    return parse_gen4_matrix(mtx_path.read_bytes())
+
+
+def parse_gen4_matrix(raw: bytes) -> dict:
     mw, mh, has_headers, has_heights, name_len = struct.unpack_from("<BBBBB", raw, 0)
     name = raw[5 : 5 + name_len].decode("ascii", errors="replace")
     off = 5 + name_len
@@ -1732,6 +1740,13 @@ def append_models_to_prop_bundle(
         info_blobs.append(build_static_prop_resource_info(res_id))
         model_blobs.append(_pad4(strip_bmd0_tex0(bmd)))
 
+    return pack_bw2_prop_bundle(info_blobs, model_blobs, parsed["reserved_byte"])
+
+
+def pack_bw2_prop_bundle(info_blobs: Sequence[bytes], model_blobs: Sequence[bytes], reserved: int) -> bytes:
+    """Assemble the parallel resource info and model sections of a field bundle."""
+    if len(info_blobs) != len(model_blobs):
+        raise ValueError("Mismatched field prop model and info counts")
     new_count = len(info_blobs)
     if new_count > BW2_PROP_BUNDLE_MAX_MODELS:
         raise ValueError(
@@ -1754,7 +1769,7 @@ def append_models_to_prop_bundle(
         f"<2sBB{2 * new_count + 1}I",
         b"AB",
         (new_count << 1) & 0xFF,
-        parsed["reserved_byte"],
+        reserved,
         *offsets,
     )
     return hdr + bytes(body)

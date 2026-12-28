@@ -1,8 +1,8 @@
 diff --git a/port/game/src/bb2_pml.c b/port/game/src/bb2_pml.c
-index 96f9303190..8e4ed69230 100644
+index 7da9d63469..f20ef42f47 100644
 --- a/port/game/src/bb2_pml.c
 +++ b/port/game/src/bb2_pml.c
-@@ -102,6 +102,10 @@ static uint32_t bb2_bw1_remap_file(uint32_t arc_id, uint32_t file_id)
+@@ -103,6 +103,10 @@ static uint32_t bb2_bw1_remap_file(uint32_t arc_id, uint32_t file_id)
  
  uint32_t bb2_remap_arc_file_id(uint32_t arc_id, uint32_t file_id)
  {
@@ -14,20 +14,29 @@ index 96f9303190..8e4ed69230 100644
      if (style == 2u) {
          return bb2_bw1_remap_file(arc_id, file_id);
 diff --git a/src/app/pokedex/pokedex_detail_map.c b/src/app/pokedex/pokedex_detail_map.c
-index 36951db5ea..8943df106c 100644
+index 36951db5ea..5370c0be3e 100644
 --- a/src/app/pokedex/pokedex_detail_map.c
 +++ b/src/app/pokedex/pokedex_detail_map.c
-@@ -1,6 +1,9 @@
+@@ -1,6 +1,10 @@
  #include "types.h"
  #include "bb2_ui.h"
  #include "bb2_pokedex_strategy.h"
 +#include "vol3_bw1_habitat.h"
 +#include "vol3_campaign.h"
++#include "vol3_bw1_offsets.h"
 +#include "vol3_save_timeskip.h"
  #include "app/pokedex/pokedex_common.h"
  #include "app/pokedex/pokedex_detail.h"
  #include "app/town_map/town_map.h"
-@@ -388,6 +391,7 @@ static void PokedexDetailMap_SetIconsOpaque(PokedexDetailMapParam *param, Pokede
+@@ -233,6 +237,7 @@ typedef struct {
+     // Each place's index in sPokedexDetailMapZones
+     u8 placeOrder[TOWNMAP_PLACE_COUNT];
+     ArcTool *habitatArc;
++    BOOL sinnoh;
+     TCB *vblankTcb;
+     u8 vblankRequest;
+     PokedexDetailBlend *blendMain;
+@@ -388,6 +393,7 @@ static void PokedexDetailMap_SetIconsOpaque(PokedexDetailMapParam *param, Pokede
  static void PokedexDetailMap_SetIconsBlended(PokedexDetailMapParam *param, PokedexDetailMapWork *work,
                                               PokedexDetailCommon *common);
  static BOOL PokedexDetailMap_IsPlaceListed(PokedexDetailMapWork *work, PokedexDetailCommon *common);
@@ -35,7 +44,18 @@ index 36951db5ea..8943df106c 100644
  static int PokedexDetailMap_GetPlaceFlag(u16 zone);
  static void PokedexDetailMap_UpdateButton(PokedexDetailMapParam *param, PokedexDetailMapWork *work,
                                            PokedexDetailCommon *common, BOOL show);
-@@ -833,8 +837,9 @@ static void PokedexDetailMap_Command(PokedexDetailProcSystem *sys, int *seq, voi
+@@ -492,7 +498,9 @@ static BOOL PokedexDetailMap_Init(PokedexDetailProcSystem *sys, int *seq, void *
+     work->place = NO_PLACE;
+     work->step = MAP_STEP_NONE;
+     work->active = TRUE;
+-    work->townmap = TownMapData_Load(param->heapId);
++    work->sinnoh = VOL3_IS_SINNOH_ZONE(PlayerState_GetZoneID(GameData_GetPlayerState(gameData)));
++    work->townmap = work->sinnoh ? GFL_ArcSystemReadHeapNewLZ(ARCID_TOWNMAP_GRA + 1, 6, FALSE, param->heapId)
++                                 : TownMapData_Load(param->heapId);
+     PokedexDetailMap_InitPlaceOrder(param, work, common);
+     work->habitatArc = GFL_ArcSystemCreateFileHandle(ARCID_POKEDEX_AREA, param->heapId);
+     work->vblankTcb = GFL_VBlankTCBAdd(PokedexDetailMap_VBlank, work, 1);
+@@ -833,8 +841,9 @@ static void PokedexDetailMap_Command(PokedexDetailProcSystem *sys, int *seq, voi
              PokedexHabitatSave *habitatList =
                  SaveControl_GetPokedexHabitatSave(GameData_GetSaveControl(PokedexDetailCommon_GetGameData(common)));
  
@@ -47,19 +67,69 @@ index 36951db5ea..8943df106c 100644
              if (work->bySeason == TRUE) {
                  PokedexHabitatSave_SetSeason(habitatList, work->season);
              }
-@@ -882,6 +887,11 @@ static void PokedexDetailMap_InitPlaceOrder(PokedexDetailMapParam *param, Pokede
+@@ -882,6 +891,11 @@ static void PokedexDetailMap_InitPlaceOrder(PokedexDetailMapParam *param, Pokede
      for (i = 0; i < TOWNMAP_PLACE_COUNT; i++) {
          u16 zone = TownMapData_GetParam(work->townmap, i, TOWNMAP_PARAM_ZONE);
  
-+        // Act I's area maps are in the order of BW1's town map
-+        if (vol3_is_bw1_era()) {
++        // Both imported area tables follow their own place order.
++        if (work->sinnoh || vol3_is_bw1_era()) {
 +            work->placeOrder[i] = i;
 +            continue;
 +        }
          for (j = 0; j < TOWNMAP_PLACE_COUNT; j++) {
              if (zone == sPokedexDetailMapZones[j]) {
                  work->placeOrder[i] = j;
-@@ -2083,7 +2093,8 @@ static void PokedexDetailMap_PrintPlace(PokedexDetailMapParam *param, PokedexDet
+@@ -895,6 +909,15 @@ static void PokedexDetailMap_LoadMapBG(PokedexDetailMapParam *param, PokedexDeta
+                                        PokedexDetailCommon *common) {
+     ArcTool *arc = GFL_ArcSystemCreateFileHandle(ARCID_TOWNMAP_GRA, param->heapId);
+ 
++    if (work->sinnoh) {
++        GFL_G2DIOLoadArcNCLRDefault(arc, 54, PALTYPE_MAIN_BG_EX, 0x6000, 0x2000, param->heapId);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 55, 3, 0, 0, FALSE, param->heapId);
++        GFL_BGSystemLoadArcNCGRStatic(arc, 57, 2, 0, 0, FALSE, param->heapId);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 56, 3, 0, 0x800, FALSE, param->heapId);
++        loadBGScreenToVramByFileNoReserveNegAlign(arc, 58, 2, 0, 0x800, FALSE, param->heapId);
++        GFL_ArcToolFree(arc);
++        return;
++    }
+     GFL_G2DIOLoadArcNCLRDefault(arc, 0, PALTYPE_MAIN_BG_EX, 0x6000, 0x2000, param->heapId);
+     GFL_G2DIOLoadArcNCLRDefault(arc, 0, PALTYPE_MAIN_BG_EX, 0x4000, 0x2000, param->heapId);
+     GFL_BGSystemLoadArcNCGRStatic(arc, 5, 2, 0, 0x4000, FALSE, param->heapId);
+@@ -1331,7 +1354,7 @@ static u8 PokedexDetailMap_GetPlayerPlace(PokedexDetailMapParam *param, PokedexD
+     GameData *gameData = PokedexDetailCommon_GetGameData(common);
+     u16 zone = PlayerState_GetZoneID(GameData_GetPlayerState(gameData));
+     u8 place = NO_PLACE;
+-    u16 found = TownMapData_GetPlaceByZone(work->townmap, TownMap_GetMapZone(gameData, zone));
++    u16 found = TownMapData_GetPlaceByZone(work->townmap, work->sinnoh ? zone : TownMap_GetMapZone(gameData, zone));
+ 
+     if (found != TOWNMAP_PLACE_NONE) {
+         place = found;
+@@ -1803,11 +1826,11 @@ static BOOL PokedexDetailMap_SetHabitatKind(PokedexDetailMapWork *work, PokedexD
+                 PokedexHabitatSave_SetType(habitatList, 0);
+                 return TRUE;
+             }
+-            if ((kinds & HABITAT_WATER) && EventWork_FlagGet(eventWork, FLAG_HABITAT_WATER) == TRUE) {
++            if ((kinds & HABITAT_WATER) && (work->sinnoh || EventWork_FlagGet(eventWork, FLAG_HABITAT_WATER))) {
+                 PokedexHabitatSave_SetType(habitatList, 1);
+                 return TRUE;
+             }
+-            if ((kinds & HABITAT_FISHING) && EventWork_FlagGet(eventWork, FLAG_HABITAT_FISHING) == TRUE) {
++            if ((kinds & HABITAT_FISHING) && (work->sinnoh || EventWork_FlagGet(eventWork, FLAG_HABITAT_FISHING))) {
+                 PokedexHabitatSave_SetType(habitatList, 2);
+                 return TRUE;
+             }
+@@ -2002,7 +2025,9 @@ static void PokedexDetailMap_LoadPokemon(PokedexDetailMapParam *param, PokedexDe
+     bb2_dex_get_display_info(GameData_GetPokedex(PokedexDetailCommon_GetGameData(common)), species, &sex, &rare,
+                              &form, param->heapId);
+     PokedexDetailMap_FreeHabitat(work->habitat);
+-    work->habitat = PokedexDetailMap_LoadHabitat((u16)bb2_dex_habitat_file_id(species, (u16)form), param->heapId, work->habitatArc);
++    u16 file = (u16)bb2_dex_habitat_file_id(species, (u16)form);
++    if (work->sinnoh) file += 2 * VOL3_BW1_AREA_FILE_BASE;
++    work->habitat = PokedexDetailMap_LoadHabitat(file, param->heapId, work->habitatArc);
+     work->bySeason = work->habitat->allYear == FALSE ? TRUE : FALSE;
+     if (!work->bySeason) {
+         work->found = work->habitat->seasons[0].none == FALSE ? TRUE : FALSE;
+@@ -2083,7 +2108,8 @@ static void PokedexDetailMap_PrintPlace(PokedexDetailMapParam *param, PokedexDet
      if (work->place != NO_PLACE) {
          StringBuf *stringBuffer = GFL_MessageDataLoadStringBufferNew(
              work->messageData[1],
@@ -69,7 +139,7 @@ index 36951db5ea..8943df106c 100644
          CellActorPosition pos;
  
          PrintQueue_PrintColor(work->printQueues[WINDOW_PLACE], BmpWindow_GetBitmap(work->windows[WINDOW_PLACE]), 0, 1,
-@@ -2443,9 +2454,22 @@ static BOOL PokedexDetailMap_IsPlaceListed(PokedexDetailMapWork *work, PokedexDe
+@@ -2443,9 +2469,22 @@ static BOOL PokedexDetailMap_IsPlaceListed(PokedexDetailMapWork *work, PokedexDe
      return listed;
  }
  
@@ -92,7 +162,7 @@ index 36951db5ea..8943df106c 100644
      for (i = 0; i < PLACE_FLAG_COUNT; i++) {
          if (zone == sPokedexDetailMapPlaceFlags[i].zone) {
              return sPokedexDetailMapPlaceFlags[i].flag;
-@@ -2466,7 +2490,8 @@ static void PokedexDetailMap_UpdateButton(PokedexDetailMapParam *param, PokedexD
+@@ -2466,7 +2505,8 @@ static void PokedexDetailMap_UpdateButton(PokedexDetailMapParam *param, PokedexD
              CellActor_SetVisible(work->actors[ACTOR_BUTTON], FALSE);
              PokedexDetailTouchbar_SetMapPlaceVisible(touchbar, TRUE);
              if (PokedexDetailMap_SetHabitatKind(work, common) == TRUE) {
