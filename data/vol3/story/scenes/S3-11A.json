@@ -1,0 +1,52 @@
+{
+  "scene_id": "S3-11A",
+  "title": "Nuvema Town: An Empty Poké Ball",
+  "act": "act3",
+  "era": "bw1",
+  "zone_id": 391,
+  "scene_mode": "new",
+  "summary": "After three refusals, Hilbert wakes upstairs. Celebi comes to him and chooses an empty Poké Ball.",
+  "director_plan": {
+    "backdrop_summary": "Begin on the same tile as Act I. Let Celebi cross the room under its own power.",
+    "actors": {
+      "hilbert": {
+        "x": 5,
+        "z": 6,
+        "dir": "UP"
+      },
+      "celebi": {
+        "uid": 245,
+        "x": 8,
+        "z": 3,
+        "dir": "LEFT"
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "narration",
+      "key": "ROOM_EMPTY",
+      "text": "You reach for a Poké Ball.[PAGE]It's empty.[PAGE]You check the others.[PAGE]Every one of them is empty."
+    },
+    {
+      "kind": "narration",
+      "key": "ROOM_VISITOR",
+      "text": "Celebi stops just out of reach.[PAGE]Its wings are trembling.[PAGE]You hold out your hand."
+    },
+    {
+      "kind": "narration",
+      "key": "ROOM_CLICK",
+      "text": "Celebi rests its head against\nyour palm.[PAGE]Then it leans down and touches\nan empty Poké Ball."
+    },
+    {
+      "kind": "narration",
+      "key": "ROOM_JOIN",
+      "text": "Celebi joined your party!"
+    },
+    {
+      "kind": "narration",
+      "key": "ROOM_NAMES",
+      "text": "The scratched Pokédex lights up.[PAGE][HILBERT].[PAGE]A second name appears below it.[PAGE][HILBERT]\n[ROSA][PAGE]Both names stay."
+    }
+  ]
+}

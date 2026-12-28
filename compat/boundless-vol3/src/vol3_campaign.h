@@ -74,7 +74,6 @@ void vol3_campaign_on_bw1_hof_clear(GameData *gameData);
 bool vol3_campaign_prepare_continue(SaveControl *save);
 void vol3_campaign_check_final_save(GameSystem *gsys, GameData *gameData);
 void vol3_campaign_request_final_save(void);
-void vol3_campaign_request_bad_ending_erase(void);
 /* A joke outcome: the credits and THE END, then a plain reset. Nothing is saved. */
 void vol3_campaign_request_gag_ending(void);
 /* Losing to one of these ends the game that way, after its message in system bank 42. gag_endings.py adds them. */

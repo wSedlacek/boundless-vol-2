@@ -114,6 +114,16 @@ enum Vol3CampaignStage {
     VOL3_STAGE_TRUE_ENDING = 6
 };
 
+enum Vol3Ending {
+    VOL3_ENDING_NONE = 0,
+    VOL3_ENDING_HILBERT = 1,
+    VOL3_ENDING_ROSA = 2,
+    VOL3_ENDING_BOTH = 3
+};
+
+uint8_t vol3_ending_for_answer(uint8_t answer);
+uint8_t vol3_ending(void);
+
 enum Vol3IdeologyChoice {
     VOL3_IDEOLOGY_UNSET = 0,
     VOL3_IDEOLOGY_TRUTH = 1,
@@ -285,7 +295,6 @@ bool vol3_save_is_act3_fresh_johto(void);
 bool vol3_save_is_true_ending(void);
 uint16_t vol3_save_get_story_action_result(void);
 void vol3_save_set_story_action_result(uint16_t result);
-void vol3_save_request_vault_claim(void);
 bool vol3_can_cross_era_to_zone(uint16_t zone);
 uint16_t vol3_story_work_id_from_ptr(const uint16_t *ptr);
 uint32_t vol3_compute_act3_level_cap(uint8_t campaign_stage, uint8_t johto_badges,

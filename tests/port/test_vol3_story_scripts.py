@@ -19,7 +19,8 @@ from tools.vol3.story_dialogue import (  # noqa: E402
     ACCUMULA_CHOICE_IDEALS,
     ACCUMULA_CHOICE_TRUTH,
     ACCUMULA_RETURN2_OPT_IDEALS,
-    ACCUMULA_RETURN2_OPT_NEGATE,
+    ACCUMULA_RETURN2_REASK,
+    ACCUMULA_RETURN2_CONFUSED,
     ACCUMULA_RETURN2_OPT_TRUTH,
     ALL_DIALOGUE_STRINGS,
     BIANCA_STARTER_FENNEKIN,
@@ -41,10 +42,11 @@ from tools.vol3.story_scripts import (  # noqa: E402
     CHAPTER_SHRINE_LIT,
     CHAPTER_SIEGE,
     CHAPTER_SILPH_DONE,
-    ACTION_RETURN2_BAD_ENDING_ERASE,
+    ILEX_RETURN_PENDING,
     ACTION_RETURN2_TRUE_ENDING,
     ASPERTIA_CITY_SCR,
     ASPERTIA_CITY_TXT,
+    ASPERTIA_HOUSE_ENT,
     ASPERTIA_HOUSE_SCR,
     ASPERTIA_HOUSE_TXT,
     BELL_TOWER_SUMMIT_ENT,
@@ -57,10 +59,6 @@ from tools.vol3.story_scripts import (  # noqa: E402
     BW1_ACCUMULA_N_ACTOR,
     BW1_ACCUMULA_POST_MSG_OFF,
     BW1_ACCUMULA_SCR,
-    BW1_BEDROOM_INIT,
-    BW1_BEDROOM_SCR,
-    BW1_BEDROOM_TXT,
-    BW1_CELEBI_PENDING,
     BW1_ACCUMULA_TXT,
     BW1_MISTRALTON_TXT,
     BW1_NIMBASA_FERRIS_TXT,
@@ -174,6 +172,8 @@ from tools.vol3.story_scripts import (  # noqa: E402
     VOL3_FLAG_HILBERT_REUNITED,
     VOL3_WORK_ACT3_CHAPTER,
     VOL3_WORK_CAMPAIGN_STAGE,
+    VOL3_WORK_BW1_IDEOLOGY,
+    VOL3_WORK_PLAYING_HILBERT,
     VOL3_WORK_IDEOLOGY_CHOICE,
     VOL3_WORK_STORY_ACTION,
     ScriptBuilder,
@@ -288,6 +288,7 @@ def _run_mini_vm(
     cmp_res = 1
     shown_msgs: list[int] = []
     menu_items: list[tuple[int, int]] = []
+    menus = []
     menu_res_var: int | None = None
     added_pokemon: list[tuple[int, int, int]] = []
     shown_events: list[tuple[str, int, int | None]] = []
@@ -295,6 +296,7 @@ def _run_mini_vm(
     added_actors: list[int] = []
     deleted_actors: list[int] = []
     movements: list[tuple[int, list[tuple[int, int]]]] = []
+    cries = []
 
     for _ in range(max_steps):
         if pc in stop_pcs:
@@ -437,6 +439,10 @@ def _run_mini_vm(
             pc += 2
         elif op == 0x0276:  # BG sign camera/setup prologue (4 operand bytes)
             pc += 4
+        elif op == 0x00AB:
+            species, form = struct.unpack_from("<HH", script, pc)
+            pc += 4
+            cries.append((works.get(species, species), works.get(form, form)))
         elif op == OP_LIST_MENU_TOP_RIGHT:
             _x, _y, _cur, _fl, menu_res_var = struct.unpack_from("<BBHBH", script, pc)
             pc += 7
@@ -447,6 +453,7 @@ def _run_mini_vm(
             menu_items.append((msg, val))
         elif op == OP_LIST_MENU_SHOW:
             assert menu_res_var is not None
+            menus.append((_fl, menu_items.copy()))
             pick = choices[min(choice_idx, len(choices) - 1)]
             choice_idx += 1
             works[menu_res_var] = pick
@@ -474,7 +481,9 @@ def _run_mini_vm(
         "added_actors": added_actors,
         "deleted_actors": deleted_actors,
         "movements": movements,
+        "cries": cries,
         "menu_items": menu_items,
+        "menus": menus,
         "added_pokemon": added_pokemon,
         "call_stack": call_stack,
     }
@@ -781,12 +790,10 @@ class TestDialogueQualityAndLineBudget(unittest.TestCase):
             "ILEX_SHRINE_CELEBI_TEXT",
             "ILEX_SHRINE_RETURN1_NARRATE_TEXT",
             "ILEX_SHRINE_RETURN1_DEPART_TEXT",
-            "ILEX_SHRINE_RETURN2_DEPART_TEXT",
             "ILEX_SHRINE_WAIT_TEXT",
             "ILEX_SHRINE_TRUE_ENDING_TEXT",
-            "ACCUMULA_RETURN2_LOOP_WARN_TEXT",
-            "ACCUMULA_RETURN2_REFUSAL_TEXT",
-            "ACCUMULA_RETURN2_NEGATED_TEXT",
+            "ROOM_EMPTY",
+            "SHRINE_THAW",
             "JOHTO_LAKE_OF_RAGE_SIGN_TEXT",
         )
         by_name = dict(ALL_DIALOGUE_STRINGS)
@@ -826,7 +833,7 @@ class TestAccumulaAct1AndReturn2Patch(unittest.TestCase):
         self.assertEqual(decoded[39], ACCUMULA_CHOICE_TRUTH)
         self.assertEqual(decoded[40], ACCUMULA_CHOICE_IDEALS)
 
-    def test_return2_stage5_loops_on_binary_pole_and_negates_to_true_ending(self):
+    def test_return2_ends_on_an_answer_or_three_cancels_without_a_reply(self):
         scr, init, txt = _make_synthetic_accumula()
         patched_scr, patched_txt, info = patch_accumula_ideology_choice(scr, txt)
         patched_init, init_info = patch_accumula_return2_init(init)
@@ -842,76 +849,39 @@ class TestAccumulaAct1AndReturn2Patch(unittest.TestCase):
         self.assertNotIn(VOL3_WORK_STORY_ACTION, noop["works"])
         self.assertEqual(noop["shown_msgs"], [])
 
-        # Stage == 5: pick Truth (1) -> N's Truth reply -> "...But nothing changed." -> save erase action 6!
-        r2_bad_t = _run_mini_vm(
-            patched_scr,
-            entry_offset(patched_scr, 11),
-            works={
-                VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED,
-                VOL3_BW1_WORK_IDEOLOGY: IDEOLOGY_TRUTH,
-            },
-            menu_choice=IDEOLOGY_TRUTH,
-        )
-        self.assertEqual(r2_bad_t["works"][VOL3_WORK_STORY_ACTION], ACTION_RETURN2_BAD_ENDING_ERASE)
-        self.assertEqual(r2_bad_t["shown_msgs"], [43, 44, 41, 48])
-        self.assertEqual(
-            [kind for kind, _msg, _act in r2_bad_t["shown_events"]],
-            ["actor", "actor", "actor", "system"],
-        )
+        plaza = patched_scr[entry_offset(patched_scr, 11):]
+        first_line = plaza.index(struct.pack("<4H", OP_ACTOR_MSG, MSGFILE_SCRIPT, 43, BW1_ACCUMULA_N_ACTOR))
+        for hide_flag in (0x020D, 0x027D):
+            self.assertIn(struct.pack("<HH", OP_FLAG_SET, hide_flag), plaza[:first_line])
 
-        # Stage == 5: pick Ideals (2) -> N's Ideals reply -> "...But nothing changed." -> save erase action 6!
-        r2_bad_i = _run_mini_vm(
-            patched_scr,
-            entry_offset(patched_scr, 11),
-            works={
-                VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED,
-                VOL3_BW1_WORK_IDEOLOGY: IDEOLOGY_IDEALS,
-            },
-            menu_choice=IDEOLOGY_IDEALS,
-        )
-        self.assertEqual(r2_bad_i["works"][VOL3_WORK_STORY_ACTION], ACTION_RETURN2_BAD_ENDING_ERASE)
-        self.assertEqual(r2_bad_i["shown_msgs"], [43, 44, 42, 48])
-        self.assertEqual(
-            [kind for kind, _msg, _act in r2_bad_i["shown_events"]],
-            ["actor", "actor", "actor", "system"],
-        )
-
-        # Stage == 5: pick Refuse the split (3) -> N realizes -> True Ending action 5!
-        # Must preserve Act I's original VOL3_BW1_WORK_IDEOLOGY (0x41F0) dragon assignment!
-        r2 = _run_mini_vm(
-            patched_scr,
-            entry_offset(patched_scr, 11),
-            works={
-                VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED,
-                VOL3_BW1_WORK_IDEOLOGY: IDEOLOGY_TRUTH,
-            },
-            menu_choice=IDEOLOGY_NEGATED,
-        )
-        self.assertEqual(r2["works"][VOL3_BW1_WORK_IDEOLOGY], IDEOLOGY_TRUTH)
-        self.assertEqual(r2["works"][VOL3_WORK_IDEOLOGY_CHOICE], IDEOLOGY_NEGATED)
-        self.assertEqual(r2["works"][VOL3_WORK_STORY_ACTION], ACTION_RETURN2_TRUE_ENDING)
-        self.assertEqual(r2["works"][BW1_CELEBI_PENDING], 1)
-        self.assertEqual(r2["added_pokemon"], [])
-        self.assertEqual(
-            r2["menu_items"],
-            [(45, IDEOLOGY_TRUTH), (46, IDEOLOGY_IDEALS), (47, IDEOLOGY_NEGATED)],
-        )
-        # Arrival(43, actor N), Challenge(44, actor N), NRealize(49, actor N) -> fade to black!
-        self.assertEqual(r2["shown_msgs"], [43, 44, 49])
-        self.assertEqual(
-            [kind for kind, _msg, _act in r2["shown_events"]],
-            ["actor", "actor", "actor"],
-        )
-        # Drops mid-Act-I dialog with Act I's real N (uid=11) already on-map; zero ActorNew pop-in.
-        self.assertEqual(len(r2["spawned_actors"]), 0)
-        self.assertEqual(len(r2["deleted_actors"]), 1)
+        cancel = 0xFFFE
+        paths = [([cancel] * n + [answer], answer) for n in range(3)
+                 for answer in (IDEOLOGY_TRUTH, IDEOLOGY_IDEALS)]
+        paths.append(([cancel] * 3, IDEOLOGY_NEGATED))
+        for first in (IDEOLOGY_TRUTH, IDEOLOGY_IDEALS):
+            for inputs, answer in paths:
+                with self.subTest(first=first, inputs=inputs):
+                    works = {
+                        VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED,
+                        VOL3_BW1_WORK_IDEOLOGY: first,
+                        VOL3_WORK_BW1_IDEOLOGY: first,
+                    }
+                    result = _run_mini_vm(patched_scr, entry_offset(patched_scr, 11),
+                                          works=works, menu_choice=inputs)
+                    self.assertEqual(result["works"][VOL3_BW1_WORK_IDEOLOGY], first)
+                    self.assertEqual(result["works"][VOL3_WORK_IDEOLOGY_CHOICE], answer)
+                    self.assertEqual(result["works"][VOL3_WORK_STORY_ACTION], ACTION_RETURN2_TRUE_ENDING)
+                    self.assertEqual(result["shown_msgs"], [43, 44, 47, 48][:len(inputs) + 1])
+                    self.assertEqual(result["menus"], [(1, [(45, 1), (46, 2)])] * len(inputs))
+                    self.assertEqual(result["deleted_actors"], [])
+                    self.assertEqual(result["added_pokemon"], [])
 
         # Plaza sign (scr=11) also routes to Return #2 during stage 5, falls back otherwise
         sign_r2 = _run_mini_vm(
             patched_scr,
             entry_offset(patched_scr, 10),
             works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED},
-            menu_choice=IDEOLOGY_NEGATED,
+            menu_choice=[cancel] * 3,
         )
         self.assertEqual(sign_r2["works"][VOL3_WORK_STORY_ACTION], ACTION_RETURN2_TRUE_ENDING)
         sign_act1 = _run_mini_vm(
@@ -924,8 +894,9 @@ class TestAccumulaAct1AndReturn2Patch(unittest.TestCase):
         decoded = decode_gen5_text(patched_txt)
         self.assertEqual(decoded[45], ACCUMULA_RETURN2_OPT_TRUTH)
         self.assertEqual(decoded[46], ACCUMULA_RETURN2_OPT_IDEALS)
-        self.assertEqual(decoded[47], ACCUMULA_RETURN2_OPT_NEGATE)
-        self.assertEqual(len(info["return2_msgs"]), 7)
+        self.assertEqual(decoded[47], ACCUMULA_RETURN2_REASK.replace("\n", " "))
+        self.assertEqual(decoded[48], ACCUMULA_RETURN2_CONFUSED.replace("\n", " "))
+        self.assertEqual(len(info["return2_msgs"]), 6)
 
     def test_accumula_fails_closed_on_mismatched_signature(self):
         scr, _init, txt = _make_synthetic_accumula()
@@ -1235,6 +1206,26 @@ class TestJohtoInvestigationAndHilbertReunion(unittest.TestCase):
 
 
 class TestIlexShrineStateMachinePatch(unittest.TestCase):
+    def test_return1_automatically_starts_the_goodbye(self):
+        script, _, ent, _ = patch_ilex_forest_shrine(*_make_synthetic_ilex())
+        trailer = parse_entity_table(ent)["trailer"]
+        kind, offset = struct.unpack_from("<HI", trailer)
+        self.assertEqual(kind, 1)
+        self.assertEqual(struct.unpack_from("<4H", trailer, 6 + offset), (ILEX_RETURN_PENDING, 1, 32, 0))
+        state = {
+            VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED,
+            VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT,
+            VOL3_WORK_IDEOLOGY_CHOICE: IDEOLOGY_NEGATED,
+        }
+        init = _run_mini_vm(script, entry_offset(script, 27), works=state)
+        self.assertEqual(init["works"][ILEX_RETURN_PENDING], 1)
+        result = _run_mini_vm(script, entry_offset(script, 31), works=init["works"], max_steps=600)
+        self.assertEqual(result["works"][ILEX_RETURN_PENDING], 0)
+        self.assertEqual(result["works"][VOL3_WORK_STORY_ACTION], ACTION_CELEBI_RETURN2_WARP)
+        for stage in (STAGE_ACT3_HILBERT_FOUND, STAGE_TRUE_ENDING):
+            state[VOL3_WORK_CAMPAIGN_STAGE] = stage
+            self.assertEqual(_run_mini_vm(script, entry_offset(script, 27), works=state)["works"][ILEX_RETURN_PENDING], 0)
+
     def test_strips_sada_calem_and_runs_stage_aware_return1_return2_true_ending(self):
         scr, txt, ent = _make_synthetic_ilex()
         p_scr, p_txt, p_ent, info = patch_ilex_forest_shrine(scr, txt, ent)
@@ -1314,33 +1305,12 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
             [info["appended_msgs"][0], info["appended_msgs"][1], info["appended_msgs"][15], info["appended_msgs"][5]],
         )
 
-        # Stage 5 + YES (0) -> N Puzzled(12) + Colress Prompt(3) + N Farewell(13) + Confirm(17) + Depart(4) -> Action 4
+        # Stage 5 repeats the same reading, then goes straight to Accumula.
         s5_yes = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT}, yes_no_choice=0)
         self.assertEqual(s5_yes["works"][VOL3_WORK_STORY_ACTION], ACTION_CELEBI_RETURN2_WARP)
-        self.assertEqual(
-            s5_yes["shown_msgs"],
-            [
-                info["appended_msgs"][12],
-                info["appended_msgs"][3],
-                info["appended_msgs"][13],
-                info["appended_msgs"][28],
-                info["appended_msgs"][29],
-                info["appended_msgs"][17],
-                info["appended_msgs"][4],
-            ],
-        )
-        self.assertEqual(
-            s5_yes["shown_events"],
-            [
-                ("actor", info["appended_msgs"][12], ILEX_N_UID),
-                ("actor", info["appended_msgs"][3], ILEX_COLRESS_UID),
-                ("actor", info["appended_msgs"][13], ILEX_N_UID),
-                ("actor", info["appended_msgs"][28], ILEX_COLRESS_UID),
-                ("actor", info["appended_msgs"][29], ILEX_N_UID),
-                ("system", info["appended_msgs"][17], None),
-                ("system", info["appended_msgs"][4], None),
-            ],
-        )
+        self.assertEqual(s5_yes["shown_msgs"], [info["appended_msgs"][i] for i in
+                         (12, 32, 3, 33, 3, 13, 28, 29, 30, 35, 17, 31, 36, 37, 34, 4)])
+        self.assertEqual(s5_yes["shown_events"][-1], ("actor", info["appended_msgs"][4], ILEX_N_UID))
 
         # Stage 5 + Dragon Paradox (0x51F4 == 1) -> Colress adds Paradox line (19) before N Farewell!
         s5_paradox = _run_mini_vm(
@@ -1352,26 +1322,27 @@ class TestIlexShrineStateMachinePatch(unittest.TestCase):
         self.assertEqual(s5_paradox["works"][VOL3_WORK_STORY_ACTION], ACTION_CELEBI_RETURN2_WARP)
         self.assertIn(info["appended_msgs"][19], s5_paradox["shown_msgs"])
 
-        # Stage 5 + NO (1) -> N Puzzled(12) + Colress Prompt(3) + N Farewell(13) + Confirm(17) + Wait(5), no warp
-        s5_no = _run_mini_vm(p_scr, shrine_pc, works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT}, yes_no_choice=1)
-        self.assertNotIn(VOL3_WORK_STORY_ACTION, s5_no["works"])
-        self.assertEqual(
-            s5_no["shown_msgs"],
-            [
-                info["appended_msgs"][12],
-                info["appended_msgs"][3],
-                info["appended_msgs"][13],
-                info["appended_msgs"][28],
-                info["appended_msgs"][29],
-                info["appended_msgs"][17],
-                info["appended_msgs"][5],
-            ],
-        )
+        hilbert = _run_mini_vm(p_scr, shrine_pc, works={
+            VOL3_WORK_CAMPAIGN_STAGE: STAGE_ACT3_RETURN1_CLEARED,
+            VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT,
+            VOL3_WORK_PLAYING_HILBERT: 1,
+        }, yes_no_choice=1, max_steps=600)
+        self.assertEqual(hilbert["works"][VOL3_WORK_STORY_ACTION], ACTION_CELEBI_RETURN2_WARP)
 
         # Stage 6 -> True Ending calm reflection (6, system)
         ending = {VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING, VOL3_WORK_ACT3_CHAPTER: CHAPTER_SHRINE_LIT}
+        for answer in (IDEOLOGY_TRUTH, IDEOLOGY_IDEALS):
+            ending[VOL3_WORK_IDEOLOGY_CHOICE] = answer
+            locked = _run_mini_vm(p_scr, shrine_pc, works=ending)
+            self.assertEqual(locked["added_pokemon"], [])
+        ending[VOL3_WORK_IDEOLOGY_CHOICE] = IDEOLOGY_NEGATED
         recovered = _run_mini_vm(p_scr, shrine_pc, works=ending)
-        self.assertEqual(recovered["added_pokemon"], [(251, 0, 70)])
+        self.assertEqual(recovered["added_pokemon"], [(251, 0, 5)])
+        boxed = _run_mini_vm(p_scr, shrine_pc, works=ending, full_party=True)
+        self.assertEqual(boxed["added_pokemon"], [(251, 0, 5)])
+        deferred = _run_mini_vm(p_scr, shrine_pc, works=ending, full_party=True, full_pc=True)
+        self.assertEqual(deferred["added_pokemon"], [])
+        self.assertFalse(deferred["flags"].get(0x3EB1))
         s6 = _run_mini_vm(p_scr, shrine_pc, works=ending, flags=recovered["flags"])
         self.assertEqual(s6["added_pokemon"], [])
         self.assertNotIn(VOL3_WORK_STORY_ACTION, s6["works"])
@@ -1504,9 +1475,19 @@ class TestFullApplyVol3StoryScripts(unittest.TestCase):
         bw1_scripts = [b""] * 900
         bw1_texts = [b""] * 500
 
-        bw1_scripts[BW1_BEDROOM_SCR] = _make_script(16, [8], {8: struct.pack("<H", OP_HALT)})
-        bw1_scripts[BW1_BEDROOM_INIT] = bytes.fromhex("01000200000000008140000005000000")
-        bw1_texts[BW1_BEDROOM_TXT] = _make_text_bank(["Bedroom"])
+        from tools.vol3.story_finale import (
+            BEDROOM_SCR, BEDROOM_TXT, BEDROOM_INIT,
+            ASPERTIA_EPILOGUE_PENDING, EPILOGUE_PENDING, NUVEMA_HOME_INIT, NUVEMA_HOME_SCR, NUVEMA_HOME_TXT,
+        )
+
+        bw1_scripts[NUVEMA_HOME_SCR] = _make_script(16, [8], {8: struct.pack("<H", OP_HALT)})
+        bw1_scripts[NUVEMA_HOME_INIT] = bytes.fromhex("01000800000004000500000000008540000001008540020004000000")
+        bw1_scripts[BEDROOM_SCR] = _make_script(16, [8], {8: struct.pack("<H", OP_HALT)})
+        bw1_scripts[BEDROOM_INIT] = bytes.fromhex("01000200000000008140000005000000")
+        bw1_texts[BEDROOM_TXT] = _make_text_bank(["Bedroom"])
+        bw1_texts[NUVEMA_HOME_TXT] = _make_text_bank(["Kitchen"])
+        vol2_scripts[ASPERTIA_HOUSE_SCR + 1] = bytes.fromhex("020001000000040002000000030012000000000000000000")
+        vol2_entities[ASPERTIA_HOUSE_ENT] = _make_entity([0, 1], trailer=vol2_scripts[ASPERTIA_HOUSE_SCR + 1])
         bw1_scripts[BW1_ACCUMULA_SCR], bw1_scripts[BW1_ACCUMULA_INIT_SCR], bw1_texts[BW1_ACCUMULA_TXT] = (
             _make_synthetic_accumula()
         )
@@ -1609,21 +1590,26 @@ class TestFullApplyVol3StoryScripts(unittest.TestCase):
             vol2_scripts[scr_id] = _make_script(base + max_entry * 16 + 16, entries, patches)
 
         summary = apply_vol3_story_scripts(vol2_scripts, vol2_texts, vol2_entities, bw1_scripts, bw1_texts)
-        room = bw1_scripts[BW1_BEDROOM_SCR]
-        trigger, value, entry = struct.unpack_from("<3H", bw1_scripts[BW1_BEDROOM_INIT], 14)
-        self.assertEqual((trigger, value), (BW1_CELEBI_PENDING, 1))
-        pc = entry_offset(room, entry - 1)
-        pending = {trigger: value, VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING}
-        for full_party in (False, True):
-            gift = _run_mini_vm(room, pc, works=pending, full_party=full_party)
-            self.assertEqual(gift["works"][trigger], 0)
-            self.assertEqual(gift["added_pokemon"], [(251, 0, 70)])
-            self.assertEqual(gift["shown_msgs"], [2 if full_party else 1])
-            again = _run_mini_vm(room, pc, works=pending, flags=gift["flags"])
-            self.assertEqual(again["added_pokemon"], [])
-        deferred = _run_mini_vm(room, pc, works=pending, full_party=True, full_pc=True)
-        self.assertEqual(deferred["added_pokemon"], [])
-        self.assertFalse(deferred["flags"].get(0x3EB1))
+        room = bw1_scripts[NUVEMA_HOME_SCR]
+        entry = len(script_entries(room))
+        self.assertEqual(struct.unpack_from("<HI3H", bw1_scripts[NUVEMA_HOME_INIT]), (1, 14, 2, entry - 1, 0))
+        visit = _run_mini_vm(room, entry_offset(room, entry - 2), works={0x4085: 99}, flags={0x02E0: 1})
+        self.assertEqual((visit["works"][0x4085], visit["flags"][0x02E0]), (2, 0))
+        self.assertEqual(struct.unpack_from("<3H", bw1_scripts[NUVEMA_HOME_INIT], 20),
+                         (EPILOGUE_PENDING, 2, entry))
+        bedroom = bw1_scripts[BEDROOM_SCR]
+        gift_entry = len(script_entries(bedroom))
+        self.assertEqual(struct.unpack_from("<3H", bw1_scripts[BEDROOM_INIT], 8), (EPILOGUE_PENDING, 3, gift_entry))
+        result = _run_mini_vm(bedroom, entry_offset(bedroom, gift_entry - 1),
+                              works={VOL3_WORK_CAMPAIGN_STAGE: STAGE_TRUE_ENDING})
+        self.assertEqual(result["added_pokemon"], [(251, 0, 5)])
+        self.assertEqual(result["flags"][0x3EB1], 1)
+        self.assertEqual(result["works"][EPILOGUE_PENDING], 0)
+        self.assertEqual(struct.unpack_from("<3H", room, entry_offset(room, entry - 1)),
+                         (OP_WORK_SET_CONST, EPILOGUE_PENDING, 0))
+        aspertia = vol2_scripts[ASPERTIA_HOUSE_SCR]
+        self.assertIn(struct.pack("<4H", ASPERTIA_EPILOGUE_PENDING, 4, len(script_entries(aspertia)), 0),
+                      vol2_scripts[ASPERTIA_HOUSE_SCR + 1])
         self.assertEqual(summary["foreshadowing"]["beats_patched"], 5)
         self.assertEqual(summary["johto_cleanup"]["zones_patched"], len(JOHTO_CLEANUP_SPECS))
         self.assertGreater(summary["johto_cleanup"]["total_removed_npcs"], 80)

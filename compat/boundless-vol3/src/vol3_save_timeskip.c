@@ -272,7 +272,8 @@ bool vol3_save_write_to_flash(Vol3FlashWriteFn write, const uint8_t binding[32])
 {
     if (!write || !sFlashRead || !binding || !sVol3SaveReady || sVol3Save.generation == UINT64_MAX)
         return false;
-    if (sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED) {
+    if (sVol3Save.campaign_stage < VOL3_STAGE_RETURN1_CLEARED &&
+        sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED) {
         uint16_t w = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
         if (w >= VOL3_IDEOLOGY_TRUTH && w <= VOL3_IDEOLOGY_NEGATED) {
             sVol3Save.bw1_ideology_choice = (uint8_t)w;
@@ -516,7 +517,8 @@ uint8_t vol3_save_get_ideology_choice(void)
     if (!sVol3SaveReady) {
         return VOL3_IDEOLOGY_UNSET;
     }
-    if (sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED) {
+    if (sVol3Save.campaign_stage < VOL3_STAGE_RETURN1_CLEARED &&
+        sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED) {
         uint16_t w = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
         if (w >= VOL3_IDEOLOGY_TRUTH && w <= VOL3_IDEOLOGY_NEGATED &&
             sVol3Save.bw1_ideology_choice != (uint8_t)w) {
@@ -532,12 +534,12 @@ void vol3_save_set_ideology_choice(uint8_t choice)
     if (!sVol3SaveReady) {
         vol3_save_reset_all();
     }
-    if (choice > VOL3_IDEOLOGY_NEGATED) {
+    if (choice > VOL3_IDEOLOGY_NEGATED || vol3_save_is_true_ending()) {
         return;
     }
     sVol3Save.bw1_ideology_choice = choice;
-    /* Preserve Act I's original Truth/Ideals pick in bw1_works[0x1F0] when True Ending negates ideology. */
-    if (choice != VOL3_IDEOLOGY_NEGATED) {
+    /* From Return #2 onward the header holds the new answer. The plaza work always holds Act I. */
+    if (sVol3Save.campaign_stage < VOL3_STAGE_RETURN1_CLEARED && choice != VOL3_IDEOLOGY_NEGATED) {
         sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u] = (uint16_t)choice;
     }
     vol3_compute_sha256(&sVol3Save, sVol3Save.sha256);
@@ -548,6 +550,7 @@ void vol3_sync_bw1_ideology_from_work(uint16_t val)
     if (!sVol3SaveReady) {
         vol3_save_reset_all();
     }
+    if (sVol3Save.campaign_stage >= VOL3_STAGE_RETURN1_CLEARED) return;
     sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u] = val;
     if (sVol3Save.bw1_ideology_choice != VOL3_IDEOLOGY_NEGATED &&
         val >= VOL3_IDEOLOGY_TRUTH && val <= VOL3_IDEOLOGY_NEGATED) {
@@ -686,13 +689,6 @@ void vol3_save_set_story_action_result(uint16_t result)
     sVol3VirtualWorkActionResult = result;
 }
 
-void vol3_save_request_vault_claim(void)
-{
-    if (sVol3SaveReady && sVol3Save.campaign_stage >= VOL3_STAGE_TRUE_ENDING) {
-        sReunion = true;
-    }
-}
-
 bool vol3_can_cross_era_to_zone(uint16_t zone)
 {
     bool target_bw1 = VOL3_IS_BW1_ZONE(zone);
@@ -725,6 +721,7 @@ uint16_t vol3_story_work_id_from_ptr(const uint16_t *ptr)
     if (ptr == &sVol3VirtualWorkPlayingHilbert) {
         return VOL3_WORK_PLAYING_HILBERT;
     }
+    if (ptr == &sVol3VirtualWorkBw1Ideology) return VOL3_WORK_BW1_IDEOLOGY;
     if (ptr == &sVol3VirtualWorkAct3Chapter) {
         return VOL3_WORK_ACT3_CHAPTER;
     }
@@ -1164,13 +1161,27 @@ bool vol3_save_is_bw2_intro_pending(void)
     return sVol3Save.bw2_intro_pending != 0u;
 }
 
+uint8_t vol3_ending_for_answer(uint8_t answer)
+{
+    if (answer == VOL3_IDEOLOGY_NEGATED) return VOL3_ENDING_BOTH;
+    uint16_t first = sVol3Save.bw1_works[VOL3_BW1_WORK_IDEOLOGY - 0x4000u];
+    if ((first != VOL3_IDEOLOGY_TRUTH && first != VOL3_IDEOLOGY_IDEALS) ||
+        (answer != VOL3_IDEOLOGY_TRUTH && answer != VOL3_IDEOLOGY_IDEALS)) return VOL3_ENDING_NONE;
+    return first == answer ? VOL3_ENDING_HILBERT : VOL3_ENDING_ROSA;
+}
+
+uint8_t vol3_ending(void)
+{
+    return vol3_save_is_true_ending() ? vol3_ending_for_answer(sVol3Save.bw1_ideology_choice) : VOL3_ENDING_NONE;
+}
+
 bool vol3_reunited(void)
 {
     if (!sVol3SaveReady || sVol3Save.bw2_intro_pending != 0u) {
         return false;
     }
     if (sVol3Save.campaign_stage >= VOL3_STAGE_TRUE_ENDING) {
-        return true;
+        return vol3_ending() == VOL3_ENDING_BOTH || vol3_ending() == VOL3_ENDING_NONE;
     }
     if (sVol3Save.campaign_stage == VOL3_STAGE_ACT1) {
         return sReunion ||
@@ -1200,7 +1211,8 @@ bool vol3_partner_unlocked(void)
     }
     /* Unlocked in the present era once Hilbert joins in the Power Plant (stage >= 4).
      * During constrained BW1 Return #2 (stage < TRUE_ENDING in BW1 era), control stays locked to Hilbert. */
-    return sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND && !vol3_is_bw1_era();
+    return sVol3Save.campaign_stage >= VOL3_STAGE_ACT3_HILBERT_FOUND &&
+           sVol3Save.campaign_stage < VOL3_STAGE_TRUE_ENDING && !vol3_is_bw1_era();
 }
 
 bool vol3_can_switch_trainer_in_zone(uint16_t zone_id)
@@ -1403,7 +1415,7 @@ void vol3_static_on_species_captured(uint16_t species_id, uint8_t form, bool is_
 }
 
 /* Vol. III curated overworld static suppression: retires the original quest actors,
- * keeps Celebi strictly at Ilex Forest Shrine, and clears Gen 6-9/Paradox/Ultra Beast/Tapu clutter
+ * suppresses the duplicate Celebi encounter, and clears Gen 6-9/Paradox/Ultra Beast/Tapu clutter
  * without modifying Vol. II data. */
 static const uint16_t kVol3SuppressedBw2Flags[] = {
     /* Retired Vol. II encounters and duplicate Galarian birds */

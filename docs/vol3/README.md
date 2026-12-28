@@ -10,9 +10,24 @@ Vol. III joins Pokémon Black, Vol. II and Johto in one 24-badge campaign. It ru
 | II | Rosa | Vol. II's Unova story, two years later, starting in Aspertia City |
 | III | Rosa, then both | Johto and Kanto, two returns to the past, then Red in the postgame |
 
-A new game asks who goes first. Start with Hilbert to play in story order. Start with Rosa and Act I follows as Hilbert's memories after the Giant Chasm fracture (before Iris, who moves to postgame). Each act begins with its own starter, party and bag. Hilbert joins Rosa for good in Kanto's Power Plant: from then on SELECT switches between them, they share one party, Bag and wallet, and his Act I and Johto Pokémon are in the PC. Rosa's Act II team follows after Giant Chasm. Each act ends with the credits and THE END, then Continue starts the next one.
+A new game asks who goes first. Start with Hilbert to play in story order. Start with Rosa and Act I follows as Hilbert's memories after the Giant Chasm fracture (before Iris, who moves to postgame). Each act begins with its own starter, party and bag. Hilbert joins Rosa in Kanto's Power Plant: from then on SELECT switches between them, they share one party, Bag and wallet, and his Act I and Johto Pokémon are in the PC. Rosa's Act II team follows after Giant Chasm. Each act ends with the credits and THE END, then Continue starts the next one.
 
-Choose Continue after the true ending. Celebi joins you at level 70 in your bedroom in Nuvema Town. If your party is full, check your PC. If both are full or you finished the story before this gift was added, make room and visit the Ilex Forest shrine.
+### The last answer in Accumula
+
+After Giant Chasm, the farewell at Ilex starts automatically. Hilbert returns to Accumula. His answer to N ends the game immediately. Choose **Continue** after the credits to see who came home.
+
+<details>
+<summary>Ending spoilers</summary>
+
+| Answer to N | Who comes home | Pokémon you keep |
+| --- | --- | --- |
+| Repeat your Act I answer | Hilbert in Nuvema | Hilbert’s Pokémon only |
+| Give the opposite answer | Rosa in Aspertia | Rosa’s Pokémon only |
+| Press B at each of N’s three prompts | Hilbert upstairs in Nuvema, both Trainers available | Only a level 5 Celebi |
+
+The first two endings lock you to that Trainer’s era. You cannot get Celebi or switch Trainers. Refusing three times brings Celebi to Hilbert’s bedroom. You lose every Pokémon, including those in storage, but keep the Pokédex, both Trainers, time travel and the full postgame.
+
+</details>
 
 After the true ending, check the [postgame encounter list](../../data/vol3/placements.json). At a shared Poké Ball, catch the first Pokémon and interact again for the next one. You can retry after fleeing or knocking it out. The Sinnoh section lists planned encounters that are unavailable in this release, including Palkia.
 

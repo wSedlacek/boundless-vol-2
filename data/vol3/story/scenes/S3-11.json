@@ -1,13 +1,13 @@
 {
   "scene_id": "S3-11",
-  "title": "Accumula Plaza Return #2: Refusing the Split & True Ending",
+  "title": "Accumula Plaza Return #2: The Last Answer",
   "act": "act3",
   "era": "bw1",
   "zone_id": 397,
   "scene_mode": "new",
-  "summary": "BW1 Accumula Plaza (z=1677), framed identically to S1-02 with Hilbert, N, and Cheren in their exact positions. Hilbert lands mid-dialogue at N's Truth-or-Ideals question with a new 3rd option refusing the split. Choosing Truth or Ideals displays '...But nothing changed.' and erases the save; choosing the 3rd option leaves N quietly reflective before he walks off screen, fading to black, saving, and playing the credits and THE END, and returning to the title screen so Continue loads Hilbert in his Nuvema Town bedroom with all cleared flags intact and every box/team unlocked for postgame.",
+  "summary": "N offers Truth and Ideals. He asks again after each of the first two refusals. An answer or a third refusal cuts to credits.",
   "director_plan": {
-    "backdrop_summary": "BW1 Accumula Plaza (z=1677) framed identically to S1-02 with Hilbert, N, and Cheren; 3rd option refuses the split, fades to black, saves, plays the credits and THE END, and Continue loads Hilbert's Nuvema Town bedroom.",
+    "backdrop_summary": "Match the first meeting. Hold on N until the answer, then cut to black.",
     "actors": {
       "hilbert": {
         "x": 786,
@@ -45,25 +45,24 @@
       "kind": "choice",
       "option_keys": [
         "ACCUMULA_RETURN2_OPT_TRUTH",
-        "ACCUMULA_RETURN2_OPT_IDEALS",
-        "ACCUMULA_RETURN2_OPT_NEGATE"
+        "ACCUMULA_RETURN2_OPT_IDEALS"
       ],
       "options": [
         "Truth",
-        "Ideals",
-        "Neither"
+        "Ideals"
       ]
     },
     {
-      "kind": "narration",
-      "key": "ACCUMULA_RETURN2_LOOP_WARN_TEXT",
-      "text": "...But nothing changed."
+      "kind": "dialogue",
+      "key": "ACCUMULA_RETURN2_REASK",
+      "speaker": "n",
+      "text": "...Did I say it wrong?\nWhich do you believe in?"
     },
     {
       "kind": "dialogue",
-      "key": "ACCUMULA_RETURN2_N_REALIZE_TEXT",
+      "key": "ACCUMULA_RETURN2_CONFUSED",
       "speaker": "n",
-      "text": "...Neither? Wait.\nYou aren't picking either one?[PAGE]I never even considered that...\nCan a world hold both without[SCROLL]tearing itself apart?[PAGE]...I don't have an answer for\nthat. Not yet.[PAGE]I need to think.\n...Until we meet again."
+      "text": "...I don't understand.\nWhy won't you answer me?"
     },
     {
       "kind": "narration",
@@ -73,8 +72,8 @@
   ],
   "stays": [
     {
-      "line": "ACCUMULA_RETURN2_ARRIVAL_TEXT",
-      "why": "The last battle; the ending plays from here."
+      "line": "ACCUMULA_RETURN2_CHALLENGE_TEXT",
+      "why": "Cut to black as soon as the player answers. N remains in the plaza through the cut."
     }
   ]
 }

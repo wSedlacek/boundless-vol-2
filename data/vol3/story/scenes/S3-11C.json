@@ -1,0 +1,44 @@
+{
+  "scene_id": "S3-11C",
+  "title": "Aspertia City: The Scratch",
+  "act": "act3",
+  "era": "bw2",
+  "zone_id": 428,
+  "scene_mode": "new",
+  "summary": "On Continue after the opposite answer, Rosa hears about Hugh outside. The scratch remains on the Pokédex, but there is only one name.",
+  "director_plan": {
+    "backdrop_summary": "Return to the same place Rosa stood on waking at the beginning of Act III.",
+    "actors": {
+      "rosa": {
+        "x": 4,
+        "z": 6,
+        "dir": "UP"
+      },
+      "mom": {
+        "uid": 0,
+        "x": 4,
+        "z": 5,
+        "dir": "DOWN"
+      }
+    }
+  },
+  "beats": [
+    {
+      "kind": "dialogue",
+      "key": "HOME_MORNING",
+      "speaker": "mom",
+      "text": "Mom: [ROSA]! Breakfast is ready![PAGE]Hugh's waiting outside. He says\nyou'll know where to find him."
+    },
+    {
+      "kind": "narration",
+      "key": "HOME_ROSA_DEX",
+      "text": "Your Pokédex is on the desk.[PAGE]Your thumb finds the scratch\nbefore you even turn it on.[PAGE][ROSA].[PAGE]You wait for the other name."
+    }
+  ],
+  "stays": [
+    {
+      "line": "HOME_MORNING",
+      "why": "Rosa's mother is at home."
+    }
+  ]
+}

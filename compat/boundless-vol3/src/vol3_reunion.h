@@ -76,6 +76,8 @@ bool vol3_surplus_bag_load(void *bag, uint32_t size);
 #define VOL3_FLAG_JOIN_UNREADABLE 1u
 
 #if !defined(BB2_HOST_TEST)
+void vol3_tag_collection(BoxPkm *mon, uint8_t owner);
+bool vol3_finish_collection(GameData *gd, uint8_t ending);
 bool vol3_reunion_begin_escape(GameData *gameData);
 /* False, with nothing changed, when the joined boxes would not hold everyone, or when save.sav could not be
  * read or written (`unreadable`). */

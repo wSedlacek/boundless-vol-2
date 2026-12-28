@@ -170,7 +170,7 @@ describe('Vol. 3 Trilogy guide lookup', () => {
     expect(VOL3_ACT3_STATIC_LEVELS).toEqual({ '185-0': 34, '131-0': 44, '101-0': 48, '130-0': 52 });
     const src = readFileSync(resolve(import.meta.dirname, '../src/lib/legendary-encounters.ts'), 'utf8');
     expect(postgameSites.has(251)).toBe(false);
-    expect(endingGift).toEqual({ id: 251, level: 70 });
+    expect(endingGift).toEqual({ id: 251, level: 5 });
     expect(isVol3SuppressedDexId(251)).toBe(true);
     expect(src).toContain('Post Game · Two Years Earlier');
     expect(src).toContain('Post Game · Johto');

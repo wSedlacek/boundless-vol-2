@@ -5,7 +5,7 @@
   "era": "bw2",
   "zone_id": 1120,
   "scene_mode": "new",
-  "summary": "Back at Ilex Shrine (z=1120) after Giant Chasm. Colress finds an older reading under the first and has no idea what it is. N recognizes the day he met Hilbert in Accumula Town. The trip is one-way for Hilbert, and N asks him not to choose this time.",
+  "summary": "Rosa's team returns. A tremor repeats, time slips across three regions and Colress traces two histories to Accumula. Hilbert, Rosa and N say goodbye.",
   "director_plan": {
     "backdrop_summary": "Ilex Forest Shrine clearing after Return #1 Giant Chasm victory fails to heal the fracture (BW2 zone 1120).",
     "actors": {
@@ -31,75 +31,123 @@
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_PUZZLED_TEXT",
       "speaker": "n",
-      "text": "N: Your Pokémon are home, [ROSA]!\nThey're all talking at once![PAGE]But Celebi won't settle. It keeps\nlooking at [HILBERT]."
+      "text": "N: You did it, [ROSA]."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_PUZZLED_HILBERT_TEXT",
       "speaker": "n",
-      "text": "N: [ROSA]'s Pokémon are home!\nThey're all talking at once![PAGE]But Celebi won't settle. It keeps\nlooking at you, [HILBERT]."
+      "text": "N: You did it, [ROSA]."
+    },
+    {
+      "kind": "narration",
+      "key": "SHRINE_THAW",
+      "text": "A single snowflake clings to\n[ROSA]'s sleeve.[PAGE]At last, it melts."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_PROMPT_TEXT",
       "speaker": "colress",
-      "text": "Colress: There's a second reading\nunderneath the first! It isn't an[SCROLL]echo, either. It's older.[PAGE]It's dated two years ago, and\nthere is no machine in it[SCROLL]anywhere. It looks like two people[SCROLL]having an argument.[PAGE]I should warn you that whoever\ngoes back to it won't be pulled[SCROLL]home afterward. There is nothing[SCROLL]at this end to do the pulling."
-    },
-    {
-      "kind": "dialogue",
-      "key": "ILEX_SHRINE_RETURN2_PARADOX_TEXT",
-      "speaker": "colress",
-      "text": "Colress: And it would explain\nthese records! Half of Unova says[SCROLL][HILBERT] rode one dragon, and the[SCROLL]other half says he rode the other."
-    },
-    {
-      "kind": "dialogue",
-      "key": "ILEX_SHRINE_RETURN2_N_FAREWELL_TEXT",
-      "speaker": "n",
-      "text": "N: ...Two years ago. That's the\nday we met, [HILBERT].[PAGE]I heard your Pokémon talking about\nyou in Accumula, and it frightened[SCROLL]me. I kept asking you to choose,[SCROLL]because I needed one of us to be[SCROLL]wrong.[PAGE]I'll ask you again when you get\nthere. I won't know any better.[SCROLL]Please don't choose.[PAGE]Thank you for finding him,\n[ROSA]. Thank you for finding[SCROLL]both of us."
-    },
-    {
-      "kind": "dialogue",
-      "key": "ILEX_SHRINE_RETURN2_COLRESS_ASK_TEXT",
-      "speaker": "colress",
-      "text": "Colress: Oh! I've had this\nanalyzer running the whole time.[PAGE]N, would you tell me what Celebi\nsounds like? I'd rather hear it[SCROLL]from you."
-    },
-    {
-      "kind": "dialogue",
-      "key": "ILEX_SHRINE_RETURN2_N_ANSWER_TEXT",
-      "speaker": "n",
-      "text": "N: Right now? It's humming. It\nstarted when you asked."
-    },
-    {
-      "kind": "narration",
-      "key": "ILEX_SHRINE_RETURN2_CONFIRM_TEXT",
-      "text": "Send [HILBERT] back to Accumula?"
-    },
-    {
-      "kind": "narration",
-      "key": "ILEX_SHRINE_RETURN2_DEPART_TEXT",
-      "text": "Emerald light wraps the clearing\nin a hush.[PAGE]Celebi chimes once and carries\n[HILBERT] two years back in time!"
+      "text": "Colress: The time is 3:17.\nThe epicenter is Giant Chasm."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_PROMPT_HILBERT_TEXT",
       "speaker": "colress",
-      "text": "Colress: There's a second reading\nunderneath the first! It isn't an[SCROLL]echo, either. It's older.[PAGE]It's dated two years ago, and\nthere is no machine in it[SCROLL]anywhere. It looks like two people[SCROLL]having an argument.[PAGE]I should warn you that whoever\ngoes back to it won't be pulled[SCROLL]home afterward. There is nothing[SCROLL]at this end to do the pulling."
+      "text": "Colress: The time is 3:17.\nThe epicenter is Giant Chasm."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_PARADOX_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Look! Two recordings of\nthe castle. Two different dragons.[PAGE]They're playing over each other!"
+    },
+    {
+      "kind": "narration",
+      "key": "SHRINE_REWIND",
+      "text": "The drop of water runs back up\n[ROSA]'s sleeve.[PAGE]Six little points of ice unfold."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_N_FAREWELL_TEXT",
+      "speaker": "n",
+      "text": "N: Colress, you just did that.[PAGE]You stepped forward, looked at\nyour watch and said exactly[SCROLL]the same thing."
     },
     {
       "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_N_FAREWELL_HILBERT_TEXT",
       "speaker": "n",
-      "text": "N: ...Two years ago. That's the\nday we met, [HILBERT].[PAGE]I heard your Pokémon talking about\nyou in Accumula, and it frightened[SCROLL]me. I kept asking you to choose,[SCROLL]because I needed one of us to be[SCROLL]wrong.[PAGE]I'll ask you again when you get\nthere. I won't know any better.[SCROLL]Please don't choose.[PAGE]You walked all over Johto looking\nfor me. I haven't thanked you for[SCROLL]that yet."
+      "text": "N: Colress, you just did that.[PAGE]You stepped forward, looked at\nyour watch and said exactly[SCROLL]the same thing."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_COLRESS_ASK_TEXT",
+      "speaker": "colress",
+      "text": "Colress: Distress calls from\nGoldenrod, Castelia, Saffron...[PAGE]The whole world is shaking![PAGE]Wait. This one's from me.[PAGE]It's dated tomorrow. I'm telling\nus to get out of the forest."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_N_ANSWER_TEXT",
+      "speaker": "n",
+      "text": "N: We stopped my father.\nWe got your Pokémon back.[PAGE]Why is it still happening?"
     },
     {
       "kind": "narration",
-      "key": "ILEX_SHRINE_RETURN2_CONFIRM_HILBERT_TEXT",
-      "text": "Step back to Accumula Town now?"
+      "key": "ILEX_SHRINE_RETURN2_SLEEVE_TEXT",
+      "text": "[ROSA] reaches for\n[HILBERT]'s hand.[PAGE]Her fingers pass through his.[PAGE]She tries again.[PAGE]This time he catches her hand."
+    },
+    {
+      "kind": "dialogue",
+      "speaker": "colress",
+      "key": "SHRINE_SPLIT",
+      "text": "Colress: Look at these readings.\nTwo histories of Unova, right on[SCROLL]top of each other.[PAGE]That machine pulled them together.\nBut the split was already there![PAGE]We shut the machine down.\nNow they're tearing apart."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_URGENT_TEXT",
+      "text": "Colress: There! Accumula Town,\ntwo years ago. The day you met.[PAGE]That's the last moment both\nhistories agree on.[PAGE]Celebi can get you there,\n[HILBERT]. You were there.[PAGE]What happens after that...\nI don't know.",
+      "speaker": "colress"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_URGENT_HILBERT_TEXT",
+      "text": "Colress: There! Accumula Town,\ntwo years ago. The day you met.[PAGE]That's the last moment both\nhistories agree on.[PAGE]Celebi can get you there,\n[HILBERT]. You were there.[PAGE]What happens after that...\nI don't know.",
+      "speaker": "colress"
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_LAST_TEXT",
+      "speaker": "n",
+      "text": "N: I spent two years wondering\nwhat I would say if I ever saw[SCROLL]you again.[PAGE]And now you're going to meet me\nfor the first time."
+    },
+    {
+      "kind": "dialogue",
+      "speaker": "n",
+      "key": "SHRINE_REMEMBER",
+      "text": "N: I don't think I was very kind\nto you that day."
+    },
+    {
+      "kind": "dialogue",
+      "speaker": "n",
+      "key": "SHRINE_THANKS",
+      "text": "N: ...Thank you for being\npatient with me."
     },
     {
       "kind": "narration",
+      "key": "SHRINE_LET_GO",
+      "text": "[ROSA] turns [HILBERT]'s hand\npalm up.[PAGE]She puts the scratched Pokédex\nin it and closes his fingers[SCROLL]around it."
+    },
+    {
+      "kind": "dialogue",
+      "key": "ILEX_SHRINE_RETURN2_DEPART_TEXT",
+      "text": "N: [HILBERT]![PAGE]I'm glad we met.",
+      "speaker": "n"
+    },
+    {
+      "kind": "dialogue",
       "key": "ILEX_SHRINE_RETURN2_DEPART_HILBERT_TEXT",
-      "text": "Emerald light washes over the\nweathered shrine.[PAGE]Celebi chimes once and carries you\ntwo years back to Accumula Town!"
+      "text": "N: [HILBERT]![PAGE]I'm glad we met.",
+      "speaker": "n"
     }
   ]
 }

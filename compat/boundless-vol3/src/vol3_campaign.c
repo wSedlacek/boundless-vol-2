@@ -654,7 +654,7 @@ void vol3_campaign_reset_other_daily(EventWork *live)
 }
 
 static bool sRedSavePending;
-static bool sBadEndingErasePending;
+static bool sEndingSpawnPending;
 static bool sReturnToTitle;
 static u16 sSaveFailedZone; /* 0 unless the last ending save failed there */
 static u8 sFinalSaveRetries;
@@ -692,7 +692,8 @@ static GameEventReturnCode final_save(GameEvent *event, u32 *state, void *data)
     }
     if (*state == 1) {
         GFL_SoundBGMStopImmediate();
-        if (vol3_save_get_campaign_stage() == VOL3_STAGE_TRUE_ENDING && !sTrueEndingSpawnPrepared) {
+        if (sEndingSpawnPending) {
+            sEndingSpawnPending = false;
             vol3_prepare_true_ending_continue_spawn(gsys, gameData);
             sTrueEndingSpawnPrepared = true;
         }
@@ -828,52 +829,6 @@ static GameEventReturnCode gag_ending(GameEvent *event, u32 *state, void *data)
     }
     ++*state;
     return GAMEEVENT_CONTINUE;
-}
-
-static GameEventReturnCode bad_ending_erase(GameEvent *event, u32 *state, void *data)
-{
-    GameSystem *gsys = GameEvent_GetGameSystem(event);
-    GameData *gameData = GSYS_GetGameData(gsys);
-    (void)data;
-    if (*state == 0) {
-        /* Fade cleanly to black once with zero flash back. */
-        GFL_SoundBGMFadeOut(30);
-        GameEvent_ChainNext(event, CallFieldMapEntranceOutTransitionDefault(
-            gsys, GSYS_GetField(gsys), FIELD_TRANSITION_FADE_BLACK, 0));
-        *state = 1;
-        return GAMEEVENT_CONTINUE;
-    }
-    if (*state == 1) {
-        GFL_SoundBGMStopImmediate();
-        SaveControl *save = (gameData != NULL) ? GameData_GetSaveControl(gameData) : NULL;
-        if (save != NULL) {
-            SaveControl_Erase(save);
-            /* SaveControl_Erase only clears SaveData->dataExists; reset SaveControl's
-             * cached flags too since we return to Title Screen without OS_ResetSystem. */
-            save->dataExists = FALSE;
-            save->newGame = TRUE;
-            save->loadNotClean = TRUE;
-            save->wasIntroSave = FALSE;
-            save->errors = 0;
-        }
-        vol3_save_reset_all();
-        sRedSavePending = false;
-        sSaveFailedZone = 0u;
-        sFinalSaveRetries = 0u;
-        sTrueEndingSpawnPrepared = false;
-        vol3_close_time_map();
-        NitroPort_Log("[vol3] Return #2 bad ending: entire 2 MiB save erased -> returning to Title Screen\n");
-        sReturnToTitle = true;
-        GameEvent_ChainNext(event, EventFieldCloseKeepSound_Create(gsys, GSYS_GetField(gsys)));
-        *state = 2;
-        return GAMEEVENT_CONTINUE;
-    }
-    if (*state == 2) {
-        GameEvent_ChainNext(event, vol3_campaign_create_credits_event(gsys));
-        *state = 3;
-        return GAMEEVENT_CONTINUE;
-    }
-    return GAMEEVENT_DONE;
 }
 
 /* Act III battles in reused trainer slots. Without this they keep Team Flare's battle song. */
@@ -1052,29 +1007,17 @@ void vol3_campaign_request_gag_ending(void)
 
 void vol3_campaign_request_final_save(void)
 {
+    sEndingSpawnPending = true;
     sSaveFailedZone = 0;
     sFinalSaveRetries = 0u;
     sTrueEndingSpawnPrepared = false;
     sRedSavePending = true;
 }
 
-void vol3_campaign_request_bad_ending_erase(void)
-{
-    sBadEndingErasePending = true;
-}
-
 void vol3_campaign_check_final_save(GameSystem *gsys, GameData *gameData)
 {
     if (gameData != NULL && !GSYS_CheckNowEvent(gsys)) {
         vol3_act3_sync_hms(gameData, true);
-    }
-    if (sBadEndingErasePending && gameData && !GSYS_CheckNowEvent(gsys)) {
-        GameEvent *ev = GameEvent_Create(gsys, NULL, bad_ending_erase, 0);
-        if (ev) {
-            sBadEndingErasePending = false;
-            GSYS_SetNowEvent(gsys, ev);
-        }
-        return;
     }
     if (sGagEndingPending && gameData && !GSYS_CheckNowEvent(gsys)) {
         GameEvent *ev = GameEvent_Create(gsys, NULL, gag_ending, 0);

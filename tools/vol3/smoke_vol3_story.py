@@ -593,7 +593,7 @@ def build_beats() -> dict[str, dict]:
             "timeout": 180,
         },
         "beat3b_ilex_return2": {
-            "description": "Ilex Shrine (z=1120, stage=5): Spaced Hilbert/Colress choreography -> BW1 Accumula warp",
+            "description": "Ilex Shrine after Giant Chasm: automatic farewell and return to Accumula",
             "save_cfg": {
                 "zone_id": 1120,
                 "tile_x": 48.5,
@@ -605,8 +605,7 @@ def build_beats() -> dict[str, dict]:
             "steps": (
                 BOOT_STEPS
                 + [{"shot": "01_ilex_shrine_r2"}]
-                + [{"tap": "UP", "frames": 3, "gap": 12}]
-                + _mash("r2", 50, 3, gap=60)
+                + _mash("r2", 76, 4, gap=64, fast=True)
                 + [{"wait": 240, "zl": True}]
                 + [{"shot": "08_accumula_arrived"}]
                 + [{"shot_done": True}]
@@ -615,45 +614,23 @@ def build_beats() -> dict[str, dict]:
             "timeout": 200,
         },
         "beat4_accumula_direct": {
-            "description": "BW1 Accumula (z=1677, stage=5): N walk-up (2-tile gap) + sync head-shake -> True Ending",
+            "description": "One answer in Accumula cuts straight to the credits",
             "save_cfg": {
                 "zone_id": 1677,
-                "tile_x": 796.5,
-                "tile_z": 659.5,
+                "tile_x": 786.5,
+                "tile_z": 658.5,
                 "campaign_stage": STAGE_RETURN1_CLEARED,
                 "active_era": VOL3_ERA_BW1,
+                "chapter": 9,
+                "playing_hilbert": True,
+                "flags": {0x208: 1, 0x209: 1, 0x20A: 1, 0x20B: 1, 0x20C: 0, 0x20D: 1, 0x210: 0, 0x27D: 1},
             },
             "steps": (
                 BOOT_STEPS
-                # scr=12 auto-fires on scene load (stage==5), spawning N south & Hilbert 2 tiles right
-                + [{"wait": 45}]
-                + [{"shot": "01_r2_arrival_1"}]
-                + _tap_and_shot("02_r2_arrival_2", "A", wait=50)
-                # Dismiss arrival -> N walks up 2 tiles to (796,661) + "!" (~105f) -> N white balloon!
-                + [{"tap": "A", "frames": 6, "gap": 55}]
-                + [{"shot": "03_r2_n_walkup_exmark"}]
-                + [{"wait": 80}]
-                + [{"shot": "04_r2_n_challenge_p1"}]
-                + _tap_and_shot("05_r2_n_challenge_p2", "A", wait=50)
-                + _tap_and_shot("06_r2_n_challenge_p3", "A", wait=50)
-                + [{"wait": 60}, {"shot": "07_r2_choice_menu"}]
-                # Select Option 3 ("Refuse the split"): DOWN, DOWN, shot, A
-                + [{"tap": "DOWN", "frames": 6, "gap": 18, "repeat": 2}]
-                + [{"shot": "08_r2_cursor_opt3"}]
-                # Hilbert steps beside Rosa + sync head-shake + N "!" (~115f) -> refusal narration
-                + _tap_and_shot("09_r2_refusal_p1", "A", wait=130)
-                + _tap_and_shot("10_r2_refusal_p2", "A", wait=50)
-                # N "..." (~85f) -> N white balloon realization
-                + _tap_and_shot("11_r2_n_realize", "A", wait=120)
-                + _tap_and_shot("12_r2_n_realize_2", "A", wait=55)
-                + _tap_and_shot("13_r2_n_realize_3", "A", wait=55)
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 2}]
-                + [{"shot": "14_r2_negated_p1"}]
-                + _tap_and_shot("15_r2_negated_p2", "A", wait=55)
-                + [{"tap": "A", "frames": 6, "gap": 45, "repeat": 6}]
-                # Dismiss final page -> N walks away (~75f) + Story Action 5 True Ending -> save + Title!
-                + [{"wait": 160}]
-                + [{"shot": "16_true_ending_done"}]
+                + _mash("question", 2, 2, gap=64)
+                + _tap_and_shot("reask", "B", wait=115)
+                + _tap_and_shot("confused", "B", wait=115)
+                + _tap_and_shot("refused", "B", wait=120)
                 # The credits (START skips them), THE END, and the title screen
                 + [{"wait": 600}, {"shot": "17_credits"}, {"tap": "START", "frames": 6, "gap": 300}]
                 + [{"shot": "18_the_end"}, {"tap": "A", "frames": 6, "gap": 400}, {"shot": "19_title"}]

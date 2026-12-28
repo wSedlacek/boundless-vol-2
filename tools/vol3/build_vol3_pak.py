@@ -1131,7 +1131,9 @@ CODE_LANDINGS = (
     (604, 15, 16),    # vol3_fracture.h VOL3_RETURN1_X/Z
     (1120, 48, 88),   # vol3_fracture_check_return1_warp
     (1677, 786, 658),  # VOL3_STORY_ACT_RETURN2_ACCUMULA
-    (1671, 5, 6),     # vol3_prepare_true_ending_continue_spawn
+    (1671, 5, 6),     # Act I opening
+    (1670, 5, 8),     # Continue in Nuvema
+    (428, 4, 6),      # Continue in Aspertia
     (1299, 5, 17),    # vol3_bw1_gyms.c, Nacrene Gym's stairs
     (428, 13, 5),     # VOL3_ASPERTIA_HOUSE_ZONE_ID's own arrival position
     (1269, 3, 5),     # VOL3_ESCAPE_START_X/Z
