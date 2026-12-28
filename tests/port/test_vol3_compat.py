@@ -151,6 +151,7 @@ class TestVol3Compat(unittest.TestCase):
 #include <string.h>
 #include "vol3_save_timeskip.h"
 #include "vol3_bw1_offsets.h"
+#include "vol3_battle_backgrounds.h"
 #include "bb2_sha256.h"
 #include <stddef.h>
 
@@ -172,6 +173,17 @@ static bool mock_flash_write(uint32_t addr, const void *src, uint32_t len) {
 }
 
 int main(int argc, char **argv) {
+    // The Victory Road caverns use different map numbers in each Unova era.
+    assert(vol3_regional_scene(VOL3_BW1_ZONE_BASE + 215, 10, 0) == 80);
+    assert(vol3_regional_scene(215, 10, 0) == 0);
+    assert(vol3_regional_scene(VOL3_BW1_ZONE_BASE + 228, 10, 0) == 0);
+    assert(vol3_regional_scene(228, 10, 0) == 80);
+    assert(vol3_regional_scene(VOL3_KANTO_ZONE_BASE + 42, 5, 0) == 84);
+    assert(vol3_regional_scene(1120, 5, 0) == 84);
+    assert(vol3_regional_scene(1120, 6, 0) == 90);
+    assert(vol3_regional_scene(1120, 4, 0) == 0);
+    assert(vol3_regional_scene(346, 9, 2) == 147);
+    assert(vol3_regional_scene(346, 9, 3) == 0);
     for (unsigned start = 3000; start <= 5000; start += 2000) {
         for (unsigned i = 0; i < VOL3_BW1_TRAINER_COUNT; ++i) {
             assert(vol3_bw1_global_entry(start, start + VOL3_BW1_TRAINER_BASE + i) == i);
