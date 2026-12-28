@@ -39,6 +39,10 @@
       "dst": "include/vol3_safari.h"
     },
     {
+      "src": "src/vol3_battle_backgrounds.h",
+      "dst": "include/vol3_battle_backgrounds.h"
+    },
+    {
       "src": "src/vol3_bw1_offsets.h",
       "dst": "include/vol3_bw1_offsets.h"
     },

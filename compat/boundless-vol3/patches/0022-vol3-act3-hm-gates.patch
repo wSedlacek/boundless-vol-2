@@ -403,7 +403,7 @@ index cbf3929350..630b84e223 100644
                                                EntreeForestCaptureWork *entreeForestCapture) {
      StringBuf *src =
 diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
-index 05cf90cacf..4bd701565f 100644
+index e2401809c7..ecf1a80110 100644
 --- a/src/field/encounter/encounter.c
 +++ b/src/field/encounter/encounter.c
 @@ -3,7 +3,12 @@

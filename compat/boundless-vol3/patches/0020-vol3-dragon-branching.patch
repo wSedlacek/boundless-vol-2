@@ -29,7 +29,7 @@ index 2f58e90a91..c3dc7c38be 100644
      u16 effectId;
      u32 i;
 diff --git a/src/field/encounter/encounter.c b/src/field/encounter/encounter.c
-index c9602ce2c9..05cf90cacf 100644
+index 26d3c0b7af..e2401809c7 100644
 --- a/src/field/encounter/encounter.c
 +++ b/src/field/encounter/encounter.c
 @@ -35,6 +35,7 @@
