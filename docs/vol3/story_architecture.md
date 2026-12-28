@@ -96,7 +96,7 @@ The 2 MiB `save.sav` (`0x000000..0x1FFFFF`) holds dual vaults and live/parked er
 | `1 SIEGE` | Dragon's Den (`S3-07`): N and Hilbert run ahead | Ilex siege (`S3-08A`) |
 | `2 KIDNAPPED` | The end of the siege | Dance Theater (`S3-08B`), Bell Tower roof (`S3-08C`) |
 | `3 HO_OH` | Catching Ho-Oh | New Bark Town (`S3-08D`), Tohjo Falls, the Reception Gate |
-| `4 KANTO` | Reaching the Viridian Gym shelter | The Power Plant blackout |
+| `4 KANTO` | Clearing the Reception Gate | Route 22, the Viridian Gym shelter and the Power Plant blackout |
 | `5 ESCAPE` | The blackout | Hilbert alone in the cells |
 | `6 JOINED` | The two Trainers meeting | Proton, `SELECT` |
 | `7 SAFFRON` | Beating Proton | Silph Co. today |
@@ -113,7 +113,7 @@ The 2 MiB `save.sav` (`0x000000..0x1FFFFF`) holds dual vaults and live/parked er
 
 ### 1.6 Kanto's Leaders After the True Ending (`S3-12`)
 
-At stage 6 Blue stands at the Reception Gate (`z=1206`) and takes the player to Viridian Gym (`z=1268`), where all eight Kanto Leaders battle. The first seven go in any order (cap 67) and Blue goes last (cap 75). Flags `0x3E77..0x3E7E` record each first win, in `LEADER_MATCHES` order (`tools/vol3/kanto.py`), and rematches stay open. There are no Kanto Badges, and nothing later depends on these wins.
+Route 22 opens during chapter 4. At stage 6 the Leaders return to their Gyms, including Blaine in the Seafoam Islands. Only Blue battles in Viridian. The first seven go in any order (cap 67) and Blue goes last (cap 75). Flags `0x3E77..0x3E7E` record each first win, in `KANTO_GYMS` order (`tools/vol3/kanto.py`), and rematches stay open. There are no Kanto Badges, and nothing later depends on these wins.
 
 ---
 
@@ -130,7 +130,7 @@ The authoritative single source of truth for every scene lives in [`data/vol3/st
   - *Johto Search & Rocket Escalation (Mainland-first, Caps `24 -> 59`):* `S3-04` Olivine Harbor (dark lighthouse, road north up Route 39 to Ecruteak) -> `S3-05` Ecruteak & Burned Tower (`#1 Morty 24`, restores Surf) -> `S3-05A` Cianwood Beach (Colress scan, `#2 Chuck 29`, restores Fly) -> `S3-05B` Olivine Plaza (N check-in after `#3 Jasmine 34`) -> `S3-05C` Violet City (N outside Sprout Tower) -> `S3-05D` Sprout Tower (Silver Clash #1, `#4 Falkner 39`, restores Strength) -> `S3-05E` Azalea Town (Neo Plasma x Rocket handoff) -> `S3-05F` Kurt's House (`#5 Bugsy 44`, restores Cut) & Ilex Forest (Celebi startles; Silver battles for the Pokédex) -> `S3-06` Goldenrod patrols (`#6 Whitney 49`) & Radio Tower 6F (Colress & N) -> `S3-06A` Occupied Mahogany (`#7 Pryce 54`) -> `S3-06B` Lake of Rage (N & Silver clash) -> `S3-06C` Ice Path 1F (Colress & Neo Plasma Veteran ambush) -> `S3-06D` Occupied Blackthorn (`#8 Clair 59`, restores Waterfall/Dive, Executive Proton, Dragon's Den Elder).
   - *Kidnapping and Ho-Oh:* `S3-07` Dragon's Den (N and Hilbert run ahead to Ilex) -> `S3-08A` Ilex siege (both taken, shrine dark) -> `S3-08B` Dance Theater (five Kimono Girls) -> `S3-08C` Bell Tower roof (catch Ho-Oh).
   - *Kanto:* `S3-08D` New Bark Town through `S3-08M` the Magnet Train: Tohjo Falls, the Reception Gate, the Viridian Gym shelter, the Power Plant blackout, Hilbert's escape, the join, Proton, and Silph Co. today and three years ago. See `timeline.json` for the order.
-  - *Returns:* `S3-09` Return #1 -> Giant Chasm rematch (no lockout, full BW2 post-battle cutscenes) -> `S3-10` aftermath and the farewell -> `S3-11` Accumula Plaza Return #2 (identical `S1-02` framing with Cheren; the third answer refuses the split and ends the act) -> `S3-12` the Kanto Leaders at Viridian Gym (section 1.6).
+  - *Returns:* `S3-09` Return #1 -> Giant Chasm rematch (no lockout, full BW2 post-battle cutscenes) -> `S3-10` aftermath and the farewell -> `S3-11` Accumula Plaza Return #2 (identical `S1-02` framing with Cheren; the third answer refuses the split and ends the act) -> `S3-12` the Kanto Leaders in their own Gyms (section 1.6).
 - **24 Gym Leaders Thematic Arc Ledger & Patches:** [`data/vol3/story/gym_leaders.json`](../../data/vol3/story/gym_leaders.json).
 
 ---
@@ -179,7 +179,7 @@ Vol. III BW1 relocation bases (from `tools/vol3/vol3_layout.py` and `compat/boun
 
 ### 3.3 Base BB2 Johto Key Zones, Gyms, Shrines & Bosses
 
-*Note: Base `roms/boundless_black2.nds` contains Johto (`z=1024..1267`), Indigo Plateau (`z=1180, 1198..1205`), and Mt. Silver (`z=617..625, 1237`). Base BB2 has **no Kanto town or route maps**; Act III's Kanto scenes (`tools/vol3/kanto.py`) use its interiors and Unova maps.*
+*Note: Base `roms/boundless_black2.nds` contains Johto (`z=1024..1267`), Indigo Plateau (`z=1180, 1198..1205`), and Mt. Silver (`z=617..625, 1237`). The packer appends Kanto after the Act I maps to preserve existing zone IDs. It reads the expanded header table and matrices in the verified Heartfelt Gold v1.0.15 ROM (see [source discovery](../../tools/vol3/kanto_region.py)). Without that ROM, the gate guide offers direct travel to standalone Gyms. The shelter, blackout and Silph scenes keep their staged interiors.*
 
 | Region Hub / Landmark | Zone ID(s) | Script / Init (`a/0/5/6`) | Text Bank (`a/0/0/3`) | Entity (`a/1/2/6`) | Key Trainers & Notes |
 | --- | --- | --- | --- | --- | --- |

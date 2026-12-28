@@ -16,7 +16,17 @@ Choose Continue after the true ending. Celebi joins you at level 70 in your bedr
 
 After the true ending, check the [postgame encounter list](../../data/vol3/placements.json). At a shared Poké Ball, catch the first Pokémon and interact again for the next one. You can retry after fleeing or knocking it out. The Sinnoh section lists planned encounters that are unavailable in this release, including Palkia.
 
-Act III Johto follows Mainland-first order from Olivine Harbor north to Ecruteak: Morty (Cap 24, Surf) -> Chuck (Cap 29, Fly) -> Jasmine (Cap 34) -> Falkner (Cap 39, Strength) -> Bugsy (Cap 44, Cut) -> Whitney (Cap 49) -> Pryce (Cap 54) -> Clair (Cap 59, Waterfall/Dive). The Ilex Forest siege, Ho-Oh and Kanto follow at Cap 62. After the true ending, Kanto's eight Leaders battle at Viridian Gym. [Story architecture](story_architecture.md) has the scene order and flags.
+Act III Johto follows Mainland-first order from Olivine Harbor north to Ecruteak: Morty (Cap 24, Surf) -> Chuck (Cap 29, Fly) -> Jasmine (Cap 34) -> Falkner (Cap 39, Strength) -> Bugsy (Cap 44, Cut) -> Whitney (Cap 49) -> Pryce (Cap 54) -> Clair (Cap 59, Waterfall/Dive). The Ilex Forest siege, Ho-Oh and Kanto follow at Cap 62. Once Blue clears the Reception Gate, take the east exit onto Route 22 and walk to Viridian Gym. After meeting Blue there, head to the Power Plant on Route 10. Restoring power opens Silph Co. in Saffron. Misty and Sabrina offer shortcuts from the shelter. Press L on the Town Map to switch between Johto and Kanto. After the ending, the Magnet Train also connects Goldenrod and Saffron. Blaine is in the Seafoam Islands. Blue waits in Viridian until you beat the other seven. [Story architecture](story_architecture.md) has the scene order and flags.
+
+The Reception Gate connects Route 22 with Route 26, Victory Road and Route 28. The Gym challenges, Cerulean Cave, the Fighting Dojo, Pewter Museum and Pal Park open after the true ending. After the ending you can sail between Vermilion and Olivine aboard the S.S. Aqua. In Fuchsia, cross the Pal Park lobby to enter the grounds. At Mt. Moon, take a ladder to the square and choose whether to visit the Clefairy dance.
+
+In Johto, talk to the extra trainers on Routes 32, 34, 35 and 38–45, in Ice Path and Mt. Mortar, and on Victory Road. They offer repeat battles. You’ll need Surf to reach the swimmers on Routes 40 and 41.
+
+Talk to trainers on Kanto’s routes, in caves, at the Fighting Dojo and in Gyms to start an optional battle. You can challenge them again. Upstairs attendants at Pokémon Centers can open your PC. Celadon Department Store and the shop at Mt. Moon carry the same supplies as Poké Marts.
+
+**Jukebox** in Options lets you choose music from all three acts. Use L/R to jump between categories and Left/Right to preview tracks. HG and GB categories contain the regular and retro arrangements from Heartfelt Gold when included in your build. Confirm to keep your selection. Press Y to restore area music with your current GB Sounds setting.
+
+**GB Sounds** is a postgame Key Item. After defeating all eight Kanto Gym Leaders, talk to the sound designer on 3F of Celadon Condos. Use GB Sounds in the Key Items pocket to switch between the regular soundtrack and retro arrangements. Your choice is saved. Tracks without a retro version keep playing normally.
 
 Easy, Normal, Challenge and the optional Nuzlocke rules work as they do in Vol. II. The [Strategy Guide](https://vol2.pokebw.dev/) has a Vol. III edition with walkthroughs, teams, encounters and maps for all three acts. For what Vol. II already changes, see the [Vol. II reference](../vol2/README.md).
 
@@ -29,6 +39,8 @@ Easy, Normal, Challenge and the optional Nuzlocke rules work as they do in Vol. 
 ## Building
 
 You need the [normal setup](../operations/00_development.md) plus a clean Pokémon Black (USA, Europe) in `roms/`.
+
+Connected Kanto uses the Heartfelt Gold v1.0.15 ROM at `build/kanto_reference/heartfelt.nds` or `build/johto_reference/heartfelt_gold_v1.0.15.nds`. The packer reads the expanded map headers, terrain, events and soundtrack directly from that ROM. Kanto uses each map’s assigned theme. Keep it local. Check for `kanto_region` in the pack manifest. Without this ROM, the gate guide offers direct Gym travel only.
 
 ```sh
 make 3ds-vol3            # Vol. I + II ROMs, then the Vol. III pak, ELF and CIA

@@ -1,0 +1,1238 @@
+{
+  "109": [
+    {
+      "x": 28,
+      "z": 48,
+      "model": 8640,
+      "text": "I always check the grass first. My\nsister heads straight for the[SCROLL]pond."
+    }
+  ],
+  "146": [
+    {
+      "x": 53,
+      "z": 27,
+      "model": 8657,
+      "text": "Blaine trains close to the\nsurface. The ice is farther down."
+    }
+  ],
+  "307": [
+    {
+      "x": 16,
+      "z": 10,
+      "model": 8643,
+      "text": "The captain is at the far end of\nthis deck. The stairs lead down to[SCROLL]the engine room."
+    },
+    {
+      "x": 37,
+      "z": 13,
+      "model": 8643,
+      "text": "The gangway opens onto Vermilion.\nTalk to the sailor by the door for[SCROLL]Olivine."
+    }
+  ],
+  "308": [
+    {
+      "x": 9,
+      "z": 4,
+      "model": 8643,
+      "text": "We follow the lights of the\nOlivine lighthouse all the way[SCROLL]into port."
+    }
+  ],
+  "309": [
+    {
+      "x": 9,
+      "z": 7,
+      "model": 8644,
+      "text": "I asked for a cabin with a view.\nAll I see is the underside of a[SCROLL]lifeboat."
+    },
+    {
+      "x": 24,
+      "z": 6,
+      "model": 8646,
+      "text": "I saw a whole school of Mantine\njump in our wake!"
+    }
+  ],
+  "310": [
+    {
+      "x": 21,
+      "z": 8,
+      "model": 8640,
+      "text": "My bunk is right over the engine.\nIt rattles my teeth."
+    },
+    {
+      "x": 5,
+      "z": 4,
+      "model": 44,
+      "text": "I used to work at the Vermilion\nshipyard. I laid this floor."
+    }
+  ],
+  "311": [
+    {
+      "x": 24,
+      "z": 6,
+      "model": 8665,
+      "text": "From the rail I can see Tentacool\ndrifting past."
+    },
+    {
+      "x": 9,
+      "z": 6,
+      "model": 8642,
+      "text": "I booked the long trip so I could\nfinish my book."
+    }
+  ],
+  "328": [
+    {
+      "x": 9,
+      "z": 8,
+      "model": 8663,
+      "text": "I keep getting the cabin numbers\nmixed up."
+    },
+    {
+      "x": 24,
+      "z": 7,
+      "model": 8646,
+      "text": "I brought my own pillow. My Meowth\ngot to it first."
+    }
+  ],
+  "329": [
+    {
+      "x": 38,
+      "z": 18,
+      "model": 8643,
+      "text": "See that pipe? It carries hot\nwater to the cabins."
+    },
+    {
+      "x": 14,
+      "z": 12,
+      "model": 8657,
+      "text": "It takes two of us to turn that\nvalve."
+    }
+  ],
+  "358": [
+    {
+      "x": 4,
+      "z": 17,
+      "model": 8643,
+      "text": "I can sleep through a storm. A\nsnoring Snorlax? No chance."
+    }
+  ],
+  "359": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "360": [
+    {
+      "x": 6,
+      "z": 9,
+      "model": 8643,
+      "text": "Salt gets into everything. I keep\nmy Poke Balls in a dry bag."
+    }
+  ],
+  "361": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 8665,
+      "text": "My first catch was a boot. My\nsecond was the other boot."
+    }
+  ],
+  "362": [
+    {
+      "x": 14,
+      "z": 5,
+      "model": 44,
+      "text": "One story each at our club. I keep\ntrying to make mine shorter."
+    },
+    {
+      "x": 3,
+      "z": 5,
+      "model": 8649,
+      "text": "I taught my Meowth to fetch. It\nonly brings back coins."
+    },
+    {
+      "x": 5,
+      "z": 8,
+      "model": 8640,
+      "text": "Can I go next? My Poliwag learned\nto swim backward!"
+    }
+  ],
+  "363": [
+    {
+      "x": 2,
+      "z": 4,
+      "model": 8643,
+      "text": "My partner knows the ferry\nwhistle. One toot and he's at the[SCROLL]door."
+    }
+  ],
+  "364": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 44,
+      "text": "I built this table from an old\nship's hatch. See the brass ring?"
+    }
+  ],
+  "365": [
+    {
+      "x": 9,
+      "z": 21,
+      "model": 187,
+      "text": "Find one switch, then check the\ncans next to it."
+    }
+  ],
+  "370": [
+    {
+      "x": 17,
+      "z": 8,
+      "model": 77,
+      "text": "Welcome to Celadon! The shops are\nupstairs. Take the stairs by the[SCROLL]wall."
+    },
+    {
+      "x": 3,
+      "z": 5,
+      "model": 8640,
+      "text": "My mom said to wait here. That was\nthree floors ago."
+    }
+  ],
+  "371": [
+    {
+      "x": 13,
+      "z": 4,
+      "model": 8691,
+      "text": "I make a list before I shop. I\nshould probably bring it along."
+    },
+    {
+      "x": 16,
+      "z": 8,
+      "model": 77,
+      "text": "Restocking for the road?",
+      "service": "shop"
+    }
+  ],
+  "372": [
+    {
+      "x": 7,
+      "z": 5,
+      "model": 8646,
+      "text": "My brother and I take turns\npicking a move to practice."
+    },
+    {
+      "x": 17,
+      "z": 4,
+      "model": 77,
+      "text": "What do you need for training?",
+      "service": "shop"
+    }
+  ],
+  "373": [
+    {
+      "x": 14,
+      "z": 10,
+      "model": 8663,
+      "text": "I keep my Fire Stone wrapped up.\nEevee likes to nose through my[SCROLL]bag."
+    },
+    {
+      "x": 21,
+      "z": 11,
+      "model": 77,
+      "text": "Looking for supplies?",
+      "service": "shop"
+    }
+  ],
+  "374": [
+    {
+      "x": 14,
+      "z": 5,
+      "model": 44,
+      "text": "My Machoke helps carry the\nshopping. He gets first pick of[SCROLL]the fruit."
+    },
+    {
+      "x": 19,
+      "z": 10,
+      "model": 77,
+      "text": "Can I help with your shopping?",
+      "service": "shop"
+    }
+  ],
+  "375": [
+    {
+      "x": 16,
+      "z": 4,
+      "model": 8663,
+      "text": "I climbed six flights for a cold\ndrink. Best one I've ever had."
+    }
+  ],
+  "376": [
+    {
+      "x": 13,
+      "z": 4,
+      "model": 44,
+      "text": "The front lift stops at the\noffices. Take the rear one to the[SCROLL]roof."
+    }
+  ],
+  "377": [
+    {
+      "x": 11,
+      "z": 11,
+      "model": 8646,
+      "text": "I can see the Gym from here. It\nlooks like a little green maze."
+    }
+  ],
+  "378": [
+    {
+      "x": 8,
+      "z": 5,
+      "model": 73,
+      "text": "I made the music here. Beat all\neight Kanto Gym Leaders, then[SCROLL]come see me again."
+    },
+    {
+      "x": 14,
+      "z": 10,
+      "model": 8646,
+      "text": "The artists here hide their names\nin the scenery."
+    }
+  ],
+  "379": [
+    {
+      "x": 14,
+      "z": 11,
+      "model": 8644,
+      "text": "The lifts meet here. The little\nroom on the roof belongs to a[SCROLL]friend."
+    }
+  ],
+  "380": [
+    {
+      "x": 6,
+      "z": 6,
+      "model": 44,
+      "text": "At night I can count the lights in\nSaffron from up here."
+    }
+  ],
+  "382": [
+    {
+      "x": 7,
+      "z": 3,
+      "model": 8691,
+      "text": "Every time I come in, the same\nseat is free. I think it's mine[SCROLL]now."
+    }
+  ],
+  "383": [
+    {
+      "x": 13,
+      "z": 7,
+      "model": 8644,
+      "text": "We ordered for two. Then my\nSnorlax woke up."
+    },
+    {
+      "x": 5,
+      "z": 4,
+      "model": 8643,
+      "text": "The cook knows my order by the\nsound of my boots."
+    }
+  ],
+  "386": [
+    {
+      "x": 12,
+      "z": 5,
+      "model": 8643,
+      "text": "The pier is just ahead. Mind the\ngap at the end of the ramp."
+    }
+  ],
+  "387": [
+    {
+      "x": 21,
+      "z": 19,
+      "model": 8643,
+      "text": "Walk up the gangway to board the\nS.S. Aqua."
+    }
+  ],
+  "389": [
+    {
+      "x": 1,
+      "z": 8,
+      "model": 8650,
+      "text": "Vermilion is south. Keep north for\nSaffron."
+    }
+  ],
+  "390": [
+    {
+      "x": 5,
+      "z": 4,
+      "model": 8650,
+      "text": "Go east for Lavender. West takes\nyou back to Saffron."
+    }
+  ],
+  "391": [
+    {
+      "x": 1,
+      "z": 8,
+      "model": 8650,
+      "text": "Cerulean is north of here. Saffron\nis just to the south."
+    }
+  ],
+  "392": [
+    {
+      "x": 5,
+      "z": 4,
+      "model": 8650,
+      "text": "Fuchsia is west. The coast road\nstarts to the east."
+    }
+  ],
+  "393": [
+    {
+      "x": 5,
+      "z": 17,
+      "model": 8644,
+      "text": "I came in for a Potion. I left\nCeladon with six pairs of shoes."
+    }
+  ],
+  "394": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "395": [
+    {
+      "x": 4,
+      "z": 45,
+      "model": 187,
+      "text": "The hedges hide a few turns. Look\nfor the gaps between the leaves."
+    }
+  ],
+  "398": [
+    {
+      "x": 7,
+      "z": 4,
+      "model": 8669,
+      "text": "Bow when you step onto the mat.\nKen will take a friendly match."
+    },
+    {
+      "x": 3,
+      "z": 7,
+      "model": 8669,
+      "text": "My Hitmonlee can kick above my\nhead. We practice outside now."
+    }
+  ],
+  "399": [
+    {
+      "x": 8,
+      "z": 5,
+      "model": 8654,
+      "text": "You came to ask if I can read\nminds. Or was it the time?"
+    }
+  ],
+  "400": [
+    {
+      "x": 8,
+      "z": 18,
+      "model": 8649,
+      "text": "My daughter copies the way I walk.\nI never knew I swung my arms so[SCROLL]much."
+    },
+    {
+      "x": 16,
+      "z": 15,
+      "model": 8640,
+      "text": "I can copy a Pidgey perfectly. The\nhard part is landing."
+    }
+  ],
+  "402": [
+    {
+      "x": 22,
+      "z": 5,
+      "model": 77,
+      "text": "Our lift is back in service. The\nappliance lab is upstairs."
+    },
+    {
+      "x": 14,
+      "z": 8,
+      "model": 73,
+      "text": "Our new case survived a fall from\nthe roof. The pavement didn't."
+    }
+  ],
+  "403": [
+    {
+      "x": 11,
+      "z": 8,
+      "model": 73,
+      "text": "Every time Rotom jumps into a new\nmotor, I have to start my tests[SCROLL]over."
+    }
+  ],
+  "404": [
+    {
+      "x": 2,
+      "z": 8,
+      "model": 44,
+      "text": "I used to spend a whole day\ngetting to Goldenrod."
+    }
+  ],
+  "405": [
+    {
+      "x": 9,
+      "z": 6,
+      "model": 8650,
+      "text": "Please stand clear of the edge.\nTickets are handled downstairs."
+    }
+  ],
+  "407": [
+    {
+      "x": 14,
+      "z": 13,
+      "model": 8646,
+      "text": "My Abra teleported home. I still\nhad to take the train."
+    }
+  ],
+  "408": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "409": [
+    {
+      "x": 7,
+      "z": 9,
+      "model": 8646,
+      "text": "If I buy ten at once, I always\ncount them twice."
+    }
+  ],
+  "410": [
+    {
+      "x": 16,
+      "z": 23,
+      "model": 187,
+      "text": "Keep track of the pad you arrived\non. It's your way back."
+    }
+  ],
+  "415": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 8663,
+      "text": "I can tell who's riding past by\nthe squeak of their brakes."
+    }
+  ],
+  "417": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 73,
+      "text": "The tunnel walls vibrate before a\nDugtrio comes through."
+    }
+  ],
+  "418": [
+    {
+      "x": 1,
+      "z": 8,
+      "model": 8650,
+      "text": "Diglett's Cave comes out near the\nnorth end of Route 2."
+    }
+  ],
+  "419": [
+    {
+      "x": 1,
+      "z": 8,
+      "model": 8650,
+      "text": "Heading into the forest? Watch\nyour step in the tall grass."
+    }
+  ],
+  "420": [
+    {
+      "x": 1,
+      "z": 8,
+      "model": 8650,
+      "text": "Pewter City is north of the\nforest. You can rest there."
+    }
+  ],
+  "421": [
+    {
+      "x": 5,
+      "z": 4,
+      "model": 8650,
+      "text": "Celadon is east. Check your brakes\nbefore the long descent."
+    }
+  ],
+  "423": [
+    {
+      "x": 5,
+      "z": 4,
+      "model": 8650,
+      "text": "Fuchsia is just east of here. The\nlast stretch is level."
+    }
+  ],
+  "424": [
+    {
+      "x": 1,
+      "z": 7,
+      "model": 8650,
+      "text": "Route 19 is open. Bring a partner\nwho knows Surf."
+    }
+  ],
+  "425": [
+    {
+      "x": 5,
+      "z": 4,
+      "model": 8650,
+      "text": "West for Vermilion. Turn south at\nthe coast for Fuchsia."
+    }
+  ],
+  "426": [
+    {
+      "x": 10,
+      "z": 9,
+      "model": 8663,
+      "text": "I keep a Net Ball handy for the\nriver on Route 9."
+    }
+  ],
+  "427": [
+    {
+      "x": 12,
+      "z": 24,
+      "model": 187,
+      "text": "The swimmers train here before the\npool opens."
+    }
+  ],
+  "428": [
+    {
+      "x": 11,
+      "z": 16,
+      "model": 8691,
+      "text": "Route 24 starts at the bridge\nnorth of Cerulean."
+    }
+  ],
+  "429": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 8640,
+      "text": "I tried to follow a Golduck\nupstream. It took the waterfall."
+    }
+  ],
+  "430": [
+    {
+      "x": 5,
+      "z": 3,
+      "model": 8665,
+      "text": "Cast beside the shadow of the\nbridge. That's where they hide."
+    }
+  ],
+  "431": [
+    {
+      "x": 5,
+      "z": 6,
+      "model": 44,
+      "text": "My wife planted those flowers when\nwe moved in. I water them every[SCROLL]day."
+    },
+    {
+      "x": 8,
+      "z": 6,
+      "model": 8649,
+      "text": "He waters them even when it rains."
+    }
+  ],
+  "432": [
+    {
+      "x": 2,
+      "z": 4,
+      "model": 8691,
+      "text": "We moved most of the bikes to\nGoldenrod. I still fix flats here."
+    }
+  ],
+  "433": [
+    {
+      "x": 8,
+      "z": 7,
+      "model": 44,
+      "text": "I used to buy one Escape Rope.\nThen my grandson started hiking."
+    }
+  ],
+  "434": [
+    {
+      "x": 11,
+      "z": 16,
+      "model": 44,
+      "text": "I visit Lavender every spring. I\nstill bring two lunches."
+    }
+  ],
+  "435": [
+    {
+      "x": 7,
+      "z": 7,
+      "model": 8649,
+      "text": "This little one slept by the door\nfor weeks. Today he climbed into[SCROLL]my lap."
+    }
+  ],
+  "436": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 44,
+      "text": "A good nickname sounds right when\nyou call it across a field."
+    }
+  ],
+  "437": [
+    {
+      "x": 5,
+      "z": 3,
+      "model": 44,
+      "text": "We leave a little space between\nthe flowers for people to sit."
+    }
+  ],
+  "438": [
+    {
+      "x": 4,
+      "z": 4,
+      "model": 8649,
+      "text": "We take turns feeding the strays.\nThey know the schedule better than[SCROLL]we do."
+    },
+    {
+      "x": 7,
+      "z": 12,
+      "model": 8663,
+      "text": "The quiet ones eat after everyone\nleaves. I save a bowl for them."
+    }
+  ],
+  "439": [
+    {
+      "x": 7,
+      "z": 10,
+      "model": 77,
+      "text": "We're on the air. Would you mind\nkeeping your voice down?"
+    },
+    {
+      "x": 16,
+      "z": 3,
+      "model": 73,
+      "text": "The signal reaches Route 10 again.\nI heard it on my walk home."
+    }
+  ],
+  "440": [
+    {
+      "x": 7,
+      "z": 7,
+      "model": 44,
+      "text": "Bill calls from Goldenrod to ask\nabout the garden. I ask about his[SCROLL]PC."
+    }
+  ],
+  "448": [
+    {
+      "x": 7,
+      "z": 5,
+      "model": 8657,
+      "text": "Check the light at the top of the\nladder. That's the way to the[SCROLL]square."
+    }
+  ],
+  "449": [
+    {
+      "x": 27,
+      "z": 10,
+      "model": 8691,
+      "text": "I came up here to watch the moon\nrise. I stayed for the sunrise."
+    }
+  ],
+  "450": [
+    {
+      "x": 8,
+      "z": 14,
+      "model": 73,
+      "text": "These crystals grow in the dark.\nWe measure them every winter."
+    }
+  ],
+  "451": [
+    {
+      "x": 5,
+      "z": 18,
+      "model": 8657,
+      "text": "I mark each turn in chalk. The\ndamp wipes it off by morning."
+    }
+  ],
+  "452": [
+    {
+      "x": 9,
+      "z": 36,
+      "model": 8657,
+      "text": "Take a rest. In the dark, it's\neasy to miss a ladder."
+    }
+  ],
+  "453": [
+    {
+      "x": 43,
+      "z": 22,
+      "model": 8657,
+      "text": "Listen for running water. It gets\nlouder near the lower caves."
+    }
+  ],
+  "454": [
+    {
+      "x": 31,
+      "z": 25,
+      "model": 8665,
+      "text": "I had a bite under the ice. Then\nthe whole sheet moved."
+    }
+  ],
+  "455": [
+    {
+      "x": 42,
+      "z": 15,
+      "model": 73,
+      "text": "The current runs under this shelf.\nI can feel it through my boots."
+    }
+  ],
+  "456": [
+    {
+      "x": 39,
+      "z": 20,
+      "model": 8657,
+      "text": "My rope froze solid on the way\ndown. I'm warming it up now."
+    }
+  ],
+  "457": [
+    {
+      "x": 16,
+      "z": 23,
+      "model": 187,
+      "text": "Blaine moved here from Cinnabar.\nHe says the heat suits him."
+    }
+  ],
+  "466": [
+    {
+      "x": 4,
+      "z": 18,
+      "model": 8657,
+      "text": "Count your Repels before you go\ninto Rock Tunnel."
+    }
+  ],
+  "467": [
+    {
+      "x": 12,
+      "z": 18,
+      "model": 73,
+      "text": "That low hum is the turbine. I can\nhear it through my lunch box."
+    },
+    {
+      "x": 19,
+      "z": 13,
+      "model": 8650,
+      "text": "Keep the yellow lines clear. The\ncrew needs room to get through."
+    },
+    {
+      "x": 6,
+      "z": 4,
+      "model": 73,
+      "text": "When the line trips, we check the\nrelays one at a time."
+    }
+  ],
+  "469": [
+    {
+      "x": 3,
+      "z": 5,
+      "model": 8646,
+      "text": "This passage runs beneath Saffron.\nIt comes out on Route 6."
+    }
+  ],
+  "470": [
+    {
+      "x": 3,
+      "z": 8,
+      "model": 8691,
+      "text": "The stairs at the far end come out\non Route 5."
+    }
+  ],
+  "471": [
+    {
+      "x": 26,
+      "z": 9,
+      "model": 73,
+      "text": "See the spiral? Omanyte added a\nchamber each time it grew."
+    },
+    {
+      "x": 6,
+      "z": 5,
+      "model": 44,
+      "text": "I donated that fossil. My grandson\nstill checks for my name."
+    },
+    {
+      "x": 8,
+      "z": 8,
+      "model": 8640,
+      "text": "That wing is longer than I am\ntall. Imagine two of them!"
+    }
+  ],
+  "472": [
+    {
+      "x": 4,
+      "z": 5,
+      "model": 8663,
+      "text": "Brock taught me to look for layers\nin the rock by the road."
+    }
+  ],
+  "473": [
+    {
+      "x": 11,
+      "z": 25,
+      "model": 187,
+      "text": "Rock types have a lot of\nweaknesses. Brock knows them all."
+    }
+  ],
+  "474": [
+    {
+      "x": 6,
+      "z": 9,
+      "model": 8640,
+      "text": "I spent my allowance on Repels.\nNow I want to meet a Zubat."
+    }
+  ],
+  "475": [
+    {
+      "x": 4,
+      "z": 17,
+      "model": 8640,
+      "text": "The museum let me hold a fossil.\nIt was heavier than my Geodude!"
+    }
+  ],
+  "476": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "477": [
+    {
+      "x": 8,
+      "z": 5,
+      "model": 44,
+      "text": "The first train I took to Saffron\nrattled more than a Graveler."
+    }
+  ],
+  "478": [
+    {
+      "x": 8,
+      "z": 6,
+      "model": 8649,
+      "text": "A bottle of Antidote costs less\nthan a long walk back here."
+    }
+  ],
+  "479": [
+    {
+      "x": 9,
+      "z": 4,
+      "model": 8665,
+      "text": "I follow the coast toward\nLavender. There are good spots[SCROLL]along the way."
+    },
+    {
+      "x": 3,
+      "z": 14,
+      "model": 8691,
+      "text": "I used to get lost in the grass.\nNow I leave my pack by the gate."
+    }
+  ],
+  "480": [
+    {
+      "x": 10,
+      "z": 23,
+      "model": 187,
+      "text": "I counted five Janines this\nmorning. Only one signed in."
+    }
+  ],
+  "481": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 44,
+      "text": "My old fishing rod hangs over the\ndoor. My son uses it more than I[SCROLL]do."
+    }
+  ],
+  "482": [
+    {
+      "x": 13,
+      "z": 13,
+      "model": 8663,
+      "text": "I saw four Janines at the Gym.\nThen a fifth one waved at me."
+    }
+  ],
+  "483": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 8663,
+      "text": "My Venonat walks right through the\nGym maze. I follow the red eyes."
+    }
+  ],
+  "484": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "485": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "493": [
+    {
+      "x": 6,
+      "z": 4,
+      "model": 8650,
+      "text": "The road west goes straight to\nCeladon City."
+    }
+  ],
+  "494": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "495": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "496": [
+    {
+      "x": 7,
+      "z": 46,
+      "model": 187,
+      "text": "An arrow carries you until you\nreach a stop tile. Watch the turn[SCROLL]ahead."
+    }
+  ],
+  "497": [
+    {
+      "x": 5,
+      "z": 6,
+      "model": 8640,
+      "text": "I tried running against an arrow.\nIt sent me right back to the[SCROLL]start."
+    }
+  ],
+  "498": [
+    {
+      "x": 2,
+      "z": 13,
+      "model": 77,
+      "text": "The practice room is upstairs.\nPlease wipe the mud off your[SCROLL]shoes."
+    },
+    {
+      "x": 11,
+      "z": 13,
+      "model": 8642,
+      "text": "I came in to watch one match. That\nwas before lunch."
+    }
+  ],
+  "499": [
+    {
+      "x": 8,
+      "z": 11,
+      "model": 8642,
+      "text": "I practice switching here. The\nhard part is knowing when to stay[SCROLL]in."
+    }
+  ],
+  "500": [
+    {
+      "x": 7,
+      "z": 9,
+      "model": 8691,
+      "text": "I pack an extra Potion for the\nwalk through the forest."
+    }
+  ],
+  "501": [
+    {
+      "x": 4,
+      "z": 17,
+      "model": 8649,
+      "text": "I teach my team to stop on the\nplain tiles in Blue's Gym."
+    }
+  ],
+  "502": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "503": [
+    {
+      "x": 6,
+      "z": 6,
+      "model": 8649,
+      "text": "Red used to leave his shoes right\nhere. I still step around them."
+    }
+  ],
+  "504": [
+    {
+      "x": 6,
+      "z": 6,
+      "model": 8644,
+      "text": "Blue calls home after a close\nmatch. I can tell by how fast he[SCROLL]talks."
+    }
+  ],
+  "505": [
+    {
+      "x": 8,
+      "z": 6,
+      "model": 73,
+      "text": "Every dot on this chart is a\nsighting. Could you date yours for[SCROLL]me?"
+    },
+    {
+      "x": 11,
+      "z": 8,
+      "model": 8646,
+      "text": "Professor Oak made me count the\nsame flock twice. I missed a[SCROLL]Spearow."
+    },
+    {
+      "x": 6,
+      "z": 10,
+      "model": 73,
+      "text": "We compare notes from both sides\nof Mt. Silver."
+    }
+  ],
+  "506": [
+    {
+      "x": 8,
+      "z": 6,
+      "model": 8640,
+      "text": "I came to borrow a game. The high\nscore still says RED."
+    }
+  ],
+  "507": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 8663,
+      "text": "Blue kept every newspaper\nclipping. Even the ones where he[SCROLL]lost."
+    }
+  ],
+  "508": [
+    {
+      "x": 6,
+      "z": 15,
+      "model": 8665,
+      "text": "The water's warm here. A little\nfarther east it's ice cold."
+    }
+  ],
+  "509": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "511": [
+    {
+      "x": 5,
+      "z": 16,
+      "model": 8657,
+      "text": "Mt. Moon has two ways out. The\nladder takes you up to the square."
+    }
+  ],
+  "512": [
+    {
+      "x": 8,
+      "z": 4,
+      "model": 77,
+      "text": "Need to change your party? I can\nopen your PC.",
+      "service": "pc"
+    }
+  ],
+  "513": [
+    {
+      "x": 11,
+      "z": 12,
+      "model": 8646,
+      "text": "Keep your voice down. The Clefairy\nare gathering around the stone."
+    }
+  ],
+  "517": [
+    {
+      "x": 3,
+      "z": 5,
+      "model": 44,
+      "text": "I used to walk all the way to\nSaffron for the morning paper."
+    }
+  ],
+  "518": [
+    {
+      "x": 9,
+      "z": 6,
+      "model": 8663,
+      "text": "I bought a souvenir for my dad. He\ncarried my bag all the way up."
+    },
+    {
+      "x": 5,
+      "z": 5,
+      "model": 77,
+      "text": "Need supplies for the hike?",
+      "service": "shop"
+    }
+  ],
+  "520": [
+    {
+      "x": 18,
+      "z": 14,
+      "model": 8663,
+      "text": "You're doing a perfect impression\nof someone who's lost!"
+    }
+  ],
+  "527": [
+    {
+      "x": 1,
+      "z": 8,
+      "model": 8650,
+      "text": "Route 1 ends at Pallet Town.\nViridian is north of here."
+    }
+  ],
+  "532": [
+    {
+      "x": 7,
+      "z": 27,
+      "model": 8691,
+      "text": "You can hear the trains if you put\nyour ear to the wall."
+    }
+  ],
+  "533": [
+    {
+      "x": 5,
+      "z": 5,
+      "model": 8665,
+      "text": "A good cast starts behind you.\nCheck for trees first."
+    }
+  ],
+  "537": [
+    {
+      "x": 7,
+      "z": 5,
+      "model": 44,
+      "text": "I came for a quick game. My tea\nwent cold an hour ago."
+    }
+  ]
+}

@@ -24,13 +24,16 @@ uint8_t vol3_campaign_get_pending_new_game_era(void);
 void vol3_campaign_select_new_game_era(uint8_t era);
 void vol3_campaign_apply_era_protagonist(void);
 void vol3_campaign_prepare_act_intro(SaveControl *save, Config *config);
-enum { VOL3_SWITCH_TRAINER = 0x7F02, VOL3_MAP_CHANGE_ERA = 0x7F03, VOL3_TIME_TRAVEL = 33, VOL3_TRAVEL_TARGET = 0x10000 };
+enum { VOL3_SWITCH_TRAINER = 0x7F02, VOL3_MAP_CHANGE_ERA = 0x7F03, VOL3_MAP_CHANGE_REGION = 0x7F04, VOL3_TIME_TRAVEL = 33, VOL3_TRAVEL_TARGET = 0x10000 };
 bool vol3_can_travel(GameData *gd);
 bool vol3_map_is_past(void);
 bool vol3_time_map_open(void);
 void vol3_open_time_map(void);
 void vol3_close_time_map(void);
 bool vol3_map_can_toggle(void);
+bool vol3_map_is_kanto(void);
+void vol3_map_select_region(u16 zone);
+void vol3_map_toggle_region(void);
 void vol3_enable_map_toggle(void);
 void vol3_toggle_time_map(void);
 void vol3_travel_to_era(GameSystem *gsys, u16 zone);
@@ -84,7 +87,17 @@ enum {
     VOL3_LOSS_GHETSIS_RETURN,
 };
 void vol3_campaign_note_trainer_battle(const BattleSetup *setup);
-void vol3_campaign_override_trainer_bgm(u16 trainerId, u16 *bgm, u16 *winBgm);
+enum {
+    VOL3_HG_OFFSET = 3030 - 1004,
+    VOL3_HG_CYCLING = VOL3_HG_OFFSET + 1013,
+    VOL3_HG_SURF = VOL3_HG_OFFSET + 1014,
+};
+bool vol3_toggle_gb_sounds(GameData *gd);
+u16 vol3_music(GameData *gd, u16 seq);
+void vol3_battle_music(GameData *gd, u16 *bgm, u16 *win);
+u32 vol3_travel_bgm(u16 zone, u32 original);
+void vol3_campaign_override_wild_bgm(u16 zone, u16 *bgm, u16 *winBgm);
+void vol3_campaign_override_trainer_bgm(u16 trainerId, u16 zone, u16 *bgm, u16 *winBgm);
 u32 vol3_campaign_boss_loss_message(void);
 u32 vol3_campaign_credits_speed(void);
 GameEvent *vol3_campaign_create_boss_loss_ending(GameSystem *gsys);

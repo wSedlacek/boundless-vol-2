@@ -9,6 +9,7 @@ from tools.vol3 import wild_laws
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / 'data/vol3'
 RESERVED = 0x3EFF
+KANTO_FLAGS = range(0x3EC0, 0x3ECE)
 
 
 def load():
@@ -69,7 +70,7 @@ def audit(plan, manifest, statics, wild):
     for name, script in plan['inherited'].items():
         if (name, script) not in inherited or name in linked:
             errors.append(f'Invalid inherited encounter for {name}')
-    if len(flags) != len(set(flags)) or any(not 0x3E80 <= f < RESERVED for f in flags):
+    if len(flags) != len(set(flags)) or any(not 0x3E80 <= f < RESERVED or f in KANTO_FLAGS for f in flags):
         errors.append('Duplicate or out-of-range postgame capture flag')
     if len(actors) != len(set(actors)) or any(not g['captures'] or not g['location'] or
                                             not 1 <= g['level'] <= 95 for g in plan['postgame']):

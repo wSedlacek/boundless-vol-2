@@ -1465,6 +1465,10 @@ bool vol3_static_is_flag_suppressed(uint16_t flag, bool is_bw1_era)
         norm = (uint16_t)(norm - VOL3_BW1_FLAG_BASE);
     }
     if (!is_bw1_era) {
+        /* Kanto town visits, the map switch and Vermilion locks are live during the story. */
+        if (norm >= 0x3EC0u && norm <= 0x3ECBu) {
+            return false;
+        }
         /* Vol. III field actors use independent capture flags after the true ending. */
         if (norm >= 0x3E80u && norm <= 0x3EFFu) {
             return norm == 0x3EFFu || sVol3Save.campaign_stage < VOL3_STAGE_TRUE_ENDING;

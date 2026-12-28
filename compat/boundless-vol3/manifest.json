@@ -77,6 +77,10 @@
       "dst": "port/game/src/vol3_bw1_statics.c"
     },
     {
+      "src": "src/vol3_jukebox.h",
+      "dst": "include/vol3_jukebox.h"
+    },
+    {
       "src": "src/vol3_campaign.h",
       "dst": "include/vol3_campaign.h"
     },

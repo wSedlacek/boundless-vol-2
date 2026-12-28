@@ -16,6 +16,7 @@
 #include "gfl/heap/heap.h"
 #include "system/save_data/save_data_player.h"
 #include "constants/sound.h"
+#include "nnsys/snd.h"
 #include "constants/text_banks.h"
 #include "bb2_battle.h"
 #include "bb2_compat.h"
@@ -400,13 +401,38 @@ extern void Vol3_SetPlayerSex(FieldPlayer *player, u32 sex);
 
 enum { MAP_NORMAL, MAP_FLY_WITH_CELEBI, MAP_TRAVEL_HERE, MAP_TRAVEL_OTHER };
 static u8 sMapMode;
+enum {
+    VOL3_KANTO_FIRST_ZONE = VOL3_BW1_ZONE_BASE + VOL3_BW1_ZONE_COUNT,
+    VOL3_KANTO_END_ZONE = VOL3_KANTO_FIRST_ZONE + 204,
+};
+
+static bool is_kanto_zone(u16 zone)
+{
+    return zone >= VOL3_KANTO_FIRST_ZONE && zone < VOL3_KANTO_END_ZONE;
+}
+
+static bool sKantoPage, sChangeRegion;
+
+void vol3_map_select_region(u16 zone)
+{
+    bool inKanto = is_kanto_zone(zone) || (zone >= 1268 && zone <= 1272 && is_kanto_zone(GetZoneParentZone(zone)));
+    sKantoPage = !vol3_map_is_past() && (inKanto != sChangeRegion);
+}
+
+bool vol3_map_is_kanto(void) { return sKantoPage; }
+void vol3_map_toggle_region(void) { sChangeRegion = !sChangeRegion; }
+
 bool vol3_time_map_open(void) { return sMapMode >= MAP_TRAVEL_HERE; }
 bool vol3_map_can_toggle(void) { return sMapMode != MAP_NORMAL; }
 bool vol3_map_is_past(void) { return vol3_is_bw1_era() != (sMapMode == MAP_TRAVEL_OTHER); }
 void vol3_enable_map_toggle(void) { sMapMode = MAP_FLY_WITH_CELEBI; }
 void vol3_open_time_map(void) { sMapMode = MAP_TRAVEL_OTHER; }
 void vol3_toggle_time_map(void) { sMapMode = sMapMode == MAP_TRAVEL_OTHER ? MAP_TRAVEL_HERE : MAP_TRAVEL_OTHER; }
-void vol3_close_time_map(void) { sMapMode = MAP_NORMAL; }
+void vol3_close_time_map(void)
+{
+    sMapMode = MAP_NORMAL;
+    sChangeRegion = sKantoPage = false;
+}
 
 enum { VOL3_BW1_WORK_EAST_GATE = 0x40D0 };
 
@@ -881,14 +907,100 @@ static const struct {
     { 1182, VOL3_VS_KANTO_CHAMPION },
 };
 
-void vol3_campaign_override_trainer_bgm(u16 trainerId, u16 *bgm, u16 *winBgm)
+enum { VOL3_GB_SOUNDS = 0x3ECD };
+
+bool vol3_toggle_gb_sounds(GameData *gd)
+{
+    EventWork *ew = GameData_GetEventWork(gd);
+    bool enable = !EventWork_FlagGet(ew, VOL3_GB_SOUNDS);
+    if (enable) {
+        EventWork_FlagSet(ew, VOL3_GB_SOUNDS);
+    } else {
+        EventWork_FlagReset(ew, VOL3_GB_SOUNDS);
+    }
+    return enable;
+}
+
+u16 vol3_music(GameData *gd, u16 seq)
+{
+    /* Before the ending, postgame object flags read as set to hide their actors. */
+    if (vol3_save_get_campaign_stage() < VOL3_STAGE_TRUE_ENDING || vol3_is_bw1_era() ||
+        !EventWork_FlagGet(GameData_GetEventWork(gd), VOL3_GB_SOUNDS) ||
+        NNS_SndArcGetSeqInfo(VOL3_HG_OFFSET + 1328 - 33) == NULL) {
+        return seq;
+    }
+    /* Johto's existing BB2 music IDs in order from Azalea through Violet.
+     * Zero keeps the original cue when Heartfelt has no GB counterpart. */
+    static const u16 johto[] = {
+        1021, 0, 1077, 1027, 1076, 1019, 1025, 1035, 0, 0,
+        1068, 1080, 0, 1081, 1023, 1105, 1022, 1069, 0, 1085,
+        1124, 1065, 1118, 1131, 1063, 1064, 1117, 1129, 1116, 1128,
+        0, 0, 1111, 1078, 1026, 1107, 0, 1073, 1075, 1018,
+        1024, 1102, 1120, 1112, 1079, 1062, 1028, 1029, 1030, 1031,
+        1032, 1033, 1034, 1035, 1036, 1035, 1073, 1158, 1157, 1119,
+        1088, 0, 1072, 1073, 0, 1084, 1020,
+    };
+    u16 hg = 0;
+    if (seq >= 2417 && seq < 2417 + NELEMS(johto)) {
+        hg = johto[seq - 2417];
+    } else if (seq >= VOL3_HG_OFFSET + 1004 && seq <= VOL3_HG_OFFSET + 1182) {
+        hg = seq - VOL3_HG_OFFSET;
+    } else if (seq == VOL3_HG_OFFSET + 1216 - 33) {
+        return VOL3_HG_OFFSET + 1356 - 33;
+    }
+    /* GB Sounds follows the main score, with the 33 item jingles omitted. */
+    if (hg >= 1011 && hg <= 1131) return VOL3_HG_OFFSET + hg + 212 - 33;
+    if (hg >= 1134 && hg <= 1141) return VOL3_HG_OFFSET + hg + 210 - 33;
+    if (hg == 1154) return VOL3_HG_OFFSET + 1352 - 33;
+    if (hg >= 1157 && hg <= 1159) return VOL3_HG_OFFSET + hg + 196 - 33;
+    return seq;
+}
+
+void vol3_battle_music(GameData *gd, u16 *bgm, u16 *win)
+{
+    *bgm = vol3_music(gd, *bgm);
+    *win = vol3_music(gd, *win);
+}
+
+u32 vol3_travel_bgm(u16 zone, u32 original)
+{
+    if (is_kanto_zone(zone) || (zone >= 1024u && zone < 1268u && NNS_SndArcGetSeqInfo(VOL3_HG_SURF) != NULL)) {
+        return original == SEQ_BGM_BICYCLE ? VOL3_HG_CYCLING : VOL3_HG_SURF;
+    }
+    return original;
+}
+
+void vol3_campaign_override_wild_bgm(u16 zone, u16 *bgm, u16 *winBgm)
+{
+    if (is_kanto_zone(zone) && *bgm == SEQ_BGM_VS_NORAPOKE) {
+        *bgm = VOL3_HG_OFFSET + 1125;
+        *winBgm = VOL3_HG_OFFSET + 1128;
+    }
+}
+
+void vol3_campaign_override_trainer_bgm(u16 trainerId, u16 zone, u16 *bgm, u16 *winBgm)
 {
     if (vol3_is_bw1_era() || vol3_save_get_campaign_stage() < VOL3_STAGE_ACT3_JOHTO) {
+        return;
+    }
+    if (trainerId >= VOL3_KANTO_TRAINER_BASE && trainerId < VOL3_KANTO_TRAINER_BASE + VOL3_KANTO_TRAINER_COUNT) {
+        *bgm = VOL3_HG_OFFSET + 1126;
+        *winBgm = VOL3_HG_OFFSET + 1129;
+        return;
+    }
+    if (trainerId >= VOL3_KANTO_TRAINER_BASE + VOL3_KANTO_TRAINER_COUNT && vol3_uses_extended_trainer_data(trainerId)) {
+        *bgm = VOL3_VS_JOHTO_TRAINER;
+        *winBgm = VOL3_WIN_JOHTO;
         return;
     }
     for (u32 i = 0; i < NELEMS(VOL3_ACT3_BATTLE_BGM); i++) {
         if (VOL3_ACT3_BATTLE_BGM[i].trainerId == trainerId) {
             *bgm = VOL3_ACT3_BATTLE_BGM[i].bgm;
+            if (is_kanto_zone(zone) && (*bgm == VOL3_VS_KANTO_LEADER || *bgm == VOL3_VS_KANTO_CHAMPION)) {
+                *bgm = VOL3_HG_OFFSET + (*bgm == VOL3_VS_KANTO_LEADER ? 1127 : 1124);
+                *winBgm = VOL3_HG_OFFSET + 1131;
+                return;
+            }
             if (trainerId != 1220u) { /* Pinwheel Forest is in Unova */
                 *winBgm = VOL3_WIN_JOHTO;
             }

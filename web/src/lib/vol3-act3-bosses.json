@@ -3186,8 +3186,8 @@
     "kind": "story",
     "gymOrder": 0,
     "cap": 67,
-    "name": "Brock (Viridian Gym)",
-    "location": "Viridian Gym (Postgame)",
+    "name": "Brock (Pewter Gym)",
+    "location": "Pewter Gym (Postgame)",
     "badge": "",
     "mons": [
       {
@@ -3262,8 +3262,8 @@
     "kind": "story",
     "gymOrder": 0,
     "cap": 67,
-    "name": "Misty (Viridian Gym)",
-    "location": "Viridian Gym (Postgame)",
+    "name": "Misty (Cerulean Gym)",
+    "location": "Cerulean Gym (Postgame)",
     "badge": "",
     "mons": [
       {
@@ -3338,8 +3338,8 @@
     "kind": "story",
     "gymOrder": 0,
     "cap": 67,
-    "name": "Lt. Surge (Viridian Gym)",
-    "location": "Viridian Gym (Postgame)",
+    "name": "Lt. Surge (Vermilion Gym)",
+    "location": "Vermilion Gym (Postgame)",
     "badge": "",
     "mons": [
       {
@@ -3414,8 +3414,8 @@
     "kind": "story",
     "gymOrder": 0,
     "cap": 67,
-    "name": "Erika (Viridian Gym)",
-    "location": "Viridian Gym (Postgame)",
+    "name": "Erika (Celadon Gym)",
+    "location": "Celadon Gym (Postgame)",
     "badge": "",
     "mons": [
       {
@@ -3490,8 +3490,8 @@
     "kind": "story",
     "gymOrder": 0,
     "cap": 67,
-    "name": "Janine (Viridian Gym)",
-    "location": "Viridian Gym (Postgame)",
+    "name": "Janine (Fuchsia Gym)",
+    "location": "Fuchsia Gym (Postgame)",
     "badge": "",
     "mons": [
       {
@@ -3566,8 +3566,8 @@
     "kind": "story",
     "gymOrder": 0,
     "cap": 67,
-    "name": "Sabrina (Viridian Gym)",
-    "location": "Viridian Gym (Postgame)",
+    "name": "Sabrina (Saffron Gym)",
+    "location": "Saffron Gym (Postgame)",
     "badge": "",
     "mons": [
       {
@@ -3642,8 +3642,8 @@
     "kind": "story",
     "gymOrder": 0,
     "cap": 67,
-    "name": "Blaine (Viridian Gym)",
-    "location": "Viridian Gym (Postgame)",
+    "name": "Blaine (Seafoam Gym)",
+    "location": "Seafoam Gym (Postgame)",
     "badge": "",
     "mons": [
       {

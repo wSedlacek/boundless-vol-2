@@ -5,11 +5,51 @@ from pathlib import Path
 
 import ndspy.narc
 
+from tools.vol3.vol3_layout import VOL3_JOHTO_EXTRA_COUNT, VOL3_KANTO_TRAINER_BASE, VOL3_KANTO_TRAINER_COUNT
 from tools.vol2.vol2_lib import (
     BB2Lookup, TR3D_FILE_IDX, TR3D_MAGIC, TR3D_STRIDE, TR3D_TRAINER_COUNT, encode_trainer, sync_boss_trainer_overrides,
 )
 
 DATA = Path(__file__).resolve().parents[2] / 'data'
+
+
+def kanto_trainers():
+    rows = json.loads((DATA / 'vol3/kanto_trainers.json').read_text())
+    end = VOL3_KANTO_TRAINER_BASE + VOL3_KANTO_TRAINER_COUNT
+    if end > 2000 or [t['id'] for t in rows] != list(range(VOL3_KANTO_TRAINER_BASE, end)):
+        raise ValueError('Kanto trainers must follow Act I and stay below script ID 5000')
+    teams = {tuple(sorted(m['species'] for m in t['pokemon'])) for t in rows}
+    if len(teams) != len(rows) or len({t['name'] for t in rows}) != len(rows):
+        raise ValueError('Duplicate Kanto trainer name or lineup')
+    return rows
+
+
+JOHTO_LOCATIONS = {
+    1036: 'Route 32', 1039: 'Route 34', 1041: 'Route 35', 1045: 'Route 38', 1046: 'Route 39',
+    1061: 'Route 40', 1080: 'Route 41', 1050: 'Route 42', 1052: 'Route 43', 1054: 'Route 44',
+    1168: 'Route 45', 1238: 'Ice Path 1F', 1239: 'Ice Path B1F', 1219: 'Victory Road 1F', 1222: 'Mt. Mortar 1F Back',
+}
+
+
+def johto_extra_trainers():
+    rows = json.loads((DATA / 'vol3/johto_extra_trainers.json').read_text())
+    start = VOL3_KANTO_TRAINER_BASE + VOL3_KANTO_TRAINER_COUNT
+    if [t['id'] for t in rows] != list(range(start, start + VOL3_JOHTO_EXTRA_COUNT)):
+        raise ValueError('Johto challengers must follow Kanto in the trainer bank')
+    if {t['zone'] for t in rows} != JOHTO_LOCATIONS.keys():
+        raise ValueError('Missing or unknown Johto trainer location')
+    teams = {tuple(sorted(m['species'] for m in t['pokemon'])) for t in rows}
+    if len(teams) != len(rows) or len({t['name'] for t in rows}) != len(rows):
+        raise ValueError('Duplicate Johto trainer name or lineup')
+    return rows
+
+
+def encode_regional_trainer(trainer, lookup, personal):
+    # Bit 1 of the flags byte carries the ninth trainer class bit.
+    cls = trainer['trainer_class']
+    spec = {**trainer, 'trainer_class': cls & 255, 'money': 12}
+    header, party = encode_trainer(bytes(20), spec, lookup, personal)
+    return header[:16] + bytes([(cls >> 8) << 1]) + header[17:], party
 
 
 def act_one_teams():

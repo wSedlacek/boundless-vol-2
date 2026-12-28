@@ -11,6 +11,7 @@
 #include "battle/view/view_core.h"
 #include "constants/battle.h"
 #include "constants/battle_view_effects.h"
+#include "constants/directions.h"
 #include "constants/flags.h"
 #include "constants/items.h"
 #include "constants/moves.h"
@@ -1007,6 +1008,29 @@ static u8 sFractureSaveRetries;
 #define VOL3_FLAG_HIDE_CHASM_DEFEAT_CAST   0x3E61u
 #define VOL3_WORK_FOLLOWER_TOGGLE          0x5004u
 
+static void prepare_chasm_battle(EventWork *ew)
+{
+    if (ew == NULL) {
+        return;
+    }
+    /* Cave entry 2 uses work 3 to position Ghetsis and the freed dragon after defusion. */
+    u16 *story = EventWork_GetWorkPtr(ew, VOL3_GIANT_CHASM_STORY_WORK_ID);
+    if (story != NULL) {
+        *story = 3u;
+    }
+    u16 *follower = EventWork_GetWorkPtr(ew, VOL3_WORK_FOLLOWER_TOGGLE);
+    if (follower != NULL) {
+        *follower = 3u;
+    }
+    EventWork_FlagReset(ew, 0x0375u); /* Ghetsis */
+    EventWork_FlagReset(ew, 0x0376u); /* N */
+    EventWork_FlagReset(ew, 0x0378u); /* Zekrom or Reshiram */
+    EventWork_FlagSet(ew, 0x0379u);   /* Fused Kyurem */
+    EventWork_FlagSet(ew, 0x03C8u);   /* Shadow Triad */
+    EventWork_FlagSet(ew, 0x03C9u);   /* Colress */
+    EventWork_FlagSet(ew, VOL3_FLAG_HIDE_CHASM_DEFEAT_CAST);
+}
+
 static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *state, void *data)
 {
     GameSystem *gsys = GameEvent_GetGameSystem(event);
@@ -1014,28 +1038,7 @@ static GameEventReturnCode vol3_fracture_exit_callback(GameEvent *event, u32 *st
     (void)data;
 
     if (*state == 0u) {
-        /* Reopen Giant Chasm Cave (z=604) directly in the exact pre-battle state
-         * (Ghetsis uid=0, N uid=4, Dragon uid=1 untouched where they stood), with only
-         * Rosa's follower recalled so she stands without her locked Pokemon. */
-        EventWork *ew = (gameData != NULL) ? GameData_GetEventWork(gameData) : NULL;
-        if (ew != NULL) {
-            u16 *flw = EventWork_GetWorkPtr(ew, VOL3_WORK_FOLLOWER_TOGGLE);
-            if (flw != NULL) {
-                *flw = 3u; /* Temp recall follower */
-            }
-            /* Guarantee canonical post-Kyurem / pre-Ghetsis Giant Chasm actor state so
-             * scr=2 places Ghetsis (uid=0) at (17,16) LEFT, N (uid=4) at (17,19) UP,
-             * and Zekrom/Reshiram (uid=3) at (15,22) UP with fused Kyurem (uid=1) gone. */
-            EventWork_FlagReset(ew, 0x0375u); /* Ghetsis visible */
-            EventWork_FlagReset(ew, 0x0376u); /* N visible */
-            EventWork_FlagReset(ew, 0x0378u); /* Freed dragon visible */
-            EventWork_FlagSet(ew, 0x0379u);   /* Fused Kyurem hidden */
-            u16 *w4072 = EventWork_GetWorkPtr(ew, 0x4072u);
-            if (w4072 != NULL && *w4072 < 3u) {
-                *w4072 = 3u;
-            }
-            EventWork_FlagSet(ew, VOL3_FLAG_HIDE_CHASM_DEFEAT_CAST);
-        }
+        prepare_chasm_battle(gameData != NULL ? GameData_GetEventWork(gameData) : NULL);
         GFL_SoundBGMStopImmediate();
         GameEvent_ChainNext(event, vol3_fracture_ui_create_lockout_event(gsys));
         *state = 1u;
@@ -1692,26 +1695,12 @@ u16 vol3_story_execute_action_ex(GameSystem *gsys, u16 action, bool *out_chained
         if (gsys != NULL && gameData != NULL && warp_zone != 0u) {
             /* Only Rosa stood inside Giant Chasm; ensure control is on Rosa for Return #1. */
             vol3_ensure_playing_character_for_warp(gsys, false);
-            EventWork *ew = GameData_GetEventWork(gameData);
-            if (ew != NULL) {
-                u16 *chasmWork = EventWork_GetWorkPtr(ew, (u16)VOL3_GIANT_CHASM_STORY_WORK_ID);
-                if (chasmWork != NULL) {
-                    *chasmWork = 3u; /* Ready Ghetsis tr=345 trigger in Giant Chasm Cave (z=604). */
-                }
-                /* Restore Ghetsis, N, and the freed dragon (S2-06B hides Ghetsis via 0x0375). */
-                EventWork_FlagReset(ew, 0x0375u); /* Ghetsis visible */
-                EventWork_FlagReset(ew, 0x0376u); /* N visible */
-                EventWork_FlagReset(ew, 0x0378u); /* Freed dragon visible */
-                EventWork_FlagSet(ew, 0x0379u);   /* Fused Kyurem hidden */
-                EventWork_FlagSet(ew, 0x03C8u);   /* Shadow Triad hidden */
-                EventWork_FlagSet(ew, 0x03C9u);   /* Colress hidden */
-            }
+            prepare_chasm_battle(GameData_GetEventWork(gameData));
             GameEvent *ev = NULL;
             Field *field = GSYS_GetField(gsys);
             if (field != NULL) {
-                /* The cave's own fly position is inside its wall. */
                 VecFx32 pos = {(VOL3_RETURN1_X << 16) + 0x8000, 0, (VOL3_RETURN1_Z << 16) + 0x8000};
-                ev = EventMapChangeWarp_CreateGrid(gsys, field, warp_zone, &pos, 0u, FALSE);
+                ev = EventMapChangeWarp_CreateGrid(gsys, field, warp_zone, &pos, DIR_RIGHT, FALSE);
             }
             if (ev != NULL) {
                 GameEvent *now = GSYS_GetNowEvent(gsys);

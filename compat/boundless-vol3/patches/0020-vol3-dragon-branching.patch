@@ -345,7 +345,7 @@ index 523b300d51..049c2c8688 100644
      u8 withArticle = VM_Read8(vm);
  
 diff --git a/src/pml/pml_trainer_tool.c b/src/pml/pml_trainer_tool.c
-index d46adac802..511aa806b1 100644
+index 869ea70303..5dc8b6de05 100644
 --- a/src/pml/pml_trainer_tool.c
 +++ b/src/pml/pml_trainer_tool.c
 @@ -25,6 +25,7 @@

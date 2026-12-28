@@ -21,7 +21,7 @@ index ff9c60b762..1bf36373be 100644
      if (check == NULL) {
          return TRUE;
 diff --git a/src/field/event/event_proc_link.c b/src/field/event/event_proc_link.c
-index ba97dc6f08..62faa751cc 100644
+index 43f55e7f5e..7bb1b3e2ff 100644
 --- a/src/field/event/event_proc_link.c
 +++ b/src/field/event/event_proc_link.c
 @@ -1,6 +1,7 @@

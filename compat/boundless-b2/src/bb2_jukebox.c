@@ -3,6 +3,9 @@
 
 #define BB2_JUKEBOX_INCLUDE_CATALOG
 #include "jukebox_catalog.h"
+#if __has_include("vol3_jukebox.h")
+#include "vol3_jukebox.h"
+#endif
 
 #include <string.h>
 #if defined(SDK_PORT_3DS)
@@ -39,12 +42,16 @@ static size_t jb_append_u32(char *dst, size_t pos, size_t cap, uint32_t v) {
 static int32_t sGameplayRefCount = 0;
 static uint16_t sLastZoneBgm = 0u;
 
+static uint16_t sanitize_track(uint16_t id) {
+    return bb2_jukebox_find_index(id) ? id : 0u;
+}
+
 uint16_t bb2_jukebox_get_track(void) {
     uint16_t *slot = bb2_event_work_get_work_ptr(BB2_JUKEBOX_RGNV_WORK);
     if (slot == NULL) {
         return 0u;
     }
-    return bb2_jukebox_sanitize_id(*slot);
+    return sanitize_track(*slot);
 }
 
 void bb2_jukebox_set_track(uint16_t bgm_id) {
@@ -52,7 +59,7 @@ void bb2_jukebox_set_track(uint16_t bgm_id) {
     if (slot == NULL) {
         return;
     }
-    *slot = bb2_jukebox_sanitize_id(bgm_id);
+    *slot = sanitize_track(bgm_id);
 }
 
 void bb2_jukebox_set_gameplay_active(bool active) {
@@ -68,11 +75,17 @@ bool bb2_jukebox_is_gameplay_active(void) {
 }
 
 bool bb2_jukebox_is_overridable_seq(uint16_t seq_id) {
+#ifdef VOL3_JUKEBOX_H
+    if (seq_id >= 3003u) {
+        return seq_id <= 3029u || (seq_id >= 3037u && seq_id <= 3209u) ||
+               (seq_id >= 3216u && seq_id <= 3349u);
+    }
+#endif
     return bb2_jukebox_is_overridable_bgm(seq_id) != 0;
 }
 
 static void bb2_jukebox_note_zone_bgm(uint16_t bgm_id) {
-    if (bb2_jukebox_is_overridable_bgm(bgm_id)) {
+    if (bb2_jukebox_is_overridable_seq(bgm_id)) {
         sLastZoneBgm = bgm_id;
     }
 }
@@ -116,7 +129,7 @@ bool bb2_jukebox_filter_field_request(int *cmd, uint32_t *bgm, uint16_t *fade_ou
         if (bb2_jukebox_should_remember_field_bgm(*cmd, orig, track)) {
             bb2_jukebox_note_zone_bgm(orig);
         }
-        if (track != 0u && bb2_jukebox_is_overridable_bgm(orig)) {
+        if (track != 0u && bb2_jukebox_is_overridable_seq(orig)) {
             *bgm = (uint32_t)track;
         }
 #if defined(SDK_PORT_3DS)
@@ -139,25 +152,45 @@ bool bb2_jukebox_filter_field_request(int *cmd, uint32_t *bgm, uint16_t *fade_ou
 }
 
 uint32_t bb2_jukebox_track_count(void) {
+#ifdef VOL3_JUKEBOX_H
+#if defined(SDK_PORT_3DS)
+    if (!NNS_SndArcGetCurrent() || !NNS_SndArcGetSeqInfo(3349)) {
+        return BB2_JUKEBOX_TRACK_COUNT + VOL3_BASE_EXTRAS;
+    }
+#endif
+    return BB2_JUKEBOX_TRACK_COUNT + sizeof(kVol3Tracks) / sizeof(kVol3Tracks[0]);
+#else
     return BB2_JUKEBOX_TRACK_COUNT;
+#endif
 }
 
 uint16_t bb2_jukebox_track_id(uint32_t idx) {
-    if (idx >= BB2_JUKEBOX_TRACK_COUNT) {
-        return 0u;
-    }
-    return kBb2JukeboxTrackIds[idx];
+    if (idx < BB2_JUKEBOX_TRACK_COUNT) return kBb2JukeboxTrackIds[idx];
+#ifdef VOL3_JUKEBOX_H
+    if (idx < bb2_jukebox_track_count()) return kVol3Tracks[idx - BB2_JUKEBOX_TRACK_COUNT].id;
+#endif
+    return 0u;
 }
 
 uint32_t bb2_jukebox_find_index(uint16_t bgm_id) {
-    return bb2_jukebox_find_track_index(bgm_id);
+    uint32_t idx = bb2_jukebox_find_track_index(bgm_id);
+#ifdef VOL3_JUKEBOX_H
+    if (bgm_id && !idx) {
+        uint32_t count = bb2_jukebox_track_count() - BB2_JUKEBOX_TRACK_COUNT;
+        for (uint32_t i = 0; i < count; ++i) {
+            if (kVol3Tracks[i].id == bgm_id) return BB2_JUKEBOX_TRACK_COUNT + i;
+        }
+    }
+#endif
+    return idx;
 }
 
 static uint32_t step_track(uint32_t cur_idx, int dir) {
-    int32_t v = (int32_t)(cur_idx % BB2_JUKEBOX_TRACK_COUNT) + dir;
+    int32_t count = (int32_t)bb2_jukebox_track_count();
+    int32_t v = (int32_t)(cur_idx % (uint32_t)count) + dir;
     if (v < 0) {
-        v = (int32_t)BB2_JUKEBOX_TRACK_COUNT - 1;
-    } else if (v >= (int32_t)BB2_JUKEBOX_TRACK_COUNT) {
+        v = count - 1;
+    } else if (v >= count) {
         v = 0;
     }
     return (uint32_t)v;
@@ -172,20 +205,37 @@ uint32_t bb2_jukebox_step_track(uint32_t cur_idx, int dir) {
     return selected;
 }
 
-uint32_t bb2_jukebox_step_category(uint32_t cur_idx, int dir) {
-    uint32_t cat = bb2_jukebox_track_category(cur_idx);
-    if (dir >= 0) {
-        cat = (cat + 1u >= BB2_JUKEBOX_CAT_COUNT) ? 0u : (cat + 1u);
-    } else {
-        cat = (cat == 0u) ? (BB2_JUKEBOX_CAT_COUNT - 1u) : (cat - 1u);
+static uint32_t category_start(uint32_t idx, const char **name) {
+#ifdef VOL3_JUKEBOX_H
+    if (idx >= BB2_JUKEBOX_TRACK_COUNT) {
+        uint32_t cat = 0;
+        while (cat + 1 < sizeof(kVol3Categories) / sizeof(kVol3Categories[0]) &&
+               kVol3Categories[cat + 1].start <= idx - BB2_JUKEBOX_TRACK_COUNT) ++cat;
+        if (name) *name = kVol3Categories[cat].name;
+        return BB2_JUKEBOX_TRACK_COUNT + kVol3Categories[cat].start;
     }
+#endif
+    uint32_t cat = bb2_jukebox_track_category(idx);
+    if (name) *name = kBb2JukeboxCatNames[cat];
     return kBb2JukeboxCatBounds[cat];
+}
+
+uint32_t bb2_jukebox_step_category(uint32_t cur_idx, int dir) {
+    uint32_t count = bb2_jukebox_track_count();
+    if (cur_idx >= count) cur_idx = 0;
+    uint32_t start = category_start(cur_idx, NULL);
+    if (dir < 0) return category_start((start ? start : count) - 1, NULL);
+    while (++cur_idx < count && category_start(cur_idx, NULL) == start) {}
+    return cur_idx == count ? 0u : cur_idx;
 }
 
 void bb2_jukebox_format_label(uint32_t idx, char *buf, size_t cap) {
     if (buf == NULL || cap == 0u) return;
-    if (idx >= BB2_JUKEBOX_TRACK_COUNT) idx = 0u;
+    if (idx >= bb2_jukebox_track_count()) idx = 0u;
     const char *name = bb2_jukebox_track_name(idx);
+#ifdef VOL3_JUKEBOX_H
+    if (idx >= BB2_JUKEBOX_TRACK_COUNT) name = kVol3Tracks[idx - BB2_JUKEBOX_TRACK_COUNT].name;
+#endif
     size_t len = strlen(name);
     size_t pos = 0u;
     pos = jb_append_str(buf, pos, cap, "< ", 2u);
@@ -201,14 +251,15 @@ void bb2_jukebox_format_label(uint32_t idx, char *buf, size_t cap) {
 
 void bb2_jukebox_format_desc(uint32_t idx, char *buf, size_t cap) {
     if (buf == NULL || cap == 0u) return;
-    if (idx >= BB2_JUKEBOX_TRACK_COUNT) idx = 0u;
-    uint32_t cat = bb2_jukebox_track_category(idx);
+    if (idx >= bb2_jukebox_track_count()) idx = 0u;
+    const char *category;
+    category_start(idx, &category);
     size_t pos = 0u;
-    pos = jb_append_str(buf, pos, cap, kBb2JukeboxCatNames[cat], 32u);
+    pos = jb_append_str(buf, pos, cap, category, 32u);
     pos = jb_append_str(buf, pos, cap, " (", 2u);
     pos = jb_append_u32(buf, pos, cap, idx + 1u);
     pos = jb_append_str(buf, pos, cap, "/", 1u);
-    pos = jb_append_u32(buf, pos, cap, BB2_JUKEBOX_TRACK_COUNT);
+    pos = jb_append_u32(buf, pos, cap, bb2_jukebox_track_count());
     pos = jb_append_str(buf, pos, cap, ")\nL/R: Category  Left/Right: Track  Y: Reset", 64u);
     buf[pos] = '\0';
 }

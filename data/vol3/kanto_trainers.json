@@ -1,0 +1,190 @@
+[
+  {"id": 1960, "map": 9, "x": 1041, "z": 335, "name": "Finn", "trainer_class": 2, "prompt": "Race you to the next sign?", "pokemon": [
+    {"species": "Raticate", "level": 53, "ability_slot": 1, "moves": ["Double-Edge", "Swords Dance", "Endeavor", "Super Fang"]},
+    {"species": "Pidgeot", "level": 54, "ability_slot": 1, "moves": ["Uproar", "Hurricane", "Focus Blast", "Toxic"]},
+    {"species": "Arcanine", "level": 55, "ability_slot": 2, "moves": ["Flare Blitz", "Will-O-Wisp", "Head Smash", "Outrage"], "item": "Charcoal"}
+  ]},
+  {"id": 1961, "map": 10, "x": 1038, "z": 210, "name": "Kit", "trainer_class": 400, "prompt": "Mind the silk on your shoes!", "pokemon": [
+    {"species": "Butterfree", "level": 54, "ability_slot": 2, "moves": ["Bug Buzz", "Air Slash", "Defog", "Hurricane"]},
+    {"species": "Scyther", "level": 56, "ability_slot": 1, "moves": ["X-Scissor", "Dual Wingbeat", "Swords Dance", "Psycho Cut"]}
+  ]},
+  {"id": 1962, "map": 11, "x": 1110, "z": 99, "name": "Beck", "trainer_class": 410, "prompt": "Still got breath for a battle?", "pokemon": [
+    {"species": "Graveler", "level": 55, "ability_slot": 3, "moves": ["Stealth Rock", "Bulldoze", "Stone Edge", "Skull Bash"]},
+    {"species": "Golem", "level": 57, "ability_slot": 2, "moves": ["Stone Edge", "Heavy Slam", "Stealth Rock", "Skull Bash"], "item": "Hard Stone"}
+  ]},
+  {"id": 1963, "map": 12, "x": 1214, "z": 115, "name": "Mira", "trainer_class": 422, "prompt": "Hear that echo from Mt. Moon?", "pokemon": [
+    {"species": "Clefable", "level": 55, "ability_slot": 1, "moves": ["Moonblast", "Stealth Rock", "Meteor Mash", "Body Slam"]},
+    {"species": "Wigglytuff", "level": 57, "ability_slot": 2, "moves": ["Tri Attack", "Moonblast", "Magical Leaf", "Hyper Voice"]}
+  ]},
+  {"id": 1964, "map": 14, "x": 1291, "z": 272, "name": "Nell", "trainer_class": 413, "prompt": "My team grew up on this road.", "pokemon": [
+    {"species": "Persian", "level": 54, "ability_slot": 1, "moves": ["Hyper Voice", "Bullet Seed", "Spikes", "Assurance"]},
+    {"species": "Nidoqueen", "level": 56, "ability_slot": 2, "moves": ["Sludge Wave", "Superpower", "Stealth Rock", "Skull Bash"]}
+  ]},
+  {"id": 1965, "map": 16, "x": 1360, "z": 243, "name": "Arun", "trainer_class": 401, "prompt": "Pick a move. I'll guess it.", "pokemon": [
+    {"species": "Hypno", "level": 56, "ability_slot": 3, "moves": ["Psychic", "Dark Pulse", "Focus Blast", "Nasty Plot"]},
+    {"species": "Kadabra", "level": 57, "ability_slot": 1, "moves": ["Shock Wave", "Encore", "Reflect", "Psyshock"]},
+    {"species": "Exeggutor", "level": 58, "ability_slot": 3, "moves": ["Leaf Storm", "Psychic", "Psychic Noise", "SolarBeam"], "item": "Miracle Seed"}
+  ]},
+  {"id": 1966, "map": 17, "x": 1355, "z": 140, "name": "Marco", "trainer_class": 423, "prompt": "Last bend before the river!", "pokemon": [
+    {"species": "Sandslash", "level": 57, "ability_slot": 1, "moves": ["Earthquake", "Swords Dance", "Gunk Shot", "Sandstorm"]},
+    {"species": "Nidoking", "level": 59, "ability_slot": 1, "moves": ["Sludge Wave", "Toxic Spikes", "Thrash", "Gunk Shot"]}
+  ]},
+  {"id": 1967, "map": 19, "x": 1363, "z": 300, "name": "Ross", "trainer_class": 402, "prompt": "Just got shore leave. Battle?", "pokemon": [
+    {"species": "Machoke", "level": 56, "ability_slot": 1, "moves": ["Drain Punch", "Knock Off", "Stone Edge", "Cross Chop"]},
+    {"species": "Poliwrath", "level": 58, "ability_slot": 1, "moves": ["Liquidation", "Wave Crash", "Jet Punch", "Surging Strikes"]}
+  ]},
+  {"id": 1968, "map": 20, "x": 1420, "z": 274, "name": "Dale", "trainer_class": 29, "prompt": "The fish can wait a minute.", "pokemon": [
+    {"species": "Seaking", "level": 57, "ability_slot": 1, "moves": ["Aqua Tail", "Megahorn", "Poison Jab", "Toxic"]},
+    {"species": "Gyarados", "level": 59, "ability_slot": 2, "moves": ["Waterfall", "Crunch", "Ice Fang", "Dragon Dance"]}
+  ]},
+  {"id": 1969, "map": 21, "x": 1350, "z": 374, "name": "Iris", "trainer_class": 412, "prompt": "Watch the wind off the water.", "pokemon": [
+    {"species": "Dodrio", "level": 57, "ability_slot": 2, "moves": ["Headlong Rush", "Brave Bird", "Thrash", "Swords Dance"]},
+    {"species": "Noctowl", "level": 58, "ability_slot": 2, "moves": ["Psychic", "Air Slash", "Moonblast", "Hurricane"]},
+    {"species": "Skarmory", "level": 59, "ability_slot": 2, "moves": ["Iron Head", "Brave Bird", "Spikes", "Night Slash"], "item": "Rocky Helmet"}
+  ]},
+  {"id": 1970, "map": 22, "x": 1361, "z": 400, "name": "Fern", "trainer_class": 422, "prompt": "See those tracks in the grass?", "pokemon": [
+    {"species": "Vileplume", "level": 58, "ability_slot": 2, "moves": ["Petal Dance", "Sludge Wave", "Toxic", "Apple Acid"]},
+    {"species": "Tangela", "level": 59, "ability_slot": 1, "moves": ["Power Whip", "SolarBeam", "Grassy Terrain", "Wring Out"]},
+    {"species": "Victreebel", "level": 60, "ability_slot": 2, "moves": ["Leaf Storm", "Poison Jab", "Sucker Punch", "Leech Life"], "item": "Black Sludge"}
+  ]},
+  {"id": 1971, "map": 23, "x": 1280, "z": 432, "name": "Cal", "trainer_class": 416, "prompt": "One last test before town?", "pokemon": [
+    {"species": "Magneton", "level": 58, "ability_slot": 3, "moves": ["Flash Cannon", "Tri Attack", "Thunder Wave", "Steel Beam"]},
+    {"species": "Alakazam", "level": 60, "ability_slot": 1, "moves": ["Psychic", "Energy Ball", "Aura Sphere", "Calm Mind"], "item": "TwistedSpoon"}
+  ]},
+  {"id": 1972, "map": 25, "x": 1136, "z": 318, "name": "Dash", "trainer_class": 405, "prompt": "Can you keep up on foot?", "pokemon": [
+    {"species": "Rapidash", "level": 58, "ability_slot": 2, "moves": ["Flare Blitz", "Megahorn", "Will-O-Wisp", "Hi Jump Kick"]},
+    {"species": "Dodrio", "level": 59, "ability_slot": 2, "moves": ["Headlong Rush", "Brave Bird", "Thrash", "Swords Dance"]},
+    {"species": "Electrode", "level": 60, "ability_slot": 1, "moves": ["Tri Attack", "Zap Cannon", "Mirror Coat", "Gyro Ball"], "item": "Magnet"}
+  ]},
+  {"id": 1973, "map": 26, "x": 1167, "z": 434, "name": "Wren", "trainer_class": 412, "prompt": "My flock rides the updraft.", "pokemon": [
+    {"species": "Xatu", "level": 57, "ability_slot": 2, "moves": ["Psychic", "Air Slash", "Psystrike", "Cosmic Power"]},
+    {"species": "Aerodactyl", "level": 59, "ability_slot": 1, "moves": ["Head Smash", "Dual Wingbeat", "Stealth Rock", "Iron Head"]}
+  ]},
+  {"id": 1974, "map": 27, "x": 952, "z": 271, "name": "Leon", "trainer_class": 405, "prompt": "Heading east? Try my team!", "pokemon": [
+    {"species": "Primeape", "level": 56, "ability_slot": 1, "moves": ["Outrage", "StompingTantrum", "Cross Chop", "Rage Fist"]},
+    {"species": "Golduck", "level": 57, "ability_slot": 2, "moves": ["Hydro Pump", "Psychic", "Vacuum Wave", "Nasty Plot"]},
+    {"species": "Rhydon", "level": 58, "ability_slot": 1, "moves": ["Outrage", "Megahorn", "Double-Edge", "Earthquake"], "item": "Passho Berry"}
+  ]},
+  {"id": 1975, "map": 28, "x": 1325, "z": 80, "name": "Ruby", "trainer_class": 49, "prompt": "The bridge is our practice run.", "pokemon": [
+    {"species": "Raichu", "level": 58, "ability_slot": 1, "moves": ["ExtremeSpeed", "Surf", "Thunder Wave", "Zippy Zap"]},
+    {"species": "Ninetales", "level": 59, "ability_slot": 1, "moves": ["Moonblast", "Will-O-Wisp", "Heat Wave", "Mystical Fire"]},
+    {"species": "Vaporeon", "level": 60, "ability_slot": 1, "moves": ["Hydro Pump", "Hyper Voice", "Water Spout", "Calm Mind"], "item": "Mystic Water"}
+  ]},
+  {"id": 1976, "map": 29, "x": 1346, "z": 49, "name": "Lewis", "trainer_class": 428, "prompt": "I study how teams adapt.", "pokemon": [
+    {"species": "Kecleon", "level": 59, "ability_slot": 1, "moves": ["Slash", "Thunder Wave", "Outrage", "Power Whip"]},
+    {"species": "Porygon2", "level": 60, "ability_slot": 2, "moves": ["Swift", "Discharge", "Signal Beam", "Tri Attack"]},
+    {"species": "Jolteon", "level": 61, "ability_slot": 2, "moves": ["Thunderbolt", "Aura Sphere", "Hyper Voice", "Signal Beam"], "item": "Wise Glasses"}
+  ]},
+  {"id": 1977, "map": 91, "x": 1203, "z": 458, "name": "Pia", "trainer_class": 409, "prompt": "A quick match between waves?", "pokemon": [
+    {"species": "Dewgong", "level": 57, "ability_slot": 1, "moves": ["Surf", "Ice Beam", "Signal Beam", "Toxic"]},
+    {"species": "Corsola", "level": 58, "ability_slot": 1, "moves": ["Flail", "Earth Power", "Mirror Coat", "Power Gem"]},
+    {"species": "Starmie", "level": 59, "ability_slot": 1, "moves": ["Psychic", "Power Gem", "Flip Turn", "Psystrike"], "item": "Mystic Water"}
+  ]},
+  {"id": 1978, "map": 92, "x": 1119, "z": 497, "name": "Hugo", "trainer_class": 408, "prompt": "The current brought me here!", "pokemon": [
+    {"species": "Cloyster", "level": 58, "ability_slot": 1, "moves": ["Hydro Pump", "Icicle Spear", "Rock Blast", "Shell Smash"]},
+    {"species": "Tentacruel", "level": 59, "ability_slot": 1, "moves": ["Hydro Pump", "Sludge Wave", "Toxic Spikes", "Hex"]},
+    {"species": "Lapras", "level": 60, "ability_slot": 1, "moves": ["Toxic", "Wish", "Draco Meteor", "Blizzard"], "item": "Leftovers"}
+  ]},
+  {"id": 1979, "map": 93, "x": 1048, "z": 412, "name": "Reed", "trainer_class": 29, "prompt": "Look what took my last bait!", "pokemon": [
+    {"species": "Qwilfish", "level": 56, "ability_slot": 1, "moves": ["Flip Turn", "Barb Barrage", "Toxic Spikes", "Haze"]},
+    {"species": "Gyarados", "level": 58, "ability_slot": 2, "moves": ["Waterfall", "Crunch", "Ice Fang", "Dragon Dance"], "item": "Lum Berry"}
+  ]},
+  {"id": 1980, "map": 388, "x": 1416, "z": 201, "name": "Ada", "trainer_class": 52, "prompt": "Can you handle a power surge?", "pokemon": [
+    {"species": "Electabuzz", "level": 58, "ability_slot": 1, "moves": ["Thunder", "Wild Charge", "Thunderbolt", "Close Combat"]},
+    {"species": "Electrode", "level": 59, "ability_slot": 1, "moves": ["Tri Attack", "Zap Cannon", "Mirror Coat", "Gyro Ball"]},
+    {"species": "Magnezone", "level": 60, "ability_slot": 2, "moves": ["Flash Cannon", "Tri Attack", "Thunder Wave", "Gyro Ball"], "item": "Air Balloon"}
+  ]},
+  {"id": 1981, "map": 414, "x": 1029, "z": 131, "name": "Brook", "trainer_class": 400, "prompt": "The beetles here know my step.", "pokemon": [
+    {"species": "Venomoth", "level": 55, "ability_slot": 2, "moves": ["Bug Buzz", "Psychic", "Toxic Spikes", "Poison Fang"]},
+    {"species": "Heracross", "level": 57, "ability_slot": 2, "moves": ["FirstImpression", "Close Combat", "Swords Dance", "Thrash"]}
+  ]},
+  {"id": 1982, "map": 480, "x": 12, "z": 5, "name": "Sumi", "trainer_class": 49, "prompt": "Think you found Janine?", "pokemon": [
+    {"species": "Ariados", "level": 60, "ability_slot": 2, "moves": ["Sticky Web", "Megahorn", "Gunk Shot", "Sucker Punch"]},
+    {"species": "Weezing", "level": 61, "ability_slot": 1, "moves": ["Flamethrower", "Toxic Spikes", "Psybeam", "Destiny Bond"]},
+    {"species": "Crobat", "level": 62, "ability_slot": 1, "moves": ["Gunk Shot", "U-turn", "Brave Bird", "Haze"], "item": "Black Sludge"}
+  ]},
+  {"id": 1983, "map": 480, "x": 3, "z": 10, "name": "Jo", "trainer_class": 49, "prompt": "Got time for a decoy?", "pokemon": [
+    {"species": "Venomoth", "level": 60, "ability_slot": 2, "moves": ["Bug Buzz", "Psychic", "Toxic Spikes", "Poison Fang"]},
+    {"species": "Arbok", "level": 61, "ability_slot": 2, "moves": ["Poison Fang", "Crunch", "Glare", "Haze"]},
+    {"species": "Drapion", "level": 62, "ability_slot": 2, "moves": ["Poison Jab", "Night Slash", "Knock Off", "Wicked Blow"], "item": "Scope Lens"}
+  ]},
+  {"id": 1984, "map": 480, "x": 9, "z": 11, "name": "Yui", "trainer_class": 49, "prompt": "My disguise fooled you, right?", "pokemon": [
+    {"species": "Golbat", "level": 60, "ability_slot": 1, "moves": ["Cross Poison", "Toxic", "Acrobatics", "Brave Bird"]},
+    {"species": "Muk", "level": 61, "ability_slot": 1, "moves": ["Gunk Shot", "Toxic", "Drain Punch", "Acid Armor"]},
+    {"species": "Toxicroak", "level": 62, "ability_slot": 2, "moves": ["Gunk Shot", "Close Combat", "Taunt", "Flatter"], "item": "Black Belt"}
+  ]},
+  {"id": 1985, "map": 480, "x": 3, "z": 18, "name": "Ren", "trainer_class": 49, "prompt": "A real ninja leaves no tracks.", "pokemon": [
+    {"species": "Beedrill", "level": 60, "ability_slot": 1, "moves": ["Pin Missile", "Poison Jab", "Drill Run", "Defog"]},
+    {"species": "Tentacruel", "level": 61, "ability_slot": 1, "moves": ["Hydro Pump", "Sludge Wave", "Toxic Spikes", "Hex"]},
+    {"species": "Nidoking", "level": 62, "ability_slot": 2, "moves": ["Sludge Wave", "Earthquake", "Thrash", "Gunk Shot"], "item": "Life Orb"}
+  ]},
+  {"id": 1986, "map": 457, "x": 14, "z": 17, "name": "Ashby", "trainer_class": 418, "prompt": "Warm up before you face Blaine?", "pokemon": [
+    {"species": "Magmar", "level": 60, "ability_slot": 1, "moves": ["Sludge Bomb", "Searing Shot", "Fire Blast", "Flamethrower"]},
+    {"species": "Flareon", "level": 61, "ability_slot": 1, "moves": ["Flare Blitz", "Superpower", "Fire Blast", "Sacred Fire"]},
+    {"species": "Rapidash", "level": 62, "ability_slot": 2, "moves": ["Flare Blitz", "Megahorn", "Will-O-Wisp", "Hi Jump Kick"], "item": "Charcoal"}
+  ]},
+  {"id": 1987, "map": 457, "x": 17, "z": 10, "name": "Ira", "trainer_class": 52, "prompt": "How hot can this cave get?", "pokemon": [
+    {"species": "Weezing", "level": 61, "ability_slot": 1, "moves": ["Flamethrower", "Toxic Spikes", "Psybeam", "Destiny Bond"]},
+    {"species": "Houndoom", "level": 62, "ability_slot": 1, "moves": ["Dark Pulse", "Overheat", "Nasty Plot", "Fire Blast"]},
+    {"species": "Magmortar", "level": 63, "ability_slot": 2, "moves": ["Dragon Pulse", "Energy Ball", "Aura Sphere", "Searing Shot"], "item": "Wise Glasses"}
+  ]},
+  {"id": 1988, "map": 457, "x": 9, "z": 17, "name": "Cora", "trainer_class": 49, "prompt": "Watch where the steam rises.", "pokemon": [
+    {"species": "Ninetales", "level": 60, "ability_slot": 1, "moves": ["Moonblast", "Will-O-Wisp", "Heat Wave", "Mystical Fire"]},
+    {"species": "Camerupt", "level": 61, "ability_slot": 1, "moves": ["Eruption", "Heat Wave", "Hydro Steam", "Earthquake"]},
+    {"species": "Arcanine", "level": 62, "ability_slot": 1, "moves": ["Flare Blitz", "Will-O-Wisp", "Head Smash", "Overheat"], "item": "Sitrus Berry"}
+  ]},
+  {"id": 1989, "map": 106, "x": 36, "z": 6, "name": "Len", "trainer_class": 410, "prompt": "Feel that rumble underfoot?", "pokemon": [
+    {"species": "Dugtrio", "level": 54, "ability_slot": 1, "moves": ["Earthquake", "Iron Head", "Night Slash", "Head Smash"]},
+    {"species": "Marowak", "level": 56, "ability_slot": 1, "moves": ["Poltergeist", "Double-Edge", "Superpower", "Endeavor"], "item": "Thick Club"}
+  ]},
+  {"id": 1990, "map": 107, "x": 8, "z": 3, "name": "Bea", "trainer_class": 422, "prompt": "Want to see my Moon Stones?", "pokemon": [
+    {"species": "Clefable", "level": 55, "ability_slot": 1, "moves": ["Moonblast", "Stealth Rock", "Meteor Mash", "Body Slam"]},
+    {"species": "Nidoqueen", "level": 56, "ability_slot": 1, "moves": ["Earth Power", "Sludge Bomb", "Ice Beam", "Stealth Rock"]},
+    {"species": "Wigglytuff", "level": 57, "ability_slot": 2, "moves": ["Tri Attack", "Moonblast", "Magical Leaf", "Hyper Voice"]}
+  ]},
+  {"id": 1991, "map": 108, "x": 24, "z": 32, "name": "Flint", "trainer_class": 410, "prompt": "How about a match in the dark?", "pokemon": [
+    {"species": "Onix", "level": 57, "ability_slot": 2, "moves": ["Head Smash", "Earthquake", "Double-Edge", "Iron Tail"]},
+    {"species": "Graveler", "level": 58, "ability_slot": 3, "moves": ["Stealth Rock", "Bulldoze", "Rock Wrecker", "Stone Edge"]},
+    {"species": "Steelix", "level": 59, "ability_slot": 1, "moves": ["Iron Head", "Earthquake", "Double-Edge", "Stealth Rock"], "item": "Rocky Helmet"}
+  ]},
+  {"id": 1992, "map": 145, "x": 47, "z": 41, "name": "Vera", "trainer_class": 435, "prompt": "Down here, I bring a spare ace.", "pokemon": [
+    {"species": "Slowbro", "level": 59, "ability_slot": 1, "moves": ["Surf", "Psychic", "Slack Off", "Calm Mind"]},
+    {"species": "Gengar", "level": 60, "ability_slot": 1, "moves": ["Shadow Ball", "Sludge Wave", "Focus Blast", "Sludge Bomb"]},
+    {"species": "Snorlax", "level": 61, "ability_slot": 2, "moves": ["Double-Edge", "Drain Punch", "Toxic", "Superpower"]},
+    {"species": "Dragonite", "level": 62, "ability_slot": 1, "moves": ["ExtremeSpeed", "Fire Punch", "Dragon Dance", "Scale Shot"], "item": "Lum Berry"}
+  ]},
+  {"id": 1993, "map": 147, "x": 31, "z": 74, "name": "Moss", "trainer_class": 400, "prompt": "Can you spot my camouflage?", "pokemon": [
+    {"species": "Beedrill", "level": 54, "ability_slot": 2, "moves": ["X-Scissor", "Poison Jab", "Drill Run", "Toxic Spikes"]},
+    {"species": "Butterfree", "level": 56, "ability_slot": 2, "moves": ["Bug Buzz", "Air Slash", "Defog", "Hurricane"], "item": "SilverPowder"}
+  ]},
+  {"id": 1994, "map": 398, "x": 11, "z": 6, "name": "Ken", "trainer_class": 414, "prompt": "Care to spar on the mat?", "pokemon": [
+    {"species": "Hitmonlee", "level": 59, "ability_slot": 1, "moves": ["Hi Jump Kick", "Toxic", "Blaze Kick", "Aqua Step"]},
+    {"species": "Hitmonchan", "level": 60, "ability_slot": 1, "moves": ["Close Combat", "Fire Punch", "Ice Punch", "ThunderPunch"]},
+    {"species": "Hitmontop", "level": 61, "ability_slot": 1, "moves": ["Close Combat", "Spin Out", "Ice Spinner", "Superpower"], "item": "Black Belt"}
+  ]},
+  {"id": 1995, "map": 473, "x": 6, "z": 20, "name": "Petra", "trainer_class": 49, "prompt": "These fossils still have fight.", "pokemon": [
+    {"species": "Omastar", "level": 59, "ability_slot": 2, "moves": ["Meteor Beam", "Stealth Rock", "Rock Blast", "Tickle"]},
+    {"species": "Golem", "level": 60, "ability_slot": 3, "moves": ["Headlong Rush", "Steamroller", "Rock Wrecker", "Stone Edge"]},
+    {"species": "Aerodactyl", "level": 61, "ability_slot": 1, "moves": ["Head Smash", "Dual Wingbeat", "Stealth Rock", "Iron Head"], "item": "Hard Stone"}
+  ]},
+  {"id": 1996, "map": 427, "x": 9, "z": 23, "name": "Rio", "trainer_class": 409, "prompt": "Ready to dive in?", "pokemon": [
+    {"species": "Golduck", "level": 59, "ability_slot": 2, "moves": ["Hydro Pump", "Psychic", "Nasty Plot", "Vacuum Wave"]},
+    {"species": "Quagsire", "level": 60, "ability_slot": 1, "moves": ["Aqua Tail", "Stealth Rock", "Muddy Water", "Dive"]},
+    {"species": "Starmie", "level": 61, "ability_slot": 1, "moves": ["Psychic", "Power Gem", "Flip Turn", "Meteor Beam"], "item": "Mystic Water"}
+  ]},
+  {"id": 1997, "map": 365, "x": 3, "z": 21, "name": "Wes", "trainer_class": 402, "prompt": "Both switches or a battle first?", "pokemon": [
+    {"species": "Raichu", "level": 59, "ability_slot": 1, "moves": ["ExtremeSpeed", "Surf", "Thunder Wave", "Zippy Zap"]},
+    {"species": "Magneton", "level": 60, "ability_slot": 3, "moves": ["Flash Cannon", "Tri Attack", "Thunder Wave", "Gyro Ball"]},
+    {"species": "Electivire", "level": 61, "ability_slot": 1, "moves": ["Fire Punch", "Ice Punch", "Bulk Up", "Thunder"], "item": "Magnet"}
+  ]},
+  {"id": 1998, "map": 395, "x": 13, "z": 34, "name": "Flora", "trainer_class": 407, "prompt": "Careful of the vines!", "pokemon": [
+    {"species": "Bellossom", "level": 59, "ability_slot": 2, "moves": ["Petal Dance", "Moonblast", "Moonlight", "Dazzling Gleam"]},
+    {"species": "Victreebel", "level": 60, "ability_slot": 2, "moves": ["Leaf Storm", "Poison Jab", "Sucker Punch", "Leech Life"]},
+    {"species": "Tangrowth", "level": 61, "ability_slot": 1, "moves": ["AncientPower", "Power Whip", "Grassy Terrain", "Wring Out"], "item": "Miracle Seed"}
+  ]},
+  {"id": 1999, "map": 410, "x": 25, "z": 6, "name": "Noor", "trainer_class": 401, "prompt": "Where will the next pad lead?", "pokemon": [
+    {"species": "Mr. Mime", "level": 60, "ability_slot": 1, "moves": ["Psychic", "Dazzling Gleam", "Moonblast", "Baton Pass"]},
+    {"species": "Hypno", "level": 61, "ability_slot": 3, "moves": ["Psychic", "Dark Pulse", "Focus Blast", "Nasty Plot"]},
+    {"species": "Espeon", "level": 62, "ability_slot": 2, "moves": ["Psychic", "Morning Sun", "Power Gem", "Hyper Voice"], "item": "TwistedSpoon"}
+  ]}
+]

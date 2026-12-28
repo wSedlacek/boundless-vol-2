@@ -34,11 +34,15 @@
     (((uint32_t)(t)) >= VOL3_BW1_TRAINER_BASE && \
      ((uint32_t)(t)) < (VOL3_BW1_TRAINER_BASE + VOL3_BW1_TRAINER_COUNT))
 
-/* Act I guests and relocated trainers overlap Battle Institute IDs. Only
+#define VOL3_KANTO_TRAINER_BASE     (VOL3_BW1_TRAINER_BASE + VOL3_BW1_TRAINER_COUNT)
+#define VOL3_KANTO_TRAINER_COUNT    40u
+#define VOL3_JOHTO_EXTRA_COUNT      69u
+
+/* Guests, relocated trainers and regional challengers overlap Institute IDs. Only
  * relocated trainers subtract the BW1 base for scripts and flags. */
-static inline int vol3_uses_act_one_trainer_data(uint32_t id)
+static inline int vol3_uses_extended_trainer_data(uint32_t id)
 {
-    return id >= VOL3_GUEST_TRAINER_BASE && id < VOL3_BW1_TRAINER_BASE + VOL3_BW1_TRAINER_COUNT;
+    return id >= VOL3_GUEST_TRAINER_BASE && id < VOL3_KANTO_TRAINER_BASE + VOL3_KANTO_TRAINER_COUNT + VOL3_JOHTO_EXTRA_COUNT;
 }
 
 /* The actor keeps its relocated trainer ID for battle and flag lookups.

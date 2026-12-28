@@ -2094,7 +2094,7 @@
       "display_name": "Blaine",
       "obj_id": 257,
       "voiceless": false,
-      "role": "Cinnabar Island Gym Leader who comes to Viridian Gym after the story",
+      "role": "Cinnabar Island Gym Leader who moved his Gym to the Seafoam Islands",
       "appearance_markers": [
         "Bald head, white mustache and sunglasses"
       ],
@@ -2118,7 +2118,7 @@
         "red": "Still waiting for a postcard."
       },
       "arc_by_act": {
-        "act3": "Joins the Leaders' matches at Viridian Gym in the postgame."
+        "act3": "Battles challengers in the Seafoam Islands after the true ending."
       },
       "canonical_dialogue_sources": [
         {

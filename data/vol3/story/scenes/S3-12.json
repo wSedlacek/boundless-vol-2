@@ -1,57 +1,74 @@
 {
   "scene_id": "S3-12",
-  "title": "Viridian Gym: The Leaders' Turn",
+  "title": "Kanto: The Leaders' Turn",
   "act": "act3",
   "era": "bw2",
-  "zone_id": 1268,
+  "zone_id": 1206,
   "scene_mode": "new",
-  "summary": "After the true ending, Blue waits at the Reception Gate (z=1206) and walks the player to Viridian Gym (z=1268). Kanto's eight Leaders battle there in any order, except Blue, who goes last. Each of them remembers something about Red, who is on Mt. Silver.",
+  "summary": "After the true ending, leave the Reception Gate to the east and follow Route 22 to Viridian City. The first seven Leaders can be battled in any order. Blue waits at Viridian Gym for the last match.",
   "director_plan": {
-    "backdrop_summary": "After the true ending, Blue waits at the Reception Gate (z=1206) and walks the player to Viridian Gym (z=1268). Kanto's eight Leaders battle there in any order, except Blue, who goes last. Each of them remembers something about Red, who is on Mt. Silver.",
+    "backdrop_summary": "After the true ending, leave the Reception Gate to the east and follow Route 22 to Viridian City. The first seven Leaders can be battled in any order. Blue waits at Viridian Gym for the last match.",
     "actors": {
       "blue": {
-        "zone": 1268
+        "zone": 1843
       },
       "brock": {
-        "zone": 1268
+        "zone": 1827
       },
       "misty": {
-        "zone": 1268
+        "zone": 1797
       },
       "surge": {
-        "zone": 1268
+        "zone": 1757
       },
       "erika": {
-        "zone": 1268
+        "zone": 1776
       },
       "janine": {
-        "zone": 1268
+        "zone": 1834
       },
       "sabrina": {
-        "zone": 1268
+        "zone": 1786
       },
       "blaine": {
-        "zone": 1268
+        "zone": 1820
       }
     }
   },
   "beats": [
     {
-      "kind": "dialogue",
-      "key": "GATE_BLUE_LEADERS_TEXT",
-      "speaker": "blue",
-      "text": "Blue: Hey! The Leaders all got\nbored once their Pokémon were let[SCROLL]out, so they're at my Gym looking[SCROLL]for a battle.[PAGE]Even Blaine came. He says the\nvolcano can do without him for a[SCROLL]day."
+      "kind": "narration",
+      "key": "GATE_GYM_TEXT",
+      "text": "Which Kanto Gym would you like\nto visit?"
     },
     {
-      "kind": "narration",
-      "key": "GATE_BLUE_WALK_TEXT",
-      "text": "Walk to Viridian Gym with Blue?"
+      "kind": "choice",
+      "option_keys": [
+        "GATE_GYM_BROCK",
+        "GATE_GYM_MISTY",
+        "GATE_GYM_SURGE",
+        "GATE_GYM_ERIKA",
+        "GATE_GYM_JANINE",
+        "GATE_GYM_SABRINA",
+        "GATE_GYM_BLAINE",
+        "GATE_GYM_BLUE"
+      ],
+      "options": [
+        "Pewter Gym",
+        "Cerulean Gym",
+        "Vermilion Gym",
+        "Celadon Gym",
+        "Fuchsia Gym",
+        "Saffron Gym",
+        "Seafoam Gym",
+        "Viridian Gym"
+      ]
     },
     {
       "kind": "dialogue",
       "key": "SHELTER_BROCK_MATCH_TEXT",
       "speaker": "brock",
-      "text": "Brock: The beds are folded up, so\nthere's finally room to battle in[SCROLL]here. My Onix kept hitting his[SCROLL]head on the lamps, though.[PAGE]Shall we?"
+      "text": "Brock: It's good to be back in\nPewter. Onix fits in here![PAGE]At Blue's Gym he kept hitting his\nhead on the lamps.[PAGE]Shall we?"
     },
     {
       "kind": "dialogue",
@@ -153,7 +170,7 @@
       "kind": "dialogue",
       "key": "SHELTER_BLAINE_MATCH_TEXT",
       "speaker": "blaine",
-      "text": "Blaine: Hah! Here's a quiz! What's\nbald, lost its Gym to a volcano,[SCROLL]and came all this way to meet the[SCROLL]kids who beat two Giovannis?"
+      "text": "Blaine: Hah! Here's a quiz! What's\nbald, lost its Gym to a volcano,[SCROLL]and opened a new one in the[SCROLL]Seafoam Islands?"
     },
     {
       "kind": "dialogue",
@@ -187,7 +204,7 @@
       "kind": "dialogue",
       "key": "SHELTER_BLUE_MATCH_WAIT_TEXT",
       "speaker": "blue",
-      "text": "Blue: Beat the other seven first!\nI'm the one they all want to[SCROLL]watch, so I'm not going early and[SCROLL]spoiling it."
+      "text": "Blue: Beat the other seven first!\nYou know where to find them.[SCROLL]Each one has a Gym to run.[PAGE]Save the best for last, right?"
     },
     {
       "kind": "narration",
@@ -195,45 +212,39 @@
       "text": "Go back to the Reception Gate?"
     }
   ],
-  "exits": [
-    {
-      "after": "GATE_BLUE_WALK_TEXT",
-      "how": "Blue walks Rosa up the road to his Gym.",
-      "who": "GATE_BLUE_LEADERS_TEXT"
-    }
-  ],
+  "exits": [],
   "stays": [
     {
       "line": "SHELTER_BLUE_MATCH_TEXT",
-      "why": "His Gym."
+      "why": "At home in the Gym."
     },
     {
       "line": "SHELTER_BROCK_MATCH_TEXT",
-      "why": "Here for the rematches."
+      "why": "At home in the Gym."
     },
     {
       "line": "SHELTER_ERIKA_MATCH_TEXT",
-      "why": "Here for the rematches."
+      "why": "At home in the Gym."
     },
     {
       "line": "SHELTER_JANINE_MATCH_TEXT",
-      "why": "Here for the rematches."
+      "why": "At home in the Gym."
     },
     {
       "line": "SHELTER_MISTY_MATCH_TEXT",
-      "why": "Here for the rematches."
+      "why": "At home in the Gym."
     },
     {
       "line": "SHELTER_SABRINA_MATCH_TEXT",
-      "why": "Here for the rematches."
+      "why": "At home in the Gym."
     },
     {
       "line": "SHELTER_SURGE_MATCH_TEXT",
-      "why": "Here for the rematches."
+      "why": "At home in the Gym."
     },
     {
       "line": "SHELTER_BLAINE_MATCH_TEXT",
-      "why": "Here for the rematches."
+      "why": "At home in the Gym."
     }
   ]
 }

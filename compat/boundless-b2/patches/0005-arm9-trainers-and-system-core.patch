@@ -56,7 +56,7 @@ index 61e6ec2346..bd1d4eb58c 100644
  static void SymbolDisposeCallback(void *mem, u32 size, u32 data1, u32 data2);
  
  static NNSSndArc *sCurrent;
-+static u8 sBoundlessSndArcInfoBuf[0x10400];
++static u8 sBoundlessSndArcInfoBuf[0x11000];
 +static NNSSndArc *sBoundlessSndArcInfoOwner;
 +
 +typedef struct {

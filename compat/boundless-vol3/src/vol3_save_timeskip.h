@@ -353,6 +353,7 @@ void vol3_store_events(const void *events);
 void vol3_cross_time(void *events, uint8_t cap);
 void vol3_save_reset_parked_daily(size_t flags, uint16_t first, uint16_t last, size_t respawn);
 bool vol3_map_is_past(void);
+bool vol3_map_is_kanto(void);
 bool vol3_time_map_open(void);
 
 void vol3_timeskip_archive_bw1_team(const uint8_t *raw_mons, uint8_t count,
